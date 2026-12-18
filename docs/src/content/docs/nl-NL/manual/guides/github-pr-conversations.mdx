@@ -2,18 +2,8 @@
 title: Met Control Center praten vanuit een GitHub-PR
 description: Vraag Control Center om een review of stel een vraag vanuit het PR-gesprek zelf, zonder webhook of openbare URL.
 slug: nl-NL/handleiding/gidsen/github-pr-gesprekken
-sourceHash: 0f83d861e944d9f637134360a608ad598cc99771
+sourceHash: 4a5a163dfa7817b9093474e3d44152b7e6a53704
 ---
-
-Deze gids laat zien hoe je met Control Center werkt zonder GitHub te verlaten:
-vraag een AI-review aan vanaf de PR-pagina, stel de bot een vraag in een
-opmerking, en houd het gesprek gaande in zijn reviewthreads.
-
-Antwoorden komen via de GitHub-route van de werkruimte: de eigen
-[GitHub App](/nl-NL/handleiding/gidsen/github-app/) van je server, of de gedeelde
-App van Control Center via Connect. Er wordt niets nieuws geregistreerd, en niets hoeft vanaf het internet bereikbaar te
-zijn: de server ontdekt door te pollen wat er op GitHub is gezegd, dus een
-laptop achter NAT gedraagt zich precies als een openbare deployment.
 
 ## Vereisten
 
@@ -23,36 +13,43 @@ laptop achter NAT gedraagt zich precies als een openbare deployment.
   **Pull requests** en **Issues** met lezen en schrijven nodig, wat **Mijn
   GitHub-app maken** al toekent
 - De repository is aan een werkruimte in Control Center gekoppeld
-- Je bent op deze server [aangemeld bij GitHub](/nl-NL/handleiding/gidsen/github-integratie/)
-  en je mag naar de repository pushen
-- Geen webhook-URL, geen tunnel, geen callback — aan de netwerkkant valt er
-  niets te configureren
+- Je bent op deze server [aangemeld bij GitHub](/nl-NL/handleiding/gidsen/github-integratie/) vanuit **Instellingen → Jij → Profiel → Codehosting**, je hebt een schrijfrol (`member`, `admin` of `owner`) in de werkruimte, en je mag naar de repository pushen
 
-## De naam van je bot vinden
-
-Vermeld `@usectrl`, het eigen GitHub-account van Control Center. Het is de enige trigger: de eigen login van de app vermelden doet niets. De GitHub-route van je werkruimte verwerkt het verzoek nog steeds en plaatst de antwoorden. Je hebt geen inloggegevens voor het account `usectrl` nodig.
+Alle anderen worden stil genegeerd: er wordt niets geplaatst, en hun woorden komen nooit de werkruimte binnen.
 
 ## Een review aanvragen vanuit GitHub
+
+Vermeld `@usectrl`, het eigen GitHub-account van Control Center. Het is de enige naam die werkt: de eigen login van de app vermelden doet niets. Je hebt geen inloggegevens voor het account `usectrl` nodig.
 
 Twee manieren, die beide dezelfde meegeleverde `pr_review`-pipeline starten als
 de knop **Ask AI**:
 
-- **Voeg het label `ai-review` toe** aan de PR. Dichter bij het toewijzen van de bot als reviewer komt GitHub niet — appaccounts kunnen de native plek van een
-  aangevraagde reviewer niet bezetten. Je account reageert op de PR met 👀 en de
-  review start in Control Center; er wordt geen opmerking geplaatst
+- **Voeg het label `ai-review` toe** aan de PR. De bot reageert op de PR met 👀 en de review start in Control Center; er wordt geen opmerking geplaatst
 - **Plaats `@usectrl review`** (of alleen `@usectrl`) als opmerking in het
   PR-gesprek. Er verschijnt 👀 op je opmerking, en daarna meldt een antwoord dat
   de review is gestart (of dat er al een loopt)
 
-De reviewers werken in de reviewruimte van de PR; lees en publiceer de
-bevindingen zoals in [AI-gestuurde review gebruiken](/nl-NL/handleiding/gidsen/ai-review/).
-Terug naar GitHub publiceren blijft een beslissing die je in Control Center
-neemt — een review vanuit GitHub starten publiceert op zichzelf niets naar
-GitHub.
+De reviewers werken in de reviewruimte van de PR; lees en publiceer de bevindingen zoals beschreven in [AI-gestuurde review gebruiken](/nl-NL/handleiding/gidsen/ai-review/).
 
 Het label vuurt één keer per PR: het toevoegen is de aanvraag, en het wordt niet
 opnieuw geactiveerd wanneer je het verwijdert en weer toevoegt. Wil je een review
 nog eens laten lopen — na een push, bijvoorbeeld — vermeld dan de bot.
+
+## Geef de bot een opdracht
+
+Een vermelding gevolgd door een van deze woorden is een opdracht in plaats van een vraag:
+
+| Opmerking | Wat het doet |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `@usectrl review` | Start een review, die bij een bestaande eerdere review alleen de nieuwe commits behandelt |
+| `@usectrl full review` | Start een review van de hele pull request |
+| `@usectrl remember <rule>` | Slaat een reviewregel voor de repository op; `remember src/api/**: <rule>` beperkt die tot een pad |
+| `@usectrl ignore [reason]` | In de thread van een bevinding: wijst de bevinding af, en latere reviews leren daarvan. `dismiss` werkt ook |
+| `@usectrl resolve` | In de thread van een bevinding: markeert de bevinding als opgelost |
+| `@usectrl summary` | Herschrijft de samenvattingsopmerking van de review op de PR |
+| `@usectrl fix <what>` | Vraagt de agent om een minimale oplossing voor te stellen |
+
+Een 👎 op een van de inline opmerkingen van de review wijst die bevinding ook af.
 
 ## Een vraag stellen
 
@@ -64,16 +61,10 @@ Plaats een opmerking in het PR-gesprek:
 
 Wat er gebeurt, in volgorde:
 
-1. Er verschijnt 👀 op je opmerking, vanaf je eigen account, zodat je weet dat
-   de opmerking is gezien
+1. De bot reageert op je opmerking met 👀, zodat je weet dat die is gezien
 2. De vraag wordt in de reviewruimte van de PR geplaatst **als jou** — dezelfde
    attributie als wanneer je hem in Control Center had getypt
-3. Een agent antwoordt in de ruimte, en het antwoord wordt terug op de PR
-   geplaatst. Elk antwoord begint met `**Control Center** (for @your-login):`
-
-Een vraag op een PR zonder review wekt de CEO-agent van de werkruimte; zodra er
-een review is gelopen, antwoordt de agent die het laatst sprak, zodat
-vervolgvragen bij degene met de context terechtkomen.
+3. Een agent antwoordt in de ruimte, en het antwoord wordt terug op de PR geplaatst, beginnend met `**Control Center** (for @your-login):`
 
 ## Vervolgen in een reviewthread
 
@@ -87,63 +78,16 @@ plaatste. Een vermelding is niet nodig; de thread **is** de adressering:
 what would the complexity be with the bounded queue instead?
 ```
 
-Meerdere beurten werken hetzelfde: elk antwoord is een nieuwe vraag in hetzelfde
-gesprek, met de reviewruimte als context, en het antwoord komt terug in de
-thread.
+Opdrachten hebben nog steeds de vermelding nodig.
 
 Een vervolgvraag op de tijdlijn van het PR-gesprek is een nieuwe opmerking op
 het hoogste niveau en heeft daarom nog steeds een @-vermelding nodig.
-
-## Met wie de bot praat
-
-De server herleidt de auteur van een opmerking, of degene die het label
-`ai-review` toevoegde, voordat hij iets doet:
-
-- **Het GitHub-account moet op deze server zijn aangemeld.** Er wordt gematcht op
-  het numerieke account-id van GitHub, nooit op de login. Meld je aan via
-  **Instellingen → Jij → Profiel → Codehosting**
-- **Die persoon moet lid zijn met een schrijfrol** (`member`, `admin` of
-  `owner`) in de werkruimte die de repository koppelt
-- **Die persoon moet op GitHub naar de repository kunnen pushen.** Antwoorden
-  gebruiken een token dat beperkt is tot de toegang van die persoon, dus iemand
-  die alleen kan lezen, krijgt geen antwoord
-
-Alle anderen worden stil genegeerd: er wordt niets geplaatst, en hun woorden
-komen nooit de werkruimte binnen. Opmerkingen van bots, en de eigen antwoorden van
-Control Center, worden nooit als vragen behandeld.
-
-### Twee servers, één PR
-
-Met de 👀 spreken servers ook af wie antwoordt. Hij wordt toegevoegd met de eigen
-aanmelding van de auteur, en GitHub vertelt de server of die reactie nieuw is. Ben
-je aangemeld op twee Control Center-servers die allebei de repository koppelen,
-dan antwoordt de eerste die reageert en blijft de andere stil. Hetzelfde geldt
-voor het label.
-
-## Wat je kunt verwachten
-
-| Onderdeel                | Gedrag                                                                   |
-| ------------------------ | ------------------------------------------------------------------------ |
-| Bevestiging              | 👀 vanaf je account op de opmerking (of op de PR, voor het label), binnen één pollronde |
-| Antwoorden               | Geplaatst op de plek waar de vraag is gesteld, beginnend met `**Control Center** (for @your-login):`. Geschreven door de bot van de app. Op de gedeelde Connect-app is een antwoord binnen een reviewthread geschreven door je eigen account, tenzij de Connect-beheerder deze installatie heeft opgenomen |
-| Attributie in de ruimte  | De vraag is van jou; de agent draait namens jou, onder de autonomie-instellingen van de ruimte |
-| Reviews                  | Bevindingen belanden in de reviewruimte; publiceren naar GitHub is handmatig |
-
-Een pollronde draait elke minuut bij een eigen app en controleert tot 25 pull
-requests; via Connect draait hij elke twee minuten en controleert tot 10, omdat
-die aanroepen het eigen GitHub-quotum van elk lid delen. Een werkruimte waarvan
-het GitHub-quotum onder 15% ligt, wordt overgeslagen tot het hersteld is. De
-latentie is de prijs voor het feit dat er helemaal geen inkomende netwerktoegang
-nodig is. Er gaat niets verloren terwijl de server offline is — een opmerking die tijdens
-downtime binnenkomt, wordt bij de volgende pollronde opgepikt.
 
 ## Problemen oplossen
 
 **Er gebeurt niets bij een opmerking die de bot vermeldt.**
 
-- Is de app **geïnstalleerd** op het account dat eigenaar is van de repo, en is
-  de repo **gekoppeld** aan een werkruimte? Een niet-gekoppelde repo wordt
-  overgeslagen voordat er iets wordt vastgelegd, dus later koppelen levert alsnog
+- Is de app **geïnstalleerd** op het account dat eigenaar is van de repo, en is de repo **gekoppeld** aan een werkruimte? Het koppelen van de repo later levert de opmerking alsnog af
 - Ben je op deze server aangemeld bij GitHub, ben je lid met een schrijfrol, en
   mag je naar de repo pushen? De server negeert iedereen anders zonder te
   antwoorden
@@ -153,12 +97,7 @@ downtime binnenkomt, wordt bij de volgende pollronde opgepikt.
 
 **Het label start geen review.**
 
-Het vuurt één keer per PR, en degene die het toevoegde doorloopt dezelfde
-controles als de auteur van een opmerking. Als er al een review is gelopen, of het label is
-toegevoegd voordat de server de PR ooit zag (de eerste pollronde registreert de
-achterstand stil, in plaats van er een storm van te maken), vermeld dan in plaats
-daarvan de bot — `@usectrl review` start er altijd een, tenzij er al een review
-onderweg is.
+Het vuurt één keer per PR, en degene die het label heeft toegevoegd doorloopt dezelfde controles als de auteur van een opmerking. Als er al een review is gelopen, of het label is toegevoegd voordat de server de PR ooit zag, vermeld dan in plaats daarvan de bot: `@usectrl review` start er altijd een, tenzij er al een review onderweg is.
 
 **Het antwoord van de bot is nooit op GitHub aangekomen.**
 
@@ -177,3 +116,7 @@ de thread als het belangrijk is.
   eigen GitHub-account koppelen, wat de bot gebruikt om jou te herleiden
 - [Ruimtes gebruiken](/nl-NL/handleiding/gidsen/ruimtes/): de ruimte waar dit
   allemaal terechtkomt
+
+## Gerelateerde concepten
+
+- [PR-gesprekken](/nl-NL/handleiding/concepten/pr-gesprekken/)

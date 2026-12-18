@@ -2,7 +2,7 @@
 title: Ports von einem Terminal weiterleiten
 description: Erreiche einen Dev-Server, der in einem Terminal (VM) oder einer Host-Shell gestartet wurde — von deinem Rechner, aus dem Browser (VM), von Android, in deinem Netzwerk oder unter einer Dev-Domain mit HTTPS.
 slug: de-DE/handbuch/anleitungen/vm-ports
-sourceHash: e16a504a8231bef7838099ba3ab2650e7342a31c
+sourceHash: 280bebe3e1fb7d4d1fcb42a9b5fea1d27bf92fb6
 ---
 
 Ein Server, den du im Terminal einer Unterhaltung startest, wird nur für
@@ -10,9 +10,6 @@ Ein Server, den du im Terminal einer Unterhaltung startest, wird nur für
 diese App dort gestartet hat, ordnet sie zu und nennt dir eine Adresse für
 jeden Ort, von dem aus du sie erreichen willst. Zwei Bereiche können beide auf
 `5173` lauschen; ihre Zuordnungen vermischen sich nie.
-
-Nichts davon öffnet die Maschine: Jeden Zugang legt der Server auf Anfrage an,
-und er endet mit dem Terminal oder dem Rig.
 
 ## Nachsehen, was lauscht
 
@@ -26,10 +23,6 @@ Das Panel listet jeden lauschenden Port mit dem Prozess, dem er gehört, als
 auf dem er lokal antwortet (dieselbe Zahl, wann immer sie auf deinem Rechner
 frei war). Jede Zeile sagt außerdem, ob `localhost` auf dem Desktop, der
 Browser (VM) und Android ihn erreichen.
-
-Die Erkennung bleibt eingegrenzt: Ein Terminal (VM) wird in diesem Gast
-abgefragt, eine Host-Shell über den PTY-Prozessbaum dieser Sitzung. Andere
-Bereiche und andere Prozesse auf deinem Mac erscheinen nicht.
 
 Neue Ports in **diesem** Terminal werden automatisch weitergeleitet. Schalte
 **Ports automatisch weiterleiten** im selben Panel aus, wenn du nur die Ports
@@ -46,36 +39,11 @@ Wenn zwei Bereiche beide den Gast-Port `5173` freigeben und dein Rechner
 und bekommt einen ephemeren lokalen Port. Lokale URL kopieren verwendet die
 rechte Zahl.
 
-Auf einer Host-Shell läuft der Prozess schon auf deinem Rechner. Dieselbe
-lokale Portnummer zuzuordnen bewirkt nichts; ein **anderer** lokaler Port
-bindet einen Loopback-Proxy an den Port, den du gewählt hast.
-
-`--host` (oder das Binden von `0.0.0.0`) macht einen gekapselten Browser (VM)
-**nicht** fähig, einen Server auf dem Mac zu erreichen. Der Gast hat sein
-eigenes Loopback; der Server legt einen Tunnel in diesen Gast, wenn der
-Browser-Tab im **selben Bereich** ist.
-
 ## Aus dem Browser (VM) erreichen
 
-Öffne den gekapselten Browser in **derselben Unterhaltung**. Tippe
-`localhost:<left-hand port>` — die Zahl, an die der Prozess gebunden hat. Eine
-Umleitung (`5173 → 3000`) antwortet in diesem Browser auch auf der rechten
-Zahl, deshalb funktioniert Lokale URL kopieren auch dort. `browser_use` eines
-Agenten kann beide Ziele ansteuern. Ein Server in Bereich A erscheint nie als
-`localhost:5173` im Browser von Bereich B.
+Öffne den gekapselten Browser in **derselben Unterhaltung**. Tippe `localhost:<left-hand port>` — die Zahl, an die der Prozess gebunden hat. Eine Umleitung (`5173 → 3000`) antwortet in diesem Browser auch auf der rechten Zahl, deshalb funktioniert URL kopieren auch dort. `browser_use` eines Agenten kann beide Ziele ansteuern.
 
-Nimm `localhost`, keine LAN-IP und nicht `--host`. Der Gast hat sein eigenes
-Loopback; der Tunnel lauscht dort auf IPv4 und auf IPv6.
-
-Seiten, die viele Verbindungen auf einmal öffnen (Dutzende Assets, ein
-Live-Reload-Socket), teilen sich denselben Tunnel. Der Browser (VM)
-multiplexiert sie auf einen persistenten Exec, sodass ein Schub von Fetches
-nicht je Verbindung einen Prozess startet und nicht als weiße Seite ins
-Timeout läuft.
-
-In einem Bereich gewinnt eine Weiterleitung aus dem Terminal (VM) gegen eine
-Host-Shell auf derselben Zahl. Über Bereiche hinweg gibt es keinen Vorrang —
-es sind getrennte Zuordnungen.
+Nimm `localhost`, keine LAN-IP und nicht `--host`. Der Gast hat sein eigenes Loopback, und ein Binden an `0.0.0.0` auf dem Host erreicht ihn nicht.
 
 ## Von Android aus erreichen
 
@@ -90,15 +58,7 @@ braucht weiterhin eine Freigabe im LAN.
 
 ## Im Netzwerk teilen
 
-**⋯ → Im lokalen Netzwerk teilen** veröffentlicht den Port unter
-`<server-ip>:<random port>` — nützlich, um die Seite auf dem Telefon zu öffnen
-oder wenn der Server auf einer anderen Maschine läuft.
-
-- Der LAN-Port wird immer vom Betriebssystem vergeben, nie mit der Zahl des
-  Gastes. Die Freigabe ist deshalb eine bewusste, sichtbare Adresse und keine,
-  die sich erraten lässt.
-- Er bleibt privat (nur Loopback), bis du ihn umschaltest, und **⋯ → Nur lokal**
-  nimmt ihn wieder vom Netzwerk.
+**⋯ → Im lokalen Netzwerk teilen** veröffentlicht den Port unter `<server-ip>:<random port>` — nützlich, um die Seite auf dem Telefon zu öffnen oder wenn der Server auf einer anderen Maschine läuft. Der LAN-Port wird immer vom System vergeben, nie mit der Zahl des Gasts. **⋯ → Nur lokal** nimmt ihn wieder aus dem Netzwerk.
 
 ## Einen Namen geben — mit HTTPS
 
@@ -114,11 +74,6 @@ Service Worker, OAuth-Callbacks).
 - Domain-**Namen** sind auf dem Server eindeutig; Port-**Zahlen** nicht. Zwei
   Bereiche dürfen beide `5173` nutzen, aber nicht beide `myapp.test`
   beanspruchen.
-- Das Zertifikat stammt von einer lokalen Zertifizierungsstelle, die dein
-  Server beim ersten Bedarf erzeugt. Ihre Schlüssel liegen im Datenverzeichnis
-  des Servers und gelangen in keinen Gast; der gekapselte Browser vertraut
-  genau diesem einen Schlüssel, sodass TLS ins echte Internet weiterhin
-  normal geprüft wird.
 - Die Domain löst sich **nur im Browser (VM)** auf. Dein eigener Browser auf
   dem Host nutzt stattdessen `localhost:<port>`.
 - Auch reines `http://myapp.test` funktioniert.
@@ -132,28 +87,16 @@ zeigt *lauscht nicht*, bis er zurück ist —, wohingegen automatische
 Weiterleitungen verschwinden, sobald ihr Port verschwindet. Auf einer
 Host-Shell kannst du außerdem einen anderen lokalen Port setzen.
 
-Weiterleitungen zu ändern braucht Schreibzugriff auf jedes Repository, das der Bereich freigibt. Mit reinem Lesezugriff siehst du die Ports weiterhin, und das Panel zeigt statt **Port hinzufügen** den Text „Das Ändern dieser Ports erfordert Schreibzugriff auf alle Repositories in diesem Space.“ Siehe [Wer zusehen und wer steuern darf](/de-DE/handbuch/anleitungen/rigs-nutzen/#wer-zusehen-und-wer-steuern-darf).
+Weiterleitungen zu ändern braucht Schreibzugriff auf jedes Repository, das der Bereich freigibt. Mit reinem Lesezugriff siehst du die Ports weiterhin. Siehe [Wer zusehen und wer steuern darf](/de-DE/handbuch/anleitungen/rigs-nutzen/#wer-zusehen-und-wer-steuern-darf).
 
-Ein Terminal, das jemand für sich selbst geöffnet hat, gehört in Bezug auf seine Ports nur dieser Person: Für alle anderen antworten die Portliste und die Portänderungen so, als gäbe es die Sitzung nicht, genau wie die Sitzung selbst. In einem Space geteilte Terminals folgen der Space-Regel oben.
+Ein Terminal, das sich jemand selbst geöffnet hat, behält seine Ports für diese Person. Reservierte Ports, Grenzwerte und die Regeln für Dev-Domains stehen in der [Rigs-Referenz](/de-DE/handbuch/referenz/rigs/#ports-und-dev-domains).
 
-## Wie es eingegrenzt bleibt
+## Verwandte Anleitungen
 
-Ports haben Arbeitsbereich und Bereich als Schlüssel. Die eigene Portzuordnung
-des Hypervisors steht fest, wenn eine Maschine startet, deshalb nutzt ein
-Terminal (VM) zwei schmale Kanäle, die der Server steuert: eine vorab angelegte
-eingehende Bahn in den Gast, die keine Verbindung zu einem Port aufbaut, auf
-dem der Gast nicht tatsächlich lauscht, und Reverse-Tunnel, die der Server für
-den Browser (VM) und für Android offen hält. Eine Host-Shell scannt nie die
-ganze Maschine. Im Gast entsteht nie ein Listener, den der Server nicht selbst
-dort angelegt hat, und alles wird mit dem Terminal oder dem Rig abgebaut. Das
-Design steht unter
-[Rigs und Kapseln](/de-DE/handbuch/konzepte/rigs/#ports-ohne-löcher);
-die genauen reservierten Ports und Domain-Regeln in der
-[Rigs-Referenz](/de-DE/handbuch/referenz/rigs/#ports-und-dev-domains).
+- [Einem Agenten eine Testmaschine geben](/de-DE/handbuch/anleitungen/rigs-nutzen/)
+- [Umgebungen einrichten](/de-DE/handbuch/anleitungen/environments/): die eigenen Ports eines Stacks und `*.localhost`-URLs
 
-## Verwandt
+## Verwandte Konzepte
 
-- [Einem Agenten eine Testmaschine geben](/de-DE/handbuch/anleitungen/rigs-nutzen/) — Rigs öffnen,
-  beobachten und übernehmen
-- [Rigs-Referenz](/de-DE/handbuch/referenz/rigs/) — reservierte Ports, Dev-TLDs,
-  Standardwerte
+- [Rigs und Kapseln](/de-DE/handbuch/konzepte/rigs/#ports-ohne-löcher)
+- [Referenz zu Rigs](/de-DE/handbuch/referenz/rigs/)

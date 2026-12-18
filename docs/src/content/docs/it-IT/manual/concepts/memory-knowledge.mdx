@@ -2,7 +2,7 @@
 title: Memoria e conoscenza
 description: Come Control Center archivia la conoscenza degli agenti, che cosa arriva davvero al prompt di un agente e perché le letture della memoria sono fail-open.
 slug: it-IT/manuale/concetti/memoria-e-conoscenza
-sourceHash: 32260721061aec132c70c2aaa3f0b77465c13b12
+sourceHash: 4a0c5fe2e79090768f910d0806dce559446698f6
 ---
 
 ## A cosa serve la memoria
@@ -25,27 +25,7 @@ I fatti si cercano. Le policy vengono inviate. La memoria di lavoro è privata.
 
 ## Fatti
 
-Un `MemoryFact` è un'unità di conoscenza con ambito limitato a uno spazio di
-lavoro e a un dominio.
-
-| Attributo                                   | Che cos'è                                                                 |
-| ------------------------------------------- | ------------------------------------------------------------------------- |
-| `domain`                                    | Il dominio di conoscenza ("conventions", "decisions", "codebase")         |
-| `topic`                                     | Un'etichetta breve dell'argomento                                         |
-| `content`                                   | Il testo della conoscenza                                                 |
-| `confidence`                                | 0.0–1.0, inizializzata dalla provenienza e alzata dalle nuove menzioni    |
-| `memoryType`                                | Il tipo di fatto — determina la sua curva di decadimento temporale        |
-| `veracity`                                  | Come è stato appreso — inizializza la confidenza e dimensiona ogni incremento per nuova menzione |
-| `sourceObservationIds`                      | Quali osservazioni hanno portato a esso                                   |
-| `supersededBy`                              | Il fatto più recente che lo ha sostituito, se esiste                      |
-| `validUntil`, `recallCount`, `mentionCount` | Segnali di scadenza e di utilizzo usati in fase di richiamo               |
-
-Le ultime due righe sono quelle che sfuggono e sono ciò che decide _quale_ fatto
-emerge. `memoryType` porta con sé i parametri di decadimento di Weibull per
-tipo, quindi un impegno a scadenza svanisce in fretta mentre un fatto di profilo
-stabile no. `veracity` registra la provenienza — dichiarato da una persona (peso
-1.0), inferito da un agente (0.7), prodotto da uno strumento (0.5), importato
-(0.6) — e quel peso inizializza la confidenza di partenza del fatto.
+Un fatto è un breve frammento di conoscenza in un dominio e un argomento, con una confidenza. Il suo tipo determina quanto rapidamente sbiadisce al richiamo: un impegno a tempo si affievolisce in fretta, mentre un fatto stabile su una persona o su un codebase non lo fa. Chi lo ha affermato ne determina la confidenza iniziale (una persona conta più dell'inferenza di un agente), e menzionarlo di nuovo la aumenta.
 
 I fatti non vengono mai modificati sul posto quando vengono contraddetti.
 Scrivere un fatto esegue il rilevamento dei conflitti rispetto ai fatti dello
@@ -55,160 +35,57 @@ che cosa si credeva prima e che cosa lo ha sostituito.
 
 ## Policy
 
-Una `MemoryPolicy` è una regola normativa derivata dai fatti, con ambito
-limitato a uno spazio di lavoro e a un dominio, con un flag di attivazione e un
-`requiredRole` opzionale.
+Una policy è una regola normativa derivata dai fatti, con ambito limitato a uno spazio di lavoro e a un dominio, che è attiva o no.
 
-Ogni policy **attiva** dello spazio di lavoro viene iniettata in **ogni** invio,
-senza filtri: nessun filtro per dominio, ruolo, attività o spazio. Vale la pena
-saperlo prima di scrivere la ventesima policy, perché le policy competono per la
-stessa finestra di contesto dell'attività. È anche il motivo per cui
-`requiredRole` su una policy è solo indicativo: descrive a chi è rivolta la
-regola, non impedisce che la regola raggiunga tutti gli altri.
+Ogni policy **attiva** dello spazio di lavoro viene iniettata in **ogni** invio, senza filtri: nessun filtro per dominio, ruolo, attività o spazio. Vale la pena saperlo prima di scrivere la ventesima policy, perché le policy competono per la stessa finestra di contesto dell'attività. Il ruolo richiesto di una policy descrive a chi è rivolta la regola; non impedisce che la regola raggiunga tutti gli altri.
 
 ## Domini
 
-Un `MemoryDomain` raggruppa fatti e policy all'interno di uno spazio di lavoro.
-I domini danno alla conoscenza una struttura organizzativa e sono l'unità su cui
-si scrivono le concessioni di accesso — ma leggi l'avvertenza qui sotto prima di
-trattare un dominio come un confine di riservatezza.
-
-Un dominio è a livello di spazio di lavoro (`architecture`) oppure limitato a un
-repository (`repo:<slug>/architecture`). Lo stesso nome nei due ambiti indica
-due archivi indipendenti: un fatto vero per un codebase non sovrascrive quello a
-livello di spazio di lavoro. `search_memory` e il preambolo di invio danno la
-precedenza alla memoria limitata al repository quando l'agente lavora in quel
-repository; non escludono il resto. Passa `repo` a `propose_fact` /
-`propose_policy` / `search_memory` per scrivere o rafforzare quell'ambito.
+Un dominio raggruppa fatti e policy all'interno di uno spazio di lavoro. Un dominio è a livello di spazio di lavoro (`architecture`) oppure limitato a un repository. Lo stesso nome nei due ambiti indica due archivi indipendenti: un fatto vero per un codebase non sovrascrive quello a livello di spazio di lavoro. Il richiamo dà la precedenza alla memoria limitata al repository quando l'agente lavora in quel repository; non esclude il resto.
 
 ## Il controllo degli accessi è fail-open per le letture
 
-`MemoryAccessGrant` mappa un ruolo di agente e un dominio su uno di tre livelli
-di permesso:
-
-| Permesso | Significato                                                                                      |
-| -------- | ------------------------------------------------------------------------------------------------ |
-| `none`   | Nessun accesso                                                                                   |
-| `read`   | Può cercare e recuperare i fatti                                                                 |
-| `write`  | Richiesto da `propose_policy`. Le scritture di fatti (`propose_fact`, `supersede_fact`) non sono vincolate dalle concessioni |
+Le concessioni di accesso associano un ruolo di agente e un dominio a `none`, `read` o `write`.
 
 :::caution[Una concessione mancante significa lettura, non divieto]
-Quando non esiste una riga di concessione per una coppia `(role, domain)`, il
-permesso effettivo è **`read`**. Le letture sono fail-open per scelta
-progettuale. L'unica scrittura che genera un errore è `propose_policy` senza il
-permesso `write` (`InsufficientMemoryPermission`). Mettere contenuti sensibili
-in un dominio della memoria non limita chi può leggerli, a meno che tu non abbia
-scritto esplicitamente una concessione `none` per ogni ruolo che non deve
-vederli.
-
-Inoltre oggi non esiste alcuna interfaccia per le concessioni in nessuna parte
-del prodotto. La schermata della memoria ha le schede Fatti, Politiche e Grafo
-della conoscenza e nient'altro; le concessioni sono raggiungibili solo tramite
-le operazioni RPC `memory_access_grant.*`.
+Quando non esiste una concessione per un ruolo e un dominio, il permesso effettivo è **`read`**. L'unica scrittura che verifica una concessione è `propose_policy`, che richiede `write`; le scritture di fatti non vengono verificate. Mettere contenuti sensibili in un dominio della memoria non limita chi può leggerli, a meno che tu non abbia scritto esplicitamente una concessione `none` per ogni ruolo che non deve vederli. Non esiste un'interfaccia per le concessioni; si impostano tramite le operazioni `memory_access_grant.*`.
 :::
 
-L'asimmetria — morbida sulle letture, rigida sulle scritture di policy — è un
-compromesso deliberato. La memoria è più utile quando circola, e un diniego di
-lettura produce un agente che sa silenziosamente di meno, non un agente che
-segnala un problema. Un diniego di scrittura di policy, al contrario, è
-rumoroso e correggibile, ed è lì che si colloca l'applicazione. Un dominio
-appena creato inizializza `write` per ogni ruolo; restringerlo in seguito è una
-modifica solo RPC, perché non esiste un'interfaccia per le concessioni.
+L'asimmetria — morbida sulle letture, rigida sulle scritture di policy — è un compromesso deliberato. La memoria è più utile quando circola, e un diniego di lettura produce un agente che sa silenziosamente di meno, non un agente che segnala un problema. Un diniego di scrittura di policy, al contrario, è rumoroso e correggibile, ed è lì che si colloca l'applicazione.
 
 ## Memoria di lavoro
 
-Ogni agente ha una `AgentWorkingMemory`: un blocco di appunti a testo libero con
-chiave (spazio di lavoro, agente). Persiste tra le esecuzioni, è privata per
-quell'agente e viene iniettata nel suo prompt a ogni invio. È dove vive il «ero a
-metà del refactoring di auth»: lo stato che vale la pena portare all'esecuzione
-successiva ma non promuovere a fatto durevole.
+Ogni agente ha un blocco di appunti a testo libero. Persiste tra le esecuzioni, è privato per quell'agente e viene iniettato nel suo prompt a ogni invio. È dove vive il «ero a metà del refactoring di auth»: lo stato che vale la pena portare all'esecuzione successiva ma non promuovere a fatto durevole.
 
 ## Che cosa arriva davvero al prompt di un agente
 
 Al momento dell'invio, il preambolo della memoria è composto da esattamente tre
 cose:
 
-- **Ogni policy attiva dello spazio di lavoro**, come righe `- [domain] rule`.
+- **Ogni policy attiva dello spazio di lavoro**.
 - **La memoria di lavoro dell'agente stesso**, alla lettera.
 - **Un elenco ristretto di fatti corrispondenti per parola chiave** per questa
   attività: al massimo cinque, entro un budget di ~1.200 caratteri e solo quando
   la descrizione dell'attività è lunga almeno 20 caratteri. Le attività più
   brevi non ricevono alcun fatto.
 
-L'elenco ristretto si basa solo su FTS/parole chiave ed è limitato di proposito.
-Calcolare l'embedding di una query è lento e il percorso di invio è l'unico
-punto in cui la latenza è immediatamente visibile, quindi il percorso semantico
-lento ne è tenuto deliberatamente fuori. Il preambolo si chiude dicendo
-all'agente di verificare gli elementi portanti con `search_memory`, dove risiede
-il modello di richiamo completo.
+L'elenco ristretto si basa solo su parole chiave, per mantenere veloce l'invio. Il preambolo si chiude dicendo all'agente di verificare gli elementi portanti con `search_memory`, dove risiede il modello di richiamo completo. Su questo percorso non viene consultata alcuna concessione di accesso.
 
-Su questo percorso non viene consultata alcuna concessione di accesso. Ciò che
-l'elenco ristretto trova è ciò che l'agente vede.
+## Richiamo
 
-## Il richiamo: una query, quattro voci
+Lo strumento `search_memory`, rivolto agli agenti, cerca per parole chiave, per significato, oppure entrambi (impostazione predefinita). La ricerca combinata pesa anche i fatti recenti e i fatti collegati alle corrispondenze migliori, quindi può far emergere un fatto che risponde alla domanda senza condividerne alcuna parola, e distribuisce i risultati così che cinque riformulazioni di un fatto non soffochino quattro fatti diversi.
 
-Lo strumento `search_memory` esposto agli agenti ha tre modalità, e sono
-ricerche davvero diverse:
-
-- **`keyword`** — solo FTS5.
-- **`semantic`** — risultati BM25 e vettoriali fusi tramite reciprocal rank
-  fusion.
-- **`hybrid`** (il valore predefinito) — richiamo polifonico: quattro voci
-  classificate fuse insieme, poi diversificate.
-
-Le quattro voci sono lessicale (FTS), semantica (KNN vettoriale), temporale
-(fatti attivi recenti) e grafo — un percorso a due salti sugli archi episodici a
-partire dai semi lessicali e semantici più forti. La voce del grafo è il motivo
-per cui gli archi episodici esistono: fa emergere il fatto che è _collegato_
-alla tua risposta senza corrispondere a nessuna delle tue parole. Le voci sono
-ponderate in base a un intento di query classificato (il semantico pesa di più
-per impostazione predefinita, poi grafo e lessicale, poi la recentezza), il
-punteggio di ogni candidato è scalato dal suo decadimento di Weibull e l'insieme
-dei risultati è diversificato con MMR, così cinque riformulazioni di un unico
-fatto non soffocano quattro fatti diversi.
-
-:::note[Il richiamo semantico resta silenzioso finché il modello non è installato]
-La voce vettoriale contribuisce solo dopo che il modello di embedding sul
-dispositivo è stato scaricato. Fino a quel momento il richiamo ibrido funziona
-con tre voci e non esiste alcun riempimento retroattivo: i fatti scritti prima
-dell'installazione del modello non ricevono mai i vettori. Il percorso
-vettoriale degrada ulteriormente, fino a una scansione in Dart sugli embedding
-impacchettati, se l'estensione vettoriale di SQLite non riesce a caricarsi; il
-richiamo risponde comunque, solo più lentamente.
+:::note[Il richiamo semantico è silenzioso finché il modello non è installato]
+La ricerca per significato funziona solo una volta scaricato il modello di embedding sul dispositivo, e i fatti scritti prima di allora non ricevono mai vettori.
 :::
 
-La ricerca in memoria del desktop e del web è un percorso separato e più
-semplice: l'operazione RPC `memory_fact.search` è **solo FTS5**, perché un client
-leggero non può inviare l'embedding di una query e il percorso ibrido resta
-interno all'host. Quindi la classifica che vedi nell'esploratore della memoria
-non è quella che un agente ottiene da `search_memory`. È previsto, non è un bug,
-ma significa comunque che «ho cercato e non l'ho trovato» nell'interfaccia non è
-una prova che l'agente non lo troverà.
+La casella di ricerca nella pagina Memoria è un filtro più semplice, quindi «ho cercato e non l'ho trovato» nell'interfaccia non è una prova che l'agente non lo troverà.
 
-## Dove vive la memoria e chi la scrive
+## Chi scrive la memoria
 
-L'esploratore della memoria si trova in **Impostazioni → Spazio di lavoro →
-Memoria** (`/workspaces/<id>/settings/memory`), con le schede Fatti, Politiche e
-Grafo della conoscenza.
+Gli agenti scrivono la memoria; le persone la rivedono. Gli agenti propongono fatti e policy con `propose_fact` e `propose_policy` (`supersede_fact` / `supersede_policy` per sostituirli). `remember` scrive un elemento a breve termine che `consolidate_memory` può poi promuovere a fatto, mentre `record_observation` e `update_my_notes` scrivono il blocco appunti privato. `consolidate_memory` unisce ed elimina i fatti, e `harmonize_memory` riconcilia le convinzioni divergenti tra agenti; sono gli agenti a eseguirli, nulla li esegue con un timer.
 
-C'è un'asimmetria che sorprende: **puoi modificare ed eliminare la memoria, ma
-non puoi crearla.** Né la scheda Fatti né la scheda Politiche offrono un comando
-per aggiungere. La scrittura avviene dal lato agente, tramite `propose_fact` e
-`propose_policy` (`supersede_fact` / `supersede_policy` per sostituirli).
-`remember` scrive un elemento del livello hot limitato alla sessione, che
-`consolidate_memory` può in seguito promuovere a fatto; `record_observation` e
-`update_my_notes` scrivono il blocco di appunti privato iniettato all'invio.
-L'esploratore è una superficie di revisione e correzione, non di scrittura:
-quindi, se vuoi un fatto in memoria, il modo per inserirlo è dirlo a un agente.
-
-Due operazioni di manutenzione sono anch'esse invocate dagli agenti invece che
-pianificate: `consolidate_memory` unisce e sfronda i fatti accumulati e
-`harmonize_memory` riconcilia le convinzioni divergenti tra agenti.
-`list_memory_conflicts` mostra ciò che il rilevamento dei conflitti ha già
-registrato. Nessun timer le esegue al posto tuo. Le decisioni delle riunioni
-confluiscono nel dominio `decisions` quando un passaggio di persistenza di una
-riunione le registra; non si tratta di un timer sulle esecuzioni concluse degli
-agenti.
+Dopo un obiettivo verificato, o quando digiti `/refine`, una breve revisione può proporre **miglioramenti**: un fatto, una policy, una nota sull'agente o una modifica a una skill. Si applicano solo quando qualcuno li accetta. La vista della memoria in **Impostazioni → Spazio di lavoro → Memoria** è il punto in cui correggi la memoria e decidi sui miglioramenti; vedi [Gestire la memoria dello spazio di lavoro](/it-IT/manuale/guide/gestisci-memoria/).
 
 ## Concetti correlati
 

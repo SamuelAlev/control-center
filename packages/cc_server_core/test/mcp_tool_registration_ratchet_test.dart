@@ -30,6 +30,10 @@ void main() {
       'packages/cc_server_core/lib/src/environments/server_environment_adapters.dart',
       // The peer tools (`registerPeerTools`, called from the runtime).
       'packages/cc_server_core/lib/src/runtime/server_peer_tools_wiring.dart',
+      // The wake, goal and code mode tools, registered by their own wiring.
+      'packages/cc_server_core/lib/src/runtime/server_wake_rules_wiring.dart',
+      'packages/cc_server_core/lib/src/runtime/server_goal_wiring.dart',
+      'packages/cc_server_core/lib/src/code_mode/server_code_mode_wiring.dart',
     ].map((rel) => File('${root.path}/$rel').readAsStringSync()).join('\n');
   });
 
@@ -159,7 +163,10 @@ Map<String, String> _toolClasses(Directory root) {
   // Fixpoint: a class is a tool if its base is `McpTool` (however spelled) or
   // is itself a tool. Iterating to a fixpoint rather than once handles a base
   // declared in a file the walker reaches later.
-  bool isRootBase(String base) => RegExp(r'^\w*McpTool\w*$').hasMatch(base);
+  // `McpScopedTool` is declared outside the tools folder, so tools built on
+  // it are roots here too.
+  bool isRootBase(String base) =>
+      base == 'McpScopedTool' || RegExp(r'^\w*McpTool\w*$').hasMatch(base);
   final toolTypes = <String>{};
   var changed = true;
   while (changed) {

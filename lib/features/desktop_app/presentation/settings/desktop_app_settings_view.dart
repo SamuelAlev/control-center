@@ -7,6 +7,7 @@ import 'package:control_center/features/desktop_app/providers/desktop_app_prefer
 import 'package:control_center/features/desktop_app/providers/desktop_shell_state_providers.dart';
 import 'package:control_center/features/settings/presentation/screens/settings_page.dart';
 import 'package:control_center/features/settings/presentation/widgets/kit/settings_kit.dart';
+import 'package:control_center/features/settings/settings_extensions.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/section_card.dart';
@@ -60,6 +61,9 @@ class _DesktopAppSettingsViewState
         _ClosingSection(),
         DesktopLoginSection(),
       ],
+      // Where links from outside the app open, from the feature that owns
+      // them.
+      slot: SettingsSlot.userLinks,
     );
   }
 }

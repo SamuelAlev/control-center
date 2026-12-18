@@ -1,16 +1,16 @@
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_validator.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_server_core/src/demo/demo_pipeline_fixtures.dart';
 import 'package:cc_server_core/src/demo/demo_world.dart';
 import 'package:test/test.dart';
 
 void main() {
-  final templates = <String, PipelineDefinition>{
-    for (final def in builtInTemplateSeeds(
+  final pipelines = <String, PipelineDefinition>{
+    for (final def in builtInPipelineSeeds(
       workspaceId: 'ws',
       agentIds: const BuiltInAgentIds(
         qa: 'qa',
@@ -20,14 +20,14 @@ void main() {
         ceo: 'ceo',
       ),
     ))
-      def.templateId: def,
-    kDemoReleaseChecksTemplateId: demoReleaseChecksTemplate('ws'),
+      def.pipelineId: def,
+    kDemoReleaseChecksPipelineId: demoReleaseChecksPipeline('ws'),
   };
 
-  test('release checks is a valid demo template the prune keeps', () {
-    expect(kDemoPipelineTemplateIds, contains(kDemoReleaseChecksTemplateId));
+  test('release checks is a valid demo pipeline the prune keeps', () {
+    expect(kDemoPipelineIds, contains(kDemoReleaseChecksPipelineId));
     final issues = const PipelineValidator().errors(
-      templates[kDemoReleaseChecksTemplateId]!,
+      pipelines[kDemoReleaseChecksPipelineId]!,
     );
     expect(issues, isEmpty, reason: issues.map((i) => i.message).join('\n'));
   });
@@ -38,9 +38,9 @@ void main() {
     expect(runs, hasLength(greaterThan(2)));
 
     for (final run in runs) {
-      final template = templates[run.templateId];
-      expect(template, isNotNull, reason: run.templateId);
-      final visible = template!.steps
+      final pipeline = pipelines[run.pipelineId];
+      expect(pipeline, isNotNull, reason: run.pipelineId);
+      final visible = pipeline!.steps
           .where((s) => s.kind != StepKind.terminal)
           .map((s) => s.id)
           .toSet();
@@ -48,7 +48,7 @@ void main() {
       expect(seeded, visible, reason: '${run.runId} step ids');
 
       for (final step in run.steps) {
-        final def = template.step(step.stepId)!;
+        final def = pipeline.step(step.stepId)!;
         expect(def.kind, isNot(StepKind.terminal));
         if (def.bodyKey == BuiltInBodyKeys.bashScript &&
             step.status != PipelineStepStatus.skipped) {

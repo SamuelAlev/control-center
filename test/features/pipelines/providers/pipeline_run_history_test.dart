@@ -16,7 +16,7 @@ PipelineRun _run(
   PipelineRunStatus status = PipelineRunStatus.completed,
 }) => PipelineRun(
   id: 'run-$n',
-  templateId: 'skill_analysis',
+  pipelineId: 'skill_analysis',
   workspaceId: _ws,
   status: status,
   startedAt: DateTime(2026).add(Duration(seconds: n)),

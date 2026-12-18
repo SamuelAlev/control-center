@@ -2,27 +2,15 @@
 title: Ajanları paralel çalıştırma
 description: Birkaç ajanı aynı anda gönderin ve işlerinin birbirine çarpmasını önleyin.
 slug: tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar
-sourceHash: a14be769d17ca7bcc63fc1c9c22645a1127209a5
+sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
 ---
-
-Bu kılavuz, birkaç ajanı birbirlerinin üzerine yazmadan aynı anda nasıl
-çalıştıracağınızı gösterir.
 
 ## Yalıtımın birimi ajan değil, alandır
 
-Bir alanda iş başladığında Control Center, o alanın kendi kökü altında, kayıtlı
-her depo için çalışma alanının dal şablonundan türetilen bir dal üzerinde bir
-copy-on-write checkout hazırlar. Alandaki her ajan daha sonra kendi overlay
-çalışma dizinini alır — ama overlay'ler o alanın `repos/` dizinini **paylaşır**.
+Her alan, kendi dalında, depolarının kendi copy-on-write checkout’unu alır.
 
-Yani:
-
-- **Farklı alanlardaki** iki ajan, farklı checkout'larda, farklı dallarda
-  çalışır. Gerçek yalıtım budur.
-- **Aynı alandaki** iki ajan, aynı checkout'ta, aynı dalda çalışır. Overlay
-  yolları farklı olduğundan, gönderim yolu kilidi (çalıştırmaları yalnızca özdeş
-  çalışma dizinini istediklerinde sıraya sokan) onları da sıraya sokmaz.
-  Aynı dosyalara aynı anda yazabilirler.
+- **Farklı alanlardaki** iki ajan, farklı checkout’larda ve farklı dallarda çalışır.
+- **Aynı alandaki** iki ajan, aynı checkout’ta ve aynı dalda çalışır. Aynı dosyalara aynı anda yazabilirler.
 
 Bundan çıkan kural: **her paralel görev için bir alan.**
 
@@ -30,10 +18,6 @@ Bundan çıkan kural: **her paralel görev için bir alan.**
 
 1. A ajanıyla bir alan açın ve ona bir görev gönderin.
 2. B ajanıyla ikinci bir alan açın ve ona farklı bir görev gönderin.
-3. İkisi de hemen gönderilir; her biri kendi alan checkout'unda, kendi dalında
-   çalışır.
-
-Ajanlar dosya düzenleyecekse her zaman bu tarifi kullanın.
 
 ## Tek alanda birlikte çalışma — birden çok anma
 
@@ -50,76 +34,36 @@ birbirinden bağımsız iki düzenleme için değil.
 
 ## Bir pipeline'dan yelpaze şeklinde dağıtma
 
-Yerleşik `pr_review` şablonu, bir fan-out'un ürünle birlikte gelen örneğidir:
-tek bir tetikleyiciyle birkaç inceleyici düğümü eşzamanlı çalışır ve bir
-**Consolidate (join)** düğümü bulgularını tek bir raporda toplar. Bunu
-pipeline'lar ekranından çalıştırın; her inceleyici paralel gönderilir.
+Yerleşik `pr_review` pipeline’ı, bir fan-out’un ürünle birlikte gelen örneğidir: tek bir tetikleyiciyle birkaç inceleyici düğümü eşzamanlı çalışır ve bir **Consolidate (join)** düğümü bulgularını tek bir raporda toplar. Bunu pipeline'lar ekranından çalıştırın; her inceleyici paralel gönderilir. Kendi pipeline’ınızı çizmek için bkz. [Pipeline oluşturma](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/).
 
-Pipeline düzenleyici, terminal nöbetçisini gizler ve bir adım eklediğinizde ya da
-bağladığınızda onu her canlı çıkışı bekleyecek şekilde yeniden bağlar; böylece
-kendi çizdiğiniz dallar gerçekten çalışır.
-
-:::caution[Bilet atamak hiçbir şey göndermez]
-Bir bileti bir ajana atamak yalnızca sahipliği kaydeder. Bir bilet göndericisi
-yoktur — `TicketAssigned` bir denetim sinyalidir ve ondan hiçbir iş başlamaz.
-Tek istisna, bir _ekibe_ atanan bilettir; o da o ekibin liderini uyandırır.
+:::caution[Bir bileti atamak hiçbir şey göndermez]
+Bir bileti bir ajana atamak yalnızca sahipliği kaydeder. Tek istisna, bir _ekibe_ atanan bilettir; o da o ekibin liderini uyandırır.
 :::
 
 ## Çalışmalarını izleme
 
-**Gözlemlenebilirlik → Canlı** (kenar çubuğunun alt kısmı → Gözlemlenebilirlik,
-ardından Canlı sekmesi) bu çalışma alanının ajan kadrosunu gösterir ve her
-saniye yenilenir: durum (Çalışıyor / Boşta / Park edildi / İptal edildi), her
-birinin ne yaptığı, son çalıştırmasının token'ları ve maliyeti, ayrıca çalışan
-bir süreç için bir sonlandırma denetimi. Bu denetim yalnızca üyesi olduğunuz çalışma alanlarındaki canlı ajan çalıştırmalarını durdurur; sunucu sahibi herhangi birini durdurabilir. Bir satır seçmek canlı bir transkript
-çekmecesini yerleştirir.
-
-**Ayarlar → Çalışma alanı → Ajanlar** aynı kadroyu, her ajanın çalıştırma
-geçmişinden türetilen farklı, dikkat öncelikli bir durum dağarcığıyla gösterir
-— Çalışıyor, Engellendi, Başarısız, Boşta, Henüz çalıştırma yok — ilgi
-gerektiren her şey en üste çıkacak şekilde sıralanır. Her ajanın **Loglar**
-sekmesi kendi çalıştırma geçmişini barındırır.
-
-Her iki yüzey de etkin çalışma alanıyla sınırlıdır.
+**Gözlemlenebilirlik → Canlı**, bu çalışma alanının ajanlarını çalışırken gösterir: her birinin ne yaptığı, token’ları ve maliyeti ile onu durdurmak için bir denetim.
 
 ## Çakışmaları ele alma
 
-Alanlar arasında her alan kendi dalındadır; bu yüzden ikinci pull request'i
-birleştirdiğinizde çarpışma sıradan bir Git birleştirme çakışması olarak ortaya
-çıkar. Onu, herhangi bir birleştirme çakışmasını çözer gibi çözün.
+Alanlar arasında her alan kendi dalındadır; bu yüzden ikinci pull request’i birleştirdiğinizde çarpışma sıradan bir Git birleştirme çakışması olarak ortaya çıkar.
 
-Tek bir alanın içinde ne bir dal sınırı ne de bir kilit vardır: ajanlar aynı
-dosyalara canlı canlı yazar ve kaybedenin üzerine basitçe yazılır. İki ajanın tek
-bir alanda düzenleme yapmasını istediğinizi fark ederseniz, işi bunun yerine iki
-alana bölün.
+Tek bir alanın içinde ne bir dal sınırı ne de bir kilit vardır: ajanlar aynı dosyalara canlı olarak yazar ve kaybeden basitçe üzerine yazılır.
 
 Her iki durumda da çarpışmaları azaltmak için:
 
 - Her ajana belirgin bir kapsam verin — farklı dosyalar, farklı modüller.
 - Göndermeden önce bir değişikliğin nelere dokunduğunu kod grafiğiyle kontrol
   edin. Bkz. [Kod grafiğiyle kod arama](/tr-TR/kilavuz/nasil-yapilir/kod-arama/).
-- Her ajanın pull request'ini zamanında inceleyip birleştirin.
 
-## Kaynak değerlendirmeleri
-
-Çalışan her ajan şunlara mal olur:
-
-- Bir alan checkout'u — copy-on-write kullanılabilirken diskte ihmal edilebilir;
-  Windows'ta bir `git worktree`. reflink yapamayan bir dosya sistemi, kopyalamak
-  yerine hazırlığı başarısız kılar.
-- Sunucu ana makinesinde bir süreç
-- Ajan başına biriken model token'ları
-
-Maliyetler **Gözlemlenebilirlik → İçgörüler** altında birikir. Normal bir
-etkileşimli turun harcama üst sınırı olmadığını unutmayın; üst sınırı olan iki
-komut için bkz.
-[Maliyetleri yönetme](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/).
+Çalışan her ajan kendi model token’larını harcar ve normal bir etkileşimli turun harcama üst sınırı yoktur. Bkz. [Maliyetleri yönetme](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/).
 
 ## İlgili kılavuzlar
 
 - [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/)
 - [Ajan ekibi kurma](/tr-TR/kilavuz/nasil-yapilir/ajan-ekibi-kurma/)
 - [Maliyetleri yönetme](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/)
+- [Gözlemlenebilirliği okuyun](/tr-TR/kilavuz/nasil-yapilir/gozlemlenebilirlik/)
 - [Bir çalışma alanına depo ekleme](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/)
 
 ## İlgili kavramlar

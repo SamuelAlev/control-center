@@ -2,13 +2,10 @@
 title: Prioriter innboksen din
 description: Jobb med den samlede innboksen — rydd unna det som blokkerer deg, gjennomgå det som venter på deg, og følg dine egne PR-er.
 slug: nb-NO/handbok/slik-gjor-du/prioriter-innboks
-sourceHash: 78a60272d46bc865d25bd7bc98796a89978e3e7c
+sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
 ---
 
-Denne veiledningen viser deg hvordan du jobber med innboksen: den ene flaten
-som samler alt som blokkerer deg eller eksplisitt ber om deg — ventende
-agentgodkjenninger, mislykkede sakssynkroniseringer og hver pull request som
-involverer deg som reviewer eller forfatter.
+Innboksen samler alt som blokkerer deg eller uttrykkelig ber om deg: ventende agentgodkjenninger, mislykkede sakssynkroniseringer, mål og forslag som venter på en avgjørelse, og hver pull request som involverer deg som reviewer eller forfatter.
 
 ## Åpne innboksen
 
@@ -16,52 +13,12 @@ involverer deg som reviewer eller forfatter.
    agentgodkjenninger, mislykkede synkroniseringer og åpne PR-er som venter på
    gjennomgangen din.
 2. Eller trykk <kbd>⌘K</kbd> og kjør navigasjonskommandoen **Innboks**.
-3. Eller lenk direkte til `/workspaces/<workspace-id>/inbox`.
 
-Oppføringen i sidepanelet viser alltid det oppdaterte antallet, slik at du kan
-se prioriteringsarbeidet hope seg opp uten å åpne siden.
+## Les innboksen
 
-## Les alvorlighetsgraden med ett blikk
+Den festede **Trenger oppmerksomheten din**-raden ligger over pull requestene, mest haster først, deretter lengst ventende. Under den er PR-ene gruppert etter hva som skjer videre: **Trenger gjennomgangen din**, **Returnert til deg**, **Godkjent**, **Utkast**, **Venter på reviewere**, **Sammenslåing og nylig slått sammen**, **Venter på forfatter**. De øverste seksjonene er det som trenger _deg_; resten er der _dine_ PR-er står. **Trenger gjennomgangen din** inkluderer PR-er som fortsatt ber om et team du er medlem av.
 
-Skann ovenfra og ned; innboksen er allerede sortert etter haster:
-
-1. Den festede **Trenger oppmerksomheten din**-stripen ligger over
-   PR-seksjonene. Hvert kort har et alvorlighetsmerke. Registrerte kilder (en
-   agent som har kjørt seg fast på en bekreftelsesprompt, en
-   sakssynkronisering der leverandørspeilet er utdatert) utsteder
-   **Blokkert**.
-2. Innenfor stripen kommer den mest hasterike alvorlighetsgraden først; ved
-   likhet går plassen til elementet som har ventet lengst.
-3. Under stripen grupperes PR-er i faste seksjoner etter gjennomgangsløpet —
-   **Trenger gjennomgangen din**, **Returnert til deg**, **Godkjent**,
-   **Utkast**, **Venter på reviewere**, **Sammenslåing og nylig slått
-   sammen**, **Venter på forfatter**. Seksjonene øverst er det som trenger
-   _deg_; resten er der _dine_ PR-er står. **Trenger gjennomgangen din**
-   inkluderer PR-er som fortsatt ber om et team du er med i, på forger som
-   støtter det (GitHub fjerner teamet så snart en teamkamerat har gjennomgått).
-
-Et element havner bare i innboksen når det blokkerer noe eller eksplisitt ber
-om deg. En tom stripe pluss en tom seksjonsliste viser **Du er à jour** bare
-når denne tomheten er til å stole på.
-
-## Én innboks på tvers av alle forger
-
-Hvis arbeidsområdet har repoer på mer enn én kodevert, slår innboksen dem
-sammen til én strøm — en GitHub-pull request og en Bitbucket-pull request
-ligger i samme seksjon, sortert etter tid i stedet for gruppert etter
-leverandør. Det er `repo #number`-metadataen i raden som skiller dem.
-
-«Ditt» avgjøres **per forge**, fordi du er en annen konto på hver av dem. En
-pull request teller bare som din, eller som en som ber om gjennomgangen din,
-når den samsvarer med identiteten din på forgen repoet faktisk ligger på.
-
-En forge som er nede eller ikke tilkoblet, bidrar ikke med noe og lar resten av
-innboksen være intakt — én brutt tilkobling tømmer aldri hele listen.
-Tomtilstanden nevner et forbehold i stedet for **Du er à jour** når hver
-forge-pålogging fortsatt er uavklart (**Kunne ikke bekrefte GitHub-kontoen
-din** — teksten nevner fortsatt GitHub), når githubstatus.com rapporterer om en
-hendelse, eller når en GitHub App-installasjon som dekker koblede repoer, er
-suspendert.
+Pull requests fra alle forges i arbeidsområdet står i de samme seksjonene. En forge som er nede eller ikke tilkoblet, lar resten være intakt; se [Koble til en kodevert](/nb-NO/handbok/slik-gjor-du/koble-til-kodevert/#blandede-arbeidsområder). **Du er ajour** vises bare når innboksen kan stole på at den er tom. Ellers sier den hvorfor den kan være feil, for eksempel **Kunne ikke bekrefte GitHub-kontoen din** eller **GitHub kan være nede**.
 
 ## Tøm oppmerksomhetsstripen
 
@@ -70,30 +27,10 @@ Hvert kort i stripen har én neste handling:
 1. Hvis et kort er en ventende agentbekreftelse, klikker du **Gjennomgang** —
    du lander i området til den agenten med den ventende bekreftelsen. Godkjenn
    eller avvis der (se [Chat med en agent](/nb-NO/handbok/slik-gjor-du/chat-med-agent/)).
-2. Hvis et kort sier **Synkronisering mislyktes** for en leverandør, klikker du
-   **Åpne** — du lander på **Innstillinger → Arbeidsområde → Integrasjoner**, hvis
-   **Synkroniseringshelse**-kort viser hver tilkoblings siste synkronisering,
-   antall feil på rad og siste resultat. Bare den siste feilen per leverandør
-   vises i innboksen, så en synkronisering som har kommet seg, fjerner kortet.
-3. Hvis et kort sier **Mål venter på gjennomgang** eller **Mål trenger deg**, klikk **Gjennomgang** — du havner på målets side, der du godkjenner det, fortsetter det eller svarer på det det venter på. Å fortsette er for personen som startet målet. Å godkjenne et mål en pipeline startet er for personen som startet den kjøringen (se [Forfølg et mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/)). Bare mål du kan handle på, vises: et mål som venter på gjennomgang, eller et mål du startet som trenger en person.
+2. Hvis et kort sier **Synkronisering mislyktes** for en leverandør, klikk **Åpne** — du havner på **Innstillinger → Arbeidsområde → Integrasjoner**, der kortet **Synkroniseringshelse** viser hver tilkoblings siste synkronisering og tilbyr **Synkroniser nå**.
+3. Hvis et kort sier **Mål venter på gjennomgang** eller **Mål trenger deg**, klikk **Gjennomgang** — du havner på målets side, der du godkjenner det, fortsetter det eller svarer på det det venter på (se [Forfølg et mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/)). Bare mål du kan handle på, vises.
 4. Hvis et kort sier **Forbedring foreslått**, klikk **Gjennomgang** — du havner på forslaget, der du godtar eller avviser det.
 3. Kortene forsvinner av seg selv når tilstanden bak dem er løst (agenten har fått svar, synkroniseringen har kommet seg, målet går videre, forslaget er avgjort) — det er ingenting å lukke manuelt.
-
-:::note[Dette er bekreftelser per tur, ikke styringsmessige godkjenninger]
-Et «agentgodkjenning»-kort er en agent som kjører og stopper for å be om
-tillatelse for én handling, i sin egen samtale. Det er noe annet enn den
-styringsmessige `Approval`-posten som agenter oppretter med
-godkjennings-MCP-verktøyene — de har ingen menneskelig skjerm noe sted i appen
-og vises aldri her.
-:::
-
-:::caution[Synkroniseringshelse er skrivebeskyttet]
-Kortet rapporterer om sakssynkroniseringstilkoblinger; bortsett fra en
-**Synkroniser nå**-knapp kan det ikke opprette, redigere eller koble til én på
-nytt, og det finnes ingen annen skjerm som kan det heller. Uten noen
-konfigurert tilkobling viser det bare «Ingen synkroniseringstilkoblinger ennå»,
-som er det et nytt arbeidsområde viser.
-:::
 
 ## Filtrer til det som blokkerer
 
@@ -105,15 +42,7 @@ som er det et nytt arbeidsområde viser.
    samsvarer med.
 3. Aktive filtre vises som merker i linjen over listen; klikk på ✕ i et merke
    for å fjerne det kriteriet.
-4. Bruk kolonnen til venstre for å hoppe mellom seksjoner — hver oppføring
-   viser sitt oppdaterte antall, og uthevingen følger rulleposisjonen din.
-   Klikk på en seksjonsoverskrift for å folde sammen seksjoner du ikke
-   prioriterer (for eksempel **Utkast** mens du tømmer gjennomganger).
-5. Klikk på en kolonneoverskrift (tittel, endringer eller oppdatert) for å
-   sortere alle seksjoner; klikk på den aktive kolonnen igjen for å snu
-   retningen. Knappen for visningsvalg styrer synlighet for utkast, vinduet for
-   nylig sammenslåtte, radegenskaper, sortering og gruppering (bare gruppering
-   etter forfatter endrer oppsettet i innboksen).
+4. Bruk kolonnen til venstre for å hoppe mellom seksjoner, og klikk på en seksjonsoverskrift for å folde sammen en du ikke prioriterer (for eksempel **Utkast** mens du tømmer gjennomganger).
 
 Filtrene her er uavhengige av PR-køen — å snevre inn innboksen endrer aldri
 filtrene i køen, og omvendt.
@@ -128,43 +57,9 @@ filtrene i køen, og omvendt.
    mislyktes), dytter du rettelser fra arbeidskopien din eller overlater
    oppfølgingen til en agent.
 4. Hvis PR-en er **Godkjent**, slår du den sammen fra detaljsiden.
-5. Hvis du heller vil delegere en gjennomgang enn å gjøre den selv, se
-   [Send ut reviewer-agenter](/nb-NO/handbok/slik-gjor-du/send-ut-reviewer-agenter/) og
-   [livssyklusen for agentutsending](/nb-NO/handbok/konsepter/livssyklus-agentutsending/).
+5. Hvis du heller vil delegere en gjennomgang enn å gjøre den selv, se [Send ut reviewer-agenter](/nb-NO/handbok/slik-gjor-du/send-ut-reviewer-agenter/).
 
-Når tilstanden bak endrer seg (gjennomgangen din lander, PR-en slås sammen),
-flytter klassifisereren PR-en til den nye seksjonen automatisk.
-
-## Angre en feilaktig handling
-
-1. Trykk <kbd>⌘Z</kbd> for å angre den siste handlingen, <kbd>⌘⇧Z</kbd> for å
-   gjøre den om igjen.
-2. Hvis et tekstfelt har fokus, redigerer ⌘Z teksten i feltet i stedet — klikk
-   ut av feltet først for å angre en handling på appnivå.
-
-## Slå opp snarveier der du står
-
-Trykk <kbd>?</kbd> (uten at et tekstfelt har fokus) for å åpne juksearket for
-tastaturet. Det lister opp alle bindinger som er aktive på gjeldende rute,
-inkludert innboksens <kbd>f</kbd>-snarvei for filter. Hele oversikten finnes i
-[Tastatursnarveier](/nb-NO/handbok/referanse/tastatursnarveier/).
-
-## Styr den fra kommandopaletten
-
-1. Trykk <kbd>⌘K</kbd> hvor som helst for å åpne kommandopaletten.
-2. Skriv **Innboks** for å hoppe til siden, eller skriv inn tittelen på en PR —
-   paletten lister opp samsvarende pull requests og åpner den du velger.
-3. Mens innboksen er åpen, kjør **Kopier lenke til denne siden** for å kopiere
-   denne URL-en for deling. Kommandoen kopierer gjeldende rute, så den er bare
-   innboks-URL-en når du er på denne siden.
-
-## Oppdater ved behov
-
-Innboksen oppdateres i sanntid, men hvis du mistenker utdaterte data, klikker
-du på oppdateringskontrollen i verktøylinjen — den tvinger fram en umiddelbar
-gjennomgang på serversiden av hver tilkoblet forge og henter på nytt
-overleggene for sammenslått/gjennomgått. Ikonet spinner til alle hentinger er
-ferdige.
+Innboksen oppdateres fortløpende. Hvis du mistenker utdaterte data, klikk på oppdateringskontrollen i verktøylinjen for å sjekke hver tilkoblet forge nå.
 
 ## Relaterte veiledninger
 

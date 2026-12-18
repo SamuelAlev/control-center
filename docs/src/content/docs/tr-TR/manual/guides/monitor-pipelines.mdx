@@ -2,159 +2,58 @@
 title: Pipeline çalıştırmalarını izleyin
 description: Çalıştırma kuyruğunda çalışın, bir çalıştırmanın grafiğini ve adım panelini okuyun, başarısız ya da takılı kalan bir adımdan kurtulun.
 slug: tr-TR/kilavuz/nasil-yapilir/pipeline-izleme
-sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
+sourceHash: 5a075274547e61600db20798be85b15659850540
 ---
 
-Bu sayfa, bir çalıştırma başladıktan sonraki her şeyi kapsar: onu bulmak, her
-adımın ne yaptığını okumak ve başarısız bir çalıştırmayı tekrar yoluna sokmak. Bir
-çalıştırma başlatmak için
-[Bir pipeline’ı elle çalıştırın](/tr-TR/kilavuz/nasil-yapilir/pipeline-calistirma/)
-sayfasına bakın.
+Bir pipeline çalıştırmasını başlatmak için bkz. [Bir pipeline’ı elle çalıştırma](/tr-TR/kilavuz/nasil-yapilir/pipeline-calistirma/).
 
 ## Bir çalıştırma bulun
 
-1. Çalışma alanı kenar çubuğunda **Pipelines**’a tıklayın. Açılan ekran çalışma
-   alanının çalıştırma kuyruğudur — en yeniden en eskiye tüm çalıştırmalar.
-2. Filtrelemek için sol kenar çubuğunu kullanın. Her biri canlı bir sayı gösteren
-   tam olarak üç filtre vardır: **Tümü**, **Çalışıyor**, **Başarısız**.
-3. <kbd>↑</kbd>/<kbd>↓</kbd> (ya da <kbd>j</kbd>/<kbd>k</kbd>) ile tabloda
-   gezinin ve odaklanmış çalıştırmayı açmak için <kbd>Enter</kbd> tuşuna basın.
-   Bir satıra tıklamak da aynı işi yapar.
+1. Çalışma alanı kenar çubuğunda **Pipelines**’a tıklayın. Liste, çalışma alanındaki her çalıştırmayı en yeniden en eskiye gösterir.
+2. Sol şeritte **Tümü**, **Çalışıyor** veya **Başarısız** ile süzün.
+3. Tabloda <kbd>↑</kbd>/<kbd>↓</kbd> (ya da <kbd>j</kbd>/<kbd>k</kbd>) ile gezinin ve odaklanmış çalıştırmayı açmak için <kbd>Enter</kbd> tuşuna basın ya da bir satıra tıklayın.
 
-Her satır, çalıştırmanın nasıl başladığını gösteren bir simge taşır (manuel için
-oynat simgesi; bir kod grafiği izlemesi için dosya simgesi; aksi halde otomatik
-tetikleyici). İpucu, tetikleyicinin adını verir — **Manuel**, **PR yayınlandı**,
-**Dosya değişikliği** vb. — ve bir izleme çalıştırması için hangi dosyaların
-değiştiğini söyler. Ardından pipeline adı, bir durum rozeti, etkin süre (ya da
-`queued` bir çalıştırma için kuyruk konumu) ve bu denemenin ne kadar önce
-başladığı gelir. Etkin süre, boşta durup yeniden başlama aralarını hariç tutar;
-bu yüzden geçen toplam süreyi göstermez.
+Bir satırın baştaki simgesinin üzerine gelerek çalıştırmayı neyin başlattığını görün. Kuyrukta bekleyen bir çalıştırma, süre yerine kuyruktaki sırasını gösterir.
 
-Tamamlanmış, askıda ya da iptal edilmiş çalıştırmalar için filtre yoktur; şablon
-başına filtre, zaman aralığı ve şablon başına çalıştırma geçmişi görünümü de
-yoktur. Bir şablonun çalıştırmalarını karşılaştırmak, kuyruğu adına göre taramak
-anlamına gelir.
+## Çalıştırmayı okuma
 
-## Çalıştırma ayrıntısını okuyun
+Bir çalıştırmanın sayfasının üstünde başlangıç zamanı, etkin süre, adım ilerlemesi ("7 adımın 3’ü"), başarısız olduğu adım ve nedeni ile **Yeniden dene** ve **Sil** düğmeleri yer alır. Bir çalıştırma yeniden denendikten sonra, yanındaki saat düğmesi denemelerini listeler; birini seçerek çalıştırmayı o denemenin bıraktığı hâliyle görün, geri dönmek için **En son deneme** düğmesini seçin.
 
-Bir çalıştırmanın sayfası üst üste iki bölümden oluşur.
+Bunun altındaki grafik her adımın durumunu, süresini ve ajanlarının şimdiye kadar ne kadar harcadığını gösterir. Panelini açmak için bir adımı seçin:
 
-**Meta şerit** başlangıç zamanını, etkin süreyi, adım ilerlemesini ("3/7 adım"),
-bozulan adımı ve nedenini belirten bir başarısızlık özetini ve **Yeniden dene**
-ile **Sil** eylemlerini taşır. Çalıştırma yeniden denendikten sonra, yanındaki saat
-düğmesi denemelerini listeler: en yenisi en üstte, her birinde nasıl sonuçlandığı,
-ne zaman başladığı ve ne kadar etkin kaldığı gösterilir. Sayfayı o denemenin bıraktığı
-hâliyle görmek için daha önceki bir denemeyi seçin: her adım, o denemeye ait çalıştırmayı
-gösterir; daha sonraki bir denemede ilk kez ulaşılan bir adım çalışmış gibi çizilmez ve
-maliyetler gizlenir. **En son deneme** çalıştırmayı olduğu hâline geri döndürür. Bu kayıt
-tutulmaya başlanmadan önce yapılan denemeler listelenmez.
+- Başarısız olduğunda bir **Hata** uyarısı, ya da nedeniyle birlikte **Atlandı**.
+- **Başladı**, **Bitti**, **Süre** ve bir yeniden denemeden sonra **Önceki denemeler**.
+- **Girdi** ve **Çıktı**. Bir ajan adımında **Çıktı**, ajanın `submit_output` ile gönderdiği şeydir; bir bash adımında ise betiğin stdout çıktısıdır.
+- **Ajan etkinliği**: her ajan çalıştırması için durumunu, maliyetini ve akıl yürütmesinin, araç çağrılarının ve yanıtlarının canlı dökümünü içeren bir kart.
 
-**Grafik tuvali** şablonu her düğümün canlı durumu ve süresiyle çizer. Ajan gönderen bir adımın
-düğümü, ajanların şimdiye kadar ne kadara mal olduğunu da gösterir ve bu rakam adım çalışırken değişir. Bir düğüm seçmek, o adımın panelini açar; panel, yeniden denenen bir adımın önceki denemelerini listeler.
-
-### Çalıştırma ve adım durumları
-
-| Durum         | Anlamı                                             |
-| ------------- | -------------------------------------------------- |
-| **Beklemede** | Oluşturuldu, henüz başlamadı                        |
-| **Kuyrukta**  | Kabul edildi ama bekletiliyor: bu şablonun maks. paralel sınırı dolu; henüz adım satırı yok |
-| **Çalışıyor** | Yürütülüyor                                         |
-| **Askıda**    | Harici bir şeyi bekliyor — normal, takılmış değil   |
-| **Tamamlandı** | Başarıyla bitti                                    |
-| **Başarısız** | Bir hatayla sona erdi                               |
-| **İptal edildi** | Bir kullanıcı ya da sistem tarafından durduruldu |
-
-Adımlar bu durumları **Kuyrukta** hariç taşır; buna bir router’ın girmediği bir
-dal (ve artık erişilemeyen alt adımları) için **Atlandı** eklenir.
-
-**Askıda** durumu, bir ajan adımının ömrünün çoğunu geçirdiği yerdir: gönderilen
-bir ajan ya da bir onay kapısı, işi tamamlanana kadar adımı tutar. İki motor
-güvencesi, çalıştırmayı sürdürmek yerine tümünü başarısız kılar: 24 saatten uzun
-süre askıda kalan bir adım (`extras.awaitApproval` — yani
-`orchestration.awaitApproval` gövdesi — muaftır; `human.gate` değildir) ve sunucu
-durduğunda uçuşta olan, idempotent olmayan bir adım.
-
-**Pursue a goal** adımı 24 saatlik güvenlik ağından da muaftır: hedefi çalışırken askıda kalır ve sayfası hedefe bağlanır. Bir pipeline çalıştırmasının tamamı da orkestrasyonu maliyet sınırına ulaştığı için **Askıda** olabilir; çalıştırma sayfası o zaman sınırın ne kadarının harcandığını ve çalıştırmanın isteyenine **Sınırı artır** düğmesini gösterir.
-
-## Bir adımı inceleyin
-
-Tuvalde bir düğüm seçin. Adım paneli sırasıyla şunları gösterir:
-
-- Adım başarısız olduğunda bir **Hata** uyarısı, atlandığında ise nedeniyle
-  birlikte bir **Atlandı** uyarısı.
-- **Başladı**, **Bitti** ve süre.
-- **Dal** — paralel dallar için dal dizini.
-- **Konuşmayı görüntüle** — adımın içinde çalıştığı konuşmaya atlar. Pipeline
-  konuşmaları kenar çubuğunda gizlidir, dolayısıyla içeri girmenin tek yolu
-  budur.
-- Daraltılabilir JSON olarak **Girdi** ve **Çıktı**.
-- **Ajan etkinliği** — adımın gönderdiği her ajan çalıştırması için durumunu,
-  özetini, süresini ve maliyetini gösteren bir kutucuk.
-
-Bir ajan adımı için **Çıktı**, ajanın `submit_output` ile gönderdiği
-yapılandırılmış yükün kendisidir, düzyazısı değil. Akıl yürütme izi **Ajan
-etkinliği** bölümünde ve **Konuşmayı görüntüle** ile açılan konuşmada bulunur.
-
-Bir bash adımı için **Çıktı**, betiğin 0 çıkışında yazdığı kırpılmış stdout’tur.
-Sıfır olmayan bir çıkış adımı başarısız kılar ve hata mesajı olarak stderr’in son
-satırlarını gösterir.
+**Askıda** normaldir: bir ajan adımı ya da onay kapısı, işi tamamlanana kadar orada bekler. 24 saatten uzun askıda kalan bir adım çalıştırmayı başarısız kılar; ancak bir orkestrasyon onayı ya da **Pursue a goal** adımı bunun dışındadır. Bu adımlar, **Hedefi aç** ile hedeflerine bağlanır. Maliyet tavanında tutulan bir orkestrasyon çalıştırması ne harcadığını gösterir; onun adına hareket eden kişi **Sınırı artır** düğmesine basabilir. Bir adımın alabileceği her durum için bkz. [Pipeline adımları](/tr-TR/kilavuz/referans/pipeline-adimlari/).
 
 ## Başarısız bir çalıştırmayı kurtarın
 
-1. Meta şeritteki başarısızlık özetini okuyun; başarısız adımın adını verir.
-   Mesajın kendisi adım panelindeki **Hata** uyarısındadır.
-2. Adımın **Girdi**'sini kontrol edin — eksik ya da yanlış yazılmış bir durum
-   anahtarı en sık görülen nedendir. Bir prompt-agent adımı doğrudan başarısız
-   olur ve çözülemeyen yer tutucuların adlarını verir; bir bash adımı ise bunları
-   boş dize olarak işler ve yine de çalışır, bu da genellikle bir adım sonra
-   ortaya çıkar.
-3. Bir ajan adımı için **Konuşmayı görüntüle**'yi açın ve ajanın gerçekte ne
-   yaptığını okuyun.
-4. Meta şeritte **Yeniden dene**'ye basın. Tamamlanan ve atlanan adımlar
-   çıktılarını korur; diğer her şey silinip yeniden yürütülür ve çalıştırma
-   yeniden çalışıyor durumuna döner. Bu deneme için süre sayacı baştan başlar; yeniden denediğiniz deneme denemeler menüsünde kalır.
+1. Çalıştırmanın sayfasındaki başarısızlığı ve adımın **Hata** uyarısını okuyun.
+2. Adımın **Girdi** alanını kontrol edin. Eksik ya da yanlış yazılmış bir durum anahtarı en sık nedendir: bir istem adımı başarısız olur ve çözülemeyen yer tutucuları adlandırır, bir bash adımı ise bunları boş olarak çalıştırır.
+3. Bir ajan adımında **Ajan etkinliği** bölümünü okuyun.
+4. Gerekirse pipeline’ı düzeltin, ardından **Yeniden dene** düğmesine basın. Tamamlanmış ve atlanmış adımlar çıktılarını korur; kalanlar yeniden çalışır.
 
-İlk bakılması gereken yaygın nedenler:
+**Yeniden dene** yalnızca başarısız ya da iptal edilmiş bir çalıştırmada görünür. Yaygın nedenler:
 
-- **Zaman aşımı** — adım kendi **Zaman aşımı (ms)** değerini aştı. Bu alanın
-  milisaniye olduğunu unutmayın.
-- **Betik hatası** — bash komutu sıfır olmayan bir kodla çıktı ya da `bash`
-  sunucu ana makinesinin `PATH`'inde yok.
-- **Şema doğrulaması** — ajanın `submit_output` yükü adımın çıktı şemasını
-  karşılamadı.
-- **Çözülemeyen yer tutucu** — bir prompt-agent adımının başvurduğu bir `{{key}}`
-  yukarı akışta hiç yazılmadı. Hata, çözülemeyen her anahtarın adını verir.
-- **Kayıtlı olmayan gövde** — gövde anahtarı kayıtlı olmayan bir adım, şablon
-  yüklenirken uyarı verir ve ardından hiç çalışmaz.
+- **Zaman aşımı**: adım, milisaniye cinsinden olan **Zaman aşımı (ms)** değerini aştı.
+- **Betik hatası**: bash komutu sıfır olmayan bir kodla çıktı ya da `bash`, sunucunun `PATH`’inde yok.
+- **Şema doğrulaması**: ajanın çıktısı, adımın **Çıktı şeması (JSON)** ile eşleşmedi.
+- **Yer yok**: bir ajan adımının çalışacağı bir alan yoktu; önüne bir **Konuşmayı aç** düğümü ekleyin.
 
-:::caution[Yeniden dene yalnızca başarısız ya da iptal edilmiş bir çalıştırmada işe yarar]
-**Yeniden dene** düğmesi yalnızca çalıştırma `failed` ya da `cancelled`
-olduğunda gösterilir. Motor, diğer tüm durumlarda hemen geri döner.
-:::
+## Çalıştırmayı durdurma
 
-## Takılı kalan bir adımı durdurun
-
-Çalışan adımı seçin ve adım panelinin başlığındaki **Çalışanı sonlandır**
-düğmesine basın. Bu, adımın sürecini öldürür, adımı başarısız olarak işaretler
-ve dolayısıyla tüm çalıştırmayı başarısız kılar — açık olan her kardeş dal da
-onunla birlikte kapatılır.
-
-Bu ekranda çalıştırmayı iptal etme denetimi yoktur. `pipeline.cancel` bir RPC
-işlemi olarak vardır ve motor onu uygular, ancak pipeline arayüzünde hiçbir şey
-onu çağırmaz; bir adımda **Çalışanı sonlandır** ya da bir çalıştırmada **Sil**,
-kullanılabilir tek durdurma hareketidir.
+İptal düğmesi yoktur. Çalışan adımı seçin ve panelinde **Çalışanı sonlandır** düğmesine basın: adım başarısız olur, çalıştırma da öyle. **Sil** çalıştırmayı kaldırır.
 
 ## Maliyeti izleyin
 
-Maliyet adım başına bildirilir: grafikteki adımın düğümünde ve **Ajan etkinliği**
-altındaki her kutucukta. Bir adımın rakamı, o adımın her denemesini kapsar. Ayrıntı sayfasında çalıştırma toplamı ve çalıştırma
-kuyruğunda maliyet sütunu yoktur; bu yüzden iki çalıştırmanın maliyetini
-karşılaştırmak, adımlarını toplamak anlamına gelir.
+Grafikteki her adım, yeniden denemeler dâhil, maliyetini gösterir; her **Ajan etkinliği** kartı ise kendi çalıştırmasının maliyetini gösterir. Çalıştırmalar tablosunda maliyet sütunu yoktur.
 
 ## İlgili kılavuzlar
 
 - [Bir pipeline’ı elle çalıştırın](/tr-TR/kilavuz/nasil-yapilir/pipeline-calistirma/)
-- [Bir pipeline şablonu oluşturun](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/)
+- [Bir pipeline oluşturun](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/)
 - [Maliyetleri yönetin](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/)
 - [Pipeline adımları](/tr-TR/kilavuz/referans/pipeline-adimlari/)
 

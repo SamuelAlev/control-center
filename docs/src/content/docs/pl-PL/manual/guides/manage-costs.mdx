@@ -2,41 +2,29 @@
 title: Zarządzaj kosztami
 description: Zobacz, ile wydają Twoi agenci, ogranicz autonomiczne uruchomienie i zmniejsz zużycie tokenów.
 slug: pl-PL/podrecznik/poradniki/zarzadzanie-kosztami
-sourceHash: 040176a3840653a57c823ce4ff7e3ed9cf071c07
+sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
 ---
 
-Ten poradnik pokazuje, jak sprawdzić, ile kosztują uruchomienia agentów, i jak ograniczyć autonomiczne uruchomienie.
-
-## Jak rejestrowane są koszty
-
-Każde uruchomienie agenta zapisuje dziennik uruchomienia zawierający tokeny wejściowe, tokeny wyjściowe, tokeny rozumowania, tokeny odczytu z cache i zapisu do cache, szacowany koszt w mikrodolarach (milionowych częściach dolara amerykańskiego) oraz koszt wszystkich podagentów, które uruchomiło.
-
-Ceny pochodzą z katalogu models.dev, który służy wyłącznie do wzbogacenia listy modeli o cenę i okno kontekstu — nigdy jako źródło identyfikatorów modeli. Model, którego katalog nie potrafi wycenić, zapisuje **$0**, a uruchomienia o koszcie zerowym są wyłączone z podsumowania **Użycie i koszt**. Lokalny model Ollama nie pokazuje więc żadnych wydatków, choć jego liczba tokenów wciąż jest zapisywana. Plan ryczałtowy (kimi-code, subskrypcja Claude) działa tak samo tylko wtedy, gdy katalog nie ma ceny dla obsługującego modelu; jeśli ma, uruchomienie i tak jest szacowane według tych stawek. W łańcuchu zapasowym uruchomienie jest wyceniane według modelu, który faktycznie je obsłużył, a nie tego, o który poproszono.
+Każde uruchomienie agenta zapisuje swoje tokeny i szacowany koszt. Ceny pochodzą z katalogu models.dev; model, którego katalog nie potrafi wycenić, na przykład model lokalny, zapisuje **$0**, ale jego liczba tokenów nadal jest rejestrowana.
 
 ## Zobacz, ile wydajesz
 
-### Obserwowalność → Analizy
+### Obserwowalność
 
-Otwórz ją ze stopki paska bocznego → **Obserwowalność**. Najpierw otwiera się karta **Użycie** (łączne liczby tokenów); przełącz się na **Analizy** — drugą kartę — aby zobaczyć główny widok kosztów:
+Otwórz **Obserwowalność** ze stopki paska bocznego. Karta **Użycie** pokazuje sumy tokenów i aktywność w czasie. Karta **Analizy** to główny widok kosztów:
 
-- Selektor zakresu czasu: ostatnie 24 godziny, ostatnie 7 dni, ostatnie 30 dni albo cały okres
-- Filtry fasetowe po agencie, modelu, statusie i roli, jako zamykane chipy
-- Pasek KPI: uruchomienia łącznie, koszt łącznie, współczynnik błędów, trafność cache, tokeny na sekundę, średnie opóźnienie i czas do pierwszego tokena — każdy ze zmianą względem poprzedniego okresu (ukryty w widoku „Cały okres”)
-- Wykresy aktywności i kosztów oraz zestawienie **Koszt według roli** rozbijające wydatki na głównego agenta, jego podagentów i jego doradcę
-- Tabela dla poszczególnych agentów sortowana według kosztu, dziesięć pierwszych pozycji z przełącznikiem pokazania wszystkich. Dotknięcie wiersza filtruje wszystkie pozostałe widoki do tego agenta
-- Szczegółowy dziennik uruchomień, który zadokowuje szufladę transkryptu dla wybranego uruchomienia
+- Wykresy aktywności i kosztów oraz podział kosztów między głównego agenta, jego podagentów i jego doradcę
+- Agenci o najwyższym koszcie (pierwsza dziesiątka, z przełącznikiem pokazania wszystkich). Wybierz jednego, aby przefiltrować resztę karty do tego agenta
 
-:::note[„Cały okres” to nie cały okres]
-Kanał uruchomień subskrybuje 2000 najnowszych dzienników uruchomień ze wszystkich obszarów roboczych, a następnie filtruje je do aktywnego. Na zajętym serwerze z wieloma obszarami roboczymi starsza historia spokojnego obszaru roboczego wypada z tego okna.
-:::
+Pozostałe karty i to, które uruchomienia odczytuje hub, opisano w [Czytaj dane z obserwowalności](/pl-PL/podrecznik/poradniki/obserwowalnosc/).
 
-### Ustawienia → Serwer → Dostawcy modeli
+### Użycie planu dostawcy
 
-Karta **Użycie i koszt** na tej stronie pokazuje wydatki zaobserwowane w ostatnich siedmiu dniach jako jedną kwotę w dolarach, z rozbiciem na dostawców oraz — gdy dostawca je publikuje — czas do zresetowania następnego okna limitu.
+Wskaźnik użycia na pasku tytułu pokazuje, jaką część każdego podłączonego planu dostawcy wykorzystano albo ile zostało salda na koncie przedpłaconym. Otwórz go, aby zobaczyć okna użycia każdego konta i terminy ich resetowania. Strona dostawcy w **Ustawienia → Serwer → Dostawcy modeli** oraz panel w zasobniku pokazują to samo.
 
 ### Uruchomienia pojedynczego agenta
 
-**Ustawienia → Obszar roboczy → Agenci** → wybierz agenta → **Logi** zawierają listę jego uruchomień ze statusem, czasem trwania, godzinami rozpoczęcia i zakończenia, PID-em oraz adapterem. Ta karta **nie** pokazuje kosztu — w tym celu użyj tabeli dla poszczególnych agentów w sekcji Obserwowalność → Analizy.
+**Ustawienia → Obszar roboczy → Agenci** → wybierz agenta → **Logi** wyświetla listę jego uruchomień. Ta karta nie pokazuje kosztu; w tym celu użyj tabeli dla poszczególnych agentów na karcie **Analizy**.
 
 ## Ustaw limit autonomicznego uruchomienia
 
@@ -55,47 +43,20 @@ Te uruchomienia mają limit wydatków. Uruchomienie, które zaczynasz wysłaniem
 | Uruchomienie, które startuje harmonogram albo obserwacja | 5 dolarów; harmonogram zatrzymuje się na własnym limicie kosztów (50 dolarów, chyba że podasz `--budget`, albo domyślny limit obszaru roboczego) |
 | Recenzja po celu albo `/refine` | 1 dolar |
 
-- Uruchomienie z limitem zatrzymuje się, gdy jego wyceniony wydatek osiągnie limit, w wbudowanym harnessie, w Claude Code i w agentach ACP. Przy 90% wbudowany harness i Claude Code najpierw nakierowują agenta, by domknął pracę i zostawił czyste przekazanie, żeby nie zginął w połowie zadania. Agent ACP jest anulowany po osiągnięciu limitu.
-- _Pozostały_ budżet celu jest przekazywany do każdego segmentu, więc jawny budżet nigdy nie zostaje przekroczony o cały segment.
-- `--days N` dodaje termin, a `--max N` pułap liczby segmentów. Oba są opcjonalne; bez nich cel ogranicza koszt i zatrzymanie przy braku postępu.
+- Uruchomienie z limitem zatrzymuje się, gdy wycenione wydatki osiągną limit.
 - Cel, który osiągnie swój budżet, zatrzymuje się na **Budżet wyczerpany** i wznawia się tylko z wyższym budżetem, który może nadać wyłącznie osoba, która go rozpoczęła.
-- Uruchomienie potoku wstrzymane na limicie orkiestracji czeka, aż jego zlecający naciśnie **Podnieś limit** na stronie uruchomienia potoku. Nowy limit musi być wyższy niż stary i niż to, co wydano, najwyżej 1,000 dolarów, a limit nigdy nie jest usuwany.
-
-Ponieważ limit opiera się na wycenie, model, którego katalog nie potrafi wycenić, nigdy go nie osiągnie. Takie uruchomienie ogranicza zamiast tego zabezpieczenie przed powtarzaniem w pętli zagłady, zatrzymanie celu przy braku postępu, jego rezygnacja po trzech kolejnych niepowodzeniach oraz Ty.
-
-Wiadomość w przestrzeni, wzmianka przez @ albo krok potoku spoza ograniczonej orkiestracji nie mają własnego limitu wydatków. Uruchomienie kończy się, gdy model się zatrzyma, gdy je zatrzymasz albo gdy zabezpieczenie przed pętlą zagłady je nakieruje.
+- Uruchomienie potoku wstrzymane na limicie orkiestracji czeka, aż jego zlecający naciśnie **Podnieś limit** na stronie uruchomienia potoku.
 
 ## Ogranicz zużycie tokenów
 
-### Kompaktuj długą rozmowę
-
-Wpisz `/compact` w kompozytorze przestrzeni. Polecenie jest przechwytywane po stronie klienta i nigdy nie trafia do transkryptu; serwer składa starszą historię w zakotwiczone podsumowanie, a rozmowa toczy się dalej na skompaktowanym kontekście.
-
-Kompakcja jest odrzucana, gdy agent jest w trakcie tury oraz gdy nie ma nic wystarczająco starego do złożenia. Wbudowany harness kompaktuje też samodzielnie, gdy historia zbliża się do okna kontekstu modelu.
-
-### Świadomie wybierz poziom wysiłku
-
-**Wysiłek rozumowania** agenta (Ustawienia → Obszar roboczy → Agenci) oferuje poziomy publikowane przez wybrany model. Wyższe poziomy zużywają więcej tokenów rozumowania. Najwyższe poziomy zachowaj dla pracy, która ich potrzebuje.
-
-### Wybierz model dla każdego agenta
-
-Model to pole przypisane do agenta, więc agent formatujący lub zajmujący się segregacją może działać na tanim modelu, a agent architektoniczny na drogim. Odfiltruj tabelę dla poszczególnych agentów w sekcji Obserwowalność → Analizy według modelu, aby zobaczyć, które połączenie naprawdę Cię kosztuje.
-
-### Szukaj uruchomień o nietypowo dużej liczbie tokenów
-
-Otwórz dziennik uruchomień w Analizach (50 najnowszych przefiltrowanych uruchomień) i szufladę transkryptu przy wszystkim, co nietypowe. Typowe przyczyny to zbyt długi prompt systemowy lub persona, kontekst, który powinien zostać skompaktowany, oraz zadanie, które powinno być kilkoma mniejszymi.
-
-## Co się dzieje, gdy budżet zostanie ustawiony poza zwykłą ścieżką
-
-Dla pełności obrazu: jeśli `monthlyBudgetMicros` lub polityka budżetowa zostanie zapisana bezpośrednio w wierszu agenta:
-
-- Budżety są oceniane **po** zakończeniu uruchomienia, a nie przed wysłaniem. Nasłuchujący na zakończenie uruchomienia porównuje wydatki agenta od początku miesiąca z jego pułapem.
-- Przekroczenie miękkiego progu (domyślnie 80%) zapisuje incydent ostrzegawczy i emituje zdarzenie `BudgetThresholdCrossed`, pod które możesz podpiąć wyzwalacz potoku.
-- Wyczerpanie budżetu zapisuje incydent krytyczny, emituje to samo zdarzenie i przełącza status cyklu życia agenta na `paused`.
-- Blokada przed wysłaniem istnieje, ale sięgają do niej wyłącznie reaper osieroconych uruchomień i reconciler porzuconych zgłoszeń przy planowaniu odzyskiwania — zwykłe wysłanie nigdy do niej nie dociera, a nic na ścieżce wysyłania nie sprawdza statusu `paused`. Jedynym widocznym sygnałem jest odznaka cyklu życia na schemacie organizacyjnym.
+- **Skompaktuj długą konwersację.** Wpisz `/compact`, aby zwinąć starszą historię do podsumowania. Zobacz [Historia konwersacji](/pl-PL/podrecznik/koncepcje/historia-rozmow/).
+- **Wybierz poziom wysiłku.** **Wysiłek rozumowania** agenta (**Ustawienia → Obszar roboczy → Agenci**) oferuje poziomy, które publikuje jego model.
+- **Wybierz model dla każdego agenta.** Agent triażu może działać na tanim modelu, a agent architektury na drogim.
+- **Szukaj uruchomień z nadmiernymi liczbami tokenów.** Otwórz transkrypcję czegokolwiek niezwykłego na liście uruchomień na karcie **Analizy**. Typowe przyczyny to długi prompt systemowy lub persona, konwersacja, którą należało skompaktować, oraz zadanie, które powinno zostać podzielone na kilka.
 
 ## Powiązane poradniki
 
+- [Czytaj dane z obserwowalności](/pl-PL/podrecznik/poradniki/obserwowalnosc/)
 - [Utwórz i skonfiguruj agenta](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
 - [Zarządzaj adapterami i modelami](/pl-PL/podrecznik/poradniki/adaptery/)
 - [Diagnozuj agenta](/pl-PL/podrecznik/poradniki/diagnostyka-agenta/)

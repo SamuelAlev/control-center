@@ -2,68 +2,38 @@
 title: Ouverture de session unique
 description: Comment fonctionnent les connexions SAML et OIDC, ce qu’elles vérifient et comment les comptes restent protégés.
 slug: fr-CA/manuel/concepts/sso
-sourceHash: e10e061f2b2af924537bba637128b7c94d4c05c1
+sourceHash: 09df20f9fadd7da36c422e66c5652c5221d64b57
 ---
 
-L’ouverture de session unique permet à un fournisseur d’identité (IdP) externe de décider qui peut se connecter à votre serveur Control Center. Deux protocoles sont pris en charge — SAML 2.0 et OpenID Connect — et les deux aboutissent au même endroit : un identifiant d’appareil fraîchement créé, impossible à distinguer d’une invitation ou d’un appairage par code QR partout en aval.
+L’ouverture de session unique permet à un fournisseur d’identité (IdP) externe de décider qui peut ouvrir une session sur votre serveur Control Center. Deux protocoles sont pris en charge, SAML 2.0 et OpenID Connect, et les deux se terminent de la même façon : l’appareil qui a lancé la connexion reçoit un identifiant d’appareil, comme il le recevrait d’une invitation ou d’une clé d’appairage.
 
 ## La forme d’une connexion
 
-Les connexions SAML sont **intermédiées par le navigateur**. L’IdP n’ouvre jamais de connexion vers votre serveur ; c’est le navigateur de l’utilisateur qui transporte tout :
+Les connexions sont **intermédiées par le navigateur**. L’IdP n’ouvre jamais de connexion vers votre serveur : c’est le navigateur de l’utilisateur qui porte l’aller-retour, et l’identifiant revient scellé vers l’application ou l’onglet qui l’a lancé. Un serveur derrière NAT fonctionne donc pour les connexions : localhost, le LAN, Tailscale, un VPN ou un tunnel conviennent tous, tant que le navigateur de l’utilisateur atteint l’adresse HTTP du serveur. Un téléphone qui n’atteint le serveur que par le relais ne peut pas se connecter de cette manière.
 
-```
-browser ──> /saml/login ──> IdP ──POST SAMLResponse──> /saml/acs
-                                                          │  verify
-                                                          ▼
-                                              provision user (maybe)
-                                                          │
-                                                          ▼
-                                  browser handoff: device PSK in the URL
-                                  fragment (never a query parameter)
-```
-
-Parce que le navigateur sert de courrier, **un serveur derrière un NAT fonctionne très bien** pour les connexions : localhost, LAN, Tailscale, VPN ou tunnel font tous l’affaire — seul le navigateur de l’utilisateur doit joindre l’URL ACS. Le relais WebSocket qu’utilise le contrôle à distance par téléphone ne peut pas transporter l’aller-retour HTTP, et c’est pourquoi les points d’entrée SSO ciblent toujours l’origine HTTP du serveur.
-
-OpenID Connect suit la même forme avec un aller-retour code d’autorisation + PKCE ; les revendications sont lues depuis le point de terminaison de jeton de l’émetteur par TLS, de sorte que le navigateur ne fournit jamais de données d’identité.
-
-## Les adaptateurs
-
-Control Center répartit délibérément les responsabilités :
-
-| Élément                       | Emplacement                        | Responsabilité                                                                                                                                                                                             |
-| ----------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| natif `cc_saml`               | `packages/cc_natives/native/saml/` | vérification XML-DSig, canonicalisation, validation du profil SAML — déléguées à la crate `saml` en pur Rust épinglée, derrière une ABI C sans état                                                          |
-| `SamlService` / `OidcService` | `cc_server_core`                   | l’état de connexion (suivi des requêtes en attente, déduplication des rejeux), les réglages de politique de validation, l’appel de provisionnement partagé                                                   |
-| `SsoProvisioner`              | `cc_server_core`                   | trouver ou créer l’utilisateur, épingler le sujet du fournisseur, accorder les appartenances selon la politique d’ajout automatique de membres                                                              |
-| `ScimService`                 | `cc_server_core`                   | la surface de poussée SCIM 2.0 (cycle de vie de provisionnement et de déprovisionnement)                                                                                                                   |
-| `SsoSettingsService`          | `cc_server_core`                   | les lignes de connexion enregistrées, la réapplication à chaud, le jeton SCIM                                                                                                                              |
-
-Il n’existe délibérément **aucune solution de repli cryptographique SAML en pur Dart** : la vérification XML-DSig et la canonicalisation écrites à la main sont exactement là où logent les vulnérabilités d’enveloppement de signature ; l’absence de la bibliothèque `cc_saml` fait donc échouer à la fois la connexion SAML et le démarrage du serveur. Le natif est sans état par conception — l’état inter-requêtes vit dans les services Dart, à usage unique et de courte durée.
+Avec OpenID Connect, le serveur récupère lui-même les revendications de l’utilisateur, depuis le point de terminaison de jeton de l’émetteur par TLS, de sorte que le navigateur ne fournit jamais de données d’identité.
 
 ## Ce qu’une connexion vérifie
 
-À l’intérieur du natif vérifié et du service, dans l’ordre :
-
-1. la **signature** de l’assertion (toujours exigée ; celle de l’enveloppe de réponse est facultative selon la configuration) — structurellement résistante à l’enveloppement de signature, parce que la charge utile validée est liée à l’élément vérifié,
-2. l’**émetteur** correspond à l’IdP configuré,
-3. l’**audience** désigne ce fournisseur de service,
-4. la **destination** est notre URL ACS,
-5. `InResponseTo` correspond à un AuthnRequest en attente que nous avons émis (les réponses non sollicitées, initiées par l’IdP, sont désactivées par défaut),
-6. les fenêtres de **durée de vie** tiennent dans le décalage d’horloge (90 s par défaut) et
-7. l’**identifiant d’assertion** n’a jamais été vu auparavant (cache anti-rejeu).
-
-Les échecs reviennent sous forme de codes typés — signature, expiré, audience, destination, émetteur, correspondance de requête — et les points de terminaison répondent par des erreurs génériques, de sorte qu’un attaquant n’apprend rien sur la raison de l’échec d’une falsification.
+Une réponse SAML n’est acceptée que si l’assertion est signée par l’IdP configuré, désigne ce serveur comme audience et destinataire, répond à une connexion lancée par ce serveur (les réponses non sollicitées, initiées par l’IdP, sont désactivées par défaut), se situe dans sa fenêtre de validité et n’a pas déjà été vue. Un contrôle échoué répond par une erreur générique, de sorte qu’un attaquant n’apprend rien sur la raison pour laquelle une falsification a échoué.
 
 ## Comptes et épinglage du sujet
 
-La première connexion SSO épingle sur le compte le sujet immuable du fournisseur (`issuer` plus SAML NameID / OIDC `sub`, ou SCIM externalId). À partir de là, c’est le sujet — et non le courriel — qui identifie la connexion. Si quelqu’un d’autre présente plus tard le même courriel depuis le même IdP ou un autre, le compte épinglé le refuse. C’est ce qui empêche un courriel recyclé chez un fournisseur de devenir une prise de contrôle de compte.
+La première connexion SSO épingle sur le compte le sujet immuable du fournisseur (`issuer` plus SAML NameID ou OIDC `sub`). À partir de là, c’est le sujet, et non le courriel, qui identifie la connexion. Si quelqu’un d’autre présente plus tard le même courriel depuis le même IdP ou un autre, le compte épinglé le refuse. C’est ce qui empêche un courriel recyclé chez un fournisseur de devenir une prise de contrôle de compte. Un courriel ne correspond à un compte existant que lorsque le fournisseur et le compte s’en portent garants ([les règles de correspondance](/fr-CA/manuel/reference/sso/#correspondance-des-comptes)).
 
 ## Provisionnement et déprovisionnement
 
-Le provisionnement JIT se produit à la connexion (`SsoProvisioner`). SCIM est une surface de poussée distincte (`ScimService`) qui épingle le même sujet sur la ligne d’utilisateur ; il n’accorde pas d’appartenances à des espaces de travail. Le déprovisionnement — SCIM `active: false` ou `DELETE` — refuse si le compte est propriétaire d’un espace de travail (transférez d’abord). Sinon, il révoque d’abord chaque identifiant d’appareil (les sessions tombent en quelques secondes grâce à la surveillance des appareils), retire chaque appartenance à un espace de travail et marque le compte comme désactivé. La ligne d’utilisateur survit : l’attribution est permanente. La réactivation rétablit la connexion, mais ne réaccorde jamais les appartenances.
+Le provisionnement à la volée crée le compte à sa première connexion et l’ajoute aux espaces de travail selon la politique de membre automatique. SCIM permet à l’IdP de pousser des comptes à l’avance et de les retirer ; il n’accorde aucune appartenance à un espace de travail. La désactivation (deprovisioning) révoque chaque identifiant d’appareil (les sessions tombent en quelques secondes), supprime chaque appartenance à un espace de travail et marque le compte comme désactivé, sauf si le compte possède un espace de travail. Le compte lui-même demeure, de sorte que l’attribution survit. La réactivation rétablit la connexion, mais non les appartenances.
 
 ## Ce qui reste à l’écart
 
-- **La correspondance groupe→rôle se fait à la connexion** à partir des attributs SAML / des revendications OIDC — les groupes poussés par SCIM ne sont pas stockés.
-- **Le rôle de propriétaire est inatteignable depuis le SSO** — ni comme rôle par défaut, ni par une correspondance de groupes.
-- Le relais WebSocket n’est jamais un canal SSO ; les téléphones qui ne joignent le serveur que par le relais ne peuvent pas effectuer d’aller-retour de navigateur contre lui.
+- **La correspondance groupe→rôle se fait à la connexion** à partir des attributs SAML ou des revendications OIDC. Les groupes poussés par SCIM ne sont pas stockés.
+- **Le rôle de propriétaire est inatteignable depuis le SSO**, ni comme rôle par défaut, ni par une correspondance de groupes.
+- **L’appairage manuel reste disponible** tant que le propriétaire du serveur ne le désactive pas, ce qui fait du SSO le seul moyen pour un nouvel appareil de rejoindre le serveur.
+
+## Voir aussi
+
+- [Connecter votre équipe avec le SSO](/fr-CA/manuel/tutoriels/sso/)
+- [Connecter un fournisseur OpenID Connect](/fr-CA/manuel/guides/sso-oidc/)
+- [Provisionner des utilisateurs avec SCIM](/fr-CA/manuel/guides/sso-scim/)
+- [Référence de configuration du SSO](/fr-CA/manuel/reference/sso/)

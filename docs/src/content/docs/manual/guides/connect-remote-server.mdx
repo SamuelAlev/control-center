@@ -3,10 +3,8 @@ title: Connect to a remote server
 description: Point the desktop app or the web client at a cc_server running somewhere else and switch between servers without restarting.
 ---
 
-Every client is a renderer over a `cc_server` that owns the data. The desktop can
-run one inside itself; the web app at [app.usectrl.dev](https://app.usectrl.dev)
-cannot, because a browser tab cannot host a server. Either way, this guide points
-a client at a server running elsewhere — a small box, a cloud VM, a build server.
+Point the desktop app or the web app at a `cc_server` running elsewhere: a small
+box, a cloud VM, a build server.
 
 ## Prerequisites
 
@@ -16,22 +14,12 @@ a client at a server running elsewhere — a small box, a cloud VM, a build serv
 ### Make sure the server is reachable
 
 A local server needs nothing: `ws://localhost:9030/rpc` works from both the
-desktop and the browser, because browsers treat loopback as a trustworthy origin.
+desktop and the browser.
 
-A server on another machine is different. `app.usectrl.dev` is served over HTTPS,
-so the browser will only open a `wss://` socket with a certificate it already
-trusts — and `cc_server` refuses to bind a non-loopback address without TLS in
-the first place. Give it one of:
-
-- a certificate directly, with `--tls-cert` and `--tls-key`
-- a TLS-terminating reverse proxy in front, with the server started `--insecure` (plaintext between proxy and server at the outer listener, on a trusted network only; this does not disable the mandatory encrypted client session)
-- a tunnel or VPN that supplies the certificate — Tailscale, cloudflared, or similar. **Settings → Server → Connection & status** has the built-in tunnel opt-in under **Share this server**.
-
-Two settings on the server side are easy to miss. Behind a proxy, NAT, or tunnel,
-set `--public-url` to the address clients should actually dial — it defaults to
-the local bind, so without it clients try the wrong host. And if you host your
-own copy of the web build, add its origin to `--allowed-origins`, which defaults
-to `https://app.usectrl.dev` alone; loopback and native clients are always allowed.
+A server on another machine must be reachable over `wss://` with a certificate
+the browser trusts: its own certificate, a TLS-terminating proxy or a tunnel.
+Behind a proxy, NAT or tunnel it also needs `--public-url` set to the address
+you dial. See [Start the server](/manual/guides/run-headless-server/#start-the-server).
 
 ## Connect the desktop app
 
@@ -51,71 +39,34 @@ On a desktop that already runs its own server:
 
 Switching is live: the app rebuilds around the new session in place, with no
 restart. If the connect fails you stay on the current server and see the error.
-The row for the server you are on has no **Switch** action; the local server is
-the first row, labelled **Run in this app**.
+The local server is the first row, labelled **Run in this app**.
 
-Once switched, the desktop owns no database. Every screen reads and writes
-through the remote server over a signed, end-to-end-encrypted WebSocket session;
-the same protection applies on loopback and through the relay.
+The floating **Server activity** panel shows connection progress and keeps a
+failed step there with its **Technical details**.
 
 ## Connect the web client
 
-The web build is always remote.
-
 1. Open [app.usectrl.dev](https://app.usectrl.dev), or your own copy of the web build.
 2. Click **Connect to a server** and enter the server URL, plus either an invite code or, under **Use a pairing key**, a device id and pairing key. **Paste a pairing link** takes an invite or pairing link instead.
-3. Click **Connect**. The client dials the server and renders the same interface the desktop does.
+3. Click **Connect**.
 
-If a pairing deep link is in the URL, the connect dialog opens with its fields
-filled in, so you can check the server before clicking **Connect**. The pairing key
-rides in the URL **fragment**, which browsers never send to the server hosting
-the page. Treat the link as a secret and trust the page serving the web client:
-the fragment does not protect against malicious page code.
-
-:::note[Media, editors and security]
-Media (avatars, feed images, PR screenshots), backup transfers and embedded
-editor traffic use the encrypted resource tunnel, not readable public HTTP
-routes. The trusted browser editor runs on the web app's own origin; its
-Service Worker carries requests through the authenticated encrypted session to
-the code-server backend on `cc_server`. Host the web client over HTTPS or
-secure loopback so Service Workers are available. Native clients use a
-capability-scoped loopback facade.
-
-Only the server owner can open the embedded code-server editor: it runs on the
-server as the server's own user. A session belongs to the device and person
-that opened it. It opens with VS Code's workspace trust on, so VS Code asks
-before trusting a folder, and with automatic tasks off. Everyone else keeps the
-built-in single-file editor and file views.
-:::
-
-### What the browser does not do
-
-The web client reads and writes the same server as the desktop, but a few
-surfaces need a native window or the machine's own devices:
-
-- no OS notification toasts, notification sounds, or ambient banner rail (the in-app notification centre still works)
-- no LAN or tailnet server discovery in the **Add server** dialog
-- no in-app article reader — newsfeed articles open in a new tab
-- no re-running a meeting summary and no cancelling one that is processing
-
-Two behave differently rather than being missing. Meeting **recording** works in
-the browser, capturing your microphone plus a screenshare that includes an audio
-track. The button named after your editor (such as **Open in VS Code**) asks
-the server to launch the editor on the _server's_ display, so it is offered only to the server owner, and the button
-hides itself against a headless host with no editors installed.
+If a pairing link opened the page, the connect dialog opens with its fields
+filled in, so you can check the server before clicking **Connect**. Treat the
+link as a secret: it carries the pairing key.
 
 ## Troubleshooting
 
-- **Connection times out**: the server must be reachable from the client. Check the bind (`--bind any`), that the port is open and that `--public-url` names the address the client can actually dial. Over the open internet, TLS is mandatory — a plaintext non-loopback bind is refused at startup unless the server was started `--insecure` behind a proxy.
+- **Connection times out**: check the bind (`--bind any`), that the port is open and that `--public-url` names the address the client can actually dial.
 - **The browser refuses to connect but a native client works**: the browser's origin is not on the server's `--allowed-origins` list. The default allows only `https://app.usectrl.dev` (plus loopback).
-- **Server identity changed**: the client rejects a fingerprint that differs from its saved pin. Verify the server's identity out of band and re-pair through a trusted channel; do not ignore the warning or switch to an older/plaintext client.
-- **Pairing key rejected**: re-run `cc_server pair` on the server to rotate that device's key, then enter the new one. A revoked device finds its credential gone and fails closed; revocation drops a live session within seconds.
-- **Wrong workspace**: the workspace is part of the URL (`/workspaces/:workspaceId/…`) and travels with every call, so switching workspaces in one client changes only your own view. You can only reach workspaces you are a member of — anything else is refused with "Not a member of this workspace". See [Workspaces and isolation](/manual/concepts/workspaces/).
+- **The server port is already in use**: another `cc_server`, often a desktop's own local server, holds the port. Stop it or start the server on another `--port`.
+- **Server identity changed**: the client rejects a fingerprint that differs from its saved pin. Verify the server's identity out of band and re-pair through a trusted channel.
+- **Pairing key rejected**: re-run `cc_server pair` on the server to rotate that device's key, then enter the new one. A revoked or expired credential stops working at once.
+- **"Not a member of this workspace"**: you can only reach workspaces you are a member of. Ask a workspace admin to invite you. See [Workspaces and isolation](/manual/concepts/workspaces/).
 
 ## Related guides
 
 - [Run a headless server](/manual/guides/run-headless-server/)
-- [Pair a device](/manual/guides/pair-a-device/): the phone relay path
+- [Pair a device](/manual/guides/pair-a-device/)
 
 ## Related concepts
 

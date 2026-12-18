@@ -2,118 +2,64 @@
 title: Terek használata
 description: Terek létrehozása, a beszélgetés módjának beállítása, a résztvevők és az autonómia kezelése, beszélgetések és szálak megnyitása, valamint terek rendezése mappákba.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/terek
-sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
+sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
 ---
 
-Ez az útmutató bemutatja, hogyan használhatja a tereket. A **tér** a Control
-Center üzenetküldő felülete: munkaterület-hatókörű szoba egy vagy több
-résztvevővel (Ön és/vagy ügynökök), amely minden olyan repóhoz, amelyre
-létrehozták, egy copy-on-write worktree-t birtokol.
-
-Az egyéni és a sokügynökös szobák egyaránt egyszerűen terek, amelyeket csupán a
-résztvevőik száma különböztet meg. Az egyetlen kivétel az, amikor az ügynökök
-egymás közötti beszélgetéshez nyitnak teret — lásd lentebb az
-[Ügynök–ügynök terek](#ügynökügynök-terek) szakaszt.
+A **tér** a Control Center üzenetküldő felülete: munkaterület-hatókörű szoba egy vagy több résztvevővel (Ön és/vagy ügynökök), amely minden olyan repóhoz, amelyre létrehozták, egy copy-on-write worktree-t birtokol.
 
 ## Tér létrehozása
 
 1. Nyissa meg az oldalsávban a **Terek** pontot
 2. Kattintson a Terek címsor melletti **+** gombra
-3. Adjon neki **nevet** — ez kötelező. Az üres nevet elutasítja a rendszer; a
-   párbeszédablak nyitva marad
+3. Adjon neki egy **nevet**
 4. Ha szeretne, adjon hozzá ügynököket a munkaterületről
 5. Ha a munkaterületen van bármilyen repó, jelölje ki, hogy melyekhez
    provisionáljon ez a tér worktree-ket. Alapértelmezés szerint mindegyik ki van
    jelölve; ha minden repó kijelölését megszünteti, a tér semmit nem
    checkoutolva jön létre
-6. Erősítse meg
+6. Opcionálisan válassza ki a **Mappa** elemet
+7. Kattintson a **Létrehozás** gombra
 
 A kiválasztott repók azt is eldöntik, ki nyithatja meg a teret. A teret és annak minden tartalmát – az üzeneteket, a keresési találatokat, a futási naplókat, a teendőket, a tevékenységet és az értesítéseket – csak azok a tagok látják, akik mindegyik repón rendelkeznek olvasási jogosultsággal, és akinek a saját forge-bejelentkezése mindegyiket el tudja érni. Repó nélküli tér minden tag számára nyitott. Ha a beszélgetést az egész munkaterületnek el kell olvasnia, törölje az összes repó kijelölését, vagy csak olyan repókat tartson meg, amelyeket mindenki olvashat. Lásd: [Terek a repóikat követik](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-terek-a-tárolóikat-követik).
 
-Csak ügynök válaszol egy üzenetre, ezért az ügynök nélküli tér nem indít semmit: az üzenetmező jelzi ezt, és megőrzi az üzenetet, amíg @-jelöléssel meg nem említ egy ügynököt. Ekkor az ügynök hozzáadódik a térhez, és az üzenet elküldésre kerül. Egy üres tér mögött nincs alapértelmezett futtató.
+Csak ügynök válaszol egy üzenetre, ezért az ügynök nélküli tér nem indít semmit: az üzenetmező jelzi ezt, és megőrzi az üzenetet, amíg @-jelöléssel meg nem említ egy ügynököt. Ekkor az ügynök hozzáadódik a térhez, és az üzenet elküldésre kerül.
 
-A terek munkaterület-hatókörűek: csak az aktuális munkaterület ügynökeit látja,
-és egy tér soha nem jelenít meg adatot egy másik munkaterületről.
+Minden repó a térben a `repos/<name>/` alatt van kicheckoutolva. A repó által szállított készségek a beviteli mezőből a `/skill:<repo>:<name>` hívással érhetők el. Lásd: [Repóhoz kötött készségek](/hu-HU/kezikonyv/fogalmak/ugynokmodell/#repóhoz-kötött-készségek).
 
-A térben minden repó a `repos/<name>/` alá van checkoutolva. Egy repó, amely
-saját ügynökkészségeket szállít, azokat ahhoz az ügynökhöz adja hozzá, amely
-éppen benne dolgozik — egyszerre csak egy repó készletét, és ahogy az ügynök
-továbbmegy, úgy cserélődik. A beviteli mezőből a `/skill:<repo>:<name>` hívással
-bármelyiküket elérheti. Lásd a
-[Repóhoz kötött készségek](/hu-HU/kezikonyv/fogalmak/ugynokmodell/#repóhoz-kötött-készségek)
-szakaszt.
+### A tér beállítása közben
 
-A felület a `/workspaces/<id>/spaces`, egyetlen tér pedig a
-`/workspaces/<id>/spaces/<spaceId>` címen érhető el.
+Egy új tér a repóit ellenőrzi ki, mielőtt az ügynökök dolgozhatnának benne. Eközben az Ön által küldött üzenetek várnak, és azok a tér készen állása után mennek ki. A **Naplók megtekintése** a tér **Beállítási naplók** oldalát nyitja meg, miközben a beállítás fut, vagy miután az meghiúsult; az **Újrapróbálás** a sikertelen vagy megállított beállítást indítja újra.
+
+A jegyből indított tér a munkaterület **Ágnév sablon** beállításában megadott ágon dolgozik, amelyet egy adminisztrátor állít be a **Beállítások → Munkaterület → Általános** alatt (alapértelmezés: `{type}/{ticket-key}-{slug}`).
 
 ## Egy beszélgetés módjának beállítása
 
-Egy új beszélgetés az alapértelmezett módban indul. Ezt a beviteli mező eszköztárának
-bal szélén lévő **módválasztóval** változtathatja meg — nem a létrehozási
-párbeszédablakból (amelyben nincs mód mező), és nem a tér fejlécéből.
-
-| Mód              | Hatás                                                                                                   |
-| ---------------- | ------------------------------------------------------------------------------------------------------- |
-| **Ügynök**       | Teljes hozzáférés. Az alapértelmezett; belsőleg `chat`, a legördülő listában „Ügynök" felirattal        |
-| **Terv**         | Csak olvasás és kutatás; a leszállított eredmény egy típusos terv                                       |
-| **Orchestrálás** | Olvasás és kutatás, plusz egyetlen `propose_orchestration` ige; a terv csak az Ön jóváhagyása után fut le |
-
-A Shift+Tab a legördülő lista megnyitása nélkül vált a terv- és az ügynökmód
-között.
-
-Létezik egy negyedik mód is, az **Átnézés**, de a legördülő lista nem kínálja
-fel — automatikusan a pull request átnézési beszélgetéseire alkalmazódik.
+Egy új beszélgetés **Ügynök** módban indul. A módot a beviteli mező eszköztárának bal szélén lévő módválasztóval változtathatja meg, vagy a Shift+Tab billentyűvel válthat terv és ügynök mód között.
 
 A mód a beszélgetésen van tárolva, így ugyanaz az ügynök ugyanabban a térben az egyik beszélgetésben tervmódban, a másikban ügynökmódban lehet. A legördülő lista csak azt a beszélgetést módosítja, amelyben a beviteli mezőt használja.
 
 :::caution[Figyeljen a kikényszerítési jelvényre]
-Egy jelvény jelenik meg a módválasztó mellett, amikor a tér ügynökei olyan
-adapteren futnak, amely nem tudja kikényszeríteni a kiválasztott módot. Csak a
-beépített Control Center harness szűri az eszközfelületet, és kapuzza le az
-összes hívást; a Claude Code és az ACP adapterek kérésként kapják meg a módot,
-amelyet a futtatójuk betarthat, de nem köteles rá. A jelvény hiánya nem azt
-jelenti, hogy „igazoltan biztonságos", hanem hogy „nincs állítás".
+Egy jelvény jelenik meg a módválasztó mellett, amikor a tér ügynökei olyan adapteren futnak, amely nem tudja kikényszeríteni a kiválasztott módot. Csak a beépített Control Center harness szűri az eszközfelületet, és kapuzza le az összes hívást.
 :::
 
 A teljes modellért lásd a [Módok](/hu-HU/kezikonyv/fogalmak/modok/) oldalt.
 
 ## Résztvevők és ügynökönkénti autonómia kezelése
 
-Kattintson a tér fejlécében a személyek ikonra a **Résztvevők kezelése**
-megnyitásához. A térben már meglévő ügynökök mindegyikénél a következőket
-teheti:
-
-- Eltávolíthatja a térből
-- Beállíthatja az **Autonómia** értékét erre a térre: **Alapértelmezett**,
-  **Csak javaslat**, **Cselekvés jóváhagyással** vagy **Szabad cselekvés**
+Kattintson a tér fejlécében a személyek ikonra a **Résztvevők kezelése** megnyitásához. A térben már meglévő ügynökök mindegyikénél eltávolíthatja az ügynököt, vagy beállíthatja annak **Autonómia** szintjét ebben a térben: **Alapértelmezett**, **Csak javaslat**, **Cselekvés jóváhagyással** vagy **Szabad cselekvés**.
 
 Az autonómiatárcsa a (tér, ügynök) párokhoz tartozik, így egy ügynököt, amelyben
 az egyik szobában megbízik, egy másikban javaslattételre lehet szorítani.
 
-## Reakció egy üzenetre
-
-Vigye az egérmutatót egy üzenet fölé, és kattintson a mosoly ikonra a
-reakciópaletta megnyitásához. Ez hat rögzített elem készlete: 👍 👎 🎉 ❤️ 👀 ✅.
-Nincs szabad emojiválasztó — egy elem megérintésével Ön be- vagy kikapcsolja
-azt, és az összesített címkék az üzenet alatt jelennek meg.
-
 ## Beszélgetés megnyitása
 
-Egy tér egyszerre több beszélgetésnek ad otthont, amelyek egyenrangúak — nincs
-közöttük elsődleges. Egy tér mindig legalább egy élő beszélgetést megtart: az
-utolsó aktívat nem archiválhatja, és ha olyan teret nyit meg, amelyben még nincs
-egy sem, az létrehoz egy cím nélküli, állandó beszélgetést.
+Egy térben egyszerre több beszélgetés is futhat, mindegyiknek saját előzményei, ügynökmunkamenetei és módja van, és mindegyik a tér worktree-jeit használja. Párhuzamos munkához ugyanazzal az ügynökkel és worktree-vel használjon egyet.
 
-A beszélgetések szerkesztőfülekként jelennek meg, és ha egynél több van, az
-oldalsávban a tér alatti beágyazott sorokként is. Az **Új beszélgetés** a
-szerkesztő új fül menüjében található, és címbekérő nélkül hoz létre egy cím
-nélküli beszélgetést — a Content synthesizer ügynök nevezi el az első üzenet alapján.
-Használjon egyet párhuzamos munkához ugyanazzal az ügynökkel és worktree-vel.
+Az **Új beszélgetés** a szerkesztő új fül menüjében található, és cím nélküli beszélgetést hoz létre; a Content synthesizer ügynök nevezi el az első üzenet alapján.
 
-Minden beszélgetés megtartja a saját üzenetelőzményét, ügynökmunkameneteit és módját,
-miközben a tér worktree-it közösen használják. Egy fül bezárása
-elrejti azt; a **Beszélgetés archiválása** (az oldalsáv sorában vagy a csevegőfül
-helyi menüjében) csak azt az egy beszélgetést archiválja.
+Egy beszélgetés fülének bezárása archiválja a beszélgetést, kivéve, ha az a tér utolsó aktív beszélgetése, vagy ha egy ügynök még dolgozik benne. A Cmd+Shift+T (Windows és Linux alatt Ctrl+Shift+T) megnyitja az épp bezárt fület, vagy az új fül menüjének **Archivált beszélgetések** pontjával visszahozhat egy régebbit.
+
+Az olvasottsági állapot minden beszélgetéshez és Önhöz tartozik: egy beszélgetés elolvasása a tér többi beszélgetését olvasatlanul hagyja, és ha egy másik tag olvassa el, az Ön számára nem törli.
 
 ## Szál indítása
 
@@ -122,23 +68,7 @@ lehetőséget. Ezzel egy, ahhoz az üzenethez horgonyzott beszélgetés nyílik 
 horgony egyetlen sorral elindítja az új beszélgetés ügynökkontextusát, a szülő
 előzményeit pedig **nem** másolja át.
 
-Miután egy szálban válaszok születtek, az üzenet, amelyhez kapcsolódik, egy sort
-növeszt alatta — azoknak az arcát, akik hozzászóltak, a válaszok számát és az
-utolsó válasz beérkezésének idejét. Ez a sor a visszavezető út: rákattintva
-megnyílik (vagy fókuszba kerül) a szál füle. Ez az egyetlen nyom, amelyet a szál
-abban a folyamban hagy, ahonnan leágazott, és épp ezért van egyáltalán ott.
-
-A szál füle a `Thread: <name>` címet viseli, és elágazás-jelet hordoz, így két
-fül ugyanazon a téren soha nem téveszthető össze egymással.
-
-A szálak soha nem ágyazódnak egymásba — ha olyan üzenethez horgonyoz, amely már
-egy szálban ül, azt elutasítja a rendszer. A beszélgetés fejléce visszamutat a
-horgonyüzenetre. A horgonyüzenet törlése törli a szálat, a szülőbeszélgetés
-archiválása pedig nem akadályozza a meglévő szálait.
-
-## Olvasottsági állapot
-
-Az olvasottsági állapot minden beszélgetéshez tartozik, és Önhöz: egy beszélgetés olvasása a tér többi beszélgetését olvasatlanul hagyja, és ha egy másik tag olvassa, az Önnek nem törli. Egy beszélgetés akkor olvasott, amikor eléri a legújabb üzenetét. A tér olvasatlan pontot mutat, amíg bármelyik beszélgetése olvasatlan; az archivált beszélgetések soha nem számítanak bele. Amikor a beszélgetések a tér alatt vannak felsorolva, a pont azon a beszélgetésen ül, amelyben láthatatlan munka van, nem a szülősoron.
+Ha egy szálnak vannak válaszai, az üzenet, amelyhez kapcsolódik, megmutatja, ki szólalt meg, a válaszok számát és azt, mikor érkezett az utolsó válasz. Kattintson erre a sorra a szál lapjának megnyitásához. A szálak nem ágyazódnak egymásba, és a horgonyüzenet törlése törli a szálat is.
 
 ## Terek rendezése mappákba
 
@@ -147,7 +77,7 @@ A mappák az oldalsávon csoportosítják a tereket aszerint, ami az Ön munkáj
 Kattintson jobb gombbal egy mappára (vagy használja a kurzor ráhelyezésekor megjelenő vezérlőt), hogy:
 
 - **Mappa kitűzése**, hogy a lista tetején maradjon.
-- **Mappa átnevezése** vagy **Testreszabás…**, hogy ikont, emodzsit vagy egy- vagy kétbetűs monogramot és színt adjon neki.
+- **Mappa átnevezése** vagy **Testreszabás…**, hogy ikont, emodzsit vagy egy-három betűs monogramot és színt adjon neki.
 - **Megosztás…**, hogy személyeknek vagy az egész munkaterületnek hozzáférést adjon.
 - **Feljebb** / **Lejjebb**, hogy átrendezze.
 - **Mappa törlése**. A benne lévő terek megmaradnak, mappa nélkül, kivéve, ha bejelöli a jelölőnégyzetet, amely őket is törli.
@@ -170,21 +100,11 @@ A lista felett található rendezőgomb a tereket mappánként és a mappák ala
 
 ### Hagyja, hogy egy ügynök rendezze
 
-Kérjen egy ügynököt bármelyik beszélgetésben, például: „csoportosítsa a tereit repó szerint, és tűzze ki a release mappát”. Az ügynök a `list_space_folders` és az `organize_space_folders` eszközökkel hoz létre mappákat, módosítja a mappák ikonját és színét, töröl mappákat, tereket helyez el, és beállítja az Ön rendezését és sorrendjét; az oldalsáv a munka közben frissül. Az ügynök az Ön jogaival jár el a mappákon, saját két korlátozással: soha nem oszt meg mappát, és nem végezhet olyan áthelyezést, amely megváltoztatná, ki olvashat egy teret. Ezek a döntések Önnél maradnak.
+Kérjen egy ügynököt bármelyik beszélgetésben, például: „csoportosítsa a tereit repó szerint, és tűzze ki a release mappát”, és az oldalsáv a munka közben frissül. Az ügynök az Ön jogaival jár el a mappákon, és saját két korláttal: soha nem oszt meg mappát, és nem végezhet olyan áthelyezést, amely megváltoztatná, ki olvashat egy teret. Ezek a döntések Önnél maradnak.
 
 ## Ügynök–ügynök terek
 
-Azokat a tereket, amelyeket az ügynökök egymás közötti beszélgetéshez nyitnak, az
-oldalsáv az **Ügynökök** alatt külön szakaszolja, alapértelmezés szerint
-összecsukva és halványan megjelenítve. Soha nem növelik az olvasatlan-jelvényét
-— az ügynökök csevegése eleve csendes, nem egy olyan beállítástól, amelyet meg
-kell keresnie.
-
-Egy tér fajtája öt érték egyike lehet: `topic` (az alapértelmezett mindarra, amit
-Ön hoz létre), `agentPeer`, `system` (pipeline által kezelt), `pr` (akkor jön
-létre, amikor egy PR-felületnek worktree-horgonyra van szüksége, és az oldalsáv
-elrejti, amíg nincs üzenete) és `slack` (amelyet a csevegőhíd hoz létre egy
-Slack-szálhoz vagy bot-DM-hez, és hétköznapi emberi beszélgetésként kezel).
+Azokat a tereket, amelyeket az ügynökök egymás közötti beszélgetéshez nyitnak, az oldalsáv az **Ügynökök** alatt külön szakaszolja, alapértelmezés szerint összecsukva és halványan megjelenítve. Soha nem növelik az olvasatlan-jelvényét.
 
 ## Kapcsolódó útmutatók
 

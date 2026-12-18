@@ -2,153 +2,55 @@
 title: Siklus hidup pengiriman agen
 description: Apa yang terjadi antara pesan yang masuk dan penutupan log run — perakitan prompt, worktree, identitas, apa yang membatasi sebuah run, dan bagaimana hasilnya dicatat secara jujur.
 slug: id-ID/panduan-pengguna/konsep/siklus-hidup-pengiriman
-sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
+sourceHash: 39173002a1890cc2063bac8f2dbc258a6eaab2a3
 ---
 
 ## Apa itu pengiriman
 
 Pengiriman adalah satu run dari satu agen, dalam satu percakapan, pada satu adapter. Semuanya terjadi di `cc_server`: klien mengirim pesan lalu menyaksikan peristiwa mengalir kembali. Tidak ada jalur pengiriman di klien mana pun.
 
-Setiap run membawa **konteks kebangkitan** yang menjelaskan _mengapa_ agen terbangun. Run yang Anda mulai dengan mengirim pesan adalah `userMessage`; setiap run yang dimulai server sendiri diawali sebagai **pengingat** yang tahan lama di antrean ruang kerja dan membawa alasan pengingat itu (lihat [Jadwal dan pengingat](/id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat/)):
-
-| Alasan kebangkitan | Pemicu                                                       |
-| -------------------- | ------- |
-| `userMessage`      | Seseorang mengirim pesan di sebuah space                      |
-| `assignment`       | Sebuah tiket ditugaskan ke agen                              |
-| `pipelineStep`     | Sebuah langkah pipeline mengirimnya                          |
-| `childCompleted`   | Tiket yang didelegasikan atau tiket anak selesai, atau run anggota tim berakhir |
-| `schedule` | Sebuah jadwal atau loop terpicu |
-| `watch` | Sesuatu yang didengarkan oleh pantauan terjadi (pemeriksaan pull request, tinjauan, lingkungan, tiket, atau run pipeline) |
-| `goalContinuation` | Segmen berikutnya dari sebuah tujuan |
-| `goalVerification` | Pemeriksaan atau tinjauan tujuan menemukan bahwa tujuan belum selesai |
-| `goalReview` | Tinjauan hanya-baca atas klaim sebuah tujuan bahwa ia sudah selesai |
-| `peerMessage` | Agen lain mengirimkannya pesan atau pertanyaan, atau ia disebut dengan @, atau ia adalah pemeriksa space |
-| `peerReply`        | Jawaban atas pertanyaan yang diajukannya kepada agen lain    |
-| `limitReset` | Batas penggunaan penyedia tempat ia berhenti sudah direset |
-| `improvementReview` | Tinjauan setelah sebuah tujuan terverifikasi, atau `/refine` |
-| `recovery` | Pekerjaan yang terganggu oleh restart server atau kegagalan |
-
-Sebuah pengingat dikirim ke dalam run yang sedang berjalan milik agen di percakapan itu jika run tersebut menerima masukan dan bertindak atas nama orang yang sama; jika tidak, pengingat menunggu run itu berakhir lalu memulai run sendiri. Perintah slash hanya dibaca dalam pesan yang diketik seseorang; di run lain, teks yang sama adalah pesan biasa.
-
-Konteks kebangkitan membawa id yang menyertai alasan tersebut — tiket, space, pesan, eksekusi pipeline — dan semuanya disuntikkan ke lingkungan dan prompt agen.
+Setiap run membawa **konteks kebangkitan** yang menyatakan _mengapa_ agen bangun.
 
 ## Perakitan prompt
 
-Prompt dibangun berlapis-lapis, masing-masing merupakan bagian berlabel:
+Prompt dibangun dalam lapisan berlabel: identitas dan workspace agen, katalog alat, prompt sistemnya, persona, brief tim dan skill, kontrak untuk mode saat ini, mengapa ia bangun dan siapa yang menyebutnya, memori yang diambil, dan riwayat terbaru dari percakapannya sendiri (tidak pernah percakapan lain di space yang sama).
 
-- **Identitas** — id, nama, dan id ruang kerja agen itu sendiri, dengan instruksi eksplisit untuk meneruskan UUID persis tersebut ke alat yang berskop ruang kerja. Ruang kerja melekat pada agen, jadi selalu ada.
-- **Katalog alat dan protokol sumber daya**, lalu **tata letak ruang kerja**.
-- **Penimpaan prompt sistem**, jika agen memilikinya, lalu **persona** (diparameterkan berdasarkan peran) dan **ringkasan tim**.
-- **Skill** — nama-nama yang terpasang pada agen.
-- **Kontrak dan prosedur eksekusi** untuk mode saat ini.
-- **Konteks kebangkitan** dan **konteks penyebutan**: siapa yang memanggil agen dan daftar kehadiran di sekitarnya.
-- **Blok mode** — dihasilkan dari profil kemampuan mode _beserta daftar alatnya yang diwujudkan_, sehingga prompt tidak akan pernah menyebut alat yang sebenarnya tidak dimiliki run tersebut.
-- **Konteks memori** — fakta yang diambil untuk tugas tersebut.
-- **Konteks percakapan** — riwayat terbaru dari percakapan run itu sendiri, tidak pernah percakapan lain di space yang sama, dibatasi pada jendela verbatim 50.000 karakter, berapa pun ukuran konteks yang dikonfigurasi agen. Riwayat yang lebih lama tidak dipotong: agen mengambilnya sesuai kebutuhan dengan `get_messages`, dan pesan lama yang relevan secara semantik tetap muncul.
-
-:::note[Perintah slash diurai dari teks mentah pengguna]
-Prompt berlapis diawali dengan blok konteks, jadi tidak dimulai dengan slash. Perintah diurai verbatim dari pesan pengguna lalu dikeluarkan dari ekor prompt berlapis agar setiap lapisan konteks tetap bertahan.
-:::
-
-Perintah terbagi di dua tempat. `/todo` dan `/compact` dicegat di penyusun pesan dan sengaja tidak pernah disimpan sebagai pesan atau dikirim ke agen — menyimpan `/compact` akan memundurkan batas pemadatan satu giliran dan mengotori transkrip. `/plan` ditangani di keduanya: penyusun pesan membalik mode percakapan, dan itulah yang membuat permukaan alat, preset pagar pengaman, serta prompt selaras untuk giliran ini dan setiap giliran sesudahnya. `/goal`, `/loop`, dan `/skill:<name>` ditangani di dalam run itu sendiri dan hanya pada harness bawaan — `/goal` dan `/loop` memulai pekerjaan otonom dengan anggaran biaya, dan nama berawalan `skill:` dicari sebagai skill yang isi `SKILL.md`-nya menjadi direktif giliran tersebut. Namespace inilah yang memisahkan kedua kosakata itu: sebuah skill hanya dijangkau sebagai `/skill:<name>`, sehingga bawaan tidak pernah menutupi skill bernama `plan` atau `compact`. Nama yang tidak dikenali akan langsung diteruskan sebagai teks biasa.
+Jendela percakapan dibatasi 50.000 karakter berapa pun ukuran konteks agen. Untuk melihat setiap lapisan jendela konteks yang aktif dan biayanya, ketik `/context` dalam percakapan.
 
 ## Penyediaan worktree
 
-Sebelum apa pun berjalan, percakapan mendapatkan akar kerjanya sendiri, dengan worktree copy-on-write terisolasi per repo di bawahnya. Secara default, itu mencakup setiap repo yang ditautkan ke ruang kerja; space PR — atau space yang dibuat dengan pilihan eksplisit — hanya menyediakan repo yang masuk daftar izin, dan percakapan tinjauan PR memakukan satu repo miliknya ke head ref pull request sementara repo lainnya berada di branch default-nya. Checkout sumber tidak pernah diubah, dan seluruh direktori percakapan dibebaskan kembali saat space dihapus.
-
-Copy-on-write adalah **satu-satunya** implementasi di mana pun `rift` disertakan, dengan dukungan native yang dibundel. Sistem berkas yang tidak dapat melakukan reflink — atau dir data yang berada di volume berbeda dari repo — membuat penyediaan gagal alih-alih memakai fallback. `git worktree` adalah backend-nya di Windows, yang tidak punya backend copy-on-write untuk dibangun, dan itu bukan degradasi senyap di host lain. `rift` yang hilang di platform yang seharusnya menyertakannya berarti instalasi rusak — server menolak untuk boot alih-alih diam-diam memakai fallback, karena fallback senyap akan menyembunyikan kerusakan di balik jalur yang lebih lambat selamanya.
+Sebelum apa pun berjalan, space mendapatkan worktree copy-on-write yang terisolasi untuk setiap repo yang dicakupnya, dan setiap run agen bekerja di direktorinya sendiri dengan repo space itu tertaut di dalamnya. Percakapan dari satu space berbagi worktree tersebut. Checkout sumber tidak pernah disentuh, dan worktree diambil kembali ketika space dihapus.
 
 ## Identitas dan kredensial
 
-Dua identitas diselesaikan per run, sebelum proses apa pun diluncurkan.
-
-**Kepengarangan Git.** Siapa yang memulai pekerjaan menentukan milik siapa commit-nya, pada `GIT_AUTHOR_*` dan `GIT_COMMITTER_*`. Run yang diminta seseorang di-commit atas nama orang itu, hanya menggunakan alamat yang diverifikasi forge-nya: alamat noreply GitHub-nya saat masuk ke GitHub, atau di GitLab dan Bitbucket surel yang dilaporkan saat masuk di sana. Surel Git yang diatur sendiri di profil atau ruang kerja tidak pernah digunakan; tanpa alamat yang terverifikasi, run di-commit sebagai agen dan catatan run menjelaskan alasannya. Run yang tidak diminta (jadwal atau webhook) di-commit sebagai agen: di GitHub sebagai bot dari GitHub App ruang kerja, `<app>[bot]` dengan alamat noreply GitHub-nya; tanpa GitHub App, atau di GitLab atau Bitbucket, sebagai `Control Center <hi@usectrl.dev>`. Pengaturan **Cantumkan Control Center sebagai co-author** (atau **Pencantuman co-author** ruang kerja) menambahkan trailer `Co-Authored-By:` untuk pihak lain: Control Center pada commit seseorang, dan pada commit agen setiap orang yang memicu run tersebut. Commit seseorang ditandatangani dengan kunci penandatanganan commit miliknya bila ia membuatnya (GitHub dan GitLab); commit agen dan semua tag tidak pernah ditandatangani. Push ditolak bila sebuah commit menyebut penulis atau committer lain, tidak memuat salah satu baris co-author milik run atau memuat baris co-author lain, memuat `Signed-off-by:`, atau tidak ditandatangani persis seperti yang ditentukan identitas run. Pemeriksaan yang sama mencakup lapisan stack yang di-push `stack_publish`. Baris atribusi commit dan PR bawaan Claude Code selalu dinonaktifkan. Pengaturan lingkungan pemanggil dan adaptor tidak dapat mengganti identitas yang sudah ditentukan; run yang diminta dengan anggota yang sudah tidak ada akan berhenti.
-
-**Identitas forge.** Kredensial GitHub dalam run selalu hanya milik broker: sebuah token untuk satu repositori milik run, dicetak dari App ruang kerja, App milik server, atau Control Center Connect. `actingUserId` menamai orang yang bertanggung jawab (peminta jika masih anggota, jika tidak pemilik ruang kerja) dan membatasi token pada apa yang boleh dilakukan orang itu di repositori tersebut. Itu tidak pernah proses masuk GitHub anggota yang diserahkan utuh, dan tidak ada fallback: ketika token gagal dicetak, run berjalan tanpa token dan catatannya menjelaskan alasannya.
-
-**Kredensial penyedia model** diselesaikan dalam urutan tetap, dan urutannya penting:
-
-1. penimpaan lingkungan per adapter,
-2. lingkungan pemanggil,
-3. penyimpanan kredensial server (menyegarkan token OAuth jika hampir kedaluwarsa),
-4. lingkungan proses.
-
-Karena penimpaan per adapter didahulukan, ia diam-diam mengalahkan akun penyedia yang terhubung di aplikasi. Jika sebuah run menagih ke akun yang salah, penimpaan itulah tempat pertama yang perlu diperiksa. Kredensial penyedia bersifat global per host — dibagi ke seluruh ruang kerja pada instalasi tersebut.
-
-Token GitHub milik run berasal dari broker kredensial: token hanya-baca yang bercakupan repo milik worktree. Push melewati gateway run agen, yang menanyakan aturan **Push ke remote** sebelum meneruskannya, dan tidak ada kunci tiket yang disuntikkan. Lihat [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/).
+Pekerjaan yang dimulai seseorang adalah miliknya: run berkomitmen atas nama orang itu, menggunakan alamat yang diverifikasi forge-nya. Run yang tidak diminta siapa pun (jadwal atau webhook) berkomitmen sebagai bot Control Center. Lihat [Atur kredit dan penandatanganan commit](/id-ID/panduan-pengguna/panduan-praktis/integrasi-github/#atur-kredit-dan-penandatanganan-commit) untuk kredit co-author dan penandatanganan commit.
 
 ## Peluncuran
 
-Run dijalankan dengan worktree-nya sebagai direktori kerja dan — untuk Claude Code — konfigurasi MCP yang dihasilkan agar agen dapat menjangkau permukaan alat Control Center. ACP dan `bash` di harness mendapat lingkungan yang disanitasi; Claude Code melalui `NoSandboxAdapter` mewarisi lingkungan host.
-
-:::note[Sandbox OS hanya membungkus run di host yang punya backend]
-`cc_server` memeriksa host sekali saat boot dan, bila backend tersedia, membungkus proses agen dengannya — Seatbelt di macOS, bubblewrap di Linux dan WSL2. Kedua sambungan pengiriman dibungkus, karena keduanya tidak memakai satu jalur yang sama: CLI Claude Code melewati port sandbox; adapter ACP dan alat `bash` milik harness bawaan melewati manajer sandbox. Itu juga yang menerapkan jalur terlindungi milik run: checkout repo yang Anda daftarkan bersifat tolak-tulis di dalam sandbox, di setiap mode.
-
-Bila tidak ada backend, sebuah run dimulai hanya jika orang yang bertanggung jawab atasnya adalah pemilik server (orang yang meminta, atau untuk otomatisasi, orang yang terikat padanya), dan run itu **tidak** di-sandbox. Run milik orang lain ditolak tepat setelah log run-nya dibuka, sebelum kredensial dibuat atau proses dimulai: "Server ini tidak memiliki sandbox, sehingga hanya pemiliknya yang dapat menjalankan agen di sini." Artinya Windows selalu demikian (tanpa pembungkusan native; `microvm` adalah jalur terpisah yang digerbangi pemeriksaan, untuk terminal dan rig) serta Linux atau WSL2 tanpa `bwrap` dan `socat` di `PATH`. Di bawah `--sandbox off`, yang hanya dapat diatur pemilik saat memulai server, run setiap anggota dimulai tanpa sandbox. Server menyebutkan status mana yang berlaku di baris log saat startup. Lihat [Agen di host tanpa sandbox](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/#agen-di-host-tanpa-sandbox).
-
-Dua celah tetap ada meski sandbox aktif. Alat berkas dalam proses milik harness (read, write, edit, apply patch, search, find, search_files) berjalan di dalam proses server, jadi tidak ada profil yang membatasinya — batasnya adalah pengurungan jalur milik alat itu sendiri ditambah pagar pengaman. Dan Claude Code diluncurkan dengan `--dangerously-skip-permissions`, sehingga panggilan berkasnya sendiri tidak digerbangi oleh Control Center, dan perintah shell-nya hanya oleh hook yang membaca baris perintah; sandbox OS adalah batas di sekelilingnya.
-
-Batas lainnya berlaku di setiap host, dengan atau tanpa sandbox: worktree milik run (copy-on-write di tempat `rift` disertakan; `git worktree` di Windows), token forge hanya-baca yang dijembatani per peluncuran lalu dicabut saat pembongkaran, push yang harus lolos aturan push di gateway run agen, pagar pengaman aksi terpadu (fail-closed — keputusan `prompt` tanpa penyetuju yang terhubung akan ditolak), serta permukaan alat yang diizinkan mode percakapan. ACP dan `bash` di harness tetap menyanitasi lingkungan; Claude Code melalui `NoSandboxAdapter` mewarisi lingkungan host.
-:::
-
-## Aliran peristiwa
-
-Run mengalirkan kembali urutan peristiwa bertipe, yang dipersistenkan oleh pemroses aliran sebagai delta pesan, dilipat menjadi segmen transkrip, dan diubah menjadi peristiwa perpesanan:
-
-| Peristiwa          | Yang dibawanya                                                                                                        |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `thinking`         | Keluaran penalaran, ditampilkan inline                                                                                |
-| `text`             | Keluaran yang terlihat                                                                                                |
-| `toolCall`         | Pemanggilan alat, beserta id dan argumen terstrukturnya                                                               |
-| `toolResult`       | Hasil yang cocok, ditandai jika galat atau aliran parsial                                                             |
-| `usage`            | Jumlah token dan biaya untuk satu jendela pengukuran                                                                  |
-| `error`            | Galat, beserta kode terstruktur milik adapter jika dilaporkan                                                         |
-| `sandboxViolation` | OS menolak sebuah syscall. Hanya dipancarkan jika sandbox benar-benar membungkus proses — lihat catatan di atas      |
-| `debug`            | Diagnostik runtime (penanda peluncuran, keputusan pagar, dorongan kontrak)                                            |
-| `done`             | Run selesai                                                                                                           |
+Jika host memiliki sandbox OS, run dibungkus di dalamnya, dan checkout repo terdaftar Anda dilindungi tulis di dalamnya dalam setiap mode. Jika tidak punya, hanya run yang pemilik server pertanggungjawabkan yang dimulai; run orang lain ditolak dengan pesan "Server ini tidak memiliki sandbox, jadi hanya pemiliknya yang dapat menjalankan agen di sini." Lihat [Agen pada host tanpa sandbox](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/#agen-di-host-tanpa-sandbox).
 
 ## Apa yang membatasi sebuah run
 
-Sengaja **tidak ada plafon giliran di mana pun**. Jumlah iterasi yang dipatok akan mematikan pekerjaan panjang yang sah (migrasi, pembersihan fan-out) dan tidak menangkap apa pun yang tidak sudah ditangkap lebih dahulu oleh penjaga di bawah ini. Sebuah run berakhir ketika:
+**Tidak ada plafon giliran di mana pun**. Sebuah run berakhir ketika:
 
 - **model berhenti** sendiri;
 - **manusia menghentikannya**, atau mengambil alih percakapan (yang menjeda harness bawaan pada batas giliran bersih berikutnya — run Claude Code, yang tidak punya batas aman, justru dihentikan);
-- **pengawas keheningan menyala.** Tidak ada keluaran selama ambang waktu dan sesi dihentikan dengan kegagalan `silentRun`. Default-nya 15 menit, turun menjadi 10 menit di mode yang sebagian besar membaca (Tinjauan dan Rencana); agen dapat menimpanya antara 1 dan 240 menit. Pengawas ini diaktifkan saat proses anak melaporkan PID-nya, jadi ia mencakup CLI Claude Code — **bukan** harness bawaan, yang tidak menjalankan proses apa pun;
+- **pengawas keheningan menyala.** Tidak ada keluaran selama ambang waktu, dan sesi dihentikan dengan kegagalan `silentRun`. Default-nya 15 menit, turun menjadi 10 menit di mode yang sebagian besar membaca (Tinjauan dan Rencana); agen dapat menimpanya antara 1 dan 240 menit.
 - **batas biaya terpicu** — pada segmen dan tinjauan tujuan, run jadwal dan pantauan, tinjauan perbaikan, dan run pipeline di bawah orkestrasi yang dibatasi.
 
-Pagar doom-loop bukan terminator: tiga pemanggilan alat yang identik berturut-turut dan loop akan _mengarahkan_ agen untuk mengubah pendekatannya.
-
-:::note[Giliran biasa tidak punya batas biaya]
-Run yang Anda mulai dengan pesan tidak dikenai anggaran apa pun. Segmen sebuah tujuan boleh menghabiskan 5 dolar, atau sisa anggaran tujuan (50 dolar secara default) jika itu lebih kecil; tinjauan tujuan 2 dolar; run yang dimulai jadwal atau pantauan 5 dolar; tinjauan perbaikan 1 dolar. Pada 90%, harness bawaan dan Claude Code mengarahkan agen untuk menyelesaikan pekerjaannya dengan rapi sebelum batas keras; agen ACP dibatalkan pada batas itu. Lihat [Kelola biaya](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/#batasi-run-otonom).
-:::
-
-Secara keseluruhan, giliran interaktif biasa pada harness bawaan tidak punya plafon giliran, tidak punya batas biaya, dan tidak punya pengawas keheningan. Ia berakhir saat model berhenti atau saat Anda menghentikannya. Itu adalah pertukaran yang disengaja — semua alternatifnya mematikan pekerjaan panjang yang sah — tetapi memang berarti run interaktif tanpa pengawasan hanya dibatasi oleh penilaian model itu sendiri.
-
-Di tengah run, pesan yang dikirim ke agen yang sedang berjalan diantrekan sebagai **pengarahan** dan dikuras pada batas giliran berikutnya, sehingga Anda dapat mendorong run tanpa mematikannya. Run hanya-baca, seperti tinjauan tujuan, tidak menerima pesan apa pun selama berjalan, dan mengarahkan run yang bekerja untuk orang lain memerlukan akses tulis ke repositori space. Pengarahan, penjedaan, subagen, dan kontrak penyelesaian adalah fitur harness bawaan; Claude Code tidak memiliki satu pun darinya.
+Run yang Anda mulai dengan pesan tidak memiliki batas biaya. Secara keseluruhan, giliran interaktif biasa pada harness bawaan tidak punya plafon giliran, batas biaya, dan pengawas keheningan. Ia berakhir saat model berhenti atau saat Anda menghentikannya. Lihat [Kelola biaya](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/#batasi-run-otonom).
 
 ## Bagaimana run dicatat
 
-Setiap pengiriman menulis `AgentRunLog`: waktu mulai dan selesai, ringkasan, jumlah token dan perkiraan biaya (termasuk biaya yang diakumulasi dari subagen), adapter dan model, id proses dan jalur log, percakapan serta tiket atau eksekusi pipeline yang menjadi induknya, plus dua bidang klasifikasi yang memuat sebagian besar kebenarannya.
-
-- **Status** bersifat kasar: `pending`, `running`, `completed`, `error`.
-- **Keaktifan** adalah bacaan yang lebih halus: `alive`, `productive`, `completed`, `blocked`, `empty`, `looping`, `failed`, `stalled`, `dead`.
-- **Keluarga galat** mengelompokkan kegagalan secara berguna: `transientUpstream`, `sandboxInfrastructure`, `budgetExceeded`, `processLost`, `silentRun`, `unknown`.
-
 :::note[`completed` tidak berarti "tersampaikan"]
-Ketika sebuah run berakhir tanpa hasil yang diwajibkan modenya — run mode Rencana yang tidak pernah memanggil `submit_plan`, run Orkestrasi yang tidak pernah mengajukan proposal — statusnya tetap `completed`, karena prosesnya memang keluar dengan bersih. Sinyal jujurnya bersandar pada keaktifan (`empty`), keluarga galat (`silentRun`), dan ringkasan yang menyatakan persis apa yang tidak dihasilkan. Ringkasan itu dilindungi: finalisasi tidak akan menimpanya dengan obrolan terakhir model.
-
-Ini disengaja. Membalik statusnya akan menggerakkan mesin keadaan tiket dan pipeline yang sama sekali tidak terkait dengan artefak yang hilang. Ini juga berarti "status: completed" saja tidak pernah cukup untuk menyimpulkan sebuah run berhasil — bacalah ringkasannya.
+Ketika sebuah run berakhir tanpa hasil yang diwajibkan modenya — run mode Rencana yang tidak pernah memanggil `submit_plan`, run Orkestrasi yang tidak pernah mengajukan proposal — statusnya tetap `completed`, karena prosesnya memang keluar dengan bersih. Sinyal jujurnya bersandar pada keaktifan (`empty`), keluarga galat (`silentRun`), dan ringkasan yang menyatakan persis apa yang tidak dihasilkan.
 :::
 
-Setelah keadaan akhir run ditulis, server menerbitkan `AgentRunSettled` tepat satu kali, dengan alasan run itu berakhir (`completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` atau `serverStopped`), dan banyak hal bergantung padanya: akumulasi biaya pipeline, melanjutkan langkah pipeline yang menunggu run tersebut, menyelesaikan tiket yang mendasarinya, memetakan orkestrasi ke keadaan terminal, keputusan lanjut-atau-berhenti dari pengawas tujuan, jawaban atas pertanyaan yang diajukan agen lain, pemicuan berikutnya dari loop yang mengatur langkahnya sendiri, jeda batas penggunaan, peran pemeriksa, dan evaluasi anggaran setelah run. Run yang dihentikan oleh penghentian server (`serverStopped`) tidak pernah dianggap sebagai kegagalan; pekerjaannya dilanjutkan setelah restart. `AgentRunCompleted` tetap diterbitkan, lebih awal, hanya untuk jembatan pull request dan analitik. Daftar kehadiran menyusul secara terpisah, dengan mengamati log run terbaru alih-alih peristiwanya. Notifikasi "agen selesai" tidak ada dalam daftar itu: peristiwa tersebut terpicu saat aliran proses berakhir, sebelum balasannya ditulis, sehingga notifikasinya adalah `MessageReceived` milik giliran tersebut, yang diterbitkan setelah pesannya disimpan.
+Run yang dihentikan oleh berhentinya server tidak pernah diperlakukan sebagai kegagalan; pekerjaannya dilanjutkan setelah restart.
 
 ## Anggaran, setelah kejadian
 
-Penegakan anggaran adalah _reaksi_, bukan gerbang. Saat run selesai, pengevaluasi membandingkan pengeluaran agen sejak awal bulan dengan plafon efektifnya (kebijakan anggaran yang ditautkan jika ada, jika tidak maka angka bulanan agen itu sendiri; nol berarti tanpa batas). Melewati ambang lunak mencatat insiden peringatan; menghabiskan anggaran mencatat insiden keras dan membalik status siklus hidup agen menjadi `paused` di bagan organisasi. Pengiriman tetap menerima pekerjaan yang Anda kirim ke agen itu, tetapi pengingatnya (jadwal, segmen tujuan, balasan) menunggu selama agen itu dijeda, paling lama 7 hari. Pemicu pipeline `BudgetThresholdCrossed` dapat memulai pekerjaan tindak lanjut dari peristiwa yang sama.
-
-## Silsilah percobaan ulang
-
-Setiap log run dapat membawa silsilah percobaan ulang — id run induk, penghitung percobaan, dan ringkasan lanjutan. Pohon run percakapan menampilkan nomor percobaan bila bukan nol. "Coba lagi" dari chat adalah pengiriman baru dengan log run yang baru.
+Penegakan anggaran adalah _reaksi_, bukan gerbang. Saat run selesai, pengeluaran agen sejak awal bulan ini dibandingkan dengan plafon bulanannya (nol berarti tanpa batas). Melewati ambang lunak mencatat peringatan; anggaran yang habis menjeda agen di bagan organisasi. Pengiriman tetap menerima pekerjaan yang Anda kirim ke agen itu, tetapi pemicu otomatisnya (jadwal, segmen tujuan, balasan) menunggu selama agen dijeda, paling lama 7 hari.
 
 ## Konsep terkait
 
@@ -157,5 +59,4 @@ Setiap log run dapat membawa silsilah percobaan ulang — id run induk, penghitu
 - [Pagar pengaman](/id-ID/panduan-pengguna/konsep/pagar-pengaman/): kebijakan kelas efek yang dilalui setiap panggilan bergerbang
 - [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/): kisah isolasi selengkapnya
 - [Multiplayer](/id-ID/panduan-pengguna/konsep/multiplayer/): pengarahan, pengambilalihan, dan dial otonomi
-- [Peristiwa domain](/id-ID/panduan-pengguna/konsep/peristiwa-domain/): apa yang dipicu oleh `AgentRunSettled`
 - [Kejar tujuan](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/) dan [Jadwal dan pengingat](/id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat/): run yang dimulai server sendiri

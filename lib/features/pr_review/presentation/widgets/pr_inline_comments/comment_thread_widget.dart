@@ -12,6 +12,7 @@ import 'package:control_center/features/pr_review/presentation/utils/syntax_high
 import 'package:control_center/features/pr_review/presentation/widgets/comment_action_model.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_comment_actions.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_comment_field.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_hidden_comment_fold.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_inline_comments/suggestion_blocks.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_inline_comments/suggestion_renderer.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_sign_in_notice.dart';
@@ -549,7 +550,7 @@ class _PrInlineThreadBlockState extends ConsumerState<PrInlineThreadBlock>
     required bool suggestionEditable,
   }) {
     final entry = visible[i];
-    final tile = _InlineEntryTile(
+    final Widget entryTile = _InlineEntryTile(
       entry: entry,
       prRef: widget.controller.pr,
       // The header row already names the first comment's author.
@@ -595,6 +596,13 @@ class _PrInlineThreadBlockState extends ConsumerState<PrInlineThreadBlock>
       onEditCancel: suggestionEditable
           ? () => setState(() => _editingEntryId = null)
           : null,
+    );
+    final tile = PrHiddenCommentFold(
+      prRef: widget.controller.pr,
+      foldKey: 'inline-${entry.id}',
+      reason: entry.hiddenReason,
+      framed: false,
+      child: entryTile,
     );
     // The first comment's text is what the collapsed preview becomes, so it
     // arrives as the preview leaves.
@@ -972,6 +980,7 @@ class _InlineEntryTile extends StatelessWidget {
         SuggestionAwareMarkdown(
           prRef: prRef,
           body: entry.body,
+          bodyHtml: entry.bodyHtml,
           originalCode: originalCode,
           filePath: filePath,
           originalStartLine: originalStartLine,

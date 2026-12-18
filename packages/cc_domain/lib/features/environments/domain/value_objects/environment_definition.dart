@@ -2,6 +2,7 @@ import 'package:cc_domain/features/environments/domain/services/environment_defi
 import 'package:cc_domain/features/environments/domain/value_objects/environment_command.dart';
 import 'package:cc_domain/features/environments/domain/value_objects/environment_component.dart';
 import 'package:cc_domain/features/environments/domain/value_objects/environment_naming.dart';
+import 'package:cc_domain/features/environments/domain/value_objects/environment_template.dart';
 import 'package:collection/collection.dart';
 
 final _roleKey = RegExp(r'^[a-z][a-z0-9_]*$');
@@ -184,6 +185,7 @@ class EnvironmentOption {
     this.values = const [],
     this.defaultValue,
     this.agentDefault,
+    this.visibleWhen,
   }) {
     if (key.isEmpty) {
       throw ArgumentError('An option needs a key');
@@ -200,6 +202,7 @@ class EnvironmentOption {
     final values = reader.strings('values');
     final defaultValue = reader.raw('default');
     final agentDefault = reader.raw('agentDefault');
+    final visibleWhen = reader.string('visibleWhen', nonEmpty: true);
     reader.finish();
     if (key == null ||
         (reader.has('type') && type == null) ||
@@ -213,6 +216,7 @@ class EnvironmentOption {
       values: values ?? const [],
       defaultValue: defaultValue,
       agentDefault: agentDefault,
+      visibleWhen: visibleWhen,
     );
   }
 
@@ -234,6 +238,22 @@ class EnvironmentOption {
   /// The default for a run started by an agent.
   final Object? agentDefault;
 
+  /// A condition on an option declared above this one, such as
+  /// `opt.mode == desktop`. While it fails, the Start form leaves this option
+  /// out and it takes its default. Null means it always applies.
+  final String? visibleWhen;
+
+  /// Whether this option applies, given the values in [options] of the options
+  /// declared above it, by key.
+  bool isVisibleFor(Map<String, dynamic> options) {
+    final condition = visibleWhen;
+    return condition == null ||
+        EnvironmentValues({
+          for (final entry in options.entries)
+            if (entry.value != null) 'opt.${entry.key}': render(entry.value),
+        }).evaluate(condition);
+  }
+
   /// JSON form.
   Map<String, dynamic> toJson() => {
     'key': key,
@@ -242,6 +262,7 @@ class EnvironmentOption {
     if (values.isNotEmpty) 'values': values,
     if (defaultValue != null) 'default': defaultValue,
     if (agentDefault != null) 'agentDefault': agentDefault,
+    if (visibleWhen != null) 'visibleWhen': visibleWhen,
   };
 
   /// The string form of [value], as placeholders and `CC_ENV_OPT_*` see it.

@@ -1,5 +1,5 @@
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/goal_pursue_config.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_config.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/dispatch/presentation/widgets/goals/goal_contract_editor.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_field_label.dart';

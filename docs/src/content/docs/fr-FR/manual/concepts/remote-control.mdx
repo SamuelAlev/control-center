@@ -2,252 +2,47 @@
 title: Contrôle à distance et mobile
 description: Comment le téléphone atteint votre serveur par des connexions directes ou à courtage chiffrées de bout en bout, et le modèle d’accès en couches qui garde cette portée étroite.
 slug: fr-FR/manuel/concepts/controle-a-distance
-sourceHash: cb6a1ecae8bc1c410e872649d26d3cae127003f6
+sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
 ---
 
-Control Center est une application de bureau, mais le travail qu’il suit ne
-s’arrête pas lorsque vous vous éloignez de votre poste. Le **contrôle à
-distance** associe votre téléphone à votre `cc_server`, au moyen de
-**[Remote](https://remote.usectrl.dev/)**, l’application compagnon disponible à
-l’adresse remote.usectrl.dev, afin que vous puissiez suivre la flotte depuis là :
-lire les messages et les tickets, répondre à un agent et trier votre fil
-d’actualités par une connexion chiffrée de bout en bout. Le téléphone et
-`cc_server` sont des extrémités en texte clair fiables ; un relais ne transporte
-que des enregistrements chiffrés de l’application.
+Le **contrôle à distance** associe votre téléphone à votre `cc_server`, grâce à **[Remote](https://remote.usectrl.dev/)**, l’application compagnon disponible sur remote.usectrl.dev, ce qui vous permet de répondre aux approbations, de suivre et de piloter les agents, de trier les tickets et de relire les demandes de tirage loin de votre bureau. Ce que vous pouvez y faire est décrit dans [Utiliser Control Center sur votre téléphone](/fr-FR/manuel/guides/utiliser-telephone/). Cette page explique comment fonctionne la connexion et ce qui la protège.
 
-Voyez-y un compagnon du deck, essentiellement en lecture. Il n’a pas vocation à
-remplacer le client de bureau complet.
+## Comment le téléphone atteint le serveur
 
-:::note[Deux clients distants différents]
-Le compagnon téléphone et la **version web** complète (ou un poste de bureau
-pointé vers un serveur distant) peuvent se connecter directement à `cc_server`
-ou passer par un relais WebSocket à courtage. Les deux chemins exigent la même
-session chiffrée ; le téléphone expose un ensemble d’opérations plus restreint
-que le client complet. Voir
-[Déploiement et clients](/fr-FR/manuel/concepts/deploiement/) pour savoir en quoi
-les clients diffèrent.
-:::
+Un appairage transporte un **descripteur de connexion** : chaque chemin vers le serveur (LAN, tailnet, `wss://` public, relais) ainsi que l’empreinte d’identité du serveur. Le téléphone les essaie tous et utilise le meilleur qu’il peut atteindre. Lorsqu’aucun n’est joignable, il passe par un **relais** : le serveur rejoint une salle protégée par invitation sur un courtier de relais, et les clients appairés la rejoignent avec des jetons d’admission de courte durée.
 
-## Transport
+Chaque session, directe ou relayée, est chiffrée de bout en bout entre le téléphone et le serveur. Le relais transmet des enregistrements qu’il ne peut pas déchiffrer, bien qu’il voie les adresses IP, les tailles et le rythme, et qu’il puisse abandonner ou retarder le trafic. Le serveur et les services avec lesquels il communique voient toujours votre contenu, et le chiffrement en transit ne chiffre pas les données stockées sur le serveur.
 
-Le téléphone atteint `cc_server` par WebSocket : soit une connexion directe
-(boucle locale, réseau local, tailnet ou `wss://`), soit une salle protégée par
-invitation sur un courtier de signalisation. Les deux chemins exigent une session
-authentifiée et chiffrée de bout en bout ; le courtier ne fait que transmettre ses
-enregistrements chiffrés. Il n’existe aucun canal de données pair à pair.
-
-## Ce que le téléphone peut faire
-
-Le téléphone associé n’atteint qu’une tranche étroite et délibérée de la surface
-du serveur :
-
-- **Lire** les tickets, les agents, les espaces et leurs messages, ainsi que
-  votre fil d’actualités
-- **Répondre** : envoyer un message dans un espace, mettre à jour ou assigner un
-  ticket, marquer un article comme lu ou enregistré
-- **Lancer un playbook** : instancier un modèle de plan enregistré avec ses
-  paramètres. Cela ne fait que _proposer_ un plan ; rien ne s’exécute ni ne
-  dépense tant qu’un opérateur ne l’approuve pas dans Plan Studio sur un client
-  complet
-- **Changer d’espace de travail**, depuis le sélecteur propre au téléphone
-
-C’est à peu près tout. Un téléphone est un **principal moins privilégié** qu’un
-client complet. Il ne peut pas lancer de processus, dépenser du budget LLM,
-pousser vers GitHub ni créer d’espace de travail. Voir
-[le modèle d’accès](#le-modèle-daccès) pour la manière dont cela est appliqué,
-et pas seulement souhaité.
-
-## Comment la liaison s’établit
-
-Lorsque le téléphone ne peut pas atteindre le serveur directement, la connexion
-passe par un **relais à courtage** : le serveur rejoint une salle protégée par
-invitation sur un courtier `wss://` en tant que propriétaire, et les clients
-associés la rejoignent avec des jetons d’admission à durée limitée. Trois pièces
-entrent en jeu :
-
-| Pièce | Rôle |
-| ----- | ---- |
-| **Remote (application téléphone)** | L’application web compagnon, hébergée par défaut à `remote.usectrl.dev`, ou auto-hébergée. Se charge dans un navigateur et conserve l’enregistrement d’appairage dans IndexedDB. |
-| **Courtier relais** | Un relais `wss://` sans état (`cc_signaling_server`) qui héberge des salles à N participants. Il transmet des enregistrements chiffrés sans le secret d’appairage ni le texte en clair applicatif, mais voit les identifiants de routage, les IP, la taille des enregistrements et le minutage. |
-| **`cc_server`** | Le propriétaire de la salle. Il répond aux appels du téléphone par le même répartiteur que tous les autres clients. |
-
-Une offre d’appairage transporte un **descripteur de connexion** qui énumère
-tous les chemins vers le serveur (réseau local, tailnet, `wss://` public,
-relais) ainsi que son empreinte d’identité. Le résolveur du téléphone choisit le
-meilleur chemin joignable. Le serveur signe la poignée de main chiffrée, et le
-client épingle son empreinte. À la première connexion, vérifiez l’empreinte par
-rapport à un QR code ou à une autre source fiable : une première identité signée
-ne prouve pas à elle seule vers quel serveur vous êtes parvenu. Une épinglure
-modifiée est rejetée plutôt que réacceptée en silence. Le relais transporte du
-texte chiffré lorsqu’aucun chemin direct n’existe, mais peut malgré tout
-interrompre ou retarder la connexion.
-
-## Ce qu’est la charge utile d’appairage
-
-L’appairage est émis depuis l’application et transmis sous forme de lien
-profond ; voir [Associer un appareil](/fr-FR/manuel/guides/associer-appareil/) pour la procédure. C’est
-l’anatomie qui importe ici.
+## Le lien d’appairage
 
 ```
 https://<pwa-host>/#<payload>
 ```
 
-La charge utile voyage dans le **fragment** de l’URL, la partie après `#` que
-les navigateurs n’envoient pas dans la requête HTTP vers l’hôte de la PWA. Elle
-transporte tout ce dont le téléphone a besoin pour atteindre le serveur et
-prouver son identité : le descripteur de connexion (chaque chemin plus
-l’empreinte d’identité), un identifiant d’appareil fraîchement émis, une clé
-pré-partagée de 32 octets et un horodatage d’expiration. Le téléphone la décode,
-conserve un enregistrement d’appairage en local et retire le fragment de l’URL.
-Le code de l’application web peut lire le fragment, alors utilisez un hôte
-d’application fiable et traitez le lien comme un secret.
+La charge utile voyage dans le **fragment** de l’URL, la partie après `#` que les navigateurs n’envoient pas à l’hôte de la page. Elle transporte le descripteur de connexion, un nouvel identifiant d’appareil, une clé d’appairage et une date d’expiration. Le téléphone conserve l’appairage sur l’appareil et retire le fragment de la barre d’adresse. Le code propre à l’application peut lire le fragment ; utilisez donc un hôte d’application de confiance et traitez le lien comme un secret.
 
-Il existe deux formes de charge utile et elles ne sont **pas interchangeables**.
-Le QR code émis depuis le panneau d’appairage de l’application est la
-`PairingPayload` v2 décrite ci-dessus, pointée vers l’hôte de la PWA Remote.
-`cc_server pair --client-url` émet un lien v1 (`{s, i, k}` — URL du serveur,
-identifiant d’appareil, clé), pour les clients **web** et **bureau** :
-ouvrez-le dans un navigateur, ou collez-le dans **Coller un lien d’appairage** sur le bureau. Ce sont des
-formats de données d’appairage, et non des solutions de repli de transport : les
-deux clients doivent prendre en charge le protocole de session chiffrée actuel.
+Il existe deux formes de lien, et elles ne sont **pas interchangeables**. Le code QR du téléphone, depuis **Paramètres → Vous → Vos appareils**, correspond au descripteur complet ci-dessus, pour l’application Remote. `cc_server pair --client-url` affiche un lien plus simple (URL du serveur, identifiant d’appareil et clé) pour les clients **web** et **bureau**. Les deux identifiants expirent au bout de 30 jours, et les politiques globales du serveur, d’âge des appareils et de délai d’inactivité, peuvent y mettre fin plus tôt.
 
-Elles diffèrent aussi par leur durée de vie, ce qu’il est facile de se
-représenter à tort :
-
-| Émis par | Expiration de l’identifiant |
-| -------- | --------------------------- |
-| Panneau d’appairage de l’application (`pairing.mint`) | 30 jours, toujours |
-| `cc_server pair` en ligne de commande | Aucune expiration encodée ; les politiques du serveur s’appliquent toujours |
-
-Les politiques d’âge maximal des appareils et de délai d’inactivité à l’échelle
-du serveur peuvent refuser l’un ou l’autre justificatif plus tôt. Aucun des deux
-formats d’appairage ne contourne ces politiques.
+À la première utilisation, le téléphone vous demande de confirmer le serveur, puis épingle son empreinte. Un serveur dont l’identité change ensuite est refusé ; réappairez-le par un canal de confiance si vous l’avez réellement remplacé.
 
 ## Le modèle d’accès
 
-Un appareil associé est **authentifié mais non fiable**. Plusieurs barrières
-indépendantes empêchent un appairage approuvé (ou divulgué) de devenir un
-contrôle total du serveur.
+Un appareil associé est **authentifié mais non fiable**. Plusieurs contrôles indépendants empêchent un appairage divulgué de devenir un contrôle total du serveur :
 
-### 1. L’appartenance, et non l’appairage, constitue la frontière
-
-Une clé d’appairage valide prouve _quel appareil_ vous êtes. Ce que vous pouvez
-lire ou modifier est décidé par votre **rôle dans l’espace de travail**, résolu à
-nouveau à chaque appel, ainsi que par les attributions par dépôt pour tout ce
-qui expose du contenu de dépôt. Un appareil qui détient une clé parfaitement
-valide mais qui appartient à un utilisateur non membre de l’espace de travail
-nommé se voit refuser l’accès avec « Not a member of this workspace ».
-
-Le plancher de rôle est dérivé du type de l’opération, sauf si celle-ci déclare
-le sien : les lectures exigent `guest`, les mutations exigent `member`, les
-opérations destructrices exigent `admin`.
-
-### 2. Un téléphone relève d’un niveau de session inférieur
-
-Au-delà du contrôle de rôle, une session de téléphone porte une capacité
-inférieure à celle d’une session de bureau ou web. Les opérations déclarées
-réservées au client complet sont refusées à un téléphone avant même l’exécution
-du gestionnaire, quel que soit le privilège de l’utilisateur qui se trouve
-derrière : émettre, lister, renommer et révoquer des appairages d’appareil ;
-lire et définir la connectivité de tunnel ; sauvegarde du serveur et
-export/import d’espace de travail ; détection et arrêt de processus ; sondes
-d’adaptateur ; paramètres du serveur ; administration SSO ; contrôle de la
-flotte ; et la prise en main ou la restitution d’un agent en cours d’exécution.
-
-### 3. Une liste d’autorisations en refus par défaut
-
-Pour la surface d’outils MCP spécifiquement (`tools/call`), une liste
-d’autorisations en refus par défaut régit les outils que le téléphone peut
-invoquer. Tout ce qui n’y figure pas est rejeté avant d’être exécuté. La liste
-est surtout orientée lecture et observation, plus une poignée d’écritures
-**locales uniquement** — un message, une mise à jour de ticket, un marquage
-d’article — qui ne dépensent aucun budget LLM, ne lancent aucun processus et ne
-touchent aucun système externe.
-
-Refusés, par exemple : consulter un agent, démarrer une revue par IA, arrêter un
-agent, publier une revue sur GitHub, embaucher ou renvoyer des agents, créer un
-espace de travail.
-
-### 4. Portée d’espace de travail par appel
-
-Le serveur ne détient **aucun** « espace de travail courant ». Il est sans état
-par conception : chaque appel propre à un espace de travail doit nommer son
-`workspace_id` cible dans ses arguments, et le répartiteur refuse purement et
-simplement l’appel lorsque celui-ci manque ou nomme un espace de travail que le
-serveur n’a pas enregistré — avant que quoi que ce soit n’ouvre une base de
-données. Un téléphone ne peut donc jamais hériter de la portée d’un autre client
-ni y dériver, et nommer un espace de travail étranger n’aide pas davantage, car
-le contrôle d’appartenance de la barrière 1 s’applique toujours. C’est le même
-invariant d’[isolation des espaces de travail](/fr-FR/manuel/concepts/espaces-de-travail/) que le reste du
-produit applique.
-
-### 5. Chiffrement de bout en bout sur les connexions directes et relayées
-
-Chaque session client, directe ou relayée, exige une poignée de main Noise
-signée. La clé d’appairage authentifie cette poignée de main ; de nouvelles clés
-éphémères dérivent les clés de trafic, plutôt que de sceller chaque trame avec la
-clé d’appairage. Le serveur signe son identité dans l’échange, et le client
-vérifie son épinglure d’empreinte enregistrée. Il n’y a ni texte en clair ni
-repli pour les anciens clients. Un jeton d’admission de relais ne fait
-qu’introduire un client dans une salle ; il ne peut pas déchiffrer les
-enregistrements.
-
-Un identifiant émis par l’application est limité à 30 jours ; passé ce délai, la
-barrière de connexion le refuse et le téléphone doit s’associer à nouveau. La
-révocation est immédiate : le serveur surveille la table des appareils et coupe
-les sessions ouvertes d’un appareil révoqué en quelques secondes, plutôt que
-d’attendre sa prochaine connexion.
-
-### 6. Limitation de débit par principal
-
-Un limiteur à fenêtre glissante plafonne le trafic d’outils distant à
-120 appels par minute, avec un sous-plafond plus serré de 30 par minute sur les
-verbes de mutation. Le budget appartient au **principal, et non à la session** :
-trois de vos appareils puisent dans une même enveloppe, si bien qu’un client
-détourné ne peut pas se procurer de la marge en ouvrant davantage de sessions,
-et qu’un membre bruyant ne peut pas affamer les autres.
-
-### 7. Un courtier qui ne peut pas lire le contenu applicatif
-
-Le courtier relais héberge des salles éphémères protégées par invitation et
-transmet des enregistrements chiffrés sans le texte en clair applicatif ni les
-clés d’appairage. Il voit malgré tout les adresses IP, les identifiants de salle
-et de pair, la taille des enregistrements, le minutage et la durée de vie de la
-connexion, et peut abandonner ou retarder du trafic. Les extrémités en clair sont
-le client associé et le `cc_server` choisi ; l’exploitant du serveur et les
-services auxquels il envoie du contenu peuvent voir ce contenu. Le chiffrement en
-transit ne chiffre pas les données du serveur au repos.
+- **L’appartenance est la frontière.** L’appairage prouve quel appareil vous êtes. Ce que vous pouvez lire ou modifier dépend du rôle que vous avez dans l’espace de travail nommé par chaque requête, vérifié à chaque appel, et de vos accès aux dépôts pour tout ce qui affiche du code. Un appareil dont l’utilisateur n’est pas membre est refusé avec le message « Vous n’êtes pas membre de cet espace de travail ».
+- **Un téléphone est un niveau inférieur.** Les opérations réservées aux clients complets sont refusées à un téléphone, quel que soit le rôle de son utilisateur : gestion des appareils appairés, sauvegardes et exports, authentification unique, serveurs MCP, environnements, contrôle des processus et de la flotte, et prise de contrôle d’un agent en cours d’exécution.
+- **Peu d’outils MCP.** Si le téléphone appelle des outils MCP, seule une courte liste autorisée d’outils de tickets, d’agents, d’espaces et de messages est proposée.
+- **Limites de débit par personne.** Le trafic à distance est plafonné à 120 appels par minute, dont 30 modifications, partagé entre tous les appareils d’une même personne.
+- **Révocation immédiate.** Révoquer un appareil ferme ses sessions ouvertes en quelques secondes.
 
 ## Mises à jour en direct
 
-Une fois associé, le téléphone reçoit des **mises à jour en direct** sous forme
-de trames de notification — nouveaux messages d’agent, tickets qui vous sont
-assignés, changements de statut — à l’image des notifications du poste de
-bureau. Le serveur vérifie l’appartenance à l’espace de travail avant de
-transmettre un événement à une session. Le client filtre ensuite ces événements
-déjà autorisés vers l’espace de travail que vous consultez ; ce filtre
-d’affichage ne constitue pas la frontière d’accès.
-
-## Où cela se trouve
-
-| Surface | Ce qu’elle affiche |
-| ------- | ------------------ |
-| **Paramètres → Vous → Vos appareils** (`/workspaces/:workspaceId/settings/you/devices`) | Les clients associés avec leur statut en direct, plus **Associer un nouveau client** (navigateur web, application de bureau ou téléphone) et la révocation |
-
-Le même panneau émet des appairages pour un second navigateur ou une application
-de bureau, pas seulement pour des téléphones — le déroulement est identique,
-seul le lien profond change.
-
-::::note
-Le contrôle à distance est côté serveur et n’est **pas** exposé via MCP. Le
-téléphone parle au répartiteur du serveur par sa connexion chiffrée directe ou
-relayée ; ce n’est pas un client MCP d’un serveur externe.
-::::
+Un téléphone appairé reçoit les mêmes mises à jour en direct que le bureau : nouveaux messages d’agents, tickets qui vous sont assignés, approbations en attente. Le serveur ne transmet un événement que pour un espace de travail dont vous êtes membre. Si les notifications en arrière-plan sont activées, le téléphone reçoit aussi des alertes lorsque l’application est fermée ; elles ne contiennent aucun texte de message.
 
 ## Voir aussi
 
+- [Utiliser Control Center sur votre téléphone](/fr-FR/manuel/guides/utiliser-telephone/)
+- [Associer un appareil](/fr-FR/manuel/guides/associer-appareil/)
+- [Déploiement et clients](/fr-FR/manuel/concepts/deploiement/) : où se situe le téléphone parmi les clients
 - [Espaces de travail et isolation](/fr-FR/manuel/concepts/espaces-de-travail/) : la portée par appel sur laquelle ceci s’appuie
 - [Multijoueur — identité, appartenance et présence](/fr-FR/manuel/concepts/multijoueur/) : rôles, appartenance et attributions par dépôt
-- [Déploiement et clients](/fr-FR/manuel/concepts/deploiement/) : où se situe le contrôle à distance parmi les niveaux de clients
-- [Architecture](/fr-FR/manuel/concepts/architecture/) : où se situe le contrôle à distance dans la pile
-- [Associer un appareil](/fr-FR/manuel/guides/associer-appareil/)

@@ -2,69 +2,31 @@
 title: Ejecutar un pipeline manualmente
 description: Inicia una ejecución de pipeline desde el lanzador, llena sus entradas y llega al detalle de la ejecución.
 slug: es-MX/manual/guias/ejecutar-pipeline
-sourceHash: 0c659063f3bb31367aad6022dfeba7c9c66c2c19
+sourceHash: 8efa41b29c4900824a4b1ca737b13fdf3563a606
 ---
-
-Esta guía explica cómo iniciar una ejecución a mano. Para observar una, leer la
-salida de los pasos y recuperarte de un fallo, consulta
-[Monitorear ejecuciones de pipeline](/es-MX/manual/guias/monitorear-pipelines/).
 
 ## Iniciar una ejecución
 
 1. Haz clic en **Pipelines** en la barra lateral del espacio de trabajo.
-2. Presiona **Ejecutar pipeline** en el encabezado. Llegas al lanzador
-   (`/workspaces/<workspace-id>/pipelines/run`).
-3. Elige una plantilla de la barra lateral izquierda. Cada tarjeta muestra el
-   nombre de la plantilla, su descripción y si admite entradas.
-4. Llena el formulario de entradas a la derecha. Los campos obligatorios
-   bloquean el botón hasta que tengan un valor; una plantilla sin entradas lo
-   indica.
+2. Presiona **Ejecutar pipeline** en el encabezado.
+3. Elige un pipeline de la barra lateral izquierda. Cada tarjeta muestra el nombre del pipeline, su descripción y si admite entradas.
+4. Llena el formulario de entradas a la derecha. Los campos obligatorios bloquean el botón hasta que tengan un valor.
 5. Presiona **Ejecutar pipeline**.
 
-Llegas a la página de detalle de la ejecución, con el lienzo del grafo en vivo.
+Llegas a la página de detalle de la ejecución, con el lienzo del grafo en vivo. Para seguirla, consulta [Monitorear ejecuciones de pipeline](/es-MX/manual/guias/monitorear-pipelines/).
 
 ## Si la barra lateral está vacía
 
-El lanzador solo muestra una plantilla cuando se cumplen **las dos** condiciones:
+El lanzador muestra un pipeline solo cuando se cumplen **ambas** condiciones:
 
-- El interruptor de la plantilla está activado en **Ajustes → Espacio de trabajo → Plantillas de pipeline**.
-- **Permitir ejecución manual** está activado en el diálogo **Ejecución manual**
-  del editor de plantillas: ese interruptor es el que crea el disparador
-  `manual` que lee el lanzador.
+- El interruptor del pipeline está activado en **Ajustes → Espacio de trabajo → Pipelines**.
+- El pipeline tiene un disparador **Ejecución manual** con **Activado** encendido en el editor del pipeline.
 
-Ocho de las trece plantillas integradas vienen desactivadas: `external_pr_welcome`,
-`cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`,
-`dep_audit` y `pr_digest`. El motor se niega a iniciar una plantilla desactivada,
-así que activa su interruptor antes de buscarla aquí.
-
-No hay ninguna acción **Ejecutar** por plantilla en la lista de plantillas ni un
-botón de ejecución dentro del editor: el lanzador es el único punto de entrada
-manual.
-
-## Llenar una entrada de repositorio
-
-Una entrada de tipo **Repositorio** muestra un selector sobre los repos
-registrados del espacio de trabajo. Al elegir uno se llenan `repo_id`,
-`repo_local_path`, `repo_full_name` y —cuando el repo tiene un remoto de
-GitHub— `repo_owner` y `repo_name` en la carga útil de la ejecución, para que los
-pasos posteriores lean el que necesiten.
-
-## Ver cómo se ejecuta
-
-La página de detalle de la ejecución tiene dos partes: una franja de metadatos
-(hora de inicio, duración activa, progreso de los pasos, un aviso de fallo,
-**Reintentar** y **Eliminar**) y el lienzo del grafo, donde cada nodo muestra su
-estado, su duración y su costo. Al seleccionar un nodo se abre el panel de
-detalle de ese paso.
-
-[Monitorear ejecuciones de pipeline](/es-MX/manual/guias/monitorear-pipelines/)
-lo cubre todo, incluido cómo leer un paso suspendido y qué hacer cuando uno falla.
-
-Toda ejecución que inicies desde la aplicación es real.
+Ocho de los catorce pipelines integrados vienen desactivados: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` y `pr_digest`. Activa el interruptor de un pipeline antes de buscarlo aquí.
 
 ## Guías relacionadas
 
-- [Crear una plantilla de pipeline](/es-MX/manual/guias/crear-pipeline/)
+- [Crear un pipeline](/es-MX/manual/guias/crear-pipeline/)
 - [Configurar disparadores de pipeline](/es-MX/manual/guias/disparadores-de-pipeline/)
 - [Monitorear ejecuciones de pipeline](/es-MX/manual/guias/monitorear-pipelines/)
 

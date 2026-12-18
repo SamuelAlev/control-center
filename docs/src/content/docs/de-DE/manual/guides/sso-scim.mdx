@@ -2,68 +2,42 @@
 title: Benutzer mit SCIM provisionieren
 description: Lass deinen IdP Control Center-Konten automatisch anlegen, aktualisieren und deprovisionieren.
 slug: de-DE/handbuch/anleitungen/sso-scim
-sourceHash: 6a1dc7732fbacb9af03673d327e1a996ac5e25c9
+sourceHash: d76ca1137c5c22855af868ac4a394c53dfb512cf
 ---
 
-Nutze diese Anleitung, wenn du den Lebenszyklus steuern willst — beim
-Offboarding muss der Zugriff automatisch entzogen werden, nicht nur künftige
-Anmeldungen gesperrt. SCIM ist das Push-Protokoll, mit dem IdPs (Okta, Entra ID
-und andere) genau das tun.
+Verwende SCIM, wenn beim Offboarding in deinem IdP (Okta, Entra ID und andere) der Zugriff auf Control Center widerrufen werden muss, nicht nur künftige Anmeldungen blockiert werden.
 
 ## Voraussetzungen
 
-- SSO läuft bereits (das [SSO-Tutorial](/de-DE/handbuch/tutorials/sso/) oder die
-  [OIDC-Anleitung](/de-DE/handbuch/anleitungen/sso-oidc/)),
-- **ein Server, den der IdP über HTTPS erreicht** — die SCIM-Aufrufe kommen vom
-  IdP, nicht aus dem Browser der Person. Nutze den eingebauten Tunnel
-  (Einstellungen → Server → Verbindung und Status → Diesen Server teilen → Cloudflared/ngrok/Tailscale) oder eine öffentliche URL. Ein
-  Server, der nur über das WebSocket-Relay erreichbar ist, empfängt keine
-  SCIM-Pushes; die JIT-Provisionierung funktioniert dort weiter, diese
-  Anleitung nicht.
+- SSO läuft bereits (das [SSO-Tutorial](/de-DE/handbuch/tutorials/sso/) oder die [OIDC-Anleitung](/de-DE/handbuch/anleitungen/sso-oidc/))
+- **Ein Server, den der IdP über HTTPS erreicht**: SCIM-Aufrufe kommen vom IdP, nicht aus dem Browser der Person. Nutze einen Tunnel (**Einstellungen → Server → Verbindung und Status → Diesen Server teilen**) oder eine öffentliche URL. Ein Server, der nur über das Relay erreichbar ist, kann keine SCIM-Pushes empfangen
 
 ## Schritte
 
-1. Öffne **Einstellungen → Server → Single sign-on** → die Karte
-   **Benutzerbereitstellung (SCIM)**. Die Karte zeigt den Endpoint, z. B.
-   `https://<your-server>/scim/v2/Users`.
-2. Klicke auf **Token erzeugen** (oder **Token neu generieren**, wenn schon
-   eines existiert) — das Bearer-Token erscheint einmal in einem Dialog und
-   liegt in der Zwischenablage. Lege es im Passwortmanager ab; der Server
-   behält nur eine Kopie, die sich in konstanter Zeit prüfen lässt.
+1. Öffne **Einstellungen → Server → Single sign-on**, die Karte **Benutzerbereitstellung (SCIM)**. Sie zeigt den **SCIM-Endpoint**, zum Beispiel `https://<your-server>/scim/v2/Users`.
+2. Klicke auf **Token erzeugen** (oder **Token neu generieren**). Das Token wird nur einmal angezeigt und in deine Zwischenablage kopiert; wenn du es neu generierst, wird das alte sofort ungültig.
 3. Aktiviere SCIM in den Provisionierungseinstellungen deines IdP mit:
    - **Base URL**: der Endpoint oben
    - **Authentication**: `Authorization: Bearer <token>`
-   - **User id**: `userName` (E-Mail) oder `externalId` — beides passt
-4. Teste mit einer Person: lege sie per Push vom IdP an und prüfe, dass sie
-   erscheint (ein SCIM-Create hinterlegt die `externalId` des Anbieters am Konto;
-   darüber findet SCIM es bei späteren Aufrufen wieder), und lass diese Person
-   sich danach per SSO anmelden, bevor du es für alle einführst.
+   - **User id**: `userName` (E-Mail), ohne `externalId`, falls dein IdP sie weglassen lässt. Ein Konto, das SCIM mit einer `externalId` anlegt, wird bei seiner ersten SSO-Anmeldung mit „Dieses Konto ist bereits mit einer anderen SSO-Identität verknüpft.“ abgewiesen. Sendet dein IdP immer eine, schalte dort die Benutzeranlage aus: Konten sollen bei der ersten Anmeldung entstehen, und SCIM aktualisiert und deaktiviert sie
+4. Schicke einen Benutzer per Push aus dem IdP, prüfe, dass er erscheint, und lass diese Person sich dann per SSO anmelden, bevor du es für alle einführst.
 
 ## Was die Deprovisionierung bewirkt
 
-Sendet der IdP `active: false` (oder `DELETE`), lehnt SCIM zuerst ab, wenn
-das Konto **Eigentümer** eines Arbeitsbereichs ist (übertrage die
-Eigentümerschaft zuerst). Sonst:
-
-1. zuerst werden alle Geräteanmeldedaten widerrufen — laufende Sitzungen
-   fallen innerhalb von Sekunden weg,
-2. jede Mitgliedschaft im Arbeitsbereich wird entfernt,
-3. das Konto wird als deaktiviert gestempelt (anmelden kann es sich nie, egal
-   was der IdP später sagt, bis es ausdrücklich reaktiviert wird).
-
-Die User-Zeile selbst bleibt — die Zuordnung zu Tickets, Nachrichten und
-Commits ist dauerhaft. Eine Reaktivierung (SCIM `active: true`) stellt die
-Anmeldung wieder her, die Mitgliedschaften aber **nicht**: dafür braucht es
-eine neue Einladung oder die Auto-Member-Richtlinie bei der Anmeldung.
+Wenn der IdP `active: false` sendet (oder `DELETE`), lehnt SCIM ab, falls das Konto einen Arbeitsbereich besitzt (übertrage die Eigentümerschaft zuerst). Andernfalls widerruft es jedes Geräte-Credential, sodass aktive Sitzungen binnen Sekunden enden, entfernt jede Mitgliedschaft in einem Arbeitsbereich und deaktiviert das Konto. Eine Reaktivierung (`active:
+true`) stellt die Anmeldung wieder her, aber **nicht** die Mitgliedschaften: Dafür braucht es eine neue Einladung oder die Richtlinie zur automatischen Mitgliedschaft bei der Anmeldung.
 
 ## Fehlersuche
 
-- **Eine bereitgestellte Person wird mit „Dieses Konto ist bereits mit einer anderen SSO-Identität verknüpft“ abgelehnt** — bekannte Einschränkung: Ein Konto, das SCIM mit einer `externalId` angelegt hat, bleibt an diese ID gebunden, und die erste SSO-Anmeldung daran wird abgelehnt. Bis das behoben ist, stelle ohne `externalId` bereit, oder lass die JIT-Provisionierung das Konto bei der ersten Anmeldung anlegen und nutze SCIM nur für die Deprovisionierung.
-- **401 bei jedem Aufruf** — das Token hat sich geändert; generiere es neu und
-  aktualisiere den IdP.
-- **Der Endpoint ist nicht erreichbar** — der Tunnel ist ausgefallen, oder der
-  Server ist nur über das Relay erreichbar. SCIM braucht direktes HTTPS; die
-  JIT-Provisionierung funktioniert weiter.
-- **Fehler beim Gruppen-Push (501)** — absichtlich: die Zuordnung Gruppe→Rolle
-  passiert bei der Anmeldung aus den Gruppenattributen von SAML und OIDC, nicht
-  aus per Push gelieferten Gruppen.
+- **401 bei jedem Aufruf**: Das Token hat sich geändert; generiere es neu und aktualisiere den IdP.
+- **Der Endpoint ist nicht erreichbar**: Der Tunnel ist ausgefallen, oder der Server ist nur über das Relay erreichbar.
+- **Fehler beim Gruppen-Push (501)**: Die Zuordnung von Gruppe zu Rolle erfolgt bei der Anmeldung aus den Gruppenattributen von SAML oder OIDC, nicht aus per Push gesendeten Gruppen.
+
+## Verwandte Anleitungen
+
+- [Einen OpenID Connect-Anbieter verbinden](/de-DE/handbuch/anleitungen/sso-oidc/)
+
+## Verwandte Konzepte
+
+- [Single Sign-on](/de-DE/handbuch/konzepte/sso/)
+- [Referenz zur SSO-Konfiguration](/de-DE/handbuch/referenz/sso/)

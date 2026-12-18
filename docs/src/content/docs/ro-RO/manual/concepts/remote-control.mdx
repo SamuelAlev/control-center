@@ -2,241 +2,47 @@
 title: Control remote și mobil
 description: Cum ajunge telefonul la serverul tău prin conexiuni directe sau intermediate, criptate cap la cap, și modelul de acces pe straturi care ține această accesare restrânsă.
 slug: ro-RO/manual/concepte/control-remote
-sourceHash: cb6a1ecae8bc1c410e872649d26d3cae127003f6
+sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
 ---
 
-Control Center este o aplicație de desktop, dar munca pe care o urmărește nu se
-oprește când te ridici de la birou. **Controlul remote** îți asociază telefonul
-cu `cc_server`, folosind **[Remote](https://remote.usectrl.dev/)**, aplicația
-companion de la remote.usectrl.dev, ca să urmărești flota de acolo: să citești
-mesaje și tichete, să răspunzi unui agent și să triezi fluxul de știri printr-o
-conexiune criptată cap la cap. Telefonul și `cc_server` sunt capete de text clar
-de încredere; un releu transportă doar înregistrări criptate ale aplicației.
+**Controlul remote** asociază telefonul cu `cc_server`-ul tău, folosind **[Remote](https://remote.usectrl.dev/)**, aplicația companion de la remote.usectrl.dev, ca să poți răspunde la aprobări, să urmărești și să îndrumezi agenții, să triezi tichete și să revizuiești pull request-uri de departe de birou. Ce poți face acolo este descris în [Folosește Control Center pe telefon](/ro-RO/manual/ghiduri-practice/foloseste-telefonul/). Această pagină explică cum funcționează conexiunea și ce o ține în siguranță.
 
-Gândește-te la el ca la un companion al biroului, folosit mai ales pentru
-citire. Nu este menit să înlocuiască clientul complet de desktop.
+## Cum ajunge telefonul la server
 
-:::note[Doi clienți remote diferiți]
-Companionul de pe telefon și **versiunea web** completă (sau un desktop
-îndreptat spre un server remote) se pot conecta direct la `cc_server` sau pot
-folosi un releu WebSocket intermediat. Ambele căi necesită aceeași sesiune
-criptată; telefonul expune un set mai mic de operațiuni decât clientul complet.
-Vezi [Implementare și clienți](/ro-RO/manual/concepte/implementare/) pentru
-diferențele dintre clienți.
-:::
+O asociere transportă un **descriptor de conexiune**: fiecare cale către server (LAN, tailnet, `wss://` public, releu) plus amprenta de identitate a serverului. Telefonul le încearcă și îl folosește pe cel mai bun la care poate ajunge. Când niciuna nu este accesibilă, trece printr-un **releu**: serverul se alătură unei camere cu invitație de pe un broker releu, iar clienții asociați se alătură cu token-uri de admitere de scurtă durată.
 
-## Transport
+Fiecare sesiune, directă sau prin releu, este criptată cap-coadă între telefon și server. Releul transmite înregistrări pe care nu le poate decripta, deși vede adresele IP, dimensiunile și temporizarea și poate arunca sau întârzia traficul. Serverul și serviciile cu care vorbește văd conținutul tău, iar criptarea în tranzit nu criptează datele stocate pe server.
 
-Telefonul ajunge la `cc_server` printr-un WebSocket: fie o conexiune directă
-(loopback, LAN, Tailnet sau `wss://`), fie o cameră cu acces pe bază de
-invitație pe un broker de semnalizare. Ambele căi necesită o sesiune
-autentificată și criptată cap la cap; brokerul nu retransmite decât înregistrările
-ei criptate. Nu există niciun canal de date de la egal la egal.
-
-## Ce poate face telefonul
-
-Telefonul asociat ajunge la o felie mică și intenționată din suprafața
-serverului:
-
-- **Citește** tichete, agenți, spații și mesajele lor, plus fluxul tău de știri
-- **Răspunde**: trimite un mesaj într-un spațiu, actualizează sau atribuie un
-  tichet, marchează un articol ca citit sau salvat
-- **Rulează un playbook**: instanțiază un șablon de plan salvat, cu parametrii
-  lui. Acest lucru doar _propune_ un plan; nimic nu se execută și nu se cheltuie
-  până când un operator nu îl aprobă în Plan Studio pe un client complet
-- **Comută între spațiile de lucru**, din selectorul propriu al telefonului
-
-Asta este aproape tot. Un telefon este un **principal cu privilegii mai reduse**
-decât un client complet. Nu poate porni procese, nu poate cheltui buget LLM, nu
-poate face push pe GitHub și nu poate crea spații de lucru. Vezi
-[modelul de acces](#modelul-de-acces) pentru felul în care acest lucru este impus,
-nu doar intenționat.
-
-## Cum se construiește legătura
-
-Când telefonul nu poate ajunge direct la server, conexiunea folosește un **releu
-intermediat**: serverul se alătură unei camere cu acces pe bază de invitație pe un
-broker `wss://`, în calitate de proprietar, iar clienții asociați se alătură cu
-tokenuri de admitere cu durată limitată. Trei piese se întâlnesc aici:
-
-| Piesă | Rol |
-| ----- | --- |
-| **Remote (aplicația de telefon)** | Aplicația web companion, găzduită implicit la `remote.usectrl.dev` sau auto-găzduită. Se încarcă într-un browser și păstrează înregistrarea de asociere în IndexedDB. |
-| **Broker de releu** | Un releu `wss://` fără stare (`cc_signaling_server`) care găzduiește camere cu N căi. Retransmite înregistrări criptate fără secretul de asociere și fără textul clar al aplicației, dar vede identificatorii de rutare, IP-urile, dimensiunile înregistrărilor și temporizarea. |
-| **`cc_server`** | Proprietarul camerei. Răspunde apelurilor telefonului prin același dispatcher pe care îl folosesc toți ceilalți clienți. |
-
-O ofertă de asociere conține un **descriptor de conexiune** care enumeră fiecare
-cale către server (LAN, Tailnet, `wss://` public, releu) plus amprenta lui de
-identitate. Rezolvitorul telefonului alege cea mai bună cale accesibilă. Serverul
-semnează handshake-ul criptat, iar clientul îi fixează amprenta. La prima
-conectare, verifică amprenta față de un cod QR sau o altă sursă de încredere: o
-primă identitate semnată, singură, nu dovedește la ce server ai ajuns. O fixare
-modificată este respinsă, în loc să fie din nou acceptată în tăcere. Releul
-transportă text cifrat atunci când nu există nicio cale directă, dar poate totuși
-întrerupe sau întârzia conexiunea.
-
-## Ce este payload-ul de asociere
-
-Asocierea este emisă din aplicație și livrată ca link profund; vezi
-[Asociază un dispozitiv](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/) pentru procedură. Aici contează
-anatomia.
+## Linkul de asociere
 
 ```
 https://<pwa-host>/#<payload>
 ```
 
-Payload-ul călătorește în **fragmentul** URL-ului, partea de după `#` pe care
-browserele nu o trimit în cererea HTTP către gazda PWA. El conține tot ce îi
-trebuie telefonului ca să ajungă la server și să dovedească cine este:
-descriptorul de conexiune (fiecare cale plus amprenta de identitate), un ID de
-dispozitiv emis proaspăt, o cheie prepartajată de 32 de octeți și un marcaj de
-expirare. Telefonul îl decodează, stochează local o înregistrare de asociere și
-elimină fragmentul din URL. Codul aplicației web poate citi fragmentul, așa că
-folosește o gazdă de aplicație de încredere și tratează linkul ca pe un secret.
+Payload-ul călătorește în **fragmentul** URL-ului, partea de după `#` pe care browserele nu o trimit gazdei paginii. El conține descriptorul de conexiune, un ID nou de dispozitiv, o cheie de asociere și o dată de expirare. Telefonul stochează asocierea pe dispozitiv și elimină fragmentul din bara de adrese. Codul aplicației poate citi fragmentul, așa că folosește o gazdă de aplicație de încredere și tratează linkul ca pe un secret.
 
-Există două forme de payload și ele **nu sunt interschimbabile**. Codul QR al
-telefonului, emis din panoul de asociere din aplicație, este `PairingPayload` v2
-de mai sus, îndreptat spre gazda PWA Remote. `cc_server pair --client-url` emite
-un link v1 (`{s, i, k}` — URL de server, ID de dispozitiv, cheie), pentru clienții
-**web** și **desktop**: deschide-l într-un browser sau lipește-l în
-**Lipește un link de asociere** pe desktop. Sunt formate de date de asociere, nu variante de
-rezervă pentru transport: ambii clienți trebuie să accepte protocolul actual de
-sesiune criptată.
+Există două forme de link și ele **nu sunt interschimbabile**. Codul QR al telefonului din **Setări → Tu → Dispozitivele tale** este descriptorul complet de mai sus, pentru aplicația Remote. `cc_server pair --client-url` afișează un link mai simplu (URL-ul serverului, id-ul dispozitivului și cheia) pentru clienții **web** și **desktop**. Ambele credențiale expiră după 30 de zile, iar politicile la nivel de server privind vârsta dispozitivului și timpul de inactivitate le pot încheia mai devreme.
 
-Ele diferă și prin durata de viață, lucru ușor de greșit:
-
-| Emis de | Expirarea credențialului |
-| ------- | ------------------------ |
-| Panoul de asociere din aplicație (`pairing.mint`) | 30 de zile, întotdeauna |
-| `cc_server pair` din linia de comandă | Fără expirare codificată; politicile serverului se aplică în continuare |
-
-Politicile la nivel de server privind vechimea maximă a dispozitivelor și
-expirarea din inactivitate pot respinge mai devreme oricare dintre credențiale.
-Niciunul dintre cele două formate de asociere nu ocolește aceste politici.
+La prima utilizare, telefonul îți cere să confirmi serverul, apoi îi fixează amprenta. Un server a cărui identitate se schimbă ulterior este refuzat; asociază-te din nou printr-un canal de încredere dacă chiar l-ai înlocuit.
 
 ## Modelul de acces
 
-Un dispozitiv asociat este **autentificat, dar nu de încredere**. Mai multe porți
-independente împiedică o asociere aprobată (sau scursă) să devină control deplin
-asupra serverului.
+Un dispozitiv asociat este **autentificat, nu de încredere**. Mai multe verificări independente împiedică o asociere scursă să devină control deplin asupra serverului:
 
-### 1. Apartenența, nu asocierea, este granița
-
-O cheie de asociere validă dovedește _ce dispozitiv_ ești. Ce poți citi sau
-modifica este decis de **rolul tău în spațiul de lucru**, re-rezolvat la fiecare
-apel în parte, și de acordările per repo pentru orice expune conținut de repo. Un
-dispozitiv care deține o cheie perfect validă, dar aparține unui utilizator care
-nu este membru al spațiului de lucru numit, este refuzat cu "Not a member of this
-workspace".
-
-Pragul de rol este derivat din tipul operațiunii, cu excepția cazului în care
-aceasta își declară propriul prag: citirile necesită `guest`, mutațiile necesită
-`member`, operațiunile distructive necesită `admin`.
-
-### 2. Un telefon este un nivel de sesiune inferior
-
-Dincolo de verificarea rolului, o sesiune de telefon are o capabilitate mai
-redusă decât o sesiune de desktop sau web. Operațiunile declarate ca exclusiv
-pentru clientul complet sunt refuzate pentru un telefon înainte ca handlerul să
-ruleze, indiferent cât de privilegiat este utilizatorul din spate: emiterea,
-listarea, redenumirea și revocarea asocierilor de dispozitive; citirea și setarea
-conectivității prin tunel; backupul serverului și exportul/importul spațiului de
-lucru; detectarea și terminarea proceselor; probele de adaptoare; setările de
-server; administrarea SSO; controlul flotei; și preluarea sau predarea unui agent
-aflat în rulare.
-
-### 3. O listă de permitere cu refuz implicit pentru instrumente
-
-Pentru suprafața de instrumente MCP în special (`tools/call`), o listă de
-permitere cu refuz implicit guvernează ce instrumente poate invoca telefonul.
-Orice nu este în listă este respins înainte de a rula. Lista este dominată de
-operațiuni de citire și observare, plus o mână de scrieri **doar locale** — un
-mesaj, o actualizare de tichet, un marcaj pe un articol — care nu cheltuie buget
-LLM, nu pornesc niciun proces și nu ating niciun sistem extern.
-
-Refuzate, de exemplu: consultarea unui agent, pornirea unei revizuiri IA,
-terminarea unui agent, publicarea unei revizuiri pe GitHub, angajarea sau
-concedierea agenților, crearea unui spațiu de lucru.
-
-### 4. Delimitare pe spații de lucru la fiecare apel
-
-Serverul nu păstrează **niciun** "spațiu de lucru curent". Este fără stare prin
-proiectare: fiecare apel delimitat de spațiul de lucru trebuie să numească
-`workspace_id`-ul țintă în argumentele sale, iar dispatcherul refuză apelul de la
-bun început atunci când acesta lipsește sau numește un spațiu de lucru pe care
-serverul nu îl are înregistrat — înainte ca ceva să deschidă o bază de date. Un
-telefon nu poate, prin urmare, nici să moștenească, nici să alunece în domeniul
-altui client, iar numirea unui spațiu de lucru străin nu ajută nici ea, pentru că
-verificarea apartenenței de la poarta 1 se aplică în continuare. Aceasta este
-aceeași invariantă de
-[izolare a spațiilor de lucru](/ro-RO/manual/concepte/spatii-de-lucru/) pe care o impune restul
-produsului.
-
-### 5. Criptare cap la cap pe conexiuni directe și intermediate
-
-Fiecare sesiune de client, directă sau intermediată, necesită un handshake Noise
-semnat. Cheia de asociere autentifică acel handshake; chei efemere noi derivă
-cheile de trafic, în loc să folosească cheia de asociere pentru a sigila fiecare
-cadru. Serverul își semnează identitatea în schimb, iar clientul verifică fixarea
-amprentei salvate. Nu există text clar și nici variantă de rezervă pentru clienți
-mai vechi. Un token de admitere al releului doar aduce un client într-o cameră;
-nu poate decripta înregistrările.
-
-Un credențial emis din aplicație este limitat la 30 de zile; după aceea, poarta
-de conectare îl respinge și telefonul trebuie să se asocieze din nou. Revocarea
-este în timp real: serverul supraveghează tabelul de dispozitive și închide
-sesiunile deschise ale unui dispozitiv revocat în câteva secunde, în loc să
-aștepte următoarea lui conectare.
-
-### 6. Limitarea ratei per principal
-
-Un limitator cu fereastră glisantă plafonează traficul de instrumente remote la
-120 de apeluri pe minut, cu un subplafon mai strict de 30 pe minut pentru verbele
-care modifică date. Bugetul aparține **principalului, nu sesiunii**: trei dintre
-dispozitivele tale trag dintr-o singură alocație, așa că un client deturnat nu
-poate cumpăra spațiu suplimentar deschizând mai multe sesiuni, iar un membru
-gălăgios nu îi poate înfometa pe ceilalți.
-
-### 7. Un broker care nu poate citi conținutul aplicației
-
-Brokerul de releu găzduiește camere efemere, cu acces pe bază de invitație, și
-retransmite înregistrări criptate fără textul clar al aplicației și fără cheile
-de asociere. Totuși vede adrese IP, identificatori de cameră și de partener,
-dimensiuni ale înregistrărilor, temporizare și durata de viață a conexiunii și
-poate elimina sau întârzia trafic. Capetele în text clar sunt clientul asociat și
-`cc_server`-ul ales; operatorul serverului și serviciile cărora le trimite conținut
-pot vedea acel conținut. Criptarea în tranzit nu criptează datele serverului în
-repaus.
+- **Apartenența este granița.** Asocierea arată ce dispozitiv ești. Ce poți citi sau modifica depinde de rolul tău în spațiul de lucru pe care îl numește fiecare cerere, verificat la fiecare apel, și de acordurile tale de acces la depozite pentru orice afișează cod. Un dispozitiv al cărui utilizator nu este membru este refuzat cu mesajul „Nu ești membru al acestui spațiu de lucru”.
+- **Telefonul este un nivel inferior.** Operațiunile rezervate clienților complecți sunt refuzate pentru telefon, oricare ar fi rolul utilizatorului: gestionarea dispozitivelor asociate, copiile de rezervă și exporturile, autentificarea unică, serverele MCP, mediile, controlul proceselor și al flotei și preluarea unui agent care rulează.
+- **Puține unelte MCP.** Dacă telefonul apelează unelte MCP, i se oferă doar o listă scurtă de unelte pentru tichete, agenți, spații și mesaje.
+- **Limite de rată pe persoană.** Traficul remote este limitat la 120 de apeluri pe minut, dintre care 30 sunt modificări, partajate între toate dispozitivele unei persoane.
+- **Revocare în timp real.** Revocarea unui dispozitiv închide sesiunile sale deschise în câteva secunde.
 
 ## Actualizări în timp real
 
-Odată asociat, telefonul primește **actualizări în timp real** sub formă de cadre
-de notificare — mesaje noi de la agenți, tichete atribuite ție, schimbări de
-stare — în oglindă cu notificările desktopului. Serverul verifică apartenența la
-spațiul de lucru înainte de a retransmite un eveniment către o sesiune. Apoi
-clientul filtrează acele evenimente deja autorizate către spațiul de lucru la
-care te uiți; acel filtru de afișare nu este granița de acces.
-
-## Unde se află
-
-| Suprafață | Ce arată |
-| --------- | -------- |
-| **Setări → Tu → Dispozitivele tale** (`/workspaces/:workspaceId/settings/you/devices`) | Clienți asociați cu stare în timp real, plus **Asociază un client nou** (browser web, aplicație de desktop sau telefon) și revocare |
-
-Același panou emite asocieri și pentru un al doilea browser sau o a doua
-aplicație de desktop, nu doar pentru telefoane — fluxul este identic, doar linkul
-profund diferă.
-
-::::note
-Controlul remote este pe partea de server și **nu** este expus prin MCP. Telefonul
-vorbește cu dispatcherul propriu al serverului prin conexiunea sa criptată
-directă sau intermediată; nu este un client MCP al unui server extern.
-::::
+Un telefon asociat primește aceleași actualizări live ca desktopul: mesaje noi de la agenți, tichete atribuite ție, aprobări în așteptare. Serverul transmite un eveniment doar pentru un spațiu de lucru al cărui membru ești. Cu notificările în fundal activate, telefonul primește și alerte când aplicația este închisă; ele nu conțin text de mesaj.
 
 ## Vezi și
 
+- [Folosește Control Center pe telefon](/ro-RO/manual/ghiduri-practice/foloseste-telefonul/)
+- [Asociază un dispozitiv](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/)
+- [Implementare și clienți](/ro-RO/manual/concepte/implementare/): unde se află telefonul printre clienți
 - [Spații de lucru și izolare](/ro-RO/manual/concepte/spatii-de-lucru/): delimitarea pe apel pe care se sprijină
 - [Multiplayer — identitate, apartenență și prezență](/ro-RO/manual/concepte/multiplayer/): roluri, apartenență și acordări per repo
-- [Implementare și clienți](/ro-RO/manual/concepte/implementare/): unde se situează controlul remote între nivelurile de clienți
-- [Arhitectură](/ro-RO/manual/concepte/arhitectura/): unde se situează controlul remote în stivă
-- [Asociază un dispozitiv](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/)

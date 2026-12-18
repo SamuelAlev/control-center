@@ -2,69 +2,45 @@
 title: Explorer des données dans un noyau persistant
 description: Donnez à un agent un interpréteur Python ou JavaScript qui conserve ses variables d’un appel à l’autre et dessine des graphiques directement dans le chat.
 slug: fr-FR/manuel/guides/explorer-donnees-noyau
-sourceHash: 8fcd77019bfae5088223822a12ef91c8a6879c5d
+sourceHash: 1bb64854d4f98456f34326e4483aa33bf718c864
 ---
 
-Ce guide vous montre comment faire charger une ressource coûteuse une seule fois par un agent, puis lui poser plusieurs questions à son sujet, plutôt que de payer ce chargement à chaque question.
-
-L’outil `eval` exécute un **interpréteur persistant**. Les variables, les imports et les données chargées survivent d’un appel à l’autre.
-
-## Pourquoi ne pas simplement exécuter un script
-
-Un `python -c` ponctuel paie la mise en place à chaque question. Charger un dataframe coûte des secondes et une centaine de mégaoctets ; le représenter sous forme de graphique coûte des millisecondes. Quand chaque question coûte le chargement, un agent pose moins de questions qu’il ne le devrait — et chaque réponse revient sous forme de texte qu’il doit ensuite réanalyser.
+L’outil `eval` exécute un **interpréteur persistant**. Les variables, les imports et les données chargées survivent d’un appel à l’autre. Utilisez-le lorsqu’un agent doit charger une donnée coûteuse une seule fois, puis poser plusieurs questions dessus.
 
 ## Charger une fois, puis interroger
 
+1. Demandez à l’agent de charger les données :
+
 > Chargez `data/runs.csv` et indiquez-moi la durée p95 par agent.
 
-```python
-import pandas as pd
-runs = pd.read_csv("data/runs.csv")
-len(runs)
-```
+   ```python
+   import pandas as pd
+   runs = pd.read_csv("data/runs.csv")
+   len(runs)
+   ```
 
 La dernière expression est renvoyée comme le ferait un notebook, si bien que `len(runs)` indique le nombre de lignes sans `print`.
 
-Puis, dans un **appel distinct** :
+2. Posez la question suivante. L’agent l’exécute dans un appel séparé, et `runs` reste chargé :
 
-```python
-runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
-```
+   ```python
+   runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
+   ```
 
-`runs` est toujours chargé. Un dataframe pandas revient rendu sous forme de tableau plutôt que sous forme de repr.
+   Un dataframe pandas revient rendu sous forme de tableau.
 
-## Les graphiques arrivent dans le chat
+3. Demandez un graphique :
 
-```python
-import matplotlib.pyplot as plt
-runs.groupby("agent")["duration_ms"].mean().plot.bar()
-```
+   ```python
+   import matplotlib.pyplot as plt
+   runs.groupby("agent")["duration_ms"].mean().plot.bar()
+   ```
 
-Les figures sont capturées après la cellule et renvoyées sous forme d’images, que la transcription affiche. Vous voyez le graphique ; l’agent aussi.
+   La figure revient sous forme d’image dans la conversation, que vous et l’agent voyez tous deux.
 
-Les figures sont fermées après leur capture. Une figure non collectée serait redessinée et renvoyée aussi par la *cellule suivante* : une session de cinq cellules émettrait donc cinq fois le premier graphique.
+Il n’y a ni Jupyter ni étape d’installation : le noyau fonctionne avec n’importe quel Python 3. Les idiomes que vous tapez dans un notebook fonctionnent aussi : `%pip install x` (le prochain `import` voit la nouvelle version), `%cd path`, `!command`, `%%bash` et `%%timeit`.
 
-:::note[Pas de Jupyter, pas de pip, pas d’étape d’installation]
-Le moteur d’exécution est un simple `python3 -u` qui parle un protocole par lignes sur stdio. Il implémente lui-même `display()`, la répartition par paquets MIME et la capture des figures, si bien qu’il fonctionne avec n’importe quel Python 3 — y compris dans un bac à sable où l’installation est précisément ce que le bac à sable est là pour empêcher.
-:::
-
-## Les idiomes que vous taperiez de toute façon
-
-Ils sont réécrits en code ordinaire plutôt que de provoquer une erreur :
-
-| Vous tapez    | Ce qui se passe                                        |
-| ----------- | --------------------------------------------------- |
-| `%pip install x` | Exécute pip, puis **vide le cache des modules** pour que le prochain `import` le voie |
-| `%cd path`  | `os.chdir`                                          |
-| `!command`  | Un sous-processus capturé                               |
-| `%%bash`    | Le reste de la cellule comme script shell              |
-| `%%timeit`  | 1000 exécutions chronométrées                                     |
-
-L’éviction du cache de `%pip` est celle qui compte : installer dans un interpréteur actif n’a aucun effet sur un module déjà importé, si bien que sans elle, la version que vous venez d’installer n’est pas celle qui s’exécute.
-
-## Appeler des outils depuis du code
-
-Une cellule ne peut pas appeler les outils de l’agent. Pour boucler sur des outils en code, l’agent écrit à la place un script [`repl`](/fr-FR/manuel/concepts/mode-code/). Un script ne peut pas non plus appeler `eval` : l’agent l’appelle directement.
+Une cellule ne peut pas appeler les outils de l’agent. Pour boucler sur des outils en code, l’agent écrit à la place un script [`repl`](/fr-FR/manuel/concepts/mode-code/).
 
 ## Repartir de zéro
 
@@ -72,25 +48,25 @@ Une cellule ne peut pas appeler les outils de l’agent. Pour boucler sur des ou
 eval(code: "…", reset: true, description: "Start a clean interpreter")
 ```
 
-Abandonne l’interpréteur et en démarre un vierge. Tout ce qui était chargé disparaît, et c’est bien là l’intérêt.
+Abandonne l’interpréteur et en démarre un vierge. Tout ce qui était chargé disparaît.
 
 ## Où s’exécute le noyau
 
-Dans l’**enceinte** de la conversation quand elle en a une, sur l’hôte sinon.
-
-Un interpréteur persistant piloté par un modèle qui lit un dépôt non fiable est exactement ce pour quoi l’exécution en enceinte seule existe : un appel `bash` ponctuel finit au moins, alors qu’un noyau est un shell qui se souvient.
-
-Il ne démarre **pas** d’enceinte pour y parvenir — la même règle qui empêche un onglet rig de démarrer tout seul. Si vous voulez que le noyau soit enfermé, ouvrez d’abord le shell de la conversation. Voir [Donner une machine de test à un agent](/fr-FR/manuel/guides/utiliser-rigs/).
+Dans un rig terminal Linux en cours d’exécution de la conversation qui ne peut pas pousser, sinon dans le bac à sable de l’exécution sur le serveur. Il ne démarre jamais de rig pour y parvenir. Voir [Donner à un agent une machine pour tester](/fr-FR/manuel/guides/utiliser-rigs/).
 
 ## Limites
 
-- **Une cellule à la fois par noyau.** Deux cellules qui se disputent un même interpréteur, ce sont deux moitiés de deux programmes entrelacées dans un seul espace de noms.
-- **La sortie est plafonnée.** Une cellule prise dans une boucle de print est tronquée plutôt que de remplir la fenêtre de contexte.
-- **Quatre images par cellule.** Une boucle de tracé peut émettre une figure à chaque itération, et chaque image représente un coût fixe élevé dans la requête qui la transporte.
-- **Le noyau meurt avec l’exécution.** Un noyau qui retient encore un dataframe après la fin de la conversation est une fuite.
+- Une cellule à la fois par noyau.
+- La sortie est plafonnée : une cellule dans une boucle d’impression garde son début et sa fin.
+- Quatre images par cellule.
+- Le noyau se termine avec l’exécution.
 
-## Voir aussi
+## Concepts connexes
 
-- [Bac à sable et sécurité](/fr-FR/manuel/concepts/bac-a-sable-et-securite/) — ce que signifie « enfermé » ici
-- [Donner une machine de test à un agent](/fr-FR/manuel/guides/utiliser-rigs/) — ouvrir l’enceinte
-- [Outils d’agent intégrés](/fr-FR/manuel/reference/outils-agent/) — les arguments
+- [Bac à sable et sécurité](/fr-FR/manuel/concepts/bac-a-sable-et-securite/)
+- [Mode code](/fr-FR/manuel/concepts/mode-code/)
+
+## Guides pratiques
+
+- [Donner une machine de test à un agent](/fr-FR/manuel/guides/utiliser-rigs/)
+- [Outils d’agent intégrés](/fr-FR/manuel/reference/outils-agent/#eval--interpréteurs-persistants) : les arguments

@@ -84,7 +84,9 @@ export const media = {
     poster: file('/media/parallel-agents.482b05f8.webp'),
     motion: file('/media/parallel-agents-hover.a22183ae.mp4'),
   },
-  pipelineTemplates: {
+  // The editor clip. The published file names keep their old stem: they are
+  // content-hashed URLs on the file host, not product copy.
+  pipelineEditor: {
     src: file('/media/pipeline-templates.e8000d64.mp4'),
     poster: file('/media/pipeline-templates.40342601.webp'),
     motion: file('/media/pipeline-templates-hover.2cb68657.mp4'),

@@ -1,77 +1,50 @@
 ---
 title: Điều chỉnh ngữ cảnh công cụ của agent
-description: Kiểm tra xem một lượt chạy thực sự gửi đi những gì, thay đổi công cụ nào được nạp sẵn, và xác định xem một lựa chọn công cụ tồi là do truy hồi trượt hay do vấn đề ở prompt.
+description: Kiểm tra những gì một lần chạy thực sự gửi đi, xác định xem một lựa chọn công cụ kém là do truy hồi trượt hay do vấn đề ở prompt, và kiểm tra xem bộ nhớ đệm prompt có hoạt động không.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/dieu-chinh-ngu-canh-cong-cu
-sourceHash: 22a4306a97aa8da0332f8e3e20e06ed86119f1d5
+sourceHash: 35071cb461088cb22fa2d65b517cdfa1dd68c5b8
 ---
 
-Hướng dẫn này đề cập đến phần thực hành xoay quanh bề mặt công cụ hai tầng: xem một lượt chạy gửi đi những gì, thay đổi nó, và chẩn đoán một agent đã với tay lấy nhầm công cụ. Để hiểu vì sao nó hoạt động như vậy, hãy đọc [Ngữ cảnh công cụ và bộ nhớ đệm prompt](/vi-VN/so-tay/khai-niem/ngu-canh-cong-cu).
+Để biết vì sao một agent chỉ thấy một số công cụ ngay từ đầu, đọc [Ngữ cảnh công cụ và bộ nhớ đệm prompt](/vi-VN/so-tay/khai-niem/ngu-canh-cong-cu/).
 
 ## Xem một lượt chạy thực sự gửi đi những gì
 
-Mở một cuộc hội thoại và nhấn vào chỉ báo mức sử dụng ngữ cảnh ở đầu cuộc hội thoại. Nó dựng lại đúng bề mặt mà lần điều phối kế tiếp sẽ gửi, mà không chạy bất cứ thứ gì. **Xem thêm** (hoặc lệnh `/context`) mở trình khám phá ngữ cảnh đầy đủ, nơi bạn có thể kiểm tra từng công cụ.
+1. Mở một cuộc trò chuyện và chọn chỉ báo mức sử dụng ngữ cảnh trong tiêu đề cuộc trò chuyện. Nó tái tạo bề mặt mà lần chạy tiếp theo sẽ gửi đi, mà không chạy gì cả.
+2. Chọn **Xem thêm** (hoặc gõ `/context`) để mở trình khám phá ngữ cảnh.
+3. Đọc các phân đoạn công cụ:
+   - **Định nghĩa công cụ** và **MCP và công cụ động**: tập trực tiếp, kèm chi phí token thật của từng công cụ.
+   - **Công cụ tải khi cần**: chỉ mục bị trì hoãn. Mỗi mục chỉ tốn chi phí cho tên của nó; mở một mục để xem lược đồ mà nó *sẽ* tốn nếu lần chạy tải nó.
 
-Ở đây có hai phân đoạn đáng chú ý:
-
-- **Định nghĩa công cụ** và **MCP và công cụ động** — tập trực tiếp, kèm chi phí token thật của từng công cụ.
-- **Công cụ tải khi cần** — chỉ mục bị trì hoãn. Mỗi mục chỉ bị tính đúng cái tên của nó, bởi yêu cầu chỉ mang theo tên; nhưng mở một mục vẫn hiển thị đầy đủ phần mô tả và lược đồ, để bạn thấy nó *sẽ* tốn bao nhiêu nếu lượt chạy kéo nó vào.
-
-Trong một lần chạy có `repl`, các công cụ mà một tập lệnh tiếp cận được nêu tên trong system prompt và không xuất hiện trong cả hai phần.
-
-Nếu phân đoạn bị trì hoãn trống, tính năng trì hoãn đang tắt trên máy chủ này. Hãy kiểm tra `--tool-deferral` trong [CLI `cc_server`](/vi-VN/so-tay/tham-chieu/cli-cc-server).
-
-## Thay đổi công cụ nào được nạp sẵn
-
-Tập trực tiếp là chính sách, không phải cấu hình — nó nằm trong `ModeToolPolicy` (`packages/cc_domain/lib/features/mcp/domain/value_objects/mode_tool_policy.dart`) và áp dụng cho mọi lượt chạy:
-
-- `directTools` — mười hai công cụ mà mọi lần chạy gọi trực tiếp: `read`, `write`, `edit`, `search`, `find`, `bash` và `read_output`; `ask_user` và `task`; `todo_write`, `search_memory` và `send_message`.
-- `residentDiscovery` — `search_tools` và `list_my_tools`. Đừng loại bỏ chúng; chúng là cách agent tiếp cận mọi thứ còn lại. Một lần chạy có `repl` nhận `search_tools` khi có công cụ nào đó được nạp khi dùng lần đầu, và không nhận `list_my_tools`.
-- `directNamesFor(mode)` — các công cụ mà một [chế độ](/vi-VN/so-tay/khai-niem/che-do/) nhất định thêm vào vòng lặp riêng của nó: các động từ rà soát trong chế độ Rà soát, `submit_plan` trong chế độ kế hoạch và `propose_orchestration` trong chế độ điều phối.
-
-Hai quy tắc khi chỉnh sửa nó:
-
-**Chỉ thêm một công cụ nếu hầu hết các lượt chạy đều dùng nó.** Mỗi cái tên đều khiến mọi yêu cầu của mọi lượt chạy phải trả giá bằng lược đồ của nó, mãi mãi. Một công cụ quan trọng khi được dùng nhưng tổng thể thì hiếm khi dùng nên nằm ngoài tập công cụ trực tiếp — agent vẫn có thể tiếp cận nó, từ một tập lệnh hoặc bằng cách nạp nó khi dùng lần đầu.
-
-**Dùng tên thật của công cụ.** Một tên trực tiếp không khớp với công cụ nào là vô tác dụng: không lỗi, không cảnh báo, công cụ đơn giản vẫn nằm ngoài tập công cụ trực tiếp. `test/tooling/resident_tool_names_test.dart` bắt được điều này, giữ tập công cụ trực tiếp của mỗi chế độ tối đa 20 công cụ và giữ mỗi chế độ tối đa 40 công cụ được gửi ngay từ đầu, đó chính là mục đích của việc này — vượt qua ngưỡng đó, việc chọn công cụ xuống cấp thấy rõ.
-
-Các động từ bắt buộc và được ghim của một chế độ được thêm tự động, nên bạn không bao giờ cần liệt kê động từ đầu ra của chính chế độ đó.
+Trong một lần chạy có `repl`, các công cụ mà một script tiếp cận được sẽ được nêu tên trong prompt hệ thống và không xuất hiện trong phân đoạn nào. Nếu **Công cụ tải khi cần** trống, tính năng trì hoãn đang tắt trên máy chủ này: hãy kiểm tra `--tool-deferral` trong [CLI `cc_server`](/vi-VN/so-tay/tham-chieu/cli-cc-server/).
 
 ## Chẩn đoán một lựa chọn công cụ tồi
 
-Khi một agent dùng nhầm công cụ hoặc khẳng định nó không thể làm điều gì đó, hãy xác định xem trong ba tình huống sau, tình huống nào đã xảy ra.
+Khi một agent dùng sai công cụ hoặc khẳng định rằng nó không thể làm điều gì đó:
 
-### 1. Nó có tìm chưa?
-
-Mỗi lượt chạy ghi lại những công cụ bị trì hoãn mà nó đã nạp cùng tác nhân kích hoạt — một lời gọi trực tiếp theo tên, hoặc một truy vấn `search_tools`. Hãy mở dòng sự kiện của lượt chạy (**Cài đặt → Không gian làm việc → Agent** → agent → **Nhật ký** → **Xem**) và tìm dòng `[harness] loaded N deferred tool(s)`.
-
-- **Không ghi gì, và agent nói rằng năng lực đó không tồn tại** — nó chưa từng tìm. Đó là vấn đề ở prompt, không phải ở việc truy hồi: chỉ mục bị trì hoãn nằm trong prompt hệ thống của nó kèm chỉ dẫn không được tuyên bố một năng lực là thiếu cho tới khi một lần tìm kiếm trả về rỗng.
-- **Có ghi một lần tìm kiếm, nhưng không nạp gì** — một lần truy hồi trượt thật sự. Chuyển sang bước 2.
-- **Có nạp công cụ, nhưng dùng nhầm** — những công cụ nó tìm thấy quá giống nhau. Chuyển sang bước 3.
-
-### 2. Khắc phục một lần truy hồi trượt
-
-`search_tools` khớp dựa trên tên, phần mô tả và tên tham số. Một lần trượt gần như luôn có nghĩa là phần mô tả không chứa những từ mà agent đã dùng.
-
-Hãy thêm chúng vào. Phần mô tả chính là chỉ mục truy hồi, nên hãy **viết dài ra thay vì cắt bớt** — hãy viết bằng từ vựng mà người vận hành thật sự sẽ gõ ("assign", "hand off", "give to"), chứ không chỉ là danh từ nội bộ. Cắt bớt một phần mô tả để tiết kiệm token khiến bạn mất cả khả năng khớp tìm kiếm lẫn độ chính xác khi chọn lựa, mà tiết kiệm được gần như không đáng kể so với lược đồ.
-
-Nếu công cụ đúng có tồn tại nhưng xếp hạng thấp, đó chính là mục đích của tham số `limit`; phần mô tả của chính công cụ đó nhắc agent mở rộng một tìm kiếm có vẻ gần đúng nhưng lại trượt.
-
-### 3. Khắc phục các công cụ na ná nhau
-
-Nếu hai công cụ có phần mô tả mà một người chưa biết trước sự khác biệt sẽ đọc ra như nhau, thì mô hình đang đoán. Hãy gộp chúng thành một công cụ với một tham số phân biệt.
-
-`ticket_relation` và `ticket_pr_link` đi theo khuôn mẫu này: mỗi công cụ xử lý việc liên kết và hủy liên kết thông qua một tham số phân biệt. Một lựa chọn được đưa ra *bên trong* một lời gọi, với đầy đủ ngữ cảnh của yêu cầu, đáng tin cậy hơn một lựa chọn được đưa ra giữa hai phần mô tả na ná nhau.
-
-Hãy giữ các công cụ tách riêng khi chúng cần cổng phê duyệt khác nhau, kiểm toán khác nhau hoặc cách hiển thị khác nhau — đó là những lý do khiến việc gộp lại sẽ làm bạn mất đi thứ gì đó có thật.
+1. Mở nhật ký của lần chạy: **Cài đặt → Không gian làm việc → Agent**, chọn agent, rồi **Nhật ký** và **Xem** trên lần chạy.
+2. Tìm `[harness] loaded N deferred tool(s)` và đọc những gì đã xảy ra:
+   - **Không ghi gì, và agent nói năng lực đó bị thiếu**: nó chưa từng tìm. Đó là vấn đề ở prompt, không phải ở truy hồi; hãy bảo nó tìm công cụ đó.
+   - **Có một lần tìm kiếm được ghi lại, nhưng không nạp gì**: một lần truy hồi trượt. Chuyển sang bước 3.
+   - **Có nạp công cụ, nhưng dùng nhầm**: những công cụ nó tìm thấy quá giống nhau. Chuyển sang bước 4.
+3. Sửa một lần truy hồi trượt. `search_tools` khớp theo tên, mô tả và tên đối số, nên một lần trượt hầu như luôn có nghĩa là mô tả thiếu các từ mà agent đã dùng. Với một công cụ của một máy chủ MCP bạn đã kết nối, hãy thêm những từ đó vào mô tả ("assign", "hand off", "give to"). Hãy làm mô tả dài hơn thay vì cắt bớt: chúng chính là chỉ mục tìm kiếm.
+4. Sửa các công cụ trông giống nhau. Nếu hai công cụ của máy chủ bạn có mô tả đọc giống nhau với người chưa biết sự khác biệt, hãy gộp chúng thành một công cụ với một đối số để phân biệt. Hãy giữ chúng tách riêng khi chúng cần phê duyệt khác nhau.
 
 ## Kiểm tra xem bộ nhớ đệm prompt có hoạt động không
 
-Tỷ lệ trúng bộ nhớ đệm xuất hiện trong **Quan sát → Phân tích** dưới dạng **Tỷ lệ cache**. Một cuộc hội thoại chạy dài khỏe mạnh sẽ giữ mức cao; nếu nó liên tục thấp, tức là có thứ gì đó đang viết lại tiền tố ở mỗi lượt.
+1. Mở **Quan sát → Phân tích** và đọc **Tỷ lệ cache**. Một cuộc trò chuyện chạy lâu nên ở mức cao.
+2. Nếu nó luôn thấp, có thứ gì đó viết lại phần đầu của prompt mỗi lượt. Các nguyên nhân thường gặp:
+   - **Thay đổi mô hình hoặc mức suy luận giữa cuộc trò chuyện.** Cả hai đều thay đổi tiền tố. Chạy agent con ở mức suy luận thấp hơn để tiết kiệm tiền có thể tốn nhiều hơn, do mất phần chia sẻ bộ nhớ đệm, so với khoản tiết kiệm được.
+   - **Nén thường xuyên.** Việc nén viết lại lịch sử, nên hãy nén thưa và sâu thay vì nén thường xuyên và nông.
+   - **Văn bản thay đổi sớm trong prompt**, chẳng hạn như dấu thời gian trong chỉ dẫn hoặc quy tắc của agent.
 
-Những nguyên nhân phổ biến, xếp theo mức độ khả dĩ:
+Để kiểm tra xem một thay đổi hành vi có đến từ bề mặt công cụ trì hoãn hay không, hãy khởi động lại máy chủ với `--tool-deferral=off` và so sánh. Nếu hành vi vẫn còn, thì tính năng trì hoãn không phải nguyên nhân.
 
-- **Bất cứ thứ gì không tất định ở đầu prompt.** Một dấu thời gian, một id yêu cầu, hay một tập hợp được duyệt theo thứ tự thay đổi đều đủ gây ra điều đó.
-- **Thay đổi mô hình hoặc mức suy luận giữa cuộc hội thoại.** Cả hai đều thay đổi tiền tố. Agent con đặc biệt dễ bị làm sai ở điểm này: chạy các agent con ở mức suy luận thấp hơn để tiết kiệm tiền có thể tốn nhiều hơn ở phần chia sẻ bộ nhớ đệm bị mất so với khoản tiết kiệm được.
-- **Nén quá thường xuyên.** Việc nén viết lại lịch sử theo thiết kế, nên cái giá của nó là có thật; cách khắc phục là nén thưa và sâu, thay vì nén thường xuyên và nông.
+## Khái niệm liên quan
 
-Tắt tính năng trì hoãn bằng `--tool-deferral=off` là một phép A/B hợp lệ để tách bạch xem một thay đổi hành vi có phải đến từ bề mặt hai tầng hay không. Khi tắt, một lần chạy gửi định nghĩa của mọi công cụ được chấp nhận, ngoại trừ việc một lần chạy có `repl` vẫn gọi từ tập lệnh các công cụ mà tập lệnh được phép gọi, nên nếu hành vi vẫn còn khi tắt nó đi, thì trì hoãn không phải là nguyên nhân.
+- [Ngữ cảnh công cụ và bộ nhớ đệm prompt](/vi-VN/so-tay/khai-niem/ngu-canh-cong-cu/)
+- [Chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/)
+
+## Hướng dẫn liên quan
+
+- [Dùng máy chủ MCP](/vi-VN/so-tay/huong-dan-thuc-hanh/may-chu-mcp/)
+- [Chẩn đoán một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chan-doan-agent/)

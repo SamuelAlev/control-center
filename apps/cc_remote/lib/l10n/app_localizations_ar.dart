@@ -2549,6 +2549,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get permissionHostExecution => 'تشغيل الأوامر على المضيف';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'تغيير المساحات والمحادثات وعمليات التشغيل';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'حذف المساحات وخطوط الأنابيب وعمليات التشغيل';
+
+  @override
+  String get permissionAutomationChange =>
+      'تغيير خطوط الأنابيب والمشغّلات والجداول الزمنية';
+
+  @override
+  String get permissionRunStart =>
+      'بدء عمليات تشغيل في مساحات وخطوط أنابيب أخرى';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'انتهت صلاحية تسجيل دخولك إلى $provider. سجّل الدخول مجددًا.';
   }

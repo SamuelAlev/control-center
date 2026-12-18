@@ -2,153 +2,55 @@
 title: Levenscyclus van agent-dispatch
 description: Wat er gebeurt tussen het aankomen van een bericht en het sluiten van een run-log — promptopbouw, worktrees, identiteit, wat een run begrenst en hoe de uitkomst ervan eerlijk wordt vastgelegd.
 slug: nl-NL/handleiding/concepten/dispatch-levenscyclus
-sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
+sourceHash: 39173002a1890cc2063bac8f2dbc258a6eaab2a3
 ---
 
 ## Wat een dispatch is
 
 Een dispatch is één run van één agent, in één gesprek, op één adapter. Alles eromheen gebeurt op `cc_server`: de client stuurt een bericht en kijkt daarna hoe gebeurtenissen terugstromen. Er is geen dispatchpad in welke client dan ook.
 
-Elke run draagt een **wekcontext** die aangeeft _waarom_ de agent wakker is. Een run die je start door een bericht te sturen is `userMessage`; elke run die de server zelf start, begint als een duurzame **wekbeurt** in de wachtrij van de werkruimte en draagt de reden van die wekbeurt (zie [Schema's en wekbeurten](/nl-NL/handleiding/gidsen/schemas-en-wekbeurten/)):
-
-| Wekreden        | Trigger                                                     |
-| -------------------- | ------- |
-| `userMessage`    | Iemand heeft een bericht in een ruimte gestuurd                            |
-| `assignment`     | Er is een ticket aan de agent toegewezen                     |
-| `pipelineStep`   | Een pipelinestap heeft hem gedispatcht                       |
-| `childCompleted` | Een gedelegeerd of kindticket is afgerond, of de run van een teamlid is beëindigd |
-| `schedule` | Een schema of lus is aangeroepen |
-| `watch` | Er is iets gebeurd waarnaar een bewaking luistert (pull-requestcontroles, een review, een omgeving, een ticket, een pipeline-run) |
-| `goalContinuation` | Het volgende segment van een doel |
-| `goalVerification` | De controles of de review van een doel vonden het nog niet klaar |
-| `goalReview` | De alleen-lezen review van de claim van een doel dat het klaar is |
-| `peerMessage` | Een andere agent heeft er een bericht of een vraag naartoe gestuurd, of het is @-vermeld, of het is de checker van de ruimte |
-| `peerReply`      | Het antwoord op een vraag die hij aan een andere agent heeft gesteld |
-| `limitReset` | Een gebruikslimiet van de provider waarbij het is gestopt, is gereset |
-| `improvementReview` | De review na een geverifieerd doel, of `/refine` |
-| `recovery` | Werk dat een serverherstart of een fout onderbrak |
-
-Een wekbeurt wordt afgeleverd in een lopende run van de agent in dat gesprek wanneer die run input aanneemt en handelt voor dezelfde persoon; anders wacht die tot die run eindigt en start zijn eigen run. Slash-commando’s worden alleen gelezen in een bericht dat een persoon heeft getypt; in elke andere run is dezelfde tekst een gewoon bericht.
-
-De wekcontext draagt de id's mee die bij de reden horen — ticket, ruimte, bericht, pipelinerun — en die worden in de omgeving en de prompt van de agent geïnjecteerd.
+Elke run draagt een **wekcontext** die zegt _waarom_ de agent wakker is.
 
 ## Promptopbouw
 
-De prompt wordt in lagen opgebouwd, elk een gelabelde sectie:
+De prompt wordt opgebouwd in gelabelde lagen: de identiteit en werkruimte van de agent, de toolcatalogus, zijn systeemprompt, persona, teambriefing en skills, het contract voor de huidige modus, waarom hij wakker werd en wie hem noemde, opgehaald geheugen, en de recente geschiedenis van zijn eigen gesprek (nooit een ander gesprek in dezelfde space).
 
-- **Identiteit** — de eigen id, naam en werkruimte-id van de agent, met een expliciete instructie om die exacte UUID's aan werkruimtegebonden tools door te geven. De werkruimte is intrinsiek aan de agent en is dus altijd aanwezig.
-- **Toolcatalogus en resourceprotocollen**, daarna de **indeling van de werkruimte**.
-- **Systeemprompt-override**, als de agent er een heeft, daarna **persona** (geparametriseerd op rol) en de **teambriefing**.
-- **Skills** — de namen die aan de agent hangen.
-- **Uitvoeringscontract en -procedure** voor de huidige modus.
-- **Wekcontext** en **vermeldingscontext**: wie de agent heeft opgeroepen en het rooster eromheen.
-- **Modusblok** — gegenereerd uit het mogelijkhedenprofiel van de modus _en de gematerialiseerde toollijst ervan_, zodat een prompt nooit een tool kan noemen die de run niet echt heeft.
-- **Geheugencontext** — feiten die voor de taak zijn opgehaald.
-- **Gesprekscontext** — recente geschiedenis van het eigen gesprek van de run, nooit een ander gesprek in dezelfde ruimte, begrensd op 50.000 tekens letterlijk venster, ongeacht de ingestelde contextgrootte van de agent. Oudere geschiedenis wordt niet weggeknipt: de agent haalt die op verzoek op met `get_messages`, en semantisch relevante oudere berichten komen alsnog boven.
-
-:::note[Slash-commando's worden uit de ruwe gebruikerstekst geparseerd]
-De gelaagde prompt begint met een contextblok en begint dus niet met een slash. Commando's worden letterlijk uit het bericht van de gebruiker geparseerd en daarna uit de staart van de gelaagde prompt geknipt, zodat elke contextlaag behouden blijft.
-:::
-
-Commando's zijn over twee plekken verdeeld. `/todo` en `/compact` worden in de composer onderschept en bewust nooit als bericht opgeslagen of naar de agent gestuurd — het opslaan van `/compact` zou de compactiegrens een beurt terugschuiven en het transcript vervuilen. `/plan` wordt op beide plekken afgehandeld: de composer zet de modus van het gesprek om, en dat is wat het tooloppervlak, de beveiligingspreset en de prompt voor deze beurt en elke beurt daarna met elkaar laat kloppen. `/goal`, `/loop` en `/skill:<name>` worden binnen de run zelf afgehandeld en alleen op de ingebouwde harness — `/goal` en `/loop` starten autonoom werk met een kostenbudget, en een naam met het voorvoegsel `skill:` wordt als skill opgezocht, waarbij de inhoud van de `SKILL.md` de richtlijn voor de beurt wordt. De namespace houdt de twee vocabularia uit elkaar: een skill is alleen bereikbaar als `/skill:<name>`, dus een ingebouwde variant overschaduwt nooit een skill met de naam `plan` of `compact`. Een niet-herkende naam valt gewoon door als platte tekst.
+Het gespreksvenster is beperkt tot 50.000 tekens, ongeacht de contextgrootte van de agent. Om elke laag van een levend contextvenster en wat die kost te zien, typ je `/context` in het gesprek.
 
 ## Worktree-voorbereiding
 
-Voordat er iets draait, krijgt het gesprek zijn eigen werk-root, met daaronder per repo een geïsoleerde copy-on-write-worktree. Standaard is dat elke repo die aan de werkruimte is gekoppeld; een PR-ruimte — of een ruimte die met een expliciete selectie is aangemaakt — provisioneert alleen de toegestane repo's, en een PR-reviewgesprek zet zijn ene repo vast op de head-ref van de pull request terwijl de andere op hun standaardbranch blijven. De broncheckout wordt nooit gewijzigd en de hele gespreksmap wordt vrijgegeven wanneer de ruimte wordt verwijderd.
-
-Copy-on-write is de **enige** implementatie overal waar `rift` meelevert, ondersteund door de meegeleverde native. Een bestandssysteem dat niet kan reflinken — of een datadir op een ander volume dan de repo — laat de provisioning mislukken in plaats van terug te vallen. `git worktree` is de backend op Windows, waar geen copy-on-write-backend te bouwen is, en het is op andere hosts geen stille verslechtering. Een ontbrekende `rift` op een platform dat het meelevert is een kapotte installatie — de server weigert op te starten in plaats van stil terug te vallen, want een stille terugval verbergt de breuk voor altijd achter een langzamer pad.
+Voordat er iets draait, krijgt de space een geïsoleerde copy-on-write-worktree per repo die hij bestrijkt, en elke agentrun werkt in zijn eigen map met de repos van de space eraan gekoppeld. Gesprekken van één space delen die worktrees. De bron-checkout wordt nooit aangeraakt, en de worktrees worden opgeruimd wanneer de space wordt verwijderd.
 
 ## Identiteit en inloggegevens
 
-Per run worden twee identiteiten bepaald, voordat er een proces start.
-
-**Git-auteurschap.** Wie het werk is begonnen bepaalt van wie de commits zijn, in zowel `GIT_AUTHOR_*` als `GIT_COMMITTER_*`. Een run die een persoon heeft aangevraagd, commit als die persoon, en gebruikt alleen een adres dat hun forge heeft geverifieerd: hun GitHub-noreply-adres uit hun GitHub-aanmelding, of op GitLab en Bitbucket het e-mailadres dat hun aanmelding daar meldt. Een zelf ingesteld profiel of het e-mailadres van de werkruimte wordt nooit gebruikt; zonder een geverifieerd adres commit de run als de agent en zeggen de notities waarom. Een run die niemand heeft aangevraagd (een schema of een webhook) commit als de agent: op GitHub de bot van de GitHub App van de werkruimte, `<app>[bot]` met zijn GitHub-noreply-adres; zonder GitHub App, of op GitLab of Bitbucket, `Control Center <hi@usectrl.dev>`. De instelling **Control Center als co-auteur vermelden** (of de **Co-auteurvermelding** van de werkruimte) voegt een `Co-Authored-By:`-trailer toe voor de andere partij: Control Center bij commits van een persoon, en bij commits van de agent elke persoon die de trigger achter de run heeft ingeschakeld. De commits van een persoon worden ondertekend met hun eigen commit-ondertekeningssleutel wanneer ze er een hebben aangemaakt (GitHub en GitLab); de commits van de agent en alle tags worden nooit ondertekend. Een push wordt geweigerd wanneer een commit een andere auteur of committer noemt, een van de mede-auteurregels van de run mist of een andere heeft, `Signed-off-by:` bevat, of niet is ondertekend zoals de identiteit van de run zegt. Dezelfde controle geldt voor de stacklagen die `stack_publish` pusht. De eigen commit- en PR-vermeldingen van Claude Code zijn altijd uitgeschakeld. Omgevingsinstellingen van de aanroeper en adapter kunnen de vastgestelde identiteit niet vervangen; een aangevraagde run waarvan het lid niet meer bestaat, stopt.
-
-**Codehost-identiteit.** De GitHub-inloggegevens van de run zijn altijd alleen die van de broker: een token voor de ene repository van de run, uitgegeven via de GitHub App van de werkruimte, de eigen app van de server of Control Center Connect. `actingUserId` noemt de verantwoordelijke persoon (de aanvrager zolang die nog lid is, anders de eigenaar van de werkruimte) en beperkt het token tot wat die persoon in de repository mag. Het is nooit de volledige, doorgegeven aanmelding van het lid, en er is geen fallback: een geweigerde uitgifte laat de run zonder token en vermeldt de reden in zijn notities.
-
-**Inloggegevens van modelproviders** worden in een vaste volgorde bepaald, en die volgorde is belangrijk:
-
-1. een omgevings-override per adapter,
-2. de omgeving van de aanroeper,
-3. de credential-store van de server (waarbij een OAuth-token wordt vernieuwd als het bijna verloopt),
-4. de omgeving van het proces.
-
-Omdat de override per adapter vooraan staat, wint die stil van een provideraccount dat in de app is gekoppeld. Als een run op de verkeerde rekening afrekent, is die override de eerste plek om te kijken. Providergegevens zijn host-globaal — gedeeld over elke werkruimte op de installatie.
-
-Het GitHub-token van de run komt van de credentialbroker: een token met alleen leesrechten, beperkt tot de repo van de worktree. Een push loopt via de agentrun-gateway, die de regel **Naar een remote pushen** raadpleegt voordat hij hem doorstuurt, en er wordt geen ticketingsleutel geïnjecteerd. Zie [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/).
+Werk dat een persoon is begonnen, is van hem: de run commit als die persoon, met een adres dat zijn forge heeft geverifieerd. Een run die niemand heeft gevraagd (een schema of een webhook) commit als de Control Center-bot. Zie [Commit-credit en ondertekening instellen](/nl-NL/handleiding/gidsen/github-integratie/#commit-vermelding-en-ondertekening-instellen) voor co-auteurcredit en commitondertekening.
 
 ## Starten
 
-De run wordt gestart met zijn worktree als werkmap en — voor Claude Code — een gegenereerde MCP-configuratie, zodat de agent het tooloppervlak van Control Center kan bereiken. ACP en de `bash` van de harness krijgen een gesaneerde omgeving; Claude Code via `NoSandboxAdapter` erft de omgeving van de host.
-
-:::note[De OS-sandbox omhult een run alleen waar de host een backend heeft]
-`cc_server` probeert de host één keer bij het opstarten en omhult agentprocessen ermee wanneer er een backend beschikbaar is — Seatbelt op macOS, bubblewrap op Linux en WSL2. Beide dispatchnaden worden omhuld, omdat ze er geen delen: de Claude Code CLI gaat via de sandboxpoort; ACP-adapters en de `bash`-tool van de ingebouwde harness gaan via de sandboxmanager. Het is ook wat de beschermde paden van de run toepast: je geregistreerde repocheckouts zijn deny-write binnen de sandbox, in elke modus.
-
-Waar geen backend is, start een run alleen wanneer de persoon die er verantwoordelijk voor is de servereigenaar is (de persoon die erom vroeg, of bij automatisering de persoon waaraan die is gebonden), en die run wordt **niet** gesandboxed. Runs van alle anderen worden geweigerd direct nadat hun runlog is geopend, voordat een credential wordt geminted of een proces start: "Deze server heeft geen sandbox, dus alleen de serverbeheerder kan hier agents uitvoeren." Dat betekent: altijd Windows (geen native omhulling — `microvm` is een apart, door een probe geactiveerd pad voor terminals en rigs) en Linux of WSL2 zonder `bwrap` en `socat` op het `PATH`. De server noemt in welke toestand hij verkeert op zijn opstartregel in het log. Onder `--sandbox off`, wat alleen de eigenaar bij het starten van de server kan instellen, starten de runs van elk lid zonder inperking. Zie [Agents op een host zonder sandbox](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/#agents-op-een-host-zonder-sandbox).
-
-Twee hiaten overleven de sandbox, ook waar die aanstaat. De in-process bestandstools van de harness (read, write, edit, apply patch, search, find, search_files) draaien in het serverproces, dus geen enkel profiel beperkt ze — hun grens is de eigen padbeperking van de tools plus de beveiligingen. En Claude Code wordt gestart met `--dangerously-skip-permissions`, dus zijn eigen bestandsaanroepen worden niet door Control Center bewaakt en zijn shellopdrachten alleen door een hook die de opdrachtregel leest; de OS-sandbox is de grens eromheen.
-
-De overige grenzen gelden op elke host, met of zonder sandbox: de eigen worktree van de run (copy-on-write waar `rift` meelevert; `git worktree` op Windows), een forge-token met alleen leesrechten dat per start via de broker wordt verstrekt en bij het opruimen wordt ingetrokken, pushes die bij de agentrun-gateway langs de pushregel moeten, de uniforme actiebeveiligingen (fail-closed — een `prompt`-beslissing zonder verbonden goedkeurder wordt geweigerd) en het tooloppervlak dat de modus van het gesprek toestaat. ACP en de `bash` van de harness saneren de omgeving nog steeds; Claude Code via `NoSandboxAdapter` erft de omgeving van de host.
-:::
-
-## Streamen
-
-De run streamt een getypeerde reeks gebeurtenissen terug, die de streamprocessor opslaat als berichtdelta's, samenvoegt tot transcriptsegmenten en omzet in berichtgebeurtenissen:
-
-| Gebeurtenis        | Wat het meedraagt                                                                                                          |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `thinking`         | Redeneeruitvoer, inline weergegeven                                                                                        |
-| `text`             | Zichtbare uitvoer                                                                                                          |
-| `toolCall`         | Een toolaanroep, met zijn id en gestructureerde argumenten                                                                 |
-| `toolResult`       | Het bijbehorende resultaat, gemarkeerd wanneer het een fout gaf of een gedeeltelijke stream is                             |
-| `usage`            | Tokentellingen en kosten voor een meetvenster                                                                              |
-| `error`            | Een fout, met de gestructureerde code van de adapter wanneer die er een rapporteerde                                       |
-| `sandboxViolation` | Het besturingssysteem weigerde een syscall. Wordt alleen uitgezonden waar een sandbox het proces daadwerkelijk omhult — zie de opmerking hierboven |
-| `debug`            | Runtime-diagnostiek (startmarkeringen, beveiligingsbeslissingen, contractduwtjes)                                          |
-| `done`             | De run is afgerond                                                                                                         |
+Waar de host een sandbox van het besturingssysteem heeft, wordt de run erin verpakt, en je geregistreerde repo-checkouts zijn er in elke modus schrijfbeschermd. Waar er geen is, starten alleen runs waarvoor de serverbeheerder verantwoordelijk is; die van iemand anders worden geweigerd met “Deze server heeft geen sandbox, dus alleen de eigenaar kan hier agents draaien.” Zie [Agents op een host zonder sandbox](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/#agents-op-een-host-zonder-sandbox).
 
 ## Wat een run begrenst
 
-Er is bewust **nergens een beurtplafond**. Een harde iteratietelling doodt legitiem lang werk (migraties, fan-out-opruiming) en vangt niets wat de beveiligingen hieronder eerder vangen. Een run eindigt wanneer:
+Er is **nergens een beurtplafond**. Een run eindigt wanneer:
 
 - **het model zelf stopt**;
 - **een mens hem stopt**, of het gesprek overneemt (waardoor de ingebouwde harness pauzeert bij zijn volgende schone beurtgrens — een Claude Code-run, die geen veilige grens heeft, wordt in plaats daarvan gestopt);
-- **de stiltewatchdog afgaat.** Geen uitvoer binnen de drempel en de sessie wordt beëindigd met een `silentRun`-fout. De standaard is 15 minuten, wat terugloopt naar 10 in de vooral lezende modi (review en plan); een agent mag hem tussen 1 en 240 minuten overschrijven. De watchdog wordt bewapend wanneer een kindproces zijn PID rapporteert, dus hij dekt de Claude Code CLI — **niet** de ingebouwde harness, die niets start;
+- **de stiltewatchdog afgaat.** Geen uitvoer binnen de drempel en de sessie wordt beëindigd met een `silentRun`-fout. De standaard is 15 minuten, die terugloopt naar 10 in de vooral lezende modi (review en plan); een agent mag hem overschrijven tussen 1 en 240 minuten.
 - **een kostenplafond slaat toe** — bij doelsegmenten en doelreviews, schema- en bewakingsruns, de verbeteringsreview en pipeline-runs onder een orkestratie met een kostenplafond.
 
-De doom-loopbeveiliging is geen terminator: drie identieke toolaanroepen op een rij en de lus _stuurt_ de agent bij om van aanpak te veranderen.
-
-:::note[Een normale beurt heeft geen kostenplafond]
-Een run die je start met een bericht heeft geen kostenplafond. Een segment van een doel mag 5 dollar uitgeven, of wat er van het budget van het doel over is (standaard 50 dollar) als dat minder is; de review van een doel 2 dollar; een run die een schema of bewaking heeft gestart 5 dollar; de verbeteringsreview 1 dollar. Bij 90% sturen de ingebouwde harness en Claude Code de agent aan om netjes af te ronden voordat de harde stop komt; een ACP-agent wordt bij het plafond geannuleerd. Zie [Kosten beheren](/nl-NL/handleiding/gidsen/kosten-beheren/#een-autonome-run-begrenzen).
-:::
-
-Alles bij elkaar heeft een gewone interactieve beurt op de ingebouwde harness geen beurtplafond, geen kostenplafond en geen stiltewatchdog. Hij eindigt wanneer het model stopt of wanneer jij hem stopt. Dat is een bewuste afweging — de alternatieven doden allemaal legitiem lang werk — maar het betekent wel dat een onbeheerde interactieve run door niets anders wordt begrensd dan het eigen oordeel van het model.
-
-Tijdens een run wordt een bericht dat naar een draaiende agent wordt gestuurd in de wachtrij gezet als **bijsturing** en bij de volgende beurtgrens geleegd, zodat je een run kunt bijsturen zonder hem te doden. Een alleen-lezen run, zoals de review van een doel, neemt er geen terwijl hij draait, en bijsturen van een run die voor iemand anders werkt vraagt schrijfrechten op de repositories van de space. Bijsturing, pauzeren, subagenten en het afrondingscontract zijn functies van de ingebouwde harness; Claude Code heeft ze geen van alle.
+Een run die je met een bericht start, heeft geen kostenplafond. Samen genomen heeft een gewone interactieve beurt op de ingebouwde harness geen beurtplafond, geen kostenplafond en geen stiltewatchdog. Hij eindigt wanneer het model stopt of wanneer jij hem stopt. Zie [Kosten beheren](/nl-NL/handleiding/gidsen/kosten-beheren/#een-autonome-run-begrenzen).
 
 ## Hoe een run wordt vastgelegd
 
-Elke dispatch schrijft een `AgentRunLog`: begin- en eindtijd, samenvatting, tokentellingen en geschatte kosten (inclusief kosten die van subagenten worden opgeteld), adapter en model, proces-id en logpad, het gesprek en elk ticket of pipelinerun waartoe hij hoort, plus twee classificatievelden die het meeste van de waarheid dragen.
-
-- **Status** is grof: `pending`, `running`, `completed`, `error`.
-- **Levendigheid** is de fijnere lezing: `alive`, `productive`, `completed`, `blocked`, `empty`, `looping`, `failed`, `stalled`, `dead`.
-- **Foutfamilie** groepeert fouten nuttig: `transientUpstream`, `sandboxInfrastructure`, `budgetExceeded`, `processLost`, `silentRun`, `unknown`.
-
-:::note[`completed` betekent niet "geleverd"]
-Wanneer een run eindigt zonder het resultaat dat zijn modus vereiste — een planmodus-run die nooit `submit_plan` heeft aangeroepen, een orkestratierun die nooit iets heeft voorgesteld — blijft de status `completed`, omdat het proces wel netjes is afgesloten. Het eerlijke signaal zit op levendigheid (`empty`), foutfamilie (`silentRun`) en een samenvatting die precies zegt wat er niet is geproduceerd. Die samenvatting is beschermd: de afronding overschrijft hem niet met het laatste geklets van het model.
-
-Dit is bewust. De status omzetten zou ticket- en pipelinestatemachines verplaatsen die niets met het ontbrekende artefact te maken hebben. Het betekent ook dat "status: completed" alleen nooit genoeg is om te concluderen dat een run is geslaagd — lees de samenvatting.
+:::note[`completed` betekent niet “geleverd”]
+Wanneer een run eindigt zonder het resultaat dat zijn modus vereiste, bijvoorbeeld een planmodus-run die nooit `submit_plan` heeft aangeroepen, of een orkestratierun die nooit iets heeft voorgesteld, blijft de status `completed`, omdat het proces wel netjes is afgesloten. Het eerlijke signaal rust op de levendigheid (`empty`), de foutfamilie (`silentRun`) en een samenvatting die precies zegt wat er niet is geproduceerd.
 :::
 
-Zodra de eindtoestand van de run is weggeschreven, publiceert de server `AgentRunSettled` precies één keer, met de reden waarom de run eindigde (`completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` of `serverStopped`), en daar hangt veel aan: de kostenoptelling van de pipeline, het hervatten van een pipelinestap die op de run wachtte, het afronden van het onderliggende ticket, het mappen van een orkestratie op een eindtoestand, de voort-of-stopbeslissing van de doelsupervisor, het antwoord op een vraag die een andere agent stelde, het volgende aanroepen van een zelfgetimede lus, de pauze bij de gebruikslimiet, de rol van controleur en de budgetevaluatie na de run. Een run die een serverstop onderbrak (`serverStopped`) wordt nooit als fout behandeld; het werk gaat verder na de herstart. `AgentRunCompleted` wordt nog steeds eerder gepubliceerd, alleen voor de pull-requestbrug en analytics. Het aanwezigheidsrooster volgt apart, door naar de recente run-logs te kijken in plaats van naar de gebeurtenis. De melding "agent voltooid" staat niet in dat rijtje: de gebeurtenis vuurt zodra de processtroom eindigt, voordat het antwoord is weggeschreven, dus de melding is de `MessageReceived` van de beurt, gepubliceerd zodra het bericht is opgeslagen.
+Een run die een serverstop heeft onderbroken, wordt nooit als fout behandeld; het werk gaat na de herstart verder.
 
 ## Budgetten, achteraf
 
-Budgethandhaving is een _reactie_, geen poort. Wanneer een run klaar is, vergelijkt de evaluator de uitgaven van de agent van deze maand tot nu toe met het effectieve plafond (een gekoppeld budgetbeleid als dat er is, anders het eigen maandbedrag van de agent; nul betekent onbeperkt). Het overschrijden van de zachte drempel legt een waarschuwingsincident vast; het uitputten van het budget legt een hard incident vast en zet de levenscyclusstatus van de agent op `paused` in het organigram. Dispatch accepteert nog steeds werk dat je die agent stuurt, maar wekbeurten voor die agent (schema’s, doelsegmenten, antwoorden) wachten zolang hij is gepauzeerd, maximaal 7 dagen. Een pipelinetrigger `BudgetThresholdCrossed` kan vervolgwerk vanuit dezelfde gebeurtenis starten.
-
-## Afstamming van nieuwe pogingen
-
-Elke run-log kan afstamming van nieuwe pogingen bevatten — een bovenliggende run-id, een pogingsteller en een samenvatting voor continuering. De gespreksrunboom toont het pogingsnummer wanneer dat niet nul is. Een "opnieuw proberen" vanuit de chat is een nieuwe dispatch met een verse run-log.
+Budgethandhaving is een _reactie_, geen poort. Wanneer een run klaar is, vergelijkt de evaluator de uitgaven van de agent van deze maand tot nu toe met het maandplafond (nul betekent onbeperkt). Het overschrijden van de zachte drempel legt een waarschuwing vast; het uitputten van het budget zet de agent in het organigram op pauze. Dispatch accepteert nog steeds werk dat je die agent stuurt, maar wekbeurten voor die agent (schema’s, doelsegmenten, antwoorden) wachten zolang hij is gepauzeerd, maximaal 7 dagen.
 
 ## Gerelateerde concepten
 
@@ -157,5 +59,4 @@ Elke run-log kan afstamming van nieuwe pogingen bevatten — een bovenliggende r
 - [Beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/): het effectklassebeleid dat elke bewaakte aanroep passeert
 - [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/): het volledige isolatieverhaal
 - [Multiplayer](/nl-NL/handleiding/concepten/multiplayer/): bijsturing, overnemen en de autonomieknop
-- [Domeingebeurtenissen](/nl-NL/handleiding/concepten/domeingebeurtenissen/): wat `AgentRunSettled` in gang zet
 - [Een doel nastreven](/nl-NL/handleiding/gidsen/doel-nastreven/) en [Schema's en wekbeurten](/nl-NL/handleiding/gidsen/schemas-en-wekbeurten/): runs die de server zelf start

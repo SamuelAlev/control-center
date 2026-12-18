@@ -2,7 +2,7 @@
 title: Deinen ersten Pull Request prüfen
 description: Öffne einen PR in der Arbeitsfläche, lies den Diff, kommentiere, genehmige und merge.
 slug: de-DE/handbuch/tutorials/erster-pr
-sourceHash: 8a87867db559fb398e6581fac38c22ddaaa57795
+sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
 ---
 
 ## Was du baust
@@ -14,86 +14,60 @@ Am Ende dieses Tutorials hast du:
 - Ein Review-Verdikt abgeschickt
 - Den PR gemergt
 
-Voraussetzungen: [Deinen ersten Agenten starten](/de-DE/handbuch/tutorials/erster-agent/) ist abgeschlossen, und in einem Repo, das in diesem Arbeitsbereich registriert ist, liegt ein offener Pull Request. Für die Review-Schritte nimm einen PR, den du nicht selbst geöffnet hast — die Schaltfläche **Review** ist auf deinen eigenen PRs ausgeblendet. Mergen funktioniert weiter auf einem PR, den du selbst erstellt hast.
+Voraussetzungen: [Deinen ersten Agenten starten](/de-DE/handbuch/tutorials/erster-agent/) ist abgeschlossen, und in einem Repo, das in diesem Arbeitsbereich registriert ist, liegt ein offener PR, den jemand anders geöffnet hat. Die Schaltfläche **Review** ist auf deinen eigenen PRs ausgeblendet. Zum Mergen brauchst du Schreibzugriff auf das Repository.
 
 ## Schritt 1: Den Pull Request öffnen
 
 1. Klicke in der Seitenleiste auf **Pull Requests**
 2. Such deinen PR und klicke ihn an
 
-**Kontrollpunkt.** Der PR öffnet sich als Arbeitsfläche mit Tabs — Übersicht, Diff, Versionsverwaltung, Chat, Aktionen — mit Fokus auf **Übersicht**: Titel und Aktionen, Beschreibung und Aktivitätsverlauf sowie eine Seitenleiste mit Status, Reviewern, Zugewiesenen, Prüfungen und geänderten Dateien. Ein Klick auf eine Datei dort springt zu ihr im Tab Diff. Der Tab **PR-Review** ist erst offen, wenn jemand ein KI-Review anfordert.
-
-:::note[Leere Warteschlange mit der Aufforderung „GitHub verbinden“]
-Dieser Zustand heißt: du bist auf dem _Server_ nicht bei GitHub angemeldet — dein Client hält nie ein Zugangsdatum. Klicke unter **Einstellungen → Du → Profil → Code-Hosting** auf **Bei GitHub anmelden** und aktualisiere dann die Liste.
-:::
+**Kontrollpunkt.** Der PR öffnet sich auf seinem Tab **Übersicht**, neben **Diff**, **Quellcodeverwaltung**, **Chat** und **Aktionen**. Die Leiste an der Seite zeigt oben **Review** und **Merge**, darunter den Status des PRs, Reviewer, Prüfungen und geänderte Dateien.
 
 ## Schritt 2: Den Diff lesen
 
-Öffne den Tab **Diff**. Links liegt ein einklappbarer Dateibaum, und die Leiste über dem Diff trägt eine Auswahl für den Commit-Bereich — damit grenzt du den Diff auf einen Commit oder eine Spanne davon ein — dazu die Dateianzahl und die laufenden Hinzufügungen und Löschungen.
+Öffne den Tab **Diff**. Mit `J` und `K` wechselst du von Datei zu Datei, mit `V` markierst du die Datei, die du gelesen hast, als angesehen.
 
-Die Einstellungsschaltfläche in der Diff-Werkzeugleiste steuert die Darstellung:
-
-- Ansicht **Geteilt** oder **Einheitlich**
-- **Zeilenumbruch** oder lange Zeilen scrollen
-- **Ligaturen der Code-Schriftart**
-
-Markiere eine Datei als angesehen, um deinen Fortschritt in einem großen Diff zu verfolgen. Die Tastatursteuerung steht unter [Tastenkürzel](/de-DE/handbuch/referenz/tastenkuerzel/).
+**Kontrollpunkt.** Die Dateien, die du markiert hast, blenden im Dateibaum links ein.
 
 ## Schritt 3: Einen Inline-Kommentar hinterlassen
 
-1. Fahre über eine Zeile im Diff — im Rand erscheint eine kleine `+`-Pille
-2. Klicke sie an, um diese Zeile zu kommentieren, oder zieh sie zuerst senkrecht, um einen Bereich zu markieren
-3. Tippe dein Feedback. Der Composer bietet zwei Wege zum Abschicken:
-   - **Review starten** (oder **Zur Review hinzufügen**, wenn schon eine Review läuft) legt den Kommentar zurück. Der Thread zeigt **Ausstehende Review**, bis du in Schritt 4 ein Verdikt abschickst.
-   - **Einzelnen Kommentar hinzufügen** postet ihn sofort auf GitHub. Der Thread zeigt **Veröffentlichen…**, dann **Synchronisiert**, und bietet einen erneuten Versuch, wenn das Posten fehlschlägt.
+1. Fahre über eine Zeile im Diff: Im Rand erscheint ein kleines `+`
+2. Klicke darauf, um die Zeile zu kommentieren
+3. Schreib dein Feedback und klicke auf **Review starten**
 
-Für dieses Tutorial nimm **Review starten**, damit der Kommentar zusammen mit dem Verdikt rausgeht.
+**Kontrollpunkt.** Der Thread zeigt **Ausstehende Review**.
 
-:::caution[Ein zurückgestellter Kommentar ist noch nicht auf GitHub]
-**Review starten** / **Zur Review hinzufügen** halten den Kommentar lokal, bis du ein Verdikt abschickst. Nur **Einzelnen Kommentar hinzufügen** postet sofort. Der Review-_Text_, den du in Schritt 4 schreibst, ist ein eigener Entwurf.
+:::caution[Ein Kommentar in der Warteschlange ist noch nicht auf GitHub]
+Ein Kommentar, den du mit **Review starten** hinzufügst, geht erst raus, wenn du das Review in Schritt 4 abschickst.
 :::
 
 ## Schritt 4: Ein Review abschicken
 
-1. Klicke in der Aktionszeile der Übersicht auf **Review** — dieselbe Schaltfläche sitzt auch in der Werkzeugleiste des Tabs Diff. Sie ist ausgeblendet auf PRs, die du selbst erstellt hast, und auf einem geschlossenen oder zusammengeführten PR.
-2. Schreib eine Zusammenfassung im Composer. Sie wird automatisch als Entwurf gespeichert, du kannst das Overlay also schließen und später zurückkommen.
-3. Wähle ein Verdikt:
-   - **Änderungen anfordern**
-   - **Kommentieren**
-   - **Genehmigen**
+1. Klicke oben in der Leiste auf **Review**
+2. Schreib eine Zusammenfassung im Composer. Sie wird als Entwurf gespeichert, du kannst sie also schließen und später zurückkommen.
+3. Klicke auf **Genehmigen**
 
-Das Verdikt ist die Schaltfläche. Nach **Genehmigen** oder **Änderungen anfordern** beschriftet sie sich neu mit **Genehmigt** bzw. **Änderungen angefordert**. Ein Verdikt **Kommentieren** lässt die Beschriftung bei **Review**.
-
-**Kontrollpunkt.** Die Schaltfläche zeigt „Genehmigt“ oder „Änderungen angefordert“, wenn du eines von beiden gewählt hast.
+**Kontrollpunkt.** Die Schaltfläche zeigt jetzt **Genehmigt**, und dein Inline-Kommentar wird mit der Review veröffentlicht.
 
 ## Schritt 5: Mergen
 
-Die Schaltfläche **Merge** ist da, sobald GitHub den PR als mergebar meldet — sie hängt nicht an deiner eigenen Genehmigung. Ihre Farbe zeigt die Bereitschaft, nicht die Berechtigung: primär, wenn die erforderlichen Genehmigungen und Prüfungen grün sind, sekundär, solange eine Prüfung noch läuft, und destruktiv, wenn ein angeforderter Reviewer noch nicht genehmigt hat oder eine Prüfung fehlschlägt.
+1. Klicke oben in der Leiste auf **Merge**
+2. Wähle **Squash and merge**
+3. Bearbeite bei Bedarf den vorausgefüllten Commit-Titel und die Beschreibung
+4. Klicke auf **Merge pull request**
 
-1. Klicke auf **Merge**
-2. Wähle eine Methode: **Squash and merge**, **Create a merge commit** oder **Rebase and merge**
-3. Bei den ersten beiden bearbeitest du den vorausgefüllten Commit-Titel und die Nachricht
-4. Bestätige
-
-Offene Probleme — „Prüfungen fehlgeschlagen“, „Some reviews are pending“ — stehen im Flyout, bevor du bestätigst.
+Alles, was noch im Weg steht, etwa „Checks failing“ oder „Some reviews are pending“, wird aufgelistet, bevor du bestätigst.
 
 :::caution[Mergen lässt sich nicht rückgängig machen]
-Mergen schiebt Commits zu GitHub. Es landet nie im Rückgängig-Stapel von Control Center und lässt sich von hier nicht rückgängig machen.
+Mergen ändert das Repository auf GitHub und lässt sich von Control Center aus nicht rückgängig machen.
 :::
 
-Nach dem Merge feuert ein Domain-Ereignis `PrMerged`; Analysen und Benachrichtigungen verbrauchen es. Siehe [Domain-Ereignisse](/de-DE/handbuch/referenz/domain-ereignisse/) dafür, was sonst noch zuhört.
+**Kontrollpunkt.** Eine Meldung „Pull request merged“ erscheint, und der Status des PRs lautet **Zusammengeführt**.
 
-## Mit KI prüfen
-
-Control Center kann eine Reviewer-Pipeline auf einen offenen PR legen, aber nur wenn du danach fragst: die Vorlage `pr_review` hat einen manuellen Trigger und sonst nichts.
-
-1. Öffne in der Aktionszeile der Übersicht das Menü ⋯ und wähle **Ask AI**. Control Center startet den Lauf und öffnet den Tab **PR-Review**, damit du den Spezialisten bei der Arbeit zusehen kannst.
-2. Reviewer-Agenten schreiben ihre Befunde als Review-Knoten in den Bereich des PR; ein letzter Schritt fasst sie zu einem Bericht zusammen.
-
-Die Pipeline postet absichtlich nicht auf GitHub — sie endet nach dem Zusammenfassen. Veröffentlichen ist ein eigener Schritt, den du selbst machst, mit der Schaltfläche **Auf GitHub veröffentlichen** auf dem Tab **PR-Review**. Siehe [KI-gestützte Review nutzen](/de-DE/handbuch/anleitungen/ki-review/).
+Wenn Agenten einen Pull Request für dich prüfen sollen, lies [KI-gestützte Reviews nutzen](/de-DE/handbuch/anleitungen/ki-review/).
 
 ## Rückblick
 
-Du hast einen PR in der Arbeitsfläche geöffnet, den Diff mit Syntaxhervorhebung gelesen, einen Inline-Kommentar hinterlassen, ein Verdikt abgeschickt und gemergt — ohne die App zu verlassen.
+Du hast einen PR in der Arbeitsfläche geöffnet, den Diff gelesen, einen Inline-Kommentar hinterlassen, ihn genehmigt und gemergt — ohne die App zu verlassen.
 
 **Als Nächstes:** [Deine erste Pipeline bauen](/de-DE/handbuch/tutorials/erste-pipeline/), um mehrstufige Abläufe zu automatisieren.

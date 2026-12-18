@@ -8,7 +8,7 @@ import 'package:cc_domain/core/domain/repositories/review_space_repository.dart'
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart'
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart'
     show kReviewSecondPass;
 import 'package:cc_domain/features/pr_review/domain/evals/review_eval.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/review_trace_sink.dart';

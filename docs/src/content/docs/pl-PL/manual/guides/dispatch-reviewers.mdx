@@ -2,23 +2,10 @@
 title: Wyślij agentów-recenzentów
 description: Wysyłaj wyspecjalizowanych agentów-recenzentów do PR-a z widoku PR-a, narzędzia MCP lub kroku potoku.
 slug: pl-PL/podrecznik/poradniki/wysylanie-agentow-recenzentow
-sourceHash: def87f6cdf6e7c0060f5a8435dc46e8ace44eca0
+sourceHash: 6c91cc02cbb13f138088dd223e597e70355c2db5
 ---
 
-Ten poradnik pokazuje, jak wysyłać agentów-recenzentów do recenzowania pull
-requestów.
-
-## Z widoku PR-a
-
-1. Otwórz PR i przejdź do jego karty **Przegląd**
-2. Otwórz menu przepełnienia ⋯ i wybierz **Zapytaj AI**
-
-To uruchamia wbudowany potok `pr_review`, który otwiera przestrzeń recenzji PR-a
-i wysyła recenzentów zgodnie z poziomem recenzji obszaru roboczego — domyślnie
-trzech (wbudowani agenci **qa**, **architect** i **engineer**) — a następnie
-zleca agentowi prowadzącemu skonsolidowanie wyników. Na tej ścieżce nie
-wybierasz ról. Aby przejąć kontrolę nad tym, które role działają i które pliki
-sprawdza każda z nich, użyj narzędzia MCP albo kroku potoku poniżej.
+**Zapytaj AI** w menu PR-a uruchamia recenzentów, których wybiera poziom recenzji; zobacz [Używanie recenzji wspomaganej AI](/pl-PL/podrecznik/poradniki/recenzja-ai/). Aby wybrać role i pliki, które każda z nich czyta, użyj narzędzia MCP albo kroku potoku poniżej.
 
 ## Przez narzędzie MCP `dispatch_reviewers`
 
@@ -35,22 +22,13 @@ dispatch_reviewers(
 )
 ```
 
-`space_id`, `workspace_id` i `reviewers` są wymagane. Każda specyfikacja
-recenzenta przyjmuje `role` oraz opcjonalny `scope` będący globem plików
-i `prompt_override`, który zastępuje domyślną instrukcję. Opcjonalna wartość
-`concurrency` (1–8) ogranicza liczbę równoległych wysłań; gdy ją pominiesz,
-obowiązuje ustawienie `review_concurrency` obszaru roboczego (domyślnie 3,
-ustawiane w Ustawienia → Obszar roboczy → Ogólne).
+`space_id`, `workspace_id` i `reviewers` są wymagane. Każda specyfikacja recenzenta przyjmuje `role` oraz opcjonalny `scope` będący globem plików i `prompt_override`, który zastępuje domyślną instrukcję. Opcjonalna wartość `concurrency` (1–8) ogranicza liczbę równoległych wysłań; gdy ją pominiesz, obowiązuje ustawienie **Rozrzut recenzji** obszaru roboczego (domyślnie 3, ustawiane w **Ustawienia → Obszar roboczy → Ogólne**).
 
-Narzędzie zwraca wynik natychmiast, z listami `dispatched` i `unmatched`. Każdy
-wysłany recenzent jest dodawany do przestrzeni jako uczestnik, ogłaszany
-komunikatem systemowym i wysyłany ze swoją instrukcją. Ustalenia trafiają do tej
-przestrzeni jako komunikaty `review_node`.
+Każda rola trafia do agenta obszaru roboczego, którego umiejętności, tytuł lub nazwa najlepiej do niej pasują, przy czym umiejętności liczą się najbardziej. Rola, do której nie pasuje żaden agent, wraca na liście `unmatched` narzędzia zamiast zostać wysłana.
 
 ## Z kroku potoku
 
-Otwórz **Ustawienia → Obszar roboczy → Szablony potoków**, otwórz szablon,
-a następnie:
+Otwórz **Ustawienia → Obszar roboczy → Potoki**, otwórz potok, a następnie:
 
 1. Dodaj z palety węzeł **Reviewer (prompt)**
 2. Wybierz agenta do wysłania i napisz prompt recenzenta, używając symboli
@@ -59,83 +37,26 @@ a następnie:
 3. Ustaw klucz wyjściowy (domyślnie `reviewer_findings`), aby kolejne kroki
    mogły odczytać ustalenia
 
-Krok wysyła agenta i wstrzymuje się do zakończenia tego uruchomienia. Silnik
-następnie zbiera ładunek `submit_output` z uruchomienia do stanu potoku pod
-kluczem wyjściowym węzła. (Opis w palecie nadal mówi, że krok czeka na
-wywołanie `complete_task` — takie narzędzie nie istnieje; zignoruj ten tekst.)
-
-Rozgałęź przepływ, podłączając kilka węzłów recenzentów do tego samego
-poprzedzającego kroku, a następnie skonsoliduj ich wyniki węzłem
-**Consolidate (join)**.
-
-Edytor przepina ukryty terminal do każdego osiągalnego ujścia, więc węzeł dodany
-po wbudowanym węźle Step i tak zostanie uruchomiony. Węzły rozgałęzienia
-podłączone do tego samego poprzedzającego kroku działają równolegle.
+Rozgałęź przepływ, podłączając kilka węzłów recenzentów do tego samego poprzedzającego kroku; działają równolegle. Połącz ich wyniki węzłem **Consolidate (join)**.
 
 ## Automatyczne wysyłanie przy nowym PR-ze
 
 Aby potok recenzji uruchamiał się samoczynnie:
 
-1. Otwórz szablon w **Ustawienia → Obszar roboczy → Szablony potoków**
-2. Przeciągnij **Opublikowano PR** albo **Otwarto zewnętrzny PR** z sekcji
-   Wyzwalacze w bibliotece węzłów na kanwę (albo wybierz je z widmowego kafelka
-   **Dodaj wyzwalacz**)
-3. Zaznacz nowy węzeł i włącz przełącznik **Włączone** w jego inspektorze,
-   a następnie włącz szablon
+1. Otwórz potok w **Ustawienia → Obszar roboczy → Potoki**
+2. Przeciągnij **Otwarto zewnętrzny PR** albo **Opublikowano PR** z sekcji Wyzwalacze w bibliotece węzłów na kanwę (albo wybierz je z widmowego kafelka **Dodaj wyzwalacz**)
+3. Zaznacz nowy węzeł i włącz przełącznik **Włączone** w jego inspektorze, a następnie włącz potok
 
-Znaczenie mają tu dwa zdarzenia i nie są one wymienne:
+Te dwa wyzwalacze nie są wymienne:
 
-| Zdarzenie              | Uruchamia się, gdy                                                                                        | Klucze ładunku                                                      |
-| ---------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `PullRequestPublished` | PR zostaje otwarty **przez Control Center** — interfejs tworzenia albo agent wywołujący `pr_lifecycle.publish` | `pr_id`, `workspace_id`, `repo_owner`, `repo_name`                  |
-| `ExternalPrDetected`   | Usługa odpytywania PR-ów znajduje PR otwarty bezpośrednio w GitHubie                                      | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author`        |
+| Wyzwalacz              | Uruchamia się, gdy                                                                        | Klucze ładunku                                                                 |
+| ---------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **Otwarto zewnętrzny PR** | Usługa odpytywania PR-ów widzi nowy otwarty pull request w połączonym repozytorium | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
+| **Opublikowano PR** | PR zostaje otwarty **przez Control Center**: interfejs tworzenia albo agent, który go otwiera | `pr_id`, `workspace_id`, `repo_owner`, `repo_name` |
 
-PR otwarty na github.com nigdy nie wywołuje `PullRequestPublished`, więc szablon
-podłączony tylko do tego zdarzenia go nie zobaczy. Zwróć też uwagę, że
-`PullRequestPublished` nie przenosi `pr_number` — krok, którego skrypt lub
-prompt odwołuje się do `{{pr_number}}`, musi być zasilany przez
-`ExternalPrDetected` albo przez ręczne uruchomienie, które je dostarczy.
+**Opublikowano PR** nie zawiera pól `repo_full_name` ani `pr_number`, dlatego domyślny pipeline `pr_review` oraz każdy krok, którego prompt używa `{{pr_number}}`, potrzebuje zdarzenia **Otwarto zewnętrzny PR** albo ręcznego uruchomienia, które je poda.
 
-Punkt kontrolny: po włączeniu otwórz **Potoki** i potwierdź, że dla następnego
-pasującego PR-a pojawi się uruchomienie. Szablon pozostawiony jako wyłączony
-sprawia, że jego wyzwalacz nie uruchamia niczego — silnik odrzuca wyłączony
-szablon i kończy działanie bez rozpoczynania uruchomienia.
-
-## Jak rola jest dopasowywana do agenta
-
-`dispatch_reviewers` punktuje każdego agenta w obszarze roboczym względem każdej
-żądanej etykiety roli, bez rozróżniania wielkości liter:
-
-| Dopasowanie                             | Punkty |
-| --------------------------------------- | ------ |
-| Skill zawierający etykietę roli         | +3     |
-| Tytuł zawierający etykietę roli         | +2     |
-| Nazwa agenta zawierająca etykietę roli  | +1     |
-
-Punkty się sumują, a wygrywa najwyższa suma (przy remisie — pierwszy znaleziony
-kandydat). Jeśli żaden kandydat nie zdobędzie więcej niż zero punktów,
-specyfikacja wraca na liście `unmatched` narzędzia zamiast zostać wysłana —
-rola, której nic nie pasuje, jest więc zgłaszana, a nigdy po cichu pomijana.
-
-## Przestrzeń recenzji
-
-PR ma dokładnie **jedną** przestrzeń recenzji, a nie po jednej na recenzenta.
-Tworzy ją idempotentnie `pr.ensureSpace`, jest ona powiązana z PR-em przez
-`ReviewSpaceAssociation` i przygotowana względem head ref PR-a. Każdy wysłany
-recenzent dołącza do tej przestrzeni i publikuje w niej swoje ustalenia
-`review_node`, dzięki czemu ustalenia można porównywać, a agent prowadzący może
-osiągnąć między nimi konsensus.
-
-## Monitoruj wysyłanie
-
-Każdy wysłany recenzent otrzymuje własny `AgentRunLog`. Postępy śledź w:
-
-- **przestrzeni recenzji**, w której ustalenia napływają na żywo
-- karcie **Recenzja** PR-a, która pokazuje pasek stanu recenzji i werdykt
-- **Obserwowalność → Na żywo** (`/workspaces/:id/observability`), liście agentów
-  ze statusem każdego uruchomienia, licznikiem czasu na żywo, szufladą
-  z transkryptem i przyciskiem zabijania uruchomienia. Nie ma do niej skrótu
-  klawiszowego — otwórz ją ze stopki paska bocznego.
+Punkt kontrolny: po włączeniu otwórz **Potoki** i sprawdź, czy przy kolejnym pasującym PR-ze pojawia się uruchomienie.
 
 ## Powiązane poradniki
 

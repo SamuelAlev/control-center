@@ -2,7 +2,7 @@
 title: Examiner votre première demande de tirage
 description: Ouvrez une PR dans l’aire de travail, lisez le diff, commentez, approuvez et fusionnez.
 slug: fr-CA/manuel/tutoriels/premiere-pr
-sourceHash: 8a87867db559fb398e6581fac38c22ddaaa57795
+sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
 ---
 
 ## Ce que vous allez créer
@@ -14,86 +14,60 @@ sourceHash: 8a87867db559fb398e6581fac38c22ddaaa57795
 - Soumis un verdict de revue
 - Fusionné la PR
 
-Prérequis : avoir terminé [Lancer votre premier agent](/fr-CA/manuel/tutoriels/premier-agent/) et avoir une demande de tirage ouverte sur un dépôt enregistré dans cet espace de travail. Pour les étapes de revue, choisissez une PR que vous n’avez pas ouverte — le bouton **Revue** est masqué sur vos propres PR. La fusion fonctionne quand même sur une PR dont vous êtes l’auteur.
+Prérequis : avoir terminé [Lancer votre premier agent](/fr-CA/manuel/tutoriels/premier-agent/), et disposer d'une PR ouverte sur un dépôt enregistré dans cet espace de travail, ouverte par une autre personne : le bouton **Revue** est masqué sur vos propres PR. Pour fusionner, vous devez avoir un accès en écriture au dépôt.
 
 ## Étape 1 : Ouvrir la demande de tirage
 
 1. Cliquez sur **Demandes de tirage** dans la barre latérale
 2. Trouvez votre PR et cliquez dessus
 
-**Point de contrôle.** La PR s’ouvre comme une aire de travail à onglets — Aperçu, Diff, Contrôle de source, Discussion, Actions — centrée sur **Aperçu** : le titre et les actions, la description et la chronologie d’activité, et une barre latérale avec l’état, les réviseurs, les personnes assignées, les vérifications et les fichiers modifiés. Cliquer sur un fichier à cet endroit mène directement à ce fichier dans l’onglet Diff. L’onglet **Revue** ne s’ouvre pas tant que personne ne demande une revue par IA.
-
-:::note[File d’attente vide avec une invite de connexion à GitHub]
-Cet état signifie que vous n’êtes pas connecté à GitHub sur le _serveur_ — votre client ne détient jamais d’identifiant. Cliquez sur **Se connecter à GitHub** sous **Paramètres → Vous → Profil → Hébergement de code**, puis actualisez la liste.
-:::
+**Point de contrôle.** La PR s'ouvre sur son onglet **Aperçu**, à côté de **Diff**, **Contrôle de source**, **Discussion** et **Actions**. Le rail latéral affiche **Revue** et **Merge** en haut, puis le statut de la PR, ses relecteurs, ses vérifications et les fichiers modifiés.
 
 ## Étape 2 : Lire le diff
 
-Ouvrez l’onglet **Diff**. Une arborescence de fichiers repliable se trouve à gauche, et la bande au-dessus du diff porte un sélecteur de plage de commits — pour restreindre le diff à un commit ou à une série de commits — ainsi que le nombre de fichiers et le décompte courant d’ajouts et de suppressions.
+Ouvrez l'onglet **Diff**. Appuyez sur `J` et `K` pour passer d'un fichier à l'autre, et sur `V` pour marquer le fichier lu comme consulté.
 
-Le bouton de réglages de la barre d’outils du diff contrôle son rendu :
-
-- Vue **Scindé** ou **Unifié**
-- **Retour à la ligne** ou défilement des lignes longues
-- **Ligatures de la police de code**
-
-Marquez un fichier comme vu pour suivre votre progression dans un gros diff. La navigation au clavier est décrite dans [Raccourcis clavier](/fr-CA/manuel/reference/raccourcis-clavier/).
+**Point de contrôle.** Les fichiers que vous avez marqués s'estompent dans l'arborescence de fichiers à gauche.
 
 ## Étape 3 : Laisser un commentaire en ligne
 
-1. Survolez une ligne du diff — une petite pastille `+` apparaît dans la marge
-2. Cliquez dessus pour commenter cette ligne, ou faites-la glisser verticalement d’abord pour sélectionner une plage
-3. Saisissez vos commentaires. Le composeur offre deux envois :
-   - **Démarrer une revue** (ou **Ajouter à la revue** si une revue est déjà en cours) met le commentaire en file d’attente. Le fil affiche **Revue en attente** jusqu’à ce que vous soumettiez un verdict à l’étape 4.
-   - **Ajouter un seul commentaire** le publie immédiatement sur GitHub. Le fil affiche **Publication...**, puis **Synchronisé**, et propose de réessayer si la publication échoue.
+1. Survolez une ligne du diff : un petit `+` apparaît dans la marge
+2. Cliquez dessus pour commenter cette ligne
+3. Saisissez votre commentaire et cliquez sur **Démarrer une revue**
 
-Pour ce tutoriel, utilisez **Démarrer une revue** afin que le commentaire parte avec le verdict.
+**Point de contrôle.** Le fil affiche **Revue en attente**.
 
-:::caution[Un commentaire en file d’attente n’est pas encore sur GitHub]
-**Démarrer une revue** / **Ajouter à la revue** gardent le commentaire localement jusqu’à ce que vous soumettiez un verdict. Seul **Ajouter un seul commentaire** publie immédiatement. Le _corps_ de la revue que vous rédigez à l’étape 4 est un brouillon distinct.
+:::caution[Un commentaire en file d'attente n'est pas encore sur GitHub]
+Un commentaire ajouté avec **Démarrer une revue** n'est envoyé que lorsque vous soumettez la revue à l'étape 4.
 :::
 
 ## Étape 4 : Soumettre une revue
 
-1. Cliquez sur **Revue** dans la rangée d’actions de l’onglet Aperçu — le même bouton se trouve aussi dans la barre d’outils de l’onglet Diff. Il est masqué sur les PR dont vous êtes l’auteur et sur une PR fermée ou fusionnée.
-2. Rédigez un résumé dans le composeur. Il s’enregistre automatiquement comme brouillon, de sorte que vous pouvez fermer la fenêtre superposée et y revenir.
-3. Choisissez un verdict :
-   - **Demander des modifications**
-   - **Commenter**
-   - **Approuver**
+1. Cliquez sur **Revue** en haut du rail
+2. Rédigez un résumé dans le composeur. Il est enregistré comme brouillon, de sorte que vous pouvez le fermer et y revenir.
+3. Cliquez sur **Approuver**
 
-Le verdict _est_ le bouton. Après **Approuver** ou **Demander des modifications**, le bouton prend le libellé **Approuvé** ou **Modifications demandées**. Un verdict **Commenter** laisse le bouton sous le libellé **Revue**.
-
-**Point de contrôle.** Le bouton affiche « Approuvé » ou « Modifications demandées » si vous avez choisi l’un de ces deux verdicts.
+**Point de contrôle.** Le bouton affiche maintenant **Approuvé**, et votre commentaire en ligne est publié avec la revue.
 
 ## Étape 5 : Fusionner
 
-Le bouton **Merge** est présent dès que GitHub signale que la PR est fusionnable — il n’est pas conditionné à votre propre approbation. Sa couleur indique la préparation plutôt qu’une permission : primaire lorsque les approbations requises et les vérifications sont au vert, secondaire pendant qu’une vérification est en cours, destructive lorsqu’un réviseur sollicité n’a pas approuvé ou qu’une vérification échoue.
+1. Cliquez sur **Merge** en haut du rail
+2. Choisissez **Squash and merge**
+3. Modifiez, si vous le souhaitez, le titre et la description du commit préremplis
+4. Cliquez sur **Merge pull request**
 
-1. Cliquez sur **Merge**
-2. Choisissez une méthode : **Squash and merge**, **Create a merge commit** ou **Rebase and merge**
-3. Pour les deux premières, modifiez le titre et la description du commit préremplis
-4. Confirmez
-
-Tout problème en suspens — « Échec des vérifications », « Some reviews are pending » — est listé dans le volet volant avant que vous confirmiez.
+Tout ce qui fait encore obstacle, comme « Échec des vérifications » ou « Some reviews are pending », est listé avant que vous confirmiez.
 
 :::caution[La fusion est irréversible]
-La fusion pousse des commits vers GitHub. Elle n’entre jamais dans la pile d’annulation de Control Center et ne peut pas être annulée d’ici.
+La fusion modifie le dépôt sur GitHub et ne peut pas être annulée depuis Control Center.
 :::
 
-Après la fusion, un événement de domaine `PrMerged` est déclenché ; les analyses et les notifications le consomment. Consultez [Événements de domaine](/fr-CA/manuel/reference/evenements-de-domaine/) pour savoir qui d’autre l’écoute.
+**Point de contrôle.** Un message « Pull request merged » apparaît et le statut de la PR affiche **Fusionné**.
 
-## Réviser avec l’IA
-
-Control Center peut appliquer un pipeline de réviseurs à une PR ouverte, mais seulement lorsque vous le demandez : le modèle `pr_review` n’a qu’un déclencheur manuel, rien d’autre.
-
-1. Ouvrez le menu de débordement de la rangée d’actions de l’onglet Aperçu et choisissez **Ask AI**. Control Center démarre l’exécution et ouvre l’onglet **Revue**, pour que vous puissiez regarder les spécialistes travailler.
-2. Les agents réviseurs consignent leurs constats sous forme de nœuds de revue dans l’espace de la PR ; une étape finale les consolide en un seul rapport.
-
-Le pipeline ne publie délibérément rien sur GitHub — il se termine après la consolidation. La publication est une étape distincte que vous faites vous-même, avec le bouton **Publier sur GitHub** de l’onglet **Revue**. Consultez [Utiliser la révision assistée par IA](/fr-CA/manuel/guides/revision-par-ia/).
+Pour faire examiner une demande de tirage par des agents, consultez [Utiliser la revue assistée par IA](/fr-CA/manuel/guides/revision-par-ia/).
 
 ## Récapitulatif
 
-Vous avez ouvert une PR dans l’aire de travail, lu le diff avec la coloration syntaxique, laissé un commentaire en ligne, soumis un verdict et fusionné — sans quitter l’application.
+Vous avez ouvert une PR dans l'aire de travail, lu le diff, laissé un commentaire en ligne, soumis un verdict et fusionné — sans quitter l'application.
 
 **Suivant :** [Créer votre premier pipeline](/fr-CA/manuel/tutoriels/premier-pipeline/) pour automatiser des workflows à plusieurs étapes.

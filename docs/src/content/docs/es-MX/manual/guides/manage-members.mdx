@@ -1,0 +1,81 @@
+---
+title: Invita y administra miembros
+description: Invita personas a un espacio de trabajo, define su rol y su acceso a repositorios, transfiere la propiedad y quita a un miembro.
+slug: es-MX/manual/guias/administrar-miembros
+sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+---
+
+Necesitas ser administrador del espacio de trabajo para todo lo de esta página, excepto **Perfil e identidad**. Los miembros están en **Ajustes → Espacio de trabajo → Miembros**.
+
+## Invitar a alguien
+
+1. Abre **Ajustes → Espacio de trabajo → Miembros** y haz clic en **Invitar miembro**.
+2. Elige un **Rol**: **Miembro**, **Admin**, **Observador** o **Invitado**.
+3. Elige cuándo **Caduca en**: **1 día**, **7 días** o **30 días**.
+4. En **Acceso a repositorios**, marca cada repositorio que quieras compartir y elige
+   **Lectura**, **Revisar** o **Escribir**. Los repositorios que dejes sin marcar seguirán ocultos para ellos.
+5. Haz clic en **Crear invitación**.
+6. Envía el **Enlace de invitación** o el **Código de un solo uso**, o deja que escaneen el código QR.
+   El código se muestra una sola vez.
+
+La persona abre el enlace, o pega el código en **Código de invitación** cuando se conecta a tu servidor.
+Eso crea su cuenta y vincula su dispositivo.
+
+Si el diálogo dice **La invitación apunta a una dirección local**, las personas en otras máquinas todavía no pueden llegar a tu servidor.
+Consulta [Asegúrate de que el servidor sea accesible](/es-MX/manual/guias/conectar-servidor-remoto/#asegúrate-de-que-el-servidor-sea-accesible).
+
+Las invitaciones siguen listadas en la lista de miembros, con su estado. **Revocar** cancela una abierta.
+
+## Cambiar un rol o el acceso a repositorios
+
+En la fila de un miembro, elige un nuevo rol del menú de roles, o haz clic en **Acceso a repositorios**
+para definir su nivel por repositorio.
+
+| Rol      | Puede                                                                                                                        |
+| --- | --- |
+| **Responsable** | Todo, incluido eliminar el espacio de trabajo. Uno por espacio de trabajo. |
+| **Admin** | Gestionar miembros, invitaciones, ajustes y operaciones destructivas. |
+| **Miembro** | Trabajo diario: mensajes, tickets, ejecuciones de agentes. |
+| **Observador**, **Invitado** | Solo lectura. Los archivos que parecen secretos, como `.env`, quedan ocultos para ellos. |
+
+Solo el responsable puede cambiar el rol de otro admin. Un permiso de repositorio solo abre el código
+si la cuenta de la forja de código del propio miembro también puede leer el repositorio. Si no puede,
+el permiso se guarda con una advertencia como «Guardado. Su cuenta de GitHub todavía no puede leer este repositorio, así que sigue oculto para ellos.»
+Consulta [Autorización](/es-MX/manual/conceptos/autorizacion/#el-código-sigue-a-la-forja).
+
+## Transferir la propiedad
+
+El responsable entrega el espacio de trabajo a un admin existente: primero hazlo **Admin**,
+luego haz clic en **Transferir la propiedad** en su fila y confirma. Tú pasas a ser admin.
+
+## Quitar a un miembro
+
+Haz clic en **Quitar** en su fila y confirma. Pierde el acceso de inmediato, junto con sus
+permisos de repositorio. En este espacio de trabajo:
+
+- las ejecuciones que actúan en su nombre se detienen,
+- sus activaciones pendientes se cancelan y sus objetivos activos se pausan,
+- sus mensajes de dirección en cola se eliminan.
+
+Si son los únicos responsables de algún documento, el diálogo te pide que elijas un **Nuevo propietario**
+para ellos; sin uno, la eliminación se rechaza.
+
+No se puede quitar al responsable (transfiere antes la propiedad), y solo el responsable puede quitar a un admin.
+
+## Configura tu perfil para este espacio de trabajo
+
+**Ajustes → Espacio de trabajo → Perfil e identidad** guarda tu **Nombre visible**, tu **Correo electrónico**,
+tu **Nombre de autor de git** y tu **Correo de autor de git** en este espacio de trabajo. Los campos vacíos
+usan los valores de tu cuenta. El autor de git se usa para tus commits solo cuando tu inicio de sesión en la
+forja no aporta una dirección verificada.
+
+## Guías relacionadas
+
+- [Emparejar un dispositivo](/es-MX/manual/guias/emparejar-dispositivo/)
+- [Agregar repos a un espacio de trabajo](/es-MX/manual/guias/agregar-repos/)
+- [Escribe documentos y lienzos](/es-MX/manual/guias/documentos/)
+
+## Conceptos relacionados
+
+- [Autorización](/es-MX/manual/conceptos/autorizacion/)
+- [Multijugador](/es-MX/manual/conceptos/multijugador/)

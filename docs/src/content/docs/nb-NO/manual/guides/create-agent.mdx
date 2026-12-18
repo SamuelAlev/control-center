@@ -2,85 +2,61 @@
 title: Opprett og konfigurer en agent
 description: Legg til en agent i et arbeidsområde, gi den en adapter, modell, skills og tillatelser, og bekreft at den kjører.
 slug: nb-NO/handbok/slik-gjor-du/opprett-agent
-sourceHash: 58596a19e502ffa5156e2c256d7b456c8bd8d02b
+sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
 ---
 
-Denne veiledningen viser hvordan du legger en agent til i et arbeidsområde og konfigurerer den til den faktisk kan kjøre.
-
-Hvert arbeidsområde opprettes med seks agenter — en CEO pluss `qa`, `architect`, `engineer`, `librarian` og `content-synthesizer` — så du har som regel agenter før du har konfigurert noen. Trinnene nedenfor gjelder like mye for en agent som følger med arbeidsområdet, som for en ny.
+Hvert arbeidsområde opprettes med seks agenter — en CEO pluss `qa`, `architect`, `engineer`, `librarian` og `content-synthesizer` — så du har som regel agenter før du har konfigurert noen.
 
 ## Før du begynner
 
-- Du er inne i et arbeidsområde. Hele flaten ligger under **Innstillinger → Arbeidsområde → Agenter** (`/settings/workspace/agents`).
 - Agenten trenger et backend. Koble enten til en leverandør for det innebygde harnesset under **Innstillinger → Server → Modellleverandører**, eller installer Claude Code-CLI-en på maskinen som kjører `cc_server`.
 - Hvis du vil at agenten skal ha skills, må du installere dem først under **Innstillinger → Arbeidsområde → Ferdigheter**. Agent-skjemaet lar deg bare slå av og på skills som allerede finnes i arbeidsområdet.
 
 ## Legg til agenten
 
 1. Åpne **Innstillinger → Arbeidsområde → Agenter**.
-2. Klikk på **Ny**.
+2. Klikk **Ny** ved siden av listens filter.
 
-Det finnes ingen dialog og ingen rollevelger. En agent med navnet «Navnløs agent» opprettes umiddelbart og merkes i detaljruten til høyre.
-
-Nå skal du se «Navnløs agent» i agentlisten til venstre, med **Innstillinger**-fanen i detaljruten åpen og et **Navn**-felt som inneholder «Navnløs agent».
+En agent som heter **Navnløs agent** opprettes og velges, med **Innstillinger**-fanen i detaljruten åpen.
 
 ## Gi den navn
 
-- **Navn** — den korte identifikatoren som brukes i @-nevnelser, for eksempel `alice`. Parsingen av nevnelser matcher `@` etterfulgt av ordtegn, så et navn med bindestrek, punktum eller mellomrom kan aldri nevnes.
-- **Tittel** — den lesbare etiketten, for eksempel «Seniorutvikler».
+- **Navn** — det korte navnet som brukes i @-nevnelser, for eksempel `alice`. Bruk ett ord, eller understreker mellom ordene: en nevnelse stopper ved bindestrek, punktum eller mellomrom, så et navn som inneholder ett av dem, kan ikke nevnes.
 - **Systemprompt** — valgfrie tilleggsinstruksjoner, injisert som en «Agent instructions»-seksjon; de erstatter ikke resten av den sammensatte prompten.
+- **Rapporterer til**: en annen agent. Den bestemmer ikke hvem en teamleder delegerer til.
 
-Klikk på **Lagre endringer** nederst i skjemaet. Hvert felt på denne siden lagres av den ene knappen.
+Klikk **Lagre endringer** nederst i skjemaet. På en forhåndsinstallert agent legger **Tilbakestill til standard** ved siden av tilbake den forhåndsinnstilte tittelen, personaen, ferdighetene og rapporteringslinjen; ingenting skrives før du lagrer.
 
 ## Gi den en adapter og en modell
 
-Nedtrekkslisten **Adapter** viser kjørerne serververten faktisk har. Den innebygde adapteren finnes alltid (den er serveren). Claude Code vises bare når CLI-en ble oppdaget på den verten:
-
-| Adapter                   | Backend                                     |
-| ------------------------- | ------------------------------------------- |
-| Control Center (built-in) | Den prosessinterne agentsløyfen — ingen ekstern CLI |
-| Claude Code               | `claude -p --output-format stream-json`     |
-
-Bare den innebygde adapteren håndhever moduser, styring, pause/gjenoppta, fullføringskontrakter og subagenter. Claude Code gir deg ingen av disse. Cursor, Codex og de andre modellleverandørene kobles til den innebygde adapteren, ikke som egne kjørere.
+Nedtrekkslisten **Adapter** viser runnerne som serververten faktisk har: **Control Center (built-in)** alltid, og **Claude Code** når CLI-en er funnet på den verten. Modelleverandører som Anthropic, OpenAI eller Cursor kobles til den innebygde adapteren, ikke som egne runnere.
 
 :::note[En tom adapter betyr den innebygde løkken]
-En agent som ikke har satt adapter, sendes til **Control Center (built-in)**, løkken inne i serveren, så ingenting trenger å installeres på verten. Er heller ingen modell satt, spør den Anthropic om standarden sin, så en helt usatt agent kjører bare hvis du har koblet til en Anthropic-konto. Spesialistene som følger med, leveres uten noen av dem; sett begge på enhver agent du har tenkt å bruke.
+Er heller ingen modell satt, spør den Anthropic om standarden sin, så en helt usatt agent kjører bare hvis du har koblet til en Anthropic-konto. Spesialistene som følger med, leveres uten noen av dem; sett begge på enhver agent du har tenkt å bruke.
 :::
 
-Nedtrekkslisten **Modell** styres av adapteren du valgte. For den innebygde adapteren kommer listen direkte fra leverandørene du har koblet til under **Innstillinger → Server → Modellleverandører**, så en leverandør uten lagret påloggingsinformasjon bidrar med null modeller.
+For den innebygde adapteren kommer listen direkte fra leverandørene du har koblet til under **Innstillinger → Server → Modellleverandører**, så en leverandør uten lagret påloggingsinformasjon bidrar med null modeller.
 
 ## Legg til skills
 
-**Ferdigheter** er en chipvelger over skill-pakkene som er installert i dette arbeidsområdet. Trykk på en chip for å slå den av eller på; hakeglyfen markerer de valgte. Hvis arbeidsområdet ikke har noen skills, står det «No skills available. Create skills in Settings → Skills first.» i feltet.
+Under **Ferdigheter** trykker du på en brikke for å slå en ferdighet installert i dette arbeidsområdet av eller på.
 
-Du velger ikke et repos egne skills her. Et repo som leverer dem (i `.agents/skills/`, `.claude/skills/` eller `.opencode/skills/`), bidrar med dem automatisk til den agenten som arbeider i det repoet, og de byttes ut når den flytter til et annet — se [Repo-avgrensede skills](/nb-NO/handbok/konsepter/agentmodell/#repo-avgrensede-skills).
-
-## Sett rapporteringslinjen og personaen
-
-- **Rapporterer til** — velg en annen agent etter navn. Dette bygger rapporteringstreet som vises av **Organisasjonskart**-knappen i sidehodet. Det er ikke listen en teamleder bruker når den delegerer — den kommer fra teamets medlemmer og skillene deres.
-- **Persona** — fritekst som former tone og atferd, for eksempel: «Foretrekker enkle, lesbare løsninger. Skriver tester for all ny kode.»
+Du velger ikke et repos egne ferdigheter her. Se [Repo-avgrensede ferdigheter](/nb-NO/handbok/konsepter/agentmodell/#repo-avgrensede-skills).
 
 ## Juster kjøringen
 
-- **Resonneringsinnsats** — alternativene kommer fra den valgte modellens egne publiserte nivåer: Low / Medium / High, pluss Extra High på modeller i OpenAI-stil og Extra High + Max på modeller i Claude-stil. Feltet skjules helt når den valgte modellen ikke oppgir noen tenkenivåer, og ellers står det på modellens egen standard.
-- **Størrelse på kontekstvindu** — forhåndsutfylt fra modellens kontekstvindu hver gang du bytter modell, med ett-trykks-chips for modellstandarden, 200k, 500k og 1M. En verdi du skriver inn etter at du har valgt modellen, gjelder til neste modellbytte.
-- **Stillhetstidsavbrudd (minutter)** — avslutt en kjøring etter så lang tid uten utdata. La det stå tomt for å bruke standarden per modus.
+- Under **Avansert**:
+  - **Stillhetstidsavbrudd (minutter)**: avslutt en kjøring etter så lang tid uten utdata (1 til 240). La det stå tomt for å bruke standarden per modus.
 
 ## Gi tillatelser
 
-En agent har ingen egne tillatelsesbrytere. Hva den får pushe, åpne, slå sammen eller nå, bestemmes av handlingsreglene under **Innstillinger → Arbeidsområde → Agenttillatelser**, der en regel kan begrenses til denne agenten. Som standard spør en push, en pull request, en gjennomgang eller sammenslåing og skriving til et oppfølgingssystem deg først, hver for seg, og nettverkstilgang er tillatt.
-
-Agentens GitHub-token kan alltid bare lese. En push går gjennom Control Center, som spør regelen **Push til en remote** før den sendes videre. Se [Konfigurer sandkassepolicyer](/nb-NO/handbok/slik-gjor-du/sandkassepolicyer/) for hvordan hver regel når en kjøring.
-
-:::note[Regler og OS-sandkassen er separate lag]
-Reglene avgjør hva en agent får gjøre; OS-sandkassen begrenser hvor prosessene dens kan lese, skrive og koble seg til. `cc_server` pakker agentkjøringer inn i vertens sandkasse der en finnes — Windows har ingen innebygd backend, og Linux og WSL2 trenger `bwrap` og `socat`. Der ingen finnes, starter bare kjøringene til serverens eier, med mindre eieren har slått av sandkassing for alle. Se [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/) for hele settet av grenser.
-:::
+En agent har ingen egne tillatelsesbrytere. Hva den får pushe, åpne, slå sammen eller nå, bestemmes av handlingsreglene under **Innstillinger → Arbeidsområde → Agenttillatelser**, der en regel kan begrenses til denne agenten. Se [Konfigurer retningslinjer](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/).
 
 ## Kontroller at den kjører
 
 1. Åpne **Innstillinger → Server → Modellleverandører** og bekreft at adapteren du valgte, oppgir en installert versjon i stedet for «Ikke funnet». Klikk på **Oppdater** for å sondere på nytt — sonderingen kjører på maskinen som er vert for `cc_server`, ikke på maskinen du ser på.
 2. Åpne et område med agenten og send den en melding, eller @-nevn den i et eksisterende område.
-3. Gå tilbake til **Innstillinger → Arbeidsområde → Agenter**, velg agenten og åpne **Logger**-fanen. En kjøring skal vises med et statusmerke, en varighet, et starttidspunkt og adapteren den brukte. **Vis** åpner hendelsesstrømmen for den kjøringen.
+3. Gå tilbake til **Innstillinger → Arbeidsområde → Agenter**, velg agenten og åpne **Logger**-fanen. En kjøring skal vises med et statusmerke, en varighet, et starttidspunkt og adapteren den brukte.
 
 Hvis det ikke vises noen kjøring i det hele tatt, kan du gå gjennom [Diagnostiser en agent](/nb-NO/handbok/slik-gjor-du/diagnostiser-agent/).
 

@@ -2,13 +2,13 @@
 title: Kodeintelligens
 description: Hvorfor en agent trenger kompilatoren, en strukturell matcher og en feilsøker — og hva hver av dem svarer på som de andre ikke kan.
 slug: nb-NO/handbok/konsepter/kodeintelligens
-sourceHash: 36b332ff84e0bd8f70d0fe6e8cc1faad3ffca2ed
+sourceHash: bd5832dbc5150e064bd3bda41e4001af913f0d2c
 ---
 
 Control Center gir en agent fire måter å forstå kode på utover å lese den. De svarer på genuint forskjellige spørsmål, og grunnen til at det er fire og ikke én, er at ingen enkelt mekanisme svarer på alle.
 
 | Mekanisme             | Svarer på                                              | Koster                                  |
-| --------------------- | ------------------------------------------------------ | --------------------------------------- |
+| -------------------- | ------------------------------------------------ | -------------------------------------- |
 | **Kodegraf**          | Hva som finnes her, og hva som avhenger av det          | En indekseringsrunde; billig å spørre mot |
 | **Språkserver**       | Kompilerer dette faktisk, og hva er denne typen         | Én serverprosess per prosjekt           |
 | **Strukturelt søk**   | Hvor dukker denne FORMEN opp                            | Én parsing per fil                      |
@@ -22,17 +22,9 @@ Uten en språkserver oppdager en agent det først ved testtid — eller aldri. D
 
 Så gevinsten er egentlig ikke `lsp`-verktøyet. Det er at `write`, `edit` og `apply_patch` er pakket inn: etter hver skriving går filen gjennom språkserveren, og **nyinnført** diagnostikk flettes inn i verktøyresultatet. Agenten får vite at den ødela bygget i det øyeblikket den ødela det, uansett om den kom på å spørre.
 
-### Bare ny diagnostikk
+Bare nye diagnostikker rapporteres. Å gjenta det agenten allerede har fått vite, fyller resultatet med støy som agenten lærer seg å skumme forbi, og den ene nye feilen forsvinner sammen med den. En diagnostikk som bare har flyttet seg noen linjer ned, er ikke ny.
 
-Å gjenta det agenten allerede har fått vite, er verre enn å si ingenting: det fyller resultatet med støy som agenten lærer seg å skumme forbi, og den ene nye feilen forsvinner sammen med den. En journal per kjøring holder rede på hva som er rapportert, nøklet på alvorlighetsgrad, kode og melding — **ikke** posisjon, slik at en diagnostisk melding som bare har flyttet seg fire linjer ned, ikke rapporteres på nytt som ny.
-
-### Lat, og ærlig om at den ikke er til stede
-
-Ingen server starter ved oppstart. Én starter ved den første forespørselen som trenger den, noe som nesten alltid er den første redigeringen av en fil den gjør krav på, og ledige servere ryddes bort. En vert som aldri rører Dart, starter aldri en analysator.
-
-Gjenkjenning er et **snitt**: en rotmarkør må finnes i utsjekkingen *og* binærfila må kunne løses opp. En markør alene sier «dette prosjektet er Python» og ingenting om hvorvidt serveren er installert; en oppløsbar binærfil alene sier at verten har en verktøykjede, og ingenting om denne utsjekkingen. Bare begge sammen betyr at en spørring kan lykkes, og et verktøy som tilbys og alltid feiler, er verre enn ett som ikke finnes.
-
-Hva et arkiv kan påvirke, holdes bevisst lite. Serverne kommer fra en innebygd tabell, aldri fra en fil i utsjekkingen, og en binærfil inne i prosjektet (`node_modules/.bin`) brukes bare når kjøringen er i sandkasse. En språkserver er et program som kjører på serverens maskin, så et arkiv får ikke navngi en.
+En språkserver starter ved den første forespørselen som trenger den, vanligvis den første redigeringen av en fil den har ansvar for, og bare når arbeidskopien har prosjektets markørfil og serverens binærfil er installert på verten. Inaktive servere stoppes. Serverne hentes fra en innebygd liste, aldri fra en fil i arbeidskopien, og en binærfil inne i prosjektet (`node_modules/.bin`) brukes bare når kjøringen er sandkassert: et repositorium får ikke navngi et program som kjører på serverens maskin.
 
 ## Hvorfor strukturelt søk når grep finnes
 
@@ -48,15 +40,7 @@ if ($X != null) $X.dispose()
 
 matcher en vakt som frigjør det den testet, og matcher ikke en som frigjør noe annet. Det er en feilklasse du ikke kan uttrykke tekstlig i det hele tatt.
 
-### Den kjører på tree-sitteren som allerede er lenket inn
-
-Det finnes ingen motor nummer to. `cc_natives` laster allerede tree-sitter og grammatikkene for kodegrafen, med en hurtigbuffer for kompilerte spørringer og en språktabell. Matcheren er ren Dart over trær som ble parset uansett. En annen strukturell motor ville bety en annen parser, et annet grammatikksett som må bygges og klargjøres på hver plattform, og to svar på «hva er et kalluttrykk».
-
-### Et fragment trenger et sted å bo
-
-En grammatikk definerer bare hva en hel *fil* er. Hvis `dispose(x)` parses bart på Dart sitt toppnivå, er det en fullt gyldig **funksjonssignatur** — en deklarasjon med navnet `dispose` som tar en parameter `x` — uten noen feil noe sted som røper det. En matcher bygget på den parsingen leter etter deklarasjoner, finner ingen kall og rapporterer «ingen treff» for et mønster som aldri ble lest slik det ser ut.
-
-Så et mønster prøves i en stige av stillaser — setning, uttrykk, klassemedlem, toppnivå — og det første som godtar det, vinner. Et fragment som ingen kontekst godtar, rapporteres som uparsbart i stedet for å bli søkt etter og stille ikke funnet.
+Et fragment som `dispose(x)` kan leses på flere måter, så et mønster prøves som setning, uttrykk, klassemedlem og toppnivådeklarasjon, og den første lesemåten som parser, vinner. Et fragment som ikke parser på noen måte, rapporteres som uparsbart i stedet for å bli søkt etter og stille ikke funnet.
 
 ## Hvorfor en omskriving mellomlagres i stedet for å skrives
 
@@ -72,15 +56,7 @@ Løkka med print-setninger er: legg til en print, kjør hele greia på nytt, les
 
 En stoppet ramme svarer på alle spørsmål om det øyeblikket på én gang — hver lokal variabel, hver kallende ramme, og et uttrykk evaluert i rammens eget omfang. For en prosess som har låst seg, eller en feil som reproduseres én gang av ti kjøringer, er det forskjellen mellom en hel ettermiddag og ett minutt.
 
-### Avgrenset som en innhegning, og av samme grunn
-
-En feilsøkingsadapter eier en **stoppet prosess** som holder på hva nå enn den prosessen holder — en port, en lås, en databasetilkobling. En økt som ingen styrer, er en lekkasje som overlever runden som startet den. Derfor finnes det en hard TTL, nøyaktig én økt per samtale, og en andre `launch` nektes i stedet for å i det stille erstatte den første: en agent som starter en andre uten å avslutte den første, har nesten helt sikkert mistet oversikten over den første.
-
-### Én transport, to protokoller
-
-Debug Adapter Protocol deler Language Server Protocol sin `Content-Length`-innramming og ingenting over den — forskjellige korrelasjonsnøkler, en annen feilform, og en tredje meldingstype (hendelser) uten noen LSP-motpart. Innrammingen bor på ett sted; protokollene ligger på toppen av den, hver for seg.
-
-Å skrive innrammingen to ganger ville bety to svar på «en melding strekker seg over to biter», «en bit inneholder tre meldinger» og «serveren skrev et banner til stdout før sin første ramme», og bare ett av dem ville få rettelsen.
+En feilsøkingsøkt holder en stoppet prosess og alt den holder: en port, en lås, en databaseforbindelse. En økt ingen styrer, ville overleve turen som startet den, så hver økt avsluttes etter høyst 30 minutter.
 
 ## Relatert
 

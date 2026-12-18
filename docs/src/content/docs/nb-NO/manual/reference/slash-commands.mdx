@@ -2,13 +2,13 @@
 title: Skråstrekkommandoer
 description: Alle kommandoene du kan skrive i skrivefeltet, hva de gjør, og hvor de kjører.
 slug: nb-NO/handbok/referanse/skrastrekkommandoer
-sourceHash: 38430a6315b112c92a7806d1c28dff8a0285e363
+sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
 ---
 
 Kommandoer du skriver i skrivefeltet til et område. De faller i tre grupper etter hvor de virker, og forskjellen betyr noe: en **lokal** kommando reiser aldri som en melding, så den verken vises i transkriptet eller når fram til en agent.
 
 | Hvor den kjører | Hva det betyr |
-| --------------- | ------------- |
+| ------------- | ---------------------------------------------------------------------------------- |
 | **Lokal**     | Håndteres i klienten (eller en klientinitiert serveroperasjon). Kommandoen reiser aldri som en melding, så ingen agent ser den. |
 | **Sidekall**  | Ett modellkall på serversiden om samtalen. Samtalen endres ikke. |
 | **Utsending** | Setter en modus eller et direktiv for kjøringen meldingen starter. |
@@ -19,27 +19,21 @@ Kommandoer du skriver i skrivefeltet til et område. De faller i tre grupper ett
 
 ### `/plan`
 
-**Lokal → utsending.** Armer planmodus på samtalen: et fullt skrivebeskyttet worktree og en verktøyflate begrenset til `read`. Leveransen fra agenten er en plan, ikke en redigering. En bar `/plan` vipper bare modusen og reiser aldri som en melding; med en prompt er resten av linjen det som starter kjøringen.
+**Lokal → utsending.** Armer planmodus på samtalen: et fullt skrivebeskyttet worktree og en verktøyflate begrenset til `read`. En bar `/plan` bytter bare modus og reiser aldri som en melding; med en prompt er resten av linjen det som starter kjøringen.
 
 ### `/goal [flags] <objective>`
 
 **Utsending.** Starter et varig mål: agenten arbeider med målet i segmenter, på tvers av omstarter, til serveren verifiserer at det er ferdig, en person lukker det, eller det når en grense. Se [Forfølg et mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/).
 
-Å skrive `/goal` med tekst først åpner **objektivintervjuet** — en kort runde som spør etter suksesskriterier en evaluator kan avgjøre uten skjønn, sjekkene som må bestå, omfangsgrenser og stoppbetingelser, og deretter tilbyr en egen kontrollagent, nye segmenter og å svare på sine egne spørsmål. Hvert steg tilbyr *Hopp over og kjør som skrevet*: intervjuet er en standard, ikke en sperre.
+Å skrive `/goal` med tekst først åpner **objektivintervjuet** — en kort runde som spør etter suksesskriterier en evaluator kan avgjøre uten skjønn, sjekkene som må bestå, omfangsgrenser og stoppbetingelser, og deretter tilbyr en egen kontrollagent, nye segmenter og å svare på sine egne spørsmål. Hvert steg tilbyr **Hopp over og kjør som skrevet**.
 
-Flagg kan stå hvor som helst i meldingen: `--budget <dollars>` (målets budsjett, 50 som standard), `--max <N>` (et segmenttak), `--days <N>` (en frist), `--check "<command>"` (opptil 5), `--checker <agent>`, `--fresh` og `--unattended wait|assume`. Et ukjent eller gjentatt flagg avvises, og utkastet blir liggende i skriveboksen. Et tall først i målet er en del av målet. Seksjonene `## Success criteria`, `## Boundaries`, `## Stop conditions` og `## Checks` blir målets kontrakt.
+Flagg kan stå hvor som helst i meldingen: `--budget <dollars>` (målets budsjett, 50 som standard), `--max <N>` (et segmenttak), `--days <N>` (en frist), `--check "<command>"` (opptil 5), `--checker <agent>`, `--fresh` og `--unattended wait|assume`; [Start et mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/#start-et-mål) forklarer hva hver gjør. Et ukjent eller gjentatt flagg avvises, og utkastet blir liggende i skriveboksen. Seksjonene `## Success criteria`, `## Boundaries`, `## Stop conditions` og `## Checks` blir målets kontrakt.
 
-`/goal pause`, `/goal resume` og `/goal drop` er ikke skråstrekkommandoer. Pause, fortsett og stopp finnes på målkortet i samtalens **Generelt**-panel og på målets side (sidepanel → **Mål**). Å fortsette, og å heve budsjettet, tilhører personen som startet målet.
-
-:::note[Hvorfor den i det hele tatt avbryter]
-Et autonomt mål er det ene stedet der en vag oppdragsbeskrivelse virkelig koster. Kjøringen jobber i timevis med et mål der ingen har definert «ferdig», og rapporterer så suksess på egne premisser. Fem spørsmål er billigere enn én nattlig kjøring som ble ferdig når den selv følte seg ferdig.
-:::
+`/goal pause`, `/goal resume` og `/goal drop` er ikke skråstrekkommandoer. Pause, fortsett og stopp finnes på målkortet i samtalens **Generelt**-panel og på målets fane.
 
 ### `/loop [every <interval>] [flags] <prompt>`
 
 **Utsending.** Lager en tidsplan som vekker agenten med ledeteksten nå og så igjen: hvert intervall (minst 60 sekunder), eller, uten `every`, etter en forsinkelse agenten velger hver gang (1 til 60 minutter). `--max <N>` begrenser kjøringene, `--days <N>` avslutter den (30 dager som standard), `--budget <dollars>` begrenser forbruket. Se [Tidsplaner og vekkinger](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/).
-
-`/loop` starter ikke et mål, og et tall først er ikke et antall kjøringer.
 
 ### `/schedule <when> [flags] <prompt>`
 
@@ -47,15 +41,13 @@ Et autonomt mål er det ene stedet der en vag oppdragsbeskrivelse virkelig koste
 
 ### `/refine`
 
-**Utsending.** Ber om en kort, skrivebeskyttet gjennomgang av samtalens arbeid, som kan foreslå forbedringer i minne, policyer, agentnotater eller ferdigheter. Forslagene venter på siden **Forbedringer** til noen godtar dem. Høyst én gjennomgang per samtale hvert 20. minutt.
+**Utsending.** Ber om en kort, skrivebeskyttet gjennomgang av samtalens arbeid, som kan foreslå forbedringer i minne, policyer, agentnotater eller ferdigheter. Forslagene venter på fanen **Forbedringer** under [**Innstillinger → Arbeidsområde → Minne**](/nb-NO/handbok/slik-gjor-du/administrer-minne/#avgjør-forbedringer) til noen godtar dem. Høyst én gjennomgang per samtale hvert 20. minutt.
 
-`/goal`, `/loop`, `/schedule` og `/refine` virker bare i en melding du skriver selv; fra en agent, et pipeline eller en vekking er den samme teksten en vanlig melding. En `/goal`, `/loop` eller `/schedule` som ikke kan leses, beholder utkastet ditt, og en linje over teksten i skriveboksen sier hva som er galt.
+`/goal`, `/loop`, `/schedule` og `/refine` virker bare i en melding du skriver selv, på begge adapterne; fra en agent, et pipeline eller en vekking er den samme teksten en vanlig melding. En `/goal`, `/loop` eller `/schedule` som ikke kan leses, beholder utkastet ditt, og en linje over teksten i skriveboksen sier hva som er galt.
 
 ### `/vibe [task]`
 
-**Utsending.** Gjør økten om til en **regissør**: dens egne verktøy nedgraderes til `read` pluss fem worker-verb, og bakgrunnsworkere gjør redigeringene. Se [Styr bakgrunnsworkere](/nb-NO/handbok/slik-gjor-du/styr-bakgrunnsworkere/).
-
-Workere overlever aldri modusen — å gå ut av den dreper hver eneste en.
+**Utsending. Bare innebygd harness.** Gjør økten om til en **regissør**: dens egne verktøy nedgraderes til `read` pluss fem worker-verb, og bakgrunnsworkere gjør redigeringene. Se [Styr bakgrunnsworkere](/nb-NO/handbok/slik-gjor-du/styr-bakgrunnsworkere/).
 
 ---
 
@@ -63,19 +55,17 @@ Workere overlever aldri modusen — å gå ut av den dreper hver eneste en.
 
 ### `/compact`
 
-**Lokal → server.** Folder eldre historikk inn i et forankret sammendrag og fortsetter på den komprimerte konteksten. Ingen argument rettet mot modellen: kommandoen reiser aldri som en melding, og komprimeringspasset tar ikke imot noe fokusvink.
+**Lokal → server.** Folder eldre historikk inn i et forankret sammendrag og fortsetter på den komprimerte konteksten. Tar ingen argumenter. Mens en agent fortsatt jobber, avvises kommandoen med «En agent jobber fortsatt. Komprimer når svaret er ferdig.»
 
 ### `/shake [target]`
 
 **Lokal → server.** Fjerner tungt innhold **uten** å oppsummere: ingen modellkall, hvert ord beholdt, bare massen ingen ville lest på nytt, blir tømt.
 
 | Mål           | Fjerner |
-| ------------- | ------- |
+| ------------- | --------------------------------- |
 | `tool_output` | Eldre verktøyresultater uten hendelser (standard) |
 | `images`      | Gamle skjermbilder, med teksten deres beholdt |
 | `all`         | Begge |
-
-Dette er nødutgangen for «konteksten min er tjukk, men jeg vil ikke ha et sammendrag».
 
 ### `/context [agent]`
 
@@ -84,26 +74,13 @@ fane: hvert segment og hver del av kontekstvinduet dens — systemprompt, skills
 kontekstfiler, verktøyskjemaer, historikk og bilder — med hva hver del koster og
 det ordrette innholdet bak.
 
-Fanen er nøklet på paret (område, agent), så å kjøre den to ganger flytter fokus
-tilbake til én fane i stedet for å stable kopier av den samme oversikten.
-
-I et område med **mer enn én agent** åpner en bar `/context` vinduet som
-kontekstmåleren i toppteksten leser — den agenten som sist jobbet her, altså den
-hvis melding ligger nederst i transkriptet — og fanen merkes
-`Kontekst · <name>` så det står hvem sin den er. Oppgi en annen for å bytte: `/context qa` (`@` er valgfritt). Et navn
-du skriver, løses eksakt, aldri tilnærmet: to agenter har to forskjellige vinduer, så et
-nesten-treff som åpnet det andre, ville vært et svar som så plausibelt ut på et
-spørsmål du ikke stilte.
-
-Den samme utforskeren ligger bak kontekstmåler-brikken i toppteksten til området, som
-følger den samme agenten — kommandoen og brikken kan aldri være uenige om
-hva «konteksten» betyr her.
+I et område med **mer enn én agent** åpner `/context` uten navn vinduet som kontekstmåleren i toppteksten leser — den agenten som sist jobbet her, altså den hvis melding ligger nederst i transkriptet — og fanen merkes `Context · <name>`, så det står hvem sin den er. Oppgi en annen for å bytte: `/context qa` (`@` er valgfritt). Et navn du skriver, må stemme eksakt.
 
 ---
 
 ## Spørre om samtalen
 
-Disse bruker ett modellkall og **endrer aldri samtalen**. Agentens neste virkelige tur ser nøyaktig det den ville sett uansett, og det er hele verdien av å spørre.
+Disse bruker ett modellkall og **endrer aldri samtalen**.
 
 ### `/handoff [focus]`
 
@@ -112,10 +89,6 @@ Disse bruker ett modellkall og **endrer aldri samtalen**. Agentens neste virkeli
 ### `/btw <question>`
 
 **Sidekall.** Svarer på et spørsmål om arbeidet så langt uten å legge spørsmålet eller svaret til i transkriptet.
-
-:::note[To kommandoer, én implementasjon]
-Begge har samme form — ta samtalen som den står, still ett spørsmål om den, og lagre ingen av sidene. Implementert én gang så de ikke kan gli fra hverandre til to forskjellige oppfatninger av «konteksten så langt».
-:::
 
 ---
 
@@ -131,7 +104,7 @@ Begge har samme form — ta samtalen som den står, still ett spørsmål om den,
 
 ### `/dump`
 
-**Lokal.** Kopierer transkriptet til utklippstavlen som markdown, med verktøykall i sammenleggbare blokker. Resonnering er bevisst utelatt: et transkript limt inn i en feilrapport leses av et menneske.
+**Lokal.** Kopierer transkriptet til utklippstavlen som markdown, med verktøykall i sammenleggbare blokker. Resonnering er utelatt.
 
 ---
 
@@ -143,27 +116,30 @@ Begge har samme form — ta samtalen som den står, still ett spørsmål om den,
 
 ### `/skill:<name> [args]`
 
-**Utsending.** Bruker en installert skill. Skills lever under sitt eget `skill:`-prefiks, så de deler ikke navnerom med de innebygde — uten det ville en skill som heter `plan` vært permanent utilgjengelig.
+**Utsending. Bare innebygd harness.** Bruker en installert ferdighet.
 
 ### `/<your-command> [args]`
 
-**Utsending.** Enhver markdown-fil under `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` eller `.opencode/commands` i repoet. En nestet `foo/bar.md` kan også nås som `foo:bar`.
+**Utsending. Bare innebygd harness.** Enhver markdown-fil under `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` eller `.opencode/commands` i repoet. En nestet `foo/bar.md` kan også nås som `foo:bar`.
 
-Malbehandling: `$1`, `$@`, `$@[start:length]` og `$ARGUMENTS`. Frontmatter kan sette `description` (autofullføring i skrivefeltet). `allowed-tools` og `model` leses fra filen, men en brukerkommando setter foreløpig bare inn argumentene i innholdet — de endrer ikke kjøringens modell eller verktøyflate.
-
-En skill nås bare som `/skill:<name>`, så en kommando brukeren selv har skrevet, kolliderer aldri med en.
+Maler: `$1`, `$@`, `$@[start:length]` og `$ARGUMENTS`; uten plassholder legges argumentene til på slutten av innholdet. Kommandoens innhold erstatter meldingen din; frontmatter som `allowed-tools` eller `model` endrer ikke kjøringens modell eller verktøyflate. Repo-kommandoer vises ikke i skriveboksens autofullføring.
 
 ---
 
 ## Magiske nøkkelord
 
-Ikke kommandoer. Et frittstående ord med bare små bokstaver hvor som helst i en prompt fester en skjult instruks til den turen.
+Ikke kommandoer. På det innebygde harnesset fester et frittstående ord med små bokstaver hvor som helst i en prompt en skjult instruks til den turen.
 
 | Ord           | Effekt |
-| ------------- | ------ |
+| ------------- | ------------------------------------------------------------------ |
 | `ultrathink`  | Maksimal resonneringsinnsats for turen |
 | `orchestrate` | Deleger uavhengig arbeid parallelt og verifiser hver fase |
 
-Matcheren er bevisst streng på ordgrenser. `orchestrate,` matcher; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` og `orchestrate()` gjør det ikke, og inngjerdede kodeblokker, innebygde kodespenn og XML-seksjoner maskeres bort først. Uten det ville det å lime inn en stakksporing endre hvordan agenten oppfører seg.
+`orchestrate,` matcher; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` og `orchestrate()` gjør det ikke, og ord inne i inngjerdede kodeblokker, innebygd kode og XML-seksjoner ignoreres.
 
----
+## Se også
+
+- [Chat med en agent](/nb-NO/handbok/slik-gjor-du/chat-med-agent/)
+- [Bruk planmodus](/nb-NO/handbok/slik-gjor-du/planmodus/)
+- [Forfølg et mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/)
+- [Samtalehistorikk](/nb-NO/handbok/konsepter/samtalehistorikk/)

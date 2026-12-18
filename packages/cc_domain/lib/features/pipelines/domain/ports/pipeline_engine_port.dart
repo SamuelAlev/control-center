@@ -28,7 +28,7 @@ Set<String> pipelineArmedByOf(Map<String, dynamic>? payload) {
 /// implementation, breaking the circular dependency between the engine and the
 /// body registry.
 abstract interface class PipelineEnginePort {
-  /// Starts a pipeline run for the given [templateId].
+  /// Starts a pipeline run for the given [pipelineId].
   ///
   /// [requestedByUserId] is the member the run acts for: agents it
   /// dispatches are bounded by that member's forge access. It is recorded
@@ -37,7 +37,7 @@ abstract interface class PipelineEnginePort {
   /// inherits its parent's. Null means nobody asked (a schedule, a webhook):
   /// the workspace's accountable human bounds the run.
   Future<PipelineRun?> start(
-    String templateId, {
+    String pipelineId, {
     required String workspaceId,
     String? triggerEventType,
     Map<String, dynamic>? triggerPayload,

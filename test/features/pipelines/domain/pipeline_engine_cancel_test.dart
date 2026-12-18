@@ -4,12 +4,13 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_body_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_engine.dart';
 import 'package:cc_domain/features/pipelines/domain/services/step_process_registry.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import '../../../fakes/fake_agent_run_log_repository.dart';
 
 /// In-memory run store covering only the reads/writes [PipelineEngine.cancel]
@@ -70,7 +71,7 @@ class _FakeRunRepo implements PipelineRunRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _FakeTemplateRepo implements PipelineTemplateRepository {
+class _FakePipelineRepo implements PipelineRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -85,7 +86,7 @@ void main() {
     registry = StepProcessRegistry();
     engine = PipelineEngine(
       bodies: PipelineBodyRegistry(),
-      templates: _FakeTemplateRepo(),
+      pipelines: _FakePipelineRepo(),
       repository: runRepo,
       agentRunLogRepository: FakeAgentRunLogRepository(),
       stepProcessRegistry: registry,
@@ -97,7 +98,7 @@ void main() {
       'stop agent) and flips the run + step rows to cancelled', () async {
     runRepo.runs['run-1'] = PipelineRun(
       id: 'run-1',
-      templateId: 'tpl',
+      pipelineId: 'tpl',
       workspaceId: 'w',
       status: PipelineRunStatus.running,
       startedAt: DateTime(2026),
@@ -126,7 +127,7 @@ void main() {
   test('cancel() is a no-op when there is no registered callback', () async {
     runRepo.runs['run-1'] = PipelineRun(
       id: 'run-1',
-      templateId: 'tpl',
+      pipelineId: 'tpl',
       workspaceId: 'w',
       status: PipelineRunStatus.running,
       startedAt: DateTime(2026),
@@ -152,7 +153,7 @@ void main() {
       final bus = DomainEventBus();
       final engineWithBus = PipelineEngine(
         bodies: PipelineBodyRegistry(),
-        templates: _FakeTemplateRepo(),
+        pipelines: _FakePipelineRepo(),
         repository: runRepo,
         agentRunLogRepository: FakeAgentRunLogRepository(),
         stepProcessRegistry: registry,
@@ -163,7 +164,7 @@ void main() {
 
       runRepo.runs['run-1'] = PipelineRun(
         id: 'run-1',
-        templateId: 'meeting_summary',
+        pipelineId: 'meeting_summary',
         workspaceId: 'w',
         status: PipelineRunStatus.running,
         startedAt: DateTime(2026),
@@ -174,7 +175,7 @@ void main() {
 
       expect(events, hasLength(1));
       expect(events.single.pipelineRunId, 'run-1');
-      expect(events.single.templateId, 'meeting_summary');
+      expect(events.single.pipelineId, 'meeting_summary');
 
       await sub.cancel();
     },
@@ -186,7 +187,7 @@ void main() {
       final bus = DomainEventBus();
       final engineWithBus = PipelineEngine(
         bodies: PipelineBodyRegistry(),
-        templates: _FakeTemplateRepo(),
+        pipelines: _FakePipelineRepo(),
         repository: runRepo,
         agentRunLogRepository: FakeAgentRunLogRepository(),
         stepProcessRegistry: registry,
@@ -197,7 +198,7 @@ void main() {
 
       runRepo.runs['run-1'] = PipelineRun(
         id: 'run-1',
-        templateId: 'meeting_summary',
+        pipelineId: 'meeting_summary',
         workspaceId: 'w',
         status: PipelineRunStatus.completed,
         startedAt: DateTime(2026),
@@ -218,7 +219,7 @@ void main() {
     void seedParallelRun() {
       runRepo.runs['run-1'] = PipelineRun(
         id: 'run-1',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'w',
         status: PipelineRunStatus.running,
         startedAt: DateTime(2026),

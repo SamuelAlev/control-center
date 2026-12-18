@@ -4,7 +4,7 @@
 # and extracting workspaceGitHub/identity overlay ops to extraOps.
 # Lowered 2026-09-22 to current line counts so the ratchet keeps its floor.
 # Raised 2026-09-22 to current line counts after the files grew past the previous floor.
-# Raised 2026-09-28: demo seeding and template seeds grew past the floor;
+# Raised 2026-09-28: demo seeding and pipeline seeds grew past the floor;
 # remote_rpc_catalog lowered by extracting the backup ops pack to extraOps.
 # Raised 2026-10-07: space-branch PR matching and code-server window ops grew
 # the server files; codeServer.openFile/closeFile moved to catalog/code_server_file_ops.dart.
@@ -213,17 +213,17 @@
 # page and split their GraphQL batches adaptively on a 5xx or timeout and
 # chunk the profile search; cc_server_runtime.dart
 # (+139), remote_rpc_catalog.dart (+72), cached_pr_review_repository.dart (+23),
-# builtin_template_seeds.dart (+9), catalog_wire.dart (+8) and dtos.dart (+6)
+# builtin_pipeline_seeds.dart (+9), catalog_wire.dart (+8) and dtos.dart (+6)
 # Raised 2026-11-30 (mode per conversation): remote_rpc_catalog.dart (+15)
 # gains conversation.setMode and the mode of conversation.create in place of
 # messaging.setSpaceMode; messaging_service.dart (+12) sets a stream it reuses
-# to the caller's mode; builtin_template_seeds.dart (+5) names the state key of
+# to the caller's mode; builtin_pipeline_seeds.dart (+5) names the state key of
 # a run room's mode; demo_seeder.dart (+5) states each seeded conversation's
 # mode; cc_server_runtime.dart (+2).
 # grew with them.
 # Raised 2026-12-02 to current line counts after e6a1efe10: the PR review
-# template gained its index, context, verify and notify steps
-# (builtin_template_seeds.dart +115), and the catalog, runtime, dispatch and
+# pipeline gained its index, context, verify and notify steps
+# (builtin_pipeline_seeds.dart +115), and the catalog, runtime, dispatch and
 # messaging files grew with the same commit. New entries for
 # dispatch_session_harness.dart, dao_messaging_repository.dart,
 # github_clients.dart and cc_menu.dart, which it pushed past the budget.
@@ -235,7 +235,7 @@
 # 2904 at HEAD; folder seeding moved to demo/demo_space_folder_seed.dart).
 # Dropped dao_messaging_repository.dart: the activity fold moved to
 # space_activity_fold.dart and the file is under the budget again.
-# Raised 2026-12-08 (AI review audit): builtin_template_seeds.dart (to 2929:
+# Raised 2026-12-08 (AI review audit): builtin_pipeline_seeds.dart (to 2929:
 # the pr_review seed gains the collect-findings step and the verifier's brief,
 # which names the three outcomes and what makes a finding not hold) and
 # cc_server_runtime.dart (+27: wires the open-findings ledger, the incomplete
@@ -278,7 +278,7 @@
 # client; an older Connect service answers as a validation error),
 # cc_server_runtime.dart +26 (+24 builds the bot review verdicts and its
 # approval guard, +2 hands the code-index and skill-scan run reporters the
-# template repository, so their runs pin the graph the run page draws).
+# pipeline repository, so their runs pin the graph the run page draws).
 # Lowered remote_rpc_catalog.dart by 2, which the same commit shrank.
 # Raised 2026-12-12 by 26: dispatch_session_claude_cli.dart reads an MCP
 # server still connecting at session start as connecting, not failed, and
@@ -288,7 +288,7 @@
 # catalog/pipeline_run_history_ops.dart; cc_server_runtime.dart (+1) hands it
 # the pipeline run repository.
 # Lowered 2026-12-14 (review agent rework): the pr_review seed moved out of
-# builtin_template_seeds.dart into its part file pr_review_template_seed.dart
+# builtin_pipeline_seeds.dart into its part file pr_review_pipeline_seed.dart
 # (2929 -> 2382). Raised with it: dispatch_session.dart (+16) keeps a review
 # run from taking instructions and skills from the checkout it reviews, and
 # cc_server_runtime.dart (+34) wires the review coverage step, the dismissed
@@ -313,30 +313,63 @@
 # Raised 2026-12-15 (shell PATH, 261f4b99e): dispatch_session.dart (+1)
 # imports the host search path; cc_server_runtime.dart (+6) adopts the owner's
 # shell PATH at boot, before anything is looked up or started.
-packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart  2382
-packages/cc_domain/lib/src/dtos/dtos.dart  3372
+# Changed 2026-12-17 (a comment's private attachment loads by the pre-signed
+# URL in its HTML): dtos.dart lowered by 185, the review, inline comment and
+# conversation comment DTOs are the part dtos/pr_comment_dtos.dart;
+# catalog_wire.dart +3 sends each one's body_html.
+# Changed 2026-12-17 (agents operating Control Center): remote_rpc_catalog.dart
+# lowered by 194, the space, conversation, run and pipeline handlers call the
+# services the agent tools share (spaces/, pipelines/); cc_server_runtime.dart
+# +172 builds those services and registers the 42 tools; rig_service.dart +180
+# (open with a budget policy, park, resume, exec, file transfer);
+# cdp_client.dart +160 (network log, cookies, downloads, dialogs, emulation);
+# dispatch_session_harness.dart +15 hands the guard the tool's own card text.
+# Changed 2026-12-17 (Source Control menu): repo_ide_data_service.dart lowered
+# by 146, sync's fetch, integration and push moved to the part
+# repo_ide_git_actions.dart beside the menu's other git actions;
+# remote_rpc_catalog.dart +11 and cc_server_runtime.dart +1 hand the IDE data
+# service to the op pack catalog/worktree_git_ops.dart.
+# Lowered 2026-12-17 (index_code analysis gate): the index_code seed moved out
+# of builtin_pipeline_seeds.dart into its part file
+# index_code_pipeline_seed.dart (2382 -> 2231). Lowered again 2026-12-18 (if
+# nodes in the built-in pipelines): the meeting_summary seed moved to its part
+# file meeting_summary_pipeline_seed.dart (2231 -> 2047).
+# Changed 2026-12-18 (required run inputs): remote_rpc_catalog.dart +1 and
+# cc_server_runtime.dart +1 hand the pipeline repository to
+# PipelineRunControlService, which refuses a start by hand that leaves a
+# required input out; builtin_pipeline_seeds.dart lowered by 1 (an input key
+# nothing sends is gone).
+# Raised 2026-12-18 (a comment hidden on GitHub folds to one line): the new
+# query and the enrichment are their own files; github_graphql_client.dart +16
+# asks the two existing queries for the hidden state and declares the new one
+# (a real method, so a test can stub it), github_forge_pr_client.dart
+# +14 and gitlab_forge_pr_client.dart +8 answer the new port method,
+# cached_pr_review_repository.dart +3 calls the enrichment and
+# catalog_wire.dart +3 sends each reason.
+packages/cc_domain/lib/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart  2046
+packages/cc_domain/lib/src/dtos/dtos.dart  3187
 packages/cc_infra/lib/src/chat/chat_bridge_service.dart  1601
 packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2298
 packages/cc_infra/lib/src/dispatch/dispatch_session_claude_cli.dart  1668
-packages/cc_infra/lib/src/dispatch/dispatch_session_harness.dart  1603
+packages/cc_infra/lib/src/dispatch/dispatch_session_harness.dart  1618
 packages/cc_infra/lib/src/messaging/messaging_service.dart  1767
-packages/cc_infra/lib/src/network/github/github_forge_pr_client.dart  1849
-packages/cc_infra/lib/src/network/github_graphql_client.dart  2739
+packages/cc_infra/lib/src/network/github/github_forge_pr_client.dart  1863
+packages/cc_infra/lib/src/network/github_graphql_client.dart  2755
 packages/cc_infra/lib/src/network/github_pr_client.dart  2344
-packages/cc_infra/lib/src/network/gitlab/gitlab_forge_pr_client.dart  1890
-packages/cc_infra/lib/src/rigs/cdp_client.dart  2495
+packages/cc_infra/lib/src/network/gitlab/gitlab_forge_pr_client.dart  1898
+packages/cc_infra/lib/src/rigs/cdp_client.dart  2655
 packages/cc_infra/lib/src/rigs/qemu_enclosure_backend.dart  1795
-packages/cc_infra/lib/src/rigs/rig_service.dart  2298
+packages/cc_infra/lib/src/rigs/rig_service.dart  2478
 packages/cc_infra/lib/src/rigs/smolvm_enclosure_backend.dart  2035
 packages/cc_infra/lib/src/sandboxing/claude_stream_json.dart  1585
 packages/cc_persistence/lib/repositories/dao_messaging_repository.dart  1502
-packages/cc_server_core/lib/src/cached_pr_review_repository.dart  2908
-packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2934
-packages/cc_server_core/lib/src/cc_server_runtime.dart  8807
+packages/cc_server_core/lib/src/cached_pr_review_repository.dart  2911
+packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2940
+packages/cc_server_core/lib/src/cc_server_runtime.dart  8981
 packages/cc_server_core/lib/src/demo/demo_seeder.dart  2900
 packages/cc_server_core/lib/src/forge/github_clients.dart  1590
 packages/cc_server_core/lib/src/local_rpc_server.dart  2554
 packages/cc_server_core/lib/src/pr_review/open_pr_polling_service.dart  2426
-packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14768
-packages/cc_server_core/lib/src/repo_ide_data_service.dart  2439
+packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14582
+packages/cc_server_core/lib/src/repo_ide_data_service.dart  2293
 packages/cc_ui/lib/src/components/cc_menu.dart  1718

@@ -2,29 +2,12 @@
 title: Installera och hantera skills
 description: Installera och uppdatera arbetsytans skills genom scangrinden och jämför sedan sparade revisioner med budgeterade skillutvärderingar.
 slug: sv-SE/handbok/how-to-guider/hantera-skills
-sourceHash: 09e63b389de7b11987195a8554c734f244899f03
+sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
 ---
 
-Den här guiden visar hur du fyller en arbetsyta med skills från GitHub: lägg
-till ett repo som källa, installera de skills du vill ha från det och håll dem
-uppdaterade över tid. Du kan också utvärdera en sparad revision mot en matchad
-baslinje innan du avgör om du behåller den.
+Färdigheter finns under **Inställningar → Arbetsyta → Färdigheter**, på två flikar: **Installerad** (arbetsytans färdigheter, inklusive en redigerare för **Ny färdighet**) och **Källor** (GitHub-repon att installera från). Färdigheter du installerar tillhör bara den här arbetsytan.
 
-Det viktiga att känna till innan du börjar: **ett källrepo är inte pålitligt.**
-Dess namn, beskrivning och antal stjärnor skrivs av den som äger det. Varje
-installation passerar antivirusskanningens grind innan något når disken eller en
-agentprompt. Det utslaget är en insläppskontroll, inte ett bevis på att en skill
-är säker eller användbar. Läs
-[avsnittet om skills i agentmodellen](/sv-SE/handbok/koncept/agentmodell/) för
-installationsmodellen och [Utvärderingar och kvalitet](/sv-SE/handbok/koncept/utvarderingar-och-kvalitet/)
-för hur beteendebelägg skiljer sig från en skanning.
-
-Skills finns under **Inställningar → Arbetsyta → Färdigheter**
-(`/workspaces/<id>/settings/workspace/skills`). De är arbetsytespecifika: de
-skills du installerar här tillhör bara den här arbetsytan. Sidan har två
-flikar: **Installerade** (lokala skills, inklusive en redigerare för **Ny
-färdighet**) och **Källor** (GitHub-kataloger). Båda skrivningarna passerar
-samma scangrind.
+Ett källrepo är inte pålitligt: dess namn, beskrivning och antal stjärnor skrivs av den som äger det. Varje installation och varje sparning passerar antivirusskanningen innan något når disken eller en agentprompt. En godkänd skanning är en insläppskontroll, inte ett bevis på att en färdighet är säker eller användbar. Se [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/#skills).
 
 ## Lägg till ett skill-repo
 
@@ -34,91 +17,32 @@ samma scangrind.
 3. Klistra in en URL till ett GitHub-repo, till exempel
    `https://github.com/anthropics/skills`, och bekräfta.
 
-Servern kontrollerar att repot finns och är synligt med dess
-inloggningsuppgifter och lägger sedan till det i den vänstra listen. Det finns
-ingen kurerad butik i mitten: vilket GitHub-repo som helst fungerar, vilket
-också innebär att det är du som får bedöma anseendet — ett antal stjärnor är
-ett belägg, aldrig en garanti.
-
-Ett repos skills är de kataloger som innehåller en `SKILL.md` (upp till tre
-nivåer djupt, plus Claude-pluginmarknadsplatsens layout
-`plugins/<plugin>/skills/<skill>`, med beroende- och vendor-träd överhoppade).
-Om rutnätet senare säger att repot inte har några skills är det precis vad det
-betyder: ingen katalog i det följer skillkonventionen.
-
-## Granska en skill innan du installerar
-
-Välj ett repo i listen; dess skills visas som ett rutnät till höger, med ett
-filterfält ovanför som begränsar katalogen efter namn, beskrivning eller slug.
-Klicka på ett kort för att öppna detaljvyn. Den visar tre saker:
-
-- **README**, renderad som markdown — skillkatalogens `README.md`, eller
-  brödtexten i `SKILL.md` när det inte finns någon README.
-- **Skanningens förhandsvisning** — utslaget (`pass`, `warn` eller
-  `quarantine`), de förmågor som skillens innehåll deklarerar (kör skal,
-  skriver filer, nätverksåtkomst…) och varje fynd som skannern registrerade.
-- **Filantalet** — en installation skriver hela skillens katalog, inte bara
-  dess `SKILL.md`.
-
-Förhandsvisningen skannar exakt de byte som en installation skulle skriva, så
-utslaget du ser är det utslag installationen får; inget omprövas bakom din
-rygg.
+Ett repos färdigheter är de kataloger som innehåller en `SKILL.md`. Om repot inte visar några färdigheter finns det ingen katalog i det som följer den konventionen.
 
 ## Installera en skill
 
-1. Öppna skillens detaljvy.
-2. Läs skanningsutslaget. Vid ett `warn`- eller `pass`-utslag trycker du på
-   **Installera**.
-3. Vid ett `quarantine`-utslag är installera inaktiverat tills du markerar
-   **Jag förstår risken – installera ändå**. Den åsidosättningen registreras,
-   den antas inte.
+1. Välj repot i listan och klicka på en färdighets kort. Detaljvyn visar dess README, **Skanningsutslag** (**Godkänd**, **Varning** eller **I karantän**) med de förmågor och fynd som ligger bakom det, och hur många filer den skriver.
+2. Tryck på **Installera**.
+3. För en färdighet som **I karantän** förblir installera inaktiverat tills du markerar **Jag förstår risken – installera ändå**. Den åsidosättningen registreras.
 
-Installationen skriver skillens katalog till arbetsytan, registrerar en pin i
-`skills-lock.json` (källrepo, sökväg, commiten den kom från och en
-innehållshash), och skillen blir tillgänglig för agenter i arbetsytan. Ett kort
-märkt **Namnet används** betyder att en annan skill redan äger det namnet
-lokalt — avinstallera den först.
+Förhandsgranskningen skannar exakt de filer en installation skulle skriva, så utslaget du ser är utslaget installationen får. Installationen fäster färdigheten vid commiten den kom från i `skills-lock.json`. Ett kort märkt **Namnet används** betyder att en annan färdighet redan äger namnet lokalt; avinstallera den först.
 
 ## Uppdatera skills över tid
 
-Kort för installerade skills bär märken: **Installerad**, eller **Uppdatering
-tillgänglig** när repot har flyttat sig förbi commiten du pinnade. Öppna
-detaljvyn och tryck på **Uppdatera** för att hämta om vid den nya commiten. En
-uppdatering passerar samma scangrind som en installation — en skill vars nya
-version hamnar i karantän avvisas och versionen du hade ligger kvar. Den gamla
-versionens hash behålls som referens för återställning i låset.
+Ett kort visar **Uppdatering tillgänglig** när repot har gått förbi commiten du fäst. Öppna detaljvyn och tryck på **Uppdatera**. En uppdatering passerar samma skanning; en ny version som hamnar i karantän avvisas och versionen du hade ligger kvar.
 
 ## Utvärdera en skill
 
 1. Öppna **Inställningar → Arbetsyta → Färdigheter**, välj den installerade
    skillen och spara eventuella ändringar. Under **Utvärdering av färdighet**,
    kontrollera pakethashen.
-2. Välj **Starta utvärdering**. Välj en **Uppgiftsmängd** som matchar skillens
-   syfte och en **Adapter**. Den inbyggda harnessen använder en konfigurerad
-   leverantör och en verktygskompetent modell. **Claude Code** använder det
-   förvalda hanterade Claude-kontot och en konkret modellidentifierare; logga in
-   under **Inställningar → Server → Modellleverantörer → Claude Code-konton** först. Det lånar inte serveroperatörens
-   personliga inloggning.
+2. Välj **Starta utvärdering**. Välj en **Uppgiftsmängd** som matchar färdighetens syfte och en **Adapter**: **Inbyggd harness** använder en konfigurerad leverantör och en verktygskapabel modell; **Claude CLI** använder det förvalda hanterade Claude-kontot (logga först in under **Inställningar → Server → Modellleverantörer → Claude Code-konton**) och en konkret modellidentifierare.
 3. Välj en **Jämförelse** i tabellen nedan.
 4. Ställ in **Upprepningar per uppgift** (1–20) och **Budget (US-cent)**. Till
    exempel betyder `100` 1 US-dollar. Välj **Starta utvärdering** för att
    godkänna betalt leverantörsarbete.
 5. Följ kampanjen under **Observability → Kvalitet**, eller gå tillbaka via
    **Öppna kvalitet** i skillpanelen.
-
-För Claude Code- och Codex OAuth-prenumerationer är budgeten en **tröskel för
-stopp av API-ekvivalent användning**, inte en faktureringsgräns och inte ett mått
-på prenumerationskvot. `100` medger en tröskel på 1 US-dollar: ett anrop i
-flykten kan överskrida den, men inga nya anrop startar när den rapporterade
-användningen når den. Okänd användning stoppar också vidare anrop. En liten
-budget kan lämna jämförelsen ofullständig; den lovar inte att den valda
-uppgiftsmängden slutförs.
-
-Leverantörer med API-nycklar behåller konservativa reservationer per anrop
-utifrån dokumenterade tokenbegränsningar och priser. De kan avvisa `100` innan
-något spenderas om ett säkert reserverat anrop behöver mer. Felet anger den
-valda modellen och minimireservationen; välj en billigare modell eller öka den
-budgeten.
 
 | Jämförelse | Vad den svarar på |
 | --- | --- |
@@ -131,54 +55,23 @@ budgeten.
 Utvärdera en revision innan du ersätter den om du vill använda den som baslinje;
 godtycklig Git-historik importeras inte.
 
-Osparade ändringar, en otillgänglig hash och skrivskyddat demoläge inaktiverar
-start. Servern kontrollerar också åtkomst till arbetsyta och repo,
-skanningskarantän, åtgärdspolicy, modellstöd, prissättning och
-exekveringsinhägnad. Lös en misslyckad kontroll i stället för att kringgå den.
-Leverantörens och modellens identitet registreras, men ett fjärralias för en
-modell fryser inte leverantörens underliggande vikter.
+Med ett Claude- eller Codex-abonnemang är budgeten en stoppgräns på användning motsvarande API-priser, inte en fakturagräns: ett anrop som pågår kan överskrida den, men därefter startar inga fler anrop. En liten budget kan göra jämförelsen ofullständig. Leverantörer med API-nyckel reserverar varje anrops kostnad i förväg och kan vägra starta när ett anrop behöver mer än budgeten; felmeddelandet anger modellen och minimum. Välj en billigare modell eller höj budgeten.
 
-### Granska, avbryt och exportera
+Osparade ändringar, en otillgänglig hash och skrivskyddat demoläge inaktiverar start. Servern kontrollerar också åtkomst till arbetsytan och repot, skanningskarantän, åtgärdspolicy, modellstöd, prissättning och exekveringsinneslutning. Lös en misslyckad kontroll i stället för att kringgå den.
 
-Läs täckning och utgifter tillsammans med utfall och regressioner per uppgift.
-Öppna enskilda försök för att granska observerade skillinläsningar,
-verktygshändelser, fel och verifierarbevis. **Ofullständiga**, **inaktuella** och
-**inte entydiga** resultat är inte rekommendationer att införa en revision. En
-rapports hash identifierar det fångade paketet, inte nödvändigtvis det paket som
-är installerat nu.
+### Läs, avbryt och exportera
 
-Använd **Avbryt körning** för köat eller aktivt arbete. Slutförda försök förblir
-synliga; en avbrytning återbetalar inte redan utfört leverantörsarbete.
-**Kopiera maskerad JSON** kopierar en avgränsad bevisexport till urklipp, inte
-ett fullständigt återuppspelningspaket för privata källor. Se
-[Utvärderingar och kvalitet](/sv-SE/handbok/koncept/utvarderingar-och-kvalitet/)
-för bevis- och plattformsgränser.
+Partiella, inaktuella och obeslutade resultat (**Inget beslut (för lite underlag)**) är inga rekommendationer att anta en revision. Öppna enskilda försök för att se färdighetsinläsningar, verktygshändelser, fel och verifieringsunderlag. **Avbryt körning** stoppar köat eller pågående arbete; slutförda försök finns kvar och förbrukad användning återbetalas inte. **Kopiera maskerad JSON** kopierar ett avgränsat underlagsexport. Se [Utvärderingar och kvalitet](/sv-SE/handbok/koncept/utvarderingar-och-kvalitet/) för hur du läser underlaget.
 
 ### Omvärdera efter uppdateringar
 
-Automatisk betald omvärdering är **avstängd som standard**. När du har utvärderat
-den aktuella revisionen väljer du en kampanj under **Konfiguration av
-uppdateringspolicy** och väljer **Aktivera uppdateringsutvärderingar**. Att
-ändra denna policy kräver behörighet som arbetsytsadministratör. Den valda
-kampanjen tillhandahåller uppgiftsmängd, adapter, leverantör/modell, jämförelse,
-upprepningar och budget.
-
-Efterföljande godkända innehållsändringar schemalägger budgeterat arbete;
-oförändrade hashvärden avdubbleringas. **Inaktivera uppdateringsutvärderingar**
-förhindrar framtida automatiska insläpp. Använd **Avbryt körning** för en redan
-godkänd kampanj. Historiska rapporter förblir kopplade till sina ursprungliga
-pakethashar; omvärdering publicerar, aktiverar eller skriver inte om en skill.
+Betald omutvärdering är **avslagen som standard**. Efter att ha utvärderat den aktuella revisionen väljer en arbetsytans admin en kampanj under **Konfiguration av uppdateringspolicy** och slår på **Uppdateringsutvärderingar**. Varje senare ändring av innehållet startar sedan en körning med budget och kampanjens inställningar. Att stänga av det stoppar framtida körningar; **Avbryt körning** stoppar en som redan startat.
 
 ## Avinstallera en skill, ta bort ett repo
 
-**Avinstallera** (i en installerad skills detaljvy, eller ta bort i fliken
-Installerade) tar bort skillens katalog och dess pin i låsfilen tillsammans —
-en avinstallerad skill lämnar inget kvar.
+**Avinstallera** (i en installerad färdighets detaljvy, eller ta bort i fliken Installerade) tar bort färdighetens katalog och dess fästpunkt i låsfilen tillsammans.
 
-**Att ta bort ett repo** från listen tar bara bort katalogen: skills du
-installerade från det förblir installerade och uppdateras fortfarande, eftersom
-en pin registrerar repot vid namn i stället för via en referens till
-källposten. Lägg tillbaka repot om du vill bläddra i det igen.
+**Att ta bort ett repo** från listan tar bara bort katalogen: färdigheter du installerade från det förblir installerade och uppdateras fortfarande.
 
 ## Anropa en skill
 
@@ -190,21 +83,9 @@ slash-kommandon (`/plan`, `/goal`, `/loop`, `/compact`):
 - `/skill:<repo>:<name>` — en skill som levereras av ett repo som är utcheckat
   i den här ytan
 
-`/skill:plan` är det som når en skill som heter
-`plan`; `/plan` är alltid det inbyggda.
-
 ## Reposcopade skills
 
-Ett utcheckat repo kan leverera egna skills, i `.agents/skills/`,
-`.agent/skills/`, `.claude/skills/`, `.opencode/skills/` eller `skills/`. De
-installeras **inte** via den här sidan. En agent bär bara skills från det repo
-den för närvarande arbetar i; de byts ut när den flyttar. Skrivfältet är inte
-avgränsat på det sättet: `/skill:<repo>:<name>` når vilket repo som helst i
-ytan.
-
-Repo-skills genomgår samma fail-closed-scan (`pass` / `warn` / `quarantine`)
-innan deras frontmatter når en prompt. `warn` släpps in; `quarantine` hålls
-tillbaka, och den vägen har ingen operatörsöverstyrning.
+Ett utcheckat repo kan leverera egna färdigheter i `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` eller `skills/`. De installeras **inte** via den här sidan. En agent bär bara färdigheterna från det repo den för närvarande arbetar i; de byts ut när den flyttar. Repofärdigheter passerar samma skanning; en som är i karantän hålls kvar, utan någon åsidosättning.
 
 Se [Reposcopade skills](/sv-SE/handbok/koncept/agentmodell/#reposcopade-skills) och
 [Slash-kommandon](/sv-SE/handbok/referens/slash-kommandon/).
@@ -213,6 +94,7 @@ Se [Reposcopade skills](/sv-SE/handbok/koncept/agentmodell/#reposcopade-skills) 
 
 - [Chatta med en agent](/sv-SE/handbok/how-to-guider/chatta-med-agent/)
 - [Skapa och konfigurera en agent](/sv-SE/handbok/how-to-guider/skapa-agent/)
+- [Hantera arbetsytans minne](/sv-SE/handbok/how-to-guider/hantera-minne/): färdighetsändringar som agenter föreslår
 
 ## Relaterade koncept
 

@@ -1,3 +1,4 @@
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_input.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
@@ -6,13 +7,12 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_defin
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_trigger.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_server_core/src/demo/demo_world.dart';
 
-/// Demo-only template id. Not a product built-in: the seeder upserts it after
-/// the built-in prune, and [kDemoPipelineTemplateIds] keeps the prune from
+/// Demo-only pipeline id. Not a product built-in: the seeder upserts it after
+/// the built-in prune, and [kDemoPipelineIds] keeps the prune from
 /// deleting it on the next pass.
-const String kDemoReleaseChecksTemplateId = 'release_checks';
+const String kDemoReleaseChecksPipelineId = 'release_checks';
 
 /// Shell steps and a file gate, so a demo run has something other than agent
 /// prompts to open: the script that ran, and the transcript it printed.
@@ -20,7 +20,7 @@ const String kDemoReleaseChecksTemplateId = 'release_checks';
 /// Fictional. Nothing here executes — pipeline execution is refused on the
 /// demo host. The graph exists so the run page has nodes whose input and
 /// output are worth reading.
-PipelineDefinition demoReleaseChecksTemplate(String workspaceId) {
+PipelineDefinition demoReleaseChecksPipeline(String workspaceId) {
   const fetchId = 'fetch';
   const testsId = 'run_tests';
   const analyzeId = 'analyze';
@@ -54,7 +54,7 @@ PipelineDefinition demoReleaseChecksTemplate(String workspaceId) {
       'echo "evalkit/budget.py is not in this checkout"';
 
   return PipelineDefinition(
-    templateId: kDemoReleaseChecksTemplateId,
+    pipelineId: kDemoReleaseChecksPipelineId,
     workspaceId: workspaceId,
     name: 'Release checks',
     description:
@@ -220,7 +220,7 @@ class DemoPipelineRunFixture {
   /// Creates a seeded run.
   const DemoPipelineRunFixture({
     required this.runId,
-    required this.templateId,
+    required this.pipelineId,
     required this.startedAgo,
     required this.status,
     required this.costMicros,
@@ -236,8 +236,8 @@ class DemoPipelineRunFixture {
   /// globally, and a bare id collides across the visitor pool.
   final String runId;
 
-  /// Template this run is an instance of.
-  final String templateId;
+  /// Pipeline this run is an instance of.
+  final String pipelineId;
 
   /// How long before seed time the run started.
   final Duration startedAgo;
@@ -280,7 +280,7 @@ class DemoPipelineStepFixture {
     this.error,
   });
 
-  /// Step id on the template. Must be a node the canvas actually draws.
+  /// Step id on the pipeline. Must be a node the canvas actually draws.
   final String stepId;
 
   /// Status the node and the waterfall paint.
@@ -313,7 +313,7 @@ DemoPipelineRunFixture _prReview88() {
   };
   return DemoPipelineRunFixture(
     runId: 'demo-pipeline-run-2',
-    templateId: 'pr_review',
+    pipelineId: 'pr_review',
     startedAgo: const Duration(hours: 26),
     status: PipelineRunStatus.completed,
     costMicros: 90000,
@@ -466,7 +466,7 @@ DemoPipelineRunFixture _prReview380() {
   };
   return DemoPipelineRunFixture(
     runId: 'demo-pipeline-run-3',
-    templateId: 'pr_review',
+    pipelineId: 'pr_review',
     startedAgo: const Duration(days: 5),
     status: PipelineRunStatus.completed,
     costMicros: 40000,
@@ -613,7 +613,7 @@ DemoPipelineRunFixture _ticketHx129Failed() {
       'that needs a person who asked for it.';
   return DemoPipelineRunFixture(
     runId: 'demo-pipeline-run-1',
-    templateId: 'ticket_to_pr',
+    pipelineId: 'ticket_to_pr',
     startedAgo: const Duration(hours: 49),
     status: PipelineRunStatus.failed,
     error: pushError,
@@ -660,6 +660,7 @@ DemoPipelineRunFixture _ticketHx129Failed() {
             'agent/HX-129 as a1c4e90. Tests for the silent-failure path are '
             'in test_export.py.',
       ),
+      ..._noOpenPr(ticket: ticket, startSec: 121),
       _openPr(
         ticket: ticket,
         startSec: 122,
@@ -706,7 +707,7 @@ DemoPipelineRunFixture _ticketHx131() {
   };
   return DemoPipelineRunFixture(
     runId: 'demo-pipeline-run-4',
-    templateId: 'ticket_to_pr',
+    pipelineId: 'ticket_to_pr',
     startedAgo: const Duration(days: 6),
     status: PipelineRunStatus.completed,
     costMicros: 110000,
@@ -753,6 +754,7 @@ DemoPipelineRunFixture _ticketHx131() {
             'pins 00:00:04 before the boundary and expects both records. '
             'Committed on agent/HX-131.',
       ),
+      ..._noOpenPr(ticket: ticket, startSec: 103),
       _openPr(
         ticket: ticket,
         startSec: 104,
@@ -807,7 +809,7 @@ DemoPipelineRunFixture _releaseChecksPassed() {
   };
   return DemoPipelineRunFixture(
     runId: 'demo-pipeline-run-5',
-    templateId: kDemoReleaseChecksTemplateId,
+    pipelineId: kDemoReleaseChecksPipelineId,
     startedAgo: const Duration(hours: 3),
     status: PipelineRunStatus.completed,
     costMicros: 0,
@@ -889,7 +891,7 @@ DemoPipelineRunFixture _releaseChecksFailed() {
       'test_window_across_utc_midnight';
   return DemoPipelineRunFixture(
     runId: 'demo-pipeline-run-6',
-    templateId: kDemoReleaseChecksTemplateId,
+    pipelineId: kDemoReleaseChecksPipelineId,
     startedAgo: const Duration(hours: 18),
     status: PipelineRunStatus.failed,
     error: testError,
@@ -961,7 +963,7 @@ DemoPipelineRunFixture _releaseChecksNoBudgetFile() {
   };
   return DemoPipelineRunFixture(
     runId: 'demo-pipeline-run-7',
-    templateId: kDemoReleaseChecksTemplateId,
+    pipelineId: kDemoReleaseChecksPipelineId,
     startedAgo: const Duration(days: 8),
     status: PipelineRunStatus.completed,
     costMicros: 0,
@@ -1236,6 +1238,38 @@ DemoPipelineStepFixture _review({
     output: {key: findings},
   );
 }
+
+/// The `ticket_to_pr` look for an open pull request, finding none, and the
+/// gate that therefore lets `open_pr` run.
+List<DemoPipelineStepFixture> _noOpenPr({
+  required String ticket,
+  required int startSec,
+}) => [
+  _bash(
+    stepId: 'find_pr',
+    startSec: startSec,
+    durationSec: 1,
+    outputKey: 'pr_number',
+    script:
+        'set -euo pipefail\n'
+        'gh pr list --repo "$kDemoRepoFullName" --head "agent/$ticket" '
+        "--state open --json number --jq '.[0].number // empty' || true",
+    inputs: {'repo_full_name': kDemoRepoFullName, 'ticket_id': ticket},
+    stdout: '',
+    stderr: 'no pull requests match your search in $kDemoRepoFullName',
+  ),
+  DemoPipelineStepFixture(
+    stepId: 'if_no_pr',
+    status: PipelineStepStatus.completed,
+    startSec: startSec + 1,
+    input: const {
+      'bodyKey': BuiltInBodyKeys.condition,
+      'inputs': {'pr_number': ''},
+      'predicate': {'type': 'comparison', 'left': 'pr_number', 'op': 'empty'},
+    },
+    output: const {'route': 'true', '__route__if_no_pr': 'true'},
+  ),
+];
 
 /// The `ticket_to_pr` coder step that pushes `agent/<ticket>` through the run
 /// gateway and opens the draft PR with `open_pull_request`.

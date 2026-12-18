@@ -2,14 +2,11 @@
 title: Kết nối máy chủ từ xa
 description: Trỏ ứng dụng máy tính hoặc máy khách web tới một cc_server đang chạy ở nơi khác và chuyển đổi giữa các máy chủ mà không cần khởi động lại.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-tu-xa
-sourceHash: 89f3745faa7bf8228d8df77a07a9f3742d4c3df2
+sourceHash: 51d48768dd7bdf6bff72954edd3033c02f4651a9
 ---
 
-Mọi máy khách đều là một lớp dựng giao diện trên một `cc_server` sở hữu dữ liệu.
-Ứng dụng máy tính có thể chạy một máy chủ ngay bên trong chính nó; ứng dụng web tại
-[app.usectrl.dev](https://app.usectrl.dev) thì không, vì một tab trình duyệt không
-thể làm máy chủ. Dù theo cách nào, hướng dẫn này giúp trỏ một máy khách tới một máy
-chủ đang chạy ở nơi khác — một chiếc máy nhỏ, một VM trên đám mây, một máy chủ build.
+Trỏ ứng dụng máy tính hoặc ứng dụng web tới một `cc_server` đang chạy ở nơi khác: một máy nhỏ,
+một VM trên đám mây, hoặc một máy chủ build.
 
 ## Điều kiện tiên quyết
 
@@ -18,24 +15,10 @@ chủ đang chạy ở nơi khác — một chiếc máy nhỏ, một VM trên �
 
 ### Đảm bảo có thể truy cập tới máy chủ
 
-Một máy chủ cục bộ không cần gì cả: `ws://localhost:9030/rpc` hoạt động từ cả ứng
-dụng máy tính lẫn trình duyệt, vì trình duyệt coi loopback là một origin đáng tin cậy.
+Một máy chủ cục bộ không cần gì cả: `ws://localhost:9030/rpc` hoạt động từ cả ứng dụng máy tính lẫn trình duyệt.
 
-Một máy chủ trên máy khác thì khác. `app.usectrl.dev` được phục vụ qua HTTPS, nên
-trình duyệt chỉ mở một socket `wss://` với chứng chỉ mà nó đã tin cậy — và bản thân
-`cc_server` cũng từ chối bind một địa chỉ không phải loopback nếu không có TLS ngay
-từ đầu. Hãy cấp cho nó một trong những thứ sau:
-
-- một chứng chỉ trực tiếp, với `--tls-cert` và `--tls-key`
-- một reverse proxy kết thúc TLS ở phía trước, với máy chủ được khởi động `--insecure` (dữ liệu thuần giữa proxy và máy chủ tại trình lắng nghe bên ngoài, chỉ trên mạng tin cậy; điều này không tắt phiên máy khách đã mã hóa bắt buộc)
-- một tunnel hoặc VPN cung cấp chứng chỉ — Tailscale, cloudflared, hoặc tương tự. **Cài đặt → Máy chủ → Kết nối & trạng thái** có tùy chọn tunnel tích hợp sẵn dưới mục **Chia sẻ máy chủ này**.
-
-Hai thiết lập phía máy chủ rất dễ bị bỏ sót. Khi đứng sau proxy, NAT hoặc tunnel,
-hãy đặt `--public-url` thành địa chỉ mà máy khách thực sự nên gọi tới — nó mặc định
-lấy theo bind cục bộ, nên nếu thiếu, máy khách sẽ thử nhầm máy chủ. Và nếu bạn tự
-lưu trữ bản dựng web của riêng mình, hãy thêm origin của nó vào `--allowed-origins`,
-vốn mặc định chỉ có `https://app.usectrl.dev`; loopback và các máy khách native luôn
-được cho phép.
+Một máy chủ trên máy khác phải truy cập được qua `wss://` với một chứng chỉ mà trình duyệt tin cậy: chứng chỉ của chính nó, một proxy kết thúc TLS hoặc một đường hầm.
+Khi đặt sau proxy, NAT hoặc đường hầm, máy chủ cũng cần đặt `--public-url` thành địa chỉ bạn kết nối tới. Xem [Khởi động máy chủ](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/#khởi-động-máy-chủ).
 
 ## Kết nối ứng dụng máy tính
 
@@ -53,74 +36,31 @@ Trên một ứng dụng máy tính đã chạy máy chủ của riêng nó:
 2. Nhấp vào **Thêm máy chủ**. Nhập URL máy chủ (`wss://host:9030/rpc`) cùng mã mời hoặc, trong **Dùng khóa ghép nối**, id thiết bị và khóa ghép nối. Nút ở cuối trường URL sẽ dò tìm các phiên bản `cc_server` trên LAN hoặc tailnet của bạn.
 3. Nhấp vào **Kết nối**, rồi **Chuyển** trên hàng của máy chủ mới.
 
-Việc chuyển đổi diễn ra ngay lập tức: ứng dụng dựng lại quanh phiên mới ngay tại
-chỗ, không cần khởi động lại. Nếu kết nối thất bại, bạn vẫn ở máy chủ hiện tại và
-thấy lỗi. Hàng của máy chủ bạn đang dùng không có thao tác **Chuyển**; máy chủ cục
-bộ là hàng đầu tiên, được gắn nhãn **Chạy trong ứng dụng này**.
+Việc chuyển đổi diễn ra ngay lập tức: ứng dụng dựng lại quanh phiên mới ngay tại chỗ, không cần khởi động lại. Nếu kết nối thất bại, bạn vẫn ở máy chủ hiện tại và thấy lỗi. Máy chủ cục bộ là hàng đầu tiên, được gắn nhãn **Chạy trong ứng dụng này**.
 
-Sau khi chuyển, ứng dụng máy tính không còn sở hữu cơ sở dữ liệu nào. Mọi màn hình
-đều đọc và ghi qua máy chủ từ xa trên một phiên WebSocket đã ký và mã hóa đầu-cuối;
-sự bảo vệ tương tự cũng áp dụng trên loopback và qua relay.
+Bảng nổi **Hoạt động của máy chủ** hiển thị tiến trình kết nối và giữ một bước thất bại ở đó, cùng với **Chi tiết kỹ thuật** của bước đó.
 
 ## Kết nối máy khách web
 
-Bản dựng web luôn ở chế độ từ xa.
-
 1. Mở [app.usectrl.dev](https://app.usectrl.dev), hoặc bản sao bản dựng web của riêng bạn.
 2. Nhấp vào **Kết nối tới máy chủ** rồi nhập URL máy chủ, cùng với mã mời hoặc, trong **Dùng khóa ghép nối**, id thiết bị và khóa ghép nối. **Dán liên kết ghép nối** thì nhận liên kết mời hoặc liên kết ghép nối.
-3. Nhấp vào **Kết nối**. Máy khách gọi tới máy chủ và dựng đúng giao diện mà ứng dụng máy tính dựng.
+3. Nhấp **Kết nối**.
 
-Nếu URL có chứa một deep link ghép nối, hộp thoại kết nối sẽ mở ra với các trường đã được điền sẵn, để bạn có thể kiểm tra máy chủ trước khi nhấp vào **Kết nối**. Khóa ghép nối
-nằm trong **fragment** của URL, thứ mà trình duyệt không gửi tới máy chủ lưu trữ
-trang. Hãy coi liên kết như một bí mật và tin cậy trang phục vụ máy khách web:
-fragment không bảo vệ khỏi mã độc hại của trang.
-
-:::note[Nội dung đa phương tiện, trình soạn thảo và bảo mật]
-Nội dung đa phương tiện (ảnh đại diện, ảnh bảng tin, ảnh chụp màn hình PR), các lần
-truyền bản sao lưu và lưu lượng của trình soạn thảo nhúng đều dùng đường hầm tài
-nguyên đã mã hóa, không phải các tuyến HTTP công khai đọc được. Trình soạn thảo
-trên trình duyệt đáng tin cậy chạy trên chính origin của ứng dụng web; Service Worker
-của nó chuyển các yêu cầu qua phiên đã mã hóa và đã xác thực tới phần phụ trợ
-code-server trên `cc_server`. Hãy lưu trữ máy khách web qua HTTPS hoặc loopback bảo
-mật để Service Worker khả dụng. Máy khách gốc dùng một mặt tiền loopback giới hạn
-theo năng lực.
-
-Chỉ chủ sở hữu máy chủ mới mở được trình soạn thảo code-server nhúng: nó chạy trên
-máy chủ với tư cách người dùng riêng của máy chủ. Một phiên thuộc về thiết bị và
-người đã mở nó. Phiên này mở với Workspace Trust của VS Code được bật, nên VS Code
-hỏi trước khi tin cậy một thư mục, và với các tác vụ tự động tắt. Những người khác
-giữ trình soạn thảo một tệp tích hợp và các chế độ xem tệp.
-:::
-
-### Những gì trình duyệt không làm
-
-Máy khách web đọc và ghi trên cùng máy chủ như ứng dụng máy tính, nhưng một vài bề
-mặt cần một cửa sổ native hoặc chính các thiết bị của máy:
-
-- không có thông báo nổi của hệ điều hành, âm thanh thông báo, hay dải banner nền (trung tâm thông báo trong ứng dụng vẫn hoạt động)
-- không có dò tìm máy chủ trên LAN hay tailnet trong hộp thoại **Thêm máy chủ**
-- không có trình đọc bài viết trong ứng dụng — các bài trên bảng tin mở trong tab mới
-- không chạy lại được bản tóm tắt cuộc họp và không hủy được bản tóm tắt đang xử lý
-
-Hai thứ hoạt động khác đi chứ không phải biến mất. Việc **ghi âm** cuộc họp hoạt
-động trong trình duyệt, thu micrô của bạn cùng một bản chia sẻ màn hình có kèm track
-âm thanh. Nút mang tên trình soạn thảo của bạn (chẳng hạn **Mở trong VS Code**) yêu cầu máy
-chủ khởi chạy trình soạn thảo trên màn hình của _máy chủ_, nên nó chỉ được cung cấp
-cho chủ sở hữu máy chủ, và nút này tự ẩn khi gặp một máy không giao diện không cài
-trình soạn thảo nào.
+Nếu một liên kết ghép nối đã mở trang, hộp thoại kết nối sẽ mở ra với các trường đã được điền sẵn, để bạn kiểm tra máy chủ trước khi nhấp **Kết nối**. Hãy coi liên kết như một bí mật: nó mang khóa ghép nối.
 
 ## Khắc phục sự cố
 
-- **Kết nối bị quá thời gian chờ**: máy chủ phải tiếp cận được từ máy khách. Hãy kiểm tra bind (`--bind any`), rằng cổng đang mở và rằng `--public-url` nêu đúng địa chỉ mà máy khách thực sự có thể gọi tới. Trên mạng internet công khai, TLS là bắt buộc — một bind không phải loopback ở dạng thuần sẽ bị từ chối khi khởi động, trừ khi máy chủ được khởi động với `--insecure` phía sau một proxy.
+- **Kết nối bị quá thời gian chờ**: kiểm tra bind (`--bind any`), rằng cổng đang mở và rằng `--public-url` nêu đúng địa chỉ mà máy khách thực sự có thể kết nối tới.
 - **Trình duyệt từ chối kết nối nhưng máy khách native vẫn hoạt động**: origin của trình duyệt không nằm trong danh sách `--allowed-origins` của máy chủ. Mặc định chỉ cho phép `https://app.usectrl.dev` (cùng loopback).
-- **Danh tính máy chủ đã thay đổi**: máy khách từ chối một dấu vân tay khác với ghim đã lưu. Hãy xác minh danh tính máy chủ qua một kênh ngoài và ghép nối lại qua một kênh tin cậy; đừng bỏ qua cảnh báo hay chuyển sang một máy khách cũ hơn hoặc bản rõ.
-- **Khóa ghép nối bị từ chối**: chạy lại `cc_server pair` trên máy chủ để xoay khóa của thiết bị đó, rồi nhập khóa mới. Một thiết bị đã bị thu hồi sẽ thấy thông tin xác thực của mình biến mất và bị từ chối truy cập; việc thu hồi cắt một phiên đang hoạt động trong vài giây.
-- **Sai không gian làm việc**: không gian làm việc là một phần của URL (`/workspaces/:workspaceId/…`) và đi kèm mọi lời gọi, nên việc chuyển không gian làm việc trong một máy khách chỉ thay đổi góc nhìn của riêng bạn. Bạn chỉ có thể truy cập những không gian làm việc mà mình là thành viên — bất cứ thứ gì khác đều bị từ chối với "Not a member of this workspace". Xem [Không gian làm việc và cô lập](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/).
+- **Cổng máy chủ đã được dùng**: một `cc_server` khác, thường là máy chủ cục bộ của ứng dụng máy tính, đang giữ cổng. Hãy dừng nó hoặc khởi động máy chủ trên một `--port` khác.
+- **Danh tính máy chủ đã thay đổi**: máy khách từ chối một dấu vân tay khác với ghim đã lưu. Hãy xác minh danh tính máy chủ qua một kênh ngoài và ghép nối lại qua một kênh tin cậy.
+- **Khóa ghép nối bị từ chối**: chạy lại `cc_server pair` trên máy chủ để xoay khóa của thiết bị đó, rồi nhập khóa mới. Thông tin xác thực của một thiết bị đã bị thu hồi sẽ ngừng hoạt động ngay lập tức.
+- **"Không phải thành viên của không gian làm việc này"**: bạn chỉ có thể truy cập các không gian làm việc mà bạn là thành viên. Hãy nhờ quản trị viên không gian làm việc mời bạn. Xem [Không gian làm việc và cách cô lập](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/).
 
 ## Hướng dẫn liên quan
 
 - [Chạy máy chủ không giao diện](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/)
-- [Ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/): con đường qua relay điện thoại
+- [Ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/)
 
 ## Khái niệm liên quan
 

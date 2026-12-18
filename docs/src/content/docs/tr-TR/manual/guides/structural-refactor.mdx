@@ -2,16 +2,12 @@
 title: Kodu yapısal olarak yeniden düzenleme
 description: Bir ajanın kodu metne göre değil şekle göre bulup yeniden yazmasını sağlayın ve değişiklik yere inmeden önce onu inceleyin.
 slug: tr-TR/kilavuz/nasil-yapilir/yapisal-yeniden-duzenleme
-sourceHash: 8cc7571ce28b592247a814fe3603f4776347d3e4
+sourceHash: cae1e5df3741e4a75eb52a4b8679307fc27cc1af
 ---
 
-Bu kılavuz, bir ajanın yapısal arama ve yeniden yazmayı kullanarak geniş ve mekanik bir değişikliği — bir codemod, toplu bir API geçişi, kurtulmak istediğiniz bir deseni — nasıl yapacağını gösterir; değişiklik, herhangi bir şey yazılmadan önce incelenmek üzere sahnelenir.
+Bu, geniş kapsamlı mekanik bir değişiklik için kullanın: bir codemod, toplu bir API geçişi ya da ortadan kalkmasını istediğiniz bir desen. `ast_grep` kodu **şekle** göre eşleştirir. `ast_edit` onu yeniden yazar. `resolve` ise işler ya da atar.
 
-`ast_grep` kodu **şekle** göre eşleştirir. `ast_edit` onu yeniden yazar. `resolve` ise işler ya da atar.
-
-## Başlamadan önce
-
-Yapısal araçlar, kod grafiğinin ayrıştırdığı dilleri kapsar: Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB ve Ada. Bunların tree-sitter gramerlerinin hazırlanmış olması gerekir; gönderilen bir derlemede bu her zaman böyledir — eksik bir gramer, aramayı bozmak yerine sunucuyu durdurur.
+Yapısal araçlar, [kod grafiğinin](/tr-TR/kilavuz/nasil-yapilir/kod-arama/#başlamadan-önce) ayrıştırdığı dilleri kapsar.
 
 ## Önce şekli bulun
 
@@ -25,25 +21,15 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 Çıktı, her yer için `file:line` bilgisi ve eşleşen kaynak metnidir.
 
-### Desen söz dizimi size ne kazandırır
-
 | Belirteç  | Eşleştirdiği                                |
-| --------- | ------------------------------------------- |
+| ---------- | ------------------------------------------ |
 | `$NAME`   | Yakalanan herhangi bir tek düğüm            |
 | `$$$NAME` | Herhangi bir kardeş dizisi — argümanlar, deyimler |
 | `$_`      | Her şey, adsız yakalanır                    |
 
-Önemli olan şu: **yinelenen bir `$NAME` aynı metni yakalamak zorundadır**.
+Tekrarlanan bir `$NAME`, aynı metni yakalamak zorundadır; bu nedenle yukarıdaki desen `if (a != null) b.dispose()` ifadesini **bulamaz**. Dizelerin ve yorumların içindeki kod hiçbir zaman eşleşmez.
 
-```
-if ($X != null) $X.dispose()
-```
-
-test ettiği şeyi dispose eden bir koruma koşuluyla eşleşir. `if (a != null) b.dispose()` ile eşleşmez — ki bu genellikle aradığınız hatanın ta kendisidir. Hiçbir metinsel arama bunu ifade edemez.
-
-:::note[Bir dize ya da yorum içinde eşleşemez]
-Desen, dosyayla aynı gramerle ayrıştırılır; dolayısıyla bir doküman yorumunda ya da bir dize sabitinde yazılmış `dispose(x)` bir çağrı değildir ve eşleşmez. Bunun için `grep` yerine buna başvurmanızın tek nedeni budur.
-:::
+Eşleşmelerin bazıları aynı şekle sahip farklı bir yapıysa, deseni karmaşıklaştırmak yerine `path` değerini kastettiğiniz yapıyı içeren dizinle sınırlayın.
 
 ### Desen hiçbir şey bulamadığında
 
@@ -64,66 +50,27 @@ ast_edit(
 )
 ```
 
-Sonuç bir **öneridir**:
-
-```
-(proposed) ast_edit: if ($X != null) $X.dispose() → $X?.dispose()
-12 replacements in 4 files:
-  lib/features/a/x.dart (3)
-  lib/features/b/y.dart (5)
-  …
-Nothing has been written. Call resolve with edit_id "edit_1" and action
-"accept" to apply it, or "discard" to drop it.
-```
-
-Henüz diskte hiçbir şey yok. Listeyi okuyun, aramanın bildirdiği birkaç yeri denetleyin, ardından:
+Sonuç bir **öneri**dir: değiştirme sayısını, dosyaları ve bir `edit_id` değerini içerir. Henüz diskte hiçbir şey yoktur. Listeyi okuyun, aramanın bildirdiği birkaç yeri denetleyin, ardından:
 
 ```
 resolve(edit_id: "edit_1", action: "accept")
 ```
 
-ya da
+ya da onu atmak için `action: "discard"` kullanın.
 
-```
-resolve(edit_id: "edit_1", action: "discard")
-```
-
-:::caution[İşleme ya hep ya hiç mantığıyla yapılır]
-Her dosya, değişiklik sahnelendiğinde yakalanan içerikle karşılaştırılır. Bunlardan herhangi biri değiştiyse — ajan onu elle düzenlediyse, bir biçimlendirici çalıştıysa, bir tanılama geçişi onu yeniden yazdıysa — **tüm** değişiklik reddedilir ve atılır. Kısmen uygulanmış bir yapısal yeniden yazma, geride ne eski ne de yeni şekle göre derlenen bir ağaç bırakır.
-
-Aracı güncel dosyalara karşı yeniden çalıştırın; bayat kimliği yeniden denemeyin.
+:::caution[Commit ya hep ya hiç uygulanır]
+Düzenleme hazırlandıktan sonra herhangi bir dosya değiştiyse (elle yapılan bir düzenleme, bir biçimlendirici, bir tanılama taraması), **tüm** değişiklik reddedilir ve atılır. Aracı güncel dosyalara karşı yeniden çalıştırın; eski kimliği yeniden denemeyin.
 :::
 
 ## Çalışmanızı derleyiciyle denetleyin
 
-Bunu yapısal olarak yapmanın amacı, geniş olmasıdır. Akla yatkın görünen bir yeniden yazmanın bir türü bozduğu yer tam da geniş değişikliklerdir. İşledikten sonra tanılama isteyin:
+Çözümlemeden sonra tanılama isteyin:
 
 ```
 lsp(action: "diagnostics", file: "*")
 ```
 
 `file: "*"`, dosya başına bir sorgu yerine projenin kendi denetleyicisini (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`) çalıştırır — kırk dosyaya dokunan bir değişiklikten sonra sorulacak doğru soru biçimi budur.
-
-## Uygulamalı örnek: bir çağrıyı yeni biçimine geçirme
-
-Diyelim ki `log(msg, level)`, `log(level: level, message: msg)` biçimine geçiyor.
-
-```
-ast_grep(pattern: "log($MSG, $LEVEL)", language: "dart")
-```
-
-Eşleşmelere bakın. Bazıları *başka* bir iki argümanlı `log` ise, farkı desende ifade etmeye çalışmak yerine `path` değerini kastettiğiniz `log`'un bulunduğu dizinle sınırlayarak deseni daraltın.
-
-```
-ast_edit(
-  pattern: "log($MSG, $LEVEL)",
-  rewrite: "log(level: $LEVEL, message: $MSG)",
-  path: "lib/features/telemetry",
-  language: "dart",
-)
-```
-
-Ardından `resolve`, sonra `lsp(action: "diagnostics", file: "*")`.
 
 ## Ne zaman başka bir şey kullanmalı
 
@@ -134,8 +81,11 @@ Ardından `resolve`, sonra `lsp(action: "diagnostics", file: "*")`.
 | "Bunu değiştirirsem ne bozulur?"          | [Kod grafiği](/tr-TR/kilavuz/nasil-yapilir/kod-arama/) |
 | Gramerlerin kapsamadığı bir dil           | `search` artı `edit`                 |
 
-## İlgili
+## İlgili kılavuzlar
+
+- [Kod grafiğiyle kod arama](/tr-TR/kilavuz/nasil-yapilir/kod-arama/) — sembol ve etki tarafı
+
+## İlgili kavramlar
 
 - [Kod zekâsı](/tr-TR/kilavuz/kavramlar/kod-zekasi/) — yapısal eşleştirme neden fazladan adımları olan bir regex değildir
 - [Yerleşik ajan araçları](/tr-TR/kilavuz/referans/ajan-araclari/) — tam argüman listesi
-- [Kod grafiğiyle kod arama](/tr-TR/kilavuz/nasil-yapilir/kod-arama/) — sembol ve etki tarafı

@@ -2,22 +2,14 @@
 title: Modus
 description: Mengapa perbualan, bukan ejen, yang membawa modus; apakah yang dijamin oleh setiap empat modus; dan di mana jaminan itu bersifat struktur dan bukan sekadar gesaan.
 slug: ms-MY/manual-pengguna/konsep/modus
-sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
+sourceHash: d22bc646fcc1266dd9a70197341bddf391e0b7a9
 ---
 
 ## Apa itu modus
 
-Modus ialah sifat bagi **perbualan**, disimpan sebagai satu lajur pada baris perbualan. Perbualan-perbualan dalam sesebuah ruang berkongsi worktree ruang itu tetapi boleh berada dalam modus yang berbeza: perbualan semakan bagi sesuatu pull request kekal baca sahaja, manakala perbualan yang membetulkan penemuannya boleh menyunting, melakukan commit dan push. Benang bermula dalam modus perbualan yang menjadi asalnya, dan fork mengekalkan modus sumbernya. Ejen yang sama boleh berada dalam modus berbeza dalam perbualan berbeza pada masa yang sama, dan menukar modus sesuatu perbualan mengubah apa yang berlaku pada giliran seterusnya tanpa menyentuh ejen itu atau perbualan-perbualan di sebelahnya.
+Mod ialah sifat **perbualan**. Perbualan bagi sesuatu ruang berkongsi worktree-nya dan boleh berada dalam mod yang berbeza: perbualan semakan bagi sesuatu pull request kekal baca sahaja, manakala perbualan yang membetulkan penemuannya boleh menyunting, melakukan komit dan menolak.
 
-Terdapat tepat empat: `chat`, `review`, `plan`, `orchestrate`. Enum itu sendiri tidak membawa sebarang polisi. Segala yang dijamin oleh sesuatu modus diisytiharkan sekali sahaja, dalam satu **profil keupayaan**, yang menjadi sumber unjuran setiap lapisan penguatkuasaan:
-
-1. **Permukaan alat** — alat mana yang wujud sama sekali dalam modus itu, dinyatakan sebagai peringkat kelulusan maksimum, satu senarai kebenaran, satu senarai larangan dan satu set kelas kesan yang ditolak.
-2. **Kata kerja output yang diperlukan** — apa yang mesti dipanggil oleh larian untuk dianggap telah menyampaikan sesuatu.
-3. **Kelas kesan yang ditolak** — apa yang ditolak terus oleh pengawal tindakan.
-4. **Postur worktree** — sama ada worktree boleh ditulis. Ini dikuatkuasakan dengan mengeluarkan alat mutasi daripada permukaan, dan itulah yang menjadikannya bertahan pada setiap hos. Apabila hos mempunyai kotak pasir OS, postur yang sama turut mengukir peraturan tulis sistem fail — modus baca sahaja melekapkan worktree sebagai baca sahaja — tetapi itu salinan kedua jaminan tersebut, bukan yang melakukan kerja sebenar.
-5. **Blok gesaan sistem** — prakata keupayaan yang _dijana_ daripada senarai alat sebenar yang disediakan, serta panduan yang ditulis tangan.
-
-Setiap lapisan penguatkuasaan memproyeksikan dirinya daripada satu profil itu, jadi permukaan alat, pengawal, postur worktree dan gesaan tidak boleh bercanggah.
+Terdapat tepat empat: `chat`, `review`, `plan`, `orchestrate`.
 
 ## Empat modus
 
@@ -25,63 +17,41 @@ Setiap lapisan penguatkuasaan memproyeksikan dirinya daripada satu profil itu, j
 
 Modus lalai dan satu-satunya modus tanpa kekangan tambahan: permukaan alat penuh hingga peringkat pelaksanaan, worktree boleh tulis, tiada kelas kesan yang ditolak dan tiada kontrak penyiapan. Gunakannya untuk pelaksanaan, pembetulan pepijat, soalan tentang pangkalan kod dan apa-apa sahaja yang ad hoc.
 
-Perhatikan label: dalam komposer modus dipaparkan sebagai **"Ejen"**, bukan "Sembang".
-
 ### Pelan — baca sahaja, satu serahan
 
 Modus pelan menjadikan worktree baca sahaja dan mengeluarkan alat tulis daripada permukaan sepenuhnya, jadi sekatan itu bersifat struktur dan bukan sekadar arahan. Ejen membaca, mencari dan meneliti lalu menyampaikan tepat satu perkara: panggilan `submit_plan` yang membawa graf kebergantungan bertaip — satu matlamat serta nod dengan kunci, tajuk, perihalan dan kunci nod yang menjadi kebergantungan setiap nod.
 
-Pelan itu dipaparkan sebagai baris padat dalam perbualan dan membuka Plan Studio dalam tab di sisinya. Meluluskannya menyusun graf itu menjadi satu orkestrasi, menjalankan kerja yang dijana dan menukar perbualan pengarangan kembali ke modus ejen.
-
-Jika larian modus pelan tamat tanpa pernah memanggil `submit_plan`, gelung itu terlebih dahulu menyuntik satu dorongan yang menyatakan pelan itu tidak wujud sehingga panggilan tersebut berjaya. Dorongan itu secara jelas membenarkan jalan keluar yang jujur, "tiada pelan diperlukan di sini", kerana modus pelan ialah tetapan perbualan dan soalan biasa yang diajukan di dalamnya tidak sepatutnya memaksa pelan palsu.
-
-:::note[Kontrak yang tidak dipenuhi bukan larian yang gagal]
-Larian yang tamat tanpa pelannya tetap direkodkan dengan status `completed` — proses itu keluar dengan bersih. Kebenarannya terbawa pada keaktifan larian (`empty`), keluarga ralat (`silentRun`) dan ringkasan yang menamakan apa yang tidak dihasilkan. Lihat [Kitaran hayat penghantaran ejen](/ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran/).
-:::
-
-Terdapat satu lagi jalan keluar yang berasingan: `exit_plan_mode`. Ia pintu kelulusan keras, bukan kata kerja output — ejen yang memanggilnya dan bukan `submit_plan` belum menyampaikan apa-apa. Panggilan pertama membuka kelulusan `plan_exit` yang berkekalan dan memulangkan `pending`, dan perbualan itu kekal baca sahaja; panggilan berulang kekal `pending` dan tidak membuka pintu kedua. Hanya selepas kelulusan itu diberikan, panggilan seterusnya menukar perbualan itu ke sembang. Penolakan membolehkan ejen membuka permintaan baharu untuk pelan yang disemak semula.
-
-Untuk keluar sendiri daripada modus pelan, tukar menu lungsur komposer (atau Shift+Tab). `exit_plan_mode` diputuskan oleh larian ejen dengan alat MCP `decide_approval`. Baris "kelulusan ejen" dalam peti masuk ialah perkara lain: gesaan pengesahan bagi setiap giliran daripada ejen yang sedang berjalan.
-
 ### Semakan — baca sahaja, tiada kontrak
 
-Modus semakan adalah untuk semakan PR. Ia menjadikan worktree baca sahaja, mengehadkan permukaan alat di bawah peringkat pelaksanaan dan mengenakan senarai kebenaran terpilih bagi alat semakan, penetikan dan komunikasi. Ruang yang dibuka untuk sesuatu pull request bermula dengan perbualan kekal ruang itu dalam modus semakan, dan perbualan pengulas juga dibuka dalam modus itu. Perbualan yang mengubah pull request (membetulkan penemuan, menyelesaikan konflik cantuman) dibuka dalam sembang.
+Mod semakan ialah untuk semakan PR. Ruang yang dibuka untuk sesuatu pull request bermula dengan perbualan tetap dalam mod semakan, dan perbualan pengulas turut dibuka dalam mod ini.
 
-Output ejen ialah penemuan berstruktur — **nod semakan** — dan, apabila semakan dimuktamadkan, satu **keputusan**. Sesuatu nod membawa jenis (`bug`, `suggestion`, `recommendation`, `question`, atau `ticket`), keutamaan daripada P0 (menyekat keluaran) hingga P3 (bagus jika ada), keyakinan yang dinilai sendiri, sauh pilihan (fail serta julat baris; nota seluruh repositori tiada sauh) dan status kitaran hayat yang bergerak daripada `open` ke `consensusReady` sebaik sahaja seorang rakan — bukan sekali-kali pengarang — mengesahkannya. Penemuan yang keutamaan atau keyakinannya hilang atau di luar julat digugurkan pada sempadan bacaan dan tidak mencemarkan keputusan.
-
-Keputusan itu ialah ship, hold, atau block dan ia hanya pernah menjadi _lebih_ teruk akibat keputusan setiap paksi yang dilipat ke dalamnya: paksi bergerbang yang gagal memaksa `block` dan paksi bergerbang yang tidak dapat dijalankan memaksa sekurang-kurangnya `hold`. Ketiadaan bukti tidak pernah meluluskan sesuatu gerbang.
-
-Tidak seperti pelan dan orkestrasi, semakan **tidak membawa kontrak penyiapan**. Penemuan terkumpul melalui `add_review_node` dan diterbitkan oleh `finalize_review`, dan kedua-duanya boleh dipanggil sifar kali secara sah — ejen pipeline yang berjalan dalam modus semakan mungkin berada di sana untuk melengkapkan tiket.
+Output ejen ialah penemuan berstruktur dan, apabila semakan dimuktamadkan, satu keputusan; lihat [Semakan AI](/ms-MY/manual-pengguna/konsep/semakan-ai/).
 
 ### Orkestrasi — baca sahaja, mencadangkan pasukan
 
-Modus orkestrasi menukar satu matlamat menjadi pelan seluruh pasukan. Seperti modus pelan, ia baca sahaja dan tidak boleh menulis fail; di atas permukaan penyelidikan, ia mempunyai satu kata kerja istimewa, `propose_orchestration`, yang mengeluarkan cadangan berstruktur: peranan, pokok sub-tiket, langkah sintesis dan belanjawan. Gesaan itu hanya menamakan alat yang ada pada permukaan, jadi model tidak membazirkan giliran untuk menceritakan pengambilan pekerja atau kerja tiket yang tidak dapat dipanggilnya.
+Modus orkestrasi menukar satu matlamat menjadi pelan seluruh pasukan. Seperti modus pelan, ia baca sahaja dan tidak boleh menulis fail; di atas permukaan penyelidikan, ia mempunyai satu kata kerja istimewa, `propose_orchestration`, yang mengeluarkan cadangan berstruktur: peranan, pokok sub-tiket, langkah sintesis dan belanjawan.
 
-Tiada apa-apa dalam cadangan itu dilaksanakan sehingga anda meluluskannya. Setelah diluluskan, satu proses pematerialan deterministik mengambil ejen, mencipta tiket dan projek serta menjalankan pipeline yang dijana. Meluluskan adalah untuk pengendali sahaja: tiada alat MCP untuknya, jadi ejen boleh mencadangkan tetapi tidak pernah meluluskan pelannya sendiri. Cadangan semula yang dimulakan oleh ejen dihadkan kadar oleh tempoh menunggu dua minit, jadi penjadualan semula berturut-turut ditolak dan diberitahu supaya bergabung. Lihat [Orkestrasi](/ms-MY/manual-pengguna/konsep/orkestrasi/).
+Tiada apa dalam cadangan dilaksanakan sehingga anda meluluskannya. Kelulusan hanya untuk pengendali; ejen boleh mencadangkan tetapi tidak sekali-kali boleh meluluskan rancangannya sendiri. Lihat [Orkestrasi](/ms-MY/manual-pengguna/konsep/orkestrasi/).
 
-## Dua peraturan yang wajar diketahui
+## Peraturan yang perlu diketahui
 
-**Kata kerja output bagi sesuatu modus tidak pernah boleh ditolak.** `submit_plan` dan `propose_orchestration` dipakukan ke dalam permukaan alat dan diluluskan terlebih dahulu melepasi penapis alat, pintu kelulusan dan pengawal tindakan sekaligus, jadi dail autonomi setiap ruang tidak boleh membisukan serahan sesuatu modus. `ask_user` dalam harness dipakukan atas sebab yang sama: ia _itulah_ cara sesuatu larian sampai kepada pengendali, jadi menggerbanginya akan menyekat mati larian yang perlu bertanya sesuatu. Ia peringkat baca, jadi setiap modus baca sahaja mengekalkannya, dan ia dikecualikan daripada pembalut kelulusan — gesaan di hadapan gesaan gagal secara tertutup tanpa pelulus yang bersambung, yang akan menafikan ejen daripada perbuatan bertanya.
+**Kata kerja output bagi sesuatu modus tidak pernah boleh ditolak.**
 
-**Modus baca sahaja tidak menolak akses rangkaian atau rahsia.** Kelas kesan yang ditolak oleh semakan, pelan dan orkestrasi ialah kelas yang mengubah dunia: pemadaman fail, penulisan di luar worktree, commit, push, penciptaan dan penerbitan PR, penulisan penyegerakan vendor, pemasangan pakej, pengeluaran proses, mutasi ruang kerja dan kawalan kepungan. Egress rangkaian dan akses rahsia kekal pada nilai lalai dengan sengaja — penyelidikan ialah keseluruhan tujuan modus baca sahaja.
+**Modus baca sahaja tidak menolak akses rangkaian atau rahsia.** Egres rangkaian dan akses rahsia kekal pada lalai yang disengajakan — penyelidikan ialah tujuan utama modus baca sahaja.
 
-**Mod kod tidak pernah melebarkan modus.** Penapis alat modus digunakan dahulu dan skrip [mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/) `repl` hanya boleh memanggil alat yang tinggal selepasnya, melalui gate yang sama seperti panggilan langsung. Kata kerja tetap modus (kata kerja outputnya, `exit_plan_mode`, `ask_user`) dan gelung sendirinya (kata kerja nod semakan dalam mod semakan) sentiasa dipanggil secara langsung, supaya larian tidak perlu menulis skrip untuk menghantar hasilnya atau bertanya soalan. Dalam [modus vibe](/ms-MY/manual-pengguna/panduan-cara/arahkan-pekerja-latar-belakang/), larian pengarah hanya mengekalkan alat baca dan tiada alat khusus skrip, jadi skripnya hanya boleh mencapai alat-alat itu.
+**Mod kod tidak pernah melebarkan modus.** Penapis alat modus digunakan dahulu, dan skrip [mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/) `repl` hanya boleh memanggil alat yang tinggal selepas itu, melalui pintu gerbang yang sama seperti panggilan langsung.
 
 ## Memilih dan menukar modus
 
-Menu lungsur modus dalam komposer menawarkan **tiga** pilihan: Ejen (sembang), Rancang dan Orkestrakan. `review` **tidak boleh dipilih oleh pengguna** — ia ditetapkan oleh sistem pada perbualan semakan sesuatu pull request dan oleh langkah pipeline. Perbualan yang anda buka sendiri bermula dalam modus Ejen.
+Menu lungsur modus dalam komposer menawarkan **tiga** pilihan: Ejen (sembang), Rancang dan Orkestrakan. `review` **tidak boleh dipilih oleh pengguna** — ia ditetapkan oleh sistem pada perbualan semakan sesuatu pull request dan oleh langkah pipeline. Shift+Tab bertukar antara Ejen dan Rancang, dan `/plan` menukar kepada Rancang. Perubahan mod berkuat kuasa mulai giliran seterusnya.
 
-Nod pipeline boleh menetapkan modus dengan kunci `extras['mode']` (`chat`, `review`, atau `plan`). Kunci itu padanan tepat: sebarang ejaan lain, termasuk `orchestrate`, diabaikan secara senyap. Pada nod yang **membuka ruang**, kunci itu ialah modus bagi perbualan kekal bilik itu dan bagi setiap perbualan yang dibuka oleh langkah dalam larian itu di sana tanpa modus tersendiri (`review` apabila nod tidak menamakan sebarang modus). Pada langkah ejen, kunci itu ialah modus bagi perbualan yang dibuka oleh langkah tersebut, jadi satu bilik boleh memuatkan perbualan penyelidikan baca sahaja di sebelah perbualan baca-tulis. Langkah yang membuka perbualan dalam bilik yang tidak dibuka oleh larian itu, seperti ruang sesuatu pull request, mendapat `review` melainkan ia menamakan modus. Langkah yang menulis ke dalam perbualan yang tidak dibukanya tidak mengubah modus perbualan itu, dan larian semula yang menggunakan semula perbualan sesuatu langkah menetapkannya semula kepada modus langkah itu.
-
-Resolusi itu sendiri mudah. Penghantar membaca lajur `mode` perbualan larian itu; penghantaran tanpa perbualan — satu larian sekali sahaja, satu panggilan CLI, atau id perbualan daripada ruang kerja lain, yang sememangnya tiada dalam fail pangkalan data ruang kerja ini — diselesaikan kepada `chat`. Menukar modus berkuat kuasa dari giliran seterusnya.
+Pipeline menetapkan mod dengan kunci `extras['mode']` pada nod (`chat`, `review` atau `plan`; sebarang nilai lain, termasuk `orchestrate`, diabaikan). Lihat [Langkah pipeline](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/).
 
 ## Di mana jaminan itu benar-benar berkuat kuasa
 
-Permukaan alat sesuatu modus dibina dan dikuatkuasakan oleh **harness terbina dalam**. Ia satu-satunya pengangkutan yang boleh menjadikan alat tidak kelihatan dan bukan sekadar ditolak, menggerbangkan setiap panggilan sebelum ia berjalan dan memerhati kontrak penyiapan.
+Permukaan alat sesuatu mod dibina dan dikuatkuasakan oleh **harness terbina dalam**.
 
-Pada pengangkutan Claude Code, modus bukan sembang dihantar sebagai `--permission-mode plan`. Claude mematuhinya secara konvensyen; alat baca, tulis dan sunting miliknya sendiri berjalan tanpa dilihat, dan perintah shell-nya hanya diperiksa oleh hook yang membaca baris perintah. Bagi pengangkutan itu, modus ialah panduan, bukan sempadan Control Center — lihat [Model ejen](/ms-MY/manual-pengguna/konsep/model-ejen/).
-
-Senarai kebenaran mengekang alat peringkat tulis dan ke atas. Peringkat baca harness terbina dalam masih sampai kepada alat yang tidak dinamakan mana-mana senarai; pada Claude Code, alat yang diabaikan oleh senarai kebenaran ditolak sama ada pelayan memilikinya atau tidak.
+Pada pengangkutan Claude Code, modus bukan sembang dihantar sebagai `--permission-mode plan`, yang Claude patuhi secara konvensyen. Alat shell, tulis fail dan web miliknya tetap melalui peraturan tindakan melalui hook, dan bacaannya hanya dibataskan oleh sandbox OS, tetapi Control Center tidak boleh menyembunyikan alat daripadanya atau memegangnya kepada sesuatu hasil. Apabila keadaan itu berlaku, lencana di sebelah menu lungsur mod menyatakannya. Lihat [Model ejen](/ms-MY/manual-pengguna/konsep/model-ejen/).
 
 ## Konsep berkaitan
 

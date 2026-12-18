@@ -2,112 +2,38 @@
 title: Eenmalige aanmelding
 description: Hoe SAML- en OIDC-aanmeldingen werken, wat ze verifiëren en hoe accounts veilig blijven.
 slug: nl-NL/handleiding/concepten/sso
-sourceHash: e10e061f2b2af924537bba637128b7c94d4c05c1
+sourceHash: 09df20f9fadd7da36c422e66c5652c5221d64b57
 ---
 
-Eenmalige aanmelding laat een externe identiteitsprovider (IdP) beslissen wie
-zich mag aanmelden bij je Control Center-server. Er worden twee protocollen
-ondersteund — SAML 2.0 en OpenID Connect — en beide komen op hetzelfde punt
-uit: een nieuw uitgegeven apparaatinloggegeven dat stroomafwaarts nergens te
-onderscheiden is van een uitnodiging of een QR-koppeling.
+Eenmalige aanmelding laat een externe identiteitsprovider (IdP) beslissen wie zich mag aanmelden bij je Control Center-server. Er worden twee protocollen ondersteund, SAML 2.0 en OpenID Connect, en beide eindigen op dezelfde manier: het apparaat dat de aanmelding is gestart, krijgt een apparaatinloggegeven, net zoals het dat van een uitnodiging of een koppelsleutel zou krijgen.
 
 ## Hoe een aanmelding verloopt
 
-SAML-aanmeldingen verlopen **via de browser**. De IdP opent nooit zelf een
-verbinding naar je server; de browser van de gebruiker draagt alles:
+Aanmeldingen lopen **via de browser**. De IdP opent nooit een verbinding met je server; de browser van de gebruiker draagt de heen-en-terugreis, en het inloggegeven komt terug, verzegeld voor de app of het tabblad dat de aanmelding is gestart. Een server achter NAT werkt dus voor aanmeldingen: localhost, LAN, Tailscale, VPN of een tunnel werken allemaal, zolang de browser van de gebruiker het HTTP-adres van de server bereikt. Een telefoon die de server alleen via de relay bereikt, kan zo niet aanmelden.
 
-```
-browser ──> /saml/login ──> IdP ──POST SAMLResponse──> /saml/acs
-                                                          │  verify
-                                                          ▼
-                                              provision user (maybe)
-                                                          │
-                                                          ▼
-                                  browser handoff: device PSK in the URL
-                                  fragment (never a query parameter)
-```
-
-Omdat de browser als bode fungeert, **werkt een server achter NAT prima**
-voor aanmeldingen: localhost, LAN, Tailscale, VPN of een tunnel voldoen
-allemaal — alleen de browser van de gebruiker hoeft de ACS-URL te bereiken.
-De WebSocket-relay waarvan de telefoonafstandsbediening gebruikmaakt, kan de
-HTTP-roundtrip niet dragen; daarom richten SSO-toegangspunten zich altijd op
-de HTTP-origin van de server.
-
-OpenID Connect volgt dezelfde vorm met een roundtrip van autorisatiecode +
-PKCE; claims worden via TLS gelezen van het token-endpoint van de issuer, dus
-de browser levert helemaal geen identiteitsgegevens aan.
-
-## De adapters
-
-Control Center verdeelt de verantwoordelijkheid bewust:
-
-| Onderdeel | Waar | Verantwoordelijk voor |
-| --- | --- | --- |
-| native `cc_saml` | `packages/cc_natives/native/saml/` | verificatie van XML-DSig, canonicalisatie, validatie van het SAML-profiel — gedelegeerd aan de vastgepinde pure-Rust crate `saml` achter een staatloze C-ABI |
-| `SamlService` / `OidcService` | `cc_server_core` | aanmeldstatus (trackers voor openstaande requests, replay-deduplicatie), instellingen van het validatiebeleid, de gedeelde provisioneringsaanroep |
-| `SsoProvisioner` | `cc_server_core` | de gebruiker opzoeken of aanmaken, het subject van de provider vastzetten, lidmaatschappen verlenen volgens het auto-member-beleid |
-| `ScimService` | `cc_server_core` | het push-oppervlak van SCIM 2.0 (levenscyclus van provisioneren en deprovisioneren) |
-| `SsoSettingsService` | `cc_server_core` | de opgeslagen verbindingsrijen, live opnieuw toepassen, het SCIM-token |
-
-Er is bewust **geen SAML-cryptofallback in puur Dart**: met de hand
-geschreven XML-DSig/canonicalisatie is precies de plek waar
-signature-wrapping-kwetsbaarheden zitten, dus een ontbrekende
-`cc_saml`-bibliotheek weigert zowel de SAML-aanmelding als het opstarten van
-de server. De native is bewust staatloos — status over requests heen leeft in
-de Dart-services, eenmalig bruikbaar en kortlevend.
+Met OpenID Connect haalt de server de claims van de gebruiker ook zelf op, van het token-endpoint van de issuer over TLS, dus de browser levert nooit identiteitsgegevens aan.
 
 ## Wat een aanmelding verifieert
 
-In de geverifieerde native en de service, in deze volgorde:
-
-1. de **handtekening** van de assertion (altijd vereist; die van de
-   antwoordenvelop is optioneel per configuratie) — structureel bestand tegen
-   signature wrapping, doordat de gevalideerde payload aan het geverifieerde
-   element is gebonden,
-2. de **issuer** overeenkomt met de geconfigureerde IdP,
-3. de **audience** deze serviceprovider vermeldt,
-4. de **destination** onze ACS-URL is,
-5. `InResponseTo` overeenkomt met een openstaand AuthnRequest dat wij hebben
-   uitgegeven (ongevraagde, door de IdP geïnitieerde antwoorden staan
-   standaard uit),
-6. de **levensduurvensters** binnen de klokafwijking vallen (standaard 90 s)
-   en
-7. de **assertion-id** nooit eerder is gezien (replay-cache).
-
-Fouten komen terug als getypeerde codes — signature, expired, audience,
-destination, issuer, request-match — en de endpoints antwoorden met algemene
-fouten, zodat een aanvaller niets leert over waarom een vervalsing is
-mislukt.
+Een SAML-antwoord wordt alleen geaccepteerd wanneer de assertion is ondertekend door de geconfigureerde IdP, deze server als doelgroep en bestemming noemt, antwoordt op een aanmelding die deze server is gestart (ongevraagde, door de IdP geïnitieerde antwoorden staan standaard uit), binnen het geldigheidsvenster valt en nog niet eerder is gezien. Een mislukte controle antwoordt met een algemene fout, zodat een aanvaller niets leert over waarom een vervalsing is mislukt.
 
 ## Accounts en het vastzetten van het subject
 
-De eerste SSO-aanmelding zet het onveranderlijke subject van de provider
-(`issuer` plus SAML-NameID / OIDC-`sub`, of SCIM externalId) vast op het
-account. Vanaf dat moment identificeert het subject de aanmelding, niet het
-e-mailadres. Biedt iemand later hetzelfde e-mailadres aan, van dezelfde of een
-andere IdP, dan weigert het vastgezette account. Dat voorkomt dat een
-gerecycled e-mailadres bij een provider een accountovername wordt.
+De eerste SSO-aanmelding koppelt het onveranderlijke subject van de provider (`issuer` plus SAML NameID of OIDC `sub`) vast aan het account. Vanaf dat moment identificeert het subject de aanmelding, niet het e-mailadres. Biedt iemand later hetzelfde e-mailadres aan, van dezelfde of een andere IdP, dan weigert het vastgezette account hem. Zo wordt voorkomen dat een gerecycled e-mailadres bij een provider een accountovername wordt. Een e-mailadres komt alleen overeen met een bestaand account wanneer zowel de provider als het account het bevestigen ([de matchingregels](/nl-NL/handleiding/referentie/sso/#accountkoppeling)).
 
 ## Provisioneren en deprovisioneren
 
-JIT-provisionering gebeurt bij het aanmelden (`SsoProvisioner`). SCIM is een
-apart push-oppervlak (`ScimService`) dat hetzelfde subject op de gebruikersrij
-vastzet; werkruimtelidmaatschappen verleent het niet. Deprovisioneren — SCIM
-`active: false` of `DELETE` — weigert als het account eigenaar van een
-werkruimte is (draag eerst over). Anders trekt het eerst elk
-apparaatinloggegeven in (sessies verdwijnen binnen enkele seconden via de
-apparaatwatch), verwijdert het elk werkruimtelidmaatschap en stempelt het
-account als gedeactiveerd. De gebruikersrij blijft bestaan: toeschrijving is
-permanent. Reactivering herstelt de aanmelding, maar verleent nooit opnieuw
-lidmaatschappen.
+Just-in-time-provisioning maakt het account bij de eerste aanmelding aan en voegt het toe aan werkruimten onder het beleid voor automatisch lidmaatschap. SCIM laat de IdP accounts vooraf aanleveren en weer verwijderen; het kent geen werkruimtelidmaatschap toe. Deprovisioning trekt elk apparaatinloggegeven in (sessies vallen binnen seconden weg), verwijdert elk werkruimtelidmaatschap en markeert het account als gedeactiveerd, tenzij het account een werkruimte bezit. Het account zelf blijft bestaan, zodat de toeschrijving behouden blijft. Heractivering herstelt de aanmelding, maar niet de lidmaatschappen.
 
 ## Wat erbuiten blijft
 
-- **De toewijzing groep→rol gebeurt bij het aanmelden** op basis van de
-  SAML-attributen / OIDC-claims — via push aangeleverde SCIM-groepen worden
-  niet opgeslagen.
-- **De rol eigenaar is via SSO niet te bereiken** — niet als standaardrol en
-  niet via een groepstoewijzing.
-- De WebSocket-relay is nooit een SSO-kanaal; telefoons die de server alleen
-  via de relay bereiken, kunnen daar geen browser-roundtrip tegen afronden.
+- **De toewijzing groep→rol gebeurt bij het aanmelden** op basis van de SAML-attributen of OIDC-claims. Via SCIM aangeleverde groepen worden niet opgeslagen.
+- **De rol eigenaar is via SSO niet te bereiken**, niet als standaardrol en niet via een groepstoewijzing.
+- **Handmatig koppelen blijft beschikbaar** totdat de serverbeheerder het uitzet, waardoor SSO de enige manier wordt waarop een nieuw apparaat kan meedoen.
+
+## Gerelateerd
+
+- [Meld je team aan met SSO](/nl-NL/handleiding/zelfstudies/sso/)
+- [Een OpenID Connect-provider verbinden](/nl-NL/handleiding/gidsen/sso-oidc/)
+- [Gebruikers provisioneren met SCIM](/nl-NL/handleiding/gidsen/sso-scim/)
+- [Referentie SSO-configuratie](/nl-NL/handleiding/referentie/sso/)

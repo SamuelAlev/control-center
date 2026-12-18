@@ -1,100 +1,74 @@
 ---
 title: Bina pipeline pertama anda
-description: Cipta templat pipeline, konfigurasikan langkahnya, benarkan larian manual dan mulakan satu.
+description: Cipta pipeline, berikannya bilik dan langkah ejen, dan mulakan larian.
 slug: ms-MY/manual-pengguna/tutorial/pipeline-pertama
-sourceHash: 242b89933f53d247be8ed31007e625df4a043d73
+sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
 ---
 
 ## Apa yang akan anda bina
 
 Menjelang akhir tutorial ini, anda akan mempunyai:
 
-- Templat pipeline tersimpan yang menghantar ejen dengan satu prompt
-- Larian manual didayakan padanya, jadi ia boleh dimulakan secara manual
-- Satu larian selesai, dengan input dan output langkah itu kelihatan
+- Pipeline tersimpan yang membuka perbualan pada salah satu repositori anda dan menghantar ejen ke dalamnya
+- Satu larian selesai, dengan kerja ejen kelihatan langkah demi langkah
 
-Prasyarat: [Hantar ejen pertama anda](/ms-MY/manual-pengguna/tutorial/ejen-pertama/) telah selesai, jadi anda mempunyai ejen dengan penyesuai dan model.
+Prasyarat: [Hantar ejen pertama anda](/ms-MY/manual-pengguna/tutorial/ejen-pertama/) telah selesai, jadi anda mempunyai ejen dengan penyesuai dan model, serta repositori yang dipautkan kepada ruang kerja.
 
-Pipeline ialah DAG langkah. Templat menentukan graf; larian ialah pelaksanaan. Untuk model di sebaliknya, baca [Pipeline dan automasi](/ms-MY/manual-pengguna/konsep/pipeline/); untuk perbendaharaan kata langkah yang lengkap, [Jenis langkah pipeline](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/).
+## Langkah 1: Cipta pipeline
 
-## Langkah 1: Cipta templat
+1. Pergi ke **Tetapan → Ruang kerja → Pipeline**
+2. Klik **Pipeline baharu**
+3. Tekan **Namakan semula** (pensel di sebelah tajuk) dan namakannya `code_quality_check`
 
-1. Pergi ke **Tetapan → Ruang kerja → Templat pipeline**
-2. Klik **Templat baharu**
+**Titik semak.** Kanvas memuatkan satu pemicu **Larian manual**. Ia sudah didayakan, jadi pipeline itu boleh dimulakan secara manual.
 
-Editor terbuka pada rangka kerja yang telah disemai bernama **Pipeline baharu** (id `pipeline_N`).
-Klik tajuk dalam pengepala dan namakannya semula — untuk tutorial ini,
-`code_quality_check` ialah nama yang baik. Tiada dialog id dan tiada medan
-penerangan.
+## Langkah 2: Buka perbualan
 
-Kanvas tidak kosong. Templat baharu tiba dengan sambungan siap sebagai **Trigger → Step →
-terminal**, dengan "Step" ialah nod ejen prompt dan terminal itu ialah
-sentinel tak kelihatan yang disambung semula oleh editor ke setiap titik akhir
-yang boleh dicapai.
+Langkah ejen berfungsi dalam bilik yang dibuka oleh larian terlebih dahulu.
 
-Anda mengkonfigurasikan Step yang sudah ada di situ.
+1. Seret **Open conversation** daripada **Pustaka nod** ke kanvas
+2. Seret dari port output di tepi kanan **Larian manual** ke nod baharu itu
+3. Pilih **Open conversation** dan, di bawah **Repositori untuk diklon**, pilih repositori anda dan taip cawangan lalainya, seperti `main`, dalam **Cawangan (lalai)**
 
-## Langkah 2: Konfigurasikan langkah
+**Titik semak.** Satu wayar menghubungkan **Larian manual** ke **Open conversation**.
 
-1. Klik nod **Step** pada kanvas
-2. Dalam panel **Konfigurasi nod** di sebelah kanan, tetapkan:
+## Langkah 3: Tambah langkah ejen
+
+1. Seret **Custom prompt** ke kanvas
+2. Seret dari port output **Open conversation** ke atasnya
+3. Pilih **Custom prompt** dan tetapkan:
    - **Ejen**: ejen anda daripada tutorial sebelumnya
-   - **Templat prompt**: "Semak kod pada cawangan semasa untuk isu kualiti. Senaraikan apa yang anda temui."
-3. Biarkan **Pencetus dari** seperti sedia ada — nod itu sudah disambungkan untuk tercetus selepas Trigger
+   - **Templat prompt**: "Semak kod dalam repositori ini untuk isu kualiti. Senaraikan apa yang anda temui."
 
-## Langkah 3: Simpan
+**Titik semak.** Medan **Ruang** bagi nod itu berbunyi **Dibuka oleh Open conversation**.
+
+## Langkah 4: Simpan
 
 Tekan **Simpan** dalam pengepala editor.
 
-**Titik semak.** Kapsyen "Perubahan belum disimpan" hilang.
-
-## Langkah 4: Benarkan larian manual
-
-1. Klik jubin **Tambah pencetus** yang bergaris putus-putus pada kanvas (atau seret
-   **Larian manual** daripada bahagian Pencetus dalam pustaka nod) dan pilih **Larian manual**.
-2. Pilih nod itu. Dalam pemeriksa di sebelah kanan, hidupkan **Didayakan** —
-   "Tunjukkan pada halaman larian dan mulakan secara manual."
-
-Ini bukan pilihan dan mudah terlepas pandang. Templat baharu dicipta dengan **tiada baris pencetus sama sekali**, jadi sehingga anda menghidupkan ini halaman larian tidak akan menyenaraikannya dan tiada apa-apa untuk dimulakan. Suis itu menulis pencetus dengan serta-merta; ia tidak menunggu simpanan yang lain.
-
-Suis yang sama berada di sebalik **Larian manual** dalam pengepala editor, bersebelahan dengan input yang diisytiharkan oleh templat.
+**Titik semak.** Kapsyen **Perubahan belum disimpan** hilang.
 
 ## Langkah 5: Jalankannya
 
 1. Klik **Pipeline** dalam bar sisi
 2. Klik **Jalankan pipeline** dalam pengepala
 3. Pilih `code_quality_check` dalam rel kiri
-4. Klik **Jalankan pipeline** pada borang — templat anda tidak mengisytiharkan sebarang input, jadi tiada apa-apa untuk diisi
+4. Klik **Jalankan pipeline** pada borang — pipeline anda tidak mengisytiharkan sebarang input, jadi tiada apa-apa untuk diisi
 
 **Titik semak.** Satu toast mengesahkan larian telah bermula dan Control Center membuka butiran larian.
 
-Enjin mencipta rekod larian, menyelesaikan pencetus, menjadualkan langkah, menghantar ejen dan menyelesaikan larian apabila cabang yang masuk ke terminal itu tamat.
+## Langkah 6: Perhatikan ejen
 
-## Langkah 6: Periksa hasilnya
+Klik langkah **Custom prompt** pada graf untuk membuka panelnya:
 
-Klik langkah dalam larian itu untuk membuka panel butirannya:
+- **Aktiviti ejen** menunjukkan larian ejen, dengan transkrip langsung tentang apa yang dibacanya dan ditulisnya
+- **Output** memegang apa yang dihantarnya sebaik sahaja ia selesai
 
-- Cap masa **Dimulakan** dan **Selesai** serta **Tempoh**
-- **Input**: keadaan yang dihantar masuk ke langkah itu
-- **Output**: apa yang dihasilkannya — di sini, respons ejen
-- **Aktiviti ejen**, dengan pautan terus ke perbualan yang dipandu oleh langkah itu
-
-**Titik semak.** Langkah itu menunjukkan status selesai dan outputnya mengandungi semakan ejen.
-
-## Menambah lebih banyak langkah
-
-Nod ditambah dengan menyeret entri daripada pustaka nod di sebelah kiri ke atas
-kanvas, atau dengan menekan **Tambah langkah** (`+`) tepat selepas satu nod. Seret
-daripada port output sesuatu nod ke nod lain untuk menyambungkannya, atau pilih
-nod baharu itu dan tandakan langkah huluannya di bawah **Pencetus dari**.
-
-Nod terminal tidak dilukis dan tidak boleh dipilih. Editor menyambung semulanya
-ke setiap titik akhir yang boleh dicapai, jadi nod yang anda tambah selepas Step
-yang disemai tetap berjalan.
+**Titik semak.** Setiap langkah menunjukkan status selesai dan outputnya mengandungi semakan ejen.
 
 ## Ringkasan
 
-Anda mencipta satu templat, mengkonfigurasikan nod ejen prompt yang disemai bersamanya, menyimpannya, menjadikannya boleh dijalankan secara manual, memulakan satu larian dan membaca input serta output langkah itu.
+Anda mencipta pipeline, memberinya bilik pada repositori anda, menambah langkah ejen, menyimpannya, memulakan larian dan memerhatikan ejen bekerja.
 
 Pipeline boleh menjadi jauh lebih besar daripada ini — router bersyarat, cabang selari, nod gabungan, fan-out for-each, gerbang manusia — tetapi bentuknya tidak pernah berubah: langkah dalam DAG, menyampaikan keadaan.
 

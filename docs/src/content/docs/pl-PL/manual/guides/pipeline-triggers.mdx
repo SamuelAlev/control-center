@@ -1,165 +1,68 @@
 ---
 title: Skonfiguruj wyzwalacze potoków
-description: Podłącz szablon tak, aby startował przy zdarzeniu domenowym, według harmonogramu lub przez przychodzący webhook — z biblioteki węzłów i inspektora wybranego wyzwalacza.
+description: Połącz potok tak, aby startował na zdarzeniu domenowym, według harmonogramu lub na przychodzącym webhooku — z biblioteki węzłów i z inspektora wybranego wyzwalacza.
 slug: pl-PL/podrecznik/poradniki/wyzwalacze-potokow
-sourceHash: b97903070a8b7975609ae2c287cdc71b20b39db6
+sourceHash: bdc2880e936e24b7f918f66f754b5faaa6ff527c
 ---
 
-Wyzwalacz to coś, co uruchamia potok. Każdy z nich jest węzłem na kanwie,
-upuszczanym z sekcji **Wyzwalacze** w bibliotece węzłów. Wybranie tego węzła
-otwiera po prawej stronie jego inspektora — nie ma stale widocznej listy
-wyzwalaczy, karty wyzwalaczy ani osobnego ekranu wyzwalaczy.
-
-## Otwórz inspektora wyzwalacza
-
-1. Przejdź do **Ustawienia → Obszar roboczy → Szablony potoków**.
-2. Naciśnij ołówek w wierszu szablonu, aby otworzyć edytor.
-3. Wybierz węzeł wyzwalacza na kanwie. Po prawej pojawi się panel z
-   ustawieniami tego wyzwalacza. Gdy nic nie jest wybrane, panel pozostaje
-   ukryty.
+Wyzwalacz to coś, co uruchamia potok. Każdy z nich jest węzłem na kanwie, upuszczanym z sekcji **Wyzwalacze** w bibliotece węzłów; jego ustawienia są w panelu, który otwiera się po jego zaznaczeniu.
 
 ## Dodaj wyzwalacz
 
-Sekcja **Wyzwalacze** w bibliotece węzłów wymienia każdy rodzaj startu jako
-osobny węzeł: ręczny, harmonogram, webhook i po jednej karcie na zdarzenie
-domenowe. Wyszukaj `merged`, `ticket` lub nazwę typu (`PrMerged`) i przeciągnij
-kartę na kanwę. Nowy szablon pokazuje też kafelek zastępczy **Dodaj wyzwalacz**
-przy kotwicy wejściowej — wybierz pozycję z tej samej przeszukiwalnej listy.
+1. Przejdź do **Ustawienia → Obszar roboczy → Potoki** i kliknij potok, aby otworzyć
+   edytor.
+2. W sekcji **Wyzwalacze** biblioteki węzłów wyszukaj wyzwalacz (`merged`, `ticket`, `schedule`) i przeciągnij go na kanwę.
+3. Połącz wyzwalacz z pierwszym krokiem, który ma uruchamiać.
+4. Zaznacz wyzwalacz i włącz **Włączone**. Nowy wyzwalacz harmonogramu, webhooka lub zdarzenia zaczyna jako wyłączony, aby nie mógł się odpalić, zanim go skonfigurujesz.
 
-Wyzwalacz zostaje wstawiony od razu. Nowe automatyczne wyzwalacze startują
-wyłączone, żeby upuszczenie nie odpaliło uruchomienia, zanim go skonfigurujesz.
-Użyj przełącznika **Włączone** w inspektorze, aby go włączyć, albo ikony kosza,
-aby go usunąć.
+Ustawienia wyzwalacza zapisują się na bieżąco, w miarę jak je zmieniasz. Aby usunąć wyzwalacz, zaznacz go i naciśnij **Usuń** (ikona kosza).
 
-:::note[Jeden wyzwalacz na typ zdarzenia]
-`pipeline_triggers` jest unikalne względem obszaru roboczego, typu zdarzenia i
-szablonu. Typ zdarzenia, który już podłączyłeś, znika z selektora. Każdy
-wyzwalacz webhooka ma ten sam syntetyczny typ zdarzenia `webhook`, więc szablon
-może mieć najwyżej jeden webhook.
-:::
+- Potok ma jeden wyzwalacz na typ zdarzenia i najwyżej jeden webhook.
+- Włączenie wyzwalacza harmonogramu, webhooka lub zdarzenia wymaga administratora obszaru roboczego, chyba że każdy krok potoku tylko kieruje, czeka na zatwierdzenie, publikuje wiadomość lub powiadomienie albo indeksuje kod. Uruchomienie, które taki wyzwalacz rozpoczyna, działa w imieniu obszaru roboczego, a nie osoby.
+- We wbudowanym potoku możesz włączać i wyłączać jego wyzwalacze oraz zmieniać harmonogram lub filtr, ale nie dodawać ani usuwać wyzwalaczy.
+
+Każdy wyzwalacz ma własne połączenia: **Uruchomienie ręczne** może przejść przez warunek, który **Harmonogram** pomija, zanim oba dotrą do tej samej pracy.
 
 ## Zezwól na ręczne uruchomienia
 
-Upuść **Uruchomienie ręczne** (albo wybierz je z kafelka zastępczego) i włącz
-**Włączone** w jego inspektorze. To właśnie sprawia, że szablon pojawia się w
-selektorze uruchomień. Nie jest to żaden szczególny przypadek — przełącznik
-zapisuje zwykły wiersz wyzwalacza, którego typ zdarzenia to `manual`. Zmiana
-obowiązuje od razu; nie ma nic do zapisania.
-
-Ten sam przełącznik stoi za **Ręczne uruchamianie** w nagłówku edytora, obok
-zadeklarowanych danych wejściowych szablonu.
+Dodaj **Uruchomienie ręczne** i włącz **Włączone**. Potok pojawi się wtedy w panelu uruchomień. Nowy potok już ma jeden. Jego panel zawiera także **Dane wejściowe** potoku.
 
 ## Przy zdarzeniu
 
-Te zdarzenia rozpoczynają uruchomienie:
+Dodaj wyzwalacz zdarzenia, na przykład **Scalono PR**, **Przypisano zgłoszenie** lub **Środowisko gotowe**. [Dokumentacja zdarzeń domenowych](/pl-PL/podrecznik/dokumentacja-referencyjna/zdarzenia-domenowe/) wymienia wszystkie 24 zdarzenia oraz zmienne, które każde z nich przekazuje uruchomieniu jako `{{key}}`.
 
-| Etykieta selektora        | Zdarzenie                  |
-| ------------------------- | -------------------------- |
-| Otwarto zewnętrzny PR     | `ExternalPrDetected`       |
-| Opublikowano PR           | `PullRequestPublished`     |
-| Zmieniono status PR       | `PullRequestStatusChanged` |
-| Scalono PR                | `PrMerged`                 |
-| Otrzymano wiadomość       | `MessageReceived`          |
-| Utworzono zgłoszenie      | `TicketCreated`            |
-| Zmieniono status zgłoszenia | `TicketStatusChanged`    |
-| Przypisano zgłoszenie     | `TicketAssigned`           |
-| Zgłoszenie ukończone      | `TicketCompleted`          |
-| Zgłoszenie nieudane       | `TicketFailed`             |
-| Zgłoszenie anulowane      | `TicketCancelled`          |
-| Przekroczono próg budżetu | `BudgetThresholdCrossed`   |
-| Dodano repozytorium       | `RepoAdded`                |
-| Zatrzymano nagranie spotkania | `MeetingRecordingStopped` |
-| Zaktualizowano umiejętność | `SkillUpdated`            |
-| Przestrzeń usunięta       | `SpaceDeleted`             |
-
-`SpaceDeleted` to zdarzenie, na które nasłuchuje wbudowany potok czyszczenia
-worktree: niesie identyfikator usuniętej przestrzeni, więc uruchomienie
-odzyskuje dokładnie worktree tej przestrzeni, zamiast przeczesywać cały obszar
-roboczy.
-
-Klucze ładunku, które niesie każde zdarzenie, znajdziesz w
-[dokumentacji referencyjnej zdarzeń domenowych](/pl-PL/podrecznik/dokumentacja-referencyjna/zdarzenia-domenowe/).
-
-### Filtrowanie wyzwalacza zdarzeniowego
-
-Wybierz węzeł **Zmieniono status PR**. Chipsy statusu w inspektorze to jedyny
-filtr, jaki potrafi utworzyć interfejs. Dotknij dowolnego z `merged`, `closed`,
-`approved`, `opened`, `reopened`; wyzwalacz odpala się tylko wówczas, gdy
-`status` zdarzenia pasuje do jednego z nich. Pozostawienie wszystkich chipów
-niewybranych oznacza brak filtra.
-
-Nie ma swobodnego pola filtra JSON. Klucz filtra, którego ładunek
-zdarzenia nie niesie, nigdy nie pasuje, więc nie twórz go ręcznie dla klucza,
-którego nie potwierdziłeś w dokumentacji referencyjnej zdarzeń domenowych.
+Aby zawęzić **Zmieniono status PR**, zaznacz go i wybierz statusy w sekcji **Tylko gdy status to**: `merged`, `closed`, `approved`, `opened`, `reopened`. Jeśli żaden nie jest wybrany, uruchamia się każda zmiana statusu. Żaden inny wyzwalacz zdarzenia nie ma filtra.
 
 ## Według harmonogramu
 
-Wybierz węzeł **Harmonogram**, aby zmienić, kiedy się odpala. Pola inspektora
-zachowują się tak, jak je zostawisz:
+Wybierz węzeł **Harmonogram**, aby zmienić, kiedy się odpala. Nowy uruchamia się codziennie.
 
 | Pole                                     | Opis                                                                                                                                                                                        |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Harmonogram (cron lub every:seconds)** | Wyrażenie cron z pięcioma polami, takie jak `0 9 * * 1`, albo interwał, taki jak `every:86400`. Sama liczba jest zamieniana na `every:<n>`.                                                  |
 | **Strefa czasowa (opcjonalnie)**         | Strefa IANA, taka jak `Europe/Paris`. Domyślnie UTC.                                                                                                                                         |
 | **Przy pominiętych uruchomieniach**      | Co zrobić z odpaleniami pominiętymi, gdy serwer był wyłączony: **Uruchom raz** zwija każdy pominięty termin w jedno odpalenie po restarcie (domyślne), **Pomiń** wznawia od następnego przyszłego terminu. |
 
-Wiersz podsumowania kafelka na kanwie rozwija interwał tylko dla postaci
-`every:<seconds>`; wyrażenie cron wyświetla się po prostu jako „Harmonogram”.
-
 ## Przez webhook
 
-Upuszczenie węzła **Webhook** tworzy losowy token. Wybierz ten węzeł, aby
-skopiować z inspektora ścieżkę `POST /webhooks/<token>`.
+Dodaj **Webhook**. Serwer tworzy token; zaznacz węzeł i skopiuj **Ścieżkę webhooka**. Systemy zewnętrzne wysyłają `POST` na `/webhooks/<token>` na porcie HTTP serwera.
 
-Token jest też sekretem HMAC: żądanie musi nieść
-`X-Hub-Signature-256: sha256=<hex>`, gdzie hex to `HMAC-SHA256(body, token)`.
-Dostawa, która nie przejdzie weryfikacji, jest odrzucana i zapisywana w logu, a
-jej odtworzenie nie jest możliwe. Duplikaty są ignorowane po ich kluczu
-deduplikacji.
+Token jest też sekretem HMAC: żądanie musi nieść `X-Hub-Signature-256: sha256=<hex>`, gdzie hex to `HMAC-SHA256(body, token)`. Dostawa, która nie przejdzie weryfikacji, jest odrzucana z odpowiedzią `401 invalid signature`. Duplikaty są ignorowane po ich kluczu deduplikacji. Chroń ścieżkę przed ujawnieniem.
 
-:::caution[Token jest w bazie danych]
-Inspektor pokazuje ścieżkę. Sam token jest segmentem ścieżki; jest też zapisany
-w wierszu `pipeline_triggers`.
-:::
+## Zanim polegasz na wyzwalaczu
 
-Każdy start to osobny węzeł grafu. Przewód poprowadzony od węzła **Harmonogram**
-podłącza tylko ten harmonogram; **Uruchomienie ręczne** może pójść inną drogą
-(na przykład przez węzeł warunku), zanim dołączy do tej samej pracy.
-Uruchomienie wchodzi przez start pasujący do jego typu zdarzenia i pomija
-podgrafy należące do pozostałych startów.
-
-## Jak wyzwalacz trafia do uruchomienia
-
-Włączony wyzwalacz, którego typ zdarzenia i filtr oba pasują, rozpoczyna
-uruchomienie z ładunkiem zdarzenia jako ładunkiem wyzwalacza uruchomienia — to
-względem niego rozwiązuje się `{{key}}` w prompcie lub skrypcie kroku. Zdarzenia
-niosące naturalny klucz są deduplikowane, więc to samo zdarzenie nie rozpoczyna
-dwóch uruchomień, gdy odpali się dwukrotnie.
-
-Wyłączony _szablon_ jest odrzucany, nawet gdy jego wyzwalacz pasuje. Osiem z
-trzynastu wbudowanych szablonów jest dostarczanych jako wyłączone, więc ich
-zasiane wyzwalacze odpalają w pustkę, dopóki nie włączysz szablonu.
+Wyłączony _potok_ odrzuca każde uruchomienie, nawet gdy jego wyzwalacz jest włączony. Osiem z czternastu wbudowanych potoków jest dostarczanych wyłączonych, dlatego najpierw włącz potok w **Ustawienia → Obszar roboczy → Potoki**.
 
 ## Przydatne wzorce
 
-- **Zabezpiecz tylko ścieżkę ręczną** — poprowadź **Uruchomienie ręczne** przez
-  węzeł warunku, a **Harmonogram** prosto do pracy. Każdy start ma własne
-  przewody.
-- **Recenzuj każdy nowy PR** — zdarzenie **Opublikowano PR** w szablonie
-  `pr_review`.
-- **Posprzątaj po scaleniu** — zdarzenie **Zmieniono status PR**, filtrowane do
-  `merged` / `closed` / `approved`. Wbudowany szablon `pr_merged_cleanup` już
-  tak nasłuchuje, a także **Zgłoszenie ukończone** i **Zgłoszenie anulowane**,
-  `SpaceDeleted` oraz codzienny harmonogram, który jest wymuszany przy każdym
-  ponownym zasianiu, bo pełni funkcję odśmiecania.
-- **Nocny przegląd** — harmonogram `0 2 * * *` ze strefą czasową, w szablonie,
-  którego pierwszym węzłem jest skrypt bash.
-- **Reaguj na system zewnętrzny** — wyzwalacz webhooka, przy którym wywołujący
-  system podpisuje treść żądania jak wyżej.
+- **Przegląd ponownie po wypchnięciu**: **Zmieniono head PR** lub **Przegląd stał się nieaktualny**, aby działać tylko wtedy, gdy zakończony przegląd AI jest nieaktualny.
+- **Szkic notatek o wydaniu po scaleniu**: **Zmieniono status PR** przefiltrowane do `merged`, tak jak robi to wbudowany `release_notes`.
+- **Nocny przegląd**: harmonogram `0 2 * * *` ze strefą czasową, w potoku, którego pierwszym węzłem jest skrypt bash.
+- **Reaguj na system zewnętrzny**: wyzwalacz webhooka, przy którym wywołujący system podpisuje treść żądania jak wyżej.
 
 ## Powiązane poradniki
 
-- [Utwórz szablon potoku](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
+- [Utwórz potok](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
 - [Uruchom potok ręcznie](/pl-PL/podrecznik/poradniki/uruchamianie-potoku/)
 - [Monitoruj uruchomienia potoków](/pl-PL/podrecznik/poradniki/monitorowanie-potokow/)
 - [Zdarzenia domenowe](/pl-PL/podrecznik/dokumentacja-referencyjna/zdarzenia-domenowe/)
@@ -167,4 +70,3 @@ zasiane wyzwalacze odpalają w pustkę, dopóki nie włączysz szablonu.
 ## Powiązane koncepcje
 
 - [Potoki](/pl-PL/podrecznik/koncepcje/potoki/)
-- [Zdarzenia domenowe](/pl-PL/podrecznik/koncepcje/zdarzenia-domenowe/)

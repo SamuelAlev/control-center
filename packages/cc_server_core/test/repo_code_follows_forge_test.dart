@@ -37,8 +37,8 @@ import 'package:cc_domain/features/newsfeed/domain/repositories/newsfeed_reposit
 import 'package:cc_domain/features/notifications/domain/entities/notification_feed_item.dart';
 import 'package:cc_domain/features/notifications/domain/repositories/notification_feed_repository.dart';
 import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigger_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/review_finding_status_port.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/pr_lifecycle_repository.dart';
@@ -49,6 +49,7 @@ import 'package:cc_domain/features/rigs/domain/value_objects/enclosure_backend.d
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_action.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_action_result.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_browser_state.dart';
+import 'package:cc_domain/features/rigs/domain/value_objects/rig_budget.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_spec.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_status.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_surface.dart';
@@ -80,7 +81,6 @@ import 'package:cc_server_core/src/rpc_exception_mapper.dart';
 import 'package:test/test.dart';
 
 import 'helpers/rebac_fixture.dart';
-
 import 'helpers/test_database.dart';
 
 Repo _repo(String id, {String owner = 'acme', String? name}) => Repo(
@@ -1345,7 +1345,7 @@ RemoteRpcCatalog _catalog({
   meetingRepository: _Meetings(),
   ticketLinkRepository: _TicketLinks(),
   pipelineRunRepository: _PipelineRuns(),
-  pipelineTemplateRepository: _PipelineTemplates(),
+  pipelineRepository: _Pipelines(),
   pipelineTriggerRepository: _PipelineTriggers(),
   teamRepository: _Teams(),
   orchestrationRepository: _Orchestrations(),
@@ -1428,6 +1428,7 @@ class _Rigs with _Unused implements RigPort {
     required String workspaceId,
     required RigSpec spec,
     required Principal openedBy,
+    required RigBudgetPolicy budget,
   }) async {
     opened.add(openedBy.id);
     return _rigs['r-all']!;
@@ -1514,7 +1515,7 @@ class _TicketLinks with _Unused implements TicketLinkRepository {}
 
 class _PipelineRuns with _Unused implements PipelineRunRepository {}
 
-class _PipelineTemplates with _Unused implements PipelineTemplateRepository {}
+class _Pipelines with _Unused implements PipelineRepository {}
 
 class _PipelineTriggers with _Unused implements PipelineTriggerRepository {}
 

@@ -2,73 +2,34 @@
 title: Samtalehistorikk
 description: Hvordan en kjøring beholder, folder, forgrener og gjenopptar konteksten sin – kompakteringsstrategier, samtaletreet, og hva «gjenoppta» faktisk betyr.
 slug: nb-NO/handbok/konsepter/samtalehistorikk
-sourceHash: 0286acc57acbef978c7556ea86c700cae29d966e
+sourceHash: cbb235899621cc9934cc053d33621d21cb0338c8
 ---
 
-En lang samtale treffer en hard vegg: modellens kontekstvindu. Alt på denne siden finnes på grunn av den veggen, og det interessante er hva som blir kastet, hva som blir beholdt, og hva som kan hentes tilbake.
+En lang samtale støter på en hard vegg: modellens kontekstvindu.
 
-## Fire måter å gjenvinne kontekst på
-
-De er ikke så mye alternativer som en stige, billigst først.
+## Måter å gjenvinne kontekst
 
 | Mekanisme          | Kostnad        | Beholder                              | Mister                            |
-| ------------------ | -------------- | ------------------------------------- | --------------------------------- |
+| -------------- | -------------- | ------------------------------------ | --------------------------------- |
 | **Utelatelse**     | Ingenting      | Hvert ord i narrativet                | Hendelsesløse, eldre verktøyresultater |
 | **Fjerning av bilder** | Ingenting  | Teksten rundt dem                     | Gamle skjermbilder                |
-| **Øyeblikksbilder** | Ingenting     | Hvert ord, som piksler                | Lesbarhet for en modell uten bildeforståelse |
 | **Sammendrag**     | Ett modellkall | Et narrativ                           | Detaljene det ikke plukket med    |
 
-Utelatelse og fjerning av bilder kjører først fordi de er gratis og tapsfrie på den måten som betyr noe: de dropper ballast ingen kom til å lese på nytt.
+Et sammendrag er den eneste som **bruker et modellkall**, og den eneste som **bestemmer for deg** hva som var viktig. Komprimering kjører før veggen, etter en terskel, etter at leverandøren avviser en forespørsel som for stor, når du skriver `/compact`, og når agenten kaller sitt eget `compact`-verktøy med et fokus. Hver melding du skrev, overlever en komprimering ordrett, og etterpå får agenten en kort blokk med det som fortsatt pågår: målet, vekkinger, åpne spørsmål og bakgrunnskommandoer.
 
-### Hvorfor oppsummering er siste utvei
-
-Et sammendrag er det eneste av de fire som **bruker et modellkall**, og det eneste som **bestemmer for deg** hva som betydde noe. Begge er reelle kostnader. Kallet er det mest interessante, på grunn av når det skjer.
-
-Kompaktering kjører vanligvis *i forkant* av veggen, ved en terskel. Men den kjører også **reaktivt**, etter at leverandøren selv avviser en forespørsel som for stor – det heuristiske anslaget undervurderte det leverandøren faktisk målte. I den situasjonen må en oppsummerende kompaktering sende en forespørsel for å krympe konteksten, og forespørselen den lager, er den som nettopp gikk over grensen.
-
-### Øyeblikksbilder
-
-Øyeblikksbildekompaktering gjengir forkastet historikk på tette sider med pikselglyfer og gir dem tilbake som bilder.
-
-Premisset er en særegenhet ved faktureringen: en modell med bildeforståelse tar betalt for et bilde med en flat sats eller en sats proporsjonal med arealet, som ikke har noe med hvor mange tegn bildet inneholder å gjøre. Tolv tusen tegn med forkastet samtale koster like mye i teksttokens som tolv tusen tegn. De samme tegnene gjengitt på én side koster ett bilde.
-
-Det som gjør den verdt å ha, og ikke bare smart, er at den trenger **verken modellkall, nøkkel eller nettverk**. Det er den eneste strategien som alltid er tilgjengelig under gjenoppretting etter overflyt.
-
-Formen på rekonstruksjonen er ordrett start, avbildet midte, ordrett slutt. Starten er oppgaven og begrensningene som alt nedstrøms viser tilbake til; slutten er der arbeidet befinner seg nå. Midten er det som leses på nytt minst og koster mest.
-
-:::note[Den forringes ærlig]
-En modell uten bildeforståelse kan ikke lese sider med piksler, og å gjengi tekst som ingenting kan se på, er ikke en svekket kompaktering – det er en slettet samtale. Leserens evner avgjør derfor, og en modell uten bildeforståelse får alltid sammendraget.
-:::
-
-:::caution[Sideformen er priset for API-en, ikke for vektene]
-Gemini fakturerer en flat sats per bilde, så hvert ekstra tegn på siden er gratis, og sidene deres er de bredeste. OpenAI og Anthropic fakturerer etter areal, så en større side gir ingenting. Noen prosessorer nedskalerer forbi en terskel, noe som stille ødelegger glyfer på 5 piksler, så sidene deres holder seg under den. En Claude som serveres gjennom en gateway, faktureres av gatewayen, så formen følger modell-id-en slik ruten navngir den.
-:::
-
-Øyeblikksbilder gjengis på nytt fra **beholdt kildetekst** ved hver runde, aldri fra forrige rundes piksler. Å avbilde et bilde forringer glyfene med én generasjon per kompaktering, til ingenting kan lese dem.
+På den innebygde harnessen er to andre strategier valgfrie per repositorium eller agent i `.agents/harness.json` (se [referansen for agentkonfigurasjon](/nb-NO/handbok/referanse/agentkonfigurasjon/#harness-innstillinger)): **maskering**, som erstatter utdaterte verktøyresultater med et håndtak agenten kan lese tilbake, og **øyeblikksbilder**, som gjengir forkastet historikk som bilder for en synsmodell å lese i stedet for å oppsummere den. En modell uten syn får alltid sammendraget. Claude Code komprimerer sine egne økter; still inn når det skjer under **Komprimering** på siden i **Innstillinger → Server → Modellleverandører**.
 
 ## Hva en kjøring faktisk gjenopptar fra
 
-Historisk startet hver harness-kjøring fra en tom historikk og gjenoppbygde kontinuiteten fra en `<context>`-blokk i prompten – et *sammendrag* av samtalen i stedet for samtalen. Tre ting fulgte av det:
+En kjøring på den innebygde harnessen gjenopptas fra sin lagrede transkripsjon, ikke fra en gjenfortelling: modellen ser sitt eget tidligere resonnement og de faktiske bytene verktøyene returnerte.
 
-- **Gjenopptakelse var en gjenfortelling.** Modellen så aldri sin egen tidligere resonnering eller de faktiske bytene verktøyene returnerte, bare en beskrivelse av dem.
-- **Tilbakespoling døde med prosessen.** Et `checkpoint` er en indeks inn i den aktive meldingslisten, så en omstart mistet hver etikett modellen hadde satt.
-- **Forsøk på nytt kunne ikke skille «ingenting å prøve på nytt» fra «ingenting lastet inn».** Etter en omstart er den mislykkede turen borte fra aktiv tilstand uansett.
-
-Alle tre løses ved å lagre samtaleloggen varig. Den lagres ved hver **turgrense** og aldri midt i en tur: en historikk som fanges mellom et verktøykall og resultatet av det, er en ingen leverandør vil godta, så et krasj i det øyeblikket gjenoppretter turen *før* i stedet for en halv tur som ikke kan spilles av på nytt.
-
-En gjenopptatt kjøring trimmes ned til de nyeste meldingene, og kuttes ved en grense som ikke er et foreldreløst verktøyresultat – et resultat der kallet er trimmet bort, er en forespørsel leverandører avviser blankt, og en samtalelogg som ikke kan sendes, er verre enn en kort en.
-
-:::note[Hvor den ligger]
-Én JSON-fil per samtale-og-agent, under arbeidsområdets egen mappe ved siden av databasen. To agenter i én samtale har to historikker: de så forskjellige verktøyresultater og fikk forskjellige systemprompter, så å slå dem sammen ville gi hver av dem den andres resonnering som sin egen.
-:::
+To agenter i én samtale har to historikker: de så forskjellige verktøyresultater og fikk forskjellige systemprompter, så å slå dem sammen ville gi hver av dem den andres resonnering som sin egen.
 
 ## Samtaletreet
 
-Hver melding registrerer hvilken melding den fortsetter fra, og hver samtale navngir sin gjeldende **grenspiss**. Den ene beslutningen er hele funksjonen.
+Hver melding registrerer hvilken melding den fortsetter fra, og hver samtale navngir sin gjeldende **grenspiss**.
 
-**Forgrening skriver ingenting.** Den flytter pekeren. Stien du forlot, ligger fortsatt der, så å bytte tilbake er nok en pekerflytting i stedet for en gjenoppretting – og å redigere en prompt for å kjøre den på nytt slutter å koste deg svaret du sammenlignet mot.
-
-Uten den må enhver form for tilbakegang skjule eller slette meldinger, og å skjule er en løgn den neste leseren ikke kan gjennomskue.
+**Forgrening skriver ingenting.** Den flytter pekeren. Stien du forlot, ligger fortsatt der, så å bytte tilbake er nok en pekerflytting i stedet for en gjenoppretting.
 
 ### Gren kontra forgrening
 
@@ -78,11 +39,9 @@ Uten den må enhver form for tilbakegang skjule eller slette meldinger, og å sk
 | Hvor det havner | Samme samtale      | En ny samtale               |
 | Kostnad        | Ingenting           | Én kopi av grenen           |
 
-En forgrening kopierer med **ferske id-er** i stedet for å dele rader. To samtaler som deler rader, ville vise hverandres senere meldinger, og det er det ene en forgrening ikke må gjøre.
-
 ### Tilbakespoling følger samme peker
 
-Paret `checkpoint` / `rewind` i en kjøring markerer en ren turgrense og går tilbake til den etter en utforskning, og beholder et resymé. Fordi sjekkpunkter lagres sammen med samtaleloggen, lander en etikett modellen satte før en omstart, fortsatt der den ble satt. Et sjekkpunkt hvis mål ikke overlevde en trimming, blir **droppet**, og ikke klemt til nærmeste gyldige punkt – å spole tilbake «til etiketten» og lande et annet sted er nettopp feilen en etikett finnes for å forhindre.
+Paret `checkpoint` / `rewind` i en kjøring markerer en ren turgrense og går tilbake til den etter en utforsking, og beholder et sammendrag.
 
 ## Relatert
 

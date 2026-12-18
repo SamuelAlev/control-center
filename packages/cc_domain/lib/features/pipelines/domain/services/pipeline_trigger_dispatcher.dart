@@ -88,7 +88,7 @@ class PipelineTriggerDispatcher {
       }
       try {
         final run = await engine.start(
-          trigger.templateId,
+          trigger.pipelineId,
           workspaceId: trigger.workspaceId,
           triggerEventType: typeName,
           triggerPayload: {...payload, 'triggerEventType': typeName},
@@ -97,13 +97,13 @@ class PipelineTriggerDispatcher {
         );
         if (run != null) {
           CcDomainLog.info(
-            'PipelineTrigger: Started ${trigger.templateId} for $typeName in '
+            'PipelineTrigger: Started ${trigger.pipelineId} for $typeName in '
             'workspace ${trigger.workspaceId}',
           );
         }
       } on Object catch (e, st) {
         CcDomainLog.error(
-          'PipelineTrigger: trigger ${trigger.id} (${trigger.templateId}) '
+          'PipelineTrigger: trigger ${trigger.id} (${trigger.pipelineId}) '
           'failed to start for $typeName',
           e,
           st,

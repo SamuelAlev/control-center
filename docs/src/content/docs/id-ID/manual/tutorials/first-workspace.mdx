@@ -2,7 +2,7 @@
 title: Ruang kerja pertama Anda
 description: Buat ruang kerja, daftarkan repo ke dalamnya, dan saksikan sendiri batas isolasinya.
 slug: id-ID/panduan-pengguna/tutorial/ruang-kerja-pertama
-sourceHash: d460acba4d4c2b430d91d55579c849037ff804b1
+sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
 ---
 
 ## Yang akan Anda bangun
@@ -16,50 +16,33 @@ Pada akhir tutorial ini, Anda akan memiliki:
 
 Onboarding sudah membuatkan ruang kerja untuk Anda. Tutorial ini sengaja membuat yang baru, agar Anda melihat setiap bagian prosesnya.
 
-Membuat ruang kerja memerlukan pemilik server, yaitu orang yang menyiapkan server. Pada desktop yang menjalankan server sendiri, itu adalah Anda. Pada server milik orang lain, **Tambah ruang kerja** menampilkan "Hanya pemilik server yang dapat membuat ruang kerja. Minta mereka membuatnya, atau minta admin ruang kerja untuk mengundang Anda." Lakukan salah satu dari itu lalu ikuti sisa tutorial di ruang kerja tersebut. Mendaftarkan repositori di langkah 2 memerlukan admin ruang kerja, dan ruang kerja kedua di langkah 4 kembali memerlukan pemilik server.
+Anda harus menjadi pemilik server, orang yang menyiapkan server: hanya merekalah yang dapat membuat ruang kerja. Pada desktop yang menjalankan servernya sendiri, itu adalah Anda.
 
-Sebelum mulai, pilih checkout Git yang memenuhi ketiga syarat berikut — langkah pendaftaran akan menolak yang lain:
-
-- berada di dalam work tree git
-- memiliki remote `origin`
-- remote tersebut menunjuk ke github.com, gitlab.com, atau bitbucket.org
+Sebelum memulai, pilih checkout Git di mesin yang menjalankan server, yang remote `origin`-nya mengarah ke github.com, gitlab.com, atau bitbucket.org.
 
 ## Langkah 1: Buat ruang kerja
 
 1. Klik chip ruang kerja di bilah judul
 2. Pilih **Tambah ruang kerja…**
 3. Masukkan nama yang mengidentifikasi proyek, seperti "api-service" atau "frontend-v2"
-4. Secara opsional pilih logo
-5. Klik **Tambah ruang kerja**
+4. Klik **Tambah ruang kerja**
 
-Control Center beralih ke ruang kerja baru dan membuka kotak masuknya (`/workspaces/<id>/inbox`).
+Control Center beralih ke ruang kerja baru dan membuka kotak masuknya. Ruang kerja ini dilengkapi agen CEO, lima spesialis (`qa`, `architect`, `engineer`, `librarian` dan `content-synthesizer`) serta pipeline bawaan.
 
-Di balik itu, server menerbitkan peristiwa `WorkspaceCreated` dan menyemai ruang kerja dengan:
-
-- **agen CEO**, yang personanya adalah koordinasi dan delegasi
-- lima spesialis — `qa`, `architect`, `engineer`, `librarian`, dan `content-synthesizer` — masing-masing dengan instruksi dan skill-nya sendiri
-- templat pipeline bawaan beserta baris pemicunya
-
-Setiap ruang kerja yang Anda buat mendapatkan semua ini, bukan hanya yang pertama.
-
-Pastikan: buka **Pengaturan → Ruang kerja → Agen**. Enam agen ada di daftar, masing-masing dengan cincin status yang berongga.
+Pastikan: buka **Pengaturan → Ruang kerja → Agen**. Enam agen ada di daftar, masing-masing dengan cincin status berongga karena belum ada yang pernah berjalan.
 
 ## Langkah 2: Daftarkan repositori
 
 1. Buka **Pengaturan → Ruang kerja → Repositori**
 2. Klik **Tambah repositori**
-3. Telusuri ke checkout Anda. Dialognya menelusuri folder di mesin yang menjalankan `cc_server` — bukan di klien Anda — dan tetap berada di dalam root yang diekspos server tersebut (secara default, direktori home penggunanya). Checkout git mendapat ikon folder khusus dan kotak centang; folder biasa tidak mendapat keduanya, sehingga hanya checkout yang dapat dipilih.
-4. Centang satu atau beberapa checkout lalu daftarkan secara batch. Pilihan tetap tersimpan saat Anda menavigasi, sehingga Anda dapat mengumpulkan beberapa dalam sekali jalan dan satu pilihan yang keliru tidak pernah menghapus sisanya.
+3. Telusuri ke checkout Anda. Dialog menampilkan folder di mesin yang menjalankan server, bukan di klien Anda.
+4. Pilih checkout tersebut dan klik **Tambah repositori**
 
-Control Center membaca remote `origin` setiap checkout, menyelesaikan owner dan repo lalu membuat baris repo **di dalam ruang kerja ini**. Tidak ada langkah kedua untuk menautkannya: pendaftaranlah yang menetapkan cakupannya.
-
-Mendaftarkan checkout yang sama ke ruang kerja lain nanti akan membuat baris repo kedua yang independen dengan id-nya sendiri. Lintas ruang kerja, sebuah checkout diidentifikasi oleh jalur sistem berkasnya, bukan pernah oleh id.
-
-Pastikan: repo muncul di daftar dengan `owner/repo` dan cabang saat ini.
+Pastikan: repositori muncul di daftar dengan nama `owner/repo`-nya dan forge-nya.
 
 ## Langkah 3: Buat satu agen dapat dijalankan
 
-Keenam agen yang baru saja disemai ruang kerja ini tidak memiliki adapter dan model. Pengiriman menjalankannya pada **Control Center (built-in)** dan, karena tidak ada model yang ditetapkan, meminta model default kepada Anthropic — jadi agen-agen itu hanya berjalan jika Anda telah menghubungkan akun Anthropic, dan pada model yang tidak Anda pilih jika memang sudah terhubung. Onboarding saat pertama dijalankan menempelkan pilihannya ke setiap agen di ruang kerja pertama, sekali saja; ruang kerja yang Anda buat setelahnya dimulai dengan keenamnya belum diatur. Atur satu sekarang.
+Agen di ruang kerja ini belum memiliki adapter dan model: onboarding hanya mengaturnya di ruang kerja pertama Anda. Atur sekarang.
 
 1. Buka **Pengaturan → Ruang kerja → Agen**
 2. Pilih `engineer` di daftar agen
@@ -68,17 +51,15 @@ Keenam agen yang baru saja disemai ruang kerja ini tidak memiliki adapter dan mo
 
 Pastikan: buka kembali agen tersebut dan kedua kolom itu memuat pilihan Anda.
 
-Setiap agen membawa adapter dan modelnya sendiri, jadi ulangi ini untuk agen lain yang ingin Anda gunakan. [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/) membahas sisa formulirnya.
-
 ## Langkah 4: Lihat batas isolasi
 
 Buat ruang kerja kedua dari chip di bilah judul, persis seperti pada langkah 1. Lalu perhatikan:
 
 - **Pengaturan → Ruang kerja → Repositori** kosong. Repo yang Anda daftarkan satu menit lalu tidak ada di sana.
-- **Pengaturan → Ruang kerja → Agen** berisi enam agen, tetapi barisnya berbeda — adapter yang Anda atur pada langkah 3 tidak ada.
+- **Pengaturan → Ruang kerja → Agen** berisi enam agen, tetapi agen-agen itu berbeda: adapter yang Anda atur pada langkah 3 tidak diatur di sini.
 - Daftar space, tiket, dan memori semuanya kosong.
 
-Tidak ada yang bocor, karena memang tidak ada yang bisa bocor: baris tiap ruang kerja tersimpan di berkas basis data milik ruang kerja itu sendiri. Pembacaan lintas ruang kerja bukanlah kueri yang difilter, melainkan kueri yang tidak punya tempat untuk dijalankan. Menghapus ruang kerja sama dengan melepas tautan sebuah berkas.
+Setiap ruang kerja menyimpan datanya di basis datanya sendiri, sehingga tidak ada yang di satu ruang kerja dapat menjangkau ruang kerja lainnya.
 
 Beralih kembali dengan chip di bilah judul, atau buka **Kelola ruang kerja** untuk melihatnya berdampingan.
 

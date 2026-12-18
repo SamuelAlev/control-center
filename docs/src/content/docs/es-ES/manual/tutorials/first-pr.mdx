@@ -2,7 +2,7 @@
 title: Revisa tu primera pull request
 description: Abre una PR en el banco de trabajo, lee el diff, comenta, aprueba y fusiona.
 slug: es-ES/manual/tutoriales/primera-pr
-sourceHash: 8a87867db559fb398e6581fac38c22ddaaa57795
+sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
 ---
 
 ## Qué vas a crear
@@ -14,86 +14,60 @@ Al terminar este tutorial, tendrás:
 - Enviado un veredicto de revisión
 - Fusionado la PR
 
-Requisitos previos: [Despacha tu primer agente](/es-ES/manual/tutoriales/primer-agente/) completado y una pull request abierta en un repo registrado en este espacio de trabajo. Para los pasos de revisión, elige una PR que no hayas abierto tú: el botón **Revisar** se oculta en tus propias PRs. La fusión sí funciona en una PR que hayas creado tú.
+Requisitos previos: [Despacha tu primer agente](/es-ES/manual/tutoriales/primer-agente/) completado, y una pull request abierta en un repositorio registrado en este espacio de trabajo que haya abierto otra persona: el botón **Revisar** está oculto en tus propias pull requests. Para fusionar, necesitas acceso de escritura al repositorio.
 
 ## Paso 1: Abrir la pull request
 
 1. Haz clic en **Pull requests** en la barra lateral
 2. Busca tu PR y haz clic en ella
 
-**Punto de control.** La PR se abre como un banco de trabajo con pestañas —Resumen, Diff, Control de código fuente, Chat y Acciones— centrado en **Resumen**: el título y las acciones, la descripción y la cronología de actividad, y una barra lateral con el estado, los revisores, los asignados, las comprobaciones y los archivos modificados. Si haces clic en un archivo de ahí, saltas a él en la pestaña Diff. La pestaña **Revisar** no se abre hasta que alguien pide una revisión con IA.
-
-:::note[Cola vacía con un aviso de «conectar GitHub»]
-Ese estado significa que no has iniciado sesión en GitHub en el _servidor_: tu cliente nunca guarda ninguna credencial. Haz clic en **Iniciar sesión en GitHub** en **Ajustes → Tú → Perfil → Alojamiento de código** y, después, actualiza la lista.
-:::
+**Punto de control.** La PR se abre en su pestaña **Resumen**, junto a **Diff**, **Control de código fuente**, **Chat** y **Acciones**. La barra lateral muestra **Revisar** y **Merge** arriba, y después el estado de la PR, los revisores, las comprobaciones y los archivos modificados.
 
 ## Paso 2: Leer el diff
 
-Abre la pestaña **Diff**. A la izquierda tienes un árbol de archivos plegable, y la franja situada sobre el diff incluye un selector de rango de commits —para acotar el diff a un commit o a un tramo de ellos— además del número de archivos y el recuento acumulado de adiciones y eliminaciones.
+Abre la pestaña **Diff**. Pulsa `J` y `K` para moverte de archivo en archivo, y `V` para marcar como visto el archivo que has leído.
 
-El botón de ajustes de la barra de herramientas del diff controla cómo se representa:
-
-- Vista **dividida** o **unificada**
-- **Ajustar líneas** o desplazar las líneas largas
-- **Ligaduras de la fuente de código**
-
-Marca un archivo como visto para hacer seguimiento de tu progreso en un diff grande. La navegación por teclado está en [Atajos de teclado](/es-ES/manual/referencia/atajos-de-teclado/).
+**Punto de control.** Los archivos que marcaste aparecen atenuados en el árbol de archivos de la izquierda.
 
 ## Paso 3: Dejar un comentario en línea
 
-1. Pasa el cursor por encima de una línea del diff: aparece un pequeño botón `+` en el margen
-2. Haz clic en él para comentar esa línea, o arrástralo en vertical antes para seleccionar un rango
-3. Escribe tus comentarios. El compositor ofrece dos formas de enviar:
-   - **Iniciar una revisión** (o **Añadir a la revisión** si ya hay una revisión en curso) pone el comentario en cola. El hilo muestra **Revisión pendiente** hasta que envíes un veredicto en el paso 4.
-   - **Añadir un solo comentario** lo publica en GitHub de inmediato. El hilo muestra **Publicando...**, luego **Sincronizado**, y ofrece reintentarlo si la publicación falla.
+1. Pasa el cursor sobre una línea del diff: aparece un pequeño botón `+` en el margen
+2. Haz clic en él para comentar esa línea
+3. Escribe tu comentario y haz clic en **Iniciar una revisión**
 
-Para este tutorial, usa **Iniciar una revisión** para que el comentario salga con el veredicto.
+**Punto de control.** El hilo muestra **Revisión pendiente**.
 
-:::caution[Un comentario en cola aún no está en GitHub]
-**Iniciar una revisión** / **Añadir a la revisión** guardan el comentario en local hasta que envíes un veredicto. Solo **Añadir un solo comentario** publica de inmediato. El _cuerpo_ de la revisión que escribes en el paso 4 es un borrador aparte.
+:::caution[Un comentario en cola todavía no está en GitHub]
+Un comentario añadido con **Iniciar una revisión** solo se envía cuando envías la revisión en el paso 4.
 :::
 
 ## Paso 4: Enviar una revisión
 
-1. Haz clic en **Revisar** en la fila de acciones de Resumen: el mismo botón también está en la barra de herramientas de la pestaña Diff. Se oculta en las PRs que hayas creado tú y en una PR cerrada o fusionada.
-2. Escribe un resumen en el compositor. Se guarda automáticamente como borrador, así que puedes cerrar la capa superpuesta y volver más tarde.
-3. Elige un veredicto:
-   - **Solicitar cambios**
-   - **Comentar**
-   - **Aprobar**
+1. Haz clic en **Revisar** en la parte superior de la barra lateral
+2. Escribe un resumen en el compositor. Se guarda como borrador, así que puedes cerrarlo y volver más tarde.
+3. Haz clic en **Aprobar**
 
-El veredicto es el botón. Después de **Aprobar** o **Solicitar cambios**, el botón se renombra a **Aprobado** o **Cambios solicitados**. Un veredicto **Comentar** deja el botón con la etiqueta **Revisar**.
-
-**Punto de control.** El botón pone «Aprobado» o «Cambios solicitados» si elegiste uno de esos dos.
+**Punto de control.** El botón ahora muestra **Aprobado**, y tu comentario en línea se publica junto con la revisión.
 
 ## Paso 5: Fusionar
 
-El botón **Merge** está presente siempre que GitHub indique que la PR se puede fusionar; no depende de tu propia aprobación. Su color indica disponibilidad, no permiso: primario cuando las aprobaciones obligatorias y las comprobaciones están en verde, secundario mientras una comprobación sigue en curso y destructivo cuando un revisor solicitado no ha aprobado o una comprobación está fallando.
+1. Haz clic en **Merge** en la parte superior de la barra lateral
+2. Elige **Squash and merge**
+3. Edita el título y la descripción del commit precargados, si quieres
+4. Haz clic en **Merge pull request**
 
-1. Haz clic en **Merge**
-2. Elige un método: **Squash and merge**, **Create a merge commit** o **Rebase and merge**
-3. En los dos primeros, edita el título y el mensaje del commit precargados
-4. Confirma
+Cualquier impedimento pendiente, como «Comprobaciones fallidas» o «Hay revisiones pendientes», se muestra antes de que confirmes.
 
-Cualquier problema pendiente —«Comprobaciones fallidas», «Some reviews are pending»— aparece en el panel flotante antes de que confirmes.
-
-:::caution[Fusionar es irreversible]
-Fusionar envía commits a GitHub. Nunca entra en la pila de deshacer de Control Center y no se puede deshacer desde aquí.
+:::caution[La fusión es irreversible]
+Fusionar cambia el repositorio en GitHub y no se puede deshacer desde Control Center.
 :::
 
-Tras fusionar, se desencadena un evento de dominio `PrMerged`; la analítica y las notificaciones lo consumen. Consulta [Eventos de dominio](/es-ES/manual/referencia/eventos-de-dominio/) para saber qué más lo escucha.
+**Punto de control.** Aparece un mensaje «Pull request fusionada» y el estado de la PR pasa a **Fusionado**.
 
-## Revisar con IA
-
-Control Center puede poner un pipeline de revisión sobre una PR abierta, pero solo cuando tú se lo pides: la plantilla `pr_review` tiene un disparador manual y nada más.
-
-1. Abre el menú de desbordamiento de la fila de acciones de Resumen y elige **Ask AI**. Control Center inicia la ejecución y abre la pestaña **Revisar**, para que puedas ver cómo trabajan los especialistas.
-2. Los agentes revisores registran sus hallazgos como nodos de revisión en el espacio de la PR; un paso final los consolida en un único informe.
-
-El pipeline no publica en GitHub a propósito: termina después de consolidar. La publicación es un paso aparte que das tú mismo, con el botón **Publicar en GitHub** de la pestaña **Revisar**. Consulta [Usar revisión con IA](/es-ES/manual/guias/revision-con-ia/).
+Para que los agentes revisen una pull request por ti, consulta [Usar la revisión con IA](/es-ES/manual/guias/revision-con-ia/).
 
 ## Recapitulación
 
-Has abierto una PR en el banco de trabajo, has leído el diff con resaltado de sintaxis, has dejado un comentario en línea, has enviado un veredicto y has fusionado, todo sin salir de la aplicación.
+Has abierto una PR en el banco de trabajo, has leído el diff, has dejado un comentario en línea, has aprobado la PR y la has fusionado, todo sin salir de la aplicación.
 
 **Siguiente:** [Crea tu primer pipeline](/es-ES/manual/tutoriales/primer-pipeline/) para automatizar flujos de trabajo de varios pasos.

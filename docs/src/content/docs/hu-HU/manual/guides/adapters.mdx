@@ -2,42 +2,29 @@
 title: Adapterek és modellek kezelése
 description: Csatlakoztassa a modellszolgáltatókat, válassza ki, melyik modellen fut az ügynök, és nézze meg, milyen ügynökfuttató CLI-k vannak a szervergépen.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek
-sourceHash: a1eaa958e08546cedd2fcc2fc170f1c95ed9a88f
+sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
 ---
 
-Ez az útmutató bemutatja, hogyan csatlakoztathat modellszolgáltatókat, és hogyan
-választhatja ki, min fusson egy ügynök.
-
-Minden itt leírt beállítás egyetlen oldalon található: **Beállítások → Szerver →
-Modellszolgáltatók**. Az alsó oldalsáv bejegyzése „Modellszolgáltatók”, az oldal
-címsora pedig „Adapterek”.
+Itt minden egy oldalon található: **Beállítások → Szerver → Modellszolgáltatók**.
 
 ## Mi az az adapter
 
-Az adapter az a _futtató_, amely végrehajtja az ügynök egy körét. Kettő van belőle,
-és a lista rögzített — harmadikat nem adhat hozzá.
+Az adapter az a _futtató_, amely végrehajtja az ügynök egy körét. Két ilyen van:
 
 | Adapter                   | CLI      | Átvitel                                             |
 | ------------------------- | -------- | --------------------------------------------------- |
 | Control Center (beépített) | nincs    | Folyamaton belüli ügynökciklus, HTTP-n keresztül beszél a szolgáltatókkal |
 | Claude Code               | `claude` | `claude -p --output-format stream-json`             |
 
-A Cursor, a Codex, az Anthropic, az OpenAI és a többi a beépített adapter
-**szolgáltatója**, nem külön CLI. Amit viszont _hozzáadhat_, az egy további
-szolgáltató — bármely OpenAI- vagy Anthropic-kompatibilis végpont. Erről szól a
-következő szakasz.
+A Cursor, a Codex, az Anthropic, az OpenAI és a többi a beépített adapter **szolgáltatói**, nem külön CLI. Amit viszont _hozzáadhat_, az egy további szolgáltató: bármely OpenAI- vagy Anthropic-kompatibilis végpont.
 
 :::note[A felismerés a szervert vizsgálja, nem az Ön gépét]
-A **Felismert futtatók** kártya azt listázza, amit a `cc_server` a _szervergép_
-`PATH`-jában talált. Egy vékony kliensen vagy webes kliensen ez más gép, mint
-amelyiket éppen nézi. A CLI-t arra a gépre telepítse, amely a `cc_server`-t
-futtatja.
+A **Felismert futtatók** kártya azt listázza, amit a `cc_server` a _szervergép_ `PATH`-jában talált. Telepítse a CLI-t arra a gépre, amely a `cc_server`-t futtatja.
 :::
 
 ## Modellszolgáltató csatlakoztatása
 
-A beépített adapter csak akkor tud futni, ha legalább egy szolgáltató
-csatlakoztatva van hozzá. A katalógus alapból tizennégy szolgáltatót tartalmaz.
+A beépített adapter csak akkor tud futni, ha legalább egy szolgáltató csatlakoztatva van hozzá.
 
 1. Lépjen a **Beállítások → Szerver → Modellszolgáltatók** oldalra
 2. Görgessen a **Szolgáltatók és modellek** szakaszig
@@ -54,9 +41,7 @@ Ellenőrzőpont: a sor jelvénye „csatlakoztatva” állapotra vált, és a so
 kinyitásakor megjelenik az adott szolgáltató összes modellje, mindegyiknél az
 egymillió tokenre jutó ár és a kontextusablak.
 
-Az OAuth-tokenek a szerver saját hitelesítőadat-tárába kerülnek, és a lejáratuk
-előtt frissülnek. A szolgáltatói hitelesítő adatok **hoszt-szintűek** — a
-telepítés minden munkaterülete megosztja őket, egyikhez sincsenek hozzákötve.
+A szolgáltatói hitelesítő adatok **hoszt-szintűek**: egy kapcsolat minden munkaterületet kiszolgál a telepítésen. A cseréhez jelentkezzen ki, vagy törölje a kulcsot az adott sorról, majd csatlakozzon újra.
 
 ### Egyéni szolgáltató hozzáadása
 
@@ -71,9 +56,6 @@ használja.
 3. Ha a végpont igényli, adjon meg **API-kulcsot**, majd nyomja meg a
    **Szolgáltató hozzáadása** gombot
 
-Az egyéni szolgáltató ugyanabban a listában jelenik meg, olyan törlésgombbal,
-amellyel a beépített társai nem rendelkeznek.
-
 ## Modell kiválasztása egy ügynökhöz
 
 1. Lépjen a **Beállítások → Munkaterület → Ügynökök** oldalra, és válassza ki az
@@ -81,48 +63,32 @@ amellyel a beépített társai nem rendelkeznek.
 2. A **Beállítások** lapon válassza ki az **adaptert**
 3. A mellette lévő legördülő listából válassza ki a **modellt**
 
-A beépített adapternél a legördülő lista élőben, a csatlakoztatott szolgáltatók
-saját katalógusából áll össze. Az a szolgáltató, amelyhez nincs tárolt hitelesítő
-adat, nulla modellt ad hozzá, ezért az üres legördülő lista szinte mindig azt
-jelenti, hogy „még nincs semmi csatlakoztatva”, nem pedig azt, hogy „nincs
-elérhető modell”.
+A beépített adapter legördülő listája minden csatlakoztatott szolgáltató modelljeit felsorolja, így egy üres lista azt jelenti, hogy még nincs csatlakoztatva semmi. Az árakat és a kontextusablakokat a [models.dev](https://models.dev) adja; a modell, amely ott hiányzik, attól még fut, ismeretlen árral.
 
-:::note[A models.dev kiegészítés, soha nem azonosítók forrása]
-A csomagolt [models.dev](https://models.dev) katalógus az élő listában már
-szereplő modellhez ad árat és kontextusablakot. Modellazonosítót soha nem ad
-hozzá. Ha egy várt modell hiányzik, akkor a szolgáltató végpontja nem adja vissza.
+:::note[Adapter nélküli ügynök a beépített hurkon fut]
+Az automatikusan létrehozott ügynököknek nincs adapterük és modelljük. A **Control Center (built-in)** futtatón futnak Anthropic alapértelmezett modelljével, ezért `No credential for provider "anthropic"` hibával meghiúsulnak, amíg nem csatlakoztat Anthropicot, vagy be nem állítja az adaptert és a modellt. A bevezetés során kiválasztott futtató minden akkor meglévő ügynökön beállításra kerül; a később létrehozott munkaterületeken nincs beállítva.
 :::
 
-A beépített adapter modellazonosítói `provider/model` formában minősítettek, és
-`|` karakterrel elválasztott tartalék láncot is hordozhatnak. Tartalék lánc
-esetén a költség annak a modellnek az árán számolódik, amelyik ténylegesen
-kiszolgálta a kört, nem annak, amelyiket kérte.
+## Forgatás több fiók között
 
-:::note[Az adapter nélküli ügynök a beépített cikluson fut]
-Minden munkaterület hat ügynököt hoz létre — egy CEO-t, valamint a `qa`,
-`architect`, `engineer`, `librarian` és `content-synthesizer` ügynököt —, adapter és
-modell nélkül. Az indítás a **Control Center (beépített)** adapterre esik vissza;
-munkaterület- vagy eszközszintű alapértelmezett futtató nincs. A futtatási napló ezeknél a
-futásoknál `cc-harness`-t rögzít, így az átirat megnevezi, mi futott valójában.
+Ha egy futtatóhoz több fiókot csatol, a Control Center a következő fiókra lép, amikor egy fiók kimeríti a kvótáját, vagy a bejelentkezése meghiúsul.
 
-Ha modell sincs beállítva, a beépített ciklus az Anthropic alapértelmezett
-modelljét kéri. Az így teljesen beállítatlan ügynök ezért akkor fut, ha
-csatlakoztatott egy Anthropic-fiókot, egyébként pedig meghiúsul a
-`No credential for provider "anthropic"` hibával.
+1. Adja hozzá a fiókokat. Claude Code esetén nyomja meg a **Fiók hozzáadása** gombot a Claude Code futtatón a **Claude Code fiókok** alatt, bejelentkezésenként egyszer. Olyan szolgáltatónál, amelybe a böngészőben jelentkezik be, nyomja meg a **További fiók hozzáadása** gombot annak sorában.
+2. Két vagy több fiók esetén a fiókok alatt megjelenik a **Forgatás** vezérlő, soronként egy fiókkal. Amíg nem változtat semmit, minden fiók használatban van, a megjelenített sorrendben. Egy fiók kihagyásához törölje a jelölését, a többit a **Feljebb** és **Lejjebb** gombokkal rendezze, és válassza ki a következőt:
 
-A kezdeti beállítás adapterlépésének befejezése utólag **minden** olyan ügynökre
-ráírja az Ön által választott párost, amelyből még hiányzik az adapter vagy a
-modell — a CEO-ra és a szakértőkre egyaránt, minden abban a pillanatban létező
-munkaterületen. A később létrehozott munkaterületek továbbra is mind a hatot
-beállítatlanul hozzák létre. Minden használni kívánt ügynökön állítsa be
-kifejezetten az adaptert és a modellt.
-:::
+| Forgatás | Hatás |
+| ----------------- | ----------------------------------------------------------------------------- |
+| **Kitűzve** | Mindig az első fiókkal indul. A többi tartalék marad, ha az meghiúsul |
+| **Körbenforgó** | Szétosztja a futtatásokat a fiókok között, minden kiosztásnál a következőre lép |
+| **Egyszerre egy** | Az első fiókot addig használják, amíg ki nem merül, mielőtt a következőhöz nyúlnának |
+
+Ez a munkaterület forgatása. Egy ügynöknek saját forgatást úgy adhat, hogy megnyitja az ügynököt a **Beállítások → Munkaterület → Ügynökök** menüpontban, és használja a **Fiókok** lapját; mindaddig a munkaterület fiókjait örökli, amíg nem változtat valamit, a **Visszaállítás a munkaterület fiókjaira** pedig visszaállítja ezt.
+
+Az a fiók, amely kimerítette a kvótáját, a **kvótája kimerült eddig** jelzést mutatja egy időponttal, és addig kihagyják. A címek, a `/btw` válaszok és a `/goal` interjúk ugyanazokat a fiókokat használják, mint az ügynök, amely írja őket.
 
 ## Címek és összefoglalók testreszabása
 
 A **Content synthesizer** ügynök írja azt a szöveget, amelyet a Control Center a beszélgetés körül generál: a címét, a `/btw` válaszait, a `/handoff` dokumentumokat és a `/goal` célinterjút. Minden alkalommal egyetlen, eszközök nélküli kiegészítést futtat a saját adapterén és modelljén, ezért adjon neki egy kicsi, gyors modellt.
-
-Ha ez az adapter ACP CLI, a kiegészítés a szerver gépén futó folyamat, és a [homokozószabályt](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/#ügynökök-homokozó-nélküli-hoszton) követi: homokozóban fut, ha a szerver homokozóban futtatja az ügynököket, homokozó nélkül pedig csak olyan kérésekre, amelyekért a szerver tulajdonosa felel. Másoknak ezek a funkciók kimaradnak: nem készül cím, a `/btw` pedig ezt válaszolja: „A Content synthesizer ügynök hiányzik, vagy nincs működő futtatója.”
 
 Szerkessze a **Persona** beállítását a **Beállítások → Munkaterület → Ügynökök** alatt, ha meg szeretné változtatni, hogyan fogalmazza meg ezt a szöveget: a cím hosszát, a nyelvet, a hangnemet és a követett példákat. Az egyes funkciók által feldolgozott válaszformátum (egysoros cím, a cél szakaszai) rögzített, és a persona-beállítás után alkalmazódik. Az ügynök törlésével kikapcsolhatja ezeket a funkciókat; nem kerül vissza automatikusan.
 
@@ -140,25 +106,18 @@ mutatja a feloldott verziót és útvonalat.
 
 A Claude Code-bejelentkezések a Claude Code futtatóján, a **Claude Code-fiókok** alatt vannak felsorolva. A Control Center minden fiók konfigurációs könyvtárát létrehozza a szerveren, és megadja a `claude auth login` parancsot, amelyet ott kell futtatni; soha nem jelentkezik be Ön helyett.
 
-:::caution[Az adapter extra argumentumai és környezeti változói ezen az eszközön maradnak]
-Minden adaptersor kínál egy **Extra argumentumok** mezőt és egy **Környezeti
-változók** párbeszédablakot. Ezek az értékek az Ön eszközén tárolódnak. A szerver
-az indítási argv-t és a környezeti változókat a saját beállítástárából olvassa. A
-szolgáltatói kulcsokat a szerveren helyezze el (OAuth vagy a Modellszolgáltatók
-oldalon található kulcsmező), ne ebben a két mezőben.
+Ugyanezen a futtatón a **Tömörítés** alatt az **Automatikus tömörítés ennyi után** beállítja azt a tokenszámot, amelynél a Claude Code tömöríti a beszélgetést (üresen a Claude Code alapértelmezését használja). A **Tétlen beszélgetések tömörítése** a hosszú beszélgetést közvetlenül a prompt-gyorsítótárának lejárta előtt tömöríti, így a visszatérés olcsóbb; minden tömörítés az Ön csomagját használja.
+
+:::caution[Az extra argumentumok és a környezeti változók ezen az eszközön maradnak]
+Minden adaptersor kínál egy **Extra argumentumok** mezőt és egy **Környezeti változók** párbeszédablakot. Ezek az értékek az Ön eszközén tárolódnak, és soha nem jutnak el a szerverhez, így a futtatások nem használják őket. A szolgáltatói kulcsokat helyette a Modellszolgáltatók oldalon adja meg.
 :::
 
 ## Annak korlátozása, mely szolgáltatókat használhat egy munkaterület
 
-A szolgáltatók szabályozása munkaterületenként történik, és kiértékelése az
-utolsó egyezés nyer elven működik.
-
 1. A **Szolgáltatók és modellek** alatt kapcsolja ki egy szolgáltató sorában az
    **Engedélyezés** kapcsolót
 
-Ezzel egy `deny` utasítás íródik az adott szolgáltatóhoz az aktív munkaterületen,
-és a modelljei kiesnek annak a munkaterületnek a katalógusából. A kapcsoló
-visszakapcsolása eltávolítja az utasítást.
+Modelljei kiesnek az aktív munkaterület katalógusából. A kapcsoló visszakapcsolása újra engedélyezi.
 
 ## Hibaelhárítás
 
@@ -187,7 +146,6 @@ még nincs bejegyzése a katalógusban.
 ## Kapcsolódó útmutatók
 
 - [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
-- [API-kulcsok kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/api-kulcsok/)
 - [Ügynök diagnosztizálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-diagnosztizalasa/)
 - [Költségek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
 

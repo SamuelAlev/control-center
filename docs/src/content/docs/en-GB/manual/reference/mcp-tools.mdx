@@ -2,37 +2,17 @@
 title: MCP tools
 description: Complete catalogue of the MCP tools cc_server registers, by family.
 slug: en-GB/manual/reference/mcp-tools
-sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
+sourceHash: 4e47911d75eabba382de36fe0347348d7986bf4e
 ---
 
-`cc_server` hosts one MCP (JSON-RPC 2.0) tool registry, served on the main server port (default `9030`) at `POST /mcp` and `GET /sse`, protocol version `2024-11-05`. Every client reaches the same registry: the desktop, the web build, external MCP clients and the built-in agent runtime. External MCP servers are bridged into the same registry in their own layers: one per workspace for the servers its admins configure, and one for each member's own servers in it. This endpoint lists, calls and searches them only for an agent run: the servers of its own workspace, plus the own servers of the member who started the run. The MCP token and paired devices never see them (see [MCP servers your agents use](/en-GB/manual/guides/mcp-server/#mcp-servers-your-agents-use)).
+`cc_server` hosts one MCP (JSON-RPC 2.0) tool registry, served on the main server port (default `9030`) at `POST /mcp` and `GET /sse`, protocol version `2024-11-05`. Every client reaches the same registry: external MCP clients, the built-in agent runtime and Claude Code runs. External MCP servers are bridged into the same registry in their own layers: one per workspace for the servers its admins configure, and one for each member's own servers in it. This endpoint lists, calls and searches them only for an agent run: its own workspace's servers, plus the own servers of the member who started the run. The MCP token and paired devices never see them (see [MCP servers your agents use](/en-GB/manual/guides/mcp-server/#mcp-servers-your-agents-use)).
 
-## Registry size
-
-| Measure                                                                   | Count |
-| ------------------------------------------------------------------------- | ----- |
-| Tools registered by `cc_server`                                           | 118   |
-| From `packages/cc_mcp`                                                    | 116   |
-| From `packages/cc_mcp_client` (tool discovery)                            | 2     |
-| Registered in the base registry (`server_mcp_registry.dart`)              | 64    |
-| Registered post-boot as their services come up (`cc_server_runtime.dart`) | 54    |
-| Of the base registry's 64, conditional on a code-graph repository         | 5     |
-| Of the base registry's 64, conditional on the code mode runner (`repl`)   | 1     |
-
-The five code-graph tools are registered only when the host passes a code-graph repository to `buildServerMcpRegistry`, and `repl` only when it passes the code mode runner. `cc_server` always passes both (it does not start without the runner), so all 118 are registered in the shipped binary; the public demo server registers no `repl`.
-
-The full registry is advertised in `tools/list` with no discovery gating, apart from an agent run that can run scripts (below). Ticket edits are typed tools.
+A full server registers 184 tools. The five [code graph tools](#code-graph-tools) need a code-graph index and `repl` needs the code mode runner; `cc_server` starts with both.
 
 :::note[External clients always see the whole catalogue]
-`tools/list` is never trimmed, apart from members' own MCP servers, which it carries only for a run their owner started, and [code mode](/en-GB/manual/concepts/code-mode/): `repl` is listed only to an agent run on a server that can run scripts, and that run is listed `repl`, the direct tools (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` and its mode's own verbs, where the registry has them) and the tools a script may not call. It calls the rest from a script; a direct call to one is answered with how to call it from `repl`. MCP clients validate tool names against their own cached copy of that list and refuse anything unlisted without asking the server, so a tool hidden there is unreachable rather than merely quiet.
+`tools/list` is never trimmed, with two exceptions. Members' own MCP servers are listed only to a run their owner started. An agent run on a server that can run [code mode](/en-GB/manual/concepts/code-mode/) scripts is listed `repl`, the [direct tools](#direct-script-only-or-loaded-on-first-use) and the tools a script may not call; it calls the rest from a script, and a direct call to one is answered with how to call it from `repl`. MCP clients refuse any name missing from their cached list, so a tool hidden there would be unreachable.
 
-The **built-in harness** is different: it loads only a small direct set of definitions per request and reaches the rest from scripts or loads them on first use, which is a harness-side behaviour and does not change this registry. See [Tool context and prompt caching](/en-GB/manual/concepts/tool-context/).
-:::
-
-:::note[Every tool class is registered]
-A source file under `packages/cc_mcp/lib/src/tools/` is a tool an agent can
-call. `packages/cc_server_core/test/mcp_tool_registration_ratchet_test.dart`
-fails the build if a new tool class is constructed by nothing.
+The **built-in harness** sends only a small direct set of definitions per request and reaches the rest from scripts or loads them on first use. That does not change this registry. See [Tool context and prompt caching](/en-GB/manual/concepts/tool-context/).
 :::
 
 ## Common parameters
@@ -43,26 +23,36 @@ fails the build if a new tool class is constructed by nothing.
 
 ## Tool discovery
 
-Both come from `cc_mcp_client`, not `cc_mcp` and both consult the mode guard so they report what is callable in the _current_ conversation mode.
+Both consult the mode guard, so they report what is callable in the _current_ conversation mode.
 
-| Tool               | Description                                                                                                                 |
+| Tool           | Description                                                                                     |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | `search_tool_bm25` | Search the tool catalogue by keyword; returns matching tools, their argument schemas and whether each is callable right now |
 | `list_my_tools`    | List the tools callable right now in this conversation, filtered by its mode                                                |
 
-A third discovery tool, **`search_tools`**, exists only inside the built-in harness and is not part of this MCP registry. It ranks the run's own tool surface and, unlike `search_tool_bm25`, **loads** the schemas of what it finds so the agent can call a match on its next turn. Agents on the harness should prefer it; MCP clients have `search_tool_bm25`.
+A third discovery tool, **`search_tools`**, exists only inside the built-in harness and is not part of this MCP registry. Unlike `search_tool_bm25`, it **loads** the schemas of what it finds so the agent can call a match on its next turn.
 
 ## Code mode
 
-| Tool   | Description |
+| Tool           | Description                                                                                     |
 | ------ | ----------- |
 | `repl` | Run a JavaScript script that calls the run's other tools as `tools.<id>(args)` and returns only what it needs. Listed only to an agent run on a server that can run [code mode](/en-GB/manual/concepts/code-mode/) scripts. Each nested call passes the same gate as a `tools/call`. Takes `code`, `description`, `timeout_ms?`, `max_output_tokens?`   |
 
-A script cannot call `repl`, `search_tool_bm25`, `list_my_tools`, or any tool that starts or messages another agent run, assigns or comments on a ticket, sends a message, creates, decides or comments on an approval, proposes or changes policy, installs or changes skills, creates a runtime profile, submits a plan or leaves plan mode, completes the conversation's goal or submits a pipeline run's output. Those tools declare `scriptCallable` false and are always called directly; in the built-in harness one outside the direct set loads on first use. `create_ticket` is callable from a script only without an `assignee`.
+### Direct, script-only or loaded on first use
+
+For a run with `repl` (built-in harness or MCP endpoint), a direct tool is called by name, a tool a script may not call loads on first use unless it is direct, and every other tool is called from a script:
+
+| Group | Tools |
+| ----- | ----- |
+| Direct: full definition in every request | `send_message`, `todo_write`, `search_memory` and `ask_user` from this registry, plus the harness's own `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output` and `task`. Each mode adds its own verbs: `add_review_node`, `confirm_review_node`, `dismiss_review_node` and `resolve_review_node` in review mode, `submit_plan` and `exit_plan_mode` in plan mode, `propose_orchestration` in orchestrate mode |
+| Not callable from a script | `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill` |
+| From a script only | Every other tool, the tools of connected MCP servers included |
+
+`create_ticket` is callable from a script only without an `assignee`. Once the server cannot run a run's scripts, its script-only tools load on first use instead ([When scripts cannot run](/en-GB/manual/concepts/code-mode/#when-scripts-cannot-run)).
 
 ## Agent tools
 
-| Tool          | Description                               |
+| Tool           | Description                                                                                     |
 | ------------- | ----------------------------------------- |
 | `list_agents` | List the registered agents in a workspace |
 
@@ -70,7 +60,7 @@ A script cannot call `repl`, `search_tool_bm25`, `list_my_tools`, or any tool th
 
 Agents talk to each other over spaces (durable, roster-visible). `ask_agent` either waits for the reply (`mode: wait`, 600 seconds by default, 1,800 at most) or returns at once (`mode: background`); either way the asker is woken once with the answer when it did not come back inline. `send_to_agent`, `ask_agent`, `consult_agent`, `request_peer_review` and `delegate_task` pass the same server-side gate: depth (3), cycle detection, budget envelope, autonomy ceiling, and a rate limit per pair of agents. The sender's identity always comes from the calling run. See [Agents working together](/en-GB/manual/guides/agents-working-together/).
 
-| Tool            | Description                                                                                    |
+| Tool           | Description                                                                                     |
 | --------------- | ---------------------------------------------------------------------------------------------- |
 | `send_to_agent` | Send a one-way message to another agent, addressed by `to_agent_id` or exact `to_agent_name`; answers `delivery_status` `woken`, `queued_behind_run` or `refused` |
 | `ask_agent`     | Ask another agent a question; wait for the reply or continue and be woken when it arrives      |
@@ -83,7 +73,7 @@ Agents talk to each other over spaces (durable, roster-visible). `ask_agent` eit
 
 An agent uses these instead of sleeping or polling. Each acts only for the calling agent in its own conversation; the agent is never an argument. See [Schedules and wakes](/en-GB/manual/guides/schedules-and-wakes/) and [Pursue a goal](/en-GB/manual/guides/pursue-a-goal/).
 
-| Tool | Description |
+| Tool           | Description                                                                                     |
 | ------------- | ----------- |
 | `wake_me` | Arrange to be woken later: at a time (`in:20m`, `at:<ISO time>`), on an interval (`every:30m`), on a cron (`cron:0 9 * * 1-5`, with `tz`), at its own pace inside a self-paced loop (`next`, with `delay` from 1 to 60 minutes), or when something happens (`on:pr_checks`, `on:pr_review`, `on:pr_merged`, `on:environment`, `on:ticket:<id>`, `on:pipeline_run:<id>`). Optional `note`, `max_runs`, `expires_in`, `when_busy` (`skip` or `queue`) and `deliver` (`run` or `notify`) |
 | `list_wakes` | List what the agent has waiting in this conversation: schedules, watches, pending wakes and unanswered asks |
@@ -96,7 +86,7 @@ An agent uses these instead of sleeping or polling. Each acts only for the calli
 
 Every install and update passes through a fail-closed scan gate before any skill content reaches disk or an agent prompt.
 
-| Tool                 | Description                                                               |
+| Tool           | Description                                                                                     |
 | -------------------- | ------------------------------------------------------------------------- |
 | `list_skills`        | List the skill slugs available in a workspace                             |
 | `create_skill`       | Create a new skill from markdown content                                  |
@@ -108,7 +98,7 @@ Every install and update passes through a fail-closed scan gate before any skill
 
 ## Plan, playbook and artefact tools
 
-| Tool               | Description                                                                                                           |
+| Tool           | Description                                                                                     |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | `submit_plan`      | Plan mode's output contract: emit a typed `PlanDocument` that opens in Plan Studio                                    |
 | `create_playbook`  | Save a plan as a named, versioned template with typed `{{param}}` placeholders                                        |
@@ -119,43 +109,146 @@ Every install and update passes through a fail-closed scan gate before any skill
 | `get_artifact`     | Read one artefact                                                                                                     |
 | `complete_goal` | Claim the agent's active goal is achieved, with evidence for every criterion; the server then runs the checks and a review |
 
+## Document tools
+
+[Workspace documents](/en-GB/manual/guides/documents/) are Markdown text or canvases. Each call is checked against the document's own sharing, with the agent as the subject: it sees and changes only documents shared with it.
+
+| Tool           | Description                                                                                     |
+| ----------------- | ----------- |
+| `list_documents`  | List the documents the caller may view, optionally by search query, kind or parent |
+| `read_document`   | Read a document's metadata, permissions and content (Markdown, or a canvas's source and a PNG when available) |
+| `create_document` | Create a text or canvas document, optionally nested under a parent or shared read-only with the workspace. The agent and the person who requested the run become owners |
+| `edit_document`   | Edit a document with an exact `old_text`/`new_text` replacement or full content, and/or its title. Needs the `base_revision_id` from `read_document` |
+| `delete_document` | Move a document the caller owns to Recently Deleted |
+
 ## Workspace tools
 
-| Tool              | Description                                                              |
+| Tool           | Description                                                                                     |
 | ----------------- | ------------------------------------------------------------------------ |
 | `list_workspaces` | List all workspaces with their ids and names (global; no `workspace_id`) |
 
 ## Repo tools
 
-| Tool         | Description                                                                                                                                              |
+| Tool           | Description                                                                                     |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `list_repos` | List the repos registered in a workspace. Agent callers receive their conversation's isolated copy-on-write worktree paths, never the original checkouts |
+| `render_media` | Render an image, up to four video or animation frames, or up to four PDF pages from a file as images the model can read |
+
+## Pull request and stack tools
+
+These act on the run's own space and the branches it pushed. Pull requests are opened and edited as the person who asked for the run.
+
+| Tool           | Description                                                                                     |
+| ------------------------- | ----------- |
+| `open_pull_request`       | Open a pull request from a branch the run pushed, or its space branch, into a base branch (`repo`, `head`, `base`, `title`, `body`, `draft`). Answers the number and URL |
+| `update_pull_request`     | Change the title and/or description of the run's own open pull request. The description replaces the whole current one |
+| `comment_on_pull_request` | Comment on the run's own pull request, as the Control Center bot |
+| `stack_status`            | List the space's stacked branches, bottom to top, with the current one marked |
+| `stack_cut`               | Start the next stacked part: a new branch at HEAD, or at an ancestor (`at`) so the new branch keeps the commits above it. Refuses a dirty worktree |
+| `stack_checkout`          | Check out a branch already in the space's stack. Refuses a dirty worktree |
+| `stack_publish`           | Push every layer and open a draft pull request for each layer that has none; each targets the branch below it (`draft: false` opens them ready for review) |
 
 ## Messaging tools
 
-| Tool                   | Description                                                                 |
+| Tool           | Description                                                                                     |
 | ---------------------- | --------------------------------------------------------------------------- |
 | `list_spaces`        | List the messaging spaces in a workspace                                  |
 | `get_messages` | Fetch messages from a space                                               |
-| `send_message` | Send a message to a space as a named sender agent                         |
+| `send_message` | Send a message to a space as the calling agent. Refused for a space the person the run acts for cannot read, and for a space other than the run's own unless that person may post there |
 | `get_space_notes`    | Read a space's shared handoff document                                    |
 | `update_space_notes` | Replace a space's shared handoff document                                 |
 | `todo_write`           | Replace this conversation's task checklist in one call (pass the full list) |
+| `ask_user`             | Ask the person a question in the run's conversation and wait for the answer (`question`, `context`, `options`, `allow_free_text`, `multi_select`). The conversation and agent come from the run |
 
 ### Sidebar folders
 
 Folders group spaces in the sidebar. Both tools act for the person who started the run and refuse a run that acts for no single person. A change shows in that person's app as it is made.
 
-| Tool | Description |
-|---|---|
+| Tool           | Description                                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `list_space_folders` | List the person's folders with the spaces inside, the unfiled spaces, and their own sort, pins and order |
 | `organise_space_folders` | Apply folder changes in order (create, rename and restyle, delete, file a space) and set the person's own sort, pinned folders and order |
 
 `organise_space_folders` stops at the first refused operation and reports which ones were applied. A folder it creates is private to the person. It never shares a folder and never deletes a space, and it refuses a move that would change who can read a space: filing a private space into a folder, or taking one out of a shared folder, is a person's decision in the app.
 
+## Control Center tools
+
+With these tools an agent operates Control Center itself: spaces, conversations, the runs in them, pipelines and schedules. They all follow the same rules:
+
+- **The agent acts as the person it works for.** That person comes from the run, never from an argument, and every check a person's own click would pass applies to the call. What the person cannot see answers as if it did not exist.
+- **A run that acts for nobody changes nothing.** A pipeline step nobody started by hand and a run another agent woke are refused every tool below that changes something. A run a person's schedule started acts for that person, asks them, and is denied when nobody answers in time.
+- **A person is asked first.** Each change shows an approval card whose text the server writes from what it looked up (the space's name, how many conversations a deletion removes), never from the agent's wording. Only the person the run acts for, or a workspace admin, can answer it. Deleting, and changing what runs unattended, ask every time; see the [four classes about Control Center](/en-GB/manual/concepts/guardrails/#classes-about-control-center-itself).
+
+### Spaces and conversations
+
+| Tool                     | Asks as              | Description |
+| ------------------------ | -------------------- | ----------- |
+| `get_space`              | (read)               | One space: its name, the agents and people in it, its repositories and its conversations with their mode |
+| `create_space`           | `controlPlaneWrite`  | Create a space for the person, seat the named agents and check out the named repositories; `private` keeps it theirs alone |
+| `update_space`           | `controlPlaneWrite`  | Rename, archive or restore a space, set its repositories, seat or unseat agents. Stops at the first refused change and reports what was applied |
+| `share_space`            | `controlPlaneWrite`  | Give a person, an agent or a team the viewer, editor or owner role on a space, or take it away. The person must be allowed to share the space |
+| `delete_space`           | `controlPlaneDelete` | Delete a space with its conversations, messages and worktrees. Refused for the run's own space and for a space with a run in progress |
+| `create_conversation`    | `controlPlaneWrite`  | Create an empty conversation with a title and a mode. Starts no run |
+| `update_conversation`    | `controlPlaneWrite`  | Rename a conversation, set its mode, archive or reopen it. A conversation is never deleted |
+
+### Runs
+
+| Tool                     | Asks as              | Description |
+| ------------------------ | -------------------- | ----------- |
+| `list_runs`              | (read)               | The runs in progress in a space: agent, conversation, start time |
+| `stop_run`               | `controlPlaneWrite`  | Stop another agent's run; it is recorded as interrupted |
+| `pause_run`              | `controlPlaneWrite`  | Pause another agent's run at its next turn boundary (built-in agent only; the result says when a run cannot pause) |
+| `resume_run`             | `runStart`           | Resume a paused run, which spends again |
+| `message_agent_in_space` | `runStart`           | Post a message as the calling agent in a conversation of another space and wake an agent seated there. The person must be able to post in that space |
+
+None of the three run controls acts on the run that calls it. `message_agent_in_space` passes the same delegation gate and per-pair rate limit as [`send_to_agent`](#agent-peer-messaging-and-delegation), and the run it starts acts for nobody, so it cannot use the tools of this section itself.
+
+### Pipelines
+
+| Tool                     | Asks as              | Description |
+| ------------------------- | -------------------- | ----------- |
+| `list_pipelines`          | (read)               | Pipelines with a summary of their steps, whether each is enabled, and their triggers with armed state |
+| `get_pipeline`            | (read)               | One pipeline's full definition |
+| `validate_pipeline`       | (read)               | Check a definition exactly as a save would and return the errors and the step changes against the stored pipeline, writing nothing |
+| `save_pipeline`           | `automationChange`   | Create or edit a pipeline. The card shows the step changes. A new pipeline starts disabled, and a save never changes whether one is enabled |
+| `enable_pipeline`         | `automationChange`   | Enable a pipeline so its armed triggers fire |
+| `disable_pipeline`        | `controlPlaneWrite`  | Disable a pipeline |
+| `delete_pipeline`         | `controlPlaneDelete` | Delete a pipeline with its triggers. Refused while one of its runs is queued or in progress; finished runs stay in history |
+| `save_pipeline_trigger`   | `automationChange`   | Create or edit a trigger. It is always stored disarmed, and a webhook URL is never returned to the agent: the person copies it from the trigger's page |
+| `arm_pipeline_trigger`    | `automationChange`   | Arm a trigger, under the same rules as a person arming it |
+| `disarm_pipeline_trigger` | `controlPlaneWrite`  | Disarm a trigger |
+| `delete_pipeline_trigger` | `controlPlaneDelete` | Delete a trigger |
+| `list_pipeline_runs`      | (read)               | Recent runs with their status |
+| `get_pipeline_run`        | (read)               | One run with its steps and the end of each step's output |
+| `start_pipeline`          | `runStart`           | Start a run by hand, with inputs |
+| `retry_pipeline_run`      | `runStart`           | Retry a run |
+| `cancel_pipeline_run`     | `controlPlaneWrite`  | Cancel a run |
+| `delete_pipeline_run`     | `controlPlaneDelete` | Delete a finished run |
+
+Every rule a person's own save or arm passes applies unchanged: who may arm a trigger over which steps, shell steps for admins only, built-in pipelines. A run that a pipeline started never saves, enables, arms, starts or retries that same pipeline, or one that started it (`self_modifying_automation`). Deleting a pipeline while one of its runs is queued or in progress is refused for people too.
+
+### Schedules
+
+| Tool                     | Asks as              | Description |
+| ----------------- | -------------------- | ----------- |
+| `list_schedules`  | (read)               | The workspace's schedules the person can see |
+| `save_schedule`   | `automationChange`   | Create a schedule that wakes an agent in a conversation, as the person. It carries every limit of an agent-made schedule: a run cap or an expiry, 30 days at most, the default cost cap |
+| `pause_schedule`  | `controlPlaneWrite`  | Pause a schedule |
+| `delete_schedule` | `controlPlaneDelete` | Delete a schedule |
+
+An agent cannot resume a schedule, edit one or raise its limits; those stay with the person on the [schedules page](/en-GB/manual/guides/schedules-and-wakes/). `wake_me` remains the tool for an agent's own conversation.
+
+### Sending the person to a page
+
+| Tool           | Description                                                                                     |
+| ------------- | ----------- |
+| `show_in_app` | Resolve a page of the app (a space, a conversation, a ticket, a pipeline run, a settings page) to a link the agent puts in its reply. Called with no page, it lists the pages and marks those that hold what only a person does |
+
+A link from `show_in_app` opens inside the app when clicked. The app opens only links that match this list of pages; any other in-app path in a message is ignored. Connecting an account, members and roles, permission rules, provider keys, MCP servers and the sandbox have no agent tool: the agent links to the page instead.
+
 ## Review tools
 
-| Tool                       | Description                                                                                            |
+| Tool           | Description                                                                                     |
 | -------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `start_ai_review`          | Start the AI review for a PR: compute the review areas, fan out specialist reviewers into the PR space, author the walkthrough and finalise |
 | `add_review_node`          | Add a structured review finding (file, line, P0–P3 priority) to a review space                       |
@@ -172,7 +265,7 @@ Folders group spaces in the sidebar. Both tools act for the person who started t
 
 ## Memory tools
 
-| Tool                    | Description                                                                                         |
+| Tool           | Description                                                                                     |
 | ----------------------- | --------------------------------------------------------------------------------------------------- |
 | `search_memory`         | Search facts and policies (keyword, semantic, or hybrid — hybrid is the default)                    |
 | `propose_fact`          | Store a short markdown fact in a domain                                                             |
@@ -191,7 +284,7 @@ Folders group spaces in the sidebar. Both tools act for the person who started t
 
 ## Governance tools
 
-| Tool                         | Description                                                                                           |
+| Tool           | Description                                                                                     |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `create_goal`                | Create an organisational goal (company, team, agent, or task level)                                   |
 | `list_goals`                 | List goals with level, status and aggregated progress                                                 |
@@ -212,9 +305,9 @@ Folders group spaces in the sidebar. Both tools act for the person who started t
 
 ## Code graph tools
 
-Registered only when the host supplies a code-graph repository. The index covers the shipped grammar set (Dart, JS/TS, PHP, Python, Rust, Zig, C/C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, Ada); symbols in any other language are not present.
+Registered only when the server has a code-graph index. The index covers the shipped grammar set (Dart, JS/TS, PHP, Python, Rust, Zig, C/C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, Ada); symbols in any other language are not present.
 
-| Tool           | Description                                                                        |
+| Tool           | Description                                                                                     |
 | -------------- | ---------------------------------------------------------------------------------- |
 | `search_code`  | Search indexed symbols by name, signature and doc comment (hybrid BM25 + semantic) |
 | `code_symbol`  | Look up symbols by exact name; returns `file:line` and signature                   |
@@ -224,7 +317,7 @@ Registered only when the host supplies a code-graph repository. The index covers
 
 ## Ticketing tools
 
-| Tool                      | Description                                                                                                                  |
+| Tool           | Description                                                                                     |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `create_ticket`           | Create a ticket on the configured provider                                                                                   |
 | `get_ticket`              | Fetch one ticket by id                                                                                                       |
@@ -243,7 +336,7 @@ Registered only when the host supplies a code-graph repository. The index covers
 
 ## Team and pipeline tools
 
-| Tool                   | Description                                                                                                                    |
+| Tool           | Description                                                                                     |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `record_team_activity` | Record a team leader's activity entry against a ticket                                                                         |
 | `preview_trigger`      | Dry-run which pipeline runs a hypothetical event would start, committing nothing                                               |
@@ -251,13 +344,13 @@ Registered only when the host supplies a code-graph repository. The index covers
 
 ## Orchestration tools
 
-| Tool                    | Description                                                                                                     |
+| Tool           | Description                                                                                     |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `propose_orchestration` | Emit a structured multi-agent orchestration plan for one upfront approval; validates and returns any violations |
 
 ## Newsfeed tools
 
-| Tool                | Description                                                  |
+| Tool           | Description                                                                                     |
 | ------------------- | ------------------------------------------------------------ |
 | `list_feeds`        | List the registered RSS/Atom feeds                           |
 | `list_articles`     | List articles, optionally filtered by feed, unread, or saved |
@@ -266,12 +359,30 @@ Registered only when the host supplies a code-graph repository. The index covers
 | `set_article_saved` | Save or unsave an article                                    |
 | `refresh_feeds`     | Re-fetch every enabled feed now                              |
 
+## Environment tools
+
+These act on the run's own space's environment; the space and agent come from the run, and the MCP token alone cannot call them. Tools that run something on the host declare `hostExecution`, which asks by default and is denied in read-only modes. See [Agents](/en-GB/manual/reference/environments/#agents) in the environment definition reference.
+
+| Tool           | Description                                                                                     |
+| ------------------------ | ----------- |
+| `environment_status`     | The environment's state, components, endpoints and ports |
+| `environment_logs`       | The last lines of a process or service, fenced as untrusted data |
+| `environment_up`         | Start the environment, or reuse it if it is up; returns once every component is ready or one failed |
+| `environment_down`       | Stop the environment |
+| `environment_restart`    | Restart one process or service |
+| `environment_reset`      | Return the environment's data to its baseline |
+| `environment_destroy`    | Destroy the environment and everything in it |
+| `environment_exec`       | Run a command inside one service |
+| `environment_run_task`   | Run a named task of the definition, such as `test` or `lint`, and wait for it |
+| `environment_launch_app` | Build and open the space's desktop app on the server's screen |
+| `environment_stop_app`   | Close the space's desktop app |
+| `app_use`                | Drive the windows of the desktop app launched in the space, directly on the host. Also declares `fileWriteOutsideWorktree` and `fileDelete` |
+
 ## Enclosure (rig) tools
 
-Drive disposable machines — an enclosed browser or Linux desktop, an Android
-emulator, or an iOS Simulator — from inside a run. Registered post-boot,
-unconditionally: whether a machine can actually boot is a probe question the
-tools answer per call. Repeated calls in one conversation reuse one machine;
+Drive disposable machines (an enclosed browser or Linux desktop, an Android
+emulator, or an iOS Simulator) from inside a run. Whether a machine can boot is
+answered per call. Repeated calls in one conversation reuse one machine;
 screenshots return as image content with a one-image budget per result, and
 extracted page/UI content is fenced as untrusted data. The four use tools plus
 `rig_close` declare the `enclosureControl` [action class](/en-GB/manual/concepts/guardrails/)
@@ -286,20 +397,24 @@ declares none — it only reads workspace state. The full verb vocabulary per su
 | `browser_use`  | Drive a headless Chromium, Firefox or WebKit (`engine`): navigate, click, fill, extract (a11y/DOM/console), clipboard, screenshot |
 | `mobile_use`   | Drive Android over ADB: inspect/input, screenshots, install/start/stop/reset/uninstall apps, deep links and argv-shaped device commands |
 | `ios_use`      | Drive iOS Simulator through WebDriverAgent/CoreSimulator: inspect/input, screenshots, install/start/stop/uninstall apps, deep links and argv-shaped simulator processes |
-| `rig_list`     | List the rigs of the run's space with surface, status, display size and controller |
+| `rig_list`     | List the rigs of the run's space with surface, phase, time left, memory, display size, controller and ports |
+| `rig_open`     | Open a browser, a Linux desktop or a Linux terminal in the run's space, or reuse the one there |
+| `rig_open_device` | Open an Android emulator or an iOS Simulator (also declares `hostExecution`) |
+| `rig_park`     | Suspend a running machine |
+| `rig_resume`   | Wake a parked machine |
+| `rig_exec`     | Run an argument-list command in a Linux machine an agent opened |
+| `rig_files`    | Push files from the run's working directory into a machine, or pull one file out |
+| `rig_ports`    | List, add and remove a machine's forwarded ports and set a dev domain |
+| `rig_record`   | Capture a short series of screen frames |
 | `rig_close`    | Destroy a rig and discard its owned machine state |
+
+The management tools are described in the [rigs reference](/en-GB/manual/reference/rigs/#management-tools). An agent's open never evicts another machine: with the memory budget full it is refused and told which idle machines of its space it could close.
 
 Only agent runs can call these tools; any other caller is refused. A run reaches only the rigs of the space it was leased for: `space_id` comes from the run's grant, never from the call, and a rig of another space, or of no space, answers exactly as a missing one.
 
-`app_use` is a fifth use tool: it drives the windows of a desktop app launched in a space, directly on the host rather than in a VM, and also declares `fileWriteOutsideWorktree` and `fileDelete`. It and the `environment_*` tools are described in [Set up environments](/en-GB/manual/guides/environments/).
-
-## Not exposed over MCP
-
-Calendar and meetings have no MCP tools. Agents cannot read your calendar, meetings, transcripts, action items, or decisions. The summary that produces action items and decisions runs as the built-in [`meeting_summary` pipeline](/en-GB/manual/concepts/meetings/), not as a tool an agent can call.
-
 ## Tool gating by mode
 
-Gating is enforced twice from one table (`ModeToolPolicy`): once in the MCP dispatcher for the Claude Code adapter and once in the built-in harness registry. A blocked call returns the reason.
+Each conversation mode has an allow-list. One table serves both the MCP endpoint and the built-in harness, and a blocked call returns the reason.
 
 | Mode          | Tool surface                                                                                                                                                                                                                        |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -312,15 +427,15 @@ Permitted in every mode regardless of allow-list:
 
 | Set                  | Tools                                                                                                                                                                                                                                                             |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Memory and artefacts | `search_memory`, `propose_fact`, `propose_policy`, `supersede_fact`, `supersede_policy`, `record_observation`, `update_my_notes`, `get_my_notes`, `list_memory_domains`, `list_policies`, `publish_artifact`, `revise_artifact`, `list_artifacts`, `get_artifact` |
+| Memory, artefacts and documents | `search_memory`, `propose_fact`, `propose_policy`, `supersede_fact`, `supersede_policy`, `record_observation`, `update_my_notes`, `get_my_notes`, `list_memory_domains`, `list_policies`, `publish_artifact`, `revise_artifact`, `list_artifacts`, `get_artifact`, `list_documents`, `read_document`, `create_document`, `edit_document`, `delete_document` |
 | Code graph           | `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`                                                                                                                                                                                       |
-| Run mechanics        | `search_tool_bm25`, `list_my_tools`, `todo_write`, `todo_read`                                                                                                                                                                                                    |
+| Run mechanics        | `search_tool_bm25`, `list_my_tools`, `todo_write`, `todo_read`, `ask_user`, `repl`, `wake_me`, `list_wakes`, `cancel_wake`                                                                                                                                       |
 
-Being on an allow-list does not make a tool callable, and the reverse also holds: the operator-question capability is a **harness** tool (`ask_user`), so it never appears in this MCP catalogue at all.
+Plan and review mode also permit `environment_status` and `environment_logs`. `repl` widens nothing: every call a script makes is checked against the same allow-list under its own name.
 
 ## Approval-gated tools
 
-A tool may declare `requiresApproval`. The dispatcher then builds an `ApprovalPayload` and surfaces it through the `ConfirmationPort` before the tool runs; `cc_server` wires that port, so the gate is live.
+A tool may declare `requiresApproval`: the person is asked before it runs.
 
 Registered tools that declare it: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
@@ -328,20 +443,19 @@ Independently, the unified action guardrails gate any tool that declares a non-e
 
 ## Capabilities with no tool behind them
 
-Not every capability in the product is reachable by an agent. These have no tool
-at all, so a name you may have seen referenced elsewhere returns "unknown tool":
+These have no tool, so a name you may have seen referenced elsewhere returns "unknown tool":
 
 | Capability                             | Where it lives instead                                                                       |
 | -------------------------------------- | -------------------------------------------------------------------------------------------- |
 | Hiring, firing or editing an agent      | The agents UI. There is no `hire_agent` / `fire_agent` / `update_agent` tool                 |
-| Creating a workspace                    | `workspace.create` over RPC, server owner only, which seeds and stamps ownership               |
+| Creating a workspace                    | The app, server owner only                                                                   |
 | Projects (create / list / update / file) | The tickets UI. Projects are an operator surface — see [Projects](/en-GB/manual/guides/projects/)     |
-| Asking the operator a blocking question | The **harness** `ask_user` tool, not MCP. It renders a form in the conversation and blocks on the answer  |
 | Per-agent diagnostics                   | Nothing. There is no `doctor` — see [Agent diagnostics](/en-GB/manual/guides/agent-diagnostics/)      |
-| Calendar and meetings                   | RPC for human clients only (see above)                                                          |
+| Calendar and meetings                   | The app only. Agents cannot read your calendar, meetings, transcripts, action items or decisions; summaries come from the built-in [`meeting_summary` pipeline](/en-GB/manual/concepts/meetings/) |
 
 ## See also
 
 - [Use Control Center as an MCP server](/en-GB/manual/guides/mcp-server/)
+- [Built-in agent tools](/en-GB/manual/reference/agent-tools/)
 - [Modes](/en-GB/manual/concepts/modes/)
 - [Guardrails](/en-GB/manual/concepts/guardrails/)

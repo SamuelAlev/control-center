@@ -2414,6 +2414,7 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
     String path, {
     int? line,
     String? highlightName,
+    bool oldSide = false,
   }) async {
     final index = _document.indexOfFile(path);
     if (index < 0) {
@@ -2423,7 +2424,7 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
     if (!await _openFileForJump(index, wantsRows: line != null)) {
       return;
     }
-    final displayLine = _displayLineForFileLine(index, line);
+    final displayLine = _displayLineForFileLine(index, line, oldSide: oldSide);
     await jumpToFile(index, line: displayLine);
     if (!mounted ||
         highlightName == null ||
@@ -2509,7 +2510,11 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
     });
   }
 
-  int? _displayLineForFileLine(int fileIndex, int? fileLine) {
+  int? _displayLineForFileLine(
+    int fileIndex,
+    int? fileLine, {
+    bool oldSide = false,
+  }) {
     if (fileLine == null) {
       return null;
     }
@@ -2520,7 +2525,11 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
     final displayCount = _document.lineCountOf(fileIndex);
     for (var displayLine = 0; displayLine < displayCount; displayLine++) {
       final rawIndex = _document.rawIndexOf(fileIndex, displayLine);
-      if (raw.newLines[rawIndex] == fileLine) {
+      // A removed line is numbered in the old file alone; a line with a new
+      // number of the same value is a different line.
+      if (oldSide
+          ? raw.oldLines[rawIndex] == fileLine && raw.newLines[rawIndex] == null
+          : raw.newLines[rawIndex] == fileLine) {
         return displayLine;
       }
     }

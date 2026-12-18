@@ -2,69 +2,45 @@
 title: Utforska data i en persistent kernel
 description: Ge en agent en Python- eller JavaScript-tolk som behåller sina variabler mellan anrop och ritar diagram i chatten.
 slug: sv-SE/handbok/how-to-guider/utforska-data-i-kernel
-sourceHash: 8fcd77019bfae5088223822a12ef91c8a6879c5d
+sourceHash: 1bb64854d4f98456f34326e4483aa33bf718c864
 ---
 
-Den här guiden visar hur du låter en agent läsa in något dyrt en gång och sedan ställa flera frågor till det, i stället för att betala för inläsningen vid varje fråga.
-
-Verktyget `eval` kör en **persistent tolk**. Variabler, importer och inläst data överlever mellan anrop.
-
-## Varför inte bara köra ett skript
-
-En engångskörning med `python -c` betalar för uppstarten vid varje fråga. Att läsa in en dataframe tar sekunder och hundra megabyte; att rita ett diagram av den tar millisekunder. När varje fråga kostar inläsningen ställer agenten färre frågor än den borde – och varje svar kommer tillbaka som text som den sedan måste parsa om.
+Verktyget `eval` kör en **persistent tolk**: variabler, importer och inläst data överlever mellan anrop. Använd det när en agent ska läsa in något dyrt en gång och sedan ställa flera frågor om det.
 
 ## Läs in en gång, fråga sedan
 
+1. Be agenten läsa in datat:
+
 > Läs in `data/runs.csv` och berätta p95-varaktigheten per agent.
 
-```python
-import pandas as pd
-runs = pd.read_csv("data/runs.csv")
-len(runs)
-```
+   ```python
+   import pandas as pd
+   runs = pd.read_csv("data/runs.csv")
+   len(runs)
+   ```
 
 Det sista uttrycket skrivs ut på samma sätt som i en notebook, så `len(runs)` rapporterar antalet rader utan en `print`.
 
-Sedan, i ett **separat anrop**:
+2. Ställ nästa fråga. Agenten kör den i ett separat anrop, och `runs` är fortfarande inläst:
 
-```python
-runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
-```
+   ```python
+   runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
+   ```
 
-`runs` är fortfarande inläst. En pandas-DataFrame kommer tillbaka renderad som en tabell i stället för som en repr.
+   En pandas-DataFrame kommer tillbaka renderad som en tabell.
 
-## Diagram hamnar i chatten
+3. Be om ett diagram:
 
-```python
-import matplotlib.pyplot as plt
-runs.groupby("agent")["duration_ms"].mean().plot.bar()
-```
+   ```python
+   import matplotlib.pyplot as plt
+   runs.groupby("agent")["duration_ms"].mean().plot.bar()
+   ```
 
-Figurer fångas efter cellen och returneras som bilder, som transkriptet renderar. Du ser diagrammet; det gör agenten också.
+   Figuren kommer tillbaka som en bild i konversationen, som både du och agenten ser.
 
-Figurer stängs efter att de har fångats. En figur som inte samlats in skulle ritas om och skickas igen även av *nästa* cell, så en session på fem celler skulle skicka det första diagrammet fem gånger.
+Det finns ingen Jupyter och inget installationssteg: kärnan fungerar på alla Python 3. De idiom du skulle skriva i en notebook fungerar också: `%pip install x` (nästa `import` ser den nya versionen), `%cd path`, `!command`, `%%bash` och `%%timeit`.
 
-:::note[Ingen Jupyter, ingen pip, inget installationssteg]
-Köraren är en vanlig `python3 -u` som talar ett radprotokoll över stdio. Den implementerar `display()`, utskick av MIME-buntar och figurinsamling själv, så den fungerar på vilken Python 3 som helst – även i en sandlåda, där installation är precis det som sandlådan finns för att förhindra.
-:::
-
-## Idiomen du ändå skulle skriva
-
-De här skrivs om till vanlig kod i stället för att ge fel:
-
-| Du skriver    | Vad som händer                                        |
-| ----------- | --------------------------------------------------- |
-| `%pip install x` | Kör pip och **rensar sedan modulcachen** så att nästa `import` ser den |
-| `%cd path`  | `os.chdir`                                          |
-| `!command`  | En fångad subprocess                                |
-| `%%bash`    | Resten av cellen som ett skalskript                 |
-| `%%timeit`  | 1000 tidsmätta körningar                            |
-
-Det är cacherensningen för `%pip` som spelar roll: att installera i en levande tolk gör ingenting för en modul som redan har importerats, så utan den är versionen du just installerade inte den som körs.
-
-## Anropa verktyg från kod
-
-En cell kan inte anropa agentens verktyg. För att loopa över verktyg i kod skriver agenten i stället ett [`repl`](/sv-SE/handbok/koncept/kodlage/)-skript. Ett skript kan inte anropa `eval` heller: agenten anropar det direkt.
+En cell kan inte anropa agentens verktyg. För att loopa över verktyg i kod skriver agenten i stället ett [`repl`](/sv-SE/handbok/koncept/kodlage/)-skript.
 
 ## Börja om
 
@@ -72,25 +48,25 @@ En cell kan inte anropa agentens verktyg. För att loopa över verktyg i kod skr
 eval(code: "…", reset: true, description: "Start a clean interpreter")
 ```
 
-Kastar bort tolken och startar en ny, ren. Allt som har lästs in är borta, vilket är själva poängen.
+Kasserar tolken och startar en ny, ren. Allt som lästs in är borta.
 
 ## Var kerneln körs
 
-I samtalets **avskilda miljö** när det har en, annars på värden.
-
-En persistent tolk som drivs av en modell som läser ett ej betrott repo är precis vad körning enbart i avskild miljö finns till för: ett engångsanrop till `bash` tar åtminstone slut, medan en kernel är ett skal som minns.
-
-Den startar **inte** en avskild miljö för att komma dit – samma regel som hindrar en stationsflik från att starta automatiskt. Om du vill att kerneln ska köras avskilt öppnar du samtalets skal först. Se [Ge en agent en maskin att testa på](/sv-SE/handbok/how-to-guider/anvand-stationer/).
+I en körande Linux-terminalrigg i konversationen som inte kan pusha, annars i körningens sandlåda på servern. Den startar aldrig en rigg för att komma dit. Se [Ge en agent en maskin att testa på](/sv-SE/handbok/how-to-guider/anvand-stationer/).
 
 ## Gränser
 
-- **En cell i taget per kernel.** Två celler som kapplöper i en och samma tolk är två halvor av två program som flätas samman i ett och samma namnutrymme.
-- **Utdata begränsas.** En cell i en utskriftsslinga trunkeras i stället för att tillåtas fylla kontextfönstret.
-- **Fyra bilder per cell.** En plottningsslinga kan skicka en figur per iteration, och varje bild är en stor fast kostnad i den begäran som bär den.
-- **Kerneln dör med körningen.** En kernel som fortfarande håller en dataframe efter att samtalet har avslutats är en läcka.
+- En cell i taget per kärna.
+- Utdata begränsas: en cell i en utskriftsloop behåller sin början och sitt slut.
+- Fyra bilder per cell.
+- Kärnan avslutas med körningen.
 
-## Relaterat
+## Relaterade koncept
 
-- [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/) – vad ”avskilt” betyder här
-- [Ge en agent en maskin att testa på](/sv-SE/handbok/how-to-guider/anvand-stationer/) – att öppna den avskilda miljön
-- [Inbyggda agentverktyg](/sv-SE/handbok/referens/agentverktyg/) – argumenten
+- [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/)
+- [Kodläge](/sv-SE/handbok/koncept/kodlage/)
+
+## Relaterade guider
+
+- [Ge en agent en maskin att testa på](/sv-SE/handbok/how-to-guider/anvand-stationer/)
+- [Inbyggda agentverktyg](/sv-SE/handbok/referens/agentverktyg/#eval--persistenta-tolkar): argumenten

@@ -65,7 +65,23 @@ class ConfirmationRequest {
     this.origin,
     this.runId,
     this.onUnanswered,
+    this.actingUserId,
+    this.answeredByActingPersonOrAdmin = false,
   });
+
+  /// The member the asking run acts for, when the producer knows one. Null
+  /// for a run nobody is accountable for and for asks outside a run.
+  final String? actingUserId;
+
+  /// Whether only [actingUserId] or a workspace admin may answer.
+  ///
+  /// Set by the server for an agent changing Control Center itself (a card
+  /// asking about a control-plane effect class): the run acts with one
+  /// person's authority, so another member's click must not stand in for
+  /// theirs. An admin may answer because the action itself was already
+  /// checked against the acting person's own authority. False keeps the
+  /// routed audience, as for every other card.
+  final bool answeredByActingPersonOrAdmin;
 
   /// Called by the approver, before it resolves the request to `false`, when
   /// no person answered: the deadline passed, the asker withdrew it, or the

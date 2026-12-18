@@ -2,14 +2,10 @@
 title: Verbinden met een externe server
 description: Wijs de desktopapp of de webclient naar een cc_server die ergens anders draait en wissel tussen servers zonder opnieuw te starten.
 slug: nl-NL/handleiding/gidsen/externe-server-verbinden
-sourceHash: 89f3745faa7bf8228d8df77a07a9f3742d4c3df2
+sourceHash: 51d48768dd7bdf6bff72954edd3033c02f4651a9
 ---
 
-Elke client is een renderer bovenop een `cc_server` die de gegevens bezit. De
-desktop kan er zelf een draaien; de webapp op [app.usectrl.dev](https://app.usectrl.dev)
-kan dat niet, omdat een browsertab geen server kan hosten. Hoe dan ook wijst deze
-gids een client naar een server die ergens anders draait — een kleine machine, een
-cloud-VM, een buildserver.
+Wijs de desktop-app of de webapp naar een `cc_server` die ergens anders draait: een kleine machine, een cloud-VM of een buildserver.
 
 ## Vereisten
 
@@ -18,25 +14,9 @@ cloud-VM, een buildserver.
 
 ### Zorg dat de server bereikbaar is
 
-Een lokale server heeft niets nodig: `ws://localhost:9030/rpc` werkt zowel vanaf de
-desktop als vanuit de browser, omdat browsers loopback als een vertrouwde origin
-beschouwen.
+Een lokale server heeft niets nodig: `ws://localhost:9030/rpc` werkt zowel vanaf de desktop als vanuit de browser.
 
-Een server op een andere machine is anders. `app.usectrl.dev` wordt via HTTPS
-geserveerd, dus de browser opent alleen een `wss://`-socket met een certificaat dat
-hij al vertrouwt — en `cc_server` weigert sowieso een niet-loopbackadres te binden
-zonder TLS. Geef hem een van de volgende:
-
-- een certificaat rechtstreeks, met `--tls-cert` en `--tls-key`
-- een TLS-beëindigende reverse proxy ervoor, met de server gestart met `--insecure` (plaintext tussen de proxy en de server op de buitenste listener, alleen op een vertrouwd netwerk; dit schakelt de verplichte versleutelde clientsessie niet uit)
-- een tunnel of VPN die het certificaat levert — Tailscale, cloudflared of vergelijkbaar. **Instellingen → Server → Verbinding en status** heeft de ingebouwde tunneloptie onder **Deze server delen**.
-
-Twee instellingen aan de serverkant zijn makkelijk te missen. Stel achter een proxy,
-NAT of tunnel `--public-url` in op het adres dat clients daadwerkelijk moeten
-aanspreken — standaard wordt het lokale bindadres gebruikt, dus zonder deze instelling
-proberen clients de verkeerde host. En als je je eigen kopie van de webbuild host,
-voeg dan de origin daarvan toe aan `--allowed-origins`, dat standaard alleen
-`https://app.usectrl.dev` toestaat; loopback en native clients zijn altijd toegestaan.
+Een server op een andere machine moet bereikbaar zijn via `wss://` met een certificaat dat de browser vertrouwt: een eigen certificaat, een TLS-terminerende proxy of een tunnel. Achter een proxy, NAT of tunnel moet ook `--public-url` worden ingesteld op het adres waarmee je verbindt. Zie [De server starten](/nl-NL/handleiding/gidsen/headless-server-draaien/#de-server-starten).
 
 ## De desktopapp verbinden
 
@@ -54,69 +34,31 @@ Op een desktop die al zijn eigen server draait:
 2. Klik op **Server toevoegen**. Voer de server-URL in (`wss://host:9030/rpc`) en een uitnodigingscode of, onder **Een koppelingssleutel gebruiken**, een apparaat-id en koppelingssleutel. Met de knop aan het einde van het URL-veld worden `cc_server`-instanties op je LAN of tailnet ontdekt.
 3. Klik op **Verbinden** en daarna op **Wisselen** in de rij van de nieuwe server.
 
-Wisselen gebeurt live: de app wordt ter plaatse rond de nieuwe sessie opnieuw
-opgebouwd, zonder herstart. Als het verbinden mislukt, blijf je op de huidige server
-en zie je de fout. De rij van de server waarop je zit heeft geen **Wisselen**-actie;
-de lokale server is de eerste rij, met het label **In deze app uitvoeren**.
+Wisselen gebeurt live: de app wordt ter plaatse rond de nieuwe sessie opnieuw opgebouwd, zonder herstart. Als het verbinden mislukt, blijf je op de huidige server en zie je de fout. De lokale server is de eerste rij, met het label **In deze app uitvoeren**.
 
-Zodra je gewisseld bent, bezit de desktop geen database meer. Elk scherm leest en
-schrijft via de externe server over een ondertekende, end-to-end-versleutelde
-WebSocket-sessie; dezelfde bescherming geldt via loopback en via de relay.
+Het zwevende paneel **Serveractiviteit** toont de voortgang van de verbinding en bewaart een mislukte stap daar, met de **Technische details**.
 
 ## De webclient verbinden
 
-De webbuild is altijd extern.
-
 1. Open [app.usectrl.dev](https://app.usectrl.dev), of je eigen kopie van de webbuild.
 2. Klik op **Verbinden met een server** en voer de server-URL in, plus een uitnodigingscode of, onder **Een koppelingssleutel gebruiken**, een apparaat-id en koppelingssleutel. **Een koppelingslink plakken** accepteert in plaats daarvan een uitnodigings- of koppelingslink.
-3. Klik op **Verbinden**. De client maakt verbinding met de server en rendert dezelfde interface als de desktop.
+3. Klik op **Verbinden**
 
-Als er een koppelingsdeeplink in de URL staat, opent het verbindingsdialoogvenster met
-de velden al ingevuld, zodat je de server kunt controleren voordat je op **Verbinden**
-klikt. De koppelingssleutel reist mee in het **fragment** van de URL, dat browsers nooit naar
-de server sturen die de pagina host. Behandel de link als een geheim en vertrouw de
-pagina die de webclient serveert: het fragment beschermt niet tegen kwaadwillende
-pagina-code.
-
-:::note[Media, editors en beveiliging]
-Media (avatars, feedafbeeldingen, PR-screenshots), back-upoverdrachten en verkeer
-van de ingebedde editor gebruiken de versleutelde brontunnel, niet leesbare
-openbare HTTP-routes. De vertrouwde browserseditor draait op de eigen origin van
-de webapp; zijn Service Worker voert verzoeken via de geauthenticeerde
-versleutelde sessie naar de code-server-backend op `cc_server`. Host de
-webclient via HTTPS of een veilige loopback-origin, zodat Service Workers
-beschikbaar zijn. Native clients gebruiken een tot capabilities beperkte
-loopback-façade.
-
-Alleen de servereigenaar kan de ingebedde code-server-editor openen: die draait op de server als de eigen gebruiker van de server. Een sessie hoort bij het apparaat en de persoon die hem heeft geopend. Hij opent met VS Code's werkruimtevertrouwen aan, dus VS Code vraagt om toestemming voordat het een map vertrouwt, en met automatische taken uit. Alle anderen houden de ingebouwde editor voor één bestand en de bestandsweergaven.
-:::
-
-### Wat de browser niet doet
-
-De webclient leest en schrijft naar dezelfde server als de desktop, maar een paar
-onderdelen hebben een native venster of de apparaten van de machine zelf nodig:
-
-- geen toastmeldingen van het OS, geen meldingsgeluiden en geen ambient bannerrail (het meldingencentrum in de app werkt nog wel)
-- geen LAN- of tailnet-serverdetectie in het dialoogvenster **Server toevoegen**
-- geen lezer voor artikelen in de app — nieuwsfeedartikelen openen in een nieuw tabblad
-- geen vergadersamenvatting opnieuw uitvoeren en een nog verwerkende samenvatting niet annuleren
-
-Twee dingen gedragen zich anders in plaats van dat ze ontbreken. Het **opnemen** van
-vergaderingen werkt in de browser, waarbij je microfoon plus een schermopname met een
-audiotrack worden vastgelegd. De knop met de naam van je editor (zoals **Openen in VS Code**) vraagt de server de editor op het scherm van de _server_ te starten, dus die wordt alleen aangeboden aan de servereigenaar, en de knop verbergt zichzelf tegen een headless host zonder geïnstalleerde editors.
+Als een koppelingslink de pagina heeft geopend, opent het verbindingsdialoogvenster met de velden al ingevuld, zodat je de server kunt controleren voordat je op **Verbinden** klikt. Behandel de link als een geheim: hij bevat de koppelingssleutel.
 
 ## Problemen oplossen
 
-- **Verbinding krijgt een time-out**: de server moet vanaf de client bereikbaar zijn. Controleer de bind (`--bind any`), of de poort open is en of `--public-url` het adres noemt dat de client daadwerkelijk kan aanspreken. Over het open internet is TLS verplicht — een plaintext niet-loopbackbind wordt bij het opstarten geweigerd, tenzij de server achter een proxy met `--insecure` is gestart.
+- **Verbinding krijgt een time-out**: controleer de bind (`--bind any`), of de poort open is en of `--public-url` het adres noemt dat de client daadwerkelijk kan aanspreken.
 - **De browser weigert te verbinden maar een native client werkt**: de origin van de browser staat niet in de `--allowed-origins`-lijst van de server. De standaardwaarde staat alleen `https://app.usectrl.dev` toe (plus loopback).
-- **Serveridentiteit gewijzigd**: de client weigert een vingerafdruk die afwijkt van zijn opgeslagen pin. Verifieer de identiteit van de server buiten de band en koppel opnieuw via een vertrouwd kanaal; negeer de waarschuwing niet en stap niet over op een oudere of plaintext-client.
-- **Koppelingssleutel geweigerd**: voer `cc_server pair` opnieuw uit op de server om de sleutel van dat apparaat te roteren en voer daarna de nieuwe in. Een ingetrokken apparaat merkt dat zijn referentie verdwenen is en faalt gesloten; intrekking verbreekt een live-sessie binnen enkele seconden.
-- **Verkeerde werkruimte**: de werkruimte maakt deel uit van de URL (`/workspaces/:workspaceId/…`) en reist mee met elke aanroep, dus van werkruimte wisselen in de ene client verandert alleen je eigen weergave. Je kunt alleen werkruimtes bereiken waarvan je lid bent — al het andere wordt geweigerd met "Not a member of this workspace". Zie [Werkruimtes en isolatie](/nl-NL/handleiding/concepten/werkruimtes/).
+- **De serverpoort is al in gebruik**: een andere `cc_server`, vaak de eigen lokale server van een desktop, bezet de poort. Stop die of start de server op een andere `--port`.
+- **Serveridentiteit gewijzigd**: de client weigert een vingerafdruk die afwijkt van zijn opgeslagen pin. Verifieer de identiteit van de server buiten de band en koppel opnieuw via een vertrouwd kanaal.
+- **Koppelingssleutel geweigerd**: voer `cc_server pair` opnieuw uit op de server om de sleutel van dat apparaat te roteren, en voer daarna de nieuwe in. Ingetrokken of verlopen inloggegevens stoppen meteen met werken.
+- **“Geen lid van deze werkruimte”**: je kunt alleen werkruimtes bereiken waarvan je lid bent. Vraag een werkruimtebeheerder je uit te nodigen. Zie [Werkruimtes en isolatie](/nl-NL/handleiding/concepten/werkruimtes/).
 
 ## Gerelateerde gidsen
 
 - [Een headless server draaien](/nl-NL/handleiding/gidsen/headless-server-draaien/)
-- [Een apparaat koppelen](/nl-NL/handleiding/gidsen/apparaat-koppelen/): het pad via de telefoonrelais
+- [Een apparaat koppelen](/nl-NL/handleiding/gidsen/apparaat-koppelen/)
 
 ## Gerelateerde concepten
 

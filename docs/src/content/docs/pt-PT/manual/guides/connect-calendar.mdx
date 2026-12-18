@@ -2,14 +2,10 @@
 title: Ligar um Google Calendar
 description: Ligue o Google Calendar a um espaço de trabalho, gira várias contas e volte a ligar quando um início de sessão expirar.
 slug: pt-PT/manual/guias/ligar-calendario
-sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
+sourceHash: 47569c6debc3f4a12ce801ec2bc43902178c8850
 ---
 
-Este guia mostra-lhe como ligar o Google Calendar a um espaço de trabalho. É por
-espaço de trabalho e por membro: sincroniza os seus eventos desse espaço de
-trabalho para o Control Center, onde também pode responder a convites e criar, mover
-e eliminar eventos. Consulte [Calendário e
-agendamento](/pt-PT/manual/conceitos/calendario/) para o panorama completo.
+Uma conta de calendário é por espaço de trabalho e por membro: sincroniza os seus eventos desse espaço de trabalho para o Control Center, onde também pode responder a convites, marcar, mover e eliminar eventos. Veja [Calendário e agendamento](/pt-PT/manual/conceitos/calendario/) para a imagem completa.
 
 ## Pré-requisitos
 
@@ -35,17 +31,7 @@ A forma como termina depende de quem executa o início de sessão:
   caracteres. Escreva-o na caixa de diálogo, ou deixe o navegador abrir o
   Control Center através da ligação `control-center://` e evite escrevê-lo
 
-Os seus eventos começam a sincronizar de imediato. É o servidor, e não o seu
-dispositivo, que conclui a troca e guarda a credencial.
-
-A conta é ligada **apenas ao espaço de trabalho ativo**, e é sua: dois membros
-que liguem o mesmo endereço Google ficam com contas separadas. Mude de espaço de
-trabalho e verá, em vez disso, os calendários desse espaço de trabalho.
-
-O fluxo de ligação pede `calendar.events` e `calendar.calendarlist.readonly`, além de
-`openid email`, seja qual for o cliente que o executa. Uma conta ligada antes de o
-Control Center poder escrever na Google tem apenas o âmbito só de leitura; o Control
-Center pede que a volte a ligar, e o novo início de sessão concede o resto.
+Os seus eventos começam a sincronizar de imediato e, depois, a cada dois minutos. Repita os passos para acrescentar outra conta Google; todas as contas são fundidas nas mesmas vistas. Oculte qualquer calendário que não queira ver na barra lateral do calendário.
 
 ## Criar, mover, responder e eliminar eventos
 
@@ -55,62 +41,15 @@ Center pede que a volte a ligar, e o novo início de sessão concede o resto.
   do Google Meet, o local, a descrição e o calendário onde criar o evento. **Guardar**
   cria-o na Google e abre-o. O botão **+** no cabeçalho do calendário abre o mesmo cartão
   para o próximo quarto de hora livre. Prima Esc para o descartar
-- **Mover um evento:** arraste-o para outra hora ou dia, ou arraste a sua extremidade
-  inferior para mudar a hora de fim. Abre-se quando a Google tiver a nova hora; se a
-  Google recusar, volta ao sítio onde estava. Pode mover os seus próprios eventos e os que
-  organiza; um convite fica onde o organizador o pôs
+- **Mover um evento:** arraste-o para outra hora ou dia, ou arraste a sua extremidade inferior para alterar a hora de fim. Se a Google recusar, volta ao sítio onde estava. Pode mover os seus próprios eventos e os que organiza; um convite fica onde o organizador o colocou
 - **Responder a um convite:** abra o evento e escolha **Sim**, **Talvez** ou **Não**
-- **Eliminar um evento:** abra-o e clique no ícone do caixote do lixo. A confirmação
-  indica quem é afetado: os convidados são avisados de que um evento que organiza foi
-  cancelado, ao passo que eliminar um convite o remove apenas do seu calendário. Eliminar
-  uma ocorrência de um evento recorrente deixa o resto da série
+- **Eliminar um evento:** abra-o e clique no ícone do caixote do lixo. A confirmação indica quem é afetado: os convidados são avisados de que um evento que organiza foi cancelado, ao passo que eliminar um convite o remove apenas do seu calendário
 
-Os convidados recebem por e-mail o convite, a atualização ou o cancelamento próprios da
-Google, e mover uma ocorrência de um evento recorrente deixa o resto da série intacto.
-Só pode criar eventos em calendários onde a sua conta pode escrever, e só com as suas
-próprias contas: o calendário ligado de outro membro nunca é oferecido.
-
-## Como funciona a sincronização
-
-O **servidor** é o dono do agendamento: a cada dois minutos percorre as contas
-ligadas de cada espaço de trabalho e escreve os eventos na base de dados do
-espaço de trabalho. Os clientes nunca falam com a Google — leem o que o servidor
-escreveu.
-
-A recolha é incremental. A primeira passagem por calendário obtém uma janela
-móvel (90 dias para trás, 90 dias para a frente) e captura o token de
-sincronização da Google; as passagens seguintes apresentam esse token e recebem
-apenas o que mudou, que é o que torna suportável uma cadência de dois minutos. A
-janela é reancorada com uma sincronização completa a cada 24 horas e sempre que a
-Google invalida o token.
-
-Só essa janela é guardada. Uma vez por dia o servidor remove os eventos fora
-dela, exceto um evento a que esteja associada uma reunião gravada. Quando abre
-um mês fora da janela, o servidor obtém-no da Google para as suas próprias
-contas, pelo que os meses anteriores e posteriores continuam a aparecer; só
-demoram um instante a surgir.
-
-As credenciais residem no lado do servidor, no `secrets.json`, sob o diretório
-de dados do servidor, escritas apenas para o proprietário (`0600`) — não no
-keychain do sistema operativo e nunca num dispositivo cliente. Um início de
-sessão através do Connect guarda apenas uma credencial selada que o Connect
-consegue abrir só para este servidor; o token de acesso dela fica na memória do
-servidor.
-
-## Ligar várias contas
-
-Um espaço de trabalho pode ligar várias contas Google (por exemplo, de trabalho e
-pessoal). Repita o passo de ligação para cada uma; os respetivos eventos são
-combinados nas mesmas vistas de mês, semana e agenda. Cada conta sincroniza e
-atualiza-se de forma independente e cada uma pode ser desligada por si só.
+Mover ou eliminar uma ocorrência de um evento recorrente deixa o resto da série. Os convidados recebem o email da própria Google.
 
 ## Voltar a ligar uma conta expirada
 
-Se a Google invalidar definitivamente o início de sessão de uma conta (uma
-sessão revogada ou expirada há muito tempo), a sincronização para e o Control
-Center mostra um banner **Voltar a ligar** no calendário, juntamente com uma
-notificação no computador. Clique em **Voltar a ligar** e volte a iniciar
-sessão; o banner desaparece na sincronização seguinte com êxito.
+Se a Google invalidar de forma permanente o início de sessão de uma conta (uma sessão revogada ou expirada há muito tempo), a sincronização para e o Control Center mostra um banner **Voltar a ligar** no calendário, além de uma notificação **Calendário desligado**. Clique em **Voltar a ligar** e volte a iniciar sessão; o banner desaparece na sincronização seguinte bem-sucedida.
 
 O mesmo banner aparece quando o início de sessão já não pode ser usado por este
 servidor: o proprietário do servidor mudou de servidor Connect ou trocou a
@@ -125,53 +64,35 @@ sincronizados e limpa a credencial guardada no servidor.
 
 ## Traga o seu próprio cliente Google
 
-Use o seu próprio cliente Google quando tiver escolhido **Usar as minhas
-próprias apps**. O cliente do próprio servidor só se aplica nesse caso: com as apps do
-Control Center ou um Connect próprio, o Connect executa todas as faixas, incluindo a da
-Google, e o cliente do servidor continua guardado, mas sem uso. Para que o ecrã de
-consentimento apresente o nome do seu projeto enquanto o servidor usa o Connect,
-coloque o espaço de trabalho nas próprias apps e dê-lhe um cliente próprio
-([abaixo](#dê-ao-espaço-de-trabalho-o-seu-próprio-cliente-google)); isto aplica-se
-qualquer que seja o modo do servidor.
+O cliente do próprio servidor aplica-se apenas quando o proprietário do servidor escolheu **Usar as minhas próprias apps**. Com o Connect, o Connect executa o início de sessão Google e o cliente do servidor fica guardado, mas sem uso. Para que o ecrã de consentimento apresente o nome do seu projeto enquanto o servidor usa o Connect, dê a um espaço de trabalho o seu próprio cliente ([abaixo](#dê-ao-espaço-de-trabalho-o-seu-próprio-cliente-google)).
 
 1. Na [Google Cloud Console](https://console.cloud.google.com/apis/credentials), ative a **Google Calendar API** e configure o **ecrã de consentimento OAuth**, adicionando os âmbitos `calendar.events`, `calendar.calendarlist.readonly`, `openid` e `email`. Enquanto a aplicação não estiver verificada, adicione-se como **utilizador de teste**.
 2. Crie um **ID de cliente OAuth** do tipo de aplicação **Aplicação Web**.
 3. Adicione o URI de redirecionamento autorizado `<server origin>/oauth/google/callback`. **Definições → Servidor → Início de sessão único → Aplicações do fornecedor → Google** mostra o URL exato em **URLs de callback**; copie-o tal como está.
 4. Cole o **Id de cliente** e o **Segredo de cliente** nesse mesmo bloco da Google, ou coloque-os no ficheiro `.env` do servidor como `GOOGLE_OAUTH_CLIENT_ID` e `GOOGLE_OAUTH_CLIENT_SECRET`.
 
-O servidor recusa-se a arrancar quando `GOOGLE_OAUTH_CLIENT_SECRET` é exportado
-no ambiente do processo; mantenha-o no ficheiro `.env` (no Docker, monte-o em
-`/app/bin/.env`). O segredo nunca sai do servidor: nenhuma resposta RPC o
-transporta. Um ID de cliente sem o respetivo segredo é uma configuração
-incompleta, e os inícios de sessão na Google são recusados até que ambos
-estejam definidos.
+O servidor recusa-se a arrancar quando `GOOGLE_OAUTH_CLIENT_SECRET` é exportado no ambiente do processo; mantenha-o no ficheiro `.env` (no Docker, monte-o em `/app/bin/.env`). Um ID de cliente sem o respetivo segredo é uma configuração incompleta, e os inícios de sessão Google são recusados até que ambos estejam definidos.
 
 Mudar para outro cliente termina a sessão de toda a gente no Google Calendar: um
 início de sessão pertence ao cliente que o emitiu.
 
 ## Dê ao espaço de trabalho o seu próprio cliente Google
 
-Um espaço de trabalho pode ligar o Google Calendar através de um cliente próprio em vez
-do cliente do servidor. Só um administrador ou proprietário do espaço de trabalho pode
-configurar isto.
+Só um administrador ou proprietário do espaço de trabalho pode configurar isto.
 
 1. Crie um cliente Google do tipo **Aplicação Web** como nos passos 1 e 2 acima
 2. Vá a **Definições → Espaço de trabalho → Integrações**. No cartão **Control Center Connect**, escolha **Usar as minhas próprias apps** e clique em **Aplicar**
 3. Em Calendário, aparece o cartão da app **Google Calendar**. Adicione ao cliente o URI de redirecionamento que ele mostra em **URLs de callback**, tal como está
 4. Cole o **Id de cliente** e o **Segredo de cliente**
 
-As contas de calendário ligadas neste espaço de trabalho passam então por esse cliente,
-seja qual for a forma como o servidor inicia a sessão das pessoas. Nunca recorrem ao
-cliente do servidor nem ao Connect: enquanto os dois campos não estiverem preenchidos,
-o Google Calendar fica desativado neste espaço de trabalho, e o cartão indica o que falta.
-O segredo nunca sai do servidor.
+As contas de calendário ligadas neste espaço de trabalho passam então por esse cliente, seja qual for a forma como o servidor inicia a sessão das pessoas. Enquanto os dois campos não estiverem preenchidos, o Google Calendar fica desativado neste espaço de trabalho, e o cartão indica o que falta.
 
-**Usar as minhas próprias apps** vale para todos os provedores ao mesmo tempo: GitHub, Linear e a pesquisa de GIFs também funcionam apenas com as apps próprias do espaço de trabalho. Trocar os apps de início de sessão do espaço de trabalho, ou alterar o id de cliente do espaço de trabalho, marca todas as contas Google deste espaço de trabalho para nova ligação. Os campos guardados permanecem quando o espaço de trabalho volta a outra escolha, mas só são usados em **Usar as minhas próprias apps**. Os outros espaços de trabalho do servidor não são afetados.
+**Usar as minhas próprias apps** abrange todos os fornecedores de uma só vez: GitHub, Linear e a pesquisa de GIFs também funcionam apenas com as apps próprias do espaço de trabalho. Trocar as apps de início de sessão do espaço de trabalho, ou alterar o respetivo id de cliente, marca todas as contas Google deste espaço de trabalho para nova ligação. Os outros espaços de trabalho do servidor não são afetados.
 
 ## Resolução de problemas
 
 | Sintoma                                                     | Causa provável                                                                                                                         |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | **Ligar o Google Calendar** diz que o início de sessão não está configurado | O servidor não tem nem um cliente Google próprio nem o Connect. O proprietário do servidor escolhe uma das opções em **Definições → Servidor → Início de sessão único** |
 | A Google mostra `redirect_uri_mismatch`                      | O redirecionamento registado no cliente não corresponde exatamente ao valor de **URLs de callback**, ou o URL público do servidor mudou |
 | `invalid_client` devolvido pela Google                       | O ID e o segredo são de clientes diferentes, ou o cliente foi eliminado                                                                |

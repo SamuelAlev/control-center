@@ -2,197 +2,80 @@
 title: Trabajar en Plan Studio
 description: Revisa, edita, estima, compara y aprueba un plan en el editor de Plan Studio, y ejecuta playbooks con parámetros.
 slug: es-ES/manual/guias/plan-studio
-sourceHash: 9df96d8f10ca86584f3979b84af5eee250719752
+sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
 ---
 
-Esta guía muestra cómo trabajar con planes en Plan Studio. Para saber qué son
-las orquestaciones y los documentos de plan, consulta
-[Orquestación](/es-ES/manual/conceptos/orquestacion/) y
-[Usar el modo plan](/es-ES/manual/guias/modo-plan/).
+Para saber qué son las orquestaciones y los documentos de plan, consulta [Orquestación](/es-ES/manual/conceptos/orquestacion/) y [Usar el modo plan](/es-ES/manual/guias/modo-plan/).
 
 ## Abrir un plan
 
-Un plan pertenece a la conversación que lo produjo, así que lo normal es
-llegar a él desde ahí: la fila del plan en la conversación tiene una acción
-**Abrir** y Plan Studio se abre como una pestaña de editor junto a la
-conversación.
+Un plan pertenece a la conversación que lo produjo: pulsa **Abierto** en la fila del plan dentro de la conversación, y Plan Studio se abre como una pestaña de editor junto a ella.
 
-:::note[No hay ninguna entrada «Planes» en la barra lateral]
-Es deliberado, no un descuido. El centro de planes en
-`/workspaces/<workspace-id>/plans` solo es un enlace profundo enrutable, así
-que guárdalo en marcadores si quieres tener una lista permanente.
-:::
+Para ver todos los planes, elige **Planes** en la paleta de comandos (⌘K).
 
-El centro de planes lista tres secciones:
-
-- **Planes activos**: orquestaciones, primero las propuestas, con su estado,
-  número de pasos y número de revisión.
-- **Documentos de plan**: planes que un único agente envió con `submit_plan` en
-  el [modo plan](/es-ES/manual/guias/modo-plan/), mientras están propuestos o
-  aprobados.
-- **Playbooks**: plantillas de plan guardadas y parametrizadas.
-
-Haz clic en una tarjeta para abrirla en Plan Studio. La ruta es
-`/workspaces/<workspace-id>/plans/<kind>/<plan-id>`, donde `kind` es
-`orchestration` o `document`, así que también puedes enlazar directamente un
-plan concreto.
-
-Si has abierto una **orquestación**, tendrás el lienzo editable, la línea
-temporal de versiones y la barra de aprobación. Si has abierto un **documento
-de plan**, el mismo grafo se muestra en modo de solo lectura: los documentos de
-plan los redacta el agente; tú los revisas, los estimas y los apruebas o
-rechazas, y un documento aprobado muestra el estado de ejecución en vivo de
-cada nodo de la orquestación en la que se compiló.
+Un **documento de plan** se abre en modo de solo lectura, con las preguntas de aclaración que hizo el agente y las respuestas que obtuvo encima del grafo. Lo revisas, estimas y apruebas o rechazas, y un documento aprobado muestra el estado en vivo de cada paso.
 
 ## Editar el DAG
 
-Se puede editar una **orquestación** mientras está en estado `proposed`. Todas
-las ediciones del lienzo se hacen con el teclado:
+Puedes editar una **orquestación** mientras está propuesta. El lienzo se maneja con el teclado:
 
-1. Haz clic en el lienzo y mueve la selección con las **teclas de flecha**.
-2. Pulsa **n** para añadir un paso. Aparece seleccionado como «Nuevo paso»;
-   cámbiale el nombre en el inspector de la derecha.
-3. Pulsa **e** sobre el paso que deba ejecutarse primero y luego haz clic en el
-   paso dependiente (o selecciónalo y pulsa **Enter**) para conectar una
-   dependencia. Pulsa **Esc** para descartar una conexión pendiente.
-4. Pulsa **x** para cortar la dependencia más reciente del paso seleccionado, o
-   activa y desactiva dependencias concretas en el editor de dependencias del
-   inspector.
-5. Pulsa **Delete** para eliminar el paso seleccionado; las referencias a él se
-   eliminan de las dependencias de los pasos restantes.
+1. Pulsa **n** para añadir un paso. Aparece seleccionado como «Nuevo paso»; cámbiale el nombre en el inspector de la derecha.
+2. Pulsa **e** sobre el paso que debe ejecutarse primero y luego haz clic en el paso dependiente (o selecciónalo y pulsa **Enter**) para conectar una dependencia.
+3. Pulsa **x** para cortar la dependencia más reciente del paso seleccionado, o activa y desactiva dependencias concretas en el editor de dependencias del inspector.
+4. Pulsa **Eliminar** para quitar el paso seleccionado.
 
-En el inspector también puedes editar la descripción, el rol y el esquema de
-salida del paso. Las ediciones se guardan automáticamente como una nueva
-revisión tras una breve pausa; un error de validación (que se muestra en la
-barra de aprobación) bloquea el guardado hasta que lo corrijas.
+En el inspector también puedes editar la descripción, el rol y el esquema de salida del paso. Las ediciones se guardan como una nueva revisión tras una breve pausa; un error de validación, que se muestra en la barra de aprobación, bloquea el guardado hasta que lo corrijas.
 
-Solo se pueden editar los pasos de trabajo. Los nodos estructurales
-—investigación, debate y síntesis— son de solo lectura, igual que cualquier
-paso cuyo trabajo ya se haya ejecutado (está marcado como «ya ejecutado»,
-porque editarlo bifurcaría el plan).
+Los pasos de investigación, debate y síntesis son de solo lectura, y también lo es cualquier paso cuyo trabajo ya se haya ejecutado.
 
-El guardado usa concurrencia optimista sobre la revisión desde la que
-empezaste. Si el orquestador replanifica por debajo de ti, tu guardado se
-rechaza con «el plan ha avanzado» en lugar de fusionarse o sobrescribirse en
-silencio; vuelve a leer la revisión actual y rehaz tu edición. Las
-replanificaciones iniciadas por agentes están limitadas a una cada dos minutos,
-así que esto sigue siendo poco frecuente.
-
-:::note
-El lienzo no permite arrastrar para recolocar: el diseño se calcula a partir de
-la estructura de dependencias, así que «mover» un paso significa recablear sus
-dependencias.
-:::
+Si el orquestador revisó el plan mientras editabas, tu guardado se rechaza con el mensaje «El plan ha avanzado». Vuelve a abrir la revisión actual y repite tu edición.
 
 ## Leer las estimaciones de coste, tiempo y riesgo
 
 Pulsa **Estimar** en la barra de aprobación.
 
-- Cada paso del lienzo recibe una insignia con un rango de coste y el tamaño de
-  muestra que lo respalda, o «Aún sin historial» cuando el rol del paso nunca
-  se ha ejecutado. Selecciona un paso para ver el detalle completo en el
-  inspector: rango de coste con tamaño de muestra, un rango de duración y un
-  radio de impacto (archivos y símbolos) derivado de la procedencia del paso,
-  o «desconocido» cuando el paso no tiene procedencia.
-- La barra de aprobación muestra el total del plan: un rango de coste global,
-  un rango de duración para la ruta crítica (las ramas paralelas se solapan,
-  así que no es la suma) y el techo de presupuesto cuando el plan define uno.
-- Si solo algunos pasos tienen historial, el total se marca como **parcial** y
-  abarca únicamente los pasos estimables. Si el extremo superior de la
-  estimación supera el techo de presupuesto, el total se vuelve rojo con una
-  advertencia de «sobre presupuesto».
+- Cada paso recibe una insignia con un rango de coste y el número de ejecuciones pasadas que hay detrás, o «Aún sin historial» cuando su rol nunca se ha ejecutado. Selecciona un paso para ver su rango de duración y su radio de impacto (los archivos y símbolos que toca), o «desconocido» si el paso no nombra ninguno.
 
-Las estimaciones son honestas o no existen: un paso cuyo rol no tiene historial
-de ejecuciones completadas informa de un tamaño de muestra de cero y ningún
-rango, y se muestra como desconocido en lugar de inventarse. Interpreta «Aún
-sin historial» como «nadie lo sabe», no como «barato».
-
-El techo de presupuesto es una comparación solo de visualización con esta
-estimación. Nada lo aplica una vez que el plan está en ejecución; consulta
-[Gestionar costes](/es-ES/manual/guias/gestionar-costes/) para conocer los
-controles que de verdad detienen el gasto.
+Trata «Aún sin historial» como «nadie lo sabe», no como «barato». El presupuesto también retiene la ejecución una vez que se está ejecutando; consulta [Orquestación](/es-ES/manual/conceptos/orquestacion/#el-presupuesto-retiene-la-ejecución).
 
 ## Comparar una revisión con una propuesta anterior
 
-Cada edición y cada replanificación del orquestador se añade a una línea
-temporal de revisiones que solo crece, visible en el panel **Versiones** a la
-izquierda de un plan de orquestación.
+Cada edición y cada revisión del orquestador se añade al panel **Versiones**, a la izquierda de un plan de orquestación.
 
-1. Haz clic en una revisión para compararla con la propuesta actual. Sin
-   selección, el panel compara la revisión anterior con la actual.
-2. Lee las diferencias en la mitad inferior del panel: pasos añadidos,
-   eliminados o modificados entre las dos revisiones.
-3. Si el plan sigue en `proposed`, haz clic en el icono de rebobinado de una
-   revisión para volver a ella. Rebobinar guarda esa propuesta como una
-   revisión **nueva**: no se pierde nada.
-
-Tanto `propose_orchestration` como el editor rechazan los cambios en cuanto el
-plan deja de estar en `proposed`, así que una ejecución en curso no incorpora
-una replanificación a mitad de ejecución.
+1. Haz clic en una revisión para compararla con la propuesta actual.
+2. Si el plan sigue en estado propuesto, haz clic en el icono de rebobinado de una revisión para volver a ella.
 
 ## Aprobar, rechazar o ampliar un plan
 
-En la app, un plan propuesto es una sola decisión que se toma en bloque:
-**Aprobar plan** o **Rechazar** en la barra de aprobación. **Aprobar plan**
-aprueba siempre todos los pasos: no hay forma de seleccionar antes un
-subconjunto. La aprobación se bloquea mientras la propuesta tenga errores de
-validación, que se muestran junto a los botones.
-
-Aprobar es exclusivo del operador. No hay ninguna herramienta MCP para ello, así que un agente puede proponer y revisar un plan, pero nunca aprobarlo. Aprobar un plan, guardar una revisión, **Aprobar seleccionados** y **Continuar nodo** requieren acceso de escritura a los repositorios del espacio.
+**Aprobar plan** en la barra de aprobación aprueba cada paso; **Rechazar** descarta el plan. Aprobar, guardar una revisión, **Aprobar seleccionados** y **Continuar nodo** requieren acceso de escritura a los repositorios del espacio.
 
 Cuando una orquestación está en ejecución, la barra cambia:
 
 - Si un paso se detuvo a preguntar a mitad de ejecución, selecciónalo y pulsa
   **Continuar nodo** para reanudarlo.
-- Pulsa **Aprobar seleccionados** para ampliar una aprobación _parcial_ al paso
-  seleccionado y a todo aquello de lo que depende de forma transitiva (un paso
-  nunca se puede aprobar sin sus dependencias). El control está en la barra de
-  ejecución de todas las orquestaciones; no hace nada cuando el plan se aprobó
-  en bloque.
-- Pulsa **Cancelar ejecución** para detener toda la orquestación. Cualquiera con acceso al espacio puede hacerlo.
+- Pulsa **Cancelar ejecución** para detener toda la orquestación.
 
-**Continuar nodo** y **Aprobar seleccionados** pertenecen a la persona en cuyo nombre actúa la ejecución (un admin del espacio de trabajo cuando actúa para nadie).
+**Continuar nodo** y **Aprobar seleccionados** pertenecen a la persona en cuyo nombre actúa la ejecución (un admin del espacio de trabajo cuando actúa para nadie). Un documento de plan en ejecución ofrece solo **Cancelar ejecución**.
 
-Los pasos que quedan fuera de un conjunto aprobado parcial se muestran como
-aplazados y no se ejecutan hasta que amplíes el conjunto.
-
-:::note[Las aprobaciones parciales no pueden originarse en la app]
-Una aprobación parcial solo existe cuando algo llamó a `orchestration.approve`
-por RPC con una lista `approved_node_keys` explícita. **Aprobar plan** en la
-app aprueba siempre todos los pasos. Los documentos de plan se aprueban en
-bloque en todos los casos, así que un documento en ejecución solo ofrece
-**Cancelar ejecución**.
-:::
+En el teléfono, **Planes** enumera los documentos de plan del espacio de trabajo. Allí puedes aprobar un plan entero o solo los pasos que selecciones (**Aprobar seleccionados y ejecutar**), y aprobar más pasos después (**Aprobar pasos adicionales**).
 
 ## Ejecutar un playbook con parámetros
 
-Un playbook es una plantilla de plan guardada con marcadores `{{param}}`
-tipados en su objetivo, los títulos de los pasos, las descripciones y los
-prompts. La sustitución es literal, no hay ningún lenguaje de expresiones; si
-necesitas lógica, usa mejor un
-[pipeline](/es-ES/manual/guias/crear-pipeline/).
+Un playbook es una plantilla de plan guardada con marcadores `{{param}}` en su objetivo, los títulos de los pasos, las descripciones y los prompts.
 
-1. En la sección **Playbooks** del centro de planes, pulsa **Ejecutar** en el
-   playbook (o abre la paleta ⌘K y elige allí el playbook).
-2. Rellena los parámetros. Los parámetros de enumeración se muestran como
-   listas desplegables; los parámetros de repositorio y de agente aceptan una
-   referencia a un repositorio o a un agente; los parámetros opcionales usan su
-   valor predeterminado.
-3. Elige el **ticket de anclaje** contra el que se propone el plan y confirma.
+1. En la sección **Playbooks** del centro de planes, pulsa **Ejecutar** en el playbook (o elige el playbook en la paleta ⌘K).
+2. Rellena los parámetros.
+3. Elige el **Ticket de anclaje** contra el que se propone el plan y pulsa **Proponer plan**.
 
-Ejecutar un playbook solo **propone** un plan: la orquestación instanciada se
-abre en Plan Studio como `proposed` y no se ejecuta nada hasta que la apruebes
-ahí. Para eliminar un playbook, pulsa el icono de papelera de su tarjeta.
+Ejecutar un playbook solo **propone** un plan: se abre en Plan Studio como propuesto y no se ejecuta nada hasta que lo apruebes.
 
-Los agentes crean y ejecutan playbooks con las herramientas MCP
-`create_playbook` y `run_playbook`; consulta la
-[referencia de herramientas MCP](/es-ES/manual/referencia/herramientas-mcp/).
+Los agentes crean y ejecutan playbooks con las herramientas `create_playbook` y `run_playbook`; consulta la [referencia de herramientas MCP](/es-ES/manual/referencia/herramientas-mcp/).
 
 ## Guías relacionadas
 
 - [Usar el modo plan](/es-ES/manual/guias/modo-plan/): cómo un agente produce un documento de plan con `submit_plan`
 - [Ejecutar una orquestación](/es-ES/manual/guias/ejecutar-orquestacion/): el ciclo de vida de aprobación única desde el lado de la conversación
-- [Crear una plantilla de pipeline](/es-ES/manual/guias/crear-pipeline/): cuando necesitas lógica que un playbook no puede expresar
+- [Crear un pipeline](/es-ES/manual/guias/crear-pipeline/): cuando necesitas lógica que un playbook no puede expresar
 - [Supervisar ejecuciones de pipeline](/es-ES/manual/guias/supervisar-pipelines/): la vista del motor de un plan aprobado
 
 ## Conceptos relacionados

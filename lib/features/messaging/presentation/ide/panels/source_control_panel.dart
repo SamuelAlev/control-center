@@ -1,41 +1,33 @@
 import 'dart:async';
 
-import 'package:cc_data/cc_data.dart';
-import 'package:cc_domain/core/domain/entities/ide_editor.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
-import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcException;
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/core/providers/text_draft_provider.dart';
-import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/forge/presentation/repo_code_refusal.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
-import 'package:control_center/features/messaging/presentation/ide/editor/messaging_tab_kinds.dart';
 import 'package:control_center/features/messaging/presentation/ide/panels/scm_branch_menu.dart';
-import 'package:control_center/features/messaging/presentation/ide/panels/scm_pull_conflict_dialog.dart';
 import 'package:control_center/features/messaging/presentation/ide/panels/scm_pull_requests_section.dart';
+import 'package:control_center/features/messaging/presentation/ide/panels/scm_repo_menu.dart';
+import 'package:control_center/features/messaging/presentation/ide/panels/scm_repo_menu_items.dart';
+import 'package:control_center/features/messaging/presentation/ide/panels/scm_repo_remote_actions.dart';
 import 'package:control_center/features/messaging/presentation/utils/provisioning_step_label.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/repo_changes_provider.dart';
-import 'package:control_center/features/messaging/providers/repo_directory_listing_provider.dart';
-import 'package:control_center/features/messaging/providers/repo_file_content_provider.dart';
 import 'package:control_center/features/messaging/providers/space_stack_provider.dart';
 import 'package:control_center/features/messaging/providers/space_worktrees_provider.dart';
 import 'package:control_center/features/messaging/providers/worktree_file_ops_provider.dart';
-import 'package:control_center/features/pr_review/providers/ide_providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_space_provider.dart';
 import 'package:control_center/features/repos/providers/repo_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
-import 'package:control_center/router/routes.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/source_control/scm_commit_box.dart';
 import 'package:control_center/shared/widgets/source_control/scm_view.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 /// Source Control panel: the space's pull requests, followed by a collapsible
 /// section per repo with a commit message and staged/unstaged changes.
@@ -230,6 +222,12 @@ class _Preparing extends StatelessWidget {
   }
 }
 
+/// Where a repository's body starts: the commit box, and the chevrons of its
+/// Staged changes / Changes groups, sit under the end of the repository
+/// chevron (VS Code's layout).
+const double _kRepoGroupIndent = AppSpacing.lg;
+const double _kRepoBodyIndent = AppSpacing.sm + _kRepoGroupIndent;
+
 /// One repo's source-control section: header (name + branch), commit
 /// box and staged/unstaged groups.
 class _RepoSection extends ConsumerStatefulWidget {
@@ -261,7 +259,28 @@ class _RepoSection extends ConsumerStatefulWidget {
 }
 
 class _RepoSectionState extends ConsumerState<_RepoSection>
-    with AutomaticKeepAliveClientMixin {
+    with AutomaticKeepAliveClientMixin, ScmRepoRemoteActions<_RepoSection> {
+  @override
+  String get scmWorkspaceId => widget.workspaceId;
+
+  @override
+  String get scmSpaceId => widget.spaceId;
+
+  @override
+  Repo get scmRepo => widget.repo;
+
+  @override
+  String get scmBranch => widget.branch;
+
+  @override
+  RepoChangesArgs get scmArgs => _args;
+
+  @override
+  set scmBusy(bool value) => setState(() => _busy = value);
+
+  @override
+  void scmRefresh() => _refresh();
+
   // Virtualization keeps the section alive while it scrolls offscreen; the
   // provider keeps its commit input alive even when the panel itself unmounts.
   @override
@@ -463,13 +482,18 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
   Future<void> _runCommit(
     ScmCommitAction action,
     RepoChangesArgs target,
-    TextEditingController controller,
-  ) async {
+    TextEditingController controller, {
+    ScmCommitScope scope = ScmCommitScope.smart,
+  }) async {
     final l10n = AppLocalizations.of(context);
     final originalText = controller.text;
     final message = originalText.trim();
     // Every action but an amend (which can rewrite just the message) needs one.
     if (message.isEmpty && action != ScmCommitAction.amend) {
+      // The commit box disables its button; the repository menu says why.
+      CcToastScope.maybeOf(
+        context,
+      )?.show(l10n.scmCommitMessageNeeded, variant: CcToastVariant.danger);
       return;
     }
     final push =
@@ -484,14 +508,26 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
     controller.addListener(markEdited);
     setState(() => _busy = true);
     try {
-      final ready = await stageAllWhenIndexEmpty(
-        rpc,
-        workspaceId: target.workspaceId,
-        spaceId: target.spaceId!,
-        repoId: target.repoId,
-        stagedCount: changes?.staged.length ?? 0,
-        unstagedCount: changes?.unstaged.length ?? 0,
-      );
+      final ready = switch (scope) {
+        ScmCommitScope.smart => await stageAllWhenIndexEmpty(
+          rpc,
+          workspaceId: target.workspaceId,
+          spaceId: target.spaceId!,
+          repoId: target.repoId,
+          stagedCount: changes?.staged.length ?? 0,
+          unstagedCount: changes?.unstaged.length ?? 0,
+        ),
+        // The index as it stands.
+        ScmCommitScope.staged => true,
+        // No paths: everything.
+        ScmCommitScope.all => await stageWorktreeFiles(
+          rpc,
+          workspaceId: target.workspaceId,
+          spaceId: target.spaceId!,
+          repoId: target.repoId,
+          paths: const [],
+        ),
+      };
       if (!ready) {
         if (mounted) {
           CcToastScope.maybeOf(
@@ -577,9 +613,9 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
     return null;
   }
 
-  /// Publish or sync, shown above the commit box whenever the branch is not
-  /// in step with its remote — including while the working tree is dirty.
-  /// A detached HEAD has nothing to push.
+  /// Publish or sync, for whenever the branch is not in step with its
+  /// remote: the counts chip on the repository row, and the button that
+  /// replaces Commit on a clean tree. A detached HEAD has nothing to push.
   ScmIdleAction? _syncAction(AppLocalizations l10n, RepoChanges changes) {
     if (!widget.repo.hasForgeRemote || widget.branch.isEmpty) {
       return null;
@@ -588,7 +624,7 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
       return ScmIdleAction(
         label: l10n.scmPublishBranch,
         icon: AppIcons.upload,
-        onPressed: _runSync,
+        onPressed: runSync,
       );
     }
     if (changes.ahead == 0 && changes.behind == 0) {
@@ -600,152 +636,7 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
           ? l10n.scmSyncChanges
           : '${l10n.scmSyncChanges} $counts',
       icon: AppIcons.repeat,
-      onPressed: _runSync,
-    );
-  }
-
-  /// Ends a branch action the server refused, in the app's words when the
-  /// refusal has a kind (no write grant, the forge refusing), else [fallback].
-  void _refused(RemoteRpcException error, String fallback) {
-    if (!mounted) {
-      return;
-    }
-    setState(() => _busy = false);
-    CcToastScope.maybeOf(context)?.show(
-      repoRefusalOf(AppLocalizations.of(context), error) ?? fallback,
-      variant: CcToastVariant.danger,
-    );
-  }
-
-  Future<void> _runSync() async {
-    final l10n = AppLocalizations.of(context);
-    final behind =
-        ref.read(repoChangesGroupedProvider(_args)).value?.behind ?? 0;
-    setState(() => _busy = true);
-    final WorktreeBranchSyncResult? res;
-    try {
-      res = await syncWorktreeBranch(
-        ref.read(rpcClientProvider),
-        workspaceId: widget.workspaceId,
-        spaceId: widget.spaceId,
-        repoId: widget.repo.id,
-      );
-    } on RemoteRpcException catch (e) {
-      _refused(e, l10n.scmSyncFailed);
-      return;
-    }
-    if (!mounted) {
-      return;
-    }
-    setState(() => _busy = false);
-    _refresh();
-    final toast = CcToastScope.maybeOf(context);
-    if (res == null) {
-      toast?.show(l10n.scmSyncFailed, variant: CcToastVariant.danger);
-      return;
-    }
-    if (res.conflict) {
-      final choice = await showScmPullConflictDialog(
-        context,
-        count: behind,
-        branch: widget.branch,
-      );
-      if (!mounted || choice == null) {
-        return;
-      }
-      switch (choice) {
-        case ScmPullConflictOpenIde(:final editor, :final remember):
-          if (remember) {
-            await ref.read(selectedIdeProvider.notifier).set(editor.id);
-          }
-          if (!mounted) {
-            return;
-          }
-          await _openWorktreeInEditor(editor);
-        case ScmPullConflictAskAi():
-          await _askAiToResolve(l10n, behind);
-      }
-      return;
-    }
-    if (res.dirty) {
-      toast?.show(l10n.scmSyncDirty, variant: CcToastVariant.danger);
-      return;
-    }
-    if (res.pushRefused) {
-      final reason = res.error?.trim() ?? '';
-      toast?.show(
-        reason.isEmpty ? l10n.scmPushRefusedHint : reason,
-        title: res.pulled ? l10n.scmPulledPushRefused : l10n.scmPushRefused,
-        variant: CcToastVariant.danger,
-      );
-      return;
-    }
-    if (res.error != null && res.error!.isNotEmpty) {
-      toast?.show(res.error!, variant: CcToastVariant.danger);
-      return;
-    }
-    if (res.pushed) {
-      ref.invalidate(spaceBranchPullRequestsProvider(widget.spaceId));
-      toast?.show(
-        l10n.branchPublished(widget.branch),
-        variant: CcToastVariant.success,
-      );
-      return;
-    }
-    toast?.show(l10n.scmSynced, variant: CcToastVariant.success);
-  }
-
-  Future<void> _openWorktreeInEditor(IdeEditor editor) async {
-    final l10n = AppLocalizations.of(context);
-    final toast = CcToastScope.maybeOf(context);
-    try {
-      await RemoteIdeRepository(ref.read(rpcClientProvider)).openSpaceWorktree(
-        workspaceId: widget.workspaceId,
-        spaceId: widget.spaceId,
-        repoId: widget.repo.id,
-        editorId: editor.id,
-      );
-    } on Exception catch (e) {
-      toast?.show(
-        l10n.failedToOpenInIde(editor.displayName, '$e'),
-        variant: CcToastVariant.danger,
-      );
-    }
-  }
-
-  /// A new conversation in this space, so the agent edits the same worktree
-  /// the pull would have conflicted in.
-  Future<void> _askAiToResolve(AppLocalizations l10n, int behind) async {
-    final conv = await ref
-        .read(conversationRepositoryProvider)
-        .create(
-          workspaceId: widget.workspaceId,
-          spaceId: widget.spaceId,
-          title: '',
-          // Resolving a conflict edits the worktree.
-          mode: Mode.chat,
-        );
-    await ref
-        .read(messagingServiceProvider)
-        .sendAndDispatch(
-          widget.workspaceId,
-          widget.spaceId,
-          l10n.scmResolveConflictPrompt(
-            widget.branch,
-            widget.repo.fullName,
-            behind,
-          ),
-          conversationId: conv.id,
-        );
-    if (!mounted) {
-      return;
-    }
-    GoRouter.of(context).go(
-      spaceRoute(
-        widget.workspaceId,
-        widget.spaceId,
-        tab: MessagingTabKinds.chatTabKey(conv.id),
-      ),
+      onPressed: runSync,
     );
   }
 
@@ -831,7 +722,7 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
         request: request,
       );
     } on RemoteRpcException catch (e) {
-      _refused(e, l10n.scmCheckoutFailed);
+      refused(e, l10n.scmCheckoutFailed);
       return;
     }
     if (!mounted) {
@@ -850,18 +741,7 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
       );
       return;
     }
-    ref
-      ..invalidate(
-        spaceWorktreesProvider((
-          workspaceId: widget.workspaceId,
-          spaceId: widget.spaceId,
-        )),
-      )
-      ..invalidate(repoChangesGroupedProvider(_args))
-      ..invalidate(repoChangesProvider(_args))
-      ..invalidate(repoFileContentProvider)
-      ..invalidate(repoDirectoryListingProvider)
-      ..invalidate(spaceBranchPullRequestsProvider(widget.spaceId));
+    invalidateTree();
     if (res.detached) {
       final at = request.startPoint?.trim();
       toast?.show(
@@ -949,7 +829,6 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
     final changes = async.value ?? kEmptyRepoChanges;
     final staged = changes.staged;
     final unstaged = changes.unstaged;
-    final total = staged.length + unstaged.length;
     final loading = async.isLoading && async.value == null;
     final stackLayers = [
       for (final layer
@@ -977,19 +856,21 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
           headerTrailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ScmBranchMenu(
-                branch: widget.branch,
-                enabled: !_busy,
-                layers: stackLayers,
-                load: () => listWorktreeBranches(
-                  ref.read(rpcClientProvider),
-                  workspaceId: widget.workspaceId,
-                  spaceId: widget.spaceId,
-                  repoId: widget.repo.id,
+              Flexible(
+                child: ScmBranchMenu(
+                  branch: widget.branch,
+                  enabled: !_busy,
+                  layers: stackLayers,
+                  load: () => listWorktreeBranches(
+                    ref.read(rpcClientProvider),
+                    workspaceId: widget.workspaceId,
+                    spaceId: widget.spaceId,
+                    repoId: widget.repo.id,
+                  ),
+                  onCheckout: _checkout,
+                  onStartNextPart: _startNextPart,
+                  onCheckoutLayer: _checkoutLayer,
                 ),
-                onCheckout: _checkout,
-                onStartNextPart: _startNextPart,
-                onCheckoutLayer: _checkoutLayer,
               ),
               if (syncLabel != null) ...[
                 const SizedBox(width: 4),
@@ -1004,9 +885,43 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
                   ),
                 ),
               ],
+              ScmRepoMenu(
+                onRefresh: loading || _refreshing ? null : _refreshFromHeader,
+                workspaceId: widget.workspaceId,
+                spaceId: widget.spaceId,
+                repoId: widget.repo.id,
+                state: (
+                  branch: widget.branch,
+                  hasRemote: widget.repo.hasForgeRemote,
+                  enabled: !_busy && !loading,
+                  staged: staged.length,
+                  unstaged: unstaged.length,
+                  revertible: revertible.length,
+                ),
+                run: runMenuAction,
+                onCommit: (action, scope) => unawaited(
+                  _runCommit(action, target, messageController, scope: scope),
+                ),
+                onStageAll: () =>
+                    unawaited(_stage([for (final f in unstaged) f.filename])),
+                onUnstageAll: () =>
+                    unawaited(_unstage([for (final f in staged) f.filename])),
+                onDiscardAll: () => unawaited(_confirmDiscard(revertible)),
+                onSync: () => unawaited(runSync()),
+                onPull: ({required rebase}) =>
+                    unawaited(runPull(rebase: rebase)),
+                onPush: () => unawaited(runPush()),
+                onCheckout: _checkout,
+                onCommitUndone: (message) {
+                  if (messageController.text.trim().isEmpty) {
+                    messageController.text = message;
+                  }
+                },
+              ),
             ],
           ),
           sectionTitle: false,
+          indentGuide: true,
           collapsed: _collapsed,
           onToggleCollapse: () {
             setState(() => _collapsed = !_collapsed);
@@ -1016,13 +931,6 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
               _refresh();
             }
           },
-          actions: [
-            (
-              icon: AppIcons.refreshCw,
-              tooltip: l10n.refresh,
-              onPressed: loading || _refreshing ? null : _refreshFromHeader,
-            ),
-          ],
           children: [
             if (loading)
               const Padding(
@@ -1030,8 +938,9 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
                 child: Center(child: CcSpinner(size: 14)),
               )
             else ...[
-              // The message field stays up on a clean tree, the way VS Code
-              // does. Sync is the counts button on the repository row.
+              // The field and button sit under the repository name, inside the
+              // chevron's column. A clean tree keeps the field and swaps Commit
+              // for Publish or Sync; it gets no "No changes" line.
               ScmCommitBox(
                 controller: messageController,
                 busy: _busy,
@@ -1040,24 +949,21 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
                 stagedCount: staged.length,
                 unstagedCount: unstaged.length,
                 canPush: widget.repo.hasForgeRemote && widget.branch.isNotEmpty,
+                idleAction: sync,
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  _kRepoBodyIndent,
+                  AppSpacing.xxs,
+                  AppSpacing.sm,
+                  AppSpacing.sm,
+                ),
                 onAction: (action) =>
                     _runCommit(action, target, messageController),
               ),
-              if (total == 0)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.xs,
-                  ),
-                  child: Text(
-                    l10n.ideSourceControlNoChanges,
-                    style: TextStyle(fontSize: 12, color: t.textTertiary),
-                  ),
-                ),
               if (staged.isNotEmpty || unstaged.isNotEmpty) ...[
                 if (staged.isNotEmpty)
                   ScmGroup(
                     title: l10n.stagedChanges,
+                    indent: _kRepoGroupIndent,
                     count: staged.length,
                     collapsed: _stagedCollapsed,
                     onToggleCollapse: () =>
@@ -1078,6 +984,7 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
                 if (unstaged.isNotEmpty)
                   ScmGroup(
                     title: l10n.changes,
+                    indent: _kRepoGroupIndent,
                     count: unstaged.length,
                     collapsed: _changesCollapsed,
                     onToggleCollapse: () =>
@@ -1118,6 +1025,7 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
   Widget _fileRow(AppLocalizations l10n, PrFile file, {required bool staged}) {
     return ScmFileRow(
       file: file,
+      indent: _kRepoGroupIndent,
       selected: _focused == file.filename,
       onTap: () {
         setState(() => _focused = file.filename);

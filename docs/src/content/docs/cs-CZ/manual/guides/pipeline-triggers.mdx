@@ -1,156 +1,67 @@
 ---
 title: Nastavte spouštěče pipeline
-description: Navaž šablonu tak, aby startovala na doménovou událost, plán nebo příchozí webhook. Nastavíš to z knihovny uzlů a z inspektoru vybraného spouštěče.
+description: Propoj pipeline tak, aby se spustila při doménové události, podle plánu nebo při příchozím webhooku – z knihovny uzlů a z inspektoru vybraného spouštěče.
 slug: cs-CZ/prirucka/navody/spoustece-pipeline
-sourceHash: b97903070a8b7975609ae2c287cdc71b20b39db6
+sourceHash: bdc2880e936e24b7f918f66f754b5faaa6ff527c
 ---
 
-Spouštěč je to, čím se pipeline spustí. Každý je uzel na plátně, puštěný
-ze sekce **Spouštěče** v knihovně uzlů. Výběr toho uzlu otevře vpravo jeho
-inspektor. Trvale otevřený seznam spouštěčů, karta spouštěčů ani obrazovka
-spouštěčů tu nejsou.
-
-## Otevři inspektor spouštěče
-
-1. Jdi do **Nastavení → Pracovní prostor → Šablony pipeline**.
-2. Stiskni tužku na řádku šablony a otevře se editor.
-3. Vyber na plátně uzel spouštěče. Vpravo se objeví panel s nastavením toho
-   spouštěče. Když nic nevybereš, panel je schovaný.
+Spouštěč je to, čím se pipeline spustí. Každý je uzel na plátně, který přetáhneš ze sekce **Spouštěče** v knihovně uzlů; jeho nastavení je v panelu, který se otevře po jeho výběru.
 
 ## Přidej spouštěč
 
-Sekce **Spouštěče** v knihovně uzlů vypisuje každý druh startu jako vlastní
-uzel: ruční spuštění, plán, webhook a jednu kartu na doménovou událost. Hledej
-`merged`, `ticket` nebo název typu (`PrMerged`) a kartu přetáhni na plátno.
-Nová šablona ukáže u vstupní kotvy i zástupnou dlaždici **Přidat spouštěč**.
-Vybereš ze stejného prohledávatelného seznamu.
+1. Jdi do **Nastavení → Pracovní prostor → Pipelines** a klikni na pipeline, aby se otevřel editor.
+2. V sekci **Spouštěče** v knihovně uzlů vyhledej spouštěč (`merged`, `ticket`, `schedule`) a přetáhni ho na plátno.
+3. Propoj spouštěč s prvním krokem, který má spustit.
+4. Vyber spouštěč a zapni volbu **Zapnuto**. Nový spouštěč typu plán, webhook nebo událost začne vypnutý, aby nemohl vystřelit dřív, než ho nastavíš.
 
-Spouštěč se vloží hned. Nové automatické spouštěče začínají vypnuté, aby
-samotné puštění nespustilo běh dřív, než ho nastavíš. Zapneš ho přepínačem
-**Zapnuto** v inspektoru, nebo ho smažeš ikonou koše.
+Nastavení spouštěče se ukládá průběžně, jak ho měníš. Chceš-li spouštěč odstranit, vyber ho a stiskni **Delete** (ikonu koše).
 
-:::note[Jeden spouštěč na typ události]
-Řádky `pipeline_triggers` jsou jedinečné na pracovní prostor, typ události
-a šablonu. Typ události, který už máš napojený, z výběru zmizí. Každý spouštěč
-webhooku sdílí syntetický typ události `webhook`, takže šablona unese nejvýš
-jeden webhook.
-:::
+- Pipeline má jeden spouštěč pro každý typ události a nejvýše jeden webhook.
+- Zapnutí plánovaného spouštěče, webhooku nebo spouštěče události vyžaduje správce pracovního prostoru, pokud každý krok pipeline jen směruje, čeká na schválení, posílá zprávu nebo oznámení, nebo indexuje kód. Běh, který takový spouštěč spustí, jedná za pracovní prostor, ne za osobu.
+- U vestavěné pipeline můžeš zapínat a vypínat její spouštěče a měnit plán nebo filtr, ale nemůžeš přidávat ani odebírat spouštěče.
+
+Každý spouštěč má vlastní spoje: **Ruční spuštění** může projít podmínkou, kterou **Plán** přeskočí, než oba dojdou ke stejné práci.
 
 ## Povol ruční běhy
 
-Pusť na plátno **Ruční spuštění** (nebo ho vyber ze zástupné dlaždice) a v jeho
-inspektoru zapni **Zapnuto**. To zařadí šablonu do výběru pro spuštění. Není
-to zvláštní případ: přepínač zapíše obyčejný řádek spouštěče s typem události
-`manual`. Uloží se hned; není co ukládat.
-
-Stejný přepínač je za **Ruční spuštění** v záhlaví editoru, vedle deklarovaných
-vstupů šablony.
+Přidej **Ruční spuštění** a zapni volbu **Zapnuto**. Pipeline se pak objeví v panelu pro spouštění běhů. Nová pipeline ji už má. Jeho panel obsahuje také **Vstupy** pipeline.
 
 ## Při události
 
-Tyhle události spustí běh:
+Přidej spouštěč události, například **PR sloučen**, **Ticket přiřazen** nebo **Prostředí připraveno**. [Referenci doménových událostí](/cs-CZ/prirucka/referencni-prirucka/domenove-udalosti/) vypisuje všech 24 událostí a proměnné, které každá předá běhu jako `{{key}}`.
 
-| Popisek ve výběru             | Událost                    |
-| ----------------------------- | -------------------------- |
-| Otevřen externí PR            | `ExternalPrDetected`       |
-| PR zveřejněn                  | `PullRequestPublished`     |
-| Změna stavu PR                | `PullRequestStatusChanged` |
-| PR sloučen                    | `PrMerged`                 |
-| Přijata zpráva                | `MessageReceived`          |
-| Ticket vytvořen               | `TicketCreated`            |
-| Stav ticketu se změnil        | `TicketStatusChanged`      |
-| Ticket přiřazen               | `TicketAssigned`           |
-| Ticket dokončen               | `TicketCompleted`          |
-| Ticket selhal                 | `TicketFailed`             |
-| Ticket zrušen                 | `TicketCancelled`          |
-| Překročen práh rozpočtu       | `BudgetThresholdCrossed`   |
-| Přidán repozitář              | `RepoAdded`                |
-| Nahrávání schůzky zastaveno   | `MeetingRecordingStopped`  |
-| Dovednost aktualizována       | `SkillUpdated`             |
-| Prostor smazán                | `SpaceDeleted`             |
-
-`SpaceDeleted` poslouchá vestavěná pipeline na úklid worktree: nese id
-smazaného prostoru, takže běh uvolní worktree právě toho prostoru, místo aby
-procházel celý pracovní prostor.
-
-Klíče payloadu, které každá událost nese, jsou v
-[referenci doménových událostí](/cs-CZ/prirucka/referencni-prirucka/domenove-udalosti/).
-
-### Filtruj spouštěč události
-
-Vyber uzel **Změna stavu PR**. Čipy stavu v inspektoru jsou jediný filtr,
-který umí rozhraní zapsat. Klepni na kterýkoli z `merged`, `closed`,
-`approved`, `opened`, `reopened`; spouštěč pak vystřelí jen tehdy, když
-`status` události odpovídá některému z nich. Když necháš všechny čipy
-nevybrané, filtr není.
-
-Volné pole filtru v JSON tu není. Klíč filtru, který payload události nenese,
-se nikdy neshodne, takže filtr ručně nepiš proti klíči, který sis neověřil
-v referenci doménových událostí.
+Chceš-li zúžit **Změna stavu PR**, vyber ho a pod volbou **Jen když stav je** vyber stavy: `merged`, `closed`, `approved`, `opened`, `reopened`. Pokud žádný nevybereš, spustí se při každé změně stavu. Žádný jiný spouštěč události nemá filtr.
 
 ## Podle plánu
 
-Vyber uzel **Plán** a nastav, kdy vystřelí. Pole inspektoru se uloží, jakmile
-je opustíš:
+Vyber uzel **Plán** a nastav, kdy vystřelí. Nový běží denně.
 
 | Pole                                 | Popis                                                                                                                                                                                |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Plán (cron nebo every:seconds)**   | Výraz cronu o pěti polích, třeba `0 9 * * 1`, nebo interval jako `every:86400`. Holé číslo se převede na `every:<n>`.                                                                |
 | **Časové pásmo (volitelné)**         | Zóna IANA, třeba `Europe/Paris`. Výchozí je UTC.                                                                                                                                    |
 | **Při zmeškaných bězích**            | Co s výstřely, které server zmeškal, když neběžel: **Spustit jednou** srazí každý zmeškaný slot do jednoho výstřelu po restartu (výchozí), **Přeskočit** naváže až na dalším budoucím slotu. |
 
-Souhrnný řádek dlaždice na plátně rozepíše interval jen u tvaru
-`every:<seconds>`; výraz cronu se ukáže jen jako „Plán“.
-
 ## Přes webhook
 
-Přetažení **Webhook** vygeneruje náhodný token. Vyber uzel a z inspektoru
-zkopíruj cestu `POST /webhooks/<token>`.
+Přidej **Webhook**. Server vygeneruje token; vyber uzel a zkopíruj **Cestu webhooku**. Externí systémy posílají `POST` na `/webhooks/<token>` na HTTP portu serveru.
 
-Token je zároveň tajemství HMAC: požadavek musí nést
-`X-Hub-Signature-256: sha256=<hex>`, kde hex je `HMAC-SHA256(body, token)`.
-Doručení, které ověřením neprojde, se odmítne, zapíše do protokolu a nejde
-zopakovat. Duplicity se zahazují podle klíče deduplikace.
+Token je zároveň tajemství HMAC: požadavek musí nést `X-Hub-Signature-256: sha256=<hex>`, kde hex je `HMAC-SHA256(body, token)`. Doručení, které ověřením neprojde, se odmítne s `401 invalid signature`. Duplicity se zahazují podle klíče deduplikace. Cestu drž v tajnosti.
 
-:::caution[Token je v databázi]
-Inspektor ukazuje cestu. Token samotný je segment té cesty a zároveň je
-uložený na řádku `pipeline_triggers`.
-:::
+## Než se na spouštěč spolehneš
 
-Každý vstup je vlastní uzel grafu. Tažením hrany z **Plán** připojíš jen plán;
-**Ruční spuštění** může jít jinou cestou (třeba uzlem **Condition / switch
-(router)**), než se připojí ke stejné práci. Běh vstoupí tím vstupem, který
-odpovídá jeho typu události, a přeskočí podgrafy ostatních vstupů.
-
-## Jak se spouštěč dostane k běhu
-
-Zapnutý spouštěč, kterému sedí typ události i filtr, spustí běh a payload
-události předá běhu jako payload spouštěče. Proti němu se dosazuje `{{key}}`
-v promptu nebo skriptu kroku. Události s přirozeným klíčem se deduplikují,
-takže stejná událost dvakrát nespustí dva běhy.
-
-Vypnutá _šablona_ se odmítne i tehdy, když její spouštěč sedí. Osm ze třinácti
-vestavěných šablon se dodává vypnutých, takže jejich založené spouštěče
-vystřelí do prázdna, dokud šablonu nezapneš.
+Vypnutá _pipeline_ odmítne každé spuštění, i když je její spouštěč zapnutý. Osm ze čtrnácti vestavěných pipeline je dodáváno vypnutých, takže nejdřív pipeline zapni v **Nastavení → Pracovní prostor → Pipelines**.
 
 ## Užitečné vzory
 
-- **Braň jen ruční cestu.** Veď **Ruční spuštění** přes uzel **Condition /
-  switch (router)** a **Plán** rovnou k práci. Každý vstup má vlastní hrany.
-- **Zkontroluj každý nový PR.** Událost **PR zveřejněn** na šabloně `pr_review`.
-- **Uklid po sloučení.** Událost **Změna stavu PR**, filtr na `merged` /
-  `closed` / `approved`. Vestavěná šablona `pr_merged_cleanup` už takhle
-  poslouchá, plus **Ticket dokončen** a **Ticket zrušen**, `SpaceDeleted`
-  a denní plán, který se při každém opětovném založení zapne natvrdo, protože
-  je to úklid.
-- **Noční průchod.** Plán `0 2 * * *` s časovým pásmem, na šabloně, jejíž první
-  uzel je **Bash script**.
-- **Reaguj na externí systém.** Spouštěč webhooku a volající systém podepíše
-  tělo požadavku, jak je výše.
+- **Nová recenze po pushi**: **Hlava PR se změnila** nebo **Recenze zastarala**, aby jednal jen tehdy, když je dokončená recenze AI zastaralá.
+- **Koncepty poznámek k vydání při sloučení**: **Změna stavu PR** filtrovaná na `merged`, jako to dělá vestavěný `release_notes`.
+- **Noční průchod**: plán `0 2 * * *` s časovým pásmem, na pipeline, jejíž první uzel je bash skript.
+- **Reaguj na externí systém**: spouštěč webhooku, kdy volající systém podepisuje tělo svého požadavku, jak je uvedeno výše.
 
 ## Související návody
 
-- [Vytvořte šablonu pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/)
+- [Vytvořte pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/)
 - [Spusťte pipeline ručně](/cs-CZ/prirucka/navody/spusteni-pipeline/)
 - [Sledujte běhy pipeline](/cs-CZ/prirucka/navody/sledovani-pipeline/)
 - [Reference doménových událostí](/cs-CZ/prirucka/referencni-prirucka/domenove-udalosti/)
@@ -158,4 +69,3 @@ vystřelí do prázdna, dokud šablonu nezapneš.
 ## Související koncepty
 
 - [Pipelines a automatizace](/cs-CZ/prirucka/koncepty/pipelines/)
-- [Doménové události](/cs-CZ/prirucka/koncepty/domenove-udalosti/)

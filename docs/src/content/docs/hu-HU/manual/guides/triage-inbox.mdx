@@ -2,14 +2,10 @@
 title: Beérkezett üzenetek triázsolása
 description: Dolgozzon az egységes Beérkezettel — tisztázza, mi blokkolja, nézze át, mi vár Önre, és kövesse a saját PR-jeit.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/beerkezett-uzenetek-triazsolasa
-sourceHash: 78a60272d46bc865d25bd7bc98796a89978e3e7c
+sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
 ---
 
-Ez az útmutató bemutatja, hogyan dolgozhat a Beérkezettel: ez az az egyetlen
-felület, amely összegyűjt mindent, ami blokkolja Önt, vagy kifejezetten Önt
-kéri — a függőben lévő ügynök-jóváhagyásokat, a sikertelen
-jegyszinkronizálásokat és minden pull requestet, amelyben Ön átnézőként vagy
-szerzőként érintett.
+A Beérkezett gyűjti össze mindazt, ami blokkolja Önt, vagy kifejezetten Öntől kér valamit: a függőben lévő ügynök-jóváhagyásokat, a sikertelen jegyszinkronizálásokat, a döntésre váró célokat és javaslatokat, valamint minden olyan pull requestet, amelyben Ön átnézőként vagy szerzőként érintett.
 
 ## A Beérkezett megnyitása
 
@@ -18,53 +14,12 @@ szerzőként érintett.
    nyitott PR-eket számolja.
 2. Vagy nyomja meg a <kbd>⌘K</kbd> kombinációt, és futtassa a **Beérkezett**
    navigációs parancsot.
-3. Vagy ugorjon közvetlenül a `/workspaces/<workspace-id>/inbox` útvonalra.
 
-Az oldalsáv bejegyzése mindig az élő darabszámot mutatja, így anélkül láthatja,
-ahogy a triázsmunkája gyűlik, hogy megnyitná az oldalt.
+## A Beérkezett olvasása
 
-## A súlyosság leolvasása egy pillantásra
+A rögzített **Figyelmet igényel** sáv a pull requestek fölött áll, a legsürgősebb elöl, majd a leghosszabban várakozók. Alatta a PR-ek aszerint csoportosulnak, hogy mi történik velük: **Az Ön átnézésére van szükség**, **Visszaküldve Önnek**, **Jóváhagyva**, **Piszkozatok**, **Átnézőkre vár**, **Összefésülés és nemrég összefésülve**, **Szerzőre vár**. A felső szakaszok azok, amelyek _Önre_ várnak; a többi azt mutatja, hol tartanak _az Ön_ PR-jei. Az **Az Ön átnézésére van szükség** szakasz azokat a PR-eket is tartalmazza, amelyek még egy olyan csapatot kérnek, amelynek Ön tagja.
 
-Fentről lefelé haladva olvassa; a Beérkezett már sürgősség szerint rendezett:
-
-1. A rögzített **Figyelmet igényel** sáv a PR-szakaszok felett helyezkedik el.
-   Minden kártyán súlyossági címke van. A regisztrált források (egy ügynök,
-   amely elakadt egy megerősítési kérésnél; egy jegyszinkronizálás, amelynek a
-   szállítói tükre elavult) a **Blokkolva** jelzést adják ki.
-2. A sávon belül a legsürgősebb súlyosság kerül előre; holtverseny esetén az az
-   elem nyer, amelyik a legrégebb óta vár.
-3. A sáv alatt a PR-ek rögzített, az átnézés életciklusát követő szakaszokba
-   csoportosulnak — **Az Ön átnézésére van szükség**, **Visszaküldve Önnek**,
-   **Jóváhagyva**, **Piszkozatok**, **Átnézőkre vár**, **Összefésülés és nemrég
-   összefésülve**, **Szerzőre vár**. A felső szakaszok azok, amelyekhez _Ön_
-   kell; a többi azt mutatja, hol tartanak _az Ön_ PR-jei. **Az Ön átnézésére
-   van szükség** közé azok a PR-ek is beletartoznak, amelyek még egy olyan
-   csapatot kérnek, amelyhez Ön tartozik, azokon a forge-okon, ahol vannak
-   csapatok (a GitHub a csapatot eltávolítja, amint bármelyik csapattárs
-   átnézi).
-
-Egy elem csak akkor kerül be a Beérkezettbe, ha blokkol valamit, vagy
-kifejezetten Önt kéri. Egy üres sáv és üres szakaszlista csak akkor mutatja a
-**Minden elolvasva** üzenetet, ha ez az üresség megbízható.
-
-## Egy Beérkezett, minden forge
-
-Ha a munkaterület több kódhoszton is tart repókat, a Beérkezett egyetlen folyamba
-vonja össze őket — egy GitHub pull request és egy Bitbucket pull request
-ugyanabban a szakaszban áll, idő szerint rendezve, nem szállító szerint
-csoportosítva. A sor `repo #number` metaadata különbözteti meg őket.
-
-A „saját” **forge-onként** oldódik fel, mert mindegyiken más fiókja van. Egy pull
-request csak akkor számít az Önének, vagy akkor kéri az Ön átnézését, ha
-illeszkedik ahhoz az identitásához, amelyen az adott repó valójában található.
-
-Az a forge, amelyik leállt vagy nincs csatlakoztatva, semmivel sem járul hozzá,
-és a Beérkezett többi részét érintetlenül hagyja — egy hibás kapcsolat soha nem
-üríti ki a teljes listát. Az üres állapot fenntartást nevez meg a **Minden
-elolvasva** helyett, amikor még egyetlen forge-bejelentkezés sincs feloldva
-(**Nem sikerült megerősíteni a GitHub-fiókját** — a szöveg továbbra is a
-GitHubot nevezi meg), amikor a githubstatus.com incidensről számol be, vagy
-amikor a hivatkozott repókat lefedő GitHub App telepítése fel van függesztve.
+A munkaterület összes forge-jából származó pull requestek ugyanabban a szakaszban jelennek meg. Ha egy forge le van állva vagy nincs csatlakoztatva, a többi változatlan marad; lásd [Kódszolgáltató csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodhoszt-csatlakoztatasa/#vegyes-munkaterületek). A **Minden elolvasva** csak akkor jelenik meg, ha a Beérkezett megbízhat az üressége. Ellenkező esetben megmondja, miért lehet téves, például: **Nem sikerült megerősíteni a GitHub-fiókját** vagy **A GitHub lehet, hogy nem elérhető**.
 
 ## A figyelmet igénylő sáv feldolgozása
 
@@ -74,31 +29,10 @@ A sáv minden kártyájához egyetlen következő művelet tartozik:
    gombra — annak az ügynöknek a terére kerül, annak függőben lévő
    megerősítésével. Ott hagyja jóvá vagy utasítsa el (lásd
    [Csevegés ügynökkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel/)).
-2. Ha egy kártya **A szinkron sikertelen** üzenetet mutat egy szállítóhoz,
-   kattintson a **Megnyitás** gombra — a **Beállítások → Munkaterület → Integrációk** oldalra kerül, amelynek **Szinkron állapota** kártyája megmutatja
-   az egyes kapcsolatok utolsó szinkronizálását, az egymást követő hibák
-   sorozatát és a legutóbbi eredményt. A Beérkezettben szállítónként csak a
-   legutóbbi hiba jelenik meg, így egy helyreállt szinkronizálás eltünteti a
-   kártyát.
-3. Ha egy kártyán ez szerepel: **A cél átnézésre vár** vagy **A célnak szüksége van Önre**, kattintson az **Átnézés** gombra — a cél oldalára jut, ahol jóváhagyhatja, folytathatja vagy megválaszolhatja, amire vár. A folytatás annak a személynek a joga, aki a célt indította. Pipeline által indított cél jóváhagyása annak a személynek a joga, aki az adott futtatást indította (lásd: [Cél követése](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)). Csak azok a célok látszanak, amelyeket Ön intézhet: az átnézésre váró cél, vagy az, amelyet Ön indított és amelyhez személy kell.
+2. Ha egy kártya szerint **A szinkron sikertelen** egy szállítónál, kattintson a **Nyitott** gombra: a **Beállítások → Munkaterület → Integrációk** oldalra jut, amelynek **Szinkron állapota** kártyája megmutatja az egyes kapcsolatok utolsó szinkronizálását, és felajánlja a **Szinkronizálás most** gombot.
+3. Ha egy kártya **A cél átnézésre vár** vagy **A célnak szüksége van Önre** üzenetet mutat, kattintson az **Átnézés** gombra: a cél oldalára jut, ahol jóváhagyhatja, folytathatja vagy megválaszolhatja, amire vár (lásd: [Cél követése](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)). Csak azok a célok jelennek meg, amelyeken Ön jogosult intézkedni.
 4. Ha egy kártyán **Fejlesztés javasolva** szerepel, kattintson az **Átnézés** gombra — a javaslathoz jut, ahol elfogadhatja vagy elutasíthatja.
 3. A kártyák maguktól eltűnnek, amint a mögöttes állapot megoldódik (az ügynök választ kap, a szinkronizálás helyreáll, a cél továbblép, a javaslatról döntés születik) — nincs mit kézzel elvetni.
-
-:::note[Ezek körönkénti megerősítések, nem irányítási jóváhagyások]
-Az „ügynök-jóváhagyás” kártya egy futó ügynök, amely megáll, hogy engedélyt
-kérjen egyetlen művelethez, a saját beszélgetésében. Ez más, mint az irányítási
-`Approval` rekord, amelyet az ügynökök a jóváhagyási MCP-eszközökkel hoznak
-létre — azokhoz az alkalmazásban sehol nincs emberi képernyő, és soha nem
-jelennek meg itt.
-:::
-
-:::caution[A szinkron állapota csak olvasható]
-A kártya a jegyszinkronizálási kapcsolatokról ad jelentést; egy **Szinkronizálás
-most** gombon kívül nem tud kapcsolatot létrehozni, szerkeszteni vagy
-újracsatlakoztatni, és nincs más képernyő sem, amely erre képes lenne. Beállított
-kapcsolat nélkül egyszerűen ezt írja: „Még nincsenek szinkronkapcsolatok”, ezt
-mutatja egy friss munkaterület is.
-:::
 
 ## Szűrés arra, ami blokkol
 
@@ -110,17 +44,7 @@ mutatja egy friss munkaterület is.
    elemre illeszkedik az egyes beállítások.
 3. Az aktív szűrők címkeként jelennek meg a lista feletti sávban; kattintson egy
    címke ✕ jelére az adott feltétel elvetéséhez.
-4. A bal oldali sávval ugorhat a szakaszok között — minden bejegyzés az élő
-   darabszámát mutatja, a kiemelés pedig követi a görgetési pozícióját.
-   Kattintson egy szakaszfejlécre azoknak a szakaszoknak az összecsukásához,
-   amelyeket nem triázsol (például **Piszkozatok**, miközben az átnézéseket
-   dolgozza fel).
-5. Kattintson egy oszlopfejlécre (cím, módosítások vagy frissítve) az összes
-   szakasz rendezéséhez; kattintson ismét az aktív oszlopra az irány
-   megfordításához. A megjelenítési beállítások gombja a piszkozatok
-   láthatóságát, a nemrég összefésültek időablakát, a sorok tulajdonságait, a
-   rendezést és a csoportosítást vezérli (a Beérkezett elrendezését csak a szerző
-   szerinti csoportosítás változtatja meg).
+4. A bal oldali sávval ugorhat a szakaszok között, és a szakaszfejlécre kattintva összecsukhat egyet, amelyet nem triázsol (például a **Piszkozatok** szakaszt, amíg az átnézéseket dolgozza fel).
 
 Az itteni szűrők függetlenek a PR-várólistától — a Beérkezett szűkítése soha nem
 változtatja meg a várólista szűrőit, és fordítva.
@@ -135,46 +59,9 @@ változtatja meg a várólista szűrőit, és fordítva.
    elhasalt), küldjön javításokat a checkoutból, vagy adja át a folytatást egy
    ügynöknek.
 4. Ha a PR **Jóváhagyva** állapotban van, fésülje össze a részletei oldalról.
-5. Ha inkább delegálná az átnézést ahelyett, hogy maga végezné el, lásd
-   [Átnéző ügynökök indítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/atnezo-ugynokok-inditasa/) és
-   [az ügynökindítás életciklusa](/hu-HU/kezikonyv/fogalmak/ugynokinditas-eletciklusa/).
+5. Ha inkább delegálná az átnézést ahelyett, hogy maga végezné el, lásd [Átnéző ügynökök indítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/atnezo-ugynokok-inditasa/).
 
-Amint a mögöttes állapot megváltozik (beérkezik az átnézése, a PR
-összefésülődik), az osztályozó automatikusan átsorolja a PR-t az új szakaszába.
-
-## Téves művelet visszavonása
-
-1. Nyomja meg a <kbd>⌘Z</kbd> kombinációt az utolsó művelet visszavonásához, a
-   <kbd>⌘⇧Z</kbd> kombinációt az ismételt végrehajtásához.
-2. Ha egy szövegmezőre van fókuszálva, a ⌘Z inkább a mező szövegét szerkeszti —
-   kattintson ki a mezőből, hogy egy alkalmazásszintű műveletet
-   visszavonhasson.
-
-## Billentyűparancsok megtekintése helyben
-
-Nyomja meg a <kbd>?</kbd> billentyűt (amikor nincs szövegmezőre fókuszálva) a
-billentyűparancs-súgólap megnyitásához. Ez felsorolja az aktuális útvonalon aktív
-összes kötést, beleértve a Beérkezett <kbd>f</kbd> szűrőparancsát is. A teljes
-térkép a [Billentyűparancsok](/hu-HU/kezikonyv/referencia/billentyuparancsok/)
-oldalon található.
-
-## Irányítás a parancspalettáról
-
-1. Nyomja meg bárhol a <kbd>⌘K</kbd> kombinációt a parancspaletta
-   megnyitásához.
-2. Írja be, hogy **Beérkezett**, hogy az oldalra ugorjon, vagy írjon be egy
-   PR-címet — a paletta felsorolja az illeszkedő pull requesteket, és megnyitja a
-   kiválasztottat.
-3. Amíg a Beérkezett nyitva van, futtassa a **Hivatkozás másolása erre az
-   oldalra** parancsot, hogy az URL-t megosztásra lemásolja. A parancs az aktuális
-   útvonalat másolja, így csak akkor a Beérkezett URL-je, ha ezen az oldalon van.
-
-## Frissítés igény szerint
-
-A Beérkezett élőben frissül, de ha elavult adatokra gyanakszik, kattintson az
-eszköztár frissítésvezérlőjére — az azonnali, szerveroldali bejárást kényszerít
-ki minden csatlakoztatott forge-on, és újra lekéri az összefésült/átnézett
-rétegeket. Az ikon addig forog, amíg minden lekérés be nem fejeződik.
+A Beérkezett élőben frissül. Ha elavult adatokra gyanakszik, kattintson az eszköztár frissítés gombjára, hogy most ellenőrizze az összes csatlakoztatott forge-ot.
 
 ## Kapcsolódó útmutatók
 

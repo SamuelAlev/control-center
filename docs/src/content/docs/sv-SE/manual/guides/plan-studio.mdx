@@ -2,192 +2,80 @@
 title: Arbeta i Plan Studio
 description: Granska, redigera, uppskatta, diffa och godkänn en plan i Plan Studio-redigeraren och kör parameteriserade playbooks.
 slug: sv-SE/handbok/how-to-guider/plan-studio
-sourceHash: 9df96d8f10ca86584f3979b84af5eee250719752
+sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
 ---
 
-Den här guiden visar hur du arbetar med planer i Plan Studio. Vad
-orkestreringar och plandokument är hittar du i
-[Orkestrering](/sv-SE/handbok/koncept/orkestrering/) och
-[Använd planläge](/sv-SE/handbok/how-to-guider/planlage/).
+Vad orkestreringar och plandokument är hittar du i [Orkestrering](/sv-SE/handbok/koncept/orkestrering/) och [Använd planläge](/sv-SE/handbok/how-to-guider/planlage/).
 
 ## Öppna en plan
 
-En plan tillhör samtalet som tog fram den, så det är där du normalt når den:
-planens rad i samtalet har åtgärden **Öppna** och Plan Studio öppnas som en
-flik i redigeraren bredvid samtalet.
+En plan tillhör samtalet som tog fram den: tryck på **Öppna** på planens rad i samtalet, så öppnas Plan Studio som en redigerarflik bredvid det.
 
-:::note[Det finns ingen "Planer"-post i sidomenyn]
-Det är medvetet, inte ett förbiseende. Navet på
-`/workspaces/<workspace-id>/plans` är bara en dirigerbar djuplänk, så bokmärk
-den om du vill ha en stående lista.
-:::
+För att se alla planer väljer du **Planer** i kommandopaletten (⌘K).
 
-Navet listar tre avsnitt:
-
-- **Aktiva planer** – orkestreringar, föreslagna först, med sin status, sitt
-  antal steg och sitt revisionsnummer.
-- **Plandokument** – planer som en enskild agent skickade in med `submit_plan`
-  i [planläge](/sv-SE/handbok/how-to-guider/planlage/), medan de är föreslagna
-  eller godkända.
-- **Playbooks** – sparade, parameteriserade planmallar.
-
-Klicka på ett kort för att öppna det i Plan Studio. Rutten är
-`/workspaces/<workspace-id>/plans/<kind>/<plan-id>`, där `kind` är
-`orchestration` eller `document`, så du kan djuplänka till en enskild plan
-också.
-
-Om du öppnade en **orkestrering** får du den redigerbara duken,
-versionstidslinjen och godkännandefältet. Om du öppnade ett **plandokument**
-renderas samma graf skrivskyddat – plandokument är skrivna av agenter; du
-granskar, uppskattar och godkänner eller avvisar dem, och ett godkänt dokument
-visar körningsstatus per nod i realtid från orkestreringen det kompilerades
-till.
+Ett **plandokument** öppnas skrivskyddat, med de förtydligande frågor som agenten ställde och svaren den fick ovanför grafen. Du granskar, uppskattar och godkänner eller avvisar det, och ett godkänt dokument visar varje steg med dess aktuella tillstånd.
 
 ## Redigera DAG:en
 
-Redigeringar är möjliga på en **orkestrering** medan den är `proposed`. Alla
-redigeringar på duken sker via tangentbordet:
+Du kan redigera en **orkestrering** medan den är föreslagen. Duken styrs med tangentbordet:
 
-1. Klicka på duken och flytta sedan markeringen med **piltangenterna**.
-2. Tryck **n** för att lägga till ett steg. Det visas markerat som "Nytt steg";
-   byt namn på det i inspektören till höger.
-3. Tryck **e** på steget som måste köras först och klicka sedan på det beroende
-   steget (eller markera det och tryck **Enter**) för att koppla ett beroende.
-   Tryck **Esc** för att avbryta en väntande koppling.
-4. Tryck **x** för att kapa det markerade stegets nyaste beroende, eller växla
-   exakta beroenden i inspektörens beroendeeditor.
-5. Tryck **Delete** för att ta bort det markerade steget; referenser till det
-   tas bort från de återstående stegens beroenden.
+1. Tryck på **n** för att lägga till ett steg. Det visas markerat som "Nytt steg"; byt namn på det i inspektören till höger.
+2. Tryck på **e** på steget som måste köras först, klicka sedan på det beroende steget (eller markera det och tryck på **Enter**) för att koppla ett beroende.
+3. Tryck på **x** för att kapa det markerade stegets nyaste beroende, eller växla exakta beroenden i inspektörens beroendeeditor.
+4. Tryck på **Ta bort** för att ta bort det markerade steget.
 
-I inspektören kan du också redigera stegets beskrivning, roll och
-utdataschema. Redigeringar sparas automatiskt som en ny revision efter en kort
-paus; ett valideringsfel (som visas i godkännandefältet) blockerar sparandet
-tills du åtgärdar det.
+I inspektören kan du också redigera stegets beskrivning, roll och utdataschema. Redigeringar sparas som en ny revision efter en kort paus; ett valideringsfel, som visas i godkännandefältet, blockerar sparandet tills du åtgärdar det.
 
-Endast arbetssteg kan redigeras. Strukturella noder – forskning, diskussion och
-syntes – är skrivskyddade, och detsamma gäller alla steg vars arbete redan har
-körts (det markeras "Redan körd", eftersom en redigering skulle förgrena
-planen).
+Steg för forskning, diskussion och syntes är skrivskyddade, liksom varje steg vars arbete redan har körts.
 
-Sparandet använder optimistisk samtidighetskontroll mot den revision du utgick
-från. Om orkestreraren omplanerar under dig avvisas din sparade version med
-"planen har gått vidare" i stället för att slås samman eller tyst skrivas över;
-läs om den aktuella revisionen och gör om redigeringen. Agentinitierade
-omplaneringar begränsas dessutom till en varannan minut, så det här förblir
-ovanligt.
-
-:::note
-Duken har ingen dra-och-släpp-flytt: layouten beräknas från
-beroendestrukturen, så att "flytta" ett steg innebär att koppla om dess
-beroenden.
-:::
+Om orkestreraren reviderade planen medan du redigerade nekas ditt sparande med "Planen har gått vidare". Öppna den aktuella revisionen igen och gör om din redigering.
 
 ## Läs uppskattningar av kostnad, tid och risk
 
 Tryck på **Uppskatta** i godkännandefältet.
 
-- Varje steg på duken får en bricka med ett kostnadsintervall och
-  urvalsstorleken bakom det, eller "Ingen historik ännu" när stegets roll
-  aldrig har körts. Markera ett steg för alla detaljer i inspektören:
-  kostnadsintervall med urvalsstorlek, ett varaktighetsintervall och en
-  spridningsradie (filer och symboler) härledd från stegets härkomst – eller
-  "okänd" när steget inte har någon härkomst.
-- Godkännandefältet visar planens totalsumma: ett övergripande
-  kostnadsintervall, ett varaktighetsintervall för den kritiska vägen
-  (parallella grenar överlappar, så det är inte summan) och budgettaket när
-  planen anger ett.
-- Om bara vissa steg har historik markeras summan som **delvis** och omfattar
-  bara de steg som går att uppskatta. Om uppskattningens övre gräns överstiger
-  budgettaket blir summan röd med en varning om att budgeten överskrids.
+- Varje steg får en bricka med ett kostnadsintervall och antalet tidigare körningar bakom det, eller "Ingen historik ännu" när stegets roll aldrig har körts. Markera ett steg för dess varaktighetsintervall och spridningsradie (filerna och symbolerna det berör), eller "okänd" när steget inte anger några.
 
-Uppskattningar är ärliga eller saknas helt: ett steg vars roll inte har någon
-historik över slutförda körningar rapporterar urvalsstorleken noll utan några
-intervall alls och visas som okänt i stället för att gissas fram. Behandla
-"Ingen historik ännu" som "ingen vet", inte som "billigt".
-
-Budgettaket är en visuell jämförelse mot den här uppskattningen. Ingenting
-upprätthåller det när planen väl körs – se
-[Hantera kostnader](/sv-SE/handbok/how-to-guider/hantera-kostnader/) för
-kontroller som faktiskt stoppar utgifter.
+Behandla "Ingen historik ännu" som att ingen vet, inte som billigt. Budgeten håller också körningen när den väl kör; se [Orkestrering](/sv-SE/handbok/koncept/orkestrering/#budgeten-håller-körningen).
 
 ## Diffa en revision mot ett tidigare förslag
 
-Varje redigering och varje omplanering av orkestreraren läggs till i en
-revisionstidslinje som bara växer, och som visas i panelen **Versioner** till
-vänster i en orkestreringsplan.
+Varje redigering och varje revision av orkestreraren läggs till i panelen **Versioner** till vänster på en orkestreringsplan.
 
-1. Klicka på en revision för att diffa den mot det aktuella förslaget. Utan
-   markering diffar panelen den föregående revisionen mot den aktuella.
-2. Läs diffen i panelens nedre halva: steg som lagts till, tagits bort eller
-   ändrats mellan de två revisionerna.
-3. Om planen fortfarande är `proposed` klickar du på spolningsikonen på en
-   revision för att gå tillbaka till den. En spolning tillbaka sparar det
-   förslaget som en **ny** revision – ingenting går förlorat.
-
-`propose_orchestration` och redigeraren avvisar båda ändringar när planen inte
-längre är `proposed`, så en pågående körning plockar inte upp en omplanering
-mitt i körningen.
+1. Klicka på en revision för att jämföra den med det aktuella förslaget.
+2. Om planen fortfarande är föreslagen klickar du på spolningsikonen på en revision för att gå tillbaka till den.
 
 ## Godkänn, avvisa eller utöka en plan
 
-I appen är en föreslagen plan ett enda beslut som fattas i sin helhet:
-**Godkänn plan** eller **Avvisa** i godkännandefältet. **Godkänn plan**
-godkänner alltid varje steg – det finns inget sätt att först välja en
-delmängd. Godkännandet blockeras medan förslaget har valideringsfel, som visas
-bredvid knapparna.
-
-Att godkänna är förbehållet en operatör. Det finns inget MCP-verktyg för det, så en agent kan föreslå och revidera en plan men aldrig godkänna en. Att godkänna en plan, spara en revision, **Godkänn valda** och **Fortsätt nod** kräver skrivåtkomst till ytans repositorier.
+**Godkänn plan** i godkännandefältet godkänner varje steg; **Avvisa** kasserar planen. Att godkänna, spara en revision, **Godkänn valda** och **Fortsätt nod** kräver skrivåtkomst till ytans arkiv.
 
 När en orkestrering körs ändras fältet:
 
 - Om ett steg stannade för att fråga mitt i körningen markerar du det och
   trycker på **Fortsätt nod** för att återuppta det.
-- Tryck på **Godkänn valda** för att utöka ett _delvis_ godkännande till det
-  markerade steget plus allt det transitivt beror på (ett steg kan aldrig
-  godkännas utan sina beroenden). Kontrollen finns i körningsfältet för varje
-  orkestrering; den har ingen verkan när planen godkändes i sin helhet.
-- Tryck på **Avbryt körning** för att stoppa hela orkestreringen. Alla med åtkomst till ytan kan det.
+- Tryck på **Avbryt körning** för att stoppa hela orkestreringen.
 
-**Fortsätt nod** och **Godkänn valda** tillhör den person som körningen agerar för (en administratör för arbetsytan när den agerar för ingen).
+**Fortsätt nod** och **Godkänn valda** tillhör den person som körningen agerar för (en administratör för arbetsytan när den agerar för ingen). Ett plandokument som körs erbjuder bara **Avbryt körning**.
 
-Steg utanför en delvis godkänd mängd renderas som uppskjutna och körs inte
-förrän du utökar mängden.
-
-:::note[Delvisa godkännanden kan inte uppstå i appen]
-Ett delvis godkännande finns bara när något anropade `orchestration.approve`
-över RPC med en uttrycklig lista i `approved_node_keys`. **Godkänn plan** i
-appen godkänner alltid varje steg. Plandokument godkänns alltid i sin helhet,
-så ett körande dokument erbjuder bara **Avbryt körning**.
-:::
+I telefonen listar **Planer** arbetsytans plandokument. Där kan du godkänna en hel plan, eller bara de steg du väljer (**Godkänn valda och kör**), och godkänna fler steg senare (**Godkänn ytterligare steg**).
 
 ## Kör en playbook med parametrar
 
-En playbook är en sparad planmall med typade platshållare av formen
-`{{param}}` i sitt mål, sina stegtitlar, beskrivningar och prompter.
-Ersättningen är litteral – det finns inget uttrycksspråk; behöver du logik
-använder du en [pipeline](/sv-SE/handbok/how-to-guider/skapa-pipeline/) i
-stället.
+En playbook är en sparad planmall med `{{param}}`-platshållare i sitt mål, sina stegtitlar, beskrivningar och prompter.
 
-1. I navets avsnitt **Playbooks** trycker du på **Kör** på playbooken (eller
-   öppnar ⌘K-paletten och väljer playbooken där).
-2. Fyll i parametrarna. Uppräkningsparametrar renderas som
-   rullgardinsmenyer; repo- och agentparametrar tar en repo- eller
-   agentreferens; valfria parametrar faller tillbaka på sitt standardvärde.
-3. Välj det **ankarsärende** som planen föreslås mot och bekräfta sedan.
+1. I navets avsnitt **Playbooks** trycker du på **Kör** på playbooken (eller väljer playbooken i ⌘K-paletten).
+2. Fyll i parametrarna.
+3. Välj **Ankarärende** som planen föreslås mot och tryck sedan på **Föreslå plan**.
 
-Att köra en playbook **föreslår** bara en plan – den instansierade
-orkestreringen öppnas i Plan Studio som `proposed` och ingenting körs förrän
-du godkänner den där. För att ta bort en playbook trycker du på
-papperskorgsikonen på dess kort.
+Att köra en playbook **föreslår** bara en plan: den öppnas i Plan Studio som föreslagen, och ingenting körs förrän du godkänner den.
 
-Agenter skapar och kör playbooks med MCP-verktygen `create_playbook` och
-`run_playbook`; se [MCP-verktygsreferensen](/sv-SE/handbok/referens/mcp-verktyg/).
+Agenter skapar och kör playbooks med verktygen `create_playbook` och `run_playbook`; se [MCP-verktygsreferensen](/sv-SE/handbok/referens/mcp-verktyg/).
 
 ## Relaterade guider
 
 - [Använd planläge](/sv-SE/handbok/how-to-guider/planlage/): hur en agent tar fram ett plandokument med `submit_plan`
 - [Kör en orkestrering](/sv-SE/handbok/how-to-guider/kor-orkestrering/): livscykeln med ett enda godkännande sett från samtalet
-- [Skapa en pipelinemall](/sv-SE/handbok/how-to-guider/skapa-pipeline/): när du behöver logik som en playbook inte kan uttrycka
+- [Skapa en pipeline](/sv-SE/handbok/how-to-guider/skapa-pipeline/): när du behöver logik som en playbook inte kan uttrycka
 - [Övervaka pipelinekörningar](/sv-SE/handbok/how-to-guider/overvaka-pipelines/): motorvyn över en godkänd plan
 
 ## Relaterade koncept

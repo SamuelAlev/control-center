@@ -2,7 +2,7 @@
 title: Az első ügynök elindítása
 description: Hozzon létre egy ügynököt, adjon neki egy teret és egy feladatot, és kövesse élőben, ahogy a futás visszaérkezik.
 slug: hu-HU/kezikonyv/oktatoanyagok/elso-ugynok
-sourceHash: 626b1415789c11d385e7a32cac000ea3e8ca7278
+sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
 ---
 
 ## Mit fog felépíteni
@@ -11,25 +11,20 @@ Az oktatóanyag végére a következőkkel rendelkezik:
 
 - Egy ügynök, amelyet Ön hozott létre és konfigurált
 - Egy tér, ahol Ön és az az ügynök beszélget
-- Egy befejezett futás, commitolt munkával egy elszigetelt worktree-ben és egy sorral az ügynök futásnaplójában
+- Egy befejezett futás, az ügynök munkája egy elszigetelt worktree-ben, és egy sor az ügynök futásnaplójában
 
 Előfeltétel: [Az első munkaterületed](/hu-HU/kezikonyv/oktatoanyagok/elso-munkaterulet/) elvégzése, így ebben a munkaterületben van regisztrált repó és legalább egy csatlakoztatott modellszolgáltató.
 
 ## 1. lépés: Ügynök létrehozása
 
 1. Nyissa meg a **Beállítások → Munkaterület → Ügynökök** pontot
-2. Kattintson az **Új** elemre. Azonnal létrejön egy „Névtelen ügynök” nevű ügynök, és ki lesz jelölve a névsorban — nincs létrehozási párbeszédablak, és semmit sem kell megerősíteni. Helyben konfigurálja.
+2. Kattintson az **Új** elemre. Létrejön egy „Névtelen ügynök” nevű ügynök, amely ki lesz jelölve a névsorban; helyben konfigurálja.
 3. A **Beállítások** lapon adja meg a következőket:
    - **Név**: valami rövid és könnyen megjegyezhető, például `alice`. Ezt írja be a `@` után.
    - **Cím**: mit csinál, például „Backend-fejlesztő”
-   - **Adapter**: `Control Center (built-in)`. Szándékosan ezt válassza — csak a beépített harness vezérelhető futás közben, és állítható meg egy körhatáron, ráadásul a szerverkiszolgálón nem kell CLI-t telepíteni.
+- **Adapter**: `Control Center (built-in)`
    - **Modell**: válasszon a csatlakoztatott szolgáltató által kínált listából
-   - **Készségek**: csatoljon olyat, amelyik illik, például `testing` vagy `architecture`
 4. Nyomja meg a **Módosítások mentése** gombot
-
-:::note[Az adapter nélküli ügynök a beépített cikluson fut]
-Ha az Adapter mező nincs kitöltve, az indítás a **Control Center (built-in)** értékre esik vissza — ez a szerveren belüli ügynökciklus, így a kiszolgálón nincs mit telepíteni. Még mindig szüksége van egy modellre: ha nincs beállítva, az Anthropic alapértelmezett modelljét kéri; ez akkor működik, ha csatlakoztatott egy Anthropic-fiókot, ellenkező esetben pedig meghiúsul a következő hibával: `No credential for provider "anthropic"`. Mindenesetre állítsa be mindkettőt kifejezetten, különben egy Ön által nem választott modellen fog futni.
-:::
 
 **Ellenőrzési pont.** A névsor sorában az ügynök neve és egy üreges állapotgyűrű látható.
 
@@ -38,57 +33,33 @@ Ha az Adapter mező nincs kitöltve, az indítás a **Control Center (built-in)*
 1. Az oldalsávon keresse meg a **Terek** szakaszt, és kattintson a **+** gombra
 2. Adjon nevet a térnek
 3. Az **Ügynökök hozzáadása** alatt válassza ki az imént létrehozott ügynököt
-4. Ha a munkaterületen vannak repók, válassza ki, melyeken dolgozzon ez a tér
+4. A **Bevonandó tárolók** alatt hagyja kijelölve a regisztrált tárolót
 5. Kattintson a **Létrehozás** elemre
 
-A tér megnyílik. A háttérben a Control Center létrehoz a kijelölt repókból egy copy-on-write worktree-t ehhez a beszélgetéshez, saját ágon. A forrás-checkoutja soha nem módosul.
+A tér megnyílik. A Control Center a tárolóról másolatot készít ehhez a térhez, saját ágon. Az Ön checkoutja soha nem módosul.
 
 ## 3. lépés: Feladat küldése
 
-Írjon be egy konkrét, kis feladatot a regisztrált repóval kapcsolatban. A legjobban az ellenőrizhető eredményű feladat működik — adjon hozzá egy tesztet, javítson egy lintet, nevezzen át egy szimbólumot.
+Írjon be egy konkrét, kis feladatot a regisztrált tárolóhoz. Ellenőrizhető eredménnyel rendelkező feladat működik a legjobban: tesztet adni, lintet javítani, szimbólumot átnevezni.
 
-Nyomja meg az Entert. Nem kell `@`-említéssel megjelölnie senkit: ha egyetlen ügynök van a térben, egy egyszerű üzenet felébreszti. Több ügynököt tartalmazó térben a `@name` választ ki egyet.
+Nyomja meg az Entert. Egyetlen ügynök esetén a térben egy egyszerű üzenet felébreszti; nem kell `@`-említéssel megjelölnie.
 
-A Control Center összeállítja a promptot az ügynök utasításaiból, personájából, készségeiből és a tér kontextusából, majd elindítja a futást.
-
-**Ellenőrzési pont.** Az üzenetszerkesztő küldés gombja leállítás gombbá alakul — egy ügynök dolgozik ebben a beszélgetésben —, és elkezd megérkezni a szöveg.
+**Ellenőrzési pont.** Az üzenetszerkesztő küldés gombja leállítás gombbá alakul, és megkezdődik az ügynök válaszának érkezése.
 
 ## 4. lépés: Nézze, ahogy dolgozik
 
-A beszélgetés megjeleníti a futást, ahogy az megtörténik:
+A beszélgetés a futást annak közben mutatja: az ügynök gondolatmenetét, minden eszközhívást (fájlolvasások és -írások, keresések, shell-parancsok) az eredményével együtt, valamint az összefoglalóját.
 
-- **Gondolkodás**, soron belül megjelenítve, ahogy az ügynök gondolkodik
-- **Eszközhívások**: fájlolvasások és -írások, keresések, shell-parancsok, mindegyik a saját eredményével
-- **Szöveg**: összefoglalók, magyarázatok és az Önnek szánt kérdések
-
-Ha az ügynök kérdez valamit, válaszoljon a beszélgetésben, és az ügynök folytatja.
-
-Egy futás saját mérőszámaihoz, valamint a szüneteltetés, folytatás és leállítás vezérlőihez keresse meg a futó ügynököt a tér **Általános** paneljének **Ügynökök** szakaszában, és válassza a **Tevékenység megnyitása** lehetőséget.
-
-A tevékenységpanelben az állapotjelvény **Fut**, majd a futás befejezésekor **Sikeres** értéket mutat. Az elakadó vagy ciklikusan ismétlődő futás **Blokkolva**; a hibát adó futás **Sikertelen**. Az ügynökjegyzékben a névsor gyűrűje üreges az első futás előtt, és tömör, amint az ügynök ismét tétlen.
-
-Mi korlátozza a futást: a saját copy-on-write worktree-je, az indításkor a számára közvetített és a megszüntetéskor visszavont hitelesítő adatok, a megtisztított környezet, a módja által engedélyezett eszközfelület és a műveletkorlátok. Az olyan hatások, mint egy ág pusholása vagy egy pull request megnyitása, külön kapuk mögött vannak — lásd: [Korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/).
+Ha az ügynök kérdez Öntől valamit, válaszoljon a beszélgetésben, és az ügynök tovább dolgozik.
 
 ## 5. lépés: Az eredmény ellenőrzése
 
 1. Nyissa meg a **Beállítások → Munkaterület → Ügynökök** pontot, és válassza ki az ügynökét
 2. Nyissa meg a **Naplók** lapot
 
-**Ellenőrzési pont.** Egy futássor, amely az állapotát, időtartamát, kezdési és befejezési idejét, valamint az általa használt adaptert mutatja.
+**Ellenőrzési pont.** Egy futássor, amely az állapotát, időtartamát, kezdési és befejezési idejét, valamint az általa használt adaptert mutatja. A névsor gyűrűje mostantól tömör.
 
-Az ügynök módosításai a beszélgetés ágán, annak worktree-jében kerülnek commitba. Mivel Ön kérte a futtatást, a commitok az Önéi: Ön a szerző és a committer, a forge által ellenőrzött címmel (a GitHubba való bejelentkezése GitHub noreply-címével), a `Co-Authored-By:` trailer pedig a Control Centert tünteti fel, hacsak ezt ki nem kapcsolta. Ha nincs bejelentkezve a forge-ra, a commitokat a Control Center botja készíti, és a futtatás jegyzetei ezt elmondják.
-
-## Pull request beszerzése
-
-Semmi sem nyit pull requestet magától. Ha szeretne egyet, kérje ugyanabban a beszélgetésben:
-
-> Pusholja fel ezt az ágat, és nyisson pull requestet az alapértelmezett ág ellen.
-
-A pusholás (`gitPush`) és a PR létrehozása (`prCreate`) alapértelmezés szerint az Ön jóváhagyását kéri, így mindegyik előtt számítson egy megerősítésre. Ha a kérés felbukkanásakor nincs csatlakoztatva jóváhagyó, a művelet megtagadásra kerül ahelyett, hogy engedélyeznék — a korlátok zárt állapotba esnek.
-
-A PR azon GitHub-identitás alatt nyílik meg, amelynek a tokenjét a futás használta — az Öné, ha személyes tokent tárolt —, nem az ügynök neve alatt. Az ügynök szerzősége a commitokon látszik.
-
-Ön is megnyithatja: a tér **Verziókezelés** paneljén van egy **Pull request létrehozása** gomb, amely átviszi a beszélgetés ágát a szerkesztőképernyőre, a **Pull requestek → Új PR** pedig ugyanezt a képernyőt nyitja meg üresen. Itt folytatódik a következő oktatóanyag.
+Ha ezt a munkát pull requestként szeretné, kérje meg az ügynököt ugyanabban a beszélgetésben, hogy nyisson egyet. A push előtt és a pull request megnyitása előtt is jóváhagyását kéri.
 
 ## Összefoglaló
 

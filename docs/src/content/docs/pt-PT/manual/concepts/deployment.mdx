@@ -2,281 +2,62 @@
 title: Implementação e clientes
 description: Como a arquitetura de cliente leve do Control Center separa um servidor headless dos seus clientes de computador, web e telemóvel.
 slug: pt-PT/manual/conceitos/implementacao
-sourceHash: 11de961add7554abea134e7576ae894f3b991c1a
+sourceHash: 3ef90227755aa403f788b44e445e7a61d9eb29bd
 ---
 
-O Control Center não é um único programa. É uma **arquitetura de cliente leve**:
-um servidor headless que é dono dos seus dados e um conjunto de clientes que
-apresentam uma interface sobre uma única ligação RPC a esse servidor. Compreender
-esta separação explica porque é que algumas coisas correm onde correm e o que cada
-cliente consegue e não consegue alcançar.
-
-## O servidor é dono dos dados
-
-Um processo chamado **`cc_server`** detém as bases de dados — uma pequena `global.db`
-para o estado de todo o servidor mais um ficheiro SQLite por
-[espaço de trabalho](/pt-PT/manual/conceitos/espacos-de-trabalho/), aberto de forma
-preguiçosa — e executa o trabalho de longa duração: motores de pipelines,
-reconciliadores, a superfície de ferramentas MCP e o ouvinte de orquestração. Tudo
-o que precisa de sobreviver a uma janela, ou que dois clientes devem ver de forma
-idêntica, vive aí.
-
-Nenhum cliente abre um ficheiro de base de dados por si. Em vez disso, cada cliente
-detém um **`RemoteRpcClient`** e emite operações de repo e subscrições através dele.
-As sessões diretas e as intermediadas exigem ambas um handshake Noise assinado: a
-chave pré-partilhada do dispositivo emparelhado autentica o intercâmbio, enquanto
-chaves de tráfego novas cifram cada sessão. **Uma sessão não está
-vinculada a um espaço de trabalho.** O distribuidor é sem estado: cada chamada com
-âmbito de espaço de trabalho transporta o seu próprio `workspace_id` nos argumentos,
-e uma chamada que o omita é recusada.
-
-Isso é deliberado e é o que permite que dois clientes no mesmo servidor fiquem em
-espaços de trabalho diferentes sem um “espaço de trabalho atual” detido pelo servidor
-sobre o qual possam discordar. O isolamento é imposto por chamada, em quatro passos:
-
-1. A operação declara se tem âmbito de espaço de trabalho; se tiver e não chegar
-   nenhum `workspace_id`, a chamada é rejeitada.
-2. O id indicado tem de ser um espaço de trabalho **registado**, verificado antes de
-   algo abrir uma base de dados — caso contrário, um id desconhecido materializaria
-   um `workspace.db` fantasma vazio em cada pedido. Uma falha é um não-encontrado.
-3. O `WorkspaceRole` de quem chama tem de cumprir o mínimo da operação, derivado do
-   seu tipo: ler exige convidado, alterar exige membro, destruir exige administrador.
-4. Uma operação que expõe conteúdo de repo exige ainda uma concessão por repo ao
-   nível que declara — `none` / `read` / `review` / `write` — para que a pertença a um
-   espaço de trabalho nunca ultrapasse silenciosamente os privilégios da forge.
-
-A frase que importa: **ter uma chave de emparelhamento não é a fronteira de acesso;
-ser membro é.**
-
-## Porque dividir desta forma
-
-Três pressões empurraram no sentido de um servidor:
-
-1. **Uma única fonte de verdade.** Um computador de secretária e um telemóvel, ou um
-   portátil e um computador de secretária, devem ver o mesmo estado da frota. Se cada
-   um tivesse a sua própria base de dados, iriam divergir. Um único servidor significa
-   que todos os clientes leem os mesmos dados em tempo real.
-2. **A web não se pode servir sozinha.** Um navegador não consegue lançar um
-   subprocesso nem abrir um ficheiro local, por isso uma build web nunca pode ser
-   dona da base de dados nem executar um agente. Tem de falar com um servidor que o
-   faça. Em vez de construir um segundo caminho de dados exclusivamente web, o
-   computador foi trazido para o mesmo caminho.
-3. **Operação headless.** Um servidor que pode executar numa máquina pequena —
-   acessível a partir de um telemóvel no comboio ou de um navegador em qualquer
-   lugar — é mais útil do que uma GUI que tem de manter aberta.
-
-O compromisso é que o servidor passa a ser uma dependência: se não estiver a correr,
-nada funciona. A resposta predefinida do computador para isso é **lançar um por conta
-própria**.
+O Control Center é um servidor sem interface, `cc_server`, mais os clientes que o apresentam. Onde o servidor corre decide onde estão os seus dados, onde os agentes executam e quem o pode alcançar. Os clientes mudam apenas a forma como o vê.
 
 ## Os clientes
 
-Cinco clientes chegam ao servidor, cada um com uma forma e um perfil de confiança
-diferentes.
+| Cliente | O que é | Executa um servidor? |
+| --- | --- | --- |
+| **Aplicação para computador** (macOS, Windows, Linux) | A aplicação completa | Opcionalmente: pode iniciar e supervisionar um no mesmo computador |
+| **Aplicação web** ([app.usectrl.dev](https://app.usectrl.dev), ou auto-alojada) | A mesma aplicação num navegador | Não: liga-se sempre a um servidor que executa |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/), ou auto-alojado) | A aplicação para telemóvel, uma aplicação web instalável | Não |
+| **Clientes MCP** | Editores, CLIs e outros agentes que usam as [ferramentas MCP](/pt-PT/manual/guias/servidor-mcp/) do servidor | Não |
+| **Trabalhadores de frota** (`cc_worker`) | Máquinas extra que executam os trabalhos que o servidor lhes atribui | Não |
 
-### Aplicação para computador
+As aplicações de computador e web mostram os mesmos ecrãs. Algumas coisas precisam de uma janela nativa ou dos dispositivos da própria máquina e continuam exclusivas da aplicação de computador: notificações e sons do sistema operativo, a pastilha flutuante do modo de foco, a descoberta de servidores na LAN, o leitor de artigos integrado (apenas macOS e Windows), e os extras de reunião em torno da captura (voltar a executar ou cancelar um resumo, gravar a partir de um evento do calendário). A aplicação web continua a gravar reuniões, a partir do seu microfone mais um separador ou ecrã partilhado com áudio.
 
-A aplicação Flutter para computador (macOS, Windows, Linux) é o cliente completo. No
-primeiro arranque, pergunta como deve ser executada e depois memoriza a escolha:
+A aplicação para telemóvel foi feita para agir em movimento: a caixa de entrada e as aprovações, conversas e execuções, tickets, revisão de pull requests, planos e objetivos. Não tem terminais, editores nem rigs. Ver [Usar o Control Center no telemóvel](/pt-PT/manual/guias/utilizar-telemovel/).
 
-- **Local**: lançar e supervisionar um `cc_server` nesta máquina — a configuração
-  predefinida, autónoma e de um único utilizador. O computador lança o servidor, que
-  é dono da base de dados sob a raiz de suporte da aplicação e fala com ele através de
-  loopback.
-- **Remoto**: ligar a um `cc_server` a correr noutro local através de um WebSocket
-  seguro. Os dados vivem nesse servidor; este computador é puramente um renderizador.
+## Formas de o executar
 
-Nos dois casos, o cliente RPC resultante substitui o fornecedor de dados da aplicação,
-pelo que toda a interface — cada ecrã, cada funcionalidade — lê e escreve através do
-servidor. O computador nunca toca diretamente no ficheiro de base de dados.
+**No seu computador.** Escolha **Executar nesta aplicação** no primeiro arranque. A aplicação de computador inicia o seu próprio `cc_server` e comunica com ele pelo loopback. O utilizador é o proprietário do servidor, os agentes executam na sua máquina, e o servidor para quando fecha a aplicação. Não há nada para configurar.
 
-### Cliente web
+**Numa máquina que fica ligada.** Execute `cc_server` num servidor, numa caixa doméstica ou numa VM na nuvem, como binário ou como contentor, e ligue-lhe computadores, navegadores e telemóveis. O trabalho continua com o portátil fechado, e uma equipa pode partilhá-lo. Os agentes executam nessa máquina, **Adicionar repositório** percorre as suas pastas, e uma CLI de agente externa, como o Claude Code, tem de estar instalada lá. Ver [Executar um servidor sem interface](/pt-PT/manual/guias/executar-servidor-headless/).
 
-A build web é a mesma aplicação Flutter compilada para correr num navegador, alojada
-em [app.usectrl.dev](https://app.usectrl.dev), por isso não há nada para instalar. Um
-navegador não consegue lançar um subprocesso, pelo que o cliente web é **sempre**
-remoto: liga-se a um `cc_server` através de uma sessão WebSocket cifrada e apresenta
-toda a interface de computador. Uma vez ligado, mostra os mesmos ecrãs sobre a mesma
-frota, porque usa o mesmo código sobre o mesmo RPC. As lacunas são o punhado de locais
-que precisam de uma capacidade nativa que um navegador não tem — a camada de qualidade
-da captura de reuniões abaixo é a principal, e as notificações do sistema operativo
-são outra.
+**Ambos.** Uma aplicação de computador pode manter uma lista de servidores e alternar entre eles no próprio local, em **Definições → Servidor → Ligação e status**.
 
-É por isso que “sem transferência” e “sem servidor” são afirmações diferentes. O
-cliente web elimina a instalação; não elimina o servidor. Aquilo a que se liga pode
-ser um `cc_server` no mesmo portátil — `ws://localhost:9030`, que não precisa de
-certificado porque os navegadores consideram o loopback fiável — ou um noutra máquina,
-que tem de estar acessível por `wss://` com um certificado em que o navegador confie.
-O `cc_server` recusa associar-se a um endereço que não seja de loopback sem TLS, por
-isso um servidor remoto implica ou o seu próprio certificado, ou um proxy que termine
-TLS, ou um túnel ou VPN que forneça um.
+A primeira pessoa a configurar um servidor é o seu [proprietário do servidor](/pt-PT/manual/conceitos/autorizacao/#o-proprietário-do-servidor): quem gere as definições ao nível da máquina. Numa máquina sem sandbox, só arrancam as execuções de agentes do proprietário, a menos que este desative o sandbox para todos.
 
-O próprio pacote está alojado separadamente do servidor com que fala. Um `cc_server`
-autónomo serve o ponto final RPC, a superfície MCP e os seus proxies, mas **não** um
-pacote web — o caminho de ficheiros estáticos existe no servidor, mas não está
-configurada nenhuma raiz web no binário autónomo, por isso não tem nada para servir em
-`/`. A imagem de contentor `cc-webapp` publicada é o que aloja o pacote e
-`scripts/build_web.sh` é o que o compila. Um servidor só aceita origens de navegador
-na sua lista `--allowed-origins`, que tem como predefinição
-`https://app.usectrl.dev`, por isso alojar o pacote por conta própria implica
-adicionar a sua origem.
+## Como chegar a um servidor
 
-Os conteúdos multimédia (avatares, imagens do feed, capturas de PR), os envios, as
-cópias de segurança e o HTTP/WebSocket do editor incorporado viajam pelo túnel de
-recursos cifrado, e não por rotas HTTP públicas legíveis; os caminhos assinados
-continuam a exigir autorização. O frontend do editor fidedigno corre na origem
-própria da aplicação web. O seu service worker encaminha os pedidos do editor pela
-sessão cifrada existente até ao `cc_server`, que detém os ficheiros e o backend
-code-server. O navegador precisa de HTTPS ou de um contexto de loopback seguro
-para os service workers. Os clientes nativos usam uma fachada de loopback com
-âmbito de capacidade.
+Um navegador trata `localhost` como fidedigno, por isso a aplicação web chega a um servidor na mesma máquina em `ws://localhost:9030`, sem certificado. Um servidor noutra máquina tem de ser alcançável por `wss://`, com um certificado em que o cliente confie: um certificado próprio, um emitido por um proxy inverso ou um de um túnel ou VPN. O `cc_server` recusa escutar para lá do loopback sem um destes. Um telemóvel que não consegue alcançar o servidor diretamente passa por um relé que encaminha tráfego cifrado que não consegue ler.
 
-Só o [proprietário do servidor](/pt-PT/manual/conceitos/autorizacao/#o-proprietário-do-servidor) pode abrir o editor code-server incorporado: ele corre no servidor como o próprio utilizador do servidor. Uma sessão pertence ao dispositivo e à pessoa que a abriu. Abre com a confiança do espaço de trabalho do VS Code ativada, por isso o VS Code pergunta antes de confiar numa pasta, e com as tarefas automáticas desligadas. Os restantes mantêm o editor de ficheiro único e as vistas de ficheiros incorporadas.
-
-### Companheiro para telemóvel (cc_remote)
-
-A aplicação **Remote** é um cliente separado e mais leve — uma PWA Flutter para web em
-[remote.usectrl.dev](https://remote.usectrl.dev/). Deliberadamente **não** é a
-aplicação completa. Liga-se diretamente quando possível ou através de um relay
-intermediado; ambos os caminhos exigem cifragem ponto a ponto. Fala uma fatia
-predominantemente de leitura da superfície de ferramentas: ler tickets, mensagens e as
-notícias; enviar uma resposta ou atualizar um ticket.
-
-Um telemóvel é um **principal com menos privilégios** do que um agente local. Uma
-política de ferramentas de negação por predefinição, uma capacidade de sessão que
-exclui operações privilegiadas (o emparelhamento, por exemplo) de um cliente
-companheiro, as verificações de função e de concessão por repo por chamada acima
-referidas e a limitação de taxa impedem que um emparelhamento aprovado (ou divulgado)
-se torne controlo remoto total. A cifragem do transporte não concede permissões. Ver
-[Controlo remoto e telemóvel](/pt-PT/manual/conceitos/controlo-remoto/) para o modelo
-de segurança completo.
-
-### Clientes MCP
-
-Ferramentas externas — editores, outros agentes, CLIs — que falam o Model Context
-Protocol ligam-se à superfície MCP do servidor e consomem o registo de ferramentas
-tipadas. Este é o caminho de integração programática; não é uma GUI. Ver
-[Usar o servidor MCP](/pt-PT/manual/guias/servidor-mcp/) e
-[Ferramentas MCP](/pt-PT/manual/referencia/ferramentas-mcp/).
-
-### Executores da frota (cc_worker)
-
-Um **`cc_worker`** é um binário headless de Dart puro que emparelha com um `cc_server`,
-declara as capacidades do seu anfitrião e recolhe trabalhos em lease para executar.
-Transmite eventos de processo de volta pela mesma RPC e não detém **nenhum estado
-duradouro**: sem base de dados, sem autenticação, sem aprovações, sem orçamentos —
-isso nunca sai do `cc_server`. Um worker é um braço, não um segundo cérebro. Um
-servidor autoritativo, N braços burros; não há consenso nem tráfego entre workers.
-
-A execução em lease ainda é canalização de leases. `agentRun` é o único tipo que
-executa um comando real (`CC_JOB_COMMAND`, ou um prompt ecoado se nenhum tiver sido
-fornecido). `pipelineStep`, `codeIndex`, `goldenRender`, `benchmark` e `evalBatch`
-testam atualmente com `git --version` / `rev-parse HEAD` para que o caminho de
-streaming seja exercitado sem fingir que esses trabalhos correram.
-
-O que anuncia é o sistema operativo, a arquitetura de CPU, o número de núcleos, a RAM,
-se um Flutter SDK está acessível e que backends de sandbox o anfitrião tem (nenhum no
-Windows). Um worker dedicado anuncia também sempre `alwaysOn` e `acceptsParallel`, que
-são os critérios em função dos quais o escalonador pin → prefer → spill faz a
-colocação. Não há qualquer sondagem de GPU nem de ML.
-
-Um computador que funcione sozinho não dá por nada disto, porque o despacho normal não
-passa pela frota de todo. _Existe_ um worker implícito no próprio processo registado
-para o anfitrião do servidor, mas é apenas uma costura de registo sem runners ligados
-a ela — um trabalho colocado no worker local falha em vez de ser executado. Hoje, só
-um `cc_worker` real executa trabalhos em lease.
+Seja qual for o caminho, a sessão de cada cliente é cifrada de ponta a ponta com o servidor. Um cliente autentica-se com a credencial de dispositivo que recebeu quando foi emparelhado ou quando resgatou um convite, e memoriza a impressão digital da identidade do servidor; se essa identidade mudar mais tarde, o cliente recusa ligar-se. Ter uma credencial de dispositivo não é acesso a um espaço de trabalho: o acesso depende da pertença. Ver [Controlo remoto e telemóvel](/pt-PT/manual/conceitos/controlo-remoto/).
 
 ## O que corre onde
 
-| Aspeto                                         | Servidor (`cc_server`)     | Executor da frota (`cc_worker`) | Cliente de computador | Cliente web / telemóvel          |
-| ---------------------------------------------- | -------------------------- | ------------------------------- | --------------------- | -------------------------------- |
-| Bases de dados (Drift/SQLite)                  | é dono delas               | —                               | —                     | —                                |
-| Autenticação, aprovações, orçamentos, identidade | é dono disso             | —                               | —                     | —                                |
-| Pipelines, reconciliadores, ouvinte de orquestração | executa               | —                               | —                     | —                                |
-| Superfície de ferramentas MCP                  | serve-a                    | —                               | —                     | —                                |
-| Execução de agentes                            | executa-a (ou passa-a por lease) | executa trabalhos em lease | —                     | —                                |
-| Apresentação da interface                      | —                          | —                               | completa              | completa (web) / sobretudo de leitura (telemóvel) |
-| Captura de reuniões (microfone + áudio da reunião) | —                      | —                               | captura nativa        | só na web, através do áudio da partilha de ecrã |
-| Inícios de sessão de fornecedores (GitHub, Google, Linear) | executa-os e guarda-os | —                               | —                     | —                                |
+| Aspeto                                         | Servidor (`cc_server`)     | Executor da frota (`cc_worker`) | Clientes                               |
+| ---------------------------------------------- | -------------------------- | -------------------------- | -------------------------------------- |
+| Bases de dados, ficheiros e cópias de segurança | é dono delas               | —                          | —                                      |
+| Pessoas, funções, aprovações e orçamentos      | é dono delas               | —                          | —                                      |
+| Agentes, pipelines e agendamentos | executa-os | executa trabalhos em lease | — |
+| Inícios de sessão em fornecedores (GitHub, Google, Linear) | executa-os e guarda-os | — | abre o navegador |
+| Captura de reuniões (microfone e áudio da reunião) | transcreve e resume | — | grava |
 
-Os dois níveis não aplicam a mesma sandbox. O `cc_server` envolve as execuções que ele
-próprio realiza na sandbox do sistema operativo do anfitrião, onde existe um backend —
-Seatbelt no macOS, bubblewrap no Linux e no WSL2. No Windows, ou sem `bwrap` e `socat`, arranca apenas as execuções pelas quais o proprietário do servidor é responsável e recusa as dos restantes, a menos que o proprietário o tenha iniciado com `--sandbox off`, o que executa os agentes de todos os membros sem confinamento. **O `cc_worker` não aplica sandbox nenhuma.**
-Anuncia uma capacidade `sandbox` para que o servidor possa colocar trabalhos por
-plataforma, mas nada no worker aplica uma: um trabalho em lease é lançado diretamente,
-limitado pelo ambiente do lease e pela worktree que lhe foi atribuída. Entregar
-trabalho por lease desloca, por isso, a execução para fora da sandbox, mesmo num
-anfitrião que tenha uma. Ver
-[Sandbox e segurança](/pt-PT/manual/conceitos/sandbox-e-seguranca/) para saber o que
-limita uma execução em cada caso.
-
-Os inícios de sessão de fornecedores são concluídos no servidor, através das
-aplicações próprias dele ou do
-[Control Center Connect](/pt-PT/manual/referencia/connect/), um serviço
-opcional que executa o OAuth do fornecedor para servidores sem aplicações
-próprias. O Connect devolve uma credencial que só este servidor consegue usar e
-nunca vê o conteúdo dos repositórios. Os clientes limitam-se a abrir o
-navegador e, num início de sessão através do Connect, a devolver o código que
-ele mostra.
-
-A captura de reuniões acontece num cliente porque precisa de um microfone e do áudio
-da reunião — um servidor guardado num armário não consegue gravar a sua chamada. A
-gravação é depois resumida pelo pipeline do servidor e as notas são guardadas onde
-todos os clientes as possam ler.
-
-O cliente web também grava, algo que a forma da tabela pode obscurecer: capta o
-microfone mais uma faixa de áudio de partilha de ecrã no navegador e transmite PCM a
-16 kHz para o servidor. _Exige_ essa faixa de áudio, por isso falha explicitamente
-onde o navegador não a forneça. O que é genuinamente exclusivo do computador é a
-camada de qualidade em torno da captura — cancelamento de eco ao nível do sinal através
-do processador nativo, o medidor de nível de entrada e o aviso de microfone inativo,
-voltar a executar um resumo, cancelar o processamento e a ação de gravar e vincular do
-calendário.
-
-## Emparelhamento e confiança
-
-Cada cliente usa uma **chave pré-partilhada** fornecida uma única vez para autenticar
-o seu handshake Noise assinado com o `cc_server`, incluindo por loopback e pelo relay:
-
-- O computador em modo local gera uma chave nova em cada arranque e entrega-a ao
-  servidor lançado através do ambiente, para que nada secreto seja persistido no
-  computador.
-- Os clientes remotos (computador remoto, web, telemóvel) usam uma chave emitida pelo
-  fluxo de emparelhamento do servidor ou pelo comando `pair`. Os clientes nativos usam
-  o porta-chaves do sistema operativo; os clientes de navegador guardam o
-  emparelhamento localmente.
-
-O cliente verifica a identidade assinada do servidor contra a fixação da impressão
-digital guardada. Na primeira ligação, verifique essa impressão digital através de um
-QR fidedigno ou de outro canal fidedigno: um primeiro contacto assinado, por si só,
-não consegue autenticar quem forneceu a chave. Se a identidade mudar, o cliente falha
-de forma fechada; volte a emparelhar através de um canal fidedigno em vez de ignorar a
-divergência. O RPC em texto simples não é aceite.
-O TLS continua a ser necessário para as origens de navegador, o arranque e os
-metadados públicos; `--insecure` afeta o listener externo do servidor, e não a sessão
-cifrada obrigatória.
-
-A revogação é **imediata**, não preguiçosa. O servidor vigia a sua tabela de
-dispositivos emparelhados e derruba qualquer sessão aberta cujo dispositivo tenha saído
-do conjunto ativo, em segundos — tanto no caminho direto por WebSocket como no caminho
-do relay. Não tem de esperar que o dispositivo se volte a ligar para o cortar.
-
-Quando a chave chega por link — no telemóvel ou num navegador — vai no **fragmento do
-URL**, a parte depois de `#` que os navegadores não enviam no pedido ao anfitrião da
-página. O JavaScript da página continua a conseguir lê-lo, por isso confie nesse
-anfitrião e mantenha o link em segredo. O cliente web também tem um formulário de
-ligação, onde cola diretamente um servidor e uma chave, e um código de convite, que
-troca por uma credencial emitida só para esse navegador.
+Um trabalhador da frota não coloca em sandbox os trabalhos que executa, e o despacho normal de agentes não passa pela frota. Ver [Executar um trabalhador da frota](/pt-PT/manual/guias/executar-worker-da-frota/).
 
 ## Conceitos relacionados
 
-- [Espaços de trabalho e isolamento](/pt-PT/manual/conceitos/espacos-de-trabalho/): porque é que cada chamada RPC transporta o seu próprio id de espaço de trabalho e como a divisão da base de dados torna o isolamento estrutural
-- [Arquitetura](/pt-PT/manual/conceitos/arquitetura/): como o código está estruturado em torno do servidor e dos seus clientes
-- [Controlo remoto e telemóvel](/pt-PT/manual/conceitos/controlo-remoto/): o modelo de emparelhamento e segurança do telemóvel
+- [Arquitetura](/pt-PT/manual/conceitos/arquitetura/): onde estão os dados e as credenciais e o que sai do servidor
+- [Espaços de trabalho e isolamento](/pt-PT/manual/conceitos/espacos-de-trabalho/)
+- [Controlo remoto e telemóvel](/pt-PT/manual/conceitos/controlo-remoto/)
 
 ## Guias relacionados
 
-- [Executar um servidor headless](/pt-PT/manual/guias/executar-servidor-headless/): iniciar o `cc_server` e emparelhar um cliente
-- [Ligar a um servidor remoto](/pt-PT/manual/guias/ligar-servidor-remoto/): apontar o cliente de computador ou web para um servidor noutro local
-- [Emparelhar um dispositivo](/pt-PT/manual/guias/emparelhar-dispositivo/): adicionar um telemóvel, um segundo navegador ou outro computador
-- [Executar um worker da frota](/pt-PT/manual/guias/executar-worker-da-frota/): adicionar um `cc_worker` que recolhe trabalhos em lease
+- [Executar um servidor headless](/pt-PT/manual/guias/executar-servidor-headless/)
+- [Ligar a um servidor remoto](/pt-PT/manual/guias/ligar-servidor-remoto/)
+- [Emparelhar um dispositivo](/pt-PT/manual/guias/emparelhar-dispositivo/)
+- [Executar um worker da frota](/pt-PT/manual/guias/executar-worker-da-frota/)

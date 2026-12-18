@@ -16,26 +16,26 @@ import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
 import 'package:cc_domain/features/orchestration/domain/services/register_orchestration_bodies.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/call_flow_body.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/foreach_body.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_step.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/human_gate_body.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/messaging_post_space_body.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/notify_body.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/prompt_agent_body.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/register_cleanup_repos_body.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/register_create_space_body.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/register_index_code_body.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/register_skill_analysis_body.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/register_workspace_backup_bodies.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/team_dispatch_body.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/trigger_body.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_body_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_engine.dart';
 import 'package:cc_domain/features/pipelines/domain/services/step_process_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/sub_pipeline_launcher.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/call_flow_template.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/foreach_template.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/goal_pursue_step.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/human_gate_template.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/messaging_post_space_template.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/notify_template.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/prompt_agent_template.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/register_cleanup_repos_body.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/register_create_space_body.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/register_index_code_body.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/register_skill_analysis_body.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/register_workspace_backup_bodies.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/team_dispatch_template.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/trigger_template.dart';
 import 'package:cc_domain/features/pr_review/domain/services/review_coverage.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
 import 'package:cc_domain/features/skills/domain/ports/skill_analysis_port.dart';
@@ -61,13 +61,13 @@ typedef ServerPipelineExecutor = ({
 /// The meeting bodies need only the meeting / voice-profile repos + the
 /// (gracefully-degrading) diarization stack, all of which cc_server can
 /// construct, so the `meeting_summary` pipeline runs headless. The `indexCode`
-/// body (the `index_code` template fired by `RepoAdded`) is wired via
+/// body (the `index_code` pipeline fired by `RepoAdded`) is wired via
 /// [codeIndexer], which FAILS the step (naming the language) when a tree-sitter
 /// grammar cannot be resolved — the natives ride in the bundle, so that is a
 /// broken install, not a coverage gap. The `cleanupRepos` body (worktree GC for tickets/PRs/sweeps) is
 /// wired via [provisioner] and [prWorktrees].
 ServerPipelineExecutor buildServerPipelineExecutor({
-  required PipelineTemplateRepository templateRepository,
+  required PipelineRepository pipelineRepository,
   required PipelineRunRepository runRepository,
   required AgentRunLogRepository agentRunLogRepository,
   required AgentRepository agentRepository,
@@ -198,7 +198,7 @@ ServerPipelineExecutor buildServerPipelineExecutor({
   );
   registerBashScriptBody(
     registry,
-    templateRepository: templateRepository,
+    pipelineRepository: pipelineRepository,
     runRepository: runRepository,
     stepProcessRegistry: stepProcess,
     runDirPath: runDirPath,
@@ -214,27 +214,27 @@ ServerPipelineExecutor buildServerPipelineExecutor({
     reviewCoverage: reviewCoverage,
     dismissedFindingsLedger: dismissedFindingsLedger,
   );
-  // The `messaging.createSpace` entry node every agent-bearing template opens
+  // The `messaging.createSpace` entry node every agent-bearing pipeline opens
   // with: one visible conversation per run, scoped to exactly the repos and
-  // agents that template needs, created before the work so its checkout clones
+  // agents that pipeline needs, created before the work so its checkout clones
   // in the background.
   registerCreateSpaceBody(
     registry,
-    templateRepository: templateRepository,
+    pipelineRepository: pipelineRepository,
     agentRepository: agentRepository,
     messagingPort: messagingPort,
     messagingRepository: messagingRepository,
     isolatedRepoRepository: isolatedRepoRepository,
     stepProcessRegistry: stepProcess,
     runRepository: runRepository,
-    // The PR templates ask this node for the pull request's OWN room, through
+    // The PR pipelines ask this node for the pull request's OWN room, through
     // the same closure the PR page uses — so a review run, a triage run, a
     // pre-merge gate and a human opening the PR all address one checkout.
     ensureReviewSpace: ensureReviewSpace,
   );
   registerPromptAgentBody(
     registry,
-    templateRepository: templateRepository,
+    pipelineRepository: pipelineRepository,
     agentRepository: agentRepository,
     messagingPort: messagingPort,
     agentDispatchPort: agentDispatchPort,
@@ -245,11 +245,11 @@ ServerPipelineExecutor buildServerPipelineExecutor({
   registerNotifyBody(
     registry,
     eventBus: eventBus,
-    templateRepository: templateRepository,
+    pipelineRepository: pipelineRepository,
   );
   registerGoalPursueBody(
     registry,
-    templateRepository: templateRepository,
+    pipelineRepository: pipelineRepository,
     agentRepository: agentRepository,
     messagingPort: messagingPort,
     runRepository: runRepository,
@@ -257,12 +257,12 @@ ServerPipelineExecutor buildServerPipelineExecutor({
   );
   registerConditionBody(
     registry,
-    templateRepository: templateRepository,
+    pipelineRepository: pipelineRepository,
     runDirPath: runDirPath,
   );
   registerTeamDispatchBody(
     registry,
-    templateRepository: templateRepository,
+    pipelineRepository: pipelineRepository,
     agentRepository: agentRepository,
     teamRepository: teamRepository,
     messagingPort: messagingPort,
@@ -272,7 +272,7 @@ ServerPipelineExecutor buildServerPipelineExecutor({
   );
   registerHumanGateBody(
     registry,
-    templateRepository: templateRepository,
+    pipelineRepository: pipelineRepository,
     agentRepository: agentRepository,
     messagingPort: messagingPort,
     agentDispatchPort: agentDispatchPort,
@@ -281,7 +281,7 @@ ServerPipelineExecutor buildServerPipelineExecutor({
   );
   registerForEachBody(
     registry,
-    templateRepository: templateRepository,
+    pipelineRepository: pipelineRepository,
     agentRepository: agentRepository,
     messagingPort: messagingPort,
     agentDispatchPort: agentDispatchPort,
@@ -290,11 +290,11 @@ ServerPipelineExecutor buildServerPipelineExecutor({
   );
   registerCallFlowBody(
     registry,
-    templateRepository: templateRepository,
+    pipelineRepository: pipelineRepository,
     runRepository: runRepository,
     launcher: launcher,
   );
-  // The `code.index` body of the `index_code` template (fired by `RepoAdded`).
+  // The `code.index` body of the `index_code` pipeline (fired by `RepoAdded`).
   // Walks the repo with tree-sitter and ingests symbols/edges into the
   // workspace-scoped code graph. Always safe to register: with nothing indexable
   // the indexer returns a skipped result and a MISSING grammar for a recognised
@@ -316,14 +316,14 @@ ServerPipelineExecutor buildServerPipelineExecutor({
   // orphans. Uses the same provisioner + prWorktree the runtime already owns.
   registerCleanupReposBody(
     registry,
-    templateRepository: templateRepository,
+    pipelineRepository: pipelineRepository,
     provisioner: provisioner,
     prWorktrees: prWorktrees,
   );
   registerWorkspaceBackupBodies(
     registry,
     backups: databaseBackup,
-    templateRepository: templateRepository,
+    pipelineRepository: pipelineRepository,
   );
   // The deterministic `meeting.*` persist bodies of the `meeting_summary`
   // pipeline (diarize → identifySpeakers → saveNotes / addActionItems /
@@ -339,7 +339,7 @@ ServerPipelineExecutor buildServerPipelineExecutor({
 
   final engine = PipelineEngine(
     bodies: registry,
-    templates: templateRepository,
+    pipelines: pipelineRepository,
     repository: runRepository,
     agentRunLogRepository: agentRunLogRepository,
     stepProcessRegistry: stepProcess,

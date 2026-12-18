@@ -2567,6 +2567,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get permissionHostExecution => 'Выполнение команд на хосте';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'Изменять пространства, разговоры и запуски';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'Удалять пространства, пайплайны и запуски';
+
+  @override
+  String get permissionAutomationChange =>
+      'Изменять пайплайны, триггеры и расписания';
+
+  @override
+  String get permissionRunStart =>
+      'Начинать запуски в других пространствах и пайплайнах';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'Ваш вход в $provider истёк. Войдите снова.';
   }

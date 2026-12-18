@@ -2,12 +2,11 @@
 title: Create the GitHub App
 description: Give your server its own GitHub App in one click and install it where your repositories live, so everyone in the organisation can use it from any server.
 slug: en-GB/manual/guides/github-app
-sourceHash: e58a9f9ff53eb59fe1059dcd8898c41b284a1e85
+sourceHash: f79fbaf0af091786152b2100affe52c8300a18f7
 ---
 
-This guide shows you how to give your server its own GitHub App. It takes about
-two minutes, only the server owner does it, and it only has to happen once per
-server.
+Only the server owner does this, once per server, and it takes about two
+minutes.
 
 :::note[You may not need it]
 With Control Center Connect turned on, people sign in to GitHub through
@@ -19,23 +18,11 @@ uses. Register your own when you chose **Use my own apps**: the server's own App
 For signing in to your own account afterwards, see
 [Set up GitHub integration](/en-GB/manual/guides/github-integration/).
 
-## What the app does
-
-One registration answers two different jobs:
-
-| Job                   | What answers it                                         | Why it matters                                                                                  |
-| --------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| **A person signs in** | The app's client id and client secret                   | Everyone gets a GitHub credential of their own, on the server, on every device                  |
-| **The server acts**   | The app's id and private key                            | Agents, pipelines, pollers and bot replies get tokens for one repository at a time              |
-
-The second job never borrows a person's credential wholesale. Each token the
-server mints covers one repository and is limited to what an accountable member
-can do there. Reading a linked repository needs only the app; anything that
-writes needs a member who can push. Automation never approves a pull request.
-
-The server's own app applies only under **Use my own apps**. With Control Center's or a custom Connect, Connect runs every lane, GitHub included; the server's app stays saved but unused until you switch back. A workspace on its own apps ([Give one workspace its own app](#give-one-workspace-its-own-app)) uses its own App instead, whatever the server's mode. An app with some of
-its fields missing is an error, not a fall back: GitHub sign-ins are refused
-until every field is set.
+The app does two jobs: people sign in through it, and the server gets tokens
+from it for agents, pipelines and polling, one repository at a time and never
+beyond what an accountable member can do there. An app with some of its fields
+missing is an error, not a fall back: GitHub sign-ins are refused until every
+field is set.
 
 ## Prerequisites
 
@@ -59,9 +46,8 @@ until every field is set.
 5. GitHub sends you back to the server, which stores the app id, private key,
    client id and client secret, then opens the app's install page
 
-Nothing is copied by hand, and the conversion code goes straight from GitHub to
-your server. The link works once and expires after ten minutes; if it expires,
-click **Create my GitHub App** again.
+The link works once and expires after ten minutes; if it expires, click
+**Create my GitHub App** again.
 
 The app is named `Control Center <code>` and asks for exactly what Control Center
 uses:
@@ -95,20 +81,10 @@ Workspace → Integrations**, finds **GitHub App installations** on the **GitHub
 App** card under Code hosting and clicks **Install GitHub App**. The list shows every account
 the app is installed on and flags a suspended installation.
 
-## Share an organisation's installation
-
-An organisation installs the GitHub App once. After that, anyone in it who signs
-in to GitHub on a Control Center server can use the installation, whichever
-server that is: yours, a colleague's, or one of their own. There is nothing to
-authorise per server.
-
-Every token a server gets is the signed-in person's own, limited to one
-repository and to their role on it, so it never reaches further than they could
-on GitHub. GitHub's audit log shows that person, acting through the app.
-
-To stop Control Center reaching an organisation, an owner of the organisation
-removes the installation or narrows its repositories on GitHub. Removing a
-person from the organisation stops their access too.
+An organisation installs the app once; after that anyone in it who signs in
+through the app can use the installation, from any server. To stop Control
+Center reaching an organisation, an owner of the organisation removes the
+installation or narrows its repositories on GitHub.
 
 ## Register it by hand instead
 
@@ -125,6 +101,9 @@ Register the callback URL `<server origin>/oauth/github/callback` exactly as the
 card shows it, leave **Expire user authorization tokens** on, and grant the
 permissions in the table above. Click **Test**: it asks GitHub which accounts
 the app is installed on, so "saved" and "works" are not confused.
+
+To rotate the app's private key or client secret, generate a new one on the
+app's GitHub page, paste it into **Provider apps** and click **Test**.
 
 ## Configure it from the server's `.env`
 
@@ -153,8 +132,12 @@ A workspace can run on an app of its own instead of the server's:
 2. On the **Control Center Connect** card, they choose **Use my own apps** and click **Apply**. Everyone in the workspace signs in again through the workspace's apps
 3. The **GitHub App** card under Code hosting now holds the app's fields: **App id** and **Private key** under **Acting for this workspace**, **Client id** and **Client secret** under **Signing people in**. Click **Test** once they are set
 
-Members then sign in to that app for this workspace. A workspace on its own apps never falls back to the server's app or to Connect: until its fields are complete, its GitHub work is refused. The same choice covers Google Calendar, Linear and GIF search, each with its own fields beside its provider on the same page. See [Give one workspace its own Linear application](/en-GB/manual/guides/linear-integration/#give-one-workspace-its-own-linear-application) and [Give one workspace its own Google client](/en-GB/manual/guides/connect-calendar/#give-one-workspace-its-own-google-client).
-The other choices on that card, and what each one does, are in [Per-workspace choice](/en-GB/manual/reference/connect/#per-workspace-choice).
+Members then sign in to that app for this workspace. A workspace on its own apps
+never falls back to the server's app or to Connect: until its fields are
+complete, its GitHub work is refused. The same choice covers Google Calendar,
+Linear and GIF search; see
+[Give one workspace its own Linear application](/en-GB/manual/guides/linear-integration/#give-one-workspace-its-own-linear-application)
+and [Per-workspace choice](/en-GB/manual/reference/connect/#per-workspace-choice).
 
 ## Troubleshooting
 
@@ -194,4 +177,3 @@ Someone suspended the installation on GitHub. Unsuspend it in the account's
 - [Talk to Control Center from a GitHub PR](/en-GB/manual/guides/github-pr-conversations/)
 - [Connect a code host](/en-GB/manual/guides/connect-forges/)
 - [Run a Connect server](/en-GB/manual/guides/run-connect/)
-- [Manage API keys](/en-GB/manual/guides/api-keys/)

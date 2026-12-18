@@ -2,118 +2,63 @@
 title: Ruimtes gebruiken
 description: Maak ruimtes aan, stel de modus van een gesprek in, beheer deelnemers en autonomie, open gesprekken en threads en orden ruimtes in mappen.
 slug: nl-NL/handleiding/gidsen/ruimtes
-sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
+sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
 ---
 
-Deze gids laat je zien hoe je ruimtes gebruikt. Een **ruimte** is het
-berichtenoppervlak in Control Center: een kamer binnen één werkruimte met een of
-meer deelnemers (jij en/of agenten), die voor elke repo waarvoor hij is
-aangemaakt een eigen copy-on-write-worktree bezit.
-
-Een-op-een- en ruimtes met veel agenten zijn allebei gewoon ruimtes; het enige
-verschil is het aantal deelnemers. De enige uitzondering zijn ruimtes die
-agenten openen om met elkaar te praten — zie
-[Ruimtes tussen agenten](#ruimtes-tussen-agenten) hieronder.
+Een **ruimte** is het berichtenoppervlak in Control Center: een kamer binnen één werkruimte met een of meer deelnemers (jij en/of agenten), die voor elke repo waarvoor hij is aangemaakt een eigen copy-on-write-worktree bezit.
 
 ## Een ruimte maken
 
 1. Ga naar **Ruimtes**
 2. Klik op de **+**-knop naast de kop Ruimtes
-3. Geef de ruimte een **naam** — dit is verplicht. Een lege naam wordt
-   geweigerd; het dialoogvenster blijft open
+3. Geef hem een **naam**
 4. Voeg optioneel agenten uit de werkruimte toe
 5. Als de werkruimte repo's heeft, kies je voor welke repo's deze ruimte
    worktrees aanmaakt. Alle repo's zijn standaard geselecteerd; vink je elke repo
    uit, dan ontstaat een ruimte waarin niets is uitgecheckt
-6. Bevestig
+6. Kies eventueel een **Map**
+7. Klik op **Aanmaken**
 
 De repo's die je kiest bepalen ook wie de ruimte kan openen. Alleen leden die een leesrecht op elk ervan hebben, en wier eigen forge-login elk ervan kan lezen, zien de ruimte en alles erin: berichten, zoekresultaten, runlogs, to-do's, activiteit en meldingen. Een ruimte zonder repo's staat open voor elk lid. Voor een gesprek dat de hele werkruimte mag lezen, deselecteer je elke repo, of houd je alleen repo's over die iedereen kan lezen. Zie [Ruimtes volgen hun repo's](/nl-NL/handleiding/concepten/autorisatie/#ruimtes-volgen-hun-repositories).
 
-Alleen een agent beantwoordt een bericht, dus een ruimte zonder agent start niets:
-de composer meldt dat en bewaart je bericht totdat je een agent @-noemt, die hem
-dan aan de ruimte toevoegt en verzendt. Achter een lege ruimte staat geen
-standaardrunner.
+Alleen een agent beantwoordt een bericht, dus een ruimte zonder agent start niets: de composer meldt dat en bewaart je bericht totdat je een agent @-noemt, die hem dan aan de ruimte toevoegt en verzendt.
 
-Ruimtes zijn gebonden aan één werkruimte: je ziet alleen agenten uit de huidige
-werkruimte en een ruimte toont nooit gegevens uit een andere werkruimte.
+Elke repo wordt uitgecheckt op `repos/<name>/` in de ruimte. Skills die een repo meelevert, zijn vanuit de composer bereikbaar als `/skill:<repo>:<name>`. Zie [Repogebonden skills](/nl-NL/handleiding/concepten/agentmodel/#repo-gebonden-skills).
 
-Elke repo wordt uitgecheckt op `repos/<name>/` in de ruimte. Een repo die zijn
-eigen agentskills meebrengt, draagt ze bij aan de agent die er op dat moment in
-werkt — één set per keer, en die wisselt mee met de agent. Vanuit de composer
-bereik je ze allemaal met `/skill:<repo>:<name>`. Zie
-[Repogebonden skills](/nl-NL/handleiding/concepten/agentmodel/#repo-gebonden-skills).
+### Terwijl de ruimte wordt ingesteld
 
-Het oppervlak staat op `/workspaces/<id>/spaces`, en één ruimte op
-`/workspaces/<id>/spaces/<spaceId>`.
+Een nieuwe ruimte checkt zijn repositories uit voordat agenten erin kunnen werken. Berichten die je intussen verstuurt, wachten en gaan weg zodra hij klaar is. **Logs bekijken** opent de **Installatielogboeken** van de ruimte, zolang de installatie loopt of nadat ze is mislukt; **Opnieuw proberen** start een mislukte of gestopte installatie opnieuw.
+
+Een ruimte die vanuit een ticket is gestart, werkt op een branch met de naam uit het **Sjabloon voor branchnaam** van de werkruimte, dat een beheerder instelt onder **Instellingen → Werkruimte → Algemeen** (standaard `{type}/{ticket-key}-{slug}`).
 
 ## De modus van een gesprek instellen
 
-Een nieuw gesprek begint in de standaardmodus. Wijzig hem via de
-**modusvervolgkeuzelijst** helemaal links in de werkbalk van de composer — niet
-in het aanmaakdialoogvenster (dat heeft geen modusveld) en niet in de kop van de
-ruimte.
-
-| Modus          | Effect                                                                                                |
-| -------------- | ----------------------------------------------------------------------------------------------------- |
-| **Agent**      | Volledige toegang. De standaardmodus; intern `chat`, met het label "Agent" in de keuzelijst            |
-| **Plan**       | Alleen lezen en onderzoeken; het resultaat is een getypeerd plan                                       |
-| **Orkestratie** | Alleen lezen en onderzoeken plus één `propose_orchestration`-werkwoord; het plan wordt pas uitgevoerd nadat je het goedkeurt |
-
-Shift+Tab wisselt tussen planmodus en agentmodus zonder de keuzelijst te openen.
-
-Er bestaat een vierde modus, **review**, maar die wordt niet in de keuzelijst
-aangeboden — hij wordt automatisch toegepast op de reviewgesprekken van een pull request.
+Een nieuw gesprek start in de modus **Agent**. Wijzig hem via de modusvervolgkeuzelijst helemaal links in de werkbalk van de composer, of druk op Shift+Tab om te wisselen tussen de plan- en agentmodus.
 
 De modus wordt op het gesprek opgeslagen, dus dezelfde agent kan in het ene gesprek in planmodus zitten en in het andere in agentmodus, binnen dezelfde ruimte. De modusvervolgkeuzelijst wijzigt alleen het gesprek waarin je typt.
 
 :::caution[Let op de afdwingingsbadge]
-Er verschijnt een badge naast de modusvervolgkeuzelijst wanneer de agenten van de
-ruimte op een adapter draaien die de door jou gekozen modus niet kan afdwingen.
-Alleen de ingebouwde harness van Control Center filtert het toolaanbod en
-bewaakt elke aanroep; de Claude Code- en ACP-adapters ontvangen de modus als een
-verzoek dat hun runner al dan niet honoreert. Geen badge betekent "er wordt geen
-claim gedaan", niet "geverifieerd veilig".
+Er verschijnt een badge naast de modusvervolgkeuzelijst wanneer de agenten van de ruimte op een adapter draaien die de door jou gekozen modus niet kan afdwingen. Alleen de ingebouwde harness van Control Center filtert het toolaanbod en bewaakt elke aanroep.
 :::
 
 Zie [Modi](/nl-NL/handleiding/concepten/modi/) voor het volledige model.
 
 ## Deelnemers en autonomie per agent beheren
 
-Klik op het personenpictogram in de kop van de ruimte om **Deelnemers beheren**
-te openen. Voor elke agent die al in de ruimte zit, kun je:
-
-- hem uit de ruimte verwijderen
-- zijn **Autonomie** voor deze ruimte instellen: **Standaard**,
-  **Alleen voorstellen**, **Handelen met goedkeuring** of **Vrij handelen**
+Klik op het personenpictogram in de kop van de ruimte om **Deelnemers beheren** te openen. Voor elke agent die al in de ruimte zit, kun je die verwijderen of zijn **Autonomie** voor deze ruimte instellen: **Standaard**, **Alleen voorstellen**, **Handelen met goedkeuring** of **Vrij handelen**.
 
 De autonomieknop geldt per (ruimte, agent), dus een agent die je in de ene
 ruimte vertrouwt, kun je in een andere op alleen-voorstellen houden.
 
-## Reageren op een bericht
-
-Beweeg over een bericht en klik op het smiley-pictogram om het reactiepalet te
-openen. Het is een vaste set van zes: 👍 👎 🎉 ❤️ 👀 ✅. Er is geen vrije
-emoji-kiezer — als je er een aanklikt, wordt hij voor jou aan- of uitgezet en
-verschijnen de gebundelde chips onder het bericht.
-
 ## Een gesprek openen
 
-Een ruimte herbergt meerdere gesprekken tegelijk en die zijn allemaal gelijk —
-geen ervan is het hoofdgesprek. Een ruimte houdt altijd minstens één levend
-gesprek: je kunt het laatste actieve gesprek niet archiveren, en als je een
-ruimte opent die er nog geen heeft, wordt er een titelloos blijvend gesprek
-aangemaakt.
+Een ruimte bevat meerdere gesprekken tegelijk, elk met een eigen geschiedenis, agentsessies en modus, die allemaal de worktrees van de ruimte delen. Gebruik er een om parallel werk te doen met dezelfde agent en worktree.
 
-Gesprekken verschijnen als tabbladen in de editor en, zodra er meer dan één is,
-als geneste rijen onder de ruimte in de zijbalk. **Nieuw gesprek** staat in het
-nieuw-tabbladmenu van de editor en maakt een titelloos gesprek aan zonder
-titelvraag — de agent Content synthesizer noemt het naar het eerste bericht. Gebruik er een om
-parallel werk te doen met dezelfde agent en worktree.
+**Nieuw gesprek** staat in het nieuw-tabbladmenu van de editor en maakt een titelloos gesprek aan; de agent Content synthesizer noemt het naar het eerste bericht.
 
-Elk gesprek houdt zijn eigen berichtgeschiedenis, agentsessies en modus bij, terwijl het
-de worktrees van de ruimte deelt. Een tabblad sluiten verbergt het
-gesprek; **Gesprek archiveren** (de rij in de zijbalk of het contextmenu van het
-chattabblad) archiveert alleen dat gesprek.
+Een gesprekstabblad sluiten archiveert het gesprek, tenzij het het laatste actieve gesprek van de ruimte is of er nog een agent in werkt. Druk op Cmd+Shift+T (Ctrl+Shift+T op Windows en Linux) om het tabblad dat je net sloot opnieuw te openen, of kies **Gearchiveerde gesprekken** in het nieuw-tabbladmenu om een oudere terug te halen.
+
+Leesstatus hoort bij elk gesprek, en bij jou: het lezen van het ene gesprek laat de andere in de ruimte ongelezen, en als een ander lid het leest, wordt het voor jou niet gewist.
 
 ## Een thread starten
 
@@ -122,24 +67,7 @@ dat bericht verankerd is: het anker initialiseert de agentcontext van het nieuwe
 gesprek met één regel en de geschiedenis van het bovenliggende gesprek wordt
 **niet** gekopieerd.
 
-Zodra een thread reacties heeft, krijgt het bericht waar hij aan hangt een rij
-eronder — de gezichten van wie heeft gesproken, het aantal reacties en wanneer de
-laatste reactie binnenkwam. Die rij is de weg terug: erop klikken opent (of
-focusseert) het tabblad van de thread. Het is het enige spoor dat een thread
-achterlaat in de stream waaruit hij is vertakt, en daarom staat die rij er.
-
-Het tabblad van een thread heet `Thread: <name>` en draagt het
-vertakkingspictogram, zodat twee tabbladen op dezelfde ruimte nooit met elkaar
-verward worden.
-
-Threads nestelen nooit — verankeren aan een bericht dat al in een thread zit,
-wordt geweigerd. De kop van het gesprek linkt terug naar het ankerbericht. Het
-ankerbericht verwijderen verwijdert de thread, en het archiveren van het
-bovenliggende gesprek blokkeert de bestaande threads niet.
-
-## Leesstatus
-
-Leesstatus hoort bij elk gesprek en bij jou: het ene gesprek lezen laat de andere in de ruimte ongelezen, en als een ander lid het leest, wordt het voor jou niet gewist. Een gesprek is gelezen zodra je het nieuwste bericht bereikt. Een ruimte toont de ongelezen-stip zolang een van haar gesprekken ongelezen is; gearchiveerde gesprekken tellen nooit mee. Wanneer gesprekken onder de ruimte worden vermeld, staat de stip bij het gesprek met ongezien werk in plaats van bij de bovenliggende rij.
+Zodra een thread antwoorden heeft, toont het bericht waaraan hij hangt wie er heeft gesproken, het aantal antwoorden en wanneer het laatste antwoord binnenkwam. Klik op die rij om het tabblad van de thread te openen. Threads nesten nooit, en het verwijderen van het ankerbericht verwijdert de thread.
 
 ## Ruimtes indelen in mappen
 
@@ -148,7 +76,7 @@ Mappen groeperen ruimtes in de zijbalk naar wat bij je werk past: een project, e
 Klik met de rechtermuisknop op een map (of gebruik de knop die verschijnt als je erover zweeft) om:
 
 - **Map vastzetten** om hem bovenaan je lijst vast te zetten.
-- **Map hernoemen** of **Aanpassen…** om er een pictogram, een emoji of een monogram van één of twee letters en een kleur aan te geven.
+- **Map hernoemen** of **Aanpassen…** om er een pictogram, een emoji of een monogram van één tot drie letters en een kleur aan te geven.
 - **Delen…** om hem open te zetten voor personen of voor de hele werkruimte.
 - **Omhoog verplaatsen** / **Omlaag verplaatsen** om de volgorde te wijzigen.
 - **Map verwijderen**. De ruimtes erin blijven, zonder map, tenzij je het vinkje zet dat ze ook verwijdert.
@@ -171,20 +99,11 @@ Met de sorteerknop boven de lijst sorteer je de ruimtes, binnen elke map en daar
 
 ### Laat een agent het organiseren
 
-Vraag in elk gesprek een agent, bijvoorbeeld «groepeer mijn ruimtes per repo en zet de releasemap vast». Hij gebruikt `list_space_folders` en `organize_space_folders` om mappen aan te maken, hun pictogram en kleur aan te passen en ze te verwijderen, ruimtes in mappen te plaatsen en je sortering en volgorde in te stellen. De zijbalk werkt bij terwijl hij bezig is. Een agent handelt met jouw rechten op mappen, met twee eigen grenzen: hij deelt nooit een map, en hij kan geen verplaatsing doen die verandert wie een ruimte kan lezen. Die beslissingen blijven bij jou.
+Vraag in elk gesprek een agent, bijvoorbeeld «groepeer mijn ruimtes per repo en zet de releasemap vast», en de zijbalk werkt bij terwijl hij bezig is. Een agent handelt met jouw rechten op mappen, met twee eigen grenzen: hij deelt nooit een map, en hij kan geen verplaatsing doen die verandert wie een ruimte kan lezen. Die beslissingen blijven bij jou.
 
 ## Ruimtes tussen agenten
 
-Ruimtes die agenten openen om met elkaar te praten, staan apart in de zijbalk
-onder **Agenten**, standaard ingeklapt en gedempt weergegeven. Ze laten je
-ongelezen-badge nooit oplopen — agentengepraat is stil door zijn opzet, niet door
-een instelling die je moet zien te vinden.
-
-Het soort ruimte is een van vijf waarden: `topic` (de standaard voor alles wat
-jij maakt), `agentPeer`, `system` (door pipelines beheerd), `pr` (aangemaakt
-wanneer een PR-oppervlak een worktree-anker nodig heeft en verborgen in de
-zijbalk tot er berichten zijn) en `slack` (aangemaakt door de chatbrug voor een
-Slack-thread of bot-DM, en behandeld als een gewoon menselijk gesprek).
+Ruimtes die agenten openen om met elkaar te praten, staan apart in de zijbalk onder **Agenten**, standaard ingeklapt en gedempt weergegeven. Ze laten je ongelezen-badge nooit oplopen.
 
 ## Gerelateerde gidsen
 

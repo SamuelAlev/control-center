@@ -2,58 +2,21 @@
 title: MI-alapú átnézés használata
 description: Futtassa a pr_review pipeline-t egy PR-en, olvassa el a megállapításokat és az ítéletet, majd tegye közzé az átnézést a GitHubon.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/mi-atnezes
-sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
+sourceHash: ad7d5682a1d9750660e9645961935541a0ece487
 ---
-
-Ez az útmutató bemutatja, hogyan végeztethet átnézést átnéző ügynökökkel egy
-pull requesten, és hogyan teheti közzé az eredményt a GitHubon.
 
 ## MI-átnézés indítása
 
-1. Nyissa meg a PR-t, és lépjen az **Áttekintés** fülére
-2. Nyissa meg a ⋯ túlcsordulásmenüt a műveletsorban, és válassza a
-   **Kérdezze az AI-t** lehetőséget
+1. Nyissa meg a PR-t
+2. Nyissa meg a PR menüjét a címsorban, a morzsamenü után, válassza a **Kérdezze az AI-t** pontot, majd válasszon egy szintet: **Világos**, **Kiegyensúlyozott** vagy **Alapos**
 
-A menüpont csak addig jelenik meg, amíg a PR nyitva van — ez egy összefésülés
-előtti művelet. Ugyanez a gomb **Kérdezze az AI-t** néven jelenik meg az
-**Átnézés** fül üres állapotában, mielőtt még bármilyen átnézés létezne.
+Csak nyitott PR-t lehet átnézni.
 
-A Control Center elindítja az alapból létrehozott `pr_review` pipeline-t, és
-megnyitja a PR **Átnézés** fülét, hogy figyelemmel kísérhesse. A pipeline:
+A Control Center elindítja az alapból létrehozott `pr_review` pipeline-t, és megnyitja a PR **Átnézés** fülét, hogy figyelemmel kísérhesse.
 
-1. Megnyitja a PR saját átnézési terét, amelynek elszigetelt worktree-jében a PR
-   a head refjén van checkoutolva
-2. Szétosztja az átnézőket a munkaterület átnézési szintje szerint —
-   alapértelmezés szerint hármat (az alapból létrehozott **qa**, **architect**
-   és **engineer** ügynököt, párhuzamosan). Nincs nyelv- vagy domainfelismerés
-3. A második pillantást egy **Gap review** nevű szálban veti rá a változott fájlokra, amelyeket az első átnézők nem nyitottak meg. Ez akkor fut, ha nem rögzítettek semmit, `thorough` átnézésnél, és olyan `balanced` átnézésnél, amely olvasatlan fájlokat hagyott
-4. A vezető (CEO) ügynökkel minden megállapítást ellenőriztet a kóddal (megerősítve, elvetve vagy javítottnak jelölve)
-5. Egy **Second check** nevű szálban egy másik ügynökkel ellenőriztet a vezető által elvetett kritikus és jelentős megállapításokat. Az a megállapítás, amely megáll, ismét nyitott lesz
-6. A vezetővel a megmaradtakat bejárássá konszolidáltatja
-7. Véglegesít: a megállapításokat konszenzuscsoportokba rendezi, és kiszámítja
-   az ítéletet. Amikor a társítás eléri az `awaiting approval` állapotot, az
-   **Átnézés** fülön megjelenik a **Közzététel a GitHubon**
+A munkaterület alapértelmezett szintjét a **Beállítások → Munkaterület → Általános** menüpontban, a **Munkaterület-szabályzat** kártyán állíthatja be. Azt, hogy az egyes szintek mit jelentenek, és hogyan számítják ki a döntést, lásd: [AI-átnézés](/hu-HU/kezikonyv/fogalmak/mi-atnezes/).
 
-Az átnézés, amely semmit nem talál, valamivel tovább tart, mint korábban: tisztának csak akkor jelentjük, ha a második pillantás is semmit nem talált.
-
-Hogy milyen mélyre megy az átnézés, azt a munkaterület **átnézési szintje**
-dönti el — `light` (egy átnéző), `balanced` (három, az alapértelmezett) vagy
-`thorough` (mind az öt, a biztonsági és teljesítményi szakértőkkel együtt) —,
-amelyet a **Beállítások → Munkaterület → Általános** helyen, a
-**Munkaterület-szabályzat** kártyán állít be. Egy könnyebb szint pontosan
-ugyanannyi megállapítást rögzít; kevesebbet jelent belőlük előre.
-
-Minden átnéző a PR egyetlen átnézési terébe posztol, és éppen ez teszi
-összehasonlíthatóvá a megállapításaikat. Azt, hogy az alkotóelemek hogyan
-illeszkednek össze, lásd:
-[MI-átnézés](/hu-HU/kezikonyv/fogalmak/mi-atnezes/).
-
-A `pr_review` kizárólag kézi eseményindítóval érkezik. Ha azt szeretné, hogy
-minden közzétett PR-nál lefusson, adjon hozzá saját eseményindítót — lásd:
-[Átnéző ügynökök indítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/atnezo-ugynokok-inditasa/). Elindíthat
-egyet magából a GitHubból is, pipeline-eseményindító nélkül: említse meg a
-szerver botját a PR-en, vagy adja hozzá az `ai-review` címkét — lásd:
-[Beszélgetés a Control Centerrel GitHub PR-ből](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-pr-beszelgetesek/).
+A `pr_review` csak kézi eseményindítóval érkezik. Ha azt szeretné, hogy minden közzétett PR-nál lefusson, adjon hozzá saját eseményindítót; lásd: [Átnéző ügynökök indítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/atnezo-ugynokok-inditasa/). Elindíthatja magából a GitHubból is, eseményindító nélkül: említse meg a szerver botját a PR-ben, vagy adja hozzá az `ai-review` címkét; lásd: [Beszélgetés a Control Centerrel GitHub PR-ből](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-pr-beszelgetesek/).
 
 Ha egy felugró értesítés azt írja, hogy ehhez a pull requesthez már fut egy
 átnézés, akkor az már úton van; maradjon az **Átnézés** fülön, vagy nyissa meg a
@@ -61,115 +24,29 @@ Ha egy felugró értesítés azt írja, hogy ehhez a pull requesthez már fut eg
 
 ## A megállapítások elolvasása
 
-Az átnézők **átnézési csomópontokként** rögzítik a megállapításaikat az
-átnézési térben. Mindegyikük a következőket hordozza:
+A **Átnézés** fül a vezető átnéző jelentését a megállapítások listája mellett mutatja, amelyet típus és állapot szerint szűrhet. A jelentés a döntéssel kezdődik: **Ship**, **Hold** vagy **Block**; azt, hogy ez hogyan számítódik ki, lásd: [A döntés](/hu-HU/kezikonyv/fogalmak/mi-atnezes/#az-ítélet).
 
-| Mező           | Leírás                                                        |
-| -------------- | ------------------------------------------------------------- |
-| Típus          | `bug`, `suggestion`, `recommendation`, `question` vagy `ticket` |
-| Prioritás      | P0 (kritikus) → P3 (apróság)                                  |
-| Kategória      | `security`, `stability`, `data_integrity`, `correctness`, `performance` vagy `maintainability` |
-| Fájl és sor    | Hol van horgonyozva a megállapítás                            |
-| Eredeti kód    | A kód, amelyre a megállapítás vonatkozik                      |
-| Javasolt kód   | A javasolt javítás                                            |
-| Megbízhatóság  | Mennyire biztos az átnéző                                     |
-| Állapot        | `open` → `consensus-ready` → `resolved` vagy `dismissed`      |
+Amikor két átnéző ugyanazt a sort nagyon eltérően értékeli, a megállapítások listája fölött megjelenik egy átnézői nézeteltérés-értesítés. Ezeket olvassa el először: itt érdemes a legtöbbet mérlegelnie.
 
-Egy megállapítás csak akkor ér el a **consensus-ready** állapotba, ha egy
-_társ-átnéző_ megerősíti. Egy ügynök nem erősítheti meg a saját megállapítását,
-így egyetlen átnéző véleménye soha nem lép tovább magától.
+Ha a pull request az átnézés után továbbhalad, egy sáv jelzi: **Ez az átnézés elavult**. Az **Újra átnézés** gomb új kört futtat, amely csak azokat a megállapításokat rögzíti, amelyeket az új commitok hoznak be; a jelentés pedig megmutatja, mi oldódott meg, mi került hozzá és mi maradt nyitva az utolsó átnézés óta.
 
-Az **Átnézés** fül a megállapítások listáját mutatja, típus és állapot szerint
-szűrhetően, az elvetett megállapításokhoz tartozó kapcsolóval, a konszolidáló
-ügynök által közzétett artefaktum mellett. A determinisztikus nézetet —
-kohorszok, a többtengelyes irányítópult, szerződés- és vizuális diffek — a
-szerver oldalán számítjuk ki, de az alkalmazásban nincs felülete; arról, hogy
-mit állít elő a kör, lásd:
-[Átnézési számítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/atnezesi-szamitas/).
+## Intézkedés a megállapításokkal
 
-## A nézeteltérési panel ellenőrzése
-
-Amikor két átnéző ugyanahhoz a fájlhoz és sorhoz horgonyoz megállapításokat, de
-nagyon eltérően értékeli őket — a prioritások legalább két szintnyire vannak
-egymástól, vagy az egyik `bug`-nak, míg a másik `suggestion`-nek nevezi —, a
-megállapítások listája fölött egy nézeteltérési panel jelenik meg. Először
-ezeket olvassa el: itt térnek el az átnézők véleményei, és itt éri meg a
-legtöbbet az Ön mérlegelése.
-
-## Az ítélet elolvasása
-
-Amikor a vezető ügynök véglegesít, kiszámít egy **ítéletet**:
-
-| Ítélet     | Jelentés                                        |
-| ---------- | ----------------------------------------------- |
-| **Ship**   | Nem találtunk semmit, ami blokkolna             |
-| **Hold**   | Az összefésülés előtt kezelendő problémák       |
-| **Block**  | Kijavítandó kritikus problémák                  |
-
-Az ítélet egy összesített megbízhatósági pontszámot és prioritásonkénti
-megállapításszámokat hordoz.
-
-A bejárás **Before merging** és **Fit** szakaszai a vezető tanácsai: mit rendezne először, és hogy a változás megteszi-e, amit a leírása állít. Ezek nem változtatják meg az ítéletet.
-
-Ezután az átnézési tengelyek is behajlanak az ítéletbe, és csak **súlyosabbá**
-tehetik azt. Egy kapuzott tengely, amely megbukik, **Blockot** kényszerít; egy
-kapuzott tengely, amely nem tudott befejeződni (`partial`), vagy egyáltalán nem
-tudott lefutni (`unavailable`), legalább **Holdot** kényszerít. A bizonyíték
-hiánya soha nem nyit ki egy kaput.
+- **_n_ megállapítás küldése az ügynöknek** egy javítási kérést ír a nyitott kritikus, főbb és kisebb megállapításokhoz, vagy a kipipáltakhoz, egy Ügynök-beszélgetésbe a PR terében. Olvassa vagy módosítsa, majd küldje el: az ügynök javítja a megállapításokat a PR ágán, és push-olja.
+- **_n_ kijelölt megjegyzés közzététele** a kipipált megállapításokat soron belüli megjegyzésként teszi közzé, verdikt nélkül.
 
 ## Az átnézés közzététele a GitHubon
-
-A közzététel külön, szándékosan a felhasználó által kapuzott lépés. A
-`pr_review` pipeline a Control Centerben tartja az átnézést; nem posztol a
-GitHubra.
 
 1. Az **Átnézés** fülön várja meg, amíg megjelenik a
    **Közzététel a GitHubon**
 2. Nyomja meg a **Közzététel a GitHubon** gombot
 
-A Control Center **egyetlen** GitHub-átnézést küld. A már megoldott vagy
-elvetett megállapítások kimaradnak. A gomb minden még nyitott megállapítást
-tartalmaz. (A `publish_review_to_github` MCP eszköz alapértelmezés szerint csak
-a társak által megerősített megállapításokat veszi alapul.) Azok, amelyek fájl-
-és sorhorgonyt hordoznak, soron belüli megjegyzésekké válnak; minden más az
-összefoglaló törzsébe hajlik. A GitHubon az átnézés hordozza az ítéletet: a **Ship** jóváhagyja a
-pull requestet, a kritikus megállapításon kapott **Block** változtatást kér,
-a többi ítélet pedig megjegyzés. Ekkor
-egy felugró értesítés ezt írja: **Közzétéve**.
-
-Az átnézés az AI saját munkája és véleménye, ezért a Control Center bot teszi közzé, nem Ön. A bot csak azon belül jár el, amit Ön megtehet a tárolón; a megállapításokban szereplő @-említések inaktívak, így a bejegyzés senkit sem értesít. A megosztott Control Center Connect alkalmazásban az átnézést maga a Connect küldi be, ehhez Önnek push-hozzáféréssel kell rendelkeznie a tárolóhoz.
-
-Ha a GitHub elutasít egy soron belüli horgonyt, mert a sor nem része a diffnek,
-a teljes átnézés újraküldésre kerül, minden megállapítást az összefoglaló
-törzsébe hajtva, hogy semmi ne vesszen el csendben.
-
-:::caution[A közzétételt korlátok kapuzzák]
-A `pr_review.publishReview` a `prPublish` műveletosztályt deklarálja, és a
-korlátok központi ellenőrzési pontján halad át. Ha a feloldott döntés a
-`prompt`, és nincs csatlakoztatott jóváhagyó, a közzététel elutasításra kerül —
-a korlátok zárt állapotba hibáznak. Állítson be kifejezett szabályt a
-Beállítások → Munkaterület → Ügynökjogosultságok helyen, ha felügyelet nélkül
-szeretné futtatni.
-:::
-
-Más beépített pipeline-ok közvetlenül posztolnak a GitHubra: a `cross_review`, a
-`pr_triage`, a `ticket_to_pr` és a `pre_merge_gate` mind egy hozzászólás-lépéssel
-zárul, amelyet a szerver tesz közzé. Egyedül a `pr_review` tartja vissza a
-kimenetét az Ön számára. Egyik sem olvasztja össze vagy hagyja jóvá a PR-t.
-
-## Átnézők indítása saját maga
-
-Ha Ön szeretné kézben tartani, hogy mely szerepkörök nézzék át a PR-t, és
-melyikük mely fájlokat vizsgálja, használja a `dispatch_reviewers` MCP eszközt
-egy meglévő átnézési térben, vagy adjon átnézőcsomópontokat egy pipeline-hoz.
-Mindkét útvonal, az eszköz pontos szignatúrájával együtt, itt található:
-[Átnéző ügynökök indítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/atnezo-ugynokok-inditasa/).
+A Control Center a nyitott megállapításokkal együtt **egyetlen** átnézést küld, amelyet a Control Center bot tesz közzé. GitHubon a **Ship** jóváhagyja a pull requestet, a kritikus megállapítást tartalmazó **Block** változtatást kér, a kettő közötti bármi pedig megjegyzés. A részletekért lásd: [A közzététel Önnél marad](/hu-HU/kezikonyv/fogalmak/mi-atnezes/#a-közzététel-az-ön-kezében-marad).
 
 ## Kapcsolódó útmutatók
 
 - [PR átnézése és összefésülése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pr-atnezese-es-osszefesulese/)
 - [Átnéző ügynökök indítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/atnezo-ugynokok-inditasa/)
-- [Átnézési számítás (kohorszok és tengelyek)](/hu-HU/kezikonyv/gyakorlati-utmutatok/atnezesi-szamitas/)
 
 ## Kapcsolódó fogalmak
 

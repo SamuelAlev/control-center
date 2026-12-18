@@ -34,11 +34,16 @@ class PrReviewArtifactTab extends ConsumerWidget {
   const PrReviewArtifactTab({
     super.key,
     required this.pr,
+    required this.prRef,
     required this.onFixConversation,
   });
 
   /// The pull request under review.
   final PullRequest pr;
+
+  /// The pull request's address, as the page that hosts this tab resolved
+  /// it.
+  final PrRef prRef;
 
   /// Shows the conversation a "fix findings" run was started in.
   final ValueChanged<String> onFixConversation;
@@ -63,6 +68,7 @@ class PrReviewArtifactTab extends ConsumerWidget {
     if (artifact != null) {
       return _PublishedReview(
         pr: pr,
+        prRef: prRef,
         workProductId: artifact.id,
         spaceId: assoc?.spaceId,
         onFixConversation: onFixConversation,
@@ -177,11 +183,11 @@ class _RunProgress extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final ds = context.designSystem ?? DesignSystemTokens.light();
-    final templates = ref
-        .watch(pipelineTemplatesProvider(run.workspaceId))
+    final pipelines = ref
+        .watch(pipelinesProvider(run.workspaceId))
         .value;
-    final definition = templates
-        ?.where((t) => t.templateId == run.templateId)
+    final definition = pipelines
+        ?.where((t) => t.pipelineId == run.pipelineId)
         .firstOrNull;
     // Ticks the live durations on the nodes.
     ref.watch(pipelineClockProvider);
@@ -254,6 +260,7 @@ class _RunProgress extends ConsumerWidget {
 class _PublishedReview extends ConsumerStatefulWidget {
   const _PublishedReview({
     required this.pr,
+    required this.prRef,
     required this.workProductId,
     required this.spaceId,
     required this.onFixConversation,
@@ -261,6 +268,7 @@ class _PublishedReview extends ConsumerStatefulWidget {
   });
 
   final PullRequest pr;
+  final PrRef prRef;
   final String workProductId;
   final String? spaceId;
   final ValueChanged<String> onFixConversation;
@@ -364,6 +372,7 @@ class _PublishedReviewState extends ConsumerState<_PublishedReview> {
           key: _findingsKey,
           spaceId: spaceId,
           pr: widget.pr,
+          prRef: widget.prRef,
           onFixConversation: widget.onFixConversation,
           fetchFileContent: fetcher,
           controller: _accordion,

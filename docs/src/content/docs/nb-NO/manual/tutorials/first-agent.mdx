@@ -2,7 +2,7 @@
 title: Send ut din første agent
 description: Opprett en agent, gi den et område og en oppgave, og se kjøringen strømme tilbake.
 slug: nb-NO/handbok/veiledninger/forste-agent
-sourceHash: 626b1415789c11d385e7a32cac000ea3e8ca7278
+sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
 ---
 
 ## Det du skal bygge
@@ -11,25 +11,20 @@ Når du er ferdig med denne veiledningen, har du:
 
 - En agent du har opprettet og konfigurert selv
 - Et område der du og den agenten snakker sammen
-- Én fullført kjøring, med committet arbeid i et isolert worktree og en rad i agentens kjøringslogg
+- Én fullført kjøring, med agentens arbeid i et isolert worktree og en rad i agentens kjøringslogg
 
 Forutsetninger: [Ditt første arbeidsområde](/nb-NO/handbok/veiledninger/forste-arbeidsomrade/) fullført, slik at dette arbeidsområdet har et repo registrert og minst én modellleverandør tilkoblet.
 
 ## Steg 1: Opprett en agent
 
 1. Gå til **Innstillinger → Arbeidsområde → Agenter**
-2. Klikk **Ny**. En agent som heter «Navnløs agent» opprettes umiddelbart og velges i agentlisten — det finnes ingen opprettingsdialog og ingenting å bekrefte. Du konfigurerer den på stedet.
+2. Klikk **Ny**. En agent som heter «Navnløs agent» opprettes og velges i agentlisten; du konfigurerer den på stedet.
 3. På fanen **Innstillinger** fyller du ut:
    - **Navn**: noe kort og lett å huske, som `alice`. Dette er det du skriver etter `@`.
    - **Tittel**: hva den gjør, f.eks. «Backend-utvikler»
-   - **Adapter**: `Control Center (built-in)`. Velg denne med vilje — bare det innebygde harnesset kan styres midt i en kjøring og settes på pause ved en turgrense, og det krever ingen CLI installert på serververten.
+- **Adapter**: `Control Center (built-in)`
    - **Modell**: velg fra listen den tilkoblede leverandøren tilbyr
-   - **Ferdigheter**: fest de som passer, f.eks. `testing` eller `architecture`
 4. Trykk **Lagre endringer**
-
-:::note[En agent uten adapter kjører på den innebygde løkken]
-Når Adapter-feltet ikke er satt, faller utsending tilbake til **Control Center (built-in)** — agentløkken inne i serveren, så det er ingenting å installere på verten. Den trenger fortsatt en modell: uten en satt spør den Anthropic om standarden sin, noe som virker hvis du har koblet til en Anthropic-konto, og ellers feiler med `No credential for provider "anthropic"`. Sett begge eksplisitt likevel, ellers kjører du på en modell du ikke valgte.
-:::
 
 **Sjekkpunkt.** Raden i agentlisten viser agentens navn og en hul statusring.
 
@@ -38,57 +33,33 @@ Når Adapter-feltet ikke er satt, faller utsending tilbake til **Control Center 
 1. I sidepanelet finner du **Områder**-delen og klikker på **+**-knappen
 2. Gi området et navn
 3. Under **Legg til agenter** velger du agenten du nettopp opprettet
-4. Hvis arbeidsområdet har repoer, velger du hvilke dette området skal jobbe med
+4. Under **Arkiv som skal tas med**, la repoet du registrerte være valgt
 5. Klikk **Opprett**
 
-Området åpnes. I bakgrunnen klargjør Control Center et copy-on-write-worktree av de valgte repoene for denne samtalen, på sin egen gren. Kildeutsjekkingen din blir aldri rørt.
+Området åpnes. Control Center klargjør en kopi av repoet for dette området, på sin egen gren. Kildeutsjekkingen din blir aldri rørt.
 
 ## Steg 3: Send en oppgave
 
-Skriv én konkret, liten oppgave mot repoet du registrerte. Noe med et kontrollerbart utfall fungerer best — legg til en test, rett opp en lint-feil, gi et symbol nytt navn.
+Skriv én konkret, liten oppgave mot repoet du registrerte. Noe med et kontrollerbart utfall fungerer best: legg til en test, rett opp en lint-feil, gi et symbol nytt navn.
 
-Trykk Enter. Du trenger ikke å `@`-nevne noen: med én agent i området vekker en vanlig melding den. I et område med flere agenter velger `@name` én.
+Trykk Enter. Med én agent i området vekker en vanlig melding den; du trenger ikke å `@`-nevne den.
 
-Control Center setter sammen prompten fra agentens instrukser, persona, skills og områdets kontekst, og sender deretter ut kjøringen.
-
-**Sjekkpunkt.** Send-knappen i skrivefeltet blir til en stopp-knapp — en agent jobber i denne samtalen — og tekst begynner å komme inn.
+**Sjekkpunkt.** Send-knappen i skrivefeltet blir til en stopp-knapp, og svaret fra agenten begynner å komme inn.
 
 ## Steg 4: Se den jobbe
 
-Samtalen viser kjøringen mens den skjer:
+Samtalen viser kjøringen mens den skjer: agentens resonnering, hvert verktøykall (fillesing og -skriving, søk, skallkommandoer) med resultatet, og sammendraget.
 
-- **Resonnering**, vist inline mens agenten tenker
-- **Verktøykall**: fillesing og -skriving, søk, skallkommandoer, hver med resultatet sitt
-- **Tekst**: sammendrag, forklaringer og spørsmål til deg
-
-Hvis agenten spør om noe, svarer du i samtalen, og den fortsetter.
-
-For en kjørings egne måltall og kontrollene for pause, fortsett og stopp finner du den kjørende agenten i **Agenter**-delen av **Generelt**-panelet i området og velger **Åpne aktivitet**.
-
-I aktivitetsfanen viser statusmerket **Kjører**, og deretter **Lyktes** når kjøringen er ferdig. En kjøring som stanser eller går i løkke, viser **Blokkert**; en som feiler, viser **Mislyktes**. I agentregisteret er ringen i agentlisten hul før den første kjøringen og hel når agenten er ledig igjen.
-
-Det som begrenser kjøringen: dens eget copy-on-write-worktree, legitimasjonen som formidles til den ved oppstart og tilbakekalles ved avslutning, et renset miljø, verktøyflaten modusen tillater og tillatelsesreglene for handlinger. Effekter som å pushe en gren eller åpne en pull request er portvoktet separat — se [Tillatelsesregler](/nb-NO/handbok/konsepter/tillatelsesregler/).
+Hvis agenten spør deg om noe, svarer du i samtalen, og den fortsetter.
 
 ## Steg 5: Sjekk resultatet
 
 1. Åpne **Innstillinger → Arbeidsområde → Agenter** og velg agenten din
 2. Åpne fanen **Logger**
 
-**Sjekkpunkt.** Én kjøringsrad som viser status, varighet, start- og sluttidspunkt og adapteren den kjørte på.
+**Sjekkpunkt.** Én kjøringsrad som viser status, varighet, start- og sluttidspunkt og adapteren den kjørte på. Ringen i agentlisten er nå ensfarget.
 
-Agentens endringer er committet på samtalens gren, i worktreet dens. Fordi du ba om kjøringen, er commitene dine: du er forfatter og committer, under adressen forgen din har bekreftet (GitHub-noreply-adressen din fra GitHub-påloggingen), og en `Co-Authored-By:`-trailer krediterer Control Center med mindre du har slått det av. Hvis du ikke er logget inn på forgen, er commitene i stedet botens til Control Center, og kjøringens notater sier det.
-
-## Å få en pull request
-
-Ingenting åpner en pull request av seg selv. Vil du ha en, ber du om den i den samme samtalen:
-
-> Push denne grenen og åpne en pull request mot standardgrenen.
-
-Å pushe (`gitPush`) og PR-oppretting (`prCreate`) ber begge om godkjenning som standard, så forvent en bekreftelse før hver av dem. Hvis ingen godkjenner er koblet til når forespørselen utløses, avvises handlingen i stedet for å tillates — tillatelsesreglene feiler lukket.
-
-PR-en åpnes under den GitHub-identiteten hvis token kjøringen brukte — din, hvis du lagret et personlig token — ikke under agentens navn. Agentens forfatterskap vises på commitene.
-
-Du kan også åpne den selv: **Kildekontroll**-panelet i området har en **Opprett pull request**-knapp som tar med samtalens gren inn i komponeringsskjermen, og **Pull requests → Ny PR** åpner den samme skjermen tom. Det er der den neste veiledningen tar over.
+Når du vil ha dette arbeidet som en pull request, be agenten i samme samtale om å åpne en. Den ber om din godkjenning før den pusher, og igjen før den åpner pull requesten.
 
 ## Oppsummering
 

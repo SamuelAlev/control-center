@@ -354,6 +354,15 @@ extension _DispatchSessionHarness on DispatchSession {
 
       const withdrawnReason = 'the call stopped waiting before anyone answered';
       const unansweredReason = kUnansweredCardReason;
+      // An agent changes Control Center itself only for the person its run
+      // acts for: with none, refused before policy is read or a card raised.
+      if (ActionGuardService.noPersonRefusal(
+            tool.actionClasses,
+            requestedByUserId,
+          )
+          case final refusal?) {
+        return ToolGateDecision.deny(reason: refusal);
+      }
       if (guard != null && tool.actionClasses.isNotEmpty) {
         final actionRequest = const ActionRequestExtractor().extract(
           args,
@@ -441,7 +450,9 @@ extension _DispatchSessionHarness on DispatchSession {
         }
         // Policy asks here (the dial never asks on its own once policy
         // allows), and the resolution above already let a live standing
-        // approval answer it.
+        // approval answer it. The tool says what the call does in the
+        // server's own words, when it can.
+        final described = await tool.describeApproval(args);
         final approved = await ask(
           port,
           ActionGuardService.approvalRequest(
@@ -453,6 +464,8 @@ extension _DispatchSessionHarness on DispatchSession {
             workspaceId: workspaceId,
             agentId: agentId,
             actionSummary: tool.name,
+            title: described?.title,
+            detail: described?.detail,
             kind: tool.approvalTier == ToolApprovalTier.exec
                 ? ConfirmationKind.command
                 : ConfirmationKind.fileWrite,
@@ -460,6 +473,7 @@ extension _DispatchSessionHarness on DispatchSession {
             origin: _scriptOriginOf(origin, origins),
             runId: runLogId,
             onUnanswered: () => unanswered = true,
+            actingUserId: requestedByUserId,
           ),
         );
         if (approved == null) {
@@ -526,6 +540,7 @@ extension _DispatchSessionHarness on DispatchSession {
               ? ConfirmationKind.command
               : ConfirmationKind.fileWrite,
           runId: runLogId,
+          actingUserId: requestedByUserId,
           withdrawn: request.withdrawn.whenCancelled,
           origin: _scriptOriginOf(origin, origins),
           onUnanswered: () => unanswered = true,

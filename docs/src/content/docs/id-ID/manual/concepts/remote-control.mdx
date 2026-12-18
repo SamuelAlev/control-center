@@ -2,238 +2,47 @@
 title: Kontrol jarak jauh dan seluler
 description: Bagaimana ponsel menjangkau server Anda melalui koneksi terenkripsi ujung ke ujung, baik langsung maupun dengan perantara, dan model akses berlapis yang menjaga jangkauan itu tetap sempit.
 slug: id-ID/panduan-pengguna/konsep/kontrol-jarak-jauh
-sourceHash: cb6a1ecae8bc1c410e872649d26d3cae127003f6
+sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
 ---
 
-Control Center adalah aplikasi desktop, tetapi pekerjaan yang dilacaknya tidak
-berhenti saat Anda meninggalkan meja. **Kontrol jarak jauh** memasangkan ponsel
-Anda dengan `cc_server` milik Anda, menggunakan
-**[Remote](https://remote.usectrl.dev/)**, aplikasi pendamping di
-remote.usectrl.dev, sehingga Anda dapat mengikuti fleet dari sana: membaca pesan
-dan tiket, membalas agen, dan memilah umpan berita Anda melalui koneksi terenkripsi
-ujung ke ujung. Ponsel dan `cc_server` adalah endpoint teks asli yang tepercaya;
-relay hanya membawa catatan aplikasi yang terenkripsi.
+**Kontrol jarak jauh** memasangkan ponsel Anda dengan `cc_server` Anda, menggunakan **[Remote](https://remote.usectrl.dev/)**, aplikasi pendamping di remote.usectrl.dev, sehingga Anda dapat menyetujui, mengikuti dan mengarahkan agen, memilah tiket, dan meninjau pull request dari jauh, tanpa harus berada di meja Anda. Apa yang dapat Anda lakukan di sana dijelaskan dalam [Gunakan Control Center di ponsel Anda](/id-ID/panduan-pengguna/panduan-praktis/gunakan-ponsel/). Halaman ini menjelaskan cara koneksi bekerja dan apa yang menjaganya tetap aman.
 
-Anggap saja ini sebagai pendamping yang sebagian besar hanya untuk membaca bagi
-dek. Ini tidak dimaksudkan untuk menggantikan klien desktop lengkap.
+## Bagaimana ponsel menjangkau server
 
-:::note[Dua klien jarak jauh yang berbeda]
-Aplikasi pendamping ponsel dan **build web** lengkap (atau desktop yang diarahkan
-ke server jarak jauh) dapat terhubung langsung ke `cc_server` atau memakai relay
-WebSocket dengan perantara. Kedua jalur memerlukan sesi terenkripsi yang sama;
-ponsel menyediakan lebih sedikit operasi daripada klien lengkap. Lihat
-[Deployment dan klien](/id-ID/panduan-pengguna/konsep/deployment/) untuk
-perbedaan antar klien.
-:::
+Sebuah pemasangan membawa **deskriptor koneksi**: setiap jalur menuju server (LAN, tailnet, `wss://` publik, relay) ditambah sidik jari identitas server. Ponsel mencoba semuanya dan menggunakan yang terbaik yang dapat dijangkaunya. Ketika tidak ada yang dapat dijangkau, ia melewati **relay**: server bergabung ke sebuah ruang yang dijaga undangan di broker relay, dan klien yang dipasangkan bergabung dengannya menggunakan token admisi berumur pendek.
 
-## Transport
+Setiap sesi, langsung atau lewat relay, dienkripsi ujung-ke-ujung antara ponsel dan server. Relay meneruskan rekaman yang tidak dapat didekripsinya, dan ia melihat alamat IP, ukuran, serta waktu, serta dapat membuang atau menunda lalu lintas. Server dan layanan yang diajaknya bicara tetap melihat konten Anda, dan enkripsi dalam transit tidak mengenkripsi data yang disimpan di server.
 
-Ponsel menjangkau `cc_server` melalui WebSocket: baik koneksi langsung
-(loopback, LAN, tailnet, atau `wss://`) maupun ruang yang dibatasi undangan pada
-broker pensinyalan. Kedua jalur memerlukan sesi yang terautentikasi dan
-terenkripsi ujung ke ujung; broker hanya meneruskan catatan terenkripsinya.
-Tidak ada kanal data peer-to-peer.
-
-## Apa yang dapat dilakukan ponsel
-
-Ponsel yang dipasangkan menjangkau sebagian kecil permukaan server yang memang
-disengaja:
-
-- **Baca** tiket, agen, space beserta pesannya dan umpan berita Anda
-- **Balas**: kirim pesan di sebuah space, perbarui atau tetapkan tiket, tandai
-  artikel sebagai sudah dibaca atau disimpan
-- **Jalankan playbook**: buat instance templat rencana yang tersimpan beserta
-  parameternya. Ini hanya _mengusulkan_ rencana; tidak ada yang dieksekusi atau
-  membelanjakan anggaran sampai operator menyetujuinya di Plan Studio pada
-  klien lengkap
-- **Beralih ruang kerja**, dari pemilih milik ponsel itu sendiri
-
-Itu hampir semua yang bisa dilakukannya. Ponsel adalah **prinsipal dengan hak
-istimewa lebih rendah** daripada klien lengkap. Ia tidak dapat menjalankan
-proses, membelanjakan anggaran LLM, melakukan push ke GitHub, atau membuat
-ruang kerja. Lihat [model akses](#model-akses) untuk mengetahui bagaimana
-hal itu ditegakkan, bukan sekadar diniatkan.
-
-## Bagaimana tautan dibangun
-
-Ketika ponsel tidak dapat menjangkau server secara langsung, koneksi memakai
-**relay dengan perantara**: server bergabung ke satu ruang yang dibatasi undangan
-pada broker `wss://` sebagai pemiliknya, dan klien yang dipasangkan bergabung
-dengan token masuk yang dibatasi waktu. Tiga bagian bekerja bersama:
-
-| Bagian                 | Peran                                                                                                                                                                                                                                                                          |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Remote (aplikasi ponsel)** | Aplikasi web pendamping, yang secara bawaan dihosting di `remote.usectrl.dev`, atau dihosting sendiri. Dimuat di peramban, menyimpan catatan pairing di IndexedDB.                                                                                                      |
-| **Broker relay**       | Relay `wss://` tanpa status (`cc_signaling_server`) yang menghosting ruang N-arah. Ia meneruskan catatan terenkripsi tanpa rahasia pairing atau teks asli aplikasi, tetapi melihat pengenal perutean, IP, ukuran catatan, dan waktu. |
-| **`cc_server`**        | Pemilik ruang. Ia menjawab panggilan ponsel melalui dispatcher yang sama dengan yang digunakan setiap klien lain.                                                                                                                                                              |
-
-Tawaran pairing membawa **deskriptor koneksi** yang mencantumkan setiap jalur
-ke server (LAN, tailnet, `wss://` publik, relay) beserta sidik jari
-identitasnya. Resolver ponsel memilih jalur terbaik yang dapat dijangkau. Server
-menandatangani jabat tangan terenkripsi, dan klien menyematkan sidik jarinya.
-Pada koneksi pertama, periksa sidik jari itu terhadap QR atau sumber tepercaya
-lain: identitas bertanda tangan pertama saja tidak membuktikan server mana yang
-Anda jangkau. Penyematan yang berubah ditolak, bukan dipercaya kembali secara
-diam-diam. Relay membawa ciphertext ketika tidak ada jalur langsung, tetapi tetap
-dapat memutus atau menunda koneksi.
-
-## Apa isi payload pairing
-
-Pairing dibuat dari aplikasi dan dikirim sebagai tautan mendalam; lihat
-[Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/) untuk prosedurnya. Yang penting di sini
-adalah anatominya.
+## Tautan pemasangan
 
 ```
 https://<pwa-host>/#<payload>
 ```
 
-Payload berada di **fragment** URL, bagian setelah `#` yang tidak dikirim
-peramban dalam permintaan HTTP ke host PWA. Payload membawa semua yang dibutuhkan
-ponsel untuk menjangkau server dan membuktikan identitasnya: deskriptor koneksi
-(setiap jalur ditambah sidik jari identitas), id perangkat yang baru dibuat,
-kunci yang dibagikan sebelumnya sepanjang 32 byte, dan stempel kedaluwarsa.
-Ponsel mendekodenya, menyimpan catatan pairing secara lokal, dan menghapus
-fragment dari URL. Kode aplikasi web dapat membaca fragment, jadi gunakan host
-aplikasi yang tepercaya dan perlakukan tautannya sebagai rahasia.
+Muatan berada di **fragment** URL, bagian setelah `#` yang tidak dikirim peramban ke host halaman. Muatan membawa deskriptor koneksi, id perangkat baru, kunci pemasangan, dan waktu kedaluwarsa. Ponsel menyimpan pemasangan di perangkat dan menghapus fragment dari bilah alamat. Kode aplikasi itu sendiri dapat membaca fragment, jadi gunakan host aplikasi yang tepercaya dan perlakukan tautan sebagai rahasia.
 
-Ada dua bentuk payload dan keduanya **tidak dapat dipertukarkan**. QR ponsel
-yang dibuat dari panel pairing di dalam aplikasi adalah `PairingPayload` v2 di
-atas, yang diarahkan ke host PWA Remote. `cc_server pair --client-url`
-menghasilkan tautan v1 (`{s, i, k}` — URL server, id perangkat, kunci) untuk klien
-**web** dan **desktop**: buka di peramban, atau tempelkan ke **Tempel tautan pairing**
-di desktop. Keduanya adalah format data pairing, bukan
-fallback transport: kedua klien harus mendukung protokol sesi terenkripsi yang
-berlaku saat ini.
+Ada dua bentuk tautan dan keduanya **tidak dapat dipertukarkan**. QR ponsel dari **Pengaturan → Anda → Perangkat Anda** adalah deskriptor lengkap di atas, untuk app Remote. `cc_server pair --client-url` mencetak tautan yang lebih sederhana (URL server, id perangkat, dan kunci) untuk klien **web** dan **desktop**. Kedua kredensial berakhir setelah 30 hari, dan kebijakan usia perangkat serta waktu idle tingkat server dapat mengakhirinya lebih cepat.
 
-Keduanya juga berbeda masa berlakunya, dan hal ini mudah disalahpahami:
-
-| Dibuat oleh                              | Kedaluwarsa kredensial                       |
-| ---------------------------------------- | -------------------------------------------- |
-| Panel pairing di dalam aplikasi (`pairing.mint`) | 30 hari, selalu                       |
-| `cc_server pair` di baris perintah       | Tidak ada masa kedaluwarsa yang dikodekan; kebijakan server tetap berlaku |
-
-Kebijakan tingkat server untuk usia perangkat maksimum dan batas waktu menganggur
-dapat menolak salah satu kredensial lebih awal. Tidak ada format pairing yang
-melewati kebijakan tersebut.
+Pada penggunaan pertama, ponsel meminta Anda mengonfirmasi server, lalu menyematkan sidik jarinya. Server yang identitasnya kemudian berubah akan ditolak; pasangkan ulang lewat saluran tepercaya jika Anda memang menggantinya.
 
 ## Model akses
 
-Perangkat yang dipasangkan bersifat **terautentikasi tetapi tidak tepercaya**.
-Beberapa gerbang independen mencegah pairing yang disetujui (atau bocor)
-berubah menjadi kendali penuh atas server.
+Perangkat yang dipasangkan adalah **terautentikasi, bukan tepercaya**. Beberapa pemeriksaan independen mencegah pemasangan yang bocor berubah menjadi kendali penuh atas server:
 
-### 1. Keanggotaan, bukan pairing, adalah batasnya
-
-Kunci pairing yang valid membuktikan _perangkat mana_ Anda. Apa yang boleh Anda
-baca atau ubah ditentukan oleh **peran ruang kerja** Anda, yang diselesaikan
-ulang pada setiap panggilan, dan oleh izin per repo untuk apa pun yang
-mengekspos konten repo. Perangkat yang memegang kunci yang sepenuhnya sah tetapi
-dimiliki oleh pengguna yang bukan anggota ruang kerja yang disebutkan akan
-ditolak dengan "Not a member of this workspace".
-
-Batas bawah peran diturunkan dari jenis operasinya, kecuali operasi itu
-mendeklarasikan batasnya sendiri: pembacaan memerlukan `guest`, mutasi
-memerlukan `member`, operasi destruktif memerlukan `admin`.
-
-### 2. Ponsel adalah tingkat sesi yang lebih rendah
-
-Selain pemeriksaan peran, sesi ponsel membawa kemampuan yang lebih rendah
-daripada sesi desktop atau web. Operasi yang dideklarasikan khusus klien lengkap
-ditolak untuk ponsel sebelum handler berjalan, tanpa memandang seberapa tinggi
-hak istimewa pengguna di baliknya: membuat, menampilkan, mengganti nama, dan
-mencabut pairing perangkat; membaca dan menyetel konektivitas tunnel;
-pencadangan server serta ekspor/impor ruang kerja; deteksi dan penghentian
-proses; probe adapter; pengaturan server; admin SSO; kendali fleet; serta
-mengambil alih atau mengembalikan agen yang sedang berjalan.
-
-### 3. Daftar izin alat yang menolak secara bawaan
-
-Khusus untuk permukaan alat MCP (`tools/call`), daftar izin yang menolak secara
-bawaan mengatur alat mana yang boleh dipanggil ponsel. Apa pun yang tidak
-terdaftar akan ditolak sebelum dijalankan. Daftar itu didominasi operasi baca
-dan observasi, ditambah segelintir penulisan yang **hanya lokal** — sebuah
-pesan, pembaruan tiket, penandaan artikel — yang tidak membelanjakan anggaran
-LLM, tidak menjalankan proses, dan tidak menyentuh sistem eksternal.
-
-Misalnya ditolak: berkonsultasi dengan agen, memulai tinjauan AI, menghentikan
-agen, menerbitkan tinjauan ke GitHub, merekrut atau memberhentikan agen, membuat
-ruang kerja.
-
-### 4. Pelingkupan ruang kerja per panggilan
-
-Server **tidak** menyimpan "ruang kerja saat ini". Ia tanpa status secara
-desain: setiap panggilan yang bercakupan ruang kerja harus menyebutkan
-`workspace_id` targetnya dalam argumennya, dan dispatcher menolak panggilan itu
-mentah-mentah ketika id tersebut tidak ada atau menyebut ruang kerja yang tidak
-terdaftar di server — sebelum apa pun membuka basis data. Karena itu, ponsel
-tidak akan pernah mewarisi atau tergelincir ke cakupan klien lain, dan menyebut
-ruang kerja asing juga tidak membantu, karena pemeriksaan keanggotaan di gerbang
-1 tetap berlaku. Ini adalah invarian
-[isolasi ruang kerja](/id-ID/panduan-pengguna/konsep/ruang-kerja/) yang sama
-dengan yang ditegakkan oleh bagian lain produk.
-
-### 5. Enkripsi ujung ke ujung pada koneksi langsung dan melalui relay
-
-Setiap sesi klien, langsung maupun melalui relay, memerlukan jabat tangan Noise
-yang ditandatangani. Kunci pairing mengautentikasi jabat tangan itu; kunci
-sementara yang baru menurunkan kunci lalu lintas, bukan memakai kunci pairing
-untuk menyegel setiap frame. Server menandatangani identitasnya ke dalam
-pertukaran ini dan klien memeriksa penyematan sidik jari yang tersimpan. Tidak ada
-fallback ke teks asli atau klien lama. Token masuk relay hanya membawa klien ke
-dalam ruang; ia tidak dapat mendekripsi catatan.
-
-Kredensial yang dibuat aplikasi dibatasi waktu 30 hari; setelah itu gerbang
-koneksi menolaknya dan ponsel harus melakukan pairing ulang. Pencabutan bersifat
-langsung: server memantau tabel perangkat dan memutus sesi terbuka perangkat
-yang dicabut dalam hitungan detik, bukan menunggu koneksi berikutnya.
-
-### 6. Pembatasan laju per prinsipal
-
-Pembatas jendela geser membatasi lalu lintas alat jarak jauh pada 120 panggilan
-per menit, dengan sub-batas yang lebih ketat 30 per menit untuk verb yang
-mengubah data. Anggaran itu milik **prinsipal, bukan sesi**: tiga perangkat Anda
-menarik dari satu jatah, sehingga klien yang dibajak tidak dapat menambah
-kelonggaran dengan membuka lebih banyak sesi dan satu anggota yang berisik tidak
-dapat merampas jatah anggota lain.
-
-### 7. Broker yang tidak dapat membaca konten aplikasi
-
-Broker relay menghosting ruang sementara yang dibatasi undangan dan meneruskan
-catatan terenkripsi tanpa teks asli aplikasi atau kunci pairing. Namun ia tetap
-melihat alamat IP, pengenal ruang dan peer, ukuran catatan, waktu, serta masa
-hidup koneksi, dan dapat menurunkan atau menunda lalu lintas. Klien yang
-dipasangkan dan `cc_server` yang dipilih adalah endpoint teks asli; operator
-server dan layanan yang dikirimi konten olehnya dapat melihat konten itu.
-Enkripsi saat transit tidak mengenkripsi data server saat tersimpan.
+- **Keanggotaan adalah batasnya.** Pemasangan membuktikan perangkat mana Anda. Apa yang boleh Anda baca atau ubah berasal dari peran Anda di ruang kerja yang dinamai setiap permintaan, diperiksa pada setiap panggilan, dan dari hibah repositori Anda untuk apa pun yang menampilkan kode. Perangkat yang penggunanya bukan anggota ditolak dengan pesan "Bukan anggota ruang kerja ini".
+- **Ponsel adalah tingkat yang lebih rendah.** Operasi yang dicadangkan untuk klien penuh ditolak untuk ponsel, apa pun peran penggunanya: mengelola perangkat yang dipasangkan, backup dan ekspor, single sign-on, server MCP, environment, kontrol proses dan fleet, serta mengambil alih agen yang sedang berjalan.
+- **Sedikit alat MCP.** Jika ponsel memanggil alat MCP, hanya daftar izin pendek berisi alat tiket, agen, space, dan pesan yang ditawarkan.
+- **Batas penggunaan per orang.** Lalu lintas Remote dibatasi 120 panggilan per menit, 30 di antaranya perubahan, dan batas itu dibagi di seluruh perangkat milik satu orang.
+- **Pencabutan langsung.** Mencabut sebuah perangkat menutup sesi-sesi terbukanya dalam hitungan detik.
 
 ## Pembaruan langsung
 
-Setelah dipasangkan, ponsel menerima **pembaruan langsung** sebagai frame
-notifikasi — pesan agen baru, tiket yang ditugaskan kepada Anda, perubahan
-status — yang mencerminkan notifikasi desktop itu sendiri. Server memeriksa
-keanggotaan ruang kerja sebelum meneruskan peristiwa ke sebuah sesi. Klien
-kemudian memfilter peristiwa yang sudah diotorisasi itu ke ruang kerja yang
-sedang Anda lihat; filter tampilan itu bukan batas akses.
-
-## Di mana letaknya
-
-| Permukaan                                                                           | Apa yang ditampilkan                                                                                        |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Pengaturan → Anda → Perangkat Anda** (`/workspaces/:workspaceId/settings/you/devices`) | Klien yang dipasangkan beserta status langsungnya, plus **Pasangkan klien baru** (peramban web, aplikasi desktop, atau ponsel) dan cabut |
-
-Panel yang sama juga membuat pairing untuk peramban atau aplikasi desktop kedua,
-bukan hanya ponsel — alurnya identik, hanya tautan mendalamnya yang berbeda.
-
-::::note
-Kontrol jarak jauh berjalan di sisi server dan **tidak** diekspos melalui MCP.
-Ponsel berbicara dengan dispatcher milik server melalui koneksi langsung atau
-melalui relay yang terenkripsi; ia bukan klien MCP dari server eksternal.
-::::
+Ponsel yang dipasangkan menerima pembaruan langsung yang sama seperti desktop: pesan agen baru, tiket yang ditugaskan kepada Anda, dan persetujuan yang menunggu. Server hanya meneruskan peristiwa untuk ruang kerja yang Anda menjadi anggotanya. Dengan notifikasi latar belakang yang dinyalakan, ponsel juga menerima peringatan saat app ditutup; peringatan itu tidak membawa teks pesan.
 
 ## Lihat juga
 
+- [Gunakan Control Center di ponsel Anda](/id-ID/panduan-pengguna/panduan-praktis/gunakan-ponsel/)
+- [Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/)
+- [Deployment dan klien](/id-ID/panduan-pengguna/konsep/deployment/): posisi ponsel di antara klien
 - [Ruang kerja dan isolasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/): pelingkupan per panggilan yang menjadi sandarannya
 - [Multiplayer — identitas, keanggotaan, dan kehadiran](/id-ID/panduan-pengguna/konsep/multiplayer/): peran, keanggotaan, dan izin repo
-- [Deployment dan klien](/id-ID/panduan-pengguna/konsep/deployment/): posisi kontrol jarak jauh di antara tingkatan klien
-- [Arsitektur](/id-ID/panduan-pengguna/konsep/arsitektur/): posisi kontrol jarak jauh di dalam tumpukan
-- [Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/)

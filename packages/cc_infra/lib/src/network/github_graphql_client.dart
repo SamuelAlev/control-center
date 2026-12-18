@@ -7,6 +7,7 @@ import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/entities/github_team_profile.dart';
 import 'package:cc_domain/core/domain/entities/github_user.dart';
 import 'package:cc_domain/core/domain/entities/github_user_profile.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_comment_hidden_reason.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_user.dart';
 import 'package:cc_domain/features/pr_review/domain/services/mention_matcher.dart'
     show githubPrConversationMentionLogin;
@@ -19,6 +20,8 @@ import 'package:cc_infra/src/network/models/github_pr_review_state.dart';
 import 'package:cc_infra/src/network/models/github_team.dart';
 import 'package:cc_infra/src/network/models/github_viewer_activity.dart';
 import 'package:rhttp/rhttp.dart';
+
+part 'github_graphql_hidden_comments.dart';
 
 /// One bounded `(repos, authors)` slice for profile PR count/search queries.
 typedef ProfileSearchChunk = ({
@@ -169,7 +172,7 @@ class GitHubGraphQLClient {
                 isResolved
                 isOutdated
                 resolvedBy { login }
-                comments(first: 100) { nodes { databaseId } }
+                comments(first: 100) { nodes { databaseId isMinimized minimizedReason } }
               }
             }
           }
@@ -200,7 +203,7 @@ class GitHubGraphQLClient {
         if (id == null || id.isEmpty) {
           continue;
         }
-        final comments = node['comments'] as Map<String, dynamic>?;
+        final comments = (node['comments'] as Map<String, dynamic>?)?['nodes'];
         final resolvedByRaw =
             (node['resolvedBy'] as Map<String, dynamic>?)?['login'] as String?;
         final resolvedByLogin =
@@ -215,10 +218,11 @@ class GitHubGraphQLClient {
             resolvedByLogin: resolvedByLogin,
             commentIds: [
               for (final c
-                  in (comments?['nodes'] as List? ?? const [])
+                  in (comments as List? ?? const [])
                       .whereType<Map<String, dynamic>>())
                 if ((c['databaseId'] as num?)?.toInt() case final int id) id,
             ],
+            hiddenComments: _hiddenReasonsById(comments),
           ),
         );
       }
@@ -231,6 +235,15 @@ class GitHubGraphQLClient {
     }
     return out;
   }
+
+  /// The hidden top-level conversation comments of a PR and why each is
+  /// hidden, by numeric comment id. REST does not say a comment is hidden.
+  Future<Map<int, PrCommentHiddenReason>> listHiddenIssueComments({
+    required String owner,
+    required String repo,
+    required int number,
+    CancelToken? cancelToken,
+  }) => _listHiddenIssueComments(owner, repo, number, cancelToken);
 
   /// Marks a review thread resolved, or reopens it.
   ///
@@ -350,6 +363,8 @@ class GitHubGraphQLClient {
               nodes {
                 databaseId
                 id
+                isMinimized
+                minimizedReason
                 reactions(first: 100) {
                   nodes { id content user { login } }
                 }
@@ -390,6 +405,7 @@ class GitHubGraphQLClient {
           GitHubReviewReactionSet(
             databaseId: databaseId,
             nodeId: nodeId,
+            hiddenReason: _hiddenReasonOf(node),
             reactions: [
               for (final r
                   in (reactionNodes['nodes'] as List? ?? const [])

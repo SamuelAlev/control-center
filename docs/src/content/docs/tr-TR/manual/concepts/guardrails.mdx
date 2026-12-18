@@ -2,80 +2,59 @@
 title: Korumalar — her değiştirici eylem için tek ilke
 description: Control Center her ajan yan etkisini neden tek bir izin/soru/ret motorundan geçiriyor, ActionClass sınıflandırması bilinçli olarak nasıl küçük kalıyor ve özerklik kadranı gerçekte neyi değiştiriyor.
 slug: tr-TR/kilavuz/kavramlar/korumalar
-sourceHash: bb98b2ca26ae104ab7701d4d381cd5c41d25d32f
+sourceHash: a2ef3ba771a3ecea9a3984566e6e79e5ecae77f6
 ---
 
-Control Center'daki ajanlar dosya silebilir, dal push edebilir, pull request
-yayımlayabilir ve harici API'ler çağırabilir. Bunların her biri farklı bir risk
-_türüdür_ ve uzun süre boyunca yalnızca biri — shell komutları — için bir ilke
-vardı. Korumalar, bir ajanın gerçekleştirebileceği her değiştirici eylem için, o
-eylemi hangi çalışma zamanının veya aracın önerdiğinden bağımsız olarak tek bir
-soruyu aynı biçimde yanıtlamak için vardır: **buna izin mi veriliyor, onay mı
-gerekiyor, yoksa reddediliyor mu?**
+Control Center’daki ajanlar dosya silebilir, dal push edebilir, pull request yayımlayabilir ve harici API’ler çağırabilir. Korumalar, bir ajanın gerçekleştirebileceği her değiştirici eylem için, hangi çalışma zamanının veya aracın önerdiğinden bağımsız olarak tek bir soruyu aynı biçimde yanıtlar: **buna izin mi veriliyor, onay mı gerekiyor, yoksa reddediliyor mu?**
 
 ## Tek motor, her kilit nokta
 
-Tam olarak tek bir ilke motoru vardır. Bir eylemin sistemden çıkabileceği her
-noktada ona danışılır: yerleşik harness'ın araç kaydı, sunucu tarafındaki MCP
-dağıtıcı kapısı ve repo-op mutasyonları. Bu yüzden bir kez yazılan kural, hem
-yerleşik çalışma zamanında hem de harici ajan CLI'larında geçerli olur —
-etrafından dolaşan ikinci, daha sessiz bir yol yoktur. Bir kural ayrıca eylem sınıfı yerine bir komut önekiyle eşleşebilir; iki biçim de aynı depoda bir arada bulunur.
+Tek bir politika motoru vardır. Eylemin sistemden çıkabileceği her yerde danışılır: yerleşik ajanın araçları, Control Center’ın Claude Code’a sunduğu araçlar, Claude Code’un kendi shell’i, dosya yazma ve web araçları (bir hook üzerinden), push ağ geçidi ve uygulamada insanların çalıştırdığı işlemler. Bu nedenle bir kez yazılan bir kural her adaptöre uygulanır ve bir [kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/#onaylar-ve-sorular) betiğinden gelen bir çağrı, doğrudan çağrıyla aynı kapıdan geçer.
 
-Ne var ki motor, işletim sistemi sandbox'ının yerini tutmaz; sandbox da onun
-yerini tutmaz. Farklı soruları yanıtlarlar: korumalar, Control Center'ın
-görebildiği bir çağrının gerçekleşmesine hiç izin verilip verilmediğine karar
-verir; sandbox ise ortaya çıkan sürecin nerelere erişebileceğini sınırlar.
-`cc_server`, ana makine bir arka uç sunduğunda sandbox'ı uygular — ancak
-[Windows hiçbir şey sunmaz ve Linux `bwrap` ile `socat` gerektirir](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/). Bu
-ana makinelerde yalnızca sunucu sahibinin çalıştırmaları başlar; sahip, `--sandbox off` ile herkes için sandbox'ı kapatmadıysa. Sandbox olmadan başlayan her çalıştırma için korumalar, bir tabanın üzerinde oturan bir ilke değil, en dıştaki uygulama katmanıdır; ne kadar izin verici olacağınıza karar verirken bunu bilmek faydalıdır.
-
-### Bir betiğin yaptığı çağrılar
-
-Bir [kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/) betiği araçları kod içinde, birçok birden çağırır; ama her çağrısı motora giden ayrı bir araç çağrısıdır. Doğrudan bir çağrıyla aynı harness kapısını ya da MCP dispatcher kapısını geçer; aynı kuralları, aynı onay istemini ve aynı denetim kaydını kullanır. Betiğin yaptığı hiçbir şey, onu başlatan `repl` çağrısı onaylandı diye onaylanmış sayılmaz.
-
-Bir betikten gelen çağrılar için iki ek kural geçerlidir, çünkü tek bir betik yüzlerce çağrı yapabilir ve her reddi yakalayabilir:
-
-- en fazla 10 çağrısı bir kişiye onay için ulaşır; bir kişinin onayını gerektiren sonraki çağrılar kart gösterilmeden reddedilir;
-- bir kişi çağrılarından birini reddettiğinde, onay gerektiren kalan çağrıları sormadan reddedilir.
-
-Bir betiğin açtığı kart bunu söyler ve betiği açmanıza izin verir. Betik kart açıkken biterse kart geri çekilir ve bundan sonra gelen bir yanıt red olarak kaydedilir ve hiçbir şeyi onaylamaz.
+Motor, işletim sistemi sandbox’ının yerini tutmaz ve sandbox da onun yerini tutmaz. Korumalar, Control Center’ın görebildiği bir çağrının gerçekleşmesine hiç izin verilip verilmediğine karar verir; sandbox ise ortaya çıkan sürecin nerelere erişebileceğini sınırlar. [Sandbox olmadan](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/#sandbox-olmayan-bir-ana-makinedeki-ajanlar) başlayan herhangi bir çalıştırma için korumalar en dıştaki uygulama katmanıdır; ne kadar izin verici olacağınıza karar verirken bunu bilmek faydalıdır.
 
 ## ActionClass: bilinçli olarak kapalı bir sınıflandırma
 
-Her değiştirici araç, kapalı bir on dört etki sınıfı kümesinden hangi
-**ActionClass**'lara ait olduğunu bildirir. Bunlardan altısı kutudan çıktığı
-hâliyle sorar; geri kalanı izin verir ve bunu değiştiren şey bir kuraldır.
+Her değiştirici araç, kapalı bir on sekiz kümeden hangi **eylem sınıflarına** ait olduğunu bildirir. Bunlardan on tanesi kutudan çıktığı hâliyle önce sorar; geri kalanı izin verir ve bunu değiştiren şey bir kuraldır.
 
-| Sınıf                      | Yerleşik varsayılan | Neyi kapsar                                                          |
-| -------------------------- | ------------------- | -------------------------------------------------------------------- |
-| `fileDelete`               | **önce sor**        | Bir dosyayı silme (silme biçimli bir yazma, `rm`)                    |
-| `gitPush`                  | **önce sor**        | Uzak bir git deposuna push etme                                      |
-| `prCreate`                 | **önce sor**        | Pull request oluşturma                                               |
-| `prPublish`                | **önce sor**        | İnceleme yayımlama, PR birleştirme                                   |
-| `vendorSyncWrite`          | **önce sor**        | Harici bir bilet sağlayıcısına yazma (Linear, Jira, GitHub senkronizasyonu) |
-| `fileWriteOutsideWorktree` | izin ver            | Yalıtılmış çalışma ağacının dışındaki bir dosyaya yazma              |
-| `gitCommit`                | izin ver            | Bir git commit'i oluşturma                                           |
-| `networkEgress`            | izin ver            | Ağa çıkış (web getirme, rastgele HTTP)                               |
-| `secretAccess`             | izin ver            | Bir secret veya kimlik bilgisi okuma                                 |
-| `packageInstall`           | izin ver            | Paket kurma (npm, pip, pub, brew)                                    |
-| `processSpawn`             | izin ver            | Süreç başlatma (shell ve shell'e çıkan her şey)                      |
-| `workspaceMutation`        | izin ver            | Çalışma alanı yapısını değiştirme (depolar, alanlar, ajanlar)        |
-| `enclosureControl`         | izin ver            | Bir enclosure'ı (rig) yönetme: bir VM başlatma, ona girdi gönderme   |
-| `hostExecution`            | **önce sor**        | Bir ajanın isteğiyle, herhangi bir sandbox dışında sunucu ana makinesinde bir komut çalıştırma: ortam görevleri, süreçler, compose yığınları ve çekirdeği sınırlandırılmamış çalışan `eval` |
+| Eylem | Sınıf | Yerleşik varsayılan | Neyi kapsar |
+| --- | --- | --- | --- |
+| **Dosya sil** | `fileDelete` | Önce sor | Bir dosyayı silme (silme biçimli bir yazma, `rm`) |
+| **Çalışma ağacının dışına yaz** | `fileWriteOutsideWorktree` | İzin ver | Yalıtılmış çalışma ağacının dışındaki bir dosyaya yazma |
+| **Commit oluştur** | `gitCommit` | İzin ver | Bir git commit’i oluşturma |
+| **Uzak depoya push et** | `gitPush` | Önce sor | Uzak bir git deposuna push etme |
+| **Pull request aç** | `prCreate` | Önce sor | Pull request oluşturma |
+| **Pull request güncelle veya birleştir** | `prPublish` | Önce sor | Bir pull request’e yorum yapma, düzenleme, inceleme veya birleştirme |
+| **Harici takip sistemine yaz** | `vendorSyncWrite` | Önce sor | Linear, Jira veya GitHub’a bilet yazma |
+| **Ağa eriş** | `networkEgress` | İzin ver | Sandbox’ın bir ağı olup olmadığı ve web getirmeleri |
+| **Bir secret oku** | `secretAccess` | İzin ver | Bir secret veya kimlik bilgisi okuma |
+| **Paket kur** | `packageInstall` | İzin ver | Paket kurma (npm, pip, pub, brew) |
+| **Süreç çalıştır** | `processSpawn` | İzin ver | Süreç başlatma (shell ve shell’e çıkan her şey) |
+| **Çalışma alanı yapısını değiştir** | `workspaceMutation` | İzin ver | Depoları ve ajanları değiştirme |
+| **Bir enclosure’ı (rig) yönet** | `enclosureControl` | İzin ver | Bir VM başlatma, ona girdi gönderme |
+| **Ana makinede komut çalıştır** | `hostExecution` | Önce sor | Bir ajanın isteğiyle, herhangi bir sandbox dışında sunucu ana makinesinde bir komut çalıştırma: ortam görevleri, süreçler, compose yığınları ve çekirdeği sınırlandırılmamış çalışan `eval` |
+| **Alanları, konuşmaları ve çalıştırmaları değiştir** | `controlPlaneWrite` | Önce sor | Bir alan veya konuşma oluşturma ya da değiştirme, bir alanı paylaşma, başka bir çalıştırmayı duraklatma veya durdurma, bir pipeline’ı devre dışı bırakma |
+| **Diğer alanlarda ve pipeline’larda çalıştırma başlat** | `runStart` | Önce sor | Başka bir alandaki ajanı uyandırma, bir pipeline’ı başlatma veya yeniden deneme, bir çalıştırmayı sürdürme |
+| **Alanları, pipeline’ları ve çalıştırmaları sil** | `controlPlaneDelete` | Her zaman sorar | Bir alanı, bir pipeline’ı, bir tetikleyiciyi, bir zamanlamayı, bir pipeline çalıştırmasını silme |
+| **Pipeline’ları, tetikleyicileri ve zamanlamaları değiştir** | `automationChange` | Her zaman sorar | Bir pipeline’ı kaydetme veya etkinleştirme, bir tetikleyiciyi kaydetme veya etkinleştirme, bir zamanlamayı kaydetme |
 
-Varsayılan olarak izin veren sekiz sınıf, altlarında sandbox tabanının geçerli
-olduğu varsayımıyla seçildi. Ana makine bir arka uç sunduğunda bu böyledir ve `--sandbox off` altında değildir; Windows'ta ya da `bwrap` ve `socat` eksik bir Linux makinesinde sahibin kendi çalıştırmaları için de değildir. Dolayısıyla orada `fileWriteOutsideWorktree` veya `packageInstall` için bir kapı istiyorsanız, yazmanız gereken bir kural vardır.
+İzin varsayılanı olan sınıflar, altlarında bir sandbox olduğunu varsayar. Bir çalıştırmada sandbox yoksa, **Çalışma ağacının dışına yaz** veya **Paket kur** için kapı koymak yazmanız gereken bir kuraldır.
 
-Küme bilinçli olarak kapalıdır. Sınıf bildirmeyen yeni bir değiştirici araç
-ratchet testini geçemez; bu yüzden sınıflandırma ancak açık ve gerekçeli bir
-kararla büyüyebilir — "sınıflandırmanın şişmesi bu özelliğin sonu demektir." On dört sınıf, insanların gerçekte yazdığı ilkeleri ifade etmeye yeter (sormadan asla
-push etme, bir çalışma ağacının dışında asla silme, okumalara her zaman izin
-ver) ve ayarlar arayüzünün anlaşılır kalmasını sağlayacak kadar da azdır.
+Küme bilerek kapalıdır: hiçbir sınıf bildirmeyen yeni bir araç bir testte başarısız olur; bu yüzden liste yalnızca bilinçli bir kararla büyür ve tek bir ekranda okunabilecek kadar kısa kalır.
+
+### Control Center’ın kendisiyle ilgili sınıflar
+
+Son dört sınıf, bir ajanın kodunuzu değil Control Center’ı çalıştırmasını kapsar (bkz. [Control Center araçları](/tr-TR/kilavuz/referans/mcp-araclari/#control-center-araçları)). Böyle bir araç, çalıştırmanın adına hareket ettiği üye olarak hareket eder; o üyenin hakları çağrı anında okunur ve o üyenin kendi tıklamasının yapacağını yapar. Bu sınıflar diğerlerinden üç yönden farklıdır:
+
+- **Çalıştırmanın arkasında bir kişi olmalıdır.** Bunlardan birini bildiren bir çağrı, çalıştırma kimse adına hareket etmiyorsa herhangi bir kart gösterilmeden reddedilir: elle başlatılmamış bir pipeline adımı veya başka bir ajanın uyandırdığı bir çalıştırma. Kendi zamanlamanızın başlattığı bir çalıştırma sizin adınıza hareket eder: size sorar ve kimsenin yanıtlamadığı bir kart [süresi dolunca reddedilir](/tr-TR/kilavuz/nasil-yapilir/zamanlamalar-ve-uyandirmalar/).
+- **Kartı yalnızca o kişi veya bir çalışma alanı yöneticisi yanıtlar.** Başka bir üyenin onaylaması, ona kendisine ait olmayan hakları ödünç verir. Kartın metnini sunucu, baktığı şeylerden yazar (alanın adı, bir silmenin kaç konuşmayı kaldıracağı); ajan asla yazmaz.
+- **Bunlardan ikisine izin verilemez.** `controlPlaneDelete` ve `automationChange`, **Önce sor** veya **Reddet** kabul eder ve asla **İzin ver** kabul etmez: hiçbir kapsamdaki kural, hiçbir politika şablonu, hiçbir kalıcı onay ve hiçbir özerklik düzeyi kartı atlatamaz; kart “bunu hatırla” seçeneği sunmaz.
+
+`controlPlaneWrite` ve `runStart` varsayılan olarak sorar ve diğer her sınıf gibi bir **İzin ver** kuralı kabul eder.
 
 ## Kurallar ve kapsam çözümlemesi
 
-Bir kural `(scope, ActionClass | command prefix) → allow | prompt | deny`
-eşlemesi yapar. Kapsamlar en özgülden en gene doğru iç içe geçer:
+Bir kural, `(scope, ActionClass | command prefix) → allow | prompt | deny` eşlemesini yapar. Kurallar **Ayarlar → Çalışma alanı → Ajan izinleri** bölümünde ayarlanır; orada bir “ya olursa” kontrolü, bir eylemi hangi kuralın belirleyeceğini gösterir (bkz. [Korumaları yapılandırma](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/)). Kapsamlar en spesifikten en az spesifiğe doğru iç içe geçer:
 
 **alan > ajan > çalışma alanı > mod ön ayarı > yerleşik varsayılan**
 
@@ -93,174 +72,54 @@ kuralı en uzun komut önekiyle eşleşir. İzin, hiçbir yerde reddi yenmez.
   kısıtlayıcı biçimde birleştirir; birkaç sınıf sorduğunda tek bir onay hepsini
   listeler.
 
-Bilinçli olarak tur başına kalıcı bir kilit yoktur. Her araç çağrısı ilkeyi
-sıfırdan yeniden çözümler; bu yüzden aynı eylem için tekrar tekrar sorulması,
-tura bağlı herhangi bir şeyle değil, operatörün kendi süreli onayıyla sınırlanır.
+Salt okunur modun ön ayarı, **Ağa eriş** ve **Bir secret oku** dışındaki her sınıfı reddeder: araştırma bunun için vardır.
 
 ## Argüman düzeyinde kurallar
 
-Bir kural, bir eylemin yalnızca fiilini değil ARGÜMANLARINI da kısıtlayabilir.
-"Push edebilir" ile "`feature/*` dalına push edebilir" farklı iddialardır ve
-yalnızca ikincisi bir denetimdir — yalnızca fiile yetki veren bir yetenek kapısı,
-yayımlanmış ajan olaylarının çoğunun arkasındaki biçimdir.
-
-Bir kısıt şunları adlandırabilir:
-
-- **yollar** — glob kalıpları (`repos/**`, `!**/.env`)
-- **ref'ler** — git ref'leri, `!` olumsuzlamasıyla (`['**', '!main']` "main
-  dışındaki her dal" diye okunur)
-- **host'lar** — alt alan adı joker karakterleriyle ağ hedefleri (`*.internal`)
-- **komutlar** — sözcük sınırında eşleşen komut önekleri
-- **araçlar** — çağrının adını verdiği tam araç, böylece bir onay aynı etkiye sahip her aracı değil yalnızca bir aracı kapsayabilir
-- **üst sınırlar** — `maxCount` / `maxMicros`, böylece "en fazla 50 dosya sil"
-  ifade edilebilir
-
-Dilbilgisini kapalı ve döngüsüz tutmanın üç sonucu vardır ve üçü de asıl amaçtır:
-her kural geri okuyabileceğiniz bir cümle olarak görünür, her ret eşleşen kısıtı
-adlandırabilir ve ilkenin tamamı numaralandırılabilir — bir ajanın *çalışmadan
-önce* neler yapabileceğini görebilirsiniz.
-
-Önem taşıyan üç kural:
+Bir kural, bir eylemin yalnızca fiilini değil, argümanlarını da kısıtlayabilir. “Push yapabilir” ile “`feature/*` dalına push yapabilir” farklı iddialardır ve yalnızca ikincisi bir kontroldür. Bir kısıt yolları (`repos/**`, `!**/.env`), git referanslarını (`['**', '!main']`, “main dışındaki her dal” anlamına gelir), ana makineleri (`*.internal`), komut öneklerini, tam aracı veya bir üst sınırı (“en fazla 50 dosya sil”) adlandırabilir.
 
 - **Kısıtlı bir kural**, aynı kapsamda kısıtsız olandan **daha özgüldür**; bu
   yüzden "`main` dalına push etmeyi reddet", sıralamayı kimse düşünmeden "push
   etmeye izin ver"i yener.
-- **Kısıtlayıcı** bir kural (reddet / sor), istek adlandırdığı değerlerden
-  *herhangi birine* dokunduğunda uygulanır; **izin verici** bir kural (izin ver)
-  ise yalnızca istek onun *tamamen* içinde olduğunda uygulanır. İkisini aynı
-  biçimde okumak, bir ajanın yasak bir yolun yanına zararsız bir yol ekleyerek
-  yasağı aklamasına izin verirdi.
-- İsteğin hiçbir şey söylemediği bir yönü adlandıran bir kural ne uygulanır ne
-  atlanır: **onaya yükseltir**. Sessizce atlamak, korumalı dal kurallarının
-  tamamını ref'ini bildirmeyen bir araca karşı işlevsiz kılardı; sessizce
-  reddetmek, çıkarıcının tanımlayamadığı her push'u geri çevirirdi. Bağlı bir
-  onaylayıcı yokken, mevcut varsayılanı ret olan kural bu yükseltmeyi bir redde
-  dönüştürür.
+- **Kısıtlayıcı** bir kural (reddet / sor), istek adlandırdığı değerlerden *herhangi birine* dokunduğunda uygulanır; **izin verici** bir kural (izin ver) ise yalnızca istek onun *tamamen* içinde olduğunda uygulanır; böylece yasak bir yol, masum bir yolun yanında gizlenerek geçemez.
+- Bir kural, isteğin hiçbir şey söylemediği bir şeyi adlandırdığında (dalını bildirmeyen bir araca karşı bir dal kuralı gibi) tahmin yürütmek yerine bir kişiye sorar. Bağlı bir onaylayıcı yoksa bu bir reddir.
 
-## Bir komut kuralının yakalayabildikleri ve yakalayamadıkları
-
-Bir `commandPrefix` kuralı sözcük sınırında eşleşir: `git push` ifadesi
-`git push origin main` ile eşleşir, `git pushx` ile eşleşmez. Shell'i
-**normalleştirmez**.
-`git  push` (iki boşluk), `cd sub && git push` ve `GIT_DIR=… git push` farklı
-dizelerdir ve hiçbiri `git push` hakkındaki bir kuralla eşleşmez.
-
-Bu gerçek bir sınırdır ve üstü örtülmek yerine açıkça söyleniyor: komut kuralları,
-sıradan ajan davranışını biçimlendirmek için bir operatör kolaylığıdır;
-**düşmanca** davranan bir ajana karşı bir sınır değildir. Sınırlar etki
-sınıflarıdır (bir aracın bildirdiği ve yeniden adlandıramayacağı sınıflar), ilke
-deposunun altındaki mod komut ağı ve her ikisinin altındaki işletim sistemi
-sandbox'ıdır. `allow` olarak çözülen bir komut kuralı bu ikisinden hiçbirini
-hiçbir zaman gevşetmez — mod ağı sonradan çalışır ve onun `deny` kararı nihaidir.
+Bir komut kuralı bir kelime sınırında eşleşir (`git push`, `git push origin main`’i kapsar, `git pushx`’i değil) ve shell’i normalleştirmez: `cd sub && git push` farklı bir dizedir. Komut kuralları olağan ajan davranışını biçimlendirir; ajanın çalıştırdığını gizlemesine karşı bir sınır **değildir**. Bu sınır, etki sınıfları, modun komut politikası ve işletim sistemi sandbox’ıdır.
 
 ## Süreli onaylar
 
-Bir ajanın eyleminin onay kartı oluşturduğunda ve eylem, sınıfından daha dar adlandırılabilecek bir şeye sahipse, kart **8 saatliğine onayla** seçeneğini sunar. Bunu seçmek, sizin belirlediğiniz kurallarla aynı depoya gerçek bir ilke kuralı yazar; bu bir süreli onaydır, kaynağı `remembered` ve bir son kullanma tarihi vardır:
+Bir ajanın eyleminin onay kartı oluşturduğunda ve eylem, sınıfından daha dar adlandırılabilecek bir şeye sahipse, kart **8 saatliğine onayla** seçeneğini sunar. Bunu seçmek, sizin belirlediğiniz kurallarla aynı depoya gerçek bir ilke kuralı yazar; bu bir süreli onaydır ve bir son kullanma tarihi vardır:
 
 - **Kapsamla sınırlı.** Soru hangi alandan geldiyse o alan için yazılır; tüm çalışma alanı için yalnızca bir yöneticinin yanıtı yazılabilir.
 - **Dar.** Bir dal ailesini adlandırır (`feature/login` dalına push onayı `feature/**` kapsar, `main` değil), bir klasörü, bir host’u, tam komutu veya aracı. Bir commit, o alan için bir sınıf olarak onaylanan tek eylemdir: adlandırabileceği daha dar bir şey yoktur.
 - **Kendini iptal eder.** 8 saat sonra sona erer ve ajan izinleri sayfasında daha erken iptal edilebilir.
 
-Süreli onay yalnızca bir soruyu atlatır. Kendi kapsamında ya da daha geniş bir kapsamda ayarlanmış Önce sor kararını yanıtlar; hangi kapsamdan gelirse gelsin Reddet kararını hiçbir zaman yanıtlamaz. Eylem için belirlediğiniz kuralın yanında saklanır; bu nedenle o kuralı değiştirmek onayı yerinde bırakır ve onayı iptal etmek kuralı bırakır.
+Süreli onay yalnızca bir soruyu atlatır. Kendi kapsamında ya da daha geniş bir kapsamda ayarlanmış Önce sor kararını yanıtlar; hangi kapsamdan gelirse gelsin Reddet kararını hiçbir zaman yanıtlamaz. Eylem için kuralı değiştirmek onayı yerinde bırakır ve onayı iptal etmek kuralı bırakır.
 
 Bazı kapılar, politika bir çağrıya izin verdikten sonra kendi başlarına sorar: bir aracın kendi bildirdiği onay ya da bir mod komut ağı. Yalnızca tam olarak o aracı veya komutu adlandıran süreli onay için sorularını atlarlar. Eylemi İzin ver olarak ayarlamak onları susturmaz.
 
-Üç kart iki düğme bırakır, çünkü taşınacak bir şey yoktur: sandbox'ın bir klasörden program çalıştırmasına izin vermek (bu onay zaten iptal edebileceğiniz kayıtlı bir izindir), bir kez onayladığınız yıkıcı bir işlem ve bir beceri kurulumu (değişen bir beceri yeniden sormalıdır).
-
-## Uygulama düzeyleri
-
-Her kural birini taşır:
-
-- **tavsiye** — izin verir, ancak kuralın eşleştiğini kaydeder. Bu, benimseme
-  yoludur: katı bir kuralı tavsiye kipinde devreye alın, bir hafta boyunca
-  denetim kaydını okuyup tam olarak neyi *engelleyeceğini* görün, sonra onu
-  yükseltin. Bu kademe olmasaydı katı ilkeler hiçbir zaman etkinleştirilmezdi.
-- **yumuşak** — reddeder; geçersiz kılma iznine sahip biri tarafından, kayda
-  geçen bir gerekçeyle geçersiz kılınabilir. Geçersiz kılmanın kendisi de
-  denetlenen bir olaydır.
-- **katı** (varsayılan) — reddeder. Hiçbir şey onu geçersiz kılamaz.
-
 ## Yönetilen katman
 
-Bir kurulum operatörü, hiçbir çalışma alanı yöneticisinin gevşetemeyeceği bir
-ilke sabitleyebilir. Yönetilen kurallar sunucu tarafında yaşar ve her çalışma
-alanının kendi zinciriyle **en kısıtlayıcı** biçimde birleştirilir — zincirin
-başındaki bir kapsam değildirler, çünkü zincirin başında yer alan yönetilen bir
-`allow`, kurulumun bir çalışma alanının ret kararını geçersiz kılmasına izin
-verirdi; bu da bir kıskacın var olma amacının tam tersidir. Bu nedenle yönetilen
-bir kural yalnızca sıkılaştırabilir.
-
-`CC_SERVER_MANAGED_POLICY` değişkenini bir JSON dosyasına ayarlamak, depolanan
-kuralları tamamen geçersiz kılar; bir operatörün hiçbir yönetici arayüzünün
-değiştiremeyeceği bir duruşu sabitlemesini sağlayan şey budur —
-"geliştiricilerimin güvenlik denetimlerini devre dışı bırakmasını engelleyebilir
-miyim?" sorusunun yanıtı.
+Sunucu sahibi, bir çalışma alanı yöneticisinin gevşetemeyeceği kuralları, `CC_SERVER_MANAGED_POLICY` ortam değişkeninin adını verdiği bir JSON dosyasında sabitleyebilir. Yönetilen kurallar, her çalışma alanının kendi kurallarıyla **en kısıtlayıcı** olacak şekilde birleştirilir; bu nedenle yalnızca sıkılaştırabilirler.
 
 ## Özerklik kadranı paralel bir sistem değil, bir profildir
 
-Alan başına özerklik kadranı, ikinci bir mekanizma değil, aynı ilke deposu
-üzerinde adlandırılmış bir profildir. Üç ayarı `proposeOnly`, `actWithApproval`
-ve `actFreely` olarak saklanır ve gönderilir (tireli biçimler yalnızca arayüz
-metnidir ve `autonomy.setForSpace` başka her şeyi reddeder). Ayar boş
-bırakılırsa `actWithApproval` gibi davranır.
+Kapsam başına, ajan başına özerklik kadranı, kurallar çözüldükten sonra onlarla birleşir. Bir kuralın **Önce sor** veya **Reddet** kararını sessiz bir evete dönüştüremez.
 
-Her birinin çözümlenmiş bir karara etkisi:
+- **Yalnızca öner**, her kapıya tabi eylemi her adaptörde doğrudan reddeder. Ajan yine de akıl yürütüp yanıt verebilir; yalnızca harekete geçemez ve mesajı bunun nedenini söyler.
+- **Onayla hareket et** (ve ayarın boş bırakılması), yukarıda açıklanan, varsayılanı ret olan onay kapısıdır.
+- **Serbest hareket et**, hiçbir kuralın sormadığı soruları atlar: bir aracın kendi onayı, örneğin yerleşik ajanın bir çalıştırmasında harici bir MCP sunucusunun aracına yapılan bir çağrı. Bir kuraldan gelen **Önce sor** yine sorar ve **Reddet** yine engeller.
 
-- **`proposeOnly`** kapıya tabi her aracı doğrudan reddeder. Ajan yine de akıl
-  yürütüp yanıt verebilir; yalnızca harekete geçemez ve mesajı bunun nedenini
-  söyler.
-- **`actWithApproval`** (ve ayarın boş bırakılması), yukarıda açıklanan
-  varsayılanı ret olan onay kapısıdır.
-- **`actFreely`**, katı bir `deny` olarak çözülmeyen her şeyi önceden onaylar.
+Ajanlar arasındaki devretme de aynı şekilde korunur: 3 derinlik sınırı, döngü algılama, bir **özerklik tavanı** (devredilen ajan, devredenden daha fazla özerklikle asla hareket edemez) ve bir **bütçe zarfı** (devretme, devredenin kalan bütçesini harcar ve yeni bütçe üretemez).
 
-Sonuncusunun yumuşatılmak yerine açıkça söylenmesi gerekir: `actFreely` altında
-bir `prompt` kararı bir onaylayıcıya **yükseltilmez** — izin verilir ve kimseye
-sorulmaz. Kadrandan yalnızca açık bir `deny` kuralı sağ çıkar. Dolayısıyla
-`actFreely` bir kolaylık ayarı değil, bilinçli bir özerklik devridir ve
-varsayılanı ret olan kural tam da önemli olduğu durumu (`actWithApproval`,
-varsayılan) korur.
+## Korumaların ulaşmadığı yerler
 
-Ajanlar arasındaki devretme, `delegate_task` kilit noktasında dört korumanın
-tamamıyla korunur: bir derinlik sınırı (varsayılan 3), döngü algılama, bir
-**özerklik tavanı** (devredilen ajan, kendisine devreden ajandan asla daha fazla
-özerklikle hareket edemez — ayrıcalık, iş daha serbest bir ajana verilerek
-aklanamaz) ve bir **bütçe zarfı** (devretme, devredenin kalan bütçesinden düşer
-ve yeni bütçe yaratamaz). Her biri, korumanın gerekçesi ajana birebir
-döndürülerek yüksek sesle reddedilir.
-
-## Adaptör dürüstlük matrisi
-
-Her çalışma zamanı, Control Center'ın her eylemi yakalamasına izin vermez. Harici
-ajan CLI'ları bazı araçları yerel olarak, süreç içinde çalıştırır; oraya hiçbir
-kapı yerleşemez. Bunun aksini varsaymak yerine her adaptör bir **dürüstlük
-matrisi** taşır: adaptör başına, Control Center'ın araç yüzeyini filtreleyip
-filtrelemediği, araç çağrılarını yakalayıp yakalamadığı, tamamlanma sözleşmesini
-gözlemleyip gözlemlediği, çalıştırıcının yerel araçlarını görüp göremediği ve
-süreç içi araçların bir sandbox profiliyle kapsanıp kapsanmadığı.
-
-Bir yapılandırmaya güvenmeden önce okunmaya değer iki kayıt var. Yerleşik harness,
-süreç içi dosya araçlarının **sandbox'ta çalışmadığını** bildirir — sahip olduğu
-tek dosya sistemi sınırı araç yüzeyi ve bu ilke motorudur. Claude Code, kendi
-araç çağrılarının **yakalanamadığını** bildirir; çünkü
-`--dangerously-skip-permissions` ile başlatılır. Control Center `mcp__*` çağrılarını ve bir hook aracılığıyla `Bash` komut satırlarını görür; kendi read, write ve edit araçları ise görünmeden çalışır.
-
-Ayarlar ekranı bu matrisi gösterir; çünkü bir koruma sistemi için affedilmez tek
-hata, var olmayan bir kapsamı iddia etmektir.
-
-## İlke ısırmadan önce yoklama
-
-Korumalar **Ayarlar → Çalışma alanı → Ajan izinleri** altında yer alır
-(`/workspaces/<id>/settings/workspace/permissions`). Ekranda kuralların
-yazıldığı ilke matrisi, ilke şablonları, bir "ne olur?" sorgusu, yetkilendirme
-denetim kaydı ve adaptör dürüstlük matrisi bulunur.
-
-Sorgu bir eylem sınıfı (veya bir komut) ile bir kapsam alır ve hangi kuralın
-karar verdiğini ve nedenini gösterir. Çözümleme saf ve belirlenimci olduğundan —
-aynı eylem, aynı kapsam, aynı karar — sorgunun yanıtı, ajanın alacağı yanıttır.
+Her çalışma zamanı, Control Center’ın her eylemi görmesine izin vermez. Claude Code, kendi okuma araçlarını kendi sürecinde çalıştırır; orada hiçbir kapı konumlanamaz. Control Center, `Bash`, dosya yazma ve web çağrılarını bir hook üzerinden ve sunduğu araçları görür, ama okumalarını asla görmez. Yerleşik ajanın dosya araçları sandbox’lanmamıştır; bu nedenle araç yüzeyi ve bu motor onların tek dosya sistemi sınırıdır. Bir adaptör salt okunur bir modu kendi başına uygulayamadığında, alandaki mod seçicinin yanında bir rozet bunu belirtir.
 
 ## İlgili kavramlar
 
 - [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/): bir ajan çalıştırmasını gerçekte neyin kısıtladığı ve bu motorun altındaki işletim sistemi tabanının ne kadar eriştiği
+- [Yetkilendirme](/tr-TR/kilavuz/kavramlar/yetkilendirme/): kimin neyi yapabileceği ve her kararın düştüğü denetim izi
 - [Kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/): her araç çağrısı bu motordan geçen betikler
 - [Çok oyunculu — kimlik, üyelik ve varlık](/tr-TR/kilavuz/kavramlar/cok-oyunculu/): alanlar, asıl kimlikler ve özerklik kadranının nerede yaşadığı
 - [Korumaları yapılandırma](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/): kuralları pratikte yazma ve test etme

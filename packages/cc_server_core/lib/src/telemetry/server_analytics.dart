@@ -210,7 +210,7 @@ class ServerAnalytics {
             _pipelineFinished(
               e.workspaceId,
               e.pipelineRunId,
-              e.templateId,
+              e.pipelineId,
               'completed',
             ),
           ),
@@ -222,7 +222,7 @@ class ServerAnalytics {
             _pipelineFinished(
               e.workspaceId,
               e.pipelineRunId,
-              e.templateId,
+              e.pipelineId,
               'failed',
             ),
           ),
@@ -234,7 +234,7 @@ class ServerAnalytics {
             _pipelineFinished(
               e.workspaceId,
               e.pipelineRunId,
-              e.templateId,
+              e.pipelineId,
               'cancelled',
             ),
           ),
@@ -501,7 +501,7 @@ class ServerAnalytics {
   Future<void> _pipelineFinished(
     String workspaceId,
     String runId,
-    String templateId,
+    String pipelineId,
     String outcome,
   ) async {
     PipelineRun? run;
@@ -521,7 +521,7 @@ class ServerAnalytics {
       AnalyticsEvents.pipelineRunFinished(
         workspaceId: workspaceId,
         pipelineRunId: runId,
-        templateId: templateId,
+        pipelineId: pipelineId,
         outcome: outcome,
         trigger: run == null
             ? null
@@ -531,7 +531,7 @@ class ServerAnalytics {
             : null,
         activeMs: run?.activeMs,
         attemptCount: run?.attemptCount,
-        templateVersion: run?.templateVersion,
+        pipelineVersion: run?.pipelineVersion,
         costMicros: run?.totalCostMicros,
         tokens: run?.totalTokens,
         dryRun: run?.dryRun,

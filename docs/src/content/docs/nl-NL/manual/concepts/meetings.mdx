@@ -2,49 +2,20 @@
 title: Vergaderingen en transcriptie
 description: Hoe Control Center een gesprek opneemt, op de server transcribeert en diariseert, en waar de ene stap zit die de host verlaat.
 slug: nl-NL/handleiding/concepten/vergaderingen
-sourceHash: fdfe12492b68e91ffbd528eda3b1c940f5315dd6
+sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
 ---
 
-Control Center kan een gesprek opnemen en je een net verslag teruggeven — een
-samenvatting, actiepunten en beslissingen — waarbij spraakherkenning en
-sprekersscheiding op je eigen hardware draaien. Denk aan Granola, maar dan
-self-hosted en verweven met dezelfde werkruimte waarin je agenten leven.
-
-:::caution[Opnemen vereist een spraakmodel en een herstart van de server]
-Opnemen en dicteren beginnen pas nadat er een spraakmodel (ASR) op schijf staat
-**en** de server opnieuw is gestart. Een normale boot force-installeert het
-geselecteerde model (standaard Parakeet TDT 0.6B v3) op de achtergrond, maar de
-server bepaalt de paden naar spraakmodellen precies één keer, vlak bij het begin
-van de boot — minuten voordat die download klaar kan zijn. Start `cc_server`
-opnieuw zodra het model als geïnstalleerd wordt gemeld. Wil je een andere build,
-gebruik dan Instellingen → Server → Spraak- en vergadermodellen — dat vereist
-ook een herstart.
-:::
+Control Center kan een gesprek opnemen en je een net verslag teruggeven (een samenvatting, actiepunten en beslissingen), met spraakherkenning en sprekerscheiding die op je eigen hardware draaien, in dezelfde werkruimte waarin je agenten leven.
 
 ## Wat een vergadering is
 
-Een **vergadering** is een opgenomen, getranscribeerde sessie. Dat is _niet_
-hetzelfde als een [agenda-afspraak](/nl-NL/handleiding/concepten/agenda/): een
-afspraak is een geplande verplichting die uit Google wordt gesynchroniseerd,
-terwijl een vergadering iets is dat je daadwerkelijk hebt opgenomen. De twee
-kunnen gekoppeld worden, want je kunt vanuit een afspraak een opname starten,
-maar het blijven afzonderlijke records.
+Een **vergadering** is een opgenomen, getranscribeerde sessie. Dat is _niet_ hetzelfde als een [agenda-afspraak](/nl-NL/handleiding/concepten/agenda/): een afspraak is een geplande verplichting die uit Google wordt gesynchroniseerd, terwijl een vergadering iets is dat je daadwerkelijk hebt opgenomen. De twee kunnen gekoppeld worden, want je kunt een opname starten vanuit een afspraak of er achteraf een koppelen, maar het blijven afzonderlijke records.
 
-Elke vergadering is werkruimtegebonden, net als alles in Control Center.
-Vergaderingen die in de ene werkruimte zijn opgenomen, duiken nooit op in een
-andere.
+Elke vergadering hoort bij één werkruimte en duikt nooit in een andere op.
 
 ## Waar het werk gebeurt
 
-"On-device" is het juiste instinct maar het verkeerde woord. De client vangt
-audio op en streamt 16 kHz PCM16-frames naar de **machine waarop `cc_server`
-draait**. Die host doet al het overige: hij schrijft de WAV's per kanaal onder
-`<dataDir>/meetings/<meetingId>/`, transcribeert in een worker-isolate, filtert
-echo en diariseert achteraf. Op een standalone desktop is die host dezelfde
-machine. Wijs je naar een externe server, dan is dat niet zo — dus "er verlaat
-niets mijn laptop" geldt alleen als de server je laptop is.
-
-Er is nog één uitzondering, en dat is de belangrijkste.
+De client vangt audio op en streamt die naar de **machine waarop `cc_server` draait**. Die host slaat de audio op, transcribeert hem en scheidt de sprekers. Op een standalone desktop is die host dezelfde machine. Wijs je naar een externe server, dan is dat niet zo, dus „er verlaat niets mijn laptop” geldt alleen als de server je laptop is.
 
 :::caution[De samenvatting verlaat de host]
 Het transcript en je notities worden naar de modelaanbieder gestuurd waartegen
@@ -54,177 +25,56 @@ transcript de host niet mag verlaten, wijs de samenvattende agent dan naar een
 lokaal endpoint (Ollama, LM Studio of een andere lokale server).
 :::
 
-Alles vóór de samenvatting — opname, transcriptie, echo-onderdrukking,
-diarisatie, matching van stemafdrukken — draait op de server zonder
-netwerkverkeer.
+Alles vóór de samenvatting (opname, transcriptie, echo-onderdrukking, diarisatie, matching van stemafdrukken) draait op je eigen machines: echo-onderdrukking in de desktopapp, de rest op de serverhost. Er wordt geen externe dienst aangeroepen.
 
-## Welke modellen worden meegeleverd
+## Het spraakmodel
 
-De modellen voor **embedding, diarisatie en spraak (ASR)** worden bij de eerste
-boot force-geïnstalleerd (overgeslagen bij een demo), zodat sprekersscheiding en
-opnemen werken zonder dat je naar de instellingen hoeft. ASR is nog steeds
-**selecteerbaar** — het is enkele honderden megabytes groot, en er worden vier
-builds meegeleverd in de keuzelijst. Spraak vereist na die eerste download nog
-één herstart, omdat de transcriber zijn model bepaalt voordat de download klaar
-kan zijn.
+Transcriptie heeft een spraakmodel op de serverhost nodig. De server downloadt het gekozen model bij de eerste start, standaard Parakeet TDT 0.6B v3 (meertalig, ongeveer 600 MB), maar hij neemt het model pas bij het opstarten over, dus **opnemen en dicteren werken pas na de volgende herstart van de server**. Kies een ander model bij **Instellingen → Server → Spraak- en vergadermodellen**; ook daarvoor is een herstart nodig.
 
-De vier opties in de keuzelijst, met verschillen in grootte, taaldekking en
-nauwkeurigheid:
-
-- Parakeet TDT 0.6B v3 — meertalig, de aanbevolen standaard (~600 MB)
-- Parakeet TDT 0.6B v2 — Engels (~480 MB)
-- Whisper large-v3-turbo — meertalig (~626 MB)
-- Whisper base.en — alleen Engels, de kleine historische standaard (~198 MB)
-
-Modellen zijn de enige artefacten die de server tijdens runtime ophaalt; elke
-native bibliotheek wordt meegeleverd in de bundel.
+| Model | Grootte |
+| ------------------------------------- | ------- |
+| Parakeet TDT 0.6B v3 (meertalig) | ~600 MB |
+| Parakeet TDT 0.6B v2 (Engels) | ~480 MB |
+| Whisper large-v3-turbo (meertalig) | ~626 MB |
+| Whisper base.en | ~198 MB |
 
 ## Hoe het opnemen werkt
 
-Een vergadering neemt **twee audiokanalen tegelijk** op:
+Een vergadering neemt **twee audiokanalen tegelijk** op: je microfoon en de audio-uitvoer van de vergadering, zonder driver vastgelegd (Core Audio-taps op macOS, WASAPI-loopback op Windows, een PipeWire- of PulseAudio-monitor op Linux). Omdat de kanalen gescheiden zijn, weet het transcript vanaf het begin welke woorden van jou zijn (**Jij**) en welke van alle anderen (**Anderen**).
 
-- **Jij ("me")**: je microfoon.
-- **Zij ("them")**: de audio-uitvoer van de vergadering, opgevangen via een
-  loopback zonder driver — Core Audio process/device-taps op macOS,
-  WASAPI-loopback op Windows, een PipeWire-/PulseAudio-monitor op Linux.
+Je eigen stem lekt ook van de speakers terug in de microfoon. De desktopapp onderdrukt die echo voordat hij de audio verstuurt, en weigert een opname te starten als zijn echo-canceller niet kan laden; de server laat transcriptregels die het andere kanaal herhalen daarna vallen.
 
-Omdat de twee kanalen apart worden opgevangen, is het transcript vanaf het
-begin aan sprekers toegewezen: jouw woorden krijgen het label `me`, iedereen in
-het gesprek krijgt het label `them`.
-
-Je eigen stem lekt vanuit de systeemuitvoer terug naar de microfoon en zou
-anders twee keer worden getranscribeerd. Twee filters voorkomen dat. **AEC3 op
-signaalniveau draait bij elke opname in externe modus en is vereist** — als de
-native AEC-bibliotheek niet kan laden, weigert de opname te starten in plaats
-van stil een met echo vervuilde microfoon te streamen. (De persoonlijke modus
-heeft geen referentie aan de andere kant om tegen te onderdrukken, dus daar laat
-AEC de audio ongewijzigd door.) Daarbovenop draait op elk platform een
-tekstfilter voor echo aan de hostzijde.
-
-Alle microfoonverwerking op OS-niveau is bewust uitgeschakeld. Het inschakelen
-van de eigen echo-onderdrukking of automatische versterking van het platform op
-macOS schakelt de microfoon over op Voice Processing I/O, wat in deze build
-zowel de microfoon _als_ de systeemaudiotap om zeep hielp.
+De webapp neemt ook op: hij neemt je microfoon en de audio van een gedeeld tabblad of scherm. De deling **moet** audio bevatten, wat Safari, Firefox en het delen van het volledige scherm op macOS niet kunnen leveren.
 
 ## Transcriptie en diarisatie
 
-Terwijl je opneemt, wordt audio in **rollende vensters** gedecodeerd — afgekapt
-bij een korte stilte aan het einde, of op een maximale vensterlengte — buiten de
-UI-thread. Elk venster wordt een aan een spreker gekoppeld transcriptsegment met
-offsets in milliseconden.
+Terwijl je opneemt, wordt audio in korte vensters getranscribeerd, zodat het live-transcript een seconde of twee achterloopt op de spraak. Een venster dat nooit boven een stiltedrempel uitkomt, wordt overgeslagen, dus een spreker die consequent heel zacht praat, levert geen transcript op.
 
-Vensters die nooit boven een RMS-drempel uitkwamen, worden overgeslagen
-**zonder te worden gedecodeerd**, omdat een spraakmodel stilte weergeeft als
-gehallucineerde non-speech-tokens en het decoderen verspilde CPU is. De
-praktische consequentie: een aanhoudend zeer stille spreker levert geen
-transcript op. Komt iemand met niets terug, controleer dan het ingangsniveau
-voordat je het model de schuld geeft.
-
-Nadat je stopt, draait **diarisatie** offline over de opname en splitst het
-externe kanaal op in afzonderlijke sprekers (`Person 1`, `Person 2`, …) die je
-kunt hernoemen. Het aantal sprekers wordt afgeleid uit een clusterdrempel, niet
-uit een aantal dat je zelf instelt — dus het is een drempelartefact en een
-stille of overlappende spreker kan bij een buur worden samengevoegd. Het
-transcript wordt weergegeven als regels `[mm:ss] SPEAKER: text`.
+Nadat je stopt, splitst **diarisatie** het andere kanaal op in afzonderlijke sprekers (`Person 1`, `Person 2`, …) die je kunt hernoemen. Het aantal sprekers wordt afgeleid, niet ingesteld, dus een stille of overlappende spreker kan bij een buur worden samengevoegd.
 
 ## Stemprofielen
 
-Een spreker hernoemen doet meer dan één transcript van een label voorzien.
-Control Center kan de stemafdruk van de spreker opslaan als een **stemprofiel**,
-zodat het die persoon in toekomstige vergaderingen automatisch herkent. Wanneer
-je een gediariseerde spreker een naam geeft, wordt gevraagd of je de stemafdruk
-wilt opslaan; doe je dat, dan wordt die verwerkt in een doorlopend centroid voor
-die naam en met nieuwe sprekers vergeleken op cosinusgelijkenis, zodat dezelfde
-persoon de volgende keer met zijn naam opduikt zonder dat je hem opnieuw labelt.
-
-Stemprofielen zijn werkruimtegebonden en overschrijden de grens nooit. Beheer ze
-via **Instellingen → Werkruimte → Vergaderingen**. Een spreker hernoemen die
-eerder werd opgeslagen, schrijft de oude naam uit en biedt aan de nieuwe naam in
-te schrijven; een profiel verwijderen haalt de opgeslagen stemafdruk weg, maar
-laat namen die al op eerdere vergaderingen zijn toegepast intact.
+Wanneer je een gediariseerde spreker een naam geeft, wordt je gevraagd of je zijn stemafdruk wilt opslaan als een **stemprofiel**, zodat Control Center hem in toekomstige vergaderingen bij naam herkent. Stemprofielen horen bij de werkruimte; beheer ze bij **Instellingen → Werkruimte → Vergaderingen**. Een profiel verwijderen laat namen die al op eerdere vergaderingen zijn toegepast intact.
 
 ## De samenvattingspipeline
 
-Wanneer een opname stopt, publiceert de server een `MeetingRecordingStopped`
-[domeingebeurtenis](/nl-NL/handleiding/concepten/domeingebeurtenissen/). Het
-ingebouwde pipeline-sjabloon **`meeting_summary`** wordt door die gebeurtenis
-getriggerd. De recorder wacht er niet op; de vergadering doorloopt simpelweg
-zijn statuslevenscyclus:
+Wanneer een opname stopt, draait de ingebouwde **`meeting_summary`** [pipeline](/nl-NL/handleiding/concepten/pipelines/). De vergadering gaat van **Opname** naar **Verwerken** naar **Klaar** (of **Mislukt**).
 
-```
-recording → processing → done
-```
+De samenvattingsagent ontvangt de titel, je ruwe aantekeningen en het transcript. Het **sjabloon voor vergadernotities** van de werkruimte, dat je bij het opnemen kiest en beheert bij **Instellingen → Werkruimte → Vergaderingen**, bepaalt hoe hij schrijft. Hij levert verbeterde notities, een samenvatting, actiepunten (elk met een optionele eigenaar) en beslissingen, die in hun eigen tabbladen terechtkomen. Levert de agent niets bruikbaars op, dan blijft het transcript bewaard, zodat je het record nooit kwijtraakt.
 
-De samenvattingsagent ontvangt de titel, je ruwe live-notities en het
-transcript, en geeft **gestructureerde JSON** terug. Welke secties hij schrijft,
-wordt bepaald door het **actieve sjabloon voor vergadernotities** van de
-werkruimte (Instellingen → Werkruimte → Vergaderingen); het actieve sjabloon
-geldt voor nieuwe en opnieuw uitgevoerde samenvattingen. De persist-stappen van
-de pipeline schrijven die JSON vervolgens naar afzonderlijke rijen:
+Agents hebben geen tool om vergaderingen of transcripten te lezen. Beslissingen bereiken hen indirect, als geheugenfeiten.
 
-- `enhancedNotes` en `summary` → de notities van de vergadering
-- elk actiepunt → een rij `MeetingActionItem` (inhoud, eigenaar, optionele ticketkoppeling)
-- elke beslissing → een rij `MeetingDecision`
+## Automatische detectie
 
-Actiepunten en beslissingen worden **nooit** uit vrije markdown gehaald, alleen
-uit de gestructureerde arrays van de agent. Als een run geen gestructureerde
-uitvoer oplevert, worden de persist-stappen overgeslagen en blijft het ruwe
-transcript als fallback bewaard, zodat je het record nooit kwijtraakt. Niets in
-de pipeline markeert de vergadering als `done` — dat doet één enkele reconciler
-op basis van de terminale gebeurtenis van de run, zodat een andere stap die
-faalt geen halfgeschreven vergadering kan achterlaten die al klaar lijkt.
+Op de desktop kan de pagina **Vergaderingen** een vergadering herkennen aan je agenda of aan een draaiende conferentie-app, en aanbieden die op te nemen. Zie [Laat de app een opname voorstellen](/nl-NL/handleiding/gidsen/vergadering-opnemen/#laat-de-app-aanbieden-om-op-te-nemen).
 
-:::note[Agenten kunnen je vergaderingen niet lezen]
-Er zijn geen MCP-tools voor vergaderingen of de agenda. Een agent die via
-[MCP](/nl-NL/handleiding/gidsen/mcp-server/) is verbonden, kan geen vergaderingen
-opsommen, geen transcript lezen en geen actiepunten en beslissingen zien — die
-gegevens bereiken menselijke clients alleen via RPC. Beslissingen bereiken
-agenten wel indirect, als geheugenfeiten in het domein `decisions`.
-:::
+## Waar de audio blijft
 
-## Waar vergaderingen verschijnen
-
-| Oppervlak              | Wat het toont                                                                        |
-| ---------------------- | ------------------------------------------------------------------------------------ |
-| `/meetings`            | De lijst met vergaderingen, met aantallen actiepunten en beslissingen                |
-| `/meetings/record`     | De live-opname-HUD: je notities aan de ene kant, het streamende transcript aan de andere |
-| `/meetings/:meetingId` | De details van een vergadering: tabbladen Notities, Transcript, Actiepunten en Beslissingen |
-| Instellingen → Werkruimte → Vergaderingen | Sjablonen voor vergadernotities en opgeslagen stemprofielen voor deze werkruimte |
-
-## Platformondersteuning
-
-Opnemen gebeurt zonder driver op alle drie de desktopplatforms (Core
-Audio-taps op macOS, WASAPI op Windows, PipeWire op Linux).
-
-**De webclient neemt ook op**, wat de rest van deze pagina met zijn desktopbril
-kan verbergen: de browser krijgt je microfoon via `getUserMedia` en de
-vergaderaudio via `getDisplayMedia` (schermdeling), verlaagt naar 16 kHz PCM16
-en streamt naar dezelfde host. Daar gelden drie kanttekeningen:
-
-- Wat je deelt **moet** een audiotrack bevatten. Safari, Firefox en schermdeling
-  op volledig scherm in macOS leveren er geen en de opname weigert te starten.
-- Er is geen native AEC3. De eigen echo-onderdrukking van de browser wordt op de
-  microfoon aangevraagd; het tekstuele echofilter aan de hostzijde draait nog
-  steeds. De HUD toont een ingangsniveaumeter die wordt aangestuurd door de PCM
-  van de microfoon.
-- Opnieuw samenvatten en verwerking annuleren zijn alleen op de desktop
-  beschikbaar.
-
-De actie **Deelnemen en opnemen** in de agenda is alleen op de desktop beschikbaar
-en meldt dat op het web ronduit, ook al werkt de opnameflow van het
-vergaderingscherm zelf daar wel.
-
-:::caution[Een vergadering verwijderen laat de audio achter]
-Een vergadering verwijderen haalt alleen de databaserijen weg. De bewaarde
-audiomap per kanaal `<dataDir>/meetings/<meetingId>/` wordt nooit opgeruimd — er
-is geen retentiebeleid, groottelimiet of GC-sweep voor. Die schijfruimte
-terugwinnen is handwerk op de serverhost.
-:::
+De opgenomen audio blijft op de serverhost onder `<dataDir>/meetings/<meetingId>/`, en dat is wat de afspeelbalk van de vergadering afspeelt. Er is geen bewaartermijn; het vrijmaken van die schijf is een handmatige taak op de host.
 
 ## Zie ook
 
+- [Een vergadering opnemen en samenvatten](/nl-NL/handleiding/gidsen/vergadering-opnemen/)
 - [Agenda en planning](/nl-NL/handleiding/concepten/agenda/): neem een vergadering direct op vanuit een agenda-afspraak
 - [Pipelines en automatisering](/nl-NL/handleiding/concepten/pipelines/): de engine achter `meeting_summary`
-- [Tickets en delegatie](/nl-NL/handleiding/concepten/tickets/): koppel de actiepunten van een vergadering aan tickets
-- [Domeingebeurtenissen](/nl-NL/handleiding/concepten/domeingebeurtenissen/): `MeetingRecordingStopped` en `MeetingStartingSoon`
-- [Een vergadering opnemen en samenvatten](/nl-NL/handleiding/gidsen/vergadering-opnemen/)
+- [Tickets en delegatie](/nl-NL/handleiding/concepten/tickets/): zet de actiepunten van een vergadering om in tickets

@@ -156,12 +156,11 @@ class ModelSectionBody extends StatelessWidget {
     final hasError = status.status == ModelLifecycleStatus.error;
     // Lifecycle → a tone and a word. The old row carried the state only in an
     // uncoloured subtitle sentence, so "installed" and "the last attempt
-    // failed" looked identical until you read them.
-    final (statusLabel, tone) = switch (status.status) {
-      ModelLifecycleStatus.installed => (
-        l10n.installedLabel,
-        CcStatusTone.positive,
-      ),
+    // failed" looked identical until you read them. Installed takes the tone
+    // without the word: its subtitle and its actions (redownload, remove)
+    // already say it.
+    final (String? statusLabel, tone) = switch (status.status) {
+      ModelLifecycleStatus.installed => (null, CcStatusTone.positive),
       ModelLifecycleStatus.downloading => (
         l10n.downloadingLabel,
         CcStatusTone.info,

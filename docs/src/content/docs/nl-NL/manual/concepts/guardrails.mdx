@@ -2,91 +2,59 @@
 title: Beveiligingen — één beleid voor elke actie die iets wijzigt
 description: Waarom Control Center elk neveneffect van een agent door één engine voor toestaan/eerst vragen/weigeren leidt, waarom de ActionClass-taxonomie bewust klein blijft en wat de autonomieschakelaar werkelijk verandert.
 slug: nl-NL/handleiding/concepten/beveiligingen
-sourceHash: bb98b2ca26ae104ab7701d4d381cd5c41d25d32f
+sourceHash: a2ef3ba771a3ecea9a3984566e6e79e5ecae77f6
 ---
 
-Agents in Control Center kunnen bestanden verwijderen, branches pushen, pull
-requests publiceren en externe API's aanroepen. Elk daarvan is een ander _soort_
-risico, en lange tijd had slechts één ervan — shellopdrachten — een beleid. De
-beveiligingen bestaan om één vraag uniform te beantwoorden, voor elke actie die
-een agent kan uitvoeren en die iets wijzigt, ongeacht welke runtime of welk
-hulpmiddel die voorstelt: **is dit toegestaan, is er goedkeuring nodig, of wordt
-het geweigerd?**
+Agenten in Control Center kunnen bestanden verwijderen, branches pushen, pull requests publiceren en externe API’s aanroepen. De beveiligingen beantwoorden één vraag uniform, voor elke wijzigende actie die een agent kan uitvoeren, ongeacht welke runtime of welk hulpmiddel die voorstelt: **is dit toegestaan, is er goedkeuring nodig, of wordt het geweigerd?**
 
 ## Eén engine, elk controlepunt
 
-Er is precies één beleidsengine. Die wordt geraadpleegd op elk punt waarop een
-actie het systeem kan verlaten: het toolregister van de ingebouwde harness, de
-poort van de server-side MCP-dispatcher en repo-opmutaties. Een regel die je één
-keer schrijft, geldt dus zowel voor de ingebouwde runtime als voor externe
-agent-CLI's — er is geen tweede, stillere route eromheen. Een regel kan ook op een opdrachtprefix matchen in plaats van op een actieklasse;
-beide vormen bestaan in dezelfde opslag.
+Er is precies één beleidsengine. Die wordt geraadpleegd waar een actie het systeem kan verlaten: de tools van de ingebouwde agent, de tools die Control Center aan Claude Code levert, de eigen shell-, bestandsschrijf- en webtools van Claude Code (via een hook), de push-gateway en de bewerkingen die mensen in de app uitvoeren. Een eenmaal geschreven regel geldt dus voor elke adapter, en een aanroep vanuit een [codemodus](/nl-NL/handleiding/concepten/codemodus/#goedkeuringen-en-vragen)-script doorloopt dezelfde poort als een directe aanroep.
 
-De engine is echter geen vervanging van de OS-sandbox, en de sandbox is geen
-vervanging van de engine. Ze beantwoorden verschillende vragen: de beveiligingen
-bepalen of een aanroep die Control Center kan zien wel mag plaatsvinden, terwijl
-de sandbox begrenst waar het resulterende proces mag komen. `cc_server` past de
-sandbox toe waar de host een backend biedt — maar [Windows biedt er geen en Linux
-heeft `bwrap` en `socat` nodig](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/). Op zulke hosts
-starten alleen de runs van de servereigenaar, tenzij de eigenaar de sandbox voor
-iedereen heeft uitgezet met `--sandbox off`. Voor elke run die zonder sandbox
-start, vormen de beveiligingen de buitenste handhavingslaag in plaats van een
-beleid boven op een ondergrens, wat je moet weten wanneer je bepaalt hoe ruimhartig je
-ze instelt.
-
-### Aanroepen die een script doet
-
-Een [codemodus](/nl-NL/handleiding/concepten/codemodus/)-script roept tools in code aan, meerdere tegelijk, maar elke aanroep ervan is een afzonderlijke toolaanroep naar de engine. Die gaat langs dezelfde harness-poort of MCP-dispatcherpoort als een directe aanroep, met dezelfde regels, dezelfde goedkeuringsvraag en dezelfde auditregel, en niets wat het doet wordt goedgekeurd doordat de `repl`-aanroep die het startte, goedgekeurd was.
-
-Voor aanroepen vanuit een script gelden twee extra regels, omdat één script honderden aanroepen kan doen en elke weigering in code kan opvangen:
-
-- hooguit 10 van zijn aanroepen bereiken een persoon voor goedkeuring; latere die een persoon nodig hebben, worden zonder kaart geweigerd;
-- zodra een persoon een van zijn aanroepen weigert, worden de overige aanroepen die goedkeuring nodig hebben, geweigerd zonder te vragen.
-
-Een kaart die een script opwerpt, zegt dat en laat je het script openen. Als het script eindigt terwijl de kaart open staat, wordt de kaart ingetrokken, en een antwoord dat daarna binnenkomt, wordt vastgelegd als weigering en keurt niets goed.
+De engine is echter geen vervanging van de OS-sandbox, en de sandbox is geen vervanging van de engine. De beveiligingen bepalen of een aanroep die Control Center kan zien wel mag plaatsvinden; de sandbox begrenst waar het resulterende proces mag komen. Voor elke run die [zonder sandbox](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/#agents-op-een-host-zonder-sandbox) start, zijn de beveiligingen de buitenste handhavingslaag, wat je moet weten wanneer je bepaalt hoe ruimhartig je ze instelt.
 
 ## ActionClass: een bewust gesloten taxonomie
 
-Elk hulpmiddel dat iets wijzigt, geeft aan tot welke **ActionClasses** het
-behoort, uit een gesloten set van veertien effectklassen. Zes ervan vragen
-standaard om goedkeuring; de overige staan toe, en alleen een regel brengt daar
-verandering in.
+Elk hulpmiddel dat iets wijzigt, geeft aan tot welke **ActionClasses** het behoort, uit een gesloten set van achttien effectklassen. Tien ervan vragen standaard om goedkeuring; de overige staan toe, en alleen een regel brengt daar verandering in.
 
-| Klasse                     | Ingebouwde standaardwaarde | Wat eronder valt                                                  |
-| -------------------------- | -------------------------- | ----------------------------------------------------------------- |
-| `fileDelete`               | **Eerst vragen**           | Een bestand verwijderen (een verwijderingsachtige schrijfactie, `rm`) |
-| `gitPush`                  | **Eerst vragen**           | Naar een git-remote pushen                                        |
-| `prCreate`                 | **Eerst vragen**           | Een pull request aanmaken                                         |
-| `prPublish`                | **Eerst vragen**           | Een review publiceren, een PR mergen                              |
-| `vendorSyncWrite`          | **Eerst vragen**           | Schrijven naar een externe ticketservice (Linear, Jira, GitHub-synchronisatie) |
-| `fileWriteOutsideWorktree` | Toestaan                   | Een bestand schrijven buiten de geïsoleerde worktree              |
-| `gitCommit`                | Toestaan                   | Een git-commit aanmaken                                           |
-| `networkEgress`            | Toestaan                   | Netwerkuitgaand verkeer (web fetch, willekeurige HTTP)            |
-| `secretAccess`             | Toestaan                   | Een secret of referentie lezen                                    |
-| `packageInstall`           | Toestaan                   | Een pakket installeren (npm, pip, pub, brew)                      |
-| `processSpawn`             | Toestaan                   | Een proces starten (shell en alles wat een shell aanroept)        |
-| `workspaceMutation`        | Toestaan                   | De werkruimtestructuur wijzigen (repos, ruimtes, agents)          |
-| `enclosureControl`         | Toestaan                   | Een omhulling (rig) aansturen: een VM opstarten, er invoer naartoe sturen |
-| `hostExecution`            | **Eerst vragen**           | Een commando uitvoeren op de serverhost buiten elke sandbox, op verzoek van een agent: omgevingstaken, processen, compose-stacks, en `eval` wanneer zijn kernel zonder inperking draait |
+| Actie | Klasse | Ingebouwde standaardwaarde | Wat eronder valt |
+| --- | --- | --- | --- |
+| **Een bestand verwijderen** | `fileDelete` | Eerst vragen | Een bestand verwijderen (een verwijderingsachtige schrijfactie, `rm`) |
+| **Buiten de worktree schrijven** | `fileWriteOutsideWorktree` | Toestaan | Een bestand schrijven buiten de geïsoleerde worktree |
+| **Een commit maken** | `gitCommit` | Toestaan | Een git-commit aanmaken |
+| **Naar een remote pushen** | `gitPush` | Eerst vragen | Naar een git-remote pushen |
+| **Een pull request openen** | `prCreate` | Eerst vragen | Een pull request aanmaken |
+| **Een pull request bijwerken of samenvoegen** | `prPublish` | Eerst vragen | Reageren op, bewerken, beoordelen of samenvoegen van een pull request |
+| **Naar een externe tracker schrijven** | `vendorSyncWrite` | Eerst vragen | Tickets schrijven naar Linear, Jira of GitHub |
+| **Toegang tot het netwerk** | `networkEgress` | Toestaan | Of de sandbox een netwerk heeft, en webopvragingen |
+| **Een secret lezen** | `secretAccess` | Toestaan | Een secret of referentie lezen |
+| **Een pakket installeren** | `packageInstall` | Toestaan | Een pakket installeren (npm, pip, pub, brew) |
+| **Een proces uitvoeren** | `processSpawn` | Toestaan | Een proces starten (shell en alles wat een shell aanroept) |
+| **Werkruimtestructuur wijzigen** | `workspaceMutation` | Toestaan | Repositories en agenten wijzigen |
+| **Een omhulling (rig) aansturen** | `enclosureControl` | Toestaan | Een VM opstarten en er invoer naartoe sturen |
+| **Opdrachten uitvoeren op de host** | `hostExecution` | Eerst vragen | Een commando uitvoeren op de serverhost buiten elke sandbox, op verzoek van een agent: omgevingstaken, processen, compose-stacks, en `eval` wanneer zijn kernel zonder inperking draait |
+| **Ruimtes, gesprekken en runs wijzigen** | `controlPlaneWrite` | Eerst vragen | Een ruimte of gesprek aanmaken of wijzigen, een ruimte delen, een andere run pauzeren of stoppen, een pipeline uitschakelen |
+| **Runs starten in andere ruimtes en pipelines** | `runStart` | Eerst vragen | Een agent wekken in een andere ruimte, een pipeline starten of opnieuw proberen, een run hervatten |
+| **Ruimtes, pipelines en runs verwijderen** | `controlPlaneDelete` | Altijd vragen | Een ruimte, een pipeline, een trigger, een schema of een pipelinerun verwijderen |
+| **Pipelines, triggers en schema’s wijzigen** | `automationChange` | Altijd vragen | Een pipeline opslaan of inschakelen, een trigger opslaan of activeren, een schema opslaan |
 
-De acht klassen die standaard toestaan, zijn gekozen in de veronderstelling dat
-de sandboxondergrens eronder geldt. Dat is het geval waar de host een backend
-biedt, en niet onder `--sandbox off`, noch voor de eigen runs van de eigenaar op Windows
-of op een Linux-machine zonder `bwrap` en `socat` — dus als je wilt dat `fileWriteOutsideWorktree` of `packageInstall` daar wordt
-afgevangen, moet je die regel zelf schrijven.
+Waar een run geen sandbox heeft, moet je zelf een regel schrijven om **Buiten de worktree schrijven** of **Een pakket installeren** te beperken. De klassen die standaard toestaan, gaan uit van de sandbox eronder.
 
-De set is bewust gesloten. Een nieuw hulpmiddel dat iets wijzigt en geen klasse
-opgeeft, zakt voor de ratchet-test, dus de taxonomie kan alleen groeien door een
-expliciet, beargumenteerd besluit — "taxonomievervuiling is de dood van deze
-functie." Veertien klassen zijn genoeg om de beleidsregels uit te drukken die
-mensen daadwerkelijk schrijven (nooit pushen zonder te vragen, nooit buiten een
-worktree verwijderen, leesacties altijd toestaan) en weinig genoeg om de
-instellingen-UI begrijpelijk te houden.
+De lijst is bewust gesloten: een nieuw hulpmiddel dat geen klasse opgeeft, faalt een test, dus de lijst groeit alleen door een bewuste beslissing en blijft kort genoeg om op één scherm te lezen.
+
+### Klassen over Control Center zelf
+
+De laatste vier klassen dekken een agent die Control Center bedient in plaats van jouw code (zie [Control Center-hulpmiddelen](/nl-NL/handleiding/referentie/mcp-tools/#control-center-tools)). Zo’n hulpmiddel handelt als het lid waarvoor de run handelt, met de rechten van dat lid op het moment van de aanroep, en doet wat de eigen klik van dat lid zou doen. De klassen verschillen op drie manieren van de andere:
+
+- **Er moet een persoon achter de run staan.** Een aanroep die een van deze klassen opgeeft, wordt geweigerd, nog vóór een kaart, wanneer de run voor niemand handelt: een pipelinestap die niemand met de hand heeft gestart, of een run die een andere agent heeft gewekt. Een run die je eigen schema heeft gestart, handelt voor jou: die vraagt het aan jou, en een kaart die niemand beantwoordt [verloopt als geweigerd](/nl-NL/handleiding/gidsen/schemas-en-wekbeurten/).
+- **Alleen die persoon of een werkruimtebeheerder beantwoordt de kaart.** Als een ander lid haar goedkeurt, zou dat rechten lenen die niet van hem zijn. De tekst van de kaart wordt door de server geschreven op basis van wat die heeft opgezocht (de naam van de ruimte, hoeveel gesprekken een verwijdering wegneemt), nooit door de agent.
+- **Twee ervan kunnen niet worden toegestaan.** `controlPlaneDelete` en `automationChange` accepteren **Eerst vragen** of **Weigeren** en nooit **Toestaan**: geen regel op welk bereik ook, geen postuursjabloon, geen doorlopende goedkeuring en geen autonomieniveau slaat de kaart over, en de kaart biedt geen „onthoud dit” aan.
+
+`controlPlaneWrite` en `runStart` vragen standaard om goedkeuring en nemen een **Toestaan**-regel zoals elke andere klasse.
 
 ## Regels en bereikresolutie
 
-Een regel koppelt `(bereik, ActionClass | opdrachtprefix) → toestaan | eerst vragen | weigeren`.
-Bereiken nestelen van meest naar minst specifiek:
+Een regel koppelt `(scope, ActionClass | command prefix) → allow | prompt | deny`. Regels stel je in bij **Instellingen → Werkruimte → Agentmachtigingen**, waar een wat-als-controle toont welke regel een actie zou beslissen (zie [Guardrails configureren](/nl-NL/handleiding/gidsen/beveiligingen-configureren/)). Bereiken nestelen van meest tot minst specifiek:
 
 **ruimte > agent > werkruimte > modusvoorinstelling > ingebouwde standaardwaarde**
 
@@ -104,183 +72,54 @@ Twee beslissingen komen met harde garanties:
   combineert ze op de meest beperkende manier; wanneer meerdere klassen om
   goedkeuring vragen, somt één bevestiging ze allemaal op.
 
-Er is bewust geen vergrendeling per beurt. Elke toolaanroep lost het beleid
-opnieuw vanaf nul op, dus herhaald vragen om goedkeuring voor dezelfde actie
-wordt begrensd door de eigen doorlopende goedkeuring van de operator zelf, niet
-door iets dat aan een beurt gebonden is.
+De preset van een modus met alleen-lezen weigert elke klasse behalve **Toegang tot het netwerk** en **Een secret lezen**: onderzoek is het doel ervan.
 
 ## Regels op argumentniveau
 
-Een regel kan de ARGUMENTEN van een actie beperken, niet alleen het werkwoord.
-"Mag pushen" en "mag naar `feature/*` pushen" zijn verschillende beweringen, en
-alleen de tweede is een beheersmaatregel — een capaciteitspoort die alleen het
-werkwoord autoriseert, ligt ten grondslag aan de meeste gepubliceerde
-agentincidenten.
-
-Een beperking kan het volgende benoemen:
-
-- **paden** — globpatronen (`repos/**`, `!**/.env`)
-- **refs** — git-refs, met `!`-negatie (`['**', '!main']` leest als "elke
-  branch behalve main")
-- **hosts** — netwerkbestemmingen, met subdomeinwildcards (`*.internal`)
-- **opdrachten** — opdrachtprefixen, gematcht op een woordgrens
-- **tools** — de exacte tool die een aanroep noemt, zodat een goedkeuring één tool kan dekken in plaats van elke tool met hetzelfde effect
-- **plafonds** — `maxCount` / `maxMicros`, zodat "maximaal 50 bestanden
-  verwijderen" uitdrukbaar is
-
-Drie eigenschappen volgen uit het gesloten en lusvrij houden van de grammatica,
-en die drie zijn precies de bedoeling: elke regel is weer te geven als een zin
-die je kunt teruglezen, elke weigering kan de beperking benoemen die matchte, en
-het hele beleid is op te sommen — je kunt zien wat een agent mag doen *voordat*
-die draait.
-
-Drie regels die ertoe doen:
+Een regel kan de argumenten van een actie beperken, niet alleen het werkwoord. „Mag pushen” en „mag pushen naar `feature/*`” zijn verschillende beweringen, en alleen de tweede is een controle. Een beperking kan paden noemen (`repos/**`, `!**/.env`), git-refs (`['**', '!main']` betekent „elke branch behalve main”), hosts (`*.internal`), opdrachtprefixen, het exacte hulpmiddel, of een maximum („verwijder tot 50 bestanden”).
 
 - Een **beperkte regel is specifieker** dan een onbeperkte regel in hetzelfde
   bereik, dus "push naar `main` weigeren" wint van "push toestaan" zonder dat
   iemand over de volgorde hoeft na te denken.
-- Een **beperkende** regel (weigeren / eerst vragen) geldt wanneer de aanvraag
-  *een willekeurige* waarde aanraakt die de regel benoemt; een **permissieve**
-  regel (toestaan) geldt alleen wanneer de aanvraag er *volledig* binnen valt.
-  Als je beide op dezelfde manier zou lezen, kon een agent een verboden pad
-  witwassen door er een onschuldig pad naast te zetten.
-- Een regel die een aspect benoemt waarover de aanvraag niets zegt, wordt niet
-  toegepast en ook niet overgeslagen: die **escaleert naar een goedkeuring**.
-  Stil overslaan zou elke regel voor beschermde branches inactief maken tegenover
-  een hulpmiddel dat zijn ref niet rapporteert; stil weigeren zou elke push
-  afwijzen die de extractor niet kan beschrijven. Zonder verbonden goedkeurder
-  verandert de bestaande fail-closed regel die escalatie in een weigering.
+- Een **beperkende** regel (weigeren / eerst vragen) geldt wanneer de aanvraag *een willekeurige* waarde aanraakt die de regel noemt; een **permissieve** regel (toestaan) geldt alleen wanneer de aanvraag er *volledig* binnen valt, zodat een verboden pad niet naast een onschuldig pad kan meeliften.
+- Een regel die iets noemt waar de aanvraag niets over zegt (een branchregel tegen een hulpmiddel dat zijn branch niet meldt), vraagt een persoon in plaats van te gokken. Zonder aangesloten goedkeurder is dat een weigering.
 
-## Wat een opdrachtregel wel en niet kan afvangen
-
-Een `commandPrefix`-regel matcht op een woordgrens: `git push` dekt
-`git push origin main` en niet `git pushx`. De regel **normaliseert** de shell
-**niet**. `git  push` (twee spaties), `cd sub && git push` en
-`GIT_DIR=… git push` zijn allemaal verschillende strings, en geen ervan matcht
-een regel over `git push`.
-
-Dat is een echte beperking, en die wordt benoemd in plaats van verdoezeld:
-opdrachtregels zijn een gemak voor de operator om gewoon agentgedrag te sturen,
-**geen** grens tegen een kwaadwillende. De grenzen zijn de effectklassen (die een
-hulpmiddel opgeeft en niet anders kan formuleren), het opdrachtnet van de modus
-onder de beleidsopslag, en de OS-sandbox onder beide. Een opdrachtregel die op
-`allow` uitkomt, verruimt geen van beide — het modusnet draait daarna en zijn
-`deny` is definitief.
+Een opdrachtregel komt overeen op een woordgrens (`git push` dekt `git push origin main`, niet `git pushx`) en normaliseert de shell niet: `cd sub && git push` is een andere string. Opdrachtregels sturen het gewone gedrag van agenten; ze zijn **niet** een grens tegen een agent die verbergt wat hij uitvoert. Die grens vormen de effectklassen, het opdrachtbeleid van de modus en de OS-sandbox.
 
 ## Doorlopende goedkeuringen
 
-Elke goedkeuringskaart die een actie van een agent oproept, biedt **Goedkeuren voor 8 uur** aan wanneer de actie iets smallers dan zijn klasse kan benoemen. Als je dat kiest, schrijft dat een echte beleidsregel, een doorlopende goedkeuring, in dezelfde opslag als de regels die je instelt, met herkomst `remembered` en een vervaldatum:
+Elke goedkeuringskaart die een actie van een agent oproept, biedt **Goedkeuren voor 8 uur** aan wanneer de actie iets smallers dan zijn klasse kan benoemen. Als je dat kiest, schrijft dat een echte beleidsregel, een doorlopende goedkeuring, in dezelfde opslag als de regels die je instelt:
 
 - **Afgebakend.** Ze wordt geschreven voor de ruimte waaruit de vraag kwam. Alleen het antwoord van een admin kan voor de hele werkruimte worden geschreven.
 - **Specifiek.** Ze benoemt een branchfamilie (goedkeuren van een push naar `feature/login` dekt `feature/**`, niet `main`), een map, een host, het exacte commando of de tool. Een commit is de enige actie die als klasse voor die ruimte wordt goedgekeurd: er is niets smallers om te benoemen.
 - **Vervalt zelf.** Ze eindigt na acht uur en kan eerder worden ingetrokken op de pagina Agentmachtigingen.
 
-Een doorlopende goedkeuring bespaart alleen een vraag. Ze beantwoordt een actie die bij haar eigen bereik of een breder bereik op “Eerst vragen” staat, en nooit een weigering, uit welk bereik die weigering ook komt. Ze wordt naast de regel opgeslagen die je voor de actie hebt ingesteld, dus als je die regel wijzigt blijft de goedkeuring staan, en als je de goedkeuring intrekt blijft de regel staan.
+Een doorlopende goedkeuring bespaart alleen een vraag. Ze beantwoordt een vraag die op het eigen bereik of een breder bereik op „Eerst vragen” staat, en nooit een weigering, uit welk bereik die weigering ook komt. Wijzig je de regel voor de actie, dan blijft de goedkeuring staan; trek je de goedkeuring in, dan blijft de regel staan.
 
 Sommige poorten vragen zelfstandig, nadat het beleid een aanroep heeft toegestaan: de eigen gedeclareerde goedkeuring van een tool, of het opdrachtnet van een modus. Ze slaan hun vraag alleen over voor een doorlopende goedkeuring die precies die tool of dat commando noemt. De actie op “Toestaan” zetten zet ze niet stil.
 
-Drie kaarten houden twee knoppen, omdat er niets is om door te geven: de sandbox toestaan om programma’s uit een map te draaien (goedkeuren is al een opgeslagen toestemming die je kunt intrekken), een destructieve bewerking die je één keer bevestigt, en een skill-installatie (een gewijzigde skill moet opnieuw vragen).
-
-## Handhavingsniveaus
-
-Elke regel heeft er één:
-
-- **adviserend** — toestaan, maar vastleggen dat de regel matchte. Dit is het
-  invoerpad: zet een strikte regel uit in adviserende modus, lees een week lang
-  het auditspoor om precies te zien wat die *zou* hebben geblokkeerd, en
-  promoveer hem daarna. Zonder dit niveau worden strikte beleidsregels nooit
-  ingeschakeld.
-- **soft** — weigeren, te overschrijven door iemand met de
-  overschrijvingsmachtiging, met een vastgelegde rechtvaardiging. De
-  overschrijving komt zelf ook in de audit terecht.
-- **hard** (de standaard) — weigeren. Niets overschrijft dit.
-
 ## De beheerde laag
 
-Een installatie-operator kan beleid vastzetten dat geen enkele
-werkruimtebeheerder kan versoepelen. Beheerde regels staan aan de serverkant en
-worden **meest beperkend** samengevoegd met de eigen keten van elke werkruimte —
-ze zijn geen bereik aan het hoofd ervan, want een beheerde `allow` aan het hoofd
-van de keten zou de installatie een deny van een werkruimte laten overschrijven,
-het tegenovergestelde van waar een klem voor dient. Een beheerde regel kan dus
-alleen maar strenger maken.
-
-Als je `CC_SERVER_MANAGED_POLICY` op een JSON-bestand zet, gaat dat volledig
-boven de opgeslagen regels, en daardoor kan een operator een houding vastzetten
-die geen enkele beheerders-UI kan omzetten — het antwoord op "kan ik voorkomen
-dat mijn ontwikkelaars de veiligheidscontroles uitschakelen?".
+De servereigenaar kan regels vastzetten die geen werkruimtebeheerder kan verruimen, in een JSON-bestand dat wordt aangewezen door de omgevingsvariabele `CC_SERVER_MANAGED_POLICY`. Beheerde regels worden met die van elke werkruimte samengevoegd op **meest beperkend**, dus ze kunnen alleen maar strakker worden.
 
 ## De autonomieschakelaar is een profiel, geen parallel systeem
 
-De autonomieschakelaar per ruimte is een benoemd profiel boven op dezelfde
-beleidsopslag, geen tweede mechanisme. De drie standen worden opgeslagen en
-verzonden als `proposeOnly`, `actWithApproval` en `actFreely` (de vormen met
-koppelstreepjes zijn alleen UI-tekst, en `autonomy.setForSpace` weigert al het
-andere). Laat je hem oningesteld, dan gedraagt hij zich als `actWithApproval`.
+De autonomieschakelaar per ruimte en per agent werkt samen met de regels nadat die zijn bepaald. Hij kan een **Eerst vragen** of **Weigeren** van een regel niet in een stil ja veranderen.
 
-Wat elk van de standen doet met een opgeloste beslissing:
+- **Alleen voorstellen** weigert elke afgeschermde actie zonder meer, op elke adapter. De agent kan nog steeds redeneren en antwoorden; hij kan alleen niet handelen, en zijn bericht zegt waarom.
+- **Handelen met goedkeuring** (en niet ingesteld) is de fail-closed goedkeuringspoort die hierboven is beschreven.
+- **Vrij handelen** slaat de vragen over die geen regel heeft gesteld: de eigen goedkeuring van een hulpmiddel, zoals een aanroep naar een hulpmiddel van een externe MCP-server in een run van de ingebouwde agent. Een **Eerst vragen** van een regel vraagt nog steeds, en een **Weigeren** blokkeert nog steeds.
 
-- **`proposeOnly`** weigert elk afgeschermd hulpmiddel onmiddellijk. De agent
-  kan nog steeds redeneren en antwoorden; hij kan alleen niet handelen, en zijn
-  bericht zegt waarom.
-- **`actWithApproval`** (en oningesteld) is de fail-closed goedkeuringspoort die
-  hierboven is beschreven.
-- **`actFreely`** keurt alles vooraf goed wat niet op een harde `deny` is
-  uitgekomen.
+Delegatie tussen agents wordt op dezelfde manier bewaakt: een dieptelimiet van 3, cyclusdetectie, een **autonomieplafond** (een gedelegeerde handelt nooit met meer autonomie dan zijn delegator) en een **budgetenvelop** (delegatie schrijft af op het resterende budget van de delegator en kan geen nieuw budget aanmaken).
 
-Die laatste verdient een onomwonden formulering in plaats van een verzachting:
-onder `actFreely` wordt een `prompt`-beslissing **niet** naar een goedkeurder
-geëscaleerd — ze wordt toegestaan en er wordt niemand gevraagd. Alleen een
-expliciete `deny`-regel overleeft de schakelaar. `actFreely` is dus een bewuste
-toekenning van autonomie, geen gemaksinstelling, en de fail-closed regel
-beschermt precies het geval waarin dat ertoe doet (`actWithApproval`, de
-standaard).
+## Waar de beveiligingen niet bij komen
 
-Delegatie tussen agents wordt op het controlepunt `delegate_task` bewaakt door
-alle vier de bewakers: een dieptelimiet (standaard 3), cyclusdetectie, een
-**autonomieplafond** (een gedelegeerde kan nooit met meer autonomie handelen dan
-zijn delegator — privileges kunnen niet worden witgewassen door werk aan een
-vrijere agent te geven) en een **budgetenvelop** (delegatie schrijft af op het
-resterende budget van de delegator en kan geen nieuw budget aanmaken). Elk wordt
-luidruchtig geweigerd, met de reden van de bewaker woordelijk aan de agent
-teruggegeven.
-
-## De eerlijkheidsmatrix van de adapters
-
-Niet elke runtime laat Control Center elke actie onderscheppen. Externe
-agent-CLI's voeren sommige hulpmiddelen native uit, in-process, waar geen poort
-kan zitten. In plaats van iets anders voor te wenden, draagt elke adapter een
-**eerlijkheidsmatrix**: per adapter of Control Center het toolaanbod filtert,
-toolaanroepen onderschept, het voltooiingscontract waarneemt, de native
-hulpmiddelen van de runner kan zien, en of hulpmiddelen in-process door een
-sandboxprofiel worden gedekt.
-
-Twee vermeldingen zijn het lezen waard voordat je een configuratie vertrouwt. De
-ingebouwde harness verklaart dat zijn bestandshulpmiddelen in-process **niet** in
-een sandbox draaien — het toolaanbod en deze beleidsengine zijn de enige
-bestandssysteemgrens die hij heeft. Claude Code verklaart dat zijn eigen
-toolaanroepen **niet** te onderscheppen zijn, omdat het wordt gestart met
-`--dangerously-skip-permissions`; Control Center ziet zijn `mcp__*`-aanroepen en, via een hook, zijn `Bash`-opdrachtregels, terwijl zijn eigen lees-, schrijf- en bewerkingshulpmiddelen ongezien draaien.
-
-Het instellingenscherm toont deze matrix, want de enige onvergeeflijke fout voor
-een beveiligingssysteem is dekking claimen die niet bestaat.
-
-## Beleid uitproberen voordat het toeslaat
-
-De beveiligingen vind je onder **Instellingen → Werkruimte → Agentmachtigingen**
-(`/workspaces/<id>/settings/workspace/permissions`). Het scherm bevat de
-beleidsmatrix waarin regels worden geschreven, beleidssjablonen, een
-Wat als?-test, het auditspoor van autorisaties en de eerlijkheidsmatrix van de
-adapters.
-
-De test neemt een actieklasse (of een opdracht) en een bereik, en toont welke
-regel heeft beslist en waarom. Omdat resolutie puur en deterministisch is —
-dezelfde actie, hetzelfde bereik, dezelfde beslissing — is het antwoord van de
-test het antwoord dat de agent krijgt.
+Niet elke runtime laat Control Center elke actie zien. Claude Code draait zijn eigen leestools in zijn eigen proces, waar geen poort kan staan: Control Center ziet zijn `Bash`-, bestandsschrijf- en webaanroepen via een hook, en de hulpmiddelen die het levert, maar nooit zijn leesacties. De bestandstools van de ingebouwde agent zijn niet afgeschermd, dus het hulpmiddelenoppervlak en deze engine vormen hun enige grens voor het bestandssysteem. Wanneer een adapter een alleen-lezenmodus niet zelf kan afdwingen, zegt een badge naast de moduskiezer in de ruimte dat.
 
 ## Gerelateerde concepten
 
 - [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/): wat een agentuitvoering werkelijk begrenst en hoever de OS-ondergrens onder deze engine reikt
+- [Autorisatie](/nl-NL/handleiding/concepten/autorisatie/): wie wat mag doen, en het auditspoor waarin elke beslissing terechtkomt
 - [Codemodus](/nl-NL/handleiding/concepten/codemodus/): scripts waarvan elke toolaanroep langs deze engine gaat
 - [Multiplayer — identiteit, lidmaatschap en aanwezigheid](/nl-NL/handleiding/concepten/multiplayer/): ruimtes, principalen en waar de autonomieschakelaar zich bevindt
 - [Beveiligingen configureren](/nl-NL/handleiding/gidsen/beveiligingen-configureren/): regels schrijven en testen in de praktijk

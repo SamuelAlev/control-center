@@ -2,11 +2,10 @@
 title: Cipta GitHub App
 description: Berikan pelayan anda GitHub App tersendiri dengan satu klik, pasangkannya di tempat repositori anda berada, supaya semua orang dalam organisasi boleh menggunakannya dari mana-mana pelayan.
 slug: ms-MY/manual-pengguna/panduan-cara/github-app
-sourceHash: e58a9f9ff53eb59fe1059dcd8898c41b284a1e85
+sourceHash: f79fbaf0af091786152b2100affe52c8300a18f7
 ---
 
-Panduan ini menunjukkan cara memberikan pelayan anda GitHub App tersendiri. Ia mengambil masa kira-kira
-dua minit, hanya pemilik pelayan yang melakukannya, dan ia hanya perlu dilakukan sekali bagi setiap pelayan.
+Hanya pemilik pelayan melakukan ini, sekali bagi setiap pelayan, dan ia mengambil masa kira-kira dua minit.
 
 :::note[Anda mungkin tidak memerlukannya]
 Dengan Control Center Connect dihidupkan, orang log masuk ke GitHub melalui app kongsi Control Center, atau melalui
@@ -18,22 +17,7 @@ saya sendiri**, atau apabila akses GitHub pelayan anda sepatutnya melalui app ya
 Untuk log masuk ke akaun anda sendiri selepas itu, lihat
 [Sediakan integrasi GitHub](/ms-MY/manual-pengguna/panduan-cara/integrasi-github/).
 
-## Apa yang dilakukan app ini
-
-Satu pendaftaran menjawab dua tugasan yang berbeza:
-
-| Tugasan               | Apa yang menjawabnya                                    | Mengapa ia penting                                                                                |
-| --------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| **Seseorang log masuk** | ID klien dan rahsia klien app                         | Setiap orang mendapat kelayakan GitHub sendiri, pada pelayan, pada setiap peranti                  |
-| **Pelayan bertindak**   | ID app dan kunci peribadi                             | Ejen, pipeline, pengundi dan balasan bot menerima token untuk satu repositori pada satu masa        |
-
-Tugasan kedua tidak pernah meminjam kelayakan seseorang secara keseluruhan. Setiap token yang dicetak oleh pelayan
-hanya meliputi satu repositori dan dihadkan kepada apa yang boleh dilakukan oleh ahli yang bertanggungjawab di sana.
-Membaca repositori yang dipautkan hanya memerlukan app; apa-apa yang menulis memerlukan ahli yang boleh push.
-Automasi tidak pernah meluluskan pull request.
-
-App pelayan hanya terpakai di bawah **Gunakan aplikasi saya sendiri**. Dengan Connect Control Center atau Connect tersuai, Connect mengendalikan GitHub, dan app pelayan kekal disimpan tetapi tidak digunakan sehingga anda bertukar semula. Ruang kerja yang menggunakan app sendiri ([Berikan satu ruang kerja app sendiri](#berikan-satu-ruang-kerja-app-sendiri)) menggunakan App sendirinya, tanpa mengira mod pelayan. Sebuah app yang sebahagian medannya
-hilang ialah ralat, bukan sandaran: log masuk GitHub ditolak sehingga setiap medan diisi.
+Aplikasi ini melakukan dua tugas: orang log masuk melaluinya, dan pelayan mendapat token daripadanya untuk ejen, pipeline dan pengundian, satu repositori pada satu masa dan tidak pernah melebihi apa yang boleh dilakukan oleh ahli yang bertanggungjawab di sana. Aplikasi dengan sebahagian medannya hilang ialah ralat, bukan jatuh balik: log masuk GitHub ditolak sehingga setiap medan ditetapkan.
 
 ## Prasyarat
 
@@ -53,8 +37,7 @@ hilang ialah ralat, bukan sandaran: log masuk GitHub ditolak sehingga setiap med
 5. GitHub menghantar anda kembali ke pelayan, yang menyimpan id app, kunci peribadi, id klien dan rahsia klien,
    kemudian membuka halaman pemasangan app
 
-Tiada apa-apa disalin secara manual, dan kod penukaran pergi terus dari GitHub ke pelayan anda. Pautan itu hanya
-berfungsi sekali dan tamat tempoh selepas sepuluh minit; jika tamat, klik **Cipta aplikasi GitHub saya** sekali lagi.
+Pautan itu hanya berfungsi sekali dan tamat tempoh selepas sepuluh minit; jika tamat, klik **Cipta aplikasi GitHub saya** sekali lagi.
 
 App dinamakan `Control Center <code>` dan hanya meminta apa yang digunakan oleh Control Center:
 
@@ -83,20 +66,14 @@ Untuk memasang pada akaun lain kemudian, pentadbir ruang kerja pergi ke **Tetapa
 **Pemasangan aplikasi GitHub** pada kad **Apl GitHub** di bawah Hos kod dan klik **Pasang aplikasi GitHub**. Senarai itu
 memaparkan setiap akaun tempat app dipasang dan menandakan pemasangan yang digantung.
 
-## Kongsi pemasangan organisasi
-
-Organisasi memasang GitHub App sekali sahaja. Selepas itu, sesiapa dalam organisasi yang log masuk ke GitHub pada mana-mana pelayan Control Center boleh menggunakan pemasangan itu, sama ada pelayan itu milik anda, rakan sekerja, atau mereka sendiri. Tiada apa-apa yang perlu dibenarkan bagi setiap pelayan.
-
-Setiap token yang diperoleh pelayan ialah milik orang yang log masuk itu sendiri, terhad kepada satu repositori dan peranannya di situ, supaya ia tidak sampai lebih jauh daripada yang boleh mereka lakukan di GitHub. Log audit GitHub menunjukkan orang itu, yang bertindak melalui app.
-
-Untuk menghalang Control Center mencapai sesebuah organisasi, pemilik organisasi membuang pemasangan atau menyempitkan repositorinya di GitHub. Membuang seseorang daripada organisasi juga menghentikan aksesnya.
+Sebuah organisasi memasang aplikasi sekali; selepas itu sesiapa di dalamnya yang log masuk melalui aplikasi boleh menggunakan pemasangan itu, dari mana-mana pelayan. Untuk menghentikan Control Center mencapai sesebuah organisasi, pemilik organisasi itu membuang pemasangan atau menyempitkan repositorinya di GitHub.
 
 ## Daftar secara manual sebagai gantinya
 
 Kad **Apl penyedia** juga menerima nilai secara terus, untuk app yang anda daftarkan sendiri:
 
 | Kumpulan                      | Medan                                                                                          |
-| ----------------------------- | ---------------------------------------------------------------------------------------------- |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- |
 | **Bertindak sebagai pelayan** | **ID apl**, dan **Kunci peribadi** (keseluruhan `.pem`, termasuk baris `BEGIN` dan `END`)       |
 | **Memasukkan orang**          | **ID klien** dan **Rahsia klien**. **URL callback** memaparkan URL yang perlu didaftarkan, seperti sedia ada |
 | **Perbualan permintaan tarik** | **Log masuk bot**, diselesaikan apabila anda menguji sambungan                                  |
@@ -104,6 +81,8 @@ Kad **Apl penyedia** juga menerima nilai secara terus, untuk app yang anda dafta
 Daftarkan URL callback `<server origin>/oauth/github/callback` tepat seperti yang dipaparkan kad, biarkan
 **Expire user authorization tokens** dihidupkan, dan berikan kebenaran dalam jadual di atas. Klik **Uji**:
 ia bertanya GitHub akaun mana app itu dipasang, supaya "disimpan" dan "berfungsi" tidak keliru.
+
+Untuk menggilir kunci persendirian atau rahsia klien aplikasi, jana yang baharu pada halaman GitHub aplikasi, tampalkannya ke dalam **Apl penyedia** dan klik **Uji**.
 
 ## Konfigurasi daripada `.env` pelayan
 
@@ -131,7 +110,7 @@ Sesebuah ruang kerja boleh berjalan pada app milik sendiri dan bukannya app pela
 2. Pada kad **Control Center Connect**, mereka memilih **Gunakan aplikasi saya sendiri** dan klik **Terapkan**. Setiap orang dalam ruang kerja log masuk semula melalui app ruang kerja
 3. Kad **Apl GitHub** di bawah Hos kod kini memegang medan app itu: **ID apl** dan **Kunci peribadi** di bawah **Bertindak untuk ruang kerja ini**, **ID klien** dan **Rahsia klien** di bawah **Melog masuk orang**. Klik **Uji** apabila medannya telah diisi
 
-Ahli kemudian log masuk ke app itu untuk ruang kerja ini. Ruang kerja pada app sendiri tidak pernah jatuh kembali kepada app pelayan atau Connect: sehingga medannya lengkap, kerja GitHubnya ditolak. Pilihan yang sama meliputi Google Calendar, Linear dan carian GIF, dengan medan masing-masing di sebelah pembekalnya pada halaman yang sama. Lihat [Berikan satu ruang kerja app Linear sendiri](/ms-MY/manual-pengguna/panduan-cara/integrasi-linear/#berikan-satu-ruang-kerja-app-linear-sendiri) dan [Berikan satu ruang kerja klien Google sendiri](/ms-MY/manual-pengguna/panduan-cara/sambungkan-kalendar/#berikan-satu-ruang-kerja-klien-google-sendiri). Pilihan lain pada kad itu, dan apa yang dilakukan setiap satu, terdapat dalam [Pilihan setiap ruang kerja](/ms-MY/manual-pengguna/rujukan/connect/#pilihan-setiap-ruang-kerja).
+Ahli kemudian log masuk ke app itu untuk ruang kerja ini. Ruang kerja pada app sendiri tidak pernah jatuh kembali kepada app pelayan atau Connect: sehingga medannya lengkap, kerja GitHubnya ditolak. Pilihan yang sama meliputi Google Calendar, Linear dan carian GIF; lihat [Berikan satu ruang kerja app Linear sendiri](/ms-MY/manual-pengguna/panduan-cara/integrasi-linear/#berikan-satu-ruang-kerja-app-linear-sendiri) dan [Pilihan setiap ruang kerja](/ms-MY/manual-pengguna/rujukan/connect/#pilihan-setiap-ruang-kerja).
 
 ## Penyelesaian masalah
 
@@ -170,4 +149,3 @@ GitHub Apps** untuk akaun tersebut.
 - [Bercakap dengan Control Center dari PR GitHub](/ms-MY/manual-pengguna/panduan-cara/perbualan-pr-github/)
 - [Sambungkan hos kod](/ms-MY/manual-pengguna/panduan-cara/sambungkan-hos-kod/)
 - [Jalankan pelayan Connect](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-connect/)
-- [Urus kunci API](/ms-MY/manual-pengguna/panduan-cara/kunci-api/)

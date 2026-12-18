@@ -2,7 +2,7 @@
 title: Koppla Slack till din arbetsyta
 description: Skapa Slack-appen, anslut den, länka ditt konto och få en agent att svara i en Slack-tråd.
 slug: sv-SE/handbok/guider/forsta-chattbrygga
-sourceHash: b931620bd7316840e4a326fd7bc9b0573c99e967
+sourceHash: 1c5b6ab67b3b4f00e7028f0b0494daf034476d46
 ---
 
 ## Det här bygger du
@@ -12,7 +12,7 @@ När du är klar med den här guiden har du:
 - En Slack-app skapad för din arbetsyta, med rätt behörigheter och händelser redan satta
 - En live-anslutning mellan Slack och Control Center
 - Ditt eget Slack-konto länkat till din Control Center-användare
-- En agent som svarar dig i en Slack-tråd och ett ärende som skapas från ett slash-kommando
+- En agent som svarar dig i en Slack-tråd och ett ärendeutkast från ett slash-kommando
 
 Förkunskaper:
 
@@ -67,23 +67,15 @@ Control Center verifierar bot-token mot Slack innan den sparar något och öppna
 
 ## Steg 5: Länka ditt eget Slack-konto
 
-Anslutningen gör boten nåbar; länkningen gör _dig_ igenkännbar. Tills din Slack-identitet är länkad agerar inte boten på dina meddelanden – den tillskriver aldrig ett meddelande den som installerade appen.
-
-Länkning är personlig, så den finns på en annan sida än den arbetsyteövergripande anslutningen.
+Anslutningen gör boten nåbar; länkningen gör _dig_ igenkännbar. Tills din Slack-identitet är länkad agerar inte boten på dina meddelanden.
 
 1. Gå till **Inställningar → Du → Profil** och hitta kortet **Länkade chattkonton**
-2. Klicka på **Länka mitt Slack-konto**
-3. Kopiera kommandot som visas, till exempel `/cc link K7M2QP`
-4. Skicka kommandot till boten i ett DM i Slack
-5. Boten svarar ”Linked — you are …”
+2. Klicka på **Länka mitt Slack-konto**. Dialogrutan visar en sexteckenkod, till exempel `K7M2QP`
+3. Skicka den koden till boten i ett direktmeddelande i Slack: bara koden
+4. Boten svarar "Got it. Confirm this Slack account in Control Center to finish linking." och dialogrutan visar ditt Slack-namn
+5. Klicka på **Bekräfta**. Boten svarar ”Linked — you are … in Control Center.”
 
 Koden går bara att använda en gång och upphör att gälla efter 15 minuter. Om din Slack-e-postadress matchar en Control Center-användare som redan är medlem i den här arbetsytan länkar bryggan dig automatiskt första gången du pratar med den, och då kan du hoppa över det här steget.
-
-Om du nämner boten innan det här är klart vägrar den och säger varför. De tre avslagen är olika, så läs vilket du fick:
-
-- **Olänkad avsändare**: boten berättar hur du länkar. Kom tillbaka till det här steget.
-- **Länkad, men inte medlem i den här arbetsytan**: be en admin bjuda in dig.
-- **Medlem med en skrivskyddad roll** (viewer eller guest): boten startar inte arbete för din räkning.
 
 ## Steg 6: Sätt en agent på något
 
@@ -98,20 +90,20 @@ Bryggan:
 2. Väcker arbetsytans ingångsagent (CEO-agenten när det finns en, annars den första agenten)
 3. Strömmar agentens svar tillbaka in i Slack-tråden medan det skrivs
 
-Svara i samma Slack-tråd för att fortsätta – inga fler omnämningar behövs, för Slack-tråden är nu bryggad. Eller skicka DM till boten i stället för att använda en kanal; varje DM-konversation driver sin egen yta i Control Center, med en titel och en statusrad ”is thinking…” medan agenten arbetar.
+Svara i samma Slack-tråd för att fortsätta; inga ytterligare omnämnanden behövs, eftersom Slack-tråden nu är bryggad.
 
-Strömning kräver Slacks strömmande API, vilket inte alla abonnemang har. Om din app nekas det slutar bryggan försöka för hela anslutningen och postar i stället varje svar som ett enda meddelande, och kortet Chattbryggor visar ”Liveströmning är av för den här Slack-appen – svar kommer som ett meddelande.” Allt annat fungerar på samma sätt.
+Om din Slack-plan inte har strömmande svar kommer varje svar i stället som ett meddelande. Allt annat fungerar likadant.
 
-## Steg 7: Skapa ett ärende utan att lämna Slack
+## Steg 7: Skapa ett ärendeutkast utan att lämna Slack
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Boten svarar med ärendenyckeln den skapade. Ärendet är ett vanligt lokalt Control Center-ärende, rapporterat av dig, redo att tilldelas en agent. `/cc help` listar allt kommandot kan göra.
+Boten svarar att den har skapat ett utkast till ärendet. I Control Center går du till **Inställningar → Du → Profil**, hittar **Ärendeutkast från chatten** och klickar på **Skapa ärende**. Ärendet är ett vanligt lokalt Control Center-ärende, rapporterat av dig, redo att tilldelas en agent. `/cc help` listar allt kommandot kan göra.
 
 ## Sammanfattning
 
-Du skapade en Slack-app från Control Center, anslöt den över en utgående socket, länkade din Slack-identitet till din Control Center-användare och styrde en agent från en Slack-tråd. Allt som hände i Slack finns också i Control Center: Slack-tråden är en yta, svaret är en avskrift, ärendet är ett ärende.
+Du skapade en Slack-app från Control Center, anslöt den över en utgående socket, länkade din Slack-identitet till din Control Center-användare, styrde en agent från en Slack-tråd och förvandlade ett slash-kommando till ett ärende. Allt som hände i Slack finns också i Control Center: Slack-tråden är en yta, svaret är en avskrift, ärendet är ett ärende.
 
 **Nästa:** [Konfigurera Slack-integration](/sv-SE/handbok/how-to-guider/slack-integration/) går igenom den manuella vägen, tokenrotation och felsökning. Läs [Chattbryggor](/sv-SE/handbok/koncept/chattbryggor/) för modellen bakom.

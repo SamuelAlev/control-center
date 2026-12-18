@@ -1,69 +1,116 @@
 ---
 title: Pipeline-stegtyper
-description: Referens för pipeline-stegtyper, kroppsnycklar för steg, deras konfiguration och stegresultat.
+description: Referens för pipelinens stegtyper, nodbiblioteket, stegkroppsnycklar, deras konfiguration och stegresultat.
 slug: sv-SE/handbok/referens/pipeline-steg
-sourceHash: 0d2876bc1ac359f4d2cfe94902bd5f924d19d5d5
+sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
 ---
 
 Ett pipelinesteg har två oberoende axlar:
 
 - **Typ** (`StepKind`) – hur motorn _schemalägger_ steget i förhållande till dess triggers.
-- **Kroppsnyckel** (`BuiltInBodyKeys`) – vilken registrerad kropp som _utför_ stegets arbete.
+- **Kroppsnyckel** – vilken registrerad kropp som _utför_ stegets arbete.
 
 ## Stegtyper
 
-Definierade i `packages/cc_domain/lib/features/pipelines/domain/entities/step_kind.dart`.
-
 | Typ        | Schemaläggningssemantik                                                                                                                                                                                                             |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `trigger`  | Obligatorisk ingångspunkt – exakt en per mall, alltid den första noden. Utför inget arbete själv; det som startar körningen (manuellt / händelse / schema) spåras separat som rader av typen `PipelineTrigger`. Dess kropp är den verkanslösa `pipeline.trigger`. |
-| `listen`   | Utlöses när alla källsteg (i `StepTrigger.sourceStepIds`) har slutförts.                                                                                                                                                            |
-| `join`     | Utlöses när alla steg i `waitForStepIds` når ett terminalt tillstånd.                                                                                                                                                               |
-| `router`   | Villkorlig förgrening – kroppen returnerar `StepResult.route(key)`, vilket bara utlöser den nedströms kant vars `routeKey` matchar; ovalda grenar markeras som överhoppade.                                                        |
-| `forEach`  | Schemaläggs som `listen` (utlöses när alla `sourceStepIds` har slutförts). Det är den registrerade kroppen `flow.forEach` som itererar; motorn skapar inte ett understeg per objekt.                                                |
-| `terminal` | Markör för schemaläggaren utan kropp. Pipelinekörningen slutförs när ett terminalsteg är klart.                                                                                                                                     |
+| ---------- | -------------------- |
+| `trigger`  | En startnod, en per utlösare (manuell, schema, webhook eller händelse). Utför inget arbete; dess kropp är den verkningslösa `pipeline.trigger`. En körning går in i den start som matchar det som startade den och ignorerar kopplingarna till de andra. |
+| `listen`   | Körs när alla inkommande steg har slutförts. Om ett inkommande steg hoppas över, eller en router tar en annan gren, hoppas även det här steget över. Redigeraren kallar det **Starta när: Något inkommande steg slutförs**. |
+| `join`     | Körs när varje steg den väntar på har nått ett slutläge, överhoppade inräknade. Redigeraren kallar det **Starta när: Alla inkommande steg har slutförts**. |
+| `router`   | Villkorlig förgrening: kroppen returnerar en ruttnyckel, bara den utgående kanten med den nyckeln utlöses, och de andra grenarna hoppas över. |
+| `forEach`  | Schemaläggs som `listen`. Det är kroppen `flow.forEach` som itererar; motorn skapar inte ett understeg per objekt. |
+| `terminal` | Markör för schemaläggaren utan kropp. Körningen slutförs när ett terminalsteg nås via en slutförd gren. Redigeraren lägger till och kopplar den åt dig. |
+
+## Nodbibliotek
+
+Posterna i redigerarens **Nodbibliotek**, med vilken typ och kropp var och en lägger till. Utlösare ligger i en egen sektion, **Triggrar**; se [Ställ in pipeline-utlösare](/sv-SE/handbok/how-to-guider/pipelinetriggers/).
+
+| Palette-id               | Namn                          | Grupp              | Typ      | Kroppsnyckel |
+| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
+| `bash.script`            | Bash-skript                   | Kod                | listen   | `pipeline.bashScript` |
+| `bash.clonePr`           | Klona PR-gren                 | PR-granskning      | listen   | `pipeline.bashScript` (förinställt skript: `gh pr view`, sedan `gh repo clone` av huvudgrenen) |
+| `messaging.createSpace`  | Öppna samtal                  | Meddelanden        | listen   | `messaging.createSpace` |
+| `prReview.comment`       | Publicera PR-kommentar        | PR-granskning      | listen   | `prReview.comment` |
+| `prompt.reviewer`        | Granskare (prompt)            | PR-granskning      | listen   | `conversation.promptAgent` (förinställd granskarprompt) |
+| `prompt.join`            | Konsolidera (join)            | Agenter            | join     | `conversation.promptAgent` (förinställd konsolideringsprompt) |
+| `prompt.custom`          | Egen prompt                   | Agenter            | listen   | `conversation.promptAgent` |
+| `goal.pursue`            | Arbeta mot ett mål            | Agenter            | listen   | `goal.pursue` |
+| `messaging.postSpace`    | Publicera i yta               | Meddelanden        | listen   | `messaging.postSpace` |
+| `pipeline.notify`        | Skicka avisering              | Meddelanden        | listen   | `pipeline.notify` |
+| `pipeline.condition`     | Villkor / omkopplare (router) | Flöde och logik    | router   | `pipeline.condition` (förinställd omkopplare) |
+| `condition.fileExists`   | Om fil finns (router)         | Flöde och logik    | router   | `pipeline.condition` (ett `fileExists`-predikat) |
+| `condition.anyOf`        | Någon fil finns (ELLER-router) | Flöde och logik   | router   | `pipeline.condition` (`fileExists` över flera sökvägar) |
+| `condition.allOf`        | Alla villkor (OCH-router)     | Flöde och logik    | router   | `pipeline.condition` (`and` av `fileExists`-predikat) |
+| `team.dispatch`          | Teamutskick                   | Agenter            | listen   | `team.dispatch` |
+| `human.gate`             | Godkännandegrind              | Flöde och logik    | listen   | `human.gate` |
+| `flow.forEach`           | För varje (map)               | Flöde och logik    | forEach  | `flow.forEach` |
+| `flow.callPipeline`      | Anropa underpipeline          | Flöde och logik    | listen   | `flow.callPipeline` |
+| `repos.cleanup`          | Städa upp arbetskopior        | Flöde och logik    | listen   | `repos.cleanup` |
+| `backup.workspace`       | Säkerhetskopiera arbetsyta    | Flöde och logik    | listen   | `backup.workspace` |
+| `backup.deleteOlderThan` | Radera säkerhetskopior äldre än | Flöde och logik | listen   | `backup.deleteOlderThan` |
+
+De två bash-posterna döljs på en offentlig demoserver. Endast en administratör i arbetsytan kan spara en pipeline med ett bash-steg.
 
 ## Stegkroppar
 
-Registrerade kroppar (closures) som nycklas av konstanterna i `BuiltInBodyKeys` (`packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart`). Det finns 25 stycken, alla listade nedan. Konfigurationen läses från stegets `PipelineNodeConfig` (se nedan) om inget annat anges; ”tillståndsnycklar” läses från pipelinens tillstånd / triggerns nyttolast vid körning.
-
-Ett steg vars `bodyKey` inte är registrerad ger en varning vid inläsning av mallen och körs sedan aldrig – det får inte körningen att misslyckas. Stegen `trigger` och `terminal` omfattas inte av den varningen: triggern kör fortfarande den verkanslösa kroppen `pipeline.trigger`; ett `terminal`-steg har ingen kropp.
+Det finns 34 registrerade kroppar, alla listade nedan. Konfigurationen läses från stegets `PipelineNodeConfig` (se nedan) om inget annat anges; «tillståndsnycklar» läses från pipelinens tillstånd eller utlösarens nyttolast vid körning. Att spara en pipeline vars steg anger en oregistrerad kropp misslyckas med `Step "<id>" uses unknown body "<key>".`
 
 ### `pipeline.trigger`
 
-Verkanslös kropp till den obligatoriska noden `trigger` – slutförs direkt så att motorn kan sprida ut arbetet till nedströms lyssnare. Ingen konfiguration.
+Verkanslös kropp till en `trigger`-nod: slutförs direkt så att motorn sprider ut arbetet till nedströms lyssnare. Ingen konfiguration.
 
 ### `pipeline.bashScript`
 
 Shellsteg utan agent (`bash -c`). Platshållare av typen `{{key}}` i skriptet ersätts från tillstånd och triggerns nyttolast med shell-escapeade värden.
 
-| Konfigurationsfält | Beskrivning                                      |
-| ------------------ | ------------------------------------------------ |
+| Konfigurationsfält  | Beskrivning                                                     |
+| ------------ | ------------------------------------------------ |
 | `script`           | Shellkommando att köra (obligatoriskt)           |
 | `outputKey`        | Tillståndsnyckel som tar emot trimmad stdout vid exit 0 |
 
-Körs i värdens OS-sandlåda med cwd `<cc_root>/pipelines/<pipelineRunId>/` (delas av alla bash-steg i en körning); en värd utan sandlåda låter steget misslyckas. Serverns datakatalog och `.env`-fil går inte att läsa, git och `gh` ser ingen värdkonfiguration, och `GH_TOKEN` / `GITHUB_TOKEN` innehåller en `read`-token för ett enda repo bara när `repo_full_name` (tillstånd eller utlösarens nyttolast) namnger ett GitHub-repo som är länkat till arbetsytan. Att skapa eller redigera en mall med det här steget kräver en administratör i arbetsytan. Skriver även `<stepId>_runDir` till tillståndet. En exit-kod som inte är noll får steget att misslyckas med slutet av stderr som felmeddelande.
+Körs i värdens OS-sandlåda med cwd `<cc_root>/pipelines/<pipelineRunId>/` (delas av alla bash-steg i en körning); en värd utan sandlåda låter steget misslyckas. Serverns datakatalog och `.env`-fil går inte att läsa, git och `gh` ser ingen värdkonfiguration, och `GH_TOKEN` / `GITHUB_TOKEN` innehåller en `read`-token för ett enda repo bara när `repo_full_name` (tillstånd eller utlösarens nyttolast) anger ett GitHub-repo som är länkat till arbetsytan. Att skapa eller redigera en pipeline med det här steget kräver en administratör i arbetsytan. Skriver även `<stepId>_runDir` till tillståndet. En exit-kod som inte är noll får steget att misslyckas med slutet av stderr.
+
+### `messaging.createSpace`
+
+Öppnar ytan som körningens agentsteg arbetar i och publicerar dess id under `outputKey` (inbyggda pipelines och paletten använder `pipeline_space_id`). Agentsteg ansluter till ett rum och öppnar aldrig ett, så ett agentsteg utan rum misslyckas vid utskick.
+
+| Konfigurationsfält / extra    | Beskrivning |
+| ----------------------------- | ----------- |
+| `repoIds`                     | Repon att checka ut, som `<repoId>` eller `<repoId>@<branch>`; `{{key}}`-platshållare tillåtna. Tomt betyder inga |
+| `extras.allRepos`             | Checkar ut varje repo i arbetsytan |
+| `extras.agentIds`             | Agenter som rummet öppnas med |
+| `extras.spaceName`            | Rummets namn (standard: nodens etikett); stöder `{{key}}` |
+| `extras.mode`                 | `chat`, `plan` eller `review` (standard `review`): läget för rummets stående samtal och för varje ström som ett steg öppnar där utan att namnge sitt eget |
+| `extras.createConversation`   | Öppnar även ett namngivet samtal (`extras.conversationTitle`), publicerat som `pipeline_conversation_id`. Av som standard |
+| `extras.awaitReady`           | Väntar på utcheckningen; skriver sedan `repo_local_path` (ett repo) och `space_repo_paths` |
+| `extras.readyTimeoutMs`       | Hur länge utcheckningen väntas (standard 180 sekunder) |
+| `extras.pathOutputKey`        | Tillståndsnyckel för utcheckningens sökväg i stället för `repo_local_path` |
+| `extras.spaceId`              | Återanvänder en befintlig yta i stället för att öppna en |
+| `extras.pr`                   | Använder pull requestens egna yta, för den pull request som utlösarens nyttolast anger |
+| `extras.hidden`               | Håller rummet utanför sidofältet |
+
+Redigerarens fält **Arkiv att klona** behandlar ett tomt urval som alla repon, medan den här kroppen checkar ut inga om inte `extras.allRepos` är satt. Att välja alla repon utan angiven gren sparar också ett tomt urval.
 
 ### `conversation.promptAgent`
 
-Generisk nod för prompt och utskick: renderar prompten, skickar ut agenten i ett samtal och pausar tills körningen är klar. Agentens nyttolast från `submit_output` samlas in i tillståndet under `outputKey`.
+Generisk nod för prompt och utskick: renderar prompten, skickar ut agenten i rummet och pausar tills körningen är klar. Agentens nyttolast från `submit_output` samlas in i tillståndet under `outputKey`. En promptplatshållare som inte ger något värde får steget att misslyckas och anger de saknade nycklarna.
 
-| Konfigurationsfält         | Beskrivning                                                  |
+| Konfigurationsfält  | Beskrivning                                                     |
 | -------------------------- | ------------------------------------------------------------ |
 | `agentId`                  | Arbetsytebunden agent-UUID att skicka ut (obligatoriskt)      |
 | `prompt`                   | Instruktionstext; stöder `{{key}}`-ersättning (obligatoriskt) |
 | `outputKey`                | Tillståndsnyckel för den insamlade utdatan                    |
 | `outputSchema`             | JSON-schema som utdatan måste uppfylla                        |
 | `label`                    | Mänsklig etikett som visas på duken                           |
-| `extras.spaceId`           | Befintligt samtal att arbeta i (standard: ett dolt)           |
-| `extras.conversationTitle` | Namngiven ström i den ytan (valfritt)                         |
-| `extras.mode`              | Läses på den nod som *öppnar* rummet (`messaging.createSpace`), inte här. Standard `review`. |
+| `extras.spaceId`           | Rummet: `{{pipeline_space_id}}` för körningens egna rum, eller ett befintligt yt-id (krävs) |
+| `extras.conversationTitle` | Namngiven ström inne i rummet (valfritt; utan den hamnar turen i rummets stående samtal) |
+| `extras.mode`              | Läge för strömmen som steget öppnar (`chat`, `plan` eller `review`). Utan den: rummets läge i körningens egna rum, annars `review` |
 
 ### `goal.pursue`
 
-Startar ett varaktigt mål (se [Arbeta mot ett mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/)) och pausar tills målet avslutas. Redigeraren visar det som **Pursue a goal**. Inte en av de 25 inbyggda stegkropparna ovan; registreras bredvid dem.
+Startar ett varaktigt mål (se [Arbeta mot ett mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/)) och pausar tills målet avslutas. Redigeraren visar det som **Pursue a goal**.
 
-| Konfigurationsfält | Beskrivning |
+| Konfigurationsfält  | Beskrivning                                                     |
 | ---------------------- | ----------- |
 | `agentId` | Agenten som driver målet (krävs) |
 | `prompt` | Målet; stöder ersättning av `{{key}}` (krävs) |
@@ -90,19 +137,19 @@ Kropp för routern – läser `config.extras`, utvärderar ett villkor och retur
 
 - **Predikatträd** (`extras.predicate`) – ett booleskt träd som dirigerar `"true"` / `"false"`. Varje nod är en map med ett `type`:
   - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` – sant när någon av de angivna sökvägarna finns på disken; `negate` vänder på det; `recursive` söker även i underkataloger (och hoppar över `.git`, `node_modules`, `build`, `.dart_tool`). Relativa sökvägar löses mot `state[baseKey]` (standard `repo_local_path`), annars mot arbetsytans katalog för körningen.
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` – operatorer `equals`, `notEquals`, `contains`, `exists`, `notExists`, `gt`, `lt`; läser pipelinens tillstånd, inte filsystemet.
+  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` – operatorer `equals`, `notEquals`, `contains`, `exists`, `notExists`, `empty`, `notEmpty`, `gt`, `lt`; läser pipelinens tillstånd, inte filsystemet.
   - `{"type": "and" | "or", "of": [<predicate>, ...]}` – booleska grupper.
   - `{"type": "not", "of": <predicate>}` – negation.
 - **Switch** (`extras.switchKey`) – `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`; dirigerar till det första fall som tillståndsvärdet innehåller utan hänsyn till skiftläge, annars `default`.
 
-Kanter ut från noden bär en `routeKey` som måste matcha den returnerade nyckeln.
+Kanter ut från noden bär en `routeKey` som måste matcha den returnerade nyckeln. Den valda nyckeln skrivs också till tillståndet som `<stepId>_route`.
 
 ### `prReview.comment`
 
 Publicerar de sammanställda fynden, eller stegets egna `extras.message`, som en PR-granskningskommentar via GitHub-PR-klienten.
 
 | Nyckel                  | Läses från      | Beskrivning                                         |
-| ----------------------- | --------------- | --------------------------------------------------- |
+| ------------------------- | --------------- | --------------------------------------------------- |
 | `repo_full_name`        | triggerns nyttolast | `owner/repo` (obligatoriskt)                    |
 | `pr_number`             | triggerns nyttolast | PR-nummer, ett positivt heltal eller numerisk sträng (obligatoriskt) |
 | `consolidated_findings` | tillståndet     | Kommentarens brödtext när steget saknar `message`   |
@@ -121,21 +168,34 @@ Returnerar `StepResult.terminal` med `comment_review_id` och `commented_at` i ti
 
 ### `messaging.postSpace`
 
-Publicerar ett meddelande till en meddelandeyta via `MessagingPort`.
+Publicerar ett meddelande i en meddelandeyta.
 
-| Tillståndsnyckel | Beskrivning                                        |
-| ---------------- | -------------------------------------------------- |
+| Tillståndsnyckel | Beskrivning                                  |
+| ----------- | ------------------------------------------------- |
 | `space_id`       | Målyta (obligatoriskt)                             |
 | `content`        | Meddelandets brödtext, läses ordagrant från tillståndet (obligatoriskt) |
 
 Skriver `posted_space_id` och `posted_at` till tillståndet.
 
+### `pipeline.notify`
+
+Skickar en avisering när steget körs: till personen som startade körningen, eller till arbetsytan när ingen gjorde det (en händelse, ett schema eller en webhook som startar). Redigeraren visar det som **Skicka avisering**, med fälten **Titel** och **Meddelande**.
+
+| Konfigurationsfält / extra    | Beskrivning |
+| ----------------------- | ----------- |
+| `extras.title`          | Titel; stöder `{{key}}`. Faller tillbaka till `label`, sedan «Pipelinen är klar» |
+| `extras.body`           | Meddelande; stöder `{{key}}`. Faller tillbaka till `prompt` |
+| `extras.prTab`          | Öppnar denna flik på pull requesten som anges av `repo_owner` / `repo_name` (eller `repo_full_name`) och `pr_number`, när körningen bär en sådan |
+| `extras.includeSpaceId` | Länkar aviseringen till `review_space_id` eller `space_id` från tillståndet |
+
+Skriver `notified`, `title` och `body` till tillståndet. En provkörning skickar ingenting.
+
 ### `team.dispatch`
 
 Skickar ut ett helt team i stället för en enskild agent och pausar sedan tills medlemmarnas körningar är klara.
 
-| Konfigurationsfält                         | Beskrivning                                                                                          |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| Konfigurationsfält  | Beskrivning                                                     |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `teamId`                                   | Arbetsytebundet team att skicka ut (obligatoriskt; ömsesidigt uteslutande mot `agentId`)              |
 | `prompt`                                   | Måltext; stöder `{{key}}`-ersättning (obligatoriskt)                                                  |
 | `dispatchMode`                             | `allParallel` (standard – en uppgift per medlem) eller `manager` (skicka bara ledaren, som samordnar) |
@@ -144,24 +204,48 @@ Skickar ut ett helt team i stället för en enskild agent och pausar sedan tills
 
 ### `human.gate`
 
-Godkännandegrind. Skickar ut godkännaragenten i ett samtal (review-läget) med grindens prompt och ett utdatakontrakt `{decision, reason}` och pausar sedan tills godkännaren skickar in via `submit_output`.
+Godkännandegrind. Skickar ut godkännaragenten i rummet med grindens prompt och ett utdatakontrakt `{decision, reason}`, och pausar sedan tills godkännaren skickar in via `submit_output`.
 
-| Konfigurationsfält          | Beskrivning                                                                     |
-| --------------------------- | ------------------------------------------------------------------------------- |
+| Konfigurationsfält  | Beskrivning                                                     |
+| --------------------------- | ------------------------------------------------------------------------------ |
 | `agentId`                   | Godkännaragenten (obligatoriskt)                                                |
 | `prompt`                    | Grindens prompt (valfritt; en standard används när det saknas)                  |
-| `outputKey`                 | Tillståndsnyckel för den insamlade nyttolasten `{decision, reason}`             |
+| `outputKey`                 | Tillståndsnyckel för den insamlade nyttolasten `{decision, reason}` (standard i paletten: `approval_decision`) |
 | `outputSchema`              | Standard är ett godkännandeschema (`decision`: `approved` / `rejected`, `reason`) |
 | `label`, `extras.spaceId`   | Som för `conversation.promptAgent`                                              |
 
-Grinden avgörs bara genom `submit_output`. `BuiltInBodyKeys.humanGate`, biblioteket över nodtyper och prompttexten i en av de inbyggda mallarna namnger alla MCP-verktygen `approve_step` och `reject_step`; **inget av verktygen finns** i något paket eller register.
+En nedströms omkopplarrouter kan förgrena på `decision`.
+
+### `flow.forEach`
+
+Map / fan-out över en samling i tillståndet: renderar prompten en gång per objekt och skickar sedan ut agenten **en gång** med dessa prompter sammanfogade (`---` som avgränsare) och pausar tills den körningen är klar. En tom samling slutförs direkt med en tom lista. Det är inte ett parallellt utskick per objekt.
+
+| Konfigurationsfält  | Beskrivning                                                     |
+| -------------------- | --------------------------------------------------------------- |
+| `agentId`            | Agent att skicka ut per objekt (obligatoriskt)                  |
+| `prompt`             | Prompt per objekt; stöder `{{key}}`-ersättning (obligatoriskt)  |
+| `extras.iterableKey` | Tillståndsnyckel som innehåller samlingen (obligatoriskt)       |
+| `extras.itemKey`     | Nyckeln som det aktuella objektet binds till i prompten (standard `item`) |
+| `outputKey`          | Tillståndsnyckel för den insamlade utdatan (ett utskick, inte en lista) |
+| `extras.spaceId`     | Som för `conversation.promptAgent`                               |
+
+### `flow.callPipeline`
+
+Kör en annan pipeline som en barnkörning. Steget pausar tills barnet når ett terminalt tillstånd, därefter slås barnets slutliga tillstånd ihop under `outputKey`. Om barnet misslyckas eller avbryts misslyckas steget.
+
+| Konfigurationsfält  | Beskrivning                                                     |
+| ------------------- | --------------------------------------------------------------- |
+| `extras.pipelineId` | Barnpipeline att köra (obligatoriskt; en pipeline kan inte anropa sig själv) |
+| `inputKeys`         | Tillståndsnycklar som kopieras in i barnets triggernyttolast    |
+| `extras.inputs`     | Barninmatningar som namn → mall; en ensam `{{key}}` skickar värdet oförändrat. Har företräde framför `inputKeys` med samma namn |
+| `outputKey`         | Tillståndsnyckel för barnets sammanslagna sluttillstånd (palettens standard `subflow_result`)         |
 
 ### `repos.cleanup`
 
 Tar bort föråldrade avskilda worktrees; väljer sitt läge utifrån triggerns nyttolast. Respekterar körningens flagga `dryRun`.
 
-| Tillståndsnyckel                      | Beskrivning                                                                            |
-| ------------------------------------- | -------------------------------------------------------------------------------------- |
+| Tillståndsnyckel | Beskrivning                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------- |
 | `ticket_id`                           | Frigör ärendets worktrees                                                              |
 | `repo_full_name` + `pr_number`        | Frigör den tillfälliga PR-redigerarens worktree                                        |
 | `space_id`                            | Riv ner det samtalets worktrees och mapp                                               |
@@ -169,43 +253,37 @@ Tar bort föråldrade avskilda worktrees; väljer sitt läge utifrån triggerns 
 
 `outputKey` (valfritt) tar emot en sammanfattande sträng.
 
-### `flow.forEach`
+### `backup.workspace`
 
-Map / fan-out över en samling i tillståndet: renderar prompten en gång per objekt och skickar sedan ut agenten **en gång** med dessa prompter sammanfogade (`---` som avgränsare) och pausar tills den körningen är klar. En tom samling slutförs direkt med en tom lista. Det är inte ett parallellt utskick per objekt.
+Säkerkopierar den aktuella arbetsytan och skriver säkerkopians sökväg under `outputKey`. Misslyckas på en värd utan arbetsytesäkerkopior.
 
-| Konfigurationsfält   | Beskrivning                                                     |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId`            | Agent att skicka ut per objekt (obligatoriskt)                  |
-| `prompt`             | Prompt per objekt; stöder `{{key}}`-ersättning (obligatoriskt)  |
-| `extras.iterableKey` | Tillståndsnyckel som innehåller samlingen (obligatoriskt)       |
-| `extras.itemKey`     | Nyckeln som det aktuella objektet binds till i prompten (standard `item`) |
-| `outputKey`          | Tillståndsnyckel för den insamlade utdatan (ett utskick, inte en lista) |
+### `backup.deleteOlderThan`
 
-### `flow.callPipeline`
-
-Kör en annan pipelinemall som ett nästlat delsteg (underpipelines körs som en barnkörning med `parentPipelineRunId` satt). Steget pausar tills barnet når ett terminalt tillstånd; därefter slås barnets sluttillstånd ihop under `outputKey`.
-
-| Konfigurationsfält  | Beskrivning                                                     |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.templateId` | Barnmall att köra (obligatoriskt; en pipeline kan inte anropa sig själv) |
-| `inputKeys`         | Tillståndsnycklar som kopieras in i barnets triggernyttolast    |
-| `outputKey`         | Tillståndsnyckel för barnets sammanslagna sluttillstånd         |
+Tar bort den här arbetsytans säkerkopior som är äldre än `extras.retentionDays` (ett positivt heltal, standard 30) och skriver vad som togs bort under `outputKey`. Den rör aldrig en annan arbetsytas säkerkopior.
 
 ### `code.index`
 
-Bakgrundsindexering med tree-sitter: går igenom ett repo, extraherar symboler/kanter i worker-isolates och matar in dem i arbetsytans kodgraf. Strömmar förlopp till stegets körningsrad; stöder dry-run. Tree-sitter och dess grammatiker är nödvändiga native-bibliotek – en saknad dylib betyder att servern aldrig startade, och en grammatik som inte kan lösas upp mitt i körningen får steget att misslyckas i stället för att hoppas över.
+Bakgrundsindexering med tree-sitter: går igenom ett repo och lägger in dess symboler och kanter i arbetsytans kodgraf, med framsteg strömmade till steget. Om en grammatik inte kan laddas misslyckas steget.
 
-| Tillståndsnyckel  | Beskrivning                           |
+| Tillståndsnyckel | Beskrivning                                  |
 | ----------------- | ------------------------------------- |
 | `repo_id`         | Repo att indexera (obligatoriskt)     |
 | `repo_local_path` | Lokal sökväg till utcheckningen (obligatoriskt) |
+
+### `skills.analyze`
+
+Kör skanningen av leveranskedjan för skills över arbetsytans installerade skills och registrerar varje utlåtande.
+
+### `meeting.inspect`
+
+Läser vad en mötesinspelning lämnade efter sig och skriver `meeting_has_audio`, `meeting_can_diarize` och `meeting_voice_profiles` till tillståndet för routrarna i `meeting_summary`. Ändrar ingenting.
 
 ### `meeting.diarize`
 
 Offline-talarseparation. Läser mötets bevarade ljud, klustrar det till talare (`Person 1`, `Person 2`, …), märker om transkriptets segment och skriver om tillståndet `transcript`; avger även `diarization_spans` till det parallella steget `meeting.updateTranscript`. Skickar transkriptet oförändrat vidare när inget ljud bevarades eller modellerna inte är installerade.
 
 | Tillståndsnyckel | Beskrivning                                  |
-| ---------------- | -------------------------------------------- |
+| ------------- | ----------------------------- |
 | `meeting_id`     | Möte att separera talare i (obligatoriskt)   |
 
 ### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
@@ -214,6 +292,8 @@ Deterministiska kroppar som sparar mötessammanfattningen. Var och en läser `me
 
 ### Övriga inbyggda kroppar
 
+Dessa betjänar de inbyggda pipelinerna och de genererade orkestreringarna.
+
 | Kroppsnyckel                       | Beskrivning                                                                                                                                                                              |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `meeting.identifySpeakers`         | Taligenkänning över möten: matchar separerade talare mot sparade röstprofiler och tillämpar säkra matchningar automatiskt. Verkar inte utan profiler/embeddingar.                          |
@@ -221,17 +301,32 @@ Deterministiska kroppar som sparar mötessammanfattningen. Var och en läser `me
 | `meeting.assemblePlayback`         | Sätter ihop mötets mixade uppspelningsspår från bevarade WAV-filer per kanal. Verkar inte när inget ljud bevarades.                                                                      |
 | `orchestration.markPhase`          | I slutet av arbets-DAG:en skriver den felmarkörer för underärenden utan utdata och växlar orkestreringen till `synthesizing`.                                                             |
 | `orchestration.persistDeliverable` | Skriver syntesutdatan till föräldraärendet, slutför det, publicerar leveransen och markerar orkestreringen som `completed`.                                                              |
-| `orchestration.awaitApproval`      | Grind för delgodkännande: slutförs direkt när stegets nodnyckel finns i orkestreringens godkända mängd, annars pausar den tills ett senare godkännande återupptar den. Detta är den enda kroppen som sätter `extras.awaitApproval`, vilket befriar den från timeoutern på 24 timmar för pausade steg. |
-| `messaging.createSpace`            | Öppnar samtalet som resten av mallen arbetar i, publicerat under stegets `outputKey` (inbyggda använder `pipeline_space_id`). En tom lista `repoIds` checkar inte ut något; `extras['allRepos']` checkar ut alla arbetsytans repos. `extras['createConversation']` (av som standard) öppnar dessutom en namngiven ström. Ett agentsteg GÅR MED i ett rum och öppnar aldrig ett, så en fan-out utan den här noden misslyckas vid utskicket – och kopplar du in den en gång delar hela fan-outen på en utcheckning i stället för att skaffa en var. |
-| `prReview.finalize`                | Det sista steget i PR-granskningsmallen: sorterar de ackumulerade granskningsnoderna i konsensusgrupper och beräknar utlåtandet för PR:en.                                               |
-| `skills.analyze`                   | Kör leverantörskedjeskanningen av en arbetsytas installerade skills och registrerar varje utlåtande.                                                                                      |
+| `orchestration.awaitApproval`      | Grind för delgodkännande: slutförs direkt när stegets nodnyckel finns i orkestreringens godkända mängd, annars pausar den tills ett senare godkännande återupptar den. Undantas från timeouten på 24 timmar för pausade steg. |
+| `prReview.prepareContext`          | Första steget i PR-granskningen: läser in `REVIEW.md` och sökvägsregler, avgränsar diffen mot tidigare pass, kör de statiska diffreglerna och avgör vilka specialiserade granskare som körs.          |
+| `prReview.coverage`                | Listar vad de första granskarna läste och hittade och vilka ändrade filer ingen öppnade, och avgör om gapgranskningen körs.                                                           |
+| `prReview.collectDismissed`        | Listar de kritiska och större fynden som avfärdats i det här passet och avgör om den andra kontrollen körs.                                                                                  |
+| `prReview.collectFindings`         | Listar varje öppet fynd i granskningsytan för den verifierande ledaren.                                                                                                                     |
+| `prReview.finalize`                | Det sista steget i PR-granskningspipelinen: sorterar de ackumulerade granskningsnoderna i konsensusgrupper och beräknar utlåtandet för PR:en.                                                     |
+
+## Status för körningar och steg
+
+| Status         | Betydelse                                                                        |
+| ------------- | ------- |
+| **Väntar**   | Skapad, inte startad ännu                          |
+| **I kö**    | Endast körningar: hålls eftersom pipelinens **Max parallella körningar** är full |
+| **Körs**   | Körs                                         |
+| **Pausad** | Väntar på en agent, en person, ett mål eller en barnkörning; för en körning också hållen vid orkestreringens kostnadstak |
+| **Slutförd** | Slutfördes utan fel                             |
+| **Misslyckades**    | Avslutades med ett fel                               |
+| **Hoppad över**   | Endast steg: en router tog en annan gren, ett steg uppströms hoppades över, eller `runWhen` var inte uppfyllt |
+| **Avbruten** | Stoppad av en person eller av systemet |
 
 ## Stegresultat
 
-En stegkropp returnerar en `StepResult` (`packages/cc_domain/lib/features/pipelines/domain/entities/step_result.dart`). Alla fabriker tar emot en valfri `mutatedState`-map som slås ihop med pipelinens tillstånd, utom `failed`.
+En stegkropp returnerar en `StepResult`. Alla fabriker tar emot en valfri `mutatedState`-map som slås ihop med pipelinens tillstånd, utom `failed`.
 
 | Fabrik                      | Signatur                                                        | Beskrivning                                                              |
-| --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `ok`                        | `StepResult.ok({mutatedState})`                                 | Normalt slutförande; nedströms lyssnare utvärderas                       |
 | `route`                     | `StepResult.route(nextRouterKey, {mutatedState})`               | Routerns slutförande; väljer den nedströms gren vars `routeKey` matchar   |
 | `suspendUntilEvent`         | `StepResult.suspendUntilEvent(eventType, {mutatedState})`       | Pausar tills en specifik domänhändelsetyp utlöses                        |
@@ -243,7 +338,7 @@ En stegkropp returnerar en `StepResult` (`packages/cc_domain/lib/features/pipeli
 
 Återförsöksbeteende för en nodkropp som misslyckas (`PipelineNodeConfig.retryPolicy`; null stänger av återförsök).
 
-| Fält             | Typ      | Beskrivning                                                                    |
+| Fält             | Typ                     | Beskrivning                                                                                                                           |
 | ---------------- | -------- | ------------------------------------------------------------------------------ |
 | `maxAttempts`    | `int`    | Totalt antal försök inklusive det första (3 = 1 försök + 2 återförsök); måste vara ≥ 1 |
 | `backoff`        | `String` | `linear` eller `exponential` (standard)                                        |
@@ -251,7 +346,7 @@ En stegkropp returnerar en `StepResult` (`packages/cc_domain/lib/features/pipeli
 
 ## PipelineNodeConfig
 
-Konfiguration per nod som bärs inuti stegdefinitionen (`packages/cc_domain/lib/features/pipelines/domain/entities/pipeline_node_config.dart`). Både inbyggda och anpassade noder delar den här formen; varje kropp läser bara de fält den bryr sig om.
+Konfiguration per nod som bärs inuti stegdefinitionen. Både inbyggda och anpassade noder delar den här formen; varje kropp läser bara de fält den bryr sig om.
 
 | Fält             | Typ                     | Beskrivning                                                                                                                           |
 | ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -259,7 +354,7 @@ Konfiguration per nod som bärs inuti stegdefinitionen (`packages/cc_domain/lib/
 | `script`         | `String?`               | Bash-skriptets kropp med `{{key}}`-ersättning                                                                                          |
 | `agentId`        | `String?`               | Arbetsytebunden agent-UUID att skicka ut                                                                                               |
 | `inputKeys`      | `List<String>`          | Tillståndsnycklar som noden konsumerar som indata                                                                                      |
-| `repoIds`        | `List<String>`          | Repos som noden `messaging.createSpace` checkar ut (`<repoId>` eller `<repoId>@<branch>`). Tom = inga; `extras['allRepos']` = alla arbetsytans repos. Ignoreras på agentsteg. |
+| `repoIds`        | `List<String>`          | Repos som noden `messaging.createSpace` checkar ut. Att spara den på ett agentsteg nekas |
 | `outputKey`      | `String?`               | Tillståndsnyckel som nodens utdata skrivs under                                                                                        |
 | `label`          | `String?`               | Mänsklig etikett som visas på duken (standard: stegets id)                                                                             |
 | `outputSchema`   | `Map<String, dynamic>?` | JSON-schema (delmängd) som utdatavärdet måste uppfylla                                                                                 |
@@ -269,13 +364,20 @@ Konfiguration per nod som bärs inuti stegdefinitionen (`packages/cc_domain/lib/
 | `timeoutMs`      | `int?`                  | Timeout i klocktid för nodkroppen i millisekunder; null = ingen timeout                                                                |
 | `teamId`         | `String?`               | Team att skicka ut (`team.dispatch`-noder); ömsesidigt uteslutande mot `agentId`                                                       |
 | `dispatchMode`   | `String?`               | Teamets körningsläge: `allParallel` eller `manager`                                                                                    |
-| `extras`         | `Map<String, dynamic>`  | Fri kroppsspecifik konfiguration (t.ex. `iterableKey`, `templateId`, villkorsträd)                                                     |
+| `extras`         | `Map<String, dynamic>`  | Fri kroppsspecifik konfiguration (t.ex. `iterableKey`, `pipelineId`, villkorsträd)                                                     |
 
-Härledda accessorer: `spaceId` (`extras['spaceId']` – befintligt samtal att arbeta i), `createsConversation` (`extras['createConversation']`), `conversationTitle` (`extras['conversationTitle']`), `modeName` (`extras['mode']` – `chat` / `review` / `plan`, läses på den ytöppnande noden) och `runWhen` (`extras['runWhen']` – hoppa över noden när villkoret inte är uppfyllt).
+Extras som alla kroppar respekterar:
+
+| Nyckel                    | Beskrivning |
+| ---------------------- | ----------- |
+| `extras.runWhen`       | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`. Steget körs bara när nyckelns värde finns i `in` (`null` i listan matchar en saknad nyckel); annars registreras det som hoppat över, med `skippedOutput` skrivet under `outputKey` och `skippedReason` visat på körningen |
+| `extras.failedOutput`  | Med `continueOnFail`, texten som lämnas under `outputKey` när steget misslyckas, i stället för `{failed: true, error: …}` |
+| `extras.idempotent`    | `false` markerar ett steg vars sidoeffekt inte får upprepas: om servern stoppades medan det kördes misslyckas körningen i stället för att köras om |
 
 ## Se även
 
 - [Pipelines och automatisering](/sv-SE/handbok/koncept/pipelines/)
-- [Skapa en pipelinemall](/sv-SE/handbok/how-to-guider/skapa-pipeline/)
+- [Skapa en pipeline](/sv-SE/handbok/how-to-guider/skapa-pipeline/)
 - [Ställ in pipelinetriggers](/sv-SE/handbok/how-to-guider/pipelinetriggers/)
 - [Kör en pipeline manuellt](/sv-SE/handbok/how-to-guider/kor-pipeline/)
+- [Domänhändelser](/sv-SE/handbok/referens/domanhandelser/): utlösande händelser och variablerna de skickar

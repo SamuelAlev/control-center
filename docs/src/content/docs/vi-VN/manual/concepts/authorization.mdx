@@ -1,8 +1,8 @@
 ---
 title: Ủy quyền — ai được phép làm gì và cách bạn chứng minh điều đó
-description: Danh mục quyền đằng sau các vai trò của Control Center, dấu vết kiểm toán chống sửa đổi mà mọi quyết định ủy quyền đều ghi vào, và những kiểm soát toàn bản cài đặt mà người vận hành có thể ấn định.
+description: Các vai trò, quyền truy cập kho lưu trữ và chia sẻ theo từng đối tượng đứng sau các quyết định truy cập của Control Center, vị trí của chủ máy chủ phía trên chúng, và các nhật ký kiểm tra nơi mọi quyết định được ghi lại.
 slug: vi-VN/so-tay/khai-niem/uy-quyen
-sourceHash: 87b5e5f05a3125350b68ff4f941b019de6eb8989
+sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
 ---
 
 Control Center trả lời hai câu hỏi về ủy quyền, và chúng thực sự khác nhau.
@@ -10,54 +10,13 @@ Control Center trả lời hai câu hỏi về ủy quyền, và chúng thực s
 và kho mã. **"Agent này có được phép gây ra hiệu ứng này không?"** là về hành
 động, đối số và phạm vi tác động — câu hỏi đó thuộc về [Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/).
 
-Trang này bàn về câu hỏi thứ nhất, cùng với hồ sơ mà cả hai câu hỏi để lại.
-
-## Một điểm ra quyết định
-
-Mọi quyết định ủy quyền phía con người đều được giải quyết qua một hàm duy nhất:
-
-```
-can(principal, permission, resource) → allow | deny + why
-```
-
-Một **quyền** có dạng `<domain>:<tier>` — `tickets:write`,
-`members:administer`, `repos:read`. Danh mục này được **suy ra**, chứ không
-viết tay: nó được tính từ chính bề mặt thao tác (tiền tố tên của thao tác cho
-ra miền, còn vai trò tối thiểu mà thao tác vốn đã thực thi cho ra bậc), nên cả
-~550 thao tác đều có một quyền mà không ai phải gõ tay.
-
-Cách suy ra đó chính là đặc tính đáng bảo vệ. Nó có nghĩa là một thao tác MỚI
-mặc định đều được kiểm soát qua cổng — kiểu hỏng của mô hình chú thích bằng
-tay là có người quên gắn, và thứ họ quên chính là cái cổng. Một bài kiểm thử
-ratchet ghim tập miền kết quả lại, nên việc thêm một thao tác dưới tiền tố mới
-là quyết định đặt tên do con người chủ động đưa ra chứ không xảy ra tình cờ.
-
-Bốn bậc khớp chính xác với các vai trò tích hợp sẵn:
-
-| Bậc | Vai trò tối thiểu | Ví dụ |
-|---|---|---|
-| `read` | Khách | `tickets:read` |
-| `write` | Thành viên | `tickets:write` |
-| `administer` | Quản trị viên | `members:administer` |
-| `own` | Chủ sở hữu | `workspace:own` |
+Trang này trả lời câu hỏi đầu tiên, cùng với hồ sơ mà cả hai câu hỏi để lại. Mọi quyết định đều được đưa ra trên máy chủ; máy khách chỉ ẩn những điều khiển sẽ bị từ chối.
 
 ## Vai trò
 
-Năm vai trò tích hợp sẵn — **Chủ sở hữu, Quản trị viên, Thành viên, Người xem,
-Khách** — là các preset dựa trên danh mục đó. Quyền sở hữu là một ghế duy nhất
-cho mỗi không gian làm việc, được chuyển giao tường minh bằng **Chuyển quyền
-sở hữu** (nếu không thì một chủ sở hữu rời đi sẽ không thể bị gỡ bỏ: việc hủy
-cấp phát qua SCIM từ chối mọi chủ sở hữu không gian làm việc — hãy chuyển giao
-trước).
+Năm vai trò tích hợp sẵn, **Chủ sở hữu, Quản trị viên, Thành viên, Người xem, Khách**, quyết định mỗi người được làm gì trong một không gian làm việc (xem [Quản lý thành viên](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-thanh-vien/#đổi-vai-trò-hoặc-quyền-truy-cập-kho)). Quyền sở hữu là một ghế duy nhất cho mỗi không gian làm việc, được chuyển giao tường minh bằng **Chuyển quyền sở hữu**; hủy cấp phát qua SSO từ chối mọi chủ sở hữu không gian làm việc, nên hãy chuyển quyền trước.
 
-**Vai trò tùy chỉnh mang tính trừ dần.** Một vai trò tùy chỉnh chỉ định một
-preset gốc (`admin`, `member`, `viewer` hoặc `guest` — không bao giờ là
-`owner`) và một tập quyền BỊ GỠ khỏi preset đó — "admin, nhưng không quản lý
-được thành viên". Nó không bao giờ cấp được nhiều hơn preset gốc, và chính
-điều đó khiến chúng an toàn khi đưa vào một bản cài đặt đang vận hành: mọi
-kiểm tra hiện có vẫn là một giới hạn trên đúng đắn. Thành viên giữ chúng dưới
-dạng `custom:<id>`, và một client quá cũ để hiểu giá trị đó sẽ quay về Khách
-thay vì đoán mò.
+**Vai trò tùy chỉnh mang tính trừ dần.** Một vai trò tùy chỉnh đặt tên một preset gốc (`admin`, `member`, `viewer` hoặc `guest` — không bao giờ là `owner`) và một tập quyền BỊ GỠ khỏi preset đó — “admin, nhưng không quản lý được thành viên”. Nó không bao giờ cấp nhiều hơn preset gốc. Hiện ứng dụng chưa có trình chỉnh sửa vai trò tùy chỉnh: một vai trò được tạo qua thao tác `roles.upsert` của máy chủ, rồi danh sách thành viên có thể gán vai trò đó.
 
 Bên dưới vai trò là các **cấp quyền theo từng kho mã** (`none` / `read` /
 `review` / `write`, xem [Thay đổi mã cần quyền ghi](#thay-đổi-mã-cần-quyền-ghi)):
@@ -116,7 +75,15 @@ nắm mọi grant nhưng không được miễn phần forge; chỉ chủ sở h
 Với một cuộc hội thoại mà mọi người đều nên đọc được, hãy tạo space không có kho nào,
 hoặc chỉ với các kho mà mọi người đều đọc được.
 
-[Thư mục trên thanh bên được chia sẻ](/vi-VN/so-tay/huong-dan-thuc-hanh/space/#chia-sẻ-thư-mục) chỉ truyền vai trò của nó xuống các không gian được xếp trong thư mục, và không hơn thế: nó thay thế cho việc được mời vào từng không gian, chứ không bao giờ thay thế cho quyền truy cập kho mã hay quyền đọc trên nền tảng lưu trữ mã.
+## Chia sẻ tài liệu, thư mục và space
+
+Một số thứ được chia sẻ từng cái một, với một vai trò trên đối tượng đó:
+
+- **Tài liệu** chỉ riêng tư với người tạo cho tới khi được chia sẻ. **Người xem** đọc được, **Trình soạn thảo** còn thay đổi được, **Người phụ trách** còn chia sẻ và xóa được. Một tài liệu có thể được chia sẻ với người, agent, nhóm hoặc mọi thành viên không gian làm việc.
+- **Thư mục thanh bên** chỉ riêng tư với người tạo cho tới khi được chia sẻ với người hoặc toàn bộ không gian làm việc, với ba vai trò tương tự. Vai trò của thư mục được truyền xuống các space nằm trong nó (xem [Chia sẻ một thư mục](/vi-VN/so-tay/huong-dan-thuc-hanh/space/#chia-sẻ-thư-mục)).
+- **Một space riêng tư** chỉ mở cho những người có chỗ trong đó. Chủ của nó mời người khác vào và xóa nó. Quản trị viên không gian làm việc có thể chuyển giao hoặc xóa nó, nhưng không thể đọc nó.
+
+Chia sẻ không bao giờ thay thế được phần kho lưu trữ: một space có kho lưu trữ vẫn cần quyền của người đọc và quyền đọc forge trên từng kho. Khi một thành viên bị xóa, quản trị viên chỉ định người nhận các tài liệu mà chỉ người đó sở hữu.
 
 ## Chủ sở hữu máy chủ
 
@@ -137,9 +104,7 @@ chủ mới có thể:
   terminal, tác vụ và tiện ích mở rộng của nó.
 - Mở một pull request hoặc worktree của cuộc hội thoại trong một trình soạn thảo native.
   Trình soạn thảo khởi động trên màn hình của máy chủ, với tư cách người dùng máy chủ.
-- Lưu hoặc phê duyệt một định nghĩa [môi trường](/vi-VN/so-tay/huong-dan-thuc-hanh/moi-truong/) chạy bất cứ
-  thứ gì trên máy chủ: đặt trên host, một kiểm tra chạy một lệnh, hoặc một tác vụ provision
-  hay archive.
+- Lưu hoặc phê duyệt một định nghĩa [môi trường](/vi-VN/so-tay/tham-chieu/moi-truong/#ai-có-thể-lưu-một-định-nghĩa) có chạy bất cứ thứ gì trên máy chủ: đặt trên host, một kiểm tra chạy một lệnh, hoặc một tác vụ provision hay archive.
 - Chạy agent trên một máy chủ có máy không có sandbox. Lượt chạy của người khác bị từ chối
   ở đó, trừ khi chủ sở hữu đã khởi động máy chủ với `--sandbox off`, khi đó mọi agent của
   thành viên chạy không bị giới hạn (xem [Agent trên máy chủ không có sandbox](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/#agent-trên-máy-chủ-không-có-sandbox)).
@@ -152,66 +117,28 @@ chủ mới có thể:
 - Phê duyệt máy chủ MCP của không gian làm việc chạy một lệnh trên máy của máy chủ hoặc truy cập mạng riêng của nó (xem [Máy chủ của không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/may-chu-mcp/#máy-chủ-của-không-gian-làm-việc)).
 - Xác nhận địa chỉ email của một người, để đăng nhập một lần có thể khớp nó (xem
   [Kết nối nhà cung cấp OpenID Connect](/vi-VN/so-tay/huong-dan-thuc-hanh/sso-oidc/#cách-các-lần-đăng-nhập-khớp-với-tài-khoản-đã-có)).
-- Thay đổi cài đặt toàn bản cài đặt: SSO, thông tin xác thực nhà cung cấp, endpoint MCP và
-  token của nó, quản lý mô hình, Connect, và sao lưu toàn bộ bản cài đặt. Các thao tác này
-  khai báo **thẩm quyền máy chủ** và bị từ chối với mọi người khác.
-
-Ở đây cố ý chỉ có một danh tính người vận hành và một định nghĩa duy nhất về nó.
+- Thay đổi cài đặt toàn bản cài đặt: SSO, thông tin xác thực nhà cung cấp, endpoint MCP và token của nó, quản lý mô hình, Connect, và sao lưu toàn bộ bản cài đặt.
 
 ## Dấu vết kiểm toán
 
-Mọi quyết định ủy quyền — **cho phép lẫn từ chối** — đều được ghi nối tiếp vào
-dấu vết kiểm toán nối chuỗi hash của từng không gian làm việc.
+Mọi quyết định của guardrail, **cho phép và từ chối**, đều được nối thêm vào một nhật ký kiểm toán theo từng không gian làm việc, có băm nối chuỗi, hiển thị là **Nhật ký kiểm tra ủy quyền** trong **Cài đặt → Không gian làm việc → Quyền của agent**. Mỗi mục ghi lại ai đã hành động, người mà nó hành động thay, hành động, quyết định và **quy tắc đã quyết định**, nên nó trả lời được câu hỏi “agent này đã thực sự làm gì, và ai đã cho phép?”, chứ không chỉ “chúng ta đã chặn gì?”.
 
-Một nhật ký chỉ ghi từ chối trả lời được câu "chúng ta đã chặn những gì?"
-nhưng không trả lời được "agent này thực sự đã làm gì, và ai đã ủy quyền cho
-nó?", vốn là câu hỏi mà một cuộc điều tra sự cố bắt đầu từ đó. Vì vậy mỗi mục
-ghi lại toàn bộ chuỗi quy kết: chủ thể hành động, con người mà nó hành động
-thay, ủy thác mà nó đến qua, hành động cùng các đối số (dưới dạng digest),
-quyết định, và **quy tắc đã đưa ra quyết định**.
+Các mục được nối chuỗi: băm của mỗi mục bao trùm băm của mục trước, nên việc sửa, xóa hoặc sắp xếp lại bất kỳ dòng nào sẽ phá vỡ mọi băm phía sau nó. **Xác minh chuỗi** tính lại toàn bộ và chỉ ra mắt xích đầu tiên không hợp lệ.
 
-Các mục được nối chuỗi: hash của mỗi mục bao trùm hash của mục trước, nên việc
-sửa, xóa hay sắp xếp lại bất kỳ dòng nào đều phá vỡ mọi hash phía sau nó.
-**Xác minh chuỗi** tính lại toàn bộ chuỗi và chỉ ra mắt xích đầu tiên không
-hợp lệ. Một nhật ký kiểm toán bạn không thể kiểm tra thì chỉ là nhật ký; một
-nhật ký bạn có thể tính lại mới là bằng chứng.
+Nhật ký được giữ trong 180 ngày. Các mục cũ hơn được thay bằng một điểm kiểm tra mang băm của mục cuối cùng đã bị xóa, nên phần còn lại vẫn xác minh được.
 
-Hai hệ quả đáng lưu ý:
+### Nhật ký kiểm toán
 
-- Bảng kiểm toán được **miễn trừ khỏi việc cắt tỉa theo thời gian**. Không thể
-  cắt bỏ phần giữa của một chuỗi hash. Việc lưu giữ diễn ra theo trình tự xuất
-  rồi cắt, và thao tác cắt để lại một checkpoint mang hash cuối của đoạn bị
-  bỏ, nên phần còn lại vẫn xác minh ngược về tận đầu chuỗi.
-- Nó nằm **bên cạnh** dòng thời gian hoạt động, chứ không nằm trên đó. Dòng
-  thời gian là những gì con người đã làm; còn đây là những gì đã được cho phép
-  và bị từ chối. Một correlation id dùng chung giúp đọc xuyên suốt cả hai cho
-  một lần gọi.
+**Cài đặt → Máy chủ → Nhật ký kiểm toán** trả lời một câu hỏi khác: ai đã thay đổi gì, ở đâu, và kết thúc ra sao. Nó đọc hai nhật ký trong cùng một bảng. Chủ máy chủ thấy các thao tác của chính máy chủ (cài đặt máy chủ, SSO, sao lưu và tương tự), được ghi lại cùng tên các đối số nhưng không bao giờ ghi giá trị. Mỗi quản trị viên không gian làm việc thấy hoạt động của mọi không gian làm việc mà họ quản trị. Lọc theo **Người thực hiện**, **Không gian làm việc**, **Kết quả** (**Thành công**, **Từ chối**, **Thất bại**) và **Thời gian**, hoặc tìm kiếm; các lần bị từ chối xuất hiện là **Từ chối**. Trang này chỉ hiển thị cho chủ máy chủ và quản trị viên không gian làm việc.
 
-Nó xuất ra dưới dạng JSON phân tách bằng dòng mới và có thể truyền trực tiếp
-tới một SIEM (Splunk, Elastic, Sentinel — một endpoint HTTP kèm bearer token).
-Việc truyền được thiết kế theo kiểu nỗ lực tối đa: một SIEM chết không bao giờ
-được phép chặn lời gọi công cụ của agent, và dù thế nào thì bản sao bền vững,
-có thể xác minh vẫn nằm trên đĩa.
+## Khái niệm liên quan
 
-## Phiên
+- [Guardrail](/vi-VN/so-tay/khai-niem/rao-chan/): điều một agent được phép làm, và các quy tắc đứng sau mỗi quyết định
+- [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/): điều giữ một lượt chạy agent trên máy của máy chủ
+- [Không gian làm việc](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/): ranh giới mà mọi vai trò và quyền cấp đều nằm trong
 
-Một bản cài đặt có thể đặt **tuổi thọ phiên tối đa** và **thời gian chờ khi
-không hoạt động**. Cả hai đều được thực thi tại điểm kiểm tra thông tin xác
-thực thiết bị mà mọi luồng đã xác thực đều đi qua — một phiên mà client có thể
-phớt lờ thì chỉ trả lời được bảng hỏi, chứ không chặn được kẻ tấn công. Bản
-cài đặt cũng có thể yêu cầu SSO, điều này vô hiệu hóa việc ghép nối thủ công
-cho thiết bị mới (kèm một biện pháp chống tự khóa: nó từ chối khi chưa có kết
-nối SSO nào hoạt động).
+## Hướng dẫn liên quan
 
-## Đây không phải là gì
-
-- **Không phải ACL theo từng đối tượng.** Cố ý không có quyền riêng cho từng
-  phiếu hay từng tin nhắn. Phân tách ở cấp kho mã mới là thứ các đội thực sự
-  cần và nó đã tồn tại; chia sẻ theo từng đối tượng là một bề mặt tổ hợp với
-  nhu cầu chưa được chứng minh ở đây.
-- **Không phải một công cụ chính sách mà bạn cấu hình bằng DSL.** Từ vựng được
-  đóng lại một cách có chủ đích, nhờ đó toàn bộ chính sách có thể được hiển
-  thị, giải thích và liệt kê.
-- **Không được thực thi ở đâu ngoài máy chủ.** Các kiểm tra phía client chỉ
-  tồn tại để tránh đưa ra một điều khiển sẽ bị từ chối. Quyết định có thẩm
-  quyền luôn thuộc về máy chủ.
+- [Quản lý thành viên](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-thanh-vien/): vai trò và quyền truy cập kho lưu trữ
+- [Viết tài liệu và canvas](/vi-VN/so-tay/huong-dan-thuc-hanh/tai-lieu/#chia-sẻ-tài-liệu): chia sẻ một tài liệu
+- [Cấu hình rào chắn](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/)

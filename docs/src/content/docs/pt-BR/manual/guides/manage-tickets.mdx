@@ -2,10 +2,10 @@
 title: Criar e gerenciar tickets
 description: Crie tickets, conduza-os pelo ciclo de vida, aplique etiquetas e vínculos e registre quem é responsável por quê.
 slug: pt-BR/manual/guias/gerenciar-tickets
-sourceHash: d6776f22cd569564bfb54efe3b06738519ea2f36
+sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
 ---
 
-Este guia mostra como criar e gerenciar tickets.
+Os tickets são criados no provedor de tickets do espaço de trabalho: **Local** por padrão, ou o Linear (veja [Configurar a integração com o Linear](/pt-BR/manual/guias/integracao-linear/)).
 
 ## Criar um ticket
 
@@ -16,16 +16,12 @@ Este guia mostra como criar e gerenciar tickets.
 3. Preencha:
    - **Título** — resumo breve. É o único campo obrigatório.
    - **Descrição** — markdown, com uma barra de formatação.
-   - **Status** — **A fazer** (o padrão) ou **Backlog**. Os estados iniciados e
-     os terminais são alcançados pelo ciclo de vida, não na criação.
+   - **Status** — **A fazer** (o padrão) ou **Backlog**.
    - **Prioridade** — nenhuma, urgente, alta, média ou baixa.
    - **Responsável** — você mesmo ou qualquer agente do espaço de trabalho.
    - **Projeto** — agrupamento opcional.
 4. Pressione **Criar**, ou ative antes **Criar mais** para manter a caixa de
    diálogo aberta e inserir tickets rapidamente.
-
-Não há seletor de provedor na caixa de diálogo. O ticket é criado no provedor
-de tickets ativo do espaço de trabalho.
 
 ### A partir de um agente
 
@@ -34,100 +30,34 @@ Peça a um agente em um espaço:
 > Crie um ticket para corrigir o problema de timeout de login em conexões
 > lentas.
 
-Ele chama a ferramenta MCP `create_ticket`. A prioridade nessa ferramenta é um
-**inteiro**, não um nome:
-
-```
-create_ticket(
-  workspace_id: "...",
-  title: "Fix login timeout on slow connections",
-  description: "...",
-  priority: 2
-)
-```
-
-| Valor | Prioridade |
-| ----- | ---------- |
-| `0`   | Nenhuma    |
-| `1`   | Urgente    |
-| `2`   | Alta       |
-| `3`   | Média      |
-| `4`   | Baixa      |
-
-Apenas `workspace_id` e `title` são obrigatórios; `description`, `priority`,
-`assignee` (um id de agente) e `team_id` são opcionais. A ferramenta é
-classificada como uma escrita de sincronização com fornecedor e solicita sua
-aprovação antes de ser executada.
+Ela chama a ferramenta `create_ticket`, que pede a sua aprovação antes de ser executada.
 
 ## Atualizar o status de um ticket
 
-Os tickets seguem este ciclo de vida:
+Altere-o pela linha **Status** na barra de propriedades do ticket, pelo submenu **Status** do menu de clique com o botão direito no ticket, ou pelo chip **Status** na barra flutuante depois de selecionar vários tickets.
 
-```
-backlog → open → inProgress ⇄ blocked
-                    ↓   ↑
-                 inReview
-                    ↓
-              done / failed   (terminal)
-```
+Você pode mover um ticket para qualquer status listado no seletor, inclusive reabrir um ticket **Concluído** ou **Cancelled**. Somente agentes marcam um ticket como **Falhou**. Os agentes seguem o ciclo de vida descrito na [Referência do ciclo de vida do ticket](/pt-BR/manual/referencia/ciclo-de-vida-de-tickets/).
 
-`done`, `failed` e `cancelled` são terminais. `cancelled` é alcançável a partir
-de qualquer status não terminal. `done` e `failed` são alcançáveis a partir de
-`inProgress` ou `inReview`; `open` também pode ir direto para `blocked`. O
-seletor de status da interface lista todos os status, exceto `failed` — os
-agentes marcam esse com `fail_ticket`.
-
-Para alterá-lo, use qualquer um destes:
-
-- a linha **Status** na barra de propriedades do ticket,
-- o submenu **Status** no menu de contexto de um ticket na lista,
-- o chip **Status** na barra flutuante depois de selecionar vários tickets.
-
-:::note[O grafo do ciclo de vida vincula os agentes, não você]
-Toda mudança de status feita pela interface é forçada, ignorando o grafo por
-completo — você pode mover um ticket para qualquer status que o seletor liste,
-inclusive reabrir um `done`, `failed` ou `cancelled`. O seletor não oferece
-`failed` como destino. O diagrama acima governa os agentes e a automação: uma
-transição ilegal tentada por uma ferramenta MCP ou um reconciliador é
-registrada e ignorada, não aplicada.
-:::
-
-As mudanças de status emitem eventos de domínio (`TicketStatusChanged`,
-`TicketCompleted` e outros) que podem disparar pipelines. Consulte
-[Configurar gatilhos de pipeline](/pt-BR/manual/guias/gatilhos-de-pipeline/).
+As mudanças de status emitem eventos de domínio que podem disparar pipelines. Consulte [Configurar gatilhos de pipeline](/pt-BR/manual/guias/gatilhos-de-pipeline/).
 
 ## Atribuir um ticket
 
 1. Abra o ticket.
-2. Na barra de propriedades, defina **Responsável** — você mesmo, outro membro
-   do espaço de trabalho ou um agente.
+2. Na barra de propriedades, defina o **Responsável** como você mesmo ou como um agente.
 
 :::caution[Atribuir não inicia nenhum trabalho]
-A atribuição registra a responsabilidade e nada mais. Ela não cria nenhum
-espaço, não muda nenhum status e não despacha nenhum agente — `TicketAssigned`
-é um sinal de auditoria puro, sem nenhum despachante por trás. Para colocar um
-agente para trabalhar, envie uma mensagem a ele em um espaço (consulte
-[Conversar com um agente](/pt-BR/manual/guias/conversar-com-agente/)).
-
-A única exceção: `TicketAssigned` é um tipo de evento ao qual você pode conectar
-um gatilho de pipeline, de modo que um modelo seu pode reagir a uma atribuição.
+A atribuição registra a responsabilidade. Para colocar um agente para trabalhar, envie a ele uma mensagem em um espaço (veja [Delegar trabalho a agentes](/pt-BR/manual/guias/delegar-tickets/)), ou dê a um pipeline um gatilho **Ticket atribuído**.
 :::
 
 ## Adicionar etiquetas
 
-As etiquetas são aplicadas em massa a partir da lista de tickets, não de um
-ticket individual — a barra de propriedades não tem nenhum controle de
-etiquetas.
+As etiquetas são aplicadas a partir da lista de tickets, e não de um ticket individual.
 
 1. Passe o cursor sobre uma linha da lista de tickets e marque sua caixa de
    seleção. Marque quantas precisar; uma barra flutuante aparece assim que algo
    estiver selecionado.
 2. Nessa barra, abra o chip **Etiquetas**.
-3. Escolha uma etiqueta. Ela é adicionada a todos os tickets selecionados que
-   ainda não a tenham; as etiquetas existentes nunca são apagadas. **Limpar
-   etiquetas** remove todas elas. O seletor lista as etiquetas que já estão em
-   algum ticket do espaço de trabalho. Os agentes podem adicionar um novo nome
-   por meio de `update_ticket` ou `tickets.patch`.
+3. Escolha uma etiqueta. Ela é adicionada a todos os tickets selecionados que ainda não a tenham; as etiquetas existentes nunca são apagadas. **Limpar etiquetas** remove todas elas. O seletor lista as etiquetas que já estão em algum ticket do espaço de trabalho; um agente pode adicionar um nome novo.
 
 ## Vincular tickets
 
@@ -135,46 +65,25 @@ As relações ficam no cartão **Relações** do ticket, na barra de propriedade
 ou atrás de **Relacionar com** no menu de contexto da lista.
 
 1. Abra o ticket e encontre o cartão **Relações**.
-2. Pressione seu controle de adicionar e escolha a relação:
-
-| Relação            | Significado                             |
-| ------------------ | --------------------------------------- |
-| **Subtarefa de…**  | O pai deste ticket é o outro            |
-| **Pai de…**        | O outro ticket é filho deste            |
-| **Bloqueado por…** | Este ticket está bloqueado pelo outro   |
-| **Bloqueando…**    | Este ticket bloqueia o outro            |
-| **Relacionado a…** | Simétrica, sem direção implícita        |
-| **Duplicado de…**  | Este ticket duplica o outro             |
-
+2. Pressione o controle de adicionar e escolha a relação: **Subtarefa de…**, **Pai de…**, **Bloqueado por…**, **Bloqueando…**, **Relacionado a…** ou **Duplicado de…**.
 3. Escolha o ticket de destino.
 
-**Duplicado por** aparece no cartão, mas não no seletor — é o inverso de
-**Duplicado de** e é definido a partir do outro ticket. Cada relação listada é
-clicável para abrir o ticket vinculado e removível ao passar o cursor.
+Cada relação listada abre o ticket vinculado ao clicar e pode ser removida ao passar o cursor sobre ela.
 
-As relações de pai e de subtarefa são armazenadas no próprio ticket, e não como
-linhas de vínculo, então excluir um pai é propagado em cascata para os filhos
-(veja abaixo), enquanto os vínculos de bloqueio e de relação não são.
+## Vincular um pull request
+
+No cartão **Pull requests vinculados** na barra de propriedades, pressione **Vincular pull request** e escolha um pull request aberto.
 
 ## Adicionar colaboradores
 
-Os colaboradores são uma lista no ticket — quem está envolvido e com qual
-papel.
+Os colaboradores são uma lista no ticket: quem está envolvido e com qual papel. Eles não concedem acesso a nada.
 
 1. Abra o ticket.
 2. Pressione o controle de pessoa com sinal de mais no cartão **Adicionar
    colaborador**.
 3. Escolha um agente.
 
-Os três papéis são **assignee**, **collaborator** (o padrão) e **reviewer**. O
-seletor da interface lista apenas agentes do espaço de trabalho e sempre grava
-o papel padrão; pessoas podem aparecer como linhas, mas não são oferecidas
-nesse menu. A ferramenta MCP `add_ticket_collaborator` aceita um `role`.
-
-Adicionar um colaborador grava uma linha e não publica nenhum evento de
-domínio; não concede acesso a nenhum espaço. Para colocar um agente em uma
-conversa, adicione-o como participante no cabeçalho do espaço — consulte
-[Espaços](/pt-BR/manual/guias/espacos/).
+Para colocar um agente em uma conversa, adicione-o como participante pelo cabeçalho do espaço; veja [Espaços](/pt-BR/manual/guias/espacos/).
 
 ## Excluir um ticket
 
@@ -182,11 +91,8 @@ Use **Excluir ticket** na parte inferior da barra de propriedades, no menu de
 contexto ou na ação de exclusão da barra flutuante depois de selecionar vários
 tickets.
 
-:::caution[A exclusão é apenas local]
-Um ticket que veio de um rastreador externo não é excluído lá — nenhum provedor
-oferece isso —, então ele pode reaparecer na próxima sincronização. Excluir
-também é propagado em cascata: os colaboradores do ticket e quaisquer tickets
-filhos vão junto.
+:::caution[A exclusão é somente local]
+Um ticket que veio de um rastreador externo não é excluído lá, então ele pode reaparecer na próxima sincronização. As suas subtarefas permanecem, como tickets de nível superior.
 :::
 
 ## Guias relacionados
@@ -199,4 +105,4 @@ filhos vão junto.
 ## Conceitos relacionados
 
 - [Tickets](/pt-BR/manual/conceitos/tickets/)
-- [Eventos de domínio](/pt-BR/manual/conceitos/eventos-de-dominio/)
+- [Eventos de domínio](/pt-BR/manual/referencia/eventos-de-dominio/#tickets)

@@ -2,31 +2,12 @@
 title: Becerileri kurma ve yönetme
 description: Çalışma alanı becerilerini tarama kapısından geçirerek kurun ve güncelleyin, ardından kaydedilmiş sürümleri bütçeli beceri değerlendirmeleriyle karşılaştırın.
 slug: tr-TR/kilavuz/nasil-yapilir/becerileri-yonetme
-sourceHash: 09e63b389de7b11987195a8554c734f244899f03
+sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
 ---
 
-Bu kılavuz, bir çalışma alanını GitHub'dan gelen becerilerle nasıl
-dolduracağınızı gösterir: bir depoyu kaynak olarak ekleyin, istediğiniz
-becerileri oradan kurun ve zaman içinde güncel tutun. Ayrıca kaydedilmiş bir
-sürümü, onu tutup tutmayacağınıza karar vermeden önce eşleştirilmiş bir temel
-sürümle karşılaştırabilirsiniz.
+Beceriler **Ayarlar → Çalışma alanı → Beceriler** bölümünde, iki sekmede bulunur: **Yüklü** (bu çalışma alanının becerileri; **Yeni beceri** düzenleyicisi dahil) ve **Kaynaklar** (kurulum yapılacak GitHub depoları). Yüklediğiniz beceriler yalnızca bu çalışma alanına aittir.
 
-Başlamadan önce bilmeniz gereken önemli şey: **bir kaynak deposu
-güvenilmezdir.** Adı, açıklaması ve yıldız sayısı onu sahiplenen kişi
-tarafından yazılır. Her kurulum, bir şey diske ya da bir ajan istemine
-ulaşmadan önce antivirüs tarama kapısından geçer. O karar bir kabul
-denetimidir; bir becerinin güvenli ya da faydalı olduğunun kanıtı değildir.
-Kurulum modeli için
-[ajan modelinin beceriler bölümünü](/tr-TR/kilavuz/kavramlar/ajan-modeli/) ve
-davranışsal kanıtın taramadan nasıl farklı olduğu için
-[Eval’ler ve kalite](/tr-TR/kilavuz/kavramlar/evaller-ve-kalite/) bölümünü okuyun.
-
-Beceriler **Ayarlar → Çalışma alanı → Beceriler** altında yaşar
-(`/workspaces/<id>/settings/workspace/skills`). Çalışma alanı kapsamındadırlar:
-burada kurduğunuz beceriler yalnızca bu çalışma alanına aittir. Sayfada iki
-sekme vardır: **Yüklü** (yerel beceriler ve bir **Yeni beceri** düzenleyicisi)
-ve **Kaynaklar** (GitHub katalogları). Her iki yazma işlemi de aynı tarama
-kapısından geçer.
+Bir kaynak deposu güvenilmezdir: adı, açıklaması ve yıldız sayısı onu sahiplenen kişi tarafından yazılır. Her kurulum ve her kaydetme işlemi, bir şey diske ya da bir ajan istemine ulaşmadan önce antivirüs taramasından geçer. Geçen bir tarama bir kabul denetimidir; bir becerinin güvenli ya da faydalı olduğunun kanıtı değildir. Bkz. [Ajan modeli](/tr-TR/kilavuz/kavramlar/ajan-modeli/#beceriler).
 
 ## Beceri deposu ekleme
 
@@ -36,89 +17,32 @@ kapısından geçer.
 3. Bir GitHub depo URL'si yapıştırın, örneğin
    `https://github.com/anthropics/skills`, ve onaylayın.
 
-Sunucu, deponun var olduğunu ve kimlik bilgileriyle görünür olduğunu denetler,
-ardından depoyu sol kenar çubuğuna ekler. Arada seçilmiş bir mağaza yoktur: her
-GitHub deposu işe yarar; bu da itibarı değerlendirmenin size kaldığı anlamına
-gelir — yıldız sayısı bir kanıttır, asla bir garanti değil.
-
-Bir deponun becerileri, `SKILL.md` içeren dizinlerdir (en fazla üç düzey
-derinlik, artı Claude eklenti pazarı düzeni
-`plugins/<plugin>/skills/<skill>`; bağımlılık ve satıcı ağaçları atlanır).
-Izgara daha sonra deponun hiç becerisi olmadığını söylüyorsa anlamı şudur:
-içindeki hiçbir dizin beceri kuralına uymuyor.
-
-## Kurmadan önce bir beceriyi inceleme
-
-Kenar çubuğundan bir depo seçin; becerileri sağda bir ızgara olarak görünür ve
-üstündeki filtre alanı kataloğu ada, açıklamaya ya da slug'a göre daraltır.
-Ayrıntı görünümünü açmak için bir karta tıklayın. Üç şey gösterir:
-
-- **README** — markdown olarak işlenir; beceri dizinindeki `README.md` ya da
-  README yoksa `SKILL.md` gövdesi.
-- **Tarama önizlemesi** — karar (`pass`, `warn` ya da `quarantine`), beceri
-  içeriğinin beyan ettiği yetenekler (kabuk çalıştırır, dosya yazar, ağ
-  erişimi…) ve tarayıcının kaydettiği her bulgu.
-- **Dosya sayısı** — bir kurulum, becerinin yalnızca `SKILL.md` dosyasını
-  değil tüm dizinini yazar.
-
-Önizleme, bir kurulumun yazacağı baytların aynısını tarar; yani gördüğünüz
-karar, kurulumun alacağı karardır; hiçbir şey arkanızdan yeniden
-değerlendirilmez.
+Bir deponun becerileri, bir `SKILL.md` içeren dizinlerdir. Depo hiç beceri göstermiyorsa, içindeki hiçbir dizin bu kurala uymuyordur.
 
 ## Beceri kurma
 
-1. Becerinin ayrıntı görünümünü açın.
-2. Tarama kararını okuyun. `warn` ya da `pass` kararında **Yükle** düğmesine
-   basın.
-3. `quarantine` kararında, **Riski anlıyorum — yine de yükle** seçeneğini
-   işaretleyene kadar yükleme devre dışı kalır. Bu geçersiz kılma kaydedilir,
-   varsayılmaz.
+1. Kenar çubuğunda depoyu seçin ve bir becerinin kartına tıklayın. Ayrıntı görünümünde README, arkasındaki yetenekler ve bulgularla birlikte **Tarama kararı** (**Geçti**, **Uyarı** veya **Karantinada**) ve kaç dosya yazdığı gösterilir.
+2. **Yükle** düğmesine basın.
+3. **Karantinada** bir beceri için, **Riski anlıyorum — yine de yükle** seçeneğini işaretleyene kadar yükleme devre dışı kalır. Bu geçersiz kılma kaydedilir.
 
-Kurulum, becerinin dizinini çalışma alanına yazar, `skills-lock.json` içine bir
-pin kaydeder (kaynak depo, yol, geldiği commit ve bir içerik hash'i) ve beceri
-çalışma alanındaki ajanların kullanımına sunulur. **Ad kullanımda** olarak
-işaretlenmiş bir kart, yerelde o adı başka bir becerinin zaten kullandığı
-anlamına gelir — önce onun yüklemesini kaldırın.
+Önizleme, bir yüklemenin yazacağı tam dosyaları tarar; dolayısıyla gördüğünüz karar, yüklemenin alacağı karardır. Yükleme, beceriyi `skills-lock.json` içinde geldiği commit’e sabitler. **Ad kullanımda** olarak işaretli bir kart, yerelde başka bir becerinin o adı zaten sahiplendiği anlamına gelir; önce o beceriyi kaldırın.
 
 ## Becerileri zaman içinde güncelleme
 
-Yüklü becerilerin kartları rozet taşır: **Yüklü** ya da depo pinlediğiniz
-commit'i geçtiğinde **Güncelleme var**. Ayrıntı görünümünü açın ve yeni
-commit'te yeniden almak için **Güncelle** düğmesine basın. Bir güncelleme,
-kurulumla aynı tarama kapısından geçer — yeni sürümü karantinaya alınan bir
-beceri reddedilir ve elinizdeki sürüm yerinde kalır. Eski sürümün hash'i, kilit
-içinde bir geri alma referansı olarak saklanır.
+Depo, sabitlediğiniz commit’in ötesine geçtiğinde bir kart **Güncelleme var** gösterir. Ayrıntı görünümünü açın ve **Güncelle** düğmesine basın. Bir güncelleme aynı taramadan geçer; karantinaya alınan yeni bir sürüm reddedilir ve sahip olduğunuz sürüm yerinde kalır.
 
 ## Bir beceriyi değerlendirme
 
 1. **Ayarlar → Çalışma alanı → Beceriler** yolunu açın, yüklü beceriyi seçin ve
    varsa düzenlemeleri kaydedin. **Beceri değerlendirmesi** altında paket
    hash'ini kontrol edin.
-2. **Değerlendirmeyi başlat** seçeneğini seçin. Becerinin amacına uyan bir
-   **Görev kümesi** ve bir **Adaptör** seçin. Yerleşik harness yapılandırılmış
-   bir sağlayıcı ve araç kullanabilen bir model kullanır. **Claude Code**,
-   varsayılan yönetilen Claude hesabını ve somut bir model tanımlayıcısını
-   kullanır; önce **Ayarlar → Sunucu → Model sağlayıcıları → Claude Code hesapları** altında önce oturum açın. Sunucu
-   operatörünün kişisel oturumunu ödünç almaz.
+2. **Değerlendirmeyi başlat** seçeneğini seçin. Becerinin amacına uyan bir **Görev kümesi** ve bir **Adaptör** seçin: **Yerleşik harness**, yapılandırılmış bir sağlayıcıyı ve araç kullanabilen bir modeli kullanır; **Claude CLI** ise varsayılan yönetilen Claude hesabını ve somut bir model tanımlayıcısını kullanır (önce **Ayarlar → Sunucu → Model sağlayıcıları → Claude Code hesapları** altında oturum açın).
 3. Aşağıdaki tablodan bir **Karşılaştırma** seçin.
 4. **Görev başına tekrar** (1–20) ve **Bütçe (ABD senti)** değerlerini ayarlayın.
    Örneğin `100`, 1 ABD doları demektir. Ücretli sağlayıcı çalışmasına izin
    vermek için **Değerlendirmeyi başlat** seçeneğini seçin.
 5. Kampanyayı **Gözlemlenebilirlik → Kalite** altında izleyin ya da beceri
    panelindeki **Kaliteyi aç** üzerinden geri dönün.
-
-Claude Code ve Codex OAuth aboneliklerinde bütçe, bir fatura sınırı ya da
-abonelik kotası ölçüsü değil, **API eşdeğeri kullanımı durdurma eşiğidir**.
-`100`, 1 ABD doları eşiği tanır: sürmekte olan bir çağrı eşiği aşabilir, ancak
-bildirilen kullanım eşiğe ulaştığında artık yeni çağrı başlamaz. Bilinmeyen
-kullanım da sonraki çağrıları durdurur. Küçük bir bütçe karşılaştırmayı kısmi
-bırakabilir; seçilen görev kümesinin tamamlanmasını garanti etmez.
-
-API anahtarı kullanan sağlayıcılar, belgelenmiş token sınırlarından ve
-fiyatlandırmadan türetilen ihtiyatlı çağrı başına rezervleri korur. Güvenle
-rezerve edilen tek bir çağrı daha fazlasına ihtiyaç duyuyorsa, `100`'ü harcamadan
-önce reddedebilirler. Hata, seçilen modeli ve asgari rezervi belirtir; daha
-düşük maliyetli bir model seçin ya da o bütçeyi artırın.
 
 | Karşılaştırma | Yanıtladığı soru |
 | --- | --- |
@@ -131,55 +55,23 @@ düşük maliyetli bir model seçin ya da o bütçeyi artırın.
 gerektirir. Temel sürüm olarak kullanmak istiyorsanız, değiştirmeden önce bir
 sürümü değerlendirin; rastgele Git geçmişi içe aktarılmaz.
 
-Kaydedilmemiş düzenlemeler, kullanılamayan bir hash ve salt okunur demo modu
-başlatmayı devre dışı bırakır. Sunucu ayrıca çalışma alanı/depo erişimini, tarama
-karantinasını, eylem ilkesini, model desteğini, fiyatlandırmayı ve yürütme
-muhafazasını denetler. Başarısız bir denetimi atlamak yerine çözün. Sağlayıcı ve
-model kimliği kaydedilir, ancak uzak bir model takma adı sağlayıcının temelindeki
-ağırlıkları dondurmaz.
+Bir Claude ya da Codex aboneliğinde bütçe, bir fatura sınırı değil, API eşdeğeri kullanım üzerinde bir durdurma eşiğidir: devam eden bir çağrı bu eşiği aşabilir, ardından başka çağrı başlamaz. Küçük bir bütçe karşılaştırmayı kısmi bırakabilir. API anahtarı sağlayıcıları her çağrının maliyetini önceden ayırır ve bir çağrı bütçeden fazlasını gerektirdiğinde başlatmayı reddedebilir; hata modeli ve asgari tutarı adlandırır. Daha ucuz bir model seçin ya da bütçeyi artırın.
 
-### İnceleme, iptal ve dışa aktarma
+Kaydedilmemiş düzenlemeler, kullanılamayan bir hash ve salt okunur demo modu başlatmayı devre dışı bırakır. Sunucu ayrıca çalışma alanı ve depo erişimini, tarama karantinasını, eylem ilkesini, model desteğini, fiyatlandırmayı ve yürütme muhafazasını denetler. Başarısız bir denetimi atlamak yerine çözün.
 
-Kapsamı ve harcamayı, görev bazındaki sonuçlar ve gerilemelerle birlikte okuyun.
-Gözlemlenen beceri yüklemelerini, araç olaylarını, hataları ve doğrulayıcı
-kanıtlarını incelemek için tek tek denemeleri açın. **Kısmi**, **güncel
-olmayan** ve **sonucu belirsiz** sonuçlar bir sürümü benimseme önerisi değildir.
-Bir raporun hash'i yakalanan paketi tanımlar, o anda kurulu olan paketi
-tanımlamayabilir.
+### Okuma, iptal ve dışa aktarma
 
-Sıraya alınmış ya da etkin işler için **Çalıştırmayı iptal et** kullanın.
-Tamamlanan denemeler görünür kalır; iptal, sağlayıcının hâlihazırda yaptığı işi
-geri ödemez. **Gizlenmiş JSON'u kopyala** panoya sınırlı bir kanıt dışa
-aktarımını kopyalar, eksiksiz bir özel kaynak yeniden oynatma paketini değil.
-Kanıt ve platform sınırları için
-[Eval’ler ve kalite](/tr-TR/kilavuz/kavramlar/evaller-ve-kalite/) bölümüne bakın.
+Kısmi, eski ve karara bağlanmamış sonuçlar (**Karar yok (kanıt yetersiz)**) bir revizyonu benimsemek için öneri değildir. Tek tek denemeleri açarak beceri yüklemelerini, araç olaylarını, hataları ve doğrulayıcı kanıtını görün. **Çalıştırmayı iptal et** sıradaki ya da etkin işi durdurur; tamamlanmış denemeler kalır ve harcanan kullanım geri ödenmez. **Gizlenmiş JSON’u kopyala** sınırlı bir kanıt dışa aktarımını kopyalar. Kanıtın nasıl okunacağı için bkz. [Değerlendirmeler ve kalite](/tr-TR/kilavuz/kavramlar/evaller-ve-kalite/).
 
 ### Güncellemelerden sonra yeniden değerlendirme
 
-Otomatik ücretli yeniden değerlendirme **varsayılan olarak kapalıdır**. Mevcut
-sürümü değerlendirdikten sonra **Güncelleme ilkesi yapılandırması** altından bir
-kampanya seçin ve **Güncelleme değerlendirmelerini etkinleştir** seçeneğini
-seçin. Bu ilkeyi değiştirmek çalışma alanı yöneticisi izni gerektirir. Seçilen
-kampanya görev kümesini, adaptörü, sağlayıcıyı/modeli, karşılaştırmayı, tekrarları ve
-bütçeyi sağlar.
-
-Sonraki kabul edilen içerik değişiklikleri bütçeli iş planlar; değişmeyen
-hash'ler yinelenenlerden arındırılır. **Güncelleme değerlendirmelerini devre
-dışı bırak** gelecekteki otomatik kabulleri engeller. Zaten kabul edilmiş bir
-kampanya için **Çalıştırmayı iptal et** kullanın. Geçmiş raporlar özgün paket
-hash'lerine bağlı kalır; yeniden değerlendirme bir beceriyi yayımlamaz,
-etkinleştirmez ya da yeniden yazmaz.
+Ücretli yeniden değerlendirme **varsayılan olarak kapalıdır**. Güncel revizyonu değerlendirdikten sonra bir çalışma alanı yöneticisi **Güncelleme ilkesi yapılandırması** altında bir kampanya seçer ve **Güncelleme değerlendirmeleri** seçeneğini açar. Sonraki her içerik değişikliği, o kampanyanın ayarlarıyla bütçeli bir çalıştırma başlatır. Kapatmak gelecekteki çalıştırmaları durdurur; **Çalıştırmayı iptal et** ise zaten başlamış olanı durdurur.
 
 ## Bir becerinin yüklemesini kaldırma, bir depoyu kaldırma
 
-**Yüklemeyi kaldır** (yüklü bir becerinin ayrıntı görünümünde ya da Yüklü
-sekmesinde silme), becerinin dizinini ve kilit pinini birlikte kaldırır —
-yüklemesi kaldırılan bir beceri ardında hiçbir şey bırakmaz.
+**Yüklemeyi kaldır** (yüklü bir becerinin ayrıntı görünümünde ya da Yüklü sekmesinde silme), becerinin dizinini ve kilit pinini birlikte kaldırır.
 
-Bir depoyu kenar çubuğundan **kaldırmak** yalnızca kataloğu kaldırır: ondan
-kurduğunuz beceriler yüklü kalır ve güncellenmeye devam eder, çünkü bir pin
-depoyu kaynak girdisine referansla değil adıyla kaydeder. Tekrar göz atmak
-isterseniz depoyu yeniden ekleyin.
+**Bir depoyu kaldırmak** kenar çubuğundan yalnızca kataloğu kaldırır: ondan yüklediğiniz beceriler yüklü kalır ve güncellenmeye devam eder.
 
 ## Beceri çağırma
 
@@ -190,22 +82,9 @@ komutlarıyla (`/plan`, `/goal`, `/loop`, `/compact`) asla çakışmazlar:
 - `/skill:<repo>:<name>` — bu alanda çalışma kopyası hazırlanmış bir deponun
   sunduğu beceri
 
-`plan` adlı bir beceriye ulaşan şey
-`/skill:plan`'dır; `/plan` her zaman yerleşiktir.
-
 ## Depo kapsamlı beceriler
 
-Çalışma kopyası hazırlanmış bir depo kendi becerilerini `.agents/skills/`,
-`.agent/skills/`, `.claude/skills/`, `.opencode/skills/` ya da `skills/`
-altında sunabilir. Bunlar bu sayfa üzerinden **kurulmaz**. Bir ajan yalnızca o
-anda çalıştığı deponun becerilerini taşır; ajan taşındığında beceriler de
-değişir. Composer bu şekilde kapsamlanmaz: `/skill:<repo>:<name>` alandaki her
-depoya ulaşır.
-
-Depo becerileri, frontmatter'ları bir isteme ulaşmadan önce aynı
-başarısızlıkta-kapalı taramadan geçer (`pass` / `warn` / `quarantine`). `warn`
-kabul edilir; `quarantine` alıkonur ve bu yolda operatör geçersiz kılması
-yoktur.
+Çalışma kopyası hazırlanmış bir depo, kendi becerilerini `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` ya da `skills/` altında sunabilir. Bunlar bu sayfa üzerinden **kurulmaz**. Bir ajan yalnızca o anda çalıştığı deponun becerilerini taşır; ajan taşındığında beceriler de değişir. Depo becerileri aynı taramadan geçer; karantinaya alınan bir beceri, hiçbir geçersiz kılma olmadan alıkonur.
 
 Bkz. [Depoya özel beceriler](/tr-TR/kilavuz/kavramlar/ajan-modeli/#depoya-özel-beceriler) ve
 [Slash komutları](/tr-TR/kilavuz/referans/slash-komutlari/).
@@ -214,6 +93,7 @@ Bkz. [Depoya özel beceriler](/tr-TR/kilavuz/kavramlar/ajan-modeli/#depoya-özel
 
 - [Bir ajanla sohbet etme](/tr-TR/kilavuz/nasil-yapilir/ajanla-sohbet/)
 - [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/)
+- [Çalışma alanı belleğini yönetin](/tr-TR/kilavuz/nasil-yapilir/bellegi-yonetme/): ajanların önerdiği beceri değişiklikleri
 
 ## İlgili kavramlar
 

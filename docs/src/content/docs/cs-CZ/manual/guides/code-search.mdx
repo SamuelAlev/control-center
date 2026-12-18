@@ -2,42 +2,29 @@
 title: Hledejte kód v grafu kódu
 description: Zaindexuj repozitář a nástroji grafu kódu najdi symboly a zjisti, co by změna rozbila.
 slug: cs-CZ/prirucka/navody/hledani-kodu
-sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
+sourceHash: 2034e4f72759883b0c8ef9b82755f9e411a867dc
 ---
 
-Tenhle návod ukáže, jak dostat repozitář do grafu kódu a pak jím odpovědět na otázku, kterou před refaktorem opravdu máš: co na tom závisí?
-
-Graf kódu je databáze symbolů a hran. Vzniká parsováním registrovaných checkoutů přes tree-sitter. Nástroje jsou **pro agenty**: dostaneš se k nim tak, že se agenta zeptáš.
+Graf kódu je databáze symbolů a hran mezi nimi, vytvořená parsováním tvých registrovaných checkoutů. Jeho nástroje jsou **pro agenty**: dostaneš se k nim tak, že se agenta zeptáš.
 
 ## Než začneš
 
 Graf indexuje Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB a Ada. Soubory v jiném jazyce se neparsují, takže se neobjeví v `search_code`, `code_symbol`, `code_callers`, `code_callees` ani `code_impact`.
 
-Co se dostane do indexu, určují ještě dvě věci:
+Soubory, které tvůj `.gitignore` vylučuje, se neindexují a vygenerovaný Dart také ne.
 
-- V git work tree se výčet řídí příkazem `git ls-files --cached --others --exclude-standard`, takže platí každé `.gitignore`, vnořený ignore soubor, `.git/info/exclude` i globální soubor vyloučení. Tím se z grafu drží `node_modules` a výstup sestavení.
-- Generovaný Dart se zahodí vždy. Generované soubory se obvykle commitnou, takže samotný git by je nevyloučil a při každém codegenu by se v indexu přepisovaly.
+Pro vyhledávání podle významu nainstaluj na zařízení lokální model pro embeddingy v **Nastavení → Server → Údržba → Sémantické vyhledávání**, než začneš indexovat. Bez něj je vyhledávání jen podle klíčových slov.
 
 ## Zaindexuj repozitář
 
-Registrace checkoutu vyvolá `RepoAdded` a ta pro něj automaticky spustí pipeline `index_code`. Viz [Přidejte repozitáře do pracovního prostoru](/cs-CZ/prirucka/navody/pridani-repozitaru/).
+Registrace checkoutu ho indexuje automaticky. Viz [Přidej repozitáře do pracovního prostoru](/cs-CZ/prirucka/navody/pridani-repozitaru/).
 
 Když chceš indexovat znovu ručně:
 
 1. Otevři **Nastavení → Pracovní prostor → Repozitáře**.
 2. Na řádku repozitáře klikni na tlačítko **Indexovat kód**.
-3. Po dobu běhu tlačítko ukazuje hotové soubory z celkového počtu a ovládání zrušení. Po dokončení se z něj stane zaškrtnutí s počtem symbolů.
 
-Graf je rozdělený podle pracovního prostoru, repozitáře a checkoutu: navázaný checkout je jeden oddíl a worktree každého prostoru má vlastní (klíčem je id izolovaného repozitáře).
-
-Dvě omezení stojí za to znát, protože vysvětlí čekání, které vypadá jako zaseknutí:
-
-- Sledování souborů pustí na hostiteli najednou jen **jeden** běh indexace. Druhý checkout čeká. Pipeline `index_code` má zvlášť strop jeden běh na pracovní prostor, takže dva repozitáře ve stejném pracovním prostoru čekají ve frontě. Různé pracovní prostory můžou indexovat paralelně. Indexer sám serializuje dva běhy **téhož** checkoutu, aby start pipeline a průchod sledovače souborů nemohly tentýž checkout rozparsovat dvakrát.
-- Worktree **nečinných prostorů** (žádná zpráva za poslední týden) se nesledují ani neindexují. Navázané checkouty se sledují dál. Rozhodnutí přeskočit se po pěti minutách znovu ověří, takže prostor, který se zase rozběhne, se do indexace dostane.
-
-:::caution[Chybějící gramatika zastaví server, ne hledání]
-Tree-sitter a jeho gramatiky jsou povinné nativní knihovny. Když jedna chybí, `cc_server` odmítne naběhnout a vypíše, který dylib chybí. Server kvůli tomu nenastartuje. Hledání se potichu nezhorší. Připrav je skriptem `scripts/natives/build_natives.sh` a binárku serveru znovu sestav.
-:::
+Pracovní strom každého prostoru se indexuje odděleně od připojeného checkoutu. Server indexuje jeden checkout najednou na pozadí, takže druhý čeká; je to fronta, ne zamrznutí. Pracovní stromy prostorů, které nikdo nedávno nepoužil, se přeskočí, dokud prostor znovu nebude aktivní.
 
 ## Najdi symbol
 
@@ -47,9 +34,9 @@ Požádej agenta, ať hledá. Nástroj je `search_code` a potřebuje pracovní p
 search_code(workspace_id: "...", repo_id: "...", query: "authentication middleware")
 ```
 
-Id repozitářů bereš z `list_repos`. Volitelný argument `mode` je `keyword`, `semantic` nebo `hybrid` a výchozí je hybrid: BM25 nad názvy, signaturami a dokumentačními komentáři, sloučený s vektorovou podobností.
+Id repozitářů bereš z `list_repos`. Volitelný argument `mode` je `keyword`, `semantic` nebo `hybrid` a výchozí je hybrid.
 
-Každý výsledek nese id symbolu, název, kvalifikovaný název, druh, cestu k souboru, počáteční a koncový řádek a signaturu, když ji má. **Id** předáš každému dalšímu nástroji na téhle stránce.
+Každý výsledek nese id symbolu, název, druh, soubor a řádky. **Id** je úchyt, který předáš každému dalšímu nástroji na této stránce.
 
 Když znáš přesný název, vyhledej ho rovnou:
 
@@ -70,52 +57,24 @@ code_callees(workspace_id: "...", symbol_id: "...")
 
 ## Zjisti, co by změna rozbila
 
-Na tenhle nástroj celá stránka míří:
-
 ```
 code_impact(workspace_id: "...", symbol_id: "...", depth: 3)
 ```
 
-Spočítá poloměr **zpětných** závislostí: všechno, co na symbolu závisí přímo nebo tranzitivně po hranách `calls`, `extends` a `implements` (importy, mixes-in a generické reference v grafu jsou, ale tady se po nich nechodí). `depth` je nejvyšší počet skoků, od 1 do 6, výchozí 2.
-
-Výsledek má tři pole:
-
-- `root`: symbol, na který ses ptal
-- `impacted`: dosažitelná množina včetně kořene v hloubce 0, každý se svým `depth` od kořene
-- `edgeCount`: kolik hran průchod překročil, jako počet, ne jako samotné hrany
+Vrací vše, co na symbolu přímo nebo tranzitivně závisí přes volání, dědičnost a implementaci rozhraní, každé s jeho vzdáleností od symbolu. `depth` je nejvyšší počet skoků, od 1 do 6, výchozí 2.
 
 Spusť ho, než přejmenuješ symbol nebo změníš signaturu, a agentovi dej seznam zasažených jako rozsah.
 
-## Výsledky se ověřují proti vlastní pracovní kopii volajícího
-
-Když volá agent, id prostoru se doplní samo a výsledky se ověří proti pracovní kopii **toho prostoru**. Symbol, jehož soubor ve stromu volajícího už není, se vynechá. Odpověď nese počet `staleOmitted` a poznámku, že index je pro ty symboly zastaralý.
-
-Proto se tvoje odpověď a odpověď agenta na stejný dotaz můžou lišit, stejně jako odpovědi agentů ve dvou prostorech. Všechny konverzace v prostoru sdílejí jeden worktree. Při chybě ověření se propouští: zastaralá odpověď je lepší než prázdná.
-
-Až budeš chtět poloměr dopadu změny, požádej agenta, ať spustí `code_impact` (nebo `review_studio.blastRadius`). Viz [Výpočet kontroly](/cs-CZ/prirucka/navody/vypocet-kontroly/).
-
-## Sémantické vyhledávání potřebuje model embeddingů
-
-Symboly a fakta dostanou vektor při zápisu, a jen když je nainstalovaný model embeddingů na zařízení. Do té doby nemá `mode: "semantic"` ani sémantická polovina hybridu proti čemu porovnávat a hledání je prakticky jen podle klíčových slov.
-
-Model nainstaluj v **Nastavení → Server → Údržba → Sémantické vyhledávání**, než začneš indexovat. Symbol dostane vektor, když se jeho soubor načte do indexu.
-
-Každé nové sestavení binárky serveru navíc znovu připraví dyliby gramatik a změní jejich mtime. Tím zneplatní každý checkpoint indexu a při příštím běhu vynutí jeden úplný průchod každého checkoutu. Hashe se spočítají znovu, nezměněné soubory se znovu neextrahují.
-
-## Co je v grafu
-
-**Druhy symbolů:** function, method, class, field, enum, constructor, getter, setter, typedef, extension, mixin, variable.
-
-**Druhy hran:** calls, imports, extends, implements, mixes in, references.
-
-Kanonické signatury těchhle nástrojů jsou na stránce [Nástroje MCP](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/).
+Výsledky agenta se ověřují proti pracovní kopii jeho vlastního prostoru, takže symbol, jehož soubor tam chybí, se vynechá a odpověď říká, že index je pro něj zastaralý. Proto ti a agentovi, nebo agentům ve dvou prostorech, může na stejný dotaz přijít jiná odpověď.
 
 ## Související návody
 
 - [Přidejte repozitáře do pracovního prostoru](/cs-CZ/prirucka/navody/pridani-repozitaru/)
-- [Výpočet kontroly (kohorty a osy)](/cs-CZ/prirucka/navody/vypocet-kontroly/)
+- [Strukturální refaktoring kódu](/cs-CZ/prirucka/navody/strukturalni-refaktoring/)
 - [Používejte MCP server](/cs-CZ/prirucka/navody/mcp-server/)
 
 ## Související koncepty
 
-- [Pracovní prostory a izolace](/cs-CZ/prirucka/koncepty/pracovni-prostory/)
+- [Inteligence kódu](/cs-CZ/prirucka/koncepty/inteligence-kodu/)
+- [AI review](/cs-CZ/prirucka/koncepty/ai-kontrola/): jak review řadí změny podle poloměru dopadu
+- [Nástroje MCP](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/): kanonické signatury

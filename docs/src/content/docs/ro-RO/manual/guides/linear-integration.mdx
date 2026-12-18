@@ -2,16 +2,10 @@
 title: Configurează integrarea Linear
 description: Autentifică-te în Linear, conectează automatizarea Linear a unui spațiu de lucru și alege Linear ca provider de ticketing pentru tichetele noi.
 slug: ro-RO/manual/ghiduri-practice/integrare-linear
-sourceHash: 659da2b1cb60ad87223fb94f802f79ef5c61598b
+sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
 ---
 
-Linear are două identități în Control Center și ambele sunt autentificări în
-browser: a ta, pentru ce faci tu, și aplicația Control Center a spațiului de
-lucru, pentru ce fac agenții și pipeline-urile. Tichetele, proiectele,
-legăturile, colaboratorii, delegarea și atribuirea funcționează toate pe baza
-propriei baze de date a Control Center, fără să fie nevoie de vreun serviciu
-extern — vezi
-[Creează și gestionează tichete](/ro-RO/manual/ghiduri-practice/gestioneaza-tichete/).
+Linear are două identități în Control Center, și ambele sunt autentificări în browser: a ta, pentru ce faci tu, și aplicația Control Center a spațiului de lucru, pentru ce fac agenții și pipeline-urile. Nu ai nevoie de niciuna pentru tichetele păstrate în Control Center însuși; vezi [Creează și gestionează tichete](/ro-RO/manual/ghiduri-practice/gestioneaza-tichete/).
 
 ## Cerințe preliminare
 
@@ -27,9 +21,7 @@ extern — vezi
 1. Mergi la **Setări → Spațiu de lucru → Integrări** și găsește cardul **Ticketing**
 2. Setează **Provider de ticketing** la **Linear**
 
-Tichetele pe care le creezi de acum înainte sunt marcate cu `provider: linear`.
-**Local** păstrează tichetele în baza de date proprie a acestui server și ascunde
-rândurile Linear: nu există nimic la care să te autentifici.
+Tichetele pe care le creezi de acum înainte sunt tichete Linear. **Local** păstrează tichetele în baza de date a acestui server și ascunde rândurile Linear. Jira și ClickUp sunt listate, dar nu sunt disponibile încă.
 
 ## Autentifică-te în Linear
 
@@ -61,18 +53,11 @@ de la o persoană.
 Rândul afișează apoi „Conectat la _spațiul tău de lucru Linear_”. Doar
 administratorii spațiului de lucru îl pot conecta sau deconecta.
 
-Nicio acreditare Linear nu este pusă în sandbox-ul unui agent: agenții scriu
-tichete prin instrumentele proprii ale Control Center, care întreabă mai întâi
-regula **Scrie într-un tracker extern**.
+Agenții scriu tichete prin instrumentele proprii ale Control Center, care întreabă mai întâi regula **Scrie într-un tracker extern**.
 
 ## Înregistrează propria aplicație Linear
 
-Folosește propria aplicație când ai ales **Folosește aplicațiile mele**. Aplicația
-serverului se aplică doar atunci: cu Control Center Connect sau cu un Connect propriu,
-Connect gestionează fiecare bandă, inclusiv Linear, iar aplicația serverului și cheia
-API de serviciu rămân salvate, dar nefolosite. Un spațiu de lucru pe propriile
-aplicații ([mai jos](#dă-unui-spațiu-de-lucru-propria-aplicație-linear)) folosește
-aplicația proprie în locul celei a serverului, indiferent de modul serverului.
+Folosește propria aplicație când ai ales **Folosește aplicațiile mele**; sub Connect, aplicația serverului și cheia API a serviciului rămân salvate, dar nefolosite.
 
 1. Creează o aplicație OAuth la
    [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
@@ -82,9 +67,7 @@ aplicația proprie în locul celei a serverului, indiferent de modul serverului.
    `<server origin>/oauth/linear_app/callback`
 3. Lipește **Client id** în blocul Linear
 
-Nu există client secret: serverul se autentifică cu PKCE. Tokenurile de
-reîmprospătare Linear expiră după 30 de zile de nefolosire, așa că serverul
-reînnoiește o dată pe zi fiecare autentificare Linear mai veche de 20 de zile.
+Nu există client secret: serverul se autentifică prin PKCE.
 
 Același bloc acceptă o **Cheie API de serviciu** opțională. Este acreditarea
 Linear proprie a serverului pentru automatizare în spațiile de lucru care nu au
@@ -110,7 +93,7 @@ este setat un client id, Linear este oprit în acest spațiu de lucru, iar rând
 ce lipsește. Cheia API de serviciu este folosită doar aici; fără ea, sincronizarea
 are nevoie de **Conectează Linear pentru automatizare**.
 
-**Folosește aplicațiile mele** acoperă toți furnizorii deodată: GitHub, Google Calendar și căutarea GIF funcționează și ele doar cu aplicațiile proprii ale spațiului de lucru, fiecare configurat lângă furnizorul său, pe aceeași pagină. Trecerea între aplicațiile de autentificare ale spațiului de lucru, sau schimbarea client id-ului spațiului de lucru, deconectează din Linear pe toți cei din acest spațiu de lucru și le oprește automatizarea. Se autentifică din nou prin noua aplicație. Câmpurile salvate rămân când spațiul de lucru trece la altă alegere, dar sunt folosite doar sub **Folosește aplicațiile mele**. Secretele sunt doar pentru scriere: cardul arată doar dacă unul este salvat. Celelalte spații de lucru de pe server nu sunt afectate.
+Schimbarea aplicațiilor de autentificare ale spațiului de lucru sau a id-ului de client al spațiului de lucru deconectează pe toată lumea din acest spațiu de lucru din Linear și oprește automatizarea lui. Se autentifică din nou prin noua aplicație.
 
 ## Depanare
 
@@ -138,7 +121,6 @@ un alt server Control Center.
 
 - [Creează și gestionează tichete](/ro-RO/manual/ghiduri-practice/gestioneaza-tichete/)
 - [Configurează integrarea GitHub](/ro-RO/manual/ghiduri-practice/integrare-github/)
-- [Gestionează cheile API](/ro-RO/manual/ghiduri-practice/chei-api/)
 
 ## Concepte conexe
 

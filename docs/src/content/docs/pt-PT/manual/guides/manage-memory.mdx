@@ -1,64 +1,39 @@
 ---
 title: Gerir a memória do espaço de trabalho
-description: Reveja, corrija e pode os factos e as políticas que os agentes escreveram num espaço de trabalho.
+description: Reveja, corrija e limpe os factos e as políticas que os agentes escreveram num espaço de trabalho, e decida sobre as melhorias que propõem.
 slug: pt-PT/manual/guias/gerir-memoria
-sourceHash: 881f39402d3ad23b4602b5e575daaec404c71c3b
+sourceHash: b1fa50e5e03eb29c0792dcac0ff7170d361991f3
 ---
 
-Este guia mostra-lhe como trabalhar com o armazenamento de conhecimento de um espaço de trabalho.
+A memória está em **Definições → Espaço de trabalho → Memória**, em quatro separadores: **Factos**, **Políticas**, **Melhorias** e **Grafo de conhecimento**.
 
-O mais importante a saber antes de começar: **a interface de memória é uma superfície de revisão, não de autoria.** Os factos e as políticas são escritos pelos agentes — através de `propose_fact` e `propose_policy`, com `supersede_fact` e `supersede_policy` para os substituir. `remember` escreve um item de camada quente limitado à sessão que `consolidate_memory` pode mais tarde promover a facto. As decisões de reuniões gravadas são recolhidas para o domínio `decisions`; não há recolha em execuções de agentes concluídas. O que faz aqui é ler o que eles escreveram, corrigi-lo, desativá-lo ou eliminá-lo.
-
-A memória está em **Definições → Espaço de trabalho → Memória** (`/workspaces/<id>/settings/memory`). Não é um destino de nível superior na barra lateral.
-
-## Os três separadores
-
-A página tem exatamente três separadores. Factos e Políticas mostram uma contagem em tempo real; o grafo não:
-
-- **Factos** — todos os factos do espaço de trabalho, com uma contagem dos que não foram substituídos
-- **Políticas** — regras normativas agrupadas por domínio, com uma contagem das que estão ativas
-- **Grafo de conhecimento** — uma área de desenho interativa de domínios, tópicos, factos e políticas
-
-Os domínios não são algo que se crie. Um domínio passa a existir quando um agente escreve nele o primeiro facto ou a primeira política; não há nenhum controlo de criação de domínios em parte alguma da interface.
+Aqui revê e corrige a memória; quem a escreve são os agentes. Não há nenhum botão **Adicionar facto** nem **Adicionar política**. Para pôr algo na memória, diga-o a um agente.
 
 ## Rever e corrigir um facto
 
 1. Abra o separador **Factos**.
-2. Use a caixa de pesquisa para restringir a lista. É um simples filtro de subcadeias sobre o domínio, o tópico e o conteúdo de cada facto — sem índice de palavras-chave, sem classificação.
-3. Use o filtro de âmbito para mostrar todos os âmbitos, apenas os factos de todo o espaço de trabalho ou os factos de um único repositório.
-4. Use o alternador de ordenação para ordenar por recência ou por confiança.
-5. Clique no controlo de edição de um facto.
+2. Restrinja a lista com a caixa de pesquisa, os filtros de tipo, o filtro de âmbito (todos os âmbitos, em todo o espaço de trabalho ou num repositório) e a ordenação por **Recente** ou **Confiança**.
+3. Clique num facto para abrir a respetiva página.
+4. Clique em **Editar**, altere o domínio, o tópico, o conteúdo ou a confiança, e guarde.
 
-A caixa de diálogo de edição permite-lhe alterar:
-
-- **Domínio** — mover um facto entre domínios
-- **Tópico** — a sua etiqueta curta
-- **Conteúdo** — o texto do conhecimento
-- **Confiança** — um deslizador em passos de 5%
-
-Guarde para escrever as alterações. Não existe um botão **Adicionar facto**; a caixa de diálogo só abre a partir de uma linha existente.
-
-## Ver factos substituídos
-
-O separador Factos tem um interruptor **Mostrar substituídos**. Os factos substituídos estão ocultos por predefinição e são revelados por esse interruptor, que é onde reside o registo de auditoria — substituir nunca elimina.
-
-## Eliminar um facto
-
-Use o controlo de eliminação de um facto e confirme. Isto é uma eliminação real, não uma substituição: use-o para factos que simplesmente não deviam ter sido registados e deixe que os agentes substituam os factos cujo _conteúdo_ já evoluiu.
+**Eliminar** na página do facto remove-o para sempre. Use-o para factos que foram registados por engano. Quando o conteúdo de um facto muda, os agentes substituem-no, e a versão antiga fica no filtro **Substituído**.
 
 ## Gerir políticas
 
-O separador **Políticas** agrupa as políticas ativas por domínio e remete as inativas para uma secção final. Por política, pode:
+O separador **Políticas** agrupa as políticas por domínio, com as inativas no fim. Na linha de uma política, **Desativar** ou **Ativar**: é a opção reversível e normalmente a certa. Só as políticas ativas chegam aos prompts dos agentes. Abra uma política para editar a sua regra, o domínio ou a função exigida, ou para a eliminar.
 
-- **Editar** a política
-- **Eliminar** a política
-- **Desativar** / **Ativar** a política — a opção reversível e, habitualmente, a mais adequada. Só as políticas ativas chegam aos prompts dos agentes.
+## Decidir sobre melhorias
 
-Tal como nos factos, não há controlo de criação.
+Depois de um objetivo verificado, ou quando escreve `/refine`, um agente pode propor alterações aos factos de memória, às políticas, às notas de agentes ou às competências. Ficam à espera no separador **Melhorias**.
+
+1. Abra uma proposta para ver o que altera e a evidência que a sustenta.
+2. Clique em **Aceitar** ou **Rejeitar**.
+
+**Reverter** desfaz uma alteração aceite, desde que ninguém tenha alterado o alvo desde então. Só um administrador do espaço de trabalho pode decidir sobre uma proposta que altere uma competência ou uma política para todo o espaço de trabalho. Uma alteração de competência tem de passar primeiro por uma avaliação: clique em **Executar avaliação** na proposta. Veja [Avaliar uma competência](/pt-PT/manual/guias/gerir-skills/#avaliar-uma-skill).
 
 ## Explorar o grafo de conhecimento
 
-O separador **Grafo de conhecimento** dispõe domínios, tópicos, factos e políticas como uma área de desenho de nós navegável — desloque, amplie, arraste nós. Tocar num nó abre o respetivo painel de detalhes, a partir do qual se acede às mesmas caixas de diálogo de edição. É a forma mais rápida de ver quais os domínios que estão realmente preenchidos.
+O separador **Grafo de conhecimento** dispõe os domínios, os tópicos, os factos e as políticas como um mapa de nós. Selecione um nó para o inspecionar no painel lateral, onde também pode ativar ou desativar uma política. É a forma mais rápida de ver quais os domínios que estão realmente preenchidos.
 
 ## Editar a memória de trabalho de um agente
 
@@ -66,35 +41,17 @@ A memória de trabalho é um bloco de notas privado de cada agente, injetado no 
 
 **Definições → Espaço de trabalho → Agentes** → selecione o agente → o separador **Memória**.
 
-## Concessões de acesso
+## Pesquisar aqui e pesquisar pelos agentes
 
-As concessões de acesso à memória mapeiam o papel de um agente a uma permissão (`none`, `read`, `write`) por domínio. Escreva-as com as operações `memory_access_grant.*`.
+A caixa de pesquisa filtra o que a página já carregou. Os agentes pesquisam com `search_memory`, que também ordena por significado; por isso, um facto que não encontra aqui pode ainda chegar a um agente. Para verificar o que um agente recorda, pergunte-lhe.
 
-Duas coisas a compreender sobre a forma como são resolvidas:
-
-- **As leituras são fail-open.** Sem uma linha de concessão para um par (papel, domínio), a permissão efetiva é `read`. A única escrita que gera erro sem `write` é `propose_policy`. As escritas de factos não dependem de concessão.
-- **As concessões têm como chave o papel do agente.** As ferramentas de proposta assumem `general` quando o `agent_role` está em falta. Uma concessão escrita para outro papel não vincula esses agentes; uma concessão `general` vincula.
-
-## A pesquisa não é a mesma em todo o lado
-
-Há três coisas diferentes chamadas «pesquisa de memória» e não coincidem:
-
-| Onde                                       | O que faz                                                                                                 |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| A caixa de pesquisa do separador Factos    | Filtro de subcadeias sobre os factos já carregados no cliente                                             |
-| A operação RPC `memory_fact.search`        | Apenas pesquisa por palavras-chave FTS5 — um cliente leve não consegue enviar um embedding de consulta, por isso a pesquisa híbrida permanece interna ao anfitrião |
-| A ferramenta `search_memory` do lado do agente | `keyword`, `semantic` ou `hybrid` (o modo predefinido). O modo híbrido funde quatro vozes: lexical, semântica, temporal e de grafo |
-
-Por isso, um agente e a página Memória não irão ordenar a mesma consulta da mesma forma. Quando estiver a verificar o que um agente consegue realmente recuperar, pergunte ao agente.
-
-## Embeddings
-
-Os factos são convertidos em embeddings **no momento da escrita** e apenas quando o modelo de embeddings no dispositivo está instalado. Verifique o estado em **Definições → Servidor → Manutenção → Pesquisa semântica**. Instale o modelo antes de os agentes começarem a escrever memória se quiser recuperação semântica.
+A ordenação por significado precisa do modelo de embeddings no dispositivo. Instale-o em **Definições → Servidor → Manutenção → Pesquisa semântica** antes de os agentes começarem a escrever memória: os factos escritos antes nunca recebem embeddings.
 
 ## Guias relacionados
 
 - [Criar e configurar um agente](/pt-PT/manual/guias/criar-agente/)
-- [Usar o servidor MCP](/pt-PT/manual/guias/servidor-mcp/)
+- [Instalar e gerir skills](/pt-PT/manual/guias/gerir-skills/)
+- [Perseguir um objetivo](/pt-PT/manual/guias/perseguir-objetivo/)
 
 ## Conceitos relacionados
 

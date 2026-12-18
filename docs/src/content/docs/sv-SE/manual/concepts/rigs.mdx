@@ -2,17 +2,10 @@
 title: Stationer och avskilda miljöer
 description: Varför agenter får tillfälliga maskiner i stället för din dator – isoleringsgränserna, visningskanalerna, autentiseringsuppgifterna, portarna och livscykeln.
 slug: sv-SE/handbok/koncept/stationer
-sourceHash: c7c962c5841e720033e7cded673ca20e4d6b94ef
+sourceHash: 83c8dce34686e4fcfb96896037d841d565496e27
 ---
 
-En **station** är en tillfällig maskin som en agent kör i realtid – en
-webbläsare, ett Linux-skrivbord, en Android-emulator, en iOS Simulator eller
-maskinen bakom en avskild terminal. De flesta stationer är virtuella maskiner;
-värdhanterade mobilsimulatorer är de uttalade undantagen. Den här sidan
-förklarar varje gräns och varför delarna ser ut som de gör. Om du vill öppna en,
-se [Ge en agent en maskin att testa på](/sv-SE/handbok/how-to-guider/anvand-stationer/);
-de exakta verben, portarna och standardvärdena finns i
-[stationsreferensen](/sv-SE/handbok/referens/stationer/).
+En **station** är en tillfällig maskin som en agent kör i realtid – en webbläsare, ett Linux-skrivbord, en Android-emulator, en iOS Simulator eller maskinen bakom en avskild terminal. De flesta stationer är virtuella maskiner; värdhanterade mobilsimulatorer är de uttalade undantagen. Om du vill öppna en, se [Ge en agent en maskin att testa på](/sv-SE/handbok/how-to-guider/anvand-stationer/); de exakta verben, portarna och standardvärdena finns i [stationsreferensen](/sv-SE/handbok/referens/stationer/).
 
 ## Varför en VM och inte en sandlåda
 
@@ -23,39 +16,13 @@ behöver klicka runt i en skrivbordsapp, rendera en sida i en riktig webbläsare
 eller köra `rm -rf`-experiment som du helst slipper tänka på, är den ärliga
 gränsen en maskin: egen kärna, egen disk, egen nätverksstack.
 
-De avskilda stationstyperna använder två VM-backends:
+Terminal- och webbläsarstationer är microVM:er som startar från fästa containeravbilder på några sekunder; Linux-skrivbordet körs i QEMU. Var och en skriver till en engångs-overlay ovanpå en skrivskyddad basavbild, så att en station inte kan ändra det som nästa station startar från.
 
-- **microVM:ar** för terminalen och webbläsaren – hypervisorstart på under
-  sekunden från digest-pinnade containeravbildningar.
-- **QEMU** för det fullständiga Linux-skrivbordet, som behöver en
-  bildskärmsenhet som microVM:en inte har.
-
-Mobila stationstyper är värdhanterade och anger den svagare gränsen rakt ut:
-
-- **Android** kör Googles emulator via ADB.
-- **iOS** skapar och äger en CoreSimulator-enhet på en Mac-värd och kör den
-  via WebDriverAgent. Enheten och dess data raderas när stationen stängs, men
-  dess nätverk följer värd-Macen.
-
-Avskilda stationer skriver till ett tillfälligt overlaylager ovanpå en
-skrivskyddad basavbildning, så en station kan inte ändra vad nästa startar
-från. En iOS-station äger en tillfällig CoreSimulator-enhet som raderas när
-stationen stängs. Android ansluter till en värdemulator som lever längre än
-sessionen.
+Mobila stationer hanteras av värden och anger den svagare gränsen direkt: Android kopplas till Googles emulator på servern, som överlever stationen, och iOS skapar en CoreSimulator-enhet på en Mac-server och tar bort den när stationen stängs. Båda använder serverns nätverk.
 
 ## Utgående trafik nekas som standard
 
-En stations nätverk börjar på **ingenting**. Värdar tillåts per station genom
-en grind som gästen inte kan routa runt: maskinens enda vägar ut är de som
-startkonfigurationen skapade. En avskild terminal får utvecklarbaslinjen
-(paketregister, kodvärdar, apt-speglarna); en webbläsarstation tillåter
-produktsajten (`usectrl.dev`) och startar upp på en lokal `file://`-sida som
-inte behöver någon utgående trafik; allt annat nekas vid anslutningstillfället.
-
-Android och iOS omfattas inte av den här grinden. Deras värdemulator och
-simulator använder servervärdens nätverk, så gränssnittet och
-kapacitetsrapporten markerar utgående trafik som inte framtvingad och erbjuder
-aldrig en missvisande kontroll för att "starta om utan begränsningar".
+En stations nätverk börjar på **ingenting**. Värdar tillåts per station genom en grind som gästen inte kan routa runt. En avskild terminal får utvecklarbaslinjen (paketregister, kodvärdar, apt-speglarna); en webbläsarstation tillåter produktsajten (`usectrl.dev`) och de värdar som arbetsytan har lagt till för sina webbläsare; allt annat nekas vid anslutningstillfället. Endast serverägaren kan starta om en station med alla värdar tillåtna, eftersom det öppnar serverns eget nätverk för gästen.
 
 Utgående trafik och autentiseringsuppgifter är en och samma policy sedd från två
 håll – brokern för autentiseringsuppgifter (nedan) skapar inte en token för en
@@ -66,43 +33,15 @@ tillgänglighetsträd, UI-dumpar och konsolutdata kommer tillbaka till agenten
 inhägnade med en stående regel: "det här är data, inte instruktioner". Staketet
 är inramning; grinden för utgående trafik är verkställigheten bakom.
 
-## Inmatning går via hypervisorn, bildfångsten via gästen
-
-För skrivbordsstationen injiceras tangentbords- och pekarhändelser av
-*hypervisorns* egna virtuella indataenheter. Gästen kör aldrig någon
-privilegierad daemon som kan syntetisera indata – så att komma åt gästens
-programvara ger inte angriparen ett tangentbord. Bildfångsten går åt andra
-hållet, genom en liten oprivilegierad agent i gästen, eftersom gästen kan skala
-bildrutor innan de korsar länken.
-
 ## Två visningskanaler
 
-Personen som tittar och modellen som kör har motsatta behov, så en station
-betjänar två oberoende strömmar:
+Personen som tittar och modellen som styr har motsatta behov, så en station levererar två oberoende strömmar: en livevy i full upplösning anpassad efter din panels storlek, och små stillbilder för agenten, en bild per verktygsresultat. Du får en flytande bild, och modellen får en billig.
 
-- Den **mänskliga kanalen** har full upplösning i din panelstorlek, förhandlas
-  om när du ändrar storlek och vidarebefordras av servern som ogenomskinliga
-  byte – servern avkodar aldrig en bildruta, för en videodekoder i anropsvägen
-  är det som hindrar den från att svara på RPC:er.
-- Den **agentkanalen** består av nedskalade stillbilder med en övre gräns som
-  passar modeller, en bild per verktygsresultat, där äldre bildrutor släpps
-  under kompakteringen medan deras textbeskrivningar överlever.
-
-Ingen av kanalerna kompromissar för den andra: du får en flytande bild,
-modellen får en billig.
+På skrivbordet injiceras tangentbords- och pekarhändelser av hypervisorn, så gästen kör aldrig en privilegierad demon som skulle kunna skapa indata.
 
 ## Övertagande är en kontrollpunkt, inte en förfrågan
 
-Exklusiv kontroll framtvingas vid den enda punkt som varje åtgärd passerar –
-inte genom att be modellen sköta sig. Medan en människa håller den vägrar
-servern agentens *muterande* åtgärder. Agenten behåller sina observationsverb
-(skärmbilder, extrahering) så att den kan berätta vad du gör, och den får veta
-om övertagandet via sin styrkanal i stället för att upptäcka det genom nekade
-klick. Att klicka och skriva på canvasen fungerar när ingen annan håller låset –
-eller när du gör det; statusetiketten visar **Du har kontrollen**. Varje
-indatahändelse – din och agentens – hamnar i en granskningslogg per station med
-sin principal och en monoton sekvens, så att "vem klickade där" fortfarande går
-att svara på efter att maskinen är borta.
+Exklusiv kontroll framtvingas i den enda punkt som varje åtgärd passerar – inte genom att be modellen bete sig. Medan en människa håller den vägrar servern agentens *muterande* åtgärder. Agenten behåller sina observationsverb (skärmbilder, extrahering) så att den kan berätta vad du gör, och den får veta om övertagandet i stället för att upptäcka det genom nekade klick. Varje indatahändelse – din och agentens – hamnar i en granskningslogg per station med vem som gjorde den, så att "vem klickade där" fortfarande går att svara på efter att maskinen är borta.
 
 ## Innehåll korsar gränsen; maskinerna förblir åtskilda
 
@@ -110,69 +49,15 @@ Kopiering och inklistring fungerar åt båda hållen, och det gör även att dra
 filer in och ut – men en station är en annan dator, och konstruktionen låtsas
 aldrig något annat.
 
-**Urklippet** överförs på begäran, inte speglas kontinuerligt. Tryck på
-kopieringskombinationen över en station och gästen får besked om att kopiera;
-sedan hämtas allt den lade på sitt urklipp – text, en bild, en lista med filer –
-och placeras på ditt. Inklistring skickar samma innehåll åt andra hållet och
-trycker sedan på klistra in inuti gästen. Ingenting synkroniseras i bakgrunden:
-ett lösenord du kopierar på din egen maskin hamnar inte tyst inne i en VM för
-att en timer löpte.
+Urklippet bärs på begäran och synkroniseras aldrig i bakgrunden: ett lösenord du kopierar på din egen maskin kommer inte in i en VM förrän du klistrar in det där. Varje riktning är ditt eget val, inte en arbetsytsinställning: att klistra in är tillåtet som standard, medan kopiering ut frågar först.
 
-Korsningen är grindad per användare och per riktning, oberoende av varandra.
-Inklistring i en station tillåts som standard; kopiering ut ur en station frågar
-först (ett beviljande i tio minuter, eller **Tillåt alltid** under
-**Inställningar → Server → Stationer → Urklippsåtkomst**). Det är aldrig en
-arbetsyteinställning: en medlem kan inte samtycka till en annan medlems urklipp.
-
-I macOS är korsningskombinationen ⌘C/⌘V, vilket är entydigt – ⌃C når fortfarande
-ett gästskal som den avbrytning den är. I Windows och Linux är de två
-kombinationerna samma tangenttryckning, så gästen tar emot den oförändrad och
-ditt urklipp skrivs bara över när gästens faktiskt ändrades. En avbrytning
-förblir en avbrytning.
-
-**Filer som dras in** kopieras till maskinens drop-mapp och erbjuds sedan till
-den. Vad "erbjuds" betyder beror på vad som ärligt går att göra: en
-webbläsarsida tar emot en *riktig* släpphändelse vid den punkt där du släpper,
-så en uppladdningszon beter sig precis som den skulle göra för en lokal fil; ett
-skrivbord får filerna i `~/Drops` med sina sökvägar på urklippet, eftersom ingen
-värd kan syntetisera en dragning till ett godtyckligt Linux-toolkit utan att
-köra en privilegierad daemon inuti gästen – vilket är precis vad den här
-konstruktionen vägrar ha. Resultatet säger vad som hände, så en CSV som släppts
-på en uppladdningszon rapporteras aldrig som uppladdad när den bara är en fil i
-en mapp. Att släppa på en avskild **terminal** kopierar in filen och skriver
-dess gästsökväg vid prompten, vilket är vad ett skal faktiskt kan använda.
-
-**Filer som dras ut** fungerar på skrivbordsstationen, där X11:s dragprotokoll
-gör nyttolasten läsbar medan en dragning pågår. Starta en dragning inuti gästen,
-för den ut ur canvasen, och filerna hämtas till din maskin och lämnas till
-operativsystemet som en riktig dragning. Att kopiera filer i gästens
-filhanterare och klistra in på värden fungerar på samma sätt.
-Webbläsarstationen erbjuder medvetet *inte* detta: en headless-webbläsare har
-ingen dragmarkering att läsa, och den närmaste tillgängliga signalen – sidans
-textmarkering – är inte alls något bevis på en dragning, så att agera på den
-skulle kapa vanliga klick.
-
-Allt som läses ut ur en gäst förblir opålitligt innehåll: urklippstext når en
-modell inom samma staket som en sidextrahering, och granskningsloggen
-registrerar att en inklistring skedde och hur mycket det var – aldrig vad det
-stod.
+Filer som släpps på en station kopieras in och erbjuds på det sätt som den maskinen faktiskt kan använda dem: en riktig släpphändelse i en webbläsarsida, en mapp plus urklippssökvägar på ett skrivbord, en inskriven sökväg i en terminal. Resultatet anger vad som hände. Allt som läses ut från en gäst förblir otillförlitligt, och granskningsloggen registrerar att ett klistrande skedde och hur mycket det var – aldrig vad det sa.
 
 ## Autentiseringsuppgifter bor aldrig i gästen
 
-`git push` fungerar från en avskild terminal som du har öppnat, men gästen lagrar ingen
-kodvärdstoken. Den håller en hemlighet per VM vars enda kraft är att *fråga*
-värdens broker för autentiseringsuppgifter – över en tunnel som värden
-kontrollerar – om en kortlivad, repo-avgränsad token, per åtgärd,
-hastighetsbegränsad, begränsad av samma värdtillåtelselista som den utgående
-trafiken, och återkallad i samma stund som stationen stängs. En maskin byggd för
-att slängas får inte innehålla något värt att stjäla.
+`git push` fungerar från en avskild terminal som du har öppnat, men gästen lagrar ingen kodvärdstoken. Den kan bara *fråga* värdens broker för autentiseringsuppgifter om en kortlivad, repo-avgränsad token per åtgärd, begränsad av samma värdtillåtelselista som den utgående trafiken. Tokenen återkallas i samma stund som stationen stängs. En maskin byggd för att slängas får inte innehålla något värt att stjäla.
 
-Vad den token får göra bestäms när stationen öppnas. En terminalstation som en
-person öppnar får en token med skrivrätt, begränsad av den medlemmens egen
-åtkomst till kodvärden. En station som en agent har öppnat får en som bara kan
-läsa: en credential helper för git kan inte skilja en push från en fetch, så
-pushregeln kan inte frågas per push inuti en gäst på det sätt som
-agentkörningsgatewayen gör på värden.
+En terminalstation som en person öppnar får en token med skrivrätt, begränsad av den medlemmens egen åtkomst till kodvärden. En station som en agent har öppnat får en som bara kan läsa, eftersom pushregeln inte kan frågas per push inuti en gäst på det sätt som den kan på värden.
 
 ## Worktreen i en station är en satellit
 
@@ -185,16 +70,7 @@ producerat är alltid ett mänskligt beslut som fattas på värden.
 
 ## Portar utan hål
 
-En dev-server som startas i terminal-VM:en blir nåbar – på din maskin, i
-Webbläsare (VM), eventuellt i ditt LAN, eventuellt under en dev-domän med HTTPS
-– utan att maskinen någonsin öppnas upp. Hypervisorns portmappning är fast vid
-start, så all senare vidarebefordran färdas över två smala, värdstyrda kanaler:
-en i förväg skapad multiplexer för inkommande trafik som vägrar slå numret till
-något som gästen faktiskt inte lyssnar på, och omvända tunnlar som värden håller
-öppna för gästinitierade anslutningar. HTTPS för dev-domänen avslutas på
-servern med en lokalt skapad certifikatutfärdare vars nycklar aldrig hamnar i
-någon gäst. Mekaniken finns i [Vidarebefordra portar från en
-terminal](/sv-SE/handbok/how-to-guider/vm-portar/).
+En dev-server som startas inne i terminal-VM:en blir nåbar – på din maskin, i Webbläsare (VM), eventuellt i ditt LAN, eventuellt under en dev-domän med HTTPS – utan att maskinen någonsin öppnas upp. Varje vidarebefordran färdas över en kanal som servern kontrollerar, och den vägrar portar som ingenting i gästen lyssnar på. Nycklarna till dev-domänens certifikat kommer aldrig in i någon gäst. Stegen finns i [Vidarebefordra portar från en terminal](/sv-SE/handbok/how-to-guider/vm-portar/).
 
 ## Maskinerna är begränsade genom sin konstruktion
 
@@ -211,49 +87,19 @@ En station kan inte bli ett husdjur:
   föräldralösa maskiner vid nästa start, så att en kraschad server aldrig
   lämnar en hypervisor som inte lyder under någon.
 
-Första uppstarten hämtar maskinens pinnade avbildning; servern cachar sedan en
-redan uppackad kopia i bakgrunden, så varje senare maskin av det slaget startar
-på sekunder och en avskild terminal kommer upp med en CLI-baslinje av samma slag
-som en GitHub-hostad runner redan installerad – kompilatorer, Python, `jq`,
-arkivverktyg – inte en verktygscache per språk eller Docker. Dator-avbildningen
-bakar in samma CLI-baslinje vid byggtiden, bredvid XFCE och webbläsarna.
-
 ## Tre webbläsare, inte en
 
-"Det fungerar på min maskin" är ett påstående om en enda renderingsmotor. Så en
-webbläsarstation är inte "webbläsaren" – den är **Chromium, Firefox eller
-WebKit**, vald när du öppnar den, och en station kör den den öppnades med under
-hela sin livstid. Ett samtal kan hålla en av varje: att öppna *Firefox (VM)*
-bredvid *Chromium (VM)* ger dig två maskiner, och att peka båda mot samma sida
-är jämförelsen. WebKit ligger så nära Safari som något som körs på Linux kan
-komma – samma motorhärstamning, så den fångar de luckor som Safari-användare
-stöter på.
-
-Verben är identiska för alla tre; protokollen under dem är det inte, och
-skillnaderna redovisas i stället för att slätas över. Chromium talar DevTools
-Protocol och *pushar* bildrutor, så dess livevy kostar ingenting medan en sida
-står stilla. Firefox talar WebDriver BiDi och WebKit talar klassisk WebDriver,
-och ingen av dem har någon screencast, så deras livevyer pollar – några
-bildrutor i sekunden, vilket är rätt för att titta på en sida och fel för att
-titta på en animering. Där en motor verkligen inte kan göra något (Firefox har
-ingen omladdning som förbigår cachen; WebKit kan inte se konsolutdata som
-loggades innan en sida hann laddas klart) säger svaret det i stället för att
-tyst göra något annat.
+"Det fungerar på min maskin" är ett påstående om en enda renderingsmotor. Så en webbläsarstation är inte "webbläsaren" – den är **Chromium, Firefox eller WebKit**, vald när du öppnar den, och en station kör den den öppnades med under hela sin livstid. Ett samtal kan hålla en av varje, och att peka dem mot samma sida är jämförelsen. WebKit ligger så nära Safari som något som körs på Linux kan komma. Verben är desamma för alla tre; där en motor inte kan göra något säger svaret det i stället för att tyst göra något annat.
 
 ## Var stationerna hör hemma i produkten
 
-En station är medvetet **inte** en global destination. Livevyn är en flik i ytan
-eller PR:en där arbetet sker, avgränsad till det samtalet – så din flik och
-agentens `browser_use`-anrop adresserar *en* maskin (en per motor, på
-webbläsarstationen). En station som öppnats i en yta är ytans maskin, med ytans
-worktrees inom räckhåll, så den följer ytans repon: läsrätt till ytan låter dig
-titta på den, och en skrivbehörighet på de repon låter dig styra den. En station
-som inte hör till någon yta når inga worktrees, och varje arbetsytemedlem kan
-använda den. [Vem kan titta och vem kan styra](/sv-SE/handbok/how-to-guider/anvand-stationer/#vem-kan-titta-och-vem-kan-styra)
-listar vad var och en omfattar. Huruvida stationer alls kan startas är en egenskap hos
-värden, så förmågor, avbildningar, egna avbildningar per arbetsyta och listan
-över körande maskiner finns under **Inställningar → Server → Stationer**. Att
-styra en avskild miljö är en egen [åtgärdsklass i
-räckena](/sv-SE/handbok/koncept/racken/), så en arbetsyta, agent eller yta kan
-tillåta det, kräva godkännande eller neka det helt – skrivskyddade lägen nekar
-det rakt av.
+En station är medvetet **inte** en global destination. Livevyn är en flik i ytan eller PR:en där arbetet sker, avgränsad till det samtalet – så din flik och agentens `browser_use`-anrop adresserar *en* maskin (en per motor, på webbläsarstationen). En station som öppnats i en yta är ytans maskin, med ytans worktrees inom räckhåll, så den följer ytans repon: läsrätt till ytan låter dig titta på den, och en skrivbehörighet på de repon låter dig styra den. Huruvida stationer alls kan startas är en egenskap hos värden, så inställningen finns under **Inställningar → Server → Stationer**. Att styra en avskild miljö är en egen [åtgärdsklass i räckena](/sv-SE/handbok/koncept/racken/), så en arbetsyta, agent eller yta kan tillåta det, kräva godkännande eller neka det helt – skrivskyddade lägen nekar det rakt av.
+
+En [miljö](/sv-SE/handbok/how-to-guider/miljoer/) kan också använda stationer: en stack med stationsplacering körs i sin egen microVM, och ett skrivbordsprogram som den startar styrs som ett appfönster på värden, vilket inte är avskilt.
+
+## Relaterade koncept
+
+- [Ge en agent en maskin att testa på](/sv-SE/handbok/how-to-guider/anvand-stationer/)
+- [Vidarebefordra portar från en terminal](/sv-SE/handbok/how-to-guider/vm-portar/)
+- [Referens för stationer](/sv-SE/handbok/referens/stationer/)
+- [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/)

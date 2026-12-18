@@ -17,6 +17,7 @@ import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
 import 'package:control_center/router/app_router.dart';
 import 'package:control_center/router/routes.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -186,6 +187,67 @@ void main() {
           ?.tooltip,
       'More actions',
     );
+  });
+
+  testWidgets('a right-click on the breadcrumb opens the same menu at the '
+      'pointer', (tester) async {
+    await _pump(
+      tester,
+      location: pullRequestDetailRoute('ws1', 'acme/alpha', 7),
+    );
+    final at = tester.getCenter(find.text('Ship the suite'));
+    await tester.tapAt(at, buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Open on GitHub'), findsOneWidget);
+    expect(find.text('Ask AI'), findsOneWidget);
+    final first = tester.getRect(find.text('Open on GitHub'));
+    expect(first.left, greaterThanOrEqualTo(at.dx));
+    expect(first.left - at.dx, lessThan(48));
+    expect(first.top, greaterThanOrEqualTo(at.dy));
+
+    // A panel row opens too: the pointer menu is the button's own menu.
+    await tester.tap(find.text('Remind me'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('Open on GitHub'), findsNothing);
+
+    // The button still hangs it under itself afterwards.
+    await tester.tap(_menuButton);
+    await tester.pumpAndSettle();
+    final button = tester.getRect(_menuButton);
+    final row = tester.getRect(find.text('Open on GitHub'));
+    expect(row.top, greaterThan(button.bottom));
+    expect(row.left, greaterThan(first.left));
+  });
+
+  testWidgets('in RTL the right-click menu opens toward the left of the '
+      'pointer', (tester) async {
+    await _pump(
+      tester,
+      location: pullRequestDetailRoute('ws1', 'acme/alpha', 7),
+      direction: TextDirection.rtl,
+    );
+    final at = tester.getCenter(find.text('Ship the suite'));
+    await tester.tapAt(at, buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    final first = tester.getRect(find.text('Open on GitHub'));
+    expect(first.right, lessThanOrEqualTo(at.dx));
+    expect(at.dx - first.right, lessThan(48));
+  });
+
+  testWidgets('a right-click on a parent crumb opens nothing', (tester) async {
+    await _pump(
+      tester,
+      location: pullRequestDetailRoute('ws1', 'acme/alpha', 7),
+    );
+    await tester.tap(find.text('acme/alpha'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Open on GitHub'), findsNothing);
   });
 
   testWidgets('keys: the forward arrow opens a submenu (mirrored in RTL), '

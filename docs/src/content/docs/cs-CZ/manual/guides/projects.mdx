@@ -2,7 +2,7 @@
 title: Organizujte práci v projektech
 description: Seskup tickety do projektů z postranního panelu, sleduj postup a hotový projekt archivuj.
 slug: cs-CZ/prirucka/navody/projekty
-sourceHash: 394b9c3be7489ad1a8ad1dd2d5d1156952e7e7d0
+sourceHash: 126dec989df9b961be7f4f9fe3112b75c1e707ec
 ---
 
 Projekt je seskupení ticketů v jednom pracovním prostoru ke společnému cíli.
@@ -31,13 +31,7 @@ Projekt je pole jednoho ticketu a nastavíš ho na jednom ze dvou míst:
 Výběr v liště vlastností nabízí i **Nový projekt**, takže ticket zařadíš do
 projektu, který založíš rovnou na místě. **Žádný projekt** pole vymaže.
 
-Ticket patří nejvýš do jednoho projektu.
-
-:::note[Projekt není hromadná akce]
-Plovoucí lišta, která se objeví při výběru víc ticketů, pokrývá stav,
-prioritu, přiřazeného, štítky a smazání. Chip projektu na ní není, takže víc
-ticketů zařadíš po jednom.
-:::
+Lišta pro více vybraných ticketů nemá žádnou akci pro projekt, takže je zařazuj po jednom.
 
 Můžeš začít i od projektu: **Nový ticket** na přehledu projektu ticket založí
 a rovnou ho tam zařadí.
@@ -47,26 +41,11 @@ a rovnou ho tam zařadí.
 Projekt otevři z řádku v postranním panelu, nebo jdi na
 `/workspaces/<workspace-id>/projects/<project-id>`.
 
-Přehled ukáže značku a název projektu, odznak stavu, popis a pruh postupu
-s počtem hotových z celku. Pod tím jsou tickety projektu seskupené podle
-stavu.
-
-Nic dalšího se tu nesčítá. Rozpad podle přiřazeného ani rozložení priorit tu
-není. To si vyfiltruješ v hlavním seznamu ticketů.
+Přehled ukazuje lištu postupu s počtem hotových z celku a tickety projektu seskupené podle stavu. Rozpady podle přiřazené osoby nebo priority najdeš tak, že filtruješ hlavní seznam ticketů.
 
 ## Změň stav projektu
 
-Projekt má tři stavy:
-
-| Stav            | Význam                  |
-| --------------- | ----------------------- |
-| **Aktivní**     | Práce probíhá           |
-| **Dokončeno**   | Veškerá práce je hotová |
-| **Archivováno** | Jen pro historii        |
-
-V záhlaví projektu otevři nabídku **⋯**. Nabízí **Upravit projekt**,
-**Označit jako dokončené** / **Označit jako aktivní**, **Archivovat** /
-**Obnovit** a **Smazat projekt**.
+V záhlaví projektu použij nabídku **⋯** a vyber **Označit jako dokončené** / **Označit jako aktivní**, **Archivovat** / **Obnovit**, **Upravit projekt** nebo **Smazat projekt**. Smazání projektu jeho tickety zachová a z projektu je vyjme.
 
 Archivace schová projekt ze seznamu v postranním panelu i z výběrů na
 ticketu. Jde to vrátit: **Obnovit** projekt znovu nastaví jako aktivní.
@@ -74,16 +53,9 @@ Dokud je archivovaný, dostaneš se k němu jen přes URL.
 
 ## Projekty založené za tebe
 
-Schválení orchestace založí projekt a zařadí pod něj nadřazený ticket, vedle
-toho, co jsi zařadil ručně. Vygenerované položky práce jsou kroky pipeline,
-ne řádky ticketů, takže se na nástěnce projektu neobjeví. To je jediná
-automatická cesta: žádný uzel pipeline tickety nezakládá, takže pipeline
-projekt naplnit neumí. Viz
-[Spusťte orchestaci](/cs-CZ/prirucka/navody/spusteni-orchestrace/).
+Schválení orchestrace založí projekt a zařadí pod něj nadřazený ticket. Jeho vygenerované položky práce jsou kroky pipeline, ne tickety, takže se na nástěnce projektu neobjeví. Viz [Spusťte orchestraci](/cs-CZ/prirucka/navody/spusteni-orchestrace/).
 
-:::note[Projekty jsou plocha operátora]
-Projekty v aplikaci zakládáš, prohlížíš, upravuješ a mažeš. Agenti nástroje
-na projekty nemají.
+Agenti nemají nástroje pro projekty; projekty spravuješ v aplikaci.
 
 ## Související návody
 

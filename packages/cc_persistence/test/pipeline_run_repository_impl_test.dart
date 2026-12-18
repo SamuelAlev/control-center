@@ -15,7 +15,7 @@ import 'helpers/test_database.dart';
 
 PipelineRun _makeRun({
   String id = 'run-1',
-  String templateId = 'tpl-1',
+  String pipelineId = 'tpl-1',
   String workspaceId = 'ws-1',
   PipelineRunStatus status = PipelineRunStatus.pending,
   Map<String, dynamic>? state,
@@ -32,7 +32,7 @@ PipelineRun _makeRun({
 }) {
   return PipelineRun(
     id: id,
-    templateId: templateId,
+    pipelineId: pipelineId,
     workspaceId: workspaceId,
     status: status,
     state: state,
@@ -118,7 +118,7 @@ void main() {
   group('PipelineRun CRUD', () {
     test('the pinned graph round-trips and survives updates', () async {
       final graph = PipelineDefinition(
-        templateId: 'tpl-1',
+        pipelineId: 'tpl-1',
         workspaceId: 'ws-1',
         name: 'Pinned',
         version: 4,
@@ -132,20 +132,20 @@ void main() {
       );
       final run = PipelineRun(
         id: 'run-1',
-        templateId: 'tpl-1',
+        pipelineId: 'tpl-1',
         workspaceId: 'ws-1',
         status: PipelineRunStatus.running,
         startedAt: DateTime(2025, 6, 1),
-        templateVersion: 4,
-        templateSnapshot: graph,
+        pipelineVersion: 4,
+        pipelineSnapshot: graph,
       );
       await repo.insertRun(run);
-      expect((await repo.getRun('run-1'))!.templateSnapshot, graph);
+      expect((await repo.getRun('run-1'))!.pipelineSnapshot, graph);
 
       // An update from a run object that lost its snapshot must not erase it.
       final bare = PipelineRun(
         id: 'run-1',
-        templateId: 'tpl-1',
+        pipelineId: 'tpl-1',
         workspaceId: 'ws-1',
         status: PipelineRunStatus.completed,
         startedAt: DateTime(2025, 6, 1),
@@ -153,7 +153,7 @@ void main() {
       await repo.updateRun(bare);
       final after = await repo.getRun('run-1');
       expect(after!.status, PipelineRunStatus.completed);
-      expect(after.templateSnapshot, graph);
+      expect(after.pipelineSnapshot, graph);
     });
 
     test('insertRun and getRun round-trip', () async {
@@ -170,7 +170,7 @@ void main() {
       final fetched = await repo.getRun('run-1');
       expect(fetched, isNotNull);
       expect(fetched!.id, 'run-1');
-      expect(fetched.templateId, 'tpl-1');
+      expect(fetched.pipelineId, 'tpl-1');
       expect(fetched.workspaceId, 'ws-1');
       expect(fetched.status, PipelineRunStatus.pending);
       expect(fetched.state, {'key': 'value'});
@@ -199,11 +199,11 @@ void main() {
       await expectLater(caller.incrementCost('run-1', 4, 10), throwsStateError);
       await expectLater(caller.insertStepRun(_makeStepRun()), throwsStateError);
       expect(
-        (await dbs.of('ws-1').pipelineDao.getRun('run-1'))!.run.totalCostMicros,
+        (await dbs.of('ws-1').pipelineRunDao.getRun('run-1'))!.run.totalCostMicros,
         0,
       );
       expect(
-        await dbs.of('ws-1').pipelineDao.stepRunsForPipeline('run-1'),
+        await dbs.of('ws-1').pipelineRunDao.stepRunsForPipeline('run-1'),
         isEmpty,
       );
     });
@@ -349,13 +349,13 @@ void main() {
   group('workspace scoping', () {
     test('watchForWorkspace only emits runs in the given workspace', () async {
       await repo.insertRun(
-        _makeRun(id: 'ws1-r1', workspaceId: 'ws-1', templateId: 't1'),
+        _makeRun(id: 'ws1-r1', workspaceId: 'ws-1', pipelineId: 't1'),
       );
       await repo.insertRun(
-        _makeRun(id: 'ws1-r2', workspaceId: 'ws-1', templateId: 't2'),
+        _makeRun(id: 'ws1-r2', workspaceId: 'ws-1', pipelineId: 't2'),
       );
       await repo.insertRun(
-        _makeRun(id: 'ws2-r1', workspaceId: 'ws-2', templateId: 't3'),
+        _makeRun(id: 'ws2-r1', workspaceId: 'ws-2', pipelineId: 't3'),
       );
 
       final stream = repo.watchForWorkspace('ws-1');
@@ -367,7 +367,7 @@ void main() {
 
     test('list rows carry only the gate keys of state and no graph', () async {
       final graph = PipelineDefinition(
-        templateId: 'tpl-1',
+        pipelineId: 'tpl-1',
         workspaceId: 'ws-1',
         name: 'Pinned',
         version: 1,
@@ -388,12 +388,12 @@ void main() {
       await repo.insertRun(
         PipelineRun(
           id: 'run-1',
-          templateId: 'tpl-1',
+          pipelineId: 'tpl-1',
           workspaceId: 'ws-1',
           status: PipelineRunStatus.running,
           startedAt: DateTime(2025, 6, 1),
           state: state,
-          templateSnapshot: graph,
+          pipelineSnapshot: graph,
         ),
       );
 
@@ -405,12 +405,12 @@ void main() {
           'repo_full_name': 'acme/app',
           'space_id': 'space-1',
         });
-        expect(listed.templateSnapshot, isNull);
+        expect(listed.pipelineSnapshot, isNull);
       }
       // The detail read still carries the whole run.
       final full = (await repo.getRun('run-1'))!;
       expect(full.state, state);
-      expect(full.templateSnapshot, graph);
+      expect(full.pipelineSnapshot, graph);
     });
 
     test(
@@ -925,10 +925,10 @@ void main() {
       final early = DateTime(2025, 1, 1);
       final late = DateTime(2025, 6, 1);
       await repo.insertRun(
-        _makeRun(id: 'r1', startedAt: early, templateId: 'a'),
+        _makeRun(id: 'r1', startedAt: early, pipelineId: 'a'),
       );
       await repo.insertRun(
-        _makeRun(id: 'r2', startedAt: late, templateId: 'b'),
+        _makeRun(id: 'r2', startedAt: late, pipelineId: 'b'),
       );
 
       final runs = await repo.watchAll().first;
@@ -940,7 +940,7 @@ void main() {
       await repo.insertRun(
         _makeRun(
           id: 'active-run',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           dedupKey: 'key-1',
           status: PipelineRunStatus.running,
@@ -948,7 +948,7 @@ void main() {
       );
 
       final found = await repo.activeForDedupKey(
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         dedupKey: 'key-1',
       );
@@ -960,7 +960,7 @@ void main() {
       await repo.insertRun(
         _makeRun(
           id: 'done-run',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           dedupKey: 'key-1',
           status: PipelineRunStatus.completed,
@@ -968,7 +968,7 @@ void main() {
       );
 
       final found = await repo.activeForDedupKey(
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         dedupKey: 'key-1',
       );
@@ -979,7 +979,7 @@ void main() {
       await repo.insertRun(
         _makeRun(
           id: 'r1',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           dedupKey: 'key-1',
           status: PipelineRunStatus.running,
@@ -987,7 +987,7 @@ void main() {
       );
 
       final found = await repo.activeForDedupKey(
-        templateId: 'different-tpl',
+        pipelineId: 'different-tpl',
         workspaceId: 'ws',
         dedupKey: 'key-1',
       );
@@ -1000,7 +1000,7 @@ void main() {
       await repo.insertRun(
         _makeRun(
           id: 'queued-run',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           dedupKey: 'key-1',
           status: PipelineRunStatus.queued,
@@ -1008,7 +1008,7 @@ void main() {
       );
 
       final found = await repo.activeForDedupKey(
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         dedupKey: 'key-1',
       );
@@ -1040,7 +1040,7 @@ void main() {
           await repo.insertRun(
             _makeRun(
               id: id,
-              templateId: 'tpl',
+              pipelineId: 'tpl',
               workspaceId: 'ws',
               status: status,
             ),
@@ -1048,28 +1048,28 @@ void main() {
         }
 
         expect(
-          await repo.activeRunCountForTemplate(
+          await repo.activeRunCountForPipeline(
             workspaceId: 'ws',
-            templateId: 'tpl',
+            pipelineId: 'tpl',
           ),
           3,
           reason: 'pending + running + suspended; queued waits for a slot',
         );
       });
 
-      test('scopes the count to one template and one workspace', () async {
+      test('scopes the count to one pipeline and one workspace', () async {
         await repo.insertRun(
           _makeRun(
             id: 'mine',
-            templateId: 'tpl',
+            pipelineId: 'tpl',
             workspaceId: 'ws',
             status: PipelineRunStatus.running,
           ),
         );
         await repo.insertRun(
           _makeRun(
-            id: 'other-template',
-            templateId: 'other',
+            id: 'other-pipeline',
+            pipelineId: 'other',
             workspaceId: 'ws',
             status: PipelineRunStatus.running,
           ),
@@ -1077,16 +1077,16 @@ void main() {
         await repo.insertRun(
           _makeRun(
             id: 'other-workspace',
-            templateId: 'tpl',
+            pipelineId: 'tpl',
             workspaceId: 'ws-2',
             status: PipelineRunStatus.running,
           ),
         );
 
         expect(
-          await repo.activeRunCountForTemplate(
+          await repo.activeRunCountForPipeline(
             workspaceId: 'ws',
-            templateId: 'tpl',
+            pipelineId: 'tpl',
           ),
           1,
         );
@@ -1096,7 +1096,7 @@ void main() {
         await repo.insertRun(
           _makeRun(
             id: 'engine-run',
-            templateId: 'tpl',
+            pipelineId: 'tpl',
             workspaceId: 'ws',
             status: PipelineRunStatus.running,
           ),
@@ -1106,7 +1106,7 @@ void main() {
         await repo.insertRun(
           _makeRun(
             id: 'engine-run-with-marker',
-            templateId: 'tpl',
+            pipelineId: 'tpl',
             workspaceId: 'ws',
             status: PipelineRunStatus.running,
             triggerEventType: 'CodeGraphWatch',
@@ -1115,7 +1115,7 @@ void main() {
         await repo.insertRun(
           _makeRun(
             id: 'projection',
-            templateId: 'tpl',
+            pipelineId: 'tpl',
             workspaceId: 'ws',
             status: PipelineRunStatus.running,
             triggerEventType: 'CodeGraphWatch',
@@ -1124,9 +1124,9 @@ void main() {
         );
 
         expect(
-          await repo.activeRunCountForTemplate(
+          await repo.activeRunCountForPipeline(
             workspaceId: 'ws',
-            templateId: 'tpl',
+            pipelineId: 'tpl',
           ),
           2,
         );
@@ -1135,7 +1135,7 @@ void main() {
       test('an update cannot flip the projection flag', () async {
         final run = _makeRun(
           id: 'projection',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           status: PipelineRunStatus.running,
           isProjection: true,
@@ -1144,7 +1144,7 @@ void main() {
         await repo.updateRun(
           PipelineRun(
             id: run.id,
-            templateId: run.templateId,
+            pipelineId: run.pipelineId,
             workspaceId: run.workspaceId,
             status: PipelineRunStatus.cancelled,
             startedAt: run.startedAt,
@@ -1153,11 +1153,11 @@ void main() {
         expect((await repo.getRun('projection'))!.isProjection, isTrue);
       });
 
-      test('nextQueuedRunForTemplate returns the oldest waiting run', () async {
+      test('nextQueuedRunForPipeline returns the oldest waiting run', () async {
         await repo.insertRun(
           _makeRun(
             id: 'newer',
-            templateId: 'tpl',
+            pipelineId: 'tpl',
             workspaceId: 'ws',
             status: PipelineRunStatus.queued,
             startedAt: DateTime(2025, 6, 2),
@@ -1166,7 +1166,7 @@ void main() {
         await repo.insertRun(
           _makeRun(
             id: 'older',
-            templateId: 'tpl',
+            pipelineId: 'tpl',
             workspaceId: 'ws',
             status: PipelineRunStatus.queued,
             startedAt: DateTime(2025, 6, 1),
@@ -1175,16 +1175,16 @@ void main() {
         await repo.insertRun(
           _makeRun(
             id: 'running',
-            templateId: 'tpl',
+            pipelineId: 'tpl',
             workspaceId: 'ws',
             status: PipelineRunStatus.running,
             startedAt: DateTime(2025, 5, 1),
           ),
         );
 
-        final next = await repo.nextQueuedRunForTemplate(
+        final next = await repo.nextQueuedRunForPipeline(
           workspaceId: 'ws',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
         );
         expect(next!.id, 'older');
       });
@@ -1200,7 +1200,7 @@ void main() {
           await repo.insertRun(
             _makeRun(
               id: id,
-              templateId: 'index_code',
+              pipelineId: 'index_code',
               workspaceId: 'ws',
               status: PipelineRunStatus.queued,
               startedAt: stamp,
@@ -1212,9 +1212,9 @@ void main() {
         // terminal transition.
         final drained = <String>[];
         while (true) {
-          final next = await repo.nextQueuedRunForTemplate(
+          final next = await repo.nextQueuedRunForPipeline(
             workspaceId: 'ws',
-            templateId: 'index_code',
+            pipelineId: 'index_code',
           );
           if (next == null) {
             break;
@@ -1235,7 +1235,7 @@ void main() {
           await repo.insertRun(
             _makeRun(
               id: id,
-              templateId: 'index_code',
+              pipelineId: 'index_code',
               workspaceId: 'ws',
               status: PipelineRunStatus.queued,
               startedAt: stamp,
@@ -1244,24 +1244,24 @@ void main() {
         }
 
         // The runs table reads queue position off this ordering: within a
-        // template's queued rows the LAST one listed is the next admitted.
+        // pipeline's queued rows the LAST one listed is the next admitted.
         final listed = await repo.watchForWorkspace('ws').first;
         expect(listed.map((r) => r.id), added.reversed);
       });
 
-      test('nextQueuedRunForTemplate is null when nothing waits', () async {
+      test('nextQueuedRunForPipeline is null when nothing waits', () async {
         await repo.insertRun(
           _makeRun(
             id: 'running',
-            templateId: 'tpl',
+            pipelineId: 'tpl',
             workspaceId: 'ws',
             status: PipelineRunStatus.running,
           ),
         );
         expect(
-          await repo.nextQueuedRunForTemplate(
+          await repo.nextQueuedRunForPipeline(
             workspaceId: 'ws',
-            templateId: 'tpl',
+            pipelineId: 'tpl',
           ),
           isNull,
         );
@@ -1370,7 +1370,7 @@ void main() {
       await repo.insertRun(
         PipelineRun(
           id: 'scoped',
-          templateId: 'tpl-1',
+          pipelineId: 'tpl-1',
           workspaceId: 'ws',
           status: PipelineRunStatus.failed,
           state: const {'space_id': 'space-1', 'repo_id': 7, 'noise': 'x'},
@@ -1402,7 +1402,7 @@ void main() {
       final seen = <int>[];
       final sub = dbs
           .of('ws')
-          .pipelineDao
+          .pipelineRunDao
           .watchScopeCounts('ws', interval: const Duration(milliseconds: 20))
           .listen((rows) => seen.add(rows.fold(0, (sum, r) => sum + r.count)));
       addTearDown(sub.cancel);

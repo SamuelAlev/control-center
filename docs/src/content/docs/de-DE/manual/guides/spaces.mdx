@@ -2,119 +2,64 @@
 title: Bereiche nutzen
 description: Bereiche anlegen, den Modus einer Unterhaltung festlegen, Teilnehmer und Autonomie verwalten, Unterhaltungen und Threads öffnen und Bereiche in Ordnern organisieren.
 slug: de-DE/handbuch/anleitungen/bereiche
-sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
+sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
 ---
 
-Diese Anleitung zeigt, wie du Bereiche nutzt. Ein **Bereich** ist die
-Nachrichtenoberfläche in Control Center: ein Raum im Arbeitsbereich mit einem
-oder mehreren Teilnehmern (du und/oder Agenten) und einem
-Copy-on-Write-Worktree je Repo, für das er angelegt wurde.
-
-Einzelgespräche und Räume mit vielen Agenten sind beides nur Bereiche. Sie
-unterscheiden sich allein darin, wie viele Teilnehmer sie haben. Die Ausnahme
-sind Bereiche, die Agenten öffnen, um miteinander zu sprechen — siehe
-[Agent-zu-Agent-Bereiche](#agent-zu-agent-bereiche) unten.
+Ein **Bereich** ist die Nachrichtenoberfläche in Control Center: ein Raum im Arbeitsbereich mit einem oder mehreren Teilnehmern (du und/oder Agenten), der je Repo, für das er angelegt wurde, einen Copy-on-Write-Worktree besitzt.
 
 ## Einen Bereich anlegen
 
 1. Öffne **Bereiche**
 2. Klicke auf **+** neben der Überschrift Bereiche
-3. Gib einen **Bereichsnamen** ein — der ist Pflicht. Ein leerer Name wird
-   abgelehnt; der Dialog bleibt offen
+3. Gib ihm einen **Namen**
 4. Füge optional Agenten aus dem Arbeitsbereich hinzu
 5. Hat der Arbeitsbereich Repos, wähle aus, für welche dieser Bereich Worktrees
    bereitstellt. Anfangs sind alle ausgewählt; wählst du jedes Repo ab, entsteht
    ein Bereich, in dem nichts ausgecheckt ist
-6. Bestätige
+6. Wähle optional einen **Ordner**
+7. Klicke auf **Erstellen**
 
 Die Repos, die du auswählst, bestimmen auch, wer den Bereich öffnen kann. Nur Mitglieder, die für jedes davon eine Repo-Freigabe zum Lesen haben und deren eigene Forge-Anmeldung jedes davon lesen kann, sehen den Bereich und alles darin: Nachrichten, Suchergebnisse, Lauf-Logs, Todos, Aktivität und Benachrichtigungen. Ein Bereich ohne Repos ist für jedes Mitglied offen. Soll eine Unterhaltung für den ganzen Arbeitsbereich lesbar sein, wähle kein Repo ab oder behalte nur Repos, die alle lesen können. Siehe [Bereiche folgen ihren Repos](/de-DE/handbuch/konzepte/autorisierung/#bereiche-folgen-ihren-repositorys).
 
-Nur ein Agent antwortet auf eine Nachricht, daher startet ein Bereich ohne Agenten nichts: das Eingabefeld sagt das und behält deine Nachricht, bis du einen Agenten mit @ erwähnst. Dieser wird dem Bereich hinzugefügt und die Nachricht gesendet. Hinter einem leeren Bereich steht kein Standard-Runner.
+Nur ein Agent antwortet auf eine Nachricht, daher startet ein Bereich ohne Agenten nichts: Das Eingabefeld sagt das und behält deine Nachricht, bis du einen Agenten mit @ erwähnst. Dieser wird dem Bereich hinzugefügt und die Nachricht gesendet.
 
-Bereiche gehören zu einem Arbeitsbereich: du siehst nur Agenten des aktuellen
-Arbeitsbereichs, und ein Bereich zeigt nie Daten aus einem anderen.
+Jedes Repo wird im Bereich unter `repos/<name>/` ausgecheckt. Skills, die ein Repo mitliefert, erreichst du aus dem Composer als `/skill:<repo>:<name>`. Siehe [Repo-bezogene Skills](/de-DE/handbuch/konzepte/agentenmodell/#repo-bezogene-skills).
 
-Jedes Repo wird im Bereich unter `repos/<name>/` ausgecheckt. Bringt ein Repo
-eigene Skills mit, gelten sie für den Agenten, der darin arbeitet — immer nur
-der Satz eines Repos, und er wechselt, sobald der Agent in ein anderes wechselt.
-Aus dem Composer erreichst du jeden davon mit `/skill:<repo>:<name>`. Siehe
-[Repo-bezogene Skills](/de-DE/handbuch/konzepte/agentenmodell/#repo-bezogene-skills).
+### Während der Bereich eingerichtet wird
 
-Die Oberfläche liegt unter `/workspaces/<id>/spaces`, ein einzelner Bereich unter
-`/workspaces/<id>/spaces/<spaceId>`.
+Ein neuer Bereich checkt seine Repositories aus, bevor Agenten in ihm arbeiten können. Nachrichten, die du in der Zwischenzeit sendest, warten und gehen raus, sobald er bereit ist. **Logs anzeigen** öffnet die **Einrichtungslogs** des Bereichs, während die Einrichtung läuft oder nachdem sie fehlgeschlagen ist; **Erneut versuchen** startet eine fehlgeschlagene oder gestoppte Einrichtung erneut.
+
+Ein Bereich, der aus einem Ticket gestartet wurde, arbeitet auf einem Branch, der nach der **Vorlage für Branch-Namen** benannt ist, die ein Admin unter **Einstellungen → Arbeitsbereich → Allgemein** festlegt (Standard `{type}/{ticket-key}-{slug}`).
 
 ## Den Modus einer Unterhaltung setzen
 
-Eine neue Unterhaltung startet im Standardmodus. Du wechselst ihn über das
-**Modus-Dropdown** ganz links in der Leiste des Composers — nicht im Dialog zum
-Anlegen (der hat kein Modusfeld) und nicht in der Kopfzeile des Bereichs.
-
-| Modus           | Wirkung                                                                                                          |
-| --------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Agent**       | Voller Zugriff. Die Vorgabe; intern `chat`, im Dropdown mit „Agent“ beschriftet                                  |
-| **Plan**        | Nur lesen und recherchieren; das Lieferergebnis ist ein typisierter Plan                                        |
-| **Orchestrate** | Lesen und recherchieren plus ein einziges Verb `propose_orchestration`; der Plan läuft erst nach deiner Freigabe |
-
-Umschalt+Tab wechselt zwischen Plan- und Agent-Modus, ohne das Dropdown zu
-öffnen.
-
-Einen vierten Modus, **review**, gibt es. Er steht nicht im Dropdown und wird
-automatisch auf die Review-Unterhaltungen eines Pull Requests gesetzt.
+Eine neue Konversation startet im Modus **Agent**. Ändere ihn über das Modus-Dropdown ganz links in der Leiste des Composers oder drücke Umschalt+Tab, um zwischen Plan- und Agent-Modus zu wechseln.
 
 Der Modus ist an der Unterhaltung gespeichert. Derselbe Agent kann also in einer Unterhaltung im Plan-Modus und in einer anderen im Agent-Modus sein, im selben Bereich. Das Dropdown ändert nur die Unterhaltung, in deren Composer du gerade bist.
 
 :::caution[Achte auf das Abzeichen „Eingeschränkt“]
-Neben dem Modus-Dropdown erscheint ein Abzeichen, wenn die Agenten des Bereichs
-auf einem Adapter laufen, der den gewählten Modus nicht durchsetzen kann. Nur
-der eingebaute Harness von Control Center filtert die Werkzeugfläche und
-schickt jeden Aufruf durch ein Tor. Die Adapter Claude Code und ACP erhalten
-den Modus als Anfrage, die ihr Runner befolgen kann oder nicht. Kein Abzeichen
-heißt „es wird nichts behauptet“, nicht „als sicher geprüft“.
+Neben dem Modus-Dropdown erscheint ein Abzeichen, wenn die Agenten des Bereichs auf einem Adapter laufen, der den gewählten Modus nicht durchsetzen kann. Nur der eingebaute Harness von Control Center filtert die Werkzeugfläche und schickt jeden Aufruf durch ein Tor.
 :::
 
 Siehe [Modi](/de-DE/handbuch/konzepte/modi/) für das vollständige Modell.
 
 ## Teilnehmer und Autonomie je Agent verwalten
 
-Klicke auf das Personen-Symbol in der Kopfzeile des Bereichs, um **Teilnehmer
-verwalten** zu öffnen. Für jeden Agenten, der schon im Bereich ist, kannst du:
-
-- ihn aus dem Bereich entfernen
-- seine **Autonomie** für diesen Bereich setzen: **Standard**, **Nur
-  vorschlagen**, **Mit Genehmigung handeln** oder **Frei handeln**
+Klicke auf das Personen-Symbol in der Kopfzeile des Bereichs, um **Teilnehmer verwalten** zu öffnen. Für jeden Agenten, der schon im Bereich ist, kannst du ihn entfernen oder seine **Autonomie** für diesen Bereich festlegen: **Standard**, **Nur vorschlagen**, **Mit Genehmigung handeln** oder **Frei handeln**.
 
 Der Autonomieregler gilt je Paar aus Bereich und Agent. Einem Agenten, dem du
 in einem Raum vertraust, kannst du in einem anderen die Stufe **Nur
 vorschlagen** geben.
 
-## Auf eine Nachricht reagieren
-
-Fahre mit dem Zeiger über eine Nachricht und klicke auf das Smiley-Symbol, um
-die Reaktionspalette zu öffnen. Es ist eine feste Auswahl von sechs: 👍 👎 🎉
-❤️ 👀 ✅. Einen freien Emoji-Wähler gibt es nicht. Ein Klick schaltet die
-Reaktion für dich um, und die zusammengefassten Chips erscheinen unter der
-Nachricht.
-
 ## Eine Unterhaltung öffnen
 
-Ein Bereich führt mehrere Unterhaltungen gleichzeitig, und sie stehen
-gleichberechtigt nebeneinander. Eine primäre gibt es nicht. Ein Bereich behält
-immer mindestens eine lebende Unterhaltung: die letzte aktive kannst du nicht
-archivieren, und öffnest du einen Bereich, der noch keine hat, entsteht eine
-unbenannte Unterhaltung, die bleibt.
+Ein Bereich beherbergt mehrere Konversationen gleichzeitig, jede mit eigenem Verlauf, eigenen Agenten-Sitzungen und eigenem Modus, alle teilen sich die Worktrees des Bereichs. Damit führst du parallele Arbeit mit demselben Agenten und Worktree aus.
 
-Unterhaltungen erscheinen als Tabs im Editor und, sobald es mehr als eine gibt,
-als verschachtelte Zeilen unter dem Bereich in der Seitenleiste. **Neue
-Konversation** sitzt im Menü für einen neuen Tab des Editors und legt ohne
-Titelfrage eine unbenannte Unterhaltung an. Der Agent Content synthesizer benennt sie nach
-der ersten Nachricht. Damit führst du parallele Arbeit mit demselben Agenten
-und demselben Worktree aus.
+**Neue Konversation** steht im Menü für einen neuen Tab des Editors und legt eine unbenannte Konversation an; der Agent Content synthesizer benennt sie nach der ersten Nachricht.
 
-Jede Unterhaltung behält ihren eigenen Nachrichtenverlauf , ihre eigenen
-Agentensitzungen und ihren eigenen Modus und teilt die Worktrees des Bereichs. Einen
-Tab zu schließen blendet ihn nur aus. **Konversation archivieren** (Zeile in
-der Seitenleiste oder Kontextmenü des Chat-Tabs) archiviert nur diese
-Unterhaltung.
+Wenn du den Tab einer Konversation schließt, wird sie archiviert, außer sie ist die letzte aktive Konversation des Bereichs oder ein Agent arbeitet noch darin. Drücke Cmd+Shift+T (Ctrl+Shift+T unter Windows und Linux), um den Tab wieder zu öffnen, den du gerade geschlossen hast, oder wähle **Archivierte Konversationen** im Menü für neue Tabs, um eine ältere zurückzuholen.
+
+Der Lesestatus gehört jeder Konversation und dir: Wenn du eine Konversation liest, bleiben die anderen im Bereich ungelesen, und wenn ein anderes Mitglied sie liest, löscht das den Status nicht für dich.
 
 ## Einen Thread starten
 
@@ -123,25 +68,7 @@ eine Unterhaltung, die an dieser Nachricht verankert ist. Der Anker setzt den
 Agentenkontext der neuen Unterhaltung mit einer Zeile, und der Verlauf der
 übergeordneten Unterhaltung wird **nicht** kopiert.
 
-Sobald ein Thread Antworten hat, wächst unter der Nachricht, an der er hängt,
-eine Zeile: die Gesichter derer, die gesprochen haben, die Zahl der Antworten
-und der Zeitpunkt der letzten Antwort. Diese Zeile ist der Weg zurück. Ein
-Klick öffnet den Tab des Threads oder holt ihn nach vorn. Mehr hinterlässt ein
-Thread in dem Strom nicht, aus dem er abzweigte, und genau deshalb ist die
-Zeile da.
-
-Der Tab eines Threads trägt den Titel `Thread: <name>` und das Zweigzeichen,
-damit zwei Tabs desselben Bereichs nicht verwechselt werden.
-
-Threads verschachteln sich nie. An einer Nachricht zu verankern, die schon in
-einem Thread liegt, wird abgelehnt. Die Kopfzeile der Unterhaltung verlinkt zur
-Ankernachricht zurück. Löschst du die Ankernachricht, wird der Thread gelöscht.
-Das Archivieren der übergeordneten Unterhaltung sperrt ihre bestehenden Threads
-nicht.
-
-## Lesestatus
-
-Der Lesestatus gehört jeder Unterhaltung, und dir: Liest du eine Unterhaltung, bleiben die anderen im Bereich ungelesen, und wenn ein anderes Mitglied sie liest, wird sie für dich nicht als gelesen markiert. Eine Unterhaltung gilt als gelesen, sobald du ihre neueste Nachricht erreichst. Ein Bereich zeigt den Punkt für Ungelesenes, solange eine seiner Unterhaltungen ungelesen ist; archivierte Unterhaltungen zählen nie. Sind die Unterhaltungen unter dem Bereich aufgelistet, sitzt der Punkt für Ungelesenes an der Unterhaltung mit ungesehener Arbeit, nicht an der übergeordneten Zeile.
+Sobald ein Thread Antworten hat, zeigt die Nachricht, an der er hängt, wer gesprochen hat, die Anzahl der Antworten und wann die letzte Antwort kam. Klicke auf diese Zeile, um den Tab des Threads zu öffnen. Threads verschachteln sich nie, und löschst du die Ankernachricht, wird auch der Thread gelöscht.
 
 ## Bereiche in Ordnern ordnen
 
@@ -150,7 +77,7 @@ Ordner gruppieren Bereiche in der Seitenleiste nach dem, was zu deiner Arbeit pa
 Klicke mit der rechten Maustaste auf einen Ordner (oder nutze das Steuerelement, das beim Überfahren erscheint), um:
 
 - **Ordner anheften**, damit er oben in deiner Liste bleibt.
-- **Ordner umbenennen** oder **Anpassen…**, um ihm ein Symbol, ein Emoji oder ein ein- oder zweibuchstabiges Monogramm und eine Farbe zu geben.
+- **Ordner umbenennen** oder **Anpassen…**, um ihm ein Symbol, ein Emoji oder ein Monogramm aus ein bis drei Buchstaben und eine Farbe zu geben.
 - **Teilen…**, um ihn Personen oder dem ganzen Arbeitsbereich zu öffnen.
 - **Nach oben verschieben** / **Nach unten verschieben**, um ihn neu einzuordnen.
 - **Ordner löschen**. Seine Bereiche bleiben, ohne Ordner, sofern du nicht das Kontrollkästchen markierst, mit dem auch sie gelöscht werden.
@@ -173,22 +100,11 @@ Die Sortierschaltfläche über der Liste ordnet die Bereiche, innerhalb jedes Or
 
 ### Einen Agenten aufräumen lassen
 
-Bitte in einer beliebigen Unterhaltung einen Agenten, zum Beispiel mit „Gruppiere meine Bereiche nach Repo und hefte den Release-Ordner an“. Er nutzt `list_space_folders` und `organize_space_folders`, um Ordner anzulegen, Symbol und Farbe zu ändern und Ordner zu löschen, Bereiche abzulegen und deine Sortierung und Reihenfolge festzulegen, und die Seitenleiste aktualisiert sich dabei. Ein Agent handelt bei Ordnern mit deinen Rechten, mit zwei eigenen Grenzen: Er teilt nie einen Ordner, und er kann keine Verschiebung ausführen, die ändert, wer einen Bereich lesen kann. Diese Entscheidungen bleiben bei dir.
+Bitte in einer beliebigen Konversation einen Agenten, zum Beispiel mit „Gruppiere meine Bereiche nach Repo und hefte den Release-Ordner an“, und die Seitenleiste aktualisiert sich, während er arbeitet. Ein Agent handelt bei Ordnern mit deinen Rechten und hat dabei zwei eigene Grenzen: Er teilt nie einen Ordner, und er kann keine Verschiebung ausführen, die ändert, wer einen Bereich lesen kann. Diese Entscheidungen bleiben bei dir.
 
 ## Agent-zu-Agent-Bereiche
 
-Bereiche, die Agenten öffnen, um miteinander zu sprechen, stehen in der
-Seitenleiste getrennt unter **Agenten**. Sie sind standardmäßig eingeklappt und
-gedämpft gezeichnet. Sie erhöhen dein Abzeichen für Ungelesenes nie. Das
-Gerede der Agenten ist von vornherein still, und das ist keine Einstellung, die
-du erst suchen müsstest.
-
-Die Art eines Bereichs ist einer von fünf Werten: `topic` (die Vorgabe für
-alles, was du anlegst), `agentPeer`, `system` (von einer Pipeline verwaltet),
-`pr` (entsteht, wenn eine PR-Oberfläche einen Worktree-Anker braucht, und
-bleibt in der Seitenleiste verborgen, bis Nachrichten da sind) und `slack` (von
-der Chat-Brücke für einen Slack-Thread oder eine Bot-DM angelegt und wie eine
-gewöhnliche Unterhaltung mit einem Menschen behandelt).
+Bereiche, die Agenten öffnen, um miteinander zu sprechen, stehen in der Seitenleiste getrennt unter **Agenten**. Sie sind standardmäßig eingeklappt und gedämpft dargestellt. Sie erhöhen dein Abzeichen für Ungelesenes nie.
 
 ## Verwandte Anleitungen
 

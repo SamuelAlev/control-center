@@ -32,16 +32,16 @@ class RemotePipelineRunRepository {
         : null;
   }
 
-  /// The active non-terminal run for `(templateId, workspaceId, dedupKey)`, or
+  /// The active non-terminal run for `(pipelineId, workspaceId, dedupKey)`, or
   /// null.
   Future<PipelineRunDto?> activeForDedupKey({
     required String workspaceId,
-    required String templateId,
+    required String pipelineId,
     required String dedupKey,
   }) async {
     final data = await _client.call('pipeline_run.activeForDedupKey', {
       'workspace_id': workspaceId,
-      'template_id': templateId,
+      'pipeline_id': pipelineId,
       'dedup_key': dedupKey,
     });
     final run = data['run'];

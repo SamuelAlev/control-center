@@ -2,95 +2,71 @@
 title: Kalıcı bir kernel’de veri keşfetme
 description: Bir ajana, çağrılar arasında değişkenlerini koruyan ve sohbete grafik çizen bir Python veya JavaScript yorumlayıcısı verin.
 slug: tr-TR/kilavuz/nasil-yapilir/kernelde-veri-kesfetme
-sourceHash: 8fcd77019bfae5088223822a12ef91c8a6879c5d
+sourceHash: 1bb64854d4f98456f34326e4483aa33bf718c864
 ---
 
-Bu kılavuz, bir ajana pahalı bir şeyi bir kez yükletip ardından ona birkaç soru sordurmayı — her soruda yükleme bedelini ödemek yerine — nasıl yapacağınızı gösterir.
-
-`eval` aracı **kalıcı bir yorumlayıcı** çalıştırır. Değişkenler, içe aktarmalar ve yüklenen veriler çağrılar arasında yaşamaya devam eder.
-
-## Neden yalnızca bir betik çalıştırmıyoruz
-
-Tek atımlık bir `python -c`, her soruda kurulum bedelini öder. Bir dataframe yüklemek saniyeler ve yüz megabayt tutar; grafiğini çizmekse milisaniyeler. Her soru bu yüklemeyle başladığında ajan, sorması gerekenden daha az soru sorar — ve her yanıt, yeniden ayrıştırmak zorunda kaldığı metin olarak geri döner.
+`eval` aracı **kalıcı bir yorumlayıcı** çalıştırır. Değişkenler, içe aktarmalar ve yüklenen veriler çağrılar arasında yaşamaya devam eder. Bir ajanın pahalı bir şeyi bir kez yüklemesi ve ardından bunun üzerine birkaç soru sorması gerektiğinde bunu kullanın.
 
 ## Bir kez yükleyin, sonra sorun
 
+1. Ajandan verileri yüklemesini isteyin:
+
 > `data/runs.csv` dosyasını yükle ve bana ajan bazında p95 süresini söyle.
 
-```python
-import pandas as pd
-runs = pd.read_csv("data/runs.csv")
-len(runs)
-```
+   ```python
+   import pandas as pd
+   runs = pd.read_csv("data/runs.csv")
+   len(runs)
+   ```
 
 Son ifade, bir notebook’un yaptığı gibi yankılanır; böylece `len(runs)` satır sayısını bir `print` olmadan bildirir.
 
-Ardından, **ayrı bir çağrıda**:
+2. Bir sonraki soruyu sorun. Ajan bunu ayrı bir çağrıda çalıştırır ve `runs` hâlâ yüklüdür:
 
-```python
-runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
-```
+   ```python
+   runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
+   ```
 
-`runs` hâlâ yüklüdür. Bir pandas frame’i, bir repr yerine tablo olarak işlenmiş hâlde geri döner.
+   Bir pandas frame’i tablo olarak işlenmiş hâlde geri döner.
 
-## Grafikler sohbete düşer
+3. Bir grafik isteyin:
 
-```python
-import matplotlib.pyplot as plt
-runs.groupby("agent")["duration_ms"].mean().plot.bar()
-```
+   ```python
+   import matplotlib.pyplot as plt
+   runs.groupby("agent")["duration_ms"].mean().plot.bar()
+   ```
 
-Şekiller hücreden sonra yakalanır ve görüntü olarak döndürülür; transkript bunları işler. Grafiği siz de görürsünüz, ajan da.
+   Şekil, sohbette hem sizin hem de ajanın gördüğü bir görsel olarak geri döner.
 
-Şekiller yakalandıktan sonra kapatılır. Toplanmayan bir şekil, *sonraki* hücre tarafından da yeniden çizilip yeniden gönderilirdi; bu yüzden beş hücrelik bir oturum ilk grafiği beş kez yayardı.
+Jupyter yoktur ve bir kurulum adımı yoktur: çekirdek herhangi bir Python 3 üzerinde çalışır. Bir not defterinde yazacağınız deyimler de çalışır: `%pip install x` (bir sonraki `import` yeni sürümü görür), `%cd path`, `!command`, `%%bash` ve `%%timeit`.
 
-:::note[Jupyter yok, pip yok, kurulum adımı yok]
-Çalıştırıcı, stdio üzerinden bir satır protokolü konuşan düz bir `python3 -u`'dur. `display()`, MIME demeti dağıtımı ve şekil yakalamayı kendisi uygular; dolayısıyla herhangi bir Python 3 üzerinde çalışır — kurulum yapmanın tam da sandbox’ın engellemek için var olduğu şey olduğu bir sandbox içinde bile.
-:::
+Bir hücre ajanın araçlarını çağıramaz. Kodda araçlar üzerinde döngü kurmak için ajan bunun yerine bir [`repl`](/tr-TR/kilavuz/kavramlar/kod-modu/) betiği yazar.
 
-## Zaten yazacağınız kalıplar
-
-Bunlar hata vermek yerine düz koda dönüştürülür:
-
-| Yazdığınız      | Ne olur                                              |
-| --------------- | ---------------------------------------------------- |
-| `%pip install x` | pip’i çalıştırır, ardından **modül önbelleğini temizler**; böylece sonraki `import` onu görür |
-| `%cd path`      | `os.chdir`                                           |
-| `!command`      | Çıktısı yakalanan bir alt süreç                      |
-| `%%bash`        | Hücrenin geri kalanı, bir shell betiği olarak        |
-| `%%timeit`      | 1000 zamanlı çalıştırma                              |
-
-Asıl önemli olan, `%pip`'in önbelleği boşaltmasıdır: canlı bir yorumlayıcıya kurulum yapmak, zaten içe aktarılmış bir modül için hiçbir şey değiştirmez; bu yüzden o olmadan, az önce kurduğunuz sürüm çalışmakta olan sürüm değildir.
-
-## Koddan araç çağırma
-
-Bir hücre ajanın araçlarını çağıramaz. Kodda araçlar üzerinde döngü kurmak için ajan bunun yerine bir [`repl`](/tr-TR/kilavuz/kavramlar/kod-modu/) betiği yazar. Bir betik de `eval`'ı çağıramaz: onu ajan doğrudan çağırır.
-
-## Baştan başlamak
+## Baştan başlayın
 
 ```
 eval(code: "…", reset: true, description: "Start a clean interpreter")
 ```
 
-Yorumlayıcıyı atar ve temiz bir tane başlatır. Yüklenmiş her şey gitmiş olur; mesele de zaten bu.
+Yorumlayıcıyı atar ve temiz bir tane başlatır. Yüklenmiş her şey gitmiş olur.
 
 ## Kernel nerede çalışır
 
-Konuşmanın bir **enclosure**’ı varsa orada, yoksa ana makinede çalışır.
-
-Güvenilmeyen bir depoyu okuyan bir model tarafından sürülen kalıcı bir yorumlayıcı, yalnızca enclosure içinde çalıştırmanın tam da var olma sebebidir: tek atımlık bir `bash` çağrısı en azından biter, oysa bir kernel hatırlayan bir kabuktur.
-
-Bunun için bir enclosure **başlatmaz** — bir rig sekmesinin kendiliğinden başlamasını engelleyen kuralın aynısı. Kernel’in enclosure içinde olmasını istiyorsanız, önce konuşmanın shell’ini açın. Bkz. [Bir ajana test için makine verme](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/).
+Push yapamayan, konuşmaya ait çalışan bir Linux terminal rig'inde; aksi halde sunucudaki çalıştırmanın sandbox'ında. Oraya ulaşmak için hiçbir zaman bir rig başlatmaz. Bkz. [Bir ajana test etmesi için bir makine verin](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/).
 
 ## Sınırlar
 
-- **Kernel başına aynı anda tek hücre.** Tek bir yorumlayıcıda yarışan iki hücre, iki programın iki yarısının tek bir ad alanında iç içe geçmesidir.
-- **Çıktı sınırlandırılır.** Döngü içinde print yapan bir hücrenin çıktısı, bağlam penceresini doldurmasına izin verilmek yerine kesilir.
-- **Hücre başına dört görüntü.** Bir grafik döngüsü her yinelemede bir şekil üretebilir ve her görüntü, onu taşıyan istekte büyük sabit bir maliyettir.
-- **Kernel, çalıştırmayla birlikte ölür.** Konuşma bittikten sonra hâlâ bir dataframe tutan kernel bir sızıntıdır.
+- Çekirdek başına aynı anda yalnızca bir hücre.
+- Çıktı sınırlıdır: bir print döngüsündeki hücre başlangıcını ve sonunu korur.
+- Hücre başına dört görsel.
+- Çekirdek, çalıştırma ile birlikte sona erer.
 
-## İlgili
+## İlgili kavramlar
 
-- [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/) — burada “enclosure” ile ne kastediliyor
-- [Bir ajana test için makine verme](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/) — enclosure’ı açmak
-- [Yerleşik ajan araçları](/tr-TR/kilavuz/referans/ajan-araclari/) — argümanlar
+- [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/)
+- [Kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/)
+
+## İlgili kılavuzlar
+
+- [Bir ajana test için makine verme](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/)
+- [Yerleşik ajan araçları](/tr-TR/kilavuz/referans/ajan-araclari/#eval--kalıcı-yorumlayıcılar): argümanlar

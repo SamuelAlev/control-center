@@ -2,167 +2,68 @@
 title: Korumaları yapılandırma
 description: Ajan eylemleri için izin ver, önce sor ve reddet kuralları belirleyin; bunları Ne olur? sondasıyla sınayın ve alan bazında özerkliği ayarlayın.
 slug: tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma
-sourceHash: 813ec225499d4a47a071bf30855e384471dd0a53
+sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
 ---
 
-Bu kılavuz, korumaları nasıl yapılandıracağınızı gösterir: bir ajanın eyleminin
-çalışıp çalışmayacağına, önce onay isteyip istemeyeceğine yoksa reddedilip
-edilmeyeceğine karar veren kurallar.
+Korumalar, bir ajanın eyleminin çalışıp çalışmayacağına, önce onay isteyip istemeyeceğine ya da reddedilip reddedilmeyeceğine karar verir. Araç çağrıldığı anda sunucu tarafında denetlenirler, hiçbir zaman bir istemdeki talimatla değil. Bir kural yazmak için `admin` rolü gerekir.
 
-Korumalar, değişiklik yapan her aracın bildirdiği on dört etki sınıfını kapsar.
-Araç çağrıldığı noktada sunucu tarafında denetlenirler; hiçbir zaman bir
-istemdeki talimatla değil.
-
-## Bir eylem sınıfı için karar belirleme
+## Bir eylem için karar belirleme
 
 1. **Ayarlar → Çalışma alanı → Ajan izinleri** bölümüne gidin
 2. Segmentli denetimle bir kapsam seçin: **Çalışma alanı**, **Ajan** (ardından
    ajanı seçin) veya **Alan** (ardından alanı seçin)
-3. Eylem sınıfının satırında **İzin ver**, **Önce sor** veya **Reddet**'i seçin
+3. Eylemin satırında **İzin ver**, **Önce sor** veya **Reddet** seçeneğini seçin
 4. Belirlediğiniz bir kuralı kaldırmak için o satırın sonunda görünen sıfırlama
    düğmesine basın (**Devralınana sıfırla**) — karar daha geniş kapsama geri
    döner
 
-Her satır, eylemin ayarını bir durum etiketi olarak ve nereden geldiğini
-gösteren bir rozetle birlikte gösterir: **Bu kapsam**, **Devralınan** veya
-**Yerleşik varsayılan**. Matris Ajan (`chat`) modunda çözümlenir, dolayısıyla
-**Mod ön ayarı** burada hiç görünmez — bu katmanı görmek için salt okunur bir
-mod seçiliyken Ne olur? sondasını kullanın.
+Her satır, ayarının nereden geldiğini gösterir: **Bu kapsam**, **Devralınan** ya da **Yerleşik varsayılan**. **Alanları, pipeline’ları ve çalıştırmaları sil** ve **Pipeline’ları, tetikleyicileri ve zamanlamaları değiştir** için **İzin ver** seçeneği sunulmaz: her birine bir kişi yanıt verir. Eylemler ve varsayılanları [Korumalar](/tr-TR/kilavuz/kavramlar/korumalar/#actionclass-bilinçli-olarak-kapalı-bir-sınıflandırma) bölümünde listelenmiştir.
 
-Kural yazmak `admin` rolünü gerektirir. Matrisi okumak gerektirmez.
+Daha dar kapsam kazanır: **Alan** kuralı, **Ajan** kuralını geçer; o da **Çalışma alanı** kuralını geçer. Bu nedenle çalışma alanındaki bir **İzin ver**, bir alan için ayarlanmış **Reddet** kararını geçersiz kılmaz. Yanıtlayacak kimse bağlı değilken bir **Önce sor** reddedilir.
 
 Kontrol noktası: çalışma alanı kapsamında **Uzak depoya push et**'i **Reddet**
 olarak ayarlayın, ardından aşağıdaki Ne olur? sondasını `git push origin main`
 üzerinde çalıştırın. Sonuç, `workspace` kaynağıyla `deny` olarak okunur.
 
+## Bir şablondan başlama
+
+1. Aynı sayfada, **İlke şablonları** altından **Katı**, **Dengeli** ya da **İzin verici** seçin ve **Uygula**'ya basın
+2. Matristeki tek tek satırları yukarıdaki gibi ayarlayın
+
+Bir şablon, adını verdiği her eylem için çalışma alanı ayarınızın yerine geçen sıradan çalışma alanı kuralları yazar. Her şablon, `main`, `master`, `release/*` ve `production` dallarına yapılan push'ları reddeder. **Politikayı kopyala** ve **Politikayı yapıştır**, bir çalışma alanının kurallarını başka bir çalışma alanına taşır.
+
 ## Süreli onayları gözden geçirme ve iptal etme
 
-Bir onay kartını **8 saatliğine onayla** ile yanıtlamak bir süreli onay yazar: aynı türden eylemi sona erene kadar sormadan geçiren bir kural. Her biri bu sayfada, ait olduğu eylemin altında listelenir.
+Bir onay kartını **8 saatliğine onayla** ile yanıtlamak bir süreli onay yazar: sona erene kadar aynı türden eylemi sormadan geçiren bir kural.
 
 1. **Ayarlar → Çalışma alanı → Ajan izinleri** bölümüne gidin ve kapsamı seçin. Bir onay, soru hangi alandan geldiyse o alan için yazılır; bu nedenle **Space** seçeneğini belirleyin ve ardından o alanı seçin
-2. Eylemin satırının altında kaydı okuyun: neyi izin verdiği (örneğin `feature/**` ile eşleşen dallara push), **Süreli onay** sözcükleri, eğer başka biriyse onu kimin verdiği ve ne zaman sona erdiği
+2. Eylemin satırının altındaki kaydı okuyun: neye izin verdiği (örneğin `feature/**` ile eşleşen dallara push), bunu kimin verdiği ve ne zaman sona ereceği
 3. Şimdi sona erdirmek için kayda işaret edin ve **İptal et** düğmesine basın. Ajanlar bir sonraki eylemlerinden itibaren yeniden sorar
 
-Satır, eylemin kendi ayarını göstermeye devam eder; altında bir satır, aşağıda listelenen ve yine de izin verilen durumları sayar. Bir şablonun yazdığı koşullu kurallar aynı listede görünür, komut kuralları ise son eylemden sonra **Komutlar** grubunda yer alır. Çalışma alanı kapsamında, özetin altındaki bir not tek tek alanlar ya da ajanlar için ayarlanmış süreli onayları sayar. Bir alanda ya da ajanda ise çalışma alanınınkileri sayar; bunlar orada da geçerlidir.
-
-Süreli onay yalnızca bir soruyu atlatır. **Reddet** kararını asla geçersiz kılmaz: eylemi **Reddet** olarak ayarlarsanız ve bu eylem için süreli onay hâlâ geçerliyse, o onayın kaydı sona erene ya da onayı iptal edene kadar **reddedildiği sürece geçerli değil** ifadesini gösterir. Bir eylemin ayarını değiştirmek onun süreli onaylarını yerinde bırakır, bir onayı iptal etmek ise ayarı bırakır.
-
-## Bir kararın nasıl çözümlendiğini anlama
-
-Çözümleme **önce özgüllük, sonra kısıtlayıcılık** ilkesine göre yapılır:
-
-1. **Alan** kuralları, sonra **ajan**, sonra **çalışma alanı**. Eşleşen bir
-   kurala sahip ilk kapsam karar verir ve çözümleme durur
-2. Hiçbir kural eşleşmezse **mod ön ayarı** geçerli olur — salt okunur bir mod
-   (plan, inceleme, orkestrasyon) on dört sınıftan on ikisini reddeder
-3. Modun söyleyecek bir şeyi yoksa **yerleşik varsayılan** geçerli olur
-
-Tek bir kapsam içinde, bir komut kuralı en uzun eşleşen önekle çözümlenir ve
-eşit derecede özgül bir çakışma **en kısıtlayıcı** biçimde çözülür — Reddet,
-Önce sor'u; Önce sor da İzin ver'i yener. Birkaç sınıf bildiren bir eylem, her
-birini bağımsız olarak çözümler ve sonra hepsini en kısıtlayıcı biçimde
-birleştirir.
-
-:::caution[İzin ver, Reddet'i yenmez]
-Daha dar bir kural özgüllükte kazanır ve beraberlik kısıtlayıcılıkla bozulur —
-dolayısıyla çalışma alanı kapsamındaki bir **İzin ver**, hiçbir yerdeki bir
-**Reddet**'i geçersiz kılmaz.
-:::
-
-Bir **Önce sor** kararı, `prompt` olarak çözümlenen her sınıfı kapsayan tek bir
-onay istemi gösterir. **Bağlı bir onaylayıcı yoksa reddedilir**; bu hem shell
-komutları hem de harness araç çağrıları için geçerlidir. Bu bilinçlidir: kapısız
-bir çalıştırma, reddedilen bir çalıştırmadan daha kötüdür.
-
-### Eylem sınıfları ve yerleşik varsayılanlar
-
-| Eylem sınıfı                    | Yerleşik varsayılan |
-| ------------------------------- | ------------------- |
-| Dosya sil                       | Önce sor            |
-| Çalışma ağacının dışına yaz     | İzin ver            |
-| Commit oluştur                  | İzin ver            |
-| Uzak depoya push et             | Önce sor            |
-| Pull request aç                 | Önce sor            |
-| Pull request güncelle veya birleştir | Önce sor            |
-| Harici takip sistemine yaz      | Önce sor            |
-| Ağa eriş                        | İzin ver            |
-| Bir secret oku                  | İzin ver            |
-| Paket kur                       | İzin ver            |
-| Süreç çalıştır                  | İzin ver            |
-| Çalışma alanı yapısını değiştir | İzin ver            |
-| Bir enclosure’ı (rig) yönet     | İzin ver            |
-| Ana makinede komut çalıştır     | Önce sor            |
-
-Sınıflandırma kapalıdır. Sınıflarını bildirmeden gönderilen yeni bir araç,
-CI'daki bir ratchet testinde başarısız olur; böylece hiçbir şey sessizce boş bir
-etki kümesiyle gelmez.
+Süreli onay hiçbir zaman **Reddet** kararını geçersiz kılmaz: çalışırken bir eylemi **Reddet** olarak ayarlarsanız, kaydı sona erene ya da iptal edene kadar **reddedildiği sürece geçerli değil** ifadesini gösterir.
 
 ## Bir kuralı Ne olur? sondasıyla sınama
 
-Bir kuralı değiştirmeden önce, geçerli politikanın onu hâlihazırda nasıl
-çözümlediğini kontrol edin.
-
 1. Aynı sayfada **Ne olur?** bölümüne kaydırın
-2. Bir **Eylem** seçin (on dört sınıftan biri)
-3. İsteğe bağlı olarak **Komut** (örneğin `git push origin main`), **Ajan**,
-   **Alan** ve **Mod** alanlarını doldurun
+2. Bir **Eylem** seçin
+3. İsteğe bağlı olarak **Komut (isteğe bağlı)** (örneğin `git push origin main`), **Ajan (isteğe bağlı)**, **Alan (isteğe bağlı)** ve **Mod** alanlarını doldurun
 4. Sonucu okuyun: karar, gerekçe ve **Kaynak:**
 
-Sonda, denetim yolunun kullandığı aynı çözümleyiciyi geçerli kurallarınıza karşı
-çalıştırır, dolayısıyla yanıt kesindir. Bir süreli onay karar verdiğinde, kaynak **Süreli onay** ve ardından kapsamını gösterir. Yanıt sizi şaşırtırsa yukarıdaki matriste bir
-kuralı değiştirip yeniden sondayın.
+Yoklama, ajanların çalıştığı aynı çözümleyiciyi çalıştırır; bu nedenle yanıt kesindir. Matrisin göstermediği **Mod ön ayarı** katmanını görmek için salt okunur bir mod seçin.
 
 ## Bir alanın özerklik kadranını ayarlama
 
-Kadran alan başına ajan bazındadır ve kuralları değiştirmek yerine onlarla
-birlikte çalışır.
-
 1. Alanı açın
 2. Alan başlığından **Katılımcıları yönet**'i açın
-3. Ajanın satırındaki **Özerklik** altında bir düzey seçin:
+3. Ajanın satırındaki **Özerklik** altında **Varsayılan**, **Yalnızca öner**, **Onayla hareket et** ya da **Serbest hareket et** seçeneğini seçin
 
-| Düzey                  | Etki                                                                                           |
-| ---------------------- | ---------------------------------------------------------------------------------------------- |
-| **Varsayılan**         | Alan ayarı yok — **Onayla hareket et** gibi davranır                                           |
-| **Yalnızca öner**      | Kapıya tabi her araç doğrudan reddedilir; mesaj ajanı eylemi bunun yerine önermeye yönlendirir |
-| **Onayla hareket et**  | Riskli eylemler hata durumunda reddeden onay kapısına takılır                                  |
-| **Serbest hareket et** | Sabit bir reddet kararına çözümlenmeyen her şeyi önceden onaylar                               |
-
-:::caution[Serbest hareket et her onay istemini yutar]
-**Serbest hareket et** altında bir **Önce sor** kararı size sorulmadan verilir.
-Yalnızca bir `deny` — bir kuraldan, mod ön ayarından veya yerleşik
-varsayılandan — hâlâ engeller. Bunu alanı izlerken kullanın, varsayılan olarak
-değil.
-:::
-
-Kadran yalnızca yerleşik harness'a ulaşır. Claude Code adaptörü kendi araçlarını
-bu kapının dışında çalıştırır.
+**Yalnızca öner**, korumalı her eylemi reddeder ve ajan bunu bir iletide önerir. **Serbest hareket et** yalnızca hiçbir kuralın sormadığı soruları atlar; bir **Önce sor** kuralı yine sorar. **Varsayılan**, **Onayla hareket et** gibi davranır.
 
 ## Korumaların nereye ulaşmadığını bilme
 
-Aynı sayfanın altındaki **Kuralların uygulandığı yer** tablosu bunun uygulama
-içi sürümüdür: her etki sınıfı için, her çalıştırıcının onu ilke kapısında
-yakalayıp yakalamadığını, sandbox'a bıraktığını veya hiç engelleyemediğini
-söyler.
-
-- **Claude Code adaptörü** kendi araç çağrılarında yalnızca kısmen kapıya
-  tabidir. Claude Code `--dangerously-skip-permissions` ile başlatılır,
-  dolayısıyla read, write ve edit çağrıları hiçbir zaman korumadan geçmez. bash
-  komutları korumaya komut satırını sınıflandıran bir hook aracılığıyla ulaşır
-  ve push'ları her ajanınki gibi push ağ geçidinden geçer. Geri çağırdığı MCP
-  araç yüzeyi ve Control Center'ın onu başlatmak için çalıştırdığı shell komutu
-  da kapıya tabidir.
-- **Bir modun kendi çıktı fiili** (`submit_plan`, `propose_orchestration`)
-  sabitlenmiştir ve hiçbir zaman reddedilemez — aksi halde bir mod, tek
-  çıktısını yapısal olarak üretemezdi.
-- **Sandbox'ın bu kuralları destekleyip desteklememesi ana makineye bağlıdır.**
-  `cc_server` bir arka uç bulduğunda Claude Code CLI'sini ve harness `bash`
-  aracını sarar; böylece sizin yazmadığınız bir kuralın bile altında bir işletim
-  sistemi tabanı olur. **Windows'ta hiç yoktur** ve `bwrap` ile `socat` olmadan
-  Linux veya WSL2'de de yoktur — orada korumalar ve modun araç yüzeyi denetimin
-  tamamıdır; onun ikinci bir hattı değil. Hangi durumda olduğunuzu
-  [Sandbox politikalarını yapılandırma](/tr-TR/kilavuz/nasil-yapilir/sandbox-politikalari/)
-  sayfasından kontrol edin.
+- **Claude Code'un okumaları** korumadan hiçbir zaman geçmez. Kabuk komutları, dosya yazmaları ve web çağrıları geçer; push'ları da her ajanın push'ları gibi push ağ geçidinden geçer.
+- **Bir modun kendi çıktı fiili** (`submit_plan`, `propose_orchestration`) **Yalnızca öner** tarafından engellenmez; böylece mod yine de teslim edebilir.
+- **Sandbox olmadan**, bu kurallar ikinci bir savunma hattı değil, tüm zorlamanın kendisidir. Hangi durumda olduğunuzu [Sandbox ilkelerini yapılandırma](/tr-TR/kilavuz/nasil-yapilir/sandbox-politikalari/#ajan-çalıştırmalarınızın-sandboxa-alınıp-alınmadığını-denetleme) bölümünden kontrol edin.
 
 ## İlgili kılavuzlar
 

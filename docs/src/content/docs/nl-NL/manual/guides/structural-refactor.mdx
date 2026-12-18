@@ -2,16 +2,12 @@
 title: Code structureel refactoren
 description: Laat een agent code vinden en herschrijven op vorm in plaats van op tekst, en review de wijziging voordat ze landt.
 slug: nl-NL/handleiding/gidsen/structureel-refactoren
-sourceHash: 8cc7571ce28b592247a814fe3603f4776347d3e4
+sourceHash: cae1e5df3741e4a75eb52a4b8679307fc27cc1af
 ---
 
-Deze gids laat zien hoe je een agent een brede, mechanische wijziging laat doorvoeren — een codemod, een bulk-API-migratie, een patroon dat je weg wilt — met structureel zoeken en herschrijven, waarbij de wijziging klaarstaat voor review voordat er iets wordt geschreven.
+Gebruik dit voor een grote mechanische wijziging: een codemod, een bulkmigratie van een API, of een patroon dat je kwijt wilt. `ast_grep` matcht code op **vorm**. `ast_edit` herschrijft die. `resolve` voert de wijziging door of gooit haar weg.
 
-`ast_grep` matcht code op **vorm**. `ast_edit` herschrijft die. `resolve` voert de wijziging door of gooit haar weg.
-
-## Voordat je begint
-
-Structurele tools dekken de talen die de codegraph parseert: Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB en Ada. Ze hebben de tree-sitter-grammatica's klaargezet nodig, wat in een uitgebrachte build altijd zo is — een ontbrekende grammatica stopt de server in plaats van het zoeken te verslechteren.
+Structurele tools dekken de talen die de [codegraaf](/nl-NL/handleiding/gidsen/code-zoeken/#voordat-je-begint) parseert.
 
 ## Vind eerst de vorm
 
@@ -25,25 +21,15 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 De uitvoer is `file:line` plus de gematchte broncode voor elke plek.
 
-### Wat de patroonsyntaxis je oplevert
-
 | Token      | Matcht                                     |
 | ---------- | ------------------------------------------ |
 | `$NAME`    | Elk afzonderlijk knooppunt, vastgelegd     |
 | `$$$NAME`  | Elke reeks broers en zussen — argumenten, statements |
 | `$_`       | Alles, zonder naam vastgelegd              |
 
-Degene die ertoe doet: **een herhaalde `$NAME` moet dezelfde tekst vastleggen**.
+Een herhaalde `$NAME` moet dezelfde tekst vastleggen, dus het bovenstaande patroon vindt `if (a != null) b.dispose()` **niet**. Code in strings en commentaar wordt nooit gematcht.
 
-```
-if ($X != null) $X.dispose()
-```
-
-vindt een guard die opruimt wat hij heeft getest. Hij vindt **niet** `if (a != null) b.dispose()` — en dat is meestal precies de bug die je zocht. Geen enkele tekstuele zoekopdracht kan dat uitdrukken.
-
-:::note[Hij kan niet matchen in een string of een commentaar]
-Het patroon wordt geparseerd door dezelfde grammatica als het bestand, dus `dispose(x)` in een doc-commentaar of een stringliteral is geen aanroep en wordt niet gematcht. Dat is precies de reden om dit te pakken in plaats van `grep`.
-:::
+Als sommige treffers een andere constructie van dezelfde vorm zijn, beperk `path` dan tot de map die de bedoelde bevat, in plaats van het patroon ingewikkelder te maken.
 
 ### Als het patroon niets vindt
 
@@ -64,66 +50,27 @@ ast_edit(
 )
 ```
 
-Het resultaat is een **voorstel**:
-
-```
-(proposed) ast_edit: if ($X != null) $X.dispose() → $X?.dispose()
-12 replacements in 4 files:
-  lib/features/a/x.dart (3)
-  lib/features/b/y.dart (5)
-  …
-Nothing has been written. Call resolve with edit_id "edit_1" and action
-"accept" to apply it, or "discard" to drop it.
-```
-
-Er staat nog niets op schijf. Lees de lijst, controleer een paar van de plekken die de zoekopdracht meldde, en dan:
+Het resultaat is een **voorstel**: het aantal vervangingen, de bestanden en een `edit_id`. Er staat nog niets op schijf. Lees de lijst, controleer een paar van de plekken die de zoekopdracht meldde, en dan:
 
 ```
 resolve(edit_id: "edit_1", action: "accept")
 ```
 
-of
+of `action: "discard"` om hem weg te gooien.
 
-```
-resolve(edit_id: "edit_1", action: "discard")
-```
-
-:::caution[Het doorvoeren is alles-of-niets]
-Elk bestand wordt vergeleken met de inhoud die werd vastgelegd toen de wijziging klaarstond. Als er ook maar één is gewijzigd — de agent heeft het met de hand bewerkt, er liep een formatter, een diagnoseronde heeft het herschreven — wordt de **hele** wijziging geweigerd en weggegooid. Een gedeeltelijk toegepaste structurele herschrijving laat een boom achter die noch onder de oude noch onder de nieuwe vorm compileert.
-
-Draai de tool opnieuw tegen de huidige bestanden; probeer het verouderde id niet opnieuw.
+:::caution[De commit is alles-of-niets]
+Als een bestand is gewijzigd nadat de bewerking was klaargezet (een handmatige aanpassing, een formatter, een diagnosecontrole), wordt de **hele** wijziging geweigerd en weggegooid. Voer de tool opnieuw uit tegen de huidige bestanden; probeer het verouderde id niet opnieuw.
 :::
 
 ## Controleer je werk met de compiler
 
-Het punt van dit structureel aanpakken is dat het breed is. Brede wijzigingen zijn precies waar een ogenschijnlijk plausibele herschrijving een type breekt. Vraag na het doorvoeren om diagnostiek:
+Vraag na het oplossen om diagnostiek:
 
 ```
 lsp(action: "diagnostics", file: "*")
 ```
 
 `file: "*"` draait de eigen checker van het project (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`) in plaats van een query per bestand — de juiste vorm van vraag na een wijziging die veertig bestanden raakte.
-
-## Uitgewerkt voorbeeld: een aanroep migreren
-
-Stel dat `log(msg, level)` verandert in `log(level: level, message: msg)`.
-
-```
-ast_grep(pattern: "log($MSG, $LEVEL)", language: "dart")
-```
-
-Bekijk de treffers. Als sommige ervan een *andere* `log` met twee argumenten zijn, beperk het patroon dan door `path` te richten op de map die de bedoelde bevat, in plaats van het verschil in het patroon te willen uitdrukken.
-
-```
-ast_edit(
-  pattern: "log($MSG, $LEVEL)",
-  rewrite: "log(level: $LEVEL, message: $MSG)",
-  path: "lib/features/telemetry",
-  language: "dart",
-)
-```
-
-Dan `resolve`, dan `lsp(action: "diagnostics", file: "*")`.
 
 ## Wanneer je iets anders gebruikt
 
@@ -134,8 +81,11 @@ Dan `resolve`, dan `lsp(action: "diagnostics", file: "*")`.
 | "Wat breekt er als ik dit wijzig?"        | De [codegraph](/nl-NL/handleiding/gidsen/code-zoeken/) |
 | Een taal die de grammatica's niet dekken  | `search` plus `edit`                 |
 
-## Gerelateerd
+## Gerelateerde gidsen
+
+- [Code zoeken met de codegraph](/nl-NL/handleiding/gidsen/code-zoeken/) — de symbolen- en impactkant
+
+## Gerelateerde concepten
 
 - [Code-intelligentie](/nl-NL/handleiding/concepten/code-intelligentie/) — waarom structureel matchen geen regex met extra stappen is
 - [Ingebouwde agenttools](/nl-NL/handleiding/referentie/agenttools/) — de volledige argumentenlijst
-- [Code zoeken met de codegraph](/nl-NL/handleiding/gidsen/code-zoeken/) — de symbolen- en impactkant

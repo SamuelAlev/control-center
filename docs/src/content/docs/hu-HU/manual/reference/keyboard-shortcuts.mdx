@@ -2,28 +2,24 @@
 title: Billentyűparancsok
 description: A billentyűparancsok teljes nyilvántartása hatókör szerint, azzal a feltétellel együtt, amely mellett az egyes parancsok aktiválódnak.
 slug: hu-HU/kezikonyv/referencia/billentyuparancsok
-sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
+sourceHash: 5a45035405e3d06f77de1bc53678888bc5d8d2e6
 ---
 
-A billentyűparancsok egyetlen `const` nyilvántartásból származnak: a `KeybindingRegistry`-ből a `lib/core/constants/keybindings.dart` fájlban. Ez **50 kötést** tartalmaz. A **Billentyűparancsok** párbeszédablak (nyomja meg a `?` billentyűt, vagy nyissa meg a Súgó menüből) a globális és az aktuális képernyőhöz tartozó billentyűparancsokat mutatja. Ez **írásvédett referencia**: nincs átkötési felület, és nincs felhasználói gyorsbillentyű-fájl sem.
+A **Billentyűparancsok** párbeszédablak (nyomd meg a `?` billentyűt, vagy nyisd meg a súgó menüből) a globális parancsokat és az aktuális képernyőre vonatkozókat mutatja. A parancsok nem rendelhetők át.
 
-Az alábbiakban a `Cmd` az elsődleges parancsmódosító — ⌘ macOS-en, Ctrl Windowson és Linuxon. Egy kötés csak akkor aktiválódik, ha a parancsához az aktuális képernyőn regisztrált kezelő tartozik, és teljesül a `when` feltétele; a `!textInputFocus` azt jelenti, hogy a lenyomás inkább egy fókuszált szövegmezőbe jut tovább.
+A `Cmd` a fő parancsmódosító: ⌘ macOS-en, Ctrl Windowson és Linuxon. A „nem gépelsz mezőbe” azt jelenti, hogy a billentyű helyette a fókuszált szövegmezőbe kerül. Ahol egy képernyő és a globális táblázat ugyanazokat a billentyűket köti le, a képernyő kötése érvényesül.
 
-Nincs számjegyekkel működő navigációs billentyűparancs. A Beérkezett, a jegyek, a pull requestek és a többi rész az oldalsávból vagy a ⌘K használatával érhető el. A megfigyelhetőségnek sincs billentyűparancsa.
+## Globális
 
-## Globális (19)
+Az alkalmazás bármely részén működik.
 
-`global` hatókör, így a shell bármely pontján aktívak.
-
-### Rendszer
-
-| Billentyűparancs                            | Művelet                                            | Feltétel                                                      |
-| ------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------- |
+| Billentyűparancs       | Művelet                        | Feltétel              |
+| ------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
 | `Cmd/Ctrl + K`                              | Parancspaletta                                     | —                                                              |
 | `Shift + /` (`?`)                           | Billentyűparancsok gyorsáttekintése                | Nem gépel egy mezőbe                                           |
 | `Cmd/Ctrl + Z`                              | Visszavonás                                        | Nem gépel egy mezőbe (a fókuszált mező a saját visszavonását tartja meg) |
 | `Cmd/Ctrl + Shift + Z`                      | Mégis                                              | Nem gépel egy mezőbe                                           |
-| `Cmd/Ctrl + Shift + T`                      | Téma váltása                                       | —                                                              |
+| `Cmd/Ctrl + Shift + T`                      | Téma váltása                                     | Nem térben vagy pull requesten, ahol bezárt fület nyit újra |
 | `Cmd/Ctrl + ,`                              | Beállítások megnyitása (a `/settings/you/profile` oldalon köt ki) | —                                          |
 | `Cmd/Ctrl + Shift + Alt + F`                | Fókuszmód váltása                                  | —                                                              |
 | `Cmd/Ctrl + Shift + W`                      | Munkaterület-váltó váltása                         | —                                                              |
@@ -31,82 +27,81 @@ Nincs számjegyekkel működő navigációs billentyűparancs. A Beérkezett, a 
 | `Cmd/Ctrl + [`                              | Előző munkaterület                                 | —                                                              |
 | `Cmd/Ctrl + Alt + 1` … `Cmd/Ctrl + Alt + 9` | Váltás az 1–9. munkaterületre                      | —                                                              |
 
-## Pull requestek listája (3)
+## Beérkezett
 
-`/pull-requests` hatókör. Mindegyikhez `route == '/pull-requests'` és fókusz nélküli szövegmező kell, ezért nem aktiválódnak, amikor a PR részleteinek útvonala nyitva van a lista fölött.
+| Billentyűparancs | Művelet                                               |
+| -------- | ---------------- |
+| `F`              | Szűrőmenü megnyitása |
 
-| Billentyűparancs | Művelet              |
-| ---------------- | -------------------- |
-| `R`              | Frissítés            |
+Nem gépelsz szövegmezőbe.
+
+## Pull request-lista
+
+Mindkettő magára a listára vonatkozik (nem a fölötte megnyitott pull requestre), és nincs fókuszált szövegmező.
+
+| Billentyűparancs | Művelet                                               |
+| -------- | ---------------- |
+| `R`              | Frissítés      |
 | `Enter`          | PR megnyitása        |
 | `F`              | Szűrőmenü megnyitása |
 
-Az `Enter` (`pr.list-open`) szerepel a nyilvántartásban, és megjelenik a **Billentyűparancsok** párbeszédablakban, de **a listaképernyő nem regisztrál hozzá kezelőt**, ezért jelenleg nem aktiválódik. Az `F` a szűrőmenüt nyitja meg (`pr.list-open-filter`), nem a keresést.
+Az `Enter` megnyitja a fókuszált sort.
 
-## Pull request részletei (2)
+## Pull request részletei
 
-`/pull-requests/` hatókör. A frissítéshez nem lehet fókuszált szövegmező. A lap bezárásának nincs szövegbeviteli őre (a ⌘-vel módosított leütés soha nem sima szöveg), viszont van útvonal-regexe, így nem aktiválódik a listán.
-
-| Billentyűparancs | Művelet       | Feltétel                           |
-| ---------------- | ------------- | ---------------------------------- |
+| Billentyűparancs       | Művelet                        | Feltétel              |
+| ---------------------- | ----------------- | --------------------- |
 | `R`              | Frissítés     | Nem gépel egy mezőbe               |
-| `Cmd/Ctrl + W`   | Lap bezárása  | `/pull-requests/<…>` helyen        |
+| `Cmd/Ctrl + W`         | Fül bezárása      | —                     |
+| `Cmd/Ctrl + Shift + T` | Bezárt fül újranyitása | —                     |
+| `Cmd/Ctrl + P`         | Ugrás fájlra      | —                     |
 
-A lapváltást (`1`/`2`/`3`), a fájl megtekintettként jelölését és összecsukását (`V`/`C`), a fájllistát (`T`) és a diffben keresést (`Cmd/Ctrl + F`) a diff-megjelenítő saját kezelője birtokolja — lásd [A nyilvántartáson kívüli diff-megjelenítő-billentyűk](#a-nyilvántartáson-kívüli-diff-megjelenítő-billentyűk).
+A diffnek saját billentyűi vannak: lásd [Diff-nézegető](#diff-nézegető).
 
-## Beérkezett (1)
+## GitHub-felhasználói és csapatprofilok
 
-| Billentyűparancs | Művelet              |
-| ---------------- | -------------------- |
-| `F`              | Szűrőmenü megnyitása |
+A `/users/<login>` és a `/teams/<organization>/<slug>` oldalakon, nem gépelsz szövegmezőbe.
 
-`route == '/inbox'` és fókusz nélküli szövegmező szükséges.
-
-## GitHub felhasználói és csapatprofilok (3)
-
-`/users/` hatókör. A `when` feltétel regexszel illeszkedik a `/users/<login>` **vagy** a `/teams/<organization>/<slug>` útvonalra, emellett nem lehet fókuszált szövegmező.
-
-| Billentyűparancs | Művelet        |
-| ---------------- | -------------- |
+| Billentyűparancs | Művelet                                               |
+| -------------- | ------------ |
 | `R`              | Frissítés      |
 | `/`              | Keresés fókusza |
 | `Cmd/Ctrl + F`   | Keresés fókusza |
 
-## Terek (9)
+## Terek
 
-`/spaces` hatókör. A `when` feltételek regexet használnak, így a térlistán (`/spaces`) és egy kijelölt téren (`/spaces/<id>`) is aktiválódnak.
+A térlistán és egy térben.
 
 | Billentyűparancs       | Művelet                        | Feltétel              |
-| ---------------------- | ------------------------------ | --------------------- |
-| `Enter`                | Üzenet küldése                 | —                     |
-| `Cmd/Ctrl + N`         | Új tér                         | `/spaces` útvonalon   |
+| ---------------------- | ---------------------- | --------------------- |
+| `Enter`                | Üzenet küldése           | A szerkesztőben       |
+| `Cmd/Ctrl + N`         | Új tér              | —                     |
 | `J`                    | Következő tér                  | Nem gépel egy mezőbe  |
 | `K`                    | Előző tér                      | Nem gépel egy mezőbe  |
 | `Cmd/Ctrl + Shift + D` | Nyomva beszélhet diktálás      | —                     |
-| `Cmd/Ctrl + T`         | Szerkesztőlap megnyitása       | `/spaces` útvonalon   |
-| `Cmd/Ctrl + W`         | Szerkesztőlap bezárása         | `/spaces` útvonalon   |
-| `Cmd/Ctrl + B`         | Szerkesztő oldalsávjának váltása | `/spaces` útvonalon |
-| `Cmd/Ctrl + P`         | Ugrás fájlra                     | `/spaces` útvonalon |
+| `Cmd/Ctrl + T`         | Szerkesztő megnyitása            | —                     |
+| `Cmd/Ctrl + W`         | Szerkesztőlap bezárása       | —                     |
+| `Cmd/Ctrl + Shift + T` | Bezárt fül újranyitása | —                     |
+| `Cmd/Ctrl + B`         | Szerkesztő oldalsávjának váltása  | —                     |
+| `Cmd/Ctrl + P`         | Ugrás fájlra      | —                     |
 
-Az „Ugrás fájlra” választót nyit a beszélgetés fájljaival. Ha nem gépel semmit, a legutóbb megnyitott fájlokat listázza; gépeléskor a beszélgetés worktree-jeinek összes fájljában keres. Az `Enter` új lapon nyitja meg a kijelölt fájlt, a `Cmd/Ctrl + Enter` vagy a sor felosztás gombja egy jobb oldali panelen nyitja meg, a nemrég megnyitott fájl sorában lévő `×` pedig eltávolítja a listából.
+A **Bezárt lap újranyitása** visszahozza az utoljára bezárt lapot a régi paneljében és pozíciójában, legfeljebb 20 lépésnyire visszamenőleg. Az **Ugrás fájlra** a nemrég megnyitott fájlokat listázza, és gépelés közben keresi a worktree fájljait; az `Enter` a kiválasztást új lapon nyitja meg, a `Cmd/Ctrl + Enter` pedig a jobb oldali panelen.
 
-Az Enterrel küldést a szerkesztő szövegmezője birtokolja; a nyomva beszélhet módot a szerkesztő mikrofon gombja (a saját hardveres billentyűzetkezelője). Mindkettő azért szerepel a nyilvántartásban, hogy a **Billentyűparancsok** párbeszédablak meg tudja jeleníteni őket.
+## Munkaterület-választó
 
-## Munkaterület-választó (2)
+A `/workspaces` oldalon.
 
-`/workspaces` hatókör, kizárólag magán a választón aktív.
-
-| Billentyűparancs | Művelet                          |
-| ---------------- | -------------------------------- |
+| Billentyűparancs | Művelet                                               |
+| -------------- | ----------------------- |
 | `Cmd/Ctrl + N`   | Új munkaterület                  |
 | `Enter`          | A kijelölt munkaterület megnyitása |
 
 Az `Enter` fókusz nélküli szövegmezőt igényel.
 
-## Beállítások (6)
+## Beállítások
 
 | Billentyűparancs | Művelet                | Képernyő                            |
-| ---------------- | ---------------------- | ----------------------------------- |
+| -------------- | ---------------------- | ----------------------------------- |
 | `J`              | Következő beállítási oldal | Bármely `/settings` útvonalon, gépelés nélkül |
 | `K`              | Előző beállítási oldal | Bármely `/settings` útvonalon, gépelés nélkül |
 | `/`            | Beállítások keresése   | Bármely `/settings` útvonalon, gépelés nélkül |
@@ -114,24 +109,24 @@ Az `Enter` fókusz nélküli szövegmezőt igényel.
 | `Cmd/Ctrl + N`   | Tároló hozzáadása      | Beállítások → Munkaterület → Tárolók |
 | `R`              | Adapterek újrakeresése | Beállítások → Szerver → Modellszolgáltatók |
 
-## Hírfolyam (5)
+## Hírfolyam
 
-`/newsfeed` hatókör. Mindegyikhez `route == '/newsfeed'` és fókusz nélküli szövegmező szükséges.
+A cikklistán, nem gépelsz szövegmezőbe.
 
-| Billentyűparancs | Művelet               |
-| ---------------- | --------------------- |
+| Billentyűparancs | Művelet                                               |
+| -------- | ---------------- |
 | `J`              | Következő cikk        |
 | `K`              | Előző cikk            |
 | `Enter`          | Cikk megnyitása       |
 | `S`              | Könyvjelző váltása    |
 | `R`              | Hírfolyamok frissítése |
 
-## A nyilvántartáson kívüli diff-megjelenítő-billentyűk
+## Diff-nézegető
 
-A PR diff-megjelenítő ezeket maga kezeli (`PrDiffKeyboardHandler`). A keresés/megtekintett/összecsukás csak a nyilvántartás megjegyzéseiben szerepel: nincs regisztrált diszpécserkezelő, ezért a diszpécser a diff-nézetre hagyja őket. A **Billentyűparancsok** párbeszédablakban nem jelennek meg saját sorokként.
+A pull request diffje ezeket maga kezeli. Nem jelennek meg a **Billentyűparancsok** párbeszédablakban.
 
 | Billentyűparancs | Művelet                                               |
-| ---------------- | ----------------------------------------------------- |
+| --------------- | ---------------------------------------------------- |
 | `Cmd/Ctrl + F`   | Keresés a diffben                                     |
 | `J` / `K`        | Következő / előző fájl                                |
 | `V`              | A fókuszált fájl megtekintett jelölésének váltása     |
@@ -144,9 +139,20 @@ A PR diff-megjelenítő ezeket maga kezeli (`PrDiffKeyboardHandler`). A keresés
 
 ## A böngésző által lefoglalt kombinációk
 
-A webes buildben a böngésző néhány gyorsítóbillentyűt még azelőtt elfogyaszt, hogy az oldal észlelné őket, így a megfelelő kötések ott soha nem aktiválódhatnak. Asztali környezetben normálisan működnek. Az elsődleges parancsmódosítóval kombinálva ezek vannak lefoglalva: `T`, `W`, `N` és az `1`–`9` számjegyek.
+A webes alkalmazásban a böngésző a `Cmd/Ctrl`-t a `T`, `W`, `N` vagy `1`–`9` számjegy előtt, Shift- vagy Alt-módosítóval együtt is, még mielőtt az oldal látná. A **Billentyűparancsok** párbeszédablak ezeket a **Böngésző által foglalt** címkével jelöli. Az asztali alkalmazásban rendesen működnek.
 
-Ez érinti a `Cmd/Ctrl + Alt + 1`–`9` munkaterület-váltást, a `Cmd/Ctrl + N` kombinációt (új tér, új munkaterület, új ügynök, tároló hozzáadása), valamint a `Cmd/Ctrl + T` / `Cmd/Ctrl + W` kombinációt a terekben és a PR részleteinél.
+Ez érinti a `Cmd/Ctrl + Alt + 1`–`9` munkaterület-váltást, a munkaterület-váltót (`Cmd/Ctrl + Shift + W`), a `Cmd/Ctrl + Shift + T` kombinációt, a `Cmd/Ctrl + N` kombinációt (új tér, új munkaterület, új ügynök, tároló hozzáadása), valamint a `Cmd/Ctrl + T` / `Cmd/Ctrl + W` kombinációt a terekben és a pull requestekben.
+
+## Akadálymentesség
+
+- **Minden vezérlő billentyűzetről.** A Tab billentyűvel lehet a vezérlők között mozogni; egy vezérlő kattintása is fókuszálja, így a Tab onnan folytatódik. A lapok, a szegmentált kapcsolók, a rádiócsoportok és a naptár miniatűr hónapja egyenként egy Tab-megállót alkot, belül a nyílbillentyűkkel, a Home és az End billentyűvel. Egy betű begépelése menüben vagy választóban a megfelelő sorra ugrik.
+- **Menük és párbeszédablakok.** Megnyitáskor fókuszt kapnak, a Tab billentyű bennük marad, `Escape` billentyűre bezáródnak, és visszaadják a fókuszt annak, ami megnyitotta őket. A `Shift + F10` vagy a menügomb a szerkesztőlapok, ügynöksorok és jegysorok helyi menüjét nyitja meg.
+- **Felugró üzenetek.** Az `F6` a legújabb felugró üzenetre lép, majd vissza; a fókuszált üzenet visszaszámlálása leáll.
+- **Elválasztók és csúszkák.** A felosztó elválasztó egy Tab-megálló: a nyílbillentyűk mozgatják, a `Shift` + nyíl tovább mozgatja, a Home és az End pedig bármelyik végére viszi. A csúszkák fogadják a nyílbillentyűket, a Page Up, a Page Down, a Home és az End billentyűt.
+- **Képernyőolvasók.** A vezérlők bejelentik a nevüket és állapotukat, a szövegmezők a címkéjüket, súgójukat és hibájukat, a felugró üzenetek pedig megjelenésükkor.
+- **Csökkentett mozgás.** Ha a rendszer csökkentett mozgás beállítása be van kapcsolva, az olyan animációk, mint egy szerkesztőosztás megnyitása, azonnal a helyükre ugranak.
+- **Szövegméret.** A gombok, az oldalsáv-sorok és a kapcsolók a rendszer szövegméretével együtt nőnek.
+- **Csúsztatás vissza és előre.** Az asztali alkalmazásban a kétujjas trackpad-csúsztatás a meglátogatott oldalak között lép vissza és előre. macOS-en a rendszer **Váltás oldalak között** beállítását követi.
 
 ## Kapcsolódó
 

@@ -44,6 +44,7 @@ part 'agent_run_log_dtos.dart';
 part 'calendar_dtos.dart';
 part 'code_mode_dtos.dart';
 part 'pipeline_dtos.dart';
+part 'pr_comment_dtos.dart';
 
 /// Thrown when a remote tool call returns an MCP error envelope.
 class RemoteToolException implements Exception {
@@ -1855,7 +1856,7 @@ class OrchestrationDto {
     this.status = 'proposed',
     this.revision = 1,
     this.approvedRevision,
-    this.pipelineTemplateId,
+    this.pipelineId,
     this.pipelineRunId,
     this.teamId,
     this.projectId,
@@ -1880,7 +1881,7 @@ class OrchestrationDto {
         status: json['status'] as String? ?? 'proposed',
         revision: (json['revision'] as num?)?.toInt() ?? 1,
         approvedRevision: (json['approved_revision'] as num?)?.toInt(),
-        pipelineTemplateId: json['pipeline_template_id'] as String?,
+        pipelineId: json['pipeline_id'] as String?,
         pipelineRunId: json['pipeline_run_id'] as String?,
         teamId: json['team_id'] as String?,
         projectId: json['project_id'] as String?,
@@ -1907,7 +1908,7 @@ class OrchestrationDto {
   final String status;
   final int revision;
   final int? approvedRevision;
-  final String? pipelineTemplateId;
+  final String? pipelineId;
   final String? pipelineRunId;
   final String? teamId;
   final String? projectId;
@@ -1933,7 +1934,7 @@ class OrchestrationDto {
     'status': status,
     'revision': revision,
     if (approvedRevision != null) 'approved_revision': approvedRevision,
-    if (pipelineTemplateId != null) 'pipeline_template_id': pipelineTemplateId,
+    if (pipelineId != null) 'pipeline_id': pipelineId,
     if (pipelineRunId != null) 'pipeline_run_id': pipelineRunId,
     if (teamId != null) 'team_id': teamId,
     if (projectId != null) 'project_id': projectId,
@@ -2357,52 +2358,6 @@ class PrCommitDto {
   };
 }
 
-/// PrReviewSubmission wire DTO — a submitted review verdict (`state` as `.name`)
-/// with its author and body.
-class PrReviewSubmissionDto {
-  PrReviewSubmissionDto({
-    required this.state,
-    this.author,
-    this.body = '',
-    this.id = 0,
-    this.submittedAt,
-    this.reactions = const [],
-  });
-
-  factory PrReviewSubmissionDto.fromJson(Map<String, dynamic> json) =>
-      PrReviewSubmissionDto(
-        state: json['state'] as String? ?? 'commented',
-        author: json['author'] is Map
-            ? PrUserDto.fromJson(
-                (json['author'] as Map).cast<String, dynamic>(),
-              )
-            : null,
-        body: json['body'] as String? ?? '',
-        id: (json['id'] as num?)?.toInt() ?? 0,
-        submittedAt: json['submitted_at'] as String?,
-        reactions: ((json['reactions'] as List?) ?? const [])
-            .whereType<Map<Object?, Object?>>()
-            .map((r) => ReactionGroupDto.fromJson(r.cast<String, dynamic>()))
-            .toList(),
-      );
-
-  final int id;
-  final String state;
-  final PrUserDto? author;
-  final String body;
-  final String? submittedAt;
-  final List<ReactionGroupDto> reactions;
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'state': state,
-    'author': ?author?.toJson(),
-    'body': body,
-    'submitted_at': ?submittedAt,
-    'reactions': reactions.map((r) => r.toJson()).toList(),
-  };
-}
-
 /// PrTimelineEvent wire DTO — a conversation-timeline event (review requested
 /// / review request removed / labeled / unlabeled) for the PR Overview
 /// activity feed.
@@ -2450,146 +2405,6 @@ class PrTimelineEventDto {
     'reviewer_avatar_url': reviewerAvatarUrl,
     'label': ?label?.toJson(),
     'created_at': ?createdAt,
-  };
-}
-
-/// PrCodeReviewComment wire DTO — an inline review comment anchored to a diff
-/// line. Carries the reply chain, anchor lines, diff hunk and reactions.
-class PrCodeReviewCommentDto {
-  PrCodeReviewCommentDto({
-    required this.id,
-    required this.body,
-    required this.path,
-    this.user,
-    this.position,
-    this.createdAt,
-    this.side = 'RIGHT',
-    this.inReplyToId,
-    this.reviewId,
-    this.startLine,
-    this.diffHunk = '',
-    this.line,
-    this.originalLine,
-    this.reactions = const [],
-    this.threadId,
-    this.isResolved = false,
-    this.isFileLevel = false,
-    this.isOutdated = false,
-  });
-
-  factory PrCodeReviewCommentDto.fromJson(Map<String, dynamic> json) =>
-      PrCodeReviewCommentDto(
-        id: (json['id'] as num?)?.toInt() ?? 0,
-        body: json['body'] as String? ?? '',
-        path: json['path'] as String? ?? '',
-        user: json['user'] is Map
-            ? PrUserDto.fromJson((json['user'] as Map).cast<String, dynamic>())
-            : null,
-        position: (json['position'] as num?)?.toInt(),
-        createdAt: json['created_at'] as String?,
-        side: json['side'] as String? ?? 'RIGHT',
-        inReplyToId: (json['in_reply_to_id'] as num?)?.toInt(),
-        reviewId: (json['review_id'] as num?)?.toInt(),
-        startLine: (json['start_line'] as num?)?.toInt(),
-        diffHunk: json['diff_hunk'] as String? ?? '',
-        line: (json['line'] as num?)?.toInt(),
-        originalLine: (json['original_line'] as num?)?.toInt(),
-        threadId: json['thread_id'] as String?,
-        isResolved: json['is_resolved'] as bool? ?? false,
-        isFileLevel: json['file_level'] as bool? ?? false,
-        isOutdated: json['is_outdated'] as bool? ?? false,
-        reactions: ((json['reactions'] as List?) ?? const [])
-            .whereType<Map<Object?, Object?>>()
-            .map((r) => ReactionGroupDto.fromJson(r.cast<String, dynamic>()))
-            .toList(),
-      );
-
-  final int id;
-  final String body;
-  final String path;
-  final PrUserDto? user;
-  final int? position;
-  final String? createdAt;
-  final String side;
-  final int? inReplyToId;
-  final int? reviewId;
-  final int? startLine;
-  final String diffHunk;
-  final int? line;
-  final int? originalLine;
-
-  /// Forge thread id (GitHub's GraphQL `PullRequestReviewThread` id), null when
-  /// the forge has no thread object or the state could not be resolved.
-  final String? threadId;
-
-  /// Whether the thread this comment belongs to is resolved on the forge.
-  final bool isResolved;
-
-  /// Whether the comment is on the whole file rather than a diff line.
-  final bool isFileLevel;
-
-  /// Whether the diff line this comment anchored to no longer exists.
-  final bool isOutdated;
-  final List<ReactionGroupDto> reactions;
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'body': body,
-    'path': path,
-    'user': ?user?.toJson(),
-    'position': ?position,
-    'created_at': ?createdAt,
-    'side': side,
-    'in_reply_to_id': ?inReplyToId,
-    'review_id': ?reviewId,
-    'start_line': ?startLine,
-    'diff_hunk': diffHunk,
-    'line': ?line,
-    'original_line': ?originalLine,
-    'thread_id': ?threadId,
-    if (isResolved) 'is_resolved': true,
-    if (isFileLevel) 'file_level': true,
-    if (isOutdated) 'is_outdated': true,
-    'reactions': reactions.map((r) => r.toJson()).toList(),
-  };
-}
-
-/// IssueComment wire DTO — a top-level (timeline) PR comment with reactions.
-class IssueCommentDto {
-  IssueCommentDto({
-    required this.id,
-    required this.body,
-    this.user,
-    this.createdAt,
-    this.reactions = const [],
-  });
-
-  factory IssueCommentDto.fromJson(Map<String, dynamic> json) =>
-      IssueCommentDto(
-        id: (json['id'] as num?)?.toInt() ?? 0,
-        body: json['body'] as String? ?? '',
-        user: json['user'] is Map
-            ? PrUserDto.fromJson((json['user'] as Map).cast<String, dynamic>())
-            : null,
-        createdAt: json['created_at'] as String?,
-        reactions: ((json['reactions'] as List?) ?? const [])
-            .whereType<Map<Object?, Object?>>()
-            .map((r) => ReactionGroupDto.fromJson(r.cast<String, dynamic>()))
-            .toList(),
-      );
-
-  final int id;
-  final String body;
-  final PrUserDto? user;
-  final String? createdAt;
-  final List<ReactionGroupDto> reactions;
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'body': body,
-    'user': ?user?.toJson(),
-    'created_at': ?createdAt,
-    'reactions': reactions.map((r) => r.toJson()).toList(),
   };
 }
 

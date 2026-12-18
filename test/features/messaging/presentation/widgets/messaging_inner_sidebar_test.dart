@@ -35,6 +35,7 @@ import 'package:control_center/features/messaging/providers/space_folder_provide
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_space_provider.dart';
 import 'package:control_center/features/repos/providers/repo_providers.dart';
+import 'package:control_center/features/rigs/presentation/rig_tab_surfaces.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
@@ -3440,6 +3441,44 @@ void main() {
         expect(disabledItems[1].label, l10n.archivedConversations);
         expect(disabledItems[1].enabled, isFalse);
         expect(disabledItems[1].trailingChild, isNull);
+      },
+    );
+
+    testWidgets(
+      'messagingNewTabMenu offers only the machines that are set up',
+      (tester) async {
+        final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+        final layout = EditorLayoutController.single();
+        addTearDown(layout.dispose);
+        final rigs = IdeRigHost(layout: () => layout);
+        List<String?> labels(IdeRigCapabilities capabilities) => [
+          for (final item in messagingNewTabMenu(
+            l10n: l10n,
+            leafId: 'leaf-0',
+            spaceId: 'g-1',
+            capabilities: capabilities,
+            rigs: rigs,
+            mounted: () => true,
+            openNextFrame: (_, _) {},
+            onNewConversation: () {},
+            onArchivedConversations: () {},
+          ))
+            item.label,
+        ];
+
+        // Nothing set up: no heading over no rows.
+        final none = labels(const IdeRigCapabilities());
+        expect(none, isNot(contains(l10n.ideMenuSectionMachines)));
+        expect(none, isNot(contains(l10n.rigMenuAndroid)));
+        expect(none, isNot(contains(l10n.rigMenuComputer)));
+
+        final some = labels(
+          const IdeRigCapabilities(surfaces: {RigTabSurfaces.computer}),
+        );
+        expect(some, contains(l10n.ideMenuSectionMachines));
+        expect(some, contains(l10n.rigMenuComputer));
+        expect(some, isNot(contains(l10n.rigMenuAndroid)));
+        expect(some, isNot(contains(l10n.rigMenuIosSimulator)));
       },
     );
   });

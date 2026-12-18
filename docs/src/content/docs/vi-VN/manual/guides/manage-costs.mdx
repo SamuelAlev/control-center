@@ -2,41 +2,29 @@
 title: Quản lý chi phí
 description: Xem các agent của bạn đang chi bao nhiêu, giới hạn một lượt chạy tự chủ và cắt giảm lượng token dùng.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi
-sourceHash: 040176a3840653a57c823ce4ff7e3ed9cf071c07
+sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
 ---
 
-Hướng dẫn này chỉ cách xem các lượt chạy agent tốn bao nhiêu và cách giới hạn một lượt chạy tự chủ.
-
-## Chi phí được ghi lại như thế nào
-
-Mỗi lượt chạy agent đều ghi một bản ghi lượt chạy mang theo token đầu vào, token đầu ra, token suy luận, token đọc từ bộ nhớ đệm và ghi vào bộ nhớ đệm, chi phí ước tính theo micro-đô la (một phần triệu đô la Mỹ), cùng chi phí của mọi subagent mà nó sinh ra.
-
-Giá đến từ danh mục models.dev, vốn chỉ được dùng để làm phong phú danh sách mô hình bằng giá và cửa sổ ngữ cảnh — không bao giờ là nguồn id mô hình. Một mô hình mà danh mục không thể định giá sẽ ghi **$0** và những lượt chạy không tốn chi phí bị loại khỏi phần tóm tắt **Sử dụng và chi phí**. Vì vậy một mô hình Ollama cục bộ hoàn toàn không hiển thị chi tiêu nào, dù số token của nó vẫn được ghi lại. Một gói cước trọn gói (kimi-code, một thuê bao Claude) cũng vậy, nhưng chỉ khi danh mục không có giá cho mô hình đã phục vụ; nếu có, lượt chạy vẫn được ước tính theo chính mức giá đó. Trong một chuỗi dự phòng, lượt chạy được định giá theo mô hình thực sự phục vụ nó, chứ không phải mô hình được yêu cầu.
+Mỗi lượt chạy agent ghi lại số token và chi phí ước tính. Giá lấy từ danh mục models.dev; một mô hình mà danh mục không định giá được, chẳng hạn mô hình cục bộ, sẽ ghi **$0** trong khi số token vẫn được ghi lại.
 
 ## Xem bạn đang chi bao nhiêu
 
-### Quan sát → Phân tích
+### Quan sát
 
-Truy cập từ chân thanh điều hướng phụ → **Quan sát**. Tab **Mức dùng** mở trước (tổng token trọn đời); hãy chuyển sang **Phân tích** — tab thứ hai — để vào bề mặt chi phí chính:
+Mở **Quan sát** từ chân thanh bên. Tab **Mức dùng** hiển thị tổng token và hoạt động theo thời gian. Tab **Phân tích** là chế độ xem chi phí chính:
 
-- Bộ chọn khoảng thời gian: 24 giờ qua, 7 ngày qua, 30 ngày qua hoặc mọi lúc
-- Bộ lọc theo khía cạnh trên agent, mô hình, trạng thái và vai trò, dưới dạng các chip có thể bỏ chọn
-- Dải KPI: tổng số lượt chạy, tổng chi phí, tỷ lệ lỗi, tỷ lệ cache, token mỗi giây, độ trễ trung bình và thời gian đến token đầu, mỗi chỉ số kèm mức thay đổi so với giai đoạn trước (ẩn ở "Mọi lúc")
-- Biểu đồ hoạt động và chi phí, cùng phần phân tích **Chi phí theo vai trò** chia chi tiêu giữa agent chính, các subagent và cố vấn của nó
-- Bảng theo từng agent sắp xếp theo chi phí, mười dòng đầu kèm nút bật/tắt hiện tất cả. Chạm vào một hàng sẽ lọc mọi bề mặt khác theo agent đó
-- Bản ghi lượt chạy chi tiết, nơi gắn một ngăn kéo bản ghi hội thoại cho lượt chạy được chọn
+- Biểu đồ hoạt động và chi phí, cùng phần chia chi phí giữa agent chính, các subagent và cố vấn của nó
+- Bảng chi phí theo từng agent, xếp hạng các agent có chi phí cao nhất (mười đầu, kèm công tắc hiện tất cả). Chọn một agent để lọc phần còn lại của tab theo agent đó
 
-:::note["Mọi lúc" không phải là mọi lúc]
-Nguồn cấp lượt chạy đăng ký 2000 bản ghi lượt chạy gần nhất trên mọi không gian làm việc, rồi lọc theo không gian đang hoạt động. Trên một máy chủ đông đúc có nhiều không gian làm việc, lịch sử cũ hơn của một không gian làm việc ít hoạt động sẽ rơi ra ngoài cửa sổ đó.
-:::
+Các tab khác, và những lượt chạy mà hub đọc, nằm trong [Đọc Observability](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-sat/).
 
-### Cài đặt → Máy chủ → Nhà cung cấp mô hình
+### Mức dùng gói nhà cung cấp
 
-Thẻ **Sử dụng và chi phí** trên trang này hiển thị chi tiêu ghi nhận được trong bảy ngày qua dưới dạng một con số đô-la duy nhất, kèm phần phân tích theo từng nhà cung cấp và, khi nhà cung cấp có công bố, thời gian cho đến khi cửa sổ hạn ngạch kế tiếp được đặt lại.
+Chip mức dùng trong thanh tiêu đề cho biết bạn đã dùng bao nhiêu của mỗi gói nhà cung cấp đã kết nối, hoặc số dư còn lại của tài khoản trả trước. Mở nó để xem các cửa sổ mức dùng của từng tài khoản và thời điểm chúng đặt lại. Trang của một nhà cung cấp trong **Cài đặt → Máy chủ → Nhà cung cấp mô hình** và bảng khay hệ thống hiển thị thông tin tương tự.
 
 ### Các lượt chạy của một agent
 
-**Cài đặt → Không gian làm việc → Agent** → chọn một agent → **Nhật ký** liệt kê các lượt chạy của nó với trạng thái, thời lượng, thời điểm bắt đầu và kết thúc, PID và adapter. Tab này **không** hiển thị chi phí — hãy dùng bảng theo từng agent trong Quan sát → Phân tích cho việc đó.
+**Cài đặt → Không gian làm việc → Agent** → chọn một agent → **Nhật ký** liệt kê các lượt chạy của nó. Tab này không hiển thị chi phí; hãy dùng bảng theo từng agent trên tab **Phân tích** cho việc đó.
 
 ## Giới hạn một lượt chạy tự chủ
 
@@ -55,47 +43,20 @@ Các lượt chạy này có giới hạn chi tiêu. Lượt chạy bạn bắt 
 | Một lần chạy do một lịch hoặc theo dõi bắt đầu | 5 đô la; lịch dừng ở giới hạn chi phí riêng của nó (50 đô la trừ khi bạn truyền `--budget`, hoặc mặc định của không gian làm việc) |
 | Đánh giá sau một mục tiêu, hoặc `/refine` | 1 đô la |
 
-- Một lượt chạy có giới hạn dừng khi chi tiêu được định giá của nó đạt mức trần, trên harness tích hợp sẵn, Claude Code và agent ACP. Ở mức 90% thì harness tích hợp sẵn và Claude Code trước tiên điều hướng agent kết thúc gọn gàng và để lại một bàn giao sạch, nhờ đó nó không chết giữa tác vụ. Một agent ACP bị hủy khi chạm mức trần.
-- Ngân sách _còn lại_ của mục tiêu được luồn vào từng phân đoạn, nên một ngân sách tường minh không bao giờ bị vượt quá nguyên một phân đoạn.
-- `--days N` thêm một hạn chót và `--max N` một mức trần số phân đoạn. Cả hai đều là tùy chọn; nếu không có chúng, mục tiêu được giới hạn bởi chi phí và bởi điểm dừng khi không có tiến triển.
+- Một lượt chạy có giới hạn sẽ dừng khi chi tiêu đã định giá của nó chạm đến giới hạn.
 - Một mục tiêu chạm ngân sách của nó sẽ dừng ở **Hết ngân sách** và chỉ tiếp tục khi có ngân sách cao hơn, mà chỉ người đã bắt đầu nó mới có thể cấp.
-- Một lần chạy quy trình bị giữ ở giới hạn của điều phối của nó sẽ chờ đến khi người yêu cầu nhấn **Tăng giới hạn** trên trang của lần chạy quy trình đó. Giới hạn mới phải cao hơn giới hạn cũ và mức đã chi, tối đa 1.000 đô la, và một giới hạn không bao giờ bị gỡ bỏ.
-
-Vì mức trần được định giá, một mô hình mà danh mục không thể định giá sẽ không bao giờ chạm tới nó. Thay vào đó, một lượt chạy như vậy bị giới hạn bởi rào chắn chống lặp vòng lặp chết, điểm dừng khi không có tiến triển của một mục tiêu, việc bỏ cuộc sau ba lần thất bại liên tiếp, và chính bạn.
-
-Một tin nhắn trong space, một lượt @-mention, hay một bước quy trình nằm ngoài một điều phối có giới hạn đều không có mức trần chi tiêu riêng. Lượt chạy kết thúc khi mô hình dừng, khi bạn dừng nó, hoặc khi rào chắn vòng lặp chết điều hướng nó.
+- Một lượt chạy quy trình bị giữ ở giới hạn của điều phối của nó sẽ chờ đến khi người yêu cầu nhấn **Tăng giới hạn** trên trang của lần chạy quy trình đó.
 
 ## Cắt giảm lượng token dùng
 
-### Nén một cuộc hội thoại dài
-
-Gõ `/compact` trong khung soạn tin của space. Lệnh này bị chặn ở phía máy khách và không bao giờ lọt vào bản ghi hội thoại; máy chủ gộp phần lịch sử cũ hơn thành một bản tóm tắt được neo và cuộc hội thoại tiếp tục trên ngữ cảnh đã nén.
-
-Việc nén bị từ chối khi một agent đang giữa lượt và khi không có gì đủ cũ để gộp. Harness tích hợp sẵn cũng tự nén khi lịch sử tiến gần cửa sổ ngữ cảnh của mô hình.
-
-### Chọn mức công sức một cách có chủ đích
-
-**Mức suy luận** của một agent (Cài đặt → Không gian làm việc → Agent) cung cấp bất kỳ mức nào mà mô hình đã chọn công bố. Mức càng cao càng tiêu nhiều token suy luận. Hãy để dành những mức cao nhất cho công việc thực sự cần chúng.
-
-### Chọn mô hình cho từng agent
-
-Mô hình là một trường theo từng agent, nên một agent định dạng hay phân loại có thể chạy trên một mô hình rẻ trong khi một agent kiến trúc chạy trên một mô hình đắt. Hãy lọc bảng theo từng agent trong Quan sát → Phân tích theo mô hình để xem cặp đôi nào thực sự đang ngốn chi phí của bạn.
-
-### Tìm những lượt chạy có số token vượt trội
-
-Mở bản ghi lượt chạy trong Phân tích (50 lượt chạy đã lọc mới nhất) và ngăn kéo bản ghi hội thoại với bất kỳ thứ gì bất thường. Nguyên nhân phổ biến là một prompt hệ thống hoặc persona quá dài, ngữ cảnh lẽ ra phải được nén, và một tác vụ lẽ ra nên tách thành vài tác vụ nhỏ hơn.
-
-## Điều gì xảy ra nếu một ngân sách được đặt ngoài luồng
-
-Để cho đầy đủ, nếu `monthlyBudgetMicros` hoặc một chính sách ngân sách được ghi thẳng vào hàng của một agent:
-
-- Ngân sách được đánh giá **sau** khi một lượt chạy hoàn tất, chứ không phải trước khi điều phối. Một bộ lắng nghe khi lượt chạy hoàn tất sẽ so sánh chi tiêu từ đầu tháng đến nay của agent với mức trần của nó.
-- Vượt ngưỡng mềm (mặc định 80%) ghi lại một sự cố cảnh báo và phát một sự kiện `BudgetThresholdCrossed` mà bạn có thể gắn một trình kích hoạt quy trình vào.
-- Cạn ngân sách ghi lại một sự cố cứng, phát cùng sự kiện đó và đảo trạng thái vòng đời của agent thành `paused`.
-- Khối chặn trước điều phối vẫn tồn tại nhưng chỉ được bộ thu gom lượt chạy mồ côi và bộ đối soát phiếu mắc kẹt tham chiếu khi lên lịch khôi phục — một lần điều phối bình thường không bao giờ chạm tới nó và không có gì trên đường điều phối kiểm tra trạng thái tạm dừng. Tín hiệu duy nhất có thể thấy là huy hiệu vòng đời trong sơ đồ tổ chức.
+- **Nén một cuộc hội thoại dài.** Gõ `/compact` để gộp lịch sử cũ hơn thành một bản tóm tắt. Xem [Lịch sử hội thoại](/vi-VN/so-tay/khai-niem/lich-su-hoi-thoai/).
+- **Chọn mức nỗ lực suy luận.** **Mức suy luận** của một agent (**Cài đặt → Không gian làm việc → Agent**) cung cấp các mức mà mô hình của nó công bố.
+- **Chọn mô hình cho từng agent.** Một agent phân loại có thể chạy trên mô hình rẻ, trong khi agent kiến trúc chạy trên mô hình đắt tiền.
+- **Tìm các lượt chạy có số token bất thường.** Mở bản ghi của bất kỳ lượt chạy bất thường nào trong danh sách lượt chạy của **Phân tích**. Các nguyên nhân thường gặp là system prompt hoặc persona dài, một cuộc hội thoại đáng lẽ phải được nén, và một tác vụ đáng lẽ phải được tách thành nhiều tác vụ.
 
 ## Hướng dẫn liên quan
 
+- [Đọc Observability](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-sat/)
 - [Tạo và cấu hình một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/)
 - [Quản lý adapter và mô hình](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/)
 - [Chẩn đoán một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chan-doan-agent/)

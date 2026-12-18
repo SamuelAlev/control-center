@@ -2,112 +2,46 @@
 title: Kör en orkestrering
 description: Be en orkestrerare om en plan, granska och redigera den i Plan Studio, godkänn den en gång och låt en genererad pipeline göra jobbet.
 slug: sv-SE/handbok/how-to-guider/kor-orkestrering
-sourceHash: 551c61fa3c5c540de1e9eabdd94511c8ab324a4b
+sourceHash: 5c79a43b4578f8f39ca71a51b8c12d41f4ce183f
 ---
 
-Den här guiden visar hur du förvandlar ett stort mål till en plan för hela
-teamet som kör sig själv. Se [Orkestrering](/sv-SE/handbok/koncept/orkestrering/)
-för hur det fungerar.
-
-## När du ska använda en orkestrering
-
-Välj en orkestrering när förfrågan är större än en enskild agent och du inte
-redan vet exakt vilka steg som behövs. För en enstaka uppgift skickar du ett
-meddelande till en agent i en
-[yta](/sv-SE/handbok/how-to-guider/chatta-med-agent/); för en process du kan
-beskriva för hand bygger du en
-[pipelinemall](/sv-SE/handbok/how-to-guider/skapa-pipeline/).
+Välj en orkestrering när förfrågan är större än en enskild agent och du inte redan vet exakt vilka steg som behövs. För en enstaka uppgift skickar du ett meddelande till en agent i en [yta](/sv-SE/handbok/how-to-guider/chatta-med-agent/); för en process du kan beskriva för hand bygger du en [pipeline](/sv-SE/handbok/how-to-guider/skapa-pipeline/). Om hur orkestrering fungerar, se [Orkestrering](/sv-SE/handbok/koncept/orkestrering/).
 
 ## Steg 1: Be om planen
 
-1. Öppna (eller skapa) en yta och ett **ankarärende**. Varje förslag kräver ett
-   (`propose_orchestration` tar `ticket_id`); den delade ytan kommer från det
-   ärendet.
-2. Byt vid behov meddelandefältets lägesväljare till **Orkestrera**. Det läget
-   begränsar agenten till att läsa och föreslå – minnet, kodgrafen, läsning av
-   repos och ärenden, `propose_orchestration` och playbook-verktygen – så att
-   den inte börjar skriva kod i stället för att planera.
+1. Öppna (eller skapa) en yta och ett **ankarärende**. Varje förslag görs mot ett sådant, och den delade ytan kommer från det ärendet.
+2. Byt eventuellt konversationens läge till **Orkestrera**, så att agenten planerar i stället för att skriva kod (se [Lägen](/sv-SE/handbok/koncept/lagen/)).
 3. @-nämn din orkestrerare (oftast din CEO-agent) och formulera målet med
    vanliga ord:
 
 > @ceo Undersök konkurrensbilden för en offline-first mötesinspelare och skriv
 > ett positioneringsdokument på en sida.
 
-Orkestreraren svarar med ett strukturerat **förslagskort** i ytan: rollerna den
-behöver, arbetet uppdelat i underärenden, en valfri forsknings- och
-diskussionsfas, ett syntessteg som tar fram leveransen och en budget.
-
-Eftersom förslaget är ett typat objekt validerar appen det (välformade roller,
-deklarerade utdatascheman, en DAG utan cykler) innan något körs. Ett förslag som
-inte klarar valideringen kan inte godkännas.
-
 ## Steg 2: Granska och redigera förslaget
 
-Kortet i chatten erbjuder tre åtgärder: **Godkänn plan**, **Avvisa** och
-**Öppna** – den sista öppnar planen i Plan Studio som en flik i redigeraren.
-Själva kortet går inte att redigera.
+Kortet erbjuder **Godkänn plan**, **Avvisa** och **Öppna**.
 
-För att ändra något trycker du på **Öppna** och arbetar i inspektören till
-höger:
-
-- **Titel**, **beskrivning**, **roll**, **beroenden** och **utdataschema** för
-  valfritt arbetssteg. Roll betyder här vilken av planens befintliga rollnycklar
-  som äger steget – du kan inte låsa en roll till en namngiven agent eller
-  redigera anställningslistan från inspektören, och du kan inte redigera
-  budgeten.
-
-Två saker är skrivskyddade: strukturella noder (forskning, diskussion, syntes)
-och alla noder vars arbete redan har körts. Redigering är bara möjlig så länge
-orkestreringen fortfarande är `proposed`.
-
-Tryck på **Uppskatta** i godkännandefältet för intervall för kostnad,
-varaktighet och spridningsradie innan du godkänner. Se
-[Arbeta i Plan Studio](/sv-SE/handbok/how-to-guider/plan-studio/) för hela
-redigeraren.
-
-:::note[Budgeten håller körningen]
-Ett förslags budget jämförs med _uppskattningen_ i godkännandefältet: när uppskattningens övre gräns överstiger den blir totalen röd med en varning om över budget. Medan planen körs kontrollerar servern utgifterna före varje nytt steg. När budgeten är nådd hålls körningen och inget nytt startar; steg som redan körs slutförs. Den som begärde körningen får ett meddelande och trycker på **Höj gräns** på pipelinekörningens sida för att fortsätta. Se [Hantera kostnader](/sv-SE/handbok/how-to-guider/hantera-kostnader/).
-:::
+Tryck på **Uppskattning** i godkännandefältet för intervall för kostnad, varaktighet och spridningsradie innan du godkänner. Se [Arbeta i Plan Studio](/sv-SE/handbok/how-to-guider/plan-studio/) för hela redigeraren.
 
 ## Steg 3: Godkänn
 
-Godkänn planen, antingen från kortet i chatten eller från godkännandefältet i Plan Studio. **Det här är ditt enda beslut.** Godkännande är förbehållet en operatör – det finns inget MCP-verktyg för det, så en agent kan föreslå och revidera men aldrig godkänna sin egen plan. Att godkänna kräver skrivåtkomst till ytans repositorier, och körningen agerar sedan för den person som godkände den.
-
-Härifrån omvandlar en deterministisk materialiserare (en ren funktion, ingen
-LLM) förslaget till en riktig
-[pipeline](/sv-SE/handbok/koncept/pipelines/) och skapar stommen:
-
-- anställer eventuella nya roller (och registrerar id:n för de anställda
-  agenterna så att en krasch mitt i godkännandet kan återupptas utan
-  dubbelanställningar)
-- grupperar rollerna i ett **team**
-- skapar ett **projekt** och registrerar föräldraärendet under det
-- startar **pipelinekörningen** som driver allt
-
-Statusen går till `approved` och sedan `executing`.
+Tryck på **Godkänn plan** på kortet eller i Plan Studios godkännandefält. Att godkänna kräver skrivåtkomst till ytans repon, och körningen agerar då för dig.
 
 ## Steg 4: Se den köra
 
-Underärendena körs som pipelinesteg; om du aktiverade en diskussionsomgång
-lägger varje roll först fram en position. Förloppet syns där du redan tittar:
+Följ framstegen på:
 
 - **föräldraärendet** som orkestreringen förankrades i
-- den delade **ytan** som teamet pratar i, där planens rad visar varje nods
-  status
-- detaljvyn för **pipelinekörningen**, med sin vanliga graf och kostnad per steg – se
-  [Övervaka pipelinekörningar](/sv-SE/handbok/how-to-guider/overvaka-pipelines/)
-- **projektet** som föräldraärendet registrerades under
+- den delade **yta**n, där planens rad visar status för varje steg
+- sidan för **pipelinekörning**, med graf och kostnad per steg (se [Övervaka pipelinekörningar](/sv-SE/handbok/how-to-guider/overvaka-pipelines/))
 
-När underärendena är klara går statusen till `synthesizing` och syntessteget tar
-fram leveransen. Den texten publiceras i den delade ytan och föräldraärendet
-markeras som slutfört, därefter `completed`.
+När körningen når planens budget hålls den, den misslyckas inte: du får en avisering och trycker på **Höj gräns** på pipelinekörningens sida för att fortsätta (se [Hantera kostnader](/sv-SE/handbok/how-to-guider/hantera-kostnader/#sätt-ett-kostnadstak-för-en-autonom-körning)).
 
 ## Avbryt i tid
 
-Tryck på **Avbryt orkestrering** på kortet i chatten, eller **Avbryt körning** i
-godkännandefältet i Plan Studio. Ett avbrott river ner arbetet som pågår.
+Tryck på **Avbryt orkestrering** på kortet, eller på **Avbryt körning** i Plan Studios godkännandefält.
 
-En orkestrering misslyckas när materialiseringen misslyckas, eller när dess genererade pipelinekörning misslyckas (forskning, diskussion, syntes eller persist – de stegen fortsätter inte vid fel). Genererade **arbetssteg** fortsätter alltid vid fel, så ett misslyckat underärende får inte körningen att misslyckas. Att nå budgeten håller körningen i stället för att misslyckas med den, och det finns ingen tröskel för "alla underärenden misslyckades".
+Ett underärende som misslyckas gör inte att körningen misslyckas: arbetssteg fortsätter efter ett fel.
 
 ## Relaterade guider
 

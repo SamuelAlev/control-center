@@ -2,7 +2,7 @@
 title: Conversations de PR
 description: Comment un commentaire de PR GitHub devient un tour d’agent sans webhook, ce qui autorise son auteur et à qui chaque partie de la conversation est attribuée.
 slug: fr-CA/manuel/concepts/conversations-de-pr
-sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
+sourceHash: 64047750ec5d5a0076726e78095aff5a457bd6a3
 ---
 
 Une demande de tirage est déjà l’endroit où se déroule la conversation sur le code. Les
@@ -15,56 +15,22 @@ l’application. Un commentaire et une étiquette sont contrôlés de la même f
 membre qui l’a écrit ou ajoutée. Les réponses reviennent sur GitHub, dans la voie où la
 question a été posée.
 
-Trois décisions façonnent la fonctionnalité, et chacune est la même décision que la
-passerelle de clavardage a prise pour le clavardage, reformulée pour une forge : **dans
-quel sens la connexion s’établit**, **ce qui autorise un commentaire qui arrive de
-l’extérieur** et **à qui chaque partie est attribuée**.
-
 ## L’interrogation périodique est le transport
 
-Le seul canal de poussée que GitHub offre à une application est le webhook, et un webhook
-exige une URL entrante — précisément ce que cette surface ne requiert jamais,
-délibérément. La découverte se fait donc par balayage : une recherche avec alias par
-installation de l’application demande à GitHub les PR qui mentionnent `@usectrl` ainsi que les PR ouvertes qui portent l’étiquette de révision, les PR qui ont
-déjà un espace de révision voient leurs fils de commentaires lus, et le tout est comparé
-par identifiant de commentaire avec ce qui a été vu au balayage précédent. Une app propre
-balaie chaque minute au plus 25 PR. Par Connect, les appels puisent dans le quota GitHub
-propre aux membres : le balayage a donc lieu toutes les deux minutes sur au plus 10 PR, et
-un espace de travail sous 15 % de son quota est sauté jusqu’à ce qu’il se rétablisse.
-Connect lui-même ne voit jamais le contenu des PR.
+Le seul canal de poussée que GitHub offre à une application est le webhook, et un webhook exige une URL entrante, précisément ce que cette surface n’exige jamais. Le serveur interroge donc GitHub : il recherche les PR qui mentionnent `@usectrl` et les PR ouvertes qui portent l’étiquette de révision, lit les fils de commentaires des PR qui ont déjà un espace de révision, et compare les identifiants de commentaires avec ceux vus au balayage précédent. Une app propre balaie chaque minute au plus 25 PR. Par Connect, les appels puisent dans le quota GitHub propre aux membres : le balayage a donc lieu toutes les deux minutes sur au plus 10 PR, et un espace de travail sous 15 % de son quota est sauté jusqu’à ce qu’il se rétablisse.
 
-Les conséquences de ce choix méritent d’être nommées :
+Les conséquences :
 
-- **La latence correspond à un intervalle de balayage, pas à un événement.** L’accusé de
-  réception 👀 arrive en l’espace d’un balayage. Rien d’urgent n’en dépend.
-- **Une seule fois, par commentaire.** Les identifiants de commentaire sont uniques dans
-  tout GitHub; chacun est consigné dès qu’il est classé comme admissible, avant que quoi
-  que ce soit agisse sur lui. Un plantage peut faire perdre le traitement d’un
-  commentaire, jamais le déclencher deux fois.
-- **Le temps hors ligne est rattrapé, pas rejoué.** L’ensemble des commentaires vus est
-  conservé, de sorte qu’un redémarrage livre ce qui est arrivé pendant l’arrêt. La seule
-  exception est le tout premier balayage : faute de mémoire pour comparer, tout ce qui est
-  en attente est consigné en silence — un opérateur qui a étiqueté vingt PR avant
-  l’existence de ce serveur ne doit pas retrouver vingt révisions en cours.
+- **La latence correspond à un intervalle de balayage, pas à un événement.** L’accusé de réception 👀 arrive en l’espace d’un balayage.
+
 - **L’étiquette est un ensemble, pas un événement.** La recherche signale la _présence_ de
   l’étiquette, donc une PR étiquetée déclenche une seule fois, pour de bon. Réajouter une
   étiquette après l’avoir retirée est invisible pour le balayage; une mention est la voie
   de réexécution.
 
-La recherche s’exécute une fois par compte d’installation, sur le client de ce propriétaire,
-car un jeton ne voit que les dépôts de sa propre installation — un identifiant unique à
-l’échelle du serveur manquerait silencieusement toutes les PR relevant des autres
-installations de l’application.
-
 ## C’est l’appartenance qui autorise, pas le commentaire
 
-Un commentaire de PR arrive avec un auteur — une identité externe non authentifiée
-jusqu’à preuve du contraire. Le serveur résout l’identifiant numérique immuable du compte
-GitHub de l’auteur (jamais l’identifiant de connexion, qui peut être renommé et réutilisé)
-au moyen des connexions GitHub des membres de l’espace de travail, reconstruites selon un
-TTL parce que des gens se connectent et sont invités pendant que le serveur fonctionne.
-Pour l’étiquette `ai-review`, la personne résolue est celle qui l’a ajoutée le plus
-récemment.
+Un commentaire de PR arrive avec un auteur — une identité externe non authentifiée jusqu’à preuve du contraire. Le serveur résout l’identifiant numérique immuable du compte GitHub de l’auteur (jamais l’identifiant de connexion, qui peut être renommé et réutilisé) au moyen des connexions GitHub des membres de l’espace de travail. Pour l’étiquette `ai-review`, la personne résolue est celle qui l’a ajoutée le plus récemment.
 
 Trois vérifications, dans l’ordre, et l’échec de l’une d’elles est silencieux — rien n’est
 publié :
@@ -75,75 +41,34 @@ publié :
 - **Un accès en poussée.** Les réponses utilisent un jeton pour ce seul dépôt, limité à
   l’accès de ce membre à celui-ci. Si le serveur ne peut pas en émettre un, il ne poursuit pas
 
-Chaque vérification s’exécute avant tout accusé de réception, de sorte qu’un inconnu
-n’obtient ni réaction ni réponse. Un commentaire n’est jamais attribué à quelqu’un qui ne
-l’a pas envoyé, et les propos d’un inconnu n’entrent jamais dans un espace de travail
-qu’il ne peut pas voir.
+Toutes les vérifications ont lieu avant tout accusé de réception, de sorte qu’un inconnu ne reçoit ni réaction ni réponse.
 
 ### La revendication
 
-La dernière étape avant tout travail est une réaction 👀, ajoutée avec la connexion GitHub
-propre à l’auteur. GitHub répond `201` pour une nouvelle réaction et `200` pour une
-réaction qui existe déjà : la réaction sert donc aussi de verrou. Quand la même personne
-est connectée sur deux serveurs qui lient tous deux le dépôt, seul le premier à réagir fait
-le travail. Un commentaire que plusieurs espaces de travail d’un même serveur voient est
-offert à chacun, et la même revendication tranche.
+La dernière étape avant tout travail est la réaction 👀 du robot, sur un jeton borné par l’auteur. GitHub répond `201` pour une nouvelle réaction et `200` pour une réaction qui existe déjà : la réaction sert donc aussi de verrou. Lorsque deux serveurs qui utilisent la même app GitHub lient tous deux le dépôt, seul le premier à réagir fait le travail.
 
 ## Deux identités, délibérément
 
 Chaque partie de la conversation porte une identité différente, et cette différence est la
 fonctionnalité même :
 
-- **Sur GitHub, la réponse est une automatisation qui agit en votre nom.** Chaque réponse
-  utilise un jeton pour ce seul dépôt, limité à l’accès du membre qui pose la question,
-  et elle est rédigée par le compte `[bot]` de l’app. Une exception : sur l’app partagée
-  Control Center Connect, le robot ne publie dans les fils de révision que lorsque
-  l’opérateur de Connect a inscrit l’installation; sinon, une réponse dans un fil de
-  révision est rédigée par le compte du membre qui pose la question. Dans les deux cas, chaque réponse commence par `**Control Center** (for @login):`, qui indique qui a
-  posé la question et sert aussi de garde anti-boucle. Les @-mentions dans les mots de
-  l’agent sont rendues inertes, de sorte qu’une réponse ne notifie jamais un utilisateur ou une équipe.
-- **Dans l’espace, la question est la vôtre.** Le message est attribué au membre obtenu par
-  résolution de l’auteur, et l’exécution de l’agent se fait en son nom : ses commits lui
-  appartiennent, et le cadran d’autonomie de l’espace ainsi que les garde-fous
-  d’action s’appliquent exactement comme à un message saisi dans l’application. Les
-  écritures vers la forge provenant de l’exécution utilisent des jetons limités à un dépôt
-  et bornés par ce membre, jamais sa connexion remise telle quelle.
-
-Publier les constatations de révision vers GitHub demeure une décision humaine, prise dans
-Control Center. Une mention peut _lancer_ une révision; seul un humain en publie une.
+- **Sur GitHub, la réponse est une automatisation qui agit en votre nom.** Chaque réponse est rédigée par le compte `[bot]` de l’app, avec un jeton pour ce seul dépôt, limité à l’accès du membre qui pose la question. Une réponse dans le fil de la conversation commence par `**Control Center** (for @login):`, qui indique qui a posé la question ; une réponse à l’intérieur d’un fil de révision se place sous la question et ne comporte aucun préfixe. Les @-mentions dans les propos de l’agent sont rendues inertes, de sorte qu’une réponse ne notifie jamais un utilisateur ou une équipe.
+- **Dans l’espace, la question est la vôtre.** Le message est attribué au membre associé à l’auteur, et l’exécution de l’agent se fait en son nom : ses commits lui appartiennent, et le cadran d’autonomie de l’espace ainsi que les garde-fous d’action s’appliquent exactement comme à un message saisi dans l’application.
 
 ## Le garde anti-boucle
 
-Tout ce qui est produit par un compte de robot est écarté avant l’exécution de quelque
-filtre que ce soit — le nôtre en particulier, et tout suffixe `[bot]`, pour qu’un robot de
-révision appartenant à une autre application ne puisse pas non plus réveiller le nôtre —
-tout comme chaque commentaire qui commence par le préfixe `**Control Center** (for @`,
-puisqu’une réponse dans un fil de révision par Connect peut être rédigée par le compte d’une personne. Sans cela, les
-réponses arriveraient comme de nouveaux commentaires et redéclencheraient la passerelle
-sans fin.
+Tout ce qui est rédigé par un compte robot est écarté avant que la moindre barrière ne s’exécute : le nôtre, et tout autre compte `[bot]`, afin qu’un robot de révision appartenant à une autre app ne puisse pas non plus réveiller le nôtre. Il en va de même pour chaque commentaire qui commence par le préfixe `**Control Center** (for @` ou qui porte le marqueur caché d’un constat publié. Sans cela, les réponses arriveraient comme de nouveaux commentaires et redéclencheraient la passerelle sans fin.
 
 Seul `@usectrl` déclenche le travail. L’identifiant de connexion de l’App (`<slug>[bot]`) et son slug nu n’adressent rien : GitHub n’offre aucune saisie semi-automatique pour un compte d’application, et un slug nu peut appartenir à un utilisateur humain.
 
 ## Ce qui n’est délibérément pas offert
 
-- **Aucune publication automatique.** Les constatations arrivent dans l’espace de révision;
-  publier vers GitHub est une action humaine distincte
-- **Aucune identité approximative.** L’auteur est résolu vers exactement un membre ou bien
-  est ignoré — il n’y a pas d’attribution à l’estime
-- **Aucune approbation depuis une conversation.** Une réponse peut commenter, mais
-  une révision `APPROVE` est refusée avant d’être envoyée. Seule une révision IA
-  publiée qui dit Ship approuve
-- **Aucun webhook de GitHub App.** Cette surface n’en enregistre jamais, donc il n’y a
-  aucune URL entrante à exposer pour les commentaires de PR. Les autres webhooks du
-  produit (pipelines, synchronisation des tickets) relèvent d’une configuration distincte
-  et facultative.
-
+- **Aucune approbation depuis une conversation.** Une réponse peut commenter, mais une révision `APPROVE` est refusée avant d’être envoyée. Seule une révision IA publiée qui dit Ship approuve
 ## Voir aussi
 
 - [Parler à Control Center depuis une PR GitHub](/fr-CA/manuel/guides/conversations-pr-github/) :
   la procédure détaillée pour tout cela
-- [Passerelles de clavardage](/fr-CA/manuel/concepts/passerelles-de-clavardage/) : les trois
-  mêmes décisions, prises pour le clavardage
+- [Passerelles de clavardage](/fr-CA/manuel/concepts/passerelles-de-clavardage/) : le même modèle, conçu pour le clavardage
 - [Créer la GitHub App](/fr-CA/manuel/guides/github-app/) : d’où vient l’identité de robot
   d’une app propre
 - [Multijoueur — identité, appartenance et présence](/fr-CA/manuel/concepts/multijoueur/) :

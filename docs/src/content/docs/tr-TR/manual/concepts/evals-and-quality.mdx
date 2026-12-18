@@ -2,7 +2,7 @@
 title: Eval’ler ve kalite
 description: Eval paketleri ve sürüme sabitlenmiş beceri kampanyaları, ve kanıtlarının nasıl yorumlanacağı.
 slug: tr-TR/kilavuz/kavramlar/evaller-ve-kalite
-sourceHash: b9a6769a12328e128f46d51deb2ac66dd401e00f
+sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
 ---
 
 **Gözlemlenebilirlik → Kalite** hem tek görevlik eval paketlerini hem de
@@ -18,21 +18,9 @@ sabitlenmiş bir SHA’ya sahip isteğe bağlı bir test düzeneği ve bir
 değerlendirici listesi. Değerlendiricilerde önce deterministik olanlar çalışır;
 onların ifade edemediği şeyleri ise LLM rubriğine dayalı bir yargıç kapsar.
 
-Bir çalışma alanı oluşturulduğunda beş başlangıç paketi tohumlanır. Bu paketler
-orkestrasyon önerilerini, yerleştirilmiş bir hatayı bulan bir incelemeyi, plan
-modunun salt okunur kalmasını, plan modunun bir plan üretmesini ve bir bilet
-gidiş-dönüşünü kapsar. Tohumlama `WorkspaceCreated` olayını dinler
-(`workspace.create` tarafından yayımlanır), zaten var olan bir adı atlar ve
-eski çalışma alanlarını geriye dönük doldurmaz.
+Beş başlangıç paketi, bir çalışma alanı oluşturulduğunda tohumlanır. Bu paketler orkestrasyon önerilerini, yerleştirilmiş bir hatayı bulan bir incelemeyi, plan modunun salt okunur kalmasını, plan modunun bir plan üretmesini ve bir bilet gidiş-dönüşünü kapsar. Eski çalışma alanları geriye dönük doldurulmaz.
 
-### Nerede görünürler
-
-**Gözlemlenebilirlik → Kalite** (`/workspaces/<id>/observability`) çalışma
-alanındaki her paketi listeler.
-
-Paketleri `evals.upsertSuite`, `evals.deleteSuite` ve `evals.watchSuites`
-üzerinden oluşturun, listeleyin, düzenleyin ve silin. Kalite sekmesi liste; bu
-işlemler ise düzenleyicidir.
+Kalite sekmesi her paketi en son çalıştırmalarıyla birlikte listeler. Sunucu bir paketi çalıştıramaz: **Çalıştır**, “Paket çalıştırılamadı” mesajıyla sonuçlanır.
 
 ## Beceri kampanyaları
 
@@ -45,100 +33,30 @@ bir teşhistir, normal keşif için bir puan değildir.
 bir karşılaştırmanın nasıl seçileceğini ve bütçeli bir çalıştırmaya nasıl izin
 verileceğini açıklar.
 
-Kanıt, tam **tüm paket hash'ine** aittir: `SKILL.md`, üst veri, betikler,
-başvurular ve varlıklar. Sunucu, taranmış değişmez paketleri yakalar ve görev
-kümesini, adaptörü, sağlayıcı/yerel model tanımlayıcısını, protokolü, araç
-şemalarını ve ortam envanterini sabitler. Yerel Claude kampanyaları ayrıca
-yönetilen hesabı ve gözlemlenen CLI sürümünü sabitler. Bir başvuruyu düzenlemek,
-`SKILL.md` değişmemiş olsa bile mevcut kanıtı geçersiz kılar. Bir model takma
-adı, istenen şeyi kaydeder;
-sağlayıcının değişmez ağırlıklarını değil.
+Kanıt, tam **tüm paket hash'ine** aittir: `SKILL.md`, üst veri, betikler, başvurular ve varlıklar. Sunucu ayrıca görev kümesini, adaptörü, sağlayıcıyı ve modeli sabitler. Bir başvuruyu düzenlemek, `SKILL.md` değişmemiş olsa bile mevcut kanıtı geçersiz kılar. Bir model takma adı, istenen şeyi kaydeder; sağlayıcının değişmez ağırlıklarını değil.
 
-Her deneme taze bağlam, home ve test düzeneği durumu alır. Eşleştirilmiş kollar,
-bildirilen beceri müdahalesi dışında aynı ilkeyi ve görev koşullarını kullanır.
-Hedefin yokluğu, adayın üst verisinin ve dosyalarının kullanılamadığı anlamına
-gelir; tüm arka plan yönergelerinin veya becerilerinin kaldırıldığı anlamına
-değil. Görev istemleri, normal keşif karşılaştırmasında adayı adlandırmamalıdır.
+Her deneme taze bağlam, home ve test düzeneği durumu alır. Eşleştirilmiş kollar, bildirilen beceri müdahalesi dışında aynı politikayı ve görev koşullarını kullanır. Hedefin yokluğu, adayın üst verisinin ve dosyalarının kullanılamadığı anlamına gelir; tüm arka plan yönergelerinin ya da becerilerinin kaldırıldığı anlamına gelmez.
 
-Yetkilendirme, yürütme, bütçeler ve çalışma alanı kalıcılığı sunucuya aittir.
-İstemciler ayarları seçer ve kanıtı işler. İlerleme yeniden bağlanmalara dayanır;
-iptal kısmi sonuçları korur ve yeniden başlatma, ücretli çağrıları sessizce
-tekrarlamak yerine bitmemiş işi kesintiye uğramış olarak işaretler. Bu kampanyalar
-rastgele eval paketleri için ayrı yürütücü sözleşmesini sağlamaz.
+İlerleme yeniden bağlanmalardan sonra da korunur; iptal kısmi sonuçları tutar; yeniden başlatma ise tamamlanmamış işi, ücretli çağrıları sessizce yinelemek yerine kesintiye uğramış olarak işaretler.
 
 ## Kanıtları ihtiyatlı okuma
 
-- **Doğruluğa sonuçlar karar verir.** Bağımsız tipli doğrulayıcılar, ajanın
-  başardığı iddiasını değil, eserleri ve ortaya çıkan davranışı denetler.
-  Beklenen yanıtlar adayın muhafazası dışında kalır; üretilen kod ayrı bir
-  muhafaza edilmiş kopyada değerlendirilir.
-- **Yükleme ile faydalılık farklı şeylerdir.** Kullanılabilirlik, gövde/başvuru
-  yüklemeleri ve gözlemlenen betik kullanımı yürütmeyi açıklar. Bir dosyanın
-  okunması, modelin yönergelerini izlediğini kanıtlamaz; gözlemlenemeyen erişim
-  bilinmez kalır.
-- **Eşleştirilmiş temel sürümü koruyun.** Tek başına başarılı bir aday
-  çalıştırması fayda sağlamaz. Kullanılabilir bir becerinin yok sayıldığı
-  denemeleri, başarısız denemeleri ve maliyetlerini dahil edin; yalnızca en iyi
-  yeniden denemeyi tutmayın.
-- **Tekrarlar yeni görevler değildir.** Raporlar belirsizliği göreve göre
-  kümelendirir. Küçük örneklemler, eksik kapsam, kimlik kayması ve bilinmeyen
-  harcama bir benimseme önerisini gerekçelendiremez. Tamamlanmış bir kampanya
-  yine de sonuçsuz kalabilir; iyileşme gösterememek denklik ya da gerileme
-  kanıtı değildir.
-- **Tek tek gerilemeleri inceleyin.** Toplu kazançlar zarar görmüş bir görevi ya
-  da izinsiz bir yan etkiyi gizlememelidir. Güvenlik taramaları, çalışma zamanı
-  güvenlik gözlemleri ve faydalılık ayrı kalır; daha ucuz yürütme, eksik kalite
-  veya güvenlik kanıtını telafi edemez.
-- **Uyumsuz sonuçları birleştirmeyin.** Başka bir model, harness, ilke, test
-  düzeneği veya beceri bileşimi başka bir yapılandırmadır. Transfer ve bileşim
-  kanıtını, geliştirme durumlarından ayrı tutulan setlerde saklayın.
+- **Doğruluğa sonuçlar karar verir.** Bağımsız doğrulayıcılar, eserleri ve ortaya çıkan davranışı denetler; ajanın başardığı yönündeki iddiasını değil.
+- **Yükleme ile faydalılık farklı şeylerdir.** Bir dosyanın okunması, modelin yönergelerini izlediğini kanıtlamaz; gözlemlenemeyen erişim bilinmez kalır.
+- **Eşleştirilmiş temel sürümü koruyun.** Tek başına başarılı bir aday çalıştırması fayda sağlamaz. Yok sayılan becerileri, başarısız denemeleri ve maliyetlerini sayın; yalnızca en iyi yeniden denemeyi tutmayın.
+- **Tekrarlar yeni görevler değildir.** Küçük örneklemler, eksik kapsam, kimlik kayması ve bilinmeyen harcama bir revizyonu benimsemeyi gerekçelendiremez. Tamamlanmış bir kampanya yine de sonuçsuz kalabilir; iyileşme gösterememek denklik ya da gerileme kanıtı değildir.
+- **Tek tek gerilemeleri inceleyin.** Toplu kazançlar zarar görmüş bir görevi ya da izinsiz bir yan etkiyi gizlememelidir. Bir güvenlik taraması, çalışma zamanı güvenliği ve faydalılık ayrı kanıtlardır.
+- **Uyumsuz sonuçları birleştirmeyin.** Başka bir model, harness, ilke, test düzeneği veya beceri bileşimi başka bir yapılandırmadır.
 
-Yerelde yazılmış dokuz pilot görev kümesi, faydalılık, aileye özgü
-yönlendirme/güvenlik ve ayrı tutulmuş transfer/bileşim alanlarında 108 görev
-girdisi içerir. Becerinin amacına uyan bir aile seçin. Referans çözümler ve
-bilinen kötü çıktılar doğrulayıcıları denetler; bu test düzenekleri bir kamu
-benchmark'ının yeniden üretimi değildir ve kurulu bir becerinin faydalı olduğunun
-kanıtı da değildir. Betiklenmiş sağlayıcı yanıtlarıyla yapılan uygulama duman
-testleri, canlı model üzerinde beceri kalitesi ölçümü değildir.
+Paketle gelen görev külliyatları, birkaç beceri ailesi için fayda, yönlendirme ve güvenliği kapsayan, yerelde yazılmış dokuz pilottur; ayrıca aktarım ve bileşim için ayrılmış (held-out) görevler içerir. Becerinin amacına uyanı seçin. Bunlar herkese açık bir kıyaslama değildir; kurulu herhangi bir becerinin faydalı olduğuna dair kanıt da değildir.
 
 ## Yürütme ve kanıt sınırları
 
-Denetimli **yerleşik harness** ve **Claude Code** adaptörleri desteklenir.
-Muhafaza ve etkin kimlik bilgileri yürütmeden önce geçmelidir. Yerleşik
-sağlayıcılar belgelenmiş araç desteği, token sınırları ve fiyatlandırma
-gerektirir; Codex OAuth, ayrı bir OpenAI API anahtarı gerektirmek yerine kendi
-hesabında kimlik doğrular. Claude Code, varsayılan yönetilen hesabı, somut bir
-model kimliğini ve kendi yerel API eşdeğeri maliyet raporunu kullanır.
-
-Claude Code ve Codex OAuth bir **kullanımı durdurma eşiği** kullanır: sürmekte
-olan bir çağrı bütçeyi aşabilir, ardından sonraki çağrılar durur. Bu, faturalanan
-abonelik harcaması ya da katı bir fatura tavanı değildir. API anahtarı kullanan
-sağlayıcılar çağrı öncesi ihtiyatlı rezervleri korur. Bilinmeyen gözlemlenen
-harcama her adaptör için sonraki çağrıları durdurur; eksik kapsam kısmi ya da
-sonucu belirsiz kalır.
-
-Claude, yerel model döngüsünü özel bir denetleyici dizininde çalıştırır; yerleşik
-araçlar ve ortam becerileri devre dışıdır. Tek araçları, yerleşik harness'ın
-kullandığı aynı muhafaza edilmiş konuğa açılan, kimliği doğrulanmış ve sunucuya
-ait MCP köprüsüdür. Kimlik bilgileri o konuğun dışında kalır. Değişen bir CLI
-kimliği ya da araç yüzeyi, yürütücüleri sessizce değiştirmek yerine denemeyi
-geçersiz kılar. Filo değerlendirmesi ve Windows desteklenmez; başarılı bir worker
-Git sorgusu ya da istem yankısı değerlendirme sayılmaz.
-
-macOS'ta muhafaza, konuk ağını ve dış dosya sistemi erişimini reddeder, süreç
-ayrılmasını engeller, CPU/dosya/çıktıyı sınırlar ve sahip olunan alt süreçleri
-temizler, ancak **sabit bir bellek kotası uygulamaz**. Linux bubblewrap
-gerektirir ve bir adres alanı sınırı uygular. İlk muhafaza doğrulaması Linux'u
-değil macOS'u denedi. Eksik muhafaza hiçbir zaman bir ana makine kabuğuna geri
-düşmez. Sağlayıcı kimlik bilgileri, konuk araçlarının dışında, sunucuda kalır.
-
-Deneme kanıtı gizlenir ve 256 KiB ile sınırlanır; bir dışa aktarma 16 MiB ile
-sınırlanır. Büyük dışa aktarmalar, kabul edilen tüm denemeler için kısa
-sonuç/maliyet özetlerini korur ve atlanan veya özetlenen iz içeriğini açıkça
-bildirir. Ne bir dışa aktarma ne de bir rapor, eksiksiz bir özel kaynak yeniden
-oynatma paketi içerir. Sentetik güvenlik kontrolleri, gerçek sızdırma direncini
-kanıtlamaz, karantinayı geçersiz kılmaz ve bir beceriyi güvenli olarak
-sertifikalandırmaz.
+- **yerleşik harness** ve **Claude CLI** adaptörleri desteklenir. Fleet worker’ları ve Windows desteklenmez.
+- Her deneme, ağ erişimi olmayan ve test düzeneğinin dışına erişimi bulunmayan sınırlandırılmış bir konukta çalışır; sağlayıcı kimlik bilgileri sunucuda kalır. Muhafazası olmayan bir ana makine, ana makine kabuğuna dönmek yerine çalışmayı reddeder. macOS **sert bir bellek kotası uygulamaz**; Linux bubblewrap gerektirir.
+- Claude CLI, kendi araçları ve ortam becerileri devre dışı bırakılmış olarak çalışır; konuğa yalnızca Control Center’ın köprüsü üzerinden erişir. CLI sürümü veya araç yüzeyi değişirse deneme geçersiz olur.
+- Deneme kanıtı sansürlenir ve 256 KiB ile sınırlandırılır; bir dışa aktarım 16 MiB ile sınırlandırılır ve özel kaynakların eksiksiz bir yeniden oynatımı değildir.
+- Sentetik güvenlik denetimleri, gerçek veri sızdırmaya karşı direnci kanıtlamaz; karantinayı geçersiz kılmaz ve bir beceriyi güvenli olarak onaylamaz.
 
 ## İlgili kavramlar
 
@@ -149,3 +67,4 @@ sertifikalandırmaz.
 - [Korumalar](/tr-TR/kilavuz/kavramlar/korumalar/): özerklik ayarı
 - [Maliyetleri ve bütçeleri yönetme](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/): bir
   çalıştırmayla birlikte kaydedilen harcama
+- [Gözlemlenebilirliği okuyun](/tr-TR/kilavuz/nasil-yapilir/gozlemlenebilirlik/): **Kalite** sekmesinin nerede durduğu

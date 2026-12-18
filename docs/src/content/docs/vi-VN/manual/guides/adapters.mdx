@@ -2,41 +2,29 @@
 title: Quản lý adapter và mô hình
 description: Kết nối nhà cung cấp mô hình, chọn mô hình mà agent chạy trên đó và kiểm tra máy chủ có những CLI runner agent nào.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/adapter
-sourceHash: a1eaa958e08546cedd2fcc2fc170f1c95ed9a88f
+sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
 ---
 
-Hướng dẫn này chỉ cách kết nối nhà cung cấp mô hình và chọn thứ mà agent chạy
-trên đó.
-
 Mọi thứ ở đây nằm trên một trang: **Cài đặt → Máy chủ → Nhà cung cấp mô hình**.
-Mục trong thanh điều hướng phụ ghi “Nhà cung cấp mô hình”; tiêu đề trang ghi
-“Bộ điều hợp”.
 
 ## Adapter là gì
 
-Adapter là _runner_ thực thi một lượt agent. Có hai adapter và danh sách này cố
-định — bạn không thể thêm cái thứ ba.
+Adapter là _runner_ thực thi một lượt agent. Có hai adapter:
 
 | Adapter                     | CLI      | Truyền tải                                                     |
-| --------------------------- | -------- | -------------------------------------------------------------- |
+| ------------------------- | -------- | --------------------------------------------------- |
 | Control Center (tích hợp sẵn) | không có | Vòng lặp agent trong tiến trình, nói chuyện với nhà cung cấp qua HTTP |
 | Claude Code                 | `claude` | `claude -p --output-format stream-json`                        |
 
-Cursor, Codex, Anthropic, OpenAI và những cái còn lại là **nhà cung cấp** trên
-adapter tích hợp sẵn, không phải CLI riêng. Thứ bạn _có thể_ thêm là một nhà
-cung cấp khác — bất kỳ endpoint tương thích OpenAI hoặc Anthropic nào. Đó là
-phần tiếp theo.
+Cursor, Codex, Anthropic, OpenAI và những cái còn lại là **nhà cung cấp** trên adapter tích hợp sẵn, không phải CLI riêng. Thứ bạn _có thể_ thêm là một nhà cung cấp khác — bất kỳ endpoint tương thích OpenAI hoặc Anthropic nào.
 
 :::note[Việc phát hiện thăm dò máy chủ, không phải máy của bạn]
-Thẻ **Runner đã phát hiện** liệt kê những gì `cc_server` tìm thấy trên `PATH`
-của _máy chủ_. Trên máy khách mỏng hoặc máy khách web, đó là một máy khác với
-máy bạn đang nhìn. Hãy cài CLI trên máy chạy `cc_server`.
+Thẻ **Runner đã phát hiện** liệt kê những gì `cc_server` tìm thấy trên `PATH` của _máy chủ_. Hãy cài CLI trên máy chạy `cc_server`.
 :::
 
 ## Kết nối nhà cung cấp mô hình
 
-Adapter tích hợp sẵn cần ít nhất một nhà cung cấp đã kết nối trước khi có thể
-chạy. Có mười bốn nhà cung cấp có sẵn trong danh mục.
+Adapter tích hợp sẵn cần ít nhất một nhà cung cấp đã kết nối trước khi có thể chạy.
 
 1. Mở **Cài đặt → Máy chủ → Nhà cung cấp mô hình**
 2. Cuộn xuống **Nhà cung cấp & mô hình**
@@ -53,10 +41,7 @@ chạy. Có mười bốn nhà cung cấp có sẵn trong danh mục.
 liệt kê các mô hình mà nhà cung cấp phục vụ, kèm giá trên mỗi triệu token và
 cửa sổ ngữ cảnh của từng mô hình.
 
-Token OAuth được lưu vào kho thông tin xác thực của chính máy chủ và được làm
-mới trước khi hết hạn. Thông tin xác thực của nhà cung cấp có phạm vi **toàn máy
-chủ** — mọi không gian làm việc trên bản cài đều dùng chung, chứ không riêng cho
-một không gian làm việc.
+Thông tin xác thực nhà cung cấp là **dùng chung trên toàn máy chủ**: một kết nối phục vụ mọi không gian làm việc trên cài đặt. Để thay một kết nối, hãy đăng xuất hoặc xóa khóa trên hàng của nó rồi kết nối lại.
 
 ### Thêm nhà cung cấp tùy chỉnh
 
@@ -68,48 +53,34 @@ Dùng mục này cho Ollama, LM Studio, vLLM hoặc một triển khai riêng.
    Anthropic) và nhập **URL gốc** (ví dụ `http://localhost:11434/v1`)
 3. Thêm **khóa API** nếu endpoint cần, rồi nhấn **Thêm nhà cung cấp**
 
-Nhà cung cấp tùy chỉnh xuất hiện trong cùng danh sách, kèm nút xóa mà những nhà
-cung cấp tích hợp sẵn không có.
-
 ## Chọn mô hình cho agent
 
 1. Mở **Cài đặt → Không gian làm việc → Agent** và chọn agent
 2. Trên tab **Cài đặt**, chọn **adapter**
 3. Chọn **mô hình** từ danh sách thả xuống bên cạnh
 
-Với adapter tích hợp sẵn, danh sách thả xuống được tổng hợp trực tiếp từ danh
-mục riêng của từng nhà cung cấp đã kết nối. Nhà cung cấp không có thông tin xác
-thực nào được lưu sẽ đóng góp 0 mô hình, vì vậy một danh sách trống gần như luôn
-có nghĩa là “chưa kết nối gì” chứ không phải “không có gì khả dụng”.
+Với adapter tích hợp sẵn, danh sách thả xuống liệt kê các mô hình của mọi nhà cung cấp đã kết nối, nên một danh sách trống nghĩa là chưa kết nối gì cả. Giá và cửa sổ ngữ cảnh lấy từ [models.dev](https://models.dev); một mô hình thiếu ở đó vẫn chạy được, với giá không xác định.
 
-:::note[models.dev chỉ bổ sung thông tin, không bao giờ là nguồn id]
-Danh mục [models.dev](https://models.dev) đi kèm cung cấp giá và cửa sổ ngữ cảnh
-cho một mô hình đã có trong danh sách trực tiếp. Nó không bao giờ thêm id mô
-hình. Nếu một mô hình bạn mong đợi bị thiếu, endpoint của nhà cung cấp đang
-không trả về mô hình đó.
+:::note[Một agent không có adapter chạy trên vòng lặp tích hợp sẵn]
+Các agent mà một không gian làm việc mới khởi tạo không có adapter và không có mô hình. Chúng chạy trên **Control Center (built-in)** với mô hình mặc định của Anthropic, nên chúng thất bại với `No credential for provider "anthropic"` cho đến khi bạn kết nối Anthropic hoặc đặt adapter và mô hình của chúng. Quá trình thiết lập ban đầu đặt runner mà bạn chọn cho mọi agent đã tồn tại tại thời điểm đó; các không gian làm việc được tạo sau sẽ bắt đầu ở trạng thái chưa đặt.
 :::
 
-Id mô hình cho adapter tích hợp sẵn có dạng đủ điều kiện `provider/model` và có
-thể mang chuỗi dự phòng phân tách bằng `|`. Khi dùng dự phòng, chi phí được tính
-theo mô hình thực sự phục vụ lượt chạy, không phải mô hình bạn yêu cầu.
+## Xoay vòng qua nhiều tài khoản
 
-:::note[Agent không có adapter sẽ chạy trên vòng lặp tích hợp sẵn]
-Mỗi không gian làm việc tạo sẵn sáu agent — một CEO cùng `qa`, `architect`,
-`engineer`, `librarian` và `content-synthesizer` — không có adapter và không có mô
-hình. Việc điều phối sẽ quay về **Control Center (tích hợp sẵn)**; không có runner
-mặc định ở cấp không gian làm việc hay thiết bị. Nhật ký chạy ghi `cc-harness` cho
-những lần chạy đó, nên bản ghi nêu rõ thứ thực sự đã chạy.
+Gắn nhiều hơn một tài khoản vào một runner và Control Center sẽ chuyển sang tài khoản tiếp theo khi một tài khoản hết hạn mức hoặc đăng nhập của nó thất bại.
 
-Khi cũng không có mô hình, vòng lặp tích hợp sẵn sẽ hỏi Anthropic mô hình mặc
-định của nó. Vì vậy một agent để trống hoàn toàn sẽ chạy nếu bạn đã kết nối tài
-khoản Anthropic, còn nếu không thì thất bại với `No credential for provider "anthropic"`.
+1. Thêm các tài khoản. Với Claude Code, nhấn **Thêm tài khoản** dưới **Tài khoản Claude Code** trên runner Claude Code, mỗi lần đăng nhập một lần. Với một nhà cung cấp mà bạn đăng nhập qua trình duyệt, nhấn **Thêm tài khoản khác** trên hàng của nó
+2. Với hai tài khoản trở lên, một điều khiển **Luân phiên** xuất hiện bên dưới chúng, với một hàng cho mỗi tài khoản. Cho đến khi bạn thay đổi gì đó, mọi tài khoản đều được dùng, theo thứ tự hiển thị. Bỏ chọn một tài khoản để loại nó ra, sắp xếp phần còn lại bằng **Di chuyển lên** và **Di chuyển xuống**, rồi chọn:
 
-Khi hoàn tất bước adapter trong quá trình thiết lập ban đầu, hệ thống sẽ gán bù
-cặp bạn đã chọn cho **mọi** agent vẫn còn thiếu adapter hoặc mô hình — cả CEO
-lẫn các agent chuyên môn, trong mọi không gian làm việc tồn tại tại thời điểm
-đó. Những không gian làm việc tạo sau vẫn tạo sẵn cả sáu agent ở trạng thái chưa
-đặt. Hãy đặt adapter và mô hình một cách rõ ràng cho mọi agent bạn định dùng.
-:::
+| Luân phiên | Tác dụng |
+| ----------------- | ----------------------------------------------------------------------------- |
+| **Đã ghim** | Luôn bắt đầu ở tài khoản đầu tiên. Các tài khoản khác vẫn là phương án dự phòng nếu nó thất bại |
+| **Xoay vòng** | Phân bổ các lượt chạy qua các tài khoản, chuyển sang tài khoản tiếp theo ở mỗi lần điều phối |
+| **Từng cái một** | Dùng hết tài khoản đầu tiên trước khi chạm vào tài khoản tiếp theo |
+
+Đây là luân phiên của không gian làm việc. Để cấp cho một agent riêng, hãy mở agent trong **Cài đặt → Không gian làm việc → Agent** và dùng tab **Tài khoản** của nó; nó kế thừa các tài khoản của không gian làm việc cho đến khi bạn thay đổi gì đó, và **Đặt lại theo tài khoản của không gian làm việc** sẽ quay lại như cũ.
+
+Một tài khoản hết hạn mức sẽ hiện **hết hạn mức đến** một thời điểm và bị bỏ qua cho đến lúc đó. Tiêu đề, câu trả lời `/btw` và các cuộc phỏng vấn `/goal` dùng cùng các tài khoản với agent viết chúng.
 
 ## Tùy chỉnh tiêu đề và tóm tắt
 
@@ -117,8 +88,6 @@ Agent **Content synthesizer** viết phần văn bản mà Control Center tạo 
 một cuộc trò chuyện: tiêu đề, câu trả lời `/btw`, tài liệu `/handoff` và phần
 phỏng vấn mục tiêu `/goal`. Mỗi lần nó chạy một lượt hoàn thành không dùng công cụ,
 trên adapter và mô hình riêng của nó, vì vậy hãy cấp cho nó một mô hình nhỏ và nhanh.
-
-Khi adapter đó là một CLI ACP, lượt hoàn thành là một tiến trình trên máy của máy chủ và tuân theo [quy tắc sandbox](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/#agent-trên-máy-chủ-không-có-sandbox): nằm trong sandbox khi máy chủ có sandbox cho agent, và khi không có sandbox thì chỉ với các yêu cầu mà chủ sở hữu máy chủ chịu trách nhiệm. Với bất kỳ ai khác, các tính năng này bị bỏ qua: không có tiêu đề nào được tạo, và `/btw` trả lời "Không có tác tử Content synthesizer hoặc nó không có trình chạy hoạt động".
 
 Chỉnh sửa **persona** của nó trong **Cài đặt → Không gian làm việc → Agent** để đổi
 cách văn bản này được viết: độ dài tiêu đề, ngôn ngữ, giọng điệu, các ví dụ nó làm
@@ -140,25 +109,18 @@ và đường dẫn đã phân giải.
 
 Các đăng nhập Claude Code được liệt kê dưới **Tài khoản Claude Code** trên bộ điều hợp Claude Code. Control Center tạo thư mục cấu hình của mỗi tài khoản trên máy chủ và đưa cho bạn lệnh `claude auth login` để chạy ở đó; nó không bao giờ tự đăng nhập thay bạn.
 
-:::caution[Tham số thêm và Biến môi trường của adapter chỉ nằm trên thiết bị này]
-Mỗi hàng adapter có trường **Tham số thêm** và hộp thoại **Biến môi trường**.
-Những giá trị đó được lưu trên thiết bị của bạn. Máy chủ đọc argv và biến môi
-trường khi khởi chạy từ kho cài đặt của chính nó. Hãy đặt khóa nhà cung cấp trên
-máy chủ (OAuth hoặc trường khóa trên trang Nhà cung cấp mô hình), không đặt
-trong hai trường đó.
+Dưới **Nén ngữ cảnh** trên cùng runner, **Tự động nén sau** đặt số token mà tại đó Claude Code nén một cuộc trò chuyện (để trống sẽ dùng mặc định của Claude Code). **Nén các cuộc trò chuyện không hoạt động** nén một cuộc trò chuyện dài ngay trước khi bộ nhớ đệm prompt của nó hết hạn, nên quay lại nó sẽ tốn ít hơn; mỗi lần nén đều dùng gói của bạn.
+
+:::caution[Tham số thêm và Biến môi trường chỉ nằm trên thiết bị này]
+Mỗi hàng adapter có trường **Tham số thêm** và hộp thoại **Biến môi trường**. Những giá trị đó được lưu trên thiết bị của bạn và không bao giờ đến máy chủ, nên các lần chạy không dùng chúng. Hãy đặt khóa nhà cung cấp trên trang Nhà cung cấp mô hình thay vào đó.
 :::
 
 ## Hạn chế nhà cung cấp mà không gian làm việc được dùng
 
-Việc quản trị nhà cung cấp được thực hiện theo từng không gian làm việc và được
-đánh giá theo kiểu kết quả khớp cuối cùng thắng.
-
 1. Trong **Nhà cung cấp & mô hình**, tắt công tắc **Cho phép** trên hàng của một
    nhà cung cấp
 
-Thao tác đó ghi một câu lệnh `deny` cho nhà cung cấp đó trong không gian làm
-việc đang hoạt động và các mô hình của nó bị loại khỏi danh mục cho không gian
-làm việc đó. Bật lại công tắc sẽ xóa câu lệnh đó.
+Các mô hình của nó bị loại khỏi danh mục của không gian làm việc đang hoạt động. Bật lại công tắc sẽ cho phép nó hoạt động trở lại.
 
 ## Xử lý sự cố
 
@@ -187,7 +149,6 @@ mục.
 ## Hướng dẫn liên quan
 
 - [Tạo và cấu hình một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/)
-- [Quản lý khóa API](/vi-VN/so-tay/huong-dan-thuc-hanh/khoa-api/)
 - [Chẩn đoán một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chan-doan-agent/)
 - [Quản lý chi phí](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/)
 

@@ -225,10 +225,17 @@ class PortMenu extends ConsumerWidget {
           ),
         ),
       ],
-      target: CcIcon(
-        AppIcons.moreHorizontal,
-        size: 16,
-        color: (context.designSystem ?? DesignSystemTokens.light()).fgSecondary,
+      // Inert target: the menu's own tappable drives it and paints the
+      // hover wash.
+      washTarget: true,
+      target: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xs),
+        child: CcIcon(
+          AppIcons.moreHorizontal,
+          size: 16,
+          color:
+              (context.designSystem ?? DesignSystemTokens.light()).fgSecondary,
+        ),
       ),
     );
   }

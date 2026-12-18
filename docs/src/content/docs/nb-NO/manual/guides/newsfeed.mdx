@@ -3,19 +3,10 @@ title: Kurater nyhetsstrømmen din
 description: Legg til og administrer RSS-/Atom-strømmer, les artikler med innholdsblokkering, og vit at strømmene dine følger deg i alle arbeidsområder.
 dateModified: 2026-09-19
 slug: nb-NO/handbok/slik-gjor-du/nyhetsstrom
-sourceHash: c1da09f77eb9fd8d38fdc707694d567a7c6a8cd0
+sourceHash: 87b862081b9fe017e565ffb0bd88849540cd475c
 ---
 
-Denne guiden viser deg hvordan du former nyhetsstrømmen: hvilke kilder den
-henter fra, hvordan artikler leses, og hva innholdsblokkering gjør.
-
-:::caution[Nyhetsstrømmen er per bruker, ikke per arbeidsområde]
-Strømmer og artikler tilhører den påloggede brukeren: strømlisten din,
-lesestatusen og bokmerkene følger deg inn i hvert arbeidsområde og til hver
-enhet du logger inn fra, og ingen andre brukere ser dem. Strømmene ligger i
-serverens globale database, så URL-en `/newsfeed` bærer en arbeidsområde-id
-bare fordi hver rute i appen gjør det.
-:::
+Dine strømmer, lesestatus og bokmerker er bare dine. De følger deg inn i hvert arbeidsområde og på hver enhet du logger inn fra, og ingen andre medlemmer ser dem.
 
 ## Les artikler
 
@@ -24,15 +15,11 @@ bare fordi hver rute i appen gjør det.
 3. Begrens listen med søkefeltet eller kildevelgeren
 4. Veksle mellom magasinrutenettet og den kompakte listen med layoutknappene
 
-Å åpne en artikkel markerer den som lest. Bruk **Merk alle som lest** i
-sidehodet — den vises bare så lenge noe er ulest — for å tømme etterslepet i én
-sleng, og bokmerkekontrollen på et kort for å lagre en artikkel til senere.
-
-Valget av layout beholdes mellom oppstarter.
+Å åpne en artikkel markerer den som lest. **Merk alle som lest** i sidehodet tømmer etterslepet, og bokmerkekontrollen på et kort lagrer en artikkel til senere.
 
 ## Legg til en strøm
 
-1. Åpne **Innstillinger → Deg → Generelt** (innstillingsikonet i
+1. Åpne **Innstillinger → Deg → Nyhetsstrøm** (innstillingsikonet i
    nyhetsstrømhodet åpner den på **Nyhetsstrøm**)
 2. I kortet **Strømmer**, trykk på **Legg til strøm**
 3. Fyll inn **Navn** og **Strøm-URL** (RSS eller Atom)
@@ -44,76 +31,36 @@ Kontrollpunkt: strømmen vises i listen **Strømmer**, og artiklene kommer inn
 etter den første hentingen. En URL som allerede er abonnert på, avvises med «En
 strøm med denne URL-en finnes allerede.»
 
-Fjorten strømmer legges inn for hver bruker ved første bruk: Control Center, The
-Verge, TechCrunch, Hacker News, ByteByteGo, Product Hunt, TLDR AI, Import AI, The
-Pragmatic Engineer, Martin Fowler, Will Larsons Irrational Exuberance, The
-Engineering Manager, Lea Verou og CSS-Tricks.
+Serveren henter strømmene, så en strøm på et privat nettverk eller på serverens egen maskin avvises. Fjorten strømmer legges inn for hver bruker ved første gangs bruk.
 
 ## Administrer strømmer
 
-Hver rad i listen **Strømmer** gir deg tre kontroller:
-
-| Kontroll      | Effekt                                                                  |
-| ------------- | ----------------------------------------------------------------------- |
-| Bryter        | Slår av strømmen. En avslått rad dempes og hentes ikke lenger           |
-| Oppdater-ikon | Henter denne ene strømmen nå                                            |
-| Papirkurvikon | Sletter strømmen, etter en bekreftelse                                  |
-
-**Oppdater alle** øverst i listen henter alle aktiverte strømmer.
-
-Underteksten til en strøm viser beskrivelsen og hvor lenge siden den ble hentet;
-en strøm som mislyktes, viser feilen i stedet, i varselfarge.
+Hver rad i listen **Strømmer** har en bryter for å stoppe henting, et oppdateringsikon og et slettikon. **Oppdater alle** henter hver aktiverte strøm. Ellers henter serveren dem hvert 30. minutt. En strøm der siste henting feilet, viser feilen under navnet sitt.
 
 Det finnes ingen redigeringsmulighet — for å endre navnet, URL-en eller
 brukeragenten til en strøm, sletter du den og legger den til på nytt.
 
-Henting kjører helt på serveren: én gang per bruker ved oppstart (og ved første
-bruk for kontoer som opprettes senere), deretter hvert 30. minutt.
-
 ## Blokker annonser og sporere i leseren
 
-1. I Innstillinger → Deg → Generelt, under Nyhetsstrøm, finn **Leserinnstillinger**
+1. I Innstillinger → Deg → Nyhetsstrøm, finn **Leserinnstillinger**
 2. La **Åpne artikler i appen** stå på for å bruke den innebygde leseren, eller
    slå den av for å overlate artiklene til systemnettleseren
 3. La **Blokker annonser, sporere og infokapsler** stå på
 
-Blokkering er på som standard. Den innebygde leseren finnes bare på macOS og
-Windows: i nettbyggingen og på Linux _er_ systemnettleseren leseren, og en
-artikkel åpnes der (en ny fane på nett). På nett er blokkeringsbryteren, kortet
-**Filterlister** og kortet **Pålitelige nettsteder** vist, men kan ikke endres, og hvert av dem sier at innholdsblokkering fungerer i skrivebordsappen. Med blokkering slått av forblir de to kortene synlige på samme måte og ber om at den slås på.
+Blokkering er på som standard. Den innebygde leseren finnes bare i skrivebordsappen på macOS og Windows. På Linux og på nettet åpnes en artikkel i nettleseren din, uten blokkering.
 
-Leseren i appen formaterer ikke artikkelen på nytt. Den rendrer utgiverens side
-i en innebygd webvisning og undertrykker annonser, sporere og infokapsler ved
-hjelp av bufrede filterlister.
-
-### Se etter eller oppdater filterlistene
-
-Kortet **Filterlister** viser hvor mange regler for å skjule infokapsler, skjule
-annonser og blokkere nettverk som er lastet inn, i tillegg til hvilke
-sporingsparametere den fjerner, og når listene sist ble oppdatert. Trykk på **Se
-etter oppdateringer** for å oppdatere dem.
-
-Kildene er EasyList, i-dont-care-about-cookies, Fanboy Cookiemonster, flere
-uBlock Origin-lister og uBOs liste over sporingsparametere. Inntil en nedlasting
-lykkes, merker kortet listene som innebygde standarder som aldri er oppdatert —
-antallet annonse-, infokapsel- og nettverksregler står på null; fjerning av
-sporingsparametere bruker fortsatt et innebygd standardsett.
+Kortet **Filterlister** viser hvor mange regler som er lastet inn, og når listene sist ble oppdatert. Trykk på **Se etter oppdateringer** for å oppdatere dem.
 
 ### Tillat et nettsted
 
 Enkelte nettsteder slutter å fungere når blokkeringen er på.
 
-1. I Innstillinger → Deg → Generelt, under Nyhetsstrøm, gå til **Pålitelige nettsteder**
+1. I Innstillinger → Deg → Nyhetsstrøm, gå til **Pålitelige nettsteder**
 2. Trykk på **Legg til pålitelig nettsted** og skriv inn domenet
 
 Blokkeringen hoppes over der.
 
 ## Feilsøking
-
-### En strøm jeg la til, dukker opp i et annet arbeidsområde
-
-Forventet. Nyhetsstrømmen er per bruker, ikke per arbeidsområde — strømmene
-følger deg overalt hvor du er pålogget. Se advarselen øverst.
 
 ### En strømrad viser en feil i stedet for en beskrivelse
 

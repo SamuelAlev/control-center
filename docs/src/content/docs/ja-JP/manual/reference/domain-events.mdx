@@ -1,258 +1,107 @@
 ---
 title: ドメインイベント
-description: 54 個のドメインイベント、そのペイロード、およびそれらを消費するサーバー側のサブスクライバーの完全なカタログです。
+description: すべてのドメインイベント、そのうちパイプラインを開始できるもの、および各トリガーが実行に渡す変数。
 slug: ja-JP/マニュアル/リファレンス/ドメインイベント
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## イベントバス
+Control Center で起きる出来事（プルリクエストのマージ、チケットの担当割り当て、環境の準備完了など）は、ドメインイベントとして発行されます。そのうち 24 件は、イベントトリガーを通じてパイプラインを開始できます。それ以外は開始できません。実行は、イベントのデータを、プロンプト、スクリプト、条件の中で `{{key}}` 変数として読み取ります。
 
-`DomainEventBus` はインプロセスのブロードキャスト型パブリッシュ/サブスクライブバスです。パブリッシャーは `publish(event)` を呼び出し、サブスクライバーは型付きの `on<T>()` ストリームを消費します。すべてのイベントは `DomainEvent` を実装し、`occurredAt` を保持します。
+イベントによって開始された実行がまだ進行中の間、同じイベントが再び来ても、そのパイプラインの 2 つ目の実行は開始されません。**スペースが削除**、**スペースがアーカイブ**、**環境のプロセスが終了** は、照合する対象を持たないため、配信のたびに実行が開始されます。
 
-**バスは `cc_server` の内部で動作します。** すべてのパブリッシャーと、稼働中のすべてのサブスクライバーはそこに存在します。このバスを目にするクライアントはありません。サーバーが厳選されたサブセットを `notifications/*` JSON-RPC フレームとして転送し、サブスクライバーごとにワークスペースのメンバーシップでフィルタリングします。
+## トリガーイベント
 
-| 項目                                                        | 数                                          |
-| ----------------------------------------------------------- | --------------------------------------------- |
-| 具象イベントクラス                                          | 54                                          |
-| ソースファイル（`packages/cc_domain/lib/core/domain/events/`） | 14（および `domain_event_bus.dart`）        |
-| 直接発行されない抽象基底                                    | 1（`TaskLifecycleEvent`、sealed 階層）      |
+ピッカーのラベルは、エディタのノードライブラリに表示される名前です。イベントの種類は、トリガーに保存される値です。
 
-以下のカタログにあるすべてのイベントは、この 1 つのディレクトリに存在します。ほかで宣言されているドメインイベントはありません。
+### プルリクエスト
 
-## ワークスペース、エージェント、リポジトリのイベント
+| ピッカーのラベル | イベントの種類 | 発火するタイミング | 変数 | 組み込みのリスナー |
+| --- | --- | --- | --- | --- |
+| 外部 PR が開かれた | `ExternalPrDetected` | Control Center からではなく、コードホスト上でプルリクエストが開かれたとき | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| PR が公開された | `PullRequestPublished` | Control Center またはエージェントから開かれたプルリクエスト | `pr_id`, `repo_owner`, `repo_name` | |
+| PR のステータス変更 | `PullRequestStatusChanged` | プルリクエストがマージ、クローズ、オープン、再オープン、または承認されたとき | `status`; 分かっている場合は `pr_id`, `repo_full_name`, `pr_number` | `release_notes`（`merged` に絞り込み） |
+| PR のマージ | `PrMerged` | プルリクエストがマージされ、クローズや再オープンではないとき | `pr_id`, `agent_id` | |
+| PR のヘッド変更 | `PrHeadChanged` | 新しいコミットがオープンのプルリクエストにプッシュされたとき | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| レビューが古くなった | `ReviewBecameStale` | 新しいコミットによって、プルリクエストが AI レビューの読んだコミットより先に進んだとき | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
 
-| イベント          | ペイロード                                             | 発行されるタイミング                                    |
-| ------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| `WorkspaceCreated`  | `workspaceId`                                          | ワークスペースが作成されたとき                          |
-| `AgentRunCompleted` | `agentId`, `runId?`, `workspaceId?`, `conversationId?` | エージェントのプロセスストリームが終了したとき（最終状態が書き込まれる前）。PR 会話ブリッジと分析のためだけに保持されます |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | 実行の最終状態が書き込まれたとき。実行ごとに 1 回だけ発行されます。`endReason` は `completed`、`error`、`stoppedByUser`、`budget`、`silence`、`usageLimit`、`serverStopped` のいずれかです。サブエージェントの実行は何も発行しません |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | ゴールが終了したとき、または担当者のレビューを待ち始めたとき |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | スケジュールまたはウォッチが終了したとき（一度だけ発火した、期限切れになった、実行回数または費用を使い切った、キャンセルされた、そのゴールが終了した、担当者が退出した） |
-| `AgentAwaitingInput` | `workspaceId`, `kind`, `summary`, `spaceId?`, `conversationId?`, `agentId?`, `agentName?` | エージェントが人間の対応待ちを開始したとき。承認、`ask_user` の質問、または認証情報で停止した実行（`kind` は `approval`、`question`、`credential` のいずれか） |
-| `RepoAdded`         | `repoId`, `path`, `workspaceId`                        | リポジトリが登録されたとき。バックグラウンドのコードインデックス作成をトリガーします |
-| `SkillUpdated`      | `workspaceId`, `slug`, `origin`, `computedHash`, `scanVerdict?` | スキルがインストールまたは更新されたとき。サプライチェーンスキャンの判定を伴います |
+**PR のステータス変更** は、エディターでフィルターを設定できる唯一のイベントトリガーです。**ステータスが次のときのみ** の下で、1 つ以上のステータスを選びます。
 
-## PR とレビューのイベント
+### チケット
 
-最初のブロックは PR 自身のライフサイクルです。2 番目は **自作 PR のウォッチ**です。*あなた*が開いた PR に関するシグナルで、それぞれが `forUserId` を保持するため、ポーリングはブロードキャストするのではなく、関係する本人にそれらを届けることができます。
+| ピッカーのラベル | イベントの種類 | 発火するタイミング | 変数 | 組み込みのリスナー |
+| --- | --- | --- | --- | --- |
+| チケットの作成 | `TicketCreated` | このワークスペースでチケットが作成されたとき | `ticket_id` | |
+| チケットのステータス変更 | `TicketStatusChanged` | チケットがステータス間を移動したとき | `ticket_id`, `from`, `to` | |
+| チケットの割り当て | `TicketAssigned` | チケットが人、エージェント、またはチームに割り当てられたとき | `ticket_id`, `ticket_title`; 設定されている場合は `ticket_body`, `ticket_url` | `ticket_to_pr` |
+| チケットの完了 | `TicketCompleted` | チケットが正常に完了したとき | `ticket_id` | |
+| チケットの失敗 | `TicketFailed` | エージェントの実行が失敗し、チケットが失敗としてマークされたとき | `ticket_id`, `error_message` | |
+| チケットのキャンセル | `TicketCancelled` | チケットがキャンセルされ、続行しないとき | `ticket_id` | |
 
-| イベント                   | ペイロード                                                               | 発行されるタイミング                                                                                                                |
-| -------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `PullRequestPublished`     | `prId`, `workspaceId`, `repoOwner`, `repoName`                           | エージェントが PR を開いたとき                                                                                                      |
-| `PullRequestStatusChanged` | `status`, `workspaceId`, `prId?`, `repoFullName?`, `prNumber?`           | PR がマージ/クローズ/オープン/再オープン/承認されたとき                                                                             |
-| `PrMerged`                 | `prId`, `workspaceId`, `agentId`                                         | PR がマージされたとき。分析/通知のために保持されている、マージ専用の限定的なシグナルです                                            |
-| `PrReviewRequested`        | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | GitHub がサーバーユーザーにレビューを依頼したとき（通知ポーリング、`review_requested`）                                            |
-| `PrMentioned`              | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | サーバーユーザーが PR でメンションされたとき（通知ポーリング、`mention`）                                                           |
-| `ExternalPrMerged`         | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `mergedByLogin?` | GitHub の通知ポーリングによって検出された、外部で追跡されている（エージェント以外の）PR がマージされたとき。`prMerged` 通知カテゴリにマッピングされます |
-| `ExternalPrDetected`       | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `author`, `workspaceId?` | ポーリングで見つかったエージェント以外の PR。パイプライン専用で（`external_pr_welcome` を駆動します）、通知は発生させません         |
-| `PrHeadChanged`            | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `previousHeadSha`, `headSha`, `workspaceId` | PR の head SHA が移動したとき。作成者がプッシュしました                                            |
-| `ReviewBecameStale`        | `workspaceId`, `spaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `reviewedHeadSha`, `headSha` | 完了した AI レビューが、レビュー対象だった PR を説明しなくなったとき。置き換えられたコミットに対するレビューが存在する場合にのみ発行されるため、プッシュごとの ping ではなくシグナルであり続けます |
+### スペースとメッセージ
 
-### 自作 PR のウォッチ
+| ピッカーのラベル | イベントの種類 | 発火するタイミング | 変数 | 組み込みのリスナー |
+| --- | --- | --- | --- | --- |
+| メッセージの受信 | `MessageReceived` | スペースに新しいメッセージが届いたとき | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| スペースの削除 | `SpaceDeleted` | スペースが削除されたとき | `space_id` | `pr_merged_cleanup` |
+| スペースのアーカイブ | `SpaceArchived` | スペースがアーカイブされたとき | `space_id` | |
+| スペースのプロビジョニング変更 | `SpaceProvisioningChanged` | スペースのワークツリーのセットアップが開始、完了、または失敗したとき | `space_id`, `status` | |
 
-6 つすべてが `workspaceId`、`repoOwner`、`repoName`、`prNumber`、`prTitle` と、省略可能な `forUserId` を保持します。
+### 環境
 
-| イベント                  | 追加のペイロード                                                                     | 発行されるタイミング                                                          |
-| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `PrMergeReadinessChanged` | `ready`, `reason`                                                                    | あなたが作成した PR がマージ可能になった、またはマージ可能でなくなったとき    |
-| `PrReviewDecisionChanged` | `decision`, `reviewersRemaining`, `approverLogin?`                                   | レビュアーが承認した、変更を要求した、または承認が却下されたとき              |
-| `PrChecksStatusChanged`   | `failing`, `failingCheckName?`, `failingCheckUrl?`                                   | CI が失敗した、または復旧したとき                                            |
-| `PrCommentMentioned`      | `commentId`, `authorLogin`, `bodyPreview`, `isReviewComment`, `threadId?`, `path?`, `line?` | PR のコメントまたはレビューコメントであなたがメンションされたとき      |
-| `PrThreadReplied`         | `commentId`, `authorLogin`, `bodyPreview`, `threadId?`, `path?`, `line?`             | あなたが参加しているレビュースレッドで誰かが返信したとき                      |
-| `PrThreadResolved`        | `threadId`, `commentId?`, `path?`, `line?`                                           | あなたが参加しているレビュースレッドが解決されたとき                          |
+| ピッカーのラベル | イベントの種類 | 発火するタイミング | 変数 | 組み込みのリスナー |
+| --- | --- | --- | --- | --- |
+| 環境のステータス変更 | `EnvironmentStatusChanged` | スペースの環境が新しいステータスに移行したとき | `space_id`, `environment_id`, `status` | |
+| 環境の準備完了 | `EnvironmentReady` | スペースの環境が起動し、使用できるようになったとき | `space_id`, `environment_id`; アドレスがある場合は `url` | |
+| 環境の破棄 | `EnvironmentDestroyed` | スペースの環境が取り壊されたとき | `space_id`, `environment_id` | |
+| 環境のプロセス終了 | `EnvironmentProcessExited` | 環境が実行するプロセスが終了したとき | `space_id`, `environment_id`, `component_id`, `exit_code` | |
 
-### プルリクエストのウォッチ
+### ワークスペース
 
-オープンなプルリクエストのポーラーが、ポーリングするすべてのプルリクエストについて、作成者にかかわらず発行します。エージェントの `on:pr_*` ウォッチ用です。3 つすべてに `workspaceId`、`repoOwner`、`repoName`、`prNumber`、`prTitle`、`headRef`、`authorLogin` が含まれます。
+| ピッカーのラベル | イベントの種類 | 発火するタイミング | 変数 | 組み込みのリスナー |
+| --- | --- | --- | --- | --- |
+| リポジトリの追加 | `RepoAdded` | リポジトリがこのワークスペースにリンクされたとき | `repo_id`, `repo_local_path`, `repo_name`（チェックアウトのフォルダー名）, `analyze_architecture`（常に true） | `index_code` |
+| スキルの更新 | `SkillUpdated` | スキルがインストールまたは更新されたとき | `slug`, `origin`, `computed_hash`; スキャン済みの場合は `scan_verdict` | `skill_analysis` |
+| 予算しきい値の超過 | `BudgetThresholdCrossed` | ワークスペースまたはエージェントの支出上限を超えたとき | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| 会議の録音停止 | `MeetingRecordingStopped` | 会議の録音が終了したとき | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
 
-| イベント | 追加のペイロード | 発行されるタイミング |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | プルリクエストの先頭のすべてのチェックが終了したとき |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | プルリクエストにレビューまたは新しいコメントがついたとき |
-| `PrWatchClosed` | `merged` | プルリクエストがマージまたはクローズされたとき |
+## その他の開始
 
-## メッセージングのイベント
+| 開始 | 変数 |
+| --- | --- |
+| 手動実行 | パイプラインの宣言済み入力を、それぞれのキーで設定します。**リポジトリ** の入力は `repo_id`, `repo_local_path`, `repo_full_name` を設定し、リポジトリにフォージのリモートがある場合は `repo_owner` と `repo_name` も設定します |
+| スケジュール | `trigger_id`, `planned_at`（実行が予定されていた時刻、ISO 8601） |
+| Webhook | `trigger_id`, `raw_body`; `payload`（本文が JSON オブジェクトの場合にデコードしたもの）と `eventAction`（送信元が名前を指定している場合） |
 
-| イベント                   | ペイロード                                                                                                                 | 発行されるタイミング                                                                                                                                                                        |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageReceived`          | `spaceId`, `messageId`, `senderName`, `contentPreview`, `isAgentMessage`, `workspaceId?`, `mentions`, `requestedByUserId?`, `senderUserId?` | 新しいメッセージが届いたとき                                                                                                                                                |
-| `SpaceCreated`             | `spaceId`, `workspaceId`                                                                                                   | スペースが作成されたとき                                                                                                                                                                    |
-| `SpaceDeleted`             | `spaceId`, `workspaceId`                                                                                                   | スペースが削除されたとき                                                                                                                                                                    |
-| `SpaceProvisioningChanged` | `workspaceId`, `spaceId`, `status`, `step?`                                                                                | スペースのワークスペースがプロビジョニングに入り、ステップ（リポジトリのクローン、PR のチェックアウト、エージェントのセットアップ）に到達し、または ready/failed に切り替わったとき。チャットブリッジがタスクカードでそれをナレーションします |
+## すべての実行が持つ変数
 
-## チケッティングのイベント
+| 変数 | 説明 |
+| --- | --- |
+| `workspace_id` | パイプラインが実行されるワークスペース |
+| `pipeline_run_id` | この実行 |
+| `step_id` | これを読むステップ |
+| `requested_by_user_id` | 実行を開始したメンバー。イベント、スケジュール、または Webhook によって開始された場合は存在しません |
 
-| イベント               | ペイロード                                                                                                                   | 発行されるタイミング                    |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `TicketCreated`        | `ticketId`, `workspaceId`                                                                                                    | チケットが作成されたとき                |
-| `TicketAssigned`       | `ticketId`, `ticketTitle`, `ticketBody?`, `ticketUrl?`, `assignedAgentId?`, `assigneeType`, `assignedTeamId?`, `workspaceId` | チケットがプリンシパルまたはチームに割り当てられたとき |
-| `TicketCompleted`      | `ticketId`                                                                                                                   | 作業が完了したとき（終端）              |
-| `TicketFailed`         | `ticketId`, `errorMessage`                                                                                                   | エージェントが失敗したとき（終端）      |
-| `TicketCancelled`      | `ticketId`                                                                                                                   | チケットがキャンセルされたとき（終端）  |
-| `TicketStatusChanged`  | `ticketId`, `workspaceId`, `from`, `to`                                                                                      | ステータスが変更されたとき              |
-| `TicketReassigned`     | `ticketId`, `workspaceId`, `fromAgentId?`, `toAgentId?`                                                                      | チケットが再割り当てされたとき          |
-| `TicketDetailsUpdated` | `ticketId`, `workspaceId`                                                                                                    | タイトル、説明、または優先度が変更されたとき |
+各ステップは、後のステップが同じ方法で読む独自の **出力キー** の下にも結果を書き込みます。エディターの **変数を挿入** の一覧には、グラフ上のその位置でステップが読めるものが表示されます。
 
-## タスクライフサイクルのイベント
+## その他のイベント
 
-統合されたタスクライフサイクルのストリームです。ディスパッチされた 1 回のエージェント実行を、実行ログの id でキー付けします。すべてのイベントが `taskId`、タスクごとに単調増加する `seq`、`workspaceId?`、`agentId?`、および `phase` を保持します。以下の行は追加フィールドのみを挙げています。
+これらのイベントは人々に通知し、エージェントを起動し、アプリを更新しますが、パイプラインを開始することはできません。
 
-| イベント                    | ペイロード                    | 発行されるタイミング                                                                             |
-| --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `TaskDispatched`            | —                             | タスクが実行のためにバックエンドに渡されたとき                                                   |
-| `TaskRunning`               | —                             | タスクが出力を生成し始めたとき                                                                   |
-| `TaskWaitingLocalDirectory` | `lockedPath`, `holderTaskId?` | タスクが待機したとき。別のタスクが必要なオンディスクのパスロックを所有しています                 |
-| `TaskProgress`              | `note?`                       | 実行途中の進捗チェックポイント                                                                   |
-| `TaskMessage`               | `messageType`, `content`      | ストリーミングされたメッセージ（text/thinking/tool_use/tool_result/error）。`progress` フェーズで報告されます |
-| `TaskCompleted`             | `summary?`                    | タスクが正常に終了したとき                                                                       |
-| `TaskFailed`                | `errorMessage`                | タスクがエラーで終了したとき                                                                     |
-| `TaskCancelled`             | —                             | タスクが完了前にキャンセルされたとき                                                             |
-
-`TaskPhase` enum には `queued` メンバーもありますが、queued イベントを発行するものはありません。`TaskQueued` クラスは存在しません。タスクで最初に観測できるフレームは `TaskDispatched` です。
-
-## パイプラインのイベント
-
-| イベント               | ペイロード                                    | 発行されるタイミング                                                        |
-| ---------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
-| `PipelineRunCompleted` | `workspaceId`, `pipelineRunId`, `templateId`  | 実行が終了したとき                                                          |
-| `PipelineRunCancelled` | `workspaceId`, `pipelineRunId`, `templateId`  | 実行がキャンセルされたとき（ユーザーまたはシステムによる）。意図的な停止であり、エラーではありません |
-| `PipelineRunFailed`    | `workspaceId`, `pipelineRunId`, `templateId`, `errorMessage` | 実行が失敗したとき                                          |
-
-発行されるのは終端の遷移だけです。`PipelineRunStarted` はなく、ステップ単位のイベントもありません。ステップの進捗は、バスを介してではなく、実行自身の行と、そのステップがディスパッチしたエージェントのタスクライフサイクルストリームを通じてクライアントに届きます。
-
-## オブザーバビリティのイベント
-
-| イベント                 | ペイロード                                                                                               | 発行されるタイミング      |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `ActivityLogged`         | `id`, `actorType`, `actorId?`, `action`, `entityType`, `entityId?`, `details?`, `workspaceId?`, `runId?` | 監査証跡のエントリが作成されたとき |
-| `BudgetThresholdCrossed` | `scopeType`, `scopeId`, `spentMicros`, `budgetMicros`, `isHardStop`                                        | 支出がしきい値を超えたとき |
-
-## アイデンティティとメンバーシップのイベント
-
-| イベント                     | ペイロード                      | 発行されるタイミング                                                                                      |
-| ---------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `WorkspaceMemberAdded`       | `workspaceId`, `userId`, `role` | ユーザーがワークスペースに参加したとき（招待の引き換えまたは管理者による追加）                            |
-| `WorkspaceMemberRemoved`     | `workspaceId`, `userId`         | メンバーが削除されたとき。そのワークスペースにスコープされたそのユーザーのライブセッションは、ただちにアクセスを再確認する必要があります |
-| `WorkspaceMemberRoleChanged` | `workspaceId`, `userId`, `role` | メンバーのロールが変更されたとき                                                                          |
-
-バス上にあるアイデンティティの表面はメンバーシップだけです。ユーザーの作成とデバイスの失効は発生しますが、ドメインイベントとしては発行されません。失効はバスを経由するのではなく、ライブセッションに対して直接適用されます。
-
-## カレンダーとミーティングのイベント
-
-| イベント                  | ペイロード                                                                             | 発行されるタイミング                                                                                        |
-| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `CalendarAuthExpired`     | `workspaceId`, `accountEmail`                                                          | 接続済みアカウントの OAuth リフレッシュトークンが恒久的に無効になったとき（切断エピソードごとに 1 回発行されます） |
-| `MeetingStartingSoon`     | `workspaceId`, `eventId`, `title`, `startTime`, `meetingUrl?`                          | カレンダーの予定が、設定されたリードウィンドウ内で開始しようとしているとき                                  |
-| `MeetingRecordingStopped` | `workspaceId`, `meetingId`, `title`, `userNotes`, `transcript`, `summaryInstructions?` | ミーティングの録画が終了し、組み込みの `meeting_summary` パイプラインをトリガーしたとき                    |
-
-## リグのイベント
-
-| イベント            | ペイロード                                    | 発行されるタイミング                                                                                                                |
-| ------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `RigClosedEvent`    | `workspaceId`, `rigId`, `reason`              | リグがクローズ理由とともに消滅したとき。コンシューマーが作用するのは `backendFailure` のみで、それ以外の理由は要求されたものか、`RigReaped` を伴うものです |
-| `RigControlChanged` | `workspaceId`, `rigId`, `controller?`         | 人間がリグの排他的な制御を取得した、または返却したとき（解放時は `controller` が null。イベントは誰が手放したかを記録しません）      |
-| `RigReaped`         | `workspaceId`, `rigId`, `reason`, `agentId?`  | システムがマシンを回収したとき。アイドル、TTL、またはメモリ圧迫による追い出し（`idleTimeout` として報告されます）で、駆動していたエージェントを伴います |
-
-リグの**オープン**はイベントではありません。ブートが完了してリグの行が ready に切り替わるだけで、何も発行されません。したがってサブスクライブできる `RigOpened` は存在しません。
-
-## イベントをまったく持たないサブドメイン
-
-外から見るとイベント駆動に見えるのに、そうではないサブシステムがいくつかあります。ここに挙げるのは、フックを探しに行く前に知っておく価値のある設計判断として、それらが存在しないからです。
-
-| サブドメイン        | 代わりに状態がどう動くか                                                                                 |
-| ------------------- | --------------------------------------------------------------------------------------------------------- |
-| メモリ              | `propose_fact` などが書き込んで返し、recall が読み取ります。ファクトや競合で発行されるものはありません |
-| オーケストレーション | 提案、その承認、生成されたパイプライン実行は、行と RPC 呼び出しです                                      |
-| プランドキュメント  | `submit_plan` がリビジョンを書き込み、承認がオーケストレーションを実体化します。どちらもアナウンスされません |
-| アーティファクト    | `publish_artifact` / `revise_artifact` がリビジョンを直接書き込みます                                    |
-| 承認                | エスカレーションは承認ワークフローサービスの内部で処理されます                                          |
-| チケット同期        | ベンダーコーディネーターが上記のチケットイベントをサブスクライブします。受信 Webhook は直接適用されます  |
-| カレンダー更新      | 同期が予定を upsert し、クライアントが再読み取りします。更新のブロードキャストはありません              |
-
-## サブスクライバー
-
-以下のサブスクライバーはすべて `runCcServer` の内部（またはそれが構築するサービス）で構築されます。クライアント側のサブスクライバーはありません。
-
-| サブスクライバー                    | 消費するイベント                                                                                     |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `WorkspaceSeeder`                   | `WorkspaceCreated`                                                                                   |
-| スターター評価スイートのシード（インライン） | `WorkspaceCreated`                                                                                   |
-| チャットスペースのプロビジョニング（インライン） | `SpaceCreated`                                                                                       |
-| `PipelineTriggerDispatcher`         | すべての `DomainEvent`。有効な各トリガーが自身のタイプでフィルタリングします                          |
-| `SubPipelineResumeListener`         | `PipelineRunCompleted`, `PipelineRunFailed`                                                          |
-| `PipelineCostRollupListener`        | `AgentRunSettled`                                                                                    |
-| `BudgetEvaluationListener`          | `AgentRunSettled`                                                                                    |
-| `MeetingSummaryReconciler`          | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled`（`meeting_summary` の実行のみ）  |
-| `PipelineStepResumeListener`        | `AgentRunSettled`                                                                                    |
-| `AgentRunTaskCompleter`             | `AgentRunSettled`                                                                                    |
-| `GoalSupervisor`                    | `AgentRunSettled` — ゴールの次のステップを決定                                                                    |
-| `CheckerDispatchListener`           | `AgentRunSettled` — チェッカーを起動予約としてキューに入れ、ゴールのセグメントとレビューは飛ばす                                           |
-| `TeamRoutingService`                | `AgentRunSettled`, `TicketAssigned`                                                                  |
-| `WakeQueueService` | `AgentRunSettled` — 実行の終了を待っていた起動予約を配信 |
-| `WakeRuleService` | `AgentRunSettled`（自己ペース型ループ）、`GoalSettled`（ゴールのスケジュールを終了）、`PrWatch*`、`EnvironmentProcessExited`、`EnvironmentReady`、チケットとパイプライン実行の終了（ウォッチ）、`WorkspaceMemberRemoved`（その人のスケジュールを終了） |
-| `PeerAskService` | `AgentRunSettled` — エージェント同士が尋ねた質問を決着させ、質問者を起動 |
-| `LimitParkService` | `usageLimit` 付きの `AgentRunSettled` — プロバイダーのリセットを待つ |
-| `ImprovementReviewService` | `GoalSettled`（検証済みのゴール）と `AgentRunSettled` — 改善案のレビューをキューに入れ、その結果を読む |
-| パイプラインのゴールステップ（`goal.pursue`） | `GoalSettled`、`AgentRunSettled`、`PipelineRunCompleted`、`PipelineRunFailed`、`PipelineRunCancelled` — ステップを再開し、オーケストレーションに計上し、パイプライン実行を追跡する |
-| `OrchestrationRunListener`          | `PipelineRunCancelled`, `PipelineRunFailed`                                                          |
-| `MultiVendorTicketSyncCoordinator`  | `TicketCreated`, `TicketAssigned`, `TicketReassigned`, `TicketStatusChanged`, `TicketDetailsUpdated` |
-| `WorktreeGcListener`                | `TicketCompleted`, `TicketCancelled`, `SpaceDeleted`, `PrMerged`, `PullRequestStatusChanged`         |
-| `ChatBridgeService`                 | `MessageReceived`, `SpaceProvisioningChanged`                                                        |
-| `ActivityLogPersister`              | `ActivityLogged`                                                                                     |
-| `RigEventListener`                  | `RigControlChanged`, `RigReaped`, `RigClosedEvent`。駆動しているエージェントのステアリングレーンに平易な言葉の通知を注入します |
-| `StaleReviewWatcher`                | `PrHeadChanged`。置き換えられたコミットに対する完了済みレビューが存在する場合にのみ `ReviewBecameStale` を発行します |
-| `GitHubPrConversationBridge`        | `AgentRunCompleted`。外向きの PR 会話の返信                                                         |
-| `NotificationFeedRecorder`          | 以下の 22 個の通知クラスのイベント                                                                   |
-| `RemoteEventForwarder`              | その 22 個に加えて `TicketReassigned` とすべての `TaskLifecycleEvent`。3 つのメンバーシップイベントは、ワークスペースごとのメンバーシップキャッシュを無効化するだけで、フレームとして転送されません |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved`。そのユーザーがアタッチしたワークスペース購読を削除します。ソケットは開いたままです |
-
-`TicketAssigned` は監査と通知のシグナルであり、パイプライントリガーでもあります。エージェントへの割り当ては所有権を記録するだけで、実行は開始しません。チケットディスパッチャーは存在しません。チームへの割り当て（`assignedTeamId` が設定されている場合）は例外で、`TeamRoutingService` がチームリーダーをディスパッチします。
-
-ライブのトーストは以下のワイヤフレームから届きます。
-
-## 通知のマッピング
-
-サーバーでは、`NotificationFeedRecorder` と `RemoteEventForwarder` がこれらのイベントを `notifications/*` ワイヤフレーム（`notification_wire.dart`）に変換します。クライアントでは、`RpcNotificationMapper` → `mapNotificationFrame` がフレームを `AppNotification` に変換します。
-
-通知カテゴリはちょうど **17** 個あります。いくつかのイベントは複数のワイヤメソッドにマッピングされます。フレームがエッジ（失敗か復旧か）を運び、カテゴリが問い（「CI は何をしているか」）を運ぶからです。
-
-| カテゴリ               | ソースイベント            | ワイヤメソッド                                                          |
-| ---------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| `newMessage`           | `MessageReceived`         | `notifications/message_received`（あなたへのメンション）                          |
-| `agentRunCompleted`    | `MessageReceived`         | `notifications/message_received`（`is_agent_message`、あなたへのメンションなし）     |
-| `agentAwaitingInput`   | `AgentAwaitingInput`      | `notifications/agent_awaiting_input`                                   |
-| `ticketAssigned`       | `TicketAssigned`          | `notifications/ticket_assigned`                                        |
-| `ticketStatusChanged`  | `TicketStatusChanged`     | `notifications/ticket_status_changed`                                  |
-| `pullRequestPublished` | `PullRequestPublished`    | `notifications/pr_published`                                           |
-| `prMerged`             | `PrMerged`                | `notifications/pr_merged`                                              |
-| `prMerged`             | `ExternalPrMerged`        | `notifications/external_pr_merged`                                     |
-| `prMentioned`          | `PrMentioned`             | `notifications/pr_mentioned`                                           |
-| `prMentioned`          | `PrCommentMentioned`      | `notifications/pr_comment_mentioned`                                   |
-| `reviewRequested`      | `PrReviewRequested`       | `notifications/pr_review_requested`                                    |
-| `reviewStale`          | `ReviewBecameStale`       | `notifications/review_stale`                                           |
-| `prMergeReadiness`     | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked`                 |
-| `prReviewDecision`     | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus`       | `PrChecksStatusChanged`   | `notifications/pr_checks_failed` / `pr_checks_recovered`               |
-| `prThreadActivity`     | `PrThreadReplied`         | `notifications/pr_thread_replied`                                      |
-| `prThreadActivity`     | `PrThreadResolved`        | `notifications/pr_thread_resolved`                                     |
-| `meetingStartsSoon`    | `MeetingStartingSoon`     | `notifications/meeting_starting_soon`                                  |
-| `calendarAuthExpired`  | `CalendarAuthExpired`     | `notifications/calendar_auth_expired`                                  |
-| `rigStatusChanged`     | `RigControlChanged`       | `notifications/rig_control_changed`                                    |
-| `rigStatusChanged`     | `RigReaped`               | `notifications/rig_reaped`                                             |
-| `rigStatusChanged`     | `RigClosedEvent`          | `notifications/rig_closed`                                             |
-
-リグのテイクオーバーのフレームは、ハンドルを握った本人には返送されません。解放はフィルタリングされず（イベントは誰が手放したかを記録しません）、`backendFailure` によるクローズだけが `rig_closed` フレームを生成します。それ以外の理由は、要求されたものであるか、回収のフレームですでにカバーされています。
-
-`AgentAwaitingInput` は `AgentAwaitingInputPublisher` が発行します。このパブリッシャーは承認と認証情報ブロックのレジストリを監視して新しいエントリを検出し、`ask_user` の各質問については `AgentQuestionService` から通知を受けます。1 回の待機が 1 つのイベントです。待機が終わったときには何も発行されません。
-
-5 つの自作 PR カテゴリは `forUserId` を保持するため、ワークスペースの全員ではなく作成者に届きます。
-
-長時間実行の作業のための 5 つのフレーム。それぞれ、関係する人（`for_user_id`）宛てです。`notifications/goal_settled`（`GoalSettled` から）、`notifications/wake_rule_ended`（`WakeRuleEnded` から）、`notifications/improvement_proposed`、`notifications/pipeline_run_held`（オーケストレーションのコスト上限で保留されたパイプライン実行）、`notifications/waiting_digest`（1 日に 1 回、担当者を待っている項目）。それぞれが `notification_kind` を持ちます。`notify` は `agentRunCompleted` に、`question` と `review` は `agentAwaitingInput` に対応します。通知するフレームはすべて今では `notification_kind` を持ち、`quiet: true` のフレーム（終了したスケジュール、終了したゴール）はトースト、音、大きなプッシュなしで通知センターに届きます。
-
-`RemoteEventForwarder` はさらに、`TicketReassigned` を `notifications/ticket_reassigned` として、すべての `TaskLifecycleEvent` を `notifications/task_<phase>` として転送します。どちらも通知カテゴリにはマッピングされません。これらは通知センターではなく、ライブ UI を駆動します。メンバーシップイベントはフレームとして転送されません。それらはフォワーダーのキャッシュを無効化し、セッションホストは削除されたメンバーのワークスペース購読を破棄します。
+| 領域 | イベント |
+| --- | --- |
+| エージェントの実行 | `AgentRunSettled`（実行の最終状態が書き込まれたときに実行ごとに 1 回、終了理由付き: `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` または `serverStopped`）、`AgentRunCompleted`、`AgentAwaitingInput`、`AgentInputResolved`、`AgentActionBlocked`、およびタスクのライフサイクルイベント（`TaskDispatched`, `TaskRunning`, `TaskWaitingLocalDirectory`, `TaskProgress`, `TaskMessage`, `TaskCompleted`, `TaskFailed`, `TaskCancelled`） |
+| 目標とスケジュール | `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest` |
+| プルリクエスト | `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`; 自分が作成したプルリクエストについては `PrMergeReadinessChanged`, `PrReviewDecisionChanged`, `PrChecksStatusChanged`, `PrCommentMentioned`, `PrThreadReplied`, `PrThreadResolved`; エージェントのプルリクエストウォッチについては `PrWatchChecksSettled`, `PrWatchReviewActivity`, `PrWatchClosed` |
+| パイプライン | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled`, `PipelineRunHeld`（オーケストレーションのコスト上限で保留）, `PipelineNotificationRequested`（**通知を送信** ステップ） |
+| チケット | `TicketReassigned`, `TicketDetailsUpdated` |
+| スペースとドキュメント | `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged` |
+| ワークスペースとメンバー | `WorkspaceCreated`, `WorkspaceRestored`, `ImportedAuthorityAccepted`, `WorkspaceMemberAdded`, `WorkspaceMemberRemoved`, `WorkspaceMemberRoleChanged`, `UserProfileChanged`, `ActivityLogged` |
+| カレンダー | `CalendarAuthExpired`, `MeetingStartingSoon` |
+| リグ | `RigControlChanged`（ユーザーがコントロールを取得または解放）、`RigReaped`（システムがアイドルまたは期限切れのマシンを回収）、`RigClosedEvent`（リグが無くなった） |
 
 ## 関連項目
 
-- [ドメインイベント](/ja-JP/マニュアル/コンセプト/ドメインイベント/)
-- [パイプライントリガー](/ja-JP/マニュアル/ハウツーガイド/パイプライントリガー/)
+- [パイプライントリガーを設定](/ja-JP/マニュアル/ハウツーガイド/パイプライントリガー/)
+- [パイプライン](/ja-JP/マニュアル/コンセプト/パイプライン/)
+- [パイプラインのステップ](/ja-JP/マニュアル/リファレンス/パイプラインステップ/)
 - [通知](/ja-JP/マニュアル/ハウツーガイド/通知/)

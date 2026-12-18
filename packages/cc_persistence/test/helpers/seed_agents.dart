@@ -58,39 +58,39 @@ Future<void> seedProject(WorkspaceDatabase db, String id) => db.customStatement(
   [id, db.workspaceId, 'Project $id'],
 );
 
-/// Seeds pipeline template [id].
-Future<void> seedPipelineTemplate(WorkspaceDatabase db, String id) =>
+/// Seeds pipeline [id].
+Future<void> seedPipeline(WorkspaceDatabase db, String id) =>
     db.customStatement(
-      'INSERT OR IGNORE INTO pipeline_templates (id, workspace_id, name) '
+      'INSERT OR IGNORE INTO pipelines (id, workspace_id, name) '
       'VALUES (?, ?, ?)',
-      [id, db.workspaceId, 'Template $id'],
+      [id, db.workspaceId, 'Pipeline $id'],
     );
 
-/// Seeds pipeline trigger [id] of template [templateId] (seeded too). The
-/// event type is the id, so several triggers of one template stay distinct.
+/// Seeds pipeline trigger [id] of pipeline [pipelineId] (seeded too). The
+/// event type is the id, so several triggers of one pipeline stay distinct.
 Future<void> seedPipelineTrigger(
   WorkspaceDatabase db,
   String id, {
-  String templateId = 'template',
+  String pipelineId = 'pipeline',
 }) async {
-  await seedPipelineTemplate(db, templateId);
+  await seedPipeline(db, pipelineId);
   await db.customStatement(
     'INSERT OR IGNORE INTO pipeline_triggers '
-    '(id, event_type, template_id, workspace_id) VALUES (?, ?, ?, ?)',
-    [id, id, templateId, db.workspaceId],
+    '(id, event_type, pipeline_id, workspace_id) VALUES (?, ?, ?, ?)',
+    [id, id, pipelineId, db.workspaceId],
   );
 }
 
-/// Seeds pipeline run [id] of [templateId] (a run keeps no key to its
-/// template, so the template is not seeded).
+/// Seeds pipeline run [id] of [pipelineId] (a run keeps no key to its
+/// pipeline, so the pipeline is not seeded).
 Future<void> seedPipelineRun(
   WorkspaceDatabase db,
   String id, {
-  String templateId = 'template',
+  String pipelineId = 'pipeline',
 }) => db.customStatement(
-  'INSERT OR IGNORE INTO pipeline_runs (id, template_id, workspace_id) '
+  'INSERT OR IGNORE INTO pipeline_runs (id, pipeline_id, workspace_id) '
   'VALUES (?, ?, ?)',
-  [id, templateId, db.workspaceId],
+  [id, pipelineId, db.workspaceId],
 );
 
 /// Seeds run log [id] of agent [agentId] (seeded too).
@@ -128,7 +128,7 @@ Future<void> seedFinishedRunLog(
 }
 
 /// Seeds cron execution [id] of trigger [triggerId] (seeded too, with its
-/// template), planned and recorded at [at].
+/// pipeline), planned and recorded at [at].
 Future<void> seedCronExecution(
   WorkspaceDatabase db,
   String id, {
@@ -188,7 +188,7 @@ Future<void> seedParents(
   Iterable<String> tickets = const [],
   Iterable<String> teams = const [],
   Iterable<String> projects = const [],
-  Iterable<String> pipelineTemplates = const [],
+  Iterable<String> pipelines = const [],
   Iterable<String> pipelineRuns = const [],
   Iterable<String> runLogs = const [],
 }) async {
@@ -210,8 +210,8 @@ Future<void> seedParents(
   for (final id in projects) {
     await seedProject(db, id);
   }
-  for (final id in pipelineTemplates) {
-    await seedPipelineTemplate(db, id);
+  for (final id in pipelines) {
+    await seedPipeline(db, id);
   }
   for (final id in pipelineRuns) {
     await seedPipelineRun(db, id);

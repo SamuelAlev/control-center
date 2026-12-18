@@ -1,4 +1,5 @@
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/node_field_label.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -26,8 +27,8 @@ MaxParallelRunsParse parseMaxParallelRuns(String raw) {
   return (value: parsed, isInvalid: false);
 }
 
-/// The "max parallel runs" form field, shared by the run-settings dialog and
-/// the new-template dialog so the cap reads and validates the same in both.
+/// The "max parallel runs" form field of the trigger inspector's concurrency
+/// section.
 class MaxParallelRunsField extends StatelessWidget {
   /// Creates a [MaxParallelRunsField] over [controller].
   const MaxParallelRunsField({
@@ -50,36 +51,29 @@ class MaxParallelRunsField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.designSystem ?? DesignSystemTokens.light();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.pipelineRunSettingsMaxParallel,
-          style: TextStyle(
-            color: tokens.textPrimary,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
+    return NodeFieldLabel(
+      label: l10n.pipelineRunSettingsMaxParallel,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CcTextField(
+            controller: controller,
+            hintText: l10n.pipelineRunSettingsMaxParallelHint,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: onChanged,
           ),
-        ),
-        const SizedBox(height: 6),
-        CcTextField(
-          controller: controller,
-          hintText: l10n.pipelineRunSettingsMaxParallelHint,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          onChanged: onChanged,
-        ),
-        const SizedBox(height: 4),
-        Text(
-          errorText ?? l10n.pipelineRunSettingsMaxParallelHelp,
-          style: TextStyle(
-            color: errorText == null
-                ? tokens.textTertiary
-                : tokens.textErrorPrimary,
-            fontSize: 12,
+          const SizedBox(height: AppSpacing.xs + AppSpacing.xxs),
+          Text(
+            errorText ?? l10n.pipelineRunSettingsMaxParallelHelp,
+            style: CcTypography.caption.copyWith(
+              color: errorText == null
+                  ? tokens.textTertiary
+                  : tokens.textErrorPrimary,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

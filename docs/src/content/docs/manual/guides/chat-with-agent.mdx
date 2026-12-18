@@ -1,83 +1,59 @@
 ---
 title: Chat with an agent
-description: Create a space with an agent, send it work, steer it mid-run and stop it.
+description: Send an agent work in a space, steer it mid-run, answer it and stop it.
 ---
 
-This guide shows you how to work with an agent in a space.
-
-## Create a space
-
-1. Navigate to **Spaces** in the sidebar
-2. Click the **+** button beside the Spaces heading
-3. Type a **name** — this is required. An empty name is refused;
-   the dialog stays open
-4. Optionally add agents from the workspace
-5. If the workspace has any repo, a repo picker appears. It starts with every
-   repo selected; narrow it (including deselecting a single repo) to the repos
-   this space should provision worktrees for
-6. Confirm
-
-Control Center opens the space and starts provisioning a copy-on-write worktree
-per selected repo in the background.
+You need a space with at least one agent in it. See [Use spaces](/manual/guides/spaces/)
+to create one.
 
 ## Send the first message
 
 Type your message in the composer and press Enter. The agent dispatches and starts
 streaming its response.
 
-If the space is still provisioning, your message is parked rather than lost —
-the composer holds it and sends it automatically once the worktrees are ready.
+If the space is still being prepared, your message shows as a card above the
+composer and is sent, in order, once the space is ready, even if you moved to
+another screen. A send that fails stays on the card with its reason.
 
-As the agent works you see its turn stream in: reasoning segments, tool calls
-(file reads, writes, shell commands) and answer text, all inside one agent-turn
-message.
+For a long draft, the expand button or `Cmd/Ctrl+Shift+E` gives the composer most
+of the pane. A very long paste becomes a text attachment; `Cmd/Ctrl+Shift+V`
+pastes it inline instead.
+
+To dictate, press the mic button or `Cmd/Ctrl+Shift+D`, and again to stop. With
+**Hold to talk** on in **Settings → You → Audio**, hold either one and release to
+stop. Dictation needs a voice model on the server host, set up in
+**Settings → Server → Voice & meeting models**.
 
 ## Steer a running agent
 
 While an agent is working, plain conversational text does **not** queue a new turn.
 It becomes a queued steering card in the strip above the composer and is injected
-into the live run at the next turn boundary. There is no toast — the card is the
-feedback.
+into the live run at the next turn boundary.
 
 To steer a run that works for someone else you need write access to the space's
-repositories; without it the message is refused and stays in the composer. A
-read-only run, such as a goal's review, takes no message while it runs: when it
-ends the message is sent as an ordinary one, and after a goal's review it waits
-for the goal's next segment instead.
+repositories; without it the message is refused and stays in the composer.
 
-Three things change that behaviour:
+These change that behaviour:
 
 - A message containing an **@mention** is always sent as a message, never as
   steering
 - A message starting with a **slash command** is always handled as that command
-- A message with an **attachment** is always sent as a message — the steering
-  queue is text-only
-- If every live run has already finished, the text falls through and is sent as a
-  normal message
 
-:::note[Steering needs the built-in harness]
-Only the built-in Control Center harness injects mid-run. On the Claude Code
-adapter the text is still queued as a steering card; when the run ends, anything
-still queued is converted to a normal message.
-:::
+**Steer** on a queued card sends it into the run ahead of the others. When no
+running agent can take it, the button reads **Stop and send** instead, for the
+card's writer only: it stops the conversation's runs and sends the card as the
+next message.
 
 ## Approve a blocked action
 
 When an agent hits an action its guardrails gate — a destructive command, a
 privileged tool — the server **blocks the run** and publishes an approval request
 to every connected client. If you have that conversation open, the request
-appears **in the chat**, above the composer, as the same numbered-option card
-used for `ask_user` (deny, approve, and optionally approve for eight hours).
-There is no skip: a blocked agent is waiting on a decision.
-
-If you are somewhere else in the app, an always-on-top panel in the shell still
-lists what is waiting, so you can unblock the agent without hunting for the
-space. The overlay hides a request the moment that space's conversation is on
-screen, so you never answer the same prompt twice.
+appears **in the chat**, above the composer: deny, approve, or **Approve for 8
+hours** to stop being asked about similar actions in this space.
 
 A run you started waits an hour for an approval; then the approval counts as
-denied. The same request also appears in the inbox's attention strip and on the
-phone client.
+denied.
 
 A run the server started (a goal's segment, a schedule, a reply from another
 agent) waits 72 hours by default instead, set by a workspace admin; then an
@@ -86,105 +62,81 @@ approval counts as denied and a question as unanswered. See
 
 ## Answer an agent's question
 
-An agent that needs a preference, a missing requirement, or a genuine fork
-**must** call `ask_user`. Writing the question as a chat message ends the turn
-and you have to re-prompt. The tool renders a numbered card in the conversation
-— options, optional free text, or both — and the run waits on your answer.
+When an agent needs a preference, a missing requirement or a decision, it asks
+with a numbered card in the conversation (options, optional free text, or both)
+and the run waits on your answer.
 
-Tap a single option to send it (the trailing number becomes an arrow on hover).
-Multi-select and typed answers use **Continue** (`⌘↵` / `Ctrl↵`). **Skip**
-tells the agent to pick a reasonable default and not ask again.
-
-It is a separate mechanism from the approval card above: an approval is "may I
-do this?", a question is "which of these did you mean?". Asking is available on
-the built-in harness in every mode, including the read-only ones (it mutates
-nothing), and it is deliberately not wrapped in an approval prompt — a dialog in
-front of a dialog would fail closed with no approver connected. A run with no
-conversation to render into simply does not get the tool.
+Multi-select and typed answers use **Continue**
+(`⌘↵` / `Ctrl↵`). **Skip** tells the agent to pick a reasonable default and not
+ask again.
 
 ## Stop an agent
 
 While runs are live, the composer's send button becomes a **stop** button. Clear
 the composer and press it — this stops every agent running in that conversation.
 
-There is no stop control in the space header and no keyboard shortcut for it. To
-stop just one run when several are live, open that run's activity tab — its header
-carries a run-scoped pause/resume and stop (the stop asks you to confirm).
-**Observability → Live** lists every running agent in the workspace with the same
-control.
-
-A stopped run is marked as stopped. Send a new message to dispatch again.
+To stop just one run when several are live, use the stop on that run's activity
+tab, or **Observability → Live**, which lists every running agent in the workspace.
 
 Stopping also holds what was queued for that agent: your steering cards
-(**Send held messages** sends them) and its pending wakes (**Resume** in the
-strip above the composer). A goal the agent was working on pauses until
+(**Send held messages** sends them) and its pending wakes, shown by the wakes chip
+in the space header (**1 held**) and in the **Wakes** section of the General panel,
+where **Resume all** releases them. A goal the agent was working on pauses until
 someone resumes it.
+
+## Read what an agent publishes
+
+An agent can publish its result as an artifact: text, tables, charts, diagrams,
+code or JSON. It appears as a card in the conversation; **Open in tab** gives it
+the whole pane. The space's **Artifacts** panel lists every artifact of the
+conversation. There, or in its tab, pick an earlier version under **Revision**
+and **Restore this revision** to make it current again.
+
+## Edit a sent message
+
+Edit one of your own messages from its hover actions. When you send the edited
+text, choose **Revert to there** to replace the message, hide everything after it
+and roll the agent's file changes back to that turn (you can undo it), or **Send as
+a new message** to leave the conversation as it is. To try another direction while
+keeping the old one, branch instead; see
+[Branch a conversation](/manual/guides/branch-a-conversation/).
 
 ## Use slash commands
 
-Type `/` in the composer to see the command list. The ones that change how the
-conversation behaves:
+Type `/` in the composer to see the command list: `/plan`, `/goal`, `/loop`,
+`/schedule`, `/compact`, `/todo` and more, plus your skills under `/skill:`. See
+the [Slash commands reference](/manual/reference/slash-commands/) for each one.
 
-| Command        | What it does                                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/plan`        | Switches the conversation into plan mode. A bare `/plan` just arms the mode; `/plan <request>` arms it and sends the rest as your message |
-| `/goal <text>` | Starts a durable goal the agent keeps working on until it is verified done ([Pursue a goal](/manual/guides/pursue-a-goal/)) |
-| `/loop <text>` | Wakes the agent with the text now and again, on an interval or at its own pace ([Schedules and wakes](/manual/guides/schedules-and-wakes/)) |
-| `/schedule <when> <text>` | Wakes the agent later, once or on a cron |
-| `/refine`      | Asks for a review of the conversation's work that may propose improvements |
-| `/compact`     | Folds older history into an anchored summary and continues on the compacted context                                                  |
-| `/todo …`      | Views and edits this conversation's persisted todo list                                                                              |
+## Ask an agent to change Control Center
 
-Skills appear in the same list under their own `skill:` namespace, so they never
-collide with the commands above — a skill named `plan` or `compact` stays
-reachable:
+An agent can create, rename, share, archive or delete spaces; create, rename or
+archive conversations and set their mode; stop, pause or resume other agents'
+runs; write, enable, start or delete pipelines; and create, pause or delete
+schedules. Ask in plain words, for example "make a private space for the
+billing refactor with the api-server repo".
 
-| Command                     | What it runs                                                       |
-| --------------------------- | ------------------------------------------------------------------ |
-| `/skill:<name>`             | A skill installed in the workspace, or attached to the agent        |
-| `/skill:<repo>:<name>`      | A skill shipped by one of the repos checked out in this space       |
+- The agent acts as you: it can do only what you could do in the app.
+- By default each change shows an approval card, answered by you or a
+  workspace admin. Deleting something, and anything that runs unattended
+  (saving or enabling a pipeline, arming a trigger, creating a schedule), asks
+  every time and offers no **Approve for 8 hours**.
 
-Repo skills are badged with the repo they came from, because a name alone does
-not say which service's conventions it encodes and two repos may each ship a
-`testing`. You do not have to type the prefix to find one: typing the bare skill
-name matches the namespaced entries too.
-
-An agent only ever carries the skills of the repo it is currently working in —
-see [Repo-scoped skills](/manual/concepts/agent-model/#repo-scoped-skills). The
-composer is not scoped that way: you can invoke any repo's skill by naming it.
-
-`/compact` and `/todo` are intercepted by the client and never persisted as
-messages — a `/compact` line in the transcript would push the next compaction's cut
-one turn back. `/plan` flips the conversation's stored mode rather than travelling as
-text. So none of the three is "a message you send the agent"; do not expect to see
-them in the history.
-
-## Ask for a plan first
-
-Before a complex change, switch the conversation to plan mode with `/plan`, the mode
-dropdown on the composer toolbar, or Shift+Tab. The agent then researches
-read-only and delivers a typed plan you approve before any work starts. See
-[Use plan mode](/manual/guides/plan-mode/).
-
-## Reach an agent without a dedicated space
-
-You do not need a space per agent. In any space:
-
-```
-@alice can you look at the failing tests in src/auth_test.dart?
-```
-
-The mentioned agent is added to the space and dispatched with that space's
-context. See [@-mention agents](/manual/guides/mention-agents/) for how names are
-matched.
+It works only in a run that acts for a person, such as one you started or one
+your own schedule woke. A pipeline step nobody started by hand, or a run
+another agent woke, changes nothing. Tool by tool, see
+[Control Center tools](/manual/reference/mcp-tools/#control-center-tools); for
+the approval rules, see
+[Classes about Control Center itself](/manual/concepts/guardrails/#classes-about-control-center-itself).
 
 ## Related guides
 
 - [Use spaces](/manual/guides/spaces/)
 - [@-mention agents](/manual/guides/mention-agents/)
 - [Use plan mode](/manual/guides/plan-mode/)
+- [Branch a conversation](/manual/guides/branch-a-conversation/)
 - [Set up Slack integration](/manual/guides/slack-integration/) to do the same from Slack
 
 ## Related concepts
 
 - [Modes](/manual/concepts/modes/)
+- [Conversation history](/manual/concepts/conversation-history/)

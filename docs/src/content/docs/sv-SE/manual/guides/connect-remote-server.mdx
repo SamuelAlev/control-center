@@ -2,14 +2,10 @@
 title: Anslut till en fjärrserver
 description: Rikta skrivbordsappen eller webbklienten mot en cc_server som körs någon annanstans och byt mellan servrar utan att starta om.
 slug: sv-SE/handbok/how-to-guider/anslut-fjarrserver
-sourceHash: 89f3745faa7bf8228d8df77a07a9f3742d4c3df2
+sourceHash: 51d48768dd7bdf6bff72954edd3033c02f4651a9
 ---
 
-Varje klient är en renderare över en `cc_server` som äger datan. Skrivbordsappen
-kan köra en inuti sig själv; webbappen på [app.usectrl.dev](https://app.usectrl.dev)
-kan inte det, eftersom en webbläsarflik inte kan vara värd för en server. Hur som
-helst riktar den här guiden en klient mot en server som körs någon annanstans — en
-liten burk, en moln-VM, en byggserver.
+Peka skrivbordsappen eller webbappen mot en `cc_server` som körs någon annanstans: en liten dator, en molnserver eller en byggserver.
 
 ## Förutsättningar
 
@@ -18,25 +14,9 @@ liten burk, en moln-VM, en byggserver.
 
 ### Se till att servern är nåbar
 
-En lokal server behöver ingenting: `ws://localhost:9030/rpc` fungerar från både
-skrivbordsappen och webbläsaren, eftersom webbläsare betraktar loopback som en
-pålitlig origin.
+En lokal server behöver ingenting: `ws://localhost:9030/rpc` fungerar från både skrivbordsappen och webbläsaren.
 
-En server på en annan maskin är en annan sak. `app.usectrl.dev` levereras över
-HTTPS, så webbläsaren öppnar bara en `wss://`-socket med ett certifikat som den
-redan litar på — och `cc_server` vägrar binda en adress utanför loopback utan TLS.
-Ge den något av:
-
-- ett certifikat direkt, med `--tls-cert` och `--tls-key`
-- en TLS-avslutande proxy framför, med servern startad `--insecure` (klartext mellan proxyn och servern på den yttre lyssnaren, endast i ett betrott nätverk; detta inaktiverar inte den obligatoriska krypterade klientsessionen)
-- en tunnel eller ett VPN som bidrar med certifikatet — Tailscale, cloudflared eller liknande. **Inställningar → Server → Anslutning och status** har den inbyggda tunnel-opt-in under **Dela den här servern**.
-
-Två inställningar på serversidan är lätta att missa. Bakom en proxy, NAT eller
-tunnel ställer du in `--public-url` på den adress som klienterna faktiskt ska
-ringa — den har den lokala bind-adressen som standard, så utan den försöker
-klienterna med fel värd. Och om du hostar din egen kopia av webbbygget lägger du
-till dess origin i `--allowed-origins`, som bara har `https://app.usectrl.dev` som
-standard; loopback och inbyggda klienter är alltid tillåtna.
+En server på en annan maskin måste vara nåbar över `wss://` med ett certifikat som webbläsaren litar på: eget certifikat, en TLS-terminerande proxy eller en tunnel. Bakom en proxy, NAT eller tunnel behöver den också `--public-url` satt till adressen du ringer. Se [Starta servern](/sv-SE/handbok/how-to-guider/kor-headless-server/#starta-servern).
 
 ## Anslut skrivbordsappen
 
@@ -54,73 +34,31 @@ På en skrivbordsapp som redan kör sin egen server:
 2. Klicka på **Lägg till server**. Ange server-URL:en (`wss://host:9030/rpc`) och antingen en inbjudningskod eller, under **Använd en parkopplingsnyckel**, ett enhets-ID och en parkopplingsnyckel. Knappen i slutet av URL-fältet upptäcker `cc_server`-instanser i ditt LAN eller tailnet.
 3. Klicka på **Anslut** och sedan på **Byt** i den nya serverns rad.
 
-Bytet sker live: appen bygger om sig själv kring den nya sessionen på plats, utan
-omstart. Om anslutningen misslyckas stannar du kvar på den aktuella servern och ser
-felet. Raden för servern du är på har ingen **Byt**-åtgärd; den lokala servern är
-den första raden, märkt **Kör i den här appen**.
+Bytet sker live: appen bygger om sig själv kring den nya sessionen på plats, utan omstart. Om anslutningen misslyckas stannar du kvar på den aktuella servern och ser felet. Den lokala servern är den första raden, märkt **Kör i den här appen**.
 
-När du har bytt äger skrivbordsappen ingen databas. Varje skärm läser och skriver
-via fjärrservern över en signerad, end-to-end-krypterad WebSocket-session; samma
-skydd gäller över loopback och över reläet.
+Den flytande panelen **Serveraktivitet** visar anslutningens framsteg och behåller ett misslyckat steg där, med dess **Tekniska detaljer**.
 
 ## Anslut webbklienten
 
-Webbbygget är alltid fjärranslutet.
-
 1. Öppna [app.usectrl.dev](https://app.usectrl.dev), eller din egen kopia av webbbygget.
 2. Klicka på **Anslut till en server** och ange server-URL:en, plus antingen en inbjudningskod eller, under **Använd en parkopplingsnyckel**, ett enhets-ID och en parkopplingsnyckel. **Klistra in en parkopplingslänk** tar i stället en inbjudnings- eller parkopplingslänk.
-3. Klicka på **Anslut**. Klienten ringer upp servern och renderar samma gränssnitt som skrivbordsappen.
+3. Klicka på **Anslut**.
 
-Om en parkopplings-deep-link finns i URL:en öppnas anslutningsdialogen med fälten ifyllda, så att du kan kontrollera servern innan du klickar på **Anslut**.
-Parkopplingsnyckeln färdas i URL-**fragmentet**, som webbläsare aldrig skickar
-till servern som hostar sidan. Behandla länken som en hemlighet och lita på sidan
-som betjänar webbklienten: fragmentet skyddar inte mot skadlig sidkod.
-
-:::note[Media, redigerare och säkerhet]
-Media (avatars, flödesbilder, PR-skärmbilder), säkerhetskopieöverföringar och
-trafik från den inbäddade redigeraren använder den krypterade resurstunneln, inte
-läsbara publika HTTP-rutter. Den betrodda webbläsarredigeraren körs på webbappens
-egen origin; dess Service Worker för vidare förfrågningar genom den autentiserade
-krypterade sessionen till code-server-backenden på `cc_server`. Hosta
-webbklienten över HTTPS eller säker loopback så att Service Workers finns
-tillgängliga. Inbyggda klienter använder en kapabilitetsavgränsad
-loopback-fasad.
-
-Bara serverägaren kan öppna den inbäddade code-server-redigeraren: den körs på
-servern som serverns egen användare. En session tillhör enheten och personen som
-öppnade den. Den öppnas med VS Codes arbetsytetillit påslagen, så VS Code frågar
-innan den litar på en mapp, och med automatiska uppgifter avstängda. Alla andra
-behåller den inbyggda enfilsredigeraren och filvyerna.
-:::
-
-### Vad webbläsaren inte gör
-
-Webbklienten läser och skriver samma server som skrivbordsappen, men några ytor
-behöver ett inbyggt fönster eller maskinens egna enheter:
-
-- inga OS-aviseringar, inga aviseringsljud och ingen rad med ambienta banners (aviseringscentret i appen fungerar fortfarande)
-- ingen upptäckt av servrar i LAN eller tailnet i dialogen **Lägg till server**
-- ingen artikelläsare i appen — artiklar i nyhetsflödet öppnas i en ny flik
-- ingen omkörning av en mötessammanfattning och ingen avbrytning av en som bearbetas
-
-Två av dem beter sig annorlunda i stället för att saknas. Mötes-**inspelning**
-fungerar i webbläsaren och fångar din mikrofon plus en skärmdelning som innehåller
-ett ljudspår. Knappen med namnet på din redigerare (till exempel **Öppna i VS Code**) ber
-servern starta redigeraren på _serverns_ skärm, så knappen erbjuds bara serverägaren, och den döljer sig mot en headless-värd utan
-installerade redigerare.
+Om en parkopplingslänk öppnade sidan öppnas anslutningsdialogen med fälten ifyllda, så att du kan kontrollera servern innan du klickar på **Anslut**. Behandla länken som en hemlighet: den bär parkopplingsnyckeln.
 
 ## Felsökning
 
-- **Anslutningen tar timeout**: servern måste vara nåbar från klienten. Kontrollera bindningen (`--bind any`), att porten är öppen och att `--public-url` anger den adress klienten faktiskt kan ringa. Över det öppna internet är TLS obligatoriskt — en klartextbindning utanför loopback avvisas vid start om inte servern startades `--insecure` bakom en proxy.
+- **Anslutningen tar timeout**: kontrollera bindningen (`--bind any`), att porten är öppen och att `--public-url` anger den adress klienten faktiskt kan ringa.
 - **Webbläsaren vägrar ansluta men en inbyggd klient fungerar**: webbläsarens origin finns inte i serverns `--allowed-origins`-lista. Standardvärdet tillåter bara `https://app.usectrl.dev` (plus loopback).
-- **Serveridentiteten har ändrats**: klienten avvisar ett fingeravtryck som skiljer sig från dess sparade pin. Verifiera serverns identitet utanför bandet och parkoppla om genom en betrodd kanal; ignorera inte varningen och byt inte till en äldre eller klartext-klient.
-- **Parkopplingsnyckeln avvisas**: kör `cc_server pair` igen på servern för att rotera den enhetens nyckel och ange sedan den nya. En återkallad enhet upptäcker att dess autentiseringsuppgift är borta och faller stängt; en återkallning släpper en live-session inom några sekunder.
-- **Fel arbetsyta**: arbetsytan är en del av URL:en (`/workspaces/:workspaceId/…`) och följer med varje anrop, så att byta arbetsyta i en klient ändrar bara din egen vy. Du kan bara nå arbetsytor där du är medlem — allt annat avvisas med "Not a member of this workspace". Se [Arbetsytor och isolering](/sv-SE/handbok/koncept/arbetsytor/).
+- **Serverporten används redan**: en annan `cc_server`, ofta skrivbordets egen lokala server, håller porten. Stoppa den eller starta servern på en annan `--port`.
+- **Serveridentiteten har ändrats**: klienten avvisar ett fingeravtryck som skiljer sig från dess sparade pin. Verifiera serverns identitet utanför bandet och parkoppla om genom en betrodd kanal.
+- **Parkopplingsnyckeln avvisas**: kör `cc_server pair` igen på servern för att rotera den enhetens nyckel och ange sedan den nya. En återkallad eller utgången autentiseringsuppgift slutar fungera direkt.
+- **"Inte medlem i den här arbetsytan"**: du kan bara nå arbetsytor där du är medlem. Be en arbetsytsadministratör bjuda in dig. Se [Arbetsytor och isolering](/sv-SE/handbok/koncept/arbetsytor/).
 
 ## Relaterade guider
 
 - [Kör en headless-server](/sv-SE/handbok/how-to-guider/kor-headless-server/)
-- [Para en enhet](/sv-SE/handbok/how-to-guider/para-enhet/): telefonens reläväg
+- [Para en enhet](/sv-SE/handbok/how-to-guider/para-enhet/)
 
 ## Relaterade koncept
 

@@ -94,9 +94,9 @@ final Map<String, RouteTitleBuilder> routeTitleRegistry = {
     for (final detail in entry.detailRoutes)
       detail(workspaceIdParam): (_, _, l10n) => entry.label(l10n),
   settingsPipelinesRoute(workspaceIdParam): (_, _, l10n) =>
-      l10n.pipelineTemplatesTitle,
-  '${settingsPipelinesRoute(workspaceIdParam)}/:templateId': (_, _, l10n) =>
-      l10n.pipelineTemplatesTitle,
+      l10n.pipelinesTitle,
+  '${settingsPipelinesRoute(workspaceIdParam)}/:pipelineId': (_, _, l10n) =>
+      l10n.pipelinesTitle,
   userProfileRoute(workspaceIdParam, ':login'): _userProfileTitle,
   teamProfileRoute(workspaceIdParam, ':organization', ':slug'):
       _teamProfileTitle,

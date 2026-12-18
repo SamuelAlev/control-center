@@ -67,7 +67,9 @@ Future<void> _writeStandingApproval({
   final now = DateTime.now();
   for (final wire in classes) {
     final cls = ActionClass.fromWire(wire);
-    if (cls == null) {
+    // A class a person answers every time leaves nothing standing, whatever
+    // the card or the client said.
+    if (cls == null || ActionClass.personAnswersEveryTime.contains(cls)) {
       continue;
     }
     await repository.upsertRule(

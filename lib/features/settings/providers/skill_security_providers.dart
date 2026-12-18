@@ -163,7 +163,7 @@ class SkillScanReport {
   final List<String> detachedAgents;
 
   /// The pipeline run that recorded this scan, when the `skill_analysis`
-  /// template is enabled on the server (null otherwise).
+  /// pipeline is enabled on the server (null otherwise).
   final String? runId;
 }
 
@@ -301,7 +301,7 @@ class RpcSkillSecurityControl {
 
   /// Scans many installed skills in one server-side pass (empty [slugs] =
   /// every installed skill), recorded as a `skill_analysis` pipeline run when
-  /// the template is enabled on the server (the summary then carries `runId`).
+  /// the pipeline is enabled on the server (the summary then carries `runId`).
   Future<SkillAnalyzeSummary> analyze(
     String workspaceId, {
     List<String>? slugs,

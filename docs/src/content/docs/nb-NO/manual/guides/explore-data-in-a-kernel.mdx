@@ -2,95 +2,71 @@
 title: Utforsk data i en vedvarende kernel
 description: Gi en agent en Python- eller JavaScript-tolk som beholder variablene sine mellom kall og tegner diagrammer inn i samtalen.
 slug: nb-NO/handbok/slik-gjor-du/utforsk-data-i-kernel
-sourceHash: 8fcd77019bfae5088223822a12ef91c8a6879c5d
+sourceHash: 1bb64854d4f98456f34326e4483aa33bf718c864
 ---
 
-Denne veiledningen viser hvordan du lar en agent laste inn noe dyrt én gang og deretter stille flere spørsmål til det, i stedet for å betale for innlastingen ved hvert spørsmål.
-
-`eval`-verktøyet kjører en **vedvarende tolk**. Variabler, importer og innlastet data overlever mellom kall.
-
-## Hvorfor ikke bare kjøre et skript
-
-Et engangs `python -c` betaler oppsettet ved hvert spørsmål. Å laste inn et dataframe tar sekunder og hundre megabyte; å lage et diagram av det tar millisekunder. Når hvert spørsmål koster innlastingen, stiller agenten færre spørsmål enn den burde — og hvert svar kommer tilbake som tekst den deretter må tolke på nytt.
+`eval`-verktøyet kjører en **vedvarende tolk**. Variabler, importer og innlastet data overlever mellom kall. Bruk det når en agent bør laste inn noe kostbart én gang og deretter stille flere spørsmål om det.
 
 ## Last inn én gang, og spør deretter
 
+1. Be agenten laste inn dataene:
+
 > Last inn `data/runs.csv` og fortell meg p95-varigheten per agent.
 
-```python
-import pandas as pd
-runs = pd.read_csv("data/runs.csv")
-len(runs)
-```
+   ```python
+   import pandas as pd
+   runs = pd.read_csv("data/runs.csv")
+   len(runs)
+   ```
 
 Det siste uttrykket ekkoes slik en notatbok gjør, så `len(runs)` rapporterer antall rader uten en `print`.
 
-Deretter, i et **eget kall**:
+2. Still neste spørsmål. Agenten kjører det i et eget kall, og `runs` er fortsatt lastet inn:
 
-```python
-runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
-```
+   ```python
+   runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
+   ```
 
-`runs` er fortsatt lastet inn. Et pandas-dataframe kommer tilbake som en tabell i stedet for som en repr.
+   Et pandas-dataframe kommer tilbake gjengitt som en tabell.
 
-## Diagrammer havner i samtalen
+3. Be om et diagram:
 
-```python
-import matplotlib.pyplot as plt
-runs.groupby("agent")["duration_ms"].mean().plot.bar()
-```
+   ```python
+   import matplotlib.pyplot as plt
+   runs.groupby("agent")["duration_ms"].mean().plot.bar()
+   ```
 
-Figurer fanges opp etter cellen og returneres som bilder, som transkriptet viser. Du ser diagrammet; det gjør agenten også.
+   Figuren kommer tilbake som et bilde i samtalen, som både du og agenten ser.
 
-Figurer lukkes etter at de er fanget opp. En figur som ikke blir samlet opp, ville blitt tegnet og sendt på nytt av den *neste* cellen også, så en økt på fem celler ville sendt det første diagrammet fem ganger.
+Det finnes ingen Jupyter og ingen installasjonssteg: kjernen fungerer på alle Python 3. Uttrykkene du ville skrevet i en notatbok, fungerer også: `%pip install x` (neste `import` ser den nye versjonen), `%cd path`, `!command`, `%%bash` og `%%timeit`.
 
-:::note[Ingen Jupyter, ingen pip, ingen installasjonstrinn]
-Kjøreren er ren `python3 -u` som snakker en linjeprotokoll over stdio. Den implementerer `display()`, MIME-bunt-fordeling og figurfangst selv, så den fungerer på enhver Python 3 — også inne i en sandkasse der det å installere er nettopp det sandkassen finnes for å hindre.
-:::
+En celle kan ikke kalle agentens verktøy. For å gå gjennom verktøy i kode, skriver agenten i stedet et [`repl`](/nb-NO/handbok/konsepter/kodemodus/)-skript.
 
-## Idiomene du uansett ville skrevet
-
-Disse skrives om til ren kode i stedet for å gi feil:
-
-| Du skriver      | Hva som skjer                                       |
-| --------------- | --------------------------------------------------- |
-| `%pip install x` | Kjører pip og **tømmer deretter modulcachen**, slik at neste `import` ser den |
-| `%cd path`  | `os.chdir`                                          |
-| `!command`  | En delprosess der utdataene fanges opp              |
-| `%%bash`    | Resten av cellen som et skallskript                 |
-| `%%timeit`  | 1000 tidsmålte kjøringer                            |
-
-Det er tømmingen av modulcachen for `%pip` som betyr noe: å installere i en levende tolk gjør ingenting for en modul som allerede er importert, så uten den er ikke versjonen du nettopp installerte, den som kjører.
-
-## Kalle verktøy fra kode
-
-En celle kan ikke kalle agentens verktøy. For å gå gjennom verktøy i kode, skriver agenten i stedet et [`repl`](/nb-NO/handbok/konsepter/kodemodus/)-skript. Et skript kan heller ikke kalle `eval`: agenten kaller det direkte.
-
-## Starte på nytt
+## Start på nytt
 
 ```
 eval(code: "…", reset: true, description: "Start a clean interpreter")
 ```
 
-Forkaster tolken og starter en ren en. Alt som er lastet inn, er borte, og det er poenget.
+Forkaster tolken og starter en ren en. Alt som er lastet inn, er borte.
 
 ## Hvor kernelen kjører
 
-I samtalens **isolerte miljø** når den har ett, ellers på vertsmaskinen.
-
-En vedvarende tolk drevet av en modell som leser et repo du ikke stoler på, er nettopp det kjøring kun i isolert miljø er til for: et engangs `bash`-kall tar i det minste slutt, mens en kernel er et skall som husker.
-
-Den starter **ikke** et isolert miljø for å komme dit — den samme regelen som hindrer at en stasjonsfane starter av seg selv. Hvis du vil at kernelen skal kjøre isolert, åpner du skallet i samtalen først. Se [Gi en agent en maskin å teste på](/nb-NO/handbok/slik-gjor-du/bruk-stasjoner/).
+I en kjørende Linux-terminalrigg i samtalen som ikke kan pushe, ellers i kjøringens sandkasse på serveren. Den starter aldri en rigg for å komme dit. Se [Gi en agent en maskin å teste på](/nb-NO/handbok/slik-gjor-du/bruk-stasjoner/).
 
 ## Begrensninger
 
-- **Én celle om gangen per kernel.** To celler som kappes i én tolk, er to halvdeler av to programmer flettet sammen i ett navnerom.
-- **Utdataene er begrenset.** En celle i en utskriftsløkke avkortes i stedet for å få fylle kontekstvinduet.
-- **Fire bilder per celle.** En plotteløkke kan sende ut en figur per iterasjon, og hvert bilde er en stor fast kostnad i forespørselen som bærer det.
-- **Kernelen dør med kjøringen.** En som fortsatt holder på et dataframe etter at samtalen er avsluttet, er en lekkasje.
+- Én celle om gangen per kjerne.
+- Utdata er begrenset: en celle i en utskriftsløkke beholder starten og slutten.
+- Fire bilder per celle.
+- Kjernen avsluttes med kjøringen.
 
-## Relatert
+## Beslektede konsepter
 
-- [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/) — hva «isolert» betyr her
-- [Gi en agent en maskin å teste på](/nb-NO/handbok/slik-gjor-du/bruk-stasjoner/) — åpne det isolerte miljøet
-- [Innebygde agentverktøy](/nb-NO/handbok/referanse/agentverktoy/) — argumentene
+- [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/)
+- [Kodemodus](/nb-NO/handbok/konsepter/kodemodus/)
+
+## Relaterte veiledninger
+
+- [Gi en agent en maskin å teste på](/nb-NO/handbok/slik-gjor-du/bruk-stasjoner/)
+- [Innebygde agentverktøy](/nb-NO/handbok/referanse/agentverktoy/#eval--vedvarende-tolker): argumentene

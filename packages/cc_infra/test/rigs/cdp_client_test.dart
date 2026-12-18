@@ -1429,4 +1429,152 @@ void main() {
       await client.close();
     });
   });
+
+  group('page verbs', () {
+    test('evaluate wraps the script and reads its JSON back', () async {
+      final socket = _FakeCdpSocket()
+        ..autoReply['Runtime.evaluate'] = {
+          'result': {'value': '{"ok":true,"json":"42","length":2}'},
+        };
+      final client = CdpClient.over(socket);
+      final result = await client.evaluate('6 * 7');
+      expect(result.error, isNull);
+      expect(result.json, '42');
+      expect(result.truncated, isFalse);
+      final sent = socket.sent.single;
+      expect(sent['method'], 'Runtime.evaluate');
+      final expression = (sent['params'] as Map)['expression'] as String;
+      expect(expression, contains('return (\n6 * 7\n);'));
+      await client.close();
+    });
+
+    test('evaluate keeps the error the page threw', () async {
+      final socket = _FakeCdpSocket()
+        ..autoReply['Runtime.evaluate'] = {
+          'exceptionDetails': {
+            'text': 'Uncaught',
+            'exception': {'description': 'SyntaxError: Unexpected token'},
+          },
+        };
+      final client = CdpClient.over(socket);
+      final result = await client.evaluate('return )');
+      expect(result.json, isNull);
+      expect(result.error, contains('SyntaxError'));
+      await client.close();
+    });
+
+    test(
+      'network records method, url, type and status, never headers',
+      () async {
+        final socket = _FakeCdpSocket()..replyToAll = true;
+        final client = CdpClient.over(socket);
+        await client.enableDomains();
+        expect(socket.sent.map((f) => f['method']), contains('Network.enable'));
+        socket
+          ..push({
+            'method': 'Network.requestWillBeSent',
+            'params': {
+              'requestId': 'r1',
+              'type': 'Document',
+              'request': {
+                'method': 'GET',
+                'url': 'https://user:pw@example.com/a#frag',
+                'headers': {'Authorization': 'Bearer secret'},
+              },
+            },
+          })
+          ..push({
+            'method': 'Network.responseReceived',
+            'params': {
+              'requestId': 'r1',
+              'type': 'Document',
+              'response': {
+                'status': 200,
+                'headers': {'Set-Cookie': 'x'},
+              },
+            },
+          })
+          ..push({
+            'method': 'Network.requestWillBeSent',
+            'params': {
+              'requestId': 'r2',
+              'type': 'Fetch',
+              'request': {'method': 'POST', 'url': 'https://example.com/api'},
+            },
+          })
+          ..push({
+            'method': 'Network.loadingFailed',
+            'params': {'requestId': 'r2', 'errorText': 'net::ERR_FAILED'},
+          });
+        await _settle();
+        final log = await client.network(10);
+        expect(log.caveat, isNull);
+        final lines = log.entries.map((e) => e.line).toList();
+        expect(lines, [
+          'GET https://example.com/a [Document] -> 200',
+          'POST https://example.com/api [Fetch] -> failed: net::ERR_FAILED',
+        ]);
+        expect(lines.join(), isNot(contains('secret')));
+        expect((await client.network(1)).entries.single.url, contains('/api'));
+        await client.close();
+      },
+    );
+
+    test("cookies_clear deletes the site's cookies and counts them", () async {
+      final socket = _FakeCdpSocket()
+        ..replyToAll = true
+        ..autoReply['Runtime.evaluate'] = {
+          'result': {
+            'value':
+                '{"origin":"https://app.example.com","cleared":'
+                '{"localStorage":3,"sessionStorage":0,"indexedDB":1,"caches":0}}',
+          },
+        }
+        ..autoReply['Network.getAllCookies'] = {
+          'cookies': [
+            {'name': 'sid', 'domain': '.example.com', 'path': '/'},
+            {'name': 'pref', 'domain': 'app.example.com', 'path': '/x'},
+            {'name': 'other', 'domain': 'tracker.test', 'path': '/'},
+          ],
+        };
+      final client = CdpClient.over(socket);
+      final cleared = await client.clearSiteData();
+      expect(cleared.origin, 'https://app.example.com');
+      expect(cleared.cookies, 2);
+      expect(cleared.storage['localStorage'], 3);
+      final deleted = [
+        for (final f in socket.sent)
+          if (f['method'] == 'Network.deleteCookies')
+            (f['params'] as Map)['name'],
+      ];
+      expect(deleted, ['sid', 'pref']);
+      await client.close();
+    });
+
+    test(
+      'tabs list the targets and switching to an unknown one fails',
+      () async {
+        final socket = _FakeCdpSocket()..replyToAll = true;
+        final client = CdpClient.over(socket, targetId: 'A');
+        socket.push({
+          'method': 'Target.targetCreated',
+          'params': {
+            'targetInfo': {
+              'type': 'page',
+              'targetId': 'A',
+              'url': 'https://a.test/',
+              'title': 'A',
+            },
+          },
+        });
+        await _settle();
+        final tabs = await client.tabs();
+        expect(tabs.single.id, 'A');
+        expect(tabs.single.current, isTrue);
+        expect(await client.switchTab('A'), isTrue);
+        expect(await client.switchTab('nope'), isFalse);
+        await client.close();
+      },
+    );
+  });
 }

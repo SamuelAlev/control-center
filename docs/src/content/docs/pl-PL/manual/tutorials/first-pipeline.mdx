@@ -1,98 +1,74 @@
 ---
 title: Zbuduj pierwszy potok
-description: Utwórz szablon potoku, skonfiguruj jego krok, zezwól na ręczne uruchomienia i rozpocznij jedno.
+description: Utwórz potok, przydziel mu pokój i krok agenta, a następnie uruchom przebieg.
 slug: pl-PL/podrecznik/samouczki/pierwszy-potok
-sourceHash: 242b89933f53d247be8ed31007e625df4a043d73
+sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
 ---
 
 ## Co zbudujesz
 
 Po ukończeniu tego samouczka będziesz mieć:
 
-- Zapisany szablon potoku, który wysyła agenta z promptem
-- Włączone ręczne uruchomienia, dzięki którym szablon da się uruchomić z ręki
-- Jedno ukończone uruchomienie, z widocznym wejściem i wyjściem kroku
+- Zapisany potok, który otwiera rozmowę w jednym z Twoich repozytoriów i uruchamia w niej agenta
+- Jeden ukończony przebieg, z widoczną pracą agenta krok po kroku
 
-Wymagania wstępne: ukończony [Wyślij pierwszego agenta](/pl-PL/podrecznik/samouczki/pierwszy-agent/), czyli agent z adapterem i modelem.
+Wymagania wstępne: ukończony [Wyślij pierwszego agenta](/pl-PL/podrecznik/samouczki/pierwszy-agent/), czyli agent z adapterem i modelem, oraz repozytorium podłączone do obszaru roboczego.
 
-Potok to DAG kroków. Szablony definiują graf, a uruchomienia to wykonania. Model, który za tym stoi, opisuje [Potoki i automatyzacja](/pl-PL/podrecznik/koncepcje/potoki/); pełne słownictwo kroków znajdziesz w [Rodzajach kroków potoku](/pl-PL/podrecznik/dokumentacja-referencyjna/kroki-potoku/).
+## Krok 1: Utwórz potok
 
-## Krok 1: Utwórz szablon
+1. Przejdź do **Ustawienia → Obszar roboczy → Potoki**
+2. Kliknij **Nowy potok**
+3. Naciśnij **Zmień nazwę** (ołówek obok tytułu) i nadaj mu nazwę `code_quality_check`
 
-1. Przejdź do **Ustawienia → Obszar roboczy → Szablony potoków**
-2. Kliknij **Nowy szablon**
+**Punkt kontrolny.** Płótno zawiera jeden wyzwalacz **Uruchomienie ręczne**. Jest już włączony, więc potok można uruchomić ręcznie.
 
-Edytor otwiera się na przygotowanym szkielecie o nazwie **Nowy potok** (id `pipeline_N`).
-Kliknij tytuł w nagłówku i zmień nazwę — w tym samouczku
-dobrze sprawdzi się `code_quality_check`. Nie ma okna dialogowego z identyfikatorem
-ani pola opisu.
+## Krok 2: Otwórz rozmowę
 
-Kanwa nie jest pusta. Nowy szablon jest od razu podłączony jako **Trigger → Step →
-wartownik**, gdzie „Step” to węzeł agenta promptowego, a wartownik to
-niewidzialny element, który edytor przepina na każde osiągalne ujście.
+Kroki agenta działają w pokoju, który przebieg najpierw otwiera.
 
-Konfigurujesz ten **Step**, który już tam jest.
+1. Przeciągnij **Open conversation** z **Biblioteki węzłów** na płótno
+2. Przeciągnij od portu wyjściowego po prawej krawędzi **Uruchomienie ręczne** na nowy węzeł
+3. Zaznacz **Open conversation**, a potem w polu **Repozytoria do sklonowania** wybierz swoje repozytorium i wpisz jego domyślną gałąź, na przykład `main`, w polu **Gałąź (domyślna)**
 
-## Krok 2: Skonfiguruj krok
+**Punkt kontrolny.** Przewód biegnie od **Uruchomienie ręczne** do **Open conversation**.
 
-1. Kliknij węzeł **Step** na kanwie
-2. W panelu **Konfiguracja węzła** po prawej ustaw:
+## Krok 3: Dodaj krok agenta
+
+1. Przeciągnij **Custom prompt** na płótno
+2. Przeciągnij od portu wyjściowego **Open conversation** na niego
+3. Zaznacz **Custom prompt** i ustaw:
    - **Agent**: swojego agenta z poprzedniego samouczka
-   - **Szablon promptu**: „Przejrzyj kod na bieżącej gałęzi pod kątem problemów z jakością. Wypisz, co znajdziesz.”
-3. Pozostaw **Triggers from** bez zmian — węzeł jest już podłączony tak, aby uruchamiał się po Trigger
+   - **Szablon promptu**: „Przejrzyj kod w tym repozytorium pod kątem problemów z jakością. Wypisz, co znajdziesz.”
 
-## Krok 3: Zapisz
+**Punkt kontrolny.** Pole **Przestrzeń** w węźle pokazuje **Otwarte przez Open conversation**.
+
+## Krok 4: Zapisz
 
 Naciśnij **Zapisz** w nagłówku edytora.
 
-**Punkt kontrolny.** Podpis „Niezapisane zmiany” znika.
-
-## Krok 4: Zezwól na ręczne uruchomienia
-
-1. Kliknij przerywany kafelek **Dodaj wyzwalacz** na kanwie (albo przeciągnij **Uruchomienie ręczne**
-   z sekcji **Wyzwalacze** biblioteki węzłów) i wybierz **Uruchomienie ręczne**.
-2. Wybierz ten węzeł. W inspektorze po prawej włącz **Włączone** —
-   „Pokaż na stronie uruchomienia i startuj ręcznie.”
-
-To nie jest opcjonalne i łatwo to przeoczyć. Nowy szablon powstaje **bez żadnego wiersza wyzwalacza**, więc dopóki tego nie włączysz, strona uruchamiania nie będzie go wyświetlać i nie będzie czego uruchomić. Przełącznik zapisuje wyzwalacz od razu; nie czeka na kolejne zapisanie.
-
-Ten sam przełącznik kryje się za **Ręczne uruchamianie** w nagłówku edytora, obok zadeklarowanych danych wejściowych szablonu.
+**Punkt kontrolny.** Podpis **Niezapisane zmiany** znika.
 
 ## Krok 5: Uruchom go
 
 1. Kliknij **Potoki** na pasku bocznym
 2. Kliknij **Uruchom potok** w nagłówku
 3. Wybierz `code_quality_check` na lewej szynie
-4. Kliknij **Uruchom potok** w formularzu — Twój szablon nie deklaruje żadnych danych wejściowych, więc nie ma czego wypełniać
+4. Kliknij **Uruchom potok** w formularzu — Twój potok nie deklaruje żadnych danych wejściowych, więc nie ma czego wypełniać
 
 **Punkt kontrolny.** Powiadomienie typu toast potwierdza rozpoczęcie uruchomienia, a Control Center otwiera szczegóły uruchomienia.
 
-Silnik tworzy rekord uruchomienia, kończy wyzwalacz, planuje krok, wysyła agenta i kończy uruchomienie, gdy zakończy się gałąź wchodząca do wartownika.
+## Krok 6: Obserwuj agenta
 
-## Krok 6: Sprawdź wynik
+Kliknij krok **Custom prompt** na grafie, aby otworzyć jego panel:
 
-Kliknij krok w uruchomieniu, aby otworzyć jego panel szczegółów:
+- **Aktywność agenta** pokazuje przebieg agenta z zapisem na żywo tego, co czyta i zapisuje
+- **Wyjście** zawiera to, co agent przekazał po zakończeniu
 
-- Znaczniki czasu **Rozpoczęto** i **Zakończono** oraz **Czas trwania**
-- **Wejście**: stan przekazany do kroku
-- **Wyjście**: to, co krok wygenerował — tutaj odpowiedź agenta
-- **Aktywność agenta**, z odsyłaczem do rozmowy, którą poprowadził krok
-
-**Punkt kontrolny.** Krok widnieje jako ukończony, a jego wyjście zawiera recenzję agenta.
-
-## Dodawanie kolejnych kroków
-
-Węzły dodaje się, przeciągając pozycję z biblioteki węzłów po lewej na
-kanwę, albo naciskając **Dodaj krok** (`+`) tuż za węzłem. Przeciągnij z
-portu wyjściowego węzła na inny węzeł, aby je połączyć, albo wybierz nowy węzeł
-i zaznacz jego krok nadrzędny pod **Triggers from**.
-
-Węzeł wartownika nie jest rysowany i nie można go wybrać. Edytor przepina go
-na każde osiągalne ujście, więc węzeł dodany po początkowym **Step** i tak się wykona.
+**Punkt kontrolny.** Każdy krok widnieje jako ukończony, a wyjście kroku zawiera recenzję agenta.
 
 ## Podsumowanie
 
-Utworzyłeś szablon, skonfigurowałeś węzeł agenta promptowego z przygotowanego szkieletu, zapisałeś go, uczyniłeś go uruchamialnym ręcznie, rozpocząłeś uruchomienie i odczytałeś wejście oraz wyjście kroku.
+Utworzyłeś potok, przydzieliłeś mu pokój w swoim repozytorium, dodałeś krok agenta, zapisałeś go, uruchomiłeś przebieg i obserwowałeś pracę agenta.
 
 Potoki bywają znacznie większe — routery warunkowe, równoległe gałęzie, węzły złączeń, rozgałęzienia for-each, bramki dla człowieka — ale ich kształt nigdy się nie zmienia: kroki w DAG, przekazujące stan.
 

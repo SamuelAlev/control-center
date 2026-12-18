@@ -2,64 +2,53 @@
 title: Slack entegrasyonunu kurma
 description: Üyelerin ajanları Slack'ten yönlendirebilmesi için Slack'i paylaşılan Control Center uygulaması ya da kendi uygulamalarınızdan biri üzerinden bir Control Center çalışma alanına bağlayın.
 slug: tr-TR/kilavuz/nasil-yapilir/slack-entegrasyonu
-sourceHash: 26029e147705d9405e85ccebaca1fdc1ad674c8c
+sourceHash: ff6ddb869f5210e1bde239c220e1f5d5a9c4b411
 ---
 
-Bu kılavuz, Slack'i bir Control Center çalışma alanına nasıl bağlayacağınızı gösterir: paylaşılan Control Center uygulamasını ekleyerek ya da Control Center'ın sizin için oluşturduğu veya kendiniz oluşturduğunuz kendi uygulamanızla.
-
 Rehberli bir ilk deneme için bkz. [Slack'i çalışma alanınıza bağlayın](/tr-TR/kilavuz/ogreticiler/ilk-sohbet-koprusu/).
-
-:::note[Slack tek sohbet sağlayıcısıdır]
-Köprü, tasarımı gereği sağlayıcıdan bağımsızdır — sağlayıcı başına tek bir
-adaptör üzerinde tanımlayıcı güdümlü bir arayüz — ama var olan tek adaptör
-Slack'tir. Discord, Telegram, Teams veya Matrix uygulaması yoktur.
-:::
 
 ## Önkoşullar
 
 - Control Center çalışma alanında `owner` veya `admin` rolü — bir sohbet uygulaması bağlamak, çalışma alanı ayarlarında bir değişikliktir
 - Slack çalışma alanında uygulama oluşturma ve yükleme izni
-- Genel erişime açık hiçbir şey gerekmez: kendi uygulamanız Socket Mode üzerinden dışa doğru bağlanır, paylaşılan uygulamanın olayları ise Control Center Connect'e yapılan uzun bir yoklamayla sunucuya ulaşır; bu yüzden sunucunun gelen bağlantı noktasına, tünele veya alan adına ihtiyacı yoktur
+- Kamuya açık erişilebilir bir şey yok: sunucunun gelen bağlantı portuna, tünele ya da alan adına ihtiyacı yoktur
 
 ## Paylaşılan uygulama ya da kendi uygulamanız
 
 Bir çalışma alanı aynı anda bunlardan yalnızca biriyle çalışır.
 
 | Mod                                       | Gerekenler                                                                                                                     | Elde ettikleriniz                                                                                      |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | **Paylaşılan Control Center uygulaması**  | Çalışma alanının oturum açma uygulamaları Control Center Connect üzerinden çalışır (sunucunun seçimi **Ayarlar → Sunucu → Tek oturum açma** altında, ya da çalışma alanının kendi seçimi **Ayarlar → Çalışma alanı → Entegrasyonlar** altında) ve Connect Slack'e hizmet verir                 | Tek tıklama ve bir Slack oturum açması. Oluşturulacak uygulama, yapıştırılacak token, değiştirilecek bir şey yok |
 | **Kendi uygulamanız**                     | Slack çalışma alanınızda, aşağıdaki üç yoldan biriyle yapılmış bir Slack uygulaması                                             | Control Center'dan düzenlenebilen kendi bot adınız, açıklamalarınız ve slash komutunuz                  |
 
+Modlar arasında geçiş yapmak için bağlantıyı kesin ve diğer yoldan bağlanın.
+
 ### Paylaşılan Control Center uygulamasını ekleme
 
-1. Control Center'da **Ayarlar → Çalışma alanı → Entegrasyonlar** bölümüne gidin ve **Sohbet köprüleri** kartına kaydırın
+1. **Ayarlar → Çalışma alanı → Entegrasyonlar** bölümüne gidin ve **Sohbet köprüleri** kartına kaydırın
 2. Slack bloğunda **Control Center’ı Slack çalışma alanına ekle** satırını bulun ve **Slack çalışma alanına ekle**'ye tıklayın
 3. Tarayıcınız Slack'i açar. Slack ile oturum açın, Slack çalışma alanını seçin ve kurulumu onaylayın
 4. Tarayıcı bir kod gösterdiğinde, onu Control Center'ın açık bıraktığı iletişim kutusuna girin. Tarayıcı sizi uygulamaya kendiliğinden geri gönderirse yazacak bir şey yoktur
 5. Bir bildirim, uygulamanın eklendiği Slack çalışma alanını belirtir ve Slack bloğu bağlantının paylaşılan Control Center uygulamasında çalıştığını gösterir
 
-Uygulamayı yalnızca bir çalışma alanı yöneticisi ekleyebilir. Bu çalışma alanının oturum açma uygulamaları Connect yerine kendi uygulamalarıysa, Connect'inizin Slack uygulaması olmadığında ya da bu çalışma alanında zaten kendi Slack uygulaması bağlı olduğunda satır neden başlayamadığını söyler.
+Uygulamayı yalnızca bir çalışma alanı yöneticisi ekleyebilir. Bir Slack çalışma alanı ilk kez bağlandığında, Slack’te onaylayan kişinin bir Slack çalışma alanı yöneticisi ya da sahibi olması gerekir. Bu çalışma alanının oturum açma uygulamaları Connect yerine kendi uygulamalarıysa, Connect’inizin Slack uygulaması olmadığında ya da bu çalışma alanında zaten kendi Slack uygulaması bağlıysa satır neden başlayamadığını söyler.
 
 Kendi uygulamanızdan farkları:
 
-- Slack, paylaşılan uygulamanın olaylarını Connect'e gönderir. Connect yalnızca bir başvuru (ekip, kanal ve ileti kimliği) tutar ve ileti metnini atar; sunucu başvurular için Connect'i uzun yoklamayla sorgular ve her iletiyi Slack'ten kendisi okur. Bir slash komutunun metni Connect'ten geçer; [`/cc ticket`](#slackten-bilet-taslağı-oluşturma) komutunun yalnızca taslak oluşturmasının nedeni budur
-- Bot token'ı bu sunucu için mühürlenir ve Connect üzerinden yenilenir; bu yüzden yapıştırılacak ya da değiştirilecek bir token yoktur
-- Botun adı, açıklamaları ve slash komutu paylaşılan uygulamanındır. Slack satırı bağlantının paylaşılan uygulamada çalıştığını söyler ve **Botu özelleştir** sunmaz
-- Bir Slack çalışma alanı aynı anda tek bir Control Center sunucusuna bağlıdır. Uygulamayı başka bir sunucudan eklemek onu oraya taşır ve bu sunucunun bağlantısı durur
-
-Modlar arasında geçiş yapmak için bağlantıyı kesin ve diğer yoldan bağlanın.
+- Connect, her Slack iletisi için yalnızca bir başvuru tutar, metnini tutmaz. Bir slash komutunun metni Connect’ten geçer; bu yüzden [`/cc ticket`](#slackten-bilet-taslağı-oluşturma) yalnızca taslak oluşturur
+- Botun adı, açıklamaları ve slash komutu paylaşılan uygulamanındır. Burada **Botu özelleştir** yoktur
+- Bir Slack çalışma alanı aynı anda yalnızca bir Control Center sunucusuna bağlanır. Uygulamayı ikinci bir sunucudan eklemek “Bu Slack çalışma alanı zaten başka bir Control Center sunucusuna bağlı.” mesajıyla reddedilir. Taşımadan önce ilk sunucuda bağlantısını kesin
 
 ### Kendi uygulamanız: edinmenin üç yolu
 
 | Yol                 | Sizin sağladığınız                      | Control Center'ın yaptığı                                                                                                        |
-| ------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| ------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | **Rehberli**        | Bir uygulama yapılandırma jetonu (`xoxe-…`) | Uygulamayı doğru kapsamlarla, olaylarla, Socket Mode ile ve slash komutuyla oluşturur; Slack'in API'sinin olmadığı iki adımı size bırakır |
 | **Slack içinde oluştur** | Hiçbir şey                         | Slack'i aynı yapılandırma önceden doldurulmuş halde açar; bir çalışma alanı seçip onaylarsınız                                   |
 | **Elle**            | Bitmiş uygulamanın token'ları           | Bunları doğrular ve bağlanır                                                                                                     |
 
-Rehberli yol, uygulamayı Control Center'dan _yönetilebilir_ bırakan tek yoldur; [Sohbet botunu özelleştirme](/tr-TR/kilavuz/nasil-yapilir/sohbet-botunu-ozellestirme/) bağlantısını mümkün kılan da budur. **Slack içinde oluştur** ile yapılmış bir uygulama, bağlantı iletişim kutusuna bir yapılandırma jetonu yapıştırılarak daha sonra yönetilen bir uygulamaya yükseltilebilir.
-
-Kendi uygulamanızın olayları asla Connect'ten geçmez: Socket Mode onları doğrudan bu sunucuya iletir.
+Yalnızca rehberli yol uygulamayı Control Center’dan düzenlenebilir bırakır ([Sohbet botunu özelleştirme](/tr-TR/kilavuz/nasil-yapilir/sohbet-botunu-ozellestirme/)). Bunu daha sonra, bir yapılandırma jetonuyla yeniden bağlanarak ekleyebilirsiniz.
 
 ## Seçenek A: uygulamayı Control Center oluştursun
 
@@ -76,57 +65,25 @@ Yapılandırma jetonu her kullanımda rotasyona uğrar. Control Center rotasyona
 
 ## Seçenek B: Slack içinde önceden doldurulmuş olarak oluşturun
 
-Aynı uygulama, yapılandırma jetonu yok — Slack kendi oluşturma ekranını, manifestin tamamı önceden doldurulmuş halde sunar.
-
 1. Control Center'da **Ayarlar → Çalışma alanı → Entegrasyonlar** bölümüne gidin ve **Sohbet köprüleri** kartına kaydırın
 2. Slack bloğunda **Uygulamayı benim için oluştur**'a tıklayın
 3. Uygulama adını, bot adını, açıklamaları ve slash komutunu ayarlayın — bunlar bağlantıyla birlikte taşınır
 4. **Slack içinde oluştur**'a tıklayın. Tarayıcınız, yapılandırma önceden doldurulmuş olarak Slack'in uygulama oluşturma sayfasını açar
-5. Slack çalışma alanını seçin ve onaylayın. Kapsamlar, olaylar, Socket Mode ve slash komutu zaten doğrudur
+5. Slack çalışma alanını seçin ve onaylayın
 6. Control Center'a döndüğünüzde, iletişim kutusunun gösterdiği iki kalan adımı izleyin:
    - **Basic Information → App-Level Tokens**: `connections:write` kapsamıyla bir jeton oluşturun (`xapp-…`)
    - **Install App**: çalışma alanına yükleyin ve **Bot User OAuth Token**'ı (`xoxb-…`) kopyalayın
 7. **Kimlik bilgilerini yapıştır**'a tıklayın ve [Bağlan](#bağlan) ile devam edin
 
-Slack hangi uygulamayı oluşturduğunu bildirmez, bu yüzden Control Center uygulama kimliğini öğrenemez ve 6. adımdaki bağlantılar doğrudan o uygulamaya değil, uygulama listenize gider. **Botu özelleştir** için bir yapılandırma jetonu gerekir.
-
 ## Seçenek C: uygulamayı kendiniz oluşturun
 
-[api.slack.com/apps](https://api.slack.com/apps) adresinde bir uygulama oluşturun, ardından aşağıdaki gibi ayarlayın.
+Şu adreste bir uygulama oluşturun: [api.slack.com/apps](https://api.slack.com/apps) ve aşağıdakilerle ayarlayın:
 
-**Socket Mode**: etkinleştirin ve her istek URL'sini boş bırakın. Slack, hem Socket Mode hem de webhook teslimi isteyen bir manifesti reddeder.
-
-**Bot token kapsamları** (OAuth & Permissions):
-
-```text
-app_mentions:read
-assistant:write
-channels:history
-chat:write
-commands
-groups:history
-im:history
-users:read
-users:read.email
-```
-
-**Olay abonelikleri** (bot olayları):
-
-```text
-app_home_opened
-app_mention
-message.channels
-message.groups
-message.im
-```
-
-`message.channels` ve `message.groups`, zaten köprülenmiş bir Slack dizisi içindeki bir _yanıtın_ çalışmasını sağlar. Bunlar olmadan yalnızca ilk etiketleme ulaşır.
-
-**Slash komutu**: `/cc` (herhangi bir ad işe yarar — köprü, en son hangi komutla çağrıldıysa onu kullanır).
-
-**App Home**: Messages sekmesini etkinleştirin ve yazılabilir bırakın, böylece üyeler bota DM gönderebilir.
-
-**Token'lar**: `connections:write` ile bir uygulama düzeyi token oluşturun, ardından uygulamayı yükleyin ve bot kullanıcı OAuth token'ını kopyalayın.
+- **Socket Mode** etkin ve her istek URL’si boş
+- Bot token kapsamları ve bot olayları [Slack uygulama gereksinimleri](/tr-TR/kilavuz/referans/sohbet-koprusu/#slack-uygulaması-gereksinimleri) bölümünde listelenmiştir. `message.channels` ve `message.groups` olmadan, köprülenmiş bir dizinin içindeki yanıtlar hiçbir zaman ulaşmaz
+- Varsayılan olarak `/cc` olan bir slash komutu (herhangi bir ad çalışır)
+- **Uygulama Ana Sayfası**: Mesajlar sekmesi etkin ve yazılabilir, böylece üyeler bota DM gönderebilir
+- `connections:write` yetkisine sahip bir uygulama düzeyi token; ardından uygulamayı kurun ve bot kullanıcı OAuth token’ını kopyalayın
 
 ## Bağlan
 
@@ -137,44 +94,16 @@ Kendi uygulamanızın token'ları Control Center'a bu şekilde ulaşır. Paylaş
 3. Alanları doldurun:
 
 | Alan                                             | Değer    | Slack'te bulunduğu yer                                     |
-| ------------------------------------------------ | -------- | ---------------------------------------------------------- |
-| **Bot kullanıcı OAuth token'ı**                   | `xoxb-…` | OAuth & Permissions → Bot User OAuth Token                 |
+| ---------------------------------------------- | -------- | ---------------------------------------------------------- |
+| **Bot token**                                  | `xoxb-…` | OAuth ve İzinler → Bot kullanıcı OAuth token’ı                 |
 | **Uygulama düzeyi token**                         | `xapp-…` | Basic Information → App-Level Tokens (`connections:write`) |
-| **Uygulama yapılandırma yenileme jetonu** (isteğe bağlı) | `xoxe-…` | api.slack.com/apps üzerindeki uygulama yapılandırma jeton çifti |
-
-Her değerin ön eki, herhangi bir şey gönderilmeden önce iki tarafta da denetlenir,
-bu yüzden yanlış kutuya yapıştırılan bir değer iki durumda da aynı cümleyle
-reddedilir.
+| **Uygulama yapılandırma jetonu** (isteğe bağlı) | `xoxe-…` | api.slack.com/apps üzerindeki uygulama yapılandırma jeton çifti |
 
 4. **Bağlan**'a tıklayın
 
-Control Center, bot token'ını herhangi bir şey saklamadan _önce_ Slack'in `auth.test` çağrısıyla doğrular; böylece bir yazım hatası, sessizce hiç çalışmayan bir sokete dönüşmek yerine size bildirilir. Uygulama düzeyi token yalnızca soket açılarak kanıtlanabilir, bu yüzden hatalı bir token biraz sonra aynı satırda bir bağlantı hatası olarak görünür.
+Control Center, bot token’ını herhangi bir şey saklamadan önce Slack ile doğrular; böylece bir yazım hatası hemen bildirilir. Hatalı bir uygulama düzeyi token ise biraz sonra aynı satırda bir bağlantı hatası olarak görünür.
 
-İsteğe bağlı uygulama yapılandırma jetonu olmadan bağlantı sorunsuz çalışır — yalnızca botu Control Center'dan düzenleyemezsiniz.
-
-## Bağlanmanın yaptıkları
-
-- Kimlik bilgilerini çalışma alanının kendi dizininde, veritabanının yanında, yalnızca sahibinin okuyabileceği şekilde saklar. Bunlar hiçbir zaman bir istemciye geri gitmez. Paylaşılan uygulama için bu, mühürlü izindir; onun yenilendiği kısa ömürlü bot token'ı bellekte kalır
-- Etiketlemeleri, Slack dizi yanıtlarını, DM'leri ve slash komutlarını almaya başlar: kendi uygulamanız için tek bir Socket Mode bağlantısı üzerinden, paylaşılan uygulama için ise sunucunun tek Connect uzun yoklaması üzerinden
-- Daha önce köprülenmiş her Slack dizisini yeniden etkinleştirir, böylece yeniden bağlanma var olan konuşmaları ortada bırakmak yerine sürdürür
-- Sohbet uygulaması olmayan çalışma alanları için hiçbir maliyeti yoktur: soket yok, zamanlayıcı yok, trafik yok
-
-:::note[Token'ların nerede durduğu ve neden anahtar zincirinde olmadığı]
-Bot kimlik bilgileri, sağlayıcı başına `<dataDir>/<workspaceId>/chat_credentials/`
-yolunda tek bir düz JSON dosyasıdır; atomik olarak yazılır ve yalnızca sahibine
-kısıtlanır. Bu bir gözden kaçma değil, bilinçli bir tercihtir: bir çalışma alanını
-silmek o dizinin bağlantısını keser, böylece token'ları da onunla gider ve
-`workspace.export` ile yedekler `workspace.db` dosyasını kopyalar — dizini değil
-— böylece başkasına verdiğiniz bir çalışma alanı içinde canlı bot token'ları
-taşımaz. Bunun doğal sonucu, bir çalışma alanını başka bir yerde geri
-yüklemenin orada Slack'i yeniden bağlamak anlamına gelmesidir.
-
-Köprüye erişim bir token'a sahip olmak değil, çalışma alanı **üyeliğidir**. Bir
-Slack hesabı, yazma yetkisi olan bir rolü bulunan bir üye olan bir Control Center
-kullanıcısına bağlanmalıdır. Bağlanma, bağlantıyı kesme, paylaşılan uygulamanın kurulumu,
-rehberli kurulum, kurulum bağlantısı ve bot özelleştirmesi yönetici
-kısıtlamasına tabidir.
-:::
+Bağlanma ayrıca daha önce köprülenmiş her Slack dizisini yeniden etkinleştirir; böylece yeniden bağlanma mevcut konuşmalara devam eder.
 
 ## Doğrulama
 
@@ -186,15 +115,7 @@ Slack satırı bir durum etiketi gösterir: **Canlı**, **Bağlanıyor…**, **B
 
 Köprüyü kullanmak isteyen her üye daha sonra kendi hesabını bağlar — bkz. [Slack hesabınızı bağlama](/tr-TR/kilavuz/nasil-yapilir/sohbet-hesabini-baglama/).
 
-## Slack'te bir yanıtın görünümü
-
-Akış halinde gelen sözcüklerin üstünde, her adım için bir satır içeren tek bir gruplanmış kart bulunur. Kurulum, başlığı `Working on it…` konumundan `Cloning …` konumuna, oradan `Starting the agent…` konumuna geçen tek bir satırdır. Akıl yürütme bir `Thinking…` satırı ekler; bu adım bittiğinde satırda kısa bir düşünce görünebilir. Her araç kendi satırıdır (`Read lib/main.dart`). Yanıt, kartın altında sıradan metin olarak gelir. Kart, tur bittiğinde tamamlandı durumuna, çalışma başarısız olduğunda, kesintiye uğradığında veya tur sınırına takıldığında hata durumuna geçer.
-
-Kart, bot etiketlemeyi kabul ettiği anda başlar — `Working on it…` — böylece çalışma alanı hâlâ oluşturulurken Slack dizisi sessiz kalmaz. Bir Slack kanalındaki ilk etiketlemeniz konuşmayı oluşturur; bu da ajanın çalıştığı depoları klonlar, dolayısıyla o kurulum satırı önce `Cloning acme/widgets…`, sonra `Setting up Reviewer…`, sonra `Starting the agent…` okunur ve ajan gerçekten akıl yürütmeye başlayınca bir `Thinking…` satırı gelir. Büyük bir depoda bu ilk kurulum bir süre alır; kart, sizi yok saymak yerine çalıştığını anlamanızın yoludur. Aynı Slack dizisindeki sonraki etiketlemeler yine `Working on it…` ile açılır, ardından çalışma alanı zaten var olduğu için klonlama adımlarını atlar.
-
-Akıl yürütme, bir metin duvarı ve araç çıktısı olarak asla Control Center'dan çıkmaz — `Thinking…` satırındaki düşünce bir transkript değil, kısa bir satırdır. Karttaki **View in Control Center**, tam konuşmayı masaüstü uygulamasında açar — bağlantı, tarayıcıyı uygulamaya devreden kendi Control Center sunucunuza gider.
-
-Tıkladığınızda hiçbir şey olmuyorsa, iletiyi gönderen sunucuya tıkladığınız makineden erişilemiyordur (örneğin yalnızca loopback'te çalışan bir sunucuya telefondan tıklamak) ya da orada Control Center çalışmıyordur. Erişilebilir adresi olmayan bir sunucu, hiçbir yere çıkmayan bir düğme yerine düğmesiz bir kart gönderir.
+Bir kanalda ilk bahsetme konuşmayı oluşturur ve ajanın üzerinde çalıştığı depoları klonlar; büyük bir depoda bu biraz sürebilir. Yanıtın üstündeki kart her kurulum adımını gösterir, ardından **Control Center’da görüntüle** konuşmayı masaüstü uygulamasında açar.
 
 ## Slack’ten bilet taslağı oluşturma
 
@@ -204,66 +125,51 @@ Yazma rolüne sahip bağlı herhangi bir üye Slack'ten bir bilet önerebilir:
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-`|` işaretinden önceki metin başlık, sonraki metin açıklamadır. Bot, bileti taslak olarak oluşturduğunu yanıtlar. Henüz hiçbir şey oluşturulmaz ve hiçbir bilet otomasyonu tetiklenmez: taslak sizi **Ayarlar → Siz → Profil → Sohbetten bilet taslakları** bölümünde bekler; orada başlığı ve açıklamayı düzeltebilir, ardından **Bilet oluştur**'a ya da **At**'a tıklayabilirsiniz.
+`|` işaretinden önceki metin başlık, sonraki metin açıklamadır. Bot, bileti taslak olarak oluşturduğunu yanıtlar. Henüz hiçbir şey oluşturulmaz ve hiçbir bilet otomasyonu tetiklenmez: taslak sizi **Ayarlar → Siz → Profil → Sohbetten bilet taslakları** bölümünde bekler; orada başlığı ve açıklamayı düzeltebilir, ardından **Bilet oluştur**’a ya da **At**’a tıklayabilirsiniz.
 
 - Taslağı yalnızca komutu çalıştıran üye görür
-- Bıraktığınız bir taslak bir gün sonra atılır. Taslaklar bellekte tutulur; bu yüzden sunucunun yeniden başlatılması da onları atar
-- Kart yalnızca taslaklarınız varken görünür
-
-Bir komutun metni Slack'ten yeniden okunamaz ve paylaşılan uygulamada Connect'ten geçmiştir. Bileti Control Center'da oluşturmak onu sizin yapan şeydir.
+- Bıraktığınız bir taslak bir gün sonra atılır ve sunucunun yeniden başlatılması tüm taslakları atar.
 
 ## Token rotasyonu
 
-Bu, kendi uygulamanız için geçerlidir. Paylaşılan uygulamada değiştirilecek bir token yoktur.
-
-Yeni değeri bağlantı iletişim kutusuna yeniden yapıştırın ve **Bağlan**'a tıklayın. Bağlanmak, bu çalışma alanı için çalışmakta olan bağlantıyı ne olursa olsun değiştirir, böylece soket yeni kimlik bilgileriyle yeniden kurulur.
-
-İki zorunlu token her bağlanmada mevcut olmalıdır. İsteğe bağlı uygulama yapılandırma jetonu, kutuyu boş bıraktığınızda saklanan değerini korur; böylece bir bot token'ını rotasyona sokmak, uygulamayı düzenleme olanağını size hiçbir zaman kaybettirmez.
+Bu, kendi uygulamanız için geçerlidir. Yeni değeri bağlantı iletişim kutusuna yeniden yapıştırın ve **Bağlan**’a tıklayın. İki zorunlu token her bağlanmada mevcut olmalıdır; isteğe bağlı uygulama yapılandırma jetonu ise kutuyu boş bıraktığınızda saklanan değerini korur.
 
 ## Bağlantıyı kesme
 
-Slack satırındaki **Bağlantıyı kes**'e tıklayın (yalnızca yöneticiler). Bağlantı kapanır ve kimlik bilgileri unutulur. Paylaşılan uygulama için Control Center ayrıca botu Slack çalışma alanından kaldırır ve onun bu sunucuya bağlamasını serbest bırakır.
+Slack satırındaki **Bağlantıyı kes**’e tıklayın (yalnızca yöneticiler). Bağlantı kapanır ve kimlik bilgileri unutulur. Paylaşılan uygulama için Control Center ayrıca botu Slack çalışma alanından kaldırır ve bu sunucuya olan bağlamasını serbest bırakır.
 
-Alan ve kullanıcı bağlantıları bilinçli olarak korunur: aynı uygulamayı yeniden bağlamak, köprülenmiş her Slack dizisini geri getirir. Bunlar çalışma alanı kapsamlı satırlardır, bu yüzden çalışma alanını silmek onları zaten kaldırır.
+Köprülenmiş diziler ve bağlı hesaplar korunur: aynı uygulamayı yeniden bağlamak her köprülenmiş Slack dizisini geri yükler.
 
 ## Sorun giderme
 
 ### Satır "Bağlantı hatası" diyor
 
-Etiketin yanında gösterilen hatayı okuyun. Reddedilen bir kimlik bilgisi (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) nihaidir — köprü yeniden denemeyi bırakır ve yeni token'ları bekler, çünkü iptal edilmiş bir token'ı sonsuza dek yeniden denemek size yalnızca hız sınırı kazandırır. Token'ları bağlantı iletişim kutusuna yeniden yapıştırın.
+Etiketin yanında gösterilen hatayı okuyun. Reddedilen bir kimlik bilgisi (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) bağlantı iletişim kutusunda token’ları yeniden yapıştırana kadar köprüyü durdurur.
 
 Bir `missing_scope` hatası, uygulamanın köprünün gerektirdiğinden daha az kapsamla yüklendiği anlamına gelir. Eksik kapsamı ekleyin, uygulamayı Slack'te yeniden yükleyin, ardından yeniden bağlanın.
-
-Geçici olan her şey (düşen bir soket, bir Slack aksaklığı) 30 saniyeyle sınırlanmış üstel geri çekilmeyle kendiliğinden yeniden bağlanır ve Slack'in rutin soket rotasyonu bu geri çekilmeyi artırmaz.
 
 ### Bot bir etiketlemeyi yanıtlamıyor
 
 - **Bot kanalda mı?** Slack, kanal iletilerini yalnızca üye olan uygulamalara teslim eder. `/invite @your-bot-name` komutunu çalıştırın
 - **Bağlı mısınız?** Bağlı olmayan bir üye, o Slack dizisinde nasıl bağlanacağını açıklayan bir yanıt alır. Bkz. [Slack hesabınızı bağlama](/tr-TR/kilavuz/nasil-yapilir/sohbet-hesabini-baglama/)
-- **Yazma yetkisi olan bir rolle çalışma alanının üyesi misiniz?** Bir `viewer` veya `guest`'e rolünün salt okunur olduğu söylenir. Köprü, kime ait olduğunu belirleyemediği biri adına asla iş başlatmaz
-- **Çalışma alanında hiç ajan var mı?** Ajan yoksa ileti saklanır ama yanıtlayacak kimse yoktur
+- **Çalışma alanının yazma yetkisi olan bir rolle üyesi misiniz?** Bir `viewer` ya da `guest`’e rolünün salt okunur olduğu söylenir
+- **Çalışma alanında hiç ajan var mı?** Yeni bir konuşma çalışma alanının CEO ajanını ya da ilk ajanını uyandırır. Hiç ajan yoksa ileti saklanır ama yanıtlayacak kimse yoktur
 
 ### Bir kanalda yanıtlıyor ama düz iletileri yok sayıyor
 
-Bu amaçlanmıştır. Bir DM'in dışında köprü yalnızca botu etiketleyen bir iletiye veya zaten sahip olduğu bir Slack dizisi içindeki bir yanıta işlem yapar. Geri kalan her şey başkalarının konuşmasıdır.
+Bu amaçlanmıştır. Bir DM’in dışında köprü yalnızca botu etiketleyen bir iletiye veya zaten sahip olduğu bir Slack dizisi içindeki bir yanıta işlem yapar.
 
 ### Yanıtlar akış yerine tek büyük ileti olarak geliyor
 
-Satır, "Bu Slack uygulamasında canlı akış kapalı — yanıtlar tek ileti olarak gelir." der. Slack'in akış halindeki yanıtları, ücretli bir planda Agents & AI Apps özelliğini gerektirir; Slack bunu reddettiğinde köprü, o bağlantının kalan ömrü boyunca sormayı bırakır ve bunun yerine yanıtların tamamını gönderir. Hiçbir şey kaybolmaz — tam transkript her zaman Control Center'da bulunur.
-
-Akış ayrıca bir Slack dizi çapası gerektirir, bu yüzden içinde büyüyeceği bir Slack dizisi olmayan bir yanıt tek parça gönderilir. Görev kartı her iki durumda da gelir: tek parça bir yanıtta aynı iletiye binmiş, zaten tamamlanmış halde bulunur.
-
-### Yanıtın üstünde kart yok
-
-Slack'in görev kartları, akışla aynı yeni Agents & AI Apps yüzeyinin parçasıdır ve Slack yalnızca çağrı anında reddeder. Reddettiğinde Control Center yanıtı korur ve o bağlantının kalan ömrü boyunca kartı düşürür — durum satırı olmayan bir yanıt, yanıtı olmayan bir durum satırından iyidir.
+Satır, “Bu Slack uygulamasında canlı akış kapalı — yanıtlar tek ileti olarak gelir.” der. Slack’in akışlı yanıtları ücretli bir planda Agents & AI Apps özelliğini gerektirir; Slack bunu reddettiğinde köprü, o bağlantının kalan ömrü boyunca tam yanıtları gönderir. Yanıtın üstündeki görev kartı için de aynısı geçerlidir. Tam transkript her zaman Control Center’da bulunur.
 
 ### "Control Center'ın botu düzenlemesi için bir uygulama yapılandırma jetonu gerekir"
 
-**Botu özelleştir** satırı devre dışıdır çünkü bağlantının uygulama yapılandırma jetonu yoktur. (Paylaşılan uygulamada **Botu özelleştir** satırı hiç yoktur: bot paylaşılan uygulamanındır.) Elle veya **Slack içinde oluştur** yoluyla yapılmış bir uygulama için bu beklenen bir durumdur — Slack, Control Center'a hangi uygulama olduğunu hiçbir zaman bildirmedi. api.slack.com/apps üzerinde bir jeton çifti oluşturun ve yenileme jetonunu doldurarak yeniden bağlanın.
+**Botu özelleştir** satırı devre dışıdır çünkü bağlantının uygulama yapılandırma jetonu yoktur. Bu, elle ya da **Slack içinde oluştur** ile yapılmış bir uygulama için beklenen bir durumdur. api.slack.com/apps üzerinde bir jeton çifti oluşturun ve jetonu doldurarak yeniden bağlanın.
 
 ### Uzun bir yanıt kesiliyor
 
-Slack tek bir iletiyi 40.000 karakterle sınırlar, bu yüzden köprü 39.000'de keser ve Control Center'a bir işaret ekler — kısaltılmış bir yanıt, Slack'in doğrudan reddettiği bir yanıttan iyidir. Tam metin her zaman alan transkriptinde bulunur.
+Slack tek bir iletiyi 40.000 karakterle sınırlar; bu yüzden köprü 39.000 karakterde keser ve Control Center’a bir işaret ekler. Tam metin her zaman alan transkriptinde bulunur.
 
 ## İlgili kılavuzlar
 

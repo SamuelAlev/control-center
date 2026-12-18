@@ -2,112 +2,46 @@
 title: Een orkestratie uitvoeren
 description: Vraag een orchestrator om een plan, beoordeel en bewerk het in Plan Studio, keur het één keer goed en laat een gegenereerde pipeline het werk doen.
 slug: nl-NL/handleiding/gidsen/orkestratie-uitvoeren
-sourceHash: 551c61fa3c5c540de1e9eabdd94511c8ab324a4b
+sourceHash: 5c79a43b4578f8f39ca71a51b8c12d41f4ce183f
 ---
 
-In deze gids zie je hoe je één groot doel omzet in een plan voor het hele team
-dat zichzelf uitvoert. Zie [Orkestratie](/nl-NL/handleiding/concepten/orkestratie/) voor hoe het werkt.
-
-## Wanneer je een orkestratie gebruikt
-
-Kies een orkestratie wanneer de vraag groter is dan één agent en je de exacte
-stappen nog niet kent. Voor één taak stuur je een bericht naar een agent in een
-[ruimte](/nl-NL/handleiding/gidsen/chatten-met-agent/); voor een proces dat je met de hand
-kunt uitschrijven, bouw je een [pipeline-sjabloon](/nl-NL/handleiding/gidsen/pipeline-maken/).
+Kies een orkestratie wanneer de vraag groter is dan één agent en je de exacte stappen nog niet kent. Voor één taak stuur je een bericht naar een agent in een [ruimte](/nl-NL/handleiding/gidsen/chatten-met-agent/); voor een proces dat je met de hand kunt uitschrijven, bouw je een [pipeline](/nl-NL/handleiding/gidsen/pipeline-maken/). Voor hoe orkestratie werkt, zie [Orkestratie](/nl-NL/handleiding/concepten/orkestratie/).
 
 ## Stap 1: Vraag om het plan
 
-1. Open (of maak) een ruimte en een **Anker-ticket**. Elk voorstel vereist er
-   één (`propose_orchestration` neemt `ticket_id`); de gedeelde ruimte komt uit
-   dat ticket.
-2. Schakel optioneel de modusdropdown van de composer om naar **Orkestratie**.
-   Die modus beperkt de agent tot lezen en voorstellen — geheugen, de codegraph,
-   het lezen van repo's en tickets, `propose_orchestration` en de playbook-tools
-   — zodat hij niet code gaat schrijven in plaats van te plannen.
+1. Open (of maak) een ruimte en een **Anker-ticket**. Elk voorstel hoort bij er één, en de gedeelde ruimte komt uit dat ticket.
+2. Zet desgewenst de modus van het gesprek op **Orkestratie**, zodat de agent een plan maakt in plaats van code te schrijven (zie [Modi](/nl-NL/handleiding/concepten/modi/)).
 3. @-vermeld je orchestrator (meestal de CEO-agent) en noem het doel in gewone
    taal:
 
 > @ceo Onderzoek het concurrentielandschap voor een offline-first
 > vergaderrecorder en schrijf een positioneringsdocument van één pagina.
 
-De orchestrator antwoordt met een gestructureerde **voorstelkaart** in de ruimte:
-de rollen die hij nodig heeft, het werk opgesplitst in subtickets, een optionele
-onderzoeks- en discussiefase, een synthesestap die het eindresultaat oplevert en
-een budget.
-
-Omdat het voorstel een getypeerd object is, valideert de app het (correct
-gevormde rollen, gedeclareerde uitvoerschema's, een DAG zonder cycli) voordat er
-iets draait. Een voorstel dat de validatie niet doorstaat, kan niet worden
-goedgekeurd.
-
 ## Stap 2: Beoordeel en bewerk het voorstel
 
-De kaart in de chat biedt drie acties: **Plan goedkeuren**, **Afwijzen** en
-**Openen** — waarmee je het plan in Plan Studio opent als editortab. De kaart
-zelf kun je niet bewerken.
+De kaart biedt **Plan goedkeuren**, **Afwijzen** en **Open**.
 
-Om iets te wijzigen druk je op **Openen** en werk je in de inspecteur aan de
-rechterkant:
-
-- **Titel**, **beschrijving**, **rol**, **afhankelijkheden** en **uitvoerschema**
-  van elke werkstap. Rol betekent hier welke van de bestaande rolsleutels van
-  het plan eigenaar is van de stap — je kunt een rol niet vastpinnen op een met
-  naam genoemde agent en je kunt de lijst met aanstellingen niet bewerken vanuit
-  de inspecteur, en je kunt het budget niet bewerken.
-
-Twee dingen zijn alleen-lezen: structurele knooppunten (onderzoek, discussie,
-synthese) en elk knooppunt waarvan het werk al is uitgevoerd. Bewerken kan alleen
-zolang de orkestratie nog `proposed` is.
-
-Druk op **Schatten** in de goedkeuringsbalk voor bereiken voor kosten, duur en
-impactstraal voordat je je vastlegt. Zie
-[Werken in Plan Studio](/nl-NL/handleiding/gidsen/plan-studio/) voor de volledige editor.
-
-:::note[Het budget houdt de run vast]
-Het budget van een voorstel wordt vergeleken met de _schatting_ in de goedkeuringsbalk: wanneer de bovengrens van de schatting het budget overschrijdt, wordt het totaal rood met een waarschuwing dat je over het budget gaat. Terwijl het plan wordt uitgevoerd, controleert de server de uitgaven vóór elke nieuwe stap. Bij het budget wordt de run vastgehouden en start er niets nieuws; stappen die al lopen, maken af. Wie de run heeft aangevraagd, krijgt een melding en drukt op **Limiet verhogen** op de pagina van de pipeline-run om door te gaan. Zie [Kosten beheren](/nl-NL/handleiding/gidsen/kosten-beheren/).
-:::
+Druk op **Schatting** in de goedkeuringsbalk voor bereiken voor kosten, duur en impactstraal voordat je je vastlegt. Zie [Werken in Plan Studio](/nl-NL/handleiding/gidsen/plan-studio/) voor de editor.
 
 ## Stap 3: Keur goed
 
-Keur het plan goed, vanaf de kaart in de chat of vanaf de goedkeuringsbalk van Plan Studio. **Dit is de enige beslissing die je neemt.** Goedkeuren is alleen voor de operator — er is geen MCP-tool voor, dus een agent kan een plan voorstellen en herzien, maar nooit zijn eigen plan goedkeuren. Goedkeuren vraagt schrijfrechten op de repositories van de space, en de run handelt daarna voor de persoon die heeft goedgekeurd.
-
-Vanaf hier zet een deterministische materialisator (een pure functie, geen LLM)
-het voorstel om in een echte [pipeline](/nl-NL/handleiding/concepten/pipelines/) en maakt
-hij de structuur aan:
-
-- werft nieuwe rollen aan (en legt de id's van de aangenomen agents vast, zodat
-  een crash halverwege de goedkeuring kan hervatten zonder dubbele aanstellingen)
-- groepeert de rollen in een **team**
-- maakt een **project** aan en brengt het bovenliggende ticket daarin onder
-- start de **pipeline-run** die alles aanstuurt
-
-De status gaat naar `approved` en dan naar `executing`.
+Druk op **Plan goedkeuren** op de kaart of in de goedkeuringsbalk van Plan Studio. Goedkeuren vereist schrijftoegang tot de repositories van de space, en de run handelt dan namens jou.
 
 ## Stap 4: Volg de uitvoering
 
-De subtickets worden uitgevoerd als pipeline-stappen; als je een discussieronde
-hebt ingeschakeld, plaatst elke rol eerst een standpunt. De voortgang verschijnt
-op de plekken waar je al kijkt:
+Volg de voortgang in:
 
 - het **bovenliggende ticket** waarop de orkestratie was verankerd
-- de gedeelde **ruimte** waarin het team praat, waar de rij van het plan de
-  status van elk knooppunt volgt
-- de details van de **pipeline-run**, met de gebruikelijke grafiek en de kosten per stap — zie
-  [Pipeline-runs monitoren](/nl-NL/handleiding/gidsen/pipelines-monitoren/)
-- het **project** waarin het bovenliggende ticket is ondergebracht
+- de gedeelde **ruimte**, waar de rij van het plan de status van elke stap volgt
+- de pagina van de **pipeline-run**, met de grafiek en de kosten per stap (zie [Pipeline-runs monitoren](/nl-NL/handleiding/gidsen/pipelines-monitoren/))
 
-Zodra de subtickets klaar zijn, gaat de status naar `synthesizing` en levert de
-synthesestap het eindresultaat op. Die tekst wordt in de gedeelde ruimte
-geplaatst en het bovenliggende ticket wordt als voltooid gemarkeerd, en daarna
-`completed`.
+Wanneer de run het budget van het plan bereikt, wordt hij vastgehouden, niet als mislukt gemarkeerd: je krijgt een melding en drukt op de pagina van de pipeline-run op **Limiet verhogen** om door te gaan (zie [Kosten beheren](/nl-NL/handleiding/gidsen/kosten-beheren/#een-autonome-run-begrenzen)).
 
 ## Vroegtijdig stoppen
 
-Druk op **Orkestratie annuleren** op de kaart in de chat, of op **Uitvoering
-annuleren** in de goedkeuringsbalk van Plan Studio. Annuleren breekt het werk af
-dat nog loopt.
+Druk op **Orkestratie annuleren** op de kaart, of op **Uitvoering annuleren** in de goedkeuringsbalk van Plan Studio.
 
-Een orkestratie mislukt wanneer de materialisatie mislukt, of wanneer de run van de gegenereerde pipeline mislukt (onderzoek, discussie, synthese of persist — die stappen gaan niet door als ze mislukken). Gegenereerde **werk**stappen gaan altijd door als ze mislukken, dus één mislukt subticket laat de run niet mislukken. Het bereiken van het budget houdt de run vast in plaats van hem te laten mislukken, en er is geen drempel waarbij "elk subticket is mislukt".
+Eén mislukt subticket laat de run niet mislukken: werkstappen gaan door na een fout.
 
 ## Gerelateerde gidsen
 

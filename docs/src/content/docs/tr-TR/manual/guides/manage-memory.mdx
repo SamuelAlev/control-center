@@ -1,95 +1,39 @@
 ---
 title: Çalışma alanı belleğini yönetme
-description: Ajanların bir çalışma alanına yazdığı olguları ve politikaları gözden geçirin, düzeltin ve ayıklayın.
+description: Ajanların bir çalışma alanına yazdığı olguları ve politikaları gözden geçirin, düzeltin ve budayın; önerdikleri iyileştirmelere karar verin.
 slug: tr-TR/kilavuz/nasil-yapilir/bellegi-yonetme
-sourceHash: 881f39402d3ad23b4602b5e575daaec404c71c3b
+sourceHash: b1fa50e5e03eb29c0792dcac0ff7170d361991f3
 ---
 
-Bu kılavuz, bir çalışma alanının bilgi deposuyla nasıl çalışacağınızı gösterir.
+Bellek **Ayarlar → Çalışma alanı → Bellek** bölümünde, dört sekmede yer alır: **Olgular**, **Politikalar**, **İyileştirmeler** ve **Bilgi grafiği**.
 
-Başlamadan önce bilmeniz gereken önemli şey şu: **bellek arayüzü bir inceleme
-yüzeyidir, yazma yüzeyi değil.** Olgular ve politikaları ajanlar yazar —
-`propose_fact` ve `propose_policy` ile; onların yerine geçmek için de
-`supersede_fact` ve `supersede_policy` vardır. `remember`, oturumla sınırlı bir
-sıcak katman öğesi yazar ve `consolidate_memory` bunu daha sonra bir olguya
-terfi ettirebilir. Kaydedilen toplantı kararları `decisions` bilgi alanına
-toplanır; tamamlanmış ajan çalıştırmaları üzerinde böyle bir toplama yoktur.
-Burada yaptığınız şey, onların yazdıklarını okumak, düzeltmek, devre dışı
-bırakmak veya silmektir.
-
-Bellek **Ayarlar → Çalışma alanı → Bellek**
-(`/workspaces/<id>/settings/memory`) yolunda yaşar. Üst düzey bir kenar çubuğu
-hedefi değildir.
-
-## Üç sekme
-
-Sayfada tam olarak üç sekme vardır. Olgular ve Politikalar canlı bir sayı
-gösterir; grafik göstermez:
-
-- **Olgular** — çalışma alanındaki her olgu; yerine geçilmemiş olanların
-  sayısıyla birlikte
-- **Politikalar** — bilgi alanına göre gruplanmış normatif kurallar; etkin
-  olanların sayısıyla birlikte
-- **Bilgi grafiği** — bilgi alanları, konular, olgular ve politikaların
-  etkileşimli tuvali
-
-Bilgi alanları sizin oluşturduğunuz bir şey değildir. Bir bilgi alanı, bir ajan
-ona ilk olguyu ya da politikayı yazdığında var olur; arayüzün hiçbir yerinde
-bilgi alanı oluşturma denetimi yoktur.
+Belleği burada gözden geçirip düzeltirsiniz; belleği ajanlar yazar. **Olgu ekle** ya da **Politika ekle** düğmesi yoktur. Belleğe bir şey eklemek için bir ajana söyleyin.
 
 ## Bir olguyu gözden geçirme ve düzeltme
 
 1. **Olgular** sekmesini açın.
-2. Listeyi daraltmak için arama kutusunu kullanın. Bu, her olgunun bilgi alanı,
-   konusu ve içeriği üzerinde düz bir alt dize filtresidir — anahtar sözcük
-   dizini yok, sıralama yok.
-3. Tüm kapsamları, yalnızca çalışma alanı geneli olguları ya da tek bir deponun
-   olgularını göstermek için kapsam filtresini kullanın.
-4. Yeniliğe veya güvene göre sıralamak için sıralama anahtarını kullanın.
-5. Bir olgunun düzenleme denetimine tıklayın.
+2. Listeyi arama kutusu, tür filtreleri, kapsam filtresi (tüm kapsamlar, çalışma alanı genelinde ya da tek bir depo) ve **En son** / **Güven** sıralamasıyla daraltın.
+3. Sayfasını açmak için bir olguya tıklayın.
+4. **Düzenle** düğmesine tıklayın, alanını, konusunu, içeriğini ya da güvenini değiştirin ve kaydedin.
 
-Düzenleme iletişim kutusu şunları değiştirmenizi sağlar:
-
-- **Alan** — bir olguyu bilgi alanları arasında taşıma
-- **Konu** — kısa etiketi
-- **İçerik** — bilgi metni
-- **Güven** — %5 adımlı bir kaydırıcı
-
-Geri yazmak için kaydedin. **Olgu ekle** düğmesi yoktur; iletişim kutusu
-yalnızca var olan bir satırda açılır.
-
-## Yerine geçilmiş olguları görme
-
-Olgular sekmesinde bir **Geçersiz kılınanları göster** anahtarı vardır. Yerine
-geçilmiş olgular varsayılan olarak gizlidir ve bu anahtarla görünür olur;
-denetim izi tam da buradadır — yerine geçme hiçbir zaman silmez.
-
-## Bir olguyu silme
-
-Bir olgunun silme denetimini kullanın ve onaylayın. Bu gerçek bir silmedir,
-yerine geçme değil: kaydedilmesi baştan yanlış olan olgular için bunu kullanın;
-içeriği değişmiş olguların yerine geçmesini ise ajanlara bırakın.
+Olgunun sayfasındaki **Sil** onu kalıcı olarak kaldırır. Yanlış kaydedilmiş olgular için kullanın. Bir olgunun içeriği değiştiğinde ajanlar bunun yerine onu geçersiz kılar ve eski sürüm **Geçersiz kılındı** filtresi altında kalır.
 
 ## Politikaları yönetme
 
-**Politikalar** sekmesi etkin politikaları bilgi alanına göre gruplar ve etkin
-olmayanları sona eklenen bir bölüme indirir. Politika başına şunları
-yapabilirsiniz:
+**Politikalar** sekmesi politikaları alana göre gruplar; etkin olmayanlar en sonda yer alır. Bir politikanın satırında **Devre dışı bırak** ya da **Etkinleştir** seçeneğini kullanın: geri alınabilir seçenek budur ve genellikle doğru olanıdır. Yalnızca etkin politikalar ajan istemlerine ulaşır. Kuralını, alanını ya da gerekli rolünü düzenlemek ya da politikayı silmek için bir politikayı açın.
 
-- **Düzenle**
-- **Sil**
-- **Devre dışı bırak** / **Etkinleştir** — geri alınabilir seçenek ve genellikle
-  doğru olanı. Ajan istemlerine yalnızca etkin politikalar ulaşır.
+## İyileştirmelere karar verin
 
-Olgularda olduğu gibi oluşturma denetimi yoktur.
+Doğrulanmış bir hedeften sonra ya da `/refine` yazdığınızda bir ajan bellek olgularında, politikalarda, ajan notlarında veya becerilerde değişiklik önerebilir. Bunlar **İyileştirmeler** sekmesinde bekler.
+
+1. Neyi değiştirdiğini ve arkasındaki kanıtı görmek için bir öneriyi açın.
+2. **Kabul et** ya da **Reddet** düğmesine tıklayın.
+
+**Geri al**, kabul edilmiş bir değişikliği, hedef o zamandan beri kimse tarafından değiştirilmediği sürece geri alır. Bir beceriyi ya da politikayı tüm çalışma alanı için değiştiren bir öneri hakkında yalnızca bir çalışma alanı yöneticisi karar verebilir. Bir beceri değişikliği önce bir değerlendirmeden geçmelidir: öneride **Değerlendirme çalıştır** düğmesine tıklayın. Bkz. [Bir beceriyi değerlendirin](/tr-TR/kilavuz/nasil-yapilir/becerileri-yonetme/#bir-beceriyi-değerlendirme).
 
 ## Bilgi grafiğini keşfetme
 
-**Bilgi grafiği** sekmesi bilgi alanlarını, konuları, olguları ve politikaları
-gezilebilir bir düğüm tuvali olarak yerleştirir — kaydırın, yakınlaştırın,
-düğümleri sürükleyin. Bir düğüme dokunmak ayrıntı panelini açar; aynı düzenleme
-iletişim kutularına oradan ulaşılır. Hangi bilgi alanlarının gerçekten
-dolduğunu görmenin en hızlı yoludur.
+**Bilgi grafiği** sekmesi bilgi alanlarını, konuları, olguları ve politikaları bir tuval olarak yerleştirir. Bir düğümü seçerek yan panelde inceleyin; bu panelde bir politikayı açıp kapatabilirsiniz. Hangi bilgi alanlarının gerçekten dolu olduğunu görmenin en hızlı yolu budur.
 
 ## Bir ajanın çalışma belleğini düzenleme
 
@@ -100,45 +44,17 @@ düzenleyebilirsiniz:
 
 **Ayarlar → Çalışma alanı → Ajanlar** → ajanı seçin → **Bellek** sekmesi.
 
-## Erişim yetkileri
+## Burada arayın ve ajanlarla arayın
 
-Bellek erişim yetkileri, bir ajanın rolünü her bilgi alanı için bir izne
-(`none`, `read`, `write`) eşler. Bunları `memory_access_grant.*` işlemleriyle
-yazın.
+Arama kutusu sayfada yüklenmiş olanları süzer. Ajanlar `search_memory` ile arama yapar; bu araç anlama göre de sıralar, dolayısıyla burada bulamadığınız bir olgu yine de bir ajana ulaşabilir. Bir ajanın neyi hatırladığını kontrol etmek için ona sorun.
 
-Nasıl çözümlendiklerine dair anlaşılması gereken iki şey var:
-
-- **Okumalar hata durumunda izin verir.** Bir (rol, bilgi alanı) çifti için
-  yetki satırı yoksa geçerli izin `read` olur. `write` olmadan hata fırlatan tek
-  yazma `propose_policy` işlemidir. Olgu yazmaları yetkiye bağlı değildir.
-- **Yetkiler ajanın rolüne göre anahtarlanır.** Öneri araçları, eksik bir
-  `agent_role` değerini `general` olarak varsayar. Başka bir rol için yazılmış
-  bir yetki o ajanları bağlamaz; `general` yetkisi bağlar.
-
-## Arama her yerde aynı değildir
-
-“Bellek araması” denen üç farklı şey var ve bunlar uyuşmaz:
-
-| Nerede                                 | Ne yapar                                                                                                                 |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Olgular sekmesinin arama kutusu        | İstemcide zaten yüklü olan olgular üzerinde alt dize filtresi                                                             |
-| `memory_fact.search` RPC işlemi        | Yalnızca FTS5 anahtar sözcük araması — ince bir istemci sorgu gömmesi gönderemez, bu yüzden karma arama ana makinede kalır |
-| Ajan tarafındaki `search_memory` aracı | `keyword`, `semantic` veya `hybrid` (varsayılan). Karma, dört sesi kaynaştırır: sözlüksel, anlamsal, zamansal ve grafik   |
-
-Dolayısıyla bir ajan ile Bellek sayfası aynı sorguyu aynı şekilde sıralamaz. Bir
-ajanın gerçekte neleri hatırlayabildiğini kontrol ederken ajana sorun.
-
-## Gömmeler
-
-Olgular **yazma anında** gömülür ve yalnızca cihaz üzerindeki gömme modeli
-kuruluysa. Durumunu **Ayarlar → Sunucu → Bakım → Anlamsal arama**
-altından denetleyin. Anlamsal geri çağırma istiyorsanız modeli, ajanlar bellek
-yazmaya başlamadan önce kurun.
+Anlama dayalı sıralama, cihaz üzerindeki gömme modelini gerektirir. Ajanlar belleğe yazmaya başlamadan önce bunu **Ayarlar → Sunucu → Bakım → Anlamsal arama** altında kurun: daha önce yazılmış olgular asla gömülmez.
 
 ## İlgili kılavuzlar
 
 - [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/)
-- [MCP sunucusunu kullanma](/tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu/)
+- [Becerileri kurma ve yönetme](/tr-TR/kilavuz/nasil-yapilir/becerileri-yonetme/)
+- [Bir hedefi yürütme](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/)
 
 ## İlgili kavramlar
 

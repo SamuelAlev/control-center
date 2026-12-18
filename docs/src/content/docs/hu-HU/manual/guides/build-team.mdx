@@ -2,61 +2,37 @@
 title: Ügynökcsapat felépítése
 description: Csoportosítsa az ügynököket egy vezető alá, hogy a hozzárendelt munka egyetlen koordinátoron keresztül fusson.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/ugynokcsapat-felepitese
-sourceHash: 55add2d16bf90650b7d4cbda7aa78f0fdf1b72e2
+sourceHash: b1fd549227e353419772387053eacfc1083d2d4a
 ---
-
-Ez az útmutató bemutatja, hogyan hozhat létre csapatot, hogyan adhat neki vezetőt, és hogyan irányíthatja hozzá a munkát.
 
 A csapat egy munkaterületen belüli, nevesített ügynökcsoport, amelyben egy ügynök **vezetőként** van kijelölve. Ha egy jegyet a csapathoz rendel, az felébreszti a vezetőt, aki felbontja a munkát, és delegálja a tagoknak; amikor egy tag futtatása befejeződik, a vezető ismét felébred, hogy eldöntse, mi következik.
 
-Csapatokat a **Beállítások → Munkaterület → Ügynökök → Csapatok** menüpontban hozhat létre, nevezhet át és tölthet fel tagokkal. A munkát kétféleképpen lehet egy csapathoz irányítani: egy ügynök meghívja az `assign_ticket` eszközt a csapat `team_id` értékével, vagy egy pipeline **Team dispatch** csomópontja kiosztja a csapatot (jegy hozzárendelése nélkül). A jegy hozzárendeltjének választója Önt és az egyes ügynököket sorolja fel.
-
 ## Csapat létrehozása
 
-1. Nyissa meg a **Beállítások → Munkaterület → Ügynökök** oldalt (`/settings/workspace/agents`).
+1. Nyissa meg a **Beállítások → Munkaterület → Ügynökök** pontot.
 2. Kattintson a **Csapatok** elemre az oldal fejlécében.
 3. Kattintson a **Csapat hozzáadása** gombra.
-4. Adjon meg egy **nevet** (például „backend” vagy „review squad”), valamint egy nem kötelező **leírást**, majd kattintson a **Létrehozás** gombra.
-
-A csapat létrejön és kijelölésre kerül, szerkesztője pedig a jobb oldali panelen nyílik meg.
+4. Adja meg a **Csapat neve** értékét (például „backend” vagy „review squad”) és egy nem kötelező **Leírás** értéket, majd kattintson a **Létrehozás** gombra.
 
 ## A vezető beállítása
 
-Ez az a lépés, amelyen az egész funkció nyugszik. A csapat szerkesztőjében:
-
-1. A **Vezető** alatt válasszon egy ügynököt. A súgószöveg pontosan ezt írja le: „A koordinátor, aki a csapathoz rendelt munkát kapja, és a legalkalmasabb tagnak delegálja.”
+1. A **Vezető** alatt válasszon egy ügynököt: a koordinátort, amely a csapathoz rendelt munkát kapja, és a legalkalmasabb tagnak delegálja.
 2. Kitöltheti továbbá a **Működési utasítások** mezőt — ez szabad szöveg, amelyet a vezető minden hozzá irányított jeggyel együtt megkap.
 
-Ha egy ügynököt vezetővé léptet elő, az egyben taggá is válik, ha addig nem volt az. A **Nincs vezető** beállításon hagyott csapat tétlen: amikor munkát irányítanak hozzá, nem indul semmi, és ha az aktuális vezetőt eltávolítja a tagok listájáról, a csapat ismét vezető nélkül marad.
+A **Nincs vezető** értéken hagyott csapat tétlen: amikor hozzá irányítanak munkát, semmi nem indul el, és ha az aktuális vezetőt eltávolítja a tagok listájáról, a csapat ismét vezető nélkül marad.
 
 ## Tagok hozzáadása
 
-Ugyanebben a szerkesztőben a tagok kártyáján vehet fel ügynököket a munkaterületről, és távolíthatja el őket. A tagok alkotják azt a névsort, amelyen a vezető delegál.
+Ugyanebben a szerkesztőben a **Tag hozzáadása** gombbal vehet fel ügynököket a munkaterületről, az **Eltávolítás a csapatból** gombbal pedig le is veheti őket. Egy ügynök **Felettese** sorának ehhez semmi köze.
 
-A csapatok munkaterület-hatókörűek: csak az ebben a munkaterületben lévő ügynökök csatlakozhatnak.
+## Munka irányítása a csapathoz
 
-## Adjon a csapatnak egy teret
+A jegy felelősének kiválasztójában nincs csapat-lehetőség. A munka kétféleképpen jut el egy csapathoz:
 
-Nincs automatikus csapattér. Ha szeretne ilyet, hozzon létre egy közönséges teret a **Terek** menüpontból, és vegye fel bele a csapat ügynökeit. A `Team` nevet, leírást, vezetőt, utasításokat és tagokat hordoz — térhozzárendelést nem.
+- Egy ügynök az `assign_ticket` eszközt hívja meg a csapat `team_id` értékével.
+- Egy pipeline **Team dispatch** csomópontja prompttal, jegy nélkül küldi ki a csapatot. Kiküldési módja `allParallel` (tagonként egy feladat, amely megvárja, amíg minden futtatás befejeződik) vagy `manager` (csak a vezető, aki a beszélgetésben koordinál).
 
-## A jelentési vonalak külön dolog
-
-Minden ügynöknek van emellett egy **Felettese** mezője is, amelyet a **Beállítások → Munkaterület → Ügynökök** oldalon állíthat be. Ez építi fel a munkaterület jelentési fáját, amelyet az ügynökök oldalán a **Szervezeti ábra** gombbal tekinthet meg.
-
-Ez nem befolyásolja a csapaton belüli irányítást. A vezető a csapat tagjainak névsorából választ delegáltat készség és szerepkör alapján, nem a jelentési lánc mentén. A memóriahozzáférési jogosultságok egy ügynök szerepköréhez kötődnek, nem a jelentési lánchoz, és egyetlen elemzési felület sem összesít csapat vagy hierarchia szerint. A delegálási őrök korlátozzák a mélységet és felismerik a ciklusokat, de soha nem követelik meg, hogy a célpont beosztott legyen.
-
-## Mit indít el egy hozzá irányított jegy
-
-Amikor egy jegyen valóban szerepel csapathozzárendelés:
-
-1. A csapat vezetője kiosztásra kerül a jeggyel, annak működési utasításaival és a tagok névsorával együtt.
-2. A vezető delegál a tagoknak, és rögzíti a kiértékelését a `record_team_activity` eszközzel — `action` (delegált), `no_action` (nincs több teendő, ami leállítja a további újraaktiválásokat) vagy `failed`.
-3. Az a csapattag-futtatás, amelyet a vezető egy `@mention`-nel vagy üzenettel indított, újraébreszti a vezetőt, amikor véget ér, abban a beszélgetésben, ahonnan a vezető ébresztette, a „nincs teendő” őr korlátjával. Az a munka, amelyet a vezető a `delegate_task`-kal adott át, akkor ébreszti fel, amikor a jegy lezárul, a `ask_agent`-tel feltett kérdésre pedig a válasszal (lásd: [Ügynökök együttműködése](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynokok-egyuttmukodese/)).
-
-A pipeline **Team dispatch** csomópontja a másik belépési pont. Egy csapatazonosítót, egy promptot és egy kiosztási módot vár:
-
-- `allParallel` — tagonként egy feladat egy közös, rejtett beszélgetésbe, felfüggesztve mindaddig, amíg minden futtatás be nem fejeződik, és az egyes tagok kimenete a csomópont kimeneti kulcsa alatt gyűlik össze
-- `manager` — csak a vezetőt osztja ki, aki a beszélgetésben koordinál
+Egy csapatnak nincs saját tere. Ha szeretne egyet, hozzon létre egy közönséges teret a **Terek** menüpontból, és vegye fel bele a csapat ügynökeit.
 
 ## Kapcsolódó útmutatók
 

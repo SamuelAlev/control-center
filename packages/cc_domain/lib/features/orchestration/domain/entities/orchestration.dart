@@ -18,7 +18,7 @@ class Orchestration {
     this.status = OrchestrationStatus.proposed,
     this.revision = 1,
     this.approvedRevision,
-    this.pipelineTemplateId,
+    this.pipelineId,
     this.pipelineRunId,
     this.teamId,
     this.projectId,
@@ -67,8 +67,8 @@ class Orchestration {
   /// The revision the user approved, if any.
   final int? approvedRevision;
 
-  /// Generated pipeline template id (set on approval).
-  final String? pipelineTemplateId;
+  /// Generated pipeline id (set on approval).
+  final String? pipelineId;
 
   /// Pipeline run id (set when execution starts).
   final String? pipelineRunId;
@@ -118,7 +118,7 @@ class Orchestration {
     OrchestrationStatus? status,
     int? revision,
     int? approvedRevision,
-    String? pipelineTemplateId,
+    String? pipelineId,
     String? pipelineRunId,
     String? teamId,
     String? projectId,
@@ -142,7 +142,7 @@ class Orchestration {
     status: status ?? this.status,
     revision: revision ?? this.revision,
     approvedRevision: approvedRevision ?? this.approvedRevision,
-    pipelineTemplateId: pipelineTemplateId ?? this.pipelineTemplateId,
+    pipelineId: pipelineId ?? this.pipelineId,
     pipelineRunId: pipelineRunId ?? this.pipelineRunId,
     teamId: teamId ?? this.teamId,
     projectId: projectId ?? this.projectId,

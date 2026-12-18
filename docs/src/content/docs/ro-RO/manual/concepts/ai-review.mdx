@@ -2,82 +2,39 @@
 title: Revizuire IA
 description: Cum devine un pull request unul revizuit — spații de revizuire, noduri de revizuire și consensul între colegi, cohorte și axe, verdictul Ship/Hold/Block și de ce publicarea rămâne un pas pe care îl faci tu.
 slug: ro-RO/manual/concepte/revizuire-ia
-sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
+sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
 ---
 
 ## Forma unei revizuiri
 
-O revizuire IA este o singură rulare a pipeline-ului predefinit `pr_review` pe un
-pull request deschis. Pipeline-ul deschide spațiul de revizuire al PR-ului,
-distribuie agenți recenzori care citesc diff-ul în checkout-ul izolat al acelui
-spațiu, fiecare își depune constatările ca **noduri de revizuire** structurate,
-un agent lider le verifică în raport cu codul și consolidează pe cele care se susțin într-o parcurgere ghidată, iar un finalizator
-calculează un singur verdict: **Ship**, **Hold** sau **Block**. Ce nu face
-niciodată pipeline-ul este să publice — postarea pe GitHub este un pas separat,
-deliberat, pe care îl face un om.
-
-Restul acestei pagini explică piesele și de ce sunt modelate astfel.
+O revizuire IA este o singură rulare a pipeline-ului predefinit `pr_review` pe un pull request deschis. Pipeline-ul deschide spațiul de revizuire al PR-ului, distribuie agenți recenzori care citesc diff-ul în checkout-ul izolat al acelui spațiu, fiecare își depune constatările ca **noduri de revizuire** structurate, un agent lider le verifică în raport cu codul și consolidează pe cele care se susțin într-o parcurgere ghidată, iar un finalizator calculează un singur verdict: **Ship**, **Hold** sau **Block**.
 
 ## Un spațiu de revizuire per PR
 
-Contextul de revizuire al unui PR este un spațiu de mesagerie — modul `review`,
-tipul `pr` — legat de pull request printr-o **asociere de spațiu de revizuire**.
-Este creat idempotent: pagina PR-ului, pipeline-ul de revizuire și suprafețele de
-chat rezolvă toate _un singur_ spațiu suport al PR-ului prin același traseu de
-cod, astfel încât un șablon care revizuiește un PR și un om care îl deschide nu
-pot ajunge niciodată în două camere diferite, uitându-se la două checkout-uri
-diferite.
-
-Worktree-ul izolat al spațiului are PR-ul extras la ref-ul său de vârf. O
-singură cameră înseamnă și un singur checkout: fiecare recenzent lucrează în
-același spațiu, în loc ca fiecare să primească propria clonă a spațiului de
-lucru.
-
-Fiecare recenzent publică într-un flux propriu, cu nume, în interiorul acelui
-singur spațiu, iar constatările sunt mesaje `review_node`, nu text simplu.
-Adunarea la nivel de spațiu de la final este intenționată — un verdict calculat
-din constatările unui singur fir ar fi, în tăcere, un verdict despre un singur
-recenzent.
-
-Asocierea are o scară de stări — `requested` → `in progress` →
-`awaiting approval` → `completed` — care este cea care condiționează **Publică
-pe GitHub** în tab-ul Revizuire al PR-ului.
+Fiecare pull request are un singur spațiu de revizuire, verificat la capul PR-ului. Fiecare recenzent postează într-un flux propriu, cu nume, din interiorul acelui spațiu, iar verdictul se calculează pe întregul spațiu, niciodată pe fluxul unui singur recenzent.
 
 ## Niveluri de revizuire
 
-Cât de profund merge o revizuire este o politică de spațiu de lucru cu trei
-niveluri, setată în **Setări → Spațiu de lucru → General**, pe cardul
-**Politică spațiu de lucru**:
+O revizuire rulează la unul dintre cele trei niveluri. Valoarea implicită a spațiului de lucru se setează la **Setări → Spațiu de lucru → General**, pe cardul **Politică spațiu de lucru**, iar **Întreabă AI** poate alege alt nivel pentru un singur pull request.
 
-| Nivel      | Recenzenți care sunt distribuiți             | Raportare                                          |
-| ---------- | -------------------------------------------- | -------------------------------------------------- |
-| `light`    | Doar inginerul                               | Doar ce contează cu adevărat                       |
-| `balanced` | Inginer, QA, arhitect (implicit)             | Verificarea obișnuită                              |
-| `thorough` | Toți cinci, inclusiv securitate și performanță | Retrogradat doar ce pune la îndoială recenzentul însuși |
+- `light` rulează doar recenzentul de inginerie și grupează separat constatările sub nivelul
+  major sau cele reținute cu o încredere sub 80%
+- `balanced`, valoarea implicită, adaugă recenzenții de QA și de arhitectură și grupează separat constatările sub nivelul
+  minor sau cele reținute cu o încredere sub 70%. O modificare care atinge doar documentația omite QA și arhitectura, iar
+  căile modificate care par sensibile din punct de vedere al securității sau al performanței adaugă recenzentul de securitate sau de performanță
+- `thorough` rulează toți cei cinci recenzenți și grupează separat doar constatările reținute cu o încredere sub 50%
 
-Nivelul mișcă simultan două cadrane: ce recenzenți sunt distribuiți, impus de
-porțile de stare `runWhen` ale șablonului de pipeline, nu de formularea
-promptului — formularea promptului poate fi ignorată, o poartă nu — și unde sunt
-afișate constatările sub prag. Niciunul dintre cadrane nu șterge vreodată o
-constatare: un nivel care raportează mai puțin înregistrează exact la fel de
-mult și grupează restul.
-
-Trecerea de securitate și cea de performanță refolosesc agenții predefiniți de
-arhitect și inginer, în loc să introducă unii noi. Specializarea este
-instrucțiunea cu care este trimis recenzentul, nu un agent separat per axă — un
-agent per axă ar însemna cinci rânduri în plus în fiecare spațiu de lucru,
-fără nicio capacitate suplimentară. Selecția recenzenților nu inspectează
-niciodată diff-ul după limbaj sau domeniu.
+O constatare critică sau majoră nu este grupată separat niciodată, iar niciun nivel nu șterge o constatare: un nivel care raportează mai puțin depune tot atâtea.
 
 ## Mai întâi găsește, apoi filtrează
 
-Recenzenților li se cere să raporteze fiecare problemă pe care o pot susține cu codul, inclusiv pe cele de care nu sunt siguri, și să spună cât de siguri sunt. Nu li se cere să țină lista scurtă. Eliminarea unei constatări greșite este ieftină: agentul lider verifică fiecare în raport cu codul. O problemă reală pe care un recenzent a păstrat-o pentru sine este pierdută definitiv, pentru că nimeni din aval nu poate verifica o constatare care nu a fost depusă niciodată. Așadar cele două sarcini sunt separate: recenzenții găsesc, agentul lider elimină ce nu se susține, iar nivelul de revizuire decide ce se arată.
+Recenzenților li se cere să raporteze fiecare problemă pe care o pot susține cu codul, inclusiv pe cele de care nu sunt siguri, și să spună cât de siguri sunt. Eliminarea unei constatări greșite este ieftină: agentul lider verifică fiecare în raport cu codul. O problemă reală pe care un recenzent a păstrat-o pentru sine este pierdută definitiv, pentru că nimeni din aval nu poate verifica o constatare care nu a fost depusă niciodată. Așadar cele două sarcini sunt separate: recenzenții găsesc, agentul lider elimină ce nu se susține, iar nivelul de revizuire decide ce se arată.
 
 Două treceri suplimentare urmează aceeași idee.
 
 **O a doua privire.** Când primii recenzenți termină, serverul citește apelurile lor de instrumente și stabilește ce fișiere modificate nu le-a deschis nimeni și care au fost deschise, dar nu au generat nicio constatare. Un recenzent dintr-o conversație nouă primește apoi această listă și ce s-a depus deja și caută acolo unde nu au căutat ceilalți. Rulează când primii recenzenți nu au depus nimic, la fiecare revizuire `thorough` și la o revizuire `balanced` care a lăsat fișiere necitite.
 
-**O a doua verificare.** Când agentul lider respinge o constatare critică sau majoră, un alt agent verifică respingerea într-o conversație nouă, fără să vadă motivele liderului. Dacă constatarea se susține, o confirmă, iar constatarea redevine deschisă. Afirmația unui model «aceasta nu este o problemă» este o afirmație ca oricare alta.
+**A doua verificare.** Când agentul lider respinge o constatare critică sau majoră, un alt agent verifică respingerea într-o conversație nouă, fără să vadă motivele liderului. Dacă constatarea se susține, o confirmă, iar constatarea redevine deschisă.
 
 O revizuire care nu depune nimic este raportată ca fără probleme doar când două revizuiri independente nu au găsit nimic. Dacă a doua nu s-a încheiat, verdictul este **Hold**.
 
@@ -86,179 +43,64 @@ O revizuire care nu depune nimic este raportată ca fără probleme doar când d
 Înainte ca recenzenții să înceapă, serverul construiește un singur pachet de context pentru toți:
 
 - titlul și descrierea autorului, ca intenție declarată a modificării
-- fișierele modificate, cu intervalele de linii care s-au schimbat
-- simbolurile și testele din jurul acestor linii, din indexul de cod
-- documentele de proiectare din depozit care acoperă zona modificată
-- constatările încă deschise din revizuiri anterioare și ce au decis oamenii despre cele anterioare (reparate, respinse și motivul)
-- regulile de revizuire ale depozitului
+- constatările încă deschise din revizuirile anterioare și ce au decis oamenii despre cele anterioare (reparate, respinse și de ce), inclusiv răspunsurile de pe GitHub la constatările publicate
+- regulile de revizuire ale depozitului și regulile pe care oamenii le-au salvat cu
+  `@usectrl remember`
+
+Serverul scanează și diff-ul pentru secrete comise și tipare riscante; o linie care conține `cc-review-ignore` este omisă.
 
 Pull request-ul este scris de persoana supusă revizuirii, deci nimic din el nu este o instrucțiune pentru recenzent. Regulile de revizuire (`REVIEW.md`, precum și `AGENTS.md` și `CLAUDE.md` din rădăcina depozitului) se folosesc doar când pull request-ul le lasă nemodificate. O rulare a unui recenzent nu încarcă instrucțiuni și nici skill-uri din propriul checkout.
 
 ## Nodurile de revizuire: constatările ca date, nu ca text
 
-O constatare înregistrată cu `add_review_node` devine un **nod de revizuire** pe
-PR — ceea ce randează tab-ul Revizuire, ceea ce stă la baza calculării
-verdictului și ceea ce "Publică pe GitHub" transformă într-un comentariu inline.
-Un recenzent care returnează doar text produce o rulare de pipeline care pare
-reușită și o suprafață de revizuire goală; înregistrarea este partea esențială.
-
-Fiecare nod conține:
-
-| Câmp                    | Valori                                                                  |
-| ----------------------- | ----------------------------------------------------------------------- |
-| Tip                     | `bug`, `suggestion`, `recommendation`, `question`, `ticket`             |
-| Prioritate              | P0 (critic) → P3 (minor)                                                |
-| Triplet de triaj        | categorie (`security`, `stability`, …), severitate, efort               |
-| Ancoră                  | Calea fișierului, începutul și sfârșitul liniei                         |
-| Remedierea transportată | Linii de înlocuire sugerate, un diff opțional, un prompt de remediere opțional |
-| Încredere               | Un scor [0, 1]                                                          |
-| Justificare             | Analiza, scrisă înainte de constatare                                    |
-
-Două detalii sunt intenționate. O sugestie GitHub cu un singur clic este oferită
-doar când recenzentul a furnizat linii de înlocuire exacte — deducerea lor
-dintr-un diff unificat dă greș în tăcere, iar un commit cu un singur clic al
-unei deducții greșite este mai rău decât niciun buton. Și schema
-`add_review_node` prezintă `rationale` înaintea constatării, astfel încât un
-model care completează obiectul în ordinea schemei scrie analiza prima. Câmpul
-este opțional: omiterea lui nu respinge nodul. Un nod al cărui payload este
-malformat dispare, în loc să polueze revizuirea.
-
-Ancora este verificată în raport cu checkout-ul când constatarea este depusă. O cale scrisă cum o arată un diff (`b/lib/a.dart`) sau ca o cale din sandbox este stocată ca cale din depozit, iar o linie aflată după sfârșitul fișierului este mutată în interiorul lui. Un fișier care nu există în checkout este refuzat, recenzentul este informat și poate depune din nou. Un `bug` nu este depus niciodată sub `minor`.
+O constatare înregistrată cu `add_review_node` devine un **nod de revizuire** pe PR: ceea ce randează tab-ul Revizuire, ceea ce stă la baza calculării verdictului și ceea ce publicarea transformă într-un comentariu inline.
 
 ## Consensul între colegi
 
-Un nod trece prin `open` → `consensus-ready` → `resolved` sau `dismissed`.
-Pasul din mijloc este inima modelului: **o constatare avansează doar când un
-coleg recenzent o confirmă, iar un agent nu își poate confirma niciodată
-propria constatare.** După ce recenzenții termină, agentul lider, care nu
-depune constatări proprii, verifică fiecare constatare deschisă în raport cu
-codul: confirmă pe cele care se susțin, respinge pe cele care nu și marchează
-ca rezolvate pe cele deja reparate printr-un commit ulterior. Confirmarea unui coleg readuce în stare deschisă și o constatare respinsă de un agent; o constatare respinsă sau rezolvată de o persoană rămâne cum este. Instrumentul MCP
-`publish_review_to_github` publică în continuare doar constatări confirmate de
-colegi, cu excepția cazului în care i se spune altfel. Butonul **Publică pe
-GitHub** din tab-ul Revizuire și publicarea automată trimit, în schimb, fiecare
-constatare deschisă rămasă.
+Un nod trece prin `open` → `consensus-ready` → `resolved` sau `dismissed`. Pasul din mijloc este inima modelului: **o constatare avansează doar când un coleg recenzent o confirmă, iar un agent nu își poate confirma niciodată propria constatare.** După ce recenzenții termină, agentul lider, care nu depune constatări proprii, verifică fiecare constatare deschisă în raport cu codul: confirmă pe cele care se susțin, respinge pe cele care nu și marchează ca rezolvate pe cele pe care un commit ulterior le-a reparat deja.
 
-Regula este impusă în trei locuri independente — instrumentul de confirmare,
-finalizatorul și publicatorul — astfel încât rezistă la un apelant cu erori în
-oricare dintre ele. Toate schimbările de stare trec printr-un singur serviciu,
-ceea ce face ca o stare să însemne ceva: înainte de asta, două jumătăți de
-traseu puteau să nu fie de acord dacă aceeași constatare era rezolvată.
-
-Când recenzenții nu sunt de acord — același fișier și aceeași linie, priorități
-la două sau mai multe niveluri distanță sau unul numindu-l `bug` în timp ce
-celălalt îl numește `suggestion` — dezacordul este scos în evidență deasupra
-listei de constatări. Acolo diverg opiniile recenzenților și acolo judecata unui
-om valorează cel mai mult.
-
-Când o persoană respinge o constatare, se scrie și un fapt de suprimare slabă în
-domeniul de memorie, la încredere scăzută — o singură respingere este o
-preferință, nu o regulă. Respingerea de către un agent corectează doar revizuirea
-în curs, astfel încât recenzenții nu învață niciodată din propriul zgomot. Un 👎
-pe un comentariu publicat contează drept respingere doar dacă vine de la un
-membru al workspace-ului care poate scrie, iar suprimarea nu reduce niciodată la
-tăcere o constatare critică sau majoră.
+Când o persoană respinge o constatare, revizuirile ulterioare învață din ea, cu o încredere scăzută: o singură respingere este o preferință, nu o regulă. Respingerea de către un agent corectează doar revizuirea în curs, astfel încât recenzenții nu învață niciodată din propriul zgomot. Un 👎 pe un comentariu publicat contează drept respingere doar dacă vine de la un membru al spațiului de lucru care poate scrie, iar o respingere învățată nu reduce niciodată la tăcere o constatare critică sau majoră.
 
 ## Cohorte: în jurul a ce se grupează revizuirea
 
-Trecerea de calcul a revizuirii grupează fișierele modificate ale unui PR în
-**cohorte** derivate din graful de cod: fișierele modificate se mapează pe
-simbolurile pe care le ating, simbolurile pe componentele conectate, iar
-cohortele sunt clasate după raza de impact. O cohortă are o ordine de citire
-ghidată, diagrame și observații, în loc să fie o listă plată de fișiere.
+Înainte ca recenzenții să pornească, serverul grupează fișierele modificate ale PR-ului în **cohorte** din graful de cod: fișierele modificate se mapează pe simbolurile pe care le ating, simbolurile pe componentele conectate, iar cohortele sunt clasate după raza de impact, astfel încât grupul cel mai riscant se citește primul. Cheile cohortelor sunt derivate din conținut, astfel încât constatările și progresul revizuirii supraviețuiesc unui rebase sau unui force-push.
 
-Două reguli de onestitate modelează acest lucru. Cheile cohortelor sunt derivate
-din conținut și stabile de-a lungul push-urilor, astfel încât constatările și
-progresul revizuirii supraviețuiesc unui rebase sau force-push, în loc să rămână
-orfane. Iar când repo-ul nu are index de cod, gruparea revine la căi simple și
-spune asta — fallback-ul nu simulează niciodată încredere semantică.
+Când depozitul nu are un index de cod, grupările revin la căi simple și o spun. Pentru a indexa unul, folosește **Indexează codul** de pe rândul lui din **Setări → Spațiu de lucru → Depozite**. Vezi [Căutarea codului cu graful de cod](/ro-RO/manual/ghiduri-practice/cautare-cod/) pentru limbajele pe care le înțelege graful.
 
 ## Axele și porțile revizuirii
 
-Alături de constatările recenzenților, o revizuire acumulează **rezultate de
-axe**: șase axe, de două tipuri.
+Alături de constatări, o revizuire înregistrează **rezultate de axe**. Fiecare axă este `pass`, `warn`, `fail`, `partial` (a rulat, dar nu a putut fi finalizată) sau `unavailable` (nu a putut rula). O axă cu poartă se deblochează doar la `pass` sau `warn`.
 
-| Axă                       | Tip                     | Dedusă din                                                     |
-| ------------------------- | ----------------------- | -------------------------------------------------------------- |
-| `correctness`, `security` | Determinată de token-uri | Constatările recenzenților înșiși                             |
-| `testGap`                 | Determinată de token-uri | Constatările recenzenților                                    |
-| `visual`, `apiContract`   | Deterministă            | Calculată fără consum de token-uri                             |
-| `performance`             | Deterministă            | Doar enumerare — nimic din produs nu calculează un rezultat     |
+- **Corectitudinea, securitatea și lacuna de teste** vin din constatările recenzenților.
+  Au caracter consultativ, deoarece constatările conduc deja verdictul. O trecere de securitate, de performanță sau o a doua trecere care a pornit și nu s-a terminat este consemnată ca `partial` și are poartă pentru acea revizuire, astfel încât o trecere care s-a blocat ține verdictul în loc să fie citită drept curată
 
-Un verdict de axă este `pass`, `warn`, `fail`, `partial` sau `unavailable` — și
-doar `pass` sau `warn` trece o poartă. Distincția dintre `fail`, `partial` și
-`unavailable` este esențială: o axă cu poartă care nu a putut fi finalizată sau
-nu a putut rula deloc reține verdictul general, în loc să îl treacă.
-**Absența dovezilor nu se transformă niciodată într-o poartă verde.** Același
-lucru este valabil pentru o trecere specialistă care a pornit, dar nu a terminat:
-pentru acea revizuire, axa sa este consemnată ca `partial` și cu poartă, astfel
-încât o trecere de securitate care s-a blocat reține verdictul în loc să pară
-curată.
+- **Contractul API** compară doar fișierele de specificație explicite: `openapi` sau `swagger` în
+  numele fișierului, cu extensia `.yaml`, `.yml` sau `.json`. Are poartă: o modificare respinsă, sau o
+  modificare care rupe compatibilitatea și asupra căreia nu a decis nimeni, o face să eșueze
+- **Vizual** se aplică depozitelor Flutter cu o aplicație Widgetbook. Serverul randează componentele modificate la baza și la capul PR-ului, cu teste golden `flutter test`, și compară pixelii; un instantaneu modificat sau eliminat face ca poarta să eșueze până la aprobare. Are nevoie de un SDK Flutter pe gazda serverului și rulează testele proprii ale pull request-ului, așa că pe un server fără sandbox le poate rula doar o revizuire pentru care proprietarul serverului răspunde. Când nu poate rula, raportează `unavailable` și nu are poartă
 
-Anumite axe sunt consultative intenționat. Axa lacunelor de testare derivată din
-cohorte nu poate vedea acoperirea injecției de dependențe sau a fabricilor — un
-repo neindexat cu o suită temeinică și unul fără niciun test arată identic de
-acolo, așa că a afirma oricare dintre ele ar fi o minciună; ea apare în tabloul
-de bord fără să impună o poartă. Axele bazate pe token-uri sunt consultative
-pentru că prioritățile constatărilor conduc deja verdictul, iar o condiționare
-din nou pe baza lor ar dubla numărătoarea.
+O modificare de contract sau vizuală poate fi aprobată doar prin API-ul serverului; aplicația nu are niciun control pentru asta.
 
 ## Verdictul
 
-Finalizatorul calculează verdictul pentru constatările cu starea `open` sau
-`consensus-ready`:
+Finalizatorul calculează verdictul pe constatările care sunt deschise sau consensus-ready:
 
-- orice constatare P0 cu încredere ≥ 0,7 → **Block**
-- altfel, orice P0 (încredere scăzută) sau orice P1 → **Hold**
+- orice constatare critică reținută cu o încredere de 70% sau mai mare → **Block**
+- altfel, orice constatare critică sau majoră → **Hold**
 - altfel → **Ship**
 
-Verdictul are o încredere agregată derivată din dispersia încrederilor
-contribuitoare — acordul o ridică, divergența o scade.
+Apoi se adaugă axele cu poartă, iar acestea pot doar să facă verdictul **mai** sever: o axă cu poartă care eșuează forțează **Block**, iar o axă cu poartă care este `partial` sau `unavailable` forțează cel puțin **Hold**.
 
-Consolidarea agentului lider (CEO) este o trecere editorială, nu o relistare: o
-a doua copie scrisă de mână a constatărilor este exact ce se îndepărtează de cea
-reală. Parcurgerea ghidată se încheie cu două secțiuni scurte: **Before merging**, ce ar rezolva mai întâi agentul lider, și **Fit**, dacă modificarea face ceea ce spune descrierea ei. Ambele sunt recomandări. Verdictul se calculează din constatări și din axe, niciodată din opinia agentului lider. Constatările duplicate sunt retrogradate, nu repetate — mai mulți
-recenzenți sunt îndreptați spre un singur diff, cu atribuții care se suprapun
-intenționat, așa că același defect care ajunge de trei ori la finalizator
-înseamnă că sistemul funcționează; publicarea lui de trei ori înseamnă că
-sistemul își scurge propria arhitectură în inbox-ul cititorului. La o revizuire
-repetată, constatările sunt amprentate și comparate cu runda anterioară, astfel
-încât delta este cea care iese la suprafață. Recenzenților li se dau
-constatările încă deschise, astfel încât raportează doar ce introduc commit-
-urile noi.
-
-În final, axele se adaugă, și pot doar să facă verdictul **mai** sever: o axă cu
-poartă care eșuează forțează Block — constatările nu o pot depăși la vot —, iar
-o axă cu poartă care nu a putut fi finalizată forțează cel puțin Hold.
+Parcurgerea ghidată a agentului lider se încheie cu două secțiuni scurte: **Before merging**, ce ar rezolva liderul mai întâi, și **Fit**, dacă modificarea face ceea ce spune descrierea ei. Ambele sunt recomandări; verdictul nu vine niciodată din opinia liderului. La o revizuire repetată, constatările se compară cu runda anterioară, așa că ce s-a schimbat este ce apare, iar recenzenții depun doar ce introduc commit-urile noi.
 
 ## Publicarea rămâne la tine
 
-Pipeline-ul nu postează intenționat pe GitHub; publicarea este condiționată de
-utilizator, astfel încât o revizuire nu poate fi publicată niciodată de două
-ori. Când apeși **Publică pe GitHub**:
+Când apeși **Publică pe GitHub**:
 
-- Se trimite o singură revizuire GitHub. Constatările deja rezolvate sau
-  respinse sunt sărite. Butonul publică fiecare constatare deschisă rămasă
-  (`selection: all_open`). Instrumentul MCP `publish_review_to_github` folosește
-  în continuare implicit doar constatările confirmate de colegi (`consensus`).
-  O constatare deja publicată nu este publicată din nou, nici după ce cineva a
-  rezolvat firul ei.
-- Fiecare constatare care are o linie în diff-ul pull request-ului devine
-  un comentariu inline pe acea linie, inclusiv observațiile minore
-  (nitpicks). Corpul revizuirii conține doar ce nu pot conține aceste
-  comentarii: verdictul, numărătoarea și, integral, constatările fără linie
-  în diff. O constatare care reia una pe care ai respins-o anterior rămâne
-  pliată în corp, în loc să fie fixată din nou de cod.
-- Ancorele sunt reverificate față de diff-ul _actual_ al PR-ului în momentul
-  publicării. Un comentariu pe cod care a fost deja rescris este cel mai
-  distructiv lucru pentru încredere pe care îl poate lăsa un recenzent. O
-  constatare ale cărei linii depășesc blocul modificat este ancorată în partea
-  care se află în interiorul lui. Dacă GitHub respinge totuși o ancoră, fiecare
-  comentariu pe mai multe linii este reîncercat pe ultima sa linie, iar doar dacă
-  și aceasta eșuează revizuirea este retrimisă cu fiecare constatare pliată în
-  corp, astfel încât nimic nu este eliminat în tăcere. O constatare dintr-un fișier
-  modificat după commit-ul citit de revizuire este trecută în corp fără linie:
-  numărul ei de linie aparține codului mai vechi.
+- O singură revizuire este trimisă cu fiecare constatare încă deschisă.
+  O constatare deja postată nu este postată din nou.
+- Fiecare constatare care are o linie în diff-ul pull request-ului devine un comentariu inline
+  pe acea linie. Corpul revizuirii conține verdictul, numărătoarea și constatările fără linie în diff.
 - Pe GitHub, revizuirea poartă verdictul. **Ship** aprobă pull request-ul, iar
   **Block** la o constatare critică cere modificări. Orice este mai puțin sigur
   este un `COMMENT`: un **Hold**, un blocaj ridicat doar de o verificare cu
@@ -268,32 +110,26 @@ ori. Când apeși **Publică pe GitHub**:
   spună întotdeauna ce spune cea mai recentă revizuire. Botul nu aprobă niciodată
   un pull request deschis de un agent. Pe GitLab și Bitbucket, fiecare revizuire
   este un comentariu.
-- Revizuirea aparține AI-ului, așa că o postează botul, indiferent dacă ai apăsat **Publică pe GitHub** sau a publicat-o un agent: poarta de lansare este a ta, opinia nu. Botul acționează în limitele a ceea ce poate face pe depozit persoana care a apăsat butonul; o publicare pe care nu a apăsat-o nimeni este limitată de persoana responsabilă. @-mențiunile din constatări sunt neutralizate, astfel încât postarea să nu notifice pe nimeni. Pe aplicația comună Control Center Connect, Connect însuși trimite revizuirea ca bot: persoana responsabilă are nevoie de acces de push la depozit. Un agent care apelează unealta MCP poate publica doar revizuirea din propriul spațiu.
+- Pull request-ul păstrează un singur comentariu-sumar, pe care îl rescrie fiecare publicare,
+  iar firele de discuție ale constatărilor soluționate între timp sunt marcate ca rezolvate.
+- Revizuirea este a AI-ului, deci o postează botul Control Center, limitat la ceea ce poate face pe depozit
+  persoana care a apăsat butonul. Pe aplicația comună Control Center Connect, persoana are nevoie de
+  acces de push la depozit.
 
-Publicarea declară clasa de acțiune `prPublish`, astfel încât punctul de control
-al guardrail-urilor o condiționează ca orice acțiune care mută date — solicită
-aprobare implicit și eșuează închis când nu este conectat niciun aprobator. Vezi
-[Guardrail-uri](/ro-RO/manual/concepte/guardrail-uri/).
+Publicarea este supusă [garanțiilor](/ro-RO/manual/concepte/guardrail-uri/), ca orice modificare a unui pull request.
 
 ## Ce poate face un recenzent
 
-Agenții recenzori rulează în modul `review`: un sandbox doar-citire și o listă
-de instrumente permise, selectată, care acoperă constatări, comentarii, tichete
-și revizuirea între colegi — dar fără mutații. Primesc instrucțiunile de la Control Center și de la ramura de bază, niciodată de la pull request. Un recenzent nu poate repara
-codul pe care îl critică; poate atașa o remediere sugerată pe care o aplică un
-om. Mesajul de refuz al modului îi spune unui agent care încearcă totuși să
-acționeze să finalizeze revizuirea și să lase utilizatorul să acționeze pe baza
-rezumatului publicat.
+Agenții recenzori rulează în modul `review`: un sandbox doar-citire și instrumente pentru constatări, comentarii, tichete și revizuire între colegi, dar nimic care să schimbe codul. Își iau instrucțiunile de la Control Center și de la ramura de bază, niciodată de la pull request. Un recenzent nu poate repara codul pe care îl critică; poate atașa o remediere sugerată, pe care o aplică un om.
 
 ## Concepte conexe
 
 - [Guardrail-uri](/ro-RO/manual/concepte/guardrail-uri/) — motorul de politici care condiționează publicarea
 - [Moduri](/ro-RO/manual/concepte/moduri/) — ce schimbă modul `review` pentru un agent
 - [Pipeline-uri și automatizare](/ro-RO/manual/concepte/pipeline-uri/) — motorul pe care rulează revizuirea
-- [Ciclul de viață al trimiterii agenților](/ro-RO/manual/concepte/ciclul-de-viata-al-trimiterii/) — de unde vine worktree-ul izolat
+- [Conversațiile PR](/ro-RO/manual/concepte/conversatii-pr/): pornirea și dirijarea unei revizuiri din GitHub
 
 ## Ghiduri conexe
 
 - [Folosește revizuirea bazată pe IA](/ro-RO/manual/ghiduri-practice/revizuire-ia/) — rulează o revizuire și publică-o
 - [Trimite agenți revizori](/ro-RO/manual/ghiduri-practice/trimite-agenti-revizori/) — alege singur recenzenții
-- [Calculul revizuirii (cohorte și axe)](/ro-RO/manual/ghiduri-practice/calculul-revizuirii/) — cohorte, axe și diff-uri

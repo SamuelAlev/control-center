@@ -2,19 +2,8 @@
 title: Prata med Control Center från en GitHub-PR
 description: Be Control Center om en granskning eller ställ en fråga direkt från PR-samtalet – utan webhook eller offentlig URL.
 slug: sv-SE/handbok/how-to-guider/github-pr-samtal
-sourceHash: 0f83d861e944d9f637134360a608ad598cc99771
+sourceHash: 4a5a163dfa7817b9093474e3d44152b7e6a53704
 ---
-
-Den här guiden visar hur du arbetar med Control Center utan att lämna GitHub:
-begär en AI-granskning från PR-sidan, ställ en fråga till boten i en kommentar och
-fortsätt samtalet i dess granskningstrådar.
-
-Svaren kommer genom arbetsytans GitHub-spår: serverns egen
-[GitHub-app](/sv-SE/handbok/how-to-guider/github-app/), eller Control Centers delade
-app via Connect. Inget nytt registreras,
-och inget behöver kunna nås från internet: servern upptäcker vad som sagts på
-GitHub genom pollning, så en bärbar dator bakom NAT beter sig precis som en
-offentlig driftsättning.
 
 ## Förutsättningar
 
@@ -23,36 +12,43 @@ offentlig driftsättning.
   på kontot som äger repot. En egen app behöver **Pull requests** och **Issues**
   med läs- och skrivåtkomst, vilket **Skapa min GitHub-app** redan beviljar
 - Repot är länkat till en arbetsyta i Control Center
-- Du är [inloggad på GitHub](/sv-SE/handbok/how-to-guider/github-integration/) på
-  den här servern, och du kan pusha till repot
-- Ingen webhook-URL, ingen tunnel, ingen callback – det finns inget att
-  konfigurera på nätverkssidan
+- Du är [inloggad på GitHub](/sv-SE/handbok/how-to-guider/github-integration/) på den här servern från **Inställningar → Du → Profil → Kodvärd**, du har en skrivroll (`member`, `admin` eller `owner`) i arbetsytan, och du kan pusha till repot
 
-## Hitta botens namn
-
-Nämn `@usectrl`, Control Centers särskilda GitHub-konto. Det är den enda utlösaren: att nämna appens egna inloggning gör ingenting. Arbetsytans GitHub-spår hanterar fortfarande begäran och publicerar svar. Du behöver inga inloggningsuppgifter till kontot `usectrl`.
+Alla andra ignoreras tyst: inget publiceras, och deras ord kommer aldrig in i arbetsytan.
 
 ## Begär en granskning från GitHub
+
+Nämn `@usectrl`, Control Centers särskilda GitHub-konto. Det är det enda namnet som fungerar: att nämna appens egna inloggning gör ingenting. Du behöver inga inloggningsuppgifter till kontot `usectrl`.
 
 Två sätt, som båda startar samma medföljande `pr_review`-pipeline som knappen
 **Fråga AI** startar:
 
-- **Lägg till etiketten `ai-review`** på PR:en. Det här är det närmaste GitHub
-  kommer att tilldela boten som granskare – appkonton kan inte hålla den
-  inbyggda platsen för begärda granskare. Ditt konto reagerar på PR:en med 👀
-  och granskningen startar i Control Center; ingen kommentar publiceras
+- **Lägg till etiketten `ai-review`** på PR:en. Boten reagerar på PR:en med 👀 och granskningen startar i Control Center; ingen kommentar publiceras
 - **Kommentera `@usectrl review`** (eller bara `@usectrl`) i PR-samtalet. En 👀
   dyker upp på din kommentar, och sedan säger ett svar att granskningen har
   startat (eller att en redan körs)
 
-Granskarna arbetar i PR:ens granskningsyta; läs och publicera fynden som i
-[Använd AI-driven granskning](/sv-SE/handbok/how-to-guider/ai-granskning/). Att publicera
-tillbaka till GitHub är fortfarande ett beslut du fattar i Control Center – att
-starta en granskning från GitHub publicerar inte i sig något till GitHub.
+Granskarna arbetar i PR:ens granskningsyta; läs och publicera fynden som i [Använd AI-driven granskning](/sv-SE/handbok/how-to-guider/ai-granskning/).
 
 Etiketten utlöses en gång per PR: att lägga till den är begäran, och den laddas
 inte om när den tas bort och läggs till igen. För att köra en granskning igen –
 efter en push, till exempel – nämn boten.
+
+## Ge boten ett kommando
+
+En omnämning följd av något av dessa ord är ett kommando snarare än en fråga:
+
+| Kommentar                       | Vad den gör                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `@usectrl review`               | Startar en granskning, som bara täcker de nya commits när en tidigare granskning finns      |
+| `@usectrl full review`          | Startar en granskning av hela pull requesten                                               |
+| `@usectrl remember <rule>`      | Sparar en granskningsregel för repot; `remember src/api/**: <rule>` begränsar den till en sökväg |
+| `@usectrl ignore [reason]`      | I en fynds tråd: avfärdar fyndet, och senare granskningar lär sig av det. `dismiss` fungerar också |
+| `@usectrl resolve`              | I en fynds tråd: markerar fyndet som löst                                                  |
+| `@usectrl summary`              | Skriver om granskningens sammanfattningskommentar på PR:en                                 |
+| `@usectrl fix <what>`           | Ber agenten att föreslå en minimal korrigering                                             |
+
+Ett 👎 på en av granskningens inline-kommentarer avfärdar även det fyndet.
 
 ## Ställ en fråga
 
@@ -64,16 +60,10 @@ Kommentera i PR-samtalet:
 
 Vad som händer, i ordning:
 
-1. En 👀 dyker upp på din kommentar, från ditt eget konto, så att du vet att
-   kommentaren sågs
+1. Boten reagerar på din kommentar med 👀, så att du vet att den sågs
 2. Frågan publiceras i PR:ens granskningsyta **som du** – samma tillskrivning som
    om du hade skrivit den i Control Center
-3. En agent svarar i ytan, och svaret publiceras tillbaka på PR:en. Varje svar
-   börjar med `**Control Center** (for @your-login):`
-
-En fråga på en PR utan någon granskning än väcker arbetsytans CEO-agent; när en
-granskning har körts svarar den agent som talade sist, så uppföljningar hamnar
-hos den som har kontexten.
+3. En agent svarar i ytan, och svaret publiceras tillbaka på PR:en och börjar med `**Control Center** (for @your-login):`
 
 ## Följ upp i en granskningstråd
 
@@ -87,61 +77,16 @@ tråden **är** adresseringen:
 what would the complexity be with the bounded queue instead?
 ```
 
-Flera turer fungerar på samma sätt: varje svar är ytterligare en fråga i samma
-samtal, med granskningsytan som kontext, och svaret kommer tillbaka i tråden.
+Kommandon kräver fortfarande omnämnandet.
 
 En uppföljning i tidslinjen för PR-samtalet är en ny kommentar på toppnivå, så
 den behöver fortfarande en @-nämning.
-
-## Vem boten pratar med
-
-Servern löser upp avsändaren av en kommentar, eller den som lade till etiketten
-`ai-review`, innan den gör något:
-
-- **GitHub-kontot måste vara inloggat** på den här servern. Matchningen sker på
-  GitHubs numeriska konto-id, aldrig på inloggningsnamnet. Logga in från
-  **Inställningar → Du → Profil → Kodvärd**
-- **Personen måste vara medlem med en skrivroll** (`member`, `admin` eller
-  `owner`) i den arbetsyta som länkar repot
-- **Personen måste kunna pusha** till repot på GitHub. Svar använder en token som
-  är begränsad till den personens åtkomst, så den som bara kan läsa får inget
-  svar
-
-Alla andra ignoreras tyst: inget publiceras, och deras ord kommer aldrig in i
-arbetsytan. Kommentarer från botar, och Control Centers egna svar, behandlas
-aldrig som frågor.
-
-### Två servrar, en PR
-
-👀 är också hur servrarna kommer överens om vem som svarar. Den läggs till med
-avsändarens egen inloggning, och GitHub talar om för servern om reaktionen är
-ny. Om du är inloggad på två Control Center-servrar som båda länkar repot svarar
-den första som reagerar, och den andra förblir tyst. Detsamma gäller etiketten.
-
-## Vad du kan förvänta dig
-
-| Sak                    | Beteende                                                                 |
-| ---------------------- | ------------------------------------------------------------------------ |
-| Bekräftelse            | 👀 från ditt konto på kommentaren (eller på PR:en, för etiketten), inom ett svep |
-| Svar                   | Publiceras i samma spår som frågan ställdes i och börjar med `**Control Center** (for @your-login):`. Författare är appens bot. På den delade Connect-appen är ett svar i en granskningstråd skrivet av ditt eget konto, om inte Connect-operatören har listat den här installationen |
-| Tillskrivning i ytan   | Frågan är din; agenten körs på dina vägnar, under ytans autonomi-inställning |
-| Granskningar           | Fynden landar i granskningsytan; publicering till GitHub är manuell       |
-
-Ett svep körs varje minut med en egen app och kontrollerar upp till 25 pull
-requests; via Connect körs det varannan minut och kontrollerar upp till 10,
-eftersom de anropen delar varje medlems egen GitHub-kvot. En arbetsyta vars
-GitHub-kvot ligger under 15 % hoppas över tills den har återhämtat sig. Latensen
-är priset för att inte behöva någon inkommande nätverksåtkomst alls. Inget går
-förlorat medan servern är offline – en kommentar som kommer in under nedtid
-fångas upp vid nästa svep.
 
 ## Felsökning
 
 **Inget händer för en kommentar som nämner boten.**
 
-- Är appen **installerad** på kontot som äger repot, och repot **länkat** till en
-  arbetsyta? Ett olänkat repo hoppas över innan något registreras, så att länka
-  det senare levererar fortfarande
+- Är appen **installerad** på kontot som äger repot, och är repot **länkat** till en arbetsyta? Länkar du repot senare levereras kommentaren fortfarande
 - Är du inloggad på GitHub på den här servern, medlem med en skrivroll och kan
   du pusha till repot? Servern ignorerar alla andra utan att svara
 - Fortfarande inget? Serverloggen namnger svepet och PR:en när något misslyckas;
@@ -150,11 +95,7 @@ fångas upp vid nästa svep.
 
 **Etiketten startar ingen granskning.**
 
-Den utlöses en gång per PR, och personen som lade till den går igenom samma
-kontroller som avsändaren av en kommentar. Om en granskning redan har körts, eller etiketten
-lades till innan servern någonsin såg PR:en (det första svepet registrerar
-eftersläpet tyst i stället för att vräka igenom det), nämn boten i stället –
-`@usectrl review` startar alltid en om inte en granskning redan är i gång.
+Den utlöses en gång per PR, och personen som lade till den går igenom samma kontroller som avsändaren av en kommentar. Om en granskning redan har körts, eller om etiketten lades till innan servern någonsin såg PR:en, nämn boten i stället: `@usectrl review` startar alltid en om inte en granskning redan är igång.
 
 **Botens svar kom aldrig fram till GitHub.**
 
@@ -170,3 +111,7 @@ görs inte om; fråga igen i tråden om det spelar roll.
 - [Konfigurera GitHub-integration](/sv-SE/handbok/how-to-guider/github-integration/): att länka
   ditt eget GitHub-konto, vilket är det boten identifierar dig med
 - [Använd ytor](/sv-SE/handbok/how-to-guider/ytor/): rummet allt det här landar i
+
+## Relaterade koncept
+
+- [PR-konversationer](/sv-SE/handbok/koncept/pr-samtal/)

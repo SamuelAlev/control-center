@@ -2,38 +2,20 @@
 title: Bir cihaz eşleştirme
 description: Telefonunuzu (ya da ikinci bir tarayıcıyı veya masaüstünü) Control Center sunucunuzla eşleştirin; böylece filoyu uzaktan izleyebilirsiniz.
 slug: tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme
-sourceHash: cdddda465f2b2cad0ec418e0f03e067f518b2bc1
+sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
 ---
 
-Bu kılavuz, bir telefonu Control Center ile nasıl eşleştireceğinizi gösterir;
-böylece mesajları ve biletleri her yerden okuyup yanıtlayabilirsiniz. Aynı akış
-ikinci bir tarayıcıyı ya da masaüstü uygulamasını da eşleştirir. Bağlantının
-nasıl çalıştığı ve güvenlik modeli için
-[Uzaktan kontrol ve mobil](/tr-TR/kilavuz/kavramlar/uzaktan-kontrol/) sayfasına
-bakın.
+Telefonu, ikinci bir tarayıcıyı ya da başka bir masaüstü uygulamasını sunucunuzla eşleştirin. Bağlantının nasıl çalıştığı ve güvenlik modeli için [Uzaktan kontrol ve mobil](/tr-TR/kilavuz/kavramlar/uzaktan-kontrol/) sayfasına bakın.
 
 ## Önkoşullar
 
-- Sunucunuza bağlı bir masaüstü ya da web istemcisi ve kurulmuş bir çalışma alanı. Eşleme işlemleri tam bir istemci gerektirir; bu yüzden eşlenmiş bir telefon asla başka bir cihazı eşleyemez — ya da iptal edemez.
-- Eşleştirdiğiniz cihazdan erişilebilen bir sunucu. Aynı ağda bu kendiliğinden çalışır; daha uzaktan ise trafiği aracılı aktarma taşır. Panel bir QR kodu ya da kimlik bilgisi yerine **Erişilemiyor** yanıtı veriyorsa önce bir yol yayımlayın — **Ayarlar → Sunucu → Bağlantı ve durum** altındaki tünel katılımı (**Bu sunucuyu paylaş**) ya da sunucunun `--public-url` bayrağı (bkz. [Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/)).
-- Telefon için: kurulacak hiçbir şey yok. QR kodu **Remote** web uygulamasını açar (varsayılan olarak [remote.usectrl.dev](https://remote.usectrl.dev/)).
-
-**Kendi kendine barındırma.** Remote ve aktarma aracısı bu depoda açık
-kaynaktır: telefon uygulaması (`apps/cc_remote` — `wrangler.jsonc` dosyası
-üzerinden Cloudflare Pages’e, `docker/cc_remote` nginx imajına ya da HTTPS
-destekli herhangi bir statik barındırıcıya dağıtabileceğiniz bir Flutter web
-PWA’sı; service worker’lar ve IndexedDB yalnızca güvenli bağlamda çalışır) ve
-aktarıcı (`apps/cc_signaling_server` — uygulama verisi tutmayan, şifrelenmiş
-kayıtların şifresini çözemeyen ve eşleme sırrını göremeyen tek bir durumsuz Dart
-ikilisi). Ancak yine de IP'leri, yönlendirme tanımlayıcılarını, boyutları ve
-zamanlamayı görür ve trafiği düşürebilir. Derleme ve çalıştırma adımları için
-README’lerine bakın.
+- Sunucunuza bağlı bir masaüstü ya da web istemcisi ve kurulmuş bir çalışma alanı. Eşlenmiş bir telefon cihaz eşleyemez ya da iptal edemez.
+- Eşleştirdiğiniz cihazdan erişilebilen bir sunucu. Aynı ağda bu kendiliğinden çalışır; daha uzaktan ise trafiği aracı taşır. Panel bir QR kodu ya da kimlik bilgisi yerine **Erişilemiyor** yanıtı veriyorsa önce bir yol yayımlayın: **Ayarlar → Sunucu → Bağlantı ve durum** altında **Bu sunucuyu paylaş**, ya da sunucunun `--public-url` bayrağı (bkz. [Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/)).
+- Telefon için kurulacak bir şey yok. QR kodu **Remote** web uygulamasını açar ([remote.usectrl.dev](https://remote.usectrl.dev/) varsayılan olarak, ya da `cc-remote` imajından kendi kopyanız).
 
 ## 1. Adım: Eşleme panelini açma
 
-**Ayarlar → Siz → Cihazlarınız** yolunu açın. **Cihazlarınız** bölümü, bu
-sunucuda hesabınıza eşlenmiş istemcileri listeler. (Sunucu sahibi sunucudaki her
-cihazı görür; diğer herkes yalnızca kendi cihazlarını görür.)
+**Ayarlar → Siz → Cihazlarınız** yolunu açın. Bu sunucuda hesabınıza eşlenmiş istemcileri listeler.
 
 ## 2. Adım: Yeni bir istemci eşleme
 
@@ -42,64 +24,27 @@ Sayfa başlığındaki **Yeni istemci eşle** düğmesine tıklayın, ona bir ad
 da **Telefon** — ve **Eşle** düğmesine tıklayın.
 
 - **Telefon** için bir QR kodu görünür. Telefonun kamerasıyla tarayın ya da bağlantıyı kopyalayıp herhangi bir tarayıcıda açın. Bu kod, Remote uygulamasını sunucunuza yönlendirir ve kimlik bilgisini taşır.
-- **Tarayıcı** ya da **masaüstü** için bunun yerine gösterilen bağlantıyı (ya da cihaz kimliğini ve eşleme anahtarını) yeni istemciye kopyalayın. Bağlantıyı bir tarayıcıda açın ya da masaüstü uygulamasında **Eşleme bağlantısı yapıştır** ile yapıştırın. Masaüstünden eşleme yapıldığında bağlantı sunucunun kendi URL’sinden oluşturulur; bu yüzden yalnızca sunucunun diğer cihazların erişebileceği bir URL’si varsa görünür.
+- **Tarayıcı** ya da **masaüstü** için bunun yerine gösterilen bağlantıyı (ya da cihaz kimliğini ve eşleme anahtarını) yeni istemciye kopyalayın. Bağlantıyı bir tarayıcıda açın ya da masaüstü uygulamasında **Eşleme bağlantısı yapıştır** ile yapıştırın.
 
-Telefon QR’ı ile CLI’da `cc_server pair --client-url` komutunun yazdırdığı
-bağlantı **farklı yüklerdir ve birbirlerinin yerine kullanılamaz**: CLI
-bağlantısı web istemcisinin bağlantı iletişim kutusunu doldurur ya da masaüstü uygulamasına yapıştırılır; bu QR ise Remote PWA’sı
-için sunucunun tam bağlantı tanımlayıcısını ve kimlik parmak izini taşır.
-
-Telefon tarafında, bir eşleme bağlantısını açmak sessizce eşleme yapmaz. Remote,
-sunucunun duyurduğu adı gösterir ve herhangi bir şeyi saklamadan önce sizden onay
-ister. QR kodundaki parmak izini güvenilir bir kaynakla karşılaştırın: doğrulanmamış
-bir adı ya da sahte bir QR kodunu onaylamak, sunucunun sizin olduğunu kanıtlamaz.
-İstemci imzalı kimliği sabitler ve sonraki bağlantılarda değişen parmak izini
-reddeder.
+Telefon, herhangi bir şey saklamadan önce **Bu sunucuya bağlanılsın mı?** diye sorar. Onaylamadan önce sunucunun parmak izini güvenilir bir kaynakla karşılaştırın.
 
 :::caution[Taranan bir QR kodu erişimi anında verir]
-Önce bekleme, sonra onaylama diye bir adım yoktur: üretilen bir cihaz,
-oluşturulduğu andan itibaren etkindir ve bağlantı kapısı yalnızca kimlik
-bilgisinin etkin ve süresi dolmamış olduğunu denetler. QR kodunu ve eşleme
-anahtarını bir parola gibi değerlendirin ve vermek istemediğiniz her şeyi iptal
-edin. Hem doğrudan hem de aktarıcı üzerinden istemci oturumları uçtan uca şifreleme
-gerektirir; düz metin RPC diye bir şey yoktur.
+Onaylama adımı yoktur: oluşturulan bir cihaz, oluşturulduğu andan itibaren etkindir. QR kodunu ve eşleme anahtarını bir parola gibi değerlendirin ve vermek istemediğiniz her şeyi iptal edin.
 :::
+
+Telefonu bundan sonra kullanmak için bkz. [Telefonunuzda Control Center’ı kullanın](/tr-TR/kilavuz/nasil-yapilir/telefonda-kullanim/).
 
 ## Eşlenmiş cihazları yönetme
 
-**Ayarlar → Siz → Cihazlarınız** yolundan şunları yapabilirsiniz:
+**Ayarlar → Siz → Cihazlarınız** bölümünden bir cihazı **Yeniden adlandır** ya da artık güvenmediğiniz, örneğin kayıp bir telefonu **İptal et** seçeneğiyle yönetebilirsiniz. İptal, canlı oturumunu birkaç saniye içinde düşürür ve geri alınamaz; geri getirmek için cihazı yeniden eşleyin.
 
-- Bir cihazı **Yeniden adlandır**
-- Artık güvenmediğiniz bir cihazı **İptal et**. İptal etmek, cihazın kimlik bilgisini yok eder ve açık oturumunu saniyeler içinde düşürür; böylece yeniden bağlanma girişimini güvenli biçimde reddeder
-
-İptal etmek, kaybolan ya da değiştirilen bir telefon için doğru hamledir. Cihazın
-bakış açısından bu anındadır ve geri alınamaz.
-
-Bu panelden üretilen kimlik bilgileri süreyle sınırlıdır: verildikten 30 gün
-sonra süresi dolar ve bağlantı kapısı bundan sonra onları güvenli biçimde
-reddeder. Komut satırında `cc_server pair` ile üretilen bir kimlik bilgisi de aynı şekilde sona erer; yeni bir tane almak için `pair` komutunu yeniden çalıştırın ve hedeflendiği makine devre dışı bırakıldığında onu elle iptal edin.
-
-## Telefondan çalışma alanları arasında geçiş yapma
-
-Eşlenmiş bir telefon, masaüstünden bağımsız olarak çalışma alanları arasında
-geçiş yapabilir. Telefon her çağrıda çalışma alanını gönderir ve sunucu her
-birinde o çalışma alanındaki üyeliğinizi ve rolünüzü denetler — böylece telefon
-yalnızca üyesi olduğunuz çalışma alanlarına erişir ve oradaki geçiş, masaüstünün
-gösterdiğini asla değiştirmez.
-
-Bir telefon oturumu ayrıca, ağırlıklı olarak okuma amaçlı araçlardan oluşan
-küçük bir izin listesiyle sınırlıdır: biletleri, ajanları, alanları, mesajları ve
-haber akışı makalelerini listeleyip okuyabilir; bir bileti güncelleyebilir ya da
-atayabilir, bir alanda mesaj gönderebilir ve bir makaleyi okundu ya da kayıtlı
-olarak işaretleyebilir. Bu kümenin dışındaki her şey, sunucunun dağıtıcısına
-ulaşmadan önce reddedilir.
+Kimlik bilgileri, burada ya da `cc_server pair` ile üretilmiş olsun, verildikleri tarihten 30 gün sonra sona erer. Yenisini almak için yeniden eşleyin.
 
 ## İlgili kılavuzlar
 
+- [Control Center'ı telefonunuzda kullanın](/tr-TR/kilavuz/nasil-yapilir/telefonda-kullanim/)
 - [Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/): sunucuyu her şeyden önce erişilebilir hale getirin
 - [Uzak bir sunucuya bağlanma](/tr-TR/kilavuz/nasil-yapilir/uzak-sunucuya-baglanma/): tam bir istemciyi ona yönlendirin
-- [Alanları kullanma](/tr-TR/kilavuz/nasil-yapilir/alanlar/): telefondan çoğunlukla yapacaklarınız
-- [Bilet oluşturma ve yönetme](/tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme/): yoldan triyaj yapın
 
 ## İlgili kavramlar
 

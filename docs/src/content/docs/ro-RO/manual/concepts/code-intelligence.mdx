@@ -2,13 +2,13 @@
 title: Intelligence pentru cod
 description: De ce are nevoie un agent de compilator, de un potrivitor structural și de un depanator — și la ce răspunde fiecare dintre ele, la ce celelalte nu pot răspunde.
 slug: ro-RO/manual/concepte/intelligence-pentru-cod
-sourceHash: 36b332ff84e0bd8f70d0fe6e8cc1faad3ffca2ed
+sourceHash: bd5832dbc5150e064bd3bda41e4001af913f0d2c
 ---
 
 Control Center îi dă unui agent patru moduri de a înțelege codul dincolo de simpla citire a lui. Ele răspund la întrebări cu adevărat diferite, iar motivul pentru care sunt patru, nu unul, este că niciun mecanism unic nu răspunde la toate.
 
 | Mecanism              | Răspunde la                                              | Costuri                                    |
-| --------------------- | -------------------------------------------------------- | ------------------------------------------ |
+| -------------------- | ------------------------------------------------ | -------------------------------------- |
 | **Graful de cod**     | Ce se află aici și de ce depinde                         | O trecere de indexare; interogare ieftină  |
 | **Serverul de limbaj**| Chiar se compilează asta și ce tip este acesta           | Un proces de server per proiect            |
 | **Căutarea structurală**| Unde apare această FORMĂ                               | O analiză sintactică per fișier            |
@@ -22,17 +22,16 @@ Fără un server de limbaj, un agent află la momentul testelor — sau niciodat
 
 Așadar, câștigul nu este de fapt instrumentul `lsp`. Ci faptul că `write`, `edit` și `apply_patch` sunt înfășurate: după fiecare scriere, fișierul trece prin serverul de limbaj, iar diagnosticele **nou introduse** sunt incluse în rezultatul instrumentului. Agentul află că a stricat compilarea în chiar momentul în care a stricat-o, indiferent dacă i-a trecut prin minte să întrebe.
 
-### Numai diagnosticele noi
+Doar diagnosticele noi sunt raportate. A repeta ce i s-a spus deja agentului umple
+rezultatul cu zgomot pe lângă care agentul învață să treacă, iar singura eroare nouă
+se pierde odată cu el. Un diagnostic care doar s-a mutat cu câteva rânduri mai jos nu este nou.
 
-A repeta ce i s-a spus deja agentului este mai rău decât să nu spui nimic: umple rezultatul cu zgomot pe lângă care agentul învață să treacă, iar singura eroare nouă se pierde odată cu el. Un registru per rulare ține evidența a ce s-a raportat, indexat după severitate, cod și mesaj — **nu** după poziție, așa că un diagnostic care doar s-a mutat patru rânduri mai jos nu este raportat din nou ca fiind nou.
-
-### Leneș și sincer în privința absenței sale
-
-Niciun server nu pornește la boot. Unul pornește la prima cerere care are nevoie de el, care este aproape întotdeauna prima editare a unui fișier pe care îl revendică, iar cele inactive sunt curățate. O gazdă care nu atinge niciodată Dart nu pornește niciodată un analizor.
-
-Detecția este o **intersecție**: un marker de rădăcină trebuie să existe în copia locală *și* binarul trebuie să se rezolve. Un marker singur spune „acest proiect este Python” și nimic despre dacă serverul este instalat; un binar care se rezolvă singur spune că gazda are un lanț de instrumente și nimic despre această copie locală. Numai ambele împreună înseamnă că o interogare poate reuși, iar un instrument care este oferit și eșuează mereu este mai rău decât unul care lipsește.
-
-Ceea ce poate influența un depozit este păstrat mic, intenționat. Serverele vin dintr-un tabel integrat, niciodată dintr-un fișier din copia locală, iar un binar din proiect (`node_modules/.bin`) este folosit doar când rularea este în sandbox. Un server de limbaj este un program care rulează pe mașina serverului, așa că un depozit nu are voie să numească unul.
+Un server de limbaj pornește la prima cerere care îl necesită, de obicei prima editare
+a unui fișier pe care îl revendică, și doar când checkout-ul are fișierul marker al
+proiectului și binarul serverului este instalat pe gazdă. Serverele inactive sunt
+oprite. Serverele vin dintr-o listă integrată, niciodată dintr-un fișier din checkout,
+iar un binar din proiect (`node_modules/.bin`) este folosit doar când rularea este în
+sandbox: un depozit nu are voie să numească un program care rulează pe mașina serverului.
 
 ## De ce căutare structurală, când există grep
 
@@ -48,15 +47,11 @@ if ($X != null) $X.dispose()
 
 potrivește o gardă care eliberează exact ce a testat și nu potrivește una care eliberează altceva. Este o clasă de erori pe care nu o poți exprima textual deloc.
 
-### Rulează pe tree-sitter-ul deja linkat
-
-Nu există un al doilea motor. `cc_natives` încarcă deja tree-sitter și gramaticile sale pentru graful de cod, cu un cache de interogări compilate și un tabel de limbaje. Potrivitorul este Dart pur peste arbori care oricum erau analizați sintactic. Un al doilea motor structural ar însemna un al doilea parser, un al doilea set de gramatici de construit și de pregătit pe fiecare platformă și două răspunsuri la „ce este o expresie de apel”.
-
-### Un fragment are nevoie de un loc unde să stea
-
-O gramatică definește doar ce este un întreg *fișier*. Analizat simplu, la nivelul superior al Dart, `dispose(x)` este o **semnătură de funcție** perfect validă — o declarație numită `dispose` care ia un parametru `x` — fără nicio eroare care să trădeze asta. Un potrivitor construit pe acea analiză caută declarații, nu găsește niciun apel și raportează „nicio potrivire” pentru un șablon care nu era citit niciodată așa cum arată.
-
-Așadar, un șablon este încercat într-o scară de încadrări — instrucțiune, expresie, membru de clasă, nivel superior — iar prima care îl acceptă câștigă. Un fragment pe care nu îl acceptă niciun context este raportat ca neanalizabil, în loc să fie căutat și pur și simplu negăsit.
+Un fragment precum `dispose(x)` poate fi citit în mai multe feluri, așa că un șablon
+este încercat ca instrucțiune, ca expresie, ca membru de clasă și ca declarație de
+nivel superior, iar prima citire care se analizează câștigă. Un fragment care nu se
+analizează în niciun fel este raportat ca neanalizabil, în loc să fie căutat și
+pur și simplu negăsit.
 
 ## De ce o rescriere pregătește în loc să scrie
 
@@ -72,15 +67,9 @@ Bucla cu instrucțiuni de tipărire este: adaugi o tipărire, rulezi din nou tot
 
 Un cadru oprit răspunde deodată la orice întrebare despre acel moment — fiecare variabilă locală, fiecare apelant și o expresie evaluată în scopul propriu al cadrului. Pentru un proces blocat sau o defecțiune care se reproduce o dată la zece rulări, asta este diferența dintre o după-amiază și un minut.
 
-### Delimitat ca un țarc, și din același motiv
-
-Un adaptor de depanare deține un **proces oprit** care ține tot ce ține procesul respectiv — un port, o blocare, o conexiune la baza de date. O sesiune pe care nu o conduce nimeni este o scurgere care supraviețuiește turului care a pornit-o. Prin urmare există un TTL strict, exact o sesiune per conversație, iar un al doilea `launch` este refuzat în loc să îl înlocuiască silențios pe primul: un agent care pornește un al doilea fără să îl încheie pe primul și-a pierdut aproape sigur urma primului.
-
-### Un transport, două protocoale
-
-Debug Adapter Protocol împarte cu Language Server Protocol încadrarea `Content-Length` și nimic deasupra ei — chei de corelare diferite, o formă de eșec diferită și un al treilea tip de mesaj (evenimente) fără echivalent în LSP. Încadrarea trăiește într-un singur loc; protocoalele stau separat deasupra ei.
-
-A scrie încadrarea de două ori ar însemna două răspunsuri la „un mesaj se întinde pe două segmente”, „un segment conține trei mesaje” și „serverul a scris un banner la stdout înainte de primul său cadru”, iar doar unul dintre ele ar primi corectura.
+O sesiune de depanare ține un proces oprit și tot ce ține el: un port, un lacăt, o
+conexiune la baza de date. O sesiune pe care nimeni nu o conduce ar supraviețui turei
+care a pornit-o, așa că fiecare se încheie după cel mult 30 de minute.
 
 ## Vezi și
 

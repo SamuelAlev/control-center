@@ -2,7 +2,7 @@
 title: Pengantar
 description: Control Center adalah kokpit untuk pengembangan perangkat lunak multiagen.
 slug: id-ID/panduan-pengguna
-sourceHash: 23a8e4fad783961ca840345b87b52d56fa793945
+sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
 ---
 
 import { LinkButton, LinkCard } from '@astrojs/starlight/components';
@@ -16,32 +16,22 @@ Control Center memberi Anda kendali atas fleet agen pengodean AI. Jalankan agen,
 
 ## Yang dapat Anda lakukan
 
-- **Kirimi agen pesan**: space adalah cara utama untuk mengemudikan fleet. @-mention sebuah agen dan agen itu dikirim ke worktree copy-on-write miliknya sendiri, sehingga beberapa agen dapat menulis kode dan meninjau secara paralel tanpa menyentuh checkout Anda
+- **Kirimi agen pesan**: space adalah cara utama untuk mengemudikan fleet. @-mention sebuah agen dan agen itu bekerja pada salinannya sendiri dari repositori Anda, sehingga beberapa agen dapat menulis kode dan meninjau secara paralel tanpa menyentuh checkout Anda
 - **Orkestrasi permintaan besar**: beri orkestrator sebuah tujuan, setujui sekali rencana seluruh tim yang dia usulkan, dan [pipeline](/id-ID/panduan-pengguna/konsep/pipeline/) yang dihasilkan akan menjalankannya
 - **Tinjau dan gabungkan PR** dengan penampil diff bawaan, komentar inline, dan tinjauan bertenaga AI
-- **Berikan agen mesin sekali pakai**: [rig](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/) adalah VM sekali pakai — browser, desktop, ponsel, atau terminal tertutup — yang dikemudikan agen sementara Anda menonton langsung dan dapat mengambil alih; server dev di dalamnya diteruskan ke `localhost`, browser agen, dan `https://myapp.test`
+- **Berikan agen mesin sekali pakai**: [rig](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/) adalah VM sekali pakai (browser, desktop, ponsel, atau terminal terkurung) yang dikemudikan agen sementara Anda menonton langsung dan dapat mengambil alih
 - **Otomatiskan alur kerja** dengan pipeline berbasis DAG yang dipicu oleh peristiwa atau jadwal
 - **Kelola pengetahuan** dengan memori, fakta, dan kebijakan yang dicakup ruang kerja
 - **Lacak pekerjaan** dengan tiket, proyek, dan delegasi yang netral vendor
-- **Rekam rapat** dengan pengambilan, transkripsi, dan diarisasi di perangkat, lalu diringkas menjadi catatan, item tindakan, dan keputusan
+- **Rekam rapat** dengan pengambilan, transkripsi, dan diarisasi di mesin Anda sendiri, lalu diringkas menjadi catatan, item tindakan, dan keputusan
 - **Lihat hari Anda** dengan sinkronisasi Google Calendar, RSVP, peringatan rapat, dan rekam-dan-tautkan
-- **Ikuti fleet dari ponsel Anda**: pasangkan perangkat dengan server Anda, lalu baca pesan, balas, dan lakukan triase tiket. Ponsel mengambil jalur terbaik yang dapat dijangkau — loopback, LAN, tailnet, atau TLS — dan beralih ke relay saat diperlukan. Koneksi langsung maupun melalui relay sama-sama memakai enkripsi end-to-end; relay hanya meneruskan lalu lintas yang tidak dapat didekripsinya
+- **Bertindak dari ponsel Anda**: [pasangkan](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/) dengan server Anda untuk menjawab persetujuan, mengikuti dan mengarahkan percakapan, memilah tiket dan meninjau PR, dengan notifikasi saat ada yang memerlukan Anda
 - **Kemudikan agen dari Slack**: jembatani ruang kerja ke aplikasi chat dan sebut bot, balas di thread Slack, atau buat tiket dengan perintah slash — melalui koneksi keluar, sehingga tidak perlu endpoint publik
-- **Integrasikan** dengan GitHub, Linear, Slack, Google Calendar, dan lebih dari 100 alat MCP
+- **Integrasikan** dengan GitHub, GitLab, Bitbucket, Linear, Slack dan Google Calendar, serta jangkau alat bawaan Control Center dari agen lain melalui MCP
 
 ## Anda tidak perlu menginstalnya
 
-Aplikasi yang sama berjalan di browser Anda di
-[app.usectrl.dev](https://app.usectrl.dev), dengan fitur yang sama.
-
-Setiap klien — desktop, web, dan ponsel — adalah perender tipis di atas server headless yang
-memiliki data Anda dan melakukan pekerjaannya. Desktop dapat menjalankan server itu untuk Anda; tab browser
-tidak bisa, sehingga aplikasi web terhubung ke server yang Anda jalankan. Server itu dapat berada di mesin Anda
-sendiri (`ws://localhost:9030`, tidak perlu sertifikat) atau di host jarak jauh yang dapat dijangkau melalui
-TLS, VPN, atau tunnel.
-
-Lihat [Instal](/id-ID/panduan-pengguna/instal/#gunakan-di-peramban-anda) untuk jalur browser dan
-[Deployment dan klien](/id-ID/panduan-pengguna/konsep/deployment/) untuk memahami hubungan ketiga klien.
+Aplikasi yang sama berjalan di browser Anda di [app.usectrl.dev](https://app.usectrl.dev). Setiap klien adalah renderer tipis di atas server yang memiliki data Anda dan melakukan pekerjaannya: desktop dapat menjalankan server itu untuk Anda, sedangkan aplikasi web terhubung ke server yang Anda jalankan. Lihat [Instal](/id-ID/panduan-pengguna/instal/#gunakan-di-peramban-anda) dan [Deployment dan klien](/id-ID/panduan-pengguna/konsep/deployment/).
 
 ## Langkah berikutnya
 
@@ -51,5 +41,5 @@ Lihat [Instal](/id-ID/panduan-pengguna/instal/#gunakan-di-peramban-anda) untuk j
   <LinkCard title="Tutorial" href="/id-ID/panduan-pengguna/tutorial/" description="Pelajaran yang lebih panjang, berurutan, dimulai dari ruang kerja pertama Anda." />
   <LinkCard title="Panduan praktis" href="/id-ID/panduan-pengguna/panduan-praktis/" description="Resep untuk satu tugas sekaligus: tambahkan repo, konfigurasikan pagar pengaman, atau pasangkan ponsel Anda." />
   <LinkCard title="Konsep" href="/id-ID/panduan-pengguna/konsep/" description="Mengapa produk ini bekerja seperti ini, dimulai dari deployment dan klien." />
-  <LinkCard title="Referensi" href="/id-ID/panduan-pengguna/referensi/" description="Tabel lengkap untuk rute, alat MCP, pintasan keyboard, dan peristiwa domain." />
+  <LinkCard title="Referensi" href="/id-ID/panduan-pengguna/referensi/" description="Tabel lengkap untuk rute, alat MCP, pintasan keyboard, dan CLI server." />
 </div>

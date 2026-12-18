@@ -1,0 +1,613 @@
+---
+title: Környezetdefiníció
+description: Egy környezetdefiníció minden mezője, a komponenstípusok, a feladatindítók, a helyőrzők és változók, az ügynökparancsok, az eszközök állapotszerződése, a kilépési kódok és korlátok.
+slug: hu-HU/kezikonyv/referencia/kornyezetek
+sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+---
+
+Az a JSON, amelyet a rendszergazda a **Beállítások → Munkaterület → Környezetek** alatt ír, a **JSON** fülön vagy egy kapcsolt tároló fájljában. Egy ilyen megírásához és indításához kövesse a [Környezetek beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/kornyezetek/) leírását.
+
+A mentés szigorúan ellenőrzi a definíciót. Az ismeretlen mezőt, a rossz típusú értéket vagy az elírt választást az útvonalával és a legközelebbi érvényes névvel együtt elutasítja, például `repos.app.requird: Unknown field. Did you mean "required"?`. A legfelső szintű `$schema` engedélyezett.
+
+## Legfelső szintű mezők
+
+| Mező | Típus | Alapérték | Jelentés |
+| --- | --- | --- | --- |
+| `contract` | szám | kötelező | Mindig `1` |
+| `name` | szöveg | kötelező | Megjelenített név |
+| `repos` | objektum | kötelező | [Szerepek](#szerepek), legalább egy |
+| `components` | lista | kötelező | [Komponensek](#komponensek), indítási sorrendben |
+| `naming` | objektum | | [Elnevezés](#elnevezés) |
+| `routing` | objektum | `{"mode": "router"}` | [Útválasztás](#útválasztás) |
+| `options` | lista | | [Indítási beállítások](#indítási-beállítások) |
+| `env` | objektum | | Változók a feladatokhoz, folyamatokhoz, alkalmazásokhoz és a tér termináljaihoz. A be nem állítható nevekért lásd: [Változók](#változók) |
+| `seedFiles` | lista | | A regisztrált másolatból minden új munkafába másolt relatív útvonalak, rendszerint a git által figyelmen kívül hagyott fájlok, például `.env`. Forkhoz soha nem másolódik |
+| `checks` | lista | | [Gazdagép-ellenőrzések](#gazdagép-ellenőrzések) |
+| `placement` | `host` vagy `rig` | `host` | Hol fut a verem. Lásd: [Rig-elhelyezés](#rig-elhelyezés) |
+| `policy` | objektum | | [Szabályzat](#szabályzat) |
+
+## Szerepek
+
+A `repos` a szerepnevet (kisbetűkből, számjegyekből és `_`-ból áll, betűvel kezdődik) egy munkaterületi tárolóhoz rendeli.
+
+| Mező | Típus | Alapérték | Jelentés |
+| --- | --- | --- | --- |
+| `repoId` | szöveg | kötelező | A munkaterületi tároló. Kapcsolt tárolófájl esetén kimarad; a munkaterület minden szerepet a **Munkaterület-felülírások** alatt köt hozzá |
+| `anchor` | logikai | `false` | Az a tér, amely ezt a szerepet tartja, elindíthatja a környezetet. Az indítandó dolgot tartalmazó definícióhoz legalább egy horgony kell. Ha két definíció illik egy térre, az indítást végző személy választ |
+| `required` | logikai | `false` | A verem nem futhat e tároló nélkül |
+| `whenMissing` | `addToSpace`, `useSource` vagy `skip` | `addToSpace` a kötelező szerepnél, egyébként `skip` | Mi történik, ha a térből hiányzik a szerep. Az `addToSpace` a tárolót az alapértelmezett ágon adja hozzá. A `useSource` a regisztrált másolatot adja át (csak olvasásra kezelendő; rig-elhelyezésnél vagy `forkPrs: "rig"` esetén elutasítja). A `skip` üresen hagyja |
+
+A parancs a `repos`-ban deklarált első szerepkörben fut, hacsak a `cwd` nem másikat nevez meg. Ha ez az első szerep hiányozhat egy térből (nincs `required` jelölése, és nem az egyetlen horgony), minden komponensnek meg kell neveznie a szerepét. Az a komponens, amelynek a szerepe opcionális és hiányzik a térből, kimarad: nem indul el, és nincs `{port.*}` vagy `{url.*}` értéke, ezért az indítás meghiúsul, ha egy másik komponens ezeket olvassa.
+
+## Elnevezés
+
+| Mező | Típus | Alapérték | Jelentés |
+| --- | --- | --- | --- |
+| `template` | szöveg | `{branch}` | A környezet neve. PR-térben a név `pr-<n>` |
+| `project` | szöveg | a definíció neve | Projektcímke az útválasztó URL-jeiben. Kisbetűk, számjegyek és kötőjel |
+| `maxLength` | szám | `31` | A leghosszabb név, 1 és 63 között. A hosszabb neveket hash-sel rövidítik |
+| `pool` | objektum | | Rögzített névkészlet az előre regisztrált URL-ekhez, például OAuth-átirányításokhoz: `{"names": "cc{n}", "size": 8}`. A `names`-nek tartalmaznia kell a `{n}`-t, a `size` legalább 1 |
+
+## Útválasztás
+
+| Mező | Típus | Alapérték | Jelentés |
+| --- | --- | --- | --- |
+| `mode` | `router` vagy `tool` | `router` | `router`: a Control Center útválasztója szolgálja ki a `*.localhost` URL-eket. `tool`: az eszköz saját proxyja szolgálja ki a saját hosztneveit, az állapotából olvasva |
+| `domain` | szöveg | | `tool` esetén kötelező. A `.test`, `.localhost` vagy `.internal` végződésre kell végződnie. A rajta kívül eső jelentett URL-t eldobja |
+| `upstream` | szöveg | | Csak `tool`. Az eszköz proxyjának loopback `host:port` címe |
+| `tls` | logikai | `false` | Csak `tool`. Azt jelzi, hogy az `upstream` használ-e TLS-t |
+| `caFile` | szöveg | | Csak `tool`. Az `upstream`-et ellenőrző CA, a kezdőkönyvtár alatt |
+
+A Control Center soha nem származtatja az eszköz hosztneveit, és nem szerkeszti a `/etc/hosts` fájlt.
+
+## Indítási beállítások
+
+Minden beállítás az **Indítás** mezője lesz.
+
+| Mező | Típus | Alapérték | Jelentés |
+| --- | --- | --- | --- |
+| `key` | szöveg | kötelező | Kisbetűk, számjegyek és `_`, legfeljebb 32 karakter |
+| `type` | `bool`, `enum`, `multi` vagy `string` | `string` | Az `enum` a `values` közül egyet választ, a `multi` többet |
+| `label` | szöveg | a kulcs | Amit az űrlap megjelenít |
+| `values` | lista | | Kötelező `enum` és `multi` esetén, egyébként elutasítja |
+| `default` | tetszőleges | | Az alapérték |
+| `agentDefault` | tetszőleges | | Az alapérték ügynök általi indításkor |
+| `visibleWhen` | feltétel | | Csak akkor mutatja a beállítást, ha egy feltétel teljesül a fentebb deklarált beállításon, például `opt.mode == desktop`. Rejtett beállítás az alapértéket veszi fel, bármi volt is elküldve vagy tárolva |
+
+A `multi` érték vesszővel összefűzött listaként olvasható.
+
+## Gazdagép-ellenőrzések
+
+Sorok, amelyek megmutatják, hogy a gazdagép kész-e. A definícióval együtt, az **Indítás** előtt jelennek meg. Mindegyikben pontosan az egyik van: `command` vagy `file`. A parancs a gazdagépen fut az első szerep másolatában, legfeljebb 30 másodpercig, és olvashatja a `{home}`, `{repo.<role>}` és `{source.<role>}` értékeket (mindkettő a másolat). Az a ellenőrzés, amely parancsot futtat, a definíciót [a gazdagépen futtatandóvá](#ki-menthet-definíciót) teszi.
+
+| Mező                        | Típus                 | Jelentés                                                                             |
+| --- | --- | --- |
+| `id` | szöveg | Kötelező, egyedi |
+| `label` | szöveg | A megjelenítendő szöveg, alapértelmezés szerint az azonosító |
+| `command` | parancs | Sikeres, ha a kilépési kód 0, vagy ha az `expectOutput` illeszkedik |
+| `expectOutput` | szöveg | Reguláris kifejezés a szabványos kimenetre. Csak `command` mellett |
+| `file` | szöveg | Sikeres, ha ez a fájl létezik |
+| `hint` | szöveg | Mit kell tenni, ha meghiúsul |
+| `fix` | szöveg | Másolásra felajánlott parancs |
+
+## Szabályzat
+
+| Mező | Típus | Alapérték | Jelentés |
+| --- | --- | --- | --- |
+| `autoCreate` | `off`, `prSpaces` vagy `allSpaces` | `off` | Mikor indulnak a környezetek maguktól |
+| `followPrHead` | logikai | `true` | Szinkronizálja és frissíti a PR-környezetet, ha a PR feje elmozdul |
+| `idleStopMinutes` | szám | `240` | Leállítás ennyi tétlenség után. A `0` kikapcsolja a tétlenség miatti leállítást |
+| `maxRunning` | szám | `6` | Az ebből a definícióból futó környezetek. A korlátnál az **Indítás** a legrégebben használt környezet leállítását ajánlja fel. A `0` jelentése: nincs korlát |
+| `forkPrs` | `rig`, `approval` vagy `deny` | lásd: [Fork pull requestek](#forkból-érkező-pull-requestek) | Hogyan fut egy fork PR terének környezete |
+| `rigTtlHours` | szám | `24` | A gép élettartama rig-elhelyezésnél, 1 és 720 között |
+
+## Komponensek
+
+Rendezett lista. Minden komponens megvárja az előző készzé válását, hacsak az `after` mást nem nevez meg; a leállítás fordított sorrendben fut.
+
+| Típus | Ki futtatja | Mire való |
+| --- | --- | --- |
+| `compose` | A Control Center compose-meghajtója | Bármely compose-fájl. Egy környezetenként egy |
+| `cli` | Az Ön eszköze. A Control Center leképezett igéket hív és JSON-t olvas | Olyan eszköz, amely maga kezeli az életciklusát, tartományait és adatait |
+| `process` | A Control Center, felügyelt terminálmunkamenetben | Fejlesztői szerverek és workerek |
+| `task` | A Control Center, triggerenként egyszer | Telepítések, migrációk, tesztek |
+| `app` | A Control Center, amikor valaki a **Megnyitás** gombra kattint | Asztali alkalmazás |
+
+### Minden típus által használt mezők
+
+| Mező                        | Típus                 | Jelentés                                                                             |
+| --- | --- | --- |
+| `kind` | szöveg | Kötelező |
+| `id` | szöveg | Kötelező, egyedi. Kisbetűk, számjegyek, `_` és `-`, betűvel kezdve, legfeljebb 48 karakter |
+| `label` | szöveg | A megjelenítendő szöveg |
+| `enabledWhen` | feltétel | Kihagyja a komponenst, hacsak a feltétel nem teljesül |
+| `after` | lista | Azok a komponensek, amelyekre az előző helyett kell várni: a korábbi komponensek, amelyek a veremmel együtt indulnak. Nem az `app`-on |
+| `cwd` | objektum | `{"role": "e2e", "path": "packages/ui"}`. Mindkettő opcionális. A `path` a munkafán belül marad |
+| `env` | objektum | Változók ehhez a komponenshez. Felülírják a definíció `env` értékeit |
+
+A `process`, a `task` és az `app` is fogadja a `port`-ot (egy portnév, például `"web"`) vagy a `ports`-ot (lista). A Control Center választja ki a számokat. A `compose` és a `cli` mindkettőt elutasítja: a compose-portok a compose-fájlból jönnek, az eszköz pedig a saját portjait jelenti.
+
+### `compose`
+
+| Mező | Típus | Alapérték | Jelentés |
+| --- | --- | --- | --- |
+| `file` | szöveg | felderítve | A compose-fájl, a tárolóhoz képest relatívan |
+| `services` | lista | minden szolgáltatás | Futtatandó szolgáltatások |
+| `build` | logikai | `true` | Képek építése indításkor és frissítéskor |
+| `healthchecks` | objektum | | Szolgáltatásnév és argv, például `{"postgres": ["pg_isready", "-U", "postgres"]}`. Lehetővé teszi, hogy egy saját egészségellenőrzés nélküli szolgáltatás kapuzza a következő komponenst. Nélküle a futó konténer készként számít |
+| `http` | lista | felderítve | HTTP-portú szolgáltatások |
+| `timeout` | szám | `300` | Másodpercek a készségre várásig |
+
+Minden indítás és frissítés a `up` parancsot futtatja a `--remove-orphans` kapcsolóval, így a fájlból eltávolított szolgáltatás leáll, és felszabadítja a portját. A compose-portok csak a `127.0.0.1` címhez kötődnek.
+
+### `cli`
+
+| Mező | Típus | Alapérték | Jelentés |
+| --- | --- | --- | --- |
+| `verbs` | objektum | kötelező | Ige és parancs párosa. A `create`, a `status` és a `destroy` kötelező. Továbbá: `start`, `stop`, `reset`, `list`, `logs`, `exec` |
+| `statusMap` | objektum | | Hogyan olvassa az eszköz saját `status` JSON-ját. Nélküle a `status`-nak a [natív szerződést](#állapotszerződés) kell kiírnia |
+| `keepsDataOnStop` | logikai | `true` | A `false` kikapcsolja a tétlenség miatti leállítást, és adatvesztési figyelmeztetést ad a **Leállítás** parancshoz |
+| `readyTimeout` | szám | `600` | Másodpercek, amíg a `status`-t kérdezi a készségre |
+| `timeouts` | objektum | | Másodpercek igénként, például `{"create": 900}` |
+| `interactive` | lista | | Igék a `create`, `start` és `reset` közül, amelyek a terminálon bemenetet kérhetnek. Lásd: [Kilépési kódok](#kilépési-kódok) |
+| `agentPassthrough` | objektum | | Az eszközparancsok, amelyeket az ügynökök futtathatnak. Lásd: [Ügynöki átengedés](#ügynöki-átengedés) |
+
+Az igék viselkedése:
+
+- A Control Center a beolvasott állapot alapján választja a `create`-et vagy a `start`-ot: a `missing` a `create`-hez, a `stopped` és a `failed` a `start`-hoz vezet.
+- A meghiúsult `destroy` is eltávolítja a környezetet, ha utána a `status` `missing` értéket jelent.
+- A `list` esetén az eszköz által elveszített környezet eltűntként jelölődik, ha a neve hiányzik a `list` kimenetéből, és a `status` ezután `missing` értéket jelent. Ha a kimenet nem olvasható listaként, semmi nem változik.
+- A `logs` a `{service}`, `{tail}` és `{follow}` értékeket kapja. Az `exec` a `{service}` és `{command}` értékeket kapja. A `{service}` egyetlen szó lehet, amely nem `-`-tal kezdődik, és az eszköz legutóbb jelentett szolgáltatásai közül való, ha jelentett bármit.
+
+A `statusMap` a JSON-mutatókkal olvassa az eszköz JSON-ját, ahol a `*` minden elemnek megfelel:
+
+| Mező | Jelentés |
+| --- | --- |
+| `state` | Kötelező. Sorrendezett szabályok, az első illeszkedő nyer: `{"when": <condition>, "state": "ready", "message": "…"}`. A `when` nélküli szabály mindig illeszkedik |
+| `detail` | Szöveg `{/pointer}` helyettesítésekkel |
+| `warnings` | `{"when": <condition>, "message": "…"}` |
+| `endpoints` | `{"role", "label", "url" or "hostPort" (pointers), "primary"}`; a mutató az url vagy a hostPort |
+| `services` | Mutató a szolgáltatásnevekre |
+| `list` | Mutató a `list` kimenetének nevekre |
+| `missingErrorCodes` | Hibakódok, amelyek azt jelentik, hogy a környezet nem létezik |
+
+Feltétel a `{"path": "/p", "equals": value}` alak, vagy a `{"any": "/p", "where": {…}}`, illetve a `{"none": "/p", "where": {…}}` alak.
+
+### `process`
+
+| Mező | Típus | Alapérték | Jelentés |
+| --- | --- | --- | --- |
+| `command` vagy `script` | parancs | kötelező | Mit kell futtatni |
+| `endpoint` | objektum | | `{"role": "web", "label": "…", "primary": true}`. Deklarált portot igényel. URL-t ad a folyamatnak, és elérhetővé teszi a `{url.<role>}` értéket. Környezetenként egy elsődleges |
+| `ready` | objektum | | `http` (teljes URL), `tcp` (`host:port`) vagy `logMatch` (reguláris kifejezés), továbbá `expectBelow` (az a HTTP-állapotkód, amely alatt felfelé állónak számít, 200 és 600 között, alapértelmezés 500) és `timeout` (másodperc, alapértelmezés 120). Ennek hiányában az elindult állapot számít készségnek |
+| `restart` | `on-failure`, `always` vagy `never` | `on-failure` | Az `on-failure` visszafogással újraindít, és ismételt hibák után feladja |
+| `restartOn` | lista | | Globok. Az egyező útvonalat módosító szinkronizálás újraindítja a folyamatot |
+
+A porttal rendelkező folyamat a `PORT` és a `HOST=127.0.0.1` értéket is megkapja. Minden folyamat egy terminálfül; a fül bezárása nem állítja le.
+
+### `task`
+
+| Mező | Típus | Alapérték | Jelentés |
+| --- | --- | --- | --- |
+| `command` vagy `script` | parancs | kötelező | Mit kell futtatni |
+| `when` | lista | kötelező | [Indítók](#feladatindítók) |
+| `onChange` | lista | | Globok a `change` indítóhoz |
+| `timeout` | szám | `300`, illetve `120` az `archive` esetén | Másodperc |
+
+### `app`
+
+| Mező | Típus | Alapérték | Jelentés |
+| --- | --- | --- | --- |
+| `command` vagy `script` | parancs | kötelező | Az indítandó bináris. Közvetlenül indítsa el: az `open -a` kilép a folyamatfából, és az alkalmazás hibásként jelenik meg |
+| `prepare` | szöveg | | Feladat, amely minden indítás előtt lefut, például egy fordítás |
+| `isolate` | `home` | | Privát kezdőkönyvtár a `HOME`, a `XDG_*` és a `CFFIXED_USER_HOME` révén, így két térből származó másolatok egymás mellett futhatnak. Csak az indított folyamatra vonatkozik. Az `NSUserDefaults` nincs elkülönítve |
+| `input` | `background` vagy `foreground` | `background` | Hogyan érkezik az ügynöki bemenet: a folyamatnak küldve, vagy az ablak aktiválásával és a kurzor átvételével |
+
+Az alkalmazás csak a **Megnyitás** gombra (vagy az `environment_launch_app` parancsra) indul. Az `enabledWhen` az alkalmazásra és a `prepare` feladatára vonatkozik. Futónak számít, amíg a folyamatcsoportjában bármelyik folyamat fut. Ha minden kilép egy indítás után nagyjából 5 másodpercen belül, hibásként jelenik meg az utolsó naplósorokkal; ezután a tiszta kilépés lezártként, az összeomlás pedig az utolsó naplósorokkal látszik, és egyik sem indítja újra. A szerver újraindítása lezárja, a tétlenség miatti leállítás pedig nem érinti.
+
+Az alkalmazások macOS-en és Linuxon működnek, Windowson nem. macOS-en a szervernek a **Képernyőfelvétel** és a **Kisegítő lehetőségek** jogosultságra van szüksége, a gazdagépnek pedig grafikus munkamenetre.
+
+## Feladatindítók
+
+| Trigger | Mikor fut |
+| --- | --- |
+| `provision` | Amikor a szerep munkafája létrejön, bármely térben, környezettel vagy anélkül |
+| `create` | Környezetenként egyszer, és visszaállítás után újra |
+| `start` | Minden indításkor |
+| `change` | Szinkronizálás után, ha egy módosult útvonal illeszkedik az `onChange` mintára |
+| `manual` | Kérésre: **Futtatás**, `cc-env run <id>` vagy `environment_run_task` |
+| `archive` | Közvetlenül a szerep munkafájának megsemmisítése előtt |
+
+A `provision` és az `archive` a munkafát követi, nem a környezetet:
+
+| | `provision` | `archive` |
+| --- | --- | --- |
+| Hiba esetén | A kiépítés meghiúsul, és a worktree megsemmisül | Rögzítésre kerül, soha nem blokkolja a törlést |
+| Alapértelmezett időkorlát | 5 perc | 2 perc |
+| Látja | `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_REPO_NAME` | Ugyanazt |
+
+- Nem használhatják a `{name}`, `{port.*}`, `{url.*}`, `{opt.*}` helyőrzőket vagy az `enabledWhen`-t, és nem kapják meg a definíció `env`-jét.
+- Csak egy definíció tarthat `provision` és `archive` feladatokat egy tárolóhoz.
+- Egy feladat a `cwd` szerepének munkafájáért fut.
+- A **Teszt futtatása** a `CC_SCRIPT_TEST=1` értéket állítja be. Az újrapróbálkozás tiszta munkafával indul.
+- Ezek a definíciót [a gazdagépen futtatandóvá](#ki-menthet-definíciót) teszik, az elhelyezéstől függetlenül.
+
+Az indítás során semmit nem tevő feladat **Tétlen** állapotot mutat, és nem szerepel az adott indítás lépései között.
+
+## Parancsok
+
+| Alak | Fut |
+| --- | --- |
+| `["pnpm", "dev", "--port", "{port.web}"]` | argv, héj nélkül |
+| `{ "if": "<condition>", "args": [...] }` argv-listában | Ezek az argumentumok csak akkor, ha a feltétel teljesül |
+| `"pnpm install && pnpm dev"` vagy `{ "shell": "…" }` | `bash -lc` |
+| `"script": ["line 1", "line 2"]` (a `command` helyett) | `bash -lc`, soronként egymás után |
+
+A helyőrzők csak argv-ben bővülnek. A héjszövegben vagy a beágyazott szkriptszövegben (`sh -c`, `python -c`, `node -e` és hasonlók) lévő helyőrzőt elutasítja: helyette a `CC_ENV_*` változót kell olvasni. Egy részt vevő komponensben lévő ismeretlen helyőrző az indítást, mielőtt bármi futna, megállítja.
+
+A feltétel `opt.seed`, `!opt.seed`, `repo.web`, `opt.mode == desktop` vagy `opt.mode != desktop`. A hiányzó érték hamis. A `cli` igéiben az `interactive` igaz, amíg az ige terminálon fut, a `service` és a `follow` pedig a `logs` által kapott értékek.
+
+## Helyőrzők
+
+| Helyőrző | Érték |
+| --- | --- |
+| `{name}` | A környezet neve |
+| `{id}` | A környezet azonosítója |
+| `{branch}` | Az ág |
+| `{stateDir}` | A környezet állapotkönyvtára |
+| `{home}` | A szerverfelhasználó kezdőkönyvtára |
+| `{repo.<role>}` | A szerep munkafája, vagy a saját másolata `useSource` esetén |
+| `{source.<role>}` | A szerep regisztrált másolata |
+| `{port.<key>}` | Deklarált port |
+| `{port.<service>.<port>}` | Egy compose-szolgáltatás gazdagépportja, például `{port.postgres.5432}` |
+| `{url.<role>}` | Egy folyamat végpontjának URL-je |
+| `{opt.<key>}` | Egy indítási beállítás |
+
+## Változók
+
+Minden parancs és a tér terminálja a következőket kapja:
+
+| Változó | Érték |
+| --- | --- |
+| `CC_ENV_NAME`, `CC_ENV_ID`, `CC_ENV_BRANCH`, `CC_ENV_STATE_DIR`, `CC_ENV_HOME` | Ugyanaz, mint a helyőrzőknél |
+| `CC_ENV_URL` | Az elsődleges végpont URL-je |
+| `CC_ENV_PORT_<KEY>` | Minden port, például `CC_ENV_PORT_WEB` vagy `CC_ENV_PORT_POSTGRES_5432` |
+| `CC_ENV_URL_<ROLE>` | Minden végpont URL-je |
+| `CC_ENV_OPT_<KEY>` | Minden beállítás |
+| `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>` | Minden szerep munkafája és másolata |
+| `CC_WORKSPACE_PATH`, `CC_ROOT_PATH` | A parancs saját munkafája és másolata |
+| `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_SPACE_REPOS` | A tér. A `CC_SPACE_REPOS` JSON |
+| `CC_PR_NUMBER`, `CC_PR_REPO`, `CC_PR_HEAD_SHA`, `CC_PR_IS_FORK` | PR-tereknél |
+| `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE` | Compose-komponensnél, így a `docker compose exec` egy feladatban a megfelelő projektet éri el |
+| `CC_ENV_INTERACTIVE=1` | Amíg egy ige terminálon fut |
+| `CC_ENV_TEST=1`, `CC_SCRIPT_TEST=1` | A **Teszt futtatása** alatt |
+
+A kulcsok nagybetűsek lesznek, és a betűn és számjegyen kívüli karakterek `_`-vá alakulnak. Az `env`-ben nem állíthatók be a `PATH`, a `HOME`, bármely `CC_*` nevű változó, vagy olyan változó, amely megváltoztatja, milyen kódot tölt be egy folyamat (`LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` és hasonlók). A `NODE_OPTIONS` engedélyezett, ha csak a `--max-old-space-size` vagy a `--max-semi-space-size` értéket állítja be.
+
+## Portok és URL-ek
+
+- A gazdagépportok 42000 és 49999 között vannak, térenként 32-es blokkokban, és a környezet élettartama alatt nem változnak.
+- A HTTP-végpontok URL-t kapnak a szerver útválasztóján, amely egyetlen loopback-portot figyel: `http://<endpoint>--<name>--<project>.localhost:<router port>`, például `http://web--fix-login--shop.localhost:7355`. A Böngészőben (VM) a `https://web--fix-login--shop.localhost/` ugyanarra az útvonalra mutat.
+- A teljes címke 63 karakteren belül marad; a hosszú neveket hash-sel rövidítik.
+- A két végpont nem osztozik szülőtartományon, ezért egyetlen süti sem terjedhet át mindkettőn.
+- A homokozóban futó ügynökök a portjaikat közvetlenül, a környezetük gazdaneveit pedig a futtatás proxyján keresztül érik el.
+
+## Rig-elhelyezés
+
+`"placement": "rig"` a `compose` és `task` komponenseket külön microVM-ben futtatja. A `process`, `cli` vagy `app` komponenseket tartalmazó definíciót elutasítja. A compose-fájl változtatás nélkül fut, host Docker-socket és üzemeltetői hitelesítőadat nélkül. A munkapéldány élőben van csatolva.
+
+| Korlát | Érték |
+| --- | --- |
+| Architektúra | arm64 vendégek Apple Silicon gépeken; csak amd64 képek nem futnak |
+| Registry-k | A hálózati hozzáférés csak a stack képeihez szükséges registry-kre korlátozott. Az ismert nyilvános registry-n kívüli képet a VM indulása előtt elutasítja; a nyilvános registry-n lévő privát tároló a letöltésnél meghiúsul |
+| Alapképek | Olyan Dockerfile, amely az alapképét változón keresztül nevezi meg, nem tervezhető |
+| Lemez | Minden képhez és kötethez 16 GiB, nem állítható |
+| Memória, vCPU | 4096 MB, 4 |
+| Élettartam | `policy.rigTtlHours`, alapértelmezetten 24 óra |
+| Első indítás | Minden képet letölt; a leállított állomás megtartja a lemezét |
+
+## Forkból érkező pull requestek
+
+| `policy.forkPrs` | Hatás | Alapértelmezett ehhez |
+| --- | --- | --- |
+| `rig` | A compose-fájl kérdés nélkül VM-ben fut | Csak `compose` és `task` összetevőket tartalmazó definíciók |
+| `approval` | Minden indításhoz munkaterület-adminisztrátor kell. Egy jóváhagyás egy fejcommitra vonatkozik; a fork fejének áthelyezése leállítja a környezetet | Minden más definíció |
+| `deny` | Elutasítva | Egyik sem |
+
+- A `seedFiles` fájlokat a fork soha nem másolja. A compose-fájl, amely ilyenre hivatkozik, a hiányzó fájlt névvel jelzi.
+- A `provision` és `archive` feladatok kimaradnak, hacsak a szabályzat nem `rig`, ekkor a VM-ben futnak.
+- Gazdagépes elhelyezésnél a fork compose-fájlját elutasítja, ha a konténereken túlnyúlik: `privileged`, host- vagy `container:` névterek, Docker-socket csatolás, `devices`, `volumes_from`, csatolások, build-kontextusok vagy `env_file`-ok a tér munkapéldányain kívül, `build.ssh`, fájlból származó titkok és konfigurációk, külső kötetek és hálózatok, extra képességek, a `no-new-privileges`-en kívüli `security_opt`, távoli `include`, és minden kulcs, amely nincs az engedélyezőlistán. Más tereken ezek csak figyelmeztetnek.
+
+## Ki menthet definíciót
+
+Egy definíció **a gazdagépen fut**, ha gazdagépes elhelyezése van, parancsot futtató ellenőrzése van, vagy `provision` vagy `archive` feladata van.
+
+| Művelet | Ki |
+| --- | --- |
+| Gazdagépen futó definíció mentése vagy jóváhagyása, a csatolt fájl új verzióját is beleértve | A [szerver tulajdonosa](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa) |
+| Állomáson teljesen futó definíció mentése vagy jóváhagyása | Munkaterület-adminisztrátor |
+| Környezet indítása, leállítása, újraindítása, visszaállítása vagy megsemmisítése, illetve folyamatterminálok megnyitása | A tér által megjelenített minden repóhoz írási jogosultsággal rendelkező tagok |
+| Környezet figyelése | A térhez olvasási jogosultsággal rendelkező tagok |
+
+A gazdagépen futó definíció csak azután fut, hogy az aktuális szerver tulajdonosa mentette vagy jóváhagyta. Az, amelyet egy korábbi tulajdonos mentett, jóváhagyásra vár.
+
+A csatolt repófájl csak az alapértelmezett ágról olvasódik. Az újabb verzió **Frissítés elérhető** jelzést mutat, és jóváhagyásig nem változtat semmit.
+
+## Ügynökök
+
+Egy olyan téren belüli futtatás, amelyben van megfelelő definíció, a `cc-env`-et megkapja a `PATH`-ján. A teret a futtatás adja.
+
+| Parancs | Eszköz | Funkció |
+| --- | --- | --- |
+| `cc-env status` | `environment_status` | Állapot, végpontok és komponensek |
+| `cc-env up` | `environment_up` | Indítás |
+| `cc-env down` | `environment_down` | Leállítás |
+| `cc-env reset` | `environment_reset` | Adatok visszaállítása |
+| `cc-env destroy` | `environment_destroy` | Megsemmisítés |
+| `cc-env restart <process>` | `environment_restart` | Folyamat vagy szolgáltatás újraindítása |
+| `cc-env logs <name>` | `environment_logs` | Naplók olvasása |
+| `cc-env exec <service> -- <cmd>` | `environment_exec` | Parancs futtatása egy szolgáltatásban |
+| `cc-env run <task> -- <args>` | `environment_run_task` | Feladat futtatása |
+| | `environment_launch_app` | Alkalmazás indítása |
+| | `environment_stop_app` | Alkalmazás leállítása |
+
+A `status` és `logs` kivételével minden parancs megadja a **Parancsok futtatása a gazdagépen** jogosultságot (`hostExecution`), amely alapértelmezetten először kérdez, és olvasható módban megtagadott. Az up, down, reset, destroy és restart emellett megadja az **Elszigetelt környezet (állomás) irányítása** jogosultságot (`enclosureControl`). A `cc-env` és a `docker` shim nem érhető el Windowson.
+
+### A `docker` shim
+
+Compose-komponens esetén a `docker compose` csak ennek a környezetnek a saját compose-projektjét éri el a gazdagépen, az alábbi alparancsokkal és kapcsolókkal. Minden más 5-ös kóddal lép ki: „nem érhető el a Control Center ügynökfuttatásaiban”.
+
+| Alparancs | Kapcsolók |
+| --- | --- |
+| `ps` | `-a`, `--all`, `-q`, `--quiet`, `--services`, `--no-trunc`, `--format`, `--status` |
+| `logs` | `-n`, `--tail`, `-t`, `--timestamps`, `--no-color`, `--no-log-prefix`, `--since`, `--until` |
+| `exec` | `-T`, `--no-tty`, `--no-TTY` (mindig TTY nélkül) |
+| `port` | `--protocol`, `--index` |
+| `restart` | `-t`, `--timeout`, `--no-deps` |
+| `top` | nincs |
+
+Kapcsoló nem állhat az alparancs elé, és minden kapcsolót külön-külön kell megadni.
+
+### Ügynöki átengedés
+
+A `cli` komponens `agentPassthrough` blokkja lehetővé teszi, hogy az ügynökök közvetlenül futtassák az eszközt. Minden parancs a gazdagépen fut, és megkapja a **Parancsok futtatása a gazdagépen** jogosultságot.
+
+```jsonc
+"agentPassthrough": {
+  "binary": "acme",
+  "allow": [
+    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
+    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
+    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
+      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] }
+  ]
+}
+```
+
+| Mező | Jelentés |
+| --- | --- |
+| `binary` | Puszta parancsnév |
+| `allow[].argv` | Az illesztendő vezető argumentumok. Az `a\|b` a kettő közül bármelyikre illeszkedik |
+| `allow[].maps` | Az a művelet, amelynek szabályzata érvényes (`status`, `up`, `logs` …) |
+| `allow[].positionalName` | Annak az argumentumnak az indexe, amelyet erre a tér környezetnevére kényszerítünk |
+| `allow[].nameFilter` | A JSON-kimenet szűrése erre a környezetre |
+| `allow[].pathFlags` | Kapcsolók, amelyek értékeinek a futtatás munkapéldányain belül kell feloldódniuk |
+| `allow[].denyFlags` | Elutasított kapcsolók |
+
+Olyan parancs, amely egyik szabályra sem illeszkedik, 5-ös kóddal lép ki.
+
+## Állapotszerződés
+
+Egy `statusMap` nélküli `cli` komponens `cc-env/1`-et vár. A `status` egyetlen JSON-objektumot ír a standard kimenetre:
+
+```json
+{
+  "state": "ready",
+  "detail": "migrations applied, HTTP 200",
+  "endpoints": [
+    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
+    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
+  ],
+  "services": ["server", "postgres"],
+  "needsRecreate": false,
+  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
+}
+```
+
+- A `state` értéke `ready`, `starting`, `stopped`, `failed`, `missing` vagy `degraded`. A `missing` állapotot 0-s kilépési kóddal jelentjük: a sikertelen `status` `failed`-ként számít.
+- Csak a `state` szükséges. Az ismeretlen mezőket figyelmen kívül hagyjuk. A feldolgozhatatlan kimenet degraded állapotként jelenik meg, a nyers szöveget részletként mutatva.
+- Az URL-nek loopbacknek, `*.localhost` névnek vagy a `routing.domain` alattinak kell lennie, különben eldobásra kerül.
+- A `needsRecreate: true` megjeleníti a **Újralétrehozás** műveletet, amely eldobja az adatokat. A Control Center erre soha nem lép magától.
+- A `list` a nevek JSON-tömbjét, vagy `name` mezős objektumok tömbjét írja ki.
+
+### Kilépési kódok
+
+Ezek minden igére és feladatra vonatkoznak.
+
+| Kód | Jelentés |
+| --- | --- |
+| 0 | OK |
+| 3 | Választ kell adni a terminálon, például a `sudo`-jelszóhoz. Az `interactive` módban futó igét a **Környezet beállítása** terminálfülön futtatja újra az a személy, aki megnyomta az **Indítás** gombot, `CC_ENV_INTERACTIVE=1` beállítással, és az indítás 0-s kóddal kilépéskor folytatódik (a terminál 20 perc után feladja). Egyébként a **Futtatás terminálban** egy tér-terminált nyit meg, ahol az eszköz `command` parancsa be van gépelve, de nincs lefuttatva. A Control Center soha nem futtat `sudo`-t, és soha nem válaszol kérdésekre |
+| 4 | Bejelentkezés szükséges. Az eszköz `command` parancsa megmondja, hogyan |
+| 5 | Olyan dolog nem érhető el, amitől függ, például egy nem futó konténer-futtatókörnyezet |
+| Egyéb | Hiba |
+
+A 3, 4 és 5-ös kódok nem hibák: a környezet **Teendő van** állapotot mutat, a következő indítás pedig onnan folytatódik, ahol az előző megállt. Ügynök által indított vagy automatikus indítás soha nem nyit terminált.
+
+### Folyamatsorok
+
+A folyamat állapota soronként tagolt JSON-ként megy a stderr kimenetre:
+
+```json
+{"type":"step","id":"images","label":"Pull images","state":"running"}
+{"type":"log","stream":"stdout","line":"postgres Pulled"}
+{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
+{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
+{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
+```
+
+| Típus | Hatás |
+| --- | --- |
+| `step` | A komponens sora alatt jelenik meg. A `state` értéke `pending`, `running` (alapértelmezett), `done` vagy `failed`. Azonos `id`-jú lépés (szöveg vagy szám, vagy azonos `label`, ha nincs id) felülírja a korábbit; id nélkül minden új lépés lezárja az előzőt. Amikor a parancs kilép, a futó lépés úgy zárul, ahogy a parancs |
+| `log` | Egy sor egyszerű kimenet |
+| `note` | A futtatás kimenetére kerül. A `"level": "warn"` figyelmeztetésként a környezeten is megmarad |
+| `error` | Utolsó sorként strukturált hiba, a `command` másolásra felkínálva és a kimenet utolsó 12 sorával. Hiány esetén a stderr utolsó 20 sora jelenik meg |
+
+Ami nem JSON, az egyszerű naplókimenet.
+
+## Példák
+
+### Compose-alkalmazás
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Shop",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "naming": { "project": "shop" },
+  "seedFiles": [".env"],
+  "components": [
+    { "kind": "compose", "id": "stack",
+      "services": ["postgres", "web"],
+      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
+    { "kind": "task", "id": "migrate", "when": ["create", "change"],
+      "onChange": ["db/migrations/**"],
+      "command": "docker compose exec -T web bin/migrate" },
+    { "kind": "task", "id": "test", "when": ["manual"],
+      "command": "docker compose exec -T web bin/test" }
+  ]
+}
+```
+
+### Egyéni CLI
+
+Egy kitalált `acme` eszköz, amely saját konténereit, tartományait és TLS-ét kezeli. A Control Center a `{name}`-et adja, mindent mást a `status`-ból tanul meg.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Acme",
+  "repos": {
+    "server": { "repoId": "<server>", "anchor": true, "required": true },
+    "web": { "repoId": "<web>", "anchor": true }
+  },
+  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
+               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
+  "components": [
+    { "kind": "cli", "id": "acme",
+      "verbs": {
+        "create":  ["acme", "env", "create", "{name}",
+                    { "if": "!interactive", "args": ["--json"] },
+                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
+        "start":   ["acme", "env", "start", "{name}"],
+        "stop":    ["acme", "env", "stop", "{name}"],
+        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
+        "reset":   ["acme", "env", "reset-db", "{name}"],
+        "status":  ["acme", "env", "status", "{name}", "--json"],
+        "list":    ["acme", "env", "ls", "--json"],
+        "logs":    ["acme", "env", "logs", "{name}",
+                    { "if": "service", "args": ["{service}"] },
+                    "--tail", "{tail}",
+                    { "if": "follow", "args": ["--follow"] }],
+        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
+      },
+      "interactive": ["create"],
+      "keepsDataOnStop": false,
+      "statusMap": {
+        "state": [
+          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
+          { "when": { "none": "/status/containers", "where": { "state": "running" } },
+            "state": "stopped" },
+          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
+          { "state": "starting" }
+        ],
+        "detail": "phase: {/status/phase}",
+        "warnings": [
+          { "when": { "path": "/status/dnsWorking", "equals": false },
+            "message": "Not resolvable on this host" }
+        ],
+        "endpoints": [
+          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
+          { "role": "db", "hostPort": "/ports/db" }
+        ],
+        "services": "/status/containers/*/service",
+        "list": "/*/slug",
+        "missingErrorCodes": ["env.not-found"]
+      } }
+  ]
+}
+```
+
+### pnpm monorepó
+
+Folyamatok és feladatok, konténerek nélkül. A webalkalmazás a `{url.api}` révén találja meg az API-t.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Monorepo",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "naming": { "project": "mono" },
+  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
+  "components": [
+    { "kind": "task", "id": "install", "when": ["provision", "change"],
+      "onChange": ["pnpm-lock.yaml"],
+      "command": ["pnpm", "install", "--frozen-lockfile"] },
+    { "kind": "process", "id": "api", "label": "API", "port": "api",
+      "cwd": { "path": "apps/api" },
+      "command": ["pnpm", "dev"],
+      "endpoint": { "role": "api" },
+      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
+      "restartOn": ["pnpm-lock.yaml"] },
+    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
+      "cwd": { "path": "apps/api" },
+      "command": ["pnpm", "db:seed"] },
+    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
+      "cwd": { "path": "apps/web" },
+      "env": { "API_URL": "{url.api}" },
+      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
+      "endpoint": { "role": "web", "primary": true },
+      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
+    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
+  ]
+}
+```
+
+### Asztali alkalmazás
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Studio",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "components": [
+    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
+    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
+      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
+      "isolate": "home" }
+  ]
+}
+```
+
+### Csak munkapéldány-feladatok
+
+Stack nélküli repóhoz nem kell horgonyszerep.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Web",
+  "repos": { "app": { "repoId": "<id>" } },
+  "components": [
+    { "kind": "task", "id": "setup", "when": ["provision"],
+      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
+  ]
+}
+```
+
+## Lásd még
+
+- [Környezetek beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/kornyezetek/)
+- [Állomások referenciája](/hu-HU/kezikonyv/referencia/allomasok/)
+- [Jogosultságkezelés](/hu-HU/kezikonyv/fogalmak/jogosultsag/)
+- [Korlátok konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/)

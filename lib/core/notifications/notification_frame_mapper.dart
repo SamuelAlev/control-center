@@ -246,6 +246,15 @@ bool _isSelfAuthored(Map<String, dynamic> p, Set<String> viewerLogins) {
   return false;
 }
 
+/// Whether the comment is anchored to a file in the diff.
+bool _isAnchored(Map<String, dynamic> p) =>
+    (p['path'] as String?)?.isNotEmpty ?? false;
+
+/// The pull request a frame is about, as `title (#number)`. Every PR-shaped
+/// frame carries both.
+String _prLabel(Map<String, dynamic> p) =>
+    '${p['pr_title']} (#${p['pr_number']})';
+
 /// A human-readable location for a comment: `path:line` when the comment is
 /// anchored in the diff, else the pull request itself.
 String _commentLocation(Map<String, dynamic> p) {
@@ -475,7 +484,15 @@ AppNotification _prThreadResolved(
   return AppNotification(
     category: NotificationCategory.prThreadActivity,
     title: l10n.notificationPrThreadResolved,
-    body: l10n.notificationPrThreadResolvedBody(_commentLocation(p)),
+    // A thread anchored in the diff names only its file, which says nothing
+    // about which pull request it belongs to; an unanchored one already names
+    // the pull request as its location.
+    body: _isAnchored(p)
+        ? l10n.notificationPrThreadResolvedBodyInPr(
+            _commentLocation(p),
+            _prLabel(p),
+          )
+        : l10n.notificationPrThreadResolvedBody(_commentLocation(p)),
     route: _prDeepLink(
       workspaceId,
       p,

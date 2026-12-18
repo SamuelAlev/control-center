@@ -2,440 +2,99 @@
 title: Konfigurowanie środowisk
 description: Daj każdej przestrzeni i każdemu pull requestowi własny działający stos, z compose, własnym CLI, nadzorowanymi procesami lub aplikacją desktopową.
 slug: pl-PL/podrecznik/poradniki/srodowiska
-sourceHash: 781077ccf815863a5a925c1dc769c4f9272cb446
+sourceHash: b6c6046392a41669e11d50da8d63e89bfa2acde6
 ---
 
 **Środowisko** to działający stos jednej przestrzeni: usługi potrzebne gałęzi, odizolowane od wszystkich innych przestrzeni, widoczne na pasku bocznym i dostępne dla agentów. Mają je także pull requesty, bo PR ma już własną przestrzeń.
 
 Administrator obszaru roboczego raz pisze **definicję**. Członkowie klikają potem **Uruchom** w sekcji **Środowisko** paska bocznego przestrzeni lub PR. Definicje są przechowywane w bazie danych obszaru roboczego, więc gałąź funkcji nigdy nie zmienia tego, co uruchamia Control Center, choć narzędzia nadal wykonują kod tej gałęzi.
 
+Każde pole, rodzaj komponentu i limit znajdziesz w [dokumentacji definicji środowiska](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/).
+
+## Zanim zaczniesz
+
+- Zapisanie definicji wymaga administratora obszaru roboczego. Definicja, która uruchamia cokolwiek na hoście serwera (umieszczenie na hoście, sprawdzenie uruchamiające polecenie albo zadanie `provision` lub `archive`), może zostać zapisana lub zatwierdzona tylko przez [właściciela serwera](/pl-PL/podrecznik/koncepcje/autoryzacja/#właściciel-serwera). Administrator może zapisać taką, która działa w całości w maszynie wirtualnej.
+- Uruchamianie, zatrzymywanie i restartowanie środowiska wymaga dostępu do zapisu do każdego repozytorium w przestrzeni.
+
 ## Tworzenie definicji
 
-1. Otwórz **Ustawienia → Obszar roboczy → Środowiska**. Definicje mogą zmieniać tylko administratorzy obszaru roboczego, a zapisać tę, która działa na hoście serwera, może tylko właściciel serwera (zob. [Kto może zapisać co](#kto-może-zapisać-co)).
+1. Otwórz **Ustawienia → Obszar roboczy → Środowiska** albo kliknij **Skonfiguruj środowisko** w sekcji **Środowisko** przestrzeni, która go nie ma.
 2. Kliknij **Nowa definicja**, a potem **Pusta definicja** lub **Szkic z repozytorium**. Szkic szuka w repozytorium plików compose, `Procfile` i skryptów `package.json`, a wynik sprawdzasz samodzielnie.
-3. Wypełnij formularz lub użyj karty **JSON**. Przykłady na tej stronie to właśnie ten JSON.
-4. Kliknij **Uruchom test**. Uruchomi się jednorazowe środowisko, Control Center poczeka na gotowość i je zniszczy.
+3. Wypełnij formularz albo użyj karty **JSON**. Zwykłe repozytorium compose potrzebuje tyle:
 
-Zapis dokładnie sprawdza definicję. Nieznane pole, wartość niewłaściwego typu lub źle napisana opcja są odrzucane, z podaniem ścieżki i najbliższej poprawnej nazwy, na przykład `repos.app.requird: Unknown field. Did you mean "required"?`. Klucz `$schema` na najwyższym poziomie jest dozwolony.
+   ```jsonc
+   {
+     "contract": 1,
+     "name": "Shop",
+     "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+     "components": [ { "kind": "compose", "id": "stack" } ]
+   }
+   ```
 
-Aby trzymać definicję w repozytorium, użyj **Połącz plik z repozytorium**. Control Center czyta plik tylko z gałęzi domyślnej i uruchamia tylko wersję, która została zatwierdzona: przez administratora obszaru roboczego albo, gdy definicja działa na hoście, przez właściciela serwera. Nowsza wersja pokazuje **Dostępna aktualizacja** i niczego nie zmienia przed zatwierdzeniem.
+   Cała reszta ma wartości domyślne: plik compose jest wykrywany, wszystkie usługi działają, porty są przydzielane, punkty końcowe HTTP są wykrywane, a środowisko dostaje nazwę od gałęzi. W dokumentacji są [przykłady](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/#przykłady) dla narzędzia CLI, monorepo pnpm i aplikacji desktopowej.
+4. Zapisz. Pole, którego edytor nie przyjmie, pojawia się na liście **Popraw to przed zapisaniem** wraz ze ścieżką.
+5. Kliknij **Uruchom test**. Uruchomi się jednorazowe środowisko, Control Center poczeka na gotowość i je zniszczy.
 
-### Kto może zapisać co
+Aby trzymać definicję w repozytorium, użyj **Połącz plik z repozytorium**, przypisz każdą rolę pliku do repozytorium obszaru roboczego w sekcji **Role w tym pliku** i kliknij **Połącz i zatwierdź**. Control Center czyta plik tylko z domyślnej gałęzi i uruchamia wyłącznie zatwierdzoną wersję. Nowsza wersja pokazuje **Dostępna aktualizacja** i nic nie zmienia, dopóki ktoś nie kliknie **Zatwierdź tę wersję**. **Nadpisania obszaru roboczego** zmieniają przypisania ról albo dowolne inne pole dla tego obszaru roboczego; tekst samego pliku jest tam tylko do odczytu.
 
-Definicja środowiska może uruchamiać polecenia na hoście serwera jako użytkownik serwera. To decyzja właściciela serwera, a nie roli w obszarze roboczym:
+### Zatwierdź definicję uruchamianą na serwerze
 
-- Definicja **działa na hoście**, gdy ma umieszczenie na hoście, sprawdzenie uruchamiające polecenie albo zadanie `provision` lub `archive`. Te zadania działają w worktree przestrzeni na hoście, bez względu na umieszczenie.
-- Tylko [właściciel serwera](/pl-PL/podrecznik/koncepcje/autoryzacja/#właściciel-serwera) może zapisać lub zatwierdzić definicję działającą na hoście. Dotyczy to także zatwierdzania nowej wersji połączonego pliku z repozytorium. Administrator obszaru roboczego, który spróbuje, zobaczy: „Tylko właściciel serwera może zapisać lub zatwierdzić środowisko działające na hoście serwera. Administrator obszaru roboczego może użyć takiego, które działa w stanowisku (rig).”
-- Administrator obszaru roboczego może zapisać i zatwierdzić definicję działającą w całości w stanowisku (rig): `"placement": "rig"`, bez polecenia sprawdzającego i bez zadań `provision` ani `archive`.
-- Członkowie uruchamiają, zatrzymują i używają środowisk w obu przypadkach.
-- Definicja działająca na hoście uruchamia się dopiero po tym, jak **obecny** właściciel serwera ją zapisze lub zatwierdzi. Serwer sam zapisuje tę zgodę i sprawdza ją przed każdym startem, sprawdzeniem, zadaniem i synchronizacją głowy pull requesta. Definicja, której obecny właściciel nie zatwierdził, na przykład zapisana przez poprzedniego właściciela, czeka pod swoim wierszem na liście środowisk i w edytorze. Właściciel serwera widzi „Działa na tym serwerze. Zatwierdź je, aby pozwolić na uruchomienie.” z przyciskiem **Zatwierdź**, który zapisuje ją bez zmian; wszyscy inni widzą „Działa na tym serwerze. Właściciel serwera musi je zatwierdzić, zanim będzie można je uruchomić.”
-- Środowisko wstrzymane do tej zgody mówi: „Właściciel serwera nie zatwierdził jeszcze tego środowiska, więc nie może działać na tym serwerze.” Właściciel serwera widzi natomiast: „Nie zatwierdziłeś jeszcze tego środowiska. Działa na tym serwerze, więc uruchomi się, gdy zatwierdzisz jego definicję.” z przyciskiem **Przejrzyj i zatwierdź**, który otwiera definicję.
-- Terminale procesów środowiska oraz terminal, który otwiera się przy uruchamianiu, gdy potrzebna jest Twoja odpowiedź, działają na hoście serwera. Pisanie w nich, zmiana ich rozmiaru albo zamykanie wymaga uprawnienia do zapisu do każdego repozytorium, które udostępnia przestrzeń, czytelnego przez Twoje własne logowanie do forge: tak samo jak uruchomienie środowiska. Nikt inny nie ma dostępu do tych terminali.
+Definicja uruchamiana na hoście czeka, aż obecny właściciel serwera ją zapisze lub zatwierdzi. Do tego czasu członkowie widzą komunikat „Właściciel serwera jeszcze nie zatwierdził tego środowiska, więc nie może działać na tym serwerze”. Jako właściciel serwera widzisz pod jego wierszem komunikat „Działa na tym serwerze. Zatwierdź je, aby pozwolić na start.” wraz z przyciskiem **Zatwierdź**, a przy wstrzymanym środowisku przycisk **Przejrzyj i zatwierdź**.
 
-## Najmniejsza definicja
+Administrator obszaru roboczego, który zapisze taką definicję, zostaje odrzucony komunikatem „Tylko właściciel serwera może zapisać lub zatwierdzić środowisko działające na hoście serwera. Administrator obszaru roboczego może używać takiego, które działa w rigu”.
 
-Prostemu repozytorium z compose wystarczy tyle:
+## Uruchom środowisko i korzystaj z niego
 
-```jsonc
-{
-  "contract": 1,
-  "name": "Shop",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "components": [ { "kind": "compose", "id": "stack" } ]
-}
-```
+1. W przestrzeni albo PR-ze otwórz sekcję **Środowisko** w pasku bocznym i kliknij **Uruchom**. Jeśli definicja ma opcje, wybierz je w formularzu.
+2. Obserwuj, jak komponenty się uruchamiają. Komponent, który wymaga Twojej uwagi, pokazuje **Wymaga działania** (zobacz niżej).
+3. Otwórz endpoint przyciskiem **Otwórz w karcie**, **Kopiuj URL** albo **Otwórz w Browser (VM)**. Adresy wyglądają tak: `http://web--fix-login--shop.localhost:7355` i nie wymagają wpisów w hosts.
+4. Pracuj z komponentem z jego wiersza: **Logi** otwiera jego logi w karcie, **Uruchom ponownie** go restartuje, **Otwórz** otwiera terminal procesu, **Uruchom** wykonuje zadanie, a **Exec** uruchamia polecenie w usłudze.
+5. Kliknij **Zatrzymaj**, gdy skończysz, albo **Zniszcz**, aby usunąć środowisko i jego dane. **Więcej działań środowiska** zawiera też **Odśwież**, **Zresetuj dane** i, dla administratorów, **Edytuj definicję**.
 
-Cała reszta ma wartości domyślne: plik compose jest wykrywany, wszystkie usługi działają, porty są przydzielane, punkty końcowe HTTP są wykrywane, a środowisko dostaje nazwę od gałęzi.
+Bezczynne środowisko zatrzymuje się domyślnie po 4 godzinach. Każdy terminal w przestrzeni dostaje porty i adresy URL środowiska jako zmienne `CC_ENV_*`.
 
-## Rodzaje komponentów
+### Gdy pojawia się „Wymaga działania”
 
-Środowisko to uporządkowana lista komponentów. Każdy czeka na gotowość poprzedniego, chyba że `after` wskazuje inne, a zatrzymywanie przebiega w odwrotnej kolejności. `enabledWhen` uzależnia komponent od opcji lub roli, na przykład `opt.seed`, `!opt.seed` albo `repo.web`. Komponent, którego rola jest opcjonalna i nie występuje w przestrzeni, jest pomijany w ten sam sposób, bez potrzeby `enabledWhen`: nie uruchamia się i nie ma `{port.*}` ani `{url.*}`, więc inny komponent, który je odczytuje, powoduje błąd startu.
+Narzędzie czeka na osobę, a nie jest zepsute:
 
-| Rodzaj | Kto go uruchamia | Zastosowanie |
-| --- | --- | --- |
-| `compose` | Sterownik compose w Control Center | Dowolny plik compose, jeden na środowisko |
-| `cli` | Twoje narzędzie. Control Center wywołuje przypisane czasowniki i czyta JSON | Narzędzie, które samo zarządza cyklem życia, domenami i danymi |
-| `process` | Control Center, w nadzorowanej sesji terminala | Serwery deweloperskie i workery |
-| `task` | Control Center, raz na wyzwalacz | Instalacje, migracje, testy |
-| `app` | Control Center, gdy ktoś kliknie **Uruchom aplikację** | Aplikacja desktopowa |
+- **To trzeba skonfigurować na serwerze**: narzędzie potrzebuje odpowiedzi, na przykład hasła `sudo`. Jeśli definicja na to pozwala, dla osoby, która nacisnęła **Uruchom**, otwiera się karta terminala **Konfiguracja środowiska**; odpowiedz tam, a start się dokończy. W przeciwnym razie kliknij **Uruchom w terminalu**, uruchom polecenie, a potem **Ponów**.
+- **Musisz się zalogować**: uruchom polecenie logowania, które pokazuje narzędzie, a potem **Ponów**.
+- **Wymagany składnik jest niedostępny**: uruchom to, czego brakuje, na przykład Docker, a potem **Ponów**.
 
-Komponenty `task` przyjmują listę `when`:
+Start wywołany przez agenta nigdy nie otwiera terminala; czeka na Ciebie.
 
-| Wyzwalacz | Kiedy działa |
-| --- | --- |
-| `provision` | Przy tworzeniu worktree (zobacz zadania worktree poniżej) |
-| `create` | Raz na środowisko i ponownie po resecie |
-| `start` | Przy każdym uruchomieniu |
-| `change` | Po synchronizacji, gdy zmieniona ścieżka pasuje do `onChange` |
-| `manual` | Na żądanie: **Uruchom**, `cc-env run <id>` lub `environment_run_task` |
-| `archive` | Tuż przed zniszczeniem worktree |
-
-Zadanie, które przy starcie nie ma nic do roboty, pokazuje **Bezczynny** i nie pojawia się na liście kroków wyświetlanej podczas uruchamiania środowiska: zadanie `manual` lub `change` albo zadanie `create`, które już się wykonało.
-
-Polecenie podane jako tablica to argv, więc wartości opcji nigdy nie przechodzą przez powłokę. Ciąg znaków lub `script` z tablicą wierszy działa pod `bash -lc`. Symbole zastępcze, takie jak `{name}`, `{branch}`, `{stateDir}`, `{repo.<role>}`, `{port.<key>}`, `{opt.<key>}` i `{url.<role>}`, są rozwijane tylko w argv. Polecenia powłoki czytają te same wartości ze zmiennych `CC_ENV_*`, na przykład `$CC_ENV_PORT_WEB`. Nieznany symbol zastępczy w komponencie, który bierze udział, zatrzymuje start, zanim cokolwiek zostanie uruchomione.
-
-Każde polecenie i terminal przestrzeni dostają też `CC_ENV_NAME`, `CC_ENV_STATE_DIR`, `CC_ENV_URL`, `CC_SPACE_ID`, `CC_ENV_REPO_<ROLE>`, a w przestrzeniach PR także `CC_PR_NUMBER` i `CC_PR_IS_FORK`. Z komponentem compose dostają również `COMPOSE_PROJECT_NAME` i `COMPOSE_FILE`, dzięki czemu `docker compose exec` w zadaniu trafia do właściwego projektu.
-
-## Role i katalog roboczy
-
-Definicja wiąże **role** z repozytoriami obszaru roboczego, dzięki czemu jeden stos może obejmować kilka repozytoriów:
-
-```jsonc
-"repos": {
-  "api": { "repoId": "<api>", "anchor": true, "required": true },
-  "web": { "repoId": "<web>", "anchor": true },
-  "e2e": { "repoId": "<e2e>", "whenMissing": "useSource" }
-}
-```
-
-- `anchor`: przestrzeń może uruchomić środowisko, jeśli ma co najmniej jedną rolę kotwicy. Gdy pasują dwie definicje, wybiera osoba uruchamiająca.
-- `required`: stos nie zadziała bez tego repozytorium.
-- `whenMissing`: co się dzieje, gdy przestrzeni brakuje roli. `addToSpace` dodaje repozytorium na gałęzi domyślnej i jest wartością domyślną dla ról `required`. `useSource` przekazuje Twój zarejestrowany checkout, który należy traktować jako tylko do odczytu. `skip` pozostawia zmienną nieustawioną i jest domyślne w pozostałych przypadkach.
-- Uruchomienie wymaga uprawnienia `write` do repozytorium kotwicy w przestrzeni i dostępu do odczytu do wszystkich pozostałych powiązanych repozytoriów.
-
-Polecenie działa w pierwszej roli zadeklarowanej w `repos`, a nie w innej roli, którą przypadkiem ma przestrzeń, więc definicja z jednym repozytorium nigdy o tym nie wspomina. Każdy komponent może to zmienić przez `"cwd": { "role": "e2e", "path": "packages/ui" }`. Oba pola są opcjonalne. Jeśli pierwsza rola może brakować w przestrzeni, bo nie jest `required` ani jedyną kotwicą, każdy komponent musi podać swoją rolę.
-
-## Porty i adresy URL
-
-Control Center przydziela porty hosta, zanim cokolwiek się uruchomi, ze wspólnego dla hosta zakresu (domyślnie od 42000 do 49999, w blokach po 32). Port pozostaje taki sam przez całe życie środowiska, a porty compose wiążą się tylko z `127.0.0.1`.
-
-- Portów compose nie trzeba deklarować. Odczytuj je jako `{port.postgres.5432}` lub `CC_ENV_PORT_POSTGRES_5432`.
-- Pozostałe porty deklaruje się tam, gdzie są używane, przez `"port": "web"` lub `"ports": ["web", "hmr"]`, a odczytuje jako `{port.web}`. Proces z portem dostaje też `PORT` i `HOST=127.0.0.1`.
-
-Punkty końcowe HTTP dostają adres URL na routerze serwera, który nasłuchuje na jednym porcie pętli zwrotnej:
-
-```text
-http://<endpoint>--<name>--<project>.localhost:<router port>
-http://web--fix-login--shop.localhost:7355
-```
-
-- `<name>` to gałąź w postaci sluga albo `pr-<n>` w przestrzeni PR. `<project>` to `naming.project`, a w przeciwnym razie nazwa definicji.
-- Nazwy `*.localhost` wskazują pętlę zwrotną, więc nie potrzebują wpisów hosts ani DNS, a nazwa hosta oddziela ciasteczka między środowiskami.
-- Porty compose odpowiadające przez HTTP są wykrywane, a `http` w komponencie zastępuje to przypuszczenie. Proces potrzebuje `"endpoint": { "role": "web", "primary": true }`, co udostępnia też `{url.web}`.
-- W przeglądarce (VM) użyj **Otwórz w Browser (VM)**. `https://web--fix-login--shop.localhost/` prowadzi tam do tej samej trasy.
-- Cała etykieta mieści się w 63 znakach, więc długie nazwy są skracane z użyciem skrótu.
-- Dwa punkty końcowe nie mają wspólnej domeny nadrzędnej. Aplikacja, która potrzebuje jednego ciasteczka dla obu, musi serwować je z jednego punktu końcowego.
-
-Dla adresów URL, które trzeba zarejestrować z wyprzedzeniem, jak przekierowania OAuth, `"naming": { "pool": { "names": "cc{n}", "size": 8 }, "project": "shop" }` daje stały zestaw nazw.
-
-`policy` decyduje, kiedy środowiska działają. `autoCreate` to `off`, `prSpaces` lub `allSpaces`, `idleStopMinutes` domyślnie wynosi 240, `followPrHead` synchronizuje środowisko PR, gdy przesuwa się jego head, a przy `maxRunning` (domyślnie 6) **Uruchom** proponuje zatrzymanie najdawniej używanego środowiska.
-
-## Przykład: aplikacja compose
-
-Aplikacja webowa i Postgres z jednego pliku compose, z ignorowanym przez git plikiem `.env`, migracjami i zadaniem testowym. `seedFiles` kopiuje wskazane pliki z Twojego zarejestrowanego checkoutu do każdego nowego worktree.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Shop",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "shop" },
-  "seedFiles": [".env"],
-  "components": [
-    { "kind": "compose", "id": "stack",
-      "services": ["postgres", "web"],
-      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
-    { "kind": "task", "id": "migrate", "when": ["create", "change"],
-      "onChange": ["db/migrations/**"],
-      "command": "docker compose exec -T web bin/migrate" },
-    { "kind": "task", "id": "test", "when": ["manual"],
-      "command": "docker compose exec -T web bin/test" }
-  ]
-}
-```
-
-`healthchecks` pozwala usłudze bez własnego sprawdzania kondycji wstrzymać kolejny komponent. Bez niego działający kontener liczy się jako gotowy, a migracje mogą wyprzedzić bazę danych, która wciąż się uruchamia.
-
-Każdy start i odświeżenie uruchamia `up` z `--remove-orphans`, więc usługa usunięta z pliku compose zatrzymuje się i zwalnia swój port. Obrazy są budowane przy starcie i odświeżeniu, chyba że komponent ustawia `"build": false`.
-
-## Przykład: własne CLI
-
-Zmyślone narzędzie `acme`, które samo zarządza kontenerami, domenami i TLS. Control Center dostarcza `{name}`, a resztę poznaje ze `status`. Nigdy nie wyprowadza nazw hostów narzędzia i nigdy nie edytuje `/etc/hosts`.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Acme",
-  "repos": {
-    "server": { "repoId": "<server>", "anchor": true, "required": true },
-    "web": { "repoId": "<web>", "anchor": true }
-  },
-  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
-               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
-  "components": [
-    { "kind": "cli", "id": "acme",
-      "verbs": {
-        "create":  ["acme", "env", "create", "{name}",
-                    { "if": "!interactive", "args": ["--json"] },
-                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
-        "start":   ["acme", "env", "start", "{name}"],
-        "stop":    ["acme", "env", "stop", "{name}"],
-        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
-        "reset":   ["acme", "env", "reset-db", "{name}"],
-        "status":  ["acme", "env", "status", "{name}", "--json"],
-        "list":    ["acme", "env", "ls", "--json"],
-        "logs":    ["acme", "env", "logs", "{name}",
-                    { "if": "service", "args": ["{service}"] },
-                    "--tail", "{tail}",
-                    { "if": "follow", "args": ["--follow"] }],
-        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
-      },
-      "interactive": ["create"],
-      "keepsDataOnStop": false,
-      "statusMap": {
-        "state": [
-          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
-          { "when": { "none": "/status/containers", "where": { "state": "running" } },
-            "state": "stopped" },
-          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
-          { "state": "starting" }
-        ],
-        "detail": "phase: {/status/phase}",
-        "warnings": [
-          { "when": { "path": "/status/dnsWorking", "equals": false },
-            "message": "Not resolvable on this host" }
-        ],
-        "endpoints": [
-          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
-          { "role": "db", "hostPort": "/ports/db" }
-        ],
-        "services": "/status/containers/*/service",
-        "list": "/*/slug",
-        "missingErrorCodes": ["env.not-found"]
-      } }
-  ]
-}
-```
-
-- `create`, `status` i `destroy` są wymagane. Control Center wybiera `create` albo `start` na podstawie odczytanego statusu. Każdy czasownik może być `{ "shell": "…" }` zamiast argv.
-- `interactive` wymienia czasowniki spośród `create`, `start` i `reset`, które mogą zapytać w terminalu o to, czego potrzebują. Gdy taki czasownik zakończy się kodem 3 dla osoby, która kliknęła **Uruchom**, Control Center uruchamia ten sam czasownik ponownie w zakładce terminala, a start jest kontynuowany, gdy zakończy się kodem 0. Tam warunek `interactive` jest prawdziwy i ustawione jest `CC_ENV_INTERACTIVE=1`, więc `{ "if": "!interactive", "args": ["--json"] }` zachowuje wyjście maszynowe dla potoku. Start przez agenta lub automatyczny start nigdy nie otwiera terminala: środowisko pokazuje **Wymaga działania** i czeka.
-- Nieudane `destroy` i tak usuwa środowisko, gdy `status` potem zgłasza `missing`, więc środowisko, którego narzędzie już nie ma, zawsze da się usunąć.
-- `list` pozwala Control Center zauważyć środowisko, które narzędzie zgubiło. Jest oznaczane jako zniknięte tylko wtedy, gdy jego nazwy brakuje w `list`, a `status` wtedy zwraca `missing`. Wyjście, którego nie da się odczytać jako listy, nic nie zmienia.
-- `{service}` w `logs` i `exec` musi być jednym słowem, które nie zaczyna się od `-`, i jedną z usług, które narzędzie zgłosiło ostatnio, jeśli w ogóle cokolwiek zgłaszało.
-- `statusMap` czyta własny JSON narzędzia za pomocą wskaźników JSON, gdzie `*` pasuje do każdego elementu. Reguły stanu są uporządkowane i wygrywa pierwsze dopasowanie. Warunek to `path` z `equals` albo `any` lub `none` z `where`.
-- `keepsDataOnStop: false` wyłącza zatrzymywanie przy bezczynności i dodaje do **Zatrzymaj** ostrzeżenie o utracie danych. Ustaw to, gdy zatrzymanie traci dane.
-- `routing.mode: "tool"` łączy nazwy hostów narzędzia z przeglądarką (VM) i agentami. Domena musi kończyć się na `.test`, `.localhost` lub `.internal`, a zgłoszony adres URL spoza niej jest odrzucany.
-
-Twoje własne narzędzie może pominąć `statusMap` i wypisywać kontrakt statusu opisany na końcu tej strony.
-
-## Przykład: monorepo pnpm
-
-Tylko procesy i zadania, bez kontenerów. Aplikacja webowa znajduje API przez `{url.api}`.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Monorepo",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "mono" },
-  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
-  "components": [
-    { "kind": "task", "id": "install", "when": ["provision", "change"],
-      "onChange": ["pnpm-lock.yaml"],
-      "command": ["pnpm", "install", "--frozen-lockfile"] },
-    { "kind": "process", "id": "api", "label": "API", "port": "api",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "dev"],
-      "endpoint": { "role": "api" },
-      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
-      "restartOn": ["pnpm-lock.yaml"] },
-    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "db:seed"] },
-    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
-      "cwd": { "path": "apps/web" },
-      "env": { "API_URL": "{url.api}" },
-      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
-      "endpoint": { "role": "web", "primary": true },
-      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
-    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
-  ]
-}
-```
-
-- Każdy proces to karta terminala, którą możesz otworzyć, czytać i w której możesz pisać, jeśli masz uprawnienie do zapisu do każdego repozytorium w przestrzeni (zob. [Kto może zapisać co](#kto-może-zapisać-co)). Zamknięcie karty go nie zatrzymuje.
-- `ready` przyjmuje `http` (pełny URL), `tcp` (`host:port`) lub `logMatch` (wyrażenie regularne). `restart` to `on-failure` (domyślnie), `always` lub `never`. `restartOn` restartuje proces, gdy pasuje zmieniona ścieżka.
-- `options` stają się formularzem przy **Uruchom**, a `agentDefault` dotyczy uruchomień rozpoczętych przez agenta.
-
-## Przykład: aplikacja desktopowa
-
-Aplikacja desktopowa z krokiem kompilacji. Aplikacja działa tak samo niezależnie od technologii, bo Control Center pracuje na poziomie okien systemu i nie potrzebuje w aplikacji żadnego hooka ani SDK.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Studio",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "components": [
-    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
-    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
-      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
-      "isolate": "home" }
-  ]
-}
-```
-
-Aplikacja nie uruchamia się ze środowiskiem. Ktoś klika **Uruchom aplikację**, a najpierw działa `prepare`. **Przebuduj i uruchom ponownie** ponawia tę parę. `enabledWhen` dotyczy aplikacji i jej zadania `prepare`, a **Uruchom aplikację** jest odrzucane, dopóki którekolwiek z nich jest wyłączone. Aplikacja uznawana jest za działającą, dopóki działa jakikolwiek proces w jej grupie procesów, więc launcher, który uruchamia aplikację i kończy działanie, jest w porządku. Jeśli wszystko zniknie w ciągu około 5 sekund od **Uruchom aplikację**, aplikacja pokazuje się jako błąd z ostatnimi wierszami dziennika. Potem czyste wyjście pokazuje się jako zamknięcie, a awaria pokazuje ostatnie wiersze dziennika, i żadne z nich nie restartuje aplikacji. Restart serwera zamyka aplikację i nigdy jej nie uruchamia ponownie, a zatrzymywanie przy bezczynności nie rusza działającej aplikacji.
-
-### Uprawnienia i ograniczenia aplikacji desktopowych
-
-- W macOS przyznaj raz Control Center uprawnienia **Nagrywanie ekranu** i **Dostępność** w Ustawieniach systemowych. Host serwera potrzebuje sesji graficznej: serwer bez GUI odmawia uruchomienia aplikacji.
-- Uruchamiaj plik binarny bezpośrednio. `open -a` przekazuje aplikację do LaunchServices, a ta opuszcza drzewo procesów śledzone przez Control Center, więc aplikacja pokazuje się jako błąd zaraz po uruchomieniu.
-- Okna pozostają na wyświetlaczu. macOS nie przechwytuje okna poza wszystkimi wyświetlaczami, więc aplikacja używana przez agenta jest widoczna na ekranie serwera. Nie potrzebuje fokusu.
-- `"isolate": "home"` daje aplikacji prywatny katalog domowy przez `HOME`, `XDG_*` i `CFFIXED_USER_HOME`, dzięki czemu kopie z dwóch przestrzeni mogą działać obok siebie. `NSUserDefaults` nie jest izolowane, więc preferencje Cocoa i `shared_preferences` z Fluttera pozostają wspólne dla kopii.
-- `isolate` dotyczy tylko uruchomionego procesu. Launcher narzędzi, taki jak `flutter run`, potrzebuje prawdziwego katalogu domowego, więc łącz `isolate` ze zbudowanym plikiem binarnym. Jeśli aplikacja ma własne ustawienie, jak `--user-data-dir`, wybierz je.
-- Agenci sterują oknem przez `app_use`, które sięga tylko drzewa procesów tego środowiska. Agent widzi okno, nie pulpit. Uruchomienia przez agentów przechodzą przez politykę działań i domyślnie pytają o zgodę, a dane wejściowe agenta zatrzymują się, gdy kontrolę ma człowiek.
-- `"input": "background"` (domyślnie) wysyła zdarzenia do procesu. `"foreground"` aktywuje okno i przejmuje kursor.
-
-## Zadania worktree
-
-Zadania `provision` i `archive` uruchamiają konfigurację i sprzątanie repozytorium razem z jego worktree. Ikona w wierszu repozytorium w **Ustawienia → Obszar roboczy → Repozytoria** otwiera definicję tego repozytorium.
-
-Te zadania podążają za worktree, a nie za środowiskiem, więc działają w przestrzeniach, w których nikt nie klika **Uruchom**:
-
-| | `provision` | `archive` |
-| --- | --- | --- |
-| Działa | Przy tworzeniu worktree roli, w dowolnej przestrzeni | Tuż przed zniszczeniem tego worktree |
-| Po błędzie | Przygotowanie kończy się błędem, a worktree jest niszczony | Zapisywane, nigdy nie blokuje usunięcia |
-| Domyślny limit czasu | 5 minut | 2 minuty |
-| Widzi | `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_*`, `CC_REPO_NAME` | To samo |
-
-Repozytorium bez stosu potrzebuje tylko definicji ze swoimi zadaniami. Nie ma czego uruchamiać, więc rola kotwicy nie jest potrzebna:
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Web",
-  "repos": { "app": { "repoId": "<id>" } },
-  "components": [
-    { "kind": "task", "id": "setup", "when": ["provision"],
-      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
-  ]
-}
-```
-
-- Środowiska jeszcze nie ma, więc te zadania nie mogą używać `{name}`, `{port.*}`, `{url.*}`, `{opt.*}` ani `enabledWhen` i nie dostają `env` z definicji.
-- Tylko jedna definicja może mieć zadania `provision` i `archive` dla repozytorium. Inne mogą je wiązać do wszystkiego innego.
-- `"when": ["provision", "change"]` instaluje też ponownie, gdy zmienia się plik blokady.
-- Zadanie działa dla worktree swojej roli `cwd`, więc definicja z wieloma repozytoriami może konfigurować każde osobno.
-- Uruchomienie testowe ustawia `CC_SCRIPT_TEST=1`. Ponowna próba zaczyna od czystego worktree, więc pisz zadania, które zniosą ponowne wykonanie.
-
-## Agenci
-
-Agenci nigdy nie dostają gniazda Dockera. W przestrzeni z odpowiednią definicją uruchomienie dostaje `cc-env` w swoim `PATH`. Przestrzeń pochodzi z uruchomienia, więc agent może działać tylko na własnym środowisku, a każde polecenie przechodzi przez politykę działań.
-
-```bash
-cc-env status
-cc-env up
-cc-env down
-cc-env reset
-cc-env destroy
-cc-env restart <process>
-cc-env logs <name>
-cc-env exec <service> -- <cmd>
-cc-env run <task> -- <args>
-```
-
-Z komponentem compose shim `docker` pozwala też na `docker compose` z `ps`, `logs`, `exec`, `port`, `restart` i `top`, i tylko wobec własnego projektu compose tego środowiska. Przed czasownikiem nie może być flag, a każdy czasownik przyjmuje krótką listę opcji: `logs` nie może śledzić wyjścia, a `exec` przyjmuje tylko `-T` (albo `--no-tty`). Opcje, które wskazują composeowi inny plik albo projekt (`-f`, `-p`, `--project-directory`, `--env-file`, `--profile`), są odrzucane, gdziekolwiek się pojawią. Wszystko inne kończy się kodem 5 i komunikatem „not available in Control Center agent runs”.
-
-Repozytorium, którego umiejętności wywołują jego własne narzędzie, może to robić dalej. Blok `agentPassthrough` w komponencie `cli` deklaruje, które polecenia mogą uruchamiać agenci. Przechodzą tylko polecenia zadeklarowane w zatwierdzonej definicji, a każde z nich działa na hoście, więc podlega regule **Uruchamiaj polecenia na hoście**, która domyślnie pyta najpierw:
-
-```jsonc
-"agentPassthrough": {
-  "binary": "acme",
-  "allow": [
-    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
-    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
-    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
-      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] },
-    { "argv": ["env", "logs"], "maps": "logs", "positionalName": 2,
-      "denyFlags": ["--follow"] }
-  ]
-}
-```
-
-`maps` wskazuje operację, której polityka obowiązuje. `positionalName` wymusza ten argument na środowisko tej przestrzeni, `nameFilter` filtruje do niego wyjście JSON, a każda wartość `pathFlags` musi wskazywać ścieżkę wewnątrz worktree uruchomienia. Polecenie niepasujące do żadnej reguły kończy się kodem 5.
-
-Te same operacje istnieją jako narzędzia: `environment_status`, `environment_up`, `environment_down`, `environment_reset`, `environment_destroy`, `environment_restart`, `environment_exec`, `environment_logs`, `environment_run_task`, `environment_launch_app` i `environment_stop_app`. Agenci w piaskownicy docierają do swoich portów bezpośrednio, a do nazw hostów swojego środowiska przez proxy uruchomienia, więc poleć im czytać punkty końcowe z `environment_status` zamiast zgadywać adres URL.
-
-## Pull requesty z forków
-
-Kod PR z forka nie jest zaufany, a przy umieszczeniu na hoście działa jako użytkownik systemowy serwera. `policy.forkPrs` decyduje, co się stanie:
-
-| Wartość | Skutek | Domyślnie dla |
-| --- | --- | --- |
-| `rig` | Plik compose działa w VM bez pytania | Definicji tylko z komponentami `compose` i `task` |
-| `approval` | Każde uruchomienie wymaga administratora | Wszystkich innych definicji |
-| `deny` | Odmowa | Żadnych |
-
-- `seedFiles` nigdy nie są kopiowane dla forka, bo zwykle są sekretami. Plik compose, który montuje taki plik, zgłasza brakujący plik z nazwy.
-- Zadania `provision` i `archive` są pomijane, chyba że polityka to `rig`, a wtedy działają w VM.
-- Przy umieszczeniu na hoście `privileged`, przestrzenie nazw hosta, montowanie gniazda Dockera, `devices` i montowania poza worktree przestrzeni są na forku odrzucane. W zaufanych przestrzeniach dają tylko ostrzeżenie.
-
-## Umieszczenie w rigu
-
-`"placement": "rig"` uruchamia komponenty `compose` i `task` w dedykowanej microVM. Definicje z komponentami `process`, `cli` lub `app` się nie kwalifikują. Plik compose działa bez zmian, bez gniazda Dockera hosta i bez poświadczeń operatora, a dostęp do sieci jest ograniczony do rejestrów potrzebnych jego obrazom. Worktree jest montowany na żywo.
-
-- **Goście arm64.** Na Apple Silicon goście działają na arm64, więc obrazy tylko dla amd64 się nie uruchomią.
-- **Prywatne rejestry są odrzucane.** Goście nie mają poświadczeń do rejestrów, więc obraz z rejestru spoza znanych publicznych jest odrzucany przed startem VM. Prywatne repozytorium w publicznym rejestrze kończy się błędem przy pobieraniu przez gościa.
-- **16 GiB pamięci masowej.** Wszystkie obrazy i wolumeny stosu dzielą jeden dysk 16 GiB i nie można go powiększyć.
-- **Pierwszy start jest wolny.** Warstwy obrazów są osobne dla każdej VM, więc pierwszy start pobiera wszystko. Zatrzymany rig zachowuje swój dysk.
-- **Obrazy bazowe muszą być czytelne.** Dockerfile podający obraz bazowy przez zmienną nie da się zaplanować, bo dostęp do sieci jest ustalany przy starcie.
-- **Czas życia.** `policy.rigTtlHours` kończy VM, domyślnie po 24 godzinach.
-
-## Kontrakt statusu dla autorów narzędzi
-
-Komponent `cli` bez `statusMap` oczekuje natywnego kontraktu `cc-env/1`. Czasownik `status` wypisuje ten obiekt na stdout:
-
-```json
-{
-  "state": "ready",
-  "detail": "migrations applied, HTTP 200",
-  "endpoints": [
-    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
-    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
-  ],
-  "services": ["server", "postgres"],
-  "needsRecreate": false,
-  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
-}
-```
-
-- `state` to `ready`, `starting`, `stopped`, `failed` lub `missing`. `missing` prowadzi do `create`, a `stopped` i `failed` prowadzą do `start`. Zgłaszaj `missing` z kodem wyjścia 0: nieudany `status` liczy się jako `failed`.
-- Wymagane jest tylko `state`. Nieznane pola są ignorowane, a wyjście, którego nie da się przetworzyć, pokazuje się jako pogorszone, z surowym tekstem w szczegółach.
-- Adres URL musi być pętlą zwrotną, `*.localhost` lub leżeć pod `routing.domain`, inaczej jest odrzucany.
-- `needsRecreate: true` pokazuje **Utwórz ponownie**, co usuwa dane. Control Center nigdy nie działa na tej podstawie samodzielnie.
-- Czasownik `list` wypisuje tablicę JSON nazw lub obiektów z `name`.
-
-Kody wyjścia dotyczą wszystkich czasowników:
-
-| Kod | Znaczenie |
-| --- | --- |
-| 0 | OK |
-| 3 | Potrzebna odpowiedź w terminalu, na przykład hasło `sudo`. Czasownik wymieniony w `interactive` uruchamia się ponownie w zakładce terminala dla osoby, która kliknęła **Uruchom**. W przeciwnym razie **Uruchom w terminalu** otwiera terminal przestrzeni z wpisanym, ale nieuruchomionym poleceniem `command` narzędzia, a potem **Ponów** próbuje ponownie. Control Center nigdy nie uruchamia `sudo` i nigdy nie odpowiada na monit |
-| 4 | Wymagane logowanie. Polecenie `command` narzędzia wyjaśnia, jak |
-| 5 | Niedostępne jest to, od czego zależy, na przykład nie działa środowisko uruchomieniowe kontenerów |
-| Inny | Błąd |
-
-Kody 3, 4 i 5 nie są błędami. Środowisko pokazuje **Wymaga działania** i czeka, a następny start podejmuje pracę tam, gdzie poprzedni się zatrzymał. Zadanie, które kończy się jednym z tych kodów, oznacza to samo.
-
-Postęp trafia na stderr jako JSON rozdzielany wierszami:
-
-```json
-{"type":"step","id":"images","label":"Pull images","state":"running"}
-{"type":"log","stream":"stdout","line":"postgres Pulled"}
-{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
-{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
-{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
-```
-
-Gdy środowisko się uruchamia, panel wypisuje komponenty, przez które przechodzi start, a każdy ma wskaźnik obrotu, znacznik lub krzyżyk. Wiersz `step` mówi, co narzędzie robi w tej chwili, a jego `label` pojawia się pod wierszem narzędzia; kroki nigdy nie dodają wierszy. Pole `state` kroku ma wartość `pending`, `running`, `done` lub `failed`, a krok bez `state` jest w toku. Krok, który zgłasza się ponownie pod tym samym `id` (ciągiem znaków lub liczbą, albo tą samą `label`, gdy go nie ma), zastępuje to, co zgłaszał wcześniej, więc narzędzie z jednym wskaźnikiem może zachować jedno `id` i zmieniać `label`. Bez identyfikatorów kroki następują po sobie: nowy kończy poprzedni. Gdy polecenie się zakończy, krok, który wciąż trwa, kończy się tak, jak zakończyło się polecenie.
-
-Wiersz `log` zawiera jedną linię wyjścia, którą narzędzie opakowało w JSON, i czyta się go jak zwykłe wyjście. Wiersz `note` trafia do wyjścia uruchomienia, a wiersz z `"level": "warn"` zostaje też w środowisku jako ostrzeżenie. Ostatni wiersz typu `error` staje się błędem strukturalnym, a `command` można skopiować, a ostatnie 12 wierszy wyjścia pokazuje się pod jego `message`. Bez niego Control Center pokazuje ostatnie 20 wierszy stderr. Wszystko, co nie jest JSON-em, to zwykły dziennik.
-
-## Powiązane
+## Uruchamiaj skrypty konfiguracji repozytorium
+
+Aby uruchamiać konfigurację i sprzątanie przy każdym worktree repozytorium, nawet w przestrzeniach, w których nikt nie uruchamia środowiska, dodaj `task` z `"when": ["provision"]` albo `["archive"]`. Definicja zawierająca wyłącznie takie zadania nie potrzebuje roli kotwicy. Zadanie `provision`, które się nie powiedzie, przerywa konfigurację przestrzeni. Zobacz [zadania worktree](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/#wyzwalacze-zadań).
+
+## Pozwól agentom z niego korzystać
+
+Agenci w przestrzeni mogą sprawdzać, uruchamiać i zatrzymywać jej środowisko, czytać logi i uruchamiać zadania przez `cc-env` albo narzędzia `environment_*`. Działają tylko na środowisku swojej przestrzeni i nigdy nie dostają gniazda Dockera. Polecenia uruchamiane na hoście podlegają regule **Uruchamiaj polecenia na hoście** w [zabezpieczeniach](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/), która domyślnie pyta najpierw. Powiedz agentom, aby odczytywali endpointy z `environment_status`, zamiast zgadywać adres URL.
+
+## Uruchamiaj pull requesty z forków
+
+Kod forka jest niezaufany. Domyślnie definicja zawierająca tylko komponenty `compose` i `task` uruchamia stos forka w mikromaszynie wirtualnej bez pytania, a każda inna definicja wymaga administratora przy każdym starcie. Ustaw `policy.forkPrs`, aby to zmienić, albo na `deny`, aby odrzucać forki. [Pull requesty z forków](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/#pull-requesty-z-forków) wymieniają, co zmienia się dla forka.
+
+## Uruchom stos w maszynie wirtualnej
+
+Ustaw `"placement": "rig"` (**Placement → In a VM** w formularzu), aby uruchamiać definicję zawierającą wyłącznie komponenty `compose` i `task` w dedykowanej mikromaszynie wirtualnej dla każdej przestrzeni, bez gniazda Dockera hosta. Gośćmi są maszyny arm64 na Apple Silicon, a obrazy muszą pochodzić z publicznego rejestru. Zobacz [Umieszczenie w rigu](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/#umieszczenie-w-rigu).
+
+## Uruchom aplikację desktopową
+
+1. Dodaj komponent `app`, którego `command` to zbudowany plik binarny. Uruchom go bezpośrednio: przy `open -a` aplikacja pokazuje się jako błędna zaraz po starcie.
+2. Na serwerze macOS przyznaj raz Control Center uprawnienia **Nagrywanie ekranu** i **Dostępność** w Ustawieniach systemowych. Serwer potrzebuje sesji graficznej; aplikacje desktopowe nie działają w systemie Windows.
+3. Kliknij **Uruchom aplikację** w wierszu aplikacji. **Przebuduj i uruchom ponownie** uruchamia jej zadanie `prepare` i aplikację od nowa.
+
+Agenci sterują oknami aplikacji przez `app_use`, które sięga tylko do procesów tego środowiska. Uruchomienia aplikacji przez agenta domyślnie pytają najpierw, a wejście agenta zatrzymuje się, gdy kontrolę ma osoba.
+
+## Powiązane poradniki
 
 - [Używaj przestrzeni](/pl-PL/podrecznik/poradniki/przestrzenie/)
 - [Przekieruj porty z terminala](/pl-PL/podrecznik/poradniki/porty-vm/)
 - [Daj agentowi maszynę do testów](/pl-PL/podrecznik/poradniki/uzywanie-rigow/)
 - [Skonfiguruj guardraile](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/)
+
+## Powiązane koncepcje
+
+- [Autoryzacja](/pl-PL/podrecznik/koncepcje/autoryzacja/): kto może zapisywać, zatwierdzać i uruchamiać
+- [Rigi i obudowy](/pl-PL/podrecznik/koncepcje/rigi/)

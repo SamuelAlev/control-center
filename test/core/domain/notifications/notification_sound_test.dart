@@ -21,10 +21,10 @@ void main() {
       expect(NotificationSound.chime.group, equals('Standard'));
     });
 
-    test('pop has correct properties', () {
-      expect(NotificationSound.pop.name, equals('pop'));
-      expect(NotificationSound.pop.assetPath, isNotNull);
-      expect(NotificationSound.pop.group, equals('Standard'));
+    test('softPing has correct properties', () {
+      expect(NotificationSound.softPing.name, equals('soft-ping'));
+      expect(NotificationSound.softPing.assetPath, isNotNull);
+      expect(NotificationSound.softPing.group, equals('Standard'));
     });
 
     test('ding has correct properties', () {
@@ -33,22 +33,28 @@ void main() {
       expect(NotificationSound.ding.group, equals('Standard'));
     });
 
-    test('whoosh has correct properties', () {
-      expect(NotificationSound.whoosh.name, equals('whoosh'));
-      expect(NotificationSound.whoosh.assetPath, isNotNull);
-      expect(NotificationSound.whoosh.group, equals('Standard'));
+    test('bell has correct properties', () {
+      expect(NotificationSound.bell.name, equals('bell'));
+      expect(NotificationSound.bell.assetPath, isNotNull);
+      expect(NotificationSound.bell.group, equals('Standard'));
     });
 
-    test('migrosSoft has correct properties', () {
-      expect(NotificationSound.migrosSoft.name, equals('migros-soft'));
-      expect(NotificationSound.migrosSoft.assetPath, isNotNull);
-      expect(NotificationSound.migrosSoft.group, equals('Schwiizer Tönli'));
+    test('deskBell has correct properties', () {
+      expect(NotificationSound.deskBell.name, equals('desk-bell'));
+      expect(NotificationSound.deskBell.assetPath, isNotNull);
+      expect(NotificationSound.deskBell.group, equals('Standard'));
     });
 
-    test('migrosHard has correct properties', () {
-      expect(NotificationSound.migrosHard.name, equals('migros-hard'));
-      expect(NotificationSound.migrosHard.assetPath, isNotNull);
-      expect(NotificationSound.migrosHard.group, equals('Schwiizer Tönli'));
+    test('messageLanded has correct properties', () {
+      expect(NotificationSound.messageLanded.name, equals('message-landed'));
+      expect(NotificationSound.messageLanded.assetPath, isNotNull);
+      expect(NotificationSound.messageLanded.group, equals('Standard'));
+    });
+
+    test('migros has correct properties', () {
+      expect(NotificationSound.migros.name, equals('migros'));
+      expect(NotificationSound.migros.assetPath, isNotNull);
+      expect(NotificationSound.migros.group, equals('Schwiizer Tönli'));
     });
 
     test('sbb has correct properties', () {
@@ -94,30 +100,31 @@ void main() {
   });
 
   group('forGroup', () {
-    test('returns 6 Standard sounds', () {
+    test('returns 8 Standard sounds', () {
       final sounds = NotificationSound.forGroup('Standard');
-      expect(sounds.length, equals(6));
+      expect(sounds.length, equals(8));
       expect(
         sounds,
         containsAll([
           NotificationSound.none,
           NotificationSound.ping,
           NotificationSound.chime,
-          NotificationSound.pop,
+          NotificationSound.softPing,
           NotificationSound.ding,
-          NotificationSound.whoosh,
+          NotificationSound.bell,
+          NotificationSound.deskBell,
+          NotificationSound.messageLanded,
         ]),
       );
     });
 
-    test('returns 6 Schwiizer Tönli sounds', () {
+    test('returns 5 Schwiizer Tönli sounds', () {
       final sounds = NotificationSound.forGroup('Schwiizer Tönli');
-      expect(sounds.length, equals(6));
+      expect(sounds.length, equals(5));
       expect(
         sounds,
         containsAll([
-          NotificationSound.migrosSoft,
-          NotificationSound.migrosHard,
+          NotificationSound.migros,
           NotificationSound.sbb,
           NotificationSound.cff,
           NotificationSound.ffs,
@@ -154,10 +161,28 @@ void main() {
       );
     });
 
-    test('returns correct sound for "migros-soft"', () {
+    test('returns correct sound for "migros"', () {
       expect(
-        NotificationSound.fromName('migros-soft'),
-        equals(NotificationSound.migrosSoft),
+        NotificationSound.fromName('migros'),
+        equals(NotificationSound.migros),
+      );
+    });
+
+    test('returns correct sound for "desk-bell"', () {
+      expect(
+        NotificationSound.fromName('desk-bell'),
+        equals(NotificationSound.deskBell),
+      );
+    });
+
+    test('returns ping for a removed sound', () {
+      expect(
+        NotificationSound.fromName('whoosh'),
+        equals(NotificationSound.ping),
+      );
+      expect(
+        NotificationSound.fromName('migros-hard'),
+        equals(NotificationSound.ping),
       );
     });
 

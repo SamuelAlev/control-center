@@ -2,17 +2,12 @@
 title: Sao lưu, xuất và nhập
 description: Bố cục ảnh chụp, manifest, mọi thao tác sao lưu và tuyến truyền tải, cùng chính xác những tệp mà một bản sao lưu có và không chứa.
 slug: vi-VN/so-tay/tham-chieu/sao-luu
-sourceHash: d1feb53a97cf4654b956750e92bccb29d16af069
+sourceHash: 3223bad3acabbbe768eb900725d88161e553d788
 ---
 
-Mọi thứ Control Center có thể sao chép, chuyển giao hoặc nhận, cùng hình dạng chính
-xác của từng tạo tác. Để thực sự tạo một bản sao lưu, xem
-[Sao lưu và khôi phục](/vi-VN/so-tay/huong-dan-thuc-hanh/sao-luu-va-khoi-phuc/); còn vì sao việc lưu trữ
-bền vững lại được tách theo cách này, xem [Không gian làm việc và cô lập](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/).
+Mọi thứ Control Center có thể sao chép, chuyển giao hoặc tiếp nhận, và hình dạng chính xác của từng tạo tác. Về các tác vụ, xem [Sao lưu và khôi phục](/vi-VN/so-tay/huong-dan-thuc-hanh/sao-luu-va-khoi-phuc/).
 
 ## Tạo tác
-
-Có ba tạo tác sao chép cơ sở dữ liệu, với phạm vi và chính sách xóa khác nhau.
 
 | Tạo tác                 | Được ghi bởi                 | Hình dạng                             | Bao gồm                       |
 | ----------------------- | ---------------------------- | ------------------------------------- | ----------------------------- |
@@ -20,15 +15,7 @@ Có ba tạo tác sao chép cơ sở dữ liệu, với phạm vi và chính sá
 | **Bản sao lưu không gian làm việc** | quy trình `Workspace backup` | Thư mục có dấu thời gian chứa một tệp `.db` | Cơ sở dữ liệu của một không gian làm việc |
 | **Bản xuất không gian làm việc** | `workspace.export`  | Một **tệp** `.db` duy nhất            | Cơ sở dữ liệu của một không gian làm việc |
 
-Tất cả đều được ghi bằng `VACUUM INTO` của SQLite, an toàn với một cơ sở dữ liệu WAL
-đang chạy: nó mở một giao dịch đọc, tạo ra một bản sao đã chống phân mảnh và nhất quán
-về giao dịch, và không bao giờ đòi hỏi phải dừng máy chủ.
-
-Những tệp này và các bản sao đã tải xuống **không được mã hóa khi lưu trữ** bởi
-Control Center. Việc truyền đã mã hóa đầu-cuối bảo vệ các byte trên đường truyền
-giữa một máy khách đã ghép nối và `cc_server` của nó, trên cả kết nối trực tiếp lẫn
-qua relay môi giới. Hãy bảo vệ lưu trữ cục bộ và bản sao ngoài máy riêng biệt; máy
-chủ và bất kỳ người nhận được cấp quyền nào cũng có thể đọc các tệp cơ sở dữ liệu.
+Tất cả đều được ghi bằng `VACUUM INTO` của SQLite, một bản sao nhất quán của cơ sở dữ liệu đang hoạt động, nên máy chủ không bao giờ dừng. Không cái nào được mã hóa khi lưu trữ; chỉ việc truyền giữa một máy khách đã ghép cặp và máy chủ mới được mã hóa.
 
 ## Bố cục ảnh chụp
 
@@ -39,28 +26,13 @@ chủ và bất kỳ người nhận được cấp quyền nào cũng có thể
   <workspaceId>/workspace.db      one directory per workspace
 ```
 
-Bố cục phản chiếu chính xác thư mục dữ liệu đang chạy, và đó là điều khiến việc khôi
-phục một bản cài đặt trở thành sao chép ngược lại chứ không phải một phép dịch. Tên thư
-mục là dấu thời gian UTC với `:` và `.` được thay bằng `-`, nên nó an toàn với hệ thống
-tệp trên Windows và sắp xếp theo trình tự thời gian như một chuỗi thuần.
+Bố cục phản chiếu thư mục dữ liệu đang chạy, nên khôi phục một bản cài đặt chỉ là sao chép ngược lại. Tên thư mục là dấu thời gian UTC với `:` và `.` được thay bằng `-`.
 
-Các bản sao lưu không gian làm việc theo lịch nằm riêng tại
-`<dataDir>/backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`.
-Mỗi bản có một `manifest.json` chỉ mô tả riêng tệp đó và không có `global.db`; chúng không phải ảnh chụp bản cài đặt. Khi khôi phục, cơ sở dữ liệu bị thay thế được giữ ở cùng vị trí, dưới tên `<timestamp>-pre-restore`.
-Bước lưu trữ của quy trình hằng tuần chỉ xóa các bản sao lưu của chính không gian
-làm việc đó cũ hơn tuổi đã cấu hình (mặc định 30 ngày); các ảnh chụp bản cài đặt
-do người dùng tạo thủ công không bao giờ bị bước đó xoay vòng. `server.listBackups`
-chỉ liệt kê ảnh chụp bản cài đặt, kể cả những ảnh chưa xác minh; `workspace.listBackups`
-liệt kê các bản sao lưu theo lịch của một không gian làm việc.
-
-Xóa một không gian làm việc vẫn để nguyên thư mục này. Lịch của không gian làm việc dừng
-cùng với nó, nên không còn gì xoay vòng các bản sao lưu đó nữa, và chúng ở lại cho đến khi
-chủ sở hữu bản cài đặt xóa chúng. `server.listOrphanedBackups` báo cáo chúng.
-
+Các bản sao lưu không gian làm việc theo lịch nằm riêng tại `<dataDir>/backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`. Mỗi bản có một `manifest.json` chỉ dành cho tệp đó và không có `global.db`. Khi khôi phục, cơ sở dữ liệu mà nó thay thế được giữ lại ở cùng vị trí, dưới tên `<timestamp>-pre-restore`. Bước lưu giữ của quy trình hằng tuần chỉ xóa các bản sao lưu của chính không gian làm việc đó cũ hơn tuổi đã cấu hình (mặc định 30 ngày), và một thư mục ở đó không có manifest sẽ bị xóa khi đã cũ một giờ. Xóa một không gian làm việc sẽ dừng lịch của nó, nên các bản sao lưu của nó được giữ lại cho đến khi chủ sở hữu bản cài đặt xóa chúng.
 
 ### `manifest.json`
 
-| Trường                     | Kiểu            | Ý nghĩa                                                            |
+| Trường | Kiểu | Ý nghĩa |
 | -------------------------- | --------------- | ------------------------------------------------------------------- |
 | `format`                  | số nguyên       | Định dạng manifest. Hiện tại là `2`                       |
 | `created_at`               | ISO-8601 UTC    | Thời điểm ảnh chụp được thực hiện                                    |
@@ -82,17 +54,11 @@ chủ sở hữu bản cài đặt xóa chúng. `server.listOrphanedBackups` bá
 | `user_version` | số nguyên | Phiên bản lược đồ của bản sao |
 | `application_id` | số nguyên | `application_id` của SQLite trên bản sao |
 
-Một không gian làm việc bị bỏ qua khi nó đã được đăng ký nhưng chưa từng được ghi vào (`no_file`), khi cơ sở dữ liệu của nó không vượt qua kiểm tra toàn vẹn (`damaged`; bản sao hỏng không bao giờ được tạo), hoặc khi bản sao của nó hoặc việc kiểm tra bản sao đó thất bại (`failed`). Dù theo cách nào, ảnh chụp vẫn hoàn tất và manifest ghi rõ những gì còn thiếu. Manifest được ghi cuối cùng.
+Một không gian làm việc bị bỏ qua khi đã được đăng ký nhưng chưa từng được ghi (`no_file`), khi cơ sở dữ liệu của nó không vượt qua kiểm tra toàn vẹn (`damaged`; bản sao hỏng không bao giờ được tạo), hoặc khi bản sao của nó hoặc việc kiểm tra bản sao đó thất bại (`failed`). Manifest được ghi sau cùng.
 
 ### Tính đầy đủ
 
-`server.listBackups` báo cáo một cờ `complete` cho mỗi ảnh chụp. Cờ này là false khi manifest vắng mặt, không phân tích được hoặc thuộc định dạng khác, khi một tệp mà nó nêu tên bị thiếu hoặc có kích thước khác, hoặc khi một bản sao không vượt qua kiểm tra của nó. Ứng dụng hiển thị ảnh chụp như vậy là **Chưa xác minh**. Các ảnh chụp được tạo trước định dạng `2` nằm ở trạng thái này.
-
-Một ảnh chụp chưa xác minh vẫn được liệt kê, bởi vì một ảnh chụp mà người vận hành không
-thấy là một ảnh chụp họ tin rằng mình đang có. Khi manifest không đọc được, danh sách lùi
-về chính bố cục thư mục và báo cáo bất kỳ tệp `<workspaceId>/workspace.db` nào nó tìm
-thấy — những tệp đó vẫn có thể được nhận riêng lẻ qua `workspace.import` dù toàn bộ ảnh
-chụp không thể khôi phục một bản cài đặt.
+`server.listBackups` báo cáo cờ `complete` cho mỗi ảnh chụp. Cờ này là false khi manifest không có, không phân tích được hoặc thuộc định dạng khác, khi một tệp mà nó nêu tên bị thiếu hoặc có kích thước khác, hoặc khi một bản sao không vượt qua kiểm tra của nó. Ứng dụng hiển thị ảnh chụp như vậy là **Chưa xác minh**. Các ảnh chụp được tạo trước định dạng `2` ở trạng thái này. Ảnh chụp chưa xác minh vẫn được liệt kê; khi manifest của nó không đọc được, danh sách báo cáo các tệp `<workspaceId>/workspace.db` mà nó tìm thấy, và mỗi tệp vẫn có thể khôi phục qua `workspace.import`.
 
 Một ảnh chụp hoặc sao lưu theo lịch được liệt kê mang `pinned_reason: "last_good_copy"` trong khi nó giữ bản sao đã xác minh mới nhất của một không gian làm việc có cơ sở dữ liệu trực tiếp bị hỏng. Bước lưu trữ sẽ bỏ qua nó cho đến khi không gian làm việc đó được khôi phục.
 
@@ -102,10 +68,11 @@ Cả hai tạo tác đều **chỉ là cơ sở dữ liệu**. Một thư mục 
 hơn cơ sở dữ liệu của nó, và không phần nào khác đi kèm:
 
 | Đường dẫn                           | Có trong ảnh chụp? | Có trong bản xuất không gian làm việc? |
-| ----------------------------------- | ------------------ | -------------------------------------- |
+| ----------------------------------- | -------------- | ---------------------- |
 | `global.db`                         | Có                 | Không                                  |
 | `<workspaceId>/workspace.db`        | Có                 | Có (nó *chính là* tệp đó)              |
 | `<workspaceId>/code_index.db` | Không | Không |
+| `<workspaceId>/cache.db`            | Không             | Không                     |
 | `<workspaceId>/blobs/`              | Không              | Không                                  |
 | `<workspaceId>/skills/`             | Không              | Không                                  |
 | `<workspaceId>/agents/`             | Không              | Không                                  |
@@ -118,26 +85,16 @@ hơn cơ sở dữ liệu của nó, và không phần nào khác đi kèm:
 | `rigs/`                             | Không              | Không                                  |
 | `_agent_hooks/`                     | Không              | Không                                  |
 
-Một phần trong đó có thể bỏ đi — `spaces/` chứa các worktree copy-on-write được cấp phát lại từ các kho lưu trữ, `pr_clones/` là một bộ nhớ đệm, `code_index.db` được dựng lại, `models/` tải lại được, `rigs/` là trạng thái máy. Một phần thì không: `blobs/` chứa ảnh được dán mà các hàng trong cơ sở dữ liệu trỏ tới, `skills/` và `agents/` chứa các tệp mà agent chạy cùng, và `secrets.json` chứa mọi khóa ghép nối, thông tin xác thực nhà cung cấp và cài đặt SSO trên bản cài đặt. Xem [Sao lưu và khôi phục](/vi-VN/so-tay/huong-dan-thuc-hanh/sao-luu-va-khoi-phuc/#sao-chép-bản-sao-lưu-ra-khỏi-máy) để bao quát phần còn lại.
-:::note[Bí mật không nằm trong cơ sở dữ liệu]
-`workspace.db` là toàn bộ không gian làm việc: các cuộc hội thoại, nhật ký lượt chạy, liên kết kho mã, định nghĩa môi trường và thành viên. Token webhook pipeline và bí mật webhook đồng bộ ticket nằm trong `secrets.json`: cơ sở dữ liệu giữ một tham chiếu tới từng cái, còn chỉ mục tuyến đường giữ một hash có khóa của mỗi token. Vì vậy, một không gian làm việc được khôi phục trên một bản cài đặt khác sẽ không nhận webhook nào cho đến khi các trigger của nó được lưu lại ở đó. Đăng nhập nhà cung cấp, khóa thiết bị và bí mật người dùng nằm trong `global.db` và `secrets.json`.
-:::
+Có thể bỏ đi: `spaces/` (cây làm việc copy-on-write, được cấp lại từ các repo), `pr_clones/`, `code_index.db` và `cache.db` (được dựng lại), `models/` (được tải lại) và `rigs/` (trạng thái máy). Không thể bỏ đi: `blobs/` (ảnh đã dán mà cơ sở dữ liệu trỏ tới), `skills/` và `agents/` (các tệp mà agent chạy cùng), `chat_credentials/` (token bot chat) và `secrets.json` (mọi khóa ghép cặp, thông tin xác thực nhà cung cấp, bí mật webhook và cài đặt SSO trên bản cài đặt). Xem [Sao chép bản sao lưu ra khỏi máy](/vi-VN/so-tay/huong-dan-thuc-hanh/sao-luu-va-khoi-phuc/#sao-chép-bản-sao-lưu-ra-khỏi-máy).
 
-:::note[Token chat chủ đích ở lại phía sau]
-`chat_credentials/` nằm cạnh cơ sở dữ liệu thay vì bên trong nó là lý do một không gian
-làm việc được giao cho người khác không mang theo token bot đang hoạt động. Xem
-[tham chiếu cầu chat](/vi-VN/so-tay/tham-chieu/cau-chat/).
-:::
+`workspace.db` là toàn bộ không gian làm việc: hội thoại, nhật ký lượt chạy, liên kết repo, định nghĩa môi trường và thành viên. Nó không chứa bí mật nào, nên một không gian làm việc được khôi phục trên một bản cài đặt khác sẽ không nhận webhook nào cho đến khi các trigger của nó được lưu lại ở đó.
 
 ## Các thao tác
 
-Các RPC sao lưu của bản cài đặt và thao tác xuất/nhập không gian làm việc chỉ dành cho
-`fullClient`: một điện thoại đã ghép nối không thể kích hoạt chúng. Tất cả đều vắng mặt
-hoàn toàn — không phải bị từ chối, mà thiếu hụt về mặt cấu trúc — trên một máy chủ không
-nối cổng sao lưu, chẳng hạn máy chủ demo.
+Mọi thao tác đều cần một máy khách đầy đủ (desktop hoặc web); một điện thoại đã ghép cặp không thể gọi chúng. Máy chủ demo không có thao tác nào trong số này.
 
 | Thao tác             | Loại   | Phạm vi       | Vai trò tối thiểu | Đối số        | Trả về                        |
-| -------------------- | ------ | ------------- | ----------------- | ------------- | ----------------------------- |
+| -------------------- | ------ | --------- | ------------ | ------------- | ----------------------------- |
 | `server.backupNow`   | thay đổi | Bản cài đặt | **chủ sở hữu** bản cài đặt | không có | `{ok, path}`           |
 | `server.listBackups` | đọc    | Bản cài đặt   | **chủ sở hữu** bản cài đặt | không có | `{backups: [...]}`   |
 | `server.deleteBackup` | thay đổi | Bản cài đặt | **chủ sở hữu** bản cài đặt | `name` | `{ok}`                |
@@ -151,36 +108,13 @@ nối cổng sao lưu, chẳng hạn máy chủ demo.
 | `workspace.importHolds.resolve` | thay đổi | Không gian làm việc | `owner`, và chủ sở hữu bản cài đặt | `hold_id`, `accept` | `{ok, applied}` |
 | `workspace.delete`   | thay đổi | Bản cài đặt* | `owner`      | `id`          | hàng sổ đăng ký được đánh dấu đã xóa |
 
-* `workspace.delete` không thuộc phạm vi nào vì hàng mà nó đánh dấu nằm trong sổ đăng ký
-toàn cục; trình xử lý của nó kiểm tra tư cách thành viên của bên gọi trong không gian làm
-việc được nêu tên và yêu cầu `owner`.
+\* `workspace.delete` nêu tên không gian làm việc trong `id` và yêu cầu `owner` của nó.
 
-`path` trong mọi phản hồi là một đường dẫn trên **máy chủ**.
+**Chủ sở hữu bản cài đặt** là [chủ sở hữu máy chủ](/vi-VN/so-tay/khai-niem/uy-quyen/#chủ-sở-hữu-máy-chủ). Khôi phục cần cả chủ sở hữu máy chủ lẫn `owner` của không gian làm việc; bất kỳ ai khác, và mọi người gọi trên một host không có chủ sở hữu được ghi nhận, đều bị từ chối với `server_owner_required`. `path` trong mọi phản hồi là một đường dẫn trên **máy chủ host**.
 
-`server.listOrphanedBackups` trả về một mục cho mỗi không gian làm việc không còn hoạt
-động: `workspace_id`, `workspace_name` khi sổ đăng ký vẫn biết tên đó, và `backups`. Một
-không gian làm việc đã xóa không thể qua kiểm tra vai trò không gian làm việc nữa, nên các
-bản sao lưu của nó thuộc về chủ sở hữu bản cài đặt. `server.deleteOrphanedBackup` từ chối
-một không gian làm việc đang hoạt động, vì các bản sao lưu của nó vẫn nằm sau
-`workspace.deleteBackup` và các vai trò riêng của không gian làm việc đó. Cả hai thao tác
-xóa chỉ chấp nhận tên một thư mục dấu thời gian có trong danh sách, không chấp nhận đường
-dẫn.
+`server.listOrphanedBackups` trả về một mục cho mỗi không gian làm việc không còn hoạt động: `workspace_id`, `workspace_name` khi sổ đăng ký vẫn biết tên đó, và `backups`. `server.deleteOrphanedBackup` từ chối một không gian làm việc đang hoạt động. Mọi thao tác xóa chỉ chấp nhận tên thư mục dấu thời gian có trong danh sách, không chấp nhận đường dẫn.
 
 `workspace.importHolds.list` trả về những gì một lần nhập đã giữ lại. Mỗi lần giữ có một `id`, một `kind` (`action_policy`, `sandbox_exec_grant`, `repo_grant`, `membership_role` hoặc `invite`), `payload` mà nó sẽ đưa trở lại, `imported_at` và `source_install_id`. `workspace.importHolds.resolve` với `accept: true` cấp lại quyền đó, còn với `false` thì loại bỏ nó. `applied` là false khi người hoặc thứ mà quyền đó dành cho không còn ở trong không gian làm việc.
-
-:::note[Ảnh chụp toàn bộ bản cài đặt đều yêu cầu chủ sở hữu ở cả hai làn]
-`server.backupNow`, `server.listBackups` và `server.deleteBackup` yêu cầu **chủ sở hữu**
-bản cài đặt (`ServerAuthority.serverOwner`), cùng cổng như `GET /backup/snapshot`. Một
-ảnh chụp nắm mọi cơ sở dữ liệu của không gian làm việc, nên chỉ là quản trị viên của một
-không gian làm việc thì chưa đủ để quản lý những cái khác. Thao tác xóa chỉ chấp nhận tên
-thư mục dấu thời gian có trong danh sách, không phải một đường dẫn máy chủ tùy ý, và xóa
-toàn bộ ảnh chụp (kể cả ảnh chụp chưa xác minh). Xuất/nhập theo từng không gian làm việc
-vẫn ở mức quản trị viên không gian làm việc.
-:::
-
-:::note[Việc khôi phục thuộc về chủ sở hữu bản cài đặt]
-`workspace.import` và `POST /backup/restore` khiến máy chủ tiếp nhận một tệp cơ sở dữ liệu mà các hàng của nó được xem là của chính máy chủ: liên kết kho mã và người đã tạo ra chúng, định nghĩa môi trường chạy trên máy chủ, đường dẫn worktree và nhật ký. Vì vậy cả hai đều cần chủ sở hữu bản cài đặt (`ServerAuthority.serverOwner`), người cũng phải là chủ sở hữu của không gian làm việc đó. Ai khác, và mọi bên gọi trên một máy không có chủ sở hữu được ghi nhận, đều bị từ chối với `server_owner_required`. Không trigger, view, cột hay ràng buộc nào mà tệp mang theo được tiếp nhận.
-:::
 
 ### Phản hồi của `server.listBackups`
 
@@ -209,14 +143,7 @@ cả với một ảnh chụp có manifest không đọc được).
 }
 ```
 
-`created_at` bị lược bỏ khi manifest không đọc được. `bytes` ở cấp cao nhất là kích thước
-thật trên đĩa của toàn bộ thư mục, không phải tổng do manifest tự cộng — câu hỏi mà một
-người vận hành đang dọn bớt ảnh chụp đặt ra là thư mục đó tốn bao nhiêu, chứ không phải
-bản sao lưu định ghi những gì.
-
-Mỗi `workspaces[].path` đúng là thứ mà `workspace.import` nhận làm `source_path`. Đó là
-chủ ý: “khôi phục không gian làm việc này từ ảnh chụp này” *chính là* thao tác nhập, nên
-hai thứ không thể trôi dạt thành những cách xử lý khác nhau cho cùng một tệp.
+`created_at` bị bỏ qua khi manifest không đọc được. `bytes` ở cấp cao nhất là kích thước thật trên đĩa của toàn bộ thư mục. Mỗi `workspaces[].path` là giá trị mà `workspace.import` nhận làm `source_path`: khôi phục từ một ảnh chụp chính là một lần nhập.
 
 ### Kiểm tra hợp lệ của `workspace.import`
 
@@ -234,36 +161,23 @@ Trước khi bất cứ thứ gì bị thay thế, tệp ứng viên được sa
 | Id không gian làm việc được ghi ≠ đích            | **Được phép**. Các hàng của nó được gán lại khóa theo đích. Đây là cách một không gian làm việc được nhân bản hoặc khôi phục dưới một id mới |
 | Id bản cài đặt được ghi ≠ bản cài đặt này         | **Được phép**. Id người dùng của nó thuộc về bản cài đặt đó và sẽ không phân giải được ở đây |
 
-Khi được chấp nhận, tệp đã chuẩn bị được đưa về lược đồ của máy chủ này và phải khớp đúng với nó. Những quyền mà một tệp không được tự cấp thì bị lấy ra khỏi nó: các phê duyệt chạy định nghĩa môi trường trên máy chủ bị xóa, còn các quy tắc hành động cho phép hoặc hỏi xác nhận, các quyền thực thi sandbox, quyền kho mã cao hơn quyền đọc, vai trò cao hơn thành viên và lời mời tới các vai trò đó trở thành những lần giữ để chủ sở hữu máy chủ xem xét. Người nhập giữ hoặc nhận vai trò chủ sở hữu. Cơ sở dữ liệu bị thay thế được giữ lại như một bản sao lưu theo lịch tên `<timestamp>-pre-restore`, tệp đã chuẩn bị được đổi tên vào vị trí của nó khi các kết nối của không gian làm việc đã đóng, `code_index.db` bị xóa để được dựng lại, và các chỉ mục FTS được dựng lại.
+Khi được chấp nhận, tệp đã chuẩn bị được đưa về lược đồ của máy chủ này và phải khớp đúng với nó. Những quyền mà một tệp không được tự cấp sẽ bị gỡ khỏi nó: các phê duyệt chạy định nghĩa môi trường trên host bị xóa, còn các quy tắc hành động cho phép hoặc hỏi xác nhận, quyền thực thi sandbox, quyền kho mã cao hơn quyền đọc, vai trò cao hơn thành viên và lời mời tới các vai trò đó trở thành các lần giữ để chủ sở hữu máy chủ xem xét. Người nhập giữ hoặc nhận vai trò chủ sở hữu. Không có trigger, view, cột hay ràng buộc nào mà tệp mang theo được chấp nhận. Cơ sở dữ liệu đang bị thay thế được giữ lại như một bản sao lưu theo lịch tên `<timestamp>-pre-restore`, tệp đã chuẩn bị được chuyển vào vị trí, và `code_index.db` cùng `cache.db` bị xóa để dựng lại.
 
 ## Các tuyến truyền tải
 
-Các thao tác xuất/nhập và liệt kê ảnh chụp ở trên đều nói bằng đường dẫn phía máy
-chủ, và đó là câu trả lời đầy đủ chỉ khi máy chủ chính là máy của bạn. Các tuyến có
-hình dạng HTTP này mang các byte sao lưu **bên trong cùng một đường hầm tài nguyên
-đã xác thực và mã hóa đầu-cuối** với các tài nguyên nhạy cảm khác, bất kể kết nối
-RPC là trực tiếp hay qua môi giới. Chúng không phải là các điểm cuối truyền tệp HTTP
-công khai: một yêu cầu tới một trong số đó trên trình lắng nghe công khai trả về
-`426 Upgrade Required`, ngay cả từ loopback. Trong đường hầm đã mã hóa, thiết bị đã
-được xác thực bằng Noise phải khớp với `d`; trình xử lý còn kiểm tra chữ ký của
-thiết bị trên chuỗi đích của nó bằng PSK ghép nối cùng vai trò bên dưới.
+Các route này chuyển byte sao lưu giữa một máy khách đã ghép cặp và máy chủ bên trong đường hầm tài nguyên được mã hóa đầu cuối, trên cả kết nối trực tiếp lẫn kết nối qua relay; relay không thể đọc chúng. Trên listener HTTP công khai, chúng trả về `426`. Mỗi yêu cầu được ký bởi thiết bị đã ghép cặp `d` trên chuỗi đích của nó.
 
 | Tuyến                   | Phương thức | Truy vấn        | Đích được ký                   | Yêu cầu                 |
-| ----------------------- | ----------- | --------------- | ------------------------------ | ----------------------- |
+| ----------------------- | ------ | --------------- | ------------------------------ | ----------------------- |
 | `/backup/workspace`     | GET         | `w`, `d`, `s`   | `backup-workspace:<workspaceId>` | **quản trị viên** không gian làm việc |
 | `/backup/snapshot`      | GET         | `n`, `d`, `s`   | `backup-snapshot:<name>`         | **chủ sở hữu** bản cài đặt |
 | `/backup/stored`        | GET         | `w`, `n`, `d`, `s` | `backup-stored:<workspaceId>:<name>` | **quản trị viên** không gian làm việc; **chủ sở hữu** bản cài đặt khi không gian làm việc đã bị xóa |
 | `/backup/restore`       | POST        | `w`, `d`, `s`   | `backup-restore:<workspaceId>`   | **chủ sở hữu** bản cài đặt, cũng là **chủ sở hữu** không gian làm việc (`403` với `server_owner_required` nếu không) |
 
-`w` là id không gian làm việc, `n` là tên thư mục ảnh chụp hoặc bản sao lưu theo lịch, `d`
-là id thiết bị đang gọi, `s` là chữ ký. Trên `/backup/snapshot`, `n` được phân giải dựa
-trên danh sách sao lưu thay vì được nối thẳng vào gốc thư mục sao lưu, nên tuyến không thể
-bị nhắm vào một thư mục mà danh sách sẽ không hiển thị. Trên `/backup/stored`, nó phải là
-tên dấu thời gian, và tệp phải là một tệp thực sự nằm trong thư mục sao lưu riêng của
-không gian làm việc đó.
+`w` là mã không gian làm việc, `n` là tên thư mục ảnh chụp hoặc bản sao lưu theo lịch, `d` là mã thiết bị đang gọi, `s` là chữ ký. `n` phải là một tên mà danh sách sao lưu hiển thị.
 
 | Trạng thái | Nguyên nhân                                                                       |
-| ---------- | --------------------------------------------------------------------------------- |
+| ------ | ----------------------------------------------------------------------------------- |
 | `400` | Thiếu một tham số truy vấn bắt buộc, tên bản sao lưu không hợp lệ, phần thân tải lên rỗng, hoặc tệp tải lên bị từ chối (thân là `{error, kind}` với một loại `import.*`) |
 | `403`      | Thiết bị không xác định hoặc đã bị thu hồi, chữ ký sai, hoặc bên gọi thiếu vai trò    |
 | `404`      | Máy chủ này không có cổng sao lưu, hoặc ảnh chụp, bản sao lưu hay tệp không gian làm việc được nêu tên không tồn tại |
@@ -272,29 +186,7 @@ không gian làm việc đó.
 | `426`      | Bất kỳ yêu cầu trực tiếp nào tới một đường dẫn truyền tải trên trình lắng nghe HTTP công khai; hãy dùng đường hầm tài nguyên đã mã hóa của máy khách đã ghép nối |
 | `500`      | Thao tác xuất hoặc lưu trữ thất bại phía máy chủ                                     |
 
-Cả ba thao tác tải xuống đều trả về `Cache-Control: no-store` cùng `Accept-Ranges: none`.
-`/backup/workspace` và `/backup/snapshot` tạo ra một bản sao **mới** cho mỗi yêu cầu và xóa
-nó sau khi truyền xong, nên một phản hồi được đệm hoặc tiếp tục sẽ nối các byte từ hai lần
-xuất khác nhau thành một tệp trông có vẻ hợp lệ mà lại không hợp lệ.
-
-`/backup/stored` là ngoại lệ: nó truyền phát một bản sao lưu theo lịch dưới dạng
-`<workspaceId>-<name>.db` và giữ nguyên tệp tại chỗ, vì chính tệp đó là bản sao lưu.
-
-`/backup/snapshot` trả về `<name>.zip`, với các mục tương đối so với gốc ảnh chụp để khi
-giải nén tái tạo được `manifest.json` + `global.db` + `<workspaceId>/workspace.db`. Các
-mục được ghi theo thứ tự sắp xếp, nên hai tệp lưu trữ của cùng một ảnh chụp là cùng một
-tệp.
-
-`/backup/restore` truyền thẳng phần thân xuống một tệp tạm thay vì đệm nó, đặt giới hạn
-trước và trong khi đọc, và xóa tệp tạm trên **mọi** lối ra kể cả khi bị từ chối.
-
-::::caution[Kết nối trực tiếp và qua relay dùng cùng một kiểu truyền đã mã hóa]
-Relay chở các yêu cầu tài nguyên, phản hồi được truyền phát và byte tải lên dưới
-dạng bản mã; nó không thể đọc nội dung sao lưu. Một đường dẫn phía máy chủ vẫn là
-đường dẫn trên máy chủ, không phải tệp trên relay. Việc truy cập vẫn cần thiết bị đã
-ghép nối, chữ ký đích và vai trò không gian làm việc hay bản cài đặt áp dụng. Không
-kiểu truyền nào mã hóa các tệp sao lưu thu được khi lưu trữ.
-::::
+Các lượt tải xuống trả về `Cache-Control: no-store` và `Accept-Ranges: none`, nên một lượt tải bị gián đoạn sẽ bắt đầu lại từ đầu. `/backup/workspace` và `/backup/snapshot` tạo một bản sao mới cho mỗi yêu cầu và xóa nó sau khi đã stream xong. `/backup/stored` stream một bản sao lưu theo lịch dưới dạng `<workspaceId>-<name>.db` và giữ nguyên nó tại chỗ. `/backup/snapshot` trả về `<name>.zip`; giải nén nó sẽ tái tạo bố cục ảnh chụp. `/backup/restore` xóa tệp tải lên đã tạm giữ trên mọi đường thoát, kể cả khi bị từ chối.
 
 ## Đường dẫn và giới hạn
 
@@ -310,14 +202,10 @@ kiểu truyền nào mã hóa các tệp sao lưu thu được khi lưu trữ.
 | Giới hạn tải lên               | 8 GiB cho mỗi lần tải lên đã mã hóa tới `/backup/restore`    |
 | Lưu trữ                        | Ảnh chụp bản cài đặt: xóa thủ công. Bản sao lưu không gian làm việc: quy trình hằng tuần, mặc định 30 ngày, hoặc xóa thủ công. Bản sao lưu của không gian làm việc đã xóa: chỉ xóa thủ công |
 
-Các thư mục `exports/`, `transfer/` và `workspace-backups/` không phải ảnh chụp bản cài
-đặt và bị loại khỏi `server.listBackups`. Chỉ thư mục cuối cùng có lưu trữ theo lịch, và chỉ khi không gian làm việc của nó còn tồn tại; việc
-xóa một ảnh chụp bản cài đặt đòi hỏi hành động rõ ràng của chủ sở hữu bản cài đặt.
+Các thư mục `exports/`, `transfer/` và `workspace-backups/` không phải ảnh chụp bản cài đặt và bị loại khỏi `server.listBackups`.
 
 ## Xem thêm
 
-- [Sao lưu và khôi phục](/vi-VN/so-tay/huong-dan-thuc-hanh/sao-luu-va-khoi-phuc/) — các công thức mà những thao tác này thuộc về
-- [Không gian làm việc và cô lập](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/) — vì sao một không gian làm việc là một tệp
-- [CLI `cc_server`](/vi-VN/so-tay/tham-chieu/cli-cc-server/) — thư mục dữ liệu mà những đường dẫn này nằm trong
-- [Bản đồ tuyến](/vi-VN/so-tay/tham-chieu/ban-do-tuyen/) — nơi giao diện người dùng nằm
-- [Kiến trúc](/vi-VN/so-tay/khai-niem/kien-truc/) — sự phân tách máy khách/máy chủ mà các đường dẫn tuân theo
+- [Sao lưu và khôi phục](/vi-VN/so-tay/huong-dan-thuc-hanh/sao-luu-va-khoi-phuc/): các tác vụ mà những thao tác này thuộc về
+- [Không gian làm việc và cô lập](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/): vì sao một không gian làm việc là một tệp
+- [CLI `cc_server`](/vi-VN/so-tay/tham-chieu/cli-cc-server/): thư mục dữ liệu mà các đường dẫn này nằm trong

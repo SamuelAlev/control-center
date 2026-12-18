@@ -140,6 +140,7 @@ class _Guard implements ActionGuardService {
     void Function(bool waiting)? onPersonWait,
     String? Function()? beforeCard,
     String? executed,
+    Future<({String title, String detail})?> Function()? describeCard,
   }) async {
     _harness.guarded.add(classes);
     _harness.listeners.add(onPersonWait);

@@ -2588,6 +2588,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get permissionHostExecution => 'Befehle auf dem Host ausführen';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'Bereiche, Unterhaltungen und Läufe ändern';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'Bereiche, Pipelines und Läufe löschen';
+
+  @override
+  String get permissionAutomationChange =>
+      'Pipelines, Trigger und Zeitpläne ändern';
+
+  @override
+  String get permissionRunStart =>
+      'Läufe in anderen Bereichen und Pipelines starten';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'Deine Anmeldung bei $provider ist abgelaufen. Melde dich erneut an.';
   }

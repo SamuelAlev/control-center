@@ -13,7 +13,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 't-1',
         eventType: 'pr_merged',
-        templateId: 'tmpl-1',
+        pipelineId: 'tmpl-1',
         workspaceId: 'ws-1',
         enabled: true,
         cronExpression: 'every:3600',
@@ -28,7 +28,7 @@ void main() {
 
       expect(companion.id, const Value('t-1'));
       expect(companion.eventType, const Value('pr_merged'));
-      expect(companion.templateId, const Value('tmpl-1'));
+      expect(companion.pipelineId, const Value('tmpl-1'));
       expect(companion.workspaceId, const Value('ws-1'));
       expect(companion.enabled, const Value(true));
       expect(companion.cronExpression, const Value('every:3600'));
@@ -43,7 +43,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 't-w',
         eventType: PipelineTrigger.webhookEventType,
-        templateId: 'tmpl-w',
+        pipelineId: 'tmpl-w',
         workspaceId: 'ws-1',
         webhookToken: 'the-token',
       );
@@ -57,7 +57,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 't-2',
         eventType: 'push',
-        templateId: 'tmpl-2',
+        pipelineId: 'tmpl-2',
         workspaceId: 'ws-1',
         match: const {},
       );
@@ -71,7 +71,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 't-3',
         eventType: 'schedule',
-        templateId: 'tmpl-3',
+        pipelineId: 'tmpl-3',
         workspaceId: 'ws-3',
         enabled: false,
       );
@@ -91,7 +91,7 @@ void main() {
       final row = PipelineTriggersTableData(
         id: 't-1',
         eventType: 'pr_merged',
-        templateId: 'tmpl-1',
+        pipelineId: 'tmpl-1',
         workspaceId: 'ws-1',
         enabled: true,
         cronExpression: 'every:3600',
@@ -107,7 +107,7 @@ void main() {
 
       expect(trigger.id, 't-1');
       expect(trigger.eventType, 'pr_merged');
-      expect(trigger.templateId, 'tmpl-1');
+      expect(trigger.pipelineId, 'tmpl-1');
       expect(trigger.workspaceId, 'ws-1');
       expect(trigger.enabled, isTrue);
       expect(trigger.cronExpression, 'every:3600');
@@ -122,7 +122,7 @@ void main() {
       final row = PipelineTriggersTableData(
         id: 't-2',
         eventType: 'push',
-        templateId: 'tmpl-2',
+        pipelineId: 'tmpl-2',
         workspaceId: 'ws-2',
         enabled: false,
         cronExpression: null,
@@ -144,7 +144,7 @@ void main() {
       final row = PipelineTriggersTableData(
         id: 't-3',
         eventType: 'push',
-        templateId: 'tmpl-3',
+        pipelineId: 'tmpl-3',
         workspaceId: 'ws-3',
         enabled: false,
         cronExpression: null,
@@ -167,7 +167,7 @@ void main() {
       final original = PipelineTrigger(
         id: 't-r1',
         eventType: 'pr_merged',
-        templateId: 'tmpl-r1',
+        pipelineId: 'tmpl-r1',
         workspaceId: 'ws-r1',
         enabled: true,
         cronExpression: 'every:7200',
@@ -186,7 +186,7 @@ void main() {
         PipelineTriggersTableData(
           id: companion.id.value,
           eventType: companion.eventType.value,
-          templateId: companion.templateId.value,
+          pipelineId: companion.pipelineId.value,
           workspaceId: companion.workspaceId.value,
           enabled: companion.enabled.value,
           cronExpression: companion.cronExpression.value,

@@ -2,7 +2,7 @@
 title: Multiplayer — identiteit, lidmaatschap en aanwezigheid
 description: Hoe Control Center mensen en agenten als gelijkwaardige deelnemers modelleert, wat de toegang tot een werkruimte werkelijk begrenst en waarom live-aanwezigheid en gedeelde records over twee verschillende sporen reizen.
 slug: nl-NL/handleiding/concepten/multiplayer
-sourceHash: ca65ffa83e366c335a94c03f4cc13ac001ffa31e
+sourceHash: 7ff8da5a03437dc958867a55048a2a572da7ad11
 ---
 
 Control Center werkt voor één enkele operator, maar het model eronder is vanaf
@@ -12,32 +12,13 @@ begrijpelijk maken komt neer op drie beslissingen: **wie als actor telt**,
 **wat de toegang begrenst** en **welke toestand duurzaam wordt gedeeld en
 welke alleen live wordt uitgezonden**.
 
-## Principalen: gebruikers en agenten zijn gelijkwaardige actoren
+## Mensen en agenten zijn beide actoren
 
-Alles wat vastlegt "wie dit heeft gedaan" — berichten, tickets, reviews,
-plannen, runlogboeken, auditregels — loopt via een **Principal**, een
-verzegelde union van `UserPrincipal` en `AgentPrincipal` met een compacte
-draadvorm (`user:<id>` / `agent:<id>`). Toeschrijving vouwt nooit N mensen (of
-N agenten) samen in één sentinelaccount, dus een review die een agent
-achterliet en een review die een persoon achterliet zijn overal waar ze
-opduiken te onderscheiden.
+Alles wat vastlegt „wie dit heeft gedaan" (berichten, tickets, reviews, plannen, runlogboeken, auditregels) noemt een persoon of een agent. Toeschrijving voegt nooit meerdere personen of meerdere agenten samen tot één gedeeld account, zodat een review door een agent en een review door een persoon overal waar ze verschijnen van elkaar te onderscheiden zijn.
 
-Omdat de principal de eenheid van identiteit is, is het ook de eenheid van
-inkapseling:
+Limieten volgen de actor, niet de verbinding: de apparaten van één persoon delen één snelheidslimiet, en je kunt je eigen bewerkingen ongedaan maken, maar niet die van een teamgenoot.
 
-- **Snelheidslimieten gelden per principal, niet per sessie.** De
-  overbelastingsbeveiliging op externe toolaanroepen budgetteert per gebruiker,
-  niet per verbinding: alle apparaten van een lid putten uit één gedeeld
-  schuivend venster (120 aanroepen per minuut, waarvan er hoogstens 30 mogen
-  muteren), dus drie apparaten openzetten verdrievoudigt niemands tegoed en één
-  luidruchtig lid kan de anderen niet uithongeren.
-- **Ongedaan maken geldt per principal.** Het actiejournaal van elke client
-  registreert alleen de mutaties die _zijn_ principal heeft uitgevoerd. Je kunt
-  je eigen ticketbewerking met ⌘Z terugdraaien; die van een teamgenoot niet —
-  tegen de tijd dat je hem ziet, heeft het duurzame spoor hem al opgelost (zie
-  hieronder).
-
-## Lidmaatschap is de toegangsgrens — niet de koppelingssleutel
+## Lidmaatschap is de toegangsgrens, niet de koppelingssleutel
 
 Twee afzonderlijke inloggegevens beantwoorden twee afzonderlijke vragen. De
 **koppelingssleutel** (zie
@@ -47,48 +28,7 @@ gebruiker van dat apparaat om binnen een _werkruimte_ te handelen. Een
 gekoppeld apparaat waarvan de gebruiker geen lidmaatschap in een werkruimte
 heeft, kan die werkruimte niet lezen en er niets in wijzigen.
 
-Lidmaatschap is één rij per (werkruimte, gebruiker), opgeslagen in **het eigen
-databasebestand van die werkruimte** — dus "wie zit er in deze werkruimte?" is
-een gewone leesopdracht binnen één scope, terwijl de omgekeerde vraag, "in
-welke werkruimtes zit ik?", noodzakelijk bestanden overspant en een van de
-weinige toegestane fan-outs over werkruimtes heen is. Het is wat de
-werkruimtekiezer uitvoert voordat er een werkruimte is gekozen.
-
-Elke rij draagt een rol uit een vijfledige, op rang geordende ladder:
-
-| Rol      | Mag                                                                                                          |
-| -------- | ------------------------------------------------------------------------------------------------------------ |
-| `owner`  | Volledige controle, inclusief het verwijderen van de werkruimte; precies één per werkruimte                  |
-| `admin`  | Leden, uitnodigingen, instellingen en destructieve bewerkingen beheren                                       |
-| `member` | Dagelijks lezen en schrijven: berichten, tickets, agentruns                                                  |
-| `viewer` | Alleen-lezen in de hele werkruimte; globs voor het uitsluiten van secrets verbergen overeenkomende paden op oppervlakken met code |
-| `guest`  | Dezelfde alleen-lezen-ondergrens als viewer, op de laagste rang van de ladder                                 |
-
-Elke toegangsbeslissing komt neer op "is de rol van de aanvrager minstens X".
-De ondergrens wordt afgeleid uit de soort bewerking, tenzij die er expliciet
-een aangeeft: een lezing vereist `guest`, een mutatie vereist `member`, een
-destructieve bewerking vereist `admin`. ACL's per object, naast de
-repo-toekenningen hieronder, vallen bewust buiten scope.
-
-**Uitnodigingen** zijn hoe lidmaatschap wordt verleend, vanuit Instellingen →
-Werkruimte → Leden. Een admin maakt een eenmalige code aan (als link of QR)
-die standaard na zeven dagen verloopt; de server bewaart alleen de
-SHA-256-hash van de code en de code zelf wordt precies één keer getoond. Het
-inwisselen voorziet de gebruiker JIT van een account, legt het lidmaatschap
-vast in de rol van de uitnodiging (nooit `owner` — eigenaarschap wordt
-expliciet overgedragen, nooit per uitnodiging verleend) en draagt over aan de
-apparaatkoppeling. Apparaatreferenties die na het koppelen worden uitgegeven,
-zijn zelf beperkt tot 30 dagen, dus een koppeling is geen permanente sleutel.
-
-**Repo-toekenningen** liggen onder het lidmaatschap. Omdat de server volledige
-checkouts houdt, mag lidmaatschap van de werkruimte alleen nooit meer rechten
-geven dan de forge: elk oppervlak met code — bestanden, diffs, PR-review,
-codezoekopdrachten — controleert de toekenning van het lid op _die repo_.
-Toekenningen gelden per (werkruimte, gebruiker, repo) en zijn gerangschikt
-`none` → `read` → `review` → `write`, waarbij `write` betekent: agentruns
-aansturen die naar de repo schrijven. Het ontbreken van een rij betekent
-`none`; owners en admins hebben impliciet `write` op elke gekoppelde repo en
-dragen helemaal geen rijen.
+Elk lid heeft één rol: eigenaar, beheerder, lid, kijker of gast. Onder de rollen liggen **repositorytoegangen** (lezen, reviewen, schrijven), omdat de server volledige checkouts bewaart en lidmaatschap alleen nooit meer rechten mag geven dan de forge. Sommige objecten hebben eigen rollen: documenten en zijbalkmappen worden met personen gedeeld als Eigenaar, Editor of Kijker, en een ruimte opent alleen voor leden die de repositories ervan kunnen lezen. Een privéruimte heeft een eigenaar: een werkruimtebeheerder kan haar overdragen of verwijderen, maar niet lezen. [Autorisatie](/nl-NL/handleiding/concepten/autorisatie/) legt rollen en toegangen uit; [Leden uitnodigen en beheren](/nl-NL/handleiding/gidsen/leden-beheren/) is de how-to.
 
 ## Twee sporen van gedeelde samenwerkingsstaat
 
@@ -98,138 +38,34 @@ falen.
 
 ### Het vluchtige aanwezigheidsspoor
 
-Aanwezigheid — wie online is, waar ze zijn, wat ze typen, wat een agent op dit
-moment doet — is waardeloos zodra ze verouderd is. Als ze werd gepersisteerd,
-zou elke herverbinding de bewering "de database zegt dat Sam dit ticket
-bewerkt" tegen de werkelijkheid moeten afwegen. Daarom wordt aanwezigheid
-**nooit naar de database geschreven**. Ze leeft in een in-memory
-**aanwezigheidshub** op de server: clients publiceren met `presence.update`,
-peers abonneren zich met `presence.watch` en vermeldingen verlopen automatisch
-na drie gemiste heartbeats (heartbeats lopen elke 10 seconden; de hub ruimt
-elke 5 op). Er valt niets af te stemmen — alleen iets te laten verlopen.
+Aanwezigheid (wie online is, waar ze zijn, of ze aan het typen zijn) is waardeloos zodra ze verouderd is. Als ze werd opgeslagen, moest elke herverbinding de bewering "de database zegt dat Sam dit ticket bewerkt" tegen de werkelijkheid afwegen. Daarom wordt aanwezigheid **nooit naar de database geschreven**. Ze leeft in het geheugen op de server en een vermelding verloopt na een paar gemiste heartbeats. Er valt niets af te stemmen, alleen iets te laten verlopen.
 
-Twee eigenschappen houden het spoor betrouwbaar:
-
-- **Identiteit komt uit de sessie, nooit uit clientargumenten.** De server
-  koppelt het geauthenticeerde apparaat van de verbinding aan een
-  gebruikers-id; een client kan alleen zijn eigen aanwezigheid bijwerken, dus
-  niemand kan de status of locus van een andere deelnemer vervalsen. Een
-  expliciete `offline`-update (verbinding verbreken of de
-  onzichtbaarheidsschakelaar) verwijdert de vermelding onmiddellijk.
-- **De deelnemerslijst loopt via de server.** Peers wisselen aanwezigheid
-  nooit rechtstreeks uit, dus elke deelnemer ziet dezelfde lijst, ongeacht de
-  topologie. Agenten hebben geen client, dus de server _synthetiseert_ hun
-  vermeldingen uit de live runstatus — aan het denken, aan het draaien,
-  geblokkeerd op een goedkeuringspoort, klaar — waarbij één representatieve run
-  de status en locus van een agent bepaalt, zodat gelijktijdige runs de lijst
-  niet laten flapperen.
-
-De fan-out is gelaagd per consument: desktop en web rijden op een volledige
-laag (hoogstens één lijstuitzending per 100 ms), de telefoon op een
-samenvattingslaag (per 500 ms), zodat updates op cursustempo de PWA niet laten
-smelten.
-
-De **locus** van een deelnemer — waar die zich op dit moment bevindt, tot op
-het artefact — is een verzegelde union: `Space`, `File` (repo + pad +
-optionele regel), `Pr`, `Ticket`, `PlanNode`. Niet elke locus heeft een plek
-om naartoe te springen: er is geen bestandsviewerroute, dus een `File`-locus
-wordt weergegeven als een label in plaats van als bestemming. Het spoor draagt
-ook **zachte claims** ("Sam bewerkt dit ticket", "een agent houdt deze worktree
-vast"): zichtbaarheid van conflicten, geen locks. Onbekende locussoorten parsen
-naar null, dus een oude client geeft eenvoudigweg niet weer wat hij niet
-begrijpt.
+De deelnemerslijst bevat alleen mensen. De live status van een agent komt uit zijn runs, niet uit aanwezigheid. Een client kan alleen zijn eigen aanwezigheid bijwerken, dus niemand kan de status of locatie van een andere deelnemer vervalsen. Locatie wordt per kijker gefilterd: een lid dat de repositories van een ruimte niet kan lezen, ziet dat een teamgenoot online is, maar niet in welke ruimte of welk bestand die zit.
 
 ### Het duurzame gedeelde spoor
 
-Records die moeten overleven — tickets, het gedeelde Notes-document van de
-ruimte, berichten — nemen het tegenovergestelde pad: gezaghebbend, geordend en
-gepersisteerd. Gelijktijdige bewerkingen worden opgelost met
-**last-writer-wins in de ontvangstvolgorde van de server**, nooit met
-clientklokken. De oplossing is bewust fijnmazig: ticketbewerkingen zijn _per
-kolom_, dus twee mensen die verschillende velden van hetzelfde ticket bewerken,
-landen allebei en geen van beiden overschrijft de ander
-(workflowovergangen behouden juist optimistische vergrendeling); het
-Notes-document van de ruimte is één kolom, dus het hele document is LWW,
-waarbij zachte claims op het aanwezigheidsspoor gelijktijdig bewerken zichtbaar
-maken in plaats van vergrendeld. Het is bewust geen CRDT — de bewijslast ligt
-bij de CRDT, en LWW op ontvangstvolgorde plus zichtbare claims dekt de
-werkelijke samenwerkingspatronen.
-
-"Last writer" betekent **ontvangstvolgorde op de server**, nooit een
-clientklok — een laptop met een scheve klok kan een bewerking die hij verloor
-niet winnen. Achter het duurzame spoor zit de **syncfeed**: SQLite-triggers
-voegen elke mutatie toe aan een wijzigingenlogboek per werkruimte _binnen de
-schrijvende transactie_, en kennen een monotoon volgnummer per werkruimte toe
-in dezelfde transactie als de mutatie zelf. Een serverdienst volgt dat log in
-versiegebonden deltaframes in volgorde. Clients evolueren van volledige
-snapshots naar delta's; een gat in de reeks laat die opslag terugvallen op
-snapshotmodus in plaats van frames verkeerd toe te passen.
+Gegevens die moeten overleven (tickets, het gedeelde Notes-document van de ruimte, berichten) volgen het tegenovergestelde pad: gezaghebbend, geordend en opgeslagen. Gelijktijdige bewerkingen worden opgelost met **last-writer-wins in de ontvangstvolgorde van de server**, nooit met clientklokken, zodat een laptop met een scheve klok geen bewerking kan winnen die hij al kwijt is. Ticketbewerkingen worden per veld opgelost: twee personen die verschillende velden van hetzelfde ticket bewerken, komen allebei door. Het is bewust geen CRDT; last-writer-wins in ontvangstvolgorde plus zichtbare aanwezigheid dekt de werkelijke samenwerkingspatronen.
 
 ## Volgen, bijsturen, overnemen, teruggeven
 
-Het aanwezigheidsspoor is niet alleen een deelnemerslijst — het stuurt de
-samenwerkingswerkwoorden aan:
+Het aanwezigheidsspoor is niet alleen een deelnemerslijst. Het stuurt de samenwerkingsacties aan:
 
-- **Volgmodus.** Klik op een deelnemer en je client rijdt mee op diens locus en
-  navigeert terwijl die navigeert. Volgen geldt "totdat je zelf iets doet": op
-  het moment dat je op eigen kracht navigeert, wordt het volgen losgekoppeld.
-  Een wegklikbare banner meldt wanneer een andere deelnemer een ruimte waarin
-  jij zit in de spotlight zet (presenteert).
+- **Volgen.** Klik op de avatar van een persoon en je client volgt hun locatie en navigeert mee zodra zij navigeren. Volgen duurt tot je zelf navigeert of van werkruimte wisselt. Alleen personen kunnen worden gevolgd. Wanneer iemand begint te presenteren, toont een banner wie presenteert en biedt **Verlaten** aan.
 - **Bijsturen.** Een bericht aan een draaiende agent wordt in de wachtrij gezet als sturing; de agent leest het opnieuw voordat hij aan zijn volgende beurt begint, zodat je een run midden in de vlucht kunt bijsturen zonder hem te doden. Bijsturen van een run die voor iemand anders werkt vraagt schrijfrechten op de repositories van de space.
-- **Overnemen.** De controle over een gesprek overnemen pauzeert elke actieve
-  run op zijn volgende schone beurtgrens (een Claude Code-run, die geen veilige
-  grens heeft, wordt gestopt) achter een git-snapshot per beurt, zodat het
-  overnemen omkeerbaar is. Een duurzame markering blokkeert nieuwe dispatches
-  naar de ruimte en overleeft een herstart van de server — de server hervat
-  nooit automatisch in de half afgemaakte bewerking van een mens. Eén live
-  bewerker per worktree is een zachte claim: een tweede overname is zichtbaar
-  en wordt geweigerd, niet stil samengevoegd.
-- **Teruggeven.** De controle teruggeven plaatst een gestructureerde
-  diffsamenvatting van de worktree in de ruimte, zet die als sturing in de
-  wachtrij voor de gepauzeerde runs, hervat ze en wist de markering.
+- **Overnemen.** Het overnemen van de worktree van een gesprek pauzeert elke actieve run op zijn volgende schone beurtgrens (een Claude Code-run, die geen veilige grens heeft, wordt gestopt), en blokkeert nieuwe runs in de ruimte, ook na een herstart van de server. Eén persoon houdt tegelijk een overname vast; een tweede wordt geweigerd.
+- **Teruggeven.** De houder, of een werkruimtebeheerder, geeft de controle terug. Control Center plaatst een samenvatting van wat er in de worktree is veranderd, geeft die als sturing aan de gepauzeerde runs en hervat ze.
 
-## De autonomieregelaar
+De permanente tegenhanger van deze ingrepen is de **autonomieregelaar** per ruimte en per agent, in te stellen via **Deelnemers beheren** in de ruimtekop. Zie [De autonomieregelaar is een profiel, geen parallel systeem](/nl-NL/handleiding/concepten/beveiligingen/#de-autonomieschakelaar-is-een-profiel-geen-parallel-systeem).
 
-Bijsturen en overnemen zijn interventies achteraf. De **autonomieregelaar** is
-de vaste instelling: per ruimte, per agent, ingesteld vanuit de ruimteheader,
-bepaalt hij wat er gebeurt wanneer een agent een afgeschermde actie bereikt.
+## Alleen werken
 
-| Niveau                  | Draadwaarde       | Effect op een afgeschermde toolaanroep                                                                                        |
-| ----------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Alleen voorstellen      | `proposeOnly`     | Botweg geweigerd, met een reden die de agent moet doorgeven — hij kan de actie beschrijven maar niet uitvoeren               |
-| Handelen met goedkeuring | `actWithApproval` | De fail-closed goedkeuringspoort: één bevestiging verschijnt bij een verbonden operator en zonder goedkeurder betekent het weigering |
-| Vrij handelen           | `actFreely`       | Vooraf goedgekeurd, behalve waar een harde `deny`-regel uit de beveiligingen van toepassing is — een deny-regel wint altijd |
-| (niet ingesteld)        | `null`            | Hetzelfde als handelen met goedkeuring: de standaardwaarde van de server                                                      |
-
-Twee dingen vallen in beide richtingen buiten de regelaar. Het eigen
-uitvoerwerkwoord van een modus is vastgezet en kan nooit worden geweigerd, wat
-de regelaar ook zegt — de orchestrate-modus kon ooit structureel zijn enige
-deliverable niet uitstoten omdat een preset de effectklasse weigerde die dat
-werkwoord declareert. En een harde `deny` uit de actiebeveiligingen kan niet
-door `actFreely` worden overschreven.
-
-:::note[De regelaar schermt alleen de ingebouwde harness af]
-De goedkeuringscallback van de harness-lus raadpleegt hem. Een agent die op de
-Claude Code-adapter draait, doet zijn eigen toolaanroepen binnen zijn eigen
-proces, waar Control Center niets te bewaken heeft — zie
-[Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/).
-:::
-
-## Geen regressie in solo gebruik
-
-Dit alles is additief. De workflow van een solo-operator verandert niet: met
-één mens en geen agenten heeft de aanwezigheidshub niets uit te zenden, dus het
-spoor stuurt zijn beginsnapshot en blijft daarna inactief met nul verkeer; de
-LWW- en sync-machinerie is hetzelfde enkelvoudige-schrijverpad als altijd; en
-de koppelingssleutel blijft de apparaatreferentie die hij altijd al was.
-Lidmaatschap is al de toegangsgrens — met één mens is er één owner-rij en geen
-deelnemerslijst-opsmuk.
+Dit alles is aanvullend. Met één persoon blijft de deelnemerslijst verborgen, ook terwijl agenten draaien, en blijft de koppelingssleutel de apparaatreferentie die het altijd was. Lidmaatschap blijft de toegangsgrens: één eigenaar.
 
 ## Gerelateerde concepten
 
 - [Werkruimtes en isolatie](/nl-NL/handleiding/concepten/werkruimtes/): de grens die lidmaatschap handhaaft
+- [Autorisatie](/nl-NL/handleiding/concepten/autorisatie/): rollen, repositorytoegangen en het delen van objecten
 - [Afstandsbediening en mobiel](/nl-NL/handleiding/concepten/afstandsbediening/): de koppelingssleutel en de apparaatreferentie-kant van identiteit
-- [Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/): de agenthelft van de principal-union
+- [Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/): de agenthelft van elke actor
 - [Levenscyclus van agent-dispatch](/nl-NL/handleiding/concepten/dispatch-levenscyclus/): de runs die bijsturen en overnemen pauzeren en hervatten
-- [Beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/): het effectklassebeleid waarmee de autonomieregelaar samengaat
-- [Domeingebeurtenissen](/nl-NL/handleiding/concepten/domeingebeurtenissen/): de bus waarop live-updates meerijden
+- [Beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/): het beleid waarmee de autonomieregelaar samengaat

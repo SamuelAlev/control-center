@@ -7,7 +7,7 @@ enum OrchestrationStatus {
   proposed,
 
   /// Approved; deterministic materialization in progress (hires, team,
-  /// project, pipeline template).
+  /// project, pipeline).
   approved,
 
   /// The generated pipeline is running (sub-tickets / discussion / work).

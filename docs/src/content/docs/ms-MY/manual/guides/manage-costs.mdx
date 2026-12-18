@@ -2,41 +2,29 @@
 title: Urus kos
 description: Lihat apa yang dibelanjakan oleh ejen anda, hadkan larian autonomi dan kurangkan penggunaan token.
 slug: ms-MY/manual-pengguna/panduan-cara/urus-kos
-sourceHash: 040176a3840653a57c823ce4ff7e3ed9cf071c07
+sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
 ---
 
-Panduan ini menunjukkan cara melihat kos larian ejen dan cara menghadkan larian autonomi.
-
-## Bagaimana kos direkodkan
-
-Setiap larian ejen menulis log larian yang membawa token input, token output, token penaakulan, token bacaan cache dan token penulisan cache, anggaran kos dalam mikrodolar (sepersejuta dolar AS) serta kos mana-mana subejen yang dilahirkannya.
-
-Harga datang daripada katalog models.dev, yang digunakan hanya untuk memperkayakan senarai model dengan harga dan tetingkap konteks — tidak pernah sebagai sumber id model. Model yang tidak dapat dihargakan oleh katalog merekodkan **$0**, dan larian berkos sifar dikecualikan daripada ringkasan **Penggunaan & kos**. Oleh itu, model Ollama tempatan tidak menunjukkan sebarang perbelanjaan, walaupun bilangan tokennya masih direkodkan. Pelan kadar tetap (kimi-code, langganan Claude) hanya sama apabila katalog tiada harga untuk model yang disajikan; jika ada, larian itu tetap dianggarkan pada kadar tersebut. Dalam rantaian sandaran, kos larian dikira berdasarkan model yang benar-benar menyajikannya, bukan model yang diminta.
+Setiap larian ejen merekodkan token dan anggaran kosnya. Harga datang daripada katalog models.dev; model yang katalog tidak dapat harganya, seperti model setempat, merekodkan **$0** manakala kiraan tokennya tetap direkodkan.
 
 ## Lihat apa yang anda belanjakan
 
-### Kebolehcerapan → Wawasan
+### Kebolehcerapan
 
-Capainya daripada pengaki bar sisi → **Kebolehcerapan**. Tab **Penggunaan** terbuka dahulu (jumlah token seumur hayat); bertukar kepada **Wawasan** — tab kedua — untuk permukaan kos utama:
+Buka **Kebolehcerapan** dari bahagian bawah bar sisi. Tab **Penggunaan** menunjukkan jumlah token dan aktiviti mengikut masa. Tab **Wawasan** ialah paparan kos utama:
 
-- Pemilih julat masa: 24 jam lalu, 7 hari lalu, 30 hari lalu, atau sepanjang masa
-- Penapis bermuka atas ejen, model, status dan peranan, sebagai cip yang boleh dibuang
-- Jalur KPI: jumlah larian, jumlah kos, kadar ralat, kadar cache, token sesaat, purata kependaman dan masa ke token pertama, setiap satu dengan perubahan berbanding tempoh sebelumnya (tersembunyi pada "Sepanjang masa")
-- Carta aktiviti dan kos, serta pecahan **kos mengikut peranan** yang membahagikan perbelanjaan antara ejen utama, subejennya dan penasihatnya
-- Jadual mengikut ejen yang diisih mengikut kos, sepuluh teratas dengan togol tunjuk semua. Mengetik satu baris menapis setiap permukaan lain kepada ejen itu
-- Log larian terperinci, yang menyandarkan laci transkrip bagi larian yang dipilih
+- Carta aktiviti dan kos, serta pecahan kos antara ejen utama, subejennya dan penasihatnya
+- Ejen dengan kos tertinggi (sepuluh teratas, dengan togol untuk semua). Pilih satu untuk menapis baki tab itu kepada ejen tersebut
 
-:::note["Sepanjang masa" bukan sepanjang masa]
-Suapan larian melanggan 2000 log larian terbaharu merentas setiap ruang kerja, kemudian menapisnya kepada ruang kerja yang aktif. Pada pelayan berbilang ruang kerja yang sibuk, sejarah lama bagi ruang kerja yang senyap tercicir daripada tetingkap itu.
-:::
+Tab lain, dan larian yang dibaca oleh hab, terdapat dalam [Baca Kebolehcerapan](/ms-MY/manual-pengguna/panduan-cara/kebolehcerapan/).
 
-### Tetapan → Pelayan → Penyedia model
+### Penggunaan pelan penyedia
 
-Kad **Penggunaan & kos** pada halaman ini menunjukkan perbelanjaan yang diperhatikan bagi tujuh hari lalu sebagai satu angka dolar, dengan pecahan mengikut penyedia dan, apabila penyedia menerbitkannya, masa sehingga tetingkap kuota seterusnya ditetapkan semula.
+Cip penggunaan dalam bar tajuk menunjukkan berapa banyak setiap pelan penyedia yang disambungkan telah digunakan, atau baki yang tinggal bagi akaun prabayar. Buka cip itu untuk melihat tetingkap penggunaan setiap akaun dan bila ia ditetapkan semula. Halaman penyedia di bawah **Tetapan → Pelayan → Penyedia model** dan panel dulang menunjukkan perkara yang sama.
 
 ### Larian satu ejen
 
-**Tetapan → Ruang kerja → Ejen** → pilih ejen → **Log** menyenaraikan lariannya dengan status, tempoh, masa mula dan masa selesai, PID dan penyesuai. Tab ini **tidak** menunjukkan kos — gunakan jadual mengikut ejen dalam Kebolehcerapan → Wawasan untuk itu.
+**Tetapan → Ruang kerja → Ejen** → pilih ejen → **Log** menyenaraikan larian-nya. Tab ini tidak menunjukkan kos; gunakan jadual mengikut ejen pada tab **Wawasan** untuk itu.
 
 ## Hadkan larian autonomi
 
@@ -55,47 +43,20 @@ Larian ini mempunyai had perbelanjaan. Larian yang anda mulakan dengan menghanta
 | Larian yang dimulakan oleh jadual atau pantauan | 5 dolar; jadual berhenti pada had kosnya sendiri (50 dolar melainkan anda menghantar `--budget`, atau lalai ruang kerja) |
 | Kajian selepas matlamat, atau `/refine` | 1 dolar |
 
-- Larian yang ada had berhenti apabila perbelanjaan berharganya mencapai had itu, pada harness terbina dalam, Claude Code dan ejen ACP. Pada 90%, harness terbina dalam dan Claude Code mula-mula mengemudi ejen supaya menyelesaikan kerja dan meninggalkan serahan yang bersih, jadi ia tidak mati di pertengahan tugasan. Ejen ACP dibatalkan pada had itu.
-- Belanjawan _yang tinggal_ bagi matlamat disalurkan ke dalam setiap segmen, jadi belanjawan eksplisit tidak pernah dilampaui oleh keseluruhan segmen.
-- `--days N` menambah tarikh akhir dan `--max N` siling segmen. Kedua-duanya pilihan; tanpanya, matlamat dibatasi oleh kos dan oleh henti tiada kemajuannya.
+- Larian yang dihadkan berhenti apabila perbelanjaan yang dihargai mencapai had.
 - Matlamat yang mencapai bajetnya berhenti pada **Bajet habis** dan hanya disambung dengan bajet yang lebih tinggi, yang hanya orang yang memulakannya boleh berikan.
-- Larian pipeline yang ditahan pada had orkestrasinya menunggu sehingga pemohonnya menekan **Naikkan had** pada halaman larian pipeline. Had baharu mesti melebihi had lama dan jumlah yang telah dibelanjakan, paling banyak 1,000 dolar, dan had tidak pernah dibuang.
-
-Kerana had itu berasaskan harga, model yang tidak dapat dihargakan oleh katalog tidak pernah mencapainya. Larian sedemikian sebaliknya dibatasi oleh pengawal pengulangan gelung malapetaka, henti tiada kemajuan bagi matlamat, penyerahannya selepas tiga kegagalan berturut-turut, dan anda.
-
-Mesej dalam ruang, @-sebutan, atau langkah pipeline di luar orkestrasi berhad tiada had perbelanjaan sendiri. Larian tamat apabila model berhenti, apabila anda menghentikannya, atau apabila pengawal gelung malapetaka mengemudinya.
+- Larian pipeline yang ditahan pada had orkestrasinya menunggu sehingga pemohonnya menekan **Naikkan had** pada halaman larian pipeline.
 
 ## Kurangkan penggunaan token
 
-### Mampatkan perbualan yang panjang
-
-Taip `/compact` dalam komposer ruang. Perintah itu dipintas di pihak klien dan tidak pernah masuk ke dalam transkrip; pelayan melipat sejarah lama menjadi ringkasan berlabuh dan perbualan diteruskan pada konteks yang dimampatkan.
-
-Pemampatan ditolak semasa ejen berada di pertengahan giliran dan apabila tiada apa-apa yang cukup lama untuk dilipat. Harness terbina juga memampatkan sendiri apabila sejarah menghampiri tetingkap konteks model.
-
-### Pilih tahap usaha secara sengaja
-
-**Usaha penaakulan** ejen (Tetapan → Ruang kerja → Ejen) menawarkan apa-apa tahap yang diterbitkan oleh model yang dipilih. Tahap yang lebih tinggi membelanjakan lebih banyak token penaakulan. Simpan tahap tertinggi untuk kerja yang memerlukannya.
-
-### Pilih model bagi setiap ejen
-
-Model ialah medan bagi setiap ejen, jadi ejen pemformatan atau triage boleh berjalan pada model murah manakala ejen seni bina berjalan pada model mahal. Tapis jadual mengikut ejen dalam Kebolehcerapan → Wawasan mengikut model untuk melihat pasangan mana yang sebenarnya membebankan kos anda.
-
-### Cari larian dengan bilangan token yang berlebihan
-
-Buka log larian dalam Wawasan (50 larian tertapis yang terbaharu) dan laci transkrip pada apa-apa yang luar biasa. Punca biasa ialah prompt sistem atau persona yang terlalu panjang, konteks yang sepatutnya telah dimampatkan dan tugasan yang sepatutnya dipecahkan kepada beberapa tugasan yang lebih kecil.
-
-## Apa yang berlaku jika belanjawan ditetapkan di luar jalur
-
-Untuk kesempurnaan, jika `monthlyBudgetMicros` atau polisi belanjawan ditulis terus ke baris ejen:
-
-- Belanjawan dinilai **selepas** larian selesai, bukan sebelum penghantaran. Pendengar pada penyempurnaan larian membandingkan perbelanjaan bulan semasa ejen dengan silingnya.
-- Melangkaui ambang lembut (80% secara lalai) merekodkan insiden amaran dan mencetuskan peristiwa `BudgetThresholdCrossed` yang boleh anda gantungkan pencetus pipeline padanya.
-- Menghabiskan belanjawan merekodkan insiden keras, mencetuskan peristiwa yang sama dan menukar status kitaran hayat ejen kepada `paused`.
-- Sekatan pra-penghantaran itu wujud tetapi hanya dirujuk oleh pengutip larian yatim dan penyelaras tiket terkandas semasa menjadualkan pemulihan — penghantaran biasa tidak pernah mencapainya dan tiada apa-apa pada laluan penghantaran menyemak status jeda. Satu-satunya isyarat yang kelihatan ialah lencana kitaran hayat dalam carta organisasi.
+- **Padatkan perbualan yang panjang.** Taip `/compact` untuk melipat sejarah yang lebih lama menjadi ringkasan. Lihat [Sejarah perbualan](/ms-MY/manual-pengguna/konsep/sejarah-perbualan/).
+- **Pilih tahap usaha.** **Usaha penaakulan** bagi ejen (**Tetapan → Ruang kerja → Ejen**) menawarkan tahap yang diterbitkan oleh modelnya.
+- **Pilih model bagi setiap ejen.** Ejen triaj boleh berjalan pada model yang murah manakala ejen seni bina berjalan pada model yang mahal.
+- **Cari larian dengan kiraan token yang luar biasa.** Buka transkrip mana-mana larian yang luar biasa dalam senarai larian **Wawasan**. Punca biasa ialah arahan sistem atau persona yang panjang, perbualan yang sepatutnya telah dipadatkan, dan tugasan yang sepatutnya telah dipecahkan kepada beberapa tugasan.
 
 ## Panduan berkaitan
 
+- [Baca Kebolehcerapan](/ms-MY/manual-pengguna/panduan-cara/kebolehcerapan/)
 - [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
 - [Urus penyesuai dan model](/ms-MY/manual-pengguna/panduan-cara/penyesuai/)
 - [Diagnosis ejen](/ms-MY/manual-pengguna/panduan-cara/diagnosis-ejen/)

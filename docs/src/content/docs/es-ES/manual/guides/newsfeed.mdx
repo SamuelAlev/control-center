@@ -3,20 +3,10 @@ title: Cura tus noticias
 description: Añade y gestiona fuentes RSS/Atom, lee artículos con bloqueo de contenido y ten la certeza de que tus fuentes te acompañan por todos tus espacios de trabajo.
 dateModified: 2026-09-19
 slug: es-ES/manual/guias/noticias
-sourceHash: c1da09f77eb9fd8d38fdc707694d567a7c6a8cd0
+sourceHash: 87b862081b9fe017e565ffb0bd88849540cd475c
 ---
 
-Esta guía muestra cómo dar forma a tu feed de noticias: de qué fuentes tira,
-cómo se leen los artículos y qué hace el bloqueo de contenido.
-
-:::caution[El feed de noticias es por usuario, no está acotado a un espacio de trabajo]
-Las fuentes y los artículos pertenecen al usuario que ha iniciado sesión: tu
-lista de fuentes, tu estado de lectura y tus marcadores te acompañan a todos los
-espacios de trabajo y a todos los dispositivos donde inicies sesión, y ningún
-otro usuario los ve. Las fuentes viven en la base de datos global del servidor,
-así que la URL `/newsfeed` incluye un id de espacio de trabajo solo porque lo
-hace cualquier ruta de la aplicación.
-:::
+Tus fuentes, tu estado de lectura y tus marcadores son solo tuyos: te siguen a cada espacio de trabajo y a cada dispositivo en el que inicies sesión, y ningún otro miembro los ve.
 
 ## Leer artículos
 
@@ -25,16 +15,11 @@ hace cualquier ruta de la aplicación.
 3. Acota la lista con el cuadro de búsqueda o el selector de fuentes
 4. Alterna entre la cuadrícula tipo revista y la lista densa con los botones de diseño
 
-Abrir un artículo lo marca como leído. Usa **Marcar todo como leído** en el
-encabezado de la página —solo aparece mientras haya algo sin leer— para vaciar
-de una vez el atraso, y el control de marcador de una tarjeta para guardar uno y
-leerlo más tarde.
-
-La elección de diseño se conserva entre inicios.
+Abrir un artículo lo marca como leído. **Marcar todo como leído** en el encabezado de la página borra el atraso, y el control de marcador de una tarjeta guarda un artículo para más tarde.
 
 ## Añadir una fuente
 
-1. Abre **Ajustes → Tú → General** (el icono de ajustes del encabezado de
+1. Abre **Ajustes → Tú → Fuente de noticias** (el icono de ajustes del encabezado de
    noticias lo abre en **Fuente de noticias**)
 2. En la tarjeta **Fuentes**, pulsa **Añadir fuente**
 3. Rellena un **Nombre** y la **URL de la fuente** (RSS o Atom)
@@ -47,82 +32,36 @@ Comprobación: la fuente aparece en la lista **Fuentes** y sus artículos llegan
 tras la primera descarga. Una URL ya suscrita se rechaza con «Ya existe una
 fuente con esta URL.»
 
-Se siembran catorce fuentes para cada usuario en el primer uso: Control Center,
-The Verge, TechCrunch, Hacker News, ByteByteGo, Product Hunt, TLDR AI, Import
-AI, The Pragmatic Engineer, Martin Fowler, Will Larson's Irrational Exuberance,
-The Engineering Manager, Lea Verou y CSS-Tricks.
+El servidor descarga las fuentes, así que se rechaza una fuente que esté en una red privada o en la propia máquina del servidor. Catorce fuentes se añaden para cada usuario en su primer uso.
 
 ## Gestionar fuentes
 
-Cada fila de la lista **Fuentes** te da tres controles:
-
-| Control             | Efecto                                                                  |
-| ------------------- | ----------------------------------------------------------------------- |
-| Interruptor         | Desactiva la fuente. Una fila desactivada aparece atenuada y deja de descargarse |
-| Icono de actualizar | Descarga esta fuente ahora mismo                                        |
-| Icono de papelera   | Elimina la fuente, previa confirmación                                  |
-
-**Actualizar todo**, en la parte superior de la lista, descarga todas las fuentes
-habilitadas.
-
-El subtítulo de una fuente muestra su descripción y cuánto tiempo ha pasado
-desde la última descarga; una fuente que ha fallado muestra el error en su
-lugar, con el color de advertencia.
+Cada fila de la lista **Fuentes** tiene un interruptor para dejar de descargarla, un icono de actualizar y un icono de eliminar. **Actualizar todo** descarga cada fuente habilitada; si no, el servidor las descarga cada 30 minutos. Una fuente cuya última descarga falló muestra el error debajo de su nombre.
 
 No hay ninguna opción de edición: para cambiar el nombre, la URL o el agente de
 usuario de una fuente, elimínala y vuelve a añadirla.
 
-La descarga se ejecuta por completo en el servidor: una vez por usuario al
-arrancar (y en el primer uso para las cuentas creadas después), y luego cada
-30 minutos.
-
 ## Bloquear anuncios y rastreadores en el lector
 
-1. En Ajustes → Tú → General, dentro de Noticias, busca **Preferencias del lector**
+1. En Ajustes → Tú → Fuente de noticias, busca **Preferencias del lector**
 2. Deja **Abrir artículos en la app** activado para usar el lector integrado, o
    desactívalo para pasar los artículos a tu navegador del sistema
 3. Deja **Bloquear anuncios, rastreadores y banners de cookies** activado
 
-El bloqueo está activado de forma predeterminada. El lector integrado solo
-existe en macOS y Windows: en la versión web y en Linux el navegador del sistema
-_es_ el lector y un artículo se abre allí (en una pestaña nueva en la web). En
-la web, el interruptor de bloqueo y las tarjetas **Listas de filtros** y
-**Sitios de confianza** se muestran pero no se pueden cambiar, y cada una indica que el bloqueo de contenido funciona en la aplicación de escritorio. Con el bloqueo desactivado, las dos tarjetas siguen visibles de la misma forma e indican que hay que activarlo.
+El bloqueo está activado por defecto. El lector integrado existe solo en la aplicación de escritorio de macOS y Windows; en Linux y en la web, un artículo se abre en tu navegador, sin bloqueo.
 
-El lector integrado en la app no reformatea el artículo. Renderiza la página del
-editor en un webview incrustado y suprime anuncios, rastreadores y banners de
-cookies usando listas de filtros en caché.
-
-### Consultar o actualizar las listas de filtros
-
-La tarjeta **Listas de filtros** muestra cuántas reglas de ocultación de cookies,
-de ocultación de anuncios y de bloqueo de red hay cargadas, además de los
-parámetros de seguimiento que elimina y cuándo se actualizaron las listas por
-última vez. Pulsa **Buscar actualizaciones** para actualizarlas.
-
-Las fuentes son EasyList, i-dont-care-about-cookies, Fanboy Cookiemonster, varias
-listas de uBlock Origin y la lista de parámetros de seguimiento de uBO. Hasta
-que una descarga se complete, la tarjeta etiqueta las listas como valores
-predeterminados incluidos que nunca se han actualizado: los recuentos de reglas
-de anuncios, cookies y red se quedan en cero, y la eliminación de parámetros de
-seguimiento sigue usando un conjunto predeterminado integrado.
+La tarjeta **Listas de filtros** muestra cuántas reglas hay cargadas y cuándo se actualizaron las listas por última vez. Pulsa **Buscar actualizaciones** para actualizarlas.
 
 ### Permitir un sitio
 
 Algunos sitios se rompen con el bloqueo.
 
-1. En Ajustes → Tú → General, dentro de Noticias, ve a **Sitios de confianza**
+1. En Ajustes → Tú → Fuente de noticias, ve a **Sitios de confianza**
 2. Pulsa **Añadir sitio de confianza** e introduce el dominio
 
 Allí se omite el bloqueo.
 
 ## Solución de problemas
-
-### Una fuente que he añadido aparece en otro espacio de trabajo
-
-Es lo esperado. El feed de noticias es por usuario, no por espacio de trabajo:
-tus fuentes te acompañan a todos los sitios donde hayas iniciado sesión. Consulta
-la precaución del principio.
 
 ### Una fila de fuente muestra un error en lugar de una descripción
 

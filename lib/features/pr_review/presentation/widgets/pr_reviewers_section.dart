@@ -111,6 +111,9 @@ class PrReviewersSection extends ConsumerWidget {
     return CollapsibleSidebarSection(
       icon: AppIcons.users,
       label: l10n.reviewers,
+      bodyGap: displayReviewers.isEmpty
+          ? PrRailTree.sectionGap
+          : PrRailTree.sectionGap - 4,
       count: displayReviewers.isEmpty ? null : '${displayReviewers.length}',
       trailing: ReviewerPickerHeader(
         prRef: prRef,
@@ -133,13 +136,13 @@ class PrReviewersSection extends ConsumerWidget {
                 12,
                 4,
                 12,
-                PrRailTree.sectionGap,
+                0,
               )
             : const EdgeInsetsDirectional.fromSTEB(
                 8,
                 0,
                 8,
-                PrRailTree.sectionGap - 4,
+                0,
               ),
         child: displayReviewers.isEmpty
             ? (reviewersPending

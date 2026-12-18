@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigger_repository.dart';
 import 'package:cc_mcp/src/tools/preview_trigger_tool.dart';
 import 'package:test/test.dart';
@@ -13,7 +13,7 @@ void main() {
   setUp(() {
     tool = PreviewTriggerTool(
       triggerRepository: _FakeTriggers(),
-      templateRepository: _FakeTemplates(),
+      pipelineRepository: _FakePipelines(),
     );
   });
 
@@ -44,7 +44,7 @@ class _FakeTriggers implements PipelineTriggerRepository {
   dynamic noSuchMethod(Invocation invocation) {}
 }
 
-class _FakeTemplates implements PipelineTemplateRepository {
+class _FakePipelines implements PipelineRepository {
   @override
   Future<List<PipelineDefinition>> forWorkspace(String workspaceId) async =>
       const [];

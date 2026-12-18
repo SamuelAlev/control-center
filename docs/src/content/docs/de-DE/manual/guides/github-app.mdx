@@ -2,12 +2,11 @@
 title: Die GitHub App erstellen
 description: Gib deinem Server mit einem Klick eine eigene GitHub App und installiere sie dort, wo deine Repositories liegen, damit alle in der Organisation sie von jedem Server aus nutzen können.
 slug: de-DE/handbuch/anleitungen/github-app
-sourceHash: e58a9f9ff53eb59fe1059dcd8898c41b284a1e85
+sourceHash: f79fbaf0af091786152b2100affe52c8300a18f7
 ---
 
-Diese Anleitung zeigt, wie du deinem Server eine eigene GitHub App gibst. Sie
-dauert etwa zwei Minuten, nur der Server-Eigentümer macht das, und pro Server nur
-einmal.
+Nur der Serverbesitzer tut das, einmal pro Server, und es dauert etwa zwei
+Minuten.
 
 :::note[Du brauchst sie vielleicht nicht]
 Ist Control Center Connect eingeschaltet, melden sich Personen über die
@@ -20,29 +19,7 @@ Apps verwenden** gewählt hast: Die App des Servers wird nur dann genutzt. Siehe
 Wie du dich danach mit deinem eigenen Konto anmeldest, steht unter
 [GitHub-Integration einrichten](/de-DE/handbuch/anleitungen/github-integration/).
 
-## Was die App macht
-
-Eine Registrierung erfüllt zwei verschiedene Aufgaben:
-
-| Aufgabe | Was sie beantwortet | Warum es zählt |
-| --- | --- | --- |
-| **Eine Person meldet sich an** | Client-ID und Client-Secret der App | Alle bekommen eigene GitHub-Zugangsdaten, auf dem Server, auf jedem Gerät |
-| **Der Server handelt** | ID und privater Schlüssel der App | Agenten, Pipelines, Poller und Bot-Antworten bekommen Tokens für jeweils ein Repository |
-
-Die zweite Aufgabe leiht sich nie die Zugangsdaten einer Person im Ganzen. Jedes
-Token, das der Server ausstellt, deckt ein Repository ab und ist auf das
-begrenzt, was ein verantwortliches Mitglied dort tun darf. Ein verknüpftes
-Repository zu lesen braucht nur die App; alles, was schreibt, braucht ein
-Mitglied, das pushen darf. Automatisierung genehmigt nie einen Pull Request.
-
-Die App des Servers gilt nur unter **Eigene Apps verwenden**. Mit Apps von
-Control Center oder einem eigenen Connect-Server läuft Connect jede Spur, GitHub
-eingeschlossen; die App des Servers bleibt gespeichert, aber ungenutzt, bis du
-zurückwechselst. Ein Arbeitsbereich mit eigenen Apps
-([Einem Arbeitsbereich eine eigene App geben](#einem-arbeitsbereich-eine-eigene-app-geben))
-nutzt stattdessen seine eigene App, unabhängig vom Modus des Servers. Eine App, der einige
-Felder fehlen, ist ein Fehler und kein Rückfall: GitHub-Anmeldungen werden
-abgelehnt, bis jedes Feld gesetzt ist.
+Die App hat zwei Aufgaben: Menschen melden sich über sie an, und der Server erhält von ihr Tokens für Agenten, Pipelines und Polling, jeweils für ein Repository und nie über das hinaus, was ein verantwortliches Mitglied dort tun darf. Eine App, bei der einige Felder fehlen, ist ein Fehler und keine Ausweichlösung: GitHub-Anmeldungen werden abgelehnt, bis jedes Feld gesetzt ist.
 
 ## Voraussetzungen
 
@@ -68,15 +45,13 @@ abgelehnt, bis jedes Feld gesetzt ist.
    Schlüssel, Client-ID und Client-Secret und öffnet dann die
    Installationsseite der App
 
-Nichts wird von Hand kopiert, und der Umwandlungscode geht direkt von GitHub an
-deinen Server. Der Link funktioniert einmal und läuft nach zehn Minuten ab; ist
-er abgelaufen, klicke erneut auf **Meine GitHub-App erstellen**.
+Der Link funktioniert einmal und läuft nach zehn Minuten ab; ist er abgelaufen, klicke erneut auf **Meine GitHub-App erstellen**.
 
 Die App heißt `Control Center <code>` und fordert genau das an, was Control
 Center nutzt:
 
 | Berechtigung | Zugriff |
-| --- | --- |
+| ------------------------------------------ | -------------- |
 | Metadata | Lesen |
 | Contents | Lesen und schreiben |
 | Pull requests | Lesen und schreiben |
@@ -106,22 +81,7 @@ der Karte **GitHub-App** unter Code-Hosting den Eintrag **GitHub-App-Installatio
 auf **GitHub-App installieren**. Die Liste zeigt jedes Konto, auf dem die App
 installiert ist, und markiert eine gesperrte Installation.
 
-## Die Installation einer Organisation teilen
-
-Eine Organisation installiert die GitHub App einmal. Danach kann jede Person
-darin, die sich auf einem Control-Center-Server bei GitHub anmeldet, die
-Installation nutzen, auf welchem Server auch immer: auf deinem, dem einer
-Kollegin oder auf einem eigenen. Pro Server muss nichts freigegeben werden.
-
-Jedes Token, das ein Server bekommt, gehört der angemeldeten Person selbst, ist
-auf ein Repository und auf ihre Rolle darin begrenzt und reicht daher nie weiter,
-als sie es auf GitHub könnte. Das Audit-Log von GitHub zeigt diese Person, die
-über die App handelt.
-
-Um Control Center den Zugriff auf eine Organisation zu entziehen, entfernt ein
-Owner der Organisation die Installation oder verengt ihre Repositories auf
-GitHub. Wird eine Person aus der Organisation entfernt, verliert sie ebenfalls
-den Zugriff.
+Eine Organisation installiert die App einmal; danach kann jeder in ihr, der sich über die App anmeldet, die Installation von jedem Server aus nutzen. Um zu verhindern, dass Control Center eine Organisation erreicht, entfernt ein Besitzer der Organisation die Installation oder schränkt ihre Repositories auf GitHub ein.
 
 ## Stattdessen von Hand registrieren
 
@@ -129,7 +89,7 @@ Die Karte **Anbieter-Apps** nimmt die Werte auch direkt, für eine App, die du
 selbst registriert hast:
 
 | Gruppe | Felder |
-| --- | --- |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- |
 | **Als Server handeln** | **App-ID** und **Privater Schlüssel** (die ganze `.pem`, die Zeilen `BEGIN` und `END` mit) |
 | **Personen anmelden** | **Client-ID** und **Client-Secret**. **Callback-URLs** zeigt die URL, die du wörtlich registrierst |
 | **Pull-Request-Konversationen** | **Bot-Login**, aufgelöst, wenn du die Verbindung testest |
@@ -139,6 +99,8 @@ wie die Karte sie zeigt, lass **Expire user authorization tokens** an und vergib
 die Berechtigungen aus der Tabelle oben. Klicke auf **Testen**: Es fragt GitHub,
 auf welchen Konten die App installiert ist, damit „gespeichert“ und
 „funktioniert“ nicht verwechselt werden.
+
+Um den privaten Schlüssel oder das Client-Secret der App zu rotieren, erzeuge auf der GitHub-Seite der App einen neuen, füge ihn unter **Anbieter-Apps** ein und klicke auf **Testen**.
 
 ## Über die `.env` des Servers konfigurieren
 
@@ -169,12 +131,9 @@ Ein Arbeitsbereich kann statt der App des Servers eine eigene nutzen:
 2. Auf der Karte **Control Center Connect** wählt er **Eigene Apps verwenden** und klickt auf **Anwenden**. Alle im Arbeitsbereich melden sich danach erneut über die Apps des Arbeitsbereichs an
 3. Die Karte **GitHub App** unter Code-Hosting enthält jetzt die Felder der App: **App-ID** und **Privater Schlüssel** unter **Handelt für diesen Arbeitsbereich**, **Client-ID** und **Client-Secret** unter **Personen anmelden**. Klicke auf **Testen**, sobald sie gesetzt sind
 
-Mitglieder melden sich dann für diesen Arbeitsbereich bei dieser App an. Ein Arbeitsbereich mit eigenen Apps fällt nie auf die App des Servers oder auf Connect zurück: Solange ihre Felder nicht vollständig sind, wird seine GitHub-Arbeit abgelehnt.
-Dasselbe gilt für Google
-Calendar, Linear und die GIF-Suche, jeweils mit eigenen Feldern neben ihrem Anbieter auf derselben Seite. Siehe
+Mitglieder melden sich dann für diesen Arbeitsbereich bei dieser App an. Ein Arbeitsbereich mit eigenen Apps fällt nie auf die App des Servers oder auf Connect zurück: Solange ihre Felder nicht vollständig sind, wird seine GitHub-Arbeit abgelehnt. Dasselbe gilt für Google Calendar, Linear und die GIF-Suche; siehe
 [Einem Arbeitsbereich eine eigene Linear-Anwendung geben](/de-DE/handbuch/anleitungen/linear-integration/#einem-arbeitsbereich-eine-eigene-linear-anwendung-geben)
-und [Einem Arbeitsbereich einen eigenen Google-Client geben](/de-DE/handbuch/anleitungen/kalender-verbinden/#einem-arbeitsbereich-einen-eigenen-google-client-geben).
-Die anderen Optionen auf dieser Karte und was jede davon bewirkt, stehen unter [Die Wahl je Arbeitsbereich](/de-DE/handbuch/referenz/connect/#die-wahl-je-arbeitsbereich).
+und [Die Wahl je Arbeitsbereich](/de-DE/handbuch/referenz/connect/#die-wahl-je-arbeitsbereich).
 
 ## Fehlersuche
 
@@ -217,4 +176,3 @@ Jemand hat die Installation auf GitHub gesperrt. Heb die Sperre in den
 - [Aus einem GitHub-PR mit Control Center sprechen](/de-DE/handbuch/anleitungen/github-pr-unterhaltungen/)
 - [Einen Code-Host verbinden](/de-DE/handbuch/anleitungen/code-host-verbinden/)
 - [Einen Connect-Server betreiben](/de-DE/handbuch/anleitungen/connect-server-betreiben/)
-- [API-Schlüssel verwalten](/de-DE/handbuch/anleitungen/api-schluessel/)

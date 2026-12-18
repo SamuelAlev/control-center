@@ -77,9 +77,9 @@ void main() {
           );
       // The run the executing orchestration points at.
       await seed.workspaces.of(workspaceId).customStatement(
-        'INSERT INTO pipeline_runs (id, template_id, workspace_id) '
+        'INSERT INTO pipeline_runs (id, pipeline_id, workspace_id) '
         'VALUES (?, ?, ?)',
-        ['run-private', 'template', workspaceId],
+        ['run-private', 'pipeline', workspaceId],
       );
       final orchestrations = DaoOrchestrationRepository(seed.workspaces);
       await orchestrations.insert(

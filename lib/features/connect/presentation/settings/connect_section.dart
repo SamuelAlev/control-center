@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:cc_data/cc_data.dart';
-import 'package:cc_domain/features/connect/domain/value_objects/connect_health_error.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/connect/presentation/settings/connect_server_actions.dart';
 import 'package:control_center/features/connect/presentation/widgets/connect_health.dart';
@@ -160,41 +159,12 @@ class _ConnectStatusCardState extends ConsumerState<ConnectStatusCard> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final status = widget.status;
-    final off = status.mode == ConnectModeSetting.off;
-    final healthy = status.usable && status.error == ConnectHealthError.none;
     return SectionCard(
       label: l10n.connectTitle,
       subtitle: Text(l10n.connectDescription),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SettingsSummary(
-            facts: [
-              SettingsFact(
-                label: l10n.connectFactMode,
-                value: connectModeLabel(l10n, status.mode),
-              ),
-              SettingsFact(
-                label: l10n.connectFactHealth,
-                value: off || status.mode == ConnectModeSetting.unset
-                    ? l10n.connectHealthOff
-                    : healthy
-                    ? l10n.connectHealthOk
-                    : l10n.connectHealthDown,
-                tone: off || status.mode == ConnectModeSetting.unset
-                    ? null
-                    : healthy
-                    ? CcStatusTone.positive
-                    : CcStatusTone.negative,
-              ),
-              if (status.epoch != null)
-                SettingsFact(
-                  label: l10n.connectFactEpoch,
-                  value: '${status.epoch}',
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
           if (status.locked) ...[
             CcAlert(title: l10n.connectLocked, variant: CcAlertVariant.info),
             const SizedBox(height: AppSpacing.md),

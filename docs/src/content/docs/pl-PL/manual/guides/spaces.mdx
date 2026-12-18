@@ -2,32 +2,23 @@
 title: Używaj przestrzeni
 description: Twórz przestrzenie, ustawiaj tryb rozmowy, zarządzaj uczestnikami i autonomią, otwieraj rozmowy i wątki oraz porządkuj przestrzenie w folderach.
 slug: pl-PL/podrecznik/poradniki/przestrzenie
-sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
+sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
 ---
 
-Ten poradnik pokazuje, jak używać przestrzeni. **Przestrzeń** to powierzchnia
-komunikacyjna w Control Center: pokój przypisany do obszaru roboczego, z jednym
-lub wieloma uczestnikami (Tobą i/lub agentami), który posiada drzewo robocze
-kopiowane przy zapisie (copy-on-write) dla każdego repozytorium, dla którego
-został utworzony.
-
-Rozmowy jeden na jeden i pokoje z wieloma agentami to po prostu przestrzenie —
-różnią się wyłącznie liczbą uczestników. Jedynym wyjątkiem są przestrzenie,
-które agenci otwierają, aby rozmawiać ze sobą — zob.
-[Przestrzenie agent–agent](#przestrzenie-agentagent) poniżej.
+**przestrzeń** to powierzchnia komunikacyjna w Control Center: pokój przypisany do obszaru roboczego, z jednym lub wieloma uczestnikami (Tobą i/lub agentami), który posiada drzewo robocze kopiowane przy zapisie (copy-on-write) dla każdego repozytorium, dla którego został utworzony.
 
 ## Utwórz przestrzeń
 
 1. Przejdź do **Przestrzenie**
 2. Kliknij przycisk **+** obok nagłówka Przestrzenie
-3. Nadaj jej **nazwę** — jest wymagana. Pusta nazwa zostaje odrzucona; okno
-   dialogowe pozostaje otwarte
+3. Nadaj jej **nazwę**
 4. Opcjonalnie dodaj agentów z obszaru roboczego
 5. Gdy w obszarze roboczym są jakiekolwiek repozytoria, wybierz, dla których z
    nich ta przestrzeń tworzy drzewa robocze. Domyślnie wybrane są wszystkie;
    odznaczenie wszystkich repozytoriów tworzy przestrzeń, w której nic nie jest
    wyewidencjonowane
-6. Potwierdź
+6. Opcjonalnie wybierz **Folder**
+7. Kliknij **Utwórz**
 
 Wybrane repozytoria decydują także o tym, kto może otworzyć przestrzeń. Tylko
 uczestnicy, którzy mają uprawnienie do odczytu każdego z nich i których własne
@@ -39,89 +30,44 @@ odznacz wszystkie repozytoria albo zostaw tylko takie, które wszyscy mogą
 odczytać. Zob.
 [Przestrzenie podążają za swoimi repozytoriami](/pl-PL/podrecznik/koncepcje/autoryzacja/#przestrzenie-podążają-za-swoimi-repozytoriami).
 
-Tylko agent odpowiada na wiadomość, więc przestrzeń bez agenta niczego nie uruchamia: kompozytor to sygnalizuje i zachowuje Twoją wiadomość, dopóki nie wspomnisz agenta przez @, który wtedy zostaje dodany do przestrzeni i wysyła wiadomość. Za pustą przestrzenią nie stoi żaden domyślny runner.
+Tylko agent odpowiada na wiadomość, więc przestrzeń bez agenta niczego nie uruchamia: kompozytor to sygnalizuje i zachowuje Twoją wiadomość, dopóki nie wspomnisz agenta przez @, który wtedy zostaje dodany do przestrzeni i wysyła wiadomość.
 
-Przestrzenie są przypisane do obszaru roboczego: widzisz tylko agentów z
-bieżącego obszaru roboczego, a przestrzeń nigdy nie pokazuje danych z innego
-obszaru roboczego.
+Każde repozytorium jest wyewidencjonowywane w `repos/<name>/` wewnątrz przestrzeni. Skille, które dostarcza repozytorium, są dostępne z kompozytora jako `/skill:<repo>:<name>`. Zob. [Skille ograniczone do repozytorium](/pl-PL/podrecznik/koncepcje/model-agentow/#skille-ograniczone-do-repozytorium).
 
-Każde repozytorium jest wyewidencjonowywane w `repos/<name>/` wewnątrz
-przestrzeni. Repozytorium, które dostarcza własne skille agentów, udostępnia je
-agentowi pracującemu w nim — zawsze tylko jeden zestaw naraz, zmieniany, gdy
-agent się przenosi. Z kompozytora możesz sięgnąć po każdy z nich przez
-`/skill:<repo>:<name>`. Zob.
-[Skille ograniczone do repozytorium](/pl-PL/podrecznik/koncepcje/model-agentow/#skille-ograniczone-do-repozytorium).
+### Podczas konfigurowania przestrzeni
 
-Ta powierzchnia znajduje się pod `/workspaces/<id>/spaces`, a pojedyncza
-przestrzeń pod `/workspaces/<id>/spaces/<spaceId>`.
+Nowa przestrzeń wyewidencjonowuje swoje repozytoria, zanim agenci mogą w niej pracować. Wiadomości, które wyślesz w międzyczasie, czekają i zostają wysłane, gdy będzie gotowa. **Pokaż logi** otwiera **Dzienniki konfiguracji** przestrzeni, gdy konfiguracja trwa lub po jej niepowodzeniu; **Ponów** uruchamia ponownie nieudaną lub zatrzymaną konfigurację.
+
+Przestrzeń uruchomiona ze zgłoszenia pracuje na gałęzi, której nazwę określa **Szablon nazwy gałęzi**. Administrator ustawia go w **Ustawienia → Obszar roboczy → Ogólne** (domyślnie `{type}/{ticket-key}-{slug}`).
 
 ## Ustaw tryb rozmowy
 
-Nowa rozmowa startuje w trybie domyślnym. Zmienisz go na **liście rozwijanej
-trybów** po skrajnej lewej stronie paska narzędzi kompozytora — nie w oknie
-tworzenia (nie ma ono pola trybu) ani w nagłówku przestrzeni.
-
-| Tryb            | Efekt                                                                                                       |
-| --------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Agent**       | Pełny dostęp. Domyślny; wewnętrznie `chat`, na liście rozwijanej wyświetlany jako „Agent”                   |
-| **Plan**        | Tylko odczyt i badanie; produktem jest typowany plan                                                        |
-| **Orkiestracja** | Odczyt i badanie oraz pojedynczy czasownik `propose_orchestration`; plan uruchamia się dopiero po zatwierdzeniu |
-
-Shift+Tab przełącza między trybem planu a trybem agenta bez otwierania listy
-rozwijanej.
-
-Czwarty tryb, **Przegląd**, istnieje, ale nie jest oferowany na liście
-rozwijanej — jest automatycznie stosowany do rozmów recenzji PR-a.
+Nowa rozmowa startuje w trybie **Agent**. Zmienisz go na liście rozwijanej trybów po skrajnej lewej stronie paska narzędzi kompozytora albo naciśnij Shift+Tab, aby przełączać między trybem planowania a trybem agenta.
 
 Tryb jest przechowywany w rozmowie, więc ten sam agent może być w trybie planu w jednej rozmowie, a w trybie agenta w innej, w tej samej przestrzeni. Lista rozwijana zmienia tylko rozmowę, w której piszesz.
 
-:::caution[Uważaj na plakietkę wymuszania]
-Obok listy rozwijanej trybów pojawia się plakietka, gdy agenci przestrzeni
-działają na adapterze, który nie potrafi wymusić wybranego trybu. Tylko
-wbudowany harness Control Center filtruje powierzchnię narzędzi i przepuszcza
-każde wywołanie przez bramkę; adaptery Claude Code i ACP otrzymują tryb jako
-żądanie, które ich runner może, ale nie musi uwzględnić. Brak plakietki oznacza
-„nie składa się żadnej obietnicy”, a nie „sprawdzono, że jest bezpiecznie”.
+:::caution[Zwróć uwagę na plakietkę wymuszania]
+Obok listy rozwijanej trybów pojawia się plakietka, gdy agenci przestrzeni działają na adapterze, który nie potrafi wymusić wybranego trybu. Tylko wbudowany harness Control Center filtruje powierzchnię narzędzi i przepuszcza każde wywołanie przez bramkę.
 :::
 
 Zob. [Tryby](/pl-PL/podrecznik/koncepcje/tryby/), aby poznać pełny model.
 
 ## Zarządzaj uczestnikami i autonomią poszczególnych agentów
 
-Kliknij ikonę osób w nagłówku przestrzeni, aby otworzyć **Zarządzaj
-uczestnikami**. Dla każdego agenta, który już jest w przestrzeni, możesz:
-
-- usunąć go z przestrzeni
-- ustawić jego **Autonomię** dla tej przestrzeni: **Domyślnie**, **Tylko
-  propozycje**, **Działa po zatwierdzeniu** lub **Działa swobodnie**
+Kliknij ikonę osób w nagłówku przestrzeni, aby otworzyć **Zarządzaj uczestnikami**. Dla każdego agenta, który już jest w przestrzeni, możesz go usunąć albo ustawić dla niego pole **Autonomia** dla tej przestrzeni: **Domyślny**, **Tylko propozycje**, **Działa po zatwierdzeniu** albo **Działa swobodnie**.
 
 Suwak autonomii działa dla pary (przestrzeń, agent), więc agentowi, któremu
 ufasz w jednym pokoju, możesz w innym ustawić poziom tylko propozycji.
 
-## Zareaguj na wiadomość
-
-Najedź na wiadomość i kliknij ikonę uśmiechu, aby otworzyć paletę reakcji. To
-stały zestaw sześciu reakcji: 👍 👎 🎉 ❤️ 👀 ✅. Nie ma dowolnego wyboru emoji —
-kliknięcie jednej przełącza ją dla Ciebie, a zagregowane chipy pojawiają się pod
-wiadomością.
-
 ## Otwórz rozmowę
 
-Przestrzeń prowadzi kilka rozmów naraz i wszystkie są sobie równe — nie ma
-rozmowy głównej. Przestrzeń zawsze utrzymuje co najmniej jedną aktywną rozmowę:
-nie możesz zarchiwizować ostatniej aktywnej, a otwarcie przestrzeni, która
-jeszcze żadnej nie ma, tworzy stałą rozmowę bez tytułu.
+Przestrzeń obsługuje kilka rozmów naraz, każda z własną historią, sesjami agentów i trybem, a wszystkie dzielą drzewa robocze przestrzeni. Użyj jednej, aby prowadzić równoległą pracę z tym samym agentem i tym samym drzewem roboczym.
 
-Rozmowy pojawiają się jako karty edytora, a gdy jest ich więcej niż jedna, także
-jako zagnieżdżone wiersze pod przestrzenią na pasku bocznym. **Nowa rozmowa**
-znajduje się w menu nowej karty edytora i tworzy rozmowę bez tytułu, bez pytania
-o tytuł — agent Content synthesizer nazywa ją po pierwszej wiadomości. Użyj jej, aby
-prowadzić równoległą pracę z tym samym agentem i tym samym drzewem roboczym.
+**Nowa rozmowa** znajduje się w menu nowej karty edytora i tworzy rozmowę bez tytułu; agent Content synthesizer nadaje jej nazwę po pierwszej wiadomości.
 
-Każda rozmowa zachowuje własną historię wiadomości, własne sesje agentów i tryb,
-dzieląc drzewa robocze przestrzeni. Zamknięcie karty tylko ją ukrywa;
-**Zarchiwizuj rozmowę** (wiersz na pasku bocznym lub menu kontekstowe karty
-czatu) archiwizuje wyłącznie tę rozmowę.
+Zamknięcie karty rozmowy archiwizuje ją, chyba że to ostatnia aktywna rozmowa przestrzeni albo agent nadal w niej pracuje. Naciśnij Cmd+Shift+T (Ctrl+Shift+T w Windows i Linux), aby ponownie otworzyć właśnie zamkniętą kartę, albo wybierz **Zarchiwizowane rozmowy** w menu nowej karty, aby przywrócić starszą.
+
+Stan przeczytania należy do każdej rozmowy i do Ciebie: przeczytanie jednej rozmowy zostawia pozostałe w przestrzeni nieprzeczytane, a przeczytanie jej przez innego członka nie czyści jej u Ciebie.
 
 ## Rozpocznij wątek
 
@@ -129,24 +75,7 @@ Najedź na dowolną wiadomość i wybierz **Rozpocznij wątek**. Otwiera to rozm
 zakotwiczoną w tej wiadomości: kotwica zasila kontekst agenta nowej rozmowy
 jednym wierszem, a historia rozmowy nadrzędnej **nie** jest kopiowana.
 
-Gdy wątek ma odpowiedzi, pod wiadomością, z której wisi, pojawia się dodatkowy
-wiersz — twarze osób, które się wypowiedziały, liczba odpowiedzi i czas
-ostatniej odpowiedzi. Ten wiersz to droga powrotna: kliknięcie otwiera kartę
-wątku (albo przenosi do niej fokus). To jedyny ślad, jaki wątek zostawia w
-strumieniu, od którego się odgałęził — i właśnie dlatego ten wiersz w ogóle
-istnieje.
-
-Karta wątku ma tytuł `Thread: <name>` i znak rozgałęzienia, dzięki czemu dwóch
-kart w tej samej przestrzeni nie da się pomylić.
-
-Wątki nigdy się nie zagnieżdżają — zakotwiczenie w wiadomości, która już należy
-do wątku, jest odrzucane. Nagłówek rozmowy linkuje z powrotem do
-wiadomości-kotwicy. Usunięcie wiadomości-kotwicy usuwa wątek, a zarchiwizowanie
-rozmowy nadrzędnej nie blokuje jej istniejących wątków.
-
-## Stan przeczytania
-
-Stan przeczytania należy do każdej rozmowy i do Ciebie: przeczytanie jednej rozmowy zostawia pozostałe w przestrzeni nieprzeczytane, a to, że przeczyta ją inny członek, nie czyści jej dla Ciebie. Rozmowa jest przeczytana, gdy dojdziesz do jej najnowszej wiadomości. Przestrzeń pokazuje kropkę nieprzeczytanych, dopóki któraś z jej rozmów jest nieprzeczytana; zarchiwizowane rozmowy nigdy się nie liczą. Gdy rozmowy są wyświetlane pod przestrzenią, kropka nieprzeczytanych znajduje się przy rozmowie z nieobejrzaną pracą, a nie przy wierszu nadrzędnym.
+Gdy wątek ma odpowiedzi, wiadomość, do której jest przypięty, pokazuje, kto się odezwał, liczbę odpowiedzi i kiedy pojawiła się ostatnia. Kliknij ten wiersz, aby otworzyć kartę wątku. Wątki nigdy nie są zagnieżdżane, a usunięcie wiadomości kotwicy usuwa wątek.
 
 ## Porządkuj przestrzenie w folderach
 
@@ -155,7 +84,8 @@ Foldery grupują przestrzenie w pasku bocznym według tego, co pasuje do Twojej 
 Kliknij prawym przyciskiem folder (lub użyj przycisku, który pojawia się po najechaniu kursorem), aby:
 
 - **Przypnij folder**, aby przypiąć go na górze listy.
-- **Zmień nazwę folderu** lub **Dostosuj…**, aby nadać mu ikonę, emoji albo monogram z jednej lub dwóch liter oraz kolor.
+- **Zmień nazwę folderu** lub **Dostosuj…**, aby nadać mu ikonę, emoji albo monogram z jednej do trzech liter
+  oraz kolor.
 - **Udostępnij…**, aby udostępnić go osobom lub całemu obszarowi roboczemu.
 - **Przesuń w górę** / **Przesuń w dół**, aby zmienić jego położenie na liście.
 - **Usuń folder**. Jego przestrzenie pozostaną, bez folderu, chyba że zaznaczysz pole, które usuwa je także.
@@ -178,22 +108,11 @@ Przycisk sortowania nad listą porządkuje przestrzenie wewnątrz każdego folde
 
 ### Pozwól agentowi to uporządkować
 
-Poproś agenta w dowolnej rozmowie, na przykład: „pogrupuj moje przestrzenie według repozytorium i przypnij folder release”. Agent używa `list_space_folders` i `organize_space_folders`, aby tworzyć, zmieniać ikonę i kolor oraz usuwać foldery, umieszczać w nich przestrzenie i ustawiać Twoje sortowanie oraz kolejność. Pasek boczny aktualizuje się w trakcie jego pracy. Agent działa z Twoimi uprawnieniami do folderów, z dwoma własnymi ograniczeniami: nigdy nie udostępnia folderu i nie może wykonać przeniesienia, które zmieniłoby, kto może czytać przestrzeń. Te decyzje pozostają po Twojej stronie.
+Poproś agenta w dowolnej rozmowie, na przykład: „pogrupuj moje przestrzenie według repozytorium i przypnij folder release”, a pasek boczny aktualizuje się w trakcie jego pracy. Agent działa z Twoimi uprawnieniami do folderów, z dwoma własnymi ograniczeniami: nigdy nie udostępnia folderu i nie może wykonać przeniesienia, które zmieniłoby, kto może czytać przestrzeń. Te decyzje pozostają po Twojej stronie.
 
 ## Przestrzenie agent–agent
 
-Przestrzenie, które agenci otwierają, aby rozmawiać ze sobą, są wyodrębnione na
-pasku bocznym w osobnej sekcji pod **Agenci**, domyślnie zwiniętej i
-wyświetlanej przygaszonej. Nigdy nie zwiększają Twojej plakietki
-nieprzeczytanych — gadanie agentów jest ciche z założenia, a nie dzięki
-ustawieniu, które trzeba znaleźć.
-
-Rodzaj przestrzeni to jedna z pięciu wartości: `topic` (domyślna dla
-wszystkiego, co utworzysz), `agentPeer`, `system` (zarządzana przez potok), `pr`
-(tworzona, gdy powierzchnia PR potrzebuje kotwicy drzewa roboczego, i ukryta na
-pasku bocznym, dopóki nie ma wiadomości) oraz `slack` (tworzona przez most
-czatu dla wątku Slacka lub wiadomości prywatnej bota i traktowana jak zwykła
-rozmowa z człowiekiem).
+Przestrzenie, które agenci otwierają, aby rozmawiać ze sobą, są wyodrębnione na pasku bocznym w osobnej sekcji pod **Agenci**, domyślnie zwiniętej i wyświetlanej przygaszonej. Nigdy nie zwiększają Twojej plakietki nieprzeczytanych.
 
 ## Powiązane poradniki
 

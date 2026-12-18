@@ -2,97 +2,53 @@
 title: Revisar e fazer merge de uma PR
 description: Abra o ambiente de trabalho de uma PR, leia o diff, deixe comentários em linha, envie uma revisão e faça o merge.
 slug: pt-BR/manual/guias/revisar-e-fazer-merge-de-pr
-sourceHash: 82ef6685ad6cd93eff18902346ba77abd8292299
+sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
 ---
-
-Este guia mostra como revisar e fazer merge de uma pull request.
 
 ## Abrir o ambiente de trabalho da PR
 
 1. Navegue até **Pull requests** na barra lateral
 2. Selecione uma PR na lista
 
-Uma PR abre como um ambiente de trabalho com abas, e não como uma página única.
-Cinco abas abrem por padrão, nesta ordem: **Visão geral**, **Diff**, **Controle
-de versão**, **Chat** e **Ações** (verificações de CI agrupadas por fluxo de
-trabalho). **Revisão** — o progresso do pipeline de revisão e, depois, o
-artefato que ele publicou com sua coluna de achados — deliberadamente não é uma
-delas: uma PR não tem revisão até alguém pedir uma, então **Ask AI** a abre. Um
-terminal, um editor de arquivo único, um code-server incorporado e um navegador
-dentro do app abrem sob demanda; abas de pré-visualização de implantação são
-injetadas automaticamente quando uma URL de pré-visualização é detectada na PR.
-O layout das suas abas é lembrado por PR.
+A lista agrupa as pull requests abertas por repositório: escolha um na barra à esquerda e restrinja a lista com o botão de filtro e as **Opções de exibição**.
 
-O code-server incorporado é oferecido somente ao proprietário do servidor, porque ele roda no servidor como o próprio usuário do servidor. Uma sessão pertence ao dispositivo e à pessoa que a abriu, abre com a confiança de espaço de trabalho do VS Code ativada (o VS Code pergunta antes de confiar em uma pasta) e não executa nenhuma tarefa automaticamente. Todos os outros mantêm o editor de arquivo único e as visualizações de arquivos.
+Para agir sobre várias pull requests de uma vez, marque as linhas delas (a caixa no cabeçalho da coluna de um repositório marca todas) e escolha uma ação na barra que aparece: **Fechar**, **Atribuir a…** ou **Pedir revisão…**. No GitHub, **Criar pilha** agrupa duas ou mais pull requests de um mesmo repositório cujas branches se encadeiam, cada uma baseada na anterior.
 
-A aba Visão geral traz os metadados da PR (autor, branch, etiquetas,
-responsáveis, reações, commits, status das verificações) e a linha de ações:
-atualizar, **Revisão**, **Merge**, um botão com o nome do seu editor (como **Abrir no VS Code**) e um menu de overflow ⋯.
-
-Esse botão de editor inicia um editor nativo na tela do próprio servidor, como o usuário do servidor e fora de qualquer sandbox, então ele é oferecido somente ao [proprietário do servidor](/pt-BR/manual/conceitos/autorizacao/#o-proprietário-do-servidor). Em um desktop que hospeda o próprio servidor, é a pessoa que está na frente do computador. O mesmo vale para abrir o worktree de uma conversa em um editor. Todos os outros usam as visualizações de editor integradas. Mesmo para o proprietário, uma pull request só abre a partir de um repositório vinculado ao espaço de trabalho.
+Você só vê uma pull request se o seu próprio login no host de código puder ler o repositório dela; veja [O código segue o host de código](/pt-BR/manual/conceitos/autorizacao/#o-código-segue-a-forja).
 
 ### Abrir uma PR a partir da pilha de um espaço
 
-A seção **Geral → Pull requests** do espaço agrupa por repositório as PRs
-vinculadas e correspondidas por branch. Quando o branch base de uma PR é o
-branch head da PR anterior, elas aparecem em uma pilha recolhível. O cabeçalho
-dela identifica a PR de baixo, o branch de destino e a contagem; as linhas
-numeradas vão da PR de baixo (1) em direção ao topo. Os números descrevem a
-ordem de dependência, não a prontidão para merge.
+O painel **Controle de versão** de um espaço lista as PRs vinculadas e correspondentes por branch em **Pull requests**, agrupadas por repositório. Quando o branch base de uma PR é o branch head da PR anterior, elas aparecem em uma pilha recolhível, numerada a partir da PR de baixo (1) em direção ao topo. **Publicar a pilha** aparece ali quando pelo menos uma parte ainda não tem PR.
 
-Cada linha mostra o título, o número da PR e o estado. Passe o cursor sobre uma
-linha ou foque-a para ler o título completo e os nomes dos branches; clique ou
-pressione Enter para abrir o ambiente de trabalho da PR. Foque o cabeçalho de
-uma pilha e pressione Enter ou Espaço para recolhê-la ou expandi-la. PRs não
-relacionadas permanecem separadas, e vínculos de branch incompletos ou ambíguos
-não são apresentados como uma pilha ordenada.
+Para montar uma pilha você mesmo, faça commit da parte atual, abra o menu de branch no cabeçalho do repositório em **Controlo de origem** e escolha **Começar a parte seguinte**. A nova branch começa no seu último commit, e os commits seguintes caem só nela. O mesmo menu lista as partes em **Pilha** para alternar entre elas; faça commit ou descarte suas mudanças antes. **Publicar a pilha**, sob o `+` de **Pull requests**, envia todas as partes e abre um pull request em rascunho para cada uma que não tiver um, cada um baseado na parte abaixo dela.
 
-No cabeçalho da PR, o selo da pilha (um ícone de camadas com o número de pull requests na pilha) abre **Pull requests empilhadas**, um seletor das
-partes publicadas da pilha, de baixo para cima. Cada entrada mostra o número da
-PR, o rótulo da parte e a posição; a parte em checkout aparece marcada. Selecione
-uma entrada para abrir o ambiente de trabalho da PR correspondente. **Publicar a
-pilha** só aparece quando a descoberta de PRs terminou e ao menos uma parte não
-tem PR. Isso também vale para o menu de branch. PRs criadas fora do Control
-Center também contam como publicadas. Pilhas parcialmente publicadas oferecem as
-duas ações; trabalhos de branch único mantêm as ações individuais de criar/ver
-PR.
+No cabeçalho da PR, o selo de pilha (um ícone de camadas com o número de pull requests na pilha) abre **Pull requests empilhadas**, um seletor das partes publicadas da pilha, começando pela de baixo.
 
 ### Commit e push a partir do Controle de versão
 
-Um commit que você faz no painel **Controle de versão** é seu: você é o autor e o committer, sob o endereço que a sua forja verificou para o seu login. Quando você criou uma chave de assinatura em **Commits verificados**, em **Configurações** → **Você** → **Commits**, o servidor o assina com a sua própria chave de assinatura antes de ele ser enviado por push. Um push carrega o seu próprio login, restrito a esse único repositório.
+Os commits são de sua autoria e assinados, se você configurou uma chave de assinatura em **Configurações → Você → Commits** (veja [Configurar crédito de commit e assinatura](/pt-BR/manual/guias/integracao-github/#configurar-crédito-de-commit-e-assinatura)).
 
-O servidor roda o Git na própria máquina, em uma árvore que um agente ou uma pull request pode alterar, então ele não executa nenhum dos programas que um repositório pode escolher:
-
-- Os commits ignoram os hooks do Git do repositório, como faz `git commit --no-verify`. Um hook pre-commit, um hook commit-msg ou um hook pre-push não é executado
-- Auxiliares de credencial, editores, ferramentas externas de diff e programas de assinatura que o repositório configura são ignorados
-
-Rode suas verificações você mesmo antes de fazer commit, ou no CI.
+Commits feitos aqui ignoram os hooks Git do repositório; execute suas verificações manualmente ou no CI.
 
 Alterar o código exige a [concessão de escrita](/pt-BR/manual/conceitos/autorizacao/#alterar-código-exige-a-concessão-de-escrita) no repositório: salvar ou reverter arquivos no editor, **Obter os commits mais recentes da PR**, fazer commit e push, publicar uma branch e as ações de pilha que criam, fazem checkout ou publicam uma parte. Com apenas acesso de leitura ou revisão, você vê os arquivos e diffs, e essas ações respondem "Você pode ler este repositório, mas não alterá-lo. Um admin do espaço de trabalho pode conceder acesso de escrita."
 
-**Obter os commits mais recentes da PR** atualiza o worktree de revisão para os commits mais recentes da pull request. Ele faz o fetch com o seu próprio login no GitHub e pede que você entre quando não tem nenhum. Faça commit ou descarte primeiro as suas alterações: um worktree com alterações sem commit não é sincronizado.
+**Obter os commits mais recentes da PR** atualiza o worktree de revisão para os commits mais recentes da pull request. Faça commit ou descarte primeiro as suas alterações: um worktree com alterações sem commit não é sincronizado.
+
+### Abrir uma nova pull request
+
+**Nova PR** na lista de pull requests, ou **Criar pull request** abaixo do `+` de **Pull requests** no painel **Controle de versão** de um espaço, abre um formulário. Escolha os branches base e de comparação, escreva um título e uma descrição, e clique em **Criar pull request** ou **Criar como rascunho**. A partir de um espaço, ele compara o branch do espaço; publique o branch primeiro se o host ainda não o conhece. O controle de versão oferece a ação apenas para um repositório em um host cujo branch tenha alterações ou commits à frente da base e ainda não tenha pull request.
 
 ## Ler o diff
 
 Abra a aba **Diff** para ver o diff inteiro da PR de uma vez, com uma árvore de
 arquivos para pular entre arquivos.
 
-- O botão de configurações na barra de ferramentas do diff alterna entre a
-  visualização **dividida** (lado a lado) e a **unificada**, e liga ou desliga a
-  quebra de linha e as ligaduras da fonte de código.
-- Os cabeçalhos de hunk `@@` são substituídos por controles **Show N lines** /
-  **Show end of file**, que inserem o contexto ao redor quando você clica.
 - Pressione `j` / `k` para avançar entre arquivos, `c` para recolher ou expandir
   o arquivo em foco, `t` para devolver a barra lateral à árvore de arquivos e
   `⌘F` para pesquisar em todo o diff (`Enter` / `Shift+Enter` percorrem as
   correspondências).
-- Pressione `v` para marcar o arquivo em foco como visto, e o cursor avança para
-  o próximo arquivo. No GitHub o estado de visto fica armazenado no host de
-  código, então ele acompanha você entre clientes; GitLab e Bitbucket não têm
-  essa API, então lá ele é lembrado apenas neste dispositivo.
-
-Arrastar com o mouse na área de código seleciona o texto até a coluna exata, e
-`⌘C` copia o código-fonte bruto em vez dos marcadores de diff renderizados.
+- Pressione `v` para marcar o arquivo em foco como visto, e o cursor avança para o próximo arquivo.
+- No GitHub, um escudo marca os arquivos de que você é proprietário pelo `CODEOWNERS` do repositório, pelo seu login ou por uma das suas equipes. O menu de filtro da árvore de arquivos o restringe a **Somente arquivos dos quais sou proprietário do código**.
 
 ## Deixar comentários em linha
 
@@ -102,99 +58,49 @@ Arrastar com o mouse na área de código seleciona o texto até a coluna exata, 
 2. Escreva seu comentário em Markdown
 3. Envie
 
-No GitHub e no GitLab o campo de comentário oferece dois envios: **Adicionar um
-único comentário** publica imediatamente, e **Iniciar uma revisão** /
-**Adicionar à revisão** enfileira o comentário em uma revisão pendente que sai
-junto com **Aprovar**, **Solicitar alterações** ou **Comentário**. O Bitbucket
-não tem agrupamento de revisões pendentes, então lá todo envio é publicado
-imediatamente. Um envio imediato mostra um estado pendente até o host de código
-confirmá-lo e então passa para sincronizado. Se o envio falhar, a conversa fica
-marcada com o erro e oferece uma nova tentativa.
+No GitHub e no GitLab o campo de comentário oferece dois envios: **Adicionar um único comentário** publica imediatamente, e **Iniciar uma revisão** / **Adicionar à revisão** enfileira o comentário em uma revisão pendente que sai junto com **Aprovar**, **Solicitar alterações** ou **Comentário**. O Bitbucket não tem agrupamento de revisões pendentes, então lá todo envio é publicado imediatamente.
 
-Só o _corpo_ da revisão é um rascunho: ele é salvo no servidor associado a
-(proprietário, repo, número da PR) um instante depois de você parar de digitar,
-então ele sobrevive a um recarregamento e acompanha você entre os clientes
-desktop e web.
+Para comentar na PR como um todo, use o campo **Deixe um comentário...** abaixo da linha do tempo da Visão geral.
 
 ## Enviar uma revisão
 
-1. Pressione **Revisão** na linha de ações da Visão geral (ela fica oculta nas
-   suas próprias PRs e em uma PR fechada ou já mesclada)
-2. Escreva o corpo da revisão. Você pode anexar uma imagem, inserir um emoji ou
-   um GIF e alternar entre escrita e pré-visualização
+1. Pressione **Revisão** na barra de PRs (ela fica oculta nas suas próprias PRs e em uma PR fechada ou já mesclada)
+2. Escreva o corpo da revisão
 3. Pressione **Solicitar alterações**, **Comentário** ou **Aprovar**
 
-O veredito _é_ o botão — não existe um seletor de veredito separado. Depois de
-**Aprovar** ou **Solicitar alterações**, o botão muda de rótulo para **Aprovado**
-ou **Alterações solicitadas**, e o corpo do rascunho é apagado. Um veredito
-**Comentário** deixa o botão com o rótulo **Revisão**.
+Para aprovar sem corpo, use **Aprovar** na sua própria linha em **Revisores**.
 
 :::caution[O envio é irreversível]
-`pr_review.submitReview` publica no host de código e nunca entra na pilha de
-desfazer. Não há como "desfazer o envio" pelo Control Center.
+Uma revisão enviada é publicada no host de código. Não há como "desfazer o envio" pelo Control Center.
 :::
 
 ## Fazer merge
 
-O botão **Merge** aparece quando você tem acesso de escrita e a PR está aberta e
-não é um rascunho. A cor dele é um sinal de prontidão derivado das aprovações
-obrigatórias e do estado das verificações (pronto / pendente / bloqueado) — é
-apenas orientativo. O estado da revisão nunca desativa o botão; é a própria
-proteção de branch do host de código que aplica as regras.
+O botão **Merge** aparece quando você tem acesso de escrita e a PR está aberta e não é um rascunho. Ele mostra **Resolver conflitos** quando o branch conflita com a base, e **Ignorar regras e mesclar** quando a PR não atende às regras do branch; o host de código decide se a sua conta pode ignorá-las.
 
 1. Pressione **Merge** para abrir o painel flutuante de merge
 2. Escolha um método de merge: **squash**, **merge commit** ou **rebase**
    (squash é o padrão). O Bitbucket não tem um merge com rebase de verdade,
    então o rebase é mapeado para a estratégia fast-forward dele e falha em um
    branch divergente
-3. Para squash e merge commit, edite o título e a descrição do commit
-   preenchidos previamente. O rebase não aceita nenhum dos dois e oculta os dois
-   campos
-4. Leia o painel de avisos — ele nomeia as verificações com falha e as revisões
-   pendentes, mas não bloqueia você
+3. Para squash e merge commit, edite o título e a descrição do commit preenchidos previamente.
+4. Leia os avisos, como verificações com falha ou revisões pendentes. Eles não bloqueiam você.
 5. Pressione o botão de merge no painel flutuante para confirmar
 
-Fazer merge é irreversível: ele envia commits para o host de código, então
-recebe uma etapa de confirmação em vez de uma entrada na pilha de desfazer.
-Depois disso, o cache da PR é invalidado, o status dela passa para **Mesclado** e
-um evento `PullRequestStatusChanged` é disparado com o status `merged`. Esse
-evento libera o worktree efêmero que o botão de editor abriu e inicia dois pipelines
-predefinidos: **Stale repository cleanup**, que remove os worktrees obsoletos e
-as pastas de conversa da PR, e **Release notes**, que redige uma entrada de
-changelog.
+A mesclagem é irreversível e não pode ser desfeita.
 
-:::note[O espaço de revisão da PR não é arquivado automaticamente]
-O arquivamento automático das conversas do espaço de revisão está ligado a um
-evento de domínio `PrMerged` separado que, no momento, nada no produto emite,
-então o espaço fica como você o deixou depois de um merge. A varredura diária de
-limpeza ainda recupera o worktree dele; exclua o espaço você mesmo se quiser
-tirá-lo da barra lateral.
-:::
+Quando o branch conflita, o painel lista os arquivos em conflito, e **Pedir à IA para resolver os conflitos** os entrega a um agente no chat da PR.
+
+## Agir sobre verificações com falha
+
+**Executar novamente** inicia de novo uma execução do GitHub Actions que falhou ou foi cancelada no commit mais recente; isso exige acesso de gravação ao repositório e um GitHub App com acesso de leitura e gravação a Actions. **Corrigir todas com agente** escreve no compositor do PR um prompt sobre cada verificação que falhou, para você enviar.
 
 ## Entregar a PR aos agentes revisores
 
-O menu de overflow ⋯ da aba Visão geral traz **Ask AI**, que inicia o pipeline
-`pr_review` predefinido para esta PR. Ele só aparece enquanto a PR está aberta.
-Consulte [Usar revisão com IA](/pt-BR/manual/guias/revisao-com-ia/) para saber o
-que o pipeline faz e como publicar seus achados, e
-[Computação de revisão](/pt-BR/manual/guias/computacao-de-revisao/) para o modelo
-determinístico de coortes e eixos.
-
-## Revisar uma PR externa
-
-O Control Center também importa PRs abertas por pessoas fora do app. O fluxo de
-revisão acima é idêntico. As PRs externas são detectadas pelo serviço de polling
-de PRs.
-
-## Solução de problemas
-
-### Meu hook pre-commit não foi executado
-
-Commits feitos no painel **Controle de versão** do app ignoram os hooks do Git do repositório, como faz `git commit --no-verify`. O servidor roda o Git na própria máquina, em uma árvore que agentes e pull requests podem alterar, então ele nunca executa um programa que o repositório escolhe. Rode você mesmo as verificações do hook, ou conte com o CI.
+**Ask AI** no menu do PR inicia uma revisão por IA de um PR aberto, no nível de revisão que você escolher. Veja [Usar revisão com IA](/pt-BR/manual/guias/revisao-com-ia/) para saber o que a revisão faz e como publicar as conclusões dela.
 
 ## Guias relacionados
 
 - [Usar revisão com IA](/pt-BR/manual/guias/revisao-com-ia/)
 - [Despachar agentes revisores](/pt-BR/manual/guias/despachar-revisores/)
-- [Computação de revisão (coortes e eixos)](/pt-BR/manual/guias/computacao-de-revisao/)
 - [Conectar um host de código](/pt-BR/manual/guias/conectar-host-de-codigo/)

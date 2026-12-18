@@ -2553,6 +2553,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get permissionHostExecution => 'Ana makinede komut çalıştır';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'Alanları, konuşmaları ve çalıştırmaları değiştir';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'Alanları, pipeline’ları ve çalıştırmaları sil';
+
+  @override
+  String get permissionAutomationChange =>
+      'Pipeline’ları, tetikleyicileri ve zamanlamaları değiştir';
+
+  @override
+  String get permissionRunStart =>
+      'Diğer alanlarda ve pipeline’larda çalıştırma başlat';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return '$provider oturumunun süresi doldu. Yeniden oturum aç.';
   }

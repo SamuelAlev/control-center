@@ -2,15 +2,13 @@
 title: Sett opp Linear-integrasjon
 description: Logg inn på Linear, koble til arbeidsområdets Linear-automatisering, og velg Linear som saksleverandør for nye saker.
 slug: nb-NO/handbok/slik-gjor-du/linear-integrasjon
-sourceHash: 659da2b1cb60ad87223fb94f802f79ef5c61598b
+sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
 ---
 
-Linear har to identiteter i Control Center, og begge er pålogginger i
-nettleseren: din, for det du gjør, og arbeidsområdets Control Center-app, for det
-agenter og pipelines gjør. Saker, prosjekter, lenker, samarbeidspartnere,
-delegering og tildeling fungerer alle mot Control Centers egen database, uten at
-noen ekstern tjeneste er nødvendig — se
-[Opprett og administrer saker](/nb-NO/handbok/slik-gjor-du/administrer-saker/).
+Linear har to identiteter i Control Center, og begge er pålogginger i nettleseren:
+din, for det du gjør, og arbeidsområdets Control Center-app, for det agenter og
+pipelines gjør. Du trenger ingen av dem for saker som ligger i Control Center selv;
+se [Opprett og administrer saker](/nb-NO/handbok/slik-gjor-du/administrer-saker/).
 
 ## Forutsetninger
 
@@ -26,9 +24,8 @@ noen ekstern tjeneste er nødvendig — se
 1. Gå til **Innstillinger → Arbeidsområde → Integrasjoner** og finn kortet **Saker**
 2. Sett **Saksleverandør** til **Linear**
 
-Saker du oppretter fra da av, stemples med `provider: linear`. **Lokal** holder
-sakene i serverens egen database og skjuler Linear-radene: det finnes ingenting
-å autentisere seg mot.
+Saker du oppretter fra da av, blir Linear-saker. **Lokal** holder sakene i serverens
+egen database og skjuler Linear-radene. Jira og ClickUp er listet, men ikke tilgjengelige ennå.
 
 ## Logg inn på Linear
 
@@ -60,13 +57,13 @@ og kommentarer vises som Control Center og ikke som en person.
 Raden viser deretter «Koblet til _Linear-arbeidsområdet ditt_». Bare
 administratorer i arbeidsområdet kan koble den til eller fra.
 
-Ingen Linear-påloggingsinformasjon legges i en agents sandkasse: agenter
-skriver saker gjennom Control Centers egne verktøy, som først spør regelen
+Agenter skriver saker gjennom Control Centers egne verktøy, som først spør regelen
 **Skriv til et eksternt oppfølgingssystem**.
 
 ## Registrer din egen Linear-applikasjon
 
-Bruk din egen applikasjon når du har valgt **Bruk mine egne apper**. Serverens egen applikasjon gjelder bare da: med Control Centers eller en egendefinert Connect håndterer Connect alle spor, Linear inkludert, og serverens applikasjon og tjeneste-API-nøkkel forblir lagret, men ubrukt. Et arbeidsområde på egne apper ([nedenfor](#gi-ett-arbeidsområde-en-egen-linear-applikasjon)) bruker sin egen applikasjon i stedet, uansett serverens modus.
+Bruk din egen app når du valgte **Bruk mine egne apper**; under Connect forblir serverens
+app og tjeneste-API-nøkkelen lagret, men ubrukt.
 
 1. Opprett en OAuth-applikasjon på
    [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
@@ -76,9 +73,7 @@ Bruk din egen applikasjon når du har valgt **Bruk mine egne apper**. Serverens 
    `<server origin>/oauth/linear_app/callback`
 3. Lim inn **Client id** i Linear-blokken
 
-Det finnes ingen client secret: serveren logger inn med PKCE. Linears
-oppdateringstokener utløper etter 30 dager uten bruk, så serveren fornyer én
-gang om dagen hver Linear-pålogging som er eldre enn 20 dager.
+Det finnes ingen klienthemmelighet: serveren logger inn med PKCE.
 
 Den samme blokken tar en valgfri **Tjeneste-API-nøkkel**. Det er serverens egen
 Linear-påloggingsinformasjon for automatisering i arbeidsområder som ikke har
@@ -101,7 +96,8 @@ hvordan serveren logger folk inn. Den faller aldri tilbake til serverens applika
 satt, er Linear av i dette arbeidsområdet, og kortet sier hva som mangler. Tjeneste-API-nøkkelen brukes bare her; uten den
 krever synkronisering **Koble til Linear for automatisering**.
 
-**Bruk mine egne apper** dekker alle leverandører samtidig: GitHub, Google Calendar og GIF-søk kjører også bare på arbeidsområdets egne apper, hver satt opp ved siden av leverandøren på samme side. Å bytte arbeidsområdets påloggingsapper, eller endre arbeidsområdets client-ID, logger alle i dette arbeidsområdet ut av Linear og kobler fra automatiseringen. De logger inn igjen via den nye applikasjonen. De lagrede feltene blir værende når arbeidsområdet bytter tilbake til et annet valg, men brukes bare under **Bruk mine egne apper**. Hemmeligheter kan bare skrives: kortet viser bare om en er lagret. Andre arbeidsområder på serveren berøres ikke.
+Å bytte arbeidsområdets påloggingsapper, eller endre arbeidsområdets klient-id, logger alle i
+dette arbeidsområdet ut av Linear og kobler fra automatiseringen. De logger inn igjen gjennom den nye applikasjonen.
 
 ## Feilsøking
 
@@ -125,7 +121,6 @@ annen Control Center-server.
 
 - [Opprett og administrer saker](/nb-NO/handbok/slik-gjor-du/administrer-saker/)
 - [Sett opp GitHub-integrasjon](/nb-NO/handbok/slik-gjor-du/github-integrasjon/)
-- [Administrer API-nøkler](/nb-NO/handbok/slik-gjor-du/api-nokler/)
 
 ## Relaterte konsepter
 

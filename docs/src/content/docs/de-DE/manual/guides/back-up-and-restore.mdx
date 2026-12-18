@@ -2,203 +2,89 @@
 title: Sichern und wiederherstellen
 description: Erstelle eine Momentaufnahme der Installation, verschiebe einen Arbeitsbereich zwischen Rechnern, stelle einen oder alle wieder her und bewahre Kopien an einem anderen Ort auf.
 slug: de-DE/handbuch/anleitungen/sichern-und-wiederherstellen
-sourceHash: 160f1a42f37ed2d333a54383ae79c30253943206
+sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
 ---
 
-Diese Anleitung deckt die fünf Dinge ab, die du mit Sicherungen tatsächlich tust:
-eine erstellen, sie abholen, einen Arbeitsbereich verschieben, einen zurückspielen
-und Kopien außerhalb des Rechners halten. Die genaue Form jedes Artefakts und
-jeder Operation steht in der
-[Referenz zu Backup, Export und Import](/de-DE/handbuch/referenz/backup/).
-
-Alles hier liegt unter **Einstellungen → Server → Wartung**, unter **Sicherung und Wiederherstellung**.
+Alles hier liegt unter **Einstellungen → Server → Wartung**, unter **Sicherung und Wiederherstellung**. Was jedes Artefakt enthält, jede Grenze und jede Ablehnung steht in der [Referenz zur Sicherung](/de-DE/handbuch/referenz/backup/).
 
 ## Voraussetzungen
 
-- Ein **vollständiger Client**, also die Desktop- oder Web-App. Ein gekoppeltes Telefon löst davon nichts aus. Das ist so gewollt.
-- Eine **Momentaufnahme der Installation** erstellen, auflisten, herunterladen oder löschen darf der **Eigentümer** der Installation.
-- Bei Aktionen an einem Arbeitsbereich: **Admin** dieses Arbeitsbereichs für den Export oder um seine geplanten Sicherungen aufzulisten und herunterzuladen, **Eigentümer** zum Löschen oder um eine seiner Sicherungen zu löschen.
-- Um einen **Arbeitsbereich wiederherzustellen**, aus einer hochgeladenen Datei, einer geplanten Sicherung oder einer Momentaufnahme: der [Serverinhaber](/de-DE/handbuch/konzepte/autorisierung/#der-serverinhaber), der außerdem Eigentümer dieses Arbeitsbereichs sein muss. Eine Wiederherstellung lässt den Server eine Datenbankdatei als seine eigene übernehmen, daher entscheidet darüber der Serverinhaber. Alle anderen sehen „Nur der Serverinhaber kann Backups wiederherstellen. Herunterladen kannst du sie weiterhin.“ statt der Wiederherstellen-Aktionen.
-- Zum Herunterladen und Hochladen: ein gekoppelter vollständiger Client, entweder direkt oder über das vermittelte Relay verbunden. Beide Wege tragen die Dateibytes durch denselben authentifizierten, Ende-zu-Ende verschlüsselten Ressourcen-Tunnel; das Relay kann sie nicht lesen.
+- Die Desktop- oder Web-App. Ein gekoppeltes Telefon kann nichts davon.
+- Momentaufnahmen der Installation: der [Serverinhaber](/de-DE/handbuch/konzepte/autorisierung/#der-serverinhaber).
+- Einen Arbeitsbereich exportieren sowie seine geplanten Sicherungen auflisten oder herunterladen: **Admin** dieses Arbeitsbereichs. Eine seiner Sicherungen löschen: **Eigentümer**.
+- Einen Arbeitsbereich aus einer beliebigen Quelle wiederherstellen: der Serverinhaber, der außerdem Eigentümer dieses Arbeitsbereichs sein muss.
 
-:::caution[Momentaufnahmen der Installation sind manuell]
-**Jetzt sichern** legt eine Momentaufnahme der ganzen Installation weiterhin nur
-auf Anfrage an. Die eingebaute Pipeline **Workspace backup** kann stattdessen
-einmal pro Woche eine Sicherung der Arbeitsbereichsdatenbank erstellen und
-Sicherungen dieses Arbeitsbereichs entfernen, die älter als 30 Tage sind. Sie
-kopiert weder `global.db` noch andere Arbeitsbereiche noch Dateien neben der
-Datenbank. Kopien außerhalb des Rechners hältst du getrennt.
-::::
-
-::::caution[Sicherungen sind im Ruhezustand nicht verschlüsselt]
-Der verschlüsselte Transfer endet bei deinem Client und `cc_server`.
-Snapshot-Verzeichnisse, Arbeitsbereichs-Exporte, heruntergeladene Dateien und die
-Datenbanken des Servers werden von Control Center nicht im Ruhezustand
-verschlüsselt. Schütze den Server-Host, deine Downloads und Kopien außerhalb des
-Rechners mit deiner eigenen Speicherverschlüsselung und deinen Zugriffskontrollen.
-::::
-
-## Was eine Sicherung umfasst
-
-Beide Artefakte sind **nur Datenbanken**:
-
-- Eine **Momentaufnahme der Installation** ist ein Verzeichnis mit Zeitstempel: `manifest.json`, `global.db` und pro Arbeitsbereich eine `<workspaceId>/workspace.db`.
-- Ein **Arbeitsbereichs-Export** ist genau diese eine Datei `workspace.db`.
-
-Die Datenbank eines Arbeitsbereichs ist der ganze Arbeitsbereich: seine Unterhaltungen, Lauf-Logs, Repo-Verknüpfungen, Environment-Definitionen und Mitglieder. Sie enthält keine Geheimnisse: Webhook-Tokens der Pipelines, Webhook-Geheimnisse der Ticket-Synchronisierung, Anbieter-Anmeldungen, Gerätschlüssel und Benutzergeheimnisse liegen in der globalen Datenbank und im Geheimnisspeicher des Servers. Sie ist trotzdem alles, was der Arbeitsbereich gesagt und getan hat, also bewahre eine heruntergeladene Sicherung oder einen Export so privat auf wie den Arbeitsbereich selbst. Der Code-Index ist eine eigene Datei neben der Datenbank, `code_index.db`. Keine Sicherung enthält ihn; der Server baut ihn neu auf.
-
-Den Rest des Datenverzeichnisses tragen beide nicht: `secrets.json`
-(Kopplungsschlüssel, Anbieter-Zugangsdaten, Webhook-Geheimnisse, SSO), die `blobs/` eines
-Arbeitsbereichs (Bilder, die in Nachrichten eingefügt wurden), `skills/`,
-`agents/`, `chat_credentials/`, aufgezeichnetes Audio von Besprechungen oder
-Rig-Images. Einiges davon ist entbehrlich, anderes nicht. Die
-[vollständige Tabelle steht in der Referenz](/de-DE/handbuch/referenz/backup/#was-eine-sicherung-nicht-enthält),
-und genau das deckt der
-[Abschnitt außerhalb des Rechners](#sicherungen-vom-rechner-kopieren) ab.
+:::caution[Sicherungen enthalten nur Datenbanken, unverschlüsselt]
+Eine Sicherung enthält keine `secrets.json` (Kopplungsschlüssel, Anbieter-Anmeldungen, Webhook-Geheimnisse, SSO-Einstellungen) und keine der Dateien neben den Datenbanken, etwa eingefügte Bilder. Nichts wird im Ruhezustand verschlüsselt. Bewahre heruntergeladene Kopien so privat auf wie den Arbeitsbereich selbst, und lies [Sicherungen von der Maschine kopieren](#sicherungen-vom-rechner-kopieren) für den Rest.
+:::
 
 ## Eine Momentaufnahme der ganzen Installation erstellen
 
-1. Öffne **Einstellungen → Server → Wartung**, unter **Sicherung und Wiederherstellung**.
-2. Unter **Momentaufnahmen der Installation** drücke **Jetzt sichern**.
-3. Die Meldung nennt das Verzeichnis, das auf dem Server-Host geschrieben wurde. Die neue Momentaufnahme steht oben in der Liste.
+1. Drücke unter **Momentaufnahmen der Installation** auf **Jetzt sichern**.
+2. Die Meldung nennt das auf dem Server-Host geschriebene Verzeichnis, und die Momentaufnahme erscheint oben in der Liste.
 
-Der Server läuft dabei weiter. Jede Datei wird mit `VACUUM INTO` geschrieben,
-konsistent gegen eine laufende Datenbank. Es gibt kein Wartungsfenster, und du
-musst keine Agenten anhalten.
+Der Server läuft weiter; Agenten müssen nicht angehalten werden. Momentaufnahmen entstehen nur, wenn du sie anforderst. Eine Momentaufnahme, die als **Nicht überprüfbar** aufgeführt ist, wurde nie fertig, ist älter als die Prüfsummen oder ließ einen Arbeitsbereich aus (ihre Zeile sagt dann **_n_ Arbeitsbereiche nicht erfasst**). Deren Arbeitsbereichsdateien lassen sich trotzdem einzeln wiederherstellen.
 
-Jede Zeile zeigt den Zeitstempel, die Größe auf der Platte, wie viele Arbeitsbereiche erfasst wurden und ob die Momentaufnahme **Vollständig** oder **Nicht überprüfbar** ist. Jede Kopie wird nach dem Schreiben geprüft, und das Manifest hält ihre Größe und Prüfsumme fest. Nicht überprüfbar heißt: der Server kann für die Momentaufnahme nicht bürgen. Das Manifest fehlt oder ist nicht lesbar, oder eine Datei, die es nennt, fehlt oder hat eine andere Größe. Das ist eine Sicherung, die ein Absturz oder eine volle Platte unterbrochen hat, oder eine, die vor der Zeit entstand, in der Momentaufnahmen Prüfsummen erfassten. Diese Zeilen bleiben absichtlich sichtbar. Eine Momentaufnahme, die du nicht siehst, ist eine, von der du glaubst, sie zu haben. Eine nicht überprüfbare Momentaufnahme kann die ganze Installation nicht wiederherstellen. Die Arbeitsbereichsdateien, die sie enthält, lassen sich aber weiterhin einzeln wiederherstellen.
+## Arbeitsbereichs-Sicherungen planen
 
-Eine Zeile kann auch **_n_ Arbeitsbereiche nicht erfasst** sagen. Das ist ein Arbeitsbereich, der registriert, aber noch nie beschrieben wurde (es gibt noch keine Datei), einer, dessen Datenbank beschädigt ist (eine beschädigte Kopie wird nie angelegt), oder einer, dessen Kopie fehlgeschlagen ist. Sieh ins Server-Log.
-
-Eine Momentaufnahme oder geplante Sicherung mit der Markierung **Letzte intakte Kopie** enthält die neueste intakte Kopie eines Arbeitsbereichs, dessen Datenbank inzwischen beschädigt wurde. Die geplante Bereinigung lässt sie unangetastet, und ihr Löschen verlangt eine Bestätigung, bis dieser Arbeitsbereich wiederhergestellt ist.
-
-## Arbeitsbereichssicherungen und Aufbewahrung planen
-
-Öffne **Einstellungen → Arbeitsbereich → Pipeline-Vorlagen** für den Arbeitsbereich
-und suche **Workspace backup**. Der aktivierte Zeitplan läuft jeden Sonntag um
-03:00 UTC: **Back up workspace**, danach **Delete backups older than**
-(standardmäßig 30 Tage). Der zweite Schritt läuft nur, wenn die Sicherung
-gelungen ist. Die Aufbewahrungstage am Schritt kannst du ändern, oder du
-schaltest den Zeitplan ab. Ist der Server zur geplanten Zeit offline, holt der
-Zeitplan beim nächsten Start genau einen Lauf nach, statt jede verpasste Woche
-nachzuspielen.
-
-Arbeitsbereichssicherungen liegen auf dem Server unter
-`backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`. Der
-Aufbewahrungsschritt löscht nur alte Sicherungen dieses Arbeitsbereichs.
-Momentaufnahmen der Installation und Sicherungen anderer Arbeitsbereiche fasst
-er nicht an. Diese Dateien sind nur die Datenbank. Für die Aufbewahrung
-außerhalb des Rechners lädst du sie herunter oder kopierst sie selbst.
+Öffne **Einstellungen → Arbeitsbereich → Pipelines** und suche **Workspace backup**. Der Zeitplan läuft jeden Sonntag um 03:00 UTC: zuerst **Back up workspace**, danach **Delete backups older than** (standardmäßig 30 Tage). Ändere die Aufbewahrungsdauer an diesem Knoten oder schalte den Zeitplan ab. Ein verpasster Lauf wird einmal nachgeholt, sobald der Server wieder läuft.
 
 ## Eine geplante Sicherung finden und wiederherstellen
 
-**Geplante Sicherungen** steht zwischen **Momentaufnahmen der Installation** und
-**Arbeitsbereichsdaten**, mit einer Zeile je Arbeitsbereich: wann seine letzte
-Sicherung lief, wie viele er aufbewahrt hat und wie viel Platz sie belegen. Bei einem
-Arbeitsbereich, dessen Pipeline noch nichts erzeugt hat, steht **Noch keine Sicherungen**.
-Bist du in einem Arbeitsbereich nicht Admin, steht das in seiner Zeile, und seine
-Sicherungen werden nicht aufgelistet.
+**Geplante Sicherungen** hat eine Zeile pro Arbeitsbereich. Klappe sie auf, um jede Sicherung zu sehen, die neueste zuerst, mit **Wiederherstellen**, **Herunterladen**, **Pfad kopieren** und **Löschen**. Beim Löschen musst du den Namen des Arbeitsbereichs eintippen.
 
-Klappe eine Zeile auf, um jede Sicherung zu sehen, die neueste zuerst:
-
-- **Wiederherstellen** ersetzt die aktuelle Datenbank des Arbeitsbereichs durch diese Sicherung. Die Datenbank, die sie ersetzt, bleibt in dieser Liste erhalten, unter einem Namen, der auf `-pre-restore` endet, damit du zurückkannst. Erfordert den Serverinhaber, der außerdem Eigentümer des Arbeitsbereichs sein muss.
-- **Herunterladen** speichert die Datei auf dem Rechner, den du gerade benutzt. Die Sicherung bleibt auf dem Server.
-- **Pfad kopieren** kopiert ihren Speicherort auf dem Server.
-- **Löschen** entfernt diese Sicherung endgültig, sobald du den Namen des Arbeitsbereichs eingibst. Erfordert **Eigentümer**.
-
-### Sicherungen eines gelöschten Arbeitsbereichs
-
-Wird ein Arbeitsbereich gelöscht, bleiben seine geplanten Sicherungen auf dem Server.
-Weil sein Zeitplan damit endet, endet auch die Aufbewahrung: Die Sicherungen bleiben, bis
-jemand sie entfernt. Der **Eigentümer** der Installation sieht sie in derselben Liste,
-markiert mit **Arbeitsbereich gelöscht**, und kann sie dort herunterladen oder löschen.
-Sonst sieht niemand diese Zeilen.
-
-Sie haben kein **Wiederherstellen**, weil es keinen Arbeitsbereich gibt, in den sich
-wiederherstellen ließe. Um eine davon zurückzuholen, lade sie herunter, erstelle einen
-Arbeitsbereich (das kann nur der Serverinhaber) und lade die Datei hoch, wie unter
-[Einen Arbeitsbereich auf eine andere Installation verschieben](#einen-arbeitsbereich-auf-eine-andere-installation-verschieben)
-beschrieben.
+Sicherungen eines gelöschten Arbeitsbereichs bleiben erhalten, bis der Serverinhaber sie löscht. Sie sind mit **Arbeitsbereich gelöscht** markiert und haben kein **Wiederherstellen**. Um eine davon zurückzuholen, lade sie herunter, lege einen Arbeitsbereich an und lade die Datei hoch, wie unter [Einen Arbeitsbereich auf eine andere Installation verschieben](#einen-arbeitsbereich-auf-eine-andere-installation-verschieben) beschrieben.
 
 ## Eine Momentaufnahme der Installation löschen
 
-Klappe unter **Momentaufnahmen der Installation** die Momentaufnahme auf, auch eine nicht überprüfbare, und nimm **Momentaufnahme löschen** im Gefahrenbereich. Bestätige den Namen. Das ganze Verzeichnis der Momentaufnahme wird dauerhaft vom Server entfernt. Lade es vorher herunter, wenn du eine Kopie brauchst. Eine Pipeline **Workspace backup** löscht diese Momentaufnahmen nie.
+Klappe die Momentaufnahme unter **Momentaufnahmen der Installation** auf und verwende **Momentaufnahme löschen**. Das ganze Verzeichnis wird vom Server entfernt; lade es vorher herunter, falls du eine Kopie brauchst. Eine Momentaufnahme mit der Markierung **Letzte intakte Kopie** enthält die einzige intakte Kopie eines beschädigten Arbeitsbereichs, und beim Löschen wirst du um eine Bestätigung gebeten.
 
 ## Eine Kopie auf den eigenen Rechner holen
 
-Die Pfade auf der Seite liegen auf dem Rechner, auf dem `cc_server` läuft. Wenn
-das nicht der Rechner ist, an dem du sitzt, nimm die Schaltflächen
-**Herunterladen**:
+Die Pfade auf dieser Seite liegen auf dem Rechner, auf dem `cc_server` läuft. Um eine Datei auf den Rechner zu bekommen, mit dem du arbeitest, drücke **Herunterladen**:
 
-- Neben jedem **Arbeitsbereich** unter **Arbeitsbereichsdaten** → **Herunterladen**, für eine `.db`-Datei.
-- Neben jeder **Momentaufnahme** unter **Momentaufnahmen der Installation** → **Herunterladen**, für die ganze Momentaufnahme als `.zip`.
-- Neben jeder Sicherung unter **Geplante Sicherungen** → **Herunterladen**, für die `.db`-Datei dieser Sicherung.
+- neben einem Arbeitsbereich unter **Arbeitsbereichsdaten**, für eine einzelne `.db`-Datei,
+- neben einer Momentaufnahme unter **Momentaufnahmen der Installation**, als `.zip` der
+  Momentaufnahme,
+- neben einer geplanten Sicherung, für deren `.db`-Datei.
 
-Auf dem Desktop wählst du, wo die Datei landet, und die Meldung nennt den Pfad.
-Im Web geht sie in die Downloads des Browsers. Alle drei melden den Fortschritt in
-Bytes, weil diese Nutzlasten in den Gigabyte-Bereich laufen.
-
-Die Downloads von Arbeitsbereichen und Momentaufnahmen erzeugen im Moment des Klicks
-eine frische Kopie, streamen sie und löschen die Kopie auf dem Server danach. Ein
-Download holt nicht die Datei, die ein früherer Export angelegt hat. Eine geplante
-Sicherung ist die Ausnahme: Du bekommst die gespeicherte Datei, und sie bleibt auf dem
-Server.
-
-Ein entpacktes Archiv der Momentaufnahme stellt ihr Layout genau wieder her.
-Deshalb ist das Wiederherstellen ein Zurückkopieren.
+Auf dem Desktop wählst du, wo die Datei landet. Im Web geht sie in die Downloads des Browsers.
 
 ## Einen Arbeitsbereich auf eine andere Installation verschieben
-
-Ein Arbeitsbereich ist eine Datenbankdatei, die Übergabe also eine Dateioperation.
 
 1. Auf dem **Quellserver**: **Einstellungen → Server → Wartung → Arbeitsbereichsdaten**, den Arbeitsbereich aufklappen und **Herunterladen** drücken.
 2. Auf dem **Zielserver** den Arbeitsbereich anlegen oder auswählen, der die Datei aufnehmen soll.
 3. Diesen Arbeitsbereich aufklappen und unter **Von diesem Gerät wiederherstellen** **Datei auswählen und hochladen** drücken. Wähle die heruntergeladene `.db`.
 
-Schritt 3 ist eine Wiederherstellung, daher braucht er den Serverinhaber des Zielservers, der außerdem Eigentümer dieses Arbeitsbereichs sein muss.
-
-Sitzen beide Server auf dem Rechner, an dem du gerade bist, tun **Auf dem
-Server speichern** auf der Quelle und danach der Pfad der Datei in
-**Arbeitsbereichs-Datenbankdatei** plus **Importieren** auf dem Ziel dasselbe
-ohne den Umweg. Dieser Pfad wird auf dem Server-Host aufgelöst.
+Wenn der Server der Rechner ist, an dem du sitzt, erledigen **Auf dem Server speichern** auf der Quelle und **Importieren** mit dem Pfad der Datei in **Arbeitsbereichs-Datenbankdatei** auf dem Ziel dasselbe ohne den Umweg.
 
 :::caution[Ein Import ersetzt alles]
 Ein Import ersetzt alles, was der Ziel-Arbeitsbereich gerade enthält. Die Datenbank, die dabei ersetzt wird, bleibt unter **Geplante Sicherungen** erhalten, mit einem Namen, der auf `-pre-restore` endet. Stelle diese wieder her, um zurückzukehren.
 :::
 
-Eine Datei aus einem anderen Arbeitsbereich oder aus einer **anderen Installation** wird angenommen: So duplizierst du einen Arbeitsbereich, stellst ihn unter einer neuen ID wieder her oder gibst ihn an jemand anderen weiter. Benutzer-IDs aus einer anderen Installation lösen sich hier nicht auf. Die eigenen Daten des Arbeitsbereichs sind intakt, die Mitgliedschaft prüfst du aber nach dem Übernehmen.
+Nach dem Import:
 
-Eine wiederhergestellte Datei kann auf diesem Server aus sich heraus nichts gewähren. Die Berechtigungen, die sie über die gewöhnliche Mitgliedschaft hinaus mitbringt, werden entfernt und oben auf der Seite unter **Aus wiederhergestellten Kopien zurückgehalten** aufgelistet: Aktionsregeln, die Agenten ohne oder nach einer Freigabe handeln lassen, Pfade, die eine Sandbox ausführen darf, Repo-Zugriff über Lesen hinaus, Rollen über Mitglied und offene Einladungen zu diesen Rollen. **Akzeptieren** gewährt eine davon wieder; **Ablehnen** verwirft sie. Freigaben, eine Umgebungsdefinition auf dem Host auszuführen, werden gelöscht, daher musst du diese Definitionen erneut freigeben. Wer wiederherstellt, behält oder erhält die Eigentümerrolle.
-
-Chatbot-Token, Anbieter-Anmeldungen und Webhook-Geheimnisse liegen außerhalb der Datenbank, daher verbindet die empfangende Installation ihre eigenen neu. Webhook-Trigger und Webhooks der Ticket-Synchronisierung kommen ohne ihre Geheimnisse an und empfangen auf einem anderen Server nichts, bis du sie dort erneut speicherst. Dadurch bekommt jeder Trigger eine neue URL.
+- Prüfe **Aus wiederhergestellten Kopien zurückgehalten** oben auf der Seite. Eine wiederhergestellte Datei kann auf diesem Server allein nichts gewähren: **Akzeptieren** gewährt eine zurückgehaltene Berechtigung erneut, **Ablehnen** verwirft sie.
+- Genehmige Umgebungsdefinitionen, die auf dem Host laufen, erneut.
+- Prüfe die Mitgliedschaften erneut: Benutzer-IDs aus einer anderen Installation werden hier nicht aufgelöst.
+- Verbinde Chat-Bots und Anbieter erneut und speichere jeden Webhook-Trigger und jede
+  Ticket-Synchronisierungsverbindung erneut. Jede bekommt eine neue URL, die dem Absender gegeben wird.
 
 ## Einen Arbeitsbereich aus einer Momentaufnahme wiederherstellen
-
-Du musst der Serverinhaber und der Eigentümer des Arbeitsbereichs sein.
 
 1. Klappe unter **Momentaufnahmen der Installation** die Momentaufnahme auf, die du willst.
 2. Suche die Zeile des Arbeitsbereichs und drücke **Wiederherstellen**.
 3. Bestätige. Alles, was dieser Arbeitsbereich seit der Momentaufnahme getan hat, ist weg.
 
-Das ist dieselbe Operation wie ein Import, gerichtet auf die Kopie dieser Arbeitsbereichsdatei in der Momentaufnahme. Absichtlich, damit es keinen zweiten Mechanismus gibt, der dieselbe Datei anders behandeln könnte. Die Kopie wird zuerst gegen die Prüfsumme geprüft, die die Momentaufnahme aufgezeichnet hat.
-
-Eine Zeile kann **Nicht mehr auf diesem Server** sagen, mit deaktiviertem
-**Wiederherstellen**: die Momentaufnahme enthält einen Arbeitsbereich, den
-diese Installation nicht mehr hat. Hol ihn von Hand zurück. Lege einen
-Arbeitsbereich an (nur der Serverinhaber kann das) und trage unter **Arbeitsbereichsdaten** in dessen Feld
-**Arbeitsbereichs-Datenbankdatei** den Pfad `<snapshot path>/<old workspace id>/workspace.db` ein und drücke **Importieren**. Die aufgeklappte
-Momentaufnahme zeigt ihren **Pfad auf dem Server** in einem Kopierfeld, und
-der Titel der Zeile ist die alte Arbeitsbereichs-ID. Beide Hälften des Pfads
-liegen damit vor dir.
+Eine Zeile mit **Nicht mehr auf diesem Server** hat **Wiederherstellen** deaktiviert. Lege einen Arbeitsbereich an, trage dann unter **Arbeitsbereichsdaten** im Feld **Arbeitsbereichs-Datenbankdatei** den Pfad `<snapshot path>/<old workspace id>/workspace.db` ein und drücke **Importieren**. Die aufgeklappte Momentaufnahme zeigt ihren **Pfad auf dem Server**, und der Titel der Zeile ist die alte Arbeitsbereichs-ID.
 
 ## Einen beschädigten Arbeitsbereich wiederherstellen
 
-Ein Arbeitsbereich, dessen Datenbank die Integritätsprüfung nicht besteht, wird nur lesbar: Alles bleibt lesbar, und jede Änderung wird abgelehnt. Mitglieder sehen oben im Arbeitsbereich **Dieser Arbeitsbereich ist nur lesbar**, der Serverinhaber sieht es auf dieser Seite unter **Braucht deine Aufmerksamkeit**, und die neueste Sicherung, die eine intakte Kopie enthält, wird als **Letzte intakte Kopie** aufbewahrt. Stelle den Arbeitsbereich aus dieser Kopie wieder her, wie oben beschrieben, damit er wieder beschreibbar wird. Die beschädigte Datenbank bleibt als `-pre-restore`-Sicherung erhalten.
+Ein Arbeitsbereich, dessen Datenbank die Integritätsprüfung nicht besteht, wird nur lesbar, und Mitglieder sehen **Dieser Arbeitsbereich ist nur lesbar**. Der Serverinhaber sieht es auf dieser Seite unter **Braucht deine Aufmerksamkeit**. Stelle ihn aus der Sicherung mit der Markierung **Letzte intakte Kopie** wieder her, wie oben beschrieben, damit er wieder beschreibbar wird.
 
 ## Eine ganze Installation wiederherstellen
 
-Dafür gibt es keine Schaltfläche, und das soll so bleiben: sie würde die
-Datenbanken ersetzen, die der laufende Server offen hält.
+Dafür gibt es keine Schaltfläche: Sie würde die Datenbanken ersetzen, die der laufende Server geöffnet hält.
 
 1. **Halte `cc_server` an.** Läuft die Desktop-App mit eingebettetem Server, beende die App.
 2. Kopiere den Inhalt der Momentaufnahme über das Datenverzeichnis. Das Layout der Momentaufnahme spiegelt das laufende, es ist also ein schlichtes Kopieren:
@@ -219,24 +105,15 @@ Datenbanken ersetzen, die der laufende Server offen hält.
 3. Lösche alle `-wal`- und `-shm`-Dateien, die neben den ersetzten Datenbanken liegen. Sie gehören zu den alten Dateien, und eine veraltete Datei neben einer wiederhergestellten Datenbank ist ein Korruptionsrisiko.
 4. Starte den Server wieder.
 
-Die Momentaufnahme enthält kein `secrets.json`. Eine Installation, die du auf
-einen **frischen** Host zurückspielst, behält ihre Daten, nicht ihre
-Zugangsdaten: gekoppelte Geräte, Anbieter-Token und SSO-Einstellungen musst du
-neu einrichten oder aus der Datei wiederherstellen, die du dafür aufbewahrt
-hast. Spielst du auf denselben Host zurück, auf dem `secrets.json` nie verloren
-ging, bleibt alles erhalten.
+Auf einem **neuen** Host stelle außerdem `secrets.json` von dort wieder her, wo du sie aufbewahrt hast. Ohne sie müssen gekoppelte Geräte, Anbieter-Anmeldungen und SSO-Einstellungen neu eingerichtet werden.
 
 ## Sicherungen vom Rechner kopieren
 
-Eine Momentaufnahme auf derselben Platte wie die Datenbank, die sie kopiert
-hat, schützt dich vor einem schlechten Import, nicht vor der Platte. Control
-Center schickt von sich aus nirgends eine Kopie hin. Dieser Teil liegt bei dir.
+Eine Momentaufnahme auf derselben Platte wie die Datenbank schützt dich vor einem schlechten Import, nicht vor der Platte. Control Center schickt von sich aus nirgends eine Kopie hin.
 
 ### Die Momentaufnahmen synchronisieren
 
-Momentaufnahmen sind nach dem Schreiben unveränderlich und nach Zeitstempel
-benannt, deshalb kommt jedes Synchronisierungsprogramm gut mit ihnen klar. Lass
-`transfer/` aus. Das ist die Werkbank für laufende Downloads und Uploads:
+Momentaufnahmen sind nach dem Schreiben unveränderlich, deshalb kommt jedes Synchronisierungsprogramm gut mit ihnen klar. Schließe `transfer/` aus, eine Werkbank für laufende Downloads und Uploads:
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
@@ -257,21 +134,12 @@ restic backup --exclude 'transfer' "$DATA_DIR/backups"
 wenn die Gegenseite Momentaufnahmen länger behalten soll als der Host.
 
 :::danger[Laufende Datenbanken niemals direkt synchronisieren]
-Richte rsync, `aws s3 sync` oder einen dateibasierten Sicherungsagenten nicht
-auf `global.db` oder `<workspaceId>/workspace.db`, solange der Server läuft.
-Eine laufende SQLite-Datenbank hat eine `-wal`-Datei daneben, und eine Kopie
-Datei für Datei erfasst die beiden zu verschiedenen Zeitpunkten. Heraus kommt
-oft eine Datei, die sich öffnet und der still die letzten Schreibvorgänge
-fehlen, oder eine, die sich gar nicht öffnet. Kopiere die **Momentaufnahme**,
-die unter einer Lesetransaktion geschrieben wurde, oder erstelle eine mit
-`VACUUM INTO`, wie unten.
+Richte rsync, `aws s3 sync` oder einen dateibasierten Sicherungsagenten nicht auf `global.db` oder `<workspaceId>/workspace.db`, während der Server läuft: Die Kopie kann still die letzten Schreibvorgänge verpassen oder sich gar nicht öffnen. Kopiere eine **Momentaufnahme** oder erstelle eine mit `VACUUM INTO`, wie unten.
 :::
 
 ### Was eine Momentaufnahme auslässt, mitnehmen
 
-Um die Installation neu aufbauen zu können, und nicht nur ihre Daten, kopiere
-auch diese Dateien. Es sind gewöhnliche Dateien, die du kopieren kannst,
-während der Server läuft:
+Um die Installation neu aufbauen zu können und nicht nur ihre Daten, kopiere auch diese Dateien. Es sind gewöhnliche Dateien, die sich sicher kopieren lassen, während der Server läuft:
 
 ```bash
 rsync -a \
@@ -286,24 +154,11 @@ rsync -a --relative \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-`secrets.json` ist `0600` und enthält jeden Kopplungsschlüssel, alle
-Anbieter-Zugangsdaten und alle SSO-Einstellungen der Installation. Wo die
-Datei landet, muss mindestens so geschützt sein wie der Server-Host: im
-Ruhezustand verschlüsselt, und kein Bucket, den jemand anderes lesen kann.
-
-Lass `spaces/` aus (Copy-on-Write-Worktrees, die aus deinen Repos neu
-bereitgestellt werden), `pr_clones/` (ein Cache), `models/` (werden neu
-heruntergeladen), `media_cache/` und `rigs/` (Maschinenzustand, und groß).
-Aufgezeichnetes Audio von Besprechungen unter `meetings/` lohnt sich, wenn du
-Besprechungen behältst.
+`secrets.json` enthält jeden Kopplungsschlüssel, alle Anbieter-Zugangsdaten und jede SSO-Einstellung der Installation. Bewahre es mindestens so geschützt auf wie den Server-Host. Füge `meetings/` hinzu, wenn du Meeting-Aufnahmen aufbewahrst.
 
 ### Eine Momentaufnahme der ganzen Installation außerhalb der App planen
 
-Die eingebaute Pipeline sichert nur einen Arbeitsbereich. Für eine
-unbeaufsichtigte Momentaufnahme der **ganzen Installation** gibt es kein
-CLI-Unterkommando, und der RPC für Momentaufnahmen verlangt einen gekoppelten
-vollständigen Client, der Eigentümer der Installation ist. Ein Timer auf dem
-Host kann `VACUUM INTO` gegen die laufenden Datenbanken verwenden:
+Es gibt keinen CLI-Befehl für eine Momentaufnahme. Ein Timer auf dem Host kann `VACUUM INTO` gegen die laufenden Datenbanken verwenden:
 
 ```bash
 #!/usr/bin/env bash
@@ -322,17 +177,11 @@ for db in "$DATA_DIR"/*/workspace.db; do
 done
 ```
 
-Führe das als denselben Benutzer aus, dem das Datenverzeichnis gehört, aus
-cron oder einem systemd-Timer, und synchronisiere `DEST` danach vom Host weg.
-`VACUUM INTO` braucht SQLite 3.27 oder neuer.
-
-Schreibe das **außerhalb** von `<dataDir>/backups/`. Ein von Hand angelegtes Verzeichnis dort hat kein `manifest.json`. Die App würde es als nicht überprüfbare Momentaufnahme listen, und die Liste wäre kein ehrliches Protokoll mehr dessen, was der Server selbst erzeugt hat.
+Führe es als derselbe Benutzer aus, dem das Datenverzeichnis gehört, aus cron oder einem systemd-Timer, und synchronisiere `DEST` danach vom Host weg. `VACUUM INTO` braucht SQLite 3.27 oder neuer. Schreibe es **außerhalb** von `<dataDir>/backups/`, sonst listet die App es als nicht geprüfte Momentaufnahme auf.
 
 ### Alte Momentaufnahmen der ganzen Installation ausdünnen
 
-Einzelne Momentaufnahmen der Installation kannst du in der App löschen. Für
-eine Aufbewahrung auf dem Host halte das Verzeichnis der Arbeitsbereichssicherungen
-von den Momentaufnahmen der Installation getrennt:
+Für eine Aufbewahrungsrichtlinie auf dem Host überspringst du die Verzeichnisse, die keine Momentaufnahmen der Installation sind:
 
 ```bash
 find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
@@ -340,54 +189,36 @@ find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
   -mtime +30 -exec rm -rf {} +
 ```
 
-Prüfe die Ausgabe eines Laufs mit `-print`, bevor du `-exec` ergänzt. Behalte
-mehr als eine: der Fehler, gegen den du dich absicherst, steckt oft schon in
-der letzten Sicherung.
+Prüfe die Ausgabe eines Laufs mit `-print`, bevor du `-exec` ergänzt. Behalte mehr als eine: Auch die letzte Sicherung hat das Problem oft.
 
 ## Prüfen, ob eine Sicherung brauchbar ist
 
-Eine Sicherung, die niemand wiederhergestellt hat, ist eine Hypothese.
-
-Wenig Aufwand: die Datei öffnet sich, und ihre Seiten sind intakt:
+Schnelle Prüfung: die Datei öffnet sich, und ihre Seiten sind intakt:
 
 ```bash
 sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
 ```
 
-Die echte Prüfung: übernimm sie. Lege auf einer Installation, die nicht
-produktiv ist, einen Wegwerf-Arbeitsbereich an, importiere eine
-Arbeitsbereichsdatei hinein und sieh nach, ob die Bereiche, Tickets und
-Nachrichten da sind, die du erwartest. Das geht denselben Weg wie eine echte
-Wiederherstellung, einschließlich des FTS-Neuaufbaus, und es ist die einzige
-Prüfung, die dir sagt, dass die Sicherung wiederherstellbar ist und nicht nur
-lesbar.
-
-Mach das einmal, wenn du Sicherungen einrichtest, und wieder, sobald du
-änderst, wo sie liegen.
+Echte Prüfung: Importiere auf einer Nicht-Produktionsinstallation eine Arbeitsbereichsdatei in einen Testarbeitsbereich und suche nach den Bereichen, Tickets und Nachrichten, die du erwartest. Tue das, wenn du die Sicherungen einrichtest, und jedes Mal, wenn du änderst, wo sie gespeichert werden.
 
 ## Fehlersuche
 
 | Anzeichen | Ursache und Abhilfe |
-| --- | --- |
-| Herunterladen oder Hochladen schlägt nach einem Verbindungswechsel fehl | Versuche es über die aktive gekoppelte Verbindung erneut. Direkt und über das Relay wird der verschlüsselte Dateitransfer beide unterstützt; keiner davon bietet einen Klartext-HTTP-Fallback |
-| „Der Server hat abgelehnt. Einen Arbeitsbereich herunterzuladen erfordert die Rolle admin. Ihn wiederherzustellen erfordert den Serverinhaber, der außerdem Inhaber des Arbeitsbereichs sein muss. Eine vollständige Momentaufnahme erfordert den Serverinhaber.“ | Rolle. Eine Momentaufnahme der Installation zu erstellen, aufzulisten oder herunterzuladen braucht den Serverinhaber. Einen Arbeitsbereich herunterzuladen braucht Admin; ihn wiederherzustellen braucht den Serverinhaber, der außerdem Eigentümer des Arbeitsbereichs sein muss |
-| „Dateiübertragungen sind für diese Verbindung noch nicht eingerichtet. Verbinde dich erneut mit dem Server, um eine Sicherung herunter- oder hochzuladen.“ | Diese Verbindung zum Server hat keine Dateiübertragungsbahn, daher sind **Herunterladen** und das Hochladen ausgeschaltet. Verbinde dich erneut mit dem Server und versuche es dann noch einmal |
-| „Nur der Serverinhaber kann Backups wiederherstellen. Herunterladen kannst du sie weiterhin.“ | Eine Wiederherstellung ersetzt die Datenbank eines Arbeitsbereichs auf dem Server-Host, daher stellt nur der Serverinhaber wieder her. Lade die Sicherung herunter und bitte ihn darum |
-| „Dieser Server bietet keine Sicherungsschnittstelle.“ | Auf dem Host ist kein Backup-Port verdrahtet, ein Demo-Server. Die Operationen fehlen, sie werden nicht abgelehnt |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| „Der Server hat abgelehnt. Einen Arbeitsbereich herunterzuladen erfordert die Rolle admin. Ihn wiederherzustellen erfordert den Serverinhaber, der außerdem Inhaber des Arbeitsbereichs sein muss. Eine vollständige Momentaufnahme erfordert den Serverinhaber.“ | Deine Rolle reicht nicht aus; siehe [Voraussetzungen](#voraussetzungen) |
+| „Dateiübertragungen sind für diese Verbindung noch nicht eingerichtet. Verbinde dich erneut mit dem Server, um eine Sicherung herunter- oder hochzuladen.“ | Verbinde dich erneut mit dem Server und versuche es dann noch einmal |
+| „Nur der Serverinhaber kann Backups wiederherstellen. Herunterladen kannst du sie weiterhin.“ | Lade die Sicherung herunter und bitte den Serverinhaber, sie wiederherzustellen |
+| „Dieser Server bietet keine Sicherungsfunktion.“ | Ein Demo-Server: Sicherungen sind nicht verfügbar |
 | „Die Datei ist größer, als der Server annimmt.“ | Uploads sind auf 8 GiB begrenzt. Lege die Datei auf den Server-Host und trage ihren Pfad in **Arbeitsbereichs-Datenbankdatei** ein |
-| Eine Wiederherstellung wird abgelehnt, und nichts wird ersetzt | Die Datei hat eine Prüfung nicht bestanden, und die Meldung nennt welche: Sie ist keine Arbeitsbereichsdatenbank, sie ist beschädigt, sie weicht von der Prüfsumme ab, die ihre Momentaufnahme aufgezeichnet hat, eine neuere Version des Servers hat sie geschrieben, oder ihre Webhooks oder Einladungen gehören bereits einem anderen Arbeitsbereich auf diesem Server. Nimm eine andere Kopie, oder aktualisiere zuerst den Server |
-| Eine Momentaufnahme steht als **Nicht überprüfbar** in der Liste | Sie wurde nie fertiggestellt oder vor der Zeit erstellt, in der Momentaufnahmen Prüfsummen erfassten. Erstelle eine neue; stelle in der Zwischenzeit einzelne Arbeitsbereichsdateien daraus wieder her |
-| Eine Momentaufnahme meldet, Arbeitsbereiche seien nicht erfasst worden | Diese Arbeitsbereiche wurden noch nie beschrieben, sind beschädigt, oder ihre Kopie ist fehlgeschlagen. Sieh ins Server-Log |
-| Ein Arbeitsbereich zeigt **Dieser Arbeitsbereich ist nur lesbar** | Seine Datenbank hat eine Integritätsprüfung nicht bestanden. Darin lässt sich nichts ändern, bis der Serverinhaber sie aus einer Sicherung wiederherstellt |
-| Webhooks kommen nicht mehr an, nachdem ein Arbeitsbereich auf einen anderen Server gezogen ist | Webhook-Geheimnisse wandern nicht mit der Datenbank. Speichere jeden Webhook-Trigger und jede Ticket-Synchronisierungs-Verbindung auf dem neuen Server erneut und gib dem Absender dann die neue URL |
+| Eine Wiederherstellung wird abgelehnt, und nichts wird ersetzt | Die Meldung nennt die Prüfung, die fehlgeschlagen ist ([alle Prüfungen](/de-DE/handbuch/referenz/backup/#prüfung-von-workspaceimport)). Verwende eine andere Kopie oder aktualisiere zuerst den Server |
+| Webhooks kommen nicht mehr an, nachdem ein Arbeitsbereich auf einen anderen Server gezogen ist | Speichere jeden Webhook-Trigger und jede Ticket-Synchronisierungsverbindung auf dem neuen Server erneut und gib dann dem Absender die neue URL |
 | Eine wiederhergestellte Installation hat keine Forge- oder SSO-Zugangsdaten | `secrets.json` liegt nicht in einer Momentaufnahme. Stelle sie von dort wieder her, wo du sie aufbewahrt hast, oder verbinde die Anbieter neu |
-| Einem wiederhergestellten Arbeitsbereich fehlen eingefügte Bilder | Blobs liegen neben der Datenbank, nicht darin. Kopiere `<workspaceId>/blobs/` mit |
+| Einem wiederhergestellten Arbeitsbereich fehlen eingefügte Bilder | Kopiere `<workspaceId>/blobs/` ebenfalls mit |
 
 ## Verwandte Anleitungen
 
 - [Einen Headless-Server betreiben](/de-DE/handbuch/anleitungen/headless-server-betreiben/): woher das Datenverzeichnis kommt
 - [Mit einem Remote-Server verbinden](/de-DE/handbuch/anleitungen/remote-server-verbinden/): direkte Verbindung und Verbindung über das Relay
-- [Ein Gerät koppeln](/de-DE/handbuch/anleitungen/geraet-koppeln/): das Zugangsdatum des gekoppelten Geräts, das der verschlüsselte Transfer und seine signierten Ressourcenanfragen nutzen
 
 ## Verwandte Konzepte und Referenz
 

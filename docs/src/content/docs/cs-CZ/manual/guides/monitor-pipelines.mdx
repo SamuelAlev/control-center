@@ -2,144 +2,58 @@
 title: Sledujte běhy pipeline
 description: Procházej frontu běhů, čti graf běhu a panel kroku a znovu rozjeď spadlý nebo zaseknutý krok.
 slug: cs-CZ/prirucka/navody/sledovani-pipeline
-sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
+sourceHash: 5a075274547e61600db20798be85b15659850540
 ---
 
-Po startu běhu se všechno děje tady: najdeš ho, přečteš, co který krok udělal,
-a spadlý běh znovu rozjedeš. Spuštění popisuje
-[Spusťte pipeline ručně](/cs-CZ/prirucka/navody/spusteni-pipeline/).
+Jak spustit běh, viz [Ruční spuštění pipeline](/cs-CZ/prirucka/navody/spusteni-pipeline/).
 
 ## Najdi běh
 
-1. Klikni na **Pipelines** v postranním panelu pracovního prostoru. Obrazovka
-   je fronta běhů pracovního prostoru: každý běh, nejnovější první.
-2. Filtruj levou lištou. Filtry jsou přesně tři a každý má aktuální počet:
-   **Vše**, **Běží**, **Selhalo**.
-3. Tabulku procházej pomocí <kbd>↑</kbd>/<kbd>↓</kbd> (nebo <kbd>j</kbd>/<kbd>k</kbd>)
-   a <kbd>Enter</kbd> otevře zaměřený běh. Kliknutí na řádek udělá totéž.
+1. Klikni na **Pipelines** v postranním panelu pracovního prostoru. Vypisuje každý běh pracovního prostoru, nejnovější první.
+2. Filtruj pomocí **Vše**, **Běží** nebo **Selhalo** v levém panelu.
+3. Tabulku procházej pomocí <kbd>↑</kbd>/<kbd>↓</kbd> (nebo <kbd>j</kbd>/<kbd>k</kbd>) a stiskni <kbd>Enter</kbd>, čímž otevřeš zaměřený běh, nebo klikni na řádek.
 
-Každý řádek ukáže glyf toho, jak běh začal (play u ručního spuštění, glyf
-souboru u sledování grafu kódu, jinak automatický spouštěč). Tooltip
-pojmenuje spouštěč — **Ručně**, **PR zveřejněn**, **Změna souboru** a podobně — a u
-běhu ze sledování přidá, které soubory se změnily. Pak je na řádku název
-pipeline, odznak stavu, aktivní doba (nebo pozice ve frontě u běhu `queued`)
-a jak je to dlouho, co tenhle pokus začal. Aktivní doba vynechává nečinné
-mezery mezi zastavením a novým startem a počítá jen čas, kdy běh pracoval.
+Najetím na úvodní symbol řádku uvidíš, co běh spustilo. Čekající běh místo délky ukáže své pořadí ve frontě.
 
-Pro dokončené, pozastavené a zrušené běhy filtr není. Není tu ani filtr podle
-šablony, časové okno ani pohled na historii běhů jedné šablony. Běhy jedné
-šablony porovnáš tak, že ve frontě hledáš její název.
+## Čtení běhu
 
-## Přečti detail běhu
+Nahoře na stránce běhu vidíš čas spuštění, aktivní délku, průběh kroků („3 z 7 kroků“), krok, ve kterém selhal, a proč, a tlačítka **Zopakovat** a **Smazat**. Jakmile byl běh zopakován, vedle nich hodinová ikona vypíše jeho pokusy; vyber jeden a uvidíš běh tak, jak ho ten pokus zanechal, a **Poslední pokus** tě vrátí zpět.
 
-Stránka běhu má dvě části nad sebou.
+Pod ním graf ukazuje stav a délku každého kroku a náklady, které jeho agenti dosud způsobily. Vyber krok a otevře se jeho panel:
 
-**Pruh metadat** nese čas startu, aktivní dobu, postup kroků („3 z 7 kroků“), souhrn selhání (který krok selhal a proč) a akce **Zopakovat** a **Smazat**. Jakmile byl běh zopakován, tlačítko s hodinami vedle nich vypíše jeho pokusy, nejnovější první, u každého jak skončil, kdy začal a jak dlouho byl aktivní. Vybereš-li dřívější pokus, zobrazí se stránka tak, jak ji ten pokus zanechal: každý krok ukáže pokus, který mu patřil, krok, do kterého poprvé vstoupil až pozdější pokus, se nekreslí jako běžící a náklady jsou skryté. **Poslední pokus** vrátí na běh tak, jak je. Pokusy provedené před vznikem tohoto záznamu se nevypisují.
+- Blok **Chyba**, když selhal, nebo **Přeskočeno** s důvodem.
+- **Spuštěno**, **Dokončeno**, **Délka** a po opakování **Předchozí pokusy**.
+- **Vstup** a **Výstup**. U agentského kroku je **Výstup** to, co agent odevzdal pomocí `submit_output`; u bash kroku standardní výstup skriptu.
+- **Aktivita agenta**: jedna karta na každý běh agenta se stavem, náklady a živým přepisem jeho úvah, volání nástrojů a odpovědí.
 
-**Plátno grafu** vykreslí šablonu se živým stavem a dobou každého uzlu. Uzel kroku, který spustil agenty, ukazuje také jejich dosavadní náklady a číslo se mění, dokud krok běží. Výběr uzlu otevře jeho panel kroku, který vypisuje dřívější pokusy opakovaného kroku.
-
-### Stavy běhu a kroku
-
-| Stav            | Význam                                                                                          |
-| --------------- | ----------------------------------------------------------------------------------------------- |
-| **Čeká**        | Vytvořený, ještě nespustěný                                                                     |
-| **Ve frontě**   | Přijatý, ale držený: strop **Max. souběžných běhů** téhle šablony je plný; řádky kroků ještě nejsou |
-| **Běží**        | Provádí se                                                                                      |
-| **Pozastaveno** | Čeká na něco vnějšího. Běžný stav čekání, ne zaseknutý běh                  |
-| **Dokončeno**   | Skončil úspěšně                                                                                 |
-| **Selhalo**     | Skončil chybou                                                                                  |
-| **Zrušeno**     | Zastavil ho uživatel nebo systém                                                                |
-
-Kroky mají tyhle stavy bez **Ve frontě** a navíc **Přeskočeno** pro větev,
-kterou router nezvolil, a pro potomky, kteří jsou teď nedosažitelní.
-
-**Pozastaveno** je stav, ve kterém krok agenta stráví většinu času: odeslaný
-agent nebo brána schválení drží krok, dokud práce nedorazí. Dvě pojistky
-enginu nechají spadnout celý běh, místo aby ho obnovily: krok pozastavený
-déle než 24 hodin (`extras.awaitApproval` — tělo `orchestration.awaitApproval`
-— má výjimku; `human.gate` ji nemá) a neidempotentní krok, který byl v půli
-provádění, když se server zastavil.
-
-Krok **Pursue a goal** je vyňat i z pojistky 24 hodin: zůstává pozastavený, dokud pracuje jeho cíl, a jeho stránka odkazuje na cíl. Celý běh může být také **Pozastaveno**, protože jeho orchestrace dosáhla limitu nákladů; stránka běhu pak ukáže, kolik z limitu se utratilo, a žadateli o běh **Zvýšit limit**.
-
-## Prohlédni krok
-
-Vyber uzel na plátně. Panel kroku ukáže, v tomhle pořadí:
-
-- Blok **Chyba**, když krok selhal, nebo blok **Přeskočeno** s důvodem, když
-  byl přeskočený.
-- **Spuštěno**, **Dokončeno** a trvání.
-- **Větev** — index větve u paralelních větví.
-- **Zobrazit konverzaci** — skočí do konverzace, ve které krok běžel.
-  Konverzace pipeline se v postranním panelu neukazují, takže tudy vede
-  jediná cesta dovnitř.
-- **Vstup** a **Výstup** jako sbalitelné JSON.
-- **Aktivita agenta** — jedna dlaždice na každý běh agenta, který krok
-  odeslal, se stavem, souhrnem, dobou a náklady.
-
-U kroku agenta je **Výstup** strukturovaný payload, který agent odeslal přes
-`submit_output`, ne jeho text. Stopa uvažování je v části **Aktivita agenta**
-a v konverzaci za **Zobrazit konverzaci**.
-
-U bash kroku je **Výstup** oříznutý stdout, který skript zapsal při ukončení
-s kódem 0. Nenulové ukončení nechá krok selhat a jako chybovou zprávu dá
-konec stderr.
+**Pozastaveno** je běžné: krok agenta nebo schvalovací brána tam čeká, dokud se jeho práce neprosadí. Krok pozastavený déle než 24 hodin selže celý běh, s výjimkou schválení orchestrace nebo kroku **Pursue a goal**, který odkazuje na svůj cíl tlačítkem **Otevřít cíl**. Běh zastavený na stropu nákladů své orchestrace ukazuje, kolik utratil; člověk, za kterého jedná, může stisknout **Zvýšit limit**. Všechny stavy, které krok může mít, najdeš v [Kroky pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/).
 
 ## Rozjeď znovu spadlý běh
 
-1. Přečti souhrn selhání v pruhu metadat; jmenuje krok, který selhal. Blok
-   **Chyba** v panelu kroku má zprávu.
-2. Zkontroluj **Vstup** kroku. Nejběžnější příčina je chybějící nebo špatně
-   napsaný klíč stavu. Krok prompt-agenta selže rovnou a vyjmenuje
-   nevyřešené zástupné symboly; bash krok je dosadí jako prázdné řetězce a
-   stejně se spustí, což se obvykle ukáže o krok později.
-3. U kroku agenta otevři **Zobrazit konverzaci** a přečti, co agent
-   skutečně udělal.
-4. V pruhu metadat stiskni **Zopakovat**. Kroky ve stavu **Dokončeno** a
-   **Přeskočeno** si nechají výstupy; ostatní se smažou a spustí znovu. Běh
-   se vrátí do stavu **Běží** a měření doby se pro tenhle pokus spustí znovu.
-   Pokus, který jsi zopakoval, zůstane v nabídce pokusů.
+1. Přečti selhání na stránce běhu a blok **Chyba** v kroku.
+2. Zkontroluj **Vstup** kroku. Nejčastější příčinou je chybějící nebo špatně napsaný klíč stavu: krok promptu selže a vyjmenuje nevyřešené zástupné symboly, bash krok se spustí s prázdnými hodnotami.
+3. U kroku agenta si přečti jeho **Aktivitu agenta**.
+4. Oprav pipeline, je-li potřeba, a stiskni **Zopakovat**. Dokončené a přeskočené kroky si ponechají své výstupy; ostatní se spustí znovu.
 
-Nejčastější příčiny, které stojí za kontrolu jako první:
+**Zopakovat** se zobrazí jen u selhaného nebo zrušeného běhu. Časté příčiny:
 
-- **Časový limit** — krok překročil své pole **Časový limit (ms)**. Pole je
-  v milisekundách.
-- **Chyba skriptu** — příkaz bash skončil nenulovým kódem, nebo `bash` není
-  na `PATH` hostitele serveru.
-- **Ověření schématu** — payload `submit_output` od agenta nesplnil výstupní
-  schéma kroku.
-- **Nevyřešený zástupný symbol** — `{{key}}`, na který se krok prompt-agenta
-  odkazoval, nikdo výše v toku nezapsal. Chyba vyjmenuje každý nevyřešený klíč.
-- **Neregistrované tělo** — krok, jehož klíč těla není registrovaný, při
-  načtení šablony varuje a pak se prostě nikdy nespustí.
+- **Časový limit**: krok překročil svůj **Časový limit (ms)**, který je v milisekundách.
+- **Chyba skriptu**: příkaz bash skončil nenulovým kódem, nebo `bash` není na `PATH` serveru.
+- **Ověření schématu**: výstup agenta neodpovídal **Výstupní schéma (JSON)**, které krok definuje.
+- **Nedostatek místa**: agentní krok neměl prostor, ve kterém by pracoval; přidej před něj uzel **Open conversation**.
 
-:::caution[Zopakovat funguje jen u selhaného nebo zrušeného běhu]
-Tlačítko **Zopakovat** se ukáže, jen když je běh `failed` nebo `cancelled`.
-U každého jiného stavu se engine vrátí hned a nic nespustí.
-:::
+## Zastavení běhu
 
-## Zastav zaseknutý krok
-
-Vyber běžící krok a v záhlaví panelu kroku stiskni **Ukončit běžící**. Tím
-se zabije proces kroku, krok se označí jako selhaný a spadne celý běh. Každá
-otevřená sourozenecká větev se uzavře s ním.
-
-Tahle obrazovka zrušení běhu nenabízí. `pipeline.cancel` existuje jako
-operace RPC a engine ji implementuje, ale rozhraní Pipelines ji nikde nevolá.
-**Ukončit běžící** u kroku a **Smazat** u běhu jsou jediné dostupné způsoby,
-jak běh zastavit.
+Tlačítko pro zrušení tu není. Vyber běžící krok a v jeho panelu stiskni **Ukončit běžící**: krok selže a selže s ním i běh. **Smazat** běh odstraní.
 
 ## Sleduj náklady
 
-Náklady se uvádějí po krocích, na uzlu kroku v grafu a na každé dlaždici
-pod **Aktivita agenta**. Částka za krok zahrnuje všechny jeho pokusy.
-Na stránce detailu není součet za celý běh a ve frontě běhů není sloupec
-nákladů, takže porovnání nákladů dvou běhů znamená sečíst jejich kroky.
+Každý krok na grafu ukazuje svou cenu včetně opakování a každá karta **Aktivita agenta** ukazuje cenu svého běhu. Tabulka běhů nemá sloupec s cenou.
 
 ## Související návody
 
 - [Spusťte pipeline ručně](/cs-CZ/prirucka/navody/spusteni-pipeline/)
-- [Vytvořte šablonu pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/)
+- [Vytvořte pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/)
 - [Spravujte náklady](/cs-CZ/prirucka/navody/sprava-nakladu/)
 - [Typy kroků pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/)
 

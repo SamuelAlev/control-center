@@ -2,13 +2,13 @@
 title: Intelligence du code
 description: Pourquoi un agent a besoin du compilateur, d’un moteur de correspondance structurelle et d’un débogueur — et ce que chacun répond que les autres ne peuvent pas.
 slug: fr-FR/manuel/concepts/intelligence-du-code
-sourceHash: 36b332ff84e0bd8f70d0fe6e8cc1faad3ffca2ed
+sourceHash: bd5832dbc5150e064bd3bda41e4001af913f0d2c
 ---
 
 Control Center donne à un agent quatre façons de comprendre le code au-delà de la simple lecture. Elles répondent à des questions réellement différentes, et s’il y en a quatre plutôt qu’une, c’est qu’aucun mécanisme pris isolément ne répond à toutes.
 
 | Mécanisme | Répond à | Coût |
-| --- | --- | --- |
+| -------------------- | ------------------------------------------------ | -------------------------------------- |
 | **Graphe de code** | Ce qui se trouve ici, et ce qui en dépend | Une passe d’indexation ; des requêtes peu coûteuses |
 | **Serveur de langage** | Est-ce que ceci compile vraiment, et quel est ce type | Un processus de serveur par projet |
 | **Recherche structurelle** | Où cette FORME apparaît-elle | Une analyse syntaxique par fichier |
@@ -22,17 +22,9 @@ Sans serveur de langage, un agent l’apprend au moment des tests — ou jamais.
 
 Le gain ne vient donc pas vraiment de l’outil `lsp`. Il vient de ce que `write`, `edit` et `apply_patch` sont enveloppés : après chaque écriture, le fichier passe par le serveur de langage et les diagnostics **nouvellement introduits** sont intégrés au résultat de l’outil. L’agent apprend qu’il a cassé la compilation au moment même où il l’a cassée, qu’il ait pensé à poser la question ou non.
 
-### Uniquement les nouveaux diagnostics
+Seuls les nouveaux diagnostics sont signalés. Répéter à l’agent ce qu’il a déjà lu remplit le résultat d’un bruit qu’il apprend à survoler, et la seule erreur réellement nouvelle disparaît avec le reste. Un diagnostic qui a simplement descendu de quelques lignes n’est pas nouveau.
 
-Répéter à l’agent ce qu’il a déjà lu est pire que de ne rien dire : cela remplit le résultat d’un bruit qu’il apprend à survoler, et la seule erreur réellement nouvelle disparaît avec le reste. Un registre par exécution garde la trace de ce qui a été signalé, indexé sur la gravité, le code et le message — **pas** sur la position, si bien qu’un diagnostic qui a simplement descendu de quatre lignes n’est pas signalé de nouveau comme nouveau.
-
-### Paresseux, et honnête sur son absence
-
-Aucun serveur ne démarre au lancement. L’un d’eux démarre à la première requête qui en a besoin — presque toujours la première modification d’un fichier dont il a la charge — et les serveurs inactifs sont balayés. Un hôte qui ne touche jamais à Dart ne démarre jamais d’analyseur.
-
-La détection est une **intersection** : un marqueur racine doit exister dans la copie de travail *et* le binaire doit être résolvable. Un marqueur seul dit « ce projet est du Python », et rien sur le fait que le serveur soit installé ; un binaire résolvable seul dit que l’hôte dispose d’une chaîne d’outils, et rien sur cette copie de travail. Seuls les deux réunis signifient qu’une requête peut aboutir, et un outil proposé qui échoue systématiquement est pire qu’un outil absent.
-
-Ce qu’un dépôt peut influencer reste volontairement limité. Les serveurs proviennent d’une table intégrée, jamais d’un fichier de la copie de travail, et un binaire situé dans le projet (`node_modules/.bin`) n’est utilisé que lorsque l’exécution se fait dans un bac à sable. Un serveur de langage est un programme qui tourne sur la machine du serveur : un dépôt ne peut donc pas en désigner un.
+Un serveur de langage démarre à la première requête qui en a besoin, généralement la première modification d’un fichier qu’il prend en charge, et seulement lorsque le dépôt contient le fichier marqueur du projet et que le binaire du serveur est installé sur l’hôte. Les serveurs inactifs sont arrêtés. Les serveurs viennent d’une liste intégrée, jamais d’un fichier du dépôt, et un binaire situé dans le projet (`node_modules/.bin`) n’est utilisé que lorsque l’exécution est en bac à sable : un dépôt ne peut pas désigner un programme qui s’exécute sur la machine du serveur.
 
 ## Pourquoi la recherche structurelle, alors que grep existe
 
@@ -48,15 +40,7 @@ if ($X != null) $X.dispose()
 
 correspond à une garde qui libère ce qu’elle a testé, et ne correspond pas à une garde qui libère autre chose. C’est une classe de bugs qu’aucune expression textuelle ne permet d’exprimer.
 
-### Il tourne sur le tree-sitter déjà lié
-
-Il n’y a pas de second moteur. `cc_natives` charge déjà tree-sitter et ses grammaires pour le graphe de code, avec un cache de requêtes compilées et une table de langages. Le moteur de correspondance est du Dart pur, sur des arbres qui étaient de toute façon analysés. Un second moteur structurel impliquerait un second analyseur, un second jeu de grammaires à compiler et à déployer sur chaque plateforme, et deux réponses à la question « qu’est-ce qu’une expression d’appel ».
-
-### Un fragment a besoin d’un endroit où vivre
-
-Une grammaire ne définit que ce qu’est un *fichier* entier. Analysé tel quel au niveau supérieur de Dart, `dispose(x)` est une **signature de fonction** parfaitement valide — une déclaration nommée `dispose` prenant un paramètre `x` — sans la moindre erreur pour le trahir. Un moteur de correspondance bâti sur cette analyse cherche des déclarations, ne trouve aucun appel et annonce « aucun résultat » pour un motif qui n’a jamais été lu comme il en a l’air.
-
-Ainsi, un motif est essayé dans une échelle d’échafaudages — instruction, expression, membre de classe, niveau supérieur — et le premier qui l’accepte l’emporte. Un fragment qu’aucun contexte n’accepte est signalé comme non analysable, plutôt que d’être recherché et silencieusement introuvable.
+Un fragment comme `dispose(x)` peut se lire de plusieurs façons, si bien qu’un motif est essayé comme instruction, expression, membre de classe et déclaration de niveau supérieur, et la première lecture qui s’analyse l’emporte. Un fragment qui ne s’analyse d’aucune façon est signalé comme non analysable, plutôt que recherché et silencieusement introuvable.
 
 ## Pourquoi une réécriture passe par une préparation plutôt que d’écrire
 
@@ -72,15 +56,7 @@ La boucle de l’instruction print est toujours la même : ajouter un print, to
 
 Un cadre arrêté répond d’un coup à toutes les questions sur cet instant — chaque variable locale, chaque appelant, et une expression évaluée dans la portée propre du cadre. Pour un processus bloqué ou une défaillance qui ne se reproduit qu’une fois sur dix, c’est la différence entre un après-midi et une minute.
 
-### Borné comme une enceinte, et pour la même raison
-
-Un adaptateur de débogage possède un **processus arrêté** qui retient tout ce que ce processus retient — un port, un verrou, une connexion à une base de données. Une session que personne ne pilote est une fuite qui survit au tour qui l’a lancée. Il existe donc une durée de vie stricte, exactement une session par conversation, et un second `launch` est refusé plutôt que de remplacer silencieusement le premier : un agent qui en démarre un second sans terminer le premier a presque certainement perdu la trace du premier.
-
-### Un transport, deux protocoles
-
-Le Debug Adapter Protocol partage le cadrage `Content-Length` du Language Server Protocol, et rien au-dessus — des clés de corrélation différentes, une forme d’échec différente, et un troisième type de message (les événements) sans équivalent dans LSP. Le cadrage vit à un seul endroit ; les protocoles s’y appuient séparément.
-
-Écrire le cadrage deux fois signifierait deux réponses à « un message s’étale sur deux segments », « un segment contient trois messages » et « le serveur a écrit une bannière sur stdout avant sa première trame », et une seule de ces réponses recevrait le correctif.
+Une session de débogage retient un processus arrêté et tout ce qu’il détient : un port, un verrou, une connexion à une base de données. Une session que personne ne pilote survivrait au tour qui l’a démarrée, si bien que chacune se termine au plus tard après 30 minutes.
 
 ## Voir aussi
 

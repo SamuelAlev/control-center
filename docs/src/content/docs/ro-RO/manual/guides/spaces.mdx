@@ -2,30 +2,22 @@
 title: Folosește spațiile
 description: Creează spații, setează modul unei conversații, gestionează participanții și autonomia, deschide conversații și fire și organizează spațiile în dosare.
 slug: ro-RO/manual/ghiduri-practice/spatii
-sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
+sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
 ---
 
-Acest ghid îți arată cum să folosești spațiile. Un **spațiu** este suprafața de
-mesagerie din Control Center: o cameră limitată la spațiul de lucru, cu unul sau
-mai mulți participanți (tu și/sau agenți), care deține câte un worktree
-copy-on-write pentru fiecare repo pentru care a fost creat.
-
-Camerele unu-la-unu și cele cu mai mulți agenți sunt tot spații, distinse doar
-prin numărul de participanți. Singura excepție sunt spațiile pe care agenții le
-deschid ca să vorbească între ei — vezi
-[Spații agent-la-agent](#spații-agent-la-agent) mai jos.
+Un **spațiu** este suprafața de mesagerie din Control Center: o cameră limitată la un spațiu de lucru, cu unul sau mai mulți participanți (tu și/sau agenți), care deține câte un worktree copy-on-write pentru fiecare repo pentru care a fost creat.
 
 ## Creează un spațiu
 
 1. Navighează la **Spații**
 2. Dă clic pe butonul **+** de lângă titlul Spații
-3. Dă-i un **nume** — obligatoriu. Un nume gol este refuzat; dialogul
-   rămâne deschis
+3. Dă-i un **nume**
 4. Opțional, adaugă agenți din spațiul de lucru
 5. Când spațiul de lucru are vreun repo, alege pentru care dintre ele
    provisionează acest spațiu worktree-uri. Toate sunt selectate implicit;
    deselectarea tuturor repo-urilor creează un spațiu cu nimic extras
-6. Confirmă
+6. Opțional, alege un **Dosar**
+7. Apasă **Creează**
 
 Repo-urile pe care le alegi decid și cine poate deschide spațiul. Doar membrii
 care au drept de citire pe fiecare dintre ele și a căror autentificare proprie
@@ -36,86 +28,44 @@ conversație pe care ar trebui s-o poată citi tot spațiul de lucru, deselectea
 toate repo-urile sau păstrează doar repo-uri pe care le poate citi toată lumea.
 Vezi [Spațiile urmează repo-urile lor](/ro-RO/manual/concepte/autorizare/#spațiile-urmează-repository-urile-lor).
 
-Doar un agent răspunde unui mesaj, așa că un spațiu fără agent nu pornește nimic: compozitorul o spune și îți păstrează mesajul până când menționezi un agent cu @, care îl adaugă în spațiu și trimite mesajul. Nu există niciun runner implicit în spatele unui spațiu gol.
+Doar un agent răspunde unui mesaj, așa că un spațiu fără agent nu pornește nimic: compozitorul o spune și îți păstrează mesajul până când menționezi un agent cu @, care îl adaugă în spațiu și trimite mesajul.
 
-Spațiile sunt limitate la spațiul de lucru: vezi doar agenți din spațiul de lucru
-curent, iar un spațiu nu expune niciodată date din alt spațiu de lucru.
+Fiecare repo este extras la `repos/<name>/` în interiorul spațiului. Skill-urile pe care le livrează un repo sunt accesibile din compozitor ca `/skill:<repo>:<name>`. Vezi [Skill-uri limitate la repo](/ro-RO/manual/concepte/modelul-agentilor/#skill-uri-limitate-la-repo).
 
-Fiecare repo este extras la `repos/<name>/` în interiorul spațiului. Un repo care
-își livrează propriile skill-uri de agent le contribuie agentului care lucrează în
-el — câte un set de repo o dată, schimbându-se pe măsură ce agentul se mută. Din
-composer le poți atinge pe oricare cu `/skill:<repo>:<name>`. Vezi
-[Skill-uri limitate la repo](/ro-RO/manual/concepte/modelul-agentilor/#skill-uri-limitate-la-repo).
+### În timp ce spațiul este configurat
 
-Suprafața se află la `/workspaces/<id>/spaces`, iar un singur spațiu la
-`/workspaces/<id>/spaces/<spaceId>`.
+Un spațiu nou extrage repo-urile înainte ca agenții să poată lucra în el. Mesajele pe care le trimiți între timp așteaptă și pleacă odată ce este gata. **Vezi jurnalele** deschide **Jurnale de configurare** ale spațiului, cât timp rulează configurarea sau după ce eșuează; **Reîncearcă** pornește din nou o configurare eșuată sau oprită.
+
+Un spațiu pornit dintr-un tichet lucrează pe o ramură numită după **Șablon nume de ramură** al spațiului de lucru, pe care un administrator îl setează la **Setări → Spațiu de lucru → General** (implicit `{type}/{ticket-key}-{slug}`).
 
 ## Setează modul unei conversații
 
-O conversație nouă pornește în modul implicit. Schimbă-l din **lista derulantă de
-moduri** din extrema stângă a barei de instrumente a composerului — nu din
-dialogul de creare (care nu are câmp de mod) și nu din antetul spațiului.
-
-| Mod             | Efect                                                                                                 |
-| --------------- | ----------------------------------------------------------------------------------------------------- |
-| **Agent**       | Acces complet. Modul implicit; `chat` la nivel intern, etichetat „Agent” în lista derulantă            |
-| **Plan**        | Doar citire și cercetare; livrabilul este un plan tipizat                                             |
-| **Orchestrează** | Doar citire și cercetare, plus un singur verb `propose_orchestration`; planul rulează doar după ce îl aprobi |
-
-Shift+Tab comută între modul plan și modul agent fără să deschidă lista derulantă.
-
-Un al patrulea mod, **revizuire**, există, dar nu este oferit în lista derulantă —
-este aplicat automat conversațiilor de revizuire ale unui PR.
+O conversație nouă pornește în modul **Agent**. Schimbă-l din lista derulantă de moduri din extrema stângă a barei de instrumente a compozitorului sau apasă Shift+Tab ca să comuți între modul plan și modul agent.
 
 Modul este stocat pe conversație, așa că același agent poate fi în modul plan într-o conversație și în modul agent în alta, în același spațiu. Lista derulantă schimbă doar conversația în a cărei zonă de compunere ești.
 
 :::caution[Atenție la insigna de aplicare]
-O insignă apare lângă lista derulantă de moduri când agenții spațiului rulează pe un
-adaptor care nu poate impune modul pe care l-ai ales. Doar harness-ul încorporat
-Control Center filtrează suprafața de instrumente și pune o poartă în fața fiecărui
-apel; adaptoarele Claude Code și ACP primesc modul ca o cerere pe care executantul
-lor o poate onora sau nu. Absența unei insigne înseamnă „nu se afirmă nimic”, nu
-„verificat ca sigur”.
+O insignă apare lângă lista derulantă de moduri când agenții spațiului rulează pe un adaptor care nu poate impune modul pe care l-ai ales. Doar harness-ul încorporat Control Center filtrează suprafața de instrumente și pune o poartă în fața fiecărui apel.
 :::
 
 Vezi [Moduri](/ro-RO/manual/concepte/moduri/) pentru modelul complet.
 
 ## Gestionează participanții și autonomia per agent
 
-Dă clic pe pictograma cu persoane din antetul spațiului pentru a deschide
-**Gestionează participanții**. Pentru fiecare agent aflat deja în spațiu poți:
-
-- Să-l elimini din spațiu
-- Să-i setezi **Autonomia** pentru acest spațiu: **Implicit**, **Doar propune**,
-  **Acționează cu aprobare** sau **Acționează liber**
+Dă clic pe pictograma cu persoane din antetul spațiului ca să deschizi **Gestionează participanții**. Pentru fiecare agent aflat deja în spațiu îl poți elimina sau îi poți seta **Autonomie** pentru acest spațiu: **Implicit**, **Doar propune**, **Acționează cu aprobare** sau **Acționează liber**.
 
 Cadranul de autonomie este per (spațiu, agent), așa că un agent în care ai
 încredere într-o cameră poate fi ținut pe „doar propune” în alta.
 
-## Reacționează la un mesaj
-
-Treci cu mouse-ul peste un mesaj și dă clic pe pictograma cu zâmbet pentru a
-deschide paleta de reacții. Este un set fix de șase: 👍 👎 🎉 ❤️ 👀 ✅. Nu există
-un selector liber de emoji — atingerea unui emoji îl comută pentru tine, iar
-pastilele agregate apar sub mesaj.
-
 ## Deschide o conversație
 
-Un spațiu găzduiește mai multe conversații simultan, iar acestea sunt egale, fără
-ierarhie — nu există una principală. Un spațiu păstrează mereu cel puțin o
-conversație activă: nu poți arhiva ultima conversație activă, iar deschiderea unui
-spațiu care nu are încă niciuna creează o conversație permanentă fără titlu.
+Un spațiu găzduiește mai multe conversații deodată, fiecare cu propriul istoric, sesiuni de agent și mod, toate partajând worktree-urile spațiului. Folosește una pentru a rula muncă în paralel cu același agent și același worktree.
 
-Conversațiile apar ca file în editor și ca rânduri imbricate sub spațiu în bara
-laterală, odată ce sunt mai multe. **Conversație nouă** se află în meniul de file
-nou al editorului și creează o conversație fără titlu, fără nicio solicitare de
-titlu — agentul Content synthesizer o denumește după primul mesaj. Folosește una pentru a
-rula muncă în paralel cu același agent și același worktree.
+**Conversație nouă** se află în meniul de file nou al editorului și creează o conversație fără titlu; agentul Content synthesizer o denumește după primul mesaj.
 
-Fiecare conversație își păstrează propriul istoric de mesaje, propriile sesiuni
-de agent și propriul mod, împărțind în schimb worktree-urile spațiului.
-Închiderea unei file o ascunde; **Arhivează conversația** (rândul din bara
-laterală sau meniul contextual al filei de chat) arhivează doar acea conversație.
+Închiderea filei unei conversații o arhivează, dacă nu este ultima conversație activă a spațiului sau dacă un agent încă lucrează în ea. Apasă Cmd+Shift+T (Ctrl+Shift+T pe Windows și Linux) ca să redeschizi fila tocmai închisă, sau alege **Conversații arhivate** din meniul de file nou ca să aduci înapoi una mai veche.
+
+Starea de citit aparține fiecărei conversații și ție: citirea unei conversații lasă celelalte din spațiu necitite, iar dacă alt membru o citește, nu o șterge pentru tine.
 
 ## Pornește un fir
 
@@ -123,23 +73,7 @@ Treci cu mouse-ul peste orice mesaj și alege **Pornește fir**. Asta deschide o
 conversație ancorată la acel mesaj: ancora alimentează contextul agentului noii
 conversații cu o singură linie, iar istoricul părintelui **nu** este copiat.
 
-Odată ce un fir are răspunsuri, mesajul de care atârnă dezvoltă un rând dedesubt —
-chipurile celor care au vorbit, numărul de răspunsuri și când a sosit ultimul
-răspuns. Acel rând este calea de întoarcere: dacă dai clic pe el, se deschide (sau
-primește focus) fila firului. Este singura urmă pe care o lasă un fir în fluxul din
-care s-a ramificat, motiv pentru care există.
-
-Fila unui fir este intitulată `Thread: <name>` și poartă simbolul de ramură, așa
-că două file din același spațiu nu sunt niciodată confundate una cu alta.
-
-Firele nu se imbrică niciodată — ancorarea la un mesaj care se află deja într-un
-fir este refuzată. Antetul conversației trimite înapoi la mesajul de ancoră.
-Ștergerea mesajului de ancoră șterge firul, iar arhivarea conversației părinte nu
-blochează firele ei existente.
-
-## Starea de citire
-
-Starea de citire aparține fiecărei conversații și ție: citirea unei conversații lasă celelalte din spațiu necitite, iar dacă alt membru o citește, nu o șterge pentru tine. O conversație este citită odată ce ajungi la cel mai nou mesaj al ei. Un spațiu arată punctul de necitit cât timp oricare dintre conversațiile lui este necitită; conversațiile arhivate nu contează niciodată. Când conversațiile sunt listate sub spațiu, punctul stă pe conversația care are muncă nevăzută, nu pe rândul părinte.
+Odată ce un fir are răspunsuri, mesajul de care atârnă arată cine a vorbit, numărul de răspunsuri și când a sosit ultimul răspuns. Dă clic pe rândul acela ca să deschizi fila firului. Firele nu se cuibăresc niciodată, iar ștergerea mesajului-ancoră șterge firul.
 
 ## Organizează spațiile în dosare
 
@@ -148,7 +82,8 @@ Dosarele grupează spațiile din bara laterală după ce se potrivește muncii t
 Fă clic dreapta pe un dosar (sau folosește comanda care apare când treci cu mouse-ul peste el) ca să:
 
 - **Fixează dosarul** ca să-l păstrezi în vârful listei tale.
-- **Redenumește dosarul** sau **Personalizează…** ca să-i dai o iconiță, un emoji sau un monogram de una sau două litere, și o culoare.
+- **Redenumește dosarul** sau **Personalizează…** ca să-i dai o iconiță, un emoji sau un monogram de una până la trei litere,
+  și o culoare.
 - **Partajează…** ca să-l deschizi oamenilor sau întregului spațiu de lucru.
 - **Mută în sus** / **Mută în jos** ca să-l reordonezi.
 - **Șterge dosarul**. Spațiile lui rămân, fără dosar, cu excepția cazului în care bifezi caseta care le șterge și pe ele.
@@ -171,20 +106,11 @@ Butonul de sortare de deasupra listei ordonează spațiile, în fiecare dosar ș
 
 ### Lasă un agent să le organizeze
 
-Cere unui agent, în orice conversație, de exemplu „grupează-mi spațiile după repository și fixează dosarul release”. Folosește `list_space_folders` și `organize_space_folders` ca să creeze dosare, să schimbe iconița și culoarea, să le șteargă, să așeze spații și să seteze sortarea și ordinea ta, iar bara laterală se actualizează pe măsură ce lucrează. Un agent acționează cu drepturile tale asupra dosarelor și cu două limite proprii: nu partajează niciodată un dosar și nu poate face o mutare care ar schimba cine poate citi un spațiu. Aceste decizii rămân în seama ta.
+Cere unui agent, în orice conversație, de exemplu „grupează-mi spațiile după repository și fixează dosarul release”, iar bara laterală se actualizează pe măsură ce lucrează. Un agent acționează cu drepturile tale asupra dosarelor și cu două limite proprii: nu partajează niciodată un dosar și nu poate face o mutare care ar schimba cine poate citi un spațiu. Acestea rămân în seama ta.
 
 ## Spații agent-la-agent
 
-Spațiile pe care agenții le deschid ca să vorbească între ei sunt grupate separat
-în bara laterală, sub **Agenți**, restrânse implicit și afișate estompat. Nu-ți
-cresc niciodată insigna de necitite — pălăvrăgeala agenților este discretă prin
-construcție, nu printr-o setare pe care trebuie să o găsești.
-
-Tipul unui spațiu este una dintre cinci valori: `topic` (implicitul pentru orice
-creezi), `agentPeer`, `system` (gestionat de pipeline), `pr` (creat când o
-suprafață de PR are nevoie de o ancoră de worktree și ascuns din bara laterală
-până când are mesaje) și `slack` (creat de puntea de chat pentru un fir Slack sau
-un DM de bot și tratat ca o conversație umană obișnuită).
+Spațiile pe care agenții le deschid ca să vorbească între ei sunt grupate separat în bara laterală, sub **Agenți**, restrânse implicit și afișate estompat. Nu-ți cresc niciodată insigna de necitite.
 
 ## Ghiduri conexe
 

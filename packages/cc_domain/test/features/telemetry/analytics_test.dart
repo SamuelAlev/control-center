@@ -191,7 +191,7 @@ void main() {
         AnalyticsEvents.pipelineRunFinished(
           workspaceId: 'w',
           pipelineRunId: 'p',
-          templateId: 'meeting_summary',
+          pipelineId: 'meeting_summary',
           outcome: 'completed',
         ),
         AnalyticsEvents.settingChanged(
@@ -215,7 +215,7 @@ void main() {
         ),
         AnalyticsEvents.pipelineRunRequested(
           workspaceId: 'w',
-          templateId: 't',
+          pipelineId: 't',
           trigger: AnalyticsEvents.pipelineTriggerKind('webhook:acme deploy'),
           dryRun: false,
           started: true,

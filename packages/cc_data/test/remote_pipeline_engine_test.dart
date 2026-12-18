@@ -12,7 +12,7 @@ void main() {
 
   const runPayload = {
     'id': 'run-1',
-    'template_id': 't-1',
+    'pipeline_id': 't-1',
     'workspace_id': 'ws-1',
     'status': 'running',
     'started_at': '2026-07-01T09:00:00.000',
@@ -42,11 +42,11 @@ void main() {
       );
       expect(run, isNotNull);
       expect(run!.id, 'run-1');
-      expect(run.templateId, 't-1');
+      expect(run.pipelineId, 't-1');
       final call = host.lastCall('pipeline.start')!;
       // A run has to be created somewhere: the workspace is named on the wire.
       expect(call.args['workspace_id'], 'ws-1');
-      expect(call.args['template_id'], 't-1');
+      expect(call.args['pipeline_id'], 't-1');
       expect(call.args['trigger_event_type'], 'push');
       expect(call.args['trigger_payload'], {'a': 1});
       expect(call.args['dedup_key'], 'k');

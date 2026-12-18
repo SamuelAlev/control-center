@@ -3,19 +3,10 @@ title: Kurasi umpan berita Anda
 description: Tambahkan dan kelola feed RSS/Atom, baca artikel dengan pemblokiran konten, dan ketahui bahwa feed Anda mengikuti Anda di setiap ruang kerja.
 dateModified: 2026-09-19
 slug: id-ID/panduan-pengguna/panduan-praktis/umpan-berita
-sourceHash: c1da09f77eb9fd8d38fdc707694d567a7c6a8cd0
+sourceHash: 87b862081b9fe017e565ffb0bd88849540cd475c
 ---
 
-Panduan ini menunjukkan cara Anda membentuk umpan berita: sumber apa saja yang
-ditariknya, bagaimana artikel dibaca, dan apa yang dilakukan pemblokiran konten.
-
-:::caution[Umpan berita bersifat per pengguna, bukan per ruang kerja]
-Feed dan artikel adalah milik pengguna yang sedang masuk: daftar feed, status
-baca, dan bookmark Anda mengikuti Anda ke setiap ruang kerja dan ke setiap
-perangkat tempat Anda masuk, dan tidak ada pengguna lain yang melihatnya. Feed
-tersimpan di basis data global server, jadi URL `/newsfeed` membawa id ruang
-kerja hanya karena setiap rute dalam aplikasi memang begitu.
-:::
+Feed, status baca, dan bookmark Anda hanya milik Anda: semuanya mengikuti Anda ke setiap ruang kerja dan setiap perangkat tempat Anda masuk, dan tidak ada anggota lain yang melihatnya.
 
 ## Membaca artikel
 
@@ -24,16 +15,11 @@ kerja hanya karena setiap rute dalam aplikasi memang begitu.
 3. Persempit daftar dengan kotak pencarian atau pemilih sumber
 4. Beralih antara kisi majalah dan daftar padat dengan tombol tata letak
 
-Membuka artikel akan menandainya sudah dibaca. Gunakan **Tandai semua sudah dibaca** di
-tajuk halaman — tombol ini muncul hanya selama ada yang belum dibaca — untuk
-membersihkan tumpukan sekaligus, dan kontrol bookmark pada kartu untuk
-menyimpannya nanti.
-
-Pilihan tata letak tetap tersimpan antar peluncuran.
+Membuka artikel akan menandainya sudah dibaca. **Tandai semua sudah dibaca** di tajuk halaman menghapus tumpukannya; kontrol bookmark pada kartu menyimpan artikel untuk nanti.
 
 ## Menambahkan feed
 
-1. Buka **Pengaturan → Anda → Umum** (ikon pengaturan di tajuk umpan
+1. Buka **Pengaturan → Anda → Umpan berita** (ikon pengaturan di tajuk umpan
    berita langsung membukanya di **Umpan berita**)
 2. Di kartu **Feed**, tekan **Tambah feed**
 3. Isi **nama** dan **URL feed** (RSS atau Atom)
@@ -45,77 +31,36 @@ Titik periksa: feed muncul di daftar **Feed** dan artikelnya masuk setelah
 pengambilan pertama. URL yang sudah berlangganan akan ditolak dengan "Feed
 dengan URL ini sudah ada."
 
-Empat belas feed disemai untuk setiap pengguna pada penggunaan pertama: Control
-Center, The Verge, TechCrunch, Hacker News, ByteByteGo, Product Hunt, TLDR AI,
-Import AI, The Pragmatic Engineer, Martin Fowler, Irrational Exuberance milik
-Will Larson, The Engineering Manager, Lea Verou, dan CSS-Tricks.
+Server yang mengambil feed, jadi feed di jaringan privat atau di mesin server itu sendiri ditolak. Empat belas feed disiapkan untuk setiap pengguna saat pertama kali digunakan.
 
 ## Mengelola feed
 
-Setiap baris di daftar **Feed** memberi Anda tiga kontrol:
-
-| Kontrol       | Efek                                                                         |
-| ------------- | ---------------------------------------------------------------------------- |
-| Sakelar       | Nonaktifkan feed. Baris yang dinonaktifkan diredupkan dan tidak lagi diambil |
-| Ikon segarkan | Ambil feed yang ini sekarang                                                  |
-| Ikon sampah   | Hapus feed, setelah konfirmasi                                                |
-
-**Segarkan semua** di bagian atas daftar akan mengambil setiap feed yang aktif.
-
-Subjudul feed menampilkan deskripsinya dan berapa lama sejak terakhir diambil;
-feed yang gagal menampilkan galat di tempatnya, dengan warna peringatan.
+Setiap baris di daftar **Feed** memiliki sakelar untuk berhenti mengambilnya, ikon segarkan, dan ikon hapus. **Segarkan semua** mengambil setiap feed yang aktif; selain itu, server mengambilnya setiap 30 menit. Feed yang pengambilan terakhirnya gagal menampilkan galatnya di bawah namanya.
 
 Tidak ada sarana penyuntingan — untuk mengubah nama, URL, atau user agent feed,
 hapus lalu tambahkan lagi.
 
-Pengambilan berjalan sepenuhnya di server: sekali per pengguna saat booting (dan
-pada penggunaan pertama untuk akun yang dibuat belakangan), lalu setiap 30
-menit.
-
 ## Memblokir iklan dan pelacak di pembaca
 
-1. Di Pengaturan → Anda → Umum, di bawah Umpan berita, temukan **Preferensi pembaca**
+1. Di Pengaturan → Anda → Umpan berita, temukan **Preferensi pembaca**
 2. Biarkan **Buka artikel di aplikasi** aktif untuk memakai pembaca bawaan, atau
    nonaktifkan untuk menyerahkan artikel ke peramban sistem Anda
 3. Biarkan **Blokir iklan, pelacak & banner cookie** aktif
 
-Pemblokiran aktif secara default. Pembaca tersemat hanya tersedia di macOS dan
-Windows: pada build web dan di Linux peramban sistem _adalah_ pembacanya dan
-artikel terbuka di sana (tab baru di web). Di web, tombol pemblokiran, kartu
-**Filter daftar** dan kartu **Situs tepercaya** ditampilkan tetapi tidak dapat diubah, dan masing-masing menyatakan bahwa pemblokiran konten bekerja di aplikasi desktop. Saat pemblokiran dimatikan, kedua kartu tetap terlihat dengan cara yang sama dan meminta Anda menyalakannya.
+Pemblokiran aktif secara default. Pembaca bawaan hanya ada di aplikasi desktop di macOS dan Windows; di Linux dan di web, artikel dibuka di peramban Anda tanpa pemblokiran.
 
-Pembaca dalam aplikasi tidak memformat ulang artikel. Pembaca merender halaman
-penerbit di webview tersemat dan menekan iklan, pelacak, dan banner cookie
-menggunakan daftar filter yang di-cache.
-
-### Memeriksa atau memperbarui daftar filter
-
-Kartu **Filter daftar** menunjukkan berapa banyak aturan penyembunyi cookie,
-penyembunyi iklan, dan pemblokir jaringan yang dimuat, plus parameter pelacak
-yang dihapusnya dan kapan daftar terakhir diperbarui. Tekan **Periksa
-pembaruan** untuk menyegarkannya.
-
-Sumbernya adalah EasyList, i-dont-care-about-cookies, Fanboy Cookiemonster,
-beberapa daftar uBlock Origin, dan daftar parameter pelacak uBO. Sampai ada
-unduhan yang berhasil, kartu tersebut melabeli daftar sebagai default bawaan
-yang tidak pernah diperbarui — jumlah aturan iklan, cookie, dan jaringan tetap
-nol; penghapusan parameter pelacak tetap memakai set default bawaan.
+Kartu **Filter daftar** menampilkan berapa banyak aturan yang dimuat dan kapan daftar terakhir diperbarui. Tekan **Periksa pembaruan** untuk menyegarkannya.
 
 ### Memasukkan situs ke daftar izin
 
 Sebagian situs rusak saat pemblokiran aktif.
 
-1. Di Pengaturan → Anda → Umum, di bawah Umpan berita, buka **Situs tepercaya**
+1. Di Pengaturan → Anda → Umpan berita, buka **Situs tepercaya**
 2. Tekan **Tambahkan situs tepercaya** dan masukkan domainnya
 
 Pemblokiran dilewati di sana.
 
 ## Pemecahan masalah
-
-### Feed yang saya tambahkan muncul di ruang kerja lain
-
-Memang begitu. Umpan berita bersifat per pengguna, bukan per ruang kerja — feed
-Anda mengikuti Anda ke mana pun Anda masuk. Lihat peringatan di bagian atas.
 
 ### Baris feed menampilkan galat, bukan deskripsi
 

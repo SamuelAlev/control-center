@@ -504,5 +504,37 @@ void main() {
       await tester.pump();
       expect(find.text('null'), findsOneWidget);
     });
+
+    testWidgets('a long string goes under its key at full width', (
+      tester,
+    ) async {
+      final brief = '\n${'Report what a careful reviewer would raise. ' * 6}';
+      await tester.pumpWidget(
+        testWrap(
+          SizedBox(
+            width: 320,
+            child: SingleChildScrollView(
+              child: JsonTreeView(
+                value: {
+                  'review_level': 'balanced',
+                  'review_level_reporting_brief': brief,
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final key = tester.getRect(find.text('review_level_reporting_brief'));
+      final value = tester.getRect(find.text('"$brief"'));
+      expect(value.top, greaterThanOrEqualTo(key.bottom));
+      expect(value.width, greaterThan(250));
+      // A short value stays on its key's line.
+      expect(
+        tester.getTopLeft(find.text('"balanced"')).dy,
+        tester.getTopLeft(find.text('review_level')).dy,
+      );
+      expect(tester.takeException(), isNull);
+    });
   });
 }

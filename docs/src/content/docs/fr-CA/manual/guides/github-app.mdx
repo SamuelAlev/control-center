@@ -2,12 +2,10 @@
 title: Créer la GitHub App
 description: Dotez votre serveur de sa propre GitHub App en un clic et installez-la là où se trouvent vos dépôts, pour que chacun dans l’organisation puisse l’utiliser depuis n’importe quel serveur.
 slug: fr-CA/manuel/guides/github-app
-sourceHash: e58a9f9ff53eb59fe1059dcd8898c41b284a1e85
+sourceHash: f79fbaf0af091786152b2100affe52c8300a18f7
 ---
 
-Ce guide vous montre comment donner à votre serveur sa propre GitHub App. Cela
-prend environ deux minutes, seul le propriétaire du serveur s’en occupe, et il
-ne faut le faire qu’une fois par serveur.
+Seul le propriétaire du serveur fait cela, une fois par serveur, et cela prend environ deux minutes.
 
 :::note[Vous n’en avez peut-être pas besoin]
 Lorsque Control Center Connect est activé, les gens se connectent à GitHub au
@@ -20,24 +18,7 @@ propres applications** : l’App du serveur n’est utilisée que dans ce cas. 
 Pour connecter ensuite votre propre compte, voir
 [Configurer l’intégration GitHub](/fr-CA/manuel/guides/integration-github/).
 
-## Ce que fait l’app
-
-Une même inscription répond à deux tâches différentes :
-
-| Tâche | Ce qui y répond | Pourquoi c’est important |
-| --- | --- | --- |
-| **Une personne se connecte** | L’identifiant client et le secret client de l’app | Chacun obtient un identifiant GitHub qui lui est propre, sur le serveur, sur chaque appareil |
-| **Le serveur agit** | L’identifiant de l’app et sa clé privée | Les agents, les pipelines, les tâches d’interrogation et les réponses du robot reçoivent des jetons limités à un seul dépôt à la fois |
-
-La seconde tâche n’emprunte jamais l’identifiant d’une personne en bloc. Chaque
-jeton émis par le serveur couvre un seul dépôt et se limite à ce qu’un membre
-responsable peut y faire. Lire un dépôt lié ne requiert que l’app ; tout ce qui
-écrit requiert un membre capable de pousser. L’automatisation n’approuve jamais
-une demande de tirage.
-
-L’app du serveur ne s’applique que sous **Utiliser mes propres applications**. Avec Control Center ou un Connect personnalisé, Connect exécute chaque voie, GitHub compris; l’app du serveur reste enregistrée mais inutilisée jusqu’à ce que vous reveniez en arrière. Un espace de travail sur ses propres applications ([Donner à un espace de travail sa propre app](#donner-à-un-espace-de-travail-sa-propre-app)) utilise sa propre app à la place, quel que soit le mode du serveur. Une app dont
-certains champs manquent est une erreur, pas un repli : les connexions GitHub
-sont refusées tant que tous les champs ne sont pas remplis.
+L’application remplit deux rôles : les personnes s’y connectent, et le serveur en reçoit des jetons pour les agents, les pipelines et l’interrogation, un dépôt à la fois, et jamais au-delà de ce qu’un membre responsable peut faire. Une application dont certains champs manquent est une erreur, et non une solution de repli : les connexions GitHub sont refusées tant que chaque champ n’est pas renseigné.
 
 ## Prérequis
 
@@ -63,15 +44,13 @@ sont refusées tant que tous les champs ne sont pas remplis.
    la clé privée, l’identifiant client et le secret client, puis ouvre la page
    d’installation de l’app
 
-Rien n’est copié à la main, et le code de conversion va directement de GitHub à
-votre serveur. Le lien ne fonctionne qu’une fois et expire au bout de dix
-minutes ; s’il a expiré, cliquez de nouveau sur **Créer mon application GitHub**.
+Le lien ne fonctionne qu’une fois et expire au bout de dix minutes ; s’il a expiré, cliquez de nouveau sur **Créer mon application GitHub**.
 
 L’app s’appelle `Control Center <code>` et demande exactement ce qu’utilise
 Control Center :
 
 | Permission | Accès |
-| --- | --- |
+| ------------------------------------------ | -------------- |
 | Metadata | Lecture |
 | Contents | Lecture et écriture |
 | Pull requests | Lecture et écriture |
@@ -102,13 +81,7 @@ travail va dans **Paramètres → Espace de travail → Intégrations**, repère
 sous Hébergement de code et clique sur **Installer l’application GitHub**. La liste indique chaque compte
 sur lequel l’app est installée et signale une installation suspendue.
 
-## Partager l’installation d’une organisation
-
-Une organisation installe la GitHub App une seule fois. Ensuite, toute personne de l’organisation qui se connecte à GitHub sur un serveur Control Center peut utiliser l’installation, quel que soit ce serveur : le sien, celui d’un collègue ou un serveur à elle. Il n’y a rien à autoriser serveur par serveur.
-
-Chaque jeton qu’obtient un serveur appartient à la personne connectée, est limité à un dépôt et à son rôle sur ce dépôt, si bien qu’il ne dépasse jamais ce qu’elle pourrait faire sur GitHub. Le journal d’audit de GitHub montre cette personne agissant par l’intermédiaire de l’app.
-
-Pour que Control Center cesse d’accéder à une organisation, un propriétaire de l’organisation supprime l’installation ou réduit ses dépôts sur GitHub. Retirer une personne de l’organisation lui retire aussi son accès.
+Une organisation installe l’application une seule fois ; ensuite, toute personne qui s’y connecte par l’application peut utiliser l’installation, depuis n’importe quel serveur. Pour empêcher Control Center d’atteindre une organisation, un propriétaire de l’organisation retire l’installation ou restreint ses dépôts sur GitHub.
 
 ## L’enregistrer plutôt à la main
 
@@ -116,7 +89,7 @@ La carte **Applications fournisseur** accepte aussi directement les valeurs,
 pour une app que vous avez enregistrée vous-même :
 
 | Groupe | Champs |
-| --- | --- |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- |
 | **Agir en tant que serveur** | **Identifiant d’application**, et **Clé privée** (le `.pem` au complet, lignes `BEGIN` et `END` comprises) |
 | **Connexion des utilisateurs** | **Identifiant client** et **Secret client**. **URL de rappel** affiche l’URL à enregistrer, textuellement |
 | **Conversations de pull request** | **Login du bot**, résolu lorsque vous testez la connexion |
@@ -126,6 +99,8 @@ comme la carte l’affiche, laissez **Expire user authorization tokens** activé
 accordez les permissions du tableau ci-dessus. Cliquez sur **Tester** : cela
 demande à GitHub sur quels comptes l’app est installée, afin de ne pas confondre
 « enregistré » et « fonctionne ».
+
+Pour renouveler la clé privée ou le secret client de l’application, générez-en un nouveau sur la page GitHub de l’application, collez-le dans **Applications fournisseur** et cliquez sur **Tester**.
 
 ## La configurer depuis le `.env` du serveur
 
@@ -164,15 +139,7 @@ serveur :
    client** sous **Connexion des utilisateurs**. Cliquez sur **Tester** une fois
    qu’ils sont renseignés
 
-Les membres se connectent alors à cette app pour cet espace de travail. Un espace
-de travail sur ses propres applications ne se rabat jamais sur l’app du serveur
-ni sur Connect : tant que ses champs ne sont pas complets, son travail GitHub est
-refusé. Le même choix couvre Google Calendar, Linear et la recherche de GIF, chacun
-avec ses propres champs à côté de son fournisseur sur la même page. Voir
-[Donner à un espace de travail sa propre application Linear](/fr-CA/manuel/guides/integration-linear/#donner-à-un-espace-de-travail-sa-propre-application-linear)
-et [Donner à un espace de travail son propre client Google](/fr-CA/manuel/guides/connecter-calendrier/#donner-à-un-espace-de-travail-son-propre-client-google).
-Les autres choix de cette carte, et ce que fait chacun, sont décrits dans
-[Choix par espace de travail](/fr-CA/manuel/reference/connect/#choix-par-espace-de-travail).
+Les membres se connectent alors à cette application pour cet espace de travail. Un espace de travail qui utilise ses propres applications ne se rabat jamais sur l’application du serveur ni sur Connect : tant que ses champs ne sont pas complets, son travail GitHub est refusé. Le même choix s’applique à Google Calendar, Linear et la recherche de GIF ; voir [Donner à un espace de travail sa propre application Linear](/fr-CA/manuel/guides/integration-linear/#donner-à-un-espace-de-travail-sa-propre-application-linear) et [Choix par espace de travail](/fr-CA/manuel/reference/connect/#choix-par-espace-de-travail).
 
 ## Dépannage
 
@@ -215,4 +182,3 @@ Applications → Installed GitHub Apps** du compte concerné.
 - [Parler à Control Center depuis une PR GitHub](/fr-CA/manuel/guides/conversations-pr-github/)
 - [Connecter un hébergeur de code](/fr-CA/manuel/guides/connecter-hebergeur-de-code/)
 - [Exécuter un serveur Connect](/fr-CA/manuel/guides/executer-serveur-connect/)
-- [Gérer les clés API](/fr-CA/manuel/guides/cles-api/)

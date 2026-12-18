@@ -2487,6 +2487,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get permissionHostExecution => 'ホストでコマンドを実行';
 
   @override
+  String get permissionControlPlaneWrite => 'スペース、会話、実行を変更';
+
+  @override
+  String get permissionControlPlaneDelete => 'スペース、パイプライン、実行を削除';
+
+  @override
+  String get permissionAutomationChange => 'パイプライン、トリガー、スケジュールを変更';
+
+  @override
+  String get permissionRunStart => '他のスペースやパイプラインで実行を開始';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return '$provider のサインインが切れています。もう一度サインインしてください。';
   }

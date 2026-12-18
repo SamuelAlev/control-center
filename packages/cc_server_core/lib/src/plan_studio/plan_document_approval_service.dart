@@ -108,8 +108,8 @@ class PlanDocumentApprovalService {
     if (existing != null && existing.status == OrchestrationStatus.failed) {
       // Approving a plan whose execution failed runs it again. The approve use
       // case treats any terminal row as done, so without this the plan was
-      // stuck: its pipeline template (room id baked into every node) could
-      // only be retried as-is. Reset to `proposed` and drop the template and
+      // stuck: its pipeline (room id baked into every node) could
+      // only be retried as-is. Reset to `proposed` and drop the pipeline and
       // run so both are regenerated; the hires, team and project are kept.
       await _orchestrations.change(
         workspaceId,
@@ -180,7 +180,7 @@ class PlanDocumentApprovalService {
     return {'orchestration_id': orchestrationId};
   }
 
-  /// [failed] rewound to an unapproved row in [spaceId] with no template or
+  /// [failed] rewound to an unapproved row in [spaceId] with no pipeline or
   /// run, so the next approval regenerates both. `copyWith` cannot clear
   /// fields, hence the explicit rebuild.
   static Orchestration _resetForRerun(Orchestration failed, String spaceId) =>

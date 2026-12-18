@@ -590,6 +590,23 @@ PrCommit prCommitFromGitHub(GitHubCommit c) {
   );
 }
 
+/// The part of a comment's `body_html` worth carrying: all of it when it holds
+/// a pre-signed attachment URL, nothing otherwise.
+///
+/// A private repository's `github.com/user-attachments/*` image resolves only
+/// against a browser session; the `private-user-images.*` URL in `body_html`
+/// is the one form a client can fetch, so the renderer splices it over the
+/// markdown's own. Every other comment's HTML repeats its markdown, and a
+/// conversation holds hundreds of comments: keeping it would double the cached
+/// row and the wire payload for nothing.
+String? attachmentBodyHtml(String? bodyHtml) {
+  if (bodyHtml == null ||
+      !bodyHtml.contains('private-user-images.githubusercontent.com')) {
+    return null;
+  }
+  return bodyHtml;
+}
+
 /// Pr code review comment from git hub.
 PrCodeReviewComment prCodeReviewCommentFromGitHub(GitHubReviewComment c) {
   return PrCodeReviewComment(
@@ -609,6 +626,7 @@ PrCodeReviewComment prCodeReviewCommentFromGitHub(GitHubReviewComment c) {
     reviewId: c.pullRequestReviewId,
     isFileLevel: c.isFileLevel,
     isOutdated: !c.isFileLevel && c.line == null,
+    bodyHtml: attachmentBodyHtml(c.bodyHtml),
   );
 }
 
@@ -698,6 +716,7 @@ PrReviewSubmission prReviewSubmissionFromGitHub(
     body: r.body,
     submittedAt: r.submittedAt,
     reactions: reactions,
+    bodyHtml: attachmentBodyHtml(r.bodyHtml),
   );
 }
 
@@ -750,6 +769,7 @@ IssueComment issueCommentFromGitHub(GitHubIssueComment c) {
     user: _toPrUser(c.user),
     createdAt: c.createdAt,
     reactions: reactionGroupsFromSummary(c.reactions),
+    bodyHtml: attachmentBodyHtml(c.bodyHtml),
   );
 }
 

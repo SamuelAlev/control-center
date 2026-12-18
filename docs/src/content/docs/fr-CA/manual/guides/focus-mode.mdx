@@ -3,209 +3,92 @@ title: Utiliser le mode concentration et les ambiances sonores
 description: Lancez une session de concentration chronométrée, avec une pastille de compte à rebours flottante et des notifications supprimées, puis façonnez l’ambiance sonore adaptative qui joue pendant celle-ci.
 dateModified: 2026-08-17
 slug: fr-CA/manuel/guides/mode-focus
-sourceHash: ff9c662a34d0f9de367d9b1cbee34e55db6a4d28
+sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
 ---
 
-Ce guide montre comment lancer une session de concentration : un bloc
-chronométré pendant lequel Control Center supprime les notifications non
-urgentes et fait flotter une pastille de compte à rebours au-dessus de vos autres
-fenêtres. Il couvre aussi l’ambiance sonore qui joue (par défaut) pendant
-celle-ci — une piste d’ambiance sans fin que votre serveur synthétise en direct,
-façonnée par l’ambiance que vous choisissez, la météo extérieure et l’heure du
-jour.
-
-Une session de concentration est une fonctionnalité de niveau shell. Elle n’est
-liée à aucun pilier — elle ne change pas la disposition, ne masque pas la barre
-latérale et ne modifie aucune surface de révision de PR.
+Une session de concentration est un bloc chronométré pendant lequel Control Center supprime les notifications non urgentes et fait flotter une pastille de compte à rebours au-dessus de vos autres fenêtres. Une ambiance sonore est une piste d’ambiance sans fin que votre serveur synthétise en direct, selon l’ambiance que vous choisissez, la météo de votre lieu et l’heure de la journée. Par défaut, elle démarre avec une session de concentration.
 
 :::note[Application de bureau seulement]
-La pastille flottante et le mini-lecteur détachable de l’ambiance sonore sont des
-fenêtres natives sœurs, montées uniquement par l’amorçage du bureau. La version
-Web sur `app.usectrl.dev` n’a ni l’une ni l’autre, ni de chaîne de notifications
-du système d’exploitation, donc une session de concentration n’a rien à y montrer
-ni à y supprimer. Le panneau d’ambiance sonore et sa lecture fonctionnent
-partout où vous vous connectez à un serveur.
+La pastille flottante et le mini-lecteur de l’ambiance sonore sont des fenêtres de bureau, et l’application Web n’affiche aucune notification système ; une session de concentration n’a donc rien à y afficher ni à y supprimer. L’ambiance sonore joue aussi dans l’application Web.
 :::
 
 ## Démarrer une session de concentration
 
-1. Cliquez sur l’icône de concentration à droite de la barre de titre (infobulle
-   **Démarrer une session de concentration**)
-2. Dans la boîte de dialogue, saisissez un **Objectif** facultatif — ce sur quoi
-   vous travaillez
+1. Cliquez sur **Démarrer une session de concentration** en bas de la barre latérale
+2. Dans la boîte de dialogue, saisissez un **Objectif** facultatif
 3. Choisissez une **Durée** : 25m, 50m, 1h, 1h 30m ou 2h. La valeur par défaut
    est 50m et votre dernier choix est mémorisé
-4. Appuyez sur **Démarrer**
+4. Laissez **Bloquer les notifications** activé pour couper les notifications non urgentes, ou désactivez-le pour ne garder que la minuterie
+5. Appuyez sur **Démarrer**
 
-Point de contrôle : le bouton de la barre de titre est remplacé par une puce aux
-couleurs d’accent qui indique les minutes restantes, la pastille flottante
-apparaît au-dessus de vos autres fenêtres et — si **Démarrer avec le mode
-concentration** est activé — l’ambiance sonore se met à jouer.
+L’entrée de la barre latérale affiche maintenant les minutes restantes, la pastille apparaît au-dessus de vos autres fenêtres et, avec **Démarrer avec le mode concentration** activé, l’ambiance sonore se met à jouer.
 
-Deux autres points d’entrée mènent à la même session :
-
-- **⌘K → Start focus session** ouvre la même boîte de dialogue.
-- **⌘⇧⌥F** démarre immédiatement une session avec votre durée mémorisée et sans
-  objectif — la boîte de dialogue est ignorée. Un second appui met fin à la
-  session.
+Vous pouvez aussi lancer une session depuis ⌘K (**Démarrer une session de concentration**), depuis la barre de menus ou le panneau de la zone de notification, ou avec **⌘⇧⌥F**, qui en démarre une immédiatement avec la durée mémorisée et sans objectif.
 
 ## Lire la pastille flottante
 
-La pastille est une petite fenêtre sans cadre que vous pouvez déplacer n’importe
-où. Elle affiche :
+La pastille affiche le temps restant, votre objectif et une barre de progression, et vous pouvez la déplacer où vous voulez. Survolez-la pour **Pause** / **Reprendre** et **Complete**.
 
-- Un point de présence en direct et le temps restant au format `mm:ss`
-- Votre objectif, ou « Focus session » lorsque vous n’en avez pas défini
-- Une fine barre de progression le long du bord inférieur
-
-Survolez-la pour révéler deux actions :
-
-- **Pause** / **Resume** — arrête le compte à rebours. La mise en pause est
-  locale à la pastille ; la session elle-même reste active.
-- **Complete** — met fin à la session.
-
-La pastille s’en tient à la palette sombre, quel que soit le thème utilisé par la
-fenêtre principale, parce qu’elle flotte au-dessus d’un contenu de bureau
-arbitraire.
-
-Si vous fermez la pastille depuis la barre de titre, la session continue de
-s’exécuter. Appuyez sur le bouton image dans l’image à côté de la puce de
-concentration (infobulle **Réduire dans la barre**) pour la ramener.
+Si vous fermez la pastille, la session continue de s’exécuter. Cliquez sur les minutes dans la barre latérale et choisissez **Réduire dans la barre** pour la ramener.
 
 ## Savoir ce qui est supprimé
 
-Pendant qu’une session est active avec **Bloquer les notifications** activé (le
-réglage par défaut), Control Center écarte toutes les notifications sauf deux
-catégories, qui sont toujours livrées :
-
-- **Réunion imminente** — une alerte de réunion que vous voyez après coup ne vaut
-  rien
-- **PR publiée**
-
-Tout le reste est supprimé en silence pendant toute la session — aucun son,
-aucun toast du système d’exploitation. Les notifications supprimées ne sont pas
-mises en file pour une livraison ultérieure. Désactivez **Bloquer les notifications**
-dans les paramètres de la session pour garder le minuteur sans rien mettre
-en sourdine.
-
-## Lire une ambiance sonore
-
-1. Cliquez sur l’icône de haut-parleur à droite de la barre de titre (infobulle
-   **Ambiances sonores**) pour ouvrir le panneau
-2. Choisissez une **Ambiance** — **Concentration**, **Essor**, **Détente** ou
-   **Sommeil**
-3. Appuyez sur **Lire**
-
-Point de contrôle : la carte **En cours de lecture** nomme la scène actuelle — la
-météo à l’emplacement de votre espace de travail, la température en °C et le
-libellé de l’emplacement. Tant qu’elle affiche « Réglage de l'ambiance… », la
-scène est encore en cours de résolution.
-
-La piste n’est pas une boucle. Votre serveur la synthétise en continu à partir de
-l’ambiance, de la météo en direct à l’emplacement de l’espace de travail et de
-l’heure du jour. La pluie sonne claire et animée, l’orage, fort et venteux, le
-brouillard, étouffé ; la nuit est plus sombre et plus réverbérante que le midi.
-L’ambiance définit le vocabulaire :
-
-| Ambiance    | Son                                                                              |
-| ----------- | -------------------------------------------------------------------------------- |
-| Concentration | Ambiance douce et alerte avec une pulsation grave — conçue pour rester sous le travail |
-| Essor       | Mélodie entraînante avec une pulsation douce — pour quand le travail pèse lourd   |
-| Détente     | Nappes plus chaudes et plus consonantes, sans rythme                             |
-| Sommeil     | Drones graves avec presque aucun événement, réverbération profonde               |
-
-Changer d’ambiance pendant la lecture transfère la lecture à la nouvelle ambiance
-sans l’arrêter.
-
-Le panneau est aussi accessible depuis ⌘K, sous la catégorie **Focus**, à côté de
-la session de concentration elle-même.
-
-## Façonner le son
-
-- **Réglage** (Concentration, Essor et Détente) — un pavé carré avec un curseur
-  déplaçable. L’axe horizontal va de **Doux** à **Énergique** (combien
-  d’événements se produisent), l’axe vertical va de **Planant** à **Brillant** (à
-  quel point le son est ouvert). Double-touchez le pavé pour revenir au centre
-  neutre ; les touches fléchées déplacent le curseur. Votre réglage est mémorisé
-  par ambiance, et les ajustements glissent dans le mixage en cours — le flux ne
-  redémarre jamais. L’ambiance Sommeil n’est pas réglable par conception.
-- **Volume** — un curseur de 0 à 100 %, dont la valeur par défaut est 60 %. Il
-  est distinct du volume du système et il est mémorisé.
-- **Emplacement** — détecté automatiquement à partir de l’espace de travail.
-  Appuyez sur **Actualiser la météo** pour récupérer la scène de nouveau.
-
-## Détacher le mini-lecteur
-
-Pendant la lecture audio, la barre de titre affiche un second bouton (infobulle
-**Détacher le lecteur**). Il fait flotter un petit HUD toujours au premier plan
-avec lecture/pause, le glyphe de la météo, le nom de la scène et un bouton
-**Revenir à l’application** — pratique lorsqu’une session de concentration vous a
-complètement emmené dans une autre application.
-
-Mettre en pause depuis le mini-lecteur ne le ferme pas ; seul son bouton de
-fermeture (ou la fermeture de l’application) le fait disparaître.
-
-## Utiliser les deux ensemble
-
-Les deux fonctionnalités sont couplées par un seul interrupteur dans le panneau
-d’ambiance sonore : **Démarrer avec le mode concentration**, activé par défaut.
-
-- Démarrer une session de concentration démarre l’ambiance sonore si rien n’est
-  déjà en lecture.
-- Mettre fin à la session — peu importe comment, y compris quand le minuteur
-  arrive à zéro — l’arrête, même si vous avez démarré l’ambiance sonore
-  manuellement.
-
-Désactivez l’interrupteur pour garder les deux indépendantes.
+Pendant qu’une session est en cours avec **Bloquer les notifications** activé, toute notification est supprimée, sauf **Réunion imminente** et **PR publiée**. Les notifications supprimées ne sont pas remises plus tard ; la cloche les enregistre tout de même. Voir [Configurer les notifications](/fr-CA/manuel/guides/notifications/).
 
 ## Mettre fin à une session
 
 L’une ou l’autre de ces actions y met fin :
 
-- Cliquez sur la puce de concentration dans la barre de titre (infobulle **Mode
-  concentration actif — appuyez pour terminer**)
+- Cliquez sur les minutes dans la barre latérale et choisissez **Terminer la session de concentration**
 - Appuyez sur **Complete** sur la pastille
 - Appuyez sur **⌘⇧⌥F**
 - Choisissez **Exit focus mode** dans ⌘K
-- Laissez le minuteur s’écouler — la session se termine automatiquement à zéro
+- Laissez la minuterie aller à son terme
 
-La pastille se ferme, les notifications reprennent immédiatement et l’ambiance
-sonore s’arrête.
+Les notifications reprennent immédiatement et l’ambiance sonore s’arrête.
 
-## Comprendre ce qui ne persiste pas
+Une session dure le temps d’une exécution de l’application : quitter Control Center la termine. Seuls votre durée et votre choix de **Bloquer les notifications** sont mémorisés.
 
-Une session ne dure que le temps d’une exécution de l’application. Quittez et
-rouvrez Control Center et vous repartez inactif avec un minuteur réinitialisé,
-même au milieu d’une session — il n’y a aucune récupération après plantage et
-aucun historique des sessions.
+## Lire une ambiance sonore
 
-Seules deux choses sont conservées : votre durée préférée et l’indicateur de
-blocage des notifications. L’objectif, le temps écoulé et l’état d’ouverture de
-la pastille ne le sont pas.
+1. Cliquez sur **Ambiances sonores** en bas de la barre latérale
+2. Choisissez une **Ambiance** : **Concentration**, **Essor**, **Détente** ou **Sommeil**
+3. Appuyez sur **Lire**
 
-La lecture est tout aussi éphémère — l’ambiance sonore est toujours arrêtée au
-lancement. Votre ambiance, votre volume et vos réglages par ambiance persistent ;
-le flux lui-même ne reprend jamais de lui-même.
+**En cours de lecture** indique la scène : la météo, la température et le lieu. Le lieu provient de votre appareil si vous l’autorisez, sinon de la position réseau du serveur. Appuyez sur **Actualiser la météo** pour la récupérer à nouveau.
+
+| Ambiance    | Son                                                                              |
+| ----- | --------------------------------------------------------- |
+| Concentration | Ambiance douce et alerte avec une pulsation grave, pour rester sous le travail |
+| Essor | Mélodie entraînante avec une pulsation douce, pour quand le travail pèse lourd |
+| Détente     | Nappes plus chaudes et plus consonantes, sans rythme                             |
+| Sommeil     | Drones graves avec presque aucun événement, réverbération profonde               |
+
+Changer d’ambiance pendant la lecture change le son sans l’arrêter.
+
+## Façonner le son
+
+- **Réglage** (Concentration, Essor et Détente) : faites glisser le curseur. L’axe horizontal va de **Doux** à **Énergique**, l’axe vertical de **Planant** à **Brillant**. Double-touchez pour réinitialiser ; les touches fléchées déplacent le curseur. Votre réglage est mémorisé par ambiance. L’ambiance Sommeil n’a pas de réglage.
+- **Volume** : distinct du volume du système, et mémorisé.
+
+## Détacher le mini-lecteur
+
+Pendant qu’une ambiance sonore joue, la boîte de dialogue Ambiances sonores propose **Détacher le lecteur**. Cela fait flotter un petit lecteur toujours au premier plan, avec lecture et pause, la scène et un bouton **Revenir à l’application**. Seul son bouton de fermeture le retire.
+
+## Utiliser les deux ensemble
+
+**Démarrer avec le mode concentration**, dans la boîte de dialogue Ambiances sonores et activé par défaut, relie les deux : démarrer une session de concentration lance l’ambiance sonore si rien ne joue, et la fin de la session l’arrête, même si vous l’avez lancée à la main. Désactivez-le pour garder les deux indépendants.
+
+L’ambiance sonore ne reprend jamais toute seule après le redémarrage de l’application. Ouvrez la boîte de dialogue et appuyez sur **Lire**.
 
 ## Dépannage
 
-### Le pavé de réglage est absent
+### Aucune entrée Ambiances sonores
 
-Vous êtes sur l’ambiance Sommeil, qui n’est délibérément pas réglable. Passez à
-Concentration ou Détente pour retrouver le pavé.
-
-### Rien ne joue après le redémarrage de l’application
-
-C’est voulu — la lecture est toujours arrêtée au lancement de l’application.
-Ouvrez le panneau et appuyez de nouveau sur **Lire**. Si le silence persiste,
-vérifiez le curseur de volume du panneau, qui est distinct du volume du système.
-
-### La météo ou la température semble erronée
-
-La scène suit l’emplacement de l’espace de travail actif. Appuyez sur **Actualiser
-la météo** dans le panneau pour la récupérer de nouveau.
+Sous Linux, l’application de bureau lit l’audio via libmpv. Si ce composant n’est pas installé, l’entrée est masquée.
 
 ## Guides connexes
 
 - [Configurer les notifications](/fr-CA/manuel/guides/notifications/)
+- [Garder l’application dans la barre de menus](/fr-CA/manuel/guides/application-de-bureau/)
 - [Raccourcis clavier](/fr-CA/manuel/reference/raccourcis-clavier/)

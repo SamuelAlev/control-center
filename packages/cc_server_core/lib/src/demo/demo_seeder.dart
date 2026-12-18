@@ -42,15 +42,15 @@ import 'package:cc_domain/features/orchestration/domain/entities/orchestration.d
 import 'package:cc_domain/features/orchestration/domain/entities/orchestration_proposal.dart';
 import 'package:cc_domain/features/orchestration/domain/entities/orchestration_status.dart';
 import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_domain/features/plan_studio/domain/entities/plan_document.dart';
 import 'package:cc_domain/features/plan_studio/domain/repositories/plan_studio_repositories.dart';
 import 'package:cc_domain/features/plan_studio/domain/value_objects/plan_graph.dart';
@@ -107,7 +107,7 @@ class DemoSeeder {
     required TodoRepository todoRepository,
     required AgentRunLogRepository runLogRepository,
     required PipelineRunRepository pipelineRunRepository,
-    required PipelineTemplateRepository pipelineTemplateRepository,
+    required PipelineRepository pipelineRepository,
     required WorkProductRepository workProductRepository,
     required ReviewCohortRepository reviewCohortRepository,
     required ReviewSpaceRepository reviewSpaceRepository,
@@ -133,7 +133,7 @@ class DemoSeeder {
        _todos = todoRepository,
        _runLogs = runLogRepository,
        _pipelineRuns = pipelineRunRepository,
-       _pipelineTemplates = pipelineTemplateRepository,
+       _pipelines = pipelineRepository,
        _workProducts = workProductRepository,
        _reviewCohorts = reviewCohortRepository,
        _reviewSpaces = reviewSpaceRepository,
@@ -161,7 +161,7 @@ class DemoSeeder {
   final TodoRepository _todos;
   final AgentRunLogRepository _runLogs;
   final PipelineRunRepository _pipelineRuns;
-  final PipelineTemplateRepository _pipelineTemplates;
+  final PipelineRepository _pipelines;
   final WorkProductRepository _workProducts;
   final ReviewCohortRepository _reviewCohorts;
   final ReviewSpaceRepository _reviewSpaces;
@@ -171,8 +171,8 @@ class DemoSeeder {
   final PlanDocumentRepository _planDocuments;
   final IsolatedRepoRepository _isolatedRepos;
 
-  /// The product's own `WorkspaceSeeder` (CEO + specialists + pipeline
-  /// templates). Run first so the demo's flavour data sits on top of a
+  /// The product's own `WorkspaceSeeder` (CEO + specialists + pipelines).
+  /// Run first so the demo's flavour data sits on top of a
   /// workspace that looks like any other.
   final Future<void> Function(String workspaceId)? _baseSeed;
 
@@ -217,7 +217,7 @@ class DemoSeeder {
     await ensureCast();
     await _baseSeed?.call(workspaceId);
     await seedDemoSkills(dataDir: _dataDir, workspaceId: workspaceId);
-    await _prunePipelineTemplates(workspaceId);
+    await _prunePipelines(workspaceId);
     await _seedMembers(workspaceId);
     await _seedRepos(workspaceId);
     final agents = await _seedAgents(workspaceId);
@@ -946,18 +946,18 @@ class DemoSeeder {
     }
   }
 
-  /// Prunes the product's built-in pipeline templates down to the demo's set.
+  /// Prunes the product's built-in pipelines down to the demo's set.
   ///
   /// The base seeder installs the full catalogue; a demo keeps the tour pair
-  /// plus the shell-and-gate template. The boot reconcile is pointed at the
+  /// plus the shell-and-gate pipeline. The boot reconcile is pointed at the
   /// SAME whitelist in demo mode (see `runCcServer`), so it cannot quietly
   /// re-add the rest. `release_checks` is not a built-in — it is upserted
   /// with the runs, after this prune.
-  Future<void> _prunePipelineTemplates(String workspaceId) async {
-    final templates = await _pipelineTemplates.forWorkspace(workspaceId);
-    for (final template in templates) {
-      if (!kDemoPipelineTemplateIds.contains(template.templateId)) {
-        await _pipelineTemplates.deleteById(workspaceId, template.templateId);
+  Future<void> _prunePipelines(String workspaceId) async {
+    final pipelines = await _pipelines.forWorkspace(workspaceId);
+    for (final pipeline in pipelines) {
+      if (!kDemoPipelineIds.contains(pipeline.pipelineId)) {
+        await _pipelines.deleteById(workspaceId, pipeline.pipelineId);
       }
     }
   }
@@ -965,7 +965,7 @@ class DemoSeeder {
   /// Finished pipeline runs with real step rows, so the Pipelines surfaces
   /// show history, cost and per-step output instead of an empty state.
   ///
-  /// Steps are fabricated against the template's REAL step ids (read back
+  /// Steps are fabricated against the pipeline's REAL step ids (read back
   /// after pruning), so a run page resolves every step to its definition.
   /// The failure sits on a visible work node — the canvas hides the terminal
   /// sentinel, and a failure recorded only there paints every node green.
@@ -974,15 +974,15 @@ class DemoSeeder {
     List<({String id, String name})> spaces,
   ) async {
     final spaceId = spaces.isEmpty ? null : spaces.first.id;
-    await _pipelineTemplates.upsert(demoReleaseChecksTemplate(workspaceId));
+    await _pipelines.upsert(demoReleaseChecksPipeline(workspaceId));
     final byId = <String, PipelineDefinition>{};
-    for (final template in await _pipelineTemplates.forWorkspace(workspaceId)) {
-      byId[template.templateId] = template;
+    for (final pipeline in await _pipelines.forWorkspace(workspaceId)) {
+      byId[pipeline.pipelineId] = pipeline;
     }
 
     for (final spec in demoPipelineRuns()) {
-      final template = byId[spec.templateId];
-      if (template == null) {
+      final pipeline = byId[spec.pipelineId];
+      if (pipeline == null) {
         continue;
       }
       final startedAt = _now().subtract(spec.startedAgo);
@@ -993,7 +993,7 @@ class DemoSeeder {
           // the ticket seeding above. A fixed id per workspace collided in
           // `workspace_routes` and sent step rows into the wrong database.
           id: '$workspaceId:${spec.runId}',
-          templateId: spec.templateId,
+          pipelineId: spec.pipelineId,
           workspaceId: workspaceId,
           status: spec.status,
           triggerEventType: spec.triggerEventType,
@@ -1009,7 +1009,7 @@ class DemoSeeder {
       );
       for (var i = 0; i < spec.steps.length; i++) {
         final step = spec.steps[i];
-        final definition = template.step(step.stepId);
+        final definition = pipeline.step(step.stepId);
         final stepStarted = startedAt.add(Duration(seconds: step.startSec));
         final ran = step.status != PipelineStepStatus.skipped;
         await _pipelineRuns.insertStepRun(

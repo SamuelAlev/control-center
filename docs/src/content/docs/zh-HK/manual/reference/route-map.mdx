@@ -2,23 +2,21 @@
 title: 路由圖
 description: Control Center 註冊的每條路由，連同其畫面與查詢參數。
 slug: zh-HK/手冊/參考/路由圖
-sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
+sourceHash: 9cffb1bb71f35701d8737c6235ffb84792afc7b6
 ---
 
 ## 應用程式外殼
 
-應用程式外殼（`ControlCenterLayout`）透過 `ShellRoute` 包住工作區內的每條路由。**外殼內的每個目的地都帶工作區前綴 —— `/workspaces/:workspaceId/…` —— 而 URL 中的工作區 id 是作用中工作區的唯一事實來源。** 只有建立上下文之前的畫面沒有前綴：`/splash`、`/onboarding`，以及裸的 `/workspaces` 選擇器；它們都是全螢幕畫面，位於外殼之外。
+應用程式內的每個畫面都位於 `/workspaces/:workspaceId/…` 之下，而 URL 中的工作區 id 即為作用中的工作區。只有 `/splash`、`/onboarding` 與裸的 `/workspaces` 選擇器沒有前綴；它們都是全螢幕畫面，位於外殼之外。
 
-當**已登入使用者**至少連接了一個程式碼託管平台，且至少存在一個工作區時，這道關卡才會通過。
-
-缺少憑證與缺少設定是分開處理的，而區分它們的依據是 `users.onboarding_finished_at`，它讀自呼叫者自己的 `identity.me` —— 絕不是「工作區存在」，因為一旦有人被邀請進入一個並非由自己建立的工作區，後者馬上就不成立。在未連接任何程式碼託管平台時，已完成入門的帳戶會留在應用程式內：工作區外殼會顯示一則警告，並附上前往 **設定 → 你 → 個人資料** 的連結，登入即位於該處。尚未完成的則前往 `/onboarding`。當該旗標仍然未知時，守衛會停留在啟動畫面，而不是憑猜測行事，因為它絕不會把人從入門流程重新導向出去。
+完成一次引導設定之前，每條路由都會把你導向 `/onboarding`。之後，若程式碼託管平台登入已失效，工作區會改為顯示警告。
 
 ## 無前綴路由
 
-| 路徑                       | 畫面                                             |
+| 路徑                           | 畫面                                                                                  |
 | -------------------------- | ------------------------------------------------ |
 | `/splash`                  | 啟動畫面，用於判定入門關卡                       |
-| `/onboarding`              | 連接程式碼託管平台、建立或加入工作區、沙箱、預設配接器，然後是語音。當帳戶已屬於某個工作區時，會略過工作區這一步 |
+| `/onboarding` | 首次設定：**你**、**登入**（僅限伺服器擁有者）、**連接**、**工作區**、**沙箱**、**配接器**、**語音**。只顯示你仍需要的步驟 |
 | `/workspaces`              | 工作區清單與選擇器                               |
 | `/workspaces/:workspaceId` | 重新導向至 `/workspaces/:workspaceId/inbox`      |
 
@@ -31,37 +29,38 @@ sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 | `/inbox`                                | —                                         | 統一收件箱：按審查生命週期分類的 PR，以及阻塞操作員的非 PR 工作。通過守衛後的落地路由；裸的 `/workspaces/:workspaceId` 會重新導向至此 |
 | `/spaces`                               | —                                         | 空間畫面，未選取任何空間                                                                                                                                                 |
 | `/spaces/:spaceId`                      | `?m=<messageId>`, `?tab=<key>`            | 單一空間；`m` 深層連結至某則訊息，並在開啟時消費一次                                                                                                                      |
+| `/documents` | — | 文件中樞，**最近** |
+| `/documents/mine` | — | **我的文件** |
+| `/documents/shared` | — | **與我共用** |
+| `/documents/trash` | — | **最近刪除** |
+| `/documents/:documentId` | — | 一份文件或畫布 |
 | `/tickets`                              | —                                         | 工單看板                                                                                                                                                                 |
 | `/tickets/:ticketId`                    | —                                         | 工單主從檢視                                                                                                                                                             |
 | `/projects/:projectId`                  | —                                         | 項目概覽                                                                                                                                                                 |
 | `/pull-requests`                        | `?repo=<owner/name>`                      | PR 清單；`repo` 會在左側欄中選取該程式庫                                                                                                                                   |
 | `/pull-requests/compose`                | `?space=<spaceId>`                        | 撰寫新的 pull request；`space` 指定由哪個空間的隔離工作樹提供分支                                                                                                          |
-| `/pull-requests/:owner/:repo/:prNumber` | `?tab=<key>`, `?comment=<id>`             | PR 詳情，附差異檢視器；`comment` 是某則評論的數字 REST id                                                                                                                  |
+| `/pull-requests/:owner/:repo/:prNumber` | `?tab=<key>`, `?comment=<id>`, `?commits=<sha,sha>`, `?forge=<forge>` | PR 詳情，附差異檢視器；`comment` 是某則評論的數字 REST id，`commits` 把差異範圍限定於這些提交，`forge`（`gitlab` 或 `bitbucket`）則會為 GitHub 以外的任何平台設定 |
 | `/pipelines`                            | —                                         | 管線執行清單                                                                                                                                                             |
-| `/pipelines/run`                        | `?templateId=<id>`                        | 手動執行啟動器                                                                                                                                                           |
-| `/pipelines/:runId`                     | —                                         | 管線執行詳情（步驟時間軸）                                                                                                                                                 |
+| `/pipelines/run`                        | `?pipelineId=<id>`                        | 手動執行啟動器                                                                                                                                                           |
+| `/pipelines/:runId`                     | `?attempt=<n>`                            | 管線執行詳情；`attempt` 會開啟已重試執行的較早一次嘗試（從 1 起算） |
 | `/plans`                                | —                                         | Plan Studio 中樞：作用中的計劃、計劃文件、劇本                                                                                                                             |
 | `/plans/:kind/:id`                      | —                                         | 單一計劃的 Plan Studio；`kind` 為 `orchestration` 或 `document`                                                                                                          |
 | `/meetings`                             | —                                         | 會議清單                                                                                                                                                                 |
 | `/meetings/record`                      | —                                         | 即時會議錄製畫面                                                                                                                                                         |
 | `/meetings/:meetingId`                  | —                                         | 會議詳情：筆記、轉寫、待辦事項、決策                                                                                                                                       |
 | `/calendar`                             | —                                         | 日曆：月、週與議程檢視                                                                                                                                                     |
-| `/calendar/:eventId`                    | —                                         | 日曆活動詳情（同層路由；共用日曆頁面鍵）                                                                                                                                   |
+| `/calendar/:eventId`                    | —                                         | 日曆活動詳情 |
 | `/newsfeed`                             | —                                         | 資訊動態清單                                                                                                                                                             |
 | `/newsfeed/article/:articleId`          | —                                         | 文章閱讀器                                                                                                                                                               |
-| `/observability`                        | —                                         | 可觀測性中樞：在使用工作區執行日誌資訊源之上的用量、洞察、即時與質素分頁。預設為用量分頁                                                                                      |
+| `/observability`                        | `?tab=<tab>`                              | 可觀測性中樞：用量、洞察、即時與質素分頁；`tab` 為 `usage`（預設）、`insights`、`live` 或 `quality` |
+| `/observability/code-executions` | `?run=<runId>`, `?conversation=<id>`, `?agent=<agentId>`, `?status=<status,status>` | 工作區各次運行所執行的腳本，最新者在前；參數可把清單縮小至某一次運行、對話或代理，或某些結果 |
+| `/observability/code-executions/:executionId` | — | 一次程式碼執行的記錄 |
 | `/users/:login`                         | —                                         | GitHub 使用者個人資料                                                                                                                                                     |
 | `/teams/:organization/:slug`            | —                                         | GitHub 組織團隊個人資料                                                                                                                                                   |
 | `/api-keys`                             | —                                         | API 金鑰管理。**沒有導覽入口** —— 只能透過 URL 存取                                                                                                                        |
 | `/settings/…`                           | —                                         | 設定畫面（見下文）                                                                                                                                                        |
 
-對話與討論串**沒有自己的路由** —— 討論串是 `/spaces/:spaceId` 內的一個對話，以編輯器分頁的形式開啟，而不是以 URL 定位。
-
-**沒有 `/dashboard` 路由**，也沒有儀表板畫面。分析介面是 `/observability`，從側邊欄頁腳進入。
-
-**側邊欄沒有「計劃」項目**。Plan Studio 會從產生該計劃的對話中、該計劃所在的那一列，以編輯器分頁的形式開啟；`/plans` 與 `/plans/:kind/:id` 都是深層連結。同樣，也沒有「目標」頁面：目標會以分頁形式，在擁有它的空間中開啟。
-
-`/observability` 與 `/pull-requests/compose` 在路由標題註冊表和麵包屑註冊表中都沒有項目，因此兩者在視窗標題中都只顯示應用程式名稱，也沒有麵包屑路徑。
+對話、討論串與目標各自沒有路由：每一個都會在其空間中以編輯器分頁開啟（`?tab=`）。計畫也會以分頁開啟；`/plans` 與 `/plans/:kind/:id` 為深層連結。側欄依序列出 **收件箱**、**工單**、**Pull requests**、**文件**、**行事曆**、**會議**與**管線**，然後是你的空間；**Newsfeed**、**可觀測性**與**設定**位於其頁腳。
 
 ## 設定路由
 
@@ -71,7 +70,7 @@ sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 
 ### 你
 
-| 路徑                          | 畫面                                                                       |
+| 路徑                           | 畫面                                                                                  |
 | ----------------------------- | -------------------------------------------------------------------------- |
 | `/settings/you/profile`       | 你在此伺服器上的帳戶：名稱、用戶名稱、圖片與登入（設定的落地頁） |
 | `/settings/you/profile?section=accounts` | 已連接的帳戶：你自己的程式碼託管、工單、日曆與聊天登入，以及來自聊天的工單草稿 |
@@ -79,14 +78,14 @@ sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 | `/settings/you/audio`         | 麥克風、聽寫、會議偵測與聲景輸出                                           |
 | `/settings/you/notifications` | 逐事件開關、勿擾時段                                                       |
 | `/settings/you/commits`       | 誰會在你啟動的工作所產生的提交中獲得署名，以及你的提交簽署金鑰             |
-| `/settings/you/desktop`       | 僅限桌面應用程式：系統匣圖示、關閉視窗與登入時開啟                         |
+| `/settings/you/desktop`       | 僅限桌面應用程式：系統匣圖示、關閉視窗、登入時開啟，以及來自 Control Center 以外的連結的開啟位置       |
 | `/settings/you/devices`       | 已配對的手機與遙控                                                         |
-| `/settings/you/general`       | 兩個分區各有標題。`?section=newsfeed`：摘要、文章開啟方式、內容封鎖。`?section=links`：外部連結的開啟位置 |
+| `/settings/you/newsfeed`      | 摘要、文章開啟方式、內容封鎖                                                |
 | `/settings/you/labs`          | 完成前可先試用的功能。版本沒有時此處為空 |
 
 ### 工作區
 
-| 路徑                               | 畫面                                                                                                |
+| 路徑                           | 畫面                                                                                  |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `/settings/workspace/profile`      | 此工作區的個人資料與身分：名稱、電郵、git 作者 |
 | `/settings/workspace/general`      | 名稱、標誌、密鑰 glob、審查並行數、分支命名、危險區域 |
@@ -95,46 +94,40 @@ sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 | `/settings/workspace/members`      | 名冊與邀請                                               |
 | `/settings/workspace/repositories` | 在此工作區註冊的程式庫                                                                              |
 | `/settings/workspace/environments` | 環境定義：空間可以啟動什麼，以及工作樹執行哪些工作 |
+| `/settings/workspace/environments/:definitionId` | 單一環境定義；`new` 會開啟一個未儲存的定義 |
 | `/settings/workspace/agents`       | 已註冊的代理身分                                                                                    |
 | `/settings/workspace/skills`       | 技能設定                                                                                            |
 | `/settings/memory`                 | 工作區記憶：事實、政策、改進提案（`?tab=improvements`）及知識圖譜 |
+| `/settings/memory/facts/:factId` | 單一事實 |
+| `/settings/memory/policies/:policyId` | 單一政策 |
 | `/settings/memory/improvements/:proposalId` | 單一提案：變更內容、證據、評估與決定 |
 | `/settings/workspace/permissions`  | 代理權限：護欄矩陣與假設情境探測                                                                    |
+| `/settings/workspace/code-mode` | 程式碼模式：本伺服器是否執行腳本，以及腳本執行所受的限制 |
 | `/settings/workspace/schedules` | 排程與監看，依狀態分組，並提供 **新增排程**；然後是排程限制、cron 排程與摘要所用的時區，以及由伺服器啟動的執行等待答覆的時間長短（管理員可編輯；成員只能閱讀） |
-| `/settings/workspace/schedules/:ruleId` | 單一排程：備註、詳情、最近的喚醒與執行 |
-| `/settings/pipelines`              | 管線範本                                                                                            |
-| `/settings/pipelines/:templateId`  | 管線範本編輯器（拖放式畫布）                                                                        |
+| `/settings/workspace/schedules/:recordId` | 單一排程：備註、詳情、最近的喚醒與執行 |
+| `/settings/pipelines`              | 管線                                                                                       |
+| `/settings/pipelines/:pipelineId`  | 管線編輯器（拖放式畫布）                                                                        |
 
 ### 伺服器
+
+標示為*擁有者*的頁面只顯示給伺服器擁有者；標示為*擁有者、管理員*的頁面也會顯示給工作區管理員。
 
 | 路徑                           | 畫面                                                                                  |
 | ------------------------------ | ------------------------------------------------------------------------------------- |
 | `/settings/server/connection`  | 連接與狀態                                                                            |
-| `/settings/server/sso`         | 單一登入（SAML、OIDC、SCIM 佈建）                                                     |
-| `/settings/server/providers`   | 模型供應商與配接器                                                                    |
-| `/settings/server/mcp`         | 內建與外部 MCP 伺服器                                                                 |
+| `/settings/server/sso`         | 單一登入（SAML、OIDC、SCIM 佈建）。*擁有者*                                           |
+| `/settings/server/providers`   | 模型供應商與配接器；`?adapter=<id>` 會開啟一個執行器，例如 `claude-code`                  |
+| `/settings/server/mcp`         | 內建與外部 MCP 伺服器。*擁有者、管理員*                                              |
 | `/settings/server/voice`       | 語音與會議模型（ASR、說話人分離）                                                     |
 | `/settings/server/rigs`        | 測試機：這部主機可啟動的內容、基礎映像、自訂映像、執行中的機器                         |
 | `/settings/server/sandbox`     | 沙箱執行授權：代理可從其在你程式庫中的工作副本執行的程式 |
-| `/settings/server/people`      | 本伺服器上的人員，以及每個地址是否已確認（僅限伺服器擁有者）       |
-| `/settings/server/audit`       | 稽核軌跡：伺服器的，以及你管理的工作區的                            |
+| `/settings/server/people`      | 本伺服器上的人員，以及每個地址是否已確認。*擁有者*                                       |
+| `/settings/server/audit`       | 稽核軌跡：伺服器的，以及你管理的工作區的；`?cursor=` 可向前翻頁。*擁有者、管理員*        |
 | `/settings/server/maintenance` | 三個分區各有標題。`?section=diagnostics`：沙盒、嵌入、記錄、崩潰報告。`?section=backup`：安裝快照、按工作區匯出、匯入與刪除。`?section=about`：版本建置及其更新 |
 
 頁面包含多個分區時，會以 `?section=<id>` 開啟其中一個；未帶此參數則開啟頁面頂部。命令面板會按各分區自身的名稱列出，因此搜尋 **備份與還原** 或 **Newsfeed** 仍能找到相應位置。
 
 設定側欄頂部的搜尋欄（按 `/`）可按頁面名稱、其中一個分區，或頁面上的某張卡片或某一列來找到頁面：輸入語音模型的名稱，會列出 **語音與會議模型**。
-
-`kSettingsNav` 位於 `lib/features/settings/settings_nav.dart`，是此清單的唯一事實來源，包括每個頁面的分區。`settings_nav_test.dart` 固定唯一的 id、唯一的路由、攤平後的 J/K 順序、三個範圍，以及分區連結。它不會走訪每個已註冊的 `GoRoute`。
-
-## 路由設定
-
-| 關注點         | 檔案                                                    |
-| -------------- | ------------------------------------------------------- |
-| 路由器         | `lib/router/app_router.dart`                            |
-| 路由建構器     | `lib/router/routes.dart`                                |
-| 認證守衛       | `lib/router/guards.dart`                                |
-| 入門關卡       | `lib/features/auth/providers/onboarding_providers.dart` |
-| 設定導覽       | `lib/features/settings/settings_nav.dart`               |
 
 ## 另請參閱
 

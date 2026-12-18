@@ -2,12 +2,10 @@
 title: Transférer des ports depuis un terminal
 description: Joignez un serveur de développement démarré dans un Terminal (VM) ou un shell de l’hôte — depuis votre machine, depuis le Navigateur (VM), depuis Android, sur votre réseau ou sous un domaine de développement avec HTTPS.
 slug: fr-CA/manuel/guides/ports-vm
-sourceHash: e16a504a8231bef7838099ba3ab2650e7342a31c
+sourceHash: 280bebe3e1fb7d4d1fcb42a9b5fea1d27bf92fb6
 ---
 
 Un serveur que vous démarrez dans le terminal d’une conversation n’est publié que pour **cet espace**. Le panneau des ports repère les ports à l’écoute que cette application y a démarrés, les mappe et vous donne une adresse pour chaque endroit d’où vous pourriez vouloir les joindre. Deux espaces peuvent écouter tous les deux sur `5173`; leurs mappages ne se mélangent jamais.
-
-Rien ici n’ouvre la machine : chaque chemin est créé par le serveur, à la demande, et meurt avec le terminal ou le rig.
 
 ## Voir ce qui écoute
 
@@ -21,11 +19,6 @@ forme `3000 → 3000` : à gauche le port sur lequel le processus s’est lié, 
 le port sur lequel il répond localement (le même numéro chaque fois qu’il était
 libre sur votre machine). Chaque ligne indique aussi si le `localhost` du bureau,
 le Navigateur (VM) et Android peuvent l’atteindre.
-
-La découverte est contenue : un Terminal (VM) est interrogé à l’intérieur de cet
-invité; un shell de l’hôte est interrogé à partir de l’arbre de processus PTY de
-cette session. Les autres espaces, et les autres processus de votre Mac, ne sont
-pas listés.
 
 Les nouveaux ports de **ce** terminal sont transférés automatiquement. Désactivez
 le **Transfert automatique des ports** dans le même panneau si vous ne voulez que
@@ -41,36 +34,11 @@ Si deux espaces exposent tous les deux le port invité `5173` et que votre machi
 occupe déjà `127.0.0.1:5173`, le deuxième espace garde le port invité `5173` et
 obtient un port local éphémère. Copier l’URL utilise le numéro de droite.
 
-Dans un shell de l’hôte, le processus est déjà sur votre machine. Mapper le même
-port local ne fait rien; choisir un port local **différent** lie un proxy de boucle
-locale à celui que vous avez choisi.
-
-`--host` (ou une liaison sur `0.0.0.0`) ne permet **pas** à un Navigateur (VM) en
-enceinte d’atteindre un serveur sur le Mac. L’invité a sa propre boucle locale; le
-serveur implante un tunnel dans cet invité lorsque l’onglet Navigateur se trouve
-dans le **même espace**.
-
 ## L’atteindre depuis le Navigateur (VM)
 
-Ouvrez le navigateur en enceinte dans la **même conversation**. Tapez
-`localhost:<port de gauche>` — le numéro sur lequel le processus s’est lié. Un
-remappage (`5173 → 3000`) répond aussi au numéro de droite dans ce navigateur,
-donc Copier l’URL y fonctionne également. Le `browser_use` d’un agent peut
-naviguer vers l’un ou l’autre. Un serveur de l’espace A n’apparaît jamais comme
-`localhost:5173` dans le navigateur de l’espace B.
+Ouvrez le navigateur en enceinte dans la **même conversation**. Tapez `localhost:<left-hand port>` — le numéro sur lequel le processus s’est lié. Un remappage (`5173 → 3000`) répond aussi au numéro de droite dans ce navigateur, donc Copier l’URL y fonctionne également. Le `browser_use` d’un agent peut naviguer vers l’un ou l’autre.
 
-Utilisez `localhost`, et non une IP de réseau local ni `--host`. L’invité a sa
-propre boucle locale; le tunnel y écoute en IPv4 et en IPv6.
-
-Les pages qui ouvrent plusieurs connexions à la fois (des dizaines de ressources,
-une socket de rechargement en direct) partagent ce même tunnel. Le Navigateur (VM)
-les multiplexe sur un seul exécutant persistant, de sorte qu’une rafale de requêtes
-n’entraîne pas un lancement de processus par connexion et n’expire pas en page
-blanche.
-
-Dans un même espace, un transfert du Terminal (VM) l’emporte sur un shell de
-l’hôte pour le même numéro. Entre les espaces, il n’y a aucune préséance — ce sont
-des mappages distincts.
+Utilisez `localhost`, et non une IP de réseau local ni `--host`. L’invité a sa propre boucle locale, et lier `0.0.0.0` sur l’hôte ne l’atteint pas.
 
 ## L’atteindre depuis Android
 
@@ -85,15 +53,7 @@ a toujours besoin d’un partage sur le réseau local.
 
 ## Le partager sur votre réseau
 
-**⋯ → Partager sur le réseau local** publie le port à
-`<server-ip>:<random port>` — utile pour ouvrir la page sur votre téléphone, ou
-lorsque le serveur tourne sur une autre machine.
-
-- Le port du réseau local est toujours attribué par le système d’exploitation,
-  jamais le numéro de l’invité, de sorte que l’exposition est une adresse
-  délibérée et visible plutôt qu’une adresse devinable.
-- Il reste privé (boucle locale seulement) tant que vous ne l’activez pas, et
-  **⋯ → Local uniquement** le retire du réseau.
+**⋯ → Partager sur le réseau local** publie le port à `<server-ip>:<random port>` — utile pour ouvrir la page sur votre téléphone, ou lorsque le serveur tourne sur une autre machine. Le port du réseau local est toujours attribué par le système, jamais le numéro de l’invité. **⋯ → Local uniquement** le retire du réseau.
 
 ## Lui donner un nom — avec HTTPS
 
@@ -109,11 +69,6 @@ comporte différemment sur une origine nommée ou dans un contexte sécurisé
 - Les **noms** de domaine sont uniques sur le serveur; les **numéros** de port ne
   le sont pas. Deux espaces peuvent tous les deux utiliser `5173`, mais ils ne
   peuvent pas tous les deux revendiquer `myapp.test`.
-- Le certificat provient d’une autorité locale créée sur votre serveur la première
-  fois qu’elle est nécessaire. Ses clés résident dans le répertoire de données du
-  serveur et n’entrent jamais dans un invité; le navigateur en enceinte approuve
-  exactement cette clé, de sorte que le TLS vers le vrai Internet se valide
-  toujours normalement.
 - Le domaine se résout **dans le Navigateur (VM) uniquement**. Votre propre
   navigateur sur l’hôte utilise plutôt `localhost:<port>`.
 - Le simple `http://myapp.test` fonctionne aussi.
@@ -127,27 +82,16 @@ ce qu’il revienne — alors que les transferts automatiques disparaissent en m
 temps que leur port. Dans un shell de l’hôte, vous pouvez aussi définir un autre
 port local.
 
-Modifier les transferts exige une autorisation d’écriture sur chaque dépôt exposé par l’espace. Avec un accès en lecture, vous voyez tout de même les ports, et le panneau affiche « Modifier ces ports nécessite un accès en écriture à tous les dépôts de cet espace. » à la place de **Ajouter un port**. Voir [Qui peut observer et qui peut piloter](/fr-CA/manuel/guides/utiliser-rigs/#qui-peut-regarder-et-qui-peut-piloter).
+Modifier les transferts exige une autorisation d’écriture sur chaque dépôt exposé par l’espace. Avec un accès en lecture, vous voyez tout de même les ports. Voir [Qui peut observer et qui peut piloter](/fr-CA/manuel/guides/utiliser-rigs/#qui-peut-regarder-et-qui-peut-piloter).
 
-Un terminal ouvert par quelqu’un pour lui-même ne réserve ses ports qu’à cette personne : pour toute autre personne, sa liste de ports et ses modifications de ports répondent comme si la session n’existait pas, exactement comme la session elle-même. Les terminaux partagés dans un espace suivent la règle de l’espace ci-dessus.
+Un terminal qu’une personne a ouvert pour elle-même conserve ses ports pour elle seule. Les ports réservés, les limites et les règles des domaines de développement sont décrits dans la [référence des rigs](/fr-CA/manuel/reference/rigs/#ports-et-domaines-de-développement).
 
-## Comment tout reste confiné
+## Guides connexes
 
-Les ports sont indexés par espace de travail et par espace. Le mappage de ports de
-l’hyperviseur est fixé au démarrage d’une machine, de sorte qu’un Terminal (VM)
-emprunte deux canaux étroits contrôlés par le serveur : une voie entrante
-pré-créée vers l’invité qui refuse de se connecter à tout port sur lequel l’invité
-n’écoute pas réellement, et des tunnels inverses que le serveur maintient ouverts
-pour le Navigateur (VM) et Android. Un shell de l’hôte ne balaie jamais la machine
-entière. Aucun écouteur n’est jamais créé dans un invité que le serveur n’y a pas
-mis, et tout est démantelé avec le terminal ou le rig. La conception est expliquée
-dans [Rigs et enceintes](/fr-CA/manuel/concepts/rigs/#des-ports-sans-trous);
-les ports réservés exacts et les règles de domaine se trouvent dans la
-[référence des rigs](/fr-CA/manuel/reference/rigs/#ports-et-domaines-de-développement).
+- [Donner une machine de test à un agent](/fr-CA/manuel/guides/utiliser-rigs/)
+- [Configurer les environnements](/fr-CA/manuel/guides/environnements/) : les ports propres à une pile et les URL `*.localhost`
 
-## Voir aussi
+## Concepts connexes
 
-- [Donner une machine de test à un agent](/fr-CA/manuel/guides/utiliser-rigs/) — ouvrir,
-  surveiller et prendre le contrôle des rigs
-- [Référence des rigs](/fr-CA/manuel/reference/rigs/) — ports réservés, TLD de développement,
-  valeurs par défaut
+- [Rigs et enceintes](/fr-CA/manuel/concepts/rigs/#des-ports-sans-trous)
+- [Référence des rigs](/fr-CA/manuel/reference/rigs/)

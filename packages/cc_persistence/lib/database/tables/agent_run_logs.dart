@@ -233,13 +233,13 @@ class AgentRunLogsTable extends Table {
     onDelete: KeyAction.setNull,
   )();
 
-  /// The TEMPLATE step this agent run served — `PipelineStepRuns.stepId`, not a
+  /// The PIPELINE step this agent run served — `PipelineStepRuns.stepId`, not a
   /// step-RUN row id. Runs are grouped by `(pipelineRunId, pipelineStepId)` for
   /// per-step cost rollup and for the pipeline engine's output harvest.
   ///
   /// The name matters: a reader that takes this for a step-RUN id compares it
   /// against a row uuid, which can never match, and renders nothing forever.
-  /// No foreign key: a template step id is not a row.
+  /// No foreign key: a pipeline step id is not a row.
   TextColumn get pipelineStepId => text().nullable()();
 
   /// When the agent last produced output.

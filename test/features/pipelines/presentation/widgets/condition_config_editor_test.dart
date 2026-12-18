@@ -631,7 +631,7 @@ void main() {
 
     // ── Section title ────────────────────────────────────────────────
 
-    testWidgets('renders condition section title', (tester) async {
+    testWidgets('leaves the section title to the panel that hosts it', (tester) async {
       await _pumpEditor(
         tester,
         extras: {
@@ -642,7 +642,8 @@ void main() {
           },
         },
       );
-      expect(find.textContaining('Condition'), findsOneWidget);
+      expect(find.textContaining('Condition'), findsNothing);
+      expect(find.text('Mode'), findsOneWidget);
     });
 
     // ── BaseKey empty fallback ───────────────────────────────────────

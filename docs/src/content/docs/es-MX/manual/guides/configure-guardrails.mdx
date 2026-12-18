@@ -2,170 +2,69 @@
 title: Configurar barandillas
 description: Define reglas de permitir, preguntar primero y denegar para las acciones de los agentes, pruébalas con la sonda «¿Qué pasaría si?» y ajusta la autonomía de cada espacio.
 slug: es-MX/manual/guias/configurar-barandillas
-sourceHash: 813ec225499d4a47a071bf30855e384471dd0a53
+sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
 ---
 
-Esta guía te muestra cómo configurar barandillas: las reglas que deciden si la
-acción de un agente se ejecuta, si pide aprobación primero o si se deniega.
+Las barandillas deciden si la acción de un agente se ejecuta, pide aprobación antes o se rechaza. Se aplican del lado del servidor, en el punto en que se llama a la herramienta, nunca mediante una instrucción en un prompt. Escribir una regla requiere el rol `admin`.
 
-Las barandillas cubren las catorce clases de efecto que declara toda herramienta
-que modifica el estado. Se aplican del lado del servidor, en el punto en que se
-llama a la herramienta, nunca mediante una instrucción en un prompt.
-
-## Define una decisión para una clase de acción
+## Definir una decisión para una acción
 
 1. Ve a **Ajustes → Espacio de trabajo → Permisos de agentes**
 2. Elige un ámbito con el control segmentado: **Espacio de trabajo**, **Agente**
    (y luego elige el agente) o **Espacio** (y luego elige el espacio)
-3. En la fila de la clase de acción, elige **Permitir**, **Preguntar primero** o
-   **Denegar**
+3. En la fila de la acción, elige **Permitir**, **Preguntar primero** o **Denegar**
 4. Para descartar una regla que definiste, presiona el botón de restablecer que
    aparece al final de esa fila (**Restablecer al valor heredado**); la decisión
    vuelve al ámbito más amplio
 
-Cada fila muestra la configuración de la acción como una etiqueta de estado y una
-insignia que indica de dónde proviene: **Este ámbito**, **Heredado** o **Valor
-predeterminado**. La matriz se resuelve en el modo Agente (`chat`), así que
-**Preajuste del modo** nunca aparece aquí; usa la sonda «¿Qué pasaría si?» con
-un modo de solo lectura seleccionado para ver esa capa.
+Cada fila muestra de dónde viene su ajuste: **Este ámbito**, **Heredado** o **Valor predeterminado**. **Eliminar espacios, pipelines y ejecuciones** y **Cambiar pipelines, disparadores y programaciones** no ofrecen **Permitir**: una persona responde cada una. Las acciones y sus valores predeterminados aparecen en [Barandillas](/es-MX/manual/conceptos/barandillas/#actionclass-una-taxonomía-cerrada-a-propósito).
 
-Escribir una regla requiere el rol `admin`. Leer la matriz, no.
+Gana el ámbito más específico: una regla de **Espacio** vence a una de **Agente**, que vence a una de **Espacio de trabajo**; así que un **Permitir** en el espacio de trabajo no anula un **Denegar** definido para un espacio. Un **Preguntar primero** que nadie conectado puede responder se deniega.
 
 Punto de control: define **Enviar a un remoto** como **Denegar** en el ámbito
 del espacio de trabajo y luego ejecuta la sonda «¿Qué pasaría si?» de abajo
 sobre `git push origin main`. El resultado indica `deny` con el origen
 `workspace`.
 
+## Empezar desde una plantilla
+
+1. En la misma página, en **Plantillas de política**, elige **Estricta**, **Equilibrada** o **Permisiva** y presiona **Aplicar**
+2. Ajusta filas sueltas en la matriz como se indicó arriba
+
+Una plantilla escribe reglas ordinarias del espacio de trabajo, y reemplaza tu configuración del espacio de trabajo para cada acción que nombra. Cada plantilla deniega los push a `main`, `master`, `release/*` y `production`. **Copiar la política** y **Pegar la política** mueven las reglas de un espacio de trabajo a otro.
+
 ## Revisa y revoca aprobaciones temporales
 
-Responder a una tarjeta de aprobación con **Aprobar durante 8 horas** escribe una aprobación temporal: una regla que deja pasar el mismo tipo de acción sin preguntar hasta que expire. Cada una aparece en esta página, bajo la acción a la que pertenece.
+Responder a una tarjeta de aprobación con **Aprobar durante 8 horas** escribe una aprobación temporal: una regla que deja pasar el mismo tipo de acción sin preguntar hasta que termine.
 
 1. Ve a **Ajustes → Espacio de trabajo → Permisos de agentes** y elige el ámbito. Una aprobación se escribe para el espacio del que viene la pregunta, así que elige **Espacio** y luego ese espacio
-2. Debajo de la fila de la acción, lee la entrada: qué permite (por ejemplo, push a ramas que coinciden con `feature/**`), las palabras **Aprobación temporal**, quién la concedió cuando fue otra persona, y cuándo expira
+2. Debajo de la fila de la acción, lee la entrada: qué permite (por ejemplo, push a ramas que coinciden con `feature/**`), quién la concedió y cuándo termina
 3. Para terminarla ahora, ubícate sobre la entrada y presiona **Revocar**. Los agentes vuelven a preguntar desde su siguiente acción
 
-La fila sigue mostrando la configuración propia de la acción, y una línea debajo cuenta los casos que se listan más abajo y que, aun así, se permiten. Las reglas condicionales que escribe una plantilla aparecen en la misma lista, y las reglas de comando en un grupo **Comandos** después de la última acción. En el ámbito del espacio de trabajo, una nota bajo el resumen cuenta las aprobaciones temporales definidas para espacios o agentes concretos. En un espacio o un agente, cuenta las del espacio de trabajo, que también se aplican ahí.
-
-Una aprobación temporal solo evita una pregunta. Nunca anula **Denegar**: si pones una acción en **Denegar** mientras hay una en curso, su entrada dice **sin efecto mientras esté en Denegar** hasta que expire o la revoques. Cambiar la configuración de una acción deja sus aprobaciones temporales en su lugar, y revocar una deja la configuración.
-
-## Entiende cómo se resuelve una decisión
-
-La resolución es **primero la especificidad, luego la restrictividad**:
-
-1. Primero las reglas de **Espacio**, luego las de **agente** y luego las del
-   **espacio de trabajo**. El primer ámbito con una regla coincidente decide y
-   la resolución se detiene
-2. Si ninguna regla coincide, se aplica el **preajuste del modo**: un modo de
-   solo lectura (Plan, Revisión, Orquestación) deniega doce de las catorce clases
-3. Si el modo no tiene nada que decir, se aplica el **valor predeterminado
-   integrado**
-
-Dentro de un mismo ámbito, una regla de comando se resuelve por el prefijo
-coincidente más largo, y un conflicto igual de específico se resuelve como **el
-más restrictivo**: denegar gana a preguntar primero, y preguntar primero gana a
-permitir. Una acción que declara varias clases resuelve cada una de forma
-independiente y luego las combina aplicando la más restrictiva.
-
-:::caution[Permitir no gana a denegar]
-Una regla más específica gana por especificidad y un empate se rompe por
-restrictividad, así que un **Permitir** en el ámbito del espacio de trabajo no
-anula un **Denegar** en ningún otro lado.
-:::
-
-Una decisión de **Preguntar primero** muestra una sola solicitud de aprobación
-que cubre todas las clases que se resolvieron como `prompt`. **Si no hay ningún
-aprobador conectado, se deniega**, tanto para comandos de shell como para
-llamadas a herramientas del arnés. Es a propósito: una ejecución sin compuerta
-es peor que una rechazada.
-
-### Clases de acción y valores predeterminados integrados
-
-| Clase de acción                          | Valor predeterminado integrado |
-| ---------------------------------------- | ------------------------------ |
-| Eliminar un archivo                      | Preguntar primero              |
-| Escribir fuera del árbol de trabajo      | Permitir                       |
-| Crear un commit                          | Permitir                       |
-| Enviar a un remoto                       | Preguntar primero              |
-| Abrir una pull request                   | Preguntar primero              |
-| Actualizar o fusionar una pull request   | Preguntar primero              |
-| Escribir en un rastreador externo        | Preguntar primero              |
-| Acceder a la red                         | Permitir                       |
-| Leer un secreto                          | Permitir                       |
-| Instalar un paquete                      | Permitir                       |
-| Ejecutar un proceso                      | Permitir                       |
-| Cambiar la estructura del espacio de trabajo | Permitir                   |
-| Controlar un recinto (rig)               | Permitir                       |
-| Ejecutar comandos en el host             | Preguntar primero              |
-
-La taxonomía es cerrada. Una herramienta nueva que se publique sin declarar sus
-clases falla una prueba de trinquete en CI, así que nada llega con un conjunto
-de efectos vacío en silencio.
+Una aprobación temporal nunca anula **Denegar**: si pones una acción en **Denegar** mientras una está activa, su entrada dice **sin efecto mientras esté en Denegar** hasta que termine o la revoques.
 
 ## Prueba una regla con la sonda «¿Qué pasaría si?»
 
-Antes de cambiar una regla, verifica cómo la resuelve ya la política actual.
-
 1. En la misma página, desplázate hasta **¿Qué pasaría si?**
-2. Elige una **Acción** (una de las catorce clases)
-3. De manera opcional, completa **Comando** (por ejemplo
-   `git push origin main`), **Agente**, **Espacio** y **Modo**
+2. Elige una **Acción**
+3. De manera opcional, completa **Comando (opcional)** (por ejemplo `git push origin main`), **Agente (opcional)**, **Espacio (opcional)** y **Modo**
 4. Lee el resultado: la decisión, el motivo y **Origen:**
 
-La sonda ejecuta, sobre tus reglas activas, el mismo resolutor que usa la ruta
-que aplica las reglas, así que la respuesta es exacta. Cuando decide una aprobación temporal, el origen muestra **Aprobación temporal** seguida de su ámbito. Si la respuesta te sorprende, cambia una regla en la matriz de arriba y vuelve a sondear.
+La sonda usa el mismo resolutor que usan los agentes, así que la respuesta es exacta. Elige un modo de solo lectura para ver la capa **Preajuste del modo**, que la matriz no muestra.
 
 ## Ajusta el control de autonomía de un espacio
 
-El control es por agente y por espacio, y se combina con las reglas en lugar de
-reemplazarlas.
-
 1. Abre el espacio
 2. Abre **Gestionar participantes** desde el encabezado del espacio
-3. En **Autonomía**, en la fila del agente, elige un nivel:
+3. En **Autonomía**, en la fila del agente, elige **Predeterminada**, **Solo proponer**, **Actuar con aprobación** o **Actuar libremente**
 
-| Nivel                   | Efecto                                                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
-| **Predeterminado**      | Sin ajuste en el espacio: se comporta como **Actuar con aprobación**                                          |
-| **Solo proponer**       | Toda herramienta con compuerta se deniega de plano, con un mensaje que le pide al agente proponer la acción en su lugar |
-| **Actuar con aprobación** | Las acciones riesgosas llegan a la compuerta de aprobación, que deniega ante cualquier falla                |
-| **Actuar libremente**   | Preaprueba todo lo que no se haya resuelto como una denegación estricta                                       |
-
-:::caution[Actuar libremente se traga todas las solicitudes]
-Con **Actuar libremente**, una decisión de **Preguntar primero** se concede sin
-preguntarte. Solo un `deny` —de una regla, del preajuste del modo o de un valor
-predeterminado integrado— sigue bloqueando. Recurre a él cuando estés vigilando
-el espacio, no como valor predeterminado.
-:::
-
-El control solo llega al arnés integrado. El adaptador de Claude Code ejecuta
-sus propias herramientas fuera de esta compuerta.
+**Solo proponer** rechaza cada acción controlada, y el agente la propone en un mensaje. **Actuar libremente** omite solo las preguntas que ninguna regla pidió; una regla **Preguntar primero** sigue preguntando. **Predeterminada** se comporta como **Actuar con aprobación**.
 
 ## Conoce hasta dónde no llegan las barandillas
 
-La tabla **Dónde se aplican las reglas**, al final de la misma página, es la
-versión dentro de la aplicación de esto: por cada clase de efecto, indica si cada
-ejecutor la intercepta en el control por política, la deja al sandbox o no puede
-interceptarla en absoluto.
-
-- **El adaptador de Claude Code** solo tiene compuerta en parte de sus propias
-  llamadas a herramientas. Claude Code se inicia con
-  `--dangerously-skip-permissions`, así que sus llamadas de lectura, escritura y
-  edición nunca pasan por las barandillas. Sus comandos de bash llegan a ellas
-  mediante un hook que clasifica la línea de comandos, y sus push pasan por la
-  pasarela de push como los de cualquier agente. También quedan sujetos a
-  compuerta la superficie de herramientas MCP a la que llama de vuelta y el
-  comando de shell que Control Center lanza para iniciarlo.
-- **El propio verbo de salida de un modo** (`submit_plan`,
-  `propose_orchestration`) está fijado y nunca se puede denegar; de lo contrario,
-  un modo sería estructuralmente incapaz de producir su único entregable.
-- **Que el sandbox respalde estas reglas depende del host.** Donde `cc_server`
-  encuentra un backend, envuelve la CLI de Claude Code y la herramienta `bash`
-  del arnés, así que una regla que tú no escribiste igual tiene un piso del
-  sistema operativo debajo. En **Windows no hay ninguno**, y en Linux o WSL2 sin
-  `bwrap` y `socat` tampoco lo hay: ahí, las barandillas más la superficie de
-  herramientas del modo son toda la aplicación de las reglas, no una segunda
-  línea de defensa. Verifica en qué caso estás con
-  [Configurar políticas de sandbox](/es-MX/manual/guias/politicas-de-sandbox/).
+- **Las lecturas de Claude Code** nunca pasan por el guardián. Sus comandos de shell, escrituras de archivos y llamadas web sí pasan, y sus push van por la puerta de enlace de push, igual que los de cualquier agente.
+- **El propio verbo de salida de un modo** (`submit_plan`, `propose_orchestration`) no lo bloquea **Solo proponer**, así que el modo todavía puede entregar su resultado.
+- **Sin sandbox**, estas reglas son todo el cumplimiento, no una segunda línea. Comprueba en cuál de los casos estás con [Configurar políticas de sandbox](/es-MX/manual/guias/politicas-de-sandbox/#comprobar-si-tus-ejecuciones-de-agentes-están-dentro-de-un-sandbox).
 
 ## Guías relacionadas
 

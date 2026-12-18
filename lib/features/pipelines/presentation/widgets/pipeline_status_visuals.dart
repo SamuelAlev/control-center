@@ -158,7 +158,7 @@ IconData pipelineRunStatusIcon(PipelineRunStatus status) {
     PipelineRunStatus.pending => AppIcons.circle,
     // Distinct from pending's empty circle: queued and pending share a neutral
     // tone, so the glyph is the only thing telling "about to start" from
-    // "waiting behind the template's concurrency cap".
+    // "waiting behind the pipeline's concurrency cap".
     PipelineRunStatus.queued => AppIcons.clock,
     PipelineRunStatus.running => AppIcons.loader,
     PipelineRunStatus.suspended => AppIcons.pauseCircle,

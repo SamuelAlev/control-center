@@ -2,42 +2,29 @@
 title: Kód keresése a kódgráffal
 description: Indexeljen egy repót, és használja a kódgráf eszközeit szimbólumok megkereséséhez, valamint ahhoz, hogy lássa, mit törne el egy módosítás.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/kodkereses
-sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
+sourceHash: 2034e4f72759883b0c8ef9b82755f9e411a867dc
 ---
 
-Ez az útmutató megmutatja, hogyan vigyen be egy repót a kódgráfba, majd hogyan használja arra a kérdésre válaszolva, amely egy refaktorálás előtt valójában foglalkoztatja: mitől függ ez?
-
-A kódgráf egy szimbólumokból és élekből álló adatbázis, amely a regisztrált checkoutok tree-sitterrel történő feldolgozásával épül fel. Az eszközei **az ügynököknek szólnak** — úgy érheti el őket, hogy megkér egy ügynököt.
+A kódgráf egy szimbólumok és a közöttük lévő élek adatbázisa, amelyet a regisztrált checkoutok feldolgozásával épít fel. Az eszközei **az ügynököknek szólnak**: egy ügynöktől kérve érheti el őket.
 
 ## Mielőtt elkezdi
 
 A gráf a következő nyelveket indexeli: Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB és Ada. A más nyelveken írt fájlokat nem dolgozza fel, így azok nem jelennek meg a `search_code`, `code_symbol`, `code_callers`, `code_callees` és `code_impact` eredményében.
 
-Két további tényező alakítja azt, hogy mi kerül be az indexbe:
+A `.gitignore` által kizárt fájlok nem indexelődnek, a generált Dart-fájlok sem.
 
-- Egy git work tree esetén a felsorolás a `git ls-files --cached --others --exclude-standard` parancsra hagyatkozik, így minden `.gitignore`, beágyazott ignore-fájl, `.git/info/exclude` és a globális kizárásfájl érvényesül. Ez tartja távol a gráftól a `node_modules`-t és a build kimenetét.
-- A generált Dartot ettől függetlenül kihagyja. A generált fájlokat általában verziókövetésbe teszik, így a git önmagában nem zárná ki őket, és minden kódgenerálási futásnál változnak.
+A jelentés alapján történő kereséshez az indexelés előtt telepítse az eszközön futó beágyazási modellt a **Beállítások → Szerver → Karbantartás → Szemantikus keresés** menüpontban. Enélkül a keresés csak kulcsszavas.
 
 ## Repó indexelése
 
-Egy checkout regisztrálása kiváltja a `RepoAdded` eseményt, amely automatikusan elindítja az `index_code` pipeline-t ehhez a repóhoz. Lásd: [Repók hozzáadása munkaterülethez](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/).
+Egy checkout regisztrálása automatikusan indexeli. Lásd: [Repók hozzáadása munkaterülethez](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/).
 
 Kézi újraindexeléshez:
 
 1. Nyissa meg a **Beállítások → Munkaterület → Tárolók** helyet.
 2. Kattintson a repó sorában a **Kód indexelése** gombra.
-3. Amíg fut, a gomb a kész fájlok és az összes fájl arányát mutatja, egy megszakítás vezérlőelemmel együtt. Amikor befejeződik, egy pipává alakul a szimbólumok számával.
 
-A gráf munkaterület, repó és checkout szerint particionálódik: a csatolt checkout egy partíció, és minden tér worktree-je sajátot kap (amelynek kulcsa a saját izolált repó azonosítója).
-
-Két fékező mechanizmusról érdemes tudni, mert megmagyaráznak egy olyan várakozást, amely lefagyásnak tűnik:
-
-- A fájlfelügyelő a hoszton egyszerre csak **egy** indexelési menetet enged be — a második checkout várakozik. Az `index_code` pipeline külön korlátja munkaterületenként egy futás, így az ugyanabban a munkaterületben lévő két repó sorba áll; a különböző munkaterületek párhuzamosan indexelhetnek. Maga az indexelő az **ugyanazon** checkout két futását sorosítja, így egy pipeline-indítás és egy felügyelői bejárás nem dolgozhatja fel kétszer.
-- A **tétlen terekhez** (az elmúlt egy hétben nincs üzenet) tartozó worktree-ket sem figyeli, sem indexeli. A csatolt checkoutok figyelése megmarad. A kihagyásról szóló döntést öt perc után újraellenőrzi, így az újra aktívvá váló tér ismét bekerül.
-
-:::caution[Egy hiányzó nyelvtan a szervert állítja le, nem a keresést]
-A Tree-sitter és a nyelvtanai kötelező natív összetevők. Ha valamelyik hiányzik, a `cc_server` megtagadja az indulást, és megnevezi a hiányzó dylibet — a tünet egy el sem induló szerver, soha nem egy lerontott keresés. Készítse elő őket a `scripts/natives/build_natives.sh` szkripttel, majd építse újra a szerverbinerárist.
-:::
+Minden tér worktree-je külön indexelődik a csatolt checkouttól. A szerver a háttérben egyszerre egy checkoutot indexel, így a második várakozik; ez egy sor, nem pedig lefagyás. Azoknak a tereknek a worktree-jeit, amelyeket mostanában senki nem használt, átugorja, amíg a tér ismét aktív nem lesz.
 
 ## Szimbólum keresése
 
@@ -47,9 +34,9 @@ Kérjen meg egy ügynököt a keresésre. Az eszköz neve `search_code`, és egy
 search_code(workspace_id: "...", repo_id: "...", query: "authentication middleware")
 ```
 
-A repóazonosítók a `list_repos` parancsból származnak. Az opcionális `mode` argumentum `keyword`, `semantic` vagy `hybrid` lehet, alapértéke a hybrid — BM25 a nevek, szignatúrák és dokumentációs megjegyzések fölött, vektoros hasonlósággal összevonva.
+A repó-azonosítók a `list_repos` eszközből származnak. Az opcionális `mode` argumentum `keyword`, `semantic` vagy `hybrid` lehet, alapértéke a hybrid.
 
-Minden találat tartalmazza a szimbólum azonosítóját, nevét, minősített nevét, fajtáját, fájlútvonalát, kezdő és záró sorát, valamint a szignatúráját, ha van neki. Az **id** az a fogantyú, amelyet az oldalon szereplő összes többi eszköznek átad.
+Minden találat tartalmazza a szimbólum azonosítóját, nevét, fajtáját, fájlját és sorait. Az **id** az a fogantyú, amelyet az oldalon szereplő összes többi eszköznek átad.
 
 Ha ismeri a pontos nevet, keresse meg közvetlenül:
 
@@ -70,52 +57,24 @@ A `code_callers` azokat a szimbólumokat adja vissza, amelyekből bejövő él m
 
 ## Nézze meg, mit törne el egy módosítás
 
-Ez az az eszköz, amelyért az egész oldal készült:
-
 ```
 code_impact(workspace_id: "...", symbol_id: "...", depth: 3)
 ```
 
-A **fordított** függőségi sugarat számítja ki: mindent, ami közvetlenül vagy tranzitívan függ a szimbólumtól `calls`, `extends` és `implements` éleken keresztül (az importokat, a mixin-besorolásokat és az általános hivatkozásokat a gráf tárolja, de itt nem járja be). A `depth` a maximális ugrásszám 1 és 6 között, alapértéke 2.
-
-Az eredmény három mező:
-
-- `root` — a szimbólum, amelyre kérdezett
-- `impacted` — az elérhető halmaz, benne a gyökér 0 mélységben, mindegyik a gyökértől számított `depth` értékével
-- `edgeCount` — hány élen haladt át a bejárás, darabszámként és nem magukként az élekként
+Visszaadja mindazt, ami közvetlenül vagy tranzitívan függ a szimbólumtól hívásokon, öröklődésen és interfész-implementáción keresztül, mindegyiket a szimbólumtól mért távolságával együtt. A `depth` a maximális ugrásszám, 1 és 6 között, alapértéke 2.
 
 Futtassa átnevezés vagy szignatúramódosítás előtt, és adja meg az ügynöknek az érintett listát hatókörként.
 
-## Az eredmények ellenőrzése a hívó saját munkapéldányán
-
-Ügynök hívó esetén a tér azonosítója automatikusan bekerül, és az eredményeket **annak a térnek** a munkapéldányán ellenőrzi. Az olyan szimbólum, amelynek fájlja már nincs meg a hívó munkapéldányában, kimarad, és a válasz egy `staleOmitted` darabszámot, valamint egy megjegyzést tartalmaz, amely szerint az index elavult ezeknél a szimbólumoknál.
-
-Ezért kaphat ön és egy ügynök ugyanarra a lekérdezésre eltérő választ, és ezért kaphat az egyik térben lévő ügynök más választ, mint egy másikban lévő. Egy tér minden beszélgetése ugyanazt az egy worktree-t használja. Az ellenőrzés nyitottan hibázik: az elavult választ előnyben részesíti az üres helyett.
-
-Kérjen meg egy ügynököt a `code_impact` (vagy a `review_studio.blastRadius`) futtatására, ha egy módosítás hatássugarára kíváncsi. Lásd: [Átnézési számítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/atnezesi-szamitas/).
-
-## A szemantikus kereséshez beágyazási modell kell
-
-A szimbólumok és a tények íráskor kapnak beágyazást, méghozzá csak akkor, ha az eszközön futó beágyazási modell telepítve van. Addig a `mode: "semantic"` és a hibrid keresés szemantikus fele nem tud mihez illeszkedni, így a keresés gyakorlatilag kulcsszavas marad.
-
-Az indexelés előtt telepítse a modellt a **Beállítások → Szerver → Karbantartás → Szemantikus keresés** helyen. A szimbólumok akkor kapnak vektort, amikor a fájljuk bekerül az indexbe.
-
-Vegye figyelembe azt is, hogy a szerverbineráris bármilyen újraépítése újra előkészíti a nyelvtan-dylibeket, és megváltoztatja az mtime-jüket, ami érvényteleníti az összes index-ellenőrzőpontot, és a következő futáskor minden checkout teljes újrabejárására kényszerít. Újraszámolja a hash-eket, a változatlan fájlokat azonban nem dolgozza fel újra.
-
-## Mi van a gráfban
-
-**Szimbólumfajták:** function, method, class, field, enum, constructor, getter, setter, typedef, extension, mixin, variable.
-
-**Élfajták:** calls, imports, extends, implements, mixes in, references.
-
-Ezeknek az eszközöknek a hivatalos szignatúrái az [MCP-eszközök](/hu-HU/kezikonyv/referencia/mcp-eszkozok/) oldalon találhatók.
+Egy ügynök eredményeit a saját terének munkapéldányához ellenőrzik, így az a szimbólum, amelynek fájlja ott már nincs meg, kimarad, és a válasz jelzi, hogy az index ahhoz elavult. Ezért kaphat Ön és egy ügynök, vagy két térben lévő ügynökök, eltérő válaszokat ugyanarra a lekérdezésre.
 
 ## Kapcsolódó útmutatók
 
 - [Repók hozzáadása munkaterülethez](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/)
-- [Átnézési számítás (kohorszok és tengelyek)](/hu-HU/kezikonyv/gyakorlati-utmutatok/atnezesi-szamitas/)
+- [Kód szerkezeti átalakítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/strukturalis-refaktoralas/)
 - [Az MCP-szerver használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver/)
 
 ## Kapcsolódó fogalmak
 
-- [Munkaterületek és elszigetelés](/hu-HU/kezikonyv/fogalmak/munkateruletek/)
+- [Kódintelligencia](/hu-HU/kezikonyv/fogalmak/kodintelligencia/)
+- [AI-átnézés](/hu-HU/kezikonyv/fogalmak/mi-atnezes/): hogyan rangsorolja az átnézés a változásokat a hatássugár szerint
+- [MCP-eszközök](/hu-HU/kezikonyv/referencia/mcp-eszkozok/): a kanonikus szignatúrák

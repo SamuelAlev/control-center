@@ -2,23 +2,16 @@
 title: Konsepter
 description: Hvordan Control Center fungerer og hvorfor det er bygget slik — bakgrunnsstoffet bak veiledningene.
 slug: nb-NO/handbok/konsepter
-sourceHash: 3e23df9ccb32aa3a751179a3ff5a2628b712f1b0
+sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
 ---
 
-Disse sidene forklarer **hvordan Control Center fungerer og hvorfor**. De er ment for
-forståelse, ikke for utførelse: ingen av sidene her er en prosedyre du skal følge. Når du
-vil utføre en bestemt oppgave, går du til [slik gjør du-veiledningene](/nb-NO/handbok/slik-gjor-du/);
-når du vil slå opp noe, går du til [referansen](/nb-NO/handbok/referanse/).
-
-Les dem i valgfri rekkefølge. Er du ny, er kjernemodellen stedet å begynne.
+Disse sidene forklarer **hvordan Control Center fungerer og hvorfor**. Når du vil utføre en bestemt oppgave, går du til [slik gjør du-veiledningene](/nb-NO/handbok/slik-gjor-du/); når du vil slå opp noe, går du til [referansen](/nb-NO/handbok/referanse/).
 
 ## Kjernemodell
 
-De fire ideene alt annet bygger på.
-
 - [Arbeidsområder og isolasjon](/nb-NO/handbok/konsepter/arbeidsomrader/) — leietakergrensen, og hvorfor den håndheves av databaselayouten i stedet for av disiplin i spørringene
-- [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/) — hva en agent består av: identitet, rolle, skills, adapter og modell
-- [Livssyklus for agentutsending](/nb-NO/handbok/konsepter/livssyklus-agentutsending/) — hva som skjer mellom meldingen din og agentens første token
+- [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/): hva en agent er, dens skills og tillatelser, og hva adapteren kan håndheve
+- [Livssyklus for agentutsending](/nb-NO/handbok/konsepter/livssyklus-agentutsending/): hva som skjer fra meldingen din til slutten av kjøringen, og hvordan kjøringen registreres
 - [Moduser](/nb-NO/handbok/konsepter/moduser/) — hvordan `chat`, `plan`, `review` og `orchestrate` endrer hva en agent kan gjøre
 - [Verktøykontekst og promptbuffer](/nb-NO/handbok/konsepter/verktoykontekst/) — hvorfor en agent bare ser et delsett av verktøyene sine, hvordan den når resten, og hva som holder cachen hos leverandøren varm
 - [Kodemodus](/nb-NO/handbok/konsepter/kodemodus/) — agenter som skriver et kort skript som kaller verktøyene sine, grensene det kjører under, og hvordan skriptet innesperres og registreres
@@ -31,7 +24,7 @@ Hva en agent har lov til å røre, og hvem som bestemmer.
 
 - [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/) — hva som faktisk begrenser en agentkjøring i dag
 - [Tillatelsesregler](/nb-NO/handbok/konsepter/tillatelsesregler/) — én policymotor for alle muterende handlinger, og hvordan en regel løses
-- [Autorisasjon](/nb-NO/handbok/konsepter/autorisasjon/) — roller, tillatelseskatalogen og revisjonssporet
+- [Autorisasjon](/nb-NO/handbok/konsepter/autorisasjon/): roller, repository-tilganger, deling, servereieren og revisjonssporet
 - [Stasjoner og isolerte miljøer](/nb-NO/handbok/konsepter/stasjoner/) — hvorfor agenter får engangs-VM-er i stedet for maskinen din, og hva grensen faktisk består i
 
 ## Styre arbeidet
@@ -44,7 +37,7 @@ Hva en agent har lov til å røre, og hvem som bestemmer.
 - [AI-gjennomgang](/nb-NO/handbok/konsepter/ai-gjennomgang/) — hvordan en PR blir gjennomgått: gjennomgangsområder, konsensus mellom reviewer-agenter, akser og vedtaket Ship/Hold/Block
 - [PR-samtaler](/nb-NO/handbok/konsepter/pr-samtaler/) — å svare på en @-omtale på GitHub eller etiketten `ai-review` fra selve kodeverten
 - [Minne og kunnskap](/nb-NO/handbok/konsepter/minne-og-kunnskap/) — fakta, policyer og hva en agent har lov til å vite
-- [Evals og kvalitet](/nb-NO/handbok/konsepter/evals-og-kvalitet/) — eval-sett og fanen Kvalitet
+- [Evals og kvalitet](/nb-NO/handbok/konsepter/evals-og-kvalitet/): eval-sett, skill-kampanjer og hvordan du leser bevisene deres
 
 ## Folk og rekkevidde
 
@@ -54,13 +47,12 @@ Hva en agent har lov til å røre, og hvem som bestemmer.
 - [Enkel pålogging](/nb-NO/handbok/konsepter/sso/) — pålogging med SAML og OIDC
 - [Chatbroer](/nb-NO/handbok/konsepter/chatbroer/) — hvorfor Slack-broen ringer ut, og hva som autoriserer en melding fra chat
 - [Fjernstyring og mobil](/nb-NO/handbok/konsepter/fjernstyring/) — hvordan en telefon når serveren din, og sikkerhetsmodellen rundt det
-- [Møter og transkripsjon](/nb-NO/handbok/konsepter/moter/) — opptak på enheten, transkripsjon og oppsummering
+- [Møter og transkripsjon](/nb-NO/handbok/konsepter/moter/): opptak og transkripsjon på dine egne maskiner, og oppsummeringen, det ene steget som forlater verten
 - [Kalender og planlegging](/nb-NO/handbok/konsepter/kalender/) — synkronisering med Google Calendar og møtevarsler
 
 ## Under panseret
 
 Formen på selve systemet.
 
-- [Arkitektur](/nb-NO/handbok/konsepter/arkitektur/) — lagdeling, den delte kjernen, porter og adaptere
+- [Arkitektur](/nb-NO/handbok/konsepter/arkitektur/): én server og tynne klienter, hvor dataene og legitimasjonene dine ligger, og hva som forlater serveren
 - [Drift og klienter](/nb-NO/handbok/konsepter/drift/) — hvordan skrivebords-, web- og telefonklientene forholder seg til én server
-- [Domenehendelser](/nb-NO/handbok/konsepter/domenehendelser/) — den prosessinterne bussen funksjonene snakker over

@@ -2,13 +2,10 @@
 title: Deinen Posteingang triagieren
 description: Arbeite den gemeinsamen Posteingang ab. Räum weg, was dich blockiert, prüfe, was auf dich wartet, und behalte deine eigenen PRs im Blick.
 slug: de-DE/handbuch/anleitungen/posteingang-triagieren
-sourceHash: 78a60272d46bc865d25bd7bc98796a89978e3e7c
+sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
 ---
 
-Diese Anleitung zeigt, wie du den Posteingang abarbeitest: die eine Oberfläche,
-die alles sammelt, was dich blockiert oder dich ausdrücklich anfordert.
-Ausstehende Agenten-Freigaben, fehlgeschlagene Ticket-Synchronisierungen und
-jeder Pull Request, an dem du als Reviewer oder Autor beteiligt bist.
+Der Posteingang sammelt alles, was dich blockiert oder ausdrücklich von dir verlangt: ausstehende Freigaben von Agenten, fehlgeschlagene Ticket-Synchronisierungen, Ziele und Vorschläge, die auf eine Entscheidung warten, und jeden Pull Request, an dem du als Reviewer oder Autor beteiligt bist.
 
 ## Den Posteingang öffnen
 
@@ -17,56 +14,12 @@ jeder Pull Request, an dem du als Reviewer oder Autor beteiligt bist.
    auf dein Review warten.
 2. Oder drücke <kbd>⌘K</kbd> und führe den Navigationsbefehl **Posteingang**
    aus.
-3. Oder verlinke direkt auf `/workspaces/<workspace-id>/inbox`.
 
-Der Eintrag in der Seitenleiste zeigt immer die Live-Zahl, deshalb siehst du,
-wie sich die Triage-Arbeit anhäuft, ohne die Seite zu öffnen.
+## Den Posteingang lesen
 
-## Den Schweregrad auf einen Blick lesen
+Der angeheftete Streifen **Braucht deine Aufmerksamkeit** steht über den Pull Requests, die dringendsten zuerst, dann die am längsten wartenden. Darunter sind PRs danach gruppiert, was als Nächstes passiert: **Wartet auf dein Review**, **An dich zurückgegeben**, **Genehmigt**, **Entwürfe**, **Wartet auf Reviewer**, **Wird gemergt und kürzlich gemergt**, **Wartet auf den Autor**. Die oberen Abschnitte sind das, was _dich_ betrifft; die übrigen zeigen, wo _deine_ PRs stehen. **Wartet auf dein Review** schließt PRs ein, die noch ein Team anfordern, dem du angehörst.
 
-Lies von oben nach unten. Der Posteingang ist schon nach Dringlichkeit
-geordnet:
-
-1. Die angeheftete Leiste **Braucht deine Aufmerksamkeit** sitzt über den
-   PR-Abschnitten. Jede Karte trägt einen Schweregrad-Chip. Registrierte
-   Quellen (ein Agent, der an einer Bestätigungsrückfrage hängt, eine
-   Ticket-Synchronisierung, deren Anbieter-Spiegel veraltet ist) melden
-   **Blockiert**.
-2. In der Leiste kommt der dringendste Schweregrad zuerst. Bei Gleichstand
-   gewinnt der Eintrag, der am längsten wartet.
-3. Unter der Leiste sind PRs in feste Abschnitte des Review-Lebenszyklus
-   gruppiert: **Wartet auf dein Review**, **An dich zurückgegeben**,
-   **Genehmigt**, **Entwürfe**, **Wartet auf Reviewer**, **Wird gemergt und
-   kürzlich gemergt**, **Wartet auf den Autor**. Die oberen Abschnitte sind
-   das, was _dich_ braucht; der Rest zeigt, wo _deine_ PRs stehen. **Wartet
-   auf dein Review** umfasst PRs, die auf Code-Hosts mit Teams weiterhin ein
-   Team anfordern, dem du angehörst (GitHub lässt das Team fallen, sobald
-   irgendein Teammitglied reviewt).
-
-Ein Eintrag landet nur im Posteingang, wenn er etwas blockiert oder dich
-ausdrücklich anfordert. Eine leere Leiste plus eine leere Abschnittsliste
-zeigt **Alles erledigt** nur, wenn diese Leere vertrauenswürdig ist.
-
-## Ein Posteingang über jeden Code-Host
-
-Liegen im Arbeitsbereich Repos auf mehr als einem Code-Host, führt der
-Posteingang sie zu einem Strom zusammen. Ein Pull Request von GitHub und einer
-von Bitbucket stehen im selben Abschnitt, nach Zeit geordnet statt nach
-Anbieter gruppiert. Die Meta-Angabe `repo #number` in der Zeile unterscheidet
-sie.
-
-„Deins“ wird **je Code-Host** aufgelöst, weil du auf jedem ein anderes Konto
-bist. Ein Pull Request zählt nur als deiner, oder als Anfrage an dein Review,
-wenn er zu deiner Identität auf dem Code-Host passt, auf dem das Repo
-tatsächlich liegt.
-
-Ein Code-Host, der ausfällt oder nicht verbunden ist, trägt nichts bei und
-lässt den Rest des Posteingangs intakt. Eine kaputte Verbindung leert nie die
-ganze Liste. Der Leerzustand nennt einen Vorbehalt statt **Alles erledigt**,
-wenn jede Code-Host-Anmeldung noch unaufgelöst ist (**Dein GitHub-Konto konnte
-nicht bestätigt werden** — der Text nennt weiter GitHub), wenn
-githubstatus.com einen Vorfall meldet oder wenn eine GitHub App, die
-verknüpfte Repos abdeckt, gesperrt ist.
+Pull Requests aus jedem Forge im Arbeitsbereich stehen in denselben Abschnitten. Ein Forge, der nicht erreichbar oder nicht verbunden ist, lässt den Rest unangetastet; siehe [Code-Host verbinden](/de-DE/handbuch/anleitungen/code-host-verbinden/#gemischte-arbeitsbereiche). **Alles erledigt** erscheint nur, wenn der Posteingang seiner Leere vertrauen kann. Andernfalls sagt er, warum sie falsch sein könnte, zum Beispiel **Dein GitHub-Konto konnte nicht bestätigt werden** oder **GitHub ist möglicherweise nicht erreichbar**.
 
 ## Die Aufmerksamkeitsleiste abarbeiten
 
@@ -76,31 +29,10 @@ Jede Karte in der Leiste hat genau eine nächste Aktion:
    Du landest im Bereich dieses Agenten, bei der ausstehenden Bestätigung.
    Genehmige oder verweigere sie dort (siehe
    [Mit einem Agenten chatten](/de-DE/handbuch/anleitungen/mit-agent-chatten/)).
-2. Sagt eine Karte **Synchronisierung fehlgeschlagen** für einen Anbieter,
-   klicke auf **Öffnen**. Du landest unter **Einstellungen → Arbeitsbereich →
-   Integrationen**. Die Karte **Sync-Status** zeigt je Verbindung die letzte
-   Synchronisierung, die Serie aufeinanderfolgender Fehlschläge und das letzte
-   Ergebnis. Im Posteingang erscheint nur der letzte Fehlschlag je Anbieter,
-   deshalb verschwindet die Karte, sobald die Synchronisierung wieder läuft.
-3. Zeigt eine Karte **Ziel wartet auf Review** oder **Ziel braucht dich** an, klicke auf **Prüfen** — du landest auf der Seite des Ziels, wo du es genehmigst, fortsetzt oder die Frage beantwortest, auf die es wartet. Fortsetzen ist der Person vorbehalten, die das Ziel gestartet hat. Ein Ziel zu genehmigen, das eine Pipeline gestartet hat, ist der Person vorbehalten, die diesen Lauf gestartet hat (siehe [Ein Ziel verfolgen](/de-DE/handbuch/anleitungen/ziel-verfolgen/)). Es werden nur Ziele aufgeführt, auf die du zugreifen darfst: ein Ziel, das auf Review wartet, oder eines, das du gestartet hast und das eine Person braucht.
+2. Sagt eine Karte für einen Anbieter **Synchronisierung fehlgeschlagen**, klicke auf **Offen**. Du landest unter **Einstellungen → Arbeitsbereich → Integrationen**, deren Karte **Sync-Status** die letzte Synchronisierung jeder Verbindung zeigt und **Jetzt synchronisieren** anbietet.
+3. Zeigt eine Karte **Ziel wartet auf Review** oder **Ziel braucht dich**, klicke auf **Review**. Du landest auf der Seite des Ziels, wo du es genehmigst, fortsetzt oder die Frage beantwortest, auf die es wartet (siehe [Ein Ziel verfolgen](/de-DE/handbuch/anleitungen/ziel-verfolgen/)). Es werden nur Ziele aufgeführt, auf die du zugreifen darfst.
 4. Zeigt eine Karte **Verbesserung vorgeschlagen** an, klicke auf **Prüfen** — du landest auf dem Vorschlag, wo du ihn annimmst oder ablehnst.
 3. Die Karten verschwinden von selbst, sobald der zugrunde liegende Zustand sich auflöst (der Agent ist beantwortet, die Synchronisierung erholt sich, das Ziel geht weiter, der Vorschlag ist entschieden). Manuell wegwischen gibt es nicht.
-
-:::note[Das sind Bestätigungen je Zug, keine Governance-Freigaben]
-Eine Karte „Agenten-Freigabe“ ist ein laufender Agent, der in seiner eigenen
-Unterhaltung anhält und um Erlaubnis für eine einzelne Aktion bittet. Das ist
-etwas anderes als der Governance-Datensatz `Approval`, den Agenten mit den
-Approval-MCP-Tools anlegen. Für den gibt es nirgendwo in der App einen
-Bildschirm, und er erscheint hier nie.
-:::
-
-:::caution[Sync-Status ist nur lesbar]
-Die Karte berichtet über Ticket-Sync-Verbindungen. Abgesehen von der
-Schaltfläche **Jetzt sync.** kann sie keine anlegen, bearbeiten oder neu
-verbinden, und es gibt auch keinen anderen Bildschirm, der das könnte. Ohne
-konfigurierte Verbindung steht dort schlicht „Noch keine Sync-Verbindungen“,
-genau das, was ein frischer Arbeitsbereich zeigt.
-:::
 
 ## Auf das filtern, was blockiert
 
@@ -112,17 +44,7 @@ genau das, was ein frischer Arbeitsbereich zeigt.
    Option passen.
 3. Aktive Filter erscheinen als Chips in der Leiste über der Liste. Klicke auf
    das ✕ eines Chips, um dieses Kriterium zu entfernen.
-4. Nutze die linke Leiste, um zwischen Abschnitten zu springen. Jeder Eintrag
-   zeigt seine Live-Zahl, und die Hervorhebung folgt deiner Scrollposition.
-   Klicke auf eine Abschnittsüberschrift, um Abschnitte einzuklappen, die du
-   nicht triagierst (zum Beispiel **Entwürfe**, während du Reviews
-   abarbeitest).
-5. Klicke auf eine Spaltenüberschrift (Titel, Änderungen oder Aktualisiert),
-   um jeden Abschnitt zu sortieren. Klicke die aktive Spalte noch einmal, um
-   die Richtung umzukehren. Die Schaltfläche **Anzeigeoptionen** steuert, ob
-   Entwürfe sichtbar sind, das Merge-Zeitfenster, die Anzeigeeigenschaften,
-   die Sortierung und die Gruppierung (nur die Gruppierung nach Autor ändert
-   das Layout des Posteingangs).
+4. Nutze die linke Leiste, um zwischen Abschnitten zu springen, und klicke auf eine Abschnittsüberschrift, um einen Abschnitt einzuklappen, den du nicht sichtest (zum Beispiel **Entwürfe**, während du Reviews abarbeitest).
 
 Die Filter hier sind unabhängig von der PR-Warteschlange. Den Posteingang
 einzuengen ändert nie die Filter der Warteschlange, und umgekehrt.
@@ -137,49 +59,9 @@ einzuengen ändert nie die Filter der Warteschlange, und umgekehrt.
    fehlgeschlagen), pushe die Korrekturen aus deinem Checkout oder übergib die
    Nacharbeit einem Agenten.
 4. Liegt der PR in **Genehmigt**, merge ihn von der Detailseite.
-5. Wenn du ein Review lieber delegierst, als es selbst zu machen, siehe
-   [Reviewer-Agenten starten](/de-DE/handbuch/anleitungen/reviewer-starten/)
-   und
-   [den Lebenszyklus der Agenten-Ausführung](/de-DE/handbuch/konzepte/ausfuehrungs-lebenszyklus/).
+5. Wenn du ein Review lieber delegierst, als es selbst zu machen, siehe [Reviewer-Agenten starten](/de-DE/handbuch/anleitungen/reviewer-starten/).
 
-Sobald sich der zugrunde liegende Zustand ändert (dein Review ist da, der PR
-wird gemergt), legt der Klassifikator den PR automatisch in den neuen
-Abschnitt.
-
-## Eine falsche Aktion rückgängig machen
-
-1. Drücke <kbd>⌘Z</kbd>, um die letzte Aktion rückgängig zu machen,
-   <kbd>⌘⇧Z</kbd>, um sie zu wiederholen.
-2. Hat ein Textfeld den Fokus, bearbeitet ⌘Z stattdessen den Text des Feldes.
-   Klicke zuerst aus dem Feld, um eine Aktion auf App-Ebene rückgängig zu
-   machen.
-
-## Tastenkürzel an Ort und Stelle nachschlagen
-
-Drücke <kbd>?</kbd> (wenn kein Textfeld den Fokus hat), um die
-Tastenkürzelübersicht zu öffnen. Sie listet jede Belegung, die auf der
-aktuellen Route aktiv ist, einschließlich des Filterkürzels <kbd>f</kbd> des
-Posteingangs. Die vollständige Karte steht unter
-[Tastenkürzel](/de-DE/handbuch/referenz/tastenkuerzel/).
-
-## Über die Befehlspalette steuern
-
-1. Drücke <kbd>⌘K</kbd> irgendwo, um die Befehlspalette zu öffnen.
-2. Tippe **Posteingang**, um zur Seite zu springen, oder tippe einen
-   PR-Titel. Die Palette listet passende Pull Requests und öffnet den, den du
-   wählst.
-3. Solange der Posteingang offen ist, führe **Link zu dieser Seite kopieren**
-   aus, um diese URL zum Teilen zu kopieren. Der Befehl kopiert die aktuelle
-   Route, deshalb ist es die Posteingang-URL nur, wenn du auf dieser Seite
-   bist.
-
-## Bei Bedarf aktualisieren
-
-Der Posteingang aktualisiert sich live. Vermutest du veraltete Daten, klicke
-auf die Aktualisieren-Steuerung in der Werkzeugleiste. Sie erzwingt sofort
-einen serverseitigen Durchlauf über jeden verbundenen Code-Host und lädt die
-Overlays für gemergte und geprüfte PRs neu. Das Symbol dreht sich, bis jede
-Abfrage abgeschlossen ist.
+Der Posteingang aktualisiert sich live. Vermutest du veraltete Daten, klicke auf die Aktualisieren-Steuerung in der Werkzeugleiste, um jeden verbundenen Forge jetzt zu prüfen.
 
 ## Verwandte Anleitungen
 

@@ -1,0 +1,62 @@
+---
+title: Utiliser Control Center sur votre téléphone
+description: Installez l’application Remote, activez les notifications, et répondez aux approbations, suivez les conversations, pilotez les exécutions et mettez à jour les tickets depuis votre téléphone.
+slug: fr-FR/manuel/guides/utiliser-telephone
+sourceHash: 2f2e505dbf6f3ba6a6b45ba0b500438055081639
+---
+
+L’application **Remote** est la version de Control Center pour téléphone. Elle communique avec votre serveur par la même connexion chiffrée que le bureau, avec les mêmes autorisations que votre compte. Elle ne propose ni terminaux, ni éditeurs, ni rigs.
+
+## Prérequis
+
+- Un téléphone associé à votre serveur. Voir [Associer un appareil](/fr-FR/manuel/guides/associer-appareil/).
+
+## Installer l’application
+
+1. Ouvrez le lien d’association sur le téléphone. Remote s’ouvre dans le navigateur et affiche **Se connecter à ce serveur ?**. Confirmez.
+2. Ajoutez la page à l’écran d’accueil depuis le menu de partage ou le bouton menu du navigateur. Sur iPhone et iPad, c’est nécessaire pour les notifications : ouvrez ensuite l’application depuis l’écran d’accueil.
+
+Les onglets du bas sont **Boîte de réception**, **Tickets**, **Discussion**, **PRs**, **Calendrier** et **Actualités**. Le nom de l’espace de travail en haut permet d’en changer ; le choix fait sur le téléphone ne modifie pas ce qui s’affiche sur votre bureau.
+
+## Activer les notifications
+
+1. Touchez le bouton des paramètres dans la barre supérieure.
+2. Sous **Notifications en arrière-plan**, touchez **Activer les notifications** et autorisez-les lorsque le navigateur le demande.
+3. Sous **Me notifier pour**, choisissez les catégories souhaitées : **Agents**, **Messages**, **Tickets**, **Pull requests**, **Calendrier** et **Machines**.
+
+Pour mettre ce téléphone en silence un moment sans perdre le réglage, activez **Suspendre les alertes sur cet appareil**. Les alertes ne contiennent jamais le texte des messages ; les ouvrir vous mène à l’élément. Les notifications exigent que l’application soit servie en HTTPS, ainsi que les autorisations de notification du navigateur et du téléphone.
+
+La cloche en haut ouvre **Activité**, l’historique de vos notifications, où vous pouvez les marquer comme lues ou les ignorer.
+
+## Répondre aux approbations et aux questions
+
+L’onglet **Boîte de réception** rassemble ce qui attend votre réponse : les cartes **Approbation requise**, les cartes **Question pour vous**, **Identifiants bloquant les exécutions** et les demandes de tirage qui nécessitent votre relecture.
+
+- Touchez **Approuver** ou **Refuser**. **Approuver pour 8 heures** permet aussi à l’agent de répéter cette action sans demander.
+- Répondez à une question sur place, ou touchez **Open conversation**.
+- Pour un identifiant bloqué, ouvrez **Connexions et identifiants** et reconnectez-vous.
+
+## Suivre les conversations et piloter les exécutions
+
+1. Ouvrez l’onglet **Discussion**, choisissez un espace puis une conversation. **Nouvelle conversation** en démarre une.
+2. Saisissez un message et envoyez-le, avec des pièces jointes si nécessaire. Un message envoyé pendant qu’un agent travaille attend dans **Messages en file d’attente**, où vous pouvez le modifier, le réordonner ou le supprimer, ou toucher **Intervenir maintenant** pour le transmettre à l’agent en cours d’exécution.
+3. Pendant qu’une exécution est en cours, la conversation propose **Arrêter l'exécution**, **Pause au prochain tour** et **Reprendre**. **Progression et contexte** affiche l’objectif, la liste des tâches, le coût et les modifications.
+
+## Travailler avec les tickets et les demandes de tirage
+
+- **Tickets** : recherchez et filtrez, touchez **Nouveau ticket** pour en créer un, ou ouvrez un ticket pour modifier son statut, sa priorité ou son assigné, y compris le confier à un agent.
+- **PRs** : ouvrez une demande de tirage pour lire son diff, commenter des lignes, répondre aux fils, **Approuver** ou **Demander** des modifications, et la fusionner lorsqu’elle est prête.
+
+## Autres éléments des paramètres
+
+L’écran des paramètres ouvre aussi **Plans** (revoir et approuver les plans), **Objectifs supervisés**, **Planifications**, **Autorisations et audit** et **Connexions et identifiants**. **Déconnecter cet appareil** oublie le serveur sur ce téléphone.
+
+## Guides pratiques
+
+- [Associer un appareil](/fr-FR/manuel/guides/associer-appareil/)
+- [Trier votre boîte de réception](/fr-FR/manuel/guides/trier-boite-de-reception/)
+- [Configurer les notifications](/fr-FR/manuel/guides/notifications/)
+
+## Concepts connexes
+
+- [Contrôle à distance et mobile](/fr-FR/manuel/concepts/controle-a-distance/)

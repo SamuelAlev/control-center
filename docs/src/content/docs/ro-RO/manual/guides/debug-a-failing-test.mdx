@@ -2,44 +2,33 @@
 title: Depanează un test eșuat cu un agent
 description: Pune un agent să seteze un punct de întrerupere, să lanseze sub un depanator și să citească un cadru de stivă real, în loc să adauge instrucțiuni de tipărire.
 slug: ro-RO/manual/ghiduri-practice/depaneaza-test-esuat
-sourceHash: 21948bc5ed504ad4cac22cbe6fb75ff116c45940
+sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
 ---
 
-Acest ghid arată cum să pui un agent să folosească un depanator pentru o defecțiune pe care instrucțiunile de tipărire nu o explică.
-
-Instrumentul `debug` conduce o sesiune reală Debug Adapter Protocol. Un cadru oprit răspunde deodată la orice întrebare despre acel moment — fiecare variabilă locală, fiecare apelant și o expresie evaluată în scopul propriu al cadrului —, în timp ce o instrucțiune de tipărire răspunde doar la întrebarea la care te-ai gândit înainte de a rula.
+Instrumentul `debug` conduce o sesiune reală Debug Adapter Protocol. Un cadru oprit arată fiecare variabilă locală, fiecare apelant și lasă agentul să evalueze o expresie în scopul propriu al cadrului, unde o instrucțiune de tipărire răspunde doar la întrebarea la care te-ai gândit înainte de a rula.
 
 ## Înainte de a începe
 
-Instrumentul rămâne pe suprafață, astfel încât agentul să poată întreba de ce nimic nu este utilizabil, în loc să ghicească. Un adaptor poate porni cu adevărat doar atunci când **ambele** condiții de mai jos sunt îndeplinite:
-
-- un marker de proiect în copia locală și
-- binarul adaptorului se rezolvă.
-
-Cere agentului să verifice:
+Un adaptor pornește doar când copia de lucru are marcatorul de proiect **și** binarul adaptorului se rezolvă. Cere agentului să verifice:
 
 ```
 debug(op: "adapters")
 ```
 
-Răspunde cu ce a găsit sau explică faptul că un adaptor are nevoie de ambele jumătăți.
+Răspunde cu ce a găsit sau explică ce jumătate lipsește.
 
 | Limbaj         | Adaptor                      | Marker                                          | Instalare                          |
-| -------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
+| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
 | Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                   | Vine cu SDK-ul — nimic de făcut    |
 | Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
 | Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Vine cu LLVM                       |
 | Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-:::note[Python alege interpretorul proiectului când rularea este în sandbox]
-Într-o rulare în sandbox, `debugpy` este căutat în `.venv/bin` sau `venv/bin` înainte de `$PATH`. Un Python din `$PATH` este un mediu diferit, iar atașarea din mediul greșit eșuează într-un fel care pare a fi cod stricat, nu un interpretor greșit. Într-o rulare fără sandbox folosește doar `$PATH`, astfel încât un repository nu poate alege interpretorul care rulează pe mașina serverului.
-:::
+Într-o rulare cu sandbox, `debugpy` se caută în `.venv/bin` sau `venv/bin` al proiectului înainte de `$PATH`; fără sandbox, doar în `$PATH`.
 
 ## Setează mai întâi punctul de întrerupere, apoi lansează
 
-Ordinea contează, iar instrumentul o impune: punctele de întrerupere pot fi setate **înainte** de a exista o sesiune, pentru că aceasta este secvența cerută de protocol.
-
-Cere agentului ceva de genul:
+Punctele de întrerupere pot fi setate **înainte** să existe o sesiune. Cere agentului ceva de genul:
 
 > Funcția `compute` din `bin/main.dart` returnează o valoare greșită. Setează un punct de întrerupere pe linia care atribuie `product`, lansează-o sub depanator și spune-mi ce sunt de fapt `a` și `b`.
 
@@ -80,23 +69,13 @@ debug(op: "variables", reference: 12)
   product (int) = 42
 ```
 
-Un obiect cu noduri copil raportează `[expand: reference N]` — dar numai când există cu adevărat ceva în spate, așa că o extindere pe care agentul nu o poate folosi nu este niciodată oferită.
-
-Pentru orice nu este vizibil ca variabilă locală:
+Un obiect cu copii raportează `[expand: reference N]`. Pentru orice nu este vizibil ca variabilă locală:
 
 ```
 debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
 ```
 
-## Parcurge pas cu pas
-
-| Ce vrei să faci                   | Operație    |
-| --------------------------------- | ----------- |
-| Rulează până la următoarea oprire | `continue`  |
-| Linia următoare, în același cadru | `step_over` |
-| Intră în apel                     | `step_in`   |
-| Ieși la apelant                   | `step_out`  |
-| Oprește un program care rulează   | `pause`     |
+Ca să continue, agentul folosește `continue`, `step_over`, `step_in`, `step_out` sau `pause`.
 
 ## Atașează-te la ceva care rulează deja
 
@@ -106,7 +85,7 @@ Pentru un proces blocat, nu pentru unul pe care îl pornești:
 debug(op: "attach", port: 5858)
 ```
 
-Portul trebuie să fie unul dintre porturile redirecționate ale rulării. Orice alt port este refuzat înainte să pornească ceva, astfel încât un agent nu se poate atașa la un proces care aparține altcuiva de pe mașina serverului.
+Portul trebuie să fie unul dintre porturile redirecționate ale rulării; orice alt port este refuzat.
 
 ## Încheiere
 
@@ -114,18 +93,15 @@ Portul trebuie să fie unul dintre porturile redirecționate ale rulării. Orice
 debug(op: "terminate")
 ```
 
-Încheie întotdeauna sesiunea. Un adaptor de depanare deține un **proces oprit** care ține tot ce ține procesul respectiv — un port, o blocare, o conexiune la baza de date.
+Încheie întotdeauna sesiunea: un proces oprit ține ce ține, cum ar fi un port, un lacăt sau o conexiune la baza de date. O sesiune se încheie singură după 30 de minute sau când serverul se oprește, iar există una pentru fiecare conversație: un al doilea `launch` este refuzat până se încheie prima.
 
-:::note[Nu poate scăpa de sub controlul tău]
-Fiecare sesiune are un TTL strict de 30 de minute pe care nu îl poate prelungi, există exact una per conversație, iar totul este desființat când se oprește serverul. Într-o rulare în sandbox, sesiunea își păstrează sandbox-ul între ture cel mult atât de mult. Un al doilea `launch` este refuzat în loc să îl înlocuiască pe primul: un agent care pornește unul fără să îl încheie pe celălalt și-a pierdut aproape sigur urma primului.
-:::
+Ieșirea este limitată: 50 de copii pe scop, 400 de caractere per valoare și 30 de cadre de stivă.
 
-## Ieșire delimitată
+## Concepte conexe
 
-O extindere `variables` pe un graf de obiecte adânc este nelimitată prin natura ei — un singur widget Flutter ajunge la întregul arbore de elemente. Copiii per scop sunt plafonați la 50, valorile la 400 de caractere, iar cadrele de stivă la 30. Un rezultat de instrument care umple fereastra de context este un instrument care încheie rularea pe care o ajuta.
+- [Inteligența codului](/ro-RO/manual/concepte/intelligence-pentru-cod/)
 
-## Vezi și
+## Ghiduri conexe
 
-- [Intelligence pentru cod](/ro-RO/manual/concepte/intelligence-pentru-cod/) — de ce un depanator, un compilator și un potrivitor răspund la întrebări diferite
-- [Instrumente agent integrate](/ro-RO/manual/referinta/instrumente-agent/) — fiecare operație `debug` și argumentul ei
-- [Diagnostichează un agent](/ro-RO/manual/ghiduri-practice/diagnosticare-agent/) — când problema este agentul, nu codul
+- [Diagnostichează un agent](/ro-RO/manual/ghiduri-practice/diagnosticare-agent/)
+- [Instrumente integrate pentru agenți](/ro-RO/manual/referinta/instrumente-agent/#debug--condu-un-depanator): fiecare operație `debug` și argumentul ei

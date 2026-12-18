@@ -2,29 +2,12 @@
 title: Instaluj i zarządzaj skillami
 description: Instaluj i aktualizuj skille w obszarze roboczym przez bramkę skanu, a następnie porównuj zapisane wersje z ocenami umiejętności w ramach budżetu.
 slug: pl-PL/podrecznik/poradniki/zarzadzanie-skillami
-sourceHash: 09e63b389de7b11987195a8554c734f244899f03
+sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
 ---
 
-Ten poradnik pokazuje, jak zapełnić obszar roboczy skillami z GitHuba: dodaj
-repozytorium jako źródło, zainstaluj wybrane z niego skille i utrzymuj je
-aktualne w czasie. Zapisana wersja może też zostać oceniona względem
-dopasowanego poziomu odniesienia, zanim zdecydujesz, czy ją zachować.
+Umiejętności znajdują się w **Ustawienia → Obszar roboczy → Umiejętności**, na dwóch kartach: **Zainstalowany** (umiejętności tego obszaru roboczego, w tym edytor **Nowa umiejętność**) oraz **Źródła** (repozytoria GitHub, z których można instalować). Zainstalowane umiejętności należą wyłącznie do tego obszaru roboczego.
 
-Najważniejsza rzecz do wiedzenia przed startem: **repozytorium źródłowe jest
-niezaufane.** Jego nazwę, opis i liczbę gwiazdek pisze ten, kto nim zarządza.
-Każda instalacja przechodzi przez bramkę skanu antywirusowego, zanim cokolwiek
-trafi na dysk albo do promptu agenta. Ten werdykt to kontrola dopuszczenia, a
-nie dowód, że skill jest bezpieczny lub przydatny. Przeczytaj
-[sekcję o skillach w modelu agentów](/pl-PL/podrecznik/koncepcje/model-agentow/),
-aby poznać model instalacji, oraz [Ewaluacje i
-jakość](/pl-PL/podrecznik/koncepcje/ewaluacje-i-jakosc/), aby zrozumieć, czym
-dane behawioralne różnią się od skanu.
-
-Skille znajdują się w **Ustawienia → Obszar roboczy → Umiejętności**
-(`/workspaces/<id>/settings/workspace/skills`). Mają zasięg obszaru roboczego:
-skille zainstalowane tutaj należą wyłącznie do tego obszaru roboczego. Strona ma
-dwie karty: **Zainstalowane** (skille lokalne, w tym edytor **Nowa umiejętność**)
-i **Źródła** (katalogi GitHub). Oba zapisy przechodzą przez tę samą bramkę skanu.
+Repozytorium źródłowe jest niezaufane: jego nazwę, opis i liczbę gwiazdek pisze ten, kto nim zarządza. Każda instalacja i każdy zapis przechodzi przez skan antywirusowy, zanim cokolwiek trafi na dysk albo do promptu agenta. Zaliczony skan to kontrola dopuszczenia, a nie dowód, że skill jest bezpieczny lub przydatny. Zobacz [Model agenta](/pl-PL/podrecznik/koncepcje/model-agentow/#skille).
 
 ## Dodaj repozytorium skilli
 
@@ -34,92 +17,32 @@ i **Źródła** (katalogi GitHub). Oba zapisy przechodzą przez tę samą bramk�
 3. Wklej URL repozytorium GitHub, np. `https://github.com/anthropics/skills`,
    i potwierdź.
 
-Serwer sprawdza, czy repozytorium istnieje i jest widoczne z użyciem jego
-poświadczeń, a następnie dodaje je do lewego panelu. Nie ma pośrodku żadnego
-kuratorowanego sklepu: każde repozytorium GitHub się nada, co oznacza też, że
-reputację oceniasz na własną rękę — liczba gwiazdek to poszlaka, nigdy gwarancja.
-
-Skillami w repozytorium są katalogi zawierające plik `SKILL.md` (do trzech
-poziomów w głąb, plus układ Claude plugin-marketplace
-`plugins/<plugin>/skills/<skill>`, z pominięciem drzew zależności i vendor).
-Jeśli siatka później pokaże, że repozytorium nie ma skilli, to dokładnie to
-znaczy: żaden katalog w nim nie pasuje do konwencji skilli.
-
-## Zbadaj skill przed instalacją
-
-Wybierz repozytorium w lewym panelu; jego skille pojawiają się jako siatka po
-prawej, a nad nią znajduje się pole filtra, które zawęża katalog według nazwy,
-opisu lub sluga. Kliknij kartę, aby otworzyć widok szczegółów. Pokazuje on trzy
-rzeczy:
-
-- **README**, renderowany jako markdown — plik `README.md` katalogu skilla albo
-  treść `SKILL.md`, gdy nie ma README.
-- **Podgląd skanu** — werdykt (`pass`, `warn` lub `quarantine`), możliwości
-  deklarowane przez treść skilla (uruchamia powłokę, zapisuje pliki, dostęp
-  sieciowy…) i każde ustalenie zarejestrowane przez skaner.
-- **Liczbę plików** — instalacja zapisuje cały katalog skilla, nie tylko jego
-  `SKILL.md`.
-
-Podgląd skanuje dokładnie te bajty, które zapisałaby instalacja, więc werdykt,
-który widzisz, jest werdyktem, jaki otrzyma instalacja; nic nie jest oceniane
-ponownie za Twoimi plecami.
+Umiejętnościami repozytorium są katalogi zawierające `SKILL.md`. Jeśli repozytorium nie pokazuje żadnych umiejętności, żaden katalog w nim nie pasuje do tej konwencji.
 
 ## Zainstaluj skill
 
-1. Otwórz widok szczegółów skilla.
-2. Przeczytaj werdykt skanu. Przy werdykcie `warn` lub `pass` kliknij
-   **Zainstaluj**.
-3. Przy werdykcie `quarantine` instalacja pozostaje nieaktywna, dopóki nie
-   zaznaczysz pola **Rozumiem ryzyko — zainstaluj mimo to**. To wymuszenie jest
-   rejestrowane, a nie zakładane.
+1. Wybierz repozytorium w lewym panelu i kliknij kartę umiejętności. Widok szczegółów pokazuje jej README, **Werdykt skanu** (**Zaliczone**, **Ostrzeżenie** lub **Kwarantanna**) wraz z uprawnieniami i ustaleniami, na których się opiera, oraz liczbę zapisywanych plików.
+2. Naciśnij **Zainstaluj**.
+3. Dla umiejętności oznaczonej **Kwarantanna** instalacja pozostaje nieaktywna, dopóki nie zaznaczysz pola **Rozumiem ryzyko — zainstaluj mimo to**. To wymuszenie jest rejestrowane.
 
-Instalacja zapisuje katalog skilla w obszarze roboczym, odnotowuje przypięcie w
-`skills-lock.json` (repozytorium źródłowe, ścieżkę, commit, z którego pochodzi,
-oraz hash treści), a skill staje się dostępny dla agentów w obszarze roboczym.
-Karta z oznaczeniem **Nazwa zajęta** oznacza, że ta nazwa należy już lokalnie do
-innego skilla — najpierw odinstaluj tamten.
+Podgląd skanuje dokładnie te pliki, które zapisałaby instalacja, więc werdykt, który widzisz, jest tym, który dostaje instalacja. Instalacja przypina umiejętność do commita, z którego pochodzi, w `skills-lock.json`. Karta oznaczona **Nazwa zajęta** oznacza, że inna umiejętność już lokalnie ma tę nazwę — najpierw odinstaluj tamtą.
 
 ## Aktualizuj skille w czasie
 
-Karty zainstalowanych skilli noszą plakietki: **Zainstalowany** lub **Dostępna
-aktualizacja**, gdy repozytorium wyprzedziło commit, do którego przypiąłeś
-skill. Otwórz widok szczegółów i kliknij **Aktualizuj**, aby pobrać go ponownie
-w nowym commicie. Aktualizacja przechodzi przez tę samą bramkę skanu co
-instalacja — skill, którego nowa wersja trafia do kwarantanny, zostaje
-odrzucony, a wersja, którą miałeś, pozostaje bez zmian. Hash starej wersji jest
-zachowywany w pliku lock jako referencja do wycofania.
+Karta pokazuje **Dostępna aktualizacja**, gdy repozytorium przeszło dalej niż commit, do którego przypiąłeś. Otwórz widok szczegółów i naciśnij **Aktualizuj**. Aktualizacja przechodzi przez ten sam skan; nowa wersja, która trafia do kwarantanny, zostaje odrzucona, a wersja, którą miałeś, pozostaje bez zmian.
 
 ## Oceń umiejętność
 
 1. Otwórz **Ustawienia → Obszar roboczy → Umiejętności**, wybierz zainstalowaną
    umiejętność i zapisz wszelkie zmiany. W **Ocena umiejętności** sprawdź hash
    pakietu.
-2. Wybierz **Rozpocznij ocenę**. Wybierz **Zestaw zadań** pasujący do celu
-   umiejętności oraz **Adapter**. Wbudowany harness używa skonfigurowanego
-   dostawcy i modelu obsługującego narzędzia. **Claude Code** używa domyślnego
-   zarządzanego konta Claude i konkretnego identyfikatora modelu; najpierw
-   zaloguj się w **Ustawienia → Serwer → Dostawcy modeli → Konta Claude Code**. Nie pożycza osobistego logowania
-   operatora serwera.
+2. Wybierz **Rozpocznij ocenę**. Wybierz **Zestaw zadań** pasujący do celu umiejętności oraz **Adapter**: **Wbudowany harness** używa skonfigurowanego dostawcy i modelu obsługującego narzędzia; **Claude CLI** używa domyślnego zarządzanego konta Claude (najpierw zaloguj się w **Ustawienia → Serwer → Dostawcy modeli → Konta Claude Code**) i konkretnego identyfikatora modelu.
 3. Wybierz **Porównanie** z tabeli poniżej.
 4. Ustaw **Powtórzenia na zadanie** (1–20) i **Budżet (centy amerykańskie)**.
    Na przykład `100` oznacza 1 USD. Wybierz **Rozpocznij ocenę**, aby
    autoryzować płatną pracę u dostawcy.
 5. Śledź kampanię w **Obserwowalność → Jakość** albo wróć przez
    **Otwórz Jakość** w panelu umiejętności.
-
-W przypadku subskrypcji **Claude Code** i **Codex OAuth** budżet jest **progiem
-zatrzymania użycia w przeliczeniu na API**, a nie limitem faktury ani miarą
-kwoty subskrypcji. `100` dopuszcza próg 1 USD: trwające wywołanie może go
-przekroczyć, ale gdy zgłoszone użycie go osiągnie, kolejne wywołania już się nie
-rozpoczynają. Nieznane użycie również zatrzymuje kolejne wywołania. Mały budżet
-może pozostawić porównanie częściowym; nie obiecuje ukończenia wybranego zestawu
-zadań.
-
-Dostawcy korzystający z klucza API zachowują konserwatywne rezerwacje na
-wywołanie, oparte na udokumentowanych limitach tokenów i cenniku. Mogą odrzucić
-`100` jeszcze przed wydatkiem, gdy jedno bezpiecznie zarezerwowane wywołanie
-wymaga więcej. Błąd wskazuje wybrany model i minimalną rezerwację; wybierz tańszy
-model albo zwiększ ten budżet.
 
 | Porównanie | Do czego służy |
 | --- | --- |
@@ -132,52 +55,23 @@ model albo zwiększ ten budżet.
 przed jej zastąpieniem, jeśli chcesz użyć jej jako poziomu odniesienia;
 dowolna historia Git nie jest importowana.
 
-Niezapisane zmiany, niedostępny hash i tryb demo tylko do odczytu blokują
-uruchomienie. Serwer sprawdza też dostęp do obszaru roboczego i repozytorium,
-kwarantannę skanu, zasady działań, obsługę modeli, ceny i izolację wykonania.
-Nieudaną kontrolę rozwiąż, zamiast ją omijać. Tożsamość dostawcy i modelu jest
-rejestrowana, ale zdalny alias modelu nie zamraża bazowych wag dostawcy.
+W przypadku subskrypcji Claude lub Codex budżet jest progiem zatrzymania opartym na użyciu równoważnym cenie API, a nie limitem faktury: wywołanie w toku może go przekroczyć, ale żadne kolejne wywołania nie startują. Mały budżet może sprawić, że porównanie będzie niepełne. Dostawcy z kluczem API rezerwują koszt każdego wywołania z góry i mogą odmówić startu, gdy jedno wywołanie wymaga więcej niż budżet; błąd podaje model i minimum. Wybierz tańszy model albo podnieś budżet.
 
-### Sprawdź, anuluj i wyeksportuj
+Niezapisane zmiany, niedostępny hash i tryb demo tylko do odczytu blokują uruchomienie. Serwer sprawdza też dostęp do obszaru roboczego i repozytorium, kwarantannę skanu, zasady działań, obsługę modeli, ceny i izolację wykonania. Nieudaną kontrolę rozwiąż, zamiast ją omijać.
 
-Czytaj pokrycie i wydatki razem z wynikami poszczególnych zadań i regresjami.
-Otwieraj pojedyncze próby, aby sprawdzić zaobserwowane wczytania umiejętności,
-zdarzenia narzędzi, błędy i dane weryfikatorów. Wyniki **częściowe**,
-**nieaktualne** i **niejednoznaczne** nie są rekomendacją przyjęcia wersji.
-Hash raportu identyfikuje zarejestrowany pakiet, niekoniecznie ten aktualnie
-zainstalowany.
+### Odczyt, anulowanie i eksport
 
-Użyj **Anuluj przebieg** dla pracy w kolejce lub aktywnej. Ukończone próby
-pozostają widoczne; anulowanie nie zwraca kosztów pracy już wykonanej u
-dostawcy. **Kopiuj JSON z usuniętymi danymi wrażliwymi** kopiuje do schowka
-ograniczony eksport danych, a nie pełny pakiet odtworzeniowy prywatnego źródła.
-Zobacz [Ewaluacje i jakość](/pl-PL/podrecznik/koncepcje/ewaluacje-i-jakosc/),
-aby poznać ograniczenia danych i platformy.
+Wyniki częściowe, nieaktualne i bez decyzji (**Brak decyzji (za mało dowodów)**) nie są rekomendacjami, by przyjąć rewizję. Otwórz pojedyncze próby, aby zobaczyć ładowania umiejętności, zdarzenia narzędzi, błędy i dowody weryfikatora. **Anuluj uruchomienie** zatrzymuje zadania w kolejce lub aktywne; ukończone próby zostają, a zużycie nie jest zwracane. **Kopiuj JSON z usuniętymi danymi wrażliwymi** kopiuje ograniczony eksport dowodów. Zobacz [Ewaluacje i jakość](/pl-PL/podrecznik/koncepcje/ewaluacje-i-jakosc/), aby dowiedzieć się, jak czytać dowody.
 
 ### Ponowna ocena po aktualizacjach
 
-Automatyczna płatna ponowna ocena jest **domyślnie wyłączona**. Po ocenie
-bieżącej wersji wybierz kampanię w **Konfiguracja zasad aktualizacji** i wybierz
-**Włącz oceny aktualizacji**. Zmiana tych zasad wymaga uprawnień administratora
-obszaru roboczego. Wybrana kampania dostarcza zestaw zadań, adapter,
-dostawcę/model, porównanie, powtórzenia i budżet.
-
-Późniejsze dopuszczone zmiany treści planują pracę w ramach budżetu; niezmienione
-hashe są deduplikowane. **Wyłącz oceny aktualizacji** zapobiega przyszłym
-automatycznym dopuszczeniom. Użyj **Anuluj przebieg** dla już dopuszczonej
-kampanii. Raporty historyczne pozostają przypisane do pierwotnych hashów
-pakietów; ponowna ocena nie publikuje, nie włącza i nie przepisuje umiejętności.
+Płatna ponowna ocena jest **domyślnie wyłączona**. Po ocenie bieżącej rewizji administrator obszaru roboczego wybiera kampanię w **Konfiguracja zasad aktualizacji** i włącza **Oceny aktualizacji**. Każda późniejsza zmiana treści uruchamia wtedy zadanie z budżetem na ustawieniach tej kampanii. Wyłączenie zatrzymuje przyszłe uruchomienia; **Anuluj uruchomienie** zatrzymuje to, które już wystartowało.
 
 ## Odinstaluj skill, usuń repozytorium
 
-**Odinstaluj** (w widoku szczegółów zainstalowanego skilla albo usuń na karcie
-Zainstalowane) usuwa razem katalog skilla i jego przypięcie w pliku lock —
-odinstalowany skill nie zostawia po sobie nic.
+**Odinstaluj** (w widoku szczegółów zainstalowanego skilla albo usuń na karcie Zainstalowany) usuwa katalog skilla i jego przypięcie w pliku lock razem.
 
-**Usunięcie repozytorium** z lewego panelu usuwa tylko katalog: skille, które z
-niego zainstalowałeś, pozostają zainstalowane i nadal się aktualizują, bo
-przypięcie zapisuje repozytorium po nazwie, a nie przez odniesienie do wpisu
-źródła. Dodaj repozytorium ponownie, jeśli chcesz je znowu przeglądać.
+**Usunięcie repozytorium** z lewego panelu usuwa tylko katalog: skille zainstalowane z niego pozostają zainstalowane i nadal się aktualizują.
 
 ## Wywołaj skill
 
@@ -189,23 +83,9 @@ z wbudowanymi poleceniami slash (`/plan`, `/goal`, `/loop`, `/compact`):
 - `/skill:<repo>:<name>` — skill dostarczany przez repozytorium
   wyewidencjonowane w tej przestrzeni
 
-`/skill:plan` to
-sposób, by dotrzeć do skilla o nazwie `plan`; `/plan` zawsze oznacza polecenie
-wbudowane.
-
 ## Skille w zakresie repozytorium
 
-Wyewidencjonowane repozytorium może dostarczać własne skille, w
-`.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` lub
-`skills/`. Te **nie** są instalowane przez tę stronę. Agent nosi tylko skille
-repozytorium, w którym aktualnie pracuje; wymieniają się, gdy agent się
-przenosi. Kompozytor nie ma takiego ograniczenia: `/skill:<repo>:<name>` dociera
-do dowolnego repozytorium w przestrzeni.
-
-Skille repozytorium przechodzą ten sam skan w trybie fail-closed (`pass` / `warn`
-/ `quarantine`), zanim ich frontmatter trafi do promptu. `warn` jest dopuszczany;
-`quarantine` jest wstrzymywany, bez możliwości wymuszenia przez operatora na tej
-ścieżce.
+Wyewidencjonowane repozytorium może dostarczać własne skille, w `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` lub `skills/`. Te **nie** są instalowane przez tę stronę. Agent nosi tylko skille repozytorium, w którym aktualnie pracuje; wymieniają się, gdy agent się przenosi. Skille repozytorium przechodzą ten sam skan; ten w kwarantannie jest wstrzymywany, bez możliwości wymuszenia.
 
 Zob. [Skille w zakresie
 repozytorium](/pl-PL/podrecznik/koncepcje/model-agentow/#skille-ograniczone-do-repozytorium)
@@ -215,6 +95,7 @@ i [Polecenia slash](/pl-PL/podrecznik/dokumentacja-referencyjna/polecenia-slash/
 
 - [Czatuj z agentem](/pl-PL/podrecznik/poradniki/czat-z-agentem/)
 - [Utwórz i skonfiguruj agenta](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
+- [Zarządzaj pamięcią obszaru roboczego](/pl-PL/podrecznik/poradniki/zarzadzanie-pamiecia/): zmiany umiejętności, które proponują agenci
 
 ## Powiązane koncepcje
 

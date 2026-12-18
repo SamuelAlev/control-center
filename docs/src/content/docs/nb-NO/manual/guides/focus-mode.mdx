@@ -3,191 +3,92 @@ title: Bruk fokusmodus og lydlandskap
 description: Kjør en tidsavgrenset fokusøkt med en flytende nedtellingspille og undertrykte varsler, og form det adaptive lydlandskapet som spilles under den.
 dateModified: 2026-08-17
 slug: nb-NO/handbok/slik-gjor-du/fokusmodus
-sourceHash: ff9c662a34d0f9de367d9b1cbee34e55db6a4d28
+sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
 ---
 
-Denne veiledningen viser hvordan du kjører en fokusøkt: en tidsavgrenset blokk
-der Control Center undertrykker ikke-hastende varsler og viser en flytende
-nedtellingspille over de andre vinduene dine. Den dekker også lydlandskapet som
-(som standard) spilles under den — et endeløst ambient-spor som serveren din
-syntetiserer direkte, formet av stemningen du velger, været utenfor og timen på
-døgnet.
-
-En fokusøkt er en funksjon på skallnivå. Den er ikke knyttet til noen søyle — den
-endrer ikke oppsettet, skjuler ikke sidepanelet og endrer ikke en
-PR-gjennomgangsflate.
+En fokusøkt er en tidsbestemt blokk der Control Center undertrykker ikke-hastende varsler og viser en flytende nedtellingspille over de andre vinduene dine. Et lydlandskap er en endeløs ambient-låt som serveren din syntetiserer live, ut fra stemningen du velger, været der du er og tidspunktet på døgnet. Som standard starter det med en fokusøkt.
 
 :::note[Kun skrivebord]
-Den flytende pillen og lydlandskapets løsnbare miniavspiller er innebygde
-søskenvinduer som bare monteres av skrivebords-oppstarten. Nettbyggingen på
-`app.usectrl.dev` har ingen av dem, og ingen pipeline for OS-varsler, så en
-fokusøkt har ingenting å vise eller undertrykke der. Lydlandskapspanelet og
-avspillingen fungerer uansett hvor du kobler til en server.
+Den flytende pillen og lydlandskapets miniavspiller er skrivebordsvinduer, og webappen viser ingen systemvarsler, så en fokusøkt har ingenting å vise eller undertrykke der. Lydlandskapet spilles også i webappen.
 :::
 
 ## Start en fokusøkt
 
-1. Klikk på fokusikonet til høyre i tittellinjen (verktøytips **Start fokusøkt**)
-2. Skriv inn et valgfritt **Mål** i dialogen — det du jobber med
+1. Klikk **Start fokusøkt** nederst i sidepanelet
+2. Skriv inn et valgfritt **Mål** i dialogen
 3. Velg en **Varighet**: 25m, 50m, 1h, 1h 30m eller 2h. Standard er 50m, og det
    siste valget ditt huskes
-4. Trykk **Start**
+4. La **Blokker varslinger** stå på for å dempe ikke-hastende varsler, eller slå det av for å beholde bare tidtakeren
+5. Trykk **Start**
 
-Kontrollpunkt: knappen i tittellinjen erstattes av en aksentbrikke som viser
-gjenstående minutter, den flytende pillen vises over de andre vinduene dine, og
-— når **Start med fokusmodus** er på — begynner lydlandskapet å spille.
+Oppføringen i sidepanelet viser nå minuttene som gjenstår, pillen vises over de andre vinduene dine, og med **Start med fokusmodus** på begynner lydlandskapet å spille.
 
-To andre inngangspunkter fører til den samme økten:
-
-- **⌘K → Start fokusøkt** åpner den samme dialogen.
-- **⌘⇧⌥F** starter en økt umiddelbart med den huskede varigheten og uten mål — den
-  hopper over dialogen. Trykker du på den igjen, avsluttes økten.
+Du kan også starte en økt fra ⌘K (**Start fokusøkt**), fra menylinjen eller traypanelet, eller med **⌘⇧⌥F**, som starter en med en gang med din huskede varighet og uten mål.
 
 ## Les den flytende pillen
 
-Pillen er et lite vindu uten ramme som du kan dra hvor som helst. Den viser:
+Pillen viser tiden som er igjen, målet ditt og en fremdriftslinje, og du kan dra den hvor som helst. Hold musepekeren over den for **Pause** / **Fortsett** og **Fullfør**.
 
-- En levende tilstedeværelsesprikk og gjenstående tid som `mm:ss`
-- Målet ditt, eller «Fokusøkt» når du ikke har angitt noe
-- En tynn fremdriftslinje langs nederkanten
-
-Hold markøren over den for å vise to handlinger:
-
-- **Pause** / **Fortsett** — stopper nedtellingen. Pausen gjelder bare pillen;
-  selve økten forblir aktiv.
-- **Fullfør** — avslutter økten.
-
-Pillen holder seg til den mørke paletten uansett hvilket tema hovedvinduet
-bruker, fordi den flyter over vilkårlig skrivebordsinnhold.
-
-Hvis du lukker pillen fra tittellinjen, fortsetter økten å kjøre. Trykk på
-bilde-i-bilde-knappen ved siden av fokusbrikken (verktøytips **Minimer til
-linje**) for å hente den tilbake.
+Hvis du lukker pillen, fortsetter økten å kjøre. Klikk på minuttene i sidepanelet og velg **Minimer til linje** for å hente den tilbake.
 
 ## Vet hva som blir undertrykt
 
-Mens en økt er aktiv med **Blokker varslinger** på (standard), forkaster Control
-Center alle varsler unntatt to kategorier, som alltid leveres:
-
-- **Møte starter snart** — et møtevarsel du først ser i ettertid, er verdiløst
-- **Pull request publisert**
-
-Alt annet undertrykkes i stillhet gjennom hele økten — ingen lyd, ingen
-varselboble fra operativsystemet. Undertrykte varsler legges ikke i kø for
-senere levering. Slå av **Blokker varslinger** i øktinnstillingene for å beholde
-tidtakeren uten å dempe noe.
-
-## Spill av et lydlandskap
-
-1. Klikk på høyttalerikonet til høyre i tittellinjen (verktøytips
-   **Lydlandskap**) for å åpne panelet
-2. Velg en **Stemning** — **Fokus**, **Stigning**, **Avslapp** eller **Søvn**
-3. Trykk **Spill av**
-
-Kontrollpunkt: **Spilles nå**-kortet angir den gjeldende scenen — været på
-arbeidsområdets sted, temperaturen i °C og stedsbetegnelsen. Så lenge det står
-«Stiller inn atmosfæren…», er scenen fortsatt under klargjøring.
-
-Sporet er ikke en løkke. Serveren din syntetiserer det fortløpende ut fra
-stemningen, det aktive været på arbeidsområdets sted og tiden på døgnet. Regn
-høres lyst og travelt ut, en storm høy og full av kast, tåke dempet; natten er
-mørkere og mer etterklangsrik enn midt på dagen. Stemningen bestemmer
-ordforrådet:
-
-| Stemning | Lyd                                                                          |
-| -------- | ---------------------------------------------------------------------------- |
-| Fokus    | Rolig, årvåken atmosfære med en lav puls — ment å ligge under arbeidet        |
-| Stigning | Lett melodi med en myk puls — for når arbeidet føles tungt                   |
-| Avslapp  | Varmere, mer velklingende pad-klanger, ingen takt                            |
-| Søvn     | Lave droner med nesten ingen hendelser, dyp romklang                         |
-
-Å bytte stemning mens det spilles, overlater avspillingen til den nye
-stemningen uten å stoppe.
-
-Panelet nås også fra ⌘K under kategorien **Fokus**, ved siden av selve
-fokusøkten.
-
-## Form lyden
-
-- **Tone** (Fokus, Stigning og Avslapp) — et kvadratisk felt med en liten,
-  flyttbar markør. Horisontalt går **Myk** til **Energisk** (hvor mye som
-  skjer), vertikalt går **Romlig** til **Lys** (hvor åpent det klinger).
-  Dobbelttrykk på feltet for å tilbakestille til det nøytrale midten; piltastene
-  flytter markøren litt. Tonen din huskes per stemning, og justeringer glir inn i
-  miksen som kjører — strømmen starter aldri på nytt. Stemningen Søvn er bevisst
-  uten tonejustering.
-- **Volum** — en glidebryter fra 0 til 100 %, med 60 % som standard. Den er
-  atskilt fra systemvolumet og huskes.
-- **Sted** — oppdages automatisk fra arbeidsområdet. Trykk **Oppdater været** for
-  å hente scenen på nytt.
-
-## Løsne miniavspilleren
-
-Mens lyd spilles av, får tittellinjen en ny knapp (verktøytips **Løsne
-avspiller**). Den viser en liten HUD som alltid ligger øverst, med spill
-av/pause, værsymbolet, scenenavnet og en **Tilbake til appen**-knapp — praktisk
-når en fokusøkt har deg i en helt annen app.
-
-Hvis du setter på pause fra miniavspilleren, lukkes den ikke; bare lukkeknappen
-(eller å avslutte appen) fjerner den.
-
-## Kjør dem sammen
-
-De to funksjonene kobles sammen av én bryter i lydlandskapspanelet: **Start med
-fokusmodus**, på som standard.
-
-- Å starte en fokusøkt starter lydlandskapet hvis ingenting allerede spilles av.
-- Å avslutte økten — uansett hvordan den avsluttes, også når nedtellingen går ut
-  — stopper det, selv når du startet lydlandskapet manuelt.
-
-Slå bryteren av for å holde de to uavhengige.
+Mens en økt kjører med **Blokker varslinger** på, slippes alle varsler unntatt **Møte starter snart** og **PR publisert**. Undertrykte varsler leveres ikke senere. Klokken registrerer dem likevel. Se [Konfigurer varsler](/nb-NO/handbok/slik-gjor-du/varsler/).
 
 ## Avslutt en økt
 
 Én av disse avslutter den:
 
-- Klikk på fokusbrikken i tittellinjen (verktøytips **Fokusmodus aktiv — trykk
-  for å avslutte**)
+- Klikk på minuttene i sidepanelet og velg **Avslutt fokusøkt**
 - Trykk **Fullfør** på pillen
 - Trykk **⌘⇧⌥F**
 - Velg **Avslutt fokusmodus** i ⌘K
-- La nedtellingen gå ut — økten fullføres automatisk ved null
+- La tiden løpe ut
 
-Pillen lukkes, varslene gjenopptas umiddelbart og lydlandskapet stopper.
+Varslene gjenopptas umiddelbart, og lydlandskapet stopper.
 
-## Forstå hva som ikke varer
+En økt varer én kjøring av appen: å avslutte Control Center avslutter den. Bare varigheten din og valget **Blokker varslinger** huskes.
 
-En økt lever i nøyaktig én appkjøring. Avslutt og åpne Control Center på nytt, og
-du starter inaktiv med en tilbakestilt nedtelling, selv midt i en økt — det
-finnes ingen gjenoppretting etter krasj og ingen økthistorikk.
+## Spill av et lydlandskap
 
-Bare to ting videreføres: den foretrukne varigheten din og flagget for
-varslingsblokkering. Målet, den medgåtte tiden og pillens åpne tilstand gjør det
-ikke.
+1. Klikk **Lydlandskap** nederst i sidepanelet
+2. Velg en **Stemning**: **Fokus**, **Stigning**, **Avslapp** eller **Søvn**
+3. Trykk **Spill av**
 
-Avspillingen er like flyktig — lydlandskapet er alltid stoppet ved oppstart.
-Stemningen, volumet og tonen per stemning varer; selve strømmen gjenopptas aldri
-av seg selv.
+**Spilles nå** angir scenen: været, temperaturen og stedet. Stedet hentes fra enheten din når du tillater det, ellers fra serverens nettverksplassering. Trykk på **Oppdater været** for å hente det på nytt.
+
+| Stemning | Lyd                                                                          |
+| ----- | --------------------------------------------------------- |
+| Fokus | Rolig, årvåken atmosfære med en lav puls, ment å ligge under arbeidet |
+| Stigning | Lett melodi med en myk puls, for når arbeidet føles tungt |
+| Avslapp  | Varmere, mer velklingende pad-klanger, ingen takt                            |
+| Søvn     | Lave droner med nesten ingen hendelser, dyp romklang                         |
+
+Å bytte stemning mens det spilles, endrer lyden uten å stoppe den.
+
+## Form lyden
+
+- **Tone** (Fokus, Stigning og Avslapp): dra markøren. Horisontalt går fra **Myk** til **Energisk**, vertikalt fra **Romlig** til **Lys**. Dobbelttrykk for å tilbakestille; piltastene flytter den litt. Tonen din huskes per stemning. Søvn har ingen tonepute.
+- **Volum**: atskilt fra systemvolumet og huskes.
+
+## Løsne miniavspilleren
+
+Mens et lydlandskap spilles, tilbyr dialogen Lydlandskap **Løsne avspiller**. Den flyter som en liten spiller alltid øverst, med spill/pause, scenen og en **Tilbake til appen**-knapp. Bare lukkeknappen fjerner den.
+
+## Kjør dem sammen
+
+**Start med fokusmodus**, i Lydlandskap-dialogen og på som standard, kobler de to sammen: å starte en fokusøkt starter lydlandskapet hvis ingenting spilles, og å avslutte økten stopper det, selv om du startet det for hånd. Slå det av for å holde dem uavhengige.
+
+Lydlandskapet fortsetter aldri av seg selv etter at du har startet appen på nytt. Åpne dialogen og trykk **Spill av**.
 
 ## Feilsøking
 
-### Tonefeltet mangler
+### Det finnes ingen oppføring for Lydlandskap
 
-Du er på stemningen Søvn, som bevisst ikke kan tones. Bytt til Fokus eller
-Avslapp for å få feltet tilbake.
-
-### Ingenting spilles av etter omstart av appen
-
-Med vilje — avspillingen er alltid stoppet ved appstart. Åpne panelet og trykk
-**Spill av** igjen. Hvis det fortsatt er stille, sjekk volumglidebryteren i
-panelet, som er atskilt fra systemvolumet.
-
-### Været eller temperaturen ser feil ut
-
-Scenen følger det aktive arbeidsområdets sted. Trykk **Oppdater været** i panelet
-for å hente det på nytt.
+På Linux spiller skrivebordsappen av lyd via libmpv. Uten at den er installert, er oppføringen skjult.
 
 ## Relaterte guider
 
 - [Konfigurer varsler](/nb-NO/handbok/slik-gjor-du/varsler/)
+- [Behold appen i menylinjen](/nb-NO/handbok/slik-gjor-du/skrivebordsapp/)
 - [Tastatursnarveier](/nb-NO/handbok/referanse/tastatursnarveier/)

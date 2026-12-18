@@ -2,11 +2,8 @@
 title: Usar o modo plano
 description: Coloque uma conversa em modo plano, obtenha um plano tipado e aprove-o para transformá-lo em trabalho em execução.
 slug: pt-BR/manual/guias/modo-plano
-sourceHash: 098a1780cc189fb2006674d2193e756335933f98
+sourceHash: 20f1adcc8aa45450ce55172eec6228d5c85ae68a
 ---
-
-Este guia mostra como obter um plano estruturado de um agente antes que ele
-escreva qualquer código.
 
 No modo plano, o agente pesquisa em somente leitura e seu único entregável é um
 **plano tipado**: um grafo de dependências de etapas que você aprova, e que o
@@ -24,26 +21,7 @@ Qualquer um destes alterna o modo da conversa, e a mudança é persistida:
 - Envie `/plan`. Um `/plan` sozinho apenas arma o modo; `/plan <request>` o arma
   e envia o restante como sua mensagem
 
-O `/plan` nunca trafega como texto — ele define o modo armazenado, que é a
-autoridade que a superfície de ferramentas, a predefinição de guardrails e o
-prompt leem. Assim, o modo vale para esta rodada e para todas as seguintes, até
-você revertê-lo.
-
-O modo é armazenado na conversa, então o mesmo agente pode estar em modo plano aqui
-e em modo agente em outra conversa do mesmo espaço.
-
 ## O que o agente produz
-
-1. Ele pesquisa em somente leitura — memória, o índice de código, arquivos
-2. Ele chama `submit_plan` **uma vez**, com um `goal` mais `nodes`, cada um com
-   uma `key` estável, um `title`, uma `description` e as chaves de nó das quais
-   ele `dependsOn` (e é isso que permite que trabalho independente rode em
-   paralelo)
-3. Ele para
-
-A ferramenta valida o grafo — chaves duplicadas, dependências pendentes, ciclos —
-e devolve as violações para o agente corrigir, em vez de aceitar um plano
-quebrado.
 
 O plano aparece **na conversa** como uma linha compacta que mostra o objetivo,
 seu status e a contagem de etapas. O **Plan Studio** — o grafo de dependências, o
@@ -51,38 +29,11 @@ inspetor por nó e a estimativa de custo — abre como uma aba ao lado da conver
 pressione **Abrir** na linha ou simplesmente espere, porque um plano que chega em
 até 30 segundos enquanto você acompanha a conversa abre a aba sozinho.
 
-:::note[A garantia de somente leitura é estrutural, mas só no harness integrado]
-O harness do próprio Control Center monta o registro de ferramentas do agente a
-partir da especificação de superfície do modo plano, então simplesmente não há
-ferramenta de escrita, edição ou comando para chamar — a restrição não é uma
-instrução de prompt da qual o modelo possa se convencer a abrir mão.
+Uma execução que termina sem chamar `submit_plan` publica na conversa uma linha visível "Ended without submitting a plan (no `submit_plan` call)." e sinaliza que a execução não cumpriu seu entregável. O status da execução permanece como _completed_, então leia a linha, não o selo de status.
 
-O adaptador Claude Code não recebe essa filtragem: o modo chega até ele como uma
-solicitação que o próprio runner pode ou não honrar, e o Control Center só vê
-suas chamadas `mcp__*`. O selo de aplicação ao lado da lista suspensa de modo
-aparece exatamente quando esse é o caso.
-:::
+## Revisar o plano
 
-:::note[O agente pode fazer perguntas de esclarecimento]
-Quando o pedido é ambíguo, um agente em modo plano pode pausar e fazer até três
-perguntas bloqueantes com a ferramenta `ask_user`. Ele renderiza um formulário
-na conversa — opções ou texto livre — e a execução fica bloqueada até você
-responder. A ferramenta é de nível de leitura, então sobrevive à superfície
-somente leitura do modo plano, e é isenta do wrapper de aprovação (um prompt na
-frente de outro prompt falharia fechado sem nenhum aprovador conectado, negando
-ao agente o ato de perguntar).
-
-Ela precisa de um espaço onde renderizar, então um despacho pontual sem conversa
-não a recebe. Adiantar o escopo, o repo de destino e os critérios de aceitação na
-sua primeira mensagem continua sendo mais rápido do que uma ida e volta.
-:::
-
-Prosa não é um entregável aqui. Uma execução que termina sem chamar `submit_plan`
-publica na conversa uma linha visível "Ended without submitting a plan (no
-`submit_plan` call)." e sinaliza que a execução não cumpriu seu entregável. O
-status da execução permanece de propósito como _completed_ — isso mantém
-intactas as máquinas de estado de pipelines e tickets —, então leia a linha, não
-o selo de status.
+Responda diretamente após o plano enquanto ele aguarda aprovação. Essa resposta é tratada como feedback sobre o plano, e o agente que o escreveu envia uma versão revisada.
 
 ## Aprovar o plano
 
@@ -92,35 +43,16 @@ aprovação fica desativada enquanto o grafo tiver um erro de validação).
 
 Em seguida:
 
-1. O Control Center compila o plano em uma orquestração e a materializa — os
-   tickets e a execução. Nenhum modelo participa desta etapa; ela é determinística
-2. O plano é executado como o agente que o escreveu. Decidir se traz mais alguém
-   é chamada desse agente em tempo de execução — ele pode `delegate_task` de uma
-   etapa para um colega mais adequado, dentro do limite de profundidade de
-   delegação do espaço de trabalho
-3. O objetivo do plano se torna **o objetivo da conversa** e o trabalho roda
-   **nessa mesma conversa**: cada etapa publica o que foi pedido ao agente e
-   transmite a rodada dele de volta em fluxo, então você o acompanha (e pode
-   parar uma rodada) de onde já está
-4. A linha do objetivo no painel lateral **Geral** da conversa (sob Tarefas)
-   traz o progresso da execução como `settled/total` e o botão de parar; o Plan
-   Studio mostra o estado por nó no grafo e também cancela por ali
+1. O objetivo do plano se torna **o objetivo da conversa** e o trabalho roda **nessa mesma conversa**: cada etapa publica o que foi pedido ao agente e transmite a rodada dele de volta em fluxo, então você o acompanha (e pode parar uma rodada) de onde já está
+2. A linha do objetivo no painel lateral **Geral** da conversa (sob Tarefas) traz o progresso da execução como `settled/total` e o botão de parar; o Plan Studio mostra o estado por nó no grafo e também cancela por ali
 
-## Continuar trabalhando sem aprovar
+Aprovar também troca a conversa de volta para o modo agente.
 
-Se você preferir ficar nesta conversa em vez de aprovar o plano, o agente pode
-chamar `exit_plan_mode`. Essa é a única saída sancionada: ela abre uma
-solicitação de aprovação durável vinculada à conversa e retorna `pending` — o
-conversa continua em modo plano e o agente não deve agir. Depois que a solicitação
-é aprovada, a próxima chamada do agente a `exit_plan_mode` alterna a conversa do
-plano para o modo agente e libera suas ferramentas que mutam. Uma rejeição
-permite que ele abra uma nova solicitação com um plano revisado.
+## Sair do modo de plano sem um plano
 
-Para sair do modo plano, alterne a lista suspensa do composer (ou use Shift+Tab) ou aprove o plano enviado. O `exit_plan_mode` abre uma aprovação durável, que uma execução de agente decide com a ferramenta MCP `decide_approval`. O overlay de guardrails para chamadas de ferramenta bloqueadas é outra coisa: uma fila em memória, que não carrega solicitações de saída do modo plano.
+Troque o menu suspenso do compositor de volta para **Agente**, ou pressione Shift+Tab.
 
-## O modo plano em uma etapa de pipeline
-
-Um nó de pipeline `messaging.createSpace` lê o modo da conversa a partir do **extra** `mode` da configuração do nó — `extras['mode']: 'plan'`. A chave exige correspondência exata: qualquer outra grafia, incluindo `conversationMode` ou `dispatchMode`, é ignorada em silêncio e a sala recorre ao padrão do corpo, que é o modo **Revisão**, e não conversa. Esse modo é o da conversa permanente da sala e o de toda conversa que uma etapa da execução abre ali, a menos que a etapa informe o seu próprio com a mesma chave `extras['mode']`. O seletor **Modo de despacho** do editor de configuração de nó (`allParallel` / `manager`) é para nós de despacho de equipe. Defina o modo da conversa com `extras['mode']` em um modelo que abre o espaço ou na etapa que abre a conversa, ou na configuração desse nó pela API.
+Para executar um passo de pipeline no modo de plano, defina `extras['mode']` como `plan` no nó; veja [Passos do pipeline](/pt-BR/manual/referencia/etapas-de-pipeline/).
 
 ## Guias relacionados
 

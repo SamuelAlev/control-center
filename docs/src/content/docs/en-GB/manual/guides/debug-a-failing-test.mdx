@@ -2,27 +2,20 @@
 title: Debug a failing test with an agent
 description: Have an agent set a breakpoint, launch under a debugger and read a real stack frame instead of adding print statements.
 slug: en-GB/manual/guides/debug-a-failing-test
-sourceHash: 21948bc5ed504ad4cac22cbe6fb75ff116c45940
+sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
 ---
 
-This guide shows you how to get an agent to use a debugger on a failure that print statements are not explaining.
-
-The `debug` tool drives a real Debug Adapter Protocol session. A stopped frame answers every question about that moment at once — every local, every caller, and an expression evaluated in the frame's own scope — where a print statement answers only the question you thought to ask before running.
+The `debug` tool drives a real Debug Adapter Protocol session. A stopped frame shows every local, every caller, and lets the agent evaluate an expression in the frame's own scope, where a print statement answers only the question you thought to ask before running.
 
 ## Before you start
 
-The tool stays on the surface so the agent can ask why nothing is usable, rather than guessing. An adapter can actually start only when **both** of these hold:
-
-- a project marker in the checkout, and
-- the adapter's binary resolving.
-
-Ask the agent to check:
+An adapter starts only when the checkout has the project marker **and** the adapter's binary resolves. Ask the agent to check:
 
 ```
 debug(op: "adapters")
 ```
 
-It answers with what it found, or explains that an adapter needs both halves.
+It answers with what it found, or which half is missing.
 
 | Language        | Adapter                      | Marker                                          | Install                            |
 | --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
@@ -31,15 +24,11 @@ It answers with what it found, or explains that an adapter needs both halves.
 | Rust / C / C++  | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Ships with LLVM                    |
 | Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-:::note[Python picks the project's interpreter when the run is sandboxed]
-In a sandboxed run, `debugpy` is looked up in `.venv/bin` or `venv/bin` before `$PATH`. A `$PATH` python is a different environment, and attaching from the wrong one fails in a way that reads as broken code rather than as the wrong interpreter. In a run without a sandbox it uses `$PATH` only, so a repository cannot choose the interpreter that runs on the server's machine.
-:::
+In a sandboxed run, `debugpy` is looked up in the project's `.venv/bin` or `venv/bin` before `$PATH`; without a sandbox, on `$PATH` only.
 
 ## Set the breakpoint first, then launch
 
-The order matters and the tool enforces it: breakpoints may be set **before** a session exists, because that is the sequence the protocol requires.
-
-Ask the agent something like:
+Breakpoints may be set **before** a session exists. Ask the agent something like:
 
 > The `compute` function in `bin/main.dart` returns the wrong value. Set a breakpoint on the line that assigns `product`, launch it under the debugger and tell me what `a` and `b` actually are.
 
@@ -80,23 +69,13 @@ debug(op: "variables", reference: 12)
   product (int) = 42
 ```
 
-An object with children reports `[expand: reference N]` — but only when there is genuinely something behind it, so an expansion the agent cannot use is never offered.
-
-For anything not visible as a local:
+An object with children reports `[expand: reference N]`. For anything not visible as a local:
 
 ```
 debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
 ```
 
-## Step through
-
-| What you want          | Op          |
-| ---------------------- | ----------- |
-| Run to the next stop   | `continue`  |
-| Next line, same frame  | `step_over` |
-| Into the call          | `step_in`   |
-| Out to the caller      | `step_out`  |
-| Stop a running program | `pause`     |
+To move on, the agent uses `continue`, `step_over`, `step_in`, `step_out` or `pause`.
 
 ## Attach to something already running
 
@@ -106,7 +85,7 @@ For a wedged process rather than one you are starting:
 debug(op: "attach", port: 5858)
 ```
 
-The port has to be one of the run's own forwarded ports. Any other port is refused before anything starts, so an agent cannot attach to a process that belongs to someone else on the server's machine.
+The port has to be one of the run's own forwarded ports; any other port is refused.
 
 ## Finish
 
@@ -114,18 +93,15 @@ The port has to be one of the run's own forwarded ports. Any other port is refus
 debug(op: "terminate")
 ```
 
-Always end the session. A debug adapter owns a **stopped process** holding whatever that process holds — a port, a lock, a database connection.
+Always end the session: a stopped process holds whatever it holds, such as a port, a lock or a database connection. A session ends on its own after 30 minutes or when the server stops, and there is one per conversation: a second `launch` is refused until the first ends.
 
-:::note[It cannot run away from you]
-Every session has a hard TTL it cannot extend (30 minutes), there is exactly one per conversation, and everything is torn down when the server stops. In a sandboxed run the session keeps its sandbox across turns for that long at most. A second `launch` is refused rather than replacing the first: an agent that starts one without ending the other has almost certainly lost track of the first.
-:::
+Output is bounded: 50 children per scope, 400 characters per value and 30 stack frames.
 
-## Bounded output
+## Related concepts
 
-A `variables` expansion on a deep object graph is unbounded by nature — one Flutter widget reaches the whole element tree. Children per scope are capped at 50, values at 400 characters and stack frames at 30. A tool result that fills the context window is a tool that ends the run it was helping.
+- [Code intelligence](/en-GB/manual/concepts/code-intelligence/)
 
-## Related
+## Related guides
 
-- [Code intelligence](/en-GB/manual/concepts/code-intelligence/) — why a debugger, a compiler and a matcher answer different questions
-- [Built-in agent tools](/en-GB/manual/reference/agent-tools/) — every `debug` op and argument
-- [Diagnose an agent](/en-GB/manual/guides/agent-diagnostics/) — when the problem is the agent, not the code
+- [Diagnose an agent](/en-GB/manual/guides/agent-diagnostics/)
+- [Built-in agent tools](/en-GB/manual/reference/agent-tools/#debug--drive-a-debugger): every `debug` op and argument

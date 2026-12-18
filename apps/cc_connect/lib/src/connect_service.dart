@@ -774,6 +774,10 @@ final class ConnectService {
         return ('POST', _grants.githubScope);
       case 'github/review_comments':
         return ('POST', _grants.githubReviewComments);
+      case 'github/review_reaction':
+        return ('POST', _grants.githubReviewReaction);
+      case 'github/review_reply':
+        return ('POST', _grants.githubReviewReply);
       case 'github/review':
         return ('POST', _grants.githubReview);
       case 'github/installations':
@@ -830,6 +834,7 @@ final class ConnectService {
     final maxBytes = switch (path) {
       '/v1/github/review_comments' => connectMaxReviewCommentsRequestBytes,
       '/v1/github/review' => connectMaxReviewRequestBytes,
+      '/v1/github/review_reply' => connectMaxReviewCommentsRequestBytes,
       _ => connectMaxRequestBytes,
     };
     final body = await readCappedBody(request, maxBytes);

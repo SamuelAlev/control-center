@@ -1,25 +1,25 @@
 import 'dart:io';
 
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_body_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
-import 'package:cc_infra/src/pipelines/condition_template.dart';
+import 'package:cc_infra/src/pipelines/condition_body.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Minimal fake exposing a single template via [getById].
-class _FakeTemplateRepo implements PipelineTemplateRepository {
-  _FakeTemplateRepo(this._def);
+/// Minimal fake exposing a single pipeline via [getById].
+class _FakePipelineRepo implements PipelineRepository {
+  _FakePipelineRepo(this._def);
   final PipelineDefinition _def;
 
   @override
   Future<PipelineDefinition?> getById(
     String workspaceId,
-    String templateId,
+    String pipelineId,
   ) async => _def;
 
   @override
@@ -40,12 +40,12 @@ void main() {
     }
   });
 
-  /// Builds the registered condition body bound to a one-step template whose
+  /// Builds the registered condition body bound to a one-step pipeline whose
   /// router config carries [extras], then runs it with `repoLocalPath` pointing
   /// at the temp dir and returns the route key it chose.
   Future<String?> route(Map<String, dynamic> extras) async {
     final def = PipelineDefinition(
-      templateId: 't',
+      pipelineId: 't',
       workspaceId: 'w',
       name: 'T',
       steps: [
@@ -60,13 +60,13 @@ void main() {
     final registry = PipelineBodyRegistry();
     registerConditionBody(
       registry,
-      templateRepository: _FakeTemplateRepo(def),
+      pipelineRepository: _FakePipelineRepo(def),
       runDirPath: (_) async => Directory.systemTemp.path,
     );
     final result = await registry.body(BuiltInBodyKeys.condition)(
       PipelineContext(
         pipelineRunId: 'run1',
-        templateId: 't',
+        pipelineId: 't',
         stepId: 'cond',
         stepRunId: 'sr1',
         workspaceId: 'w',
@@ -213,7 +213,7 @@ void main() {
   group('comparison predicate', () {
     test('gt routes on numeric state', () async {
       final def = PipelineDefinition(
-        templateId: 't',
+        pipelineId: 't',
         workspaceId: 'w',
         name: 'T',
         steps: [
@@ -237,14 +237,14 @@ void main() {
       final registry = PipelineBodyRegistry();
       registerConditionBody(
         registry,
-        templateRepository: _FakeTemplateRepo(def),
+        pipelineRepository: _FakePipelineRepo(def),
         runDirPath: (_) async => Directory.systemTemp.path,
       );
       Future<String?> withScore(int score) async {
         final r = await registry.body(BuiltInBodyKeys.condition)(
           PipelineContext(
             pipelineRunId: 'run1',
-            templateId: 't',
+            pipelineId: 't',
             stepId: 'cond',
             stepRunId: 'sr1',
             workspaceId: 'w',
@@ -261,7 +261,7 @@ void main() {
 
   test('malformed predicate fails the step', () async {
     final def = PipelineDefinition(
-      templateId: 't',
+      pipelineId: 't',
       workspaceId: 'w',
       name: 'T',
       steps: [
@@ -280,13 +280,13 @@ void main() {
     final registry = PipelineBodyRegistry();
     registerConditionBody(
       registry,
-      templateRepository: _FakeTemplateRepo(def),
+      pipelineRepository: _FakePipelineRepo(def),
       runDirPath: (_) async => Directory.systemTemp.path,
     );
     final r = await registry.body(BuiltInBodyKeys.condition)(
       const PipelineContext(
         pipelineRunId: 'run1',
-        templateId: 't',
+        pipelineId: 't',
         stepId: 'cond',
         stepRunId: 'sr1',
         workspaceId: 'w',

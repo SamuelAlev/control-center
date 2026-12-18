@@ -344,7 +344,7 @@ void main() {
       await tester.tap(find.text('Open in'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Copy as prompt'), findsOneWidget);
+      expect(find.text('Copy as prompt'), findsNothing);
       expect(find.text('Sublime Text'), findsNothing);
       expect(
         tester.getTopLeft(find.text('VS Code')).dy,

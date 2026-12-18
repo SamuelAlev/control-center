@@ -2,7 +2,7 @@
 title: Gyors kezdés
 description: Telepítse a Control Centert, konfiguráljon egy ügynököt, és nézze, ahogy a repóján dolgozik.
 slug: hu-HU/kezikonyv/gyors-kezdes
-sourceHash: 37fbb567fbd28ec3a5d85ee2790d86239cca2b4c
+sourceHash: 910aa01b74e06022434e3f964791e0d525846656
 ---
 
 Ez a legrövidebb teljes út attól, hogy semmije sincs, odáig, hogy egy ügynök a saját kódján dolgozik. Kövesse sorrendben; minden lépés az előzőre épül.
@@ -13,51 +13,39 @@ Szüksége van a Gitre, egy GitHub-fiókra, valamint vagy egy modellszolgáltat�
 
 Telepítse a Control Centert a [Telepítés](/hu-HU/kezikonyv/telepites/) oldalon leírtak szerint, majd nyissa meg.
 
-Az első indításkor az asztali alkalmazás az **Üdvözli a Control Center** képernyőt jeleníti meg. Válassza a **Futtatás ebben az alkalmazásban** lehetőséget. A Control Center elindít egy headless `cc_server` folyamatot ezen a gépen, amely a saját adatait birtokolja, és minden munkát elvégez. Ezt sosem látja; helyette a bevezető képernyő nyílik meg.
+Az első indításkor az asztali alkalmazás az **Üdvözli a Control Center** képernyőt jeleníti meg. Válassza a **Futtatás ebben az alkalmazásban** lehetőséget. A Control Center saját szervert indít ezen a gépen; a **Szervertevékenység** panel mutatja a haladását, majd megnyílik a bevezetés.
 
 :::note[Inkább nem telepítene semmit?]
-Ugyanez az alkalmazás ugyanazokkal a funkciókkal fut böngészőben az [app.usectrl.dev](https://app.usectrl.dev) címen. A böngészőfül azonban nem tud szervert hosztolni, ezért Önnek kell biztosítania egyet — futtassa a `cc_server`-t helyben, és csatlakozzon a `ws://localhost:9030` címhez, vagy irányítsa egy másik gépen futó szerverre. Ez a gyors kezdés az asztali utat választja, mert nem igényel szerverbeállítást; a böngészős útvonalhoz lásd a [Telepítés](/hu-HU/kezikonyv/telepites/#használat-a-böngészőben) oldalt.
+Ugyanez az alkalmazás fut a böngészőben az [app.usectrl.dev](https://app.usectrl.dev) címen, de a böngészőfül nem tud szervert futtatni, ezért egyet Önnek kell futtatnia. Lásd: [Telepítés](/hu-HU/kezikonyv/telepites/#használat-a-böngészőben).
 :::
 
 ## 2. lépés: A bevezető végigvitele
 
-A bevezető lépései sorrendben futnak le — nincs lehetőség előreugrani. Az első csak a szerver tulajdonosának jelenik meg, ami a saját szerverét futtató asztali gépen Ön.
+A bevezetés lépései sorrendben futnak. Ha saját szervert futtató asztali gépet használ, Ön a szerver tulajdonosa, ezért mindegyiket látja:
 
-1. **Bejelentkezés** (csak a szerver tulajdonosának): válassza ki, hogyan jelentkeztesse be ez a szerver az embereket a GitHubra, a Google Calendarba és a Linearbe — **A Control Center alkalmazásainak használata**, **Saját alkalmazások használata** vagy **Egyéni Connect-szerver használata**. Saját alkalmazásokkal a **Saját GitHub-alkalmazás létrehozása** egy lépésben beállítja a GitHubot. Ezt később a **Beállítások → Szerver → Egyszeri bejelentkezés** helyen módosíthatja.
-2. **Csatlakozás**: jelentkezzen be a GitHubra, vagy illesszen be egy GitLab- vagy Bitbucket-tokent. A hitelesítő adat a szerveren tárolódik, a fiókjához csatolva.
-3. **Munkaterület** (csak a szerver tulajdonosa): adjon nevet az első munkaterületének, és igény szerint válasszon logót. Mindenki más a **Még nincs munkaterületen** üzenetnél vár, amíg a tulajdonos nem hoz létre neki egyet, vagy munkaterület-adminisztrátor nem hívja meg. Létrehozásakor hat ügynök jön létre — egy CEO, valamint `qa`, `architect`, `engineer`, `librarian` és `content-synthesizer` —, továbbá a beépített pipeline-sablonok.
-4. **Homokozó**: rögzít egy homokozóra vonatkozó beállítást. Bármelyik választással folytathatja.
-5. **Adapter**: válassza ki, melyik adapter és modell legyen az ügynökök alapértelmezése. Válassza a **Control Center (built-in)** lehetőséget, majd a megjelenő szolgáltatóválasztóval jelentkezzen be egy modellszolgáltatóhoz — a modellista üresen marad, amíg nincs csatlakoztatva szolgáltató. A lépés befejezése az adaptert és a modellt a munkaterület CEO ügynökére is ráírja.
-6. **Hang (opcionális)**: telepítsen egy eszközön futó beszédfelismerő modellt a diktáláshoz, vagy hagyja ki.
+1. **Ön**: válassza ki a felhasználónevét.
+2. **Bejelentkezés**: válassza ki, hogyan jelentkeztesse be ez a szerver az embereket a GitHubra, a Google Calendarba és a Linearbe — **A Control Center alkalmazásainak használata**, **Saját alkalmazások használata** vagy **Egyéni Connect-szerver használata**. Saját alkalmazásokkal a **Saját GitHub-alkalmazás létrehozása** egy lépésben beállítja a GitHubot. Ezt később a **Beállítások → Szerver → Egyszeri bejelentkezés** helyen módosíthatja.
+3. **Csatlakozás**: jelentkezzen be a GitHubra, vagy illesszen be egy GitLab- vagy Bitbucket-tokent.
+4. **Munkaterület**: nevezze el az első munkaterületét, és igény szerint válasszon logót. Létrehozásakor hat ügynök jön létre — egy CEO, valamint `qa`, `architect`, `engineer`, `librarian` és `content-synthesizer` —, továbbá a beépített pipeline-ok.
+5. **Homokozó**: rögzít egy homokozóra vonatkozó beállítást. Bármelyik választással folytathatja.
+6. **Adapter**: válassza ki, melyik adapter és modell legyen az ügynökök alapértelmezése. Válassza a **Control Center (built-in)** lehetőséget, majd a megjelenő szolgáltatóválasztóval jelentkezzen be egy modellszolgáltatóhoz — a modellista üresen marad, amíg nincs csatlakoztatva szolgáltató. A választása minden létrehozott ügynökre vonatkozik.
+7. **Hang (opcionális)**: telepítsen egy eszközön futó beszédfelismerő modellt a diktáláshoz, vagy hagyja ki.
 
 Ezután a Control Center megnyitja a munkaterület beérkező üzeneteit.
 
-:::note[Mi korlátozza egy ügynök futását]
-Az ügynökparancsok a gazdagép operációs rendszerének natív homokozójába csomagolódnak, amikor az elérhető — Seatbelt macOS-en, bubblewrap Linuxon. Windows rendszeren nincs háttérrendszer. Olyan gazdagépen, ahol nincs ilyen, csak a szerver tulajdonosának ügynökfuttatásai indulnak el, és ezeket csak a többi réteg korlátozza: a beszélgetés saját worktree-je (`git worktree` Windows esetén; copy-on-write ott, ahol a `rift` elérhető), az indításonként közvetített és a lebontáskor visszavont hitelesítő adatok, valamint a műveletkorlátok. Mindenki másé addig van elutasítva, amíg a tulajdonos fel nem telepíti a homokozót, vagy mindenki számára ki nem kapcsolja a homokozást. Lásd: [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/).
+:::note[Mi korlátozza egy ügynökfuttatást]
+Az ügynökparancsok a gazdagép operációs rendszerének homokozójában futnak, ha van ilyen. Minden beszélgetés a repóinak saját másolatával dolgozik. Azt, hogy az egyes platformok mit támogatnak, a [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/) oldal írja le.
 :::
 
 ## 3. lépés: Tároló hozzáadása
 
 Lépjen a **Beállítások → Munkaterület → Tárolók** menüpontra, és kattintson a **Tároló hozzáadása** gombra.
 
-A párbeszédablak a szervert futtató gépen lévő mappákat böngészi, nem a kliensét, és azokon a gyökereken belül marad, amelyek közzétételére a szerver be van állítva (alapértelmezés szerint a felhasználója otthoni könyvtára). Csak a git checkoutok kapnak jelölőnégyzetet. Jelölje be a sajátját, és regisztrálja.
+A párbeszédablak a szervert futtató gép mappáit böngészi, a felhasználója kezdőkönyvtárától kezdve. Jelölje be a checkoutját, és regisztrálja. Git-checkoutnak kell lennie, amelynek `origin` távoli tárolója a github.com, gitlab.com vagy bitbucket.org címre mutat.
 
-Egy checkout csak akkor fogadható el, ha egy git work tree-n belül van, rendelkezik `origin` remote-tal, és az a remote egy támogatott kódhosztra mutat — github.com, gitlab.com vagy bitbucket.org. Minden mást elutasítunk, az ok megjelölésével.
+## 4. lépés: Ellenőrizze az ügynök adapterét és modelljét
 
-A repók munkaterülethez kötöttek: egy checkout itteni regisztrálása _ebbe_ a munkaterületbe teszi. Nincs külön összekapcsolási lépés.
-
-## 4. lépés: Adjon az ügynöknek adaptert és modellt
-
-Lépjen a **Beállítások → Munkaterület → Ügynökök** menüpontra. Válassza ki a `engineer` ügynököt a listában.
-
-A **Beállítások** lapon állítsa be:
-
-- **Adapter**: `Control Center (built-in)`
-- **Modell**: válasszon egyet azon szolgáltató közül, amelyet a bevezető során csatlakoztatott
-
-Nyomja meg a **Módosítások mentése** gombot.
-
-Ez a lépés a gyakorlatban nem elhagyható. A bevezető adapter-lépése beállítja az adaptert és a modellt minden akkor létező ügynökön; a később létrehozott munkaterület mind a hat ügynöke beállítás nélkül jön létre. Ilyenkor a **Control Center (built-in)** adapterre esnek vissza az Anthropic alapértelmezett modelljével, így csak akkor futnak, ha csatlakoztatott egy Anthropic-fiókot — és ha csatlakoztatott, akkor is egy Ön által nem választott modellen.
+Lépjen a **Beállítások → Munkaterület → Ügynökök** menüpontra, és válassza ki az `engineer` ügynököt. A **Beállítások** fülön ellenőrizze, hogy az **Adapter** és a **Modell** azt mutatja-e, amit a bevezetésnél kiválasztott. A később létrehozott munkaterület ügynökei ezek nélkül indulnak: itt állítsa be mindkettőt, majd nyomja meg a **Módosítások mentése** gombot.
 
 ## 5. lépés: Küldjön feladatot az ügynöknek
 
@@ -65,7 +53,7 @@ Ez a lépés a gyakorlatban nem elhagyható. A bevezető adapter-lépése beáll
 2. Adjon nevet a térnek, adja hozzá az `engineer` ügynököt az **Ügynökök hozzáadása** alatt, majd hozza létre.
 3. Írjon be egy konkrét, kis feladatot a regisztrált repóval kapcsolatban, és nyomja meg az Entert.
 
-A Control Center ehhez a beszélgetéshez létrehoz egy copy-on-write worktree-t a munkaterület repóiból, összeállít egy promptot az ügynök szerepéből, perszónájából, készségeiből és a tér kontextusából, majd elindítja a futást. A forrás checkoutjához soha nem nyúl.
+A Control Center ehhez a beszélgetéshez a munkaterület repóiból saját másolatot ad, és elindítja a futtatást. A forrás checkoutjához soha nem nyúl.
 
 ## 6. lépés: Nézze, ahogy dolgozik
 
@@ -75,7 +63,7 @@ Sorrendben a következőket kell látnia:
 - Az ügynök gondolatmenete, eszközhívásai és szövege streamelve bekerül az átiratba
 - A küldés gomb visszatér, amikor a futás véget ér
 
-Ezután nyissa meg a **Beállítások → Munkaterület → Ügynökök** menüpontot, válassza ki az ügynököt, és nézze meg a **Naplók** lapot: egy futássor, rajta az állapotával, időtartamával, kezdési és befejezési időpontjával, valamint a használt adapterrel.
+Ezután nyissa meg a **Beállítások → Munkaterület → Ügynökök** menüpontot, válassza ki az ügynököt, és nézze meg a **Naplók** lapot: egy futássor, rajta az állapotával, időtartamával és a használt adapterrel.
 
 Ez a ciklus. A Control Center minden más része — pull requestek átnézése, pipeline-ok, jegyek, megbeszélések, Slack — erre épül.
 

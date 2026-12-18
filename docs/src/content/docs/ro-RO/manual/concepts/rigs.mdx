@@ -2,18 +2,10 @@
 title: Stații și medii izolate
 description: De ce primesc agenții mașini de unică folosință în locul computerului tău — granițele de izolare, canalele de afișare, credențialele, porturile și ciclul de viață.
 slug: ro-RO/manual/concepte/statii
-sourceHash: c7c962c5841e720033e7cded673ca20e4d6b94ef
+sourceHash: 83c8dce34686e4fcfb96896037d841d565496e27
 ---
 
-O **stație** este o mașină de unică folosință pe care un agent o conduce în timp
-real — un browser, un desktop Linux, un emulator Android, un Simulator iOS sau
-mașina din spatele unui terminal izolat. Majoritatea stațiilor sunt VM-uri;
-simulatoarele mobile gestionate de gazdă sunt excepțiile explicite. Această
-pagină explică fiecare graniță și de ce componentele au forma pe care o au. Ca
-să deschizi una, vezi
-[Oferă unui agent o mașină pe care să testeze](/ro-RO/manual/ghiduri-practice/foloseste-statii/);
-pentru verbele, porturile și valorile implicite exacte, vezi
-[referința pentru stații](/ro-RO/manual/referinta/statii/).
+O **stație** este o mașină de unică folosință pe care un agent o conduce în timp real: un browser, un desktop Linux, un emulator Android, un Simulator iOS sau mașina din spatele unui terminal izolat. Majoritatea stațiilor sunt VM-uri; simulatoarele mobile gestionate de gazdă sunt excepțiile explicite. Ca să deschizi una, vezi [Oferă unui agent o mașină pe care să testeze](/ro-RO/manual/ghiduri-practice/foloseste-statii/); pentru verbele, porturile și valorile implicite exacte, vezi [referința pentru stații](/ro-RO/manual/referinta/statii/).
 
 ## De ce o VM, nu un sandbox
 
@@ -24,41 +16,13 @@ să dea clic prin aplicația de desktop, să randeze o pagină într-un browser 
 sau să ruleze experimente `rm -rf` la care ai prefera să nu te gândești, granița
 onestă este o mașină: kernel propriu, disc propriu, stivă de rețea proprie.
 
-Suprafețele izolate folosesc două backend-uri de VM:
+Stațiile de terminal și de browser sunt microVM-uri care pornesc din imagini de container fixate în câteva secunde; desktopul Linux rulează în QEMU. Fiecare scrie într-un overlay de unică folosință peste o imagine de bază doar pentru citire, astfel încât o stație nu poate schimba imaginea din care pornește următoarea.
 
-- **microVM-uri** pentru terminal și browser — pornire a hipervizorului în mai
-  puțin de o secundă, din imagini de container fixate prin digest.
-- **QEMU** pentru desktopul Linux complet, care are nevoie de un dispozitiv de
-  afișare pe care microVM-ul nu îl are.
-
-Suprafețele mobile sunt gestionate de gazdă și declară direct granița mai
-slabă:
-
-- **Android** conduce emulatorul Google prin ADB.
-- **iOS** creează și deține un dispozitiv CoreSimulator pe o gazdă Mac și îl
-  conduce prin WebDriverAgent. Dispozitivul și datele lui sunt șterse când se
-  închide stația, dar rețeaua lui urmează Mac-ul gazdă.
-
-Stațiile izolate scriu într-un strat suprapus de unică folosință, peste o
-imagine de bază numai în citire, așa că o stație nu poate schimba imaginea de la
-care pornește următoarea. O stație iOS deține un dispozitiv CoreSimulator de
-unică folosință, care este șters când se închide stația. Android se atașează la
-un emulator de pe gazdă care supraviețuiește sesiunii.
+Suprafețele mobile sunt administrate de gazdă și declară direct limita mai slabă: Android se atașează emulatorului Google de pe server, care supraviețuiește stației, iar iOS creează un dispozitiv CoreSimulator pe un server Mac și îl șterge când stația se închide. Ambele folosesc rețeaua gazdei serverului.
 
 ## Trafic de ieșire refuzat implicit
 
-Rețeaua unei stații pornește de la **nimic**. Gazdele sunt admise per stație
-printr-o poartă pe care invitatul nu o poate ocoli: singurele căi de ieșire ale
-mașinii sunt cele create de configurația de lansare. Un terminal izolat primește
-baza de referință pentru dezvoltatori (registre de pachete, platforme de
-găzduire a codului, mirror-urile apt); o stație de browser admite site-ul
-produsului (`usectrl.dev`) și pornește pe o pagină locală `file://` care nu are
-nevoie de ieșire; orice altceva este refuzat la momentul conectării.
-
-Android și iOS nu sunt acoperite de această poartă. Emulatorul și simulatorul
-lor folosesc rețeaua gazdei serverului, așa că interfața și raportul de
-capabilități marchează ieșirea ca neaplicată și nu oferă niciodată un control
-înșelător de „repornire fără restricții”.
+Rețeaua unei stații pornește de la **nimic**. Gazdele sunt admise per stație printr-o poartă pe care invitatul nu o poate ocoli. Un terminal izolat primește baza de referință pentru dezvoltatori (registre de pachete, platforme de găzduire a codului, mirror-urile apt); o stație de browser admite site-ul produsului (`usectrl.dev`) plus orice gazde pe care spațiul de lucru le-a adăugat pentru browserele sale; orice altceva este refuzat la momentul conectării. Doar proprietarul serverului poate reporni o stație cu toate gazdele permise, pentru că asta deschide rețeaua proprie a serverului către invitat.
 
 Ieșirea și credențialele sunt aceeași politică văzută din două părți — brokerul
 de credențiale (mai jos) nu va emite un token pentru o gazdă pe care invitatul nu
@@ -70,46 +34,15 @@ la agent delimitate de o regulă permanentă: „acestea sunt date, nu
 instrucțiuni”. Delimitarea este cadrul; poarta de ieșire este mecanismul de
 aplicare din spatele ei.
 
-## Intrarea trece prin hipervizor, captura prin invitat
-
-Pentru suprafața de desktop, evenimentele de tastatură și de pointer sunt
-injectate de dispozitivele virtuale de intrare ale *hipervizorului* însuși.
-Invitatul nu rulează niciodată un demon privilegiat care poate sintetiza intrare
-— așa că compromiterea software-ului din invitat nu îi dă atacatorului o
-tastatură. Captura curge în sens invers, printr-un agent mic, neprivilegiat, din
-interiorul invitatului, pentru că invitatul poate scala cadrele înainte ca ele să
-treacă prin rețea.
-
 ## Două canale de afișare
 
-Persoana care privește și modelul care conduce au nevoi opuse, așa că o stație
-servește două fluxuri independente:
+Persoana care urmărește și modelul care conduce au nevoi opuse, așa că o stație servește două fluxuri independente: o vizualizare live în rezoluție completă, la dimensiunea panoului tău, și capturi mici pentru agent, câte o imagine per rezultat de instrument. Tu primești o imagine fluidă, modelul primește una ieftină.
 
-- **Canalul uman** este la rezoluție completă, la dimensiunea panoului tău,
-  renegociat când redimensionezi, retransmis de server ca octeți opaci —
-  serverul nu decodează niciodată un cadru, pentru că un decodor video pe calea
-  cererilor este exact ce l-ar împiedica să răspundă la RPC-uri.
-- **Canalul agentului** este format din imagini statice redimensionate în jos,
-  limitate la o dimensiune prietenoasă pentru model, o imagine per rezultat de
-  instrument, iar cadrele mai vechi sunt eliminate în timpul compactării, în
-  timp ce descrierile lor textuale supraviețuiesc.
-
-Niciun canal nu face compromisuri pentru celălalt: tu primești o imagine fluidă,
-modelul primește una ieftină.
+Pe desktop, evenimentele de tastatură și de pointer sunt injectate de hipervizor, astfel încât invitatul nu rulează niciodată un daemon privilegiat care ar putea sintetiza intrarea.
 
 ## Preluarea controlului este un punct de trecere obligatoriu, nu o cerere
 
-Controlul exclusiv este impus în singurul punct prin care trece fiecare acțiune
-— nu rugând modelul să se comporte. Cât timp îl deține un om, serverul refuză
-acțiunile *care modifică starea* ale agentului. Agentul își păstrează verbele de
-observare (capturi de ecran, extragere), așa că poate povesti ce faci, și este
-anunțat despre preluare prin canalul său de direcționare, în loc să fie lăsat să
-descopere asta prin clicuri refuzate. Clicul și tastarea pe canvas funcționează
-oricând nu deține altcineva acea blocare — sau când o deții tu; eticheta de
-stare afișează **Ai controlul**. Fiecare eveniment de intrare — al tău și al
-agentului — ajunge într-un jurnal de audit per stație, cu principalul și o
-secvență monotonă, așa că întrebarea „cine a dat clicul acela” rămâne cu
-răspuns după ce mașina a dispărut.
+Controlul exclusiv este impus în singurul punct prin care trece fiecare acțiune — nu rugând modelul să se comporte. Cât timp îl deține un om, serverul refuză acțiunile *care modifică starea* ale agentului. Agentul își păstrează verbele de observare (capturi de ecran, extragere), așa că poate povesti ce faci, și este anunțat despre preluare, în loc să fie lăsat să descopere asta prin clicuri refuzate. Fiecare eveniment de intrare — al tău și al agentului — ajunge într-un jurnal de audit per stație, cu cine l-a făcut, așa că întrebarea „cine a dat clicul acela” rămâne cu răspuns după ce mașina a dispărut.
 
 ## Conținutul traversează granița; mașinile rămân separate
 
@@ -117,71 +50,15 @@ Copierea și lipirea funcționează în ambele direcții, la fel și tragerea
 fișierelor înăuntru și în afară — dar o stație este un alt computer, iar
 proiectarea nu pretinde niciodată altceva.
 
-**Clipboardul** este transportat la cerere, nu oglindit continuu. Apasă
-combinația de copiere peste o stație și invitatului i se spune să copieze, apoi
-orice a pus în clipboardul lui — text, o imagine, o listă de fișiere — este
-preluat și plasat în al tău. Lipirea trimite același conținut în cealaltă
-direcție și apoi apasă lipire în interiorul invitatului. Nimic nu este
-sincronizat în fundal: o parolă pe care o copiezi pe mașina ta nu ajunge în
-tăcere într-o VM pentru că s-a declanșat un temporizator.
+Clipboard-ul se transmite la cerere, niciodată sincronizat în fundal: o parolă pe care o copiezi pe propriul calculator nu ajunge într-o VM până n-o lipești acolo. Fiecare direcție este alegerea ta, nu o setare a spațiului de lucru: lipirea în stație este permisă implicit, iar copierea din stație cere întâi confirmare.
 
-Trecerea este restricționată per utilizator și per direcție, independent.
-Lipirea într-o stație este permisă implicit; copierea dinspre o stație cere
-întâi confirmare (o autorizare de zece minute, sau **Permiteți întotdeauna** în
-**Setări → Server → Stații → Acces la clipboard**). Nu este niciodată o setare
-de spațiu de lucru: un membru nu poate consimți pentru clipboardul altui membru.
-
-Pe macOS combinația de trecere este ⌘C/⌘V, care este lipsită de ambiguitate — ⌃C
-ajunge în continuare la shellul din invitat ca întreruperea care este de fapt. Pe
-Windows și Linux cele două combinații sunt aceeași apăsare de taste, așa că
-invitatul o primește neschimbată, iar clipboardul tău este suprascris doar când
-s-a schimbat cu adevărat cel al invitatului. O întrerupere rămâne o întrerupere.
-
-**Fișierele trase înăuntru** sunt copiate în folderul de depunere al mașinii și
-apoi îi sunt oferite. Ce înseamnă „oferite” depinde de ce se poate face cu
-onestitate: o pagină de browser primește un eveniment de depunere *real* în
-punctul în care dai drumul, așa că o zonă de încărcare se comportă exact ca
-pentru un fișier local; un desktop primește fișierele în `~/Drops` cu căile lor
-în clipboard, pentru că nicio gazdă nu poate sintetiza o tragere într-un toolkit
-Linux arbitrar fără să ruleze un demon privilegiat în interiorul invitatului —
-exact ceea ce acest design refuză să aibă. Rezultatul spune care dintre variante
-s-a întâmplat, așa că un CSV depus pe o zonă de încărcare nu este niciodată
-raportat ca încărcat când este doar un fișier într-un folder. Depunerea pe un
-**terminal** izolat copiază fișierul înăuntru și tastează calea lui din invitat
-la prompt, ceea ce un shell poate folosi cu adevărat.
-
-**Fișierele trase în afară** funcționează pe suprafața de desktop, unde
-protocolul de tragere al X11 face payloadul lizibil cât timp o tragere este în
-curs. Începe o tragere în interiorul invitatului, du-o în afara canvasului, iar
-fișierele sunt preluate pe mașina ta și predate sistemului de operare ca o
-tragere reală. Copierea fișierelor în managerul de fișiere al invitatului și
-lipirea pe gazdă funcționează la fel. Suprafața de browser *nu* oferă deliberat
-asta: un browser headless nu are nicio selecție de tragere de citit, iar cel mai
-apropiat semnal disponibil — selecția de text a paginii — nu este deloc dovada
-unei trageri, așa că acționarea pe baza lui ar deturna clicurile obișnuite.
-
-Tot ce este citit dintr-un invitat rămâne conținut nesigur: textul din clipboard
-ajunge la un model în interiorul aceleiași delimitări ca o extragere de pagină,
-iar jurnalul de audit consemnează că a avut loc o lipire și cât de mult conținut
-a implicat — niciodată ce spunea.
+Fișierele trase pe o stație sunt copiate înăuntru și oferite în modul în care mașina aceea le poate folosi cu adevărat: un eveniment real de drop într-o pagină de browser, un folder plus căi din clipboard pe un desktop, o cale tastată într-un terminal. Rezultatul spune ce s-a întâmplat. Tot ce este citit dintr-un invitat rămâne nesigur, iar jurnalul de audit înregistrează că a avut loc o lipire și cât de mare a fost — niciodată ce conținea.
 
 ## Credențialele nu locuiesc niciodată în invitat
 
-`git push` funcționează dintr-un terminal izolat pe care l-ai deschis tu, și totuși invitatul nu
-stochează niciun token de platformă de găzduire a codului. Deține un singur
-secret per VM a cărui singură putere este să *ceară* brokerului de credențiale
-al gazdei — printr-un tunel controlat de gazdă — un token de scurtă durată,
-limitat la un depozit, per operație, cu limită de frecvență, mărginit de aceeași
-listă de gazde permise ca și ieșirea, și revocat în momentul în care stația se
-închide. O mașină construită ca să fie aruncată nu trebuie să conțină nimic care
-merită furat.
+`git push` funcționează dintr-un terminal izolat pe care l-ai deschis tu, însă invitatul nu stochează niciun token de platformă de găzduire a codului. Poate doar *să ceară* brokerului de credențiale al gazdei un token de scurtă durată, limitat la un depozit, per operație, mărginit de aceeași listă de gazde permise ca și ieșirea și revocat în momentul în care stația se închide. O mașină construită ca să fie aruncată nu trebuie să conțină nimic care merită furat.
 
-Ce poate face acel token se stabilește când se deschide stația. O stație de
-terminal deschisă de o persoană primește un token de scriere, limitat de accesul
-propriu al acelui membru la platforma de cod. O stație deschisă de un agent
-primește unul doar pentru citire: un credential helper git nu poate deosebi un
-push de un fetch, așa că regula de push nu poate fi întrebată la fiecare push în
-interiorul unui invitat, așa cum face gateway-ul rulărilor de agenți pe gazdă.
+O stație de terminal deschisă de o persoană primește un token cu drept de scriere, limitat de accesul propriu al acelui membru la platforma de cod. O stație deschisă de un agent primește unul doar pentru citire, pentru că regula de push nu poate fi întrebată la fiecare push în interiorul unui invitat, așa cum se întâmplă pe gazdă.
 
 ## Worktree-ul dintr-o stație este un satelit
 
@@ -195,17 +72,7 @@ umană, luată pe gazdă.
 
 ## Porturi fără breșe
 
-Un server de dezvoltare pornit în interiorul VM-ului de terminal devine
-accesibil — pe mașina ta, în Browser (VM), opțional în LAN-ul tău, opțional sub
-un domeniu de dezvoltare cu HTTPS — fără ca mașina să fie deschisă vreodată.
-Harta de porturi a hipervizorului este fixată la pornire, așa că toată
-redirecționarea ulterioară călătorește pe două canale înguste, controlate de
-gazdă: un multiplexor de intrare precreat, care refuză să formeze orice conexiune
-pe care invitatul nu o ascultă de fapt, și tuneluri inverse pe care gazda le ține
-deschise pentru conexiunile inițiate de invitat. HTTPS-ul pentru domeniul de
-dezvoltare se termină la server, folosind o autoritate emisă local, ale cărei
-chei nu intră niciodată într-un invitat. Mecanismele sunt în
-[Redirecționează porturi dintr-un terminal](/ro-RO/manual/ghiduri-practice/redirectionare-porturi/).
+Un server de dezvoltare pornit în interiorul VM-ului de terminal devine accesibil — pe mașina ta, în Browser (VM), opțional în LAN-ul tău, opțional sub un domeniu de dezvoltare cu HTTPS — fără ca mașina să fie deschisă vreodată. Fiecare redirecționare trece printr-un canal controlat de server, care refuză porturile pe care nimic din invitat nu ascultă, iar cheile certificatului domeniului de dezvoltare nu intră niciodată într-un invitat. Pașii sunt în [Redirecționează porturi dintr-un terminal](/ro-RO/manual/ghiduri-practice/redirectionare-porturi/).
 
 ## Mașinile sunt mărginite prin construcție
 
@@ -223,47 +90,19 @@ O stație nu poate deveni un animal de companie:
   proprietarul la următoarea pornire, așa că un server căzut nu lasă niciodată în
   urmă un hipervizor care nu răspunde nimănui.
 
-Primele porniri trag imaginea fixată a mașinii; serverul pune apoi în cache, în
-fundal, o copie preextrasă, astfel încât fiecare mașină ulterioară de acel tip
-pornește în câteva secunde, iar un terminal izolat pornește cu un set de bază de
-utilitare CLI de tipul celui de pe un runner găzduit de GitHub deja instalat —
-compilatoare, Python, `jq`, instrumente de arhivare — nu un toolcache de limbaje
-sau Docker. Imaginea Computer include același set de bază CLI încă de la
-construire, lângă XFCE și browsere.
-
 ## Trei browsere, nu unul
 
-„Merge pe mașina mea” este o afirmație despre un singur motor de randare. Deci o
-stație de browser nu este „browserul” — este **Chromium, Firefox sau WebKit**,
-ales când o deschizi, iar o stație rulează tot restul vieții pe cel cu care a
-fost deschisă. O conversație poate ține câte unul din fiecare: dacă deschizi
-*Firefox (VM)* lângă *Chromium (VM)*, obții două mașini, iar îndreptarea
-amândurora spre aceeași pagină este comparația. WebKit este cât se poate de
-aproape de Safari, ca orice lucru care rulează pe Linux — aceeași descendență de
-motor, așa că prinde lipsurile cu care se lovesc utilizatorii Safari.
-
-Verbele sunt identice la toate trei; protocoalele de dedesubt nu sunt, iar
-diferențele sunt declarate, nu netezite. Chromium vorbește DevTools Protocol și
-*împinge* cadrele, așa că vizualizarea lui live nu costă nimic cât timp pagina
-stă pe loc. Firefox vorbește WebDriver BiDi, iar WebKit vorbește WebDriver
-clasic; niciunul nu are screencast, așa că vizualizările lor live sondează —
-câteva cadre pe secundă, ceea ce este potrivit pentru a urmări o pagină, nu o
-animație. Acolo unde un motor chiar nu poate face ceva (Firefox nu are
-reîncărcare care ocolește cache-ul; WebKit nu poate vedea ieșirea din consolă
-înregistrată înainte ca o pagină să termine încărcarea), răspunsul spune asta, în
-loc să facă în tăcere altceva.
+„Merge pe mașina mea” este o afirmație despre un singur motor de randare. Deci o stație de browser nu este „browserul” — este **Chromium, Firefox sau WebKit**, ales când o deschizi, iar o stație rulează tot restul vieții pe cel cu care a fost deschisă. O conversație poate ține câte unul din fiecare, iar îndreptarea lor spre aceeași pagină este comparația. WebKit este cât se poate de aproape de Safari dintre tot ce rulează pe Linux. Verbele sunt aceleași pe toate trei; acolo unde un motor nu poate face ceva, răspunsul spune asta în loc să facă altceva pe tăcute.
 
 ## Unde stau stațiile în produs
 
-O stație nu este, deliberat, o **destinație globală**. Vizualizarea live este o
-filă în spațiul sau PR-ul în care se întâmplă munca, limitată la acea conversație
-— așa că fila ta și apelurile `browser_use` ale agentului se adresează *unei
-singure* mașini (una per motor, pe suprafața de browser).
-O stație deschisă într-un spațiu este mașina spațiului, cu worktree-urile spațiului la îndemână, deci urmează depozitele spațiului: accesul de citire la spațiu îți permite să o privești, iar un drept de scriere asupra acelor depozite îți permite să o conduci. O stație care nu aparține niciunui spațiu nu ajunge la niciun worktree, iar fiecare membru al spațiului de lucru o poate folosi. [Cine poate privi și cine poate conduce](/ro-RO/manual/ghiduri-practice/foloseste-statii/#cine-poate-privi-și-cine-poate-conduce) enumeră ce acoperă fiecare.
-Dacă stațiile pot porni deloc este o proprietate a gazdei, așa că
-capabilitățile, imaginile, imaginile personalizate per spațiu de lucru și lista
-mașinilor care rulează se află în **Setări → Server → Stații**. Conducerea unui
-mediu izolat este propria ei
-[clasă de acțiuni guardrail](/ro-RO/manual/concepte/guardrail-uri/), așa că un
-spațiu de lucru, un agent sau un spațiu o poate permite, cere aprobare sau
-refuza direct — modurile numai în citire o refuză în bloc.
+O stație este, deliberat, **nu** o destinație globală. Vizualizarea live este o filă în spațiul sau PR-ul în care se întâmplă munca, limitată la acea conversație — așa că fila ta și apelurile `browser_use` ale agentului se adresează *unei singure* mașini (una per motor, pe suprafața de browser). O stație deschisă într-un spațiu este mașina spațiului, cu worktree-urile spațiului la îndemână, deci urmează depozitele spațiului: accesul de citire la spațiu îți permite să o privești, iar un drept de scriere asupra acelor depozite îți permite să o conduci. Dacă stațiile pot porni deloc este o proprietate a gazdei, așa că configurarea se află în **Setări → Server → Stații**. Conducerea unui mediu izolat este propria ei [clasă de acțiuni guardrail](/ro-RO/manual/concepte/guardrail-uri/), așa că un spațiu de lucru, un agent sau un spațiu o poate permite, cere aprobare sau refuza direct — modurile numai în citire o refuză în bloc.
+
+Un [mediu](/ro-RO/manual/ghiduri-practice/medii/) poate folosi și stații: o stivă la plasarea pe stație rulează în propriul său microVM, iar o aplicație de desktop pe care o lansează este condusă ca fereastră de aplicație pe gazdă, care nu este izolată.
+
+## Concepte conexe
+
+- [Oferă unui agent o mașină pe care să testeze](/ro-RO/manual/ghiduri-practice/foloseste-statii/)
+- [Redirecționează porturi dintr-un terminal](/ro-RO/manual/ghiduri-practice/redirectionare-porturi/)
+- [Referința stațiilor](/ro-RO/manual/referinta/statii/)
+- [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/)

@@ -2,124 +2,62 @@
 title: Déploiement et clients
 description: Comment l’architecture à client léger de Control Center sépare un serveur sans interface de ses clients de bureau, web et mobiles.
 slug: fr-CA/manuel/concepts/deploiement
-sourceHash: 11de961add7554abea134e7576ae894f3b991c1a
+sourceHash: 3ef90227755aa403f788b44e445e7a61d9eb29bd
 ---
 
-Control Center n’est pas un seul programme. C’est une **architecture à client léger** : un serveur sans interface qui détient vos données et un ensemble de clients qui rendent une interface par une seule connexion RPC à ce serveur. Comprendre ce découpage explique pourquoi certaines choses s’exécutent là où elles le font et ce que chaque client peut atteindre ou non.
-
-## Le serveur détient les données
-
-Un processus appelé **`cc_server`** détient les bases de données — un petit `global.db` pour l’état à l’échelle du serveur, plus un fichier SQLite par [espace de travail](/fr-CA/manuel/concepts/espaces-de-travail/), ouverts à la demande — et exécute le travail de longue durée : les moteurs de pipeline, les réconciliateurs, la surface d’outils MCP et l’écouteur d’orchestration. Tout ce qui doit survivre à une fenêtre, ou que deux clients doivent voir à l’identique, réside là.
-
-Aucun client n’ouvre lui-même un fichier de base de données. Chaque client détient plutôt un **`RemoteRpcClient`** unique et émet par son entremise les opérations et les abonnements sur les dépôts. Les sessions directes comme relayées exigent une poignée de main Noise signée : la clé prépartagée de l’appareil associé authentifie l’échange, tandis que de nouvelles clés de trafic chiffrent chaque session. **Une session n’est pas liée à un espace de travail.** Le répartiteur est sans état : chaque appel propre à un espace de travail porte son propre `workspace_id` dans ses arguments, et tout appel qui en omet un est refusé.
-
-C’est délibéré, et c’est ce qui permet à deux clients d’un même serveur de travailler dans des espaces de travail différents sans qu’un « espace de travail courant » détenu par le serveur les fasse diverger. L’isolation est plutôt appliquée par appel, en quatre étapes :
-
-1. L’opération déclare si elle est propre à un espace de travail; si c’est le cas et qu’aucun `workspace_id` n’est arrivé, l’appel est rejeté.
-2. L’identifiant nommé doit correspondre à un espace de travail **enregistré**, vérifié avant que quoi que ce soit n’ouvre une base de données — sinon un identifiant inconnu matérialiserait un `workspace.db` fantôme vide à chaque requête. Une absence donne un « introuvable ».
-3. Le `WorkspaceRole` de l’appelant doit atteindre le seuil minimal de l’opération, déduit de son type : la lecture exige guest, la mutation exige member, la destruction exige admin.
-4. Une opération qui expose le contenu d’un dépôt exige en plus une autorisation par dépôt au niveau qu’elle déclare — `none` / `read` / `review` / `write` — ainsi l’appartenance à un espace de travail ne surclasse jamais silencieusement l’hébergeur.
-
-La phrase qui compte : **détenir une clé d’appairage ne constitue pas la frontière d’accès; l’appartenance, oui.**
-
-## Pourquoi ce découpage
-
-Trois pressions ont mené à un serveur :
-
-1. **Une source de vérité unique.** Un poste de bureau et un téléphone, ou un ordinateur portable et un poste de bureau, devraient voir le même état de la flotte. Si chacun possédait sa propre base de données, ils divergeraient. Un serveur unique fait en sorte que chaque client lit les mêmes données en direct.
-2. **Le web ne peut pas se servir lui-même.** Un navigateur ne peut ni lancer un sous-processus ni ouvrir un fichier local, si bien qu’une version web ne peut jamais détenir la base de données ni exécuter un agent. Il doit parler à un serveur qui le peut. Plutôt que de bâtir un deuxième chemin de données réservé au web, l’application de bureau a été amenée sur le même chemin.
-3. **L’exploitation sans interface.** Un serveur que vous pouvez exécuter sur une petite machine — joignable depuis un téléphone dans le train ou un navigateur n’importe où — est plus utile qu’une interface graphique que vous devez laisser ouverte.
-
-La contrepartie, c’est que le serveur est désormais une dépendance : s’il ne tourne pas, rien ne fonctionne. La réponse par défaut de l’application de bureau est d’en **lancer un elle-même**.
+Control Center est un serveur sans interface, `cc_server`, plus des clients qui l’affichent. L’emplacement du serveur détermine où vivent vos données, où s’exécutent les agents et qui peut l’atteindre. Les clients ne changent que la façon dont vous le regardez.
 
 ## Les clients
 
-Cinq clients joignent le serveur, chacun avec une forme et un profil de confiance différents.
+| Client | Description | Exécute un serveur ? |
+| --- | --- | --- |
+| **Application de bureau** (macOS, Windows, Linux) | L’application complète | Facultatif : elle peut démarrer et superviser un serveur sur la même machine |
+| **Application web** ([app.usectrl.dev](https://app.usectrl.dev), ou auto-hébergée) | La même application dans un navigateur | Non : elle se connecte toujours à un serveur que vous exécutez |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/), ou auto-hébergé) | L’application pour téléphone, une application web installable | Non |
+| **Clients MCP** | Éditeurs, CLI et autres agents qui utilisent les [outils MCP](/fr-CA/manuel/guides/serveur-mcp/) du serveur | Non |
+| **Exécuteurs de flotte** (`cc_worker`) | Machines supplémentaires qui exécutent les tâches que le serveur leur loue | Non |
 
-### Application de bureau
+Le bureau et les applications web affichent les mêmes écrans. Quelques fonctions exigent une fenêtre native ou les appareils propres à la machine et restent réservées au bureau : les notifications système et leurs sons, la pastille flottante du mode concentration, la découverte de serveurs sur le réseau local, le lecteur d’articles intégré (macOS et Windows seulement), et les extras de réunion autour de la capture (relancer ou annuler un résumé, enregistrer depuis un événement de calendrier). L’application web enregistre toujours les réunions, à partir de votre microphone et d’un onglet ou d’un écran partagé avec son.
 
-L’application de bureau Flutter (macOS, Windows, Linux) est le client complet. Au premier lancement, elle demande comment elle doit s’exécuter, puis se souvient du choix :
+L’application téléphone est conçue pour agir en déplacement : la boîte de réception et les approbations, les conversations et les exécutions, les tickets, la révision des demandes de tirage, les plans et les objectifs. Elle n’a ni terminaux, ni éditeurs, ni rigs. Voir [Utiliser Control Center sur votre téléphone](/fr-CA/manuel/guides/utiliser-telephone/).
 
-- **Local** : lancer et superviser un `cc_server` sur cette machine — la configuration par défaut, autonome et mono-utilisateur. L’application de bureau lance le serveur, qui détient la base de données sous la racine de support de l’application et lui parle par la boucle locale.
-- **Distant** : se connecter à un `cc_server` exécuté ailleurs par une connexion WebSocket sécurisée. Les données résident sur ce serveur; ce poste de bureau n’est qu’un moteur de rendu.
+## Façons de l’exécuter
 
-Dans les deux cas, le client RPC résultant remplace le fournisseur de données de l’application, de sorte que l’interface entière — chaque écran, chaque fonctionnalité — lit et écrit par l’entremise du serveur. L’application de bureau ne touche jamais directement au fichier de base de données.
+**Sur votre bureau.** Choisissez **Exécuter dans cette application** au premier lancement. Le bureau démarre son propre `cc_server` et lui parle sur la boucle locale. Vous êtes le propriétaire du serveur, les agents s’exécutent sur votre machine, et le serveur s’arrête lorsque vous quittez l’application. Rien à configurer.
 
-### Client web
+**Sur une machine qui reste allumée.** Exécutez `cc_server` sur un serveur, une machine domestique ou une machine virtuelle infonuagique, sous forme de binaire ou de conteneur, et connectez-y les bureaux, les navigateurs et les téléphones. Le travail se poursuit pendant que votre ordinateur portable est fermé, et une équipe peut le partager. Les agents s’exécutent sur cette machine, **Ajouter un dépôt** parcourt ses dossiers, et une CLI d’agent externe comme Claude Code doit y être installée. Voir [Exécuter un serveur sans interface](/fr-CA/manuel/guides/executer-serveur-sans-interface/).
 
-La version web est la même application Flutter compilée pour s’exécuter dans un navigateur, hébergée à [app.usectrl.dev](https://app.usectrl.dev), de sorte qu’il n’y a rien à installer. Un navigateur ne peut pas lancer de sous-processus, le client web est donc **toujours** distant : il se connecte à un `cc_server` par une session WebSocket chiffrée et rend l’interface de bureau complète. Une fois connecté, il affiche les mêmes écrans par rapport à la même flotte, parce qu’il utilise le même code sur le même RPC. Les lacunes sont la poignée d’endroits qui nécessitent une capacité native qu’un navigateur n’a pas — la couche de qualité de capture de réunion ci-dessous est la principale, et les notifications du système d’exploitation en sont une autre.
+**Les deux.** Un bureau peut garder une liste de serveurs et passer de l’un à l’autre sur place, sous **Paramètres → Serveur → Connexion et état**.
 
-C’est pourquoi « aucun téléchargement » et « aucun serveur » sont deux affirmations différentes. Le client web supprime l’installation; il ne supprime pas le serveur. Ce à quoi il se connecte peut être un `cc_server` sur le même ordinateur portable — `ws://localhost:9030`, qui n’a besoin d’aucun certificat parce que les navigateurs considèrent la boucle locale comme fiable — ou un serveur sur une autre machine, qui doit être joignable par `wss://` avec un certificat auquel le navigateur fait confiance. `cc_server` refuse de lier une adresse autre que la boucle locale sans TLS, donc un serveur distant suppose soit son propre certificat, soit un proxy qui termine le TLS, soit un tunnel ou un VPN qui en fournit un.
+Le premier utilisateur à configurer un serveur en est le [propriétaire du serveur](/fr-CA/manuel/concepts/autorisation/#le-propriétaire-du-serveur) : celui qui gère les réglages au niveau de la machine. Sur une machine sans bac à sable, seules les exécutions d’agents du propriétaire démarrent, sauf si le propriétaire désactive le bac à sable pour tout le monde.
 
-Le paquet lui-même est hébergé séparément du serveur auquel il parle. Un `cc_server` autonome sert le point de terminaison RPC, la surface MCP et ses proxys, mais **pas** de paquet web — le chemin des fichiers statiques existe dans le serveur, mais aucune racine web n’est configurée sur le binaire autonome, donc il n’a rien à servir à `/`. L’image de conteneur `cc-webapp` publiée est ce qui héberge le paquet, et `scripts/build_web.sh` est ce qui le construit. Un serveur n’accepte les origines de navigateur que sur sa liste `--allowed-origins`, qui vaut par défaut `https://app.usectrl.dev`, donc héberger le paquet soi-même signifie ajouter son origine.
+## Joindre un serveur
 
-Les médias (avatars, images du fil, captures d’écran de PR), les téléversements, les sauvegardes et les HTTP/WebSocket de l’éditeur intégré passent par le tunnel de ressources chiffré, et non par des routes HTTP publiques lisibles ; les chemins signés exigent tout de même une autorisation. Le frontend de l’éditeur de confiance s’exécute sur l’origine propre à l’application web. Son service worker achemine les requêtes de l’éditeur par la session chiffrée existante vers `cc_server`, qui détient les fichiers et le backend code-server. Le navigateur a besoin de HTTPS ou d’un contexte de boucle locale sécurisé pour les service workers. Les clients natifs utilisent une façade en boucle locale à portée de capacités.
+Un navigateur considère `localhost` comme fiable ; l’application web atteint donc un serveur sur la même machine à `ws://localhost:9030` sans certificat. Un serveur sur une autre machine doit être joignable via `wss://` avec un certificat que le client approuve : le sien, un certificat d’un proxy inverse, ou un certificat d’un tunnel ou d’un VPN. `cc_server` refuse d’écouter au-delà de la boucle locale sans l’un de ces certificats. Un téléphone qui ne peut pas joindre le serveur directement passe par un relais qui transmet un trafic chiffré qu’il ne peut pas lire.
 
-Seul le [propriétaire du serveur](/fr-CA/manuel/concepts/autorisation/#le-propriétaire-du-serveur) peut ouvrir l’éditeur code-server intégré : il s’exécute sur le serveur, sous l’utilisateur propre au serveur. Une session appartient à l’appareil et à la personne qui l’ont ouverte. Elle s’ouvre avec la confiance d’espace de travail de VS Code activée, de sorte que VS Code demande avant de faire confiance à un dossier, et avec les tâches automatiques désactivées. Les autres conservent l’éditeur intégré à fichier unique et les vues de fichiers.
-
-### Compagnon téléphonique (cc_remote)
-
-L’application **Remote** est un client distinct, plus léger — une PWA web Flutter à [remote.usectrl.dev](https://remote.usectrl.dev/). Elle n’est délibérément **pas** l’application complète. Elle se connecte directement lorsque c’est possible ou par un relais à courtier ; les deux chemins exigent le chiffrement de bout en bout. Elle parle une tranche essentiellement en lecture de la surface d’outils : lire les tickets, les messages et le fil de nouvelles; envoyer une réponse ou mettre à jour un ticket.
-
-Un téléphone est un **principal moins privilégié** qu’un agent local. Une politique d’outils qui refuse tout par défaut, une capacité de session qui exclut les opérations privilégiées (l’association, par exemple) d’un client compagnon, les vérifications de rôle et d’autorisation par dépôt à chaque appel décrites ci-dessus et la limitation de débit empêchent une association approuvée (ou divulguée) de devenir un contrôle à distance complet. Le chiffrement du transport n’accorde aucune autorisation. Voir [Contrôle à distance et mobile](/fr-CA/manuel/concepts/controle-a-distance/) pour le modèle de sécurité complet.
-
-### Clients MCP
-
-Les outils externes — éditeurs, autres agents, CLI — qui parlent le Model Context Protocol se connectent à la surface MCP du serveur et consomment le registre d’outils typé. C’est le chemin d’intégration programmatique; ce n’est pas une interface graphique. Voir [Utiliser le serveur MCP](/fr-CA/manuel/guides/serveur-mcp/) et la [référence des outils MCP](/fr-CA/manuel/reference/outils-mcp/).
-
-### Exécuteurs de flotte (cc_worker)
-
-Un **`cc_worker`** est un binaire sans interface en pur Dart qui s’associe à un `cc_server`, déclare les capacités de son hôte et tire des tâches louées à exécuter. Il diffuse en continu les événements de processus par le même RPC et ne détient **aucun état durable** : aucune base de données, aucune authentification, aucune approbation, aucun budget — ces éléments ne quittent jamais `cc_server`. Un worker est un membre, pas un deuxième cerveau. Un serveur faisant autorité, N membres sans intelligence; il n’y a ni consensus, ni trafic entre workers.
-
-L’exécution louée reste de la plomberie de location. `agentRun` est le seul type qui exécute une vraie commande (`CC_JOB_COMMAND`, ou une invite renvoyée en écho si aucune n’a été fournie). `pipelineStep`, `codeIndex`, `goldenRender`, `benchmark` et `evalBatch` sondent actuellement avec `git --version` / `rev-parse HEAD` afin d’exercer le chemin de diffusion sans prétendre que ces tâches ont été exécutées.
-
-Ce qu’il annonce, c’est le système d’exploitation, l’architecture du processeur, le nombre de cœurs, la mémoire vive, si un SDK Flutter est joignable et quels backends de bac à sable l’hôte possède (aucun sous Windows). Un worker dédié annonce aussi toujours `alwaysOn` et `acceptsParallel`, ce que le planificateur pin → prefer → spill utilise pour placer les tâches. Il n’y a aucune sonde GPU ni ML.
-
-Un poste de bureau solo ne remarque rien de tout cela, parce que la répartition ordinaire ne passe pas du tout par la flotte. Il _existe_ un worker implicite en cours de processus, enregistré pour l’hôte du serveur, mais ce n’est qu’une couture d’enregistrement sans exécuteur branché — une tâche réellement placée sur le worker local échoue plutôt que de s’exécuter. Aujourd’hui, seul un vrai `cc_worker` exécute des tâches louées.
+Quel que soit le chemin, la session de chaque client est chiffrée de bout en bout avec le serveur. Un client s’authentifie avec l’identifiant d’appareil reçu lors de son jumelage ou de l’utilisation d’une invitation, et mémorise l’empreinte d’identité du serveur ; si cette identité change par la suite, le client refuse de se connecter. Détenir un identifiant d’appareil ne donne pas accès à un espace de travail : c’est l’appartenance qui compte. Voir [Contrôle à distance et mobile](/fr-CA/manuel/concepts/controle-a-distance/).
 
 ## Ce qui s’exécute où
 
-| Préoccupation                                   | Serveur (`cc_server`)       | Exécuteur de flotte (`cc_worker`) | Client de bureau | Client web / téléphonique                 |
-| ----------------------------------------------- | --------------------------- | --------------------------------- | ---------------- | ----------------------------------------- |
-| Bases de données (Drift/SQLite)                 | les détient                 | —                                 | —                | —                                         |
-| Authentification, approbations, budgets, identité | les détient               | —                                 | —                | —                                         |
-| Pipelines, réconciliateurs, écouteur d’orchestration | les exécute            | —                                 | —                | —                                         |
-| Surface d’outils MCP                            | la sert                     | —                                 | —                | —                                         |
-| Exécution d’agents                              | l’exécute (ou la loue)      | exécute les tâches louées         | —                | —                                         |
-| Rendu de l’interface                            | —                           | —                                 | complet          | complet (web) / essentiellement en lecture (téléphone) |
-| Capture de réunion (micro + audio de la réunion) | —                          | —                                 | capture native   | web seulement, par l’audio de partage d’écran |
-| Connexions aux fournisseurs (GitHub, Google, Linear) | les exécute et les stocke | —                                 | —                | —                                         |
+| Préoccupation | Serveur (`cc_server`) | Exécuteur de flotte (`cc_worker`) | Clients |
+| ---------------------------------------------- | -------------------------- | -------------------------- | -------------------------------------- |
+| Bases de données, fichiers et sauvegardes | les détient | — | — |
+| Personnes, rôles, approbations et budgets | les détient | — | — |
+| Agents, pipelines et planifications | les exécute | exécute les tâches louées | — |
+| Connexions aux fournisseurs (GitHub, Google, Linear) | les exécute et les stocke | — | ouvre le navigateur |
+| Capture de réunion (microphone et audio de réunion) | transcrit et résume | — | enregistre |
 
-Les deux niveaux ne cloisonnent pas de la même façon. `cc_server` enveloppe les exécutions qu’il réalise lui-même dans le bac à sable du système d’exploitation de l’hôte là où un backend existe — Seatbelt sous macOS, bubblewrap sous Linux et WSL2. Sous Windows, ou sans `bwrap` et `socat`, il ne lance que les exécutions dont le propriétaire du serveur est responsable et refuse celles de tous les autres, sauf si le propriétaire l’a démarré avec `--sandbox off`, ce qui exécute sans confinement les agents de chaque membre. **`cc_worker` ne cloisonne pas du tout.** Il annonce une capacité `sandbox` pour que le serveur puisse placer les tâches par plateforme, mais rien dans le worker n’en applique une : une tâche louée est lancée directement, bornée par l’environnement de la location et l’arbre de travail fourni. Confier du travail en location déplace donc l’exécution hors du bac à sable, même sur un hôte qui en possède un. Voir [Bac à sable et sécurité](/fr-CA/manuel/concepts/bac-a-sable-et-securite/) pour ce qui borne une exécution dans chaque cas.
-
-Les connexions aux fournisseurs se terminent sur le serveur, par ses propres apps ou par [Control Center Connect](/fr-CA/manuel/reference/connect/), un service facultatif qui effectue l’OAuth des fournisseurs pour les serveurs qui n’ont pas d’apps à eux. Connect renvoie un identifiant que seul ce serveur peut utiliser et ne voit jamais le contenu des dépôts. Les clients ne font qu’ouvrir le navigateur et, pour une connexion par Connect, transmettre le code qu’il affiche.
-
-La capture de réunion se fait sur un client parce qu’elle a besoin d’un microphone et de l’audio de la réunion — un serveur dans un placard ne peut pas enregistrer votre appel. L’enregistrement est ensuite résumé par le pipeline du serveur, et les notes sont stockées là où chaque client peut les lire.
-
-Le client web enregistre lui aussi, ce que la forme du tableau peut masquer : il capte le microphone ainsi qu’une piste audio de partage d’écran dans le navigateur et diffuse du PCM à 16 kHz au serveur. Il _exige_ cette piste audio, il échoue donc explicitement là où le navigateur n’en fournit pas. Ce qui est vraiment réservé au bureau, c’est la couche de qualité autour de la capture — l’annulation d’écho au niveau du signal par le processeur natif, l’indicateur de niveau d’entrée et l’avertissement de micro muet, la réexécution d’un résumé, l’annulation du traitement et l’action « Enregistrer et lier » du calendrier.
-
-## Association et confiance
-
-Chaque client utilise une **clé prépartagée** provisionnée une seule fois pour authentifier sa poignée de main Noise signée avec `cc_server`, y compris par la boucle locale et le relais :
-
-- L’application de bureau en mode local génère une nouvelle clé à chaque démarrage et la remet au serveur lancé par l’environnement, de sorte qu’aucun secret n’est persisté sur le bureau.
-- Les clients distants (bureau distant, web, téléphone) utilisent une clé émise par le flux d’association du serveur ou par la commande `pair`. Les clients natifs utilisent le trousseau du système d’exploitation; les clients de navigateur stockent leur appairage localement.
-
-Le client vérifie l’identité signée du serveur par rapport à son épinglure d’empreinte enregistrée. À la première connexion, vérifiez cette empreinte au moyen d’un code QR fiable ou d’un autre canal fiable : un premier contact signé ne peut pas, à lui seul, authentifier qui a fourni la clé. Si l’identité change, le client échoue en refusant ; associez de nouveau par un canal fiable au lieu d’ignorer l’écart. Le RPC en clair n’est pas accepté. TLS reste nécessaire pour les origines de navigateur, l’amorçage et les métadonnées publiques ; `--insecure` touche l’écouteur externe du serveur, et non la session chiffrée obligatoire.
-
-La révocation est **immédiate**, pas différée. Le serveur surveille sa table des appareils associés et coupe toute session ouverte dont l’appareil a quitté l’ensemble actif, en quelques secondes — tant sur le chemin WebSocket direct que sur le chemin relais. Vous n’avez pas à attendre que l’appareil se reconnecte pour le couper.
-
-Lorsque la clé arrive par un lien — sur le téléphone ou dans un navigateur — elle voyage dans le **fragment d’URL**, la partie après `#` que les navigateurs n’envoient pas dans la requête vers l’hôte de la page. Le JavaScript de la page peut tout de même le lire, alors fiez-vous à cet hôte et gardez le lien secret. Le client web dispose aussi d’un formulaire de connexion, où vous collez directement un serveur et une clé, et d’un code d’invitation, qu’il échange contre un justificatif émis pour ce navigateur uniquement.
+Un exécuteur de flotte ne met pas en bac à sable les tâches qu’il exécute, et le dispatch ordinaire des agents ne passe pas par la flotte. Voir [Exécuter un exécuteur de flotte](/fr-CA/manuel/guides/executer-worker-de-flotte/).
 
 ## Concepts connexes
 
-- [Espaces de travail et isolation](/fr-CA/manuel/concepts/espaces-de-travail/) : pourquoi chaque appel RPC porte son propre identifiant d’espace de travail et comment le découpage des bases de données rend l’isolation structurelle
-- [Architecture](/fr-CA/manuel/concepts/architecture/) : comment la base de code est structurée autour du serveur et de ses clients
-- [Contrôle à distance et mobile](/fr-CA/manuel/concepts/controle-a-distance/) : le modèle d’association et de sécurité du téléphone
+- [Architecture](/fr-CA/manuel/concepts/architecture/) : où vivent les données et les identifiants, et ce qui quitte le serveur
+- [Espaces de travail et isolation](/fr-CA/manuel/concepts/espaces-de-travail/)
+- [Contrôle à distance et mobile](/fr-CA/manuel/concepts/controle-a-distance/)
 
 ## Guides connexes
 
-- [Exécuter un serveur sans interface](/fr-CA/manuel/guides/executer-serveur-sans-interface/) : démarrer `cc_server` et associer un client
-- [Se connecter à un serveur distant](/fr-CA/manuel/guides/connecter-serveur-distant/) : pointer le client de bureau ou web vers un serveur ailleurs
-- [Associer un appareil](/fr-CA/manuel/guides/associer-appareil/) : ajouter un téléphone, un deuxième navigateur ou un autre poste de bureau
-- [Exécuter un worker de flotte](/fr-CA/manuel/guides/executer-worker-de-flotte/) : ajouter un `cc_worker` qui tire des tâches louées
+- [Exécuter un serveur sans interface](/fr-CA/manuel/guides/executer-serveur-sans-interface/)
+- [Se connecter à un serveur distant](/fr-CA/manuel/guides/connecter-serveur-distant/)
+- [Associer un appareil](/fr-CA/manuel/guides/associer-appareil/)
+- [Exécuter un worker de flotte](/fr-CA/manuel/guides/executer-worker-de-flotte/)

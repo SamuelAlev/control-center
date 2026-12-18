@@ -2,30 +2,25 @@
 title: Bruk områder
 description: Opprett områder, angi modusen for en samtale, administrer deltakere og autonomi, åpne samtaler og tråder, og organiser områder i mapper.
 slug: nb-NO/handbok/slik-gjor-du/omrader
-sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
+sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
 ---
 
-Denne veiledningen viser hvordan du bruker områder. Et **område** er
-meldingsflaten i Control Center: et rom avgrenset til arbeidsområdet, med én
-eller flere deltakere (du og/eller agenter), som eier ett copy-on-write-worktree
-per repo det ble opprettet for.
-
-Én-til-én-rom og rom med mange agenter er begge bare områder, og skiller seg
-utelukkende ved hvor mange deltakere de har. Det eneste unntaket er områder
-agenter åpner for å snakke med hverandre — se
-[Områder mellom agenter](#områder-mellom-agenter) nedenfor.
+Et **område** er
+meldingsflaten i Control Center: et rom avgrenset til arbeidsområdet,
+med én eller flere deltakere (du og/eller agenter), som eier ett
+copy-on-write-worktree per repo det ble opprettet for.
 
 ## Opprett et område
 
 1. Gå til **Områder**
 2. Klikk **+**-knappen ved siden av overskriften Områder
-3. Gi det et **navn** — påkrevd. Et tomt navn avvises; dialogen blir stående
-   åpen
+3. Gi det et **navn**
 4. Legg eventuelt til agenter fra arbeidsområdet
 5. Hvis arbeidsområdet har noen repoer, velger du hvilke dette området klargjør
    worktrees for. Alle er valgt som standard; velger du bort alle repoene,
    opprettes et område der ingenting er sjekket ut
-6. Bekreft
+6. Velg eventuelt en **Mappe**
+7. Klikk **Opprett**
 
 Repoene du velger, avgjør også hvem som kan åpne området. Bare medlemmer som har
 en leserettighet på hvert av dem, og hvis egen innlogging hos kodeverten kan lese
@@ -37,38 +32,23 @@ alle repoene, eller beholder bare repoer alle kan lese. Se
 
 Bare en agent svarer på en melding, så et område uten agent starter ingenting:
 komponeringsfeltet sier fra og beholder meldingen din til du @-nevner en agent,
-som legger den til i området og sender. Det finnes ingen standardkjører bak et
-tomt område.
+som legger den til i området og sender.
 
-Områder er avgrenset til arbeidsområdet: du ser bare agenter fra det gjeldende
-arbeidsområdet, og et område viser aldri data fra et annet arbeidsområde.
-
-Hvert repo sjekkes ut i `repos/<name>/` inne i området. Et repo som leverer
-sine egne agentskills, bidrar med dem til den agenten som jobber der — ett repos
-sett om gangen, og det byttes når agenten flytter seg. Fra skrivefeltet kan du
-nå hvilken som helst av dem med `/skill:<repo>:<name>`. Se
+Hvert repo sjekkes ut i `repos/<name>/` inne i området. Agentskills et repo leverer,
+kan nås fra skrivefeltet som `/skill:<repo>:<name>`. Se
 [Repo-avgrensede skills](/nb-NO/handbok/konsepter/agentmodell/#repo-avgrensede-skills).
 
-Flaten ligger på `/workspaces/<id>/spaces`, og et enkelt område på
-`/workspaces/<id>/spaces/<spaceId>`.
+### Mens området settes opp
+
+Et nytt område sjekker ut repoene sine før agenter kan jobbe i det. Meldinger du sender i mellomtiden venter og sendes når det er klart. **Vis logger** åpner områdets **Oppsettslogger** mens oppsettet kjører, eller etter at det har feilet; **Prøv på nytt** starter et mislykket eller stoppet oppsett på nytt.
+
+Et område startet fra en sak jobber på en gren som navngis av arbeidsområdets
+**Mal for grenavn**, som en administrator setter under **Innstillinger → Arbeidsområde →
+Generelt** (standard `{type}/{ticket-key}-{slug}`).
 
 ## Sett modusen for en samtale
 
-En ny samtale starter i standardmodusen. Du endrer den fra
-**modusnedtrekksmenyen** helt til venstre på verktøylinjen i skrivefeltet — ikke
-fra opprettingsdialogen (som ikke har noe modusfelt) og ikke fra toppteksten til
-området.
-
-| Modus        | Virkning                                                                                                                          |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| **Agent**    | Full tilgang. Standardmodusen; `chat` internt, vist som «Agent» i nedtrekksmenyen                                                  |
-| **Plan**     | Bare lesing og undersøkelse; leveransen er en typet plan                                                                          |
-| **Orkestrer** | Lesing og undersøkelse pluss ett enkelt verb, `propose_orchestration`; planen kjøres først etter at du godkjenner den            |
-
-Shift+Tab veksler mellom planmodus og agentmodus uten å åpne nedtrekksmenyen.
-
-En fjerde modus, **gjennomgang**, finnes, men den tilbys ikke i
-nedtrekksmenyen — den brukes automatisk på gjennomgangssamtalene til en pull request.
+En ny samtale starter i **Agent**-modus. Endre den fra modusnedtrekksmenyen helt til venstre på verktøylinjen i skrivefeltet, eller trykk Shift+Tab for å bytte mellom plan- og agentmodus.
 
 Modusen lagres på samtalen, så den samme agenten kan være i planmodus i én samtale og i agentmodus i en annen, i samme område. Nedtrekksmenyen endrer bare samtalen du skriver i.
 
@@ -76,49 +56,28 @@ Modusen lagres på samtalen, så den samme agenten kan være i planmodus i én s
 Et merke vises ved siden av modusnedtrekksmenyen når områdets agenter kjører på
 en adapter som ikke kan håndheve modusen du valgte. Bare det innebygde
 Control Center-harnesset filtrerer verktøyflaten og setter hvert kall bak en
-port; Claude Code- og ACP-adaptere mottar modusen som en forespørsel som
-kjøreren deres kan velge å følge eller ikke. Ingen merke betyr «ingen påstand
-fremsettes», ikke «verifisert trygg».
+port.
 :::
 
 Se [Moduser](/nb-NO/handbok/konsepter/moduser/) for den fulle modellen.
 
 ## Administrer deltakere og autonomi per agent
 
-Klikk på personikonet i toppteksten til området for å åpne **Administrer
-deltakere**. For hver agent som allerede er i området kan du:
-
-- Fjerne den fra området
-- Angi **Autonomi** for agenten i dette området: **Standard**, **Bare
-  foreslå**, **Handle med godkjenning** eller **Handle fritt**
+Klikk på personikonet i toppteksten til området for å åpne **Administrer deltakere**. For hver agent som allerede er i området kan du fjerne den, eller sette dens **Autonomi** for dette området: **Standard**, **Bare foreslå**, **Handle med godkjenning** eller **Handle fritt**.
 
 Autonomiknotten gjelder per (område, agent), så en agent du stoler på i ett rom,
 kan settes til bare foreslå i et annet.
 
-## Reager på en melding
-
-Hold pekeren over en melding og klikk på smileikonet for å åpne
-reaksjonspaletten. Den er et fast sett på seks: 👍 👎 🎉 ❤️ 👀 ✅. Det finnes
-ingen fri emojivelger — trykker du på én, slås den på eller av for deg, og de
-samlede brikkene vises under meldingen.
-
 ## Åpne en samtale
 
-Et område holder flere samtaler samtidig, og de er helt likestilte — ingen av
-dem er primære. Et område beholder alltid minst én levende samtale: du kan ikke
-arkivere den siste aktive, og åpner du et område som ennå ikke har noen,
-opprettes en varig samtale uten tittel.
+Et område er vert for flere samtaler samtidig, hver med sin egen historikk, agentøkter og modus, alle sammen med områdets worktrees. Bruk én til å kjøre parallelt arbeid med samme agent og worktree.
 
-Samtaler vises som faner i redigereren, og som nestede rader under området i
-sidestolpen så snart det er mer enn én. **Ny samtale** ligger i redigererens
-meny for nye faner og oppretter en samtale uten tittel, uten å spørre om tittel
-— Content synthesizer-agenten navngir den etter den første meldingen. Bruk én til å kjøre
-parallelt arbeid med samme agent og samme worktree.
+**Ny samtale** ligger i redigererens meny for nye faner og oppretter en samtale uten tittel; Content synthesizer-agenten navngir den etter den første meldingen.
 
-Hver samtale beholder sin egen meldingshistorikk og sine egne agentsesjoner og sin egen modus,
-samtidig som den deler områdets worktrees. Å lukke en fane skjuler den;
-**Arkiver samtale** (rad i sidestolpen eller kontekstmenyen til chatfanen)
-arkiverer bare den samtalen.
+Å lukke fanen til en samtale arkiverer den, med mindre det er områdets siste aktive samtale, eller en agent fortsatt jobber i den. Trykk Cmd+Shift+T
+(Ctrl+Shift+T på Windows og Linux) for å åpne fanen du nettopp lukket på nytt, eller velg **Arkiverte samtaler** i menyen for nye faner for å hente tilbake en eldre.
+
+Lesestatus hører til hver samtale, og til deg: å lese én samtale lar de andre i området være uleste, og en annen medlem som leser den, fjerner ikke statusen for deg.
 
 ## Start en tråd
 
@@ -126,23 +85,7 @@ Hold pekeren over en melding og velg **Start tråd**. Det åpner en samtale som 
 forankret i den meldingen: ankeret fyller agentkonteksten til den nye samtalen
 med én linje, og historikken til foreldresamtalen blir **ikke** kopiert.
 
-Så snart en tråd har svar, får meldingen den henger på, en rad rett under seg —
-ansiktene til dem som har uttalt seg, antall svar og når det siste svaret kom
-inn. Den raden er veien tilbake: å klikke på den åpner (eller gir fokus til)
-fanen til tråden. Det er det eneste sporet en tråd etterlater i strømmen den
-forgrenet seg fra, og nettopp derfor er den der.
-
-Fanen til en tråd har tittelen `Thread: <name>` og bærer forgreningssymbolet,
-slik at to faner i samme område aldri forveksles.
-
-Tråder nestes aldri — å forankre i en melding som allerede ligger inne i en tråd,
-avvises. Toppteksten til samtalen lenker tilbake til ankermeldingen. Sletter du
-ankermeldingen, slettes tråden, og å arkivere foreldresamtalen blokkerer ikke de
-eksisterende trådene.
-
-## Lesestatus
-
-Lesestatus hører til hver samtale, og til deg: å lese én samtale lar de andre i området stå som uleste, og at et annet medlem leser den, fjerner ikke den for deg. En samtale er lest når du når den nyeste meldingen. Et område viser den uleste prikken så lenge en av samtalene er ulest; arkiverte samtaler teller aldri. Når samtaler listes opp under området, sitter prikken på samtalen som har usett arbeid, ikke på foreldreraden.
+Når en tråd har svar, viser meldingen den henger på, hvem som har snakket, antall svar og når det siste svaret kom. Klikk på raden for å åpne trådens fane. Tråder nøstes aldri, og å slette ankermeldingen sletter tråden.
 
 ## Organiser områder i mapper
 
@@ -151,7 +94,7 @@ Mapper grupperer områder i sidepanelet etter det som passer arbeidet ditt: et p
 Høyreklikk en mappe (eller bruk knappen som vises når du holder musepekeren over den) for å:
 
 - **Fest mappen** for å feste den øverst i listen.
-- **Gi mappen nytt navn** eller **Tilpass…** for å gi den et ikon, en emoji eller en monogram på én eller to bokstaver, og en farge.
+- **Gi mappen nytt navn** eller **Tilpass…** for å gi den et ikon, en emoji eller et monogram på én til tre bokstaver, og en farge.
 - **Del…** for å åpne den for personer eller for hele arbeidsområdet.
 - **Flytt opp** / **Flytt ned** for å endre rekkefølgen.
 - **Slett mappe**. Områdene i den blir, uten mappe, med mindre du krysser av boksen som sletter dem også.
@@ -174,20 +117,11 @@ Sorteringsknappen over listen sorterer områdene, inne i hver mappe og under dem
 
 ### La en agent organisere den
 
-Be en agent i en hvilken som helst samtale, for eksempel «grupper områdene mine etter repo og fest release-mappen». Den bruker `list_space_folders` og `organize_space_folders` til å opprette mapper, endre ikon og farge på dem, slette dem, legge områder i mapper og sette sorteringen og rekkefølgen din, og sidepanelet oppdateres mens den jobber. En agent handler med dine rettigheter på mapper, med to egne begrensninger: den deler aldri en mappe, og den kan ikke gjøre en flytting som endrer hvem som kan lese et område. Disse avgjørelsene er fortsatt dine.
+Be en agent i en hvilken som helst samtale, for eksempel «grupper områdene mine etter repo og fest release-mappen», og sidepanelet oppdateres mens den jobber. En agent handler med dine rettigheter på mapper, med to egne begrensninger: den deler aldri en mappe, og den kan ikke gjøre en flytting som endrer hvem som kan lese et område. Disse avgjørelsene er fortsatt dine.
 
 ## Områder mellom agenter
 
-Områder som agenter åpner for å snakke med hverandre, grupperes for seg i
-sidestolpen under **Agenter**, er sammenslått som standard og vises nedtonet. De
-øker aldri det uleste-merket ditt — agentprat er stille i utgangspunktet, ikke på
-grunn av en innstilling du må finne.
-
-Et områdes type er én av fem verdier: `topic` (standardverdien for alt du
-oppretter), `agentPeer`, `system` (styrt av en pipeline), `pr` (opprettes når en
-PR-flate trenger et worktree-anker, og skjules fra sidestolpen til den har
-meldinger) og `slack` (opprettes av chatbroen for en Slack-tråd eller en bot-DM,
-og behandles som en vanlig samtale mellom mennesker).
+Områder som agenter åpner for å snakke med hverandre, grupperes for seg i sidestolpen under **Agenter**, er sammenslått som standard og vises nedtonet. De øker aldri det uleste-merket ditt.
 
 ## Beslektede veiledninger
 

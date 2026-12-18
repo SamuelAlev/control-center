@@ -1,0 +1,613 @@
+---
+title: Miljødefinisjon
+description: Alle felt i en miljødefinisjon, komponenttypene, utløsere for oppgaver, plassholdere og variabler, agentkommandoer, statuskontrakten for verktøy, avslutningskoder og grenser.
+slug: nb-NO/handbok/referanse/miljoer
+sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+---
+
+JSON-en en administrator skriver under **Innstillinger → Arbeidsområde → Miljøer**, på fanen **JSON** eller i en koblet repository-fil. For å skrive og starte en følger du [Sett opp miljøer](/nb-NO/handbok/slik-gjor-du/miljoer/).
+
+Lagring sjekker en definisjon strengt. Et ukjent felt, en verdi med feil type eller et feilstavet valg avvises med sin sti og det nærmeste gyldige navnet, for eksempel `repos.app.requird: Unknown field. Did you mean "required"?`. Et `$schema` på toppnivå er tillatt.
+
+## Felt på toppnivå
+
+| Felt | Type | Standard | Betydning |
+| --- | --- | --- | --- |
+| `contract` | number | påkrevd | Alltid `1` |
+| `name` | string | påkrevd | Visningsnavn |
+| `repos` | object | påkrevd | [Roller](#roller), minst én |
+| `components` | list | påkrevd | [Komponenter](#komponenter), i startrekkefølge |
+| `naming` | object | | [Navngivning](#navngivning) |
+| `routing` | object | `{"mode": "router"}` | [Ruting](#ruting) |
+| `options` | list | | [Startalternativer](#startalternativer) |
+| `env` | object | | Variabler for oppgaver, prosesser, apper og terminaler i området. Se [Variabler](#variabler) for navnene du ikke kan sette |
+| `seedFiles` | list | | Relative stier som kopieres fra din registrerte arbeidskopi til hvert nye arbeidstre, vanligvis gitignorerte filer som `.env`. Kopieres aldri for en fork |
+| `checks` | list | | [Vertskontroller](#vertskontroller) |
+| `placement` | `host` eller `rig` | `host` | Hvor stacken kjører. Se [Riggplassering](#rig-plassering) |
+| `policy` | object | | [Retningslinjer](#retningslinjer) |
+
+## Roller
+
+`repos` knytter et rollenavn (små bokstaver, siffer og `_`, og begynner med en bokstav) til et repository i arbeidsområdet.
+
+| Felt | Type | Standard | Betydning |
+| --- | --- | --- | --- |
+| `repoId` | string | påkrevd | Repositoryet i arbeidsområdet. En koblet repository-fil utelater det; arbeidsområdet binder hver rolle under **Overstyringer for arbeidsområdet** |
+| `anchor` | bool | `false` | Et område som har denne rollen, kan starte miljøet. En definisjon med noe å starte trenger minst ett anker. Hvis to definisjoner passer til et område, velger personen som starter en av dem |
+| `required` | bool | `false` | Stacken kan ikke kjøre uten dette repositoryet |
+| `whenMissing` | `addToSpace`, `useSource` eller `skip` | `addToSpace` for en påkrevd rolle, ellers `skip` | Hva som skjer når området mangler rollen. `addToSpace` legger til repositoryet på standardgrenen. `useSource` sender inn din registrerte arbeidskopi (behandles som skrivebeskyttet; avvises med riggplassering eller `forkPrs: "rig"`). `skip` lar den være uten verdi |
+
+En kommando kjører i den første rollen som er deklarert i `repos`, med mindre dens `cwd` oppgir en annen. Når den første rollen kan mangle i et område (den er verken `required` eller det eneste ankeret), må hver komponent oppgi sin rolle. En komponent hvis rolle er valgfri og mangler i området, utelates: den starter ikke og har ingen `{port.*}` eller `{url.*}`, så en annen komponent som leser dem, feiler oppstarten.
+
+## Navngivning
+
+| Felt | Type | Standard | Betydning |
+| --- | --- | --- | --- |
+| `template` | string | `{branch}` | Miljøets navn. I et PR-område er navnet `pr-<n>` |
+| `project` | string | definisjonens navn | Prosjektetikett i ruter-URL-er. Små bokstaver, siffer og bindestreker |
+| `maxLength` | number | `31` | Lengste navn, 1 til 63. Lengre navn forkortes med en hash |
+| `pool` | object | | Et fast sett navn, for URL-er du registrerer på forhånd, for eksempel OAuth-omdirigeringer: `{"names": "cc{n}", "size": 8}`. `names` må inneholde `{n}`, `size` er minst 1 |
+
+## Ruting
+
+| Felt | Type | Standard | Betydning |
+| --- | --- | --- | --- |
+| `mode` | `router` eller `tool` | `router` | `router`: Control Centers ruter betjener `*.localhost`-URL-er. `tool`: verktøyets egen proxy betjener vertsnavnene, lest fra statusen |
+| `domain` | string | | Påkrevd med `tool`. Må slutte på `.test`, `.localhost` eller `.internal`. En rapportert URL utenfor det fjernes |
+| `upstream` | string | | Bare `tool`. Loopback `host:port` for verktøyets proxy |
+| `tls` | bool | `false` | Bare `tool`. Om `upstream` bruker TLS |
+| `caFile` | string | | Bare `tool`. CA som verifiserer `upstream`, under hjemmekatalogen |
+
+Control Center utleder aldri et verktøys vertsnavn og redigerer aldri `/etc/hosts`.
+
+## Startalternativer
+
+Hvert alternativ blir et felt på **Start**.
+
+| Felt | Type | Standard | Betydning |
+| --- | --- | --- | --- |
+| `key` | string | påkrevd | Små bokstaver, siffer og `_`, opptil 32 tegn |
+| `type` | `bool`, `enum`, `multi` eller `string` | `string` | `enum` velger én av `values`, `multi` flere |
+| `label` | string | nøkkelen | Det skjemaet viser |
+| `values` | list | | Påkrevd for `enum` og `multi`, avvises ellers |
+| `default` | any | | Standarden |
+| `agentDefault` | any | | Standarden for en oppstart av en agent |
+| `visibleWhen` | betingelse | | Viser alternativet bare så lenge en betingelse på et alternativ deklarert over det holder, for eksempel `opt.mode == desktop`. Et skjult alternativ får standardverdien sin, uansett hva som ble sendt eller lagret |
+
+En `multi`-verdi leses som en liste skilt med komma.
+
+## Vertskontroller
+
+Rader som sier om vertsmaskinen er klar, vises sammen med definisjonen og før **Start**. Hver har nøyaktig én av `command` og `file`. En kommando kjører på vertsmaskinen i den første rollens arbeidskopi, i inntil 30 sekunder, og kan lese `{home}`, `{repo.<role>}` og `{source.<role>}` (begge er arbeidskopien). En kontroll som kjører en kommando, gjør at definisjonen [kjører på vertsmaskinen](#hvem-kan-lagre-en-definisjon).
+
+| Felt                       | Type            | Betydning                                                           |
+| --- | --- | --- |
+| `id` | string | Påkrevd, unik |
+| `label` | string | Det som vises, standard er id-en |
+| `command` | command | Godkjent ved avslutning med 0, eller når `expectOutput` stemmer |
+| `expectOutput` | string | Et regulært uttrykk over stdout. Bare med `command` |
+| `file` | string | Godkjent når denne filen finnes |
+| `hint` | string | Hva du gjør når den mislykkes |
+| `fix` | string | En kommando som tilbys for kopiering |
+
+## Retningslinjer
+
+| Felt | Type | Standard | Betydning |
+| --- | --- | --- | --- |
+| `autoCreate` | `off`, `prSpaces` eller `allSpaces` | `off` | Når miljøer starter av seg selv |
+| `followPrHead` | bool | `true` | Synkroniserer og oppdaterer et PR-miljø når PR-hodet flytter seg |
+| `idleStopMinutes` | number | `240` | Stopp etter så lang tid i ro. `0` slår av stopp ved inaktivitet |
+| `maxRunning` | number | `6` | Kjørende miljøer for denne definisjonen. Ved grensen tilbyr **Start** å stoppe det sist brukte. `0` betyr ingen grense |
+| `forkPrs` | `rig`, `approval` eller `deny` | se [Fork-pull requests](#pull-requests-fra-forker) | Hvordan et fork-PRs område kjører |
+| `rigTtlHours` | number | `24` | Levetid for VM-en ved riggplassering, 1 til 720 |
+
+## Komponenter
+
+En ordnet liste. Hver komponent venter på at den forrige skal være klar, med mindre `after` nevner andre, og stopp kjører i omvendt rekkefølge.
+
+| Type | Hvem kjører den | Brukes til |
+| --- | --- | --- |
+| `compose` | Control Centers compose-driver | En hvilken som helst compose-fil. Én per miljø |
+| `cli` | Verktøyet ditt. Control Center kaller tilordnede verb og leser JSON | Et verktøy som eier livssyklusen, domenene og dataene sine |
+| `process` | Control Center, i en overvåket terminaløkt | Utviklingsservere og workers |
+| `task` | Control Center, én gang per utløser | Installasjoner, migreringer, tester |
+| `app` | Control Center, når noen klikker **Åpne** | En skrivebordsapp |
+
+### Felt alle typer tar
+
+| Felt                       | Type            | Betydning                                                           |
+| --- | --- | --- |
+| `kind` | string | Påkrevd |
+| `id` | string | Påkrevd, unik. Små bokstaver, siffer, `_` og `-`, starter med en bokstav, opptil 48 tegn |
+| `label` | string | Det som vises |
+| `enabledWhen` | betingelse | Utelater komponenten med mindre betingelsen holder |
+| `after` | list | Komponenter å vente på i stedet for den forrige: tidligere komponenter som starter sammen med stacken. Ikke på `app` |
+| `cwd` | object | `{"role": "e2e", "path": "packages/ui"}`. Begge er valgfrie. `path` holder seg inne i arbeidstreet |
+| `env` | object | Variabler for denne komponenten. De overstyrer definisjonens `env` |
+
+`process`, `task` og `app` tar også `port` (ett portnavn, for eksempel `"web"`) eller `ports` (en liste). Control Center velger tallene. `compose` og `cli` avviser begge: compose-porter kommer fra compose-filen, og et verktøy rapporterer sine egne.
+
+### `compose`
+
+| Felt | Type | Standard | Betydning |
+| --- | --- | --- | --- |
+| `file` | string | funnet automatisk | Compose-filen, relativt til repositoryet |
+| `services` | list | alle tjenester | Tjenester som skal kjøres |
+| `build` | bool | `true` | Bygg images ved start og ved oppdatering |
+| `healthchecks` | object | | Tjenestenavn til argv, for eksempel `{"postgres": ["pg_isready", "-U", "postgres"]}`. Lar en tjeneste uten egen helsesjekk styre den neste komponenten. Uten en slik regnes en kjørende container som klar |
+| `http` | list | undersøkt | Tjenester der portene er HTTP |
+| `timeout` | number | `300` | Sekunder å vente på at den er klar |
+
+Hver oppstart og oppdatering kjører `up` med `--remove-orphans`, slik at en tjeneste som er fjernet fra filen, stoppes og frigjør porten sin. Compose-porter binder bare `127.0.0.1`.
+
+### `cli`
+
+| Felt | Type | Standard | Betydning |
+| --- | --- | --- | --- |
+| `verbs` | object | påkrevd | Verb til kommando. `create`, `status` og `destroy` er påkrevd. I tillegg `start`, `stop`, `reset`, `list`, `logs`, `exec` |
+| `statusMap` | object | | Hvordan verktøyets egen `status`-JSON leses. Uten den må `status` skrive ut den [opprinnelige kontrakten](#statuskontrakt) |
+| `keepsDataOnStop` | bool | `true` | `false` slår av stopp ved inaktivitet og legger til en advarsel om datatap på **Stopp** |
+| `readyTimeout` | number | `600` | Sekunder å spørre `status` etter klar-tilstand |
+| `timeouts` | object | | Sekunder per verb, for eksempel `{"create": 900}` |
+| `interactive` | list | | Verb, blant `create`, `start` og `reset`, som kan be om inndata i en terminal. Se [Avslutningskoder](#avslutningskoder) |
+| `agentPassthrough` | object | | Verktøykommandoer agenter kan kjøre. Se [Videresending til agenter](#videresending-til-agent) |
+
+Verbenes oppførsel:
+
+- Control Center velger `create` eller `start` ut fra statusen den leser: `missing` fører til `create`, `stopped` og `failed` til `start`.
+- En `destroy` som mislykkes, fjerner likevel miljøet når `status` deretter melder `missing`.
+- Med `list` merkes et miljø verktøyet har mistet som borte når navnet mangler i `list` og `status` deretter sier `missing`. Utdata som ikke kan leses som en liste, endrer ingenting.
+- `logs` får `{service}`, `{tail}` og `{follow}`. `exec` får `{service}` og `{command}`. `{service}` må være ett ord som ikke starter med `-`, og en av tjenestene verktøyet sist rapporterte, når det rapporterte noen.
+
+`statusMap` leser verktøyets JSON med JSON-pekere, der `*` treffer hvert element:
+
+| Felt | Betydning |
+| --- | --- |
+| `state` | Påkrevd. Ordnede regler, første treff vinner: `{"when": <condition>, "state": "ready", "message": "…"}`. En regel uten `when` treffer alltid |
+| `detail` | Tekst med erstatninger `{/pointer}` |
+| `warnings` | `{"when": <condition>, "message": "…"}` |
+| `endpoints` | `{"role", "label", "url" or "hostPort" (pointers), "primary"}` |
+| `services` | Peker til tjenestenavnene |
+| `list` | Peker til navnene i `list`-utdata |
+| `missingErrorCodes` | Feilkoder som betyr at miljøet ikke finnes |
+
+En betingelse er `{"path": "/p", "equals": value}`, eller `{"any": "/p", "where": {…}}` eller `{"none": "/p", "where": {…}}`.
+
+### `process`
+
+| Felt | Type | Standard | Betydning |
+| --- | --- | --- | --- |
+| `command` eller `script` | command | påkrevd | Det som kjøres |
+| `endpoint` | object | | `{"role": "web", "label": "…", "primary": true}`. Krever en deklarert port. Gir prosessen en URL og gjør `{url.<role>}` tilgjengelig. Én primær per miljø |
+| `ready` | object | | `http` (en full URL), `tcp` (`host:port`) eller `logMatch` (et regulært uttrykk), pluss `expectBelow` (HTTP-status under denne regnes som oppe, 200 til 600, standard 500) og `timeout` (sekunder, standard 120). Uten den regnes det som startet som klart |
+| `restart` | `on-failure`, `always` eller `never` | `on-failure` | `on-failure` starter på nytt med tilbakeventing og gir opp etter gjentatte feil |
+| `restartOn` | list | | Glob-mønstre. En synkronisering som endrer en sti som passer, starter prosessen på nytt |
+
+En prosess med en port får også `PORT` og `HOST=127.0.0.1`. Hver prosess er en terminalfane; å lukke fanen stopper den ikke.
+
+### `task`
+
+| Felt | Type | Standard | Betydning |
+| --- | --- | --- | --- |
+| `command` eller `script` | command | påkrevd | Det som kjøres |
+| `when` | list | påkrevd | [Utløsere](#utløsere-for-oppgaver) |
+| `onChange` | list | | Glob-mønstre for utløseren `change` |
+| `timeout` | number | `300`, eller `120` med `archive` | Sekunder |
+
+### `app`
+
+| Felt | Type | Standard | Betydning |
+| --- | --- | --- | --- |
+| `command` eller `script` | command | påkrevd | Programmet som startes. Start det direkte: `open -a` forlater prosesstreet, og appen vises som mislykket |
+| `prepare` | string | | En oppgave som kjøres før hver oppstart, for eksempel et bygg |
+| `isolate` | `home` | | En egen hjemmekatalog via `HOME`, `XDG_*` og `CFFIXED_USER_HOME`, slik at kopier fra to områder kan kjøre side om side. Gjelder bare den startede prosessen. `NSUserDefaults` isoleres ikke |
+| `input` | `background` eller `foreground` | `background` | Hvordan agentens inndata kommer frem: sendt til prosessen, eller ved å aktivere vinduet og ta over markøren |
+
+En app starter bare ved **Åpne** (eller `environment_launch_app`). `enabledWhen` gjelder appen og dens `prepare`-oppgave. Den regnes som kjørende så lenge en prosess i prosessgruppen kjører. Hvis alt avsluttes innen cirka 5 sekunder etter en oppstart, vises den som mislykket med sine siste logglinjer; etter det vises en ren avslutning som lukket, og et krasj viser de siste loggLinjene, og ingen av dem starter den på nytt. En omstart av serveren lukker den, og stopp ved inaktivitet lar den være.
+
+Apper fungerer på macOS og Linux, ikke Windows. På macOS trenger serveren **Skjermopptak** og **Tilgjengelighet**, og vertsmaskinen trenger en grafisk økt.
+
+## Utløsere for oppgaver
+
+| Utløser | Kjører |
+| --- | --- |
+| `provision` | Når arbeidstreet for rollen opprettes, i et hvilket som helst område, med eller uten miljø |
+| `create` | Én gang per miljø, og igjen etter en tilbakestilling |
+| `start` | Ved hver start |
+| `change` | Etter en synkronisering, når en endret bane samsvarer med `onChange` |
+| `manual` | På forespørsel: **Kjør**, `cc-env run <id>` eller `environment_run_task` |
+| `archive` | Like før arbeidstreet for rollen rives |
+
+`provision` og `archive` følger arbeidstreet, ikke miljøet:
+
+| | `provision` | `archive` |
+| --- | --- | --- |
+| Ved feil | Klargjøringen mislykkes og worktreet ødelegges | Registreres, blokkerer aldri sletting |
+| Standard tidsavbrudd | 5 minutter | 2 minutter |
+| Ser | `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_REPO_NAME` | Det samme |
+
+- De kan ikke bruke `{name}`, `{port.*}`, `{url.*}`, `{opt.*}` eller `enabledWhen`, og får ikke definisjonens `env`.
+- Bare én definisjon kan ha oppgavene `provision` og `archive` for et repository.
+- En oppgave kjøres for arbeidstreet til rollen i `cwd`.
+- En **Kjør test** setter `CC_SCRIPT_TEST=1`. Et nytt forsøk starter fra et rent arbeidstre.
+- De gjør at definisjonen [kjører på vertsmaskinen](#hvem-kan-lagre-en-definisjon), uansett plassering.
+
+En oppgave uten noe å gjøre i en oppstart viser **Inaktiv** og er ikke oppført blant stegene i den oppstarten.
+
+## Kommandoer
+
+| Form | Kjører |
+| --- | --- |
+| `["pnpm", "dev", "--port", "{port.web}"]` | argv, uten skall |
+| `{ "if": "<condition>", "args": [...] }` inne i en argv-liste | Disse argumentene bare når betingelsen holder |
+| `"pnpm install && pnpm dev"` eller `{ "shell": "…" }` | `bash -lc` |
+| `"script": ["line 1", "line 2"]` (i stedet for `command`) | `bash -lc`, én linje etter én |
+
+Plassholdere utvides bare i argv. En plassholder i skalltekst, eller i innebygd skriptekst (`sh -c`, `python -c`, `node -e` og lignende), avvises: les i stedet variabelen `CC_ENV_*`. En ukjent plassholder i en komponent som deltar, stopper oppstarten før noe kjører.
+
+En betingelse er `opt.seed`, `!opt.seed`, `repo.web`, `opt.mode == desktop` eller `opt.mode != desktop`. En manglende verdi er usann. I `cli`-verb er `interactive` sann mens verbet kjører i en terminal, og `service` og `follow` er verdiene `logs` mottar.
+
+## Plassholdere
+
+| Plassholder | Verdi |
+| --- | --- |
+| `{name}` | Miljøets navn |
+| `{id}` | Miljøets id |
+| `{branch}` | Grenen |
+| `{stateDir}` | Miljøets tilstandskatalog |
+| `{home}` | Hjemmekatalogen til serverbrukeren |
+| `{repo.<role>}` | Rollens arbeidstre, eller din arbeidskopi med `useSource` |
+| `{source.<role>}` | Rollens registrerte arbeidskopi |
+| `{port.<key>}` | En deklarert port |
+| `{port.<service>.<port>}` | En compose-tjenestes vertsport, for eksempel `{port.postgres.5432}` |
+| `{url.<role>}` | URL-en til et prosessendepunkt |
+| `{opt.<key>}` | Et startalternativ |
+
+## Variabler
+
+Hver kommando og hver terminal i området får:
+
+| Variabel | Verdi |
+| --- | --- |
+| `CC_ENV_NAME`, `CC_ENV_ID`, `CC_ENV_BRANCH`, `CC_ENV_STATE_DIR`, `CC_ENV_HOME` | Som plassholderne |
+| `CC_ENV_URL` | URL-en til det primære endepunktet |
+| `CC_ENV_PORT_<KEY>` | Hver port, for eksempel `CC_ENV_PORT_WEB` eller `CC_ENV_PORT_POSTGRES_5432` |
+| `CC_ENV_URL_<ROLE>` | Hver endepunkt-URL |
+| `CC_ENV_OPT_<KEY>` | Hvert alternativ |
+| `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>` | Hver rolles arbeidstre og arbeidskopi |
+| `CC_WORKSPACE_PATH`, `CC_ROOT_PATH` | Kommandoens eget arbeidstre og arbeidskopi |
+| `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_SPACE_REPOS` | Området. `CC_SPACE_REPOS` er JSON |
+| `CC_PR_NUMBER`, `CC_PR_REPO`, `CC_PR_HEAD_SHA`, `CC_PR_IS_FORK` | I PR-områder |
+| `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE` | Med en compose-komponent, slik at `docker compose exec` i en oppgave treffer riktig prosjekt |
+| `CC_ENV_INTERACTIVE=1` | Mens et verb kjører i en terminal |
+| `CC_ENV_TEST=1`, `CC_SCRIPT_TEST=1` | Under **Kjør test** |
+
+Nøkler skrives med store bokstaver, og alt annet enn bokstaver og siffer erstattes med `_`. I `env` kan du ikke sette `PATH`, `HOME`, et navn av typen `CC_*`, eller en variabel som endrer hvilken kode en prosess laster (`LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` og lignende). `NODE_OPTIONS` er tillatt når den bare setter `--max-old-space-size` eller `--max-semi-space-size`.
+
+## Porter og URL-er
+
+- Vertsporter kommer fra 42000 til 49999, i blokker på 32 per område, og er de samme så lenge miljøet lever.
+- HTTP-endepunkter får en URL på serverens ruter, som lytter på én loopback-port: `http://<endpoint>--<name>--<project>.localhost:<router port>`, for eksempel `http://web--fix-login--shop.localhost:7355`. I nettleseren (VM) når `https://web--fix-login--shop.localhost/` samme rute.
+- Hele etiketten holder seg innenfor 63 tegn; lange navn forkortes med en hash.
+- To endepunkter deler ingen overordnet domene, så én informasjonskapsel kan ikke spenne over begge.
+- Sandkassede agenter når portene sine direkte, og miljøets vertsnavn gjennom kjøringens proxy.
+
+## Rig-plassering
+
+`"placement": "rig"` kjører `compose`- og `task`-komponenter i en dedikert microVM. En definisjon med `process`-, `cli`- eller `app`-komponenter avvises. Compose-filen kjører uendret, uten host-Docker-socket og uten operatørlegitimasjon. Arbeidstreet monteres live.
+
+| Grense | Verdi |
+| --- | --- |
+| Arkitektur | arm64-gjester på Apple Silicon; bilder kun for amd64 kjører ikke |
+| Registre | Nettverkstilgang er begrenset til registrene stackens bilder trenger. Et bilde utenfor de kjente offentlige registrene avvises før VM-en starter; et privat repository på et offentlig register feiler ved henting |
+| Basisbilder | En Dockerfile som angir basisbildet sitt gjennom en variabel kan ikke planlegges |
+| Disk | 16 GiB for hvert bilde og volum, kan ikke justeres |
+| Minne, vCPU-er | 4096 MB, 4 |
+| Levetid | `policy.rigTtlHours`, 24 timer som standard |
+| Første oppstart | Henter alle bilder; en stoppet rig beholder disken sin |
+
+## Pull requests fra forker
+
+| `policy.forkPrs` | Effekt | Standard for |
+| --- | --- | --- |
+| `rig` | Compose-filen kjører i en VM uten spørsmål | Definisjoner med bare `compose`- og `task`-komponenter |
+| `approval` | Hver start krever en arbeidsområdeadministrator. En godkjenning gjelder for én hode-commit; en flyttet fork-hode stopper miljøet | Alle andre definisjoner |
+| `deny` | Avvist | Ingen |
+
+- `seedFiles` kopieres aldri for en fork. En compose-fil som binder en av dem, melder den manglende filen med navn.
+- `provision`- og `archive`-oppgaver hoppes over med mindre policyen er `rig`, og da kjører de i VM-en.
+- Ved vertsplassering avvises en forks compose-fil når den går utover containerne sine: `privileged`, vert- eller `container:`-navnerom, en bind av Docker-socket, `devices`, `volumes_from`, bind-monteringer, build-kontekster eller `env_file`-filer utenfor områdets arbeidstrær, `build.ssh`, hemmeligheter og konfigurasjoner fra en fil, eksterne volumer og nettverk, ekstra capabilities, `security_opt` annet enn `no-new-privileges`, ekstern `include`, og alle nøkler som ikke står på tillatelseslisten. På andre områder gir disse bare en advarsel.
+
+## Hvem kan lagre en definisjon
+
+En definisjon **kjører på verten** når den har vertsplassering, en kontroll som kjører en kommando, eller en `provision`- eller `archive`-oppgave.
+
+| Handling | Hvem |
+| --- | --- |
+| Lagre eller godkjenne en definisjon som kjører på verten, inkludert en ny versjon av en koblet fil | [Serverens eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier) |
+| Lagre eller godkjenne en definisjon som kjører helt i en rig | En arbeidsområdeadministrator |
+| Starte, stoppe, starte på nytt, tilbakestille eller slette et miljø, eller åpne dets prosessterminaler | Medlemmer med skrivetilgang til alle repoer området eksponerer |
+| Følge et miljø | Medlemmer med lesetilgang til området |
+
+En definisjon som kjører på verten, kjører bare etter at gjeldende serverens eier har lagret eller godkjent den. En som en tidligere eier lagret, venter på godkjenning.
+
+En koblet repo-fil leses bare fra standardgrenen. En nyere versjon viser **Oppdatering tilgjengelig** og endrer ingenting før den er godkjent.
+
+## Agenter
+
+En kjøring i et område med en kvalifisert definisjon får `cc-env` på `PATH`. Området hentes fra kjøringen.
+
+| Kommando | Verktøy | Gjør |
+| --- | --- | --- |
+| `cc-env status` | `environment_status` | Status, endepunkter og komponenter |
+| `cc-env up` | `environment_up` | Start |
+| `cc-env down` | `environment_down` | Stopp |
+| `cc-env reset` | `environment_reset` | Tilbakestill data |
+| `cc-env destroy` | `environment_destroy` | Slett |
+| `cc-env restart <process>` | `environment_restart` | Start en prosess eller tjeneste på nytt |
+| `cc-env logs <name>` | `environment_logs` | Les logger |
+| `cc-env exec <service> -- <cmd>` | `environment_exec` | Kjør en kommando i en tjeneste |
+| `cc-env run <task> -- <args>` | `environment_run_task` | Kjør en oppgave |
+| | `environment_launch_app` | Start en app |
+| | `environment_stop_app` | Stopp en app |
+
+Alle kommandoer unntatt `status` og `logs` deklarerer **Kjør kommandoer på verten** (`hostExecution`), som spør først som standard og avvises i skrivebeskyttede moduser. Up, down, reset, destroy og restart deklarerer også **Styre et isolert miljø (stasjon)** (`enclosureControl`). `cc-env` og `docker`-shimen er ikke tilgjengelig på Windows.
+
+### `docker`-shimen
+
+Med en compose-komponent når `docker compose` bare dette miljøets egne compose-prosjekt på verten, med disse underkommandoene og alternativene. Alt annet avsluttes med kode 5 og meldingen "not available in Control Center agent runs".
+
+| Underkommando | Alternativer |
+| --- | --- |
+| `ps` | `-a`, `--all`, `-q`, `--quiet`, `--services`, `--no-trunc`, `--format`, `--status` |
+| `logs` | `-n`, `--tail`, `-t`, `--timestamps`, `--no-color`, `--no-log-prefix`, `--since`, `--until` |
+| `exec` | `-T`, `--no-tty`, `--no-TTY` (alltid uten TTY) |
+| `port` | `--protocol`, `--index` |
+| `restart` | `-t`, `--timeout`, `--no-deps` |
+| `top` | ingen |
+
+Ingen flagg kan komme før underkommandoen, og hvert alternativ oppgis for seg.
+
+### Videresending til agent
+
+En `agentPassthrough`-blokk på en `cli`-komponent lar agenter kjøre verktøyet direkte. Hver kommando kjører på verten og har **Kjør kommandoer på verten**.
+
+```jsonc
+"agentPassthrough": {
+  "binary": "acme",
+  "allow": [
+    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
+    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
+    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
+      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] }
+  ]
+}
+```
+
+| Felt | Betydning |
+| --- | --- |
+| `binary` | Et rent kommandonavn |
+| `allow[].argv` | De ledende argumentene som skal matches. `a\|b` matcher begge |
+| `allow[].maps` | Operasjonen hvis policy gjelder (`status`, `up`, `logs` …) |
+| `allow[].positionalName` | Indeks for argumentet som tvinges til dette områdets miljønavn |
+| `allow[].nameFilter` | Filtrer JSON-utdata til dette miljøet |
+| `allow[].pathFlags` | Flagg hvis verdier må løses opp innenfor kjøringens arbeidstrær |
+| `allow[].denyFlags` | Flagg som avvises |
+
+En kommando som ikke matcher noen regel, avsluttes med kode 5.
+
+## Statuskontrakt
+
+En `cli`-komponent uten `statusMap` forventer `cc-env/1`. `status` skriver ett JSON-objekt til stdout:
+
+```json
+{
+  "state": "ready",
+  "detail": "migrations applied, HTTP 200",
+  "endpoints": [
+    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
+    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
+  ],
+  "services": ["server", "postgres"],
+  "needsRecreate": false,
+  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
+}
+```
+
+- `state` er `ready`, `starting`, `stopped`, `failed`, `missing` eller `degraded`. Meld `missing` med kode 0: en mislykket `status` regnes som `failed`.
+- Bare `state` er nødvendig. Ukjente felt ignoreres. Utdata som ikke kan tolkes, vises som degraded, med den rå teksten som detalj.
+- En URL må være loopback, `*.localhost` eller under `routing.domain`, ellers forkastes den.
+- `needsRecreate: true` viser **Opprett på nytt**, som forkaster data. Control Center handler aldri på dette alene.
+- `list` skriver ut en JSON-matrise med navn, eller med objekter som har et `name`.
+
+### Avslutningskoder
+
+Disse gjelder for alle verb og oppgaver.
+
+| Kode | Betydning |
+| --- | --- |
+| 0 | OK |
+| 3 | Et svar kreves i en terminal, for eksempel et `sudo`-passord. Et verb i `interactive` kjøres på nytt i en **Miljøoppsett**-terminalfane for personen som trykket **Start**, med `CC_ENV_INTERACTIVE=1`, og starten fortsetter når den avsluttes med kode 0 (terminalen gir opp etter 20 minutter). Ellers åpner **Kjør i terminal** en områdeterminal med verktøyets `command` skrevet inn, men ikke kjørt. Control Center kjører aldri `sudo` og svarer aldri på en forespørsel |
+| 4 | Innlogging kreves. Verktøyets `command` sier hvordan |
+| 5 | Noe det er avhengig av, er utilgjengelig, for eksempel en containerkjøretid som ikke kjører |
+| Annen | Feil |
+
+Kodene 3, 4 og 5 er ikke feil: miljøet viser **Handling kreves**, og neste start fortsetter der den avbrutte stoppet. En start gjort av en agent, eller en automatisk start, åpner aldri en terminal.
+
+### Fremdriftslinjer
+
+Fremdrift går til stderr som linjedelt JSON:
+
+```json
+{"type":"step","id":"images","label":"Pull images","state":"running"}
+{"type":"log","stream":"stdout","line":"postgres Pulled"}
+{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
+{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
+{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
+```
+
+| Type | Effekt |
+| --- | --- |
+| `step` | Vises under komponentens rad. `state` er `pending`, `running` (standard), `done` eller `failed`. Et steg med samme `id` (en streng eller et tall, eller samme `label` uten id) erstatter det tidligere; uten id-er avslutter hvert nytt steg det forrige. Når kommandoen avsluttes, avsluttes et kjørende steg slik kommandoen gjorde |
+| `log` | Én linje med vanlig utdata |
+| `note` | Havner i kjøringens utdata. `"level": "warn"` blir også stående på miljøet som en advarsel |
+| `error` | Som siste linje, en strukturert feil med `command` tilbudt for kopiering og de siste 12 linjene med utdata. Uten en vises de siste 20 stderr-linjene |
+
+Alt som ikke er JSON, er vanlig loggutdata.
+
+## Eksempler
+
+### Compose-app
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Shop",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "naming": { "project": "shop" },
+  "seedFiles": [".env"],
+  "components": [
+    { "kind": "compose", "id": "stack",
+      "services": ["postgres", "web"],
+      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
+    { "kind": "task", "id": "migrate", "when": ["create", "change"],
+      "onChange": ["db/migrations/**"],
+      "command": "docker compose exec -T web bin/migrate" },
+    { "kind": "task", "id": "test", "when": ["manual"],
+      "command": "docker compose exec -T web bin/test" }
+  ]
+}
+```
+
+### Egendefinert CLI
+
+Et oppdiktet `acme`-verktøy som eier containerne, domenene og TLS-en sine. Control Center oppgir `{name}` og lærer alt annet fra `status`.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Acme",
+  "repos": {
+    "server": { "repoId": "<server>", "anchor": true, "required": true },
+    "web": { "repoId": "<web>", "anchor": true }
+  },
+  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
+               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
+  "components": [
+    { "kind": "cli", "id": "acme",
+      "verbs": {
+        "create":  ["acme", "env", "create", "{name}",
+                    { "if": "!interactive", "args": ["--json"] },
+                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
+        "start":   ["acme", "env", "start", "{name}"],
+        "stop":    ["acme", "env", "stop", "{name}"],
+        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
+        "reset":   ["acme", "env", "reset-db", "{name}"],
+        "status":  ["acme", "env", "status", "{name}", "--json"],
+        "list":    ["acme", "env", "ls", "--json"],
+        "logs":    ["acme", "env", "logs", "{name}",
+                    { "if": "service", "args": ["{service}"] },
+                    "--tail", "{tail}",
+                    { "if": "follow", "args": ["--follow"] }],
+        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
+      },
+      "interactive": ["create"],
+      "keepsDataOnStop": false,
+      "statusMap": {
+        "state": [
+          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
+          { "when": { "none": "/status/containers", "where": { "state": "running" } },
+            "state": "stopped" },
+          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
+          { "state": "starting" }
+        ],
+        "detail": "phase: {/status/phase}",
+        "warnings": [
+          { "when": { "path": "/status/dnsWorking", "equals": false },
+            "message": "Not resolvable on this host" }
+        ],
+        "endpoints": [
+          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
+          { "role": "db", "hostPort": "/ports/db" }
+        ],
+        "services": "/status/containers/*/service",
+        "list": "/*/slug",
+        "missingErrorCodes": ["env.not-found"]
+      } }
+  ]
+}
+```
+
+### pnpm-monorepo
+
+Prosesser og oppgaver, ingen containere. Web-appen finner API-et gjennom `{url.api}`.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Monorepo",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "naming": { "project": "mono" },
+  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
+  "components": [
+    { "kind": "task", "id": "install", "when": ["provision", "change"],
+      "onChange": ["pnpm-lock.yaml"],
+      "command": ["pnpm", "install", "--frozen-lockfile"] },
+    { "kind": "process", "id": "api", "label": "API", "port": "api",
+      "cwd": { "path": "apps/api" },
+      "command": ["pnpm", "dev"],
+      "endpoint": { "role": "api" },
+      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
+      "restartOn": ["pnpm-lock.yaml"] },
+    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
+      "cwd": { "path": "apps/api" },
+      "command": ["pnpm", "db:seed"] },
+    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
+      "cwd": { "path": "apps/web" },
+      "env": { "API_URL": "{url.api}" },
+      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
+      "endpoint": { "role": "web", "primary": true },
+      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
+    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
+  ]
+}
+```
+
+### Skrivebordsappen
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Studio",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "components": [
+    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
+    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
+      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
+      "isolate": "home" }
+  ]
+}
+```
+
+### Bare oppgaver i arbeidstre
+
+Et repo uten stack trenger ingen ankerrolle.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Web",
+  "repos": { "app": { "repoId": "<id>" } },
+  "components": [
+    { "kind": "task", "id": "setup", "when": ["provision"],
+      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
+  ]
+}
+```
+
+## Se også
+
+- [Sett opp miljøer](/nb-NO/handbok/slik-gjor-du/miljoer/)
+- [Referanse for stasjoner](/nb-NO/handbok/referanse/stasjoner/)
+- [Autorisering](/nb-NO/handbok/konsepter/autorisasjon/)
+- [Konfigurer tillatelsesregler](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/)

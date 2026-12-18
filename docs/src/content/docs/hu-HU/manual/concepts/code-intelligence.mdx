@@ -2,7 +2,7 @@
 title: Kódintelligencia
 description: Miért van szüksége egy ügynöknek a fordítóra, egy strukturális illesztőre és egy hibakeresőre – és mit válaszol meg mindegyik, amit a többiek nem.
 slug: hu-HU/kezikonyv/fogalmak/kodintelligencia
-sourceHash: 36b332ff84e0bd8f70d0fe6e8cc1faad3ffca2ed
+sourceHash: bd5832dbc5150e064bd3bda41e4001af913f0d2c
 ---
 
 A Control Center négy módot ad egy ügynöknek arra, hogy a kódot az elolvasásán túl is megértse. Ezek valóban különböző kérdésekre adnak választ, és azért van belőlük négy az egy helyett, mert egyetlen mechanizmus sem válaszolja meg mindet.
@@ -22,17 +22,9 @@ Nyelvi szerver nélkül egy ügynök a teszt futtatásakor szerez tudomást a hi
 
 Tehát a haszon valójában nem az `lsp` eszköz. Hanem az, hogy a `write`, az `edit` és az `apply_patch` be van csomagolva: minden írás után a fájl átmegy a nyelvi szerveren, és az **újonnan bevezetett** diagnosztikák bekerülnek az eszköz eredményébe. Az ügynök abban a pillanatban megtudja, hogy eltörte a buildet, amikor eltörte – akár gondolt rá, hogy megkérdezze, akár nem.
 
-### Csak az új diagnosztikák
+Csak az új diagnosztikákat jelentjük. Ha megismételjük, amit az ügynöknek már elmondtunk, az eredmény zajjal telik meg, amelyet az ügynök megtanul átfutni, és az egyetlen új hiba is elvész vele együtt. Egy diagnosztika, amely csak néhány sorral lejjebb került, nem új.
 
-Hogy megismételjük, amit az ügynöknek már elmondtunk, rosszabb, mint a csend: megtölti az eredményt zajjal, amelyet az ügynök megtanul átfutni, és az az egyetlen új hiba is vele megy. Egy futásonkénti nyilvántartás követi, mi került már jelentésre, súlyosság, kód és üzenet szerint – **nem** pozíció szerint –, így az a diagnosztika, amely csak négy sorral lejjebb került, nem jelenik meg újként.
-
-### Lusta, és őszinte a távollétéről
-
-Induláskor egyetlen szerver sem indul el. Az első olyan kérésre indul el, amelynek szüksége van rá – ez szinte mindig az első szerkesztés egy olyan fájlban, amelyre igényt tart –, a tétleneket pedig elsöpri. Egy hoszt, amely soha nem nyúl a Dart-hoz, soha nem indít elemzőt.
-
-A felderítés egy **metszet**: a checkoutban lennie kell egy gyökérjelölőnek, *és* a binárisnak fel kell oldódnia. A jelölő önmagában azt mondja, hogy „ez a projekt Python”, és semmit arról, hogy telepítve van-e a szerver; a feloldható bináris önmagában azt mondja, hogy a hoszton van eszközkészlet, és semmit erről a checkoutról. Csak a kettő együtt jelenti azt, hogy egy lekérdezés sikerülhet, és egy felkínált, de mindig elbukó eszköz rosszabb annál, amelyik nincs is meg.
-
-A repó befolyását szándékosan kicsire tartjuk. A szervereket egy beépített táblázat adja, nem a checkoutban lévő fájl, és a projekten belüli binárist (`node_modules/.bin`) csak akkor használjuk, ha a futtatás homokozóban fut. A nyelvi szerver a szerver gépén futó program, ezért a repó nem nevezhet meg egyet sem.
+A nyelvi szerver az első olyan kérésre indul el, amelyhez szükség van rá, általában az első szerkesztésre az általa kezelt fájlon, és csak akkor, ha a munkamásolatban megvan a projekt jelölőfájlja, a szerver bináris pedig telepítve van a gépen. A tétlen szervereket leállítjuk. A szerverek egy beépített listáról jönnek, soha nem a munkamásolat egyik fájljából, a projekten belüli bináris (`node_modules/.bin`) pedig csak akkor használatos, ha a futtatás sandboxban van: egy tároló nem nevezhet meg olyan programot, amely a szerver gépén fut.
 
 ## Miért strukturális keresés, ha van grep
 
@@ -48,15 +40,7 @@ if ($X != null) $X.dispose()
 
 egy olyan őrfeltételre illeszkedik, amely azt szabadítja fel, amit vizsgált, és nem illeszkedik arra, amely valami mást szabadít fel. Ez olyan hibaosztály, amelyet szövegesen egyáltalán nem lehet kifejezni.
 
-### A már behúzott tree-sitteren fut
-
-Nincs második motor. A `cc_natives` már betölti a tree-sittert és annak nyelvtanait a kódgráfhoz, egy lefordított lekérdezés-gyorsítótárral és egy nyelvtáblával. Az illesztő tiszta Dart, olyan fákon, amelyeket amúgy is feldolgoztunk volna. Egy második strukturális motor egy második parsert, egy második nyelvtanegyüttest jelentene, amelyet minden platformon fel kell építeni és elő kell készíteni, valamint két választ arra a kérdésre, hogy „mi számít híváskifejezésnek”.
-
-### Egy töredéknek hely kell, ahol élhet
-
-Egy nyelvtan csak azt határozza meg, mi egy teljes *fájl*. A Dart felső szintjén csupaszon feldolgozva a `dispose(x)` egy teljesen érvényes **függvényszignatúra** – egy `dispose` nevű deklaráció, amely egy `x` paramétert vesz fel –, és sehol nincs hiba, amely elárulná. Az erre a feldolgozásra épülő illesztő deklarációkat keres, nem talál hívásokat, és azt jelenti: „nincs találat” egy olyan mintára, amelyet soha nem úgy olvastak, ahogy kinéz.
-
-Ezért a minta egy vázakból álló létrán próbálódik ki – utasítás, kifejezés, osztálytag, felső szint –, és az első, amely elfogadja, nyer. Egy töredéket, amelyet egyetlen környezet sem fogad el, feldolgozhatatlanként jelentenek, ahelyett hogy keresnénk, és csendben nem találnánk meg.
+Egy olyan töredéket, mint a `dispose(x)`, többféleképpen lehet olvasni, ezért a mintát kipróbáljuk utasításként, kifejezésként, osztálytagként és felső szintű deklarációként, és az első értelmezés, amely elemezhető, nyer. Az a töredék, amelyet egyik értelmezés sem tud elemezni, feldolgozhatatlanként jelentődik, ahelyett hogy keresnénk, és csendben nem találnánk meg.
 
 ## Miért készít elő az átírás a kiírás helyett
 
@@ -72,15 +56,7 @@ A print utasításos ciklus: hozzáadunk egy printet, újrafuttatjuk az egészet
 
 Egy megállított veremkeret egyszerre megválaszol minden kérdést arról a pillanatról – minden lokális változót, minden hívót, és egy kifejezést a keret saját hatókörében kiértékelve. Egy beragadt folyamat vagy egy tíz futásból egyszer előforduló hiba esetén ez egy délután és egy perc közötti különbség.
 
-### Elkerítve, akár egy karám, és ugyanazért az okért
-
-Egy hibakereső adapter birtokol egy **megállított folyamatot**, amely mindent fog, amit az a folyamat fog – egy portot, egy zárat, egy adatbázis-kapcsolatot. Az a munkamenet, amelyet senki sem vezet, szivárgás, amely túléli az őt indító kört. Ezért van egy kemény TTL, beszélgetésenként pontosan egy munkamenet, és egy második `launch` visszautasításra kerül ahelyett, hogy csendben lecserélné az elsőt: az az ügynök, amely úgy indít másodikat, hogy nem fejezte be az elsőt, szinte biztosan elveszítette az elsőt.
-
-### Egy szállítás, két protokoll
-
-A Debug Adapter Protocol a Language Server Protocol `Content-Length` keretezését használja, és semmit sem felette – más korrelációs kulcsok, más hibaalak, és egy harmadik üzenettípus (események), amelynek nincs LSP-megfelelője. A keretezés egy helyen él; a protokollok külön ülnek rajta.
-
-A keretezés kétszeri megírása két választ jelentene arra, hogy „egy üzenet két darabon ível át”, „egy darab három üzenetet tartalmaz” és „a szerver egy bannert írt a stdoutra az első kerete előtt” – és csak az egyik kapná meg a javítást.
+Egy hibakeresési munkamenet egy leállított folyamatot és mindazt tartja, amit birtokol: egy portot, egy zárat, egy adatbázis-kapcsolatot. Egy munkamenetet senki nem vezérel, így túlélné azt a kört, amely elindította, ezért mindegyik legfeljebb 30 perc után véget ér.
 
 ## Kapcsolódó
 

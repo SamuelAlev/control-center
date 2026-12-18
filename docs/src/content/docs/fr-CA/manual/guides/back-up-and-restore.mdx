@@ -2,205 +2,87 @@
 title: Sauvegarder et restaurer
 description: Prenez un instantané de l’installation, déplacez un espace de travail entre machines, restaurez un seul espace de travail ou tous, et conservez des copies ailleurs.
 slug: fr-CA/manuel/guides/sauvegarder-et-restaurer
-sourceHash: 160f1a42f37ed2d333a54383ae79c30253943206
+sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
 ---
 
-Ce guide couvre les cinq choses que les gens font réellement avec les sauvegardes : en
-prendre une, en récupérer une copie, déplacer un espace de travail, en remettre une en
-place et conserver des copies hors de la machine. Pour la forme exacte de chaque artefact
-et de chaque opération, consultez la
-[référence sur la sauvegarde](/fr-CA/manuel/reference/sauvegarde/).
-
-Tout ce qui suit se trouve dans **Paramètres → Serveur → Maintenance**, dans la partie **Sauvegarde et restauration**.
+Tout ce qui suit se trouve à **Paramètres → Serveur → Maintenance**, sous **Sauvegarde et restauration**. Le contenu de chaque artefact, chaque limite et chaque refus sont décrits dans la [référence des sauvegardes](/fr-CA/manuel/reference/sauvegarde/).
 
 ## Prérequis
 
-- Un **client complet** — l’application de bureau ou l’application Web. Un téléphone associé ne peut déclencher aucune de ces opérations, par conception.
-- Pour créer, lister, télécharger ou supprimer un **instantané de l’installation** : le **propriétaire** de l’installation.
-- Pour les opérations par espace de travail : **admin** de cet espace de travail pour l’exporter ou pour lister et télécharger ses sauvegardes planifiées, **propriétaire** pour le supprimer ou pour supprimer une de ses sauvegardes.
-- Pour **restaurer** un espace de travail, à partir d’un fichier téléversé, d’une sauvegarde planifiée ou d’un instantané : le [propriétaire du serveur](/fr-CA/manuel/concepts/autorisation/#le-propriétaire-du-serveur), qui doit aussi être propriétaire de cet espace de travail. Une restauration amène le serveur à adopter un fichier de base de données comme le sien; c’est donc à la discrétion du propriétaire du serveur. Tous les autres voient « Seul le propriétaire du serveur peut restaurer les sauvegardes. Vous pouvez tout de même les télécharger. » à la place des actions de restauration.
-- Pour les téléchargements et les téléversements : un client complet associé, sur une connexion directe ou par le relais intermédié. Les deux chemins transportent les octets du fichier par le même tunnel de ressources authentifié et chiffré de bout en bout ; le relais ne peut pas les lire.
+- L’application de bureau ou l’application web. Un téléphone associé ne peut faire aucune de ces opérations.
+- Instantanés de l’installation : le [propriétaire du serveur](/fr-CA/manuel/concepts/autorisation/#le-propriétaire-du-serveur).
+- Exporter un espace de travail et lister ou télécharger ses sauvegardes planifiées : **administrateur** de cet espace de travail. Supprimer l’une de ses sauvegardes : **propriétaire**.
+- Restaurer un espace de travail, quelle qu’en soit la source : le propriétaire du serveur, qui doit aussi posséder cet espace de travail.
 
-:::caution[Les instantanés de l’installation sont manuels]
-**Sauvegarder maintenant** ne crée un instantané complet de l’installation que sur
-demande. Le pipeline intégré **Workspace backup** peut plutôt effectuer une sauvegarde de
-la base de données d’un espace de travail une fois par semaine, puis supprimer les
-sauvegardes de cet espace de travail de plus de 30 jours. Il ne copie pas `global.db`, les
-autres espaces de travail ni les fichiers à côté de la base de données. Conservez les
-copies hors machine séparément.
-::::
-
-::::caution[Les sauvegardes ne sont pas chiffrées au repos]
-Le transfert chiffré se termine à votre client et à `cc_server`. Les répertoires
-d’instantanés, les exports d’espaces de travail, les fichiers téléchargés et les bases de
-données du serveur ne sont pas chiffrés au repos par Control Center. Protégez l’hôte du
-serveur, vos téléchargements et les copies hors machine au moyen de votre propre
-chiffrement de stockage et de vos contrôles d’accès.
-::::
-
-## Ce que couvre une sauvegarde
-
-Les deux artefacts sont **des bases de données uniquement** :
-
-- Un **instantané de l’installation** est un répertoire horodaté : `manifest.json`, `global.db` et un `<workspaceId>/workspace.db` par espace de travail.
-- Une **exportation d’espace de travail** est ce seul fichier `workspace.db`.
-
-La base de données d’un espace de travail représente tout l’espace de travail : ses conversations, ses journaux d’exécution, ses liens de dépôts, ses définitions d’environnement et ses membres. Elle ne contient aucun secret : les jetons de webhook des pipelines, les secrets de webhook de synchronisation des tickets, les connexions aux fournisseurs, les clés d’appareil et les secrets d’utilisateur se trouvent dans la base de données globale et dans le magasin de secrets du serveur. Elle reste pourtant tout ce que l’espace de travail a dit et fait ; conservez donc une sauvegarde ou une exportation téléchargée aussi privée que l’espace de travail lui-même. L’index de code est un fichier distinct, à côté de la base de données : `code_index.db`. Aucune sauvegarde ne le contient ; le serveur le reconstruit.
-
-Ni l’un ni l’autre ne transporte le reste du répertoire de données : `secrets.json` (clés
-d’association, identifiants de fournisseurs, secrets de webhook, SSO), le dossier `blobs/` d’un espace de
-travail (images collées dans les messages), `skills/`, `agents/`,
-`chat_credentials/`, l’audio des réunions enregistrées ou les images de rig. Une partie de
-tout cela est jetable et une autre ne l’est pas — le
-[tableau complet se trouve dans la référence](/fr-CA/manuel/reference/sauvegarde/#ce-quune-sauvegarde-ne-contient-pas),
-et c’est à cela que sert la [section sur les copies hors machine](#copier-les-sauvegardes-hors-de-la-machine).
+:::caution[Les sauvegardes ne contiennent que les bases de données, sans chiffrement]
+Une sauvegarde ne contient ni `secrets.json` (clés d’appairage, connexions aux fournisseurs, secrets des webhooks, paramètres SSO), ni aucun des fichiers à côté des bases de données, comme les images collées. Rien n’est chiffré au repos. Conservez les copies téléchargées avec le même niveau de confidentialité que l’espace de travail, et voir [Copier les sauvegardes hors de la machine](#copier-les-sauvegardes-hors-de-la-machine) pour le reste.
+:::
 
 ## Créer un instantané de toute l’installation
 
-1. Ouvrez **Paramètres → Serveur → Maintenance**, dans la partie **Sauvegarde et restauration**.
-2. Sous **Instantanés de l’installation**, appuyez sur **Sauvegarder maintenant**.
-3. La notification indique le répertoire qui a été écrit, sur l’hôte du serveur. Le nouvel instantané apparaît au sommet de la liste.
+1. Sous **Instantanés de l’installation**, appuyez sur **Sauvegarder maintenant**.
+2. La notification indique le répertoire écrit sur l’hôte du serveur, et l’instantané apparaît en haut de la liste.
 
-Le serveur continue de fonctionner pendant toute l’opération. Chaque fichier est écrit
-avec `VACUUM INTO`, ce qui garantit la cohérence par rapport à une base de données active :
-aucune fenêtre de maintenance n’est nécessaire et il n’est pas utile d’arrêter les agents.
+Le serveur continue de fonctionner ; il n’est pas nécessaire d’arrêter les agents. Les instantanés ne sont pris que lorsque vous le demandez. Un instantané affiché **Non vérifié** n’a jamais été achevé, est antérieur aux sommes de contrôle, ou a laissé de côté un espace de travail (sa ligne indique alors **_n_ espaces de travail non capturés**). Ses fichiers d’espace de travail peuvent tout de même être restaurés un à la fois.
 
-Chaque ligne de la liste indique l’horodatage, la taille sur le disque, le nombre d’espaces de travail capturés et si l’instantané est **Complet** ou **Non vérifié**. Chaque copie est vérifiée après son écriture, et le manifeste consigne sa taille et sa somme de contrôle. Non vérifié signifie que le serveur ne peut pas garantir l’instantané : son manifeste est absent ou illisible, ou un fichier qu’il nomme est absent ou a changé de taille. Il s’agit d’une sauvegarde interrompue par un plantage ou un disque plein, ou d’une sauvegarde prise avant que les instantanés ne consignent des sommes de contrôle. Ces instantanés restent listés volontairement : un instantané que vous ne voyez pas est un instantané que vous croyez avoir. Un instantané non vérifié ne peut pas restaurer une installation complète, mais les fichiers d’espace de travail qu’il contient peuvent tout de même être restaurés un à la fois.
+## Planifier les sauvegardes des espaces de travail
 
-Une ligne peut aussi indiquer **_n_ espaces de travail non capturés**. Il s’agit d’un
-espace de travail enregistré, mais dans lequel rien n’a jamais été écrit (aucun fichier
-n’existe encore), ou dont la base de données est endommagée (une copie endommagée n’est jamais prise), ou dont la copie a échoué — vérifiez le journal du serveur.
-
-Un instantané ou une sauvegarde planifiée marqué **Dernière copie valide** contient la copie valide la plus récente d’un espace de travail dont la base de données a depuis été endommagée. Le nettoyage planifié le laisse intact, et sa suppression exige une confirmation, jusqu’à ce que cet espace de travail soit restauré.
-
-## Planifier les sauvegardes d’espaces de travail et leur conservation
-
-Ouvrez **Paramètres → Espace de travail → Modèles de pipeline** pour l’espace de travail et
-trouvez **Workspace backup**. Sa planification activée s’exécute chaque dimanche à
-03:00 UTC : **Back up workspace**, suivi de **Delete backups older than** (30 jours
-par défaut). Le second nœud ne s’exécute qu’après la réussite de la sauvegarde. Vous
-pouvez modifier le nombre de jours de conservation sur le nœud ou désactiver la
-planification. Si le serveur est hors ligne à l’heure prévue, la planification
-rattrape son retard une seule fois à son retour, plutôt que de rejouer chaque
-semaine manquée.
-
-Les sauvegardes d’espaces de travail résident sur le serveur sous
-`backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`. Le nœud de
-conservation ne supprime que les anciennes sauvegardes de cet espace de travail ; il
-ne supprime jamais les instantanés de l’installation ni les sauvegardes des autres
-espaces de travail. Ces fichiers ne contiennent que des bases de données. Pour une
-conservation hors machine, téléchargez-les ou copiez-les indépendamment.
+Ouvrez **Paramètres → Espace de travail → Pipelines** et trouvez **Workspace backup**. Elle s’exécute chaque dimanche à 03:00 UTC : **Back up workspace**, puis **Delete backups older than** (30 jours par défaut). Modifiez la durée de conservation sur ce nœud ou désactivez la planification. Une exécution manquée est rattrapée une seule fois lorsque le serveur redémarre.
 
 ## Trouver et restaurer une sauvegarde planifiée
 
-**Sauvegardes planifiées** se trouve entre **Instantanés de l’installation** et
-**Données des espaces de travail**, avec une ligne par espace de travail : quand sa
-dernière sauvegarde a été effectuée, combien il en a conservé et l’espace qu’elles
-occupent. Un espace de travail dont le pipeline n’a encore rien produit affiche
-**Aucune sauvegarde pour l'instant**. Un espace de travail dont vous n’êtes pas admin
-l’indique sur sa ligne au lieu de lister ses sauvegardes.
+**Sauvegardes planifiées** affiche une ligne par espace de travail. Développez-la pour voir chaque sauvegarde, de la plus récente à la plus ancienne, avec **Restaurer**, **Télécharger**, **Copier le chemin** et **Supprimer**. La suppression vous demande de saisir le nom de l’espace de travail.
 
-Développez une ligne pour voir chaque sauvegarde, de la plus récente à la plus ancienne :
-
-- **Restaurer** remplace la base de données actuelle de l’espace de travail par cette sauvegarde. La base de données qu’elle remplace est conservée dans cette liste, sous un nom se terminant par `-pre-restore`, afin que vous puissiez revenir en arrière. Exige le propriétaire du serveur, qui doit aussi être propriétaire de l’espace de travail.
-- **Télécharger** enregistre le fichier sur la machine que vous utilisez. La sauvegarde reste sur le serveur.
-- **Copier le chemin** copie son emplacement sur le serveur.
-- **Supprimer** retire définitivement cette sauvegarde, une fois que vous avez saisi le nom de l’espace de travail. Exige **propriétaire**.
-
-### Sauvegardes d’un espace de travail supprimé
-
-Supprimer un espace de travail laisse ses sauvegardes planifiées sur le serveur et, comme
-son horaire s’arrête avec lui, la conservation s’arrête aussi : elles restent jusqu’à ce
-que quelqu’un les retire. Le **propriétaire** de l’installation les voit dans la même
-liste, marquées **Espace de travail supprimé**, et peut les y télécharger ou les
-supprimer. Personne d’autre ne voit ces lignes.
-
-Elles n’ont pas de **Restaurer**, car il n’y a aucun espace de travail dans lequel
-restaurer. Pour en récupérer une, téléchargez-la, créez un espace de travail (seul le propriétaire du serveur peut le faire) et téléversez
-le fichier comme décrit dans
-[Déplacer un espace de travail vers une autre installation](#déplacer-un-espace-de-travail-vers-une-autre-installation).
+Les sauvegardes d’un espace de travail supprimé restent jusqu’à ce que le propriétaire du serveur les supprime ; elles sont marquées **Espace de travail supprimé** et ne proposent pas **Restaurer**. Pour en récupérer une, téléchargez-la, créez un espace de travail et téléversez le fichier comme dans [Déplacer un espace de travail vers une autre installation](#déplacer-un-espace-de-travail-vers-une-autre-installation).
 
 ## Supprimer un instantané de l’installation
 
-Sous **Instantanés de l’installation**, dépliez l’instantané, même s’il est non vérifié,
-et utilisez **Supprimer l’instantané** dans la section de danger. Confirmez son nom. Le
-répertoire de l’instantané est entièrement et définitivement supprimé du serveur ;
-téléchargez-le d’abord si vous en voulez une copie. Un pipeline de sauvegarde
-d’espace de travail ne supprime jamais ces instantanés.
+Développez l’instantané sous **Instantanés de l’installation** et utilisez **Supprimer l'instantané**. Le répertoire complet est supprimé du serveur ; téléchargez-le d’abord si vous avez besoin d’une copie. Un instantané marqué **Dernière copie valide** contient la seule copie valide d’un espace de travail endommagé, et sa suppression vous demande de confirmer.
 
 ## Récupérer une copie sur votre propre machine
 
-Les chemins affichés dans la page se trouvent sur la machine qui exécute `cc_server`.
-Lorsque ce n’est pas la machine devant laquelle vous êtes assis, utilisez les boutons
-**Télécharger** :
+Les chemins de cette page se trouvent sur la machine qui exécute `cc_server`. Pour transférer un fichier sur la machine que vous utilisez, cliquez sur **Télécharger** :
 
-- À côté de chaque **espace de travail**, sous **Données des espaces de travail** → **Télécharger**, pour un seul fichier `.db`.
-- À côté de chaque **instantané**, sous **Instantanés de l’installation** → **Télécharger**, pour l’instantané complet sous forme de `.zip`.
-- À côté de chaque sauvegarde, sous **Sauvegardes planifiées** → **Télécharger**, pour le fichier `.db` de cette sauvegarde.
+- À côté d’un espace de travail, sous **Données des espaces de travail**, pour un seul fichier `.db`,
+- À côté d’un instantané, sous **Instantanés de l’installation**, pour un fichier `.zip` de l’instantané,
+- À côté d’une sauvegarde planifiée, pour son fichier `.db`.
 
-Sur ordinateur, vous choisissez l’emplacement du fichier et la notification l’indique ;
-sur le Web, il aboutit dans les téléchargements du navigateur. Dans les deux cas, les trois
-indiquent la progression en octets, car ces charges utiles atteignent des gigaoctets.
-
-Les téléchargements d’espace de travail et d’instantané produisent une copie fraîche au
-moment où vous appuyez sur le bouton, la diffusent en continu, puis suppriment la copie du
-serveur — un téléchargement ne consiste pas à « récupérer le fichier créé plus tôt par le
-bouton d’exportation ». Une sauvegarde planifiée fait exception : vous obtenez le fichier
-stocké, et il reste sur le serveur.
-
-Décompresser une archive d’instantané reproduit exactement la disposition de
-l’instantané, et c’est ce qui fait d’une restauration une simple copie en retour.
+Sur ordinateur, vous choisissez l’emplacement où le fichier est enregistré ; sur le Web, il est placé dans les téléchargements du navigateur.
 
 ## Déplacer un espace de travail vers une autre installation
-
-Un espace de travail correspond à un fichier de base de données, donc le transférer est
-une opération sur fichier.
 
 1. Sur le serveur **source**, **Paramètres → Serveur → Maintenance → Données des espaces de travail**, dépliez l’espace de travail et appuyez sur **Télécharger**.
 2. Sur le serveur de **destination**, créez (ou choisissez) l’espace de travail qui le recevra.
 3. Dépliez cet espace de travail, puis, sous **Restaurer depuis cet appareil**, appuyez sur **Choisir un fichier et l’envoyer**. Choisissez le fichier `.db` que vous avez téléchargé.
 
-L’étape 3 est une restauration : elle exige le propriétaire du serveur de destination, qui doit aussi être propriétaire de cet espace de travail.
-
-Si les deux serveurs sont la même machine que celle devant laquelle vous êtes assis, **Enregistrer sur le serveur** sur la source, puis le chemin du fichier dans **Fichier de base de données d'espace de travail** et **Importer** sur la destination, produisent le même résultat sans aller-retour; ce chemin est résolu sur l’hôte du serveur.
+Si le serveur est la machine devant laquelle vous êtes assis, **Enregistrer sur le serveur** sur la source, puis **Importer** avec le chemin du fichier dans **Fichier de base de données d'espace de travail** sur la destination, produisent le même résultat sans aller-retour.
 
 :::caution[L’importation remplace tout]
 L’importation remplace tout ce que contient actuellement l’espace de travail cible. La base de données qu’elle remplace est conservée sous **Sauvegardes planifiées**, avec un nom se terminant par `-pre-restore` ; restaurez celle-ci pour revenir en arrière.
 :::
 
-Un fichier provenant d’un autre espace de travail ou d’une **autre installation** est accepté : c’est ainsi qu’on duplique un espace de travail, qu’on le restaure sous un nouvel identifiant ou qu’on le confie à quelqu’un d’autre. Les identifiants d’utilisateur d’une autre installation ne se résolvent pas sur celle-ci — les données propres à l’espace de travail sont intactes, mais vérifiez de nouveau l’adhésion après son adoption.
+Après l’importation :
 
-Un fichier restauré ne peut rien accorder à lui seul sur ce serveur. Les permissions qu’il portait au-delà de l’appartenance ordinaire sont retirées et listées sous **Mis en attente lors de la restauration**, en haut de la page : règles d’action qui permettent aux agents d’agir sans approbation ou après une approbation, chemins qu’un bac à sable peut exécuter, accès aux dépôts au-delà de la lecture, rôles au-delà de membre et invitations ouvertes à ces rôles. **Accepter** l’accorde à nouveau ; **Rejeter** la supprime. Les approbations d’exécution d’une définition d’environnement sur l’hôte sont effacées : approuvez donc de nouveau ces définitions. Celui qui restaure conserve ou obtient le rôle de propriétaire.
-
-Les jetons des robots de clavardage, les connexions aux fournisseurs et les secrets de webhook se trouvent hors de la base de données ; l’installation qui la reçoit reconnecte donc les siens. Les déclencheurs de webhook et les webhooks de synchronisation des tickets arrivent sans leurs secrets et ne reçoivent rien sur un autre serveur tant que vous ne les avez pas enregistrés de nouveau là-bas, ce qui attribue à chaque déclencheur une nouvelle URL.
+- Vérifiez **Mis en attente lors de la restauration** en haut de la page. Un fichier restauré ne peut, à lui seul, rien accorder sur ce serveur : **Accepter** rétablit une autorisation mise en attente, **Ignorer** la supprime.
+- Approuvez à nouveau les définitions d’environnement qui s’exécutent sur l’hôte.
+- Vérifiez à nouveau l’appartenance : les identifiants d’utilisateur provenant d’une autre installation ne sont pas résolus ici.
+- Reconnectez les robots de clavardage et les fournisseurs, puis enregistrez à nouveau chaque déclencheur de webhook et chaque connexion de synchronisation des billets. Chacun reçoit une nouvelle URL à donner à l’expéditeur.
 
 ## Restaurer un espace de travail à partir d’un instantané
-
-Vous devez être le propriétaire du serveur et le propriétaire de l’espace de travail.
 
 1. Sous **Instantanés de l’installation**, dépliez l’instantané voulu.
 2. Repérez la ligne de l’espace de travail et appuyez sur **Restaurer**.
 3. Confirmez. Tout ce que cet espace de travail a fait depuis la création de l’instantané est perdu.
 
-Il s’agit de la même opération qu’une importation, dirigée vers la copie du fichier de
-cet espace de travail contenue dans l’instantané — délibérément, pour qu’aucun second
-mécanisme ne puisse traiter le même fichier différemment. La copie est d’abord vérifiée par rapport à la somme de contrôle enregistrée par l’instantané.
-
-Une ligne peut indiquer **N’existe plus sur ce serveur**, avec **Restaurer** désactivé :
-l’instantané contient un espace de travail que cette installation n’a plus. Récupérez-le
-manuellement — créez un espace de travail (seul le propriétaire du serveur peut le faire), puis, sous **Données des espaces de travail**, saisissez `<snapshot path>/<old workspace id>/workspace.db` dans son champ **Fichier de base de données d'espace de travail** et appuyez sur **Importer**.
-L’instantané déplié affiche son propre **Chemin sur le serveur** dans un champ copiable,
-et le titre de la ligne est l’ancien identifiant d’espace de travail : vous avez donc les
-deux moitiés de ce chemin sous les yeux.
+Une ligne indiquant **N'existe plus sur ce serveur** a le bouton **Restaurer** désactivé. Créez un espace de travail, puis, sous **Données des espaces de travail**, saisissez `<snapshot path>/<old workspace id>/workspace.db` dans son champ **Fichier de base de données d'espace de travail** et cliquez sur **Importer**. L’instantané déplié affiche son **Chemin sur le serveur**, et le titre de la ligne correspond à l’ancien identifiant d’espace de travail.
 
 ## Restaurer un espace de travail endommagé
 
-Un espace de travail dont la base de données échoue à son contrôle d’intégrité passe en lecture seule : tout reste lisible et toute modification est refusée. Les membres voient **Cet espace de travail est en lecture seule** en haut de l’espace de travail, le propriétaire du serveur le voit sous **Nécessite votre attention** sur cette page, et la sauvegarde la plus récente qui contient une copie valide est conservée comme **Dernière copie valide**. Restaurez l’espace de travail à partir de cette copie, comme décrit plus haut, pour le rendre de nouveau modifiable. La base de données endommagée est conservée comme sauvegarde `-pre-restore`.
+Un espace de travail dont la base de données échoue à la vérification d’intégrité passe en lecture seule, et les membres voient **Cet espace de travail est en lecture seule**. Le propriétaire du serveur le voit sous **Requiert votre attention** sur cette page. Restaurez-le à partir de la sauvegarde marquée **Dernière copie valide**, comme indiqué ci-dessus, pour le rendre de nouveau modifiable.
 
 ## Restaurer une installation complète
 
-Il n’existe aucun bouton pour cela, et il ne devrait pas y en avoir : cette opération
-remplace les bases de données que le serveur en cours d’exécution garde ouvertes.
+Aucun bouton ne permet de le faire : l’opération remplace les bases de données que le serveur en cours d’exécution garde ouvertes.
 
 1. **Arrêtez `cc_server`.** Si vous utilisez l’application de bureau avec son serveur intégré, quittez l’application.
 2. Copiez le contenu de l’instantané par-dessus le répertoire de données. La disposition de l’instantané reproduit celle des données actives, il s’agit donc d’une simple copie :
@@ -221,23 +103,15 @@ remplace les bases de données que le serveur en cours d’exécution garde ouve
 3. Supprimez les fichiers `-wal` et `-shm` qui se trouvent à côté des bases de données que vous avez remplacées. Ils appartiennent aux anciens fichiers, et un fichier résiduel à côté d’une base de données restaurée constitue un risque de corruption.
 4. Redémarrez le serveur.
 
-L’instantané ne contient aucun `secrets.json` : une installation restaurée sur un hôte
-**neuf** conserve donc ses données, mais pas ses identifiants. Les appareils associés, les
-jetons de fournisseurs et les paramètres SSO doivent être rétablis, ou restaurés depuis
-l’endroit où vous avez conservé ce fichier. Une restauration sur le même hôte, où
-`secrets.json` n’a jamais été perdu, conserve tout.
+Sur un hôte **neuf**, restaurez aussi `secrets.json` depuis l’endroit où vous l’avez conservé ; sans lui, les appareils associés, les connexions aux fournisseurs et les paramètres SSO devront être configurés à nouveau.
 
 ## Copier les sauvegardes hors de la machine
 
-Un instantané sur le même disque que la base de données qu’il a copiée vous protège d’une
-mauvaise importation, pas d’une défaillance du disque. Rien dans Control Center n’envoie
-de copie où que ce soit, cette partie vous revient donc.
+Un instantané sur le même disque que la base de données vous protège d’une mauvaise importation, mais pas d’une défaillance du disque. Rien dans Control Center n’envoie de copie ailleurs.
 
 ### Synchroniser les instantanés
 
-Les instantanés sont immuables une fois écrits et nommés selon leur horodatage, de sorte
-que n’importe quel outil de synchronisation les traite bien. Excluez `transfer/`, qui est
-un atelier pour les téléchargements et les téléversements en cours :
+Les instantanés ne sont jamais modifiés une fois écrits, de sorte que tout outil de synchronisation les gère correctement. Excluez `transfer/`, un répertoire de travail pour les téléchargements et téléversements en cours :
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
@@ -258,20 +132,12 @@ restic backup --exclude 'transfer' "$DATA_DIR/backups"
 la destination conserve les instantanés plus longtemps que l’hôte.
 
 :::danger[Ne synchronisez jamais directement les bases de données actives]
-Ne pointez pas rsync, `aws s3 sync` ou un agent de sauvegarde fichier par fichier vers
-`global.db` ou `<workspaceId>/workspace.db` pendant que le serveur fonctionne. Une base
-de données SQLite active possède un fichier annexe `-wal`, et une copie fichier par
-fichier capture les deux à des instants différents — le résultat est un fichier qui
-s’ouvre souvent en omettant silencieusement les écritures récentes, ou qui ne s’ouvre pas
-du tout. Copiez l’**instantané**, qui a été écrit dans le cadre d’une transaction de
-lecture, ou créez-en un avec `VACUUM INTO` comme ci-dessous.
+Ne pointez pas rsync, `aws s3 sync` ou un agent de sauvegarde fichier par fichier vers `global.db` ou `<workspaceId>/workspace.db` pendant que le serveur fonctionne : la copie peut omettre silencieusement des écritures récentes, ou ne pas s’ouvrir du tout. Copiez un **instantané**, ou créez-en un avec `VACUUM INTO` comme ci-dessous.
 :::
 
 ### Inclure ce qu’un instantané omet
 
-Pour pouvoir reconstruire l’installation et pas seulement ses données, copiez aussi ces
-éléments. Ce sont des fichiers ordinaires, que vous pouvez copier sans danger pendant que
-le serveur fonctionne :
+Pour pouvoir reconstruire l’installation et pas seulement ses données, copiez aussi ces éléments. Ce sont des fichiers ordinaires, que vous pouvez copier sans danger pendant que le serveur fonctionne :
 
 ```bash
 rsync -a \
@@ -286,23 +152,11 @@ rsync -a --relative \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-`secrets.json` a les permissions `0600` et contient toutes les clés d’association, tous
-les identifiants de fournisseurs et tous les paramètres SSO de l’installation. L’endroit
-où il aboutit doit être au moins aussi protégé que l’hôte du serveur — chiffré au repos,
-et non un compartiment que quiconque peut lire.
-
-Omettez `spaces/` (arbres de travail en copie à l’écriture, reprovisionnés à partir de
-vos dépôts), `pr_clones/` (un cache), `models/` (retéléchargés), `media_cache/` et
-`rigs/` (état de la machine, et volumineux). L’audio des réunions enregistrées sous
-`meetings/` vaut la peine d’être inclus si vous conservez les réunions.
+`secrets.json` contient toutes les clés d’association, tous les identifiants de fournisseurs et tous les paramètres SSO de l’installation. Conservez-le au moins aussi bien protégé que l’hôte du serveur. Ajoutez `meetings/` si vous conservez des enregistrements de réunions.
 
 ### Planifier un instantané complet de l’installation à l’extérieur de l’application
 
-Le pipeline intégré ne sauvegarde qu’un seul espace de travail. Pour un instantané
-**complet de l’installation** sans surveillance, il n’existe aucune sous-commande CLI, et
-l’appel RPC d’instantané exige un client complet associé qui soit le propriétaire de
-l’installation. Une minuterie côté hôte peut utiliser `VACUUM INTO` sur les bases de
-données actives :
+Il n’existe pas de commande CLI pour un instantané. Une minuterie côté hôte peut utiliser `VACUUM INTO` sur les bases de données actives :
 
 ```bash
 #!/usr/bin/env bash
@@ -321,20 +175,11 @@ for db in "$DATA_DIR"/*/workspace.db; do
 done
 ```
 
-Exécutez-le en tant que le même utilisateur que celui qui possède le répertoire de
-données, à partir de cron ou d’une minuterie systemd, puis synchronisez `DEST` à
-l’extérieur de l’hôte. `VACUUM INTO` exige SQLite 3.27 ou une version plus récente.
-
-Écrivez-le **à l’extérieur** de `<dataDir>/backups/`. Un répertoire fabriqué à la main à
-cet endroit n’a pas de `manifest.json` : l’application le listerait comme un instantané
-non vérifié et la liste cesserait d’être un relevé fidèle de ce que le serveur lui-même a
-produit.
+Exécutez-la sous l’utilisateur qui possède le répertoire de données, depuis cron ou une minuterie systemd, puis synchronisez `DEST` hors de l’hôte. `VACUUM INTO` nécessite SQLite 3.27 ou une version plus récente. Écrivez-le **à l’extérieur** de `<dataDir>/backups/`, sinon l’application le répertorie comme instantané non vérifié.
 
 ### Élaguer les anciens instantanés complets de l’installation
 
-Vous pouvez supprimer des instantanés de l’installation un par un dans l’application.
-Pour appliquer une politique de conservation côté hôte, gardez le répertoire des
-sauvegardes d’espaces de travail séparé des instantanés de l’installation :
+Pour une politique de conservation côté hôte, ignorez les répertoires qui ne sont pas des instantanés de l’installation :
 
 ```bash
 find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
@@ -342,52 +187,36 @@ find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
   -mtime +30 -exec rm -rf {} +
 ```
 
-Vérifiez la sortie d’une exécution avec `-print` avant d’ajouter `-exec`. Conservez-en
-plus d’un : la défaillance contre laquelle vous vous protégez est souvent « la dernière
-sauvegarde a aussi le problème ».
+Vérifiez la sortie d’une exécution avec `-print` avant d’ajouter `-exec`. Conservez-en plus d’un : la dernière sauvegarde a souvent aussi le problème.
 
 ## Vérifier qu’une sauvegarde est bonne
 
-Une sauvegarde que personne n’a restaurée n’est qu’une hypothèse.
-
-Vérification rapide — le fichier s’ouvre et ses pages sont intactes :
+Vérification rapide : le fichier s’ouvre et ses pages sont intactes :
 
 ```bash
 sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
 ```
 
-Vérification réelle — adoptez-la. Créez un espace de travail jetable sur une installation
-qui n’est pas en production, importez-y un fichier d’espace de travail et regardez si les
-espaces, les tickets et les messages attendus s’y trouvent. Cela emprunte le même chemin
-qu’une vraie restauration, y compris la reconstruction du FTS, et c’est la seule
-vérification qui vous dit que la sauvegarde est restaurable et pas seulement lisible.
-
-Faites-le une fois au moment de mettre en place les sauvegardes, puis de nouveau chaque
-fois que vous changez l’endroit où elles sont stockées.
+Vérification complète : sur une installation non productive, importez un fichier d’espace de travail dans un espace de travail temporaire et vérifiez la présence des espaces, des billets et des messages attendus. Faites-le lors de la mise en place des sauvegardes, puis chaque fois que vous changez leur emplacement de stockage.
 
 ## Dépannage
 
 | Symptôme                                                                | Cause et solution                                                                                                            |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Le téléchargement ou le téléversement échoue après un changement de connexion | Réessayez sur la connexion associée active. La connexion directe comme celle du relais prennent en charge le transfert de fichiers chiffré ; aucune n’expose de solution de repli HTTP en clair |
-| « Le serveur a refusé. Télécharger un espace de travail demande le rôle admin de l'espace de travail. En restaurer un demande le propriétaire du serveur, qui doit aussi être propriétaire de cet espace de travail. Un instantané complet demande le propriétaire du serveur. » | Rôle. Créer, lister ou télécharger un instantané de l’installation exige le propriétaire du serveur. Télécharger un espace de travail exige le rôle admin; restaurer un espace de travail exige le propriétaire du serveur, qui doit aussi en être propriétaire |
-| « Les transferts de fichiers ne sont pas encore configurés pour cette connexion. Reconnectez-vous au serveur pour télécharger ou envoyer une sauvegarde. » | Cette connexion au serveur n’a pas de voie de transfert de fichiers, donc **Télécharger** et le téléversement sont désactivés. Reconnectez-vous au serveur, puis réessayez |
-| « Seul le propriétaire du serveur peut restaurer les sauvegardes. Vous pouvez tout de même les télécharger. » | Restaurer remplace la base de données d’un espace de travail sur l’hôte du serveur, donc seul le propriétaire du serveur restaure. Téléchargez la sauvegarde et demandez-le-lui |
-| « Ce serveur n'expose aucune surface de sauvegarde. »                       | Aucun port de sauvegarde n’est câblé sur l’hôte — c’est un serveur de démonstration. Les opérations sont absentes plutôt que refusées |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| « Le serveur a refusé. Télécharger un espace de travail exige le rôle admin de l’espace de travail. En restaurer un exige le propriétaire du serveur, qui doit aussi être propriétaire de cet espace de travail. Un instantané complet exige le propriétaire du serveur. » | Votre rôle ne suffit pas ; voir [Prérequis](#prérequis) |
+| « Les transferts de fichiers ne sont pas encore configurés pour cette connexion. Reconnectez-vous au serveur pour télécharger ou téléverser une sauvegarde. » | Reconnectez-vous au serveur, puis réessayez |
+| « Seul le propriétaire du serveur peut restaurer les sauvegardes. Vous pouvez tout de même les télécharger. » | Téléchargez la sauvegarde et demandez au propriétaire du serveur de la restaurer |
+| Ce serveur n’a pas de fonctionnalité de sauvegarde. | Serveur de démonstration : les sauvegardes ne sont pas disponibles |
 | « Le fichier dépasse la taille acceptée par le serveur. »                        | Les téléversements sont plafonnés à 8 GiB. Placez le fichier sur l’hôte du serveur et saisissez son chemin dans **Fichier de base de données d'espace de travail** |
-| Une restauration est refusée et rien n’est remplacé | Le fichier a échoué à une vérification, et le message précise laquelle : ce n’est pas une base de données d’espace de travail, elle est endommagée, elle diffère de la somme de contrôle enregistrée par son instantané, une version plus récente du serveur l’a écrite, ou ses webhooks ou invitations appartiennent déjà à un autre espace de travail de ce serveur. Utilisez une autre copie, ou mettez d’abord le serveur à jour |
-| Un instantané est listé comme **Non vérifié** | Il n’a jamais été terminé, ou il a été pris avant que les instantanés ne consignent des sommes de contrôle. Créez-en un nouveau ; entre-temps, restaurez-en les fichiers d’espace de travail un par un |
-| Un instantané indique que des espaces de travail n’ont pas été capturés | Rien n’a jamais été écrit dans ces espaces de travail, ils sont endommagés, ou leur copie a échoué. Vérifiez le journal du serveur          |
-| Un espace de travail affiche **Cet espace de travail est en lecture seule** | Sa base de données a échoué à un contrôle d’intégrité. Rien de ce qu’elle contient ne peut être modifié tant que le propriétaire du serveur ne l’a pas restaurée à partir d’une sauvegarde |
-| Les webhooks cessent d’arriver après qu’un espace de travail migre vers un autre serveur | Les secrets de webhook ne voyagent pas avec la base de données. Enregistrez de nouveau chaque déclencheur de webhook et chaque connexion de synchronisation des tickets sur le nouveau serveur, puis donnez à l’expéditeur la nouvelle URL |
+| Une restauration est refusée et rien n’est remplacé | Le message indique quelle vérification a échoué ([toutes les vérifications](/fr-CA/manuel/reference/sauvegarde/#validation-de-workspaceimport)). Utilisez une autre copie, ou mettez d’abord le serveur à jour |
+| Les webhooks cessent d’arriver après qu’un espace de travail migre vers un autre serveur | Enregistrez à nouveau chaque déclencheur de webhook et chaque connexion de synchronisation des billets sur le nouveau serveur, puis donnez à l’expéditeur la nouvelle URL |
 | Une installation restaurée n’a aucun identifiant de forge ni de SSO     | `secrets.json` ne se trouve pas dans un instantané. Restaurez-le depuis l’endroit où vous l’avez conservé, ou reconnectez les fournisseurs |
-| Des images collées manquent dans un espace de travail restauré          | Les blobs résident à côté de la base de données, pas dedans. Copiez aussi `<workspaceId>/blobs/`                             |
+| Des images collées manquent dans un espace de travail restauré | Copiez aussi `<workspaceId>/blobs/` |
 
 ## Guides connexes
 
 - [Exécuter un serveur sans interface](/fr-CA/manuel/guides/executer-serveur-sans-interface/) : d’où vient le répertoire de données
 - [Se connecter à un serveur distant](/fr-CA/manuel/guides/connecter-serveur-distant/) : connexions directes ou relayées
-- [Associer un appareil](/fr-CA/manuel/guides/associer-appareil/) : le justificatif d’appareil associé utilisé par le transfert chiffré et ses requêtes de ressources signées
 
 ## Concepts et référence connexes
 

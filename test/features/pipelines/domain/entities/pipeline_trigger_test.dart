@@ -7,7 +7,7 @@ void main() {
 
     PipelineTrigger trigger0({
       String eventType = 'ExternalPrDetected',
-      String templateId = 'tpl',
+      String pipelineId = 'tpl',
       String workspaceId = 'ws',
       bool enabled = false,
       String? cronExpression,
@@ -16,7 +16,7 @@ void main() {
     }) => PipelineTrigger(
       id: 'trig-1',
       eventType: eventType,
-      templateId: templateId,
+      pipelineId: pipelineId,
       workspaceId: workspaceId,
       enabled: enabled,
       cronExpression: cronExpression,
@@ -26,14 +26,14 @@ void main() {
     );
 
     test(
-      'constructor asserts non-empty eventType and templateId',
+      'constructor asserts non-empty eventType and pipelineId',
       timeout: const Timeout.factor(2),
       () {
         expect(
           () => PipelineTrigger(
             id: 'x',
             eventType: '',
-            templateId: 't',
+            pipelineId: 't',
             workspaceId: 'w',
           ),
           throwsA(isA<ArgumentError>()),
@@ -42,7 +42,7 @@ void main() {
           () => PipelineTrigger(
             id: 'x',
             eventType: 'e',
-            templateId: '',
+            pipelineId: '',
             workspaceId: 'w',
           ),
           throwsA(isA<ArgumentError>()),
@@ -58,7 +58,7 @@ void main() {
         final trigger = PipelineTrigger(
           id: 'x',
           eventType: 'e',
-          templateId: 't',
+          pipelineId: 't',
           workspaceId: 'w',
         );
         final after = DateTime.now();
@@ -174,7 +174,7 @@ void main() {
     });
 
     test(
-      'equality compares id, eventType, templateId, workspaceId, enabled',
+      'equality compares id, eventType, pipelineId, workspaceId, enabled',
       timeout: const Timeout.factor(2),
       () {
         final a = trigger0();

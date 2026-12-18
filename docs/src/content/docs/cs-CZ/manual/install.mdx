@@ -2,63 +2,24 @@
 title: Instalace
 description: Použij Control Center v prohlížeči nebo nainstaluj aplikaci pro počítač, nastav backend agenta a vyber, kde poběží jeho server.
 slug: cs-CZ/prirucka/instalace
-sourceHash: e7cc66ce4e16b07ac90236bbeab47c1e97d56845
+sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
 ---
 
-Control Center běží dvěma způsoby: jako **webová aplikace** na
-[app.usectrl.dev](https://app.usectrl.dev), kde není co stahovat, nebo jako
-**aplikace pro počítač**, kterou si nainstaluješ. Je to tatáž aplikace se stejnými
-funkcemi. Rozdíl je jen v tom, kde běží server. Webová aplikace ho za tebe
-nespustí.
+Control Center běží dvěma způsoby: jako **webová aplikace** na [app.usectrl.dev](https://app.usectrl.dev), kde není co stahovat, nebo jako **aplikace pro počítač**, kterou si nainstaluješ. Je to tatáž aplikace. Rozdíl je v tom, kde běží server: počítačová aplikace ho za tebe může spustit, webová aplikace ne.
 
 ## Použij ho v prohlížeči
 
-[app.usectrl.dev](https://app.usectrl.dev) je tahle aplikace sestavená pro
-prohlížeč. Není co instalovat ani aktualizovat. Otevři ji a připoj se.
+Otevři [app.usectrl.dev](https://app.usectrl.dev) a připoj ho k serveru, který provozuješ:
 
-Co karta prohlížeče neumí, je serverem _být_. Každý klient, ať jde o počítač,
-web nebo telefon, je tenký klient nad headless `cc_server`, který vlastní
-databázi a dělá práci, takže webová aplikace vždy mluví se serverem, který
-spouštíš ty. Dát jí ho jde dvěma způsoby:
+- **Na vlastním počítači**: spusť `cc_server` a připoj se na `ws://localhost:9030`. Certifikát ani tunel nejsou potřeba a tvá data neopustí tvůj počítač.
+- **Na jiném počítači**: server musí být dostupný přes `wss://` s důvěryhodným certifikátem. Viz [Spuštění serveru bez rozhraní](/cs-CZ/prirucka/navody/spusteni-headless-serveru/).
 
-**Server na vlastním stroji.** Spusť `cc_server` lokálně a namiř webovou
-aplikaci na `ws://localhost:9030`. Prohlížeče berou `localhost` jako
-důvěryhodný, takže nepotřebuješ certifikát ani tunel. Je to nejrychlejší
-způsob, jak webovou aplikaci vyzkoušet, a data neopustí tvůj stroj.
-
-**Server na jiném stroji.** Protože `app.usectrl.dev` běží po HTTPS,
-server mimo tvůj počítač musí být dosažitelný přes `wss://` s certifikátem,
-kterému prohlížeč už důvěřuje. `cc_server` odmítne navázat adresu mimo loopback
-bez TLS, takže zvol jedno z tohoto:
-
-- dej mu certifikát přímo, přes `--tls-cert` a `--tls-key`
-- postav ho za reverzní proxy, která ukončuje TLS, a spusť ho s `--insecure`
-- vystav ho tunelem nebo VPN, která dodá certifikát: Tailscale, cloudflared
-  nebo něco podobného. **Nastavení → Server → Připojení a stav** má vestavěné
-  zapnutí tunelu pod **Sdílet tento server**.
-
-Když server sedí za proxy, NAT nebo tunelem, nastav `--public-url` na adresu,
-na kterou se mají klienti opravdu připojit. Výchozí je místní vazba, takže bez
-ní zkouší špatného hostitele.
-
-:::note[Hostuješ vlastní kopii webového klienta?]
-`cc_server` přijímá jen ty originy prohlížeče, které jsou na seznamu
-`--allowed-origins`. Výchozí je `https://app.usectrl.dev`. Když webové
-sestavení hostuješ sám, přidej tam vlastní origin. Loopback a nativní klienti
-jsou povolené vždy, na ten seznam se nehledí.
-:::
-
-Pár věcí zůstává jen na počítači, protože potřebují nativní okno nebo zvuková zařízení toho stroje: plovoucí pilulka režimu soustředění, systémové toasty oznámení (centrum oznámení v aplikaci funguje všude), „Připojit a nahrát“ u události v kalendáři a nové spuštění shrnutí schůzky. Všechno ostatní, prostory, agenti, kontrola pull requestů, pipelines, tickety, paměť i samotné nahrávání schůzky, se chová stejně.
-
-Webovou aplikaci k serveru připojíš podle
-[Připojte se ke vzdálenému serveru](/cs-CZ/prirucka/navody/pripojeni-ke-vzdalenemu-serveru/).
-Jak server hostovat, popisuje
-[Spusťte headless server](/cs-CZ/prirucka/navody/spusteni-headless-serveru/).
+Pak postupuj podle [Připojení ke vzdálenému serveru](/cs-CZ/prirucka/navody/pripojeni-ke-vzdalenemu-serveru/). Několik funkcí potřebuje nativní okno a zůstává jen v počítačové aplikaci; viz [Nasazení a klienti](/cs-CZ/prirucka/koncepty/nasazeni/#klienti).
 
 ## Systémové požadavky na počítači
 
 | Požadavek    | macOS                                                         | Windows      | Linux                                                              |
-| ------------ | ------------------------------------------------------------- | ------------ | ------------------------------------------------------------------ |
+| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
 | Verze systému | macOS 13+ (Ventura)                                          | Windows 10+  | Ubuntu 22.04+ nebo jiná distribuce s glibc 2.35+ a GTK 3           |
 | Architektura | Apple Silicon (arm64)                                         | x64, ARM64   | x86_64                                                             |
 | Git          | Povinné                                                       | Povinné      | Povinné                                                            |
@@ -67,20 +28,7 @@ Jak server hostovat, popisuje
 Macy s procesorem Intel nemají předpřipravené stažení. Místo toho
 [sestav ze zdroje](#sestav-ze-zdroje).
 
-Datový adresář serveru aplikaci přeroste. Při prvním startu `cc_server` vynutí
-instalaci modelů na zařízení: textové embeddingy (~90 MB), diarizaci řečníků
-(~35 MB) a zvolený model řeči (ve výchozím stavu Parakeet TDT v3, ~600 MB;
-varianty Whisper 198–626 MB). K tomu přibalené sestavení code-server a každá
-konverzace agenta dostane worktree s copy-on-write repozitářů, na kterých
-pracuje (na Windows obyčejný `git worktree`). Řeč není volitelná: bez modelu
-ASR se operace schůzek a diktování neobsluhují. První stažení modelu řeči
-pořád potřebuje jeden restart, než nahrávání naskočí.
-
-Aplikace pro počítač ukládá data serveru do adresáře podpory aplikací daného
-uživatele. `cc_server` spuštěný ručně bez `--data-dir` má výchozí cestu
-`<application data>/control-center`: `~/Library/Application Support/control-center`
-na macOS, `%APPDATA%\control-center` na Windows a
-`$XDG_DATA_HOME/control-center` (nebo `~/.local/share/control-center`) na Linuxu.
+Datový adresář serveru roste víc než aplikace: při prvním spuštění stáhne modely pro vkládání, rozpoznávání mluvčích a řeč na zařízení (několik set megabajtů) a každá konverzace s agentem dostane vlastní kopii repozitářů, se kterými pracuje. Záznam schůzek a diktování začnou fungovat až po příštím restartu serveru, jakmile se řečový model stáhne.
 
 ## Stažení
 
@@ -88,9 +36,7 @@ Všechny artefakty níže jsou z [vydání na GitHubu](https://github.com/Samuel
 
 ### macOS (Apple Silicon)
 
-Stáhni `Control-Center-<version>-arm64.dmg`, otevři ho a přetáhni Control Center
-do Applications. Sestavení je podepsané Developer ID a notarizované Applem,
-takže se otevírá normálně.
+Stáhni `Control-Center-<version>-arm64.dmg`, otevři ho a přetáhni Control Center do Applications. Sestavení je podepsané a notarizované Applem, takže se otevírá normálně.
 
 ### Windows (x64, ARM64)
 
@@ -99,25 +45,12 @@ takže se otevírá normálně.
 - `Control-Center-<version>-arm64-setup.exe`: instalátor pro jednoho uživatele.
 - `Control-Center-<version>-windows-arm64.zip`: přenosný zip.
 
-Windows pro checkouty prostorů používá `git worktree` (bez copy-on-write).
-
 ### Linux (x86_64)
 
 - `Control-Center-<version>-x86_64.AppImage`
 - `Control-Center-<version>-linux-x64.tar.gz`
 
-AppImage veze informace o aktualizaci, takže
-[AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) nebo
-appimaged ho umí na místě posunout na nejnovější vydání a stáhne jen to, co se
-změnilo.
-
-Obě jsou sestavená na Ubuntu 22.04 a běží na něm i na čemkoli novějším (Debian
-12, Fedora 36 a novější): linkují glibc 2.35 a libstdc++ z GCC 12 a GTK 3 berou
-ze systému. Pár knihoven, které běžné ploše můžou chybět, vezou uvnitř, takže
-nic dalšího instalovat nemusíš. Zvuk, tedy přehrávání schůzek, zvuková krajina,
-zvuk stanic a tóny oznámení, hraje přes systémové libmpv (`libmpv1` na Ubuntu
-22.04, `libmpv2` na novějším Ubuntu a Debianu, `mpv-libs` na Fedoře); bez něj
-se aplikace spustí s těmi ovládacími prvky schovanými.
+Obě běží na Ubuntu 22.04 nebo novějším (Debian 12, Fedora 36 a novější). Zvuk (přehrávání schůzek, zvuková krajina, zvuk stanic a tóny oznámení) potřebuje systémové libmpv (`libmpv1` na Ubuntu 22.04, `libmpv2` na novějším Ubuntu a Debianu, `mpv-libs` na Fedoře); bez něj se aplikace spustí s těmi ovládacími prvky schovanými.
 
 ### Samostatný server
 
@@ -128,140 +61,53 @@ Každé vydání veze i samotný headless server:
 `cc-webapp` a `cc-remote` na GHCR. Viz
 [Spusťte headless server](/cs-CZ/prirucka/navody/spusteni-headless-serveru/).
 
-Linuxový archiv je sestavený na Ubuntu 22.04 a přibalené nativní knihovny
-linkují glibc 2.35 a libstdc++ z GCC 12, takže hostitel musí být aspoň tak
-nový (Ubuntu 22.04, Debian 12, Fedora 36 nebo novější). Na starší distribuci
-spusť raději obraz `cc-server`: kontejner si přinese vlastní userland, takže
-tvůj musí být jen kernel.
+Linuxový archiv potřebuje glibc 2.35 nebo novější, stejně jako aplikace. Na starší distribuci použij místo toho obraz `cc-server`.
 
-## Backend agenta
+## První spuštění
 
-Control Center odesílá agenty přes **adaptéry**. Jsou dva, seznam je pevný a
-detekují se samy. Třetího zaregistrovat nejde.
+Při prvním spuštění aplikace pro počítač zobrazí **Vítejte v Control Center**. Tlačítko nastavení v rohu mění jazyk a motiv.
 
-Adaptér **Control Center (built-in)** nepotřebuje externí CLI: smyčka agenta
-běží uvnitř serveru a s poskytovateli modelů mluví po HTTP, takže je pořád k
-dispozici. Poskytovatele připojíš v **Nastavení → Server → Poskytovatelé
-modelů**. OpenAI, Codex, Cursor a Kimi Code nabízejí přihlášení v prohlížeči;
-Anthropic, OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai a
-Moonshot berou API klíč. Codex a Cursor jsou na tomhle runneru poskytovatelé,
-ne samostatná CLI. z.ai je v seznamu dvakrát schválně: **z.ai** je otevřená
-platforma s platbou podle spotřeby, účtovaná proti zůstatku účtu, kdežto **z.ai
-GLM Coding Plan** je předplatné. Je to tentýž klíč k účtu, ale z.ai ten tarif obsluhuje
-z jiného hostitele. Když klíč tarifu GLM Coding Plan vložíš do obyčejné dlaždice
-z.ai, každý požadavek se vrátí jako `429 … "Insufficient balance or no resource package"`,
-protože tarif nemá zůstatek, ze kterého by se dalo čerpat. Předplatné Claude
-Pro/Max není přihlášení k API Anthropic; k tomu tarifu se dostaneš přes adaptér
-Claude Code. Co na té stránce _přidat jde_, je **vlastní poskytovatel**:
-libovolný endpoint kompatibilní s OpenAI nebo Anthropic (Ollama, LM Studio,
-vLLM, soukromé nasazení) pod **Vlastní poskytovatelé → Přidat poskytovatele**.
-
-Druhý adaptér obaluje externí CLI:
-
-- **Claude Code** (`claude`): `npm install -g @anthropic-ai/claude-code`
-
-Detekce se ptá `PATH` stroje, na kterém běží `cc_server`: téhož stroje, když si
-aplikace pro počítač spouští vlastní server, jinak vzdáleného hostitele. CLI
-Claude Code nainstaluj tam, ne na klienta. Tlačítko **Obnovit** na té stránce
-sondu spustí znovu.
-
-Seznamy modelů posílá živě každý připojený poskytovatel;
-[models.dev](https://models.dev) dodává jen metadata o ceně a kontextovém okně.
-Viz [Spravujte adaptéry a modely](/cs-CZ/prirucka/navody/adaptery/).
-
-## Přihlášení na GitHub
-
-Přihlašovací údaj ke GitHubu je **tvůj a leží na serveru**, klíčovaný tvým id
-uživatele, ne v klíčence OS na klientovi. Každé zařízení, ze kterého se
-přihlásíš, používá tentýž, a žádný jiný člen ho nepřečte.
-
-GitHub umí jen přihlášení: **Nastavení → Vy → Profil →
-Hostování kódu** nabízí **Přihlásit se k GitHub** a žádný token se nevkládá.
-Přihlášení proběhne přes vlastní GitHub App serveru
-([Vytvořte GitHub App](/cs-CZ/prirucka/navody/github-app/)) nebo přes Control Center Connect, podle toho, co zvolil vlastník serveru, pokud pro ten pracovní prostor admin v **Nastavení → Pracovní prostor → Integrace** nezvolil jiné přihlašovací aplikace. S vlastní aplikací
-serveru se prohlížeč vrátí na server sám; přes Connect opíšeš 8místný kód,
-který prohlížeč ukáže, nebo ho necháš otevřít Control Center. Viz
-[Nastavte integraci GitHub](/cs-CZ/prirucka/navody/integrace-github/).
-
-Onboarding si o tohle připojení řekne. Pak se na stejné kartě znovu přihlásíš
-nebo se odpojíš. GitLab a Bitbucket používají tutéž kartu s vloženým osobním
-tokenem; viz
-[Připojte hostitele kódu](/cs-CZ/prirucka/navody/pripojeni-hostitele-kodu/).
-
-## Vyber, kde server poběží
-
-Control Center je tenký klient nad headless procesem `cc_server`, který vlastní
-databázi a dělá všechnu práci.
-[Nasazení a klienti](/cs-CZ/prirucka/koncepty/nasazeni/) vysvětluje, co to
-rozdělení znamená pro počítač, web a telefon.
-
-Při prvním spuštění aplikace pro počítač zobrazí **Vítejte v Control Center** a nabídne tři cesty dál. Tlačítko nastavení v rohu mění jazyk a motiv.
-
-- **Spustit v této aplikaci**: aplikace na tomhle stroji spustí `cc_server`,
-  dohlíží na něj a mluví s ním přes loopback. Nic dalšího nenastavuješ. S
-  tímhle nastavením počítá [rychlý start](/cs-CZ/prirucka/rychly-start/).
-- **Připojit k serveru**: namiř aplikaci pro počítač na `cc_server`, který běží
-  jinde, pomocí URL WebSocketu. Pak se přihlas přes jednotné přihlášení, pokud ho
-  server nabízí, nebo zadej jednorázový kód pozvánky, nebo v části
-  **Použít párovací klíč** ID zařízení a párovací klíč. Data vlastní ten server;
-  tahle aplikace je jen vykresluje.
+- **Spustit v této aplikaci**: aplikace spustí svůj vlastní server na tomto stroji. Nic dalšího nenastavuješ. Tohle je nastavení, s nímž počítá [rychlý start](/cs-CZ/prirucka/rychly-start/).
+- **Připojit k serveru**: připoj se k `cc_server` běžícímu jinde pomocí jeho URL a pozvánkového kódu nebo párovacího klíče. Viz [Připojení ke vzdálenému serveru](/cs-CZ/prirucka/navody/pripojeni-ke-vzdalenemu-serveru/).
 - **Vložit párovací odkaz**: vlož odkaz pozvánky nebo párovací odkaz. Dialog ukáže,
   ke kterému serveru odkaz vede, a připojí se, až když klikneš na **Připojit**.
 
-Server později přidáš nebo přepneš v **Nastavení → Server → Připojení a stav**.
-Přepnutí se připojí znovu na místě, bez restartu. Prohlížeč server spustit
-neumí, takže webový klient je vždy vzdálený; viz
-[Připojte se ke vzdálenému serveru](/cs-CZ/prirucka/navody/pripojeni-ke-vzdalenemu-serveru/).
+Zatímco server startuje, připojuje se nebo stahuje své modely, ukazuje plovoucí panel **Aktivita serveru** průběh. Krok, který selže, tam ponechá **Technické podrobnosti**, s **Zopakovat** tam, kde ho lze zopakovat. Servery si můžeš přidat nebo přepnout později v **Nastavení → Server → Připojení a stav**.
 
-Když chceš server hostovat sám, jdi na
-[Spusťte headless server](/cs-CZ/prirucka/navody/spusteni-headless-serveru/).
-Je tam sestavení binárky, vystavení párovacího klíče před prvním startem a
-příznaky `--data-dir` / `--port` / `--bind`.
+Tlačítko **Nápověda** v dolní části postranního panelu otevře **Klávesové zkratky**, **Co je nového** (poznámky k vydání), **Diagnostika a soukromí**, **Vytvořit issue na GitHubu** pro nahlášení problému a verzi, která otevře **O aplikaci**.
+
+## Aktualizace
+
+Na macOS a Windows aplikace kontroluje aktualizace krátce po startu a pak jednou denně, a nikdy nepřeruší nahrávání schůzky. Chceš-li zkontrolovat hned, použij **Zkontrolovat aktualizace** v **Nastavení → Server → Údržba**, pod **O aplikaci**; na Linuxu se otevře stránka vydání a AppImage se může aktualizovat na místě pomocí [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). Poprvé, když otevřeš novou verzi, **Co je nového** ukáže její poznámky k vydání. Samostatný server se aktualizuje příkazem `cc_server update`; kontejner stažením novějšího obrazu.
+
+## Backend agenta
+
+Agenti běží přes jeden ze dvou adaptérů. **Control Center (built-in)** nic instalovat nemusí: připoj poskytovatele modelů v **Nastavení → Server → Poskytovatelé modelů**. **Claude Code** obaluje CLI `claude`, které musí být na `PATH` stroje, na kterém běží server (`npm install -g @anthropic-ai/claude-code`). Viz [Správa adaptérů a modelů](/cs-CZ/prirucka/navody/adaptery/).
+
+## Přihlášení na GitHub
+
+Tvoje přihlášení ke GitHubu je uložené na serveru pod tvým účtem, takže ho používá každé zařízení, ze kterého se přihlásíš. Úvodní nastavení se na něj zeptá; později je v **Nastavení → Vy → Profil**, v **Hostování kódu**. GitLab a Bitbucket přijímají osobní token na téže kartě. Viz [Nastavení integrace s GitHubem](/cs-CZ/prirucka/navody/integrace-github/) a [Připojení hostitele kódu](/cs-CZ/prirucka/navody/pripojeni-hostitele-kodu/).
 
 ## Ověř nastavení
 
-1. **Nastavení → Server → Poskytovatelé modelů** vypíše oba adaptéry. „Control Center (built-in)“ je nalezený s verzí `built-in`; Claude Code je nalezený, když je jeho CLI na `PATH` hostitele serveru. Když chybí, stiskni **Obnovit**.
+1. **Nastavení → Server → Poskytovatelé modelů** vypíše oba adaptéry. Claude Code je nalezený, když je jeho CLI na `PATH` hostitele serveru. Když chybí, stiskni **Obnovit**.
 2. **Nastavení → Pracovní prostor → Repozitáře** vypíše repozitáře tohoto pracovního prostoru a **Přidat repozitář** prochází složky hostitele serveru.
-3. **Nastavení → Pracovní prostor → Agenti** vypíše šest agentů, které založil tvůj první pracovní prostor. Než kterýkoli poběží, potřebuje nastavený **Adaptér** a **Model**.
+3. **Nastavení → Pracovní prostor → Agenti** vypíše šest agentů, které založil tvůj první pracovní prostor, každého s **Adaptérem** a **Modelem**.
 4. **Nastavení → Server → Údržba**, pod **Diagnostika a soukromí**, hlásí backendy sandboxu, které tenhle hostitel nabízí, stav embeddingového modelu a logování.
 
 ## Sestav ze zdroje
 
-Nativní knihovny jsou povinné a degradovaný režim neexistuje: chybějící
-knihovna je tvrdý pád při startu, ne pomalejší cesta. Připrav je dřív než
-cokoli jiného. Každý příkaz Flutteru a Dartu jde přes `fvm`, protože verzi SDK
-drží repozitář.
+Každý příkaz Flutter a Dart jde přes [fvm](https://fvm.app). Nativní knihovny jsou povinné; sestavení bez nich se nespustí.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
 cd control-center
 scripts/natives/build_natives.sh
 fvm flutter pub get
-fvm flutter pub run build_runner build --delete-conflicting-outputs
+fvm dart run patchwork apply
+fvm dart run build_runner build --delete-conflicting-outputs
 fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-Na macOS potřebuje zabezpečené úložiště (přihlášení ke GitHubu, Linear a
-Google) aplikaci podepsanou týmem Apple. Stačí bezplatné Apple ID a je to
-jednorázové nastavení popsané v
-[podepisování pro místní vývoj](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos).
-Bez něj se aplikace pořád spustí; nedostupné je jen zabezpečené úložiště.
-Windows a Linux podpis nepotřebují.
-
-Binárku headless serveru sestavíš tak, že nativní knihovny nejdřív připravíš
-stejně a pak:
-
-```bash
-cd apps/cc_server
-fvm dart build cli
-```
-
-Háček sestavení zkopíruje do balíčku to, co už leží v `build/natives/`, takže
-sestavení před přípravou dá balíček bez nativních knihoven a server, který
-odmítne nastartovat.
-
-Pro webového klienta použij `scripts/build_web.sh` (`--target remote` pro PWA
-na telefon). Přesně to spouští CI: holé `flutter build web` přeskočí razítko
-identity sestavení, přegenerování Web Workeru, manifest nasazení a kontrolu
-rozpočtu assetů.
+Na macOS potřebuje zabezpečené úložiště aplikaci podepsanou týmem Apple; stačí bezplatné Apple ID, viz [podepisování pro místní vývoj](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Pro headless server spusť `scripts/build_server.sh` po přípravě nativních knihoven. Pro webové klienty použij `scripts/build_web.sh` (`--target remote` pro telefonní aplikaci).

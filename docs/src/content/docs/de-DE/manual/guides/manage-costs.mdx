@@ -2,41 +2,29 @@
 title: Kosten verwalten
 description: Sieh, was deine Agenten ausgeben, begrenze einen autonomen Lauf und senke den Tokenverbrauch.
 slug: de-DE/handbuch/anleitungen/kosten-verwalten
-sourceHash: 040176a3840653a57c823ce4ff7e3ed9cf071c07
+sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
 ---
 
-Diese Anleitung zeigt dir, was Agentenläufe kosten und wie du einen autonomen Lauf begrenzst.
-
-## Wie Kosten erfasst werden
-
-Jeder Agentenlauf schreibt ein Laufprotokoll mit seinen Eingabe-Token, Ausgabe-Token, Reasoning-Token, Token für Cache-Lesen und Cache-Schreiben, einer geschätzten Kostenangabe in Mikrodollar (Millionstel US-Dollar) und den Kosten aller Subagenten, die er gestartet hat.
-
-Die Preise kommen aus dem Katalog models.dev. Der reichert die Modellliste nur mit Preis und Kontextfenster an — nie als Quelle für Modell-IDs. Ein Modell, das der Katalog nicht bepreisen kann, wird mit **0 $** erfasst, und Läufe ohne Kosten fehlen in der Zusammenfassung **Nutzung & Kosten**. Ein lokales Ollama-Modell zeigt deshalb gar keine Ausgaben, seine Tokenzahlen werden aber trotzdem erfasst. Ein Pauschaltarif (kimi-code, ein Claude-Abo) verhält sich genauso, aber nur wenn der Katalog für das ausgelieferte Modell keinen Preis hat; hat er einen, wird der Lauf trotzdem zu diesen Sätzen geschätzt. Bei einer Fallback-Kette wird der Lauf nach dem Modell bepreist, das ihn tatsächlich bedient hat, nicht nach dem angeforderten.
+Jeder Agentenlauf erfasst seine Tokens und geschätzte Kosten. Die Preise stammen aus dem Katalog von models.dev; ein Modell, das der Katalog nicht bepreisen kann, etwa ein lokales Modell, verbucht **0 $**, während seine Token-Zahlen trotzdem erfasst werden.
 
 ## Was du ausgibst
 
-### Observability → Übersicht
+### Observability
 
-Du erreichst sie über die Fußzeile der Seitenleiste → **Observability**. Der Tab **Nutzung** öffnet zuerst (Token-Summen über die gesamte Lebensdauer); wechsle zu **Übersicht** — dem zweiten Tab — für die eigentliche Kostenansicht:
+Öffne **Observability** über die Fußzeile der Seitenleiste. Der Tab **Nutzung** zeigt Token-Summen und Aktivität im Zeitverlauf. Der Tab **Übersicht** ist die wichtigste Kostenansicht:
 
-- Eine Zeitraumauswahl: Letzte 24 Stunden, Letzte 7 Tage, Letzte 30 Tage oder Gesamte Zeit
-- Facettenfilter über Agent, Modell, Status und Rolle, als Chips, die du wieder wegnehmen kannst
-- Eine KPI-Leiste: Läufe gesamt, Gesamtkosten, Fehlerrate, Cache-Rate, Token / s, Ø Latenz und Zeit bis zum ersten Token, jeweils mit der Veränderung gegenüber dem vorherigen Zeitraum (ausgeblendet bei „Gesamte Zeit“)
-- Diagramme für Aktivität und Kosten im Zeitverlauf, dazu die Aufschlüsselung **Kosten nach Rolle**, die die Ausgaben auf Hauptagent, Subagenten und Berater verteilt
-- Eine Tabelle je Agent, nach Kosten sortiert, die ersten zehn mit einem Schalter, der alle anzeigt. Ein Tipp auf eine Zeile filtert jede andere Ansicht auf diesen Agenten
-- Das feine Laufprotokoll, das für einen ausgewählten Lauf eine Schublade mit dem Transkript andockt
+- Diagramme für Aktivität und Kosten sowie die Aufteilung der Kosten auf den Hauptagenten, seine Subagenten und seinen Berater
+- Die Agenten mit den höchsten Kosten (die ersten zehn, mit einem Schalter für alle). Wähle einen aus, um den übrigen Tab auf diesen Agenten zu filtern
 
-:::note[„Gesamte Zeit“ ist nicht die gesamte Zeit]
-Der Lauf-Feed abonniert die 2000 jüngsten Laufprotokolle über alle Arbeitsbereiche und filtert dann auf den aktiven. Auf einem stark genutzten Server mit mehreren Arbeitsbereichen fällt die ältere Historie eines ruhigen Arbeitsbereichs aus diesem Fenster.
-:::
+Die übrigen Tabs und welche Läufe der Hub liest, stehen unter [Observability lesen](/de-DE/handbuch/anleitungen/beobachtbarkeit/).
 
-### Einstellungen → Server → Modellanbieter
+### Nutzung des Anbieter-Plans
 
-Die Karte **Nutzung & Kosten** auf dieser Seite zeigt die beobachteten Ausgaben der letzten sieben Tage als eine einzige Dollarzahl, mit einer Aufschlüsselung je Anbieter und, sofern ein Anbieter sie veröffentlicht, der Zeit bis zum nächsten Zurücksetzen des Kontingentfensters.
+Das Nutzungs-Chip in der Titelleiste zeigt, wie viel von jedem verbundenen Anbieter-Plan du genutzt hast, oder das Restguthaben eines Prepaid-Kontos. Öffne es, um die Nutzungsfenster jedes Kontos und den Zeitpunkt ihres Zurücksetzens zu sehen. Eine Anbieterseite unter **Einstellungen → Server → Modellanbieter** und das Tray-Panel zeigen dasselbe.
 
 ### Die Läufe eines einzelnen Agenten
 
-**Einstellungen → Arbeitsbereich → Agenten** → einen Agenten auswählen → **Protokolle** listet seine Läufe mit Status, Dauer, Start- und Endzeit, PID und Adapter. Dieser Tab zeigt **keine** Kosten — dafür nimmst du die Tabelle je Agent unter Observability → Übersicht.
+**Einstellungen → Arbeitsbereich → Agenten** → einen Agenten auswählen → **Protokolle** listet seine Läufe. Dieser Tab zeigt keine Kosten; dafür nimmst du die Tabelle je Agent auf dem Tab **Übersicht**.
 
 ## Einen autonomen Lauf begrenzen
 
@@ -55,47 +43,20 @@ Diese Läufe haben eine Kostenobergrenze. Ein Lauf, den du mit dem Senden einer 
 | Ein Lauf, den ein Zeitplan oder eine Überwachung startet | 5 Dollar; der Zeitplan stoppt bei seiner eigenen Kostengrenze (50 Dollar, sofern du nicht `--budget` angibst, oder dem Standardwert des Arbeitsbereichs) |
 | Das Review nach einem Ziel oder `/refine` | 1 Dollar |
 
-- Ein Lauf mit Obergrenze stoppt, wenn seine bepreisten Ausgaben die Obergrenze erreichen, beim eingebauten Harness, bei Claude Code und bei ACP-Agenten. Bei 90 % steuern das eingebaute Harness und Claude Code den Agenten zuerst an, abzuschließen und eine saubere Übergabe zu hinterlassen, damit er nicht mitten in der Aufgabe abbricht. Ein ACP-Agent wird bei der Obergrenze abgebrochen.
-- Das _verbleibende_ Budget des Ziels wird in jeden Abschnitt weitergereicht, sodass ein ausdrückliches Budget nie um einen ganzen Abschnitt überschritten wird.
-- `--days N` setzt eine Frist und `--max N` eine Obergrenze für Abschnitte. Beides setzt du ausdrücklich; ohne sie ist das Ziel durch die Kosten und durch seinen Stopp bei fehlendem Fortschritt begrenzt.
+- Ein Lauf mit Obergrenze stoppt, sobald seine bepreisten Ausgaben die Obergrenze erreichen.
 - Ein Ziel, das an sein Budget stößt, stoppt bei **Budget erschöpft** und wird nur mit einem höheren Budget fortgesetzt, das nur die Person geben kann, die es gestartet hat.
-- Ein Lauf einer Pipeline, der an der Obergrenze seiner Orchestrierung angehalten wurde, wartet, bis sein Auftraggeber auf der Seite des Pipeline-Laufs **Grenze erhöhen** drückt. Die neue Obergrenze muss über der alten und über dem bereits Ausgegebenen liegen, höchstens 1.000 Dollar betragen, und eine Obergrenze wird nie entfernt.
-
-Weil die Obergrenze über den Preis läuft, erreicht ein Modell, das der Katalog nicht bepreisen kann, sie nie. So ein Lauf ist stattdessen durch den Schutz vor Endlosschleifen, durch den Stopp eines Ziels bei fehlendem Fortschritt und sein Aufgeben nach drei Fehlern hintereinander sowie durch dich begrenzt.
-
-Eine Nachricht in einem Bereich, eine @-Erwähnung oder ein Pipeline-Schritt außerhalb einer begrenzten Orchestrierung hat keine eigene Kostenobergrenze. Der Lauf endet, wenn das Modell stoppt, wenn du ihn stoppst oder wenn der Schutz vor Endlosschleifen ihn umlenkt.
+- Ein Pipeline-Lauf, der an der Obergrenze seiner Orchestrierung angehalten wurde, wartet, bis sein Auftraggeber auf der Seite des Pipeline-Laufs **Grenze erhöhen** drückt.
 
 ## Tokenverbrauch senken
 
-### Eine lange Unterhaltung verdichten
-
-Tippe `/compact` im Composer des Bereichs. Der Befehl wird auf dem Client abgefangen und landet nie im Transkript; der Server faltet älteren Verlauf in eine verankerte Zusammenfassung, und die Unterhaltung läuft auf dem verdichteten Kontext weiter.
-
-Verdichtet wird nicht, solange ein Agent mitten im Turn ist, und auch dann nicht, wenn nichts alt genug zum Falten ist. Der eingebaute Harness verdichtet außerdem von selbst, sobald der Verlauf sich dem Kontextfenster des Modells nähert.
-
-### Den Aufwand bewusst wählen
-
-Der **Reasoning-Aufwand** eines Agenten (Einstellungen → Arbeitsbereich → Agenten) bietet die Stufen, die das gewählte Modell veröffentlicht. Höhere Stufen verbrauchen mehr Reasoning-Token. Die obersten hebst du dir für Arbeit auf, die sie braucht.
-
-### Das Modell je Agent wählen
-
-Das Modell ist ein Feld je Agent, deshalb kann ein Formatierungs- oder Triage-Agent auf einem günstigen Modell laufen, während ein Architektur-Agent auf einem teuren läuft. Filter die Tabelle je Agent unter Observability → Übersicht nach Modell, um zu sehen, welche Paarung dich wirklich etwas kostet.
-
-### Nach Läufen mit auffällig hohen Tokenzahlen suchen
-
-Öffne das Laufprotokoll in der Übersicht (die 50 neuesten gefilterten Läufe) und die Schublade mit dem Transkript bei allem Ungewöhnlichen. Die üblichen Ursachen sind ein überlanger System-Prompt oder eine überlange Persona, Kontext, der verdichtet gehört hätte, und eine Aufgabe, die aus mehreren kleineren hätte bestehen sollen.
-
-## Was passiert, wenn ein Budget direkt in die Zeile geschrieben wird
-
-Der Vollständigkeit halber, wenn `monthlyBudgetMicros` oder eine Budgetrichtlinie direkt in eine Agentenzeile geschrieben wird:
-
-- Budgets werden **nach** dem Abschluss eines Laufs ausgewertet, nicht vor dem Dispatch. Ein Listener beim Laufabschluss vergleicht die Ausgaben des Agenten seit Monatsbeginn mit seiner Obergrenze.
-- Beim Überschreiten der weichen Schwelle (standardmäßig 80 %) entsteht ein Warnvorfall, und es wird ein Ereignis `BudgetThresholdCrossed` ausgelöst, an das du einen Pipeline-Trigger hängen kannst.
-- Ist das Budget aufgebraucht, entsteht ein harter Vorfall, dasselbe Ereignis wird ausgelöst, und der Lebenszyklusstatus des Agenten wechselt auf `paused`.
-- Die Sperre vor dem Dispatch gibt es, konsultiert wird sie aber nur vom Reaper für verwaiste Läufe und vom Reconciler für gestrandete Tickets, wenn sie die Wiederherstellung einplanen — ein normaler Dispatch erreicht sie nie, und auf dem Dispatch-Pfad prüft nichts den Status `paused`. Das einzige sichtbare Signal ist das Lebenszyklus-Badge im Organigramm.
+- **Verdichte einen langen Verlauf.** Gib `/compact` ein, um älteren Verlauf in einer Zusammenfassung zusammenzufassen. Siehe [Unterhaltungsverlauf](/de-DE/handbuch/konzepte/unterhaltungsverlauf/).
+- **Wähle die Aufwandsstufe.** Der **Reasoning-Aufwand** eines Agenten (**Einstellungen → Arbeitsbereich → Agenten**) bietet die Stufen an, die sein Modell veröffentlicht.
+- **Wähle das Modell je Agent.** Ein Triage-Agent kann auf einem günstigen Modell laufen, während ein Architektur-Agent ein teures nutzt.
+- **Suche nach Läufen mit ungewöhnlich hohen Token-Zahlen.** Öffne in der Lauf-Liste der **Übersicht** den Verlauf von allem Auffälligen. Häufige Ursachen sind ein langer Systemprompt oder eine Persona, ein Verlauf, der hätte verdichtet werden sollen, und eine Aufgabe, die hätte aufgeteilt werden sollen.
 
 ## Verwandte Anleitungen
 
+- [Observability lesen](/de-DE/handbuch/anleitungen/beobachtbarkeit/)
 - [Einen Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
 - [Adapter und Modelle verwalten](/de-DE/handbuch/anleitungen/adapter/)
 - [Einen Agenten diagnostizieren](/de-DE/handbuch/anleitungen/agent-diagnostizieren/)

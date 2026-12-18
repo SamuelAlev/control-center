@@ -24,7 +24,7 @@ void main() {
   group('PipelineDefinition construction', () {
     test('applies the documented defaults', () {
       final def = PipelineDefinition(
-        templateId: 't1',
+        pipelineId: 't1',
         workspaceId: 'ws-1',
         name: 'Demo',
         steps: const [],
@@ -43,7 +43,7 @@ void main() {
 
   group('PipelineDefinition.toJson / fromJson', () {
     final def = PipelineDefinition(
-      templateId: 't1',
+      pipelineId: 't1',
       workspaceId: 'ws-1',
       name: 'Demo',
       description: 'a demo',
@@ -79,7 +79,7 @@ void main() {
     test('toJson carries the export envelope', () {
       final json = def.toJson();
       expect(json['export_schema'], PipelineDefinition.exportSchema);
-      expect(json['template_id'], 't1');
+      expect(json['pipeline_id'], 't1');
       expect(json['workspace_id'], 'ws-1');
       expect(json['name'], 'Demo');
       expect(json['description'], 'a demo');
@@ -91,7 +91,7 @@ void main() {
 
     test('fromJson round-trips without overrides (same workspace)', () {
       final rebuilt = PipelineDefinition.fromJson(def.toJson());
-      expect(rebuilt.templateId, 't1');
+      expect(rebuilt.pipelineId, 't1');
       expect(rebuilt.workspaceId, 'ws-1');
       expect(rebuilt.name, 'Demo');
       expect(rebuilt.description, 'a demo');
@@ -103,19 +103,19 @@ void main() {
       expect(rebuilt.inputs.single.key, 'repo_full_name');
     });
 
-    test('fromJson honors templateId / workspaceId overrides', () {
+    test('fromJson honors pipelineId / workspaceId overrides', () {
       final rebuilt = PipelineDefinition.fromJson(
         def.toJson(),
-        templateId: 'imported',
+        pipelineId: 'imported',
         workspaceId: 'ws-2',
       );
-      expect(rebuilt.templateId, 'imported');
+      expect(rebuilt.pipelineId, 'imported');
       expect(rebuilt.workspaceId, 'ws-2');
     });
 
     test('fromJson tolerates a missing description and null steps/inputs', () {
       final rebuilt = PipelineDefinition.fromJson({
-        'template_id': 't2',
+        'pipeline_id': 't2',
         'workspace_id': 'ws-1',
         'name': 'No frills',
         // description omitted, steps/inputs omitted, is_enabled omitted
@@ -129,7 +129,7 @@ void main() {
 
     test('toJson omits description when null', () {
       final json = PipelineDefinition(
-        templateId: 't1',
+        pipelineId: 't1',
         workspaceId: 'ws-1',
         name: 'No desc',
         steps: const [],
@@ -139,7 +139,7 @@ void main() {
 
     test('fromJson filters non-Map entries in steps/inputs', () {
       final rebuilt = PipelineDefinition.fromJson({
-        'template_id': 't1',
+        'pipeline_id': 't1',
         'workspace_id': 'ws-1',
         'name': 'Junk',
         'steps': [
@@ -156,7 +156,7 @@ void main() {
 
   group('PipelineDefinition lookups', () {
     final def = PipelineDefinition(
-      templateId: 't1',
+      pipelineId: 't1',
       workspaceId: 'ws-1',
       name: 'Demo',
       steps: [
@@ -205,7 +205,7 @@ void main() {
 
     test('entryStep throws when there is no trigger step', () {
       final noTrigger = PipelineDefinition(
-        templateId: 't1',
+        pipelineId: 't1',
         workspaceId: 'ws-1',
         name: 'No trigger',
         steps: [_step(id: 'setup')],
@@ -222,7 +222,7 @@ void main() {
 
   group('PipelineDefinition copyWith', () {
     final base = PipelineDefinition(
-      templateId: 't1',
+      pipelineId: 't1',
       workspaceId: 'ws-1',
       name: 'Demo',
       description: 'desc',
@@ -242,7 +242,7 @@ void main() {
       final next = base.copyWith(isEnabled: false);
       expect(next.isEnabled, isFalse);
       // Preserved.
-      expect(next.templateId, 't1');
+      expect(next.pipelineId, 't1');
       expect(next.workspaceId, 'ws-1');
       expect(next.name, 'Demo');
       expect(next.description, 'desc');
@@ -274,8 +274,8 @@ void main() {
       expect(next.isBuiltIn, isFalse);
       expect(next.isEnabled, isFalse);
       expect(next.version, 9);
-      // templateId/workspaceId are immutable through copyWith.
-      expect(next.templateId, 't1');
+      // pipelineId/workspaceId are immutable through copyWith.
+      expect(next.pipelineId, 't1');
       expect(next.workspaceId, 'ws-1');
     });
 
@@ -286,7 +286,7 @@ void main() {
 
   group('PipelineDefinition == / hashCode', () {
     final a = PipelineDefinition(
-      templateId: 't1',
+      pipelineId: 't1',
       workspaceId: 'ws-1',
       name: 'Demo',
       steps: [
@@ -298,7 +298,7 @@ void main() {
       ],
     );
     final b = PipelineDefinition(
-      templateId: 't1',
+      pipelineId: 't1',
       workspaceId: 'ws-1',
       name: 'Demo',
       steps: [

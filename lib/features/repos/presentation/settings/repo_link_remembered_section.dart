@@ -10,7 +10,7 @@ import 'package:control_center/shared/widgets/workspace_avatar.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Settings → You → General, under Links: the workspaces the user asked
+/// Settings → You → Desktop app: the workspaces the user asked
 /// Control Center to remember for repositories linked in several workspaces.
 ///
 /// User-scoped because the choices follow the user across devices (see

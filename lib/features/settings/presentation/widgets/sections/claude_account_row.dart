@@ -142,10 +142,16 @@ class ClaudeAccountRow extends ConsumerWidget {
                 onSelected: () => _confirmRemove(context, ref, account),
               ),
             ],
-            target: CcIcon(
-              AppIcons.moreHorizontal,
-              size: 16,
-              color: t.fgSecondary,
+            // Inert target: the menu's own tappable drives it and paints
+            // the hover wash.
+            washTarget: true,
+            target: Padding(
+              padding: const EdgeInsets.all(AppSpacing.xs),
+              child: CcIcon(
+                AppIcons.moreHorizontal,
+                size: 16,
+                color: t.fgSecondary,
+              ),
             ),
           ),
         ],

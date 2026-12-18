@@ -2,13 +2,10 @@
 title: Collega un Google Calendar
 description: Collega Google Calendar a uno spazio di lavoro, gestisci più account e riconnetti un account quando un accesso scade.
 slug: it-IT/manuale/guide/collega-calendario
-sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
+sourceHash: 47569c6debc3f4a12ce801ec2bc43902178c8850
 ---
 
-Questa guida mostra come collegare Google Calendar a uno spazio di lavoro. Il
-collegamento è per spazio di lavoro e per membro: sincronizza i
-tuoi eventi di quello spazio in Control Center, dove puoi anche rispondere agli inviti, prenotare, spostare ed eliminare eventi. Per il quadro completo, vedi
-[Calendario e pianificazione](/it-IT/manuale/concetti/calendario/).
+Un account di calendario è per spazio di lavoro e per membro: sincronizza i tuoi eventi di quello spazio di lavoro in Control Center, dove puoi anche rispondere agli inviti, prenotare, spostare ed eliminare eventi. Per il quadro completo, vedi [Calendario e pianificazione](/it-IT/manuale/concetti/calendario/).
 
 ## Prerequisiti
 
@@ -33,17 +30,7 @@ Il modo in cui si conclude dipende da chi esegue l'accesso:
   8 caratteri. Digitalo nella finestra di dialogo, oppure lascia che il browser
   apra Control Center tramite il link `control-center://` ed evita di digitarlo
 
-I tuoi eventi iniziano subito a sincronizzarsi. È il server, non il tuo
-dispositivo, a completare lo scambio e a conservare la credenziale.
-
-L'account è collegato **solo allo spazio di lavoro attivo**, ed è tuo: due
-membri che collegano lo stesso indirizzo Google ottengono account separati.
-Cambia spazio di lavoro e vedrai i calendari di quello spazio.
-
-Il flusso di collegamento richiede `calendar.events` e `calendar.calendarlist.readonly` più
-`openid email`, qualunque sia il client che lo esegue. Un account collegato prima che Control
-Center potesse scrivere su Google ha solo lo scope di sola lettura: ti chiede di ricollegarlo, e
-il nuovo accesso concede il resto.
+I tuoi eventi iniziano a sincronizzarsi subito, e poi ogni due minuti. Ripeti i passaggi per aggiungere un altro account Google; tutti gli account confluiscono nelle stesse viste. Nascondi dalla barra laterale del calendario un calendario che non vuoi vedere.
 
 ## Prenota, sposta, rispondi ed elimina eventi
 
@@ -52,59 +39,15 @@ il nuovo accesso concede il resto.
   scheda accanto con titolo, orari, ospiti, un link di Google Meet, luogo, descrizione e il calendario
   su cui prenotare. **Salva** lo prenota su Google e apre l'evento. Il pulsante **+** nell'intestazione
   del calendario apre la stessa scheda per il prossimo quarto d'ora libero. Premi Esc per scartarla
-- **Sposta un evento:** trascinalo a un altro orario o giorno, oppure trascina il suo bordo inferiore per cambiarne l'orario di fine. Si sposta quando Google ha accettato il nuovo orario; se Google lo rifiuta, torna dove era. Puoi spostare solo i tuoi eventi e quelli che organizzi; un invito resta dove l'ha messo chi lo organizza
+- **Sposta un evento:** trascinalo a un altro orario o giorno, oppure trascina il suo bordo inferiore per cambiarne l'orario di fine. Se Google lo rifiuta, torna dove si trovava. Puoi spostare i tuoi eventi e quelli che organizzi; un invito resta dove l'ha messo chi lo organizza
 - **Rispondi a un invito:** apri l'evento e scegli **Sì**, **Forse** o **No**
-- **Elimina un evento:** aprilo e fai clic sull'icona del cestino. La conferma indica chi è coinvolto:
-  agli ospiti viene comunicato che un evento che organizzi è annullato, mentre eliminare un invito lo
-  rimuove solo dal tuo calendario. Eliminare un'occorrenza di un evento ricorrente lascia intatto il
-  resto della serie
+- **Elimina un evento:** aprilo e fai clic sull'icona del cestino. La conferma indica chi è coinvolto: agli ospiti viene comunicato che un evento che organizzi è annullato, mentre eliminare un invito lo rimuove solo dal tuo calendario
 
-Gli ospiti ricevono l'invito, l'aggiornamento o l'annullamento via email da Google. Spostare un'occorrenza di un evento ricorrente lascia intatto il resto della serie. Puoi prenotare solo
-su calendari su cui il tuo account può scrivere, e solo con i tuoi account: il calendario collegato di
-un altro membro non viene mai proposto.
-
-## Come funziona la sincronizzazione
-
-È il **server** a governare la pianificazione: ogni due minuti esamina gli
-account collegati di ogni spazio di lavoro e scrive gli eventi nel database
-dello spazio di lavoro. I client non parlano mai con Google — leggono ciò che
-ha scritto il server.
-
-La scansione è incrementale. La prima passata per ogni calendario recupera una
-finestra mobile (90 giorni indietro, 90 giorni avanti) e memorizza il token di
-sincronizzazione di Google; le passate successive presentano quel token e
-ricevono solo ciò che è cambiato, ed è questo che rende sostenibile una cadenza
-di due minuti. La finestra viene riancorata con una sincronizzazione completa
-ogni 24 ore e ogni volta che Google invalida il token.
-
-Viene memorizzata solo questa finestra. Una volta al giorno il server rimuove
-gli eventi al di fuori di essa, tranne un evento a cui è collegata una
-riunione registrata. Quando apri un mese al di fuori della finestra, il server
-lo recupera da Google per i tuoi account, così i mesi precedenti e successivi
-continuano a essere visualizzati; impiegano solo un istante a comparire.
-
-Le credenziali risiedono sul server, in `secrets.json` nella directory dati del
-server, scritte con i soli permessi del proprietario (`0600`) — non nel
-portachiavi del sistema operativo e mai su un dispositivo client. Un accesso
-tramite Connect memorizza solo una credenziale sigillata che Connect può aprire
-esclusivamente per questo server; il suo token di accesso resta nella memoria
-del server.
-
-## Collega più account
-
-Uno spazio di lavoro può collegare diversi account Google (ad esempio quello di
-lavoro e quello personale). Ripeti il passaggio di collegamento per ciascuno; i
-loro eventi confluiscono nelle stesse viste mese / settimana / agenda. Ogni
-account si sincronizza e si aggiorna in modo indipendente e ciascuno può essere
-disconnesso per conto suo.
+Spostare o eliminare un'occorrenza di un evento ricorrente lascia intatto il resto della serie. Gli ospiti ricevono l'email di Google.
 
 ## Riconnetti un account scaduto
 
-Se Google invalida definitivamente l'accesso di un account (una sessione
-revocata o scaduta da tempo), la sincronizzazione si ferma e Control Center
-mostra sul calendario un banner **Riconnetti**, più una notifica desktop. Fai
-clic su **Riconnetti** e accedi di nuovo; il banner scompare alla successiva
-sincronizzazione riuscita.
+Se Google invalida in modo permanente l'accesso di un account (una sessione revocata o scaduta da tempo), la sincronizzazione si ferma e Control Center mostra sul calendario un banner **Riconnetti**, più una notifica **Calendario disconnesso**. Fai clic su **Riconnetti** e accedi di nuovo; il banner scompare alla successiva sincronizzazione riuscita.
 
 Lo stesso banner compare quando questo server non può più usare l'accesso: il
 proprietario del server ha cambiato server Connect o ha ruotato la chiave
@@ -118,51 +61,35 @@ suoi eventi sincronizzati e cancella la credenziale memorizzata sul server.
 
 ## Porta il tuo client Google
 
-Usa un tuo client Google solo quando hai scelto **Usa le mie app**. Il client del server vale solo in
-quel caso: con Connect di Control Center o un Connect personalizzato, Connect gestisce ogni canale, Google
-compreso, e il client del server resta salvato ma inutilizzato. Per far sì che la schermata di consenso
-rechi il nome del tuo progetto mentre il server usa Connect, assegna allo spazio di lavoro le proprie app e un client proprio
-([sotto](#assegna-allo-spazio-di-lavoro-un-client-google-proprio)); vale qualunque sia la modalità del server.
+Il client del server vale solo quando il proprietario del server ha scelto **Usa le mie app**. Con Connect, Connect esegue l'accesso Google e il client del server resta salvato ma inutilizzato. Per far sì che la schermata di consenso mostri il nome del tuo progetto mentre il server usa Connect, assegna a uno spazio di lavoro un proprio client ([sotto](#assegna-allo-spazio-di-lavoro-un-client-google-proprio)).
 
 1. Nella [Google Cloud Console](https://console.cloud.google.com/apis/credentials), abilita la **Google Calendar API** e configura la **schermata di consenso OAuth**, aggiungendo gli scope `calendar.events`, `calendar.calendarlist.readonly`, `openid` ed `email`. Finché l'app non è verificata, aggiungi te stesso come **utente di test**.2. Crea un **ID client OAuth** di tipo applicazione **Web application**.
 2. Crea un **OAuth client ID** con tipo di applicazione **Web application**.
 3. Aggiungi l'URI di reindirizzamento autorizzato `<server origin>/oauth/google/callback`. **Impostazioni → Server → Accesso single sign-on → App del fornitore → Google** mostra l'URL esatto sotto **URL di callback**; copialo alla lettera.
 4. Incolla **Id client** e **Segreto client** in quello stesso blocco Google, oppure inseriscili nel file `.env` del server come `GOOGLE_OAUTH_CLIENT_ID` e `GOOGLE_OAUTH_CLIENT_SECRET`.
 
-Il server si rifiuta di avviarsi quando `GOOGLE_OAUTH_CLIENT_SECRET` è esportato
-nell'ambiente del suo processo; tienilo nel file `.env` (in Docker, montalo su
-`/app/bin/.env`). Il secret non lascia mai il server: nessuna risposta RPC lo
-trasporta. Un client id senza il suo secret è una configurazione incompleta, e
-gli accessi a Google vengono rifiutati finché non sono impostati entrambi.
+Il server si rifiuta di avviarsi quando `GOOGLE_OAUTH_CLIENT_SECRET` è esportato nell'ambiente del suo processo; tienilo nel file `.env` (in Docker, montalo su `/app/bin/.env`). Un client id senza il suo secret è una configurazione incompleta, e gli accessi a Google vengono rifiutati finché non sono impostati entrambi.
 
 Passare a un client diverso disconnette tutti da Google Calendar: un accesso
 appartiene al client che l'ha emesso.
 
 ## Assegna allo spazio di lavoro un client Google proprio
 
-Uno spazio di lavoro può collegare Google Calendar tramite un client suo, invece di quello del server.
-Solo un amministratore o un proprietario dello spazio di lavoro può configurarlo.
+Solo un admin o un proprietario dello spazio di lavoro può configurarlo.
 
 1. Crea un client Google di tipo **Web application** come ai passi 1 e 2 sopra
 2. Vai in **Impostazioni → Spazio di lavoro → Integrazioni**. Nella scheda **Control Center Connect** scegli **Usa le mie app** e fai clic su **Applica**
 3. Sotto Calendario compare la scheda **app Google Calendar**. Aggiungi al client l'URI di reindirizzamento mostrato dalla scheda sotto **URL di callback**, così com'è
 4. Incolla **Id client** e **Segreto client**
 
-Gli account di calendario collegati in questo spazio di lavoro passano da quel client, qualunque sia il modo
-in cui il server fa accedere le persone. Non ricadono mai sul client del server o su Connect: finché entrambi
-i campi non sono impostati, Google Calendar è disattivato in questo spazio di lavoro e la scheda indica cosa
-manca. Il secret non lascia mai il server.
+Gli account di calendario collegati in questo spazio di lavoro passano poi da quel client, qualunque sia il modo in cui il server fa accedere le persone. Finché entrambi i campi non sono impostati, Google Calendar è disattivato in questo spazio di lavoro e la scheda indica cosa manca.
 
-**Usa le mie app** vale per tutti i provider insieme: anche GitHub, Linear e la ricerca GIF funzionano solo con
-le app dello spazio di lavoro, ciascuna impostata accanto al proprio provider nella stessa pagina. Passare alle
-app di accesso dello spazio di lavoro, o cambiare l'ID client dello spazio di lavoro, segna ogni account Google di
-questo spazio di lavoro per la riconnessione. I campi salvati restano quando lo spazio di lavoro torna a un'altra
-scelta, ma vengono usati solo con **Usa le mie app**. Gli altri spazi di lavoro del server non ne sono toccati.
+**Usa le mie app** vale per tutti i provider insieme: anche GitHub, Linear e la ricerca GIF funzionano solo con le app dello spazio di lavoro. Passare alle app di accesso dello spazio di lavoro, o cambiarne l'ID client, segna ogni account Google di questo spazio di lavoro per la riconnessione. Gli altri spazi di lavoro del server non ne sono toccati.
 
 ## Risoluzione dei problemi
 
 | Sintomo                                             | Causa probabile                                                                                                                                          |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | **Collega Google Calendar** dice che l'accesso non è configurato | Il server non ha né un client Google proprio né Connect. Il proprietario del server ne sceglie uno in **Impostazioni → Server → Accesso single sign-on** |
 | Google mostra `redirect_uri_mismatch`               | Il reindirizzamento registrato sul client non corrisponde esattamente al valore di **URL di callback**, oppure l'URL pubblico del server è cambiato |
 | `invalid_client` da Google                          | L'ID e il secret provengono da client diversi, oppure il client è stato eliminato                                                                       |

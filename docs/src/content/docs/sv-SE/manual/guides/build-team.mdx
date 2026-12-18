@@ -2,61 +2,37 @@
 title: Bygg ett agentteam
 description: Gruppera agenter under en ledare så att tilldelat arbete går via en koordinator.
 slug: sv-SE/handbok/how-to-guider/bygg-agentteam
-sourceHash: 55add2d16bf90650b7d4cbda7aa78f0fdf1b72e2
+sourceHash: b1fd549227e353419772387053eacfc1083d2d4a
 ---
-
-Den här guiden visar hur du skapar ett team, ger det en ledare och dirigerar arbete till det.
 
 Ett team är en namngiven grupp av agenter inom en arbetsyta, där en agent utses till dess **ledare**. Att tilldela ett ärende till teamet väcker ledaren, som bryter ner arbetet och delegerar till medlemmar; när en medlems körning är klar väcks ledaren igen för att avgöra vad som ska hända härnäst.
 
-Skapa, byt namn på och bemanna team i **Inställningar → Arbetsyta → Agenter → Team**. Du kan dirigera arbete till ett team på två sätt: en agent anropar `assign_ticket` med teamets `team_id`, eller så skickar en pipeline-nod av typen **Team dispatch** ut teamet (utan att tilldela något ärende). Väljaren för ärendets tilldelade visar dig och enskilda agenter.
-
 ## Skapa ett team
 
-1. Öppna **Inställningar → Arbetsyta → Agenter** (`/settings/workspace/agents`).
+1. Öppna **Inställningar → Arbetsyta → Agenter**.
 2. Klicka på **Team** i sidhuvudet.
 3. Klicka på **Lägg till team**.
-4. Ange ett **namn** (till exempel "backend" eller "review squad") och en valfri **beskrivning** och klicka sedan på **Skapa**.
-
-Teamet skapas och markeras, och dess redigerare öppnas i den högra panelen.
+4. Ange ett **Teamnamn** (till exempel "backend" eller "review squad") och en valfri **Beskrivning** och klicka sedan på **Skapa**.
 
 ## Ange ledaren
 
-Det här är steget som hela funktionen hänger på. I teamets redigerare:
-
-1. Under **Ledare** väljer du en agent. Hjälptexten beskriver det exakt: "Koordinatorn som tar emot teamtilldelat arbete och delegerar till den bäst lämpade medlemmen."
+1. Under **Ledare** väljer du en agent: koordinatorn som tar emot teamtilldelat arbete och delegerar till den bäst lämpade medlemmen.
 2. Fyll vid behov i **Driftsinstruktioner** — fritext som lämnas till ledaren tillsammans med varje dirigerat ärende.
 
-Om du befordrar en agent till ledare blir den också medlem om den inte redan var det. Ett team som lämnas på **Ingen ledare** är inaktivt: inget skickas ut när arbete dirigeras till det, och om du tar bort den nuvarande ledaren från medlemslistan står teamet utan ledare igen.
+Ett team som lämnas på **Ingen ledare** är inaktivt: inget skickas ut när arbete dirigeras till det, och om du tar bort den nuvarande ledaren från medlemslistan står teamet utan ledare igen.
 
 ## Lägg till medlemmar
 
-I samma redigerare använder du medlemskortet för att lägga till agenter från arbetsytan och för att ta bort dem. Medlemmarna är den lista som ledaren delegerar inom.
+I samma redigerare använder du **Lägg till medlem** för att lägga till agenter från arbetsytan och **Ta bort från team** för att ta bort dem. En agents **Rapporterar till** spelar ingen roll här.
 
-Team är knutna till arbetsytan: bara agenter i den här arbetsytan kan gå med.
+## Dirigera arbete till teamet
 
-## Ge teamet en yta
+Det finns inget team-alternativ i väljaren för ärendeansvarig. Arbete når ett team på ett av två sätt:
 
-Det finns ingen automatisk teamyta. Om du vill ha en skapar du en vanlig yta från **Ytor** och lägger till teamets agenter i den. En `Team` bär ett namn, en beskrivning, en ledare, instruktioner och medlemmar — ingen koppling till någon yta.
+- En agent anropar `assign_ticket` med teamets `team_id`.
+- En pipeline-nod **Team dispatch** skickar teamet med en prompt, utan ärende. Dess dispatch-läge är `allParallel` (en uppgift per medlem, som väntar tills varje körning är klar) eller `manager` (bara ledaren, som koordinerar i samtalet).
 
-## Rapporteringslinjer är en separat sak
-
-Varje agent har också ett fält som heter **Rapporterar till**, som ställs in i **Inställningar → Arbetsyta → Agenter**. Det bygger arbetsytans rapporteringsträd, som du ser med knappen **Organisationsschema** på agentsidan.
-
-Det styr inte dirigeringen till team. En ledare väljer en delegat ur teamets medlemslista utifrån skills och roll, inte utifrån rapporteringskedjan. Åtkomstbehörigheter för minnet nycklas på agentens roll, inte på rapporteringskedjan, och ingen analysyta aggregerar per team eller hierarki. Delegeringsspärrarna begränsar djupet och upptäcker cykler, men de kräver aldrig att målet är underordnat.
-
-## Vad ett dirigerat ärende gör
-
-När ett ärende faktiskt bär en teamtilldelning:
-
-1. Teamets ledare skickas ut med ärendet, sina driftsinstruktioner och medlemslistan.
-2. Ledaren delegerar till medlemmar och registrerar sin bedömning med verktyget `record_team_activity` — `action` (delegerat), `no_action` (inget mer att göra, vilket stoppar ytterligare återutlösningar) eller `failed`.
-3. En medlemskörning som ledaren startade med en `@mention` eller ett meddelande väcker ledaren igen när den slutar, i konversationen som ledaren väcktes från, begränsat av vakten mot inga åtgärder. Arbete som ledaren överlämnade med `delegate_task` väcker den när ärendet är avgjort, och en fråga den ställde med `ask_agent` väcker den med svaret (se [Agenter som samarbetar](/sv-SE/handbok/how-to-guider/agenter-samarbetar/)).
-
-Pipeline-noden **Team dispatch** är den andra ingången. Den tar ett team-id, en prompt och ett utskicksläge:
-
-- `allParallel` — en uppgift per medlem i ett delat dolt samtal, som pausas tills varje körning är klar, där varje medlems utdata samlas under nodens utdatanyckel
-- `manager` — skickar bara ut ledaren, som koordinerar i samtalet
+Ett team har ingen egen yta. Om du vill ha en skapar du en vanlig yta från **Ytor** och lägger till teamets agenter i den.
 
 ## Relaterade guider
 

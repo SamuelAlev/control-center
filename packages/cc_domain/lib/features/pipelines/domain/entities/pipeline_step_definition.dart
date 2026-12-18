@@ -27,7 +27,7 @@ class PipelineStepDefinition {
     }
   }
 
-  /// Rebuilds a [PipelineStepDefinition] from its [toJson] map (template
+  /// Rebuilds a [PipelineStepDefinition] from its [toJson] map (pipeline
   /// import). An unknown [StepKind] name throws [FormatException]: reading a
   /// terminal or join as a plain `listen` step would change what the graph
   /// does.
@@ -58,7 +58,7 @@ class PipelineStepDefinition {
     );
   }
 
-  /// Serializes this step for template export.
+  /// Serializes this step for pipeline export.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'id': id,
     'kind': kind.name,
@@ -70,7 +70,7 @@ class PipelineStepDefinition {
     if (y != null) 'y': y,
   };
 
-  /// Unique identifier within the template (e.g. 'setup', 'fetch_context').
+  /// Unique identifier within the pipeline (e.g. 'setup', 'fetch_context').
   final String id;
 
   /// What kind of step this is.

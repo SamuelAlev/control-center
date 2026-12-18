@@ -24,7 +24,7 @@ void main() {
     /// Helper that creates a minimal [PipelineContext] for stub calls.
     PipelineContext ctx() => const PipelineContext(
       pipelineRunId: 'run-1',
-      templateId: 'tpl-1',
+      pipelineId: 'tpl-1',
       stepId: 'step-1',
       stepRunId: 'srun-1',
       workspaceId: 'ws-1',

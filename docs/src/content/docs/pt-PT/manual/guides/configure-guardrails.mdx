@@ -2,169 +2,69 @@
 title: Configurar guardrails
 description: Defina regras de permitir, perguntar primeiro e negar para as ações dos agentes, teste-as com a sonda «E se?» e ajuste a autonomia por espaço.
 slug: pt-PT/manual/guias/configurar-guardrails
-sourceHash: 813ec225499d4a47a071bf30855e384471dd0a53
+sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
 ---
 
-Este guia mostra-lhe como configurar as guardrails: as regras que decidem se a
-ação de um agente é executada, se pede aprovação primeiro ou se é recusada.
+As guardrails decidem se a ação de um agente é executada, se pede aprovação primeiro ou se é recusada. São aplicadas do lado do servidor, no momento em que a ferramenta é chamada, nunca por uma instrução num prompt. Escrever uma regra exige o papel `admin`.
 
-As guardrails abrangem as catorze classes de efeitos que cada ferramenta mutável
-declara. São aplicadas do lado do servidor, no momento em que a ferramenta é
-chamada, nunca por uma instrução num prompt.
-
-## Definir uma decisão para uma classe de ações
+## Definir uma decisão para uma ação
 
 1. Aceda a **Definições → Espaço de trabalho → Permissões dos agentes**
 2. Escolha um âmbito com o controlo segmentado: **Espaço de trabalho**,
    **Agente** (e depois escolha o agente) ou **Espaço** (e depois escolha o
    espaço)
-3. Na linha da classe de ações, escolha **Permitir**, **Perguntar primeiro** ou
-   **Negar**
+3. Na linha da ação, escolha **Permitir**, **Perguntar primeiro** ou **Negar**
 4. Para remover uma regra que definiu, pressione o botão de reposição que
    aparece no fim dessa linha (**Repor para o valor herdado**) — a decisão recai
    sobre o âmbito mais amplo
 
-Cada linha mostra a configuração da ação como uma etiqueta de estado e um distintivo
-com a sua origem: **Este âmbito**, **Herdado** ou **Predefinição**. A matriz
-resolve-se no modo Agente (`chat`), pelo que **Predefinição do modo** nunca
-aparece aqui — use a sonda «E se?» com um modo só de leitura selecionado para
-ver essa camada.
+Cada linha mostra de onde vem a respetiva definição: **Este âmbito**, **Herdado** ou **Predefinição**. **Eliminar espaços, pipelines e execuções** e **Alterar pipelines, gatilhos e agendamentos** não oferecem **Permitir**: uma pessoa responde a cada um. As ações e as respetivas predefinições estão listadas em [Guardrails](/pt-PT/manual/conceitos/barreiras/#actionclass-uma-taxonomia-deliberadamente-fechada).
 
-Escrever uma regra exige a função `admin`. Ler a matriz, não.
+Vence o âmbito mais estreito: uma regra de **Espaço** tem prioridade sobre uma regra de **Agente**, que tem prioridade sobre uma regra de **Espaço de trabalho**, por isso um **Permitir** no espaço de trabalho não anula um **Negar** definido para um espaço. Um **Perguntar primeiro** sem ninguém ligado para responder é negado.
 
 Ponto de verificação: defina **Fazer push para um remoto** como **Negar** no
 âmbito do espaço de trabalho e, em seguida, execute a sonda «E se?» abaixo com
 `git push origin main`. O resultado indica `deny` com origem `workspace`.
 
+## Começar a partir de um modelo
+
+1. Na mesma página, em **Modelos de política**, escolha **Estrita**, **Equilibrada** ou **Permissiva** e prima **Aplicar**
+2. Ajuste linhas individuais na matriz, como indicado acima
+
+Um modelo escreve regras comuns do espaço de trabalho, substituindo a definição do seu espaço de trabalho para cada ação que nomeia. Todos os modelos negam envios para `main`, `master`, `release/*` e `production`. **Copiar a política** e **Colar a política** movem as regras de um espaço de trabalho para outro.
+
 ## Rever e revogar aprovações temporárias
 
-Responder a um cartão de aprovação com **Aprovar durante 8 horas** escreve uma aprovação temporária: uma regra que deixa passar o mesmo tipo de ação sem perguntar até terminar. Cada uma aparece nesta página, debaixo da ação a que pertence.
+Responder a um cartão de aprovação com **Aprovar durante 8 horas** cria uma aprovação temporária: uma regra que deixa passar o mesmo tipo de ação sem perguntar até terminar.
 
 1. Aceda a **Definições → Espaço de trabalho → Permissões dos agentes** e escolha o âmbito. Uma aprovação é escrita para o espaço de onde veio a pergunta, por isso escolha **Espaço** e depois esse espaço
-2. Por baixo da linha da ação, leia a entrada: o que permite (por exemplo, pushes para branches que correspondem a `feature/**`), as palavras **Aprovação temporária**, quem a deu quando foi outra pessoa, e quando termina
+2. Por baixo da linha da ação, leia a entrada: o que permite (por exemplo, envios para branches que correspondem a `feature/**`), quem a deu e quando termina
 3. Para a terminar já, aponte para a entrada e carregue em **Revogar**. Os agentes voltam a perguntar a partir da sua ação seguinte
 
-A linha continua a mostrar a configuração da própria ação, e uma linha por baixo dela conta os casos listados abaixo que são permitidos mesmo assim. As regras condicionais que um modelo de política escreveu aparecem na mesma lista, e as regras de comando num grupo **Comandos** depois da última ação. No âmbito do espaço de trabalho, uma nota sob o resumo conta as aprovações temporárias definidas para espaços isolados ou agentes. Num espaço ou agente, conta as do espaço de trabalho, que também se aplicam aí.
-
-Uma aprovação temporária só dispensa uma pergunta. Nunca anula **Negar**: se puser uma ação em **Negar** enquanto houver uma em curso, a entrada dela mostra **sem efeito enquanto estiver em Negar** até terminar ou a revogar. Alterar a configuração de uma ação deixa as suas aprovações temporárias no lugar, e revogar uma deixa a configuração.
-
-## Compreender como uma decisão é resolvida
-
-A resolução dá **primeiro prioridade à especificidade e depois à
-restritividade**:
-
-1. Regras de **Espaço**, depois de **agente**, depois de **espaço de trabalho**.
-   O primeiro âmbito com uma regra correspondente decide e a resolução termina
-   aí
-2. Se nenhuma regra corresponder, aplica-se a **predefinição do modo** — um modo
-   só de leitura (plan, review, orchestrate) recusa doze das catorze classes
-3. Se o modo não tiver nada a dizer, aplica-se a **predefinição**
-
-Dentro de um mesmo âmbito, uma regra de comando resolve-se pelo prefixo
-correspondente mais longo e um conflito igualmente específico resolve-se **pelo
-mais restritivo** — negar prevalece sobre perguntar primeiro, que prevalece
-sobre permitir. Uma ação que declara várias classes resolve cada uma de forma
-independente e depois combina-as pelo mais restritivo.
-
-:::caution[Permitir não prevalece sobre negar]
-Uma regra mais estreita ganha por especificidade e um empate é desfeito pela
-restritividade — por isso um **Permitir** no âmbito do espaço de trabalho não se
-sobrepõe a um **Negar** em lado nenhum.
-:::
-
-Uma decisão **Perguntar primeiro** apresenta um único pedido de aprovação que
-abrange todas as classes resolvidas como `prompt`. **Sem um aprovador ligado, a
-ação é negada**, tanto para comandos de shell como para chamadas de ferramentas
-do harness. Isto é intencional: uma execução sem controlo é pior do que uma
-recusada.
-
-### Classes de ações e predefinições
-
-| Classe de ação                    | Predefinição     |
-| --------------------------------- | ---------------- |
-| Eliminar um ficheiro              | Perguntar primeiro |
-| Escrever fora da árvore de trabalho | Permitir       |
-| Criar um commit                   | Permitir         |
-| Fazer push para um remoto         | Perguntar primeiro |
-| Abrir um pull request             | Perguntar primeiro |
-| Atualizar ou fazer merge de um pull request | Perguntar primeiro |
-| Escrever num rastreador externo   | Perguntar primeiro |
-| Aceder à rede                     | Permitir         |
-| Ler um segredo                    | Permitir         |
-| Instalar um pacote                | Permitir         |
-| Executar um processo              | Permitir         |
-| Alterar a estrutura do espaço de trabalho | Permitir  |
-| Controlar um recinto (rig)        | Permitir         |
-| Executar comandos no host         | Perguntar primeiro |
-
-A taxonomia é fechada. Uma nova ferramenta lançada sem declarar as suas classes
-falha um teste de trinquete em CI, pelo que nada chega com um conjunto de efeitos
-silenciosamente vazio.
+Uma aprovação temporária nunca anula **Negar**: se definir uma ação como **Negar** enquanto uma estiver em curso, a respetiva entrada mostra **sem efeito enquanto estiver em Negar** até terminar ou a revogar.
 
 ## Testar uma regra com a sonda «E se?»
 
-Antes de alterar uma regra, verifique como a política atual já a resolve.
-
 1. Na mesma página, desça até **E se?**
-2. Escolha uma **Ação** (uma das catorze classes)
-3. Opcionalmente, preencha **Comando** (por exemplo `git push origin main`),
-   **Agente**, **Espaço** e **Modo**
+2. Escolha uma **Ação**
+3. Opcionalmente, preencha **Comando (opcional)** (por exemplo `git push origin main`), **Agente (opcional)**, **Espaço (opcional)** e **Modo**
 4. Leia o resultado: a decisão, o motivo e **Origem:**
 
-A sonda executa o mesmo resolvedor que o percurso de aplicação usa, sobre as suas
-regras em vigor, pelo que a resposta é exata. Quando uma aprovação temporária decide, a origem mostra **Aprovação temporária** seguida do seu âmbito. Se a resposta o surpreender, altere uma regra na matriz acima e volte a sondar.
+A sonda usa o mesmo resolvedor que os agentes usam, por isso a resposta é exata. Escolha um modo só de leitura para ver a camada **Predefinição do modo**, que a matriz não mostra.
 
 ## Definir o dial de autonomia de um espaço
 
-O dial é por agente e por espaço e compõe-se com as regras em vez de as
-substituir.
-
 1. Abra o espaço
 2. Abra **Gerir participantes** a partir do cabeçalho do espaço
-3. Em **Autonomia**, na linha do agente, escolha um nível:
+3. Em **Autonomia**, na linha do agente, escolha **Padrão**, **Somente propor**, **Agir com aprovação** ou **Agir livremente**
 
-| Nível                 | Efeito                                                                                              |
-| --------------------- | --------------------------------------------------------------------------------------------------- |
-| **Padrão**            | Sem definição no espaço — comporta-se como **Agir com aprovação**                                    |
-| **Somente propor**    | Todas as ferramentas controladas são negadas de imediato, com uma mensagem a dizer ao agente para propor a ação em vez disso |
-| **Agir com aprovação** | As ações de risco passam pelo portão de aprovação de falha fechada                                  |
-| **Agir livremente**   | Pré-aprova tudo o que não tenha sido resolvido como uma negação firme                                |
-
-:::caution[Agir livremente engole todos os pedidos]
-Com **Agir livremente**, uma decisão **Perguntar primeiro** é concedida sem lhe
-perguntar. Apenas um `deny` — de uma regra, da predefinição do modo ou de uma
-predefinição — continua a bloquear. Recorra a ele quando estiver a vigiar o
-espaço, não como predefinição.
-:::
-
-O dial só alcança o harness integrado. O adaptador Claude Code executa as suas
-próprias ferramentas fora deste portão.
+**Somente propor** recusa cada ação sujeita a barreiras, e o agente propõe-a numa mensagem. **Agir livremente** ignora apenas as perguntas que nenhuma regra fez; uma regra **Perguntar primeiro** continua a perguntar. **Padrão** comporta-se como **Agir com aprovação**.
 
 ## Saber onde as guardrails não chegam
 
-A tabela **Onde as regras são aplicadas**, no fundo da mesma página, é a versão
-na aplicação disto: por classe de efeito, indica se cada executor a interceta no
-portão de política, se a deixa à sandbox ou se não a consegue intercetar de todo.
-
-- **O adaptador Claude Code** só é controlado em parte das suas próprias
-  chamadas de ferramentas. O Claude Code é lançado com
-  `--dangerously-skip-permissions`, pelo que as suas chamadas de read, write e
-  edit nunca passam pelo controlo. Os seus comandos de bash chegam a ele através
-  de um hook que classifica a linha de comandos, e os seus pushes passam pelo
-  gateway de push como os de qualquer agente. São também controlados a
-  superfície de ferramentas MCP a que ele chama de volta e o comando de shell
-  que o Control Center lança para o iniciar.
-- **O verbo de saída de um modo** (`submit_plan`, `propose_orchestration`) está
-  fixado e nunca pode ser negado — de outro modo, um modo ficaria estruturalmente
-  incapaz de produzir o seu único resultado.
-- **Se a sandbox sustenta estas regras depende do anfitrião.** Onde o `cc_server`
-  encontra um backend, envolve a CLI do Claude Code e a ferramenta `bash` do
-  harness, pelo que uma regra que não escreveu continua a ter um piso do SO por
-  baixo. **No Windows não existe nenhum** e no Linux ou WSL2 sem `bwrap` e
-  `socat` também não existe — aí, as guardrails mais a superfície de ferramentas
-  do modo são toda a aplicação, e não uma segunda linha dela. Veja em que caso se
-  encontra com
-  [Configurar políticas de sandbox](/pt-PT/manual/guias/politicas-de-sandbox/).
+- **As leituras do Claude Code** nunca passam pela barreira. Os seus comandos de shell, escritas de ficheiros e chamadas à web passam por ela, e os seus envios passam pelo gateway de envio, como os de qualquer agente.
+- **O verbo de saída de um modo** (`submit_plan`, `propose_orchestration`) não é bloqueado por **Somente propor**, por isso o modo continua a poder entregar.
+- **Sem sandbox**, estas regras são toda a imposição, e não uma segunda linha. Verifique em que caso está com [Configurar políticas de sandbox](/pt-PT/manual/guias/politicas-de-sandbox/#verificar-se-as-suas-execuções-de-agente-correm-em-sandbox).
 
 ## Guias relacionados
 

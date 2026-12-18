@@ -4,8 +4,7 @@ part of 'webhook_delivery_dao.dart';
 
 // ignore_for_file: type=lint
 mixin _$WebhookDeliveryDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
-  $PipelineTemplatesTableTable get pipelineTemplatesTable =>
-      attachedDatabase.pipelineTemplatesTable;
+  $PipelinesTableTable get pipelinesTable => attachedDatabase.pipelinesTable;
   $PipelineTriggersTableTable get pipelineTriggersTable =>
       attachedDatabase.pipelineTriggersTable;
   $PipelineRunsTableTable get pipelineRunsTable =>
@@ -18,10 +17,10 @@ mixin _$WebhookDeliveryDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
 class WebhookDeliveryDaoManager {
   final _$WebhookDeliveryDaoMixin _db;
   WebhookDeliveryDaoManager(this._db);
-  $$PipelineTemplatesTableTableTableManager get pipelineTemplatesTable =>
-      $$PipelineTemplatesTableTableTableManager(
+  $$PipelinesTableTableTableManager get pipelinesTable =>
+      $$PipelinesTableTableTableManager(
         _db.attachedDatabase,
-        _db.pipelineTemplatesTable,
+        _db.pipelinesTable,
       );
   $$PipelineTriggersTableTableTableManager get pipelineTriggersTable =>
       $$PipelineTriggersTableTableTableManager(

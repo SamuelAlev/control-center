@@ -2,12 +2,10 @@
 title: Tạo GitHub App
 description: Cấp cho máy chủ của bạn một GitHub App riêng chỉ với một cú nhấp, cài đặt nó ở nơi có kho mã của bạn, để mọi người trong tổ chức có thể dùng nó từ bất kỳ máy chủ nào.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/github-app
-sourceHash: e58a9f9ff53eb59fe1059dcd8898c41b284a1e85
+sourceHash: f79fbaf0af091786152b2100affe52c8300a18f7
 ---
 
-Hướng dẫn này cho bạn biết cách cấp cho máy chủ của mình một GitHub App riêng. Việc
-này mất khoảng hai phút, chỉ chủ sở hữu máy chủ thực hiện, và chỉ phải làm một lần
-cho mỗi máy chủ.
+Chỉ chủ máy chủ làm việc này, một lần cho mỗi máy chủ, và mất khoảng hai phút.
 
 :::note[Bạn có thể không cần đến nó]
 Khi đã bật Control Center Connect, mọi người đăng nhập GitHub qua app dùng chung của
@@ -17,21 +15,7 @@ Control Center, hoặc qua app mà Connect của tổ chức bạn dùng. Hãy �
 Để đăng nhập vào tài khoản của chính bạn sau đó, xem
 [Thiết lập tích hợp GitHub](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-github/).
 
-## Ứng dụng này làm gì
-
-Một lần đăng ký đáp ứng hai công việc khác nhau:
-
-| Công việc | Thứ trả lời nó | Vì sao quan trọng |
-| --- | --- | --- |
-| **Một người đăng nhập** | Id client và bí mật client của app | Mọi người có một thông tin xác thực GitHub của riêng mình, trên máy chủ, trên mọi thiết bị |
-| **Máy chủ hành động** | Id app và khóa riêng | Agent, pipeline, các bộ thăm dò và câu trả lời của bot nhận token cho một kho mã tại một thời điểm |
-
-Công việc thứ hai không bao giờ mượn thông tin xác thực của một người trọn gói. Mỗi
-token mà máy chủ cấp chỉ bao phủ một kho mã và được giới hạn trong những gì một thành
-viên chịu trách nhiệm có thể làm ở đó. Đọc một kho mã đã liên kết chỉ cần app; mọi thao
-tác ghi cần một thành viên có quyền push. Tự động hóa không bao giờ phê duyệt một pull request.
-
-App riêng của máy chủ chỉ được dùng khi chọn **Dùng ứng dụng của riêng tôi**. Với Control Center Connect hoặc Connect tùy chỉnh, Connect chạy mọi làn, kể cả GitHub; app của máy chủ vẫn được lưu nhưng không dùng cho đến khi bạn chuyển lại. Một không gian làm việc chạy trên app riêng ([Cấp cho một không gian làm việc app riêng](#cấp-cho-một-không-gian-làm-việc-app-riêng)) dùng app riêng của nó, bất kể chế độ của máy chủ. Một app thiếu một số trường là một lỗi, không phải phương án dự phòng: đăng nhập GitHub bị từ chối cho đến khi mọi trường được đặt.
+Ứng dụng làm hai việc: người dùng đăng nhập qua nó, và máy chủ nhận token từ nó cho agent, pipeline và thăm dò, mỗi lần một kho mã và không bao giờ vượt quá những gì một thành viên chịu trách nhiệm có thể làm ở đó. Một ứng dụng thiếu một số trường là lỗi, không phải phương án dự phòng: đăng nhập GitHub bị từ chối cho đến khi mọi trường được thiết lập.
 
 ## Điều kiện tiên quyết
 
@@ -51,9 +35,7 @@ App riêng của máy chủ chỉ được dùng khi chọn **Dùng ứng dụng
 5. GitHub đưa bạn quay về máy chủ, máy chủ lưu id app, khóa riêng, id client và bí mật
    client, rồi mở trang cài đặt của app
 
-Không có gì được sao chép bằng tay, và mã chuyển đổi đi thẳng từ GitHub tới máy chủ
-của bạn. Liên kết chỉ dùng được một lần và hết hạn sau mười phút; nếu hết hạn, hãy nhấn
-**Tạo ứng dụng GitHub của tôi** lần nữa.
+Liên kết chỉ dùng được một lần và hết hạn sau mười phút; nếu hết hạn, hãy nhấn **Tạo ứng dụng GitHub của tôi** lần nữa.
 
 App được đặt tên `Control Center <code>` và chỉ yêu cầu đúng những gì Control Center dùng:
 
@@ -84,19 +66,7 @@ Một ứng dụng đã đăng ký nhưng chưa cài đặt thì có thể đăn
 Để cài đặt trên một tài khoản khác về sau, một quản trị viên không gian làm việc vào **Cài đặt → Không gian làm việc → Tích hợp**, tìm **Các bản cài đặt ứng dụng GitHub** trên thẻ **Ứng dụng GitHub** dưới Lưu trữ mã và nhấn **Cài ứng dụng GitHub**. Danh sách hiển thị mọi tài khoản mà
 app đã được cài đặt và đánh dấu một bản cài đặt bị tạm ngưng.
 
-## Chia sẻ bản cài đặt của một tổ chức
-
-Một tổ chức cài GitHub App một lần. Sau đó, bất kỳ ai trong tổ chức đăng nhập GitHub
-trên một máy chủ Control Center đều có thể dùng bản cài đặt, dù đó là máy chủ nào:
-của bạn, của đồng nghiệp hay của chính họ. Không cần ủy quyền riêng cho từng máy chủ.
-
-Mỗi token mà máy chủ nhận được thuộc về chính người đã đăng nhập, giới hạn ở một kho
-mã và vai trò của người đó trong kho mã ấy, nên nó không vượt quá những gì người đó có
-thể làm trên GitHub. Nhật ký kiểm toán của GitHub hiển thị người đó, hành động qua ứng dụng.
-
-Để ngăn Control Center truy cập một tổ chức, chủ sở hữu tổ chức gỡ bản cài đặt hoặc thu
-hẹp các kho mã của nó trên GitHub. Xóa một người khỏi tổ chức cũng chấm dứt quyền truy
-cập của họ.
+Một tổ chức cài đặt ứng dụng một lần; sau đó bất kỳ ai trong đó đăng nhập qua ứng dụng có thể dùng bản cài đặt, từ bất kỳ máy chủ nào. Để ngăn Control Center tiếp cận một tổ chức, một chủ sở hữu của tổ chức gỡ bản cài đặt hoặc thu hẹp các kho mã của nó trên GitHub.
 
 ## Đăng ký bằng tay thay thế
 
@@ -112,6 +82,8 @@ Thẻ **Ứng dụng nhà cung cấp** cũng nhận các giá trị trực tiế
 **Expire user authorization tokens** bật, và cấp các quyền trong bảng trên. Nhấn
 **Kiểm thử**: nó hỏi GitHub xem app đã được cài trên những tài khoản nào, nên "đã lưu" và
 "hoạt động" không bị nhầm lẫn.
+
+Để xoay khóa riêng hoặc client secret của ứng dụng, tạo một khóa mới trên trang GitHub của ứng dụng, dán nó vào **Ứng dụng nhà cung cấp** và nhấp **Kiểm thử**.
 
 ## Cấu hình từ `.env` của máy chủ
 
@@ -140,8 +112,7 @@ Một không gian làm việc có thể chạy trên một app riêng thay vì a
 2. Trên thẻ **Control Center Connect**, chọn **Dùng ứng dụng của riêng tôi** và nhấn **Áp dụng**. Mọi người đăng nhập lại qua các ứng dụng của không gian làm việc
 3. Thẻ **Ứng dụng GitHub** dưới Lưu trữ mã giờ có các trường của app: **Id ứng dụng** và **Khóa riêng** dưới **Hoạt động thay mặt không gian làm việc này**, **Id client** và **Bí mật client** dưới **Đăng nhập cho mọi người**. Nhấn **Kiểm thử** khi đã đặt đủ
 
-Thành viên khi đó đăng nhập vào app đó cho không gian làm việc này. Một không gian làm việc trên app riêng không bao giờ rơi về app của máy chủ hay về Connect: cho đến khi các trường của nó đầy đủ, công việc GitHub của nó bị từ chối. Cùng lựa chọn này áp dụng cho Google Calendar, Linear và tìm GIF, mỗi cái có các trường riêng bên cạnh nhà cung cấp của nó trên cùng trang. Xem [Cấp cho một không gian làm việc ứng dụng Linear riêng](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-linear/#cấp-cho-một-không-gian-làm-việc-ứng-dụng-linear-riêng) và [Cấp cho một không gian làm việc client Google riêng](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-lich/#cấp-cho-một-không-gian-làm-việc-client-google-riêng). Các lựa chọn khác trên thẻ đó, và mỗi lựa chọn làm gì, nằm trong [Lựa chọn riêng của từng không gian làm việc](/vi-VN/so-tay/tham-chieu/connect/#lựa-chọn-riêng-của-từng-không-gian-làm-việc).
-
+Thành viên khi đó đăng nhập vào app đó cho không gian làm việc này. Một không gian làm việc trên app riêng không bao giờ rơi về app của máy chủ hay về Connect: cho đến khi các trường của nó đầy đủ, công việc GitHub của nó bị từ chối. Cùng lựa chọn này áp dụng cho Google Calendar, Linear và tìm GIF; xem [Cấp cho một không gian làm việc ứng dụng Linear riêng](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-linear/#cấp-cho-một-không-gian-làm-việc-ứng-dụng-linear-riêng) và [Lựa chọn riêng của từng không gian làm việc](/vi-VN/so-tay/tham-chieu/connect/#lựa-chọn-riêng-của-từng-không-gian-làm-việc).
 
 ## Xử lý sự cố
 
@@ -179,4 +150,3 @@ Applications → Installed GitHub Apps** của tài khoản.
 - [Nói chuyện với Control Center từ một PR GitHub](/vi-VN/so-tay/huong-dan-thuc-hanh/hoi-thoai-pr-github/)
 - [Kết nối máy chủ mã](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-ma/)
 - [Chạy máy chủ Connect](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-connect/)
-- [Quản lý khóa API](/vi-VN/so-tay/huong-dan-thuc-hanh/khoa-api/)

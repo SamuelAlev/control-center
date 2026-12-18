@@ -52,7 +52,10 @@ final class GitHubLinkChecks {
   /// repository the App does reach ([ValidationException]). A repository the
   /// App does not reach is invisible to an App sign-in too, so that answer
   /// is the App's, not the person's: it comes back as the soft "not
-  /// installed" / "not selected" outcome with where to fix it. Without a
+  /// installed" / "not selected" outcome with where to fix it. Connect's
+  /// shared App cannot say which repositories an installation covers, so
+  /// there every repository GitHub hides from the linker under an installed
+  /// App is "not selected". Without a
   /// GitHub lane nothing can mint for the link, so there is nothing more to
   /// check.
   ///
@@ -102,6 +105,7 @@ final class GitHubLinkChecks {
           repo,
           identity: identity,
           human: userId,
+          hiddenFromHuman: true,
         );
         if (appSide != null && appSide.state.blocksAutomation) {
           final found = [appSide];
@@ -152,8 +156,32 @@ final class GitHubLinkChecks {
     if (identity.lane == GitHubLane.none) {
       return const [];
     }
-    return _checkAutomation(workspaceId, owner, repo, identity: identity);
+    return _checkAutomation(
+      workspaceId,
+      owner,
+      repo,
+      identity: identity,
+      notSelectedWhenHidden: await _recordedNotSelected(
+        workspaceId,
+        owner,
+        repo,
+      ),
+    );
   }
+
+  /// Whether [owner]/[repo] is recorded as not selected in its installation.
+  Future<bool> _recordedNotSelected(
+    String workspaceId,
+    String owner,
+    String repo,
+  ) async =>
+      (await _repoAccess.issueFor(
+        workspaceId,
+        forge: ForgeHost.github,
+        owner: owner,
+        name: repo,
+      ))?.state ==
+      RepoAccessState.repoNotSelected;
 
   void _linkChecked(
     String workspaceId,
@@ -186,6 +214,11 @@ final class GitHubLinkChecks {
         link.owner,
         link.repo,
         identity: identity,
+        notSelectedWhenHidden: await _recordedNotSelected(
+          workspaceId,
+          link.owner,
+          link.repo,
+        ),
       );
       await _recordChecked(workspaceId, link.owner, link.repo, found);
       _linkChecked(workspaceId, link.owner, link.repo, found);
@@ -203,9 +236,15 @@ final class GitHubLinkChecks {
   ///
   /// Nothing is minted: the App side is read from the App's installations
   /// ([_appSide]), through the accountable person when one is signed in,
-  /// else through [fallbackHuman] (the member linking it). A repository whose
+  /// else through [fallbackHuman] (the member linking it, whose own read
+  /// has just seen the repository). A repository whose
   /// path now names another repository than the one linked is reported as
   /// such, unless [pinned] is false (a link being made).
+  ///
+  /// On Connect, a repository hidden from the accountable person under an
+  /// installed App is theirs to fix ("cannot see") unless
+  /// [notSelectedWhenHidden]: the link was recorded as "not selected" and
+  /// nothing has proven the App reaches it since ([_recordedNotSelected]).
   Future<List<RepoAccessIssue>> _checkAutomation(
     String workspaceId,
     String owner,
@@ -213,6 +252,7 @@ final class GitHubLinkChecks {
     required GitHubLaneIdentity identity,
     String? fallbackHuman,
     bool pinned = true,
+    bool notSelectedWhenHidden = false,
   }) async {
     final ownerSide = <RepoAccessIssue>[];
     final human = await _accountableHuman(workspaceId);
@@ -275,6 +315,7 @@ final class GitHubLinkChecks {
       repo,
       identity: identity,
       human: through,
+      hiddenFromHuman: personCannotSee && notSelectedWhenHidden,
     );
     // An App sign-in sees only what the App reaches: when the App does not
     // reach the repository, that is the reason, not the person.
@@ -329,14 +370,20 @@ final class GitHubLinkChecks {
   /// /repos/{owner}/{repo}/installation`, and the cached installation
   /// listing for which of the first two it is). Connect cannot answer for
   /// the shared App, so it reads the installations [human] can see: an
-  /// owner without one is "not installed"; past that, Connect decides when
-  /// it mints.
+  /// owner without one is "not installed". Whether an installed App covers
+  /// the repository is Connect's to say when it mints, with one exception:
+  /// when [hiddenFromHuman] says GitHub hid the repository from [human]'s
+  /// own read. Their sign-in is the App's, which sees a private repository
+  /// only inside the installation's selection, so that is reported as "not
+  /// selected" with the installation's page (the same answer when the
+  /// account itself cannot see it: either way nothing is minted for it).
   Future<RepoAccessIssue?> _appSide(
     String workspaceId,
     String owner,
     String repo, {
     required GitHubLaneIdentity identity,
     required String? human,
+    bool hiddenFromHuman = false,
   }) async {
     try {
       switch (identity.lane) {
@@ -405,6 +452,17 @@ final class GitHubLinkChecks {
               'The GitHub App installation on $owner is suspended.',
             );
           }
+          if (hiddenFromHuman) {
+            return _issue(
+              owner,
+              repo,
+              RepoAccessState.repoNotSelected,
+              'The GitHub App is installed on $owner, but GitHub does not '
+              'show it $owner/$repo: add the repository to the '
+              "installation's repositories, with an account that can see it.",
+              installUrl: _installationSettingsUrl(mine).toString(),
+            );
+          }
           return null;
       }
     } on GitHubAppMintRefused catch (e) {
@@ -423,6 +481,19 @@ final class GitHubLinkChecks {
       );
     }
   }
+
+  /// Where [installation]'s repository selection is changed on GitHub.
+  static Uri _installationSettingsUrl(GitHubInstallationView installation) =>
+      installation.targetType == 'Organization'
+      ? Uri.https(
+          'github.com',
+          '/organizations/${installation.accountLogin}/settings/'
+              'installations/${installation.installationId}',
+        )
+      : Uri.https(
+          'github.com',
+          '/settings/installations/${installation.installationId}',
+        );
 
   Future<Uri?> _installLinkOrNull(String workspaceId) async {
     try {

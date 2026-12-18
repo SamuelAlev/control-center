@@ -2,58 +2,21 @@
 title: Usar revisão com IA
 description: Execute o pipeline pr_review em uma PR, leia os achados e o veredito e publique a revisão no GitHub.
 slug: pt-BR/manual/guias/revisao-com-ia
-sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
+sourceHash: ad7d5682a1d9750660e9645961935541a0ece487
 ---
-
-Este guia mostra como fazer agentes revisores revisarem uma pull request e como
-publicar o resultado no GitHub.
 
 ## Inicie uma revisão com IA
 
-1. Abra a PR e vá até a aba **Visão geral**
-2. Abra o menu de overflow ⋯ na linha de ações e escolha **Ask AI**
+1. Abra a PR
+2. Abra o menu da PR na barra de título, depois do breadcrumb, escolha **Ask AI** e um nível: **Claro**, **Equilibrada** ou **Aprofundada**
 
-O item só aparece enquanto a PR está aberta — é uma ação de pré-merge. O mesmo
-botão é oferecido como **Ask AI** no estado vazio da aba **Revisão**, antes de
-existir qualquer revisão.
+Somente uma PR aberta pode ser revisada.
 
-O Control Center inicia o pipeline `pr_review` predefinido e abre a aba
-**Revisão** da PR para você acompanhar. O pipeline:
+O Control Center inicia o pipeline `pr_review` predefinido e abre a aba **Revisão** da PR para você acompanhar.
 
-1. Abre o espaço de revisão da própria PR, cujo worktree isolado tem a PR em
-   checkout na sua ref de head
-2. Distribui os revisores do nível de revisão do espaço de trabalho — três por
-   padrão (os agentes predefinidos **qa**, **architect** e **engineer**, em
-   paralelo). Não há detecção de linguagem nem de domínio
-3. Faz um segundo olhar, em uma thread chamada **Gap review**, nos arquivos alterados que os primeiros revisores não abriram. Isso acontece quando eles não registraram nada, em uma revisão `thorough` e em uma revisão `balanced` que deixou arquivos sem leitura
-4. Faz o agente líder (CEO) verificar cada achado contra o código (confirmando, descartando ou marcando como corrigido)
-5. Faz outro agente verificar, em uma thread chamada **Second check**, os achados críticos e importantes que o líder descartou. Um achado que se sustenta volta a ficar aberto
-6. Faz o líder consolidar o que sobrar em um passo a passo
-7. Finaliza: agrupa os achados em grupos de consenso e calcula o veredito.
-   Quando a associação chega a `awaiting approval`, **Publicar no GitHub**
-   aparece na aba Revisão
+O nível padrão do espaço de trabalho é definido em **Configurações → Espaço de trabalho → Geral**, no cartão **Política do espaço de trabalho**. Consulte [Revisão com IA](/pt-BR/manual/conceitos/revisao-com-ia/) para saber o que cada nível informa e como o veredito é calculado.
 
-Uma revisão que não encontra nada leva um pouco mais de tempo do que antes: ela só é relatada como limpa depois que o segundo olhar também não encontrar nada.
-
-Até onde a revisão vai é o **nível de revisão** do espaço de trabalho — `light`
-(um revisor), `balanced` (três, o padrão) ou `thorough` (todos os cinco,
-incluindo os especialistas de segurança e desempenho) — definido em
-**Configurações → Espaço de trabalho → Geral**, no cartão
-**Política do espaço de trabalho**. Um nível mais leve registra exatamente a
-mesma quantidade de achados; apenas relata menos deles em destaque.
-
-Todos os revisores publicam no único espaço de revisão da PR, e é isso que
-torna seus achados comparáveis. Consulte
-[Revisão com IA](/pt-BR/manual/conceitos/revisao-com-ia/) para entender como as
-peças se encaixam.
-
-O `pr_review` vem apenas com um gatilho manual. Para que ele dispare em toda PR
-publicada, adicione um gatilho você mesmo — consulte
-[Despachar agentes revisores](/pt-BR/manual/guias/despachar-revisores/). Você
-também pode iniciar uma revisão pelo próprio GitHub, sem precisar de gatilho de
-pipeline: mencione o bot do servidor na PR ou adicione o rótulo `ai-review` —
-consulte
-[Falar com o Control Center a partir de uma PR do GitHub](/pt-BR/manual/guias/conversas-pr-github/).
+`pr_review` vem apenas com um gatilho manual. Para que ele dispare em toda PR nova, adicione um gatilho você mesmo; consulte [Despachar agentes revisores](/pt-BR/manual/guias/despachar-revisores/). Você também pode iniciar uma revisão pelo próprio GitHub, sem precisar de gatilho de pipeline: mencione o bot do servidor na PR ou adicione o rótulo `ai-review`; consulte [Falar com o Control Center a partir de uma PR do GitHub](/pt-BR/manual/guias/conversas-pr-github/).
 
 Se um toast avisar que já existe uma revisão em andamento para esta pull
 request, é porque uma já está em execução; permaneça na aba **Revisão** ou abra
@@ -61,110 +24,28 @@ request, é porque uma já está em execução; permaneça na aba **Revisão** o
 
 ## Leia os achados
 
-Os revisores registram achados como **nós de revisão** no espaço de revisão.
-Cada um carrega:
+A aba **Revisão** mostra o relatório do líder ao lado da lista de achados, que você pode filtrar por tipo e status. O relatório abre com o veredito, **Ship**, **Hold** ou **Block**; consulte [O veredito](/pt-BR/manual/conceitos/revisao-com-ia/#o-veredito) para saber como ele é calculado.
 
-| Campo           | Descrição                                                     |
-| --------------- | ------------------------------------------------------------- |
-| Tipo            | `bug`, `suggestion`, `recommendation`, `question` ou `ticket` |
-| Prioridade      | P0 (crítico) → P3 (detalhe)                                   |
-| Categoria       | `security`, `stability`, `data_integrity`, `correctness`, `performance` ou `maintainability` |
-| Arquivo e linha | Onde o achado está ancorado                                   |
-| Código original | O código sobre o qual o achado trata                          |
-| Código sugerido | A correção proposta                                           |
-| Confiança       | Quão confiante o revisor está                                 |
-| Status          | `open` → `consensus-ready` → `resolved` ou `dismissed`        |
+Quando dois revisores avaliam a mesma linha de forma muito diferente, um aviso de discordância aparece acima da lista de achados. Leia esses primeiro: é ali que o seu julgamento vale mais.
 
-Um achado só chega a **consensus-ready** quando um revisor _par_ o confirma. Um
-agente não pode confirmar o próprio achado, então a opinião de um único revisor
-nunca progride sozinha.
+Quando a pull request avança depois da revisão, um aviso diz **Esta revisão está desatualizada**. **Revisar novamente** executa uma nova passagem que registra apenas o que os novos commits introduzem, e o relatório diz o que foi resolvido, adicionado e continua aberto desde a última revisão.
 
-A aba **Revisão** mostra a lista de achados, filtrável por tipo e status, com um
-alternador para achados descartados, ao lado do artefato que o agente
-consolidador publicou. A visão determinística — coortes, o painel multi-eixo,
-diffs de contrato e visuais — é calculada no servidor, mas não tem superfície no
-app; consulte
-[Computação de revisão](/pt-BR/manual/guias/computacao-de-revisao/) para saber o
-que a passagem produz.
+## Agir sobre os achados
 
-## Confira o painel de discordâncias
-
-Quando dois revisores ancoram achados no mesmo arquivo e linha, mas os avaliam
-de formas muito diferentes — prioridades com dois ou mais níveis de diferença,
-ou um chamando de `bug` enquanto o outro chama de `suggestion` —, um painel de
-discordância aparece acima da lista de achados. Leia esses primeiro: é onde as
-opiniões dos revisores divergem e o seu julgamento vale mais.
-
-## Leia o veredito
-
-Quando o agente líder finaliza, ele calcula um **veredito**:
-
-| Veredito  | Significado                                      |
-| --------- | ------------------------------------------------ |
-| **Ship**  | Nada bloqueante encontrado                       |
-| **Hold**  | Problemas que devem ser resolvidos antes do merge |
-| **Block** | Problemas críticos que precisam ser corrigidos   |
-
-O veredito carrega uma pontuação de confiança agregada e contagens de achados
-por prioridade.
-
-As seções **Before merging** e **Fit** do passo a passo são o conselho do líder: o que ele resolveria primeiro, e se a mudança faz o que a sua descrição diz. Elas não alteram o veredito.
-
-Os eixos de revisão então entram nele e só podem torná-lo **mais** severo. Um
-eixo com portão que falha força **Block**; um eixo com portão que não pôde ser
-concluído (`partial`) ou não pôde rodar de forma alguma (`unavailable`) força no
-mínimo **Hold**. A ausência de evidência nunca libera um portão.
+- **Enviar _n_ achados ao agente** escreve um pedido de correção para os achados críticos, principais e menores abertos, ou para os que você marcou, em uma conversa de Agente no espaço da PR. Leia ou altere e depois envie: o agente corrige os achados na branch da PR e faz o push.
+- **Comentar _n_ selecionados** publica os achados marcados como comentários inline, sem um veredito.
 
 ## Publique a revisão no GitHub
-
-A publicação é um passo separado e deliberadamente condicionado ao usuário. O
-pipeline `pr_review` mantém a revisão no Control Center; ele não publica no
-GitHub.
 
 1. Na aba **Revisão**, espere até **Publicar no GitHub** aparecer
 2. Pressione **Publicar no GitHub**
 
-O Control Center envia **uma** revisão do GitHub. Achados já resolvidos ou
-descartados são ignorados. O botão inclui todos os achados abertos restantes.
-(A ferramenta MCP `publish_review_to_github` usa por padrão apenas achados
-confirmados por pares.) Os que carregam uma âncora de arquivo e linha viram
-comentários em linha; todo o resto é incorporado ao corpo do resumo. No GitHub, a revisão leva o veredito: **Ship** aprova o pull request,
-**Block** em um achado crítico pede mudanças, e o que fica no meio é um
-comentário. Um toast então exibe **Publicada**.
-
-A revisão é da IA, então ela é postada pelo bot do Control Center, não por você. O bot age dentro do que você pode fazer no repositório, e as @-menções nos achados são neutralizadas para que a publicação não notifique ninguém. No app compartilhado Control Center Connect, a revisão é enviada pelo próprio Connect, o que exige que você tenha acesso de push ao repositório.
-
-Se o GitHub rejeitar uma âncora em linha porque a linha não faz parte do diff, a
-revisão inteira é reenviada com todos os achados incorporados ao corpo, para que
-nada seja descartado em silêncio.
-
-:::caution[A publicação passa pelas barreiras]
-`pr_review.publishReview` declara a classe de ação `prPublish` e passa pelo
-ponto de estrangulamento das barreiras. Se a decisão resolvida for `prompt` e
-nenhum aprovador estiver conectado, a publicação é negada — as barreiras falham
-fechadas. Defina uma regra explícita em
-Configurações → Espaço de trabalho → Permissões dos agentes se quiser que ela
-rode sem supervisão.
-:::
-
-Outros pipelines integrados publicam diretamente no GitHub: `cross_review`,
-`pr_triage`, `ticket_to_pr` e `pre_merge_gate` terminam cada um em um passo de
-comentário, que o servidor publica. Só o `pr_review` retém a saída para você.
-Nenhum deles faz merge ou aprova.
-
-## Despache os revisores você mesmo
-
-Para ter controle sobre quais papéis revisam a PR e quais arquivos cada um
-examina, use a ferramenta MCP `dispatch_reviewers` dentro de um espaço de
-revisão existente, ou adicione nós de revisor a um pipeline. Os dois caminhos,
-com a assinatura exata da ferramenta, estão em
-[Despachar agentes revisores](/pt-BR/manual/guias/despachar-revisores/).
+O Control Center envia **uma** revisão com todos os achados abertos, publicada pelo bot do Control Center. No GitHub, **Ship** aprova a pull request, **Block** com um achado crítico solicita alterações, e qualquer coisa entre os dois é um comentário. Consulte [A publicação continua com você](/pt-BR/manual/conceitos/revisao-com-ia/#a-publicação-continua-com-você) para os detalhes.
 
 ## Guias relacionados
 
 - [Revisar e fazer merge de uma PR](/pt-BR/manual/guias/revisar-e-fazer-merge-de-pr/)
 - [Despachar agentes revisores](/pt-BR/manual/guias/despachar-revisores/)
-- [Computação de revisão (coortes e eixos)](/pt-BR/manual/guias/computacao-de-revisao/)
 
 ## Conceitos relacionados
 

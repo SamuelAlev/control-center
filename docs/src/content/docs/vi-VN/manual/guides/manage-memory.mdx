@@ -1,93 +1,39 @@
 ---
 title: Quản lý bộ nhớ không gian làm việc
-description: Xem lại, chỉnh sửa và cắt tỉa những sự kiện cùng chính sách mà agent đã ghi vào một không gian làm việc.
+description: Xem, sửa và cắt tỉa các sự kiện và chính sách mà agent đã ghi vào không gian làm việc, và quyết định các cải tiến mà chúng đề xuất.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-bo-nho
-sourceHash: 881f39402d3ad23b4602b5e575daaec404c71c3b
+sourceHash: b1fa50e5e03eb29c0792dcac0ff7170d361991f3
 ---
 
-Hướng dẫn này trình bày cách làm việc với kho tri thức của một không gian làm
-việc.
+Bộ nhớ nằm ở **Cài đặt → Không gian làm việc → Bộ nhớ**, gồm bốn tab: **Sự kiện**, **Chính sách**, **Cải tiến** và **Đồ thị tri thức**.
 
-Điều quan trọng cần biết trước khi bắt đầu: **giao diện bộ nhớ là bề mặt để xem
-lại, không phải để soạn thảo.** Sự kiện và chính sách do agent ghi — thông qua
-`propose_fact` và `propose_policy`, cùng `supersede_fact` và `supersede_policy`
-để thay thế chúng. `remember` ghi một mục thuộc tầng nóng, giới hạn theo phiên, mà
-`consolidate_memory` có thể nâng cấp thành một sự kiện sau này. Các quyết định
-cuộc họp đã ghi lại được thu hoạch vào miền `decisions`; không có thu hoạch nào
-khi các lần chạy agent hoàn tất. Việc bạn làm ở đây là đọc những gì chúng đã ghi,
-sửa lại, vô hiệu hóa hoặc xóa đi.
-
-Bộ nhớ nằm tại **Cài đặt → Không gian làm việc → Bộ nhớ**
-(`/workspaces/<id>/settings/memory`). Nó không phải là một đích đến cấp cao nhất
-trên thanh bên.
-
-## Ba thẻ
-
-Trang có đúng ba thẻ. Sự kiện và Chính sách hiển thị số lượng trực tiếp; đồ thị
-thì không:
-
-- **Sự kiện** — mọi sự kiện trong không gian làm việc, kèm số lượng những sự kiện
-  chưa bị thay thế
-- **Chính sách** — các quy tắc mang tính quy phạm được nhóm theo miền, kèm số
-  lượng những chính sách đang hoạt động
-- **Đồ thị tri thức** — một khung tương tác gồm các miền, chủ đề, sự kiện và chính
-  sách
-
-Miền không phải thứ bạn tự tạo. Một miền ra đời khi agent ghi sự kiện hoặc chính
-sách đầu tiên vào đó; không có điều khiển tạo miền nào ở bất kỳ đâu trong giao
-diện.
+Bạn xem và sửa bộ nhớ tại đây; agent là bên ghi nó. Không có nút **Thêm sự kiện** hay **Thêm chính sách**. Để đưa điều gì đó vào bộ nhớ, hãy nói với một agent.
 
 ## Xem lại và sửa một sự kiện
 
 1. Mở thẻ **Sự kiện**.
-2. Dùng ô tìm kiếm để thu hẹp danh sách. Đây chỉ là bộ lọc chuỗi con trên miền,
-   chủ đề và nội dung của từng sự kiện — không có chỉ mục từ khóa, không có xếp
-   hạng.
-3. Dùng bộ lọc phạm vi để hiển thị mọi phạm vi, chỉ sự kiện toàn không gian làm
-   việc, hoặc sự kiện của một kho mã.
-4. Dùng nút chuyển sắp xếp để sắp theo độ mới hoặc theo độ tin cậy.
-5. Nhấp vào điều khiển chỉnh sửa của một sự kiện.
+2. Thu hẹp danh sách bằng ô tìm kiếm, bộ lọc loại, bộ lọc phạm vi (tất cả phạm vi, toàn không gian làm việc hoặc một kho) và sắp xếp theo **Gần đây** / **Độ tin cậy**.
+3. Nhấn vào một sự kiện để mở trang của nó.
+4. Nhấn **Sửa**, thay đổi miền, chủ đề, nội dung hoặc độ tin cậy, rồi lưu.
 
-Hộp thoại chỉnh sửa cho phép bạn thay đổi:
-
-- **Miền** — di chuyển một sự kiện giữa các miền
-- **Chủ đề** — nhãn ngắn của sự kiện
-- **Nội dung** — văn bản tri thức
-- **Độ tin cậy** — thanh trượt theo bước 5%
-
-Lưu để ghi lại. Không có nút **Thêm sự kiện**; hộp thoại chỉ mở trên một dòng đã
-tồn tại.
-
-## Xem các sự kiện bị thay thế
-
-Thẻ Sự kiện có công tắc **Hiện bản bị thay thế**. Các sự kiện bị thay thế mặc định
-bị ẩn và được công tắc đó hiện ra; đây chính là nơi lưu dấu vết kiểm toán — việc
-thay thế không bao giờ xóa.
-
-## Xóa một sự kiện
-
-Dùng điều khiển xóa của một sự kiện rồi xác nhận. Đây là xóa thật, không phải thay
-thế: hãy dùng nó cho những sự kiện vốn dĩ không nên ghi lại, và để agent thay thế
-những sự kiện mà _nội dung_ của chúng đã thay đổi.
+**Xóa** trên trang của sự kiện sẽ gỡ bỏ nó vĩnh viễn. Hãy dùng cho các sự kiện đã được ghi nhận nhầm. Khi nội dung của một sự kiện thay đổi, agent sẽ thay thế nó thay vì vậy, và phiên bản cũ vẫn nằm dưới bộ lọc **Đã thay thế**.
 
 ## Quản lý chính sách
 
-Thẻ **Chính sách** nhóm các chính sách đang hoạt động theo miền và đẩy những chính
-sách không hoạt động xuống một mục ở cuối. Với mỗi chính sách, bạn có thể:
+Tab **Chính sách** nhóm các chính sách theo miền, những chính sách không hoạt động xếp cuối. Trên dòng của một chính sách, **Vô hiệu hóa** hoặc **Kích hoạt** nó: đây là tùy chọn có thể đảo ngược và thường là lựa chọn đúng. Chỉ các chính sách đang hoạt động mới đến được prompt của agent. Mở một chính sách để sửa quy tắc, miền hoặc vai trò bắt buộc của nó, hoặc để xóa.
 
-- **Sửa** nó
-- **Xóa** nó
-- **Vô hiệu hóa** / **Kích hoạt** nó — lựa chọn có thể đảo ngược và thường là lựa
-  chọn đúng. Chỉ những chính sách đang hoạt động mới đến được prompt của agent.
+## Quyết định về các cải tiến
 
-Như với sự kiện, không có điều khiển tạo mới.
+Sau một mục tiêu đã được xác minh, hoặc khi bạn gõ `/refine`, một agent có thể đề xuất thay đổi đối với sự kiện bộ nhớ, chính sách, ghi chú agent hoặc kỹ năng. Chúng chờ trên tab **Cải tiến**.
+
+1. Mở một đề xuất để xem nó thay đổi gì và bằng chứng đằng sau nó.
+2. Nhấn **Chấp nhận** hoặc **Từ chối**.
+
+**Hoàn tác** sẽ đảo ngược một thay đổi đã chấp nhận, miễn là chưa ai thay đổi mục tiêu kể từ đó. Chỉ quản trị viên không gian làm việc mới có thể quyết định một đề xuất thay đổi kỹ năng hoặc chính sách cho toàn không gian làm việc. Thay đổi kỹ năng phải vượt qua đánh giá trước: nhấn **Chạy đánh giá** trên đề xuất. Xem [Đánh giá một kỹ năng](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-skill/#đánh-giá-một-kỹ-năng).
 
 ## Khám phá đồ thị tri thức
 
-Thẻ **Đồ thị tri thức** bày biện các miền, chủ đề, sự kiện và chính sách thành một
-khung nút có thể điều hướng — di chuyển, thu phóng, kéo các nút. Chạm vào một nút
-sẽ mở bảng chi tiết của nút đó, từ đó có thể truy cập chính những hộp thoại chỉnh
-sửa như trên. Đây là cách nhanh nhất để thấy những miền nào thực sự có dữ liệu.
+Tab **Đồ thị tri thức** bày các miền, chủ đề, sự kiện và chính sách thành một canvas. Chọn một nút để xem chi tiết trong bảng bên, nơi bạn cũng có thể bật hoặc tắt một chính sách. Đây là cách nhanh nhất để thấy những miền nào thực sự có dữ liệu.
 
 ## Chỉnh sửa bộ nhớ làm việc của một agent
 
@@ -97,46 +43,17 @@ nó tại thời điểm điều phối. Agent tự ghi vào đó bằng `record
 
 **Cài đặt → Không gian làm việc → Agent** → chọn agent → thẻ **Bộ nhớ**.
 
-## Cấp quyền truy cập
+## Tìm kiếm tại đây và tìm kiếm bởi agent
 
-Cấp quyền truy cập bộ nhớ ánh xạ vai trò của một agent vào một quyền (`none`,
-`read`, `write`) theo từng miền. Ghi chúng bằng các thao tác
-`memory_access_grant.*`.
+Hộp tìm kiếm lọc những gì trang đã tải. Agent tìm bằng `search_memory`, công cụ này cũng xếp hạng theo ý nghĩa, nên một sự kiện bạn không tìm thấy ở đây vẫn có thể đến được agent. Để kiểm tra những gì agent nhớ, hãy hỏi nó.
 
-Hai điều cần hiểu về cách chúng được giải quyết:
-
-- **Thao tác đọc mở khi lỗi.** Khi không có dòng cấp quyền nào cho cặp (vai trò,
-  miền), quyền hiệu lực là `read`. Thao tác ghi duy nhất ném lỗi khi không có
-  quyền `write` là `propose_policy`. Ghi sự kiện không bị chặn bởi cấp quyền.
-- **Cấp quyền được đánh khóa theo vai trò của agent.** Các công cụ đề xuất mặc định
-  `agent_role` còn thiếu thành `general`. Một cấp quyền viết cho vai trò khác không
-  ràng buộc những agent đó; cấp quyền `general` thì có.
-
-## Tìm kiếm không giống nhau ở mọi nơi
-
-Có ba thứ khác nhau đều được gọi là "tìm kiếm bộ nhớ" và chúng không khớp với
-nhau:
-
-| Nơi                                 | Việc nó làm                                                                                                  |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Ô tìm kiếm của thẻ Sự kiện          | Lọc chuỗi con trên những sự kiện đã được nạp sẵn trong máy khách                                             |
-| Thao tác RPC `memory_fact.search`   | Chỉ tìm kiếm từ khóa FTS5 — một máy khách mỏng không thể gửi kèm embedding truy vấn, nên tìm kiếm kết hợp vẫn nằm trong nội bộ máy chủ |
-| Công cụ `search_memory` phía agent  | `keyword`, `semantic` hoặc `hybrid` (mặc định). Chế độ hybrid hợp nhất bốn tiếng nói: từ vựng, ngữ nghĩa, thời gian và đồ thị |
-
-Vì vậy, một agent và trang Bộ nhớ sẽ không xếp hạng cùng một truy vấn theo cùng một
-cách. Khi bạn muốn kiểm tra xem agent thực sự có thể nhớ lại được gì, hãy hỏi
-chính agent.
-
-## Nhúng vector
-
-Sự kiện được nhúng **tại thời điểm ghi** và chỉ khi mô hình nhúng trên thiết bị đã
-được cài đặt. Kiểm tra trạng thái của nó tại **Cài đặt → Máy chủ → Bảo trì → Tìm kiếm ngữ nghĩa**. Hãy cài mô hình trước khi agent bắt đầu ghi
-bộ nhớ nếu bạn muốn truy hồi ngữ nghĩa.
+Xếp hạng theo ý nghĩa cần mô hình nhúng chạy trên thiết bị. Hãy cài nó trong **Cài đặt → Máy chủ → Bảo trì → Tìm kiếm ngữ nghĩa** trước khi agent bắt đầu ghi bộ nhớ: các sự kiện đã ghi trước đó sẽ không bao giờ được nhúng.
 
 ## Hướng dẫn liên quan
 
 - [Tạo và cấu hình một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/)
-- [Dùng máy chủ MCP](/vi-VN/so-tay/huong-dan-thuc-hanh/may-chu-mcp/)
+- [Cài đặt và quản lý skill](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-skill/)
+- [Theo đuổi một mục tiêu](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/)
 
 ## Khái niệm liên quan
 

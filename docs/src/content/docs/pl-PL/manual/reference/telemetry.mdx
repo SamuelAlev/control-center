@@ -2,7 +2,7 @@
 title: Analityka użycia
 description: Co Control Center rejestruje, gdy analityka użycia jest włączona, kto o tym decyduje i co nigdy nie jest wysyłane.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna/analityka-uzycia
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center może wysyłać **pseudonimowe zdarzenia użycia** do instancji [Umami](https://umami.is). Analityka użycia jest **wyłączona, dopóki operator serwera jej nie włączy**. Ustawienie należy do serwera i dotyczy każdego połączonego z nim klienta: aplikacji desktopowej, aplikacji webowej, telefonu i samego serwera.
@@ -19,7 +19,7 @@ Analityka użycia jest niezależna od ustawienia **Udostępnianie raportów awar
 | `DO_NOT_TRACK=1` | Środowisko `cc_server` | Zatrzymuje raportowanie przez sam serwer, niezależnie od stanu przełącznika. Klienci nadal stosują się do przełącznika |
 | Serwer demonstracyjny | Automatycznie | Publiczny serwer demonstracyjny sam niczego nie wysyła. Odwiedzający nie mogą zmienić przełącznika |
 
-Klienci odczytują ustawienie z serwera (`telemetry.config`, a potem na bieżąco przez `telemetry.watch`). Do czasu otrzymania odpowiedzi zdarzenia czekają w niewielkim buforze w pamięci. Jeśli odpowiedź jest odmowna, bufor zostaje odrzucony. Wyłączenie przełącznika odrzuca wszystko, co wciąż czeka w kolejce, i natychmiast zatrzymuje wysyłanie na każdym kliencie.
+Dopóki klient nie odczyta ustawienia z serwera, jego zdarzenia czekają w niewielkim buforze w pamięci, który zostaje odrzucony, jeśli odpowiedź brzmi nie. Wyłączenie przełącznika odrzuca wszystko, co wciąż czeka w kolejce, i natychmiast zatrzymuje wysyłanie na każdym kliencie.
 
 ## Co nigdy nie jest wysyłane
 
@@ -91,7 +91,7 @@ Rejestrowane przez aplikację desktopową, aplikację webową i telefon w odpowi
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | Tryb skupienia się zakończył, przedwcześnie lub po upływie czasu |
 | `dictation_started` | | Rozpoczęło się dyktowanie w polu redagowania |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | Dyktowanie się zakończyło. Rejestrowana jest tylko długość transkrypcji |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | Aplikacja poprosiła serwer o uruchomienie potoku |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | Aplikacja poprosiła serwer o uruchomienie potoku |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | Ponowiono nieudane uruchomienie |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | Uruchomienie zostało anulowane z aplikacji |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | Działający krok został przerwany siłą |
@@ -128,7 +128,7 @@ Rejestrowane przez `cc_server` dla faktów, których żaden pojedynczy klient ni
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | Uruchomienie agenta się zakończyło |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | Agent zatrzymał się, czekając na człowieka |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | Polityka akcji odrzuciła akcję agenta |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Uruchomienie potoku się zakończyło. `trigger` to `manual`, typ zdarzenia, które je rozpoczęło, albo tylko rodzaj nazwanego wyzwalacza (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Uruchomienie potoku się zakończyło. `trigger` to `manual`, typ zdarzenia, które je rozpoczęło, albo tylko rodzaj nazwanego wyzwalacza (`webhook`) |
 | `pull_request_published` | `workspace_id`, `pr_id` | Opublikowano pull request z przestrzeni |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | Scalono pull request otwarty przez agenta |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | Zapisano nagranie spotkania |
@@ -153,11 +153,13 @@ Zdarzenia są wysyłane pojedynczo do `<host>/api/send` z kolejki w pamięci mie
 
 ## Kierowanie kompilacji do innej instancji
 
-Miejsce docelowe jest ustalane w czasie kompilacji:
+Miejsce docelowe jest ustalane w czasie kompilacji, za pomocą tych definicji budowania:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-Adapter dostawcy znajduje się w `packages/cc_analytics`. Obsługa innej usługi analitycznej oznacza dodanie tam adaptera. Plan śledzenia i zasady prywatności pozostają bez zmian.
+## Zobacz też
+
+- [CLI cc_server](/pl-PL/podrecznik/dokumentacja-referencyjna/cc-server-cli/#inne-zmienne-środowiskowe): `DO_NOT_TRACK` i `CC_ANALYTICS_DEBUG`

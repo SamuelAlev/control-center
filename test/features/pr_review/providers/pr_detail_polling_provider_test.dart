@@ -211,6 +211,78 @@ void main() {
       },
     );
 
+    test('invalidateAttachments re-fetches every lane that embeds attachments, '
+        'once per window', () async {
+      final repo = _TrackingRepository();
+      var detail = 0;
+      var issueComments = 0;
+      var reviews = 0;
+      var reviewComments = 0;
+      var commentIndex = 0;
+      final container = ProviderContainer(
+        overrides: [
+          prRepositoryProvider(_pr).overrideWithValue(repo),
+          prDetailProvider(_pr).overrideWith((ref) {
+            detail++;
+            return Stream<PullRequest?>.value(null);
+          }),
+          prIssueCommentsProvider(_pr).overrideWith((ref) {
+            issueComments++;
+            return Stream.value(const <IssueComment>[]);
+          }),
+          prReviewsProvider(_pr).overrideWith((ref) {
+            reviews++;
+            return Stream.value(const <PrReviewSubmission>[]);
+          }),
+          prReviewCommentsProvider(_pr).overrideWith((ref) {
+            reviewComments++;
+            return Stream.value(const <PrCodeReviewComment>[]);
+          }),
+          prReviewCommentIndexProvider(_pr).overrideWith((ref) {
+            commentIndex++;
+            return Stream.value(const <PrCodeReviewComment>[]);
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      for (final sub in [
+        container.listen(prDetailPollingProvider(_pr), (_, _) {}),
+        container.listen(prDetailProvider(_pr), (_, _) {}),
+        container.listen(prIssueCommentsProvider(_pr), (_, _) {}),
+        container.listen(prReviewsProvider(_pr), (_, _) {}),
+        container.listen(prReviewCommentsProvider(_pr), (_, _) {}),
+        container.listen(prReviewCommentIndexProvider(_pr), (_, _) {}),
+      ]) {
+        addTearDown(sub.close);
+      }
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        [detail, issueComments, reviews, reviewComments, commentIndex],
+        [1, 1, 1, 1, 1],
+      );
+
+      final notifier = container.read(prDetailPollingProvider(_pr).notifier);
+      // A comment's image token expired: its lane has to be asked again, not
+      // only the description's.
+      await notifier.invalidateAttachments();
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.invalidatePrCalls, 1);
+      expect(
+        [detail, issueComments, reviews, reviewComments, commentIndex],
+        [2, 2, 2, 2, 2],
+      );
+
+      // The refresh minted new URLs; an image that still fails asks again at
+      // once, and must not start a loop.
+      await notifier.invalidateAttachments();
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.invalidatePrCalls, 1);
+      expect(
+        [detail, issueComments, reviews, reviewComments, commentIndex],
+        [2, 2, 2, 2, 2],
+      );
+    });
+
     test(
       'refreshAll clears hasDiffUpdate and resets server-cache-bust flag',
       () async {

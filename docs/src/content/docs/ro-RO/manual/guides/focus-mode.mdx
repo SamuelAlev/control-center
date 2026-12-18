@@ -3,199 +3,94 @@ title: Folosește modul focus și peisajele sonore
 description: Rulează o sesiune de focus cronometrată, cu o pastilă flotantă de numărătoare inversă și notificări suprimate, și modelează peisajul sonor adaptiv care rulează sub ea.
 dateModified: 2026-08-17
 slug: ro-RO/manual/ghiduri-practice/modul-focus
-sourceHash: ff9c662a34d0f9de367d9b1cbee34e55db6a4d28
+sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
 ---
 
-Acest ghid arată cum să rulezi o sesiune de focus: un interval cronometrat în
-care Control Center suprimă notificările neurgente și afișează o pastilă de
-numărătoare inversă peste celelalte ferestre ale tale. Acoperă și peisajul sonor
-care rulează (implicit) sub ea — o pistă ambientală fără sfârșit, pe care
-serverul tău o sintetizează în direct, modelată de dispoziția pe care o alegi,
-de vremea de afară și de ora din zi.
-
-O sesiune de focus este o funcție de nivel de shell. Nu este legată de niciun
-pilon — nu schimbă layoutul, nu ascunde bara laterală și nu modifică nicio
-suprafață de revizuire a PR.
+O sesiune de focus este un interval cronometrat în care Control Center suprimă notificările neurgente și afișează o pastilă cu numărătoare inversă peste celelalte ferestre ale tale. Un peisaj sonor este o pistă ambientală fără sfârșit, pe care serverul tău o sintetizează în direct din dispoziția aleasă, vremea de unde te afli și ora din zi. Implicit, pornește odată cu o sesiune de focus.
 
 :::note[Doar pe desktop]
-Pastila flotantă și mini-playerul detașabil al peisajului sonor sunt ferestre
-native înrudite, montate doar de bootstrap-ul de desktop. Versiunea web de la
-`app.usectrl.dev` nu are niciuna dintre ele și nicio conductă de notificări a
-sistemului de operare, așa că o sesiune de focus nu are ce să afișeze sau să
-suprime acolo. Panoul peisajului sonor și redarea lui funcționează oriunde te
-conectezi la un server.
+Pastila flotantă și mini-playerul peisajului sonor sunt ferestre de desktop, iar aplicația web nu afișează notificări de sistem, așa că o sesiune de focus nu are acolo ce să afișeze sau să suprime. Peisajul sonor rulează și în aplicația web.
 :::
 
 ## Pornește o sesiune de focus
 
-1. Dă clic pe pictograma de focus din dreapta barei de titlu (tooltip **Pornește
-   sesiunea de focus**)
-2. În dialog, scrie un **Obiectiv** opțional — la ce lucrezi
+1. Apasă **Pornește sesiunea de focus** în partea de jos a barei laterale
+2. În dialog, scrie un **Obiectiv** opțional
 3. Alege o **Durată**: 25m, 50m, 1h, 1h 30m sau 2h. Valoarea implicită este 50m,
    iar ultima alegere este reținută
-4. Apasă **Pornește**
+4. Lasă **Blochează notificările** activat ca să silențiezi notificările neurgente, sau dezactivează-l ca să păstrezi doar cronometrul
+5. Apasă **Pornește**
 
-Punct de control: butonul din bara de titlu este înlocuit de un chip în culoarea
-de accent care arată minutele rămase, pastila flotantă apare peste celelalte
-ferestre ale tale și — cu **Pornește cu modul focus** activat — peisajul sonor
-începe să ruleze.
+Intrarea din bara laterală arată acum minutele rămase, pastila apare peste celelalte ferestre ale tale și, cu **Pornește cu modul focus** activat, peisajul sonor începe să ruleze.
 
-Alte două puncte de intrare ajung la aceeași sesiune:
-
-- **⌘K → Pornește sesiunea de focus** deschide același dialog.
-- **⌘⇧⌥F** pornește imediat o sesiune cu durata reținută și fără obiectiv — sare
-  peste dialog. Dacă apeși din nou, sesiunea se încheie.
+Poți porni o sesiune și din ⌘K (**Pornește sesiunea de focus**), din meniul barei de meniu sau din panoul din tavă, ori cu **⌘⇧⌥F**, care pornește una imediat, cu durata ta amintită și fără obiectiv.
 
 ## Citește pastila flotantă
 
-Pastila este o fereastră mică, fără chenar, pe care o poți trage oriunde.
-Afișează:
+Pastila arată timpul rămas, obiectivul tău și o bară de progres, iar o poți muta oriunde. Treci cu cursorul peste ea pentru **Pauză**, **Reia** și **Complete**.
 
-- Un punct de prezență în timp real și timpul rămas în formatul `mm:ss`
-- Obiectivul tău sau „Focus session” atunci când nu ai setat unul
-- O bară de progres subțire de-a lungul marginii de jos
-
-Treci cu cursorul peste ea pentru a dezvălui două acțiuni:
-
-- **Pause** / **Resume** — oprește numărătoarea inversă. Pauza este locală
-  pastilei; sesiunea în sine rămâne activă.
-- **Complete** — încheie sesiunea.
-
-Pastila folosește întotdeauna paleta întunecată, indiferent de tema pe care o
-folosește fereastra principală, pentru că plutește peste conținut arbitrar de pe
-desktop.
-
-Dacă închizi pastila din bara de titlu, sesiunea continuă să ruleze. Apasă
-butonul de imagine în imagine de lângă chipul de focus (tooltip **Minimizează în
-bară**) pentru a o readuce.
+Dacă închizi pastila, sesiunea continuă să ruleze. Apasă minutele din bara laterală și alege **Minimizează în bară** ca s-o readuci.
 
 ## Află ce se suprimă
 
-În timp ce o sesiune este activă cu **Blochează notificările** activat (setarea
-implicită), Control Center elimină toate notificările cu excepția a două
-categorii, care sunt livrate întotdeauna:
-
-- **Întâlnirea începe curând** — o alertă de întâlnire pe care o vezi abia după
-  ce s-a întâmplat nu are nicio valoare
-- **PR publicat**
-
-Tot restul este suprimat în tăcere pe toată durata sesiunii — fără sunet, fără
-toast al sistemului de operare. Notificările suprimate nu sunt puse în coadă
-pentru o livrare ulterioară. Dezactivează **Blochează notificările** din
-setările sesiunii ca să păstrezi cronometrul fără să reduci nimic la tăcere.
-
-## Redă un peisaj sonor
-
-1. Dă clic pe pictograma de difuzor din dreapta barei de titlu (tooltip
-   **Soundscapes**) pentru a deschide panoul
-2. Alege o **Dispoziție** — **Focus**, **Avânt**, **Relaxare** sau **Somn**
-3. Apasă **Redă**
-
-Punct de control: cardul **Se redă acum** numește scena curentă — vremea de la
-locația spațiului tău de lucru, temperatura în °C și eticheta locației. Cât timp
-afișează „Se acordează ambianța…”, scena este încă în curs de rezolvare.
-
-Pista nu este o buclă. Serverul tău o sintetizează continuu din dispoziție,
-vremea în timp real de la locația spațiului de lucru și ora din zi. Ploaia sună
-luminos și agitat, furtuna tare și cu rafale, ceața înăbușit; noaptea este mai
-întunecată și mai reverberantă decât la amiază. Dispoziția stabilește
-vocabularul:
-
-| Dispoziție | Sunet                                                                              |
-| ---------- | ---------------------------------------------------------------------------------- |
-| Focus      | Ambianță blândă și alertă, cu un puls scăzut — menită să stea sub munca ta        |
-| Avânt      | Melodie plină de avânt cu un puls moale — pentru când munca apasă greu             |
-| Relaxare   | Pad-uri mai calde, mai consonante, fără ritm                                       |
-| Somn       | Drone grave, aproape fără evenimente, cu reverb profund                            |
-
-Schimbarea dispoziției în timpul redării predă redarea noii dispoziții fără a o
-opri.
-
-Panoul este accesibil și din ⌘K, în categoria **Focus**, chiar lângă sesiunea de
-focus.
-
-## Modelează sunetul
-
-- **Acordează** (Focus, Avânt și Relaxare) — un pad pătrat cu un cursor care
-  poate fi tras. Orizontala merge de la **Mellow** la **Energetic** (cât de multe
-  se întâmplă), verticala de la **Spacy** la **Bright** (cât de deschis sună).
-  Atinge de două ori padul pentru a reveni la centrul neutru; tastele cu săgeți
-  mișcă ușor cursorul. Acordajul tău este reținut pentru fiecare dispoziție, iar
-  ajustările se topesc în mixajul care rulează — fluxul nu repornește niciodată.
-  Dispoziția Somn nu poate fi acordată, prin concepție.
-- **Volum** — un glisor de la 0 la 100%, cu valoarea implicită 60%. Este separat
-  de volumul sistemului și este reținut.
-- **Locație** — detectată automat din spațiul de lucru. Apasă **Reîmprospătează
-  vremea** pentru a reîncărca scena.
-
-## Desprinde mini-playerul
-
-În timp ce se redă audio, bara de titlu primește un al doilea buton (tooltip
-**Desprinde playerul**). Acesta afișează plutind un mic HUD aflat mereu deasupra
-celorlalte ferestre, cu redare/pauză, simbolul meteo, numele scenei și un buton
-**Revino în aplicație** — util atunci când o sesiune de focus te-a dus cu totul
-într-o altă aplicație.
-
-Dacă pui pe pauză din mini-player, acesta nu se închide; doar butonul lui de
-închidere (sau închiderea aplicației) îl elimină.
-
-## Folosește-le împreună
-
-Cele două funcționalități sunt cuplate printr-un singur comutator din panoul
-peisajului sonor: **Pornește cu modul focus**, activat implicit.
-
-- Pornirea unei sesiuni de focus pornește peisajul sonor dacă nu se redă deja
-  nimic.
-- Încheierea sesiunii — indiferent cum se încheie, inclusiv la expirarea
-  cronometrului — îl oprește, chiar dacă ai pornit peisajul sonor manual.
-
-Dezactivează comutatorul pentru a le menține independente.
+Cât timp o sesiune rulează cu **Blochează notificările** activat, fiecare notificare este omisă, cu excepția **Întâlnirea începe curând** și **PR publicat**. Notificările suprimate nu sunt livrate ulterior. Clopoțelul le înregistrează totuși. Vezi [Configurează notificările](/ro-RO/manual/ghiduri-practice/notificari/).
 
 ## Încheie o sesiune
 
 Oricare dintre acestea o încheie:
 
-- Dă clic pe chipul de focus din bara de titlu (tooltip **Modul focus este activ
-  — apasă pentru a încheia**)
+- Apasă minutele din bara laterală și alege **Încheie sesiunea de concentrare**
 - Apasă **Complete** pe pastilă
 - Apasă **⌘⇧⌥F**
 - Alege **Exit focus mode** în ⌘K
-- Lasă cronometrul să expire — sesiunea se încheie automat la zero
+- Lasă cronometrul să se termine
 
-Pastila se închide, notificările se reiau imediat și peisajul sonor se oprește.
+Notificările se reiau imediat, iar peisajul sonor se oprește.
 
-## Înțelege ce nu persistă
+O sesiune durează cât o rulare a aplicației: închiderea Control Center o încheie. Se rețin doar durata ta și alegerea **Blochează notificările**.
 
-O sesiune trăiește exact cât o rulare a aplicației. Închide și redeschide
-Control Center și pornești inactiv, cu un cronometru resetat, chiar și în mijlocul
-sesiunii — nu există recuperare după o cădere și nici istoric de sesiuni.
+## Redă un peisaj sonor
 
-Doar două lucruri se păstrează: durata preferată și starea de blocare a
-notificărilor. Obiectivul, timpul scurs și starea deschisă a pastilei, nu.
+1. Apasă **Soundscapes** în partea de jos a barei laterale
+2. Alege o **Dispoziție**: **Focus**, **Avânt**, **Relaxare** sau **Somn**
+3. Apasă **Redă**
 
-Redarea este la fel de efemeră — peisajul sonor este întotdeauna oprit la
-lansare. Dispoziția, volumul și acordajele pe dispoziție persistă; fluxul în
-sine nu reia niciodată de unul singur.
+**Se redă acum** numește scena: vremea, temperatura și locația. Locația vine de la dispozitivul tău, dacă o permiți, altfel din locația de rețea a serverului. Apasă **Reîmprospătează vremea** ca s-o obții din nou.
+
+| Dispoziție | Sunet                                                                              |
+| ----- | --------------------------------------------------------- |
+| Focus | Ambianță blândă și alertă, cu un puls scăzut, menită să stea sub munca ta |
+| Avânt | Melodie plină de avânt, cu un puls moale, pentru când munca apasă greu |
+| Relaxare   | Pad-uri mai calde, mai consonante, fără ritm                                       |
+| Somn       | Drone grave, aproape fără evenimente, cu reverb profund                            |
+
+Schimbarea dispoziției în timpul redării schimbă sunetul fără a-l opri.
+
+## Modelează sunetul
+
+- **Acordează** (Focus, Avânt și Relaxare): trage cursorul. Orizontal merge de la **Mellow** la **Energetic**, vertical de la **Spacy** la **Bright**.
+  Atinge de două ori pentru a reseta; tastele cu săgeți mișcă ușor cursorul. Acordajul tău este reținut pentru fiecare dispoziție.
+  Dispoziția Somn nu are pad de acordare.
+- **Volum**: separat de volumul sistemului și reținut.
+
+## Desprinde mini-playerul
+
+Cât timp redă un peisaj sonor, dialogul Soundscapes oferă **Desprinde playerul**. Acesta plutește ca un mic player mereu deasupra celorlalte ferestre, cu redare/pauză, scena și un buton **Revino în aplicație**. Doar butonul lui de închidere îl elimină.
+
+## Folosește-le împreună
+
+**Pornește cu modul focus**, din dialogul Soundscapes și activat implicit, le leagă pe cele două: pornirea unei sesiuni de focus pornește peisajul sonor dacă nu rulează nimic, iar încheierea sesiunii îl oprește, chiar dacă l-ai pornit manual. Dezactivează-o ca să le păstrezi independente.
+
+Peisajul sonor nu reia niciodată singur după ce repornești aplicația. Deschide dialogul și apasă **Redă**.
 
 ## Depanare
 
-### Padul de acordare lipsește
+### Nu există intrarea Soundscapes
 
-Ești pe dispoziția Somn, care este în mod deliberat neacordabilă. Treci pe Focus
-sau pe Relaxare pentru a recupera padul.
-
-### Nu se redă nimic după repornirea aplicației
-
-Prin concepție — redarea este întotdeauna oprită la lansarea aplicației. Deschide
-panoul și apasă din nou **Redă**. Dacă tot nu se aude nimic, verifică glisorul de
-volum din panou, care este separat de volumul sistemului.
-
-### Vremea sau temperatura par greșite
-
-Scena urmează locația spațiului de lucru activ. Apasă **Reîmprospătează vremea**
-în panou pentru a o reîncărca.
+Pe Linux, aplicația desktop redă audio prin libmpv. Fără el instalat, intrarea este ascunsă.
 
 ## Ghiduri conexe
 
 - [Configurează notificările](/ro-RO/manual/ghiduri-practice/notificari/)
+- [Păstrează aplicația în bara de meniu](/ro-RO/manual/ghiduri-practice/aplicatia-desktop/)
 - [Scurtături de tastatură](/ro-RO/manual/referinta/scurtaturi-de-tastatura/)

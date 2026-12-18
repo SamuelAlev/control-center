@@ -9,8 +9,8 @@ import 'package:collection/collection.dart';
 /// share this shape. Each body reads only the fields it cares about; the
 /// rest stay null.
 ///
-/// Stored as the per-node `config` blob inside the template `nodesJson`
-/// column and re-hydrated by the template repository.
+/// Stored as the per-node `config` blob inside the pipeline `nodesJson`
+/// column and re-hydrated by the pipeline repository.
 class PipelineNodeConfig {
   /// Decodes a [PipelineNodeConfig] from JSON.
   factory PipelineNodeConfig.fromJson(Map<String, dynamic> json) {
@@ -369,8 +369,8 @@ class PipelineNodeConfig {
 /// A declarative gate on whether a node runs, evaluated against the run's
 /// state and trigger payload.
 ///
-/// Exists so a template can vary its shape per run without the alternative:
-/// one template per variant, each drifting from the others, or a router whose
+/// Exists so a pipeline can vary its shape per run without the alternative:
+/// one pipeline per variant, each drifting from the others, or a router whose
 /// single-branch semantics cannot express "this step runs for two of three
 /// modes". The predicate is pure and closed — a value equality test against a
 /// fixed list — because a step gate that could run arbitrary logic is a step
@@ -400,7 +400,7 @@ class StepRunCondition {
   final String key;
 
   /// The values that let the step run. A `null` entry means "runs when the key
-  /// is absent", which is what makes a gate added to an existing template
+  /// is absent", which is what makes a gate added to an existing pipeline
   /// keep working for runs started before the key existed.
   final List<Object?> allowed;
 
@@ -412,7 +412,7 @@ class StepRunCondition {
   final String? skippedOutput;
 
   /// What a person reading the run is told when the step is skipped, in the
-  /// template author's words ("Runs only when the lead dismissed a critical
+  /// pipeline author's words ("Runs only when the lead dismissed a critical
   /// finding"). Without it the run shows the condition itself.
   final String? skippedReason;
 

@@ -2,10 +2,10 @@
 title: Twórz i zarządzaj zgłoszeniami
 description: Twórz zgłoszenia, przeprowadzaj je przez cykl życia, oznaczaj etykietami i powiązuj je oraz zapisuj, kto za co odpowiada.
 slug: pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami
-sourceHash: d6776f22cd569564bfb54efe3b06738519ea2f36
+sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
 ---
 
-Ten poradnik pokazuje, jak tworzyć zgłoszenia i zarządzać nimi.
+Zgłoszenia tworzy się u dostawcy zgłoszeń obszaru roboczego: domyślnie **Lokalnie** albo Linear (zobacz [Skonfiguruj integrację z Linear](/pl-PL/podrecznik/poradniki/integracja-linear/)).
 
 ## Twórz zgłoszenie
 
@@ -16,16 +16,12 @@ Ten poradnik pokazuje, jak tworzyć zgłoszenia i zarządzać nimi.
 3. Wypełnij:
    - **Tytuł** — krótkie podsumowanie. To jedyne wymagane pole.
    - **Opis** — markdown, z paskiem narzędzi formatowania.
-   - **Status** — **Do zrobienia** (domyślnie) lub **Backlog**. Stany
-     rozpoczęte i końcowe osiąga się przez cykl życia, a nie przy tworzeniu.
+   - **Status** — **Do zrobienia** (domyślny) albo **Backlog**.
    - **Priorytet** — brak, pilny, wysoki, średni lub niski.
    - **Osoba przypisana** — Ty lub dowolny agent w obszarze roboczym.
    - **Projekt** — opcjonalne grupowanie.
 4. Naciśnij **Utwórz** albo najpierw włącz **Utwórz kolejne**, aby okno
    dialogowe pozostało otwarte przy szybkim wprowadzaniu.
-
-W oknie dialogowym nie ma selektora dostawcy. Zgłoszenie powstaje w oparciu o
-aktywnego dostawcę zgłoszeń obszaru roboczego.
 
 ### Od agenta
 
@@ -34,99 +30,34 @@ Poproś agenta w przestrzeni:
 > Utwórz zgłoszenie dotyczące naprawy problemu z przekroczeniem limitu czasu
 > logowania na wolnym łączu.
 
-Wywoła to narzędzie MCP `create_ticket`. Priorytet w tym narzędziu jest
-**liczbą całkowitą**, a nie nazwą:
-
-```
-create_ticket(
-  workspace_id: "...",
-  title: "Fix login timeout on slow connections",
-  description: "...",
-  priority: 2
-)
-```
-
-| Wartość | Priorytet |
-| ------- | --------- |
-| `0`     | Brak      |
-| `1`     | Pilny     |
-| `2`     | Wysoki    |
-| `3`     | Średni    |
-| `4`     | Niski     |
-
-Wymagane są tylko `workspace_id` i `title`; `description`, `priority`,
-`assignee` (identyfikator agenta) oraz `team_id` są opcjonalne. Narzędzie jest
-zaklasyfikowane jako zapis synchronizacji z dostawcą i przed uruchomieniem
-prosi o Twoje zatwierdzenie.
+Wywołuje narzędzie `create_ticket`, które przed uruchomieniem prosi o Twoją zgodę.
 
 ## Zmieniaj status zgłoszenia
 
-Zgłoszenia przechodzą przez następujący cykl życia:
+Zmień go w wierszu **Status** w panelu właściwości zgłoszenia, w podmenu **Status** w menu kontekstowym zgłoszenia (prawy przycisk myszy) albo w znaczniku **Status** na pływającym pasku po zaznaczeniu kilku zgłoszeń.
 
-```
-backlog → open → inProgress ⇄ blocked
-                    ↓   ↑
-                 inReview
-                    ↓
-              done / failed   (terminal)
-```
+Zgłoszenie można przenieść do dowolnego statusu z listy wyboru, także wznawiając zgłoszenie **Gotowe** lub **Anulowane**. Tylko agenci oznaczają zgłoszenie jako **Niepowodzenie**. Agenci są związani cyklem życia opisanym w [Dokumentacji cyklu życia zgłoszenia](/pl-PL/podrecznik/dokumentacja-referencyjna/cykl-zycia-zgloszenia/).
 
-Statusy `done`, `failed` i `cancelled` są końcowe. Status `cancelled` jest
-osiągalny z dowolnego niekońcowego statusu. Statusy `done` i `failed` są
-osiągalne ze stanu `inProgress` lub `inReview`; `open` może też przejść
-bezpośrednio do `blocked`. Selektor statusu w interfejsie wymienia każdy status
-poza `failed` — agenci oznaczają go przez `fail_ticket`.
-
-Aby go zmienić, możesz użyć:
-
-- wiersza **Status** w panelu właściwości zgłoszenia,
-- podmenu **Status** w menu podręcznym zgłoszenia na liście,
-- przycisku **Status** na pływającym pasku po zaznaczeniu wielu zgłoszeń.
-
-:::note[Graf cyklu życia wiąże agentów, nie Ciebie]
-Każda zmiana statusu wykonana z interfejsu jest wymuszana i całkowicie omija
-graf — możesz przenieść zgłoszenie do dowolnego statusu z listy selektora, w
-tym ponownie otworzyć zgłoszenie `done`, `failed` czy `cancelled`. Selektor nie
-oferuje `failed` jako celu. Powyższy diagram rządzi agentami i automatyzacją:
-niedozwolone przejście podjęte przez narzędzie MCP lub reconciler jest
-rejestrowane i ignorowane, a nie stosowane.
-:::
-
-Zmiany statusu emitują zdarzenia domenowe (`TicketStatusChanged`,
-`TicketCompleted` i inne), które mogą wyzwalać potoki. Zobacz
-[Skonfiguruj wyzwalacze potoków](/pl-PL/podrecznik/poradniki/wyzwalacze-potokow/).
+Zmiany statusu emitują zdarzenia domenowe, które mogą wyzwalać potoki. Zobacz [Skonfiguruj wyzwalacze potoków](/pl-PL/podrecznik/poradniki/wyzwalacze-potokow/).
 
 ## Przypisuj zgłoszenie
 
 1. Otwórz zgłoszenie.
-2. W panelu właściwości ustaw **Osobę przypisaną** — siebie, innego członka
-   obszaru roboczego albo agenta.
+2. W panelu właściwości ustaw **Osoba przypisana** na siebie albo agenta.
 
-:::caution[Przypisanie nie rozpoczyna żadnej pracy]
-Przypisanie odnotowuje właściciela i nic więcej. Nie tworzy przestrzeni, nie
-zmienia statusu i nie wysyła agenta — `TicketAssigned` to czysty sygnał
-audytowy, za którym nie stoi żaden dyspozytor. Aby agent zaczął pracować,
-napisz do niego w przestrzeni (zobacz
-[Czatuj z agentem](/pl-PL/podrecznik/poradniki/czat-z-agentem/)).
-
-Jedyny wyjątek: `TicketAssigned` to typ zdarzenia, do którego możesz podłączyć
-wyzwalacz potoku, więc Twój własny szablon może reagować na przypisanie.
+:::caution[Przypisanie nie uruchamia żadnej pracy]
+Przypisanie zapisuje odpowiedzialność. Aby agent zaczął pracę, wyślij mu wiadomość w przestrzeni (zobacz [Deleguj pracę agentom](/pl-PL/podrecznik/poradniki/delegowanie-zgloszen/)) albo dodaj potokowi wyzwalacz **Przypisano zgłoszenie**.
 :::
 
 ## Dodawaj etykiety
 
-Etykiety nadaje się zbiorczo z listy zgłoszeń, a nie z pojedynczego zgłoszenia —
-panel właściwości nie ma kontrolki etykiet.
+Etykiety nadaje się z listy zgłoszeń, a nie z pojedynczego zgłoszenia.
 
 1. Najedź kursorem na wiersz na liście zgłoszeń i zaznacz jego pole wyboru.
    Zaznacz tyle, ile potrzebujesz; gdy tylko coś zostanie zaznaczone, pojawia
    się pływający pasek.
 2. Na tym pasku otwórz przycisk **Etykiety**.
-3. Wybierz etykietę. Zostanie dodana do każdego zaznaczonego zgłoszenia, które
-   jej nie ma; istniejące etykiety nigdy nie są usuwane. **Wyczyść etykiety**
-   usuwa je wszystkie. Selektor wymienia etykiety już przypisane do zgłoszeń w
-   obszarze roboczym. Agenci mogą dodać nową nazwę przez `update_ticket` lub
-   `tickets.patch`.
+3. Wybierz etykietę. Zostanie dodana do każdego zaznaczonego zgłoszenia, które jej nie ma; istniejące etykiety nigdy nie są usuwane. **Wyczyść etykiety** usuwa je wszystkie. Selektor wymienia etykiety już przypisane do zgłoszeń w obszarze roboczym; agent może dodać nową.
 
 ## Powiązuj zgłoszenia
 
@@ -134,47 +65,24 @@ Powiązania znajdują się na karcie **Powiązania** w panelu właściwości
 zgłoszenia albo pod **Powiąż z** w menu podręcznym listy.
 
 1. Otwórz zgłoszenie i znajdź kartę **Powiązania**.
-2. Naciśnij jej kontrolkę dodawania i wybierz powiązanie:
-
-| Powiązanie        | Znaczenie                                 |
-| ----------------- | ----------------------------------------- |
-| **Podzgłoszenie…** | Zgłoszeniem nadrzędnym tego jest tamto    |
-| **Nadrzędne wobec…** | Tamto zgłoszenie jest podrzędne względem tego |
-| **Blokowane przez…** | To zgłoszenie jest blokowane przez tamto |
-| **Blokuje…**      | To zgłoszenie blokuje tamto               |
-| **Powiązane z…**  | Symetryczne, bez wskazania kierunku       |
-| **Duplikat…**     | To zgłoszenie jest duplikatem tamtego     |
-
+2. Naciśnij jego przycisk dodawania i wybierz relację: **Podzgłoszenie…**, **Nadrzędne wobec…**, **Blokowane przez…**, **Blokuje…**, **Powiązane z…** lub **Duplikat…**.
 3. Wybierz zgłoszenie docelowe.
 
-**Zduplikowane przez** pojawia się na karcie, ale nie w selektorze — to
-odwrotność **Duplikat…** i ustawia się ją z drugiego zgłoszenia. Każde
-wymienione powiązanie można kliknąć, aby otworzyć powiązane zgłoszenie, i
-usunąć, najeżdżając na nie kursorem.
+Każda wymieniona relacja po kliknięciu otwiera powiązane zgłoszenie, a po najechaniu kursorem można ją usunąć.
 
-Powiązania nadrzędne i podzgłoszeniowe są przechowywane w samym zgłoszeniu, a
-nie jako wiersze łączy, więc usunięcie zgłoszenia nadrzędnego kaskadowo usuwa
-jego zgłoszenia podrzędne (zobacz poniżej), podczas gdy łącza blokowania i
-powiązania tego nie robią.
+## Powiąż pull request
+
+W karcie **Powiązane pull requesty** w panelu właściwości naciśnij **Połącz pull request** i wybierz otwarty pull request.
 
 ## Dodawaj współpracowników
 
-Współpracownicy to lista na zgłoszeniu — kto jest zaangażowany i w jakiej roli.
+Współpracownicy to lista na zgłoszeniu: kto jest zaangażowany i w jakiej roli. Nie przyznają dostępu do czegokolwiek.
 
 1. Otwórz zgłoszenie.
 2. Naciśnij kontrolkę dodawania osoby na karcie **Dodaj współpracownika**.
 3. Wybierz agenta.
 
-Dostępne są trzy role: **assignee**, **collaborator** (domyślna) i
-**reviewer**. Selektor w interfejsie wymienia tylko agentów obszaru roboczego i
-zawsze zapisuje rolę domyślną; ludzie mogą pojawiać się jako wiersze, ale nie
-są oferowani w tym menu. Narzędzie MCP `add_ticket_collaborator` przyjmuje
-parametr `role`.
-
-Dodanie współpracownika zapisuje wiersz i nie publikuje żadnego zdarzenia
-domenowego; nie przyznaje dostępu do przestrzeni. Aby wprowadzić agenta do
-rozmowy, dodaj go zamiast tego jako uczestnika z nagłówka przestrzeni — zobacz
-[Używaj przestrzeni](/pl-PL/podrecznik/poradniki/przestrzenie/).
+Aby zamiast tego wprowadzić agenta do rozmowy, dodaj go jako uczestnika z nagłówka przestrzeni; zobacz [Przestrzenie](/pl-PL/podrecznik/poradniki/przestrzenie/).
 
 ## Usuwaj zgłoszenie
 
@@ -182,10 +90,7 @@ Użyj **Usuń zgłoszenie** na dole panelu właściwości, w menu podręcznym al
 akcji usuwania na pływającym pasku po zaznaczeniu wielu zgłoszeń.
 
 :::caution[Usunięcie działa tylko lokalnie]
-Zgłoszenie pochodzące z zewnętrznego systemu śledzenia nie zostaje tam usunięte
-— żaden dostawca tego nie obsługuje — więc może pojawić się ponownie przy
-następnej synchronizacji. Usunięcie działa też kaskadowo: razem z nim znikają
-współpracownicy zgłoszenia i wszystkie zgłoszenia podrzędne.
+Zgłoszenie pochodzące z zewnętrznego systemu śledzenia nie zostaje tam usunięte, więc może pojawić się ponownie przy następnej synchronizacji. Jego podzgłoszenia pozostają jako zgłoszenia najwyższego poziomu.
 :::
 
 ## Powiązane poradniki
@@ -198,4 +103,4 @@ współpracownicy zgłoszenia i wszystkie zgłoszenia podrzędne.
 ## Powiązane koncepcje
 
 - [Zgłoszenia](/pl-PL/podrecznik/koncepcje/zgloszenia/)
-- [Zdarzenia domenowe](/pl-PL/podrecznik/koncepcje/zdarzenia-domenowe/)
+- [Zdarzenia domenowe](/pl-PL/podrecznik/dokumentacja-referencyjna/zdarzenia-domenowe/#zgłoszenia)

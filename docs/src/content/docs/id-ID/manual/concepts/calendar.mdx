@@ -2,7 +2,7 @@
 title: Kalender dan penjadwalan
 description: Cara Control Center menyinkronkan Google Calendar di server, cara proses masuk peramban menjangkau server headless dan apa yang boleh diubahnya di Google.
 slug: id-ID/panduan-pengguna/konsep/kalender
-sourceHash: 3c42cdaa11fe6a3b9404ef1705f5be46f4a149d9
+sourceHash: a841a2da50abbfc140f6a6331d5469f1e98d9e0e
 ---
 
 Control Center terhubung ke Google Calendar agar hari Anda berdampingan dengan
@@ -13,133 +13,45 @@ memperingatkan Anda sebelum rapat dimulai dan mengubah acara apa pun menjadi
 
 ## Apa yang diubahnya di Google
 
-Hanya yang Anda lakukan sendiri. Anda dapat menanggapi undangan, memesan acara
-(dengan menyeret di kisi waktu, atau tombol **+**), memindahkan atau mengubah ukuran acara di kisi, dan menghapus acara. Hanya acara Anda sendiri dan acara yang Anda selenggarakan yang bisa dipindahkan: jika tamu memindahkannya, semua orang lain tetap di waktu lama. Setiap
-perubahan dibuat oleh server dengan proses masuk akun Anda sendiri, pada kalender
-Anda sendiri, dan server menolak acara pada akun anggota lain atau pada kalender
-yang dibagikan kepada Anda hanya-baca. Google mengirim email kepada tamu, seperti
-dari Google Calendar. Memindahkan atau menghapus satu kejadian dari acara berulang tidak menghapus
-sisa serinya.
+Hanya yang Anda lakukan sendiri. Anda dapat menanggapi undangan, memesan acara, memindahkan atau mengubah ukuran acara di kisi, dan menghapus acara. Hanya acara Anda sendiri dan acara yang Anda selenggarakan yang bisa dipindahkan: perubahan tamu akan membuat semua orang lain tetap di waktu lama. Setiap perubahan dibuat oleh server dengan proses masuk akun Anda sendiri, dan server menolak acara pada akun anggota lain atau pada kalender yang dibagikan kepada Anda hanya-baca. Google mengirim email kepada tamu, seperti dari Google Calendar.
 
-Setiap koneksi, lewat Connect atau lewat klien Google milik server itu sendiri,
-meminta `calendar.events` (membaca dan mengubah acara) dan `calendar.calendarlist.readonly`
-(melihat kalender yang dimiliki akun) plus `openid email`. Server menolak proses masuk yang
-kembali dengan kumpulan scope berbeda, sehingga akun yang terhubung dengan scope hanya-baca
-sebelumnya harus dihubungkan ulang.
-
-Acara disinkronkan ke basis data milik ruang kerja itu sendiri **di server**
-(`<dataDir>/<workspaceId>/workspace.db`) dan dirender oleh setiap klien melalui
-RPC. Tidak ada klien yang memegang kredensial Google.
+Setiap proses masuk meminta `calendar.events` (membaca dan mengubah acara), `calendar.calendarlist.readonly` (melihat kalender yang dimiliki akun), dan `openid email`. Server menolak proses masuk yang kembali dengan kumpulan scope berbeda, sehingga akun yang terhubung dengan scope hanya-baca sebelumnya harus dihubungkan ulang.
 
 ## Akun per ruang kerja
 
-Akun kalender dibatasi per ruang kerja, seperti semua hal lain di Control
-Center. Setiap [ruang kerja](/id-ID/panduan-pengguna/konsep/ruang-kerja/)
-menghubungkan akun Google-nya sendiri (atau beberapa akun) dan acara serta token
-satu ruang kerja tidak pernah terlihat dari ruang kerja lain. Berpindah ruang
-kerja berarti berpindah kalender yang Anda lihat.
+Akun kalender termasuk dalam satu [ruang kerja](/id-ID/panduan-pengguna/konsep/ruang-kerja/) dan milik anggota yang menghubungkannya. Acara dan kredensial satu ruang kerja tidak pernah terlihat dari ruang kerja lain, dan dua anggota yang menghubungkan alamat Google yang sama mendapat dua akun. Berpindah ruang kerja berarti berpindah kalender yang Anda lihat.
 
-Sebuah ruang kerja dapat menghubungkan **beberapa** akun Google, misalnya akun
-kantor dan akun pribadi, dan acara keduanya digabungkan ke tampilan yang sama.
+Sebuah ruang kerja dapat menghubungkan **beberapa** akun Google, misalnya akun kantor dan akun pribadi, dan acara keduanya digabungkan ke tampilan yang sama.
 
 ## Bagaimana proses masuk mencapai server
 
-Menghubungkan adalah proses masuk peramban, dan server yang menyelesaikannya. Klien mana
-yang menjalankannya adalah pilihan pemilik server:
+Menghubungkan adalah proses masuk peramban, dan server yang menyelesaikannya. Klien Google mana yang menjalankannya adalah pilihan pemilik server:
 
-- **Klien Google milik server.** Klien Web application yang terdaftar dengan pengalihan
-  `<server origin>/oauth/google/callback`. Google mengirim peramban kembali langsung ke
-  server, sehingga peramban harus dapat menjangkau server
-- **Control Center Connect.** Google mengirim peramban kembali ke Connect, yang menampilkan
-  kode 8 karakter dan tautan `control-center://`. Orang tersebut mengetik kode itu ke
-  aplikasi, atau mengikuti tautannya, dan server mengklaim proses masuk dengan kode itu.
-  Server tidak memerlukan alamat publik untuk ini, dan inilah cara server headless di
-  jaringan privat menghubungkan kalender
+- **Klien Google milik server.** Google mengirim peramban langsung kembali ke server, sehingga peramban harus dapat menjangkau server
+- **Control Center Connect.** Google mengirim peramban kembali ke Connect, yang menampilkan kode 8 karakter dan tautan `control-center://`. Server mengklaim proses masuk dengan kode itu, sehingga tidak memerlukan alamat publik. Inilah cara server headless di jaringan privat menghubungkan kalender
 
-Klien milik sendiri selalu didahulukan. Client id tanpa secret adalah pengaturan yang belum
-selesai dan akan menolak proses masuk alih-alih kembali ke Connect.
+Ruang kerja juga dapat menggunakan klien Google miliknya sendiri. Kredensial tidak pernah meninggalkan server: tidak ada klien yang memegang kredensial Google, dan setiap klien membaca acara yang disinkronkan server. Server menyegarkan akses sendiri; ketika Google membatalkan akun secara permanen (sesi yang dicabut atau sudah lama kedaluwarsa), atau proses masuk diterbitkan oleh klien yang tidak lagi digunakan server ini, kalender menampilkan banner **Hubungkan ulang** alih-alih gagal diam-diam.
 
-Kredensial tidak pernah meninggalkan server. Kredensial ditulis ke `secrets.json` milik
-server di direktori datanya, dengan kunci `google_google:<workspaceId>:<userId>:<email>`,
-berdampingan dengan basis data dan di bawah batas kepercayaan sistem berkas host yang sama.
-Proses masuk dengan klien milik sendiri menyimpan access token dan refresh token. Proses
-masuk lewat Connect hanya menyimpan kredensial tersegel yang dibuka Connect khusus untuk
-server ini; access token hanya berada di memori. Server menyegarkan akses secara otomatis
-dan, ketika Google membatalkan sebuah akun secara permanen (sesi yang dicabut atau sudah
-lama kedaluwarsa), ia menerbitkan `CalendarAuthExpired` dan menampilkan banner
-**hubungkan ulang** alih-alih gagal secara diam-diam. Proses masuk yang tidak lagi dapat
-digunakan server ini (diterbitkan oleh klien milik sendiri yang berbeda, atau disegel untuk
-instalasi atau Connect lain) dihapus pada pembacaan berikutnya dan menampilkan banner yang sama.
-
-Tidak ada build yang membawa kredensial Google. Klien server berasal dari **Pengaturan →
-Server → Single sign-on → Aplikasi penyedia** atau file `.env` server (`GOOGLE_OAUTH_CLIENT_ID`,
-`GOOGLE_OAUTH_CLIENT_SECRET`). Sengaja tidak ada flag baris perintah: secret pada baris
-perintah dapat dibaca melalui `ps`, dan server menolak mulai ketika secret diekspor di
-lingkungan prosesnya.
-
-Untuk menjalankan proyek Google Anda sendiri, lihat
-[Hubungkan Google Calendar](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-kalender/).
+Untuk menyiapkan klien Google Anda sendiri, lihat [Hubungkan Google Calendar](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-kalender/).
 
 ## Sinkronisasi
 
-Server menarik jendela bergulir berisi acara setiap akun yang terhubung — setiap
-kalender pada akun itu, bukan hanya kalender utama — **setiap dua menit**, plus
-saat diminta (mulai, menghubungkan, penyegaran manual). Irama yang singkat ini
-terjangkau karena penyapuannya bersifat inkremental: setiap kalender membawa
-token sinkronisasinya sendiri, sehingga kalender yang tidak berubah hanya
-memerlukan satu respons yang hampir kosong alih-alih mengambil ulang jendela
-enam bulan.
-
-Acara berulang dijabarkan di sisi server, sehingga tidak ada klien yang mengurai
-aturan pengulangan. Menavigasi ke bulan di luar jendela saat ini memuat rentang
-itu hanya saat dibutuhkan. Acara yang dihapus atau dipindahkan ke luar rentang
-direkonsiliasi pada sinkronisasi berikutnya.
-
-## Tampilan
-
-| Tampilan   | Isinya                                                          |
-| ---------- | --------------------------------------------------------------- |
-| **Bulan**  | Kisi sebulan penuh (ditenagai oleh paket `kalender`)            |
-| **Minggu** | Acara berjadwal seminggu dalam kisi waktu                       |
-| **Hari**   | Acara berjadwal satu hari dalam kisi waktu                      |
-| **Agenda** | Daftar acara mendatang yang dapat digulir                       |
-
-Buka kalender di `/calendar`; memilih acara akan membuka detailnya di
-`/calendar/:eventId`. Tampilan yang Anda pilih disimpan di preferensi klien itu
-sendiri, jadi ia tidak mengikuti Anda ke perangkat lain.
+Server menarik acara setiap akun yang terhubung, dari setiap kalender di akun tersebut, **setiap dua menit**, dan saat Anda menghubungkan atau menekan **Sinkronkan sekarang**. Sinkronisasinya bertahap, sehingga kalender yang tidak berubah hampir tidak memakan biaya. Server menyimpan jendela 90 hari ke belakang dan 90 hari ke depan; membuka bulan di luar jendela itu mengambil bulan tersebut dari Google untuk akun Anda sendiri. Acara berulang diperluas di server.
 
 ## Peringatan rapat
 
-Penjadwal per menit memindai acara yang mulai dalam jendela pendahulu yang dapat dikonfigurasi dan memicu notifikasi **"rapat segera dimulai"** (sebuah [peristiwa domain](/id-ID/panduan-pengguna/konsep/peristiwa-domain/) `MeetingStartingSoon`). Notifikasi membawa URL bergabung bila ada dan mengkliknya akan membuka detail acara. Tindakan **Gabung rapat** dan **Gabung dan rekam** pada banner dalam aplikasi maupun notifikasi OS membuka panggilan tanpa membuka acara terlebih dahulu; acara tanpa tautan panggilan menampilkan **Rekam rapat** sebagai gantinya. Peringatan dideduplikasi terhadap `alertedAt` milik acara, sehingga rapat yang sama tidak pernah memberi peringatan dua kali, bahkan setelah mulai ulang, dan acara yang waktu mulainya sudah lewat saat aplikasi ditutup tidak pernah diputar ulang.
-
-Ada dua batas yang mudah membuat Anda keliru. Penjadwal berjalan **di sisi klien
-pada desktop** dan hanya untuk ruang kerja yang sedang Anda buka — ruang kerja
-yang tidak Anda buka tidak memunculkan peringatan. Dan build web sama sekali
-tidak memiliki pipeline notifikasi OS, jadi ia juga tidak memunculkan
-peringatan.
+Server memunculkan notifikasi **Rapat segera dimulai** saat salah satu acara Anda masuk ke waktu tunggu Anda (5, 10, 15, atau 30 menit, diatur di **Pengaturan → Anda → Notifikasi**). Ini berjalan untuk setiap ruang kerja, baik atau tidak ada klien yang terbuka, sehingga peringatan juga sampai ke ponsel Anda. Setiap acara memberi peringatan sekali, dan rapat yang dimulai saat server sedang mati tidak pernah diperingatkan terlambat. Tindakan **Gabung rapat** dan **Gabung dan rekam** pada peringatan membuka panggilan tanpa membuka acara terlebih dahulu; acara tanpa tautan panggilan menawarkan **Rekam rapat** sebagai gantinya.
 
 ## Rekam dan tautkan
 
-Dari acara kalender Anda dapat memulai
-[rekaman rapat](/id-ID/panduan-pengguna/konsep/rapat/) yang diisi dengan judul
-acara. Control Center menyimpan tautan satu-ke-satu antara rekaman dan acara,
-sehingga catatan rapat dan entri kalender tetap terhubung tanpa salah satu
-fitur bergantung pada yang lain.
+Dari acara kalender, Anda dapat memulai [rekaman rapat](/id-ID/panduan-pengguna/konsep/rapat/) yang diisi dengan judul acara, dan rekaman itu tetap tertaut ke acara. Anda juga dapat menautkan rapat yang sudah ada ke sebuah acara, atau sebuah acara ke rapat, setelahnya. Merekam dari acara hanya tersedia di desktop.
 
-**Gabung dan rekam** hanya tersedia di desktop. Pada klien web, tindakan
-itu melaporkan bahwa perekaman tidak tersedia — padahal alur perekaman di layar
-rapat sendiri memang berfungsi di peramban.
-
-:::note[Agen tidak dapat membaca kalender Anda]
-Tidak ada alat MCP kalender. Agen tidak dapat mencantumkan acara, membaca detail
-acara, memesan, memindahkan, menghapus, atau melakukan RSVP atas nama Anda; permukaan `calendar.*` hanya berupa
-RPC untuk klien manusia.
-:::
+Agen tidak memiliki alat kalender: mereka tidak dapat membuat daftar, memesan, memindahkan, menghapus, atau menanggapi acara atas nama Anda.
 
 ## Lihat juga
 
 - [Rapat dan transkripsi](/id-ID/panduan-pengguna/konsep/rapat/): apa yang terjadi setelah Anda memulai rekaman
 - [Ruang kerja dan isolasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/): mengapa akun kalender bersifat per ruang kerja
-- [Peristiwa domain](/id-ID/panduan-pengguna/konsep/peristiwa-domain/): `MeetingStartingSoon` dan `CalendarAuthExpired`
 - [Hubungkan Google Calendar](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-kalender/)
 - [Rekam dan ringkas rapat](/id-ID/panduan-pengguna/panduan-praktis/rekam-rapat/)
+- [Konfigurasi notifikasi](/id-ID/panduan-pengguna/panduan-praktis/notifikasi/)

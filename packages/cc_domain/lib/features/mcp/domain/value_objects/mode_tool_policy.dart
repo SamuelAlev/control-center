@@ -209,7 +209,7 @@ class ModeToolPolicy {
     ...runMechanicsTools,
     'propose_orchestration',
     // Playbooks (PRD 17 §10): instantiating one only PROPOSES a plan (the
-    // operator still approves) and saving one is a pure template write.
+    // operator still approves) and saving one is a pure pipeline write.
     'create_playbook',
     'run_playbook',
     'send_message',

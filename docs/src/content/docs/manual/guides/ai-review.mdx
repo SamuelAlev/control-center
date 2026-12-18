@@ -3,53 +3,23 @@ title: Use AI-powered review
 description: Run the pr_review pipeline on a PR, read the findings and verdict, then publish the review to GitHub.
 ---
 
-This guide shows you how to have reviewer agents review a pull request and how to
-publish the result to GitHub.
-
 ## Start an AI review
 
-1. Open the PR and go to its **Overview** tab
-2. Open the ⋯ overflow menu in the action row and choose **Ask AI**
+1. Open the PR
+2. Open the PR's menu in the title bar, after the breadcrumb, choose **Ask AI**
+   and pick a level: **Light**, **Balanced** or **Thorough**
 
-The item only appears while the PR is open — it is a pre-merge action. The same
-button is offered as **Ask AI** on the **Review** tab's empty state, before any
-review exists.
+Only an open PR can be reviewed.
 
 Control Center starts the seeded `pr_review` pipeline and opens the PR's
-**Review** tab so you can watch it. The pipeline:
+**Review** tab so you can watch it.
 
-1. Opens the PR's own review space, whose isolated worktree has the PR checked
-   out at its head
-2. Fans out the reviewers for the workspace's review level — three by default
-   (the seeded **qa**, **architect** and **engineer** agents, in parallel).
-   There is no language or domain detection
-3. Takes a second look, in a stream named **Gap review**, at the changed files
-   the first reviewers did not open. This runs when they filed nothing, on a
-   `thorough` review, and on a `balanced` review that left files unread
-4. Has the lead (CEO) agent check every finding against the code — confirming
-   it, dismissing it or marking it fixed
-5. Has another agent check, in a stream named **Second check**, the critical
-   and major findings the lead dismissed. A finding that holds is open again
-6. Has the lead consolidate what is left into a walkthrough
-7. Finalizes: sorts the findings into consensus buckets and computes the
-   verdict. When the association reaches `awaiting approval`, **Publish to
-   GitHub** appears on the Review tab
+The workspace's default level is set at **Settings → Workspace → General**, on
+the **Workspace policy** card. See [AI review](/manual/concepts/ai-review/) for
+what each level reports and how the verdict is computed.
 
-A review that finds nothing takes a little longer than it used to: it is
-reported as clean only after the second look also found nothing.
-
-How deep the review goes is the workspace's **review level** — `light` (one
-reviewer), `balanced` (three, the default) or `thorough` (all five, adding the
-security and performance specialists) — set at
-**Settings → Workspace → General**, on the **Workspace policy** card. A lighter level
-files just as many findings; it reports fewer of them front and centre.
-
-All the reviewers post into the PR's single review space, which is what makes
-their findings comparable. See
-[AI review](/manual/concepts/ai-review/) for how the pieces fit together.
-
-`pr_review` ships with a manual trigger only. To have it fire on every published
-PR, add a trigger yourself — see
+`pr_review` ships with a manual trigger only. To have it fire on every new
+PR, add a trigger yourself; see
 [Dispatch reviewer agents](/manual/guides/dispatch-reviewers/). You can also
 start one from GitHub itself, no pipeline trigger needed: mention the server's
 bot on the PR or add the `ai-review` label — see
@@ -60,109 +30,45 @@ already in flight; stay on the **Review** tab or open **Pipelines** to find it.
 
 ## Read the findings
 
-Reviewers record findings as **review nodes** in the review space. Each carries:
+The **Review** tab shows the lead's report beside the findings list, which you
+can filter by kind and status. The report opens with the verdict, **Ship**,
+**Hold** or **Block**; see
+[The verdict](/manual/concepts/ai-review/#the-verdict) for how it is computed.
 
-| Field          | Description                                                   |
-| -------------- | ------------------------------------------------------------- |
-| Kind           | `bug`, `suggestion`, `recommendation`, `question` or `ticket` |
-| Priority       | P0 (critical) → P3 (nit)                                      |
-| Category       | `security`, `stability`, `data_integrity`, `correctness`, `performance` or `maintainability` |
-| File and line  | Where the finding is anchored                                 |
-| Original code  | The code the finding is about                                 |
-| Suggested code | The proposed fix                                              |
-| Confidence     | How confident the reviewer is                                 |
-| Status         | `open` → `consensus-ready` → `resolved` or `dismissed`        |
-
-A finding only reaches **consensus-ready** once a _peer_ reviewer confirms it. An
-agent cannot confirm its own finding, so a single reviewer's opinion never
-graduates on its own.
-
-The **Review** tab shows the findings list, filterable by kind and status, with a
-toggle for dismissed findings, beside the artifact the consolidating agent
-published. The deterministic view — cohorts, the multi-axis dashboard, contract
-and visual diffs — is computed server-side but has no surface in the app; see
-[Review compute](/manual/guides/review-compute/) for what the pass produces.
-
-## Check the disagreements panel
-
-When two reviewers anchor findings to the same file and line but rate them very
-differently — priorities two or more levels apart, or one calls it a `bug` while
-the other calls it a `suggestion` — a disagreement panel appears above the findings
-list. Read those first: they are where the reviewers' opinions diverge and your
+When two reviewers rate the same line very differently, a reviewer disagreement
+notice appears above the findings list. Read those first: they are where your
 judgement is worth the most.
 
-## Read the verdict
+When the pull request moves on after the review, a banner says **This review is
+out of date**. **Review again** runs a new pass that files only what the new
+commits introduce, and the report says what was resolved, added and still open
+since the last review.
 
-When the lead agent finalizes, it computes a **verdict**:
+## Act on the findings
 
-| Verdict   | Meaning                                      |
-| --------- | -------------------------------------------- |
-| **Ship**  | Nothing blocking found                       |
-| **Hold**  | Issues that should be addressed before merge |
-| **Block** | Critical issues that must be fixed           |
-
-The verdict carries an aggregate confidence score and per-priority finding counts.
-
-The walkthrough's **Before merging** and **Fit** sections are the lead's
-advice: what it would settle first, and whether the change does what its
-description says. They do not change the verdict.
-
-The review axes then fold into it and they can only make it **more** severe. A
-gated axis that fails forces **Block**; a gated axis that could not complete
-(`partial`) or could not run at all (`unavailable`) forces at least **Hold**.
-Absence of evidence never clears a gate.
+- **Send _n_ findings to agent** writes a fix request for the open critical, major
+  and minor findings, or for the ones you ticked, into an Agent conversation in
+  the PR's space. Read or change it, then send it: the agent fixes the findings
+  on the PR branch and pushes
+- **Comment _n_ selected** posts the ticked findings as inline comments, without a
+  verdict
 
 ## Publish the review to GitHub
-
-Publishing is a separate, deliberately user-gated step. The `pr_review` pipeline
-keeps the review in Control Center; it does not post to GitHub.
 
 1. On the **Review** tab, wait until **Publish to GitHub** appears
 2. Press **Publish to GitHub**
 
-Control Center sends **one** GitHub review. Findings already resolved or dismissed
-are skipped. The button includes every remaining open finding. (The MCP tool
-`publish_review_to_github` defaults to peer-confirmed findings only.) Those
-that carry a file and line anchor become inline
-comments; everything else folds into the summary body. On GitHub the review
-carries the verdict: **Ship** approves the pull request, **Block** on a
-critical finding requests changes, and anything in between is a comment. A
-toast then reads **Published**.
-
-The review is the AI's, so it is posted by the Control Center bot, not by you.
-The bot acts within what you can do on the repository, and @-mentions in the
-findings are made inert so the post notifies no one. On the shared Control
-Center Connect app the review is submitted by Connect itself, which needs you
-to have push access to the repository.
-
-If GitHub rejects an inline anchor because the line is not part of the diff, the
-whole review is re-sent with every finding folded into the body, so nothing is
-silently dropped.
-
-:::caution[Publishing is guardrail-gated]
-`pr_review.publishReview` declares the `prPublish` action class and runs through
-the guardrail chokepoint. If the resolved decision is `prompt` and no approver is
-connected, the publish is denied — guardrails fail closed. Set an explicit rule at
-Settings → Workspace → Agent permissions if you want it to run unattended.
-:::
-
-Other built-in pipelines do post to GitHub directly: `cross_review`, `pr_triage`,
-`ticket_to_pr` and `pre_merge_gate` each end in a comment step, which the server
-posts. Only `pr_review` holds its output back for you. None of them merges or
-approves.
-
-## Dispatch reviewers yourself
-
-For control over which roles review the PR and which files each one looks at, use
-the `dispatch_reviewers` MCP tool inside an existing review space, or add
-reviewer nodes to a pipeline. Both paths, with the tool's exact signature, are in
-[Dispatch reviewer agents](/manual/guides/dispatch-reviewers/).
+Control Center sends **one** review with every open finding, posted by the
+Control Center bot. On GitHub, **Ship** approves the pull request,
+**Block** on a critical finding requests changes, and anything in between is a
+comment. See
+[Publishing stays with you](/manual/concepts/ai-review/#publishing-stays-with-you)
+for the details.
 
 ## Related guides
 
 - [Review and merge a PR](/manual/guides/review-merge-pr/)
 - [Dispatch reviewer agents](/manual/guides/dispatch-reviewers/)
-- [Review compute (cohorts and axes)](/manual/guides/review-compute/)
 
 ## Related concepts
 

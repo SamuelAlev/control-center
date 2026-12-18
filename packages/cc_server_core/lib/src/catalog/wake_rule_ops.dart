@@ -1,14 +1,11 @@
 import 'package:cc_domain/cc_domain.dart'
-    show
-        AuthException,
-        NotFoundException,
-        RepoOpKind,
-        ValidationException,
-        WorkspaceMismatchException;
+    show AuthException, RepoOpKind, ValidationException;
+import 'package:cc_domain/core/domain/value_objects/gated_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake_rule.dart';
+import 'package:cc_domain/features/dispatch/domain/ports/schedule_control_port.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_rule_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_frame.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_when.dart';
@@ -20,11 +17,11 @@ import 'package:cc_host/cc_host.dart';
 import 'package:cc_infra/cc_infra.dart'
     show
         WakeLineageStatus,
-        WakeRuleRequest,
         WakeRuleRunFacts,
         WakeRuleService;
 import 'package:cc_server_core/src/catalog/catalog_wire.dart'
     show requireStringArg;
+import 'package:cc_server_core/src/pipelines/schedule_control_service.dart';
 
 /// The `wakeRules` pack: the Schedules screen's reads and a person's
 /// controls over schedules, loops and watches (plan section 9). Members who
@@ -76,18 +73,30 @@ import 'package:cc_server_core/src/catalog/catalog_wire.dart'
     nextFires: await service().nextFires(rule),
   );
 
-  Future<WakeRule> requireRule(RepoOpContext ctx) async {
+  // The gates and the writes the agent tools share: the space read gate on
+  // every rule and conversation, and a rule's maker and lineage.
+  final schedules = ScheduleControlService(
+    rules: service,
+    repository: rules,
+    conversations: conversations,
+    requireSpace: requireSpace,
+    roleOf: roleOf,
+  );
+
+  String ruleIdOf(RepoOpContext ctx) {
     final id = ctx.args['rule_id'];
     if (id is! String || id.isEmpty) {
       throw const ValidationException('Missing rule_id');
     }
-    final rule = await rules.getById(ctx.workspaceId!, id);
-    if (rule == null) {
-      throw const NotFoundException('Wake rule not found in this workspace');
-    }
-    await requireSpace(ctx.workspaceId!, ctx.userId, rule.spaceId);
-    return rule;
+    return id;
   }
+
+  Future<WakeRule> requireRule(RepoOpContext ctx) => schedules.readableRule(
+    workspaceId: ctx.workspaceId!,
+    userId: ctx.userId,
+    ruleId: ruleIdOf(ctx),
+    gated: GatedRole(ctx.role),
+  );
 
   // Resume, terms and limits: the rule's own person (a bot's rule: an
   // admin).
@@ -107,22 +116,14 @@ import 'package:cc_server_core/src/catalog/catalog_wire.dart'
     String workspaceId,
     String userId,
     Object? conversationId,
-  ) async {
-    if (conversationId is! String || conversationId.isEmpty) {
-      throw const ValidationException('Missing conversation_id');
-    }
-    final conversation = await conversations.getById(
-      workspaceId: workspaceId,
-      conversationId: conversationId,
-    );
-    if (conversation == null || conversation.workspaceId != workspaceId) {
-      throw const WorkspaceMismatchException(
-        'Conversation not found in this workspace',
-      );
-    }
-    await requireSpace(workspaceId, userId, conversation.spaceId);
-    return conversation.spaceId;
-  }
+  ) => schedules.readableConversationSpace(
+    workspaceId: workspaceId,
+    userId: userId,
+    conversationId: conversationId,
+    // A person's own client: the dispatcher or the watch gated the caller,
+    // and a refusal keeps the space gate's reason.
+    gated: const GatedRole(null),
+  );
 
   int? intArg(RepoOpContext ctx, String key) => switch (ctx.args[key]) {
     null => null,
@@ -170,16 +171,18 @@ import 'package:cc_server_core/src/catalog/catalog_wire.dart'
               code: WakeRuleRefusals.invalidWhen,
             ),
           };
-          final rule = await service().create(
-            WakeRuleRequest(
-              workspaceId: ctx.workspaceId!,
+          final rule = await schedules.createRule(
+            workspaceId: ctx.workspaceId!,
+            userId: ctx.userId,
+            origin: WakeRuleOrigin.person,
+            gated: GatedRole(ctx.role),
+            draft: ScheduleDraft(
               conversationId: ctx.args['conversation_id'] as String,
               agentId: ctx.args['agent_id'] as String,
               when: clock == null ? stringArg(ctx, 'when') : null,
               clock: clock,
               timeZone: stringArg(ctx, 'tz'),
               note: ctx.args['note'] as String,
-              origin: WakeRuleOrigin.person,
               maxRuns: intArg(ctx, 'max_runs'),
               expiresIn: expiresIn,
               costCapMicros: intArg(ctx, 'cost_cap_micros'),
@@ -199,8 +202,6 @@ import 'package:cc_server_core/src/catalog/catalog_wire.dart'
                         'deliver is run or notify',
                       )),
               },
-              createdByUserId: ctx.userId,
-              requestedByUserId: ctx.userId,
               fireNow: ctx.args['fire_now'] == true,
             ),
           );
@@ -253,15 +254,13 @@ import 'package:cc_server_core/src/catalog/catalog_wire.dart'
         kind: RepoOpKind.mutate,
         requiredArgs: ['rule_id'],
         minRole: WorkspaceRole.member,
-        handler: (ctx) async {
-          final rule = await requireRule(ctx);
-          return {
-            'paused': await service().pause(
-              ctx.workspaceId!,
-              rule.id,
-              pausedBy: ctx.userId,
-            ),
-          };
+        handler: (ctx) async => {
+          'paused': await schedules.pauseRule(
+            workspaceId: ctx.workspaceId!,
+            userId: ctx.userId,
+            ruleId: ruleIdOf(ctx),
+            gated: GatedRole(ctx.role),
+          ),
         },
       ),
       RepoOp(
@@ -280,9 +279,13 @@ import 'package:cc_server_core/src/catalog/catalog_wire.dart'
         kind: RepoOpKind.mutate,
         requiredArgs: ['rule_id'],
         minRole: WorkspaceRole.member,
-        handler: (ctx) async {
-          final rule = await requireRule(ctx);
-          return {'deleted': await service().delete(ctx.workspaceId!, rule.id)};
+        handler: (ctx) async => {
+          'deleted': await schedules.deleteRule(
+            workspaceId: ctx.workspaceId!,
+            userId: ctx.userId,
+            ruleId: ruleIdOf(ctx),
+            gated: GatedRole(ctx.role),
+          ),
         },
       ),
       RepoOp(

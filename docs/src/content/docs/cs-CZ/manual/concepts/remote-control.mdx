@@ -2,225 +2,47 @@
 title: Vzdálené ovládání a mobil
 description: Jak telefon dosáhne na tvůj server přes přímá nebo zprostředkovaná spojení šifrovaná od konce ke konci a vrstvený model přístupu, který ten dosah drží úzký.
 slug: cs-CZ/prirucka/koncepty/vzdalene-ovladani
-sourceHash: cb6a1ecae8bc1c410e872649d26d3cae127003f6
+sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
 ---
 
-Control Center je aplikace pro počítač, ale práce, kterou sleduje, neskončí, když
-odejdeš od stolu. **Vzdálené ovládání** spáruje telefon s `cc_server` přes
-**[Remote](https://remote.usectrl.dev/)**, doprovodnou aplikaci na
-remote.usectrl.dev, takže odtamtud sleduješ flotilu: čteš zprávy a tickety,
-odpovíš agentovi a vytřídíš kanál novinek přes spojení šifrované od konce
-ke konci. Telefon a `cc_server` jsou důvěryhodné koncové body v otevřeném
-textu; relé veze jen šifrované záznamy aplikace.
+**Vzdálené ovládání** páruje tvůj telefon s tvým `cc_server` pomocí doprovodné aplikace **[Remote](https://remote.usectrl.dev/)** na remote.usectrl.dev, takže můžeš schvalovat žádosti, sledovat a usměrňovat agenty, třídit tickety a kontrolovat pull requesty mimo pracovní stůl. Co tam můžeš dělat, popisuje [Používání Control Center v telefonu](/cs-CZ/prirucka/navody/pouziti-telefonu/). Tahle stránka vysvětluje, jak spojení funguje a co ho chrání.
 
-Ber ho jako společníka stolu, který skoro jen čte. Plného klienta na počítači
-nahradit nemá.
+## Jak se telefon dostane k serveru
 
-:::note[Dva různí vzdálení klienti]
-Telefonní společník i plné **webové sestavení** (nebo desktop namířený na
-vzdálený server) se k `cc_server` mohou připojit přímo, nebo použít
-zprostředkované WebSocket relé. Obě cesty vyžadují stejnou šifrovanou relaci;
-telefon vystavuje menší sadu operací než plný klient. Jak se klienti liší,
-popisuje [Nasazení a klienti](/cs-CZ/prirucka/koncepty/nasazeni/).
-:::
+Párování nese **deskriptor spojení**: každou cestu k serveru (LAN, tailnet, veřejné `wss://`, přeposílač) plus otisk identity serveru. Telefon je zkusí a použije tu nejlepší, kterou dosáhne. Když žádná není dosažitelná, jde přes **přeposílač**: server se připojí do místnosti na zprostředkovateli přeposílání, která je přístupná jen na pozvání, a spárovaní klienti se připojí s krátkodobými přístupovými tokeny.
 
-## Přenos
+Každá relace, přímá i přes přeposílač, je šifrovaná od konce ke konci mezi telefonem a serverem. Přeposílač předává záznamy, které nedokáže dešifrovat, ale vidí IP adresy, velikosti a časování a mohl by provoz zahodit nebo zpozdit. Server a služby, se kterými mluví, pořád vidí tvůj obsah, a šifrování při přenosu nešifruje data uložená na serveru.
 
-Telefon dosáhne na `cc_server` přes WebSocket: buď přímým spojením (loopback,
-LAN, tailnet nebo `wss://`), nebo místností za pozvánkou na signalizačním
-zprostředkovateli. Obě cesty vyžadují ověřenou relaci šifrovanou od konce ke
-konci; zprostředkovatel přeposílá jen její šifrované záznamy. Datový kanál
-peer-to-peer tu není.
-
-## Co telefon umí
-
-Spárovaný telefon dosáhne na malý, záměrný výřez plochy serveru:
-
-- **Čtení** ticketů, agentů, prostorů a jejich zpráv a tvého kanálu novinek
-- **Odpověď**: pošleš zprávu v prostoru, aktualizuješ nebo přidělíš ticket,
-  označíš článek jako přečtený nebo uložený
-- **Spuštění playbooku**: založíš instanci uložené šablony plánu s jejími
-  parametry. Jen _navrhne_ plán; nic se nespustí a nic se neutratí, dokud ho
-  operátor neschválí v Plan Studio na plném klientovi
-- **Přepnutí pracovního prostoru** z vlastního výběru na telefonu
-
-Víc toho skoro není. Telefon je **principál s nižšími oprávněními** než plný
-klient. Nesmí spouštět procesy, utrácet rozpočet LLM, poslat push na GitHub
-ani zakládat pracovní prostory. Jak se to vynucuje, a ne jen zamýšlí, popisuje
-[model přístupu](#model-přístupu).
-
-## Jak spojení vzniká
-
-Když telefon na server nedosáhne přímo, spojení použije **zprostředkované
-relé**: server vstoupí do jedné místnosti za pozvánkou na zprostředkovateli
-`wss://` jako její vlastník a spárovaní klienti vstoupí s časově omezenými
-vstupními tokeny. Sejdou se tři díly:
-
-| Díl | Úloha |
-| --- | --- |
-| **Remote (telefonní aplikace)** | Doprovodná webová aplikace, ve výchozím stavu hostovaná na `remote.usectrl.dev`, nebo u tebe. Načte se v prohlížeči a záznam párování drží v IndexedDB. |
-| **Zprostředkovatel relé** | Bezstavové relé `wss://` (`cc_signaling_server`), které hostuje místnosti pro N stran. Přeposílá šifrované záznamy bez tajemství párování a bez otevřeného textu aplikace, ale vidí směrovací identifikátory, IP adresy, velikosti záznamů a časování. |
-| **`cc_server`** | Vlastník místnosti. Na volání telefonu odpovídá stejným dispečerem, kterého používá každý jiný klient. |
-
-Nabídka párování nese **deskriptor spojení**, který vypisuje každou cestu
-k serveru (LAN, tailnet, veřejné `wss://`, relé) a otisk identity. Resolver
-telefonu vybere nejlepší dosažitelnou cestu. Server podepisuje šifrovaný
-handshake a klient si připne jeho otisk. Při prvním spojení otisk zkontroluj
-proti QR kódu nebo jinému důvěryhodnému zdroji: první podepsaná identita sama
-neprokazuje, na který server jsi se dostal. Změněný pin se odmítne, místo aby
-mu bylo znovu tiše důvěřováno. Relé veze šifrový text, když přímá cesta
-neexistuje, ale spojení pořád může přerušit nebo zpozdit.
-
-## Co je párovací payload
-
-Párování se vydává z aplikace a doručí se jako přímý odkaz; postup je na
-stránce [Spárujte zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/). Tady
-záleží na tom, z čeho se skládá.
+## Odkaz pro párování
 
 ```
 https://<pwa-host>/#<payload>
 ```
 
-Payload jede ve **fragmentu** URL, v části za `#`, kterou prohlížeč v HTTP
-požadavku na hostitele PWA neposílá. Veze všechno, co telefon potřebuje, aby
-na server dosáhl a prokázal, kdo je: deskriptor spojení (každá cesta plus otisk
-identity), čerstvě vydané id zařízení, 32bajtový předem sdílený klíč a razítko
-platnosti. Telefon ho dekóduje, záznam párování uloží místně a fragment z URL
-odebere. Kód webové aplikace fragment přečíst umí, takže používej
-důvěryhodného hostitele aplikace a s odkazem zacházej jako s tajemstvím.
+Payload jede ve **fragmentu** URL, v části za `#`, kterou prohlížeč hostiteli stránky neposílá. Nese deskriptor spojení, nové id zařízení, klíč pro párování a čas vypršení. Telefon uloží párování do zařízení a fragment odebere z adresního řádku. Kód samotné aplikace fragment přečíst umí, takže používej důvěryhodného hostitele aplikace a s odkazem zacházej jako s tajemstvím.
 
-Jsou dva tvary payloadu a **nejdou zaměnit**. QR telefonu vydaný z panelu
-párování v aplikaci je v2 `PairingPayload` výše a míří na hostitele PWA
-Remote. `cc_server pair --client-url` vydá odkaz v1 (`{s, i, k}` — URL
-serveru, id zařízení, klíč) pro **webového** a **desktopového** klienta:
-otevři ho v prohlížeči, nebo ho na desktopu vlož do **Vložit párovací odkaz**. Jsou to
-formáty párovacích dat, ne záložní varianty přenosu: oba klienti musí
-podporovat současný protokol šifrované relace.
+Odkazy mají dva tvary a **nejdou zaměnit**. QR kód pro telefon z **Nastavení → Vy → Vaše zařízení** je úplný deskriptor výše pro aplikaci Remote. `cc_server pair --client-url` vypíše jednodušší odkaz (URL serveru, id zařízení a klíč) pro klienty **webového** a **desktopového** typu. Obě přihlašovací údaje vyprší po 30 dnech a celoserverové zásady stáří zařízení a časového limitu nečinnosti je mohou ukončit dřív.
 
-Liší se i životností, a to se snadno splete:
-
-| Vydal | Platnost pověření |
-| --- | --- |
-| Panel párování v aplikaci (`pairing.mint`) | vždy 30 dní |
-| `cc_server pair` na příkazovém řádku | Platnost není zakódovaná; politiky serveru pořád platí |
-
-Celoserverové politiky maximálního stáří zařízení a vypršení nečinnosti mohou
-odmítnout kterékoli z pověření dřív. Ani jeden z formátů párování tyto politiky
-neobchází.
+Při prvním použití telefon požádá o potvrzení serveru a pak připne jeho otisk. Server, jehož identita se později změní, se odmítne; když jsi ho opravdu nahradil, spáruj znovu přes důvěryhodný kanál.
 
 ## Model přístupu
 
-Spárované zařízení je **ověřené, ale nedůvěryhodné**. Několik nezávislých bran
-brání tomu, aby se schválené (nebo uniklé) párování stalo plným ovládáním
-serveru.
+Spárované zařízení je **ověřené, ale nedůvěryhodné**. Několik nezávislých bran brání tomu, aby uniklé párování dalo plné ovládání serveru:
 
-### 1. Hranicí je členství, ne párování
-
-Platný párovací klíč dokazuje, _které zařízení_ jsi. Co smíš číst nebo měnit,
-rozhoduje **role v pracovním prostoru**, znovu vyhodnocená při každém
-jednotlivém volání, a u všeho, co odhaluje obsah repozitáře, i oprávnění
-k tomu repozitáři. Zařízení s úplně platným klíčem, které patří uživateli,
-jenž není členem uvedeného pracovního prostoru, se odmítne textem "Not a member of this workspace".
-
-Minimální role se odvodí z druhu operace, pokud si operace nestanoví vlastní:
-čtení potřebuje `guest`, změna `member`, destruktivní operace `admin`.
-
-### 2. Telefon je nižší úroveň relace
-
-Nad kontrolou role nese relace telefonu nižší schopnost než relace desktopu
-nebo webu. Operace deklarované jen pro plného klienta se telefonu odmítnou
-ještě předtím, než se spustí handler, ať je uživatel za ním jakkoli
-privilegovaný: vydávání, výpis, přejmenování a odvolání párování zařízení;
-čtení a nastavení konektivity tunelu; záloha serveru a export či import
-pracovního prostoru; detekce a ukončení procesů; sondy adaptérů; nastavení
-serveru; správa SSO; řízení flotily; převzetí běžícího agenta nebo vrácení
-řízení.
-
-### 3. Seznam povolených nástrojů s výchozím zákazem
-
-Konkrétně pro plochu nástrojů MCP (`tools/call`) platí seznam povolených
-s výchozím zákazem: určuje, které nástroje telefon smí zavolat. Co na seznamu
-není, se odmítne ještě před během. Seznam je převážně čtení a pozorování plus
-hrstka **zápisů jen místních** — zpráva, aktualizace ticketu, příznak článku —
-které neutrácí rozpočet LLM, nespouští proces a nesahají na vnější systém.
-
-Odmítne se třeba: zeptat se agenta, spustit AI kontrolu, ukončit agenta,
-publikovat revizi na GitHub, najmout nebo propustit agenty, založit pracovní
-prostor.
-
-### 4. Rozsah pracovního prostoru u každého volání
-
-Server nedrží **žádný** „aktuální pracovní prostor“. Je schválně bezstavový:
-každé volání vázané na pracovní prostor musí ve svých argumentech uvést cílové
-`workspace_id` a dispečer volání rovnou odmítne, když chybí nebo jmenuje
-pracovní prostor, který server nemá zaregistrovaný — dřív, než cokoli otevře
-databázi. Telefon proto nikdy nezdědí rozsah jiného klienta ani do něj
-nesklouzne a pojmenovat cizí pracovní prostor taky nepomůže, protože kontrola
-členství z brány 1 pořád platí. Je to stejný invariant
-[izolace pracovních prostorů](/cs-CZ/prirucka/koncepty/pracovni-prostory/),
-který vynucuje zbytek produktu.
-
-### 5. Šifrování od konce ke konci u přímých i zprostředkovaných spojení
-
-Každá přímá i zprostředkovaná klientská relace vyžaduje podepsaný handshake
-Noise. Párovací klíč ten handshake ověřuje; provozní klíče se odvozují
-z čerstvých efemérních klíčů, místo aby se párovacím klíčem zapečetil každý
-rámec. Server do výměny podepíše svou identitu a klient zkontroluje svůj
-uložený pin otisku. Neexistuje otevřený text ani záložní varianta pro starší
-klienty. Vstupní token relé klienta jen pustí do místnosti; záznamy dešifrovat
-neumí.
-
-Pověření vydané aplikací je časově omezené na 30 dní; po nich ho brána
-připojení odmítne a telefon se musí spárovat znovu. Odvolání je živé: server
-sleduje tabulku zařízení a do několika sekund shodí otevřené relace
-odvolaného zařízení, místo aby čekal na další připojení.
-
-### 6. Omezování četnosti podle principála
-
-Omezovač s posuvným oknem stropuje vzdálený provoz nástrojů na 120 volání za
-minutu a na slovesa, která mění stav, má přísnější dílčí strop 30 za minutu.
-Rozpočet patří **principálovi, ne relaci**: tři tvá zařízení čerpají z jednoho
-přídělu, takže unesený klient nezíská víc prostoru tím, že otevře další
-relace, a jeden hlučný člen nemůže ostatním kapacitu sebrat.
-
-### 7. Zprostředkovatel, který nepřečte obsah aplikace
-
-Zprostředkovatel relé hostuje dočasné místnosti za pozvánkou a přeposílá
-šifrované záznamy bez otevřeného textu aplikace a bez párovacích klíčů. Pořád
-však vidí IP adresy, identifikátory místností a protistran, velikosti záznamů,
-časování a dobu trvání spojení a může provoz zahazovat nebo zpožďovat.
-Otevřenými koncovými body jsou spárovaný klient a zvolený `cc_server`; obsah
-vidí operátor serveru a služby, kterým server obsah posílá. Šifrování při
-přenosu nešifruje data serveru v klidu.
+- **Členství je hranice.** Párování dokazuje, které zařízení jsi. Co smíš číst nebo měnit, plyne z tvé role v pracovním prostoru, který každý požadavek uvádí, a kontroluje se při každém volání, a pro cokoli, co ukazuje kód, z tvých oprávnění k repozitářům. Zařízení, jehož uživatel není členem, se odmítne se zprávou „Není členem tohoto pracovního prostoru“.
+- **Telefon je nižší úroveň.** Operace vyhrazené plným klientům se pro telefon odmítnou bez ohledu na roli jeho uživatele: správa spárovaných zařízení, zálohy a exporty, jednotné přihlášení, servery MCP, prostředí, řízení procesů a flotily a převzetí běžícího agenta.
+- **Málo nástrojů MCP.** Pokud telefon volá nástroje MCP, nabídne se jen krátký seznam povolených nástrojů pro tickety, agenty, prostory a zprávy.
+- **Limity na osobu.** Provoz vzdáleného ovládání je omezen na 120 volání za minutu, z toho 30 změn, sdílených napříč všemi zařízeními jednoho člověka.
+- **Okamžité odvolání.** Odvolání zařízení ukončí jeho otevřené relace během několika sekund.
 
 ## Živé aktualizace
 
-Po spárování dostává telefon **živé aktualizace** jako oznamovací rámce — nové
-zprávy agentů, tickety přidělené tobě, změny stavu — ve stejném duchu jako
-oznámení na desktopu. Server před přeposláním události relaci zkontroluje
-členství v pracovním prostoru. Klient pak tyto autorizované události filtruje
-na pracovní prostor, na který se díváš; ten zobrazovací filtr není hranicí
-přístupu.
-
-## Kde to najdeš
-
-| Plocha | Co ukazuje |
-| --- | --- |
-| **Nastavení → Vy → Vaše zařízení** (`/workspaces/:workspaceId/settings/you/devices`) | Spárovaní klienti s živým stavem, plus **Spárovat nového klienta** (webový prohlížeč, desktopová aplikace nebo telefon) a odvolat |
-
-Stejný panel vydává párování i pro druhý prohlížeč nebo desktopovou aplikaci,
-ne jen pro telefony — postup je stejný, liší se jen přímý odkaz.
-
-::::note
-Vzdálené ovládání je na straně serveru a přes MCP **se nevystavuje**. Telefon
-mluví s vlastním dispečerem serveru přes své šifrované přímé nebo
-zprostředkované spojení; není to MCP klient vnějšího serveru.
-::::
+Spárovaný telefon dostává stejné živé aktualizace jako desktop: nové zprávy agentů, tickety přiřazené tobě, čekající schválení. Server přepošle událost jen pro pracovní prostor, jehož jsi členem. Když jsou zapnutá oznámení na pozadí, telefon dostává upozornění i se zavřenou aplikací; ta neobsahují text zprávy.
 
 ## Viz také
 
+- [Používání Control Center v telefonu](/cs-CZ/prirucka/navody/pouziti-telefonu/)
+- [Spárujte zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/)
+- [Nasazení a klienti](/cs-CZ/prirucka/koncepty/nasazeni/): kam telefon patří mezi úrovně klientů
 - [Pracovní prostory a izolace](/cs-CZ/prirucka/koncepty/pracovni-prostory/): rozsah po voláních, o který se to opírá
 - [Multiplayer — identita, členství a přítomnost](/cs-CZ/prirucka/koncepty/multiplayer/): role, členství a oprávnění k repozitářům
-- [Nasazení a klienti](/cs-CZ/prirucka/koncepty/nasazeni/): kam vzdálené ovládání patří mezi úrovněmi klientů
-- [Architektura](/cs-CZ/prirucka/koncepty/architektura/): kam vzdálené ovládání patří ve vrstvách
-- [Spárujte zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/)

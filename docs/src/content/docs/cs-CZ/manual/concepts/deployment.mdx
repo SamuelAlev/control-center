@@ -2,270 +2,62 @@
 title: Nasazení a klienti
 description: Jak architektura tenkého klienta v Control Center odděluje server bez rozhraní od klientů na počítači, webu a v telefonu.
 slug: cs-CZ/prirucka/koncepty/nasazeni
-sourceHash: 11de961add7554abea134e7576ae894f3b991c1a
+sourceHash: 3ef90227755aa403f788b44e445e7a61d9eb29bd
 ---
 
-Control Center není jeden program. Je to **architektura tenkého klienta**:
-server bez rozhraní, který vlastní tvoje data, a sada klientů, kteří přes jedno
-spojení RPC kreslí rozhraní. Tohle rozdělení vysvětluje, proč některé věci
-běží tam, kde běží, a na co který klient dosáhne a na co ne.
-
-## Server vlastní data
-
-Proces jménem **`cc_server`** drží databáze — malý `global.db` pro stav celého
-serveru plus jeden soubor SQLite na každý
-[pracovní prostor](/cs-CZ/prirucka/koncepty/pracovni-prostory/), otevřený až
-ve chvíli, kdy je potřeba — a spouští dlouho žijící práci: enginy pipeline,
-reconcilery, plochu nástrojů MCP a posluchače orchestrace. Všechno, co má
-přežít okno, nebo co mají dva klienti vidět stejně, žije tam.
-
-Žádný klient neotevírá databázový soubor sám. Každý místo toho drží jednoho
-**`RemoteRpcClient`** a přes něj posílá operace nad repozitáři a odběry.
-Přímé i zprostředkované relace shodně vyžadují podepsaný handshake Noise:
-předem sdílený klíč spárovaného zařízení ověřuje výměnu, zatímco čerstvé
-provozní klíče šifrují každou relaci. **Relace není vázaná na pracovní
-prostor.** Dispečer je bezstavový: každé volání vázané na pracovní prostor
-nese ve svých argumentech vlastní `workspace_id` a volání, které ho vynechá,
-se odmítne.
-
-Je to schválně. Díky tomu můžou dva klienti na jednom serveru sedět v různých
-pracovních prostorech a nemají serverem držený „aktuální pracovní prostor“,
-o kterém by se mohli rozejít. Izolace se místo toho vynucuje u každého
-volání, ve čtyřech krocích:
-
-1. Operace deklaruje, jestli je vázaná na pracovní prostor; když je a
-   nedorazilo `workspace_id`, volání se odmítne.
-2. Uvedené id musí být **registrovaný** pracovní prostor a kontrola proběhne
-   dřív, než cokoli otevře databázi. Jinak by neznámé id při každém požadavku
-   vytvořilo prázdný přízrak `workspace.db`. Chybějící id je nenalezeno.
-3. `WorkspaceRole` volajícího musí splnit spodní hranici operace, odvozenou
-   od jejího druhu: čtení vyžaduje roli Host, změna roli Člen, destruktivní
-   operace roli Admin.
-4. Operace, která odhaluje obsah repozitáře, navíc vyžaduje oprávnění k danému
-   repozitáři na úrovni, kterou deklaruje — `none` / `read` / `review` / `write` —
-   aby členství v pracovním prostoru nikdy tiše nepřekonalo oprávnění forge.
-
-Věta, na které záleží: **držet párovací klíč není hranice přístupu; tou je
-členství.**
-
-## Proč to tak rozdělit
-
-K serveru vedly tři tlaky:
-
-1. **Jeden zdroj pravdy.** Desktop a telefon, nebo notebook a desktop, mají
-   vidět stejný stav flotily. Kdyby každý vlastnil vlastní databázi, rozešly
-   by se. Jeden server znamená, že každý klient čte tatáž živá data.
-2. **Web se neobslouží sám.** Prohlížeč neumí spustit podproces ani otevřít
-   místní soubor, takže webové sestavení nikdy nemůže vlastnit databázi ani
-   spustit agenta. Musí mluvit se serverem, který to umí. Místo druhé, čistě
-   webové datové cesty se na stejnou cestu dostal i desktop.
-3. **Provoz bez rozhraní.** Server, který spustíš na malém stroji a dosáhneš
-   na něj z telefonu ve vlaku nebo z prohlížeče kdekoli, je užitečnější než
-   grafické rozhraní, které musíš nechat otevřené.
-
-Daní za to je, že server je teď závislost: když neběží, nefunguje nic.
-Výchozí odpověď desktopu je **spustit ho sám**.
+Control Center je bezhlavý server, `cc_server`, plus klienti, kteří ho vykreslují. Kde server běží, určuje, kde jsou vaše data, kde agenti běží a kdo se k nim dostane. Klienti mění jen to, jak se na něj díváte.
 
 ## Klienti
 
-Na server dosáhne pět klientů, každý s jiným tvarem a profilem důvěry.
+| Klient | Co to je | Spouští server? |
+| --- | --- | --- |
+| **Desktopová aplikace** (macOS, Windows, Linux) | Plná aplikace | Volitelně: může spustit a hlídat jeden na stejném počítači |
+| **Webová aplikace** ([app.usectrl.dev](https://app.usectrl.dev), nebo vlastní hosting) | Stejná aplikace v prohlížeči | Ne: vždy se připojuje k serveru, který spouštíte |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/), nebo vlastní hosting) | Aplikace pro telefon, instalovatelná webová aplikace | Ne |
+| **Klienti MCP** | Editory, CLI a jiní agenti používající [nástroje MCP](/cs-CZ/prirucka/navody/mcp-server/) serveru | Ne |
+| **Worker flotily** (`cc_worker`) | Další počítače, které provádějí úlohy, jež jim server pronajímá | Ne |
 
-### Aplikace pro počítač
+Desktopová a webová aplikace ukazují stejné obrazovky. Několik věcí potřebuje nativní okno nebo vlastní zařízení počítače a zůstává jen na desktopu: upozornění a zvuky systému, plovoucí pilulka režimu soustředění, objevování serveru v LAN, čtečka článků v aplikaci (jen macOS a Windows) a doplňky schůzek kolem záznamu (opětovné spuštění nebo zrušení shrnutí, nahrávání z události v kalendáři). Webová aplikace schůzky nahrává dál, z vašeho mikrofonu a sdílené karty nebo obrazovky se zvukem.
 
-Desktopová aplikace ve Flutteru (macOS, Windows, Linux) je plný klient. Při
-prvním spuštění se zeptá, jak má běžet, a volbu si pak pamatuje:
+Aplikace pro telefon je stavěná pro práci na cestách: doručená pošta a schválení, konverzace a běhy, tickety, kontrola pull requestů, plány a cíle. Nemá terminály, editory ani rigy. Viz [Použití Control Center v telefonu](/cs-CZ/prirucka/navody/pouziti-telefonu/).
 
-- **Místní**: spustí a hlídá `cc_server` na tomhle stroji. Výchozí, samostatné
-  nastavení pro jednoho uživatele. Desktop server spustí, ten vlastní databázi
-  pod kořenem podpory aplikace a mluví s ním přes loopback.
-- **Vzdálené**: připojí se k `cc_server`, který běží jinde, přes zabezpečený
-  WebSocket. Data žijí na tom serveru; tenhle desktop jen vykresluje.
+## Způsoby provozu
 
-V obou případech výsledný klient RPC přepíše poskytovatele dat aplikace, takže
-celé rozhraní — každá obrazovka, každá funkce — čte a zapisuje přes server.
-Desktop se databázového souboru přímo nikdy nedotkne.
+**Na vašem desktopu.** Při prvním spuštění vyberte **Spustit v této aplikaci**. Desktop spustí vlastní `cc_server` a komunikuje s ním přes loopback. Jste vlastníkem serveru, agenti běží na vašem počítači a server se zastaví, když aplikaci ukončíte. Nic se nenastavuje.
 
-### Webový klient
+**Na počítači, který zůstává zapnutý.** Spusťte `cc_server` na serveru, domácím počítači nebo cloudové VM, jako binárku nebo kontejner, a připojte k němu desktopy, prohlížeče a telefony. Práce pokračuje, když je laptop zavřený, a tým jej může sdílet. Na tom počítači běží agenti, **Přidat repozitář** prochází jeho složky a externí CLI agenta, jako je Claude Code, tam musí být nainstalované. Viz [Spuštění serveru bez rozhraní](/cs-CZ/prirucka/navody/spusteni-headless-serveru/).
 
-Webové sestavení je ta samá aplikace ve Flutteru, přeložená pro prohlížeč a
-hostovaná na [app.usectrl.dev](https://app.usectrl.dev), takže není co
-instalovat. Prohlížeč neumí spustit podproces, takže webový klient je
-**vždy** vzdálený: naváže `cc_server` přes šifrovanou relaci WebSocket a
-vykreslí plné desktopové rozhraní. Po připojení ukazuje tytéž obrazovky nad
-toutéž flotilou, protože používá tentýž kód nad týmž RPC. Mezery jsou ta
-hrstka míst, která potřebují nativní schopnost, kterou prohlížeč nemá. Hlavní
-je vrstva kvality záznamu schůzky níže, další jsou oznámení operačního systému.
+**Obojí.** Desktop si může držet seznam serverů a přepínat mezi nimi na místě, v **Nastavení → Server → Připojení a stav**.
 
-Proto jsou „bez stahování“ a „bez serveru“ různá tvrzení. Webový klient
-odstraňuje instalaci, server ne. Kam se připojuje, může být `cc_server` na
-tom samém notebooku — `ws://localhost:9030`, který nepotřebuje certifikát,
-protože prohlížeče berou loopback jako důvěryhodný — nebo server na jiném
-stroji, který musí být dostupný přes `wss://` s certifikátem, jemuž prohlížeč
-důvěřuje. `cc_server` odmítne naslouchat na adrese mimo loopback bez TLS, takže
-vzdálený server znamená vlastní certifikát, proxy, která TLS ukončuje, nebo
-tunel či VPN, která ho dodá.
+První, kdo server nastaví, je jeho [vlastník serveru](/cs-CZ/prirucka/koncepty/autorizace/#vlastník-serveru): ten, kdo spravuje nastavení na úrovni počítače. Na počítači bez sandboxu se spouštějí jen běhy agentů vlastníka, pokud vlastník sandboxing pro všechny nevypne.
 
-Samotný balík je hostovaný odděleně od serveru, se kterým mluví. Samostatný
-`cc_server` obsluhuje koncový bod RPC, plochu MCP a své proxy, ale **ne**
-webový balík. Cesta ke statickým souborům na serveru existuje, ale na
-samostatném binárním souboru není nastavený webový kořen, takže na `/` nemá co
-servírovat. Publikovaný obraz kontejneru `cc-webapp` balík hostuje a
-`scripts/build_web.sh` ho sestavuje. Server přijímá originy prohlížeče jen ze
-seznamu `--allowed-origins`, který má výchozí hodnotu
-`https://app.usectrl.dev`, takže vlastní hostování balíku znamená přidat jeho
-origin.
+## Připojení k serveru
 
-Média (avatary, obrázky kanálu, snímky PR), nahrávky, zálohy a HTTP/WebSockety
-vloženého editoru putují šifrovaným tunelem prostředků, ne přes čitelné
-veřejné HTTP cesty; podepsané cesty pořád vyžadují autorizaci. Důvěryhodný
-frontend editoru běží na vlastním originu webové aplikace. Jeho service worker
-vede požadavky editoru stávající šifrovanou relací k `cc_server`, který
-vlastní soubory i backend code-server. Prohlížeč potřebuje pro service workery
-HTTPS nebo zabezpečený kontext loopbacku. Nativní klienti používají fasádu
-loopback s rozsahem podle schopnosti.
+Prohlížeč považuje `localhost` za důvěryhodný, takže webová aplikace se dostane k serveru na stejném počítači na `ws://localhost:9030` bez certifikátu. Server na jiném počítači musí být dosažitelný přes `wss://` s certifikátem, kterému klient důvěřuje: vlastním, z reverzního proxy nebo z tunelu či VPN. `cc_server` odmítne naslouchat mimo loopback bez jednoho z nich. Telefon, který se k serveru nedostane přímo, jde přes relé, které přeposílá šifrovaný provoz, jenž nedokáže číst.
 
-Jen [vlastník serveru](/cs-CZ/prirucka/koncepty/autorizace/#vlastník-serveru) může otevřít vestavěný editor code-server: běží na serveru jako vlastní uživatel serveru. Relace patří zařízení a osobě, která ji otevřela. Otevírá se se zapnutou důvěrou pracovního prostoru ve VS Code, takže se VS Code před důvěrou ve složku zeptá, a s vypnutými automatickými úlohami. Všichni ostatní zůstávají u vestavěného editoru jednoho souboru a zobrazení souborů.
-
-### Telefonní společník (cc_remote)
-
-Aplikace **Remote** je samostatný, lehčí klient — webová PWA ve Flutteru na
-[remote.usectrl.dev](https://remote.usectrl.dev/). Schválně to **není** plná
-aplikace. Připojí se přímo, když to jde, nebo přes zprostředkované relé; obě
-cesty vyžadují šifrování od konce ke konci. Mluví převážně čtecím výřezem
-plochy nástrojů: čte tickety, zprávy a kanál novinek; pošle odpověď nebo
-aktualizuje ticket.
-
-Telefon je **subjekt s nižšími oprávněními** než místní agent. Politika
-nástrojů s výchozím zákazem, schopnost relace, která zamkne privilegované
-operace (třeba párování) mimo doprovodného klienta, kontroly role a oprávnění
-k repozitáři u každého volání výše a omezování četnosti brání tomu, aby
-schválené (nebo uniklé) párování znamenalo plné vzdálené ovládání. Šifrování
-přenosu neuděluje oprávnění. Viz
-[Vzdálené ovládání a mobil](/cs-CZ/prirucka/koncepty/vzdalene-ovladani/)
-pro celý model zabezpečení.
-
-### Klienti MCP
-
-Externí nástroje — editory, jiní agenti, CLI — které mluví Model Context
-Protocol, se připojí k ploše MCP serveru a berou typovaný registr nástrojů.
-Tohle je programová integrační cesta; není to grafické rozhraní. Viz
-[Používejte MCP server](/cs-CZ/prirucka/navody/mcp-server/) a
-[Nástroje MCP](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/).
-
-### Workeři flotily (cc_worker)
-
-**`cc_worker`** je binární soubor v čistém Dartu bez rozhraní, který se spáruje
-s `cc_server`, ohlásí schopnosti hostitele a stahuje zapůjčené úlohy
-k provedení. Události procesu streamuje zpátky po tom samém RPC a **nedrží
-trvalý stav**: žádnou databázi, žádnou autentizaci, žádná schválení, žádné
-rozpočty. To všechno zůstává v `cc_server`. Worker je končetina, ne druhý
-mozek. Jeden autoritativní server, N hloupých končetin; žádný konsenzus,
-žádný provoz mezi workery.
-
-Zapůjčené provádění je pořád jen rozvod zapůjčení. `agentRun` je jediný druh,
-který spustí skutečný příkaz (`CC_JOB_COMMAND`, nebo ozvěnu promptu, když
-žádný nebyl dodaný). `pipelineStep`, `codeIndex`, `goldenRender`, `benchmark`
-a `evalBatch` teď sondí přes `git --version` / `rev-parse HEAD`, aby se
-procvičila streamovací cesta a nepředstíralo se, že ty úlohy opravdu běžely.
-
-Co ohlašuje, je operační systém, architektura CPU, počet jader, RAM, jestli je
-dosažitelný Flutter SDK a které backendy sandboxu hostitel má (na Windows
-žádný). Vyhrazený worker navíc vždy ohlašuje `alwaysOn` a `acceptsParallel`,
-a právě podle toho plánovač připnout → upřednostnit → přelít umisťuje úlohy.
-Sonda GPU ani ML tu není.
-
-Samotný desktop si toho nevšimne, protože běžné odeslání flotilou vůbec
-neprochází. Implicitní worker v procesu pro hostitele serveru _existuje_, ale
-je to jen registrační spoj bez napojených vykonavatelů. Úloha, která se na
-místního workera opravdu umístí, selže, místo aby se provedla. Dnes zapůjčené
-úlohy provádí jen skutečný `cc_worker`.
+Ať je cesta jakákoli, relace každého klienta se serverem je end-to-end šifrovaná. Klient se ověřuje přihlašovacím údajem zařízení, který dostal při spárování nebo při uplatnění pozvánky, a pamatuje si otisk identity serveru; když se tato identita později změní, klient se odmítne připojit. Držení přihlašovacího údaje zařízení není přístup k workspace: rozhoduje členství. Viz [Vzdálené ovládání a mobil](/cs-CZ/prirucka/koncepty/vzdalene-ovladani/).
 
 ## Co kde běží
 
-| Oblast                                         | Server (`cc_server`)          | Worker flotily (`cc_worker`) | Desktopový klient | Webový / telefonní klient                    |
-| ---------------------------------------------- | ----------------------------- | ---------------------------- | ----------------- | -------------------------------------------- |
-| Databáze (Drift/SQLite)                        | vlastní je                    | —                            | —                 | —                                            |
-| Autentizace, schválení, rozpočty, identita     | vlastní je                    | —                            | —                 | —                                            |
-| Pipeline, reconcilery, posluchač orchestrace   | spouští je                    | —                            | —                 | —                                            |
-| Plocha nástrojů MCP                            | obsluhuje ji                  | —                            | —                 | —                                            |
-| Provádění agentů                               | spouští ho (nebo ho zapůjčí)  | provádí zapůjčené úlohy      | —                 | —                                            |
-| Vykreslování rozhraní                          | —                             | —                            | plné              | plné (web) / převážně čtení (telefon)        |
-| Záznam schůzky (mikrofon + zvuk schůzky)       | —                             | —                            | nativní záznam    | jen web, přes zvuk sdílení obrazovky         |
-| Přihlášení k poskytovatelům (GitHub, Google, Linear) | provádí je a ukládá     | —                            | —                 | —                                            |
+| Oblast                                         | Server (`cc_server`)          | Worker flotily (`cc_worker`) | Klienti                                |
+| ---------------------------------------------- | -------------------------- | -------------------------- | -------------------------------------- |
+| Databáze, soubory a zálohy                     | vlastní je                    | —                            | —                                      |
+| Lidé, role, schválení a rozpočty               | vlastní je                    | —                            | —                                      |
+| Agenti, pipeline a plány                       | spouští je                    | provádí zapůjčené úlohy      | —                                      |
+| Přihlášení k poskytovatelům (GitHub, Google, Linear) | provádí je a ukládá     | —                            | otevře prohlížeč                       |
+| Záznam schůzky (mikrofon a zvuk schůzky)      | přepisuje a shrnuje           | —                            | nahrává                                |
 
-Obě vrstvy sandbox nepoužívají stejně. `cc_server` obalí běhy, které provádí
-sám, sandboxem operačního systému hostitele, kde backend existuje — Seatbelt
-na macOS, bubblewrap na Linuxu a WSL2. Na Windows nebo bez `bwrap` a `socat`
-spustí jen běhy, za které odpovídá vlastník serveru, a běhy ostatních odmítne,
-pokud vlastník nespustil server s `--sandbox off`, což spustí agenty všech členů
-bez omezení. **`cc_worker` sandbox nepoužívá vůbec.**
-Ohlašuje schopnost `sandbox`, aby server uměl umisťovat úlohy podle platformy,
-ale ve workeru se žádný neaplikuje: zapůjčená úloha se spustí přímo,
-ohraničená prostředím zapůjčení a worktree, který dostala. Zapůjčit práci ven
-tedy přesune provádění mimo sandbox i na hostiteli, který ho má. Viz
-[Sandbox a zabezpečení](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/)
-pro to, co běh v každém případě ohraničuje.
-
-Přihlášení k poskytovatelům se dokončují na serveru, přes jeho vlastní aplikace
-nebo přes [Control Center Connect](/cs-CZ/prirucka/referencni-prirucka/connect/),
-volitelnou službu, která provádí OAuth poskytovatelů pro servery bez vlastních
-aplikací. Connect vrátí pověření, které může použít jen tento server, a obsah
-repozitářů nikdy nevidí. Klienti jen otevřou prohlížeč a u přihlášení přes
-Connect předají zpět kód, který zobrazí.
-
-Záznam schůzky probíhá na klientovi, protože potřebuje mikrofon a zvuk
-schůzky. Server ve skříni ti hovor nenahraje. Nahrávku pak shrne pipeline
-serveru a poznámky se uloží tam, kde je přečte každý klient.
-
-Nahrává i webový klient, což tvar tabulky může zakrýt: v prohlížeči bere
-mikrofon plus zvukovou stopu sdílení obrazovky a streamuje 16 kHz PCM na
-server. Tu zvukovou stopu _vyžaduje_, takže tam, kde ji prohlížeč nedá, selže
-explicitně. Co je opravdu jen na desktopu, je vrstva kvality kolem záznamu:
-potlačení ozvěny na úrovni signálu nativním procesorem, měřič úrovně vstupu a
-upozornění na mrtvý mikrofon, opětovné spuštění souhrnu, zrušení zpracování a
-akce kalendáře nahrát a propojit.
-
-## Párování a důvěra
-
-Každý klient používá **předem sdílený klíč** zřízený jednou, aby ověřil svůj
-podepsaný handshake Noise s `cc_server`, a to i přes loopback a relé:
-
-- Desktop v místním režimu vygeneruje při každém startu čerstvý klíč a předá
-  ho spuštěnému serveru přes prostředí, takže na desktopu nezůstane nic
-  tajného.
-- Vzdálení klienti (desktop na dálku, web, telefon) použijí klíč vydaný
-  párovacím postupem serveru nebo příkazem `pair`. Nativní klienti používají
-  systémovou klíčenku; prohlížečoví klienti ukládají párování místně.
-
-Klient kontroluje podepsanou identitu serveru proti svému uloženému pinu
-otisku. Při prvním připojení ten otisk ověř přes důvěryhodný QR nebo jiný
-důvěryhodný kanál: podepsaný první kontakt sám nedokáže ověřit, kdo klíč
-poskytl. Když se identita změní, klient se uzavře; spáruj se znovu přes
-důvěryhodný kanál, místo aby nesoulad ignoroval. Otevřené RPC se nepřijímá. TLS je pořád potřeba pro originy prohlížeče,
-bootstrap a veřejná metadata; `--insecure` ovlivňuje vnější posluchač serveru,
-ne povinnou šifrovanou relaci.
-
-Odvolání je **okamžité**, ne odložené. Server sleduje tabulku spárovaných
-zařízení a do několika sekund shodí každou otevřenou relaci, jejíž zařízení
-opustilo aktivní množinu, na přímé cestě WebSocket i na cestě relé. Nemusíš
-čekat, až se zařízení znovu připojí, abys ho odřízl.
-
-Když klíč přijde odkazem — na telefonu nebo v prohlížeči — veze se ve
-**fragmentu URL**, v části za `#`, kterou prohlížeče v požadavku na hostitele
-stránky neposílají. JavaScript stránky ho pořád přečíst umí, takže tomu
-hostiteli důvěřuj a odkaz drž v tajnosti. Webový klient má i formulář
-připojení, kam vložíš server a klíč přímo, a kód pozvánky, který vymění za
-pověření vydané jen pro ten prohlížeč.
+Worker flotily neprovádí sandboxing úloh, které spouští, a běžné rozesílání agentů přes flotilu neprochází. Viz [Spuštění workeru flotily](/cs-CZ/prirucka/navody/spusteni-workeru-flotily/).
 
 ## Související koncepty
 
-- [Pracovní prostory a izolace](/cs-CZ/prirucka/koncepty/pracovni-prostory/): proč každé volání RPC nese vlastní id pracovního prostoru a jak rozdělení databází dělá izolaci strukturální
-- [Architektura](/cs-CZ/prirucka/koncepty/architektura/): jak je kódová báze uspořádaná kolem serveru a jeho klientů
-- [Vzdálené ovládání a mobil](/cs-CZ/prirucka/koncepty/vzdalene-ovladani/): párování telefonu a model zabezpečení
+- [Architektura](/cs-CZ/prirucka/koncepty/architektura/): kde žijí data a přihlašovací údaje a co opouští server
+- [Pracovní prostory a izolace](/cs-CZ/prirucka/koncepty/pracovni-prostory/)
+- [Vzdálené ovládání a mobil](/cs-CZ/prirucka/koncepty/vzdalene-ovladani/)
 
 ## Související návody
 
-- [Spusťte headless server](/cs-CZ/prirucka/navody/spusteni-headless-serveru/): spusť `cc_server` a spáruj klienta
-- [Připojte se ke vzdálenému serveru](/cs-CZ/prirucka/navody/pripojeni-ke-vzdalenemu-serveru/): namiř desktop nebo webového klienta na server jinde
-- [Spárujte zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/): přidej telefon, druhý prohlížeč nebo další desktop
-- [Spusťte worker flotily](/cs-CZ/prirucka/navody/spusteni-workeru-flotily/): přidej `cc_worker`, který stahuje zapůjčené úlohy
+- [Spusťte headless server](/cs-CZ/prirucka/navody/spusteni-headless-serveru/)
+- [Připojte se ke vzdálenému serveru](/cs-CZ/prirucka/navody/pripojeni-ke-vzdalenemu-serveru/)
+- [Spárujte zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/)
+- [Spusťte worker flotily](/cs-CZ/prirucka/navody/spusteni-workeru-flotily/)

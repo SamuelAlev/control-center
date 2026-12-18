@@ -2,57 +2,19 @@
 title: Pasang
 description: Gunakan Control Center dalam penyemak imbas atau pasang apl desktop, sediakan bahagian belakang ejen dan pilih tempat pelayanannya berjalan.
 slug: ms-MY/manual-pengguna/pasang
-sourceHash: e7cc66ce4e16b07ac90236bbeab47c1e97d56845
+sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
 ---
 
-Control Center berjalan dalam dua cara: sebagai **apl web** di
-[app.usectrl.dev](https://app.usectrl.dev), tanpa apa-apa untuk dimuat turun, atau sebagai
-**apl desktop** yang anda pasang. Kedua-duanya ialah aplikasi yang sama dengan ciri yang
-sama. Satu-satunya perbezaan ialah tempat pelayan berjalan — dan apl web tidak boleh
-menjalankan satu untuk anda.
+Control Center berjalan dalam dua cara: sebagai **apl web** di [app.usectrl.dev](https://app.usectrl.dev), tanpa apa-apa untuk dimuat turun, atau sebagai **apl desktop** yang anda pasang. Kedua-duanya ialah aplikasi yang sama. Perbezaannya ialah tempat pelayan berjalan: desktop boleh menjalankan satu untuk anda, apl web tidak boleh.
 
 ## Gunakan dalam penyemak imbas anda
 
-[app.usectrl.dev](https://app.usectrl.dev) ialah aplikasi ini yang dikompil untuk penyemak
-imbas. Tiada apa untuk dipasang, tiada apa untuk dikemas kini. Bukanya dan sambung.
+Buka [app.usectrl.dev](https://app.usectrl.dev) dan sambungkannya ke pelayan yang anda jalankan:
 
-Apa yang tab penyemak imbas tidak boleh lakukan ialah _menjadi_ pelayan itu. Setiap klien
-— desktop, web, telefon — ialah pemapar nipis di atas `cc_server` tanpa kepala yang
-memiliki pangkalan data dan melakukan kerja, jadi apl web sentiasa bercakap dengan pelayan
-yang anda jalankan. Dua cara untuk memberikannya satu:
+- **Pada mesin anda sendiri**: mulakan `cc_server` dan sambung ke `ws://localhost:9030`. Tiada sijil atau terowong diperlukan, dan data anda tidak pernah meninggalkan mesin anda.
+- **Pada mesin lain**: pelayan mesti boleh dicapai melalui `wss://` dengan sijil yang dipercayai. Lihat [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/).
 
-**Pelayan pada mesin anda sendiri.** Mulakan `cc_server` secara setempat dan halakan apl
-web ke `ws://localhost:9030`. Penyemak imbas menganggap `localhost` sebagai boleh
-dipercayai, jadi ini tidak memerlukan sijil dan tiada terowong. Inilah cara terpantas untuk
-mencuba apl web dan data anda tidak pernah meninggalkan mesin anda.
-
-**Pelayan pada mesin lain.** Oleh sebab `app.usectrl.dev` dilayan melalui HTTPS, pelayan
-bukan setempat perlu boleh dicapai melalui `wss://` dengan sijil yang sudah dipercayai oleh
-penyemak imbas. `cc_server` menolak untuk mengikat alamat bukan loopback tanpa TLS, jadi
-pilih salah satu:
-
-- berikan sijil kepadanya secara terus, dengan `--tls-cert` dan `--tls-key`
-- letakkannya di belakang proksi songsang yang menamatkan TLS dan mulakannya dengan
-  `--insecure`
-- dedahkannya melalui terowong atau VPN yang membekalkan sijil — Tailscale, cloudflared,
-  atau yang serupa. **Tetapan → Pelayan → Sambungan & status** mempunyai pilihan masuk
-  terowong terbina di bawah **Kongsi pelayan ini**.
-
-Setiap kali pelayan berada di belakang proksi, NAT atau terowong, tetapkan `--public-url`
-kepada alamat yang sepatutnya didail oleh klien. Ia lalai kepada ikatan setempat, jadi
-tanpanya klien akan mencuba hos yang salah.
-
-:::note[Menghos salinan klien web anda sendiri?]
-`cc_server` hanya menerima asal penyemak imbas dalam senarai `--allowed-origins`-nya, yang
-lalai kepada `https://app.usectrl.dev`. Tambah asal anda sendiri di situ jika anda menghos
-sendiri binaan web. Klien loopback dan natif sentiasa dibenarkan tanpa mengira senarai itu.
-:::
-
-Beberapa perkara kekal khusus desktop, kerana ia memerlukan tetingkap natif atau peranti audio mesin itu sendiri: pil modus fokus terapung, pemberitahuan pop timbul OS (pusat pemberitahuan dalam apl berfungsi di mana-mana), "Sertai dan rakam" daripada acara kalendar, dan menjalankan semula ringkasan mesyuarat. Semua yang lain — ruang, ejen, semakan pull request, pipeline, tiket, memori dan rakaman mesyuarat itu sendiri — berkelakuan sama.
-
-Untuk menyambungkan apl web ke pelayan, ikut
-[Sambung ke pelayan jauh](/ms-MY/manual-pengguna/panduan-cara/sambung-ke-pelayan-jauh/). Untuk menghos pelayan,
-ikut [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/).
+Kemudian ikuti [Sambung ke pelayan jauh](/ms-MY/manual-pengguna/panduan-cara/sambung-ke-pelayan-jauh/). Beberapa ciri memerlukan tetingkap natif dan kekal khusus desktop; lihat [Penerapan dan klien](/ms-MY/manual-pengguna/konsep/penerapan/#klien).
 
 ## Keperluan sistem desktop
 
@@ -65,19 +27,7 @@ ikut [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalanka
 
 Mac Intel tiada muat turun prabina. [Bina daripada sumber](#bina-daripada-sumber) sebaliknya.
 
-Direktori data pelayan membesar melebihi apl itu. Pada permulaan pertamanya `cc_server`
-memasang secara paksa model pada peranti — pembenaman teks (~90 MB), diarisasi penutur
-(~35 MB) dan model pertuturan yang dipilih (Parakeet TDT v3 secara lalai, ~600 MB; varian
-Whisper 198–626 MB) — serta binaan code-server terbenam, dan setiap perbualan ejen mendapat
-worktree copy-on-write bagi repo yang dikerjakannya (`git worktree` biasa pada Windows).
-Pertuturan bukan pilihan: tanpa model ASR, operasi mesyuarat dan imlak tidak dilayan. Muat
-turun pertama model pertuturan masih memerlukan satu permulaan semula sebelum rakaman
-menyala.
-
-Desktop menghalakan pelayannya ke direktori sokongan aplikasi setiap pengguna OS. `cc_server`
-yang dimulakan secara manual tanpa `--data-dir` lalai kepada `<application data>/control-center`
-— `~/Library/Application Support/control-center` pada macOS, `%APPDATA%\control-center` pada
-Windows, `$XDG_DATA_HOME/control-center` (atau `~/.local/share/control-center`) pada Linux.
+Direktori data pelayan berkembang lebih besar daripada apl: pada permulaan pertama ia memuat turun model benam, pembesar suara dan pertuturan pada peranti (beberapa ratus megabait), dan setiap perbualan ejen mendapat salinan repositori yang dikerjakannya sendiri. Rakaman mesyuarat dan diktasi mula berfungsi selepas pelayan dimulakan semula sejurus model pertuturan selesai dimuat turun.
 
 ## Muat turun
 
@@ -85,9 +35,7 @@ Setiap artifak di bawah datang daripada [GitHub Releases](https://github.com/Sam
 
 ### macOS (Apple Silicon)
 
-Muat turun `Control-Center-<version>-arm64.dmg`, bukanya dan seret Control Center ke
-Applications. Binaan ini ditandatangani dengan Developer ID dan dinotari oleh Apple, jadi
-ia terbuka seperti biasa.
+Muat turun `Control-Center-<version>-arm64.dmg`, bukanya dan seret Control Center ke Applications. Binaan ini ditandatangani dan dinotari oleh Apple, jadi ia terbuka seperti biasa.
 
 ### Windows (x64, ARM64)
 
@@ -96,24 +44,12 @@ ia terbuka seperti biasa.
 - `Control-Center-<version>-arm64-setup.exe`: pemasang setiap pengguna.
 - `Control-Center-<version>-windows-arm64.zip`: zip mudah alih.
 
-Windows menggunakan `git worktree` untuk checkout ruang (tiada copy-on-write).
-
 ### Linux (x86_64)
 
 - `Control-Center-<version>-x86_64.AppImage`
 - `Control-Center-<version>-linux-x64.tar.gz`
 
-AppImage membawa maklumat kemas kini, jadi [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate)
-atau appimaged boleh membawanya ke keluaran terkini di tempatnya, memuat turun hanya apa
-yang berubah.
-
-Kedua-duanya dibina pada Ubuntu 22.04 dan berjalan padanya atau apa-apa yang lebih baharu
-(Debian 12, Fedora 36 dan seterusnya): ia memaut glibc 2.35 dan libstdc++ GCC 12 serta
-mengambil GTK 3 daripada sistem. Beberapa pustaka yang mungkin tiada pada desktop standard
-dibawa di dalamnya, jadi tiada apa lagi yang perlu dipasang. Bunyi — main balik mesyuarat,
-landskap bunyi, audio rig dan loceng pemberitahuan — dimainkan melalui libmpv sistem
-(`libmpv1` pada Ubuntu 22.04, `libmpv2` pada Ubuntu dan Debian yang lebih baharu,
-`mpv-libs` pada Fedora); tanpanya apl bermula dengan kawalan itu tersembunyi.
+Kedua-duanya berjalan pada Ubuntu 22.04 atau yang lebih baharu (Debian 12, Fedora 36 dan seterusnya). Bunyi (main balik mesyuarat, landskap bunyi, audio stesen dan loceng pemberitahuan) memerlukan libmpv sistem (`libmpv1` pada Ubuntu 22.04, `libmpv2` pada Ubuntu dan Debian yang lebih baharu, `mpv-libs` pada Fedora); tanpanya apl bermula dengan kawalan itu tersembunyi.
 
 ### Pelayan berdiri sendiri
 
@@ -122,135 +58,55 @@ Setiap keluaran juga membawa pelayan tanpa kepala secara berasingan —
 `cc_server-<version>-windows-arm64.zip` — bersama imej `cc-server`, `cc-webapp` dan
 `cc-remote` pada GHCR. Lihat [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/).
 
-Arkib Linux dibina pada Ubuntu 22.04 dan pustaka natif yang dibundelkannya memaut glibc
-2.35 dan libstdc++ GCC 12, jadi ia memerlukan hos yang sekurang-kurangnya sebaharu itu
-(Ubuntu 22.04, Debian 12, Fedora 36 atau lebih baharu). Pada distribusi yang lebih lama,
-jalankan imej `cc-server` pula — kontena membawa userland sendiri, jadi hanya kernel perlu
-menjadi milik anda.
+Arkib Linux memerlukan glibc 2.35 atau lebih baharu, sama seperti apl. Pada taburan yang lebih lama, jalankan imej `cc-server` sebaliknya.
 
-## Bahagian belakang ejen
+## Pelancaran pertama
 
-Control Center menghantar ejen melalui **penyesuai**. Terdapat dua daripadanya, senarainya
-tetap, dan ia dikesan secara automatik — tiada cara untuk mendaftarkan satu lagi.
+Pada pelancaran pertama desktop memaparkan **Selamat datang ke Control Center**. Butang tetapan di penjuru menukar bahasa dan tema.
 
-Penyesuai **Control Center (built-in)** tidak memerlukan CLI luaran: gelung ejen berjalan
-di dalam pelayan dan bercakap dengan penyedia model melalui HTTP, jadi ia sentiasa tersedia.
-Sambungkan penyedia di bawah **Tetapan → Pelayan → Penyedia model**. OpenAI, Codex, Cursor
-dan Kimi Code menawarkan log masuk penyemak imbas; Anthropic, OpenRouter, Google
-Gemini, DeepSeek, Mistral, xAI, z.ai dan Moonshot memerlukan kunci API. Codex dan Cursor
-ialah penyedia pada pelari ini, bukan CLI yang berasingan. z.ai disenaraikan dua kali dengan
-sengaja: **z.ai** ialah platform terbuka bayar-mengikut-penggunaan, dibilkan terhadap baki
-akaun anda, manakala **z.ai GLM Coding Plan** ialah langganan. Ia kunci akaun yang sama,
-tetapi z.ai melayani pelan itu daripada hos yang berbeza — tampal kunci pelan pengekodan ke
-dalam jubin z.ai biasa dan setiap permintaan kembali `429 … "Insufficient balance or no resource package"`,
-kerana pelan itu tiada baki untuk dibelanjakan. Langganan Claude Pro/Max bukan log masuk API
-Anthropic; capai pelan itu melalui penyesuai Claude Code sebaliknya. Apa yang _boleh_ anda
-tambah pada halaman itu ialah **penyedia tersuai** — mana-mana titik akhir serasi OpenAI atau
-Anthropic (Ollama, LM Studio, vLLM, penerapan persendirian) di bawah **Penyedia tersuai →
-Tambah penyedia**.
-
-Penyesuai yang satu lagi membalut CLI luaran:
-
-- **Claude Code** (`claude`): `npm install -g @anthropic-ai/claude-code`
-
-Pengesanan menyiasat `PATH` mesin yang menjalankan `cc_server` — mesin yang sama apabila
-desktop menjalankan pelayannya sendiri, hos jauh jika tidak. Pasang CLI Claude Code di situ,
-bukan pada klien. Butang **Muat semula** pada halaman itu menjalankan semula siasatan itu.
-
-Senarai model dilayani secara langsung oleh setiap penyedia yang disambungkan;
-[models.dev](https://models.dev) hanya membekalkan metadata harga dan tetingkap konteks.
-Lihat [Urus penyesuai dan model](/ms-MY/manual-pengguna/panduan-cara/penyesuai/).
-
-## Pengesahan GitHub
-
-Kelayakan GitHub ialah **milik anda dan tinggal pada pelayan**, dikunci oleh id pengguna
-anda — bukan dalam rantai kunci OS klien. Setiap peranti yang anda daftar masuk menggunakan
-yang sama, dan tiada ahli lain boleh membacanya.
-
-GitHub hanya menggunakan log masuk: **Tetapan → Anda → Profil → Hos kod** menawarkan **Log masuk ke GitHub**, dan tiada token untuk ditampal. Log masuk berjalan melalui GitHub App pelayan ([Cipta GitHub App](/ms-MY/manual-pengguna/panduan-cara/github-app/)) atau melalui Control Center Connect, bergantung pada pilihan pemilik pelayan, kecuali pentadbir ruang kerja telah memilih apl log masuk lain untuk ruang kerja itu dalam **Tetapan → Ruang kerja → Integrasi**. Dengan app pelayan sendiri, pelayar kembali ke pelayan dengan sendirinya; melalui Connect, anda taip kod 8 aksara yang dipaparkan pelayar, atau biarkannya membuka Control Center. Lihat [Sediakan integrasi GitHub](/ms-MY/manual-pengguna/panduan-cara/integrasi-github/).
-
-Persediaan awal memerlukan sambungan ini. Selepas itu, kad yang sama ialah tempat anda log masuk semula atau memutuskannya. GitLab dan Bitbucket menggunakan kad yang sama dengan token peribadi yang ditampal; lihat [Sambungkan hos kod](/ms-MY/manual-pengguna/panduan-cara/sambungkan-hos-kod/).
-
-## Pilih tempat pelayan berjalan
-
-Control Center ialah klien nipis di atas proses `cc_server` tanpa kepala yang memiliki
-pangkalan data dan melakukan semua kerja;
-[Penerapan dan klien](/ms-MY/manual-pengguna/konsep/penerapan/) menerangkan apa maksud
-pemisahan itu bagi desktop, web dan telefon.
-
-Pada pelancaran pertama desktop memaparkan **Selamat datang ke Control Center** dan menawarkan
-tiga cara untuk bermula. Butang tetapan di penjuru menukar bahasa dan tema.
-
-- **Jalankan dalam apl ini**: desktop melahirkan dan mengawasi `cc_server` pada mesin ini dan
-  bercakap dengannya melalui loopback. Tiada apa lagi untuk dikonfigurasikan. Inilah
-  persediaan yang diandaikan oleh [mula pantas](/ms-MY/manual-pengguna/mula-pantas/).
-- **Sambung ke pelayan**: halakan desktop ke `cc_server` yang berjalan di tempat lain
-  dengan URL WebSocket-nya, kemudian log masuk melalui daftar masuk tunggal jika pelayan
-  menawarkannya, atau masukkan kod jemputan sekali guna, atau id peranti dan kunci pasangan
-  di bawah **Guna kunci pasangan**. Pelayan itu memiliki data; desktop ini hanya
-  memaparkannya.
+- **Jalankan dalam apl ini**: desktop memulakan pelayannya sendiri pada mesin ini. Tiada apa lagi untuk dikonfigurasikan. Inilah persediaan yang diandaikan oleh [mula pantas](/ms-MY/manual-pengguna/mula-pantas/).
+- **Sambung ke pelayan**: sambung ke `cc_server` yang berjalan di tempat lain dengan URL dan kod jemputan atau kunci gandingan. Lihat [Sambung ke pelayan jauh](/ms-MY/manual-pengguna/panduan-cara/sambung-ke-pelayan-jauh/).
 - **Tampal pautan pasangan**: tampal pautan jemputan atau pasangan. Dialog menunjukkan pelayan
   yang dituju oleh pautan itu dan hanya menyambung apabila anda mengklik **Sambung**.
 
-Tambah atau tukar pelayan kemudian di bawah **Tetapan → Pelayan → Sambungan & status**.
-Menukar menyambung semula di tempatnya — tiada permulaan semula. Penyemak imbas tidak boleh
-menjalankan pelayan, jadi klien web sentiasa jauh; lihat
-[Sambung ke pelayan jauh](/ms-MY/manual-pengguna/panduan-cara/sambung-ke-pelayan-jauh/).
+Semasa pelayan dimulakan, bersambung atau memuat turun modelnya, panel terapung **Aktiviti pelayan** menunjukkan kemajuan. Langkah yang gagal mengekalkan **Butiran teknikal** di sana, dengan **Cuba semula** jika ia boleh dicuba semula. Anda boleh menambah atau menukar pelayan kemudian di bawah **Tetapan → Pelayan → Sambungan & status**.
 
-Untuk menghos pelayan sendiri, ikut
-[Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/).
-Ia merangkumi pembinaan binari, penjanaan kunci pasangan sebelum permulaan pertama, dan
-bendera `--data-dir` / `--port` / `--bind`.
+Butang **Bantuan** di bahagian bawah bar sisi membuka **Pintasan papan kekunci**, **Apa yang baharu** (nota keluaran), **Diagnostik & privasi**, **Cipta isu GitHub** untuk melaporkan masalah, dan versi, yang membuka **Perihal**.
+
+## Kemas kini
+
+Pada macOS dan Windows apl menyemak kemas kini sejurus selepas ia dimulakan dan sekali sehari, dan tidak pernah mengganggu rakaman mesyuarat. Untuk menyemak sekarang, gunakan **Semak kemas kini** dalam **Tetapan → Pelayan → Penyelenggaraan**, di bawah **Perihal**; pada Linux ia membuka halaman keluaran, dan AppImage boleh dikemas kini di tempat dengan [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). Kali pertama anda membuka versi baharu, **Apa yang baharu** menunjukkan nota keluarannya. Pelayan berdiri sendiri dikemas kini dengan `cc_server update`; kontena, dengan menarik imej yang lebih baharu.
+
+## Bahagian belakang ejen
+
+Ejen berjalan melalui salah satu daripada dua penyesuai. **Control Center (built-in)** tidak memerlukan apa-apa dipasang: sambungkan penyedia model di bawah **Tetapan → Pelayan → Penyedia model**. **Claude Code** membungkus CLI `claude`, yang mesti berada pada `PATH` mesin yang menjalankan pelayan (`npm install -g @anthropic-ai/claude-code`). Lihat [Urus penyesuai dan model](/ms-MY/manual-pengguna/panduan-cara/penyesuai/).
+
+## Pengesahan GitHub
+
+Log masuk GitHub anda disimpan pada pelayan di bawah akaun anda, jadi setiap peranti yang anda log masuk darinya menggunakannya. Onboarding memintanya; selepas itu ia berada di bawah **Tetapan → Anda → Profil**, dalam **Hos kod**. GitLab dan Bitbucket menerima token peribadi pada kad yang sama. Lihat [Sediakan integrasi GitHub](/ms-MY/manual-pengguna/panduan-cara/integrasi-github/) dan [Sambungkan hos kod](/ms-MY/manual-pengguna/panduan-cara/sambungkan-hos-kod/).
 
 ## Sahkan persediaan anda
 
-1. **Tetapan → Pelayan → Penyedia model** menyenaraikan kedua-dua penyesuai. "Control Center
-   (built-in)" dipaparkan sebagai ditemui dengan versi `built-in`; Claude Code dipaparkan
-   sebagai ditemui jika CLI-nya ada pada `PATH` hos pelayan. Tekan **Muat semula** jika ia
-   hilang.
+1. **Tetapan → Pelayan → Penyedia model** menyenaraikan kedua-dua penyesuai. Claude Code dipaparkan sebagai ditemui jika CLI-nya ada pada `PATH` hos pelayan. Tekan **Muat semula** jika ia hilang.
 2. **Tetapan → Ruang kerja → Repositori** menyenaraikan repo ruang kerja ini, dan **Tambah
    repositori** menyemak imbas folder hos pelayan.
-3. **Tetapan → Ruang kerja → Ejen** menyenaraikan enam ejen yang disemai oleh ruang kerja
-   pertama anda. Setiap satu memerlukan **Penyesuai** dan **Model** yang ditetapkan sebelum
-   ia boleh berjalan.
+3. **Tetapan → Ruang kerja → Ejen** menyenaraikan enam ejen yang disemai oleh ruang kerja pertama anda, setiap satu dengan **Penyesuai** dan **Model**.
 4. **Tetapan → Pelayan → Penyelenggaraan**, di bawah **Diagnostik & privasi**, melaporkan bahagian belakang kotak pasir
    yang ditawarkan hos ini, keadaan model pembenaman, dan pengelogan.
 
 ## Bina daripada sumber
 
-Pustaka natif diperlukan dan tiada modus terdegradasi: yang hilang ialah kegagalan but
-keras, bukan laluan yang lebih perlahan. Sediakannya sebelum apa-apa lagi. Setiap perintah
-Flutter dan Dart melalui `fvm`, kerana versi SDK dipaku oleh repo.
+Setiap arahan Flutter dan Dart melalui [fvm](https://fvm.app). Pustaka natif diperlukan; binaan tanpanya tidak akan bermula.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
 cd control-center
 scripts/natives/build_natives.sh
 fvm flutter pub get
-fvm flutter pub run build_runner build --delete-conflicting-outputs
+fvm dart run patchwork apply
+fvm dart run build_runner build --delete-conflicting-outputs
 fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-Pada macOS, storan selamat (log masuk GitHub, Linear dan Google) memerlukan apl
-ditandatangani oleh pasukan Apple — ID Apple percuma sudah memadai, dan ia persediaan
-sekali sahaja yang diterangkan di bawah
-[local development signing](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos).
-Tanpanya apl tetap dilancarkan; hanya storan selamat tidak tersedia. Windows dan Linux tidak
-memerlukan tandatangan.
-
-Untuk membina binari pelayan tanpa kepala, sediakan natif dengan cara yang sama dahulu,
-kemudian:
-
-```bash
-cd apps/cc_server
-fvm dart build cli
-```
-
-Cangkuk binaan menyalin apa sahaja yang sudah ada dalam `build/natives/` ke dalam bundel,
-jadi membina sebelum menyediakan natif menghasilkan bundel tanpa natif dan pelayan yang
-enggan bermula.
-
-Untuk klien web gunakan `scripts/build_web.sh` (`--target remote` untuk PWA telefon). Inilah
-yang dijalankan oleh CI: `flutter build web` biasa melangkau setem identiti binaan, penjanaan
-semula Web Worker, manifes penerapan, dan semakan bajet aset.
+Pada macOS, storan selamat memerlukan apl ditandatangani oleh pasukan Apple; ID Apple percuma sudah memadai, seperti yang diterangkan di bawah [penandatanganan pembangunan tempatan](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Untuk pelayan tanpa kepala, jalankan `scripts/build_server.sh` selepas menyediakan pustaka natif. Untuk klien web, gunakan `scripts/build_web.sh` (`--target remote` untuk apl telefon).

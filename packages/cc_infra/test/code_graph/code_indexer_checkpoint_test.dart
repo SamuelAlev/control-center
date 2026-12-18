@@ -439,7 +439,7 @@ void main() {
   // Two lanes reach one indexer for the same checkout and neither knows about
   // the other: the `index_code` pipeline (fired by `RepoAdded`) and the
   // code-graph watcher's own sweep, whose run row is deliberately outside that
-  // template's `maxParallelRuns` accounting. Adding a batch of repos ran both
+  // pipeline's `maxParallelRuns` accounting. Adding a batch of repos ran both
   // over the same checkout at once — the same repo walked, parsed, embedded
   // and ingested twice, contending for the cores and the workspace's single
   // database writer.

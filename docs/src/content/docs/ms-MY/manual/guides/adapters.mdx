@@ -2,40 +2,29 @@
 title: Urus penyesuai dan model
 description: Sambungkan penyedia model, pilih model yang dijalankan oleh ejen dan semak CLI pelari ejen yang ada pada hos pelayan.
 slug: ms-MY/manual-pengguna/panduan-cara/penyesuai
-sourceHash: a1eaa958e08546cedd2fcc2fc170f1c95ed9a88f
+sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
 ---
 
-Panduan ini menunjukkan cara menyambungkan penyedia model dan memilih apa yang
-dijalankan oleh ejen.
-
 Semua ini terletak pada satu halaman: **Tetapan → Pelayan → Penyedia model**.
-Entri sub-bar sisi berbunyi "Penyedia model"; tajuk halaman berbunyi "Penyesuai".
 
 ## Apa itu penyesuai
 
-Penyesuai ialah _pelari_ yang melaksanakan giliran ejen. Terdapat dua dan
-senarainya tetap — anda tidak boleh menambah yang ketiga.
+Penyesuai ialah _pelari_ yang melaksanakan giliran ejen. Terdapat dua:
 
 | Penyesuai                  | CLI      | Pengangkutan                                        |
-| -------------------------- | -------- | --------------------------------------------------- |
+| ------------------------- | -------- | --------------------------------------------------- |
 | Control Center (built-in)  | tiada    | Gelung ejen dalam proses, bercakap dengan penyedia melalui HTTP |
 | Claude Code                | `claude` | `claude -p --output-format stream-json`             |
 
-Cursor, Codex, Anthropic, OpenAI dan yang lain ialah **penyedia** pada penyesuai
-terbina, bukan CLI yang berasingan. Apa yang _boleh_ anda tambah ialah penyedia
-lain — mana-mana titik akhir yang serasi OpenAI atau Anthropic. Itulah bahagian
-seterusnya.
+Cursor, Codex, Anthropic, OpenAI dan lain-lain ialah **penyedia** pada penyesuai terbina, bukan CLI yang berasingan. Apa yang _boleh_ anda tambah ialah penyedia lain: mana-mana titik akhir yang serasi dengan OpenAI atau Anthropic.
 
 :::note[Pengesanan menyiasat pelayan, bukan mesin anda]
-Kad **Pelari dikesan** menyenaraikan apa yang `cc_server` jumpai pada `PATH`
-_hos pelayan_. Pada klien nipis atau web, itu mesin yang berbeza daripada mesin
-yang anda sedang lihat. Pasang CLI itu pada mesin yang menjalankan `cc_server`.
+Kad **Pelari dikesan** menyenaraikan apa yang `cc_server` jumpai pada `PATH` _hos pelayan_. Pasang CLI itu pada mesin yang menjalankan `cc_server`.
 :::
 
 ## Sambungkan penyedia model
 
-Penyesuai terbina memerlukan sekurang-kurangnya satu penyedia yang disambungkan
-sebelum ia boleh berjalan. Empat belas disertakan dalam katalog.
+Penyesuai terbina memerlukan sekurang-kurangnya satu penyedia yang disambungkan sebelum ia boleh berjalan.
 
 1. Pergi ke **Tetapan → Pelayan → Penyedia model**
 2. Tatal ke **Penyedia & model**
@@ -52,9 +41,7 @@ Titik semak: lencana baris itu bertukar menjadi disambungkan dan apabila
 dikembangkan ia menyenaraikan model yang disajikan oleh penyedia itu, setiap satu
 dengan harga per juta token dan tetingkap konteksnya.
 
-Token OAuth disimpan dalam stor kelayakan pelayan sendiri dan diperbaharu sebelum
-tamat tempoh. Kelayakan penyedia adalah **global hos** — ia dikongsi oleh setiap
-ruang kerja dalam pemasangan itu, bukan diskop kepada satu.
+Kelayakan penyedia bersifat **peringkat hos**: satu sambungan melayani setiap ruang kerja pada pemasangan itu. Untuk menggantikan satu, log keluar atau buang kunci pada barisnya dan sambung semula.
 
 ### Tambah penyedia tersuai
 
@@ -66,57 +53,43 @@ Gunakan ini untuk Ollama, LM Studio, vLLM atau penerapan persendirian.
 3. Tambah **Kunci API** jika titik akhir itu memerlukannya, kemudian tekan
    **Tambah penyedia**
 
-Penyedia tersuai muncul dalam senarai yang sama, dengan butang padam yang tiada
-pada penyedia terbina yang lain.
-
 ## Pilih model untuk ejen
 
 1. Pergi ke **Tetapan → Ruang kerja → Ejen** dan pilih ejen itu
 2. Pada tab **Tetapan**, pilih **penyesuai**
 3. Pilih **model** daripada menu lungsur di sebelahnya
 
-Untuk penyesuai terbina, menu lungsur itu dibina secara langsung daripada katalog
-setiap penyedia yang disambungkan. Penyedia yang tiada kelayakan tersimpan
-menyumbang sifar model, sebab itulah menu lungsur yang kosong hampir selalu
-bermaksud "tiada apa yang disambungkan lagi" dan bukannya "tiada apa yang
-tersedia".
-
-:::note[models.dev ialah pengayaan, bukan sumber id]
-Katalog [models.dev](https://models.dev) yang disertakan membekalkan harga dan
-tetingkap konteks untuk model yang sudah ada dalam senarai langsung. Ia tidak
-pernah menambah id model. Jika model yang anda jangkakan tiada, titik akhir
-penyedia itu tidak mengembalikannya.
-:::
-
-Id model untuk penyesuai terbina dinyatakan sebagai `provider/model` dan mungkin
-membawa rantaian sandaran yang dipisahkan `|`. Di bawah sandaran, kos dikira
-berdasarkan model yang sebenarnya menyajikan giliran itu, bukan model yang anda
-minta.
+Bagi penyesuai terbina, senarai juntai bawah menyenaraikan model bagi setiap penyedia yang disambungkan, jadi juntai bawah yang kosong bermakna belum ada apa-apa yang disambungkan. Harga dan tetingkap konteks datang daripada [models.dev](https://models.dev); model yang tiada di situ tetap berjalan, dengan harga yang tidak diketahui.
 
 :::note[Ejen tanpa penyesuai berjalan pada gelung terbina]
-Setiap ruang kerja membenihkan enam ejen — seorang CEO serta `qa`, `architect`,
-`engineer`, `librarian` dan `content-synthesizer` — tanpa penyesuai dan tanpa
-model. Penghantaran jatuh kembali kepada **Control Center (built-in)**; tiada
-pelari lalai untuk ruang kerja mahupun peranti. Log larian merekodkan `cc-harness` bagi larian
-tersebut, jadi transkrip menamakan apa yang sebenarnya berjalan.
-
-Dengan tiada model juga, gelung terbina meminta model lalai daripada Anthropic.
-Ejen yang dibiarkan tanpa tetapan sepenuhnya akan berjalan jika anda telah
-menyambungkan akaun Anthropic, dan jika tidak ia gagal dengan
-`No credential for provider "anthropic"`.
-
-Menamatkan langkah penyesuai dalam pengenalan menampal semula **setiap** ejen
-yang masih tiada penyesuai atau model — CEO dan pakar, merentas setiap ruang
-kerja yang wujud pada masa itu — dengan pasangan yang anda pilih. Ruang kerja
-yang dicipta kemudian masih membenihkan keenam-enamnya tanpa tetapan. Tetapkan
-penyesuai dan model secara eksplisit pada setiap ejen yang anda ingin gunakan.
+Ejen yang disemai oleh ruang kerja baharu tidak mempunyai penyesuai dan tiada model. Mereka berjalan pada **Control Center (built-in)** dengan model lalai Anthropic, jadi ia gagal dengan `No credential for provider "anthropic"` sehingga anda menyambungkan Anthropic atau menetapkan penyesuai dan model mereka. Onboarding menetapkan pelari yang anda pilih pada setiap ejen yang sedia ada ketika itu; ruang kerja yang dicipta kemudian bermula tanpa ditetapkan.
 :::
+
+## Putar merentas beberapa akaun
+
+Lampirkan lebih daripada satu akaun pada pelari dan Control Center beralih ke yang seterusnya apabila sesuatu akaun kehabisan kuota atau log masuknya gagal.
+
+1. Tambah akaun. Bagi Claude Code, tekan **Tambah akaun** di bawah **Akaun Claude Code**
+   pada pelari Claude Code, sekali bagi setiap log masuk. Bagi penyedia yang anda log masuk
+   dalam pelayar, tekan **Tambah akaun lain** pada barisnya
+2. Dengan dua akaun atau lebih, kawalan **Putaran** muncul di bawahnya, dengan satu
+   baris bagi setiap akaun. Sehingga anda menukar sesuatu, setiap akaun digunakan, mengikut
+   susunan yang ditunjukkan. Nyahtanda akaun untuk mengecualikannya, susun yang lain dengan
+   **Alih ke atas** dan **Alih ke bawah**, dan pilih:
+
+| Putaran           | Kesan                                                                         |
+| ----------------- | ----------------------------------------------------------------------------- |
+| **Disematkan**    | Sentiasa mula pada akaun pertama. Yang lain kekal sebagai sandaran jika ia gagal   |
+| **Pusingan giliran** | Agih larian merentas akaun, beralih ke yang seterusnya pada setiap penghantaran    |
+| **Satu pada satu masa** | Habiskan akaun pertama sebelum menyentuh yang seterusnya                      |
+
+Ini ialah putaran ruang kerja. Untuk memberi satu ejen akaunnya sendiri, buka ejen itu di **Tetapan → Ruang kerja → Ejen** dan gunakan tab **Akaun** ejen itu; ia mewarisi akaun ruang kerja sehingga anda menukar sesuatu, dan **Tetapkan semula ke akaun ruang kerja** mengembalikannya.
+
+Akaun yang kehabisan kuota memaparkan **kehabisan kuota sehingga** satu masa dan dilangkau sehingga itu. Tajuk, jawapan `/btw` dan temu bual `/goal` menggunakan akaun yang sama seperti ejen yang menulisnya.
 
 ## Peribadikan tajuk dan ringkasan
 
 Ejen **Content synthesizer** menulis teks yang dijana oleh Control Center di sekeliling sesuatu perbualan: tajuknya, jawapan `/btw`, dokumen `/handoff` dan temu bual objektif `/goal`. Ia menjalankan satu penyiapan tanpa alat setiap kali, pada penyesuai dan modelnya sendiri, jadi berikan model yang kecil dan pantas.
-
-Apabila penyesuai itu ialah CLI ACP, penyiapan itu ialah satu proses pada mesin pelayan dan mengikut [peraturan sandbox](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/#ejen-pada-hos-tanpa-kotak-pasir): di dalam sandbox apabila pelayan mensandbox ejen, dan tanpa sandbox hanya untuk permintaan yang pemilik pelayan bertanggungjawab ke atasnya. Untuk orang lain, ciri-ciri ini dilangkau: tiada tajuk dijana, dan `/btw` menjawab "Ejen Content synthesizer tiada atau tiada runner yang berfungsi".
 
 Sunting **persona** ejen ini dalam **Tetapan → Ruang kerja → Ejen** untuk menukar cara teks itu dibaca — panjang tajuk, bahasa, nada, contoh yang diikutinya. Format balasan yang dihuraikan oleh setiap ciri (tajuk satu baris, bahagian objektif) adalah tetap dan digunakan selepas persona anda. Padamkan ejen untuk mematikan ciri-ciri ini; ia tidak akan disemai semula.
 
@@ -136,24 +109,17 @@ Log masuk Claude Code disenaraikan di bawah **Akaun Claude Code** pada pelari Cl
 Control Center mencipta direktori konfigurasi bagi setiap akaun pada pelayan dan memberi anda arahan
 `claude auth login` untuk dijalankan di sana; ia tidak pernah log masuk untuk anda.
 
-:::caution[Argumen dan pemboleh ubah persekitaran penyesuai kekal pada peranti ini]
-Setiap baris penyesuai menawarkan medan **Argumen tambahan** dan dialog
-**Pemboleh ubah persekitaran**. Nilai tersebut disimpan pada peranti anda.
-Pelayan membaca argv pelancaran dan env daripada stor tetapannya sendiri.
-Letakkan kunci penyedia pada pelayan (OAuth atau medan kunci pada halaman
-Penyedia model), bukan dalam kedua-dua medan itu.
+Di bawah **Pemadatan** pada pelari yang sama, **Padatkan secara automatik selepas** menetapkan kiraan token yang pada ketika itu Claude Code memadatkan perbualan (kosong menggunakan lalai Claude Code). **Padatkan perbualan melahu** memadatkan perbualan panjang sejurus sebelum cache promptnya tamat tempoh, supaya kembali kepadanya kurang kosnya; setiap pemadatan menggunakan pelan anda.
+
+:::caution[Argumen tambahan dan pemboleh ubah persekitaran kekal pada peranti ini]
+Setiap baris penyesuai menawarkan medan **Argumen tambahan** dan dialog **Pemboleh ubah persekitaran**. Nilai tersebut disimpan pada peranti anda dan tidak sekali-kali sampai ke pelayan, jadi larian tidak menggunakannya. Letakkan kunci penyedia pada halaman Penyedia model sebaliknya.
 :::
 
 ## Hadkan penyedia yang boleh digunakan oleh sesuatu ruang kerja
 
-Tadbir urus penyedia adalah bagi setiap ruang kerja dan dinilai dengan padanan
-terakhir menang.
-
 1. Dalam **Penyedia & model**, matikan suis **Benarkan** pada baris penyedia
 
-Itu menulis kenyataan `deny` bagi penyedia tersebut dalam ruang kerja aktif dan
-modelnya terkeluar daripada katalog untuk ruang kerja itu. Menghidupkan suis
-semula membuang kenyataan itu.
+Modelnya keluar daripada katalog bagi ruang kerja aktif. Menghidupkan suis semula membenarkannya lagi.
 
 ## Penyelesaian masalah
 
@@ -181,7 +147,6 @@ belum ada entri katalog.
 ## Panduan berkaitan
 
 - [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
-- [Urus kunci API](/ms-MY/manual-pengguna/panduan-cara/kunci-api/)
 - [Diagnosis ejen](/ms-MY/manual-pengguna/panduan-cara/diagnosis-ejen/)
 - [Urus kos](/ms-MY/manual-pengguna/panduan-cara/urus-kos/)
 

@@ -2,12 +2,10 @@
 title: CLI di cc_server
 description: Ogni flag, variabile d'ambiente, sottocomando e percorso della directory dei dati del server headless.
 slug: it-IT/manuale/riferimento/cc-server-cli
-sourceHash: ee71514a1721599da299a81b5702bc7cdb372330
+sourceHash: 3dc6f24d4878d50543aa20e3952ed9ca091ebe55
 ---
 
-Ogni parametro del processo accetta un flag CLI o una variabile d'ambiente; vince
-il flag, poi l'ambiente, poi il valore predefinito. Le credenziali dei provider
-sono l'eccezione — vedi [App dei provider e Connect](#app-dei-provider-e-connect).
+Ogni parametro del processo accetta un flag CLI o una variabile d'ambiente; vince il flag, poi l'ambiente, poi il file `.env`, poi il valore predefinito. Le credenziali dei provider sono l'eccezione — vedi [App dei provider e Connect](#app-dei-provider-e-connect).
 
 :::caution[I flag sconosciuti vengono ignorati in silenzio]
 Il parser degli argomenti è scritto a mano e salta tutto ciò che non riconosce, quindi un refuso (`--tls-key-file`, `--bindany`) non produce alcun errore — il server si avvia semplicemente con il valore predefinito. Controlla le righe del log di avvio quando un flag sembra non avere effetto. Un [flag della modalità codice](#modalità-codice) con un valore che non accetta è diverso: il server si rifiuta di avviarsi.
@@ -15,7 +13,7 @@ Il parser degli argomenti è scritto a mano e salta tutto ciò che non riconosce
 
 ## Base
 
-| Flag            | Env                    | Predefinito                                      | Significato                                                                                                    |
+| Flag                     | Env                             | Predefinito                           | Significato                                                                                                                 |
 | --------------- | ---------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | `--data-dir`    | `CC_SERVER_DATA_DIR`   | la directory dei dati applicativi per utente del sistema operativo (vedi sotto) | Database, segreti, modelli e media in cache                                                    |
 | `--port`        | `CC_SERVER_PORT`       | `9030`                                           | Porta TCP (`0` = effimera)                                                                                     |
@@ -26,7 +24,7 @@ Il parser degli argomenti è scritto a mano e salta tutto ciò che non riconosce
 
 ## Raggiungibilità e TLS
 
-| Flag                | Env                         | Predefinito                   | Significato                                                                                                                                                  |
+| Flag                     | Env                             | Predefinito                           | Significato                                                                                                                 |
 | ------------------- | --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `--tls-cert`        | `CC_SERVER_TLS_CERT`        | non impostato                 | Catena di certificati PEM. Serve `wss://` in-process quando è impostata insieme alla chiave                                                                   |
 | `--tls-key`         | `CC_SERVER_TLS_KEY`         | non impostato                 | Chiave privata PEM corrispondente al certificato                                                                                                             |
@@ -113,37 +111,19 @@ alcuna esecuzione. Su Linux e WSL2 con bubblewrap installato, l'invio nativo
 attualmente fallisce in modo chiuso per ogni esecuzione; vedi
 [Backend del sandbox](/it-IT/manuale/riferimento/backend-sandbox/#linux-bubblewrap).
 
-`--sandbox off` è la scelta del proprietario del server per tutti quelli che usano il
-server: esegue gli agenti di ogni membro senza confinamento su questa macchina. Usala
-su un host in cui il profilo del sandbox stesso si comporta male, oppure per lasciare
-che i membri eseguano agenti su un host senza backend. Non richiede una
-ricompilazione, e il server registra un avviso per tutta la durata del processo, così
-lo stato non è mai silenzioso.
+`--sandbox off` esegue gli agenti di ogni membro senza confinamento su questa macchina. Usalo su un host in cui il profilo del sandbox stesso si comporta male, oppure per lasciare che i membri eseguano agenti su un host senza backend. Il server registra un avviso finché gira in questo modo.
 
 ### `--tool-deferral`
 
-Le esecuzioni dell'harness integrato inviano un piccolo insieme diretto di definizioni degli strumenti più un indice dei soli nomi del resto, che carica i propri schemi la prima volta che vengono usati o viene chiamato da uno script `repl`. Mantiene l'insieme sempre visibile entro l'intervallo in cui i modelli selezionano gli strumenti in modo affidabile. Misurato sul registro che costruiscono i test, gli strumenti standard della chat dell'agente integrato sono 14 definizioni: circa 16,5 KB con `repl` (di cui circa 4 KB sono di `repl`, la cui definizione non può superare 4.096 byte), circa 13 KB su un server che non può eseguire script. Gli strumenti differiti restano richiamabili per nome in ogni momento, e `search_tools` li trova per intento. Vedi [Contesto degli strumenti e cache dei prompt](/it-IT/manuale/concetti/contesto-strumenti/).
+Le esecuzioni dell'harness integrato inviano un piccolo insieme diretto di definizioni degli strumenti più un indice dei soli nomi del resto, che carica i propri schemi la prima volta che vengono usati o viene chiamato da uno script `repl`. Gli strumenti differiti restano richiamabili per nome in ogni momento, e `search_tools` li trova per intento. Vedi [Contesto degli strumenti e cache dei prompt](/it-IT/manuale/concetti/contesto-strumenti/).
 
-`--tool-deferral off` invia la definizione di ogni strumento ammesso fin dall'inizio, tranne che un'esecuzione con `repl` continua a chiamare da script gli strumenti che uno script può chiamare. È l'interruttore di emergenza per un modello che gestisce male la superficie a due livelli — un flag invece di una ricompilazione. Influisce solo sull'harness integrato; il `tools/list` MCP visto dai client esterni è il catalogo completo, tranne per un'esecuzione di agente su un server che può eseguire script della [modalità codice](/it-IT/manuale/concetti/modalita-codice/).
+`--tool-deferral off` invia la definizione di ogni strumento ammesso fin dall'inizio, tranne che un'esecuzione con `repl` continua a chiamare da script gli strumenti che uno script può chiamare. Usalo per un modello che gestisce male la superficie a due livelli. Influisce solo sull'harness integrato.
 
 ### `--credential-gate`
 
-Un'esecuzione la cui credenziale del fornitore manca o è esaurita viene
-**parcheggiata** anziché fatta fallire: all'operatore viene mostrata una
-richiesta di correggerla, e l'esecuzione riprende se lo fa. La scadenza
-predefinita è di 900 secondi (15 minuti), limitata a 0–3600.
+Un'esecuzione la cui credenziale del fornitore manca o è esaurita viene **parcheggiata** anziché fatta fallire: all'operatore viene mostrata una richiesta di correggerla, e l'esecuzione riprende se lo fa. La scadenza predefinita è di 900 secondi (15 minuti), limitata a 0–3600. Alla scadenza, l'esecuzione fallisce con lo stesso messaggio con cui sarebbe fallita comunque.
 
-La scadenza è deliberatamente molto più lunga di quella della richiesta di
-approvazione: un'approvazione è una decisione che qualcuno prende in pochi
-secondi, mentre correggere una credenziale significa aprire un terminale,
-accedere e tornare. Il tetto massimo è ciò che impedisce a un'esecuzione non
-presidiata — un passaggio di pipeline, un trigger cron, un webhook — di aspettare
-qualcuno che dorme. Quando scade, l'esecuzione fallisce con il messaggio con cui
-sarebbe fallita comunque.
-
-`--credential-gate=0` è l'interruttore di emergenza: nulla viene mai
-parcheggiato e una credenziale non valida termina il turno esattamente come
-faceva prima che il gate esistesse.
+`--credential-gate=0` disattiva il parcheggio: una credenziale non valida termina subito il turno.
 
 ### Modalità codice
 
@@ -158,37 +138,34 @@ cc_server: code_mode=unavailable (<reason>) — runs on this host get no repl to
 
 `unavailable` significa che il programma non può isolarsi su questo host, per esempio in un container il cui profilo di sicurezza rifiuta uno dei suoi passi, o che non è una build di rilascio. Il server funziona normalmente, nessuna esecuzione riceve `repl` e le impostazioni della modalità codice dello spazio di lavoro mostrano il motivo.
 
-Il server continua a verificare mentre è in esecuzione. Quando il programma non riesce ad avviarsi per una ragione che non dipende dallo script, il server ripete l'autotest, al massimo una volta al minuto. Se questo fallisce, il server stampa la riga `unavailable` con il suo motivo e non esegue alcuno script: le esecuzioni che partono nel frattempo non ricevono `repl`, e un'esecuzione che già lo ha chiama i propri strumenti direttamente ([Quando gli script non possono girare](/it-IT/manuale/concetti/modalita-codice/#quando-gli-script-non-possono-girare)). Continua a controllare, al massimo una volta al minuto, e quando l'autotest torna a passare stampa la riga `available` ed esegue di nuovo gli script. Solo un autotest fallito all'avvio richiede un riavvio. Il motivo mostrato nelle impostazioni dello spazio di lavoro ha i percorsi dell'host rimossi; la riga di log lo riporta per intero.
+Se in seguito il programma non riesce ad avviarsi per un motivo diverso da quello dello script, il server ripete l'autodiagnosi, al massimo una volta al minuto, e stampa la riga `unavailable` o `available` quando il risultato cambia; nel frattempo le esecuzioni non ricevono alcun `repl` ([Quando gli script non possono essere eseguiti](/it-IT/manuale/concetti/modalita-codice/#quando-gli-script-non-possono-girare)). Solo un'autodiagnosi fallita all'avvio richiede un riavvio.
 
-I due flag della modalità codice fissano limiti a ciò che possono usare gli script. `--code-mode-max-processes` limita gli script in esecuzione contemporaneamente su tutti gli spazi di lavoro (predefinito: il doppio dei core del processore, al massimo 16; accettato da 1 a 64). Con un limite di 2 o più, uno spazio di lavoro usa al massimo il limite meno un quarto di esso, così nessuno spazio di lavoro può occupare tutti i posti, e gli script in attesa vengono ammessi a turno tra gli spazi di lavoro. Uno script in attesa dell'approvazione o della risposta di una persona cede il posto a un altro script e non avvia alcuna chiamata a strumento finché non riceve risposta; ne vengono conservati fino a quattro volte il limite, e al massimo tre quarti di essi provengono da uno stesso spazio di lavoro, e ciascuno può comunque calcolare entro il proprio limite di tempo di processore. `--code-mode-max-heap-mb` è la memoria massima che può usare un singolo script.
+`--code-mode-max-processes` limita gli script in esecuzione contemporaneamente su tutti gli spazi di lavoro (predefinito: il doppio dei core del processore, al massimo 16; accettato da 1 a 64). Con un limite di 2 o più, uno spazio di lavoro usa al massimo il limite meno un quarto di esso. Uno script in attesa dell'approvazione o della risposta di una persona cede il posto a un altro; ne vengono conservati fino a quattro volte il limite. `--code-mode-max-heap-mb` è la memoria massima che può usare un singolo script.
 
 Un valore che questi flag non accettano (un numero fuori intervallo, o non un numero) ferma il server all'avvio (codice di uscita `78`) con un messaggio che elenca i valori accettati. Non viene mai letto come default.
 
 ## Sottocomandi
 
-| Comando                                       | Cosa fa                                                                                             |
+| Comando                         | Cosa fa                                                                                                          |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `cc_server`                                   | Esegue il server fino a `SIGINT`/`SIGTERM`                                                          |
 | `cc_server pair`                              | Effettua il provisioning di un dispositivo e ne stampa l'id e la chiave di abbinamento. Sicuro su una directory dei dati che un server sta già servendo — il server in esecuzione rileva il dispositivo senza riavvio |
 | `cc_server connect <command>`                 | Mostra o cambia quale Control Center Connect usa questo server, senza avviarlo                      |
 | `cc_server update`                            | Cerca, scarica e verifica una release standalone più recente                                         |
-| `cc_server --version`                         | Stampa la versione della build e lo SHA git — la stessa identità pubblicizzata da `/healthz` e dall'handshake RPC |
+| `cc_server --version`, `-v`                   | Stampa la versione della build e lo SHA git — la stessa identità pubblicizzata da `/healthz` e dall'handshake RPC |
+| `cc_server --help`, `-h`                      | Stampa l'uso                                                                                        |
+| `cc_server agent-run`                         | Interno: il client che gli shim di un'esecuzione dell'agente avviano all'interno della sandbox dell'esecuzione. Non per uso diretto        |
 
 ### `pair`
 
 | Flag           | Predefinito                                               | Significato                                                                                                                                                          |
 | -------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--device`     | `web-client`                                              | L'id del dispositivo. La piattaforma viene dedotta da esso, quindi `--device desktop` crea una riga desktop e `--device ios`/`android` una riga telefono; qualsiasi altro valore viene trattato come web |
+| `--device`     | `web-client`                                              | L'id del dispositivo. La piattaforma viene dedotta da esso: `desktop` o `desktop-…` crea una riga desktop, `ios`, `ios-…`, `iphone…`, `android` o `android-…` una riga telefono; qualsiasi altro valore viene trattato come web |
 | `--label`      | nome della piattaforma più il nome host di questa macchina | Nome visualizzato nell'elenco dei dispositivi                                                                                                                        |
 | `--host`       | `localhost`, oppure `<this-host>` quando è in ascolto su ogni interfaccia | Host da incorporare nell'URL stampato. Impostalo sull'IP della LAN o sull'host del tunnel che un client contatterà davvero                                           |
 | `--client-url` | non impostato                                             | Origine del client **web** ospitato. Aggiunge un deep link scansionabile e un QR da terminale                                                                        |
 
-`pair` accetta anche i flag di base `--data-dir`, `--port` e `--bind`:
-selezionano la directory dei dati in cui scrivere e determinano l'URL del server
-stampato (`ws` su loopback, `wss` con `--bind any`). Rieseguire `pair` per lo
-stesso `--device` ruota la sua chiave e chiude le sessioni attive di quel
-dispositivo. Una credenziale generata qui **non ha scadenza**, a differenza dei
-30 giorni impostati da un'associazione dall'app.
+`pair` accetta anche i flag di base `--data-dir`, `--port` e `--bind`: selezionano la directory dei dati in cui scrivere e determinano l'URL del server stampato (`ws` su loopback, `wss` con `--bind any`). Il dispositivo appartiene al proprietario del server; su una directory dei dati nuova, `pair` registra il proprietario. Rieseguire `pair` per lo stesso `--device` ruota la sua chiave. Una credenziale generata qui scade dopo 30 giorni, come un'associazione dall'app.
 
 :::caution[Il QR di `--client-url` non è il QR del telefono]
 `pair --client-url` compila il modulo di connessione del client **web** (URL del
@@ -200,9 +177,7 @@ sono intercambiabili — vedi [Associa un dispositivo](/it-IT/manuale/guide/asso
 
 ### `connect`
 
-Legge e scrive le stesse impostazioni della scheda **Control Center Connect** in
-**Impostazioni → Server → Accesso single sign-on**, dalla directory dei dati. Un
-server in esecuzione recepisce una modifica entro 10 minuti o al riavvio.
+Legge e scrive le stesse impostazioni della scheda **Control Center Connect** in **Impostazioni → Server → Accesso single sign-on**, dalla directory dei dati. Un server in esecuzione recepisce una modifica la prossima volta che usa Connect.
 
 | Comando                         | Cosa fa                                                                                                          |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -227,26 +202,37 @@ Il comando rifiuta del tutto, con una spiegazione anziché un errore, le
 installazioni che non possiede:
 
 | Ambiente                      | Rilevato da                                 | Cosa dice                                                  |
-| ----------------------------- | ------------------------------------------- | ---------------------------------------------------------- |
+| ----------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
 | Il server incorporato del desktop | `CC_EMBEDDED=1` o `CC_BOOTSTRAP_DEVICE_ID` | Aggiorna invece l'app — l'installer sostituisce l'intero albero |
 | Un checkout dei sorgenti con `dart run` | il percorso dello script termina in `.dart` | Aggiornalo con git                                 |
 | Docker                        | indicatori del container                    | Esegui il pull di un'immagine più recente                  |
 
-## Ciclo di vita del processo
+## Altre variabili d'ambiente
 
-`cc_server` viene eseguito fino a `SIGINT` / `SIGTERM`. Una variabile d'ambiente
-aggiuntiva lo governa, ed è impostata dal desktop, non da te:
+Queste non hanno un flag. Le prime cinque possono provenire anche dal file `.env`; le altre devono trovarsi nell'ambiente del processo.
 
 | Variabile                | Effetto                                                                                                                                     |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CC_EXIT_WITH_PARENT=1`  | Il server esce quando esce il suo processo padre, rilevato dalla chiusura dell'estremità di scrittura della sua pipe stdin da parte del padre. Il desktop la imposta così un'app andata in crash non lascia mai un server orfano che occupa la directory dei dati |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CC_SERVER_MANAGED_POLICY` | Percorso di un file JSON di [regole di policy gestite dell'azione](/it-IT/manuale/concetti/guardrail/#il-livello-gestito) che nessuno spazio di lavoro può allentare |
+| `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` | Il sito e l'account Jira che usa la sincronizzazione dei ticket                                                                         |
+| `CLICKUP_API_TOKEN`        | Il token personale ClickUp che usa la sincronizzazione dei ticket                                                                                             |
+| `DO_NOT_TRACK`             | Qualsiasi valore diverso da vuoto, `0` o `false` interrompe le [analisi di utilizzo](/it-IT/manuale/riferimento/statistiche-di-utilizzo/) proprie del server anche quando l'interruttore a livello di server è attivo. I client continuano a seguire l'interruttore |
+| `CC_ANALYTICS_DEBUG=1`     | Consente alle build di debug e di profilazione di inviare analisi di utilizzo, per i test                                                                              |
+| `DART_VM_OPTIONS`          | Impostala su `--new_gen_semi_max_size=8` per un server che avvii a mano o da un'unità di servizio; fa risparmiare circa 25 MB di memoria a riposo. Il desktop e l'immagine del container la impostano |
+| `CC_EXIT_WITH_PARENT=1`    | Il server termina quando il suo processo padre chiude la pipe stdin. Il desktop la imposta così un'app andata in crash non lascia mai un server orfano; impostala tu solo quando supervisioni `cc_server` come processo figlio |
+| `CC_NATIVE_LIB_DIR`        | Dove cercare le librerie native, invece che nel bundle                                                                                |
+| `CC_MEDIA_TOOLS_DIR`       | Dove cercare gli strumenti multimediali inclusi, invece di `bin/media/`                                                                           |
+| `CC_CODEMODE_RUNNER`       | Percorso del runner della modalità codice, invece di `bin/codemode/`                                                                                     |
 
-Impostala da solo solo se supervisioni `cc_server` come processo figlio e vuoi
-la stessa garanzia.
+## Codici di uscita
 
-`DO_NOT_TRACK=1` (qualsiasi valore diverso da vuoto, `0` o `false`) interrompe le
-[statistiche di utilizzo](/it-IT/manuale/riferimento/statistiche-di-utilizzo/) del server stesso anche quando l'interruttore
-a livello di server è attivo. I client continuano a seguire l'interruttore.
+| Codice | Significato |
+| ---- | ---------------------------------------------------------------------------------------------------------- |
+| `0`  | Chiusura regolare, oppure un comando riuscito                                                                |
+| `1`  | La porta è già in uso (un altro `cc_server`, spesso quello del desktop), `connect` ha rifiutato un valore, oppure `update` non è avvenuto |
+| `64` | Un comando `connect` sconosciuto                                                                               |
+| `70` | Qualsiasi altro errore prima che il server fosse pronto, oppure un comando non riuscito                                      |
+| `78` | Rifiutato: un valore che il server non accetta, una libreria nativa mancante, un segreto del provider esportato, oppure un `CC_CONNECT_URL` o una directory dei dati non utilizzabili |
 
 ## Struttura della directory dei dati
 
@@ -261,15 +247,26 @@ Il server mantiene la directory dei dati privata per il proprio account (`0700`)
 | Percorso                          | Contenuto                                                                       |
 | --------------------------------- | ------------------------------------------------------------------------------- |
 | `global.db`                       | Il registro degli spazi di lavoro, gli utenti, i dispositivi associati, il feed di notizie e la coda della flotta |
+| `server_identity.json`            | La chiave di identità del server, alla base dell'impronta che i client fissano. Perderla costringe ogni client ad associarsi di nuovo |
 | `<workspaceId>/workspace.db`      | Un database per spazio di lavoro — agenti, spazi, ticket, memoria |
 | `<workspaceId>/code_index.db` | Il grafo del codice di quello spazio di lavoro. Viene ricostruito quando manca, e non entra mai in un backup |
+| `<workspaceId>/cache.db`          | Cache scartabili per quello spazio di lavoro. Mai incluse nei backup                           |
+| `<workspaceId>/blobs/`            | File e immagini caricati                                                       |
 | `pre_upgrade/`, `<workspaceId>/pre_upgrade/` | Le due copie più recenti di un database precedente a un aggiornamento che ne ha cambiato il formato |
 | `<workspaceId>/chat_credentials/` | Token dei bot di chat, come JSON in chiaro, così seguono lo spazio di lavoro     |
 | `secrets.json`                    | Chiavi di abbinamento, la chiave di installazione Connect, le app dei provider, gli accessi delle persone (sigillati quando avvengono tramite Connect), segreti dei webhook, SSO (`0600`) |
 | `backups/<timestamp>/`            | Un'istantanea dell'installazione — `manifest.json`, `global.db` e una copia di ogni spazio di lavoro |
+| `backups/workspace-backups/<workspaceId>/<timestamp>/` | Backup di un singolo spazio di lavoro                                   |
 | `backups/exports/`                | Esportazioni di singoli spazi di lavoro, `<workspaceId>-<timestamp>.db`          |
 | `backups/transfer/`               | Banco di lavoro per i download e gli upload dei backup; ripulito dalla route che vi scrive |
 | `models/`                         | Modelli di embedding, diarizzazione e parlato sul dispositivo                    |
+| `models_dev/`                     | Prezzi dei modelli e finestre di contesto in cache                                         |
+| `logs/`                           | Il log del server a rotazione                                                         |
+| `claude-accounts/`                | Accessi di Claude Code, una directory per ciascuno                                          |
+| `code-server/<workspaceId>/`      | Stato dell'editor code-server integrato                                        |
+| `_agent_hooks/<workspaceId>/<agent>/` | Hook della shell dell'agente che il proprietario del server scrive a mano. Vedi [Configurazione dell'agente](/it-IT/manuale/riferimento/configurazione-agenti/#hook-di-shell) |
+| `wip_rescues/`                    | Lavoro non committato salvato prima che il worktree di una conversazione venisse rimosso          |
+| `media_cache/`, `font_cache/`, `filter_lists/` | Cache che il server ricarica quando mancano                           |
 | `codemode/` | Una copia di sviluppo del runner della modalità codice, installata da `scripts/natives/build_codemode.sh`; i bundle di rilascio la contengono in `bin/codemode/` |
 | `meetings/<meetingId>/`           | Audio delle riunioni conservato                                                  |
 | `rigs/images/`                    | Immagini disco dei rig importate (la superficie desktop QEMU)                    |

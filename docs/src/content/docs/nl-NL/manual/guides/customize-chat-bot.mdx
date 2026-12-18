@@ -2,10 +2,8 @@
 title: De chatbot aanpassen
 description: Geef de bot een andere naam, herformuleer wat hij over zichzelf zegt of wijzig zijn slash-commando vanuit Control Center.
 slug: nl-NL/handleiding/gidsen/chatbot-aanpassen
-sourceHash: d6fd1031ca0581cf9f0f7e3183f818ac989d5aa6
+sourceHash: f657cbc7075ae92e07d335f5a2305ef8dbc91a5a
 ---
-
-Deze gids laat je zien hoe je de bot-app aan de providerkant een nieuwe vorm geeft zonder Control Center te verlaten.
 
 ## Vereisten
 
@@ -14,31 +12,23 @@ Deze gids laat je zien hoe je de bot-app aan de providerkant een nieuwe vorm gee
 - Een app die Control Center kan beheren. Voor Slack betekent dat dat de verbinding een refresh-token voor de app-configuratie bevat (`xoxe-…`); is dat niet zo, dan zegt de rij dat en blijft hij uitgeschakeld
 - De eigen Slack-app van de werkruimte. Een werkruimte op de gedeelde Slack-app van Control Center heeft geen rij **Bot aanpassen**: de naam, beschrijving en het commando van de gedeelde app zijn voor iedereen hetzelfde ([Gedeelde app of je eigen app](/nl-NL/handleiding/gidsen/slack-integratie/#gedeelde-app-of-je-eigen-app))
 
-## Wat je kunt wijzigen
-
-| Veld                  | Betekenis                                                    | Limiet                                              |
-| --------------------- | ------------------------------------------------------------ | --------------------------------------------------- |
-| **App-naam**          | Hoe de provider de app vermeldt                              | 1–35 tekens                                         |
-| **Botnaam (wat leden na @ typen)** | Wat leden na `@` typen                            | 1–80 tekens                                         |
-| **Korte beschrijving** | Eén regel die de provider toont                             | maximaal 140 tekens                                 |
-| **Wat de bot zegt te kunnen** | Staat boven een DM met de bot                        | maximaal 300 tekens                                 |
-| **Slash-commando**    | Het commando dat leden aanroepen, zonder de schuine streep   | Kleingeschreven, alleen `a–z 0–9 _ -`, afgekapt op 32 tekens |
-| **Directe berichten** | Of de bot de DM- en agentervaring aanbiedt                   | Aan of uit                                          |
-
-Control Center valideert de vier tekstvelden voordat het de provider aanroept, dus krijg je "the app name must be between 1 and 35 characters" in plaats van een ondoorzichtige `invalid_manifest` van een server die je niet kunt zien. Het commando wordt niet geweigerd maar genormaliseerd: een leidende schuine streep wordt verwijderd, de rest wordt kleingeschreven, alles buiten `a–z 0–9 _ -` wordt weggelaten en een lege uitkomst valt terug op `cc`.
-
 ## De bot bewerken
 
 1. Ga naar **Instellingen → Werkruimte → Integraties** en scrol naar de kaart **Chatbruggen**
 2. Klik in het blok van de provider op **Bot aanpassen**
-3. Het dialoogvenster opent met de _actuele_ waarden van de app, teruggelezen van de provider — dus een wijziging die iemand in de eigen interface van Slack heeft gemaakt, is wat je als uitgangspunt ziet
+3. Het dialoogvenster opent met de huidige waarden van de app, teruggelezen uit Slack, dus een wijziging die iemand in Slacks eigen interface heeft gemaakt, is wat je als uitgangspunt ziet
 4. Bewerk wat je nodig hebt en sla op
 
-Het lezen van die actuele waarden kost aan de kant van Slack een tokenrotatie. Daarom is de rij een bewuste klik en niet iets wat de pagina bij het laden doet.
+| Veld                                      | Limiet                                                     |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| **App-naam**                              | 1–35 tekens                                                |
+| **Botnaam (wat leden na @ typen)**        | 1–80 tekens                                                |
+| **Korte beschrijving**                    | 140 tekens of minder                                       |
+| **Wat de bot zegt te kunnen**             | 300 tekens of minder; wordt boven een DM met de bot getoond |
+| **Slash-commando**                        | Kleingeschreven, alleen `a–z 0–9 _ -`, maximaal 32 tekens; een lege waarde valt terug op `cc` |
+| **Directe berichten**                     | Aan of uit                                                 |
 
-De schrijfactie legt je wijzigingen over de huidige definitie van de app. Alles wat Control Center niet modelleert — een tweede slash-commando dat je in Slack hebt toegevoegd, een workflowstap, een instelling die er niets mee te maken heeft — blijft onaangeroerd. Scopes en gebeurtenissen worden samengevoegd, nooit afgetrokken.
-
-Na het opslaan leest Control Center de identiteit van de bot opnieuw, zodat de naam in de instellingen overeenkomt met de naam in de chat-app.
+Alles wat Control Center niet bewerkt, zoals een tweede slash-commando dat je in Slack hebt toegevoegd, blijft behouden bij het opslaan. Het pictogram van de bot kan alleen worden gewijzigd in de eigen app-instellingen van Slack.
 
 ## Opnieuw installeren wanneer de rechten wijzigen
 
@@ -49,48 +39,29 @@ kracht te laten worden. De brug blijft op de vorige autorisatie draaien tot je
 dat doet.
 :::
 
-Wanneer een opslag de rechten wijzigt, blijft het dialoogvenster open en staat
-er “Slack heeft de rechten van de app gewijzigd. Installeer de app opnieuw zodat
-ze van kracht worden”, met een knop **App opnieuw installeren** die de pagina
-van Slack opent waar die app in het team wordt geïnstalleerd. In Slack heet dat
-**Install App → Reinstall to Workspace**.
+Wanneer een opslag de rechten wijzigt, blijft het dialoogvenster open en staat er “Slack heeft de rechten van de app gewijzigd. Installeer de app opnieuw zodat ze van kracht worden”, met een knop **App opnieuw installeren** die de installatiepagina van Slack voor die app opent.
 
 ## Het slash-commando hernoemen
 
-Wijzig **Slash-commando** en sla op. De brug schrijft daarna instructies met het commando waarmee hij het laatst is aangeroepen, zodat de helptekst en de koppelinstructies de hernoeming volgen in plaats van een commando te noemen dat niet meer bestaat.
-
-Hernoemen breekt bestaande gebrugde threads niet: threads zijn gekoppeld aan het gesprek, niet aan het commando.
-
-## Wat Control Center niet wijzigt
-
-- **Structurele instellingen.** Het transport (Socket Mode), de vereiste scopes en de gebeurtenisabonnementen worden afgedwongen, niet aangeboden. Een app die je vanaf een instellingenscherm tot stilte kunt configureren, is een supportticket, geen functie
-- **Het pictogram van de bot.** Alleen de eigen app-instellingen van de provider kunnen het wijzigen, en het dialoogvenster zegt dat ook
-- **De eigen functiemigraties van de provider.** Een app die al op de oude assistant-vorm van Slack zit, behoudt die; dit dialoogvenster bewerkt een beschrijving en migreert geen app
+Wijzig **Slash-commando** en sla op. De helptekst van de bot volgt de hernoeming, en bestaande gebrugde threads blijven werken.
 
 ## Problemen oplossen
 
 ### De rij “Bot aanpassen” ontbreekt helemaal
 
-De werkruimte is nog niet verbonden. De rij verschijnt pas als het blok van de
-provider een actieve verbinding toont. Zie [Slack-integratie instellen](/nl-NL/handleiding/gidsen/slack-integratie/).
+De werkruimte is nog niet verbonden, of ze draait op de gedeelde Control Center-app. Zie [Slack-integratie instellen](/nl-NL/handleiding/gidsen/slack-integratie/).
 
 ### De rij “Bot aanpassen” is uitgeschakeld
 
-De verbinding heeft geen inloggegevens voor app-beheer — de ondertitel van de
-rij zegt “Control Center heeft een app-configuratietoken nodig om de bot te
-bewerken. Verbind opnieuw en geef er een mee.” Genereer voor Slack op
-[api.slack.com/apps](https://api.slack.com/apps) een paar app-configuratietokens
-en verbind opnieuw met het refresh-token ingevuld. Dit is te verwachten bij een
-app die met de hand is gebouwd of via **Maken in Slack** is gemaakt, want Slack
-meldt nooit welke app het heeft gemaakt.
+De ondertitel van de rij zegt “Control Center heeft een app-configuratietoken nodig om de bot te bewerken. Verbind opnieuw en geef er een mee.” Genereer een paar app-configuratietokens op [api.slack.com/apps](https://api.slack.com/apps) en verbind opnieuw met het refresh-token ingevuld. Dit is te verwachten bij een app die met de hand is gebouwd of via **Maken in Slack** is gemaakt.
 
-### “Control Center weet niet welke app moet worden bewerkt”
+### “Control Center weet niet welke Slack-app moet worden bewerkt”
 
-De opgeslagen verbinding bevat geen app-id — doorgaans een app die met de hand is verbonden voordat er een id werd vastgelegd. Verbind de werkruimte opnieuw, of maak de app vanuit Control Center aan.
+De opgeslagen verbinding bevat geen app-id. Verbind de werkruimte opnieuw, of maak de app vanuit Control Center aan.
 
 ### De nieuwe naam van de bot is nog niet in de chat verschenen
 
-Providers cachen de metadata van apps kort. Als de naam na een minuut nog steeds verouderd is, controleer dan of het opslaan je vroeg om de app opnieuw te installeren.
+Slack cachet appgegevens kort. Als de naam na een minuut nog steeds verouderd is, controleer dan of het opslaan je vroeg om de app opnieuw te installeren.
 
 ## Gerelateerde gidsen
 

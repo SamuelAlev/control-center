@@ -2,7 +2,7 @@
 title: Introduksjon
 description: Control Center er cockpiten for programvareutvikling med flere agenter.
 slug: nb-NO/handbok
-sourceHash: 23a8e4fad783961ca840345b87b52d56fa793945
+sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
 ---
 
 import { LinkButton, LinkCard } from '@astrojs/starlight/components';
@@ -16,33 +16,22 @@ Control Center gir deg kommandoen over en flåte av AI-kodeagenter. Send ut agen
 
 ## Hva du kan gjøre
 
-- **Send meldinger til agenter**: områder er den viktigste måten å styre flåten på. @-nevn en agent, og den sendes ut i sitt eget copy-on-write-worktree, slik at flere kan kode og gjennomgå parallelt uten å røre arbeidskopien din
+- **Send meldinger til agenter**: områder er den viktigste måten å styre flåten på. @-nevn en agent, og den jobber i sin egen kopi av repoene dine, slik at flere kan kode og gjennomgå parallelt uten å røre arbeidskopien din
 - **Orkestrer de store oppgavene**: gi orkestratoren et mål, godkjenn planen for hele teamet den foreslår én gang, og en generert [pipeline](/nb-NO/handbok/konsepter/pipelines/) kjører den
 - **Gå gjennom og slå sammen PR-er** med en innebygd diff-visning, innebygde kommentarer og AI-drevet gjennomgang
-- **Gi agenter engangsmaskiner**: en [stasjon](/nb-NO/handbok/slik-gjor-du/bruk-stasjoner/) er en VM bygget for å kastes — en nettleser, et skrivebord, en telefon eller en inngjerdet terminal — som agenten styrer mens du følger med i sanntid og kan overta; utviklingsservere inne i den videresendes til `localhost`, agentens nettleser og `https://myapp.test`
+- **Gi agenter engangsmaskiner**: en [stasjon](/nb-NO/handbok/slik-gjor-du/bruk-stasjoner/) er en engangs-VM (en nettleser, et skrivebord, en telefon eller en isolert terminal) som agenten styrer mens du følger med i sanntid og kan overta
 - **Automatiser arbeidsflyter** med DAG-baserte pipelines som utløses av hendelser eller tidsplaner
 - **Administrer kunnskap** med minne, fakta og policyer avgrenset til arbeidsområdet
 - **Følg arbeidet** med leverandørnøytrale saker, prosjekter og delegering
-- **Ta opp møter** med opptak, transkripsjon og diarisering på enheten, som deretter oppsummeres til notater, tiltak og beslutninger
+- **Ta opp møter** med opptak, transkripsjon og diarisering på dine egne maskiner, og deretter oppsummert til notater, tiltak og beslutninger
 - **Se dagen din** med synkronisering mot Google Calendar, RSVP, møtevarsler og ta opp og knytt
-- **Følg flåten fra telefonen**: par en enhet med serveren din og les meldinger, svar og prioriter saker. Telefonen velger den beste veien den kan nå — loopback, LAN, tailnet eller TLS — og faller tilbake på et relé ved behov. Både direkte og reléerte tilkoblinger bruker ende-til-ende-kryptering; reléet videresender trafikk det ikke kan dekryptere
+- **Bruk fra telefonen din**: [par den](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/) med serveren din for å svare på godkjenninger, følge og styre samtaler, sortere saker og gjennomgå PR-er, med varsler når noe trenger deg.
 - **Styr agenter fra Slack**: koble et arbeidsområde til en chatteapp og nevn boten, svar i en Slack-tråd eller opprett en sak med en skråstrekkommando — over en utgående tilkobling, så det ikke trengs noe offentlig endepunkt
-- **Integrer** med GitHub, Linear, Slack, Google Calendar og over 100 MCP-verktøy
+- **Integrer** med GitHub, GitLab, Bitbucket, Linear, Slack og Google Calendar, og nå Control Centers egne verktøy fra andre agenter over MCP
 
 ## Du trenger ikke å installere det
 
-Den samme appen kjører i nettleseren din på
-[app.usectrl.dev](https://app.usectrl.dev), med de samme funksjonene.
-
-Hver klient — skrivebord, nett og telefon — er en tynn renderer over en headless
-server som eier dataene dine og gjør arbeidet. Skrivebordsappen kan starte den
-serveren for deg; en nettleserfane kan ikke, så nettappen kobler seg til en du
-kjører selv. Den serveren kan ligge på din egen maskin (`ws://localhost:9030`,
-uten behov for sertifikat) eller på en ekstern vert som nås over TLS, et VPN
-eller en tunnel.
-
-Se [Installer](/nb-NO/handbok/installer/#bruk-den-i-nettleseren) for nettleserveien og
-[Drift og klienter](/nb-NO/handbok/konsepter/drift/) for hvordan de tre klientene henger sammen.
+Den samme applikasjonen kjører i nettleseren din på [app.usectrl.dev](https://app.usectrl.dev). Hver klient er en tynn visningsdel over en server som eier dataene dine og gjør arbeidet: skrivebordsappen kan kjøre den serveren for deg, mens nettappen kobler seg til en du selv kjører. Se [Installer](/nb-NO/handbok/installer/#bruk-den-i-nettleseren) og [Distribusjon og klienter](/nb-NO/handbok/konsepter/drift/).
 
 ## Neste steg
 
@@ -52,5 +41,5 @@ Se [Installer](/nb-NO/handbok/installer/#bruk-den-i-nettleseren) for nettleserve
   <LinkCard title="Veiledninger" href="/nb-NO/handbok/veiledninger/" description="Lengre leksjoner, i rekkefølge, med utgangspunkt i ditt første arbeidsområde." />
   <LinkCard title="Slik gjør du" href="/nb-NO/handbok/slik-gjor-du/" description="Oppskrifter for én oppgave om gangen: legg til repoer, konfigurer tillatelsesregler eller par telefonen din." />
   <LinkCard title="Konsepter" href="/nb-NO/handbok/konsepter/" description="Hvorfor produktet virker slik det gjør, med utgangspunkt i drift og klienter." />
-  <LinkCard title="Referanse" href="/nb-NO/handbok/referanse/" description="Komplette tabeller for ruter, MCP-verktøy, tastatursnarveier og domenehendelser." />
+  <LinkCard title="Referanse" href="/nb-NO/handbok/referanse/" description="Komplette tabeller for ruter, MCP-verktøy, tastatursnarveier og server-CLI-en." />
 </div>

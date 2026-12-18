@@ -2,28 +2,12 @@
 title: Cài đặt và quản lý kỹ năng
 description: Cài đặt và cập nhật kỹ năng của không gian làm việc qua cổng quét, rồi so sánh các bản sửa đổi đã lưu bằng những lượt đánh giá kỹ năng có ngân sách.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-skill
-sourceHash: 09e63b389de7b11987195a8554c734f244899f03
+sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
 ---
 
-Hướng dẫn này chỉ cho bạn cách lấp đầy một không gian làm việc bằng các kỹ năng
-từ GitHub: thêm một kho mã làm nguồn, cài đặt những kỹ năng bạn muốn từ đó và
-giữ chúng luôn mới theo thời gian. Bạn cũng có thể đánh giá một bản sửa đổi đã
-lưu so với một đường cơ sở tương ứng trước khi quyết định có giữ nó hay không.
+Kỹ năng nằm ở **Cài đặt → Không gian làm việc → Kỹ năng**, gồm hai tab: **Đã cài** (các kỹ năng của không gian làm việc này, kèm trình soạn thảo **Skill mới**) và **Nguồn** (các kho GitHub để cài đặt). Các kỹ năng bạn cài đặt chỉ thuộc về không gian làm việc này.
 
-Điều quan trọng cần biết trước khi bắt đầu: **một kho mã nguồn là thứ không
-đáng tin.** Tên, mô tả và số sao của nó do người sở hữu viết ra. Mọi lượt cài
-đặt đều đi qua cổng quét antivirus trước khi bất cứ thứ gì chạm tới đĩa hoặc
-prompt của agent. Kết luận đó là một bước kiểm tra để nhận vào, không phải bằng
-chứng rằng một kỹ năng an toàn hay hữu ích. Hãy đọc
-[mục kỹ năng trong mô hình agent](/vi-VN/so-tay/khai-niem/mo-hinh-agent/) để hiểu
-mô hình cài đặt và [Đánh giá và chất lượng](/vi-VN/so-tay/khai-niem/danh-gia-va-chat-luong/)
-để biết bằng chứng hành vi khác với một lượt quét ở chỗ nào.
-
-Kỹ năng nằm tại **Cài đặt → Không gian làm việc → Kỹ năng**
-(`/workspaces/<id>/settings/workspace/skills`). Chúng có phạm vi theo không gian
-làm việc: những kỹ năng bạn cài ở đây chỉ thuộc không gian làm việc này. Trang
-có hai thẻ: **Đã cài** (kỹ năng cục bộ, gồm cả trình soạn thảo **Skill mới**) và
-**Nguồn** (danh mục GitHub). Cả hai thao tác ghi đều đi qua cùng một cổng quét.
+Kho nguồn là thứ không đáng tin: tên, mô tả và số sao của nó do người sở hữu viết ra. Mọi lượt cài đặt và mọi lần lưu đều qua quét antivirus trước khi bất cứ thứ gì chạm tới đĩa hoặc prompt của agent. Lượt quét đạt chỉ là một bước kiểm tra để nhận vào, không phải bằng chứng rằng một kỹ năng an toàn hoặc hữu ích. Xem [Mô hình agent](/vi-VN/so-tay/khai-niem/mo-hinh-agent/#kỹ-năng).
 
 ## Thêm kho kỹ năng
 
@@ -32,88 +16,31 @@ có hai thẻ: **Đã cài** (kỹ năng cục bộ, gồm cả trình soạn th
 3. Dán URL kho mã GitHub, ví dụ `https://github.com/anthropics/skills`,
    rồi xác nhận.
 
-Máy chủ kiểm tra rằng kho mã tồn tại và hiển thị được với thông tin xác thực của
-nó, rồi thêm nó vào thanh bên trái. Không có cửa hàng được tuyển chọn nào ở
-giữa: bất kỳ kho mã GitHub nào cũng dùng được, nghĩa là uy tín do bạn tự đánh
-giá — số sao là bằng chứng, không bao giờ là bảo đảm.
-
-Kỹ năng của một kho mã là những thư mục chứa tệp `SKILL.md` (tối đa ba cấp, cộng
-thêm bố cục chợ plugin của Claude
-`plugins/<plugin>/skills/<skill>`, bỏ qua các cây phụ thuộc và vendor). Nếu sau
-đó lưới báo rằng kho mã không có kỹ năng nào, thì đúng là như vậy: không có thư
-mục nào trong đó khớp với quy ước kỹ năng.
-
-## Xem xét kỹ năng trước khi cài đặt
-
-Chọn một kho mã trong thanh bên; các kỹ năng của nó hiện ra thành một lưới ở bên
-phải, với ô lọc phía trên để thu hẹp danh mục theo tên, mô tả hoặc slug. Nhấp
-vào một thẻ để mở chế độ xem chi tiết. Nó hiển thị ba thứ:
-
-- **README**, được kết xuất dưới dạng markdown — tệp `README.md` của thư mục kỹ
-  năng, hoặc phần thân `SKILL.md` khi không có README.
-- **Bản xem trước kết quả quét** — kết luận (`pass`, `warn` hoặc `quarantine`),
-  các khả năng mà nội dung kỹ năng khai báo (chạy shell, ghi tệp, truy cập
-  mạng…) và mọi phát hiện mà trình quét ghi nhận.
-- **Số lượng tệp** — một lượt cài đặt ghi toàn bộ thư mục của kỹ năng, không chỉ
-  tệp `SKILL.md` của nó.
-
-Bản xem trước quét đúng những byte mà một lượt cài đặt sẽ ghi, nên kết luận bạn
-thấy chính là kết luận mà lượt cài đặt nhận được; không có gì bị đánh giá lại
-sau lưng bạn.
+Các kỹ năng của một kho là những thư mục chứa `SKILL.md`. Nếu kho không hiển thị kỹ năng nào, không có thư mục nào trong đó khớp với quy ước này.
 
 ## Cài đặt một kỹ năng
 
-1. Mở chế độ xem chi tiết của kỹ năng.
-2. Đọc kết luận quét. Với kết luận `warn` hoặc `pass`, nhấn **Cài đặt**.
-3. Với kết luận `quarantine`, nút cài đặt bị vô hiệu hóa cho đến khi bạn đánh
-   dấu **Tôi hiểu rủi ro — vẫn cài**. Thao tác ghi đè đó được ghi nhận, không
-   phải mặc định.
+1. Chọn kho trong thanh bên và nhấn vào thẻ của một kỹ năng. Chế độ xem chi tiết hiển thị README của nó, **Kết luận quét** (**Đã đạt**, **Cảnh báo** hoặc **Đã cách ly**) cùng các khả năng và phát hiện đằng sau nó, và số tệp nó ghi.
+2. Nhấn **Cài đặt**.
+3. Với kỹ năng **Đã cách ly**, nút cài đặt vẫn bị vô hiệu hóa cho đến khi bạn đánh dấu **Tôi hiểu rủi ro — vẫn cài**. Thao tác ghi đè đó được ghi nhận.
 
-Lượt cài đặt ghi thư mục của kỹ năng vào không gian làm việc, ghi một ghim
-trong `skills-lock.json` (kho mã nguồn, đường dẫn, commit mà nó đến từ đó và
-hash nội dung), và kỹ năng trở nên khả dụng cho các agent trong không gian làm
-việc. Một thẻ đánh dấu **Tên đang được dùng** nghĩa là một kỹ năng khác đã chiếm
-tên đó ở cục bộ — hãy gỡ cài đặt kỹ năng đó trước.
+Bản xem trước quét đúng các tệp mà một lượt cài đặt sẽ ghi, nên kết luận bạn thấy là kết luận mà lượt cài đặt nhận được. Lượt cài đặt ghim kỹ năng vào commit mà nó đến từ trong `skills-lock.json`. Thẻ có nhãn **Tên đang được dùng** nghĩa là một kỹ năng khác đã sở hữu tên đó cục bộ — hãy gỡ cài đặt kỹ năng đó trước.
 
 ## Cập nhật kỹ năng theo thời gian
 
-Các thẻ của kỹ năng đã cài mang huy hiệu: **Đã cài**, hoặc **Có bản cập nhật**
-khi kho mã đã vượt qua commit bạn đã ghim. Mở chế độ xem chi tiết và nhấn
-**Cập nhật** để tải lại tại commit mới. Một lượt cập nhật đi qua đúng cổng quét
-như một lượt cài đặt — kỹ năng có phiên bản mới bị cách ly sẽ bị từ chối và
-phiên bản bạn đang có vẫn giữ nguyên. Hash của phiên bản cũ được giữ làm tham
-chiếu khôi phục trong tệp lock.
+Thẻ hiển thị **Có bản cập nhật** khi kho đã vượt qua commit bạn đã ghim. Mở chế độ xem chi tiết và nhấn **Cập nhật**. Một lượt cập nhật đi qua cùng lượt quét; một phiên bản mới bị cách ly sẽ bị từ chối và phiên bản bạn đang có vẫn giữ nguyên.
 
 ## Đánh giá một kỹ năng
 
 1. Mở **Cài đặt → Không gian làm việc → Kỹ năng**, chọn kỹ năng đã cài và lưu
    mọi chỉnh sửa. Trong **Đánh giá kỹ năng**, hãy kiểm tra hash của gói.
-2. Chọn **Bắt đầu đánh giá**. Chọn một **Tập tác vụ** khớp với mục đích của kỹ
-   năng và một **Bộ điều hợp**. Harness tích hợp dùng một nhà cung cấp đã cấu
-   hình và một mô hình có khả năng dùng công cụ. **Claude Code** dùng tài khoản
-   Claude được quản lý mặc định và một mã định danh mô hình cụ thể; hãy đăng
-   nhập trong **Cài đặt → Máy chủ → Nhà cung cấp mô hình → Tài khoản Claude Code** trước. Nó không mượn đăng nhập cá nhân
-   của người vận hành máy chủ.
+2. Chọn **Bắt đầu đánh giá**. Chọn một **Tập tác vụ** khớp với mục đích của kỹ năng và một **Bộ điều hợp**: **Harness tích hợp** dùng một nhà cung cấp đã cấu hình và một mô hình có khả năng dùng công cụ; **Claude CLI** dùng tài khoản Claude được quản lý mặc định (hãy đăng nhập trước trong **Cài đặt → Máy chủ → Nhà cung cấp mô hình → Tài khoản Claude Code**) và một mã định danh mô hình cụ thể.
 3. Chọn một **So sánh** từ bảng bên dưới.
 4. Đặt **Số lần lặp lại mỗi tác vụ** (1–20) và **Ngân sách (US cents)**. Ví dụ,
    `100` nghĩa là 1 đô la Mỹ. Chọn **Bắt đầu đánh giá** để cho phép công việc
    tính phí của nhà cung cấp.
 5. Theo dõi chiến dịch trong **Quan sát → Chất lượng**, hoặc quay lại qua
    **Mở Chất lượng** trong bảng kỹ năng.
-
-Với các gói đăng ký Claude Code và Codex OAuth, ngân sách là một **ngưỡng dừng
-mức sử dụng tương đương API**, không phải giới hạn hóa đơn và cũng không phải
-thước đo hạn mức của gói đăng ký. `100` chấp nhận một ngưỡng 1 đô la Mỹ: một
-lượt gọi đang chạy có thể vượt ngưỡng, nhưng không lượt gọi mới nào bắt đầu khi
-mức sử dụng được báo cáo đạt ngưỡng đó. Mức sử dụng chưa biết cũng dừng các lượt
-gọi tiếp theo. Ngân sách nhỏ có thể khiến phép so sánh dang dở; nó không bảo đảm
-hoàn tất tập tác vụ đã chọn.
-
-Các nhà cung cấp dùng khóa API vẫn giữ khoản đặt trước thận trọng cho từng lượt
-gọi, dựa trên giới hạn token và giá đã được ghi lại. Họ có thể từ chối `100`
-trước khi chi tiêu nếu một lượt gọi được đặt trước an toàn cần nhiều hơn. Lỗi
-nêu rõ mô hình đã chọn và khoản đặt trước tối thiểu; hãy chọn mô hình rẻ hơn
-hoặc tăng ngân sách đó.
 
 | So sánh | Dùng để trả lời |
 | --- | --- |
@@ -126,53 +53,23 @@ hoặc tăng ngân sách đó.
 đánh giá một bản sửa đổi trước khi thay thế nó nếu bạn muốn dùng nó làm đường cơ
 sở; lịch sử Git tùy ý không được nhập vào.
 
-Các chỉnh sửa chưa lưu, một hash không khả dụng và chế độ demo chỉ đọc sẽ vô
-hiệu hóa việc khởi chạy. Máy chủ cũng kiểm tra quyền truy cập không gian làm
-việc/kho mã, cách ly khi quét, chính sách hành động, mức hỗ trợ mô hình, giá cả
-và mức bao bọc khi thực thi. Hãy khắc phục một kiểm tra thất bại thay vì lách
-qua nó. Danh tính nhà cung cấp và mô hình được ghi lại, nhưng một bí danh mô
-hình từ xa không cố định trọng số bên dưới của nhà cung cấp.
+Với đăng ký Claude hoặc Codex, ngân sách là ngưỡng dừng trên mức dùng quy đổi theo API, không phải giới hạn hóa đơn: một lệnh gọi đang chạy có thể vượt qua nó, rồi không có lệnh gọi nào nữa bắt đầu. Ngân sách nhỏ có thể khiến phép so sánh chỉ hoàn thành một phần. Các nhà cung cấp dùng khóa API giữ trước chi phí của mỗi lệnh gọi và có thể từ chối bắt đầu khi một lệnh gọi cần nhiều hơn ngân sách; lỗi nêu tên mô hình và mức tối thiểu. Hãy chọn một mô hình rẻ hơn hoặc tăng ngân sách.
 
-### Kiểm tra, hủy và xuất
+Các chỉnh sửa chưa lưu, một hash không khả dụng và chế độ demo chỉ đọc đều vô hiệu hóa việc khởi chạy. Máy chủ cũng kiểm tra quyền truy cập không gian làm việc và kho, cách ly quét, chính sách hành động, hỗ trợ mô hình, định giá và cách ly thực thi. Hãy xử lý một kiểm tra thất bại thay vì bỏ qua nó.
 
-Đọc độ bao phủ và chi phí song song với các kết quả theo từng tác vụ và các hồi
-quy. Mở từng lượt thử để xem các lần tải kỹ năng quan sát được, sự kiện công cụ,
-lỗi và bằng chứng của bộ xác minh. Kết quả **một phần**, **đã lỗi thời** và
-**chưa thể kết luận** không phải là khuyến nghị áp dụng một bản sửa đổi. Hash
-của một báo cáo nhận diện gói đã ghi lại, không nhất thiết là gói đang được cài
-hiện tại.
+### Đọc, hủy và xuất
 
-Dùng **Hủy lượt chạy** cho công việc đang chờ hoặc đang chạy. Những lượt thử đã
-hoàn tất vẫn hiển thị; việc hủy không hoàn tiền cho công việc nhà cung cấp đã
-thực hiện. **Sao chép JSON đã ẩn dữ liệu nhạy cảm** sao chép vào clipboard một
-bản xuất bằng chứng có giới hạn, không phải một gói phát lại đầy đủ của nguồn
-riêng tư. Xem [Đánh giá và chất lượng](/vi-VN/so-tay/khai-niem/danh-gia-va-chat-luong/)
-để biết các giới hạn về bằng chứng và nền tảng.
+Kết quả một phần, đã cũ và chưa có quyết định (**Chưa có quyết định (không đủ bằng chứng)**) không phải là khuyến nghị áp dụng một bản sửa đổi. Mở từng lần thử riêng lẻ để xem các lần tải kỹ năng, sự kiện công cụ, lỗi và bằng chứng của bộ kiểm chứng. **Hủy lần chạy** dừng công việc đang xếp hàng hoặc đang hoạt động; các lần thử đã hoàn tất vẫn được giữ lại và mức dùng đã chi không được hoàn lại. **Sao chép JSON đã ẩn dữ liệu nhạy cảm** sao chép một bản xuất bằng chứng có giới hạn. Xem [Đánh giá và chất lượng](/vi-VN/so-tay/khai-niem/danh-gia-va-chat-luong/) để biết cách đọc bằng chứng.
 
 ### Đánh giá lại sau khi cập nhật
 
-Việc tự động đánh giá lại có tính phí **mặc định tắt**. Sau khi đánh giá bản sửa
-đổi hiện tại, hãy chọn một chiến dịch trong **Cấu hình chính sách cập nhật** và
-chọn **Bật đánh giá khi cập nhật**. Thay đổi chính sách này cần quyền quản trị
-viên không gian làm việc. Chiến dịch đã chọn cung cấp tập tác vụ, bộ điều hợp, nhà cung
-cấp/mô hình, phép so sánh, số lần lặp lại và ngân sách.
-
-Những thay đổi nội dung được chấp nhận sau đó sẽ lên lịch công việc có ngân
-sách; các hash không đổi được khử trùng lặp. **Tắt đánh giá khi cập nhật** ngăn
-các lượt chấp nhận tự động trong tương lai. Dùng **Hủy lượt chạy** cho một chiến
-dịch đã được chấp nhận. Các báo cáo lịch sử vẫn gắn với hash gói gốc của chúng;
-việc đánh giá lại không công bố, không bật và không viết lại một kỹ năng.
+Đánh giá lại có phí **tắt theo mặc định**. Sau khi đánh giá bản sửa đổi hiện tại, một quản trị viên không gian làm việc chọn một chiến dịch trong **Cấu hình chính sách cập nhật** và bật **Đánh giá khi cập nhật**. Mỗi thay đổi nội dung sau đó sẽ khởi chạy một lần chạy có ngân sách với cài đặt của chiến dịch đó. Tắt nó sẽ dừng các lần chạy sau; **Hủy lần chạy** dừng một lần chạy đã bắt đầu.
 
 ## Gỡ cài đặt một kỹ năng, xóa một kho mã
 
-**Gỡ cài đặt** (trong chế độ xem chi tiết của kỹ năng đã cài, hoặc xóa trong thẻ
-Đã cài) loại bỏ thư mục của kỹ năng và ghim lock của nó cùng lúc — một kỹ năng
-đã gỡ cài đặt không để lại gì.
+**Gỡ cài đặt** (trên chế độ xem chi tiết của một kỹ năng đã cài, hoặc xóa trong tab Đã cài) sẽ xóa thư mục của kỹ năng và ghim lock của nó cùng lúc.
 
-**Xóa một kho mã** khỏi thanh bên chỉ loại bỏ danh mục: những kỹ năng bạn đã cài
-từ nó vẫn được cài và vẫn cập nhật, bởi một ghim ghi lại kho mã theo tên chứ
-không theo tham chiếu tới mục nguồn. Hãy thêm lại kho mã nếu bạn muốn duyệt nó
-lần nữa.
+**Xóa một kho mã** khỏi thanh bên chỉ loại bỏ danh mục: các kỹ năng bạn đã cài từ kho đó vẫn được cài và vẫn cập nhật.
 
 ## Gọi một kỹ năng
 
@@ -184,22 +81,9 @@ giờ đụng với các lệnh slash tích hợp (`/plan`, `/goal`, `/loop`, `/
 - `/skill:<repo>:<name>` — một kỹ năng do một kho mã đã checkout trong space này
   cung cấp
 
-`/skill:plan` là thứ tiếp cận một kỹ
-năng tên `plan`; `/plan` luôn là lệnh tích hợp.
-
 ## Kỹ năng theo phạm vi kho mã
 
-Một kho mã đã checkout có thể cung cấp các kỹ năng của riêng nó, trong
-`.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` hoặc
-`skills/`. Những kỹ năng đó **không** được cài qua trang này. Một agent chỉ mang
-theo các kỹ năng của kho mã mà nó đang làm việc trong đó; chúng đổi khi nó
-chuyển đi. Khung soạn tin không bị giới hạn phạm vi như vậy:
-`/skill:<repo>:<name>` tiếp cận bất kỳ kho mã nào trong space.
-
-Kỹ năng của kho mã đi qua đúng đợt quét fail-closed (`pass` / `warn` /
-`quarantine`) trước khi frontmatter của chúng chạm tới một prompt. `warn` được
-chấp nhận; `quarantine` bị giữ lại, không có quyền ghi đè của người vận hành
-trên đường đó.
+Kho mã đã checkout có thể tự cung cấp các kỹ năng, trong `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` hoặc `skills/`. Những kỹ năng đó **không** được cài qua trang này. Một agent chỉ mang theo các kỹ năng của kho mã mà nó đang làm việc; chúng đổi khi nó chuyển đi. Các kỹ năng của kho mã đi qua cùng lượt quét; một kỹ năng bị cách ly sẽ bị giữ lại, không có thao tác ghi đè.
 
 Xem [Kỹ năng theo phạm vi kho mã](/vi-VN/so-tay/khai-niem/mo-hinh-agent/#kỹ-năng-theo-phạm-vi-kho-mã)
 và [Lệnh slash](/vi-VN/so-tay/tham-chieu/lenh-slash/).
@@ -208,6 +92,7 @@ và [Lệnh slash](/vi-VN/so-tay/tham-chieu/lenh-slash/).
 
 - [Chat với một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chat-voi-agent/)
 - [Tạo và cấu hình một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/)
+- [Quản lý bộ nhớ không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-bo-nho/): các thay đổi kỹ năng mà agent đề xuất
 
 ## Khái niệm liên quan
 

@@ -2,7 +2,7 @@
 title: Je eerste pull request reviewen
 description: Open een PR in de workbench, lees de diff, laat een reactie achter, keur goed en merge.
 slug: nl-NL/handleiding/zelfstudies/eerste-pr
-sourceHash: 8a87867db559fb398e6581fac38c22ddaaa57795
+sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
 ---
 
 ## Wat je gaat bouwen
@@ -14,86 +14,60 @@ Aan het einde van deze zelfstudie heb je:
 - Een reviewverdict ingestuurd
 - De PR gemerged
 
-Vereisten: [Je eerste agent starten](/nl-NL/handleiding/zelfstudies/eerste-agent/) is afgerond en er is één open pull request op een repo die in deze werkruimte is geregistreerd. Kies voor de reviewstappen een PR die je niet zelf hebt geopend — de knop **Review** is verborgen op je eigen PR's. Mergen werkt nog wel op een PR die je zelf hebt gemaakt.
+Vereisten: [Je eerste agent starten](/nl-NL/handleiding/zelfstudies/eerste-agent/) is afgerond, en er is één open pull request op een repo die in deze werkruimte is geregistreerd en die iemand anders heeft geopend: de knop **Review** is verborgen op je eigen pull requests. Om te mergen heb je schrijfrechten op de repository nodig.
 
 ## Stap 1: De pull request openen
 
 1. Klik op **Pull requests** in de zijbalk
 2. Zoek je PR en klik erop
 
-**Controlepunt.** De PR opent als een workbench met tabbladen — Overzicht, Diff, Broncodebeheer, Chat, Acties — met focus op **Overzicht**: de titel en acties, de beschrijving en de activiteitentijdlijn en een zijbalk met status, reviewers, toegewezen personen, controles en gewijzigde bestanden. Als je daar op een bestand klikt, spring je ernaartoe in het tabblad Diff. Het tabblad **PR-review** is pas geopend zodra iemand om een AI-review vraagt.
-
-:::note[Lege wachtrij met een "connect GitHub"-prompt]
-Die toestand betekent dat je op de _server_ niet bij GitHub bent aangemeld — je client heeft nooit inloggegevens. Klik op **Inloggen bij GitHub** onder **Instellingen → Jij → Profiel → Codehosting** en ververs daarna de lijst.
-:::
+**Controlepunt.** De PR opent op het tabblad **Overzicht**, naast **Diff**, **Broncodebeheer**, **Chat** en **Acties**. De rail aan de zijkant toont bovenaan **Review** en **Merge**, daaronder de status van de PR, reviewers, controles en gewijzigde bestanden.
 
 ## Stap 2: De diff lezen
 
-Open het tabblad **Diff**. Links staat een inklapbare bestandsstructuur en de strook boven de diff bevat een selector voor het commitbereik — beperk de diff tot één commit of een reeks ervan — plus het aantal bestanden en de voortschrijdende toevoegingen en verwijderingen.
+Open het tabblad **Diff**. Druk op `J` en `K` om van bestand naar bestand te gaan, en op `V` om het bestand dat je hebt gelezen als bekeken te markeren.
 
-Met de instellingenknop in de diff-werkbalk bepaal je hoe de diff wordt weergegeven:
-
-- **Gesplitst** of **samengevoegd** weergeven
-- **Regelterugloop** of lange regels scrollen
-- **Ligaturen van het codelettertype**
-
-Markeer een bestand als bekeken om je voortgang in een grote diff bij te houden. Toetsenbordnavigatie staat in [Sneltoetsen](/nl-NL/handleiding/referentie/sneltoetsen/).
+**Controlepunt.** De bestanden die je hebt gemarkeerd krijgen een gedempte weergave in de bestandsboom links.
 
 ## Stap 3: Een inline reactie achterlaten
 
-1. Beweeg de muis over een regel in de diff — in de kantlijn verschijnt een kleine `+`-knop
-2. Klik erop om een reactie op die regel te plaatsen, of sleep hem eerst verticaal om een bereik te selecteren
-3. Typ je feedback. Het invoerveld biedt twee manieren om te versturen:
-   - **Review starten** (of **Aan review toevoegen** als er al een review loopt) zet de reactie in de wachtrij. De thread toont **Review in wachtrij** totdat je in stap 4 een verdict instuurt.
-   - **Losse reactie toevoegen** plaatst de reactie meteen op GitHub. De thread toont **Publiceren…** en daarna **Gesynchroniseerd**, en biedt een nieuwe poging als het plaatsen mislukt.
+1. Beweeg de muis over een regel in de diff: in de kantlijn verschijnt een kleine `+`
+2. Klik erop om op die regel een reactie te plaatsen
+3. Typ je feedback en klik op **Review starten**
 
-Gebruik in deze zelfstudie **Review starten**, zodat de reactie met het verdict meegaat.
+**Controlepunt.** De discussie toont **Review in wachtrij**.
 
 :::caution[Een reactie in de wachtrij staat nog niet op GitHub]
-**Review starten** / **Aan review toevoegen** houden de reactie lokaal vast totdat je een verdict instuurt. Alleen **Losse reactie toevoegen** plaatst meteen. De _tekst_ van de review die je in stap 4 schrijft, is een apart concept.
+Een reactie die is toegevoegd met **Review starten** gaat pas naar buiten wanneer je de review in stap 4 indient.
 :::
 
 ## Stap 4: Een review versturen
 
-1. Klik op **Review** in de actierij van Overzicht — dezelfde knop staat ook in de werkbalk van het tabblad Diff. Hij is verborgen op PR's die je zelf hebt gemaakt en op een gesloten of gemergede PR.
-2. Schrijf een samenvatting in het invoerveld. Die wordt automatisch als concept opgeslagen, zodat je de overlay kunt sluiten en er later op terug kunt komen.
-3. Kies een verdict:
-   - **Wijzigingen aanvragen**
-   - **Reageren**
-   - **Goedkeuren**
+1. Klik bovenaan de rail op **Review**
+2. Schrijf een samenvatting in het invoerveld. Die wordt als concept opgeslagen, zodat je hem kunt sluiten en er later op terug kunt komen.
+3. Klik op **Goedkeuren**
 
-Het verdict is de knop zelf. Na **Goedkeuren** of **Wijzigingen aanvragen** krijgt de knop het label **Goedgekeurd** of **Wijzigingen aangevraagd**. Bij een **Reageren**-verdict blijft het label **Review**.
-
-**Controlepunt.** De knop toont "Goedgekeurd" of "Wijzigingen aangevraagd" als je een van die twee hebt gekozen.
+**Controlepunt.** De knop toont nu **Goedgekeurd**, en je inline reactie is met de review geplaatst.
 
 ## Stap 5: Mergen
 
-De knop **Merge** is aanwezig zodra GitHub de PR als mergebaar rapporteert — hij is niet afhankelijk van je eigen goedkeuring. De kleur geeft gereedheid aan, niet toestemming: primary wanneer de vereiste goedkeuringen en controles groen zijn, secondary terwijl een controle nog loopt, destructive wanneer een gevraagde reviewer niet heeft goedgekeurd of een controle mislukt.
+1. Klik bovenaan de rail op **Merge**
+2. Kies **Squash and merge**
+3. Bewerk, als je wilt, de vooraf ingevulde commit-titel en beschrijving
+4. Klik op **Merge pull request**
 
-1. Klik op **Merge**
-2. Kies een methode: **Squash and merge**, **Create a merge commit** of **Rebase and merge**
-3. Bewerk bij de eerste twee de vooraf ingevulde commit-titel en het commit-bericht
-4. Bevestig
-
-Eventuele openstaande problemen — "Controles mislukt", "Some reviews are pending" — worden in het uitklapvenster vermeld voordat je bevestigt.
+Alles wat nog in de weg zit, zoals "Controles mislukt" of "Some reviews are pending", wordt vermeld voordat je bevestigt.
 
 :::caution[Mergen kun je niet terugdraaien]
-Mergen pusht commits naar GitHub. Het komt nooit in de undo-stack van Control Center terecht en kan van hieruit niet ongedaan worden gemaakt.
+Mergen wijzigt de repository op GitHub en kan niet ongedaan worden gemaakt vanuit Control Center.
 :::
 
-Na het mergen wordt een domeingebeurtenis `PrMerged` afgevuurd; analytics en meldingen verbruiken die. Zie [Domeingebeurtenissen](/nl-NL/handleiding/referentie/domeingebeurtenissen/) voor wat er nog meer naar luistert.
+**Controlepunt.** Er verschijnt een melding "Pull request samengevoegd" en de status van de PR luidt **Samengevoegd**.
 
-## Reviewen met AI
-
-Control Center kan een reviewerpipeline op een open PR zetten, maar alleen als je erom vraagt: het sjabloon `pr_review` heeft een handmatige trigger en verder niets.
-
-1. Open het overloopmenu in de actierij van Overzicht en kies **Ask AI**. Control Center start de run en opent het tabblad **PR-review**, zodat je de specialisten aan het werk kunt zien.
-2. Reviewer-agenten leggen hun bevindingen vast als reviewnodes in de ruimte van de PR; een laatste stap bundelt ze tot één rapport.
-
-De pipeline publiceert bewust niets naar GitHub — hij eindigt na het bundelen. Publiceren is een aparte stap die je zelf zet, met de knop **Publiceren naar GitHub** op het tabblad **PR-review**. Zie [AI-gestuurde review gebruiken](/nl-NL/handleiding/gidsen/ai-review/).
+Wil je dat agents een pull request voor je beoordelen? Zie [AI-aangedreven review gebruiken](/nl-NL/handleiding/gidsen/ai-review/).
 
 ## Samenvatting
 
-Je hebt een PR geopend in de workbench, de diff met syntaxmarkering gelezen, een inline reactie achtergelaten, een verdict ingestuurd en gemerged — zonder de app te verlaten.
+Je hebt een PR geopend in de workbench, de diff gelezen, een inline reactie achtergelaten, de PR goedgekeurd en samengevoegd, zonder de app te verlaten.
 
 **Volgende:** [Je eerste pipeline bouwen](/nl-NL/handleiding/zelfstudies/eerste-pipeline/) om workflows met meerdere stappen te automatiseren.

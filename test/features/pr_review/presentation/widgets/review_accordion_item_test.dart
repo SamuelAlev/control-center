@@ -1,5 +1,7 @@
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/workspace.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_user.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/agents/providers/agent_providers.dart';
@@ -79,9 +81,11 @@ ReviewAccordionItem _buildWidget({
   VoidCallback? onFix,
   VoidCallback? onComment,
   bool alwaysExpanded = false,
+  List<PrCodeReviewComment> githubReplies = const [],
 }) {
   return ReviewAccordionItem(
     alwaysExpanded: alwaysExpanded,
+    githubReplies: githubReplies,
     message: message ?? testMessage,
     payload: payload ?? testPayload,
     spaceId: 'ch-1',
@@ -94,6 +98,53 @@ ReviewAccordionItem _buildWidget({
 }
 
 void main() {
+  testWidgets('replies from the pull request read as part of the discussion, '
+      'ahead of the in-app notes', (tester) async {
+    await tester.pumpWidget(
+      _buildTestApp(
+        _buildWidget(
+          alwaysExpanded: true,
+          githubReplies: [
+            PrCodeReviewComment(
+              id: 2,
+              body: 'The caller validates it.',
+              user: const PrUser(login: 'dana', avatarUrl: ''),
+              path: 'lib/foo.dart',
+              position: null,
+              createdAt: DateTime(2024, 1, 2),
+              inReplyToId: 1,
+            ),
+          ],
+        ),
+        spaceMessages: [
+          Message(
+            id: 'note-1',
+            spaceId: 'ch-1',
+            conversationId: 'ch-1',
+            senderId: 'user',
+            senderType: SenderType.user,
+            content: 'Checked, agreed.',
+            messageType: MessageType.text,
+            metadata: const {'reviewNodeId': 'msg-1'},
+            createdAt: DateTime(2024, 1, 3),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Discussion'), findsOneWidget);
+    expect(find.text('dana'), findsOneWidget);
+    final reply = find.textContaining(
+      'The caller validates it.',
+      findRichText: true,
+    );
+    expect(reply, findsOneWidget);
+    expect(
+      tester.getTopLeft(reply).dy,
+      lessThan(tester.getTopLeft(find.text('Checked, agreed.')).dy),
+    );
+  });
+
   testWidgets('confirmers read as agents, never as ids, and the system note '
       'that restates them is not discussion', (tester) async {
     const confirmer = 'e39a5005-0861-4495-8879-3c52058d84fe';

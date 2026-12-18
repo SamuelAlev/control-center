@@ -2,7 +2,7 @@ import 'package:cc_domain/cc_domain.dart' show WorkspaceMismatchException;
 import 'package:cc_domain/core/domain/ports/secret_store_port.dart';
 import 'package:cc_domain/core/domain/services/webhook_secret_vault.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
-import 'package:cc_domain/features/pipelines/domain/services/pipeline_template_removal.dart';
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_removal.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
@@ -21,7 +21,7 @@ void main() {
     dbs = createTestWorkspaceDatabases(global: global);
     for (final ws in ['ws-1', 'ws-2']) {
       await seedTestWorkspace(global, dbs, ws);
-      await seedParents(dbs.of(ws), pipelineTemplates: ['tmpl-1', 'tmpl-2']);
+      await seedParents(dbs.of(ws), pipelines: ['tmpl-1', 'tmpl-2']);
     }
     // The route DAO is global: a webhook token must resolve to its workspace
     // BEFORE any workspace file is opened, which is the whole point of the
@@ -39,7 +39,7 @@ void main() {
   PipelineTrigger makeTrigger({
     String id = 't-1',
     String eventType = 'pr_merged',
-    String templateId = 'tmpl-1',
+    String pipelineId = 'tmpl-1',
     String workspaceId = 'ws-1',
     bool enabled = true,
     String? cronExpression,
@@ -47,7 +47,7 @@ void main() {
   }) => PipelineTrigger(
     id: id,
     eventType: eventType,
-    templateId: templateId,
+    pipelineId: pipelineId,
     workspaceId: workspaceId,
     enabled: enabled,
     cronExpression: cronExpression,
@@ -62,7 +62,7 @@ void main() {
       final result = await repo.getById('ws-1', 't-1');
       expect(result, isNotNull);
       expect(result!.eventType, 'pr_merged');
-      expect(result.templateId, 'tmpl-1');
+      expect(result.pipelineId, 'tmpl-1');
     });
 
     test('inserted trigger has match data', () async {
@@ -149,7 +149,7 @@ void main() {
   group('webhook tokens stay out of the databases', () {
     setUp(() async {
       for (final id in ['w-1', 'w-2', 'w-3']) {
-        await seedPipelineTemplate(dbs.of('ws-1'), 'tmpl-$id');
+        await seedPipeline(dbs.of('ws-1'), 'tmpl-$id');
       }
     });
 
@@ -157,7 +157,7 @@ void main() {
         makeTrigger(
           id: id,
           eventType: PipelineTrigger.webhookEventType,
-          templateId: 'tmpl-$id',
+          pipelineId: 'tmpl-$id',
         ).copyWith(webhookToken: token);
 
     Future<List<Object?>> triggerCells() async {
@@ -262,26 +262,26 @@ void main() {
     });
   });
 
-  group('deletePipelineTemplate', () {
-    test('takes the template, its triggers, their routes and their secrets, '
-        'and nothing of another template', () async {
+  group('deletePipelineAndTriggers', () {
+    test('takes the pipeline, its triggers, their routes and their secrets, '
+        'and nothing of another pipeline', () async {
       final db = dbs.of('ws-1');
-      await seedPipelineTemplate(db, 'tmpl-hook');
+      await seedPipeline(db, 'tmpl-hook');
       await repo.insert(
         makeTrigger(
           id: 'hook',
           eventType: PipelineTrigger.webhookEventType,
-          templateId: 'tmpl-hook',
+          pipelineId: 'tmpl-hook',
         ).copyWith(webhookToken: 'tok-hook'),
       );
-      await repo.insert(makeTrigger(id: 'other', templateId: 'tmpl-2'));
+      await repo.insert(makeTrigger(id: 'other', pipelineId: 'tmpl-2'));
       final routeKey = await vault.webhookRouteKey('tok-hook');
 
-      final deleted = await deletePipelineTemplate(
-        templates: PipelineTemplateRepositoryImpl(dbs),
+      final deleted = await deletePipelineAndTriggers(
+        pipelines: PipelineRepositoryImpl(dbs),
         triggers: repo,
         workspaceId: 'ws-1',
-        templateId: 'tmpl-hook',
+        pipelineId: 'tmpl-hook',
       );
 
       expect(deleted, 1);
@@ -297,13 +297,13 @@ void main() {
       expect(await repo.getById('ws-1', 'other'), isNotNull);
     });
 
-    test('answers 0 for a template the workspace does not have', () async {
+    test('answers 0 for a pipeline the workspace does not have', () async {
       expect(
-        await deletePipelineTemplate(
-          templates: PipelineTemplateRepositoryImpl(dbs),
+        await deletePipelineAndTriggers(
+          pipelines: PipelineRepositoryImpl(dbs),
           triggers: repo,
           workspaceId: 'ws-1',
-          templateId: 'absent',
+          pipelineId: 'absent',
         ),
         0,
       );
@@ -322,16 +322,16 @@ void main() {
 
   group('forWorkspace', () {
     test('filters by workspace', () async {
-      // Distinct templateIds: uq_pipeline_triggers is (workspaceId, eventType,
-      // templateId), so two triggers in one workspace need different triples.
+      // Distinct pipelineIds: uq_pipeline_triggers is (workspaceId, eventType,
+      // pipelineId), so two triggers in one workspace need different triples.
       await repo.insert(
-        makeTrigger(id: 't-1', workspaceId: 'ws-1', templateId: 'tmpl-1'),
+        makeTrigger(id: 't-1', workspaceId: 'ws-1', pipelineId: 'tmpl-1'),
       );
       await repo.insert(
-        makeTrigger(id: 't-2', workspaceId: 'ws-1', templateId: 'tmpl-2'),
+        makeTrigger(id: 't-2', workspaceId: 'ws-1', pipelineId: 'tmpl-2'),
       );
       await repo.insert(
-        makeTrigger(id: 't-3', workspaceId: 'ws-2', templateId: 'tmpl-1'),
+        makeTrigger(id: 't-3', workspaceId: 'ws-2', pipelineId: 'tmpl-1'),
       );
 
       final ws1 = await repo.forWorkspace('ws-1');
@@ -351,7 +351,7 @@ void main() {
     test(
       'returns only enabled triggers for given event across workspaces',
       () async {
-        // t-1/t-2 share (ws-1, pr_merged) so they must differ by templateId to
+        // t-1/t-2 share (ws-1, pr_merged) so they must differ by pipelineId to
         // satisfy uq_pipeline_triggers; t-3 differs by eventType, t-4 by workspace.
         await repo.insert(
           makeTrigger(
@@ -359,7 +359,7 @@ void main() {
             eventType: 'pr_merged',
             enabled: true,
             workspaceId: 'ws-1',
-            templateId: 'tmpl-1',
+            pipelineId: 'tmpl-1',
           ),
         );
         await repo.insert(
@@ -368,7 +368,7 @@ void main() {
             eventType: 'pr_merged',
             enabled: false,
             workspaceId: 'ws-1',
-            templateId: 'tmpl-2',
+            pipelineId: 'tmpl-2',
           ),
         );
         await repo.insert(
@@ -377,7 +377,7 @@ void main() {
             eventType: 'push',
             enabled: true,
             workspaceId: 'ws-1',
-            templateId: 'tmpl-1',
+            pipelineId: 'tmpl-1',
           ),
         );
         await repo.insert(
@@ -386,7 +386,7 @@ void main() {
             eventType: 'pr_merged',
             enabled: true,
             workspaceId: 'ws-2',
-            templateId: 'tmpl-1',
+            pipelineId: 'tmpl-1',
           ),
         );
 

@@ -2,68 +2,41 @@
 title: Peruntukkan pengguna dengan SCIM
 description: Biarkan IdP anda mencipta, mengemas kini dan menyahperuntukkan akaun Control Center secara automatik.
 slug: ms-MY/manual-pengguna/panduan-cara/sso-scim
-sourceHash: 6a1dc7732fbacb9af03673d327e1a996ac5e25c9
+sourceHash: d76ca1137c5c22855af868ac4a394c53dfb512cf
 ---
 
-Gunakan panduan ini apabila anda mahukan kawalan kitaran hayat — pengeluaran
-pengguna mesti menarik balik akses secara automatik, bukan sekadar menyekat
-log masuk pada masa hadapan. SCIM ialah protokol tolak yang digunakan oleh IdP
-(Okta, Entra ID dan lain-lain) tepat untuk tujuan itu.
+Gunakan SCIM apabila penyahpasangan di IdP anda (Okta, Entra ID dan lain-lain) mesti membatalkan akses Control Center, bukan sekadar menyekat log masuk akan datang.
 
 ## Prasyarat
 
-- SSO sudah berfungsi ([tutorial SSO](/ms-MY/manual-pengguna/tutorial/sso) atau
-  [panduan OIDC](/ms-MY/manual-pengguna/panduan-cara/sso-oidc)),
-- **pelayan yang boleh dicapai oleh IdP melalui HTTPS** — panggilan SCIM datang
-  daripada IdP, bukan daripada penyemak imbas pengguna. Gunakan terowong terbina
-  dalam (Tetapan → Pelayan → Sambungan & status → Kongsi pelayan ini → Cloudflared/ngrok/Tailscale) atau URL
-  awam. Pelayan yang boleh dicapai hanya melalui geganti WebSocket tidak dapat
-  menerima tolakan SCIM; peruntukan JIT masih berfungsi di situ, panduan ini
-  tidak.
+- SSO sudah berfungsi ([tutorial SSO](/ms-MY/manual-pengguna/tutorial/sso/) atau [panduan OIDC](/ms-MY/manual-pengguna/panduan-cara/sso-oidc/))
+- **Pelayan yang IdP boleh capai melalui HTTPS**: panggilan SCIM datang daripada IdP, bukan daripada penyemak imbas pengguna. Gunakan terowong (**Tetapan → Pelayan → Sambungan & status → Kongsi pelayan ini**) atau URL awam. Pelayan yang hanya boleh dicapai melalui geganti tidak dapat menerima tolakan SCIM
 
 ## Langkah-langkah
 
-1. Buka **Tetapan → Pelayan → Daftar masuk tunggal** → kad
-   **Peruntukan pengguna (SCIM)**. Kad itu menunjukkan titik akhir, contohnya
-   `https://<your-server>/scim/v2/Users`.
-2. Tekan **Jana token** (atau **Jana semula token** jika satu sudah wujud) —
-   token pembawa muncul sekali dalam dialog dan disalin ke papan klip. Simpan
-   dalam pengurus kata laluan anda; pelayan hanya menyimpan salinan yang boleh
-   disahkan dalam masa malar.
+1. Buka **Tetapan → Pelayan → Daftar masuk tunggal** → kad **Peruntukan pengguna (SCIM)**. Kad itu menunjukkan **Titik akhir SCIM**, contohnya `https://<your-server>/scim/v2/Users`.
+2. Tekan **Jana token** (atau **Jana semula token**). Token itu ditunjukkan sekali sahaja dan disalin ke papan klip anda; menjana semula menghentikan yang lama serta-merta.
 3. Dalam tetapan peruntukan IdP anda, dayakan SCIM dengan:
    - **Base URL**: titik akhir di atas
    - **Authentication**: `Authorization: Bearer <token>`
-   - **User id**: `userName` (e-mel) atau `externalId` — kedua-duanya sepadan
-4. Uji dengan seorang pengguna: tolak mereka dari IdP, sahkan mereka muncul
-   (penciptaan SCIM merekodkan `externalId` penyedia pada akaun itu, dan
-   begitulah panggilan SCIM kemudian mencarinya), kemudian minta orang itu log
-   masuk melalui SSO sebelum anda melancarkannya kepada semua orang.
+   - **User id**: `userName` (e-mel), tanpa `externalId` jika IdP anda membenarkan anda menghilangkannya. Akaun yang SCIM cipta dengan `externalId` ditolak pada log masuk SSO pertamanya dengan "Akaun ini sudah dipautkan kepada identiti SSO yang berbeza". Jika IdP anda sentiasa menghantar satu, matikan penciptaan pengguna di sana: biarkan akaun dicipta pada log masuk pertama dan gunakan SCIM untuk mengemas kini dan menyahperuntukkannya
+4. Tolak seorang pengguna dari IdP, sahkan mereka muncul, kemudian minta orang itu log masuk melalui SSO sebelum anda melancarkannya kepada semua orang.
 
 ## Apa yang berlaku semasa nyahperuntukan
 
-Apabila IdP menghantar `active: false` (atau `DELETE`), SCIM akan menolak
-terlebih dahulu jika akaun itu ialah **pemilik** ruang kerja (pindahkan
-pemilikan dahulu). Jika tidak:
-
-1. setiap kelayakan peranti ditarik balik terlebih dahulu — sesi langsung
-   digugurkan dalam beberapa saat,
-2. setiap keahlian ruang kerja dibuang,
-3. akaun ditetapkan sebagai dinyahaktifkan (ia tidak boleh log masuk, apa pun
-   yang IdP katakan kemudian sehingga diaktifkan semula secara eksplisit).
-
-Baris pengguna itu sendiri kekal — atribusi pada tiket, mesej dan commit
-adalah kekal. Pengaktifan semula (SCIM `active: true`) memulihkan log masuk
-tetapi **bukan** keahlian: keahlian memerlukan jemputan baharu atau polisi
-ahli automatik semasa log masuk.
+Apabila IdP menghantar `active: false` (atau `DELETE`), SCIM menolak jika akaun itu memiliki ruang kerja (pindahkan pemilikan dahulu). Jika tidak, ia membatalkan setiap kelayakan peranti, menjadikan sesi aktif tamat dalam beberapa saat, mengeluarkan setiap keahlian ruang kerja dan menyahaktifkan akaun. Pengaktifan semula (`active: true`) memulihkan log masuk tetapi **tidak** keahlian: keahlian itu memerlukan jemputan baharu atau polisi ahli automatik semasa log masuk.
 
 ## Penyelesaian masalah
 
-- **Seorang yang diperuntukkan ditolak dengan mesej "Akaun ini sudah dipautkan kepada identiti SSO yang berbeza"** — had yang diketahui: akaun yang dicipta SCIM dengan `externalId` kekal terikat kepada id itu, dan log masuk SSO pertama kepadanya ditolak. Sehingga ini dibetulkan, peruntukkan tanpa `externalId`, atau biarkan peruntukan just-in-time mencipta akaun pada log masuk pertama dan gunakan SCIM untuk penyahperuntukan sahaja.
-- **401 pada setiap panggilan** — token telah berubah; jana semula dan kemas
-  kini IdP.
-- **Titik akhir tidak dapat dicapai** — terowong terputus, atau pelayan itu
-  hanya boleh dicapai melalui geganti. SCIM memerlukan HTTPS langsung; JIT
-  tetap berfungsi walau apa pun.
-- **Ralat tolakan kumpulan (501)** — disengajakan: pemetaan kumpulan→peranan
-  berlaku semasa log masuk daripada atribut kumpulan SAML/OIDC, bukan daripada
-  kumpulan yang ditolak.
+- **401 pada setiap panggilan**: token telah berubah; jana semula dan kemas kini IdP.
+- **Titik akhir tidak dapat dicapai**: terowong terputus, atau pelayan itu hanya boleh dicapai melalui geganti.
+- **Ralat tolakan kumpulan (501)**: pemetaan kumpulan kepada peranan berlaku semasa log masuk daripada atribut kumpulan SAML atau OIDC, bukan daripada kumpulan yang dihantar.
+
+## Panduan berkaitan
+
+- [Sambungkan pembekal OpenID Connect](/ms-MY/manual-pengguna/panduan-cara/sso-oidc/)
+
+## Konsep berkaitan
+
+- [Log masuk tunggal](/ms-MY/manual-pengguna/konsep/daftar-masuk-tunggal/)
+- [Rujukan konfigurasi SSO](/ms-MY/manual-pengguna/rujukan/sso/)

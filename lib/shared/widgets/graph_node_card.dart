@@ -26,6 +26,7 @@ class GraphNodeCard extends StatelessWidget {
     this.fill,
     this.border,
     this.hovered = false,
+    this.stacked = false,
   });
 
   /// Leading status glyph (icon or spinner), sized by the caller.
@@ -72,6 +73,11 @@ class GraphNodeCard extends StatelessWidget {
   /// Whether the pointer is over the card (hover wash on the quiet variant).
   final bool hovered;
 
+  /// Whether the node stands for a whole graph of its own (a pipeline's
+  /// sub-pipeline step): a second card edge shows under it, so it reads as
+  /// a stack without relying on color.
+  final bool stacked;
+
   /// Horizontal card padding on each side.
   static const double horizontalPadding = 12;
 
@@ -104,7 +110,7 @@ class GraphNodeCard extends StatelessWidget {
     final tokens = context.designSystem ?? DesignSystemTokens.light();
     final background =
         fill ?? (hovered ? tokens.bgSecondary : tokens.bgPrimary);
-    return AnimatedContainer(
+    final card = AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       padding: const EdgeInsets.symmetric(
         horizontal: horizontalPadding,
@@ -180,6 +186,34 @@ class GraphNodeCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+    if (!stacked) {
+      return card;
+    }
+    final edge = selected
+        ? tokens.borderBrand
+        : (border ?? tokens.borderSecondary);
+    return Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.passthrough,
+      children: [
+        // Paint only: the card keeps its own box, two edges hang below it.
+        for (final (inset, drop) in const [(10.0, 8.0), (5.0, 4.0)])
+          PositionedDirectional(
+            start: inset,
+            end: inset,
+            bottom: -drop,
+            height: 12,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: tokens.bgSecondary,
+                border: Border.all(color: edge),
+                borderRadius: AppRadii.brMd,
+              ),
+            ),
+          ),
+        card,
+      ],
     );
   }
 }

@@ -2,194 +2,80 @@
 title: Bekerja di Plan Studio
 description: Tinjau, edit, estimasikan, bandingkan, dan setujui rencana di editor Plan Studio serta jalankan playbook berparameter.
 slug: id-ID/panduan-pengguna/panduan-praktis/plan-studio
-sourceHash: 9df96d8f10ca86584f3979b84af5eee250719752
+sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
 ---
 
-Panduan ini menunjukkan cara bekerja dengan rencana di Plan Studio. Untuk apa
-itu orkestrasi dan dokumen rencana, lihat
-[Orkestrasi](/id-ID/panduan-pengguna/konsep/orkestrasi/) dan
-[Gunakan mode rencana](/id-ID/panduan-pengguna/panduan-praktis/mode-rencana/).
+Untuk mengetahui apa itu orkestrasi dan dokumen rencana, lihat [Orkestrasi](/id-ID/panduan-pengguna/konsep/orkestrasi/) dan [Gunakan mode rencana](/id-ID/panduan-pengguna/panduan-praktis/mode-rencana/).
 
 ## Buka rencana
 
-Rencana dimiliki oleh percakapan yang menghasilkannya, jadi dari sanalah Anda
-biasanya mengaksesnya: baris rencana di percakapan memiliki aksi **Buka** dan
-Plan Studio terbuka sebagai tab editor di samping percakapan.
+Rencana dimiliki oleh percakapan yang menghasilkannya: tekan **Terbuka** pada baris rencana di percakapan, dan Plan Studio akan terbuka sebagai tab editor di samping percakapan.
 
-:::note[Tidak ada entri "Rencana" di bilah sisi]
-Ini disengaja, bukan kelalaian. Hub di
-`/workspaces/<workspace-id>/plans` hanya berupa tautan mendalam yang dapat
-dirutekan, jadi jadikan markah jika Anda menginginkan daftar tetap.
-:::
+Untuk melihat setiap rencana, pilih **Rencana** di palet perintah (⌘K).
 
-Hub mencantumkan tiga bagian:
-
-- **Rencana aktif** — orkestrasi, yang diusulkan lebih dulu, beserta status,
-  jumlah langkah dan nomor revisinya.
-- **Dokumen rencana** — rencana yang diajukan satu agen dengan `submit_plan` di
-  [mode rencana](/id-ID/panduan-pengguna/panduan-praktis/mode-rencana/), selama masih diusulkan atau disetujui.
-- **Playbook** — templat rencana berparameter yang tersimpan.
-
-Klik sebuah kartu untuk membukanya di Plan Studio. Rutanya adalah
-`/workspaces/<workspace-id>/plans/<kind>/<plan-id>`, dengan `kind` berupa
-`orchestration` atau `document`, jadi Anda juga dapat menautkan satu rencana
-secara mendalam.
-
-Jika Anda membuka sebuah **orkestrasi**, Anda mendapatkan kanvas yang dapat
-diedit, linimasa versi dan bilah persetujuan. Jika Anda membuka **dokumen
-rencana**, graf yang sama ditampilkan sebagai hanya baca — dokumen rencana
-ditulis oleh agen; Anda meninjau, mengestimasi, dan menyetujui atau menolaknya,
-dan dokumen yang disetujui menampilkan status eksekusi per node secara langsung
-dari orkestrasi yang dihasilkan darinya.
+Sebuah **dokumen rencana** terbuka hanya-baca, dengan pertanyaan klarifikasi yang diajukan agen dan jawaban yang diterimanya di atas graf. Anda meninjau, memperkirakan, lalu menyetujui atau menolak dokumen itu, dan dokumen yang disetujui menampilkan status langsung setiap langkah.
 
 ## Edit DAG
 
-Edit dapat dilakukan pada sebuah **orkestrasi** selama statusnya `proposed`.
-Semua pengeditan di kanvas dilakukan lewat keyboard:
+Anda dapat mengedit **orkestrasi** selama masih diusulkan. Kanvasnya dikendalikan dengan keyboard:
 
-1. Klik kanvas, lalu pindahkan pilihan dengan **tombol panah**.
-2. Tekan **n** untuk menambahkan langkah. Langkah itu muncul terpilih sebagai
-   "Langkah baru"; ganti namanya di inspector di sebelah kanan.
-3. Tekan **e** pada langkah yang harus berjalan lebih dulu, lalu klik langkah
-   yang bergantung (atau pilih langkah itu dan tekan **Enter**) untuk
-   menyambungkan dependensi. Tekan **Esc** untuk membatalkan koneksi yang
-   tertunda.
-4. Tekan **x** untuk memotong dependensi terbaru dari langkah terpilih, atau
-   alihkan dependensi persis di editor dependensi pada inspector.
-5. Tekan **Delete** untuk menghapus langkah terpilih; referensi ke langkah itu
-   dihapus dari dependensi langkah-langkah yang tersisa.
+1. Tekan **n** untuk menambahkan langkah. Langkah itu muncul terpilih sebagai "Langkah baru"; ganti namanya di inspector di sebelah kanan.
+2. Tekan **e** pada langkah yang harus berjalan lebih dulu, lalu klik langkah yang bergantung (atau pilih langkah itu dan tekan **Enter**) untuk menyambungkan dependensi.
+3. Tekan **x** untuk memotong dependensi terbaru dari langkah terpilih, atau alihkan dependensi persis di editor dependensi pada inspector.
+4. Tekan **Delete** untuk menghapus langkah yang dipilih.
 
-Di inspector Anda juga dapat mengedit deskripsi, peran, dan skema output
-langkah. Edit tersimpan otomatis sebagai revisi baru setelah jeda singkat;
-kesalahan validasi (yang ditampilkan di bilah persetujuan) menghalangi
-penyimpanan sampai Anda memperbaikinya.
+Di inspector Anda juga dapat mengedit deskripsi, peran, dan skema output langkah. Edit tersimpan sebagai revisi baru setelah jeda singkat; kesalahan validasi, yang ditampilkan di bilah persetujuan, menghalangi penyimpanan sampai Anda memperbaikinya.
 
-Hanya langkah kerja yang dapat diedit. Node struktural — riset, diskusi dan
-sintesis — bersifat hanya baca, begitu pula langkah yang pekerjaannya sudah
-dijalankan (ditandai "sudah dijalankan", karena mengeditnya akan mencabangkan
-rencana).
+Langkah riset, diskusi, dan sintesis hanya-baca, begitu pula langkah apa pun yang pekerjaannya sudah berjalan.
 
-Penyimpanan bersifat konkuren optimistis terhadap revisi tempat Anda mulai.
-Jika orkestrator menyusun ulang rencana di bawah Anda, penyimpanan Anda ditolak
-dengan "The plan moved on" alih-alih digabungkan atau ditimpa secara diam-diam;
-baca ulang revisi saat ini dan ulangi pengeditan Anda. Penyusunan ulang yang
-diprakarsai agen sendiri dibatasi lajunya menjadi satu setiap dua menit,
-sehingga hal ini tetap jarang terjadi.
-
-:::note
-Kanvas tidak mendukung seret untuk mengubah posisi: tata letaknya dihitung
-dari struktur dependensi, jadi "memindahkan" langkah berarti mengubah ulang
-dependensinya.
-:::
+Jika orkestrator merevisi rencana saat Anda mengedit, penyimpanan Anda ditolak dengan pesan "Rencana sudah berubah". Buka kembali revisi terkini dan ulangi pengeditan Anda.
 
 ## Baca estimasi biaya, waktu, dan risiko
 
 Tekan **Estimasi** di bilah persetujuan.
 
-- Setiap langkah di kanvas mendapat lencana berisi rentang biaya dan ukuran
-  sampel di baliknya, atau "Belum ada riwayat" jika peran langkah tersebut
-  belum pernah berjalan. Pilih sebuah langkah untuk detail lengkapnya di
-  inspector: rentang biaya beserta ukuran sampel, rentang durasi dan radius
-  dampak (file dan simbol) yang diturunkan dari asal-usul langkah — atau
-  "tidak diketahui" jika langkah tersebut tidak membawa asal-usul.
-- Bilah persetujuan menampilkan total rencana: rentang biaya keseluruhan,
-  rentang durasi untuk jalur kritis (cabang paralel tumpang tindih, jadi ini
-  bukan penjumlahannya) dan batas anggaran jika rencana menetapkannya.
-- Jika hanya sebagian langkah yang memiliki riwayat, totalnya ditandai
-  **sebagian** dan hanya mencakup langkah yang dapat diestimasi. Jika ujung
-  atas estimasi melebihi batas anggaran, totalnya berubah merah dengan
-  peringatan melebihi anggaran.
+- Setiap langkah mendapat lencana berisi rentang biaya dan jumlah run sebelumnya yang menjadi dasarnya, atau "Belum ada riwayat" jika perannya belum pernah berjalan. Pilih langkah untuk melihat rentang durasi dan radius dampaknya (file dan simbol yang disentuhnya), atau "tidak diketahui" jika langkah itu tidak menyebutkan apa pun.
 
-Estimasi bersifat jujur atau tidak ada sama sekali: langkah yang perannya tidak
-memiliki riwayat eksekusi yang selesai melaporkan ukuran sampel nol tanpa
-rentang apa pun dan ditampilkan sebagai tidak diketahui, bukan ditaksir.
-Perlakukan "Belum ada riwayat" sebagai "tidak ada yang tahu", bukan "murah".
-
-Batas anggaran hanyalah perbandingan tampilan terhadap estimasi ini. Tidak ada
-yang menegakkannya setelah rencana berjalan — lihat
-[Kelola biaya](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/) untuk kontrol yang benar-benar menghentikan
-pengeluaran.
+Perlakukan "Belum ada riwayat" sebagai "tidak ada yang tahu", bukan "murah". Anggaran juga menahan run setelah sedang dieksekusi; lihat [Orkestrasi](/id-ID/panduan-pengguna/konsep/orkestrasi/#anggaran-menahan-run).
 
 ## Bandingkan revisi dengan proposal sebelumnya
 
-Setiap pengeditan dan setiap penyusunan ulang oleh orkestrator ditambahkan ke
-linimasa revisi yang hanya dapat ditambahi, yang ditampilkan di panel **Versi**
-di sebelah kiri rencana orkestrasi.
+Setiap pengeditan dan setiap revisi oleh orkestrator ditambahkan ke panel **Versi** di sebelah kiri rencana orkestrasi.
 
-1. Klik sebuah revisi untuk membandingkannya dengan proposal saat ini. Tanpa
-   pilihan, panel membandingkan revisi sebelumnya dengan revisi saat ini.
-2. Baca hasil diff di paruh bawah panel: langkah yang ditambahkan, dihapus,
-   atau diubah antara kedua revisi.
-3. Jika rencana masih `proposed`, klik ikon putar ulang pada sebuah revisi
-   untuk kembali ke revisi itu. Memutar ulang menyimpan proposal tersebut
-   sebagai revisi **baru** — tidak ada yang hilang.
-
-`propose_orchestration` dan editor sama-sama menolak perubahan setelah rencana
-tidak lagi `proposed`, sehingga eksekusi yang sedang berjalan tidak mengambil
-penyusunan ulang di tengah eksekusi.
+1. Klik sebuah revisi untuk membandingkannya dengan usulan saat ini.
+2. Jika rencana masih proposed, klik ikon putar ulang pada sebuah revisi untuk kembali ke revisi itu.
 
 ## Setujui, tolak, atau perluas rencana
 
-Dari aplikasi, rencana yang diusulkan adalah satu keputusan yang diambil secara
-utuh: **Setujui rencana** atau **Tolak** di bilah persetujuan. **Setujui
-rencana** selalu menyetujui setiap langkah — tidak ada cara untuk memilih
-sebagian lebih dulu. Persetujuan dihalangi selama proposal memiliki kesalahan
-validasi, yang ditampilkan di samping tombol.
-
-Menyetujui hanya dapat dilakukan operator. Tidak ada alat MCP untuk itu, jadi agen dapat mengusulkan dan merevisi rencana tetapi tidak pernah bisa menyetujuinya. Menyetujui rencana, menyimpan revisi, **Setujui yang dipilih** dan **Lanjutkan node** memerlukan akses tulis ke repositori space.
+**Setujui rencana** pada bilah persetujuan menyetujui setiap langkah; **Tolak** membuang rencana. Menyetujui, menyimpan revisi, **Setujui yang dipilih**, dan **Lanjutkan node** memerlukan akses tulis ke repositori space.
 
 Setelah orkestrasi dieksekusi, bilah tersebut berubah:
 
 - Jika sebuah langkah berhenti untuk bertanya di tengah eksekusi, pilih langkah
   itu dan tekan **Lanjutkan node** untuk melanjutkannya.
-- Tekan **Setujui yang dipilih** untuk memperluas persetujuan _sebagian_ ke
-  langkah terpilih beserta semua yang menjadi dependensi transitifnya (sebuah
-  langkah tidak pernah bisa disetujui tanpa dependensinya). Kontrol ini ada di
-  bilah eksekusi untuk setiap orkestrasi; kontrol ini tidak melakukan apa pun
-  jika rencana disetujui secara utuh.
-- Tekan **Batalkan eksekusi** untuk menghentikan seluruh orkestrasi. Siapa pun yang punya akses ke space dapat melakukannya.
+- Tekan **Batalkan eksekusi** untuk menghentikan seluruh orkestrasi.
 
-**Lanjutkan node** dan **Setujui yang dipilih** menjadi milik orang yang diwakili run (admin ruang kerja jika run tidak mewakili siapa pun).
+**Lanjutkan node** dan **Setujui yang dipilih** menjadi milik orang yang diwakili run (admin ruang kerja jika run tidak mewakili siapa pun). Dokumen rencana yang sedang dieksekusi hanya menawarkan **Batalkan eksekusi**.
 
-Langkah di luar kumpulan yang disetujui sebagian ditampilkan sebagai ditunda
-dan tidak berjalan sampai Anda memperluas kumpulan tersebut.
-
-:::note[Persetujuan sebagian tidak dapat berasal dari aplikasi]
-Persetujuan sebagian hanya ada ketika sesuatu memanggil `orchestration.approve`
-melalui RPC dengan daftar `approved_node_keys` yang eksplisit. **Setujui
-rencana** di aplikasi selalu menyetujui setiap langkah. Dokumen rencana selalu
-disetujui secara utuh, jadi dokumen yang sedang dieksekusi hanya menawarkan
-**Batalkan eksekusi**.
-:::
+Di ponsel, **Rencana** mencantumkan dokumen rencana ruang kerja. Di sana Anda dapat menyetujui seluruh rencana atau hanya langkah yang Anda pilih (**Setujui yang dipilih dan jalankan**), dan menyetujui lebih banyak langkah nanti (**Setujui langkah tambahan**).
 
 ## Jalankan playbook dengan parameter
 
-Playbook adalah templat rencana tersimpan dengan placeholder `{{param}}`
-bertipe di tujuan, judul langkah, deskripsi dan promptnya. Substitusinya
-literal — tidak ada bahasa ekspresi; jika Anda memerlukan logika, gunakan
-[pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/) sebagai gantinya.
+Playbook adalah templat rencana tersimpan dengan placeholder `{{param}}` di tujuan, judul langkah, deskripsi, dan prompt-nya.
 
-1. Di bagian **Playbook** pada hub, tekan **Jalankan** pada playbook tersebut
-   (atau buka palet ⌘K dan pilih playbook di sana).
-2. Isi parameternya. Parameter enumerasi ditampilkan sebagai dropdown;
-   parameter repo dan agen menerima referensi repo atau agen; parameter
-   opsional kembali ke nilai default-nya.
-3. Pilih **tiket jangkar** yang menjadi dasar pengusulan rencana, lalu
-   konfirmasi.
+1. Di bagian **Playbook** pada hub, tekan **Jalankan** pada playbook tersebut (atau pilih playbook di palet ⌘K).
+2. Isi parameternya.
+3. Pilih **Tiket jangkar** yang menjadi dasar pengusulan rencana, lalu tekan **Usulkan rencana**.
 
-Menjalankan playbook hanya **mengusulkan** rencana — orkestrasi yang
-diinstansiasi terbuka di Plan Studio sebagai `proposed` dan tidak ada yang
-dieksekusi sampai Anda menyetujuinya di sana. Untuk menghapus playbook, tekan
-ikon sampah pada kartunya.
+Menjalankan playbook hanya **mengusulkan** rencana: rencana itu terbuka di Plan Studio sebagai proposed dan tidak ada yang berjalan sampai Anda menyetujuinya.
 
-Agen membuat dan menjalankan playbook dengan alat MCP `create_playbook` dan
-`run_playbook`; lihat [referensi alat MCP](/id-ID/panduan-pengguna/referensi/alat-mcp/).
+Agen membuat dan menjalankan playbook dengan alat `create_playbook` dan `run_playbook`; lihat [referensi alat MCP](/id-ID/panduan-pengguna/referensi/alat-mcp/).
 
 ## Panduan terkait
 
 - [Gunakan mode rencana](/id-ID/panduan-pengguna/panduan-praktis/mode-rencana/): bagaimana agen menghasilkan dokumen rencana dengan `submit_plan`
 - [Jalankan orkestrasi](/id-ID/panduan-pengguna/panduan-praktis/jalankan-orkestrasi/): siklus hidup sekali-setujui dari sisi percakapan
-- [Buat templat pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/): saat Anda memerlukan logika yang tidak dapat diungkapkan playbook
+- [Buat pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/): saat Anda memerlukan logika yang tidak dapat diungkapkan playbook
 - [Pantau eksekusi pipeline](/id-ID/panduan-pengguna/panduan-praktis/pantau-pipeline/): tampilan mesin dari rencana yang disetujui
 
 ## Konsep terkait

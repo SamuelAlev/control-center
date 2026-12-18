@@ -2,73 +2,34 @@
 title: Gespreksgeschiedenis
 description: Hoe een run zijn context bewaart, vouwt, vertakt en hervat — compressiestrategieën, de sessieboom en wat "hervatten" echt betekent.
 slug: nl-NL/handleiding/concepten/gespreksgeschiedenis
-sourceHash: 0286acc57acbef978c7556ea86c700cae29d966e
+sourceHash: cbb235899621cc9934cc053d33621d21cb0338c8
 ---
 
-Een lang gesprek loopt tegen een harde grens aan: het contextvenster van het model. Alles op deze pagina bestaat vanwege die grens, en het interessante deel is wat er wordt weggegooid, wat er wordt bewaard en wat er kan worden teruggehaald.
+Een lang gesprek loopt tegen een harde muur aan: het contextvenster van het model.
 
-## Vier manieren om context terug te winnen
-
-Het zijn niet zozeer alternatieven als wel een ladder, goedkoopste eerst.
+## Manieren om context terug te winnen
 
 | Mechanisme      | Kosten           | Bewaart                                | Verliest                             |
 | -------------- | -------------- | ------------------------------------ | --------------------------------- |
 | **Weglating**    | Niets        | Elk woord van het verhaal          | Rustige oudere toolresultaten     |
 | **Afbeeldingen afstoten** | Niets        | De tekst eromheen                 | Oude schermafbeeldingen                   |
-| **Momentopnames**  | Niets        | Elk woord, als pixels                | Leesbaarheid voor een model zonder visie  |
 | **Samenvatting**    | Eén modelaanroep | Een verhaal                          | De details die hij niet koos       |
 
-Weglating en afstoten draaien eerst omdat ze gratis zijn en verliesvrij op de manier die ertoe doet: ze gooien bulk weg die toch niemand opnieuw zou lezen.
+Een samenvatting is de enige die **een modelaanroep kost** en de enige die **voor jou bepaalt** wat ertoe deed. Compactie loopt op een drempel vooruit op de muur, nadat de provider een verzoek als te groot weigert, wanneer je `/compact` typt en wanneer de agent zijn eigen tool `compact` met een focus aanroept. Elk bericht dat je schreef, overleeft een compactie woordelijk, en daarna krijgt de agent een kort blok met wat nog loopt: zijn doel, wekkers, open vragen en achtergrondcommando's.
 
-### Waarom samenvatten het laatste redmiddel is
-
-Een samenvatting is de enige van de vier die **een modelaanroep kost** en de enige die **voor jou bepaalt** wat belangrijk was. Beide zijn echte kosten. De aanroep is de interessantste, vanwege het moment waarop hij plaatsvindt.
-
-Compressie draait meestal *vóór* de grens, op basis van een drempelwaarde. Maar het draait ook **reactief**, nadat de aanbieder zelf een verzoek als te groot afwijst — de heuristische schatting had minder geteld dan wat de aanbieder werkelijk had gemeten. In die situatie moet een compactor die samenvat een verzoek doen om de context te verkleinen, en het verzoek dat hij doet is juist het verzoek dat zojuist is overgelopen.
-
-### Momentopnames
-
-Compressie met momentopnames rendert weggegooide geschiedenis op dichte pagina's vol pixelglyphs en geeft ze terug als afbeeldingen.
-
-Het uitgangspunt is een eigenaardigheid in de facturatie: een visiemodel rekent voor een afbeelding een vast tarief of een tarief evenredig met de oppervlakte, dat niets te maken heeft met het aantal tekens erin. Twaalfduizend tekens weggegooid gesprek kosten twaalfduizend tekens aan teksttokens. Dezelfde tekens op één pagina gerenderd kosten één afbeelding.
-
-Wat het de moeite waard maakt in plaats van alleen maar slim, is dat het **geen modelaanroep, geen sleutel en geen netwerk** nodig heeft. Het is de enige strategie die altijd beschikbaar is tijdens het herstel van een overloop.
-
-De vorm van de reconstructie is een letterlijke kop, een als afbeelding weergegeven midden en een letterlijke staart. De kop is de taak en de beperkingen waarnaar alles stroomafwaarts terugverwijst; de staart is waar het werk zich nu bevindt. Het midden wordt het minst herlezen en kost het meest.
-
-:::note[Het degradeert eerlijk]
-Een model zonder visie kan geen pagina's vol pixels lezen, en tekst renderen waar niets naar kan kijken is geen verslechterde compressie — het is een verwijderd gesprek. De capaciteit van de lezer beslist dus, en een model zonder visie krijgt altijd de samenvatting.
-:::
-
-:::caution[De paginavorm is geprijsd voor de API, niet voor de gewichten]
-Gemini rekent een vast tarief per afbeelding, dus elk extra teken op de pagina is gratis en zijn pagina's zijn het breedst. OpenAI en Anthropic rekenen per oppervlakte, dus een grotere pagina levert niets op. Sommige processors schalen omlaag voorbij een drempel, waardoor glyphs van 5 pixels geruisloos worden vernietigd, dus hun pagina's blijven eronder. Een Claude die via een gateway wordt bediend, wordt door de gateway gefactureerd, dus de vorm volgt het model-id zoals de route het noemt.
-:::
-
-Momentopnames worden bij elke doorgang opnieuw gerenderd uit **bewaarde brontekst**, nooit uit de pixels van de vorige doorgang. Het opnieuw afbeelden van een afbeelding tast de glyphs aan met één generatie per compressie, totdat niets ze nog kan lezen.
+Op de ingebouwde harness zijn twee andere strategieën per repository of agent optioneel, in `.agents/harness.json` (zie de [referentie voor agentconfiguratie](/nl-NL/handleiding/referentie/agentconfiguratie/#harnessinstellingen)): **maskering**, die verouderde toolresultaten vervangt door een handvat dat de agent kan teruglezen, en **snapshots**, die weggegooide geschiedenis op afbeeldingen weergeeft zodat een visiemodel die kan lezen in plaats van ze samen te vatten. Een model zonder visie krijgt altijd de samenvatting. Claude Code compacteert zijn eigen sessies; stel dit in onder **Compactie** op de pagina in **Instellingen → Server → Modelaanbieders**.
 
 ## Waarvan een run werkelijk wordt hervat
 
-Historisch begon elke harness-run met een lege geschiedenis en bouwde de continuïteit opnieuw op vanuit een `<context>`-blok in de prompt — een *samenvatting* van het gesprek in plaats van het gesprek zelf. Daaruit volgden drie dingen:
+Een run op de ingebouwde harness hervat vanuit zijn opgeslagen transcript, niet vanuit een herhaling: het model ziet zijn eigen eerdere redenering en de daadwerkelijke bytes die zijn tools teruggaven.
 
-- **Hervatten was opnieuw vertellen.** Het model zag nooit zijn eigen eerdere redeneringen of de werkelijke bytes die zijn tools teruggaven, alleen een beschrijving ervan.
-- **Rewind stierf met het proces.** Een `checkpoint` is een index in de live berichtenlijst, dus een herstart verloor elk label dat het model had gezet.
-- **Opnieuw proberen kon "niets om opnieuw te proberen" niet onderscheiden van "niets geladen".** Na een herstart is de mislukte beurt hoe dan ook verdwenen uit de actieve toestand.
-
-Alle drie worden opgelost door het transcript te bewaren. Het wordt bij elke **beurtgrens** opgeslagen en nooit midden in een beurt: een geschiedenis die tussen een toolaanroep en het resultaat wordt vastgelegd, is er een die geen enkele aanbieder accepteert, dus een crash op dat moment herstelt de beurt *ervoor* in plaats van een halve beurt die niet kan worden afgespeeld.
-
-Een hervatte run wordt getrimd tot zijn nieuwste berichten, met de knip op een grens die geen verweesd toolresultaat is — een resultaat waarvan de aanroep is weggeknipt, is een verzoek dat aanbieders zonder meer afwijzen, en een transcript dat niet kan worden verzonden is erger dan een kort transcript.
-
-:::note[Waar het staat]
-Eén JSON-bestand per gesprek-en-agent, in de eigen map van de werkruimte, naast de database. Twee agenten in één gesprek houden er twee geschiedenissen op na: ze zagen verschillende toolresultaten en kregen verschillende systeemprompts, dus samenvoegen zou elk de redeneringen van de ander als de zijne geven.
-:::
+Twee agents in één gesprek houden twee geschiedenissen bij: ze zagen verschillende toolresultaten en kregen verschillende systeemprompts, dus ze samenvoegen zou elk de redeneringen van de ander als de eigen geven.
 
 ## De sessieboom
 
-Elk bericht legt vast waarop het voortbouwt, en elk gesprek noemt zijn huidige **takpunt**. Die ene beslissing is de hele functie.
+Elk bericht legt vast op welk bericht het voortbouwt, en elk gesprek noemt zijn huidige **kop van de tak**.
 
-**Vertakken schrijft niets.** Het verplaatst de wijzer. Het pad dat je verliet staat er nog, dus terugschakelen is weer een verplaatsing van de wijzer in plaats van een herstel — en een prompt aanpassen om die opnieuw uit te voeren kost je niet langer het antwoord waarmee je vergeleek.
-
-Zonder dat moet elke vorm van teruggaan berichten verbergen of verwijderen, en verbergen is een leugen waar de volgende lezer niet doorheen prikt.
+**Vertakken schrijft niets.** Het verplaatst de wijzer. Het pad dat je verliet is er nog, dus terugschakelen is weer een verplaatsing van de wijzer in plaats van een herstel.
 
 ### Tak versus aftakking
 
@@ -78,11 +39,9 @@ Zonder dat moet elke vorm van teruggaan berichten verbergen of verwijderen, en v
 | Waar het heen gaat  | Hetzelfde gesprek   | Een nieuw gesprek          |
 | Kosten           | Niets             | Eén kopie van de tak      |
 
-Een aftakking kopieert met **nieuwe id's** in plaats van rijen te delen. Twee gesprekken die rijen delen, zouden elkaars latere berichten tonen, en dat is het enige dat een aftakking niet mag doen.
-
 ### Rewind lift mee op dezelfde wijzer
 
-Het paar `checkpoint` / `rewind` binnen een run markeert een schone beurtgrens en keert na een verkenning daarheen terug, met behoud van een digest. Omdat checkpoints samen met het transcript worden bewaard, komt een label dat het model vóór een herstart zette nog steeds terecht waar het was gezet. Een checkpoint waarvan het doel het trimmen niet heeft overleefd, wordt **verwijderd**, niet geklemd — terugspoelen "naar het label" en ergens anders uitkomen is precies de fout die een label moet voorkomen.
+Het paar `checkpoint` / `rewind` binnen een run markeert een schone beurtgrens en keert er na een verkenning naar terug, en houdt een samenvatting bij.
 
 ## Gerelateerd
 

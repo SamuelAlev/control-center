@@ -2,10 +2,8 @@
 title: Diagnostica un agente
 description: Esamina il registro delle esecuzioni, la sonda degli adapter, lo stato del server e la diagnostica dell'host quando un agente smette di produrre esecuzioni.
 slug: it-IT/manuale/guide/diagnostica-agente
-sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
+sourceHash: 44fd765dfcbeaf3e331aea8975346f28d9c3da6a
 ---
-
-Questa guida mostra come scoprire perché un agente non produce esecuzioni.
 
 Procedi dall'alto verso il basso: prima le esecuzioni dell'agente stesso, poi il suo backend, poi il server, poi l'host.
 
@@ -13,68 +11,45 @@ Procedi dall'alto verso il basso: prima le esecuzioni dell'agente stesso, poi il
 
 **Impostazioni → Spazio di lavoro → Agenti** → seleziona l'agente → **Log**.
 
-Ogni esecuzione mostra un badge di stato, una durata («Running…» mentre è in corso), gli orari di avvio e di completamento, il PID e l'adapter usato. **Visualizza** apre il flusso di eventi grezzo di quell'esecuzione. **Ferma** termina un processo in esecuzione e contrassegna l'esecuzione come «Killed by user»; **Termina in esecuzione** nell'intestazione fa lo stesso per ogni esecuzione in corso di quell'agente in questo spazio di lavoro. Puoi vedere e fermare solo le esecuzioni attive degli agenti negli spazi di lavoro a cui appartieni; il proprietario del server le vede e le ferma tutte.
+**Visualizza** apre il flusso di eventi grezzo dell'esecuzione. **Ferma** interrompe un'esecuzione in corso e **Termina in esecuzione** interrompe ogni esecuzione attiva di quell'agente in questo spazio di lavoro.
 
 Leggilo così:
 
-- **Nessuna esecuzione** — l'invio non è mai avvenuto. Le menzioni nel compositore sono `@` più caratteri di parola (lettere, cifre, underscore). La risoluzione è una corrispondenza esatta o per prefisso sul nome dell'agente, quindi `@code-reviewer` viene analizzato come `code` e può comunque risvegliare un agente chiamato `code-reviewer`. Un nome con uno spazio non può essere menzionato come un unico token. Poi passa al punto 2.
-- **Un'esecuzione terminata subito con errore** — apri **Visualizza**. Un fallimento nell'avvio del backend compare qui come errore di processo. «Questo server non ha una sandbox, quindi solo il suo proprietario può eseguire agenti qui.» significa che la macchina del server non ha un sandbox del sistema operativo e tu non ne sei il proprietario; vedi [Configura le policy del sandbox](/it-IT/manuale/guide/policy-sandbox/#la-mia-esecuzione-dellagente-è-stata-rifiutata-con-questo-server-non-ha-una-sandbox).
-- **Un'esecuzione bloccata su «Running…»** — fermala, poi controlla il **Timeout di silenzio (minuti)** dell'agente nella sua scheda **Impostazioni**. Un timeout non impostato usa il valore predefinito della modalità.
-- **Un'esecuzione completata senza output utile** — lo stato nel registro delle esecuzioni resta `completed` per un'esecuzione terminata senza il risultato dichiarato; il segnale affidabile è il testo di riepilogo, non il badge.
-
-La scheda Log non mostra alcun costo. Per la spesa, usa la tabella per agente in **Osservabilità → Panoramica**.
+- **Nessuna esecuzione.** Il messaggio non ha mai raggiunto l'agente. Controlla che il tuo messaggio lo abbia menzionato con `@` e il suo nome, poi passa al passo 2.
+- **Un'esecuzione terminata subito con errore.** Apri **Visualizza**. Un fallimento nell'avvio del backend compare qui come errore di processo. «Questo server non ha una sandbox, quindi solo il suo proprietario può eseguire agenti qui.» significa che la macchina del server non ha un sandbox del sistema operativo e tu non ne sei il proprietario; vedi [Configura le policy del sandbox](/it-IT/manuale/guide/policy-sandbox/#la-mia-esecuzione-dellagente-è-stata-rifiutata-con-questo-server-non-ha-una-sandbox).
+- **Un'esecuzione bloccata su running.** Fermala, poi controlla il **Timeout di silenzio (minuti)** dell'agente sotto **Avanzate** nella sua scheda **Impostazioni**.
+- **Un'esecuzione completata senza output utile.** Lo stato dice solo che l'esecuzione è terminata; leggi il suo riepilogo per capire se ha svolto il lavoro.
 
 ## 2. Controlla il backend dell'agente
 
-**Impostazioni → Server → Fornitori di modelli** (`/settings/server/providers`).
+**Impostazioni → Server → Fornitori di modelli**.
 
-L'elenco **Runner rilevati** mostra ogni adapter con l'esito della sonda — una versione installata, «Verifica…» o «Non trovato» — più il percorso risolto e i chip delle capacità per una CLI trovata. Clicca **Aggiorna** nell'intestazione della pagina per rieseguire la sonda.
-
-La sonda viene eseguita sulla macchina che ospita `cc_server`, non su quella che stai guardando. Se sei sul client web o su un dispositivo associato, «Non trovato» significa che la CLI manca sull'host del server.
+L'elenco **Runner rilevati** mostra il risultato della verifica di ogni adattatore (una versione installata, **Verifica…** o **Non trovato**) e il suo percorso. Clicca **Aggiorna** per verificare di nuovo. La verifica viene eseguita sulla macchina che ospita il server, non su quella che stai guardando: «Non trovato» nel client web o su un dispositivo associato significa che la CLI manca sull'host del server.
 
 Due cose da verificare:
 
-- **Che l'agente abbia un adapter impostato.** Un agente con adapter vuoto viene inviato a **Control Center (built-in)** e il registro delle esecuzioni annota `cc-harness`, così la trascrizione indica cosa è stato eseguito. Se manca anche il modello, chiede ad Anthropic il suo predefinito — cosa che fallisce con `No credential for provider "anthropic"` a meno che tu non abbia collegato un account Anthropic. Gli specialisti predefiniti vengono forniti senza adapter.
-- **Che l'adapter integrato abbia un modello.** Il suo elenco di modelli arriva in tempo reale dai fornitori collegati più in basso nella stessa pagina, quindi un fornitore senza credenziale memorizzata contribuisce con zero modelli.
+- **L'agente ha un adattatore.** Un agente senza adattatore viene eseguito su **Control Center (built-in)**. Se manca anche il modello, chiede ad Anthropic il suo predefinito, che fallisce con `No credential for provider "anthropic"` a meno che tu non abbia collegato un account Anthropic.
+- **L'adapter integrato ha un modello.** Il suo elenco di modelli arriva dai fornitori collegati più in basso nella stessa pagina, quindi un fornitore senza credenziali non aggiunge modelli.
 
-Il catalogo degli adapter è fisso — non c'è modo di registrare un nuovo adapter. Ciò che puoi modificare per adapter qui sono i suoi argomenti di avvio e le variabili d'ambiente. Nota che una sovrascrittura dell'ambiente per adapter prevale silenziosamente su un account del fornitore collegato quando vengono risolte le credenziali.
+I campi **Argomenti aggiuntivi** e **Variabili d'ambiente** che puoi impostare per adattatore in questa pagina restano sul tuo dispositivo e non raggiungono le esecuzioni.
 
 ## 3. Controlla il server
 
-**Impostazioni → Server → Connessione e stato** (`/settings/server/connection`) mostra a quale server sta parlando questo client e cosa riporta.
+**Impostazioni → Server → Connessione e stato** mostra a quale server sta parlando questo client e cosa riporta.
 
-Per un server headless, `GET /healthz` fornisce le stesse informazioni senza un client. Non richiede autenticazione ed è aperto al CORS per scelta progettuale:
+Per un server headless, `GET /healthz` fornisce le stesse informazioni senza un client, senza effettuare l'accesso:
 
 ```
 curl http://localhost:9030/healthz
 ```
 
-Restituisce lo stato del server, l'uptime in secondi, il numero di connessioni attive, la porta associata, la versione della build e lo SHA di git, la versione dello schema dello spazio di lavoro, la versione del catalogo RPC, id, nome e impronta dell'identità del server, se il binding non è sicuro e un blocco `codeGraph` con i conteggi `watching` / `indexing` / `pending`. Quando una cache ha visto traffico include anche un blocco `caches`; un server demo aggiunge `demo: true`.
-
-Due cose da sapere quando una modifica «funziona nei test ma non nell'app»:
-
-- Il desktop avvia un binario `cc_server` **precompilato** preferendolo al codice sorgente. Una nuova operazione RPC o uno strumento MCP non compare finché il binario non viene ricompilato, e l'avvio registra un avviso quando lo SHA di git del processo figlio differisce da quello dell'app.
-- Il desktop termina un server avviato che non ha stampato il proprio banner di pronto entro 20 secondi e passa a una schermata di errore.
-
 ## 4. Controlla l'host
 
-**Impostazioni → Server → Manutenzione** si apre su **Diagnostica e privacy** (`/settings/server/maintenance?section=diagnostics`), la parte a livello di host della pagina. Contiene:
+**Impostazioni → Server → Manutenzione** si apre su **Diagnostica e privacy**:
 
-- **Sandbox** — l'interruttore principale, il backend rilevato e un suggerimento di installazione. Solo il backend rilevato proviene dal server; vedi l'avvertenza sotto.
-- **Ricerca semantica** — il ciclo di vita del modello di embedding sul dispositivo: installato, in download con una percentuale, non installato o con errore di installazione. Finché non è installato, la memoria e la ricerca nel codice restano solo per parole chiave.
-- **Comportamento del sistema** — mantiene il computer attivo mentre gli agenti vengono eseguiti.
-- **Livello di registro** — alzalo prima di riprodurre un errore.
-- **Privacy** — se il contenuto grezzo dei diff può essere inoltrato al modello dell'agente e se vengono inviati i report di arresto anomalo.
-
-**Ripristina predefiniti del dispositivo**, accanto al titolo, ripristina ciò che questo dispositivo memorizza per questa parte della pagina: sandbox attivo con il backend scelto automaticamente, mantenimento della sveglia attivo, registrazione dei log disattivata. Lascia invariati i due interruttori della privacy come li hai impostati, ed è disattivato finché nulla differisce dai predefiniti.
-
-:::caution[Questa sezione descrive l'host, ma i suoi controlli sono lato client]
-Rilevamento e applicazione concordano: dove il rilevatore segnala un backend nativo, le esecuzioni degli agenti su quell'host sono davvero avvolte in esso. Ma il rilevatore è l'unica cosa attiva in questa sezione. L'interruttore principale e il selettore del backend sono preferenze memorizzate sul tuo dispositivo e il server non ne legge nessuna — l'interruttore proprio del server è `--sandbox` (`on` per impostazione predefinita, `off` per rinunciarvi).
-
-Quindi un avviso qui vale la pena di essere gestito. Su un host senza backend è il motivo per cui qualcuno diverso dal proprietario del server non può eseguire affatto agenti. Per confermare in quale stato si trova il server, leggi il suo registro di avvio: stampa `agent sandbox ON` con la nota sul backend, `no OS-native agent sandbox on this host` con un suggerimento di installazione, oppure `agent sandbox DISABLED by --sandbox off`, e la sua riga di esposizione riporta `sandbox=native`, `sandbox=unavailable` o `sandbox=off`. `GET /healthz` non contiene alcun campo del sandbox.
-
-Dove non esiste un backend (sempre su Windows, su Linux o WSL2 senza `bwrap` e `socat`), partono solo le esecuzioni di cui è responsabile il proprietario del server, e quelle di tutti gli altri vengono rifiutate. Le esecuzioni che partono lì, e ogni esecuzione con `--sandbox off`, **non** sono isolate, e a limitarle sono il checkout della conversazione stessa, il suo token del forge di sola lettura e il gateway dei push, i guardrail delle azioni, la sanificazione dell'ambiente e la superficie di strumenti consentita dalla sua modalità.
-:::
+- **Sandbox**: se questo host ha una sandbox del sistema operativo e quale backend. Per verificare cosa applica il server stesso, vedi [Verifica se le esecuzioni dei tuoi agenti sono in sandbox](/it-IT/manuale/guide/policy-sandbox/#verifica-se-le-esecuzioni-dei-tuoi-agenti-sono-isolate-nel-sandbox).
+- **Ricerca semantica**: se il modello di embedding sul dispositivo è installato. Finché non lo è, la memoria e la ricerca nel codice restano solo per parole chiave.
+- **Livello di registro**: alzalo prima di riprodurre un errore.
 
 ## Errori comuni
 
@@ -86,23 +61,19 @@ Installa la CLI **sull'host del server**, poi clicca **Aggiorna** nella pagina F
 
 Leggi cosa hanno stampato git o l'agente. `Control Center policy: …` significa che una regola delle azioni l'ha negato o che un'approvazione è rimasta senza risposta: controlla **Eseguire il push a un remoto** e **Aprire una pull request** in **Impostazioni → Spazio di lavoro → Autorizzazioni degli agenti**. Se git dice che Control Center non ha alcuna credenziale GitHub in grado di eseguire il push, installa la GitHub App su quel repo o collega GitHub.
 
-### La ricerca semantica non restituisce nulla di utile
-
-Controlla **Impostazioni → Server → Manutenzione → Ricerca semantica**. Finché il modello di embedding non è installato, la ricerca è solo per parole chiave. Le righe scritte prima dell'installazione del modello non vengono mai riempite a posteriori, quindi restano solo per parole chiave anche dopo.
-
 ### Il server non si avvia affatto
 
-Le librerie native sono necessarie e non esiste una modalità degradata. Una dylib mancante, o un runner della modalità codice mancante (`bin/codemode/cc_codemode`), fa sì che `cc_server` rifiuti di avviarsi e indichi il colpevole nell'errore. Prepara le librerie native con `scripts/natives/build_natives.sh` e ricompila il binario del server con `scripts/build_server.sh`.
+Una libreria nativa o un runner della modalità codice mancante fa sì che il server rifiuti di avviarsi e indichi il file mancante. Non esiste una modalità degradata: reinstalla, oppure, per una build da sorgente, prepara le librerie native con `scripts/natives/build_natives.sh` e ricompila con `scripts/build_server.sh`.
 
 ### Uno script non è riuscito, oppure la modalità codice non viene offerta
 
-Per vedere cosa ha fatto uno script della [modalità codice](/it-IT/manuale/concetti/modalita-codice/), apri la registrazione dello script da **Apri registrazione** sulla sua riga nella conversazione, oppure da **Osservabilità → Esecuzioni di codice**. La registrazione indica in parole semplici come è terminato lo script (ha esaurito il tempo, ha esaurito il tempo di processore, ha raggiunto il limite di memoria, ha generato un errore) ed elenca ogni chiamata a strumento effettuata, con l'indicazione se i guardrail l'hanno consentita, una persona l'ha approvata o è stata negata.
+Per vedere cosa ha fatto uno script della [modalità codice](/it-IT/manuale/concetti/modalita-codice/), apri la sua registrazione da **Apri registrazione** sulla sua riga nella conversazione, oppure da **Esecuzioni di codice** nella pagina **Osservabilità**.
 
-Se l'agente non ha affatto lo strumento `repl`, apri **Impostazioni → Spazio di lavoro → Modalità codice**. Sotto **Stato**, **Su questo server** indica **Disponibile** o **Non disponibile**; **Non disponibile** significa che il server non riesce a isolare il runner degli script sul suo host, e la pagina riporta il motivo. La riga di log di avvio del server contiene la stessa informazione (`code_mode=…`). Un'esecuzione senza spazio di lavoro, quella per cui non si possono leggere i limiti dello spazio di lavoro o quella il cui log non si può scrivere, non riceve neppure `repl` e chiama direttamente i suoi strumenti.
+Se l'agente non ha affatto lo strumento `repl`, apri **Impostazioni → Spazio di lavoro → Modalità codice**. **Non disponibile** lì significa che il server non può eseguire script sul proprio host, e la pagina riporta il motivo. La riga di log di avvio del server contiene la stessa informazione (`code_mode=…`).
 
 ### Un'azione viene negata silenziosamente
 
-Una decisione di guardrail `prompt` senza alcun approvatore collegato viene negata, per scelta progettuale. Controlla le regole dello spazio di lavoro in **Impostazioni → Spazio di lavoro → Autorizzazioni degli agenti**.
+Una richiesta di approvazione a cui nessuno risponde viene considerata negata quando scade l'attesa. Controlla le regole dello spazio di lavoro in **Impostazioni → Spazio di lavoro → Autorizzazioni degli agenti**.
 
 ## Guide correlate
 

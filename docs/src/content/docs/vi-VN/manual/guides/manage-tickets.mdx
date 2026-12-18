@@ -2,10 +2,10 @@
 title: Tạo và quản lý phiếu
 description: Tạo phiếu, đưa phiếu qua vòng đời của nó, gắn nhãn và liên kết phiếu, đồng thời ghi lại ai sở hữu việc gì.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-phieu
-sourceHash: d6776f22cd569564bfb54efe3b06738519ea2f36
+sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
 ---
 
-Hướng dẫn này chỉ cho bạn cách tạo và quản lý phiếu.
+Phiếu được tạo trong nhà cung cấp quản lý phiếu của không gian làm việc: **Cục bộ** theo mặc định, hoặc Linear (xem [Thiết lập tích hợp Linear](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-linear/)).
 
 ## Tạo một phiếu
 
@@ -16,9 +16,7 @@ Hướng dẫn này chỉ cho bạn cách tạo và quản lý phiếu.
 3. Điền vào:
    - **Tiêu đề** — tóm tắt ngắn. Đây là trường bắt buộc duy nhất.
    - **Mô tả** — markdown, có thanh công cụ định dạng.
-   - **Trạng thái** — **Mở** (mặc định) hoặc **Backlog**. Các trạng thái đã bắt
-     đầu và trạng thái kết thúc chỉ đạt được qua vòng đời, chứ không phải khi
-     tạo.
+   - **Trạng thái** — **Cần làm** (mặc định) hoặc **Backlog**.
    - **Độ ưu tiên** — không, khẩn cấp, cao, trung bình hoặc thấp.
    - **Người được gán** — chính bạn hoặc bất kỳ agent nào trong không gian làm
      việc.
@@ -26,107 +24,40 @@ Hướng dẫn này chỉ cho bạn cách tạo và quản lý phiếu.
 4. Nhấn **Tạo**, hoặc bật **Tạo thêm** trước để giữ hộp thoại mở cho việc nhập
    nhanh liên tục.
 
-Hộp thoại không có hộp chọn nhà cung cấp. Phiếu được tạo theo nhà cung cấp
-phiếu đang hoạt động của không gian làm việc.
-
 ### Từ một agent
 
 Hãy nhờ một agent trong space:
 
 > Tạo một phiếu để sửa lỗi hết thời gian chờ đăng nhập trên các kết nối chậm.
 
-Nó gọi công cụ MCP `create_ticket`. Trên công cụ đó, độ ưu tiên là một **số
-nguyên**, không phải tên:
-
-```
-create_ticket(
-  workspace_id: "...",
-  title: "Fix login timeout on slow connections",
-  description: "...",
-  priority: 2
-)
-```
-
-| Giá trị | Độ ưu tiên |
-| ------- | ---------- |
-| `0`     | Không      |
-| `1`     | Khẩn cấp   |
-| `2`     | Cao        |
-| `3`     | Trung bình |
-| `4`     | Thấp       |
-
-Chỉ `workspace_id` và `title` là bắt buộc; `description`, `priority`, `assignee`
-(id của agent) và `team_id` là tùy chọn. Công cụ này được xếp vào loại ghi đồng
-bộ nhà cung cấp và sẽ hỏi ý kiến phê duyệt của bạn trước khi chạy.
+Thao tác này gọi công cụ `create_ticket`, công cụ này sẽ hỏi bạn phê duyệt trước khi chạy.
 
 ## Cập nhật trạng thái phiếu
 
-Phiếu tuân theo vòng đời này:
+Thay đổi nó từ hàng **Trạng thái** trong thanh thuộc tính của phiếu, menu con **Trạng thái** trong menu chuột phải của phiếu, hoặc chip **Trạng thái** trên thanh nổi sau khi bạn chọn nhiều phiếu.
 
-```
-backlog → open → inProgress ⇄ blocked
-                    ↓   ↑
-                 inReview
-                    ↓
-              done / failed   (terminal)
-```
+Bạn có thể chuyển phiếu sang bất kỳ trạng thái nào mà bộ chọn liệt kê, kể cả mở lại một phiếu **Hoàn tất** hoặc **Đã hủy**. Chỉ agent mới đánh dấu phiếu **Thất bại**. Agent phải tuân theo vòng đời trong [Tài liệu tham chiếu vòng đời phiếu](/vi-VN/so-tay/tham-chieu/vong-doi-phieu/).
 
-`done`, `failed` và `cancelled` là các trạng thái kết thúc. `cancelled` có thể
-đạt được từ bất kỳ trạng thái không kết thúc nào. `done` và `failed` có thể đạt
-được từ `inProgress` hoặc `inReview`; `open` cũng có thể chuyển thẳng sang
-`blocked`. Hộp chọn trạng thái trong giao diện liệt kê mọi trạng thái trừ
-`failed` — agent đánh dấu trạng thái đó bằng `fail_ticket`.
-
-Để thay đổi trạng thái, hãy dùng một trong các cách sau:
-
-- hàng **Trạng thái** trong thanh thuộc tính của phiếu,
-- menu con **Trạng thái** trong menu chuột phải của một phiếu trong danh sách,
-- chip **Trạng thái** trên thanh nổi sau khi chọn nhiều phiếu.
-
-:::note[Đồ thị vòng đời ràng buộc agent, không ràng buộc bạn]
-Mọi thay đổi trạng thái thực hiện từ giao diện đều được áp đặt xuyên qua, bỏ qua
-hoàn toàn đồ thị — bạn có thể chuyển một phiếu sang bất kỳ trạng thái nào mà hộp
-chọn liệt kê, kể cả mở lại một phiếu `done`, `failed` hoặc `cancelled`. Hộp chọn
-không đưa ra `failed` làm đích. Sơ đồ trên điều chỉnh agent và tự động hóa: một
-chuyển trạng thái không hợp lệ do công cụ MCP hoặc bộ đối soát thử thực hiện sẽ
-bị ghi log và bỏ qua, chứ không được áp dụng.
-:::
-
-Các thay đổi trạng thái phát ra sự kiện miền (`TicketStatusChanged`,
-`TicketCompleted` và những sự kiện khác) có thể kích hoạt quy trình. Xem
-[Thiết lập trình kích hoạt quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/trinh-kich-hoat-quy-trinh/).
+Thay đổi trạng thái phát ra các sự kiện miền có thể kích hoạt quy trình. Xem [Thiết lập trình kích hoạt quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/trinh-kich-hoat-quy-trinh/).
 
 ## Gán một phiếu
 
 1. Mở phiếu.
-2. Trong thanh thuộc tính, đặt **Người được gán** — chính bạn, một thành viên
-   khác của không gian làm việc, hoặc một agent.
+2. Trong thanh thuộc tính, đặt **Người được gán** thành chính bạn hoặc một agent.
 
-:::caution[Gán phiếu không khởi động công việc nào]
-Gán phiếu chỉ ghi nhận quyền sở hữu và không làm gì khác. Nó không tạo space,
-không đổi trạng thái và không điều phối agent nào — `TicketAssigned` là một tín
-hiệu kiểm toán thuần túy, không có bộ điều phối nào đứng sau. Để một agent thực
-sự làm việc, hãy nhắn cho nó trong một space (xem
-[Chat với một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chat-voi-agent/)).
-
-Ngoại lệ duy nhất: `TicketAssigned` là một loại sự kiện mà bạn có thể nối một
-trình kích hoạt quy trình vào, nên một mẫu của riêng bạn có thể phản ứng với
-việc gán phiếu.
+:::caution[Việc gán không khởi chạy công việc nào]
+Việc gán ghi nhận quyền sở hữu. Để đưa một agent vào làm việc, hãy nhắn cho nó trong một space (xem [Giao việc cho agent](/vi-VN/so-tay/huong-dan-thuc-hanh/uy-thac-phieu/)), hoặc đặt cho một quy trình trình kích hoạt **Phiếu được gán**.
 :::
 
 ## Thêm nhãn
 
-Nhãn được áp dụng hàng loạt từ danh sách phiếu, chứ không phải từ một phiếu
-riêng lẻ — thanh thuộc tính không có điều khiển nhãn.
+Nhãn được áp dụng từ danh sách phiếu, chứ không phải từ một phiếu riêng lẻ.
 
 1. Di chuột qua một hàng trong danh sách phiếu và tích vào hộp kiểm của hàng đó.
    Tích bao nhiêu hàng tùy ý; một thanh nổi sẽ xuất hiện ngay khi có thứ gì đó
    được chọn.
 2. Trong thanh đó, mở chip **Nhãn**.
-3. Chọn một nhãn. Nhãn đó được thêm vào mọi phiếu đã chọn mà chưa có nó; các
-   nhãn sẵn có không bao giờ bị gỡ mất. **Xóa nhãn** sẽ gỡ toàn bộ nhãn. Hộp
-   chọn liệt kê những nhãn đã có trên một phiếu nào đó trong không gian làm
-   việc. Agent có thể thêm tên nhãn mới qua `update_ticket` hoặc `tickets.patch`.
+3. Chọn một nhãn. Nhãn đó được thêm vào mọi phiếu đã chọn mà chưa có nó; các nhãn hiện có không bao giờ bị xóa. **Xóa nhãn** gỡ toàn bộ nhãn. Bộ chọn liệt kê các nhãn đã có trên một phiếu trong không gian làm việc; một agent có thể thêm nhãn mới.
 
 ## Liên kết phiếu
 
@@ -134,44 +65,24 @@ Các quan hệ nằm trên thẻ **Liên kết** của phiếu trong thanh thu�
 sau mục **Liên kết với** trong menu chuột phải của danh sách.
 
 1. Mở phiếu và tìm thẻ **Liên kết**.
-2. Nhấn nút thêm của thẻ và chọn quan hệ:
-
-| Quan hệ             | Ý nghĩa                                 |
-| ------------------- | --------------------------------------- |
-| **Phiếu con của…**  | Phiếu cha của phiếu này là phiếu kia    |
-| **Phiếu cha của…**  | Phiếu kia là phiếu con của phiếu này    |
-| **Bị chặn bởi…**    | Phiếu này bị phiếu kia chặn             |
-| **Đang chặn…**      | Phiếu này chặn phiếu kia                |
-| **Liên quan đến…**  | Đối xứng, không ngụ ý hướng nào         |
-| **Trùng với…**      | Phiếu này là bản trùng của phiếu kia    |
-
+2. Nhấn nút thêm của nó và chọn quan hệ: **Phiếu con của…**, **Phiếu cha của…**, **Bị chặn bởi…**, **Đang chặn…**, **Liên quan đến…** hoặc **Trùng với…**.
 3. Chọn phiếu đích.
 
-**Bị trùng bởi** xuất hiện trên thẻ nhưng không có trong hộp chọn — nó là quan
-hệ nghịch đảo của **Trùng với** và được đặt từ phiếu kia. Mỗi quan hệ được liệt
-kê đều có thể nhấn để mở phiếu được liên kết và có thể gỡ bỏ khi di chuột qua.
+Mỗi quan hệ được liệt kê sẽ mở phiếu liên kết khi nhấn, và có thể gỡ bỏ khi di chuột vào.
 
-Quan hệ cha và phiếu con được lưu trên chính phiếu chứ không phải dưới dạng các
-hàng liên kết, nên xóa một phiếu cha sẽ xóa theo dây chuyền các phiếu con của nó
-(xem bên dưới), còn các liên kết chặn và liên quan thì không.
+## Liên kết một pull request
+
+Trên thẻ **Pull request đã liên kết** trong thanh thuộc tính, nhấn **Liên kết pull request** và chọn một pull request đang mở.
 
 ## Thêm cộng tác viên
 
-Cộng tác viên là một danh sách trên phiếu — ai tham gia và với vai trò gì.
+Cộng tác viên là một danh sách trên phiếu: ai tham gia và với vai trò gì. Họ không cấp quyền truy cập vào bất cứ thứ gì.
 
 1. Mở phiếu.
 2. Nhấn nút thêm người trên thẻ **Thêm cộng tác viên**.
 3. Chọn một agent.
 
-Ba vai trò là **assignee**, **collaborator** (mặc định) và **reviewer**. Hộp
-chọn trong giao diện chỉ liệt kê các agent trong không gian làm việc và luôn ghi
-vai trò mặc định; con người có thể xuất hiện dưới dạng các hàng nhưng không được
-đưa ra trong menu đó. Công cụ MCP `add_ticket_collaborator` nhận một `role`.
-
-Thêm một cộng tác viên chỉ ghi một hàng và không phát ra sự kiện miền nào; nó
-không cấp quyền truy cập space nào. Để đưa một agent vào một cuộc hội thoại, hãy
-thêm nó làm người tham gia từ tiêu đề space — xem
-[Dùng space](/vi-VN/so-tay/huong-dan-thuc-hanh/space/).
+Để đưa một agent vào một cuộc hội thoại thay thế, hãy thêm nó làm người tham gia từ tiêu đề space; xem [Space](/vi-VN/so-tay/huong-dan-thuc-hanh/space/).
 
 ## Xóa một phiếu
 
@@ -179,10 +90,7 @@ Dùng **Xóa phiếu** ở cuối thanh thuộc tính, trong menu chuột phải
 xóa trên thanh nổi sau khi chọn nhiều phiếu.
 
 :::caution[Xóa chỉ diễn ra cục bộ]
-Một phiếu đến từ trình theo dõi bên ngoài sẽ không bị xóa ở đó — không nhà cung
-cấp nào hỗ trợ việc đó — nên nó có thể xuất hiện lại trong lần đồng bộ kế tiếp.
-Việc xóa cũng diễn ra theo dây chuyền: các cộng tác viên của phiếu và mọi phiếu
-con đều bị xóa theo.
+Một phiếu đến từ trình theo dõi bên ngoài sẽ không bị xóa ở đó, nên nó có thể xuất hiện lại trong lần đồng bộ kế tiếp. Các phiếu con của nó vẫn còn, dưới dạng phiếu cấp cao nhất.
 :::
 
 ## Hướng dẫn liên quan
@@ -195,4 +103,4 @@ con đều bị xóa theo.
 ## Khái niệm liên quan
 
 - [Phiếu](/vi-VN/so-tay/khai-niem/phieu/)
-- [Sự kiện miền](/vi-VN/so-tay/khai-niem/su-kien-mien/)
+- [Sự kiện miền](/vi-VN/so-tay/tham-chieu/su-kien-mien/#phiếu)

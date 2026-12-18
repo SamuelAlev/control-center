@@ -255,7 +255,6 @@ class PipelineEditorSceneStack extends StatelessWidget {
         selected: step.id == selectedStepId,
         connectSource: step.id == connectFrom,
         dropTarget: step.id == connectHoverId,
-        awaitingConnect: connectFrom != null && step.id != connectFrom,
         eyebrow: doThisIds.contains(step.id) ? l10n.pipelineDoThis : null,
         onSelect: () => onSelect(step.id),
         onMoveUpdate: (d) => onMoveUpdate(step.id, d),

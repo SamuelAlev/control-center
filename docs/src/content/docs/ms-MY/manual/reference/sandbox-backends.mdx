@@ -2,24 +2,28 @@
 title: Bahagian belakang kotak pasir
 description: Bahagian belakang kotak pasir, tempat ia digunakan dan setiap objek nilai yang digunakan oleh masa jalan kotak pasir.
 slug: ms-MY/manual-pengguna/rujukan/bahagian-belakang-kotak-pasir
-sourceHash: d444360f4c728b29953c3b0ef715281f950b77ee
+sourceHash: d05acb8cb0acce63980d68d0af4559d76f9cefaf
 ---
 
-:::caution[Sama ada sesuatu larian dikotak pasirkan bergantung pada hos]
-`cc_server` membuat keputusan sekali semasa permulaan tentang cara ejen berjalan pada hos ini, dan keputusan itu kekal sehingga ia dimulakan semula:
+Sebab setiap lapisan wujud diterangkan dalam [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/). Halaman ini menyenaraikan apa yang dilakukan oleh setiap backend dan cara pelayan memilih.
 
-- **Dalam kotak pasir** (`native`): siasatan menemui bahagian belakang dan `--sandbox` bukan `off`. Kedua-dua sambungan penghantaran dibalut: CLI Claude Code melalui port kotak pasir, dan ACP serta alat `bash` harness terbina melalui pengurus kotak pasir.
-- **Mati** (`off`): pemilik pelayan memulakannya dengan `--sandbox off`. Setiap larian ejen ahli berjalan tanpa sekatan pada mesin ini, tidak kira siapa yang memulakannya.
-- **Tidak tersedia** (`unavailable`): kotak pasir dihidupkan tetapi siasatan tidak menemui bahagian belakang (**Windows sentiasa**, dan Linux atau WSL2 tanpa `bwrap` dan `socat`). Larian hanya bermula apabila orang yang bertanggungjawab ke atasnya ialah [pemilik](/ms-MY/manual-pengguna/konsep/kebenaran/#pemilik-pelayan) pelayan: orang yang memintanya, atau bagi automasi, orang yang ia terikat kepadanya. Larian orang lain ditolak sebelum kelayakan dicetak, lease diambil atau proses dimulakan. Tanpa pemilik direkodkan, tiada larian sesiapa pun bermula.
+## Postur
+
+`cc_server` membuat keputusan sekali semasa permulaan tentang cara ejen berjalan pada hos ini, dan keputusan itu kekal sehingga ia dimulakan semula.
+
+| Postur | Bila | Larian ejen | Baris permulaan |
+| --- | --- | --- | --- |
+| `native` | Pengesan menemui bahagian belakang dan `--sandbox` tidak `off` | Setiap larian dibungkus: CLI Claude Code dan proses `bash` serta alat bagi ejen terbina dalam | `agent sandbox ON` ditambah nota bahagian belakang |
+| `off` | Pemilik pelayan memulakannya dengan `--sandbox off` | Setiap larian ahli dimulakan tanpa kurungan pada hos ini | `agent sandbox DISABLED by --sandbox off` |
+| `unavailable` | Kotak pasir dihidupkan tetapi pengesan tidak menemui bahagian belakang (**Windows sentiasa**, dan Linux atau WSL2 tanpa `bwrap` dan `socat`) | Hanya larian yang orang akauntabelnya ialah [pemilik](/ms-MY/manual-pengguna/konsep/kebenaran/#pemilik-pelayan) pelayan dimulakan, tanpa kurungan; larian orang lain ditolak sebelum kredensial dicipta atau proses dimulakan. Tiada pemilik direkodkan bermakna tiada larian dimulakan | `no OS-native agent sandbox on this host` ditambah petunjuk pemasangan |
+
+Baris pendedahan yang dicetak semasa permulaan membawa keputusan yang sama seperti `sandbox=native`, `sandbox=off` atau `sandbox=unavailable`. `GET /healthz` tidak membawa medan kotak pasir.
 
 Larian yang ditolak gagal dengan kod `sandbox_unavailable`. Apl memaparkannya sebagai **Ejen memerlukan kotak pasir pada pelayan ini**: "Pelayan ini tiada kotak pasir, jadi hanya pemiliknya boleh menjalankan ejen di sini. Pemilik boleh memasang kotak pasir atau mematikan kotak pasir untuk semua orang."
 
-Larian yang memang bermula tanpa kotak pasir (di bawah `off`, atau larian pemilik sendiri di bawah `unavailable`) berjalan terus pada hos. ACP dan alat `bash` harness masih dilancarkan dengan sanitasi persekitaran; Claude Code melalui `NoSandboxAdapter` mewarisi persekitaran hos. Sempadan yang tinggal ialah worktree larian itu sendiri (copy-on-write di mana `rift` disertakan; `git worktree` pada Windows), token hos kod baca sahaja yang diuruskan melalui broker setiap pelancaran dan ditarik balik semasa pembongkaran, push yang mesti melepasi peraturan push di gerbang larian ejen, polisi perintah mengikut modus, [guardrail tindakan](/ms-MY/manual-pengguna/konsep/guardrail/) bersatu (gagal-tertutup), sanitasi persekitaran pada laluan ACP dan `bash` harness, serta permukaan alat yang dibenarkan oleh modusnya.
+`--sandbox` / `CC_SERVER_SANDBOX` menerima `on` (lalai) atau `off`.
 
-Alat fail dalam proses harness (read, write, edit, apply patch, search, find, search_files) berada di luar kotak pasir pada setiap hos: ia berjalan dalam proses pelayan, jadi hanya `bash` dibalut.
-
-Hos tidak pernah menjadi patah balik bagi pelayan yang dikotak pasirkan. Jika pelayan mengotak pasirkan ejen tetapi tiada kotak pasir untuk diberikan kepada larian, proses alatnya dan perintah `bash` ditolak, bukan dimulakan pada hos. Postur yang sama menentukan proses kecil di sekeliling larian: pembantu ACP sekali guna (tajuk perbualan, `/btw`, `/handoff`, `/goal`) dan ujian golden sesuatu pull request dalam Review Studio berjalan dalam kotak pasir apabila pelayan mengotak pasirkan ejen, tanpa sekatan di bawah `off`, dan di bawah `unavailable` hanya untuk permintaan yang pemilik pelayan bertanggungjawab ke atasnya; jika tidak, ia dilangkau.
-:::
+Hos tidak sekali-kali menjadi cadangan untuk pelayan yang berkotak pasir: jika ia tiada kotak pasir untuk diberikan kepada larian, proses alat dan arahan `bash`nya ditolak. Alat fail dalam proses bagi ejen terbina dalam (baca, tulis, sunting, guna tampalan, cari, cari fail, search_files) berada di luar kotak pasir pada setiap hos.
 
 ## Gambaran keseluruhan bahagian belakang
 
@@ -27,17 +31,13 @@ Hos tidak pernah menjadi patah balik bagi pelayan yang dikotak pasirkan. Jika pe
 | ----------- | --------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | VM terasing | `microvm` | macOS, Linux, Windows (microVM hypervisor)    | Bersyarat siasatan pada masa jalan microVM; terpakai pada terminal interaktif — shell berjalan di dalam [stesen](/ms-MY/manual-pengguna/konsep/stesen/), bukan pada hos |
 | Natif      | `native`  | macOS (Seatbelt), Linux dan WSL2 (bubblewrap) | Disiasat semasa permulaan; Linux menolak larian yang memerlukan penolakan tulis glob nama fail, yang tidak dapat dikuatkuasakan bubblewrap |
-| Tiada      | `none`    | Semua                                           | Lalai penghuraian dan lalai terminal; penghantaran ejen menggunakannya di bawah `--sandbox off`, dan untuk larian pemilik sendiri apabila tiada bahagian belakang tersedia |
+| Tiada        | `none`    | Semua                                           | Lalai terminal; penghantaran ejen menggunakannya di bawah `--sandbox off`, dan untuk larian pemilik sendiri apabila tiada bahagian belakang tersedia |
 
-`SandboxBackend.fromName` mengembalikan `none` untuk nilai tersimpan yang nol atau tidak dikenali.
-
-**`microvm` ialah satu-satunya bahagian belakang dengan sempadan kernel** — beban kerja itu benar-benar tidak berjalan pada hos. Ia tidak pernah menjadi patah balik senyap dalam mana-mana arah: memintanya secara eksplisit pada hos yang tidak boleh but VM gagal dengan lantang ("saya minta VM tetapi dapat komputer riba saya" ialah satu-satunya kemerosotan yang tidak mampu ditanggung oleh persekitaran terasing), dan hanya *lalai yang tidak dinyatakan* yang turun ke `native`, dengan baris log yang menyatakannya. Bahagian belakang sebenar sesi itu dilaporkan kembali kepada klien dan diberikan lencana, jadi sesuatu terminal tidak boleh sekali-kali mendakwa ia terasing sedangkan ia berjalan pada hos. Kitaran hayat, imej dan keluar bagi VM itu sendiri diliputi oleh [rujukan stesen](/ms-MY/manual-pengguna/rujukan/stesen/).
-
-**Windows tiada kotak pasir natif.** `NativeSandboxAdapter.probe` mengembalikan `available: false` pada setiap hos yang bukan macOS atau Linux/WSL2. Oleh itu pelayan Windows ialah `unavailable`: hanya larian ejen pemilik pelayan yang bermula, tanpa sekatan, dan larian orang lain ditolak. Untuk membenarkan setiap ahli menjalankan ejen di sana, pemilik memulakan pelayan dengan `--sandbox off`, yang menjalankan kesemuanya tanpa sekatan. Bahagian belakang `microvm` adalah berasingan: ia bersyarat siasatan pada masa jalan microVM dan terpakai pada terminal interaktif serta stesen, bukan untuk membalut `bash` pada hos.
+**`microvm` ialah satu-satunya bahagian belakang dengan sempadan kernel** — beban kerja itu benar-benar tidak berjalan pada hos. Meminta secara eksplisit pada hos yang tidak boleh but VM akan gagal; hanya lalai yang tidak dinyatakan yang turun ke `native`, dengan baris log yang menyatakannya. Bahagian belakang sebenar sesi itu diberikan lencana, jadi sesuatu terminal tidak sekali-kali mendakwa ia terasing semasa berjalan pada hos. Kitaran hayat, imej dan keluar bagi VM itu sendiri diliputi oleh [rujukan stesen](/ms-MY/manual-pengguna/rujukan/stesen/).
 
 ## Keputusan siasatan
 
-Siasatan itulah yang menentukan penguatkuasaan. Ia berjalan sekali, semasa permulaan pelayan.
+Siasatan dijalankan sekali, semasa pelayan dimulakan.
 
 | Hos                                   | `available` | Nota / petunjuk                                                               |
 | -------------------------------------- | ----------- | ------------------------------------------------------------------------- |
@@ -46,45 +46,31 @@ Siasatan itulah yang menentukan penguatkuasaan. Ia berjalan sekali, semasa permu
 | Linux atau WSL2 yang kekurangan salah satu alat      | `false`     | `requiresInstall: true`, dengan petunjuk pemasangan yang menamakan pakej yang hilang |
 | Mana-mana platform lain                 | `false`     | Kotak pasir natif tidak ditawarkan pada platform ini                            |
 
-Pelayan mencatat hasilnya pada satu baris permulaan: `agent sandbox ON` beserta nota; `no OS-native agent sandbox on this host` beserta petunjuk, yang menambah bahawa hanya larian yang pemilik pelayan bertanggungjawab ke atasnya akan bermula; atau `agent sandbox DISABLED by --sandbox off`. Baris pendedahan yang dicetak semasa permulaan membawa keputusan yang sama sebagai `sandbox=native`, `sandbox=off` atau `sandbox=unavailable`. `GET /healthz` tidak membawa medan kotak pasir.
-
-`--sandbox` / `CC_SERVER_SANDBOX` menerima `on` (lalai) atau `off`. `on` membalut setiap larian apabila hos menawarkan bahagian belakang dan hanya membenarkan larian pemilik apabila ia tidak menawarkannya. `off` menjalankan setiap ejen ahli tanpa sekatan pada hos ini; ia pilihan pemilik untuk semua orang, bukan tetapan bagi setiap larian.
-
 ## Bahagian belakang natif
 
 ### macOS: Seatbelt
 
-Menggunakan mekanisme kotak pasir Seatbelt Apple (sistem yang sama digunakan oleh App Sandbox macOS).
+Profil yang dijana **permisif secara lalai** (`(allow default)`) dan mengukir penolakan, kerana profil yang menolak secara lalai sepenuhnya menjadikan shell interaktif tidak boleh digunakan. Akibat praktikalnya ialah ejen masih boleh membaca sebahagian besar hos; checkout berdaftar anda dilindungi oleh penolakan tulis dan penamaan semula yang eksplisit, bukan oleh ketaknampakan.
 
-Profil yang dijana **permisif secara lalai** (`(allow default)`) dan mengukir penolakan, kerana profil yang menolak secara lalai sepenuhnya menjadikan shell interaktif tidak boleh digunakan — terlalu banyak panggilan dyld, XPC dan Mach untuk disenaraikan. Akibat praktikalnya ialah ejen masih boleh membaca sebahagian besar hos; checkout berdaftar anda dilindungi oleh penolakan tulis dan penamaan semula yang eksplisit, bukan oleh ketaknampakan.
-
-- **Bacaan sistem fail**: ditolak untuk laluan rahsia (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/Library/Keychains` dan seluruh set tolak-baca yang lain)
-- **Tulisan sistem fail**: ditetapkan semula kepada tolak, kemudian benarkan sub-laluan yang eksplisit, dengan laluan wajib-tolak (fail rc shell, `.git/hooks`, konfigurasi Claude, checkout yang dilindungi) disekat walaupun di dalam akar yang boleh ditulis. `file-write-unlink` ditolak pada setiap laluan yang ditolak dan nenek moyangnya, jadi penamaan semula tidak dapat memintas penolakan tulis
-- **Proses**: penolakan `process-exec` untuk binari yang sentiasa berbahaya, serta sekatan ke atas pelaksanaan apa-apa daripada direktori yang boleh ditulis. Direktori pemasangan toolchain yang diketahui di bawah home anda (corepack, cache `npx` dan `pnpm dlx`, pengurus versi node, pelayar Playwright, rustup dan cargo, Go, fvm dan pub cache, pyenv, uv dan pipx, rbenv, sdkman, mise, asdf dan `~/.local/bin`) dibuka semula di bawah sekatan tersebut. Direktori temp kongsi turut disekat. Sebaliknya, setiap sesi diberi `TMPDIR` persendirian di bawah `/private/tmp`, tempat program yang dibinanya (binari `go test`, binaan cargo) boleh dijalankan. Penolakan yang sentiasa berbahaya dikenakan selepas kebenaran ini
-- **Rangkaian**: terhad kepada port proksi dalam proses serta DNS — loopback tidak dibenarkan secara menyeluruh dan pendengaran TCP ditolak. Soket Unix dibenarkan hanya di dalam `TMPDIR` persendirian sesi, yang meliputi alat seperti tsx dan Chrome yang menyimpan soket IPC di situ; ejen SSH anda dan soket lain kekal tidak boleh dicapai. Proksi menguatkuasakan senarai benarkan domain bagi setiap sesi (lihat [Keluar rangkaian](#keluar-rangkaian))
-- **Konfigurasi**: profil dijana bagi setiap pelancaran daripada `SandboxSpec`
-- **Arahan pelayan sendiri**: tiada anak langsung bagi folder yang pelayan jalankan program daripadanya (setiap entri `PATH` dan folder alat per-pengguna yang biasa seperti `~/.local/bin`, dengan pautan pengurus versi seperti `~/fvm/default` diselesaikan) boleh dicipta, diganti, dipadam atau dinamakan semula, begitu juga pakej terpasang yang ditunjuk oleh arahan terpaut. Lihat [Folder arahan pelayan](#folder-arahan-pelayan)
+- **Bacaan sistem fail**: ditolak untuk laluan rahsia (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/Library/Keychains` dan seluruh set tolak-baca yang lain), direktori data pelayan dan `.env`
+- **Tulisan sistem fail**: ditetapkan semula kepada tolak, kemudian kebenaran yang eksplisit, dengan laluan wajib-tolak (fail rc shell, `.git/hooks`, konfigurasi Claude, checkout yang dilindungi, konfigurasi global git) disekat walaupun di dalam akar yang boleh ditulis. Penamaan semula dan pemadaman ditolak pada setiap laluan yang ditolak dan nenek moyangnya, jadi penamaan semula tidak dapat memintas penolakan tulis
+- **Proses**: binari yang sentiasa berbahaya tidak boleh dijalankan, dan tiada apa di bawah `$HOME` atau dalam direktori temp kongsi yang dijalankan kecuali pokok pemasangan toolchain yang diketahui (corepack, cache npx dan `pnpm dlx`, pengurus versi node, pelayar Playwright, rustup dan cargo, Go, fvm dan pub cache, pyenv, uv dan pipx, rbenv, sdkman, mise, asdf dan `~/.local/bin`), pokok worktree larian itu sendiri, folder yang diluluskan dalam **Tetapan → Pelayan → Kotak pasir**, dan `TMPDIR` persendirian sesi di bawah `/private/tmp`, tempat program yang dibinanya boleh dijalankan
+- **Rangkaian**: terhad kepada port proksi sesi, titik akhir ejen pelayan itu sendiri dan DNS; pendengaran TCP ditolak. Soket Unix dibenarkan hanya di dalam `TMPDIR` persendirian sesi, jadi ejen SSH anda dan soket lain kekal tidak boleh dicapai
+- **Arahan pelayan sendiri**: lihat [Folder arahan pelayan](#folder-arahan-pelayan)
 - **Fail permulaan**: setiap laluan rumah yang profil tolak-bacanya juga ditolak tulisnya, dan fail permulaan shell serta sesi pengguna pelayan (`.zshenv`, `.zlogin`, `.bash_login`, konfigurasi fish, unit pengguna systemd, entri autostart dan sewaktu dengannya) ditolak tulisnya dalam setiap modus
 
-Keperluan:
-
-- `sandbox-exec` (`/usr/bin/sandbox-exec`), sebahagian daripada setiap pemasangan macOS — tiada alat tambahan diperlukan
+Keperluan: `/usr/bin/sandbox-exec`, sebahagian daripada setiap pemasangan macOS.
 
 ### Linux: bubblewrap
 
-Menggunakan bubblewrap (`bwrap`) untuk mencipta namespace mount dan PID.
-
-- **Sistem fail**: mencipta namespace mount dengan hanya laluan yang diikat kelihatan
-- **Rangkaian**: berjalan dalam namespace rangkaian yang tidak dikongsi; trafik sampai ke proksi hos melalui jambatan soket Unix `socat`
+- **Sistem fail**: ialah ruang nama mount dengan hanya laluan yang diikat kelihatan; direktori data pelayan ialah direktori kosong yang tersembunyi
+- **Rangkaian**: namespace rangkaian yang tidak dikongsi; trafik sampai ke proksi hos melalui jambatan soket Unix `socat`
 - **Proses**: pengasingan namespace PID
 - **Arahan pelayan sendiri dan fail permulaan**: perlindungan yang sama seperti pada macOS, dinyatakan sebagai bind bubblewrap. Ia belum disahkan pada Linux, dan folder arahan yang hilang di sana masih boleh dicipta
 
-Keperluan:
+Keperluan: `bubblewrap` dan `socat` dipasang (`sudo apt-get install bubblewrap socat` pada Debian/Ubuntu), serta sokongan namespace kernel.
 
-- `bubblewrap` dan `socat` dipasang (`sudo apt-get install bubblewrap socat` pada Debian/Ubuntu)
-- Sokongan namespace kernel (standard pada Linux moden)
-
-Bubblewrap boleh menaungi laluan sedia ada tetapi tidak boleh melarang fail `.env`, `*.key` atau `*.pem` yang *baharu* di dalam bind yang boleh ditulis. Polisi penghantaran standard memerlukan penolakan glob nama fail ini, jadi penghantaran ejen natif kini **gagal tertutup pada Linux/WSL2 walaupun siasatan menemui bubblewrap**. Ia tidak berjalan dengan polisi yang lebih lemah secara senyap. Bahagian belakang dengan peraturan nama fail pada masa penciptaan diperlukan untuk memulihkan penghantaran natif Linux. Mematikan kotak pasir ialah penarikan diri tanpa kekangan yang eksplisit, bukan jalan pintas yang setara.
+Bubblewrap boleh menaungi laluan sedia ada tetapi tidak boleh melarang fail `.env`, `*.key` atau `*.pem` yang *baharu* di dalam bind yang boleh ditulis. Polisi penghantaran standard memerlukan penolakan glob nama fail ini, jadi penghantaran ejen natif kini **gagal tertutup pada Linux/WSL2 walaupun siasatan menemui bubblewrap**. Ia tidak berjalan dengan polisi yang lebih lemah secara senyap.
 
 Dalam amalan, pelayan Linux atau WSL2 menjalankan ejen hari ini dalam salah satu daripada dua cara. Dimulakan dengan `--sandbox off`, ia menjalankan setiap ejen ahli tanpa sekatan. Tanpa bubblewrap atau `socat` dipasang, ia ialah `unavailable` dan hanya menjalankan ejen pemilik pelayan, tanpa sekatan. Dengan kedua-dua alat dipasang dan kotak pasir dihidupkan, setiap larian gagal tertutup, termasuk milik pemilik.
 
@@ -104,7 +90,7 @@ Dikuatkuasakan dan diuji pada macOS. Pada Linux peraturan yang sama ialah bind b
 
 ## Bahagian belakang none
 
-Tiada kotak pasir. Proses berjalan terus pada hos dengan akses sistem fail, rangkaian dan proses hos. ACP dan alat `bash` harness masih mendapat sanitasi persekitaran dan polisi perintah; Claude Code melalui `NoSandboxAdapter` mewarisi persekitaran hos. Penghantaran ejen menggunakannya bagi setiap larian di bawah `--sandbox off`, dan pada hos tanpa bahagian belakang tersedia bagi larian pemilik pelayan sahaja; larian orang lain ditolak di sana. Bagi terminal, ia ialah shell hos, yang hanya pemilik pelayan boleh buka.
+Tiada kotak pasir. Proses berjalan terus pada hos dengan akses sistem fail, rangkaian dan proses hos. `bash` ejen terbina dalam masih mendapat sanitasi persekitaran dan polisi arahan; Claude Code mewarisi persekitaran pelayan. Penghantaran ejen menggunakannya bagi setiap larian di bawah `--sandbox off`, dan pada hos tanpa bahagian belakang tersedia bagi larian pemilik pelayan sahaja. Bagi terminal, ia ialah shell hos, yang hanya pemilik pelayan boleh buka.
 
 ## Terminal yang dihoskan pelayan
 
@@ -121,29 +107,27 @@ Cara bahagian belakang dipilih bagi sesi:
 | Nama yang tidak dikenali | Ditolak | Ditolak |
 
 - **Profil pemilik.** `$HOME` dan direktori kerja sesi boleh ditulis, rangkaian terbuka, dan `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh` serta `~/Library/Keychains` ditolak bacaannya.
-- **Profil ejen** (`memberTerminalSandboxConfig`). Dasar yang sama yang dijalankan oleh ejen dalam ruang kerja itu: tulisan kekal dalam direktori kerja, direktori larian persendirian, `/tmp` dan bahagian `$HOME` yang boleh ditulis oleh ejen; rahsia ditolak bacaannya; rangkaian ialah senarai benarkan keluar ejen; program dijalankan hanya dari direktori kerja dan toolchain yang dipasang.
+- **Profil ejen**. Dasar yang sama yang dijalankan oleh ejen dalam ruang kerja itu: tulisan kekal dalam direktori kerja, direktori larian persendirian, `/tmp` dan bahagian `$HOME` yang boleh ditulis oleh ejen; rahsia ditolak bacaannya; rangkaian ialah senarai benarkan keluar ejen; program dijalankan hanya dari direktori kerja dan toolchain yang dipasang.
 - Terminal dibuka hanya di dalam direktori ruang kerja itu sendiri. Direktori kerja di luarnya ditolak, tidak sekali-kali ditukar kepada yang lain.
 - Hanya orang yang membuka terminal boleh membaca, menaip ke dalam, menukar saiz atau menutupnya. Kepada orang lain, idnya kelihatan tidak diketahui.
-- `microvm` yang diminta secara eksplisit pada hos tanpa perkhidmatan rig gagal dan bukannya berpatah balik. Lalai `microvm` pada hos sebegitu turun kepada `native` dan menyatakannya dalam log.
 
-Token hos kod baca sahaja dan gerbang push tidak terpakai untuk terminal: ia urusan penghantaran. Jika balutan tidak disokong, sesi itu gagal dan bukannya memaparkan lencana kotak pasir pada sesi shell hos.
+Token forge baca sahaja dan gerbang tolak tidak terpakai untuk terminal.
 
 ## Keluar rangkaian
 
-Apabila kotak pasir dilancarkan, akses rangkaian keluar dikuatkuasakan oleh proksi dalam proses, bukan oleh peraturan firewall kernel. Larian yang tidak dikotak pasirkan (setiap larian di bawah `--sandbox off`, atau larian pemilik pada hos tanpa bahagian belakang) tidak mendapat apa-apa daripada ini: proses yang dilancarkannya mencapai rangkaian tepat seperti yang akan dilakukan oleh pengguna pelayan.
+Apabila kotak pasir dilancarkan, akses rangkaian keluar dikuatkuasakan oleh proksi di dalam `cc_server`, bukan oleh peraturan firewall kernel. Larian yang tidak dikotak pasirkan tidak mendapat apa-apa daripada ini: proses yang dilancarkannya mencapai rangkaian tepat seperti yang akan dilakukan oleh pengguna pelayan.
 
-- Masa jalan kotak pasir menjalankan proksi HTTP/HTTPS dan proksi SOCKS5 pada `127.0.0.1` di dalam proses `cc_server`, **satu pasangan bagi setiap sesi terhad** (`http_proxy.dart`, `socks_proxy.dart`). Larian serentak tidak berkongsi pasangan.
-- Proses berkotak pasir menerima pemboleh ubah persekitaran proksi (`HTTP_PROXY`/`HTTPS_PROXY` → proksi HTTP, `ALL_PROXY` → proksi SOCKS; `GIT_SSH_COMMAND` menghalakan git-melalui-SSH melalui proksi SOCKS). Pada Linux namespace rangkaian tidak dikongsi, jadi proksi ialah satu-satunya jalan keluar; pada macOS kotak pasir berkongsi loopback hos dan bercakap terus dengannya.
+- Setiap sesi berkotak pasir mendapat pasangan proksi HTTP/HTTPS dan SOCKS5 sendiri pada `127.0.0.1`, dan proses-prosesnya menerima `HTTP_PROXY`, `HTTPS_PROXY` dan `ALL_PROXY`; git melalui SSH melalui proksi SOCKS. Pada Linux proksi ialah satu-satunya laluan keluar; pada macOS profil tidak membenarkan apa-apa lagi.
 - Hos sasaran setiap sambungan dipadankan dengan senarai benarkan domain sesi itu; apa-apa selainnya ditolak. Dua bentuk kad liar, setiap satu dengan tepat satu `*`: `*.example.com` di hadapan memadankan mana-mana subdomain (termasuk `a.b.example.com`) tetapi bukan puncak domain itu sendiri; `bedrock.*.amazonaws.com` dengan label tengah memadankan tepat satu label (`bedrock.us-east-1.amazonaws.com`, bukan `bedrock.evil.attacker.amazonaws.com`).
-- Senarai benarkan itu diselesaikan bagi setiap sesi daripada dasar asas yang dikurasi (`kBaselineAllowedDomains`: penyedia LLM, hos Git, daftar pakej), serta domain GitHub (`kGithubDomains`), serta `SandboxSpec.egressAllowlist`. Laluan penghantaran tidak pernah menghantar entri `egressAllowlist` tambahan, jadi dalam praktiknya setiap larian mendapat dasar asas serta GitHub.
-- Senarai tolak tetap (`kBaselineDeniedDomains`: titik akhir metadata awan, pengumpul telemetri) mengatasi semua kebenaran.
-- `networkEnabled: false` tetap memulakan proksi setiap sesi, tetapi senarai benarkannya kosong jadi setiap sambungan keluar ditolak. Penghantaran menetapkannya apabila larian bermula daripada peraturan **Akses rangkaian**: tolak mematikan rangkaian, benarkan dan tanya dahulu membiarkannya hidup.
+- Senarai benarkan ialah garis dasar yang dikurasi (pembekal LLM, pengehosan git, pendaftaran pakej) ditambah domain GitHub. Ia tidak boleh dikonfigurasi.
+- Senarai tolak tetap (titik akhir metadata awan, pengumpul telemetri) mengatasi semua kebenaran.
+- Dengan rangkaian dimatikan, proksi tetap bermula tetapi tidak membenarkan apa-apa. Penghantaran mematikannya apabila peraturan **Akses rangkaian** diselesaikan kepada **Tolak** pada permulaan larian; **Benarkan** dan **Tanya dahulu** membiarkannya dihidupkan.
 
 ## SandboxSpec
 
 Spesifikasi yang dihantar kepada `SandboxPort.launch`:
 
-| Medan             | Jenis                                        | Keterangan                                                                                                                                 |
+| Medan                 | Jenis      | Keterangan                                                                |
 | ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `sessionId`       | `String`                                    | Pengecam sesi yang stabil (biasanya id ruang)                                                                                          |
 | `workspaceId`     | `String`                                    | Id ruang kerja yang memilikinya                                                                                                                         |
@@ -156,6 +140,10 @@ Spesifikasi yang dihantar kepada `SandboxPort.launch`:
 | `protectedPaths`  | `List<String>` (lalai `[]`)               | Laluan hos yang tidak boleh sama sekali ditulis di dalam kotak pasir, dalam mana-mana modus                                                                      |
 | `runnerStateDirs` | `List<String>` (lalai `[]`)               | Direktori hos tempat pelari menyimpan keadaannya sendiri, boleh ditulis dalam setiap modus (`CLAUDE_CONFIG_DIR` yang diuruskan Control Center ialah yang semasa) |
 | `execGrantRoots`  | `List<String>` (lalai `[]`)               | Pokok direktori yang diluluskan pengendali yang membuka semula sekatan exec direktori boleh tulis pada macOS. Linux mengabaikannya — bwrap tiada sekatan exec `$HOME` untuk dibuka semula |
+| `toolDirs`        | `List<String>` (lalai `[]`)               | Direktori alat yang ditulis oleh pelayan untuk larian (penanda tangan git miliknya, shim arahan persekitarannya): boleh dilaksanakan, tidak pernah boleh ditulis             |
+| `loopbackPorts`   | `List<int>` (lalai `[]`)                  | Port loopback hos yang dicapai oleh kotak pasir tanpa mengira tetapan rangkaian: titik akhir ejen pelayan itu sendiri dan gerbang tolak                     |
+| `environmentScope` | `String?`                                  | `<workspaceId>/<spaceId>` apabila ruang mempunyai definisi persekitaran, supaya proksi larian membenarkan nama hos persekitaran itu             |
+| `superviseProcessGroup` | `bool` (lalai `false`)              | Menjalankan setiap `exec` dalam kumpulan prosesnya sendiri, supaya menghentikannya turut menghentikan semua yang dimulakannya                                                       |
 
 `protectedPaths` menyimpan checkout repo berdaftar yang asal, diselesaikan bagi setiap penghantaran daripada repo ruang kerja. Ejen bekerja secara eksklusif dalam worktree copy-on-write bagi setiap perbualan, jadi yang asal tidak boleh sama sekali boleh ditulis dari dalam kotak pasir — pada macOS, kebenaran tulis `$HOME` menyeluruh Seatbelt akan membiarkannya boleh ditulis melalui `bash`. Ia menyertai set tolak-tulis rahsia dalam setiap modus, termasuk `chat`.
 
@@ -163,7 +151,7 @@ Setiap laluan tolak-baca dan tolak-tulis dikeluarkan dalam kedua-dua ejaan liter
 
 ## SandboxBindMount
 
-| Medan       | Jenis                     | Keterangan                                                                                             |
+| Medan                 | Jenis      | Keterangan                                                                |
 | ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
 | `hostPath`  | `String`                 | Laluan mutlak pada hos                                                                               |
 | `guestPath` | `String`                 | Laluan di dalam kotak pasir (dengan kotak pasir natif ini sama dengan `hostPath`; dikekalkan untuk simetri penyesuai) |
@@ -173,7 +161,7 @@ Setiap laluan tolak-baca dan tolak-tulis dikeluarkan dalam kedua-dua ejaan liter
 
 Dikembalikan oleh `SandboxPort.launch`:
 
-| Medan       | Jenis                   | Keterangan                                                              |
+| Medan                 | Jenis      | Keterangan                                                                |
 | ----------- | ---------------------- | ------------------------------------------------------------------------ |
 | `sessionId` | `String`               | Pengecam sesi                                                       |
 | `backend`   | `SandboxBackend`       | Bahagian belakang yang sedang berjalan                                                 |
@@ -211,6 +199,9 @@ Dikembalikan oleh `SandboxPort.launch`:
 | `action`              | `String`  | Kata kerja yang ditolak (cth. `file-read*`, `network-outbound`)                    |
 | `target`              | `String`  | Laluan atau hos yang menjadi sasaran operasi yang ditolak                   |
 | `raw`                 | `String?` | Baris log mentah, berguna untuk nyahpepijat                                         |
+| `pid`                 | `int?`    | Proses yang ditolak, apabila diketahui                                        |
+
+Pelanggaran muncul pada transkrip larian. macOS membacanya daripada log sistem; Linux mengecam "Operation not permitted" dan "Permission denied" pada output ralat sesuatu arahan.
 
 ## Lihat juga
 

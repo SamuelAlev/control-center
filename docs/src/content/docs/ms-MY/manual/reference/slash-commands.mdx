@@ -2,7 +2,7 @@
 title: Perintah slash
 description: Setiap perintah yang boleh anda taip dalam komposer, apa yang dilakukannya dan di mana ia berjalan.
 slug: ms-MY/manual-pengguna/rujukan/perintah-slash
-sourceHash: 38430a6315b112c92a7806d1c28dff8a0285e363
+sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
 ---
 
 Perintah yang ditaip dalam komposer sesuatu ruang. Ia terbahagi kepada tiga kumpulan mengikut tempat ia berkuat kuasa, dan perbezaan itu penting: perintah **setempat** tidak pernah bergerak sebagai mesej, jadi ia tidak muncul dalam transkrip dan tidak sampai kepada ejen.
@@ -19,27 +19,21 @@ Perintah yang ditaip dalam komposer sesuatu ruang. Ia terbahagi kepada tiga kump
 
 ### `/plan`
 
-**Setempat → penghantaran.** Menyediakan modus pelan pada perbualan: worktree baca sahaja sepenuhnya dan permukaan alat yang terhad kepada `read`. Serahan ejen ialah pelan, bukan suntingan. `/plan` kosong hanya menukar modus dan tidak pernah bergerak sebagai mesej; dengan gesaan, selebihnya baris itulah yang memulakan larian.
+**Setempat → penghantaran.** Menyediakan modus pelan pada perbualan: worktree baca sahaja sepenuhnya dan permukaan alat yang terhad kepada `read`. `/plan` kosong hanya menukar modus dan tidak pernah bergerak sebagai mesej; dengan gesaan, selebihnya baris itulah yang memulakan larian.
 
 ### `/goal [flags] <objective>`
 
 **Penghantaran.** Memulakan matlamat tahan lama: ejen berfungsi pada objektif dalam segmen, merentasi pemulaan semula, sehingga pelayan mengesahkan ia telah siap, seseorang menutupnya, atau ia mencapai had. Lihat [Kejar matlamat](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/).
 
-Menaip `/goal` bersama teks terlebih dahulu membuka **temu bual objektif** — satu pusingan singkat yang meminta kriteria kejayaan yang boleh diputuskan oleh penilai tanpa pertimbangan, semakan yang mesti lulus, sempadan skop dan syarat berhenti, kemudian menawarkan penyemak berasingan, segmen baharu dan menjawab soalannya sendiri. Setiap langkah menawarkan *Langkau dan jalankan seperti ditulis*: temu bual itu ialah nilai lalai, bukan gerbang.
+Menaip `/goal` bersama teks terlebih dahulu membuka **temu bual objektif** — satu pusingan singkat yang meminta kriteria kejayaan yang boleh diputuskan oleh penilai tanpa pertimbangan, semakan yang mesti lulus, sempadan skop dan syarat berhenti, kemudian menawarkan penyemak berasingan, segmen baharu dan menjawab soalannya sendiri. Setiap langkah menawarkan **Langkau dan jalankan seperti ditulis**.
 
-Bendera boleh berada di mana-mana dalam mesej: `--budget <dollars>` (bajet matlamat, 50 secara lalai), `--max <N>` (had segmen), `--days <N>` (tarikh akhir), `--check "<command>"` (sehingga 5), `--checker <agent>`, `--fresh` dan `--unattended wait|assume`. Bendera yang tidak diketahui atau diulang ditolak dan draf kekal dalam penulis mesej. Nombor di permulaan objektif ialah sebahagian daripada objektif. Bahagian `## Success criteria`, `## Boundaries`, `## Stop conditions` dan `## Checks` menjadi kontrak matlamat.
+Bendera boleh berada di mana-mana dalam mesej: `--budget <dollars>` (bajet matlamat, 50 secara lalai), `--max <N>` (had segmen), `--days <N>` (tarikh akhir), `--check "<command>"` (sehingga 5), `--checker <agent>`, `--fresh` dan `--unattended wait|assume`; [Mulakan matlamat](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/#mulakan-matlamat) menerangkan apa yang setiap satu lakukan. Bendera yang tidak diketahui atau diulang ditolak dan draf kekal dalam penulis mesej. Bahagian `## Success criteria`, `## Boundaries`, `## Stop conditions` dan `## Checks` menjadi kontrak matlamat.
 
-`/goal pause`, `/goal resume` dan `/goal drop` bukan perintah slash. Jeda, sambung dan henti terletak pada kad matlamat dalam panel **Umum** perbualan dan pada halaman matlamat (bar sisi → **Matlamat**). Menyambung, dan menaikkan bajet, adalah milik orang yang memulakan matlamat.
-
-:::note[Mengapa ia menyampuk sama sekali]
-Objektif autonomi ialah satu-satunya tempat ringkasan yang kabur benar-benar mahal. Larian itu bekerja berjam-jam pada objektif yang "selesai"-nya tidak ditakrifkan oleh sesiapa, kemudian melaporkan kejayaan mengikut ukurannya sendiri. Lima soalan lebih murah daripada satu larian sepanjang malam yang tamat apabila ia rasa sudah tamat.
-:::
+`/goal pause`, `/goal resume` dan `/goal drop` bukan perintah slash. Jeda, sambung dan henti terletak pada kad matlamat dalam panel **Umum** perbualan dan pada tab matlamat.
 
 ### `/loop [every <interval>] [flags] <prompt>`
 
 **Penghantaran.** Mencipta jadual yang membangunkan ejen dengan gesaan sekarang dan kemudian lagi: setiap sela (sekurang-kurangnya 60 saat), atau, tanpa `every`, selepas kelewatan yang ejen pilih setiap kali (1 hingga 60 minit). `--max <N>` mengehadkan larian, `--days <N>` menamatkannya (30 hari secara lalai), `--budget <dollars>` mengehadkan perbelanjaannya. Lihat [Jadual dan panggilan bangun](/ms-MY/manual-pengguna/panduan-cara/jadual-panggilan-bangun/).
-
-`/loop` tidak lagi memulakan matlamat, dan nombor di permulaan bukan kiraan larian.
 
 ### `/schedule <when> [flags] <prompt>`
 
@@ -47,15 +41,13 @@ Objektif autonomi ialah satu-satunya tempat ringkasan yang kabur benar-benar mah
 
 ### `/refine`
 
-**Penghantaran.** Meminta kajian baca sahaja yang ringkas terhadap kerja perbualan, yang mungkin mencadangkan penambahbaikan kepada memori, polisi, nota ejen atau kemahiran. Cadangan menunggu di halaman **Penambahbaikan** sehingga seseorang menerimanya. Paling banyak satu kajian setiap perbualan setiap 20 minit.
+**Penghantaran.** Meminta kajian baca sahaja yang ringkas terhadap kerja perbualan, yang mungkin mencadangkan penambahbaikan kepada memori, polisi, nota ejen atau kemahiran. Cadangan menunggu di tab **Penambahbaikan** bagi [**Tetapan → Ruang kerja → Memori**](/ms-MY/manual-pengguna/panduan-cara/urus-memori/#putuskan-penambahbaikan) sehingga seseorang menerimanya. Paling banyak satu kajian setiap perbualan setiap 20 minit.
 
-`/goal`, `/loop`, `/schedule` dan `/refine` hanya bertindak dalam mesej yang anda taip sendiri; daripada ejen, pipeline atau panggilan bangun, teks yang sama ialah mesej biasa. `/goal`, `/loop` atau `/schedule` yang tidak dapat dibaca mengekalkan draf anda, dan satu baris di atas teks dalam penggubah menyatakan apa yang salah.
+`/goal`, `/loop`, `/schedule` dan `/refine` hanya bertindak dalam mesej yang anda taip sendiri, pada mana-mana adapter; daripada ejen, pipeline atau panggilan bangun, teks yang sama ialah mesej biasa. `/goal`, `/loop` atau `/schedule` yang tidak dapat dibaca mengekalkan draf anda, dan satu baris di atas teks dalam penggubah menyatakan apa yang salah.
 
 ### `/vibe [task]`
 
-**Penghantaran.** Menukar sesi itu menjadi **pengarah**: alatnya sendiri turun kepada `read` campur lima kata kerja pekerja, dan pekerja latar belakang melakukan penyuntingan. Lihat [Arahkan pekerja latar belakang](/ms-MY/manual-pengguna/panduan-cara/arahkan-pekerja-latar-belakang/).
-
-Pekerja tidak pernah hidup melebihi modus itu — keluar akan mematikan setiap daripada mereka.
+**Penghantaran. Hanya harness terbina dalam.** Menukar sesi itu menjadi **pengarah**: alatnya sendiri turun kepada `read` campur lima kata kerja pekerja, dan pekerja latar belakang melakukan penyuntingan. Lihat [Arahkan pekerja latar belakang](/ms-MY/manual-pengguna/panduan-cara/arahkan-pekerja-latar-belakang/).
 
 ---
 
@@ -63,7 +55,7 @@ Pekerja tidak pernah hidup melebihi modus itu — keluar akan mematikan setiap d
 
 ### `/compact`
 
-**Setempat → pelayan.** Melipat sejarah lama menjadi ringkasan berlabuh dan meneruskan pada konteks yang dipadatkan itu. Tiada argumen yang menghadap model: perintah itu tidak pernah bergerak sebagai mesej, dan pusingan pemadatan itu tidak menerima petunjuk fokus.
+**Setempat → pelayan.** Melipat sejarah lama menjadi ringkasan berlabuh dan meneruskan pada konteks yang dipadatkan itu. Ia tidak mengambil argumen. Semasa ejen masih bekerja ia ditolak dengan "Ejen masih bekerja. Padatkan apabila pusingan selesai."
 
 ### `/shake [target]`
 
@@ -75,8 +67,6 @@ Pekerja tidak pernah hidup melebihi modus itu — keluar akan mematikan setiap d
 | `images`      | Tangkapan skrin lama, dengan teksnya dikekalkan |
 | `all`         | Kedua-duanya                              |
 
-Inilah jalan keluar untuk "konteks saya gemuk tetapi saya tidak mahu ringkasan".
-
 ### `/context [agent]`
 
 **Setempat.** Membuka penjelajah konteks untuk ejen perbualan ini dalam satu tab
@@ -84,22 +74,13 @@ tersendiri: setiap segmen dan bahagian tetingkap konteksnya — gesaan sistem,
 kemahiran, fail konteks, skema alat, sejarah dan imej — dengan kos setiap satu dan
 kandungan verbatim di sebaliknya.
 
-Tab itu dikunci pada pasangan (ruang, ejen), jadi menjalankannya dua kali
-memfokuskan semula satu tab dan bukannya menindan salinan huraian yang sama.
-
-Dalam ruang dengan **lebih daripada satu ejen**, `/context` kosong membuka tetingkap yang sedang dibaca oleh meter konteks pengepala — ejen mana yang terakhir bekerja di sini, iaitu ejen yang mesejnya berada di bahagian bawah jejak — dan tab itu dilabel `Context · <name>` supaya ia menyatakan kepunyaan siapa. Namakan ejen lain untuk bertukar: `/context qa` (`@` adalah pilihan). Nama yang ditaip
-diselesaikan secara tepat, tidak pernah secara kabur: dua ejen memegang dua tetingkap
-berbeza, jadi hampir-tepat yang membuka tetingkap yang lain ialah jawapan yang kelihatan munasabah kepada soalan yang anda tidak tanyakan.
-
-Penjelajah yang sama berada di sebalik cip meter konteks dalam pengepala ruang, yang
-mengikuti ejen yang sama itu — perintah dan cip itu tidak pernah boleh berselisih
-tentang maksud "konteks" di sini.
+Dalam ruang dengan **lebih daripada satu ejen**, `/context` kosong membuka tetingkap yang sedang dibaca oleh meter konteks pengepala — ejen mana yang terakhir bekerja di sini, iaitu ejen yang mesejnya berada di bahagian bawah jejak — dan tab itu dilabel `Context · <name>` supaya ia menyatakan kepunyaan siapa. Namakan ejen lain untuk bertukar: `/context qa` (`@` adalah pilihan). Nama yang ditaip mesti sepadan tepat.
 
 ---
 
 ## Bertanya tentang perbualan
 
-Semua ini membelanjakan satu panggilan model dan **tidak pernah mengubah perbualan**. Giliran sebenar ejen yang seterusnya melihat tepat apa yang akan dilihatnya juga, dan itulah keseluruhan nilai bertanya.
+Ini menggunakan satu panggilan model dan **tidak pernah mengubah perbualan**.
 
 ### `/handoff [focus]`
 
@@ -108,10 +89,6 @@ Semua ini membelanjakan satu panggilan model dan **tidak pernah mengubah perbual
 ### `/btw <question>`
 
 **Sampingan.** Menjawab soalan tentang kerja setakat ini tanpa menambahkan soalan atau jawapan itu ke dalam transkrip.
-
-:::note[Dua perintah, satu pelaksanaan]
-Kedua-duanya sama bentuk — ambil perbualan sebagaimana adanya, ajukan satu soalan tentangnya, jangan simpan mana-mana satu pihak. Dilaksanakan sekali supaya ia tidak boleh terpesong menjadi dua tanggapan berbeza tentang "konteks setakat ini".
-:::
 
 ---
 
@@ -127,7 +104,7 @@ Kedua-duanya sama bentuk — ambil perbualan sebagaimana adanya, ajukan satu soa
 
 ### `/dump`
 
-**Setempat.** Menyalin transkrip ke papan klip sebagai markdown, dengan panggilan alat dalam blok yang boleh dikuncupkan. Penaakulan sengaja dikecualikan: transkrip yang ditampal ke dalam laporan pepijat dibaca oleh manusia.
+**Setempat.** Menyalin transkrip ke papan klip sebagai markdown, dengan panggilan alat dalam blok yang boleh dikuncupkan. Penaakulan ditinggalkan.
 
 ---
 
@@ -139,27 +116,30 @@ Kedua-duanya sama bentuk — ambil perbualan sebagaimana adanya, ajukan satu soa
 
 ### `/skill:<name> [args]`
 
-**Penghantaran.** Mengaplikasikan kemahiran yang dipasang. Kemahiran berada di bawah awalan `skill:` tersendiri supaya ia tidak berkongsi ruang nama dengan perintah terbina — tanpanya, kemahiran bernama `plan` akan kekal tidak dapat dicapai selama-lamanya.
+**Penghantaran. Hanya harness terbina dalam.** Mengaplikasikan kemahiran yang dipasang.
 
 ### `/<your-command> [args]`
 
-**Penghantaran.** Mana-mana fail markdown di bawah `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` atau `.opencode/commands` dalam repo. Fail bersarang `foo/bar.md` juga boleh dicapai sebagai `foo:bar`.
+**Penghantaran. Hanya harness terbina dalam.** Mana-mana fail markdown di bawah `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` atau `.opencode/commands` dalam repo. Fail bersarang `foo/bar.md` juga boleh dicapai sebagai `foo:bar`.
 
-Penemplatan: `$1`, `$@`, `$@[start:length]` dan `$ARGUMENTS`. Frontmatter boleh menetapkan `description` (autolengkap komposer). `allowed-tools` dan `model` dihuraikan daripada fail itu tetapi pemanggilan perintah pengguna pada masa ini hanya menggantikan argumen ke dalam badan — ia tidak mengubah model atau permukaan alat larian itu.
-
-Kemahiran hanya dicapai sebagai `/skill:<name>`, jadi perintah yang ditulis pengguna tidak pernah bertembung dengannya.
+Templat: `$1`, `$@`, `$@[start:length]` dan `$ARGUMENTS`; tanpa pemegang tempat, argumen ditambah pada badan. Badan arahan menggantikan mesej anda; frontmatter seperti `allowed-tools` atau `model` tidak menukar model larian atau permukaan alatnya. Arahan repo tidak muncul dalam autolengkap penggubah.
 
 ---
 
 ## Kata kunci ajaib
 
-Bukan perintah. Perkataan huruf kecil yang berdiri sendiri di mana-mana dalam gesaan melampirkan arahan tersembunyi untuk giliran itu.
+Bukan arahan. Pada harness terbina dalam, perkataan huruf kecil yang berdiri sendiri di mana-mana dalam gesaan melampirkan arahan tersembunyi untuk giliran itu.
 
 | Perkataan          | Kesan                                                             |
 | ------------- | ------------------------------------------------------------------ |
 | `ultrathink`  | Usaha penaakulan maksimum untuk giliran itu                              |
 | `orchestrate` | Wakilkan kerja bebas secara selari dan sahkan setiap fasa        |
 
-Pencocok itu sengaja ketat tentang sempadan. `orchestrate,` sepadan; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` dan `orchestrate()` tidak, dan blok kod berpagar, rentang sebaris serta bahagian XML ditopengkan terlebih dahulu. Tanpa itu, menampal jejak tindanan akan mengubah cara ejen bertindak.
+`orchestrate,` sepadan; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` dan `orchestrate()` tidak, dan perkataan di dalam blok kod berpagar, kod sebaris serta bahagian XML diabaikan.
 
----
+## Lihat juga
+
+- [Sembang dengan ejen](/ms-MY/manual-pengguna/panduan-cara/sembang-dengan-ejen/)
+- [Gunakan modus pelan](/ms-MY/manual-pengguna/panduan-cara/modus-pelan/)
+- [Kejar matlamat](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/)
+- [Sejarah perbualan](/ms-MY/manual-pengguna/konsep/sejarah-perbualan/)

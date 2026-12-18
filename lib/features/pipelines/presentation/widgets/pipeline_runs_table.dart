@@ -41,7 +41,7 @@ class PipelineRunsTable extends StatelessWidget {
   final DateTime now;
 
   /// Resolves a run's friendly pipeline name (null → the row falls back to the
-  /// template id).
+  /// pipeline id).
   final String? Function(PipelineRun run) titleFor;
 
   /// Opens a run's page.

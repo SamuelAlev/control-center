@@ -1,8 +1,8 @@
 ---
 title: Authorisation — who may do what, and how you prove it
-description: The permission catalogue behind Control Center's roles, the tamper-evident audit trail every authorisation decision lands in, and the install-wide controls an operator can pin.
+description: The roles, repository grants and per-object sharing behind Control Center's access decisions, the server owner's place above them, and the audit trails every decision lands in.
 slug: en-GB/manual/concepts/authorisation
-sourceHash: 87b5e5f05a3125350b68ff4f941b019de6eb8989
+sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
 ---
 
 Control Center answers two authorisation questions, and they are genuinely
@@ -11,51 +11,24 @@ and repositories. **"May this agent cause this effect?"** is about actions,
 arguments and blast radius — that one is [Guardrails](/en-GB/manual/concepts/guardrails/).
 
 This page is the first question, plus the record both of them leave behind.
-
-## One decision point
-
-Every human-side authorisation decision resolves through a single function:
-
-```
-can(principal, permission, resource) → allow | deny + why
-```
-
-A **permission** is `<domain>:<tier>` — `tickets:write`,
-`members:administer`, `repos:read`. The catalogue is **derived**, not
-hand-written: it is computed from the operation surface itself (the op's name
-prefix gives the domain, the role floor it already enforces gives the tier),
-so all ~550 operations carry a permission without anyone typing one.
-
-That derivation is the property worth protecting. It means a NEW operation is
-gated by default — the failure mode of a hand-annotated model is that
-somebody forgets, and the thing they forget is the gate. A ratchet test pins
-the resulting domain set, so adding an operation under a new prefix is a
-naming decision a human makes rather than an accident.
-
-The four tiers map exactly onto the built-in roles:
-
-| Tier | Role floor | Example |
-|---|---|---|
-| `read` | guest | `tickets:read` |
-| `write` | member | `tickets:write` |
-| `administer` | admin | `members:administer` |
-| `own` | owner | `workspace:own` |
+Every decision is made on the server; a client only hides controls that would
+be refused.
 
 ## Roles
 
-Five built-in roles — **owner, admin, member, viewer, guest** — are presets
-over that catalogue. Ownership is a single seat per workspace, handed over
-explicitly with **Transfer ownership** (an owner who leaves is otherwise
-unremovable: SCIM deprovisioning refuses any workspace owner — transfer
-first).
+Five built-in roles, **owner, admin, member, viewer, guest**, set what a
+person may do in a workspace (see
+[Manage members](/en-GB/manual/guides/manage-members/#change-a-role-or-repository-access)).
+Ownership is a single seat per workspace, handed over explicitly with
+**Transfer ownership**; single sign-on deprovisioning refuses a workspace
+owner, so transfer first.
 
 **Custom roles are subtractive.** A custom role names a base preset (`admin`,
 `member`, `viewer` or `guest` — never `owner`) and a set of permissions
 REMOVED from it — "admin, but cannot manage members". It can never grant more
-than its base, which is what makes them safe to introduce into an existing
-install: every existing check remains a sound upper bound. Members hold them
-as `custom:<id>`, and a client too old to understand that value falls back
-to guest rather than guessing.
+than its base. The app has no editor for custom roles yet: a role is created
+through the server's `roles.upsert` operation, and the members list can then
+assign it.
 
 Underneath roles sit **per-repo grants** (`none` / `read` / `review` /
 `write`, see [Changing code needs the write grant](#changing-code-needs-the-write-grant)):
@@ -116,7 +89,24 @@ but are not exempt from the forge half; the server owner is.
 For a conversation everyone should be able to read, create the space with no
 repositories, or only with repositories everyone can read.
 
-A [shared sidebar folder](/en-GB/manual/guides/spaces/#share-a-folder) passes its role down to the spaces filed in it, and nothing more: it stands in for being invited to each space, never for the repository grant or the forge read.
+## Sharing documents, folders and spaces
+
+Some things are shared one at a time, with a role on that one object:
+
+- **Documents** are private to their creator until shared. **Viewer** reads,
+  **Editor** also changes, **Owner** also shares and deletes. A document can be
+  shared with people, agents, teams or every workspace member.
+- **Sidebar folders** are private to their creator until shared with people or
+  the whole workspace, with the same three roles. A folder's role passes down
+  to the spaces filed in it (see
+  [Share a folder](/en-GB/manual/guides/spaces/#share-a-folder)).
+- **A private space** is open only to the people seated in it. Its owner seats
+  others and deletes it. A workspace admin can hand it over or delete it, but
+  cannot read it.
+
+Sharing never stands in for the repository half: a space with repositories
+still needs the reader's grant and forge read on each of them. When a member
+is removed, the admin names who takes over the documents only they owned.
 
 ## The server owner
 
@@ -138,7 +128,7 @@ the server owner can:
   terminal, tasks and extensions.
 - Open a pull request or a conversation's worktree in a native editor. The
   editor starts on the server's own screen, as the server's user.
-- Save or approve an [environment](/en-GB/manual/guides/environments/) definition
+- Save or approve an [environment](/en-GB/manual/reference/environments/#who-can-save-a-definition) definition
   that runs anything on the host: host placement, a check that runs a
   command, or a provision or archive task.
 - Run agents on a server whose machine has no sandbox. Everyone else's runs
@@ -156,60 +146,43 @@ the server owner can:
 - Confirm a person's email address, so single sign-on can match it (see
   [Connect an OpenID Connect provider](/en-GB/manual/guides/sso-oidc/#how-sign-ins-match-existing-accounts)).
 - Change install-wide settings: SSO, provider credentials, the MCP endpoint
-  and its token, model management, Connect, and whole-install backups. These
-  operations declare **server authority** and are refused for everyone else.
-
-There is deliberately one operator identity and one definition of it.
+  and its token, model management, Connect, and whole-install backups.
 
 ## The audit trail
 
-Every authorisation decision — **allow and deny** — is appended to a
-per-workspace, hash-chained audit trail.
-
-A deny-only log answers "what did we block?" but not "what did this agent
-actually do, and who authorised it?", which is the question an incident review
-starts from. So each entry records the full attribution chain: the acting
-principal, the human it acted on behalf of, the delegation it arrived through,
-the action and its arguments (as a digest), the decision, and **the rule that
-decided**.
+Every guardrail decision, **allow and deny**, is appended to a per-workspace,
+hash-chained audit trail, shown as
+**Authorization audit trail** on **Settings → Workspace → Agent permissions**.
+Each entry records who acted, the person it acted for, the action, the
+decision and **the rule that decided**, so it answers "what did this agent
+actually do, and who authorised it?", not only "what did we block?".
 
 Entries are chained: each one's hash covers the previous one's, so editing,
 deleting or reordering any row breaks every hash after it. **Verify chain**
-re-derives the whole thing and names the first link that does not hold. An
-audit log you cannot check is a log; one you can re-derive is evidence.
+re-derives the whole thing and names the first link that does not hold.
 
-Two consequences worth knowing:
+The trail is kept 180 days. Older entries are replaced by a checkpoint that
+carries the last removed entry's hash, so what remains still verifies.
 
-- The audit table is **exempt from age-based pruning**. A hash chain cannot
-  be trimmed from the middle. Retention is export-then-truncate, and the
-  truncation leaves a checkpoint carrying the removed segment's terminal
-  hash, so what survives still verifies back to the beginning.
-- It sits **beside** the activity timeline, not on top of it. The timeline is
-  what people did; this is what was authorised and refused. A shared
-  correlation id reads one call across both.
+### The audit log
 
-It exports as newline-delimited JSON and can stream to a SIEM (Splunk,
-Elastic, Sentinel — an HTTP endpoint with a bearer token). Streaming is
-best-effort by design: a SIEM being down must never block an agent's tool
-call, and the durable, verifiable copy is on disk either way.
+**Settings → Server → Audit log** answers a different question: who changed
+what, where, and how it ended. It reads two trails in one table. The server
+owner sees the server's own operations (server settings, SSO, backups and the
+like), recorded with the names of their arguments but never their values.
+Each workspace admin sees the activity of every workspace they administer.
+Filter by **Actor**, **Workspace**, **Outcome** (**Succeeded**, **Denied**,
+**Failed**) and **Time**, or search; refusals appear as **Denied**. The page is
+shown only to the server owner and workspace admins.
 
-## Sessions
+## Related concepts
 
-An install can set a **maximum session age** and an **idle timeout**. Both are
-enforced at the device-credential check every authenticated lane funnels
-through — a session bound a client could ignore answers a questionnaire, not
-an attacker. An install can also require SSO, which disables manual pairing
-for new devices (with a lockout guard: it refuses while no working SSO
-connection exists).
+- [Guardrails](/en-GB/manual/concepts/guardrails/): what an agent may do, and the rules behind each decision
+- [Sandbox and security](/en-GB/manual/concepts/sandbox-security/): what holds an agent run on the server's machine
+- [Workspaces](/en-GB/manual/concepts/workspaces/): the boundary every role and grant lives in
 
-## What this is not
+## Related guides
 
-- **Not per-object ACLs.** There is no per-ticket or per-message permission,
-  deliberately. Repository-level separation is what teams actually ask for
-  and it exists; per-object sharing is a combinatorial surface with no
-  demonstrated demand here.
-- **Not a policy engine you configure in a DSL.** The vocabulary is closed on
-  purpose, so the whole policy can be rendered, explained and enumerated.
-- **Not enforced anywhere but the server.** Client-side checks exist only to
-  avoid offering a control that will be refused. The authoritative decision
-  is always the server's.
+- [Manage members](/en-GB/manual/guides/manage-members/): roles and repository access
+- [Write documents and canvases](/en-GB/manual/guides/documents/#share-a-document): share a document
+- [Configure guardrails](/en-GB/manual/guides/configure-guardrails/)

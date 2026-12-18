@@ -3,38 +3,26 @@ title: Manage costs
 description: See what your agents are spending, cap an autonomous run and cut token use.
 ---
 
-This guide shows you how to see what agent runs cost and how to cap an autonomous run.
-
-## How costs are recorded
-
-Every agent run writes a run log carrying its input tokens, output tokens, reasoning tokens, cached read and cached write tokens, an estimated cost in micro-dollars (millionths of a US dollar) and the cost of any subagents it spawned.
-
-Pricing comes from the models.dev catalogue, which is used only to enrich the model list with price and context window — never as a source of model ids. A model the catalogue cannot price records **$0** and zero-cost runs are excluded from the **Usage & cost** summary. A local Ollama model therefore shows no spend at all, though its token counts are still recorded. A flat-rate plan (kimi-code, a Claude subscription) is the same only when the catalogue has no price for the served model; if it does, the run is estimated at those rates anyway. Under a fallback chain the run is priced against the model that actually served it, not the one requested.
+Every agent run records its tokens and an estimated cost. Prices come from the models.dev catalogue; a model the catalogue cannot price, such as a local model, records **$0** while its token counts are still recorded.
 
 ## See what you are spending
 
-### Observability → Insights
+### Observability
 
-Reach it from the sidebar footer → **Observability**. The **Usage** tab opens first (lifetime token totals); switch to **Insights** — the second tab — for the main cost surface:
+Open **Observability** from the sidebar footer. The **Usage** tab shows token totals and activity over time. The **Insights** tab is the main cost view:
 
-- A time-range picker: last 24 hours, last 7 days, last 30 days, or all time
-- Faceted filters over agent, model, status and role, as dismissible chips
-- A KPI strip: total runs, total cost, error rate, cache rate, tokens per second, average latency and time to first token, each with a change against the previous period (hidden on "All time")
-- Activity and cost charts, plus a **cost by role** breakdown splitting spend across the main agent, its subagents and its advisor
-- A per-agent table sorted by cost, top ten with a show-all toggle. Tapping a row filters every other surface to that agent
-- The granular run log, which docks a transcript drawer for a selected run
+- Activity and cost charts, and cost split between the main agent, its subagents and its advisor
+- The agents with the highest cost (the top ten, with a toggle for all). Select one to filter the rest of the tab to that agent
 
-:::note["All time" is not all time]
-The run feed subscribes to the 2000 most recent run logs across every workspace, then filters to the active one. On a busy multi-workspace server, older history for a quiet workspace falls out of that window.
-:::
+The other tabs, and which runs the hub reads, are in [Read Observability](/manual/guides/observability/).
 
-### Settings → Server → Model providers
+### Provider plan usage
 
-The **Usage & cost** card on this page shows the last seven days of observed spend as a single dollar figure, with a per-provider breakdown and, when a provider publishes one, the time until the next quota window resets.
+The usage chip in the title bar shows how much of each connected provider plan you have used, or the balance left on a prepaid account. Open it for each account's usage windows and when they reset. A provider's page under **Settings → Server → Model providers** and the tray panel show the same.
 
 ### A single agent's runs
 
-**Settings → Workspace → Agents** → select an agent → **Logs** lists its runs with status, duration, start and completion times, PID and adapter. This tab does **not** show cost — use the per-agent table in Observability → Insights for that.
+**Settings → Workspace → Agents** → select an agent → **Logs** lists its runs. This tab shows no cost; use the agent table on the **Insights** tab for that.
 
 ## Cap an autonomous run
 
@@ -53,50 +41,23 @@ These runs have a spend cap. A run you start by sending a message does not.
 | A run a schedule or watch starts | 5 dollars; the schedule stops at its own cost cap (50 dollars unless you pass `--budget`, or the workspace's default) |
 | The review after a goal, or `/refine` | 1 dollar |
 
-- A capped run stops when its priced spend reaches the cap, on the built-in harness, Claude Code and ACP agents. At 90% the built-in harness and Claude Code first steer the agent to wrap up and leave a clean handoff, so it does not die mid-task. An ACP agent is cancelled at the cap.
-- The goal's _remaining_ budget is threaded into each segment, so an explicit budget is never overshot by a whole segment.
-- `--days N` adds a deadline and `--max N` a segment ceiling. Both are opt-in; without them the goal is bounded by cost and by its no-progress stop.
+- A capped run stops when its priced spend reaches the cap.
 - A goal that hits its budget stops at **Budget exhausted** and resumes only with a higher budget, which only the person who started it can give.
-- A pipeline run held at its orchestration's cap waits until its requester presses **Raise cap** on the pipeline run's page. The new cap must be above the old one and what was spent, at most 1,000 dollars, and a cap is never removed.
-
-Because the cap is priced, a model the catalogue cannot price never reaches it. Such a run is bounded instead by the doom-loop repetition guard, a goal's no-progress stop and its give-up after three consecutive failures, and you.
-
-A message in a space, an @-mention, or a pipeline step outside a capped orchestration has no spend cap of its own. The run ends when the model stops, when you stop it, or when the doom-loop guard steers it.
+- A pipeline run held at its orchestration's cap waits until its requester presses **Raise cap** on the pipeline run's page.
 
 ## Cut token use
 
-### Compact a long conversation
-
-Type `/compact` in the space's composer. The command is intercepted client-side and never lands in the transcript; the server folds older history into an anchored summary and the conversation continues on the compacted context.
-
-Compaction is refused while an agent is mid-turn and when there is nothing old enough to fold. The built-in harness also compacts on its own as history approaches the model's context window.
-
-### Choose the effort level deliberately
-
-An agent's **Reasoning effort** (Settings → Workspace → Agents) offers whatever levels the selected model publishes. Higher levels spend more reasoning tokens. Reserve the top levels for work that needs them.
-
-### Choose the model per agent
-
-Model is a per-agent field, so a formatting or triage agent can run on a cheap model while an architecture agent runs on an expensive one. Filter the per-agent table in Observability → Insights by model to see which pairing is actually costing you.
-
-### Look for runs with outsized token counts
-
-Open the Insights run log (the newest 50 filtered runs) and the transcript drawer on anything unusual. The common causes are an over-long system prompt or persona, context that should have been compacted and a task that should have been several smaller ones.
-
-## What happens if a budget is set out of band
-
-For completeness, if `monthlyBudgetMicros` or a budget policy is written directly to an agent row:
-
-- Budgets are evaluated **after** a run completes, not before dispatch. A listener on run completion compares the agent's month-to-date spend against its ceiling.
-- Crossing the soft threshold (80% by default) records a warning incident and fires a `BudgetThresholdCrossed` event you can hang a pipeline trigger on.
-- Exhausting the budget records a hard incident, fires the same event and flips the agent's lifecycle status to `paused`.
-- The pre-dispatch block exists but is consulted only by the orphan-run reaper and the stranded-ticket reconciler when scheduling recovery — a normal dispatch never reaches it and nothing on the dispatch path checks the paused status. The only visible signal is the lifecycle badge in the org chart.
+- **Compact a long conversation.** Type `/compact` to fold older history into a summary. See [Conversation history](/manual/concepts/conversation-history/).
+- **Choose the effort level.** An agent's **Reasoning effort** (**Settings → Workspace → Agents**) offers the levels its model publishes.
+- **Choose the model per agent.** A triage agent can run on a cheap model while an architecture agent runs on an expensive one.
+- **Look for runs with outsized token counts.** Open the transcript of anything unusual in the **Insights** run list. Common causes are a long system prompt or persona, a conversation that should have been compacted, and a task that should have been several.
 
 ## Related guides
 
+- [Read Observability](/manual/guides/observability/)
 - [Create and configure an agent](/manual/guides/create-agent/)
 - [Manage adapters and models](/manual/guides/adapters/)
-- [Run agent diagnostics](/manual/guides/agent-diagnostics/)
+- [Diagnose an agent](/manual/guides/agent-diagnostics/)
 - [Agent configuration reference](/manual/reference/agent-configuration/)
 
 ## Related concepts

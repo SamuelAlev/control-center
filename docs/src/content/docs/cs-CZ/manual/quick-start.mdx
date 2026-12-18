@@ -2,7 +2,7 @@
 title: Rychlý start
 description: Nainstaluj Control Center, nastav jednoho agenta a sleduj, jak pracuje na tvém repozitáři.
 slug: cs-CZ/prirucka/rychly-start
-sourceHash: 37fbb567fbd28ec3a5d85ee2790d86239cca2b4c
+sourceHash: 910aa01b74e06022434e3f964791e0d525846656
 ---
 
 Tohle je nejkratší úplná cesta od nuly k agentovi, který pracuje na tvém vlastním kódu. Jdi v tomhle pořadí. Každý krok stojí na tom předchozím.
@@ -13,56 +13,39 @@ Potřebuješ Git, účet GitHub a buď účet u poskytovatele modelů (Anthropic
 
 Nainstaluj Control Center podle [Instalace](/cs-CZ/prirucka/instalace/) a otevři ho.
 
-Při prvním spuštění desktop zobrazí **Vítejte v Control Center**. Zvol **Spustit v této aplikaci**. Control Center na tomhle stroji spustí headless `cc_server`, který vlastní tvoje data a dělá všechnu práci. Neuvidíš ho. Místo toho se otevře obrazovka úvodního nastavení.
+Při prvním spuštění desktop zobrazí **Vítejte v Control Center**. Zvol **Spustit v této aplikaci**. Control Center spustí svůj vlastní server na tomto stroji; panel **Aktivita serveru** ukazuje jeho průběh, pak se otevře úvodní nastavení.
 
 :::note[Nechceš nic instalovat?]
-Ta samá aplikace běží v prohlížeči na [app.usectrl.dev](https://app.usectrl.dev) se
-stejnými funkcemi. Karta prohlížeče server hostovat neumí, takže ho dodáš ty:
-spusť `cc_server` lokálně a připoj se na `ws://localhost:9030`, nebo aplikaci namiř na
-server na jiném stroji. Tenhle rychlý start jde cestou desktopu, protože server
-nastavovat nemusíš. Cestu prohlížečem popisuje
-[Instalace](/cs-CZ/prirucka/instalace/#použij-ho-v-prohlížeči).
+Stejná aplikace běží v prohlížeči na [app.usectrl.dev](https://app.usectrl.dev), ale karta prohlížeče nemůže hostovat server, takže ho spustíš sám. Viz [Instalace](/cs-CZ/prirucka/instalace/#použij-ho-v-prohlížeči).
 :::
 
 ## Krok 2: Projdi úvodní nastavení
 
-Kroky úvodního nastavení jdou po řadě. Dopředu se přeskočit nedá. První se ukáže jen vlastníkovi serveru, což jsi na desktopu s vlastním serverem ty.
+Úvodní nastavení spouští své kroky popořadě. Na počítači, který běží vlastní server, jsi vlastník serveru, takže uvidíš všechny:
 
-1. **Přihlášení** (jen vlastník serveru): vyber, jak tento server přihlašuje lidi ke GitHubu, Google Calendar a Linear: **Použít aplikace Control Center**, **Použít vlastní aplikace** nebo **Použít vlastní server Connect**. S vlastními aplikacemi nastaví **Vytvořit moji aplikaci GitHub** GitHub v jednom kroku. Později to změníš v **Nastavení → Server → Jednotné přihlášení**.
-2. **Připojit**: přihlas se ke GitHubu, nebo vlož token GitLabu či Bitbucketu. Pověření se uloží na server a připojí se k tvému účtu.
-3. **Pracovní prostor** (jen vlastník serveru): pojmenuj první pracovní prostor a volitelně vyber logo. Ostatní čekají na **Zatím nejste v pracovním prostoru**, dokud jim ho vlastník serveru nevytvoří nebo je správce pracovního prostoru nepozve. Jeho vytvoření založí šest agentů, CEO a `qa`, `architect`, `engineer`, `librarian` a `content-synthesizer`, a vestavěné šablony pipeline.
-4. **Sandbox**: zapíše preferenci sandboxu. Pokračovat jde po obou volbách.
-5. **Adaptér**: vyber adaptér a model, které mají mít agenti jako výchozí. Zvol **Control Center (built-in)** a ve výběru poskytovatele, který se objeví, se přihlas k poskytovateli modelů. Seznam modelů zůstane prázdný, dokud jednoho nepřipojíš. Dokončení tohohle kroku zapíše adaptér a model i agentovi CEO v pracovním prostoru.
-6. **Hlas (volitelné)**: nainstaluj řečový model na zařízení pro diktování, nebo krok přeskoč.
+1. **Vy**: zvol své uživatelské jméno.
+2. **Přihlášení**: vyber, jak tento server přihlašuje lidi ke GitHubu, Google Calendar a Linear: **Použít aplikace Control Center**, **Použít vlastní aplikace** nebo **Použít vlastní server Connect**. S vlastními aplikacemi nastaví **Vytvořit moji aplikaci GitHub** GitHub v jednom kroku. Později to změníš v **Nastavení → Server → Jednotné přihlášení**.
+3. **Připojit**: přihlas se ke GitHubu, nebo vlož token GitLabu či Bitbucketu.
+4. **Pracovní prostor**: pojmenuj první pracovní prostor a volitelně vyber logo. Jeho vytvořením se založí šest agentů, CEO a `qa`, `architect`, `engineer`, `librarian` a `content-synthesizer`, a vestavěné pipeline.
+5. **Sandbox**: zapíše preferenci sandboxu. Pokračovat jde po obou volbách.
+6. **Adaptér**: vyber adaptér a model, které mají mít agenti jako výchozí. Zvol **Control Center (built-in)**, pak v nabídce poskytovatele, která se objeví, se přihlas k poskytovateli modelů. Seznam modelů zůstane prázdný, dokud jednoho nepřipojíš. Tvoje volba se nastaví na každého založeného agenta.
+7. **Hlas (volitelné)**: nainstaluj řečový model na zařízení pro diktování, nebo krok přeskoč.
 
 Control Center pak otevře doručenou poštu pracovního prostoru.
 
 :::note[Co omezuje běh agenta]
-Příkazy agenta se obalí nativním sandboxem operačního systému hostitele, když je k dispozici: Seatbelt na macOS, bubblewrap na Linuxu. Windows backend nemá. Na hostiteli bez něj startují jen běhy vlastníka serveru a drží je jen ostatní vrstvy. Vlastní worktree konverzace (`git worktree` na Windows; copy-on-write tam, kde je `rift`), pověření vydaná při spuštění a odebraná při úklidu a guardraily akcí. Ostatní běhy se odmítnou, dokud vlastník serveru nenainstaluje sandbox nebo sandboxing nevypne pro všechny. Viz [Sandbox a zabezpečení](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/).
+Příkazy agentů běží v systémovém sandboxu hostitele, je-li k dispozici. Každá konverzace pracuje na vlastní kopii tvých repozitářů. Viz [Sandbox a bezpečnost](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/), co která platforma podporuje.
 :::
 
 ## Krok 3: Přidej repozitář
 
 Jdi do **Nastavení → Pracovní prostor → Repozitáře** a klepni na **Přidat repozitář**.
 
-Dialog prochází složky na stroji, kde běží server, ne na tvém klientovi, a drží se kořenů, které server smí vystavit (ve výchozím stavu domovský adresář jeho uživatele). Zaškrtávací pole dostane jen git checkout. Zaškrtni svůj a zaregistruj ho.
+Dialog prochází složky na stroji, na kterém běží server, a začíná v domovském adresáři jeho uživatele. Zaškrtni svůj checkout a zaregistruj ho. Musí to být git checkout, jehož vzdálený `origin` ukazuje na github.com, gitlab.com nebo bitbucket.org.
 
-Checkout se přijme, jen když leží v pracovním stromu gitu, má remote `origin` a ten míří na podporovaný forge: github.com, gitlab.com nebo bitbucket.org. Všechno ostatní se odmítne i s důvodem.
+## Krok 4: Zkontroluj adaptér a model agenta
 
-Repozitáře patří k pracovnímu prostoru: registrace checkoutu ho vloží do _tohoto_ pracovního prostoru. Samostatný krok propojení není.
-
-## Krok 4: Dej agentovi adaptér a model
-
-Jdi do **Nastavení → Pracovní prostor → Agenti**. V soupisce vyber agenta `engineer`.
-
-Na kartě **Nastavení** nastav:
-
-- **Adaptér**: `Control Center (built-in)`
-- **Model**: vyber jeden od poskytovatele, kterého jsi připojil v úvodním nastavení
-
-Stiskni **Uložit změny**.
-
-V praxi tenhle krok vynechat nejde. Krok s adaptérem v úvodním nastavení nastaví adaptér a model každému agentovi, který v tu chvíli existuje; pracovní prostor vytvořený později založí všech šest bez nastavení. Agent bez něj spadne zpět na **Control Center (built-in)** s výchozím modelem Anthropic, takže běží jen s připojeným účtem Anthropic, a když ho máš, tak na modelu, který sis nevybral.
+Přejdi do **Nastavení → Pracovní prostor → Agenti** a vyber agenta `engineer`. Na záložce **Nastavení** zkontroluj, že **Adaptér** a **Model** ukazují to, co jsi vybral při úvodním nastavení. Agenti v pracovním prostoru, který vytvoříš později, začínají bez nich: nastav je tady a stiskni **Uložit změny**.
 
 ## Krok 5: Pošli agentovi úkol
 
@@ -70,7 +53,7 @@ V praxi tenhle krok vynechat nejde. Krok s adaptérem v úvodním nastavení nas
 2. Pojmenuj prostor, pod **Přidat agenty** přidej agenta `engineer` a vytvoř ho.
 3. Napiš konkrétní malý úkol nad repozitářem, který jsi zaregistroval, a stiskni Enter.
 
-Control Center pro tuhle konverzaci připraví copy-on-write worktree repozitářů pracovního prostoru, složí prompt z role, persony a skillů agenta a z kontextu prostoru a odešle běh. Zdrojového checkoutu se nedotkne.
+Control Center pro tuhle konverzaci připraví vlastní kopii repozitářů pracovního prostoru a odešle běh. Zdrojového checkoutu se nedotkne.
 
 ## Krok 6: Sleduj, jak pracuje
 
@@ -80,7 +63,7 @@ Mělo by se stát tohle, v tomhle pořadí:
 - Do přepisu se streamuje uvažování agenta, volání nástrojů a text
 - Po skončení běhu se tlačítko odeslání vrátí
 
-Pak otevři **Nastavení → Pracovní prostor → Agenti**, vyber agenta a podívej se na kartu **Protokoly**: jeden řádek běhu se stavem, dobou trvání, časy začátku a konce a adaptérem, na kterém běžel.
+Pak otevři **Nastavení → Pracovní prostor → Agenti**, vyber agenta a podívej se na kartu **Protokoly**: jeden řádek běhu se stavem, dobou trvání a adaptérem, na kterém běžel.
 
 To je ta smyčka. Všechno ostatní v Control Center, revize pull requestů, pipelines, tickety, schůzky i Slack, z ní vychází.
 

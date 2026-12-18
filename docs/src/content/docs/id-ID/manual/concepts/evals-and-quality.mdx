@@ -2,7 +2,7 @@
 title: Evaluasi dan kualitas
 description: Suite eval dan kampanye skill yang dipatok revisi, serta cara menafsirkan buktinya.
 slug: id-ID/panduan-pengguna/konsep/evaluasi-dan-kualitas
-sourceHash: b9a6769a12328e128f46d51deb2ac66dd401e00f
+sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
 ---
 
 **Observabilitas → Kualitas** memuat suite eval satu tugas sekaligus kampanye
@@ -17,21 +17,9 @@ penyiapan opsional, fixture opsional dengan SHA yang dipatok, dan daftar
 penilai. Penilai mengutamakan yang deterministik; juri rubrik LLM menutupi
 hal yang tidak dapat diungkapkan oleh pemeriksaan tersebut.
 
-Lima suite pemula ditanam saat ruang kerja dibuat. Suite-suite itu mencakup
-proposal orkestrasi, tinjauan yang menemukan bug yang ditanam, mode rencana
-yang tetap baca-saja, mode rencana yang menghasilkan rencana, dan tiket
-bolak-balik. Penanaman mendengarkan `WorkspaceCreated` (diterbitkan oleh `workspace.create`),
-melewati nama yang sudah ada, dan tidak mengisi
-mundur ruang kerja lama.
+Lima suite pemula ditanam saat ruang kerja dibuat. Suite-suite itu mencakup proposal orkestrasi, tinjauan yang menemukan bug yang ditanam, mode rencana yang tetap baca-saja, mode rencana yang menghasilkan rencana, dan tiket bolak-balik. Ruang kerja yang lebih lama tidak diisi mundur.
 
-### Di mana ini muncul
-
-**Observabilitas → Kualitas** (`/workspaces/<id>/observability`) mendaftar
-setiap suite di ruang kerja.
-
-Buat, daftar, edit, dan hapus suite melalui `evals.upsertSuite`,
-`evals.deleteSuite`, dan `evals.watchSuites`. Tab Kualitas adalah daftarnya;
-operasi-operasi tersebut adalah editornya.
+Tab Kualitas mencantumkan setiap suite beserta run terbarunya. Server tidak dapat menjalankan suite: **Jalankan** berakhir dengan "Tidak dapat menjalankan suite".
 
 ## Kampanye skill
 
@@ -43,103 +31,30 @@ diagnostik, bukan skor untuk penemuan normal. [Panduan
 skill](/id-ID/panduan-pengguna/panduan-praktis/kelola-skill/#evaluasi-skill)
 menjelaskan cara memilih perbandingan dan mengotorisasi proses beranggaran.
 
-Bukti melekat pada **hash seluruh paket** yang persis: `SKILL.md`, metadata,
-skrip, referensi, dan aset. Server menangkap paket tak berubah yang telah
-dipindai dan mematok kumpulan tugas, adapter, pengenal penyedia/model native,
-protokol, skema alat, dan inventaris sekitar. Kampanye Claude native juga
-mematok akun terkelola dan versi CLI yang teramati. Menyunting sebuah referensi
-membatalkan bukti yang berlaku meskipun `SKILL.md` tidak berubah. Alias model mencatat apa
-yang diminta, bukan bobot penyedia yang tak berubah.
+Bukti melekat pada **hash seluruh paket** yang persis: `SKILL.md`, metadata, skrip, referensi, dan aset. Server juga mematok korpus, adapter, penyedia, dan model. Menyunting sebuah referensi membatalkan bukti yang berlaku meskipun `SKILL.md` tidak berubah. Alias model mencatat apa yang diminta, bukan bobot penyedia yang tak berubah.
 
-Setiap percobaan mendapat konteks, home, dan status fixture yang segar. Lengan
-berpasangan memakai kebijakan dan kondisi tugas yang sama kecuali intervensi
-skill yang dinyatakan. Target tidak ada berarti metadata dan berkas kandidat
-tidak tersedia, bukan bahwa semua instruksi atau skill latar telah dihapus.
-Prompt tugas tidak boleh menyebut kandidat dalam perbandingan penemuan normal.
+Setiap percobaan mendapat konteks, home, dan status fixture yang segar. Lengan berpasangan memakai kebijakan dan kondisi tugas yang sama kecuali intervensi skill yang dinyatakan. Target tidak ada berarti metadata dan berkas kandidat tidak tersedia, bukan bahwa semua instruksi atau skill latar telah dihapus.
 
-Server memegang otorisasi, eksekusi, anggaran, dan persistensi ruang kerja.
-Klien memilih pengaturan dan menampilkan bukti. Progres bertahan melewati
-sambungan ulang; pembatalan menyimpan hasil sebagian, dan mulai ulang menandai
-pekerjaan yang belum selesai sebagai terhenti alih-alih diam-diam mengulang
-panggilan berbayar. Kampanye ini tidak menyediakan kontrak pelaksana terpisah
-untuk suite eval sembarang.
+Kemajuan tetap bertahan setelah koneksi ulang; pembatalan menyimpan hasil parsial, dan restart menandai pekerjaan yang belum selesai sebagai terinterupsi, alih-alih mengulang panggilan berbayar secara diam-diam.
 
 ## Membaca bukti secara konservatif
 
-- **Hasil menentukan kebenaran.** Pemverifikasi bertipe yang independen
-  memeriksa artefak dan perilaku yang dihasilkan, bukan klaim agen bahwa ia
-  berhasil. Jawaban yang diharapkan tetap berada di luar kurungan kandidat; kode
-  yang dihasilkan dinilai dalam salinan yang dikurung terpisah.
-- **Pemuatan dan kegunaan adalah hal berbeda.** Ketersediaan, pemuatan
-  isi/referensi, dan penggunaan skrip yang teramati menjelaskan eksekusi.
-  Membaca sebuah berkas tidak membuktikan model mengikuti instruksinya; akses
-  yang tidak dapat diamati tetap tidak diketahui.
-- **Pertahankan baseline yang diselaraskan.** Satu proses kandidat yang berhasil
-  saja tidak menetapkan manfaat. Sertakan percobaan ketika skill yang tersedia
-  diabaikan, percobaan yang gagal beserta biayanya; jangan hanya menyimpan
-  ulangan terbaik.
-- **Pengulangan bukan tugas baru.** Laporan mengelompokkan ketidakpastian per
-  tugas. Sampel kecil, cakupan yang hilang, penyimpangan identitas, dan
-  pengeluaran yang tidak diketahui tidak dapat membenarkan rekomendasi adopsi.
-  Kampanye yang selesai masih bisa belum dapat disimpulkan; kegagalan
-  menunjukkan perbaikan bukan bukti kesetaraan atau regresi.
-- **Periksa regresi individual.** Keuntungan agregat tidak boleh menyembunyikan
-  tugas yang dirugikan atau efek samping yang tidak sah. Pemindaian keamanan,
-  pengamatan keselamatan runtime, dan kegunaan tetap terpisah; eksekusi yang
-  lebih murah tidak dapat menggantikan bukti kualitas atau keamanan yang hilang.
-- **Jangan menggabungkan hasil yang tidak sepadan.** Model, harness, kebijakan,
-  fixture, atau kombinasi skill yang lain adalah konfigurasi lain. Pisahkan
-  bukti transfer dan komposisi yang disisihkan dari kasus pengembangan.
+- **Hasil menentukan kebenaran.** Pemverifikasi independen memeriksa artefak dan perilaku yang dihasilkan, bukan klaim agen bahwa ia berhasil.
+- **Pemuatan dan kegunaan adalah hal berbeda.** Membaca sebuah berkas tidak membuktikan model mengikuti instruksinya; akses yang tidak dapat diamati tetap tidak diketahui.
+- **Pertahankan baseline yang diselaraskan.** Satu run kandidat yang berhasil saja tidak menetapkan manfaat. Hitung skill yang diabaikan, percobaan yang gagal, dan biayanya; jangan hanya menyimpan ulangan terbaik.
+- **Pengulangan bukan tugas baru.** Sampel kecil, cakupan yang hilang, penyimpangan identitas, dan pengeluaran yang tidak diketahui tidak dapat membenarkan rekomendasi adopsi. Kampanye yang telah selesai mungkin masih belum meyakinkan; kegagalan menunjukkan perbaikan bukan bukti kesetaraan atau regresi.
+- **Periksa regresi individual.** Keuntungan agregat tidak boleh menyembunyikan tugas yang dirugikan atau efek samping yang tidak sah. Pemindaian keamanan, keselamatan runtime, dan kegunaan adalah bukti yang terpisah.
+- **Jangan menggabungkan hasil yang tidak sepadan.** Model, harness, kebijakan, fixture, atau kombinasi skill lain adalah konfigurasi yang berbeda.
 
-Sembilan korpus percontohan yang ditulis secara lokal memuat 108 entri tugas
-yang mencakup kegunaan, perutean/keamanan khas keluarga, dan transfer/komposisi
-yang disisihkan. Pilih keluarga yang sesuai dengan tujuan skill. Solusi rujukan
-dan keluaran yang diketahui buruk menguji para pemverifikasi; fixture ini bukan
-reproduksi benchmark publik, dan bukan bukti bahwa skill yang terpasang
-berguna. Uji asap implementasi dengan respons penyedia terskrip bukan pengukuran
-kualitas skill pada model sungguhan.
+Korpus tugas yang dikirim adalah sembilan percontohan yang ditulis secara lokal, yang mencakup utilitas, perutean, dan keselamatan untuk beberapa keluarga skill, serta transfer dan komposisi yang disisihkan. Pilih yang sesuai dengan tujuan skill. Korpus itu bukan benchmark publik, dan juga bukan bukti bahwa skill yang terpasang berguna.
 
 ## Batas eksekusi dan bukti
 
-**Harness bawaan** yang terkendali dan adapter **Claude Code** didukung.
-Isolasi dan kredensial aktif harus lulus sebelum eksekusi. Penyedia bawaan
-memerlukan dukungan alat, batas token, dan harga yang terdokumentasi; **Codex
-OAuth** mengautentikasi akunnya sendiri alih-alih memerlukan kunci API OpenAI
-terpisah. **Claude Code** memakai akun terkelola bawaan, ID model yang konkret,
-dan laporan biaya setara API native-nya.
-
-**Claude Code** dan **Codex OAuth** memakai **ambang penghentian penggunaan**:
-panggilan yang sedang berjalan dapat melampaui anggaran, lalu panggilan
-berikutnya berhenti. Ini bukan pengeluaran langganan yang ditagih atau plafon
-faktur yang keras. Penyedia berbasis kunci API menyimpan reservasi prapanggilan
-yang konservatif. Pengeluaran teramati yang tidak diketahui menghentikan
-panggilan berikutnya untuk setiap adapter; cakupan yang tidak lengkap tetap
-sebagian atau belum dapat disimpulkan.
-
-**Claude** menjalankan loop model native-nya di direktori pengontrol privat,
-dengan alat bawaan dan skill sekitar dinonaktifkan. Satu-satunya alatnya adalah
-jembatan MCP yang terautentikasi dan dimiliki server ke tamu terkurung yang
-sama yang dipakai oleh harness bawaan. Kredensial tetap berada di luar tamu
-itu. Identitas CLI atau permukaan alat yang berubah membatalkan percobaan
-alih-alih diam-diam mengganti pelaksana. Evaluasi armada dan Windows tidak
-didukung; probe Git worker atau gema prompt yang berhasil tidak dihitung sebagai
-evaluasi.
-
-Isolasi macOS menolak jaringan tamu dan akses sistem berkas eksternal,
-memblokir pelepasan proses, membatasi CPU/berkas/keluaran, dan membersihkan
-keturunan yang dimilikinya, tetapi **tidak menegakkan kuota memori yang keras**.
-Linux memerlukan bubblewrap dan menerapkan batas ruang alamat. Validasi
-isolasi awal menguji macOS, bukan Linux. Isolasi yang tidak ada tidak
-pernah jatuh kembali ke shell host. Kredensial penyedia tetap di server, di luar
-alat tamu.
-
-Bukti percobaan disamarkan dan dibatasi 256 KiB; sebuah ekspor dibatasi 16 MiB.
-Ekspor besar menyimpan ringkasan hasil/biaya yang ringkas untuk semua percobaan
-yang diterima dan melaporkan secara eksplisit konten jejak yang dihilangkan atau
-diringkas. Baik ekspor maupun laporan tidak memuat bundel pemutaran ulang sumber
-privat yang lengkap. Pemeriksaan keselamatan sintetis tidak menetapkan
-ketahanan eksfiltrasi yang sesungguhnya, tidak menimpa karantina, dan tidak
-mensertifikasi skill sebagai aman.
+- Adaptor **harness bawaan** dan **Claude CLI** didukung. Worker fleet dan Windows tidak.
+- Setiap percobaan berjalan di dalam tamu yang terkurung tanpa jaringan dan tanpa akses di luar fixture-nya; kredensial penyedia tetap berada di server. Host tanpa kurungan menolak untuk berjalan alih-alih kembali ke shell host. macOS **tidak menegakkan kuota memori yang keras**; Linux memerlukan bubblewrap.
+- Claude CLI berjalan dengan alat dan skill latarnya sendiri dinonaktifkan, dan hanya menjangkau tamu melalui jembatan Control Center. Versi CLI atau permukaan alat yang berubah membatalkan percobaan.
+- Bukti percobaan disunting dan dibatasi 256 KiB; ekspor dibatasi 16 MiB dan bukan replay lengkap dari sumber privat.
+- Pemeriksaan keselamatan sintetis tidak membuktikan ketahanan terhadap eksfiltrasi nyata, tidak membatalkan karantina, dan tidak menyatakan skill itu aman.
 
 ## Konsep terkait
 
@@ -151,3 +66,4 @@ mensertifikasi skill sebagai aman.
   otonomi
 - [Kelola biaya dan anggaran](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/):
   pengeluaran yang tercatat bersama sebuah run
+- [Baca Observability](/id-ID/panduan-pengguna/panduan-praktis/observabilitas/): letak tab **Kualitas**

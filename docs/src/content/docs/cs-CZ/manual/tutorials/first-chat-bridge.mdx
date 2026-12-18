@@ -2,7 +2,7 @@
 title: Propojte Slack s pracovním prostorem
 description: Vytvoř aplikaci Slack, připoj ji, propoj svůj účet a nech agenta odpovídat ve vláknu Slacku.
 slug: cs-CZ/prirucka/tutorialy/prvni-chatovy-most
-sourceHash: b931620bd7316840e4a326fd7bc9b0573c99e967
+sourceHash: 1c5b6ab67b3b4f00e7028f0b0494daf034476d46
 ---
 
 ## Co postavíš
@@ -12,7 +12,7 @@ Na konci tohohle tutoriálu budeš mít:
 - Aplikaci Slack vytvořenou pro tvůj pracovní prostor, se správnými oprávněními a událostmi už nastavenými
 - Živé spojení mezi Slackem a Control Center
 - Vlastní účet Slack propojený s tvým uživatelem Control Center
-- Agenta, který ti odpovídá ve vláknu Slacku, a ticket založený příkazem s lomítkem
+- Agent, který ti odpovídá ve vláknu Slacku, a ticket založený z příkazu s lomítkem
 
 Předpoklady:
 
@@ -67,23 +67,15 @@ Control Center ověří token bota u Slacku, ještě než cokoli uloží, a pak 
 
 ## Krok 5: Propoj vlastní účet Slack
 
-Připojení udělá bota dosažitelným. Propojení udělá rozpoznatelným _tebe_. Dokud není tvoje identita ve Slacku propojená, bot podle tvých zpráv nejedná. Zprávu nikdy nepřiřadí tomu, kdo aplikaci nainstaloval.
-
-Propojení je osobní, takže leží na jiné stránce než připojení celého pracovního prostoru.
+Připojení udělá bota dosažitelným; propojení udělá rozpoznatelným _tebe_. Dokud není tvoje identita ve Slacku propojená, bot nebude jednat podle tvých zpráv.
 
 1. Jdi do **Nastavení → Vy → Profil** a najdi kartu **Propojené účty chatu**
-2. Klikni na **Propojit můj účet Slack**
-3. Zkopíruj příkaz, který ukáže, například `/cc link K7M2QP`
-4. Ve Slacku ten příkaz pošli botovi v přímé zprávě
-5. Bot odpoví „Linked — you are …“
+2. Klikni na **Propojit můj účet Slack**. Dialog ukáže šestiznakový kód, například `K7M2QP`
+3. Ve Slacku pošli botovi ten kód v přímé zprávě: jen kód
+4. Bot odpoví „Rozumím. Potvrď tento účet Slacku v Control Center, aby se propojení dokončilo.“ a dialog ukáže tvoje jméno ve Slacku
+5. Klikni na **Potvrdit**. Bot odpoví „Propojeno — jsi … v Control Center.“
 
-Kód je jednorázový a vyprší za 15 minut. Když se e-mail ve Slacku shoduje s uživatelem Control Center, který už je členem tohoto pracovního prostoru, most tě propojí sám při první zprávě a tenhle krok můžeš přeskočit.
-
-Když bota zmíníš dřív, odmítne to a řekne proč. Tři odmítnutí se liší, tak si přečti, které ti přišlo:
-
-- **Nepropojený odesílatel**: bot ti řekne, jak se propojit. Vrať se k tomuhle kroku.
-- **Propojený, ale ne člen tohoto pracovního prostoru**: požádej admina o pozvánku.
-- **Člen s rolí jen ke čtení** (`viewer` nebo `guest`): bot za tebe práci nespustí.
+Kód funguje jen jednou a vyprší za 15 minut. Když se tvůj e-mail ve Slacku shoduje s uživatelem Control Center, který už je členem tohoto pracovního prostoru, most tě propojí sám při první zprávě a tenhle krok můžeš přeskočit.
 
 ## Krok 6: Nasaď agenta na něco
 
@@ -98,20 +90,20 @@ Most:
 2. Probudí vstupního agenta pracovního prostoru (agenta CEO, když existuje, jinak prvního agenta)
 3. Streamuje odpověď agenta zpátky do vlákna Slacku tak, jak vzniká
 
-Odpovídej ve stejném vláknu Slacku a pokračuj. Další zmínky nejsou potřeba, protože vlákno Slacku je teď přemostěné. Nebo botovi napiš přímou zprávu místo kanálu. Každá konverzace v přímé zprávě vede vlastní prostor Control Center, s nadpisem a stavovým řádkem „is thinking…“, dokud agent pracuje.
+Pokračuj odpovědí ve stejném vláknu Slacku — další zmínky nejsou potřeba, protože vlákno Slacku je teď propojené.
 
-Streamování potřebuje streamovací API Slacku a to nemá každý tarif. Když ho aplikace nedostane, most o něj po celou dobu toho spojení přestane žádat a každou odpověď pošle jako jednu zprávu. Karta Mosty chatu pak hlásí „Živé streamování je pro tuto aplikaci Slack vypnuté — odpovědi přijdou jako jedna zpráva.“ Všechno ostatní funguje stejně.
+Pokud tvůj tarif Slacku nemá streamované odpovědi, každá odpověď přijde jako jedna zpráva. Všechno ostatní funguje stejně.
 
-## Krok 7: Založ ticket, aniž opustíš Slack
+## Krok 7: Připrav návrh ticketu, aniž opustíš Slack
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Bot odpoví klíčem ticketu, který založil. Ticket je obyčejný místní ticket Control Center, nahlášený tebou, připravený k přiřazení agentovi. `/cc help` vypíše všechno, co příkaz umí.
+Bot odpoví, že připravil návrh ticketu. Vrať se do Control Center, otevři **Nastavení → Vy → Profil**, najdi **Návrhy ticketů z chatu** a klikni na **Vytvořit ticket**. Ticket je běžný místní ticket Control Center, nahlášený tebou, připravený k přiřazení agentovi. `/cc help` vypíše všechno, co příkaz umí.
 
 ## Shrnutí
 
-Z Control Center vznikla aplikace Slack, připojená odchozím socketem. Identita ve Slacku je propojená s tvým uživatelem Control Center a agenta řídí vlákno Slacku. Všechno, co se stalo ve Slacku, existuje i v Control Center: vlákno Slacku je prostor, odpověď je přepis a ticket je ticket.
+Z Control Center jsi vytvořil aplikaci Slack, připojil ji odchozím socketem, propojil svou identitu Slacku s uživatelem Control Center, řídil agenta z vlákna Slacku a příkaz s lomítkem proměnil v ticket. Všechno, co se stalo ve Slacku, existuje i v Control Center: vlákno Slacku je prostor, odpověď je přepis a ticket je ticket.
 
 **Další:** [Nastavte integraci Slack](/cs-CZ/prirucka/navody/integrace-slack/) popisuje ruční cestu, rotaci tokenů a řešení problémů. Model pod tím popisují [Chatové mosty](/cs-CZ/prirucka/koncepty/chatove-mosty/).

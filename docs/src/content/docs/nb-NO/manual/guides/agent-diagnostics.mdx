@@ -2,10 +2,8 @@
 title: Diagnostiser en agent
 description: Gå gjennom kjøreloggen, adaptersonderingen, serverstatusen og vertsdiagnostikken når en agent slutter å produsere kjøringer.
 slug: nb-NO/handbok/slik-gjor-du/diagnostiser-agent
-sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
+sourceHash: 44fd765dfcbeaf3e331aea8975346f28d9c3da6a
 ---
-
-Denne guiden viser deg hvordan du finner ut hvorfor en agent ikke produserer kjøringer.
 
 Arbeid ovenfra og ned: først agentens egne kjøringer, deretter backenden, deretter serveren, deretter verten.
 
@@ -13,68 +11,45 @@ Arbeid ovenfra og ned: først agentens egne kjøringer, deretter backenden, dere
 
 **Innstillinger → Arbeidsområde → Agenter** → velg agenten → **Logger**.
 
-Hver kjøring viser en statusmerkelapp, en varighet («Running…» mens den pågår), start- og sluttidspunktet, PID-en og adapteren den brukte. **Vis** åpner den rå hendelsesstrømmen for kjøringen. **Stopp** dreper en kjørende prosess og merker kjøringen «Killed by user»; **Avslutt kjørende** i toppteksten gjør det samme for alle pågående kjøringer av agenten i dette arbeidsområdet. Du ser og stopper bare levende agentkjøringer i arbeidsområder du er medlem av; serverens eier ser og stopper alle av dem.
+**Vis** åpner kjøringens rå hendelsesstrøm. **Stopp** stopper en kjørende kjøring, og **Avslutt kjørende** stopper alle levende kjøringer for den agenten i dette arbeidsområdet.
 
 Les det slik:
 
-- **Ingen kjøringer i det hele tatt** — utsendingen skjedde aldri. Nevninger i skrivefeltet er `@` pluss ordtegn (bokstaver, sifre, understrek). Oppslaget er et eksakt samsvar eller et prefikssamsvar på agentnavnet, så `@code-reviewer` tolkes som `code` og kan fortsatt vekke en agent som heter `code-reviewer`. Et navn med mellomrom kan ikke nevnes som én token. Gå deretter til steg 2.
-- **En kjøring som avsluttet umiddelbart med feil** — åpne **Vis**. En feil ved oppstart av backenden vises her som en prosessfeil. «Denne serveren har ingen sandkasse, så bare eieren kan kjøre agenter her.» betyr at serverens maskin ikke har en OS-sandkasse, og at du ikke er eieren; se [Konfigurer sandkassepolicyer](/nb-NO/handbok/slik-gjor-du/sandkassepolicyer/#agentkjøringen-min-ble-avvist-med-denne-serveren-har-ingen-sandkasse).
-- **En kjøring som står fast på «Running…»** — stopp den, og sjekk deretter agentens **Stillhetstidsavbrudd (minutter)** i **Innstillinger**-fanen. Et tidsavbrudd som ikke er angitt, bruker standarden for modusen.
-- **En fullført kjøring uten nyttige data** — statusen i kjøreloggen forblir `completed` for en kjøring som avsluttet uten leveransen den erklærte; det ærlige signalet er sammendragsteksten, ikke merkelappen.
-
-Logger-fanen viser ingen kostnad. For forbruk bruker du tabellen per agent i **Observabilitet → Innsikt**.
+- **Ingen kjøringer i det hele tatt.** Meldingen nådde aldri agenten. Sjekk at meldingen nevnte den med `@` og navnet, og gå deretter til steg 2.
+- **En kjøring som avsluttet med en gang med feil.** Åpne **Vis**. En backend som ikke startet, vises her som en prosessfeil. «Denne serveren har ingen sandkasse, så bare eieren kan kjøre agenter her.» betyr at serverens maskin ikke har en OS-sandkasse, og at du ikke er eieren; se [Konfigurer sandkassepolicyer](/nb-NO/handbok/slik-gjor-du/sandkassepolicyer/#agentkjøringen-min-ble-avvist-med-denne-serveren-har-ingen-sandkasse).
+- **En kjøring som står fast i «Kjører…».** Stopp den, og sjekk deretter agentens **Stillhetstidsavbrudd (minutter)** under **Avansert** i fanen **Innstillinger**.
+- **En fullført kjøring uten nyttig utdata.** Statusen sier bare at kjøringen ble avsluttet; les oppsummeringen for å se om den gjorde jobben.
 
 ## 2. Sjekk backenden til agenten
 
-**Innstillinger → Server → Modellleverandører** (`/settings/server/providers`).
+**Innstillinger → Server → Modellleverandører**.
 
-Listen **Oppdagede kjørere** viser hver adapter med sonderingsresultatet — en installert versjon, «Sjekker…» eller «Ikke funnet» — i tillegg til den oppløste stien og kapasitetsmerkene for en CLI som ble funnet. Klikk **Oppdater** i sidetoppteksten for å sondere på nytt.
-
-Sonderingen kjører på maskinen som er vert for `cc_server`, ikke på maskinen du ser på. Hvis du bruker webklienten eller en sammenkoblet enhet, betyr «Ikke funnet» at CLI-en mangler på serververten.
+Listen **Oppdagede kjørere** viser hver adapters sonderingsresultat (en installert versjon, **Sjekker…** eller **Ikke funnet**) og stien. Klikk **Oppdater** for å sjekke på nytt. Sonderingen kjører på maskinen som er vert for serveren, ikke på maskinen du ser på: «Ikke funnet» på webklienten eller en sammenkoblet enhet betyr at CLI-en mangler på serververten.
 
 To ting å bekrefte:
 
-- **Agenten har i det hele tatt en adapter angitt.** En agent med tom adapter sendes til **Control Center (built-in)**, og kjøreloggen registrerer `cc-harness`, slik at transkripsjonen navngir det som kjørte. Uten modell i tillegg ber den Anthropic om standardmodellen — noe som mislykkes med `No credential for provider "anthropic"` med mindre du har koblet til en Anthropic-konto. De forhåndsseedede spesialistene leveres uten adapter.
-- **Den innebygde adapteren har en modell.** Modellisten hentes live fra leverandørene som er koblet til lenger ned på samme side, så en leverandør uten lagret påloggingsinformasjon bidrar med null modeller.
+- **Agenten har en adapter.** En agent uten adapter kjører på **Control Center (built-in)**. Uten modell heller, ber den Anthropic om standardmodellen, noe som feiler med `No credential for provider "anthropic"` med mindre du har koblet til en Anthropic-konto.
+- **Den innebygde adapteren har en modell.** Modellisten kommer fra leverandørene som er koblet til lenger ned på samme side, så en leverandør uten legitimasjon gir ingen modeller.
 
-Selve adapterkatalogen er fast — det finnes ingen måte å registrere en ny adapter. Det du kan endre per adapter her, er oppstartsargumentene og miljøvariablene. Vær oppmerksom på at en miljøoverstyring per adapter vinner stille over en tilkoblet leverandørkonto når påloggingsinformasjon løses opp.
+**Ekstra argumenter** og **Miljøvariabler** du kan sette per adapter på denne siden, blir på enheten din og når ikke kjøringene.
 
 ## 3. Sjekk serveren
 
-**Innstillinger → Server → Tilkobling og status** (`/settings/server/connection`) viser hvilken server denne klienten snakker med, og hva den rapporterer.
+**Innstillinger → Server → Tilkobling og status** viser hvilken server denne klienten snakker med, og hva den rapporterer.
 
-For en headless server er `GET /healthz` den samme informasjonen uten en klient. Det er uautentisert og CORS-åpent med vilje:
+For en headless-server gir `GET /healthz` den samme informasjonen uten en klient, uten innlogging:
 
 ```
 curl http://localhost:9030/healthz
 ```
 
-Det returnerer serverens status, oppetid i sekunder, antall aktive tilkoblinger, bundet port, byggeversjon og git-SHA, skjemaversjon for arbeidsområdet, RPC-katalogversjon, server-ID, navn og identitetsfingeravtrykk, om bindingen er usikker, og en `codeGraph`-blokk med antallene `watching` / `indexing` / `pending`. Når en cache har sett trafikk, inneholder det også en `caches`-blokk; en demoserver legger til `demo: true`.
-
-To ting det er verdt å vite når en endring «fungerer i tester, men ikke i appen»:
-
-- Skrivebordsappen starter en **forhåndsbygd** `cc_server`-binærfil i stedet for kildekoden. En ny RPC-operasjon eller et nytt MCP-verktøy vises ikke før binærfilen er bygd på nytt, og oppstartsloggen varsler når barnets git-SHA avviker fra appens.
-- Skrivebordsappen dreper en server den selv har startet, som ikke har skrevet ut klar-meldingen innen 20 sekunder, og går over til en feilskjerm.
-
 ## 4. Sjekk verten
 
-**Innstillinger → Server → Vedlikehold** åpnes på **Diagnostikk og personvern** (`/settings/server/maintenance?section=diagnostics`), den delen av siden som gjelder vertsnivå. Den inneholder:
+**Innstillinger → Server → Vedlikehold** åpnes på **Diagnostikk og personvern**:
 
-- **Sandkasse** — hovedbryteren, den oppdagede backenden og et installasjonstips. Bare den oppdagede backenden kommer fra serveren; se advarselen nedenfor.
-- **Semantisk søk** — livssyklusen til embedding-modellen på enheten: installert, laster ned med en prosentandel, ikke installert eller en installasjonsfeil. Inntil den er installert, holder minne- og kodesøk seg til kun nøkkelord.
-- **Systematferd** — hold datamaskinen våken mens agenter kjører.
-- **Loggnivå** — øk det før du reproduserer en feil.
-- **Personvern** — om rå diff-innhold kan videresendes til agentens modell, og om krasjrapporter sendes.
-
-**Gjenopprett standardinnstillinger for enheten**, ved siden av overskriften, setter tilbake det denne enheten lagrer for denne delen av siden: sandkasse på med backend valgt automatisk, holde våken på, logging av. Den lar de to personvernbryterne stå slik du har satt dem, og den er deaktivert så lenge ingenting avviker fra standardinnstillingene.
-
-:::caution[Denne delen rapporterer om verten, og kontrollene er klientside]
-Deteksjon og håndheving stemmer overens: der detektoren rapporterer en innebygd backend, er agentkjøringer på den verten faktisk pakket inn i den. Men detektoren er det eneste levende i denne delen. Hovedbryteren og backend-velgeren er innstillinger som lagres på enheten din, og serveren leser ingen av dem — serverens egen bryter er `--sandbox` (`on` som standard, `off` for å velge det bort).
-
-Så en advarsel her er verdt å handle på. På en vert uten backend er den nettopp grunnen til at noen andre enn serverens eier ikke kan kjøre agenter i det hele tatt. For å bekrefte hvilken tilstand serveren er i, leser du oppstartsloggen: den skriver ut `agent sandbox ON` med backend-merknaden, `no OS-native agent sandbox on this host` med et installasjonstips, eller `agent sandbox DISABLED by --sandbox off`, og eksponeringslinjen har `sandbox=native`, `sandbox=unavailable` eller `sandbox=off`. `GET /healthz` inneholder ingen sandkasse-felt.
-
-Der det ikke finnes noen backend (alltid på Windows, og på Linux eller WSL2 uten `bwrap` og `socat`), starter bare kjøringer serverens eier er ansvarlig for, og alle andres avvises. Kjøringene som starter der, og alle kjøringer under `--sandbox off`, er **ikke** sandkasset, og det som avgrenser dem, er samtalens egen checkout, kodeverttokenet som bare kan lese, og push-gatewayen, tillatelsesreglene for handlinger, sanering av miljøet og verktøyflaten modusen tillater.
-:::
+- **Sandkasse**: om denne verten har en OS-sandkasse, og hvilken backend. For å sjekke hva serveren selv håndhever, se [Sjekk om agentkjøringene dine kjører i sandkasse](/nb-NO/handbok/slik-gjor-du/sandkassepolicyer/#sjekk-om-agentkjøringene-dine-er-sandkasset).
+- **Semantisk søk**: om embedding-modellen på enheten er installert. Inntil den er det, er minne- og kodesøk kun nøkkelord.
+- **Loggnivå**: øk det før du reproduserer en feil.
 
 ## Vanlige feil
 
@@ -86,23 +61,19 @@ Installer CLI-en **på serververten**, og klikk deretter **Oppdater** på siden 
 
 Les hva git eller agenten skrev ut. `Control Center policy: …` betyr at en handlingsregel nektet det, eller at en godkjenning ikke ble besvart: sjekk **Push til en remote** og **Åpne en pull request** under **Innstillinger → Arbeidsområde → Agenttillatelser**. Hvis git sier at Control Center ikke har noen GitHub-legitimasjon som kan pushe, installerer du GitHub App-en på det repoet eller kobler til GitHub.
 
-### Semantisk søk gir ingenting nyttig
-
-Sjekk **Innstillinger → Server → Vedlikehold → Semantisk søk**. Inntil embedding-modellen er installert, er søket kun nøkkelord. Rader som ble skrevet før modellen ble installert, etterfylles aldri, så de forblir kun nøkkelord selv etterpå.
-
 ### Serveren starter ikke i det hele tatt
 
-Native biblioteker kreves, og det finnes ingen redusert modus. En manglende dylib, eller en manglende kjører for kodemodus (`bin/codemode/cc_codemode`), gjør at `cc_server` nekter å starte og navngir synderen i feilen. Klargjør de native bibliotekene med `scripts/natives/build_natives.sh` og bygg serverbinærfilen på nytt med `scripts/build_server.sh`.
+Manglende native biblioteker eller en manglende kodemodus-kjører gjør at serveren nekter å starte, og navngir den manglende filen. Det finnes ingen redusert modus: installer på nytt, eller for et bygg fra kildekoden, klargjør de native bibliotekene med `scripts/natives/build_natives.sh` og bygg på nytt med `scripts/build_server.sh`.
 
 ### Et skript feilet, eller kodemodus tilbys ikke
 
-For å se hva et [kodemodus](/nb-NO/handbok/konsepter/kodemodus/)-skript gjorde, åpne skriptets opptak fra **Åpne opptak** på raden i samtalen, eller fra **Observabilitet → Kodekjøringer**. Opptaket sier med vanlige ord hvordan skriptet endte (gikk tom for tid, brukte opp prosessortiden, nådde minnegrensen eller kastet en feil), og lister hvert verktøykall det gjorde, med om tillatelsesreglene tillot det, en person godkjente det, eller det ble nektet.
+For å se hva et skript i [kodemodus](/nb-NO/handbok/konsepter/kodemodus/) gjorde, åpne skriptets opptak fra **Åpne opptak** på raden i samtalen, eller fra **Kodekjøringer** på siden **Observabilitet**.
 
-Hvis agenten ikke har noe `repl`-verktøy i det hele tatt, åpne **Innstillinger → Arbeidsområde → Kodemodus**. Under **Status** sier **På denne serveren** **Tilgjengelig** eller **Utilgjengelig**; **Utilgjengelig** betyr at serveren ikke kan innesperre skriptkjøreren på verten, og siden sier årsaken. Serverens oppstartslogg har den samme linjen (`code_mode=…`). En kjøring uten arbeidsområde, der arbeidsområdets grenser ikke kunne leses, eller der kjøringsloggen ikke kunne skrives, får heller ingen `repl`, og kaller verktøyene sine direkte.
+Hvis agenten ikke har noe `repl`-verktøy i det hele tatt, åpne **Innstillinger → Arbeidsområde → Kodemodus**. **Utilgjengelig** der betyr at serveren ikke kan kjøre skript på verten, og siden siterer årsaken. Serverens oppstartslogg har samme linje (`code_mode=…`).
 
 ### En handling avvises i stillhet
 
-Et `prompt`-vedtak i tillatelsesreglene avvises når ingen godkjenner er tilkoblet, med vilje. Sjekk reglene for arbeidsområdet under **Innstillinger → Arbeidsområde → Agenttillatelser**.
+En godkjenningsforespørsel som ingen besvarer, regnes som avvist når ventetiden er over. Sjekk arbeidsområdets regler under **Innstillinger → Arbeidsområde → Agenttillatelser**.
 
 ## Relaterte guider
 

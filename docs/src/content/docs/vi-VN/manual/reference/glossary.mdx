@@ -2,7 +2,7 @@
 title: Thuật ngữ
 description: Định nghĩa các thuật ngữ then chốt được dùng xuyên suốt Control Center.
 slug: vi-VN/so-tay/tham-chieu/thuat-ngu
-sourceHash: ba09880357171a4fcbb82201798578de3856cbe6
+sourceHash: bd3739564c317365787770080b714b956a0a66b9
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -10,108 +10,87 @@ import StructuredData from "../../../../../components/shared/StructuredData.astr
 export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
-pairs in sync with the prose definitions below (single page, rarely changes). */}
+pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-['Agent', 'Một nhân viên AI có danh tính, vai trò, kỹ năng và một adapter. Thuộc đúng một không gian làm việc. Tác nhân chính trong hệ thống.'],
-['Adapter', 'Bộ chạy thực thi một lượt của agent. Có hai loại được cung cấp sẵn: Control Center (tích hợp sẵn) — harness chạy trong tiến trình, nói chuyện với các nhà cung cấp mô hình — và Claude Code qua CLI claude. Cursor, Codex và các nhà cung cấp mô hình khác gắn vào adapter tích hợp sẵn, chứ không phải những bộ chạy riêng.'],
-['Không gian làm việc', 'Đơn vị thuê cô lập ở cấp cao nhất. Nhóm các agent, kho mã, space, phiếu, bộ nhớ và quy trình. Cô lập mang tính cấu trúc, không phải quy ước: mỗi không gian làm việc có tệp SQLite riêng, nên một phép đọc xuyên không gian làm việc sẽ không biên dịch được. Mọi tuyến trong ứng dụng đều được thêm tiền tố /workspaces/:workspaceId.'],
-['Máy chủ mã', 'Một dịch vụ lưu trữ mã — GitHub, GitLab hoặc Bitbucket Cloud. Một thuộc tính của mỗi kho mã, được đọc từ remote origin lúc đăng ký. Một không gian làm việc có thể chứa kho mã trên cả ba.'],
-['Kho mã', 'Một kho mã Git được đăng ký trong một không gian làm việc. Có phạm vi theo không gian làm việc: cùng một bản checkout đăng ký ở hai không gian làm việc là hai hàng với hai id, và danh tính kho mã xuyên không gian làm việc được xác định theo đường dẫn hệ thống tệp, không bao giờ theo id. Đăng ký đòi hỏi một git work tree có remote origin trỏ tới một máy chủ mã được hỗ trợ (GitHub, GitLab hoặc Bitbucket Cloud).'],
-['Kho mã cách ly', 'Một worktree có phạm vi theo không gian làm việc của một kho mã đã đăng ký. Copy-on-write qua rift ở nơi native đó được cung cấp; git worktree trên Windows. Được cấp phát theo từng space để mọi cuộc hội thoại trong space đó dùng chung một bản checkout; agent không bao giờ sửa đổi bản gốc.'],
-['Space', 'Một vùng chứa cộng tác có phạm vi theo không gian làm việc với người tham gia là người và agent, một Mode được lưu bền, trạng thái cấp phát và một SpaceKind (topic, agentPeer, system, pr hoặc slack) quyết định cách nó được chia phần, tắt tiếng, gắn huy hiệu và thu gom rác. Nó sở hữu các worktree cách ly mà những cuộc hội thoại của nó chia sẻ (copy-on-write qua rift; git worktree trên Windows).'],
-['Cuộc hội thoại', 'Một luồng tin nhắn bên trong một Space, với id, lịch sử và ngữ cảnh chạy agent riêng. Các cuộc hội thoại trong một space là những bên ngang hàng phẳng — không có luồng chính hay luồng “main”. Mỗi cuộc mở ra như một tab trình soạn thảo; trạng thái chưa đọc của một space tổng hợp từ tất cả chúng.'],
-['Luồng', 'Một cuộc hội thoại có anchorMessageId được đặt: được neo vào một tin nhắn của một cuộc hội thoại anh em trong cùng Space, với ngữ cảnh agent mới được gieo từ tin nhắn neo đó. Chỉ sâu một cấp — luồng không bao giờ neo vào luồng.'],
-['Phiếu', 'Tổng thể đơn vị công việc. Trung lập về nhà cung cấp: mặc định là local, với các adapter đồng bộ cho Linear, GitHub Issues, Jira Cloud và ClickUp, dù không có bề mặt nào trong ứng dụng tạo kết nối đồng bộ. Hỗ trợ phân cấp, liên kết và ủy thác. Giao một phiếu cho agent chỉ ghi nhận quyền sở hữu và không điều phối gì; giao cho một đội là ngoại lệ (TeamRoutingService điều phối người dẫn đầu).'],
-['Quy trình', 'Một quy trình công việc dựa trên DAG, nối các bước (điều phối agent, script, điều kiện) lại với nhau. Được định nghĩa bằng mẫu; được thực thi dưới dạng các lượt chạy.'],
-['Cuộc họp', 'Một phiên họp được ghi và phiên âm cục bộ. Thu micrô và âm thanh hệ thống, phiên âm ngay trên thiết bị bằng một mô hình ASR có thể chọn (mặc định là Parakeet TDT v3; Parakeet TDT v2, Whisper large-v3-turbo và Whisper base.en là các lựa chọn thay thế), phân tách người nói và tóm tắt thành ghi chú, việc cần làm và quyết định. Mô hình ASR đã chọn được cài đặt cưỡng bức lúc khởi động và các thao tác ghi sẽ hoạt động sau một lần khởi động lại. Có phạm vi theo không gian làm việc.'],
-['CalendarEvent', 'Một mục Google Calendar đã đồng bộ, có phạm vi theo một không gian làm việc và tài khoản đã kết nối. Khác với Cuộc họp: một sự kiện là cam kết đã lên lịch, một Cuộc họp là phiên được ghi.'],
-['CalendarAccount', 'Một tài khoản Google đã kết nối, theo không gian làm việc, thành viên và email. Thông tin xác thực của nó được lưu phía máy chủ dưới một khóa google_* trong tệp secrets.json thuộc thư mục dữ liệu và không bao giờ tới máy khách; đăng nhập qua Connect chỉ lưu một niêm phong thông tin xác thực. Cờ authExpiredAt điều khiển biểu ngữ kết nối lại.'],
-['AgentRole', 'Vai trò được liệt kê (CEO, coder, reviewer, QA, designer, security, devops, PM, general). Quyết định persona, quyền truy cập bộ nhớ và phân cấp.'],
-['AgentSkills', 'Tập hợp không phân biệt chữ hoa chữ thường các mã định danh kỹ năng, giúp tiêm ngữ cảnh liên quan vào prompt lúc điều phối.'],
-['Nguồn kỹ năng', 'Một kho mã GitHub được đăng ký theo từng không gian làm việc làm danh mục kỹ năng. Không đáng tin theo cấu trúc: siêu dữ liệu của kho mã chỉ để hiển thị và mọi lần cài đặt đều đi qua cổng quét fail-closed trước khi có nội dung nào chạm tới đĩa hay prompt.'],
-['skills-lock.json', 'Manifest theo từng không gian làm việc về các kỹ năng đã cài: với mỗi kỹ năng là kho mã nguồn, đường dẫn trong kho, commit được ghim và một hash nội dung tổng hợp. Các thao tác cài, cập nhật và gỡ cài đặt giữ nó luôn mới; verify_skills đối chiếu nó với đĩa.'],
-['Cổng lượt chạy agent', 'Một endpoint loopback trên cc_server áp dụng chính sách hành động bên trong sandbox của agent. Mọi lần push lên GitHub mà agent thực hiện đều được định tuyến tới đó, được kiểm tra theo quy tắc Push lên remote và được chuyển tiếp bằng một token ghi mà agent không bao giờ nắm giữ; các lệnh Bash của Claude Code được kiểm tra qua một hook trên cùng endpoint đó.'],
-['Chế độ', 'chat, plan, review hoặc orchestrate. Được lưu theo từng space, nên một agent có thể ở các chế độ khác nhau trong các space khác nhau; mọi cuộc hội thoại trong một space đều dùng chung chế độ đó. Chi phối prompt hệ thống, các quy tắc ghi của sandbox và danh sách công cụ MCP được phép.'],
-['SandboxBackend', 'microvm (một VM khép kín — backend duy nhất có ranh giới kernel, được áp dụng cho terminal tương tác), native (Seatbelt gốc của hệ điều hành trên macOS, bubblewrap trên Linux và WSL2) hoặc none. Được dò một lần lúc khởi động; native bọc lấy việc điều phối agent khi có sẵn. Windows không có backend native và Linux cần bwrap cùng socat; trên một máy như vậy chỉ các lượt chạy của chủ sở hữu máy chủ mới bắt đầu, không được bọc, còn của những người khác bị từ chối. --sandbox off chạy mọi agent của thành viên không được bọc.'],
-['Rig', 'Một cỗ máy dùng một lần do agent điều khiển trong thời gian thực: một trình duyệt hoặc desktop Linux khép kín, một trình giả lập Android hoặc Simulator iOS do máy chủ quản lý, hoặc một terminal khép kín. Được xem trực tiếp qua làn riêng ở độ phân giải đầy đủ, với việc giành quyền điều khiển được thực thi phía máy chủ. Có phạm vi theo một cuộc hội thoại để tab của người và công cụ của agent cùng nhắm tới một cỗ máy.'],
-['Môi trường cách ly', 'Thuộc tính cô lập mạnh hơn dành cho các rig chạy trên VM: một ranh giới kernel, đĩa overlay dùng một lần, cổng mạng từ chối theo mặc định và bộ môi giới thông tin xác thực. Rig Android và iOS là dùng một lần nhưng dùng mạng do máy chủ quản lý, nên chúng không tuyên bố ranh giới này. Việc điều khiển bất kỳ rig nào đều dùng lớp rào chắn enclosureControl.'],
-['RunCost', 'Bản tổng hợp token/chi phí (token đầu vào, token đầu ra, chi phí ước tính theo micro-đô la) cho một lượt chạy agent.'],
-['WakeReason', 'Lý do một lượt chạy agent tồn tại. Tin nhắn của một người, một phân công phiếu hoặc một bước quy trình; hoặc, với lượt chạy do máy chủ tự khởi động, lý do của lượt đánh thức của nó: một lịch, một watch, một segment, kiểm chứng hoặc đánh giá của mục tiêu, tin nhắn hoặc phản hồi của agent khác, công việc con đã xong, một giới hạn sử dụng đã đặt lại, một đánh giá cải tiến, hoặc khôi phục sau khi khởi động lại.'],
-['Lượt đánh thức', 'Một yêu cầu bền vững, được lưu trong cơ sở dữ liệu của không gian làm việc, để khởi động hoặc tiếp tục lượt chạy của một agent trong một cuộc hội thoại, kèm lý do và người mà nó thay mặt. Mọi lượt chạy do máy chủ khởi động mà không có ai gõ đều bắt đầu như một lượt đánh thức; lượt đánh thức tồn tại qua khởi động lại.'],
-['Mục tiêu', 'Công việc mà một agent theo đuổi, theo từng segment, cho đến khi máy chủ xác minh rằng tiêu chí “hoàn thành khi” đã đạt hoặc một người đóng nó. Bắt đầu bằng /goal; mỗi agent một mục tiêu tại một thời điểm. Agent tuyên bố mình đã xong; kiểm chứng và một đánh giá chỉ đọc quyết định.'],
-['Lịch', 'Quy tắc đánh thức một agent vào một thời điểm, theo khoảng, theo cron hoặc theo nhịp riêng của agent, có kết thúc, giới hạn số lần chạy và trần chi phí. Tạo bằng /loop, /schedule, trang Lịch hoặc công cụ wake_me của agent.'],
-['Theo dõi', 'Quy tắc đánh thức một agent khi có điều gì đó xảy ra: kiểm chứng của một pull request hoàn tất, nó nhận được đánh giá hoặc được merge, một tác vụ môi trường thoát, một phiếu được giải quyết hoặc một lần chạy pipeline kết thúc.'],
-['Yêu cầu', 'Một câu hỏi của agent này gửi cho agent khác, được ghi lại trước khi được chuyển đi. Người hỏi được đánh thức một lần với câu trả lời, hoặc với lý do không có câu trả lời.'],
-['Đề xuất cải tiến', 'Một thay đổi đối với bộ nhớ, chính sách, ghi chú của agent hoặc một kỹ năng mà một đánh giá đề xuất sau một mục tiêu đã được kiểm chứng hoặc khi dùng /refine. Nó không thay đổi gì cho đến khi một người chấp nhận; thay đổi kỹ năng được đánh giá trước.'],
-['SandboxPort', 'Quản lý vòng đời sandbox (probe, launch, events, exec, destroy).'],
-['CredentialBrokerPort', 'Cấp thông tin xác thực có phạm vi giới hạn cho việc khởi chạy sandbox (một token cho đúng một kho mã cho môi trường của agent, quyền ghi chỉ dành cho đường push phía máy chủ), rồi giải phóng chúng khi dỡ bỏ.'],
-['GitRepoInspectorPort', 'Trích xuất siêu dữ liệu (chủ sở hữu, kho mã, nhánh) từ một đường dẫn kho mã Git cục bộ.'],
-['EmbeddingPort', 'Tạo các vector embedding văn bản chuẩn hóa đơn vị cho tìm kiếm ngữ nghĩa.'],
-['NotificationPort', 'Hiển thị thông báo desktop gốc, tôn trọng việc chi phối theo danh mục/tuyến.'],
-['TicketProviderPort', 'Ranh giới trung lập nhà cung cấp tới một backend phiếu công việc (create, get, list, update, transition, assign).'],
-['PipelineEnginePort', 'Khởi động một lượt chạy quy trình từ một mẫu, tách bên gọi khỏi engine cụ thể.'],
-['AgentDispatchService', 'Khởi chạy các lượt chạy agent: cấp phát kho mã cách ly, dựng prompt, tạo nhật ký chạy, trả về luồng sự kiện trực tiếp.'],
-['TicketWorkflowService', 'Engine vòng đời phiếu thuần miền, với một điểm chốt thay đổi theo cơ chế đồng thời lạc quan và việc thực thi cô lập không gian làm việc. Đồ thị chuyển trạng thái mà nó thực thi chỉ ràng buộc agent và tự động hóa; các thay đổi do người dùng thao tác trên giao diện truyền force true và bỏ qua nó.'],
-['PipelineEngine', 'Điều phối việc thực thi lượt chạy: khởi động lượt chạy, lên lịch các bước, lưu bền trạng thái, xử lý router/join/continue-on-fail, tiếp tục các lượt chạy đang dang dở sau khi khởi động lại.'],
-['PipelineTriggerDispatcher', 'Đăng ký các sự kiện miền và tự động khởi động những lượt chạy quy trình khớp với các trình kích hoạt đang bật.'],
-['MemoryAccessPolicy', 'Phân giải và thực thi quyền truy cập bộ nhớ theo vai trò agent trên các miền.'],
-['HarnessRunAccounting', 'Ghi nhận các lệnh gọi mô hình của harness tích hợp đúng một lần, định giá theo danh mục models.dev, lưu chúng trên lượt chạy sở hữu và cộng dồn chi tiêu của một lượt chạy con vào ngân sách của lượt chạy cha.'],
-['BudgetEnforcementService', 'Tính chi tiêu hàng tháng theo từng agent và một chốt chặn trước khi điều phối (checkInvocationBlock). Chốt chặn đó chỉ được các bộ hòa giải phục hồi (OrphanRunReaper, StrandedTicketReconciler) tham chiếu, không bao giờ bởi việc điều phối thông thường.'],
-['BudgetGovernanceService', 'Đánh giá chi tiêu hàng tháng theo từng agent sau mỗi lượt chạy: một ngưỡng mềm ghi lại sự cố cảnh báo; việc cạn ngân sách ghi lại sự cố cứng và đảo vòng đời của agent sang paused.'],
-['DomainEventBus', 'Bus publish/subscribe quảng bá trong cùng tiến trình cho giao tiếp giữa các tính năng. Sự kiện có kiểu; bên đăng ký tiêu thụ các luồng theo kiểu.'],
-['DomainEvent', 'Giao diện cơ sở. Mọi sự kiện đều có occurredAt. Các nhóm chính: không gian làm việc/agent, PR/đánh giá, nhắn tin, phiếu, quy trình, cuộc họp/lịch, danh tính, rig, khả năng quan sát.'],
-['Clean Architecture', 'Quy tắc phụ thuộc: Presentation → Application/Providers → Domain, với Infrastructure trỏ vào trong. Tầng miền không có import hạ tầng nào.'],
-['Cổng và adapter', 'Tầng miền định nghĩa các giao diện trừu tượng (cổng); tầng hạ tầng cung cấp các triển khai cụ thể (adapter). Gốc kết hợp liên kết chúng.'],
-['Kernel dùng chung', 'các thực thể, đối tượng giá trị, cổng và dịch vụ trong core/domain/ được chia sẻ giữa 3+ tính năng.'],
-['Hướng tính năng', 'Mã được tổ chức theo miền nghiệp vụ (agent, quy trình, nhắn tin) thay vì theo tầng kỹ thuật.'],
-['Kiến trúc máy khách mỏng', 'Không máy khách nào mở cơ sở dữ liệu; một tiến trình cc_server không giao diện sở hữu dữ liệu và phục vụ nó qua RPC WebSocket. Mọi máy khách (desktop, web, điện thoại) đều là trình hiển thị trên cùng một kết nối RPC đó.'],
-['cc_server', 'Tệp nhị phân máy chủ không giao diện (Dart thuần, không có engine Flutter). Sở hữu cơ sở dữ liệu Drift/SQLite, phục vụ repo-RPC qua WebSocket và chạy các dịch vụ nền (quy trình, MCP, bộ hòa giải).'],
-['ServerConnectionMode', 'Cách ứng dụng desktop tiếp cận máy chủ của nó: local (khởi tạo một cc_server trên máy này) hoặc remote (quay số tới một máy chủ ở nơi khác). Máy khách web luôn là remote.'],
-['RemoteRpcClient', 'Máy khách JSON-RPC độc lập với tầng truyền tải mà mọi máy khách mỏng dùng để nói chuyện với máy chủ, qua WSS, loopback hoặc relay được môi giới.'],
-['Phạm vi không gian làm việc theo từng lời gọi', 'Máy chủ không trạng thái: không có ràng buộc không gian làm việc theo phiên, nên nhiều máy khách trên một máy chủ không bao giờ chia sẻ một không gian làm việc hiện tại. Mọi repo/call và sub/subscribe theo phạm vi không gian làm việc đều phải mang workspace_id trong tham số; một id thiếu hoặc chưa đăng ký sẽ bị từ chối trước khi bất kỳ cơ sở dữ liệu nào mở ra. Quyền truy cập khi đó được chi phối bởi tư cách thành viên và vai trò trong không gian làm việc, không phải bởi phiên.'],
-['cc_remote', 'Máy khách mỏng trên điện thoại — một PWA web Flutter điều khiển từ xa toàn đội máy qua relay được môi giới, với chính sách công cụ từ chối theo mặc định.'],
-['cc_signaling_server', 'Một broker relay WebSocket không trạng thái, chứa các phòng có cổng mời. Một relay ngốc nghếch: nó chỉ chuyển tiếp các khung được niêm phong đầu-cuối, không giữ dữ liệu ứng dụng nào và không bao giờ thấy PSK ghép nối.'],
-['Principal', 'Một giá trị niêm phong hợp nhất con người và agent thành một trừu tượng tác nhân duy nhất. UserPrincipal(userId) hoặc AgentPrincipal(agentId). Mọi tin nhắn, phiếu, đánh giá, kế hoạch và nhật ký chạy đều quy về một Principal.'],
-['Người dùng', 'Một danh tính con người, được lưu trong global.db và do đó mang tính toàn cục xuyên các không gian làm việc. Chỉ chủ sở hữu máy chủ mới tạo được một không gian làm việc, và người đó trở thành chủ sở hữu của nó, được ghi vào Workspace.ownerUserId cùng một hàng tư cách thành viên vai trò chủ sở hữu; những người khác tham gia qua lời mời hoặc SSO.'],
-['Chủ sở hữu máy chủ', 'Người đã thiết lập máy chủ, được ghi lại một lần khi khởi động lần đầu; không có gì gửi qua mạng làm thay đổi điều đó. Quản trị viên không gian làm việc hay chủ không gian làm việc đều không phải là chủ sở hữu máy chủ. Không có gì chạy trên chính máy của máy chủ ngoài sandbox trừ khi chủ sở hữu máy chủ đã khởi động nó hoặc phê duyệt loại thực thi trên host đó: việc tạo không gian làm việc, shell của host, trình soạn thảo mã nhúng, các môi trường chạy trên host và các bản checkout được liên kết từ bên ngoài bộ nhớ của một không gian làm việc đều chỉ thuộc về họ.'],
-['WorkspaceMember', 'Một hàng tư cách thành viên gắn một Người dùng với một Không gian làm việc ở một WorkspaceRole. Tư cách thành viên — không phải khóa ghép nối — chính là ranh giới truy cập.'],
-['WorkspaceRole', 'Vai trò thành viên phân bậc: owner, admin, member, viewer hoặc guest. Điểm chốt thao tác kho mã suy ra mức vai trò tối thiểu cho từng loại thao tác.'],
-['ParticipantPresence', 'Thông tin hiện diện tạm thời cho một Principal (trạng thái, vị trí, con trỏ, đang gõ, trạng thái trực tiếp của agent và chi phí đang chạy). Không bao giờ được lưu bền; tập trung ở hub phía máy chủ; được lọc theo cấp quyền kho mã trước khi phân phát.'],
-['Chế độ theo dõi', 'Nhấp vào ảnh đại diện của người dùng khác để theo dõi khung nhìn của họ cho đến khi bạn điều hướng sang nơi khác. Không thể theo dõi agent.'],
-['Nút tự chủ', 'Một điều khiển theo từng space, theo từng agent — propose-only / act-with-approval / act-freely — được hiện thực như một hồ sơ có tên trên kho rào chắn hành động.'],
-['cc_worker', 'Một tệp nhị phân thực thi đội máy không giao diện, thuần Dart. Ghép nối với một cc_server, khai báo các năng lực của nó, kéo các công việc đã thuê, thực thi chúng và truyền sự kiện ngược về. Không giữ trạng thái bền vững nào.'],
-['JobSpec', 'Đặc tả có kiểu cho mọi thứ có thể thực thi (lượt chạy agent, bước quy trình, chỉ mục mã, golden-render, benchmark, lô đánh giá): năng lực cần thiết, độ ưu tiên, ngân sách, không gian làm việc.'],
-['ActionClass', 'Một tập đóng gồm 14 lớp hiệu ứng (fileDelete, gitPush, prCreate, networkEgress, processSpawn, enclosureControl, hostExecution, …). Mọi công cụ gây thay đổi đều khai báo các lớp của mình; engine rào chắn phân giải allow / prompt / deny theo từng phạm vi.'],
-['WriteLedger', 'Sổ cái idempotency có phạm vi theo không gian làm việc. Mọi thay đổi đều mang một khóa idempotency theo từng hành động logic; một lần phát lại trả về kết quả gốc giống hệt từng byte. Nhờ cấu trúc, việc kết nối lại và nhiều máy khách trở nên an toàn.'],
-['Khóa idempotency', 'Một UUIDv7 do máy khách tạo, được tạo mới cho mỗi hành động logic (không phải mỗi lần thử). Loại bỏ trùng lặp các lần thử lại xuyên các lần kết nối lại và các máy khách.'],
-['Hộp thư Cần tôi', 'Một hàng đợi xuyên các trụ cột với quy tắc nghiêm ngặt: một mục chỉ xuất hiện nếu nó chặn một việc gì đó (một agent, một lần merge, một lần đồng bộ) hoặc yêu cầu người vận hành một cách minh thị.'],
-['Plan Studio', 'Bề mặt lập kế hoạch tương tác: một đề xuất điều phối hoặc kế hoạch của một agent đơn được hiển thị dưới dạng DAG có kiểu và chỉnh sửa được, với ước tính chi phí/thời gian/rủi ro theo từng bước, đánh phiên bản bằng diff kế hoạch và phê duyệt từng phần.'],
-['Tính toán đánh giá', 'Phần tính toán đánh giá phía máy chủ cho một PR: các cohort tệp suy ra từ đồ thị, sơ đồ dẫn dắt có kiểu, diff hình ảnh giao diện, diff hợp đồng OpenAPI, bản đồ bán kính ảnh hưởng và các cổng theo từng trục, được phục vụ qua review_studio.* và gộp vào kết luận của tab Đánh giá.'],
-['Space đánh giá', "Space nền tảng duy nhất của một PR (chế độ review, loại pr), được tạo theo cơ chế idempotent và liên kết với PR bằng một ReviewSpaceAssociation. Mọi người đánh giá đều ghi phát hiện vào đó, và chính điều đó khiến chúng so sánh được với nhau; worktree cách ly của nó có PR được checkout tại head."],
-['Node đánh giá', 'Đơn vị có cấu trúc của một phát hiện trong đánh giá AI: loại (bug, suggestion, recommendation, question, ticket), độ ưu tiên P0-P3, bộ ba phân loại danh mục/mức nghiêm trọng/công sức, một điểm neo tệp-và-dòng, bản sửa gợi ý tùy chọn và điểm tin cậy. Được ghi bằng add_review_node; kết luận được tính từ các node, không phải từ văn xuôi.'],
-['Consensus-ready', 'Trạng thái của node đánh giá chỉ đạt được khi một người đánh giá ngang hàng xác nhận một phát hiện — một agent không thể tự xác nhận phát hiện của chính mình. Nút Xuất bản của tab Đánh giá gửi mọi phát hiện đang mở còn lại; công cụ MCP publish_review_to_github vẫn chỉ mặc định với các phát hiện đã được xác nhận ngang hàng.'],
-['Mức đánh giá', 'Chính sách của không gian làm việc (light, balanced, thorough) quyết định những người đánh giá nào được triển khai (chỉ kỹ sư; +qa+kiến trúc sư; +bảo mật+hiệu năng) và nơi các phát hiện dưới ngưỡng được hiển thị. Không bao giờ xóa một phát hiện.'],
-['Trục đánh giá', 'Một trong năm làn chấm điểm theo từng lượt đánh giá: correctness, security và testGap lấy từ các phát hiện của người đánh giá; visual và apiContract mang tính tất định. Các trục có cổng được gộp vào kết luận và chỉ có thể khiến nó nghiêm trọng hơn — một cổng partial hoặc unavailable giữ kết luận lại thay vì cho qua.'],
-['Kết luận đánh giá', 'ship, hold hoặc block. Bất kỳ phát hiện P0 nào có độ tin cậy >= 0.7 đều block; bất kỳ P0 khác hoặc bất kỳ P1 nào thì hold; còn lại là ship. Một trục có cổng bị lỗi buộc phải block và không thể bị các phát hiện ghi đè.'],
-['SessionRecording', 'Một luồng sự kiện cùng các cassette HTTP/LLM và I/O công cụ được ghi lại cho một lượt chạy, đi kèm một AgentConfigHash.'],
-['Phiên golden', 'Một SessionRecording đã được phê duyệt, được ghim theo từng agent hoặc playbook.'],
-['Control Center Connect', 'Một dịch vụ tùy chọn chạy đăng nhập nhà cung cấp (GitHub, Google, Linear) cho các máy chủ hoặc không gian làm việc đã chọn nó thay vì ứng dụng riêng của họ. Do Control Center lưu trữ, tự lưu trữ, hoặc tắt. Dịch vụ trả về niêm phong thông tin xác thực và token GitHub cho một kho mã, và không bao giờ thấy nội dung kho mã.'],
-['Niêm phong thông tin xác thực', 'Một thông tin xác thực đã mã hóa mà chỉ Connect đã tạo ra nó mới mở được, ràng buộc với nhà cung cấp, địa chỉ Connect, id cài đặt, không gian làm việc, tài khoản, ứng dụng và thế hệ secret. Máy chủ lưu niêm phong; access token chỉ nằm trong bộ nhớ.'],
-['Id cài đặt', 'Danh tính của một máy chủ đối với một địa chỉ Connect, được suy ra từ khóa cài đặt của nó. Connect cho phép máy chủ theo id cài đặt; xoay khóa sẽ đổi id và đăng xuất mọi người khỏi các làn Connect.'],
-['Ràng buộc cài đặt', 'Bản ghi của Connect về máy chủ duy nhất mà một đội Slack được gắn với. Cài đặt GitHub không có bản ghi này: mọi máy chủ mà một thành viên đăng nhập đều có thể dùng chúng.'],
-['Làn đăng nhập', 'Đăng nhập trình duyệt của một nhà cung cấp: `github`, `google`, `linear`, `linear_app` hoặc `slack`. Theo ứng dụng riêng, một làn chạy trên ứng dụng riêng khi ứng dụng đó được cấu hình đầy đủ, nếu không thì không khả dụng; khi đã chọn Connect thì Connect chạy nó. Không bên nào rơi về bên kia.'],
-['Chế độ code', 'Công cụ repl, chạy một tập lệnh JavaScript gọi các công cụ khác của lần chạy. Mọi lần chạy đều có nó khi máy chủ có thể chạy tập lệnh; không có cài đặt nào.'],
-['Công cụ trực tiếp', 'Công cụ mà một lần chạy gọi bằng tên, với lược đồ của nó trong mọi yêu cầu, dù có repl hay không: các công cụ tệp và shell, ask_user, task, danh sách việc cần làm, tìm kiếm bộ nhớ, send_message và các động từ của chính chế độ.'],
-['Công cụ chỉ dành cho tập lệnh', 'Một công cụ nằm ngoài tập công cụ trực tiếp mà một lần chạy có repl chỉ có thể gọi từ một tập lệnh, cho đến khi máy chủ không thể chạy tập lệnh của lần chạy và công cụ đó được nạp khi dùng lần đầu thay thế. Cho đến lúc đó, mô tả của nó không bao giờ đến được mô hình.'],
-['Trình chạy chế độ code', 'cc_codemode, chương trình đi kèm máy chủ để chạy một tập lệnh trong động cơ QuickJS-NG sau khi tự khóa bằng các cơ chế của hệ điều hành. Máy chủ không khởi động nếu thiếu nó, và không chạy tập lệnh nào trừ khi nó là bản dựng phát hành và việc khóa đã hoàn tất.'],
-['Thực thi code', 'Bản ghi của một tập lệnh: mã nguồn, đầu ra, giới hạn và mọi lệnh gọi công cụ nó đã thực hiện, được lưu trong không gian làm việc của nó và liệt kê dưới Quan sát → Thực thi code.'],
+["Không gian làm việc", "Đơn vị thuê cô lập ở cấp cao nhất: các agent, kho mã, space, tài liệu, phiếu, bộ nhớ và quy trình của nó nằm trong cơ sở dữ liệu riêng, nên không có gì trong một không gian làm việc hiển thị được từ không gian khác. Mọi địa chỉ trong ứng dụng đều bắt đầu bằng /workspaces/<id>."],
+["Chủ máy chủ", "Người đã thiết lập máy chủ. Chỉ họ mới tạo được không gian làm việc và chạy bất cứ thứ gì trên máy của chính máy chủ bên ngoài sandbox; quản trị viên không gian làm việc không phải là chủ máy chủ."],
+["Vai trò trong không gian làm việc", "Những gì một thành viên được làm trong không gian làm việc: owner, admin, member, viewer hoặc guest. Chính tư cách thành viên, chứ không phải thiết bị đã ghép nối, mới cấp quyền truy cập."],
+["Quyền truy cập kho mã", "Quyền truy cập của một thành viên đối với một kho mã trong không gian làm việc: none, read, review hoặc write. Chủ sở hữu và quản trị viên có quyền write; các thành viên khác bắt đầu với none, nên tư cách thành viên không bao giờ mở ra mã mà forge sẽ không hiển thị cho họ."],
+["Tên người dùng", "Tên bạn tự chọn cho mình trên máy chủ, dùng cho @-mention. Đây không phải là tên đăng nhập của bạn trên GitHub hay bất kỳ nhà cung cấp nào khác."],
+["Tài khoản đã kết nối", "Đăng nhập GitHub, GitLab, Bitbucket, Linear, Google Calendar và Slack của riêng bạn, nằm trong Cài đặt → Bạn → Hồ sơ. Chúng thuộc về bạn, không thuộc về một không gian làm việc."],
+["Máy chủ mã", "Một dịch vụ lưu trữ mã: GitHub, GitLab hoặc Bitbucket Cloud. Forge của mỗi kho mã được đọc từ remote origin của kho đó, và một không gian làm việc có thể chứa kho mã trên cả ba."],
+["Kho mã", "Một bản checkout Git được đăng ký trong một không gian làm việc. Remote origin của nó phải trỏ tới một forge được hỗ trợ; đăng ký cùng bản checkout đó trong một không gian làm việc thứ hai sẽ tạo ra một kho mã thứ hai, độc lập."],
+["Worktree cô lập", "Bản sao của một kho mã mà một space làm việc trên đó, trên nhánh riêng của nó. Agent và bạn chỉnh sửa bản sao; bản checkout nguồn không bao giờ bị thay đổi."],
+["Đồ thị mã", "Chỉ mục các ký hiệu của một kho mã và cách chúng kết nối với nhau, dùng cho tìm kiếm mã, truy vấn tác động và nhóm các tệp của một pull request để đánh giá."],
+["Danh tính commit", "Những người mà các commit được tạo qua Control Center ghi tên. Công việc bạn bắt đầu được commit dưới tên bạn, và được ký nếu bạn đã thiết lập khóa ký; công việc không ai yêu cầu, chẳng hạn một lịch, được commit dưới tên bot của Control Center."],
+["Khóa ký commit", "Khóa ký SSH của riêng bạn, do máy chủ tạo và giữ, trong Cài đặt → Bạn → Commit. Khóa chỉ ký các commit của bạn; bạn thêm phần công khai của nó vào tài khoản forge của mình."],
+["Space", "Nơi mọi người và agent cùng làm việc trên một chủ đề, với các worktree cô lập mà các cuộc hội thoại của nó dùng chung."],
+["Thư mục thanh bên", "Một thư mục không gian làm việc nhóm các space trong thanh bên. Nó ở chế độ riêng tư cho đến khi được chia sẻ, và vai trò nó cấp (viewer, editor, owner) sẽ áp dụng xuống các space được xếp trong thư mục."],
+["Cuộc hội thoại", "Một luồng tin nhắn trong một space, với lịch sử và chế độ riêng. Một space có thể có nhiều cuộc, và không cuộc nào là cuộc chính."],
+["Luồng", "Một cuộc hội thoại được neo vào một tin nhắn của một cuộc hội thoại khác trong cùng space, bắt đầu với ngữ cảnh agent mới. Các luồng không lồng nhau."],
+["Chế độ", "Cách agent trong một cuộc hội thoại hoạt động: Agent, Plan hoặc Orchestrate, đặt theo từng cuộc hội thoại. Các agent đánh giá chạy ở chế độ đánh giá chỉ đọc."],
+["Tài liệu", "Một trang Markdown trong Tài liệu của không gian làm việc, có trang con, lịch sử và chỉnh sửa trực tiếp. Nó riêng tư đối với người tạo cho đến khi được chia sẻ, và agent chỉ thấy các tài liệu được chia sẻ với chúng."],
+["Canvas", "Tài liệu bảng trắng để vẽ, hình khối, mũi tên và văn bản, được chia sẻ như mọi tài liệu khác."],
+["Theo dõi, điều hướng và tiếp quản", "Theo dõi hiển thị góc nhìn của người khác cho đến khi bạn rời đi. Điều hướng chuyển hướng một agent đang chạy từ cuộc hội thoại. Tiếp quản tạm dừng agent ở ranh giới lượt để bạn chỉnh sửa worktree của nó, rồi trả lại."],
+["Agent", "Một tác nhân AI trong một không gian làm việc, có tên, hướng dẫn, kỹ năng, bộ điều hợp và mô hình."],
+["Adapter", "Bộ chạy thực thi các lượt của agent: Control Center (tích hợp sẵn), gọi trực tiếp các nhà cung cấp mô hình, hoặc Claude Code. Các nhà cung cấp như Anthropic, OpenAI hay Cursor được gắn vào adapter tích hợp sẵn."],
+["Nhóm tài khoản", "Hai tài khoản trở lên cho một nhà cung cấp hoặc cho Claude Code đang chạy, luân phiên giữa chúng: được ghim, xoay vòng hoặc lần lượt từng cái. Một tài khoản hết hạn mức sẽ bị bỏ qua cho đến khi được đặt lại."],
+["Kỹ năng", "Một gói hướng dẫn có thể tái sử dụng mà agent tải khi cần. Kỹ năng cài từ GitHub được ghim vào một commit, và mọi lần cài đều được quét trước."],
+["Nhóm", "Một nhóm agent cố định có trưởng nhóm. Một phiếu được giao cho nhóm sẽ chuyển đến trưởng nhóm."],
+["Lần chạy", "Một lần thực thi của agent, từ lời nhắc đến khi kết thúc, với log, chi phí và bản ghi hội thoại riêng."],
+["Lượt đánh thức", "Một yêu cầu bền vững để khởi động hoặc tiếp tục lần chạy của một agent, kèm lý do và người mà nó thay mặt. Mọi lần chạy do máy chủ khởi động mà không có ai gõ đều bắt đầu như một lượt đánh thức; lượt đánh thức tồn tại qua khởi động lại."],
+["Lịch", "Quy tắc đánh thức một agent vào một thời điểm, theo khoảng, theo cron hoặc theo nhịp riêng của agent, có kết thúc, giới hạn số lần chạy và trần chi phí. Tạo bằng /loop, /schedule hoặc Cài đặt → Không gian làm việc → Lịch."],
+["Theo dõi", "Quy tắc đánh thức một agent khi có điều gì đó xảy ra: kiểm chứng của một pull request hoàn tất, nó nhận được đánh giá hoặc được merge, một tác vụ môi trường thoát, một phiếu được giải quyết hoặc một lần chạy pipeline kết thúc."],
+["Mục tiêu", "Công việc mà một agent tiếp tục theo đuổi, qua từng lần chạy, cho đến khi kiểm chứng và đánh giá chỉ đọc xác nhận nó đã xong hoặc một người đóng nó. Bắt đầu bằng /goal."],
+["Yêu cầu", "Một câu hỏi của agent này gửi cho agent ngang hàng, được ghi lại trước khi được chuyển đi và liệt kê dưới Yêu cầu trong space. Agent hỏi được đánh thức một lần với câu trả lời, hoặc với lý do không có câu trả lời."],
+["Đề xuất cải tiến", "Một thay đổi đối với bộ nhớ, chính sách, ghi chú của agent hoặc một kỹ năng mà một đánh giá đề xuất sau một mục tiêu đã được kiểm chứng hoặc khi dùng /refine. Không có gì thay đổi cho đến khi một người chấp nhận."],
+["Bộ nhớ", "Những gì một không gian làm việc đã học được: các sự kiện kèm nguồn, và các chính sách mà agent tuân theo. Agent tìm kiếm trong đó; bạn xem xét nó trong Cài đặt → Không gian làm việc → Bộ nhớ."],
+["Plan Studio", "Trình chỉnh sửa cho một kế hoạch: các bước của nó dưới dạng đồ thị, kèm ước tính chi phí, thời gian và rủi ro, được chỉnh sửa và phê duyệt trước khi bất cứ thứ gì chạy."],
+["Điều phối", "Một yêu cầu lớn mà agent chia thành một kế hoạch gồm các phiếu và vai trò. Khi một người phê duyệt kế hoạch, nó chạy như một pipeline."],
+["Pipeline", "Một quy trình gồm các bước (lần chạy agent, script, điều kiện) được định nghĩa một lần và khởi động thủ công, theo trigger hoặc theo lịch. Mỗi lần khởi động là một lần chạy."],
+["Loại hành động", "Loại tác động mà một lệnh gọi công cụ có, chẳng hạn xóa tệp, push, mở pull request hoặc chạy trên máy chủ. Các rào chắn quyết định theo từng loại xem cho phép, hỏi trước hay từ chối."],
+["Phê duyệt thường trực", "Những gì Phê duyệt trong 8 giờ trên một thẻ phê duyệt để lại: cùng một hành động hẹp (một nhánh, thư mục, máy chủ, lệnh hoặc công cụ) được cho phép mà không hỏi cho đến khi hết hạn. Bạn thu hồi nó trong Cài đặt → Không gian làm việc → Quyền của agent."],
+["Núm tự chủ", "Một cài đặt theo từng space, theo từng agent: Chỉ đề xuất, Hành động có phê duyệt hoặc Hành động tự do. Nó điều chỉnh các rào chắn cho agent đó trong space đó."],
+["Sandbox", "Cơ chế cách ly ở mức hệ điều hành xung quanh các lệnh của agent: Seatbelt trên macOS, bubblewrap trên Linux và WSL2. Khi máy chủ không có cơ chế nào, chỉ các lần chạy của chủ máy chủ mới khởi động."],
+["Cổng chạy agent", "Endpoint của máy chủ mà các lần push GitHub của agent và các lần lấy về kho mã của chính nó đi qua. Nó kiểm tra mỗi lần push theo rào chắn của bạn và gửi đi bằng một token mà agent không bao giờ giữ."],
+["Rig", "Một máy tạm thời mà agent điều khiển trực tiếp, và bạn có thể xem hoặc tiếp quản: trình duyệt, máy tính Linux, trình giả lập Android, iOS Simulator hoặc một terminal được bao bọc."],
+["Enclosure", "Ranh giới của một rig chạy trên VM: nhân riêng, đĩa dùng một lần và mạng mặc định từ chối. Rig di động có thể bỏ đi nhưng dùng mạng của máy chủ."],
+["Environment", "Định nghĩa của một không gian làm việc về một stack mà một space có thể khởi động cho worktree của nó (dịch vụ, tiến trình, tác vụ và công cụ), trên máy chủ hoặc trong một rig. Được định nghĩa trong Cài đặt → Không gian làm việc → Environment."],
+["Chế độ code", "Công cụ repl, chạy một tập lệnh JavaScript gọi các công cụ khác của lần chạy và chỉ trả về những gì agent cần. Mọi lần chạy đều có nó khi máy chủ có thể chạy tập lệnh; Cài đặt → Không gian làm việc → Chế độ code đặt các giới hạn."],
+["Công cụ trực tiếp", "Công cụ mà một lần chạy gọi bằng tên, với lược đồ của nó trong mọi yêu cầu: các công cụ tệp và shell, ask_user, task, todo_write, search_memory, send_message và các động từ của chính chế độ."],
+["Công cụ chỉ qua script", "Một công cụ nằm ngoài tập trực tiếp mà một lần chạy chỉ tiếp cận được từ một script, nên mô tả của nó không bao giờ đến được mô hình. Khi máy chủ không thể chạy script của lần chạy, công cụ được tải ở lần dùng đầu tiên."],
+["Lệnh gọi lồng", "Một lệnh gọi công cụ do một script thực hiện. Nó đi qua cùng bộ lọc chế độ, rào chắn và phê duyệt như một lệnh gọi trực tiếp."],
+["Trình chạy chế độ code", "cc_codemode, chương trình đi kèm máy chủ, chạy một tập lệnh sau khi tự khóa. Máy chủ không khởi động nếu thiếu nó."],
+["Thực thi code", "Bản ghi của một tập lệnh: mã nguồn, đầu ra, giới hạn và mọi lệnh gọi công cụ nó đã thực hiện, được liệt kê dưới Quan sát → Thực thi code."],
+["Hộp thư đến", "Trang đích của không gian làm việc: các pull request theo vị trí của chúng trong đánh giá, cùng mọi thứ khác đang chờ bạn."],
+["Space đánh giá", "Space duy nhất đứng sau đánh giá AI của một pull request, được checkout tại đầu của pull request. Mọi người đánh giá đều ghi các phát hiện của mình vào đó."],
+["Phát hiện", "Một vấn đề mà một người đánh giá AI ghi nhận (được lưu dưới dạng một nút đánh giá), với loại, mức độ, tệp và dòng, độ tin cậy và tùy chọn một bản sửa. Kết luận được tính từ các phát hiện, không phải từ văn xuôi."],
+["Mức độ nghiêm trọng", "Một phát hiện quan trọng đến đâu: Critical, Major, Minor, Trivial hoặc Info. Công cụ coi nó là độ ưu tiên từ P0 (Critical) đến P3 (Trivial và Info)."],
+["Sẵn sàng đồng thuận", "Một phát hiện mà một người đánh giá khác đã xác nhận. Một agent không thể tự xác nhận phát hiện của chính mình."],
+["Mức đánh giá", "Mức độ kỹ lưỡng của một lần đánh giá: light (một người đánh giá), balanced (mặc định) hoặc thorough (mọi người đánh giá, không hạ cấp gì). Nó không bao giờ xóa một phát hiện."],
+["Trục đánh giá", "Một làn chấm điểm của một đánh giá: tính đúng đắn, bảo mật, khoảng trống kiểm thử, hiệu năng, hình ảnh hoặc hợp đồng API. Một trục bị gate không đạt chỉ có thể làm kết luận nghiêm trọng hơn."],
+["Kết luận", "Kết quả của đánh giá: Ship, Hold hoặc Block. Một phát hiện critical được giữ ở độ tin cậy 70% trở lên sẽ chặn; mọi phát hiện critical hoặc major khác sẽ giữ lại."],
+["Phiếu", "Một đơn vị công việc, cục bộ hoặc đồng bộ với Linear, GitHub Issues, Jira Cloud hoặc ClickUp, với phân cấp, liên kết và người được giao có thể là một người, một agent hoặc một nhóm."],
+["Dự án", "Một nhóm phiếu cục bộ với tổng quan và tiến độ riêng. Nó không được đồng bộ với nhà cung cấp phiếu nào."],
+["Cuộc họp", "Một bản ghi âm được chép lời trên máy của bạn, với người nói được phân biệt và bản tóm tắt gồm ghi chú, mục hành động và quyết định."],
+["Hồ sơ giọng nói", "Một giọng nói đã lưu, nhận diện người nói qua các bản ghi âm trong một không gian làm việc."],
+["Sự kiện lịch", "Một mục được đồng bộ từ Google Calendar đã kết nối. Cuộc họp là một bản ghi âm; sự kiện là cuộc hẹn mà nó có thể thuộc về."],
+["cc_server", "Máy chủ headless sở hữu dữ liệu và chạy agent, pipeline cùng mọi thứ khác. Các ứng dụng desktop, web và điện thoại chỉ hiển thị những gì máy chủ cung cấp."],
+["Ứng dụng desktop", "Ứng dụng cho macOS, Windows và Linux. Nó chạy máy chủ riêng hoặc kết nối tới một máy chủ ở nơi khác."],
+["Ứng dụng điện thoại", "Client điện thoại, được ghép với máy chủ của bạn bằng mã QR. Nó kết nối trực tiếp tới máy chủ hoặc qua một relay được niêm phong đầu cuối, và có thể làm ít hơn ứng dụng desktop."],
+["Relay", "Trung gian mang lưu lượng của một thiết bị đã ghép nối khi nó không thể kết nối trực tiếp tới máy chủ. Nó chỉ chuyển tiếp các khung đã niêm phong và không thể đọc chúng."],
+["Fleet worker", "cc_worker, một máy nhận job từ máy chủ và chạy chúng. Nó không giữ dữ liệu riêng."],
+["Control Center Connect", "Một dịch vụ tùy chọn chạy đăng nhập nhà cung cấp (GitHub, Google, Linear, Slack) cho các máy chủ không đăng ký ứng dụng riêng: do Control Center lưu trữ, tự lưu trữ, hoặc tắt. Dịch vụ không bao giờ thấy nội dung kho mã."],
+["Làn đăng nhập", "Đăng nhập trình duyệt của một nhà cung cấp: github, google, linear, linear_app hoặc slack. Nó chạy trên ứng dụng riêng của bạn hoặc trên Connect, tùy theo lựa chọn, và không bao giờ rơi về bên kia."],
+["Id cài đặt", "Danh tính của một máy chủ đối với một Connect, nơi Connect cho phép máy chủ theo id này. Xoay khóa cài đặt của máy chủ sẽ đổi id đó và đăng xuất mọi người khỏi Connect."],
+["Bộ đánh giá", "Bài kiểm tra hành vi agent của một không gian làm việc: một lời nhắc, một agent và chế độ mục tiêu, cùng các bộ chấm điểm. Mỗi không gian làm việc đều có sẵn năm bộ khởi đầu; Quan sát → Chất lượng liệt kê chúng."],
 ];
 
 <StructuredData
   schema={{
     "@context": "https://schema.org",
     "@type": "DefinedTermSet",
-    name: "Thuật ngữ Control Center",
+    name: "Control Center glossary",
     url: glossaryUrl,
     hasDefinedTerm: glossaryTerms.map(([name, description]) => ({
       "@type": "DefinedTerm",
@@ -122,213 +101,167 @@ export const glossaryTerms = [
   }}
 />
 
-## Thực thể cốt lõi
+## Không gian làm việc và con người
 
-**Agent**: Một nhân viên AI có danh tính, vai trò, kỹ năng và một adapter. Thuộc đúng một không gian làm việc. Tác nhân chính trong hệ thống.
+**Không gian làm việc**: Đơn vị thuê cấp cao nhất: các agent, kho mã, space, tài liệu, phiếu, bộ nhớ và quy trình của nó nằm trong cơ sở dữ liệu riêng, nên không có gì trong một không gian làm việc hiển thị được từ không gian khác. Mọi địa chỉ trong ứng dụng đều bắt đầu bằng `/workspaces/<id>`. Xem [Không gian làm việc và cô lập](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/).
 
-**Adapter**: Bộ chạy thực thi một lượt của agent. Có hai loại được cung cấp sẵn: **Control Center (tích hợp sẵn)** — harness trong tiến trình nói chuyện với các nhà cung cấp mô hình — và **Claude Code** qua `claude -p`. Cursor, Codex, Anthropic, OpenAI và những cái còn lại là các nhà cung cấp trên adapter tích hợp sẵn, không phải những CLI riêng. Xem [Quản lý adapter và mô hình](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/).
+**Chủ máy chủ**: Người đã thiết lập máy chủ. Chỉ họ mới tạo không gian làm việc và chạy bất kỳ thứ gì trên máy của chính máy chủ bên ngoài sandbox; quản trị viên không gian làm việc không phải là chủ máy chủ. Xem [Chủ máy chủ](/vi-VN/so-tay/khai-niem/uy-quyen/#chủ-sở-hữu-máy-chủ).
 
-**Không gian làm việc**: Đơn vị thuê cô lập ở cấp cao nhất. Nhóm các agent, kho mã, space, phiếu, bộ nhớ và quy trình. Cô lập mang tính cấu trúc, không phải quy ước: mỗi không gian làm việc có tệp SQLite riêng (`<dataDir>/<workspaceId>/workspace.db`), nên một phép đọc xuyên không gian làm việc sẽ không biên dịch được. Mọi tuyến trong ứng dụng đều được thêm tiền tố `/workspaces/:workspaceId` — xem [Bản đồ tuyến](/vi-VN/so-tay/tham-chieu/ban-do-tuyen/).
+**Vai trò trong không gian làm việc**: Những gì một thành viên được làm trong không gian làm việc: `owner`, `admin`, `member`, `viewer` hoặc `guest`. Chính tư cách thành viên, chứ không phải thiết bị đã ghép nối, mới cấp quyền truy cập. Xem [Quản lý thành viên](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-thanh-vien/).
 
-**Máy chủ mã**: Một dịch vụ lưu trữ mã — **GitHub**, **GitLab** hoặc **Bitbucket Cloud**. Máy chủ mã là một thuộc tính của mỗi kho mã, được đọc từ remote `origin` lúc đăng ký, và nó chọn adapter API cùng thông tin xác thực cho kho mã đó. Một không gian làm việc có thể chứa kho mã trên cả ba; các bề mặt tổng hợp (hộp thư, hàng đợi PR) trải ra khắp mọi máy chủ mã hiện diện và hợp nhất kết quả, cô lập lỗi để một máy chủ mã không với tới được không bao giờ làm trống những cái còn lại. Các máy chủ mã khác nhau ở những gì chúng hỗ trợ — xem bảng năng lực trong [Kết nối máy chủ mã](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-ma/).
+**Quyền truy cập kho mã**: Quyền truy cập của một thành viên đối với một kho mã trong không gian làm việc: none, read, review hoặc write. Chủ sở hữu và quản trị viên có quyền write; các thành viên khác bắt đầu với none, nên tư cách thành viên không bao giờ mở ra mã mà forge sẽ không hiển thị cho họ. Xem [Ủy quyền](/vi-VN/so-tay/khai-niem/uy-quyen/).
 
-**Kho mã**: Một kho mã Git được đăng ký trong một không gian làm việc. **Có phạm vi theo không gian làm việc** — cùng một bản checkout đăng ký ở hai không gian làm việc là hai hàng độc lập với hai id; danh tính kho mã xuyên không gian làm việc được xác định theo đường dẫn hệ thống tệp, không bao giờ theo id. Đăng ký đòi hỏi một git work tree có remote `origin` trỏ tới một máy chủ mã được hỗ trợ. Mỗi kho mã mang **máy chủ mã** tương ứng (`github` / `gitlab` / `bitbucket`), thứ chọn adapter API và thông tin xác thực dùng cho nó.
+**Tên người dùng**: Tên bạn tự chọn cho mình trên máy chủ, dùng cho @-mention. Đây không phải là tên đăng nhập của bạn trên GitHub hay bất kỳ nhà cung cấp nào khác.
 
-**Kho mã cách ly**: Một worktree có phạm vi theo không gian làm việc của một kho mã đã đăng ký. Copy-on-write qua `rift` ở nơi native đó được cung cấp; `git worktree` trên Windows. Được cấp phát **theo từng space** — mọi cuộc hội thoại trong space đó dùng chung một bản checkout — nên agent không bao giờ sửa đổi bản gốc.
+**Tài khoản đã kết nối**: Các tài khoản đăng nhập riêng của bạn vào GitHub, GitLab, Bitbucket, Linear, Google Calendar và Slack, trong **Cài đặt → Bạn → Hồ sơ**. Chúng thuộc về bạn, không thuộc về không gian làm việc nào. Xem [Kết nối một nền tảng mã](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-ma/).
 
-**Space**: Một vùng chứa cộng tác có phạm vi theo không gian làm việc với người tham gia là người và agent, một `Mode` được lưu bền, trạng thái cấp phát và một `SpaceKind` (`topic` / `agentPeer` / `system` / `pr` / `slack`) quyết định cách nó được chia phần, tắt tiếng, gắn huy hiệu và thu gom rác. Nó sở hữu các worktree cách ly mà những cuộc hội thoại của nó chia sẻ (copy-on-write qua `rift`; `git worktree` trên Windows).
+## Kho lưu trữ và mã nguồn
 
-**Cuộc hội thoại**: Một luồng tin nhắn bên trong một Space, với id, lịch sử và ngữ cảnh chạy agent riêng. Các cuộc hội thoại trong một space là những bên ngang hàng phẳng — không có luồng chính hay luồng “main”. Mỗi cuộc mở ra như một tab trình soạn thảo; trạng thái chưa đọc của một space tổng hợp từ tất cả chúng.
+**Nền tảng mã**: Nơi lưu trữ mã: GitHub, GitLab hoặc Bitbucket Cloud. Nền tảng mã của mỗi kho lưu trữ được đọc từ remote `origin` của nó, và một không gian làm việc có thể chứa kho lưu trữ trên cả ba. Xem [Kết nối một nền tảng mã](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-ma/).
 
-**Luồng**: Một cuộc hội thoại có `anchorMessageId` được đặt: được neo vào một tin nhắn của một cuộc hội thoại anh em trong cùng Space, với ngữ cảnh agent mới được gieo từ tin nhắn neo đó. Chỉ sâu một cấp — luồng không bao giờ neo vào luồng.
+**Repository**: Một checkout Git được đăng ký trong một không gian làm việc. Remote `origin` của nó phải trỏ tới một nền tảng mã được hỗ trợ; đăng ký cùng một checkout trong không gian làm việc thứ hai sẽ tạo ra một kho lưu trữ thứ hai, độc lập. Xem [Thêm kho lưu trữ](/vi-VN/so-tay/huong-dan-thuc-hanh/them-kho-ma/).
 
-**Phiếu**: Tổng thể đơn vị công việc. Trung lập về nhà cung cấp: mặc định là `local`, với các adapter đồng bộ cho Linear, GitHub Issues, Jira Cloud và ClickUp — dù không có bề mặt nào trong ứng dụng tạo kết nối đồng bộ. Hỗ trợ phân cấp, liên kết và ủy thác. Giao một phiếu cho agent chỉ ghi nhận quyền sở hữu và không điều phối gì; giao cho một đội là ngoại lệ (`TeamRoutingService` điều phối người dẫn đầu).
+**Worktree cô lập**: Bản sao của một kho lưu trữ mà một space làm việc trên đó, trên nhánh riêng của nó. Agent và bạn chỉnh sửa bản sao; checkout nguồn không bao giờ bị thay đổi. Xem [Space](/vi-VN/so-tay/huong-dan-thuc-hanh/space/).
 
-**Quy trình**: Một quy trình công việc dựa trên DAG, nối các bước (điều phối agent, script, điều kiện) lại với nhau. Được định nghĩa bằng mẫu; được thực thi dưới dạng các lượt chạy.
+**Đồ thị mã**: Chỉ mục các ký hiệu của một kho lưu trữ và cách chúng liên kết với nhau, dùng cho tìm kiếm mã, truy vấn tác động và nhóm các tệp của một pull request để review. Xem [Trí tuệ mã](/vi-VN/so-tay/khai-niem/tri-tue-ma-nguon/).
 
-## Đối tượng giá trị
+**Danh tính commit**: Người được ghi tên trong các commit được thực hiện qua Control Center. Công việc bạn bắt đầu được commit dưới tên bạn, và được ký nếu bạn đã thiết lập khóa ký; công việc không ai yêu cầu, chẳng hạn một lịch, được commit dưới tên bot của Control Center. Xem [Tích hợp GitHub](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-github/).
 
-**AgentRole**: Vai trò được liệt kê (CEO, coder, reviewer, QA, designer, security, devops, PM, general). Quyết định persona, quyền truy cập bộ nhớ và phân cấp.
+**Khóa ký commit**: Khóa ký SSH riêng của bạn, do máy chủ tạo và giữ, trong **Cài đặt → Bạn → Commit**. Nó chỉ ký các commit của bạn; bạn thêm phần công khai của nó vào tài khoản nền tảng mã của mình. Xem [Tích hợp GitHub](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-github/).
 
-**AgentSkills**: Tập hợp không phân biệt chữ hoa chữ thường các mã định danh kỹ năng, giúp tiêm ngữ cảnh liên quan vào prompt lúc điều phối.
+## Space, hội thoại và tài liệu
 
-**Nguồn kỹ năng**: Một kho mã GitHub được đăng ký theo từng không gian làm việc làm danh mục kỹ năng. Không đáng tin theo cấu trúc: siêu dữ liệu của kho mã chỉ để hiển thị và mọi lần cài đặt đều đi qua cổng quét fail-closed trước khi có nội dung nào chạm tới đĩa hay prompt. Xem [cài đặt và quản lý kỹ năng](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-skill/).
+**Space**: Nơi mọi người và agent cùng làm việc trên một chủ đề, với các worktree cô lập mà các hội thoại của nó dùng chung. Xem [Space](/vi-VN/so-tay/huong-dan-thuc-hanh/space/).
 
-**skills-lock.json**: Manifest theo từng không gian làm việc về các kỹ năng đã cài: với mỗi kỹ năng là kho mã nguồn, đường dẫn trong kho, commit được ghim và một hash nội dung tổng hợp. Các thao tác cài, cập nhật và gỡ cài đặt giữ nó luôn mới; `verify_skills` đối chiếu nó với đĩa.
+**Thư mục thanh bên**: Một thư mục của không gian làm việc, nhóm các space trong thanh bên. Nó là riêng tư cho đến khi được chia sẻ, và vai trò mà nó cấp (người xem, người chỉnh sửa, chủ sở hữu) được áp dụng cho các space nằm trong đó. Xem [Sắp xếp space vào thư mục](/vi-VN/so-tay/huong-dan-thuc-hanh/space/#sắp-xếp-không-gian-vào-thư-mục).
 
-**Cổng lượt chạy agent**: Một endpoint loopback trên `cc_server` áp dụng chính sách hành động bên trong sandbox của agent. Mọi lần push lên GitHub mà agent thực hiện đều được định tuyến tới đó, được kiểm tra theo quy tắc **Push lên remote** và được chuyển tiếp bằng một token ghi mà agent không bao giờ nắm giữ; các lệnh `Bash` của Claude Code được kiểm tra qua một hook trên cùng endpoint đó. Xem [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/).
+**Hội thoại**: Một luồng tin nhắn trong một space, với lịch sử và chế độ riêng. Một space có thể có nhiều hội thoại, và không hội thoại nào là hội thoại chính. Xem [Trò chuyện với agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chat-voi-agent/).
 
-**Chế độ**: `chat`, `plan`, `review` hoặc `orchestrate`. Được lưu **theo từng space**, nên một agent có thể ở các chế độ khác nhau trong các space khác nhau; mọi cuộc hội thoại trong một space đều dùng chung chế độ đó. Chi phối prompt hệ thống, các quy tắc ghi của sandbox và danh sách công cụ MCP được phép. Khung soạn tin chỉ đưa ra `chat`, `plan` và `orchestrate`; `chat` được gắn nhãn “Agent”.
+**Luồng**: Một cuộc hội thoại được neo vào một tin nhắn của một cuộc hội thoại khác trong cùng space, bắt đầu với ngữ cảnh agent mới. Các luồng không lồng vào nhau. Xem [Space](/vi-VN/so-tay/huong-dan-thuc-hanh/space/).
 
-**SandboxBackend**: `microvm` (một VM khép kín — backend duy nhất có ranh giới kernel, được áp dụng cho terminal tương tác), `native` (Seatbelt trên macOS, bubblewrap trên Linux và WSL2) hoặc `none`. Được dò một lần lúc khởi động; `native` được **áp dụng cho việc điều phối agent** khi có sẵn, bọc lấy CLI Claude Code và công cụ `bash` của harness. Windows không có backend native và Linux cần `bwrap` cùng `socat`; trên một máy như vậy chỉ các lượt chạy của chủ sở hữu máy chủ mới bắt đầu, không được bọc, còn của những người khác bị từ chối. `--sandbox off` chạy mọi agent của thành viên không được bọc.
+**Chế độ**: Cách agent trong một hội thoại hoạt động: **Agent**, **Kế hoạch** hoặc **Điều phối**, đặt theo từng hội thoại. Các agent review chạy ở chế độ review chỉ đọc. Xem [Chế độ](/vi-VN/so-tay/khai-niem/che-do/).
 
-**Rig**: Một cỗ máy dùng một lần do agent điều khiển trong thời gian thực — một trình duyệt hoặc desktop Linux khép kín, một trình giả lập Android hoặc Simulator iOS do máy chủ quản lý, hoặc một terminal khép kín. Được xem trực tiếp qua làn riêng ở độ phân giải đầy đủ, với việc giành quyền điều khiển được thực thi phía máy chủ. Có phạm vi theo một cuộc hội thoại để tab của người và các lệnh gọi `browser_use` / `computer_use` / `mobile_use` / `ios_use` của agent cùng nhắm tới một cỗ máy mặc định. Xem [Rigs và môi trường cách ly](/vi-VN/so-tay/khai-niem/rigs/).
+**Tài liệu**: Một trang Markdown trong **Tài liệu** của không gian làm việc, có các trang con, lịch sử và chỉnh sửa trực tiếp. Nó là riêng tư với người tạo cho đến khi được chia sẻ, và agent chỉ thấy những tài liệu được chia sẻ với chúng. Xem [Tài liệu](/vi-VN/so-tay/huong-dan-thuc-hanh/tai-lieu/).
 
-**Môi trường cách ly**: Ranh giới rig mạnh hơn, dựa trên VM — một ranh giới kernel, đĩa overlay dùng một lần, cổng mạng từ chối theo mặc định và bộ môi giới thông tin xác thực. Rig Android và iOS là dùng một lần nhưng dùng mạng do máy chủ quản lý và không tuyên bố ranh giới này. Việc điều khiển bất kỳ rig nào đều dùng lớp rào chắn `enclosureControl`.
+**Canvas**: Tài liệu bảng trắng để vẽ, hình khối, mũi tên và văn bản, được chia sẻ như mọi tài liệu khác. Xem [Tài liệu](/vi-VN/so-tay/huong-dan-thuc-hanh/tai-lieu/).
 
-**RunCost**: Bản tổng hợp token/chi phí (token đầu vào, token đầu ra, chi phí ước tính theo micro-đô la) cho một lượt chạy agent.
+**Theo dõi, điều hướng và tiếp quản**: Theo dõi hiển thị góc nhìn của người khác cho đến khi bạn chuyển đi. Điều hướng chuyển hướng một agent đang chạy từ hội thoại. Tiếp quản tạm dừng agent ở ranh giới lượt để bạn chỉnh sửa worktree của nó, rồi trả lại. Xem [Cộng tác nhiều người](/vi-VN/so-tay/khai-niem/da-nguoi-dung/).
 
-**WakeReason**: Lý do một lượt chạy agent tồn tại. Tin nhắn của một người, một phân công phiếu hoặc một bước quy trình; hoặc, với lượt chạy do máy chủ tự khởi động, lý do của lượt đánh thức của nó: một lịch, một watch, một segment, kiểm chứng hoặc đánh giá của mục tiêu, tin nhắn hoặc phản hồi của agent khác, công việc con đã xong, một giới hạn sử dụng đã đặt lại, một đánh giá cải tiến, hoặc khôi phục sau khi khởi động lại.
+## Agent và lượt chạy
 
-**Lượt đánh thức**: Một yêu cầu bền vững, được lưu trong cơ sở dữ liệu của không gian làm việc, để khởi động hoặc tiếp tục lượt chạy của một agent trong một cuộc hội thoại, kèm lý do và người mà nó thay mặt. Mọi lượt chạy do máy chủ khởi động mà không có ai gõ đều bắt đầu như một lượt đánh thức; lượt đánh thức tồn tại qua khởi động lại.
+**Agent**: Một worker AI trong một không gian làm việc, có tên, chỉ dẫn, kỹ năng, bộ điều hợp và mô hình. Xem [Mô hình agent](/vi-VN/so-tay/khai-niem/mo-hinh-agent/).
 
-**Mục tiêu**: Công việc mà một agent theo đuổi, theo từng segment, cho đến khi máy chủ xác minh rằng tiêu chí “hoàn thành khi” đã đạt hoặc một người đóng nó. Bắt đầu bằng `/goal`; mỗi agent một mục tiêu tại một thời điểm. Agent tuyên bố mình đã xong; kiểm chứng và một đánh giá chỉ đọc quyết định.
+**Bộ điều hợp**: Bộ chạy thực thi các lượt của một agent: **Control Center (built-in)**, gọi trực tiếp các nhà cung cấp mô hình, hoặc **Claude Code**. Các nhà cung cấp như Anthropic, OpenAI hay Cursor được cắm vào bộ điều hợp tích hợp sẵn. Xem [Quản lý adapter và mô hình](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/).
 
-**Lịch**: Quy tắc đánh thức một agent vào một thời điểm, theo khoảng, theo cron hoặc theo nhịp riêng của agent, có kết thúc, giới hạn số lần chạy và trần chi phí. Tạo bằng `/loop`, `/schedule`, trang Lịch hoặc công cụ `wake_me` của agent.
+**Nhóm tài khoản**: Hai tài khoản trở lên cho một nhà cung cấp hoặc cho Claude Code mà các lần chạy luân phiên giữa chúng: ghim cố định, xoay vòng hoặc từng cái một. Tài khoản đã hết hạn mức sẽ bị bỏ qua cho đến khi được đặt lại. Xem [Luân phiên qua nhiều tài khoản](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/#xoay-vòng-qua-nhiều-tài-khoản).
 
-**Theo dõi**: Quy tắc đánh thức một agent khi có điều gì đó xảy ra: kiểm chứng của một pull request hoàn tất, nó nhận được đánh giá hoặc được merge, một tác vụ môi trường thoát, một phiếu được giải quyết hoặc một lần chạy pipeline kết thúc.
+**Kỹ năng**: Một bộ chỉ dẫn có thể tái sử dụng mà agent nạp khi cần. Kỹ năng cài từ GitHub được ghim vào một commit, và mỗi lần cài đều được quét trước. Xem [Cài đặt và quản lý kỹ năng](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-skill/).
 
-**Yêu cầu**: Một câu hỏi của agent này gửi cho agent khác, được ghi lại trước khi được chuyển đi. Người hỏi được đánh thức một lần với câu trả lời, hoặc với lý do không có câu trả lời.
+**Nhóm**: Một nhóm agent thường trực có một leader. Phiếu được giao cho một nhóm sẽ chuyển tới leader của nhóm. Xem [Xây dựng nhóm](/vi-VN/so-tay/huong-dan-thuc-hanh/xay-dung-doi-agent/).
 
-**Đề xuất cải tiến**: Một thay đổi đối với bộ nhớ, chính sách, ghi chú của agent hoặc một kỹ năng mà một đánh giá đề xuất sau một mục tiêu đã được kiểm chứng hoặc khi dùng `/refine`. Nó không thay đổi gì cho đến khi một người chấp nhận; thay đổi kỹ năng được đánh giá trước.
+**Chạy**: Một lần thực thi của một agent, từ prompt đến khi kết thúc, với nhật ký, chi phí và bản ghi hội thoại riêng. Xem [Vòng đời điều phối agent](/vi-VN/so-tay/khai-niem/vong-doi-dieu-phoi-agent/).
 
-## Cổng
+**Lượt đánh thức**: Yêu cầu bền vững để khởi động hoặc tiếp tục lượt chạy của một agent, kèm lý do và người mà nó thay mặt. Mọi lượt chạy do máy chủ khởi động mà không có ai gõ đều bắt đầu như một lượt đánh thức, và các lượt đánh thức tồn tại qua khởi động lại. Xem [Lịch và lượt đánh thức](/vi-VN/so-tay/huong-dan-thuc-hanh/lich-va-danh-thuc/).
 
-**SandboxPort**: Quản lý vòng đời sandbox (probe, launch, events, exec, destroy).
+**Lịch**: Quy tắc đánh thức một agent vào một thời điểm, theo khoảng, theo cron hoặc theo nhịp riêng của agent, có điểm kết thúc, giới hạn số lần chạy và trần chi phí. Tạo bằng `/loop`, `/schedule` hoặc **Cài đặt → Không gian làm việc → Lịch**. Xem [Lịch và lượt đánh thức](/vi-VN/so-tay/huong-dan-thuc-hanh/lich-va-danh-thuc/).
 
-**CredentialBrokerPort**: Cấp thông tin xác thực có phạm vi giới hạn cho việc khởi chạy sandbox — một token cho đúng một kho mã cho môi trường của agent, quyền ghi chỉ dành cho đường push phía máy chủ — rồi giải phóng chúng khi dỡ bỏ.
+**Theo dõi**: Quy tắc đánh thức một agent khi có điều gì đó xảy ra: các kiểm tra của một pull request hoàn tất, nó nhận được đánh giá hoặc được merge, một tác vụ môi trường thoát, một phiếu được chốt hoặc một lần chạy pipeline kết thúc. Xem [Lịch và lượt đánh thức](/vi-VN/so-tay/huong-dan-thuc-hanh/lich-va-danh-thuc/).
 
-**GitRepoInspectorPort**: Trích xuất siêu dữ liệu (chủ sở hữu, kho mã, nhánh) từ một đường dẫn kho mã Git cục bộ.
+**Mục tiêu**: Công việc mà một agent tiếp tục thực hiện, qua từng lần chạy, cho đến khi các kiểm tra và một review chỉ đọc xác nhận nó đã xong hoặc một người đóng nó lại. Bắt đầu bằng `/goal`. Xem [Theo đuổi một mục tiêu](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/).
 
-**EmbeddingPort**: Tạo các vector embedding văn bản chuẩn hóa đơn vị cho tìm kiếm ngữ nghĩa.
+**Yêu cầu**: Câu hỏi của một agent gửi cho một agent đồng cấp, được ghi lại trước khi chuyển đi và được liệt kê dưới **Yêu cầu** trong space. Agent hỏi được đánh thức một lần với câu trả lời, hoặc với lý do không có câu trả lời. Xem [Agent làm việc cùng nhau](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-phoi-hop/).
 
-**NotificationPort**: Hiển thị thông báo desktop gốc, tôn trọng việc chi phối theo danh mục/tuyến.
+**Đề xuất cải tiến**: Một thay đổi đối với bộ nhớ, chính sách, ghi chú của agent hoặc một kỹ năng mà một đánh giá đề xuất sau một mục tiêu đã được kiểm chứng hoặc khi dùng `/refine`. Không có gì thay đổi cho đến khi một người chấp nhận. Xem [Bộ nhớ và kiến thức](/vi-VN/so-tay/khai-niem/bo-nho-va-tri-thuc/).
 
-**TicketProviderPort**: Ranh giới trung lập nhà cung cấp tới một backend phiếu công việc (create, get, list, update, transition, assign).
+**Bộ nhớ**: Những gì một không gian làm việc đã học được: các sự kiện kèm nguồn của chúng, và các chính sách mà agent tuân theo. Agent tìm kiếm trong đó; bạn xem xét nó trong **Cài đặt → Không gian làm việc → Bộ nhớ**. Xem [Quản lý bộ nhớ](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-bo-nho/).
 
-**PipelineEnginePort**: Khởi động một lượt chạy quy trình từ một mẫu, tách bên gọi khỏi engine cụ thể.
+**Plan Studio**: Trình chỉnh sửa cho một kế hoạch: các bước của nó dưới dạng đồ thị, kèm ước tính chi phí, thời gian và rủi ro, được chỉnh sửa và phê duyệt trước khi bất cứ điều gì chạy. Xem [Plan Studio](/vi-VN/so-tay/huong-dan-thuc-hanh/plan-studio/).
 
-## Dịch vụ miền
+**Điều phối**: Một yêu cầu lớn mà agent chia thành một kế hoạch gồm các phiếu và vai trò. Khi bạn phê duyệt kế hoạch, nó chạy như một pipeline. Xem [Điều phối](/vi-VN/so-tay/khai-niem/dieu-phoi/).
 
-**AgentDispatchService**: Khởi chạy các lượt chạy agent: cấp phát kho mã cách ly, dựng prompt, tạo nhật ký chạy, trả về luồng sự kiện trực tiếp.
+**Quy trình**: Một luồng công việc gồm các bước (lượt chạy agent, script, điều kiện) được định nghĩa một lần và được khởi động bằng tay, theo trigger hoặc theo lịch. Mỗi lần khởi động là một lần chạy. Xem [Quy trình](/vi-VN/so-tay/khai-niem/quy-trinh/).
 
-**TicketWorkflowService**: Engine vòng đời phiếu thuần miền, với một điểm chốt thay đổi theo cơ chế đồng thời lạc quan và việc thực thi cô lập không gian làm việc. Đồ thị chuyển trạng thái mà nó thực thi chỉ ràng buộc agent và tự động hóa; các thay đổi do người dùng thao tác trên giao diện truyền `force: true` và bỏ qua nó. Không có bộ điều phối phiếu nào cho người nhận là agent — `AgentDispatchService` sở hữu việc điều phối, và giao một phiếu cho agent không khởi động lượt chạy nào. Giao một phiếu cho một đội là ngoại lệ (`TeamRoutingService` điều phối người dẫn đầu).
+## An toàn và máy
 
-**PipelineEngine**: Điều phối việc thực thi lượt chạy: khởi động lượt chạy, lên lịch các bước, lưu bền trạng thái, xử lý router/join/continue-on-fail, tiếp tục các lượt chạy đang dang dở sau khi khởi động lại.
+**Loại hành động**: Loại tác động của một lệnh gọi công cụ, chẳng hạn xóa một tệp, push, mở pull request hoặc chạy trên máy chủ. Các rào chắn quyết định theo từng loại xem cho phép, hỏi trước hay từ chối. Xem [Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/).
 
-**PipelineTriggerDispatcher**: Đăng ký các sự kiện miền và tự động khởi động những lượt chạy quy trình khớp với các trình kích hoạt đang bật.
+**Phê duyệt có thời hạn**: Thứ mà nút **Phê duyệt trong 8 giờ** trên một thẻ phê duyệt để lại phía sau: cùng một hành động hẹp (một nhánh, thư mục, máy chủ, lệnh hoặc công cụ) được cho phép mà không hỏi cho đến khi hết hạn. Bạn thu hồi nó trong **Cài đặt → Không gian làm việc → Quyền của agent**. Xem [Cấu hình rào chắn](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/).
 
-**MemoryAccessPolicy**: Phân giải và thực thi quyền truy cập bộ nhớ theo vai trò agent trên các miền.
+**Núm mức tự chủ**: Một cài đặt theo từng space, theo từng agent: **Chỉ đề xuất**, **Hành động khi được duyệt** hoặc **Hành động tự do**. Nó điều chỉnh các rào chắn cho agent đó trong space đó. Xem [Space](/vi-VN/so-tay/huong-dan-thuc-hanh/space/).
 
-**HarnessRunAccounting**: Ghi nhận các lệnh gọi mô hình của harness tích hợp đúng một lần, định giá theo danh mục models.dev, lưu chúng trên lượt chạy sở hữu và cộng dồn chi tiêu của một lượt chạy con vào ngân sách của lượt chạy cha.
+**Sandbox**: Lớp cách ly ở mức hệ điều hành bao quanh các lệnh của agent: Seatbelt trên macOS, bubblewrap trên Linux và WSL2. Khi máy chủ không có sandbox, chỉ các lượt chạy của chủ máy chủ mới khởi động. Xem [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/).
 
-**BudgetEnforcementService**: Tính chi tiêu hàng tháng theo từng agent và một chốt chặn trước khi điều phối (`checkInvocationBlock`). Chốt chặn đó chỉ được các bộ hòa giải phục hồi (`OrphanRunReaper`, `StrandedTicketReconciler`) tham chiếu, không bao giờ bởi một lần điều phối thông thường của người dùng hay agent.
+**Cổng chạy agent**: Endpoint của máy chủ mà các lần push lên GitHub của agent và các lần lấy về kho lưu trữ của chính nó đi qua. Nó kiểm tra từng push theo rào chắn của bạn và gửi đi bằng một token mà agent không bao giờ giữ. Xem [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/).
 
-**BudgetGovernanceService**: Đánh giá chi tiêu hàng tháng theo từng agent sau mỗi lượt chạy — một ngưỡng mềm ghi lại sự cố cảnh báo; việc cạn ngân sách ghi lại sự cố cứng và đảo vòng đời của agent sang `paused`.
+**Rig**: Một máy dùng một lần mà agent điều khiển trực tiếp, và bạn có thể xem hoặc tiếp quản: một trình duyệt, một desktop Linux, một trình giả lập Android, iOS Simulator hoặc một terminal kín. Xem [Rig và khu cách ly](/vi-VN/so-tay/khai-niem/rigs/).
 
-## Sự kiện
+**Khu cách ly**: Ranh giới của một rig chạy trên máy ảo: kernel riêng, một đĩa dùng một lần và một mạng mặc định từ chối. Rig di động dùng một lần nhưng dùng mạng của máy chủ. Xem [Rig và khu cách ly](/vi-VN/so-tay/khai-niem/rigs/).
 
-**DomainEventBus**: Bus publish/subscribe quảng bá trong cùng tiến trình cho giao tiếp giữa các tính năng. Sự kiện có kiểu; bên đăng ký tiêu thụ các luồng `on<T>()`.
-
-**DomainEvent**: Giao diện cơ sở. Mọi sự kiện đều có `occurredAt`. Các nhóm chính: không gian làm việc/agent, PR/đánh giá, nhắn tin, phiếu, quy trình, cuộc họp/lịch, danh tính, rig, khả năng quan sát.
-
-## Cuộc họp và lịch
-
-**Cuộc họp**: Một phiên họp được ghi và phiên âm cục bộ. Thu âm micrô và âm thanh hệ thống, phiên âm ngay trên thiết bị bằng một mô hình ASR có thể chọn (mặc định là Parakeet TDT v3; Parakeet TDT v2, Whisper large-v3-turbo và Whisper base.en là các lựa chọn thay thế), phân tách người nói và tóm tắt thành ghi chú, việc cần làm và quyết định. Mô hình ASR đã chọn được cài đặt cưỡng bức lúc khởi động và các thao tác ghi sẽ hoạt động sau một lần khởi động lại. Có phạm vi theo không gian làm việc; ở lại trên máy.
-
-**MeetingSegment**: Một cửa sổ âm thanh đã được phiên âm, có gắn thẻ người nói (`me`/`them`) cùng một nhãn phân tách người nói và các mốc lệch mili giây.
-
-**MeetingActionItem / MeetingDecision**: Các đầu ra có cấu trúc được quy trình tóm tắt trích xuất và lưu thành những hàng riêng. Việc cần làm có thể liên kết tới một phiếu.
-
-**CalendarEvent**: Một mục Google Calendar đã đồng bộ, có phạm vi theo một không gian làm việc và tài khoản đã kết nối. Khác với Cuộc họp: một sự kiện là cam kết đã lên lịch; một Cuộc họp là phiên được ghi. Được liên kết một-một qua bảng `meeting_calendar_links`.
-
-**CalendarAccount**: Một tài khoản Google đã kết nối, theo không gian làm việc, thành viên và email (`google:<workspaceId>:<userId>:<email>`). Thông tin xác thực của nó được lưu phía máy chủ dưới một khóa `google_*` trong `<dataDir>/secrets.json` và không bao giờ tới máy khách; đăng nhập trình duyệt hoàn tất trên máy chủ. Đăng nhập qua Connect chỉ lưu một niêm phong thông tin xác thực. Cờ `authExpiredAt` điều khiển biểu ngữ kết nối lại.
-
-## Thuật ngữ kiến trúc
-
-**Clean Architecture**: Quy tắc phụ thuộc: Presentation → Application/Providers → Domain ← Infrastructure. Tầng miền không có import hạ tầng nào.
-
-**Cổng và adapter**: Tầng miền định nghĩa các giao diện trừu tượng (cổng); tầng hạ tầng cung cấp các triển khai cụ thể (adapter). Gốc kết hợp liên kết chúng.
-
-**Kernel dùng chung**: Các thực thể, đối tượng giá trị, cổng và dịch vụ trong `core/domain/` được chia sẻ giữa 3+ tính năng.
-
-**Hướng tính năng**: Mã được tổ chức theo miền nghiệp vụ (agent, quy trình, nhắn tin) thay vì theo tầng kỹ thuật.
-
-## Đa người dùng, danh tính và tốc độ
-
-**Principal**: Một giá trị niêm phong hợp nhất con người và agent thành một trừu tượng tác nhân duy nhất — `UserPrincipal(userId)` hoặc `AgentPrincipal(agentId)`. Mọi tin nhắn, phiếu, đánh giá, kế hoạch và nhật ký chạy đều quy về một Principal.
-
-**Chủ sở hữu máy chủ**: Người đã thiết lập máy chủ, được ghi lại một lần khi khởi động lần đầu; không có gì gửi qua mạng làm thay đổi điều đó. Quản trị viên không gian làm việc hay chủ không gian làm việc đều không phải là chủ sở hữu máy chủ. Không có gì chạy trên chính máy của máy chủ ngoài sandbox trừ khi chủ sở hữu máy chủ đã khởi động nó hoặc phê duyệt loại thực thi trên host đó: việc tạo không gian làm việc, shell của host, trình soạn thảo mã nhúng, các môi trường chạy trên host và các bản checkout được liên kết từ bên ngoài bộ nhớ của một không gian làm việc đều chỉ thuộc về họ. Xem [Chủ sở hữu máy chủ](/vi-VN/so-tay/khai-niem/uy-quyen/#chủ-sở-hữu-máy-chủ).
-
-**Người dùng**: Một danh tính con người, được lưu trong `global.db` và do đó mang tính toàn cục xuyên các không gian làm việc. Chỉ chủ sở hữu máy chủ mới tạo được một không gian làm việc, và người đó trở thành **chủ sở hữu** của nó — được ghi vào `Workspace.ownerUserId` cùng một hàng tư cách thành viên vai trò chủ sở hữu trong cùng thao tác. Những người khác tham gia qua lời mời hoặc SSO.
-
-**WorkspaceMember** / **WorkspaceRole**: Một hàng tư cách thành viên gắn một User với một Workspace ở một vai trò (`owner` / `admin` / `member` / `viewer` / `guest`). **Tư cách thành viên — không phải khóa ghép nối — chính là ranh giới truy cập.** Các cấp quyền theo từng kho mã giữ cho tư cách thành viên không tạo ra đặc quyền cao hơn máy chủ mã.
-
-**ParticipantPresence**: Thông tin hiện diện tạm thời cho một Principal (trạng thái, vị trí, con trỏ, đang gõ, trạng thái trực tiếp của agent và chi phí đang chạy). Không bao giờ được lưu bền; tập trung ở hub phía máy chủ; được lọc theo cấp quyền kho mã trước khi phân phát.
-
-**Chế độ theo dõi**: Nhấp vào ảnh đại diện của người dùng khác để theo dõi khung nhìn của họ cho đến khi bạn điều hướng sang nơi khác. Không thể theo dõi agent.
-
-**Nút tự chủ**: Một điều khiển theo từng space, theo từng agent — `propose-only` / `act-with-approval` / `act-freely` — được hiện thực như một hồ sơ có tên trên kho rào chắn hành động.
-
-**ActionClass**: Một tập đóng gồm 14 lớp hiệu ứng (`fileDelete`, `gitPush`, `prCreate`, `networkEgress`, `processSpawn`, `enclosureControl`, `hostExecution`, …). Mọi công cụ gây thay đổi đều khai báo các lớp của mình; engine rào chắn phân giải `allow` / `prompt` / `deny` theo từng phạm vi (space > agent > workspace > mode preset > built-in default).
-
-**WriteLedger** / **khóa idempotency**: Mọi thay đổi đều mang một khóa idempotency do máy khách tạo (UUIDv7, theo từng hành động logic). Sổ cái có phạm vi theo không gian làm việc loại bỏ trùng lặp trước khi trình xử lý chạy; một lần phát lại trả về kết quả gốc giống hệt từng byte. Nhờ cấu trúc, việc kết nối lại và nhiều máy khách trở nên an toàn.
-
-**Hộp thư Cần tôi**: Một hàng đợi xuyên các trụ cột với quy tắc nghiêm ngặt — một mục chỉ xuất hiện nếu nó _chặn_ một việc gì đó (một agent, một lần merge, một lần đồng bộ) hoặc yêu cầu người vận hành một cách minh thị.
-
-**Plan Studio**: Bề mặt lập kế hoạch tương tác — các kế hoạch DAG có kiểu, chỉnh sửa được, với chi phí, thời gian và rủi ro theo từng bước, và phê duyệt từng phần.
-
-**Tính toán đánh giá**: Phần tính toán đánh giá PR phía máy chủ (các cohort suy ra từ đồ thị, sơ đồ có kiểu, diff hình ảnh, diff hợp đồng API, các cổng theo nhiều trục) được phục vụ qua `review_studio.*` và gộp vào tab Đánh giá.
-
-**Space đánh giá**: Space nền tảng duy nhất của một PR (chế độ `review`, loại `pr`), được tạo theo cơ chế idempotent và liên kết với PR bằng một `ReviewSpaceAssociation`. Mọi người đánh giá đều ghi phát hiện vào đó, và chính điều đó khiến chúng so sánh được với nhau; worktree cách ly của nó có PR được checkout tại head.
-
-**Node đánh giá**: Đơn vị có cấu trúc của một phát hiện trong đánh giá AI: loại (`bug`, `suggestion`, `recommendation`, `question`, `ticket`), độ ưu tiên P0–P3, bộ ba phân loại danh mục/mức nghiêm trọng/công sức, một điểm neo tệp-và-dòng, bản sửa gợi ý tùy chọn và điểm tin cậy. Được ghi bằng `add_review_node`; kết luận được tính từ các node, không phải từ văn xuôi.
-
-**Consensus-ready**: Trạng thái của node đánh giá chỉ đạt được khi một người đánh giá ngang hàng xác nhận một phát hiện — một agent không thể tự xác nhận phát hiện của chính mình. Nút **Xuất bản lên GitHub** của tab Đánh giá gửi mọi phát hiện mở còn lại (`selection: all_open`); công cụ MCP `publish_review_to_github` vẫn chỉ mặc định với các phát hiện đã được xác nhận ngang hàng.
-
-**Mức đánh giá**: Chính sách của không gian làm việc (`light`, `balanced`, `thorough`) quyết định những người đánh giá nào được triển khai (chỉ kỹ sư; +qa+kiến trúc sư; +bảo mật+hiệu năng) và nơi các phát hiện dưới ngưỡng được hiển thị. Không bao giờ xóa một phát hiện.
-
-**Trục đánh giá**: Một trong năm làn chấm điểm theo từng lượt đánh giá: `correctness`, `security` và `testGap` lấy từ các phát hiện của người đánh giá; `visual` và `apiContract` mang tính tất định. Các trục có cổng được gộp vào kết luận và chỉ có thể khiến nó nghiêm trọng hơn — một cổng `partial` hoặc `unavailable` giữ kết luận lại thay vì cho qua.
-
-**Kết luận đánh giá**: `ship`, `hold` hoặc `block`. Bất kỳ phát hiện P0 nào có độ tin cậy ≥ 0.7 đều block; bất kỳ P0 khác hoặc bất kỳ P1 nào thì hold; còn lại là ship. Một trục có cổng bị lỗi buộc phải block và không thể bị các phát hiện ghi đè.
+**Môi trường**: Định nghĩa của một không gian làm việc về một stack mà một space có thể khởi động cho worktree của nó (dịch vụ, tiến trình, tác vụ và công cụ), trên máy chủ hoặc trong một rig. Được định nghĩa trong **Cài đặt → Không gian làm việc → Môi trường**. Xem [Tham chiếu môi trường](/vi-VN/so-tay/tham-chieu/moi-truong/).
 
 ## Chế độ code
 
-**Chế độ code**: Công cụ `repl`, chạy một tập lệnh JavaScript gọi các công cụ khác của lần chạy và chỉ trả về những gì agent cần. Mọi lần chạy đều có nó khi máy chủ có thể chạy tập lệnh; không có cài đặt nào. **Cài đặt → Không gian làm việc → Chế độ code** cho biết máy chủ này có chạy tập lệnh hay không và đặt các giới hạn mà một tập lệnh chạy theo. Xem [Chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/).
+**Chế độ code**: Công cụ `repl`, chạy một script JavaScript gọi các công cụ khác của lượt chạy và chỉ trả về những gì agent cần. Mọi lượt chạy đều có nó khi máy chủ có thể chạy script; **Cài đặt → Không gian làm việc → Chế độ code** đặt các giới hạn. Xem [Chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/).
 
-**Công cụ trực tiếp**: Công cụ mà một lần chạy gọi bằng tên, với lược đồ của nó trong mọi yêu cầu, dù có `repl` hay không: các công cụ tệp và shell, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` và các động từ của chính chế độ.
+**Công cụ trực tiếp**: Công cụ mà một lượt chạy gọi bằng tên, với lược đồ của nó trong mọi yêu cầu: các công cụ tệp và shell, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` và các động từ riêng của chế độ. Xem [Chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/).
 
-**Công cụ chỉ dành cho tập lệnh**: Một công cụ nằm ngoài tập công cụ trực tiếp mà một lần chạy có `repl` chỉ có thể gọi từ một tập lệnh, cho đến khi máy chủ không thể chạy tập lệnh của lần chạy và công cụ đó được nạp khi dùng lần đầu thay thế ([Khi không thể chạy tập lệnh](/vi-VN/so-tay/khai-niem/che-do-code/#khi-không-thể-chạy-tập-lệnh)). Cho đến lúc đó, mô tả của nó không bao giờ đến được mô hình, và một lệnh gọi trực tiếp nhận được câu trả lời chỉ cách gọi nó từ một tập lệnh. Một công cụ mà tập lệnh không được gọi thì không bao giờ là công cụ chỉ dành cho tập lệnh: nó được nạp khi dùng lần đầu.
+**Công cụ chỉ qua script**: Công cụ nằm ngoài bộ trực tiếp mà một lượt chạy chỉ tiếp cận được từ một script, nên mô tả của nó không bao giờ đến được mô hình. Khi máy chủ không thể chạy script của lượt chạy, công cụ này được nạp ở lần dùng đầu tiên. Xem [Chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/).
 
-**Lệnh gọi lồng**: Một lệnh gọi công cụ mà một tập lệnh thực hiện. Nó đi qua cùng bộ lọc chế độ, rào chắn và phê duyệt như lệnh gọi trực tiếp.
+**Lệnh gọi lồng**: Một lệnh gọi công cụ mà một script thực hiện. Nó đi qua cùng bộ lọc chế độ, rào chắn và phê duyệt như một lệnh gọi trực tiếp. Xem [Chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/).
 
-**Trình chạy chế độ code**: `cc_codemode`, chương trình đi kèm máy chủ để chạy một tập lệnh trong động cơ QuickJS-NG sau khi tự khóa bằng **cơ chế khóa** của nó. Máy chủ không khởi động nếu thiếu nó, và không chạy tập lệnh nào trừ khi nó là bản dựng phát hành và việc khóa đã hoàn tất.
+**Trình chạy chế độ code**: `cc_codemode`, chương trình đi kèm máy chủ, chạy một script sau khi tự khóa mình. Máy chủ không khởi động nếu thiếu nó. Xem [Chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/).
 
-**Thực thi code**: Bản ghi của một tập lệnh: mã nguồn, đầu ra, giới hạn và mọi lệnh gọi công cụ nó đã thực hiện, được lưu trong không gian làm việc của nó và được liệt kê dưới **Quan sát → Thực thi code**.
+**Thực thi code**: Bản ghi của một script: mã nguồn, đầu ra, giới hạn và mọi lệnh gọi công cụ mà nó đã thực hiện, được liệt kê dưới **Quan sát → Thực thi code**. Xem [Quan sát](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-sat/).
 
-## Đội máy và đánh giá
+## Pull request và review
 
-**cc_worker**: Một tệp nhị phân thực thi đội máy không giao diện, thuần Dart. Ghép nối với một `cc_server`, khai báo các năng lực của máy chủ nhà, kéo các công việc đã thuê, thực thi chúng và truyền sự kiện tiến trình ngược về. Không giữ **trạng thái bền vững nào** — một máy chủ có thẩm quyền, N chi thể ngốc nghếch.
+**Hộp thư**: Trang đích của không gian làm việc: các pull request theo vị trí của chúng trong review, cộng với mọi thứ khác đang chờ bạn. Xem [Phân loại hộp thư](/vi-VN/so-tay/huong-dan-thuc-hanh/phan-loai-hop-thu/).
 
-**JobSpec**: Đặc tả có kiểu cho mọi thứ có thể thực thi (lượt chạy agent, bước quy trình, chỉ mục mã, golden-render, benchmark, lô đánh giá).
+**Space review**: Space duy nhất đứng sau review AI của một pull request, được checkout tại head của pull request. Mọi reviewer đều ghi các phát hiện của nó vào đó. Xem [Review AI](/vi-VN/so-tay/khai-niem/danh-gia-ai/#mỗi-pr-một-space-đánh-giá).
 
-**Bộ đánh giá**: Một định nghĩa đánh giá có phạm vi theo không gian làm việc (prompt, agent đích cùng chế độ, các bộ chấm điểm). Năm bộ khởi đầu được gieo sẵn khi tạo không gian làm việc; Quan sát → Chất lượng liệt kê chúng.
+**Phát hiện**: Một vấn đề mà một reviewer AI ghi nhận (được lưu dưới dạng nút review), có một loại, một mức nghiêm trọng, một tệp và dòng, một độ tin cậy và tùy chọn có một bản sửa. Kết luận được tính từ các phát hiện, không từ văn xuôi. Xem [Review AI](/vi-VN/so-tay/khai-niem/danh-gia-ai/#node-đánh-giá-phát-hiện-là-dữ-liệu-không-phải-văn-xuôi).
 
-## Triển khai và máy khách
+**Mức nghiêm trọng**: Một phát hiện quan trọng đến mức nào: **Nghiêm trọng**, **Lớn**, **Nhỏ**, **Không đáng kể** hoặc **Thông tin**. Công cụ nhận nó như một mức ưu tiên từ `P0` (Nghiêm trọng) đến `P3` (Không đáng kể và Thông tin). Xem [Review AI](/vi-VN/so-tay/khai-niem/danh-gia-ai/#kết-luận).
 
-**Kiến trúc máy khách mỏng**: Không máy khách nào mở cơ sở dữ liệu; một tiến trình `cc_server` không giao diện sở hữu dữ liệu và phục vụ nó qua RPC WebSocket. Mọi máy khách (desktop, web, điện thoại) đều là trình hiển thị trên cùng một kết nối RPC đó.
+**Sẵn sàng đồng thuận**: Một phát hiện mà một reviewer khác đã xác nhận. Một agent không thể xác nhận phát hiện của chính nó. Xem [Review AI](/vi-VN/so-tay/khai-niem/danh-gia-ai/#đồng-thuận-ngang-hàng).
 
-**cc_server**: Tệp nhị phân máy chủ không giao diện (Dart thuần, không có engine Flutter). Sở hữu cơ sở dữ liệu Drift/SQLite, phục vụ repo-RPC qua WebSocket và chạy các dịch vụ nền (quy trình, MCP, bộ hòa giải).
+**Mức review**: Một review chạy kỹ đến mức nào: `light` (một reviewer), `balanced` (mặc định) hoặc `thorough` (mọi reviewer, không hạ cấp gì). Nó không bao giờ xóa một phát hiện. Xem [Review AI](/vi-VN/so-tay/khai-niem/danh-gia-ai/#mức-đánh-giá).
 
-**ServerConnectionMode**: Cách ứng dụng desktop tiếp cận máy chủ của nó — `local` (khởi tạo một `cc_server` trên máy này, mặc định) hoặc `remote` (quay số tới một máy chủ ở nơi khác). Máy khách web luôn là `remote`.
+**Trục review**: Một làn chấm điểm của một review: tính đúng đắn, bảo mật, khoảng trống kiểm thử, hiệu năng, giao diện trực quan hoặc hợp đồng API. Một trục có kiểm soát bị lỗi chỉ có thể làm kết luận nghiêm trọng hơn. Xem [Review AI](/vi-VN/so-tay/khai-niem/danh-gia-ai/#trục-đánh-giá-và-cổng).
 
-**RemoteRpcClient**: Máy khách JSON-RPC độc lập với tầng truyền tải mà mọi máy khách mỏng dùng để nói chuyện với máy chủ — qua WSS, loopback hoặc relay được môi giới.
+**Kết luận**: Kết quả của review: **Ship**, **Hold** hoặc **Block**. Một phát hiện nghiêm trọng được giữ ở độ tin cậy 70% trở lên sẽ chặn; mọi phát hiện nghiêm trọng hoặc lớn khác sẽ giữ lại. Xem [Review AI](/vi-VN/so-tay/khai-niem/danh-gia-ai/#kết-luận).
 
-**Phạm vi không gian làm việc theo từng lời gọi**: Máy chủ không trạng thái — **không** có ràng buộc không gian làm việc theo phiên, nên nhiều máy khách trên một máy chủ không bao giờ chia sẻ một “không gian làm việc hiện tại”. Mọi `repo/call` và `sub/subscribe` theo phạm vi không gian làm việc đều phải mang `workspace_id` trong tham số; một id thiếu hoặc chưa đăng ký sẽ bị từ chối trước khi bất kỳ cơ sở dữ liệu nào mở ra. Quyền truy cập khi đó được chi phối bởi tư cách thành viên và vai trò trong không gian làm việc, không phải bởi phiên.
+## Phiếu, cuộc họp và lịch
 
-**cc_remote**: Máy khách mỏng trên điện thoại — một PWA web Flutter điều khiển từ xa toàn đội máy qua relay được môi giới, với chính sách công cụ từ chối theo mặc định.
+**Phiếu**: Một đơn vị công việc, cục bộ hoặc được đồng bộ với Linear, GitHub Issues, Jira Cloud hoặc ClickUp, có phân cấp, liên kết và một người được giao có thể là một người, một agent hoặc một nhóm. Xem [Phiếu](/vi-VN/so-tay/khai-niem/phieu/).
 
-**cc_signaling_server**: Một broker relay WebSocket không trạng thái, chứa các phòng có cổng mời — một relay ngốc nghếch chỉ chuyển tiếp các khung được niêm phong đầu-cuối, không giữ dữ liệu ứng dụng nào và không bao giờ thấy PSK ghép nối.
+**Dự án**: Một nhóm phiếu cục bộ với tổng quan và tiến độ riêng. Nó không được đồng bộ với nhà cung cấp phiếu nào. Xem [Dự án](/vi-VN/so-tay/huong-dan-thuc-hanh/du-an/).
 
-**Control Center Connect**: Một dịch vụ tùy chọn chạy đăng nhập nhà cung cấp (GitHub, Google Calendar, Linear) cho các máy chủ hoặc không gian làm việc đã chọn nó thay vì ứng dụng riêng của họ: bản do Control Center lưu trữ, bản do một tổ chức tự vận hành (`cc-connect`, hoặc được gắn trong `cc_server` tại `/connect`), hoặc không có. Dịch vụ trả về niêm phong thông tin xác thực và token GitHub cho một kho mã, và không bao giờ thấy nội dung kho mã. Xem [Control Center Connect](/vi-VN/so-tay/tham-chieu/connect/).
+**Cuộc họp**: Một bản ghi được phiên âm trên máy của bạn, với người nói được phân biệt và một bản tóm tắt gồm ghi chú, mục hành động và quyết định. Xem [Cuộc họp](/vi-VN/so-tay/khai-niem/cuoc-hop/).
 
-**Niêm phong thông tin xác thực** (`credential_seal`): Một thông tin xác thực đã mã hóa mà chỉ Connect đã tạo ra nó mới mở được, ràng buộc với nhà cung cấp, địa chỉ Connect, id cài đặt, không gian làm việc, tài khoản, ứng dụng và thế hệ secret. Máy chủ lưu niêm phong và id cài đặt mà nó được tạo cho; access token nằm trong bộ nhớ. Một niêm phong có id cài đặt không còn khớp sẽ bị loại bỏ và chủ của nó đăng nhập lại.
+**Hồ sơ giọng nói**: Một giọng nói đã lưu, nhận diện một người nói qua các bản ghi trong một không gian làm việc. Xem [Cuộc họp](/vi-VN/so-tay/khai-niem/cuoc-hop/).
 
-**Id cài đặt** (`install_id`): Danh tính của một máy chủ đối với một địa chỉ Connect, được suy ra từ khóa cài đặt trong tệp secret của nó. Connect cho phép máy chủ theo id cài đặt. Xoay khóa sẽ tạo ra id mới và đăng xuất mọi người khỏi các làn Connect.
+**Sự kiện lịch**: Một mục được đồng bộ từ Google Calendar đã kết nối. Cuộc họp là một bản ghi; sự kiện là cuộc hẹn mà nó có thể thuộc về. Xem [Lịch](/vi-VN/so-tay/khai-niem/lich/).
 
-**Ràng buộc cài đặt** (`install_binding`): Bản ghi của Connect về máy chủ duy nhất mà một đội Slack được gắn với. Cài đặt GitHub không có bản ghi này: mọi máy chủ mà một thành viên đăng nhập đều có thể dùng chúng.
+## Ứng dụng khách và triển khai
 
-**Làn đăng nhập**: Đăng nhập trình duyệt của một nhà cung cấp — `github`, `google`, `linear`, `linear_app` hoặc `slack`. Theo ứng dụng riêng, một làn chạy trên ứng dụng riêng (của máy chủ hoặc không gian làm việc) khi ứng dụng đó đã được cấu hình đầy đủ, nếu không thì không khả dụng; khi đã chọn Connect thì Connect chạy nó. Không bên nào rơi về bên kia, và một ứng dụng riêng cấu hình dở dang là một lỗi.
+**cc_server**: Máy chủ không giao diện, sở hữu dữ liệu và chạy agent, pipeline cùng mọi thứ khác. Các ứng dụng máy tính, web và điện thoại chỉ hiển thị những gì nó phục vụ. Xem [Kiến trúc](/vi-VN/so-tay/khai-niem/kien-truc/).
+
+**Ứng dụng máy tính**: Ứng dụng cho macOS, Windows và Linux. Nó chạy máy chủ riêng của nó hoặc kết nối tới một máy chủ ở nơi khác. Xem [Ứng dụng máy tính](/vi-VN/so-tay/huong-dan-thuc-hanh/ung-dung-may-tinh/).
+
+**Ứng dụng điện thoại**: Ứng dụng khách trên điện thoại, được ghép với máy chủ của bạn bằng mã QR. Nó kết nối trực tiếp tới máy chủ hoặc qua một relay được niêm phong đầu-cuối, và có thể làm được ít hơn ứng dụng máy tính. Xem [Dùng điện thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/dung-dien-thoai/).
+
+**Relay**: Bộ môi giới mang lưu lượng của một thiết bị đã ghép nối khi thiết bị không thể kết nối trực tiếp tới máy chủ. Nó chỉ chuyển tiếp các khung đã niêm phong và không thể đọc chúng. Xem [Điều khiển từ xa](/vi-VN/so-tay/khai-niem/dieu-khien-tu-xa/).
+
+**Worker của fleet**: `cc_worker`, một máy nhận công việc từ máy chủ và chạy chúng. Nó không giữ dữ liệu riêng. Xem [Chạy một worker của fleet](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-worker-doi-may/).
+
+**Control Center Connect**: Dịch vụ tùy chọn chạy đăng nhập nhà cung cấp (GitHub, Google, Linear, Slack) cho các máy chủ không đăng ký ứng dụng riêng của chúng: do Control Center lưu trữ, tự triển khai hoặc tắt. Nó không bao giờ thấy nội dung kho lưu trữ. Xem [Control Center Connect](/vi-VN/so-tay/tham-chieu/connect/).
+
+**Làn đăng nhập**: Một đăng nhập trình duyệt của một nhà cung cấp: `github`, `google`, `linear`, `linear_app` hoặc `slack`. Nó chạy trên ứng dụng của riêng bạn hoặc trên Connect, tùy theo lựa chọn, và không bao giờ chuyển sang cái còn lại. Xem [Control Center Connect](/vi-VN/so-tay/tham-chieu/connect/).
+
+**ID cài đặt**: Danh tính của một máy chủ đối với một Connect, mà Connect dùng để liệt kê các máy chủ được phép. Xoay khóa cài đặt của máy chủ sẽ đổi nó và đăng xuất mọi người khỏi Connect. Xem [Control Center Connect](/vi-VN/so-tay/tham-chieu/connect/).
+
+**Bộ đánh giá**: Bài kiểm tra của một không gian làm việc về hành vi của agent: một prompt, một agent và chế độ đích, cùng các bộ chấm điểm. Năm bộ khởi đầu đi kèm mọi không gian làm việc; **Quan sát → Chất lượng** liệt kê chúng. Xem [Đánh giá và chất lượng](/vi-VN/so-tay/khai-niem/danh-gia-va-chat-luong/).
 
 ## Xem thêm
 

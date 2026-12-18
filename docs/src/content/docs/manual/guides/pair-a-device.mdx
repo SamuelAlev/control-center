@@ -3,32 +3,20 @@ title: Pair a device
 description: Pair your phone (or a second browser or desktop) with your Control Center server so you can follow the fleet remotely.
 ---
 
-This guide shows you how to pair a phone with Control Center, so you can read
-messages and tickets and reply from anywhere. The same flow pairs a second
-browser or desktop app. See
+Pair a phone, a second browser or another desktop app with your server. See
 [Remote control and mobile](/manual/concepts/remote-control/) for how the link
 works and its security model.
 
 ## Prerequisites
 
-- A desktop or web client connected to your server and a workspace set up. Pairing operations require a full client, so a paired phone can never pair — or revoke — another device.
-- The server reachable from the device you're pairing. On the same network this just works; from further away the brokered relay carries the traffic. If the panel answers **Not reachable** instead of a QR or credentials, publish a path first — the tunnel opt-in at **Settings → Server → Connection & status** (**Share this server**), or the server's `--public-url` (see [Run a headless server](/manual/guides/run-headless-server/)).
-- For a phone: nothing to install. The QR opens the **Remote** web app ([remote.usectrl.dev](https://remote.usectrl.dev/) by default).
-
-**Self-hosting.** Remote and the relay broker are open source in this repo: the
-phone app (`apps/cc_remote`, a Flutter web PWA you can deploy to Cloudflare Pages
-via its `wrangler.jsonc`, to the `docker/cc_remote` nginx image, or to any static
-host with HTTPS — service workers and IndexedDB are secure-context-gated) and the
-relay (`apps/cc_signaling_server`, a single stateless Dart binary that holds no
-app data and cannot decrypt encrypted records or see the pairing secret).
-It still sees IPs, routing identifiers, sizes and timing and can drop traffic.
-See their READMEs for build and run steps.
+- A desktop or web client connected to your server and a workspace set up. A paired phone cannot pair or revoke devices.
+- The server reachable from the device you're pairing. On the same network this just works; from further away the relay carries the traffic. If the panel answers **Not reachable** instead of a QR or credentials, publish a path first: **Share this server** at **Settings → Server → Connection & status**, or the server's `--public-url` (see [Run a headless server](/manual/guides/run-headless-server/)).
+- For a phone: nothing to install. The QR opens the **Remote** web app ([remote.usectrl.dev](https://remote.usectrl.dev/) by default, or your own copy from the `cc-remote` image).
 
 ## Step 1: Open the pairing panel
 
-Open **Settings → You → Your devices**. The **Your devices** section lists the
-clients paired to your account on this server. (The server owner sees every
-device on the server; everyone else sees only their own.)
+Open **Settings → You → Your devices**. It lists the clients paired to your
+account on this server.
 
 ## Step 2: Pair a new client
 
@@ -37,63 +25,33 @@ phone"), pick the type — **Web browser**, **Desktop app**, or **Phone** — an
 click **Pair**.
 
 - For a **phone**, a QR code appears. Scan it with the phone's camera, or copy the link and open it in any browser. It points the Remote app at your server and carries the credential.
-- For a **browser** or **desktop**, copy the shown link (or the device id and pairing key) into the new client instead. Open the link in a browser, or paste it into **Paste a pairing link** in the desktop app. Paired from the desktop, the link is built from the server's own URL, so it appears only when the server has one other devices can reach.
+- For a **browser** or **desktop**, copy the shown link (or the device id and pairing key) into the new client instead. Open the link in a browser, or paste it into **Paste a pairing link** in the desktop app.
 
-The phone QR and the link `cc_server pair --client-url` prints on the CLI are
-**different payloads and are not interchangeable**: the CLI link fills in the web
-client's connect dialog or pastes into the desktop app, while this QR carries the server's full connection
-descriptor and identity fingerprint for the Remote PWA.
-
-On the phone side, opening a pairing link does not pair silently. Remote shows
-the server's advertised name and asks you to confirm before it stores anything.
-Check the fingerprint in the QR against a trusted source: confirming an
-unverified name or a forged QR does not establish that the server is yours.
-The client pins the signed identity and rejects a changed fingerprint on
-subsequent connections.
+The phone asks **Connect to this server?** before it stores anything. Check the
+server's fingerprint against a trusted source before you confirm.
 
 :::caution[A scanned QR grants access immediately]
-There is no pending-then-approve step: a minted device is active from the
-moment it is created and the connect gate checks only that the credential is
-active and unexpired. Treat the QR and the pairing key like a password and
-revoke anything you did not mean to hand out. Both direct and relayed client
-sessions require end-to-end encryption; there is no plaintext RPC.
+There is no approval step: a minted device is active from the moment it is
+created. Treat the QR and the pairing key like a password and revoke anything
+you did not mean to hand out.
 :::
+
+To use the phone from here on, see [Use Control Center on your phone](/manual/guides/use-phone/).
 
 ## Manage paired devices
 
-From **Settings → You → Your devices** you can:
+From **Settings → You → Your devices** you can **Rename** a device or **Revoke**
+one you no longer trust, such as a lost phone. Revoking drops its live session
+within seconds and cannot be undone; pair the device again to restore it.
 
-- **Rename** a device
-- **Revoke** a device you no longer trust. Revoking destroys its credential and drops its live session within seconds, so it fails closed on reconnect
-
-Revoking is the right move for a lost or replaced phone. It is immediate and
-irreversible from the device's perspective.
-
-Credentials minted from this panel are time-boxed: they expire 30 days after they
-are issued and the connect gate fails them closed after that. A credential minted
-with `cc_server pair` on the command line expires the same way; run `pair` again
-to issue a fresh one, and revoke it by hand when the machine it was for is
-retired.
-
-## Switch workspaces from the phone
-
-A paired phone can switch between workspaces independently of the desktop. The
-phone sends the workspace with every call and the server checks your membership
-and role in that workspace on each one — so the phone reaches only workspaces you
-are a member of and switching there never changes what the desktop shows.
-
-A phone session is additionally restricted to a small allow-list of read-heavy
-tools: it can list and read tickets, agents, spaces, messages and feed
-articles and it can update or assign a ticket, send a message in a space and
-mark an article read or saved. Anything outside that set is refused before it reaches
-the server's dispatcher.
+Credentials expire 30 days after they are issued, whether minted here or with
+`cc_server pair`. Pair again to issue a fresh one.
 
 ## Related guides
 
+- [Use Control Center on your phone](/manual/guides/use-phone/)
 - [Run a headless server](/manual/guides/run-headless-server/): make the server reachable in the first place
 - [Connect to a remote server](/manual/guides/connect-remote-server/): point a full client at it
-- [Use spaces](/manual/guides/spaces/): what you'll mostly do from the phone
-- [Create and manage tickets](/manual/guides/manage-tickets/): triage from the road
 
 ## Related concepts
 

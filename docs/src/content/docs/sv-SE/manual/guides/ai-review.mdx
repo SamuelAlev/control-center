@@ -2,56 +2,21 @@
 title: Använd AI-driven granskning
 description: Kör pipelinen pr_review på en PR, läs fynden och utfallet och publicera sedan granskningen till GitHub.
 slug: sv-SE/handbok/how-to-guider/ai-granskning
-sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
+sourceHash: ad7d5682a1d9750660e9645961935541a0ece487
 ---
-
-Den här guiden visar hur du låter granskaragenter granska en pull request och hur
-du publicerar resultatet till GitHub.
 
 ## Starta en AI-granskning
 
-1. Öppna PR:en och gå till fliken **Översikt**
-2. Öppna överflödesmenyn ⋯ på åtgärdsraden och välj **Fråga AI**
+1. Öppna PR:en
+2. Öppna PR:ens meny i namnlisten, efter brödsmulan, välj **Fråga AI** och välj en nivå: **Ljust**, **Balanserad** eller **Grundlig**
 
-Posten visas bara medan PR:en är öppen – det är en åtgärd före sammanslagning.
-Samma knapp erbjuds som **Fråga AI** i det tomma tillståndet på fliken
-**Granskning**, innan någon granskning finns.
+Endast en öppen PR kan granskas.
 
-Control Center startar den medföljande `pr_review`-pipelinen och öppnar PR:ens
-flik **Granskning** så att du kan följa den. Pipelinen:
+Control Center startar den medföljande `pr_review`-pipelinen och öppnar PR:ens flik **Granskning** så att du kan följa den.
 
-1. Öppnar PR:ens egen granskningsyta, vars isolerade worktree har PR:en utcheckad
-   på sin head
-2. Skickar ut granskarna för arbetsytans granskningsnivå – tre som standard
-   (de medföljande agenterna **qa**, **arkitekt** och **ingenjör**, parallellt).
-   Det finns ingen språk- eller domänigenkänning
-3. Gör en andra titt, i en tråd som heter **Gap review**, på de ändrade filer som de första granskarna inte öppnade. Detta körs när de inte lämnade in något, vid en `thorough`-granskning och vid en `balanced`-granskning som lämnade filer olästa
-4. Låter huvudagenten (CEO) kontrollera varje fynd mot koden – bekräfta, avvisa eller markera som åtgärdat
-5. Låter en annan agent kontrollera, i en tråd som heter **Second check**, de kritiska och allvarliga fynd som huvudagenten avvisade. Ett fynd som stämmer är öppet igen
-6. Låter huvudagenten sammanställa det som återstår till en genomgång
-7. Finaliserar: sorterar fynden i konsensusgrupper och räknar fram utfallet.
-   När kopplingen når `awaiting approval` visas **Publicera till GitHub** på
-   fliken Granskning
+Standardnivån för arbetsytan anges under **Inställningar → Arbetsyta → Allmänt**, på kortet **Arbetsytepolicy**. Se [AI-granskning](/sv-SE/handbok/koncept/ai-granskning/) för vad varje nivå rapporterar och hur domen beräknas.
 
-En granskning som inte hittar något tar lite längre tid än förut: den rapporteras som ren först när den andra titten inte heller hittar något.
-
-Hur djupt granskningen går styrs av arbetsytans **granskningsnivå** – `light` (en
-granskare), `balanced` (tre, standard) eller `thorough` (alla fem, med
-säkerhets- och prestandaspecialisterna) – som ställs in under
-**Inställningar → Arbetsyta → Allmänt**, på kortet **Arbetsytepolicy**. En
-lättare nivå registrerar precis lika många fynd; den rapporterar bara färre av
-dem i förgrunden.
-
-Alla granskare postar i PR:ens enda granskningsyta, och det är vad som gör deras
-fynd jämförbara. Se
-[AI-granskning](/sv-SE/handbok/koncept/ai-granskning/) för hur delarna hänger ihop.
-
-`pr_review` levereras bara med en manuell trigger. Om du vill att den ska köras på
-varje publicerad PR lägger du till en trigger själv – se
-[Starta granskningsagenter](/sv-SE/handbok/how-to-guider/starta-granskningsagenter/). Du kan också
-starta en från GitHub själv, utan pipelinetrigger: nämn serverns bot i PR:en
-eller lägg till etiketten `ai-review` – se
-[Prata med Control Center från en GitHub-PR](/sv-SE/handbok/how-to-guider/github-pr-samtal/).
+`pr_review` levereras bara med en manuell trigger. För att den ska köras på varje ny PR lägger du till en trigger själv; se [Starta granskningsagenter](/sv-SE/handbok/how-to-guider/starta-granskningsagenter/). Du kan också starta en från GitHub själv, utan pipelinetrigger: nämn serverns bot i PR:en eller lägg till etiketten `ai-review` – se [Prata med Control Center från en GitHub-PR](/sv-SE/handbok/how-to-guider/github-pr-samtal/).
 
 Om en toast säger att en granskning redan körs för den här pull requesten är en
 redan i gång; stanna på fliken **Granskning** eller öppna **Pipelines** för att
@@ -59,106 +24,28 @@ hitta den.
 
 ## Läs fynden
 
-Granskare registrerar fynd som **granskningsnoder** i granskningsytan. Var och en
-innehåller:
+Fliken **Granskning** visar ledarens rapport bredvid fyndlistan, som du kan filtrera efter typ och läge. Rapporten öppnas med domen, **Ship**, **Hold** eller **Block**; se [Domen](/sv-SE/handbok/koncept/ai-granskning/#utfallet) för hur den beräknas.
 
-| Fält           | Beskrivning                                                    |
-| -------------- | -------------------------------------------------------------- |
-| Typ            | `bug`, `suggestion`, `recommendation`, `question` eller `ticket` |
-| Prioritet      | P0 (kritisk) → P3 (petitess)                                   |
-| Kategori       | `security`, `stability`, `data_integrity`, `correctness`, `performance` eller `maintainability` |
-| Fil och rad    | Var fyndet är ankrat                                            |
-| Ursprunglig kod | Koden som fyndet handlar om                                    |
-| Föreslagen kod | Den föreslagna åtgärden                                         |
-| Konfidens      | Hur säker granskaren är                                         |
-| Status         | `open` → `consensus-ready` → `resolved` eller `dismissed`      |
+När två granskare ger samma rad mycket olika bedömningar visas en avisering om granskarnas oenighet ovanför fyndlistan. Läs dem först: det är där ditt omdöme är värt som mest.
 
-Ett fynd når bara **consensus-ready** när en _kollega_granskare bekräftar det. En
-agent kan inte bekräfta sitt eget fynd, så en enskild granskares åsikt avancerar
-aldrig på egen hand.
+När pull requesten rör sig vidare efter granskningen visar ett band **Den här granskningen är inaktuell**. **Granska igen** kör ett nytt pass som bara lägger in de fynd som de nya commitarna introducerar, och rapporten anger vad som lösts, lagts till och fortfarande är öppet sedan den senaste granskningen.
 
-Fliken **Granskning** visar fyndlistan, filtrerbar på typ och status, med en
-växel för avvisade fynd, bredvid artefakten som den sammanställande agenten
-publicerade. Den deterministiska vyn – kohorter, instrumentpanelen med flera
-axlar, kontrakts- och visuella diffar – beräknas på serversidan men har ingen yta
-i appen; se
-[Granskningsberäkning](/sv-SE/handbok/how-to-guider/granskningsberakning/) för vad körningen producerar.
+## Agera på fynden
 
-## Kontrollera oenighetspanelen
-
-När två granskare ankrar fynd till samma fil och rad men bedömer dem väldigt
-olika – prioriteringar två eller fler nivåer isär, eller att en kallar det en
-`bug` medan den andra kallar det en `suggestion` – visas en oenighetspanel
-ovanför fyndlistan. Läs dem först: det är där granskarnas åsikter går isär och
-ditt omdöme är värt som mest.
-
-## Läs utfallet
-
-När huvudagenten finaliserar räknar den fram ett **utfall**:
-
-| Utfall    | Betydelse                                     |
-| --------- | --------------------------------------------- |
-| **Ship**  | Inget blockerande hittades                    |
-| **Hold**  | Problem som bör åtgärdas före sammanslagning  |
-| **Block** | Kritiska problem som måste åtgärdas           |
-
-Utfallet bär ett sammanvägt konfidensvärde och antal fynd per prioritet.
-
-Avsnitten **Before merging** och **Fit** i genomgången är huvudagentens råd: vad den skulle reda ut först, och om ändringen gör det beskrivningen säger. De ändrar inte utfallet.
-
-Granskningsaxlarna vävs sedan in i det och kan bara göra det **mer** allvarligt.
-En grindad axel som fallerar tvingar fram **Block**; en grindad axel som inte
-kunde slutföras (`partial`) eller inte kunde köras alls (`unavailable`) tvingar
-fram minst **Hold**. Frånvaro av bevis blir aldrig en grön grind.
+- **Skicka _n_ fynd till agenten** skriver en begäran om åtgärd för de öppna kritiska, större och mindre fynden, eller för dem du har bockat i, i en agentkonversation i PR:ens space. Läs eller ändra den och skicka sedan: agenten åtgärdar fynden på PR-grenen och pushar
+- **Kommentera _n_ valda** postar de bockade fynden som inline-kommentarer, utan någon dom.
 
 ## Publicera granskningen till GitHub
-
-Publiceringen är ett separat steg som medvetet grindas av användaren. Pipelinen
-`pr_review` behåller granskningen i Control Center; den lägger inte upp något på
-GitHub.
 
 1. Vänta på fliken **Granskning** tills **Publicera till GitHub** visas
 2. Tryck på **Publicera till GitHub**
 
-Control Center skickar **en** GitHub-granskning. Fynd som redan är åtgärdade
-eller avvisade hoppas över. Knappen inkluderar varje återstående öppet fynd.
-(MCP-verktyget `publish_review_to_github` använder som standard bara
-kollegabekräftade fynd.) De som bär ett ankare till fil och rad blir
-inline-kommentarer; allt annat vävs in i sammanfattningstexten. På GitHub bär granskningen utslaget: **Ship** godkänner pull requesten,
-**Block** vid ett kritiskt fynd begär ändringar, och allt däremellan är en
-kommentar. En toast visar sedan **Publicerad**.
-
-Granskningen är AI:ns, så den publiceras av Control Center-boten, inte av dig. Boten agerar inom vad du kan göra på repositoryt, och @-omnämnanden i fynden görs verkningslösa så att inlägget inte meddelar någon. På den delade Control Center Connect-appen skickas granskningen av Connect själv, vilket kräver att du har push-åtkomst till repositoryt.
-
-Om GitHub avvisar ett inline-ankare för att raden inte ingår i diffen skickas hela
-granskningen om med varje fynd invävt i texten, så att inget tyst tappas bort.
-
-:::caution[Publiceringen är grindad av räcken]
-`pr_review.publishReview` deklarerar åtgärdsklassen `prPublish` och går genom
-räckesflaskhalsen. Om det beslut som löses upp är `prompt` och ingen godkännare är
-ansluten nekas publiceringen – räcken faller stängt. Sätt en uttrycklig regel under
-Inställningar → Arbetsyta → Agentbehörigheter om du vill att den ska köras
-obevakad.
-:::
-
-Andra inbyggda pipelines lägger faktiskt upp på GitHub direkt: `cross_review`,
-`pr_triage`, `ticket_to_pr` och `pre_merge_gate` slutar alla i ett
-kommentarssteg som servern publicerar. Bara `pr_review` håller tillbaka sin utdata
-åt dig. Ingen av dem slår ihop eller godkänner.
-
-## Starta granskningsagenter själv
-
-För kontroll över vilka roller som granskar PR:en och vilka filer var och en
-tittar på använder du MCP-verktyget `dispatch_reviewers` inuti en befintlig
-granskningsyta, eller lägger till granskarnoder i en pipeline. Båda vägarna, med
-verktygets exakta signatur, finns i
-[Starta granskningsagenter](/sv-SE/handbok/how-to-guider/starta-granskningsagenter/).
+Control Center skickar **en** granskning med varje öppet fynd, postad av Control Center-boten. På GitHub godkänner **Ship** pull requesten, **Block** vid ett kritiskt fynd begär ändringar, och allt däremellan är en kommentar. Se [Publicering stannar hos dig](/sv-SE/handbok/koncept/ai-granskning/#publiceringen-ligger-hos-dig) för detaljerna.
 
 ## Relaterade guider
 
 - [Granska och slå ihop en PR](/sv-SE/handbok/how-to-guider/granska-och-sla-ihop-pr/)
 - [Starta granskningsagenter](/sv-SE/handbok/how-to-guider/starta-granskningsagenter/)
-- [Granskningsberäkning (kohorter och axlar)](/sv-SE/handbok/how-to-guider/granskningsberakning/)
 
 ## Relaterade koncept
 

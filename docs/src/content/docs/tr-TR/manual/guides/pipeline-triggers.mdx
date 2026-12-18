@@ -1,166 +1,71 @@
 ---
-title: Pipeline tetikleyicilerini kurma
-description: Bir şablonu bir alan olayı, bir zamanlama ya da gelen bir webhook ile başlayacak şekilde bağlayın — düğüm kitaplığından ve seçili tetikleyicinin denetçisinden.
+title: Pipeline tetikleyicilerini ayarlayın
+description: Bir pipeline'ı etki alanı olayında, zamanlamada veya gelen bir webhook'ta başlayacak şekilde bağlayın; bunu düğüm kitaplığından ve seçili tetikleyicinin denetçisinden yapın.
 slug: tr-TR/kilavuz/nasil-yapilir/pipeline-tetikleyicileri
-sourceHash: b97903070a8b7975609ae2c287cdc71b20b39db6
+sourceHash: bdc2880e936e24b7f918f66f754b5faaa6ff527c
 ---
 
-Bir pipeline’ı başlatan şey tetikleyicidir. Her tetikleyici tuvalde bir
-düğümdür ve düğüm kitaplığının **Tetikleyiciler** bölümünden bırakılır. O
-düğümü seçmek, sağda denetçisini açar — her zaman görünen bir tetikleyici
-listesi, bir tetikleyiciler sekmesi ya da bir tetikleyiciler ekranı yoktur.
+Tetikleyici, bir pipeline'ı başlatan öğedir. Her biri tuvalde bir düğümdür ve düğüm kitaplığının **Tetikleyiciler** bölümünden sürüklenir; ayarları, seçtiğinizde açılan panelde bulunur.
 
-## Tetikleyici denetçisini açın
+## Tetikleyici ekleyin
 
-1. **Ayarlar → Çalışma alanı → Pipeline şablonları** bölümüne gidin.
-2. Düzenleyiciyi açmak için şablonun satırındaki kalem simgesine basın.
-3. Tuvalde bir tetikleyici düğümü seçin. Sağ panel, o tetikleyicinin
-   ayarlarıyla birlikte görünür. Hiçbir şey seçili değilken panel gizlidir.
+1. **Ayarlar → Çalışma alanı → Pipeline'lar** bölümüne gidin ve düzenleyiciyi açmak için pipeline'a tıklayın.
+2. Düğüm kitaplığının **Tetikleyiciler** bölümünde tetikleyiciyi arayın (`merged`, `ticket`, `schedule`) ve tuvale sürükleyin.
+3. Tetikleyiciyi, başlatması gereken ilk adıma bağlayın.
+4. Tetikleyiciyi seçin ve **Etkin** seçeneğini açın. Yeni bir zamanlama, webhook veya olay tetikleyicisi, siz yapılandırmadan önce tetiklenmesin diye devre dışı başlar.
 
-## Tetikleyici ekle
+Tetikleyici ayarları değiştirdikçe kaydedilir. Bir tetikleyiciyi kaldırmak için onu seçin ve **Sil** (çöp kutusu simgesi) tuşuna basın.
 
-Düğüm kitaplığının **Tetikleyiciler** bölümü her başlangıç türünü kendi
-düğümü olarak listeler: elle çalıştırma, zamanlama, webhook ve her alan olayı
-için bir kart. `merged`, `ticket` ya da tür adını (`PrMerged`) arayın ve kartı
-tuvale sürükleyin. Yeni bir şablon, giriş çıpasında ayrıca bir **Tetikleyici
-ekle** hayalet kutucuğu gösterir — aynı aranabilir listeden seçin.
+- Bir pipeline, olay türü başına bir tetikleyici ve en fazla bir webhook içerir.
+- Bir zamanlama, webhook veya olay tetikleyicisini açmak için çalışma alanı yöneticisi gerekir; ancak pipeline'ın her adımı yalnızca yönlendirme yapıyor, bir onayı bekliyor, bir ileti ya da bildirim gönderiyor veya kodu indeksliyorsa gerekmez. Böyle bir tetikleyicinin başlattığı çalıştırma bir kişi adına değil, çalışma alanı adına hareket eder.
+- Yerleşik bir pipeline'da tetikleyicilerini açıp kapatabilir, bir zamanlamayı ya da filtreyi değiştirebilirsiniz; ancak tetikleyici ekleyemez ya da kaldıramazsınız.
 
-Tetikleyici hemen eklenir. Yeni otomatik tetikleyiciler devre dışı başlar;
-böylece siz onu yapılandırmadan önce bir bırakma bir çalıştırma ateşlemez.
-Açmak için denetçideki **Etkin** anahtarını, silmek için çöp kutusu simgesini
-kullanın.
-
-:::note[Olay türü başına bir tetikleyici]
-`pipeline_triggers`, çalışma alanı, olay türü ve şablon üzerinde benzersizdir.
-Zaten bağladığınız bir olay türü seçiciden kaybolur. Her webhook tetikleyicisi
-`webhook` sentetik olay türünü paylaşır; bu nedenle bir şablon en fazla bir
-webhook barındırabilir.
-:::
+Her tetikleyicinin kendi bağlantıları vardır: **Elle çalıştırma**, **Zamanlama**'nın atladığı bir koşuldan geçebilir ve ikisi de aynı işe ulaşır.
 
 ## Elle çalıştırmaya izin verin
 
-**Elle çalıştırma** düğümünü bırakın (ya da hayalet kutucuktan seçin) ve
-denetçisinde **Etkin** anahtarını açın. Şablonu çalıştırma başlatıcısında
-gösteren şey budur. Bu özel bir durum değildir — anahtar, olay türü `manual`
-olan sıradan bir tetikleyici satırı yazar. Hemen kalıcı hale gelir;
-kaydedilecek bir şey yoktur.
-
-Aynı anahtar, düzenleyici başlığındaki **Manuel çalıştırma** düğmesinin
-arkasındadır ve orada şablonun bildirilen girdilerinin yanında yer alır.
+**Elle çalıştırma** ekleyin ve **Etkin** seçeneğini açın. Bu durumda pipeline çalıştırma başlatıcısında görünür. Yeni bir pipeline'da zaten bir tane vardır. Panelinde pipeline'ın **Girdiler** bölümü de bulunur.
 
 ## Bir olayda
 
-Şu olaylar bir çalıştırma başlatır:
+**PR birleştirildi**, **Bilet atandı** veya **Ortam hazır** gibi olayın tetikleyicisini ekleyin. [Etki alanı olayları referansı](/tr-TR/kilavuz/referans/alan-olaylari/) 24 olayın tümünü ve her birinin çalıştırmaya `{{key}}` olarak aktardığı değişkenleri listeler.
 
-| Seçici etiketi             | Olay                       |
-| -------------------------- | -------------------------- |
-| Harici PR açıldı           | `ExternalPrDetected`       |
-| PR yayınlandı              | `PullRequestPublished`     |
-| PR durumu değişti          | `PullRequestStatusChanged` |
-| PR birleştirildi           | `PrMerged`                 |
-| Mesaj alındı               | `MessageReceived`          |
-| Bilet oluşturuldu          | `TicketCreated`            |
-| Bilet durumu değişti       | `TicketStatusChanged`      |
-| Bilet atandı               | `TicketAssigned`           |
-| Bilet tamamlandı           | `TicketCompleted`          |
-| Bilet başarısız            | `TicketFailed`             |
-| Bilet iptal edildi         | `TicketCancelled`          |
-| Bütçe eşiği aşıldı         | `BudgetThresholdCrossed`   |
-| Depo eklendi               | `RepoAdded`                |
-| Toplantı kaydı durdu       | `MeetingRecordingStopped`  |
-| Beceri güncellendi         | `SkillUpdated`             |
-| Space silindi              | `SpaceDeleted`             |
+**PR durumu değişti** tetikleyicisini daraltmak için onu seçin ve **Yalnızca durum şu olduğunda** altından durumları seçin: `merged`, `closed`, `approved`, `opened`, `reopened`. Hiçbiri seçilmezse her durum değişikliği tetikler. Diğer olay tetikleyicilerinin filtresi yoktur.
 
-Yerleşik çalışma ağacı temizleme pipeline’ının dinlediği şey `SpaceDeleted`
-olayıdır: silinen alanın kimliğini taşır; böylece çalıştırma, tüm çalışma
-alanını taramak yerine tam olarak o alanın çalışma ağaçlarını geri kazanır.
+## Bir zamanlamada
 
-Her olayın taşıdığı yük anahtarları için
-[alan olayları referansına](/tr-TR/kilavuz/referans/alan-olaylari/) bakın.
+Ne zaman tetikleneceğini düzenlemek için **Zamanlama** düğümünü seçin. Yeni bir zamanlama günlük çalışır.
 
-### Bir olay tetikleyicisini filtreleyin
-
-**PR durumu değişti** düğümünü seçin. Denetçideki durum çipleri, arayüzün
-yazabileceği tek filtredir. `merged`, `closed`, `approved`, `opened`,
-`reopened` değerlerinden herhangi birine dokunun; tetikleyici artık yalnızca
-olayın `status` değeri bunlardan biriyle eşleştiğinde ateşlenir. Bütün çipleri
-seçilmemiş bırakmak, filtre yok anlamına gelir.
-
-Serbest biçimli bir JSON filtre alanı yoktur. Olayın yükünde bulunmayan bir
-filtre anahtarı asla eşleşmez; bu yüzden alan olayları referansında
-doğrulamadığınız bir anahtara karşı elle filtre yazmayın.
-
-## Zamanlamayla
-
-Ne zaman ateşleneceğini düzenlemek için **Zamanlama** düğümünü seçin. Denetçi
-alanları bıraktığınız gibi kalıcı olur:
-
-| Alan                                 | Açıklama                                                                                                                                                                            |
+| Alan           | Açıklama                                                      |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Zamanlama (cron veya every:seconds)** | Beş alanlı bir cron ifadesi, örneğin `0 9 * * 1`, ya da `every:86400` gibi bir aralık. Çıplak bir sayı `every:<n>` biçimine dönüştürülür.                                        |
-| **Saat dilimi (isteğe bağlı)**       | `Europe/Paris` gibi bir IANA saat dilimi. Varsayılan olarak UTC.                                                                                                                    |
-| **Kaçırılan çalıştırmalarda**        | Sunucu kapalıyken kaçırılan ateşlemelerde ne yapılacağı: **Bir kez çalıştır**, kaçırılan her dilimi yeniden başlatmada tek bir ateşlemede toplar (varsayılan); **Atla** ise bir sonraki gelecek dilimden devam eder. |
+| **Zamanlama (cron veya every:seconds)** | Beş alanlı bir cron ifadesi, örneğin `0 9 * * 1`, ya da `every:86400` gibi bir aralık. Çıplak bir sayı `every:<n>` biçimine dönüştürülür. |
+| **Saat dilimi (isteğe bağlı)** | Örneğin `Europe/Paris` gibi bir IANA bölgesi. Varsayılan olarak UTC. |
+| **Kaçırılan çalıştırmalarda** | Sunucu kapalıyken kaçırılan tetiklemelerle ne yapılacağı: **Bir kez çalıştır** yeniden başlatmada kaçırılan her zaman dilimini tek bir tetiklemeye indirir (varsayılan), **Atla** ise bir sonraki gelecek zaman dilimine devam eder. |
 
-Tuvaldeki kutucuğun özet satırı, aralığı yalnızca `every:<seconds>` biçimi için
-açıkça yazar; bir cron ifadesi yalnızca "Zamanlama" olarak görünür.
+## Bir webhook üzerinden
 
-## Webhook üzerinden
+**Webhook** ekleyin. Sunucu bir belirteç üretir; düğümü seçip **Webhook yolunu** kopyalayın. Dış sistemler, sunucunun HTTP bağlantı noktasında `/webhooks/<token>` adresine bir `POST` gönderir.
 
-**Webhook** düğümünü bırakmak rastgele bir token üretir. `POST /webhooks/<token>`
-yolunu denetçiden kopyalamak için düğümü seçin.
+Belirteç aynı zamanda HMAC sırrıdır: istek `X-Hub-Signature-256: sha256=<hex>` başlığını taşımalıdır; burada hex, `HMAC-SHA256(body, token)` değeridir. Doğrulamadan geçemeyen bir teslimat `401 invalid signature` ile reddedilir. Tekrarlar yinelenme anahtarlarına göre yok sayılır. Yolu gizli tutun.
 
-Token aynı zamanda HMAC gizli anahtarıdır: istek
-`X-Hub-Signature-256: sha256=<hex>` başlığını taşımalıdır; burada hex değeri
-`HMAC-SHA256(body, token)` ile hesaplanır. Doğrulamayı geçemeyen bir teslimat
-reddedilir ve günlüğe kaydedilir; yeniden oynatılamaz. Yinelenenler kendi dedupe
-anahtarlarına göre yok sayılır.
+## Bir tetikleyiciye güvenmeden önce
 
-:::caution[Token veritabanında]
-Denetçi yolu gösterir. Token’ın kendisi yol segmentidir; ayrıca
-`pipeline_triggers` satırında saklanır.
-:::
+Devre dışı bir _pipeline_, tetikleyicisi etkin olsa bile her başlatmayı reddeder. On dört yerleşik pipeline'dan sekizi devre dışı gelir; bu yüzden önce **Ayarlar → Çalışma alanı → Pipeline'lar** bölümünden pipeline'ı açın.
 
-Her başlangıç kendi grafik düğümüdür. **Zamanlama**’dan bir tel çekmek yalnızca
-Zamanlama’yı bağlar; **Elle çalıştırma** ise aynı işe katılmadan önce farklı bir
-yol izleyebilir (örneğin bir koşul düğümü). Bir çalıştırma, olay türüyle
-eşleşen başlangıca girer ve diğer başlangıçlara ait alt grafikleri atlar.
+## Yararlı kalıplar
 
-## Bir tetikleyici çalıştırmaya nasıl ulaşır
-
-Olay türü ve filtresi eşleşen etkin bir tetikleyici, olayın yükünü çalıştırmanın
-tetikleyici yükü olarak kullanarak bir çalıştırma başlatır — bir adımın
-isteminde ya da betiğinde `{{key}}` ifadesinin çözümlendiği şey budur. Doğal bir
-anahtar taşıyan olaylar tekilleştirilir; böylece aynı olayın iki kez ateşlenmesi
-iki çalıştırma başlatmaz.
-
-Devre dışı bir _şablon_, tetikleyicisi eşleşse bile reddedilir. Yerleşik on üç
-şablonun sekizi devre dışı gelir; bu yüzden tohumlanan tetikleyicileri, siz
-şablonu açana kadar boşluğa ateş eder.
-
-## Yararlı desenler
-
-- **Yalnızca elle çalıştırma yoluna kapı koyun** — **Elle çalıştırma**’yı bir
-  koşul düğümü üzerinden, **Zamanlama**’yı ise doğrudan işe bağlayın. Her
-  başlangıç kendi tellerine sahiptir.
-- **Her yeni PR’ı inceleyin** — `pr_review` şablonunda **PR yayınlandı** olayı.
-- **Birleştirmeden sonra temizlik yapın** — `merged` / `closed` / `approved`
-  değerlerine filtrelenmiş **PR durumu değişti** olayı. Yerleşik
-  `pr_merged_cleanup` şablonu zaten bu şekilde dinler; ayrıca bilet
-  tamamlandı/iptal edildi, `SpaceDeleted` ve çöp toplama olduğu için her yeniden
-  tohumlamada zorla etkinleştirilen günlük bir zamanlama.
-- **Gece taraması** — ilk düğümü bir bash betiği olan bir şablonda, saat
-  dilimiyle birlikte `0 2 * * *` zamanlaması.
-- **Harici bir sisteme tepki verin** — bir webhook tetikleyicisi; çağıran
-  sistem istek gövdesini yukarıdaki gibi imzalar.
+- **Bir push'tan sonra yeniden inceleyin**: **PR head'i değişti** veya **İnceleme güncelliğini yitirdi** seçeneğini yalnızca tamamlanmış bir yapay zekâ incelemesi güncelliğini yitirdiğinde harekete geçirmek için kullanın.
+- **Birleştirmede sürüm notlarını taslak olarak hazırlayın**: yerleşik `release_notes` pipeline'ının yaptığı gibi, `merged` ile filtrelenmiş **PR durumu değişti** seçeneği.
+- **Gece taraması**: ilk düğümü bir bash betiği olan bir pipeline üzerinde, saat dilimi ile `0 2 * * *` zamanlaması.
+- **Dış bir sistemden gelen olaya tepki verin**: çağıran sistem, istek gövdesini yukarıdaki gibi imzalarken bir webhook tetikleyicisi.
 
 ## İlgili kılavuzlar
 
-- [Bir pipeline şablonu oluşturma](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/)
-- [Bir pipeline’ı elle çalıştırma](/tr-TR/kilavuz/nasil-yapilir/pipeline-calistirma/)
-- [Pipeline çalıştırmalarını izleme](/tr-TR/kilavuz/nasil-yapilir/pipeline-izleme/)
-- [Alan olayları referansı](/tr-TR/kilavuz/referans/alan-olaylari/)
+- [Bir pipeline oluşturun](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/)
+- [Bir pipeline’ı elle çalıştırın](/tr-TR/kilavuz/nasil-yapilir/pipeline-calistirma/)
+- [Pipeline çalıştırmalarını izleyin](/tr-TR/kilavuz/nasil-yapilir/pipeline-izleme/)
+- [Etki alanı olayları referansı](/tr-TR/kilavuz/referans/alan-olaylari/)
 
 ## İlgili kavramlar
 
 - [Pipeline’lar](/tr-TR/kilavuz/kavramlar/pipelinelar/)
-- [Alan olayları](/tr-TR/kilavuz/kavramlar/alan-olaylari/)

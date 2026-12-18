@@ -2,16 +2,10 @@
 title: Configurer l’intégration Linear
 description: Connectez-vous à Linear, connectez l’automatisation Linear d’un espace de travail et choisissez Linear comme fournisseur de tickets pour les nouveaux tickets.
 slug: fr-CA/manuel/guides/integration-linear
-sourceHash: 659da2b1cb60ad87223fb94f802f79ef5c61598b
+sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
 ---
 
-Linear a deux identités dans Control Center, et toutes deux passent par une
-connexion dans le navigateur : la vôtre, pour ce que vous faites, et l’app
-Control Center de l’espace de travail, pour ce que font les agents et les
-pipelines. Les tickets, les projets, les liens, les collaborateurs, la
-délégation et l’attribution fonctionnent tous avec la base de données propre à
-Control Center, sans qu’aucun service externe ne soit nécessaire — consultez
-[Créer et gérer des tickets](/fr-CA/manuel/guides/gerer-tickets/).
+Linear a deux identités dans Control Center, et toutes deux passent par une connexion dans le navigateur : la vôtre, pour ce que vous faites, et l’app Control Center de l’espace de travail, pour ce que font les agents et les pipelines. Vous n’avez besoin d’aucune des deux pour les tickets conservés dans Control Center lui-même ; consultez [Créer et gérer des tickets](/fr-CA/manuel/guides/gerer-tickets/).
 
 ## Prérequis
 
@@ -29,9 +23,7 @@ Control Center, sans qu’aucun service externe ne soit nécessaire — consulte
    **Tickets**
 2. Réglez **Fournisseur de tickets** sur **Linear**
 
-Les tickets que vous créez à partir de ce moment portent `provider: linear`.
-**Local** garde les tickets dans la base de données de ce serveur et masque les
-lignes Linear : il n’y a rien à authentifier.
+Les tickets que vous créez à partir de maintenant sont des tickets Linear. **Local** conserve les tickets dans la base de données de ce serveur et masque les lignes Linear. Jira et ClickUp sont listés, mais pas encore disponibles.
 
 ## Se connecter à Linear
 
@@ -64,13 +56,11 @@ apparaissent au nom de Control Center plutôt que d’une personne.
 La ligne indique alors « Connecté à _votre espace Linear_ ». Seuls les
 administrateurs de l’espace de travail peuvent la connecter ou la déconnecter.
 
-Aucun identifiant Linear n’est placé dans le bac à sable d’un agent : les agents
-écrivent les tickets par les outils de Control Center, qui interrogent d’abord
-la règle **Écrire dans un outil de suivi externe**.
+Les agents écrivent les tickets par les outils propres à Control Center, qui interrogent d’abord la règle **Écrire dans un outil de suivi externe**.
 
 ## Enregistrer votre propre application Linear
 
-Utilisez votre propre application lorsque vous avez choisi **Utiliser mes propres applications**. L’application du serveur ne s’applique que dans ce cas : avec Control Center ou un Connect personnalisé, Connect exécute chaque voie, Linear compris, et l’application du serveur ainsi que sa clé API de service restent enregistrées mais inutilisées. Un espace de travail sur ses propres applications ([plus bas](#donner-à-un-espace-de-travail-sa-propre-application-linear)) utilise sa propre application à la place, quel que soit le mode du serveur.
+Utilisez votre propre application lorsque vous avez choisi **Utiliser mes propres applications** ; sous Connect, l’application du serveur et la clé d’API de service restent enregistrées mais inutilisées.
 
 1. Créez une application OAuth à
    [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
@@ -80,10 +70,7 @@ Utilisez votre propre application lorsque vous avez choisi **Utiliser mes propre
    `<server origin>/oauth/linear_app/callback`
 3. Collez l’**Identifiant client** dans le bloc Linear
 
-Il n’y a aucun secret client : le serveur se connecte avec PKCE. Les jetons
-d’actualisation de Linear expirent au bout de 30 jours sans utilisation; le
-serveur renouvelle donc une fois par jour toute connexion Linear de plus de
-20 jours.
+Il n’y a pas de secret client : le serveur s’authentifie avec PKCE.
 
 Le même bloc accepte une **Clé API de service** facultative. C’est l’identifiant
 Linear propre au serveur, pour l’automatisation dans les espaces de travail qui
@@ -103,7 +90,7 @@ Un espace de travail peut se connecter à Linear au moyen d’une application qu
 
 L’application de l’espace de travail répond alors à chaque demande de connexion et d’automatisation Linear de cet espace, quelle que soit la façon dont le serveur connecte les gens. Elle ne se rabat jamais sur l’application du serveur ni sur Connect : tant qu’aucun identifiant client n’est renseigné, Linear est désactivé dans cet espace de travail, et la carte indique ce qui manque. Sa clé API de service n’est utilisée qu’ici; sans elle, la synchronisation nécessite **Connecter Linear pour l’automatisation**.
 
-**Utiliser mes propres applications** couvre tous les fournisseurs à la fois : GitHub, Google Calendar et la recherche de GIF ne fonctionnent aussi qu’avec les applications propres à l’espace de travail, chacune configurée à côté de son fournisseur sur la même page. Changer les applications de connexion de l’espace de travail, ou modifier son identifiant client, déconnecte de Linear toutes les personnes de cet espace et détache son automatisation. Elles se reconnectent au moyen de la nouvelle application. Les champs enregistrés restent lorsque l’espace de travail revient à un autre choix, mais ne servent qu’avec **Utiliser mes propres applications**. Les secrets ne sont qu’en écriture : la carte indique seulement si l’un d’eux est enregistré. Les autres espaces de travail du serveur ne sont pas concernés.
+Changer les applications de connexion de l’espace de travail, ou modifier l’identifiant client de l’espace de travail, déconnecte tout le monde dans cet espace de travail de Linear et déconnecte son automatisation. Ils se reconnectent par la nouvelle application.
 
 ## Dépannage
 
@@ -129,7 +116,6 @@ Control Center.
 
 - [Créer et gérer des tickets](/fr-CA/manuel/guides/gerer-tickets/)
 - [Configurer l’intégration GitHub](/fr-CA/manuel/guides/integration-github/)
-- [Gérer les clés API](/fr-CA/manuel/guides/cles-api/)
 
 ## Concepts connexes
 

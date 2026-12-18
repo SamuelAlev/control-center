@@ -2,195 +2,92 @@
 title: Sikkerhetskopier og gjenopprett
 description: Ta et øyeblikksbilde av installasjonen, flytt et arbeidsområde mellom maskiner, gjenopprett ett arbeidsområde eller alle, og oppbevar kopier et annet sted.
 slug: nb-NO/handbok/slik-gjor-du/sikkerhetskopier-og-gjenopprett
-sourceHash: 160f1a42f37ed2d333a54383ae79c30253943206
+sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
 ---
 
-Denne guiden dekker de fem tingene folk faktisk gjør med sikkerhetskopier: tar én, henter
-den ut, flytter et arbeidsområde, legger én tilbake og oppbevarer kopier utenfor maskinen.
-Den nøyaktige formen på hver artefakt og operasjon står i
-[sikkerhetskopireferansen](/nb-NO/handbok/referanse/sikkerhetskopi/).
-
-Alt her ligger under **Innstillinger → Server → Vedlikehold**, under **Sikkerhetskopi og gjenoppretting**.
+Alt her ligger på **Innstillinger → Server → Vedlikehold**, under **Sikkerhetskopi og gjenoppretting**. Hva hver artefakt inneholder, alle grenser og alle avvisninger står i [sikkerhetskopireferansen](/nb-NO/handbok/referanse/sikkerhetskopi/).
 
 ## Forutsetninger
 
-- En **full klient** — skrivebords- eller nettappen. En telefon som er paret, kan ikke utløse noe av dette, og det er med vilje.
-- Å ta, liste opp, laste ned eller slette et **installasjonsøyeblikksbilde**: **eieren** av installasjonen.
-- For handlinger per arbeidsområde: **admin** i det arbeidsområdet for å eksportere det eller for å liste og laste ned de planlagte sikkerhetskopiene, **eier** for å slette det eller for å slette en av sikkerhetskopiene.
-- For å **gjenopprette** et arbeidsområde, fra en opplastet fil, en planlagt sikkerhetskopi eller et øyeblikksbilde: [serverens eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier), som også må være eieren av det arbeidsområdet. En gjenoppretting får serveren til å ta en databasefil som sin egen, så det er serverens eiers avgjørelse. Alle andre ser «Bare serverens eier kan gjenopprette sikkerhetskopier. Du kan fortsatt laste dem ned.» i stedet for gjenopprettingshandlingene.
-- For ned- og opplastinger: en paret fullklient, enten på en direkte eller en relébasert tilkobling. Begge veier frakter filbytene gjennom den samme autentiserte, ende-til-ende-krypterte ressurskanalen; reléet kan ikke lese dem.
+- Skrivebords- eller nettappen. En telefon som er paret, kan ikke gjøre noe av dette.
+- Installasjonsøyeblikksbilder: [serverens eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier).
+- Eksport av et arbeidsområde og oppføring eller nedlasting av dets planlagte sikkerhetskopier:
+  **admin** for det arbeidsområdet. Sletting av en av sikkerhetskopiene: **eier**.
+- Gjenoppretting av et arbeidsområde, fra hvilken som helst kilde: serverens eier, som også må eie
+  det arbeidsområdet.
 
-:::caution[Installasjonsøyeblikksbilder er manuelle]
-**Sikkerhetskopier nå** lager fortsatt et øyeblikksbilde av hele installasjonen bare på
-forespørsel. Den innebygde pipelinen **Workspace backup** kan i stedet ta en
-sikkerhetskopi av en arbeidsområdedatabase én gang i uken og fjerne sikkerhetskopier av
-det arbeidsområdet som er eldre enn 30 dager. Den kopierer ikke `global.db`, andre
-arbeidsområder eller filer ved siden av databasen. Kopier utenfor maskinen holder du
-separat.
-::::
-
-::::caution[Sikkerhetskopier krypteres ikke i ro]
-Den krypterte overføringen slutter ved klienten din og `cc_server`.
-Øyeblikksbildemapper, arbeidsområdeeksporter, nedlastede filer og serverens
-databaser krypteres ikke i ro av Control Center. Beskytt serververten,
-nedlastingene dine og kopier utenfor maskinen med din egen lagringskryptering og
-dine egne tilgangskontroller.
-::::
-
-## Hva en sikkerhetskopi dekker
-
-Begge artefaktene er **bare databaser**:
-
-- Et **installasjonsøyeblikksbilde** er en katalog med tidsstempel: `manifest.json`, `global.db` og én `<workspaceId>/workspace.db` per arbeidsområde.
-- En **arbeidsområdeeksport** er den ene filen `workspace.db`.
-
-Et arbeidsområdes database er hele arbeidsområdet: samtalene, kjøringslogger, repokoblingene, miljødefinisjoner og medlemmene. Den inneholder ingen hemmeligheter: webhook-tokener for pipelinen, webhook-hemmeligheter for sakssynkronisering, leverandørpålogginger, enhetsnøkler og brukerhemmeligheter ligger i den globale databasen og serverens hemmelighetslager. Den er likevel alt arbeidsområdet har sagt og gjort, så behandle en nedlastet sikkerhetskopi eller eksport like privat som selve arbeidsområdet. Kodeindeksen er en egen fil ved siden av databasen, `code_index.db`. Ingen sikkerhetskopi tar den med; serveren bygger den på nytt.
-
-Ingen av dem tar med resten av datakatalogen: `secrets.json` (paringsnøkler,
-leverandørpåloggingsinformasjon, webhook-hemmeligheter, SSO), et arbeidsområdes `blobs/` (bilder limt inn i
-meldinger), `skills/`, `agents/`, `chat_credentials/`, opptak av møtelyd eller bilder fra
-stasjoner. Noe av dette er unødvendig å ta vare på, og noe er det ikke — den
-[fulle tabellen står i referansen](/nb-NO/handbok/referanse/sikkerhetskopi/#hva-en-sikkerhetskopi-ikke-inneholder),
-og det å dekke det er nettopp hensikten med
-[avsnittet om å kopiere ut av maskinen](#kopier-sikkerhetskopier-ut-av-maskinen).
+:::caution[Sikkerhetskopier inneholder bare databaser, ukryptert]
+En sikkerhetskopi har ingen `secrets.json` (paringsnøkler, leverandørpålogginger, webhook-hemmeligheter, SSO-innstillinger) og ingen av filene ved siden av databasene, for eksempel limte bilder. Ingenting er kryptert i hvile. Behold nedlastede kopier like private som arbeidsområdet, og se [Kopier sikkerhetskopier bort fra maskinen](#kopier-sikkerhetskopier-ut-av-maskinen) for resten.
+:::
 
 ## Ta et øyeblikksbilde av hele installasjonen
 
-1. Åpne **Innstillinger → Server → Vedlikehold**, under **Sikkerhetskopi og gjenoppretting**.
-2. Under **Installasjonsøyeblikksbilder** trykker du **Sikkerhetskopier nå**.
-3. Varselet oppgir katalogen som ble skrevet, på verten som kjører serveren. Det nye øyeblikksbildet vises øverst i listen.
+1. Under **Installasjonsøyeblikksbilder** trykker du **Sikkerhetskopier nå**.
+2. Varselet oppgir katalogen som ble skrevet på serververten, og øyeblikksbildet vises
+   øverst i listen.
 
-Serveren kjører videre hele tiden. Hver fil skrives med `VACUUM INTO`, som er konsistent
-mot en aktiv database, så det trengs ingen vedlikeholdsstopp og ingen grunn til å stanse
-agenter.
+Serveren kjører videre; det er ikke nødvendig å stoppe agenter. Øyeblikksbilder tas bare når du ber om det. Et øyeblikksbilde som står oppført som **Ikke verifisert**, ble aldri fullført, er eldre enn sjekksummer, eller utelot et arbeidsområde (raden sier da **_n_ arbeidsområder ikke fanget opp**). Arbeidsområdefilene kan fortsatt gjenopprettes én om gangen.
 
-Hver rad i listen viser tidsstempelet, størrelsen på disken, hvor mange arbeidsområder som ble fanget opp, og om øyeblikksbildet er **Fullstendig** eller **Ikke verifisert**. Hver kopi kontrolleres etter at den er skrevet, og manifestet registrerer størrelsen og sjekksummen. Ikke verifisert betyr at serveren ikke kan stå inne for øyeblikksbildet: manifestet mangler eller kan ikke leses, eller en fil det navngir, finnes ikke eller har endret størrelse. Det kan være en sikkerhetskopi som ble avbrutt av et krasj eller en full disk, eller en som ble tatt før øyeblikksbilder registrerte sjekksummer. De listes fortsatt opp med vilje: et øyeblikksbilde du ikke ser, er ett du tror du har. Et uverifisert øyeblikksbilde kan ikke gjenopprette en hel installasjon, men arbeidsområdefilene det faktisk inneholder, kan fortsatt gjenopprettes ett om gangen.
+## Planlegg sikkerhetskopier av arbeidsområder
 
-En rad kan også si **_n_ arbeidsområder ikke fanget opp**. Det er et arbeidsområde som er
-registrert, men aldri skrevet til (det finnes ingen fil ennå), ett der databasen er skadet (en skadet kopi tas aldri), eller ett der kopien
-mislyktes — sjekk serverloggen.
-
-Et øyeblikksbilde eller en planlagt sikkerhetskopi merket **Siste gode kopi** holder den nyeste gode kopien av et arbeidsområde hvis database siden er blitt skadet. Planlagt opprydding lar den ligge, og å slette den krever bekreftelse, helt til arbeidsområdet er gjenopprettet.
-
-## Planlegg sikkerhetskopier av arbeidsområder og oppbevaring
-
-Åpne **Innstillinger → Arbeidsområde → Pipeline-maler** for arbeidsområdet og finn
-**Workspace backup**. Den aktiverte planen kjører hver søndag kl. 03:00 UTC:
-**Back up workspace**, etterfulgt av **Delete backups older than** (30 dager som
-standard). Den andre noden kjører bare etter at sikkerhetskopien er vellykket. Du kan
-endre oppbevaringsdagene på noden eller slå av planen. Hvis serveren er frakoblet på det
-planlagte tidspunktet, tar planen igjen én gang når den kommer tilbake, i stedet for å
-spille av hver uke som ble hoppet over.
-
-Sikkerhetskopier av arbeidsområder ligger på serveren under
-`backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`. Oppbevaringsnoden
-sletter bare gamle sikkerhetskopier for dette arbeidsområdet; den sletter aldri
-installasjonsøyeblikksbilder eller sikkerhetskopier for andre arbeidsområder. Disse filene
-er bare databasen. For oppbevaring utenfor maskinen laster du dem ned eller kopierer dem
-uavhengig.
+Åpne **Innstillinger → Arbeidsområde → Pipelines** og finn **Workspace backup**. Planen kjører hver søndag kl. 03:00 UTC: **Back up workspace**, deretter **Delete backups older than** (30 dager som standard). Endre oppbevaringstiden på den noden, eller slå av planen. En kjøring som ble hoppet over, tar igjen seg selv én gang når serveren kommer tilbake.
 
 ## Finn og gjenopprett en planlagt sikkerhetskopi
 
-**Planlagte sikkerhetskopier** ligger mellom **Installasjonsøyeblikksbilder** og
-**Arbeidsområdedata**, med én rad per arbeidsområde: når den siste sikkerhetskopien kjørte,
-hvor mange som er beholdt, og hvor mye plass de tar. Et arbeidsområde der pipelinen ikke
-har produsert noe ennå, viser **Ingen sikkerhetskopier ennå**. Et arbeidsområde du ikke er
-admin i, sier det i raden i stedet for å liste sikkerhetskopiene.
+**Planlagte sikkerhetskopier** har én rad per arbeidsområde. Utvid den for å se hver sikkerhetskopi, nyeste først, med **Gjenopprett**, **Last ned**, **Kopier sti** og **Slett**. Sletting ber deg skrive inn arbeidsområdets navn.
 
-Utvid en rad for å se hver sikkerhetskopi, med den nyeste først:
-
-- **Gjenopprett** erstatter arbeidsområdets gjeldende database med denne sikkerhetskopien. Databasen den erstatter beholdes i denne listen, under et navn som slutter på `-pre-restore`, så du kan gå tilbake. Krever serverens eier, som også må eie arbeidsområdet.
-- **Last ned** lagrer filen på maskinen du bruker. Sikkerhetskopien blir liggende på serveren.
-- **Kopier sti** kopierer plasseringen på serveren.
-- **Slett** fjerner denne sikkerhetskopien permanent når du har skrevet inn navnet på arbeidsområdet. Krever **eier**.
-
-### Sikkerhetskopier av et slettet arbeidsområde
-
-Når du sletter et arbeidsområde, blir de planlagte sikkerhetskopiene liggende på serveren,
-og fordi planen stopper sammen med det, stopper også oppbevaringen: de blir liggende til
-noen fjerner dem. Installasjonens **eier** ser dem i den samme listen, merket
-**Arbeidsområdet er slettet**, og kan laste dem ned eller slette dem der. Ingen andre ser
-de radene.
-
-De har ingen **Gjenopprett**, siden det ikke finnes noe arbeidsområde å gjenopprette til.
-For å få en tilbake laster du den ned, oppretter et arbeidsområde (bare serverens eier kan det) og laster opp filen som
-beskrevet i
-[Flytt et arbeidsområde til en annen installasjon](#flytt-et-arbeidsområde-til-en-annen-installasjon).
+Sikkerhetskopier av et slettet arbeidsområde blir liggende til serverens eier sletter dem. De er merket **Arbeidsområdet er slettet** og har ingen **Gjenopprett**. For å få en tilbake laster du den ned, oppretter et arbeidsområde og laster opp filen som beskrevet i [Flytt et arbeidsområde til en annen installasjon](#flytt-et-arbeidsområde-til-en-annen-installasjon).
 
 ## Slett et installasjonsøyeblikksbilde
 
-Under **Installasjonsøyeblikksbilder** utvider du øyeblikksbildet, også et uverifisert, og bruker **Slett øyeblikksbilde** i faresonen. Bekreft navnet. Hele øyeblikksbildekatalogen fjernes permanent fra serveren; last den ned først hvis du trenger en kopi. En pipeline for arbeidsområdesikkerhetskopi sletter aldri disse øyeblikksbildene.
+Utvid øyeblikksbildet under **Installasjonsøyeblikksbilder** og bruk **Slett øyeblikksbilde**. Hele katalogen fjernes fra serveren, så last den ned først hvis du trenger en kopi. Et øyeblikksbilde merket **Siste gode kopi** inneholder den eneste gode kopien av et skadet arbeidsområde, og sletting av det ber deg bekrefte.
 
 ## Hent en kopi til din egen maskin
 
-Stiene siden viser, ligger på maskinen som kjører `cc_server`. Når det ikke er maskinen du
-sitter ved, bruker du **Last ned**-knappene:
+Stiene på denne siden ligger på maskinen som kjører `cc_server`. For å få en fil over til maskinen du bruker, trykker du på **Last ned**:
 
-- Ved siden av hvert **arbeidsområde** under **Arbeidsområdedata** → **Last ned**, for én `.db`-fil.
-- Ved siden av hvert **øyeblikksbilde** under **Installasjonsøyeblikksbilder** → **Last ned**, for hele øyeblikksbildet som en `.zip`.
-- Ved siden av hver sikkerhetskopi under **Planlagte sikkerhetskopier** → **Last ned**, for `.db`-filen til den sikkerhetskopien.
+- ved siden av et arbeidsområde under **Arbeidsområdedata**, for én `.db`-fil,
+- ved siden av et øyeblikksbilde under **Installasjonsøyeblikksbilder**, for en `.zip` av
+  øyeblikksbildet,
+- ved siden av en planlagt sikkerhetskopi, for dens `.db`-fil.
 
-På skrivebordet velger du hvor filen havner, og varselet oppgir den; på nett går den til
-nettleserens nedlastinger. Uansett rapporterer alle tre framdrift i bytes, fordi disse
-nyttelastene kan bli flere gigabyte.
-
-Nedlastingene av arbeidsområder og øyeblikksbilder lager en fersk kopi i det du trykker på
-knappen, strømmer den og sletter serverens kopi etterpå — en nedlasting er ikke «hent filen
-eksportknappen lagde tidligere». En planlagt sikkerhetskopi er unntaket: du får den lagrede
-filen, og den blir liggende på serveren.
-
-Å pakke ut et arkiv med et øyeblikksbilde gjenskaper oppsettet nøyaktig, og det er det som
-gjør gjenopprettingen til en tilbakekopiering.
+På skrivebordet velger du hvor filen havner; på nett går den til nettleserens nedlastinger.
 
 ## Flytt et arbeidsområde til en annen installasjon
-
-Ett arbeidsområde er én databasefil, så overleveringen er en filoperasjon.
 
 1. På **kilde**serveren: **Innstillinger → Server → Vedlikehold → Arbeidsområdedata**, utvid arbeidsområdet og trykk **Last ned**.
 2. På **mål**serveren oppretter du (eller velger) arbeidsområdet som skal ta imot det.
 3. Utvid det arbeidsområdet, og trykk **Velg en fil og last opp** under **Gjenopprett fra denne enheten**. Velg `.db`-filen du lastet ned.
 
-Steg 3 er en gjenoppretting, så den krever serverens eier på **mål**serveren, som også må eie det arbeidsområdet.
-
-Hvis begge serverne er maskinen du sitter ved, gjør **Lagre på server** på kilden, og deretter filens sti i **Arbeidsområdets databasefil** og **Importer** på målet, det samme uten rundturen; stien løses opp på serververten.
+Hvis serveren er maskinen du sitter ved, gjør **Lagre på server** på kilden, og **Importer** med filens sti i **Arbeidsområdets databasefil** på målet, det samme uten rundturen.
 
 :::caution[Import erstatter alt]
 Import erstatter alt målarbeidsområdet inneholder nå. Databasen den erstatter beholdes under **Planlagte sikkerhetskopier** med et navn som slutter på `-pre-restore`; gjenopprett den for å gå tilbake.
 :::
 
-En fil fra et annet arbeidsområde eller fra en **annen installasjon** godtas: slik dupliserer du et arbeidsområde, gjenoppretter det under en ny id eller overleverer det til noen andre. Bruker-id-er fra en annen installasjon løses ikke opp på denne. Arbeidsområdets egne data er intakte, men sjekk medlemskapet på nytt etter at du har tatt det i bruk.
+Etter importen:
 
-En gjenopprettet fil kan ikke gi noe på denne serveren på egen hånd. Tillatelser den bar utover vanlig medlemskap, fjernes og listes under **Holdt tilbake fra gjenopprettede kopier** øverst på siden: handlingsregler som lar agenter handle uten godkjenning eller etter en, stier en sandkasse kan kjøre, repotilgang over lesetilgang, roller over medlem og åpne invitasjoner til disse rollene. **Godta** gir den tilbake; **Avvis** fjerner den. Godkjenninger til å kjøre en miljødefinisjon på verten fjernes, så godkjenn disse definisjonene på nytt. Den som gjenoppretter, beholder eller får eierrollen.
-
-Chatbot-tokener, leverandørpålogginger og webhook-hemmeligheter ligger utenfor databasen, så installasjonen som mottar det, kobler til sine egne. Webhook-utløsere og webhooks for sakssynkronisering kommer uten sine hemmeligheter og mottar ingenting på en annen server før du lagrer dem der igjen, noe som gir hver utløser en ny URL.
+- Gjennomgå **Holdt tilbake fra gjenopprettede kopier** øverst på siden. En gjenopprettet fil kan ikke gi noe på denne serveren på egen hånd: **Godta** gir en tillatelse som ble holdt tilbake, på nytt, og **Avvis** fjerner den.
+- Godkjenn miljødefinisjoner som kjører på verten, på nytt.
+- Sjekk medlemskap på nytt: bruker-id-er fra en annen installasjon løses ikke opp her.
+- Koble til chatboter og leverandører på nytt, og lagre hver webhook-utløser og tilkobling for sakssynkronisering på nytt.
+  Hver får en ny URL som du må gi avsenderen.
 
 ## Gjenopprett ett arbeidsområde fra et øyeblikksbilde
-
-Du må være serverens eier og arbeidsområdets eier.
 
 1. Under **Installasjonsøyeblikksbilder** utvider du øyeblikksbildet du vil bruke.
 2. Finn raden til arbeidsområdet og trykk **Gjenopprett**.
 3. Bekreft. Alt arbeidsområdet har gjort siden øyeblikksbildet ble tatt, er tapt.
 
-Dette er samme operasjon som en import, rettet mot øyeblikksbildets kopi av
-arbeidsområdets fil — med vilje, slik at det ikke finnes en andre mekanisme som kan
-behandle den samme filen annerledes. Kopien kontrolleres først mot sjekksummen som øyeblikksbildet registrerte.
-
-En rad kan si **Ikke lenger på denne serveren**, med **Gjenopprett** deaktivert:
-øyeblikksbildet inneholder et arbeidsområde denne installasjonen ikke lenger har. Hent det
-tilbake manuelt — opprett et arbeidsområde (bare serverens eier), og skriv deretter inn
-`<snapshot path>/<old workspace id>/workspace.db` i feltet **Arbeidsområdets databasefil** under **Arbeidsområdedata**, og trykk **Importer**. Det
-utvidede øyeblikksbildet viser sin egen **Sti på serveren** i et kopifelt, og radens tittel
-er den gamle arbeidsområde-id-en, så du har begge halvdelene av stien foran deg.
+En rad som sier **Ikke lenger på denne serveren** har **Gjenopprett** slått av. Opprett et arbeidsområde, og skriv deretter inn `<snapshot path>/<old workspace id>/workspace.db` i feltet **Arbeidsområdets databasefil** under **Arbeidsområdedata**, og trykk **Importer**. Det utvidede øyeblikksbildet viser **Sti på serveren**, og radens tittel er den gamle arbeidsområde-id-en.
 
 ## Gjenopprett et skadet arbeidsområde
 
-Et arbeidsområde hvis database ikke består integritetssjekken, blir skrivebeskyttet: alt forblir lesbart, og alle endringer avvises. Medlemmer ser **Dette arbeidsområdet er skrivebeskyttet** øverst i arbeidsområdet, serverens eier ser det under **Krever din oppmerksomhet** på denne siden, og den nyeste sikkerhetskopien som har en god kopi, beholdes som **Siste gode kopi**. Gjenopprett arbeidsområdet fra den kopien, som beskrevet ovenfor, for å gjøre det skrivbart igjen. Den skadede databasen beholdes som en `-pre-restore`-sikkerhetskopi.
+Et arbeidsområde der databasen feiler integritetssjekken, blir skrivebeskyttet, og medlemmer ser **Dette arbeidsområdet er skrivebeskyttet**. Serverens eier ser det under **Trenger oppmerksomheten din** på denne siden. Gjenopprett det fra sikkerhetskopien merket **Siste gode kopi**, som over, for å gjøre det skrivbart igjen.
 
 ## Gjenopprett en hel installasjon
 
-Det finnes ingen knapp for dette, og det bør det ikke gjøre heller: den erstatter
-databasene den kjørende serveren har åpne.
+Det finnes ingen knapp for dette: den erstatter databasene som den kjørende serveren har åpne.
 
 1. **Stopp `cc_server`.** Kjører du skrivebordsappen med den innebygde serveren, avslutter du appen.
 2. Kopier innholdet i øyeblikksbildet over datakatalogen. Oppsettet i øyeblikksbildet speiler det kjørende, så dette er en ren kopiering:
@@ -211,23 +108,15 @@ databasene den kjørende serveren har åpne.
 3. Slett alle `-wal`- og `-shm`-filer som ligger ved siden av databasene du erstattet. De tilhører de gamle filene, og en utdatert fil ved siden av en gjenopprettet database er en risiko for korrupsjon.
 4. Start serveren igjen.
 
-Øyeblikksbildet inneholder ingen `secrets.json`, så en installasjon som gjenopprettes på
-en **fersk** vert, beholder dataene sine, men ikke påloggingsdataene: parede enheter,
-leverandørtokener og SSO-innstillinger må etableres på nytt, eller gjenopprettes fra
-stedet der du oppbevarte den filen. Gjenoppretter du på samme vert, der `secrets.json`
-aldri gikk tapt, bevares alt.
+På en **fersk** vert gjenoppretter du også `secrets.json` fra der du lagret den. Uten den må parede enheter, leverandørpålogginger og SSO-innstillinger settes opp på nytt.
 
 ## Kopier sikkerhetskopier ut av maskinen
 
-Et øyeblikksbilde på samme disk som databasen det kopierte, beskytter deg mot en dårlig
-import, ikke mot disken. Ingenting i Control Center sender en kopi noe sted av seg selv, så
-denne delen er ditt ansvar.
+Et øyeblikksbilde på samme disk som databasen det kopierte, beskytter deg mot en dårlig import, ikke mot disken. Ingenting i Control Center lager en kopi andre steder.
 
 ### Synkroniser øyeblikksbildene
 
-Øyeblikksbilder er uforanderlige når de er skrevet, og navngitt etter tidsstempel, så
-ethvert synkroniseringsverktøy håndterer dem godt. Utelat `transfer/`, som er en
-arbeidsbenk for pågående ned- og opplastinger:
+Øyeblikksbilder endrer seg aldri når de er skrevet, så alle synkroniseringsverktøy takler dem. Utelat `transfer/`, en arbeidsbenk for pågående nedlastinger og opplastinger:
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
@@ -248,18 +137,12 @@ restic backup --exclude 'transfer' "$DATA_DIR/backups"
 målområdet skal beholde øyeblikksbilder lenger enn verten gjør.
 
 :::danger[Synkroniser aldri de aktive databasene direkte]
-Ikke rett rsync, `aws s3 sync` eller en filbasert sikkerhetskopiagent mot `global.db` eller
-`<workspaceId>/workspace.db` mens serveren kjører. En aktiv SQLite-database har en
-`-wal`-fil ved siden av seg, og en kopi fil for fil fanger de to på ulike tidspunkt —
-resultatet er en fil som ofte åpner seg og stille mangler de siste skrivingene, eller som
-ikke åpner seg i det hele tatt. Kopier **øyeblikksbildet**, som ble skrevet under en
-lesetransaksjon, eller ta ett med `VACUUM INTO` som nedenfor.
+Ikke rett rsync, `aws s3 sync` eller et filbasert sikkerhetskopiprogram mot `global.db` eller `<workspaceId>/workspace.db` mens serveren kjører: kopien kan stille mangle nylige skrivinger, eller ikke åpne i det hele tatt. Kopier et **øyeblikksbilde**, eller ta ett med `VACUUM INTO` som nedenfor.
 :::
 
 ### Ta med det et øyeblikksbilde utelater
 
-For å kunne bygge opp installasjonen på nytt og ikke bare dataene, kopierer du også disse.
-De er vanlige filer og trygge å kopiere mens serveren kjører:
+For å kunne bygge installasjonen opp på nytt og ikke bare dataene, kopierer du også disse. De er vanlige filer og trygge å kopiere mens serveren kjører:
 
 ```bash
 rsync -a \
@@ -274,22 +157,11 @@ rsync -a --relative \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-`secrets.json` har rettighetene `0600` og inneholder hver paringsnøkkel, hver
-leverandørpåloggingsinformasjon og hver SSO-innstilling i installasjonen. Stedet den
-havner, må være minst like beskyttet som serververten — kryptert i ro, og ikke en bøtte
-som andre kan lese.
-
-Hopp over `spaces/` (copy-on-write-worktrær, klargjort på nytt fra arkivene dine),
-`pr_clones/` (en cache), `models/` (lastes ned på nytt), `media_cache/` og `rigs/`
-(maskintilstand, og store). Opptak av møtelyd under `meetings/` er verdt å ta med hvis du
-beholder møter.
+`secrets.json` inneholder hver paringsnøkkel, leverandørlegitimasjon og SSO-innstilling i installasjonen. Lagre den minst like godt beskyttet som serververten. Legg til `meetings/` hvis du beholder møteopptak.
 
 ### Planlegg et øyeblikksbilde av hele installasjonen utenfor appen
 
-Den innebygde pipelinen sikkerhetskopierer bare ett arbeidsområde. For et uovervåket
-øyeblikksbilde av **hele installasjonen** finnes det ingen CLI-underkommando, og RPC-en for
-øyeblikksbilder krever en paret full klient som er installasjonens eier. En timer på verten
-kan bruke `VACUUM INTO` mot de aktive databasene:
+Det finnes ingen CLI-kommando for et øyeblikksbilde. En tidtaker på verten kan bruke `VACUUM INTO` mot de aktive databasene:
 
 ```bash
 #!/usr/bin/env bash
@@ -308,18 +180,11 @@ for db in "$DATA_DIR"/*/workspace.db; do
 done
 ```
 
-Kjør den som samme bruker som eier datakatalogen, fra cron eller en systemd-timer, og
-synkroniser `DEST` ut av verten etterpå. `VACUUM INTO` krever SQLite 3.27 eller nyere.
-
-Skriv den **utenfor** `<dataDir>/backups/`. En håndlaget katalog der har ingen
-`manifest.json`, så appen ville listet den opp som et uverifisert øyeblikksbilde, og
-listen ville slutte å være en ærlig oversikt over det serveren selv har laget.
+Kjør den som samme bruker som eier datakatalogen, fra cron eller en systemd-timer, og synkroniser `DEST` ut av verten etterpå. `VACUUM INTO` krever SQLite 3.27 eller nyere. Skriv den **utenfor** `<dataDir>/backups/`, ellers lister appen den som et ubekreftet øyeblikksbilde.
 
 ### Rydd bort gamle øyeblikksbilder av hele installasjonen
 
-Du kan slette enkelte installasjonsøyeblikksbilder i appen. For en oppbevaringspolicy på
-verten holder du katalogen for arbeidsområdesikkerhetskopier atskilt fra
-installasjonsøyeblikksbildene:
+For en retensjonspolicy på verten, hopp over katalogene som ikke er installasjonsøyeblikksbilder:
 
 ```bash
 find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
@@ -327,51 +192,36 @@ find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
   -mtime +30 -exec rm -rf {} +
 ```
 
-Sjekk utdataene fra en kjøring med `-print` før du legger til `-exec`. Behold mer enn én:
-feilen du beskytter deg mot, er ofte «den siste sikkerhetskopien har også problemet».
+Sjekk utdataene fra en kjøring med `-print` før du legger til `-exec`. Behold mer enn én: den siste sikkerhetskopien har ofte også problemet.
 
 ## Sjekk at en sikkerhetskopi er god
 
-En sikkerhetskopi ingen har gjenopprettet, er en hypotese.
-
-Enkel sjekk — filen åpner seg og sidene er intakte:
+Rask sjekk: filen åpner seg, og sidene er intakte:
 
 ```bash
 sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
 ```
 
-Ekte sjekk — ta den i bruk. Opprett et midlertidig arbeidsområde på en installasjon som
-ikke er i produksjon, importer en arbeidsområdefil til det, og se om områdene, sakene og
-meldingene du forventer, er der. Det går gjennom den samme veien som en ekte
-gjenoppretting, inkludert gjenoppbyggingen av FTS, og det er den eneste sjekken som
-forteller deg at sikkerhetskopien kan gjenopprettes og ikke bare leses.
-
-Gjør dette én gang når du setter opp sikkerhetskopier, og igjen hver gang du endrer hvor de
-lagres.
+Ekte sjekk: på en installasjon som ikke er i produksjon, importerer du en arbeidsområdefil i et tomt arbeidsområde, og ser etter områdene, sakene og meldingene du forventer. Gjør dette når du setter opp sikkerhetskopier, og hver gang du endrer hvor de lagres.
 
 ## Feilsøking
 
 | Symptom                                                                  | Årsak og løsning                                                                                                         |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Ned- eller opplasting mislykkes etter en endret tilkobling | Prøv på nytt på den aktive parede tilkoblingen. Både direkte og relé støtter kryptert filoverføring; ingen av dem tilbyr en klartekst-HTTP-reserve |
-| «Serveren nektet. Å laste ned et arbeidsområde krever admin-rollen. Å gjenopprette ett krever serverens eier, som også må eie arbeidsområdet. Et helt øyeblikksbilde krever serverens eier.» | Rolle. Å ta, liste opp eller laste ned et installasjonsøyeblikksbilde krever serverens eier. Å laste ned et arbeidsområde krever admin; å gjenopprette ett krever serverens eier, som også må eie arbeidsområdet |
-| «Filoverføring er ikke satt opp for denne tilkoblingen ennå. Koble til serveren på nytt for å laste ned eller opp en sikkerhetskopi.» | Denne tilkoblingen til serveren har ingen filoverføringskanal, så **Last ned** og opplastingen er slått av. Koble til serveren på nytt, og prøv så igjen |
-| «Bare serverens eier kan gjenopprette sikkerhetskopier. Du kan fortsatt laste dem ned.» | Å gjenopprette erstatter et arbeidsområdes database på serververten, så bare serverens eier gjenoppretter. Last ned sikkerhetskopien og be dem om det |
-| «Denne serveren har ingen sikkerhetskopiflate.»                          | Verten har ingen sikkerhetskopiport koblet opp — en demoserver. Operasjonene mangler i stedet for å bli avvist         |
+| «Serveren nektet. Å laste ned et arbeidsområde krever admin-rollen. Å gjenopprette ett krever serverens eier, som også må eie arbeidsområdet. Et helt øyeblikksbilde krever serverens eier.» | Rollen din er ikke nok; se [Forutsetninger](#forutsetninger) |
+| «Filoverføring er ikke satt opp for denne tilkoblingen ennå. Koble til serveren på nytt for å laste ned eller opp en sikkerhetskopi.» | Koble til serveren på nytt, og prøv igjen |
+| «Bare serverens eier kan gjenopprette sikkerhetskopier. Du kan fortsatt laste dem ned.» | Last ned sikkerhetskopien og be serverens eier om å gjenopprette den |
+| «Denne serveren har ingen funksjon for sikkerhetskopier.» | En demoserver: sikkerhetskopier er ikke tilgjengelig |
 | «Filen er større enn serveren godtar.»                                   | Opplastinger er begrenset til 8 GiB. Legg filen på serververten og skriv inn stien i **Arbeidsområdets databasefil** i stedet |
-| Gjenoppretting avvises, og ingenting erstattes | Filen besto ikke en kontroll, og meldingen sier hvilken: den er ikke en arbeidsområdedatabase, den er skadet, den avviker fra sjekksummen øyeblikksbildet registrerte, en nyere versjon av serveren skrev den, eller webhooks eller invitasjoner i den tilhører allerede et annet arbeidsområde på denne serveren. Bruk en annen kopi, eller oppdater serveren først |
-| Et øyeblikksbilde står som **Ikke verifisert**                              | Det ble aldri fullført, eller det ble tatt før øyeblikksbilder registrerte sjekksummer. Ta et nytt; gjenopprett enkeltfiler for arbeidsområder fra det i mellomtiden |
-| Et øyeblikksbilde sier at arbeidsområder ikke ble fanget opp             | Disse arbeidsområdene har aldri blitt skrevet til, er skadet, eller kopien deres mislyktes. Sjekk serverloggen                     |
-| Et arbeidsområde sier **Dette arbeidsområdet er skrivebeskyttet** | Databasen besto ikke integritetssjekken. Ingenting i den kan endres før serverens eier gjenoppretter den fra en sikkerhetskopi |
-| Webhooks slutter å komme inn etter at et arbeidsområde flyttes til en annen server | Webhook-hemmeligheter følger ikke databasen. Lagre hver webhook-utløser og tilkobling for sakssynkronisering på nytt på den nye serveren, og gi avsenderen den nye URL-en |
+| En gjenoppretting avvises, og ingenting erstattes | Meldingen sier hvilken kontroll som feilet ([alle kontroller](/nb-NO/handbok/referanse/sikkerhetskopi/#validering-i-workspaceimport)). Bruk en annen kopi, eller oppdater serveren først |
+| Webhooks slutter å komme inn etter at et arbeidsområde flyttes til en annen server | Lagre hver webhook-utløser og tilkobling for sakssynkronisering på nytt på den nye serveren, og gi deretter avsenderen den nye URL-en |
 | En gjenopprettet installasjon mangler kodevert- eller SSO-påloggingsinformasjon | `secrets.json` ligger ikke i et øyeblikksbilde. Gjenopprett den fra stedet der du oppbevarte den, eller koble til leverandørene på nytt |
-| Et gjenopprettet arbeidsområde mangler innlimte bilder                   | Blobs ligger ved siden av databasen, ikke i den. Kopier `<workspaceId>/blobs/` over også                                  |
+| Et gjenopprettet arbeidsområde mangler innlimte bilder | Kopier `<workspaceId>/blobs/` over også |
 
 ## Relaterte guider
 
 - [Kjør en headless server](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/): hvor datakatalogen kommer fra
 - [Koble til en ekstern server](/nb-NO/handbok/slik-gjor-du/koble-til-ekstern-server/): direkte kontra relébaserte tilkoblinger
-- [Koble til en enhet](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/): enhetslegitimasjonen til den parede enheten som den krypterte overføringen og dens signerte ressursforespørsler bruker
 
 ## Relaterte konsepter og referanse
 

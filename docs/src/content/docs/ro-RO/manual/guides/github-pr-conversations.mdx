@@ -2,19 +2,8 @@
 title: Vorbește cu Control Center dintr-un PR GitHub
 description: Cere-i lui Control Center o revizuire sau pune o întrebare chiar din conversația PR-ului, fără webhook și fără URL public.
 slug: ro-RO/manual/ghiduri-practice/conversatii-pr-github
-sourceHash: 0f83d861e944d9f637134360a608ad598cc99771
+sourceHash: 4a5a163dfa7817b9093474e3d44152b7e6a53704
 ---
-
-Acest ghid îți arată cum să lucrezi cu Control Center fără să părăsești GitHub:
-cere o revizuire IA chiar din pagina PR-ului, pune botului o întrebare într-un
-comentariu și continuă conversația în firele lui de revizuire.
-
-Răspunsurile vin prin banda GitHub a spațiului de lucru: propria
-[GitHub App](/ro-RO/manual/ghiduri-practice/github-app/) a serverului tău sau
-aplicația partajată a Control Center prin Connect. Nu se înregistrează nimic nou și nimic nu trebuie să fie accesibil din
-internet: serverul descoperă ce s-a spus pe GitHub prin interogare periodică,
-așa că un laptop aflat în spatele unui NAT se comportă exact ca o implementare
-publică.
 
 ## Cerințe preliminare
 
@@ -25,37 +14,43 @@ publică.
   **Pull requests** și **Issues** cu citire și scriere, pe care
   **Creează aplicația mea GitHub** le acordă deja
 - Repozitoriul este legat de un spațiu de lucru din Control Center
-- Ești [autentificat în GitHub](/ro-RO/manual/ghiduri-practice/integrare-github/)
-  pe acest server și poți face push în repozitoriu
-- Fără URL de webhook, fără tunel, fără callback — nu e nimic de configurat pe
-  partea de rețea
+- Ești [autentificat în GitHub](/ro-RO/manual/ghiduri-practice/integrare-github/) pe acest server din **Setări → Tu → Profil → Găzduire de cod**, ai un rol de scriere (`member`, `admin` sau `owner`) în spațiul de lucru și poți face push în repozitoriu
 
-## Găsește numele botului tău
-
-Menționează `@usectrl`, contul GitHub dedicat al Control Center. Este singurul declanșator: menționarea contului propriu al aplicației nu face nimic; banda GitHub a spațiului tău de lucru gestionează în continuare solicitarea și publică răspunsurile. Nu ai nevoie de acreditările contului `usectrl`.
+Oricine altcineva este ignorat în tăcere: nu se postează nimic, iar vorbele lui nu intră niciodată în spațiul de lucru.
 
 ## Cere o revizuire din GitHub
+
+Menționează `@usectrl`, contul GitHub dedicat al Control Center. Este singurul nume care funcționează: menționarea contului aplicației nu face nimic. Nu ai nevoie de acreditările contului `usectrl`.
 
 Două metode, ambele pornind același pipeline predefinit `pr_review` pe care îl
 pornește butonul **Întreabă AI**:
 
-- **Adaugă eticheta `ai-review`** pe PR. Este cel mai apropiat lucru de a atribui
-  botul ca recenzent pe care îl oferă GitHub — conturile de aplicație nu pot
-  ocupa locul nativ de recenzent solicitat. Contul tău reacționează la PR cu 👀,
-  iar revizuirea pornește în Control Center; nu se postează niciun comentariu
+- **Adaugă eticheta `ai-review`** pe PR. Botul reacționează la PR cu 👀, iar revizuirea pornește în Control Center; nu se postează niciun comentariu
 - **Comentează `@usectrl review`** (sau doar `@usectrl`) în conversația PR-ului.
   Pe comentariul tău apare un 👀, apoi un răspuns spune că revizuirea a pornit
   (sau că una rulează deja)
 
-Recenzenții lucrează în spațiul de revizuire al PR-ului; citește și publică
-constatările ca în
-[Folosește revizuirea bazată pe IA](/ro-RO/manual/ghiduri-practice/revizuire-ia/).
-Publicarea înapoi pe GitHub rămâne o decizie pe care o iei în Control Center —
-pornirea unei revizuiri din GitHub nu publică nimic pe GitHub de la sine.
+Recenzenții lucrează în spațiul de revizuire al PR-ului; citește și publică constatările ca în [Folosește revizuirea bazată pe IA](/ro-RO/manual/ghiduri-practice/revizuire-ia/).
 
 Eticheta se declanșează o singură dată per PR: adăugarea ei este cererea, și nu
 se re-armează când este eliminată și adăugată din nou. Ca să rulezi din nou o
 revizuire — după un push, de exemplu — menționează botul.
+
+## Dă botului o comandă
+
+O mențiune urmată de unul dintre aceste cuvinte este o comandă, nu o întrebare:
+
+| Comentariu | Ce face |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `@usectrl review` | Pornește o revizuire, acoperind doar commiturile noi când există o revizuire anterioară |
+| `@usectrl full review` | Pornește o revizuire a întregului pull request |
+| `@usectrl remember <rule>` | Salvează o regulă de revizuire pentru repozitoriu; `remember src/api/**: <rule>` o limitează la o cale |
+| `@usectrl ignore [reason]` | Într-un fir al unei constatări: respinge constatarea, iar revizuirile ulterioare învață din ea. `dismiss` funcționează și el |
+| `@usectrl resolve` | Într-un fir al unei constatări: marchează constatarea ca rezolvată |
+| `@usectrl summary` | Rescrie comentariul de sumar al revizuirii de pe PR |
+| `@usectrl fix <what>` | Cere agentului să propună o remediere minimală |
+
+Un 👎 pe unul dintre comentariile inline ale revizuirii respinge și constatarea respectivă.
 
 ## Pune o întrebare
 
@@ -67,16 +62,10 @@ Comentează în conversația PR-ului:
 
 Ce se întâmplă, în ordine:
 
-1. Pe comentariul tău apare un 👀, de pe propriul tău cont, ca să știi că
-   comentariul a fost văzut
+1. Botul reacționează la comentariul tău cu 👀, ca să știi că a fost văzut
 2. Întrebarea este postată în spațiul de revizuire al PR-ului **ca tine** — aceeași
    atribuire ca și cum ai fi tastat-o în Control Center
-3. Un agent răspunde în spațiu, iar răspunsul este postat înapoi pe PR. Fiecare
-   răspuns începe cu `**Control Center** (for @your-login):`
-
-O întrebare pe un PR fără nicio revizuire încă trezește agentul CEO al spațiului
-de lucru; după ce a rulat o revizuire, răspunde agentul care a vorbit ultimul,
-așa că continuările ajung la cine are contextul.
+3. Un agent răspunde în spațiu, iar răspunsul este postat înapoi pe PR, începând cu `**Control Center** (for @your-login):`
 
 ## Continuă într-un fir de revizuire
 
@@ -90,64 +79,16 @@ nicio mențiune; firul **este** adresarea:
 what would the complexity be with the bounded queue instead?
 ```
 
-Conversația pe mai multe replici funcționează la fel: fiecare răspuns este o nouă
-întrebare în aceeași conversație, cu spațiul de revizuire ca context, iar
-răspunsul se întoarce în fir.
+Comenzile necesită în continuare mențiunea.
 
 O continuare pe cronologia conversației PR-ului este un comentariu nou de nivel
 superior, așa că are nevoie în continuare de o mențiune cu @.
-
-## Cu cine vorbește botul
-
-Serverul rezolvă autorul unui comentariu, sau pe cel care a adăugat eticheta
-`ai-review`, înainte de a face orice:
-
-- **Contul GitHub trebuie să fie autentificat** pe acest server. Potrivirea se
-  face după id-ul numeric al contului GitHub, niciodată după login.
-  Autentifică-te din **Setări →
-  Tu → Profil → Găzduire de cod**
-- **Persoana trebuie să fie membru cu un rol de scriere** (`member`, `admin`
-  sau `owner`) în spațiul de lucru care leagă repozitoriul
-- **Persoana trebuie să poată face push** în repozitoriu pe GitHub. Răspunsurile
-  folosesc un token limitat la accesul acelei persoane, așa că cineva care poate
-  doar citi nu primește niciun răspuns
-
-Oricine altcineva este ignorat în tăcere: nu se postează nimic, iar vorbele lui
-nu intră niciodată în spațiul de lucru. Comentariile boților și răspunsurile
-proprii ale Control Center nu sunt niciodată tratate drept întrebări.
-
-### Două servere, un singur PR
-
-👀 este și felul în care serverele se înțeleg cine răspunde. Este adăugat cu
-autentificarea proprie a autorului, iar GitHub îi spune serverului dacă reacția
-este nouă. Dacă ești autentificat pe două servere Control Center care leagă
-amândouă repozitoriul, primul care reacționează răspunde, iar celălalt tace.
-Același lucru e valabil pentru etichetă.
-
-## Ce să te aștepți
-
-| Lucru                | Comportament                                                             |
-| -------------------- | ------------------------------------------------------------------------ |
-| Confirmare           | 👀 de pe contul tău pe comentariu (sau pe PR, pentru etichetă), în decurs de o scanare |
-| Răspunsuri           | Postate în firul în care a fost pusă întrebarea, începând cu `**Control Center** (for @your-login):`. Autorul este botul aplicației. Pe aplicația partajată Connect, un răspuns dintr-un fir de revizuire este scris de contul tău, dacă operatorul Connect nu a trecut această instalare pe listă |
-| Atribuirea în spațiu | Întrebarea este a ta; agentul rulează în numele tău, sub setările de autonomie ale spațiului |
-| Revizuiri            | Constatările ajung în spațiul de revizuire; publicarea pe GitHub este manuală |
-
-O scanare rulează în fiecare minut pe o aplicație proprie și verifică până la 25
-de pull request-uri; prin Connect rulează la fiecare două minute și verifică
-până la 10, pentru că acele apeluri împart cota GitHub proprie a fiecărui
-membru. Un spațiu de lucru a cărui cotă GitHub este sub 15% este sărit până se
-reface. Latența este prețul plătit pentru a nu avea deloc nevoie de acces de
-rețea de intrare. Nimic nu se pierde cât timp serverul este offline — un comentariu care sosește în timpul unei
-perioade de nefuncționare este prins la scanarea următoare.
 
 ## Depanare
 
 **Nu se întâmplă nimic pentru un comentariu care menționează botul.**
 
-- Aplicația este **instalată** pe contul care deține repo-ul, iar repo-ul este
-  **legat** de un spațiu de lucru? Un repo nelegat este sărit înainte de a se
-  înregistra ceva, așa că legarea lui mai târziu livrează totuși
+- Aplicația este **instalată** pe contul care deține repo-ul, iar repo-ul este **legat** de un spațiu de lucru? Legarea repo-ului mai târziu livrează totuși comentariul
 - Ești autentificat în GitHub pe acest server, membru cu un rol de scriere și
   poți face push în repo? Serverul îi ignoră pe toți ceilalți fără să răspundă
 - Tot nimic? Jurnalul serverului numește scanarea și PR-ul când ceva eșuează;
@@ -155,12 +96,7 @@ perioade de nefuncționare este prins la scanarea următoare.
 
 **Eticheta nu pornește o revizuire.**
 
-Se declanșează o singură dată per PR, iar persoana care a adăugat-o trece prin
-aceleași verificări ca autorul unui comentariu. Dacă o revizuire a rulat deja, sau eticheta
-a fost adăugată înainte ca serverul să vadă vreodată PR-ul (prima scanare
-înregistrează restanța în silență, în loc să o ia cu asalt), menționează botul în
-schimb — `@usectrl review` pornește întotdeauna una, dacă nu este deja o revizuire
-în curs.
+Se declanșează o singură dată per PR, iar persoana care a adăugat-o trece prin aceleași verificări ca autorul unui comentariu. Dacă o revizuire a rulat deja, sau eticheta a fost adăugată înainte ca serverul să vadă vreodată PR-ul, menționează botul în schimb — `@usectrl review` pornește întotdeauna una, dacă nu este deja o revizuire în curs.
 
 **Răspunsul botului nu a ajuns niciodată pe GitHub.**
 
@@ -179,3 +115,7 @@ din nou în fir dacă contează.
   legarea propriului cont GitHub, exact lucrul prin care te rezolvă botul
 - [Folosește spațiile](/ro-RO/manual/ghiduri-practice/spatii/): camera în care
   ajunge toate acestea
+
+## Concepte conexe
+
+- [Conversațiile PR](/ro-RO/manual/concepte/conversatii-pr/)

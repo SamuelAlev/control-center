@@ -2,41 +2,29 @@
 title: Gestisci i costi
 description: Scopri quanto spendono i tuoi agenti, imponi un limite a un'esecuzione autonoma e riduci l'uso dei token.
 slug: it-IT/manuale/guide/gestisci-costi
-sourceHash: 040176a3840653a57c823ce4ff7e3ed9cf071c07
+sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
 ---
 
-Questa guida mostra come capire quanto costano le esecuzioni degli agenti e come imporre un limite a un'esecuzione autonoma.
-
-## Come vengono registrati i costi
-
-Ogni esecuzione di un agente scrive un registro delle esecuzioni che riporta i suoi token di input, i token di output, i token di ragionamento, i token letti dalla cache e scritti nella cache, un costo stimato in microdollari (milionesimi di dollaro USA) e il costo degli eventuali subagenti che ha generato.
-
-I prezzi provengono dal catalogo models.dev, che serve solo ad arricchire l'elenco dei modelli con prezzo e finestra di contesto — mai come fonte di id dei modelli. Un modello che il catalogo non riesce a prezzare registra **$0** e le esecuzioni a costo zero sono escluse dal riepilogo **Utilizzo e costo**. Un modello Ollama locale non mostra quindi alcuna spesa, anche se i suoi conteggi di token vengono comunque registrati. Un piano a tariffa fissa (kimi-code, un abbonamento Claude) si comporta allo stesso modo solo quando il catalogo non ha un prezzo per il modello servito; se ce l'ha, l'esecuzione viene comunque stimata a quelle tariffe. Nell'ambito di una catena di fallback l'esecuzione viene prezzata sul modello che l'ha effettivamente servita, non su quello richiesto.
+Ogni esecuzione di agente registra i suoi token e un costo stimato. I prezzi provengono dal catalogo models.dev; un modello che il catalogo non riesce a valutare, come un modello locale, registra **$0** mentre i conteggi dei token vengono comunque registrati.
 
 ## Vedi quanto stai spendendo
 
-### Osservabilità → Panoramica
+### Osservabilità
 
-Ci si arriva dal piè di pagina della barra laterale → **Osservabilità**. Si apre per prima la scheda **Utilizzo** (totali dei token dall'inizio); passa a **Panoramica** — la seconda scheda — per la superficie principale dei costi:
+Apri **Osservabilità** dal piè di pagina della barra laterale. La scheda **Utilizzo** mostra i totali dei token e l'attività nel tempo. La scheda **Panoramica** è la vista principale dei costi:
 
-- Un selettore dell'intervallo di tempo: ultime 24 ore, ultimi 7 giorni, ultimi 30 giorni o tutto
-- Filtri a faccette su agente, modello, stato e ruolo, sotto forma di chip rimovibili
-- Una striscia di KPI: esecuzioni totali, costo totale, tasso di errore, tasso di cache, token al secondo, latenza media e tempo al primo token, ciascuno con una variazione rispetto al periodo precedente (nascosta su «Tutto»)
-- Grafici di attività e costi, più una ripartizione del **costo per ruolo** che distribuisce la spesa tra l'agente principale, i suoi subagenti e il suo consulente
-- Una tabella per agente ordinata per costo, i primi dieci con un interruttore per mostrarli tutti. Toccando una riga si filtrano tutte le altre superfici su quell'agente
-- Il registro delle esecuzioni dettagliato, che aggancia un pannello della trascrizione per un'esecuzione selezionata
+- Grafici di attività e costi, e ripartizione del costo tra l'agente principale, i suoi subagenti e il suo consulente
+- Gli agenti con il costo più alto (i primi dieci, con un interruttore per mostrarli tutti). Seleziona un agente per filtrare sul suo conto il resto della scheda
 
-:::note[«Tutto» non è davvero tutto]
-Il flusso delle esecuzioni si sottoscrive ai 2000 registri di esecuzione più recenti di tutti gli spazi di lavoro, poi filtra su quello attivo. Su un server trafficato con più spazi di lavoro, la cronologia più vecchia di uno spazio di lavoro poco attivo resta fuori da quella finestra.
-:::
+Le altre schede, e le esecuzioni che l'hub legge, sono in [Leggi Osservabilità](/it-IT/manuale/guide/osservabilita/).
 
-### Impostazioni → Server → Fornitori di modelli
+### Utilizzo dei piani dei fornitori
 
-Il riquadro **Utilizzo e costo** di questa pagina mostra la spesa osservata negli ultimi sette giorni come un'unica cifra in dollari, con una ripartizione per fornitore e, quando un fornitore la pubblica, il tempo che manca all'azzeramento della prossima finestra di quota.
+Il chip di utilizzo nella barra del titolo mostra quanto di ogni piano del fornitore collegato hai usato, oppure il saldo rimasto su un account prepagato. Aprilo per vedere le finestre di utilizzo di ogni account e quando si azzerano. La pagina di un fornitore in **Impostazioni → Server → Fornitori di modelli** e il pannello nel vassoio di sistema mostrano le stesse informazioni.
 
 ### Le esecuzioni di un singolo agente
 
-**Impostazioni → Spazio di lavoro → Agenti** → seleziona un agente → **Log** elenca le sue esecuzioni con stato, durata, orari di avvio e di completamento, PID e adapter. Questa scheda **non** mostra il costo — per quello usa la tabella per agente in Osservabilità → Panoramica.
+**Impostazioni → Spazio di lavoro → Agenti** → seleziona un agente → **Log** elenca le sue esecuzioni. Questa scheda non mostra il costo; per quello usa la tabella per agente nella scheda **Panoramica**.
 
 ## Imponi un limite a un'esecuzione autonoma
 
@@ -55,47 +43,20 @@ Queste esecuzioni hanno un limite di spesa. Un'esecuzione che avvii inviando un 
 | Un'esecuzione avviata da una pianificazione o da un monitoraggio | 5 dollari; la pianificazione si ferma al proprio limite di spesa (50 dollari a meno che tu non passi `--budget`, o il valore predefinito dello spazio di lavoro) |
 | La revisione dopo un obiettivo, o `/refine` | 1 dollaro |
 
-- Un'esecuzione con limite si ferma quando la sua spesa valorizzata raggiunge il limite, nell'harness integrato, in Claude Code e negli agenti ACP. Al 90% l'harness integrato e Claude Code indirizzano prima l'agente a concludere e a lasciare un passaggio di consegne pulito, così non muore a metà attività. Un agente ACP viene annullato al limite.
-- Il budget _rimanente_ dell'obiettivo viene propagato a ogni segmento, così un budget esplicito non viene mai superato di un segmento intero.
-- `--days N` aggiunge una scadenza e `--max N` un tetto al numero di segmenti. Entrambi sono facoltativi; senza di essi l'obiettivo è limitato dal costo e dall'arresto per mancanza di progressi.
+- Un'esecuzione con limite si ferma quando la sua spesa valutata raggiunge il limite.
 - Un obiettivo che raggiunge il suo budget si ferma su **Budget esaurito** e riprende solo con un budget più alto, che può dare soltanto la persona che lo ha avviato.
-- Un'esecuzione di pipeline trattenuta al limite della sua orchestrazione attende finché il suo richiedente non preme **Alza limite** nella pagina dell'esecuzione della pipeline. Il nuovo limite deve essere superiore a quello vecchio e a quanto speso, al massimo 1.000 dollari, e un limite non viene mai rimosso.
-
-Poiché il limite si basa sul prezzo, un modello che il catalogo non riesce a prezzare non lo raggiunge mai. Un'esecuzione di questo tipo è limitata invece dalla protezione contro le ripetizioni in doom-loop, dall'arresto di un obiettivo per mancanza di progressi, dalla sua resa dopo tre errori consecutivi e da te.
-
-Un messaggio in uno spazio, una menzione con @ o un passaggio di pipeline fuori da un'orchestrazione con limite non hanno un limite di spesa proprio. L'esecuzione termina quando il modello si ferma, quando la fermi tu o quando la protezione doom-loop la reindirizza.
+- Un'esecuzione di pipeline trattenuta al limite della sua orchestrazione attende finché il suo richiedente non preme **Alza limite** nella pagina dell'esecuzione della pipeline.
 
 ## Riduci l'uso dei token
 
-### Compatta una conversazione lunga
-
-Digita `/compact` nel compositore dello spazio. Il comando viene intercettato lato client e non arriva mai nella trascrizione; il server ripiega la cronologia più vecchia in un riepilogo ancorato e la conversazione prosegue sul contesto compattato.
-
-La compattazione viene rifiutata mentre un agente è a metà turno e quando non c'è nulla di abbastanza vecchio da ripiegare. L'harness integrato compatta anche da solo man mano che la cronologia si avvicina alla finestra di contesto del modello.
-
-### Scegli il livello di sforzo con consapevolezza
-
-Lo **Sforzo di ragionamento** di un agente (Impostazioni → Spazio di lavoro → Agenti) offre i livelli pubblicati dal modello selezionato. I livelli più alti consumano più token di ragionamento. Riserva i livelli massimi al lavoro che li richiede.
-
-### Scegli il modello per ogni agente
-
-Il modello è un campo per agente, quindi un agente di formattazione o di triage può girare su un modello economico mentre un agente di architettura gira su uno costoso. Filtra per modello la tabella per agente in Osservabilità → Panoramica per vedere quale abbinamento ti sta davvero costando.
-
-### Cerca le esecuzioni con conteggi di token sproporzionati
-
-Apri il registro delle esecuzioni di Panoramica (le 50 esecuzioni filtrate più recenti) e il pannello della trascrizione su qualsiasi cosa insolita. Le cause comuni sono un prompt di sistema o una persona troppo lunghi, un contesto che avrebbe dovuto essere compattato e un'attività che avrebbe dovuto essere suddivisa in più attività più piccole.
-
-## Che cosa succede se un budget viene impostato dall'esterno
-
-Per completezza, se `monthlyBudgetMicros` o una policy di budget viene scritto direttamente in una riga di un agente:
-
-- I budget vengono valutati **dopo** il completamento di un'esecuzione, non prima dell'invio. Un listener al completamento dell'esecuzione confronta la spesa dell'agente da inizio mese con il suo tetto.
-- Il superamento della soglia morbida (80% per impostazione predefinita) registra un incidente di avviso e genera un evento `BudgetThresholdCrossed` su cui puoi agganciare un trigger di pipeline.
-- L'esaurimento del budget registra un incidente bloccante, genera lo stesso evento e porta lo stato del ciclo di vita dell'agente su `paused`.
-- Il blocco pre-invio esiste, ma viene consultato solo dal reaper delle esecuzioni orfane e dal riconciliatore dei ticket in stallo quando pianificano il recupero — un invio normale non lo raggiunge mai e nulla nel percorso di invio controlla lo stato `paused`. L'unico segnale visibile è il badge del ciclo di vita nell'organigramma.
+- **Compatta una conversazione lunga.** Digita `/compact` per riunire la cronologia più vecchia in un riepilogo. Vedi [Cronologia della conversazione](/it-IT/manuale/concetti/cronologia-conversazioni/).
+- **Scegli il livello di sforzo.** Lo **Sforzo di ragionamento** di un agente (**Impostazioni → Spazio di lavoro → Agenti**) offre i livelli che il suo modello pubblica.
+- **Scegli il modello per agente.** Un agente di smistamento può girare su un modello economico mentre un agente di architettura gira su uno costoso.
+- **Cerca esecuzioni con conteggi di token fuori scala.** Apri la trascrizione di qualsiasi cosa insolita nell'elenco delle esecuzioni in **Panoramica**. Le cause più comuni sono un prompt di sistema o una persona lunghi, una conversazione che avrebbe dovuto essere compattata e un'attività che avrebbe dovuto essere suddivisa in più attività.
 
 ## Guide correlate
 
+- [Leggi Osservabilità](/it-IT/manuale/guide/osservabilita/)
 - [Crea e configura un agente](/it-IT/manuale/guide/crea-agente/)
 - [Gestisci adapter e modelli](/it-IT/manuale/guide/adapter/)
 - [Diagnostica un agente](/it-IT/manuale/guide/diagnostica-agente/)

@@ -1,258 +1,107 @@
 ---
 title: เหตุการณ์โดเมน
-description: แค็ตตาล็อกฉบับสมบูรณ์ของเหตุการณ์โดเมนทั้ง 54 รายการ เพย์โหลดของแต่ละรายการ และผู้สมัครรับฝั่งเซิร์ฟเวอร์ที่บริโภคเหตุการณ์เหล่านี้
+description: เหตุการณ์โดเมนทุกรายการ ซึ่งบางรายการเริ่มไปป์ไลน์ได้ และตัวแปรที่แต่ละทริกเกอร์ส่งให้การรัน
 slug: th-TH/คู่มือ/อ้างอิง/เหตุการณ์โดเมน
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## บัสเหตุการณ์
+สิ่งที่เกิดขึ้นใน Control Center (pull request ถูกรวม ตั๋วถูกมอบหมาย สภาพแวดล้อมพร้อมใช้งาน) จะถูกเผยแพร่เป็นเหตุการณ์โดเมน มียี่สิบสี่รายการที่เริ่มไปป์ไลน์ผ่านทริกเกอร์เหตุการณ์ได้ ไม่มีรายการอื่นที่ทำได้ การรันอ่านข้อมูลของเหตุการณ์เป็นตัวแปร `{{key}}` ในพรอมป์ต์ สคริปต์ และเงื่อนไข
 
-`DomainEventBus` เป็นบัสเผยแพร่/สมัครรับแบบกระจายสัญญาณภายในโปรเซส ผู้เผยแพร่เรียก `publish(event)` ส่วนผู้สมัครรับบริโภคสตรีม `on<T>()` ที่มีชนิดกำกับ ทุกเหตุการณ์อิมพลีเมนต์ `DomainEvent` และพก `occurredAt` มาด้วย
+ขณะที่การรันที่เหตุการณ์เป็นตัวเริ่มยังดำเนินอยู่ เหตุการณ์เดิมที่มาอีกครั้งจะไม่เริ่มการรันที่สองของไปป์ไลน์นั้น **สเปซถูกลบ**, **สเปซถูกเก็บถาวร** และ **โพรเซสของสภาพแวดล้อมจบการทำงาน** ไม่มีอะไรให้จับคู่ ดังนั้นทุกการส่งมอบจะเริ่มการรัน
 
-**บัสทำงานอยู่ภายใน `cc_server`** ผู้เผยแพร่ทุกตัวและผู้สมัครรับที่มีชีวิตทุกตัวอยู่ที่นั่น ไม่มีไคลเอนต์ใดเห็นบัสนี้ — เซิร์ฟเวอร์ส่งต่อชุดย่อยที่คัดสรรมาแล้วเป็นเฟรม JSON-RPC `notifications/*` โดยกรองต่อผู้สมัครรับแต่ละรายตามสมาชิกภาพเวิร์กสเปซ
+## ทริกเกอร์เหตุการณ์
 
-| ตัวชี้วัด                                                     | จำนวน                                       |
-| ----------------------------------------------------------- | --------------------------------------------- |
-| คลาสเหตุการณ์ที่เป็นรูปธรรม                                      | 54                                          |
-| ไฟล์ต้นทาง (`packages/cc_domain/lib/core/domain/events/`) | 14 (บวก `domain_event_bus.dart`)           |
-| ฐานนามธรรมที่ไม่เคยถูกเผยแพร่โดยตรง            | 1 (`TaskLifecycleEvent` ซึ่งเป็นลำดับชั้นแบบ sealed) |
+ป้ายที่ตัวเลือกแสดงคือสิ่งที่ไลบรารีโหนดของตัวแก้ไขแสดง ส่วนประเภทเหตุการณ์คือสิ่งที่ถูกจัดเก็บบนทริกเกอร์
 
-ทุกเหตุการณ์ในแค็ตตาล็อกด้านล่างอยู่ในไดเรกทอรีเดียวนั้น ไม่มีเหตุการณ์โดเมนที่ถูกประกาศไว้ที่อื่น
+### Pull request
 
-## เหตุการณ์เวิร์กสเปซ เอเจนต์ และรีโป
+| ป้ายตัวเลือก | ประเภทเหตุการณ์ | เริ่มทำงานเมื่อ | ตัวแปร | ตัวฟังในตัว |
+| --- | --- | --- | --- | --- |
+| PR ภายนอกถูกเปิด | `ExternalPrDetected` | pull request ถูกเปิดบนโฮสต์โค้ด ไม่ใช่จาก Control Center | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| PR ถูกเผยแพร่ | `PullRequestPublished` | pull request ที่เปิดจาก Control Center หรือโดยเอเจนต์ | `pr_id`, `repo_owner`, `repo_name` | |
+| สถานะ PR เปลี่ยน | `PullRequestStatusChanged` | pull request ถูกรวม ปิด เปิด เปิดใหม่ หรืออนุมัติ | `status`; `pr_id`, `repo_full_name`, `pr_number` เมื่อทราบ | `release_notes` (กรองเฉพาะ `merged`) |
+| PR ถูกรวม | `PrMerged` | pull request ถูกรวม ไม่ใช่ถูกปิดหรือเปิดใหม่ | `pr_id`, `agent_id` | |
+| head ของ PR เปลี่ยน | `PrHeadChanged` | มีคอมมิตใหม่ถูก push ไปยัง pull request ที่เปิดอยู่ | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| รีวิวกลายเป็นเก่า | `ReviewBecameStale` | คอมมิตใหม่ย้าย pull request ให้เลยคอมมิตที่รีวิว AI ที่เสร็จแล้วอ่านอยู่ | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
 
-| เหตุการณ์               | เพย์โหลด                                                | เกิดเมื่อ                                              |
-| ------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| `WorkspaceCreated`  | `workspaceId`                                          | เวิร์กสเปซถูกสร้าง                                    |
-| `AgentRunCompleted` | `agentId`, `runId?`, `workspaceId?`, `conversationId?` | สตรีมของโปรเซสของเอเจนต์สิ้นสุดลง ก่อนที่สถานะสุดท้ายจะถูกเขียน เก็บไว้สำหรับสะพานการสนทนาของ PR และการวิเคราะห์เท่านั้น |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | สถานะสุดท้ายของการรันถูกเขียนแล้ว เผยแพร่เพียงหนึ่งครั้งต่อการรัน `endReason` คือ `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` หรือ `serverStopped` การรันของเอเจนต์ย่อยจะไม่เผยแพร่อะไรเลย |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | เป้าหมายสิ้นสุด หรือเริ่มรอการรีวิวของบุคคล |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | ตารางเวลาหรือการเฝ้าดูสิ้นสุด (ทำงานครั้งเดียวตามที่ตั้งไว้แล้ว หมดอายุ ใช้จำนวนการรันหรือค่าใช้จ่ายครบแล้ว ถูกยกเลิก เป้าหมายของมันสิ้นสุด หรือบุคคลของมันออกไป) |
-| `AgentAwaitingInput` | `workspaceId`, `kind`, `summary`, `spaceId?`, `conversationId?`, `agentId?`, `agentName?` | เอเจนต์เริ่มรอมนุษย์: การอนุมัติ คำถาม `ask_user` หรือการรันที่ถูกพักไว้เพราะข้อมูลรับรอง (`kind` คือ `approval`, `question` หรือ `credential`) |
-| `RepoAdded`         | `repoId`, `path`, `workspaceId`                        | รีโปถูกขึ้นทะเบียน; ทริกเกอร์การทำดัชนีโค้ดเบื้องหลัง |
-| `SkillUpdated`      | `workspaceId`, `slug`, `origin`, `computedHash`, `scanVerdict?` | สกิลถูกติดตั้งหรืออัปเดต พร้อมพกคำตัดสินจากการสแกนห่วงโซ่อุปทานของมันมา |
+**สถานะ PR เปลี่ยน** เป็นทริกเกอร์เหตุการณ์เพียงตัวเดียวที่มีตัวกรองในตัวแก้ไข: เลือกหนึ่งสถานะขึ้นไปภายใต้ **เฉพาะเมื่อสถานะคือ**
 
-## เหตุการณ์ PR และการรีวิว
+### ตั๋ว
 
-บล็อกแรกคือวงจรชีวิตของ PR เอง บล็อกที่สองคือ**การเฝ้าดู PR ที่คุณเป็นผู้เขียน**: สัญญาณเกี่ยวกับ PR ที่*คุณ*เปิดไว้ โดยแต่ละตัวพก `forUserId` เพื่อให้การตรวจสอบส่งถึงผู้ที่เกี่ยวข้องแทนที่จะกระจายสัญญาณ
+| ป้ายตัวเลือก | ประเภทเหตุการณ์ | เริ่มทำงานเมื่อ | ตัวแปร | ตัวฟังในตัว |
+| --- | --- | --- | --- | --- |
+| ตั๋วถูกสร้าง | `TicketCreated` | มีการสร้างตั๋วในเวิร์กสเปซนี้ | `ticket_id` | |
+| ตั๋วเปลี่ยนสถานะ | `TicketStatusChanged` | ตั๋วเลื่อนระหว่างสถานะ | `ticket_id`, `from`, `to` | |
+| ตั๋วถูกมอบหมาย | `TicketAssigned` | ตั๋วถูกมอบหมายให้บุคคล เอเจนต์ หรือทีม | `ticket_id`, `ticket_title`; `ticket_body`, `ticket_url` เมื่อมีการตั้งค่า | `ticket_to_pr` |
+| ตั๋วเสร็จสมบูรณ์ | `TicketCompleted` | ตั๋วเสร็จสำเร็จ | `ticket_id` | |
+| ทิคเก็ตล้มเหลว | `TicketFailed` | การรันเอเจนต์ล้มเหลวและทิคเก็ตถูกทำเครื่องหมายว่าล้มเหลว | `ticket_id`, `error_message` | |
+| ทิคเก็ตถูกยกเลิก | `TicketCancelled` | ทิคเก็ตถูกยกเลิกและจะไม่ดำเนินการต่อ | `ticket_id` | |
 
-| เหตุการณ์                      | เพย์โหลด                                                                  | เกิดเมื่อ                                                                                                                          |
-| -------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `PullRequestPublished`     | `prId`, `workspaceId`, `repoOwner`, `repoName`                           | เอเจนต์เปิด PR                                                                                                                    |
-| `PullRequestStatusChanged` | `status`, `workspaceId`, `prId?`, `repoFullName?`, `prNumber?`           | PR ถูกรวม/ปิด/เปิด/เปิดใหม่/อนุมัติ                                                                                           |
-| `PrMerged`                 | `prId`, `workspaceId`, `agentId`                                         | PR ถูกรวม — สัญญาณแคบ ๆ เฉพาะการรวมที่เก็บไว้สำหรับการวิเคราะห์/การแจ้งเตือน                                                          |
-| `PrReviewRequested`        | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | GitHub ขอให้ผู้ใช้ของเซิร์ฟเวอร์รีวิว (การตรวจสอบการแจ้งเตือน, `review_requested`)                                                   |
-| `PrMentioned`              | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | ผู้ใช้ของเซิร์ฟเวอร์ถูกกล่าวถึงบน PR (การตรวจสอบการแจ้งเตือน, `mention`)                                                                    |
-| `ExternalPrMerged`         | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `mergedByLogin?` | PR ที่ติดตามจากภายนอก (ไม่ใช่ของเอเจนต์) ถูกรวม ตรวจพบโดยการตรวจสอบการแจ้งเตือนของ GitHub; แมปไปยังหมวดหมู่การแจ้งเตือน `prMerged` |
-| `ExternalPrDetected`       | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `author`, `workspaceId?` | พบ PR ที่ไม่ใช่ของเอเจนต์ผ่านการตรวจสอบเป็นระยะ — ใช้กับไปป์ไลน์เท่านั้น (ขับ `external_pr_welcome`) ไม่สร้างการแจ้งเตือน                               |
-| `PrHeadChanged`            | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `previousHeadSha`, `headSha`, `workspaceId` | head SHA ของ PR เคลื่อนไป — ผู้เขียนพุช                                                       |
-| `ReviewBecameStale`        | `workspaceId`, `spaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `reviewedHeadSha`, `headSha` | รีวิวด้วย AI ที่เสร็จสิ้นแล้วไม่ตรงกับ PR ที่มันรีวิวอีกต่อไป เกิดเฉพาะเมื่อมีรีวิวอยู่สำหรับคอมมิตที่ถูกแทนที่ จึงยังคงเป็นสัญญาณแทนที่จะเป็นการ ping ทุกครั้งที่พุช |
+### สเปซและข้อความ
 
-### การเฝ้าดู PR ที่คุณเป็นผู้เขียน
+| ป้ายตัวเลือก | ประเภทเหตุการณ์ | เริ่มทำงานเมื่อ | ตัวแปร | ตัวฟังในตัว |
+| --- | --- | --- | --- | --- |
+| ได้รับข้อความ | `MessageReceived` | มีข้อความใหม่เข้ามาในสเปซ | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| ลบสเปซ | `SpaceDeleted` | สเปซถูกลบ | `space_id` | `pr_merged_cleanup` |
+| เก็บสเปซเข้าคลัง | `SpaceArchived` | สเปซถูกเก็บเข้าคลัง | `space_id` | |
+| การเตรียมสเปซเปลี่ยนแปลง | `SpaceProvisioningChanged` | การตั้งค่า worktree ของสเปซเริ่ม เสร็จ หรือล้มเหลว | `space_id`, `status` | |
 
-ทั้งหกตัวพก `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle` และ `forUserId` แบบไม่บังคับ
+### สภาพแวดล้อม
 
-| เหตุการณ์                     | เพย์โหลดเพิ่มเติม                                                                  | เกิดเมื่อ                                                                    |
-| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `PrMergeReadinessChanged` | `ready`, `reason`                                                                    | PR ที่คุณเป็นผู้เขียนกลายเป็นรวมได้ หรือเลิกเป็นเช่นนั้น                          |
-| `PrReviewDecisionChanged` | `decision`, `reviewersRemaining`, `approverLogin?`                                   | ผู้รีวิวอนุมัติ ขอให้แก้ไข หรือการอนุมัติถูกเพิกถอน          |
-| `PrChecksStatusChanged`   | `failing`, `failingCheckName?`, `failingCheckUrl?`                                   | CI ล้มเหลว หรือกลับมาผ่าน                                                     |
-| `PrCommentMentioned`      | `commentId`, `authorLogin`, `bodyPreview`, `isReviewComment`, `threadId?`, `path?`, `line?` | มีคนกล่าวถึงคุณในคอมเมนต์ของ PR หรือคอมเมนต์รีวิว          |
-| `PrThreadReplied`         | `commentId`, `authorLogin`, `bodyPreview`, `threadId?`, `path?`, `line?`             | มีคนตอบกลับในเธรดรีวิวที่คุณอยู่                                 |
-| `PrThreadResolved`        | `threadId`, `commentId?`, `path?`, `line?`                                           | มีคนปิดเธรดรีวิวที่คุณอยู่                                   |
+| ป้ายตัวเลือก | ประเภทเหตุการณ์ | เริ่มทำงานเมื่อ | ตัวแปร | ตัวฟังในตัว |
+| --- | --- | --- | --- | --- |
+| สถานะสภาพแวดล้อมเปลี่ยน | `EnvironmentStatusChanged` | สภาพแวดล้อมของสเปซเปลี่ยนไปเป็นสถานะใหม่ | `space_id`, `environment_id`, `status` | |
+| สภาพแวดล้อมพร้อมใช้งาน | `EnvironmentReady` | สภาพแวดล้อมของสเปซเริ่มทำงานแล้วและใช้งานได้ | `space_id`, `environment_id`; `url` เมื่อมีที่อยู่ | |
+| สภาพแวดล้อมถูกทำลาย | `EnvironmentDestroyed` | สภาพแวดล้อมของสเปซถูกรื้อถอน | `space_id`, `environment_id` | |
+| กระบวนการของสภาพแวดล้อมออก | `EnvironmentProcessExited` | กระบวนการที่สภาพแวดล้อมรันออกจากการทำงาน | `space_id`, `environment_id`, `component_id`, `exit_code` | |
 
-### การเฝ้าดู pull request
+### เวิร์กสเปซ
 
-เผยแพร่โดยตัวสำรวจ pull request ที่เปิดอยู่สำหรับทุก pull request ที่มันสำรวจ ไม่ว่าใครจะเป็นผู้เขียน สำหรับการเฝ้าดู `on:pr_*` ของเอเจนต์ ทั้งสามรายการมี `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `headRef` และ `authorLogin`
+| ป้ายตัวเลือก | ประเภทเหตุการณ์ | เริ่มทำงานเมื่อ | ตัวแปร | ตัวฟังในตัว |
+| --- | --- | --- | --- | --- |
+| เพิ่มรีโพสิทอรี | `RepoAdded` | รีโพสิทอรีถูกเชื่อมกับเวิร์กสเปซนี้ | `repo_id`, `repo_local_path`, `repo_name` (ชื่อโฟลเดอร์ของ checkout), `analyze_architecture` (เป็นจริงเสมอ) | `index_code` |
+| สกิลถูกอัปเดต | `SkillUpdated` | สกิลถูกติดตั้งหรืออัปเดต | `slug`, `origin`, `computed_hash`; `scan_verdict` เมื่อมีการสแกน | `skill_analysis` |
+| เกินเกณฑ์งบประมาณ | `BudgetThresholdCrossed` | การใช้จ่ายของเวิร์กสเปซหรือเอเจนต์เกินเกณฑ์ที่กำหนด | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| หยุดการบันทึกการประชุม | `MeetingRecordingStopped` | การบันทึกการประชุมเสร็จสิ้น | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
 
-| เหตุการณ์ | เพย์โหลดเพิ่มเติม | เกิดเมื่อ |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | ทุกการตรวจสอบของ head ของ pull request เสร็จสิ้น |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | pull request ได้รับการรีวิวหรือความคิดเห็นใหม่ |
-| `PrWatchClosed` | `merged` | pull request ถูกรวมหรือปิด |
+## การเริ่มอื่นๆ
 
-## เหตุการณ์การรับส่งข้อความ
+| เริ่ม | ตัวแปร |
+| --- | --- |
+| รันด้วยตนเอง | อินพุตที่ไปป์ไลน์ประกาศไว้ ภายใต้คีย์ของแต่ละอินพุต อินพุต **รีโพสิทอรี** กำหนด `repo_id`, `repo_local_path` และ `repo_full_name` รวมถึง `repo_owner` และ `repo_name` เมื่อรีโพสิทอรีมี remote ของ forge |
+| กำหนดเวลา | `trigger_id`, `planned_at` (เวลาที่ควรรันตามกำหนด ในรูปแบบ ISO 8601) |
+| Webhook | `trigger_id`, `raw_body`; `payload` (เนื้อหาที่ถอดรหัสแล้ว เมื่อเป็นออบเจ็กต์ JSON) และ `eventAction` (เมื่อผู้ส่งระบุไว้) |
 
-| เหตุการณ์                      | เพย์โหลด                                                                                                                    | เกิดเมื่อ                                                                                                                                                                                  |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageReceived`          | `spaceId`, `messageId`, `senderName`, `contentPreview`, `isAgentMessage`, `workspaceId?`, `mentions`, `requestedByUserId?`, `senderUserId?` | มีข้อความใหม่เข้ามา                                                                                                                                                          |
-| `SpaceCreated`             | `spaceId`, `workspaceId`                                                                                                   | สเปซถูกสร้าง                                                                                                                                                                            |
-| `SpaceDeleted`             | `spaceId`, `workspaceId`                                                                                                   | สเปซถูกลบ                                                                                                                                                                            |
-| `SpaceProvisioningChanged` | `workspaceId`, `spaceId`, `status`, `step?`                                                                                | เวิร์กสเปซของสเปซเข้าสู่การจัดเตรียม ไปถึงขั้นตอนหนึ่ง (โคลนรีโป, เช็กเอาต์ PR, ตั้งค่าเอเจนต์) หรือพลิกเป็นพร้อม/ล้มเหลว — สะพานแชทเล่าเรื่องนี้บนการ์ดงานของมัน |
+## ตัวแปรที่ทุกการรันมี
 
-## เหตุการณ์ตั๋วงาน
+| ตัวแปร | คำอธิบาย |
+| --- | --- |
+| `workspace_id` | เวิร์กสเปซที่ไปป์ไลน์รันอยู่ |
+| `pipeline_run_id` | การรันนี้ |
+| `step_id` | ขั้นตอนที่อ่านค่านี้ |
+| `requested_by_user_id` | สมาชิกที่เริ่มการรัน จะไม่มีค่าเมื่อเหตุการณ์ ตารางเวลา หรือ webhook เป็นผู้เริ่มการรัน |
 
-| เหตุการณ์                  | เพย์โหลด                                                                                                                      | เกิดเมื่อ                              |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `TicketCreated`        | `ticketId`, `workspaceId`                                                                                                    | ตั๋วงานถูกสร้าง                       |
-| `TicketAssigned`       | `ticketId`, `ticketTitle`, `ticketBody?`, `ticketUrl?`, `assignedAgentId?`, `assigneeType`, `assignedTeamId?`, `workspaceId` | ตั๋วงานถูกมอบหมายให้ Principal หรือทีม   |
-| `TicketCompleted`      | `ticketId`                                                                                                                   | งานจบลง (สิ้นสุด)                |
-| `TicketFailed`         | `ticketId`, `errorMessage`                                                                                                   | เอเจนต์ล้มเหลว (สิ้นสุด)                  |
-| `TicketCancelled`      | `ticketId`                                                                                                                   | ตั๋วงานถูกยกเลิก (สิ้นสุด)             |
-| `TicketStatusChanged`  | `ticketId`, `workspaceId`, `from`, `to`                                                                                      | มีการเปลี่ยนสถานะใด ๆ                       |
-| `TicketReassigned`     | `ticketId`, `workspaceId`, `fromAgentId?`, `toAgentId?`                                                                      | ตั๋วงานถูกมอบหมายใหม่                       |
-| `TicketDetailsUpdated` | `ticketId`, `workspaceId`                                                                                                    | ชื่อ คำอธิบาย หรือลำดับความสำคัญเปลี่ยน |
+ทุกขั้นตอนยังเขียนผลลัพธ์ภายใต้ **คีย์เอาต์พุต** ของตนเองด้วย ซึ่งขั้นตอนถัดไปอ่านได้ในลักษณะเดียวกัน รายการ **แทรกตัวแปร** ในตัวแก้ไขจะแสดงสิ่งที่ขั้นตอนอ่านได้ ณ จุดนั้นของกราฟ
 
-## เหตุการณ์วงจรชีวิตของงาน
+## เหตุการณ์อื่นๆ
 
-สตรีมวงจรชีวิตของงานแบบรวม — การรันเอเจนต์ที่ถูกสั่งงานหนึ่งครั้ง มีคีย์เป็น id ของบันทึกการรัน ทุกเหตุการณ์พก `taskId`, `seq` ที่เพิ่มขึ้นแบบโมโนโทนิกต่องาน, `workspaceId?`, `agentId?` และ `phase`; แถวด้านล่างแสดงเฉพาะฟิลด์เพิ่มเติมเท่านั้น
+เหตุการณ์เหล่านี้แจ้งเตือนผู้คน ปลุกเอเจนต์ หรืออัปเดตแอป แต่ไม่สามารถเริ่มไปป์ไลน์ได้
 
-| เหตุการณ์                       | เพย์โหลด                       | เกิดเมื่อ                                                                                       |
-| --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `TaskDispatched`            | —                             | งานถูกส่งต่อให้แบ็กเอนด์เพื่อดำเนินการ                                                           |
-| `TaskRunning`               | —                             | งานเริ่มสร้างเอาต์พุต                                                                    |
-| `TaskWaitingLocalDirectory` | `lockedPath`, `holderTaskId?` | งานถูกพักไว้ — งานอื่นถือล็อกพาธบนดิสก์ที่มันต้องการอยู่                                   |
-| `TaskProgress`              | `note?`                       | จุดตรวจความคืบหน้ากลางการรัน                                                                      |
-| `TaskMessage`               | `messageType`, `content`      | ข้อความที่สตรีม (text/thinking/tool_use/tool_result/error); รายงานภายใต้เฟส `progress` |
-| `TaskCompleted`             | `summary?`                    | งานจบลงอย่างสำเร็จ                                                                       |
-| `TaskFailed`                | `errorMessage`                | งานจบลงด้วยข้อผิดพลาด                                                                      |
-| `TaskCancelled`             | —                             | งานถูกยกเลิกก่อนเสร็จสิ้น                                                                 |
-
-enum `TaskPhase` มีสมาชิก `queued` ด้วย แต่ไม่มีสิ่งใดเผยแพร่เหตุการณ์ queued — ไม่มีคลาส `TaskQueued` เฟรมแรกที่สังเกตได้ของงานคือ `TaskDispatched`
-
-## เหตุการณ์ไปป์ไลน์
-
-| เหตุการณ์                  | เพย์โหลด                                       | เกิดเมื่อ                                                                  |
-| ---------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
-| `PipelineRunCompleted` | `workspaceId`, `pipelineRunId`, `templateId`  | การรันจบลง                                                                |
-| `PipelineRunCancelled` | `workspaceId`, `pipelineRunId`, `templateId`  | การรันถูกยกเลิก (โดยผู้ใช้หรือโดยระบบ) — เป็นการหยุดโดยเจตนา ไม่ใช่ข้อผิดพลาด |
-| `PipelineRunFailed`    | `workspaceId`, `pipelineRunId`, `templateId`, `errorMessage` | การรันล้มเหลว                                                    |
-
-เผยแพร่เฉพาะการเปลี่ยนสถานะสิ้นสุดเท่านั้น ไม่มี `PipelineRunStarted` และไม่มีเหตุการณ์ต่อขั้นตอน: ความคืบหน้าของขั้นตอนไปถึงไคลเอนต์ผ่านแถวของตัวการรันเองและสตรีมวงจรชีวิตของงานของเอเจนต์ที่มันสั่งงานไป ไม่ใช่ผ่านบัส
-
-## เหตุการณ์การสังเกตการณ์
-
-| เหตุการณ์                    | เพย์โหลด                                                                                                  | เกิดเมื่อ                |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `ActivityLogged`         | `id`, `actorType`, `actorId?`, `action`, `entityType`, `entityId?`, `details?`, `workspaceId?`, `runId?` | สร้างรายการร่องรอยการตรวจสอบ |
-| `BudgetThresholdCrossed` | `scopeType`, `scopeId`, `spentMicros`, `budgetMicros`, `isHardStop`                                        | การใช้จ่ายเกินเกณฑ์   |
-
-## เหตุการณ์ตัวตนและสมาชิกภาพ
-
-| เหตุการณ์                        | เพย์โหลด                         | เกิดเมื่อ                                                                                                |
-| ---------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `WorkspaceMemberAdded`       | `workspaceId`, `userId`, `role` | ผู้ใช้เข้าร่วมเวิร์กสเปซ (การแลกคำเชิญหรือการเพิ่มโดยแอดมิน)                                                 |
-| `WorkspaceMemberRemoved`     | `workspaceId`, `userId`         | สมาชิกถูกลบ — เซสชันที่มีชีวิตของผู้ใช้รายนั้นที่ผูกกับเวิร์กสเปซต้องตรวจสอบการเข้าถึงใหม่ทันที |
-| `WorkspaceMemberRoleChanged` | `workspaceId`, `userId`, `role` | บทบาทของสมาชิกเปลี่ยน                                                                                   |
-
-สมาชิกภาพคือพื้นผิวตัวตนทั้งหมดบนบัส การสร้างผู้ใช้และการเพิกถอนอุปกรณ์เกิดขึ้นจริง แต่ไม่ได้ถูกเผยแพร่เป็นเหตุการณ์โดเมน — การเพิกถอนถูกบังคับใช้กับเซสชันที่มีชีวิตโดยตรง แทนที่จะถูกส่งผ่านบัส
-
-## เหตุการณ์ปฏิทินและการประชุม
-
-| เหตุการณ์                     | เพย์โหลด                                                                                | เกิดเมื่อ                                                                                                  |
-| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `CalendarAuthExpired`     | `workspaceId`, `accountEmail`                                                          | โทเค็นรีเฟรช OAuth ของบัญชีที่เชื่อมต่อใช้ไม่ได้อย่างถาวร (เผยแพร่ครั้งเดียวต่อการตัดการเชื่อมต่อหนึ่งครั้ง) |
-| `MeetingStartingSoon`     | `workspaceId`, `eventId`, `title`, `startTime`, `meetingUrl?`                          | เหตุการณ์ในปฏิทินกำลังจะเริ่มภายในช่วงเวลาล่วงหน้าที่ตั้งค่าไว้                                              |
-| `MeetingRecordingStopped` | `workspaceId`, `meetingId`, `title`, `userNotes`, `transcript`, `summaryInstructions?` | การบันทึกการประชุมสิ้นสุดลงและทริกเกอร์ไปป์ไลน์ `meeting_summary` ที่มีมาในตัว                           |
-
-## เหตุการณ์ริก
-
-| เหตุการณ์               | เพย์โหลด                                       | เกิดเมื่อ                                                                                                                       |
-| ------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `RigClosedEvent`    | `workspaceId`, `rigId`, `reason`              | ริกหายไป พร้อมเหตุผลการปิดของมัน ผู้บริโภคจะดำเนินการเฉพาะกับ `backendFailure` เท่านั้น — เหตุผลอื่นทุกอย่างเกิดจากการร้องขอหรือมาพร้อมกับ `RigReaped` |
-| `RigControlChanged` | `workspaceId`, `rigId`, `controller?`         | มนุษย์เข้าควบคุมริกแบบเบ็ดเสร็จหรือคืนมันกลับ (`controller` เป็น null เมื่อปล่อย — เหตุการณ์ไม่บันทึกว่าใครเป็นคนปล่อย)  |
-| `RigReaped`         | `workspaceId`, `rigId`, `reason`, `agentId?`  | ระบบเรียกคืนเครื่อง: การว่าง, TTL หรือการยึดคืนเพราะความดันหน่วยความจำ (รายงานเป็น `idleTimeout`) พร้อมเอเจนต์ที่เป็นตัวขับ       |
-
-การ**เปิด**ริกไม่ใช่เหตุการณ์ การบูตเสร็จสมบูรณ์และแถวของริกพลิกเป็นพร้อม ไม่มีอะไรถูกเผยแพร่ จึงไม่มี `RigOpened` ให้สมัครรับ
-
-## โดเมนย่อยที่ไม่มีเหตุการณ์เลย
-
-ระบบย่อยหลายระบบที่ดูเหมือนขับเคลื่อนด้วยเหตุการณ์จากภายนอกนั้นไม่ใช่ การที่ไม่มีเหตุการณ์ถูกระบุไว้ที่นี่เพราะการไม่มีอยู่เป็นการตัดสินใจเชิงออกแบบที่ควรรู้ก่อนคุณออกไปมองหาฮุก:
-
-| โดเมนย่อย           | สถานะเคลื่อนที่อย่างไรแทน                                                                                 |
-| ------------------- | --------------------------------------------------------------------------------------------------------- |
-| หน่วยความจำ              | `propose_fact` และตัวอื่น ๆ เขียนแล้วคืนค่า ส่วนการเรียกคืนอ่าน ไม่มีสิ่งใดเผยแพร่เมื่อเกิดข้อเท็จจริงหรือความขัดแย้ง |
-| การประสานงาน       | ข้อเสนอ การอนุมัติข้อเสนอ และการรันไปป์ไลน์ที่ถูกสร้างขึ้นเป็นแถวและการเรียก RPC                        |
-| เอกสารแผน      | `submit_plan` เขียนรีวิชัน การอนุมัติทำให้เกิดการประสานงานขึ้นจริง ทั้งสองอย่างไม่ถูกประกาศ           |
-| อาร์ติแฟกต์           | `publish_artifact` / `revise_artifact` เขียนรีวิชันโดยตรง                                          |
-| การอนุมัติ           | การยกระดับถูกจัดการภายในเซอร์วิสเวิร์กโฟลว์การอนุมัติ                                              |
-| การซิงค์ตั๋วงาน         | ตัวประสานงานของผู้ให้บริการสมัครรับเหตุการณ์ตั๋วงานด้านบน ส่วน webhook ขาเข้าถูกนำไปใช้โดยตรง     |
-| การรีเฟรชปฏิทิน    | การซิงค์อัปเซิร์ตเหตุการณ์แล้วไคลเอนต์อ่านใหม่ ไม่มีการกระจายสัญญาณการรีเฟรช                            |
-
-## ผู้สมัครรับ
-
-ผู้สมัครรับทุกตัวด้านล่างถูกสร้างขึ้นภายใน `runCcServer` (หรือเซอร์วิสที่มันสร้าง) ไม่มีผู้สมัครรับฝั่งไคลเอนต์
-
-| ผู้สมัครรับ                          | เหตุการณ์ที่บริโภค                                                                                   |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `WorkspaceSeeder`                   | `WorkspaceCreated`                                                                                   |
-| การ seed ชุดการประเมินเริ่มต้น (อินไลน์) | `WorkspaceCreated`                                                                                   |
-| การจัดเตรียมสเปซแชท (อินไลน์)    | `SpaceCreated`                                                                                       |
-| `PipelineTriggerDispatcher`         | ทุก `DomainEvent`; ทริกเกอร์ที่เปิดใช้แต่ละตัวกรองหาเฉพาะชนิดของตัวเอง                                   |
-| `SubPipelineResumeListener`         | `PipelineRunCompleted`, `PipelineRunFailed`                                                          |
-| `PipelineCostRollupListener`        | `AgentRunSettled`                                                                                    |
-| `BudgetEvaluationListener`          | `AgentRunSettled`                                                                                    |
-| `MeetingSummaryReconciler`          | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` (เฉพาะการรัน `meeting_summary`)    |
-| `PipelineStepResumeListener`        | `AgentRunSettled`                                                                                    |
-| `AgentRunTaskCompleter`             | `AgentRunSettled`                                                                                    |
-| `GoalSupervisor`                    | `AgentRunSettled` — ตัดสินขั้นตอนถัดไปของเป้าหมาย                                                    |
-| `CheckerDispatchListener`           | `AgentRunSettled` — ใส่ตัวตรวจเข้าคิวเป็นการปลุก และข้ามช่วงและการรีวิวของเป้าหมาย                   |
-| `TeamRoutingService`                | `AgentRunSettled`, `TicketAssigned`                                                                  |
-| `WakeQueueService` | `AgentRunSettled` — ส่งการปลุกที่รอให้การรันสิ้นสุด |
-| `WakeRuleService` | `AgentRunSettled` (ลูปที่กำหนดจังหวะเอง), `GoalSettled` (จบตารางเวลาของเป้าหมาย), `PrWatch*`, `EnvironmentProcessExited`, `EnvironmentReady`, การสิ้นสุดของตั๋วงานและการรันไปป์ไลน์ (การเฝ้าดู), `WorkspaceMemberRemoved` (จบตารางเวลาของบุคคลนั้น) |
-| `PeerAskService` | `AgentRunSettled` — ปิดคำถามที่เอเจนต์ถามกันและปลุกผู้ถาม |
-| `LimitParkService` | `AgentRunSettled` ที่มี `usageLimit` — รอการรีเซ็ตของผู้ให้บริการ |
-| `ImprovementReviewService` | `GoalSettled` (เป้าหมายที่ตรวจสอบแล้ว) และ `AgentRunSettled` — ใส่การรีวิวการปรับปรุงเข้าคิวและอ่านผลลัพธ์ |
-| ขั้นตอนเป้าหมายของไปป์ไลน์ (`goal.pursue`) | `GoalSettled`, `AgentRunSettled`, `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` — ทำขั้นตอนต่อ คิดต้นทุนให้การประสานงาน และติดตามการรันไปป์ไลน์ |
-| `OrchestrationRunListener`          | `PipelineRunCancelled`, `PipelineRunFailed`                                                          |
-| `MultiVendorTicketSyncCoordinator`  | `TicketCreated`, `TicketAssigned`, `TicketReassigned`, `TicketStatusChanged`, `TicketDetailsUpdated` |
-| `WorktreeGcListener`                | `TicketCompleted`, `TicketCancelled`, `SpaceDeleted`, `PrMerged`, `PullRequestStatusChanged`         |
-| `ChatBridgeService`                 | `MessageReceived`, `SpaceProvisioningChanged`                                                        |
-| `ActivityLogPersister`              | `ActivityLogged`                                                                                     |
-| `RigEventListener`                  | `RigControlChanged`, `RigReaped`, `RigClosedEvent` — แทรกข้อความแจ้งแบบภาษาธรรมดาเข้าไปในเลนชี้นำของเอเจนต์ที่เป็นตัวขับ |
-| `StaleReviewWatcher`                | `PrHeadChanged` — เผยแพร่ `ReviewBecameStale` เฉพาะเมื่อมีรีวิวที่เสร็จแล้วสำหรับคอมมิตที่ถูกแทนที่ |
-| `GitHubPrConversationBridge`        | `AgentRunCompleted` — การตอบกลับการสนทนาบน PR ขาออก                                               |
-| `NotificationFeedRecorder`          | เหตุการณ์ระดับการแจ้งเตือนทั้งยี่สิบสองรายการด้านล่าง                                                        |
-| `RemoteEventForwarder`              | ยี่สิบสองรายการนั้นบวก `TicketReassigned` และทุก `TaskLifecycleEvent` เหตุการณ์สมาชิกภาพทั้งสามรายการเพียงทำให้แคชสมาชิกภาพต่อเวิร์กสเปซของมันเป็นโมฆะเท่านั้น ไม่ได้ถูกส่งต่อเป็นเฟรม |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved` — ทิ้งการสมัครรับเวิร์กสเปซที่ผู้ใช้รายนั้นผูกไว้ ซ็อกเก็ตยังคงเปิดอยู่ |
-
-`TicketAssigned` เป็นสัญญาณการตรวจสอบและการแจ้งเตือน รวมทั้งเป็นทริกเกอร์ของไปป์ไลน์ การมอบหมายให้เอเจนต์บันทึกความเป็นเจ้าของและไม่เริ่มการรันใด ๆ — ไม่มีตัวดิสนพัตช์ตั๋วงาน การมอบหมายให้ทีม (เมื่อตั้ง `assignedTeamId`) คือข้อยกเว้น: `TeamRoutingService` สั่งงานหัวหน้าทีม
-
-ทอสต์ที่มีชีวิตมาจากเฟรมบนสายด้านล่าง
-
-## การแมปการแจ้งเตือน
-
-บนเซิร์ฟเวอร์ `NotificationFeedRecorder` และ `RemoteEventForwarder` เปลี่ยนเหตุการณ์เหล่านี้เป็นเฟรมบนสาย `notifications/*` (`notification_wire.dart`) บนไคลเอนต์ `RpcNotificationMapper` → `mapNotificationFrame` เปลี่ยนเฟรมเป็น `AppNotification`
-
-มี**สิบเจ็ด**หมวดหมู่การแจ้งเตือนพอดี เหตุการณ์หลายรายการแมปไปยังวิธีบนสายมากกว่าหนึ่งวิธี เพราะเฟรมพกความเปลี่ยนแปลง (ล้มเหลวเทียบกับกลับมาผ่าน) ขณะที่หมวดหมู่พกคำถาม ("CI กำลังทำอะไรอยู่?")
-
-| หมวดหมู่               | เหตุการณ์ต้นทาง              | วิธีบนสาย                                                            |
-| ---------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| `newMessage`           | `MessageReceived`         | `notifications/message_received` (กล่าวถึงคุณ)                         |
-| `agentRunCompleted`    | `MessageReceived`         | `notifications/message_received` (`is_agent_message`, ไม่ได้กล่าวถึงคุณ) |
-| `agentAwaitingInput`   | `AgentAwaitingInput`      | `notifications/agent_awaiting_input`                                   |
-| `ticketAssigned`       | `TicketAssigned`          | `notifications/ticket_assigned`                                        |
-| `ticketStatusChanged`  | `TicketStatusChanged`     | `notifications/ticket_status_changed`                                  |
-| `pullRequestPublished` | `PullRequestPublished`    | `notifications/pr_published`                                           |
-| `prMerged`             | `PrMerged`                | `notifications/pr_merged`                                              |
-| `prMerged`             | `ExternalPrMerged`        | `notifications/external_pr_merged`                                     |
-| `prMentioned`          | `PrMentioned`             | `notifications/pr_mentioned`                                           |
-| `prMentioned`          | `PrCommentMentioned`      | `notifications/pr_comment_mentioned`                                   |
-| `reviewRequested`      | `PrReviewRequested`       | `notifications/pr_review_requested`                                    |
-| `reviewStale`          | `ReviewBecameStale`       | `notifications/review_stale`                                           |
-| `prMergeReadiness`     | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked`                 |
-| `prReviewDecision`     | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus`       | `PrChecksStatusChanged`   | `notifications/pr_checks_failed` / `pr_checks_recovered`               |
-| `prThreadActivity`     | `PrThreadReplied`         | `notifications/pr_thread_replied`                                      |
-| `prThreadActivity`     | `PrThreadResolved`        | `notifications/pr_thread_resolved`                                     |
-| `meetingStartsSoon`    | `MeetingStartingSoon`     | `notifications/meeting_starting_soon`                                  |
-| `calendarAuthExpired`  | `CalendarAuthExpired`     | `notifications/calendar_auth_expired`                                  |
-| `rigStatusChanged`     | `RigControlChanged`       | `notifications/rig_control_changed`                                    |
-| `rigStatusChanged`     | `RigReaped`               | `notifications/rig_reaped`                                             |
-| `rigStatusChanged`     | `RigClosedEvent`          | `notifications/rig_closed`                                             |
-
-เฟรมการเข้าควบคุมริกไม่ได้ถูกส่งกลับไปยังผู้ที่เข้ายึดการควบคุม การปล่อยไม่ถูกกรอง (เหตุการณ์ไม่บันทึกว่าใครปล่อย) และเฉพาะการปิดด้วย `backendFailure` เท่านั้นที่สร้างเฟรม `rig_closed` — เหตุผลอื่น ๆ นั้นเกิดจากการร้องขอหรือถูกครอบคลุมอยู่แล้วด้วยเฟรมการยึดคืน
-
-`AgentAwaitingInput` เผยแพร่โดย `AgentAwaitingInputPublisher` ซึ่งเฝ้าดูรายการใหม่ในรีจิสทรีการอนุมัติและรีจิสทรีการบล็อกจากข้อมูลรับรอง และได้รับแจ้งเรื่องคำถาม `ask_user` แต่ละข้อจาก `AgentQuestionService` การรอหนึ่งครั้งคือเหตุการณ์หนึ่งรายการ และไม่มีการเผยแพร่สิ่งใดเมื่อการรอสิ้นสุดลง
-
-หมวดหมู่ PR ที่คุณเป็นผู้เขียนทั้งห้าหมวดพก `forUserId` จึงไปถึงผู้เขียนแทนที่จะไปถึงทุกคนในเวิร์กสเปซ
-
-ห้าเฟรมสำหรับงานที่ใช้เวลานาน แต่ละเฟรมส่งถึงบุคคลที่เกี่ยวข้อง (`for_user_id`): `notifications/goal_settled` (จาก `GoalSettled`), `notifications/wake_rule_ended` (จาก `WakeRuleEnded`), `notifications/improvement_proposed`, `notifications/pipeline_run_held` (การรันไปป์ไลน์ที่ถูกพักไว้ที่เพดานค่าใช้จ่ายของการประสานงาน) และ `notifications/waiting_digest` (วันละครั้ง สิ่งที่รอบุคคล) แต่ละเฟรมมี `notification_kind`: `notify` แมปไปยัง `agentRunCompleted` ส่วน `question` และ `review` แมปไปยัง `agentAwaitingInput` เฟรมที่แจ้งเตือนทุกเฟรมตอนนี้มี `notification_kind` และเฟรมที่มี `quiet: true` (ตารางเวลาที่สิ้นสุด เป้าหมายที่สิ้นสุด) จะไปยังศูนย์การแจ้งเตือนโดยไม่มีทอสต์ เสียง หรือการพุชแบบดัง
-
-`RemoteEventForwarder` ส่งต่อ `TicketReassigned` เพิ่มเติมเป็น `notifications/ticket_reassigned` และทุก `TaskLifecycleEvent` เป็น `notifications/task_<phase>` ทั้งสองอย่างไม่แมปไปยังหมวดหมู่การแจ้งเตือน — มันขับ UI แบบสด ไม่ใช่ศูนย์การแจ้งเตือน เหตุการณ์สมาชิกภาพไม่ถูกส่งต่อเป็นเฟรม: มันทำให้แคชของตัวส่งต่อเป็นโมฆะ และโฮสต์เซสชันจะทิ้งการสมัครรับเวิร์กสเปซของสมาชิกที่ถูกลบ
+| พื้นที่ | เหตุการณ์ |
+| --- | --- |
+| การรันเอเจนต์ | `AgentRunSettled` (สถานะสุดท้ายของการรันถูกเขียนลงระบบ หนึ่งครั้งต่อการรัน พร้อมเหตุผลการสิ้นสุด: `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` หรือ `serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked` และเหตุการณ์วงจรชีวิตของงาน (`TaskDispatched`, `TaskRunning`, `TaskWaitingLocalDirectory`, `TaskProgress`, `TaskMessage`, `TaskCompleted`, `TaskFailed`, `TaskCancelled`) |
+| เป้าหมายและตารางเวลา | `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest` |
+| พูลรีเควสต์ | `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`; สำหรับพูลรีเควสต์ที่คุณเป็นผู้สร้าง `PrMergeReadinessChanged`, `PrReviewDecisionChanged`, `PrChecksStatusChanged`, `PrCommentMentioned`, `PrThreadReplied`, `PrThreadResolved`; สำหรับการติดตามพูลรีเควสต์ของเอเจนต์ `PrWatchChecksSettled`, `PrWatchReviewActivity`, `PrWatchClosed` |
+| ไปป์ไลน์ | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled`, `PipelineRunHeld` (ถูกพักไว้เมื่อถึงวงเงินค่าใช้จ่ายสูงสุดของการจัดลำดับ), `PipelineNotificationRequested` (ขั้นตอน **ส่งการแจ้งเตือน**) |
+| ทิคเก็ต | `TicketReassigned`, `TicketDetailsUpdated` |
+| สเปซและเอกสาร | `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged` |
+| เวิร์กสเปซและสมาชิก | `WorkspaceCreated`, `WorkspaceRestored`, `ImportedAuthorityAccepted`, `WorkspaceMemberAdded`, `WorkspaceMemberRemoved`, `WorkspaceMemberRoleChanged`, `UserProfileChanged`, `ActivityLogged` |
+| ปฏิทิน | `CalendarAuthExpired`, `MeetingStartingSoon` |
+| Rig | `RigControlChanged` (มีผู้ใช้รับหรือปล่อยการควบคุม), `RigReaped` (ระบบเรียกคืนเครื่องที่ว่างหรือหมดอายุ), `RigClosedEvent` (rig ถูกปิดไป) |
 
 ## ดูเพิ่มเติม
 
-- [เหตุการณ์โดเมน](/th-TH/คู่มือ/แนวคิด/เหตุการณ์โดเมน/)
-- [ทริกเกอร์ไปป์ไลน์](/th-TH/คู่มือ/วิธีทำ/ทริกเกอร์ไปป์ไลน์/)
+- [ตั้งทริกเกอร์ไปป์ไลน์](/th-TH/คู่มือ/วิธีทำ/ทริกเกอร์ไปป์ไลน์/)
+- [ไปป์ไลน์](/th-TH/คู่มือ/แนวคิด/ไปป์ไลน์/)
+- [ขั้นตอนไปป์ไลน์](/th-TH/คู่มือ/อ้างอิง/ขั้นตอนไปป์ไลน์/)
 - [การแจ้งเตือน](/th-TH/คู่มือ/วิธีทำ/การแจ้งเตือน/)

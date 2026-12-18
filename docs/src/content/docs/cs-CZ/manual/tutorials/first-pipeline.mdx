@@ -1,97 +1,74 @@
 ---
 title: Vytvořte první pipeline
-description: Vytvoř šablonu pipeline, nastav její krok, povol ruční běhy a spusť jeden běh.
+description: Vytvoř pipeline, přiřaď mu místnost a krok s agentem a spusť běh.
 slug: cs-CZ/prirucka/tutorialy/prvni-pipeline
-sourceHash: 242b89933f53d247be8ed31007e625df4a043d73
+sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
 ---
 
 ## Co budeš mít
 
 Na konci tohohle tutoriálu budeš mít:
 
-- uloženou šablonu pipeline, která odešle agenta s promptem
-- zapnuté ruční spuštění, takže ji spustíš ručně
-- jeden dokončený běh, u kterého je vidět vstup a výstup kroku
+- Uložený pipeline, který otevře konverzaci v jednom z tvých repozitářů a pošle do ní agenta
+- jeden dokončený běh, u kterého je vidět, jak agent pracuje krok po kroku
 
-Předpoklad: dokončený tutoriál [Odešlete prvního agenta](/cs-CZ/prirucka/tutorialy/prvni-agent/), takže máš agenta s adaptérem a modelem.
+Předpoklad: dokončený tutoriál [Odešlete prvního agenta](/cs-CZ/prirucka/tutorialy/prvni-agent/), takže máš agenta s adaptérem a modelem a repozitář propojený s pracovním prostorem.
 
-Pipeline je DAG kroků. Šablony definují graf, běhy jsou provedení. Model za tím popisuje [Pipelines a automatizace](/cs-CZ/prirucka/koncepty/pipelines/); úplný slovník kroků je v [typech kroků pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/).
+## Krok 1: Vytvoř pipeline
 
-## Krok 1: Vytvoř šablonu
+1. Jdi do **Nastavení → Pracovní prostor → Pipelines**
+2. Klikni na **Nový pipeline**
+3. Stiskni **Přejmenovat** (tužka vedle názvu) a pojmenuj ho `code_quality_check`
 
-1. Jdi do **Nastavení → Pracovní prostor → Šablony pipeline**
-2. Stiskni **Nová šablona**
+**Kontrolní bod.** Plátno obsahuje jeden trigger **Ruční spuštění**. Je už zapnutý, takže pipeline lze spustit ručně.
 
-Editor se otevře na založené kostře pojmenované **Nový pipeline** (id `pipeline_N`).
-Klikni na název v záhlaví a přejmenuj ho — pro tenhle tutoriál se hodí
-`code_quality_check`. Dialog pro id tu není a pole pro popis taky ne.
+## Krok 2: Otevři konverzaci
 
-Plátno není prázdné. Nová šablona přijde předem zapojená jako **Trigger → Step →
-koncová zarážka**, kde „Step“ je uzel agenta s promptem a zarážka je
-neviditelná. Editor ji přepojí na každý dosažitelný konec.
+Kroky s agentem fungují v místnosti, kterou běh nejdřív otevře.
 
-Nastavíš Step, který už tam je.
+1. Přetáhni **Open conversation** z **Knihovny uzlů** na plátno
+2. Přetáhni z výstupního portu na pravém okraji uzlu **Ruční spuštění** na nový uzel
+3. Vyber **Open conversation** a v části **Repositories to clone** zvol svůj repozitář a do pole **Větev (výchozí)** napiš jeho výchozí větev, například `main`
 
-## Krok 2: Nastav krok
+**Kontrolní bod.** Z uzlu **Ruční spuštění** do **Open conversation** vede spoj.
 
-1. Klikni na uzel **Step** na plátně
-2. V panelu **Konfigurace uzlu** vpravo nastav:
+## Krok 3: Přidej krok s agentem
+
+1. Přetáhni **Custom prompt** na plátno
+2. Přetáhni z výstupního portu uzlu **Open conversation** na něj
+3. Vyber **Custom prompt** a nastav:
    - **Agent**: tvůj agent z předchozího tutoriálu
-   - **Šablona promptu**: „Zkontroluj kód na aktuální větvi a vypiš problémy s kvalitou. Sepiš, co najdeš.“
-3. Pole **Spouští se z** nech být — uzel je už zapojený, takže vystřelí po Trigger
+   - **Šablona promptu**: „Zkontroluj kód v tomto repozitáři a vypiš problémy s kvalitou. Sepiš, co najdeš.“
 
-## Krok 3: Ulož
+**Kontrolní bod.** Pole **Prostor** v uzlu ukazuje **Otevřeno uzlem Open conversation**.
+
+## Krok 4: Ulož
 
 V záhlaví editoru stiskni **Uložit**.
 
-**Kontrolní bod.** Popisek „Neuložené změny“ zmizí.
-
-## Krok 4: Povol ruční běhy
-
-1. Klikni na čárkovanou dlaždici **Přidat spouštěč** na plátně (nebo přetáhni **Ruční spuštění**
-   ze sekce **Spouštěče** v knihovně uzlů) a vyber **Ruční spuštění**.
-2. Vyber ten uzel. V inspektoru vpravo zapni **Zapnuto** —
-   „Zobrazit na stránce běhů a spustit ručně.“
-
-Tohle je povinné a snadno to přehlédneš. Nová šablona vznikne **bez jediného řádku spouštěče**, takže dokud tohle nezapneš, stránka běhů ji nevypíše a není co spustit. Přepínač zapíše spouštěč hned a na další uložení nečeká.
-
-Stejný přepínač je za **Ruční spuštění** v záhlaví editoru, vedle deklarovaných vstupů šablony.
+**Kontrolní bod.** Popisek **Neuložené změny** zmizí.
 
 ## Krok 5: Spusť ji
 
 1. Klikni na **Pipelines** v postranním panelu
 2. V záhlaví stiskni **Spustit pipeline**
 3. V levé liště vyber `code_quality_check`
-4. Na formuláři stiskni **Spustit pipeline** — šablona nedeklaruje žádné vstupy, takže není co vyplňovat
+4. Na formuláři stiskni **Spustit pipeline** — tvůj pipeline nedeklaruje žádné vstupy, takže není co vyplňovat
 
 **Kontrolní bod.** Toast potvrdí, že běh začal, a Control Center otevře detail běhu.
 
-Engine založí záznam běhu, dokončí spouštěč, naplánuje krok, odešle agenta a běh dokončí, jakmile doběhne příchozí větev koncové zarážky.
+## Krok 6: Sleduj agenta
 
-## Krok 6: Prohlédni výsledek
+Klikni na krok **Custom prompt** v grafu a otevře se panel jeho detailu:
 
-Klikni na krok v běhu a otevře se panel jeho detailu:
+- **Aktivita agenta** ukazuje běh agenta s živým přepisem toho, co čte a zapisuje
+- **Výstup** obsahuje to, co agent odevzdal po dokončení
 
-- časové značky **Spuštěno** a **Dokončeno** a **Trvání**
-- **Vstup**: stav předaný do kroku
-- **Výstup**: co krok vyrobil — tady odpověď agenta
-- **Aktivita agenta**, s odkazem do konverzace, kterou krok vedl
-
-**Kontrolní bod.** Krok je dokončený a jeho výstup drží revizi agenta.
-
-## Přidej další kroky
-
-Uzly přidáš přetažením položky z knihovny uzlů vlevo na plátno, nebo
-stiskem **Přidat krok** (`+`) hned za uzlem. Táhni z výstupního portu uzlu na
-jiný uzel a propojíš je, nebo vyber nový uzel a pod **Spouští se z** klepni na
-čip jeho předchozího kroku.
-
-Koncová zarážka se nekreslí a nejde vybrat. Editor ji přepojí na každý
-dosažitelný konec, takže uzel přidaný za založený Step pořád běží.
+**Kontrolní bod.** Všechny kroky ukazují dokončeno a výstup kroku drží revizi agenta.
 
 ## Shrnutí
 
-Vytvořil jsi šablonu, nastavil uzel agenta s promptem, se kterým se založila, uložil ji, udělal ji ručně spustitelnou, spustil běh a přečetl vstup a výstup kroku.
+Vytvořil jsi pipeline, dal jsi mu místnost v repozitáři, přidal krok s agentem, uložil ho, spustil běh a sledoval, jak agent pracuje.
 
 Pipeline narostou daleko nad tohle — podmíněné routery, paralelní větve, uzly join, rozvětvení for-each, brány schválení — a tvar zůstává stejný: kroky v DAGu, které si předávají stav.
 

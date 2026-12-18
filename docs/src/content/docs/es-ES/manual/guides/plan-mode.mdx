@@ -2,11 +2,8 @@
 title: Usar el modo plan
 description: Cambia una conversación al modo plan, consigue un plan tipado y apruébalo para convertirlo en trabajo en ejecución.
 slug: es-ES/manual/guias/modo-plan
-sourceHash: 098a1780cc189fb2006674d2193e756335933f98
+sourceHash: 20f1adcc8aa45450ce55172eec6228d5c85ae68a
 ---
-
-Esta guía te muestra cómo conseguir de un agente un plan estructurado antes de que
-escriba nada de código.
 
 En el modo plan el agente investiga en solo lectura y su único entregable es un
 **plan tipado**: un grafo de dependencias de pasos que apruebas y que Control
@@ -24,26 +21,7 @@ Cualquiera de estas acciones cambia el modo de la conversación y el cambio se g
 - Envía `/plan`. Un `/plan` a secas solo arma el modo; `/plan <request>` lo arma y
   envía el resto como tu mensaje
 
-`/plan` nunca viaja como texto: fija el modo almacenado, que es la autoridad que
-leen la superficie de herramientas, el preajuste de barandillas y el prompt. Así
-que el modo se mantiene durante este turno y todos los siguientes, hasta que lo
-vuelvas a cambiar.
-
-El modo se almacena en la conversación, así que un mismo agente puede estar en modo
-plan aquí y en modo agente en otra conversación del mismo espacio.
-
 ## Qué produce el agente
-
-1. Investiga en solo lectura: la memoria, el índice de código, archivos
-2. Llama a `submit_plan` **una vez**, con un `goal` y unos `nodes`, y cada nodo
-   lleva una `key` estable, un `title`, una `description` y las claves de nodo de
-   las que `dependsOn` (eso es lo que permite que el trabajo independiente se
-   ejecute en paralelo)
-3. Se detiene
-
-La herramienta valida el grafo —claves duplicadas, dependencias colgantes,
-ciclos— y devuelve las infracciones para que el agente las corrija, en lugar de
-aceptar un plan roto.
 
 El plan aparece **en la conversación** como una fila compacta que muestra el
 objetivo, su estado y el número de pasos. **Plan Studio** —el grafo de
@@ -52,39 +30,11 @@ pestaña junto a la conversación: pulsa **Abrir** en la fila o simplemente espe
 porque un plan que llega en menos de 30 segundos mientras estás mirando la
 conversación abre su pestaña solo.
 
-:::note[La garantía de solo lectura es estructural, pero solo en el arnés integrado]
-El arnés propio de Control Center construye el registro de herramientas del agente
-a partir de la especificación de superficie del modo plan, así que sencillamente no
-hay ninguna herramienta de escritura, edición ni ejecución de comandos a la que
-llamar: la restricción no es una instrucción del prompt de la que el modelo pueda
-escabullirse.
+Una ejecución que termina sin llamar a `submit_plan` publica una línea visible «Ended without submitting a plan (no `submit_plan` call).» en la conversación y marca la ejecución como si le faltara su entregable. El estado de la ejecución se queda en _completed_, así que fíjate en la línea, no en la insignia de estado.
 
-El adaptador de Claude Code no recibe ese filtrado: el modo le llega como una
-petición que su propio ejecutor puede respetar o no, y Control Center solo ve
-siempre sus llamadas `mcp__*`. La insignia de aplicación situada junto al
-desplegable de modo aparece exactamente cuando ese es el caso.
-:::
+## Revisar el plan
 
-:::note[El agente puede hacerte preguntas de aclaración]
-Cuando la petición es ambigua, un agente en modo plan puede detenerse y
-hacerte hasta tres preguntas bloqueantes con la herramienta `ask_user`. Muestra un
-formulario en la conversación —opciones o texto libre— y la ejecución se bloquea
-hasta que respondas. La herramienta es de nivel de lectura, así que sobrevive a la
-superficie de solo lectura del modo plan, y está exenta del envoltorio de
-aprobación (un prompt delante de otro prompt fallaría en cerrado sin ningún
-aprobador conectado, lo que le negaría al agente el propio acto de preguntar).
-
-Necesita un espacio en el que mostrarse, así que un despacho puntual sin
-conversación no la tiene. Adelantar el alcance, el repo de destino y los criterios
-de aceptación en tu primer mensaje sigue siendo más rápido que una ida y vuelta.
-:::
-
-La prosa no es un entregable aquí. Una ejecución que termina sin llamar a
-`submit_plan` publica una línea visible «Ended without submitting a plan (no
-`submit_plan` call).» en la conversación y marca la ejecución como una que no ha
-producido su entregable. El estado de la ejecución se queda deliberadamente en
-_completed_ —así las máquinas de estados de pipelines y tickets no se tocan—, así
-que fíjate en la línea, no en la insignia de estado.
+Responde directamente después del plan mientras espera la aprobación. Esa respuesta se toma como comentario sobre el plan, y el agente que lo escribió envía uno revisado.
 
 ## Aprobar el plan
 
@@ -95,37 +45,16 @@ validación).
 
 Después:
 
-1. Control Center compila el plan en una orquestación y la materializa: los
-   tickets y la ejecución. En este paso no interviene ningún modelo; es
-   determinista
-2. El plan se ejecuta como el agente que lo escribió. Decidir si entra alguien más
-   es cosa de ese agente en tiempo de ejecución: puede delegar un paso con
-   `delegate_task` a un compañero de equipo más adecuado, dentro del límite de
-   profundidad de delegación del espacio de trabajo
-3. El objetivo del plan pasa a ser **el objetivo de la conversación** y el trabajo
-   se ejecuta **en esa misma conversación**: cada paso publica lo que se le pidió
-   al agente y transmite su turno de vuelta, así que lo sigues (y puedes detener un
-   turno) donde ya estás
-4. La fila del objetivo en el panel lateral **General** de la conversación (bajo
-   Tareas) lleva el progreso de la ejecución como `settled/total` y su botón de
-   detener; Plan Studio muestra el estado de cada nodo en el grafo y también
-   permite cancelar allí
+1. El objetivo del plan pasa a ser **el objetivo de la conversación** y el trabajo se ejecuta **en esa misma conversación**: cada paso publica lo que se le pidió al agente y transmite su turno de vuelta, así que lo sigues (y puedes detener un turno) donde ya estás
+2. La fila del objetivo en el panel lateral **General** de la conversación (bajo Todos) muestra el progreso de la ejecución como `settled/total` y su botón de detener; Plan Studio muestra el estado de cada nodo en el grafo y también permite cancelar allí
 
-## Seguir trabajando sin aprobar
+Aprobar también devuelve la conversación al modo agente.
 
-Si prefieres quedarte en esta conversación en lugar de aprobar el plan, el agente
-puede llamar a `exit_plan_mode`. Es la única salida autorizada: abre una solicitud
-de aprobación duradera vinculada a la conversación y devuelve `pending`: la conversación
-sigue en modo plan y el agente no debe actuar. Una vez aprobada la solicitud, la
-siguiente llamada del agente a `exit_plan_mode` pasa la conversación del modo plan al
-modo agente y desbloquea sus herramientas que mutan. Un rechazo le permite abrir
-una solicitud nueva contra un plan revisado.
+## Salir del modo plan sin plan
 
-Para salir del modo plan, cambia el desplegable del compositor (o Mayús+Tabulador), o aprueba el plan enviado. `exit_plan_mode` abre una aprobación duradera, que decide una ejecución de agente con la herramienta MCP `decide_approval`. La superposición de barandillas para las llamadas de herramientas bloqueadas es otra cola, en memoria, y no transporta solicitudes de salida del modo plan.
+Vuelve a poner el desplegable del redactor en **Agente**, o pulsa Shift+Tab.
 
-## El modo plan en un paso de pipeline
-
-Un nodo de pipeline `messaging.createSpace` lee el modo de conversación del **extra** `mode` de la configuración del nodo: `extras['mode']: 'plan'`. La clave debe coincidir exactamente: cualquier otra grafía, incluida `conversationMode` o `dispatchMode`, se ignora en silencio y la sala recibe el valor predeterminado del cuerpo, que es el modo **review**, no el de chat. Ese modo es el de la conversación permanente de la sala y el de cada conversación que un paso de la ejecución abre allí, salvo que el paso indique el suyo con la misma clave `extras['mode']`. El selector **Modo de despacho** del editor de configuración de nodos (`allParallel` / `manager`) es para los nodos de despacho de equipo. Define el modo de conversación con `extras['mode']` en una plantilla que abra el espacio, o en el paso que abre la conversación, o en la configuración de ese nodo a través de la API.
+Para ejecutar un paso del pipeline en modo plan, define `extras['mode']` como `plan` en el nodo; consulta [Pasos del pipeline](/es-ES/manual/referencia/pasos-de-pipeline/).
 
 ## Guías relacionadas
 

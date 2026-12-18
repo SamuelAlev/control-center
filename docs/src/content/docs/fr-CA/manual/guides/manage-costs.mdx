@@ -2,41 +2,29 @@
 title: Gérer les coûts
 description: Voyez ce que dépensent vos agents, plafonnez une exécution autonome et réduisez la consommation de jetons.
 slug: fr-CA/manuel/guides/gerer-couts
-sourceHash: 040176a3840653a57c823ce4ff7e3ed9cf071c07
+sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
 ---
 
-Ce guide explique comment voir ce que coûtent les exécutions d’agents et comment plafonner une exécution autonome.
-
-## Comment les coûts sont consignés
-
-Chaque exécution d’agent écrit un journal d’exécution qui consigne ses jetons d’entrée, ses jetons de sortie, ses jetons de raisonnement, ses jetons de lecture en cache et d’écriture en cache, un coût estimé en micro-dollars (millionièmes de dollar américain) et le coût des sous-agents qu’elle a lancés.
-
-Les prix proviennent du catalogue models.dev, qui ne sert qu’à enrichir la liste des modèles avec le prix et la fenêtre de contexte — jamais comme source d’identifiants de modèle. Un modèle que le catalogue ne peut pas tarifer consigne **0 $** et les exécutions à coût nul sont exclues du résumé **Utilisation et coût**. Un modèle Ollama local n’affiche donc aucune dépense, même si ses nombres de jetons sont tout de même consignés. Un forfait à tarif fixe (kimi-code, un abonnement Claude) est traité de la même façon uniquement lorsque le catalogue n’a pas de prix pour le modèle servi ; s’il en a un, l’exécution est tout de même estimée à ces tarifs. Dans une chaîne de repli, le coût de l’exécution est calculé selon le modèle qui l’a réellement servie, et non selon celui qui a été demandé.
+Chaque exécution d’agent enregistre ses jetons et un coût estimé. Les prix proviennent du catalogue de models.dev ; un modèle que le catalogue ne peut pas évaluer, comme un modèle local, enregistre **0 $** tandis que ses nombres de jetons sont tout de même enregistrés.
 
 ## Voir ce que vous dépensez
 
-### Observabilité → Aperçu
+### Observabilité
 
-Pour y accéder : pied de la barre latérale → **Observabilité**. L’onglet **Utilisation** s’ouvre en premier (totaux de jetons depuis le début) ; passez à **Aperçu** — le deuxième onglet — pour la principale surface de coûts :
+Ouvrez **Observabilité** depuis le pied de la barre latérale. L’onglet **Utilisation** affiche les totaux de jetons et l’activité dans le temps. L’onglet **Aperçu** est la principale vue des coûts :
 
-- Un sélecteur de période : dernières 24 heures, 7 derniers jours, 30 derniers jours ou tout
-- Des filtres à facettes sur l’agent, le modèle, le statut et le rôle, sous forme de puces supprimables
-- Un bandeau d’indicateurs : exécutions totales, coût total, taux d’erreur, taux de cache, jetons par seconde, latence moyenne et délai avant le premier jeton, chacun avec une variation par rapport à la période précédente (masquée pour « Tout »)
-- Des graphiques d’activité et de coût, ainsi qu’une répartition **coût par rôle** qui ventile les dépenses entre l’agent principal, ses sous-agents et son conseiller
-- Un tableau par agent trié par coût, les dix premiers, avec une commande pour tout afficher. Toucher une ligne filtre toutes les autres surfaces sur cet agent
-- Le journal d’exécution détaillé, qui ouvre un volet de transcription pour une exécution sélectionnée
+- Graphiques d’activité et de coût, et répartition du coût entre l’agent principal, ses sous-agents et son conseiller
+- Les agents qui coûtent le plus cher (les dix premiers, avec une bascule pour tous les afficher). Sélectionnez-en un pour filtrer le reste de l’onglet sur cet agent
 
-:::note[« Tout » n’est pas tout]
-Le flux d’exécutions s’abonne aux 2000 journaux d’exécution les plus récents de tous les espaces de travail, puis filtre sur l’espace actif. Sur un serveur occupé qui héberge plusieurs espaces de travail, l’historique plus ancien d’un espace peu actif tombe hors de cette fenêtre.
-:::
+Les autres onglets, et les exécutions que lit le hub, sont décrits dans [Lire l’observabilité](/fr-CA/manuel/guides/observabilite/).
 
-### Paramètres → Serveur → Fournisseurs de modèles
+### Utilisation des forfaits fournisseurs
 
-La carte **Utilisation et coût** de cette page affiche les dépenses observées des sept derniers jours sous forme d’un seul montant en dollars, avec une répartition par fournisseur et, lorsqu’un fournisseur en publie une, le temps restant avant la réinitialisation de la prochaine fenêtre de quota.
+La puce d’utilisation dans la barre de titre indique la part utilisée de chaque forfait de fournisseur connecté, ou le solde restant sur un compte prépayé. Ouvrez-la pour voir les fenêtres d’utilisation de chaque compte et leurs dates de réinitialisation. La page d’un fournisseur sous **Paramètres → Serveur → Fournisseurs de modèles** et le panneau de la barre d’état affichent les mêmes informations.
 
 ### Les exécutions d’un seul agent
 
-**Paramètres → Espace de travail → Agents** → sélectionnez un agent → **Journaux** énumère ses exécutions avec le statut, la durée, les heures de début et de fin, le PID et l’adaptateur. Cet onglet n’affiche **pas** le coût — utilisez pour cela le tableau par agent d’Observabilité → Aperçu.
+**Paramètres → Espace de travail → Agents** → sélectionnez un agent → **Journaux** affiche ses exécutions. Cet onglet n’affiche aucun coût ; utilisez pour cela le tableau par agent de l’onglet **Aperçu**.
 
 ## Plafonner une exécution autonome
 
@@ -55,47 +43,20 @@ Ces exécutions ont un plafond de dépenses. Une exécution que vous démarrez e
 | Une exécution démarrée par une planification ou une surveillance | 5 dollars ; la planification s’arrête à son propre plafond de coût (50 dollars, sauf si vous passez `--budget`, ou la valeur par défaut de l’espace de travail) |
 | La révision après un objectif, ou `/refine` | 1 dollar |
 
-- Une exécution plafonnée s’arrête lorsque ses dépenses calculées atteignent le plafond, sur le harnais intégré, Claude Code et les agents ACP. À 90 % de ce montant, le harnais intégré et Claude Code orientent d’abord l’agent vers la conclusion, en lui demandant de laisser une transmission propre, afin qu’il ne meure pas en pleine tâche. Un agent ACP est annulé au plafond.
-- Le budget _restant_ de l’objectif est transmis à chaque segment, de sorte qu’un budget explicite n’est jamais dépassé d’un segment entier.
-- `--days N` ajoute une échéance et `--max N` un plafond de segments. Les deux sont facultatifs ; sans eux, l’objectif est borné par le coût et par son arrêt pour absence de progression.
+- Une exécution plafonnée s’arrête lorsque ses dépenses tarifées atteignent le plafond.
 - Un objectif qui atteint son budget s’arrête à **Budget épuisé** et ne reprend qu’avec un budget plus élevé, que seule la personne qui l’a démarré peut accorder.
-- Une exécution de pipeline retenue au plafond de son orchestration attend que son demandeur appuie sur **Relever le plafond** sur la page de l’exécution du pipeline. Le nouveau plafond doit être supérieur à l’ancien et à ce qui a été dépensé, au maximum 1 000 dollars, et un plafond n’est jamais retiré.
-
-Comme le plafond est calculé selon les prix, un modèle que le catalogue ne peut pas tarifer ne l’atteint jamais. Une telle exécution est plutôt bornée par le garde-fou anti-boucle, par l’arrêt d’un objectif sans progression et par son abandon après trois échecs consécutifs, et par vous.
-
-Un message dans un espace, une mention @ ou une étape de pipeline hors d’une orchestration plafonnée n’a aucun plafond de dépenses propre. L’exécution se termine lorsque le modèle s’arrête, lorsque vous l’arrêtez ou lorsque le garde-fou anti-boucle l’oriente.
+- Une exécution de pipeline retenue au plafond de son orchestration attend que son demandeur appuie sur **Relever le plafond** sur la page de l’exécution du pipeline.
 
 ## Réduire la consommation de jetons
 
-### Compacter une longue conversation
-
-Saisissez `/compact` dans le composeur de l’espace. La commande est interceptée côté client et n’atteint jamais la transcription ; le serveur replie l’historique plus ancien dans un résumé ancré et la conversation se poursuit sur le contexte compacté.
-
-La compaction est refusée pendant qu’un agent est au milieu d’un tour et lorsqu’il n’y a rien d’assez ancien à replier. Le harnais intégré compacte aussi de lui-même à mesure que l’historique approche de la fenêtre de contexte du modèle.
-
-### Choisir délibérément le niveau d’effort
-
-L’**Effort de raisonnement** d’un agent (Paramètres → Espace de travail → Agents) propose les niveaux publiés par le modèle sélectionné. Les niveaux plus élevés consomment plus de jetons de raisonnement. Réservez les niveaux supérieurs aux tâches qui les exigent.
-
-### Choisir le modèle par agent
-
-Le modèle est un champ propre à chaque agent : un agent de formatage ou de triage peut donc fonctionner sur un modèle économique, tandis qu’un agent d’architecture fonctionne sur un modèle coûteux. Filtrez par modèle le tableau par agent d’Observabilité → Aperçu pour voir quelle association vous coûte réellement.
-
-### Repérer les exécutions au nombre de jetons démesuré
-
-Ouvrez le journal d’exécution de l’onglet Aperçu (les 50 exécutions filtrées les plus récentes) et le volet de transcription de tout élément inhabituel. Les causes courantes sont un prompt système ou un persona trop longs, un contexte qui aurait dû être compacté et une tâche qui aurait dû être divisée en plusieurs tâches plus petites.
-
-## Ce qui se passe si un budget est défini hors bande
-
-Pour être complet, si `monthlyBudgetMicros` ou une politique budgétaire est écrit directement dans la ligne d’un agent :
-
-- Les budgets sont évalués **après** la fin d’une exécution, et non avant le lancement. Un écouteur de fin d’exécution compare les dépenses de l’agent depuis le début du mois à son plafond.
-- Le franchissement du seuil souple (80 % par défaut) consigne un incident d’avertissement et déclenche un événement `BudgetThresholdCrossed` auquel vous pouvez rattacher un déclencheur de pipeline.
-- L’épuisement du budget consigne un incident grave, déclenche le même événement et bascule le statut de cycle de vie de l’agent à `paused`.
-- Le blocage avant lancement existe, mais il n’est consulté que par le récupérateur d’exécutions orphelines et le réconciliateur de tickets bloqués au moment de planifier une reprise — un lancement normal ne l’atteint jamais, et rien sur le chemin de lancement ne vérifie le statut en pause. Le seul signal visible est la pastille de cycle de vie dans l’organigramme.
+- **Compactez une longue conversation.** Saisissez `/compact` pour replier l’historique ancien dans un résumé. Consultez [Historique de conversation](/fr-CA/manuel/concepts/historique-des-conversations/).
+- **Choisissez le niveau d’effort.** L’**Effort de raisonnement** d’un agent (**Paramètres → Espace de travail → Agents**) propose les niveaux que publie son modèle.
+- **Choisissez le modèle par agent.** Un agent de tri peut utiliser un modèle économique, tandis qu’un agent d’architecture utilise un modèle coûteux.
+- **Recherchez les exécutions aux nombres de jetons démesurés.** Ouvrez la transcription de toute exécution inhabituelle dans la liste des exécutions de l’**Aperçu**. Les causes courantes sont un prompt système ou une persona trop long, une conversation qui aurait dû être compactée, et une tâche qui aurait dû être divisée en plusieurs.
 
 ## Guides connexes
 
+- [Lire l’observabilité](/fr-CA/manuel/guides/observabilite/)
 - [Créer et configurer un agent](/fr-CA/manuel/guides/creer-agent/)
 - [Gérer les adaptateurs et les modèles](/fr-CA/manuel/guides/adaptateurs/)
 - [Diagnostiquer un agent](/fr-CA/manuel/guides/diagnostiquer-agent/)

@@ -26,7 +26,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 't-bc',
         eventType: PipelineTrigger.scheduleEventType,
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         enabled: true,
         cronExpression: '0 9 * * *',
@@ -111,7 +111,7 @@ void main() {
     final trigger = PipelineTrigger(
       id: 't1',
       eventType: PipelineTrigger.scheduleEventType,
-      templateId: 'tpl',
+      pipelineId: 'tpl',
       workspaceId: 'ws',
       enabled: true,
       cronExpression: '0 9 * * *',

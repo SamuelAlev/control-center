@@ -30,7 +30,7 @@ void main() {
       expect(o.status, OrchestrationStatus.proposed);
       expect(o.revision, 1);
       expect(o.approvedRevision, isNull);
-      expect(o.pipelineTemplateId, isNull);
+      expect(o.pipelineId, isNull);
       expect(o.pipelineRunId, isNull);
       expect(o.teamId, isNull);
       expect(o.projectId, isNull);
@@ -58,7 +58,7 @@ void main() {
         status: OrchestrationStatus.executing,
         revision: 3,
         approvedRevision: 2,
-        pipelineTemplateId: 'tpl',
+        pipelineId: 'tpl',
         pipelineRunId: 'run',
         teamId: 'team',
         projectId: 'proj',
@@ -75,7 +75,7 @@ void main() {
       expect(o.status, OrchestrationStatus.executing);
       expect(o.revision, 3);
       expect(o.approvedRevision, 2);
-      expect(o.pipelineTemplateId, 'tpl');
+      expect(o.pipelineId, 'tpl');
       expect(o.pipelineRunId, 'run');
       expect(o.teamId, 'team');
       expect(o.projectId, 'proj');
@@ -163,7 +163,7 @@ void main() {
         status: OrchestrationStatus.completed,
         revision: 5,
         approvedRevision: 4,
-        pipelineTemplateId: 'tpl',
+        pipelineId: 'tpl',
         pipelineRunId: 'run',
         teamId: 'team',
         projectId: 'proj',
@@ -182,7 +182,7 @@ void main() {
       expect(next.status, OrchestrationStatus.completed);
       expect(next.revision, 5);
       expect(next.approvedRevision, 4);
-      expect(next.pipelineTemplateId, 'tpl');
+      expect(next.pipelineId, 'tpl');
       expect(next.pipelineRunId, 'run');
       expect(next.teamId, 'team');
       expect(next.projectId, 'proj');

@@ -2,109 +2,46 @@
 title: Bir orkestrasyon çalıştırma
 description: Bir orkestratörden plan isteyin, Plan Studio’da inceleyip düzenleyin, bir kez onaylayın ve işi üretilen bir pipeline’ın yapmasına izin verin.
 slug: tr-TR/kilavuz/nasil-yapilir/orkestrasyon-calistirma
-sourceHash: 551c61fa3c5c540de1e9eabdd94511c8ab324a4b
+sourceHash: 5c79a43b4578f8f39ca71a51b8c12d41f4ce183f
 ---
 
-Bu kılavuz, tek bir büyük hedefi kendi kendine yürüyen ekip çapında bir plana nasıl
-dönüştüreceğinizi gösterir. Nasıl çalıştığını
-[Orkestrasyon](/tr-TR/kilavuz/kavramlar/orkestrasyon/) sayfasından öğrenebilirsiniz.
-
-## Orkestrasyon ne zaman kullanılır
-
-İstek tek bir ajanın üstesinden gelemeyeceği kadar büyükse ve tam adımları henüz
-bilmiyorsanız orkestrasyona başvurun. Tek bir görev için bir
-[alanda](/tr-TR/kilavuz/nasil-yapilir/ajanla-sohbet/) bir ajana mesaj gönderin; elle
-adım adım yazabileceğiniz bir süreç için bir
-[pipeline şablonu](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/) oluşturun.
+İstek tek bir ajanın üstesinden gelemeyeceği kadar büyükse ve tam adımları henüz bilmiyorsanız orkestrasyona başvurun. Tek bir görev için bir [alanda](/tr-TR/kilavuz/nasil-yapilir/ajanla-sohbet/) bir ajana mesaj gönderin; elle adım adım yazabileceğiniz bir süreç için bir [pipeline](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/) oluşturun. Orkestrasyonun nasıl işlediğini öğrenmek için [Orkestrasyon](/tr-TR/kilavuz/kavramlar/orkestrasyon/) bölümüne bakın.
 
 ## 1. Adım: Planı isteyin
 
-1. Bir alan ve bir **çapa bileti** açın (ya da oluşturun). Her öneri bir tane
-   gerektirir (`propose_orchestration` bir `ticket_id` alır); paylaşılan alan o
-   biletten gelir.
-2. İsteğe bağlı olarak ileti alanındaki mod açılır menüsünü **Orkestrasyon**
-   olarak değiştirin. Bu mod, ajanı okuma ve öneri sunmayla sınırlar — bellek, kod
-   grafiği, depo ve bilet okumaları, `propose_orchestration` ve playbook araçları —
-   böylece planlama yerine kod yazmaya başlayamaz.
+1. Bir alan ve bir **çapa bileti** açın (ya da oluşturun). Her öneri bir tanesine karşı yapılır ve paylaşılan alan o biletten gelir.
+2. İsterseniz sohbetin modunu **Orkestre et** olarak değiştirin; böylece ajan kod yazmak yerine plan yapar (bkz. [Modlar](/tr-TR/kilavuz/kavramlar/modlar/)).
 3. Orkestratörünüzü @ ile anın (genellikle CEO ajanıdır) ve hedefi sade bir
    dille belirtin:
 
 > @ceo Çevrimdışı öncelikli bir toplantı kaydedici için rekabet ortamını araştır
 > ve bir sayfalık bir konumlandırma belgesi yaz.
 
-Orkestratör, alanda yapılandırılmış bir **öneri** kartıyla yanıt verir: ihtiyaç
-duyduğu roller, alt biletlere bölünmüş iş, isteğe bağlı bir araştırma ve tartışma
-aşaması, teslimatı üreten bir sentez adımı ve bir bütçe.
-
-Öneri tipli bir nesne olduğundan, uygulama herhangi bir şey çalışmadan önce onu
-doğrular (iyi biçimli roller, bildirilmiş çıktı şemaları, döngüsüz bir DAG).
-Doğrulamadan geçemeyen bir öneri onaylanamaz.
-
 ## 2. Adım: Öneriyi inceleyin ve düzenleyin
 
-Sohbet içindeki kart üç eylem sunar: **Planı onayla**, **Reddet** ve planı Plan
-Studio’da bir düzenleyici sekmesi olarak açan **Aç**. Kartın kendisi
-düzenlenemez.
+Kart **Planı onayla**, **Reddet** ve **Açık** seçeneklerini sunar.
 
-Herhangi bir şeyi değiştirmek için **Aç**’a basın ve sağdaki denetçide çalışın:
-
-- Herhangi bir iş adımının **Başlık**, **Açıklama**, **Rol**, **Bağımlılıklar** ve
-  **Çıktı şeması** alanları. Burada rol, planın mevcut rol anahtarlarından
-  hangisinin adıma sahip olduğu anlamına gelir — bir rolü adlandırılmış bir ajana
-  sabitleyemez, denetçiden işe alım listesini düzenleyemez ve bütçeyi
-  düzenleyemezsiniz.
-
-İki şey salt okunurdur: yapısal düğümler (araştırma, tartışma, sentez) ve işi
-hâlihazırda çalışmış olan her düğüm. Düzenleme yalnızca orkestrasyon hâlâ
-`proposed` durumundayken mümkündür.
-
-Onaylamadan önce maliyet, süre ve etki yarıçapı aralıkları için onay çubuğundaki
-**Tahmin et**’e basın. Düzenleyicinin tamamı için
-[Plan Studio’da çalışma](/tr-TR/kilavuz/nasil-yapilir/plan-studio/) sayfasına bakın.
-
-:::note[Bütçe çalıştırmayı tutar]
-Bir önerinin bütçesi, onay çubuğundaki _tahminle_ karşılaştırılır: tahminin üst ucu bütçeyi aştığında toplam, bütçe aşımı uyarısıyla birlikte kırmızıya döner. Plan yürütülürken sunucu her yeni adımdan önce harcamayı denetler. Bütçeye ulaşıldığında çalıştırma tutulur ve yeni hiçbir şey başlamaz; zaten çalışan adımlar biter. Çalıştırmayı başlatan kişiye bildirim gider ve devam etmek için pipeline çalıştırmasının sayfasında **Sınırı artır** düğmesine basar. Bkz. [Maliyetleri yönetme](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/).
-:::
+Taahhüt etmeden önce maliyet, süre ve etki yarıçapı aralıkları için onay çubuğundaki **Tahmin**’e basın. Düzenleyici için [Plan Studio’da çalışma](/tr-TR/kilavuz/nasil-yapilir/plan-studio/) sayfasına bakın.
 
 ## 3. Adım: Onaylayın
 
-Planı sohbet kartından ya da Plan Studio’nun onay çubuğundan onaylayın. **Verdiğiniz tek karar budur.** Onaylama yalnızca operatöre aittir — bunun için bir MCP aracı yoktur; dolayısıyla bir ajan öneri sunabilir ve revize edebilir ama kendi planını asla onaylayamaz. Onaylamak alanın depolarına yazma erişimi gerektirir ve çalıştırma o zaman onaylayan kişi adına hareket eder.
-
-Buradan itibaren deterministik bir materyalize edici (saf bir işlev, LLM yok)
-öneriyi gerçek bir [pipeline’a](/tr-TR/kilavuz/kavramlar/pipelinelar/) dönüştürür
-ve iskeleti oluşturur:
-
-- yeni rolleri işe alır (ve onay ortasında bir çökme yaşanırsa yinelenen işe
-  alımlar olmadan sürdürülebilmesi için işe alınan ajan kimliklerini kaydeder)
-- rolleri bir **ekip** halinde gruplar
-- bir **proje** oluşturur ve üst bileti onun altına kaydeder
-- tüm bunları yürüten **pipeline çalıştırmasını** başlatır
-
-Durum `approved`, ardından `executing` olur.
+Kartta ya da Plan Studio’nun onay çubuğunda **Planı onayla**’ya basın. Onaylamak alanın depolarına yazma erişimi gerektirir; çalıştırma bundan sonra sizin adınıza işlem yapar.
 
 ## 4. Adım: Çalışmasını izleyin
 
-Alt biletler pipeline adımları olarak yürütülür; bir tartışma turu
-etkinleştirdiyseniz önce her rol bir görüş paylaşır. İlerleme, zaten baktığınız
-yerlerde görünür:
+İlerlemeyi şurada izleyin:
 
 - orkestrasyonun dayandığı **üst bilet**
-- ekibin konuştuğu paylaşılan **alan**; planın satırı burada her düğümün
-  durumunu izler
-- olağan grafiği ve adım başına maliyetiyle **pipeline çalıştırması** ayrıntısı —
-  bkz. [Pipeline çalıştırmalarını izleme](/tr-TR/kilavuz/nasil-yapilir/pipeline-izleme/)
-- üst biletin kaydedildiği **proje**
+- ekibin konuştuğu paylaşılan **alan**; planın satırı burada her adımın durumunu izler
+- grafiği ve adım başına maliyetiyle **pipeline çalıştırması** sayfası (bkz. [Pipeline çalıştırmalarını izleme](/tr-TR/kilavuz/nasil-yapilir/pipeline-izleme/))
 
-Alt biletler bittiğinde durum `synthesizing` olur ve sentez adımı teslimatı
-üretir. Bu metin paylaşılan alanda yayımlanır ve üst bilet tamamlandı olarak
-işaretlenir, ardından durum `completed` olur.
+Çalıştırma planın bütçesine ulaştığında tutulur, başarısız olmaz: bir bildirim alırsınız ve devam etmek için pipeline çalıştırmasının sayfasında **Sınırı artır** düğmesine basarsınız (bkz. [Maliyetleri yönetme](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/#özerk-bir-çalıştırmaya-üst-sınır-koyun)).
 
 ## Erken durdurun
 
-Sohbet içindeki kartta **Orkestrasyonu iptal et**’e ya da Plan Studio’nun onay
-çubuğunda **Çalıştırmayı iptal et**’e basın. İptal, yürüyen işi söker.
+Kartta **Orkestrasyonu iptal et**’e ya da Plan Studio’nun onay çubuğunda **Çalıştırmayı iptal et**’e basın.
 
-Bir orkestrasyon, materyalizasyon başarısız olduğunda ya da ürettiği pipeline çalıştırması başarısız olduğunda başarısız olur (araştırma, tartışma, sentez veya persist — bu adımlar başarısızlıkta devam etmez). Üretilen **iş** adımları her zaman başarısızlıkta devam eder; böylece başarısız olan tek bir alt bilet çalıştırmayı başarısız kılmaz. Bütçeye ulaşmak çalıştırmayı başarısız kılmaz, tutar; “tüm alt biletler başarısız oldu” diye bir eşik de yoktur.
+Bir alt bilet başarısız olsa da çalıştırma başarısız olmaz: iş adımları bir hatadan sonra da devam eder.
 
 ## İlgili kılavuzlar
 

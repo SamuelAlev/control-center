@@ -2,24 +2,16 @@
 title: Sediakan integrasi Slack
 description: Sambungkan Slack ke ruang kerja Control Center, melalui apl kongsi Control Center atau salah satu apl anda sendiri, supaya ahli boleh menggerakkan ejen dari Slack.
 slug: ms-MY/manual-pengguna/panduan-cara/integrasi-slack
-sourceHash: 26029e147705d9405e85ccebaca1fdc1ad674c8c
+sourceHash: ff6ddb869f5210e1bde239c220e1f5d5a9c4b411
 ---
 
-Panduan ini menunjukkan cara menyambungkan Slack ke ruang kerja Control Center: dengan menambah apl kongsi Control Center, atau dengan apl anda sendiri yang Control Center cipta untuk anda atau yang anda bina sendiri.
-
 Untuk permulaan pertama yang berpandukan, lihat [Jambatkan Slack ke ruang kerja anda](/ms-MY/manual-pengguna/tutorial/jambatan-sembang-pertama/).
-
-:::note[Slack ialah satu-satunya penyedia sembang]
-Jambatan ini buta penyedia secara binaan — UI yang dipacu penerang di atas satu
-penyesuai bagi setiap penyedia — tetapi Slack ialah satu-satunya penyesuai yang
-wujud. Tiada pelaksanaan Discord, Telegram, Teams atau Matrix.
-:::
 
 ## Prasyarat
 
 - Peranan `owner` atau `admin` dalam ruang kerja Control Center — menyambungkan apl sembang ialah perubahan tetapan ruang kerja
 - Kebenaran untuk mencipta dan memasang apl dalam ruang kerja Slack
-- Tiada apa-apa yang boleh dicapai secara awam: apl anda sendiri bersambung keluar melalui Socket Mode, dan peristiwa apl kongsi sampai ke pelayan melalui long poll ke Control Center Connect, jadi pelayan tidak memerlukan port masuk, terowong atau domain
+- Tiada apa-apa yang boleh dicapai secara awam: pelayan tidak memerlukan port masuk, terowong atau domain
 
 ## Apl kongsi atau apl anda
 
@@ -30,36 +22,33 @@ Satu ruang kerja hanya berjalan pada salah satu mod ini pada satu masa.
 | **Apl kongsi Control Center** | Apl log masuk ruang kerja berjalan melalui Control Center Connect (pilihan pelayan dalam **Tetapan → Pelayan → Daftar masuk tunggal**, atau pilihan ruang kerja itu sendiri dalam **Tetapan → Ruang kerja → Integrasi**) dan Connect melayani Slack | Satu klik dan satu log masuk Slack. Tiada apl untuk dicipta, tiada token untuk ditampal, tiada apa untuk diputar |
 | **Apl anda sendiri**          | Apl Slack dalam ruang kerja Slack anda, dicipta dengan salah satu daripada tiga cara di bawah            | Nama bot, perihalan dan perintah slash anda sendiri, boleh disunting dari Control Center |
 
+Untuk bertukar antara mod, nyahsambung dan sambung dengan arah sebaliknya.
+
 ### Tambah apl kongsi Control Center
 
-1. Dalam Control Center, pergi ke **Tetapan → Ruang kerja → Integrasi** dan tatal ke kad **Jambatan sembang**
+1. Pergi ke **Tetapan → Ruang kerja → Integrasi** dan tatal ke kad **Jambatan sembang**
 2. Pada blok Slack, cari baris **Tambah Control Center ke Slack** dan klik **Tambah ke Slack**
 3. Pelayar anda membuka Slack. Log masuk dengan Slack, pilih ruang kerja Slack dan luluskan pemasangan
 4. Apabila pelayar memaparkan kod, masukkannya ke dalam dialog yang Control Center biarkan terbuka. Jika pelayar membawa anda kembali ke apl dengan sendirinya, tiada apa yang perlu ditaip
 5. Notifikasi menamakan ruang kerja Slack tempat apl itu ditambah, dan blok Slack memaparkan sambungan sebagai berjalan pada apl kongsi Control Center
 
-Hanya pentadbir ruang kerja boleh menambah apl. Baris itu menyatakan sebabnya apabila ia tidak dapat dimulakan: apabila apl log masuk ruang kerja ini ialah apl sendiri dan bukannya Connect, apabila Connect anda tiada apl Slack, atau apabila ruang kerja ini sudah mempunyai apl Slack sendiri yang bersambung.
+Hanya pentadbir ruang kerja boleh menambah apl, dan kali pertama ruang kerja Slack disambungkan, orang yang meluluskan dalam Slack mesti pentadbir atau pemilik ruang kerja Slack. Baris itu menyatakan sebabnya apabila ia tidak dapat dimulakan: apabila apl log masuk ruang kerja ini ialah apl sendiri dan bukannya Connect, apabila Connect anda tiada apl Slack, atau apabila ruang kerja ini sudah mempunyai apl Slack sendiri yang bersambung.
 
 Berbeza daripada apl anda sendiri:
 
-- Slack menghantar peristiwa apl kongsi kepada Connect. Connect hanya menyimpan rujukan (id pasukan, saluran dan mesej) dan membuang teks mesej; pelayan melakukan long-poll ke Connect untuk rujukan dan membaca setiap mesej daripada Slack sendiri. Teks perintah slash melepasi Connect, itulah sebabnya [`/cc ticket`](#hantar-tiket-dari-slack) hanya menghasilkan draf
-- Token bot disulitkan untuk pelayan ini dan diperbaharui melalui Connect, jadi tiada token untuk ditampal atau diputar
-- Nama, perihalan dan perintah slash bot ialah milik apl kongsi. Baris Slack menyatakan sambungan berjalan pada apl kongsi dan tidak menawarkan **Sesuaikan bot**
-- Sebuah ruang kerja Slack hanya terikat kepada satu pelayan Control Center pada satu masa. Menambah apl dari pelayan lain akan memindahkannya ke sana dan sambungan pelayan ini akan berhenti
-
-Untuk bertukar antara mod, nyahsambung dan sambung dengan arah sebaliknya.
+- Connect hanya menyimpan rujukan bagi setiap mesej Slack, bukan teksnya. Teks perintah slash melepasi Connect, itulah sebabnya [`/cc ticket`](#hantar-tiket-dari-slack) hanya menghasilkan draf
+- Nama, perihalan dan perintah slash bot ialah milik apl kongsi. Tiada **Sesuaikan bot**
+- Ruang kerja Slack hanya boleh bersambung kepada satu pelayan Control Center pada satu masa. Menambah apl dari pelayan kedua ditolak dengan "Ruang kerja Slack ini sudah disambungkan kepada pelayan Control Center yang lain." Putuskannya pada pelayan pertama sebelum memindahkannya
 
 ### Apl anda sendiri: tiga cara untuk mendapatkannya
 
 | Laluan              | Anda sediakan                         | Control Center lakukan                                                                                                    |
-| ------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| ------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | **Berpandukan**     | Token konfigurasi apl (`xoxe-…`)      | Mencipta apl dengan skop, peristiwa, Socket Mode dan perintah slash yang betul; menyerahkan kepada anda dua langkah yang tiada API pada Slack |
 | **Cipta dalam Slack** | Tiada apa-apa                       | Membuka Slack dengan konfigurasi yang sama telah diisi; anda pilih ruang kerja dan sahkan                                  |
 | **Secara manual**   | Token apl yang sudah siap             | Mengesahkannya dan menyambung                                                                                             |
 
-Laluan berpandukan ialah satu-satunya laluan yang juga membolehkan apl itu _diurus_ dari Control Center, dan itulah yang membolehkan [Sesuaikan bot sembang](/ms-MY/manual-pengguna/panduan-cara/sesuaikan-bot-sembang/). Apl **Cipta dalam Slack** boleh dinaikkan taraf menjadi apl terurus kemudian dengan menampal token konfigurasi dalam dialog sambungan.
-
-Peristiwa apl Slack anda tidak pernah melalui Connect: Socket Mode menghantarnya terus ke pelayan ini.
+Hanya laluan berpandu yang membolehkan apl itu juga boleh diurus dari Control Center ([Sesuaikan bot sembang](/ms-MY/manual-pengguna/panduan-cara/sesuaikan-bot-sembang/)). Anda boleh menambahnya kemudian dengan menyambung semula menggunakan token konfigurasi apl.
 
 ## Pilihan A: biarkan Control Center mencipta apl
 
@@ -76,57 +65,25 @@ Token konfigurasi diputarkan pada setiap penggunaan. Control Center menyimpan ni
 
 ## Pilihan B: cipta dalam Slack, telah diisi
 
-Apl yang sama, tanpa token konfigurasi — Slack menyerahkan skrin ciptaannya sendiri dengan keseluruhan manifes sudah diisi.
-
 1. Dalam Control Center, pergi ke **Tetapan → Ruang kerja → Integrasi** dan tatal ke kad **Jambatan sembang**
 2. Pada blok Slack, klik **Cipta apl untuk saya**
 3. Laraskan nama apl, nama bot, perihalan dan perintah slash — semuanya ikut bersama pautan itu
 4. Klik **Cipta dalam Slack**. Penyemak imbas anda membuka halaman penciptaan apl Slack dengan konfigurasi telah diisi
-5. Pilih ruang kerja Slack dan sahkan. Skop, peristiwa, Socket Mode dan perintah slash sudah betul
+5. Pilih ruang kerja Slack dan sahkan
 6. Kembali dalam Control Center, ikut dua langkah yang tinggal yang ditunjukkan oleh dialog:
    - **Basic Information → App-Level Tokens**: jana token dengan skop `connections:write` (`xapp-…`)
    - **Install App**: pasang ke ruang kerja dan salin **Bot User OAuth Token** (`xoxb-…`)
 7. Klik **Tampal kelayakan** dan teruskan dengan [Sambung](#sambung)
 
-Slack tidak melaporkan apl mana yang diciptanya, jadi Control Center tidak mengetahui id apl itu dan pautan dalam langkah 6 menuju ke senarai apl anda dan bukan terus ke apl tersebut. **Sesuaikan bot** memerlukan token konfigurasi.
-
 ## Pilihan C: bina apl sendiri
 
-Cipta apl di [api.slack.com/apps](https://api.slack.com/apps), kemudian sediakannya seperti berikut.
+Cipta apl di [api.slack.com/apps](https://api.slack.com/apps) dan sediakannya dengan:
 
-**Socket Mode**: dayakannya dan biarkan setiap URL permintaan kosong. Slack menolak manifes yang meminta kedua-dua Socket Mode dan penghantaran webhook.
-
-**Skop token bot** (OAuth & Permissions):
-
-```text
-app_mentions:read
-assistant:write
-channels:history
-chat:write
-commands
-groups:history
-im:history
-users:read
-users:read.email
-```
-
-**Langganan peristiwa** (peristiwa bot):
-
-```text
-app_home_opened
-app_mention
-message.channels
-message.groups
-message.im
-```
-
-`message.channels` dan `message.groups` itulah yang membolehkan _balasan_ dalam utas Slack yang sudah dijambatkan berfungsi. Tanpanya, hanya sebutan pertama sahaja yang tiba.
-
-**Perintah slash**: `/cc` (apa-apa nama pun boleh — jambatan menggunakan apa-apa perintah yang terakhir digunakan untuk memanggilnya).
-
-**App Home**: dayakan tab Messages dan biarkan ia boleh ditulis, supaya ahli boleh menghantar DM kepada bot.
-
-**Token**: jana token peringkat apl dengan `connections:write`, kemudian pasang apl dan salin token OAuth pengguna bot.
+- **Socket Mode** diaktifkan dan setiap URL permintaan dikosongkan
+- Skop token bot dan peristiwa bot yang disenaraikan dalam [Keperluan apl Slack](/ms-MY/manual-pengguna/rujukan/jambatan-sembang/#keperluan-apl-slack). Tanpa `message.channels` dan `message.groups`, balasan dalam benang yang dijambatani tidak pernah sampai
+- Perintah slash, `/cc` secara lalai (sebarang nama berfungsi)
+- **App Home**: tab Mesej diaktifkan dan boleh ditulis, supaya ahli boleh menghantar DM kepada bot
+- Token peringkat apl dengan `connections:write`, kemudian pasang apl dan salin token OAuth pengguna bot
 
 ## Sambung
 
@@ -138,42 +95,15 @@ Inilah cara token apl anda sendiri sampai ke Control Center. Apl kongsi tidak me
 
 | Medan                                          | Nilai    | Tempatnya dalam Slack                                      |
 | ---------------------------------------------- | -------- | ---------------------------------------------------------- |
-| **Token OAuth pengguna bot**                   | `xoxb-…` | OAuth & Permissions → Bot User OAuth Token                 |
+| **Token bot**                                  | `xoxb-…` | OAuth & Permissions → Bot User OAuth Token                 |
 | **Token peringkat apl**                        | `xapp-…` | Basic Information → App-Level Tokens (`connections:write`) |
-| **Token muat semula konfigurasi apl** (pilihan) | `xoxe-…` | Pasangan token konfigurasi apl di api.slack.com/apps       |
-
-Awalan setiap nilai disemak pada kedua-dua pihak sebelum apa-apa dihantar, jadi
-nilai yang ditampal ke dalam kotak yang salah ditolak dengan ayat yang sama
-sama ada.
+| **Token konfigurasi apl (pilihan)**            | `xoxe-…` | Pasangan token konfigurasi apl di api.slack.com/apps       |
 
 4. Klik **Sambung**
 
-Control Center mengesahkan token bot dengan `auth.test` Slack _sebelum_ menyimpan apa-apa, jadi salah taip dilaporkan kepada anda dan bukan menjadi soket yang diam-diam tidak pernah berfungsi. Token peringkat apl hanya dapat dibuktikan dengan membuka soket, jadi token yang buruk muncul seketika kemudian sebagai ralat sambungan pada baris yang sama.
+Control Center menyemak token bot dengan Slack sebelum menyimpan apa-apa, jadi salah taip dilaporkan dengan serta-merta. Token peringkat apl yang buruk muncul seketika kemudian sebagai ralat sambungan pada baris yang sama.
 
-Tanpa token konfigurasi apl yang pilihan, sambungan itu berfungsi dengan baik — anda hanya tidak boleh menyunting bot dari Control Center.
-
-## Apa yang berlaku apabila menyambung
-
-- Menyimpan kelayakan dalam direktori ruang kerja itu sendiri, di sebelah pangkalan datanya, boleh dibaca oleh pemilik sahaja. Ia tidak pernah kembali kepada klien. Bagi apl kongsi, itu ialah geran bermeterai; token bot jangka pendek yang diperbaharui daripadanya kekal dalam memori
-- Mula menerima sebutan, balasan benang Slack, DM dan arahan slash: melalui satu sambungan Socket Mode untuk apl sendiri anda, atau melalui tinjauan panjang Connect tunggal pelayan untuk apl kongsi
-- Memasang semula setiap benang Slack yang pernah dijambatkan, supaya sambung semula meneruskan perbualan sedia ada dan tidak membiarkannya tergantung
-- Tidak menelan kos untuk ruang kerja yang tiada apl sembang: tiada soket, tiada pemasa, tiada trafik
-
-:::note[Di mana token berada dan mengapa bukan dalam rantai kunci]
-Kelayakan bot ialah satu fail JSON biasa bagi setiap penyedia di
-`<dataDir>/<workspaceId>/chat_credentials/`, ditulis secara atomik dan
-diketatkan kepada pemilik sahaja. Itu memang disengajakan, bukan kecuaian:
-memadam ruang kerja akan menyahpaut direktori itu supaya tokennya turut hilang
-dan `workspace.export` serta sandaran menyalin `workspace.db` — bukan direktori
-itu — jadi ruang kerja yang anda serahkan kepada orang lain tidak pernah
-membawa token bot yang masih aktif di dalamnya. Akibatnya, memulihkan ruang
-kerja di tempat lain bermakna menyambung semula Slack di sana.
-
-Akses kepada jambatan ini ialah **keahlian** ruang kerja, bukan pemilikan token.
-Akaun Slack perlu dipautkan kepada pengguna Control Center yang merupakan ahli
-dengan peranan menulis. Sambung, putuskan, pemasangan apl kongsi, persediaan berpandukan, pautan
-persediaan dan penyesuaian bot semuanya dikawal oleh pentadbir.
-:::
+Menyambung juga mengaktifkan semula setiap benang Slack yang telah dijambatani sebelum ini, supaya sambung semula meneruskan perbualan sedia ada.
 
 ## Sahkan
 
@@ -185,15 +115,7 @@ Baris Slack menunjukkan teg status: **Langsung**, **Menyambung…**, **Ralat sam
 
 Setiap ahli yang ingin menggunakan jambatan ini kemudian memautkan akaunnya sendiri — lihat [Pautkan akaun Slack anda](/ms-MY/manual-pengguna/panduan-cara/pautkan-akaun-sembang/).
 
-## Rupa balasan dalam Slack
-
-Di atas perkataan yang distrim terletak satu kad berkumpulan dengan satu baris bagi setiap langkah. Persediaan ialah satu baris yang tajuknya berubah daripada `Working on it…` kepada `Cloning …` kepada `Starting the agent…`. Penaakulan menambah baris `Thinking…`; apabila langkah itu selesai, satu pemikiran pendek boleh muncul padanya. Setiap alat mempunyai barisnya sendiri (`Read lib/main.dart`). Jawapan tiba sebagai teks biasa di bawah kad. Kad menjadi lengkap apabila giliran selesai dan menjadi ralat apabila larian gagal, terganggu, atau mencapai had gilirannya.
-
-Kad bermula sebaik sahaja bot menerima sebutan itu — `Working on it…` — jadi utas Slack tidak senyap semasa ruang kerja masih dibina. Sebutan pertama anda dalam saluran Slack mencipta perbualan itu, yang mengklon repositori tempat ejen bekerja, jadi baris persediaan itu kemudian berbunyi `Cloning acme/widgets…`, kemudian `Setting up Reviewer…`, kemudian `Starting the agent…`, kemudian baris `Thinking…` sebaik sahaja ejen benar-benar menaakul. Pada repositori besar, persediaan pertama itu mengambil masa; kad itulah cara anda tahu ia sedang berfungsi dan bukan mengabaikan anda. Sebutan kemudian dalam utas Slack yang sama tetap dibuka dengan `Working on it…`, kemudian melangkau langkah klon kerana ruang kerja sudah wujud.
-
-Penaakulan sebagai dinding teks dan output alat tidak pernah meninggalkan Control Center — pemikiran pada baris `Thinking…` ialah satu baris pendek, bukan transkrip. **View in Control Center** pada kad membuka perbualan penuh dalam apl desktop — pautan itu menuju ke pelayan Control Center anda sendiri, yang menyerahkan penyemak imbas kepada apl tersebut.
-
-Jika tiada apa-apa berlaku apabila anda mengkliknya, pelayan yang menghantar mesej itu tidak dapat dicapai dari mesin yang anda klik (contohnya pelayan loopback sahaja yang diklik dari telefon), atau Control Center tidak berjalan di situ. Pelayan yang tiada alamat boleh dicapai menghantar kad tanpa butang dan bukannya butang yang menuju ke tempat kosong.
+Sebutan pertama dalam saluran mencipta perbualan dan mengklon repositori yang digunakan ejen, yang mungkin mengambil sedikit masa pada repositori besar. Kad di atas balasan menunjukkan setiap langkah persediaan, kemudian **View in Control Center** membuka perbualan dalam apl desktop.
 
 ## Hantar tiket dari Slack
 
@@ -203,70 +125,51 @@ Mana-mana ahli yang dipautkan dengan peranan menulis boleh mencadangkan tiket da
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Teks sebelum `|` ialah tajuk, teks selepasnya ialah perihalan. Bot membalas bahawa ia telah menghasilkan
-draf. Tiada tiket dicipta lagi dan tiada automasi tiket dicetuskan: draf menunggu anda dalam
-**Tetapan → Anda → Profil → Draf tiket daripada sembang**, tempat anda boleh membetulkan
-tajuk dan perihalan, kemudian klik **Cipta tiket** atau **Buang**.
+Teks sebelum `|` ialah tajuk, teks selepasnya ialah perihalan. Bot membalas bahawa ia telah menghasilkan draf tiket. Belum ada apa-apa dicipta: draf menunggu anda dalam **Tetapan → Anda → Profil → Draf tiket daripada sembang**, tempat anda boleh membetulkan tajuk dan perihalan, kemudian klik **Cipta tiket** atau **Buang**.
 
 - Hanya ahli yang menjalankan perintah itu melihat draf
-- Draf yang anda tinggalkan akan digugurkan selepas sehari. Draf disimpan dalam memori, jadi memulakan semula pelayan juga menggugurkannya
-- Kad hanya muncul selagi anda masih mempunyai draf
-
-Teks perintah tidak boleh dibaca semula dari Slack dan, pada apl kongsi, ia telah melalui Connect. Mencipta tiket dalam
-Control Center itulah yang menjadikannya milik anda.
+- Draf yang anda tinggalkan digugurkan selepas sehari, dan memulakan semula pelayan menggugurkan semua draf
 
 ## Putarkan token
 
-Bahagian ini terpakai untuk apl anda sendiri. Apl kongsi tiada token untuk diputar.
-
-Tampal semula nilai baharu dalam dialog sambungan dan klik **Sambung**. Menyambung menggantikan apa-apa sambungan yang sedang berjalan untuk ruang kerja ini, jadi soket didail semula dengan kelayakan baharu.
-
-Dua token yang diperlukan mesti ada pada setiap sambungan. Token konfigurasi apl yang pilihan mengekalkan nilai tersimpannya apabila anda membiarkan kotak itu kosong, jadi memutarkan token bot tidak pernah menghilangkan keupayaan anda untuk menyunting apl.
+Ini terpakai pada apl anda sendiri. Tampal semula nilai baharu dalam dialog sambungan dan klik **Sambung**. Dua token yang diperlukan mesti ada pada setiap sambungan; token konfigurasi apl yang pilihan mengekalkan nilai tersimpannya apabila anda membiarkan kotak itu kosong.
 
 ## Putuskan
 
-Klik **Putuskan** pada baris Slack (pentadbir sahaja). Sambungan ditutup dan kelayakan dilupakan. Bagi apl kongsi, Control Center juga menyahpasang bot daripada ruang kerja Slack dan melepaskan ikatannya dengan pelayan ini.
+Klik **Putuskan** pada baris Slack (pentadbir sahaja). Sambungan ditutup dan kelayakan dilupakan. Bagi apl kongsi, Control Center juga menyahpasang bot daripada ruang kerja Slack dan membebaskannya untuk disambung ke pelayan lain.
 
-Pautan ruang dan pengguna sengaja dikekalkan: menyambung semula apl yang sama memulihkan setiap utas Slack yang dijambatkan. Ia baris berskop ruang kerja, jadi memadam ruang kerja tetap membuangnya.
+Hubungan benang yang dijambatani dan akaun yang dipautkan kekal: menyambung semula apl yang sama memulihkan setiap benang Slack yang dijambatani.
 
 ## Penyelesaian masalah
 
 ### Baris itu menyatakan "Ralat sambungan"
 
-Baca ralat yang dipaparkan di sebelah teg itu. Kelayakan yang ditolak (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) bersifat muktamad — jambatan berhenti mencuba semula dan menunggu token baharu, kerana mencuba semula token yang telah dibatalkan selama-lamanya hanya mengenakan had kadar kepada anda. Tampal semula token itu dalam dialog sambungan.
+Baca ralat yang dipaparkan di sebelah teg itu. Kelayakan yang ditolak (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) menghentikan jambatan sehingga anda menampal semula token dalam dialog sambungan.
 
 Ralat `missing_scope` bermakna apl dipasang dengan lebih sedikit skop daripada yang diperlukan oleh jambatan. Tambah skop yang hilang, pasang semula apl dalam Slack, kemudian sambung semula.
-
-Apa-apa yang bersifat sementara (soket terputus, gangguan kecil Slack) akan bersambung semula dengan sendirinya menggunakan backoff eksponen yang dihadkan pada 30 saat dan putaran soket rutin Slack tidak meningkatkan backoff itu.
 
 ### Bot tidak menjawab sebutan
 
 - **Adakah bot berada dalam saluran itu?** Slack hanya menghantar mesej saluran kepada apl yang menjadi ahli. Jalankan `/invite @your-bot-name`
 - **Adakah anda telah dipautkan?** Ahli yang belum dipautkan menerima balasan dalam utas Slack itu yang menerangkan cara memautkan. Lihat [Pautkan akaun Slack anda](/ms-MY/manual-pengguna/panduan-cara/pautkan-akaun-sembang/)
-- **Adakah anda ahli ruang kerja dengan peranan menulis?** `viewer` atau `guest` diberitahu bahawa peranannya baca sahaja. Jambatan tidak pernah memulakan kerja bagi pihak seseorang yang tidak dapat diatributkannya
-- **Adakah ruang kerja itu mempunyai ejen?** Tanpa ejen, mesej itu disimpan tetapi tiada sesiapa untuk menjawabnya
+- **Adakah anda ahli ruang kerja dengan peranan menulis?** `viewer` atau `guest` diberitahu bahawa peranannya baca sahaja
+- **Adakah ruang kerja itu mempunyai ejen?** Perbualan baharu membangunkan ejen CEO ruang kerja itu, atau ejen pertamanya. Tanpa ejen, mesej itu disimpan tetapi tiada sesiapa untuk menjawabnya
 
 ### Ia menjawab dalam saluran tetapi mengabaikan mesej biasa
 
-Itu memang disengajakan. Di luar DM, jambatan hanya bertindak ke atas mesej yang menyebut bot, atau balasan dalam utas Slack yang sudah dimilikinya. Selebihnya ialah perbualan orang lain.
+Itu memang disengajakan. Di luar DM, jambatan hanya bertindak ke atas mesej yang menyebut bot, atau balasan dalam utas Slack yang sudah dimilikinya.
 
 ### Balasan tiba sebagai satu mesej besar dan bukannya distrim
 
-Baris itu menyatakan "Penstriman langsung dimatikan untuk apl Slack ini — balasan tiba sebagai satu mesej." Balasan strim Slack memerlukan ciri Agents & AI Apps pada pelan berbayar; apabila Slack menolaknya, jambatan berhenti memintanya sepanjang hayat sambungan itu dan menyiarkan balasan penuh sebaliknya. Tiada apa yang hilang — transkrip penuh sentiasa ada dalam Control Center.
-
-Penstriman juga memerlukan penambat utas Slack, jadi balasan yang tiada utas Slack untuk berkembang di dalamnya disiarkan sepenuhnya. Kad tugasan tetap tiba sama ada: pada balasan penuh ia menaiki mesej yang sama, sudah lengkap.
-
-### Balasan tiada kad di atasnya
-
-Kad tugasan Slack ialah sebahagian daripada permukaan Agents & AI Apps baharu yang sama seperti penstriman dan Slack hanya menolaknya pada masa panggilan. Apabila ia berbuat demikian, Control Center mengekalkan balasan dan menggugurkan kad itu sepanjang hayat sambungan tersebut — jawapan tanpa baris status lebih baik daripada baris status tanpa jawapan.
+Baris itu menyatakan "Penstriman langsung dimatikan untuk apl Slack ini — balasan tiba sebagai satu mesej." Balasan strim Slack memerlukan ciri Agents & AI Apps pada pelan berbayar; apabila Slack menolaknya, jambatan menyiarkan balasan penuh sepanjang hayat sambungan itu. Perkara yang sama berlaku pada kad tugas di atas balasan. Transkrip penuh sentiasa ada dalam Control Center.
 
 ### "Control Center memerlukan token konfigurasi apl untuk menyunting bot"
 
-Baris **Sesuaikan bot** dilumpuhkan kerana sambungan itu tiada token konfigurasi apl. (Pada apl kongsi tiada baris **Sesuaikan bot** langsung: bot ialah milik apl kongsi.) Ini dijangka bagi apl yang dibuat secara manual atau melalui **Cipta dalam Slack** — Slack tidak pernah memberitahu Control Center apl mana itu. Jana pasangan token di api.slack.com/apps dan sambung semula dengan token muat semula diisi.
+Baris **Sesuaikan bot** dilumpuhkan kerana sambungan itu tiada token konfigurasi apl, yang dijangka bagi apl yang dibuat secara manual atau melalui **Cipta dalam Slack**. Jana pasangan token di api.slack.com/apps dan sambung semula dengan token diisi.
 
 ### Jawapan panjang dipotong
 
-Slack mengehadkan satu mesej pada 40,000 aksara, jadi jambatan memotong pada 39,000 dan menambah penunjuk ke Control Center — balasan yang dipendekkan lebih baik daripada balasan yang ditolak terus oleh Slack. Teks penuh sentiasa ada dalam transkrip ruang.
+Slack mengehadkan satu mesej pada 40,000 aksara, jadi jambatan memotong pada 39,000 dan menambah penunjuk ke Control Center. Teks penuh sentiasa ada dalam transkrip ruang.
 
 ## Panduan berkaitan
 

@@ -10,142 +10,84 @@ turns any event into a recorded, summarized [meeting](/manual/concepts/meetings/
 
 ## What it changes on Google
 
-Only what you do yourself. You can answer an invitation, book an event (drag
-across the time grid, or the **+** button), move or stretch one on the grid and
-delete one. Only your own events and the ones you organize move: a guest's
-change would leave everyone else at the old time. Each change is made
-by the server with your own account's sign-in, on your own calendars, and the
-server refuses an event on another member's account or on a calendar shared
-with you read-only. Google emails the guests, as it would from Google Calendar.
-Moving or deleting one occurrence of a recurring event leaves the rest of the
-series.
+Only what you do yourself. You can answer an invitation, book an event, move or
+stretch one on the grid and delete one. Only your own events and the ones you
+organize move: a guest's change would leave everyone else at the old time. Each
+change is made by the server with your own account's sign-in, and the server
+refuses an event on another member's account or on a calendar shared with you
+read-only. Google emails the guests, as it would from Google Calendar.
 
-Every connect, through Connect or the server's own Google client, requests
-`calendar.events` (read and change events) and `calendar.calendarlist.readonly`
-(see which calendars the account has) plus `openid email`. The server refuses a
-sign-in that comes back with a different set, so an account connected with the
-earlier read-only scope must be reconnected.
-
-Events are synced into the workspace's own database **on the server**
-(`<dataDir>/<workspaceId>/workspace.db`) and rendered by every client over RPC.
-No client holds a Google credential.
+Every sign-in requests `calendar.events` (read and change events),
+`calendar.calendarlist.readonly` (see which calendars the account has) and
+`openid email`. The server refuses a sign-in that comes back with a different set, so an
+account connected with the older read-only scope must be reconnected.
 
 ## Per-workspace accounts
 
-Calendar accounts are workspace-scoped, like everything else in Control Center,
-and each belongs to the member who connected it. Each
-[workspace](/manual/concepts/workspaces/) connects its own Google accounts and
-one workspace's events and credentials are never visible from another. Two
-members who connect the same Google address get two accounts. Switching
-workspaces switches which calendars you see.
+Calendar accounts belong to one [workspace](/manual/concepts/workspaces/) and to
+the member who connected them. One workspace's events and credentials are never
+visible from another, and two members who connect the same Google address get
+two accounts. Switching workspaces switches which calendars you see.
 
 A workspace can connect **multiple** Google accounts, such as a work account and
-a personal one and their events are merged into the same views.
+a personal one, and their events are merged into the same views.
 
 ## How sign-in reaches the server
 
-Connecting is a browser sign-in, and the server finishes it. Which client runs
-it is the server owner's choice:
+Connecting is a browser sign-in, and the server finishes it. Which Google client
+runs it is the server owner's choice:
 
-- **The server's own Google client.** A Web application client registered with
-  the redirect `<server origin>/oauth/google/callback`. Google sends the browser
-  straight back to the server, so the browser must be able to reach it
+- **The server's own Google client.** Google sends the browser straight back to
+  the server, so the browser must be able to reach it
 - **Control Center Connect.** Google sends the browser back to Connect, which
-  shows an 8-character code and a `control-center://` link. The person types
-  the code into the app, or follows the link, and the server claims the sign-in
-  with it. The server needs no public address for this, which is how a headless
-  server on a private network connects calendars
+  shows an 8-character code and a `control-center://` link. The server claims
+  the sign-in with that code, so it needs no public address. This is how a
+  headless server on a private network connects calendars
 
-An own client always takes precedence. A client id without its secret is an
-unfinished setup and refuses sign-ins rather than falling back to Connect.
+A workspace can also use a Google client of its own. Credentials never leave the
+server: no client holds a Google credential, and every client reads the events
+the server synced. The server refreshes access by itself; when Google
+permanently invalidates an account (a revoked or long-expired session), or the
+sign-in was issued by a client this server no longer uses, the calendar shows a
+**Reconnect** banner instead of failing silently.
 
-Credentials never leave the server. They are written to the server's
-`secrets.json` in its data directory, keyed `google_google:<workspaceId>:<userId>:<email>`,
-alongside the databases and under the same host-filesystem trust boundary. An
-own-client sign-in stores its access and refresh tokens. A Connect sign-in
-stores only a sealed credential that Connect opens for this server alone; the
-access token stays in memory. The server refreshes access automatically and,
-when Google permanently invalidates an account (a revoked or long-expired
-session), publishes `CalendarAuthExpired` and surfaces a **reconnect** banner
-instead of failing silently. A sign-in this server can no longer use (issued by
-a different own client, or sealed for a different install or Connect) is
-cleared the next time it is read and shows the same banner.
-
-No build carries Google credentials. The server's client comes from **Settings
-→ Server → Single sign-on → Provider apps** or the server's `.env` file
-(`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`). There is deliberately
-no command-line flag: a secret on a command line is readable through `ps`, and
-the server refuses to start when the secret is exported in its process
-environment.
-
-For running your own Google project, see
+For setting up your own Google client, see
 [Connect a Google Calendar](/manual/guides/connect-calendar/).
 
 ## Sync
 
-The server pulls a rolling window of each connected account's events — every
-calendar on the account, not just the primary — **every two minutes**, plus on
-demand (start, connect, manual refresh). The short cadence is affordable because
-the sweep is incremental: each calendar carries its own sync token, so an
-unchanged calendar costs one near-empty response rather than re-fetching a
-six-month window.
-
-Recurring events are expanded server-side, so no client ever parses a recurrence
-rule. Navigating to a month outside the current window lazily loads that range.
-Deleted or moved-out-of-range events are reconciled away on the next sync.
-
-## Views
-
-| View       | What it shows                                         |
-| ---------- | ----------------------------------------------------- |
-| **Month**  | A full month grid (powered by the `kalender` package) |
-| **Week**   | A week's timed events in a time-grid                  |
-| **Day**    | A single day's timed events in a time-grid            |
-| **Agenda** | A scrollable list of upcoming events                  |
-
-Open the calendar at `/calendar`; selecting an event opens its detail at
-`/calendar/:eventId`. The view you pick is stored in that client's own
-preferences, so it does not follow you to another device.
+The server pulls each connected account's events, from every calendar on the
+account, **every two minutes**, and on demand when you connect or press **Sync
+now**. The sweep is incremental, so an unchanged calendar costs almost nothing.
+It keeps a window of 90 days back and 90 days ahead; opening a month outside it
+fetches that month from Google for your own accounts. Recurring events are
+expanded on the server.
 
 ## Meeting alerts
 
-A per-minute scheduler scans for events starting within a configurable lead
-window and fires a **"meeting starting soon"** notification (a
-`MeetingStartingSoon` [domain event](/manual/concepts/domain-events/)). The
-notification carries the join URL when one is present and clicking it opens the
-event detail. Its **Join meeting** and **Join and record** actions, on the
-in-app banner and on the OS notification alike, open the call without opening
-the event first; an event without a call link offers **Record meeting**
-instead. Alerts are de-duplicated against the event's `alertedAt`, so the
-same meeting never alerts twice, even across restarts and an event whose start
-passed while the app was closed never replays.
-
-Two limits are easy to trip over. The scheduler runs **client-side on the
-desktop** and only for the workspace you currently have open — a workspace you
-are not in raises no alert. And the web build has no OS-notification pipeline at
-all, so it raises none either.
+The server raises a **Meeting starting soon** notification when one of your
+events enters your lead time (5, 10, 15 or 30 minutes, set in
+**Settings → You → Notifications**). It runs for every workspace, whether or not
+a client is open, so the alert also reaches your phone. Each event alerts once,
+and a meeting that started while the server was down never alerts late. The
+alert's **Join meeting** and **Join and record** actions open the call without
+opening the event first; an event without a call link offers **Record meeting**
+instead.
 
 ## Record and link
 
 From a calendar event you can start a [meeting recording](/manual/concepts/meetings/)
-seeded with the event's title. Control Center stores a one-to-one link between
-the recording and the event, so the meeting's notes and the calendar entry stay
-connected without either feature depending on the other.
+seeded with the event's title, and the recording stays linked to the event. You
+can also link an existing meeting to an event, or an event to a meeting,
+afterwards. Recording from an event is desktop-only.
 
-**Join and record** is desktop-only. On the web client the action
-reports that recording is unavailable — even though the meetings screen's own
-record flow does work in the browser.
-
-:::note[Agents cannot read your calendar]
-There are no calendar MCP tools. An agent cannot list events, read an event's
-details, book, move, delete or RSVP on your behalf; the `calendar.*` surface is RPC
-for human clients only.
-:::
+Agents have no calendar tools: they cannot list, book, move, delete or answer
+events on your behalf.
 
 ## See also
 
 - [Meetings and transcription](/manual/concepts/meetings/): what happens after you start a recording
 - [Workspaces and isolation](/manual/concepts/workspaces/): why calendar accounts are per-workspace
-- [Domain events](/manual/concepts/domain-events/): `MeetingStartingSoon` and `CalendarAuthExpired`
 - [Connect a Google Calendar](/manual/guides/connect-calendar/)
 - [Record and summarize a meeting](/manual/guides/record-meeting/)
+- [Configure notifications](/manual/guides/notifications/)

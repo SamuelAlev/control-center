@@ -186,6 +186,7 @@ class SsoConnectionForm extends StatelessWidget {
           SettingsField(
             label: _attributeLabel(l10n, field.$1),
             controlWidth: 280,
+            trailingControl: true,
             child: SsoTextField(
               value: _string(field.$1, field.$2),
               enabled: !busy,

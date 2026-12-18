@@ -2,7 +2,7 @@
 title: Analitik penggunaan
 description: Apa yang dicatat Control Center saat analitik penggunaan aktif, siapa yang memutuskan, dan apa yang tidak pernah dikirim.
 slug: id-ID/panduan-pengguna/referensi/analitik-penggunaan
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center dapat mengirim **event penggunaan berpseudonim** ke instans [Umami](https://umami.is). Analitik penggunaan **nonaktif sampai operator server mengaktifkannya**. Pengaturan ini milik server dan berlaku untuk setiap klien yang terhubung ke server tersebut: aplikasi desktop, aplikasi web, ponsel, dan server itu sendiri.
@@ -19,7 +19,7 @@ Analitik penggunaan terpisah dari **Bagikan laporan crash**, yaitu pengaturan pe
 | `DO_NOT_TRACK=1` | Lingkungan `cc_server` | Menghentikan pelaporan milik server itu sendiri, apa pun posisi sakelarnya. Klien tetap mengikuti sakelar |
 | Server demo | Otomatis | Server demo publik tidak mengirim apa pun atas namanya sendiri. Pengunjung tidak dapat mengubah sakelar |
 
-Klien membaca pengaturan dari server (`telemetry.config`, lalu secara langsung melalui `telemetry.watch`). Sampai jawabannya tiba, event menunggu di buffer kecil dalam memori. Jika jawabannya tidak, buffer dibuang. Menonaktifkan sakelar akan membuang semua yang masih dalam antrean dan langsung menghentikan pengiriman di setiap klien.
+Sampai klien membaca pengaturan dari server, event-nya menunggu di buffer kecil dalam memori, dan dibuang bila jawabannya tidak. Mematikan sakelar akan membuang apa pun yang masih dalam antrean dan langsung menghentikan pengiriman di setiap klien.
 
 ## Apa yang tidak pernah dikirim
 
@@ -91,7 +91,7 @@ Dicatat oleh aplikasi desktop, aplikasi web, dan ponsel untuk tindakan yang dila
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | Mode fokus berakhir, lebih awal atau saat waktunya habis |
 | `dictation_started` | | Dikte di composer dimulai |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | Dikte berakhir. Hanya panjang transkripnya yang dicatat |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | Aplikasi meminta server menjalankan pipeline |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | Aplikasi meminta server menjalankan pipeline |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | Run yang gagal dicoba lagi |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | Sebuah run dibatalkan dari aplikasi |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | Langkah yang sedang berjalan dihentikan paksa |
@@ -128,7 +128,7 @@ Dicatat oleh `cc_server` untuk fakta yang tidak dilihat tepat satu kali oleh sat
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | Run agen selesai |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | Agen berhenti untuk menunggu seseorang |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | Kebijakan aksi menolak aksi agen |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Run pipeline berakhir. `trigger` berisi `manual`, jenis event yang memulainya, atau hanya jenis dari trigger bernama (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Run pipeline berakhir. `trigger` berisi `manual`, jenis event yang memulainya, atau hanya jenis dari trigger bernama (`webhook`) |
 | `pull_request_published` | `workspace_id`, `pr_id` | Pull request dipublikasikan dari sebuah space |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | Pull request yang dibuka agen di-merge |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | Rekaman rapat disimpan |
@@ -153,11 +153,13 @@ Event dikirim satu per satu ke `<host>/api/send` dari antrean dalam memori yang 
 
 ## Mengarahkan build ke instans lain
 
-Tujuannya ditetapkan saat build:
+Tujuannya ditetapkan saat build, dengan define build berikut:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-Adaptor penyedia berada di `packages/cc_analytics`. Untuk mendukung layanan analitik lain, tambahkan adaptor di sana. Rencana pelacakan dan aturan privasinya tetap sama.
+## Lihat juga
+
+- [CLI cc_server](/id-ID/panduan-pengguna/referensi/cli-cc-server/#variabel-lingkungan-lain): `DO_NOT_TRACK` dan `CC_ANALYTICS_DEBUG`

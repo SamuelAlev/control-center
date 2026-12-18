@@ -511,7 +511,7 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
     // from stop(), or a prior re-run). If so, do nothing: re-triggering would
     // dedup to null.
     final active = await pipelineRunRepo.activeForDedupKey(
-      templateId: 'meeting_summary',
+      pipelineId: 'meeting_summary',
       workspaceId: workspaceId,
       dedupKey: meetingId,
     );
@@ -562,7 +562,7 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
       return;
     }
     final active = await pipelineRunRepo.activeForDedupKey(
-      templateId: 'meeting_summary',
+      pipelineId: 'meeting_summary',
       workspaceId: workspaceId,
       dedupKey: meetingId,
     );

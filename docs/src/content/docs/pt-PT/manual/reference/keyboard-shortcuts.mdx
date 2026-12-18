@@ -2,28 +2,24 @@
 title: Atalhos de teclado
 description: O registo completo de atalhos de teclado, por âmbito, com as condições em que cada atalho é acionado.
 slug: pt-PT/manual/referencia/atalhos-de-teclado
-sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
+sourceHash: 5a45035405e3d06f77de1bc53678888bc5d8d2e6
 ---
 
-Os atalhos vêm de um único registo `const`, `KeybindingRegistry` em `lib/core/constants/keybindings.dart`. Contém **50 associações**. A caixa de diálogo **Atalhos de teclado** (prima `?` ou abra-a a partir do menu Ajuda) mostra os atalhos globais e os do ecrã atual. É uma **referência só de leitura**: não existe interface de reatribuição nem ficheiro de atalhos do utilizador.
+O diálogo **Atalhos de teclado** (prima `?`, ou abra-o a partir do menu de ajuda) mostra os atalhos globais e os do ecrã atual. Os atalhos não podem ser reatribuídos.
 
-`Cmd` abaixo é o modificador de comando principal — ⌘ no macOS, Ctrl no Windows e no Linux. Uma associação só é acionada quando o respetivo comando tem um handler registado no ecrã atual e a sua cláusula `when` se verifica; `!textInputFocus` significa que a tecla é encaminhada para um campo de texto em foco.
+`Cmd` é o modificador principal de comando: ⌘ no macOS, Ctrl no Windows e Linux. «Não estar a escrever num campo» significa que a tecla vai para um campo de texto com foco. Quando um ecrã e a tabela global associam as mesmas teclas, prevalece a associação do ecrã.
 
-Não existe nenhum atalho de navegação por teclas numéricas. A caixa de entrada, os tickets, as pull requests e o resto alcançam-se a partir da barra lateral ou com ⌘K. A Observabilidade também não tem atalho.
+## Global
 
-## Global (19)
+Disponível em qualquer parte da aplicação.
 
-Âmbito `global`, por isso estão ativos em qualquer ponto do shell.
-
-### Sistema
-
-| Atalho                                      | Ação                                             | Condição                                                   |
+| Atalho                 | Ação                                    | Condição                   |
 | ------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
 | `Cmd/Ctrl + K`                              | Paleta de comandos                               | —                                                          |
 | `Shift + /` (`?`)                           | Folha de referência de atalhos de teclado        | Não está a escrever num campo                              |
 | `Cmd/Ctrl + Z`                              | Desfazer                                         | Não está a escrever num campo (um campo em foco mantém o seu próprio desfazer) |
 | `Cmd/Ctrl + Shift + Z`                      | Refazer                                          | Não está a escrever num campo                              |
-| `Cmd/Ctrl + Shift + T`                      | Alternar tema                                    | —                                                          |
+| `Cmd/Ctrl + Shift + T`                      | Alternar tema                                    | Fora de um espaço ou de um pull request, onde reabre um separador fechado |
 | `Cmd/Ctrl + ,`                              | Abrir definições (abre em `/settings/you/profile`) | —                                                      |
 | `Cmd/Ctrl + Shift + Alt + F`                | Alternar o modo de concentração                  | —                                                          |
 | `Cmd/Ctrl + Shift + W`                      | Alternar o seletor de espaços de trabalho        | —                                                          |
@@ -31,82 +27,81 @@ Não existe nenhum atalho de navegação por teclas numéricas. A caixa de entra
 | `Cmd/Ctrl + [`                              | Espaço de trabalho anterior                      | —                                                          |
 | `Cmd/Ctrl + Alt + 1` … `Cmd/Ctrl + Alt + 9` | Mudar para o espaço de trabalho 1–9              | —                                                          |
 
-## Lista de pull requests (3)
+## Caixa de entrada
 
-Âmbito `/pull-requests`. Todos exigem `route == '/pull-requests'` e que nenhum campo de texto esteja em foco, por isso não são acionados enquanto a rota de detalhe da PR estiver aberta sobre a lista.
-
-| Atalho  | Ação                   |
-| ------- | ---------------------- |
-| `R`     | Atualizar              |
-| `Enter` | Abrir PR               |
-| `F`     | Abrir o menu de filtros |
-
-`Enter` (`pr.list-open`) está declarado no registo e aparece na caixa de diálogo **Atalhos de teclado**, mas **o ecrã da lista não regista um handler para ele**, por isso atualmente não é acionado. `F` abre o menu de filtros (`pr.list-open-filter`), e não a pesquisa.
-
-## Detalhe da pull request (2)
-
-Âmbito `/pull-requests/`. A atualização exige que nenhum campo de texto esteja em foco. Fechar o separador não tem guarda de entrada de texto (uma combinação modificada com ⌘ nunca é texto simples) e tem uma expressão regular de rota, para não ser acionado na lista.
-
-| Atalho         | Ação           | Condição                              |
-| -------------- | -------------- | ------------------------------------- |
-| `R`            | Atualizar      | Não está a escrever num campo         |
-| `Cmd/Ctrl + W` | Fechar separador | Numa localização `/pull-requests/<…>` |
-
-A mudança de separador (`1`/`2`/`3`), o marcar um ficheiro como visto e o recolher (`V`/`C`), a lista de ficheiros (`T`) e a pesquisa no diff (`Cmd/Ctrl + F`) são geridos pelo handler próprio do visualizador de diffs — consulte [Teclas do visualizador de diffs fora do registo](#teclas-do-visualizador-de-diffs-fora-do-registo).
-
-## Caixa de entrada (1)
-
-| Atalho | Ação                   |
-| ------ | ---------------------- |
+| Atalho          | Ação                                                                              |
+| -------- | ---------------- |
 | `F`    | Abrir o menu de filtros |
 
-Exige `route == '/inbox'` e que nenhum campo de texto esteja em foco.
+Não estar a escrever num campo.
 
-## Perfis de utilizador e de equipa do GitHub (3)
+## Lista de pull requests
 
-Âmbito `/users/`. A cláusula `when` é uma expressão regular aplicada a `/users/<login>` **ou** `/teams/<organization>/<slug>`, além de exigir que nenhum campo de texto esteja em foco.
+Todos exigem a própria lista (e não um pull request aberto por cima dela) e nenhum campo de texto com foco.
 
-| Atalho         | Ação               |
-| -------------- | ------------------ |
+| Atalho          | Ação                                                                              |
+| -------- | ---------------- |
+| `R`            | Atualizar          |
+| `Enter` | Abrir PR               |
+| `F`    | Abrir o menu de filtros |
+
+`Enter` abre a linha com foco.
+
+## Detalhe do pull request
+
+| Atalho                 | Ação                                    | Condição                   |
+| ---------------------- | ----------------- | --------------------- |
+| `R`            | Atualizar      | Não está a escrever num campo         |
+| `Cmd/Ctrl + W`         | Fechar separador  | —                     |
+| `Cmd/Ctrl + Shift + T` | Reabrir separador fechado | —                 |
+| `Cmd/Ctrl + P`         | Ir para o ficheiro | —                    |
+
+O diff tem teclas próprias: veja [Visualizador de diferenças](#visualizador-de-diferenças).
+
+## Perfis de utilizadores e equipas do GitHub
+
+Em `/users/<login>` e `/teams/<organization>/<slug>`, quando não estiver a escrever num campo.
+
+| Atalho          | Ação                                                                              |
+| -------------- | ------------ |
 | `R`            | Atualizar          |
 | `/`            | Focar a pesquisa   |
 | `Cmd/Ctrl + F` | Focar a pesquisa   |
 
-## Espaços (9)
+## Espaços
 
-Âmbito `/spaces`. As cláusulas `when` usam uma expressão regular, por isso são acionadas tanto na lista de espaços (`/spaces`) como num espaço selecionado (`/spaces/<id>`).
+Na lista de espaços e dentro de um espaço.
 
 | Atalho                 | Ação                                    | Condição                   |
-| ---------------------- | --------------------------------------- | -------------------------- |
-| `Enter`                | Enviar mensagem                         | —                          |
-| `Cmd/Ctrl + N`         | Novo espaço                             | Numa rota `/spaces`        |
+| ---------------------- | ---------------------- | --------------------- |
+| `Enter`                | Enviar mensagem                         | No campo de mensagem       |
+| `Cmd/Ctrl + N`         | Novo espaço            | —                     |
 | `J`                    | Espaço seguinte                         | Não está a escrever num campo |
 | `K`                    | Espaço anterior                         | Não está a escrever num campo |
 | `Cmd/Ctrl + Shift + D` | Ditado com premir para falar            | —                          |
-| `Cmd/Ctrl + T`         | Abrir separador do editor               | Numa rota `/spaces`        |
-| `Cmd/Ctrl + W`         | Fechar separador do editor              | Numa rota `/spaces`        |
-| `Cmd/Ctrl + B`         | Alternar a barra lateral do editor      | Numa rota `/spaces`        |
-| `Cmd/Ctrl + P`         | Ir para o ficheiro                      | Numa rota `/spaces`        |
+| `Cmd/Ctrl + T`         | Abrir editor           | —                     |
+| `Cmd/Ctrl + W`         | Fechar separador do editor              | —                          |
+| `Cmd/Ctrl + Shift + T` | Reabrir separador fechado | —                 |
+| `Cmd/Ctrl + B`         | Alternar a barra lateral do editor      | —                     |
+| `Cmd/Ctrl + P`         | Ir para o ficheiro | —                    |
 
-«Ir para o ficheiro» abre um seletor com os ficheiros da conversa. Sem nada escrito, lista os ficheiros que abriu mais recentemente; ao escrever, pesquisa em todos os ficheiros das worktrees da conversa. `Enter` abre o ficheiro selecionado num novo separador, `Cmd/Ctrl + Enter` ou o botão de dividir na linha abre-o num painel à direita, e o `×` numa linha recente remove-o da lista.
+**Reabrir separador fechado** traz de volta o último separador fechado no seu painel e posição antigos, até 20 separadores atrás. **Ir para o ficheiro** lista os ficheiros que abriu há pouco e pesquisa os ficheiros da worktree à medida que escreve; `Enter` abre a escolha num novo separador, `Cmd/Ctrl + Enter` num painel à direita.
 
-O envio com Enter é gerido pelo campo de texto do compositor; o premir para falar é gerido pelo botão de microfone do compositor (o seu próprio handler de teclado físico). Ambos estão listados no registo para que a caixa de diálogo **Atalhos de teclado** os possa mostrar.
+## Seletor de espaço de trabalho
 
-## Seletor de espaços de trabalho (2)
+Em `/workspaces`.
 
-Âmbito `/workspaces`, ativos apenas no próprio seletor.
-
-| Atalho         | Ação                            |
-| -------------- | ------------------------------- |
+| Atalho          | Ação                                                                              |
+| -------------- | ----------------------- |
 | `Cmd/Ctrl + N` | Novo espaço de trabalho         |
 | `Enter`        | Abrir o espaço de trabalho selecionado |
 
 `Enter` exige que nenhum campo de texto esteja em foco.
 
-## Definições (6)
+## Definições
 
 | Atalho         | Ação                          | Ecrã                                        |
-| -------------- | ----------------------------- | ------------------------------------------- |
+| -------------- | ---------------------- | ----------------------------------- |
 | `J`            | Página de definições seguinte | Qualquer rota `/settings`, sem escrever     |
 | `K`            | Página de definições anterior | Qualquer rota `/settings`, sem escrever     |
 | `/`            | Pesquisar configurações | Qualquer rota `/settings`, sem escrever |
@@ -114,24 +109,24 @@ O envio com Enter é gerido pelo campo de texto do compositor; o premir para fal
 | `Cmd/Ctrl + N` | Adicionar repositório         | Definições → Espaço de trabalho → Repositórios |
 | `R`            | Reprocurar adaptadores        | Definições → Servidor → Fornecedores de modelos |
 
-## Notícias (5)
+## Feed de notícias
 
-Âmbito `/newsfeed`. Todos exigem `route == '/newsfeed'` e que nenhum campo de texto esteja em foco.
+Na lista de artigos, quando não estiver a escrever num campo.
 
-| Atalho  | Ação               |
-| ------- | ------------------ |
+| Atalho          | Ação                                                                              |
+| -------- | ---------------- |
 | `J`     | Artigo seguinte    |
 | `K`     | Artigo anterior    |
 | `Enter` | Abrir artigo       |
 | `S`     | Alternar marcador  |
 | `R`     | Atualizar feeds    |
 
-## Teclas do visualizador de diffs fora do registo
+## Visualizador de diferenças
 
-O visualizador de diffs das PR trata destas teclas por si próprio (`PrDiffKeyboardHandler`). Pesquisar, visto e recolher são apenas referidos nos comentários do registo: não está registado nenhum handler do distribuidor, por isso o distribuidor deixa-as à vista de diff. Não aparecem como linhas próprias na caixa de diálogo **Atalhos de teclado**.
+O diff de pull requests trata destas teclas por si próprio. Não aparecem no diálogo **Atalhos de teclado**.
 
 | Atalho          | Ação                                                                              |
-| --------------- | --------------------------------------------------------------------------------- |
+| --------------- | ---------------------------------------------------- |
 | `Cmd/Ctrl + F`  | Pesquisar no diff                                                                 |
 | `J` / `K`       | Ficheiro seguinte / anterior                                                      |
 | `V`             | Alternar «visto» no ficheiro em foco                                              |
@@ -144,9 +139,20 @@ O visualizador de diffs das PR trata destas teclas por si próprio (`PrDiffKeybo
 
 ## Combinações reservadas pelo navegador
 
-Na versão web, o navegador consome alguns aceleradores antes de a página os ver, por isso as associações correspondentes nunca chegam a ser acionadas aí. Funcionam normalmente no computador. Ficam reservadas quando combinadas com o modificador de comando principal: `T`, `W`, `N` e os dígitos `1`–`9`.
+Na aplicação web, o navegador reserva `Cmd/Ctrl` com `T`, `W`, `N` ou um dígito `1`–`9`, com ou sem Shift ou Alt, antes de a página os receber. O diálogo **Atalhos de teclado** marca estes como **Reservado pelo navegador**. Funcionam normalmente na aplicação para computador.
 
-Isso abrange a mudança de espaço de trabalho com `Cmd/Ctrl + Alt + 1`–`9`, `Cmd/Ctrl + N` (novo espaço, novo espaço de trabalho, novo agente, adicionar repositório) e `Cmd/Ctrl + T` / `Cmd/Ctrl + W` nos espaços e no detalhe da PR.
+Isto abrange a mudança de espaço de trabalho com `Cmd/Ctrl + Alt + 1`–`9`, o seletor de espaço de trabalho (`Cmd/Ctrl + Shift + W`), `Cmd/Ctrl + Shift + T`, `Cmd/Ctrl + N` (novo espaço, novo espaço de trabalho, novo agente, adicionar repositório) e `Cmd/Ctrl + T` / `Cmd/Ctrl + W` nos espaços e nos pull requests.
+
+## Acessibilidade
+
+- **Todos os controlos pelo teclado.** Tab move-se entre controlos; clicar num controlo também lhe dá foco, pelo que o Tab continua a partir daí. Separadores, alternadores segmentados, grupos de opções e o mini mês do calendário são cada um uma única paragem de Tab, com as setas, Home e End dentro. Escrever uma letra num menu ou seletor salta para a linha correspondente.
+- **Menus e diálogos.** Recebem o foco ao abrir, mantêm o Tab dentro deles, fecham com `Escape` e devolvem o foco ao que os abriu. `Shift + F10` ou a tecla de menu abre o menu de contexto nos separadores do editor, nas linhas de agentes e nas linhas de tickets.
+- **Notificações.** `F6` move para a notificação mais recente e de volta; uma notificação com foco deixa de contar o tempo.
+- **Divisores e controlos deslizantes.** Um divisor de painel é uma paragem de Tab: as setas movem-no, `Shift` + seta move-o mais longe, e Home e End movem-no para qualquer extremo. Os controlos deslizantes aceitam as setas, Page Up, Page Down, Home e End.
+- **Leitores de ecrã.** Os controlos anunciam o nome e o estado, os campos de texto a etiqueta, a dica e o erro, e as notificações à medida que chegam.
+- **Movimento reduzido.** Com a definição de movimento reduzido do sistema ativa, as animações, como a abertura de uma divisão do editor, encaixam logo no lugar.
+- **Tamanho do texto.** Os botões, as linhas da barra lateral e os alternadores crescem com o tamanho do texto do sistema.
+- **Deslizar para trás e para a frente.** Na aplicação para computador, um deslize de dois dedos no trackpad move-se para trás e para a frente pelas páginas visitadas. No macOS segue a definição **Deslizar entre páginas** do sistema.
 
 ## Ver também
 

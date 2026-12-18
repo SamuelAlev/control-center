@@ -2,7 +2,7 @@
 title: Comenzi slash
 description: Fiecare comandă pe care o poți tasta în composer, ce face și unde rulează.
 slug: ro-RO/manual/referinta/comenzi-slash
-sourceHash: 38430a6315b112c92a7806d1c28dff8a0285e363
+sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
 ---
 
 Comenzi tastate în composerul unui spațiu. Ele se împart în trei grupuri după locul unde își fac efectul, iar diferența contează: o comandă **locală** nu circulă niciodată ca mesaj, așa că nu apare în transcript și nu ajunge la niciun agent.
@@ -19,27 +19,21 @@ Comenzi tastate în composerul unui spațiu. Ele se împart în trei grupuri dup
 
 ### `/plan`
 
-**Local → trimitere.** Armează modul plan pe conversație: un worktree complet doar în citire și o suprafață de instrumente limitată la `read`. Livrabilul agentului este un plan, nu o editare. Un `/plan` simplu doar comută modul și nu circulă niciodată ca mesaj; cu o cerere, restul liniei este ceea ce pornește rularea.
+**Local → trimitere.** Armează modul plan pe conversație: un worktree complet doar în citire și o suprafață de instrumente limitată la `read`. Un `/plan` simplu doar comută modul și nu circulă niciodată ca mesaj; cu o cerere, restul liniei este ceea ce pornește rularea.
 
 ### `/goal [flags] <objective>`
 
 **Trimitere.** Pornește un obiectiv durabil: agentul lucrează la obiectiv în segmente, peste repornirile serverului, până când serverul îl verifică drept terminat, o persoană îl închide sau atinge o limită. Vezi [Urmărește un obiectiv](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/).
 
-Tastarea `/goal` cu text mai întâi deschide **interviul de clarificare a obiectivului** — o trecere scurtă care cere criterii de succes pe care un evaluator le poate tranșa fără judecată, verificările care trebuie să treacă, limitele de scop și condițiile de oprire, apoi oferă un verificator separat, segmente pornite de la zero și răspunsul la propriile întrebări. Fiecare pas oferă *Sari și rulează așa cum e scris*: interviul este o valoare implicită, nu o poartă.
+Tastarea `/goal` cu text mai întâi deschide **interviul de clarificare a obiectivului** — o trecere scurtă care cere criterii de succes pe care un evaluator le poate tranșa fără judecată, verificările care trebuie să treacă, limitele de scop și condițiile de oprire, apoi oferă un verificator separat, segmente pornite de la zero și răspunsul la propriile întrebări. Fiecare pas oferă **Sari și rulează așa cum e scris**.
 
-Flagurile pot sta oriunde în mesaj: `--budget <dollars>` (bugetul obiectivului, implicit 50), `--max <N>` (un plafon de segmente), `--days <N>` (un termen limită), `--check "<command>"` (până la 5), `--checker <agent>`, `--fresh` și `--unattended wait|assume`. Un flag necunoscut sau repetat este refuzat, iar schița rămâne în compunere. Un număr de la începutul obiectivului face parte din obiectiv. Secțiunile `## Success criteria`, `## Boundaries`, `## Stop conditions` și `## Checks` devin contractul obiectivului.
+Flagurile pot sta oriunde în mesaj: `--budget <dollars>` (bugetul obiectivului, implicit 50), `--max <N>` (un plafon de segmente), `--days <N>` (un termen limită), `--check "<command>"` (până la 5), `--checker <agent>`, `--fresh` și `--unattended wait|assume`; [Pornește un obiectiv](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/#pornește-un-obiectiv) explică ce face fiecare. Un flag necunoscut sau repetat este refuzat, iar schița rămâne în compunere. Secțiunile `## Success criteria`, `## Boundaries`, `## Stop conditions` și `## Checks` devin contractul obiectivului.
 
-`/goal pause`, `/goal resume` și `/goal drop` nu sunt comenzi slash. Pauza, reluarea și oprirea se găsesc pe cardul obiectivului din panoul **General** al conversației și pe pagina obiectivului (bara laterală → **Obiective**). Reluarea și ridicarea bugetului aparțin persoanei care a pornit obiectivul.
-
-:::note[De ce întrerupe totuși]
-Un obiectiv autonom este singurul loc în care un brief vag este cu adevărat scump. Rularea lucrează ore întregi la un obiectiv al cărui „gata” nu l-a definit nimeni, apoi raportează succes în termenii ei. Cinci întrebări sunt mai ieftine decât o rulare peste noapte care s-a terminat când a simțit ea că s-a terminat.
-:::
+`/goal pause`, `/goal resume` și `/goal drop` nu sunt comenzi slash. Pauza, reluarea și oprirea se găsesc pe cardul obiectivului din panoul **General** al conversației și pe fila obiectivului.
 
 ### `/loop [every <interval>] [flags] <prompt>`
 
 **Trimitere.** Creează un program care trezește agentul cu promptul acum și apoi din nou: la fiecare interval (cel puțin 60 de secunde) sau, fără `every`, după o întârziere pe care agentul o alege de fiecare dată (de la 1 la 60 de minute). `--max <N>` plafonează rulările, `--days <N>` îl încheie (implicit 30 de zile), `--budget <dollars>` plafonează cheltuiala lui. Vezi [Programe și treziri](/ro-RO/manual/ghiduri-practice/programe-si-treziri/).
-
-`/loop` nu mai pornește un obiectiv, iar un număr de la început nu este un număr de rulări.
 
 ### `/schedule <when> [flags] <prompt>`
 
@@ -47,15 +41,13 @@ Un obiectiv autonom este singurul loc în care un brief vag este cu adevărat sc
 
 ### `/refine`
 
-**Trimitere.** Cere o revizuire scurtă, doar în citire, a muncii din conversație, care poate propune îmbunătățiri ale memoriei, politicilor, notițelor de agent sau abilităților. Propunerile așteaptă pe pagina **Îmbunătățiri** până când cineva le acceptă. Cel mult o revizuire per conversație la fiecare 20 de minute.
+**Trimitere.** Cere o revizuire scurtă, doar în citire, a muncii din conversație, care poate propune îmbunătățiri ale memoriei, politicilor, notițelor de agent sau abilităților. Propunerile așteaptă pe fila **Îmbunătățiri** din [**Setări → Spațiu de lucru → Memorie**](/ro-RO/manual/ghiduri-practice/gestioneaza-memoria/#decide-asupra-îmbunătățirilor) până când cineva le acceptă. Cel mult o revizuire per conversație la fiecare 20 de minute.
 
-`/goal`, `/loop`, `/schedule` și `/refine` acționează doar într-un mesaj pe care îl scrii tu; dintr-un agent, dintr-un pipeline sau dintr-o trezire același text este un mesaj obișnuit. Un `/goal`, `/loop` sau `/schedule` care nu poate fi citit păstrează schița ta, iar o linie deasupra textului din compozitor spune ce nu este în regulă.
+`/goal`, `/loop`, `/schedule` și `/refine` acționează doar într-un mesaj pe care îl scrii tu, pe oricare adaptor; dintr-un agent, dintr-un pipeline sau dintr-o trezire același text este un mesaj obișnuit. Un `/goal`, `/loop` sau `/schedule` care nu poate fi citit păstrează schița ta, iar o linie deasupra textului din compozitor spune ce nu este în regulă.
 
 ### `/vibe [task]`
 
-**Trimitere.** Transformă sesiunea într-un **director**: propriile instrumente coboară la `read` plus cinci verbe pentru workeri, iar workerii din fundal fac editările. Vezi [Dirijează workerii din fundal](/ro-RO/manual/ghiduri-practice/dirijeaza-workeri-din-fundal/).
-
-Workerii nu supraviețuiesc niciodată modului — ieșirea îi oprește pe toți.
+**Trimitere. Doar harness-ul integrat.** Transformă sesiunea într-un **director**: propriile instrumente coboară la `read` plus cinci verbe pentru workeri, iar workerii din fundal fac editările. Vezi [Dirijează workerii din fundal](/ro-RO/manual/ghiduri-practice/dirijeaza-workeri-din-fundal/).
 
 ---
 
@@ -63,7 +55,7 @@ Workerii nu supraviețuiesc niciodată modului — ieșirea îi oprește pe toț
 
 ### `/compact`
 
-**Local → server.** Pliază istoricul mai vechi într-un rezumat ancorat și continuă pe contextul compactat. Fără argument adresat modelului: comanda nu circulă niciodată ca mesaj, iar trecerea de compactare nu acceptă un indiciu de focalizare.
+**Local → server.** Pliază istoricul mai vechi într-un rezumat ancorat și continuă pe contextul compactat. Nu primește niciun argument. Cât timp un agent încă lucrează, este refuzată cu mesajul „Un agent încă lucrează. Compactează când se încheie tura.”
 
 ### `/shake [target]`
 
@@ -75,23 +67,17 @@ Workerii nu supraviețuiesc niciodată modului — ieșirea îi oprește pe toț
 | `images`      | Capturi de ecran vechi, păstrându-le textul |
 | `all`         | Ambele                              |
 
-Aceasta este supapa de siguranță pentru „contextul meu e umflat, dar nu vreau un rezumat”.
-
 ### `/context [agent]`
 
 **Local.** Deschide exploratorul de context pentru agentul acestei conversații într-o filă proprie: fiecare segment și parte a ferestrei lui de context — prompt de sistem, abilități, fișiere de context, scheme de instrumente, istoric și imagini — cu cât costă fiecare și conținutul exact din spatele lor.
 
-Fila este indexată după perechea (spațiu, agent), așa că rularea ei de două ori refocalizează aceeași filă în loc să adune copii ale aceleiași defalcări.
-
-Într-un spațiu cu **mai mult de un agent**, un `/context` simplu deschide fereastra pe care o citește contorul de context din antet — agentul care a lucrat ultima dată aici, adică cel al cărui mesaj se află la baza traseului — iar fila este etichetată `Context · <name>`, ca să spună al cui este. Numește alt agent ca să comuți: `/context qa` (`@` este opțional). Un nume tastat se rezolvă exact, niciodată aproximativ: doi agenți au două ferestre diferite, așa că o potrivire apropiată care ar fi deschis-o pe cealaltă ar fi un răspuns plauzibil la o întrebare pe care nu ai pus-o.
-
-Același explorator stă în spatele insignei contorului de context din antetul spațiului, care urmărește același agent — comanda și insigna nu pot fi niciodată în dezacord cu privire la ce înseamnă „contextul” aici.
+Într-un spațiu cu **mai mult de un agent**, un `/context` simplu deschide fereastra pe care o citește contorul de context din antet — agentul care a lucrat ultima dată aici, adică cel al cărui mesaj se află la baza traseului — iar fila este etichetată `Context · <name>`, ca să spună al cui este. Numește alt agent ca să comuți: `/context qa` (`@` este opțional). Un nume tastat trebuie să se potrivească exact.
 
 ---
 
 ## Întrebări despre conversație
 
-Acestea consumă un apel de model și **nu schimbă niciodată conversația**. Următorul tur real al agentului vede exact ce ar fi văzut oricum, iar aceasta este întreaga valoare a întrebării.
+Acestea consumă un apel de model și **nu schimbă niciodată conversația**.
 
 ### `/handoff [focus]`
 
@@ -100,10 +86,6 @@ Acestea consumă un apel de model și **nu schimbă niciodată conversația**. U
 ### `/btw <question>`
 
 **Lateral.** Răspunde la o întrebare despre munca de până acum fără să adauge întrebarea sau răspunsul în transcript.
-
-:::note[Două comenzi, o singură implementare]
-Ambele au aceeași formă — ia conversația așa cum este, pune o singură întrebare despre ea, nu persistă niciuna dintre părți. Implementate o dată, ca să nu poată deriva în două noțiuni diferite de „contextul de până acum”.
-:::
 
 ---
 
@@ -119,7 +101,7 @@ Ambele au aceeași formă — ia conversația așa cum este, pune o singură în
 
 ### `/dump`
 
-**Local.** Copiază transcriptul în clipboard ca markdown, cu apelurile de instrument în blocuri pliabile. Raționamentul este exclus în mod deliberat: un transcript lipit într-un raport de eroare este citit de o persoană.
+**Local.** Copiază transcriptul în clipboard ca markdown, cu apelurile de instrument în blocuri pliabile. Raționamentul este lăsat deoparte.
 
 ---
 
@@ -131,27 +113,30 @@ Ambele au aceeași formă — ia conversația așa cum este, pune o singură în
 
 ### `/skill:<name> [args]`
 
-**Trimitere.** Aplică un skill instalat. Skill-urile stau sub propriul prefix `skill:`, ca să nu împartă niciun spațiu de nume cu comenzile încorporate — fără asta, un skill numit `plan` ar fi imposibil de accesat pentru totdeauna.
+**Trimitere. Doar harness-ul integrat.** Aplică o abilitate instalată.
 
 ### `/<your-command> [args]`
 
-**Trimitere.** Orice fișier markdown din `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` sau `.opencode/commands` din repo. Un `foo/bar.md` imbricat este accesibil și ca `foo:bar`.
+**Trimitere. Doar harness-ul integrat.** Orice fișier markdown din `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` sau `.opencode/commands` din repo. Un `foo/bar.md` imbricat este accesibil și ca `foo:bar`.
 
-Șabloane: `$1`, `$@`, `$@[start:length]` și `$ARGUMENTS`. Frontmatter-ul poate seta `description` (completare automată în composer). `allowed-tools` și `model` se citesc din fișier, dar o invocare de comandă de utilizator momentan doar substituie argumentele în corp — nu schimbă modelul sau suprafața de instrumente a rulării.
-
-Skill-urile se ating doar ca `/skill:<name>`, așa că o comandă scrisă de un utilizator nu se ciocnește niciodată cu ele.
+Șablonare: `$1`, `$@`, `$@[start:length]` și `$ARGUMENTS`; fără niciun loc de completare, argumentele sunt adăugate la corpul comenzii. Corpul comenzii înlocuiește mesajul tău; elementele din frontmatter, precum `allowed-tools` sau `model`, nu schimbă modelul sau suprafața de instrumente a rulării. Comenzile din repo nu apar în autocompletarea compozitorului.
 
 ---
 
 ## Cuvinte magice
 
-Nu sunt comenzi. Un cuvânt independent scris cu litere mici, oriunde într-un prompt, atașează o instrucțiune ascunsă pentru acel tur.
+Nu sunt comenzi. Pe harness-ul integrat, un cuvânt independent scris cu litere mici, oriunde într-un prompt, atașează o instrucțiune ascunsă pentru acel tur.
 
 | Cuvânt          | Efect                                                             |
 | ------------- | ------------------------------------------------------------------ |
 | `ultrathink`  | Efort de raționament maxim pentru tur                              |
 | `orchestrate` | Delegă munca independentă în paralel și verifică fiecare fază        |
 
-Potrivitorul este deliberat de strict cu limitele. `orchestrate,` se potrivește; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` și `orchestrate()` nu, iar blocurile de cod delimitate, fragmentele inline și secțiunile XML sunt mascate mai întâi. Fără asta, lipirea unui stack trace ar schimba comportamentul agentului.
+`orchestrate,` se potrivește; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` și `orchestrate()` nu, iar cuvintele din blocurile de cod delimitate, din codul inline și din secțiunile XML sunt ignorate.
 
----
+## Vezi și
+
+- [Discută cu un agent](/ro-RO/manual/ghiduri-practice/discuta-cu-agent/)
+- [Folosește modul plan](/ro-RO/manual/ghiduri-practice/modul-plan/)
+- [Urmărește un obiectiv](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/)
+- [Istoricul conversațiilor](/ro-RO/manual/concepte/istoricul-conversatiilor/)

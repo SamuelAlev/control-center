@@ -12,7 +12,7 @@ import 'package:flutter/widgets.dart';
 /// Devices page into the remote-control surface.
 ///
 /// "Pair a new client" lives in the header (right of the title/subtitle row,
-/// like the pipeline-templates "New template" button); the pairing form and
+/// like the pipelines "New pipeline" button); the pairing form and
 /// minted credential render inline above "Your devices", which is the single
 /// device list (the former "Paired clients" list was its duplicate).
 class RemoteControlSettingsView extends StatefulWidget {

@@ -2,7 +2,7 @@
 // front-and-centre.
 //
 // The level is a workspace policy with a per-run override. It moves two dials
-// at once — which reviewers fan out (enforced by the pipeline template's
+// at once — which reviewers fan out (enforced by the pipeline's
 // `runWhen` gates, not by prompt wording) and where sub-threshold findings are
 // rendered (enforced by the finalizer). Neither dial ever deletes a finding:
 // a level that reports less files exactly as much and groups the remainder.

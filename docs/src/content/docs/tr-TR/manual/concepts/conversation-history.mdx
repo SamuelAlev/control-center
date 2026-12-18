@@ -2,87 +2,46 @@
 title: Konuşma geçmişi
 description: Bir çalıştırmanın bağlamını nasıl sakladığı, katladığı, dallandırdığı ve devam ettirdiği — sıkıştırma stratejileri, oturum ağacı ve "devam ettirme"nin gerçekte ne anlama geldiği.
 slug: tr-TR/kilavuz/kavramlar/konusma-gecmisi
-sourceHash: 0286acc57acbef978c7556ea86c700cae29d966e
+sourceHash: cbb235899621cc9934cc053d33621d21cb0338c8
 ---
 
-Uzun bir konuşma kaçınılmaz bir duvara toslar: modelin bağlam penceresi. Bu sayfadaki her şey o duvar yüzünden var ve işin ilginç kısmı neyin atıldığı, neyin saklandığı ve neyin geri alınabildiğidir.
+Uzun bir konuşma sert bir duvara çarpar: modelin bağlam penceresi.
 
-## Bağlamı geri kazanmanın dört yolu
-
-Bunlar birbirinin alternatifi olmaktan çok, en ucuzu en başta olan bir merdivendir.
+## Bağlamı geri kazanma yolları
 
 | Mekanizma          | Maliyet        | Korur                                | Kaybeder                          |
-| ------------------ | -------------- | ------------------------------------ | --------------------------------- |
+| -------------- | -------------- | ------------------------------------ | --------------------------------- |
 | **Eleme**          | Hiçbir şey     | Anlatının her kelimesini             | Olaysız eski araç sonuçlarını     |
 | **Görsel boşaltma** | Hiçbir şey    | Çevrelerindeki metni                 | Eski ekran görüntülerini          |
-| **Anlık görüntüler** | Hiçbir şey   | Her kelimeyi, piksel olarak          | Görme yetisi olmayan bir model için okunabilirliği |
 | **Özet**           | Bir model çağrısı | Bir anlatı                        | Seçmediği ayrıntıları             |
 
-Eleme ve boşaltma ilk sırada çalışır çünkü bedavadır ve önemli olan anlamda kayıpsızdır: kimsenin yeniden okumayacağı yığını atarlar.
+Özet, **bir model çağrısı harcayan** ve neyin önemli olduğuna **sizin yerinize karar veren** tek seçenektir. Sıkıştırma, bir eşik üzerinden duvardan önce çalışır; sağlayıcı bir isteği çok büyük diye reddettikten sonra, `/compact` yazdığınızda ve ajan kendi `compact` aracını bir odakla çağırdığında da çalışır. Yazdığınız her ileti bir sıkıştırmadan sonra aynen kalır; ardından ajan, hâlâ süren işlerin kısa bir bloğunu alır: hedefini, uyanmalarını, açık soruları ve arka plan komutlarını.
 
-### Özetleme neden son çaredir
-
-Özet, dördü arasında **bir model çağrısı harcayan** tek yöntemdir ve neyin önemli olduğuna **sizin adınıza karar veren** tek yöntemdir. İkisi de gerçek birer maliyettir. Çağrı daha ilginç olanıdır, çünkü ne zaman yapıldığı önemlidir.
-
-Sıkıştırma genellikle duvarın *öncesinde*, bir eşik değerde çalışır. Ama aynı zamanda **tepkisel** olarak, sağlayıcı bir isteği fazla büyük diye reddettikten sonra da çalışır — sezgisel tahmin, sağlayıcının gerçekte ölçtüğünü eksik saymıştır. Bu durumda özetleyen bir sıkıştırıcı, bağlamı küçültmek için bir istek yapmak zorundadır ve yaptığı istek tam da az önce taşan istektir.
-
-### Anlık görüntüler
-
-Anlık görüntü sıkıştırması, atılan geçmişi yoğun piksel glif sayfalarına işler ve görüntü olarak geri verir.
-
-Dayanak noktası bir faturalama tuhaflığıdır: görme yetisi olan bir model, bir görüntü için içindeki karakter sayısıyla hiçbir ilgisi olmayan sabit ya da alanla orantılı bir ücret alır. Atılan on iki bin karakterlik konuşma, on iki bin karaktere karşılık gelen metin token'ı kadar maliyetlidir. Aynı karakterler tek bir sayfaya işlendiğinde maliyeti tek bir görüntüdür.
-
-Bunu sadece zekice olmaktan çıkarıp değerli kılan şey, **model çağrısı, anahtar ve ağ gerektirmemesidir**. Taşma kurtarma sırasında her zaman kullanılabilen tek stratejidir.
-
-Yeniden kurma biçimi şöyledir: baş kısmı birebir, orta kısmı görüntülenmiş, son kısmı birebir. Baş kısım, görev ve sonraki her şeyin kendisine atıfta bulunduğu kısıtlardır; son kısım ise işin o anda bulunduğu yerdir. Orta kısım en az yeniden okunan ve en pahalıya mal olan kısımdır.
-
-:::note[Dürüstçe bozulur]
-Görme yetisi olmayan bir model piksel sayfalarını okuyamaz ve kimsenin bakamayacağı bir metni işlemek, bozulmuş bir sıkıştırma değil, silinmiş bir konuşmadır. Dolayısıyla kararı okuyucunun yeteneği verir ve görme yetisi olmayan bir model her zaman özeti alır.
-:::
-
-:::caution[Sayfa biçiminin fiyatı ağırlıklara göre değil API'ye göre belirlenir]
-Gemini görüntü başına sabit ücret alır; dolayısıyla sayfadaki her ek karakter bedavadır ve sayfaları en geniştir. OpenAI ve Anthropic alana göre faturalandırır; bu yüzden daha büyük bir sayfa hiçbir şey kazandırmaz. Bazı işlemciler bir eşiğin ötesinde ölçeği küçültür ve bu, 5 piksellik glifleri sessizce yok eder; bu yüzden sayfaları o eşiğin altında kalır. Bir ağ geçidi üzerinden sunulan Claude'un faturası ağ geçidi tarafından kesilir; bu yüzden biçim, rotanın adlandırdığı model kimliğini izler.
-:::
-
-Anlık görüntüler her geçişte **saklanan kaynak metinden** yeniden işlenir, asla önceki geçişin piksellerinden değil. Bir görüntüyü görüntülemek, glifleri her sıkıştırmada bir nesil bozar ve sonunda hiçbir şey onları okuyamaz.
+Yerleşik harness’te iki başka strateji depo ya da ajan başına `.agents/harness.json` içinde isteğe bağlıdır (bkz. [ajan yapılandırma başvurusu](/tr-TR/kilavuz/referans/ajan-yapilandirmasi/#harness-ayarları)): eski araç sonuçlarını, ajanın geri okuyabileceği bir tutamakla değiştiren **maskeleme** ve atılan geçmişi özetlemek yerine bir görme modelinin okuması için görsellere çeviren **anlık görüntüler**. Görme yeteneği olmayan bir model her zaman özeti alır. Claude Code kendi oturumlarını sıkıştırır; ne zaman sıkıştırılacağını **Ayarlar → Sunucu → Model sağlayıcıları** içindeki kendi sayfasında, **Sıkıştırma** altında ayarlayın.
 
 ## Bir çalıştırma aslında nereden devam eder
 
-Geçmişte her harness çalıştırması boş bir geçmişle başlardı ve sürekliliği istemdeki bir `<context>` bloğundan yeniden kurardı — konuşmanın kendisinden değil, konuşmanın bir *özetinden*. Bundan üç sonuç doğdu:
+Yerleşik harness üzerindeki bir çalıştırma, bir yeniden anlatıma değil, kaydedilmiş dökümünden devam eder: model kendi önceki akıl yürütmesini ve araçlarının döndürdüğü gerçek baytları görür.
 
-- **Devam ettirme, yeniden anlatmaktı.** Model kendi önceki akıl yürütmesini ya da araçlarının döndürdüğü gerçek baytları hiç görmezdi; bunların yalnızca bir tarifini görürdü.
-- **Geri sarma süreçle birlikte ölürdü.** Bir `checkpoint`, canlı ileti listesindeki bir dizindir; dolayısıyla bir yeniden başlatma, modelin koyduğu her etiketi kaybederdi.
-- **Yeniden deneme, "yeniden denenecek bir şey yok" ile "yüklenmiş bir şey yok" arasındaki farkı göremezdi.** Yeniden başlatmadan sonra başarısız tur her iki durumda da canlı durumdan silinmiş olurdu.
-
-Üçünün de çözümü transkripti kalıcı hale getirmektir. Transkript her **tur sınırında** kaydedilir ve asla turun ortasında kaydedilmez: bir araç çağrısı ile sonucu arasında yakalanan bir geçmişi hiçbir sağlayıcı kabul etmez; dolayısıyla o anda yaşanan bir çökme, yeniden oynatılamayacak yarım bir tur yerine *önceki* turu geri yükler.
-
-Devam ettirilen bir çalıştırma en yeni iletilerine kadar kırpılır ve kesim, öksüz kalmış bir araç sonucuna denk gelmeyen bir sınırda yapılır — çağrısı kırpılıp atılmış bir sonuç, sağlayıcıların doğrudan reddettiği bir istektir ve gönderilemeyen bir transkript, kısa olandan daha kötüdür.
-
-:::note[Nerede durur]
-Her konuşma-ajan çifti için, çalışma alanının kendi dizininde, veritabanının yanında bir JSON dosyası. Tek bir konuşmadaki iki ajan iki ayrı geçmiş tutar: farklı araç sonuçları gördüler ve onlara farklı sistem istemleri verildi; dolayısıyla bunları birleştirmek, her birine diğerinin akıl yürütmesini kendi akıl yürütmesi olarak verirdi.
-:::
+Tek bir konuşmadaki iki ajan iki ayrı geçmiş tutar: farklı araç sonuçları gördüler ve onlara farklı sistem istemleri verildi; dolayısıyla bunları birleştirmek, her birine diğerinin akıl yürütmesini kendi akıl yürütmesi olarak verirdi.
 
 ## Oturum ağacı
 
-Her ileti, kendisinin devamı olduğu iletiyi kaydeder ve her konuşma geçerli **dal ucunu** adlandırır. Tüm özellik bu tek karardan ibarettir.
+Her ileti, devam ettiği iletiyi kaydeder ve her konuşma geçerli **dal ucunu** adlandırır.
 
-**Dallandırma hiçbir şey yazmaz.** Yalnızca işaretçiyi taşır. Bıraktığınız yol hâlâ oradadır; dolayısıyla geri dönmek bir geri yükleme değil, bir işaretçi taşıma işlemidir — ve yeniden çalıştırmak için bir istemi düzenlemek, karşılaştırdığınız yanıtı size artık kaybettirmez.
-
-Bu olmadan, geri gitmenin her biçimi iletileri gizlemek ya da silmek zorundadır; gizlemek ise bir sonraki okuyucunun içini göremeyeceği bir yalandır.
+**Dallandırma hiçbir şey yazmaz.** Yalnızca işaretçiyi taşır. Bıraktığınız yol hâlâ oradadır; dolayısıyla geri dönmek bir geri yükleme değil, bir işaretçi taşıma işlemidir.
 
 ### Dal ile fork arasındaki fark
 
 |                | Dal               | Fork                        |
-| -------------- | ----------------- | --------------------------- |
+| -------------- | ------------------- | --------------------------- |
 | Ne olur        | İşaretçi taşınır  | Yol kopyalanır              |
 | Nereye gider   | Aynı konuşma      | Yeni bir konuşma            |
 | Maliyet        | Hiçbir şey        | Dalın bir kopyası           |
 
-Fork, satırları paylaşmak yerine **yeni kimliklerle** kopyalar. Satırları paylaşan iki konuşma birbirinin sonraki iletilerini gösterirdi ki bu, bir fork'un asla yapmaması gereken tek şeydir.
-
 ### Geri sarma da aynı işaretçiyi kullanır
 
-Çalıştırma sırasındaki `checkpoint` / `rewind` ikilisi temiz bir tur sınırını işaretler ve bir keşiften sonra oraya döner, bir özet tutar. Checkpoint'ler transkriptle birlikte kalıcı hale getirildiği için modelin yeniden başlatmadan önce koyduğu bir etiket hâlâ konulduğu yere iner. Hedefi bir kırpma sırasında ayakta kalmayan bir checkpoint **düşürülür**, kırpılıp yerleştirilmez — "etiketin olduğu yere" sarıp başka bir yere inmek, tam da bir etiketin engellemek için var olduğu başarısızlıktır.
+Çalıştırma içindeki `checkpoint` / `rewind` çifti, temiz bir tur sınırı işaretler ve bir keşiften sonra o noktaya döner; bir özet tutarak.
 
 ## İlgili
 

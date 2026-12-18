@@ -2,24 +2,16 @@
 title: Slack-integráció beállítása
 description: Csatlakoztassa a Slacket egy Control Center-munkaterülethez a megosztott Control Center-alkalmazással vagy egy saját alkalmazással, hogy a tagok a Slackből vezérelhessék az ügynököket.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/slack-integracio
-sourceHash: 26029e147705d9405e85ccebaca1fdc1ad674c8c
+sourceHash: ff6ddb869f5210e1bde239c220e1f5d5a9c4b411
 ---
 
-Ez az útmutató bemutatja, hogyan kapcsolhatja össze a Slacket egy Control Center-munkaterülettel: a megosztott Control Center-alkalmazás hozzáadásával, vagy egy saját alkalmazással, amelyet a Control Center hoz létre Önnek, vagy Ön épít fel saját maga.
-
 Az első, vezetett végigpróbáláshoz lásd: [Slack összekötése a munkaterülettel](/hu-HU/kezikonyv/oktatoanyagok/elso-csevegohid/).
-
-:::note[A Slack az egyetlen csevegőszolgáltató]
-A híd felépítésénél fogva szolgáltatófüggetlen — egy deskriptorvezérelt felület
-szolgáltatónként egy adapter fölött —, de a Slack az egyetlen létező adapter.
-Nincs Discord-, Telegram-, Teams- vagy Matrix-implementáció.
-:::
 
 ## Előfeltételek
 
 - Az `owner` vagy `admin` szerepkör a Control Center-munkaterületen — egy csevegőalkalmazás összekapcsolása a munkaterület beállításainak módosítása
 - Jogosultság alkalmazások létrehozásához és telepítéséhez a Slack-munkaterületen
-- Semmi nyilvánosan elérhető: a saját alkalmazás a Socket Mode-on keresztül kifelé kapcsolódik, a megosztott alkalmazás eseményei pedig a Control Center Connect felé irányuló hosszú lekérdezéssel (long poll) érik el a szervert, így a szervernek nem kell bejövő port, alagút vagy domain
+- Nincs nyilvánosan elérhető elem: a szervernek nincs szüksége bejövő portra, alagútra vagy domainre
 
 ## Megosztott vagy saját alkalmazás
 
@@ -30,36 +22,33 @@ Egy munkaterület egyszerre pontosan az egyiken fut.
 | **Megosztott Control Center-alkalmazás** | A bejelentkezési alkalmazások a munkaterületen a Control Center Connecten futnak (a szerver választása a **Beállítások → Szerver → Egyszeri bejelentkezés** alatt, a munkaterületé a **Beállítások → Munkaterület → Integrációk** alatt), és a Connect kiszolgálja a Slacket | Egy kattintás és egy Slack-bejelentkezés. Nincs létrehozandó alkalmazás, beillesztendő token vagy cserélendő elem |
 | **Saját alkalmazás**          | Egy Slack-alkalmazás a Slack-munkaterületén, az alábbi három mód egyikével létrehozva                    | Saját botnév, leírások és slash-parancs, a Control Centerből szerkeszthetően         |
 
+A módok közötti váltáshoz válassza le, majd csatlakoztassa a másik módon.
+
 ### A megosztott Control Center-alkalmazás hozzáadása
 
-1. A Control Centerben lépjen a **Beállítások → Munkaterület → Integrációk** oldalra, és görgessen a **Csevegőhidak** kártyához
+1. Lépjen a **Beállítások → Munkaterület → Integrációk** oldalra, és görgessen a **Csevegőhidak** kártyához
 2. A Slack blokkon keresse meg **A Control Center hozzáadása ide: Slack** sort, és kattintson a **Hozzáadás ide: Slack** elemre
 3. A böngészője megnyitja a Slacket. Jelentkezzen be a Slackkel, válassza ki a Slack-munkaterületet, és hagyja jóvá a telepítést
 4. Amikor a böngésző egy kódot mutat, írja be abba a párbeszédablakba, amelyet a Control Center nyitva hagyott. Ha a böngésző magától visszaadja Önt az alkalmazásnak, nincs mit beírni
 5. Egy értesítés megnevezi a Slack-munkaterületet, amelyhez az alkalmazást hozzáadták, a Slack blokk pedig azt mutatja, hogy a kapcsolat a megosztott Control Center-alkalmazáson fut
 
-Az alkalmazást csak munkaterület-adminisztrátor adhatja hozzá. A sor megmondja, miért nem indítható el, ha a munkaterület bejelentkezési alkalmazásai a Connect helyett saját alkalmazások, ha az Ön Connectjének nincs Slack-alkalmazása, vagy ha ehhez a munkaterülethez már saját Slack-alkalmazás van csatlakoztatva.
+Csak munkaterület-adminisztrátor adhatja hozzá az alkalmazást, és amikor egy Slack-munkaterület először kapcsolódik, a Slacken jóváhagyó személynek Slack-munkaterület-adminisztrátornak vagy -tulajdonosnak kell lennie. A sor megmondja, miért nem indítható el, ha a munkaterület bejelentkezési alkalmazásai a Connect helyett saját alkalmazások, ha az Ön Connectjének nincs Slack-alkalmazása, vagy ha ehhez a munkaterülethez már saját Slack-alkalmazás van csatlakoztatva.
 
 Miben különbözik a saját alkalmazástól:
 
-- A Slack a megosztott alkalmazás eseményeit a Connectnek küldi. A Connect csak egy hivatkozást tart meg (csapat-, csatorna- és üzenetazonosító), az üzenet szövegét eldobja; a szerver hosszú lekérdezéssel kéri le a hivatkozásokat a Connecttől, és minden üzenetet maga olvas ki a Slackből. A slash-parancs szövege viszont áthalad a Connecten, ezért a [`/cc ticket`](#jegyvázlatok-a-slackből) csak vázlatot készít
-- A bottoken ehhez a szerverhez van lepecsételve, és a Connecten keresztül újul meg, így nincs beillesztendő vagy cserélendő token
-- A bot neve, leírásai és slash-parancsa a megosztott alkalmazáséi. A Slack sor jelzi, hogy a kapcsolat a megosztott alkalmazáson fut, és nem kínál **Bot testreszabása** lehetőséget
-- Egy Slack-munkaterület egyszerre egyetlen Control Center-szerverhez kötődik. Ha egy másik szerverről adja hozzá az alkalmazást, az odakerül, és ennek a szervernek a kapcsolata megszűnik
-
-A módok közötti váltáshoz válassza le, majd csatlakoztassa a másik módon.
+- A Connect minden Slack-üzenetről csak egy hivatkozást tárol, a szövegét nem. A slash-parancs szövege viszont áthalad a Connecten, ezért a [`/cc ticket`](#jegyvázlatok-a-slackből) csak vázlatot készít
+- A bot neve, leírásai és slash-parancsa a megosztott alkalmazáséi. Nincs **Bot testreszabása** lehetőség
+- Egy Slack-munkaterület egyszerre csak egy Control Center-szerverhez kapcsolódik. Az alkalmazás második szerverről történő hozzáadását a rendszer elutasítja ezzel az üzenettel: „Ez a Slack-munkaterület már egy másik Control Center-szerverhez csatlakozik.” Mielőtt átköltöztetné, az elsőn válassza le
 
 ### Saját alkalmazás: három mód a megszerzésére
 
 | Útvonal                        | Amit Ön biztosít                       | Amit a Control Center végez                                                                                                 |
-| ------------------------------ | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| ------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | **Vezetett**                   | Egy alkalmazáskonfigurációs token (`xoxe-…`) | Létrehozza az alkalmazást a megfelelő hatókörökkel, eseményekkel, Socket Mode-dal és slash-paranccsal; átadja Önnek azt a két lépést, amelyre a Slacknek nincs API-ja |
 | **Létrehozás a(z) Slack felületen** | Semmit                             | Megnyitja a Slacket ugyanezzel az előre kitöltött konfigurációval; Ön kiválaszt egy munkaterületet, és megerősíti          |
 | **Kézzel**                     | A kész alkalmazás tokenjeit             | Ellenőrzi őket, és csatlakozik                                                                                              |
 
-A vezetett útvonal az egyetlen, amely azt is eléri, hogy az alkalmazás a Control Centerből _kezelhető_ legyen, és ez teszi lehetővé a [Csevegőbot testreszabása](/hu-HU/kezikonyv/gyakorlati-utmutatok/csevegobot-testreszabasa/) funkciót. Egy **Létrehozás a(z) Slack felületen** módon készült alkalmazás később kezelt alkalmazássá léptethető elő, ha beilleszt egy alkalmazáskonfigurációs tokent a csatlakozási párbeszédablakban.
-
-A saját alkalmazás eseményei soha nem haladnak át a Connecten: a Socket Mode közvetlenül erre a szerverre kézbesíti őket.
+Csak a vezetett útvonal hagyja úgy az alkalmazást, hogy az a Control Centerből szerkeszthető legyen ([Csevegőbot testreszabása](/hu-HU/kezikonyv/gyakorlati-utmutatok/csevegobot-testreszabasa/)). Ezt később is hozzáadhatja úgy, hogy alkalmazáskonfigurációs tokennel újracsatlakozik.
 
 ## A. lehetőség: hagyja, hogy a Control Center hozza létre az alkalmazást
 
@@ -76,57 +65,25 @@ A konfigurációs token minden használatkor rotálódik. A Control Center menet
 
 ## B. lehetőség: hozza létre a Slackben, előre kitöltve
 
-Ugyanaz az alkalmazás, konfigurációs token nélkül — a Slack a saját létrehozási képernyőjét adja Önnek, amelyen a teljes manifest már ki van töltve.
-
 1. A Control Centerben lépjen a **Beállítások → Munkaterület → Integrációk** oldalra, és görgessen a **Csevegőhidak** kártyához
 2. A Slack blokkon kattintson az **Alkalmazás létrehozása helyettem** elemre
 3. Módosítsa az alkalmazás nevét, a bot nevét, a leírásokat és a slash-parancsot — ezek a hivatkozással együtt utaznak
 4. Kattintson a **Létrehozás a(z) Slack felületen** elemre. A böngészője megnyitja a Slack alkalmazáslétrehozó oldalát az előre kitöltött konfigurációval
-5. Válassza ki a Slack-munkaterületet, és erősítse meg. A hatókörök, az események, a Socket Mode és a slash-parancs már helyes
+5. Válassza ki a Slack-munkaterületet, és erősítse meg
 6. Visszatérve a Control Centerbe kövesse a párbeszédablakban látható két hátralévő lépést:
    - **Basic Information → App-Level Tokens**: generáljon egy tokent a `connections:write` hatókörrel (`xapp-…`)
    - **Install App**: telepítse a munkaterületre, és másolja ki a **Bot User OAuth Token** értékét (`xoxb-…`)
 7. Kattintson a **Hitelesítő adatok beillesztése** elemre, és folytassa a [Csatlakoztatás](#csatlakoztatás) szakasszal
 
-A Slack nem jelenti, melyik alkalmazást hozta létre, így a Control Center nem tudja meg az alkalmazásazonosítót, és a 6. lépés hivatkozásai az alkalmazáslistájára visznek, nem közvetlenül arra az alkalmazásra. A **Bot testreszabása** funkcióhoz konfigurációs token kell.
-
 ## C. lehetőség: építse fel az alkalmazást saját maga
 
-Hozzon létre egy alkalmazást az [api.slack.com/apps](https://api.slack.com/apps) oldalon, majd állítsa be a következőképpen.
+Hozzon létre egy alkalmazást az [api.slack.com/apps](https://api.slack.com/apps) oldalon, és állítsa be a következővel:
 
-**Socket Mode**: engedélyezze, és hagyjon minden kérés URL-t üresen. A Slack elutasítja azt a manifestet, amely egyszerre kér Socket Mode-ot és webhookos kézbesítést.
-
-**Bot token hatókörök** (OAuth & Permissions):
-
-```text
-app_mentions:read
-assistant:write
-channels:history
-chat:write
-commands
-groups:history
-im:history
-users:read
-users:read.email
-```
-
-**Eseményfeliratkozások** (botesemények):
-
-```text
-app_home_opened
-app_mention
-message.channels
-message.groups
-message.im
-```
-
-A `message.channels` és a `message.groups` teszi lehetővé, hogy egy _válasz_ működjön egy már áthidalt Slack-szálban. Nélkülük csak az első említés érkezik meg.
-
-**Slash parancs**: `/cc` (bármilyen név működik — a híd azt a parancsot használja, amellyel utoljára meghívták).
-
-**App Home**: engedélyezze a Messages lapot, és hagyja írhatónak, hogy a tagok közvetlen üzenetet küldhessenek a botnak.
-
-**Tokenek**: generáljon egy alkalmazásszintű tokent a `connections:write` hatókörrel, majd telepítse az alkalmazást, és másolja ki a bot user OAuth tokent.
+- **Socket Mode** bekapcsolva, minden kérés URL-je üres
+- A [Slack-alkalmazás követelményei](/hu-HU/kezikonyv/referencia/csevegohid/#a-slack-alkalmazás-követelményei) alatt felsorolt bot-tokenhatókörök és bot-események. A `message.channels` és `message.groups` nélkül a hídként összekapcsolt szál válaszai soha nem érkeznek meg
+- Egy slash-parancs, alapértelmezés szerint `/cc` (bármilyen név működik)
+- **App Home**: a Messages lap engedélyezve és írhatóan, hogy a tagok közvetlen üzenetet küldhessenek a botnak
+- Egy alkalmazásszintű token `connections:write` jogosultsággal, majd telepítse az alkalmazást, és másolja ki a bot user OAuth tokenjét
 
 ## Csatlakoztatás
 
@@ -137,45 +94,16 @@ A `message.channels` és a `message.groups` teszi lehetővé, hogy egy _válasz_
 3. Töltse ki a mezőket:
 
 | Mező                                                | Érték    | Hol található a Slackben                                   |
-| --------------------------------------------------- | -------- | ---------------------------------------------------------- |
-| **Bot user OAuth token**                            | `xoxb-…` | OAuth & Permissions → Bot User OAuth Token                 |
+| ---------------------------------------------- | -------- | ---------------------------------------------------------- |
+| **Bot token**                                  | `xoxb-…` | OAuth és engedélyek → Bot felhasználói OAuth-token         |
 | **Alkalmazásszintű token**                          | `xapp-…` | Basic Information → App-Level Tokens (`connections:write`) |
-| **Alkalmazáskonfigurációs refresh token** (nem kötelező) | `xoxe-…` | Az alkalmazáskonfigurációs tokenpár az api.slack.com/apps oldalon |
-
-Az egyes értékek előtagját mindkét oldalon ellenőrzik, mielőtt bármi elküldésre
-kerülne, így a rossz mezőbe beillesztett értéket mindkét esetben ugyanazzal a
-mondattal utasítja el.
+| **Alkalmazáskonfigurációs token (nem kötelező)** | `xoxe-…` | Az alkalmazáskonfigurációs tokenpár az api.slack.com/apps oldalon |
 
 4. Kattintson a **Csatlakozás** elemre
 
-A Control Center a Slack `auth.test` hívásával ellenőrzi a bot tokent, _mielőtt_ bármit tárolna, így egy elírásról Ön értesül, ahelyett hogy egy csendben soha nem működő socketé válna. Az alkalmazásszintű tokent csak a socket megnyitása bizonyíthatja, így egy hibás token egy pillanattal később kapcsolódási hibaként jelenik meg ugyanabban a sorban.
+A Control Center a bot tokent még a tárolás előtt ellenőrzi a Slackkel, így egy elírásról azonnal értesül. Egy hibás alkalmazásszintű token egy pillanattal később kapcsolódási hibaként jelenik meg ugyanabban a sorban.
 
-Az opcionális alkalmazáskonfigurációs token nélkül a kapcsolat jól működik — csak a botot nem tudja szerkeszteni a Control Centerből.
-
-## Mit tesz a csatlakoztatás
-
-- A hitelesítő adatokat a munkaterület saját könyvtárában tárolja, az adatbázisa mellett, csak a tulajdonos által olvasható módon. Soha nem jutnak vissza egy klienshez. A megosztott alkalmazásnál ez a lepecsételt engedély; a rövid élettartamú bottoken, amellyé megújul, a memóriában marad
-- Elkezdi fogadni az említéseket, a Slack-szálválaszokat, a közvetlen üzeneteket és a slash-parancsokat: saját alkalmazásnál egyetlen Socket Mode-kapcsolaton, megosztott alkalmazásnál a szerver egyetlen Connect felé irányuló hosszú lekérdezésén keresztül
-- Újra előkészíti az összes korábban áthidalt Slack-szálat, így az újracsatlakozás folytatja a meglévő beszélgetéseket, ahelyett hogy magukra hagyná őket
-- Semmibe nem kerül azoknak a munkaterületeknek, amelyeknek nincs csevegőalkalmazásuk: nincs socket, nincs időzítő, nincs forgalom
-
-:::note[Hol élnek a tokenek, és miért nem a kulcstárban]
-A bot hitelesítő adatai szolgáltatónként egyetlen egyszerű JSON-fájlt alkotnak a
-`<dataDir>/<workspaceId>/chat_credentials/` alatt, atomikusan írva és csak a
-tulajdonosra szűkítve. Ez szándékos, nem figyelmetlenség: egy munkaterület
-törlése megszünteti annak a könyvtárnak a hivatkozását, így a tokenjei is vele
-mennek, a `workspace.export` és a mentések pedig a `workspace.db`-t másolják —
-nem a könyvtárat —, így egy másnak átadott munkaterület soha nem hordoz élő bot
-tokeneket. Ebből az következik, hogy egy munkaterület máshol történő
-visszaállítása azt jelenti, hogy ott újra csatlakoztatni kell a Slacket.
-
-A hídhoz való hozzáférés a munkaterület **tagsága**, soha nem egy token
-birtoklása. Egy Slack-fiókot egy olyan Control Center-felhasználóhoz kell
-kapcsolni, aki tag, és írási jogosultságú szerepkörrel rendelkezik. A
-csatlakoztatás, a leválasztás, a megosztott alkalmazás telepítése, a vezetett
-beállítás, a beállítási hivatkozás és a bot testreszabása mind adminisztrátori
-jogosultsághoz kötött.
-:::
+A csatlakozás a korábban hídként összekapcsolt Slack-szálakat is újra éleszti, így az újracsatlakozás folytatja a meglévő beszélgetéseket.
 
 ## Ellenőrzés
 
@@ -187,15 +115,7 @@ A Slack sor egy állapotcímkét mutat: **Élő**, **Csatlakozás…**, **Kapcso
 
 Ezután minden tag, aki használni szeretné a hidat, összekapcsolja a saját fiókját — lásd: [Slack-fiók összekapcsolása](/hu-HU/kezikonyv/gyakorlati-utmutatok/csevegofiok-osszekapcsolasa/).
 
-## Hogyan néz ki egy válasz a Slackben
-
-A streamelt szavak fölött egyetlen csoportosított kártya áll, lépésenként egy sorral. A beállítás egyetlen sor, amelynek címe `Working on it…`, majd `Cloning …`, végül `Starting the agent…`. A gondolkodás hozzáad egy `Thinking…` sort; amikor az a lépés befejeződik, egy rövid gondolat jelenhet meg rajta. Minden eszköz a saját sorát kapja (`Read lib/main.dart`). A válasz a kártya alatt egyszerű szövegként érkezik. A kártya akkor vált készre, amikor a kör befejeződik, és hibásra, amikor a futás meghiúsult, megszakadt vagy elérte a körkorlátját.
-
-A kártya abban a pillanatban indul, amikor a bot elfogadja az említést — `Working on it…` —, így a Slack-szál nem marad néma, amíg a munkaterület még épül. Az első említése egy Slack-csatornában hozza létre a beszélgetést, amely klónozza azokat a repókat, amelyekben az ügynök dolgozik, így az a beállítássor ezt írja: `Cloning acme/widgets…`, majd `Setting up Reviewer…`, majd `Starting the agent…`, végül egy `Thinking…` sor, amint az ügynök ténylegesen gondolkodik. Egy nagy repóban az első beállítás eltart egy darabig; a kártya mutatja, hogy dolgozik, nem pedig figyelmen kívül hagyja Önt. A későbbi említések ugyanabban a Slack-szálban továbbra is a `Working on it…` üzenettel nyitnak, majd kihagyják a klónozási lépéseket, mert a munkaterület már ott van.
-
-A gondolkodás szövegfalként és az eszközkimenet soha nem hagyja el a Control Centert — a `Thinking…` sorban megjelenő gondolat egy rövid sor, nem átirat. A kártyán a **View in Control Center** megnyitja a teljes beszélgetést az asztali alkalmazásban — a hivatkozás a saját Control Center-szerverére mutat, amely átadja a böngészőt az alkalmazásnak.
-
-Ha a kattintáskor semmi nem történik, akkor az üzenetet küldő szerver nem érhető el arról a gépről, amelyen kattintott (például egy csak loopbacken elérhető szerver, amelyre telefonról kattintott), vagy a Control Center nem fut ott. Egy elérhető címmel nem rendelkező szerver gomb nélküli kártyát küld, nem olyat, amely sehová sem vezet.
+Egy csatornában az első megemlítés létrehozza a beszélgetést, és klónozza azokat a repókat, amelyekben az ügynök dolgozik, ami nagy repó esetén eltarthat egy ideig. A fenti kártya megmutatja az egyes beállítási lépéseket, majd a **View in Control Center** gombra kattintva a beszélgetés megnyílik az asztali alkalmazásban.
 
 ## Jegyvázlatok a Slackből
 
@@ -205,66 +125,51 @@ Bármely összekapcsolt, írási jogosultságú szerepkörrel rendelkező tag ja
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-A `|` előtti szöveg a cím, az utána következő a leírás. A bot azt válaszolja, hogy elkészítette a jegy vázlatát. Még semmi nem jön létre, és semmilyen jegyautomatizálás nem indul el: a vázlat a **Beállítások → Ön → Profil → Csevegésből készült jegyvázlatok** helyen várja Önt, ahol javíthatja a címet és a leírást, majd a **Jegy létrehozása** vagy az **Elvetés** elemre kattinthat.
+A `|` előtti szöveg a cím, az utána következő a leírás. A bot azt válaszolja, hogy elkészítette a jegy vázlatát. Még semmi nem jön létre: a vázlat a **Beállítások → Ön → Profil → Csevegésből készült jegyvázlatok** helyen várja Önt, ahol javíthatja a címet és a leírást, majd a **Jegy létrehozása** vagy az **Elvetés** gombra kattinthat.
 
 - A vázlatot csak az a tag látja, aki a parancsot futtatta
-- A magára hagyott vázlat egy nap után törlődik. A vázlatok a memóriában élnek, így a szerver újraindítása is törli őket
-- A kártya csak akkor jelenik meg, ha vannak vázlatai
-
-A parancs szövege nem olvasható ki újra a Slackből, és a megosztott alkalmazásnál áthaladt a Connecten. Attól lesz az Öné, hogy a jegyet a Control Centerben hozza létre.
+- A magára hagyott vázlat egy nap után törlődik, a szerver újraindítása pedig minden vázlatot töröl
 
 ## Token rotálása
 
-Ez a saját alkalmazásra vonatkozik. A megosztott alkalmazásnak nincs cserélendő tokenje.
-
-Illessze be újra az új értéket a csatlakozási párbeszédablakban, és kattintson a **Csatlakozás** elemre. A csatlakoztatás lecseréli a munkaterülethez éppen futó kapcsolatot, így a socket az új hitelesítő adatokkal tárcsázódik újra.
-
-A két kötelező tokennek minden csatlakozáskor jelen kell lennie. Az opcionális alkalmazáskonfigurációs token megőrzi a tárolt értékét, ha üresen hagyja a mezőt, így egy bot token rotálása soha nem kerül az alkalmazás szerkesztésének képességébe.
+Ez a saját alkalmazására vonatkozik. Illessze be újra az új értéket a csatlakozási párbeszédablakba, és kattintson a **Csatlakozás** gombra. A két kötelező tokennek minden csatlakozáskor jelen kell lennie; az opcionális alkalmazáskonfigurációs token megőrzi a tárolt értékét, ha a mezőt üresen hagyja.
 
 ## Leválasztás
 
-Kattintson a **Leválasztás** elemre a Slack sorban (csak adminok). A kapcsolat bezárul, és a hitelesítő adatok feledésbe merülnek. A megosztott alkalmazásnál a Control Center ezenkívül eltávolítja a botot a Slack-munkaterületről, és feloldja annak ehhez a szerverhez való kötését.
+Kattintson a **Leválasztás** gombra a Slack sorában (csak adminok). A kapcsolat bezárul, a hitelesítő adatok pedig törlődnek. A megosztott alkalmazásnál a Control Center emellett eltávolítja a botot a Slack-munkaterületről, és felszabadítja, hogy másik szerverhez csatlakozhasson.
 
-A tér- és felhasználóhivatkozások szándékosan megmaradnak: ugyanazon alkalmazás újracsatlakoztatása visszaállít minden áthidalt Slack-szálat. Ezek munkaterület-hatókörű sorok, így a munkaterület törlése úgyis eltávolítja őket.
+A hídként összekapcsolt szálak és a csatolt fiókok megmaradnak: ugyanezen alkalmazás újracsatlakoztatása visszaállítja az összes hídként összekapcsolt Slack-szálat.
 
 ## Hibaelhárítás
 
 ### A sor ezt írja: „Kapcsolódási hiba”
 
-Olvassa el a címke mellett látható hibát. Egy elutasított hitelesítő adat (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) végleges — a híd leállítja az újrapróbálkozást, és új tokenekre vár, mert egy visszavont token örökös újrapróbálása csak sebességkorlátozást von maga után. Illessze be újra a tokeneket a csatlakozási párbeszédablakban.
+Olvassa el a címke mellett látható hibát. Egy elutasított hitelesítő adat (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) leállítja a hidat, amíg a tokeneket újra be nem illeszti a csatlakozási párbeszédablakba.
 
 A `missing_scope` hiba azt jelenti, hogy az alkalmazás kevesebb hatókörrel van telepítve, mint amennyire a hídnak szüksége van. Adja hozzá a hiányzó hatókört, telepítse újra az alkalmazást a Slackben, majd csatlakozzon újra.
-
-Bármi átmeneti (egy megszakadt socket, egy Slack-buklás) magától újracsatlakozik, exponenciális visszalépéssel, legfeljebb 30 másodpercig, és a Slack rutin socketrotációja nem növeli ezt a visszalépést.
 
 ### A bot nem válaszol egy említésre
 
 - **Benne van a bot a csatornában?** A Slack csak azoknak az alkalmazásoknak kézbesíti a csatornaüzeneteket, amelyek tagok. Futtassa a `/invite @your-bot-name` parancsot
 - **Össze van kapcsolva?** Az össze nem kapcsolt tag abban a Slack-szálban kap választ, amely elmagyarázza az összekapcsolást. Lásd: [Slack-fiók összekapcsolása](/hu-HU/kezikonyv/gyakorlati-utmutatok/csevegofiok-osszekapcsolasa/)
-- **Tagja a munkaterületnek írási jogosultságú szerepkörrel?** A `viewer` és `guest` szerepkörűnek azt mondja, hogy a szerepköre csak olvasható. A híd soha nem indít munkát olyasvalaki nevében, akit nem tud azonosítani
-- **Van a munkaterületen ügynök?** Ügynökök nélkül az üzenet eltárolódik, de nincs, aki válaszoljon rá
+- **Tagja a munkaterületnek írási jogosultságú szerepkörrel?** A `viewer` vagy `guest` szerepkörűnek azt mondja, hogy a szerepköre csak olvasható
+- **Van a munkaterületen ügynök?** Új beszélgetés a munkaterület CEO-ügynökét ébreszti, vagy az első ügynököt. Ügynökök nélkül az üzenet eltárolódik, de nincs, aki válaszoljon rá
 
 ### Egy csatornában válaszol, de a sima üzeneteket figyelmen kívül hagyja
 
-Ez szándékos. Közvetlen üzeneten kívül a híd csak arra az üzenetre cselekszik, amely megemlíti a botot, vagy egy olyan Slack-szálban lévő válaszra, amely már az övé. Minden más mások beszélgetése.
+Ez szándékos. Közvetlen üzeneten kívül a híd csak arra az üzenetre cselekszik, amely megemlíti a botot, vagy egy olyan Slack-szálban lévő válaszra, amely már az övé.
 
 ### A válaszok streamelés helyett egyetlen nagy üzenetként érkeznek
 
-A sor ezt írja: „Az élő streamelés ki van kapcsolva ehhez a Slack-alkalmazáshoz — a válaszok egy üzenetként érkeznek.” A Slack streamelt válaszaihoz az Agents & AI Apps funkció kell fizetős csomagon; amikor a Slack elutasítja, a híd a kapcsolat hátralévő élettartamára felhagy a kéréssel, és teljes válaszokat tesz közzé. Semmi nem vész el — a teljes átirat mindig a Control Centerben van.
-
-A streameléshez Slack-szálhorgony is kell, így az a válasz, amelynek nincs Slack-szála, ahol növekedhet, egészben kerül ki. A feladatkártya így is megérkezik: egy teljes válasznál ugyanazon az üzeneten utazik, már készen.
-
-### A válasz fölött nincs kártya
-
-A Slack feladatkártyái ugyanannak az új Agents & AI Apps felületnek a részei, mint a streamelés, és a Slack csak híváskor utasítja el. Amikor ezt teszi, a Control Center megtartja a választ, és a kapcsolat hátralévő élettartamára elejti a kártyát — egy állapotsor nélküli válasz többet ér, mint egy válasz nélküli állapotsor.
+A sor ezt írja: „Az élő streamelés ki van kapcsolva ehhez a Slack-alkalmazáshoz — a válaszok egy üzenetként érkeznek.” A Slack streamelt válaszaihoz az Agents & AI Apps funkció kell fizetős csomagon; amikor a Slack elutasítja, a híd a kapcsolat hátralévő élettartamára teljes válaszokat tesz közzé. A válasz fölötti feladatkártyára is ugyanez vonatkozik. A teljes átirat mindig a Control Centerben van.
 
 ### „A Control Centernek alkalmazáskonfigurációs tokenre van szüksége a bot szerkesztéséhez”
 
-A **Bot testreszabása** sor le van tiltva, mert a kapcsolatnak nincs alkalmazáskonfigurációs tokenje. (A megosztott alkalmazásnál egyáltalán nincs **Bot testreszabása** sor: a bot a megosztott alkalmazásé.) Ez egy kézzel vagy a **Létrehozás a(z) Slack felületen** lehetőséggel készült alkalmazásnál várható — a Slack soha nem mondta meg a Control Centernek, melyik alkalmazásról van szó. Hozzon létre egy tokenpárt az api.slack.com/apps oldalon, és csatlakozzon újra kitöltött refresh tokennel.
+A **Bot testreszabása** sor le van tiltva, mert a kapcsolatnak nincs alkalmazáskonfigurációs tokenje. Ez kézzel vagy a **Létrehozás a(z) Slack felületen** lehetőséggel készült alkalmazásnál várható. Hozzon létre egy tokenpárt az api.slack.com/apps oldalon, és csatlakozzon újra a token kitöltésével.
 
 ### Egy hosszú válasz levágódik
 
-A Slack egyetlen üzenetet 40 000 karakterre korlátoz, így a híd 39 000-nél levágja, és egy a Control Centerre mutató hivatkozást fűz hozzá — egy rövidített válasz többet ér, mint egy, amelyet a Slack egyenesen elutasít. A teljes szöveg mindig a tér átiratában van.
+A Slack egyetlen üzenetet 40 000 karakterre korlátoz, ezért a híd 39 000 karakternél levágja az üzenetet, és egy hivatkozást fűz hozzá a Control Centerre. A teljes szöveg mindig a tér átiratában van.
 
 ## Kapcsolódó útmutatók
 

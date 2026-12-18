@@ -2,231 +2,47 @@
 title: Fjernstyring og mobil
 description: Hvordan telefonen når serveren din over direkte eller formidlede ende-til-ende-krypterte tilkoblinger, og den lagdelte tilgangsmodellen som holder den rekkevidden smal.
 slug: nb-NO/handbok/konsepter/fjernstyring
-sourceHash: cb6a1ecae8bc1c410e872649d26d3cae127003f6
+sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
 ---
 
-Control Center er en skrivebordsapp, men arbeidet den følger med på, stopper
-ikke når du forlater skrivebordet. **Fjernstyring** parer telefonen din med
-`cc_server` ved hjelp av **[Remote](https://remote.usectrl.dev/)**, følgeappen
-på remote.usectrl.dev, slik at du kan følge flåten derfra: lese meldinger og
-saker, svare en agent og prioritere nyhetsstrømmen din over en
-ende-til-ende-kryptert tilkobling. Telefonen og `cc_server` er klarerte
-klartekstendepunkter; et relé frakter bare krypterte applikasjonsposter.
+**Fjernstyring** kobler telefonen din til `cc_server` ved hjelp av **[Remote](https://remote.usectrl.dev/)**, følgeappen på remote.usectrl.dev, slik at du kan godkjenne, følge og styre agenter, sortere saker og gjennomgå pull requests borte fra skrivebordet. Hva du kan gjøre der, beskrives i [Bruk Control Center på telefonen](/nb-NO/handbok/slik-gjor-du/bruk-telefonen/). Denne siden forklarer hvordan forbindelsen fungerer og hva som gjør den trygg.
 
-Se på den som en ledsager til skrivebordet som stort sett leser. Den er ikke
-ment å erstatte den fulle skrivebordsklienten.
+## Hvordan telefonen når serveren
 
-:::note[To ulike fjernklienter]
-Telefonledsageren og det fulle **nettbygget** (eller et skrivebord rettet mot en
-ekstern server) kan koble direkte til `cc_server` eller bruke et formidlet
-WebSocket-relé. Begge veier krever den samme krypterte økten; telefonen
-eksponerer et mindre sett med operasjoner enn fullklienten. Se
-[Drift og klienter](/nb-NO/handbok/konsepter/drift/) for hvordan klientene skiller seg.
-:::
+En paring bærer en **tilkoblingsbeskrivelse**: hver vei til serveren (LAN, tailnet, offentlig `wss://`, relé) pluss serverens identitetsfingeravtrykk. Telefonen prøver dem og bruker den beste den kan nå. Når ingen er tilgjengelig, går den via et **relé**: serveren blir med i et invitasjonsstyrt rom på en reléformidler, og parede klienter blir med i det med kortlevde adgangstokener.
 
-## Transport
+Hver økt, direkte eller via relé, er ende-til-ende-kryptert mellom telefonen og serveren. Reléet videresender poster det ikke kan dekryptere, selv om det ser IP-adresser, størrelser og timing og kan droppe eller forsinke trafikk. Serveren og tjenestene den snakker med, ser fortsatt innholdet ditt, og kryptering under overføring krypterer ikke data som er lagret på serveren.
 
-Telefonen når `cc_server` over en WebSocket: enten en direkte tilkobling
-(loopback, LAN, tailnet eller `wss://`) eller et invitasjonsbeskyttet rom hos en
-signalmegler. Begge veier krever en autentisert, ende-til-ende-kryptert økt;
-megleren videresender bare sine krypterte poster. Det finnes ingen
-peer-to-peer-datakanal.
-
-## Hva telefonen kan gjøre
-
-Den parede telefonen når en liten, bevisst utvalgt del av serverens flate:
-
-- **Les** saker, agenter, områder og meldingene deres, og nyhetsstrømmen din
-- **Svar**: send en melding i et område, oppdater eller tildel en sak, merk en
-  artikkel som lest eller lagret
-- **Kjør en playbook**: instansier en lagret planmal med parameterne sine.
-  Dette bare _foreslår_ en plan; ingenting utføres eller koster noe før en
-  operatør godkjenner den i Plan Studio på en full klient
-- **Bytt arbeidsområde**, fra telefonens egen velger
-
-Det er nesten alt sammen. En telefon er en **principal med lavere privilegier**
-enn en full klient. Den kan ikke starte prosesser, bruke LLM-budsjett, pushe til
-GitHub eller opprette arbeidsområder. Se
-[tilgangsmodellen](#tilgangsmodellen) for hvordan dette håndheves i stedet for
-bare å være ment.
-
-## Hvordan forbindelsen bygges
-
-Når telefonen ikke når serveren direkte, bruker forbindelsen et **formidlet
-relé**: serveren blir med i ett invitasjonsbeskyttet rom hos en `wss://`-megler
-som eieren sin, og parede klienter blir med ved hjelp av tidsbegrensede
-adgangstokener. Tre brikker spiller sammen:
-
-| Brikke                 | Rolle                                                                                                                                                                                                                                                                          |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Remote (telefonappen)** | Følgenettappen, hostet på `remote.usectrl.dev` som standard, eller selvhostet. Lastes i en nettleser, holder paringsoppføringen i IndexedDB.                                                                                                                                  |
-| **Relémegleren**       | Et tilstandsløst `wss://`-relé (`cc_signaling_server`) som er vert for rom med N parter. Det videresender krypterte poster uten paringshemmeligheten eller appens klartekst, men ser ruteidentifikatorer, IP-er, poststørrelser og timing. |
-| **`cc_server`**        | Eieren av rommet. Den svarer på telefonens kall gjennom den samme dispatcheren som alle andre klienter bruker.                                                                                                                                                                |
-
-Et paringstilbud inneholder en **tilkoblingsbeskrivelse** som lister opp alle
-veier til serveren (LAN, tailnet, offentlig `wss://`, relé) pluss
-identitetsfingeravtrykket. Telefonens oppslager velger den beste tilgjengelige
-veien. Serveren signerer det krypterte håndtrykket, og klienten fester
-fingeravtrykket. Ved første tilkobling bør du kontrollere fingeravtrykket mot en
-QR-kode eller en annen klarert kilde: en første signert identitet alene beviser
-ikke hvilken server du nådde. En endret pin avvises i stedet for å bli
-stilltiende betrodd på nytt. Reléet frakter chiffertekst når ingen direkte vei
-finnes, men kan fortsatt avbryte eller forsinke forbindelsen.
-
-## Hva paringsnyttelasten består av
-
-Paring utstedes fra appen og leveres som en dyplenke; se
-[Koble til en enhet](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/) for framgangsmåten. Anatomien er
-det som betyr noe her.
+## Paringslenken
 
 ```
 https://<pwa-host>/#<payload>
 ```
 
-Nyttelasten ligger i URL-**fragmentet**, delen etter `#` som nettlesere ikke
-sender i HTTP-forespørselen til PWA-verten. Den inneholder alt telefonen trenger
-for å nå serveren og bevise hvem den er: tilkoblingsbeskrivelsen (alle veier
-pluss identitetsfingeravtrykket), en nyutstedt enhets-id, en forhåndsdelt nøkkel
-på 32 byte og et utløpstidsstempel. Telefonen dekoder den, lagrer en
-paringsoppføring lokalt og fjerner fragmentet fra URL-en. Nettappens kode kan
-lese fragmentet, så bruk en klarert appvert og behandle lenken som en
-hemmelighet.
+Nyttelasten ligger i URL-**fragmentet**, delen etter `#` som nettlesere ikke sender til sidens vert. Den inneholder tilkoblingsbeskrivelsen, en ny enhets-id, en paringsnøkkel og et utløpstidspunkt. Telefonen lagrer paringen på enheten og fjerner fragmentet fra adressefeltet. Appens egen kode kan lese fragmentet, så bruk en klarert appvert og behandle lenken som en hemmelighet.
 
-Det finnes to former for nyttelast, og de er **ikke utbyttbare**. Telefon-QR-en
-som utstedes fra paringspanelet i appen, er v2-`PairingPayload` over, rettet mot
-Remote PWA-verten. `cc_server pair --client-url` sender ut en v1-lenke
-(`{s, i, k}` — server-URL, enhets-id, nøkkel) for **nett**- og
-**skrivebords**klientene: åpne den i en nettleser, eller lim den inn i
-**Lim inn en paringslenke** i skrivebordsappen. Dette er paringsdataformater, ikke transportreserver: begge
-klientene må støtte den gjeldende krypterte øktprotokollen.
+Det finnes to lenkeformer, og de er **ikke utbyttbare**. QR-koden for telefonen fra **Innstillinger → Deg → Dine enheter** er hele beskrivelsen over, for Remote-appen. `cc_server pair --client-url` skriver ut en enklere lenke (serverens URL, enhets-id og nøkkel) for **nett**- og **skrivebordsklientene**. Begge legitimasjonene utløper etter 30 dager, og policyer for enhetsalder og inaktivitet på serveren kan avslutte dem tidligere.
 
-De skiller seg også i levetid, noe det er lett å ta feil av:
-
-| Utstedt av                            | Legitimasjonens utløp                      |
-| ------------------------------------- | ------------------------------------------ |
-| Paringspanelet i appen (`pairing.mint`) | 30 dager, alltid                          |
-| `cc_server pair` på kommandolinjen    | Ingen utløpstid kodet inn; serverretningslinjer gjelder fortsatt |
-
-Serveromfattende retningslinjer for maksimal enhetsalder og tidsavbrudd ved
-inaktivitet kan avvise begge legitimasjonene tidligere. Ingen av
-paringsformatene omgår disse retningslinjene.
+Ved første bruk ber telefonen deg bekrefte serveren, og låser deretter fingeravtrykket. En server hvis identitet senere endres, avvises; par på nytt via en klarert kanal hvis du virkelig byttet den ut.
 
 ## Tilgangsmodellen
 
-En paret enhet er **autentisert, men ikke betrodd**. Flere uavhengige sperrer
-hindrer at en godkjent (eller lekket) paring blir full kontroll over serveren.
+En paret enhet er **autentisert, ikke betrodd**. Flere uavhengige kontroller hindrer at en lekket paring blir full kontroll over serveren:
 
-### 1. Medlemskap, ikke paring, er grensen
-
-En gyldig paringsnøkkel beviser _hvilken enhet_ du er. Hva du får lese eller
-endre, avgjøres av **arbeidsområderollen** din, som løses opp på nytt ved hvert
-eneste kall, og av per-repo-tildelinger for alt som eksponerer repoinnhold. En
-enhet med en helt gyldig nøkkel, men som tilhører en bruker som ikke er medlem
-av det navngitte arbeidsområdet, avvises med «Du er ikke medlem av dette
-arbeidsområdet».
-
-Rollegulvet utledes fra operasjonens type med mindre den erklærer sitt eget:
-lesing krever `guest`, mutasjoner krever `member`, destruktive operasjoner
-krever `admin`.
-
-### 2. En telefon er et lavere øktsnivå
-
-Utover rollekontrollen har en telefonøkt lavere rettigheter enn en skrivebords-
-eller nettøkt. Operasjoner som er erklært kun for fulle klienter, avvises for en
-telefon før behandleren kjører, uansett hvor privilegert brukeren bak den er: å
-utstede, liste opp, gi nytt navn til og tilbakekalle enhetsparinger; å lese og
-angi tunnelkonnektivitet; sikkerhetskopi av server og eksport/import av
-arbeidsområde; prosessoppdagelse og -avslutning; adapterprober;
-serverinnstillinger; SSO-administrasjon; flåtestyring; og å overta eller levere
-tilbake en kjørende agent.
-
-### 3. En tillatelsesliste for verktøy med standard avvisning
-
-For MCP-verktøyflaten spesielt (`tools/call`) styrer en tillatelsesliste med
-standard avvisning hvilke verktøy telefonen kan kalle. Alt som ikke står på
-listen, avvises før det kjører. Listen er tung på lesing og observasjon, pluss
-en håndfull **kun lokale** skriveoperasjoner — en melding, en saksoppdatering,
-et artikkelflagg — som ikke bruker LLM-budsjett, starter noen prosess eller
-berører noe eksternt system.
-
-Avvist, for eksempel: å rådføre seg med en agent, starte en AI-gjennomgang,
-avslutte en agent, publisere en gjennomgang til GitHub, ansette eller si opp
-agenter, opprette et arbeidsområde.
-
-### 4. Arbeidsområdeavgrensning per kall
-
-Serveren har **ingen** «gjeldende arbeidsområde». Den er tilstandsløs av design:
-hvert kall som er knyttet til et arbeidsområde, må navngi målet sitt
-`workspace_id` i argumentene, og dispatcheren avviser kallet helt når det
-mangler eller navngir et arbeidsområde serveren ikke har registrert — før noe
-åpner en database. En telefon kan derfor aldri arve eller gli inn i en annen
-klients avgrensning, og å navngi et fremmed arbeidsområde hjelper heller ikke,
-fordi medlemskapskontrollen i sperre 1 fortsatt gjelder. Dette er den samme
-invarianten for [arbeidsområdeisolering](/nb-NO/handbok/konsepter/arbeidsomrader/) som resten av
-produktet håndhever.
-
-### 5. Ende-til-ende-kryptering på direkte og reléerte tilkoblinger
-
-Hver direkte eller reléerte klientøkt krever et signert Noise-håndtrykk.
-Paringsnøkkelen autentiserer dette håndtrykket; ferske efemere nøkler utleder
-trafikknøklene i stedet for å bruke paringsnøkkelen til å forsegle hver ramme.
-Serveren signerer identiteten sin inn i utvekslingen, og klienten kontrollerer
-den lagrede fingeravtrykk-pinen. Det finnes ingen klartekst- eller
-eldre-klient-reserve. Et relé-adgangstoken slipper bare en klient inn i et rom;
-det kan ikke dekryptere postene.
-
-En legitimasjon utstedt av appen er tidsbegrenset til 30 dager; etter det
-avviser tilkoblingssperren den, og telefonen må pares på nytt. Tilbakekalling
-skjer umiddelbart: serveren overvåker enhetstabellen og lukker åpne økter for en
-tilbakekalt enhet innen sekunder i stedet for å vente på neste tilkobling.
-
-### 6. Rategrenser per principal
-
-En begrenser med glidende vindu setter taket for ekstern verktøytrafikk til 120
-kall i minuttet, med en strammere delgrense på 30 i minuttet for de muterende
-handlingene. Budsjettet tilhører **principalen, ikke økten**: tre av enhetene
-dine trekker på én og samme kvote, så en kapret klient kan ikke kjøpe seg
-spillerom ved å åpne flere økter, og ett støyende medlem kan ikke sulte ut de
-andre.
-
-### 7. En megler som ikke kan lese appinnhold
-
-Relémegleren er vert for kortvarige, invitasjonsbeskyttede rom og videresender
-krypterte poster uten appens klartekst eller paringsnøkler. Den ser likevel
-IP-adresser, rom- og peer-identifikatorer, poststørrelser, timing og
-tilkoblingens levetid, og kan droppe eller forsinke trafikk. Den parede klienten
-og den valgte `cc_server` er klartekstendepunktene; serveroperatøren og
-tjenester den sender innhold til, kan se det innholdet. Kryptering under
-overføring krypterer ikke serverdata i ro.
+- **Medlemskap er grensen.** Paringen beviser hvilken enhet du er. Hva du kan lese eller endre, avgjøres av rollen din i arbeidsområdet hver forespørsel nevner, sjekket ved hvert kall, og av depottilgangene dine for alt som viser kode. En enhet der brukeren ikke er medlem, avvises med «Ikke medlem av dette arbeidsområdet».
+- **En telefon er et lavere nivå.** Operasjoner forbeholdt fullverdige klienter avvises for en telefon, uansett brukerens rolle: administrasjon av parede enheter, sikkerhetskopier og eksport, enkelt pålogging, MCP-servere, miljøer, prosess- og flåtestyring, og overtakelse av en kjørende agent.
+- **Få MCP-verktøy.** Hvis telefonen kaller MCP-verktøy, tilbys bare en kort tillatelsesliste med sak-, agent-, område- og meldingsverktøy.
+- **Hastighetsgrenser per person.** Fjerntrafikk begrenses til 120 kall per minutt, 30 av dem endringer, delt mellom alle enhetene til én person.
+- **Umiddelbar tilbakekalling.** Når en enhet tilbakekalles, faller dens åpne økter bort innen få sekunder.
 
 ## Sanntidsoppdateringer
 
-Når telefonen er paret, mottar den **sanntidsoppdateringer** som varselrammer —
-nye agentmeldinger, saker tildelt deg, statusendringer — som speiler
-skrivebordets egne varsler. Serveren kontrollerer arbeidsområdemedlemskapet før
-den videresender en hendelse til en økt. Klienten filtrerer deretter disse
-allerede autoriserte hendelsene til arbeidsområdet du ser på; det
-visningsfilteret er ikke tilgangsgrensen.
-
-## Hvor du finner det
-
-| Flate                                                                               | Hva den viser                                                                                               |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Innstillinger → Deg → Dine enheter** (`/workspaces/:workspaceId/settings/you/devices`) | Parede klienter med sanntidsstatus, pluss **Par en ny klient** (nettleser, skrivebordsapp eller telefon) og tilbakekalling |
-
-Det samme panelet utsteder paringer for en ekstra nettleser eller skrivebordsapp,
-ikke bare telefoner — flyten er identisk, bare dyplenken er forskjellig.
-
-::::note
-Fjernstyring er på serversiden og eksponeres **ikke** over MCP. Telefonen snakker
-med serverens egen dispatcher over sin krypterte direkte eller reléerte
-tilkobling; den er ikke en MCP-klient for en ekstern server.
-::::
+En parret telefon mottar de samme direkteoppdateringene som skrivebordet: nye agentmeldinger, saker tildelt deg og godkjenninger som venter. Serveren videresender bare en hendelse for et arbeidsområde du er medlem av. Med bakgrunnsvarsler slått på, får telefonen også varsler mens appen er lukket; de inneholder ingen meldingstekst.
 
 ## Se også
 
+- [Bruk Control Center på telefonen](/nb-NO/handbok/slik-gjor-du/bruk-telefonen/)
+- [Koble til en enhet](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/)
+- [Drift og klienter](/nb-NO/handbok/konsepter/drift/): hvor telefonen står blant klientene
 - [Arbeidsområder og isolasjon](/nb-NO/handbok/konsepter/arbeidsomrader/): avgrensningen per kall som dette lener seg på
 - [Flerbruker — identitet, medlemskap og tilstedeværelse](/nb-NO/handbok/konsepter/flerbruker/): roller, medlemskap og repotildelinger
-- [Drift og klienter](/nb-NO/handbok/konsepter/drift/): hvor fjernstyring ligger blant klientnivåene
-- [Arkitektur](/nb-NO/handbok/konsepter/arkitektur/): hvor fjernstyring ligger i stakken
-- [Koble til en enhet](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/)

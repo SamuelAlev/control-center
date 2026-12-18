@@ -101,7 +101,7 @@ void main() {
     test(
       'ignores overlapping stored coordinates and recomputes a clean layout',
       () {
-        // Mirrors the built-in meeting-summary template: columns packed closer
+        // Mirrors the built-in meeting-summary pipeline: columns packed closer
         // (130) than the node width (180), which overlapped before auto-layout.
         final positions = _layout([
           _step(id: 'trigger', kind: StepKind.trigger, x: -390, y: 120),

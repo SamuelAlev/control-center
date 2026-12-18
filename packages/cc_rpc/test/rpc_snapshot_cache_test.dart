@@ -48,12 +48,32 @@ void main() {
     expect(restored.read('empty'), <String, dynamic>{});
   });
 
+  test('a document of an older version is ignored, in both shapes', () async {
+    for (final payload in [
+      '{"version":1,"entries":[{"key":"rows","value":{"n":1}}]}',
+      jsonEncode({
+        'entries': [
+          {
+            'key': 'rows',
+            'value': {'n': 1},
+          },
+        ],
+        'version': 1,
+      }),
+    ]) {
+      final store = _Store()..payload = payload;
+      final cache = RpcSnapshotCache(store: store);
+      await cache.hydrate();
+      expect(cache.read('rows'), isNull);
+    }
+  });
+
   test(
     'late hydration cannot resurrect removals or overwrite fresh values',
     () async {
       final store = _Store();
       store.payload = jsonEncode({
-        'version': 1,
+        'version': 2,
         'entries': [
           {
             'key': 'changed',
@@ -94,7 +114,7 @@ void main() {
     () async {
       final store = _Store()
         ..payload = jsonEncode({
-          'version': 1,
+          'version': 2,
           'entries': [
             {
               'key': 'old',
@@ -122,7 +142,7 @@ void main() {
     () async {
       final store = _Store()
         ..payload = jsonEncode({
-          'version': 1,
+          'version': 2,
           'entries': [
             {'key': 'bad', 'value': 'not a map'},
             {'key': 'valid', 'value': <String, dynamic>{}},
@@ -215,7 +235,7 @@ void main() {
       'meetings': [2],
     });
   });
-  test('flush writes a version-1 document the full decode reads', () async {
+  test('flush writes a version-2 document the full decode reads', () async {
     final store = _Store();
     final cache = RpcSnapshotCache(store: store);
     cache.write('a "quoted" key', {'text': 'line\nbreak "q" é', 'n': 1});
@@ -224,7 +244,7 @@ void main() {
 
     // Exactly what a decode-everything encode would produce.
     expect(jsonDecode(store.payload!), {
-      'version': 1,
+      'version': 2,
       'entries': [
         {
           'key': 'a "quoted" key',
@@ -253,7 +273,7 @@ void main() {
               'key': 'reordered',
             },
           ],
-          'version': 1,
+          'version': 2,
         });
       final cache = RpcSnapshotCache(store: store);
       await cache.hydrate();
@@ -264,7 +284,7 @@ void main() {
   test('a corrupt hydrated entry reads as absent and is dropped', () async {
     final store = _Store()
       ..payload =
-          '{"version":1,"entries":[{"key":"bad","value":{"n":1,}},'
+          '{"version":2,"entries":[{"key":"bad","value":{"n":1,}},'
           '{"key":"good","value":{"n":2}}]}';
     final cache = RpcSnapshotCache(store: store);
     await cache.hydrate();

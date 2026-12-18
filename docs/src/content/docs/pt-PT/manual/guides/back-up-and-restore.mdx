@@ -2,199 +2,90 @@
 title: Fazer cópia de segurança e restaurar
 description: Tire um instantâneo da instalação, mova um espaço de trabalho entre máquinas, restaure um espaço de trabalho ou todos eles e mantenha cópias noutro local.
 slug: pt-PT/manual/guias/copia-de-seguranca-e-restauro
-sourceHash: 160f1a42f37ed2d333a54383ae79c30253943206
+sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
 ---
 
-Este guia aborda as cinco coisas que as pessoas fazem realmente com cópias de
-segurança: tirar uma, recolhê-la, mover um espaço de trabalho, repor uma e manter
-cópias fora da máquina. Para a forma exata de cada artefacto e de cada operação,
-consulte a [referência de cópia de segurança](/pt-PT/manual/referencia/copia-de-seguranca/).
-
-Está tudo em **Definições → Servidor → Manutenção**, em **Backup e restauração**.
+Tudo isto está em **Definições → Servidor → Manutenção**, em **Backup e restauração**. O que cada artefacto contém, todos os limites e todas as recusas estão na [referência de cópias de segurança](/pt-PT/manual/referencia/copia-de-seguranca/).
 
 ## Pré-requisitos
 
-- Um **cliente completo** — a aplicação para computador ou a aplicação Web. Um telemóvel emparelhado não consegue desencadear nada disto, por conceção.
-- Para tirar, listar, descarregar ou eliminar um **instantâneo da instalação**: o **proprietário** da instalação.
-- Para ações por espaço de trabalho: **admin** desse espaço de trabalho para o exportar ou para listar e descarregar as suas cópias de segurança agendadas, **proprietário** para eliminar o espaço de trabalho ou para eliminar uma das suas cópias de segurança.
-- Para **restaurar** um espaço de trabalho, a partir de um ficheiro enviado, de uma cópia de segurança agendada ou de um instantâneo: o [proprietário do servidor](/pt-PT/manual/conceitos/autorizacao/#o-proprietário-do-servidor), que tem também de ser o proprietário desse espaço de trabalho. Um restauro faz o servidor adotar um ficheiro de base de dados como seu, por isso é uma decisão do proprietário do servidor. Os restantes veem "Apenas o proprietário do servidor pode restaurar cópias de segurança. Ainda pode transferi-las." no lugar das ações de restauro.
-- Para descarregamentos e envios: um cliente completo emparelhado, numa ligação direta ou pelo relay intermediário. Ambos os caminhos transportam os bytes do ficheiro pelo mesmo túnel de recursos autenticado e cifrado ponto a ponto; o relay não os consegue ler.
+- A aplicação de computador ou a aplicação Web. Um telemóvel emparelhado não consegue fazer nada disto.
+- Instantâneos da instalação: o [proprietário do servidor](/pt-PT/manual/conceitos/autorizacao/#o-proprietário-do-servidor).
+- Exportar um espaço de trabalho e listar ou transferir as respetivas cópias de segurança agendadas:
+  **admin** desse espaço de trabalho. Eliminar uma das suas cópias de segurança: **proprietário**.
+- Restaurar um espaço de trabalho, a partir de qualquer origem: o proprietário do servidor, que também tem de ser proprietário desse espaço de trabalho.
 
-:::caution[Os instantâneos da instalação são manuais]
-**Fazer backup agora** continua a criar um instantâneo da instalação inteira apenas
-quando o pede. Em alternativa, o pipeline incorporado **Workspace backup** pode fazer
-uma cópia de segurança da base de dados de um espaço de trabalho uma vez por semana e
-remover as cópias de segurança desse espaço de trabalho com mais de 30 dias. Não copia
-o `global.db`, outros espaços de trabalho nem ficheiros que estejam ao lado da base de
-dados. Guarde as cópias fora da máquina em separado.
-::::
-
-::::caution[As cópias de segurança não estão cifradas em repouso]
-A transferência cifrada termina no seu cliente e no `cc_server`. Os diretórios de
-instantâneos, as exportações de espaços de trabalho, os ficheiros descarregados e as
-bases de dados do servidor não estão cifrados em repouso pelo Control Center. Proteja o
-anfitrião do servidor, os seus descarregamentos e as cópias fora da máquina com a sua
-própria cifragem de armazenamento e os seus controlos de acesso.
-::::
-
-## O que abrange uma cópia de segurança
-
-Ambos os artefactos são **apenas bases de dados**:
-
-- Um **instantâneo da instalação** é uma pasta com data e hora: `manifest.json`, `global.db` e um `<workspaceId>/workspace.db` por espaço de trabalho.
-- Uma **exportação de espaço de trabalho** é esse único ficheiro `workspace.db`.
-
-A base de dados de um espaço de trabalho é o espaço de trabalho inteiro: as suas conversas, registos de execuções, ligações a repositórios, definições de ambientes e membros. Não contém segredos: os tokens de webhook dos pipelines, os segredos de webhook da sincronização de tickets, os inícios de sessão em fornecedores, as chaves de dispositivo e os segredos de utilizador vivem na base de dados global e no armazenamento de segredos do servidor. Continua a ser tudo o que o espaço de trabalho disse e fez, por isso guarde uma cópia de segurança ou exportação transferida tão privada quanto o próprio espaço de trabalho. O índice de código é um ficheiro separado ao lado da base de dados, `code_index.db`. Nenhuma cópia de segurança o inclui; o servidor reconstrói-o.
-
-Nenhum deles transporta o resto do diretório de dados: `secrets.json` (chaves de
-emparelhamento, credenciais de fornecedores, segredos de webhook, SSO), os `blobs/` de um espaço de trabalho
-(imagens coladas em mensagens), `skills/`, `agents/`, `chat_credentials/`, o áudio de
-reuniões gravado ou imagens de rigs. Parte disso é descartável e parte não é — a
-[tabela completa está na referência](/pt-PT/manual/referencia/copia-de-seguranca/#o-que-uma-cópia-de-segurança-não-contém),
-e cobrir isso é para o que serve a [secção sobre cópias fora da máquina](#copiar-as-cópias-de-segurança-para-fora-da-máquina).
+:::caution[As cópias de segurança contêm apenas bases de dados, sem encriptação]
+Uma cópia de segurança não tem `secrets.json` (chaves de emparelhamento, inícios de sessão dos fornecedores, segredos de webhooks, definições de SSO) nem nenhum dos ficheiros que estão ao lado das bases de dados, como as imagens coladas. Nada é encriptado em repouso. Mantenha as cópias transferidas tão privadas quanto o espaço de trabalho, e veja [Copiar as cópias de segurança para fora da máquina](#copiar-as-cópias-de-segurança-para-fora-da-máquina) para o resto.
+:::
 
 ## Tirar um instantâneo da instalação inteira
 
-1. Abra **Definições → Servidor → Manutenção**, em **Backup e restauração**.
-2. Em **Instantâneos da instalação**, prima **Fazer backup agora**.
-3. A notificação indica o diretório que foi escrito, no anfitrião do servidor. O novo instantâneo aparece no topo da lista.
+1. Em **Instantâneos da instalação**, carregue em **Fazer backup agora**.
+2. A notificação indica o diretório escrito no anfitrião do servidor, e o
+   instantâneo aparece no topo da lista.
 
-O servidor continua em execução durante todo o processo. Cada ficheiro é escrito com
-`VACUUM INTO`, que é consistente em relação a uma base de dados em utilização, pelo que
-não há janela de manutenção nem necessidade de parar agentes.
+O servidor continua a funcionar; não é preciso parar os agentes. Os instantâneos só são tirados quando o pede. Um instantâneo listado como **Não verificado** nunca terminou, é anterior às somas de verificação ou deixou de fora um espaço de trabalho (a sua linha diz então **_n_ espaços de trabalho não capturados**). Os ficheiros de um espaço de trabalho podem continuar a ser restaurados um a um.
 
-Cada linha da lista mostra a data e hora, o tamanho em disco, quantos espaços de trabalho foram capturados e se o instantâneo está **Completo** ou **Não verificado**. Cada cópia é verificada depois de escrita, e o manifesto regista o tamanho e a soma de verificação dela. Não verificado significa que o servidor não pode garantir o instantâneo: o manifesto está em falta ou é ilegível, ou um ficheiro que ele refere não existe ou mudou de tamanho. É o caso de uma cópia de segurança interrompida por uma falha ou por um disco cheio, ou de uma tirada antes de os instantâneos registarem somas de verificação. Continuam a ser listados de propósito: um instantâneo que não vê é um instantâneo que acredita ter. Um instantâneo não verificado não consegue restaurar uma instalação inteira, mas os ficheiros de espaço de trabalho que contém ainda podem ser restaurados um a um.
+## Agendar cópias de segurança dos espaços de trabalho
 
-Uma linha pode também indicar **_n_ espaços de trabalho não capturados**. Trata-se de um
-espaço de trabalho registado mas nunca escrito (ainda não há ficheiro), de um cuja base de dados está danificada (uma cópia danificada nunca é feita), ou de um cuja
-cópia falhou — verifique o registo do servidor.
-
-Um instantâneo ou uma cópia de segurança agendada marcada como **Última cópia boa** guarda a cópia boa mais recente de um espaço de trabalho cuja base de dados foi entretanto danificada. A limpeza agendada não lhe toca, e eliminá-lo pede confirmação, até que esse espaço de trabalho seja restaurado.
-
-## Agendar cópias de segurança de espaços de trabalho e a retenção
-
-Abra **Definições → Espaço de trabalho → Modelos de pipeline** do espaço de trabalho e localize
-**Workspace backup**. A agenda ativada é executada todos os domingos às 03:00 UTC:
-**Back up workspace**, seguido de **Delete backups older than** (30 dias por
-predefinição). O segundo nó só é executado depois de a cópia de segurança ser
-bem-sucedida. Pode alterar os dias de retenção no nó ou desativar a agenda. Se o servidor
-estiver offline à hora agendada, a agenda recupera uma vez quando ele voltar, em vez de
-repetir todas as semanas falhadas.
-
-As cópias de segurança de espaços de trabalho ficam no servidor em
-`backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`. O nó de retenção
-elimina apenas cópias de segurança antigas deste espaço de trabalho; nunca elimina
-instantâneos da instalação nem cópias de segurança de outros espaços de trabalho. Estes
-ficheiros contêm apenas bases de dados. Para retenção fora da máquina, descarregue-os ou
-copie-os em separado.
+Abra **Definições → Espaço de trabalho → Pipelines** e localize **Workspace backup**. Executa-se todos os domingos às 03:00 UTC: **Back up workspace** e, a seguir, **Delete backups older than** (30 dias por predefinição). Altere a retenção nesse nó ou desative a agenda. Uma execução em falta é recuperada uma vez quando o servidor voltar.
 
 ## Encontrar e restaurar uma cópia de segurança agendada
 
-**Backups agendados** fica entre **Instantâneos da instalação** e
-**Dados do espaço de trabalho**, com uma linha por espaço de trabalho: quando foi executada a
-última cópia de segurança, quantas foram mantidas e o espaço que ocupam. Um espaço de trabalho cujo pipeline
-ainda não produziu nada mostra **Ainda não há backups**. Um espaço de trabalho do qual não é
-admin indica-o na própria linha em vez de listar as cópias de segurança.
+**Backups agendados** tem uma linha por espaço de trabalho. Expanda-a para ver cada cópia de segurança, da mais recente para a mais antiga, com **Restaurar**, **Descarregar**, **Copiar caminho** e **Eliminar**. Eliminar pede que introduza o nome do espaço de trabalho.
 
-Expanda uma linha para ver cada cópia de segurança, da mais recente para a mais antiga:
-
-- **Restaurar** substitui a base de dados atual do espaço de trabalho por esta cópia de segurança. A base de dados que ela substitui fica nesta lista, com um nome que termina em `-pre-restore`, para que possa voltar atrás. Requer o proprietário do servidor, que tem também de ser o proprietário do espaço de trabalho.
-- **Descarregar** guarda o ficheiro na máquina que está a utilizar. A cópia de segurança continua no servidor.
-- **Copiar caminho** copia a sua localização no servidor.
-- **Eliminar** remove esta cópia de segurança permanentemente, depois de escrever o nome do espaço de trabalho. Requer **proprietário**.
-
-### Cópias de segurança de um espaço de trabalho eliminado
-
-Eliminar um espaço de trabalho deixa as suas cópias de segurança agendadas no servidor e,
-como o agendamento para com ele, a retenção também para: ficam lá até alguém as remover. O
-**proprietário** da instalação vê-as na mesma lista, marcadas com
-**Espaço de trabalho excluído**, e pode descarregá-las ou eliminá-las aí. Mais ninguém vê
-essas linhas.
-
-Não têm **Restaurar**, porque não há espaço de trabalho para onde restaurar. Para recuperar
-uma, descarregue-a, crie um espaço de trabalho (só o proprietário do servidor pode) e envie o ficheiro como descrito em
-[Mover um espaço de trabalho para outra instalação](#mover-um-espaço-de-trabalho-para-outra-instalação).
+As cópias de segurança de um espaço de trabalho eliminado mantêm-se até o proprietário do servidor as eliminar; ficam marcadas como **Espaço de trabalho excluído** e não têm **Restaurar**. Para as recuperar, descarregue-as, crie um espaço de trabalho e envie o ficheiro como em [Mover um espaço de trabalho para outra instalação](#mover-um-espaço-de-trabalho-para-outra-instalação).
 
 ## Eliminar um instantâneo da instalação
 
-Em **Instantâneos da instalação**, expanda o instantâneo, incluindo um não verificado, e use
-**Excluir instantâneo** na zona de perigo. Confirme o nome. Todo o diretório do
-instantâneo é removido permanentemente do servidor; descarregue-o primeiro se precisar de
-uma cópia. Um pipeline de cópia de segurança de espaço de trabalho nunca elimina estes
-instantâneos.
+Expanda o instantâneo em **Instantâneos da instalação** e utilize **Excluir instantâneo**. O diretório inteiro é removido do servidor; descarregue-o primeiro se precisar de uma cópia. Um instantâneo marcado como **Última cópia boa** guarda a única cópia boa de um espaço de trabalho danificado, e eliminá-lo pede que confirme.
 
 ## Recolher uma cópia na sua própria máquina
 
-Os caminhos mostrados na página estão na máquina que executa o `cc_server`. Quando essa
-não é a máquina onde está sentado, use os botões **Descarregar**:
+Os caminhos desta página estão na máquina que executa o `cc_server`. Para obter um ficheiro para a máquina que está a utilizar, prima **Descarregar**:
 
-- Junto a cada **espaço de trabalho**, em **Dados do espaço de trabalho** → **Descarregar**, para um ficheiro `.db`.
-- Junto a cada **instantâneo**, em **Instantâneos da instalação** → **Descarregar**, para o instantâneo inteiro como um `.zip`.
-- Junto a cada cópia de segurança, em **Backups agendados** → **Descarregar**, para o ficheiro `.db` dessa cópia de segurança.
+- junto a um espaço de trabalho, em **Dados do espaço de trabalho**, para um ficheiro `.db`,
+- junto a um instantâneo, em **Instantâneos da instalação**, para um `.zip` do
+  instantâneo,
+- junto a uma cópia de segurança agendada, para o respetivo ficheiro `.db`.
 
-Na aplicação para computador, escolhe onde o ficheiro fica e a notificação indica-o; na
-Web, vai para as descargas do navegador. De qualquer forma, os três comunicam o progresso
-em bytes, porque estas cargas chegam à ordem dos gigabytes.
-
-Os descarregamentos de espaços de trabalho e de instantâneos criam uma cópia nova no momento
-em que prime o botão, transmitem-na em fluxo e eliminam depois a cópia do servidor — um
-descarregamento não é “ir buscar o ficheiro que o botão de exportação criou antes”. Uma cópia
-de segurança agendada é a exceção: recebe o ficheiro guardado, e este continua no servidor.
-
-Descompactar um arquivo de instantâneo reproduz exatamente a estrutura do instantâneo, e
-é isso que faz do restauro uma cópia de volta.
+Na aplicação para computador, escolha onde o ficheiro fica; na Web, ele vai para as transferências do navegador.
 
 ## Mover um espaço de trabalho para outra instalação
-
-Um espaço de trabalho é um ficheiro de base de dados, por isso entregá-lo é uma operação
-sobre ficheiros.
 
 1. No servidor de **origem**, em **Definições → Servidor → Manutenção → Dados do espaço de trabalho**, expanda o espaço de trabalho e prima **Descarregar**.
 2. No servidor de **destino**, crie (ou escolha) o espaço de trabalho que o vai receber.
 3. Expanda esse espaço de trabalho e, em **Restaurar a partir deste dispositivo**, prima **Escolher um ficheiro e enviar**. Escolha o `.db` que descarregou.
 
-O passo 3 é um restauro, por isso precisa do proprietário do servidor de destino, que tem também de ser o proprietário desse espaço de trabalho.
-
-Se os dois servidores forem a mesma máquina onde está sentado, **Guardar no servidor** na origem e, depois, o caminho do ficheiro em **Ficheiro de base de dados do espaço de trabalho** e **Importar** no destino, fazem o mesmo sem a ida e volta; esse caminho é resolvido no anfitrião do servidor.
+Se o servidor for a máquina onde está sentado, **Guardar no servidor** na origem e **Importar** com o caminho do ficheiro em **Ficheiro de base de dados do espaço de trabalho** no destino fazem o mesmo sem a ida e volta.
 
 :::caution[A importação substitui tudo]
 Importar substitui tudo o que o espaço de trabalho de destino contém atualmente. A base de dados que ela substitui fica guardada em **Backups agendados** com um nome que termina em `-pre-restore`; restaure essa para voltar atrás.
 :::
 
-Um ficheiro de outro espaço de trabalho ou de uma **instalação diferente** é aceite: é assim que duplica um espaço de trabalho, o restaura com um id novo ou o entrega a outra pessoa. Os ids de utilizador de outra instalação não são resolvidos nesta — os dados do próprio espaço de trabalho estão intactos, mas volte a confirmar a associação depois de o adotar.
+Depois da importação:
 
-Um ficheiro restaurado não pode conceder nada neste servidor por si só. As permissões que trazia para além da associação comum são retiradas e listadas em **Retido em cópias restauradas** no topo da página: regras de ação que deixam os agentes atuarem sem aprovação ou depois de uma, caminhos que um sandbox pode executar, acesso a repositórios acima de leitura, funções acima de membro e convites abertos para essas funções. **Aceitar** concede-a de novo; **Rejeitar** descarta-a. As aprovações para executar uma definição de ambiente no anfitrião são limpas, por isso aprove essas definições de novo. Quem restaura mantém ou recebe a função de proprietário.
-
-Os tokens do bot de chat, os inícios de sessão em fornecedores e os segredos de webhook ficam fora da base de dados, por isso a instalação que recebe volta a ligar a sua própria. Os gatilhos de webhook e os webhooks de sincronização de tickets chegam sem os segredos e não recebem nada noutro servidor até que os volte a guardar lá, o que dá a cada gatilho um novo URL.
+- Reveja **Retido em cópias restauradas** no topo da página. Um ficheiro restaurado não pode, por si só, conceder nada neste servidor: **Aceitar** volta a conceder uma permissão retida, e **Dispensar** descarta-a.
+- Aprove novamente as definições de ambiente que são executadas no anfitrião.
+- Volte a verificar os membros: os ids de utilizador de outra instalação não são reconhecidos aqui.
+- Volte a ligar os bots de chat e os fornecedores, e volte a guardar cada gatilho de webhook e cada ligação de sincronização de tickets. Cada um recebe um novo URL para dar ao remetente.
 
 ## Restaurar um espaço de trabalho a partir de um instantâneo
-
-Precisa de ser o proprietário do servidor e o proprietário do espaço de trabalho.
 
 1. Em **Instantâneos da instalação**, expanda o instantâneo que pretende.
 2. Localize a linha do espaço de trabalho e prima **Restaurar**.
 3. Confirme. Tudo o que esse espaço de trabalho fez desde que o instantâneo foi tirado perde-se.
 
-É a mesma operação que uma importação, apontada à cópia do ficheiro desse espaço de
-trabalho dentro do instantâneo — de propósito, para que não exista um segundo mecanismo
-que possa tratar o mesmo ficheiro de forma diferente. A cópia é primeiro verificada contra a soma de verificação que o instantâneo registou.
-
-Uma linha pode indicar **Não está mais neste servidor**, com **Restaurar** desativado: o
-instantâneo contém um espaço de trabalho que esta instalação já não tem. Recupere-o
-manualmente — crie um espaço de trabalho (apenas o proprietário do servidor pode), depois em **Dados do espaço de trabalho** introduza
-`<snapshot path>/<old workspace id>/workspace.db` no seu campo **Ficheiro de base de dados do espaço de trabalho** e prima **Importar**. O instantâneo
-expandido mostra o seu próprio **Caminho no servidor** num campo de cópia, e o título da
-linha é o id antigo do espaço de trabalho, por isso tem as duas metades desse caminho à
-frente.
+Uma linha que diz **Não está mais neste servidor** tem **Restaurar** desativado. Crie um espaço de trabalho e, em **Dados do espaço de trabalho**, introduza `<snapshot path>/<old workspace id>/workspace.db` no campo **Ficheiro de base de dados do espaço de trabalho** e prima **Importar**. O instantâneo expandido mostra o seu **Caminho no servidor**, e o título da linha é o id antigo do espaço de trabalho.
 
 ## Restaurar um espaço de trabalho danificado
 
-Um espaço de trabalho cuja base de dados falha na verificação de integridade fica em modo apenas leitura: tudo continua legível e cada alteração é recusada. Os membros veem **Este espaço de trabalho está em modo apenas leitura** no topo do espaço de trabalho, o proprietário do servidor vê-o em **Precisa da sua atenção** nesta página, e a cópia de segurança mais recente que tem uma cópia boa fica guardada como **Última cópia boa**. Restaure o espaço de trabalho a partir dessa cópia, como descrito acima, para voltar a torná-lo gravável. A base de dados danificada é guardada como uma cópia de segurança `-pre-restore`.
+Um espaço de trabalho cuja base de dados falha a verificação de integridade passa a modo apenas de leitura, e os membros veem **Este espaço de trabalho está em modo apenas leitura**. O proprietário do servidor vê-o em **Precisa da sua atenção** nesta página. Restaure-o a partir da cópia de segurança marcada como **Última cópia boa**, como indicado acima, para o tornar novamente gravável.
 
 ## Restaurar uma instalação inteira
 
-Não existe um botão para isto, e não deveria existir: substituiria as bases de dados que o
-servidor em execução mantém abertas.
+Não existe um botão para isto: substitui as bases de dados que o servidor em execução mantém abertas.
 
 1. **Pare o `cc_server`.** Se executa a aplicação para computador com o servidor incorporado, saia da aplicação.
 2. Copie o conteúdo do instantâneo para cima do diretório de dados. A estrutura do instantâneo espelha a do ambiente em execução, por isso é uma cópia simples:
@@ -215,23 +106,15 @@ servidor em execução mantém abertas.
 3. Elimine quaisquer ficheiros `-wal` e `-shm` que estejam ao lado das bases de dados que substituiu. Pertencem aos ficheiros antigos, e um ficheiro obsoleto ao lado de uma base de dados restaurada é um risco de corrupção.
 4. Inicie o servidor de novo.
 
-O instantâneo não contém `secrets.json`, por isso uma instalação restaurada num anfitrião
-**novo** mantém os dados mas não as credenciais: os dispositivos emparelhados, os tokens
-dos fornecedores e as definições de SSO têm de ser restabelecidos, ou restaurados a partir
-do local onde guardou esse ficheiro. Restaurar no mesmo anfitrião, onde o `secrets.json`
-nunca se perdeu, mantém tudo.
+Num anfitrião **novo**, restaure também o `secrets.json` a partir de onde o guardou; sem ele, os dispositivos emparelhados, os inícios de sessão nos fornecedores e as definições de SSO têm de ser configurados de novo.
 
 ## Copiar as cópias de segurança para fora da máquina
 
-Um instantâneo no mesmo disco da base de dados que copiou protege-o de uma importação
-errada, não do disco. Nada no Control Center envia uma cópia para lado nenhum, por isso
-esta parte é por sua conta.
+Um instantâneo no mesmo disco da base de dados protege-o de uma importação errada, não do disco. O Control Center não envia nenhuma cópia para outro lado.
 
 ### Sincronizar os instantâneos
 
-Os instantâneos são imutáveis depois de escritos e têm o nome dado pela data e hora, por
-isso qualquer ferramenta de sincronização lida bem com eles. Exclua `transfer/`, que é uma
-bancada de trabalho para descarregamentos e envios em curso:
+Os instantâneos nunca mudam depois de escritos, por isso qualquer ferramenta de sincronização os trata bem. Exclua `transfer/`, uma bancada de trabalho para descarregamentos e envios em curso:
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
@@ -252,19 +135,12 @@ restic backup --exclude 'transfer' "$DATA_DIR/backups"
 remoto guarde instantâneos durante mais tempo do que o anfitrião.
 
 :::danger[Nunca sincronize diretamente as bases de dados em utilização]
-Não aponte o rsync, o `aws s3 sync` nem um agente de cópia de segurança ao nível do
-ficheiro para `global.db` ou `<workspaceId>/workspace.db` enquanto o servidor estiver em
-execução. Uma base de dados SQLite em utilização tem um ficheiro secundário `-wal`, e uma
-cópia ficheiro a ficheiro captura os dois em instantes diferentes — o resultado é um
-ficheiro que muitas vezes abre e a que faltam silenciosamente escritas recentes, ou que
-não abre de todo. Copie o **instantâneo**, que foi escrito no âmbito de uma transação de
-leitura, ou crie um com `VACUUM INTO`, como abaixo.
+Não aponte o rsync, o `aws s3 sync` nem um agente de cópia de segurança ao nível do ficheiro para `global.db` ou `<workspaceId>/workspace.db` enquanto o servidor estiver em execução: a cópia pode deixar de fora escritas recentes sem aviso ou nem sequer abrir. Copie um **instantâneo**, ou crie um com `VACUUM INTO` como abaixo.
 :::
 
 ### Incluir o que um instantâneo deixa de fora
 
-Para conseguir reconstruir a instalação e não apenas os dados dela, copie também estes.
-São ficheiros comuns, seguros de copiar enquanto o servidor está em execução:
+Para conseguir reconstruir a instalação e não apenas os seus dados, copie também estes. São ficheiros comuns, seguros de copiar enquanto o servidor está em execução:
 
 ```bash
 rsync -a \
@@ -279,23 +155,11 @@ rsync -a --relative \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-O `secrets.json` tem as permissões `0600` e contém todas as chaves de emparelhamento,
-credenciais de fornecedores e definições de SSO da instalação. Onde quer que fique, tem de
-estar pelo menos tão protegido como o anfitrião do servidor — cifrado em repouso e não um
-bucket que qualquer outra pessoa consiga ler.
-
-Ignore `spaces/` (worktrees com copy-on-write, reprovisionadas a partir dos seus repos),
-`pr_clones/` (uma cache), `models/` (descarregados de novo), `media_cache/` e `rigs/`
-(estado da máquina, e volumosos). O áudio de reuniões gravado em `meetings/` vale a pena
-incluir se guarda as reuniões.
+O `secrets.json` contém todas as chaves de emparelhamento, credenciais de fornecedores e definições de SSO da instalação. Guarde-o pelo menos tão protegido como o anfitrião do servidor. Acrescente `meetings/` se guardar gravações de reuniões.
 
 ### Agendar um instantâneo da instalação inteira fora da aplicação
 
-O pipeline incorporado só faz cópia de segurança de um espaço de trabalho. Para um
-instantâneo **da instalação inteira** sem supervisão, não existe qualquer subcomando de
-CLI, e o RPC de instantâneo exige um cliente completo emparelhado que seja o proprietário
-da instalação. Um temporizador do lado do anfitrião pode usar `VACUUM INTO` contra as
-bases de dados em utilização:
+Não existe nenhum comando CLI para um instantâneo. Um temporizador no anfitrião pode usar `VACUUM INTO` nas bases de dados em utilização:
 
 ```bash
 #!/usr/bin/env bash
@@ -314,19 +178,11 @@ for db in "$DATA_DIR"/*/workspace.db; do
 done
 ```
 
-Execute-o como o mesmo utilizador que é proprietário do diretório de dados, a partir do
-cron ou de um temporizador do systemd, e sincronize depois o `DEST` para fora do
-anfitrião. O `VACUUM INTO` requer o SQLite 3.27 ou mais recente.
-
-Escreva-o **fora** de `<dataDir>/backups/`. Um diretório criado à mão nesse local não tem
-`manifest.json`, por isso a aplicação iria listá-lo como um instantâneo não verificado e a
-lista deixaria de ser um registo honesto daquilo que o próprio servidor produziu.
+Execute-o como o utilizador que é proprietário do diretório de dados, a partir do cron ou de um temporizador do systemd, e sincronize depois o `DEST` para fora do anfitrião. O `VACUUM INTO` requer o SQLite 3.27 ou mais recente. Escreva-o **fora** de `<dataDir>/backups/`, ou a aplicação lista-o como um instantâneo não verificado.
 
 ### Limpar instantâneos antigos da instalação inteira
 
-Pode eliminar instantâneos da instalação individuais na aplicação. Para uma política de
-retenção do lado do anfitrião, mantenha o diretório de cópias de segurança de espaços de
-trabalho separado dos instantâneos da instalação:
+Para uma política de retenção no anfitrião, ignore os diretórios que não são instantâneos da instalação:
 
 ```bash
 find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
@@ -334,52 +190,36 @@ find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
   -mtime +30 -exec rm -rf {} +
 ```
 
-Verifique a saída de uma execução com `-print` antes de adicionar `-exec`. Mantenha mais do
-que um: a falha contra a qual se está a proteger é muitas vezes “a última cópia de
-segurança também tem o problema”.
+Verifique a saída de uma execução com `-print` antes de acrescentar `-exec`. Mantenha mais do que uma: a última cópia de segurança muitas vezes também tem o problema.
 
 ## Verificar se uma cópia de segurança está boa
 
-Uma cópia de segurança que ninguém restaurou é uma hipótese.
-
-Verificação barata — o ficheiro abre e as suas páginas estão intactas:
+Verificação rápida: o ficheiro abre e as suas páginas estão intactas:
 
 ```bash
 sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
 ```
 
-Verificação real — adote-o. Crie um espaço de trabalho descartável numa instalação que não
-seja de produção, importe para ele um ficheiro de espaço de trabalho e veja se os espaços,
-os tickets e as mensagens que espera estão lá. Isto exercita o mesmo caminho que um
-restauro real percorre, incluindo a reconstrução do FTS, e é a única verificação que lhe
-diz que a cópia de segurança é restaurável e não apenas legível.
-
-Faça isto uma vez quando configurar as cópias de segurança e de novo sempre que mudar o
-local onde são guardadas.
+Verificação real: numa instalação que não seja de produção, importe um ficheiro de espaço de trabalho para um espaço de trabalho de teste e procure os espaços, tickets e mensagens que espera. Faça-o quando configurar as cópias de segurança e sempre que mudar o local onde são guardadas.
 
 ## Resolução de problemas
 
 | Sintoma | Causa e solução |
-| ------- | --------------- |
-| O descarregamento ou o envio falha após uma mudança de ligação | Tente novamente na ligação emparelhada ativa. Tanto a ligação direta como a do relay suportam transferência de ficheiros cifrada; nenhuma expõe um fallback HTTP em texto simples |
-| "O servidor recusou. Descarregar um espaço de trabalho exige o papel de admin do espaço de trabalho. Restaurar um exige o proprietário do servidor, que também tem de ser proprietário desse espaço de trabalho. Um instantâneo completo exige o proprietário do servidor." | Papel. Tirar, listar ou descarregar um instantâneo da instalação exige o proprietário do servidor. Descarregar um espaço de trabalho exige o papel admin; restaurar um exige o proprietário do servidor, que tem também de ser o proprietário do espaço de trabalho |
-| "As transferências de ficheiros ainda não estão configuradas para esta ligação. Volte a ligar-se ao servidor para descarregar ou enviar uma cópia de segurança." | Esta ligação ao servidor não tem uma via de transferência de ficheiros, por isso **Descarregar** e o envio estão desativados. Volte a ligar-se ao servidor e tente novamente |
-| "Apenas o proprietário do servidor pode restaurar cópias de segurança. Ainda pode transferi-las." | Restaurar substitui a base de dados de um espaço de trabalho no anfitrião do servidor, por isso só o proprietário do servidor restaura. Descarregue a cópia de segurança e peça-lhe |
-| "Este servidor não expõe nenhuma superfície de backup." | O anfitrião não tem nenhuma porta de cópia de segurança ligada — é um servidor de demonstração. As operações estão ausentes em vez de serem recusadas |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| "O servidor recusou. Descarregar um espaço de trabalho exige o papel de admin do espaço de trabalho. Restaurar um exige o proprietário do servidor, que também tem de ser proprietário desse espaço de trabalho. Um instantâneo completo exige o proprietário do servidor." | O seu papel não é suficiente; veja [Pré-requisitos](#pré-requisitos) |
+| "As transferências de ficheiros ainda não estão configuradas para esta ligação. Volte a ligar-se ao servidor para descarregar ou enviar uma cópia de segurança." | Volte a ligar-se ao servidor e tente novamente |
+| "Apenas o proprietário do servidor pode restaurar cópias de segurança. Ainda pode descarregá-las." | Descarregue a cópia de segurança e peça ao proprietário do servidor que a restaure |
+| "Este servidor não tem funcionalidade de cópias de segurança." | Um servidor de demonstração: as cópias de segurança não estão disponíveis |
 | "O ficheiro é maior do que o servidor aceita." | Os envios estão limitados a 8 GiB. Coloque o ficheiro no anfitrião do servidor e introduza o seu caminho em **Ficheiro de base de dados do espaço de trabalho** |
-| A restauração é recusada e nada é substituído | O ficheiro falhou numa verificação, e a mensagem diz qual: não é uma base de dados de espaço de trabalho, está danificado, difere da soma de verificação que o instantâneo registou, uma versão mais recente do servidor o escreveu, ou os webhooks ou convites dele já pertencem a outro espaço de trabalho neste servidor. Utilize outra cópia ou atualize primeiro o servidor |
-| Um instantâneo aparece listado como **Não verificado** | Nunca terminou, ou foi tirado antes de os instantâneos registarem somas de verificação. Tire um novo; entretanto, restaure a partir dele os ficheiros de espaço de trabalho individuais |
-| Um instantâneo diz que há espaços de trabalho não capturados | Esses espaços de trabalho nunca foram escritos, estão danificados, ou a cópia deles falhou. Verifique o registo do servidor |
-| Um espaço de trabalho diz **Este espaço de trabalho está em modo apenas leitura** | A base de dados dele falhou numa verificação de integridade. Nada nele pode ser alterado até que o proprietário do servidor o restaure a partir de uma cópia de segurança |
-| Os webhooks deixam de chegar depois de um espaço de trabalho mudar para outro servidor | Os segredos de webhook não viajam com a base de dados. Volte a guardar cada gatilho de webhook e cada ligação de sincronização de tickets no novo servidor, e depois envie o novo URL ao remetente |
+| Uma restauração é recusada e nada é substituído | A mensagem indica que verificação falhou ([todas as verificações](/pt-PT/manual/referencia/copia-de-seguranca/#validação-do-workspaceimport)). Utilize outra cópia ou atualize primeiro o servidor |
+| Os webhooks deixam de chegar depois de um espaço de trabalho mudar para outro servidor | Volte a guardar cada gatilho de webhook e cada ligação de sincronização de tickets no novo servidor, e depois envie o novo URL ao remetente |
 | Uma instalação restaurada não tem credenciais de forge nem de SSO | O `secrets.json` não está num instantâneo. Restaure-o do local onde o guardou ou volte a ligar os fornecedores |
-| Faltam imagens coladas a um espaço de trabalho restaurado | Os blobs ficam ao lado da base de dados, não dentro dela. Copie também `<workspaceId>/blobs/` |
+| Faltam imagens coladas a um espaço de trabalho restaurado | Copie também `<workspaceId>/blobs/` |
 
 ## Guias relacionados
 
 - [Executar um servidor headless](/pt-PT/manual/guias/executar-servidor-headless/): de onde vem o diretório de dados
 - [Ligar a um servidor remoto](/pt-PT/manual/guias/ligar-servidor-remoto/): ligações diretas em comparação com ligações por relay
-- [Emparelhar um dispositivo](/pt-PT/manual/guias/emparelhar-dispositivo/): a credencial do dispositivo emparelhado usada pela transferência cifrada e pelos seus pedidos de recursos assinados
 
 ## Conceitos e referência relacionados
 

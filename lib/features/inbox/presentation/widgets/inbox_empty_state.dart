@@ -1,6 +1,7 @@
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_access.dart';
 import 'package:cc_domain/features/service_status/domain/entities/github_service_status.dart';
+import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/forge/providers/forge_providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_list_providers.dart';
 import 'package:control_center/features/service_status/presentation/widgets/github_degraded_banner.dart'
@@ -77,9 +78,16 @@ class InboxEmptyState extends ConsumerWidget {
       for (final issue in access)
         if (issue.state == RepoAccessState.installationSuspended) issue,
     ];
+    final viewerLogins = ref.watch(viewerLoginsProvider);
+    // No login yet because the answer is still on its way (just connected to
+    // the server, switched workspace, just signed in): that is loading, not a
+    // failure to confirm the account.
+    if (viewerLogins.isEmpty && ref.watch(viewerIdentityResolvingProvider)) {
+      return const Center(child: CcSpinner());
+    }
     final caveat = resolveInboxEmptyCaveat(
       indicator: status?.indicator,
-      viewerLogins: ref.watch(viewerLoginsProvider),
+      viewerLogins: viewerLogins,
       installationSuspended: suspended.isNotEmpty,
     );
 

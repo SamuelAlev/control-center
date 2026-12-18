@@ -2,7 +2,7 @@
 title: Xem xét pull request đầu tiên của bạn
 description: Mở một PR trong bàn làm việc, đọc diff, bình luận, phê duyệt và hợp nhất.
 slug: vi-VN/so-tay/huong-dan/pr-dau-tien
-sourceHash: 8a87867db559fb398e6581fac38c22ddaaa57795
+sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
 ---
 
 ## Những gì bạn sẽ xây dựng
@@ -14,86 +14,60 @@ Khi kết thúc hướng dẫn này, bạn sẽ:
 - Gửi một kết luận đánh giá
 - Hợp nhất PR
 
-Điều kiện tiên quyết: đã hoàn thành [Điều phối agent đầu tiên](/vi-VN/so-tay/huong-dan/agent-dau-tien/) và có một pull request đang mở trên một kho mã đã đăng ký trong không gian làm việc này. Với các bước xem xét, hãy chọn một PR bạn không phải người mở — nút **Đánh giá** bị ẩn trên PR của chính bạn. Hợp nhất vẫn hoạt động trên PR do bạn tạo.
+Điều kiện tiên quyết: đã hoàn thành [Điều phối agent đầu tiên](/vi-VN/so-tay/huong-dan/agent-dau-tien/), và có một pull request đang mở trên một kho mã đã đăng ký trong không gian làm việc này, do người khác mở: nút **Đánh giá** bị ẩn trên pull request của chính bạn. Để hợp nhất, bạn cần quyền ghi vào kho mã.
 
 ## Bước 1: Mở pull request
 
 1. Nhấp vào **Pull requests** trên thanh bên
 2. Tìm PR của bạn và nhấp vào đó
 
-**Điểm kiểm tra.** PR mở ra dưới dạng một bàn làm việc có nhiều tab — Tổng quan, Diff, Kiểm soát mã nguồn, Chat, Hành động — tập trung vào tab **Tổng quan**: tiêu đề và các hành động, phần mô tả cùng dòng thời gian hoạt động, và một thanh bên hiển thị trạng thái, người đánh giá, người được giao, các kiểm tra và các tệp đã thay đổi. Nhấp vào một tệp ở đó sẽ nhảy tới tệp đó trong tab Diff. Tab **Review PR** không mở sẵn cho đến khi có ai đó yêu cầu đánh giá bằng AI.
-
-:::note[Hàng đợi trống kèm lời nhắc "kết nối GitHub"]
-Trạng thái đó nghĩa là bạn chưa đăng nhập GitHub trên _máy chủ_ — máy khách của bạn không bao giờ giữ thông tin xác thực. Hãy nhấn **Đăng nhập vào GitHub** trong **Cài đặt → Bạn → Hồ sơ → Lưu trữ mã**, rồi làm mới danh sách.
-:::
+**Điểm kiểm tra.** PR mở ở tab **Tổng quan**, cạnh **Diff**, **Kiểm soát mã nguồn**, **Trò chuyện** và **Hành động**. Thanh bên hiển thị **Đánh giá** và **Hợp nhất** ở trên cùng, tiếp theo là trạng thái, người review, kiểm tra và các tệp đã thay đổi của PR.
 
 ## Bước 2: Đọc diff
 
-Mở tab **Diff**. Một cây tệp có thể thu gọn nằm bên trái, và dải phía trên diff có bộ chọn khoảng commit — thu hẹp diff về một commit hoặc một loạt commit — cùng số lượng tệp và số dòng thêm vào, xóa đi đang được đếm.
+Mở tab **Diff**. Nhấn `J` và `K` để di chuyển từ tệp này sang tệp khác, và `V` để đánh dấu tệp bạn đã đọc là đã xem.
 
-Nút cài đặt trên thanh công cụ của diff điều khiển cách hiển thị:
-
-- Chế độ xem **Chia** hoặc **Gộp**
-- **Ngắt dòng** hoặc cuộn các dòng dài
-- **Chữ ghép phông mã**
-
-Đánh dấu một tệp là đã xem để theo dõi tiến độ của bạn qua một diff lớn. Điều hướng bằng bàn phím có trong [Phím tắt](/vi-VN/so-tay/tham-chieu/phim-tat/).
+**Điểm kiểm tra.** Các tệp bạn đã đánh dấu sẽ mờ dần trong cây tệp bên trái.
 
 ## Bước 3: Để lại bình luận nội tuyến
 
-1. Di chuột qua một dòng trong diff — một nút `+` nhỏ hiện ra ở lề
-2. Nhấp vào nút đó để bình luận trên dòng ấy, hoặc kéo nút theo chiều dọc trước để chọn một đoạn
-3. Nhập phản hồi của bạn. Trình soạn đưa ra hai cách gửi:
-   - **Bắt đầu review** (hoặc **Thêm vào review** nếu đang có một lượt đánh giá dở dang) sẽ xếp hàng bình luận. Luồng bình luận hiển thị **Review đang chờ** cho đến khi bạn gửi kết luận ở bước 4.
-   - **Thêm bình luận đơn** đăng bình luận lên GitHub ngay lập tức. Luồng bình luận hiển thị **Đang đăng…**, rồi **Đã đồng bộ**, và cho phép thử lại nếu việc đăng thất bại.
+1. Di chuột qua một dòng trong diff: một dấu `+` nhỏ hiện ra ở lề
+2. Nhấp vào nó để bình luận về dòng đó
+3. Nhập phản hồi của bạn và nhấp **Bắt đầu review**
 
-Trong hướng dẫn này, hãy dùng **Bắt đầu review** để bình luận được gửi đi kèm với kết luận.
+**Điểm kiểm tra.** Luồng hiển thị **Review đang chờ**.
 
-:::caution[Bình luận đang xếp hàng thì chưa có trên GitHub]
-**Bắt đầu review** / **Thêm vào review** giữ bình luận lại tại máy của bạn cho đến khi bạn gửi kết luận. Chỉ **Thêm bình luận đơn** mới đăng ngay lập tức. Phần _nội dung_ đánh giá bạn viết ở bước 4 là một bản nháp riêng.
+:::caution[Bình luận đang chờ chưa có trên GitHub]
+Bình luận được thêm bằng **Bắt đầu review** chỉ được gửi đi khi bạn gửi review ở bước 4.
 :::
 
 ## Bước 4: Gửi đánh giá
 
-1. Nhấp vào **Đánh giá** trong hàng hành động ở tab Tổng quan — nút này cũng nằm trên thanh công cụ của tab Diff. Nút bị ẩn trên PR do bạn tạo và trên PR đã đóng hoặc đã merge.
-2. Viết phần tóm tắt trong trình soạn. Nội dung tự động lưu thành bản nháp, nên bạn có thể đóng lớp phủ rồi quay lại.
-3. Chọn một kết luận:
-   - **Yêu cầu thay đổi**
-   - **Bình luận**
-   - **Phê duyệt**
+1. Nhấp **Đánh giá** ở trên cùng của thanh bên
+2. Viết phần tóm tắt trong trình soạn. Nội dung được lưu thành bản nháp, nên bạn có thể đóng trình soạn và quay lại sau.
+3. Nhấp **Phê duyệt**
 
-Kết luận chính là nút bấm. Sau khi chọn **Phê duyệt** hoặc **Yêu cầu thay đổi**, nút tự đổi nhãn thành **Đã phê duyệt** hoặc **Thay đổi được yêu cầu**. Kết luận **Bình luận** để nguyên nhãn **Đánh giá**.
-
-**Điểm kiểm tra.** Nút hiển thị “Đã phê duyệt” hoặc “Thay đổi được yêu cầu” nếu bạn chọn một trong hai mục đó.
+**Điểm kiểm tra.** Nút hiện đọc là **Đã duyệt**, và bình luận nội tuyến của bạn được đăng cùng review.
 
 ## Bước 5: Hợp nhất
 
-Nút **Hợp nhất** luôn xuất hiện khi GitHub báo PR có thể hợp nhất — nút không phụ thuộc vào việc bạn đã phê duyệt hay chưa. Màu của nút thể hiện mức sẵn sàng chứ không phải quyền: màu chính khi các phê duyệt bắt buộc và các kiểm tra đều xanh, màu phụ khi một kiểm tra vẫn đang chạy, màu nguy hiểm khi người đánh giá được chỉ định chưa phê duyệt hoặc một kiểm tra đang thất bại.
+1. Nhấp **Hợp nhất** ở trên cùng của thanh bên
+2. Chọn **Squash and merge**
+3. Sửa tiêu đề và mô tả commit đã được điền sẵn nếu bạn muốn
+4. Nhấp **Merge pull request**
 
-1. Nhấp vào **Hợp nhất**
-2. Chọn một phương thức: **Squash and merge**, **Tạo merge commit** hoặc **Rebase and merge**
-3. Với hai phương thức đầu, hãy sửa tiêu đề và nội dung commit đã được điền sẵn
-4. Xác nhận
-
-Mọi vấn đề còn tồn đọng — “Checks thất bại”, “Một số review đang chờ” — đều được liệt kê trong bảng trượt trước khi bạn xác nhận.
+Mọi trở ngại còn lại, chẳng hạn “Checks thất bại” hoặc “Một số review đang chờ”, đều được liệt kê trước khi bạn xác nhận.
 
 :::caution[Hợp nhất là thao tác không thể hoàn tác]
-Hợp nhất sẽ đẩy các commit lên GitHub. Thao tác này không bao giờ vào ngăn xếp hoàn tác của Control Center và không thể hoàn tác từ đây.
+Hợp nhất thay đổi kho mã trên GitHub và không thể hoàn tác từ Control Center.
 :::
 
-Sau khi hợp nhất, một sự kiện miền `PrMerged` được phát ra; analytics và thông báo tiêu thụ sự kiện đó. Xem [Sự kiện miền](/vi-VN/so-tay/tham-chieu/su-kien-mien/) để biết còn những gì lắng nghe sự kiện này.
+**Điểm kiểm tra.** Thông báo “Pull request đã được merge” xuất hiện và trạng thái của PR hiển thị **Đã merge**.
 
-## Đánh giá bằng AI
-
-Control Center có thể gắn một quy trình người đánh giá vào một PR đang mở, nhưng chỉ khi bạn yêu cầu: mẫu `pr_review` chỉ có trình kích hoạt thủ công và không có gì khác.
-
-1. Mở menu tràn trong hàng hành động ở tab Tổng quan và chọn **Hỏi AI**. Control Center bắt đầu lượt chạy và mở tab **Review PR**, để bạn theo dõi các chuyên gia làm việc.
-2. Các agent đánh giá ghi lại phát hiện của mình dưới dạng nút đánh giá trong space của PR; bước cuối cùng hợp nhất chúng thành một báo cáo.
-
-Quy trình cố ý không đăng lên GitHub — nó kết thúc sau khi hợp nhất. Việc xuất bản là một bước riêng do bạn tự thực hiện, bằng nút **Xuất bản lên GitHub** trên tab **Review PR**. Xem [Dùng đánh giá hỗ trợ AI](/vi-VN/so-tay/huong-dan-thuc-hanh/danh-gia-ai/).
+Để nhờ agent review pull request cho bạn, xem [Sử dụng đánh giá bằng AI](/vi-VN/so-tay/huong-dan-thuc-hanh/danh-gia-ai/).
 
 ## Tóm tắt
 
-Bạn đã mở một PR trong bàn làm việc, đọc diff với tô sáng cú pháp, để lại một bình luận nội tuyến, gửi một kết luận và hợp nhất — mà không cần rời khỏi ứng dụng.
+Bạn đã mở một PR trong bàn làm việc, đọc diff, để lại một bình luận nội tuyến, phê duyệt rồi hợp nhất — mà không cần rời khỏi ứng dụng.
 
 **Tiếp theo:** [Xây dựng quy trình đầu tiên](/vi-VN/so-tay/huong-dan/quy-trinh-dau-tien/) để tự động hóa các quy trình nhiều bước.

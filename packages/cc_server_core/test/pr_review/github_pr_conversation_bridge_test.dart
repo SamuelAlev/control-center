@@ -9,7 +9,12 @@ import 'package:cc_domain/core/domain/repositories/workspace_membership_reposito
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart'
-    show ErrorSegment, TextSegment, TranscriptSegment, encodeTranscript;
+    show
+        ErrorSegment,
+        TextSegment,
+        ToolSegment,
+        TranscriptSegment,
+        encodeTranscript;
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
@@ -871,7 +876,8 @@ void main() {
       final reply = gateway.reviewReplies.single;
       expect(reply.parentId, 12);
       expect(reply.actingUserId, 'u1');
-      expect(reply.body, startsWith('**Control Center** (for @octocat): '));
+      // In a thread the reply sits under the question: no "(for @…)" lead.
+      expect(reply.body, startsWith('Review started'));
       expect(gateway.conversationComments, isEmpty);
     });
 
@@ -1127,11 +1133,51 @@ void main() {
 
       final reply = gateway.reviewReplies.last;
       expect(reply.parentId, 42);
-      expect(
-        reply.body,
-        '**Control Center** (for @octocat): Handled in step 3.',
-      );
+      expect(reply.body, 'Handled in step 3.');
       expect(reply.actingUserId, 'u1');
+    });
+
+    test('a thread reply names nobody and pages nobody', () async {
+      await inbound(
+        _reviewComment(42, 'and the migration?'),
+        isBotThread: true,
+      );
+
+      await completeRun('Ask @hubot about it.');
+
+      final body = gateway.reviewReplies.last.body;
+      expect(body, isNot(contains('Control Center')));
+      expect(body, isNot(contains('@hubot')));
+      expect(body, startsWith('Ask @'));
+    });
+
+    test('only the closing text of the turn is posted, not what it said '
+        'between tool calls', () async {
+      await inbound(
+        _reviewComment(42, 'and the migration?'),
+        isBotThread: true,
+      );
+      final at = DateTime(2026, 8, 26);
+      messagingRepository.messagesById['run-1'] = _turnMessage(
+        'run-1',
+        "I'll find what this refers to first.\n\nNext I'm reading the "
+            'check.\n\nYes, a schema fits.',
+        transcript: [
+          TextSegment(
+            text: "I'll find what this refers to first.",
+            startedAt: at,
+          ),
+          ToolSegment(toolName: 'read', toolCallId: 't1', startedAt: at),
+          TextSegment(text: "Next I'm reading the check.", startedAt: at),
+          ToolSegment(toolName: 'read', toolCallId: 't2', startedAt: at),
+          TextSegment(text: 'Yes, a schema fits.', startedAt: at),
+        ],
+      );
+      eventBus.publish(_settled('run-1'));
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(gateway.reviewReplies.last.body, 'Yes, a schema fits.');
     });
 
     test(

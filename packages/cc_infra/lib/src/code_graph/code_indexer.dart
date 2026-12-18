@@ -101,12 +101,12 @@ class DefaultCodeIndexer implements CodeIndexer {
   /// Two lanes reach one indexer instance for the same checkout and neither
   /// knows about the other: the `index_code` pipeline (fired by `RepoAdded` or
   /// started by hand) and the code-graph watcher's own sweep, which publishes
-  /// its work as a PROJECTION run row deliberately kept out of that template's
+  /// its work as a PROJECTION run row deliberately kept out of that pipeline's
   /// `maxParallelRuns` accounting. Adding a batch of repos ran both against the
   /// same checkout at once: one repo walked, hashed, parsed, embedded and
   /// ingested TWICE, the two passes contending for the cores and for the
   /// workspace's single database writer — precisely what `maxParallelRuns: 1`
-  /// on that template exists to prevent.
+  /// on that pipeline exists to prevent.
   final Map<String, Future<void>> _partitionLocks = {};
 
   /// Concurrent calls for the same partition are SERIALIZED, not coalesced into
@@ -130,7 +130,7 @@ class DefaultCodeIndexer implements CodeIndexer {
   }) async {
     // Both ids are UUIDs and the checkout id is a UUID or absent, so `|` can
     // occur in none of them and no two partitions collide on the joined key.
-    // The same key shape the pipeline engine uses for its own per-template
+    // The same key shape the pipeline engine uses for its own per-pipeline
     // locks.
     final lockKey = '$workspaceId|$repoId|${checkoutId ?? ''}';
     final prev = _partitionLocks[lockKey] ?? Future<void>.value();

@@ -7,6 +7,7 @@ import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/pipeline_events.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
@@ -19,18 +20,18 @@ import 'package:cc_domain/features/pipelines/domain/entities/step_result.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_trigger.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.dart'
     show kPipelineArmedByKey, kPipelineRequestedByKey, pipelineArmedByOf;
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_body_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_engine.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_start.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_step_resume_listener.dart';
 import 'package:cc_domain/features/pipelines/domain/services/step_process_registry.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_domain/features/pr_review/domain/services/review_routing_policy.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import '../../../../fakes/fake_agent_run_log_repository.dart';
 
 // ── In-memory fakes ────────────────────────────────────────────────────────
@@ -56,7 +57,7 @@ class _FakeRunRepo implements PipelineRunRepository {
     }
     runs[runId] = PipelineRun(
       id: existing.id,
-      templateId: existing.templateId,
+      pipelineId: existing.pipelineId,
       workspaceId: existing.workspaceId,
       status: existing.status,
       state: state,
@@ -75,11 +76,11 @@ class _FakeRunRepo implements PipelineRunRepository {
       errorStackTrace: existing.errorStackTrace,
       parentPipelineRunId: existing.parentPipelineRunId,
       parentStepId: existing.parentStepId,
-      templateVersion: existing.templateVersion,
+      pipelineVersion: existing.pipelineVersion,
       totalCostMicros: existing.totalCostMicros,
       totalTokens: existing.totalTokens,
       dryRun: existing.dryRun,
-      templateSnapshot: existing.templateSnapshot,
+      pipelineSnapshot: existing.pipelineSnapshot,
     );
   }
 
@@ -163,14 +164,14 @@ class _FakeRunRepo implements PipelineRunRepository {
 
   @override
   Future<PipelineRun?> activeForDedupKey({
-    required String templateId,
+    required String pipelineId,
     required String workspaceId,
     required String dedupKey,
   }) async {
     try {
       return runs.values.firstWhere(
         (r) =>
-            r.templateId == templateId &&
+            r.pipelineId == pipelineId &&
             r.workspaceId == workspaceId &&
             r.dedupKey == dedupKey &&
             !r.isTerminal,
@@ -181,14 +182,14 @@ class _FakeRunRepo implements PipelineRunRepository {
   }
 
   @override
-  Future<int> activeRunCountForTemplate({
+  Future<int> activeRunCountForPipeline({
     required String workspaceId,
-    required String templateId,
+    required String pipelineId,
   }) async => runs.values
       .where(
         (r) =>
             r.workspaceId == workspaceId &&
-            r.templateId == templateId &&
+            r.pipelineId == pipelineId &&
             !r.isTerminal &&
             r.status != PipelineRunStatus.queued &&
             !r.isProjection,
@@ -196,9 +197,9 @@ class _FakeRunRepo implements PipelineRunRepository {
       .length;
 
   @override
-  Future<PipelineRun?> nextQueuedRunForTemplate({
+  Future<PipelineRun?> nextQueuedRunForPipeline({
     required String workspaceId,
-    required String templateId,
+    required String pipelineId,
   }) async {
     // Insertion order is the tiebreaker: two runs queued in the same
     // millisecond share a `startedAt`, and List.sort is not stable, so
@@ -208,7 +209,7 @@ class _FakeRunRepo implements PipelineRunRepository {
     for (var i = 0; i < ordered.length; i++) {
       final r = ordered[i];
       if (r.workspaceId == workspaceId &&
-          r.templateId == templateId &&
+          r.pipelineId == pipelineId &&
           r.status == PipelineRunStatus.queued) {
         queued.add((i, r));
       }
@@ -235,18 +236,18 @@ class _SlowStepInsertRepo extends _FakeRunRepo {
   }
 }
 
-class _FakeTemplateRepo implements PipelineTemplateRepository {
-  final Map<String, PipelineDefinition> _templates = {};
+class _FakePipelineRepo implements PipelineRepository {
+  final Map<String, PipelineDefinition> _pipelines = {};
 
   void seed(PipelineDefinition def) {
-    _templates['${def.workspaceId}/${def.templateId}'] = def;
+    _pipelines['${def.workspaceId}/${def.pipelineId}'] = def;
   }
 
   @override
   Future<PipelineDefinition?> getById(
     String workspaceId,
-    String templateId,
-  ) async => _templates['$workspaceId/$templateId'];
+    String pipelineId,
+  ) async => _pipelines['$workspaceId/$pipelineId'];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -287,7 +288,7 @@ Future<PipelineRun> _seedWaitingParent(
 }) async {
   final parent = PipelineRun(
     id: id,
-    templateId: 'parent-tpl',
+    pipelineId: 'parent-tpl',
     workspaceId: workspaceId,
     status: status,
     triggerPayload: {
@@ -295,8 +296,8 @@ Future<PipelineRun> _seedWaitingParent(
       kPipelineArmedByKey: ?armedBy,
     },
     startedAt: DateTime(2026),
-    templateSnapshot: PipelineDefinition(
-      templateId: 'parent-tpl',
+    pipelineSnapshot: PipelineDefinition(
+      pipelineId: 'parent-tpl',
       workspaceId: workspaceId,
       name: 'Parent',
       steps: [
@@ -330,13 +331,13 @@ Future<PipelineRun> _seedWaitingParent(
 }
 
 PipelineDefinition _linearDefinition({
-  String templateId = 'tpl',
+  String pipelineId = 'tpl',
   String workspaceId = 'ws',
   PipelineNodeConfig? configA,
   PipelineNodeConfig? configB,
 }) {
   return PipelineDefinition(
-    templateId: templateId,
+    pipelineId: pipelineId,
     workspaceId: workspaceId,
     name: 'Linear',
     steps: [
@@ -378,11 +379,11 @@ PipelineDefinition _linearDefinition({
 /// Parallel: trigger → stepA ─┬→ join → terminal
 ///            trigger → stepB ─┘
 PipelineDefinition _parallelDefinition({
-  String templateId = 'tpl',
+  String pipelineId = 'tpl',
   String workspaceId = 'ws',
 }) {
   return PipelineDefinition(
-    templateId: templateId,
+    pipelineId: pipelineId,
     workspaceId: workspaceId,
     name: 'Parallel',
     steps: [
@@ -432,11 +433,11 @@ PipelineDefinition _parallelDefinition({
 /// Router: trigger → router → branchA (routeKey 'a') → terminal
 ///                          → branchB (routeKey 'b') ↗
 PipelineDefinition _routerDefinition({
-  String templateId = 'tpl',
+  String pipelineId = 'tpl',
   String workspaceId = 'ws',
 }) {
   return PipelineDefinition(
-    templateId: templateId,
+    pipelineId: pipelineId,
     workspaceId: workspaceId,
     name: 'Router',
     steps: [
@@ -484,7 +485,7 @@ PipelineDefinition _routerDefinition({
 
 void main() {
   late _FakeRunRepo runRepo;
-  late _FakeTemplateRepo templateRepo;
+  late _FakePipelineRepo pipelineRepo;
   late FakeAgentRunLogRepository agentRunLogRepo;
   late StepProcessRegistry registry;
   late PipelineBodyRegistry bodies;
@@ -493,14 +494,14 @@ void main() {
 
   setUp(() {
     runRepo = _FakeRunRepo();
-    templateRepo = _FakeTemplateRepo();
+    pipelineRepo = _FakePipelineRepo();
     agentRunLogRepo = FakeAgentRunLogRepository();
     registry = StepProcessRegistry();
     bodies = PipelineBodyRegistry();
     eventBus = DomainEventBus();
     engine = PipelineEngine(
       bodies: bodies,
-      templates: templateRepo,
+      pipelines: pipelineRepo,
       repository: runRepo,
       agentRunLogRepository: agentRunLogRepo,
       stepProcessRegistry: registry,
@@ -515,7 +516,7 @@ void main() {
       'executes trigger → stepA → stepB → terminal and completes the run',
       () async {
         final def = _linearDefinition();
-        templateRepo.seed(def);
+        pipelineRepo.seed(def);
 
         bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
         bodies.registerBody(
@@ -544,7 +545,7 @@ void main() {
 
     test('merges state from each step into the run', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody(
@@ -569,7 +570,7 @@ void main() {
 
     test('trigger payload is available to step bodies', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       Map<String, dynamic>? capturedPayload;
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
@@ -606,7 +607,7 @@ void main() {
     }
 
     setUp(() {
-      templateRepo.seed(_linearDefinition());
+      pipelineRepo.seed(_linearDefinition());
       bodies
         ..registerBody('pipeline.trigger', (_) async => StepResult.ok())
         ..registerBody('bodyA', (_) async => StepResult.ok())
@@ -717,7 +718,7 @@ void main() {
   group('parallel step execution', () {
     test('both branches run after trigger and join waits for both', () async {
       final def = _parallelDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody(
@@ -757,7 +758,7 @@ void main() {
       // The verifier used to be the join itself. It now listens to a join
       // that runs a server step, so this drives the seed the workspace
       // really gets through those two steps.
-      final def = builtInTemplateSeeds(
+      final def = builtInPipelineSeeds(
         workspaceId: 'ws',
         agentIds: const BuiltInAgentIds(
           qa: 'qa',
@@ -766,8 +767,8 @@ void main() {
           librarian: 'lib',
           ceo: 'ceo',
         ),
-      ).firstWhere((d) => d.templateId == 'pr_review');
-      templateRepo.seed(def);
+      ).firstWhere((d) => d.pipelineId == 'pr_review');
+      pipelineRepo.seed(def);
 
       final ran = <String>[];
       Map<String, dynamic>? verifierState;
@@ -858,7 +859,7 @@ void main() {
 
     test('join step receives merged state from both branches', () async {
       final def = _parallelDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       Map<String, dynamic>? joinState;
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
@@ -892,7 +893,7 @@ void main() {
   group('conditional step execution - router', () {
     test('router selects branch A and skips branch B', () async {
       final def = _routerDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyRouter', (_) async => StepResult.route('a'));
@@ -923,7 +924,7 @@ void main() {
 
     test('router selects branch B and skips branch A', () async {
       final def = _routerDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyRouter', (_) async => StepResult.route('b'));
@@ -957,7 +958,7 @@ void main() {
   group('error handling', () {
     test('step failure propagates to fail the run', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody(
@@ -979,7 +980,7 @@ void main() {
 
     test('step body throwing propagates to fail the run', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async {
@@ -999,7 +1000,7 @@ void main() {
 
     test('downstream steps do not execute after failure', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.failed('boom'));
@@ -1025,7 +1026,7 @@ void main() {
           extras: {'failedOutput': '(failed)'},
         ),
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody(
@@ -1048,7 +1049,7 @@ void main() {
       final def = _linearDefinition(
         configA: const PipelineNodeConfig(continueOnFail: true),
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody(
@@ -1087,7 +1088,7 @@ void main() {
           retryPolicy: StepRetryPolicy(maxAttempts: 3, initialDelayMs: 1),
         ),
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async {
@@ -1117,7 +1118,7 @@ void main() {
           retryPolicy: StepRetryPolicy(maxAttempts: 2, initialDelayMs: 1),
         ),
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody(
@@ -1143,7 +1144,7 @@ void main() {
   group('state transitions', () {
     test('run transitions pending → running → completed', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -1162,7 +1163,7 @@ void main() {
 
     test('run transitions pending → running → failed on step error', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.failed('fail'));
@@ -1180,7 +1181,7 @@ void main() {
 
     test('step transitions running → completed on success', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -1200,7 +1201,7 @@ void main() {
 
     test('step transitions running → failed on error', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.failed('bad'));
@@ -1224,7 +1225,7 @@ void main() {
   group('cancellation', () {
     test('cancel stops a running pipeline and kills in-flight step', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
 
@@ -1269,7 +1270,7 @@ void main() {
     test('cancel is no-op for already terminal run', () async {
       runRepo.runs['r1'] = PipelineRun(
         id: 'r1',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.completed,
         startedAt: DateTime(2026),
@@ -1291,7 +1292,7 @@ void main() {
   group('event emission', () {
     test('emits PipelineRunCompleted when run finishes', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -1308,7 +1309,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
       expect(events, hasLength(1));
-      expect(events.first.templateId, 'tpl');
+      expect(events.first.pipelineId, 'tpl');
     });
   });
 
@@ -1317,7 +1318,7 @@ void main() {
   group('downstream planner integration', () {
     test('skips unreachable branches after router decision', () async {
       final def = _routerDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyRouter', (_) async => StepResult.route('a'));
@@ -1337,7 +1338,7 @@ void main() {
 
     test('terminal is reached when its source branch completes', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -1354,7 +1355,7 @@ void main() {
 
     test('join waits for all parallel branches before firing', () async {
       final def = _parallelDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       final aCompleter = Completer<void>();
       final bCompleter = Completer<void>();
@@ -1418,7 +1419,7 @@ void main() {
   group('template rendering', () {
     test('step body receives trigger payload in context', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       Map<String, dynamic>? capturedPayload;
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
@@ -1449,7 +1450,7 @@ void main() {
           prompt: 'Hello {{my_key}}',
         ),
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -1478,7 +1479,7 @@ void main() {
           inputKeys: ['name', 'count'],
         ),
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -1504,7 +1505,7 @@ void main() {
       final def = _linearDefinition(
         configA: const PipelineNodeConfig(inputKeys: ['api_token', 'name']),
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -1533,9 +1534,9 @@ void main() {
   // ── 10. Edge cases ───────────────────────────────────────────────────
 
   group('edge cases', () {
-    test('start rejects disabled template and returns null', () async {
+    test('start rejects disabled pipeline and returns null', () async {
       final def = _linearDefinition().copyWith(isEnabled: false);
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -1545,7 +1546,7 @@ void main() {
       expect(run, isNull);
     });
 
-    test('start with missing template throws StateError', () async {
+    test('start with missing pipeline throws StateError', () async {
       expect(
         () => engine.start('missing', workspaceId: 'ws'),
         throwsA(isA<StateError>()),
@@ -1554,7 +1555,7 @@ void main() {
 
     test('dedup key prevents duplicate active runs', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       // stepA suspends so the first run stays non-terminal
       final resumeA = Completer<void>();
@@ -1596,7 +1597,7 @@ void main() {
 
     test('different dedup keys allow parallel runs', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -1628,7 +1629,7 @@ void main() {
       'single-step pipeline (trigger → terminal) completes immediately',
       () async {
         final def = PipelineDefinition(
-          templateId: 'minimal',
+          pipelineId: 'minimal',
           workspaceId: 'ws',
           name: 'Minimal',
           steps: [
@@ -1647,7 +1648,7 @@ void main() {
             ),
           ],
         );
-        templateRepo.seed(def);
+        pipelineRepo.seed(def);
 
         bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
 
@@ -1664,7 +1665,7 @@ void main() {
       'StepResult.terminal from a body completes the run immediately',
       () async {
         final def = _linearDefinition();
-        templateRepo.seed(def);
+        pipelineRepo.seed(def);
 
         bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
         bodies.registerBody(
@@ -1694,7 +1695,7 @@ void main() {
       () async {
         final smallEngine = PipelineEngine(
           bodies: bodies,
-          templates: templateRepo,
+          pipelines: pipelineRepo,
           repository: runRepo,
           agentRunLogRepository: agentRunLogRepo,
           stepProcessRegistry: registry,
@@ -1703,7 +1704,7 @@ void main() {
         );
 
         final def = _linearDefinition();
-        templateRepo.seed(def);
+        pipelineRepo.seed(def);
 
         bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
         bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -1723,7 +1724,7 @@ void main() {
 
     test('step output is stored as outputJson on step run', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody(
@@ -1747,7 +1748,7 @@ void main() {
 
     test('retry from failed run re-executes only failed steps', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       var aCallCount = 0;
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
@@ -1784,7 +1785,7 @@ void main() {
       'retry re-opens the failed step in place: fresh start, same room',
       () async {
         final def = _linearDefinition();
-        templateRepo.seed(def);
+        pipelineRepo.seed(def);
 
         var failA = true;
         bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
@@ -1865,7 +1866,7 @@ void main() {
 
     test('killStep fails the step and the run', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       final resumeA = Completer<void>();
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
@@ -1908,7 +1909,7 @@ void main() {
       // Pre-seed a completed step run
       runRepo.runs['r1'] = PipelineRun(
         id: 'r1',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.running,
         startedAt: DateTime(2026),
@@ -1930,7 +1931,7 @@ void main() {
 
     test('dispose waits for in-flight steps', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -1955,7 +1956,7 @@ void main() {
       // The server disposes the engine before it closes the databases: a step
       // started after that would write to a closed workspace.
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       final releaseA = Completer<void>();
@@ -2003,7 +2004,7 @@ void main() {
   group('dryRun mode', () {
     test('dryRun flag is passed to pipeline context', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bool? capturedDryRun;
       bodies.registerBody('pipeline.trigger', (ctx) async {
@@ -2027,7 +2028,7 @@ void main() {
 
     test('dryRun: true starts run but passes dryRun to context', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -2055,7 +2056,7 @@ void main() {
       //            trigger → stepB ─┘
       // stepA fails with continueOnFail, stepB completes, join fires.
       final def = PipelineDefinition(
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         name: 'ParallelFail',
         steps: [
@@ -2101,7 +2102,7 @@ void main() {
           ),
         ],
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       var branchBCalled = false;
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
@@ -2148,7 +2149,7 @@ void main() {
       () async {
         // Same setup as above — verify the join step body actually ran.
         final def = PipelineDefinition(
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           name: 'ParallelFailJoin',
           steps: [
@@ -2194,7 +2195,7 @@ void main() {
             ),
           ],
         );
-        templateRepo.seed(def);
+        pipelineRepo.seed(def);
 
         var joinFired = false;
         bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
@@ -2232,7 +2233,7 @@ void main() {
           retryPolicy: StepRetryPolicy(maxAttempts: 3, initialDelayMs: 1),
         ),
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async {
@@ -2262,7 +2263,7 @@ void main() {
           retryPolicy: StepRetryPolicy(maxAttempts: 2, initialDelayMs: 1),
         ),
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async {
@@ -2299,7 +2300,7 @@ void main() {
           retryPolicy: StepRetryPolicy(maxAttempts: 1, initialDelayMs: 1000),
         ),
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async {
@@ -2323,7 +2324,7 @@ void main() {
   group('concurrent start serialization', () {
     test('two starts with same dedup key serialize correctly', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       // Slow down stepA so the first run stays non-terminal
       final resumeA = Completer<void>();
@@ -2353,7 +2354,7 @@ void main() {
 
     test('null dedup keys allow parallel starts', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -2381,7 +2382,7 @@ void main() {
   group('state merging edge cases', () {
     test('null mutatedState does not clear existing state', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody(
@@ -2406,7 +2407,7 @@ void main() {
 
     test('empty mutatedState map does not clear existing state', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody(
@@ -2435,7 +2436,7 @@ void main() {
   group('downstream planner edge cases', () {
     test('skipped step does not execute body', () async {
       final def = _routerDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyRouter', (_) async => StepResult.route('a'));
@@ -2472,7 +2473,7 @@ void main() {
       // puts one after a step a gate can skip ends with its whole tail
       // skipped and no terminal reached; the run used to stay "running".
       final def = PipelineDefinition(
-        templateId: 'dead_end',
+        pipelineId: 'dead_end',
         workspaceId: 'ws',
         name: 'Dead end',
         steps: [
@@ -2515,7 +2516,7 @@ void main() {
           ),
         ],
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
       var worked = false;
       bodies
         ..registerBody('pipeline.trigger', (_) async => StepResult.ok())
@@ -2559,7 +2560,7 @@ void main() {
         // Minimal pipeline: trigger → terminal. The only listener of the
         // trigger is the terminal sentinel, so no work-executing body fires.
         final def = PipelineDefinition(
-          templateId: 'minimal',
+          pipelineId: 'minimal',
           workspaceId: 'ws',
           name: 'Minimal',
           steps: [
@@ -2578,7 +2579,7 @@ void main() {
             ),
           ],
         );
-        templateRepo.seed(def);
+        pipelineRepo.seed(def);
 
         var triggerFired = false;
         bodies.registerBody('pipeline.trigger', (_) async {
@@ -2618,7 +2619,7 @@ void main() {
       // Pre-seed a completed run with a completed step.
       runRepo.runs['r1'] = PipelineRun(
         id: 'r1',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.completed,
         startedAt: DateTime(2026),
@@ -2641,12 +2642,12 @@ void main() {
     });
   });
 
-  // ── 18. Template version tracking ────────────────────────────────────
+  // ── 18. Pipeline version tracking ────────────────────────────────────
 
-  group('template version tracking', () {
-    test('run records template version at start time', () async {
+  group('pipeline version tracking', () {
+    test('run records pipeline version at start time', () async {
       final def = _linearDefinition().copyWith(version: 7);
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -2655,9 +2656,9 @@ void main() {
       final run = await engine.start('tpl', workspaceId: 'ws');
       expect(run, isNotNull);
       expect(
-        run!.templateVersion,
+        run!.pipelineVersion,
         7,
-        reason: 'Run should be pinned to the template version at start',
+        reason: 'Run should be pinned to the pipeline version at start',
       );
 
       await _waitFor(
@@ -2665,7 +2666,7 @@ void main() {
       );
 
       final stored = runRepo.runs[run.id]!;
-      expect(stored.templateVersion, 7);
+      expect(stored.pipelineVersion, 7);
     });
   });
 
@@ -2679,10 +2680,10 @@ void main() {
 
     test('fails a running run that holds no pinned definition', () async {
       // Nobody can continue it: left running it would show as in progress
-      // forever and keep a slot of its template's parallel cap.
+      // forever and keep a slot of its pipeline's parallel cap.
       runRepo.runs['orphan'] = PipelineRun(
         id: 'orphan',
-        templateId: 'gone-tpl',
+        pipelineId: 'gone-tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.running,
         startedAt: DateTime(2026),
@@ -2702,7 +2703,7 @@ void main() {
     });
 
     test(
-      'completes a run left non-terminal by a template that lacked a terminal',
+      'completes a run left non-terminal by a pipeline that lacked a terminal',
       () async {
         // Regression: `skill_analysis` shipped without a terminal node, so
         // `planDownstream` could never report `terminalReached` and every run
@@ -2711,9 +2712,9 @@ void main() {
         // of the same skill). The fix is the seed's terminal node; the boot
         // reconcile writes it, and THIS is the path that then heals the rows
         // already stuck — `resumeAll` re-evaluates downstream against the live
-        // template even when no step needs re-running.
+        // pipeline even when no step needs re-running.
         final def = _linearDefinition();
-        templateRepo.seed(def);
+        pipelineRepo.seed(def);
 
         // Bodies are registered but must not be invoked: every step already
         // completed, so healing is a pure re-evaluation, not a re-execution.
@@ -2733,11 +2734,11 @@ void main() {
 
         runRepo.runs['stranded'] = PipelineRun(
           id: 'stranded',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           status: PipelineRunStatus.running,
           startedAt: DateTime(2026),
-          templateSnapshot: def,
+          pipelineSnapshot: def,
         );
         for (final stepId in ['trigger', 'stepA', 'stepB']) {
           runRepo.steps['stranded-$stepId'] = PipelineStepRun(
@@ -2756,7 +2757,7 @@ void main() {
           () => runRepo.runs['stranded']?.status == PipelineRunStatus.completed,
           reason:
               'A fully-completed run must not stay "Running" once the '
-              'template it resumes against has a reachable terminal',
+              'pipeline it resumes against has a reachable terminal',
         );
         expect(
           executions,
@@ -2769,7 +2770,7 @@ void main() {
     test('a run the server stop ended leaves its step running, and boot '
         'recovery fires it again', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
       var attempts = 0;
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async {
@@ -2779,11 +2780,11 @@ void main() {
       bodies.registerBody('bodyB', (_) async => StepResult.ok());
       runRepo.runs['stopped'] = PipelineRun(
         id: 'stopped',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.running,
         startedAt: DateTime(2026),
-        templateSnapshot: def,
+        pipelineSnapshot: def,
       );
       runRepo.steps['s-trigger'] = PipelineStepRun(
         id: 's-trigger',
@@ -2854,7 +2855,7 @@ void main() {
 
     test('resumes a pending step from a crashed run', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody(
@@ -2866,11 +2867,11 @@ void main() {
       // Seed a run stuck after trigger completed
       runRepo.runs['stuck'] = PipelineRun(
         id: 'stuck',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.running,
         startedAt: DateTime(2026),
-        templateSnapshot: def,
+        pipelineSnapshot: def,
       );
       runRepo.steps['stuck-trigger'] = PipelineStepRun(
         id: 'stuck-trigger',
@@ -2917,7 +2918,7 @@ void main() {
         // conversation — and, naming no repo scope, checked out every repo in
         // the workspace to do it. Once per restart, seven times over.
         final def = _linearDefinition();
-        templateRepo.seed(def);
+        pipelineRepo.seed(def);
 
         final order = <String>[];
         bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
@@ -2934,11 +2935,11 @@ void main() {
 
         runRepo.runs['crashed'] = PipelineRun(
           id: 'crashed',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           status: PipelineRunStatus.running,
           startedAt: DateTime(2026),
-          templateSnapshot: def,
+          pipelineSnapshot: def,
         );
         runRepo.steps['c-trigger'] = PipelineStepRun(
           id: 'c-trigger',
@@ -2996,7 +2997,7 @@ void main() {
       'fails non-idempotent running step on resume instead of re-executing',
       () async {
         final def = PipelineDefinition(
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           name: 'NonIdempotent',
           steps: [
@@ -3024,7 +3025,7 @@ void main() {
             ),
           ],
         );
-        templateRepo.seed(def);
+        pipelineRepo.seed(def);
 
         bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
         var bodyCalled = false;
@@ -3036,12 +3037,12 @@ void main() {
         // Seed a run in running state with stepA already running
         runRepo.runs['r1'] = PipelineRun(
           id: 'r1',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           status: PipelineRunStatus.running,
           state: {'existing': 'kept'},
           startedAt: DateTime(2026),
-          templateSnapshot: def,
+          pipelineSnapshot: def,
         );
         runRepo.steps['trig'] = PipelineStepRun(
           id: 'trig',
@@ -3074,7 +3075,7 @@ void main() {
     test('fails suspended steps that exceed the timeout on resume', () async {
       final engine = PipelineEngine(
         bodies: bodies,
-        templates: templateRepo,
+        pipelines: pipelineRepo,
         repository: runRepo,
         agentRunLogRepository: agentRunLogRepo,
         stepProcessRegistry: registry,
@@ -3083,7 +3084,7 @@ void main() {
       );
 
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -3092,11 +3093,11 @@ void main() {
       // Seed a run with a suspended step whose start time is far in the past
       runRepo.runs['r2'] = PipelineRun(
         id: 'r2',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.running,
         startedAt: DateTime(2020),
-        templateSnapshot: def,
+        pipelineSnapshot: def,
       );
       runRepo.steps['trig2'] = PipelineStepRun(
         id: 'trig2',
@@ -3136,7 +3137,7 @@ void main() {
     test('is no-op when the run is already terminal', () async {
       runRepo.runs['r1'] = PipelineRun(
         id: 'r1',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.completed,
         startedAt: DateTime(2026),
@@ -3154,7 +3155,7 @@ void main() {
       () async {
         runRepo.runs['r2'] = PipelineRun(
           id: 'r2',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           status: PipelineRunStatus.running,
           startedAt: DateTime(2026),
@@ -3167,7 +3168,7 @@ void main() {
 
     test('completes a suspended step and evaluates downstream', () async {
       final def = PipelineDefinition(
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         name: 'ResumeStep',
         steps: [
@@ -3194,7 +3195,7 @@ void main() {
           ),
         ],
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -3202,11 +3203,11 @@ void main() {
       // Seed run where trigger completed and stepA is suspended
       runRepo.runs['r3'] = PipelineRun(
         id: 'r3',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.running,
         startedAt: DateTime(2026),
-        templateSnapshot: def,
+        pipelineSnapshot: def,
       );
       runRepo.steps['trig3'] = PipelineStepRun(
         id: 'trig3',
@@ -3246,7 +3247,7 @@ void main() {
       // reviewers that had filed 52 findings between them handed the
       // consolidation step three empty finding sets.
       final def = PipelineDefinition(
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         name: 'EmptyHarvest',
         steps: [
@@ -3266,17 +3267,17 @@ void main() {
           ),
         ],
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
 
       runRepo.runs['r-empty'] = PipelineRun(
         id: 'r-empty',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.running,
         startedAt: DateTime(2026),
-        templateSnapshot: def,
+        pipelineSnapshot: def,
       );
       runRepo.steps['sr-empty'] = PipelineStepRun(
         id: 'sr-empty',
@@ -3319,7 +3320,7 @@ void main() {
         // next to a conversation that said "Run failed". A partial answer written
         // before the process died is not a deliverable.
         final def = PipelineDefinition(
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           name: 'FailedHarvest',
           steps: [
@@ -3339,17 +3340,17 @@ void main() {
             ),
           ],
         );
-        templateRepo.seed(def);
+        pipelineRepo.seed(def);
         bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
         bodies.registerBody('bodyA', (_) async => StepResult.ok());
 
         runRepo.runs['r-failed'] = PipelineRun(
           id: 'r-failed',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           status: PipelineRunStatus.running,
           startedAt: DateTime(2026),
-          templateSnapshot: def,
+          pipelineSnapshot: def,
         );
         runRepo.steps['sr-failed'] = PipelineStepRun(
           id: 'sr-failed',
@@ -3396,7 +3397,7 @@ void main() {
       // just merged, so the step's output carries every payload twice and the
       // consolidating step downstream reports double the findings.
       final def = PipelineDefinition(
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         name: 'DoubleResume',
         steps: [
@@ -3427,17 +3428,17 @@ void main() {
           ),
         ],
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
 
       runRepo.runs['r-race'] = PipelineRun(
         id: 'r-race',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.running,
         startedAt: DateTime(2026),
-        templateSnapshot: def,
+        pipelineSnapshot: def,
       );
       runRepo.steps['trig-race'] = PipelineStepRun(
         id: 'trig-race',
@@ -3496,7 +3497,7 @@ void main() {
         parentStepId: 'stepA',
         childRun: PipelineRun(
           id: 'child1',
-          templateId: 'child',
+          pipelineId: 'child',
           workspaceId: 'ws',
           status: PipelineRunStatus.completed,
           startedAt: DateTime(2026),
@@ -3509,7 +3510,7 @@ void main() {
     test('is no-op when parent run is terminal', () async {
       runRepo.runs['parent1'] = PipelineRun(
         id: 'parent1',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.completed,
         startedAt: DateTime(2026),
@@ -3521,7 +3522,7 @@ void main() {
         parentStepId: 'stepA',
         childRun: PipelineRun(
           id: 'child2',
-          templateId: 'child',
+          pipelineId: 'child',
           workspaceId: 'ws',
           status: PipelineRunStatus.completed,
           startedAt: DateTime(2026),
@@ -3535,7 +3536,7 @@ void main() {
 
     test('fails parent step when child run failed', () async {
       final def = PipelineDefinition(
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         name: 'ParentFlow',
         steps: [
@@ -3562,7 +3563,7 @@ void main() {
           ),
         ],
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -3570,11 +3571,11 @@ void main() {
       // Seed parent run with stepA suspended
       runRepo.runs['parent-fail'] = PipelineRun(
         id: 'parent-fail',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.running,
         startedAt: DateTime(2026),
-        templateSnapshot: def,
+        pipelineSnapshot: def,
       );
       runRepo.steps['trig-fail'] = PipelineStepRun(
         id: 'trig-fail',
@@ -3597,7 +3598,7 @@ void main() {
         parentStepId: 'stepA',
         childRun: PipelineRun(
           id: 'child-failed',
-          templateId: 'child',
+          pipelineId: 'child',
           workspaceId: 'ws',
           status: PipelineRunStatus.failed,
           startedAt: DateTime(2026),
@@ -3617,7 +3618,7 @@ void main() {
 
     test('completes parent step when child run succeeds', () async {
       final def = PipelineDefinition(
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         name: 'ParentFlow',
         steps: [
@@ -3644,7 +3645,7 @@ void main() {
           ),
         ],
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -3652,11 +3653,11 @@ void main() {
       // Seed parent run with stepA suspended and trigger completed
       runRepo.runs['parent-ok'] = PipelineRun(
         id: 'parent-ok',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.running,
         startedAt: DateTime(2026),
-        templateSnapshot: def,
+        pipelineSnapshot: def,
       );
       runRepo.steps['trig-ok'] = PipelineStepRun(
         id: 'trig-ok',
@@ -3679,7 +3680,7 @@ void main() {
         parentStepId: 'stepA',
         childRun: PipelineRun(
           id: 'child-ok',
-          templateId: 'child',
+          pipelineId: 'child',
           workspaceId: 'ws',
           status: PipelineRunStatus.completed,
           startedAt: DateTime(2026),
@@ -3719,7 +3720,7 @@ void main() {
       ]) {
         runRepo.runs['r1'] = PipelineRun(
           id: 'r1',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           status: status,
           startedAt: DateTime(2026),
@@ -3733,7 +3734,7 @@ void main() {
 
     test('retry with zero completed steps re-executes entry step', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       var triggerCallCount = 0;
       bodies.registerBody('pipeline.trigger', (_) async {
@@ -3749,12 +3750,12 @@ void main() {
       // Seed a failed run where nothing completed
       runRepo.runs['r2'] = PipelineRun(
         id: 'r2',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.failed,
         startedAt: DateTime(2026),
         errorMessage: 'everything failed',
-        templateSnapshot: def,
+        pipelineSnapshot: def,
       );
 
       await engine.retry('ws', 'r2');
@@ -3768,11 +3769,11 @@ void main() {
       expect(runRepo.runs['r2']!.state['a'], 1);
     });
 
-    test('retry is no-op when template is missing', () async {
-      // Don't seed the template
+    test('retry is no-op when pipeline is missing', () async {
+      // Don't seed the pipeline
       runRepo.runs['r3'] = PipelineRun(
         id: 'r3',
-        templateId: 'missing-tpl',
+        pipelineId: 'missing-tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.failed,
         startedAt: DateTime(2026),
@@ -3781,8 +3782,8 @@ void main() {
 
       await engine.retry('ws', 'r3');
 
-      // The template is resolved BEFORE the run is re-opened. Re-opening first
-      // would flip a run whose template is gone to `running` and then abandon
+      // The pipeline is resolved BEFORE the run is re-opened. Re-opening first
+      // would flip a run whose pipeline is gone to `running` and then abandon
       // it: nothing can execute it, nothing will finish it, and the list shows
       // it working forever. Left failed it still says what happened, and Retry
       // still offers the only thing that could help.
@@ -3794,20 +3795,20 @@ void main() {
       // Stop stays reversible: without this the only way back is a fresh run
       // that redoes everything the cancelled one already finished.
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
       bodies.registerBody('bodyB', (_) async => StepResult.ok());
 
       runRepo.runs['r-cancelled'] = PipelineRun(
         id: 'r-cancelled',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.cancelled,
         startedAt: DateTime(2026),
         finishedAt: DateTime(2026, 1, 1, 0, 5),
         errorMessage: 'Run cancelled',
-        templateSnapshot: def,
+        pipelineSnapshot: def,
       );
 
       await engine.retry('ws', 'r-cancelled');
@@ -3830,7 +3831,7 @@ void main() {
       // second try or the fifth, which on a run that keeps failing is the first
       // thing an operator asks.
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.failed('nope'));
       bodies.registerBody('bodyB', (_) async => StepResult.ok());
@@ -3858,7 +3859,7 @@ void main() {
       'StepResult.suspendUntilTasksComplete keeps step in running state',
       () async {
         final def = PipelineDefinition(
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           name: 'Suspend',
           steps: [
@@ -3885,7 +3886,7 @@ void main() {
             ),
           ],
         );
-        templateRepo.seed(def);
+        pipelineRepo.seed(def);
 
         bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
         bodies.registerBody(
@@ -3919,7 +3920,7 @@ void main() {
       final def = _linearDefinition(
         configA: const PipelineNodeConfig(continueOnFail: true),
       );
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async {
@@ -3952,7 +3953,7 @@ void main() {
 
     test('cancel handles kill callback throwing without crashing', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       final resumeA = Completer<void>();
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
@@ -4001,7 +4002,7 @@ void main() {
 
     test('parentPipelineRunId and parentStepId are recorded on run', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -4030,7 +4031,7 @@ void main() {
 
     test('a forged parent link is refused (audit: parent_* trust)', () async {
       final def = _linearDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
       bodies
         ..registerBody('pipeline.trigger', (_) async => StepResult.ok())
         ..registerBody('bodyA', (_) async => StepResult.ok())
@@ -4073,15 +4074,15 @@ void main() {
         engine.start('tpl', workspaceId: 'ws', parentStepId: 'call'),
         throwsA(isA<ValidationException>()),
       );
-      expect(runRepo.runs.values.where((r) => r.templateId == 'tpl'), isEmpty);
+      expect(runRepo.runs.values.where((r) => r.pipelineId == 'tpl'), isEmpty);
     });
 
     test('an engine run is never a projection, whatever its marker', () async {
-      templateRepo.seed(_linearDefinition());
+      pipelineRepo.seed(_linearDefinition());
       final run = await engine.start(
         'tpl',
         workspaceId: 'ws',
-        triggerEventType: IndexCodeTemplate.watchTriggerEventType,
+        triggerEventType: IndexCodePipeline.watchTriggerEventType,
       );
       expect(run, isNotNull);
       expect(runRepo.runs[run!.id]!.isProjection, isFalse);
@@ -4091,7 +4092,7 @@ void main() {
       // Use a parallel pipeline with semaphore of 2
       final smallEngine = PipelineEngine(
         bodies: bodies,
-        templates: templateRepo,
+        pipelines: pipelineRepo,
         repository: runRepo,
         agentRunLogRepository: agentRunLogRepo,
         stepProcessRegistry: registry,
@@ -4100,7 +4101,7 @@ void main() {
       );
 
       final def = _parallelDefinition();
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
 
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody(
@@ -4137,7 +4138,7 @@ void main() {
       // other pipeline on the host queues behind steps that are doing nothing.
       final oneAtATime = PipelineEngine(
         bodies: bodies,
-        templates: templateRepo,
+        pipelines: pipelineRepo,
         repository: runRepo,
         agentRunLogRepository: agentRunLogRepo,
         stepProcessRegistry: registry,
@@ -4149,7 +4150,7 @@ void main() {
       var waiterStarted = false;
       var siblingRan = false;
 
-      templateRepo.seed(_parallelDefinition());
+      pipelineRepo.seed(_parallelDefinition());
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       bodies.registerBody('bodyA', (ctx) async {
         waiterStarted = true;
@@ -4192,7 +4193,7 @@ void main() {
             inputKeys: ['password', 'api_key', 'name', 'secret_token'],
           ),
         );
-        templateRepo.seed(def);
+        pipelineRepo.seed(def);
 
         bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
         bodies.registerBody('bodyA', (_) async => StepResult.ok());
@@ -4231,7 +4232,7 @@ void main() {
     /// so a run can be held "in flight" for as long as the test needs.
     PipelineDefinition gatedDefinition({int? maxParallelRuns}) =>
         PipelineDefinition(
-          templateId: 'gated',
+          pipelineId: 'gated',
           workspaceId: 'ws',
           name: 'Gated',
           maxParallelRuns: maxParallelRuns,
@@ -4273,8 +4274,8 @@ void main() {
       });
     }
 
-    test('an uncapped template starts every run immediately', () async {
-      templateRepo.seed(gatedDefinition());
+    test('an uncapped pipeline starts every run immediately', () async {
+      pipelineRepo.seed(gatedDefinition());
       registerGatedBodies();
 
       final first = await engine.start('gated', workspaceId: 'ws');
@@ -4290,7 +4291,7 @@ void main() {
     });
 
     test('a start over the cap is queued, not dropped', () async {
-      templateRepo.seed(gatedDefinition(maxParallelRuns: 1));
+      pipelineRepo.seed(gatedDefinition(maxParallelRuns: 1));
       registerGatedBodies();
 
       final first = await engine.start('gated', workspaceId: 'ws');
@@ -4332,24 +4333,24 @@ void main() {
       // redo every step the first attempt had already completed, in rooms those
       // steps already worked in.
       final def = gatedDefinition(maxParallelRuns: 1);
-      templateRepo.seed(def);
+      pipelineRepo.seed(def);
       registerGatedBodies();
 
       // One run in flight, holding the only slot.
       final holder = await engine.start('gated', workspaceId: 'ws');
       await _waitFor(() => gates.length == 1);
 
-      // A failed run of the same template, with its trigger step already
+      // A failed run of the same pipeline, with its trigger step already
       // done.
       runRepo.runs['r-failed'] = PipelineRun(
         id: 'r-failed',
-        templateId: 'gated',
+        pipelineId: 'gated',
         workspaceId: 'ws',
         status: PipelineRunStatus.failed,
         startedAt: DateTime(2025),
         finishedAt: DateTime(2025, 1, 1, 0, 5),
         errorMessage: 'boom',
-        templateSnapshot: def,
+        pipelineSnapshot: def,
       );
       runRepo.steps['sr-trigger'] = PipelineStepRun(
         id: 'sr-trigger',
@@ -4373,7 +4374,7 @@ void main() {
       expect(
         runRepo.runs['r-failed']!.status,
         PipelineRunStatus.queued,
-        reason: 'the template is full, so the rerun waits its turn',
+        reason: 'the pipeline is full, so the rerun waits its turn',
       );
       expect(gates, hasLength(1), reason: 'nothing extra started');
       expect(runRepo.runs['r-failed']!.lastResumedAt, isNull);
@@ -4407,7 +4408,7 @@ void main() {
     });
 
     test('two concurrent starts cannot both take the last slot', () async {
-      templateRepo.seed(gatedDefinition(maxParallelRuns: 1));
+      pipelineRepo.seed(gatedDefinition(maxParallelRuns: 1));
       registerGatedBodies();
 
       // Two starts issued together must still leave exactly one waiting. This
@@ -4441,7 +4442,7 @@ void main() {
     });
 
     test('queued runs are admitted oldest-first', () async {
-      templateRepo.seed(gatedDefinition(maxParallelRuns: 1));
+      pipelineRepo.seed(gatedDefinition(maxParallelRuns: 1));
       registerGatedBodies();
 
       final first = await engine.start('gated', workspaceId: 'ws');
@@ -4476,7 +4477,7 @@ void main() {
     });
 
     test('a failed run frees its slot for the queue', () async {
-      templateRepo.seed(gatedDefinition(maxParallelRuns: 1));
+      pipelineRepo.seed(gatedDefinition(maxParallelRuns: 1));
       var failNext = true;
       bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
       final started = <Completer<void>>[];
@@ -4513,7 +4514,7 @@ void main() {
     });
 
     test('a cancelled run frees its slot for the queue', () async {
-      templateRepo.seed(gatedDefinition(maxParallelRuns: 1));
+      pipelineRepo.seed(gatedDefinition(maxParallelRuns: 1));
       registerGatedBodies();
 
       final first = await engine.start('gated', workspaceId: 'ws');
@@ -4536,18 +4537,18 @@ void main() {
     test(
       'projection rows published outside the engine do not hold a slot',
       () async {
-        templateRepo.seed(gatedDefinition(maxParallelRuns: 1));
+        pipelineRepo.seed(gatedDefinition(maxParallelRuns: 1));
         registerGatedBodies();
 
-        // What the code-graph watcher writes: a `running` row for the template
+        // What the code-graph watcher writes: a `running` row for the pipeline
         // that the engine neither started nor will ever see finish.
         await runRepo.insertRun(
           PipelineRun(
             id: 'projection-1',
-            templateId: 'gated',
+            pipelineId: 'gated',
             workspaceId: 'ws',
             status: PipelineRunStatus.running,
-            triggerEventType: IndexCodeTemplate.watchTriggerEventType,
+            triggerEventType: IndexCodePipeline.watchTriggerEventType,
             isProjection: true,
             startedAt: DateTime.now(),
           ),
@@ -4569,7 +4570,7 @@ void main() {
     );
 
     test('a queued run is not resumed as an interrupted one', () async {
-      templateRepo.seed(gatedDefinition(maxParallelRuns: 1));
+      pipelineRepo.seed(gatedDefinition(maxParallelRuns: 1));
       registerGatedBodies();
 
       final first = await engine.start('gated', workspaceId: 'ws');
@@ -4600,7 +4601,7 @@ void main() {
 
   // ── Conditional step execution — `extras.runWhen` ────────────────────
   //
-  // The gate lets ONE template vary its shape per run instead of forking into
+  // The gate lets ONE pipeline vary its shape per run instead of forking into
   // near-identical copies. What matters is that a gated-off step is recorded
   // as deliberately skipped (not missing), that its declared output still
   // lands so downstream placeholders resolve, and that a join over it fires.
@@ -4612,7 +4613,7 @@ void main() {
       String? skippedOutput = '(not run)',
     }) {
       return PipelineDefinition(
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         name: 'Gated',
         steps: [
@@ -4681,7 +4682,7 @@ void main() {
     }
 
     test('runs the gated step when the value is allowed', () async {
-      templateRepo.seed(gatedDefinition(allowed: ['deep']));
+      pipelineRepo.seed(gatedDefinition(allowed: ['deep']));
       var gatedRan = false;
       registerBodies(onGated: () => gatedRan = true);
 
@@ -4702,7 +4703,7 @@ void main() {
     });
 
     test('skips the gated step when the value is not allowed', () async {
-      templateRepo.seed(gatedDefinition(allowed: ['deep']));
+      pipelineRepo.seed(gatedDefinition(allowed: ['deep']));
       var gatedRan = false;
       registerBodies(onGated: () => gatedRan = true);
 
@@ -4730,7 +4731,7 @@ void main() {
       // Without this a downstream `{{gated_out}}` would not resolve, and an
       // unresolved placeholder fails its step — a skipped optional node would
       // take the step that consolidates it down with it.
-      templateRepo.seed(gatedDefinition(allowed: ['deep']));
+      pipelineRepo.seed(gatedDefinition(allowed: ['deep']));
       registerBodies(onGated: () {});
 
       final run = await engine.start(
@@ -4746,7 +4747,7 @@ void main() {
     });
 
     test('writes no output when the gate declares none', () async {
-      templateRepo.seed(
+      pipelineRepo.seed(
         gatedDefinition(allowed: ['deep'], skippedOutput: null),
       );
       registerBodies(onGated: () {});
@@ -4764,9 +4765,9 @@ void main() {
     });
 
     test('a null entry lets the step run when the key is absent', () async {
-      // This is what keeps a gate added to an existing template working for
+      // This is what keeps a gate added to an existing pipeline working for
       // runs started before the key existed.
-      templateRepo.seed(gatedDefinition(allowed: ['deep', null]));
+      pipelineRepo.seed(gatedDefinition(allowed: ['deep', null]));
       var gatedRan = false;
       registerBodies(onGated: () => gatedRan = true);
 
@@ -4782,7 +4783,7 @@ void main() {
     });
 
     test('an absent key without a null entry skips the step', () async {
-      templateRepo.seed(gatedDefinition(allowed: ['deep']));
+      pipelineRepo.seed(gatedDefinition(allowed: ['deep']));
       var gatedRan = false;
       registerBodies(onGated: () => gatedRan = true);
 
@@ -4802,9 +4803,9 @@ void main() {
       // state, and the gate must read that rather than the raw payload — or
       // the normalization would be silently overridden by whatever the
       // trigger happened to carry.
-      templateRepo.seed(
+      pipelineRepo.seed(
         PipelineDefinition(
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           name: 'Setup normalizes the gate key',
           steps: [
@@ -4876,7 +4877,7 @@ void main() {
     test('an ungated step is unaffected', () async {
       // The gate is opt-in: a node with no `runWhen` must take exactly the
       // path it took before the gate existed.
-      templateRepo.seed(gatedDefinition(allowed: ['deep']));
+      pipelineRepo.seed(gatedDefinition(allowed: ['deep']));
       registerBodies(onGated: () {});
 
       final run = await engine.start(
@@ -4897,9 +4898,9 @@ void main() {
       // An unreadable allow-list must not silently become "run everything".
       // Uses the join shape so the run still completes and the assertion is
       // about the gated step rather than about a hung run.
-      templateRepo.seed(
+      pipelineRepo.seed(
         PipelineDefinition(
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           name: 'Malformed gate',
           steps: [
@@ -4981,9 +4982,9 @@ void main() {
     test(
       'schedule start skips a manual-only condition and still runs work',
       () async {
-        templateRepo.seed(
+        pipelineRepo.seed(
           PipelineDefinition(
-            templateId: 'tpl',
+            pipelineId: 'tpl',
             workspaceId: 'ws',
             name: 'Two starts',
             steps: [
@@ -5077,7 +5078,7 @@ void main() {
             outputKey: 'out_a',
           ),
         );
-        templateRepo.seed(def);
+        pipelineRepo.seed(def);
 
         Object? seenByB;
         bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
@@ -5103,15 +5104,15 @@ void main() {
       final slowRepo = _SlowStepInsertRepo();
       final slowEngine = PipelineEngine(
         bodies: bodies,
-        templates: templateRepo,
+        pipelines: pipelineRepo,
         repository: slowRepo,
         agentRunLogRepository: agentRunLogRepo,
         stepProcessRegistry: registry,
         eventBus: eventBus,
       );
-      templateRepo.seed(
+      pipelineRepo.seed(
         PipelineDefinition(
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           name: 'FanIn',
           steps: [
@@ -5175,7 +5176,7 @@ void main() {
 
   group('audit regressions', () {
     PipelineDefinition fanOut() => PipelineDefinition(
-      templateId: 'fan',
+      pipelineId: 'fan',
       workspaceId: 'ws',
       name: 'Fan',
       steps: [
@@ -5212,7 +5213,7 @@ void main() {
     );
 
     test('a run resumes against the graph it was pinned to', () async {
-      templateRepo.seed(_linearDefinition());
+      pipelineRepo.seed(_linearDefinition());
       final seenConfig = <String?>[];
       bodies
         ..registerBody('pipeline.trigger', (_) async => StepResult.ok())
@@ -5231,12 +5232,12 @@ void main() {
 
       final run = await engine.start('tpl', workspaceId: 'ws');
       await _waitFor(() => seenConfig.isNotEmpty);
-      expect(runRepo.runs[run!.id]!.templateSnapshot, isNotNull);
+      expect(runRepo.runs[run!.id]!.pipelineSnapshot, isNotNull);
 
-      // Edit the live template while the run waits: stepB now runs another
+      // Edit the live pipeline while the run waits: stepB now runs another
       // body.
       final live = _linearDefinition();
-      templateRepo.seed(
+      pipelineRepo.seed(
         live.copyWith(
           steps: [
             for (final step in live.steps)
@@ -5260,7 +5261,7 @@ void main() {
     });
 
     test('completing a run closes branches still open', () async {
-      templateRepo.seed(fanOut());
+      pipelineRepo.seed(fanOut());
       bodies
         ..registerBody('pipeline.trigger', (_) async => StepResult.ok())
         ..registerBody(
@@ -5285,14 +5286,14 @@ void main() {
     test('the liveness sweep fails a step stuck waiting', () async {
       final sweeping = PipelineEngine(
         bodies: bodies,
-        templates: templateRepo,
+        pipelines: pipelineRepo,
         repository: runRepo,
         agentRunLogRepository: agentRunLogRepo,
         stepProcessRegistry: registry,
         eventBus: eventBus,
         suspendedStepTimeout: Duration.zero,
       );
-      templateRepo.seed(_linearDefinition());
+      pipelineRepo.seed(_linearDefinition());
       bodies
         ..registerBody('pipeline.trigger', (_) async => StepResult.ok())
         ..registerBody(
@@ -5322,7 +5323,7 @@ void main() {
     test('a node timeout during whileWaiting does not raise the cap', () async {
       final capped = PipelineEngine(
         bodies: bodies,
-        templates: templateRepo,
+        pipelines: pipelineRepo,
         repository: runRepo,
         agentRunLogRepository: agentRunLogRepo,
         stepProcessRegistry: registry,
@@ -5330,20 +5331,20 @@ void main() {
         maxConcurrentSteps: 1,
       );
       final idle = Completer<void>();
-      templateRepo
+      pipelineRepo
         ..seed(
           _linearDefinition(
-            templateId: 'idler',
+            pipelineId: 'idler',
             configA: const PipelineNodeConfig(timeoutMs: 30),
           ),
         )
-        ..seed(_linearDefinition(templateId: 'probe'));
+        ..seed(_linearDefinition(pipelineId: 'probe'));
       var running = 0;
       var peak = 0;
       bodies
         ..registerBody('pipeline.trigger', (_) async => StepResult.ok())
         ..registerBody('bodyA', (ctx) async {
-          if (ctx.templateId == 'idler') {
+          if (ctx.pipelineId == 'idler') {
             await ctx.whileWaiting(() => idle.future);
             return StepResult.ok();
           }

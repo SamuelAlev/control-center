@@ -1,64 +1,39 @@
 ---
 title: Urus memori ruang kerja
-description: Semak, betulkan dan pangkas fakta serta polisi yang telah ditulis oleh ejen ke dalam ruang kerja.
+description: Tinjau, betulkan dan pangkas fakta serta dasar yang ditulis oleh ejen dalam ruang kerja, dan putuskan penambahbaikan yang mereka cadangkan.
 slug: ms-MY/manual-pengguna/panduan-cara/urus-memori
-sourceHash: 881f39402d3ad23b4602b5e575daaec404c71c3b
+sourceHash: b1fa50e5e03eb29c0792dcac0ff7170d361991f3
 ---
 
-Panduan ini menunjukkan cara bekerja dengan stor pengetahuan sesuatu ruang kerja.
+Memori terdapat di **Tetapan → Ruang kerja → Memori**, dalam empat tab: **Fakta**, **Polisi**, **Penambahbaikan** dan **Graf pengetahuan**.
 
-Perkara penting yang perlu diketahui sebelum anda bermula: **antara muka memori ialah permukaan semakan, bukan permukaan pengarangan.** Fakta dan polisi ditulis oleh ejen — melalui `propose_fact` dan `propose_policy`, dengan `supersede_fact` dan `supersede_policy` untuk menggantikannya. `remember` menulis item peringkat panas yang terikat sesi yang mungkin kemudiannya dinaikkan taraf oleh `consolidate_memory` menjadi fakta. Keputusan mesyuarat yang dirakam dituai ke dalam domain `decisions`; tiada penuaian pada larian ejen yang telah selesai. Apa yang anda lakukan di sini ialah membaca apa yang ditulis oleh mereka, membetulkannya, menyahaktifkannya atau memadamkannya.
-
-Memori terletak di **Tetapan → Ruang kerja → Memori** (`/workspaces/<id>/settings/memory`). Ia bukan destinasi bar sisi peringkat atas.
-
-## Tiga tab
-
-Halaman ini mempunyai tepat tiga tab. Fakta dan Polisi menunjukkan kiraan langsung; graf tidak:
-
-- **Fakta** — setiap fakta dalam ruang kerja, dengan kiraan fakta yang belum diganti
-- **Polisi** — peraturan normatif yang dikelompokkan mengikut domain, dengan kiraan peraturan yang aktif
-- **Graf pengetahuan** — kanvas interaktif domain, topik, fakta dan polisi
-
-Domain bukan sesuatu yang anda cipta. Sesuatu domain wujud apabila ejen menulis fakta atau polisi pertama ke dalamnya; tiada kawalan penciptaan domain di mana-mana dalam antara muka.
+Anda menyemak dan membetulkan memori di sini; ejen yang menulisnya. Tiada butang **Tambah fakta** atau **Tambah polisi**. Untuk meletakkan sesuatu dalam memori, beritahu ejen.
 
 ## Semak dan betulkan fakta
 
 1. Buka tab **Fakta**.
-2. Gunakan kotak carian untuk mengecilkan senarai. Ia ialah penapis subrentetan biasa terhadap domain, topik dan kandungan setiap fakta — tiada indeks kata kunci, tiada kedudukan.
-3. Gunakan penapis skop untuk menunjukkan semua skop, fakta seluruh ruang kerja sahaja, atau fakta satu repositori.
-4. Gunakan togol isihan untuk menyusun mengikut kebaharuan atau keyakinan.
-5. Klik kawalan sunting sesuatu fakta.
+2. Persempit senarai dengan kotak carian, penapis jenis, penapis skop (semua skop, seluruh ruang kerja atau satu repositori) dan isihan **Terkini** / **Keyakinan**.
+3. Klik fakta untuk membuka halamannya.
+4. Klik **Sunting**, tukar domain, topik, kandungan atau keyakinannya, dan simpan.
 
-Dialog sunting membolehkan anda menukar:
-
-- **Domain** — memindahkan fakta antara domain
-- **Topik** — label pendeknya
-- **Kandungan** — teks pengetahuan itu
-- **Keyakinan** — penggelongsor dalam langkah 5%
-
-Simpan untuk menulisnya semula. Tiada butang **Tambah fakta**; dialog itu hanya terbuka pada baris yang sudah ada.
-
-## Lihat fakta yang diganti
-
-Tab Fakta mempunyai suis **Tunjuk yang diganti**. Fakta yang diganti tersembunyi secara lalai dan didedahkan oleh suis itu, di situlah jejak audit berada — penggantian tidak pernah memadam.
-
-## Padam fakta
-
-Gunakan kawalan padam sesuatu fakta dan sahkan. Ini pemadaman sebenar, bukan penggantian: gunakannya untuk fakta yang memang salah untuk direkodkan dan biarkan ejen menggantikan fakta yang _kandungannya_ sudah berubah.
+**Padam** pada halaman fakta itu membuangnya selama-lamanya. Gunakannya untuk fakta yang direkodkan secara salah. Apabila kandungan fakta berubah, ejen menggantikannya sebaliknya, dan versi lama kekal di bawah penapis **Diganti**.
 
 ## Urus polisi
 
-Tab **Polisi** mengelompokkan polisi aktif mengikut domain dan menurunkan yang tidak aktif ke bahagian di hujung. Bagi setiap polisi anda boleh:
+Tab **Polisi** mengumpulkan polisi mengikut domain, dengan polisi yang tidak aktif di hujung. Pada baris polisi, klik **Nyahaktifkan** atau **Aktifkan** pada polisi itu: pilihan yang boleh diundur dan biasanya yang betul. Hanya polisi aktif sampai ke prompt ejen. Buka polisi untuk menyunting peraturannya, domain atau peranan yang diperlukan, atau untuk memadamkannya.
 
-- **Sunting** polisi itu
-- **Padam** polisi itu
-- **Nyahaktifkan** / **Aktifkan** polisi itu — pilihan yang boleh dipulihkan dan biasanya yang betul. Hanya polisi aktif sampai ke prompt ejen.
+## Putuskan penambahbaikan
 
-Seperti fakta, tiada kawalan penciptaan.
+Selepas matlamat yang disahkan, atau apabila anda menaip `/refine`, ejen boleh mencadangkan perubahan kepada fakta memori, polisi, nota ejen atau kemahiran. Cadangan itu menunggu pada tab **Penambahbaikan**.
+
+1. Buka cadangan untuk melihat apa yang diubahnya dan bukti di sebaliknya.
+2. Klik **Terima** atau **Tolak**.
+
+**Kembalikan** membatalkan perubahan yang diterima, selagi tiada sesiapa mengubah sasaran sejak itu. Hanya pentadbir ruang kerja boleh memutuskan cadangan yang mengubah kemahiran atau polisi untuk seluruh ruang kerja. Perubahan kemahiran mesti lulus penilaian dahulu: klik **Jalankan penilaian** pada cadangan itu. Lihat [Nilai kemahiran](/ms-MY/manual-pengguna/panduan-cara/urus-kemahiran/#nilai-kemahiran).
 
 ## Teroka graf pengetahuan
 
-Tab **Graf pengetahuan** membentangkan domain, topik, fakta dan polisi sebagai kanvas nod yang boleh dinavigasi — geser, zum, seret nod. Mengetuk nod membuka helaian butirannya, yang daripadanya dialog sunting yang sama boleh dicapai. Ia ialah cara terpantas untuk melihat domain mana yang benar-benar berisi.
+Tab **Graf pengetahuan** membentangkan domain, topik, fakta dan polisi sebagai kanvas. Pilih nod untuk memeriksanya dalam panel sisi, tempat anda juga boleh menghidupkan atau mematikan polisi. Ia ialah cara terpantas untuk melihat domain mana yang benar-benar berisi.
 
 ## Sunting memori kerja ejen
 
@@ -66,35 +41,17 @@ Memori kerja ialah pad conteng peribadi bagi setiap ejen, yang disuntik ke dalam
 
 **Tetapan → Ruang kerja → Ejen** → pilih ejen itu → tab **Memori**.
 
-## Geran akses
+## Cari di sini dan cari melalui ejen
 
-Geran akses memori memetakan peranan ejen kepada kebenaran (`none`, `read`, `write`) bagi setiap domain. Tulisnya dengan operasi `memory_access_grant.*`.
+Kotak carian menapis apa yang telah dimuatkan oleh halaman. Ejen mencari dengan `search_memory`, yang juga menyusun mengikut maksud, jadi fakta yang anda tidak dapat cari di sini mungkin masih sampai kepada ejen. Untuk menyemak apa yang diingati ejen, tanyakannya.
 
-Dua perkara yang perlu difahami tentang cara ia diselesaikan:
-
-- **Bacaan gagal terbuka.** Tanpa baris geran untuk pasangan (peranan, domain), kebenaran berkesannya ialah `read`. Satu-satunya penulisan yang melontar tanpa `write` ialah `propose_policy`. Penulisan fakta tidak dikawal geran.
-- **Geran berkunci pada peranan ejen.** Alat yang mencadangkan menganggap `agent_role` yang tiada sebagai `general` secara lalai. Geran yang ditulis untuk peranan lain tidak mengikat ejen tersebut; geran `general` pula mengikat.
-
-## Carian tidak sama di semua tempat
-
-Tiga perkara berbeza dipanggil "carian memori" dan ketiga-tiganya tidak selaras:
-
-| Di mana                             | Apa yang dilakukannya                                                                                     |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Kotak carian tab Fakta              | Penapis subrentetan terhadap fakta yang sudah dimuatkan dalam klien                                       |
-| Operasi RPC `memory_fact.search`    | Carian kata kunci FTS5 sahaja — klien nipis tidak boleh menghantar embedding pertanyaan, jadi carian hibrid kekal dalaman hos |
-| Alat `search_memory` di sisi ejen   | `keyword`, `semantic` atau `hybrid` (nilai lalai). Hibrid menggabungkan empat suara: leksikal, semantik, temporal dan graf |
-
-Jadi ejen dan halaman Memori tidak akan menyusun pertanyaan yang sama dengan cara yang sama. Apabila anda menyemak apa yang sebenarnya boleh diingati oleh ejen, tanyalah ejen itu.
-
-## Embeddings
-
-Fakta di-embed **pada masa penulisan** dan hanya apabila model embedding pada peranti dipasang. Semak statusnya di bawah **Tetapan → Pelayan → Penyelenggaraan → Carian semantik**. Pasang model itu sebelum ejen mula menulis memori jika anda mahukan pengingatan semantik.
+Kedudukan mengikut maksud memerlukan model embedding pada peranti. Pasangkannya di bawah **Tetapan → Pelayan → Penyelenggaraan → Carian semantik** sebelum ejen mula menulis memori: fakta yang ditulis lebih awal tidak pernah di-embed.
 
 ## Panduan berkaitan
 
 - [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
-- [Gunakan pelayan MCP](/ms-MY/manual-pengguna/panduan-cara/pelayan-mcp/)
+- [Pasang dan urus kemahiran](/ms-MY/manual-pengguna/panduan-cara/urus-kemahiran/)
+- [Kejar matlamat](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/)
 
 ## Konsep berkaitan
 

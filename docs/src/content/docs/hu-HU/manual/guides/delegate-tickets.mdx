@@ -2,20 +2,10 @@
 title: Munka delegálása ügynököknek
 description: Adjon át egy jegyet egy ügynöknek egy beszélgetésben, és engedje, hogy az ügynökök részfeladatokat delegáljanak egymásnak a mélység- és ciklusőrök felügyelete alatt.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-delegalasa
-sourceHash: ad9e6a607552fea8b06f386ab610c48ac9abba6f
+sourceHash: df81a87edbd904bebb84a44bd8d2e4cf9e5ceb45
 ---
 
-Ez az útmutató arról szól, hogyan vegyen le munkát a saját válláról, és tegye
-át egy ügynökére, valamint arról, mi történik, amikor az ügynökök munkát adnak
-át egymásnak.
-
-:::caution[A jegy ügynökhöz rendelése nem indít futtatást]
-Egy ügynök hozzárendeltként való beállításához nincs jegykiosztó. A hozzárendelés
-tulajdonjogot rögzít, és semmi többet — nem jön létre tér, nem változik állapot,
-nem indul el ügynök. Kivétel ez alól a **csapathoz** rendelt jegy, amely
-felébreszti az adott csapat csapatvezetőjét. Egy megnevezett hozzárendelthez
-tartozó ügynökmunka a beszélgetésekben él, ezért ott kell elindítania.
-:::
+Ha egy jegyet hozzárendel egy ügynökhöz, az csak a tulajdonjogot rögzíti, munkát nem indít. Az ügynöki munka beszélgetésekben zajlik, ezért ott kezdje el.
 
 ## Adjon át egy jegyet egy ügynöknek
 
@@ -31,104 +21,31 @@ tartozó ügynökmunka a beszélgetésekben él, ezért ott kell elindítania.
 Az ügynök a beszélgetésből veszi fel a munkát. A haladása abba a térbe
 streamel.
 
-## Mit kap meg az ügynök
-
-- Az üzenetét, benne a megjelölt jegyhivatkozással.
-- A teret, amelyben dolgozhat és jelenthet.
-- Egy elszigetelt worktree-t a munkaterülethez kapcsolt repókból.
-- A tér **módját**, amely a futtatás eszközfelületét szabályozza.
-
-A mód a tér tulajdonsága, nem a jegyé — a jegynek nincs módja. Ugyanaz az ügynök
-ezért az egyik térben `chat`, a másikban `plan` módban lehet. Az üzenetszerkesztő
-módválasztójából válassza ki (**Ügynök**, **Terv** vagy **Orchestrálás**); a
-`review` módot a PR-átnézési terek állítják be, és nem választható ki. Lásd:
-[Módok](/hu-HU/kezikonyv/fogalmak/modok/).
-
-## Strukturált eredmény megkövetelése
-
-A kimeneti szerződést az indításon deklarálják, nem a jegyen:
-`expected_output_schema` és `output_contract_mode` (alapértelmezés szerint
-szigorú). Az ügynök a `submit_output` meghívásával tesz eleget neki, amely a
-séma alapján érvényesíti a beküldött adatokat, és elutasítja a nem megfelelőt.
-
-Az elfogadott kimenet és az esetleges elutasítások is az **ügynök futtatási
-naplójára** kerülnek. A jegy saját állapotát ez nem érinti — egy meghiúsult
-szerződés nem buktatja meg a jegyet.
-
-## A haladás nyomon követése
-
-- **A tér** — az ügynök élő tevékenysége, ez az elsődleges nézet.
-- **A jegy** — az állapota, ahogyan azt éppen a mozgatója beállítja.
-- **Megfigyelhetőség → Élő** (`/workspaces/<workspace-id>/observability`) — az
-  élő ügynöknévsor.
-- **Megfigyelhetőség → Betekintések** — a futtatási napló, költséggel és
-  időtartammal.
-
-Nincs irányítópult-képernyő; a puszta munkaterület-URL a Beérkezett nézetre
-irányít.
+Ha a jegyet **csapat** kapja, az más: a csapat vezetőjét ébreszti, aki a munkát egy tagnak adja tovább. Lásd: [Csapat összeállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynokcsapat-felepitese/).
 
 ## Engedje, hogy az ügynökök egymásnak delegáljanak
 
-Az az ügynök, amelyik egy részproblémába ütközik, a `delegate_task` MCP-eszközzel
-delegál. Ez létrehoz egy másik ügynökhöz rendelt gyermekjegyet, és — amikor
-megadja a `parent_ticket_id` értéket — rögzíti a láncot, hogy az őrök láthassák.
+Ha egy ügynök részproblémába ütközik, a `delegate_task` eszközzel delegál. Ez egy másik ügynöknek hozzárendelt gyermekjegyet hoz létre, a `parent_ticket_id` alatt, ha a munka egy meglévő jegy alá tartozik. Amikor a gyermekjegy befejeződik, sikertelen lesz vagy megszakad, a delegáló ügynököt abban a beszélgetésben ébresztik, ahonnan delegált.
 
-Két strukturális őr mindig lefut a jegykezelés szűk keresztmetszeténél, soha nem
-promptutasításra:
-
-- **Mélységkorlát** — a 3 ugrásnál mélyebb lánc elutasításra kerül.
-- **Ciklusdetektálás** — a láncban már szereplő ügynökhöz visszavezető ugrás
-  elutasításra kerül.
-
-Amikor megadja a `from_agent_id` értéket, további két őr fut le (az éles
-környezet mindig biztosítja a feloldó portokat):
-
-- **Autonómiaplafon** — a delegált térbeli effektív szintje nem haladhatja meg a
-  delegálóét.
-- **Költségvetési keret** — a delegálás a delegáló fennmaradó hard-stop
-  költségvetését terheli, és nem hozhat létre többet. A szabályzat nélküli vagy
-  korlátlan szabályzat átmegy.
-
-Az elutasítás hangos: az eszköz szó szerint visszaadja az őr indokát, így a
-delegáló ügynök pontosan látja, miért. A `delegatedByAgentId` mező rögzíti, ki
-delegált, és ebből delegálási fa áll össze.
-
-:::caution[A `delegate_ticket` minden őrt kihagy]
-A régebbi `delegate_ticket` eszköz továbbra is regisztrálva van, és közvetlenül a
-`createTicket` metódust hívja — nincs mélységkorlát, nincs ciklusellenőrzés,
-nincs autonómiaplafon, nincs költségvetési keret. Részesítse előnyben a
-`delegate_task` eszközt.
-:::
-
-Ez a 3-as delegálási mélységkorlát más korlát, mint a beépített harness 2-es
-alügynök-beágyazási korlátja — az egyik az ügynökök közötti jegyeket, a másik
-egyetlen futtatáson belül az alügynököket korlátozza.
+A szerver visszautasít minden olyan delegálást, amely 3 ügynöknél mélyebbre megy, visszakanyarodik egy már a láncban szereplő ügynökhöz, több önállóságot ad a delegáltnak, mint amennyi a delegálónak van, vagy meghaladja a delegáló költségkeretét. A delegáló ügynök látja az okot. Lásd: [Őrzött delegálás](/hu-HU/kezikonyv/fogalmak/jegyek/#védett-delegálás).
 
 ## Több ügynök egyetlen jegyen
 
-Adja hozzá őket **közreműködőként** a jegyhez (szerepkörök: hozzárendelt,
-közreműködő, átnéző). Ez egy névsor — annak nyilvántartása, hogy ki érintett —,
-és önmagában semmit nem biztosít.
+Adja hozzá őket a jegyhez **közreműködőként**. Ez a bevonottak névsora, és önmagában semmilyen jogosultságot nem ad.
 
 Ahhoz, hogy az ügynökök ténylegesen ugyanabba a beszélgetésbe kerüljenek,
 résztvevőként adja hozzá őket a tér fejlécéből. Ezután ott @-említhetik egymást.
 Lásd: [Terek](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/).
 
-## Automatizált jegyletrehozás
+## Munka automatikus felbontása alfeladatokra
 
-A pipeline palettáján egyetlen csomópont sem hoz létre jegyeket, így egy pipeline
-nem tud munkát hozzárendelt jegyekként szétosztani.
-
-Az egyetlen létező útvonal az orchestráció: egy javaslat jóváhagyása létrehoz egy
-projektet és egy csapatot, a javaslat alticket-DAG-ját **pipeline-sablonná**
-fordítja (altickettenként egy `promptAgent` lépés, nem pedig mindegyikhez
-egy-egy `Ticket` sor), és elindítja azt a futtatást. Lásd:
-[Orchestráció futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/orchestracio-futtatasa/).
+Egy orchestrációs javaslat jóváhagyása létrehoz egy projektet és egy csapatot, a javaslat alfeladat-jegyeit pedig pipeline-ként futtatja. Lásd: [Orchestráció futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/orchestracio-futtatasa/).
 
 ## Kapcsolódó útmutatók
 
 - [Jegyek létrehozása és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese/)
 - [Csevegés ügynökkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel/)
+- [Ügynökök együttműködése](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynokok-egyuttmukodese/)
 - [Orchestráció futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/orchestracio-futtatasa/)
 - [Munka szervezése projektekkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/projektek/)
 - [Jegyéletciklus](/hu-HU/kezikonyv/referencia/jegyeletciklus/)
@@ -137,4 +54,3 @@ egy-egy `Ticket` sor), és elindítja azt a futtatást. Lásd:
 
 - [Jegyek](/hu-HU/kezikonyv/fogalmak/jegyek/)
 - [Ügynökindítás életciklusa](/hu-HU/kezikonyv/fogalmak/ugynokinditas-eletciklusa/)
-- [Módok](/hu-HU/kezikonyv/fogalmak/modok/)

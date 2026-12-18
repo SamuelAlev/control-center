@@ -130,9 +130,11 @@ class EnvironmentPanel extends ConsumerWidget {
           icon: AppIcons.globe,
           label: l10n.environmentUrls,
           child: Padding(
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: AppSpacing.sm,
-              vertical: AppSpacing.xs,
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.sm,
+              AppSpacing.xs,
+              AppSpacing.sm,
+              0,
             ),
             child: EnvironmentEndpointRows(
               spaceKey: key,

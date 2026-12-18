@@ -1,69 +1,116 @@
 ---
 title: 流水线步骤
-description: 流水线步骤种类、步骤主体键、它们的配置以及步骤结果的参考。
+description: 流水线步骤类型、节点库、步骤主体键、其配置及步骤结果的参考。
 slug: zh-CN/手册/参考/流水线步骤
-sourceHash: 0d2876bc1ac359f4d2cfe94902bd5f924d19d5d5
+sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
 ---
 
 一个流水线步骤有两个彼此独立的维度：
 
 - **种类**（`StepKind`）——引擎相对于步骤的触发器_调度_该步骤的方式。
-- **主体键**（`BuiltInBodyKeys`）——由哪个已注册的主体闭包_执行_该步骤的工作。
+- **主体键**——由哪个已注册的主体_执行_该步骤的工作。
 
 ## 步骤种类
 
-定义于 `packages/cc_domain/lib/features/pipelines/domain/entities/step_kind.dart`。
-
 | 种类       | 调度语义                                                                                                                                                                                                                                 |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `trigger`  | 强制入口点——每个模板恰好一个，始终是第一个节点。它自身不做任何工作；启动这次运行的是什么（手动 / 事件 / 计划）会单独记录为 `PipelineTrigger` 行。它的主体是空操作的 `pipeline.trigger`。                                                  |
-| `listen`   | 当所有源步骤（在 `StepTrigger.sourceStepIds` 中）完成时触发。                                                                                                                                                                            |
-| `join`     | 当 `waitForStepIds` 中的所有步骤都达到终态时触发。                                                                                                                                                                                        |
-| `router`   | 条件分支——主体返回 `StepResult.route(key)`，它只触发 `routeKey` 匹配的那条下游边；未被选中的分支会被标记为跳过。                                                                                                                          |
-| `forEach`  | 与 `listen` 一样调度（当所有 `sourceStepIds` 完成时触发）。真正负责迭代的是已注册的 `flow.forEach` 主体；引擎不会为每个条目生成一个子步骤。                                                                                              |
-| `terminal` | 没有主体的调度器哨兵。当某个终态步骤完成时，这次流水线运行即告完成。                                                                                                                                                                      |
+| ---------- | -------------------- |
+| `trigger`  | 起始节点，每个触发器对应一个（手动、定时计划、webhook 或事件）。不执行任何工作；其主体是空操作的 `pipeline.trigger`。运行会进入与启动它的触发源相匹配的起始节点，并忽略其他起始节点的连线。 |
+| `listen`   | 在所有上游步骤都完成后运行。若某个上游步骤被跳过，或路由节点选择了其他分支，此步骤也会被跳过。编辑器将其称为 **启动时机：任一上游步骤完成时**。 |
+| `join`     | 当其等待的每个步骤都已到达终态（包括已跳过的步骤）时运行。编辑器将其称为 **启动时机：所有上游步骤均已完成**。 |
+| `router`   | 条件分支：主体返回一个路由键，只有带有该键的出边会被触发，其余分支被跳过。 |
+| `forEach`  | 与 `listen` 一样调度。由 `flow.forEach` 主体负责迭代；引擎不会为每个条目生成一个子步骤。 |
+| `terminal` | 没有主体的调度器哨兵。当通过一条已完成的分支到达终态步骤时，运行即告完成。编辑器会为你添加并连线。 |
+
+## 节点库
+
+编辑器**节点库**中的条目，以及每个条目添加的类型和主体。触发器位于其自己的**触发器**部分；参见[设置流水线触发器](/zh-CN/手册/操作指南/流水线触发器/)。
+
+| 调色板 ID | 名称 | 分组 | 类型 | 主体键 |
+| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
+| `bash.script`            | Bash 脚本                     | 代码         | listen   | `pipeline.bashScript` |
+| `bash.clonePr`           | 克隆 PR 分支                  | PR 审查      | listen   | `pipeline.bashScript`（预设脚本：先执行 `gh pr view`，再对头分支执行 `gh repo clone`） |
+| `messaging.createSpace`  | 打开对话                      | 消息         | listen   | `messaging.createSpace` |
+| `prReview.comment`       | 发布 PR 评论                  | PR 审查      | listen   | `prReview.comment` |
+| `prompt.reviewer`        | 审查者（提示词）              | PR 审查      | listen   | `conversation.promptAgent`（审查者提示词预设） |
+| `prompt.join`            | 汇总（join）                  | 智能体       | join     | `conversation.promptAgent`（汇总提示词预设） |
+| `prompt.custom`          | 自定义提示词                  | 智能体       | listen   | `conversation.promptAgent` |
+| `goal.pursue`            | Pursue a goal                 | 智能体       | listen   | `goal.pursue` |
+| `messaging.postSpace`    | 向空间发布                    | 消息         | listen   | `messaging.postSpace` |
+| `pipeline.notify`        | 发送通知                      | 消息         | listen   | `pipeline.notify` |
+| `pipeline.condition`     | 条件 / 分支（router）         | 流程与逻辑   | router   | `pipeline.condition`（分支切换预设） |
+| `condition.fileExists`   | 文件存在则（router）          | 流程与逻辑   | router   | `pipeline.condition`（单个 `fileExists` 判断） |
+| `condition.anyOf`        | 任一文件存在（OR router）     | 流程与逻辑   | router   | `pipeline.condition`（多个路径上的 `fileExists`） |
+| `condition.allOf`        | 全部条件（AND router）        | 流程与逻辑   | router   | `pipeline.condition`（`fileExists` 判断的 `and` 组合） |
+| `team.dispatch`          | 团队派发                      | 智能体       | listen   | `team.dispatch` |
+| `human.gate`             | 审批闸门                      | 流程与逻辑   | listen   | `human.gate` |
+| `flow.forEach`           | 逐项处理（map）               | 流程与逻辑   | forEach  | `flow.forEach` |
+| `flow.callPipeline`      | 调用子流水线                  | 流程与逻辑   | listen   | `flow.callPipeline` |
+| `repos.cleanup`          | 清理工作树                    | 流程与逻辑   | listen   | `repos.cleanup` |
+| `backup.workspace`       | 备份工作区                    | 流程与逻辑   | listen   | `backup.workspace` |
+| `backup.deleteOlderThan` | 删除早于指定时间的备份        | 流程与逻辑   | listen   | `backup.deleteOlderThan` |
+
+公开演示服务器上会隐藏两个 bash 条目。只有工作区管理员才能保存包含 bash 步骤的流水线。
 
 ## 步骤主体
 
-按 `BuiltInBodyKeys` 中的常量注册的主体闭包（`packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart`）。共有 25 个，全部列在下面。除非另有说明，配置从步骤的 `PipelineNodeConfig`（见下文）读取；“状态键”在执行时从流水线状态 / 触发器载荷中读取。
-
-`bodyKey` 未注册的步骤会在模板加载时产生一条警告，然后永远不会执行——但不会导致这次运行失败。`trigger` 和 `terminal` 步骤不受这条警告影响：触发器仍会运行空操作的 `pipeline.trigger` 主体；`terminal` 步骤没有主体。
+共注册了 34 个主体，全部列于下方。除非另有说明，配置均读取自步骤的 `PipelineNodeConfig`（见下文）；“状态键”则在执行时从流水线状态或触发器载荷中读取。若保存的流水线中某个步骤指定了未注册的主体，保存将失败，并提示 `Step "<id>" uses unknown body "<key>".`
 
 ### `pipeline.trigger`
 
-强制 `trigger` 节点的空操作主体——立即完成，以便引擎向下游监听者扇出。无配置。
+`trigger` 节点的空操作主体：立即完成，以便引擎向该起始节点的监听者扇出。无配置。
 
 ### `pipeline.bashScript`
 
 无智能体的 shell 步骤（`bash -c`）。脚本中的 `{{key}}` 占位符会用经过 shell 转义的值，从状态 + 触发器载荷替换。
 
-| 配置字段    | 说明                                                    |
-| ----------- | ------------------------------------------------------- |
+| 配置字段            | 说明                                                             |
+| ------------ | ------------------------------------------------ |
 | `script`    | 要执行的 shell 命令（必需）                             |
 | `outputKey` | 在退出码为 0 时接收去除首尾空白后的 stdout 的状态键     |
 
-该步骤在主机的操作系统沙盒中运行，工作目录为 `<cc_root>/pipelines/<pipelineRunId>/`（同一次运行中的所有 bash 步骤共享该目录）；没有沙盒的主机会让该步骤失败。服务器的数据目录和 `.env` 文件不可读，Git 与 `gh` 看不到主机的任何配置，且只有当 `repo_full_name`（状态或触发载荷中）指明了与工作区关联的 GitHub 仓库时，`GH_TOKEN` / `GITHUB_TOKEN` 才会持有仅能读取该仓库的仅针对一个仓库的读取令牌。创建或编辑包含此步骤的模板需要工作区管理员。还会把 `<stepId>_runDir` 写入状态。非零退出会让该步骤以 stderr 的末尾内容失败。
+该步骤在主机的操作系统沙盒中运行，工作目录为 `<cc_root>/pipelines/<pipelineRunId>/`（同一次运行中的所有 bash 步骤共享该目录）；没有沙盒的主机会让该步骤失败。服务器的数据目录和 `.env` 文件不可读，Git 与 `gh` 看不到主机的任何配置，且只有当 `repo_full_name`（状态或触发载荷中）指明了与工作区关联的 GitHub 仓库时，`GH_TOKEN` / `GITHUB_TOKEN` 才会持有仅能读取该仓库的仅针对一个仓库的 `read` 令牌。创建或编辑包含此步骤的流水线需要工作区管理员。还会把 `<stepId>_runDir` 写入状态。非零退出会让该步骤以 stderr 的末尾内容失败。
+
+### `messaging.createSpace`
+
+打开运行的智能体步骤所工作的空间，并将其 ID 发布到 `outputKey` 下（内置步骤和调色板使用 `pipeline_space_id`）。智能体步骤只加入房间，从不打开房间，因此没有房间的智能体步骤会在派发时失败。
+
+| 配置字段 / 额外选项 | 说明 |
+| ----------------------------- | ----------- |
+| `repoIds`                     | 要检出的仓库，格式为 `<repoId>` 或 `<repoId>@<branch>`；允许使用 `{{key}}` 占位符。为空则不检出任何仓库 |
+| `extras.allRepos`             | 检出工作区的每个仓库 |
+| `extras.agentIds`             | 房间打开时入座的智能体 |
+| `extras.spaceName`            | 房间名称（默认为节点的标签）；支持 `{{key}}` |
+| `extras.mode`                 | `chat`、`plan` 或 `review`（默认 `review`）：房间常驻对话的模式，以及步骤在该处打开、且未指定自身模式的每个流的模式 |
+| `extras.createConversation`   | 同时打开一个具名对话（`extras.conversationTitle`），并发布为 `pipeline_conversation_id`。默认关闭 |
+| `extras.awaitReady`           | 等待检出完成；然后写入 `repo_local_path`（单个仓库）和 `space_repo_paths` |
+| `extras.readyTimeoutMs`       | 等待检出的时长（默认 180 秒） |
+| `extras.pathOutputKey`        | 用于存放检出路径的状态键，代替 `repo_local_path` |
+| `extras.spaceId`              | 复用已有空间，而不是打开一个新空间 |
+| `extras.pr`                   | 使用拉取请求自身的空间，针对触发载荷中指定的拉取请求 |
+| `extras.hidden`               | 使房间不显示在侧边栏中 |
+
+编辑器中的**要克隆的仓库**字段将空选择视为所有仓库，而除非设置了 `extras.allRepos`，此主体一个仓库也不会检出。在未输入分支的情况下选择所有仓库，也会保存为空选择。
 
 ### `conversation.promptAgent`
 
-通用的提示并派发节点：渲染提示词，把智能体派发进一个对话，并挂起直到这次运行结束。智能体的 `submit_output` 载荷会被收集到 `outputKey` 下的状态中。
+通用的提示并派发节点：渲染提示词，把智能体派发进房间，并挂起直到这次运行结束。智能体的 `submit_output` 载荷会被收集到 `outputKey` 下的状态中。解析结果为空的提示词占位符会使该步骤失败，并列出缺失的键。
 
-| 配置字段                   | 说明                                                             |
-| -------------------------- | ---------------------------------------------------------------- |
+| 配置字段            | 说明                                                             |
+| -------------------------- | ------------------------------------------------------------ |
 | `agentId`                  | 要派发的工作区级智能体 UUID（必需）                              |
 | `prompt`                   | 指令文本；支持 `{{key}}` 替换（必需）                            |
 | `outputKey`                | 收集到的输出所写入的状态键                                       |
 | `outputSchema`             | 输出必须满足的 JSON Schema                                       |
 | `label`                    | 画布上显示的人类可读标签                                         |
-| `extras.spaceId`           | 要在其中工作的已有对话（默认：一个隐藏的对话）                   |
-| `extras.conversationTitle` | 该空间内的具名流（可选）                                         |
-| `extras.mode`              | 在*打开*房间的节点（`messaging.createSpace`）上读取，而不是在这里。默认 `review`。 |
+| `extras.spaceId`           | 房间：运行自身的房间使用 `{{pipeline_space_id}}`，或使用已有的空间 ID（必填） |
+| `extras.conversationTitle` | 该房间内的具名流（可选；未指定时，此轮会落在房间的常驻对话中） |
+| `extras.mode`              | 此步骤所打开的流的模式（`chat`、`plan` 或 `review`）。未指定时：运行自身的房间取房间的模式，否则为 `review` |
 
 ### `goal.pursue`
 
-启动一个持久目标（见[推进目标](/zh-CN/手册/操作指南/推进目标/)），并挂起直到该目标结束。编辑器中它显示为 **Pursue a goal**。不属于上文的 25 个预置主体之一；与它们并列注册。
+启动一个持久目标（参见[推进目标](/zh-CN/手册/操作指南/推进目标/)），并挂起直到该目标结束。编辑器中它显示为 **Pursue a goal**。
 
-| 配置字段 | 说明 |
+| 配置字段            | 说明                                                             |
 | ---------------------- | ----------- |
 | `agentId` | 执行目标的智能体（必填） |
 | `prompt` | 目标陈述；支持 `{{key}}` 替换（必填） |
@@ -90,19 +137,19 @@ sourceHash: 0d2876bc1ac359f4d2cfe94902bd5f924d19d5d5
 
 - **谓词树**（`extras.predicate`）——一棵布尔树，路由 `"true"` / `"false"`。每个节点都是一个带 `type` 的映射：
   - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` —— 当所列路径中有任何一个在磁盘上存在时为 true；`negate` 将其翻转；`recursive` 还会搜索子目录（跳过 `.git`、`node_modules`、`build`、`.dart_tool`）。相对路径相对 `state[baseKey]`（默认 `repo_local_path`）解析，否则相对每次运行的工作区目录解析。
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` —— 运算符有 `equals`、`notEquals`、`contains`、`exists`、`notExists`、`gt`、`lt`；读取的是流水线状态，而不是文件系统。
+  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` —— 运算符有 `equals`、`notEquals`、`contains`、`exists`、`notExists`、`empty`、`notEmpty`、`gt`、`lt`；读取的是流水线状态，而不是文件系统。
   - `{"type": "and" | "or", "of": [<predicate>, ...]}` —— 布尔组。
   - `{"type": "not", "of": <predicate>}` —— 取反。
 - **Switch**（`extras.switchKey`）—— `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`；路由到状态值以不区分大小写方式包含的第一个 case，否则路由到 `default`。
 
-从该节点出发的边带有一个 `routeKey`，它必须与返回的键匹配。
+从该节点出发的边带有一个 `routeKey`，它必须与返回的键匹配。所选的键也会以 `<stepId>_route` 的形式写入状态。
 
 ### `prReview.comment`
 
 通过 GitHub PR 客户端，把汇总后的发现项或步骤自己的 `extras.message` 发布为一条 PR 审查评论。
 
 | 键                      | 读取自       | 说明                                         |
-| ----------------------- | ------------ | -------------------------------------------- |
+| ------------------------- | --------------- | --------------------------------------------------- |
 | `repo_full_name`        | 触发器载荷   | `owner/repo`（必需）                         |
 | `pr_number`             | 触发器载荷   | PR 编号，正整数或数字字符串（必需）          |
 | `consolidated_findings` | 状态         | 当步骤没有 `message` 时的评论正文            |
@@ -121,21 +168,34 @@ pull request 只来自运行的触发器载荷，从不来自步骤可能在运�
 
 ### `messaging.postSpace`
 
-通过 `MessagingPort` 向一个消息空间发布消息。
+向消息空间发布一条消息。
 
-| 状态键      | 说明                                        |
-| ----------- | ------------------------------------------- |
+| 状态键       | 说明                          |
+| ----------- | ------------------------------------------------- |
 | `space_id`  | 目标空间（必需）                            |
 | `content`   | 消息正文，逐字从状态读取（必需）            |
 
 把 `posted_space_id` 和 `posted_at` 写入状态。
 
+### `pipeline.notify`
+
+步骤运行时发送通知：发送给启动该运行的人；若无人启动（由事件、定时计划或 webhook 启动），则发送给工作区。编辑器中它显示为**发送通知**，并带有**标题**和**消息**字段。
+
+| 配置字段 / 额外选项 | 说明 |
+| ----------------------- | ----------- |
+| `extras.title`          | 标题；支持 `{{key}}`。未指定时回退到 `label`，再回退到“流水线已完成” |
+| `extras.body`           | 消息；支持 `{{key}}`。未指定时回退到 `prompt` |
+| `extras.prTab`          | 若运行携带了拉取请求，则打开由 `repo_owner` / `repo_name`（或 `repo_full_name`）与 `pr_number` 指定的拉取请求的此标签页 |
+| `extras.includeSpaceId` | 将通知链接到状态中的 `review_space_id` 或 `space_id` |
+
+将 `notified`、`title` 和 `body` 写入状态。试运行不会发送任何内容。
+
 ### `team.dispatch`
 
 派发一整支团队，而不是单个智能体，然后挂起直到各成员的运行结束。
 
-| 配置字段                                   | 说明                                                                                             |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| 配置字段            | 说明                                                             |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `teamId`                                   | 要派发的工作区级团队（必需；与 `agentId` 互斥）                                                   |
 | `prompt`                                   | 目标文本；支持 `{{key}}` 替换（必需）                                                             |
 | `dispatchMode`                             | `allParallel`（默认——每个成员一个任务）或 `manager`（只派发负责人去协调）                         |
@@ -144,24 +204,48 @@ pull request 只来自运行的触发器载荷，从不来自步骤可能在运�
 
 ### `human.gate`
 
-审批闸门。把审批者智能体派发进一个对话（审查模式），带上闸门提示词和一份 `{decision, reason}` 输出契约，然后挂起直到审批者通过 `submit_output` 提交。
+审批闸门。把审批者智能体派发进房间，带上闸门提示词和一份 `{decision, reason}` 输出契约，然后挂起直到审批者通过 `submit_output` 提交。
 
-| 配置字段                  | 说明                                                                              |
-| ------------------------- | --------------------------------------------------------------------------------- |
+| 配置字段            | 说明                                                             |
+| --------------------------- | ------------------------------------------------------------------------------ |
 | `agentId`                 | 审批者智能体（必需）                                                              |
 | `prompt`                  | 闸门提示词（可选；缺省时使用一个默认值）                                          |
-| `outputKey`               | 收集到的 `{decision, reason}` 载荷所写入的状态键                                  |
+| `outputKey`                 | 收集到的 `{decision, reason}` 载荷所写入的状态键（调色板默认值为 `approval_decision`） |
 | `outputSchema`            | 默认使用一份审批 schema（`decision`：`approved` / `rejected`，`reason`）          |
 | `label`、`extras.spaceId` | 与 `conversation.promptAgent` 相同                                                |
 
-该闸门只通过 `submit_output` 解决。`BuiltInBodyKeys.humanGate`、节点类型库以及某个内置模板的提示词文本，都提到了 `approve_step` 和 `reject_step` 这两个 MCP 工具；**这两个工具在任何包或注册表中都不存在**。
+下游的分支切换路由可以根据 `decision` 进行分支。
+
+### `flow.forEach`
+
+对状态集合做 map / 扇出：为每个条目渲染一次提示词，然后把这些提示词以 `---` 分隔符拼接起来，**一次性**把智能体派发出去，并挂起直到那次运行结束。空集合会立即以空列表完成。它不是为每个条目各做一次并行派发。
+
+| 配置字段            | 说明                                                             |
+| -------------------- | --------------------------------------------------------------- |
+| `agentId`            | 每个条目要派发的智能体（必需）                                     |
+| `prompt`             | 按条目渲染的提示词；支持 `{{key}}` 替换（必需）                    |
+| `extras.iterableKey` | 保存该集合的状态键（必需）                                         |
+| `extras.itemKey`     | 提示词中绑定当前条目的键（默认 `item`）                            |
+| `outputKey`          | 收集到的输出所写入的状态键（一次派发，而不是一个列表）             |
+| `extras.spaceId` | 与 `conversation.promptAgent` 相同 |
+
+### `flow.callPipeline`
+
+以子运行的方式运行另一个流水线。该步骤会挂起，直到子运行到达终态，随后子运行的最终状态会合并到 `outputKey` 下。失败或已取消的子运行会使该步骤失败。
+
+| 配置字段            | 说明                                                             |
+| ------------------- | --------------------------------------------------------------- |
+| `extras.pipelineId` | 要运行的子流水线（必需；一个流水线不能调用自身） |
+| `inputKeys`         | 复制进子运行触发器载荷的状态键                                   |
+| `extras.inputs` | 子运行的输入，形式为名称 → 模板；单独的 `{{key}}` 会原样传递其值。同名时优先于 `inputKeys` |
+| `outputKey` | 子运行合并后的最终状态所写入的状态键（默认值为 `subflow_result`） |
 
 ### `repos.cleanup`
 
 移除陈旧的隔离工作树；从触发器载荷中选取自己的模式。遵守这次运行的 `dryRun` 标志。
 
-| 状态键                        | 说明                                                                                     |
-| ----------------------------- | ---------------------------------------------------------------------------------------- |
+| 状态键       | 说明                          |
+| ----------------------------- | ------------------------------------------------------------------------------------- |
 | `ticket_id`                   | 释放该工单的工作树                                                                       |
 | `repo_full_name` + `pr_number` | 释放那个临时的 PR 编辑器工作树                                                          |
 | `space_id`                    | 拆除该对话的工作树和文件夹                                                               |
@@ -169,43 +253,37 @@ pull request 只来自运行的触发器载荷，从不来自步骤可能在运�
 
 `outputKey`（可选）会接收一个摘要字符串。
 
-### `flow.forEach`
+### `backup.workspace`
 
-对状态集合做 map / 扇出：为每个条目渲染一次提示词，然后把这些提示词以 `---` 分隔符拼接起来，**一次性**把智能体派发出去，并挂起直到那次运行结束。空集合会立即以空列表完成。它不是为每个条目各做一次并行派发。
+备份当前工作区，并将备份的路径写入 `outputKey` 下。在不支持工作区备份的主机上会失败。
 
-| 配置字段             | 说明                                                               |
-| -------------------- | ------------------------------------------------------------------ |
-| `agentId`            | 每个条目要派发的智能体（必需）                                     |
-| `prompt`             | 按条目渲染的提示词；支持 `{{key}}` 替换（必需）                    |
-| `extras.iterableKey` | 保存该集合的状态键（必需）                                         |
-| `extras.itemKey`     | 提示词中绑定当前条目的键（默认 `item`）                            |
-| `outputKey`          | 收集到的输出所写入的状态键（一次派发，而不是一个列表）             |
+### `backup.deleteOlderThan`
 
-### `flow.callPipeline`
-
-把另一个流水线模板作为一个嵌套子步骤运行（子流水线会作为一次设置了 `parentPipelineRunId` 的子运行运行）。该步骤会挂起直到子运行达到终态，随后子运行的最终状态会被合并到 `outputKey` 下。
-
-| 配置字段            | 说明                                                             |
-| ------------------- | ---------------------------------------------------------------- |
-| `extras.templateId` | 要运行的子模板（必需；一个流水线不能调用自身）                   |
-| `inputKeys`         | 复制进子运行触发器载荷的状态键                                   |
-| `outputKey`         | 子运行合并后的最终状态所写入的状态键                             |
+删除此工作区中早于 `extras.retentionDays` 的备份（一个正整数，默认为 30），并将删除的内容写入 `outputKey` 下。它绝不会触及其他工作区的备份。
 
 ### `code.index`
 
-后台 tree-sitter 索引：遍历一个仓库，在工作进程隔离区中提取符号/边，并把它们摄入工作区代码图。把进度流式写入步骤运行行；支持试运行。tree-sitter 及其语法是必需的本地组件——缺少某个 dylib 意味着服务器从未启动过，而某个语法在运行中途解析失败会让该步骤失败，而不是跳过它。
+后台 tree-sitter 索引：遍历一个仓库，并将其符号和边摄入工作区代码图，同时把进度流式输出到该步骤中。语法无法加载时该步骤会失败。
 
-| 状态键            | 说明                                  |
+| 状态键       | 说明                          |
 | ----------------- | ------------------------------------- |
 | `repo_id`         | 要索引的仓库（必需）                  |
 | `repo_local_path` | 检出的本地路径（必需）                |
+
+### `skills.analyze`
+
+对工作区已安装的技能运行技能供应链扫描，并记录每一项判定结果。
+
+### `meeting.inspect`
+
+读取会议录音留下的内容，并将 `meeting_has_audio`、`meeting_can_diarize` 和 `meeting_voice_profiles` 写入状态，供 `meeting_summary` 路由器使用。不做任何更改。
 
 ### `meeting.diarize`
 
 离线说话人分离。读取会议保留的音频，把它聚类成若干说话人（`Person 1`、`Person 2`……），重新标注转写片段并重写 `transcript` 状态；还会为并行的 `meeting.updateTranscript` 步骤发出 `diarization_spans`。当没有保留任何音频、或模型尚未安装时，会原样透传转写内容。
 
 | 状态键       | 说明                          |
-| ------------ | ----------------------------- |
+| ------------- | ----------------------------- |
 | `meeting_id` | 要分离说话人的会议（必需）    |
 
 ### `meeting.saveNotes`、`meeting.addActionItems`、`meeting.addDecisions`
@@ -214,21 +292,38 @@ pull request 只来自运行的触发器载荷，从不来自步骤可能在运�
 
 ### 其他内置主体
 
+这些用于内置流水线和生成的编排。
+
 | 主体键                             | 说明                                                                                                                                                                                                                                                     |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `meeting.identifySpeakers`         | 跨会议说话人识别：把经过分离的说话人与已保存的声纹档案进行匹配，并自动应用高置信度的匹配。没有声纹档案 / 嵌入时不执行任何操作。                                                                                                                           |
 | `meeting.updateTranscript`         | 应用来自 `diarization_spans` 的 `Person N` 标签，把按窗口切分的片段合并成按说话人划分的回合，然后持久化清理后的转写内容。当说话人分离没有产出任何结果时不执行任何操作。                                                                                   |
 | `meeting.assemblePlayback`         | 从保留的各声道 WAV 组装会议的混音回放音轨。当没有保留任何音频时不执行任何操作。                                                                                                                                                                           |
 | `orchestration.markPhase`          | 在工作 DAG 的末尾，为没有产出的子工单写入失败哨兵，并把编排切换为 `synthesizing`。                                                                                                                                                                       |
 | `orchestration.persistDeliverable` | 把综合产出写入父工单，完成它，发布交付物，并把编排标记为 `completed`。                                                                                                                                                                                   |
-| `orchestration.awaitApproval`      | 部分批准闸门：当该步骤的节点键位于编排的已批准集合中时立即完成，否则挂起直到之后的某次批准恢复它。这是唯一会设置 `extras.awaitApproval` 的主体，这使它免受 24 小时挂起步骤超时的约束。                                                                      |
-| `messaging.createSpace`            | 打开模板其余部分在其中工作的对话，并把它发布在该步骤的 `outputKey` 下（内置模板使用 `pipeline_space_id`）。空的 `repoIds` 列表什么也不检出；`extras['allRepos']` 会检出工作区中的每一个仓库。`extras['createConversation']`（默认关闭）还会打开一个具名流。智能体步骤只会加入房间，从不会打开房间，因此没有该节点的扇出会在派发时失败——而只接一次线就让它成为整个扇出共享一份检出，而不是各自准备一份。 |
-| `prReview.finalize`                | PR 审查模板的最后一步：把累积起来的审查节点分拣进共识分桶，并计算每个 PR 的判定。                                                                                                                                                                        |
-| `skills.analyze`                   | 对工作区中已安装的技能运行技能供应链扫描，并记录每个判定。                                                                                                                                                                                               |
+| `orchestration.awaitApproval` | 部分批准闸门：当该步骤的节点键位于编排的已批准集合中时立即完成，否则挂起，直到之后的一次批准将其恢复。免受 24 小时挂起步骤超时的约束。 |
+| `prReview.prepareContext` | PR 审查的第一步：加载 `REVIEW.md` 和路径规则，根据更早几轮对 diff 划定范围，运行静态 diff 规则，并决定运行哪些专项审查员。 |
+| `prReview.coverage` | 列出首批审查员读过并发现了什么，以及哪些变更文件无人打开，并决定是否运行缺口审查。 |
+| `prReview.collectDismissed` | 列出本轮中被驳回的严重和主要发现，并决定是否运行第二次检查。 |
+| `prReview.collectFindings` | 为负责验证的主审查员列出审查空间中每一个未解决的发现。 |
+| `prReview.finalize` | PR 审查流水线的最后一步：把累积的审查节点分拣进共识分桶，并计算每个 PR 的判定。 |
+
+## 运行和步骤状态
+
+| 状态           | 含义                                                                             |
+| ------------- | ------- |
+| **等待中** | 已创建，尚未开始                                  |
+| **排队中** | 仅运行：因流水线的 **最大并行运行数** 已满而被暂存 |
+| **运行中** | 正在执行                                          |
+| **已挂起** | 等待智能体、人员、目标或子运行；对于运行，也会因其编排的成本上限而被暂停 |
+| **已完成** | 成功完成                                          |
+| **失败**   | 以错误结束                                        |
+| **已跳过** | 仅步骤：路由器选择了另一个分支、上游步骤被跳过，或 `runWhen` 未满足 |
+| **已取消** | 由人或系统停止 |
 
 ## 步骤结果
 
-步骤主体返回一个 `StepResult`（`packages/cc_domain/lib/features/pipelines/domain/entities/step_result.dart`）。除 `failed` 外，所有工厂都接受一个可选的 `mutatedState` 映射，它会被合并进流水线状态。
+步骤主体返回一个 `StepResult`。除 `failed` 外，所有工厂都接受一个可选的 `mutatedState` 映射，它会被合并进流水线状态。
 
 | 工厂                        | 签名                                                            | 说明                                                                      |
 | --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -243,23 +338,23 @@ pull request 只来自运行的触发器载荷，从不来自步骤可能在运�
 
 节点主体失败时的重试行为（`PipelineNodeConfig.retryPolicy`；为 null 时禁用重试）。
 
-| 字段             | 类型     | 说明                                                                              |
-| ---------------- | -------- | --------------------------------------------------------------------------------- |
+| 字段             | 类型                    | 说明                                                                                                                                    |
+| ---------------- | -------- | ------------------------------------------------------------------------------ |
 | `maxAttempts`    | `int`    | 包括第一次在内的总尝试次数（3 = 1 次尝试 + 2 次重试）；必须 ≥ 1                   |
 | `backoff`        | `String` | `linear` 或 `exponential`（默认）                                                 |
 | `initialDelayMs` | `int`    | 第一次重试前的延迟，以毫秒计；之后的延迟按 `backoff` 增长                         |
 
 ## PipelineNodeConfig
 
-承载在步骤定义内部的按节点配置（`packages/cc_domain/lib/features/pipelines/domain/entities/pipeline_node_config.dart`）。内置节点和自定义节点都共用这一形态；每个主体只读取自己关心的字段。
+步骤定义内部携带的按节点配置。内置节点与自定义节点共用这一结构；每个主体只读取自己关心的字段。
 
 | 字段             | 类型                    | 说明                                                                                                                                    |
-| ---------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `prompt`         | `String?`               | 支持 `{{key}}` 替换的提示词模板                                                                                                         |
 | `script`         | `String?`               | 支持 `{{key}}` 替换的 bash 脚本主体                                                                                                     |
 | `agentId`        | `String?`               | 要派发的工作区级智能体 UUID                                                                                                             |
 | `inputKeys`      | `List<String>`          | 该节点作为输入消费的状态键                                                                                                              |
-| `repoIds`        | `List<String>`          | `messaging.createSpace` 节点检出的仓库（`<repoId>` 或 `<repoId>@<branch>`）。为空 = 不检出；`extras['allRepos']` = 工作区中的每一个仓库。在智能体步骤上会被忽略。 |
+| `repoIds` | `List<String>` | `messaging.createSpace` 节点检出的仓库。在智能体步骤上保存该字段会被拒绝 |
 | `outputKey`      | `String?`               | 该节点的输出写入的状态键                                                                                                                |
 | `label`          | `String?`               | 画布上显示的人类可读标签（默认为该步骤 ID）                                                                                             |
 | `outputSchema`   | `Map<String, dynamic>?` | 输出值必须满足的 JSON Schema（子集）                                                                                                    |
@@ -269,13 +364,20 @@ pull request 只来自运行的触发器载荷，从不来自步骤可能在运�
 | `timeoutMs`      | `int?`                  | 节点主体的墙钟超时，以毫秒计；为 null = 无超时                                                                                          |
 | `teamId`         | `String?`               | 要派发的团队（`team.dispatch` 节点）；与 `agentId` 互斥                                                                                 |
 | `dispatchMode`   | `String?`               | 团队执行模式：`allParallel` 或 `manager`                                                                                                |
-| `extras`         | `Map<String, dynamic>`  | 自由形式、按主体区分的配置（例如 `iterableKey`、`templateId`、条件树）                                                                  |
+| `extras` | `Map<String, dynamic>` | 自由形式、按主体区分的配置（例如 `iterableKey`、`pipelineId`、条件树） |
 
-派生访问器：`spaceId`（`extras['spaceId']`——要在其中工作的已有对话）、`createsConversation`（`extras['createConversation']`）、`conversationTitle`（`extras['conversationTitle']`）、`modeName`（`extras['mode']`——`chat` / `review` / `plan`，在打开空间的节点上读取）以及 `runWhen`（`extras['runWhen']`——未满足时跳过该节点）。
+每个主体都会遵循的 extras：
+
+| 键 | 描述 |
+| ---------------------- | ----------- |
+| `extras.runWhen` | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`。仅当该键的值位于 `in` 中时步骤才会运行（列表中的 `null` 与缺失的键匹配）；否则该步骤会被记录为已跳过，其中 `skippedOutput` 写入 `outputKey` 下，`skippedReason` 显示在运行上 |
+| `extras.failedOutput` | 配合 `continueOnFail` 使用时，步骤失败后留在 `outputKey` 下的文本，代替 `{failed: true, error: …}` |
+| `extras.idempotent` | 值为 `false` 时标记一个不得重复其副作用的步骤：如果服务器在其运行期间停止，运行会失败，而不是重新运行它 |
 
 ## 另请参阅
 
 - [流水线与自动化](/zh-CN/手册/概念/流水线/)
-- [创建流水线模板](/zh-CN/手册/操作指南/创建流水线/)
+- [创建流水线](/zh-CN/手册/操作指南/创建流水线/)
 - [设置流水线触发器](/zh-CN/手册/操作指南/流水线触发器/)
 - [手动运行流水线](/zh-CN/手册/操作指南/运行流水线/)
+- [领域事件](/zh-CN/手册/参考/领域事件/)：触发事件及其发送的变量

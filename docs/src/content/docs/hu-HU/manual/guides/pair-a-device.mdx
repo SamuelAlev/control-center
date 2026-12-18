@@ -2,38 +2,20 @@
 title: Eszköz párosítása
 description: Párosítsa a telefonját (vagy egy második böngészőt vagy asztali alkalmazást) a Control Center szerverével, hogy távolról is követhesse a flottát.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa
-sourceHash: cdddda465f2b2cad0ec418e0f03e067f518b2bc1
+sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
 ---
 
-Ez az útmutató megmutatja, hogyan párosíthat egy telefont a Control Centerrel,
-hogy bárhonnan elolvashassa az üzeneteket és a jegyeket, és válaszolhasson
-rájuk. Ugyanez a folyamat párosít egy második böngészőt vagy asztali
-alkalmazást is. A kapcsolat működését és biztonsági modelljét lásd a
-[Távoli vezérlés és mobil](/hu-HU/kezikonyv/fogalmak/tavoli-vezerles/) oldalon.
+Párosítson telefont, második böngészőt vagy másik asztali alkalmazást a szerveréhez. A kapcsolat működését és biztonsági modelljét lásd: [Távoli vezérlés és mobil](/hu-HU/kezikonyv/fogalmak/tavoli-vezerles/).
 
 ## Előfeltételek
 
-- Egy asztali vagy webes kliens, amely csatlakozik az Ön szerveréhez, valamint egy beállított munkaterület. A párosítási műveletekhez teljes kliens szükséges, így egy párosított telefon soha nem tud párosítani — vagy visszavonni — egy másik eszközt.
-- A szerver legyen elérhető arról az eszközről, amelyet párosít. Ugyanazon a hálózaton ez magától működik; távolabbról a közvetített relé viszi a forgalmat. Ha a panel QR-kód vagy hitelesítő adatok helyett a **Nem elérhető** választ adja, előbb tegyen elérhetővé egy útvonalat — az alagút bekapcsolása a **Beállítások → Szerver → Kapcsolat és állapot** oldalon (**Szerver megosztása**), vagy a szerver `--public-url` kapcsolója (lásd a [Headless szerver futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/) oldalt).
-- Telefon esetén nincs mit telepíteni. A QR-kód a **Remote** webalkalmazást nyitja meg (alapértelmezés szerint a [remote.usectrl.dev](https://remote.usectrl.dev/) címet).
-
-**Saját üzemeltetés.** A Remote és a relé-közvetítő nyílt forráskódú ebben a
-repóban: a telefonos alkalmazás (`apps/cc_remote`, egy Flutter webes PWA, amelyet
-telepíthet a Cloudflare Pagesre a `wrangler.jsonc` fájlján keresztül, a
-`docker/cc_remote` nginx image-re vagy bármely HTTPS-t használó statikus hosztra —
-a service workerek és az IndexedDB biztonságos kontextushoz kötöttek) és a relé
-(`apps/cc_signaling_server`, egyetlen állapotmentes Dart bináris, amely nem tárol
-alkalmazásadatot, és nem tudja visszafejteni a titkosított rekordokat vagy látni a
-párosítási titkot). Továbbra is látja az IP-címeket, az útvonal-azonosítókat, a
-méreteket és az időzítést, és el is dobhatja a forgalmat. A build- és futtatási
-lépéseket a README-jükben találja.
+- Egy asztali vagy webes kliens, amely csatlakozik az Ön szerveréhez, valamint egy beállított munkaterület. Egy párosított telefon nem tud eszközt párosítani vagy visszavonni.
+- A szervernek elérhetőnek kell lennie abból az eszközből, amelyet párosít. Ugyanazon a hálózaton ez magától működik; távolabbról a relé viszi a forgalmat. Ha a panel QR-kód vagy hitelesítő adatok helyett a **Nem elérhető** választ adja, előbb tegyen közzé egy útvonalat: a **Szerver megosztása** gombot a **Beállítások → Szerver → Kapcsolat és állapot** oldalon, vagy a szerver `--public-url` kapcsolóját (lásd: [Headless szerver futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/)).
+- Telefon esetén nincs mit telepíteni. A QR-kód a **Remote** webalkalmazást nyitja meg ([remote.usectrl.dev](https://remote.usectrl.dev/) alapértelmezés szerint, vagy saját példányát a `cc-remote` lemezképből).
 
 ## 1. lépés: A párosítási panel megnyitása
 
-Nyissa meg a **Beállítások → Ön → Az Ön eszközei** oldalt. Az **Az Ön
-eszközei** szakasz azokat a klienseket sorolja fel, amelyek ezen a szerveren az
-Ön fiókjához vannak párosítva. (A szerver tulajdonosa a szerver összes eszközét
-látja; mindenki más csak a sajátjait.)
+Nyissa meg a **Beállítások → Ön → Az Ön eszközei** menüpontot. Ez azokat a klienseket sorolja fel, amelyek az Ön fiókjához vannak párosítva ezen a szerveren.
 
 ## 2. lépés: Új kliens párosítása
 
@@ -42,69 +24,27 @@ címkét (például „A telefonom"), válassza ki a típust — **Webböngész�
 alkalmazás** vagy **Telefon** —, majd kattintson a **Párosítás** elemre.
 
 - **Telefon** esetén megjelenik egy QR-kód. Olvassa be a telefon kamerájával, vagy másolja ki a hivatkozást, és nyissa meg bármelyik böngészőben. Ez a Remote alkalmazást az Ön szerverére irányítja, és magával viszi a hitelesítő adatot.
-- **Böngésző** vagy **asztali alkalmazás** esetén inkább másolja be az új kliensbe a megjelenített hivatkozást (vagy az eszköz-ID-t és a párosítási kulcsot). Nyissa meg a hivatkozást böngészőben, vagy illessze be az asztali alkalmazásban a **Párosítási hivatkozás beillesztése** alatt. Asztali alkalmazásból párosítva a hivatkozás a szerver saját URL-jéből készül, ezért csak akkor jelenik meg, ha a szervernek van más eszközök által is elérhető URL-je.
+- A **böngésző** vagy **asztali alkalmazás** esetén inkább másolja be az új kliensbe a megjelenített hivatkozást (vagy az eszköz-azonosítót és a párosítási kulcsot). Nyissa meg a hivatkozást böngészőben, vagy illessze be az asztali alkalmazásban a **Párosítási hivatkozás beillesztése** mezőbe.
 
-A telefonos QR-kód és a `cc_server pair --client-url` paranccsal a parancssorban
-kiírt hivatkozás **különböző hasznos terhet hordoznak, és nem felcserélhetők**: a
-parancssori hivatkozás a webes kliens csatlakozási párbeszédablakát tölti ki, vagy
-az asztali alkalmazásba illeszthető be, míg ez a
-QR-kód a szerver teljes kapcsolatleíróját és identitás-ujjlenyomatát hozza a
-Remote PWA számára.
-
-A telefon oldalán a párosítási hivatkozás megnyitása nem párosít csendben. A
-Remote megmutatja a szerver által hirdetett nevet, és megerősítést kér, mielőtt
-bármit tárolna. Ellenőrizze a QR-kódban lévő ujjlenyomatot egy megbízható
-forrással szemben: egy nem ellenőrzött név vagy egy hamisított QR-kód
-megerősítése nem bizonyítja, hogy a szerver az Öné. A kliens rögzíti az aláírt
-identitást, és a későbbi kapcsolatoknál elutasítja a megváltozott ujjlenyomatot.
+A telefon a **Csatlakozik ehhez a szerverhez?** kérdést teszi fel, mielőtt bármit tárolna. Mielőtt megerősíti, ellenőrizze a szerver ujjlenyomatát egy megbízható forrással.
 
 :::caution[A beolvasott QR-kód azonnal hozzáférést ad]
-Nincs függőben lévő, majd jóváhagyandó lépés: a kiállított eszköz a
-létrehozása pillanatától aktív, és a csatlakozási kapu csak azt ellenőrzi, hogy a
-hitelesítő adat aktív és nem járt le. Kezelje a QR-kódot és a párosítási kulcsot
-jelszóként, és vonjon vissza mindent, amit nem szándékozott kiadni. A közvetlen és
-a relén átvezetett kliensmunkamenetek egyaránt végponttól végpontig terjedő
-titkosítást igényelnek; nincs nyílt szöveges RPC.
+Nincs függőben lévő, majd jóváhagyandó lépés: a kiállított eszköz a létrehozása pillanatától aktív. Kezelje a QR-kódot és a párosítási kulcsot jelszóként, és vonjon vissza mindent, amit nem szándékozott kiadni.
 :::
+
+A telefon innentől történő használatához lásd: [Control Center használata telefonon](/hu-HU/kezikonyv/gyakorlati-utmutatok/hasznalat-telefonon/).
 
 ## A párosított eszközök kezelése
 
-A **Beállítások → Ön → Az Ön eszközei** oldalon a következőket teheti:
+A **Beállítások → Ön → Az Ön eszközei** menüpontban az eszközt az **Átnevezés** gombbal nevezheti át, a már nem megbízható eszközt, például az elveszett telefont pedig a **Visszavonás** gombbal vonhatja vissza. A visszavonás másodperceken belül megszakítja az élő munkamenetet, és nem vonható vissza; az eszközt újra párosítva állíthatja vissza.
 
-- **Átnevezés** egy eszközön
-- **Visszavonás** egy olyan eszközön, amelyben már nem bízik meg. A visszavonás megsemmisíti a hitelesítő adatát, és másodperceken belül eldobja az élő munkamenetét, így újracsatlakozáskor zártan hibázik
-
-Egy elveszett vagy lecserélt telefon esetén a visszavonás a helyes lépés. Az
-eszköz szemszögéből nézve azonnali és visszafordíthatatlan.
-
-Az ebből a panelből kiállított hitelesítő adatok időhöz kötöttek: a kiállításuk
-után 30 nappal lejárnak, és a csatlakozási kapu ezt követően zártan elutasítja
-őket. A parancssorban a `cc_server pair` paranccsal kiállított hitelesítő adat ugyanúgy lejár;
-a `pair` parancsot újra futtatva új adatot kérhet, és ha a gépet, amelyhez szánta,
-kivonják a használatból, vonja vissza kézzel.
-
-## Munkaterület váltása a telefonról
-
-Egy párosított telefon az asztali alkalmazástól függetlenül válthat a
-munkaterületek között. A telefon minden hívással együtt elküldi a
-munkaterületet, és a szerver minden egyes hívásnál ellenőrzi az Ön tagságát és
-szerepkörét abban a munkaterületben — így a telefon csak olyan munkaterületeket
-ér el, amelyeknek tagja, és az ottani váltás soha nem változtatja meg azt, amit
-az asztali alkalmazás mutat.
-
-A telefonos munkamenet emellett egy kis, túlnyomórészt olvasó eszközöket
-tartalmazó engedélylistára korlátozódik: listázhatja és olvashatja a jegyeket,
-ügynököket, tereket, üzeneteket és hírfolyamcikkeket, frissíthet vagy
-hozzárendelhet egy jegyet, üzenetet küldhet egy térben, valamint olvasottként
-vagy mentettként jelölhet meg egy cikket. Minden, ami ezen a halmazon kívül esik,
-elutasításra kerül, mielőtt elérné a szerver diszpécserét.
+A hitelesítő adatok attól a pillanattól számított 30 nap után lejárnak, hogy kiadták őket, akár itt készültek, akár a `cc_server pair` paranccsal. Új eszköz kiállításához párosítson újra.
 
 ## Kapcsolódó útmutatók
 
+- [Control Center használata a telefonján](/hu-HU/kezikonyv/gyakorlati-utmutatok/hasznalat-telefonon/)
 - [Headless szerver futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/): hogy a szerver egyáltalán elérhető legyen
 - [Csatlakozás távoli szerverhez](/hu-HU/kezikonyv/gyakorlati-utmutatok/csatlakozas-tavoli-szerverhez/): irányítson rá egy teljes klienst
-- [Terek használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/): amit többnyire a telefonról fog csinálni
-- [Jegyek létrehozása és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese/): triázsolás útközben
 
 ## Kapcsolódó fogalmak
 

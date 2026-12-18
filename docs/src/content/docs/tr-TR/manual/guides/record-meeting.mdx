@@ -2,129 +2,77 @@
 title: Bir toplantıyı kaydetme ve özetleme
 description: Bir görüşmeyi kaydedin, transkriptini alın ve bunu notlara, eylem öğelerine ve kararlara dönüştürün.
 slug: tr-TR/kilavuz/nasil-yapilir/toplanti-kaydetme
-sourceHash: bda635b3cc4e0c247cf5e19c410f640353ffb57d
+sourceHash: 64936700fdfb6687995701015506f640f405e0ba
 ---
 
-Bu kılavuz bir toplantıyı nasıl kaydedeceğinizi ve YZ tarafından oluşturulmuş bir
-yazılı çıktıyı nasıl alacağınızı gösterir. Nasıl çalıştığını görmek için
-[Toplantılar ve transkripsiyon](/tr-TR/kilavuz/kavramlar/toplantilar/) sayfasına bakın.
+Nasıl çalıştığı için [Toplantılar ve transkripsiyon](/tr-TR/kilavuz/kavramlar/toplantilar/) sayfasına bakın.
 
 ## Başlamadan önce
 
-- **Konuşma modelini bekleyin, ardından sunucuyu yeniden başlatın.** Normal bir
-  açılış, seçili ASR modelini (çok dilli varsayılan Parakeet TDT 0.6B v3, yaklaşık
-  600 MB) arka planda zorla kurar. Sunucu modeli **açılışta bir kez** çözer;
-  dolayısıyla siz yeniden başlatana kadar ilk çalıştırmada hâlâ kayıt işlemi
-  yoktur. Diskte bir model yoksa kayıt, `Could not start
-  recording on the host: …` hatasıyla başarısız olur. Farklı bir derleme seçmek
-  için **Ayarlar → Sunucu → Ses ve toplantı modelleri** yoluna gidin — bu da
-  yeniden başlatma gerektirir.
+- **Konuşma modelini bekleyin, ardından sunucuyu yeniden başlatın.** Sunucu, seçili konuşma modelini ilk açılışta indirir ancak yalnızca başlangıçta devreye alır. Bu olmadan kayıt, `Could not start recording on the host: …` hatasıyla başarısız olur. Farklı bir model seçmek için **Ayarlar → Sunucu → Ses ve toplantı modelleri** yoluna gidin; bu da yeniden başlatma gerektirir.
 - İlk kayıtta işletim sisteminiz sorduğunda **mikrofon** iznini verin.
-- **macOS 14.4+** üzerinde sistem sesi Core Audio süreç tap’leriyle yakalanır —
-  kurulacak bir sürücü yoktur, ancak işletim sistemi _ses yakalama_ izni için
-  ikinci kez sorar. Bu, Ekran Kaydı değildir ve ekran kaydı göstergesini asla
-  yakmaz. İzni reddetmek, başlatmayı `System-audio capture permission denied.`
-  hatasıyla düşürür. macOS 14.4 altında sistem sesi yakalama yoktur.
-- **Linux**’ta `parecord` (pulseaudio-utils) ya da `pw-record` (pipewire) `PATH`
-  üzerinde olmalıdır — yakalama, bunlardan birini bir PipeWire/PulseAudio monitör
-  kaynağına karşı başlatır. İkisi de yoksa başlatma
-  `No system-audio capture tool found` hatasıyla başarısız olur.
+- **macOS 14.4+** üzerinde sistem sesi için sürücü gerekmez, ancak işletim sistemi ikinci kez bir _ses yakalama_ izni ister. Bu izni reddetmek başlatmayı `System-audio capture permission denied.` hatasıyla düşürür. macOS 14.4 öncesinde sistem sesi yakalama yoktur.
+- **Linux**’ta `parecord` (pulseaudio-utils) ya da `pw-record` (pipewire) `PATH` üzerinde olmalıdır. İkisi de yoksa başlatma `No system-audio capture tool found` hatasıyla başarısız olur.
 
 :::caution[Toplantı sesinizin gittiği yer]
-Yakalama, transkripsiyon, yankı iptali ve konuşmacı ayırma, bulut çağrısı
-yapılmadan cihaz üzerinde çalışır — ancak "cihaz", sunucuyu uzaktan
-çalıştırdığınızda farklı bir makine olan **cc_server ana makinesi** anlamına
-gelir. Son yazılı çıktı ise sıradan bir ajan çalıştırmasıdır: `meeting_summary`
-pipeline’ı tam transkripti ve kaba notlarınızı, o ajanın kullandığı model
-sağlayıcısına gönderir. Transkriptin makineden çıkmaması gerekiyorsa o ajanı
-yerel bir sağlayıcıya yönlendirin.
-
-Kayıt ekranı bunu siz kaydederken bildirir; böylece gönderilecek bir transkript
-ortaya çıkmadan önce karar önünüzde olur.
+Kayıt ve transkripsiyon sunucu makinesinde çalışır, ancak yazılı çıktı sıradan bir ajan çalıştırmasıdır: tam transkript ve notlarınız, özetleyen ajanın kullandığı model sağlayıcısına gider. Transkript makineden çıkmamalıysa o ajanı yerel bir sağlayıcıya yönlendirin.
 :::
 
 ## Kaydı başlatma
 
 1. Kenar çubuğunda **Toplantılar**’ı açın.
-2. **Toplantı kaydet**’e tıklayın. Canlı kayıt HUD’ı `/meetings/record` adresinde açılır.
+2. **Toplantı kaydet** düğmesine tıklayın.
 
-Kayıt hemen başlar ve mikrofonunuzla birlikte sistem çıkış sesini — diğer
-katılımcıları — yakalar. Mod istemi ve ses kaynağı seçici yoktur: yüz yüze tek
-mikrofon modu API’de vardır ama bugün bir arayüzü yoktur.
+Kayıt hemen başlar ve mikrofonunuzun yanında diğer katılımcıları taşıyan sistem sesini de yakalar.
 
-Tarayıcıda aynı akış çalışır, tek bir farkla: "sistem sesi", bir ses parçası
-içermesi gereken bir ekran paylaşımıdır. Bir tarayıcı sekmesini (ya da tüm
-ekranınızı) paylaşın ve seçicide "Sekme sesini paylaş" / "Sistem sesini paylaş"
-seçeneğini etkinleştirin. Safari, Firefox ve macOS’te tam ekran paylaşımı
-genellikle bir ses parçası sağlayamaz.
+Tarayıcıda sistem sesi, ses içeren bir ekran paylaşımı olmalıdır. Bir tarayıcı sekmesini (ya da tüm ekranınızı) paylaşın ve seçicide sekme veya sistem sesini açın. Safari, Firefox ve macOS’te tam ekran paylaşımı çoğu zaman bunu sağlayamaz.
 
-HUD bir seviye ölçer, geçen süreyi ve bir yanda canlı olarak oluşan bir
-transkripti gösterir.
+### Uygulamanın kaydı önermesine izin verin
+
+**Toplantıları otomatik algıla** açıkken (varsayılan; **Ayarlar → Siz → Ses** altında), masaüstü uygulamasının **Toplantılar** sayfası, bağlı takviminizdeki bir etkinlik şu anda sürüyorsa ya da Zoom veya Webex gibi bir konferans uygulaması çalışıyorsa **Toplantı algılandı** gösterir. Başlatmak için **Toplantı kaydet** ya da **Kapat** düğmesine tıklayın. Kayıt sırasında görüşme bitmiş gibi göründüğünde uygulama bir kez "This meeting looks over. Stop recording?" diye sorar.
 
 ## Toplantı sırasında
 
-- Notlar bölmesinde **kaba notlar alın**. Siz yazarken kaydedilir ve sonradan özet ajanına verilir; bu yüzden transkriptin kaçırabileceği her şeyi not edin.
-- **Etkin şablon** satırından **not şablonunu seçin**. Bu, toplantının özetini şekillendirir ve kayıtla birlikte saklanır; böylece sonraki bir yeniden çalıştırma burada seçtiğiniz şablonu yeniden üretir.
-- Duraklatma denetimiyle **duraklatın ve sürdürün**. Duraklatıldığında transkripsiyon durur ve zamanlayıcı donar.
-- Transkript konuşmacı etiketli olarak akar: sizin sözleriniz **Siz**, görüşmedeki herkes **Diğerleri** — konuşmacı ayırma, Diğerleri’ni yeniden adlandırabileceğiniz `Person 1`, `Person 2`, … biçiminde bölene kadar.
+- **Notlarınız** bölümüne **kaba notlar** alın. Bunlar sonradan özet ajanına verilir; bu yüzden transkriptin kaçırabileceği her şeyi not edin.
+- **Şablon** satırından **not şablonunu seçin**. Bu, toplantının özetini şekillendirir ve sonraki bir yeniden çalıştırma aynı şablonu kullanır.
+- **Duraklat** ve **Sürdür**. Duraklatılmışken ses yok sayılır.
+- **Ayır** seçeneği, küçük bir kayıt araç çubuğunu diğer pencerelerinizin üzerinde yüzdürür (masaüstü). Kayıt sürerken başka bir uygulamaya geçtiğinizde de kendiliğinden ayrılır. Kaydı bitirmek için durdur düğmesini basılı tutun.
+- Canlı transkript, sözlerinizi **Siz**, görüşmedeki herkesi **Diğerleri** olarak etiketler.
 
-:::note[Çok sessiz bir konuşmacı transkripte girmeyebilir]
-Transkripsiyon, hiçbir zaman bir sessizlik eşiğinin üzerine çıkmamış her ses
-penceresini hiç çözmeden atlar. Bu, sessiz bir kanalın halüsinasyon görmüş
-konuşma dışı token’lar için CPU harcamasını önler; ama aynı zamanda kısık ya da
-uzak bir konuşmacının hiç transkript üretememesi anlamına gelir. Seviye ölçeri
-sonunda değil, erkenden kontrol edin.
+:::note[Çok sessiz bir konuşmacının transkripti çıkmayabilir]
+Eşik değerini hiç aşmayan ses atlanır; bu yüzden soluk ya da uzaktaki bir konuşmacı hiç transkript üretmeyebilir. Başkaları konuşurken mikrofonunuz sessiz kalırsa ekran mikrofonunuzun kapalı olabileceği uyarısını verir.
 :::
 
 ## Durdurma ve özetleme
 
 1. **Durdur ve özetle**’ye tıklayın.
-2. Control Center sizi doğrudan, **İşleniyor** olarak işaretlenmiş toplantı ayrıntısı görünümüne götürür: konuşmacı ayırma uzak kanalı ayrı konuşmacılara böler ve `meeting_summary` pipeline’ı yazılı çıktıyı üretir.
-3. Bu pipeline bittiğinde toplantı **Tamamlandı** durumuna geçer. Bunu beklemeniz gerekmez — ayrıntı görünümü kendini günceller.
+2. Konuşmacılar ayrılırken ve özet yazılırken toplantı **İşleniyor** olarak işaretlenmiş halde açılır.
+3. Özet hazır olduğunda kendiliğinden **Tamamlandı** durumuna geçer.
 
 ## Yazılı çıktıyı inceleme
 
-Toplantı ayrıntısının (`/meetings/:meetingId`) dört sekmesi vardır:
+Toplantıda **Notlar**, **Transkript**, **Eylem öğeleri** ve **Kararlar** sekmeleri bulunur. Buradan şunları yapabilirsiniz:
 
-| Sekme             | İçeriği                                                                          |
-| ----------------- | -------------------------------------------------------------------------------- |
-| **Notlar**        | Kaba notlarınız + transkriptten oluşturulan YZ özeti ve zenginleştirilmiş notlar |
-| **Transkript**    | Zaman damgalarıyla birlikte konuşmacı etiketli tam transkript                    |
-| **Eylem öğeleri** | Çıkarılan yapılacaklar; her biri isteğe bağlı bir sorumluyla                     |
-| **Kararlar**      | Görüşme sırasında kaydedilen kararlar                                            |
+- **Konuşmacıları yeniden adlandırın**: `Person 1` gibi bir adı gerçek bir adla değiştirin; tek bir satır ya da tüm toplantı için. İstendiğinde ses profilini kaydedin; böylece konuşmacı sonraki toplantılarda otomatik olarak adlandırılır.
+- Oynatma çubuğundan kaydı **Oynat**.
+- Başlığı, notları, eylem öğelerini ve kararları **Düzenle**, eylem öğelerini tamamladıkça işaretleyin.
+- Bir eylem öğesinden **Bilet oluştur**: bu, başlığı eylem öğesi olan yeni bir bilet açar ve öğeyi satıra bağlar. Bileti biletin kendisinden bir ajana atayın (bkz. [İşi ajanlara devretme](/tr-TR/kilavuz/nasil-yapilir/biletleri-devretme/)).
+- Toplantıyı bir takvim etkinliğine eklemek için **Etkinliğe bağla**.
+- Yeni bir geçiş için, örneğin konuşmacıları yeniden adlandırdıktan sonra **Özeti yeniden çalıştır**.
+- **Dışa aktar** seçeneğiyle toplantıyı Markdown olarak bir dosyaya ya da panoya aktarın.
 
-Buradan şunları yapabilirsiniz:
+**Özeti yeniden çalıştır** ve işlenen bir toplantıyı durdurmak yalnızca masaüstünde kullanılabilir.
 
-- **Konuşmacıları yeniden adlandırın**: `Person 1` yerine gerçek bir ad yazın; bu, transkriptin tamamına uygulanır.
-- Tamamladıkça **eylem öğelerini işaretleyin**.
-- Bir eylem öğesinden **Bilet oluştur**: bu, başlığı eylem öğesi olan yeni ve atanmamış bir bilet açar ve öğeyi o bilete bağlar. Bileti, biletin kendisinden bir ajana atayın (bkz. [İşi ajanlara devretme](/tr-TR/kilavuz/nasil-yapilir/biletleri-devretme/)).
-- Yeni bir tur için **Özeti yeniden çalıştır** (örneğin konuşmacıları yeniden adlandırdıktan sonra). Toplantı kaydedilirken yakalanan şablonu yeniden kullanır. Etkin şablonu **Ayarlar → Çalışma alanı → Toplantılar** yolundan seçin.
-
-Notları, başlığı, eylem öğelerini ve kararları düzenlemek her yerde çalışır.
-**Özeti yeniden çalıştır** ve işlenen bir toplantıyı iptal etme **yalnızca
-masaüstünde** çalışır — tarayıcıda her iki düğme de hiçbir şey yapmaz.
+Masaüstü uygulamasında oynatma ve diğer tüm uygulama sesleri, **Ayarlar → Siz → Ses** bölümünde seçilen **Çıkış aygıtı**na gider.
 
 ## Doğrudan bir takvim etkinliğinden kaydetme
 
-[Bir takvim bağladıysanız](/tr-TR/kilavuz/nasil-yapilir/takvim-baglama/), elle
-başlatmayı atlayabilirsiniz. Bu **yalnızca masaüstünde** çalışır; web istemcisi
-bunu reddeder.
+[Bir takvim bağladıysanız](/tr-TR/kilavuz/nasil-yapilir/takvim-baglama/), elle başlatmayı atlayabilirsiniz. Bu yalnızca masaüstünde çalışır.
 
 1. Etkinliği **Takvim**’den açın.
 2. **Katıl ve kaydet**’e tıklayın. Katılım bağlantısı olmayan bir etkinlikte bunun yerine **Toplantı kaydet** görünür.
 
-Control Center toplantı bağlantısını tarayıcınızda açar ve kaydı başlatır.
-Kayıt, etkinliğin başlığıyla başlatılır ve etkinliğe geri bağlanır; böylece
-notlar ve takvim girdisi bağlantılı kalır.
-
-**Toplantı yakında başlıyor** uyarısı, hem uygulama içi afişte hem işletim sistemi bildiriminde aynı eylemleri sunar: **Toplantıya katıl** toplantıyı açar, **Katıl ve kaydet** ise toplantıyı açar ve kaydı başlatır.
-
-:::note[Bir toplantıyı silmek sesini silmez]
-Bir toplantıyı silmek satırlarını kaldırır, ancak
-`<dataDir>/meetings/<meetingId>/` altındaki kayıtlı WAV dosyaları diskte kalır —
-bir saklama ilkesi, boyut sınırı ya da temizleme taraması yoktur. Ses önemliyse o
-dizini kendiniz silin.
-:::
+Control Center, görüşme bağlantısını tarayıcınızda açar, kaydı başlatır ve etkinliğe bağlar. **Toplantı yakında başlıyor** bildirimi de aynı **Toplantıya katıl** ve **Katıl ve kaydet** eylemlerini sunar.
 
 ## İlgili kılavuzlar
 

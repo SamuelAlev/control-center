@@ -1,107 +1,51 @@
 ---
 title: Csevegés ügynökkel
-description: Hozzon létre egy teret ügynökkel, adjon neki munkát, terelje futás közben, és állítsa le.
+description: Adjon egy ügynöknek munkát egy térben, irányítsa futás közben, válaszoljon neki, és állítsa le.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel
-sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
+sourceHash: 231e36c7e8a0c7d988ea68ff3c3fd92155517631
 ---
 
-Ez az útmutató bemutatja, hogyan dolgozhat egy ügynökkel egy térben.
-
-## Tér létrehozása
-
-1. Nyissa meg az oldalsávban a **Terek** pontot
-2. Kattintson a Terek címsor melletti **+** gombra
-3. Írjon be egy **nevet** — ez kötelező. Az üres nevet elutasítja a rendszer;
-   a párbeszédablak nyitva marad
-4. Ha szeretne, adjon hozzá ügynököket a munkaterületről
-5. Ha a munkaterületen van bármilyen repó, megjelenik egy repóválasztó. Kezdetben
-   minden repó ki van jelölve; szűkítse arra a repókra, amelyekhez ez a tér
-   worktree-ket provisionáljon (egyetlen repó kijelölésének megszüntetése is ide
-   tartozik)
-6. Erősítse meg
-
-A Control Center megnyitja a teret, és a háttérben elkezd kijelölt repónként egy
-copy-on-write worktree-t provisionálni.
+Szükség van egy térre, amelyben legalább egy ügynök van. Egy ilyen tér létrehozásához lásd: [Terek használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/).
 
 ## Az első üzenet elküldése
 
 Írja be az üzenetét a beviteli mezőbe, és nyomja le az Entert. Az ügynök elindul,
 és streamelni kezdi a válaszát.
 
-Ha a tér még provisionálás alatt áll, az üzenete nem vész el, hanem várakozik —
-a beviteli mező megtartja, és automatikusan elküldi, amint a worktree-k
-elkészültek.
+Ha a tér még előkészítés alatt áll, az üzenete kártyaként jelenik meg a beviteli mező fölött, és a tér elkészülte után sorrendben elküldésre kerül, akkor is, ha közben másik képernyőre lépett. A sikertelen küldés a kártyán marad, az okával együtt.
 
-Ahogy az ügynök dolgozik, látja beérkezni a kört: érvelési szegmensek,
-eszközhívások (fájlolvasások, írások, shell-parancsok) és a válasz szövege —
-mindez egyetlen ügynökkör-üzeneten belül.
+Hosszú vázlatnál a kibontó gomb vagy a `Cmd/Ctrl+Shift+E` billentyűkombináció a beviteli mezőnek a panel nagy részét adja. Egy nagyon hosszú beillesztés szöveges mellékletté válik; ehelyett a `Cmd/Ctrl+Shift+V` soron belül illeszti be.
+
+A diktáláshoz nyomja meg a mikrofon gombot vagy a `Cmd/Ctrl+Shift+D` billentyűkombinációt, majd a leállításhoz ismét. Ha a **Nyomva tartva beszélhet** be van kapcsolva a **Beállítások → Ön → Hang** menüpontban, tartsa nyomva bármelyiket, és engedje el a leállításhoz. A diktáláshoz a szerver gépén hangmodell szükséges, amelyet a **Beállítások → Szerver → Hang- és megbeszélésmodellek** menüpontban kell beállítani.
 
 ## Futó ügynök terelése
 
-Amíg egy ügynök dolgozik, a sima beszélgetési szöveg **nem** állít sorba új kört.
-Várólistás irányítókártyává válik a beviteli mező feletti sávban, és a következő
-körhatáron bekerül a futó futtatásba. Nincs felugró értesítés — a visszajelzést
-maga a kártya adja.
+Amíg egy ügynök dolgozik, a sima beszélgetési szöveg **nem** állít sorba új kört. Sorban álló irányítókártyává válik a beviteli mező feletti sávban, és a következő körhatárnál bekerül a futó futtatásba.
 
-Egy másik személyért dolgozó futtatás irányításához írási hozzáférés kell a tér tárolóihoz; enélkül az üzenetet visszautasítják, és a beviteli mezőben marad. Egy csak olvasható futtatás, például egy cél átnézése, a futása alatt nem fogad üzenetet: a futás végén az üzenet közönséges üzenetként megy el, a cél átnézése után pedig a cél következő szakaszára vár.
+Egy másik személyért dolgozó futtatás irányításához írási hozzáférés kell a tér tárolóihoz; enélkül az üzenetet visszautasítják, és a beviteli mezőben marad.
 
-Három dolog változtat ezen a viselkedésen:
+Az alábbiak változtatnak ezen a viselkedésen:
 
 - Az **@említést** tartalmazó üzenet mindig üzenetként megy el, soha nem
   irányításként
 - A **slash-paranccsal** kezdődő üzenetet mindig az adott parancsként kezeli a
   rendszer
-- A **mellékletet** tartalmazó üzenet mindig üzenetként megy el — az irányítási
-  várólista csak szöveget fogad
-- Ha minden élő futtatás már befejeződött, a szöveg átcsúszik, és rendes
-  üzenetként megy el
 
-:::note[Az irányításhoz a beépített harness kell]
-Egyedül a beépített Control Center harness szúr be futás közben. A Claude Code
-adapteren a szöveg továbbra is irányítókártyaként kerül a várólistára; amikor a
-futtatás véget ér, a még várólistán lévő tartalom rendes üzenetté alakul.
-:::
+A sorban álló kártyán lévő **Irányítás** a kártyát a többi elé küldi a futtatásba. Ha egyik futó ügynök sem tudja átvenni, a gomb helyett a **Leállítás és küldés** felirat jelenik meg, csak a kártya írójának: ez leállítja a beszélgetés futtatásait, és a kártyát következő üzenetként küldi el.
 
 ## Blokkolt művelet jóváhagyása
 
-Amikor az ügynök olyan műveletbe ütközik, amelyet a korlátai kapuznak — egy
-destruktív parancsba vagy egy kiemelt jogosultságú eszközbe —, a szerver
-**blokkolja a futtatást**, és jóváhagyási kérést tesz közzé minden csatlakozott
-kliensnek. Ha éppen meg van nyitva az a beszélgetés, a kérés **a csevegésben**, a
-beviteli mező felett jelenik meg, ugyanolyan számozott opciós kártyaként, mint
-amilyet az `ask_user` használ (tiltás, jóváhagyás, és opcionálisan jóváhagyás
-nyolc órára). Nincs kihagyás: a blokkolt ügynök döntésre vár.
+Amikor egy ügynök olyan műveletbe ütközik, amelyet a korlátai kapuznak — egy destruktív parancs vagy egy kiemelt jogosultságú eszköz —, a szerver **blokkolja a futtatást**, és jóváhagyási kérést tesz közzé minden csatlakozott kliensnek. Ha az adott beszélgetés nyitva van, a kérés **a csevegésben** jelenik meg, a beviteli mező felett: elutasíthatja, jóváhagyhatja, vagy a **Jóváhagyás 8 órára** lehetőséggel elérheti, hogy ebben a térben nyolc órán át ne kérdezzék a hasonló műveleteket.
 
-Ha az alkalmazás más részén jár, a felületen egy mindig felül lévő panel
-továbbra is felsorolja, mi vár döntésre, így anélkül oldhatja fel az ügynök
-blokkolását, hogy a teret keresgélnie kellene. Az átfedő panel abban a
-pillanatban elrejti a kérést, amikor az adott tér beszélgetése megjelenik a
-képernyőn, így soha nem válaszol ugyanarra a kérésre kétszer.
-
-Egy Ön által indított futtatás egy óráig vár a jóváhagyásra; utána a jóváhagyás elutasítottnak számít. Ugyanez a kérés megjelenik a beérkezett üzenetek figyelmet igénylő sávjában és a telefonos kliensen is.
+Az Ön által indított futtatás egy óráig vár a jóváhagyásra; utána a jóváhagyás elutasítottnak számít.
 
 Egy szerver által indított futtatás (egy cél szakasza, egy ütemezés, egy másik ügynök válasza) ehelyett alapértelmezés szerint 72 óráig vár, amelyet a munkaterület-adminisztrátor állíthat be; utána a jóváhagyás elutasítottnak, a kérdés megválaszolatlannak számít. Lásd: [Ha senki nem válaszol](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/#ha-senki-nem-válaszol).
 
 ## Válasz egy ügynök kérdésére
 
-Az ügynöknek, ha beállítást, hiányzó követelményt vagy valódi elágazást kell
-tisztáznia, **muszáj** meghívnia az `ask_user` eszközt. Ha a kérdést
-csevegőüzenetként írja meg, az lezárja a kört, és újra kell kérnie. Az eszköz
-számozott kártyát jelenít meg a beszélgetésben — opciók, opcionális szabad
-szöveg vagy mindkettő —, és a futtatás a válaszára vár.
+Ha egy ügynöknek beállításra, hiányzó követelményre vagy döntésre van szüksége, a beszélgetésben számozott kártyával kérdez (opciók, opcionális szabad szöveg, vagy mindkettő), és a futtatás az Ön válaszára vár.
 
-Koppintson egyetlen opcióra az elküldéséhez (a végi szám fölévittel nyíllá
-változik). A több elem kijelölését és a beírt válaszokat a **Folytatás**
-(`⌘↵` / `Ctrl↵`) küldi el. A **Kihagyás** azt mondja az ügynöknek, hogy
-válasszon egy észszerű alapértelmezést, és ne kérdezzen újra.
-
-Ez külön mechanizmus a fenti jóváhagyási kártyától: a jóváhagyás a „megtehetem
-ezt?”, a kérdés pedig a „melyikre gondoltál?”. A kérdezés minden módban
-elérhető a beépített harnessen, a csak olvasható módokat is beleértve (nem
-módosít semmit), és szándékosan nincs jóváhagyási kérésbe csomagolva — egy
-párbeszédablak egy másik előtt zárt állapotban hibázna, ha nincs csatlakozva
-jóváhagyó. Egy olyan futtatás, amelynek nincs beszélgetése, ahová
-megjeleníthetné, egyszerűen nem kapja meg az eszközt.
+Több elem kijelölésénél és beírt válaszoknál a **Folytatás** gomb (`⌘↵` / `Ctrl↵`) küld. A **Kihagyás** azt mondja az ügynöknek, hogy válasszon egy észszerű alapértelmezést, és ne kérdezzen újra.
 
 ## Ügynök leállítása
 
@@ -109,86 +53,40 @@ Amíg futások vannak folyamatban, a beviteli mező küldés gombja **Leállít�
 gombbá válik. Ürítse ki a beviteli mezőt, és nyomja meg — ezzel leállítja a
 beszélgetésben futó összes ügynököt.
 
-A tér fejlécében nincs leállításvezérlő, és billentyűparancs sincs hozzá. Ha több
-élő futás közül csak egyet szeretne leállítani, nyissa meg az adott futtatás
-tevékenységfülét — a fejléce futtatásra vonatkozó szüneteltetés/folytatás és
-leállítás vezérlőt tartalmaz (a leállítás megerősítést kér).
-A **Megfigyelhetőség → Élő** nézet a munkaterület minden futó ügynökét felsorolja
-ugyanezzel a vezérlővel.
+Ha több futtatás él, és csak egyet szeretne leállítani, használja az adott futtatás tevékenység-lapján lévő leállítást, vagy a **Megfigyelhetőség → Élő** menüpontot, amely a munkaterület összes futó ügynökét felsorolja.
 
-A leállított futtatás leállítottként van megjelölve. Küldjön új üzenetet az
-újbóli elindításhoz.
+A leállítás az adott ügynöknek sorban álló tételeket is visszatartja: az Ön irányító kártyáit (a **Visszatartott üzenetek küldése** küldi el), valamint az ügynök függőben lévő ébresztéseit, amelyeket a térfejlécben lévő ébresztés-jelölő mutat (**1 visszatartva**), és az Általános panel **Ébreszti** szakaszában, ahol a **Mind folytatása** engedi el őket. Az a cél, amelyen az ügynök dolgozott, szünetel, amíg valaki folytatja.
 
-A leállítás a neki sorban álló dolgokat is visszatartja: az Ön irányító üzeneteit (a **Visszatartott üzenetek küldése** küldi el) és az ügynök függőben lévő ébresztőit (a **Folytatás** gomb a szerkesztő feletti sávban). Az a cél, amelyen az ügynök dolgozott, szünetel, amíg valaki folytatja.
+## Ügynök által közzétett tartalom olvasása
+
+Egy ügynök az eredményét artifactként is közzéteheti: szöveget, táblázatokat, grafikonokat, diagramokat, kódot vagy JSON-t. Kártyaként jelenik meg a beszélgetésben; a **Megnyitás lapon** gomb az egész panelt adja neki. A tér **Artifactok** panelje a beszélgetés minden artifactját felsorolja. Ott, vagy a lapján a **Revízió** alatt válasszon egy korábbi verziót, és a **Revízió visszaállítása** gombbal tegye újra aktuálissá.
+
+## Elküldött üzenet szerkesztése
+
+Szerkessze valamelyik saját üzenetét az egérrel rámutatva megjelenő műveletek között. Amikor elküldi a szerkesztett szöveget, válassza a **Visszaállítás oda** lehetőséget, hogy az üzenetet lecserélje, minden utána következőt elrejtse, és az ügynök fájlmódosításait visszagörgesse arra a körre (ezt vissza lehet vonni), vagy a **Küldés új üzenetként** lehetőséget, hogy a beszélgetés úgy maradjon, ahogy van. Ha egy másik irányt szeretne kipróbálni úgy, hogy a régit megtartja, inkább ágaztassa el; lásd: [Beszélgetés elágaztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/beszelgetes-elagaztatasa/).
 
 ## Slash-parancsok használata
 
-Írjon be egy `/` karaktert a beviteli mezőbe a parancslista megjelenítéséhez. A
-beszélgetés viselkedését megváltoztató parancsok:
+Írja be a `/` karaktert a beviteli mezőbe a parancslista megjelenítéséhez: `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/todo` és további parancsok, valamint a készségei a `/skill:` alatt. Az egyes parancsokról a [Slash-parancsok referencia](/hu-HU/kezikonyv/referencia/slash-parancsok/) oldalon olvashat.
 
-| Parancs        | Mit tesz                                                                                                                             |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/plan`        | Tervmódba váltja a beszélgetést. Az önmagában álló `/plan` csak élesíti a módot; a `/plan <request>` élesíti, és a többit az üzeneteként küldi el |
-| `/goal <text>` | Tartós célt indít, amelyen az ügynök addig dolgozik, amíg ellenőrzötten kész nem lesz ([Cél követése](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)) |
-| `/loop <text>` | Felébreszti az ügynököt a szöveggel időnként, időközönként vagy saját ütemében ([Ütemezések és ébresztők](/hu-HU/kezikonyv/gyakorlati-utmutatok/utemezesek-ebresztok/)) |
-| `/schedule <when> <text>` | Felébreszti az ügynököt később, egyszer vagy cron szerint |
-| `/refine`      | Átnézést kér a beszélgetés munkájára, amely fejlesztéseket javasolhat                                                                |
-| `/compact`     | Régebbi előzményeket horgonyzott összefoglalóba hajt össze, és a tömörített kontextuson folytatja                                    |
-| `/todo …`      | Megtekinti és szerkeszti a beszélgetés tartósított tennivalólistáját                                                                 |
+## Kérjen egy ügynököt, hogy változtassa meg a Control Centert
 
-A készségek ugyanabban a listában, a saját `skill:` névterük alatt jelennek meg,
-így soha nem ütköznek a fenti parancsokkal — egy `plan` vagy `compact` nevű
-készség elérhető marad:
+Egy ügynök létrehozhat, átnevezhet, megoszthat, archiválhat vagy törölhet tereket; létrehozhat, átnevezhet vagy archiválhat beszélgetéseket, és beállíthatja azok módját; leállíthat, szüneteltethet vagy folytathat más ügynökök futtatásait; írhat, engedélyezhet, indíthat vagy törölhet pipeline-okat; továbbá létrehozhat, szüneteltethet vagy törölhet ütemezéseket. Egyszerű szavakkal kérje, például így: „Hozzon létre egy privát teret a számlázási refaktoráláshoz az api-server tárolóval”.
 
-| Parancs                     | Mit futtat                                                         |
-| --------------------------- | ------------------------------------------------------------------ |
-| `/skill:<name>`             | Egy munkaterületre telepített vagy az ügynökhöz csatolt készség     |
-| `/skill:<repo>:<name>`      | A térben checkoutolt repók egyike által szállított készség          |
+- Az ügynök Ön nevében jár el: csak olyan műveleteket végezhet, amelyeket Ön is elvégezhetne az alkalmazásban.
+- Alapértelmezés szerint minden változás jóváhagyási kártyát jelenít meg, amelyre Ön vagy a munkaterület-adminisztrátora válaszol. Bármilyen törlés, valamint minden, ami felügyelet nélkül fut (pipeline mentése vagy engedélyezése, trigger élesítése, ütemezés létrehozása), minden alkalommal kérdez, és nem kínálja a **Jóváhagyás 8 órára** lehetőséget.
 
-A repókészségek a származási repójuk jelvényét viselik, mert egy név önmagában
-nem árulja el, melyik szolgáltatás konvencióit kódolja, és két repó is
-szállíthat egy-egy `testing` nevűt. A megtalálásukhoz nem kell begépelnie az
-előtagot: a csupasz készségnév beírása a névtérbe tartozó bejegyzésekre is
-illeszkedik.
-
-Az ügynök mindig csak annak a repónak a készségeit hordozza, amelyben éppen
-dolgozik — lásd a [Repóhoz kötött készségek](/hu-HU/kezikonyv/fogalmak/ugynokmodell/#repóhoz-kötött-készségek)
-szakaszt. A beviteli mező viszont nincs így leszűkítve: a megnevezésével
-bármelyik repó készségét meghívhatja.
-
-A `/compact` és a `/todo` parancsot a kliens fogja el, és soha nem
-perzisztálódnak üzenetként — egy `/compact` sor az átiratban egy körrel hátrébb
-tolná a következő tömörítés vágási pontját. A `/plan` a beszélgetés tárolt módját
-billenti át, nem szövegként utazik. Így a három közül egyik sem „az ügynöknek
-küldött üzenet”; ne számítson arra, hogy megjelennek az előzményekben.
-
-## Először kérjen tervet
-
-Egy összetett változtatás előtt váltsa a beszélgetést tervmódba a `/plan` paranccsal, a
-beviteli mező eszköztárán lévő módválasztóval vagy a Shift+Tab
-billentyűkombinációval. Az ügynök ezután csak olvasható módon kutat, és egy
-típusos tervet ad át, amelyet jóváhagy, mielőtt bármilyen munka elindulna. Lásd
-a [Tervmód használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/tervmod/) oldalt.
-
-## Ügynök elérése külön tér nélkül
-
-Nem kell ügynökönként külön tér. Bármelyik térben:
-
-```
-@alice can you look at the failing tests in src/auth_test.dart?
-```
-
-Az említett ügynök bekerül a térbe, és az adott tér kontextusával indul el. A
-névillesztésről lásd az [Ügynökök @-említése](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynokok-emlitese/)
-oldalt.
+Csak olyan futtatásban működik, amely egy személy nevében jár el, például amelyet Ön indított, vagy amelyet az Ön saját ütemezése ébresztett. Egy pipeline-lépés, amelyet senki nem indított kézzel, vagy olyan futtatás, amelyet másik ügynök ébresztett, nem változtat semmin. Eszközönként lásd: [Control Center eszközei](/hu-HU/kezikonyv/referencia/mcp-eszkozok/#control-center-eszközök); a jóváhagyási szabályokhoz lásd: [A Control Center-et magát érintő osztályok](/hu-HU/kezikonyv/fogalmak/korlatok/#a-control-center-magát-érintő-osztályok).
 
 ## Kapcsolódó útmutatók
 
 - [Terek használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/)
 - [Ügynökök @-említése](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynokok-emlitese/)
 - [Tervmód használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/tervmod/)
+- [Beszélgetés elágaztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/beszelgetes-elagaztatasa/)
 - [Slack-integráció beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/slack-integracio/) ugyanehhez Slackből
 
 ## Kapcsolódó fogalmak
 
 - [Módok](/hu-HU/kezikonyv/fogalmak/modok/)
+- [Beszélgetési előzmények](/hu-HU/kezikonyv/fogalmak/beszelgetesi-elozmenyek/)

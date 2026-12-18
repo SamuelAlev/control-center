@@ -2,119 +2,43 @@
 title: Hubungkan penyedia OpenID Connect
 description: Sambungkan issuer OIDC apa pun — Pocket ID, Keycloak, Auth0, Zitadel — ke proses masuk Control Center.
 slug: id-ID/panduan-pengguna/panduan-praktis/sso-oidc
-sourceHash: 7136bc6a64e5a53d8e542a25bdef7e90ec0ced00
+sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Gunakan panduan ini ketika penyedia identitas Anda berbicara **OpenID
-Connect**, bukan SAML. Setiap issuer bersertifikasi OIDC dapat dipakai —
-Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace, dan sejenisnya
-mengikuti langkah yang sama; yang berbeda hanyalah tempat penyedia Anda
-menampilkan nilai-nilainya.
+Penyedia OIDC mana pun yang tersertifikasi berfungsi: Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace, dan lainnya mengikuti langkah yang sama.
 
 ## Prasyarat
 
-- penyedia OIDC tempat Anda dapat membuat klien — catat **client id** dan
-  **URL issuer**-nya (basis tempat dokumen
-  `.well-known/openid-configuration` berada), plus **client secret**-nya
-  ketika klien tersebut berjenis rahasia (klien PKCE publik tidak punya
-  client secret),
-- server Control Center yang Anda kelola (sebagai **pemilik server**).
+- Penyedia OIDC tempat Anda dapat membuat klien. Catat **client id**-nya dan **URL issuer**-nya (basis tempat dokumen `.well-known/openid-configuration` berada), serta **client secret**-nya jika itu klien rahasia (confidential). Klien publik dengan PKCE tidak memerlukannya; beberapa penyedia menyebutnya "SPA" atau "native"
+- URL issuer harus **https** (`http` hanya untuk `localhost`,
+  `127.0.0.1` atau `::1`)
+- Anda adalah **pemilik server**
 
 ## Langkah-langkah
 
 1. Buka **Pengaturan → Server → Single sign-on** lalu beralih ke
    **OpenID Connect**.
-2. Isi **URL issuer**, **Client ID**, dan **Client secret (opsional)**
-   ketika penyedia menerbitkannya. Control Center menemukan endpoint dari
-   dokumen penemuan standar milik issuer — tanpa konfigurasi per penyedia.
-3. Di penyedia, daftarkan URI pengalihan
-   `https://<your-server>/oidc/callback` pada klien tersebut.
+2. Isi **URL issuer** dan **Client ID**, dan **Client secret (opsional)** jika penyedia telah menerbitkannya.
+3. Di penyedia, daftarkan pengalihan `https://<your-server>/oidc/callback` pada klien itu, dan izinkan cakupan `openid profile email`.
 4. Jika grup Anda berada di bawah claim selain `groups`, tetapkan nama
    **Claim grup**; petakan grup ke peran jika Anda mau (SSO tidak akan
    pernah dapat memberikan peran pemilik).
-5. Pilih kebijakan keanggotaan (tambahkan otomatis ke setiap ruang kerja,
-   atau wajibkan undangan per ruang kerja), aktifkan **Gunakan OpenID
-   Connect untuk masuk**, lalu tekan **Simpan koneksi**.
-6. Tekan **Uji koneksi** — server mengambil dokumen penemuan milik issuer
-   dan memastikan endpoint-nya, jadi toast hijau berarti semuanya selain
-   perjalanan bolak-balik browser sudah berfungsi. Untuk memeriksa
-   pendaftaran klien juga, gunakan
-   [pemeriksa di bawah](#periksa-konfigurasi-anda-dari-halaman-ini).
-7. Lakukan proses masuk: layar koneksi web menampilkan **Masuk dengan
-   OpenID Connect**, atau buka `https://<your-server>/oidc/login`
-   secara langsung.
+5. Jika orang sudah memiliki akun di server ini, konfirmasi alamat mereka terlebih dahulu: lihat [Cara login mencocokkan akun yang sudah ada](#bagaimana-login-mencocokkan-akun-yang-sudah-ada).
+6. Pilih kebijakan keanggotaan (**Tambahkan pengguna ke setiap ruang kerja pada login pertama**, atau wajibkan undangan per ruang kerja), aktifkan **Gunakan OpenID Connect untuk masuk** dan tekan **Simpan koneksi**.
+7. Tekan **Uji koneksi**. Ini memeriksa dokumen penemuan milik issuer, yaitu semua hal selain perjalanan bolak-balik browser. Untuk memeriksa pendaftaran klien juga, gunakan [pemeriksa di bawah](#periksa-konfigurasi-anda-dari-halaman-ini).
+8. Lakukan login: layar koneksi web menampilkan **Masuk dengan OpenID Connect**, atau buka `https://<your-server>/oidc/login` secara langsung.
+9. Opsional: untuk menjadikan SSO satu-satunya cara masuk, matikan **Izinkan pairing manual (kode undangan dan kunci pairing)** pada kartu **Pemadanan manual**. Server menolak selama tidak ada koneksi SSO yang aktif.
 
-Claim (email, nama, grup) dibaca dari endpoint token milik issuer melalui
-TLS oleh server Anda — browser tidak pernah memasoknya, sehingga tidak ada
-verifikasi tanda tangan JWT lokal yang terlibat. Klien harus diizinkan
-meminta scope `openid profile email`, yang persis itulah yang diminta
-Control Center.
-
-Karena kanal TLS itulah satu-satunya yang mengautentikasi claim, URL issuer
-harus **https** — issuer plaintext akan memungkinkan penyerang mana pun di
-jalur memalsukan identitas secara massal. `http` hanya diterima untuk
-issuer loopback (`localhost`, `127.0.0.1`, `::1`), untuk pengembangan
-lokal.
-
-:::note[Klien publik atau klien rahasia?]
-Bentuk default — sekaligus yang direkomendasikan — adalah **klien publik**
-yang memakai alur authorization code dengan **PKCE** (RFC 7636): verifier
-kode sekali pakai yang dipegang server menggantikan secret, dan pertukaran
-token terikat pada permintaan otorisasi yang memulainya. Tidak ada secret
-yang bisa bocor, dan authorization code yang dicuri tidak berguna tanpa
-verifier. Beberapa penyedia menyebut jenis klien ini "SPA" atau "native"
-saat Anda membuatnya.
-
-Jika penyedia Anda justru menerbitkan klien **rahasia**, tandai klien itu
-sebagai publik di penyedia (PKCE tetap aktif apa pun pilihannya), atau
-tempelkan client secret ke bidang **Client secret (opsional)** pada
-koneksi. Secret disimpan di berkas rahasia server dengan izin 0600 (tidak
-pernah di database), dikirim ke endpoint token sebagai `client_secret_post`
-dan tidak pernah dikembalikan melalui RPC; membiarkan bidang itu kosong
-saat menyimpan akan mempertahankan secret yang tersimpan. Ketika login
-gagal pada pertukaran token, log server menyebutkan error dari penyedia itu
-sendiri (`invalid_client` hampir selalu berarti secret-nya hilang atau
-salah).
-:::
-
-:::note[Keterjangkauan]
-Login itu sendiri dimediasi browser: issuer hanya mengalihkan browser
-pengguna kembali ke `/oidc/callback` dan server Anda melakukan panggilan
-HTTPS keluar ke endpoint token — tidak diperlukan koneksi masuk dari
-issuer, sehingga server di belakang NAT tetap berfungsi asalkan browser
-pengguna dapat menjangkaunya (LAN, VPN, Tailscale, atau terowongan).
-**Penyediaan SCIM adalah pengecualiannya**: IdP memanggil server Anda
-secara langsung, yang memerlukan terowongan atau URL publik — lihat
-[Provision pengguna dengan SCIM](/id-ID/panduan-pengguna/panduan-praktis/sso-scim).
-:::
+Browser pengguna harus dapat menjangkau server; penerbit tidak pernah memanggilnya.
+[Penyediaan SCIM](/id-ID/panduan-pengguna/panduan-praktis/sso-scim/) adalah pengecualiannya.
 
 ## Bagaimana login mencocokkan akun yang sudah ada
 
-Sebuah login melalui penyedia identitas menemukan akunnya dengan urutan berikut:
+Login menemukan akun yang sudah ada berdasarkan identitas SSO yang disematkan, atau berdasarkan alamat email yang dijamin oleh penyedia (`email_verified: true`) dan oleh akun itu sendiri. Alamat yang diketik seseorang di profil atau di undangannya sendiri tidak cocok dengan apa pun, jadi konfirmasi dulu: buka **Pengaturan → Server → Orang** dan gunakan **Konfirmasi email** pada setiap baris yang bertanda **Email belum dikonfirmasi**. Jika tidak, setiap orang tersebut mendapat akun kedua pada login SSO pertama mereka, atau ditolak saat **Sediakan pengguna yang belum dikenal pada login pertama** dimatikan. Aturan lengkapnya ada di [referensi SSO](/id-ID/panduan-pengguna/referensi/sso/#pencocokan-akun).
 
-1. **Identitas yang disematkan.** Login SSO pertama menyematkan subjek penyedia (issuer plus `sub`) ke akun. Setiap login berikutnya dengan subjek itu adalah akun tersebut.
-2. **Email yang terverifikasi, di kedua sisi.** Jika tidak, login mencocokkan akun lewat email hanya bila penyedia mengirim `email_verified: true` dan alamat akun juga terverifikasi. Sebuah alamat terverifikasi bila SSO atau SCIM yang mengaturnya, atau bila pemilik server mengonfirmasinya. Alamat pemilik sendiri juga berlaku.
-
-Email disimpan dan ditampilkan dengan huruf kecil, dan pencocokan mengabaikan huruf besar-kecil. Alamat terverifikasi hanya mengidentifikasi sebuah akun bila tepat satu akun memilikinya; jika dua akun memiliki alamat terverifikasi yang sama, alamat itu tidak cocok dengan keduanya.
-
-Alamat yang diketik seseorang di profilnya sendiri, atau yang diketik pada undangan, tidak terverifikasi dan tidak cocok dengan apa pun. Mengubah alamat menghapus status terverifikasinya sampai seseorang menjaminnya lagi. Login tidak pernah cocok berdasarkan nama pengguna.
-
-Bila tidak ada yang cocok, login membuat akun baru jika **Sediakan pengguna yang belum dikenal pada login pertama** aktif, dan ditolak jika nonaktif.
-
-### Sebelum Anda mengaktifkan SSO untuk orang yang sudah memiliki akun
-
-Konfirmasikan alamat mereka terlebih dahulu. Buka **Pengaturan → Server → Orang**, tempat setiap akun menampilkan **Email belum dikonfirmasi** sampai seseorang menjaminnya, lalu gunakan **Konfirmasi email** pada baris masing-masing orang. Hanya pemilik server yang melihat daftar ini. Tanpa langkah ini, masing-masing orang tersebut akan mendapat akun kedua pada login SSO pertama mereka, atau ditolak saat penyediaan pengguna yang belum dikenal dimatikan.
-
-Seseorang melihat "Hanya Anda yang memasukkan alamat ini. Single sign-on tidak akan mencocokkannya sampai pemilik server mengonfirmasinya." di bawah bidang email pada profilnya sendiri selama alamatnya belum dikonfirmasi.
-
-### Penyedia yang tidak mengirim `email_verified`
-
-Beberapa penyedia tidak menyertakan klaim ini. Microsoft Entra ID tidak menyertakannya secara default. Klaim yang hilang bukanlah ya, sehingga dengan penyedia seperti itu sebuah login hanya cocok lewat identitas yang disematkan, dan login pertama seseorang tidak pernah dapat menemukan akun yang sudah ada melalui email. Penyediaan akun dengan SCIM tidak membantu login OIDC pertama itu. Jalan yang praktis adalah:
-
-- biarkan **Sediakan pengguna yang belum dikenal pada login pertama** aktif dan biarkan login pertama membuat akun, atau
-- atur penyedia agar mengirim `email_verified`, lalu konfirmasikan alamat yang cocok seperti di atas.
+Beberapa penyedia tidak mengirim `email_verified`; Microsoft Entra ID tidak mengirimnya secara bawaan. Dengan penyedia seperti itu, login pertama tidak pernah dapat menemukan akun yang sudah ada berdasarkan email. Pilih salah satu: biarkan login pertama membuat akunnya, atau konfigurasi penyedia agar mengirim `email_verified` lalu konfirmasi alamatnya.
 
 ## Periksa konfigurasi Anda dari halaman ini
 
@@ -131,12 +55,24 @@ client secret.
 
 ## Pemecahan masalah
 
+### Login gagal pada pertukaran token
+
+Log server menyebutkan galat dari penyedia. `invalid_client` hampir selalu berarti klien bersifat rahasia dan secret-nya hilang atau salah: tempel ke **Client secret (opsional)**, atau jadikan klien publik di penyedia. Membiarkan kolom kosong saat menyimpan mempertahankan secret yang tersimpan.
+
 ### Seseorang mendapat akun kedua setelah SSO diaktifkan
 
-Akun yang sudah ada belum terverifikasi alamatnya saat orang tersebut pertama kali masuk dengan SSO, sehingga login tidak mencocokkannya dan membuat akun baru. Itu terjadi bila alamat diketik di profilnya atau pada undangan dan pemilik server belum mengonfirmasinya, atau bila penyedia tidak mengirim `email_verified: true`. Akun baru yang alamatnya dijamin oleh penyedia akan mengambil alamat itu, dan akun lama yang hanya memiliki alamat ketikan akan kehilangannya.
-
-Untuk menghindarinya bagi orang berikutnya, konfirmasikan alamat di **Pengaturan → Server → Orang** sebelum mereka masuk. Untuk orang yang sudah memiliki dua akun, akun yang baru disematkan ke identitas SSO mereka, sehingga akun itulah yang akan dipakai login mereka mulai sekarang.
+Alamat akun mereka yang sudah ada belum dikonfirmasi, atau penyedia tidak mengirim `email_verified: true`. Akun baru itu disematkan ke identitas SSO mereka, sehingga itulah akun yang digunakan login mereka mulai sekarang. Konfirmasi alamat sebelum orang berikutnya masuk.
 
 ### "Akun ini sudah ditautkan ke identitas SSO yang berbeda"
 
-Login mencocokkan sebuah akun berdasarkan email terverifikasinya, tetapi akun itu sudah disematkan ke subjek atau issuer lain: pengguna berbeda di penyedia, orang yang sama di bawah penyedia baru, atau akun yang dibuat SCIM di bawah pengenalnya sendiri. Akun yang disematkan menolak setiap identitas lain, sehingga alamat yang dipakai ulang di penyedia tidak dapat mengambil alih akun itu. Masuklah dengan identitas tempat akun tersebut pertama kali ditautkan.
+Login mencocokkan sebuah akun berdasarkan email terverifikasinya, tetapi akun itu sudah disematkan ke subjek atau issuer lain: pengguna berbeda di penyedia, orang yang sama di bawah penyedia baru, atau akun yang dibuat SCIM dengan pengenalnya sendiri. Masuklah dengan identitas tempat akun tersebut pertama kali ditautkan.
+
+## Panduan terkait
+
+- [Masukkan tim Anda dengan SSO](/id-ID/panduan-pengguna/tutorial/sso/)
+- [Provision pengguna dengan SCIM](/id-ID/panduan-pengguna/panduan-praktis/sso-scim/)
+
+## Konsep terkait
+
+- [Single sign-on](/id-ID/panduan-pengguna/konsep/masuk-tunggal/)
+- [Referensi konfigurasi SSO](/id-ID/panduan-pengguna/referensi/sso/)

@@ -114,6 +114,9 @@ PrInlineCommentsController _createController() {
     ],
   );
   addTearDown(container.dispose);
+  // Listened to as the pull request's page does: with nothing unsent, the
+  // controller lives only as long as something follows it.
+  container.listen(prInlineCommentsControllerProvider(_prRef), (_, _) {});
   return container.read(prInlineCommentsControllerProvider(_prRef).notifier);
 }
 

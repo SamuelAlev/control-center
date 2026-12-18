@@ -74,6 +74,7 @@ McpToolRegistry buildServerMcpRegistry({
   // Which review spaces an agent run may not read (its requester's PR
   // visibility); `list_spaces` and `get_messages` withhold them.
   required HiddenSpacesForCaller hiddenSpacesForCaller,
+  MayPostInSpace? mayPostInSpace,
   // The in-process waiter behind `ask_user`. Claude and Pi only see MCP
   // tools, so without this registration a prompt that says "call ask_user"
   // is a tool the catalogue does not contain — the run says so and guesses.
@@ -187,7 +188,7 @@ McpToolRegistry buildServerMcpRegistry({
 
   // ── Teams + pipeline triggers (PRD 10) ──
   final teamActivityRepository = TeamActivityRepositoryImpl(workspaceDbs);
-  final pipelineTemplateRepository = PipelineTemplateRepositoryImpl(
+  final pipelineRepository = PipelineRepositoryImpl(
     workspaceDbs,
     validator: PipelineValidator(schemaValidator: schemaValidator),
   );
@@ -224,7 +225,7 @@ McpToolRegistry buildServerMcpRegistry({
     ),
     PreviewTriggerTool(
       triggerRepository: pipelineTriggerRepository,
-      templateRepository: pipelineTemplateRepository,
+      pipelineRepository: pipelineRepository,
     ),
     // Ticket WRITE tools (create/update/assign/comment/close/link/…) are typed
     // MCP tools registered post-construction in `cc_server_runtime` — they need
@@ -239,7 +240,11 @@ McpToolRegistry buildServerMcpRegistry({
       repository: messagingRepository,
       hiddenSpaces: hiddenSpacesForCaller,
     ),
-    SendSpaceMessageTool(repository: messagingRepository),
+    SendSpaceMessageTool(
+      repository: messagingRepository,
+      hiddenSpaces: hiddenSpacesForCaller,
+      mayPost: mayPostInSpace,
+    ),
     // Same name as the harness built-in. External clients address it as
     // `mcp__control-center__ask_user`; the harness registry registers its own
     // copy first, so this one does not double up on that surface.

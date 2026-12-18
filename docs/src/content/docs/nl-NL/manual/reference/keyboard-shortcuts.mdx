@@ -2,28 +2,24 @@
 title: Sneltoetsen
 description: Het volledige register van toetscombinaties, per scope, met de voorwaarden waaronder elke sneltoets afgaat.
 slug: nl-NL/handleiding/referentie/sneltoetsen
-sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
+sourceHash: 5a45035405e3d06f77de1bc53678888bc5d8d2e6
 ---
 
-Sneltoetsen komen uit één `const`-register, `KeybindingRegistry` in `lib/core/constants/keybindings.dart`. Het bevat **50 bindings**. Het dialoogvenster **Sneltoetsen** (druk op `?`, of open het via het Help-menu) toont de globale sneltoetsen en die van het huidige scherm. Het is een **alleen-lezen naslagwerk**: er is geen UI om sneltoetsen opnieuw toe te wijzen, en er is geen bestand met gebruikerssneltoetsen.
+Het dialoogvenster **Sneltoetsen** (druk op `?`, of open het via het helpmenu) toont de globale sneltoetsen en die voor het huidige scherm. Sneltoetsen kunnen niet opnieuw worden toegewezen.
 
-Hieronder is `Cmd` de primaire commandotoets — ⌘ op macOS, Ctrl op Windows en Linux. Een binding gaat alleen af wanneer het bijbehorende commando een geregistreerde handler heeft op het huidige scherm en de `when`-clausule ervan waar is; `!textInputFocus` betekent dat de toets in plaats daarvan wordt doorgegeven aan een tekstveld met focus.
+`Cmd` hieronder is de primaire commandotoets: ⌘ op macOS, Ctrl op Windows en Linux. "Niet typen in een veld" betekent dat de toets in plaats daarvan naar een gefocust tekstveld gaat. Waar een scherm en de globale tabel dezelfde toetsen binden, wint de binding van het scherm.
 
-Er is geen navigatiesneltoets met cijfertoetsen. Postvak in, tickets, pull requests en de rest bereik je via de zijbalk of ⌘K. Observability heeft ook geen sneltoets.
+## Globaal
 
-## Globaal (19)
+Werkt overal in de app.
 
-Scope `global`, dus ze zijn overal in de shell actief.
-
-### Systeem
-
-| Sneltoets                                   | Actie                                                         | Voorwaarde                                                                                   |
-| ------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Sneltoets              | Actie                  | Voorwaarde            |
+| ------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
 | `Cmd/Ctrl + K`                              | Commandopalet                                                 | —                                                                                            |
 | `Shift + /` (`?`)                           | Sneltoetsenoverzicht                                          | Niet terwijl je in een veld typt                                                               |
 | `Cmd/Ctrl + Z`                              | Ongedaan maken                                                | Niet terwijl je in een veld typt (een veld met focus houdt zijn eigen ongedaanmaken bij)          |
 | `Cmd/Ctrl + Shift + Z`                      | Opnieuw                                                       | Niet terwijl je in een veld typt                                                               |
-| `Cmd/Ctrl + Shift + T`                      | Thema wisselen                                                | —                                                                                            |
+| `Cmd/Ctrl + Shift + T` | Thema wisselen | Niet in een ruimte of op een pull request, waar hij een gesloten tabblad opnieuw opent |
 | `Cmd/Ctrl + ,`                              | Instellingen openen (komt uit op `/settings/you/profile`)  | —                                                                                            |
 | `Cmd/Ctrl + Shift + Alt + F`                | Focusmodus wisselen                                           | —                                                                                            |
 | `Cmd/Ctrl + Shift + W`                      | Werkruimte-wisselaar wisselen                                 | —                                                                                            |
@@ -31,82 +27,81 @@ Scope `global`, dus ze zijn overal in de shell actief.
 | `Cmd/Ctrl + [`                              | Vorige werkruimte                                             | —                                                                                            |
 | `Cmd/Ctrl + Alt + 1` … `Cmd/Ctrl + Alt + 9` | Naar werkruimte 1–9 wisselen                                  | —                                                                                            |
 
-## Pull request-lijst (3)
+## Postvak in
 
-Scope `/pull-requests`. Ze vereisen allemaal `route == '/pull-requests'` en dat er geen tekstveld focus heeft, dus ze gaan niet af terwijl de PR-detailroute over de lijst heen openstaat.
+| Sneltoets       | Actie                                                |
+| -------- | ---------------- |
+| `F`       | Filtermenu openen |
 
-| Sneltoets | Actie            |
-| --------- | ---------------- |
-| `R`       | Vernieuwen       |
+Niet typen in een veld.
+
+## Lijst met pull requests
+
+Alle vereisen dat de lijst zelf in beeld is (en niet een pull request die erbovenop is geopend) en geen gefocust tekstveld.
+
+| Sneltoets       | Actie                                                |
+| -------- | ---------------- |
+| `R`            | Vernieuwen     |
 | `Enter`   | PR openen        |
 | `F`       | Filtermenu openen |
 
-`Enter` (`pr.list-open`) staat in het register en verschijnt in het dialoogvenster **Sneltoetsen**, maar **het lijstscherm registreert er geen handler voor**, dus op dit moment gaat hij niet af. `F` opent het filtermenu (`pr.list-open-filter`), niet zoeken.
+`Enter` opent de gefocuste rij.
 
-## Pull request-detail (2)
+## Detail van pull request
 
-Scope `/pull-requests/`. Vernieuwen vereist dat er geen tekstveld focus heeft. Tabblad sluiten heeft geen bescherming tegen tekstinvoer (een toetscombinatie met ⌘ is nooit platte tekst) en een routeregex, zodat hij niet afgaat in de lijst.
-
-| Sneltoets      | Actie           | Voorwaarde                          |
-| -------------- | --------------- | ----------------------------------- |
+| Sneltoets              | Actie                  | Voorwaarde            |
+| ---------------------- | ----------------- | --------------------- |
 | `R`            | Vernieuwen      | Niet terwijl je in een veld typt      |
-| `Cmd/Ctrl + W` | Tabblad sluiten | Op een `/pull-requests/<…>`-locatie |
+| `Cmd/Ctrl + W` | Tabblad sluiten | — |
+| `Cmd/Ctrl + Shift + T` | Gesloten tabblad opnieuw openen | — |
+| `Cmd/Ctrl + P` | Ga naar bestand | — |
 
-Tabbladen wisselen (`1`/`2`/`3`), een bestand als bekeken markeren of samenvouwen (`V`/`C`), de bestandenlijst (`T`) en zoeken in de diff (`Cmd/Ctrl + F`) vallen onder de eigen handler van de diff-viewer — zie [Sneltoetsen van de diff-viewer buiten het register](#sneltoetsen-van-de-diff-viewer-buiten-het-register).
+De diff heeft eigen toetsen: zie [Diffviewer](#diffviewer).
 
-## Postvak in (1)
+## GitHub-gebruikers- en teamprofielen
 
-| Sneltoets | Actie            |
-| --------- | ---------------- |
-| `F`       | Filtermenu openen |
+Op `/users/<login>` en `/teams/<organization>/<slug>`, niet typen in een veld.
 
-Vereist `route == '/inbox'` en dat er geen tekstveld focus heeft.
-
-## Profielen van GitHub-gebruikers en -teams (3)
-
-Scope `/users/`. De `when`-clausule is een regex op `/users/<login>` **of** `/teams/<organization>/<slug>`, plus dat er geen tekstveld focus heeft.
-
-| Sneltoets      | Actie          |
-| -------------- | -------------- |
+| Sneltoets       | Actie                                                |
+| -------------- | ------------ |
 | `R`            | Vernieuwen     |
 | `/`            | Zoeken focussen |
 | `Cmd/Ctrl + F` | Zoeken focussen |
 
-## Ruimtes (9)
+## Ruimtes
 
-Scope `/spaces`. De `when`-clausules gebruiken een regex, zodat ze zowel in de ruimtelijst (`/spaces`) als in een geselecteerde ruimte (`/spaces/<id>`) afgaan.
+In de lijst met ruimtes en in een ruimte.
 
 | Sneltoets              | Actie                  | Voorwaarde            |
 | ---------------------- | ---------------------- | --------------------- |
-| `Enter`                | Bericht versturen      | —                     |
-| `Cmd/Ctrl + N`         | Nieuwe ruimte          | Op een `/spaces`-route |
+| `Enter` | Bericht versturen | In de composer |
+| `Cmd/Ctrl + N` | Nieuwe ruimte | — |
 | `J`                    | Volgende ruimte        | Niet terwijl je in een veld typt |
 | `K`                    | Vorige ruimte          | Niet terwijl je in een veld typt |
 | `Cmd/Ctrl + Shift + D` | Druk om te spreken (dicteren) | —              |
-| `Cmd/Ctrl + T`         | Editortabblad openen   | Op een `/spaces`-route |
-| `Cmd/Ctrl + W`         | Editortabblad sluiten  | Op een `/spaces`-route |
-| `Cmd/Ctrl + B`         | Editor-zijbalk wisselen | Op een `/spaces`-route |
-| `Cmd/Ctrl + P`         | Ga naar bestand         | Op een `/spaces`-route |
+| `Cmd/Ctrl + T` | Editor openen | — |
+| `Cmd/Ctrl + W` | Editortabblad sluiten | — |
+| `Cmd/Ctrl + Shift + T` | Gesloten tabblad opnieuw openen | — |
+| `Cmd/Ctrl + B` | Editorzijbalk wisselen | — |
+| `Cmd/Ctrl + P` | Ga naar bestand | — |
 
-Ga naar bestand opent een kiezer over de bestanden van het gesprek. Zonder invoer toont die de bestanden die je het laatst hebt geopend; typen doorzoekt alle bestanden in de worktrees van het gesprek. `Enter` opent het geselecteerde bestand in een nieuw tabblad, `Cmd/Ctrl + Enter` of de splitsknop op de rij opent het in een deelvenster aan de rechterkant, en het `×` op een recente rij haalt het uit de lijst.
+**Gesloten tabblad opnieuw openen** brengt het laatst gesloten tabblad terug in zijn oude paneel en positie, tot 20 terug. **Ga naar bestand** toont de bestanden die je recent hebt geopend en doorzoekt de bestanden van de worktree terwijl je typt; `Enter` opent de keuze in een nieuw tabblad, `Cmd/Ctrl + Enter` in een paneel rechts ervan.
 
-Verzenden met Enter valt onder het tekstveld van de composer; druk-om-te-spreken valt onder de microfoonknop van de composer (met een eigen handler voor een hardwaretoetsenbord). Beide staan in het register vermeld zodat het dialoogvenster **Sneltoetsen** ze kan tonen.
+## Werkruimtekiezer
 
-## Werkruimtekiezer (2)
+Op `/workspaces`.
 
-Scope `/workspaces`, alleen actief in de kiezer zelf.
-
-| Sneltoets      | Actie                       |
-| -------------- | --------------------------- |
+| Sneltoets       | Actie                                                |
+| -------------- | ----------------------- |
 | `Cmd/Ctrl + N` | Nieuwe werkruimte           |
 | `Enter`        | Geselecteerde werkruimte openen |
 
 `Enter` vereist dat er geen tekstveld focus heeft.
 
-## Instellingen (6)
+## Instellingen
 
 | Sneltoets      | Actie                    | Scherm                              |
-| -------------- | ------------------------ | ----------------------------------- |
+| -------------- | ---------------------- | ----------------------------------- |
 | `J`            | Volgende instellingenpagina | Elke `/settings`-route, niet terwijl je typt |
 | `K`            | Vorige instellingenpagina | Elke `/settings`-route, niet terwijl je typt |
 | `/`            | Instellingen doorzoeken | Elke `/settings`-route, niet terwijl je typt |
@@ -114,21 +109,21 @@ Scope `/workspaces`, alleen actief in de kiezer zelf.
 | `Cmd/Ctrl + N` | Repository toevoegen     | Instellingen → Werkruimte → Repository's |
 | `R`            | Opnieuw scannen naar adapters | Instellingen → Server → Modelaanbieders |
 
-## Nieuwsfeed (5)
+## Nieuwsfeed
 
-Scope `/newsfeed`. Ze vereisen allemaal `route == '/newsfeed'` en dat er geen tekstveld focus heeft.
+In de lijst met artikelen, niet typen in een veld.
 
-| Sneltoets | Actie               |
-| --------- | ------------------- |
+| Sneltoets       | Actie                                                |
+| -------- | ---------------- |
 | `J`       | Volgend artikel     |
 | `K`       | Vorig artikel       |
 | `Enter`   | Artikel openen      |
 | `S`       | Bladwijzer aan- of uitzetten |
 | `R`       | Feeds vernieuwen    |
 
-## Sneltoetsen van de diff-viewer buiten het register
+## Diffviewer
 
-De PR-diff-viewer handelt deze zelf af (`PrDiffKeyboardHandler`). Zoeken/bekeken/samenvouwen worden alleen genoemd in de commentaren van het register: er is geen dispatcher-handler geregistreerd, dus de dispatcher laat ze aan de diff-weergave. Ze verschijnen niet als eigen rijen in het dialoogvenster **Sneltoetsen**.
+De diff van de pull request regelt deze zelf. Ze verschijnen niet in het dialoogvenster **Sneltoetsen**.
 
 | Sneltoets       | Actie                                                |
 | --------------- | ---------------------------------------------------- |
@@ -144,9 +139,20 @@ De PR-diff-viewer handelt deze zelf af (`PrDiffKeyboardHandler`). Zoeken/bekeken
 
 ## Door de browser gereserveerde combinaties
 
-In de webbuild verbruikt de browser sommige acceleratoren voordat de pagina ze ziet, dus de bijbehorende bindings kunnen daar nooit afgaan. Op de desktop werken ze normaal. Gereserveerd in combinatie met de primaire commandotoets: `T`, `W`, `N` en de cijfers `1`–`9`.
+In de webapp pakt de browser `Cmd/Ctrl` met `T`, `W`, `N` of een cijfer `1`–`9`, met of zonder Shift of Alt, voordat de pagina het ziet. Het dialoogvenster **Sneltoetsen** markeert deze als **Gereserveerd door browser**. Ze werken normaal in de desktop-app.
 
-Dat geldt voor wisselen tussen werkruimtes met `Cmd/Ctrl + Alt + 1`–`9`, voor `Cmd/Ctrl + N` (nieuwe ruimte, nieuwe werkruimte, nieuwe agent, repository toevoegen) en voor `Cmd/Ctrl + T` / `Cmd/Ctrl + W` in ruimtes en PR-detail.
+Dat omvat het wisselen van werkruimte met `Cmd/Ctrl + Alt + 1`–`9`, de werkruimtewisselaar (`Cmd/Ctrl + Shift + W`), `Cmd/Ctrl + Shift + T`, `Cmd/Ctrl + N` (nieuwe ruimte, nieuwe werkruimte, nieuwe agent, repository toevoegen) en `Cmd/Ctrl + T` / `Cmd/Ctrl + W` in ruimtes en op pull requests.
+
+## Toegankelijkheid
+
+- **Elke bediening met het toetsenbord.** Tab verplaatst zich tussen bedieningen; klikken op een bediening zet ook de focus erop, zodat Tab vanaf daar verdergaat. Tabbladen, gesegmenteerde schakelaars, keuzerondjes en de minimaand van de agenda zijn elk één Tab-stop, met de pijltjestoetsen, Home en End erbinnen. Een letter typen in een menu of keuzelijst springt naar de bijbehorende rij.
+- **Menu's en dialoogvensters.** Ze krijgen de focus wanneer ze openen, houden Tab binnen, sluiten met `Escape` en geven de focus terug aan wat ze opende. `Shift + F10` of de menutoets opent het contextmenu op editortabbladen, agentrijen en ticketrijen.
+- **Meldingen.** `F6` verplaatst naar de nieuwste melding en terug; een gefocuste melding stopt met aftellen.
+- **Scheidingslijnen en schuifregelaars.** Een gesplitste scheiding is een Tab-stop: de pijltjestoetsen verplaatsen hem, `Shift` + pijltje verplaatst hem verder, en Home en End verplaatsen hem naar een van beide uiteinden. Schuifregelaars nemen de pijltjestoetsen, Page Up, Page Down, Home en End over.
+- **Schermlezers.** Bedieningen kondigen hun naam en status aan, tekstvelden hun label, hint en fout, en meldingen zodra ze verschijnen.
+- **Verminderde beweging.** Met de systeeminstelling voor verminderde beweging aan, springen animaties zoals het openen van een editorsplitsing direct op hun plek.
+- **Tekstgrootte.** Knoppen, zijbalkrijen en schakelaars worden groter mee met de tekstgrootte van het systeem.
+- **Vegen terug en vooruit.** In de desktop-app beweegt een swipe met twee vingers op het trackpad terug en vooruit door de pagina's die je hebt bezocht. Op macOS volgt het de systeeminstelling **Vegen tussen pagina's**.
 
 ## Zie ook
 

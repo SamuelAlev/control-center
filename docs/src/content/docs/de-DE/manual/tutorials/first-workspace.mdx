@@ -2,7 +2,7 @@
 title: Dein erster Arbeitsbereich
 description: Lege einen Arbeitsbereich an, registriere ein Repo darin und sieh dir die Isolationsgrenze selbst an.
 slug: de-DE/handbuch/tutorials/erster-arbeitsbereich
-sourceHash: d460acba4d4c2b430d91d55579c849037ff804b1
+sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
 ---
 
 ## Was du baust
@@ -16,50 +16,33 @@ Am Ende dieses Tutorials hast du:
 
 Das Onboarding hat dir bereits einen Arbeitsbereich angelegt. Dieses Tutorial legt absichtlich einen neuen an, damit du jeden Teil des Vorgangs siehst.
 
-Einen Arbeitsbereich anzulegen braucht den Serverinhaber, also die Person, die den Server eingerichtet hat. Auf einem Desktop, der seinen eigenen Server betreibt, bist das du. Auf dem Server einer anderen Person zeigt **Arbeitsbereich hinzufügen** die Meldung „Nur der Serverinhaber kann Workspaces erstellen. Bitte ihn, einen zu erstellen, oder bitte einen Workspace-Admin, dich einzuladen.“ Tu eines davon und folge dem restlichen Tutorial in diesem Arbeitsbereich. Das Registrieren eines Repositorys in Schritt 2 braucht einen Admin des Arbeitsbereichs, und der zweite Arbeitsbereich in Schritt 4 braucht wieder den Serverinhaber.
+Du musst der Server-Eigentümer sein, also die Person, die den Server eingerichtet hat: Nur sie kann Arbeitsbereiche anlegen. Auf einem Desktop, der seinen eigenen Server betreibt, bist das du.
 
-Bevor du anfängst, wähle einen Git-Checkout, der alle drei Punkte erfüllt — der Registrierungsschritt lehnt alles andere ab:
-
-- er liegt in einem Git-Arbeitsbaum
-- er hat ein `origin`-Remote
-- dieses Remote zeigt auf github.com, gitlab.com oder bitbucket.org
+Wähle vorher einen Git-Checkout auf dem Rechner, auf dem der Server läuft, dessen `origin`-Remote auf github.com, gitlab.com oder bitbucket.org zeigt.
 
 ## Schritt 1: Einen Arbeitsbereich anlegen
 
 1. Klicke auf den Arbeitsbereichs-Chip in der Titelleiste
 2. Wähle **Arbeitsbereich hinzufügen…**
 3. Gib einen Namen ein, der das Projekt bezeichnet, zum Beispiel „api-service“ oder „frontend-v2“
-4. Wähle optional ein Logo
-5. Klicke auf **Arbeitsbereich hinzufügen**
+4. Klicke auf **Arbeitsbereich hinzufügen**
 
-Control Center wechselt in den neuen Arbeitsbereich und landet in seinem Posteingang (`/workspaces/<id>/inbox`).
+Control Center wechselt in den neuen Arbeitsbereich und landet in dessen Eingang. Der Arbeitsbereich bringt einen CEO-Agenten, fünf Spezialisten (`qa`, `architect`, `engineer`, `librarian` und `content-synthesizer`) und die eingebauten Pipelines mit.
 
-Dahinter veröffentlicht der Server ein Ereignis `WorkspaceCreated` und legt im Arbeitsbereich an:
-
-- einen **CEO-Agenten**, dessen Persona Koordination und Delegation ist
-- fünf Spezialisten — `qa`, `architect`, `engineer`, `librarian` und `content-synthesizer` —, jeweils mit eigenen Anweisungen und Skills
-- die eingebauten Pipeline-Vorlagen und ihre Trigger-Zeilen
-
-Jeder Arbeitsbereich, den du anlegst, bekommt all das, nicht nur der erste.
-
-Prüfe es: Öffne **Einstellungen → Arbeitsbereich → Agenten**. In der Liste stehen sechs Agenten, jeder mit einem hohlen Statusring.
+Prüfe es: Öffne **Einstellungen → Arbeitsbereich → Agenten**. In der Liste stehen sechs Agenten, jeder mit einem hohlen Statusring, weil noch keiner gelaufen ist.
 
 ## Schritt 2: Ein Repository registrieren
 
 1. Geh zu **Einstellungen → Arbeitsbereich → Repositorys**
 2. Klicke auf **Repository hinzufügen**
-3. Navigiere zu deinem Checkout. Der Dialog geht die Ordner auf dem Rechner durch, auf dem `cc_server` läuft — nicht die deines Clients —, und bleibt in den Wurzeln, die dieser Server freigibt (standardmäßig das Home-Verzeichnis seines Benutzers). Ein Git-Checkout bekommt ein eigenes Ordnersymbol und ein Kontrollkästchen; ein gewöhnlicher Ordner bekommt keines von beiden, deshalb lassen sich nur Checkouts auswählen.
-4. Hake einen oder mehrere Checkouts an und registriere den Schwung. Die Auswahl bleibt beim Navigieren erhalten, du kannst also mehrere in einem Durchgang zusammentragen, und eine falsche Auswahl lässt den Rest nie fallen.
+3. Blättere zu deinem Checkout. Der Dialog zeigt die Ordner auf dem Rechner, auf dem der Server läuft, nicht auf deinem Client.
+4. Wähle den Checkout aus und klicke auf **Repository hinzufügen**
 
-Control Center liest das `origin`-Remote jedes Checkouts, löst Besitzer und Repo auf und legt die Repo-Zeile **in diesem Arbeitsbereich** an. Einen zweiten Schritt zum Verknüpfen gibt es nicht: Die Registrierung setzt den Geltungsbereich.
-
-Denselben Checkout später in einem anderen Arbeitsbereich zu registrieren erzeugt eine zweite, unabhängige Repo-Zeile mit eigener ID. Über Arbeitsbereiche hinweg wird ein Checkout über seinen Dateisystempfad identifiziert, nie über die ID.
-
-Prüfe es: Das Repo erscheint in der Liste mit seinem `owner/repo` und dem aktuellen Branch.
+Prüfe es: Das Repo erscheint in der Liste mit seinem Namen `owner/repo` und seiner Forge.
 
 ## Schritt 3: Einen Agenten lauffähig machen
 
-Die sechs Agenten, die dieser Arbeitsbereich gerade angelegt hat, haben weder Adapter noch Modell. Der Dispatch lässt sie auf **Control Center (built-in)** laufen und fragt, solange kein Modell gesetzt ist, bei Anthropic dessen Standardmodell an — sie laufen also nur, wenn du ein Anthropic-Konto verbunden hast, und dann auf einem Modell, das du nicht gewählt hast, falls du eines verbunden hast. Das Onboarding beim ersten Start schreibt seine Wahl einmal auf jeden Agenten des ersten Arbeitsbereichs; ein Arbeitsbereich, den du danach anlegst, startet mit allen sechs ungesetzt. Setze jetzt einen.
+Die Agenten in diesem Arbeitsbereich haben noch keinen Adapter und kein Modell: Das Onboarding hat sie nur in deinem ersten Arbeitsbereich gesetzt. Setz jetzt eins.
 
 1. Öffne **Einstellungen → Arbeitsbereich → Agenten**
 2. Wähle `engineer` in der Liste
@@ -68,17 +51,15 @@ Die sechs Agenten, die dieser Arbeitsbereich gerade angelegt hat, haben weder Ad
 
 Prüfe es: Öffne den Agenten erneut. Die beiden Felder halten deine Auswahl.
 
-Jeder Agent trägt seinen eigenen Adapter und sein eigenes Modell. Wiederhole das also für jeden weiteren Agenten, den du nutzen willst. [Einen Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/) behandelt den Rest des Formulars.
-
 ## Schritt 4: Die Isolationsgrenze sehen
 
 Lege über den Chip in der Titelleiste einen zweiten Arbeitsbereich an, genau wie in Schritt 1. Schau ihn dir dann an:
 
 - **Einstellungen → Arbeitsbereich → Repositorys** ist leer. Das Repo, das du vor einer Minute registriert hast, ist nicht da.
-- **Einstellungen → Arbeitsbereich → Agenten** enthält sechs Agenten, aber andere Zeilen — der Adapter aus Schritt 3 ist weg.
+- **Einstellungen → Arbeitsbereich → Agenten** enthält sechs Agenten, aber andere Einträge — der Adapter aus Schritt 3 ist hier nicht gesetzt.
 - Die Liste der Bereiche, die Tickets und das Gedächtnis sind leer.
 
-Es ist nichts durchgesickert, denn es gibt nichts, woraus etwas sickern könnte: Die Zeilen jedes Arbeitsbereichs liegen in der eigenen Datenbankdatei dieses Arbeitsbereichs. Ein arbeitsbereichsübergreifendes Lesen ist keine Abfrage, die gefiltert wird, sondern eine Abfrage, die nirgends laufen kann. Einen Arbeitsbereich zu löschen heißt, die Verknüpfung einer Datei aufzuheben.
+Jeder Arbeitsbereich hält seine Daten in einer eigenen Datenbank, daher kann nichts aus dem einen den anderen erreichen.
 
 Wechsle mit dem Chip in der Titelleiste zurück, oder öffne **Arbeitsbereiche verwalten**, um sie nebeneinander zu sehen.
 

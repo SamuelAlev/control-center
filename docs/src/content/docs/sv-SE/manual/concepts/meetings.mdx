@@ -2,47 +2,20 @@
 title: Möten och transkription
 description: Hur Control Center spelar in ett samtal, transkriberar och diariserar det på servern – och var det enda steget som lämnar värden finns.
 slug: sv-SE/handbok/koncept/moten
-sourceHash: fdfe12492b68e91ffbd528eda3b1c940f5315dd6
+sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
 ---
 
-Control Center kan spela in ett samtal och ge dig en prydlig sammanställning – en
-sammanfattning, åtgärdspunkter och beslut – med taligenkänning och
-talarseparation som körs på din egen hårdvara. Tänk Granola, men självhostat och
-kopplat till samma arbetsyta som dina agenter lever i.
-
-:::caution[Inspelning kräver en röstmodell och en omstart av servern]
-Inspelning och diktering startar först när en talmodell (ASR) finns på disk
-**och** servern har startats om. En vanlig uppstart tvingar fram en installation
-av den valda modellen (Parakeet TDT 0.6B v3 som standard) i bakgrunden, men
-servern löser sökvägarna till röstmodellerna exakt en gång i början av
-uppstarten – flera minuter innan nedladdningen kan bli klar. När modellen
-rapporteras som installerad startar du om `cc_server`. Vill du välja en annan
-variant använder du Inställningar → Server → Röst- och mötesmodeller – det
-kräver också en omstart.
-:::
+Control Center kan spela in ett samtal och ge dig en prydlig sammanställning – en sammanfattning, åtgärdspunkter och beslut – med taligenkänning och talarseparation som körs på din egen hårdvara, i samma arbetsyta som dina agenter lever i.
 
 ## Vad ett möte är
 
-Ett **möte** är en inspelad och transkriberad session. Det är _inte_ samma sak
-som en [kalenderhändelse](/sv-SE/handbok/koncept/kalender/): en händelse är ett
-planerat åtagande som synkas från Google, medan ett möte är något du faktiskt har
-spelat in. De två kan länkas, eftersom du kan starta en inspelning från en
-händelse, men de förblir separata poster.
+Ett **möte** är en inspelad och transkriberad session. Det är _inte_ samma sak som en [kalenderhändelse](/sv-SE/handbok/koncept/kalender/): en händelse är ett planerat åtagande som synkas från Google, medan ett möte är något du faktiskt har spelat in. De två kan länkas, eftersom du kan starta en inspelning från en händelse eller länka en i efterhand, men de förblir separata poster.
 
-Varje möte är knutet till en arbetsyta, precis som allt annat i Control Center.
-Möten som spelats in i en arbetsyta dyker aldrig upp i en annan.
+Varje möte tillhör en arbetsyta och dyker aldrig upp i en annan.
 
 ## Var arbetet utförs
 
-”På enheten” är rätt instinkt men fel ord. Klienten fångar ljudet och strömmar
-PCM16-ramar i 16 kHz till **maskinen som kör `cc_server`**. Värdmaskinen sköter
-allt övrigt: den skriver WAV-filerna per kanal under
-`<dataDir>/meetings/<meetingId>/`, transkriberar i ett worker-isolat, filtrerar
-bort eko och diariserar i efterhand. På en fristående skrivbordsdator är värden
-samma maskin. Riktad mot en fjärrserver är den inte det – så ”inget lämnar min
-laptop” stämmer bara när servern är din laptop.
-
-Det finns ett undantag till, och det är det viktiga.
+Klienten fångar ljudet och strömmar det till **maskinen som kör `cc_server`**. Den värden lagrar ljudet, transkriberar det och separerar talarna. På en fristående skrivbordsdator är värden samma maskin. Riktad mot en fjärrserver är den inte det, så ”inget lämnar min laptop” stämmer bara när servern är din laptop.
 
 :::caution[Sammanfattningen lämnar värden]
 Transkriptet och dina anteckningar skickas till den modellleverantör som
@@ -52,167 +25,56 @@ lämna värden pekar du sammanfattningsagenten mot en lokal slutpunkt (Ollama,
 LM Studio eller en annan lokal server).
 :::
 
-Allt före sammanfattningen – ljudfångst, transkribering, ekodämpning,
-diarisering och matchning av röstavtryck – körs på servern utan några
-nätverksanrop.
+Allt före sammanfattningen (ljudfångst, transkribering, ekodämpning, diarisering och matchning av röstavtryck) körs på dina egna maskiner: ekodämpning i skrivbordsappen, resten på serverns värd. Ingen extern tjänst anropas.
 
-## Vilka modeller som följer med
+## Talmodellen
 
-Modellerna för **embedding, diarisering och tal (ASR)** installeras med tvång
-vid första uppstarten (hoppas över i en demo), så talarseparation och inspelning
-finns utan att du behöver besöka inställningarna. ASR är fortfarande **valbar** –
-den är flera hundra megabyte, och fyra varianter följer med i väljaren.
-Taligenkänningen kräver ändå en omstart efter den första nedladdningen, eftersom
-transkriberaren löser sin modell innan hämtningen hinner bli klar.
+Transkribering kräver en talmodell på serverns värd. Servern laddar ner den valda modellen vid första start, som standard Parakeet TDT 0.6B v3 (flerspråkig, cirka 600 MB), men plockar bara upp modellen vid uppstart, så **inspelning och diktering börjar fungera efter nästa omstart av servern**. Välj en annan modell under **Inställningar → Server → Röst- och mötesmodeller**; att byta den kräver också en omstart.
 
-De fyra posterna i väljaren, som skiljer sig i storlek, språktäckning och
-träffsäkerhet:
-
-- Parakeet TDT 0.6B v3 — flerspråkig, den rekommenderade standarden (~600 MB)
-- Parakeet TDT 0.6B v2 — engelska (~480 MB)
-- Whisper large-v3-turbo — flerspråkig (~626 MB)
-- Whisper base.en — endast engelska, den lilla historiska standarden (~198 MB)
-
-Modellerna är de enda artefakter som servern hämtar vid körning; alla inbyggda
-bibliotek följer med i paketet.
+| Modell                                | Storlek |
+| ------------------------------------- | ------- |
+| Parakeet TDT 0.6B v3 (flerspråkig)    | ~600 MB |
+| Parakeet TDT 0.6B v2 (engelska)       | ~480 MB |
+| Whisper large-v3-turbo (flerspråkig)  | ~626 MB |
+| Whisper base.en                       | ~198 MB |
 
 ## Hur ljudfångsten fungerar
 
-Ett möte spelar in **två ljudkanaler samtidigt**:
+En mötesinspelning fångar **två ljudkanaler samtidigt**: din mikrofon och mötets ljudutgång, som fångas utan drivrutin (Core Audio-taps på macOS, WASAPI-loopback på Windows, en PipeWire- eller PulseAudio-monitor på Linux). Eftersom kanalerna är åtskilda vet transkriptet från början vilka ord som är dina (**Du**) och vilka som tillhör alla andra (**Andra**).
 
-- **Du (”jag”)**: din mikrofon.
-- **De andra (”dem”)**: mötets ljudutgång, fångad av en drivrutinsfri loopback —
-  Core Audio-tappar för processer och enheter på macOS, WASAPI-loopback på
-  Windows, en PipeWire-/PulseAudio-monitor på Linux.
+Din egen röst läcker också från högtalarna tillbaka in i mikrofonen. Skrivbordsappen tar bort det ekot innan ljudet skickas, och vägrar starta en inspelning om dess ekodämpare inte kan laddas; servern släpper sedan transkriptrader som upprepar den andra kanalen.
 
-Eftersom de två kanalerna fångas separat är transkriptet tillskrivet talare från
-början: dina ord märks med `me`, och alla andra i samtalet märks med `them`.
-
-Din egen röst läcker från systemutgången tillbaka in i mikrofonen och skulle
-annars transkriberas två gånger. Två filter stoppar det. På signalnivå **körs
-AEC3 vid varje inspelning i fjärrläge och är obligatoriskt** – om det inbyggda
-AEC-biblioteket inte kan läsas in vägrar inspelningen att starta i stället för
-att tyst strömma en mikrofon förorenad av eko. (I närvaroläge finns ingen
-referens från andra änden att dämpa mot, så AEC är en identitetsgenomgång där.)
-Ovanpå det körs ett textbaserat ekofilter på värdsidan på alla plattformar.
-
-All mikrofonbehandling på operativsystemnivå är medvetet avstängd. Om du
-aktiverar plattformens egen ekodämpning eller automatiska förstärkning på macOS
-växlar mikrofonen till Voice Processing I/O, vilket i den här versionen dödade
-både mikrofonen _och_ tappen för systemljudet.
+Webbappen spelar också in: den tar din mikrofon och ljudet från en delad flik eller skärm. Delningen **måste** innehålla ljud, vilket Safari, Firefox och macOS helskärmsdelning inte kan leverera.
 
 ## Transkribering och diarisering
 
-Medan du spelar in avkodas ljudet i **rullande fönster** – som klipps vid en
-kort avslutande tystnad eller vid en maximal fönsterlängd – utanför
-gränssnittstråden. Varje fönster blir ett talarmärkt transkriptsegment med
-millisekundsoffset.
+Medan du spelar in transkriberas ljudet i korta fönster, så den levande transkriptionen släpar efter talet en sekund eller två. Ett fönster som aldrig går över en tystnadströskel hoppas över, så en konsekvent mycket tyst talare ger inget transkript.
 
-Fönster som aldrig nådde över en RMS-tröskel hoppas över **utan att avkodas
-alls**, eftersom en talmodell återger tystnad som hallucinerade icke-taltoken och
-avkodningen slösar CPU. Den praktiska konsekvensen: en genomgående mycket tyst
-talare ger inget transkript. Om någon kommer tillbaka tom kontrollerar du
-ingångsnivån innan du skyller på modellen.
-
-När du stoppar körs **diariseringen** offline över inspelningen och delar upp
-fjärrkanalen i enskilda talare (`Person 1`, `Person 2`, …) som du kan byta namn
-på. Antalet talare härleds från en klustringströskel, inte från ett antal du
-anger – så det är en tröskelartefakt, och en tyst eller överlappande talare kan
-slås samman med en granne. Transkriptet visas som rader i formen
-`[mm:ss] SPEAKER: text`.
+När du stoppar delar **diariseringen** upp den andra kanalen i enskilda talare (`Person 1`, `Person 2`, …) som du kan byta namn på. Antalet talare härleds, inte anges, så en tyst eller överlappande talare kan slås samman med en granne.
 
 ## Röstprofiler
 
-Att byta namn på en talare gör mer än att märka ett transkript. Control Center
-kan spara talarens röstavtryck som en **röstprofil** och känner då igen personen
-automatiskt i framtida möten. När du namnger en diariserad talare får du frågan
-om du vill spara röstavtrycket; gör du det vävs det in i en löpande centroid för
-namnet och matchas mot nya talare med cosinuslikhet, så samma person dyker upp
-med sitt namn nästa gång utan att du märker om den.
-
-Röstprofiler är knutna till arbetsytan och korsar aldrig gränsen. Hantera dem
-under **Inställningar → Arbetsyta → Möten**. Om du byter namn på en talare som
-tidigare sparats avregistreras det gamla namnet och du erbjuds registrera det
-nya; om du tar bort en profil försvinner det sparade röstavtrycket, men namn som
-redan tillämpats på tidigare möten ligger kvar.
+När du namnger en diariserad talare får du frågan om du vill spara hens röstavtryck som en **röstprofil**, så att Control Center känner igen hen med namn i framtida möten. Röstprofiler tillhör arbetsytan; hantera dem under **Inställningar → Arbetsyta → Möten**. Att ta bort en profil lämnar namn som redan tillämpats på tidigare möten intakta.
 
 ## Sammanfattningspipelinen
 
-När en inspelning stoppas publicerar servern en `MeetingRecordingStopped`
-[domänhändelse](/sv-SE/handbok/koncept/domanhandelser/). Den inbyggda
-pipelinemallen **`meeting_summary`** utlöses av händelsen. Inspelaren väntar inte
-på den; mötet går helt enkelt igenom sin statuslivscykel:
+När en inspelning stoppar körs den inbyggda [pipelinen](/sv-SE/handbok/koncept/pipelines/) **`meeting_summary`**. Mötet går från **Spelar in** till **Bearbetar** till **Klar** (eller **Misslyckades**).
 
-```
-recording → processing → done
-```
+Sammanfattningsagenten får titeln, dina grova anteckningar och transkriptet. Arbetsytans **mall för mötesanteckningar**, som väljs när du spelar in och hanteras under **Inställningar → Arbetsyta → Möten**, formar vad den skriver. Den returnerar förbättrade anteckningar, en sammanfattning, åtgärdspunkter (var och en med en valfri ägare) och beslut, som hamnar på varsin flik. Om agenten inte returnerar något användbart behålls transkriptet, så du förlorar aldrig posten.
 
-Sammanfattningsagenten tar emot titeln, dina grova anteckningar från inspelningen
-och transkriptet och returnerar **strukturerad JSON**. Vilka avsnitt den skriver
-formas av arbetsytans **aktiva mall för mötesanteckningar** (Inställningar →
-Arbetsyta → Möten); den aktiva mallen gäller nya och omkörda sammanfattningar.
-Pipelinens persistenssteg skriver sedan den JSON:en till separata rader:
+Agenter har inget verktyg för att läsa möten eller transkript. Beslut når dem indirekt, som minnesfakta.
 
-- `enhancedNotes` och `summary` → mötets anteckningar
-- varje åtgärdspunkt → en rad av typen `MeetingActionItem` (innehåll, ägare, valfri ärendelänk)
-- varje beslut → en rad av typen `MeetingDecision`
+## Automatisk identifiering
 
-Åtgärdspunkter och beslut tolkas **aldrig** ut ur fritt markdown, bara ur
-agentens strukturerade arrayer. Om en körning inte ger någon strukturerad utdata
-hoppas persistensstegen över och det råa transkriptet behålls som reserv, så du
-förlorar aldrig posten. Inget i pipelinen markerar mötet som `done` – det gör en
-enda avstämningsprocess utifrån körningens avslutande händelse, så ett systersteg
-som misslyckas kan inte lämna ett halvskrivet möte som redan ser färdigt ut.
+På skrivbordet kan sidan **Möten** märka ett möte i din kalender eller ett körande konferensprogram och erbjuda sig att spela in det. Se [Låt appen erbjuda att spela in](/sv-SE/handbok/how-to-guider/spela-in-mote/#låt-appen-erbjuda-att-spela-in).
 
-:::note[Agenter kan inte läsa dina möten]
-Det finns inga MCP-verktyg för möten eller kalendern. En agent som är ansluten
-via [MCP](/sv-SE/handbok/how-to-guider/mcp-server/) kan inte lista möten, läsa
-ett transkript eller se åtgärdspunkter och beslut – dessa data når mänskliga
-klienter bara via RPC. Beslut når däremot agenter indirekt, som minnesfakta i
-domänen `decisions`.
-:::
+## Var ljudet finns
 
-## Var möten visas
-
-| Yta                    | Vad den visar                                                                          |
-| ---------------------- | -------------------------------------------------------------------------------------- |
-| `/meetings`            | Listan över möten, med antal åtgärdspunkter och beslut                                  |
-| `/meetings/record`     | Live-HUD:en för inspelning: dina anteckningar på ena sidan, det strömmande transkriptet på den andra |
-| `/meetings/:meetingId` | En mötesdetalj: flikarna Anteckningar, Utskrift, Åtgärdspunkter och Beslut               |
-| Inställningar → Arbetsyta → Möten | Anteckningsmallar och sparade röstprofiler för den här arbetsytan           |
-
-## Plattformsstöd
-
-Ljudfångsten är drivrutinsfri på alla tre skrivbordsplattformar (Core Audio-tappar
-på macOS, WASAPI på Windows, PipeWire på Linux).
-
-**Även webbklienten spelar in**, vilket resten av den här sidans
-skrivbordsinriktning kan dölja: webbläsaren tar din mikrofon via `getUserMedia`
-och mötesljudet via `getDisplayMedia` (skärmdelning), samplingreducerar till
-16 kHz PCM16 och strömmar till samma värd. Tre förbehåll gäller där:
-
-- Den delade ytan **måste** innehålla ett ljudspår. Safaris, Firefox och macOS
-  delning av helskärm ger inget, och inspelningen vägrar starta.
-- Det finns ingen inbyggd AEC3. Webbläsarens egen ekodämpning begärs på
-  mikrofonen; det textbaserade ekofiltret på värdsidan körs fortfarande. HUD:en
-  visar en ingångsnivåmätare som drivs av mikrofonens PCM.
-- Kör om sammanfattning och avbryt bearbetning finns bara på skrivbordet.
-
-Kalenderns åtgärd **Anslut och spela in** finns bara på skrivbordet och
-säger det rakt ut på webben, även om mötesskärmens eget inspelningsflöde fungerar
-där.
-
-:::caution[Att ta bort ett möte lämnar ljudet kvar]
-Att ta bort ett möte tar bara bort dess databasrader. Den bevarade ljudkatalogen
-per kanal `<dataDir>/meetings/<meetingId>/` städas aldrig – det finns ingen
-bevarandepolicy, storleksgräns eller GC-svepning för den. Att återvinna det
-utrymmet är ett manuellt jobb på servervärden.
-:::
+Det inspelade ljudet finns kvar på serverns värd under `<dataDir>/meetings/<meetingId>/`, vilket är vad mötets uppspelningsfält spelar upp. Det finns ingen gräns för hur länge det sparas; att återta den disken är ett manuellt jobb på värden.
 
 ## Se även
 
+- [Spela in och sammanfatta ett möte](/sv-SE/handbok/how-to-guider/spela-in-mote/)
 - [Kalender och schemaläggning](/sv-SE/handbok/koncept/kalender/): spela in ett möte direkt från en kalenderhändelse
 - [Pipelines och automatisering](/sv-SE/handbok/koncept/pipelines/): motorn bakom `meeting_summary`
-- [Ärenden och delegering](/sv-SE/handbok/koncept/arenden/): länka ett mötes åtgärdspunkter till ärenden
-- [Domänhändelser](/sv-SE/handbok/koncept/domanhandelser/): `MeetingRecordingStopped` och `MeetingStartingSoon`
-- [Spela in och sammanfatta ett möte](/sv-SE/handbok/how-to-guider/spela-in-mote/)
+- [Ärenden och delegering](/sv-SE/handbok/koncept/arenden/): gör ett mötes åtgärdspunkter till ärenden

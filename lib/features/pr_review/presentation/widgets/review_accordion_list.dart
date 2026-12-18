@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:cc_domain/core/domain/entities/message.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
+import 'package:cc_domain/features/pr_review/domain/services/finding_thread_replies.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_disagreement.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -10,7 +12,10 @@ import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/pr_review/presentation/utils/review_item_palette.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_accordion_item.dart';
+import 'package:control_center/features/pr_review/providers/pr_review_providers.dart'
+    show PrRef;
 import 'package:control_center/features/pr_review/providers/review_filter_providers.dart';
+import 'package:control_center/features/pr_review/providers/review_finding_replies_provider.dart';
 import 'package:control_center/features/pr_review/providers/send_comment_to_agent.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_scope.dart';
@@ -108,6 +113,7 @@ class ReviewAccordionList extends ConsumerStatefulWidget {
     super.key,
     required this.spaceId,
     required this.pr,
+    required this.prRef,
     required this.onFixConversation,
     this.fetchFileContent,
     this.findingsFilter,
@@ -123,6 +129,10 @@ class ReviewAccordionList extends ConsumerStatefulWidget {
 
   /// The pull request being reviewed.
   final PullRequest pr;
+
+  /// The pull request's address, for the replies its published findings got
+  /// on the forge.
+  final PrRef prRef;
 
   /// Called with the conversation whose composer now holds the fix prompt,
   /// so the host can open it. Nothing has been sent yet: the reader reviews
@@ -196,6 +206,9 @@ class _ReviewAccordionListState extends ConsumerState<ReviewAccordionList> {
   @override
   Widget build(BuildContext context) {
     final asyncMessages = ref.watch(spaceWideMessagesProvider(widget.spaceId));
+    final githubReplies = ref.watch(
+      reviewFindingRepliesProvider(widget.prRef),
+    );
 
     return asyncMessages.when(
       loading: () => const Center(child: CcSpinner()),
@@ -279,6 +292,12 @@ class _ReviewAccordionListState extends ConsumerState<ReviewAccordionList> {
                 spaceId: widget.spaceId,
                 fetchFileContent: widget.fetchFileContent,
                 prNumber: widget.pr.number,
+                githubReplies:
+                    githubReplies[findingNodeFingerprint(
+                      content: f.message.content,
+                      payload: f.payload,
+                    )] ??
+                    const <PrCodeReviewComment>[],
                 isSelected: _controller.selectedIds.contains(f.message.id),
                 onToggleSelect: (v) =>
                     _controller.toggleSelected(f.message.id, v),

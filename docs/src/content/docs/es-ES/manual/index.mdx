@@ -2,7 +2,7 @@
 title: Introducción
 description: Control Center es la cabina de mando del desarrollo de software con varios agentes.
 slug: es-ES/manual
-sourceHash: 23a8e4fad783961ca840345b87b52d56fa793945
+sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
 ---
 
 import { LinkButton, LinkCard } from '@astrojs/starlight/components';
@@ -16,32 +16,22 @@ Control Center te da el mando sobre una flota de agentes de programación con IA
 
 ## Qué puedes hacer
 
-- **Envía mensajes a los agentes**: los espacios son la forma principal de dirigir la flota. Menciona a un agente con @ y se despacha a su propio worktree de copia en escritura, así que varios pueden programar y revisar en paralelo sin tocar tu checkout
+- **Envía mensajes a los agentes**: los espacios son la forma principal de dirigir la flota. Menciona a un agente con @ y trabaja en su propia copia de tus repositorios, así que varios pueden programar y revisar en paralelo sin tocar tu checkout
 - **Orquesta los grandes encargos**: dale un objetivo al orquestador, aprueba una sola vez el plan de todo el equipo que propone y un [pipeline](/es-ES/manual/conceptos/pipelines/) generado lo ejecuta
 - **Revisa y fusiona PR** con un visor de diferencias integrado, comentarios en línea y revisión con IA
-- **Dale a los agentes máquinas desechables**: un [rig](/es-ES/manual/guias/usar-rigs/) es una VM desechable —un navegador, un escritorio, un teléfono o un terminal con recinto— que el agente controla mientras tú observas en directo y puedes tomar el relevo; los servidores de desarrollo que hay dentro se reenvían a `localhost`, al navegador del agente y a `https://myapp.test`
+- **Dale a los agentes máquinas desechables**: un [rig](/es-ES/manual/guias/usar-rigs/) es una VM desechable (un navegador, un escritorio, un teléfono o un terminal con recinto) que el agente controla mientras tú observas en directo y puedes tomar el relevo
 - **Automatiza flujos de trabajo** con pipelines basados en DAG que se disparan por eventos o programaciones
 - **Gestiona el conocimiento** con memoria, hechos y políticas con alcance de espacio de trabajo
 - **Sigue el trabajo** con tickets, proyectos y delegación independientes del proveedor
-- **Graba reuniones** con captura, transcripción y diarización en el dispositivo, y luego resúmelas en notas, tareas y decisiones
+- **Graba reuniones** con captura, transcripción y diarización en tus propias máquinas, y luego resúmelas en notas, tareas y decisiones
 - **Consulta tu día** con sincronización con Google Calendar, RSVP, avisos de reunión y Grabar y vincular
-- **Sigue la flota desde tu teléfono**: empareja un dispositivo con tu servidor y lee mensajes, responde y tria tickets. El teléfono toma la mejor ruta que puede alcanzar —loopback, LAN, tailnet o TLS— y recurre a un relé cuando hace falta. Tanto las conexiones directas como las que pasan por el relé usan cifrado de extremo a extremo; el relé reenvía tráfico que no puede descifrar
+- **Actúa desde tu teléfono**: [empareja](/es-ES/manual/guias/emparejar-dispositivo/) el teléfono con tu servidor para responder aprobaciones, seguir y dirigir conversaciones, clasificar tickets y revisar PRs, con notificaciones cuando algo te necesite
 - **Dirige agentes desde Slack**: conecta un espacio de trabajo a una app de chat y menciona al bot, responde en un hilo de Slack o crea un ticket con un comando slash —mediante una conexión saliente, así que no hace falta ningún endpoint público
-- **Integra** GitHub, Linear, Slack, Google Calendar y más de 100 herramientas MCP
+- **Integra** con GitHub, GitLab, Bitbucket, Linear, Slack y Google Calendar, y permite que otros agentes accedan a las herramientas de Control Center por MCP
 
 ## No tienes que instalarlo
 
-La misma aplicación se ejecuta en tu navegador en
-[app.usectrl.dev](https://app.usectrl.dev), con las mismas funciones.
-
-Todos los clientes —escritorio, web y teléfono— son un renderizador ligero sobre un servidor
-headless que posee tus datos y hace el trabajo. El escritorio puede lanzarte ese servidor; una
-pestaña del navegador no puede, así que la app web se conecta a uno que ejecutes tú. Ese servidor
-puede estar en tu propia máquina (`ws://localhost:9030`, no hace falta certificado) o en un host
-remoto al que se llegue por TLS, una VPN o un túnel.
-
-Consulta [Instalar](/es-ES/manual/instalar/#úsalo-en-tu-navegador) para la vía del navegador y
-[Despliegue y clientes](/es-ES/manual/conceptos/despliegue/) para saber cómo se relacionan los tres clientes.
+La misma aplicación se ejecuta en tu navegador en [app.usectrl.dev](https://app.usectrl.dev). Cada cliente es un renderizador ligero sobre un servidor que guarda tus datos y hace el trabajo: el escritorio puede ejecutar ese servidor por ti, mientras que la app web se conecta a uno que tú ejecutas. Consulta [Instalación](/es-ES/manual/instalar/#úsalo-en-tu-navegador) y [Despliegue y clientes](/es-ES/manual/conceptos/despliegue/).
 
 ## Próximos pasos
 
@@ -51,5 +41,5 @@ Consulta [Instalar](/es-ES/manual/instalar/#úsalo-en-tu-navegador) para la vía
   <LinkCard title="Tutoriales" href="/es-ES/manual/tutoriales/" description="Lecciones más largas, en orden, empezando por tu primer espacio de trabajo." />
   <LinkCard title="Guías prácticas" href="/es-ES/manual/guias/" description="Recetas para una tarea a la vez: añade repos, configura barandillas o empareja tu teléfono." />
   <LinkCard title="Conceptos" href="/es-ES/manual/conceptos/" description="Por qué el producto funciona como funciona, empezando por el despliegue y los clientes." />
-  <LinkCard title="Referencia" href="/es-ES/manual/referencia/" description="Tablas completas de rutas, herramientas MCP, atajos de teclado y eventos de dominio." />
+  <LinkCard title="Referencia" href="/es-ES/manual/referencia/" description="Tablas completas de rutas, herramientas MCP, atajos de teclado y la CLI del servidor." />
 </div>

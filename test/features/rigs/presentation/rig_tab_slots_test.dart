@@ -225,7 +225,11 @@ void main() {
           RigBrowserEngine.firefox,
           RigBrowserEngine.webkit,
         },
-        advertisedSurfaces: const {RigTabSurfaces.ios},
+        readySurfaces: const {
+          RigTabSurfaces.mobile,
+          RigTabSurfaces.ios,
+          RigTabSurfaces.computer,
+        },
       );
       expect(targets.map((t) => t.surface), [
         RigTabSurfaces.browser,
@@ -237,11 +241,21 @@ void main() {
       ]);
     });
 
-    test('a server that does not advertise iOS gets no iOS tab', () {
-      final targets = RigTabSurfaces.targets({RigBrowserEngine.chromium});
+    test('a surface that is not set up gets no entry', () {
+      final targets = RigTabSurfaces.targets(
+        {RigBrowserEngine.chromium},
+        readySurfaces: const {RigTabSurfaces.computer},
+      );
+      expect(targets.map((t) => t.surface), [
+        RigTabSurfaces.browser,
+        RigTabSurfaces.computer,
+      ]);
+    });
+
+    test('nothing set up offers nothing', () {
       expect(
-        targets.any((target) => target.surface == RigTabSurfaces.ios),
-        isFalse,
+        RigTabSurfaces.targets(const {}, readySurfaces: const {}),
+        isEmpty,
       );
     });
   });

@@ -2,7 +2,7 @@
 title: Slack koppelen aan je werkruimte
 description: Maak de Slack-app aan, verbind hem, koppel je account en laat een agent antwoorden in een Slack-thread.
 slug: nl-NL/handleiding/zelfstudies/eerste-chatbrug
-sourceHash: b931620bd7316840e4a326fd7bc9b0573c99e967
+sourceHash: 1c5b6ab67b3b4f00e7028f0b0494daf034476d46
 ---
 
 ## Wat je gaat bouwen
@@ -12,7 +12,7 @@ Aan het eind van deze zelfstudie heb je:
 - Een Slack-app die voor je werkruimte is aangemaakt, met de juiste rechten en gebeurtenissen al ingesteld
 - Een live verbinding tussen Slack en Control Center
 - Je eigen Slack-account gekoppeld aan je Control Center-gebruiker
-- Een agent die je antwoordt in een Slack-thread en een ticket dat met een slash-commando is aangemaakt
+- Een agent die je antwoordt in een Slack-thread, en een ticketconcept dat is opgesteld vanuit een slash-commando
 
 Vereisten:
 
@@ -67,23 +67,15 @@ Control Center verifieert het bot-token bij Slack voordat het iets opslaat en op
 
 ## Stap 5: Je eigen Slack-account koppelen
 
-De verbinding maakt de bot bereikbaar; de koppeling maakt _jou_ herkenbaar. Zolang je Slack-identiteit niet is gekoppeld, handelt de bot niet op je berichten — hij schrijft een bericht nooit toe aan wie de app ook maar heeft geïnstalleerd.
-
-Koppelen is persoonlijk en staat daarom op een andere pagina dan de werkruimtebrede verbinding.
+De verbinding maakt de bot bereikbaar; de koppeling maakt _jou_ herkenbaar. Zolang je Slack-identiteit niet is gekoppeld, handelt de bot niet op je berichten.
 
 1. Ga naar **Instellingen → Jij → Profiel** en zoek de kaart **Gekoppelde chataccounts**
-2. Klik op **Mijn Slack-account koppelen**
-3. Kopieer het commando dat het toont, bijvoorbeeld `/cc link K7M2QP`
-4. Stuur dat commando in Slack naar de bot in een DM
-5. De bot antwoordt "Gekoppeld — je bent …"
+2. Klik op **Mijn Slack-account koppelen**. Het dialoogvenster toont een code van zes tekens, bijvoorbeeld `K7M2QP`
+3. Stuur in Slack die code als direct bericht naar de bot: alleen de code
+4. De bot antwoordt „Begrepen. Bevestig dit Slack-account in Control Center om de koppeling af te ronden.“ en het dialoogvenster toont je Slack-naam
+5. Klik op **Bevestigen**. De bot antwoordt „Gekoppeld — je bent … in Control Center.“
 
-De code is eenmalig en verloopt na 15 minuten. Als je Slack-e-mailadres overeenkomt met een Control Center-gebruiker die al lid is van deze werkruimte, koppelt de brug je automatisch zodra je voor het eerst met hem praat en kun je deze stap overslaan.
-
-Als je de bot vermeldt voordat dit is gebeurd, weigert hij en zegt waarom. De drie weigeringen verschillen van elkaar, dus lees goed welke je krijgt:
-
-- **Afzender zonder koppeling**: de bot vertelt je hoe je koppelt. Kom terug naar deze stap.
-- **Gekoppeld, maar geen lid van deze werkruimte**: vraag een beheerder je uit te nodigen.
-- **Lid met een alleen-lezenrol** (kijker of gast): de bot begint geen werk namens jou.
+De code is eenmalig bruikbaar en verloopt na 15 minuten. Als je Slack-e-mailadres overeenkomt met een Control Center-gebruiker die al lid is van deze werkruimte, koppelt de brug je automatisch de eerste keer dat je ermee praat, en kun je deze stap overslaan.
 
 ## Stap 6: Een agent iets laten doen
 
@@ -98,20 +90,20 @@ De brug:
 2. Weckt de voordeur-agent van de werkruimte (de CEO-agent als die er is, anders de eerste agent)
 3. Streamt het antwoord van de agent terug naar de Slack-thread terwijl het wordt geschreven
 
-Antwoord in dezelfde Slack-thread om verder te gaan — verdere vermeldingen zijn niet nodig, want de Slack-thread is nu overbrugd. Of stuur de bot een DM in plaats van een kanaal te gebruiken; elk DM-gesprek drijft zijn eigen Control Center-ruimte aan, met een titel en een statusregel "aan het denken…" terwijl de agent werkt.
+Antwoord in dezelfde Slack-thread om door te gaan; er zijn geen verdere vermeldingen nodig, omdat de Slack-thread nu is gekoppeld.
 
-Streaming vereist de streaming-API van Slack, die niet elk abonnement heeft. Als je app die niet krijgt, stopt de brug voor de hele verbinding met proberen en plaatst hij elke reactie als één bericht in plaats daarvan; op de kaart **Chatbruggen** staat dan "Live streamen staat uit voor deze Slack-app — antwoorden komen als één bericht." Al het andere werkt hetzelfde.
+Als je Slack-abonnement geen streamingantwoorden heeft, komt elk antwoord in plaats daarvan als één bericht binnen. Al het andere werkt hetzelfde.
 
-## Stap 7: Een ticket aanmaken zonder Slack te verlaten
+## Stap 7: Een ticketconcept opstellen zonder Slack te verlaten
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-De bot antwoordt met de ticketsleutel die hij heeft aangemaakt. Het ticket is een gewoon lokaal Control Center-ticket, door jou gemeld en klaar om aan een agent te worden toegewezen. `/cc help` laat zien wat het commando allemaal kan.
+De bot antwoordt dat hij het ticket als concept heeft opgesteld. Ga terug naar Control Center, ga naar **Instellingen → Jij → Profiel**, zoek **Ticketconcepten uit de chat** en klik op **Ticket aanmaken**. Het ticket is een gewoon lokaal Control Center-ticket, door jou gemeld en klaar om aan een agent te worden toegewezen. `/cc help` laat zien wat het commando allemaal kan.
 
 ## Samenvatting
 
-Je hebt vanuit Control Center een Slack-app aangemaakt, die via een uitgaande socket verbonden, je Slack-identiteit aan je Control Center-gebruiker gekoppeld en een agent vanuit een Slack-thread aangestuurd. Alles wat in Slack gebeurde, bestaat ook in Control Center: de Slack-thread is een ruimte, het antwoord is een transcript en het ticket is een ticket.
+Je hebt vanuit Control Center een Slack-app aangemaakt, die via een uitgaande socket is verbonden, je Slack-identiteit aan je Control Center-gebruiker gekoppeld, een agent vanuit een Slack-thread aangestuurd en een slash-commando omgezet in een ticket. Alles wat in Slack gebeurde, bestaat ook in Control Center: de Slack-thread is een ruimte, het antwoord is een transcript en het ticket is een ticket.
 
 **Volgende:** [Slack-integratie instellen](/nl-NL/handleiding/gidsen/slack-integratie/) behandelt de handmatige route, het roteren van tokens en probleemoplossing. Lees [Chatbruggen](/nl-NL/handleiding/concepten/chatbruggen/) voor het model eronder.

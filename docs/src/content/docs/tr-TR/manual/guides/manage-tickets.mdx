@@ -1,186 +1,90 @@
 ---
 title: Bilet oluşturma ve yönetme
-description: Bilet oluşturun, bunları yaşam döngülerinde ilerletin, etiketleyip ilişkilendirin ve neyin kime ait olduğunu kaydedin.
+description: Bilet oluşturun, bunları yaşam döngüleri boyunca ilerletin, etiketleyin ve bağlayın ve kimin neyin sahibi olduğunu kaydedin.
 slug: tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme
-sourceHash: d6776f22cd569564bfb54efe3b06738519ea2f36
+sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
 ---
 
-Bu kılavuz, biletlerin nasıl oluşturulacağını ve yönetileceğini gösterir.
+Biletler çalışma alanının bilet sağlayıcısında oluşturulur: varsayılan olarak **Yerel** ya da Linear (bkz. [Linear entegrasyonunu kurma](/tr-TR/kilavuz/nasil-yapilir/linear-entegrasyonu/)).
 
-## Bilet oluşturma
+## Bilet oluşturun
 
-### Arayüzden
+### Kullanıcı arayüzünden
 
-1. Çalışma alanı kenar çubuğunda **Biletler**'e tıklayın.
-2. **Yeni bilet**'e basın.
+1. Çalışma alanı kenar çubuğunda **Biletler** öğesine tıklayın.
+2. **Yeni bilet** düğmesine basın.
 3. Şunları doldurun:
-   - **Başlık** — kısa özet. Tek zorunlu alan budur.
-   - **Açıklama** — biçimlendirme araç çubuğuyla markdown.
-   - **Durum** — **Yapılacak** (varsayılan) veya **Backlog**. Başlamış ve
-     terminal durumlara yaşam döngüsü üzerinden ulaşılır, oluşturma anında değil.
+   - **Başlık** — kısa özet. Gerekli olan tek alan budur.
+   - **Açıklama** — biçimlendirme araç çubuğu bulunan Markdown.
+   - **Durum** — **Yapılacak** (varsayılan) ya da **Backlog**.
    - **Öncelik** — yok, acil, yüksek, orta veya düşük.
-   - **Atanan** — kendiniz veya çalışma alanındaki herhangi bir ajan.
-   - **Proje** — isteğe bağlı gruplama.
-4. **Oluştur**'a basın ya da hızlı giriş için iletişim penceresini açık tutmak
-   üzere önce **Daha fazla oluştur**'u açın.
-
-İletişim penceresinde sağlayıcı seçici yoktur. Bilet, çalışma alanının etkin
-bilet sağlayıcısına karşı oluşturulur.
+   - **Atanan** — siz ya da çalışma alanındaki herhangi bir ajan.
+   - **Proje** — isteğe bağlı gruplandırma.
+4. **Oluştur** düğmesine basın ya da hızlı giriş için diyaloğun açık kalması adına önce **Daha fazla oluştur** seçeneğini açın.
 
 ### Bir ajandan
 
-Bir alandaki ajandan şunu isteyin:
+Bir alanda bir ajana sorun:
 
-> Yavaş bağlantılarda oturum açma zaman aşımı sorununu düzeltmek için bir bilet oluştur.
+> Yavaş bağlantılarda giriş zaman aşımı sorununu düzeltmek için bir bilet oluştur.
 
-Ajan, `create_ticket` MCP aracını çağırır. Bu araçtaki öncelik bir **tamsayıdır**,
-bir ad değil:
+Bu, çalıştırılmadan önce onayınızı isteyen `create_ticket` aracını çağırır.
 
-```
-create_ticket(
-  workspace_id: "...",
-  title: "Fix login timeout on slow connections",
-  description: "...",
-  priority: 2
-)
-```
+## Bilet durumunu güncelleyin
 
-| Değer | Öncelik |
-| ----- | ------- |
-| `0`   | Yok     |
-| `1`   | Acil    |
-| `2`   | Yüksek  |
-| `3`   | Orta    |
-| `4`   | Düşük   |
+Bunu biletin özellik panelindeki **Durum** satırından, biletin sağ tık menüsündeki **Durum** alt menüsünden ya da birkaç bilet seçtikten sonra yüzen çubuktaki **Durum** çipinden değiştirin.
 
-Yalnızca `workspace_id` ve `title` zorunludur; `description`, `priority`,
-`assignee` (bir ajan kimliği) ve `team_id` isteğe bağlıdır. Araç, bir sağlayıcı
-eşitleme yazımı olarak sınıflandırılır ve çalışmadan önce onayınızı ister.
+Bir bileti, seçicinin listelediği herhangi bir duruma taşıyabilirsiniz; **Tamamlandı** ya da **İptal edildi** olan bir bileti yeniden açmak dahil. **Başarısız** işaretini yalnızca ajanlar koyar. Ajanlar, [Bilet yaşam döngüsü başvurusu](/tr-TR/kilavuz/referans/bilet-yasam-dongusu/) içindeki yaşam döngüsüne tabidir.
 
-## Bilet durumunu güncelleme
+Durum değişiklikleri, pipeline’ları tetikleyebilen alan olayları yayar. Bkz. [Pipeline tetikleyicilerini kurma](/tr-TR/kilavuz/nasil-yapilir/pipeline-tetikleyicileri/).
 
-Biletler şu yaşam döngüsünü izler:
-
-```
-backlog → open → inProgress ⇄ blocked
-                    ↓   ↑
-                 inReview
-                    ↓
-              done / failed   (terminal)
-```
-
-`done`, `failed` ve `cancelled` terminaldir. `cancelled` durumuna terminal
-olmayan her durumdan ulaşılabilir. `done` ve `failed` durumlarına `inProgress`
-veya `inReview` üzerinden ulaşılır; `open` doğrudan `blocked` durumuna da
-geçebilir. Arayüzdeki durum seçici `failed` dışındaki her durumu listeler —
-ajanlar bunu `fail_ticket` ile işaretler.
-
-Değiştirmek için şunlardan herhangi birini kullanın:
-
-- biletin özellikler bölmesindeki **Durum** satırı,
-- listede bir biletin sağ tık menüsündeki **Durum** alt menüsü,
-- birden çok bilet seçtikten sonra yüzen çubuktaki **Durum** çipi.
-
-:::note[Yaşam döngüsü grafiği sizi değil, ajanları bağlar]
-Arayüzden yapılan her durum değişikliği zorla geçirilir ve grafik tümüyle
-atlanır — bir bileti seçicinin listelediği her duruma taşıyabilirsiniz; `done`,
-`failed` veya `cancelled` bir bileti yeniden açmak dahil. Seçici hedef olarak
-`failed` sunmaz. Yukarıdaki diyagram ajanları ve otomasyonu yönetir: bir MCP
-aracının ya da bir uzlaştırıcının denediği geçersiz bir geçiş günlüğe yazılır ve
-yok sayılır, uygulanmaz.
-:::
-
-Durum değişiklikleri, pipeline'ları tetikleyebilen alan olayları
-(`TicketStatusChanged`, `TicketCompleted` ve diğerleri) yayımlar. Bkz.
-[Pipeline tetikleyicileri kurma](/tr-TR/kilavuz/nasil-yapilir/pipeline-tetikleyicileri/).
-
-## Bilet atama
+## Bir bileti atayın
 
 1. Bileti açın.
-2. Özellikler bölmesinde **Atanan** alanını ayarlayın — kendiniz, başka bir
-   çalışma alanı üyesi ya da bir ajan.
+2. Özellik panelinde **Atanan** alanını kendinize ya da bir ajana ayarlayın.
 
-:::caution[Atama hiçbir işi başlatmaz]
-Atama sahipliği kaydeder, fazlasını değil. Hiçbir alan oluşturmaz, hiçbir durumu
-değiştirmez ve hiçbir ajanı göndermez — `TicketAssigned`, arkasında hiçbir
-gönderici olmayan saf bir denetim sinyalidir. Bir ajanı çalıştırmak için ona bir
-alanda ileti gönderin (bkz.
-[Bir ajanla sohbet etme](/tr-TR/kilavuz/nasil-yapilir/ajanla-sohbet/)).
-
-Tek istisna: `TicketAssigned`, bir pipeline tetikleyicisi bağlayabileceğiniz bir
-olay türüdür; böylece kendi şablonunuz bir atamaya tepki verebilir.
+:::caution[Atama herhangi bir işi başlatmaz]
+Atama sahipliği kaydeder. Bir ajanı çalışmaya başlatmak için bir alanda ona ileti gönderin (bkz. [Ajanlara iş devretme](/tr-TR/kilavuz/nasil-yapilir/biletleri-devretme/)) ya da bir pipeline’a **Bilet atandı** tetikleyicisi verin.
 :::
 
-## Etiket ekleme
+## Etiket ekleyin
 
-Etiketler tek bir biletten değil, bilet listesinden toplu olarak uygulanır —
-özellikler bölmesinde etiket denetimi yoktur.
+Etiketler bilet listesinden uygulanır, tek bir biletten değil.
 
-1. Bilet listesindeki bir satırın üzerine gelin ve onay kutusunu işaretleyin.
-   İhtiyacınız kadarını işaretleyin; herhangi bir şey seçildiğinde yüzen bir
-   çubuk belirir.
+1. Bilet listesinde bir satırın üzerine gelin ve onay kutusunu işaretleyin. İhtiyacınız kadar işaretleyin; bir şey seçilir seçilmez yüzen bir çubuk belirir.
 2. Bu çubukta **Etiketler** çipini açın.
-3. Bir etiket seçin. Seçili olup bu etiketi barındırmayan her bilete eklenir;
-   var olan etiketler asla silinmez. **Etiketleri temizle** hepsini kaldırır.
-   Seçici, çalışma alanındaki bir bilette hâlihazırda bulunan etiketleri
-   listeler. Ajanlar `update_ticket` ya da `tickets.patch` ile yeni bir ad
-   ekleyebilir.
+3. Bir etiket seçin. Etiket, ona sahip olmayan seçili her bilete eklenir; mevcut etiketler asla silinmez. **Etiketleri temizle** hepsini kaldırır. Seçici, çalışma alanındaki bir bilette zaten bulunan etiketleri listeler; bir ajan yeni bir etiket ekleyebilir.
 
-## Biletleri ilişkilendirme
+## Biletleri bağlayın
 
-İlişkiler, özellikler bölmesindeki biletin **İlişkiler** kartında ya da listenin
-sağ tık menüsünde **İlişkilendir**'in arkasında bulunur.
+İlişkiler, özellik panelindeki biletin **İlişkiler** kartında ya da listenin sağ tık menüsündeki **İlişkilendir** altında bulunur.
 
 1. Bileti açın ve **İlişkiler** kartını bulun.
-2. Ekleme denetimine basın ve ilişkiyi seçin:
-
-| İlişki          | Anlamı                                  |
-| --------------- | --------------------------------------- |
-| **Alt konusu…** | Bu biletin üst öğesi diğeridir          |
-| **Üst konusu…** | Diğer bilet bunun alt öğesidir          |
-| **Engelleyen…** | Bu bilet diğeri tarafından engelleniyor |
-| **Engelliyor…** | Bu bilet diğerini engelliyor            |
-| **İlişkili…**   | Simetrik, yön belirtmez                 |
-| **Kopyası…**    | Bu bilet diğerinin kopyasıdır           |
-
+2. Ekleme denetimine basın ve ilişkiyi seçin: **Alt konusu…**, **Üst konusu…**, **Engelleyen…**, **Engelliyor…**, **İlişkili…** ya da **Kopyası…**.
 3. Hedef bileti seçin.
 
-**Kopyaları** kartta görünür ama seçicide görünmez — **Kopyası** ilişkisinin
-tersidir ve diğer biletten ayarlanır. Listelenen her ilişki, bağlı bileti açmak
-için tıklanabilir ve üzerine gelindiğinde kaldırılabilir.
+Listelenen her ilişki tıklandığında bağlı bileti açar ve üzerine gelindiğinde kaldırılabilir.
 
-Üst ve alt konu ilişkileri, bağlantı satırları olarak değil biletin kendisinde
-saklanır; bu yüzden bir üst öğenin silinmesi alt öğelerine zincirleme yansır
-(aşağıya bakın), engelleme ve ilişkili bağlantılar ise yansımaz.
+## Bir pull request bağlayın
 
-## İşbirlikçi ekleme
+**Bağlı pull request’ler** kartında **Pull request’i bağla** düğmesine basın ve açık bir pull request seçin.
 
-İşbirlikçiler bilet üzerindeki bir kadrodur — kimin, hangi sıfatla dahil olduğu.
+## İşbirlikçi ekleyin
+
+İşbirlikçiler, biletteki kişilerin bir listesidir: kimin, hangi sıfatla dahil olduğunu gösterir. Hiçbir şeye erişim vermezler.
 
 1. Bileti açın.
-2. **İşbirlikçi ekle** kartındaki kişi artı denetimine basın.
+2. **İşbirlikçi ekle** kartındaki kişi-artı denetimine basın.
 3. Bir ajan seçin.
 
-Üç rol şunlardır: **assignee**, **collaborator** (varsayılan) ve **reviewer**.
-Arayüz seçicisi yalnızca çalışma alanı ajanlarını listeler ve her zaman
-varsayılan rolü yazar; insanlar satır olarak görünebilir ama o menüde sunulmaz.
-MCP `add_ticket_collaborator` aracı bir `role` kabul eder.
+Bunun yerine bir ajanı bir sohbete almak için, onu alan başlığından bir katılımcı olarak ekleyin; bkz. [Alanlar](/tr-TR/kilavuz/nasil-yapilir/alanlar/).
 
-İşbirlikçi eklemek bir satır yazar ve hiçbir alan olayı yayımlamaz; hiçbir alan
-erişimi vermez. Bir ajanı bir konuşmaya koymak için onu bunun yerine alan
-başlığından katılımcı olarak ekleyin — bkz.
-[Alanlar](/tr-TR/kilavuz/nasil-yapilir/alanlar/).
+## Bir bileti silin
 
-## Bilet silme
-
-Özellikler bölmesinin altındaki **Bileti sil**'i, sağ tık menüsünü ya da birden
-çok bilet seçtikten sonra yüzen çubuğun silme eylemini kullanın.
+Özellik panelinin altındaki **Bileti sil** öğesini, sağ tık menüsünü ya da birden fazla seçtikten sonra yüzen çubuktaki silme eylemini kullanın.
 
 :::caution[Silme yalnızca yereldir]
-Harici bir takip sisteminden gelen bir bilet orada silinmez — hiçbir sağlayıcı
-bunu desteklemez — bu yüzden bir sonraki eşitlemede yeniden ortaya çıkabilir.
-Silme ayrıca zincirleme yansır: biletin işbirlikçileri ve varsa alt biletleri de
-onunla birlikte gider.
+Dış bir takip sisteminden gelen bir bilet orada silinmez; bu yüzden bir sonraki eşitlemede yeniden görünebilir. Alt konuları üst düzey biletler olarak kalır.
 :::
 
 ## İlgili kılavuzlar
@@ -193,4 +97,4 @@ onunla birlikte gider.
 ## İlgili kavramlar
 
 - [Biletler](/tr-TR/kilavuz/kavramlar/biletler/)
-- [Alan olayları](/tr-TR/kilavuz/kavramlar/alan-olaylari/)
+- [Etki alanı olayları](/tr-TR/kilavuz/referans/alan-olaylari/#biletler)

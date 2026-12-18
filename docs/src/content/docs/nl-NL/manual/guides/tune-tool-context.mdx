@@ -1,77 +1,50 @@
 ---
 title: De toolcontext van een agent afstemmen
-description: Inspecteer wat een run echt verstuurt, wijzig welke tools vooraf laden en bepaal of een slechte toolkeuze een gemiste ophaling of een promptprobleem was.
+description: Bekijk wat een run daadwerkelijk verstuurt, bepaal of een slechte toolkeuze een ophaalmisser of een promptprobleem was, en controleer of de promptcache werkt.
 slug: nl-NL/handleiding/gidsen/toolcontext-afstemmen
-sourceHash: 22a4306a97aa8da0332f8e3e20e06ed86119f1d5
+sourceHash: 35071cb461088cb22fa2d65b517cdfa1dd68c5b8
 ---
 
-Deze gids behandelt het praktische werk rond het tooloppervlak met twee niveaus: zien wat een run verstuurt, dat wijzigen en een agent diagnosticeren die naar de verkeerde tool greep. Lees [Toolcontext en promptcaching](/nl-NL/handleiding/concepten/toolcontext) voor het waarom achter dit ontwerp.
+Waarom een agent vooraf maar enkele tools ziet, lees je in [Toolcontext en promptcaching](/nl-NL/handleiding/concepten/toolcontext/).
 
 ## Bekijk wat een run echt verstuurt
 
-Open een gesprek en tik in de kop van het gesprek op de indicator voor contextgebruik. Die bouwt het exacte oppervlak op dat de volgende dispatch zou versturen, zonder iets uit te voeren. **Meer weergeven** (of het commando `/context`) opent de volledige contextverkenner, waar je elke tool kunt inspecteren.
+1. Open een gesprek en selecteer de indicator voor contextgebruik in de kop van het gesprek. Die bouwt het oppervlak opnieuw op dat de volgende run zou versturen, zonder iets uit te voeren.
+2. Selecteer **Meer weergeven** (of typ `/context`) om de contextverkenner te openen.
+3. Lees de toolsegmenten:
+   - **Tooldefinities** en **MCP & dynamische tools**: de directe set, met de echte tokenkosten van elke tool.
+   - **Tools die op aanvraag laden**: de uitgestelde index. Elke vermelding kost alleen zijn naam; open er een om te zien welk schema die *zou* kosten als de run hem zou laden.
 
-Twee segmenten zijn hier van belang:
-
-- **Tooldefinities** en **MCP & dynamische tools** — de directe set, met de echte tokenkosten van elke tool.
-- **Tools die op aanvraag laden** — de uitgestelde index. Elke vermelding kost alleen zijn naam, want een naam is alles wat het verzoek meedraagt; open je er een, dan zie je nog steeds de volledige beschrijving en het schema, zodat je kunt zien wat die *zou* kosten als de run hem erbij haalde.
-
-In een run met `repl` worden de tools die een script bereikt genoemd in de systeemprompt, en verschijnen ze in geen van beide segmenten.
-
-Als het uitgestelde segment leeg is, staat uitstelling uit voor deze server. Controleer `--tool-deferral` op de [`cc_server` CLI](/nl-NL/handleiding/referentie/cc-server-cli).
-
-## Wijzig welke tools vooraf laden
-
-De directe set is beleid, geen configuratie — hij staat in `ModeToolPolicy` (`packages/cc_domain/lib/features/mcp/domain/value_objects/mode_tool_policy.dart`) en geldt voor elke run:
-
-- `directTools` — de twaalf tools die elke run direct aanroept: `read`, `write`, `edit`, `search`, `find`, `bash` en `read_output`; `ask_user` en `task`; `todo_write`, `search_memory` en `send_message`.
-- `residentDiscovery` — `search_tools` en `list_my_tools`. Verwijder deze niet; zo bereikt een agent al het overige. Een run met `repl` krijgt `search_tools` zodra een tool bij eerste gebruik wordt geladen, en geen `list_my_tools`.
-- `directNamesFor(mode)` — de tools die een bepaalde [modus](/nl-NL/handleiding/concepten/modi/) voor de eigen lus toevoegt: de reviewwerkwoorden in reviewmodus, `submit_plan` in planmodus en `propose_orchestration` in orkestratiemodus.
-
-Twee regels bij het bewerken ervan:
-
-**Voeg een tool alleen toe als de meeste runs hem gebruiken.** Elke naam kost zijn schema bij elk verzoek van elke run, voor altijd. Een tool die belangrijk is wanneer hij wordt gebruikt, maar over het geheel genomen zeldzaam, hoort buiten de directe set — de agent kan hem nog steeds bereiken, vanuit een script of door hem bij eerste gebruik te laden.
-
-**Gebruik de echte naam van de tool.** Een directe naam die op geen enkele tool matcht, is inert: geen fout, geen waarschuwing, de tool blijft simpelweg buiten de directe set. `test/tooling/resident_tool_names_test.dart` vangt dit af, houdt de directe set van elke modus op hooguit 20 tools en houdt elke modus op hooguit 40 tools die vooraf worden meegestuurd; dat is precies het doel van de oefening — voorbij die band gaat de toolselectie meetbaar achteruit.
-
-De vereiste en vastgezette werkwoorden van een modus worden automatisch toegevoegd, dus je hoeft het eigen outputwerkwoord van een modus nooit te vermelden.
+In een run met `repl` staan de tools die een script bereikt genoemd in de systeemprompt en verschijnen ze in geen van beide segmenten. Als **Tools die op aanvraag laden** leeg is, staat uitstel op deze server uit: controleer `--tool-deferral` op de [`cc_server` CLI](/nl-NL/handleiding/referentie/cc-server-cli/).
 
 ## Diagnosticeer een slechte toolkeuze
 
-Wanneer een agent de verkeerde tool gebruikte of beweerde iets niet te kunnen, zoek dan uit welke van drie dingen er is gebeurd.
+Wanneer een agent de verkeerde tool gebruikte of beweerde iets niet te kunnen doen:
 
-### 1. Heeft hij gekeken?
-
-Elke run legt vast welke uitgestelde tools hij heeft geladen en wat de aanleiding was — een rechtstreekse aanroep op naam, of een zoekopdracht via `search_tools`. Open de gebeurtenissenstroom van de run (**Instellingen → Werkruimte → Agenten** → de agent → **Logboeken** → **Bekijken**) en zoek naar `[harness] loaded N deferred tool(s)`.
-
-- **Niets gelogd, en de agent zei dat de capaciteit ontbrak** — hij heeft nooit gekeken. Dat is een promptprobleem, geen ophaalprobleem: de uitgestelde index staat in zijn systeemprompt, met de instructie om een capaciteit pas als ontbrekend te bestempelen nadat een zoekopdracht leeg is teruggekomen.
-- **Een zoekopdracht gelogd, maar niets geladen** — een echte gemiste ophaling. Ga naar stap 2.
-- **Tools geladen, de verkeerde gebruikt** — de tools die hij vond, lijken te veel op elkaar. Ga naar stap 3.
-
-### 2. Een gemiste ophaling verhelpen
-
-`search_tools` matcht op namen, beschrijvingen en argumentnamen. Een gemiste ophaling betekent bijna altijd dat de beschrijving niet de woorden bevat die de agent gebruikte.
-
-Voeg ze toe. Beschrijvingen vormen de ophaalindex, dus **maak ze langer in plaats van ze in te korten** — schrijf het vocabulaire dat een operator daadwerkelijk zou intypen ("toewijzen", "overdragen", "geven aan"), niet alleen het interne zelfstandig naamwoord. Een beschrijving inkorten om tokens te sparen kost je zowel de zoektreffer als de selectienauwkeurigheid, en levert naast het schema bijna niets op.
-
-Als de juiste tool bestaat maar laag scoort, is dat waarvoor het argument `limit` dient; de eigen beschrijving van de tool zegt de agent een zoekopdracht te verbreden die dichtbij lijkt maar er net naast zit.
-
-### 3. Dubbelgangers aanpakken
-
-Als twee tools beschrijvingen hebben die hetzelfde zouden lezen voor iemand die het verschil niet al kent, dan gokt het model. Voeg ze samen tot één tool met een onderscheidend argument.
-
-`ticket_relation` en `ticket_pr_link` volgen dit patroon: elk regelt het koppelen en ontkoppelen via een onderscheidend argument. Een keuze *binnen* één aanroep, met de volledige context van het verzoek, is betrouwbaarder dan een keuze tussen twee gelijkende beschrijvingen.
-
-Houd tools gescheiden wanneer ze een andere goedkeuringspoort, een andere auditlogging of een andere weergave nodig hebben — dat zijn redenen waarom samenvoegen je iets echts zou kosten.
+1. Open het logboek van de run: **Instellingen → Werkruimte → Agenten**, selecteer de agent, en klik dan op **Logboeken** en **Bekijken** bij de run.
+2. Zoek naar `[harness] loaded N deferred tool(s)` en lees wat er is gebeurd:
+   - **Niets gelogd, en de agent zei dat de capaciteit ontbrak**: hij heeft nooit gekeken. Dat is een promptprobleem, geen ophaalprobleem; vertel hem de tool te zoeken.
+   - **Een zoekopdracht gelogd, maar niets geladen**: een ophaalmisser. Ga naar stap 3.
+   - **Tools geladen, de verkeerde gebruikt**: de tools die hij vond, lijken te veel op elkaar. Ga naar stap 4.
+3. Verhelp een ophaalmisser. `search_tools` matcht op namen, beschrijvingen en argumentnamen, dus een misser betekent bijna altijd dat de beschrijving de woorden mist die de agent gebruikte. Voor een tool van een MCP-server die je hebt verbonden, voeg je die woorden toe aan de beschrijving ("toewijzen", "overdragen", "geven aan"). Maak beschrijvingen liever langer dan korter: ze vormen de zoekindex.
+4. Verhelp tools die er bijna hetzelfde uitzien. Als twee tools van je server beschrijvingen hebben die voor iemand die het verschil nog niet kent hetzelfde klinken, voeg ze samen tot één tool met een argument dat ze onderscheidt. Houd ze apart wanneer ze verschillende goedkeuring nodig hebben.
 
 ## Controleer of de promptcache werkt
 
-Het percentage cachetreffers is te zien in **Observeerbaarheid → Overzicht** als **Cache-percentage**. Een gezond, lang lopend gesprek staat hoog; staat het aanhoudend laag, dan herschrijft iets bij elke beurt het voorvoegsel.
+1. Open **Observeerbaarheid → Overzicht** en lees **Cache-percentage**. Een langlopend gesprek hoort hoog te staan.
+2. Als het aanhoudend laag is, herschrijft iets elke beurt het begin van de prompt. Gangbare oorzaken:
+   - **Een wijziging van model of inspanning midden in een gesprek.** Beide wijzigen het voorvoegsel. Subagenten op een lagere inspanning laten draaien om geld te besparen kan meer kosten aan verloren cachedeling dan het oplevert.
+   - **Frequente compactie.** Compactie herschrijft de geschiedenis, dus compacteer zelden en diep in plaats van vaak en oppervlakkig.
+   - **Tekst die vroeg in de prompt verandert**, zoals een tijdstempel in de instructies of regels van een agent.
 
-Veelvoorkomende oorzaken, in volgorde van waarschijnlijkheid:
+Om te controleren of een gedragsverandering uit het uitgestelde toolaanbod komt, herstart je de server met `--tool-deferral=off` en vergelijk je. Blijft het gedrag hetzelfde, dan is uitstel niet de oorzaak.
 
-- **Alles wat vroeg in de prompt niet-deterministisch is.** Een tijdstempel, een verzoek-id of een set die in wisselende volgorde wordt doorlopen, is genoeg.
-- **Een wijziging van model of inspanning midden in een gesprek.** Beide wijzigen het voorvoegsel. Bij subagenten gaat dit extra makkelijk mis: kinderen op een lagere inspanning laten draaien om geld te sparen kan meer kosten aan verloren cachedeling dan het oplevert.
-- **Frequente compactie.** Compactie herschrijft de geschiedenis per ontwerp, dus de kosten zijn reëel; de oplossing is om zelden en diep te compacteren in plaats van vaak en oppervlakkig.
+## Gerelateerde concepten
 
-Uitstelling uitzetten met `--tool-deferral=off` is een geldige A/B-test om te isoleren of een gedragswijziging van het oppervlak met twee niveaus kwam. Met die flag uit stuurt een run de definitie van elke toegelaten tool mee, behalve dat een run met `repl` de tools die een script mag aanroepen nog steeds vanuit scripts aanroept; als het gedrag met uitstelling uit aanhoudt, is uitstelling dus niet de oorzaak.
+- [Toolcontext en prompt-caching](/nl-NL/handleiding/concepten/toolcontext/)
+- [Codemodus](/nl-NL/handleiding/concepten/codemodus/)
+
+## Gerelateerde gidsen
+
+- [De MCP-server gebruiken](/nl-NL/handleiding/gidsen/mcp-server/)
+- [Een agent diagnosticeren](/nl-NL/handleiding/gidsen/agent-diagnosticeren/)

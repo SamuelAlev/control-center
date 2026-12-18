@@ -2,106 +2,45 @@
 title: Spusťte orchestaci
 description: Požádej orchestrátora o plán, projdi ho a uprav v Plan Studio, schval jednou a nech vygenerovanou pipeline udělat práci.
 slug: cs-CZ/prirucka/navody/spusteni-orchestrace
-sourceHash: 551c61fa3c5c540de1e9eabdd94511c8ab324a4b
+sourceHash: 5c79a43b4578f8f39ca71a51b8c12d41f4ce183f
 ---
 
-Tenhle návod ukáže, jak z jednoho velkého cíle udělat plán pro celý tým, který
-poběží sám. Jak to funguje, popisuje
-[Orchestace](/cs-CZ/prirucka/koncepty/orchestrace/).
-
-## Kdy použít orchestraci
-
-Sáhni po orchestraci, když je zadání větší než jeden agent a přesné kroky ještě
-neznáš. Jeden úkol pošli agentovi v
-[prostoru](/cs-CZ/prirucka/navody/chat-s-agentem/). Postup, který umíš zapsat
-ručně, slož jako
-[šablonu pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/).
+Sáhni po orchestraci, když je zadání větší než jeden agent a přesné kroky ještě neznáš. Pro jediný úkol pošli zprávu agentovi v [prostoru](/cs-CZ/prirucka/navody/chat-s-agentem/). Pro postup, který umíš zapsat ručně, sestav [pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/). Jak orchestrace funguje, viz [Orchestrace](/cs-CZ/prirucka/koncepty/orchestrace/).
 
 ## Krok 1: Požádej o plán
 
-1. Otevři (nebo založ) prostor a **nadřazený ticket**. Návrh ho vyžaduje
-   (`propose_orchestration` bere `ticket_id`); sdílený prostor se vezme z
-   toho ticketu.
-2. Volitelně přepni rozbalovací nabídku režimu v composeru na **Orchestrate**.
-   Režim agenta zúží na čtení a navrhování: paměť, graf kódu, čtení repozitáře
-   a ticketů, `propose_orchestration` a nástroje playbooků. Místo plánu kód
-   psát nezačne.
+1. Otevři (nebo založ) prostor a **nadřazený ticket**. Každý návrh se vztahuje k jednomu z nich a sdílený prostor se vezme z toho ticketu.
+2. Volitelně přepni režim konverzace na **Orchestrace**, aby agent plánoval místo psaní kódu (viz [Režimy](/cs-CZ/prirucka/koncepty/rezimy/)).
 3. Oslov orchestrátora přes @ (obvykle agenta CEO) a cíl napiš obyčejně:
 
 > @ceo Prozkoumej konkurenční prostředí offline-first záznamníku schůzek
 > a napiš jednostránkový dokument k pozicování.
 
-Orchestrátor odpoví ve prostoru strukturovanou kartou **návrhu**: role, které
-potřebuje, práce rozložená do podřízených ticketů, volitelná fáze průzkumu a
-diskuse, krok syntézy, který vytvoří výstup, a rozpočet.
-
-Návrh je typovaný objekt, takže ho aplikace před spuštěním ověří (správně
-utvořené role, deklarovaná výstupní schémata, DAG bez cyklů). Návrh, který
-ověřením neprojde, schválit nejde.
-
 ## Krok 2: Projdi návrh a uprav ho
 
-Karta v konverzaci nabízí tři akce: **Schválit plán**, **Odmítnout** a
-**Otevřít**. **Otevřít** otevře plán v Plan Studio jako kartu editoru. Samotnou
-kartu upravit nejde.
+Karta nabízí **Schválit plán**, **Odmítnout** a **Otevřít**.
 
-Cokoli chceš změnit, otevři přes **Otevřít** a uprav v inspektoru vpravo:
-
-- **Název**, **Popis**, **Role**, **Závisí na** a **Výstupní schéma (JSON)**
-  u libovolného kroku práce. **Role** je klíč role, která v plánu už je a krok
-  vlastní. Ke konkrétnímu pojmenovanému agentovi roli z inspektoru nepřipneš.
-  Seznam náborů a rozpočet inspektor k úpravě nenabízí.
-
-Jen ke čtení zůstávají strukturální uzly (průzkum, diskuse, syntéza) a každý
-uzel, jehož práce už proběhla. Upravovat jde, jen dokud je orchestrace ve
-stavu `proposed`.
-
-Než se rozhodneš, stiskni na liště schválení **Odhadnout**. Dostaneš rozsahy
-nákladů, trvání a dosahu dopadu. Celý editor je v
-[Pracujte v Plan Studio](/cs-CZ/prirucka/navody/plan-studio/).
-
-:::note[Rozpočet drží běh]
-Rozpočet návrhu se porovná s _odhadem_ na liště schválení. Když horní konec odhadu strop překročí, součet zčervená s varováním „nad rozpočtem“. Během provádění plánu server před každým novým krokem zkontroluje útratu. Na rozpočtu se běh podrží a nic nového nezačne; kroky, které už běží, dokončí. Kdo běh spustil, dostane oznámení a pokračuje tlačítkem **Zvýšit limit** na stránce běhu pipeline. Viz [Spravujte náklady](/cs-CZ/prirucka/navody/sprava-nakladu/).
-:::
+Před potvrzením stiskni v liště schválení **Odhad** a získej rozsahy nákladů, trvání a dosahu dopadu. Editor popisuje [Práce v Plan Studio](/cs-CZ/prirucka/navody/plan-studio/).
 
 ## Krok 3: Schval
 
-Plán schval z karty v konverzaci, nebo z lišty schválení v Plan Studio. **Tohle je jediné rozhodnutí, které uděláš.** Schválit smí jen operátor: nástroj MCP na to není. Agent návrh podá a revize pošle. Schválení zůstane na tobě. Schválení vyžaduje právo zápisu do repozitářů prostoru a běh pak jedná za osobu, která plán schválila.
-
-Odtud deterministický materializátor (čistá funkce, bez LLM) udělá z návrhu
-skutečnou [pipeline](/cs-CZ/prirucka/koncepty/pipelines/) a postaví kostru:
-
-- najme nové role (a zapíše id najatých agentů, aby se pád uprostřed schválení
-  dal obnovit bez duplicitních náborů)
-- sdruží role do **týmu**
-- založí **projekt** a zařadí pod něj nadřazený ticket
-- spustí **běh pipeline**, který to celé pohání
-
-Stav přejde na `approved`, pak na `executing`.
+Stiskni **Schválit plán** na kartě nebo v liště schválení v Plan Studio. Schválení vyžaduje zápisový přístup k repozitářům prostoru a běh pak jedná za tebe.
 
 ## Krok 4: Sleduj běh
 
-Podřízené tickety se provedou jako kroky pipeline. Když jsi zapnul kolo
-diskuse, každá role nejdřív napíše stanovisko. Postup se ukáže tam, kam se
-díváš už teď:
+Sleduj průběh na:
 
 - **nadřazený ticket**, ke kterému je orchestrace ukotvená
-- sdílený **prostor**, ve kterém tým mluví a řádek plánu sleduje stav každého
-  uzlu
-- detail **běhu pipeline**, s obvyklým grafem a nákladem za krok. Viz
-  [Sledujte běhy pipeline](/cs-CZ/prirucka/navody/sledovani-pipeline/)
-- **projekt**, pod který se nadřazený ticket zařadil
+- sdílený **prostor**, kde řádek plánu sleduje stav každého kroku
+- stránka **běh pipeline** s grafem a nákladem za krok (viz [Sledování běhů pipeline](/cs-CZ/prirucka/navody/sledovani-pipeline/))
 
-Jakmile jsou podřízené tickety hotové, stav přejde na `synthesizing` a krok
-syntézy vytvoří výstup. Text se zveřejní ve sdíleném prostoru, nadřazený
-ticket se označí jako dokončený a stav přejde na `completed`.
+Když běh dosáhne limitu plánu, je podržen, a ne selhal. Dostaneš oznámení a na stránce běhu pipeline stiskni **Zvýšit limit**, abys pokračoval (viz [Správa nákladů](/cs-CZ/prirucka/navody/sprava-nakladu/#zastropuj-autonomní-běh)).
 
 ## Zastav ji dřív
 
-Na kartě v konverzaci stiskni **Zrušit orchestraci**, nebo na liště schválení
-v Plan Studio **Zrušit běh**. Zrušení strhne práci, která právě běží.
+Stiskni **Zrušit orchestraci** na kartě, nebo **Zrušit běh** na liště schválení v Plan Studio.
 
-Orchestrace selže, když selže materializace, nebo když selže její vygenerovaný běh pipeline (průzkum, diskuse, syntéza nebo persist; tyhle kroky při selhání nepokračují). Vygenerované kroky **práce** při selhání vždy pokračují, takže jeden spadlý podřízený ticket běh neshodí. Dosažení rozpočtu běh pouze podrží, nemění ho na selhání, a prahu „selhaly všechny podřízené tickety“ orchestrace nemá.
+Jeden neúspěšný podúkol neselže celý běh: kroky práce pokračují i po selhání.
 
 ## Související návody
 

@@ -664,47 +664,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get guardrailProbeSource => 'Источник:';
 
   @override
-  String get guardrailAdapterMatrix => 'Где применяются правила';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      'Справка как есть: где каждый эффект реально перехватывается, по каждому исполнителю агента. Это описание факта, а не гарантия — эффекты вне канала исполнителя перехватить нельзя.';
-
-  @override
-  String get guardrailEffectColumn => 'Эффект';
-
-  @override
   String get guardrailAdapterHarness => 'Встроенный раннер';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => 'Нижняя граница песочницы';
-
-  @override
-  String get guardrailEnforcementPolicyGate => 'Шлюз политики';
-
-  @override
-  String get guardrailEnforcementSandbox => 'Только песочница';
-
-  @override
-  String get guardrailEnforcementNone => 'Не применяется';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp =>
-      'Решение о разрешении проверяется до выполнения эффекта и может его заблокировать.';
-
-  @override
-  String get guardrailEnforcementSandboxHelp =>
-      'Ограничивает только песочница; правило разрешений не учитывается.';
-
-  @override
-  String get guardrailEnforcementNoneHelp =>
-      'Решение только рекомендательное — здесь его нельзя перехватить.';
 
   @override
   String get obsStatCost => 'стоимость';
@@ -1832,8 +1795,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deletePipelineRun => 'Удалить запуск конвейера';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return 'Удалить этот запуск «$template»? Это действие нельзя отменить.';
+  String deletePipelineRunConfirm(String pipeline) {
+    return 'Удалить этот запуск «$pipeline»? Это действие нельзя отменить.';
   }
 
   @override
@@ -1877,9 +1840,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return '$count символов проиндексировано';
   }
-
-  @override
-  String get nodeConfigAdvanced => 'Дополнительно';
 
   @override
   String get nodeConfigReducer => 'Редьюсер';
@@ -2055,9 +2015,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => 'конвейер';
-
-  @override
-  String get activityTargetTemplate => 'шаблон';
 
   @override
   String get activityTargetProvider => 'провайдер';
@@ -4322,6 +4279,14 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return 'Ваше обсуждение в $location в pull request $pullRequest закрыто.';
+  }
+
+  @override
   String get notificationGroupAgents => 'Агенты';
 
   @override
@@ -4458,9 +4423,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => 'Открыть в';
-
-  @override
-  String get prMenuEditors => 'Редакторы';
 
   @override
   String get prMenuCopyPrompt => 'Как промпт';
@@ -5608,19 +5570,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notificationSoundChime => 'Перезвон';
 
   @override
-  String get notificationSoundPop => 'Хлопок';
+  String get notificationSoundSoftPing => 'Мягкий пинг';
 
   @override
   String get notificationSoundDing => 'Динь';
 
   @override
-  String get notificationSoundWhoosh => 'Свист';
+  String get notificationSoundBell => 'Колокольчик';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros (мягкий)';
+  String get notificationSoundDeskBell => 'Настольный звонок';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros (жёсткий)';
+  String get notificationSoundMessageLanded => 'Пришло сообщение';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5902,17 +5867,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Включите конвейер и разрешите ручной запуск в его редакторе, чтобы запускать его здесь.';
 
   @override
-  String get pipelineRunManageTemplates => 'Управление конвейерами';
-
-  @override
-  String get pipelineRunSettingsTitle => 'Ручной запуск';
-
-  @override
-  String get pipelineRunSettingsAllow => 'Разрешить ручной запуск';
-
-  @override
-  String get pipelineRunSettingsAllowHelp =>
-      'Показывать этот конвейер на странице запуска, чтобы его можно было запустить вручную.';
+  String get pipelineRunManagePipelines => 'Управление конвейерами';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => 'Параллельность';
@@ -5987,10 +5942,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pipelineInputTypeSelect => 'Список';
 
   @override
-  String get pipelinesEmpty => 'Пока нет запусков конвейеров';
+  String get pipelineRunsEmpty => 'Пока нет запусков конвейеров';
 
   @override
-  String get pipelinesEmptyHint =>
+  String get pipelineRunsEmptyHint =>
       'Нажмите «Запустить конвейер», чтобы начать.';
 
   @override
@@ -6306,35 +6261,57 @@ class AppLocalizationsRu extends AppLocalizations {
   String get teamHasLeaderTooltip => 'Есть лидер';
 
   @override
-  String get pipelineTemplatesNav => 'Шаблоны конвейеров';
+  String get pipelinesNav => 'Конвейеры';
 
   @override
-  String get pipelineTemplatesTitle => 'Шаблоны конвейеров';
+  String get pipelinesTitle => 'Конвейеры';
 
   @override
-  String get pipelineTemplatesSubtitle =>
+  String get pipelinesSubtitle =>
       'Редактор с перетаскиванием для конвейеров, которые оркестрируют агентов.';
 
   @override
-  String get pipelineTemplatesNew => 'Новый шаблон';
+  String get pipelinesNew => 'Новый конвейер';
 
   @override
-  String get pipelineTemplatesEmpty =>
-      'Пока нет шаблонов конвейеров. Создайте первый, чтобы начать.';
+  String get pipelinesEmpty =>
+      'Пока нет конвейеров. Создайте первый, чтобы начать.';
 
   @override
-  String get pipelineTemplateBuiltInBadge => 'Встроенный';
+  String get pipelineBuiltInBadge => 'Встроенный';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => 'Удалить шаблон?';
+  String get pipelineDuplicate => 'Дублировать';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return 'Удалить шаблон конвейера $name? Это действие нельзя отменить.';
+  String pipelineCopyName(String name) {
+    return '$name (копия)';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle =>
+  String get pipelineMoreActions => 'Ещё действия';
+
+  @override
+  String get pipelineReadOnlyNotice =>
+      'Встроенные конвейеры доступны только для чтения. Создайте копию, чтобы внести изменения.';
+
+  @override
+  String get pipelineAlwaysOn =>
+      'Всегда включено. От этого конвейера зависят другие функции.';
+
+  @override
+  String get pipelineTriggerLabel => 'Триггер';
+
+  @override
+  String get pipelineDeleteConfirmTitle => 'Удалить конвейер?';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return 'Удалить конвейер $name? Это действие нельзя отменить.';
+  }
+
+  @override
+  String get pipelineEditorSubtitle =>
       'Перетащите типы узлов с боковой панели на холст и соедините их.';
 
   @override
@@ -6389,10 +6366,122 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nodeConfigTitle => 'Настройки узла';
 
   @override
-  String get nodeConfigKind => 'Тип';
+  String get nodeConfigLabel => 'Метка';
 
   @override
-  String get nodeConfigLabel => 'Метка';
+  String get nodeSectionSubPipeline => 'Вложенный конвейер';
+
+  @override
+  String get nodeConfigCallPipeline => 'Конвейер для запуска';
+
+  @override
+  String get nodeConfigCallPipelineHint => 'Выберите конвейер…';
+
+  @override
+  String get nodeConfigCallPipelineMissing =>
+      'Для этого шага нужен конвейер для запуска.';
+
+  @override
+  String get nodeConfigCallNoPipeline => 'Конвейер не выбран';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      'С чего начинает вызванный конвейер. Введите значение или плейсхолдер в двойных фигурных скобках, чтобы передать значение из этого запуска. Плейсхолдер без других символов передаёт значение как есть, поэтому список остаётся списком. Они имеют приоритет над входными ключами с таким же именем.';
+
+  @override
+  String get nodeConfigCallInputName => 'Имя поля';
+
+  @override
+  String get nodeConfigCallInputValue => 'Значение';
+
+  @override
+  String get nodeSectionTask => 'Агент и промпт';
+
+  @override
+  String get nodeSectionGoal => 'Бюджет и условия';
+
+  @override
+  String get nodeSectionData => 'Входы и выход';
+
+  @override
+  String get nodeSectionFlow => 'Когда запускается';
+
+  @override
+  String get nodeSectionFailure => 'Таймаут и повторы';
+
+  @override
+  String get nodeSectionOutputRules => 'Правила выхода';
+
+  @override
+  String get nodeSectionRetention => 'Хранение';
+
+  @override
+  String get nodeSectionFilter => 'Фильтр';
+
+  @override
+  String get triggerSectionTiming => 'Время запуска';
+
+  @override
+  String get triggerSectionEndpoint => 'Эндпоинт';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return 'Задано: $count';
+  }
+
+  @override
+  String get nodeConfigStartWhen => 'Запускать, когда';
+
+  @override
+  String get nodeConfigStartWhenAny => 'Завершился любой входящий шаг';
+
+  @override
+  String get nodeConfigStartWhenAll => 'Завершились все входящие шаги';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return 'Открыто узлом $node';
+  }
+
+  @override
+  String get nodeConfigRoomHint => 'Выберите пространство…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      'Где работают агенты этого узла: пространство, которое узел Open conversation открывает для запуска, или существующее пространство.';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      'Этому узлу нужно пространство. Добавьте перед ним узел Open conversation или выберите существующее пространство.';
+
+  @override
+  String get nodeSectionNotification => 'Уведомление';
+
+  @override
+  String get nodeConfigNotifyTitle => 'Заголовок';
+
+  @override
+  String get nodeConfigNotifyTitleHint => 'Конвейер завершён';
+
+  @override
+  String get nodeConfigNotifyMessage => 'Сообщение';
+
+  @override
+  String get nodeSectionLoop => 'Цикл';
+
+  @override
+  String get nodeConfigLoopList => 'Список для перебора';
+
+  @override
+  String get nodeConfigLoopListHelp =>
+      'Ключ состояния, в котором хранится список. Узел запускает своего агента один раз для каждого элемента.';
+
+  @override
+  String get nodeConfigLoopItem => 'Имя элемента';
+
+  @override
+  String get nodeConfigLoopItemHelp =>
+      'Как называется каждый элемент в промпте, в виде плейсхолдера в двойных фигурных скобках. Оставьте пустым, чтобы использовать item.';
 
   @override
   String get nodeConfigAgent => 'Агент';
@@ -6464,6 +6553,93 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nodeConfigOutputKey => 'Ключ выхода';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return 'Следующие шаги читают его как $reference.';
+  }
+
+  @override
+  String get variableInsert => 'Вставить переменную';
+
+  @override
+  String get variableNoMatch => 'Нет подходящих переменных';
+
+  @override
+  String get variableSourceStep => 'Выходы шагов';
+
+  @override
+  String get variableSourceInput => 'Входные данные запуска';
+
+  @override
+  String get variableSourceTrigger => 'Триггер';
+
+  @override
+  String get variableSourceRun => 'Каждый запуск';
+
+  @override
+  String get variableSourceLoop => 'Этот цикл';
+
+  @override
+  String variableFromStep(String step) {
+    return 'Записывает шаг $step';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return 'Отправляет триггер $trigger';
+  }
+
+  @override
+  String get variableFromTriggerAny => 'Отправляет триггер';
+
+  @override
+  String variableFromInput(String input) {
+    return 'Входные данные запуска $input, заполняются при ручном запуске';
+  }
+
+  @override
+  String get variableFromRun => 'Задаётся при каждом запуске';
+
+  @override
+  String get variableFromLoop => 'Элемент, который обрабатывает этот цикл';
+
+  @override
+  String get variableMayBeMissing =>
+      'Есть не в каждом запуске. Если её нет, читается как пустая.';
+
+  @override
+  String get variableUnknown =>
+      'Ни один предыдущий шаг её не задаёт. Она читается как пустая.';
+
+  @override
+  String get variableUnverified =>
+      'Для этого шага не указана. Она читается как пустая, если триггер её не отправляет.';
+
+  @override
+  String variableNotUpstream(String step) {
+    return 'Шаг $step записывает её, но не выполняется до этого шага. Соедините этот шаг выше по потоку.';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return 'Недоступно здесь: $names';
+  }
+
+  @override
+  String get variableTypeText => 'Текст';
+
+  @override
+  String get variableTypeNumber => 'Число';
+
+  @override
+  String get variableTypeBoolean => 'Истина или ложь';
+
+  @override
+  String get variableTypeList => 'Список';
+
+  @override
+  String get variableTypeObject => 'Объект';
+
+  @override
   String get nodeConfigPrompt => 'Шаблон промпта';
 
   @override
@@ -6476,9 +6652,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       'Запускается через bash -c в песочнице ОС. В GH_TOKEN и GITHUB_TOKEN — токен только для чтения для связанного репозитория. Плейсхолдеры перед выполнением берутся в кавычки и подставляются.';
-
-  @override
-  String get nodeConfigRouteKeys => 'Ключи маршрута';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6573,9 +6746,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get syncHealthTitle => 'Состояние синхронизации';
-
-  @override
-  String get syncHealthNoConfigs => 'Подключений синхронизации пока нет';
 
   @override
   String get syncHealthNeverSynced => 'Никогда не синхронизировалось';
@@ -7309,6 +7479,42 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => 'Кто-то';
+
+  @override
+  String get prHiddenCommentAbuse =>
+      'Этот комментарий помечен как злоупотребление.';
+
+  @override
+  String get prHiddenCommentOffTopic =>
+      'Этот комментарий помечен как не по теме.';
+
+  @override
+  String get prHiddenCommentOutdated =>
+      'Этот комментарий помечен как устаревший.';
+
+  @override
+  String get prHiddenCommentResolved =>
+      'Этот комментарий помечен как решённый.';
+
+  @override
+  String get prHiddenCommentDuplicate =>
+      'Этот комментарий помечен как дубликат.';
+
+  @override
+  String get prHiddenCommentSpam => 'Этот комментарий помечен как спам.';
+
+  @override
+  String get prHiddenCommentLowQuality =>
+      'Этот комментарий помечен как низкокачественный.';
+
+  @override
+  String get prHiddenCommentOther => 'Этот комментарий помечен как скрытый.';
+
+  @override
+  String get prHiddenCommentShow => 'Показать комментарий';
+
+  @override
+  String get prHiddenCommentHide => 'Скрыть комментарий';
 
   @override
   String updatedAgo(String age) {
@@ -13722,9 +13928,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Более узкая область перекрывает более широкую. Правила, заданные здесь, дополняют унаследованные.';
 
   @override
-  String get guardrailSetHere => 'Задано здесь';
-
-  @override
   String get guardrailClearAllHere => 'Очистить все';
 
   @override
@@ -13905,9 +14108,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => 'Резидентная память';
-
-  @override
-  String get installedLabel => 'Установлено';
 
   @override
   String get notInstalledLabel => 'Не установлено';
@@ -14929,7 +15129,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupScheduledExplainer =>
-      'Копии, которые сохраняет конвейер резервного копирования каждого рабочего пространства. Расписание и срок хранения задаются в шаблоне конвейера.';
+      'Копии, которые сохраняет конвейер резервного копирования каждого рабочего пространства. Расписание и срок хранения задаются в этом конвейере.';
 
   @override
   String get backupScheduledNone => 'Резервных копий пока нет';
@@ -15384,13 +15584,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return 'Не удалось запустить исправление конфликтов: $error';
   }
-
-  @override
-  String get settingsLinks => 'Ссылки';
-
-  @override
-  String get linksSettingsDescription =>
-      'Выберите, где открываются ссылки извне Control Center, например pull request, открытый из GitHub.';
 
   @override
   String get repoLinkRememberedTitle => 'Запомненные рабочие пространства';
@@ -16850,6 +17043,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get guardrailClassHostExecution => 'Выполнение команд на хосте';
 
   @override
+  String get guardrailClassControlPlaneWrite =>
+      'Изменять пространства, разговоры и запуски';
+
+  @override
+  String get guardrailClassControlPlaneDelete =>
+      'Удалять пространства, пайплайны и запуски';
+
+  @override
+  String get guardrailClassAutomationChange =>
+      'Изменять пайплайны, триггеры и расписания';
+
+  @override
+  String get guardrailClassRunStart =>
+      'Начинать запуски в других пространствах и пайплайнах';
+
+  @override
+  String get guardrailAlwaysAsks => 'Всегда спрашивает человека';
+
+  @override
   String get environmentUrls => 'URL-адреса';
 
   @override
@@ -17474,18 +17686,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get connectFactMode => 'Приложения для входа';
-
-  @override
-  String get connectFactHealth => 'Состояние';
-
-  @override
-  String get connectFactEpoch => 'Версия конфигурации';
-
-  @override
-  String get connectHealthOff => 'Не используется';
-
-  @override
-  String get connectHealthOk => 'Работает';
 
   @override
   String get connectHealthDown => 'Не работает';
@@ -19614,19 +19814,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Агенты могут написать короткий скрипт, который вызывает их инструменты, вместо того чтобы вызывать их по одному.';
 
   @override
-  String get codeModeStatusLabel => 'Статус';
-
-  @override
-  String get codeModeFactAvailability => 'На этом сервере';
-
-  @override
-  String get codeModeAvailable => 'Доступен';
-
-  @override
   String get codeModeUnavailable => 'Недоступен';
-
-  @override
-  String get codeModeFactRunner => 'Раннер';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -23287,13 +23475,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get reviewFindingReply => 'Ответить';
 
   @override
-  String get settingsUserGeneral => 'Общие';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      'Лента новостей и место, где открываются ссылки из-за пределов Control Center.';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -23436,4 +23617,309 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsSearchClear => 'Очистить поиск';
+
+  @override
+  String get scmMenuPull => 'Pull';
+
+  @override
+  String get scmMenuPush => 'Push';
+
+  @override
+  String get scmMenuFetch => 'Fetch';
+
+  @override
+  String get scmMenuCommitStaged => 'Закоммитить проиндексированное';
+
+  @override
+  String get scmMenuCommitAll => 'Закоммитить все';
+
+  @override
+  String get scmMenuUndoLastCommit => 'Отменить последний коммит';
+
+  @override
+  String get scmMenuAmend => 'Исправить коммит';
+
+  @override
+  String get scmMenuAmendStaged => 'Исправить коммит проиндексированным';
+
+  @override
+  String get scmMenuAmendAll => 'Исправить коммит всеми изменениями';
+
+  @override
+  String get scmMenuCopyPatch => 'Скопировать как патч';
+
+  @override
+  String get scmMenuPullPush => 'Pull, push';
+
+  @override
+  String get scmMenuSync => 'Синхронизировать';
+
+  @override
+  String get scmMenuPullRebase => 'Pull (rebase)';
+
+  @override
+  String get scmMenuFetchPrune => 'Fetch (prune)';
+
+  @override
+  String get scmMenuBranch => 'Ветки';
+
+  @override
+  String get scmMenuMerge => 'Слить…';
+
+  @override
+  String get scmMenuRebase => 'Rebase…';
+
+  @override
+  String get scmMenuCreate => 'Создать…';
+
+  @override
+  String get scmMenuRename => 'Переименовать…';
+
+  @override
+  String get scmMenuDelete => 'Удалить…';
+
+  @override
+  String get scmMenuDeleteRemote => 'Удалить из удалённого…';
+
+  @override
+  String get scmMenuStash => 'Stash';
+
+  @override
+  String get scmMenuStashUntracked => 'Stash (с неотслеживаемыми)';
+
+  @override
+  String get scmMenuStashStaged => 'Stash проиндексированного';
+
+  @override
+  String get scmMenuStashApplyLatest => 'Применить последний';
+
+  @override
+  String get scmMenuStashApply => 'Применить…';
+
+  @override
+  String get scmMenuStashPopLatest => 'Pop последнего';
+
+  @override
+  String get scmMenuStashPop => 'Pop…';
+
+  @override
+  String get scmMenuStashDrop => 'Удалить…';
+
+  @override
+  String get scmMenuStashDropAll => 'Удалить все…';
+
+  @override
+  String get scmPickMergeBranch => 'Выберите ветку для слияния';
+
+  @override
+  String get scmPickRebaseBranch => 'Выберите ветку для rebase';
+
+  @override
+  String get scmRenameBranchTitle => 'Переименовать ветку';
+
+  @override
+  String get scmPickDeleteBranch => 'Выберите ветку для удаления';
+
+  @override
+  String get scmPickDeleteRemoteBranch =>
+      'Выберите удалённую ветку для удаления';
+
+  @override
+  String get scmCreateTagTitle => 'Создать метку';
+
+  @override
+  String get scmTagName => 'Имя метки';
+
+  @override
+  String get scmTagMessage => 'Сообщение (необязательно)';
+
+  @override
+  String get scmPickDeleteTag => 'Выберите метку для удаления';
+
+  @override
+  String get scmPickDeleteRemoteTag =>
+      'Выберите метку для удаления из удалённого';
+
+  @override
+  String get scmPickStashApply => 'Выберите stash для применения';
+
+  @override
+  String get scmPickStashPop => 'Выберите stash для pop';
+
+  @override
+  String get scmPickStashDrop => 'Выберите stash для удаления';
+
+  @override
+  String get scmNoStashes => 'Нет stash';
+
+  @override
+  String get scmNothingToPick => 'Выбирать не из чего';
+
+  @override
+  String get scmDeleteUnmergedTitle => 'Удалить неслитую ветку?';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return 'В ⁨$branch⁩ есть коммиты, которых нет ни в одной другой ветке. Удаление ветки их уничтожит.';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => 'Удалить ветку из удалённого?';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩ удаляется из удалённого репозитория для всех.';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => 'Удалить метку из удалённого?';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩ удаляется из удалённого репозитория для всех.';
+  }
+
+  @override
+  String get scmDropStashTitle => 'Удалить stash?';
+
+  @override
+  String get scmDropStashBody => 'Изменения в этом stash будут потеряны.';
+
+  @override
+  String get scmDropAllStashesTitle => 'Удалить все stash?';
+
+  @override
+  String get scmDropAllStashesBody =>
+      'Изменения во всех stash этого checkout будут потеряны.';
+
+  @override
+  String get scmDrop => 'Удалить';
+
+  @override
+  String get scmPulled => 'Pull выполнен';
+
+  @override
+  String get scmUpToDate => 'Уже актуально';
+
+  @override
+  String get scmPullFailed => 'Не удалось выполнить pull';
+
+  @override
+  String get scmFetched => 'Fetch выполнен';
+
+  @override
+  String get scmCommitUndone => 'Последний коммит отменён';
+
+  @override
+  String scmMerged(String ref) {
+    return 'Слито: ⁨$ref⁩';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return 'Rebase на ⁨$ref⁩ выполнен';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return 'Переименовано в ⁨$branch⁩';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return 'Удалена ветка ⁨$branch⁩';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return 'Ветка ⁨$branch⁩ удалена из удалённого';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return 'Создана метка ⁨$tag⁩';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return 'Удалена метка ⁨$tag⁩';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return 'Метка ⁨$tag⁩ удалена из удалённого';
+  }
+
+  @override
+  String get scmStashed => 'Stash создан';
+
+  @override
+  String get scmStashApplied => 'Stash применён';
+
+  @override
+  String get scmStashDropped => 'Stash удалён';
+
+  @override
+  String get scmStashesDropped => 'Все stash удалены';
+
+  @override
+  String get scmStashConflict =>
+      'Применено с конфликтами. Разрешите их в файлах. Stash сохранён.';
+
+  @override
+  String get scmCommitMessageNeeded => 'Сначала введите сообщение коммита';
+
+  @override
+  String get scmNoPatch => 'Нет изменений для копирования';
+
+  @override
+  String get scmActionFailed => 'Git не смог выполнить это';
+
+  @override
+  String get scmRefusalNoWorktree =>
+      'В этом пространстве нет checkout репозитория';
+
+  @override
+  String get scmRefusalDetached => 'Сначала переключитесь на ветку';
+
+  @override
+  String get scmRefusalInvalidName => 'Это имя недопустимо';
+
+  @override
+  String get scmRefusalUnknownRef => 'Его больше нет';
+
+  @override
+  String get scmRefusalExists => 'Это имя уже занято';
+
+  @override
+  String get scmRefusalDirty => 'Сначала зафиксируйте или отмените изменения';
+
+  @override
+  String get scmRefusalConflict =>
+      'Возник бы конфликт, поэтому ничего не изменено';
+
+  @override
+  String get scmRefusalNothingToUndo =>
+      'Нет более раннего коммита, к которому можно вернуться';
+
+  @override
+  String get scmRefusalCurrentBranch => 'Сначала переключитесь на другую ветку';
+
+  @override
+  String get scmRefusalNotMerged => 'В ветке есть неслитые коммиты';
+
+  @override
+  String get scmRefusalDefaultBranch => 'Основную ветку здесь нельзя удалить';
+
+  @override
+  String get scmRefusalStackLayer => 'Эта ветка входит в стек';
+
+  @override
+  String get scmRefusalNothingToStash => 'Нет изменений для stash';
+
+  @override
+  String get scmRefusalSharedStash => 'Stash недоступны в этом checkout';
+
+  @override
+  String get scmRefusalTooLarge => 'Изменения слишком большие для копирования';
 }

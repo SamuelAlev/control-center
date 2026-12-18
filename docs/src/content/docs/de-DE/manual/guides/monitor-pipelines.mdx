@@ -2,160 +2,58 @@
 title: Pipeline-Läufe überwachen
 description: Arbeite die Warteschlange der Läufe ab, lies Graph und Schrittpanel eines Laufs und bring einen fehlgeschlagenen oder hängenden Schritt wieder in Gang.
 slug: de-DE/handbuch/anleitungen/pipelines-ueberwachen
-sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
+sourceHash: 5a075274547e61600db20798be85b15659850540
 ---
 
-Diese Seite gilt für alles, nachdem ein Lauf gestartet ist: ihn finden, lesen,
-was jeder Schritt getan hat, und einen fehlgeschlagenen Lauf wieder in Gang
-bringen. Zum Starten siehe
-[Eine Pipeline manuell ausführen](/de-DE/handbuch/anleitungen/pipeline-ausfuehren/).
+Um einen Lauf zu starten, siehe [Eine Pipeline manuell ausführen](/de-DE/handbuch/anleitungen/pipeline-ausfuehren/).
 
 ## Einen Lauf finden
 
-1. Klicke in der Seitenleiste des Arbeitsbereichs auf **Pipelines**. Der
-   Bildschirm ist die Warteschlange der Läufe dieses Arbeitsbereichs — jeder
-   Lauf, der neueste zuerst.
-2. Filtere über die linke Leiste. Es gibt genau drei Filter, jeder mit einer
-   mitlaufenden Anzahl: **Alle**, **Running**, **Failed**.
-3. Geh die Tabelle mit <kbd>↑</kbd>/<kbd>↓</kbd> (oder <kbd>j</kbd>/<kbd>k</kbd>)
-   durch und drücke <kbd>Enter</kbd>, um den fokussierten Lauf zu öffnen. Ein
-   Klick auf die Zeile tut dasselbe.
+1. Klicke in der Seitenleiste des Arbeitsbereichs auf **Pipelines**. Die Liste zeigt jeden Lauf des Arbeitsbereichs, den neuesten zuerst.
+2. Filtere mit **Alle**, **Running** oder **Fehlgeschlagen** in der linken Leiste.
+3. Bewege dich mit <kbd>↑</kbd>/<kbd>↓</kbd> (oder <kbd>j</kbd>/<kbd>k</kbd>) durch die Tabelle und drücke <kbd>Enter</kbd>, um den fokussierten Lauf zu öffnen, oder klicke auf eine Zeile.
 
-Jede Zeile zeigt ein Symbol dafür, wie der Lauf gestartet wurde (Play bei
-manuell, ein Dateisymbol bei einer Code-Graph-Beobachtung, sonst der
-automatische Auslöser). Der Tooltip nennt den Auslöser — **Manuell**, **PR
-veröffentlicht**, **Dateiänderung** und so weiter — und bei einem
-Beobachtungslauf, welche Dateien sich geändert haben. Danach kommen der Name
-der Pipeline, ein Status-Badge, die aktive Dauer (oder die Position in der
-Warteschlange bei einem `queued`-Lauf) und wie lange dieser Versuch her ist.
-Die aktive Dauer lässt Pausen zwischen Stopp und Neustart aus. Sie ist nicht
-die verstrichene Echtzeit.
+Fahre mit der Maus über das führende Symbol einer Zeile, um zu sehen, was den Lauf gestartet hat. Ein wartender Lauf zeigt statt einer Dauer seinen Platz in der Warteschlange.
 
-Einen Filter für abgeschlossene, ausgesetzte oder abgebrochene Läufe gibt es
-nicht, auch keinen je Vorlage, kein Zeitfenster und keine Verlaufsansicht je
-Vorlage. Läufe einer Vorlage vergleichst du, indem du die Warteschlange nach
-ihrem Namen absuchst.
+## Den Lauf lesen
 
-## Die Laufdetails lesen
+Oben auf der Seite eines Laufs stehen die Startzeit, die aktive Dauer, der Schrittfortschritt („3 von 7 Schritten“), der Schritt, an dem er fehlgeschlagen ist, und warum, sowie **Erneut versuchen** und **Löschen**. Wurde ein Lauf bereits erneut versucht, listet die Uhr-Schaltfläche daneben seine Versuche auf; wähle einen aus, um den Lauf so zu sehen, wie ihn dieser Versuch hinterlassen hat, und **Neuester Versuch**, um zurückzukehren.
 
-Die Seite eines Laufs hat zwei übereinanderliegende Teile.
+Darunter zeigt das Diagramm den Status und die Dauer jedes Schritts sowie die bisherigen Kosten seiner Agenten. Wähle einen Schritt aus, um sein Panel zu öffnen:
 
-**Die Metaleiste** trägt die Startzeit, die aktive Dauer, den Schrittfortschritt („3 von 7 Schritten“), eine Fehlerzusammenfassung, die den gescheiterten Schritt und den Grund nennt, sowie die Aktionen **Erneut versuchen** und **Löschen**. Wurde ein Lauf erneut versucht, listet die Uhr-Schaltfläche daneben seine Versuche auf, neueste zuerst, jeweils mit Ergebnis, Startzeit und aktiver Dauer. Wählst du einen früheren Versuch, zeigt die Seite so, wie dieser Versuch sie hinterlassen hat: Jeder Schritt zeigt den Durchlauf, der zu ihm gehörte; ein Schritt, der erst in einem späteren Versuch erreicht wurde, wird nicht als gelaufen dargestellt, und Kosten sind ausgeblendet. **Neuester Versuch** kehrt zum Lauf in seinem aktuellen Stand zurück. Versuche, die vor dem Erfassen dieser Daten liegen, werden nicht aufgeführt.
+- Ein Hinweis **Fehler**, wenn er fehlgeschlagen ist, oder **Skipped** mit dem Grund, wenn er übersprungen wurde.
+- **Gestartet**, **Abgeschlossen**, **Dauer** und nach einem erneuten Versuch **Vorherige Versuche**.
+- **Eingabe** und **Ausgabe**. Bei einem Agentenschritt ist **Ausgabe** das, was der Agent mit `submit_output` übermittelt hat; bei einem Bash-Schritt die Standardausgabe des Skripts.
+- **Agent-Aktivität**: eine Karte pro Agentenlauf mit seinem Status, seinen Kosten und einem Live-Protokoll seiner Überlegungen, Werkzeugaufrufe und Antworten.
 
-**Die Graph-Zeichenfläche** zeigt den Ablauf mit dem aktuellen Status und der Dauer jedes Knotens. Hat ein Schritt Agenten gestartet, zeigt sein Knoten zusätzlich deren bisherige Kosten; die Zahl ändert sich, während der Schritt läuft. Wählst du einen Knoten, öffnet sich sein Schrittpanel, das die früheren Versuche eines wiederholten Schritts auflistet.
-
-### Status von Lauf und Schritt
-
-| Status                  | Bedeutung                                                                                          |
-| ----------------------- | -------------------------------------------------------------------------------------------------- |
-| **Pending**             | Angelegt, noch nicht gestartet                                                                     |
-| **In Warteschlange**    | Aufgenommen, aber zurückgehalten: das Limit für max. parallele Läufe dieser Vorlage ist voll; noch keine Schrittzeilen |
-| **Running**             | Wird ausgeführt                                                                                    |
-| **Suspended**           | Wartet auf etwas von außen — normal, der Schritt hängt nicht                                       |
-| **Completed**           | Erfolgreich beendet                                                                                |
-| **Failed**              | Mit einem Fehler beendet                                                                           |
-| **Cancelled**           | Von einem Nutzer oder vom System gestoppt                                                          |
-
-Schritte haben diese Status ohne **In Warteschlange**, plus **Skipped** für
-einen Zweig, den ein Router nicht genommen hat (und seine nun unerreichbaren
-Nachfahren).
-
-**Suspended** ist der Status, in dem ein Agenten-Schritt die meiste Zeit
-verbringt: ein losgeschickter Agent oder ein Freigabetor hält den Schritt, bis
-die Arbeit ankommt. Zwei Sicherungen der Engine lassen den ganzen Lauf
-scheitern, statt ihn fortzusetzen: ein Schritt, der länger als 24 Stunden
-suspended war (`extras.awaitApproval` — der Body `orchestration.awaitApproval`
-— ist ausgenommen; `human.gate` nicht) und ein nicht idempotenter Schritt, der
-mitten in der Ausführung war, als der Server anhielt.
-
-Ein Schritt **Pursue a goal** ist auch von der 24-Stunden-Sicherung ausgenommen: Er bleibt angehalten, während sein Ziel arbeitet, und seine Seite verlinkt auf das Ziel. Ein ganzer Lauf kann auch **Suspended** sein, weil seine Orchestrierung ihre Kostenobergrenze erreicht hat; die Laufseite zeigt dann, wie viel von der Obergrenze ausgegeben wurde, und dem Auftraggeber des Laufs **Grenze erhöhen**.
-
-## Einen Schritt untersuchen
-
-Wähle einen Knoten auf der Zeichenfläche. Das Schrittpanel zeigt der Reihe nach:
-
-- einen Hinweis **Fehler**, wenn der Schritt gescheitert ist, oder einen Hinweis
-  **Übersprungen** mit dem Grund, wenn er übersprungen wurde.
-- **Gestartet**, **Abgeschlossen** und die Dauer.
-- **Branch** — der Zweigindex, bei parallelen Zweigen.
-- **Unterhaltung anzeigen** — springt in die Unterhaltung, in der der Schritt
-  gelaufen ist. Pipeline-Unterhaltungen sind in der Seitenleiste ausgeblendet.
-  Das ist der einzige Weg hinein.
-- **Eingabe** und **Ausgabe**, als einklappbares JSON.
-- **Agent-Aktivität** — eine Kachel je Agentenlauf, den der Schritt
-  losgeschickt hat, mit Status, Zusammenfassung, Dauer und Kosten.
-
-Bei einem Agenten-Schritt ist **Ausgabe** die strukturierte Nutzlast, die der
-Agent mit `submit_output` abgegeben hat, sein Fließtext steht dort nicht. Die
-Reasoning-Spur liegt in **Agent-Aktivität** und in der Unterhaltung hinter
-**Unterhaltung anzeigen**.
-
-Bei einem Bash-Schritt ist **Ausgabe** der gekürzte stdout, den das Skript bei
-Exit 0 geschrieben hat. Ein Exit ungleich null lässt den Schritt scheitern, mit
-dem Ende von stderr als Fehlermeldung.
+**Suspended** ist normal: Ein Agentenschritt oder ein Freigabe-Gate wartet dort, bis seine Arbeit eingeht. Ein Schritt, der länger als 24 Stunden angehalten war, lässt den Lauf fehlschlagen, außer bei einer Orchestrierungsfreigabe oder einem Schritt **Pursue a goal**, der mit **Ziel öffnen** auf sein Ziel verweist. Ein an der Kostengrenze seiner Orchestrierung angehaltener Lauf zeigt, was er ausgegeben hat; die Person, für die er handelt, kann **Grenze erhöhen** drücken. Alle Status, die ein Schritt annehmen kann, stehen unter [Pipeline-Schritte](/de-DE/handbuch/referenz/pipeline-schritte/).
 
 ## Einen fehlgeschlagenen Lauf wiederherstellen
 
-1. Lies die Fehlerzusammenfassung in der Metaleiste. Sie nennt den gescheiterten
-   Schritt. Der Hinweis **Fehler** im Schrittpanel hat die Meldung.
-2. Prüfe die **Eingabe** des Schritts — ein fehlender oder falsch geschriebener
-   Zustandsschlüssel ist die häufigste Ursache. Ein Prompt-Agenten-Schritt
-   scheitert sofort und nennt die ungelösten Platzhalter. Ein Bash-Schritt setzt
-   sie als leere Zeichenketten ein und läuft trotzdem, was sich meist erst einen
-   Schritt später zeigt.
-3. Bei einem Agenten-Schritt öffne **Unterhaltung anzeigen** und lies, was der
-   Agent tatsächlich getan hat.
-4. Drücke **Erneut versuchen** in der Metaleiste. Schritte mit dem Status
-   Completed oder Skipped behalten ihre Ausgaben. Alles andere wird gelöscht und
-   neu ausgeführt, und der Lauf springt zurück auf Running. Die Dauer wird für
-   diesen Versuch neu gezählt, und der wiederholte Versuch bleibt im Menü der
-   Versuche erhalten.
+1. Lies den Fehler auf der Seite des Laufs und den Hinweis **Fehler** des Schritts.
+2. Prüfe die **Eingabe** des Schritts — ein fehlender oder falsch geschriebener Zustandsschlüssel ist die häufigste Ursache. Ein Prompt-Schritt scheitert und nennt die ungelösten Platzhalter. Ein Bash-Schritt läuft mit leeren Werten.
+3. Lies bei einem Agentenschritt dessen **Agent-Aktivität**.
+4. Behebe die Pipeline bei Bedarf und drücke dann **Erneut versuchen**. Abgeschlossene und übersprungene Schritte behalten ihre Ausgaben; die übrigen laufen erneut.
 
-Ursachen, die du zuerst prüfen solltest:
+**Erneut versuchen** erscheint nur bei einem fehlgeschlagenen oder abgebrochenen Lauf. Häufige Ursachen:
 
-- **Zeitlimit** — der Schritt hat sein **Zeitlimit (ms)** überschritten. Das
-  Feld rechnet in Millisekunden.
-- **Skriptfehler** — der Bash-Befehl ist mit einem Exit ungleich null beendet,
-  oder `bash` liegt nicht auf dem `PATH` des Server-Hosts.
-- **Schema-Validierung** — die Nutzlast, die der Agent mit `submit_output`
-  abgegeben hat, erfüllt das Ausgabeschema des Schritts nicht.
-- **Ungelöster Platzhalter** — ein `{{key}}`, den ein Prompt-Agenten-Schritt
-  verwendet hat, wurde vorgelagert nie geschrieben. Der Fehler nennt jeden
-  ungelösten Schlüssel.
-- **Nicht registrierter Body** — ein Schritt, dessen Body-Schlüssel nicht
-  registriert ist, warnt beim Laden der Vorlage und wird danach einfach nie
-  ausgeführt.
+- **Zeitlimit**: der Schritt hat sein **Zeitlimit (ms)** überschritten, das in Millisekunden angegeben ist.
+- **Skriptfehler**: der Bash-Befehl ist mit einem Exit ungleich null beendet, oder `bash` liegt nicht im `PATH` des Servers.
+- **Schema-Validierung**: die Ausgabe des Agenten entsprach nicht dem **Ausgabeschema (JSON)** des Schritts.
+- **Kein Platz**: ein Agentenschritt hatte keinen Raum, in dem er arbeiten konnte; füge davor einen Knoten **Open conversation** hinzu.
 
-:::caution[Erneut versuchen gilt nur für einen fehlgeschlagenen oder abgebrochenen Lauf]
-Die Schaltfläche **Erneut versuchen** erscheint nur, wenn der Lauf `failed`
-oder `cancelled` ist. Für jeden anderen Status kehrt die Engine sofort zurück.
-:::
+## Einen Lauf stoppen
 
-## Einen hängenden Schritt anhalten
-
-Wähle den laufenden Schritt und drücke in der Kopfzeile des Schritpanels auf
-**Laufenden beenden**. Das beendet den Prozess des Schritts, setzt den Schritt
-auf Failed und lässt damit den ganzen Lauf scheitern — jeder offene
-Geschwisterzweig wird mit ihm abgeschlossen.
-
-Eine Steuerung, die den ganzen Lauf abbricht, gibt es auf diesem Bildschirm
-nicht. `pipeline.cancel` gibt es als RPC-Operation, und die Engine setzt sie
-um, aber die Pipeline-Oberfläche ruft sie nirgends auf. **Laufenden beenden**
-an einem Schritt und **Löschen** am Lauf sind die einzigen Wege, etwas
-anzuhalten.
+Es gibt keine Abbrechen-Schaltfläche. Wähle den laufenden Schritt aus und drücke in seinem Panel **Laufenden beenden**: Der Schritt schlägt fehl, und mit ihm der Lauf. **Löschen** entfernt den Lauf.
 
 ## Kosten verfolgen
 
-Die Kosten stehen je Schritt: am Knoten des Schritts im Graphen und auf jeder
-Kachel unter **Agent-Aktivität**. Der Betrag eines Schritts umfasst alle seine
-Versuche. Eine Summe für den Lauf gibt es auf der Detailseite nicht, und in der
-Warteschlange der Läufe keine Kostenspalte. Die Kosten zweier Läufe vergleichst
-du, indem du ihre Schritte addierst.
+Jeder Schritt im Diagramm zeigt seine Kosten einschließlich der Wiederholungen, und jede Karte **Agent-Aktivität** zeigt die Kosten ihres Laufs. Die Tabelle der Läufe hat keine Kostenspalte.
 
 ## Verwandte Anleitungen
 
 - [Eine Pipeline manuell ausführen](/de-DE/handbuch/anleitungen/pipeline-ausfuehren/)
-- [Eine Pipeline-Vorlage erstellen](/de-DE/handbuch/anleitungen/pipeline-erstellen/)
+- [Eine Pipeline erstellen](/de-DE/handbuch/anleitungen/pipeline-erstellen/)
 - [Kosten verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/)
 - [Pipeline-Schrittarten](/de-DE/handbuch/referenz/pipeline-schritte/)
 

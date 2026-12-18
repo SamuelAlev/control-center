@@ -2,41 +2,29 @@
 title: Adapters en modellen beheren
 description: Verbind modelproviders, kies het model waarop een agent draait en bekijk welke agent-runner-CLI's de serverhost heeft.
 slug: nl-NL/handleiding/gidsen/adapters
-sourceHash: a1eaa958e08546cedd2fcc2fc170f1c95ed9a88f
+sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
 ---
 
-Deze gids laat zien hoe je modelproviders verbindt en kiest waarop een agent
-draait.
-
-Alles wat hier wordt beschreven staat op één pagina: **Instellingen → Server →
-Modelaanbieders**. De vermelding in de subsidebar heet "Modelaanbieders"; de
-paginakop heet "Adapters".
+Alles wat hier wordt beschreven staat op één pagina: **Instellingen → Server → Modelaanbieders**.
 
 ## Wat een adapter is
 
-Een adapter is de _runner_ die een agentbeurt uitvoert. Er zijn er twee en de
-lijst ligt vast — je kunt geen derde toevoegen.
+Een adapter is de _runner_ die een agentbeurt uitvoert. Er zijn er twee:
 
 | Adapter                   | CLI      | Transport                                                  |
-| ------------------------- | -------- | ---------------------------------------------------------- |
+| ------------------------- | -------- | --------------------------------------------------- |
 | Control Center (built-in) | geen     | In-process agentloop, praat via HTTP met providers         |
 | Claude Code               | `claude` | `claude -p --output-format stream-json`                    |
 
-Cursor, Codex, Anthropic, OpenAI en de rest zijn **providers** op de ingebouwde
-adapter, geen afzonderlijke CLI's. Wat je wél kunt toevoegen is nog een provider
-— elk OpenAI- of Anthropic-compatibel endpoint. Dat komt in de volgende sectie.
+Cursor, Codex, Anthropic, OpenAI en de rest zijn **providers** op de ingebouwde adapter, geen afzonderlijke CLI's. Wat je wél kunt toevoegen is nog een provider — elk OpenAI- of Anthropic-compatibel endpoint.
 
 :::note[Detectie probeert de server, niet jouw machine]
-De kaart **Gedetecteerde runners** laat zien wat `cc_server` op het `PATH` van de
-_serverhost_ heeft gevonden. Op een thin client of webclient is dat een andere
-machine dan degene waar je naar kijkt. Installeer de CLI op de machine die
-`cc_server` draait.
+De kaart **Gedetecteerde runners** laat zien wat `cc_server` op het `PATH` van de _serverhost_ heeft gevonden. Installeer de CLI op de machine die `cc_server` draait.
 :::
 
 ## Een modelprovider verbinden
 
-De ingebouwde adapter heeft minstens één verbonden provider nodig voordat hij kan
-draaien. Er zitten er veertien in de catalogus.
+De ingebouwde adapter heeft minstens één verbonden provider nodig voordat hij kan draaien.
 
 1. Ga naar **Instellingen → Server → Modelaanbieders**
 2. Scroll naar **Providers en modellen**
@@ -53,9 +41,7 @@ Controlepunt: de badge van de rij verandert naar verbonden en als je de rij
 uitklapt, zie je de modellen die de provider aanbiedt, elk met zijn prijs per
 miljoen tokens en zijn contextvenster.
 
-OAuth-tokens belanden in de eigen referentieopslag van de server en worden
-vernieuwd voordat ze verlopen. Providerreferenties zijn **host-globaal** — elke
-werkruimte op de installatie deelt ze; ze zijn niet aan één werkruimte gebonden.
+Providerreferenties zijn **host-globaal**: één verbinding dient elke werkruimte op de installatie. Om er een te vervangen, meld je af of verwijder je de sleutel op de rij ervan en verbind je opnieuw.
 
 ### Een aangepaste provider toevoegen
 
@@ -69,56 +55,38 @@ Gebruik dit voor Ollama, LM Studio, vLLM of een privé-implementatie.
 3. Voeg een **API-sleutel** toe als het endpoint er een nodig heeft, en druk dan
    op **Provider toevoegen**
 
-Een aangepaste provider verschijnt in dezelfde lijst, met een verwijderknop die
-de ingebouwde providers niet hebben.
-
 ## Een model kiezen voor een agent
 
 1. Ga naar **Instellingen → Werkruimte → Agenten** en selecteer de agent
 2. Kies op het tabblad **Instellingen** de **adapter**
 3. Kies het **model** in de keuzelijst ernaast
 
-Voor de ingebouwde adapter wordt de keuzelijst live samengesteld uit de eigen
-catalogus van elke verbonden provider. Een provider zonder opgeslagen referentie
-levert nul modellen, en daarom betekent een lege keuzelijst bijna altijd "nog
-niets verbonden" in plaats van "niets beschikbaar".
-
-:::note[models.dev is verrijking, nooit een bron van id's]
-De meegeleverde [models.dev](https://models.dev)-catalogus levert de prijs en het
-contextvenster voor een model dat al in de live lijst staat. Hij voegt nooit een
-model-id toe. Als een model dat je verwacht ontbreekt, geeft het endpoint van de
-provider het niet terug.
-:::
-
-Model-id's voor de ingebouwde adapter zijn gekwalificeerd als `provider/model` en
-kunnen een fallbackketen bevatten die met `|` wordt gescheiden. Bij een fallback
-worden de kosten afgerekend op het model dat de beurt werkelijk heeft
-afgehandeld, niet op het model dat je hebt opgevraagd.
+Voor de ingebouwde adapter toont de keuzelijst de modellen van elke verbonden provider, dus een lege keuzelijst betekent dat er nog niets is verbonden. Prijzen en contextvensters komen van [models.dev](https://models.dev); een model dat daar ontbreekt, draait nog steeds, met een onbekende prijs.
 
 :::note[Een agent zonder adapter draait op de ingebouwde loop]
-Elke werkruimte maakt standaard zes agenten aan — een CEO plus `qa`, `architect`,
-`engineer`, `librarian` en `content-synthesizer` — zonder adapter en zonder model.
-Dispatch valt terug op **Control Center (built-in)**; er is geen standaardrunner
-voor de werkruimte of het apparaat. Het runlog
-registreert `cc-harness` voor die runs, zodat het transcript vermeldt wat er
-werkelijk draaide.
-
-Zonder model erbij vraagt de ingebouwde loop Anthropic om zijn standaardmodel. Een
-agent die volledig oningesteld blijft, draait dus als je een Anthropic-account
-hebt verbonden, en mislukt anders met `No credential for provider "anthropic"`.
-
-Als je de adapterstap van de onboarding afrondt, worden **alle** agenten die nog
-geen adapter of model hebben — de CEO en de specialisten, in elke werkruimte die
-op dat moment bestaat — bijgewerkt met het paar dat je hebt gekozen. Werkruimtes
-die later worden aangemaakt, maken nog steeds alle zes oningesteld aan. Stel de
-adapter en het model expliciet in op elke agent die je wilt gebruiken.
+De agents die een nieuwe werkruimte vooraf aanmaakt, hebben geen adapter en geen model. Ze draaien op **Control Center (built-in)** met het standaardmodel van Anthropic, dus ze falen met `No credential for provider "anthropic"` totdat je Anthropic verbindt of hun adapter en model instelt. Onboarding zet de runner die je kiest op elke agent die er op dat moment bestaat; werkruimtes die later worden aangemaakt, starten zonder instelling.
 :::
+
+## Rouleren over meerdere accounts
+
+Koppel meer dan één account aan een runner en Control Center schakelt naar het volgende zodra een account zonder quota raakt of zijn aanmelding mislukt.
+
+1. Voeg de accounts toe. Voor Claude Code druk je op **Account toevoegen** onder **Claude Code-accounts** bij de Claude Code-runner, eenmaal per login. Voor een provider waarmee je in de browser aanmeldt, druk je op **Nog een account toevoegen** op de rij ervan
+2. Bij twee of meer accounts verschijnt er onder die accounts een **Rotatie**-bediening, met één rij per account. Totdat je iets wijzigt, wordt elk account gebruikt, in de getoonde volgorde. Schakel een account uit om het weg te laten, zet de rest in volgorde met **Omhoog verplaatsen** en **Omlaag verplaatsen**, en kies:
+
+| Rotatie | Gedrag |
+| ----------------- | ----------------------------------------------------------------------------- |
+| **Vastgezet** | Begin altijd met het eerste account. De andere blijven als reserve beschikbaar als het mislukt |
+| **Om de beurt** | Verdeel runs over de accounts en ga bij elke dispatch naar het volgende |
+| **Een voor een** | Gebruik het eerste account helemaal op voordat je het volgende aanspreekt |
+
+Dit is de rotatie van de werkruimte. Om een agent een eigen rotatie te geven, open je de agent bij **Instellingen → Werkruimte → Agenten** en gebruik je het tabblad **Accounts**; hij erft de accounts van de werkruimte totdat je iets wijzigt, en **Terug naar de accounts van de werkruimte** zet dat weer terug.
+
+Een account dat zonder quota raakt, toont **zonder quota tot** met een tijdstip en wordt tot dan overgeslagen. Titels, `/btw`-antwoorden en `/goal`-interviews gebruiken dezelfde accounts als de agent die ze schrijft.
 
 ## Titels en samenvattingen personaliseren
 
 De agent **Content synthesizer** schrijft de tekst die Control Center rond een gesprek genereert: de titel, antwoorden op `/btw`, `/handoff`-documenten en het doelinterview van `/goal`. Elke keer voert hij één completion zonder tools uit, met zijn eigen adapter en model, dus geef hem een klein, snel model.
-
-Wanneer die adapter een ACP-CLI is, is de completion een proces op de machine van de server en volgt het de [sandboxregel](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/#agents-op-een-host-zonder-sandbox): binnen de sandbox wanneer de server agents in een sandbox draait, en zonder sandbox alleen voor verzoeken waarvoor de serverbeheerder verantwoordelijk is. Voor alle anderen worden deze functies overgeslagen: er wordt geen titel gegenereerd, en `/btw` antwoordt "De Content synthesizer-agent ontbreekt of heeft geen werkende runner".
 
 Pas de **persona** aan in **Instellingen → Werkruimte → Agenten** om te veranderen hoe die tekst klinkt: titellengte, taal, toon en de voorbeelden die hij volgt. Het antwoordformaat dat elke functie verwerkt (een titel van één regel, de secties van het doel) ligt vast en wordt toegepast na je persona. Verwijder de agent om deze functies uit te zetten; hij wordt niet opnieuw aangemaakt.
 
@@ -137,25 +105,18 @@ gevonden versie en het pad.
 
 Claude Code-aanmeldingen staan onder **Claude Code-accounts** op de Claude Code-runner. Control Center maakt de configuratiemap van elk account aan op de server en geeft je het commando `claude auth login` om daar uit te voeren; het meldt nooit zelf aan voor je.
 
-:::caution[Adapterargumenten en omgevingsvariabelen blijven op dit apparaat]
-Elke adapterrij biedt een veld **Extra argumenten** en een dialoogvenster
-**Omgevingsvariabelen**. Die waarden worden op jouw apparaat opgeslagen. De server
-leest de opstart-argv en env uit zijn eigen instellingenopslag. Zet
-providersleutels op de server (OAuth of het sleutelveld op de pagina
-Modelaanbieders), niet in die twee velden.
+Onder **Compactie** op dezelfde runner stelt **Automatisch compacteren na** het aantal tokens in waarbij Claude Code een gesprek compacteert (leeg gebruikt de standaard van Claude Code). **Inactieve gesprekken compacteren** compacteert een lang gesprek vlak voordat de promptcache ervan verloopt, zodat terugkeren er minder voor kost; elke compactie gebruikt je abonnement.
+
+:::caution[Extra argumenten en omgevingsvariabelen blijven op dit apparaat]
+Elke adapterrij biedt een veld **Extra argumenten** en een dialoogvenster **Omgevingsvariabelen**. Die waarden worden op je apparaat opgeslagen en bereiken nooit de server, dus runs gebruiken ze niet. Zet providersleutels in plaats daarvan op de pagina Modelaanbieders.
 :::
 
 ## Beperken welke providers een werkruimte mag gebruiken
 
-Providerbesturing is per werkruimte en wordt geëvalueerd volgens het principe dat
-de laatste overeenkomst wint.
-
 1. Zet in **Providers en modellen** de schakelaar **Toestaan** op een providerrij
    uit
 
-Daarmee wordt een `deny`-statement voor die provider in de actieve werkruimte
-geschreven, en zijn modellen verdwijnen uit de catalogus van die werkruimte. Zet
-je de schakelaar weer aan, dan verdwijnt het statement.
+Zijn modellen verdwijnen uit de catalogus voor de actieve werkruimte. De schakelaar weer aanzetten maakt dat weer mogelijk.
 
 ## Problemen oplossen
 
@@ -184,7 +145,6 @@ catalogusvermelding.
 ## Gerelateerde gidsen
 
 - [Een agent maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
-- [API-sleutels beheren](/nl-NL/handleiding/gidsen/api-sleutels/)
 - [Een agent diagnosticeren](/nl-NL/handleiding/gidsen/agent-diagnosticeren/)
 - [Kosten beheren](/nl-NL/handleiding/gidsen/kosten-beheren/)
 

@@ -664,47 +664,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get guardrailProbeSource => 'Källa:';
 
   @override
-  String get guardrailAdapterMatrix => 'Var regler verkställs';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      'Ärlig referens: var varje effekt faktiskt fångas, per agentkörare. Det här dokumenterar verkligheten, inte en garanti – effekter en körare gör utanför bandet kan inte fångas.';
-
-  @override
-  String get guardrailEffectColumn => 'Effekt';
-
-  @override
   String get guardrailAdapterHarness => 'Inbyggd harness';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => 'Sandlådegolv';
-
-  @override
-  String get guardrailEnforcementPolicyGate => 'Policygrind';
-
-  @override
-  String get guardrailEnforcementSandbox => 'Endast sandlåda';
-
-  @override
-  String get guardrailEnforcementNone => 'Kan inte verkställas';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp =>
-      'Behörighetsbeslutet kontrolleras innan effekten körs och kan blockera den.';
-
-  @override
-  String get guardrailEnforcementSandboxHelp =>
-      'Bara sandlådan begränsar den; behörighetsregeln konsulteras inte.';
-
-  @override
-  String get guardrailEnforcementNoneHelp =>
-      'Beslutet är bara rådgivande – det kan inte fångas här.';
 
   @override
   String get obsStatCost => 'kostnad';
@@ -1818,8 +1781,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get deletePipelineRun => 'Ta bort pipelinekörning';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return 'Ta bort den här körningen av \"$template\"? Det går inte att ångra.';
+  String deletePipelineRunConfirm(String pipeline) {
+    return 'Ta bort den här körningen av \"$pipeline\"? Det går inte att ångra.';
   }
 
   @override
@@ -1863,9 +1826,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return '$count symboler indexerade';
   }
-
-  @override
-  String get nodeConfigAdvanced => 'Avancerat';
 
   @override
   String get nodeConfigReducer => 'Reducerare';
@@ -2042,9 +2002,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => 'pipeline';
-
-  @override
-  String get activityTargetTemplate => 'mall';
 
   @override
   String get activityTargetProvider => 'leverantör';
@@ -4283,6 +4240,14 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return 'Din tråd i $location i pull requesten $pullRequest löstes.';
+  }
+
+  @override
   String get notificationGroupAgents => 'Agenter';
 
   @override
@@ -4416,9 +4381,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => 'Öppna i';
-
-  @override
-  String get prMenuEditors => 'Redigerare';
 
   @override
   String get prMenuCopyPrompt => 'Som prompt';
@@ -5550,19 +5512,22 @@ class AppLocalizationsSv extends AppLocalizations {
   String get notificationSoundChime => 'Chime';
 
   @override
-  String get notificationSoundPop => 'Pop';
+  String get notificationSoundSoftPing => 'Mjuk ping';
 
   @override
   String get notificationSoundDing => 'Ding';
 
   @override
-  String get notificationSoundWhoosh => 'Whoosh';
+  String get notificationSoundBell => 'Klocka';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros (mjuk)';
+  String get notificationSoundDeskBell => 'Receptionsklocka';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros (hård)';
+  String get notificationSoundMessageLanded => 'Meddelande anlände';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5843,17 +5808,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Aktivera en pipeline och slå på manuell körning i dess redigerare för att starta den här.';
 
   @override
-  String get pipelineRunManageTemplates => 'Hantera pipelines';
-
-  @override
-  String get pipelineRunSettingsTitle => 'Manuell körning';
-
-  @override
-  String get pipelineRunSettingsAllow => 'Tillåt manuell körning';
-
-  @override
-  String get pipelineRunSettingsAllowHelp =>
-      'Visa den här pipelinen på körningssidan så att den kan startas för hand.';
+  String get pipelineRunManagePipelines => 'Hantera pipelines';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => 'Samtidighet';
@@ -5928,10 +5883,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get pipelineInputTypeSelect => 'Välj';
 
   @override
-  String get pipelinesEmpty => 'Inga pipelinekörningar ännu';
+  String get pipelineRunsEmpty => 'Inga pipelinekörningar ännu';
 
   @override
-  String get pipelinesEmptyHint =>
+  String get pipelineRunsEmptyHint =>
       'Klicka på \"Kör pipeline\" för att starta en.';
 
   @override
@@ -6239,35 +6194,57 @@ class AppLocalizationsSv extends AppLocalizations {
   String get teamHasLeaderTooltip => 'Har en ledare';
 
   @override
-  String get pipelineTemplatesNav => 'Pipelinemallar';
+  String get pipelinesNav => 'Pipelines';
 
   @override
-  String get pipelineTemplatesTitle => 'Pipelinemallar';
+  String get pipelinesTitle => 'Pipelines';
 
   @override
-  String get pipelineTemplatesSubtitle =>
+  String get pipelinesSubtitle =>
       'Dra-och-släpp-redigerare för pipelines som orkestrerar dina agenter.';
 
   @override
-  String get pipelineTemplatesNew => 'Ny mall';
+  String get pipelinesNew => 'Ny pipeline';
 
   @override
-  String get pipelineTemplatesEmpty =>
-      'Inga pipelinemallar ännu. Skapa en för att komma igång.';
+  String get pipelinesEmpty =>
+      'Inga pipelines ännu. Skapa en för att komma igång.';
 
   @override
-  String get pipelineTemplateBuiltInBadge => 'Inbyggd';
+  String get pipelineBuiltInBadge => 'Inbyggd';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => 'Ta bort mall?';
+  String get pipelineDuplicate => 'Duplicera';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return 'Ta bort pipelinemallen $name? Det går inte att ångra.';
+  String pipelineCopyName(String name) {
+    return '$name (kopia)';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle =>
+  String get pipelineMoreActions => 'Fler åtgärder';
+
+  @override
+  String get pipelineReadOnlyNotice =>
+      'Inbyggda pipelines är skrivskyddade. Duplicera den för att göra ändringar.';
+
+  @override
+  String get pipelineAlwaysOn =>
+      'Alltid på. Andra funktioner är beroende av denna pipeline.';
+
+  @override
+  String get pipelineTriggerLabel => 'Utlösare';
+
+  @override
+  String get pipelineDeleteConfirmTitle => 'Ta bort pipeline?';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return 'Ta bort pipelinen $name? Det går inte att ångra.';
+  }
+
+  @override
+  String get pipelineEditorSubtitle =>
       'Dra nodtyper från sidofältet till duken och koppla sedan ihop dem.';
 
   @override
@@ -6321,10 +6298,122 @@ class AppLocalizationsSv extends AppLocalizations {
   String get nodeConfigTitle => 'Nodkonfiguration';
 
   @override
-  String get nodeConfigKind => 'Typ';
+  String get nodeConfigLabel => 'Etikett';
 
   @override
-  String get nodeConfigLabel => 'Etikett';
+  String get nodeSectionSubPipeline => 'Underpipeline';
+
+  @override
+  String get nodeConfigCallPipeline => 'Pipeline att köra';
+
+  @override
+  String get nodeConfigCallPipelineHint => 'Välj en pipeline…';
+
+  @override
+  String get nodeConfigCallPipelineMissing =>
+      'Det här steget behöver en pipeline att köra.';
+
+  @override
+  String get nodeConfigCallNoPipeline => 'Ingen pipeline vald';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      'Det pipelinen startar med. Skriv ett värde, eller en platshållare inom dubbla klammerparenteser för att skicka med ett från den här körningen. En platshållare ensam skickar värdet oförändrat, så en lista förblir en lista. Dessa väger tyngre än indatanycklar med samma namn.';
+
+  @override
+  String get nodeConfigCallInputName => 'Indatanamn';
+
+  @override
+  String get nodeConfigCallInputValue => 'Värde';
+
+  @override
+  String get nodeSectionTask => 'Agent och prompt';
+
+  @override
+  String get nodeSectionGoal => 'Budget och kontrakt';
+
+  @override
+  String get nodeSectionData => 'Indata och utdata';
+
+  @override
+  String get nodeSectionFlow => 'När den körs';
+
+  @override
+  String get nodeSectionFailure => 'Timeout och omförsök';
+
+  @override
+  String get nodeSectionOutputRules => 'Utdataregler';
+
+  @override
+  String get nodeSectionRetention => 'Lagringstid';
+
+  @override
+  String get nodeSectionFilter => 'Filter';
+
+  @override
+  String get triggerSectionTiming => 'Tidsinställning';
+
+  @override
+  String get triggerSectionEndpoint => 'Slutpunkt';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '$count inställda';
+  }
+
+  @override
+  String get nodeConfigStartWhen => 'Starta när';
+
+  @override
+  String get nodeConfigStartWhenAny => 'Något inkommande steg avslutas';
+
+  @override
+  String get nodeConfigStartWhenAll => 'Alla inkommande steg har avslutats';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return 'Öppnad av $node';
+  }
+
+  @override
+  String get nodeConfigRoomHint => 'Välj en yta…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      'Där den här nodens agenter arbetar: ytan som en Open conversation-nod öppnar för körningen, eller en befintlig yta.';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      'Den här noden behöver en yta. Lägg till en Open conversation-nod före den, eller välj en befintlig yta.';
+
+  @override
+  String get nodeSectionNotification => 'Avisering';
+
+  @override
+  String get nodeConfigNotifyTitle => 'Rubrik';
+
+  @override
+  String get nodeConfigNotifyTitleHint => 'Pipeline klar';
+
+  @override
+  String get nodeConfigNotifyMessage => 'Meddelande';
+
+  @override
+  String get nodeSectionLoop => 'Loop';
+
+  @override
+  String get nodeConfigLoopList => 'Lista att loopa över';
+
+  @override
+  String get nodeConfigLoopListHelp =>
+      'Tillståndsnyckeln som innehåller listan. Noden kör sin agent en gång per objekt.';
+
+  @override
+  String get nodeConfigLoopItem => 'Objektnamn';
+
+  @override
+  String get nodeConfigLoopItemHelp =>
+      'Vad varje objekt kallas i prompten, som en platshållare med dubbla klammerparenteser. Lämna tomt för att använda item.';
 
   @override
   String get nodeConfigAgent => 'Agent';
@@ -6396,6 +6485,93 @@ class AppLocalizationsSv extends AppLocalizations {
   String get nodeConfigOutputKey => 'Utdatanyckel';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return 'Senare steg läser den som $reference.';
+  }
+
+  @override
+  String get variableInsert => 'Infoga en variabel';
+
+  @override
+  String get variableNoMatch => 'Ingen variabel matchar';
+
+  @override
+  String get variableSourceStep => 'Stegutdata';
+
+  @override
+  String get variableSourceInput => 'Körningsindata';
+
+  @override
+  String get variableSourceTrigger => 'Utlösare';
+
+  @override
+  String get variableSourceRun => 'Varje körning';
+
+  @override
+  String get variableSourceLoop => 'Den här loopen';
+
+  @override
+  String variableFromStep(String step) {
+    return 'Skrivs av steget $step';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return 'Skickas av utlösaren $trigger';
+  }
+
+  @override
+  String get variableFromTriggerAny => 'Skickas av utlösaren';
+
+  @override
+  String variableFromInput(String input) {
+    return 'Körningsindatan $input, ifylld för en manuell körning';
+  }
+
+  @override
+  String get variableFromRun => 'Sätts för varje körning';
+
+  @override
+  String get variableFromLoop => 'Objektet som den här loopen bearbetar';
+
+  @override
+  String get variableMayBeMissing =>
+      'Inte varje körning har den. Saknas den läses den som tom.';
+
+  @override
+  String get variableUnknown =>
+      'Inget steg före detta levererar den. Den läses som tom.';
+
+  @override
+  String get variableUnverified =>
+      'Inte listad för det här steget. Den läses som tom om inte utlösaren skickar den.';
+
+  @override
+  String variableNotUpstream(String step) {
+    return 'Steget $step skriver den men körs inte före det här steget. Koppla det steget uppströms.';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return 'Inte tillgänglig här: $names';
+  }
+
+  @override
+  String get variableTypeText => 'Text';
+
+  @override
+  String get variableTypeNumber => 'Tal';
+
+  @override
+  String get variableTypeBoolean => 'Sant eller falskt';
+
+  @override
+  String get variableTypeList => 'Lista';
+
+  @override
+  String get variableTypeObject => 'Objekt';
+
+  @override
   String get nodeConfigPrompt => 'Promptmall';
 
   @override
@@ -6408,9 +6584,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       'Körs med bash -c i operativsystemets sandlåda. GH_TOKEN och GITHUB_TOKEN innehåller en skrivskyddad token för det länkade repot. Platshållare citeras och ersätts före körning.';
-
-  @override
-  String get nodeConfigRouteKeys => 'Ruttnycklar';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6504,9 +6677,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get syncHealthTitle => 'Synkhälsa';
-
-  @override
-  String get syncHealthNoConfigs => 'Inga synkanslutningar ännu';
 
   @override
   String get syncHealthNeverSynced => 'Aldrig synkad';
@@ -7223,6 +7393,44 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => 'Någon';
+
+  @override
+  String get prHiddenCommentAbuse =>
+      'Den här kommentaren har markerats som missbruk.';
+
+  @override
+  String get prHiddenCommentOffTopic =>
+      'Den här kommentaren har markerats som off-topic.';
+
+  @override
+  String get prHiddenCommentOutdated =>
+      'Den här kommentaren har markerats som föråldrad.';
+
+  @override
+  String get prHiddenCommentResolved =>
+      'Den här kommentaren har markerats som löst.';
+
+  @override
+  String get prHiddenCommentDuplicate =>
+      'Den här kommentaren har markerats som dubblett.';
+
+  @override
+  String get prHiddenCommentSpam =>
+      'Den här kommentaren har markerats som skräppost.';
+
+  @override
+  String get prHiddenCommentLowQuality =>
+      'Den här kommentaren har markerats som låg kvalitet.';
+
+  @override
+  String get prHiddenCommentOther =>
+      'Den här kommentaren har markerats som dold.';
+
+  @override
+  String get prHiddenCommentShow => 'Visa kommentar';
+
+  @override
+  String get prHiddenCommentHide => 'Dölj kommentar';
 
   @override
   String updatedAgo(String age) {
@@ -13547,9 +13755,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Ett snävare omfång vinner över ett bredare. Regler satta här gäller ovanpå det som ärvs.';
 
   @override
-  String get guardrailSetHere => 'Satt här';
-
-  @override
   String get guardrailClearAllHere => 'Rensa alla';
 
   @override
@@ -13718,9 +13923,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => 'Resident minne';
-
-  @override
-  String get installedLabel => 'Installerad';
 
   @override
   String get notInstalledLabel => 'Inte installerad';
@@ -14720,7 +14922,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get backupScheduledExplainer =>
-      'Kopior som sparas av säkerhetskopierings-pipelinen för varje arbetsyta. Ställ in schema och lagringstid i pipeline-mallen.';
+      'Kopior som sparas av säkerhetskopierings-pipelinen för varje arbetsyta. Ställ in schema och lagringstid i den pipelinen.';
 
   @override
   String get backupScheduledNone => 'Inga säkerhetskopior ännu';
@@ -15173,13 +15375,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return 'Det gick inte att starta konfliktlösningen: $error';
   }
-
-  @override
-  String get settingsLinks => 'Länkar';
-
-  @override
-  String get linksSettingsDescription =>
-      'Välj var länkar utifrån Control Center öppnas, till exempel en pull request som öppnas från GitHub.';
 
   @override
   String get repoLinkRememberedTitle => 'Sparade arbetsytor';
@@ -16624,6 +16819,25 @@ class AppLocalizationsSv extends AppLocalizations {
   String get guardrailClassHostExecution => 'Kör kommandon på värden';
 
   @override
+  String get guardrailClassControlPlaneWrite =>
+      'Ändra ytor, konversationer och körningar';
+
+  @override
+  String get guardrailClassControlPlaneDelete =>
+      'Ta bort ytor, pipelines och körningar';
+
+  @override
+  String get guardrailClassAutomationChange =>
+      'Ändra pipelines, triggers och scheman';
+
+  @override
+  String get guardrailClassRunStart =>
+      'Starta körningar i andra ytor och pipelines';
+
+  @override
+  String get guardrailAlwaysAsks => 'Frågar alltid en person';
+
+  @override
   String get environmentUrls => 'URL:er';
 
   @override
@@ -17239,18 +17453,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get connectFactMode => 'Inloggningsappar';
-
-  @override
-  String get connectFactHealth => 'Status';
-
-  @override
-  String get connectFactEpoch => 'Konfigurationsversion';
-
-  @override
-  String get connectHealthOff => 'Används inte';
-
-  @override
-  String get connectHealthOk => 'Fungerar';
 
   @override
   String get connectHealthDown => 'Fungerar inte';
@@ -19354,19 +19556,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Agenter kan skriva ett kort skript som anropar deras verktyg i stället för att anropa dem ett i taget.';
 
   @override
-  String get codeModeStatusLabel => 'Status';
-
-  @override
-  String get codeModeFactAvailability => 'På den här servern';
-
-  @override
-  String get codeModeAvailable => 'Tillgänglig';
-
-  @override
   String get codeModeUnavailable => 'Otillgänglig';
-
-  @override
-  String get codeModeFactRunner => 'Körare';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -22963,13 +23153,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get reviewFindingReply => 'Svara';
 
   @override
-  String get settingsUserGeneral => 'Allmänt';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      'Ditt flöde och var länkar från utanför Control Center öppnas.';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -23112,4 +23295,307 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsSearchClear => 'Rensa sökningen';
+
+  @override
+  String get scmMenuPull => 'Pull';
+
+  @override
+  String get scmMenuPush => 'Push';
+
+  @override
+  String get scmMenuFetch => 'Fetch';
+
+  @override
+  String get scmMenuCommitStaged => 'Committa stagade';
+
+  @override
+  String get scmMenuCommitAll => 'Committa alla';
+
+  @override
+  String get scmMenuUndoLastCommit => 'Ångra senaste commit';
+
+  @override
+  String get scmMenuAmend => 'Amenda';
+
+  @override
+  String get scmMenuAmendStaged => 'Amenda stagade';
+
+  @override
+  String get scmMenuAmendAll => 'Amenda alla';
+
+  @override
+  String get scmMenuCopyPatch => 'Kopiera som patch';
+
+  @override
+  String get scmMenuPullPush => 'Pull, push';
+
+  @override
+  String get scmMenuSync => 'Synka';
+
+  @override
+  String get scmMenuPullRebase => 'Pull (rebase)';
+
+  @override
+  String get scmMenuFetchPrune => 'Fetch (prune)';
+
+  @override
+  String get scmMenuBranch => 'Gren';
+
+  @override
+  String get scmMenuMerge => 'Merga…';
+
+  @override
+  String get scmMenuRebase => 'Rebasa…';
+
+  @override
+  String get scmMenuCreate => 'Skapa…';
+
+  @override
+  String get scmMenuRename => 'Byt namn…';
+
+  @override
+  String get scmMenuDelete => 'Ta bort…';
+
+  @override
+  String get scmMenuDeleteRemote => 'Ta bort på fjärren…';
+
+  @override
+  String get scmMenuStash => 'Stash';
+
+  @override
+  String get scmMenuStashUntracked => 'Stash (inkludera ospårade)';
+
+  @override
+  String get scmMenuStashStaged => 'Stash stagade';
+
+  @override
+  String get scmMenuStashApplyLatest => 'Applicera senaste';
+
+  @override
+  String get scmMenuStashApply => 'Applicera…';
+
+  @override
+  String get scmMenuStashPopLatest => 'Pop senaste';
+
+  @override
+  String get scmMenuStashPop => 'Pop…';
+
+  @override
+  String get scmMenuStashDrop => 'Släpp…';
+
+  @override
+  String get scmMenuStashDropAll => 'Släpp alla…';
+
+  @override
+  String get scmPickMergeBranch => 'Välj en gren att merga';
+
+  @override
+  String get scmPickRebaseBranch => 'Välj en gren att rebasa på';
+
+  @override
+  String get scmRenameBranchTitle => 'Byt namn på gren';
+
+  @override
+  String get scmPickDeleteBranch => 'Välj en gren att ta bort';
+
+  @override
+  String get scmPickDeleteRemoteBranch => 'Välj en fjärrgren att ta bort';
+
+  @override
+  String get scmCreateTagTitle => 'Skapa tagg';
+
+  @override
+  String get scmTagName => 'Taggnamn';
+
+  @override
+  String get scmTagMessage => 'Meddelande (valfritt)';
+
+  @override
+  String get scmPickDeleteTag => 'Välj en tagg att ta bort';
+
+  @override
+  String get scmPickDeleteRemoteTag => 'Välj en tagg att ta bort på fjärren';
+
+  @override
+  String get scmPickStashApply => 'Välj en stash att applicera';
+
+  @override
+  String get scmPickStashPop => 'Välj en stash att pop';
+
+  @override
+  String get scmPickStashDrop => 'Välj en stash att släppa';
+
+  @override
+  String get scmNoStashes => 'Inga stash';
+
+  @override
+  String get scmNothingToPick => 'Inget att välja mellan';
+
+  @override
+  String get scmDeleteUnmergedTitle => 'Ta bort ej mergad gren?';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return '⁨$branch⁩ har commits som inte finns på någon annan gren. Om du tar bort grenen förloras de.';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => 'Ta bort gren på fjärren?';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩ tas bort från fjärren för alla.';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => 'Ta bort tagg på fjärren?';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩ tas bort från fjärren för alla.';
+  }
+
+  @override
+  String get scmDropStashTitle => 'Släpp stash?';
+
+  @override
+  String get scmDropStashBody => 'Ändringarna i den här stashen förloras.';
+
+  @override
+  String get scmDropAllStashesTitle => 'Släpp alla stash?';
+
+  @override
+  String get scmDropAllStashesBody =>
+      'Ändringarna i varje stash i den här checkouten förloras.';
+
+  @override
+  String get scmDrop => 'Släpp';
+
+  @override
+  String get scmPulled => 'Pull klar';
+
+  @override
+  String get scmUpToDate => 'Redan uppdaterad';
+
+  @override
+  String get scmPullFailed => 'Pull misslyckades';
+
+  @override
+  String get scmFetched => 'Fetch klar';
+
+  @override
+  String get scmCommitUndone => 'Senaste commit ångrad';
+
+  @override
+  String scmMerged(String ref) {
+    return 'Mergade ⁨$ref⁩';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return 'Rebasad på ⁨$ref⁩';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return 'Bytte namn till ⁨$branch⁩';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return 'Tog bort ⁨$branch⁩';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return 'Tog bort ⁨$branch⁩ på fjärren';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return 'Skapade tagg ⁨$tag⁩';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return 'Tog bort tagg ⁨$tag⁩';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return 'Tog bort tagg ⁨$tag⁩ på fjärren';
+  }
+
+  @override
+  String get scmStashed => 'Stashad';
+
+  @override
+  String get scmStashApplied => 'Stash applicerad';
+
+  @override
+  String get scmStashDropped => 'Stash släppt';
+
+  @override
+  String get scmStashesDropped => 'Alla stash släppta';
+
+  @override
+  String get scmStashConflict =>
+      'Applicerad med konflikter. Lös dem i filerna. Stashen behölls.';
+
+  @override
+  String get scmCommitMessageNeeded => 'Skriv ett commitmeddelande först';
+
+  @override
+  String get scmNoPatch => 'Inga ändringar att kopiera';
+
+  @override
+  String get scmActionFailed => 'Git kunde inte göra det';
+
+  @override
+  String get scmRefusalNoWorktree =>
+      'Det här utrymmet har ingen checkout av repot';
+
+  @override
+  String get scmRefusalDetached => 'Checka ut en gren först';
+
+  @override
+  String get scmRefusalInvalidName => 'Namnet är inte giltigt';
+
+  @override
+  String get scmRefusalUnknownRef => 'Den finns inte längre';
+
+  @override
+  String get scmRefusalExists => 'Namnet är redan upptaget';
+
+  @override
+  String get scmRefusalDirty => 'Committa eller förkasta ändringar först';
+
+  @override
+  String get scmRefusalConflict =>
+      'Det skulle ge en konflikt, så inget ändrades';
+
+  @override
+  String get scmRefusalNothingToUndo =>
+      'Det finns ingen tidigare commit att gå tillbaka till';
+
+  @override
+  String get scmRefusalCurrentBranch => 'Byt till en annan gren först';
+
+  @override
+  String get scmRefusalNotMerged => 'Grenen har omergade commits';
+
+  @override
+  String get scmRefusalDefaultBranch => 'Huvudgrenen kan inte tas bort här';
+
+  @override
+  String get scmRefusalStackLayer => 'Grenen ingår i en stack';
+
+  @override
+  String get scmRefusalNothingToStash => 'Inga ändringar att stasha';
+
+  @override
+  String get scmRefusalSharedStash => 'Stashar finns inte i den här checkouten';
+
+  @override
+  String get scmRefusalTooLarge => 'Ändringarna är för stora för att kopieras';
 }

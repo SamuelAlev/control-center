@@ -2,16 +2,12 @@
 title: Refaktorujte kód strukturálně
 description: Nech agenta najít a přepsat kód podle tvaru, ne podle textu, a změnu si prohlédni, než dopadne na disk.
 slug: cs-CZ/prirucka/navody/strukturalni-refaktoring
-sourceHash: 8cc7571ce28b592247a814fe3603f4776347d3e4
+sourceHash: cae1e5df3741e4a75eb52a4b8679307fc27cc1af
 ---
 
-Tenhle návod ukáže, jak od agenta dostat širokou mechanickou změnu — codemod, hromadnou migraci API, vzor, který má zmizet — strukturálním hledáním a přepisem, přičemž se změna nejdřív připraví k revizi a teprve potom se cokoli zapíše.
+Použij to pro rozsáhlou mechanickou změnu: codemod, hromadnou migraci API nebo vzor, který chceš pryč. `ast_grep` hledá kód podle **tvaru**. `ast_edit` ho přepisuje. `resolve` zápis potvrdí, nebo ho zahodí.
 
-`ast_grep` hledá kód podle **tvaru**. `ast_edit` ho přepisuje. `resolve` zápis potvrdí, nebo ho zahodí.
-
-## Než začneš
-
-Strukturální nástroje pokrývají jazyky, které parsuje graf kódu: Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB a Ada. Potřebují připravené gramatiky tree-sitter a v dodávaném sestavení je mají vždy — chybějící gramatika zastaví server, místo aby se hledání potichu zhoršilo.
+Strukturální nástroje pokrývají jazyky, které [graf kódu](/cs-CZ/prirucka/navody/hledani-kodu/#než-začneš) zpracovává.
 
 ## Nejdřív najdi tvar
 
@@ -25,25 +21,15 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 Výstup je `file:line` a ke každému místu shodný zdroj.
 
-### K čemu je syntaxe vzoru
-
 | Token     | Shoda                                          |
-| --------- | ---------------------------------------------- |
+| ---------- | ------------------------------------------ |
 | `$NAME`   | Libovolný jeden uzel, zachycený                |
 | `$$$NAME` | Libovolná řada sourozenců — argumenty, příkazy |
 | `$_`      | Cokoli, zachycené bez jména                    |
 
-Podstatné je tohle: **zopakované `$NAME` musí zachytit tentýž text**.
+Opakovaný `$NAME` musí zachytit stejný text, takže výše uvedený vzor **nenajde** `if (a != null) b.dispose()`. Kód uvnitř řetězců a komentářů se nikdy neshodne.
 
-```
-if ($X != null) $X.dispose()
-```
-
-najde guard, který zavolá dispose na to, co právě otestoval. **Nenajde** `if (a != null) b.dispose()` — a to bývá právě ta chyba, kterou hledáš. Textem se taková věc vyjádřit nedá.
-
-:::note[Uvnitř řetězce ani komentáře se neshoduje]
-Vzor se parsuje stejnou gramatikou jako soubor, takže `dispose(x)` v dokumentačním komentáři nebo v řetězcovém literálu není volání a neshodí se. Právě proto saháš po tomhle, a ne po `grep`.
-:::
+Pokud některé shody jsou jiná konstrukce stejného tvaru, omez `path` na adresář, který vlastní ta, kterou myslíš, místo abys vzor komplikoval.
 
 ### Když vzor nic nenajde
 
@@ -64,39 +50,21 @@ ast_edit(
 )
 ```
 
-Výsledek je **návrh**:
-
-```
-(proposed) ast_edit: if ($X != null) $X.dispose() → $X?.dispose()
-12 replacements in 4 files:
-  lib/features/a/x.dart (3)
-  lib/features/b/y.dart (5)
-  …
-Nothing has been written. Call resolve with edit_id "edit_1" and action
-"accept" to apply it, or "discard" to drop it.
-```
-
-Na disku ještě nic není. Přečti seznam, zkontroluj pár míst, která hledání nahlásilo, a pak:
+Výsledek je **návrh**: počet nahrazení, soubory a `edit_id`. Na disku ještě nic není. Přečti seznam, zkontroluj pár míst, která hledání nahlásilo, a pak:
 
 ```
 resolve(edit_id: "edit_1", action: "accept")
 ```
 
-nebo
-
-```
-resolve(edit_id: "edit_1", action: "discard")
-```
+nebo `action: "discard"`, pokud ho chceš zahodit.
 
 :::caution[Zápis je všechno, nebo nic]
-Každý soubor se porovná s obsahem zachyceným při přípravě změny. Když se kterýkoli pohnul — agent ho upravil ručně, doběhl formátovač, průchod diagnostik ho přepsal — odmítne se a zahodí **celá** změna. Částečně provedený strukturální přepis nechá strom, který se nepřeloží ani ve starém tvaru, ani v novém.
-
-Nástroj spusť znovu proti aktuálním souborům. Zastaralé id nezkoušej znovu.
+Pokud se po přípravě úpravy změnil jakýkoli soubor (ruční úprava, formátovač, průchod diagnostikou), **celá** změna se odmítne a zahodí. Spusť nástroj znovu nad aktuálními soubory; neopakuj zastaralé id.
 :::
 
 ## Ověř to překladačem
 
-Strukturálně se to dělá proto, že je to široké. Právě u širokých změn věrohodný přepis rozbije typ. Po potvrzení si vyžádej diagnostiky:
+Po vyřešení si vyžádej diagnostiku:
 
 ```
 lsp(action: "diagnostics", file: "*")
@@ -104,38 +72,20 @@ lsp(action: "diagnostics", file: "*")
 
 `file: "*"` spustí vlastní kontrolu projektu (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`), ne dotaz na každý soubor zvlášť — správný tvar otázky po změně, která sahá do čtyřiceti souborů.
 
-## Řešený příklad: migrace volání
-
-Dejme tomu, že `log(msg, level)` přechází na `log(level: level, message: msg)`.
-
-```
-ast_grep(pattern: "log($MSG, $LEVEL)", language: "dart")
-```
-
-Podívej se na shody. Když je část z nich *jiný* dvouargumentový `log`, zúž vzor omezením `path` na adresář, kterému patří ten, o který jde, místo abys ten rozdíl vyjadřoval ve vzoru.
-
-```
-ast_edit(
-  pattern: "log($MSG, $LEVEL)",
-  rewrite: "log(level: $LEVEL, message: $MSG)",
-  path: "lib/features/telemetry",
-  language: "dart",
-)
-```
-
-Pak `resolve`, pak `lsp(action: "diagnostics", file: "*")`.
-
 ## Kdy sáhnout po něčem jiném
 
 | Situace                                      | Lepší nástroj                                |
-| -------------------------------------------- | -------------------------------------------- |
+| ----------------------------------------- | ------------------------------------ |
 | Přejmenování symbolu                         | `lsp_rename` — sleduje reference, ne tvary   |
 | Řetězec, komentář nebo název souboru         | `search` (obsah) / `search_files` (názvy)    |
 | „Co se rozbije, když tohle změním?“          | [Graf kódu](/cs-CZ/prirucka/navody/hledani-kodu/) |
 | Jazyk, který gramatiky nepokrývají           | `search` a `edit`                            |
 
-## Související
+## Související návody
+
+- [Hledejte kód v grafu kódu](/cs-CZ/prirucka/navody/hledani-kodu/) — symboly a dopad
+
+## Související koncepty
 
 - [Inteligence kódu](/cs-CZ/prirucka/koncepty/inteligence-kodu/) — proč strukturální hledání není regulární výraz s pár kroky navíc
 - [Vestavěné nástroje agentů](/cs-CZ/prirucka/referencni-prirucka/nastroje-agentu/) — úplný seznam argumentů
-- [Hledejte kód v grafu kódu](/cs-CZ/prirucka/navody/hledani-kodu/) — symboly a dopad

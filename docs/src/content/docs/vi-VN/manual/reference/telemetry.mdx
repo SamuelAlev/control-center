@@ -2,7 +2,7 @@
 title: Phân tích sử dụng
 description: Control Center ghi lại những gì khi bật phân tích sử dụng, ai là người quyết định và những gì không bao giờ được gửi đi.
 slug: vi-VN/so-tay/tham-chieu/phan-tich-su-dung
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center có thể gửi **sự kiện sử dụng ở dạng bí danh** đến một phiên bản [Umami](https://umami.is). Phân tích sử dụng **tắt cho đến khi người vận hành máy chủ bật lên**. Thiết lập này thuộc về máy chủ và áp dụng cho mọi máy khách kết nối với nó: ứng dụng máy tính, ứng dụng web, điện thoại và chính máy chủ.
@@ -19,7 +19,7 @@ Phân tích sử dụng tách biệt với **Chia sẻ báo cáo sự cố**, m�
 | `DO_NOT_TRACK=1` | Môi trường của `cc_server` | Dừng việc báo cáo của chính máy chủ, bất kể công tắc ra sao. Máy khách vẫn tuân theo công tắc |
 | Máy chủ demo | Tự động | Máy chủ demo công khai không tự gửi gì. Khách truy cập không thể thay đổi công tắc |
 
-Máy khách đọc thiết lập từ máy chủ (`telemetry.config`, sau đó theo dõi trực tiếp qua `telemetry.watch`). Trong lúc chờ câu trả lời, sự kiện nằm trong một bộ đệm nhỏ trong bộ nhớ. Nếu câu trả lời là không, bộ đệm bị hủy. Tắt công tắc sẽ hủy mọi thứ còn trong hàng đợi và dừng gửi ngay lập tức trên mọi máy khách.
+Cho đến khi một máy khách đọc được thiết lập từ máy chủ, các sự kiện của nó chờ trong một bộ đệm nhỏ trong bộ nhớ, và bị loại bỏ nếu câu trả lời là không. Tắt công tắc sẽ hủy mọi thứ còn trong hàng đợi và dừng gửi ngay lập tức trên mọi máy khách.
 
 ## Những gì không bao giờ được gửi
 
@@ -91,7 +91,7 @@ Mỗi lần điều hướng ghi một lượt xem trang có URL là **mẫu tuy
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | Chế độ tập trung kết thúc, sớm hoặc khi hết thời gian |
 | `dictation_started` | | Bắt đầu đọc chính tả trong ô soạn thảo |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | Đọc chính tả kết thúc. Chỉ độ dài của bản chép lời được ghi lại |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | Ứng dụng yêu cầu máy chủ chạy một quy trình |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | Ứng dụng yêu cầu máy chủ chạy một quy trình |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | Một lần chạy thất bại được thử lại |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | Một lần chạy bị hủy từ ứng dụng |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | Một bước đang chạy bị buộc dừng |
@@ -128,7 +128,7 @@ Mỗi lần điều hướng ghi một lượt xem trang có URL là **mẫu tuy
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | Một lần chạy agent kết thúc |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | Một agent dừng lại để chờ người |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | Chính sách hành động từ chối một hành động của agent |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Một lần chạy quy trình kết thúc. `trigger` là `manual`, loại sự kiện đã khởi động nó, hoặc chỉ loại của một trình kích hoạt có tên (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Một lần chạy quy trình kết thúc. `trigger` là `manual`, loại sự kiện đã khởi động nó, hoặc chỉ loại của một trình kích hoạt có tên (`webhook`) |
 | `pull_request_published` | `workspace_id`, `pr_id` | Một pull request được xuất bản từ một space |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | Một pull request do agent mở đã được merge |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | Bản ghi cuộc họp được lưu |
@@ -153,11 +153,13 @@ Sự kiện được gửi lần lượt từng cái đến `<host>/api/send` t�
 
 ## Trỏ một bản dựng đến phiên bản khác
 
-Đích đến được cố định lúc dựng:
+Đích đến được cố định lúc dựng, với các build define sau:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-Bộ điều hợp nhà cung cấp nằm trong `packages/cc_analytics`. Hỗ trợ một dịch vụ phân tích khác nghĩa là thêm một bộ điều hợp ở đó. Kế hoạch theo dõi và các quy tắc quyền riêng tư vẫn giữ nguyên.
+## Xem thêm
+
+- [CLI cc_server](/vi-VN/so-tay/tham-chieu/cli-cc-server/#các-biến-môi-trường-khác): `DO_NOT_TRACK` và `CC_ANALYTICS_DEBUG`

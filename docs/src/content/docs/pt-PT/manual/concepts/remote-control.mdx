@@ -2,246 +2,47 @@
 title: Controlo remoto e telemóvel
 description: Como o telemóvel chega ao seu servidor através de ligações diretas ou intermediadas com cifragem ponto a ponto, e o modelo de acesso em camadas que mantém esse alcance restrito.
 slug: pt-PT/manual/conceitos/controlo-remoto
-sourceHash: cb6a1ecae8bc1c410e872649d26d3cae127003f6
+sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
 ---
 
-O Control Center é uma aplicação de computador, mas o trabalho que acompanha não
-para quando se afasta da secretária. O **controlo remoto** emparelha o seu
-telemóvel com o seu `cc_server`, através do
-**[Remote](https://remote.usectrl.dev/)**, a aplicação complementar disponível
-em remote.usectrl.dev, para poder acompanhar a frota a partir daí: ler mensagens
-e tickets, responder a um agente e triar as suas notícias através de uma ligação
-cifrada ponto a ponto. O telemóvel e o `cc_server` são extremos de texto simples
-fidedignos; um relay transporta apenas registos cifrados da aplicação.
+**controlo remoto** associa o seu telemóvel ao seu `cc_server`, através da **[Remote](https://remote.usectrl.dev/)**, a aplicação complementar em remote.usectrl.dev, para que possa responder a aprovações, acompanhar e orientar agentes, triar tickets e rever pull requests longe da secretária. O que pode fazer aí está descrito em [Use o Control Center no seu telemóvel](/pt-PT/manual/guias/utilizar-telemovel/). Esta página explica como funciona a ligação e o que a mantém segura.
 
-Pense nele como um companheiro do deck sobretudo de leitura. Não se destina a
-substituir o cliente de computador completo.
+## Como o telemóvel chega ao servidor
 
-:::note[Dois clientes remotos diferentes]
-A aplicação complementar para telemóvel e a **versão web** completa (ou um
-computador apontado a um servidor remoto) podem ligar-se diretamente ao
-`cc_server` ou usar um relay WebSocket intermediado. Ambos os caminhos exigem a
-mesma sessão cifrada; o telemóvel expõe um conjunto de operações mais pequeno do
-que o cliente completo. Consulte
-[Implementação e clientes](/pt-PT/manual/conceitos/implementacao/) para saber em
-que os clientes diferem.
-:::
+Um emparelhamento transporta um **descritor de ligação**: todos os caminhos até ao servidor (LAN, tailnet, `wss://` público, relay) mais a impressão digital de identidade do servidor. O telemóvel experimenta-os e usa o melhor a que consegue chegar. Quando nenhum é acessível, passa por um **relay**: o servidor entra numa sala protegida por convite num broker de relay, e os clientes emparelhados entram nela com tokens de admissão de curta duração.
 
-## Transporte
+Cada sessão, direta ou por relay, é cifrada de ponta a ponta entre o telemóvel e o servidor. O relay encaminha registos que não consegue decifrar, embora veja endereços IP, tamanhos e tempos e possa descartar ou atrasar o tráfego. O servidor e os serviços com que comunica continuam a ver o seu conteúdo, e a cifragem em trânsito não cifra os dados guardados no servidor.
 
-O telemóvel chega ao `cc_server` através de um WebSocket: uma ligação direta
-(loopback, LAN, tailnet ou `wss://`) ou uma sala com acesso por convite num
-broker de sinalização. Ambos os caminhos exigem uma sessão autenticada e cifrada
-ponto a ponto; o broker apenas reencaminha os respetivos registos cifrados. Não
-existe nenhum canal de dados ponto a ponto.
-
-## O que o telemóvel pode fazer
-
-O telemóvel emparelhado alcança uma fatia pequena e intencional da superfície do
-servidor:
-
-- **Ler** tickets, agentes, espaços e as respetivas mensagens, e as suas notícias
-- **Responder**: enviar uma mensagem num espaço, atualizar ou atribuir um
-  ticket, marcar um artigo como lido ou guardado
-- **Executar um playbook**: instanciar um modelo de plano guardado com os
-  respetivos parâmetros. Isto apenas _propõe_ um plano; nada é executado nem
-  gasta até que um operador o aprove no Plan Studio num cliente completo
-- **Mudar de espaço de trabalho**, a partir do seletor do próprio telemóvel
-
-É praticamente tudo. Um telemóvel é um **principal com menos privilégios** do
-que um cliente completo. Não pode iniciar processos, gastar orçamento de LLM,
-fazer push para o GitHub nem criar espaços de trabalho. Consulte
-[o modelo de acesso](#o-modelo-de-acesso) para saber como isto é imposto e não
-apenas pretendido.
-
-## Como a ligação é estabelecida
-
-Quando o telemóvel não consegue chegar ao servidor diretamente, a ligação usa um
-**relay intermediado**: o servidor entra numa sala com acesso por convite num
-broker `wss://` como seu proprietário e os clientes emparelhados entram com
-tokens de admissão de duração limitada. Três peças concorrem para isto:
-
-| Peça                          | Função                                                                                                                                                                                                                                                                                            |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Remote (aplicação para telemóvel)** | A aplicação web complementar, alojada por predefinição em `remote.usectrl.dev`, ou auto-alojada. É carregada num navegador e guarda o registo de emparelhamento no IndexedDB.                                                                                                                     |
-| **Broker do relay**           | Um relay `wss://` sem estado (`cc_signaling_server`) que aloja salas de N participantes. Reencaminha registos cifrados sem o segredo de emparelhamento nem o texto simples da aplicação, mas vê identificadores de encaminhamento, IPs, tamanhos de registo e temporização. |
-| **`cc_server`**               | O proprietário da sala. Responde às chamadas do telemóvel através do mesmo dispatcher que todos os outros clientes usam.                                                                                                                                                                          |
-
-Uma oferta de emparelhamento transporta um **descritor de ligação** que lista
-todos os caminhos para o servidor (LAN, tailnet, `wss://` público, relay) mais a
-respetiva impressão digital de identidade. O resolvedor do telemóvel escolhe o
-melhor caminho acessível. O servidor assina o handshake cifrado e o cliente fixa
-a respetiva impressão digital. Na primeira ligação, verifique a impressão
-digital contra um QR ou outra fonte fidedigna: uma primeira identidade assinada,
-por si só, não prova a que servidor chegou. Uma fixação alterada é rejeitada em
-vez de voltar a ser confiada em silêncio. O relay transporta texto cifrado quando
-não existe nenhum caminho direto, mas ainda pode interromper ou atrasar a ligação.
-
-## O que é a carga útil do emparelhamento
-
-O emparelhamento é emitido a partir da aplicação e entregue como link direto;
-consulte [Emparelhar um dispositivo](/pt-PT/manual/guias/emparelhar-dispositivo/) para saber como
-proceder. O que importa aqui é a anatomia.
+## A ligação de emparelhamento
 
 ```
 https://<pwa-host>/#<payload>
 ```
 
-A carga útil viaja no **fragmento** do URL, a parte a seguir a `#` que os
-navegadores não enviam no pedido HTTP ao anfitrião da PWA. Transporta tudo o que
-o telemóvel precisa para chegar ao servidor e provar quem é: o descritor de
-ligação (todos os caminhos mais a impressão digital de identidade), um id de
-dispositivo acabado de emitir, uma chave pré-partilhada de 32 bytes e uma marca de
-expiração. O telemóvel descodifica-a, guarda localmente um registo de
-emparelhamento e remove o fragmento do URL. O código da aplicação web consegue
-ler o fragmento, por isso use um anfitrião de aplicação fidedigno e trate o link
-como um segredo.
+A carga útil segue no **fragmento** do URL, a parte a seguir a `#` que os navegadores não enviam ao anfitrião da página. Transporta o descritor de ligação, um novo id de dispositivo, uma chave de emparelhamento e uma data de expiração. O telemóvel guarda o emparelhamento no dispositivo e remove o fragmento da barra de endereços. O próprio código da aplicação consegue ler o fragmento, por isso use um anfitrião de aplicação fidedigno e trate a ligação como um segredo.
 
-Existem duas formas de carga útil e **não são intermutáveis**. O QR para
-telemóvel emitido a partir do painel de emparelhamento da aplicação é o
-`PairingPayload` v2 acima, apontado ao anfitrião da PWA Remote. O comando
-`cc_server pair --client-url` emite um link v1 (`{s, i, k}` — URL do servidor,
-id do dispositivo, chave) destinado aos clientes **web** e de **ambiente de trabalho**:
-abra-o num navegador ou cole-o em **Colar um link de emparelhamento** na aplicação de
-ambiente de trabalho. São formatos de
-dados de emparelhamento, e não alternativas de transporte: ambos os clientes têm
-de suportar o protocolo de sessão cifrada atual.
+Existem duas formas de ligação e **não são intermutáveis**. O QR do telemóvel em **Definições → Você → Seus dispositivos** é o descritor completo acima, para a aplicação Remote. `cc_server pair --client-url` imprime uma ligação mais simples (URL do servidor, id do dispositivo e chave) para os clientes **web** e de **ambiente de trabalho**. Ambas as credenciais expiram ao fim de 30 dias, e as políticas globais do servidor de idade do dispositivo e de tempo limite por inatividade podem terminá-las mais cedo.
 
-Também diferem no tempo de vida, o que é fácil de entender mal:
-
-| Emitido por                                   | Expiração da credencial                            |
-| --------------------------------------------- | -------------------------------------------------- |
-| Painel de emparelhamento da aplicação (`pairing.mint`) | 30 dias, sempre                                    |
-| `cc_server pair` na linha de comandos         | Sem expiração codificada; as políticas do servidor continuam a aplicar-se |
-
-As políticas de idade máxima dos dispositivos e de tempo limite de inatividade à
-escala do servidor podem rejeitar qualquer uma das credenciais mais cedo. Nenhum
-dos dois formatos de emparelhamento contorna essas políticas.
+Na primeira utilização, o telemóvel pede-lhe que confirme o servidor e fixa a respetiva impressão digital. Um servidor cuja identidade mude depois é recusado; volte a emparelhar através de um canal fidedigno se o tiver realmente substituído.
 
 ## O modelo de acesso
 
-Um dispositivo emparelhado é **autenticado mas não fidedigno**. Vários portões
-independentes impedem que um emparelhamento aprovado (ou divulgado) se torne
-controlo total do servidor.
+Um dispositivo emparelhado é **autenticado, não fidedigno**. Várias verificações independentes impedem que um emparelhamento divulgado se torne controlo total do servidor:
 
-### 1. A pertença, e não o emparelhamento, é a fronteira
-
-Uma chave de emparelhamento válida prova _que dispositivo_ está a comunicar. O
-que pode ler ou alterar é decidido pelo seu **papel no espaço de trabalho**,
-resolvido de novo em cada chamada, e por concessões por repo em tudo o que
-exponha conteúdo de repos. Um dispositivo que tenha uma chave perfeitamente
-válida mas pertença a um utilizador que não é membro do espaço de trabalho
-indicado é recusado com "Not a member of this workspace".
-
-O nível mínimo de papel deriva do tipo da operação, salvo se esta declarar o seu
-próprio: as leituras exigem `guest`, as mutações exigem `member` e as operações
-destrutivas exigem `admin`.
-
-### 2. Um telemóvel é um nível de sessão inferior
-
-Para além da verificação de papel, uma sessão de telemóvel tem menos capacidade
-do que uma sessão de computador ou web. As operações declaradas como exclusivas
-de cliente completo são recusadas a um telemóvel antes de o handler ser
-executado, independentemente do quão privilegiado seja o utilizador por trás
-dele: emitir, listar, renomear e revogar emparelhamentos de dispositivos; ler e
-definir a conectividade do túnel; cópia de segurança do servidor e
-exportação/importação de espaços de trabalho; deteção e eliminação de processos;
-sondagens de adaptadores; definições do servidor; administração de SSO; controlo
-da frota; e assumir ou devolver um agente em execução.
-
-### 3. Uma lista de permissões de ferramentas com negação por predefinição
-
-Para a superfície de ferramentas MCP em concreto (`tools/call`), uma lista de
-permissões com negação por predefinição determina quais as ferramentas que o
-telemóvel pode invocar. Tudo o que não conste da lista é rejeitado antes de ser
-executado. A lista é sobretudo de leitura e observação, mais um punhado de
-escritas **apenas locais** — uma mensagem, uma atualização de ticket, uma
-marcação de artigo — que não gastam orçamento de LLM, não iniciam processos nem
-tocam em nenhum sistema externo.
-
-São negados, por exemplo: consultar um agente, iniciar uma revisão com IA,
-eliminar um agente, publicar uma revisão no GitHub, contratar ou despedir
-agentes, criar um espaço de trabalho.
-
-### 4. Âmbito de espaço de trabalho por chamada
-
-O servidor **não** guarda nenhum «espaço de trabalho atual». É sem estado por
-conceção: cada chamada com âmbito de espaço de trabalho tem de indicar o
-`workspace_id` de destino nos seus argumentos, e o dispatcher recusa
-imediatamente a chamada quando este falta ou nomeia um espaço de trabalho que o
-servidor não tem registado — antes de se abrir qualquer base de dados. Um
-telemóvel nunca pode, por isso, herdar ou desviar-se para o âmbito de outro
-cliente, e nomear um espaço de trabalho alheio também não ajuda, porque a
-verificação de pertença do portão 1 continua a aplicar-se. Esta é a mesma
-invariante de [isolamento de espaços de trabalho](/pt-PT/manual/conceitos/espacos-de-trabalho/) que o resto do
-produto impõe.
-
-### 5. Cifragem ponto a ponto em ligações diretas e intermediadas
-
-Todas as sessões de cliente, diretas ou intermediadas, exigem um handshake Noise
-assinado. A chave de emparelhamento autentica esse handshake; chaves efémeras
-novas derivam as chaves de tráfego, em vez de usar a chave de emparelhamento para
-selar cada trama. O servidor assina a sua identidade no intercâmbio e o cliente
-verifica a fixação da impressão digital guardada. Não existe texto simples nem
-alternativa para clientes mais antigos. Um token de admissão do relay apenas
-coloca um cliente numa sala; não consegue decifrar os registos.
-
-Uma credencial emitida pela aplicação tem um prazo de 30 dias; depois disso, o
-portão de ligação rejeita-a e o telemóvel tem de voltar a emparelhar. A revogação
-é imediata: o servidor vigia a tabela de dispositivos e encerra as sessões
-abertas de um dispositivo revogado em segundos, em vez de esperar pela sua
-próxima ligação.
-
-### 6. Limitação de pedidos por principal
-
-Um limitador de janela deslizante limita o tráfego de ferramentas remotas a 120
-chamadas por minuto, com um sub-limite mais restrito de 30 por minuto nos verbos
-mutáveis. O orçamento pertence ao **principal, e não à sessão**: os seus três
-dispositivos partilham o mesmo limite, pelo que um cliente comprometido não
-consegue ganhar margem abrindo mais sessões e um membro ruidoso não consegue
-deixar os outros sem margem.
-
-### 7. Um broker que não consegue ler o conteúdo da aplicação
-
-O broker de relay aloja salas transitórias com acesso por convite e reencaminha
-registos cifrados sem o texto simples da aplicação nem as chaves de
-emparelhamento. Ainda assim, vê endereços IP, identificadores de sala e de par,
-tamanhos de registo, temporização e duração da ligação, e pode descartar ou
-atrasar tráfego. Os pontos terminais em texto simples são o cliente emparelhado e
-o `cc_server` escolhido; o operador do servidor e os serviços para os quais este
-envia conteúdo conseguem ver esse conteúdo. A cifragem em trânsito não cifra os
-dados do servidor em repouso.
+- **A pertença é a fronteira.** O emparelhamento prova qual é o seu dispositivo. O que pode ler ou alterar depende do seu papel no espaço de trabalho indicado em cada pedido, verificado em cada chamada, e das suas concessões de repositório para tudo o que mostre código. Um dispositivo cujo utilizador não é membro é recusado com «Não é membro deste espaço de trabalho».
+- **Um telemóvel é um nível inferior.** As operações reservadas aos clientes completos são recusadas a um telemóvel, seja qual for o papel do utilizador: gerir dispositivos emparelhados, cópias de segurança e exportações, single sign-on, servidores MCP, ambientes, controlo de processos e de frota, e assumir o controlo de um agente em execução.
+- **Poucas ferramentas MCP.** Se o telemóvel chamar ferramentas MCP, só é oferecida uma lista curta de ferramentas permitidas de tickets, agentes, espaços e mensagens.
+- **Limites de taxa por pessoa.** O tráfego remoto está limitado a 120 chamadas por minuto, 30 delas alterações, partilhado por todos os dispositivos de uma pessoa.
+- **Revogação em tempo real.** Revogar um dispositivo termina as suas sessões abertas em poucos segundos.
 
 ## Atualizações em direto
 
-Depois de emparelhado, o telemóvel recebe **atualizações em direto** sob a forma
-de tramas de notificação — novas mensagens de agentes, tickets atribuídos a si,
-alterações de estado — que espelham as notificações do próprio computador. O
-servidor verifica a pertença ao espaço de trabalho antes de reencaminhar um
-evento para uma sessão. O cliente filtra depois esses eventos já autorizados
-para o espaço de trabalho que está a consultar; esse filtro de apresentação não
-é a fronteira de acesso.
-
-## Onde se encontra
-
-| Superfície                                                                          | O que mostra                                                                                               |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Definições → Você → Seus dispositivos** (`/workspaces/:workspaceId/settings/you/devices`) | Clientes emparelhados com o estado em direto, mais **Emparelhar um novo cliente** (navegador web, aplicação de computador ou telemóvel) e revogar |
-
-O mesmo painel emite emparelhamentos para um segundo navegador ou aplicação de
-computador, e não apenas para telemóveis — o fluxo é idêntico, só muda o link
-direto.
-
-::::note
-O controlo remoto é do lado do servidor e **não** é exposto através de MCP. O
-telemóvel fala com o dispatcher do próprio servidor através da sua ligação
-cifrada direta ou intermediada; não é um cliente MCP de um servidor externo.
-::::
+Um telemóvel emparelhado recebe as mesmas atualizações em tempo real que o ambiente de trabalho: novas mensagens de agentes, tickets atribuídos a si, aprovações pendentes. O servidor só encaminha um evento para um espaço de trabalho do qual é membro. Com as notificações em segundo plano ativadas, o telemóvel também recebe alertas enquanto a aplicação está fechada; estes não incluem o texto da mensagem.
 
 ## Ver também
 
+- [Use o Control Center no seu telemóvel](/pt-PT/manual/guias/utilizar-telemovel/)
+- [Emparelhar um dispositivo](/pt-PT/manual/guias/emparelhar-dispositivo/)
+- [Implementação e clientes](/pt-PT/manual/conceitos/implementacao/): onde o telemóvel se situa entre os clientes
 - [Espaços de trabalho e isolamento](/pt-PT/manual/conceitos/espacos-de-trabalho/): o âmbito por chamada em que isto se apoia
 - [Multijogador — identidade, pertença e presença](/pt-PT/manual/conceitos/multijogador/): papéis, pertença e concessões por repo
-- [Implementação e clientes](/pt-PT/manual/conceitos/implementacao/): onde o controlo remoto se situa entre os níveis de clientes
-- [Arquitetura](/pt-PT/manual/conceitos/arquitetura/): onde o controlo remoto se situa na pilha
-- [Emparelhar um dispositivo](/pt-PT/manual/guias/emparelhar-dispositivo/)

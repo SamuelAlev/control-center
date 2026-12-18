@@ -2,31 +2,8 @@
 title: Sandbox và bảo mật
 description: Điều gì thực sự ràng buộc một agent trong Control Center hiện nay, sandbox hệ điều hành vươn tới đâu và những ranh giới nào vẫn đứng vững trên một máy chủ không có backend.
 slug: vi-VN/so-tay/khai-niem/sandbox-va-bao-mat
-sourceHash: 7644c97911f685ef5084875fb16f1006f21ea940
+sourceHash: 164a663a9a3d86d3be956c302970fe7e04b67d8e
 ---
-
-:::note[Sandbox hệ điều hành vươn tới đâu và không vươn tới đâu]
-`cc_server` dò máy chủ lúc khởi động và bọc việc thực thi lệnh của agent trong
-sandbox gốc của hệ điều hành khi có sẵn một cái — Seatbelt trên macOS, bubblewrap
-trên Linux và WSL2 (cần `bwrap` và `socat` trên `PATH`). Nơi không có backend nào
-— Windows, hoặc một máy Linux thiếu những công cụ đó — chỉ các lượt chạy agent của chủ
-sở hữu máy chủ mới bắt đầu, không bị giới hạn, còn lượt chạy của người khác bị từ chối.
-Chủ sở hữu máy chủ cũng có thể khởi động nó với `--sandbox off`, điều này chạy mọi
-agent của thành viên không bị giới hạn trên máy đó. Log khởi động cho biết bạn đang ở
-trường hợp nào; xem [Agent trên máy chủ không có sandbox](#agent-trên-máy-chủ-không-có-sandbox).
-
-Hai lỗ hổng vẫn tồn tại bên trong sandbox và đáng để ghi nhớ:
-
-- **Công cụ tệp in-process** của harness tích hợp (`read`, `write`, `edit`,
-  `apply_patch`, `search`, `find`, `search_files`) chạy bên trong tiến trình máy
-  chủ, nên chỉ `bash` được bọc. Thứ ràng buộc chúng là giới hạn đường dẫn trong
-  chính các công cụ đó cùng với rào chắn hành động.
-- **Claude Code được khởi chạy với `--dangerously-skip-permissions`**, bởi một
-  `claude -p` phi tương tác nếu không thì sẽ chặn mãi mãi ở prompt của chính nó.
-  Vì vậy các lệnh gọi tệp của nó không bị rào chắn của Control Center kiểm soát, còn các lệnh shell chỉ bị một hook đọc dòng lệnh kiểm tra — sandbox hệ điều hành mới là ranh giới bao quanh chúng.
-  :::
-
-## Vì sao cô lập lại quan trọng ở đây
 
 Một agent đọc tệp, chạy lệnh shell và gọi API bên ngoài thay bạn. Kiểu hỏng hóc
 bạn cần bận tâm hiếm khi là ác ý — mà là một agent đọc nhầm đường dẫn và viết
@@ -45,7 +22,7 @@ Windows thì không máy nào có. Khi nó thiếu, máy chủ không âm thầm
 Máy chủ quyết định một lần khi khởi động cách các agent chạy trên máy của nó, và giữ
 quyết định đó cho tới khi nó khởi động lại:
 
-- **Có sandbox.** Máy chủ có backend và sandbox đang bật. Mọi lượt chạy đều được bọc.
+- **Có sandbox.** Máy chủ có backend (Seatbelt trên macOS, bubblewrap trên Linux và WSL2) và sandbox đang bật. Mọi lượt chạy đều được bọc.
 - **Tắt.** Chủ sở hữu máy chủ khởi động máy chủ với `--sandbox off`. Mọi agent của
   thành viên chạy không bị giới hạn trên máy này. Đó là lựa chọn của chủ sở hữu cho tất
   cả những ai dùng máy chủ, không phải một cài đặt cho một lượt chạy.
@@ -66,55 +43,20 @@ trường hợp không khả dụng. Linux có một điểm phức tạp riêng
 
 Quy tắc tương tự áp dụng cho những thứ nhỏ hơn tự khởi tạo một tiến trình cho bạn:
 
-- **Các trợ thủ nhanh chạy qua một CLI ACP**: tiêu đề cuộc hội thoại, `/btw`, `/handoff`
-  và `/goal`. Khi máy chủ bọc agent trong sandbox, chúng chạy bên trong sandbox, trong một
-  phiên riêng. Dưới `--sandbox off` chúng chạy không bị giới hạn. Khi không có sandbox nào
-  khả dụng, chúng chỉ chạy cho các yêu cầu mà chủ sở hữu máy chủ chịu trách nhiệm; với
-  người khác thì chúng bị bỏ qua, nên không có tiêu đề nào được tạo và một câu hỏi phụ báo
-  rằng Content synthesizer không có trình chạy nào hoạt động. Các trợ thủ không khởi động
-  công cụ nào thì không bị ảnh hưởng.
-- **Golden test của một pull request** trong kiểm tra trực quan của Review Studio tuân theo
-  cùng quy tắc.
+- **Phần kiểm tra trực quan của một pull request**, chạy các test vàng của chính pull request đó, chạy trong sandbox, không bị giới hạn khi `--sandbox off`, và không có sandbox chỉ đối với các yêu cầu mà chủ sở hữu máy chủ chịu trách nhiệm.
 - **Tiến trình công cụ và `bash`** trong một lượt chạy không bao giờ quay về chạy trên máy
   chủ. Nếu máy chủ được đặt để bọc agent trong sandbox mà không có sandbox nào để cấp cho
   một lượt chạy, lượt chạy đó bị từ chối.
 - **Các kiểm chứng của một mục tiêu** chạy trong một sandbox dùng một lần trên worktree của cuộc hội thoại, bị giới hạn như `bash` của chính agent. Khi không có sandbox, chúng không chạy và mục tiêu dừng để chờ một người; khi chạy với `--sandbox off`, chúng chạy như `bash` của agent.
-- **Đánh giá của một mục tiêu** chạy chỉ đọc trên mọi adapter: chỉ đọc, các worktree được gắn ở chế độ chỉ đọc, không `bash`, không subagent, không web. Một adapter không thể giữ lần chạy ở chế độ chỉ đọc (một agent ACP) thì không được dùng làm người đánh giá.
+- **Đánh giá của một mục tiêu** chạy ở chế độ chỉ đọc: chỉ đọc, các worktree được gắn ở chế độ chỉ đọc, không `bash`, không subagent, không web.
 
 ## Điều gì thực sự ràng buộc một agent
 
-Năm thứ ràng buộc một lượt chạy agent trên mọi máy chủ, dù có sandbox hay không.
-Không thứ nào là ranh giới kernel; tất cả đều là thật. Nơi máy chủ cung cấp
-backend, sandbox hệ điều hành nằm bên trên chúng và mục "Sandbox bổ sung điều gì
-và dừng lại ở đâu" bên dưới nói về những gì điều đó thay đổi.
+Năm thứ ràng buộc một lượt chạy agent trên mọi máy chủ, dù có sandbox hay không. Không thứ nào là ranh giới kernel; tất cả đều là thật.
 
-**Cây làm việc copy-on-write của riêng nó.** Mỗi cuộc hội thoại tự khởi tạo bản
-checkout của riêng mình cho từng kho mã đã liên kết, được nhân bản theo cơ chế
-copy-on-write thông qua native `rift` đi kèm thay vì sao chép từng byte một, nên
-cô lập đủ rẻ để trở thành mặc định. Kho mã đã đăng ký mà bạn thêm vào không gian
-làm việc không phải là thư mục mà agent làm việc trong đó — hai cuộc hội thoại
-cùng đụng vào một kho mã không thể thấy các chỉnh sửa của nhau và cả hai đều
-không chỉnh sửa bản checkout của bạn.
+**Cây làm việc copy-on-write của riêng nó.** Mỗi cuộc hội thoại có bản checkout riêng của từng kho mã đã liên kết (một `git worktree` trên Windows). Kho mã đã đăng ký mà bạn thêm vào không gian làm việc không phải là thư mục mà agent làm việc trong đó. Hai cuộc hội thoại cùng đụng vào một kho mã không thể thấy các chỉnh sửa của nhau, và cả hai đều không chỉnh sửa bản checkout của bạn.
 
-Độ chi tiết này đáng để nói cho chính xác: **cây làm việc là theo từng cuộc hội
-thoại, không phải theo từng agent.** Hai agent trong cùng một cuộc hội thoại nhận
-được những thư mục làm việc overlay riêng biệt nhưng _chia sẻ_ thư mục `repos/`
-của cuộc hội thoại đó — đó chính là mục đích, vì chúng đang cộng tác trên cùng
-một thay đổi — trong khi các thư mục agent riêng của chúng vẫn tách biệt.
-Copy-on-write là backend duy nhất ở mọi nơi `rift` được phát hành: một hệ thống
-tệp không thể reflink, hoặc một thư mục dữ liệu nằm trên ổ đĩa khác với kho mã,
-sẽ làm việc khởi tạo thất bại thay vì quay về phương án khác. Windows là ngoại lệ
-— ở đó không có backend copy-on-write, nên `git worktree` là backend, không phải
-một sự suy giảm âm thầm.
-
-**Giới hạn đường dẫn trong các công cụ tệp của harness tích hợp.** Các công cụ
-`read`, `write`, `edit`, `apply_patch`, `search`, `find` và `search_files` của
-harness phân giải mọi đường dẫn dựa trên thư mục làm việc của lượt chạy cộng với
-các gốc chia sẻ — thư mục `repos/` của cuộc hội thoại, nơi chứa các cây làm việc,
-và thư mục tệp đính kèm của space khi nó tồn tại — và từ chối bất cứ thứ gì nằm
-ngoài. Đường dẫn tuyệt đối chỉ được chấp nhận nếu chúng vốn đã nằm bên trong. Một
-symlink bên trong cây làm việc trỏ ra ngoài cũng bị phân giải và từ chối. Đây là
-lý do một agent không thể `write` vào `~/.ssh` ngay cả khi không có sandbox.
+**Giới hạn đường dẫn trong các công cụ tệp của agent tích hợp.** Chúng phân giải mọi đường dẫn dựa trên thư mục làm việc của lượt chạy, các worktree của cuộc hội thoại và các tệp đính kèm của space, rồi từ chối bất cứ thứ gì nằm ngoài, kể cả symlink. Đây là lý do một agent không thể `write` vào `~/.ssh` ngay cả khi không có sandbox.
 
 **Bề mặt công cụ của chế độ.** [Chế độ](/vi-VN/so-tay/khai-niem/che-do/) của một
 cuộc hội thoại quyết định những công cụ nào được hiện thực hóa cho lượt chạy.
@@ -132,42 +74,15 @@ cho phép, hỏi trước, hoặc từ chối trước khi lệnh gọi chạy. 
 một câu hỏi không ai trả lời được thì không bao giờ là đồng ý. Xem
 [Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/) để biết mô hình phân giải.
 
-**Thông tin xác thực qua broker và một môi trường đã làm sạch.** Thông tin xác thực được tạo mới ở mỗi lần khởi chạy và được giải phóng khi lượt chạy kết thúc, và token GitHub mà một lượt chạy nắm giữ có thể đọc nhưng không thể push — xem “Push đi qua Control Center” bên dưới. ACP, `bash` của harness
-và Claude Code dưới lớp bọc native nhận một môi trường đã bị loại bỏ các vector
-chèn của trình liên kết động và trình thông dịch (`LD_PRELOAD`,
-`DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` và những thứ tương
-tự) trước khi tiến trình khởi động. Claude Code qua `NoSandboxAdapter` kế thừa
-môi trường của máy chủ.
+**Thông tin xác thực qua broker và một môi trường đã được làm sạch.** Thông tin xác thực được tạo mới ở mỗi lần khởi chạy và bị thu hồi khi lượt chạy kết thúc; token GitHub mà một lượt chạy nắm giữ chỉ có thể đọc chứ không thể push — xem “Push đi qua Control Center” bên dưới. `bash` của agent tích hợp, và Claude Code trong sandbox, khởi động với một môi trường đã loại bỏ các biến chèn trình liên kết động và trình thông dịch (`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` và những biến tương tự). Claude Code không có sandbox kế thừa môi trường của máy chủ.
 
 ### Nơi những ranh giới đó mỏng đi
 
-Các công cụ tệp của harness chạy _trong tiến trình máy chủ_, không phải trong
-một tiến trình con, nên không profile sandbox nào có thể ràng buộc chúng kể cả
-khi có gắn một cái — chỉ `bash` đi qua bộ chạy lệnh đã được sandbox. Sự ràng
-buộc của chúng là phép kiểm tra đường dẫn đã mô tả ở trên và do đó phép kiểm tra
-đó có tính quyết định chứ không phải một lớp phòng thủ thứ hai.
+Công cụ tệp của agent tích hợp chạy bên trong tiến trình máy chủ, nên không sandbox nào có thể bọc chúng: chỉ `bash` đi qua sandbox. Giới hạn của chúng là kiểm tra đường dẫn ở trên.
 
-Công cụ `bash` là chỗ khác cần nói cho chính xác. Các lệnh của nó được đánh giá
-dựa trên chính sách lệnh của chế độ rồi được spawn với một môi trường đã làm
-sạch và cây làm việc làm thư mục làm việc. Nơi có backend, lần spawn đó được
-bọc, nên sandbox chính là thứ ngăn một lệnh shell ghi ra ngoài cây làm việc; nơi
-không có — mọi lượt chạy dưới `--sandbox off`, và lượt chạy của chính chủ sở hữu trên Windows hoặc
-trên Linux thiếu `bwrap` và `socat` — chính sách lệnh là thứ duy nhất nằm giữa lệnh đó và
-phần còn lại của ổ đĩa. Ở chế độ `chat`, chính sách
-từ chối cứng một danh sách cố định (leo thang đặc quyền, phá hủy hệ thống và ổ
-đĩa, thoát khỏi container và namespace) và hỏi trước với các thay đổi trạng thái
-từ xa (`git push`, `gh pr create`, xuất bản và cài đặt gói). Bất cứ thứ gì không
-nằm trong cả hai danh sách đều chạy. Pipeline, chuỗi lệnh và subshell được phân
-tích cú pháp và từng lệnh con được đánh giá riêng, với quyết định hạn chế nhất
-giành phần thắng.
+Ở những nơi không có backend nào bọc `bash` (mọi lượt chạy dưới `--sandbox off`, và các lượt chạy của chính chủ sở hữu trên một máy không có backend), chính sách lệnh là thứ duy nhất nằm giữa một lệnh shell và phần còn lại của đĩa. Ở chế độ `chat`, nó từ chối cứng việc leo thang đặc quyền, phá hủy hệ thống và đĩa, cùng việc thoát khỏi container hoặc namespace, và hỏi trước các thao tác viết lại lịch sử (`git reset --hard`, `git clean`), cài đặt gói và xuất bản, `docker run`, cùng các thay đổi qua GitHub CLI đối với phát hành, kho mã, bí mật và workflow. Mọi thứ không nằm trong danh sách nào sẽ chạy. Chuỗi lệnh, pipeline và subshell được kiểm tra từng lệnh một, và câu trả lời nghiêm ngặt nhất sẽ thắng.
 
-Claude Code, khi được dùng như một adapter, là trường hợp mà sandbox mang trọng
-lượng lớn nhất. Control Center khởi chạy nó với `--dangerously-skip-permissions`,
-bởi một `claude -p` phi tương tác nếu không thì sẽ chặn mãi mãi ở prompt phê
-duyệt của chính nó. Các lệnh gọi read, write và edit của nó diễn ra bên trong tiến trình của chính nó và Control Center không bao giờ thấy chúng. Các lệnh gọi `Bash` của nó được gửi, trước khi chạy, tới một hook trên máy chủ để phân loại dòng lệnh và hỏi quy tắc tương ứng, còn các công cụ `mcp__*` do Control Center phục vụ vẫn đi qua cổng như thường lệ. Nơi có backend, những lệnh gọi vô hình đó vẫn diễn ra
-bên trong lớp bọc sandbox, nên hệ điều hành là ranh giới bao quanh chúng. Nơi
-không có, thì không có gì cả. Mỗi adapter nói rõ điều này trong ma trận thực thi
-của nó — xem [ma trận trung thực của adapter](/vi-VN/so-tay/khai-niem/rao-chan/#ma-trận-trung-thực-của-adapter).
+Claude Code là trường hợp mà sandbox gánh nặng nhất. Nó được khởi chạy với `--dangerously-skip-permissions`, vì một `claude -p` không tương tác nếu không sẽ chặn mãi ở lời nhắc của chính nó. Trước khi các công cụ `Bash`, ghi tệp và web của nó chạy, một hook hỏi các quy tắc của Control Center; các thao tác đọc của nó không bao giờ đi qua hook. Nơi có backend, toàn bộ CLI chạy bên trong sandbox; nơi không có, không gì giới hạn những gì nó đọc.
 
 ## Push đi qua Control Center
 
@@ -176,169 +91,50 @@ mở pull request, ghi vào tracker hay truy cập mạng hay không do
 [rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/) quyết định — cho phép, hỏi trước hoặc từ
 chối — và cùng các quy tắc đó áp dụng bất kể adapter nào chạy agent.
 
-Push là hành động phải đứng vững ngay cả trước một agent đang tìm cách lách quy
-tắc, nên nó được thực thi bằng thứ agent nắm giữ chứ không phải bằng thứ agent
-chạy. Lượt chạy không giữ token forge nào khi bắt đầu, và `git` của nó không bao giờ nhận được token. Khi `gh` của nó cần một token, Control Center cấp cho nó một token dành cho đúng một kho mã GitHub mà lượt chạy đang xử lý, được tạo từ GitHub App của không gian làm việc, App riêng của máy chủ hoặc Control Center Connect. Token này chỉ đọc: nó không thể push, bình luận hay chỉnh sửa. Cấu hình git của
-lượt chạy viết lại mọi URL push GitHub (`https://github.com/`, `git@github.com:`, `ssh://git@github.com/`) về
-**cổng lượt chạy agent**, một endpoint loopback trên `cc_server`. Cổng đọc xem
-lần push cập nhật những ref nào, hỏi quy tắc **Push lên remote** — nên một quy
-tắc giới hạn theo nhánh, như “từ chối push lên `main`”, cũng được áp dụng — và
-chỉ khi đó mới chuyển tiếp lần push tới GitHub bằng một token ghi mà nó tạo ra
-cho mục đích này và không bao giờ trao cho agent. Một lần push bị từ chối hiện
-ngay trong đầu ra của git:
+Push là hành động phải đứng vững ngay cả trước một agent đang tìm cách lách quy tắc, nên nó được thực thi bằng thứ agent nắm giữ chứ không phải bằng thứ agent chạy. `git` của một lượt chạy không giữ thông tin xác thực nào, và token mà `gh` của nó nhận được cho kho mã riêng của nó chỉ có quyền đọc. Mọi lần push lên GitHub đều đi tới **cổng lượt chạy agent** trên `cc_server`, cổng này đọc xem lần push cập nhật những ref nào, hỏi quy tắc **Push lên remote** (nên “từ chối push lên `main`” có hiệu lực), và chỉ khi đó mới chuyển tiếp lần push bằng một token mà agent không bao giờ thấy. Cổng chỉ chuyển tiếp tới một kho mã được liên kết với không gian làm việc mà người mà lượt chạy hành động thay mặt có quyền ghi. Một lần push bị từ chối sẽ hiện trong đầu ra của chính git:
 
 ```text
  ! [remote rejected] main -> main (Control Center policy: …)
 ```
 
-Cổng chỉ chuyển tiếp push tới kho mã của chính worktree hoặc tới một kho mã
-GitHub được liên kết với không gian làm việc. Các lần fetch cũng đi qua cổng. Trên GitHub, GitLab và Bitbucket, cổng fetch các kho mà lượt chạy đang xử lý bằng một thông tin xác thực mà nó giữ và lượt chạy không bao giờ thấy. Trên GitLab và Bitbucket, đó là token của chính bạn khi bạn yêu cầu lượt chạy, và là token tự động hóa của kho khi không ai yêu cầu. Một lần fetch không hỏi ai, và chỉ khi **Truy cập mạng** được đặt thành Từ chối thì lần fetch mới bị từ chối.
+Các lần fetch cũng đi qua cổng, trên GitHub, GitLab và Bitbucket, với một thông tin xác thực mà lượt chạy không bao giờ thấy. Một lần fetch không hỏi ai cả, và chỉ một quy tắc từ chối trên **Truy cập mạng** mới chặn được nó.
 
-Các lệnh shell khác gặp một cổng mềm hơn. Công cụ `bash` của harness và, qua một
-hook, công cụ `Bash` của Claude Code phân loại từng dòng lệnh và hỏi quy tắc mà
-nó thuộc về: `git commit`, `merge`, `rebase`, `cherry-pick`, `revert` và `am` là
-**Tạo một commit**; `gh pr create` là **Mở một pull request**; `gh pr merge`,
-`review`, `comment` và `close` là **Cập nhật hoặc hợp nhất một pull request**;
-`gh issue create`, `edit`, `comment` và `close` là **Ghi vào tracker bên
-ngoài**; các lệnh cài gói là **Cài một gói**; `curl` và `wget` là **Truy cập
-mạng**. Ghi vào GitHub từ shell là ngoại lệ: các thao tác ghi `gh pr create`, `gh pr comment`, `gh pr edit`, `gh pr merge` và `gh issue` không hoạt động trong một lượt chạy, vì token của lượt chạy chỉ đọc, và agent được chỉ đến các công cụ của Control Center, chính những công cụ này sẽ hỏi các quy tắc này. Cơ chế này nhận ra cách viết thông thường của một hành động, và một
-agent quyết tâm che giấu nó (`eval`, một tệp script, một lời gọi API trực tiếp)
-có thể làm được. Push không phụ thuộc vào cơ chế này.
+Các lệnh shell khác gặp một cổng mềm hơn. Dòng lệnh từ `bash` của agent tích hợp và `Bash` của Claude Code được phân loại và kiểm tra theo quy tắc tương ứng: `git commit` và những lệnh tương tự là **Tạo một commit**, cài gói là **Cài một gói**, `curl` và `wget` là **Truy cập mạng**. Các thao tác ghi `gh pr` và `gh issue` không hoạt động trong một lượt chạy, vì token của nó chỉ đọc, và agent được chỉ tới các công cụ riêng của Control Center, chính những công cụ này sẽ hỏi quy tắc pull request và tracker. Một agent quyết tâm che giấu một lệnh (`eval`, một tệp script, một lời gọi API thô) có thể vượt qua bộ phân loại. Push không phụ thuộc vào cơ chế này.
 
-Mọi token GitHub mà một lượt chạy nhận được đều bị giới hạn hai lần: theo một kho
-mã, và theo những gì thành viên chịu trách nhiệm (người đã yêu cầu, nếu không thì là
-chủ không gian làm việc) có thể làm trên kho đó. Không có thông tin xác thực dự
-phòng nào. Khi không cấp được token, lệnh đã yêu cầu token đó sẽ nói rõ lý do.
-
-Không có khóa API phiếu nào được đặt vào sandbox. Agent ghi phiếu qua các công
-cụ MCP của Control Center, vốn hỏi quy tắc **Ghi vào tracker bên ngoài**.
-
-Quy tắc **Truy cập mạng** được đọc một lần, khi lượt chạy bắt đầu. Mạng của
-sandbox chỉ có bật hoặc tắt, nên từ chối sẽ tắt nó, còn cho phép và hỏi trước
-giữ nó bật; các công cụ `web_fetch` và `web_search` của harness vẫn hỏi ở mỗi
-lệnh gọi. Các handle thông tin xác thực của lượt chạy được giải phóng khi nó kết thúc. Các
-token đứng sau chúng được dùng chung theo từng thành viên và kho mã, và hết hạn
-trong khoảng một giờ; việc một thành viên đăng xuất GitHub hoặc rời không gian làm
-việc sẽ hủy ngay mọi token được cấp thay mặt họ.
+Không có khóa API của hệ thống ticket nào được đặt vào sandbox. Quy tắc **Truy cập mạng** được đọc một lần, khi lượt chạy bắt đầu: từ chối sẽ tắt mạng của sandbox, còn cho phép và hỏi trước thì để nó bật, và `web_fetch` cùng `web_search` của agent tích hợp vẫn hỏi theo từng lần gọi.
 
 ## Kho mà agent chỉ có thể đọc
 
 Một lượt chạy agent chỉ được thay đổi checkout của những kho mà người nó hành động thay mặt giữ [quyền ghi](/vi-VN/so-tay/khai-niem/uy-quyen/#thay-đổi-mã-cần-quyền-ghi) trên đó. Quản trị viên không gian làm việc giữ quyền này trên mọi kho đã liên kết. Một lượt chạy không ai yêu cầu, chẳng hạn một lịch hoặc một automation khác, được đánh giá bởi cùng người chịu trách nhiệm mà token của automation đó bị ràng buộc.
 
-Trong một space có một kho mà người đó chỉ có thể đọc, agent vẫn đọc và tìm kiếm được kho đó, nhưng không thể thay đổi tệp của nó. Các công cụ tệp của nó từ chối với một thông báo bắt đầu bằng `<repo> is read-only for this run`, và nói rằng việc thay đổi checkout cần quyền ghi, thứ mà người mà lượt chạy hành động thay mặt không giữ, và quản trị viên không gian làm việc có thể cấp quyền đó. Bên trong sandbox, checkout là chỉ đọc đối với mọi tiến trình, nên một lệnh shell ghi vào đó sẽ thất bại với "Operation not permitted". Điều đó bao gồm `git commit` và một build hoặc test ghi đầu ra bên trong checkout. Các kho mà người đó có thể ghi hoạt động như bình thường, nên quản trị viên, và bất kỳ ai có quyền ghi trên mọi kho của space, không thấy khác biệt nào.
+Trong một space có một kho mà người đó chỉ có thể đọc, agent vẫn đọc và tìm kiếm được kho đó, nhưng không thể thay đổi tệp của nó. Các công cụ tệp của nó từ chối với một thông báo bắt đầu bằng `<repo> is read-only for this run`, và bên trong sandbox, checkout là chỉ đọc đối với mọi tiến trình, nên một lệnh shell ghi vào đó sẽ thất bại với “Operation not permitted”. Điều đó bao gồm `git commit` và một build hoặc test ghi đầu ra bên trong checkout.
 
 Điều này được quyết định một lần, khi lượt chạy bắt đầu. Một thay đổi grant có hiệu lực ở lượt chạy tiếp theo của agent, và một kho được thêm vào space trong lúc một lượt chạy đang diễn ra cũng vậy.
 
-Khi chủ sở hữu máy chủ đã tắt sandbox, chỉ các công cụ tệp của chính agent và công cụ ghi của Claude Code bị từ chối, còn các lệnh shell vẫn có thể thay đổi checkout. Dù trong trường hợp nào, không thể push nếu thiếu quyền ghi, vì mọi push đều được kiểm tra với quyền đó. Sandbox nào giới hạn tiến trình nào trên mỗi nền tảng được mô tả trong [Backend sandbox](/vi-VN/so-tay/tham-chieu/backend-sandbox/).
+Khi chủ sở hữu máy chủ đã tắt sandbox, chỉ các công cụ tệp của chính agent và công cụ ghi của Claude Code bị từ chối, còn các lệnh shell vẫn có thể thay đổi checkout. Dù trong trường hợp nào, không thể push nếu thiếu quyền ghi, vì mọi push đều được kiểm tra với quyền đó.
 
 ## Sandbox bổ sung điều gì và dừng lại ở đâu
 
-Enum `SandboxBackend` có ba giá trị — `native` (Seatbelt trên macOS, bubblewrap
-trên Linux và WSL2), `none`, và `microvm`. Việc bọc lệnh của agent chỉ dùng hai
-giá trị đầu: `microvm` là backend VM khép kín cho terminal tương tác và rig,
-không phải một bản nâng cấp âm thầm của lớp bọc `bash`. Hiểu rõ hình dạng native
-sẽ giải thích bạn được lợi gì khi có một cái được gắn vào và những gì nó vốn dĩ
-sẽ không bao giờ mang lại cho bạn.
+Trên Linux, `bubblewrap` tạo một mount namespace, nên agent thực sự chỉ thấy những gì được gắn vào đó. Trên macOS, hồ sơ Seatbelt bắt đầu từ “allow” rồi khoét ra các lệnh từ chối, vì một hồ sơ từ chối mặc định hoàn toàn sẽ làm một shell tương tác không dùng được: agent vẫn có thể _đọc_ phần lớn máy chủ, và các checkout đã đăng ký của bạn được bảo vệ bằng các lệnh từ chối ghi và rename tường minh chứ không phải bằng sự vô hình. Cả hai đều là cô lập ở cấp namespace, không phải ranh giới bảo mật cấp kernel. Khi cần, hãy dùng một [rig](/vi-VN/so-tay/khai-niem/rigs/).
 
-`cc_server` dò máy chủ một lần lúc khởi động và nơi một backend trả lời, nó cấp
-cho cả hai đường nối mà đường điều phối có, bởi các transport không dùng chung
-một đường. Đường thứ nhất (`SandboxPort`) bọc CLI Claude Code. Đường thứ hai
-(`SandboxManager`) bọc các adapter ACP và công cụ `bash` của harness tích hợp.
-Chỉ cấp cho một đường sẽ khiến những đường còn lại spawn mà không được bọc, đó là
-điều từng xảy ra. Dưới `--sandbox off` tất cả chúng spawn không được bọc; trên một máy chủ không có
-backend chỉ các lượt chạy của chủ sở hữu mới bắt đầu, cũng không được bọc. Máy chủ nói
-rõ bạn đang ở trường hợp nào trên dòng khởi động của nó. ACP và `bash` của harness vẫn làm sạch môi trường;
-Claude Code qua `NoSandboxAdapter` kế thừa môi trường của máy chủ.
+Trên mọi backend:
+
+- Một lượt chạy thấy thư mục làm việc của chính nó, các worktree của cuộc hội thoại, cấu hình agent của nó (chỉ đọc) và các tệp đính kèm của space (chỉ đọc). Thư mục của một agent khác, thư mục dữ liệu của máy chủ, các cơ sở dữ liệu và bí mật của nó thì không bao giờ truy cập được.
+- Các checkout đã đăng ký của bạn, các tệp bí mật (`~/.ssh`, `~/.aws`, thông tin xác thực đám mây và forge) cùng các tệp khởi động của shell đều không thể bị ghi.
+- Một lượt chạy không thể thêm hay thay thế một lệnh trong các thư mục mà máy chủ chạy chương trình từ đó, nên các lần cài đặt toàn cục sẽ thất bại với “Operation not permitted”, trong khi cài đặt cục bộ của dự án và các lần chạy kiểu `npx` vẫn hoạt động. Xem [Thư mục lệnh của máy chủ](/vi-VN/so-tay/tham-chieu/backend-sandbox/#thư-mục-lệnh-của-máy-chủ).
+- Mạng chỉ tiếp cận được một danh sách cho phép các tên miền (nhà cung cấp mô hình, lưu trữ git, registry gói), và không bao giờ tới các endpoint metadata của đám mây.
+- Trên macOS, không có gì dưới thư mục home của bạn được chạy ngoài các toolchain đã cài, các worktree của lượt chạy và các thư mục bạn đã phê duyệt, còn chương trình do lượt chạy build thì chạy từ thư mục tạm riêng của nó. Lần đầu tiên một agent cần một chương trình từ thư mục khác, bạn sẽ nhận được một thẻ; các quyết định được liệt kê trong [**Cài đặt → Máy chủ → Sandbox**](/vi-VN/so-tay/huong-dan-thuc-hanh/chinh-sach-sandbox/#xem-lại-và-thu-hồi-các-quyền-thực-thi).
+
+Một thao tác bị chặn sẽ hiện trong bản ghi của lượt chạy, nêu rõ điều đã được thử và điều nào bị chặn. Nó đến từ sandbox, chứ không phải từ một quy tắc rào chắn.
 
 Terminal do máy chủ cung cấp chỉ mở shell của máy chủ cho
 [chủ sở hữu](/vi-VN/so-tay/khai-niem/uy-quyen/#chủ-sở-hữu-máy-chủ) máy chủ. Những người khác
 nhận một terminal được sandbox, với giới hạn của một agent, trong các thư mục của chính
 không gian làm việc. Chỉ người đã mở terminal mới gõ được vào đó, đọc được hoặc đóng nó.
 
-Trên Linux, `bubblewrap` dựng một namespace mount, nên agent thực sự chỉ thấy
-những gì đã được gắn vào đó. Trên macOS, `sandbox-exec` áp dụng một profile
-Seatbelt **mặc định là dễ dãi** — một profile từ chối-hoàn-toàn-theo-mặc-định sẽ
-khiến một shell tương tác không dùng được, vì số lượng lệnh gọi dyld, XPC và Mach
-cần liệt kê là quá nhiều. Vì vậy profile macOS bắt đầu từ `(allow default)` rồi
-khoét ra các lệnh từ chối: đọc các đường dẫn bí mật, chính sách ghi được đặt lại
-thành từ chối cùng những lệnh cho phép tường minh đặt lên trên, chặn unlink trên
-mọi đường dẫn bị từ chối và các tổ tiên của nó để một lệnh rename không thể lách
-qua một lệnh từ chối ghi, từ chối exec với các tệp nhị phân luôn nguy hiểm và với
-bất cứ thứ gì được sao chép vào một thư mục có thể ghi, và mạng bị giới hạn ở
-các cổng proxy loopback cùng DNS. Các công cụ được cài đặt trong thư mục home của bạn (pnpm do corepack cài, trình quản lý phiên bản node, trình duyệt Playwright, rustup, fvm, uv và tương tự) vẫn chạy được bên trong khối exec đó, nên agent có thể dùng chúng mà không cần cách lách. Quy tắc từ chối cho các tệp nhị phân luôn nguy hiểm vẫn áp dụng bên trong chúng. Mỗi phiên cũng được cấp một `TMPDIR` riêng. Đây là thư mục tạm duy nhất mà agent có thể chạy chương trình do chính nó build hoặc mở socket Unix.
-
-Hai bảo vệ nữa áp dụng trong mọi chế độ. Một sandbox không thể thêm, thay thế, xóa hay
-đổi tên một lệnh trong các thư mục mà máy chủ chạy chương trình từ đó (mọi thư mục trên
-`PATH` của nó và các thư mục công cụ thông thường theo từng người dùng), nên một lượt
-chạy trong sandbox không thể cài sẵn một chương trình mà máy chủ sau này khởi động bên
-ngoài sandbox. Vì vậy, cài đặt toàn cục và việc chuyển phiên bản mặc định từ bên trong
-một lượt chạy sẽ thất bại với "Operation not permitted", trong khi cài đặt cục bộ của dự
-án và các lần chạy kiểu `npx` vẫn hoạt động; hãy cài công cụ toàn cục trên chính máy chủ
-rồi khởi động lại nó. Và mọi đường dẫn home mà sandbox không đọc được thì cũng không ghi
-được, với các tệp khởi động shell và phiên của người dùng máy chủ không bao giờ ghi được.
-Chi tiết và giới hạn theo nền tảng nằm trong
-[Các thư mục lệnh của máy chủ](/vi-VN/so-tay/tham-chieu/backend-sandbox/#thư-mục-lệnh-của-máy-chủ).
-
-Các sandbox công cụ của một lượt chạy thuộc về lượt chạy đó và được giải phóng khi nó kết
-thúc. Language server khởi động lại từ đầu với mỗi lượt chạy có sandbox. Một phiên gỡ lỗi
-giữ sandbox của nó qua các lượt cho đến khi phiên kết thúc, tối đa 30 phút.
-
-Hệ quả thực tế: trên Linux, tầm nhìn của agent về hệ thống tệp bị thu hẹp; trên
-macOS, agent vẫn có thể _đọc_ phần lớn máy chủ và các bản checkout đã đăng ký của
-bạn được bảo vệ bằng những lệnh từ chối ghi và rename tường minh thay vì bằng sự
-vô hình. Cả hai đều là cô lập ở cấp namespace, không phải một ranh giới bảo mật
-cấp kernel — chính các backend nói rõ điều đó trong ghi chú khả năng của chúng.
-
-Tập bind-mount là nơi ranh giới giữa các agent được vạch ra. Điều phối overlay
-(Claude Code và ACP) gắn tối đa bốn đường dẫn, được phân giải theo từng lượt
-chạy: thư mục làm việc overlay của agent ở chế độ đọc-ghi, thư mục cấu hình của
-agent ở chế độ chỉ đọc, thư mục `repos/` dùng chung của cuộc hội thoại ở chế độ
-đọc-ghi khi nó tồn tại, và thư mục tệp đính kèm của space ở chế độ chỉ đọc khi nó
-tồn tại. Thư mục của một agent anh em không bao giờ được gắn. Lớp bọc `bash` của
-harness hẹp hơn: nó chỉ bind-mount thư mục làm việc của lượt chạy. Đây là cùng
-hình dạng mà phép kiểm tra đường dẫn in-process của harness thực thi bằng phần
-mềm, nên cả hai khớp nhau — nhưng chỉ phép kiểm tra đường dẫn mới bao phủ các
-công cụ tệp của chính harness, những công cụ không bao giờ chạm tới một namespace
-mount cả.
-
-Các bản checkout đã đăng ký của bạn gia nhập nhóm từ chối ghi thêm vào đó, ở mọi
-chế độ và trên cả ba đường được bọc (Claude Code, ACP, `bash` của harness), và
-mỗi quy tắc được phát ra theo cả cách viết nguyên văn lẫn cách viết đã phân giải
-symlink. Cách viết thứ hai không phải là một chi tiết nhỏ nhặt:
-kernel so khớp một quy tắc từ chối với đường dẫn đã phân giải và trên macOS việc
-phân giải là trường hợp phổ biến chứ không phải ngoại lệ — `/tmp` thực ra là
-`/private/tmp`, `/var/folders/…` thực ra là `/private/var/folders/…` — nên một
-bản checkout đi tới qua một trong hai cách đó sẽ vẫn có thể ghi được trong khi
-profile trông như thể đang cấm nó.
-
-Mạng, khi ở trong một sandbox, là một danh sách cho phép theo **tên miền** cho
-từng phiên, được thực thi bởi các proxy loopback in-process. Egress mặc định bị
-từ chối: khi mạng tắt, các proxy vẫn khởi động nhưng danh sách cho phép của
-chúng rỗng, nên mọi kết nối ra ngoài đều bị từ chối. Khi mạng bật, bộ phân giải
-dựng danh sách cho phép từ một đường cơ sở được tuyển chọn — các nhà cung cấp
-API LLM, nơi lưu trữ git, các registry gói, danh mục mô hình — cộng với các tên
-miền GitHub, rồi đối chiếu máy chủ đích của mọi kết nối với nó. Ký tự đại diện
-hoạt động (`*.example.com` khớp với các tên miền con, không khớp với tên miền
-gốc). Một danh sách luôn bị từ chối riêng biệt thắng danh sách cho phép và bao
-gồm các endpoint metadata của cloud và các điểm thu thập telemetry. Thứ _không_
-cấu hình được chính là bản thân danh sách: spec mang một trường
-`egressAllowlist` cho các tên miền bổ sung, nhưng không có gì trong đường điều
-phối điền vào nó, nên trên thực tế mọi lượt chạy đều nhận đường cơ sở cộng với
-GitHub và không hơn.
-
-Các lệnh từ chối, trên macOS, có thể quan sát được: một trình giám sát theo dõi
-system log để tìm các lệnh từ chối của Sandbox, lọc nhiễu đã biết, loại trùng các
-đợt thử lại và đưa mỗi cái lên thành một `SandboxViolation` nêu rõ điều gì đã được thử và điều gì đã bị chặn. Trên Linux, đường bọc phân tích stderr để
-tìm `EPERM`, `Operation not permitted` và `Permission denied` rồi phát ra cùng
-loại sự kiện — không có việc theo dõi system log. Những sự kiện đó đến trên luồng
-sự kiện của chính lượt chạy, nên một syscall bị từ chối hiện ra trong bản tường
-thuật chứ không chỉ trong một log. Telemetry chỉ tồn tại khi một sandbox native
-thực sự đang bọc tiến trình — trên một máy chủ không có backend thì không có gì
-để quan sát. Nó cũng không liên quan gì tới rào chắn: một vi phạm đến từ một syscall bị từ chối, không bao giờ từ một lần tra cứu quy tắc.
-
 ## Tập lệnh trong chế độ code
 
-Các tập lệnh của [chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/) là một trường hợp riêng, và chúng hoàn toàn không phụ thuộc vào sandbox của agent. Một tập lệnh không bao giờ chạy bên trong máy chủ và không bao giờ chạy trong sandbox của agent. Nó chạy trong tiến trình riêng của mình, `cc_codemode`, một chương trình đi kèm máy chủ, tự khóa mình trước khi đọc tập lệnh và báo cáo cơ chế khóa đã có hiệu lực đến đâu. Máy chủ chỉ gửi tập lệnh khi việc khóa đã hoàn tất.
+Các tập lệnh của [chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/#tập-lệnh-bị-giam-giữ-như-thế-nào) hoàn toàn không phụ thuộc vào sandbox của agent: mỗi tập lệnh chạy trong tiến trình riêng của nó, `cc_codemode`, và tiến trình này tự khóa mình lại trước khi đọc tập lệnh.
 
 | Máy chủ | Trình chạy tự áp dụng những gì lên mình |
 | --- | --- |
@@ -346,31 +142,11 @@ Các tập lệnh của [chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/)
 | macOS | Một hồ sơ sandbox mặc định từ chối, cũng từ chối thông tin tiến trình, kiểm tra sự tồn tại của tệp, thông tin hệ thống và phần cứng cùng các lời gọi kernel liên quan; không có core dump, không ghi tệp và một giới hạn cứng về thời gian xử lý. |
 | Windows | Một AppContainer mới cho mỗi tập lệnh, trong một job chỉ cho phép một tiến trình, 3 GiB bộ nhớ và không có giao diện người dùng, với mã động, tiến trình con và các lời gọi win32k bị tắt. **Chưa chạy thử trên Windows.** |
 
-Trình chạy khởi động không có biến môi trường, không có tệp mở nào ngoài đầu vào và đầu ra của nó, và không có thông tin xác thực. Mọi thứ nó có thể làm bên ngoài bộ nhớ của chính nó chỉ là yêu cầu máy chủ chạy một công cụ, và máy chủ chạy lệnh gọi đó qua cùng bộ lọc chế độ, [rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/) và phê duyệt như một lệnh gọi trực tiếp.
-
-Máy chủ kiểm tra tất cả những điều này khi khởi động: nó chạy tự kiểm tra của trình chạy, tức là áp dụng cơ chế khóa, thử đọc và tạo tệp, mở kết nối mạng và khởi động một tiến trình (và nhiều hơn nữa trên mỗi hệ thống), rồi chạy các tập lệnh thật dưới cơ chế đó. Nếu có bất kỳ điều gì không bị từ chối, máy chủ không chạy tập lệnh nào trên máy đó: không lần chạy nào nhận `repl`, và máy chủ nói rõ lý do khi khởi động và trên trang cài đặt chế độ code. Một runner không phải bản dựng phát hành cũng bị từ chối theo cách tương tự. Không có phương án dự phòng nào yếu hơn.
-
-Trình chạy cũng báo cáo vị trí trong tập lệnh nơi mỗi lệnh gọi được thực hiện, để cuộc hội thoại có thể hiện cấu trúc của tập lệnh. Máy chủ đối chiếu vị trí đó với tập lệnh và chỉ dùng nó để hiển thị: nó không bao giờ quyết định một lệnh gọi có được phép hay không, và nó không nằm trong nhật ký kiểm toán của rào chắn.
-
 Điều này không bao phủ: một tập lệnh vẫn có thể làm bất cứ điều gì các công cụ của lần chạy cho phép, vì các lệnh gọi công cụ của nó là lệnh gọi công cụ thật; trên macOS nó vẫn có thể biết một id tiến trình có tồn tại hay không; và một lỗi trong động cơ JavaScript hoặc kernel được cơ chế khóa giới hạn thiệt hại, chứ không loại trừ được.
 
 ## Xác nhận đến từ rào chắn, không phải từ sandbox
 
-Sandbox không có đường phê duyệt nào. Nó khởi chạy, thực thi, phát sự kiện và kết
-thúc; không có chỗ nào trong đó để một con người trả lời một câu hỏi. Khi bạn
-thấy một xác nhận trong một space — phê duyệt lần push này, phê duyệt lần xóa này
-— thì nó đã được bộ máy rào chắn (hoặc chính sách lệnh của harness) đưa ra _trước
-khi_ hành động đó chạm tới runtime.
-
-Thứ tự này là có chủ đích. Một phê duyệt diễn ra sau syscall sẽ chỉ là một bản
-ghi kiểm toán, không phải một cổng chặn. Đó cũng là lý do quy tắc đóng-khi-lỗi
-nằm trong rào chắn: khi không có người phê duyệt nào kết nối, quyết định được
-đưa ra trước khi bất cứ thứ gì chạy và nó là một lệnh từ chối.
-
-## Chẩn đoán
-
-[Chạy chẩn đoán agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chan-doan-agent/) là nơi
-duy nhất nêu rõ những gì có thể kiểm tra bằng tay.
+Sandbox không có đường phê duyệt nào. Khi bạn thấy một xác nhận trong một space (phê duyệt lần push này, phê duyệt lần xóa này), nó đã được bộ máy rào chắn hoặc chính sách lệnh đưa ra _trước khi_ hành động đó chạm tới runtime. Đó cũng là lý do một câu hỏi mà không có người phê duyệt nào kết nối sẽ bị từ chối: quyết định được đưa ra trước khi bất cứ thứ gì chạy.
 
 ## Khái niệm liên quan
 
@@ -383,5 +159,5 @@ duy nhất nêu rõ những gì có thể kiểm tra bằng tay.
 
 ## Hướng dẫn liên quan
 
-- [Cấu hình chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/chinh-sach-sandbox/): các quy tắc hành động, việc thực thi push và thế đứng của hệ thống tệp
+- [Cấu hình chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/chinh-sach-sandbox/): kiểm tra xem lượt chạy có nằm trong sandbox hay không và xem lại các quyền thực thi
 - [Chạy chẩn đoán agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chan-doan-agent/): phạm vi của các kiểm tra chẩn đoán

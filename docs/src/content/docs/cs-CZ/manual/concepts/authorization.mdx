@@ -1,8 +1,8 @@
 ---
 title: Autorizace — kdo smí co dělat a jak to doložíš
-description: Katalog oprávnění za rolemi Control Center, auditní stopa odolná proti manipulaci, kam padá každé autorizační rozhodnutí, a nastavení celé instalace, která operátor umí ukotvit.
+description: Role, sdílení repozitářů a jednotlivých objektů, které stojí za rozhodnutími Control Center o přístupu, nad nimi vlastník serveru a auditní stopy, do kterých každé rozhodnutí končí.
 slug: cs-CZ/prirucka/koncepty/autorizace
-sourceHash: 87b5e5f05a3125350b68ff4f941b019de6eb8989
+sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
 ---
 
 Control Center odpovídá na dvě autorizační otázky a každá je jiná.
@@ -11,52 +11,13 @@ repozitářů. **„Smí tenhle agent způsobit tenhle účinek?“** se týká 
 argumentů a rozsahu dopadu. Ta druhá je
 [Guardraily](/cs-CZ/prirucka/koncepty/guardraily/).
 
-Na téhle stránce je první otázka a záznam, který po obou zbude.
-
-## Jedno rozhodovací místo
-
-Každé autorizační rozhodnutí na straně člověka vyřeší jedna funkce:
-
-```
-can(principal, permission, resource) → allow | deny + why
-```
-
-**Oprávnění** má tvar `<domain>:<tier>`, třeba `tickets:write`,
-`members:administer`, `repos:read`. Katalog je **odvozený**, nikdo ho
-nepíše ručně. Počítá se z plochy operací: předpona názvu dá doménu,
-minimální role, kterou operace už vynucuje, dá úroveň. Každá z ~550
-operací tak nese oprávnění, aniž by ho někdo musel zapsat.
-
-Ten odvozený katalog stojí za ochranu. NOVÁ operace je ve výchozím
-stavu za branou. U modelu, kde se oprávnění dopisují ručně, selhání
-vypadá tak, že někdo zapomene, a zapomene právě bránu. Západkový test
-ukotvuje výslednou sadu domén, takže operace pod novou předponou vznikne
-rozhodnutím člověka o názvu.
-
-Čtyři úrovně sedí přesně na vestavěné role:
-
-| Úroveň | Minimální role | Příklad |
-|---|---|---|
-| `read` | Host | `tickets:read` |
-| `write` | Člen | `tickets:write` |
-| `administer` | Admin | `members:administer` |
-| `own` | Vlastník | `workspace:own` |
+Na téhle stránce je první otázka a záznam, který po obou zbude. Každé rozhodnutí se dělá na serveru; klient jen skrývá ovládací prvky, které by byly odmítnuty.
 
 ## Role
 
-Pět vestavěných rolí, **Vlastník, Admin, Člen, Prohlížeč, Host**, jsou
-předvolby nad tím katalogem. Vlastník je v každém pracovním prostoru
-jeden a předává se výslovně akcí **Přenést vlastnictví** (vlastník,
-který odejde, se jinak odebrat nedá: deprovisioning přes SCIM odmítne
-každého vlastníka pracovního prostoru, vlastnictví předej předem).
+Pět vestavěných rolí, **Vlastník, Admin, Člen, Prohlížeč, Host**, určuje, co smí osoba dělat v pracovním prostoru (viz [Správa členů](/cs-CZ/prirucka/navody/sprava-clenu/#změň-roli-nebo-přístup-k-repozitářům)). Vlastnictví je v každém pracovním prostoru jedno místo a předává se výslovně akcí **Přenést vlastnictví**; deprovisioning přes SSO odmítne vlastníka pracovního prostoru, takže nejdřív vlastnictví předej.
 
-**Vlastní role jen ubírají.** Vlastní role jmenuje základní předvolbu
-(`admin`, `member`, `viewer` nebo `guest`, nikdy `owner`) a sadu
-oprávnění z ní **odebraných**: „Admin, ale nesmí spravovat členy“. Víc
-než svůj základ nikdy nedá. Proto se dají pustit do hotové instalace:
-každá stávající kontrola zůstává platnou horní mezí. Členové je mají
-jako `custom:<id>` a klient, který tu hodnotu ještě nezná, spadne na
-roli Host.
+**Vlastní role jen ubírají.** Vlastní role jmenuje základní předvolbu (`admin`, `member`, `viewer` nebo `guest`, nikdy `owner`) a sadu oprávnění ODEBRANÝCH z ní: „admin, ale nesmí spravovat členy“. Víc než svůj základ nikdy nedá. Aplikace zatím nemá editor vlastních rolí: roli vytvoříte operací serveru `roles.upsert` a seznam členů ji pak může přiřadit.
 
 Pod rolemi jsou **přidělení na repozitář** (`none` / `read` / `review` /
 `write`, viz [Změna kódu vyžaduje zápisové přidělení](#změna-kódu-vyžaduje-zápisové-přidělení)). Členství v pracovním prostoru zůstává v mezích hostitele kódu.
@@ -107,7 +68,15 @@ přidělení, ale z části hostitele kódu výjimku nemají; vlastník serveru 
 Pro konverzaci, kterou má číst každý, vytvořte prostor bez repozitářů, nebo jen
 s repozitáři, které může číst každý.
 
-[Sdílená složka v postranním panelu](/cs-CZ/prirucka/navody/prostory/#sdílení-složky) předává svou roli prostorům v ní zařazeným, a nic víc: nahrazuje pozvání do každého prostoru, nikdy však udělení repozitáře nebo čtení přes forge.
+## Sdílení dokumentů, složek a prostorů
+
+Některé věci se sdílejí jednotlivě, s rolí na tom jednom objektu:
+
+- **Dokumenty** jsou soukromé pro svého tvůrce, dokud je nesdílí. **Prohlížeč** čte, **Editor** navíc mění, **Vlastník** navíc sdílí a maže. Dokument lze sdílet s lidmi, agenty, týmy nebo se všemi členy pracovního prostoru.
+- **Složky na postranním panelu** jsou soukromé pro svého tvůrce, dokud je nesdílí s lidmi nebo se všemi členy pracovního prostoru, se stejnými třemi rolemi. Role složky přechází na prostory v ní zařazené (viz [Sdílení složky](/cs-CZ/prirucka/navody/prostory/#sdílení-složky)).
+- **Soukromý prostor** je přístupný jen lidem, kteří v něm sedí. Jeho vlastník přidává další a maže ho. Správce pracovního prostoru ho může předat nebo smazat, ale nemůže ho číst.
+
+Sdílení nikdy nenahrazuje část týkající se repozitářů: prostor s repozitáři stále potřebuje grant čtenáře a čtení přes forge u každého z nich. Když je člen odebrán, správce určí, kdo převezme dokumenty, které patřily jen jemu.
 
 ## Vlastník serveru
 
@@ -122,69 +91,35 @@ prostor lze přidělit komukoli, ale stroj serveru má jednoho vlastníka.
 - Otevřít shell hostitele v terminálu na serveru. Ostatní dostanou terminál v sandboxu s omezeními agenta, v adresářích pracovního prostoru.
 - Otevřít vestavěný editor kódu. Běží jako vlastní uživatel serveru, se svým terminálem, úlohami a rozšířeními.
 - Otevřít pull request nebo worktree konverzace v nativním editoru. Editor se spustí na obrazovce serveru, jako uživatel serveru.
-- Uložit nebo schválit definici [prostředí](/cs-CZ/prirucka/navody/prostredi/), která na hostiteli spouští cokoli: umístění na hostiteli, kontrolu, která spustí příkaz, nebo úlohu provisioningu či archivace.
+- Uložit nebo schválit definici [prostředí](/cs-CZ/prirucka/referencni-prirucka/prostredi/#kdo-může-uložit-definici), která na hostiteli spouští cokoli: umístění na hostiteli, kontrolu, která spustí příkaz, nebo úlohu přípravy či archivace.
 - Spouštět agenty na serveru, jehož stroj nemá sandbox. Běhy všech ostatních se tam odmítnou, pokud vlastník serveru nespustil s `--sandbox off`, což spustí agenty všech členů bez omezení (viz [Agenti na hostiteli bez sandboxu](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/#agenti-na-hostiteli-bez-sandboxu)).
 - Propojit checkout repozitáře, který leží mimo vlastní úložiště pracovního prostoru, potvrdit ten, který je už propojený před tímto pravidlem, a při přidávání repozitáře procházet složky serveru (viz [Přidejte repozitáře do pracovního prostoru](/cs-CZ/prirucka/navody/pridani-repozitaru/)).
 - Vidět a zastavit každý běžící proces agenta na serveru. Ostatní vidí a zastavují jen živé běhy agentů v pracovních prostorech, do kterých patří.
 - Přidání vlastního serveru MCP, který spouští příkaz na stroji serveru. Servery ostatních se připojují přes URL (viz [Vlastní servery](/cs-CZ/prirucka/navody/mcp-server/#vlastní-servery)).
 - Schválit server MCP pracovního prostoru, který spouští příkaz na stroji serveru nebo se připojuje k jeho privátní síti (viz [Servery pracovního prostoru](/cs-CZ/prirucka/navody/mcp-server/#servery-pracovního-prostoru)).
 - Potvrdit e-mailovou adresu člověka, aby ji jednotné přihlášení mohlo spárovat (viz [Připojte poskytovatele OpenID Connect](/cs-CZ/prirucka/navody/sso-oidc/#jak-se-přihlášení-páruje-s-existujícími-účty)).
-- Měnit nastavení celé instalace: SSO, přihlašovací údaje poskytovatelů, koncový bod MCP a jeho token, správu modelů, Connect a zálohy celé instalace. Tyto operace deklarují **autoritu serveru** a všem ostatním se odmítnou.
-
-Identita operátora je schválně jedna a definice taky.
+- Měnit nastavení celé instalace: SSO, přihlašovací údaje poskytovatelů, koncový bod MCP a jeho token, správu modelů, Connect a zálohy celé instalace.
 
 ## Auditní stopa
 
-Každé autorizační rozhodnutí, **povolení i zamítnutí**, se připíše do
-auditní stopy pracovního prostoru, řetězené hashi.
+Každé rozhodnutí ochranných pravidel, **povolení i zamítnutí**, se připíše do auditní stopy pracovního prostoru s hashovým řetězem, zobrazené jako **Auditní stopa autorizací** v **Nastavení → Pracovní prostor → Oprávnění agentů**. Každý záznam uvádí, kdo jednal, za koho jednal, akci, rozhodnutí a **pravidlo, které rozhodlo**, takže odpovídá na otázku „co tento agent skutečně udělal a kdo ho k tomu zmocnil?“, ne jen „co jsme zablokovali?“.
 
-Záznam, který má jen zamítnutí, odpoví na „co jsme zablokovali?“. Na
-„co ten agent opravdu udělal a kdo to povolil?“ už ne. Rozbor incidentu
-začíná tou druhou otázkou. Každý záznam proto nese celý řetězec
-atribuce: jednajícího principála, člověka, za kterého jednal, delegaci,
-přes kterou přišel, akci a její argumenty (jako otisk), rozhodnutí a
-**pravidlo, které rozhodlo**.
+Záznamy jsou zřetězené: hash každého kryje hash předchozího, takže úprava, smazání nebo přehození kteréhokoli řádku rozbije každý následující hash. **Ověřit řetěz** celý řetěz znovu odvodí a pojmenuje první článek, který nedrží.
 
-Záznamy jsou zřetězené: hash každého kryje hash předchozího, takže
-úprava, smazání nebo přehození kteréhokoli řádku rozbije každý
-následující hash. **Ověřit řetěz** celý řetěz znovu odvodí a pojmenuje
-první článek, který nedrží. Auditní záznam, který neověříš, je záznam.
-Ten, který znovu odvodíš, je důkaz.
+Stopa se uchovává 180 dní. Starší záznamy nahradí kontrolní bod, který nese hash poslední odstraněného záznamu, takže to, co zbývá, se dál ověřuje.
 
-Dva důsledky, které stojí za to znát:
+### Auditní log
 
-- Auditní tabulka **nepodléhá prořezávání podle stáří**. Řetěz hashů se
-  z prostředka zkrátit nedá. Uchování znamená nejdřív export, potom
-  oříznutí, a oříznutí nechá kontrolní bod s koncovým hashem odebraného
-  úseku. Co zbude, ověří se zpátky k začátku.
-- Leží **vedle** časové osy aktivity. Osa ukazuje, co lidé udělali.
-  Auditní stopa ukazuje, co se povolilo a co se odmítlo. Společné
-  korelační id spojí jedno volání v obou.
+**Nastavení → Server → Auditní log** odpovídá na jinou otázku: kdo co změnil, kde a jak to dopadlo. Čte dvě stopy v jedné tabulce. Vlastník serveru vidí operace serveru (nastavení serveru, SSO, zálohy a podobně), zaznamenané s názvy jejich argumentů, ale nikdy s hodnotami. Každý správce pracovního prostoru vidí aktivitu všech pracovních prostorů, které spravuje. Filtruj podle **Aktér**, **Pracovní prostor**, **Výsledek** (**Úspěšně**, **Zakázáno**, **Selhalo**) a **Čas**, nebo hledej; odmítnutí se zobrazují jako **Zakázáno**. Stránku vidí jen vlastník serveru a správci pracovních prostorů.
 
-Exportuje se jako JSON oddělený novými řádky a umí se streamovat do
-SIEM (Splunk, Elastic, Sentinel, HTTP endpoint s bearer tokenem).
-Streamování je schválně best effort: výpadek SIEM nesmí nikdy zastavit
-volání nástroje agenta. Ať SIEM běží, nebo ne, trvalá ověřitelná kopie
-je na disku.
+## Související koncepty
 
-## Relace
+- [Ochranná pravidla](/cs-CZ/prirucka/koncepty/guardraily/): co smí agent dělat a pravidla za každým rozhodnutím
+- [Sandbox a bezpečnost](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/): co drží běh agenta na stroji serveru
+- [Pracovní prostory](/cs-CZ/prirucka/koncepty/pracovni-prostory/): hranice, ve které žije každá role a každý grant
 
-Instalace umí nastavit **maximální stáří relace** a **časový limit
-nečinnosti**. Obojí se vynucuje při kontrole přihlašovacích údajů
-zařízení, kterou prochází každá autentizovaná cesta. Limit relace,
-který klient umí ignorovat, stačí na dotazník. Útočníka nezastaví.
-Instalace taky umí vyžadovat SSO, a tím vypne ruční párování nových
-zařízení (pojistka proti uzamčení to odmítne, dokud neběží funkční
-spojení SSO).
+## Související návody
 
-## Co to není
-
-- **Žádná ACL po objektech.** Oprávnění na jeden ticket nebo jednu
-  zprávu tu schválně není. Oddělení na úrovni repozitáře týmy opravdu
-  chtějí a tady je. Sdílení po objektech je kombinatorická plocha a
-  poptávka po ní se tu neukázala.
-- **Není to engine politik nastavovaný v DSL.** Slovník je schválně
-  uzavřený, takže se celá politika dá vykreslit, vysvětlit a vyjmenovat.
-- **Vynucuje se jen na serveru.** Kontroly na klientovi jsou tu proto,
-  aby se nenabídl ovládací prvek, který server odmítne. Rozhoduje
-  vždycky server.
+- [Správa členů](/cs-CZ/prirucka/navody/sprava-clenu/): role a přístup k repozitářům
+- [Psaní dokumentů a plátna](/cs-CZ/prirucka/navody/dokumenty/#sdílení-dokumentu): sdílení dokumentu
+- [Nastavte guardraily](/cs-CZ/prirucka/navody/nastaveni-guardrailu/)

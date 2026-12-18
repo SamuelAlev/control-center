@@ -2,29 +2,15 @@
 title: Spouštějte agenty paralelně
 description: Odešli několik agentů najednou a nenech je, aby si přepisovali práci.
 slug: cs-CZ/prirucka/navody/paralelni-agenti
-sourceHash: a14be769d17ca7bcc63fc1c9c22645a1127209a5
+sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
 ---
-
-Tenhle návod ukáže, jak spustit několik agentů najednou, aniž by si navzájem
-přepisovali práci.
 
 ## Jednotkou izolace je prostor, ne agent
 
-Když v prostoru začne práce, Control Center připraví jeden checkout
-copy-on-write na každý registrovaný repozitář pod vlastním kořenem toho
-prostoru, na větvi odvozené ze šablony názvu větve pracovního prostoru. Každý
-agent v prostoru pak dostane vlastní overlay pracovní adresář, ale tyhle
-adresáře **sdílejí** adresář `repos/` toho prostoru.
+Každý prostor dostane vlastní copy-on-write checkout svých repozitářů na vlastní větvi.
 
-Z toho plyne:
-
-- Dva agenti v **různých prostorech** pracují v různých checkoutech, na
-  různých větvích. To je skutečná izolace.
-- Dva agenti ve **stejném prostoru** pracují ve stejném checkoutu, na stejné
-  větvi. Cesty jejich overlay pracovních adresářů se liší, takže zámek cesty
-  odeslání, který řadí běhy za sebe jen tehdy, když požadují stejný pracovní
-  adresář, je za sebe nezařadí ani on. Můžou zapisovat stejné soubory ve
-  stejnou chvíli.
+- Dva agenti v **různých prostorech** pracují v různých checkoutech, na různých větvích.
+- Dva agenti ve **stejném prostoru** pracují ve stejném checkoutu, na stejné větvi. Můžou zapisovat stejné soubory ve stejnou chvíli.
 
 Pravidlo, které z toho plyne: **jeden prostor na jednu paralelní úlohu.**
 
@@ -32,10 +18,6 @@ Pravidlo, které z toho plyne: **jeden prostor na jednu paralelní úlohu.**
 
 1. Otevři prostor s agentem A a pošli mu úlohu.
 2. Otevři druhý prostor s agentem B a pošli mu jinou úlohu.
-3. Oba se hned odešlou, každý ve vlastním checkoutu svého prostoru a na vlastní
-   větvi.
-
-Tenhle postup použij pokaždé, když budou agenti upravovat soubory.
 
 ## Spolupracuj v jednom prostoru — víc zmínek
 
@@ -52,74 +34,36 @@ nezávislé úpravy se to nehodí.
 
 ## Rozvětv z pipeline
 
-Vestavěná šablona `pr_review` je dodaný příklad fan-outu: několik uzlů
-recenzentů běží souběžně z jednoho spouštěče a uzel **Consolidate (join)**
-složí jejich zjištění do jedné zprávy. Spusť ji z obrazovky **Pipelines** a
-každý recenzent se odešle paralelně.
-
-Editor pipeline skryje koncovou zarážku a při přidání nebo propojení kroku ji
-přepojí tak, aby čekala na každý živý konec, takže větve, které si nakreslíš,
-se opravdu spustí.
+Vestavěný pipeline `pr_review` je dodaný příklad fan-outu: několik uzlů recenzentů běží souběžně z jednoho spouštěče a uzel **Consolidate (join)** složí jejich zjištění do jedné zprávy. Spusť ho z obrazovky Pipelines a každý recenzent se odešle paralelně. Vlastní nakreslíš podle [Vytvoření pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/).
 
 :::caution[Přiřazení ticketu nic neodešle]
-Přiřazení ticketu agentovi zapíše vlastnictví. Dispečer ticketů neexistuje.
-`TicketAssigned` je signál pro audit a práce z něj nevznikne. Jediná výjimka
-je ticket přiřazený _týmu_, který probudí vedoucího toho týmu.
+Přiřazení ticketu agentovi zapíše vlastnictví. Jediná výjimka je ticket přiřazený _týmu_, který probudí vedoucího toho týmu.
 :::
 
 ## Sleduj, jak běží
 
-**Observabilita → Živé** (patička postranního panelu → Observabilita, pak karta
-Živé) ukáže sestavu agentů tohoto pracovního prostoru a každou sekundu ji
-obnoví: stav (Běží / Nečinný / Zaparkováno / Přerušeno), co každý dělá, tokeny
-a náklad posledního běhu a ovládání **Ukončit agenta** u běžícího procesu.
-Ovládání pro ukončení zastaví jen živé běhy agentů v pracovních prostorech, do
-kterých patříte; vlastník serveru může zastavit libovolný. Výběr řádku otevře zásuvku s živým přepisem.
-
-**Nastavení → Pracovní prostor → Agenti** ukáže stejnou sestavu s jiným
-slovníkem stavů, který dává přednost tomu, co potřebuje pozornost, a odvozuje
-ho z historie běhů každého agenta: Běží, Blokováno, Selhalo, Nečinný, Zatím
-žádné běhy. Seřazení je takové, aby všechno, co potřebuje pozornost, vyplulo
-nahoru. Karta **Protokoly** každého agenta drží jeho vlastní historii běhů.
-
-Obě plochy patří jen aktivnímu pracovnímu prostoru.
+**Observabilita → Živé** ukazuje agenty tohoto pracovního prostoru, jak běží, s tím, co každý dělá, s jejich tokeny a náklady a s ovládáním, kterým ho zastavíš.
 
 ## Vyřeš konflikty
 
-Napříč prostory je každý prostor na vlastní větvi, takže srážka se ukáže jako
-obyčejný Git konflikt při sloučení, když slučuješ druhý pull request. Vyřeš ho
-jako každý jiný konflikt při sloučení.
+Napříč prostory je každý prostor na vlastní větvi, takže srážka se ukáže jako obyčejný Git konflikt při sloučení, když slučuješ druhý pull request.
 
-Uvnitř jednoho prostoru není hranice větve ani zámek: agenti zapisují stejné
-soubory živě a pozdější zápis ten dřívější prostě přepíše. Když potřebuješ,
-aby dva agenti upravovali v jednom prostoru, rozděl práci do dvou prostorů.
+Uvnitř jednoho prostoru není hranice větve ani zámek: agenti zapisují stejné soubory živě a pozdější zápis ten dřívější prostě přepíše.
 
 Aby se srážky omezily v obou případech:
 
 - Dej každému agentovi vlastní rozsah: jiné soubory, jiné moduly.
 - Než agenta odešleš, ověř grafem kódu, čeho se změna dotkne. Viz
   [Hledejte kód v grafu kódu](/cs-CZ/prirucka/navody/hledani-kodu/).
-- Pull request každého agenta zkontroluj a slouč bez prodlevy.
 
-## Náklady na zdroje
-
-Každý běžící agent stojí:
-
-- Checkout prostoru je na disku zanedbatelný, dokud je k dispozici
-  copy-on-write. Na Windows je to `git worktree`. Souborový systém, který neumí
-  reflink, přípravu shodí, místo aby kopíroval.
-- Proces na hostiteli serveru
-- Tokeny modelu, které se sčítají za každého agenta
-
-Náklady uvidíš v **Observabilita → Přehledy**. Běžný interaktivní tah strop
-útraty nemá; dva příkazy, které ho mají, jsou v
-[Spravujte náklady](/cs-CZ/prirucka/navody/sprava-nakladu/).
+Každý běžící agent spotřebovává vlastní modelové tokeny a běžný interaktivní tah nemá strop útraty. Viz [Správa nákladů](/cs-CZ/prirucka/navody/sprava-nakladu/).
 
 ## Související návody
 
 - [Vytvořte a nakonfigurujte agenta](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
 - [Sestavte tým agentů](/cs-CZ/prirucka/navody/sestaveni-tymu-agentu/)
 - [Spravujte náklady](/cs-CZ/prirucka/navody/sprava-nakladu/)
+- [Čtěte Observability](/cs-CZ/prirucka/navody/observabilita/)
 - [Přidejte repozitáře do pracovního prostoru](/cs-CZ/prirucka/navody/pridani-repozitaru/)
 
 ## Související koncepty

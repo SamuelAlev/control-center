@@ -282,10 +282,10 @@ class CdpDialogRecord {
 /// CDP binding — every method here is one an agent verb maps onto, so the
 /// surface stays reviewable.
 ///
-/// Notably absent: `Runtime.evaluate` with caller-supplied JavaScript. The
-/// guest is enclosed, so arbitrary JS is not a containment problem, but it IS
-/// an accountability one: an action log full of opaque script bodies cannot be
-/// reviewed, and every verb here exists so the log says what happened.
+/// Caller-supplied JavaScript runs only through [evaluate], the `evaluate`
+/// verb: the guest is enclosed, so it is not a containment problem, and the
+/// accountability one is answered where the verb is: the script is the
+/// action's recorded argument and what the run's guard shows before it runs.
 class CdpClient with BrowserPermissionHost implements BrowserEngineClient {
   CdpClient._(
     this._socket, {
@@ -506,6 +506,12 @@ class CdpClient with BrowserPermissionHost implements BrowserEngineClient {
   bool _domainsEnabled = false;
   _CdpViewport? _viewport;
   _CdpScreencast? _screencast;
+
+  /// The current target's requests, from the `Network` domain.
+  final BrowserNetworkRecorder _network = BrowserNetworkRecorder();
+
+  /// Whether the `Network` domain answered its enable on this connection.
+  bool _networkEnabled = false;
 
   /// Whether a `javascript dialog opening` is answered automatically.
   final bool autoDismissDialogs;
@@ -742,6 +748,20 @@ class CdpClient with BrowserPermissionHost implements BrowserEngineClient {
       );
     } on Object catch (e) {
       CcInfraLog.debug('rig/cdp: target discovery unavailable: $e');
+    }
+    // Request metadata for the `network` verb. No payload is kept (both
+    // buffers are zero), and best effort: a build that refuses it still
+    // drives the page, and `network` says it cannot see.
+    try {
+      await _send(
+        'Network.enable',
+        params: {'maxTotalBufferSize': 0, 'maxResourceBufferSize': 0},
+        duringHandshake: duringHandshake,
+      );
+      _networkEnabled = true;
+    } on Object catch (e) {
+      _networkEnabled = false;
+      CcInfraLog.debug('rig/cdp: network recording unavailable: $e');
     }
     await grantCdpHeadlessPermissions(_send, duringHandshake: duringHandshake);
     await installCdpPermissionInterceptor(
@@ -1428,6 +1448,114 @@ class CdpClient with BrowserPermissionHost implements BrowserEngineClient {
       // Grants are per browser context and can be refused; the evaluate below
       // then reports NotAllowedError, which says more than this would.
     }
+  }
+
+  @override
+  Future<BrowserEvaluateResult> evaluate(String script) async =>
+      readEvaluateOutcome(
+        await _evaluateOutcome(browserEvaluateWrapper(script)),
+      );
+
+  /// Evaluates [expression] and keeps the page's error text when it throws.
+  Future<BrowserScriptOutcome> _evaluateOutcome(String expression) async {
+    final result = await send(
+      'Runtime.evaluate',
+      params: {
+        'expression': expression,
+        'awaitPromise': true,
+        'returnByValue': true,
+        'userGesture': true,
+      },
+    );
+    final exception = result['exceptionDetails'];
+    if (exception is Map) {
+      final thrown = exception['exception'];
+      final description = thrown is Map ? thrown['description'] : null;
+      return BrowserScriptOutcome.error(
+        '${description ?? exception['text'] ?? 'the script threw'}',
+      );
+    }
+    return BrowserScriptOutcome.value((result['result'] as Map?)?['value']);
+  }
+
+  @override
+  Future<List<BrowserTab>> tabs() async => [
+    for (final t in pageTargets)
+      BrowserTab(
+        id: t.id,
+        url: t.url,
+        title: t.title,
+        current: t.id == _currentTargetId,
+      ),
+  ];
+
+  @override
+  Future<bool> switchTab(String id) async {
+    if (!pageTargets.any((t) => t.id == id)) {
+      return false;
+    }
+    if (id == _currentTargetId) {
+      return true;
+    }
+    await attachToTarget(id);
+    _network.clear();
+    try {
+      await send('Target.activateTarget', params: {'targetId': id});
+    } on Object catch (e) {
+      // Activation only raises the tab; driving it works without.
+      CcInfraLog.debug('rig/cdp: activate failed: $e');
+    }
+    return true;
+  }
+
+  @override
+  Future<BrowserNetworkLog> network(int limit) async => _networkEnabled
+      ? BrowserNetworkLog(entries: _network.latest(limit))
+      : const BrowserNetworkLog(
+          entries: [],
+          caveat: 'This browser build refused network recording.',
+        );
+
+  @override
+  Future<BrowserSiteDataCleared> clearSiteData() async {
+    final page = await _evaluateOutcome(kBrowserClearStorageScript);
+    final (origin, storage) = readClearStorageAnswer(
+      ScriptedBrowserEngineClient.decodeScriptResult(page.value),
+    );
+    final host = Uri.tryParse(origin)?.host ?? '';
+    if (host.isEmpty) {
+      throw const CdpException(kBrowserNoSiteToClear);
+    }
+    Map<String, dynamic> all;
+    try {
+      all = await send('Network.getAllCookies');
+    } on CdpException {
+      all = await send('Network.getCookies');
+    }
+    final cookies = all['cookies'];
+    var deleted = 0;
+    if (cookies is List) {
+      for (final c in cookies) {
+        if (c is! Map ||
+            !browserCookieDomainMatches('${c['domain'] ?? ''}', host)) {
+          continue;
+        }
+        await send(
+          'Network.deleteCookies',
+          params: {
+            'name': c['name'],
+            'domain': c['domain'],
+            if (c['path'] is String) 'path': c['path'],
+          },
+        );
+        deleted++;
+      }
+    }
+    return BrowserSiteDataCleared(
+      origin: origin,
+      cookies: deleted,
+      storage: storage,
+    );
   }
 
   /// Runs one of this file's FIXED scripts and returns its object value.
@@ -2158,6 +2286,38 @@ class CdpClient with BrowserPermissionHost implements BrowserEngineClient {
         _rememberTarget(event.params['targetInfo']);
       case 'Target.targetDestroyed':
         _forgetTarget(event.params['targetId']);
+      case 'Network.requestWillBeSent':
+        final id = event.params['requestId'];
+        final request = event.params['request'];
+        if (id is String && request is Map) {
+          _network.request(
+            id,
+            method: '${request['method'] ?? ''}',
+            url: '${request['url'] ?? ''}',
+            type: event.params['type'] as String?,
+          );
+        }
+      case 'Network.responseReceived':
+        final id = event.params['requestId'];
+        final response = event.params['response'];
+        if (id is String) {
+          final status = response is Map ? response['status'] : null;
+          _network.response(
+            id,
+            status: status is num ? status.toInt() : null,
+            type: event.params['type'] as String?,
+          );
+        }
+      case 'Network.loadingFailed':
+        final id = event.params['requestId'];
+        if (id is String) {
+          _network.failed(
+            id,
+            event.params['canceled'] == true
+                ? 'canceled'
+                : '${event.params['errorText'] ?? ''}',
+          );
+        }
       case 'Page.javascriptDialogOpening':
         _handleDialog(event.params);
       case 'Runtime.bindingCalled':

@@ -1,98 +1,74 @@
 ---
 title: Xây dựng quy trình đầu tiên
-description: Tạo một mẫu quy trình, cấu hình bước của nó, cho phép chạy thủ công và khởi chạy một lần.
+description: Tạo quy trình, gán cho nó một phòng và một bước agent, rồi bắt đầu một lần chạy.
 slug: vi-VN/so-tay/huong-dan/quy-trinh-dau-tien
-sourceHash: 242b89933f53d247be8ed31007e625df4a043d73
+sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
 ---
 
 ## Bạn sẽ xây dựng gì
 
 Kết thúc hướng dẫn này, bạn sẽ có:
 
-- Một mẫu quy trình đã lưu, điều phối một agent bằng một prompt
-- Tính năng chạy thủ công được bật trên mẫu đó, để nó có thể được khởi chạy bằng tay
-- Một lần chạy đã hoàn tất, với đầu vào và đầu ra của bước hiển thị rõ
+- Một quy trình đã lưu, mở một cuộc trò chuyện trên một trong các kho mã của bạn và điều phối một agent vào đó
+- Một lần chạy đã hoàn tất, với công việc của agent hiển thị rõ từng bước
 
-Điều kiện tiên quyết: đã hoàn thành [Điều phối agent đầu tiên](/vi-VN/so-tay/huong-dan/agent-dau-tien/), để bạn có một agent với adapter và mô hình.
+Điều kiện tiên quyết: đã hoàn thành [Điều phối agent đầu tiên](/vi-VN/so-tay/huong-dan/agent-dau-tien/), để bạn có một agent với adapter và mô hình, cùng một kho mã được liên kết với không gian làm việc.
 
-Quy trình là một DAG gồm các bước. Mẫu định nghĩa đồ thị; lần chạy là các lần thực thi. Để hiểu mô hình đằng sau nó, đọc [Quy trình và tự động hóa](/vi-VN/so-tay/khai-niem/quy-trinh/); để nắm đầy đủ từ vựng về bước, đọc [Loại bước quy trình](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/).
+## Bước 1: Tạo một quy trình
 
-## Bước 1: Tạo một mẫu
+1. Mở **Cài đặt → Không gian làm việc → Pipelines**
+2. Nhấp **Quy trình mới**
+3. Nhấn **Đổi tên** (biểu tượng bút chì bên cạnh tiêu đề) và đặt tên là `code_quality_check`
 
-1. Mở **Cài đặt → Không gian làm việc → Mẫu quy trình**
-2. Nhấp **Mẫu mới**
+**Điểm kiểm tra.** Canvas có một trigger **Chạy thủ công**. Trigger này đã được bật sẵn, nên quy trình có thể được khởi chạy thủ công.
 
-Trình chỉnh sửa mở ra trên một bộ khung được gieo sẵn tên là **Quy trình mới** (id `pipeline_N`).
-Nhấp vào tiêu đề ở phần đầu và đổi tên nó — với hướng dẫn này,
-`code_quality_check` là một cái tên hay. Không có hộp thoại nhập id và cũng không có
-trường mô tả.
+## Bước 2: Mở một cuộc trò chuyện
 
-Canvas không trống. Một mẫu mới được nối sẵn thành **Trigger → Step →
-terminal**, trong đó "Step" là một nút agent prompt và terminal là một điểm đánh
-dấu vô hình mà trình chỉnh sửa nối lại tới mọi nút đích tiếp cận được.
+Các bước agent hoạt động trong một phòng mà lần chạy mở ra trước tiên.
 
-Bạn cấu hình nút Step đã có sẵn đó.
+1. Kéo **Mở cuộc trò chuyện** từ **Thư viện nút** lên canvas
+2. Kéo từ cổng đầu ra ở cạnh phải của **Chạy thủ công** sang nút mới
+3. Chọn **Mở cuộc trò chuyện**, rồi trong mục **Kho cần clone**, chọn kho của bạn và nhập nhánh mặc định của nó, chẳng hạn `main`, vào ô **Nhánh (mặc định)**
 
-## Bước 2: Cấu hình bước
+**Điểm kiểm tra.** Có một dây nối chạy từ **Chạy thủ công** đến **Mở cuộc trò chuyện**.
 
-1. Nhấp vào nút **Step** trên canvas
-2. Trong bảng **Cấu hình nút** ở bên phải, đặt:
+## Bước 3: Thêm bước agent
+
+1. Kéo **Prompt tùy chỉnh** lên canvas
+2. Kéo từ cổng đầu ra của **Mở cuộc trò chuyện** sang nó
+3. Chọn **Prompt tùy chỉnh** và đặt:
    - **Agent**: agent của bạn từ hướng dẫn trước
-   - **Mẫu prompt**: "Hãy đánh giá mã trên nhánh hiện tại để tìm các vấn đề về chất lượng. Liệt kê những gì bạn phát hiện."
-3. Để nguyên **Triggers from** — nút đã được nối sẵn để kích hoạt sau Trigger
+   - **Mẫu prompt**: "Hãy đánh giá mã trong kho này để tìm các vấn đề về chất lượng. Liệt kê những gì bạn phát hiện."
 
-## Bước 3: Lưu
+**Điểm kiểm tra.** Trường **Space** của nút hiển thị **Được mở bởi Mở cuộc trò chuyện**.
+
+## Bước 4: Lưu
 
 Nhấn **Lưu** ở phần đầu trình chỉnh sửa.
 
-Điểm kiểm tra: dòng chữ "Thay đổi chưa lưu" biến mất.
-
-## Bước 4: Cho phép chạy thủ công
-
-1. Nhấp vào ô nét đứt **Thêm bộ kích hoạt** trên canvas (hoặc kéo **Chạy thủ công**
-   từ mục Bộ kích hoạt trong thư viện nút) và chọn **Chạy thủ công**.
-2. Chọn nút đó. Trong bảng cấu hình ở bên phải, bật **Đã bật** —
-   "Hiện trên trang chạy và khởi chạy thủ công."
-
-Điều này không phải tùy chọn và rất dễ bỏ sót. Một mẫu mới được tạo ra với **hoàn toàn không có hàng trình kích hoạt nào**, nên cho tới khi bạn bật công tắc này, trang chạy sẽ không liệt kê nó và cũng không có gì để khởi chạy. Công tắc ghi trình kích hoạt ngay lập tức; nó không chờ một lần lưu nào khác.
-
-Công tắc tương tự nằm sau **Chạy thủ công** ở phần đầu trình chỉnh sửa, bên cạnh các đầu vào đã khai báo của mẫu.
+**Điểm kiểm tra.** Dòng chữ **Thay đổi chưa lưu** biến mất.
 
 ## Bước 5: Chạy nó
 
 1. Nhấp **Pipelines** trong thanh bên
 2. Nhấp **Chạy quy trình** ở phần đầu trang
 3. Chọn `code_quality_check` ở thanh bên trái
-4. Nhấp **Chạy quy trình** trên biểu mẫu — mẫu của bạn không khai báo đầu vào nào, nên không có gì phải điền
+4. Nhấp **Chạy quy trình** trên biểu mẫu — quy trình của bạn không khai báo đầu vào nào, nên không có gì phải điền
 
 Điểm kiểm tra: một thông báo nổi xác nhận lần chạy đã bắt đầu và Control Center mở trang chi tiết lần chạy.
 
-Engine tạo bản ghi lần chạy, hoàn tất trình kích hoạt, lập lịch bước, điều phối agent và hoàn tất lần chạy khi nhánh đi vào terminal kết thúc.
+## Bước 6: Theo dõi agent
 
-## Bước 6: Kiểm tra kết quả
+Nhấp vào bước **Prompt tùy chỉnh** trên sơ đồ để mở bảng chi tiết của nó:
 
-Nhấp vào bước trong lần chạy để mở bảng chi tiết của nó:
+- **Hoạt động của agent** hiển thị lần chạy của agent, kèm bản ghi trực tiếp về những gì nó đọc và ghi
+- **Đầu ra** chứa những gì agent đã gửi khi hoàn tất
 
-- Dấu thời gian **Bắt đầu** và **Kết thúc** cùng **Thời lượng**
-- **Đầu vào**: trạng thái được truyền vào bước
-- **Đầu ra**: những gì nó tạo ra — ở đây là phản hồi của agent
-- **Hoạt động của agent**, kèm một liên kết tới cuộc hội thoại mà bước này đã điều khiển
-
-Điểm kiểm tra: bước hiển thị trạng thái hoàn tất và đầu ra của nó chứa bản đánh giá của agent.
-
-## Thêm các bước khác
-
-Các nút được thêm bằng cách kéo một mục từ thư viện nút ở bên trái vào
-canvas, hoặc bằng cách nhấn **Thêm bước** (`+`) ngay sau một nút. Kéo từ
-cổng đầu ra của một nút sang một nút khác để nối chúng, hoặc chọn nút mới
-và tích vào bước thượng nguồn của nó dưới **Triggers from**.
-
-Nút terminal không được vẽ ra và không thể chọn được. Trình chỉnh sửa nối lại nó
-tới mọi nút đích tiếp cận được, nên một nút bạn thêm sau Step được gieo sẵn vẫn chạy.
+**Điểm kiểm tra.** Mọi bước đều hiển thị trạng thái hoàn tất và đầu ra của nó chứa bản đánh giá của agent.
 
 ## Tóm tắt
 
-Bạn đã tạo một mẫu, cấu hình nút agent prompt mà nó được gieo sẵn, lưu nó, làm cho nó có thể chạy thủ công, khởi chạy một lần chạy và đọc đầu vào cùng đầu ra của bước.
+Bạn đã tạo một quy trình, gán cho nó một phòng trên kho mã của bạn, thêm một bước agent, lưu lại, bắt đầu một lần chạy và theo dõi agent làm việc.
 
 Quy trình có thể lớn hơn nhiều so với thế này — router có điều kiện, nhánh song song, nút join, phân nhánh for-each, cổng cho con người — nhưng hình dạng không bao giờ thay đổi: các bước trong một DAG, truyền trạng thái.
 

@@ -1,256 +1,61 @@
 ---
-title: Opprett en pipeline-mal
-description: Skriv en DAG-arbeidsflytmal i pipeline-editoren — legg til noder, koble dem sammen, erklær inndata og gjør den kjørbar.
+title: Opprett en pipeline
+description: Lag en DAG-arbeidsflyt i pipeline-editoren — legg til noder, koble dem sammen, deklarer inndata og gjør den kjørbar.
 slug: nb-NO/handbok/slik-gjor-du/opprett-pipeline
-sourceHash: 32939c4211b68f780d4def0de71250daf68f5106
+sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
 ---
 
-Pipeline-maler lages i innstillingene for arbeidsområdet. Oppføringen
-**Pipelines** i sidepanelet til arbeidsområdet er _kjøringskøen_, ikke
-mallisten — den har ingen «opprett mal»-handling.
+Pipelines lages under **Innstillinger → Arbeidsområde → Pipelines**. For hva hver node og hvert felt gjør, se [pipeline-stegreferansen](/nb-NO/handbok/referanse/pipeline-steg/).
 
-For hva hver stegtype, kroppsnøkkel og konfigurasjonsfelt betyr, se
-[Pipeline-stegtyper](/nb-NO/handbok/referanse/pipeline-steg/).
+## Opprett en pipeline
 
-## Opprett en mal
+1. Gå til **Innstillinger → Arbeidsområde → Pipelines** og trykk **Ny pipeline**. Editoren åpnes på en pipeline som heter **Ny pipeline** og allerede har en aktivert **Manuell kjøring**-utløser.
+2. Trykk **Gi nytt navn** (blyanten ved siden av tittelen) for å gi den et navn.
 
-1. Gå til **Innstillinger → Arbeidsområde → Pipeline-maler**
-   (`/workspaces/<workspace-id>/settings/pipelines`).
-2. Trykk **Ny mal**.
+For å endre en innebygd pipeline åpner du den og trykker **Dupliser**; innebygde pipelines er skrivebeskyttet.
 
-Det finnes ingen id-dialog. Editoren åpnes umiddelbart på et forhåndsutfylt
-skjelett som heter **Ny pipeline**, med en automatisk tildelt id (`pipeline_1`,
-deretter `pipeline_2`, …). Klikk på tittelen i toppteksten for å gi den nytt
-navn.
+## Legg til og koble noder
 
-Lerretet er ikke tomt: en inngangsnode **Trigger**, én promptagentnode merket
-**Step** og en terminal vaktpost som avslutter kjøringen. Vaktposten tegnes
-ikke. Editoren kobler den skjulte terminalen til hver nåbar mottaker, slik at
-arbeid du kobler på etter **Step**, fortsatt kjører.
+1. Dra et element fra **Nodebibliotek** til venstre og over på lerretet. Bruk **Søk i noder** for å filtrere det.
+2. Dra fra en nodes utgangsport (høyre kant) over på en annen node for å koble dem sammen. Slipp på tomt lerret i stedet for å velge en nodetype som opprettes der, allerede koblet.
+3. For å koble fra, hold musen over midten av en ledning og trykk **Fjern tilkobling**.
 
-## Legg til noder
-
-Sidepanelet **Nodebibliotek** ligger permanent til venstre i editoren. Filtrer
-det med boksen **Søk i noder**, og dra en oppføring ut på lerretet — noden
-lander der du slipper den, uten innkommende kobling.
-
-| Palettenode                    | Stegtype | Hva den gjør                                                                          |
-| ------------------------------ | -------- | ------------------------------------------------------------------------------------- |
-| **Bash script**                | listen   | Kjører et skallskript med `{{state}}`-substitusjon; ingen agent sendes ut             |
-| **Open conversation**          | listen   | Åpner kjøringens ene synlige område og utsjekkingen der; agentnoder blir med i rommet |
-| **Clone PR branch**            | listen   | Finner PR-ens head-gren via `gh pr view` og kloner den til kjøringskatalogen          |
-| **Post PR comment**            | listen   | Publiserer en gjennomgangskommentar på PR-en fra serveren: funnene, eller `message`-en                 |
-| **Reviewer (prompt)**          | listen   | Sender ut en spesialisert reviewer-agent; settes på pause til agenten leverer         |
-| **Consolidate (join)**         | join     | Venter på flere oppstrømsgrener og ber deretter en agent slå sammen utdataene deres   |
-| **Custom prompt**              | listen   | Generisk promptstyrt node som rutes gjennom kroppen `promptAgent`                     |
-| **Post to space**              | listen   | Sender en melding til et meldingsområde                                               |
-| **Condition / switch (router)** | router  | Forgrener flyten på en tilstandsverdi                                                 |
-| **If file exists (router)**    | router   | Ruter `"true"` når en sti finnes under klonen, ellers `"false"`                       |
-| **Any file exists (OR router)** | router  | Ruter `"true"` når en av de oppgitte stiene finnes                                    |
-| **All conditions (AND router)** | router  | Ruter `"true"` bare når alle oppgitte stier finnes                                    |
-| **Team dispatch**              | listen   | Sender ut et helt team og settes på pause til det er ferdig                           |
-| **Approval gate**              | listen   | Settes på pause i påvente av en godkjenningsavgjørelse                                |
-| **For each (map)**             | forEach  | Gjengir en prompt per element og sender deretter ut agenten én gang med promptene slått sammen |
-| **Call sub-pipeline**          | listen   | Kjører en annen mal som et nestet steg                                                |
-| **Clean up worktrees**         | listen   | Fjerner foreldede isolerte worktreer; deterministisk, ingen agent sendes ut           |
-
-Biblioteket grupperer disse under **Flyt og logikk**, **PR-gjennomgang**,
-**Agenter**, **Meldinger** og **Kode**. Det finnes ingen Demogruppe.
-
-## Koble noder sammen
-
-Hver arbeidsnode har en sirkulær **utgangsport** på høyre kant. Dra fra den
-porten til en annen node for å koble dem sammen. Startutløsere er like: hver av
-dem har sin egen port, så en ledning fra **Tidsplan** går ikke også ut fra
-**Manuell kjøring**. Trykk **Legg til steg** (`+`) rett etter en node for å
-sette inn en type etter den. Hold markøren over midtpunktet på en eksisterende
-kant, og trykk × for å koble den fra.
-
-Koblinger redigeres også fra noden som _mottar_ dem:
-
-1. Velg noden nedstrøms. Konfigurasjonspanelet åpnes til høyre.
-2. Rull til **Triggers from** og trykk på brikken for hver oppstrømsnode denne
-   skal lytte til. Å trykke på en valgt brikke fjerner koblingen.
-3. Hvis en oppstrømsnode er en ruter, vises en blokk **Rutenøkler** under
-   brikkene, med ett felt **Rutenøkkel fra &lt;node&gt;** per ruter-kant. Skriv
-   inn nøkkelen den kanten fyrer på — `true` eller `false` for
-   fil-finnes-ruterne, eller navnet på tilfellet for en bryter.
-
-Hver utløsernode er et inngangspunkt. En node kan lytte til flere
-oppstrømsnoder (fan-in) og føre videre til flere nedstrømsnoder (fan-out), og
-grafen må forbli asyklisk — ingenting i editoren hindrer deg i å koble en
-syklus, så sjekk arbeidet ditt.
-
-Den terminale vaktposten filtreres bort fra lerretet, så den kan ikke velges.
-Editoren kobler den på nytt til hver nåbar mottaker hver gang grafen endres,
-slik at arbeid du kobler på etter den forhåndsplasserte **Step**-noden, fortsatt
-kjører. En tom graf (utløser uten arbeidsefterfølgere) lister opp utløseren
-selv, slik at en kjøring fullføres umiddelbart.
+Agentnoder (prompter, teamutsending, for hver, godkjenningsport, mål) trenger et rom. Legg til en **Open conversation**-node før dem og koble den inn; feltet **Område** viser da **Opened by Open conversation**. Du kan i stedet velge et eksisterende område i det feltet. En pipeline der en agentnode ikke har et rom, kan ikke lagres.
 
 ## Konfigurer en node
 
-Velg en node for å åpne konfigurasjonspanelet. Hvilke felt som vises, avhenger
-av nodens kropp.
+Velg en node for å åpne panelet til høyre. Hvilke seksjoner som vises, avhenger av noden:
 
-Hver node har **Etikett**, **Inndatanøkler** (kommaseparerte tilstandsnøkler
-som leses ved kjøring) og, under **Avansert**, **Reducer**, **Tidsavbrudd
-(ms)**, **Nye forsøk**, **Fortsett hvis dette steget feiler** og
-**Utdataskjema**. Lytte- og join-noder kan også bytte **Type** mellom de to.
+- **Generelt**: nodens **Navn**, vist på lerretet.
+- **Agent og prompt**: **Agent**, **Promptmal** og **Samtalenavn**. Bruk **Sett inn en variabel** for å legge til en `{{key}}` fra utløseren, kjøringens inndata eller et tidligere steg; en variabel som ingenting oppstrøms leverer, merkes.
+- **Inndata og utdata**: **Utdatanøkkel** som senere steg leser resultatet under.
+- **Når den kjører**: **Start når** og, etter en ruter, **Route key from &lt;router&gt;**: `true` eller `false` for filruterne, casenavnet for en switch. Begge **Start når**-alternativene venter på alle innkommende steg. Med **Et inngående steg avsluttes** hoppes noden over hvis et innkommende steg ble hoppet over; med **Alle inngående steg er avsluttet** kjøres den likevel.
+- **Tidsavbrudd og nye forsøk**: **Tidsavbrudd (ms)** er i millisekunder, så `900000` er 15 minutter. **Nye forsøk** og **Fortsett hvis dette steget feiler**.
+- **Utdataregler**: **Reducer** og **Utdataskjema (JSON)**.
 
-### Åpne samtale
+På en **Open conversation**-node velger du **Arkiv som skal klones** og **Områdenavn**. Uten valg, eller med alle arkiv valgt og ingen gren skrevet, sjekker rommet ut ingenting.
 
-Legger til velgeren **Arkiv som skal klones** (hvilke repoer i arbeidsområdet
-som skal sjekkes ut; tomt betyr ingen), feltet **Områdenavn** og
-avmerkingsboksen **Åpne en samtale i det**. Når avmerkingsboksen er på, navngir
-**Samtalenavn** strømmen rommet åpnes med. Agentnoder blir med i dette rommet —
-de åpner ikke sitt eget.
+På en ruter velger du en **Modus**: **Fil(er) finnes — hvilken som helst**, **Filer finnes — alle**, **Sammenligning** eller **Bytt**. Nøstede `and`- / `or`- / `not`-betingelser krever et håndskrevet predikat; se [pipeline-stegreferansen](/nb-NO/handbok/referanse/pipeline-steg/#pipelinecondition).
 
-### Promptagent
+### Bash-skriptnoder
 
-Legger til **Agent** (hvilken agent som skal sendes ut), **Promptmal** (bruk
-`{{key}}` for å referere til inndata eller utdata fra oppstrømsnoder) og
-**Utdatanøkkel**.
+- Bare en administrator i arbeidsområdet kan lagre en pipeline med et bash-steg.
+- Skriptet kjører i vertens OS-sandkasse, i en katalog som deles av alle bash-steg i kjøringen. En vert uten sandkasse får steget til å feile. `bash` må være på serverens `PATH`.
+- Når kjøringen nevner et koblet GitHub-repo (`repo_full_name`), kan `gh` og `git clone` lese det. Et skript kan ikke skrive til GitHub: kommenter med en **Post PR comment**-node, og push eller åpne pull requests fra en agentnode.
+- Plassholdere som løser seg til ingenting, rendres som tomme strenger; skriptet kjører likevel.
 
-**Tidsavbrudd (ms)** er i _millisekunder_, ikke sekunder — `900000` er
-15 minutter. Oppgir du `900`, får steget 0,9 sekunder.
+## Deklarer inndata og en samtidighetsgrense
 
-Samtalemodusen en promptagentnode kjører under, har ikke noe editorfelt på
-agentnoden. Den ligger i `extras['mode']` (`chat`, `plan` eller `review`) på
-**Open conversation**-noden som opprettet rommet (standard `review`). Angir du
-den på et agentsteg, ignoreres den. Nøkkelen matches eksakt: enhver annen
-stavemåte ignoreres i stillhet.
+Velg **Manuell kjøring**-utløseren. Panelet har:
 
-### Bash-skript
-
-Legger til **Bash-skript**. Det finnes ingen felt for arbeidskatalog eller
-miljøvariabler, fordi ingen av delene kan konfigureres:
-
-- Hvert bash-steg i en kjøring deler arbeidskatalogen `<cc_root>/pipelines/<runId>/`.
-- Skriptet kjører i vertens OS-sandkasse, som kommandoene til en agent. En vert
-  uten sandkasse (Windows, eller Linux uten `bwrap`) lar steget feile i stedet
-  for å kjøre det uten begrensninger. Serverens datakatalog og `.env`-fil kan
-  ikke leses innenfra.
-- Git og `gh` ser ingen vertskonfigurasjon: ingen lagret innlogging, ingen
-  credential helper og ingen globale hooks.
-- Når pipelinen navngir et GitHub-repo som er koblet til arbeidsområdet
-  (`repo_full_name` i tilstanden eller i utløserens nyttelast), inneholder
-  `GH_TOKEN` og `GITHUB_TOKEN` et token som bare kan lese det ene repoet, så `gh`
-  og `git clone` mot det fungerer uten oppsett. Ellers finnes det ikke noe
-  GitHub-token.
-- Et skript kan ikke skrive til GitHub: `gh pr comment`, `gh pr merge`, `gh pr create` og `git push` feiler med det tokenet. Kommenter med en **Post PR comment**-node i stedet (sett `extras.message` for å legge ut din egen tekst, med `{{key}}`-plassholdere, i stedet for de samlede funnene). Push og åpne pull requests fra en agentnode: `git push` går gjennom kjøringsgatewayen, og den åpner PR-en med verktøyet `open_pull_request`. Sammenslåing overlates til en person; ingen node slår sammen.
-- Bare en administrator i arbeidsområdet kan opprette eller redigere en pipeline
-  med et bash-steg.
-- Skriptet startes som den bokstavelige kjørbare filen `bash`, så `bash` må
-  ligge i `PATH` på serververten.
-
-### Ruter
-
-En ruter evaluerer en betingelse og returnerer en rutenøkkel; motoren fyrer
-bare den nedstrømskanten hvis rutenøkkel samsvarer, og markerer de andre
-grenene som hoppet over.
-
-Når du velger en ruter, erstattes feltet **Utdatanøkkel** med
-betingelseseditoren. Velg én av de fire modusene:
-
-- **Fil(er) finnes — hvilken som helst** — ruter `"true"` når en av de oppgitte
-  stiene finnes.
-- **Filer finnes — alle** — ruter `"true"` bare når alle oppgitte stier finnes.
-- **Sammenligning** — sammenligner en tilstandsverdi mot en literal.
-- **Bryter** — ruter på verdien til en tilstandsnøkkel, med et standardtilfelle.
-
-Angi deretter de samsvarende rutenøklene på de utgående kantene (se
-[Koble noder sammen](#koble-noder-sammen)).
-
-Boolske grupper med `and` / `or` / `not` støttes av kroppen, men kan ikke lages
-fra dette skjemaet — de krever et håndskrevet predikattre under
-`extras.predicate`. Det fullstendige vokabularet for predikater og operatorer
-finnes i [Pipeline-stegtyper](/nb-NO/handbok/referanse/pipeline-steg/).
-
-### Sammenføyning
-
-Ingen egen konfigurasjon: den venter på alle oppstrømsstegene sine.
-
-### Godkjeningsport
-
-Porten sender ut godkjenneragenten i en skjult samtale med portens prompt og
-setter seg på pause. Godkjenneren innhenter avgjørelsen din i samtalen og
-leverer den med `submit_output` som
-`{ "decision": "approved" | "rejected", "reason": "..." }`. Avgjørelsen havner
-under utdatanøkkelen (standard `approval_decision`), slik at en bryterruter
-nedstrøms kan forgrene seg på den.
-
-Sett **Agent** til godkjenneren og **Promptmal** til portens spørsmål. Porten
-løses ut gjennom `submit_output` som `{ "decision": "approved" | "rejected",
-"reason": "..." }`. Reviewer (prompt)-noder leverer på samme måte.
-
-### Teamutsending
-
-Legger til **Team-ID** og **Dispatch-modus**. Velgeren tilbyr nøyaktig to
-moduser:
-
-- `allParallel` — én oppgave per medlem, settes på pause til alle er ferdige.
-- `manager` — sender ut lederen, som delegerer.
-
-Enhver annen lagret verdi oppfører seg som `allParallel`. Sett **Reducer** til
-`append` for å samle hvert medlems resultat i en liste under utdatanøkkelen.
-
-### For hver og Kall underpipeline
-
-**For hver** mapper over tilstandsnøkkelen `items` som standard
-(`extras.iterableKey` / `extras.itemKey` på noden). Den gjengir prompten sin én
-gang per element (`{{item}}` som standard) og sender ut agenten **én gang** med
-disse promptene sammenkoblet. En tom samling fullføres umiddelbart med en tom
-liste. Det er ikke én parallell utsending per element.
-
-**Kall underpipeline** settes på pause til barnekjøringen når en
-terminaltilstand, og fletter deretter barnets endelige tilstand inn under
-utdatanøkkelen (standard `subflow_result`). Pek den mot et barn med
-`extras.templateId`. En mal kan ikke kalle seg selv; et barn som feiler eller
-avbrytes, får foreldresteget til å feile, og det mater deretter stegets policy
-for nye forsøk og fortsett-ved-feil.
-
-## Erklær inndata og tillat manuelle kjøringer
-
-Begge ligger bak **Manuell kjøring** i toppteksten til editoren.
-
-1. Trykk **Manuell kjøring**.
-2. Slå på **Tillat manuell kjøring**. Denne bryteren lagres umiddelbart — den
-   oppretter (eller sletter) utløserraden `manual` som gjør at malen vises i
-   kjøringsvelgeren.
-3. Angi **Maks parallelle kjøringer** hvis du vil ha en øvre grense (la stå
-   tomt for ubegrenset). Ekstra starter venter i tilstanden `queued` til en
-   plass blir ledig.
-4. Trykk **Legg til inndata** for hvert skjemafelt en manuell kjøring skal
-   samle inn:
-
-| Felt              | Beskrivelse                                                    |
-| ----------------- | -------------------------------------------------------------- |
-| **Nøkkel**        | Tilstandsnøkkelen verdien lagres under; referer til den som `{{key}}` |
-| **Etikett**       | Visningsetikett (standard er nøkkelen)                         |
-| **Type**          | Tekst, Flerlinjetekst, Tall, Bryter, Velg, Arkiv               |
-| **Alternativer**  | Kommaseparerte valg, bare for Velg                             |
-| **Standardverdi** | Forhåndsutfylt verdi                                           |
-| **Plassholder**   | Vinketekst inne i det tomme feltet                             |
-| **Hjelpetekst**   | Hjelpetekst under feltet                                       |
-| **Påkrevd**       | Om kjøringsskjemaet blokkerer på en tom verdi                  |
-
-En inndata av typen **Arkiv** viser en velger over arbeidsområdets repoer og
-fyller `repo_id`, `repo_local_path`, `repo_full_name` og — når repoet har en
-GitHub-remote — `repo_owner` og `repo_name` inn i kjøringens nyttelast.
-
-5. Trykk **Lagre** i dialogen. Endringer i inndata flettes inn i utkastet; de
-   beholdes når du lagrer malen.
+1. **Inndata**: trykk **Legg til inndata** for hvert felt en manuell kjøring spør etter. **Type** er Tekst, Flerlinjet tekst, Tall, Bryter, Velg eller Arkiv. Et **Arkiv**-inndata fyller `repo_id`, `repo_local_path` og `repo_full_name`, pluss `repo_owner` og `repo_name` for et GitHub-remote.
+2. **Samtidighet**: **Maks parallelle kjøringer**. La det stå tomt for ingen grense; ekstra kjøringer venter i en kø.
 
 ## Lagre og aktiver
 
-1. Trykk **Lagre** i toppteksten til editoren. Toppteksten viser «Ulagrede
-   endringer» til du gjør det.
-2. Gå tilbake til **Innstillinger → Arbeidsområde → Pipeline-maler** og
-   kontroller at bryteren i raden til malen er på. Motoren nekter å starte en
-   deaktivert mal, og en deaktivert mal vises aldri i kjøringsvelgeren.
-3. For å starte den automatisk, dra en utløser fra nodebiblioteket ut på
-   lerretet — se
-   [Sett opp pipeline-utløsere](/nb-NO/handbok/slik-gjor-du/pipeline-utlosere/).
+1. Trykk **Lagre**. Toppen viser **Ulagrede endringer** til du gjør det. Inndata og samtidighetsgrensen lagres sammen med pipelinen; utløserinnstillinger lagres når du endrer dem.
+2. Gå tilbake til **Innstillinger → Arbeidsområde → Pipelines** og kontroller at bryteren for pipelinen er på. En deaktivert pipeline kjører aldri.
+3. For å starte den automatisk, legg til en utløser; se [Sett opp pipeline-utløsere](/nb-NO/handbok/slik-gjor-du/pipeline-utlosere/).
 
 ## Relaterte guider
 

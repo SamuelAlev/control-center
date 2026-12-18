@@ -2,44 +2,33 @@
 title: Felsök ett misslyckat test med en agent
 description: Låt en agent sätta en brytpunkt, starta under en felsökare och läsa en riktig stackram i stället för att lägga till print-satser.
 slug: sv-SE/handbok/how-to-guider/felsok-misslyckat-test
-sourceHash: 21948bc5ed504ad4cac22cbe6fb75ff116c45940
+sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
 ---
 
-Den här guiden visar hur du får en agent att använda en felsökare på ett fel som print-satser inte förklarar.
-
-Verktyget `debug` driver en riktig Debug Adapter Protocol-session. En stoppad ram svarar på varje fråga om det ögonblicket på en gång – varje lokal, varje anropare och ett uttryck som utvärderas i rammens eget omfång – medan en print-sats bara svarar på frågan du kom på att ställa innan du körde.
+Verktyget `debug` styr en riktig Debug Adapter Protocol-session. En stoppad ram visar varje lokal variabel och varje anropare, och låter agenten utvärdera ett uttryck i rammens egna omfång, där en print-sats bara svarar på frågan du kom på att ställa innan du körde.
 
 ## Innan du börjar
 
-Verktyget ligger kvar på ytan så att agenten kan fråga varför inget går att använda, i stället för att gissa. En adapter kan faktiskt starta bara när **båda** dessa stämmer:
-
-- en projektmarkör i utcheckningen, och
-- adapterns binärfil går att slå upp.
-
-Be agenten kontrollera:
+En adapter startar bara när utcheckningen har projektmarkören **och** adapterns binärfil går att hitta. Be agenten kontrollera:
 
 ```
 debug(op: "adapters")
 ```
 
-Den svarar med vad den hittade, eller förklarar att en adapter behöver båda halvorna.
+Den svarar med vad den hittade, eller vilken halva som saknas.
 
 | Språk          | Adapter                      | Markör                                          | Installation                      |
-| -------------- | ---------------------------- | ----------------------------------------------- | --------------------------------- |
+| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
 | Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                   | Följer med SDK:n – inget att göra |
 | Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`             |
 | Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Följer med LLVM                   |
 | Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-:::note[Python väljer projektets tolk när körningen är i sandlåda]
-I en körning i sandlåda slås `debugpy` upp i `.venv/bin` eller `venv/bin` före `$PATH`. En python från `$PATH` är en annan miljö, och att koppla upp från fel sådan misslyckas på ett sätt som läses som trasig kod i stället för som fel tolk. I en körning utan sandlåda används bara `$PATH`, så ett repo kan inte välja vilken tolk som körs på serverns maskin.
-:::
+I en körning i sandbox letas `debugpy` upp i projektets `.venv/bin` eller `venv/bin` före `$PATH`; utan sandbox enbart på `$PATH`.
 
 ## Sätt brytpunkten först, starta sedan
 
-Ordningen spelar roll och verktyget upprätthåller den: brytpunkter får sättas **innan** en session finns, eftersom det är sekvensen protokollet kräver.
-
-Be agenten om något i stil med:
+Brytpunkter kan sättas **innan** en session finns. Be agenten om något i stil med:
 
 > Funktionen `compute` i `bin/main.dart` returnerar fel värde. Sätt en brytpunkt på raden som tilldelar `product`, starta den under felsökaren och berätta vad `a` och `b` faktiskt är.
 
@@ -80,23 +69,13 @@ debug(op: "variables", reference: 12)
   product (int) = 42
 ```
 
-Ett objekt med barn rapporterar `[expand: reference N]` – men bara när det verkligen finns något bakom, så en expansion som agenten inte kan använda erbjuds aldrig.
-
-För allt som inte syns som en lokal:
+Ett objekt med underordnade värden rapporterar `[expand: reference N]`. För allt som inte syns som en lokal variabel:
 
 ```
 debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
 ```
 
-## Stega igenom
-
-| Vad du vill                | Op          |
-| -------------------------- | ----------- |
-| Kör till nästa stopp       | `continue`  |
-| Nästa rad, samma ram       | `step_over` |
-| In i anropet               | `step_in`   |
-| Ut till anroparen          | `step_out`  |
-| Stoppa ett körande program | `pause`     |
+För att gå vidare använder agenten `continue`, `step_over`, `step_in`, `step_out` eller `pause`.
 
 ## Koppla upp mot något som redan kör
 
@@ -106,7 +85,7 @@ För en process som har hakat upp sig i stället för en du startar:
 debug(op: "attach", port: 5858)
 ```
 
-Porten måste vara en av körningens egna vidarebefordrade portar. Alla andra portar nekas innan något startar, så en agent kan inte koppla upp sig mot en process som tillhör någon annan på serverns maskin.
+Porten måste vara en av körningens egna vidarebefordrade portar; alla andra portar avvisas.
 
 ## Avsluta
 
@@ -114,18 +93,15 @@ Porten måste vara en av körningens egna vidarebefordrade portar. Alla andra po
 debug(op: "terminate")
 ```
 
-Avsluta alltid sessionen. En felsökningsadapter äger en **stoppad process** som håller vad den processen än håller – en port, ett lås, en databasanslutning.
+Avsluta alltid sessionen: en stoppad process håller fast vid det den håller, till exempel en port, ett lås eller en databasanslutning. En session avslutas av sig själv efter 30 minuter eller när servern stoppas, och det finns en per konversation: ett andra `launch` avvisas tills den första avslutas.
 
-:::note[Den kan inte rymma från dig]
-Varje session har en hård TTL som den inte kan förlänga (30 minuter), det finns exakt en per samtal, och allt rivs ned när servern stoppas. I en körning i sandlåda behåller sessionen sin sandlåda över turer under högst den tiden. En andra `launch` avvisas i stället för att ersätta den första: en agent som startar en utan att avsluta den andra har nästan säkert tappat bort den första.
-:::
+Utdata är begränsad: 50 barn per omfång, 400 tecken per värde och 30 stackramar.
 
-## Avgränsad utdata
+## Relaterade koncept
 
-En `variables`-expansion på en djup objektgraf är obegränsad till sin natur – en enda Flutter-widget når hela elementträdet. Barn per omfång begränsas till 50, värden till 400 tecken och stackramar till 30. Ett verktygsresultat som fyller kontextfönstret är ett verktyg som avslutar den körning det hjälpte.
+- [Kodintelligens](/sv-SE/handbok/koncept/kodintelligens/)
 
-## Relaterat
+## Relaterade guider
 
-- [Kodintelligens](/sv-SE/handbok/koncept/kodintelligens/) – varför en felsökare, en kompilator och en mönstermatcher svarar på olika frågor
-- [Inbyggda agentverktyg](/sv-SE/handbok/referens/agentverktyg/) – varje `debug`-operation och argument
-- [Felsök en agent](/sv-SE/handbok/how-to-guider/felsok-agent/) – när problemet är agenten, inte koden
+- [Felsök en agent](/sv-SE/handbok/how-to-guider/felsok-agent/)
+- [Inbyggda agentverktyg](/sv-SE/handbok/referens/agentverktyg/#debug--styr-en-felsökare): varje `debug`-operation och argument

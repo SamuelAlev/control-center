@@ -2,61 +2,37 @@
 title: Ein Agententeam aufbauen
 description: Fasse Agenten unter einer Leitung zusammen, damit zugewiesene Arbeit über eine Koordination läuft.
 slug: de-DE/handbuch/anleitungen/agententeam-aufbauen
-sourceHash: 55add2d16bf90650b7d4cbda7aa78f0fdf1b72e2
+sourceHash: b1fd549227e353419772387053eacfc1083d2d4a
 ---
-
-Diese Anleitung zeigt dir, wie du ein Team anlegst, ihm eine Leitung gibst und Arbeit dorthin leitest.
 
 Ein Team ist eine benannte Gruppe von Agenten in einem Arbeitsbereich, mit einem Agenten als **Leitung**. Wenn du ein Ticket dem Team zuweist, wird die Leitung geweckt. Sie zerlegt die Arbeit und delegiert an die Mitglieder. Ist der Lauf eines Mitglieds fertig, wird die Leitung erneut geweckt und entscheidet, was als Nächstes kommt.
 
-Teams legst du an, benennst sie um und besetzt sie unter **Einstellungen → Arbeitsbereich → Agenten → Teams**. Arbeit kommt auf zwei Wegen zum Team: Ein Agent ruft `assign_ticket` mit der `team_id` dieses Teams auf, oder ein Pipeline-Knoten **Team dispatch** startet das Team, ohne ein Ticket zuzuweisen. Die Auswahl für die Ticket-Zuweisung listet dich und einzelne Agenten.
-
 ## Team anlegen
 
-1. Öffne **Einstellungen → Arbeitsbereich → Agenten** (`/settings/workspace/agents`).
+1. Öffne **Einstellungen → Arbeitsbereich → Agenten**.
 2. Klicke im Seitenkopf auf **Teams**.
 3. Klicke auf **Add team**.
 4. Gib einen **Teamnamen** ein (zum Beispiel „backend“ oder „review squad“) und optional eine **Beschreibung**, dann klicke auf **Erstellen**.
 
-Das Team ist angelegt und ausgewählt, und sein Editor öffnet sich im Bereich rechts.
-
 ## Leitung festlegen
 
-Davon hängt das ganze Feature ab. Im Editor des Teams:
-
-1. Wähle unter **Leitung** einen Agenten. Der Hilfetext sagt es genau: „Die Koordination, die teamzugewiesene Arbeit erhält und an das am besten geeignete Mitglied delegiert.“
+1. Wähle unter **Leitung** einen Agenten: die Koordination, die teamzugewiesene Arbeit erhält und an das am besten geeignete Mitglied delegiert.
 2. Optional füllst du **Arbeitsanweisungen** aus: freier Text, den die Leitung mit jedem weitergeleiteten Ticket erhält.
 
-Machst du einen Agenten zur Leitung, wird er zugleich Mitglied, falls er das noch nicht war. Ein Team auf **Keine Leitung** bleibt untätig: Wird Arbeit dorthin geleitet, startet nichts, und nimmst du die aktuelle Leitung aus der Mitgliederliste, ist das Team wieder ohne Leitung.
+Ein Team, das auf **Keine Leitung** steht, ist untätig: Wird Arbeit dorthin geleitet, wird nichts gestartet, und das Entfernen der aktuellen Leitung aus der Mitgliederliste lässt das Team wieder ohne Leitung.
 
 ## Mitglieder hinzufügen
 
-Im selben Editor nimmst du über die Mitgliederkarte Agenten aus dem Arbeitsbereich auf und entfernst sie. Die Mitglieder sind die Besetzung, über die die Leitung delegiert.
+Im selben Editor nutzt du **Mitglied hinzufügen**, um Agenten aus dem Arbeitsbereich aufzunehmen, und **Aus Team entfernen**, um sie wieder abzunehmen. Die Zeile **Berichtet an** eines Agenten spielt dabei keine Rolle.
 
-Teams gehören zu einem Arbeitsbereich: Beitreten können nur Agenten aus diesem Arbeitsbereich.
+## Arbeit an das Team weiterleiten
 
-## Dem Team einen Bereich geben
+Im Auswahlfeld für Ticket-Zuständige gibt es keine Team-Option. Arbeit erreicht ein Team auf einem von zwei Wegen:
 
-Einen Bereich für das Team legt das System nicht von selbst an. Wenn du einen willst, legst du unter **Bereiche** einen gewöhnlichen Bereich an und nimmst die Agenten des Teams auf. Ein `Team` trägt Name, Beschreibung, Leitung, Anweisungen und Mitglieder, keine Verknüpfung mit einem Bereich.
+- Ein Agent ruft `assign_ticket` mit der `team_id` des Teams auf.
+- Ein Pipeline-Knoten **Team dispatch** schickt das Team mit einem Prompt los, ohne Ticket. Sein Dispatch-Modus ist `allParallel` (eine Aufgabe pro Mitglied, wartet, bis jeder Lauf abgeschlossen ist) oder `manager` (nur die Leitung, die in der Unterhaltung koordiniert).
 
-## Berichtslinien sind etwas anderes
-
-Jeder Agent hat außerdem das Feld **Berichtet an**, gesetzt unter **Einstellungen → Arbeitsbereich → Agenten**. Daraus entsteht der Berichtsbaum des Arbeitsbereichs. Den siehst du über die Schaltfläche **Organigramm** auf der Agentenseite.
-
-Der Berichtsbaum steuert die Weiterleitung im Team nicht. Die Leitung wählt aus der Besetzung des Teams nach Skills und Rolle, nicht entlang der Berichtskette. Zugriffe auf das Gedächtnis hängen an der Rolle eines Agenten, nicht an der Berichtskette, und keine Auswertung fasst nach Team oder Hierarchie zusammen. Die Delegationssicherungen begrenzen die Tiefe und erkennen Zyklen. Sie verlangen nie, dass das Ziel unterstellt ist.
-
-## Was ein weitergeleitetes Ticket auslöst
-
-Trägt ein Ticket eine Teamzuweisung:
-
-1. Die Leitung des Teams wird mit dem Ticket, seinen Arbeitsanweisungen und der Besetzung gestartet.
-2. Die Leitung delegiert an die Mitglieder und hält ihre Bewertung mit dem Tool `record_team_activity` fest: `action` (delegiert), `no_action` (nichts mehr zu tun, das stoppt weitere erneute Auslösungen) oder `failed`.
-3. Ein Mitgliedslauf, den die Leitung mit einer Erwähnung (`@mention`) oder einer Nachricht gestartet hat, weckt die Leitung erneut, wenn er endet, in der Unterhaltung, aus der die Leitung ihn geweckt hat, begrenzt durch den Keine-Aktion-Schutz. Arbeit, die die Leitung mit `delegate_task` übergeben hat, weckt sie, wenn das Ticket abgeschlossen ist, und eine Frage, die sie mit `ask_agent` gestellt hat, weckt sie mit der Antwort (siehe [Agenten arbeiten zusammen](/de-DE/handbuch/anleitungen/agenten-zusammenarbeit/)).
-
-Der Pipeline-Knoten **Team dispatch** ist der andere Einstieg. Er nimmt eine Team-ID, einen Prompt und einen Verteilungsmodus:
-
-- `allParallel` — je Mitglied eine Aufgabe in einer gemeinsamen verborgenen Unterhaltung, angehalten, bis jeder Lauf fertig ist, die Ausgabe jedes Mitglieds unter dem Ausgabeschlüssel des Knotens
-- `manager` — nur die Leitung wird gestartet, und sie koordiniert in der Unterhaltung
+Das Team hat keinen eigenen Bereich. Wenn du einen willst, lege einen gewöhnlichen Bereich unter **Bereiche** an und nimm die Agenten des Teams auf.
 
 ## Verwandte Anleitungen
 

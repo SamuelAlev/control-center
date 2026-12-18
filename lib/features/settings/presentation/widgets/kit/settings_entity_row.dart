@@ -29,6 +29,7 @@ class SettingsEntityRow extends StatelessWidget {
     this.onExpandedChanged,
     this.onPressed,
     this.revealTrailing = false,
+    this.muted = false,
     this.padding = const EdgeInsets.symmetric(
       horizontal: AppSpacing.lg,
       vertical: AppSpacing.md,
@@ -97,6 +98,11 @@ class SettingsEntityRow extends StatelessWidget {
   /// Keeps [trailing] out of sight until the row is hovered or focused.
   final bool revealTrailing;
 
+  /// Draws the row as switched off: the name, marker and facts step back,
+  /// while [trailing] (the switch that says so) and the row's own link stay
+  /// at full strength.
+  final bool muted;
+
   /// Insets around the header.
   final EdgeInsetsGeometry padding;
 
@@ -106,6 +112,9 @@ class SettingsEntityRow extends StatelessWidget {
   bool get _expandable => detail != null && onExpandedChanged != null;
 
   bool get _interactive => _expandable || onPressed != null;
+
+  Widget _muted(Widget child) =>
+      muted ? Opacity(opacity: 0.5, child: child) : child;
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +138,7 @@ class SettingsEntityRow extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              leading ?? _StatusMarker(icon: icon, tone: tone),
+              _muted(leading ?? _StatusMarker(icon: icon, tone: tone)),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -143,16 +152,20 @@ class SettingsEntityRow extends StatelessWidget {
                             title,
                             style: CcTypography.body.copyWith(
                               fontWeight: FontWeight.w600,
-                              color: tokens.textPrimary,
+                              color: muted
+                                  ? tokens.textTertiary
+                                  : tokens.textPrimary,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         if (statusLabel != null) ...[
                           const SizedBox(width: AppSpacing.sm),
-                          CcStatusTag(
-                            label: statusLabel!,
-                            tone: tone ?? CcStatusTone.neutral,
+                          _muted(
+                            CcStatusTag(
+                              label: statusLabel!,
+                              tone: tone ?? CcStatusTone.neutral,
+                            ),
                           ),
                         ],
                       ],
@@ -177,11 +190,13 @@ class SettingsEntityRow extends StatelessWidget {
                     ],
                     if (meta.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.sm),
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.xs,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: meta,
+                      _muted(
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: meta,
+                        ),
                       ),
                     ],
                   ],

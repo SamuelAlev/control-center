@@ -2,12 +2,10 @@
 title: Agregar repos a un espacio de trabajo
 description: Registra checkouts de Git en un espacio de trabajo para que los agentes puedan trabajar en ellos.
 slug: es-MX/manual/guias/agregar-repos
-sourceHash: 03b3fd3816fd0eeace58da71f38cbeaa46844f8b
+sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
 ---
 
-Esta guía te muestra cómo registrar un checkout de Git en un espacio de trabajo, reindexarlo y quitarlo de nuevo. Agregar un repo desde las carpetas del servidor lo necesita el propietario del servidor; quitarlo necesita a un administrador del espacio de trabajo.
-
-Los repos están **acotados al espacio de trabajo**. No hay un registro global ni un paso de vinculación: agregar un repo y ponerlo en un espacio de trabajo son el mismo acto. El mismo checkout registrado en dos espacios de trabajo se convierte en dos filas independientes con dos IDs distintos: entre espacios de trabajo, la identidad de un repo es su ruta en el sistema de archivos, nunca su ID.
+Añadir un repositorio desde las carpetas del servidor requiere al propietario del servidor; quitar uno requiere a un administrador del espacio de trabajo. Los repositorios están **acotados al espacio de trabajo**: el mismo checkout registrado en dos espacios de trabajo se convierte en dos repositorios independientes.
 
 ## Antes de empezar
 
@@ -19,9 +17,7 @@ Una carpeta solo se puede registrar si se cumplen estas tres condiciones:
 
 Cualquier otro caso se rechaza en el momento del registro con un mensaje explícito: "Folder is not inside a git work tree.", "No `origin` remote configured for this repository." o "The `origin` remote is not hosted on a supported forge (github.com, gitlab.com, bitbucket.org).". No hay un modo solo local.
 
-El host de código se lee del remoto y se guarda en el repo, tú nunca lo eliges. Un espacio de trabajo puede contener repos de los tres a la vez, y con cada uno se habla a través de su propia API con su propia credencial. Los espacios de nombres anidados de GitLab se conservan, así que `gitlab.com/group/subgroup/project` se registra con el propietario `group/subgroup` y el nombre `project`.
-
-La carpeta también debe estar en la máquina que aloja `cc_server`, dentro de uno de los directorios `--repo-roots` de ese servidor. Esa lista de permitidos usa de forma predeterminada el directorio home del usuario del servidor, y navegar por encima de una raíz se rechaza. Explorar las carpetas del servidor se ofrece solo al [propietario del servidor](/es-MX/manual/conceptos/autorizacion/#el-propietario-del-servidor), porque lista los archivos propios de la máquina. A los demás se les muestra «El propietario del servidor agrega repositorios desde las carpetas del servidor.» en el lugar del botón **Añadir repositorio**, y un enlace a un repositorio que ninguno de sus espacios de trabajo tiene dice que no está vinculado en ninguno de ellos y que pidan al propietario del servidor que lo agregue.
+La carpeta también debe estar en la máquina que aloja `cc_server`, dentro de uno de los directorios `--repo-roots` de ese servidor. Esa lista de permitidos usa de forma predeterminada el directorio personal del usuario del servidor, y navegar por encima de una raíz se rechaza. Explorar las carpetas del servidor se ofrece solo al [propietario del servidor](/es-MX/manual/conceptos/autorizacion/#el-propietario-del-servidor), porque lista los archivos propios de la máquina. A los demás se les muestra «El propietario del servidor agrega repositorios desde las carpetas del servidor.» en el lugar del botón **Añadir repositorio**.
 
 Dónde puede estar el checkout depende de quién lo vincule:
 
@@ -31,68 +27,37 @@ Dónde puede estar el checkout depende de quién lo vincule:
 
 El `origin` del checkout debe ser el repositorio que estás vinculando. Una carpeta cuyo `origin` nombra otro repositorio se rechaza con «El origin de esa carpeta es otro repositorio.»
 
-### Carpetas que el servidor aún no usará
-
-Un repositorio cuya carpeta está fuera del almacenamiento del espacio de trabajo y no la vinculó el propietario del servidor (por ejemplo, la de un espacio de trabajo importado) muestra «Esta carpeta está fuera del almacenamiento del espacio de trabajo. Confirma que este servidor puede usarla.» bajo su fila hasta que el propietario del servidor lo confirme. A los demás se les muestra en cambio «Esta carpeta está fuera del almacenamiento del espacio de trabajo. Solo el propietario del servidor puede confirmarla.»
-
-El propietario lo confirma una vez: **Confirmar** en la fila, o **Confirmar todo** en el aviso sobre la lista cuando varios repositorios esperan. Cada uno se vuelve a comprobar como propietario, con las mismas comprobaciones que al vincularlo. Mientras tanto, sigue en la lista pero no se abre, no se aprovisiona ni se indexa: ningún editor, terminal, entorno ni checkout de espacio lo usa, y el grafo de código lo omite. Volver a agregar la misma carpeta como propietario del servidor hace lo mismo que confirmarla, y conserva el id del repositorio.
-
-Un checkout que un enlace simbólico ha movido a otro lugar se trata igual: sigue listado y sin usar hasta que alguien con permiso para vincular la carpeta a la que ahora apunta lo vuelva a vincular.
-
 También necesitas haber iniciado sesión en la forja del repositorio, y tu propia cuenta debe poder ver el repositorio.
 
 ## Registrar un checkout
 
-Necesitas ser el propietario del servidor para estos pasos.
-
-1. Abre **Ajustes → Espacio de trabajo → Repositorios** (`/workspaces/<id>/settings/workspace/repositories`).
-2. Haz clic en **Añadir repositorio**.
-
-El cuadro de diálogo es un navegador que recorre el sistema de archivos **del servidor**, no el tuyo. El flujo es el mismo en escritorio, web y teléfono, porque un selector de carpetas nativo elegiría una carpeta de la máquina equivocada.
-
+1. Abre **Ajustes → Espacio de trabajo → Repositorios**.
+2. Haz clic en **Añadir repositorio**. El diálogo explora el sistema de archivos del **servidor**, no el tuyo.
 3. Navega por las raíces configuradas del servidor. Las carpetas que son checkouts de git se marcan.
 4. Marca tantas como quieras. La selección se mantiene mientras navegas, así que puedes reunir checkouts de varias carpetas.
 5. Regístralos en un solo lote.
 
-Una selección fallida nunca descarta el resto del lote: obtienes los IDs que se crearon más un error por ruta para cada una que se rechazó. Volver a registrar una ruta que ya existe en este espacio de trabajo devuelve el repo existente en lugar de crear un duplicado.
+Si una ruta falla, nunca descarta el resto del lote; cada ruta rechazada muestra su propio error.
 
-Cada repo registrado aparece en la lista con su `owner/name`, una insignia que indica su host de código y su ruta en el servidor. Los repos de GitHub también muestran el avatar del propietario; los otros hosts de código no tienen una URL de avatar del propietario que se pueda deducir, así que recurren a las iniciales.
+Registrar un checkout inicia su indexado para el grafo de código. El botón **Indexar código** de cada fila vuelve a ejecutar el indexador, con progreso y un control para cancelar mientras se ejecuta. Consulta [Buscar código con el grafo de código](/es-MX/manual/guias/buscar-codigo/).
 
-La insignia del host de código importa en un espacio de trabajo mixto: dos repos pueden llamarse ambos `acme/web` en hosts distintos y se comportan de forma diferente: lo que puede hacer una revisión y adónde lleva un enlace.
+Arrastra el asa de una fila para reordenar la lista; todas las listas de repositorios de la app siguen ese orden.
 
-## Qué ocurre después
+## Carpetas que el servidor todavía no usará
 
-El registro desencadena un evento `RepoAdded` acotado a este espacio de trabajo, que inicia el pipeline `index_code` para ese checkout. Eso es lo que llena el grafo de código, para que la búsqueda y el análisis de impacto tengan con qué responder.
-
-Solo se indexan los archivos cuyo lenguaje tiene una gramática incluida (Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB y Ada). Consulta [Buscar código con el grafo de código](/es-MX/manual/guias/buscar-codigo/).
-
-## Reindexar un repo
-
-Cada fila incluye un botón **Indexar código**. Haz clic en él para volver a ejecutar el indexador de ese checkout; mientras se ejecuta, el botón se convierte en un indicador de progreso que muestra los archivos procesados sobre el total, con un control para cancelar. Cuando termina, queda como una marca de verificación con el conteo de símbolos, o como una advertencia si la ejecución falló.
-
-## Reordenar repos
-
-Arrastra el asa de una fila. El orden que fijes es el orden que devuelve cada lista de repos de la app.
+Un repositorio cuya carpeta está fuera del almacenamiento del espacio de trabajo y que el propietario del servidor no vinculó, como uno de un espacio de trabajo importado, muestra «Esta carpeta está fuera del almacenamiento del espacio de trabajo. Confirma que este servidor puede usarla.» bajo su fila. Hasta que el propietario del servidor pulse **Confirmar** en la fila (o **Confirmar todo** encima de la lista), sigue apareciendo en la lista, pero no se abre, no se aprovisiona ni se indexa. Lo mismo ocurre cuando un enlace simbólico ha movido el checkout a otro lugar. Si no eres el propietario, pídeselo a él.
 
 ## Corregir el enlace de GitHub
 
-El icono de enlace de una fila abre un editor para el propietario de GitHub y el nombre del repositorio del repo.
+El icono de enlace de una fila edita el propietario de GitHub del repositorio y el nombre del repositorio. Rara vez lo necesitas: un enlace sigue al id permanente del repositorio en la forja, así que un cambio de nombre o una transferencia se siguen automáticamente. Cambiar a qué repositorio de la forja apunta un enlace requiere a un administrador del espacio de trabajo, que lo comprueba en la forja con su propio inicio de sesión.
 
-Casi nunca lo necesitas. Un vínculo está atado al id permanente del repositorio en la forja, así que un cambio de nombre o una transferencia se siguen automáticamente.
-
-- Renombrar un repositorio en Control Center solo cambia su nombre para mostrar.
-- Cambiar a qué repositorio de la forja apunta un vínculo necesita a un administrador del espacio de trabajo, y se comprueba contra la forja con el propio inicio de sesión del administrador, igual que al vincularlo.
-- Un repositorio vinculado no se puede convertir en uno solo local.
-
-Si la ruta nombra **otro** repositorio después (el original se eliminó y se volvió a crear, o se movió y lo reemplazó otro), Control Center deja de enviarle cualquier cosa: ni tokens, pushes, comentarios ni solicitudes. Eso incluye también tus propias acciones: una revisión, fusión o comentario que hagas en ese repositorio se rechaza, en GitHub, GitLab y Bitbucket por igual. La fila y las pull requests del repositorio muestran «_repo_ ahora apunta a un repositorio distinto» hasta que un administrador del espacio de trabajo pulse **Volver a vincular**.
+Si la ruta más tarde nombra un repositorio **distinto** (el original se eliminó y se volvió a crear, o se movió y lo reemplazó otro), Control Center deja de enviarle cualquier cosa: ni tokens, pushes, comentarios ni solicitudes, incluidas tus propias revisiones y fusiones. La fila y las pull requests del repositorio muestran «_repo_ ahora apunta a un repositorio distinto» hasta que un administrador del espacio de trabajo pulse **Volver a vincular**.
 
 ## Quién puede abrir el código
 
 Una concesión de repositorio por sí sola no abre sus archivos. Para abrir archivos, diffs, búsqueda o una terminal de él, un miembro necesita la concesión de Control Center, y su propio inicio de sesión en la forja debe poder leer el repositorio. Los administradores del espacio de trabajo no están exentos; el propietario del servidor sí. Consulta [El código sigue a la forja](/es-MX/manual/conceptos/autorizacion/#el-código-sigue-a-la-forja).
 
-Cuando concedes un repositorio a alguien cuya cuenta de la forja no puede leerlo, la concesión se guarda y ves una advertencia, como «Guardado. Su cuenta de GitHub todavía no puede leer este repositorio, así que sigue oculto para ellos.»
-
-La misma regla decide quién puede abrir un espacio. Un espacio se abre solo para los miembros que pueden abrir el código de cada repositorio que usa, y queda oculto para los demás, junto con sus resultados de búsqueda, registros de ejecución, pendientes, actividad y notificaciones. Un espacio sin repositorios está abierto a todos los miembros. Consulta [Los espacios siguen a sus repositorios](/es-MX/manual/conceptos/autorizacion/#los-espacios-siguen-a-sus-repositorios).
+La misma regla decide quién puede abrir un espacio que usa el repositorio. Consulta [Los espacios siguen a sus repositorios](/es-MX/manual/conceptos/autorizacion/#los-espacios-siguen-a-sus-repositorios). Para conceder repositorios a un miembro, consulta [Invitar y gestionar miembros](/es-MX/manual/guias/administrar-miembros/).
 
 ## Quitar un repo
 
@@ -100,21 +65,13 @@ La misma regla decide quién puede abrir un espacio. Un espacio se abre solo par
 2. Haz clic en el icono de papelera de la fila.
 3. Confirma «¿Quitar repositorio del espacio de trabajo?»
 
-El cuadro de diálogo dice lo que hace: «_name_ se eliminará de este espacio de trabajo. Los archivos locales en disco no se modifican.»
-
-Quitar un repositorio necesita a un administrador del espacio de trabajo. También olvida las credenciales de la forja guardadas para ese repositorio, como un token de automatización de GitLab o Bitbucket.
-
-Quitar elimina la fila del repo de este espacio de trabajo y borra en cascada sus filas del grafo de código —símbolos, aristas, archivos y puntos de control de indexación—, además de cada permiso de repositorio por miembro sobre él, sus vínculos entre espacio y repo y sus registros de checkouts aislados. El mismo checkout registrado en otro espacio de trabajo es una fila independiente y no se ve afectado. Los worktrees en disco a los que apuntaban esos registros no se desmontan con la eliminación.
+El checkout en disco no se toca. Quitar un repositorio requiere a un administrador del espacio de trabajo. Elimina el índice de código del repositorio, el permiso de cada miembro sobre él y las credenciales de la forja guardadas para él, como un token de automatización de GitLab o Bitbucket. El mismo checkout registrado en otro espacio de trabajo no se ve afectado.
 
 ## Solución de problemas
 
 ### Tengo una concesión pero el repositorio dice que mi cuenta no puede leerlo
 
 Tu propia cuenta de la forja no puede leer el repositorio, así que Control Center le oculta su código aunque el espacio de trabajo lo haya concedido. Inicia sesión en la forja en **Ajustes → Tú → Perfil → Alojamiento de código** si aún no lo has hecho, o pide al propietario del repositorio en la forja que te dé acceso. El repositorio se abre en cuanto tu cuenta de la forja pueda leerlo.
-
-### «Esta carpeta está fuera del almacenamiento del espacio de trabajo»
-
-La carpeta del repositorio está fuera del almacenamiento del espacio de trabajo y el propietario del servidor no la vinculó, o un enlace simbólico ahora lo apunta a otro lugar. Sigue listado pero sin usarse hasta que el propietario del servidor lo confirme o vuelva a agregar la carpeta. Si no eres el propietario, pídele que lo haga. Si lo eres, pulsa **Confirmar** en la fila o **Confirmar todo** sobre la lista; consulta [Carpetas que el servidor aún no usará](#carpetas-que-el-servidor-aún-no-usará).
 
 ### «Ya no existe nada en esta ruta del servidor»
 
@@ -131,6 +88,7 @@ Control Center no pudo contactar la forja para comprobar que tu cuenta puede lee
 ## Guías relacionadas
 
 - [Buscar código con el grafo de código](/es-MX/manual/guias/buscar-codigo/)
+- [Invitar y gestionar miembros](/es-MX/manual/guias/administrar-miembros/)
 - [Ejecutar agentes en paralelo](/es-MX/manual/guias/agentes-en-paralelo/)
 - [Configurar la integración con GitHub](/es-MX/manual/guias/integracion-github/)
 - [Tu primer espacio de trabajo](/es-MX/manual/tutoriales/primer-espacio-de-trabajo/)

@@ -47,10 +47,8 @@ class ReviewOverlayButton extends ConsumerStatefulWidget {
   /// [CcButtonSize.xs], toolbars keep the default.
   final CcButtonSize size;
 
-  /// Renders a submitted verdict as a neutral trigger whose label and glyph
-  /// carry it, instead of a filled one. The PR rail sets it: its merge action
-  /// is the one primary there. Queued diff comments still fill the trigger,
-  /// because a review left unsubmitted is the state that must not be missed.
+  /// Renders a submitted verdict as a neutral trigger (the PR rail sets it).
+  /// A review not yet given, or queued diff comments, still fill the trigger.
   final bool quiet;
 
   /// PullRequest.
@@ -518,8 +516,10 @@ class _ReviewOverlayButtonState extends ConsumerState<ReviewOverlayButton> {
       _ => AppIcons.checkCircle,
     };
 
+    final noVerdict =
+        myState == null || myState == PrReviewSubmissionState.pending;
     final variant = widget.quiet
-        ? (pendingCount > 0
+        ? (pendingCount > 0 || noVerdict
               ? CcButtonVariant.primary
               : CcButtonVariant.secondary)
         : isChangesRequested

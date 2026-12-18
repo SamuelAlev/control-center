@@ -2,31 +2,12 @@
 title: Installa e gestisci le skill
 description: Installa e aggiorna le skill dello spazio di lavoro attraverso il varco della scansione, poi confronta le revisioni salvate con valutazioni delle skill a budget.
 slug: it-IT/manuale/guide/gestisci-skill
-sourceHash: 09e63b389de7b11987195a8554c734f244899f03
+sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
 ---
 
-Questa guida mostra come riempire uno spazio di lavoro di skill provenienti da
-GitHub: aggiungi un repository come sorgente, installa da esso le skill che
-vuoi e mantienile aggiornate nel tempo. Puoi anche valutare una revisione
-salvata rispetto a una baseline appaiata prima di decidere se tenerla.
+Le competenze si trovano in **Impostazioni → Spazio di lavoro → Competenze**, in due schede: **Installata** (le competenze di questo spazio di lavoro, con un editor **Nuova competenza**) e **Sorgenti** (repository GitHub da cui installare). Le competenze che installi appartengono solo a questo spazio di lavoro.
 
-La cosa importante da sapere prima di iniziare: **un repository sorgente non è
-attendibile.** Il suo nome, la sua descrizione e il numero di stelle sono
-scritti da chi lo possiede. Ogni installazione attraversa il varco della
-scansione antivirus prima che qualsiasi cosa arrivi su disco o in un prompt di
-un agente. Quel verdetto è un controllo di ammissione, non la prova che una
-skill sia sicura o utile. Leggi la
-[sezione sulle skill del modello degli agenti](/it-IT/manuale/concetti/modello-agenti/)
-per il modello di installazione e [Eval e
-qualità](/it-IT/manuale/concetti/eval-e-qualita/) per capire in che cosa le
-evidenze comportamentali differiscono da una scansione.
-
-Le skill si trovano in **Impostazioni → Spazio di lavoro → Competenze**
-(`/workspaces/<id>/settings/workspace/skills`). Hanno come ambito lo spazio di
-lavoro: le skill che installi qui appartengono solo a questo spazio di lavoro.
-La pagina ha due schede: **Installate** (skill locali, con un editor **Nuova
-competenza**) e **Sorgenti** (cataloghi GitHub). Entrambe le scritture passano
-per lo stesso varco di scansione.
+Un repository sorgente non è attendibile: il suo nome, la sua descrizione e il numero di stelle sono scritti da chi lo possiede. Ogni installazione e ogni salvataggio passano dalla scansione antivirus prima che qualsiasi cosa arrivi su disco o in un prompt di un agente. Una scansione superata è un controllo di ammissione, non la prova che una competenza sia sicura o utile. Vedi [Il modello degli agenti](/it-IT/manuale/concetti/modello-agenti/#skill).
 
 ## Aggiungi un repository di skill
 
@@ -35,95 +16,32 @@ per lo stesso varco di scansione.
 3. Incolla l'URL di un repository GitHub, ad es. `https://github.com/anthropics/skills`,
    e conferma.
 
-Il server verifica che il repository esista e sia visibile con le sue
-credenziali, poi lo aggiunge alla barra laterale sinistra. Non c'è nessun
-catalogo curato nel mezzo: qualsiasi repository GitHub va bene, il che
-significa anche che la reputazione sta a te giudicarla — un numero di stelle è
-una prova, mai una garanzia.
-
-Le skill di un repository sono le directory che contengono un `SKILL.md` (fino
-a tre livelli di profondità, più la struttura del marketplace dei plugin di
-Claude `plugins/<plugin>/skills/<skill>`, saltando gli alberi delle dipendenze
-e dei vendor). Se in seguito la griglia dice che il repository non ha skill,
-ecco cosa significa: nessuna directory al suo interno corrisponde alla
-convenzione delle skill.
-
-## Ispeziona una skill prima di installarla
-
-Seleziona un repository nella barra laterale; le sue skill compaiono come una
-griglia a destra, con sopra un campo di filtro che restringe il catalogo per
-nome, descrizione o slug. Fai clic su una scheda per aprire la vista di
-dettaglio. Mostra tre cose:
-
-- **Il README**, renderizzato come markdown — il `README.md` della directory
-  della skill, oppure il corpo del `SKILL.md` quando non c'è un README.
-- **L'anteprima della scansione** — il verdetto (`pass`, `warn` o
-  `quarantine`), le capacità dichiarate dal contenuto della skill (esegue
-  shell, scrive file, accesso alla rete…) e ogni riscontro registrato dallo
-  scanner.
-- **Il numero di file** — un'installazione scrive l'intera directory della
-  skill, non solo il suo `SKILL.md`.
-
-L'anteprima analizza esattamente i byte che scriverebbe un'installazione,
-quindi il verdetto che vedi è il verdetto che ottiene l'installazione; nulla
-viene rigiudicato alle tue spalle.
+Le competenze di un repository sono le directory che contengono un `SKILL.md`. Se il repository non mostra competenze, nessuna directory al suo interno corrisponde a questa convenzione.
 
 ## Installa una skill
 
-1. Apri la vista di dettaglio della skill.
-2. Leggi il verdetto della scansione. Per un verdetto `warn` o `pass`, premi **Installa**.
-3. Per un verdetto `quarantine`, l'installazione resta disattivata finché non
-   metti la spunta su **Accetto il rischio — installa comunque**. Quell'override
-   viene registrato, non dato per scontato.
+1. Seleziona il repository nella barra laterale e fai clic sulla scheda di una competenza. La vista di dettaglio mostra il suo README, il **Verdetto della scansione** (**Superato**, **Avviso** o **In quarantena**) con le capacità e i risultati alla base, e quanti file scrive.
+2. Premi **Installa**.
+3. Per una competenza **In quarantena**, l'installazione resta disattivata finché non metti la spunta su **Accetto il rischio — installa comunque**. Quell'override viene registrato.
 
-L'installazione scrive la directory della skill nello spazio di lavoro,
-registra un pin in `skills-lock.json` (repository sorgente, percorso, il commit
-da cui proviene e un hash del contenuto), e la skill diventa disponibile agli
-agenti dello spazio di lavoro. Una scheda contrassegnata **Nome in uso**
-significa che un'altra skill possiede già quel nome in locale — disinstalla
-prima quella.
+L'anteprima scansiona esattamente i file che un'installazione scriverebbe, quindi il verdetto che vedi è quello che riceve l'installazione. L'installazione fissa la competenza al commit da cui proviene in `skills-lock.json`. Una scheda contrassegnata con **Nome in uso** significa che un'altra competenza possiede già quel nome in locale: disinstalla prima quella.
 
 ## Aggiorna le skill nel tempo
 
-Le schede delle skill installate portano dei badge: **Installata**, oppure
-**Aggiornamento disponibile** quando il repository è andato oltre il commit che
-hai fissato. Apri la vista di dettaglio e premi **Aggiorna** per recuperare di
-nuovo al nuovo commit. Un aggiornamento passa per lo stesso varco di scansione
-di un'installazione — una skill la cui nuova versione finisce in quarantena
-viene rifiutata e la versione che avevi resta al suo posto. L'hash della
-versione precedente viene conservato come riferimento per il rollback nel lock.
+Una scheda mostra **Aggiornamento disponibile** quando il repository è andato oltre il commit che hai fissato. Apri la vista di dettaglio e premi **Aggiorna**. Un aggiornamento passa per la stessa scansione; una nuova versione che finisce in quarantena viene rifiutata e la versione che avevi resta al suo posto.
 
 ## Valuta una skill
 
 1. Apri **Impostazioni → Spazio di lavoro → Competenze**, seleziona la skill
    installata e salva ogni modifica. In **Valutazione della skill**, controlla
    l'hash del pacchetto.
-2. Seleziona **Avvia valutazione**. Scegli una **Raccolta di attività** adatta
-   allo scopo della skill e un **Adattatore**. Il harness integrato usa un
-   provider configurato e un modello in grado di usare gli strumenti. **Claude
-   Code** usa l'account Claude gestito predefinito e un identificatore di
-   modello concreto; accedi prima in **Impostazioni → Server → Fornitori di modelli → Account Claude Code**. Non prende
-   in prestito l'accesso personale dell'operatore del server.
+2. Seleziona **Avvia valutazione**. Scegli una **Raccolta di attività** adatta allo scopo della competenza e un **Adattatore**: **Harness integrato** usa un provider configurato e un modello in grado di usare gli strumenti; **Claude CLI** usa l'account Claude gestito predefinito (accedi prima in **Impostazioni → Server → Fornitori di modelli → Account Claude Code**) e un identificatore di modello concreto.
 3. Scegli un **Confronto** dalla tabella qui sotto.
 4. Imposta **Ripetizioni per attività** (1–20) e **Budget (centesimi di dollaro
    USA)**. Per esempio, `100` significa 1 US$. Seleziona **Avvia valutazione**
    per autorizzare il lavoro a pagamento presso il provider.
 5. Segui la campagna in **Osservabilità → Qualità**, oppure torna indietro
    tramite **Apri Qualità** nel pannello della skill.
-
-Per gli abbonamenti **Claude Code** e **Codex OAuth**, il budget è una **soglia
-di arresto per l'uso equivalente in API**, non un limite di fattura né una
-misura della quota dell'abbonamento. `100` ammette una soglia di 1 US$: una
-chiamata in corso può superarla, ma non parte nessun'altra chiamata quando l'uso
-riportato la raggiunge. Anche un uso sconosciuto arresta le chiamate successive.
-Un budget piccolo può lasciare il confronto parziale; non promette il
-completamento della raccolta selezionata.
-
-I provider con chiave API mantengono prenotazioni conservative per ogni
-chiamata, basate su limiti di token e prezzi documentati. Possono rifiutare
-`100` prima di spendere quando una singola chiamata prenotata in sicurezza
-richiede di più. L'errore identifica il modello selezionato e la prenotazione
-minima; scegli un modello meno costoso o aumenta quel budget.
 
 | Confronto | Usalo per rispondere |
 | --- | --- |
@@ -136,58 +54,23 @@ minima; scegli un modello meno costoso o aumenta quel budget.
 campagne. Valuta una revisione prima di sostituirla, se vuoi usarla come
 baseline; la cronologia Git arbitraria non viene importata.
 
-Le modifiche non salvate, un hash non disponibile e la modalità demo in sola
-lettura disattivano l'avvio. Il server controlla anche l'accesso allo spazio di
-lavoro e al repository, la quarantena della scansione, i criteri delle azioni,
-il supporto dei modelli, i prezzi e l'isolamento dell'esecuzione. Risolvi un
-controllo fallito invece di aggirarlo. L'identità di provider e modello viene
-registrata, ma un alias di modello remoto non congela i pesi sottostanti del
-provider.
+Con un abbonamento Claude o Codex, il budget è una soglia di arresto sull'utilizzo equivalente alle API, non un limite in fattura: una chiamata in corso può superarlo, poi non ne partono altre. Un budget piccolo può lasciare il confronto parziale. I provider con chiave API riservano in anticipo il costo di ogni chiamata e possono rifiutarsi di partire quando una chiamata richiede più del budget; l'errore indica il modello e il minimo. Scegli un modello più economico o alza il budget.
 
-### Ispeziona, annulla ed esporta
+Le modifiche non salvate, un hash non disponibile e la modalità demo in sola lettura disattivano l'avvio. Il server controlla anche l'accesso allo spazio di lavoro e al repository, la quarantena della scansione, i criteri delle azioni, il supporto dei modelli, i prezzi e il contenimento dell'esecuzione. Risolvi un controllo fallito invece di aggirarlo.
 
-Leggi copertura e spesa insieme agli esiti per attività e alle regressioni. Apri
-i singoli tentativi per esaminare i caricamenti delle skill osservati, gli
-eventi degli strumenti, gli errori e le evidenze dei verificatori. I risultati
-**parziali**, **non aggiornati** e **non conclusivi** non sono raccomandazioni
-ad adottare una revisione. L'hash di un report identifica il pacchetto
-acquisito, non necessariamente quello attualmente installato.
+### Leggi, annulla ed esporta
 
-Usa **Annulla esecuzione** per il lavoro in coda o attivo. I tentativi
-completati restano visibili; l'annullamento non rimborsa il lavoro già svolto
-presso il provider. **Copia JSON oscurato** copia negli appunti un'esportazione
-di evidenze limitata, non un bundle di replay completo del codice sorgente
-privato. Vedi [Eval e qualità](/it-IT/manuale/concetti/eval-e-qualita/) per le
-evidenze e i limiti della piattaforma.
+I risultati parziali, obsoleti e non decisi (**Nessuna decisione (prove insufficienti)**) non sono raccomandazioni ad adottare una revisione. Apri i singoli tentativi per vedere i caricamenti delle competenze, gli eventi degli strumenti, gli errori e le prove del verificatore. **Annulla esecuzione** ferma il lavoro in coda o attivo; i tentativi completati restano e l'utilizzo già consumato non viene rimborsato. **Copia JSON oscurato** copia un'esportazione delle prove di dimensione limitata. Vedi [Eval e qualità](/it-IT/manuale/concetti/eval-e-qualita/) per capire come leggere le prove.
 
 ### Rivaluta dopo gli aggiornamenti
 
-La rivalutazione automatica a pagamento è **disattivata per impostazione
-predefinita**. Dopo aver valutato la revisione attuale, scegli una campagna in
-**Configurazione dei criteri di aggiornamento** e seleziona **Attiva le
-valutazioni degli aggiornamenti**. Modificare questi criteri richiede
-l'autorizzazione di amministratore dello spazio di lavoro. La campagna
-selezionata fornisce la raccolta di attività, l'adattatore, provider/modello, il
-confronto, le ripetizioni e il budget.
-
-Le successive modifiche di contenuto ammesse pianificano lavoro a budget; gli
-hash invariati vengono deduplicati. **Disattiva le valutazioni degli
-aggiornamenti** impedisce future ammissioni automatiche. Usa **Annulla
-esecuzione** per una campagna già ammessa. I report storici restano legati ai
-loro hash di pacchetto originali; la rivalutazione non pubblica, non abilita e
-non riscrive una skill.
+La rivalutazione a pagamento è **disattivata per impostazione predefinita**. Dopo aver valutato la revisione attuale, un admin dello spazio di lavoro sceglie una campagna in **Configurazione dei criteri di aggiornamento** e attiva **Valutazioni degli aggiornamenti**. Ogni successiva modifica del contenuto avvia poi un'esecuzione con budget secondo le impostazioni di quella campagna. Disattivarlo interrompe le esecuzioni future; **Annulla esecuzione** ferma quella già avviata.
 
 ## Disinstalla una skill, rimuovi un repository
 
-**Disinstalla** (nella vista di dettaglio di una skill installata, oppure
-elimina nella scheda Installate) rimuove insieme la directory della skill e il
-suo pin nel lock — una skill disinstallata non lascia nulla dietro di sé.
+**Disinstalla** (nella vista di dettaglio di una competenza installata, oppure elimina nella scheda Installata) rimuove insieme la directory della competenza e il suo pin nel lock.
 
-**Rimuovere un repository** dalla barra laterale rimuove solo il catalogo: le
-skill che hai installato da esso restano installate e continuano ad
-aggiornarsi, perché un pin registra il repository per nome anziché per
-riferimento alla voce sorgente. Riaggiungi il repository se vuoi sfogliarlo di
-nuovo.
+**Rimuovere un repository** dalla barra laterale rimuove solo il catalogo: le competenze che hai installato da esso restano installate e continuano ad aggiornarsi.
 
 ## Richiama una skill
 
@@ -199,22 +82,9 @@ collisione con i comandi slash integrati (`/plan`, `/goal`, `/loop`, `/compact`)
 - `/skill:<repo>:<name>` — una skill fornita da un repo di cui è stato fatto il
   checkout in questo spazio
 
-`/skill:plan` è ciò che raggiunge una skill
-chiamata `plan`; `/plan` è sempre quello integrato.
-
 ## Skill con ambito di repository
 
-Un repo di cui è stato fatto il checkout può fornire skill proprie, in
-`.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` o
-`skills/`. Quelle **non** vengono installate tramite questa pagina. Un agente
-porta con sé solo le skill del repo in cui sta lavorando in quel momento;
-cambiano quando si sposta. Il composer non è limitato in quel modo:
-`/skill:<repo>:<name>` raggiunge qualsiasi repo dello spazio.
-
-Le skill di repo passano la stessa scansione fail-closed (`pass` / `warn` /
-`quarantine`) prima che il loro frontmatter arrivi a un prompt. `warn` è
-ammesso; `quarantine` viene trattenuto, senza alcun override dell'operatore su
-quel percorso.
+Un repo di cui è stato fatto il checkout può fornire competenze proprie, in `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` o `skills/`. Quelle **non** vengono installate tramite questa pagina. Un agente porta con sé solo le competenze del repo in cui sta lavorando in quel momento; cambiano quando si sposta. Le competenze dei repo passano la stessa scansione; una competenza in quarantena viene trattenuta, senza alcun override.
 
 Vedi [Skill con ambito di
 repository](/it-IT/manuale/concetti/modello-agenti/#skill-con-ambito-di-repository)
@@ -224,6 +94,7 @@ e [Comandi slash](/it-IT/manuale/riferimento/comandi-slash/).
 
 - [Chatta con un agente](/it-IT/manuale/guide/chatta-con-agente/)
 - [Crea e configura un agente](/it-IT/manuale/guide/crea-agente/)
+- [Gestisci la memoria dello spazio di lavoro](/it-IT/manuale/guide/gestisci-memoria/): modifiche alle competenze che gli agenti propongono
 
 ## Concetti correlati
 

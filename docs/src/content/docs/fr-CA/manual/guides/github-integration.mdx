@@ -2,7 +2,7 @@
 title: Configurer l’intégration GitHub
 description: Connectez-vous à GitHub pour que la surface des PR, l’enregistrement des dépôts et les exécutions d’agents fonctionnent.
 slug: fr-CA/manuel/guides/integration-github
-sourceHash: 91d84087032851980fe1171c96b80e5d4dec668f
+sourceHash: 265d42fe990c85b0b684b153516e29bcc51a1532
 ---
 
 Ce guide couvre les volets propres à GitHub de la configuration. GitHub est l’un
@@ -18,14 +18,6 @@ les combine.
   App (voir [Créer la GitHub App](/fr-CA/manuel/guides/github-app/)), soit avec
   Control Center Connect, au choix du propriétaire du serveur dans **Paramètres →
   Serveur → Authentification unique**
-
-:::note[Les identifiants vivent sur le serveur, rattachés à vous]
-Rien n’est stocké sur la machine sur laquelle vous tapez. Votre connexion GitHub
-est détenue par votre `cc_server`, indexée par votre identifiant d’utilisateur,
-et chaque appareil à partir duquel vous vous connectez l’utilise : bureau, Web et
-téléphone. Un autre membre du même serveur ne peut pas l’utiliser, et se
-connecter est une chose qu’il fait lui-même.
-:::
 
 ## Se connecter à GitHub
 
@@ -62,83 +54,54 @@ le serveur a émis en votre nom.
 Control Center suit la séparation de GitHub entre agir **en tant que personne** et agir **en tant qu’app** :
 
 | Ce qui se passe | Apparaît sur GitHub comme |
-| --- | --- |
-| Tout ce que vous faites vous-même : commenter, réviser, approuver, fusionner, demander des relecteurs | **Vous**. GitHub marque un commentaire de la conversation comme fait avec l’app Control Center; une révision et ses commentaires en ligne ne portent pas cette marque |
-| Revue par IA, réponses et commentaires des agents dans les conversations de PR, étiquettes, travail des pipelines et du robot | **Le robot Control Center**. Sur l’application partagée Control Center Connect, une revue n’est celle du robot que pour une installation que l’opérateur de Connect a inscrite ; sinon elle apparaît au nom de la personne responsable |
+| ---------------------------------------------------------------------------- | --------------------------------------------------- |
+| Tout ce que vous faites vous-même : commentaire, revue, approbation, fusion, demande de relecteurs | **Vous** |
+| Revue par IA, réponses et commentaires des agents dans les conversations de PR, étiquettes, travail des pipelines et du robot | **Le robot Control Center**. Les réponses du robot qui agissent pour quelqu’un commencent par **Control Center (for @login)** |
 | Une pull request qu’un agent ouvre pour vous, ses modifications du titre ou de la description de cette pull request, ses push et ses commits | **Vous**. Control Center est crédité comme coauteur lorsque le crédit de coauteur est activé |
 | Travail que personne n’a demandé (planifications, webhooks) | **Le robot Control Center**, auteur aussi de ses commits. Sur Control Center Connect, il ne pousse jamais et n’ouvre jamais de pull request |
 
 - **Tout ce que vous faites** s’exécute avec **votre** connexion et rien d’autre. Si vous n’êtes pas connecté, l’app vous demande de vous connecter. Aucun autre identifiant ne vous remplace
-- **Le travail du robot** reçoit un jeton pour un seul dépôt à la fois, borné à ce qu’un membre responsable peut y faire : le membre qui a fait la demande, sinon le propriétaire de l’espace de travail. Un membre qui ne peut pas pousser restreint le jeton à la lecture. Les réponses du robot qui agissent pour quelqu’un commencent par **Control Center (for @login)**
-- **Les agents ouvrent des pull requests via Control Center**, jamais depuis leur bac à sable : la pull request est donc à vous, et les règles propres à GitHub vous empêchent de l’approuver vous-même. Control Center refuse aussi une approbation de la personne qui a demandé le travail à l’agent et de l’auteur de la pull request. Pour une exécution planifiée ou déclenchée par un webhook, cela vaut pour chaque administrateur qui a armé son déclencheur ou modifié son pipeline pendant qu’il était armé. Une autre personne doit relire. Si Control Center ne peut pas confirmer qui a ouvert la pull request, ni quel compte sur la forge est le vôtre, il refuse et vous demande de réessayer
-- **Les agents commentent aussi via Control Center.** Le jeton GitHub qu’obtient une exécution d’agent ne fait que lire. Lorsqu’un agent commente la pull request sur laquelle il travaille, Control Center publie le commentaire en tant que robot, en commençant par **Control Center (for @login)** lorsqu’une personne a demandé l’exécution. Un agent ne peut commenter que sa propre pull request : une dans le même dépôt, jamais un fork, dont le dernier commit a été poussé par l’agent ou correspond au commit courant de la branche de son espace. Les @-mentions dans le commentaire d’un agent ne notifient personne. Un agent peut aussi modifier le titre ou la description de sa propre pull request tant qu’elle est ouverte. Cette modification se fait de la même façon que la pull request a été ouverte (en votre nom, lorsque vous avez demandé l’exécution), et demande d’abord une approbation par défaut. La description d’une pull request conserve ses @-mentions, à l’ouverture comme à chaque modification, de sorte que les personnes qu’elle nomme sont notifiées
-- **Sur Control Center Connect, le robot ne pousse jamais et n’ouvre jamais de pull request.** Pousser, créer une branche ou ouvrir une pull request y exige une personne qui l’a demandé, et s’exécute avec la connexion de cette personne. Une exécution planifiée ou déclenchée par un webhook qui tente de pousser s’arrête avec un message qui l’indique. Pour permettre aux exécutions sans surveillance de pousser, donnez à l’espace de travail sa propre GitHub App dans **Paramètres**
-- **Ce que peut faire le robot Connect.** Avec l’application partagée Connect, le robot commente, étiquette et réagit. Il publie une revue (une revue par IA, des commentaires de revue, des demandes de relecteurs) seulement lorsque l’opérateur de Connect a inscrit l’installation de ce serveur. Sinon, la revue part avec la connexion propre à la personne responsable et apparaît sous son nom. Le robot n’ouvre, ne modifie, ne ferme ni ne renomme jamais une pull request, ne rejette jamais la revue d’une autre personne et ne modifie ni ne supprime jamais un commentaire ; ces actions exigent une personne qui les a demandées, avec sa propre connexion. Connect ne lie pas l’installation de votre organisation à un seul serveur Control Center : tout serveur où un membre pouvant pousser sur un dépôt s’est connecté via Connect peut obtenir le jeton de commentaire du robot pour ce dépôt
-- **Un serveur ou un espace de travail disposant de sa propre GitHub App** garde le robot pour tout ce qui précède, revues comprises
+- **Le travail du robot** reçoit un jeton pour un seul dépôt à la fois, limité à ce qu’un membre responsable peut y faire : le membre qui a demandé, sinon le propriétaire de l’espace de travail. Un membre qui ne peut pas pousser limite le jeton à la lecture
+- **Une PR qu’un agent ouvre pour vous vous appartient**, si bien que ni vous ni la personne qui l’a demandée ne pouvez l’approuver. Quelqu’un d’autre doit la relire
 - **Seule une révision IA publiée approuve** une demande de tirage : le bot approuve quand sa révision dit Ship, et jamais une demande de tirage ouverte par un agent. Aucune autre automatisation n’approuve
-
-Lorsque vous liez un dépôt, Control Center vérifie que votre compte peut le voir, et signale lorsque la GitHub App n’est pas installée sur son organisation ou ne l’inclut pas, avec un lien pour corriger. La liaison et la déliaison exigent un administrateur d’espace de travail, et une copie de travail située hors du stockage propre à l’espace de travail ne peut être liée que par le propriétaire du serveur ; voir [Ajouter des dépôts à un espace de travail](/fr-CA/manuel/guides/ajouter-des-depots/).
-
-La liaison suit l’identifiant GitHub permanent du dépôt, donc un renommage ou un transfert ne demande rien de votre part. Si le chemin désigne plus tard un autre dépôt, Control Center cesse de lui envoyer quoi que ce soit et affiche un avis jusqu’à ce qu’un administrateur d’espace de travail clique sur **Relier à nouveau**.
+- **Sur l’application Connect partagée**, le robot commente, étiquette et réagit, mais ne publie des revues que pour les installations inscrites par l’opérateur de Connect, et ne pousse ni n’ouvre jamais de demande de tirage. Pour permettre aux exécutions sans surveillance de pousser, donnez à l’espace de travail sa propre application GitHub. Voir [Le robot partagé](/fr-CA/manuel/reference/connect/#le-robot-partagé)
 
 L’ouverture du code d’un dépôt (fichiers, différences, recherche, terminal) exige à la fois son autorisation dans l’espace de travail et une connexion GitHub à vous capable de le lire. Les administrateurs d’espace de travail suivent la même règle ; seul le propriétaire du serveur en est exempté.
 
-## Ce que l’intégration vous apporte
-
-| Fonctionnalité           | Comment                                                                                                        |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Liste et détail des PR   | L’API REST de GitHub, depuis le serveur, avec votre propre connexion                                           |
-| Exécutions de vérification | L’API Checks de GitHub                                                                                        |
-| Publication des révisions | Une étape nécessitant une action de l’utilisateur, qui publie votre révision dans la PR, en votre nom         |
-| Enregistrement des dépôts | Un checkout est accepté si son dépôt distant `origin` pointe vers github.com, ou vers gitlab.com / bitbucket.org |
-| Accès des agents à GitHub | Dans une exécution, `git fetch` passe par Control Center, qui récupère les dépôts sur lesquels travaille l’exécution avec un jeton en lecture seule que l’exécution ne détient jamais. `gh` les lit avec un jeton en lecture seule que Control Center remet sur demande et révoque à la fin de l’exécution. Les push, les pull requests, leurs modifications et les commentaires passent par Control Center |
-| Notifications             | Une interrogation côté serveur de votre boîte de réception GitHub déclenche « Mentionné dans une pull request » et « Revue demandée » |
-| Profils d’utilisateur     | Cartes de profil au survol et filtrage des PR par auteur                                                       |
-
-Certains chemins passent par l’API GraphQL plutôt que REST lorsqu’elle coûte
-moins cher : l’activité des branches pour le sélecteur de PR à composer et l’état
-de révision en direct qui détermine si une notification de révision demandée est
-toujours en attente.
+Control Center interroge aussi vos notifications GitHub : une mention dans une demande de tirage ou une demande de revue vous parvient sous forme d’alerte.
 
 ## Surveiller les pannes de GitHub
 
-La barre de titre affiche une pastille d’état lorsqu’un fournisseur est dégradé,
-ce qui couvre GitHub, Claude, OpenAI et Kimi. **Elle est masquée tant que tout va
-bien** : c’est sa présence qui signale un problème, et non son absence.
-
-Cliquez sur la pastille pour ouvrir un volet volant présentant l’état de chaque
-fournisseur et un bouton d’actualisation. Les états s’actualisent d’eux-mêmes
-toutes les deux minutes.
+La barre de titre affiche une pastille d’état lorsque GitHub, Claude, OpenAI ou Kimi signalent un problème sur leurs pages d’état ; elle est masquée tant que tout fonctionne. Cliquez dessus pour voir l’état de chaque fournisseur.
 
 ## Savoir comment les agents agissent sur GitHub
 
-- Un agent qui travaille dans un arbre de travail GitHub reçoit un jeton pour ce
-  seul dépôt. Il ne peut que lire le code, les tickets et les demandes de tirage ;
-  les commentaires passent par Control Center, comme décrit plus haut. Un push passe par
-  Control Center, qui interroge la règle **Pousser vers un dépôt distant** puis
-  le transmet avec un jeton d’écriture que l’agent ne détient jamais. Voir
-  [Configurer les politiques de bac à sable](/fr-CA/manuel/guides/politiques-de-bac-a-sable/)
-- Le travail que vous lancez est commité à votre nom. Lorsque vous demandez quelque chose à un agent, ou que vous commitez dans l’IDE, vous êtes l’auteur et le committer, sous une adresse vérifiée par votre forge : votre adresse noreply GitHub depuis votre connexion GitHub, ou sur GitLab et Bitbucket l’e-mail que votre connexion là-bas signale. L’identité Git de votre espace de travail n’est utilisée que pour un commit que vous faites à la main dans un dépôt où aucune forge n’atteste une adresse à vous. Si vous n’êtes pas connecté à cette forge, les commits de l’agent sont ceux du robot, et les notes de l’exécution le disent
-- Le travail que personne n’a demandé est commité par le robot. Une exécution planifiée ou déclenchée par un webhook commite au nom de la GitHub App de l’espace de travail (`<app>[bot]`, avec son adresse noreply GitHub), ou sous `Control Center <hi@usectrl.dev>` lorsqu’il n’y a pas de GitHub App ou que le dépôt est sur GitLab ou Bitbucket
-- **Créditer Control Center comme co-auteur** (**Paramètres** → **Vous** → **Commits**) ajoute une ligne `Co-Authored-By:` pour l’autre partie : Control Center sur vos commits, et sur les commits du robot chaque personne qui a armé le déclencheur à l’origine de l’exécution. Cette option est activée tant que vous ne la désactivez pas. Un administrateur d’espace de travail peut trancher pour tout le monde avec **Crédit de co-auteur** dans **Paramètres** → **Espace de travail** → **Général** ; votre propre choix est alors enregistré mais ne s’applique pas dans cet espace de travail. L’attribution propre à Claude Code est toujours désactivée
-- Vos commits peuvent être signés. Sous **Commits vérifiés** dans **Paramètres** → **Vous** → **Commits**, choisissez **Créer la clé de signature** et ajoutez sa moitié publique à votre compte GitHub ou GitLab comme clé de signature ; à partir de là, les commits des exécutions que vous demandez, et les commits que vous faites dans l’IDE, apparaissent comme vérifiés. La moitié privée reste sur votre serveur : quiconque contrôle ce serveur peut donc signer des commits à votre nom tant que la clé figure sur votre compte, et sur GitHub, un commit déjà affiché comme vérifié le reste après que vous avez retiré la clé. Bitbucket n’a pas de clé réservée à la signature : n’ajoutez pas la clé là-bas, et les commits sur Bitbucket ne sont pas signés. Les commits du robot ne sont jamais signés
-- Les commits que vous faites dans le panneau **Contrôle de source** de l’IDE ignorent les crochets Git du dépôt, comme le fait `git commit --no-verify`, et le Git du serveur ignore les assistants d’identification, les éditeurs, les outils externes de différence et les signataires que le dépôt configure : il exécute Git sur sa propre machine, dans un arbre qu’un agent ou une demande de tirage peut modifier. Voir [Valider et envoyer depuis le contrôle de source](/fr-CA/manuel/guides/examiner-et-fusionner-pr/#commiter-et-pousser-depuis-contrôle-de-source)
-- Chaque commit poussé par un agent est vérifié au préalable, y compris les couches que `stack_publish` pousse pour une pile. Un push qui nomme quelqu’un d’autre, supprime ou emprunte un crédit, ajoute une ligne de validation, ou n’est pas signé comme vos paramètres l’exigent est refusé. Les commits que vous poussez vous-même depuis l’IDE vous appartiennent et ne sont pas vérifiés de cette façon
-- Un terminal que vous ouvrez sur un rig reçoit votre propre connexion,
-  restreinte à ce seul dépôt, de sorte que les poussées qui en partent sont les
-  vôtres
+- Un agent qui travaille dans un arbre de travail GitHub reçoit un jeton pour ce seul dépôt. Il ne peut que lire le code, les tickets et les demandes de tirage. Les push, les demandes de tirage et les commentaires passent par Control Center, qui demande la règle **Pousser vers un dépôt distant** avant chaque push. Voir [Configurer les politiques de bac à sable](/fr-CA/manuel/guides/politiques-de-bac-a-sable/)
+- Un agent ne peut commenter, ni modifier le titre ou la description, que sa propre demande de tirage ouverte. Les @-mentions de ses commentaires n’avertissent personne
 - Quand aucun jeton ne peut être émis (personne de responsable n’est connecté,
   l’app n’est pas installée chez le propriétaire, ou l’installation est
   suspendue), la commande qui l’a demandé explique pourquoi.
   Il n’y a aucun identifiant de repli
 
+## Configurer l’attribution et la signature des commits
+
+Le travail que vous lancez, depuis un chat, un pipeline que vous exécutez ou l’éditeur, est commité en votre nom, sous l’adresse courriel que GitHub a vérifiée pour votre connexion. Les exécutions planifiées et celles déclenchées par webhook sont commitées au nom du robot et ne sont jamais signées. Tant que vous ne vous êtes pas connecté à une forge dans un espace de travail, vos exécutions y sont commitées au nom du robot.
+
+1. Allez dans **Paramètres → Vous → Commits**
+2. Laissez **Créditer Control Center comme co-auteur** activé, ou désactivez-le. Un administrateur de l’espace de travail peut trancher pour tout le monde avec **Crédit de co-auteur** dans **Paramètres → Espace de travail → Général**
+3. Pour que GitHub affiche vos commits comme vérifiés, choisissez **Créer la clé de signature** sous **Commits vérifiés**, copiez la clé publique et ajoutez-la sur GitHub dans **Paramètres → Clés SSH et GPG → Nouvelle clé SSH**, avec **Type de clé** défini sur **Clé de signature**. Sur GitLab, ajoutez-la dans **Préférences → Clés SSH** avec **Type d’utilisation** défini sur **Signature active**. N’ajoutez pas la clé à Bitbucket, où une clé SSH sert aussi d’identifiant de connexion
+
+:::caution
+La clé privée reste sur le serveur ; quiconque contrôle le serveur peut donc signer des commits à votre nom tant que la clé figure sur votre compte de forge. **Supprimer la clé** arrête la signature immédiatement.
+:::
+
+Control Center refuse un push d’agent dont les commits désignent quelqu’un d’autre ou ne sont pas signés comme l’indiquent vos paramètres. Le nom et le courriel utilisés lorsqu’aucune forge ne vous atteste sont définis par espace de travail ; voir [Définir votre profil pour cet espace de travail](/fr-CA/manuel/guides/gerer-membres/#définir-votre-profil-pour-cet-espace-de-travail). Les commits faits dans le panneau **Contrôle de source** ignorent les hooks Git du dépôt ; voir [Commiter et pousser depuis le contrôle de source](/fr-CA/manuel/guides/examiner-et-fusionner-pr/#commiter-et-pousser-depuis-contrôle-de-source).
+
+## Ouvrir le profil d’une personne ou d’une équipe
+
+Cliquez sur l’avatar ou le nom d’un utilisateur GitHub dans l’application pour ouvrir son profil (`/users/<login>`). Il présente qui il est, ses organisations, un an de contributions et toutes ses pull requests dans les dépôts de cet espace de travail, ouvertes, fusionnées ou fermées, avec recherche. Une équipe demandée comme relectrice ouvre un profil d’équipe (`/teams/<org>/<team>`) avec ses membres et leurs pull requests. Survoler un nom affiche une courte carte. **Actualiser** recharge la page depuis GitHub. La palette de commandes liste les membres de votre organisation sous **Organization members**.
+
 ## Dépannage
-
-### La liste des PR est vide et indique que GitHub n’est pas connecté
-
-Vous n’êtes pas connecté à GitHub sur ce serveur. Cliquez sur **Se connecter à
-GitHub** sous **Paramètres → Vous → Profil → Hébergement de code**. Les dépôts sur d’autres hébergeurs ne sont
-pas touchés.
 
 ### La ligne GitHub indique que la connexion n’est pas configurée sur ce serveur
 
@@ -170,40 +133,15 @@ Le propriétaire du serveur a renouvelé la clé Connect du serveur, changé de
 serveur Connect, ou le répertoire de données a été restauré sur une autre
 machine. Les connexions par Connect sont liées au serveur qui les a établies.
 
-### L’ajout d’un dépôt est refusé
-
-L’enregistrement exige les trois conditions suivantes : le chemin se trouve à
-l’intérieur d’un arbre de travail git, il possède un dépôt distant `origin`, et
-ce dépôt distant pointe vers un hébergeur pris en charge (github.com, gitlab.com
-ou bitbucket.org). Le `origin` doit être le dépôt que vous liez, et un dossier situé hors du stockage propre à l’espace de travail ne peut être lié que par le propriétaire du serveur. Voir [Ajouter des dépôts à un espace de travail](/fr-CA/manuel/guides/ajouter-des-depots/).
-
-### J’ai une autorisation, mais le dépôt indique que mon compte ne peut pas le lire
-
-Votre compte GitHub ne peut pas lire ce dépôt, si bien que son code vous reste fermé même avec une autorisation d’espace de travail. Connectez-vous à GitHub sous **Hébergement de code**, ou demandez l’accès au dépôt sur GitHub.
-
-### « Impossible de confirmer votre accès à GitHub »
-
-GitHub n’a pas pu être joint pour vérifier votre accès ; Control Center a donc refusé plutôt que de deviner. Réessayez dans un instant.
-
 ### Les revues sur Connect apparaissent à mon nom, et non à celui du robot
 
 Sur l’application partagée Connect, le robot ne publie les revues que pour les installations que l’opérateur de Connect a inscrites. Partout ailleurs, la revue part avec la connexion propre à la personne responsable. Pour que le robot publie les revues, donnez à l’espace de travail sa propre GitHub App.
-
-### Tout cesse de fonctionner pendant un certain temps après un usage intensif
-
-C’est le coupe-circuit de limite de débit. GitHub signale sa limite principale par
-un `403` portant `x-ratelimit-remaining: 0` et un moment de réinitialisation ; dès
-qu’il en voit un, le client fait échouer localement les requêtes suivantes sans
-appel réseau jusqu’à l’écoulement de la fenêtre, de sorte qu’une tempête de
-nouvelles tentatives ne peut pas aggraver la limite. Les défaillances transitoires
-sont réessayées jusqu’à trois fois avec un repli exponentiel, en tenant compte de
-`retry-after`.
 
 ## Guides connexes
 
 - [Créer la GitHub App](/fr-CA/manuel/guides/github-app/)
 - [Connecter un hébergeur de code](/fr-CA/manuel/guides/connecter-hebergeur-de-code/)
-- [Gérer les clés API](/fr-CA/manuel/guides/cles-api/)
 - [Ajouter des dépôts à un espace de travail](/fr-CA/manuel/guides/ajouter-des-depots/)
 - [Examiner et fusionner une PR](/fr-CA/manuel/guides/examiner-et-fusionner-pr/)
 - [Parler à Control Center depuis une PR GitHub](/fr-CA/manuel/guides/conversations-pr-github/)
+- [Inviter et gérer les membres](/fr-CA/manuel/guides/gerer-membres/)

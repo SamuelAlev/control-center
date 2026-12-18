@@ -2,7 +2,7 @@
 title: Análises de utilização
 description: O que o Control Center regista quando as análises de utilização estão ativadas, quem decide e o que nunca é enviado.
 slug: pt-PT/manual/referencia/analises-de-utilizacao
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 O Control Center pode enviar **eventos de utilização pseudónimos** para uma instância do [Umami](https://umami.is). As análises de utilização estão **desativadas até que o operador do servidor as ative**. A definição pertence ao servidor e aplica-se a todos os clientes ligados a ele: a aplicação de ambiente de trabalho, a aplicação web, o telemóvel e o próprio servidor.
@@ -19,7 +19,7 @@ As análises de utilização são independentes de **Partilhar relatórios de fa
 | `DO_NOT_TRACK=1` | Ambiente do `cc_server` | Interrompe os envios do próprio servidor, seja qual for o valor do interruptor. Os clientes continuam a seguir o interruptor |
 | Servidor de demonstração | Automático | O servidor de demonstração público não envia nada por si próprio. Os visitantes não podem alterar o interruptor |
 
-Os clientes leem a definição a partir do servidor (`telemetry.config` e, depois, em tempo real através de `telemetry.watch`). Até chegar a resposta, os eventos aguardam num pequeno buffer em memória. Se a resposta for não, o buffer é descartado. Desligar o interruptor descarta tudo o que ainda estiver em fila e interrompe o envio de imediato, em todos os clientes.
+Até um cliente ter lido a definição a partir do servidor, os seus eventos aguardam num pequeno buffer em memória, descartado se a resposta for não. Desligar o interruptor descarta tudo o que ainda estiver em fila e interrompe o envio de imediato, em todos os clientes.
 
 ## O que nunca é enviado
 
@@ -91,7 +91,7 @@ Registados pela aplicação de ambiente de trabalho, pela aplicação web e pelo
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | O modo de concentração terminou, mais cedo ou quando o tempo se esgotou |
 | `dictation_started` | | Começou o ditado no compositor |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | O ditado terminou. Só é registado o comprimento da transcrição |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | A aplicação pediu ao servidor para executar um pipeline |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | A aplicação pediu ao servidor para executar um pipeline |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | Voltou a tentar-se uma execução falhada |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | Uma execução foi cancelada a partir da aplicação |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | Um passo em execução foi terminado à força |
@@ -128,7 +128,7 @@ Registados pelo `cc_server` para factos que nenhum cliente, por si só, vê exat
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | Terminou a execução de um agente |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | Um agente parou à espera de uma pessoa |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | A política de ações recusou uma ação de um agente |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Terminou a execução de um pipeline. `trigger` é `manual`, o tipo de evento que a iniciou ou apenas o tipo de um acionador com nome (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Terminou a execução de um pipeline. `trigger` é `manual`, o tipo de evento que a iniciou ou apenas o tipo de um acionador com nome (`webhook`) |
 | `pull_request_published` | `workspace_id`, `pr_id` | Foi publicado um pull request a partir de um espaço |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | Foi integrado um pull request aberto por um agente |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | Foi guardada a gravação de uma reunião |
@@ -153,11 +153,13 @@ Os eventos são enviados um de cada vez para `<host>/api/send` a partir de uma f
 
 ## Apontar uma build para outra instância
 
-O destino é fixado no momento da build:
+O destino é fixo no momento da compilação, com estas definições de compilação:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-O adaptador do fornecedor encontra-se em `packages/cc_analytics`. Para suportar outro serviço de análises, basta acrescentar aí um adaptador. O plano de rastreio e as regras de privacidade mantêm-se iguais.
+## Ver também
+
+- [CLI do cc_server](/pt-PT/manual/referencia/cc-server-cli/#outras-variáveis-de-ambiente): `DO_NOT_TRACK` e `CC_ANALYTICS_DEBUG`

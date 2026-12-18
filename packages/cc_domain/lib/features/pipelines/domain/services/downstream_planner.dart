@@ -216,3 +216,44 @@ DownstreamPlan planDownstream({
     terminalReached: terminalReached,
   );
 }
+
+/// Why the planner skipped [stepId]: the step it follows was skipped, or a
+/// router took another branch. Null when neither can be named.
+///
+/// The text a skipped step's row carries, shared by the engine and by the
+/// code-index projection so both explain a skipped node the same way.
+String? downstreamBypassReason({
+  required PipelineDefinition definition,
+  required String stepId,
+  required Set<String> skipped,
+  required Map<String, String> chosenRoutes,
+}) {
+  String name(String id) {
+    final label = definition.step(id)?.config.label?.trim();
+    return label == null || label.isEmpty ? id : label;
+  }
+
+  final step = definition.step(stepId);
+  if (step == null) {
+    return null;
+  }
+  for (final trigger in step.triggers) {
+    for (final source in trigger.sourceStepIds) {
+      if (skipped.contains(source)) {
+        return 'Skipped because "${name(source)}", which it follows, was '
+            'skipped.';
+      }
+    }
+  }
+  for (final trigger in step.triggers) {
+    final source = trigger.sourceStepIds.firstOrNull;
+    final chosen = source == null ? null : chosenRoutes[source];
+    if (trigger.routeKey != null &&
+        chosen != null &&
+        chosen != trigger.routeKey) {
+      return '"${name(source!)}" took the "$chosen" branch, not '
+          '"${trigger.routeKey}".';
+    }
+  }
+  return null;
+}

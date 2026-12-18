@@ -1,0 +1,613 @@
+---
+title: Omgevingsdefinitie
+description: Elk veld van een omgevingsdefinitie, de componenttypen, taaktriggers, placeholders en variabelen, agentcommando's, het statuscontract voor tools, exitcodes en limieten.
+slug: nl-NL/handleiding/referentie/omgevingen
+sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+---
+
+De JSON die een beheerder schrijft onder **Instellingen → Werkruimte → Omgevingen**, in het tabblad **JSON** of in een gekoppeld repobestand. Volg [Omgevingen instellen](/nl-NL/handleiding/gidsen/omgevingen/) om er een te schrijven en te starten.
+
+Bij opslaan wordt een definitie strikt gecontroleerd. Een onbekend veld, een waarde van het verkeerde type of een verkeerd gespelde keuze wordt geweigerd, met het pad en de dichtstbijzijnde geldige naam, zoals `repos.app.requird: Unknown field. Did you mean "required"?`. Een `$schema` op het hoogste niveau is toegestaan.
+
+## Velden op het hoogste niveau
+
+| Veld | Type | Standaard | Betekenis |
+| --- | --- | --- | --- |
+| `contract` | number | verplicht | Altijd `1` |
+| `name` | string | verplicht | Weergavenaam |
+| `repos` | object | verplicht | [Rollen](#rollen), ten minste één |
+| `components` | lijst | verplicht | [Componenten](#componenten), in startvolgorde |
+| `naming` | object | | [Naamgeving](#naamgeving) |
+| `routing` | object | `{"mode": "router"}` | [Routering](#routing) |
+| `options` | lijst | | [Startopties](#startopties) |
+| `env` | object | | Variabelen voor taken, processen, apps en space-terminals. Zie [Variabelen](#variabelen) voor de namen die je niet kunt instellen |
+| `seedFiles` | lijst | | Relatieve paden die vanuit je geregistreerde checkout naar elke nieuwe worktree worden gekopieerd, meestal bestanden die door gitignore worden uitgesloten, zoals `.env`. Worden nooit gekopieerd voor een fork |
+| `checks` | lijst | | [Hostcontroles](#hostcontroles) |
+| `placement` | `host` of `rig` | `host` | Waar de stack draait. Zie [Rigplaatsing](#rig-plaatsing) |
+| `policy` | object | | [Beleid](#beleid) |
+
+## Rollen
+
+`repos` koppelt een rolnaam (kleine letters, cijfers en `_`, beginnend met een letter) aan een repo van de werkruimte.
+
+| Veld | Type | Standaard | Betekenis |
+| --- | --- | --- | --- |
+| `repoId` | string | verplicht | De repo van de werkruimte. Een gekoppeld repobestand laat dit weg; de werkruimte koppelt elke rol onder **Werkruimte-overschrijvingen** |
+| `anchor` | bool | `false` | Een space met deze rol kan de omgeving starten. Een definitie met iets om te starten heeft ten minste één anker nodig. Als twee definities bij een space passen, kiest de persoon die er een start |
+| `required` | bool | `false` | De stack kan niet draaien zonder deze repo |
+| `whenMissing` | `addToSpace`, `useSource` of `skip` | `addToSpace` voor een verplichte rol, anders `skip` | Wat er gebeurt wanneer de space de rol mist. `addToSpace` voegt de repo toe op de standaardbranch. `useSource` geeft je geregistreerde checkout door (behandel die als alleen-lezen; wordt geweigerd bij rigplaatsing of `forkPrs: "rig"`). `skip` laat de rol leeg |
+
+Een opdracht draait in de eerste rol die in `repos` is gedeclareerd, tenzij `cwd` een andere rol noemt. Wanneer die eerste rol in een space kan ontbreken (hij is niet `required` en ook niet het enige anker), moet elke component zijn rol noemen. Een component waarvan de rol optioneel is en die in de space ontbreekt, wordt weggelaten: hij start niet en heeft geen `{port.*}` of `{url.*}`, waardoor een andere component die die leest, de start laat mislukken.
+
+## Naamgeving
+
+| Veld | Type | Standaard | Betekenis |
+| --- | --- | --- | --- |
+| `template` | string | `{branch}` | De naam van de omgeving. In een PR-space is de naam `pr-<n>` |
+| `project` | string | de naam van de definitie | Projectlabel in router-URL's. Kleine letters, cijfers en koppeltekens |
+| `maxLength` | number | `31` | Langste naam, 1 tot 63. Langere namen worden ingekort met een hash |
+| `pool` | object | | Een vaste set namen, voor URL's die je vooraf registreert, zoals OAuth-redirects: `{"names": "cc{n}", "size": 8}`. `names` moet `{n}` bevatten, `size` is ten minste 1 |
+
+## Routing
+
+| Veld | Type | Standaard | Betekenis |
+| --- | --- | --- | --- |
+| `mode` | `router` of `tool` | `router` | `router`: de router van Control Center bedient `*.localhost`-URL's. `tool`: de eigen proxy van de tool bedient zijn hostnamen, gelezen uit zijn status |
+| `domain` | string | | Verplicht bij `tool`. Moet eindigen op `.test`, `.localhost` of `.internal`. Een gemelde URL daarbuiten wordt weggelaten |
+| `upstream` | string | | Alleen `tool`. Loopback `host:port` van de proxy van de tool |
+| `tls` | bool | `false` | Alleen `tool`. Of `upstream` TLS spreekt |
+| `caFile` | string | | Alleen `tool`. CA-bestand dat `upstream` verifieert, onder de thuismap |
+
+Control Center leidt de hostnamen van een tool nooit af en bewerkt nooit `/etc/hosts`.
+
+## Startopties
+
+Elke optie wordt een veld op **Starten**.
+
+| Veld | Type | Standaard | Betekenis |
+| --- | --- | --- | --- |
+| `key` | string | verplicht | Kleine letters, cijfers en `_`, tot 32 tekens |
+| `type` | `bool`, `enum`, `multi` of `string` | `string` | `enum` kiest één van `values`, `multi` meerdere |
+| `label` | string | de sleutel | Wat het formulier toont |
+| `values` | lijst | | Verplicht voor `enum` en `multi`, anders geweigerd |
+| `default` | any | | De standaardwaarde |
+| `agentDefault` | any | | De standaardwaarde voor een start door een agent |
+| `visibleWhen` | voorwaarde | | Toont de optie alleen zolang een voorwaarde op een optie die hierboven is gedeclareerd, geldt, zoals `opt.mode == desktop`. Een verborgen optie krijgt zijn standaardwaarde, wat er ook is verzonden of opgeslagen |
+
+Een `multi`-waarde wordt gelezen als een lijst met komma's.
+
+## Hostcontroles
+
+Rijen die aangeven of de host klaar is, getoond bij de definitie en vóór **Starten**. Elk heeft precies één van `command` en `file`. Een opdracht draait op de host in de checkout van de eerste rol, voor maximaal 30 seconden, en kan `{home}`, `{repo.<role>}` en `{source.<role>}` lezen (beide zijn de checkout). Een controle die een opdracht uitvoert, maakt dat de definitie [op de host draait](#wie-een-definitie-kan-opslaan).
+
+| Veld                       | Type                     | Betekenis                                                             |
+| --- | --- | --- |
+| `id` | string | Verplicht, uniek |
+| `label` | string | Wat er wordt getoond, standaard de id |
+| `command` | opdracht | Slaagt bij afsluiting met 0, of wanneer `expectOutput` overeenkomt |
+| `expectOutput` | string | Een reguliere expressie over stdout. Alleen met `command` |
+| `file` | string | Slaagt wanneer dit bestand bestaat |
+| `hint` | string | Wat je moet doen wanneer de controle mislukt |
+| `fix` | string | Een opdracht die gekopieerd kan worden |
+
+## Beleid
+
+| Veld | Type | Standaard | Betekenis |
+| --- | --- | --- | --- |
+| `autoCreate` | `off`, `prSpaces` of `allSpaces` | `off` | Wanneer omgevingen zelf starten |
+| `followPrHead` | bool | `true` | Synchroniseert en vernieuwt een PR-omgeving wanneer de PR-head verschuift |
+| `idleStopMinutes` | number | `240` | Stopt na deze tijd inactiviteit. `0` schakelt het stoppen bij inactiviteit uit |
+| `maxRunning` | number | `6` | Draaiende omgevingen van deze definitie. Bij de limiet biedt **Starten** aan de minst recent gebruikte te stoppen. `0` betekent geen limiet |
+| `forkPrs` | `rig`, `approval` of `deny` | zie [Pull requests van forks](#pull-requests-vanuit-forks) | Hoe de space van een fork-PR draait |
+| `rigTtlHours` | number | `24` | Levensduur van de VM bij rigplaatsing, 1 tot 720 |
+
+## Componenten
+
+Een geordende lijst. Elke component wacht tot de vorige klaar is, tenzij `after` andere componenten noemt, en stoppen gebeurt in omgekeerde volgorde.
+
+| Soort | Wie het uitvoert | Waarvoor |
+| --- | --- | --- |
+| `compose` | de compose-driver van Control Center | Elk compose-bestand. Één per omgeving |
+| `cli` | Jouw tool. Control Center roept gekoppelde werkwoorden aan en leest JSON | Een tool die zelf zijn levenscyclus, domeinen en data beheert |
+| `process` | Control Center, in een bewaakte terminalsessie | Dev-servers en workers |
+| `task` | Control Center, één keer per trigger | Installaties, migraties, tests |
+| `app` | Control Center, als iemand op **Openen** klikt | Een desktop-app |
+
+### Velden die elk type heeft
+
+| Veld                       | Type                     | Betekenis                                                             |
+| --- | --- | --- |
+| `kind` | string | Verplicht |
+| `id` | string | Verplicht, uniek. Kleine letters, cijfers, `_` en `-`, beginnend met een letter, tot 48 tekens |
+| `label` | string | Wat er wordt getoond |
+| `enabledWhen` | voorwaarde | Laat de component weg tenzij de voorwaarde geldt |
+| `after` | lijst | Componenten om op te wachten in plaats van de vorige: eerdere componenten die met de stack starten. Niet bij `app` |
+| `cwd` | object | `{"role": "e2e", "path": "packages/ui"}`. Beide optioneel. `path` blijft binnen de worktree |
+| `env` | object | Variabelen voor deze component. Ze overschrijven de `env` van de definitie |
+
+`process`, `task` en `app` nemen ook `port` (één poortnaam, zoals `"web"`) of `ports` (een lijst). Control Center kiest de nummers. `compose` en `cli` weigeren beide: compose-poorten komen uit het compose-bestand, en een tool meldt zijn eigen poorten.
+
+### `compose`
+
+| Veld | Type | Standaard | Betekenis |
+| --- | --- | --- | --- |
+| `file` | string | gevonden | Het compose-bestand, relatief ten opzichte van de repo |
+| `services` | lijst | elke service | Services die draaien |
+| `build` | bool | `true` | Bouwt images bij starten en bij vernieuwen |
+| `healthchecks` | object | | Servicenaam naar argv, zoals `{"postgres": ["pg_isready", "-U", "postgres"]}`. Laat een service zonder eigen healthcheck de volgende component blokkeren. Zonder healthcheck telt een draaiende container als klaar |
+| `http` | lijst | gedetecteerd | Services waarvan de poorten HTTP zijn |
+| `timeout` | number | `300` | Seconden om te wachten tot klaar |
+
+Elke start en elk vernieuwen draait `up` met `--remove-orphans`, zodat een service die uit het bestand is verwijderd stopt en zijn poort vrijgeeft. Compose-poorten binden alleen `127.0.0.1`.
+
+### `cli`
+
+| Veld | Type | Standaard | Betekenis |
+| --- | --- | --- | --- |
+| `verbs` | object | verplicht | Werkwoord naar opdracht. `create`, `status` en `destroy` zijn verplicht. Ook `start`, `stop`, `reset`, `list`, `logs`, `exec` |
+| `statusMap` | object | | Hoe de eigen `status`-JSON van de tool wordt gelezen. Zonder dit moet `status` het [native contract](#statuscontract) afdrukken |
+| `keepsDataOnStop` | bool | `true` | `false` schakelt het stoppen bij inactiviteit uit en voegt een waarschuwing over gegevensverlies toe aan **Stoppen** |
+| `readyTimeout` | number | `600` | Seconden waarin `status` wordt gecontroleerd op klaar |
+| `timeouts` | object | | Seconden per werkwoord, zoals `{"create": 900}` |
+| `interactive` | lijst | | Werkwoorden, uit `create`, `start` en `reset`, die op een terminal om invoer mogen vragen. Zie [Exitcodes](#exitcodes) |
+| `agentPassthrough` | object | | Toolopdrachten die agents mogen uitvoeren. Zie [Doorgifte aan agents](#doorgeven-aan-agents) |
+
+Gedrag van de werkwoorden:
+
+- Control Center kiest `create` of `start` op basis van de status die het leest: `missing` leidt naar `create`, `stopped` en `failed` naar `start`.
+- Een `destroy` die mislukt, verwijdert de omgeving toch wanneer `status` daarna `missing` meldt.
+- Bij `list` wordt een omgeving die de tool kwijt is, als weg gemarkeerd wanneer de naam ontbreekt in `list` en `status` daarna `missing` meldt. Uitvoer die niet als lijst te lezen is, verandert niets.
+- `logs` ontvangt `{service}`, `{tail}` en `{follow}`. `exec` ontvangt `{service}` en `{command}`. `{service}` moet één woord zijn dat niet met `-` begint, en één van de services die de tool de laatste keer heeft gemeld, wanneer er services zijn gemeld.
+
+`statusMap` leest de JSON van de tool met JSON-pointers, waarbij `*` elk item matcht:
+
+| Veld | Betekenis |
+| --- | --- |
+| `state` | Verplicht. Geordende regels, de eerste overeenkomst wint: `{"when": <condition>, "state": "ready", "message": "…"}`. Een regel zonder `when` past altijd |
+| `detail` | Tekst met `{/pointer}`-vervangingen |
+| `warnings` | `{"when": <condition>, "message": "…"}` |
+| `endpoints` | `{"role", "label", "url" or "hostPort" (pointers), "primary"}` |
+| `services` | Pointer naar de servicenamen |
+| `list` | Pointer naar de namen in de `list`-uitvoer |
+| `missingErrorCodes` | Foutcodes die betekenen dat de omgeving niet bestaat |
+
+Een voorwaarde is `{"path": "/p", "equals": value}`, of `{"any": "/p", "where": {…}}` of `{"none": "/p", "where": {…}}`.
+
+### `process`
+
+| Veld | Type | Standaard | Betekenis |
+| --- | --- | --- | --- |
+| `command` of `script` | opdracht | verplicht | Wat er wordt uitgevoerd |
+| `endpoint` | object | | `{"role": "web", "label": "…", "primary": true}`. Heeft een gedeclareerde poort nodig. Geeft het proces een URL en maakt `{url.<role>}` beschikbaar. Eén primair per omgeving |
+| `ready` | object | | `http` (een volledige URL), `tcp` (`host:port`) of `logMatch` (een reguliere expressie), plus `expectBelow` (HTTP-status waaronder het proces als actief telt, 200 tot 600, standaard 500) en `timeout` (seconden, standaard 120). Zonder dit telt gestart als klaar |
+| `restart` | `on-failure`, `always` of `never` | `on-failure` | `on-failure` herstart met oplopende wachttijd en geeft op na herhaalde fouten |
+| `restartOn` | lijst | | Globs. Een synchronisatie die een overeenkomend pad wijzigt, herstart het proces |
+
+Een proces met een poort krijgt ook `PORT` en `HOST=127.0.0.1`. Elk proces is een terminaltabblad; het tabblad sluiten stopt het proces niet.
+
+### `task`
+
+| Veld | Type | Standaard | Betekenis |
+| --- | --- | --- | --- |
+| `command` of `script` | opdracht | verplicht | Wat er wordt uitgevoerd |
+| `when` | lijst | verplicht | [Triggers](#taaktriggers) |
+| `onChange` | lijst | | Globs voor de trigger `change` |
+| `timeout` | number | `300`, of `120` bij `archive` | Seconden |
+
+### `app`
+
+| Veld | Type | Standaard | Betekenis |
+| --- | --- | --- | --- |
+| `command` of `script` | opdracht | verplicht | De binary die wordt gestart. Start hem direct: `open -a` verlaat de procesboom en de app wordt als mislukt getoond |
+| `prepare` | string | | Een taak die vóór elke start wordt uitgevoerd, zoals een build |
+| `isolate` | `home` | | Een privé-thuismap via `HOME`, `XDG_*` en `CFFIXED_USER_HOME`, zodat kopieën uit twee spaces naast elkaar kunnen draaien. Geldt alleen voor het gestarte proces. `NSUserDefaults` wordt niet geïsoleerd |
+| `input` | `background` of `foreground` | `background` | Hoe invoer van agents binnenkomt: naar het proces gestuurd, of door het venster te activeren en de cursor over te nemen |
+
+Een app start alleen bij **Openen** (of `environment_launch_app`). `enabledWhen` geldt voor de app en zijn `prepare`-taak. Hij telt als actief zolang een proces in zijn procesgroep draait. Als alles binnen ongeveer 5 seconden na een start afsluit, wordt hij als mislukt getoond met zijn laatste logregels. Daarna wordt een schone afsluiting als gesloten getoond en toont een crash de laatste logregels; geen van beide herstart hem. Een herstart van de server sluit hem, en stoppen bij inactiviteit laat hem met rust.
+
+Apps werken op macOS en Linux, niet op Windows. Op macOS heeft de server **Schermopname** en **Toegankelijkheid** nodig, en de host heeft een grafische sessie nodig.
+
+## Taaktriggers
+
+| Trigger | Draait |
+| --- | --- |
+| `provision` | Wanneer de worktree van de rol wordt gemaakt, in elke space, met of zonder omgeving |
+| `create` | Eén keer per omgeving, en opnieuw na een reset |
+| `start` | Bij elke start |
+| `change` | Na een synchronisatie, als een gewijzigd pad overeenkomt met `onChange` |
+| `manual` | Op verzoek: **Uitvoeren**, `cc-env run <id>` of `environment_run_task` |
+| `archive` | Vlak voordat de worktree van de rol wordt verwijderd |
+
+`provision` en `archive` volgen de worktree, niet de omgeving:
+
+| | `provision` | `archive` |
+| --- | --- | --- |
+| Bij een fout | De voorbereiding mislukt en de worktree wordt vernietigd | Vastgelegd, blokkeert verwijderen nooit |
+| Standaardtime-out | 5 minuten | 2 minuten |
+| Ziet | `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_REPO_NAME` | Hetzelfde |
+
+- Ze kunnen geen `{name}`, `{port.*}`, `{url.*}`, `{opt.*}` of `enabledWhen` gebruiken, en krijgen de `env` van de definitie niet.
+- Slechts één definitie mag `provision`- en `archive`-taken voor een repo hebben.
+- Een taak draait voor de worktree van de rol van zijn `cwd`.
+- Een **Test uitvoeren** zet `CC_SCRIPT_TEST=1`. Een nieuwe poging start vanaf een schone worktree.
+- Ze laten de definitie [op de host draaien](#wie-een-definitie-kan-opslaan), ongeacht de plaatsing.
+
+Een taak die in een start niets te doen heeft, toont **Inactief** en wordt niet tussen de stappen van die start vermeld.
+
+## Opdrachten
+
+| Vorm | Draait |
+| --- | --- |
+| `["pnpm", "dev", "--port", "{port.web}"]` | argv, zonder shell |
+| `{ "if": "<condition>", "args": [...] }` binnen een argv-lijst | Alleen die argumenten wanneer de voorwaarde geldt |
+| `"pnpm install && pnpm dev"` of `{ "shell": "…" }` | `bash -lc` |
+| `"script": ["line 1", "line 2"]` (in plaats van `command`) | `bash -lc`, de ene regel na de andere |
+
+Placeholders worden alleen in argv ingevuld. Een placeholder in shelltekst of in inline scripttekst (`sh -c`, `python -c`, `node -e` en dergelijke) wordt geweigerd: lees in plaats daarvan de variabele `CC_ENV_*`. Een onbekende placeholder in een component die meedoet, stopt de start voordat er iets draait.
+
+Een voorwaarde is `opt.seed`, `!opt.seed`, `repo.web`, `opt.mode == desktop` of `opt.mode != desktop`. Een ontbrekende waarde is onwaar. In `cli`-werkwoorden is `interactive` waar terwijl het werkwoord op een terminal draait, en zijn `service` en `follow` de waarden die `logs` ontvangt.
+
+## Placeholders
+
+| Placeholder | Waarde |
+| --- | --- |
+| `{name}` | De naam van de omgeving |
+| `{id}` | Het id van de omgeving |
+| `{branch}` | De branch |
+| `{stateDir}` | De statusmap van de omgeving |
+| `{home}` | De thuismap van de serveruser |
+| `{repo.<role>}` | De worktree van de rol, of je checkout bij `useSource` |
+| `{source.<role>}` | De geregistreerde checkout van de rol |
+| `{port.<key>}` | Een gedeclareerde poort |
+| `{port.<service>.<port>}` | De hostpoort van een compose-service, zoals `{port.postgres.5432}` |
+| `{url.<role>}` | De URL van een procesendpoint |
+| `{opt.<key>}` | Een startoptie |
+
+## Variabelen
+
+Elke opdracht en space-terminal krijgt:
+
+| Variabele | Waarde |
+| --- | --- |
+| `CC_ENV_NAME`, `CC_ENV_ID`, `CC_ENV_BRANCH`, `CC_ENV_STATE_DIR`, `CC_ENV_HOME` | Zoals de placeholders |
+| `CC_ENV_URL` | De URL van het primaire endpoint |
+| `CC_ENV_PORT_<KEY>` | Elke poort, zoals `CC_ENV_PORT_WEB` of `CC_ENV_PORT_POSTGRES_5432` |
+| `CC_ENV_URL_<ROLE>` | Elke endpoint-URL |
+| `CC_ENV_OPT_<KEY>` | Elke optie |
+| `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>` | De worktree en checkout van elke rol |
+| `CC_WORKSPACE_PATH`, `CC_ROOT_PATH` | De eigen worktree en checkout van de opdracht |
+| `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_SPACE_REPOS` | De space. `CC_SPACE_REPOS` is JSON |
+| `CC_PR_NUMBER`, `CC_PR_REPO`, `CC_PR_HEAD_SHA`, `CC_PR_IS_FORK` | In PR-spaces |
+| `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE` | Bij een compose-component, zodat `docker compose exec` in een taak het juiste project bereikt |
+| `CC_ENV_INTERACTIVE=1` | Terwijl een werkwoord op een terminal draait |
+| `CC_ENV_TEST=1`, `CC_SCRIPT_TEST=1` | Tijdens **Test uitvoeren** |
+
+Sleutels worden in hoofdletters geschreven, en alles wat geen letter of cijfer is, wordt `_`. In `env` kun je geen `PATH`, `HOME`, een `CC_*`-naam of een variabele instellen die bepaalt welke code een proces laadt (`LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` en dergelijke). `NODE_OPTIONS` is toegestaan wanneer het alleen `--max-old-space-size` of `--max-semi-space-size` instelt.
+
+## Poorten en URL's
+
+- Hostpoorten komen uit 42000 tot 49999, in blokken van 32 per space, en blijven gelijk gedurende de levensduur van de omgeving.
+- HTTP-endpoints krijgen een URL op de router van de server, die op één loopbackpoort luistert: `http://<endpoint>--<name>--<project>.localhost:<router port>`, zoals `http://web--fix-login--shop.localhost:7355`. In de Browser (VM) bereikt `https://web--fix-login--shop.localhost/` dezelfde route.
+- Het hele label blijft binnen 63 tekens; lange namen worden ingekort met een hash.
+- Twee eindpunten delen geen bovenliggend domein, dus één cookie kan niet over beide heen lopen.
+- Sandbox-agents bereiken hun poorten rechtstreeks en de hostnamen van hun omgeving via de proxy van de run.
+
+## Rig-plaatsing
+
+`"placement": "rig"` voert `compose`- en `task`-componenten uit in een eigen microVM. Een definitie met `process`-, `cli`- of `app`-componenten wordt geweigerd. Het compose-bestand draait ongewijzigd, zonder de Docker-socket van de host en zonder operatorreferenties. De worktree wordt live gekoppeld.
+
+| Limiet | Waarde |
+| --- | --- |
+| Architectuur | arm64-gasten op Apple Silicon; alleen-amd64-images draaien niet |
+| Registries | Netwerktoegang is beperkt tot de registries die de images van de stack nodig hebben. Een image buiten de bekende openbare registries wordt geweigerd voordat de VM opstart; een privérepository op een openbaar registry faalt bij het ophalen |
+| Basisimages | Een Dockerfile die zijn basisimage via een variabele aanduidt, kan niet worden gepland |
+| Schijf | 16 GiB voor elke image en elk volume, niet aanpasbaar |
+| Geheugen, vCPU's | 4096 MB, 4 |
+| Levensduur | `policy.rigTtlHours`, standaard 24 uur |
+| Eerste start | Haalt elke image op; een gestopte rig behoudt zijn schijf |
+
+## Pull requests vanuit forks
+
+| `policy.forkPrs` | Effect | Standaard voor |
+| --- | --- | --- |
+| `rig` | Het compose-bestand draait zonder vraag in een VM | Definities met alleen `compose`- en `task`-componenten |
+| `approval` | Elke start heeft een werkruimtebeheerder nodig. Een goedkeuring geldt voor één head-commit; een verplaatste fork-head stopt de omgeving | Elke andere definitie |
+| `deny` | Geweigerd | Geen |
+
+- `seedFiles` worden nooit voor een fork gekopieerd. Een compose-bestand dat er een koppelt, meldt het ontbrekende bestand bij naam.
+- `provision`- en `archive`-taken worden overgeslagen, tenzij het beleid `rig` is: dan draaien ze in de VM.
+- Bij host-plaatsing wordt het compose-bestand van een fork geweigerd wanneer het verder reikt dan zijn containers: `privileged`, host- of `container:`-namespaces, een bind van de Docker-socket, `devices`, `volumes_from`, binds, build-contexts of `env_file`s buiten de worktrees van de ruimte, `build.ssh`, secrets en configs uit een bestand, externe volumes en netwerken, extra capabilities, `security_opt` anders dan `no-new-privileges`, externe `include` en elke sleutel die niet op de allowlist staat. In andere ruimtes geven deze alleen een waarschuwing.
+
+## Wie een definitie kan opslaan
+
+Een definitie **draait op de host** wanneer ze host-plaatsing heeft, een controle die een opdracht uitvoert, of een `provision`- of `archive`-taak.
+
+| Actie | Wie |
+| --- | --- |
+| Een definitie opslaan of goedkeuren die op de host draait, inclusief een nieuwe versie van een gekoppeld bestand | De [servereigenaar](/nl-NL/handleiding/concepten/autorisatie/#de-serverbeheerder) |
+| Een definitie opslaan of goedkeuren die volledig in een rig draait | Een werkruimtebeheerder |
+| Een omgeving starten, stoppen, herstarten, resetten of verwijderen, of de procesterminals ervan openen | Leden met schrijftoegang tot elke repository die de ruimte blootstelt |
+| Een omgeving volgen | Leden met leestoegang tot de ruimte |
+
+Een definitie die op de host draait, loopt alleen nadat de huidige servereigenaar haar heeft opgeslagen of goedgekeurd. Een definitie die een vorige eigenaar heeft opgeslagen, wacht op goedkeuring.
+
+Een gekoppeld repobestand wordt alleen van de standaardbranch gelezen. Een nieuwere versie toont **Update beschikbaar** en verandert niets totdat ze is goedgekeurd.
+
+## Agents
+
+Een run in een ruimte met een in aanmerking komende definitie krijgt `cc-env` op zijn `PATH`. De ruimte komt uit de run.
+
+| Opdracht | Tool | Doet |
+| --- | --- | --- |
+| `cc-env status` | `environment_status` | Status, eindpunten en componenten |
+| `cc-env up` | `environment_up` | Starten |
+| `cc-env down` | `environment_down` | Stoppen |
+| `cc-env reset` | `environment_reset` | Gegevens resetten |
+| `cc-env destroy` | `environment_destroy` | Verwijderen |
+| `cc-env restart <process>` | `environment_restart` | Een proces of service herstarten |
+| `cc-env logs <name>` | `environment_logs` | Logs lezen |
+| `cc-env exec <service> -- <cmd>` | `environment_exec` | Een opdracht in een service uitvoeren |
+| `cc-env run <task> -- <args>` | `environment_run_task` | Een taak uitvoeren |
+| | `environment_launch_app` | Een app starten |
+| | `environment_stop_app` | Een app stoppen |
+
+Elke opdracht behalve `status` en `logs` declareert **Opdrachten uitvoeren op de host** (`hostExecution`), wat standaard eerst vraagt en in alleen-lezenmodi wordt geweigerd. Starten, stoppen, resetten, verwijderen en herstarten declareren ook **Een omhulling (rig) aansturen** (`enclosureControl`). `cc-env` en de `docker`-shim zijn niet beschikbaar op Windows.
+
+### De `docker`-shim
+
+Bij een compose-component bereikt `docker compose` alleen het eigen compose-project van deze omgeving op de host, met deze subcommando's en opties. Alles anders eindigt met exitcode 5 en «niet beschikbaar in Control Center-agentruns».
+
+| Subcommando | Opties |
+| --- | --- |
+| `ps` | `-a`, `--all`, `-q`, `--quiet`, `--services`, `--no-trunc`, `--format`, `--status` |
+| `logs` | `-n`, `--tail`, `-t`, `--timestamps`, `--no-color`, `--no-log-prefix`, `--since`, `--until` |
+| `exec` | `-T`, `--no-tty`, `--no-TTY` (altijd zonder TTY) |
+| `port` | `--protocol`, `--index` |
+| `restart` | `-t`, `--timeout`, `--no-deps` |
+| `top` | geen |
+
+Geen enkele vlag mag vóór het subcommando komen, en elke optie wordt apart en voluit geschreven.
+
+### Doorgeven aan agents
+
+Een `agentPassthrough`-blok op een `cli`-component laat agents de tool rechtstreeks draaien. Elke opdracht draait op de host en draagt **Opdrachten uitvoeren op de host**.
+
+```jsonc
+"agentPassthrough": {
+  "binary": "acme",
+  "allow": [
+    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
+    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
+    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
+      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] }
+  ]
+}
+```
+
+| Veld | Betekenis |
+| --- | --- |
+| `binary` | Een kale opdrachtnaam |
+| `allow[].argv` | De voorste argumenten om op te matchen. `a\|b` matcht een van beide |
+| `allow[].maps` | De bewerking waarvan het beleid geldt (`status`, `up`, `logs` …) |
+| `allow[].positionalName` | Index van het argument dat wordt gedwongen naar de omgevingsnaam van deze ruimte |
+| `allow[].nameFilter` | Filtert JSON-uitvoer tot deze omgeving |
+| `allow[].pathFlags` | Vlaggen waarvan de waarden binnen de worktrees van de run moeten resolven |
+| `allow[].denyFlags` | Geweigerde vlaggen |
+
+Een opdracht die geen enkele regel matcht, eindigt met exitcode 5.
+
+## Statuscontract
+
+Een `cli`-component zonder `statusMap` verwacht `cc-env/1`. `status` schrijft één JSON-object naar stdout:
+
+```json
+{
+  "state": "ready",
+  "detail": "migrations applied, HTTP 200",
+  "endpoints": [
+    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
+    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
+  ],
+  "services": ["server", "postgres"],
+  "needsRecreate": false,
+  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
+}
+```
+
+- `state` is `ready`, `starting`, `stopped`, `failed`, `missing` of `degraded`. Meld `missing` met exitcode 0: een mislukte `status` telt als `failed`.
+- Alleen `state` is nodig. Onbekende velden worden genegeerd. Uitvoer die niet kan worden geparseerd, verschijnt als degraded, met de ruwe tekst als detail.
+- Een URL moet loopback, `*.localhost` of onder `routing.domain` zijn, anders wordt hij genegeerd.
+- `needsRecreate: true` toont **Opnieuw maken**, wat data weggooit. Control Center handelt hier nooit zelf op.
+- `list` schrijft een JSON-array van namen, of van objecten met een `name`.
+
+### Exitcodes
+
+Deze gelden voor elk werkwoord en elke taak.
+
+| Code | Betekenis |
+| --- | --- |
+| 0 | OK |
+| 3 | Er is een antwoord nodig op een terminal, zoals een `sudo`-wachtwoord. Een werkwoord in `interactive` wordt opnieuw uitgevoerd op een tabblad **Omgeving instellen**-terminal voor de persoon die op **Starten** drukte, met `CC_ENV_INTERACTIVE=1`, en de start gaat door wanneer het afsluit met 0 (de terminal geeft na 20 minuten op). Anders opent **Uitvoeren in terminal** een ruimteterminal met het `command` van de tool getypt maar niet uitgevoerd. Control Center voert nooit `sudo` uit en beantwoordt nooit een prompt |
+| 4 | Aanmelding vereist. De `command` van de tool geeft aan hoe |
+| 5 | Iets waarvan het afhankelijk is, is niet beschikbaar, zoals een containerruntime die niet draait |
+| Anders | Fout |
+
+Codes 3, 4 en 5 zijn geen fouten: de omgeving toont **Actie nodig**, en de volgende start pakt op waar die is gestopt. Een start door een agent of een automatische start opent nooit een terminal.
+
+### Voortgangsregels
+
+Voortgang gaat naar stderr als JSON per regel:
+
+```json
+{"type":"step","id":"images","label":"Pull images","state":"running"}
+{"type":"log","stream":"stdout","line":"postgres Pulled"}
+{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
+{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
+{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
+```
+
+| Type | Effect |
+| --- | --- |
+| `step` | Getoond onder de rij van het component. `state` is `pending`, `running` (de standaard), `done` of `failed`. Een stap met dezelfde `id` (een string of een getal, of hetzelfde `label` zonder id) vervangt de eerdere; zonder id's beëindigt elke nieuwe stap de vorige. Wanneer de opdracht afsluit, eindigt een lopende stap op de manier waarop de opdracht eindigde |
+| `log` | Eén regel gewone uitvoer |
+| `note` | Gaat naar de uitvoer van de run. `"level": "warn"` blijft ook op de omgeving staan als waarschuwing |
+| `error` | Als laatste regel, een gestructureerde fout met `command` aangeboden om te kopiëren en de laatste 12 regels uitvoer. Zonder die wordt de laatste 20 regels stderr getoond |
+
+Alles wat geen JSON is, is gewone loguitvoer.
+
+## Voorbeelden
+
+### Compose-app
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Shop",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "naming": { "project": "shop" },
+  "seedFiles": [".env"],
+  "components": [
+    { "kind": "compose", "id": "stack",
+      "services": ["postgres", "web"],
+      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
+    { "kind": "task", "id": "migrate", "when": ["create", "change"],
+      "onChange": ["db/migrations/**"],
+      "command": "docker compose exec -T web bin/migrate" },
+    { "kind": "task", "id": "test", "when": ["manual"],
+      "command": "docker compose exec -T web bin/test" }
+  ]
+}
+```
+
+### Aangepaste CLI
+
+Een verzonnen `acme`-tool die zijn eigen containers, domeinen en TLS beheert. Control Center levert `{name}` en leert al het andere uit `status`.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Acme",
+  "repos": {
+    "server": { "repoId": "<server>", "anchor": true, "required": true },
+    "web": { "repoId": "<web>", "anchor": true }
+  },
+  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
+               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
+  "components": [
+    { "kind": "cli", "id": "acme",
+      "verbs": {
+        "create":  ["acme", "env", "create", "{name}",
+                    { "if": "!interactive", "args": ["--json"] },
+                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
+        "start":   ["acme", "env", "start", "{name}"],
+        "stop":    ["acme", "env", "stop", "{name}"],
+        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
+        "reset":   ["acme", "env", "reset-db", "{name}"],
+        "status":  ["acme", "env", "status", "{name}", "--json"],
+        "list":    ["acme", "env", "ls", "--json"],
+        "logs":    ["acme", "env", "logs", "{name}",
+                    { "if": "service", "args": ["{service}"] },
+                    "--tail", "{tail}",
+                    { "if": "follow", "args": ["--follow"] }],
+        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
+      },
+      "interactive": ["create"],
+      "keepsDataOnStop": false,
+      "statusMap": {
+        "state": [
+          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
+          { "when": { "none": "/status/containers", "where": { "state": "running" } },
+            "state": "stopped" },
+          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
+          { "state": "starting" }
+        ],
+        "detail": "phase: {/status/phase}",
+        "warnings": [
+          { "when": { "path": "/status/dnsWorking", "equals": false },
+            "message": "Not resolvable on this host" }
+        ],
+        "endpoints": [
+          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
+          { "role": "db", "hostPort": "/ports/db" }
+        ],
+        "services": "/status/containers/*/service",
+        "list": "/*/slug",
+        "missingErrorCodes": ["env.not-found"]
+      } }
+  ]
+}
+```
+
+### pnpm-monorepo
+
+Processen en taken, geen containers. De webapp vindt de API via `{url.api}`.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Monorepo",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "naming": { "project": "mono" },
+  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
+  "components": [
+    { "kind": "task", "id": "install", "when": ["provision", "change"],
+      "onChange": ["pnpm-lock.yaml"],
+      "command": ["pnpm", "install", "--frozen-lockfile"] },
+    { "kind": "process", "id": "api", "label": "API", "port": "api",
+      "cwd": { "path": "apps/api" },
+      "command": ["pnpm", "dev"],
+      "endpoint": { "role": "api" },
+      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
+      "restartOn": ["pnpm-lock.yaml"] },
+    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
+      "cwd": { "path": "apps/api" },
+      "command": ["pnpm", "db:seed"] },
+    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
+      "cwd": { "path": "apps/web" },
+      "env": { "API_URL": "{url.api}" },
+      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
+      "endpoint": { "role": "web", "primary": true },
+      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
+    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
+  ]
+}
+```
+
+### Desktop-app
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Studio",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "components": [
+    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
+    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
+      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
+      "isolate": "home" }
+  ]
+}
+```
+
+### Alleen worktreetaken
+
+Een repo zonder stack heeft geen ankerrol nodig.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Web",
+  "repos": { "app": { "repoId": "<id>" } },
+  "components": [
+    { "kind": "task", "id": "setup", "when": ["provision"],
+      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
+  ]
+}
+```
+
+## Zie ook
+
+- [Omgevingen instellen](/nl-NL/handleiding/gidsen/omgevingen/)
+- [Rigs-referentie](/nl-NL/handleiding/referentie/rigs/)
+- [Autorisatie](/nl-NL/handleiding/concepten/autorisatie/)
+- [Beveiligingen configureren](/nl-NL/handleiding/gidsen/beveiligingen-configureren/)

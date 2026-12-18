@@ -2,153 +2,55 @@
 title: Vòng đời điều phối agent
 description: Điều gì diễn ra giữa lúc một tin nhắn đến và lúc một log lượt chạy khép lại — việc lắp ghép prompt, worktree, danh tính, điều gì giới hạn một lượt chạy và cách ghi lại kết quả của nó một cách trung thực.
 slug: vi-VN/so-tay/khai-niem/vong-doi-dieu-phoi-agent
-sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
+sourceHash: 39173002a1890cc2063bac8f2dbc258a6eaab2a3
 ---
 
 ## Một lần điều phối là gì
 
 Một lần điều phối là một lượt chạy của một agent, trong một cuộc hội thoại, trên một adapter. Mọi thứ về nó đều diễn ra trên `cc_server`: máy khách gửi một tin nhắn rồi quan sát dòng sự kiện chảy ngược về. Không có đường điều phối nào trong bất kỳ máy khách nào.
 
-Mỗi lượt chạy mang một **ngữ cảnh đánh thức** cho biết _vì sao_ agent được đánh thức. Lượt chạy bạn bắt đầu bằng cách gửi một tin nhắn là `userMessage`; mọi lượt chạy do máy chủ tự khởi động đều bắt đầu như một **lượt đánh thức** bền vững trong hàng đợi của không gian làm việc và mang lý do của lượt đánh thức đó (xem [Lịch và lượt đánh thức](/vi-VN/so-tay/huong-dan-thuc-hanh/lich-va-danh-thuc/)):
-
-| Lý do đánh thức  | Trình kích hoạt                                               |
-| -------------------- | ------- |
-| `userMessage`    | Ai đó gửi một tin nhắn trong một space                       |
-| `assignment`     | Một phiếu được giao cho agent                                |
-| `pipelineStep`   | Một bước quy trình đã điều phối nó                           |
-| `childCompleted` | Một phiếu được ủy thác hoặc phiếu con đã hoàn tất, hoặc lần chạy của một thành viên nhóm đã kết thúc |
-| `schedule` | Một lịch hoặc vòng lặp đã được kích hoạt |
-| `watch` | Một sự kiện mà một watch đang theo dõi đã xảy ra (kiểm chứng của pull request, một đánh giá, một môi trường, một phiếu, một lần chạy pipeline) |
-| `goalContinuation` | Phân đoạn tiếp theo của một mục tiêu |
-| `goalVerification` | Kiểm chứng hoặc đánh giá của một mục tiêu cho thấy nó chưa xong |
-| `goalReview` | Đánh giá chỉ đọc về việc một mục tiêu tuyên bố đã xong |
-| `peerMessage` | Một agent khác đã gửi cho nó một tin nhắn hoặc câu hỏi, hoặc nó được @-nhắc đến, hoặc nó là bộ kiểm tra của space |
-| `peerReply`      | Câu trả lời cho một câu hỏi mà nó đã hỏi một agent khác     |
-| `limitReset` | Một giới hạn sử dụng của nhà cung cấp mà nó đã dừng lại đã được đặt lại |
-| `improvementReview` | Đánh giá sau một mục tiêu đã được kiểm chứng, hoặc `/refine` |
-| `recovery` | Công việc mà việc khởi động lại máy chủ hoặc một thất bại đã làm gián đoạn |
-
-Lượt đánh thức được đưa vào một lần chạy đang hoạt động của agent trong cuộc hội thoại đó khi lần chạy đó nhận đầu vào và hành động cho cùng một người; nếu không, nó chờ lần chạy đó kết thúc rồi bắt đầu lần chạy riêng của mình. Lệnh slash chỉ được đọc trong tin nhắn do một người gõ; trong mọi lần chạy khác, cùng nội dung đó là một tin nhắn thông thường.
-
-Ngữ cảnh đánh thức mang các id đi kèm lý do — phiếu, space, tin nhắn, lượt chạy quy trình — và chúng được tiêm vào môi trường cùng prompt của agent.
+Mỗi lần chạy mang một **ngữ cảnh đánh thức** cho biết _vì sao_ agent được đánh thức.
 
 ## Lắp ghép prompt
 
-Prompt được dựng theo từng lớp, mỗi lớp là một phần có nhãn:
+Prompt được xây dựng theo các lớp có nhãn: danh tính và không gian làm việc của agent, danh mục công cụ, system prompt, persona, bản tóm tắt nhóm và kỹ năng của nó, hợp đồng cho chế độ hiện tại, lý do nó được đánh thức và ai đã nhắc tới nó, bộ nhớ được truy xuất, và lịch sử gần đây của chính cuộc hội thoại của nó (không bao giờ là cuộc hội thoại khác trong cùng không gian).
 
-- **Danh tính** — id, tên và id không gian làm việc của chính agent, kèm chỉ dẫn rõ ràng phải truyền đúng những UUID đó cho các công cụ theo phạm vi không gian làm việc. Không gian làm việc vốn thuộc về agent, nên nó luôn hiện diện.
-- **Danh mục công cụ và giao thức tài nguyên**, rồi đến **bố cục không gian làm việc**.
-- **Ghi đè prompt hệ thống**, nếu agent có, rồi đến **persona** (được tham số hóa theo vai trò) và **bản tóm tắt đội**.
-- **Skill** — những tên gắn trên agent.
-- **Hợp đồng thực thi và thủ tục** cho chế độ hiện tại.
-- **Ngữ cảnh đánh thức** và **ngữ cảnh nhắc đến**: ai đã gọi agent và danh sách những người xung quanh nó.
-- **Khối chế độ** — được tạo từ hồ sơ năng lực của chế độ _và danh sách công cụ đã được cụ thể hóa của nó_, nên một prompt không bao giờ có thể nêu tên một công cụ mà lượt chạy thực sự không có.
-- **Ngữ cảnh bộ nhớ** — những dữ kiện được truy xuất cho nhiệm vụ.
-- **Ngữ cảnh hội thoại** — lịch sử gần đây của cuộc hội thoại mà lượt chạy thuộc về, không bao giờ của cuộc hội thoại khác trong cùng space, giới hạn ở 50.000 ký tự cửa sổ nguyên văn bất kể kích thước ngữ cảnh đã cấu hình của agent. Lịch sử cũ hơn không bị cắt bỏ: agent tự truy xuất khi cần bằng `get_messages`, và những tin nhắn cũ hơn có liên quan về ngữ nghĩa vẫn hiện ra.
-
-:::note[Lệnh slash được phân tích từ văn bản thô của người dùng]
-Prompt phân lớp bắt đầu bằng một khối ngữ cảnh, nên nó không mở đầu bằng dấu gạch chéo. Các lệnh được phân tích nguyên văn từ tin nhắn của người dùng rồi được cắt ra khỏi phần đuôi của prompt phân lớp để mọi lớp ngữ cảnh còn nguyên vẹn.
-:::
-
-Các lệnh được chia về hai nơi. `/todo` và `/compact` bị chặn ngay trong trình soạn và cố ý không bao giờ được lưu thành tin nhắn hay gửi tới agent — lưu `/compact` sẽ đẩy mốc cắt nén lùi lại một lượt và làm bẩn bản ghi hội thoại. `/plan` được xử lý ở cả hai: trình soạn đổi chế độ của cuộc hội thoại, và chính điều đó khiến bề mặt công cụ, preset rào chắn và prompt khớp nhau trong lượt này cùng mọi lượt sau. `/goal`, `/loop` và `/skill:<name>` được xử lý bên trong chính lượt chạy và chỉ trên harness tích hợp — `/goal` và `/loop` bắt đầu công việc tự chủ với một ngân sách chi phí, còn một tên có tiền tố `skill:` được tra như một skill mà phần thân `SKILL.md` trở thành chỉ thị của lượt. Không gian tên giữ hai bộ từ vựng tách rời nhau: một skill chỉ được truy cập dưới dạng `/skill:<name>`, nên một lệnh tích hợp không bao giờ che khuất một skill tên `plan` hay `compact`. Một tên không được nhận diện chỉ đơn giản rơi xuống thành văn bản thuần.
+Cửa sổ hội thoại bị giới hạn ở 50.000 ký tự bất kể kích thước ngữ cảnh của agent. Để xem mọi lớp của một cửa sổ ngữ cảnh đang chạy và chi phí của nó, hãy gõ `/context` trong cuộc hội thoại.
 
 ## Chuẩn bị worktree
 
-Trước khi bất cứ thứ gì chạy, cuộc hội thoại có gốc làm việc riêng, với một worktree copy-on-write tách biệt cho mỗi repo nằm bên dưới nó. Mặc định đó là mọi repo được liên kết với không gian làm việc; một space PR — hoặc một space được tạo với lựa chọn rõ ràng — chỉ chuẩn bị những repo nằm trong danh sách cho phép, và một hội thoại rà soát PR ghim repo duy nhất của nó vào head ref của pull request trong khi những repo khác nằm trên nhánh mặc định. Bản checkout nguồn không bao giờ bị thay đổi, và toàn bộ thư mục hội thoại được thu hồi khi space bị xóa.
-
-Copy-on-write là cách hiện thực **duy nhất** ở bất cứ đâu `rift` được phát hành, dựa trên thành phần native đi kèm. Một hệ thống tệp không thể reflink — hoặc một thư mục dữ liệu nằm trên ổ đĩa khác với repo — sẽ làm bước chuẩn bị thất bại thay vì dùng phương án dự phòng. `git worktree` là backend trên Windows, nơi không có backend copy-on-write để xây dựng, và đó không phải là sự xuống cấp âm thầm trên các máy chủ khác. Thiếu `rift` trên một nền tảng vốn có phát hành nó nghĩa là bản cài đặt hỏng — máy chủ từ chối khởi động thay vì lặng lẽ dự phòng, bởi một phương án dự phòng âm thầm sẽ mãi mãi che giấu hỏng hóc phía sau một đường chậm hơn.
+Trước khi bất cứ điều gì chạy, không gian nhận một worktree copy-on-write riêng biệt cho mỗi kho lưu trữ nó bao phủ, và mỗi lần chạy agent làm việc trong thư mục riêng của nó với các kho lưu trữ của không gian được liên kết vào. Các cuộc hội thoại của cùng một không gian dùng chung những worktree đó. Checkout nguồn không bao giờ bị chạm tới, và các worktree được thu hồi khi không gian bị xóa.
 
 ## Danh tính và thông tin xác thực
 
-Hai danh tính được xác định cho mỗi lượt chạy, trước khi bất kỳ tiến trình nào khởi chạy.
-
-**Quyền tác giả Git.** Ai bắt đầu công việc sẽ quyết định commit thuộc về ai, cho cả `GIT_AUTHOR_*` lẫn `GIT_COMMITTER_*`. Một lượt chạy do người yêu cầu sẽ commit dưới danh nghĩa người đó, chỉ dùng địa chỉ mà forge của họ đã xác minh: địa chỉ noreply GitHub từ đăng nhập GitHub của họ, hoặc trên GitLab và Bitbucket là email mà đăng nhập của họ ở đó báo cáo. Hồ sơ hoặc email Git của không gian làm việc do người dùng tự đặt không bao giờ được dùng; nếu không có địa chỉ đã xác minh, lượt chạy sẽ commit dưới danh nghĩa agent và ghi chú của nó nói lý do. Một lượt chạy không ai yêu cầu (lịch hoặc webhook) commit dưới danh nghĩa agent: trên GitHub là bot của GitHub App của không gian làm việc, `<app>[bot]` với địa chỉ noreply GitHub của nó; khi không có GitHub App, hoặc trên GitLab hay Bitbucket, là `Control Center <hi@usectrl.dev>`. Cài đặt **Ghi công Control Center là đồng tác giả** (hoặc **Ghi công đồng tác giả** của không gian làm việc) thêm một trailer `Co-Authored-By:` cho bên còn lại: Control Center cho commit của một người, và với commit của agent là mỗi người đã kích hoạt trigger đứng sau lượt chạy. Commit của một người được ký bằng khóa ký commit riêng của họ khi họ đã tạo một khóa (GitHub và GitLab); commit của agent và mọi tag thì không bao giờ được ký. Một push bị từ chối khi một commit nêu tác giả hoặc người commit khác, thiếu một trong các dòng đồng tác giả của lượt chạy hoặc mang dòng nào khác, mang `Signed-off-by:`, hoặc không được ký đúng như danh tính của lượt chạy quy định. Cùng kiểm tra đó áp dụng cho các lớp mà `stack_publish` push. Thuộc tính của Claude Code trong commit và PR luôn bị tắt. Cài đặt môi trường từ bên gọi và adapter không thể thay thế danh tính đã xác định; một lượt chạy được yêu cầu mà thành viên của nó không còn tồn tại sẽ dừng lại.
-
-**Danh tính forge.** Thông tin xác thực GitHub của lượt chạy luôn chỉ là của broker: một token dành cho đúng một repo của lượt chạy, được cấp từ GitHub App của không gian làm việc, App riêng của máy chủ hoặc Control Center Connect. `actingUserId` chỉ người chịu trách nhiệm (người yêu cầu nếu vẫn là thành viên, nếu không thì là chủ không gian làm việc) và giới hạn token trong những gì người đó được làm trên repo. Đó không bao giờ là đăng nhập GitHub của thành viên được chuyển nguyên vẹn, và không có phương án dự phòng nào: khi không cấp được token, lượt chạy không có token và ghi lý do vào ghi chú của nó.
-
-**Thông tin xác thực của nhà cung cấp mô hình** được xác định theo một thứ tự cố định và thứ tự đó quan trọng:
-
-1. ghi đè môi trường theo từng adapter,
-2. môi trường của bên gọi,
-3. kho thông tin xác thực của máy chủ (làm mới một token OAuth nếu nó sắp hết hạn),
-4. môi trường của tiến trình.
-
-Vì ghi đè theo từng adapter đứng đầu, nó âm thầm thắng một tài khoản nhà cung cấp đã kết nối trong ứng dụng. Nếu một lượt chạy đang tính phí vào sai tài khoản, ghi đè đó là nơi đầu tiên cần xem. Thông tin xác thực của nhà cung cấp là toàn cục theo máy chủ — dùng chung cho mọi không gian làm việc trong bản cài đặt.
-
-Token GitHub của lượt chạy đến từ broker thông tin xác thực: một token chỉ đọc, giới hạn theo kho mã của worktree. Một lần push đi qua cổng lượt chạy agent, nơi hỏi quy tắc **Push lên remote** trước khi chuyển tiếp, và không có khóa ticketing nào được tiêm vào. Xem [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/).
+Công việc mà một người bắt đầu thuộc về họ: lần chạy commit dưới danh nghĩa người đó, dùng một địa chỉ mà forge của họ đã xác minh. Một lần chạy không ai yêu cầu (một lịch hoặc một webhook) commit dưới danh nghĩa bot của Control Center. Xem [Thiết lập ghi công đồng tác giả và ký commit](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-github/#thiết-lập-ghi-công-và-ký-commit) để biết ghi công đồng tác giả và ký commit.
 
 ## Khởi chạy
 
-Lượt chạy được khởi tạo với worktree của nó làm thư mục làm việc và — với Claude Code — một cấu hình MCP được tạo để agent tiếp cận bề mặt công cụ của Control Center. ACP và `bash` của harness nhận một môi trường đã được làm sạch; Claude Code qua `NoSandboxAdapter` thừa hưởng môi trường của máy chủ.
-
-:::note[Sandbox của hệ điều hành chỉ bọc một lượt chạy khi máy chủ có backend]
-`cc_server` dò máy chủ một lần lúc khởi động và, khi có backend, bọc các tiến trình agent trong đó — Seatbelt trên macOS, bubblewrap trên Linux và WSL2. Cả hai điểm nối điều phối đều được bọc, vì chúng không dùng chung một điểm: CLI Claude Code đi qua cổng sandbox; các adapter ACP và công cụ `bash` của harness tích hợp đi qua trình quản lý sandbox. Đây cũng là thứ áp dụng các đường dẫn được bảo vệ của lượt chạy: những checkout repo đã đăng ký của bạn bị cấm ghi bên trong sandbox, ở mọi chế độ.
-
-Ở nơi không có backend, một lượt chạy chỉ bắt đầu khi người chịu trách nhiệm cho nó là chủ sở hữu máy chủ (người yêu cầu, hoặc với tự động hóa là người mà nó được gắn với), và lượt chạy đó **không** được sandbox. Lượt chạy của người khác bị từ chối ngay sau khi nhật ký lượt chạy mở ra, trước khi thông tin xác thực được cấp hay tiến trình được khởi động: "Máy chủ này không có sandbox, nên chỉ chủ sở hữu của nó mới có thể chạy agent ở đây." Điều đó nghĩa là Windows luôn như vậy (không có lớp bọc native; `microvm` là một đường riêng, chỉ mở khi qua bước dò, dành cho terminal và rig) và Linux hay WSL2 không có `bwrap` và `socat` trên `PATH`. Dưới `--sandbox off`, thứ chỉ chủ sở hữu mới đặt được khi khởi động máy chủ, mọi lượt chạy của thành viên đều bắt đầu không bị giới hạn. Máy chủ nêu rõ mình đang ở trạng thái nào trên dòng log khởi động. Xem [Agent trên máy chủ không có sandbox](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/#agent-trên-máy-chủ-không-có-sandbox).
-
-Hai lỗ hổng vẫn tồn tại dù sandbox đang bật. Các công cụ tệp trong tiến trình của harness (read, write, edit, apply patch, search, find, search_files) chạy bên trong tiến trình máy chủ, nên không hồ sơ nào ràng buộc chúng — giới hạn của chúng là sự giam đường dẫn của chính công cụ cộng với rào chắn. Và Claude Code được khởi chạy với `--dangerously-skip-permissions`, nên các lời gọi tệp của chính nó không bị Control Center gác, còn các lệnh shell chỉ bị một hook đọc dòng lệnh kiểm tra; sandbox của hệ điều hành là ranh giới bao quanh chúng.
-
-Những giới hạn còn lại vẫn đúng trên mọi máy chủ, dù có sandbox hay không: worktree của chính lượt chạy (copy-on-write ở nơi `rift` được phát hành; `git worktree` trên Windows), một token forge chỉ đọc, cấp qua broker mỗi lần khởi chạy rồi thu hồi khi dọn dẹp, các lần push phải vượt qua quy tắc push tại cổng lượt chạy agent, rào chắn hành động thống nhất (đóng khi lỗi — một quyết định `prompt` không có người phê duyệt kết nối sẽ bị từ chối) và bề mặt công cụ mà chế độ của hội thoại cho phép. ACP và `bash` của harness vẫn làm sạch môi trường; Claude Code qua `NoSandboxAdapter` thừa hưởng môi trường của máy chủ.
-:::
-
-## Truyền phát
-
-Lượt chạy truyền ngược về một chuỗi sự kiện có kiểu, mà bộ xử lý luồng lưu lại thành các delta tin nhắn, gấp thành các phân đoạn bản ghi hội thoại và biến thành các sự kiện nhắn tin:
-
-| Sự kiện            | Nội dung mang theo                                                                                               |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `thinking`         | Đầu ra suy luận, được hiển thị nội tuyến                                                                         |
-| `text`             | Đầu ra hiển thị                                                                                                  |
-| `toolCall`         | Một lời gọi công cụ, kèm id và các đối số có cấu trúc                                                            |
-| `toolResult`       | Kết quả tương ứng, được đánh dấu khi gặp lỗi hoặc là một luồng một phần                                           |
-| `usage`            | Số lượng token và chi phí cho một cửa sổ đo                                                                      |
-| `error`            | Một lỗi, kèm mã có cấu trúc của adapter khi adapter báo lỗi đó                                                    |
-| `sandboxViolation` | Hệ điều hành từ chối một syscall. Chỉ được phát ra ở nơi có sandbox thực sự bọc tiến trình — xem ghi chú ở trên  |
-| `debug`            | Chẩn đoán lúc chạy (dấu mốc khởi chạy, quyết định của rào chắn, nhắc nhở hợp đồng)                               |
-| `done`             | Lượt chạy đã kết thúc                                                                                            |
+Ở nơi host có sandbox của hệ điều hành, lần chạy được bọc trong đó, và các checkout kho lưu trữ đã đăng ký của bạn được bảo vệ ghi bên trong ở mọi chế độ. Ở nơi không có sandbox, chỉ những lần chạy mà chủ máy chủ chịu trách nhiệm mới được khởi động; của bất kỳ ai khác sẽ bị từ chối với thông báo "This server has no sandbox, so only its owner can run agents here." Xem [Agent trên host không có sandbox](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/#agent-trên-máy-chủ-không-có-sandbox).
 
 ## Điều gì giới hạn một lượt chạy
 
-Cố ý **không có giới hạn số lượt ở bất cứ đâu**. Một số vòng lặp cứng sẽ giết công việc dài chính đáng (di trú, dọn dẹp sau khi phân nhánh) mà chẳng bắt được gì sớm hơn những rào chắn bên dưới. Một lượt chạy kết thúc khi:
+Ở đâu cũng **không có trần số lượt**. Một lần chạy kết thúc khi:
 
 - **mô hình tự dừng**;
 - **một người dừng nó**, hoặc tiếp quản cuộc hội thoại (việc này tạm dừng harness tích hợp ở ranh giới lượt sạch tiếp theo — còn một lượt chạy Claude Code, vốn không có ranh giới an toàn, thì bị dừng thay vì tạm dừng);
-- **bộ giám sát im lặng kích hoạt.** Không có đầu ra trong suốt ngưỡng thời gian thì phiên bị kết thúc với lỗi `silentRun`. Mặc định là 15 phút, giảm còn 10 ở những chế độ chủ yếu đọc (rà soát và kế hoạch); agent có thể ghi đè trong khoảng 1 đến 240 phút. Bộ giám sát được kích hoạt khi một tiến trình con báo PID của nó, nên nó bao được CLI Claude Code — **không** bao harness tích hợp, vốn không khởi tạo gì;
+- **bộ giám sát im lặng kích hoạt.** Không có đầu ra trong suốt ngưỡng và phiên bị kết thúc với một lỗi `silentRun`. Mặc định là 15 phút, giảm xuống còn 10 ở các chế độ chủ yếu đọc (rà soát và kế hoạch); một agent có thể ghi đè nó trong khoảng từ 1 đến 240 phút.
 - **một trần chi phí có hiệu lực** — trên các segment và đánh giá của mục tiêu, các lần chạy của lịch và watch, đánh giá cải tiến, và các lần chạy pipeline dưới một điều phối có trần.
 
-Rào chắn vòng lặp chết không phải là thứ chấm dứt: ba lời gọi công cụ giống hệt nhau liên tiếp và vòng lặp _điều hướng_ agent đổi cách làm.
-
-:::note[Một lượt bình thường không có trần chi phí]
-Một lượt chạy bạn bắt đầu bằng tin nhắn không có ngân sách. Một segment của mục tiêu có thể chi 5 đô la, hoặc phần còn lại của ngân sách mục tiêu (mặc định 50 đô la) nếu ít hơn; một lần đánh giá của mục tiêu 2 đô la; một lần chạy do lịch hoặc watch khởi động 5 đô la; đánh giá cải tiến 1 đô la. Ở mức 90%, harness tích hợp và Claude Code hướng agent kết thúc gọn gàng trước khi dừng cứng; một agent ACP bị hủy khi chạm trần. Xem [Quản lý chi phí](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/#giới-hạn-một-lượt-chạy-tự-chủ).
-:::
-
-Gộp lại, một lượt tương tác thông thường trên harness tích hợp không có giới hạn số lượt, không có trần chi phí và không có bộ giám sát im lặng. Nó kết thúc khi mô hình dừng hoặc khi bạn dừng nó. Đó là một đánh đổi có chủ đích — mọi phương án thay thế đều giết công việc dài chính đáng — nhưng nó cũng có nghĩa là một lượt chạy tương tác không người trông chỉ bị giới hạn bởi chính phán đoán của mô hình.
-
-Giữa lượt chạy, một tin nhắn gửi tới agent đang chạy được xếp hàng như **điều hướng** và được xử lý ở ranh giới lượt kế tiếp, nên bạn có thể thúc nhẹ một lượt chạy mà không giết nó. Lượt chạy chỉ đọc, chẳng hạn như đánh giá của một mục tiêu, không nhận tin nhắn nào trong khi nó chạy, và điều hướng một lượt chạy làm việc cho người khác cần quyền ghi vào các kho mã của không gian. Điều hướng, tạm dừng, subagent và hợp đồng hoàn tất là những tính năng của harness tích hợp; Claude Code không có thứ nào trong số đó.
+Một lần chạy bạn bắt đầu bằng một tin nhắn không có trần chi phí. Gộp lại, một lượt tương tác thông thường trên harness tích hợp không có trần số lượt, không có trần chi phí và không có bộ giám sát im lặng. Nó kết thúc khi mô hình dừng hoặc khi bạn dừng nó. Xem [Quản lý chi phí](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/#giới-hạn-một-lượt-chạy-tự-chủ).
 
 ## Cách một lượt chạy được ghi lại
 
-Mỗi lần điều phối ghi một `AgentRunLog`: thời điểm bắt đầu và kết thúc, bản tóm tắt, số lượng token và chi phí ước tính (gồm chi phí tổng hợp từ các subagent), adapter và mô hình, id tiến trình và đường dẫn log, cuộc hội thoại cùng mọi phiếu hay lượt chạy quy trình mà nó thuộc về, cộng thêm hai trường phân loại mang phần lớn sự thật.
-
-- **Trạng thái** thì thô: `pending`, `running`, `completed`, `error`.
-- **Độ sống** là cách đọc chi tiết hơn: `alive`, `productive`, `completed`, `blocked`, `empty`, `looping`, `failed`, `stalled`, `dead`.
-- **Nhóm lỗi** gom các thất bại một cách hữu ích: `transientUpstream`, `sandboxInfrastructure`, `budgetExceeded`, `processLost`, `silentRun`, `unknown`.
-
 :::note[`completed` không có nghĩa là "đã giao"]
-Khi một lượt chạy kết thúc mà không có kết quả giao mà chế độ của nó yêu cầu — một lượt chạy ở chế độ kế hoạch chưa từng gọi `submit_plan`, một lượt chạy điều phối chưa từng đề xuất — thì trạng thái vẫn là `completed`, vì tiến trình đã thoát sạch. Tín hiệu trung thực nằm ở độ sống (`empty`), nhóm lỗi (`silentRun`) và một bản tóm tắt nói rõ điều gì đã không được tạo ra. Bản tóm tắt đó được bảo vệ: bước hoàn tất sẽ không ghi đè nó bằng những lời lảm nhảm cuối cùng của mô hình.
-
-Đây là chủ ý. Đảo trạng thái sẽ làm dịch chuyển máy trạng thái của phiếu và quy trình, những thứ chẳng liên quan gì đến artifact còn thiếu. Nó cũng có nghĩa là chỉ "status: completed" thì không bao giờ đủ để kết luận một lượt chạy thành công — hãy đọc bản tóm tắt.
+Khi một lần chạy kết thúc mà không có kết quả giao mà chế độ của nó yêu cầu (một lần chạy ở chế độ kế hoạch chưa từng gọi `submit_plan`, một lần chạy điều phối chưa từng đề xuất), trạng thái vẫn là `completed`, vì tiến trình đã thoát sạch. Tín hiệu trung thực nằm ở độ sống (`empty`), nhóm lỗi (`silentRun`) và một bản tóm tắt nói rõ chính xác điều gì đã không được tạo ra.
 :::
 
-Khi trạng thái cuối của lượt chạy đã được ghi, máy chủ phát `AgentRunSettled` đúng một lần, kèm lý do lượt chạy kết thúc (`completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` hoặc `serverStopped`), và rất nhiều thứ phụ thuộc vào nó: tổng hợp chi phí quy trình, việc tiếp tục một bước quy trình đang chờ lượt chạy, việc hoàn tất phiếu đứng sau, việc ánh xạ một điều phối sang trạng thái cuối, quyết định tiếp tục hay dừng của bộ giám sát mục tiêu, câu trả lời cho một câu hỏi mà agent khác đã hỏi, lần kích hoạt tiếp theo của một vòng lặp tự nhịp, việc tạm dừng ở giới hạn sử dụng, vai trò trình kiểm tra và việc đánh giá ngân sách sau lượt chạy. Lượt chạy bị máy chủ dừng ngang (`serverStopped`) không bao giờ bị coi là thất bại; công việc tiếp tục sau khi khởi động lại. `AgentRunCompleted` vẫn được phát, sớm hơn, chỉ dành cho cầu nối pull request và phân tích. Danh sách hiện diện theo sau một cách riêng, bằng cách quan sát các log lượt chạy gần đây thay vì sự kiện. Thông báo “Agent đã hoàn tất” không nằm trong danh sách đó: sự kiện được phát khi luồng của tiến trình kết thúc, trước khi câu trả lời được ghi, nên thông báo chính là `MessageReceived` của lượt hội thoại, được phát sau khi tin nhắn đã được lưu bền vững.
+Một lần chạy bị máy chủ dừng làm gián đoạn sẽ không bao giờ được coi là lỗi; công việc tiếp tục sau khi khởi động lại.
 
 ## Ngân sách, sau khi việc đã rồi
 
-Việc thi hành ngân sách là một _phản ứng_, không phải một cổng chặn. Khi một lượt chạy hoàn tất, bộ đánh giá so sánh chi tiêu từ đầu tháng đến nay của agent với mức trần hiệu dụng của nó (một chính sách ngân sách được liên kết nếu có, nếu không thì con số hàng tháng của chính agent; số không nghĩa là không giới hạn). Vượt ngưỡng mềm ghi lại một sự cố cảnh báo; cạn ngân sách ghi lại một sự cố cứng và đảo trạng thái vòng đời của agent thành `paused` trên sơ đồ tổ chức. Việc điều phối vẫn nhận công việc bạn gửi cho agent đó, nhưng các lượt đánh thức dành cho nó (lịch, segment mục tiêu, phản hồi) sẽ chờ trong khi nó đang tạm dừng, tối đa 7 ngày. Một trình kích hoạt quy trình `BudgetThresholdCrossed` có thể bắt đầu công việc tiếp nối từ chính sự kiện đó.
-
-## Dòng dõi thử lại
-
-Mỗi log lượt chạy có thể mang dòng dõi thử lại — id lượt chạy cha, một bộ đếm số lần thử và một bản tóm tắt tiếp nối. Cây lượt chạy của hội thoại hiển thị số lần thử khi nó khác không. Một lần "thử lại" từ chat là một lần điều phối mới với một log lượt chạy mới.
+Thực thi ngân sách là một _phản ứng_, không phải một cổng chặn. Khi một lượt chạy hoàn tất, chi tiêu từ đầu tháng đến nay của agent được so sánh với mức trần hàng tháng của nó (số không nghĩa là không giới hạn). Vượt ngưỡng mềm sẽ ghi lại một cảnh báo; cạn ngân sách sẽ tạm dừng agent trên sơ đồ tổ chức. Việc điều phối vẫn nhận công việc bạn gửi cho agent đó, nhưng các lượt đánh thức dành cho nó (lịch, segment mục tiêu, phản hồi) sẽ chờ trong khi nó đang tạm dừng, tối đa 7 ngày.
 
 ## Các khái niệm liên quan
 
@@ -157,5 +59,4 @@ Mỗi log lượt chạy có thể mang dòng dõi thử lại — id lượt ch
 - [Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/): chính sách theo lớp hiệu ứng mà mọi lời gọi bị gác đều đi qua
 - [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/): toàn bộ câu chuyện cách ly
 - [Đa người dùng](/vi-VN/so-tay/khai-niem/da-nguoi-dung/): điều hướng, tiếp quản và nút tự chủ
-- [Sự kiện miền](/vi-VN/so-tay/khai-niem/su-kien-mien/): những gì `AgentRunSettled` khởi động
 - [Theo đuổi một mục tiêu](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/) và [Lịch và lượt đánh thức](/vi-VN/so-tay/huong-dan-thuc-hanh/lich-va-danh-thuc/): các lần chạy do máy chủ tự khởi động

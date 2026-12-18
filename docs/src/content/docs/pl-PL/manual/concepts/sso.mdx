@@ -2,114 +2,38 @@
 title: Logowanie jednokrotne
 description: Jak działają logowania SAML i OIDC, co weryfikują i jak konta pozostają bezpieczne.
 slug: pl-PL/podrecznik/koncepcje/logowanie-jednokrotne
-sourceHash: e10e061f2b2af924537bba637128b7c94d4c05c1
+sourceHash: 09df20f9fadd7da36c422e66c5652c5221d64b57
 ---
 
-Logowanie jednokrotne pozwala zewnętrznemu dostawcy tożsamości (IdP)
-decydować, kto może zalogować się do serwera Control Center. Obsługiwane są
-dwa protokoły — SAML 2.0 i OpenID Connect — a oba kończą w tym samym
-miejscu: świeżo wygenerowanym poświadczeniu urządzenia, którego na żadnym
-dalszym etapie nie da się odróżnić od zaproszenia ani parowania przez kod
-QR.
+Logowanie jednokrotne pozwala zewnętrznemu dostawcy tożsamości (IdP) decydować, kto może zalogować się do serwera Control Center. Obsługiwane są dwa protokoły, SAML 2.0 i OpenID Connect, a oba kończą się w ten sam sposób: urządzenie, które rozpoczęło logowanie, dostaje poświadczenie urządzenia, tak jak przy zaproszeniu lub kluczu parowania.
 
 ## Jak wygląda logowanie
 
-Logowania SAML są **realizowane przez przeglądarkę**. IdP nigdy nie otwiera
-połączenia z Twoim serwerem; wszystko przenosi przeglądarka użytkownika:
+Logowania są **realizowane przez przeglądarkę**. IdP nigdy nie otwiera połączenia z Twoim serwerem; przeglądarka użytkownika przenosi całą wymianę, a poświadczenie wraca zapieczętowane do aplikacji lub karty, która rozpoczęła logowanie. Dlatego serwer za NAT-em działa przy logowaniu: obsługują je localhost, LAN, Tailscale, VPN lub tunel, o ile przeglądarka użytkownika dociera pod adres HTTP serwera. Telefon, który łączy się z serwerem tylko przez przekaźnik, nie może zalogować się w ten sposób.
 
-```
-browser ──> /saml/login ──> IdP ──POST SAMLResponse──> /saml/acs
-                                                          │  verify
-                                                          ▼
-                                              provision user (maybe)
-                                                          │
-                                                          ▼
-                                  browser handoff: device PSK in the URL
-                                  fragment (never a query parameter)
-```
-
-Ponieważ to przeglądarka pełni rolę kuriera, **serwer za NAT-em działa bez
-problemu** przy logowaniu: localhost, sieć LAN, Tailscale, VPN czy tunel —
-każde z nich się sprawdzi; jedynie przeglądarka użytkownika musi dotrzeć pod
-adres ACS URL. Przekaźnik WebSocket używany przez zdalne sterowanie telefonem
-nie przenosi pełnej wymiany HTTP, dlatego punkty wejścia SSO zawsze wskazują
-na origin HTTP serwera.
-
-OpenID Connect przebiega tak samo, z wymianą typu authorization code + PKCE;
-claims są odczytywane z punktu końcowego tokenów wystawcy przez TLS, więc
-przeglądarka w ogóle nie dostarcza danych tożsamości.
-
-## Adaptery
-
-Control Center celowo rozdziela odpowiedzialności:
-
-| Element                       | Gdzie                              | Odpowiada za                                                                                                                               |
-| ----------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| natywny `cc_saml`             | `packages/cc_natives/native/saml/` | weryfikacja XML-DSig, kanonikalizacja, walidacja profilu SAML — delegowane do przypiętego, czysto-rustowego crate'a `saml` za bezstanowym ABI C |
-| `SamlService` / `OidcService` | `cc_server_core`                   | stan logowania (trackery oczekujących żądań, deduplikacja powtórzeń), parametry polityki walidacji, wspólne wywołanie aprowizacji           |
-| `SsoProvisioner`              | `cc_server_core`                   | znajdź-lub-utwórz użytkownika, przypnij podmiot dostawcy, przyznaj członkostwa zgodnie z polityką automatycznego członkostwa                |
-| `ScimService`                 | `cc_server_core`                   | powierzchnia wypychania SCIM 2.0 (cykl życia aprowizacji i cofania aprowizacji)                                                            |
-| `SsoSettingsService`          | `cc_server_core`                   | zapisane wiersze połączeń, ponowne zastosowanie na żywo, token SCIM                                                                        |
-
-Świadomie **nie istnieje czysto-dartowe awaryjne rozwiązanie kryptograficzne
-dla SAML**: ręcznie napisane XML-DSig i kanonikalizacja to dokładnie
-miejsce, w którym żyją podatności typu signature wrapping, więc brak
-biblioteki `cc_saml` blokuje zarówno logowanie SAML, jak i rozruch serwera.
-Moduł natywny jest z założenia bezstanowy — stan między żądaniami mieszka w
-usługach Darta, jednorazowy i krótkotrwały.
+W OpenID Connect serwer sam pobiera też claims użytkownika z punktu końcowego tokenów wystawcy przez TLS, więc przeglądarka nigdy nie dostarcza danych tożsamości.
 
 ## Co weryfikuje logowanie
 
-Wewnątrz zweryfikowanego modułu natywnego i usługi, po kolei:
-
-1. **podpis** asercji (zawsze wymagany; podpis koperty odpowiedzi jest
-   opcjonalny zależnie od konfiguracji) — strukturalnie odporny na signature
-   wrapping, ponieważ walidowany ładunek jest powiązany ze zweryfikowanym
-   elementem,
-2. **wystawca** jest zgodny ze skonfigurowanym IdP,
-3. **odbiorca** wskazuje tego dostawcę usług,
-4. **cel** to nasz adres ACS URL,
-5. `InResponseTo` jest zgodne z oczekującym żądaniem AuthnRequest, które
-   wystawiliśmy (niezamówione odpowiedzi inicjowane przez IdP są domyślnie
-   wyłączone),
-6. przedziały **ważności** mieszczą się w granicach odchylenia zegara
-   (domyślnie 90 s) oraz
-7. **identyfikator asercji** nie pojawił się wcześniej (pamięć podręczna
-   powtórzeń).
-
-Błędy wracają jako typowane kody — signature, expired, audience,
-destination, issuer, request-match — a punkty końcowe odpowiadają ogólnymi
-błędami, więc atakujący nie dowie się, dlaczego fałszerstwo się nie powiodło.
+Odpowiedź SAML jest przyjmowana tylko wtedy, gdy asercja jest podpisana przez skonfigurowanego IdP, wskazuje ten serwer jako swojego odbiorcę i miejsce docelowe, odpowiada na logowanie rozpoczęte przez ten serwer (odpowiedzi nieproszone, inicjowane przez IdP, są domyślnie wyłączone), mieści się w oknie ważności i nie została wcześniej widziana. Nieudana weryfikacja odpowiada ogólnym błędem, więc atakujący nie dowie się, dlaczego fałszerstwo nie przeszło.
 
 ## Konta i przypinanie podmiotu
 
-Pierwsze logowanie SSO przypisuje do konta niezmienny podmiot dostawcy
-(`issuer` oraz SAML NameID / OIDC `sub`, albo SCIM externalId). Od tego
-momentu to podmiot — a nie adres e-mail — identyfikuje logowanie. Jeśli ktoś
-później poda ten sam adres e-mail z tego samego lub innego IdP, przypisane
-konto mu odmówi. To właśnie sprawia, że ponownie przydzielony u dostawcy
-adres e-mail nie staje się przejęciem konta.
+Pierwsze logowanie SSO przypisuje do konta niezmienny podmiot dostawcy (`issuer` oraz SAML NameID lub OIDC `sub`). Od tego momentu to podmiot — a nie adres e-mail — identyfikuje logowanie. Jeśli ktoś inny później poda ten sam adres e-mail z tego samego lub innego IdP, przypisane konto mu odmówi. Dzięki temu ponownie przydzielony u dostawcy adres e-mail nie staje się przejęciem konta. Adres e-mail pasuje do istniejącego konta tylko wtedy, gdy zarówno dostawca, jak i konto poręczają za niego ([reguły dopasowywania](/pl-PL/podrecznik/dokumentacja-referencyjna/sso/#dopasowywanie-kont)).
 
 ## Aprowizacja i cofanie aprowizacji
 
-Aprowizacja JIT odbywa się przy logowaniu (`SsoProvisioner`). SCIM to osobna
-powierzchnia wypychania (`ScimService`), która przypisuje ten sam podmiot do
-wiersza użytkownika; nie przyznaje członkostw w obszarach roboczych. Cofanie
-aprowizacji — SCIM `active: false` lub `DELETE` — odmawia, jeśli konto jest
-właścicielem obszaru roboczego (najpierw przenieś własność). W przeciwnym
-razie najpierw unieważnia każde poświadczenie urządzenia (sesje wygasają w
-ciągu kilku sekund dzięki obserwacji urządzeń), usuwa każde członkostwo w
-obszarze roboczym i oznacza konto jako dezaktywowane. Wiersz użytkownika
-przetrwa: atrybucja jest trwała. Reaktywacja przywraca logowanie, ale nigdy
-nie przyznaje członkostw ponownie.
+Provisioning just-in-time tworzy konto przy pierwszym logowaniu i dodaje je do obszarów roboczych zgodnie z polityką automatycznego członkostwa. SCIM pozwala IdP wcześniej wypychać konta i je usuwać; nie przyznaje żadnego członkostwa w obszarze roboczym. Deprovisioning odbiera wszystkie poświadczenia urządzeń (sesje kończą się w ciągu sekund), usuwa wszystkie członkostwa w obszarach roboczych i oznacza konto jako dezaktywowane, chyba że konto jest właścicielem obszaru roboczego. Samo konto pozostaje, więc atrybucja przetrwa. Reaktywacja przywraca logowanie, ale nie członkostwa.
 
 ## Co pozostaje poza
 
-- **Mapowanie grup na role odbywa się przy logowaniu** na podstawie
-  atrybutów SAML / claims OIDC — grupy wypychane przez SCIM nie są
-  przechowywane.
-- **Rola właściciela jest nieosiągalna z poziomu SSO** — ani jako rola
-  domyślna, ani przez mapowanie grup.
-- Przekaźnik WebSocket nigdy nie jest kanałem SSO; telefony, które docierają
-  do serwera wyłącznie przez przekaźnik, nie mogą przeprowadzić przez niego
-  pełnej wymiany realizowanej w przeglądarce.
+- **Mapowanie grup na role odbywa się przy logowaniu** na podstawie atrybutów SAML lub claims OIDC. Grupy wypychane przez SCIM nie są przechowywane.
+- **Rola właściciela jest nieosiągalna z poziomu SSO** — ani jako rola domyślna, ani przez mapowanie grup.
+- **Parowanie ręczne pozostaje dostępne**, dopóki właściciel serwera go nie wyłączy, co sprawia, że SSO jest jedynym sposobem, by nowe urządzenie mogło dołączyć.
+
+## Zobacz też
+
+- [Zaloguj swój zespół przez SSO](/pl-PL/podrecznik/samouczki/sso/)
+- [Połącz dostawcę OpenID Connect](/pl-PL/podrecznik/poradniki/sso-oidc/)
+- [Provisionuj użytkowników przez SCIM](/pl-PL/podrecznik/poradniki/sso-scim/)
+- [Dokumentacja konfiguracji SSO](/pl-PL/podrecznik/dokumentacja-referencyjna/sso/)

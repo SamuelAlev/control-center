@@ -164,6 +164,9 @@ class FilesTab extends ConsumerWidget {
               .first
               .timeout(const Duration(seconds: 15));
     final resolveImageDiff = repo?.resolveImageDiff;
+    // Listened to for as long as this tab holds the controller: with nothing
+    // unsent it lives only while something follows it.
+    ref.listen(prInlineCommentsControllerProvider(prRef), (_, _) {});
     final inlineCommentsController = ref.read(
       prInlineCommentsControllerProvider(prRef).notifier,
     );
@@ -176,6 +179,9 @@ class FilesTab extends ConsumerWidget {
     // keyboard handler fires during a tab/route transition) and `ref.read`
     // from an unmounted element throws.
     final scopeNotifier = ref.read(prDiffScopeProvider.notifier);
+    // Listened to, so the toggles live as long as this tab even with the file
+    // tree closed, without a toggle rebuilding the whole diff.
+    ref.listen(prViewedOverridesProvider(prRef), (_, _) {});
     final viewedOverrides = ref.read(prViewedOverridesProvider(prRef).notifier);
     final repoId = prRepoIdFor(ref, pr);
     final spaceId = ref.watch(prSpaceProvider(PrSpaceKey.of(pr))).value;

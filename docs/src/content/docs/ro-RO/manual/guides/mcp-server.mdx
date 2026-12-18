@@ -1,17 +1,11 @@
 ---
 title: Folosește serverul MCP
-description: Îndreaptă un client MCP extern către serverul de instrumente al Control Center, trimite tokenul bearer și află ce expune suprafața.
+description: Indreaptă un client MCP extern către serverul de instrumente al Control Center, trimite-i tokenul de purtător și dă agenților tăi instrumentele altor servere MCP.
 slug: ro-RO/manual/ghiduri-practice/server-mcp
-sourceHash: eb032b11d779e012f558c7244ea52d9eafb04a4b
+sourceHash: 08b563a4103a7cb452769af2cdf0515f7aba1fdd
 ---
 
-Acest ghid îți arată cum să conectezi un client MCP extern — Claude Code, un
-editor, MCP Inspector — la serverul propriu de instrumente al Control Center.
-
-Control Center înregistrează **110** instrumente și le servește prin Model Context
-Protocol, la versiunea de protocol `2024-11-05`. Lipsesc familii întregi de
-instrumente la care te-ai putea aștepta: nu există instrumente pentru întâlniri sau
-calendar și nici instrumente pentru proiecte.
+Acest ghid îți arată cum să conectezi un client MCP extern (Claude Code, un editor, MCP Inspector) la serverul de instrumente propriu al Control Center și cum să conectezi alte servere MCP ale căror instrumente le primesc agenții tăi.
 
 ## Găsește endpointul
 
@@ -19,7 +13,7 @@ Suprafața MCP folosește același listener principal `cc_server`. Nu există un
 MCP separat.
 
 | Endpoint | Metodă   | Scop                                                          |
-| -------- | -------- | ------------------------------------------------------------- |
+| -------- | -------- | -------------------------------------------------------- |
 | `/mcp`   | `POST`   | Transport HTTP streamable — aceasta este ce vorbește un client |
 | `/mcp`   | `DELETE` | Încheie o sesiune                                             |
 | `/sse`   | `GET`    | Flux de notificări trimise de server                          |
@@ -30,23 +24,21 @@ Așadar, o instalare locală implicită se află la `http://127.0.0.1:9030/mcp`.
 2. Citește cardul **Server MCP** — arată dacă rulează sau este oprit și portul pe
    care ascultă
 
-Suprafața este activă implicit la o instalare nouă. Doar proprietarul serverului vede tokenul de pe card și doar el poate porni sau opri endpoint-ul. **Pornește la lansarea aplicației** controlează dacă revine după o repornire; **Pornește** / **Oprește** sunt comenzi de sesiune care nu schimbă această preferință.
+Suprafața este activată implicit. Doar proprietarul serverului vede tokenul și poate porni sau opri endpointul.
 
-Serverul se leagă la loopback implicit, așa că endpointul este accesibil doar de pe
-mașina pe care rulează `cc_server`, în afară de cazul în care l-ai pornit cu
-`--bind any`.
+Serverul se leagă la loopback implicit, așa că endpointul este accesibil doar de pe mașina pe care rulează `cc_server`, în afară de cazul în care l-ai pornit cu `--bind any`. Apoi trimite tokenul de pe cealaltă mașină, adresând serverul prin numele lui public de gazdă.
 
 ## Obține tokenul
 
-Fiecare cerere are nevoie de tokenul MCP al serverului, de pe orice mașină, inclusiv de pe loopback. Serverul îl creează prima dată când pornește. Nu există nicio cale să-l dezactivezi sau să-l ștergi.
+Fiecare cerere are nevoie de tokenul MCP al serverului, de pe orice mașină, inclusiv de pe loopback. Serverul îl creează prima dată când pornește, iar el nu poate fi dezactivat.
 
 1. În **Setări → Server → Servere MCP**, găsește rândul **Token de autentificare**
 2. Apasă **Afișează tokenul** și copiază-l
-3. Ca să îl înlocuiești, apasă **Rotește tokenul**. Serverul trece pe noul token imediat, iar fiecare client care folosește încă pe cel vechi este refuzat până îi dai pe cel nou
+3. Ca să îl înlocuiești, apasă **Rotește tokenul**. Fiecare client care folosește încă pe cel vechi este refuzat până îi dai pe cel nou.
 
 ## Conectează un client
 
-Îndreaptă clientul către endpointul HTTP streamable și trimite tokenul ca `Authorization: Bearer <token>` la fiecare cerere, inclusiv la `GET /sse`. Nu există altă cale de a-l trimite: un token în URL nu este acceptat. Forma exactă a configurației este problema clientului tău.
+Îndreaptă clientul către endpointul Streamable HTTP și trimite tokenul ca `Authorization: Bearer <token>` la fiecare cerere, inclusiv la `GET /sse`. Un token în URL nu este acceptat.
 
 ```json
 {
@@ -60,41 +52,26 @@ Fiecare cerere are nevoie de tokenul MCP al serverului, de pe orice mașină, in
 }
 ```
 
-### Claude Code
-
-Claude Code nu va prelua acest lucru dintr-un `.mcp.json` de proiect — ține
-serverele MCP din sfera proiectului în spatele unui prompt de aprobare la care un
-`claude -p` neinteractiv nu răspunde niciodată. Transmite configurația în mod
-explicit:
+Pentru o rulare non-interactivă a Claude Code, transmite explicit configurația:
 
 ```bash
 claude --mcp-config /path/to/mcp.json --strict-mcp-config
 ```
 
-`--strict-mcp-config` face ca Claude să folosească doar acel fișier, astfel încât
-același server să nu fie descoperit și din proiect și înregistrat de două ori.
+Punct de verificare: cere clientului să își listeze instrumentele. Ar trebui să vezi instrumentele Control Center pentru tichete, spații, memorie, graful de cod și revizuire.
 
-Punct de verificare: cere clientului să își listeze instrumentele. Ar trebui să vezi
-intrări `mcp__*` care acoperă tichete, spații, memorie, graful de cod și revizuirea.
-
-## Ce refuză endpoint-ul
-
-Tokenul deschide fiecare unealtă de pe server, așa că endpoint-ul refuză și orice ar fi putut trimite o pagină web, înainte să se uite la token:
+Endpointul refuză, înainte să se uite la token, orice ar fi putut trimite o pagină web:
 
 | Cerere | Răspuns |
-| ------ | ------- |
+| ----------------------------------------------------------------------- | ------ |
 | Un antet `Origin` care nu este o pagină de pe această mașină (`http://localhost`, `http://127.0.0.1` sau `http://[::1]`, pe orice port) | `403`, "Cross-origin requests are not accepted" |
 | Un antet `Host` care nu este nici adresa loopback și portul acestui listener, nici numele public de gazdă al serverului | `403`, "Unknown host" |
 | Un `POST` al cărui corp nu este `application/json` | `415` |
 | Fără token sau cu unul greșit | `401` |
 
-Ca să servești MCP dincolo de gazdă, pornește serverul cu `--bind any` și trimite tokenul de pe cealaltă mașină, adresând serverul prin numele lui public de gazdă.
-
 ## Limitează fiecare apel la un spațiu de lucru
 
-Fiecare instrument care atinge date din sfera unui spațiu de lucru necesită
-`workspace_id`, iar un apel fără el este refuzat, în loc să fie rezolvat față de un
-spațiu de lucru „curent”:
+Fiecare instrument care atinge date cu domeniu de spațiu de lucru necesită `workspace_id`; un apel fără el este refuzat:
 
 ```json
 {
@@ -104,47 +81,31 @@ spațiu de lucru „curent”:
 }
 ```
 
-Id-ul este cel din browser sau din URL-ul aplicației: `/workspaces/<workspace_id>/…`.
-Singurele excepții sunt instrumentele care acoperă în mod real mai multe spații de
-lucru, cum ar fi `list_workspaces` și instrumentele pentru fluxul de știri — fluxul
-de știri este per utilizator, iar un agent nu are un utilizator al lui, așa că acele
-instrumente operează pe fluxurile proprietarului serverului.
-
-Instrumentele limitate la un repo verifică în plus dacă repo-ul este legat de acel
-spațiu de lucru.
+Id-ul este cel din URL-ul din browser sau din aplicație: `/workspaces/<workspace_id>/…`. Singurele excepții sunt instrumentele care se întind pe mai multe spații de lucru, precum `list_workspaces` și instrumentele fluxului de știri, care operează pe fluxurile proprietarului serverului. Instrumentele limitate la un depozit verifică, de asemenea, că depozitul este legat de acel spațiu de lucru.
 
 ## Află ce va refuza suprafața
 
-- **Filtrarea după mod.** Un apel este rezolvat pe server față de modul spațiului
-  agentului apelant. Un agent aflat într-un mod doar în citire nu poate ajunge la un
-  instrument de scriere omitând `space_id` — modul este căutat, în schimb, din
-  rularea lui activă.
-- **Guardrail-urile de acțiune.** Instrumentele care modifică starea își declară
-  clasele de efect și trec prin aceeași politică pe care o folosește restul
-  produsului. Vezi
-  [Configurează guardrail-urile](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/).
-- **Confirmarea.** Unele instrumente distructive construiesc o sarcină de confirmare
-  care trebuie aprobată înainte ca apelul să continue.
+- **Filtrarea după mod.** Un apel care numește o conversație este verificat față de [modul](/ro-RO/manual/concepte/moduri/) acelei conversații. Un agent nu poate scăpa de modul lui omițând conversația: modul este căutat din rularea lui activă.
+- **Protecții și confirmare.** Instrumentele care modifică trec prin aceeași [politică de acțiuni](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/) ca restul produsului, iar unele întreabă o persoană înainte să ruleze.
+- **Aprobare instrumente.** Proprietarul serverului alege, sub **Aprobare instrumente** din aceeași pagină, care apeluri ale instrumentelor proprii ale Control Center, prin acest endpoint sau de către agenții lui, rulează fără întrebare: **Întreabă întotdeauna**, **Aprobă automat scrierile** sau **Aprobă tot automat**. Citirile sunt mereu permise. Serverele MCP dintr-o rulare respectă politica de acțiuni a acelei rulări.
 
-Catalogul complet este anunțat în `tools/list` fără filtrare la descoperire — un
-client MCP extern refuză să apeleze un instrument care nu se află în lista lui din
-cache, așa că a ascunde instrumentele le strică, în loc să le facă mai ordonate.
+`tools/list` anunță catalogul complet. Vezi [Unelte MCP](/ro-RO/manual/referinta/instrumente-mcp/).
 
 ## Serverele MCP folosite de agenții tăi
 
-Acest ghid se referă la endpoint-ul propriu al Control Center. Cealaltă direcție sunt serverele MCP la care Control Center se conectează și pe care le oferă agenților pe care îi rulează. Le configurezi la **Setări → Server → Servere MCP**, pe două niveluri: pentru întregul spațiu de lucru sau pentru tine. În ambele cazuri, Control Center se conectează la serverul însuși și transmite uneltele lui către rulare, astfel încât harness-ul încorporat și Claude Code primesc aceleași unelte și aceleași cereri de aprobare. O rulare Claude Code le vede sub serverul `control-center`, ca `mcp__control-center__mcp__<server>__<tool>`.
+Cealaltă direcție sunt serverele MCP la care Control Center se conectează și pe care le oferă agenților pe care îi rulează. Le configurezi la **Setări → Server → Servere MCP**, pe două niveluri: pentru întregul spațiu de lucru sau pentru tine. În ambele cazuri, Control Center se conectează la serverul însuși și transmite uneltele lui către rulare, astfel încât harness-ul încorporat și Claude Code primesc aceleași unelte și aceleași cereri de aprobare. Uneltele apar ca `mcp__<name>__<tool>`.
 
 ### Servere din spațiul de lucru
 
 Administratorii spațiului de lucru le adaugă în **Servere MCP ale spațiului de lucru**. Fiecare rulare din spațiul de lucru primește uneltele lor, iar rulările din alte spații de lucru nu.
 
-1. Selectează **Adaugă server** și dă-i un nume scurt: litere, cifre, `-` și `_`, de până la 24 de caractere. Uneltele apar ca `mcp__<name>__<tool>`.
-2. Alege cum să ajungi la el:
-   - **Comandă (stdio):** un executabil și argumentele lui, plus variabilele de mediu de care are nevoie.
-   - **URL (HTTP sau SSE):** endpoint-ul, plus anteturile de care are nevoie, cum ar fi `Authorization: Bearer …`.
+1. Selectează **Adaugă server** și dă-i un nume scurt: litere, cifre, `-` și `_`, de până la 24 de caractere.
+2. Alege **Tip de conexiune**:
+   - **Comandă:** un executabil și argumentele lui, plus variabilele de mediu de care are nevoie.
+   - **HTTP** sau **SSE:** adresa URL, plus anteturile de care are nevoie, cum ar fi `Authorization: Bearer …`.
 3. Salvează. Verificare: serverul afișează **Conectat** și un număr de unelte.
 
-Valorile variabilelor de mediu și ale anteturilor sunt stocate în fișierul de secrete al serverului și nu mai sunt afișate. Ca să schimbi o valoare, înlocuiește-o; ca s-o ștergi, elimină numele.
+Valorile variabilelor de mediu și ale anteturilor sunt stocate ca secrete și nu mai sunt afișate niciodată. Ca să schimbi o valoare, înlocuiește-o; ca s-o ștergi, elimină numele.
 
 O comandă rulează pe mașina serverului, cu utilizatorul serverului, așa că nu pornește până când proprietarul serverului o aprobă. Până atunci apare **Se așteaptă aprobarea**. Un server URL funcționează imediat, dar poate ajunge doar la adrese publice până când proprietarul serverului îl aprobă, ceea ce permite și `localhost` și rețelele private. Când proprietarul serverului salvează un server, aceasta contează drept aprobare. Dacă altcineva schimbă modul în care pornește un server sau unde se conectează, este nevoie de o nouă aprobare. Activarea sau dezactivarea unui server păstrează aprobarea.
 
@@ -152,12 +113,11 @@ O comandă rulează pe mașina serverului, cu utilizatorul serverului, așa că 
 
 Fiecare membru își adaugă serverele proprii în **Serverele tale MCP**, cu același formular. Sunt doar ale tale în acest spațiu de lucru: ceilalți membri nu le văd, iar un server în care te autentifici acționează ca tine.
 
-- Doar rulările pe care le pornești în acest spațiu de lucru primesc uneltele lor. Asta acoperă atât rulările harness-ului încorporat, cât și rulările Claude Code.
-- Rularea unui alt membru, automatizarea pe care nu a pornit-o nimeni și rulările tale din alte spații de lucru nu primesc niciunul dintre ele. Acolo uneltele nu sunt listate, nu pot fi apelate și nu apar în căutarea de unelte.
+- Doar rulările pe care le pornești în acest spațiu de lucru primesc uneltele lor, atât rulările harness-ului încorporat, cât și rulările Claude Code. Rularea unui alt membru, automatizarea pe care n-a pornit-o nimeni și rulările tale din alte spații de lucru nu primesc niciuna dintre ele.
 - Serverul tău poate avea același nume ca un server al spațiului de lucru. În rulările tale, cel folosit este al tău.
 - Serverul tău propriu este accesat prin URL și poate ajunge doar la adrese publice. Doar proprietarul serverului poate adăuga unul propriu care rulează o comandă.
 
-Nici serverele proprii, nici cele ale spațiului de lucru nu sunt servite tokenului MCP sau dispozitivelor asociate, iar resursele și prompturile lor nu sunt transmise mai departe.
+Nici serverele proprii, nici cele ale spațiului de lucru nu sunt servite tokenului MCP sau dispozitivelor asociate.
 
 ### Autentifică-te la un server
 
@@ -167,7 +127,7 @@ Un server cu URL care cere autentificare afișează **Necesită autorizare**.
 2. Aprobă cererea acolo. Browserul revine în Control Center și afișează un cod.
 3. Scrie codul în aplicație. Verificare: serverul afișează **Conectat**.
 
-Autentificarea este păstrată la serverul pentru care a fost făcută. Autentificarea la un server al spațiului de lucru necesită un administrator al spațiului de lucru, iar fiecare rulare din spațiu acționează apoi cu contul cu care s-a autentificat. Autentificarea la serverul tău propriu afectează doar rulările tale. Eliminarea unui server elimină și autentificarea lui.
+Autentificarea la un server al spațiului de lucru necesită un administrator al spațiului de lucru, iar fiecare rulare din spațiu acționează apoi cu contul cu care s-a autentificat. Autentificarea la serverul tău propriu afectează doar rulările tale. Eliminarea unui server elimină și autentificarea lui.
 
 ## Depanare
 
@@ -177,33 +137,13 @@ Autentificarea este păstrată la serverul pentru care a fost făcută. Autentif
 - Verifică dacă portul corespunde portului tău `cc_server`
 - În Claude Code, verifică dacă ai transmis `--mcp-config` și `--strict-mcp-config`
 
-### Eroare 401 Unauthorized
-
-Cererea nu avea token, sau avea unul vechi. Copiază tokenul actual din rândul **Token de autentificare** și trimite-l ca `Authorization: Bearer <token>`. Un token din URL este ignorat.
-
-### Eroare 403 de pe un client care mergea înainte
-
-Cererea avea un `Origin` de la o pagină web sau un `Host` la care serverul nu răspunde. Apelează endpoint-ul dintr-un client, nu dintr-o pagină de browser, folosind adresa loopback a serverului sau numele lui public de gazdă.
-
-### Eroare 415 Unsupported Media Type
-
-Trimite corpurile `POST /mcp` ca `application/json`.
-
-### Un apel de instrument eșuează cu „Missing or invalid argument: workspace_id”
-
-Adaugă `workspace_id`. Nu există niciun spațiu de lucru implicit.
-
-### Un apel de instrument este refuzat ca necunoscut
-
-[Instrumente MCP](/ro-RO/manual/referinta/instrumente-mcp/) listează catalogul.
-Apelează numele exact așa cum apare acolo.
-
 ## Ghiduri conexe
 
-- [Instrumente MCP](/ro-RO/manual/referinta/instrumente-mcp/)
 - [Configurează guardrail-urile](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/)
 - [Rulează un server headless](/ro-RO/manual/ghiduri-practice/ruleaza-server-headless/)
+- [Instrumente MCP](/ro-RO/manual/referinta/instrumente-mcp/)
 
 ## Concepte conexe
 
 - [Arhitectură](/ro-RO/manual/concepte/arhitectura/)
+- [Contextul uneltelor și cache-ul de prompturi](/ro-RO/manual/concepte/contextul-instrumentelor/)

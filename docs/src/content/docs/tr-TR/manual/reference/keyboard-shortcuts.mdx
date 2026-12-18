@@ -2,28 +2,24 @@
 title: Klavye kısayolları
 description: Kapsama göre eksiksiz kısayol kayıt defteri ve her kısayolun hangi koşullarda devreye girdiği.
 slug: tr-TR/kilavuz/referans/klavye-kisayollari
-sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
+sourceHash: 5a45035405e3d06f77de1bc53678888bc5d8d2e6
 ---
 
-Kısayollar tek bir `const` kayıt defterinden gelir: `lib/core/constants/keybindings.dart` içindeki `KeybindingRegistry`. Bu kayıt defteri **50 bağlama** barındırır. **Klavye kısayolları** iletişim kutusu (`?` tuşuna basın veya Yardım menüsünden açın) genel kısayolları ve geçerli ekranın kısayollarını gösterir. **Salt okunur bir referanstır**: yeniden atama arayüzü yoktur ve kullanıcı kısayol dosyası bulunmaz.
+**Klavye kısayolları** iletişim kutusu (`?` tuşuna basarak ya da yardım menüsünden açarak) genel kısayolları ve geçerli ekran için olanları gösterir. Kısayollar yeniden atanamaz.
 
-Aşağıdaki `Cmd`, birincil komut değiştiricisidir — macOS’ta ⌘, Windows ve Linux’ta Ctrl. Bir bağlama ancak komutunun geçerli ekranda kayıtlı bir işleyicisi varsa ve `when` koşulu sağlanıyorsa devreye girer; `!textInputFocus`, tuşun bunun yerine odaklanmış bir metin alanına aktarıldığı anlamına gelir.
+`Cmd` burada birincil komut tuşudur: macOS’ta ⌘, Windows ve Linux’ta Ctrl. “Bir metin alanına yazmadığınız sürece” ifadesi, tuşun bunun yerine odaklanmış bir metin alanına gittiği anlamına gelir. Bir ekran ile genel tablo aynı tuşları bağladığında, ekranın bağlaması geçerlidir.
 
-Rakam tuşlarıyla gezinme kısayolu yoktur. Gelen kutusu, biletler, pull request’ler ve diğerlerine kenar çubuğundan ya da ⌘K ile ulaşılır. Gözlemlenebilirliğin de kısayolu yoktur.
+## Genel
 
-## Genel (19)
+Uygulamanın her yerinde çalışır.
 
-Kapsam `global` olduğundan, kabuk içinde her yerde geçerlidirler.
-
-### Sistem
-
-| Kısayol                                     | Eylem                                              | Koşul                                                          |
-| ------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------- |
+| Kısayol                | Eylem                              | Koşul                  |
+| ------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
 | `Cmd/Ctrl + K`                              | Komut paleti                                       | —                                                              |
 | `Shift + /` (`?`)                           | Klavye kısayolları listesi                         | Bir alana yazı yazmıyor olmak                                  |
 | `Cmd/Ctrl + Z`                              | Geri al                                            | Bir alana yazı yazmıyor olmak (odaklanmış alan kendi geri almasını korur) |
 | `Cmd/Ctrl + Shift + Z`                      | Yinele                                             | Bir alana yazı yazmıyor olmak                                  |
-| `Cmd/Ctrl + Shift + T`                      | Temayı değiştir                                    | —                                                              |
+| `Cmd/Ctrl + Shift + T`                      | Temayı değiştir                                    | Bir alanda ya da pull request’te değilken, kapalı bir sekmeyi yeniden açar |
 | `Cmd/Ctrl + ,`                              | Ayarları aç (`/settings/you/profile` sayfasına düşer) | —                                                              |
 | `Cmd/Ctrl + Shift + Alt + F`                | Odak modunu aç/kapat                               | —                                                              |
 | `Cmd/Ctrl + Shift + W`                      | Çalışma alanı değiştiriciyi aç/kapat               | —                                                              |
@@ -31,82 +27,81 @@ Kapsam `global` olduğundan, kabuk içinde her yerde geçerlidirler.
 | `Cmd/Ctrl + [`                              | Önceki çalışma alanı                               | —                                                              |
 | `Cmd/Ctrl + Alt + 1` … `Cmd/Ctrl + Alt + 9` | 1–9. çalışma alanına geç                          | —                                                              |
 
-## Pull request listesi (3)
+## Gelen kutusu
 
-Kapsam `/pull-requests`. Hepsi `route == '/pull-requests'` koşulunu ve odaklanmış bir metin alanı olmamasını gerektirir; bu yüzden PR ayrıntı rotası listenin üzerinde açıkken devreye girmezler.
+| Kısayol         | Eylem                                                 |
+| -------- | ---------------- |
+| `F`      | Filtre menüsünü aç     |
 
-| Kısayol | Eylem                  |
-| -------- | ---------------------- |
-| `R`      | Yenile                 |
+Bir metin alanına yazmadığınız sürece.
+
+## Pull request listesi
+
+Hepsi listenin kendisini gerektirir (üzerinde açılmış bir pull request’i değil) ve odaklanmış bir metin alanı olmamalıdır.
+
+| Kısayol         | Eylem                                                 |
+| -------- | ---------------- |
+| `R`            | Yenile        |
 | `Enter`  | PR aç                  |
 | `F`      | Filtre menüsünü aç     |
 
-`Enter` (`pr.list-open`) kayıt defterinde tanımlıdır ve **Klavye kısayolları** iletişim kutusunda görünür, ancak **liste ekranı bunun için bir işleyici kaydetmez**, dolayısıyla şu anda devreye girmez. `F` aramayı değil, filtre menüsünü (`pr.list-open-filter`) açar.
+`Enter`, odaklanmış satırı açar.
 
-## Pull request ayrıntısı (2)
+## Pull request ayrıntısı
 
-Kapsam `/pull-requests/`. Yenile, odaklanmış bir metin alanı gerektirmez. Sekme kapatmanın metin girişi koruması yoktur (⌘ ile değiştirilmiş bir tuş vuruşu hiçbir zaman düz metin değildir) ve listede devreye girmemesi için bir rota düzenli ifadesi vardır.
-
-| Kısayol        | Eylem         | Koşul                              |
-| -------------- | ------------- | ---------------------------------- |
+| Kısayol                | Eylem                              | Koşul                  |
+| ---------------------- | ----------------- | --------------------- |
 | `R`            | Yenile        | Bir alana yazı yazmıyor olmak      |
-| `Cmd/Ctrl + W` | Sekmeyi kapat | Bir `/pull-requests/<…>` konumunda |
+| `Cmd/Ctrl + W`         | Sekmeyi kapat     | —                     |
+| `Cmd/Ctrl + Shift + T` | Kapatılan sekmeyi yeniden aç | —                     |
+| `Cmd/Ctrl + P`         | Dosyaya git        | —                     |
 
-Sekme değiştirme (`1`/`2`/`3`), dosyayı görüldü olarak işaretleme/daraltma (`V`/`C`), dosya listesi (`T`) ve diff içinde arama (`Cmd/Ctrl + F`), diff görüntüleyicinin kendi işleyicisine aittir — bkz. [Kayıt defteri dışındaki diff görüntüleyici tuşları](#kayıt-defteri-dışındaki-diff-görüntüleyici-tuşları).
+Diff’in kendi tuşları vardır: bkz. [Diff görüntüleyici](#diff-görüntüleyici).
 
-## Gelen kutusu (1)
+## GitHub kullanıcı ve ekip profilleri
 
-| Kısayol | Eylem                  |
-| -------- | ---------------------- |
-| `F`      | Filtre menüsünü aç     |
+`/users/<login>` ve `/teams/<organization>/<slug>` üzerinde, bir metin alanına yazmadığınız sürece.
 
-`route == '/inbox'` koşulunu ve odaklanmış bir metin alanı olmamasını gerektirir.
-
-## GitHub kullanıcı ve ekip profilleri (3)
-
-Kapsam `/users/`. `when` koşulu, `/users/<login>` **veya** `/teams/<organization>/<slug>` ile eşleşen bir düzenli ifadedir; ayrıca odaklanmış bir metin alanı olmamalıdır.
-
-| Kısayol        | Eylem         |
-| -------------- | ------------- |
+| Kısayol         | Eylem                                                 |
+| -------------- | ------------ |
 | `R`            | Yenile        |
 | `/`            | Aramaya odaklan |
 | `Cmd/Ctrl + F` | Aramaya odaklan |
 
-## Alanlar (9)
+## Alanlar
 
-Kapsam `/spaces`. `when` koşulları bir düzenli ifade kullanır; böylece hem alan listesinde (`/spaces`) hem de seçili bir alanda (`/spaces/<id>`) devreye girerler.
+Alan listesinde ve bir alanın içinde.
 
 | Kısayol                | Eylem                              | Koşul                  |
-| ---------------------- | ---------------------------------- | ---------------------- |
-| `Enter`                | Mesaj gönder                       | —                      |
-| `Cmd/Ctrl + N`         | Yeni alan                          | Bir `/spaces` rotasında |
+| ---------------------- | ---------------------- | --------------------- |
+| `Enter`                | Mesaj gönder           | Yazma alanında       |
+| `Cmd/Ctrl + N`         | Yeni alan              | —                     |
 | `J`                    | Sonraki alan                       | Bir alana yazı yazmıyor olmak |
 | `K`                    | Önceki alan                        | Bir alana yazı yazmıyor olmak |
 | `Cmd/Ctrl + Shift + D` | Bas konuş dikte                    | —                      |
-| `Cmd/Ctrl + T`         | Düzenleyici sekmesini aç           | Bir `/spaces` rotasında |
-| `Cmd/Ctrl + W`         | Düzenleyici sekmesini kapat        | Bir `/spaces` rotasında |
-| `Cmd/Ctrl + B`         | Düzenleyici kenar çubuğunu aç/kapat | Bir `/spaces` rotasında |
-| `Cmd/Ctrl + P`         | Dosyaya git                         | Bir `/spaces` rotasında |
+| `Cmd/Ctrl + T`         | Düzenleyiciyi aç       | —                     |
+| `Cmd/Ctrl + W`         | Düzenleyici sekmesini kapat | —                     |
+| `Cmd/Ctrl + Shift + T` | Kapatılan sekmeyi yeniden aç | —                     |
+| `Cmd/Ctrl + B`         | Düzenleyici kenar çubuğunu aç/kapat | —                     |
+| `Cmd/Ctrl + P`         | Dosyaya git        | —                     |
 
-Dosyaya git, konuşmanın dosyaları üzerinde bir seçici açar. Hiçbir şey yazmadığınızda en son açtığınız dosyaları listeler; yazdığınızda konuşmanın worktree'lerindeki tüm dosyalarda arar. `Enter` seçili dosyayı yeni bir sekmede açar, `Cmd/Ctrl + Enter` ya da satırdaki bölme düğmesi onu sağdaki bir bölmede açar, son açılan bir satırdaki `×` ise onu listeden kaldırır.
+**Kapatılan sekmeyi yeniden aç**, son kapatılan sekmeyi eski bölmesi ve konumuyla geri getirir; 20 geriye kadar. **Dosyaya git**, son açtığınız dosyaları listeler ve yazarken çalışma ağacının dosyalarını arar; `Enter` seçimi yeni bir sekmede, `Cmd/Ctrl + Enter` ise sağdaki bir bölmede açar.
 
-Enter ile gönderme, composer metin alanına aittir; bas konuş ise composer’ın mikrofon düğmesine aittir (kendi donanım klavyesi işleyicisi). Her ikisi de **Klavye kısayolları** iletişim kutusunun gösterebilmesi için kayıt defterinde listelenir.
+## Çalışma alanı seçici
 
-## Çalışma alanı seçici (2)
+`/workspaces` üzerinde.
 
-Kapsam `/workspaces`; yalnızca seçicinin kendisinde geçerlidir.
-
-| Kısayol        | Eylem                     |
-| -------------- | ------------------------- |
+| Kısayol         | Eylem                                                 |
+| -------------- | ----------------------- |
 | `Cmd/Ctrl + N` | Yeni çalışma alanı        |
 | `Enter`        | Seçili çalışma alanını aç |
 
 `Enter`, odaklanmış bir metin alanı gerektirmez.
 
-## Ayarlar (6)
+## Ayarlar
 
 | Kısayol        | Eylem                  | Ekran                                |
-| -------------- | ---------------------- | ------------------------------------ |
+| -------------- | ---------------------- | ----------------------------------- |
 | `J`            | Sonraki ayar sayfası   | Herhangi bir `/settings` rotası, yazı yazmıyor olmak |
 | `K`            | Önceki ayar sayfası    | Herhangi bir `/settings` rotası, yazı yazmıyor olmak |
 | `/`            | Ayarlarda ara         | Herhangi bir `/settings` rotası, yazı yazmıyor olmak |
@@ -114,11 +109,11 @@ Kapsam `/workspaces`; yalnızca seçicinin kendisinde geçerlidir.
 | `Cmd/Ctrl + N` | Depo ekle              | Ayarlar → Çalışma alanı → Depolar    |
 | `R`            | Adaptörleri yeniden tara | Ayarlar → Sunucu → Model sağlayıcıları |
 
-## Haber akışı (5)
+## Haber akışı
 
-Kapsam `/newsfeed`. Hepsi `route == '/newsfeed'` koşulunu ve odaklanmış bir metin alanı olmamasını gerektirir.
+Makale listesinde, bir metin alanına yazmadığınız sürece.
 
-| Kısayol | Eylem            |
+| Kısayol         | Eylem                                                 |
 | -------- | ---------------- |
 | `J`      | Sonraki makale   |
 | `K`      | Önceki makale    |
@@ -126,12 +121,12 @@ Kapsam `/newsfeed`. Hepsi `route == '/newsfeed'` koşulunu ve odaklanmış bir m
 | `S`      | Yer imini aç/kapat |
 | `R`      | Akışları yenile  |
 
-## Kayıt defteri dışındaki diff görüntüleyici tuşları
+## Diff görüntüleyici
 
-PR diff görüntüleyici bunları kendisi işler (`PrDiffKeyboardHandler`). Arama/görüldü/daraltma yalnızca kayıt defteri yorumlarında belirtilir: hiçbir dağıtıcı işleyici kaydedilmediğinden, dağıtıcı bunları diff görünümüne bırakır. Bunlar, **Klavye kısayolları** iletişim kutusunda kendi satırları olarak görünmez.
+Pull request diff’i bunları kendisi yönetir. **Klavye kısayolları** iletişim kutusunda görünmezler.
 
 | Kısayol         | Eylem                                                 |
-| --------------- | ----------------------------------------------------- |
+| --------------- | ---------------------------------------------------- |
 | `Cmd/Ctrl + F`  | Diff içinde ara                                       |
 | `J` / `K`       | Sonraki / önceki dosya                                |
 | `V`             | Odaklanmış dosyada görüldü durumunu aç/kapat          |
@@ -144,9 +139,20 @@ PR diff görüntüleyici bunları kendisi işler (`PrDiffKeyboardHandler`). Aram
 
 ## Tarayıcıya ayrılmış kombinasyonlar
 
-Web yapımında tarayıcı, bazı hızlandırıcıları sayfa onları görmeden tüketir; bu yüzden eşleşen bağlamalar orada asla devreye giremez. Masaüstünde normal şekilde çalışırlar. Birincil komut değiştiricisiyle birlikte kullanıldığında ayrılanlar: `T`, `W`, `N` ve `1`–`9` rakamları.
+Web uygulamasında tarayıcı, `Cmd/Ctrl` ile birlikte `T`, `W`, `N` ya da `1`–`9` rakamını, Shift ya da Alt ile birlikte ya da tek başına, sayfa görmeden önce kendisi alır. **Klavye kısayolları** iletişim kutusu bunları **Tarayıcıya ayrılmış** olarak işaretler. Masaüstü uygulamasında normal çalışırlar.
 
-Bu, `Cmd/Ctrl + Alt + 1`–`9` çalışma alanı geçişini, `Cmd/Ctrl + N` kombinasyonunu (yeni alan, yeni çalışma alanı, yeni ajan, depo ekle) ve alanlardaki ve PR ayrıntısındaki `Cmd/Ctrl + T` / `Cmd/Ctrl + W` kombinasyonlarını kapsar.
+Bu, `Cmd/Ctrl + Alt + 1`–`9` ile çalışma alanı geçişini, çalışma alanı değiştiriciyi (`Cmd/Ctrl + Shift + W`), `Cmd/Ctrl + Shift + T`, `Cmd/Ctrl + N` (yeni alan, yeni çalışma alanı, yeni ajan, depo ekle) ve alanlarda ve pull request’lerde `Cmd/Ctrl + T` / `Cmd/Ctrl + W` kombinasyonlarını kapsar.
+
+## Erişilebilirlik
+
+- **Her denetim klavyeyle.** Tab denetimler arasında hareket eder; bir denetime tıklamak onu da odaklar, dolayısıyla Tab oradan devam eder. Sekmeler, segmentli düğmeler, radyo grupları ve takvimin mini ayı her biri tek bir Tab durağıdır; içlerinde ok tuşları, Home ve End çalışır. Bir menüde ya da seçim kutusunda bir harfe basmak, eşleşen satıra atlar.
+- **Menüler ve iletişim kutuları.** Açıldıklarında odağı alırlar, Tab’ı içlerinde tutarlar, `Escape` ile kapanır ve odağı onları açan öğeye geri verirler. `Shift + F10` ya da menü tuşu, sekme düzenleyicilerinde, ajan satırlarında ve bilet satırlarında bağlam menüsünü açar.
+- **Bildirimler.** `F6` en yeni bildirime ve geri gider; odaklanmış bir bildirim geri sayımını durdurur.
+- **Ayraçlar ve kaydırıcılar.** Bir bölme ayracı bir Tab durağıdır: ok tuşları onu hareket ettirir, `Shift` + ok onu daha fazla hareket ettirir, Home ve End ise onu iki uca götürür. Kaydırıcılar ok tuşlarını, Page Up, Page Down, Home ve End’i kabul eder.
+- **Ekran okuyucular.** Denetimler adlarını ve durumlarını, metin alanları etiketlerini, ipucunu ve hatalarını, bildirimler ise geldikçe duyurur.
+- **Azaltılmış hareket.** Sistemdeki azaltılmış hareket ayarı açıkken, bir düzenleyici bölmesini açmak gibi animasyonlar hemen yerine oturur.
+- **Metin boyutu.** Düğmeler, kenar çubuğu satırları ve anahtarlar sistemin metin boyutuyla birlikte büyür.
+- **Geri ve ileri kaydırma.** Masaüstü uygulamasında, iki parmakla yapılan bir trackpad kaydırması ziyaret ettiğiniz sayfalarda geri ve ileri gider. macOS’ta bu, sistemin **Sayfalar arasında kaydırma** ayarını izler.
 
 ## Ayrıca bakınız
 

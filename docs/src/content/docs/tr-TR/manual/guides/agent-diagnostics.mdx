@@ -2,10 +2,8 @@
 title: Bir ajanı tanılama
 description: Bir ajan çalıştırma üretmeyi bıraktığında çalıştırma günlüğü, adaptör yoklaması, sunucu durumu ve ana makine tanılamaları üzerinden ilerleyin.
 slug: tr-TR/kilavuz/nasil-yapilir/ajan-tanilama
-sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
+sourceHash: 44fd765dfcbeaf3e331aea8975346f28d9c3da6a
 ---
-
-Bu kılavuz, bir ajanın neden çalıştırma üretmediğini nasıl bulacağınızı gösterir.
 
 Yukarıdan aşağıya doğru ilerleyin: önce ajanın kendi çalıştırmaları, sonra arka ucu, sonra sunucu, sonra ana makine.
 
@@ -13,68 +11,45 @@ Yukarıdan aşağıya doğru ilerleyin: önce ajanın kendi çalıştırmaları,
 
 **Ayarlar → Çalışma alanı → Ajanlar** → ajanı seçin → **Loglar**.
 
-Her çalıştırma bir durum rozeti, bir süre (devam ederken "Running…"), başlangıç ve tamamlanma zamanları, PID'si ve kullandığı adaptörü gösterir. **Görünüm**, o çalıştırmanın ham olay akışını açar. **Durdur**, çalışan bir süreci sonlandırır ve çalıştırmayı "Killed by user" olarak işaretler; başlıktaki **Çalışanı sonlandır** ise o ajanın bu çalışma alanındaki devam eden her çalıştırması için aynısını yapar. Yalnızca üyesi olduğunuz çalışma alanlarındaki canlı ajan çalıştırmalarını görebilir ve durdurabilirsiniz; sunucu sahibi hepsini görür ve durdurur.
+**Görünüm** çalıştırmanın ham olay akışını açar. **Durdur** çalışan bir çalıştırmayı durdurur; **Çalışanı sonlandır** ise bu çalışma alanındaki bu ajanın canlı olan her çalıştırmasını durdurur.
 
 Şöyle okuyun:
 
-- **Hiç çalıştırma yok** — gönderim hiç gerçekleşmedi. Composer'daki anmalar `@` ile sözcük karakterlerinden (harfler, rakamlar, alt çizgi) oluşur. Çözümleme, ajan adı üzerinde tam veya önek eşleşmesidir; bu nedenle `@code-reviewer`, `code` olarak ayrıştırılır ve yine de `code-reviewer` adlı bir ajanı uyandırabilir. Boşluk içeren bir ad, tek bir belirteç olarak anılamaz. Ardından 2. adıma geçin.
-- **Hemen hatayla biten bir çalıştırma** — **Görünüm**'ü açın. Arka ucun başlatılamaması burada bir süreç hatası olarak görünür. "Bu sunucuda sandbox yok, bu yüzden burada ajanları yalnızca sahibi çalıştırabilir." ifadesi, sunucunun makinesinde bir işletim sistemi sandbox’ı olmadığını ve sunucu sahibi olmadığınızı gösterir; bkz. [Sandbox ilkelerini yapılandırma](/tr-TR/kilavuz/nasil-yapilir/sandbox-politikalari/#ajanım-bu-sunucuda-sandbox-yok-nedeniyle-reddedildi).
-- **"Running…" durumunda takılı kalan bir çalıştırma** — durdurun, ardından ajanın **Ayarlar** sekmesinde **Sessizlik zaman aşımı (dakika)** değerini denetleyin. Ayarlanmamış bir zaman aşımı, moda özgü varsayılanı kullanır.
-- **İşe yarar çıktısı olmayan tamamlanmış bir çalıştırma** — bildirdiği çıktıyı üretmeden biten bir çalıştırmada çalıştırma günlüğünün durumu `completed` olarak kalır; gerçek gösterge rozet değil, özet metnidir.
-
-Loglar sekmesi maliyet göstermez. Harcama için **Gözlemlenebilirlik → İçgörüler** içindeki ajan başına tabloyu kullanın.
+- **Hiç çalıştırma yok.** Mesaj ajana hiç ulaşmadı. Mesajınızın onu `@` ve adıyla andığını denetleyin, ardından 2. adıma geçin.
+- **Hemen hatayla biten bir çalıştırma.** **Görünüm**'ü açın. Arka ucun başlatılamaması burada bir süreç hatası olarak görünür. "Bu sunucuda sandbox yok, bu yüzden burada ajanları yalnızca sahibi çalıştırabilir." ifadesi, sunucunun makinesinde bir işletim sistemi sandbox'ı olmadığını ve sunucu sahibi olmadığınızı gösterir; bkz. [Sandbox ilkelerini yapılandırma](/tr-TR/kilavuz/nasil-yapilir/sandbox-politikalari/#ajanım-bu-sunucuda-sandbox-yok-nedeniyle-reddedildi).
+- **"Running…" durumunda takılı kalan bir çalıştırma.** Durdurun, ardından ajanın **Ayarlar** sekmesinde **Gelişmiş** altındaki **Sessizlik zaman aşımı (dakika)** değerini denetleyin.
+- **Yararlı çıktısı olmayan tamamlanmış bir çalıştırma.** Durum yalnızca çalıştırmanın bittiğini söyler; işi yapıp yapmadığını görmek için özetini okuyun.
 
 ## 2. Ajanın arka ucunu denetleyin
 
-**Ayarlar → Sunucu → Model sağlayıcıları** (`/settings/server/providers`).
+**Ayarlar → Sunucu → Model sağlayıcıları**.
 
-**Algılanan runner'lar** listesi her adaptörü yoklama sonucuyla birlikte gösterir — kurulu bir sürüm, "Denetleniyor…" veya "Bulunamadı" — ayrıca çözümlenen yolu ve bulunan bir CLI için yetenek çipleri. Yeniden yoklamak için sayfa başlığındaki **Yenile**'ye tıklayın.
-
-Yoklama, baktığınız makinede değil `cc_server`'ı barındıran makinede çalışır. Web istemcisindeyseniz veya eşleştirilmiş bir cihazdaysanız, "Bulunamadı" CLI'nin sunucu ana makinesinde eksik olduğu anlamına gelir.
+**Algılanan runner'lar** listesi, her adaptörün yoklama sonucunu (kurulu bir sürüm, **Denetleniyor…** ya da **Bulunamadı**) ve yolunu gösterir. Yeniden yoklamak için **Yenile**'ye tıklayın. Yoklama, baktığınız makinede değil sunucuyu barındıran makinede çalışır: web istemcisinde ya da eşleştirilmiş bir cihazda "Bulunamadı", CLI'nin sunucu ana makinesinde eksik olduğu anlamına gelir.
 
 Doğrulanacak iki şey:
 
-- **Ajanın hiç değilse bir adaptörü ayarlı mı.** Adaptörü boş olan bir ajan **Control Center (built-in)** adaptörüne gönderilir ve çalıştırma günlüğüne `cc-harness` yazılır; böylece döküm neyin çalıştığını adıyla söyler. Model de yoksa Anthropic'ten varsayılanını ister — bir Anthropic hesabı bağlamadıysanız bu, `No credential for provider "anthropic"` hatasıyla başarısız olur. Önceden tanımlı uzmanlar adaptörsüz gelir.
-- **Yerleşik adaptörün bir modeli var mı.** Model listesi, aynı sayfanın aşağısında bağlanan sağlayıcılardan canlı olarak gelir; bu nedenle kayıtlı kimlik bilgisi olmayan bir sağlayıcı hiç model sağlamaz.
+- **Ajanın bir adaptörü var.** Adaptörü olmayan bir ajan **Control Center (built-in)** üzerinde çalışır. Model de yoksa Anthropic'ten varsayılanını ister; bu da bir Anthropic hesabı bağlamadıysanız `No credential for provider "anthropic"` hatasıyla başarısız olur.
+- **Yerleşik adaptörün bir modeli var.** Model listesi, aynı sayfanın aşağısında bağlanan sağlayıcılardan gelir; bu nedenle kimlik bilgisi olmayan bir sağlayıcı hiç model eklemez.
 
-Adaptör kataloğunun kendisi sabittir — yeni bir adaptör kaydetmenin hiçbir yolu yoktur. Burada adaptör başına değiştirebileceğiniz şeyler, o adaptörün başlatma argümanları ve ortam değişkenleridir. Kimlik bilgileri çözümlenirken adaptör başına ortam geçersiz kılmanın, bağlı bir sağlayıcı hesabını sessizce geçtiğini unutmayın.
+Bu sayfada her adaptör için ayarladığınız **Ek argümanlar** ve **Ortam değişkenleri** cihazınızda kalır ve çalıştırmalara ulaşmaz.
 
 ## 3. Sunucuyu denetleyin
 
-**Ayarlar → Sunucu → Bağlantı ve durum** (`/settings/server/connection`), bu istemcinin hangi sunucuyla konuştuğunu ve sunucunun neler bildirdiğini gösterir.
+**Ayarlar → Sunucu → Bağlantı ve durum**, bu istemcinin hangi sunucuyla konuştuğunu ve sunucunun neler bildirdiğini gösterir.
 
-Headless bir sunucuda `GET /healthz`, istemci olmadan aynı bilgiyi verir. Tasarımı gereği kimlik doğrulama istemez ve CORS'a açıktır:
+Başsız bir sunucu için, `GET /healthz` istemci olmadan ve oturum açmadan aynı bilgiyi verir:
 
 ```
 curl http://localhost:9030/healthz
 ```
 
-Sunucunun durumunu, saniye cinsinden çalışma süresini, canlı bağlantı sayısını, bağlanılan portu, yapı sürümünü ve git SHA'sını, çalışma alanı şema sürümünü, RPC katalog sürümünü, sunucu kimliğini, adını ve kimlik parmak izini, bağlamanın güvensiz olup olmadığını ve `watching` / `indexing` / `pending` sayaçlarını içeren bir `codeGraph` bloğunu döndürür. Bir önbellek trafik gördüyse ayrıca bir `caches` bloğu içerir; bir demo sunucusu `demo: true` ekler.
-
-Bir değişiklik "testlerde çalışıyor ama uygulamada çalışmıyor" olduğunda bilinmesi gereken iki şey:
-
-- Masaüstü uygulaması, kaynak kod yerine **önceden derlenmiş** bir `cc_server` ikili dosyasını başlatmayı tercih eder. Yeni bir RPC işlemi veya MCP aracı, ikili dosya yeniden derlenene kadar ortaya çıkmaz; alt sürecin git SHA'sı uygulamanınkinden farklıysa önyükleme günlüğe bir uyarı yazar.
-- Masaüstü uygulaması, 20 saniye içinde hazır olduğunu bildiren banner'ını yazdırmayan başlatılmış sunucuyu sonlandırır ve bir hata ekranına düşer.
-
 ## 4. Ana makineyi denetleyin
 
-**Ayarlar → Sunucu → Bakım**, **Tanılama ve gizlilik** bölümüyle açılır (`/settings/server/maintenance?section=diagnostics`); sayfanın ana makine düzeyindeki bölümüdür. Şunları içerir:
+**Ayarlar → Sunucu → Bakım** bölümü **Tanılama ve gizlilik** ile açılır:
 
-- **Korumalı alan** — ana anahtar, algılanan arka uç ve bir kurulum ipucu. Sunucudan yalnızca algılanan arka uç gelir; aşağıdaki Dikkat bölümüne bakın.
-- **Anlamsal arama** — cihaz üzerindeki gömme modelinin yaşam döngüsü: kurulu, yüzdeyle indiriliyor, kurulu değil veya kurulum hatası. Model kurulana kadar bellek ve kod araması yalnızca anahtar sözcükle çalışır.
-- **Sistem davranışı** — ajanlar çalışırken bilgisayarı uyanık tut.
-- **Log düzeyi** — bir hatayı yeniden üretmeden önce yükseltin.
-- **Gizlilik** — ham diff içeriğinin ajanın modeline iletilip iletilmeyeceği ve çökme raporlarının gönderilip gönderilmeyeceği.
-
-**Cihaz varsayılanlarını geri yükle**, başlığın yanında, bu cihazın bu sayfa bölümü için sakladıklarını geri yükler: korumalı alan otomatik seçilen arka uçla açık, uyanık tutma açık, günlük tutma kapalı. İki gizlilik anahtarını sizin ayarladığınız gibi bırakır ve varsayılanlardan hiçbir şey farklı değilken devre dışı kalır.
-
-:::caution[Bu bölüm ana makineyi bildirir; denetimleri istemci tarafındadır]
-Algılama ve uygulama uyuşuyor: algılayıcı yerel bir arka uç bildiriyorsa, o ana makinedeki ajan çalıştırmaları gerçekten onun içine alınır. Ancak bu bölümdeki tek canlı şey algılayıcıdır. Ana anahtar ve arka uç seçici cihazınızda saklanan tercihlerdir ve sunucu bunların hiçbirini okumaz — sunucunun kendi anahtarı `--sandbox`'tır (varsayılan olarak `on`, vazgeçmek için `off`).
-
-Dolayısıyla buradaki bir uyarı üzerinde durmaya değer. Arka ucu olmayan bir ana makinede, sunucu sahibi dışındaki birinin ajan çalıştıramamasının nedeni tam olarak budur. Sunucunun hangi durumda olduğunu doğrulamak için başlangıç günlüğünü okuyun: arka uç notuyla birlikte `agent sandbox ON`, bir kurulum ipucuyla `no OS-native agent sandbox on this host` ya da `agent sandbox DISABLED by --sandbox off` yazar ve sunucunun maruziyet satırı `sandbox=native`, `sandbox=unavailable` ya da `sandbox=off` taşır. `GET /healthz` hiçbir sandbox alanı taşımaz.
-
-Arka ucun olmadığı yerlerde — Windows'ta her zaman, `bwrap` ve `socat` olmadan Linux veya WSL2'de — yalnızca çalıştırmadan sorumlu kişi sunucu sahibi olan çalıştırmalar başlar; diğerlerininki reddedilir. Orada başlayan çalıştırmalar ve `--sandbox off` altındaki her çalıştırma sandbox'a **alınmaz**, ve onları sınırlayan şeyler şunlardır: konuşmanın kendi checkout'u, salt okunur forge belirteci ve push ağ geçidi, eylem korumaları, ortam temizliği ve modunun izin verdiği araç yüzeyi.
-:::
+- **Korumalı alan**: bu ana makinenin bir işletim sistemi korumalı alanına sahip olup olmadığı ve hangi arka uç olduğu. Sunucunun kendisinin neyi zorunlu kıldığını denetlemek için bkz. [Ajan çalıştırmalarınızın korumalı alanda çalışıp çalışmadığını denetleyin](/tr-TR/kilavuz/nasil-yapilir/sandbox-politikalari/#ajan-çalıştırmalarınızın-sandboxa-alınıp-alınmadığını-denetleme).
+- **Anlamsal arama**: cihaz üzerindeki gömme modelinin kurulu olup olmadığı. Kurulana kadar bellek ve kod araması yalnızca anahtar sözcükle çalışır.
+- **Log düzeyi**: bir hatayı yeniden üretmeden önce yükseltin.
 
 ## Sık karşılaşılan hatalar
 
@@ -86,23 +61,19 @@ CLI'yi **sunucu ana makinesine** kurun, ardından Model sağlayıcıları sayfas
 
 Git'in ya da ajanın ne yazdırdığını okuyun. `Control Center policy: …`, bir eylem kuralının bunu reddettiği ya da bir onayın yanıtsız kaldığı anlamına gelir: **Ayarlar → Çalışma alanı → Ajan izinleri** altında **Uzak depoya push et** ve **Pull request aç** kurallarını denetleyin. Git, Control Center'ın push edebilen bir GitHub kimlik bilgisi olmadığını söylüyorsa GitHub App'i o depoya kurun ya da GitHub'ı bağlayın.
 
-### Anlamsal arama işe yarar bir şey döndürmüyor
-
-**Ayarlar → Sunucu → Bakım → Anlamsal arama** yolunu denetleyin. Gömme modeli kurulana kadar arama yalnızca anahtar sözcükle çalışır. Model kurulmadan önce yazılan satırlar hiçbir zaman geriye dönük doldurulmaz; bu nedenle sonrasında bile yalnızca anahtar sözcükle aranır.
-
 ### Sunucu hiç önyüklenmiyor
 
-Yerel kitaplıklar zorunludur ve bozulmuş bir mod yoktur. Eksik bir dylib veya eksik bir kod modu runner'ı (`bin/codemode/cc_codemode`) yüzünden `cc_server` başlamayı reddeder ve hatada sorunlu dosyayı adıyla belirtir. Yerel dosyaları `scripts/natives/build_natives.sh` ile hazırlayın ve sunucu ikili dosyasını `scripts/build_server.sh` ile yeniden derleyin.
+Eksik bir yerel kitaplık ya da kod modu runner'ı, sunucunun başlamayı reddetmesine ve eksik dosyayı adıyla belirtmesine yol açar. Bozulmuş bir mod yoktur: yeniden kurun ya da kaynaktan derleme için yerel dosyaları `scripts/natives/build_natives.sh` ile hazırlayıp `scripts/build_server.sh` ile yeniden derleyin.
 
 ### Bir betik başarısız oldu ya da kod modu sunulmuyor
 
-Bir [kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/) betiğinin ne yaptığını görmek için, konuşmadaki satırında **Kaydı aç** üzerinden ya da **Gözlemlenebilirlik → Kod çalıştırmaları** üzerinden betiğin kaydını açın. Kayıt, betiğin nasıl bittiğini sade bir dille söyler (süresi doldu, işlemci süresini tüketti, bellek sınırına ulaştı, bir hata fırlattı) ve yaptığı her araç çağrısını, korumaların izin verdiğini, bir kişinin onayladığını ya da reddedildiğini göstererek listeler.
+Bir [kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/) betiğinin ne yaptığını görmek için, satırındaki konuşmadaki **Kaydı aç** düğmesinden ya da **Gözlemlenebilirlik** sayfasındaki **Kod çalıştırmaları**'ndan betiğin kaydını açın.
 
-Ajanın hiç `repl` aracı yoksa **Ayarlar → Çalışma alanı → Kod modu** bölümünü açın. **Durum** altında **Bu sunucuda** satırı **Kullanılabilir** ya da **Kullanılamıyor** der; **Kullanılamıyor** sunucunun betik runner'ını bu ana makinede kilitleyemediği anlamına gelir ve sayfa nedenini belirtir. Sunucunun başlangıç günlüğünde aynı satır vardır (`code_mode=…`). Çalışma alanı olmayan, çalışma alanı sınırları okunamayan ya da çalıştırma günlüğü yazılamayan bir çalıştırma da `repl` almaz ve araçlarını doğrudan çağırır.
+Ajanın hiç `repl` aracı yoksa **Ayarlar → Çalışma alanı → Kod modu** bölümünü açın. Orada **Kullanılamıyor** sunucunun ana makinesinde betik çalıştıramadığı anlamına gelir ve sayfa nedenini belirtir. Sunucunun başlangıç günlüğünde aynı satır bulunur (`code_mode=…`).
 
 ### Bir eylem sessizce reddediliyor
 
-Onaylayıcı bağlı değilken `prompt` koruma kararı, tasarım gereği reddedilir. Çalışma alanının kurallarını **Ayarlar → Çalışma alanı → Ajan izinleri** altından denetleyin.
+Yanıtlayan bulunmayan bir onay isteği, bekleme süresi dolduğunda reddedilmiş sayılır. Çalışma alanının kurallarını **Ayarlar → Çalışma alanı → Ajan izinleri** altında denetleyin.
 
 ## İlgili kılavuzlar
 

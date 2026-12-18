@@ -40,7 +40,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 't1',
         eventType: 'ExternalPrDetected',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         enabled: true,
         cronExpression: '0 9 * * *',
@@ -59,7 +59,7 @@ void main() {
       );
       expect(trigger.id, 't1');
       expect(trigger.eventType, 'ExternalPrDetected');
-      expect(trigger.templateId, 'tpl');
+      expect(trigger.pipelineId, 'tpl');
       expect(trigger.workspaceId, 'ws');
       expect(trigger.enabled, isTrue);
       expect(trigger.cronExpression, '0 9 * * *');
@@ -82,7 +82,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 't1',
         eventType: 'schedule',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
       );
       final after = DateTime.now();
@@ -105,19 +105,19 @@ void main() {
         () => PipelineTrigger(
           id: 't1',
           eventType: '',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
         ),
         throwsA(isA<ArgumentError>()),
       );
     });
 
-    test('throws when templateId is empty', () {
+    test('throws when pipelineId is empty', () {
       expect(
         () => PipelineTrigger(
           id: 't1',
           eventType: 'schedule',
-          templateId: '',
+          pipelineId: '',
           workspaceId: 'ws',
         ),
         throwsA(isA<ArgumentError>()),
@@ -129,7 +129,7 @@ void main() {
     PipelineTrigger triggerWith(Map<String, dynamic> match) => PipelineTrigger(
       id: 't1',
       eventType: 'e',
-      templateId: 'tpl',
+      pipelineId: 'tpl',
       workspaceId: 'ws',
       match: match,
     );
@@ -172,7 +172,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 't1',
         eventType: 'schedule',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         cronExpression: 'every:300',
       );
@@ -184,7 +184,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 't1',
         eventType: 'schedule',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         cronExpression: 'every:  120 ',
       );
@@ -195,7 +195,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 't1',
         eventType: 'schedule',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         cronExpression: '0 9 * * *',
       );
@@ -206,7 +206,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 't1',
         eventType: 'schedule',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
       );
       expect(trigger.intervalSeconds, isNull);
@@ -216,7 +216,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 't1',
         eventType: 'schedule',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         cronExpression: 'every:soon',
       );
@@ -227,7 +227,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 't1',
         eventType: 'schedule',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         cronExpression: '*/15 * * * *',
       );
@@ -240,7 +240,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 't1',
         eventType: 'schedule',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         cronExpression: 'every:300',
       );
@@ -251,7 +251,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 't1',
         eventType: 'schedule',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
       );
       expect(trigger.cronSchedule, isNull);
@@ -263,7 +263,7 @@ void main() {
         PipelineTrigger(
           id: 't1',
           eventType: eventType,
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           webhookToken: webhookToken,
         );
@@ -289,7 +289,7 @@ void main() {
     final base = PipelineTrigger(
       id: 't1',
       eventType: 'e',
-      templateId: 'tpl',
+      pipelineId: 'tpl',
       workspaceId: 'ws',
       enabled: true,
       nextRunAt: DateTime.utc(2026, 7, 13, 9),
@@ -331,7 +331,7 @@ void main() {
       final next = base.copyWith(enabled: false);
       expect(next.id, 't1');
       expect(next.eventType, 'e');
-      expect(next.templateId, 'tpl');
+      expect(next.pipelineId, 'tpl');
       expect(next.workspaceId, 'ws');
       expect(next.nextRunAt, DateTime.utc(2026, 7, 13, 9));
       expect(next.lastFiredAt, DateTime.utc(2026, 7, 12));
@@ -366,7 +366,7 @@ void main() {
       PipelineTrigger make() => PipelineTrigger(
         id: 't1',
         eventType: 'e',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         enabled: true,
         cronExpression: '0 0 * * *',
@@ -385,14 +385,14 @@ void main() {
     });
 
     test('covers every field, so an edit is never mistaken for a no-op', () {
-      // The editor and the template toggle compare triggers to decide whether
+      // The editor and the pipeline toggle compare triggers to decide whether
       // a save changed anything; equality on a subset dropped schedule and
       // filter edits.
       final createdAt = DateTime.utc(2026, 1, 1);
       final base = PipelineTrigger(
         id: 't1',
         eventType: 'e',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         enabled: true,
         createdAt: createdAt,
@@ -420,7 +420,7 @@ void main() {
       final a = PipelineTrigger(
         id: 't1',
         eventType: 'e',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         enabled: true,
       );
@@ -429,7 +429,7 @@ void main() {
             PipelineTrigger(
               id: 'other',
               eventType: 'e',
-              templateId: 'tpl',
+              pipelineId: 'tpl',
               workspaceId: 'ws',
             ),
         isFalse,
@@ -439,7 +439,7 @@ void main() {
             PipelineTrigger(
               id: 't1',
               eventType: 'other',
-              templateId: 'tpl',
+              pipelineId: 'tpl',
               workspaceId: 'ws',
             ),
         isFalse,
@@ -449,7 +449,7 @@ void main() {
             PipelineTrigger(
               id: 't1',
               eventType: 'e',
-              templateId: 'other',
+              pipelineId: 'other',
               workspaceId: 'ws',
             ),
         isFalse,
@@ -459,7 +459,7 @@ void main() {
             PipelineTrigger(
               id: 't1',
               eventType: 'e',
-              templateId: 'tpl',
+              pipelineId: 'tpl',
               workspaceId: 'other',
             ),
         isFalse,
@@ -469,7 +469,7 @@ void main() {
             PipelineTrigger(
               id: 't1',
               eventType: 'e',
-              templateId: 'tpl',
+              pipelineId: 'tpl',
               workspaceId: 'ws',
               enabled: false,
             ),
@@ -481,7 +481,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 't1',
         eventType: 'e',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
       );
       expect(trigger == Object(), isFalse);
@@ -491,7 +491,7 @@ void main() {
     PipelineTrigger sched(String? expr) => PipelineTrigger(
       id: 't',
       eventType: PipelineTrigger.scheduleEventType,
-      templateId: 'tpl',
+      pipelineId: 'tpl',
       workspaceId: 'ws',
       cronExpression: expr,
     );
@@ -520,7 +520,7 @@ void main() {
         PipelineTrigger(
           id: 't',
           eventType: 'TicketAssigned',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
         ).scheduleError,
         isNull,

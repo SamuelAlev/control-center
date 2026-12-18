@@ -1,8 +1,8 @@
 ---
 title: Quy trình và tự động hóa
-description: Vì sao quy trình tách lập lịch khỏi công việc, điều gì thực sự khởi chạy một lần chạy và những mẫu tích hợp sẵn nào chạy được ngay khi cài xong.
+description: Vì sao quy trình tách việc lập lịch khỏi công việc, cái gì khởi động một quy trình, các agent của nó làm việc ở đâu và những quy trình có sẵn nào hoạt động ngay sau khi cài đặt.
 slug: vi-VN/so-tay/khai-niem/quy-trinh
-sourceHash: 7dbf33c34398c6e55e8d706db7822a8a8d165756
+sourceHash: a575d482a5aab7ed922975f5936c12e1adbaf5ae
 ---
 
 Quy trình là nửa tất định của Control Center. Agent quyết định nói gì; quy
@@ -15,169 +15,59 @@ Chúng tồn tại vì ba lý do: để nối chuỗi một quy trình nhiều b
 lại, để phối hợp nhiều agent theo trình tự hoặc song song, và để phản ứng với
 một việc gì đó đã xảy ra mà không cần con người có mặt.
 
-## Mẫu và lần chạy
+## Quy trình và lần chạy
 
-Một **mẫu** (`PipelineDefinition`) là DAG khai báo: các bước, đầu vào được
-khai báo và cấu hình. Nó sống trong cơ sở dữ liệu của chính không gian làm
-việc. Một **lần chạy** (`PipelineRun`) là một lần thực thi mẫu đó, mang theo
-một túi trạng thái có thể thay đổi, tổng chi phí và token cùng trạng thái của
-từng bước.
+Một **quy trình** là đồ thị: các bước, đầu vào và cấu hình khai báo, được lưu trong không gian làm việc. Một **lần chạy** là một lần thực thi của nó, với trạng thái, chi phí và trạng thái từng bước riêng. Các lần chạy tồn tại qua lần khởi động lại máy chủ và tiếp tục từ chỗ đã dừng.
 
-Một mẫu có nhiều lần chạy. Lần chạy sống sót qua khởi động lại: engine nạp
-lại những lần chạy đang dang dở và tiếp tục từ chỗ chúng đã dừng.
-
-Hai chốt an toàn cố ý đánh dấu thất bại cả lần chạy thay vì chạy tiếp một
-bước, bởi chạy tiếp sẽ còn tệ hơn là dừng lại:
-
-- Một bước đã `suspended` lâu hơn `suspendedStepTimeout` (mặc định 24 giờ) là
-  đang chờ những phiếu sẽ không bao giờ tới trạng thái kết thúc, nên nó bị
-  đánh dấu thất bại để giải phóng lần chạy. Ngoại lệ là `extras['awaitApproval'] ==
-  true` — đó là cổng phê duyệt một phần `orchestration.awaitApproval`.
-  `human.gate` không được miễn.
-- Một bước khai báo `extras: {'idempotent': false}` đang chạy dở khi máy chủ
-  dừng có thể đã áp dụng hiệu ứng phụ của nó rồi (một lần sao lưu không gian làm việc, một lần
-  dọn dẹp worktree). Chạy lại có thể áp dụng hai lần, nên engine đánh dấu
-  bước đó thất bại và để bạn tự thử lại.
+Hai chốt chặn làm thất bại một lần chạy thay vì tiếp tục nó, vì tiếp tục sẽ tệ hơn là dừng lại: một bước bị treo hơn 24 giờ (một cổng phê duyệt của điều phối, hoặc một bước đang theo đuổi một mục tiêu, có thể chờ lâu hơn), và một bước được đánh dấu không lũy đẳng, chẳng hạn một bản sao lưu, đang chạy khi máy chủ dừng. Chạy lại có thể áp dụng tác dụng phụ của nó hai lần, nên việc thử lại là do bạn quyết định.
 
 ## Kind lập lịch, body làm việc
 
-Một bước có hai phần độc lập nhau, và việc tách bạch chúng chính là điều giúp
-engine luôn nhỏ gọn.
+Một bước có hai phần. **Loại** của nó cho biết _khi nào_ nó có thể chạy so với các bước trước: sau khi tất cả đã hoàn thành, sau khi tất cả đã kết thúc ở bất kỳ trạng thái nào, hoặc như một nhánh mà bộ định tuyến đã chọn. **Thân** của nó là _công việc_: điều phối một agent, chạy một script, đăng một bình luận. Nhiều nút trong thư viện dùng chung một thân với các cấu hình sẵn khác nhau. Xem [Các bước quy trình](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/) để biết cả hai danh mục.
 
-**kind** (`StepKind`) cho engine biết _khi nào_ một bước trở nên có thể chạy
-tương đối với các bước thượng nguồn — đó là điều duy nhất bộ lập lịch cần
-biết. Có sáu kind: `trigger`, `listen`, `join`, `router`, `forEach` và
-`terminal`. **body** (`bodyKey`) là _công việc_ bước đó thực hiện sau khi được
-lập lịch. Body là các closure được đăng ký theo khóa lúc máy chủ khởi động,
-nên nhiều bước thuộc các kind khác nhau có thể dùng chung một body: chẳng hạn
-vài bước `listen` cùng chạy `conversation.promptAgent`.
+## Nơi agent làm việc
 
-Vì ngữ nghĩa lập lịch nằm trong sáu kind, danh mục hành vi có thể lớn lên mà
-không ai phải đụng tới bộ lập lịch. Xem
-[Loại bước quy trình](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/) để có danh mục
-đầy đủ về các kind, body và cấu hình của chúng.
+Các bước agent không bao giờ mở một cuộc trò chuyện riêng. Một bước **Mở cuộc trò chuyện** mở một không gian cho lần chạy, với các kho mã mà nó checkout, và các bước agent sau đó tham gia vào phòng đó. Mỗi bước agent làm việc trong một cuộc trò chuyện có tên riêng bên trong phòng (các bước được đặt cùng tên sẽ dùng chung một cuộc trò chuyện), nên một nhóm reviewer song song dùng chung một bản checkout trong khi mỗi người giữ một luồng dễ đọc. Một bước cũng có thể trỏ đến một không gian đã có sẵn.
 
-Hai hệ quả của thiết kế registry đáng để biết trước khi bạn tự tay viết một
-mẫu:
-
-- Một bước có `bodyKey` không được đăng ký sẽ tạo ra **cảnh báo lúc nạp mẫu**
-  rồi sau đó không bao giờ thực thi. Không có gì hỏng ầm ĩ lúc chạy. Các bước
-  `trigger` và `terminal` được miễn cảnh báo đó: trigger vẫn chạy body rỗng
-  `pipeline.trigger` để các listener hạ nguồn kích hoạt; một bước `terminal`
-  không có body và đóng vai trò điểm đánh dấu cho bộ lập lịch.
-- Các khóa trong map `extras` của một node là **khớp chính xác, và mọi trường
-  hợp khác đều bị âm thầm bỏ qua**. Chỉ `extras['spaceId']` mới đặt công việc
-  của một bước agent vào một hội thoại đã có. `extras['mode']` (`chat` / `plan`
-  / `review`) được đọc trên node *mở* phòng (`messaging.createSpace`, mặc định
-  `review`) — một bước agent về sau không thể cấp lại quyền cho một hội thoại
-  mà nó đã tham gia. Mọi cách viết khác của hai khóa này đều bị bỏ qua.
+Chế độ của phòng áp dụng cho mọi cuộc trò chuyện trong đó trừ khi một bước đặt chế độ riêng: một bước nghiên cứu có thể giữ chỉ đọc bên cạnh một bước có commit.
 
 ## Trạng thái và luồng dữ liệu
 
-Các bước không gọi nhau. Chúng đọc từ và ghi vào một túi trạng thái chung của
-lần chạy: một bước đọc đầu vào theo khóa, thực thi rồi ghi đầu ra trở lại
-dưới `outputKey` của chính nó. `StateReducer` hợp nhất các ghi đồng thời khi
-những nhánh song song cùng nhắm vào một khóa, và `TemplateRenderer` thay thế
-các placeholder `{{...}}` trong prompt và script từ chính trạng thái đó.
+Các bước không gọi nhau. Chúng đọc từ và ghi vào một túi trạng thái chung của lần chạy: một bước đọc đầu vào theo khóa, thực thi rồi ghi đầu ra trở lại dưới khóa đầu ra của chính nó. Khi các nhánh song song cùng ghi vào một khóa, bộ hợp nhất (reducer) của bước sẽ gộp chúng, còn các placeholder `{{...}}` trong prompt và script được điền từ chính trạng thái đó.
 
 Đây là lý do một quy trình vẫn soi lại được sau khi đã chạy — túi trạng thái
 là toàn bộ câu chuyện của lần chạy.
 
 ## Điều gì khởi chạy một lần chạy
 
-Các hàng `PipelineTrigger` khai báo khi nào một mẫu tự khởi động. Có bốn loại:
+Một quy trình được khởi động bằng tay (trình kích hoạt **Chạy thủ công** đưa nó lên trang chạy), theo lịch, theo một webhook đến, hoặc khi một trong 24 [sự kiện miền](/vi-VN/so-tay/tham-chieu/su-kien-mien/) như một pull request được hợp nhất hay một phiếu được gán xảy ra. Mỗi trình kích hoạt là một nút bắt đầu riêng, nên lần chạy thủ công và lần chạy theo lịch có thể đi những đường khác nhau vào cùng công việc.
 
-| Trình kích hoạt | Khởi chạy một lần chạy khi                                                                                                |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Sự kiện miền** | Một [sự kiện miền](/vi-VN/so-tay/khai-niem/su-kien-mien/) khớp xảy ra — ví dụ `PullRequestPublished` hoặc `TicketAssigned` |
-| **Theo lịch**    | Một biểu thức cron/khoảng thời gian tới hạn                                                                               |
-| **Chạy thủ công** | Bạn tự chạy bằng tay; sự hiện diện của một trình kích hoạt thủ công đang bật là thứ đưa mẫu vào trình chọn lần chạy       |
-| **Webhook**      | Một hệ thống bên ngoài POST tới `/webhooks/<token>` trên cổng HTTP của máy chủ                                            |
+Một lần chạy được khởi động bởi lịch, webhook hoặc sự kiện thì không có người nào đứng sau, nên nó hoạt động thay mặt không gian làm việc chứ không phải thay mặt một người. Đó là lý do bật một trình kích hoạt như vậy cần quản trị viên không gian làm việc, trừ khi mọi bước nó chạm tới chỉ định tuyến, chờ một người, đăng tin nhắn hoặc thông báo, hoặc lập chỉ mục mã.
 
-Các trình kích hoạt theo sự kiện là một tập đóng: dispatcher biết 16 loại sự
-kiện và đưa chúng ra trong trình chọn (`EventPayloadMapper.knownEventTypes`),
-không gì khác có thể khởi chạy một quy trình. Mười bốn trong số 16 loại đó có
-ánh xạ payload. Hai loại — `TicketCreated` và `TicketStatusChanged` — không
-có, nên một trình kích hoạt trên một trong hai loại đó cứ ở trạng thái bật mà
-không bao giờ kích hoạt. Xem
-[Sự kiện miền](/vi-VN/so-tay/khai-niem/su-kien-mien/) để có danh sách đầy đủ.
+Quy trình chỉ ghi lên GitHub từ phía máy chủ: bước **Post PR comment** đăng bình luận, còn một bước agent đẩy và mở pull request qua cổng (gateway) của lần chạy. Token GitHub của một bước script chỉ đọc. Không bước nào hợp nhất; người hợp nhất là con người. Trên Control Center Connect, một lần chạy không ai khởi động, chẳng hạn `ticket_to_pr` được kích hoạt bởi **Phiếu được gán**, không thể đẩy hay mở pull request.
 
-Token webhook đồng thời là khóa HMAC: header
-`X-Hub-Signature-256: sha256=<hex>` của request được xác minh dựa trên
-`HMAC-SHA256(body, token)`, những gói tin không xác minh được sẽ bị từ chối và
-không thể phát lại, còn các bản trùng lặp bị loại bỏ bằng `dedupe_key`. Vì các
-hàng trình kích hoạt là duy nhất theo (không gian làm việc, loại sự kiện,
-mẫu), một mẫu chỉ có thể có tối đa một trình kích hoạt webhook và một trình
-kích hoạt cho mỗi loại sự kiện miền.
+## Quy trình có sẵn
 
-Các mẫu tích hợp sẵn gieo trình kích hoạt **thủ công và theo sự kiện ở trạng
-thái bật**; **trình kích hoạt theo lịch được gieo ở trạng thái tắt**, nên một
-lượt quét định kỳ luôn phải được chủ động bật.
+Mọi không gian làm việc đều có mười bốn quy trình có sẵn. Chúng chỉ đọc: muốn thay đổi một quy trình, hãy nhân bản nó và sửa bản sao. Các trình kích hoạt của chúng do bạn quyết định bật hay tắt, lên lịch lại hay lọc, và những lựa chọn đó được giữ lại qua các lần cập nhật.
 
-## Những mẫu xuất xưởng ở trạng thái tắt
+- Luôn bật, không thể tắt: **Đánh giá PR** (`pr_review`), **Tóm tắt cuộc họp** (`meeting_summary`), **Lập chỉ mục mã nguồn** (`index_code`), **Dọn dẹp cây làm việc cũ** (`pr_merged_cleanup`, hằng ngày và khi một không gian bị xóa) và **Phân tích kỹ năng** (`skill_analysis`).
+- Bật mặc định: **Sao lưu không gian làm việc** (`workspace_backup`, hằng tuần).
+- Tắt cho đến khi bạn bật chúng: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` và `pr_digest`.
 
-Mười ba mẫu quy trình được gieo vào mọi không gian làm việc và **tám trong số
-đó xuất xưởng ở trạng thái tắt**: `external_pr_welcome`, `cross_review`,
-`ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` và
-`pr_digest`.
-
-Đây chính là phần khiến người ta bất ngờ. Trình kích hoạt của chúng được gieo
-_đang bật_, nhưng `PipelineEngine.start` từ chối một mẫu bị tắt và trả về
-null — thế nên trình kích hoạt kích hoạt vào khoảng không và không có lần chạy
-nào xuất hiện. **Mẫu mới là công tắc, chứ không phải trình kích hoạt.** Hãy
-bật mẫu tại Cài đặt → Không gian làm việc → Mẫu quy trình trước khi kỳ vọng
-bất kỳ mẫu nào trong tám mẫu đó làm được gì.
-
-Gieo lại một không gian làm việc giữ nguyên mọi thứ bạn đã chọn: thiết lập
-`isEnabled` và các hàng trình kích hoạt hiện có của bạn vẫn còn. Có đúng một
-ngoại lệ cố ý — lịch chạy hằng ngày của `pr_merged_cleanup` bị buộc bật kể cả
-khi trước đó đã tắt, bởi đó là việc thu gom rác. Các hàng worktree, phân vùng
-đồ thị mã và bản sao copy-on-write sẽ tích tụ nếu thiếu nó, và điều đó chưa
-bao giờ được xem là lựa chọn của người dùng.
-
-Một điểm bất đối xứng nữa đáng biết: mẫu tích hợp sẵn `pr_review` cố ý không
-còn đăng lên GitHub. Xuất bản một đánh giá là một bước riêng, có cổng cho
-người dùng duyệt, và một quy trình đăng trực tiếp sẽ xuất bản hai lần.
-`cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate` và `external_pr_welcome` vẫn đăng một bình luận lên GitHub khi chạy.
-
-Chúng đăng từ máy chủ, qua bước **Post PR comment** (`prReview.comment`), không bao giờ từ script shell: các bước shell của pipeline và sandbox của các agent chỉ giữ một token GitHub chỉ có quyền đọc. Cùng quy tắc đó định hình phần còn lại:
-
-- `external_pr_welcome` đăng lời chào qua trường `message` của bước đó.
-- `ticket_to_pr` để agent coder đẩy `agent/<ticket_id>` (qua cổng chạy) và mở PR nháp bằng công cụ `open_pull_request`, dưới danh tính đăng nhập GitHub của người đã khởi chạy lượt chạy, hoặc bằng bot nếu không ai khởi chạy. Cả hai đều phải đáp ứng quy tắc **Push lên remote** và **Mở pull request** của không gian làm việc. Trên Control Center Connect, một lượt chạy không do ai yêu cầu, chẳng hạn lượt được kích hoạt bởi `TicketAssigned`, không thể đẩy hay mở PR: bot của App dùng chung chỉ đọc và bình luận.
-- `pre_merge_gate` không bao giờ merge. Khi phê duyệt tại cổng của nó, nó đăng rằng PR đã sẵn sàng để maintainer merge; khi từ chối, nó đăng rằng cần thay đổi. Người merge thực hiện từ trang PR.
-
-## Engine biết những gì
-
-`PipelineEngine` tạo bản ghi lần chạy, lập lịch node khởi đầu khớp với loại sự
-kiện của lần chạy, rồi duyệt qua DAG: khi các bước hoàn tất, nó đánh giá các
-trình kích hoạt hạ nguồn, giải các nhánh router, chờ các điểm join, áp dụng
-chính sách thử lại và continue-on-fail, đồng thời lưu bền trạng thái, chi phí
-và lỗi ở mỗi bước. Những cạnh xuất phát từ một điểm khởi đầu khác bị bỏ qua
-trong lần chạy đó, nên một lần kích hoạt theo lịch không chờ vào một điều kiện
-chỉ dành cho chạy thủ công.
-
-Điều nó _không_ biết là bất cứ thứ gì về phiếu, điều phối, GitHub hay nhắn
-tin. Đường nối mở rộng duy nhất của nó là `PipelineBodyRegistry`. Chính những
-body đăng ký ở đó nắm giữ `AgentDispatchPort`, `MessagingPort` và các anh em
-của chúng — vì thế thêm một năng lực cho quy trình không bao giờ đồng nghĩa
-với việc phải sửa bộ lập lịch.
+**Quy trình, không phải trình kích hoạt, mới là công tắc.** Các trình kích hoạt của tám quy trình tắt mặc định đã được bật sẵn, nhưng một quy trình bị vô hiệu sẽ từ chối mọi lần khởi động, nên không có gì chạy cho đến khi bạn bật quy trình trong **Cài đặt → Không gian làm việc → Quy trình**. Các trình kích hoạt theo lịch trên những quy trình đó cũng tắt mặc định.
 
 ## Xử lý lỗi
 
-Một bước thất bại ghi lại thông báo lỗi của nó rồi chuyển sang `failed`. Nếu
-bước đó khai báo `continueOnFail`, các bước hạ nguồn vẫn tiếp tục và lỗi được
-cất vào trạng thái lần chạy; nếu không, cả lần chạy thất bại. Một bước có
-`StepRetryPolicy` được thử lại trước, với backoff tuyến tính hoặc lũy thừa,
-trước khi một trong hai điều trên được áp dụng.
+Một bước lỗi ghi lại thông báo lỗi và chuyển sang `failed`. Nếu bước khai báo `continueOnFail`, các bước hạ nguồn tiếp tục và lỗi được lưu trong trạng thái lần chạy; nếu không, lần chạy thất bại. Một bước có chính sách thử lại sẽ được thử lại trước, với backoff tuyến tính hoặc lũy thừa, trước khi một trong hai điều trên được áp dụng.
 
 ## Xem thêm
 
-- [Sự kiện miền](/vi-VN/so-tay/khai-niem/su-kien-mien/): trình kích hoạt theo sự kiện lắng nghe điều gì
+- [Sự kiện miền](/vi-VN/so-tay/tham-chieu/su-kien-mien/): trình kích hoạt theo sự kiện lắng nghe điều gì
 - [Điều phối](/vi-VN/so-tay/khai-niem/dieu-phoi/): một kế hoạch bạn phê duyệt, được biên dịch thành một trong những quy trình này
 - [Phiếu và ủy thác](/vi-VN/so-tay/khai-niem/phieu/): những gì các bước quy trình tạo ra và hoàn tất
 - [Loại bước quy trình](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/): danh mục đầy đủ về kind, body và cấu hình
 - [Xây dựng quy trình đầu tiên](/vi-VN/so-tay/huong-dan/quy-trinh-dau-tien/)
-- [Tạo mẫu quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/)
+- [Tạo quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/)
 - [Chạy quy trình thủ công](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-quy-trinh/)
 - [Theo dõi lần chạy quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-doi-quy-trinh/)
 - [Thiết lập trình kích hoạt quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/trinh-kich-hoat-quy-trinh/)

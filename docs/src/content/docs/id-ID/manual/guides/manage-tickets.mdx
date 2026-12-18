@@ -2,10 +2,10 @@
 title: Buat dan kelola tiket
 description: Buat tiket, gerakkan melalui siklus hidupnya, beri label dan tautkan, serta catat siapa pemilik pekerjaannya.
 slug: id-ID/panduan-pengguna/panduan-praktis/kelola-tiket
-sourceHash: d6776f22cd569564bfb54efe3b06738519ea2f36
+sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
 ---
 
-Panduan ini menunjukkan cara membuat dan mengelola tiket.
+Tiket dibuat di penyedia pelacak tiket ruang kerja: **Lokal** secara default, atau Linear (lihat [Siapkan integrasi Linear](/id-ID/panduan-pengguna/panduan-praktis/integrasi-linear/)).
 
 ## Buat tiket
 
@@ -16,17 +16,12 @@ Panduan ini menunjukkan cara membuat dan mengelola tiket.
 3. Isi:
    - **Judul** — ringkasan singkat. Hanya kolom ini yang wajib diisi.
    - **Deskripsi** — markdown, dengan bilah alat pemformatan.
-   - **Status** — **To do** (default) atau **Backlog**. Status yang sudah
-     dimulai dan status terminal dicapai melalui siklus hidup, bukan saat
-     pembuatan.
+   - **Status** — **To do** (bawaan) atau **Backlog**.
    - **Prioritas** — tidak ada, mendesak, tinggi, sedang, atau rendah.
    - **Penerima tugas** — diri Anda sendiri atau agen mana pun di ruang kerja.
    - **Proyek** — pengelompokan opsional.
 4. Tekan **Buat**, atau aktifkan **Buat lagi** lebih dulu agar dialog tetap
    terbuka untuk entri cepat.
-
-Tidak ada pemilih penyedia di dialog ini. Tiket dibuat pada penyedia tiket aktif
-ruang kerja.
 
 ### Dari agen
 
@@ -34,99 +29,33 @@ Minta agen di sebuah space:
 
 > Buat tiket untuk memperbaiki masalah timeout login pada koneksi lambat.
 
-Agen itu memanggil alat MCP `create_ticket`. Prioritas pada alat tersebut berupa
-**bilangan bulat**, bukan nama:
-
-```
-create_ticket(
-  workspace_id: "...",
-  title: "Fix login timeout on slow connections",
-  description: "...",
-  priority: 2
-)
-```
-
-| Nilai | Prioritas |
-| ----- | --------- |
-| `0`   | Tidak ada |
-| `1`   | Mendesak  |
-| `2`   | Tinggi    |
-| `3`   | Sedang    |
-| `4`   | Rendah    |
-
-Hanya `workspace_id` dan `title` yang wajib; `description`, `priority`,
-`assignee` (id agen) dan `team_id` bersifat opsional. Alat ini digolongkan
-sebagai penulisan sinkronisasi vendor dan meminta persetujuan Anda sebelum
-dijalankan.
+Ini memanggil alat `create_ticket`, yang meminta persetujuan Anda sebelum berjalan.
 
 ## Perbarui status tiket
 
-Tiket mengikuti siklus hidup berikut:
+Ubah dari baris **Status** di bilah properti tiket, submenu **Status** pada menu klik kanan tiket, atau chip **Status** pada bilah mengambang setelah Anda memilih beberapa tiket.
 
-```
-backlog → open → inProgress ⇄ blocked
-                    ↓   ↑
-                 inReview
-                    ↓
-              done / failed   (terminal)
-```
+Anda dapat memindahkan tiket ke status apa pun yang tercantum di pemilih, termasuk membuka kembali tiket **Selesai** atau **Dibatalkan**. Hanya agen yang menandai tiket **Gagal**. Agen terikat pada siklus hidup dalam [Referensi siklus hidup tiket](/id-ID/panduan-pengguna/referensi/siklus-hidup-tiket/).
 
-`done`, `failed` dan `cancelled` bersifat terminal. `cancelled` dapat dicapai
-dari status non-terminal mana pun. `done` dan `failed` dapat dicapai dari
-`inProgress` atau `inReview`; `open` juga dapat berpindah langsung ke `blocked`.
-Pemilih status di UI mencantumkan setiap status kecuali `failed` — agen
-menandainya dengan `fail_ticket`.
-
-Untuk mengubahnya, gunakan salah satu dari:
-
-- baris **Status** di bilah properti tiket,
-- submenu **Status** pada menu klik kanan tiket di daftar,
-- chip **Status** di bilah mengambang setelah memilih beberapa tiket.
-
-:::note[Graf siklus hidup mengikat agen, bukan Anda]
-Setiap perubahan status yang dilakukan dari UI dipaksakan, sepenuhnya melewati
-graf — Anda dapat memindahkan tiket ke status apa pun yang tercantum di pemilih,
-termasuk membuka kembali tiket yang `done`, `failed` atau `cancelled`. Pemilih
-tidak menawarkan `failed` sebagai target. Diagram di atas mengatur agen dan
-otomatisasi: transisi tidak sah yang dicoba oleh alat MCP atau reconciler akan
-dicatat dan diabaikan, bukan diterapkan.
-:::
-
-Perubahan status memancarkan peristiwa domain (`TicketStatusChanged`,
-`TicketCompleted` dan lainnya) yang dapat memicu pipeline. Lihat
-[Siapkan pemicu pipeline](/id-ID/panduan-pengguna/panduan-praktis/pemicu-pipeline/).
+Perubahan status memancarkan peristiwa domain yang dapat memicu pipeline. Lihat [Siapkan pemicu pipeline](/id-ID/panduan-pengguna/panduan-praktis/pemicu-pipeline/).
 
 ## Tetapkan tiket
 
 1. Buka tiket.
-2. Di bilah properti, tetapkan **Penerima tugas** — diri Anda sendiri, anggota
-   ruang kerja lain, atau agen.
+2. Di bilah properti, tetapkan **Penerima tugas** ke diri Anda sendiri atau ke agen.
 
-:::caution[Menetapkan tidak memulai pekerjaan apa pun]
-Penetapan mencatat kepemilikan dan tidak melakukan hal lain. Penetapan tidak
-membuat space, tidak mengubah status dan tidak mengirim agen mana pun —
-`TicketAssigned` adalah sinyal audit murni tanpa pengirim di baliknya. Agar agen
-mulai bekerja, kirim pesan kepadanya di sebuah space (lihat
-[Chat dengan agen](/id-ID/panduan-pengguna/panduan-praktis/chat-dengan-agen/)).
-
-Satu pengecualian: `TicketAssigned` adalah jenis peristiwa yang dapat Anda
-sambungkan ke pemicu pipeline, sehingga templat buatan Anda sendiri dapat
-bereaksi terhadap penugasan.
+:::caution[Menugaskan tidak memulai pekerjaan apa pun]
+Penugasan mencatat kepemilikan. Untuk membuat agen bekerja, kirimkan pesan kepadanya di space (lihat [Delegasikan pekerjaan ke agen](/id-ID/panduan-pengguna/panduan-praktis/delegasikan-tiket/)), atau berikan pipeline pemicu **Tiket ditugaskan**.
 :::
 
 ## Tambahkan label
 
-Label diterapkan secara massal dari daftar tiket, bukan dari satu tiket — bilah
-properti tidak memiliki kontrol label.
+Label diterapkan dari daftar tiket, bukan dari satu tiket.
 
 1. Arahkan kursor ke baris di daftar tiket lalu centang kotaknya. Centang
    sebanyak yang Anda perlukan; bilah mengambang muncul begitu ada yang dipilih.
 2. Di bilah itu, buka chip **Label**.
-3. Pilih sebuah label. Label ditambahkan ke setiap tiket terpilih yang belum
-   memilikinya; label yang sudah ada tidak pernah dihapus. **Hapus label**
-   menghapus semuanya. Pemilih mencantumkan label yang sudah ada di tiket mana
-   pun dalam ruang kerja. Agen dapat menambahkan nama baru melalui
-   `update_ticket` atau `tickets.patch`.
+3. Pilih sebuah label. Label ditambahkan ke setiap tiket terpilih yang belum memilikinya; label yang sudah ada tidak pernah dihapus. **Hapus label** menghapus semuanya. Pemilih mencantumkan label yang sudah ada pada tiket mana pun di ruang kerja; agen dapat menambahkan nama baru.
 
 ## Tautkan tiket
 
@@ -134,46 +63,24 @@ Relasi berada di kartu **Relasi** tiket pada bilah properti, atau di balik
 **Hubungkan ke** pada menu klik kanan daftar.
 
 1. Buka tiket dan temukan kartu **Relasi**.
-2. Tekan kontrol tambah di kartu itu dan pilih relasinya:
-
-| Relasi              | Arti                                        |
-| ------------------- | ------------------------------------------- |
-| **Sub-isu dari…**   | Tiket lainnya adalah induk tiket ini        |
-| **Induk dari…**     | Tiket lainnya adalah anak dari tiket ini    |
-| **Diblokir oleh…**  | Tiket ini diblokir oleh tiket lainnya       |
-| **Memblokir…**      | Tiket ini memblokir tiket lainnya           |
-| **Terkait dengan…** | Simetris, tidak menyiratkan arah            |
-| **Duplikat dari…**  | Tiket ini menduplikasi tiket lainnya        |
-
+2. Tekan tombol tambah miliknya dan pilih relasinya: **Sub-isu dari…**, **Induk dari…**, **Diblokir oleh…**, **Memblokir…**, **Terkait dengan…**, atau **Duplikat dari…**.
 3. Pilih tiket target.
 
-**Diduplikasi oleh** muncul di kartu tetapi tidak di pemilih — ini kebalikan dari
-**Duplikat dari** dan ditetapkan dari tiket lainnya. Setiap relasi yang
-tercantum dapat diklik untuk membuka tiket yang ditautkan dan dapat dihapus saat
-kursor diarahkan ke atasnya.
+Setiap relasi yang tercantum membuka tiket tertaut saat diklik dan dapat dihapus saat disorot kursor.
 
-Relasi induk dan sub-isu disimpan pada tiket itu sendiri, bukan sebagai baris
-tautan, sehingga menghapus induk ikut menghapus anak-anaknya (lihat di bawah),
-sedangkan tautan pemblokiran dan keterkaitan tidak.
+## Tautkan pull request
+
+Pada kartu **Pull request tertaut** di bilah properti, tekan **Tautkan pull request** dan pilih pull request yang terbuka.
 
 ## Tambahkan kolaborator
 
-Kolaborator adalah daftar nama pada tiket — siapa yang terlibat dan dalam
-kapasitas apa.
+Kolaborator adalah daftar pada tiket: siapa yang terlibat dan dalam kapasitas apa. Mereka tidak memberikan akses ke apa pun.
 
 1. Buka tiket.
 2. Tekan kontrol tambah orang di kartu **Tambah kolaborator**.
 3. Pilih agen.
 
-Ada tiga peran: **assignee**, **collaborator** (default) dan **reviewer**.
-Pemilih di UI hanya mencantumkan agen ruang kerja dan selalu menuliskan peran
-default; manusia dapat muncul sebagai baris tetapi tidak ditawarkan di menu itu.
-Alat MCP `add_ticket_collaborator` menerima `role`.
-
-Menambahkan kolaborator menulis satu baris dan tidak menerbitkan peristiwa domain
-apa pun; tindakan ini tidak memberikan akses space. Untuk memasukkan agen ke
-dalam percakapan, tambahkan sebagai peserta dari header space — lihat
-[Space](/id-ID/panduan-pengguna/panduan-praktis/space/).
+Untuk memasukkan agen ke dalam percakapan, tambahkan sebagai peserta dari header space; lihat [Space](/id-ID/panduan-pengguna/panduan-praktis/space/).
 
 ## Hapus tiket
 
@@ -181,10 +88,7 @@ Gunakan **Hapus tiket** di bagian bawah bilah properti, di menu klik kanan, atau
 pada aksi hapus di bilah mengambang setelah memilih beberapa tiket.
 
 :::caution[Penghapusan hanya bersifat lokal]
-Tiket yang berasal dari pelacak eksternal tidak dihapus di sana — tidak ada
-penyedia yang mendukungnya — sehingga tiket itu dapat muncul kembali pada
-sinkronisasi berikutnya. Penghapusan juga berantai: kolaborator tiket dan tiket
-anak mana pun ikut terhapus.
+Tiket yang berasal dari pelacak eksternal tidak dihapus di sana, sehingga tiket itu dapat muncul kembali pada sinkronisasi berikutnya. Sub-isunya tetap ada, sebagai tiket tingkat atas.
 :::
 
 ## Panduan terkait
@@ -197,4 +101,4 @@ anak mana pun ikut terhapus.
 ## Konsep terkait
 
 - [Tiket](/id-ID/panduan-pengguna/konsep/tiket/)
-- [Peristiwa domain](/id-ID/panduan-pengguna/konsep/peristiwa-domain/)
+- [Peristiwa domain](/id-ID/panduan-pengguna/referensi/peristiwa-domain/#tiket)

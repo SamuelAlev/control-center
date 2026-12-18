@@ -1,0 +1,613 @@
+---
+title: Definisi lingkungan
+description: Setiap kolom definisi lingkungan, jenis komponen, pemicu tugas, placeholder dan variabel, perintah agen, kontrak status untuk tool, kode keluar, serta batasnya.
+slug: id-ID/panduan-pengguna/referensi/lingkungan
+sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+---
+
+JSON yang ditulis admin di bawah **Pengaturan → Ruang kerja → Lingkungan**, di tab **JSON** atau di file repositori yang ditautkan. Untuk menulis dan memulai satu definisi, ikuti [Menyiapkan lingkungan](/id-ID/panduan-pengguna/panduan-praktis/lingkungan/).
+
+Saat disimpan, definisi diperiksa dengan ketat. Kolom yang tidak dikenal, nilai dengan tipe yang salah, atau pilihan yang salah eja ditolak dengan jalurnya dan nama terdekat yang valid, seperti `repos.app.requird: Unknown field. Did you mean "required"?`. Kunci `$schema` di tingkat atas diizinkan.
+
+## Kolom tingkat atas
+
+| Kolom | Tipe | Bawaan | Arti |
+| --- | --- | --- | --- |
+| `contract` | angka | wajib | Selalu `1` |
+| `name` | teks | wajib | Nama tampilan |
+| `repos` | objek | wajib | [Peran](#peran), minimal satu |
+| `components` | daftar | wajib | [Komponen](#komponen), dalam urutan mulai |
+| `naming` | objek | | [Penamaan](#penamaan) |
+| `routing` | objek | `{"mode": "router"}` | [Perutean](#perutean) |
+| `options` | daftar | | [Opsi mulai](#opsi-mulai) |
+| `env` | objek | | Variabel untuk tugas, proses, aplikasi, dan terminal space. Lihat [Variabel](#variabel) untuk nama yang tidak dapat Anda atur |
+| `seedFiles` | daftar | | Path relatif yang disalin dari checkout terdaftar Anda ke setiap worktree baru, biasanya file yang diabaikan git seperti `.env`. Tidak pernah disalin untuk fork |
+| `checks` | daftar | | [Pemeriksaan host](#pemeriksaan-host) |
+| `placement` | `host` atau `rig` | `host` | Tempat stack berjalan. Lihat [Penempatan rig](#penempatan-rig) |
+| `policy` | objek | | [Kebijakan](#kebijakan) |
+
+## Peran
+
+`repos` memetakan nama peran (huruf kecil, angka dan `_`, dimulai dengan huruf) ke repositori ruang kerja.
+
+| Kolom | Tipe | Bawaan | Arti |
+| --- | --- | --- | --- |
+| `repoId` | teks | wajib | Repositori ruang kerja. File repositori yang ditautkan membiarkannya kosong; ruang kerja mengikat setiap peran di bawah **Penggantian ruang kerja** |
+| `anchor` | bool | `false` | Space yang memegang peran ini dapat memulai lingkungan. Definisi dengan sesuatu untuk dimulai membutuhkan minimal satu jangkar. Jika dua definisi cocok dengan sebuah space, orang yang memulai salah satunya yang memilih |
+| `required` | bool | `false` | Stack tidak dapat berjalan tanpa repositori ini |
+| `whenMissing` | `addToSpace`, `useSource` atau `skip` | `addToSpace` untuk peran yang wajib, selain itu `skip` | Yang terjadi saat space tidak memiliki peran tersebut. `addToSpace` menambahkan repositori pada cabang bawaannya. `useSource` meneruskan checkout terdaftar Anda (perlakukan sebagai hanya-baca; ditolak dengan penempatan rig atau `forkPrs: "rig"`). `skip` membiarkannya tidak diatur |
+
+Sebuah perintah berjalan di peran pertama yang dideklarasikan di `repos` kecuali `cwd`-nya menyebut peran lain. Ketika peran pertama itu bisa tidak ada di sebuah space (ia bukan `required` dan bukan satu-satunya jangkar), setiap komponen harus menyebut perannya. Komponen yang perannya opsional dan tidak ada di space akan dilewati: ia tidak dimulai dan tidak memiliki `{port.*}` atau `{url.*}`, sehingga komponen lain yang membacanya akan gagal saat dimulai.
+
+## Penamaan
+
+| Kolom | Tipe | Bawaan | Arti |
+| --- | --- | --- | --- |
+| `template` | teks | `{branch}` | Nama lingkungan. Di space PR, namanya `pr-<n>` |
+| `project` | teks | nama definisi | Label proyek di URL router. Huruf kecil, angka, dan tanda hubung |
+| `maxLength` | angka | `31` | Nama terpanjang, 1 sampai 63. Nama yang lebih panjang dipersingkat dengan hash |
+| `pool` | objek | | Kumpulan nama tetap, untuk URL yang didaftarkan lebih dulu seperti redirect OAuth: `{"names": "cc{n}", "size": 8}`. `names` harus memuat `{n}`, `size` minimal 1 |
+
+## Perutean
+
+| Kolom | Tipe | Bawaan | Arti |
+| --- | --- | --- | --- |
+| `mode` | `router` atau `tool` | `router` | `router`: router Control Center melayani URL `*.localhost`. `tool`: proxy milik tool itu sendiri melayani nama host-nya, dibaca dari statusnya |
+| `domain` | teks | | Wajib dengan `tool`. Harus berakhiran `.test`, `.localhost` atau `.internal`. URL yang dilaporkan di luar domain ini dibuang |
+| `upstream` | teks | | Hanya `tool`. `host:port` loopback dari proxy tool |
+| `tls` | bool | `false` | Hanya `tool`. Apakah `upstream` menggunakan TLS |
+| `caFile` | teks | | Hanya `tool`. CA yang memverifikasi `upstream`, di bawah direktori home |
+
+Control Center tidak pernah menurunkan nama host sebuah tool dan tidak pernah mengubah `/etc/hosts`.
+
+## Opsi mulai
+
+Setiap opsi menjadi kolom pada **Mulai**.
+
+| Kolom | Tipe | Bawaan | Arti |
+| --- | --- | --- | --- |
+| `key` | teks | wajib | Huruf kecil, angka, dan `_`, hingga 32 karakter |
+| `type` | `bool`, `enum`, `multi` atau `string` | `string` | `enum` memilih salah satu dari `values`, `multi` memilih beberapa |
+| `label` | teks | kuncinya | Yang ditampilkan formulir |
+| `values` | daftar | | Wajib untuk `enum` dan `multi`, ditolak selain itu |
+| `default` | apa saja | | Nilai bawaan |
+| `agentDefault` | apa saja | | Nilai bawaan untuk mulai oleh agen |
+| `visibleWhen` | kondisi | | Hanya menampilkan opsi selama kondisi pada opsi yang dideklarasikan di atasnya terpenuhi, misalnya `opt.mode == desktop`. Opsi yang tersembunyi memakai nilai bawaannya, apa pun yang dikirim atau disimpan |
+
+Nilai `multi` dibaca sebagai daftar yang dipisahkan koma.
+
+## Pemeriksaan host
+
+Baris yang menyatakan apakah host siap, ditampilkan bersama definisi dan sebelum **Mulai**. Setiap baris memiliki tepat satu dari `command` dan `file`. Sebuah perintah berjalan di host, di checkout peran pertama, hingga 30 detik, dan dapat membaca `{home}`, `{repo.<role>}` dan `{source.<role>}` (keduanya menunjuk ke checkout). Pemeriksaan yang menjalankan perintah membuat definisi [berjalan di host](#siapa-yang-dapat-menyimpan-definisi).
+
+| Kolom                      | Tipe            | Arti                                                                |
+| --- | --- | --- |
+| `id` | teks | Wajib, unik |
+| `label` | teks | Yang ditampilkan, bawaannya id |
+| `command` | perintah | Lolos saat keluar 0, atau saat `expectOutput` cocok |
+| `expectOutput` | teks | Ekspresi reguler atas stdout. Hanya dengan `command` |
+| `file` | teks | Lolos jika file ini ada |
+| `hint` | teks | Yang dilakukan saat gagal |
+| `fix` | teks | Perintah yang ditawarkan untuk disalin |
+
+## Kebijakan
+
+| Kolom | Tipe | Bawaan | Arti |
+| --- | --- | --- | --- |
+| `autoCreate` | `off`, `prSpaces` atau `allSpaces` | `off` | Kapan lingkungan dimulai dengan sendirinya |
+| `followPrHead` | bool | `true` | Sinkronkan dan segarkan lingkungan PR saat kepala PR berpindah |
+| `idleStopMinutes` | angka | `240` | Berhenti setelah sekian lama menganggur. `0` mematikan berhenti saat menganggur |
+| `maxRunning` | angka | `6` | Lingkungan yang berjalan dari definisi ini. Saat mencapai batas, **Mulai** menawarkan untuk menghentikan yang paling lama tidak digunakan. `0` berarti tanpa batas |
+| `forkPrs` | `rig`, `approval` atau `deny` | lihat [Pull request fork](#pull-request-dari-fork) | Cara space PR fork berjalan |
+| `rigTtlHours` | angka | `24` | Masa hidup VM pada penempatan rig, 1 sampai 720 |
+
+## Komponen
+
+Daftar berurutan. Setiap komponen menunggu komponen sebelumnya siap kecuali `after` menyebut yang lain, dan berhenti berjalan secara terbalik.
+
+| Jenis | Siapa yang menjalankan | Kegunaan |
+| --- | --- | --- |
+| `compose` | Driver compose Control Center | File compose apa pun. Satu per lingkungan |
+| `cli` | Alat Anda. Control Center memanggil kata kerja yang dipetakan dan membaca JSON | Alat yang memiliki siklus hidup, domain, dan datanya sendiri |
+| `process` | Control Center, dalam sesi terminal yang diawasi | Server dev dan worker |
+| `task` | Control Center, sekali per pemicu | Instalasi, migrasi, pengujian |
+| `app` | Control Center, saat seseorang mengklik **Luncurkan** | Aplikasi desktop |
+
+### Kolom yang dimiliki setiap jenis
+
+| Kolom                      | Tipe            | Arti                                                                |
+| --- | --- | --- |
+| `kind` | teks | Wajib |
+| `id` | teks | Wajib, unik. Huruf kecil, angka, `_` dan `-`, dimulai dengan huruf, hingga 48 karakter |
+| `label` | teks | Yang ditampilkan |
+| `enabledWhen` | kondisi | Melewatkan komponen kecuali kondisi terpenuhi |
+| `after` | daftar | Komponen yang ditunggu sebagai pengganti komponen sebelumnya: komponen sebelumnya yang dimulai bersama stack. Tidak untuk `app` |
+| `cwd` | objek | `{"role": "e2e", "path": "packages/ui"}`. Keduanya opsional. `path` tetap di dalam worktree |
+| `env` | objek | Variabel untuk komponen ini. Menimpa `env` definisi |
+
+`process`, `task` dan `app` juga menerima `port` (satu nama port, seperti `"web"`) atau `ports` (daftar). Control Center memilih angkanya. `compose` dan `cli` menolak keduanya: port compose berasal dari file compose, dan tool melaporkan port-nya sendiri.
+
+### `compose`
+
+| Kolom | Tipe | Bawaan | Arti |
+| --- | --- | --- | --- |
+| `file` | teks | ditemukan otomatis | File compose, relatif terhadap repositori |
+| `services` | daftar | setiap layanan | Layanan yang dijalankan |
+| `build` | bool | `true` | Bangun image saat mulai dan saat menyegarkan |
+| `healthchecks` | objek | | Nama layanan ke argv, seperti `{"postgres": ["pg_isready", "-U", "postgres"]}`. Memungkinkan layanan tanpa healthcheck sendiri menahan komponen berikutnya. Tanpa ini, kontainer yang berjalan dihitung siap |
+| `http` | daftar | ditentukan dengan probe | Layanan yang portnya HTTP |
+| `timeout` | angka | `300` | Detik menunggu siap |
+
+Setiap mulai dan segarkan menjalankan `up` dengan `--remove-orphans`, sehingga layanan yang dihapus dari file berhenti dan membebaskan portnya. Port compose hanya terikat pada `127.0.0.1`.
+
+### `cli`
+
+| Kolom | Tipe | Bawaan | Arti |
+| --- | --- | --- | --- |
+| `verbs` | objek | wajib | Verb ke perintah. `create`, `status` dan `destroy` wajib. Juga `start`, `stop`, `reset`, `list`, `logs`, `exec` |
+| `statusMap` | objek | | Cara membaca JSON `status` milik tool. Tanpa ini, `status` harus mencetak [kontrak asli](#kontrak-status) |
+| `keepsDataOnStop` | bool | `true` | `false` mematikan berhenti saat menganggur dan menambahkan peringatan kehilangan data pada **Berhenti** |
+| `readyTimeout` | angka | `600` | Detik untuk polling `status` hingga siap |
+| `timeouts` | objek | | Detik per verb, seperti `{"create": 900}` |
+| `interactive` | daftar | | Verb dari `create`, `start` dan `reset` yang boleh meminta input di terminal. Lihat [Kode keluar](#kode-keluar) |
+| `agentPassthrough` | objek | | Perintah tool yang boleh dijalankan agen. Lihat [Teruskan ke agen](#pass-through-untuk-agen) |
+
+Perilaku verb:
+
+- Control Center memilih `create` atau `start` dari status yang dibacanya: `missing` mengarah ke `create`, `stopped` dan `failed` ke `start`.
+- `destroy` yang gagal tetap menghapus lingkungan jika `status` kemudian melaporkan `missing`.
+- Dengan `list`, lingkungan yang hilang dari tool ditandai hilang saat namanya tidak ada di `list` dan `status` kemudian menyatakan `missing`. Keluaran yang tidak dapat dibaca sebagai daftar tidak mengubah apa pun.
+- `logs` menerima `{service}`, `{tail}` dan `{follow}`. `exec` menerima `{service}` dan `{command}`. `{service}` harus berupa satu kata yang tidak diawali `-`, dan salah satu layanan yang terakhir dilaporkan tool, jika ia melaporkan layanan.
+
+`statusMap` membaca JSON tool dengan pointer JSON, di mana `*` cocok dengan setiap item:
+
+| Kolom | Arti |
+| --- | --- |
+| `state` | Wajib. Aturan berurutan, kecocokan pertama menang: `{"when": <condition>, "state": "ready", "message": "…"}`. Aturan tanpa `when` selalu cocok |
+| `detail` | Teks dengan substitusi `{/pointer}` |
+| `warnings` | `{"when": <condition>, "message": "…"}` |
+| `endpoints` | `{"role", "label", "url" or "hostPort" (pointers), "primary"}` |
+| `services` | Pointer ke nama layanan |
+| `list` | Pointer ke nama dalam keluaran `list` |
+| `missingErrorCodes` | Kode galat yang berarti lingkungan tidak ada |
+
+Sebuah kondisi berbentuk `{"path": "/p", "equals": value}`, atau `{"any": "/p", "where": {…}}` atau `{"none": "/p", "where": {…}}`.
+
+### `process`
+
+| Kolom | Tipe | Bawaan | Arti |
+| --- | --- | --- | --- |
+| `command` atau `script` | perintah | wajib | Yang dijalankan |
+| `endpoint` | objek | | `{"role": "web", "label": "…", "primary": true}`. Perlu port yang dideklarasikan. Memberi proses sebuah URL dan membuat `{url.<role>}` tersedia. Satu endpoint utama per lingkungan |
+| `ready` | objek | | `http` (URL lengkap), `tcp` (`host:port`) atau `logMatch` (ekspresi reguler), ditambah `expectBelow` (kode status HTTP di bawah nilai ini dihitung aktif, 200 sampai 600, bawaan 500) dan `timeout` (detik, bawaan 120). Tanpa ini, status sudah berjalan dihitung siap |
+| `restart` | `on-failure`, `always` atau `never` | `on-failure` | `on-failure` memulai ulang dengan backoff dan menyerah setelah beberapa kali gagal |
+| `restartOn` | daftar | | Glob. Sinkronisasi yang mengubah path yang cocok memulai ulang proses |
+
+Proses dengan port juga mendapat `PORT` dan `HOST=127.0.0.1`. Setiap proses adalah satu tab terminal; menutup tab tidak menghentikannya.
+
+### `task`
+
+| Kolom | Tipe | Bawaan | Arti |
+| --- | --- | --- | --- |
+| `command` atau `script` | perintah | wajib | Yang dijalankan |
+| `when` | daftar | wajib | [Pemicu](#pemicu-tugas) |
+| `onChange` | daftar | | Glob untuk pemicu `change` |
+| `timeout` | angka | `300`, atau `120` dengan `archive` | Detik |
+
+### `app`
+
+| Kolom | Tipe | Bawaan | Arti |
+| --- | --- | --- | --- |
+| `command` atau `script` | perintah | wajib | Biner yang diluncurkan. Luncurkan langsung: `open -a` meninggalkan pohon proses dan aplikasi tampil gagal |
+| `prepare` | teks | | Tugas yang dijalankan sebelum setiap peluncuran, seperti build |
+| `isolate` | `home` | | Home privat lewat `HOME`, `XDG_*` dan `CFFIXED_USER_HOME`, sehingga salinan dari dua space dapat berjalan berdampingan. Hanya berlaku untuk proses yang diluncurkan. `NSUserDefaults` tidak diisolasi |
+| `input` | `background` atau `foreground` | `background` | Cara input agen tiba: dikirim ke proses, atau dengan mengaktifkan jendela dan mengambil kursor |
+
+Aplikasi hanya mulai saat **Luncurkan** (atau `environment_launch_app`). `enabledWhen` berlaku untuk aplikasi dan tugas `prepare`-nya. Aplikasi dihitung berjalan selama ada proses dalam grup prosesnya yang berjalan. Jika semuanya keluar dalam sekitar 5 detik setelah peluncuran, aplikasi tampil gagal beserta baris log terakhirnya; setelah itu, keluar bersih tampil ditutup dan crash menampilkan baris log terakhir, dan keduanya tidak memulainya ulang. Restart server menutupnya, dan berhenti saat menganggur membiarkannya.
+
+Aplikasi hanya berjalan di macOS dan Linux, tidak di Windows. Di macOS server memerlukan **Perekaman Layar** dan **Aksesibilitas**, dan host memerlukan sesi GUI.
+
+## Pemicu tugas
+
+| Pemicu | Berjalan |
+| --- | --- |
+| `provision` | Saat worktree peran dibuat, di space mana pun, dengan atau tanpa lingkungan |
+| `create` | Sekali per lingkungan, dan lagi setelah reset |
+| `start` | Pada setiap mulai |
+| `change` | Setelah sinkronisasi, saat jalur yang berubah cocok dengan `onChange` |
+| `manual` | Atas permintaan: **Jalankan**, `cc-env run <id>`, atau `environment_run_task` |
+| `archive` | Tepat sebelum worktree peran dihancurkan |
+
+`provision` dan `archive` mengikuti worktree, bukan lingkungan:
+
+| | `provision` | `archive` |
+| --- | --- | --- |
+| Saat gagal | Provisioning gagal dan worktree dihancurkan | Dicatat, tidak pernah memblokir penghapusan |
+| Batas waktu default | 5 menit | 2 menit |
+| Melihat | `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_REPO_NAME` | Sama |
+
+- Mereka tidak dapat memakai `{name}`, `{port.*}`, `{url.*}`, `{opt.*}` atau `enabledWhen`, dan tidak menerima `env` definisi.
+- Hanya satu definisi yang boleh memegang tugas `provision` dan `archive` untuk sebuah repositori.
+- Sebuah tugas dijalankan untuk worktree peran dari `cwd`-nya.
+- **Jalankan pengujian** mengatur `CC_SCRIPT_TEST=1`. Percobaan ulang dimulai dari worktree yang bersih.
+- Mereka membuat definisi [berjalan di host](#siapa-yang-dapat-menyimpan-definisi), apa pun penempatannya.
+
+Tugas yang tidak punya pekerjaan dalam sebuah mulai menampilkan **Menganggur** dan tidak didaftarkan di antara langkah-langkah mulai tersebut.
+
+## Perintah
+
+| Bentuk | Menjalankan |
+| --- | --- |
+| `["pnpm", "dev", "--port", "{port.web}"]` | argv, tanpa shell |
+| `{ "if": "<condition>", "args": [...] }` di dalam daftar argv | Argumen tersebut hanya saat kondisi terpenuhi |
+| `"pnpm install && pnpm dev"` atau `{ "shell": "…" }` | `bash -lc` |
+| `"script": ["line 1", "line 2"]` (sebagai pengganti `command`) | `bash -lc`, satu baris setelah baris lainnya |
+
+Placeholder hanya diisi di argv. Placeholder di dalam teks shell, atau di dalam teks skrip inline (`sh -c`, `python -c`, `node -e` dan sejenisnya), ditolak: baca variabel `CC_ENV_*` sebagai gantinya. Placeholder yang tidak dikenal pada komponen yang ikut serta akan menghentikan mulai sebelum apa pun dijalankan.
+
+Sebuah kondisi berupa `opt.seed`, `!opt.seed`, `repo.web`, `opt.mode == desktop` atau `opt.mode != desktop`. Nilai yang hilang dianggap salah. Dalam verb `cli`, `interactive` bernilai benar saat verb berjalan di terminal, dan `service` serta `follow` adalah nilai yang diterima `logs`.
+
+## Placeholder
+
+| Placeholder | Nilai |
+| --- | --- |
+| `{name}` | Nama lingkungan |
+| `{id}` | ID lingkungan |
+| `{branch}` | Cabangnya |
+| `{stateDir}` | Direktori state lingkungan |
+| `{home}` | Direktori home pengguna server |
+| `{repo.<role>}` | Worktree peran tersebut, atau checkout Anda jika memakai `useSource` |
+| `{source.<role>}` | Checkout terdaftar peran tersebut |
+| `{port.<key>}` | Sebuah port yang dideklarasikan |
+| `{port.<service>.<port>}` | Port host sebuah layanan compose, seperti `{port.postgres.5432}` |
+| `{url.<role>}` | URL endpoint sebuah proses |
+| `{opt.<key>}` | Opsi mulai |
+
+## Variabel
+
+Setiap perintah dan terminal space mendapatkan:
+
+| Variabel | Nilai |
+| --- | --- |
+| `CC_ENV_NAME`, `CC_ENV_ID`, `CC_ENV_BRANCH`, `CC_ENV_STATE_DIR`, `CC_ENV_HOME` | Sama seperti placeholder |
+| `CC_ENV_URL` | URL endpoint utama |
+| `CC_ENV_PORT_<KEY>` | Setiap port, seperti `CC_ENV_PORT_WEB` atau `CC_ENV_PORT_POSTGRES_5432` |
+| `CC_ENV_URL_<ROLE>` | Setiap URL endpoint |
+| `CC_ENV_OPT_<KEY>` | Setiap opsi |
+| `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>` | Worktree dan checkout setiap peran |
+| `CC_WORKSPACE_PATH`, `CC_ROOT_PATH` | Worktree dan checkout milik perintah itu sendiri |
+| `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_SPACE_REPOS` | Space tersebut. `CC_SPACE_REPOS` berupa JSON |
+| `CC_PR_NUMBER`, `CC_PR_REPO`, `CC_PR_HEAD_SHA`, `CC_PR_IS_FORK` | Di space PR |
+| `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE` | Dengan komponen compose, sehingga `docker compose exec` dalam tugas mengenai proyek yang benar |
+| `CC_ENV_INTERACTIVE=1` | Saat sebuah verb berjalan di terminal |
+| `CC_ENV_TEST=1`, `CC_SCRIPT_TEST=1` | Selama **Jalankan pengujian** |
+
+Kunci ditulis dengan huruf besar, dan karakter selain huruf dan angka diganti `_`. Di `env` Anda tidak dapat mengatur `PATH`, `HOME`, nama apa pun yang berawalan `CC_*`, atau variabel yang mengubah kode yang dimuat proses (`LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` dan sejenisnya). `NODE_OPTIONS` diizinkan jika hanya mengatur `--max-old-space-size` atau `--max-semi-space-size`.
+
+## Port dan URL
+
+- Port host berasal dari 42000 sampai 49999, dalam blok 32 per space, dan tetap sama selama umur lingkungan.
+- Endpoint HTTP mendapat URL di router server, yang mendengarkan satu port loopback: `http://<endpoint>--<name>--<project>.localhost:<router port>`, seperti `http://web--fix-login--shop.localhost:7355`. Di Browser (VM), `https://web--fix-login--shop.localhost/` mencapai rute yang sama.
+- Seluruh label tetap dalam 63 karakter; nama yang panjang dipersingkat dengan hash.
+- Dua endpoint tidak berbagi domain induk, sehingga satu cookie tidak dapat mencakup keduanya.
+- Agen dalam sandbox menjangkau port-nya secara langsung dan nama host lingkungannya melalui proxy run.
+
+## Penempatan rig
+
+`"placement": "rig"` menjalankan komponen `compose` dan `task` dalam microVM khusus. Definisi dengan komponen `process`, `cli` atau `app` ditolak. Berkas compose dijalankan tanpa perubahan, tanpa soket Docker host dan tanpa kredensial operator. Worktree dipasang secara langsung.
+
+| Batas | Nilai |
+| --- | --- |
+| Arsitektur | Guest arm64 di Apple Silicon; image khusus amd64 tidak akan berjalan |
+| Registri | Akses jaringan dibatasi pada registri yang dibutuhkan image stack. Image dari luar registri publik yang dikenal ditolak sebelum VM dinyalakan; repositori privat di registri publik gagal saat pull |
+| Image dasar | Dockerfile yang menyebut image dasarnya melalui variabel tidak dapat direncanakan |
+| Disk | 16 GiB untuk setiap image dan volume, tidak dapat diubah |
+| Memori, vCPU | 4096 MB, 4 |
+| Masa pakai | `policy.rigTtlHours`, 24 jam secara default |
+| Boot pertama | Menarik setiap image; rig yang dihentikan tetap menyimpan disk-nya |
+
+## Pull request dari fork
+
+| `policy.forkPrs` | Efek | Default untuk |
+| --- | --- | --- |
+| `rig` | File compose berjalan di VM tanpa pertanyaan | Definisi yang hanya memiliki komponen `compose` dan `task` |
+| `approval` | Setiap mulai memerlukan admin ruang kerja. Persetujuan berlaku untuk satu commit head; head fork yang berpindah akan menghentikan lingkungan | Setiap definisi lain |
+| `deny` | Ditolak | Tidak ada |
+
+- `seedFiles` tidak pernah disalin untuk fork. Berkas compose yang mengikatnya melaporkan berkas yang hilang dengan namanya.
+- Tugas `provision` dan `archive` dilewati kecuali kebijakannya `rig`, dan dalam hal itu tugas berjalan di VM.
+- Pada penempatan host, berkas compose fork ditolak jika melampaui kontainernya: `privileged`, namespace host atau `container:`, bind soket Docker, `devices`, `volumes_from`, bind, konteks build atau `env_file` di luar worktree ruang, `build.ssh`, secret dan config dari berkas, volume dan jaringan eksternal, kapabilitas tambahan, `security_opt` selain `no-new-privileges`, `include` jarak jauh, dan kunci apa pun yang tidak ada di daftar izin. Di ruang lain, hal ini hanya memberi peringatan.
+
+## Siapa yang dapat menyimpan definisi
+
+Definisi **berjalan di host** saat ia memiliki penempatan host, pemeriksaan yang menjalankan perintah, atau tugas `provision` atau `archive`.
+
+| Tindakan | Siapa |
+| --- | --- |
+| Simpan atau setujui definisi yang berjalan di host, termasuk versi baru dari berkas tertaut | [Pemilik server](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server) |
+| Simpan atau setujui definisi yang berjalan sepenuhnya di rig | Admin ruang kerja |
+| Mulai, hentikan, mulai ulang, atur ulang, atau hancurkan lingkungan, atau buka terminal prosesnya | Anggota dengan akses tulis ke setiap repositori yang diekspos oleh space |
+| Pantau lingkungan | Anggota dengan akses baca ke space |
+
+Definisi yang berjalan di host hanya berjalan setelah pemilik server saat ini menyimpan atau menyetujuinya. Definisi yang disimpan oleh pemilik sebelumnya menunggu persetujuan.
+
+Berkas repo tertaut hanya dibaca dari cabang default. Versi yang lebih baru menampilkan **Pembaruan tersedia** dan tidak mengubah apa pun sampai disetujui.
+
+## Agen
+
+Run di space dengan definisi yang memenuhi syarat mendapatkan `cc-env` di `PATH`-nya. Space berasal dari run.
+
+| Perintah | Alat | Fungsi |
+| --- | --- | --- |
+| `cc-env status` | `environment_status` | Status, endpoint dan komponen |
+| `cc-env up` | `environment_up` | Mulai |
+| `cc-env down` | `environment_down` | Hentikan |
+| `cc-env reset` | `environment_reset` | Atur ulang data |
+| `cc-env destroy` | `environment_destroy` | Hancurkan |
+| `cc-env restart <process>` | `environment_restart` | Mulai ulang proses atau layanan |
+| `cc-env logs <name>` | `environment_logs` | Baca log |
+| `cc-env exec <service> -- <cmd>` | `environment_exec` | Jalankan perintah di layanan |
+| `cc-env run <task> -- <args>` | `environment_run_task` | Jalankan tugas |
+| | `environment_launch_app` | Luncurkan aplikasi |
+| | `environment_stop_app` | Hentikan aplikasi |
+
+Setiap perintah kecuali `status` dan `logs` mendeklarasikan **Jalankan perintah di host** (`hostExecution`), yang meminta konfirmasi terlebih dahulu secara default dan ditolak dalam mode hanya baca. Mulai, hentikan, atur ulang, hancurkan dan mulai ulang juga mendeklarasikan **Kendalikan enclosure (rig)** (`enclosureControl`). `cc-env` dan shim `docker` tidak tersedia di Windows.
+
+### Shim `docker`
+
+Dengan komponen compose, `docker compose` hanya menjangkau proyek compose milik lingkungan ini di host, dengan sub-perintah dan opsi berikut. Selain itu, perintah keluar dengan kode 5 dan pesan "not available in Control Center agent runs".
+
+| Sub-perintah | Opsi |
+| --- | --- |
+| `ps` | `-a`, `--all`, `-q`, `--quiet`, `--services`, `--no-trunc`, `--format`, `--status` |
+| `logs` | `-n`, `--tail`, `-t`, `--timestamps`, `--no-color`, `--no-log-prefix`, `--since`, `--until` |
+| `exec` | `-T`, `--no-tty`, `--no-TTY` (selalu tanpa TTY) |
+| `port` | `--protocol`, `--index` |
+| `restart` | `-t`, `--timeout`, `--no-deps` |
+| `top` | tidak ada |
+
+Tidak ada flag yang boleh muncul sebelum sub-perintah, dan setiap opsi ditulis terpisah tersendiri.
+
+### Pass-through untuk agen
+
+Blok `agentPassthrough` pada komponen `cli` memungkinkan agen menjalankan alat tersebut secara langsung. Setiap perintah berjalan di host dan membawa **Jalankan perintah di host**.
+
+```jsonc
+"agentPassthrough": {
+  "binary": "acme",
+  "allow": [
+    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
+    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
+    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
+      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] }
+  ]
+}
+```
+
+| Kolom | Arti |
+| --- | --- |
+| `binary` | Nama perintah saja |
+| `allow[].argv` | Argumen di depan yang dicocokkan. `a\|b` cocok dengan salah satunya |
+| `allow[].maps` | Operasi yang kebijakannya berlaku (`status`, `up`, `logs` …) |
+| `allow[].positionalName` | Indeks argumen yang dipaksa ke nama lingkungan space ini |
+| `allow[].nameFilter` | Saring output JSON ke lingkungan ini |
+| `allow[].pathFlags` | Flag yang nilainya harus berada di dalam worktree run |
+| `allow[].denyFlags` | Flag yang ditolak |
+
+Perintah yang tidak cocok dengan aturan apa pun keluar dengan kode 5.
+
+## Kontrak status
+
+Komponen `cli` tanpa `statusMap` mengharapkan `cc-env/1`. `status` mencetak satu objek JSON ke stdout:
+
+```json
+{
+  "state": "ready",
+  "detail": "migrations applied, HTTP 200",
+  "endpoints": [
+    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
+    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
+  ],
+  "services": ["server", "postgres"],
+  "needsRecreate": false,
+  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
+}
+```
+
+- `state` adalah `ready`, `starting`, `stopped`, `failed`, `missing` atau `degraded`. Laporkan `missing` dengan kode keluar 0: `status` yang gagal dihitung sebagai `failed`.
+- Hanya `state` yang dibutuhkan. Kolom yang tidak dikenal diabaikan. Output yang tidak dapat diurai ditampilkan sebagai degraded, dengan teks mentah sebagai detail.
+- URL harus berupa loopback, `*.localhost`, atau berada di bawah `routing.domain`, jika tidak URL dibuang.
+- `needsRecreate: true` menampilkan **Buat ulang**, yang membuang data. Control Center tidak pernah bertindak sendiri berdasarkan ini.
+- `list` mencetak array JSON berisi nama, atau objek dengan `name`.
+
+### Kode keluar
+
+Ini berlaku untuk setiap verba dan tugas.
+
+| Kode | Arti |
+| --- | --- |
+| 0 | OK |
+| 3 | Jawaban diperlukan di terminal, seperti kata sandi `sudo`. Verba dalam `interactive` dijalankan ulang di tab terminal **Penyiapan lingkungan** milik orang yang menekan **Mulai**, dengan `CC_ENV_INTERACTIVE=1`, dan mulai dilanjutkan ketika keluar dengan kode 0 (terminal menyerah setelah 20 menit). Jika tidak, **Jalankan di terminal** membuka terminal space dengan `command` alat diketik tetapi tidak dijalankan. Control Center tidak pernah menjalankan `sudo` dan tidak pernah menjawab prompt |
+| 4 | Perlu masuk. `command` alat menjelaskan caranya |
+| 5 | Sesuatu yang bergantung padanya tidak tersedia, misalnya runtime kontainer yang tidak berjalan |
+| Lainnya | Kegagalan |
+
+Kode 3, 4 dan 5 bukan kegagalan: lingkungan menampilkan **Perlu tindakan**, dan mulai berikutnya melanjutkan dari titik tempat yang berhenti tadi. Mulai oleh agen, atau mulai otomatis, tidak pernah membuka terminal.
+
+### Baris progres
+
+Kemajuan dikirim ke stderr sebagai JSON yang dipisahkan baris:
+
+```json
+{"type":"step","id":"images","label":"Pull images","state":"running"}
+{"type":"log","stream":"stdout","line":"postgres Pulled"}
+{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
+{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
+{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
+```
+
+| Jenis | Efek |
+| --- | --- |
+| `step` | Ditampilkan di bawah baris komponen. `state` adalah `pending`, `running` (default), `done` atau `failed`. Step dengan `id` yang sama (string atau angka, atau `label` yang sama jika tanpa id) menggantikan step sebelumnya; tanpa id, setiap step baru mengakhiri step sebelumnya. Saat perintah keluar, step yang masih berjalan berakhir sesuai cara perintah tersebut berakhir |
+| `log` | Satu baris output biasa |
+| `note` | Masuk ke output run. `"level": "warn"` juga tetap tercatat di lingkungan sebagai peringatan |
+| `error` | Sebagai baris terakhir, error terstruktur dengan `command` yang ditawarkan untuk disalin dan 12 baris terakhir output. Tanpa itu, 20 baris stderr terakhir ditampilkan |
+
+Apa pun yang bukan JSON adalah output log biasa.
+
+## Contoh
+
+### Aplikasi compose
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Shop",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "naming": { "project": "shop" },
+  "seedFiles": [".env"],
+  "components": [
+    { "kind": "compose", "id": "stack",
+      "services": ["postgres", "web"],
+      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
+    { "kind": "task", "id": "migrate", "when": ["create", "change"],
+      "onChange": ["db/migrations/**"],
+      "command": "docker compose exec -T web bin/migrate" },
+    { "kind": "task", "id": "test", "when": ["manual"],
+      "command": "docker compose exec -T web bin/test" }
+  ]
+}
+```
+
+### CLI kustom
+
+Alat `acme` rekaan yang memiliki kontainer, domain, dan TLS-nya sendiri. Control Center menyediakan `{name}` dan mempelajari semua hal lainnya dari `status`.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Acme",
+  "repos": {
+    "server": { "repoId": "<server>", "anchor": true, "required": true },
+    "web": { "repoId": "<web>", "anchor": true }
+  },
+  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
+               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
+  "components": [
+    { "kind": "cli", "id": "acme",
+      "verbs": {
+        "create":  ["acme", "env", "create", "{name}",
+                    { "if": "!interactive", "args": ["--json"] },
+                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
+        "start":   ["acme", "env", "start", "{name}"],
+        "stop":    ["acme", "env", "stop", "{name}"],
+        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
+        "reset":   ["acme", "env", "reset-db", "{name}"],
+        "status":  ["acme", "env", "status", "{name}", "--json"],
+        "list":    ["acme", "env", "ls", "--json"],
+        "logs":    ["acme", "env", "logs", "{name}",
+                    { "if": "service", "args": ["{service}"] },
+                    "--tail", "{tail}",
+                    { "if": "follow", "args": ["--follow"] }],
+        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
+      },
+      "interactive": ["create"],
+      "keepsDataOnStop": false,
+      "statusMap": {
+        "state": [
+          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
+          { "when": { "none": "/status/containers", "where": { "state": "running" } },
+            "state": "stopped" },
+          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
+          { "state": "starting" }
+        ],
+        "detail": "phase: {/status/phase}",
+        "warnings": [
+          { "when": { "path": "/status/dnsWorking", "equals": false },
+            "message": "Not resolvable on this host" }
+        ],
+        "endpoints": [
+          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
+          { "role": "db", "hostPort": "/ports/db" }
+        ],
+        "services": "/status/containers/*/service",
+        "list": "/*/slug",
+        "missingErrorCodes": ["env.not-found"]
+      } }
+  ]
+}
+```
+
+### Monorepo pnpm
+
+Proses dan tugas, tanpa kontainer. Aplikasi web menemukan API melalui `{url.api}`.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Monorepo",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "naming": { "project": "mono" },
+  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
+  "components": [
+    { "kind": "task", "id": "install", "when": ["provision", "change"],
+      "onChange": ["pnpm-lock.yaml"],
+      "command": ["pnpm", "install", "--frozen-lockfile"] },
+    { "kind": "process", "id": "api", "label": "API", "port": "api",
+      "cwd": { "path": "apps/api" },
+      "command": ["pnpm", "dev"],
+      "endpoint": { "role": "api" },
+      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
+      "restartOn": ["pnpm-lock.yaml"] },
+    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
+      "cwd": { "path": "apps/api" },
+      "command": ["pnpm", "db:seed"] },
+    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
+      "cwd": { "path": "apps/web" },
+      "env": { "API_URL": "{url.api}" },
+      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
+      "endpoint": { "role": "web", "primary": true },
+      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
+    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
+  ]
+}
+```
+
+### Aplikasi desktop
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Studio",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "components": [
+    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
+    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
+      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
+      "isolate": "home" }
+  ]
+}
+```
+
+### Hanya tugas worktree
+
+Repo tanpa stack tidak memerlukan peran jangkar.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Web",
+  "repos": { "app": { "repoId": "<id>" } },
+  "components": [
+    { "kind": "task", "id": "setup", "when": ["provision"],
+      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
+  ]
+}
+```
+
+## Lihat juga
+
+- [Menyiapkan lingkungan](/id-ID/panduan-pengguna/panduan-praktis/lingkungan/)
+- [Referensi rig](/id-ID/panduan-pengguna/referensi/rigs/)
+- [Otorisasi](/id-ID/panduan-pengguna/konsep/otorisasi/)
+- [Konfigurasi pagar pengaman](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/)

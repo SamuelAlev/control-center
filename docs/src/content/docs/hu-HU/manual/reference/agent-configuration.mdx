@@ -2,10 +2,10 @@
 title: Ügynökkonfiguráció
 description: Az ügynökentitás összes mezője és a hozzá tartozó enumok.
 slug: hu-HU/kezikonyv/referencia/ugynokkonfiguracio
-sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
+sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
 ---
 
-Ez a referencia felsorolja az ügynökentitás összes mezőjét, valamint a használt enumokat és jelzőket. Az ügynök alkalmazásbeli létrehozásának vagy szerkesztésének lépésről lépésre haladó bemutatását lásd: [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/).
+Az ügynök alkalmazásbeli létrehozásának vagy szerkesztésének lépésről lépésre haladó bemutatását lásd: [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/).
 
 ## Az ügynökentitás mezői
 
@@ -19,69 +19,85 @@ Ez a referencia felsorolja az ügynökentitás összes mezőjét, valamint a has
 | `reportsTo`             | `String?`              | Nem      | A szülő ügynök azonosítója                                                                                                                                                                          |
 | `skills`                | `AgentSkills`          | Igen     | Készségazonosítók halmaza                                                                                                                                                                           |
 | `persona`               | `String?`              | Nem      | Szabad szöveges viselkedési utasítások                                                                                                                                                              |
-| `systemPrompt`          | `String?`              | Nem      | Felülírja az alapértelmezett rendszerpromptot                                                                                                                                                       |
-| `adapterId`             | `String?`              | Nem      | A következtetési adapter azonosítója                                                                                                                                                                |
+| `systemPrompt`          | `String?`              | Nem      | További utasítások, amelyek az összeállított prompt „Ügynök utasításai” szakaszaként kerülnek hozzá. Nem helyettesíti a prompt többi részét |
+| `adapterId`             | `String?`              | Nem      | Következtetési adapter-azonosító: `cc-harness` (Control Center, beépített) vagy `claude-code`. A null a `cc-harness`-en fut |
 | `modelId`               | `String?`              | Nem      | Modellazonosító az adott adapteren belül                                                                                                                                                            |
-| `strictMode`            | `bool`                 | Nem      | Alapértelmezés: `false`. A sorba és az ügynök `AGENTS.md` fájljába íródik                                                                                                                           |
+| `strictMode`            | `bool`                 | Nem      | Alapértelmezés: `false`. A **Szigorú identitásellenőrzés** néven jelenik meg. A sorba és az ügynök `AGENTS.md` fájljába íródik; futtatáskor semmi sem olvassa |
 | `effort`                | `String?`              | Nem      | Gondolkodási szint azonosítója (pl. `'low'`, `'xhigh'`), a kiválasztott modell `thinkingLevels` értékéből véve                                                                                      |
-| `contextSize`           | `int?`                 | Nem      | A kontextusablak maximális mérete                                                                                                                                                                   |
+| `contextSize`           | `int?`                 | Nem      | A maximális kontextusablak mérete tokenekben. A beépített harness ide korlátozza az ablakát; Claude Code esetén a modellazonosító dönti el az ablakot, és a kontextusmérő ehhez viszonyít |
 | `role`                  | `AgentRole?`           | Nem      | Az ügynök szerepköre                                                                                                                                                                                |
 | `monthlyBudgetMicros`    | `int`                  | Nem      | Havi költési plafon mikrodollárban (alapértelmezés `0`, korlátlan)                                                                                                                                         |
-| `silenceTimeoutMinutes` | `int?`                 | Nem      | A csend-időtúllépés felülírása percben; nullnak kell lennie, vagy 1–240 közé kell esnie (konstruktorban érvényesítve)                                                                                |
+| `silenceTimeoutMinutes` | `int?`                 | Nem      | A csend-időtúllépés felülírása percben; nullnak kell lennie, vagy 1–240 közé kell esnie |
 | `maxConcurrentTasks`    | `int`                  | Nem      | Alapértelmezés: `1`. A jelenléti modell által jelentett kapacitásérték (a futó és a várakozó futtatások számát ehhez hasonlítja)                                                                     |
 | `visibility`            | `AgentVisibility`      | Nem      | Alapértelmezés: `workspace`                                                                                                                                                                        |
-| `lifecycleStatus`       | `AgentLifecycleStatus` | Nem      | Irányítási állapot (alapértelmezés: `active`). A költségkeret kemény leállása írja, és a szervezeti ábrán meg a jelenléti névsoron jelenik meg. Az indítás továbbra is elfogad munkát egy `paused` ügynöktől |
+| `lifecycleStatus`       | `AgentLifecycleStatus` | Nem      | Irányítási állapot (alapértelmezés: `active`). A költségkeret kemény leállása írja, és a szervezeti ábrán meg a jelenléti névsoron jelenik meg |
 | `budgetPolicyId`        | `String?`              | Nem      | Megosztott költségkeret-szabályzat azonosítója; ha null, közvetlenül a `monthlyBudgetMicros` érvényes                                                                                                 |
 | `createdAt`             | `DateTime`             | Igen     | Létrehozási időbélyeg                                                                                                                                                                               |
 
-A `name` és a `title` egyaránt nem lehet üres (konstruktorban érvényesítve). A
-`monthlyBudgetMicros` `0` alapértelmezése a korlátlant jelenti. Felső korlátot az
-`agents.upsert` hívással írhat.
+A `name` és a `title` mezőnek egyaránt nem lehet üresnek lennie. Az ügynökűrlapon nincs mező ezekhez: `monthlyBudgetMicros`, `budgetPolicyId`, `role`, `visibility` vagy `maxConcurrentTasks`.
 
 ## Az AgentRole enum
 
 | Szerepkör  | Címke    | Leírás                              |
-| ---------- | -------- | ----------------------------------- |
-| `ceo`      | CEO      | Koordináció és delegálás            |
-| `coder`    | Coder    | Kódmegvalósítás                     |
-| `reviewer` | Reviewer | PR-átnézés és -elemzés              |
+| ---------- | -------- | ------------------------------------ |
+| `ceo`      | CEO      | Stratégiai irány és irányítás   |
+| `coder`    | Coder    | Kódírás és átnézés           |
+| `reviewer` | Reviewer | PR- és kódátnézés              |
 | `qa`       | QA       | Tesztelés és minőségbiztosítás      |
-| `designer` | Designer | UI/UX-megvalósítás                  |
-| `security` | Security | Biztonsági átnézés és auditálás     |
+| `designer` | Designer | UX/UI-tervezés                         |
+| `security` | Security | Sebezhetőség-értékelés             |
 | `devops`   | DevOps   | Infrastruktúra és telepítés         |
-| `pm`       | PM       | Termékmenedzsment                   |
-| `general`  | General  | Rugalmas, többcélú                  |
+| `pm`       | PM       | Követelmények és priorizálás      |
+| `general`  | General  | Általános célú, specialitás nélkül        |
 
 ## Az AgentVisibility enum
 
-| Érték       | Leírás                                                            |
-| ----------- | ----------------------------------------------------------------- |
+| Érték      | Leírás                                                                                    |
+| ----------- | ------------------------------------------------------- |
 | `workspace` | Az alapértelmezés; az ismeretlen és a null tárolt értékek erre oldódnak fel |
 | `private`   | Csak a létrehozó felhasználó számára látható                      |
 
 ## Az AgentLifecycleStatus enum
 
 | Érték      | Leírás                                                                                    |
-| ---------- | ----------------------------------------------------------------------------------------- |
-| `active`   | Az alapértelmezés. Az `isDispatchable` csak ennél az értéknél igaz                        |
-| `paused`   | A költségkeret kemény leállása állítja be. A jelenléti névsoron jelenik meg; az indítás továbbra is elfogad munkát |
-| `archived` | Visszavonva és elrejtve az aktív névsorokból                                              |
+| ---------- | ------------------------------------------------------------------------------------- |
+| `active`   | Az alapértelmezés. Az egyetlen állapot, amelyhez ébresztések kézbesítődnek                                  |
+| `paused`   | A költségkeret kemény leállása állítja be. Az üzenetek továbbra is indítanak futtatást; az ébresztések legfeljebb 7 napig várnak |
+| `archived` | Visszavonva és elrejtve az aktív névsorokból. Az ébresztései kimaradnak |
 
 ## Jogosultságok
 
-Az ügynöknek nincsenek jogosultságjelzői. A push, a pull requestek megnyitása és közzététele, a követőbe írás és a hálózati kimenő forgalom műveletosztályok (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`), amelyeket a [korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/) munkaterület, ügynök vagy tér hatókörében oldanak fel. A futás GitHub-tokenje mindig csak olvasási hatókörű; a pushok az ügynökfuttatási átjárón mennek át, amely a továbbítás előtt megkérdezi a `gitPush` szabályt.
+Az ügynöknek nincsenek jogosultságjelzői. A push, a pull requestek megnyitása és közzététele, a követőrendszerbe írás és a hálózati kimenő forgalom műveletosztályok (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`), amelyeket a [korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/) munkaterület, ügynök vagy tér hatókörében oldanak fel.
 
 ## AgentSkills
 
-Készségazonosítók megváltoztathatatlan, kis-nagybetűt nem megkülönböztető halmaza. Indításkor ezek a slugok készséghivatkozásokként szinkronizálódnak az ügynök overlay-ében; a harness ezután automatikusan betölti a hivatkozott készségek frontmatterjét a promptba.
+Megváltoztathatatlan, kis- és nagybetűt nem megkülönböztető készlet a készségazonosítókból.
 
 ```
 {'flutter', 'dart', 'rest-api'}
 ```
 
+## Harness-beállítások
+
+A beépített harnessen a `.agents/harness.json` fájl hangolja a futtatást. Először a futtatás munkakönyvtárából olvassa be, majd az ügynök saját mappájából (`agents/<slug>/`); az első megtalált fájl számít, és a fájl, amelyet nem lehet értelmezni, az alapértelmezett értékeket adja. Minden kulcs opcionális.
+
+| Kulcs | Értékek | Hatás |
+| --- | --- | --- |
+| `streamRules` | Lista; elemei: `{pattern, reminder}` | Ha a modell streamelt kimenete illeszkedik a `pattern` reguláris kifejezésre, a kört megszakítja, és a `reminder` rendszerüzenetként hozzáadva újraindítja. Minden szabály legfeljebb egyszer tüzel futtatásonként |
+| `advisor.enabled` | `true` / `false` (alapértelmezett) | Bekapcsol egy második modellt, amely a futtatás előrehaladását értékeli |
+| `advisor.model` | Modellazonosító | A tanácsadó modellje, amelyet a futtatás szolgáltatója kiszolgál. Alapértelmezés szerint a futtatás saját modellje |
+| `advisor.everyTurns` | Egész szám, legalább 1 (alapértelmezett: `3`) | Milyen gyakran kérdezik meg a tanácsadót azokból a körökből, amelyek eszközöket hívnak |
+| `advisor.instructions` | Szöveg | Hozzáadódik a tanácsadó utasításaihoz |
+| `compaction.policy` | `current` (alapértelmezett), `masking`, `hybrid` | A `masking` az elavult eszközeredményeket olyan hivatkozásra cseréli, amelyből az ügynök vissza tudja olvasni őket, és csak akkor foglal össze, ha ez nem elég; a `hybrid` elrejt és összefoglal |
+| `compaction.snapshots` | `true` / `false` (alapértelmezett) | A régi előzményeket képekbe tömöríti összefoglaló helyett, ha a modell tud képeket olvasni |
+| `toolExecution.maxParallel` | Egész szám (alapértelmezett: `4`) | Legfeljebb ennyi eszközhívás fut egyszerre |
+| `toolExecution.overlapReadOnly` | `true` / `false` (alapértelmezett) | Elindítja a csak olvasó eszközhívásokat, miközben a modell még streamel |
+
+A fájlban lévő `hooks` blokk figyelmen kívül marad; a hookokat csak a szerver hookmappájából (lent) olvassa be a rendszer.
+
 ## Shell-hookok
 
-A shell-hookok lehetővé teszik, hogy a szerver tulajdonosa saját szkripteket futtasson egy ügynökfuttatás körül: a munkamenet indulásakor, minden eszközhívás előtt és után, amikor az ügynök befejezné a körét, valamint a tömörítés előtt. A hook tetszőleges kód, ezért a hookok a gazdagép konfigurációjának részei. Csak a szerver tulajdonosa állítja be, kézzel, a szerver gépén. Az alkalmazásban nincs ilyen beállítás, és nincs olyan művelet, amely írná őket.
+A shell-hookok lehetővé teszik, hogy a szerver tulajdonosa saját szkripteket futtasson egy ügynökfuttatás körül: a munkamenet indulásakor, minden eszközhívás előtt és után, amikor az ügynök befejezné a körét, valamint a tömörítés előtt. Csak a szerver tulajdonosa állítja be, kézzel, a szerver gépén. Az alkalmazásban nincs ilyen beállítás, és nincs olyan művelet, amely írná őket.
 
 Egy ügynök hookjai a szerver adatkönyvtárának saját mappájában élnek:
 
@@ -89,7 +105,7 @@ Egy ügynök hookjai a szerver adatkönyvtárának saját mappájában élnek:
 <data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
 ```
 
-Az `<agent slug>` az ügynök mappájának neve a munkaterületen (`agents/<slug>/`). Ez a mappa minden munkaterület tárhelyén kívül esik, és minden homokozó elrejti az adatkönyvtárat, így egyetlen tag, futtatás vagy terminál sem tudja írni.
+A `<agent slug>` az ügynök mappájának neve a munkaterületen (`agents/<slug>/`).
 
 A `hooks.json` öt kulcs valamelyikéhez rendel szkriptet, a hook-mappához viszonyított útvonal alapján:
 
@@ -106,7 +122,6 @@ A `hooks.json` öt kulcs valamelyikéhez rendel szkriptet, a hook-mappához visz
 - Minden hook 30 másodpercet kap. A `sessionStart`, a `preTool` és a `postTool` kimenetét beolvassák és eldobják.
 - A `preTool` hibánál zárt: a nem nulla kilépési kód, az időtúllépés vagy az, ha a szkript nem indítható el, megtagadja az eszközhívást.
 - Az olyan útvonal, amely abszolút, hiányzik, vagy kilép a hook-mappából (a linkek feloldása után), visszautasításra kerül, a futás naplója pedig megmondja, melyik hook és miért. Egy visszautasított vagy olvashatatlan `preTool` hook minden eszközhívást megtagad, amíg ki nem javítják.
-- A `.agents/harness.json` fájlban lévő `hooks` blokkot – akár egy repóban, akár az ügynök saját mappájában – a rendszer figyelmen kívül hagyja. Egy repó gyakran más valakinek a kódja, az ügynök mappáját pedig tagok és futtatások is írhatják. A futás naplója rögzíti, hogy a blokkot figyelmen kívül hagyták, és megmondja, honnan olvassák helyette a hookokat.
 
 ### A stop és a preCompact hookok
 
@@ -119,7 +134,7 @@ A shell-hookok a beépített harness-re vonatkoznak. A Claude Code-on a `stop` �
 
 ## AgentLiveState (származtatott)
 
-Nincs tárolva. Hét érték. A deklarációs sorrend egyben a prioritási sorrend (`sortPriority`, amelyet egy teszt rögzít), és a névsor is e szerint rendez:
+Nincs tárolva. Hét érték, abban a sorrendben, ahogyan a névsor rendezi őket:
 
 | Állapot     | `sortPriority` | Feltétel                                                                                                            |
 | ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -131,7 +146,7 @@ Nincs tárolva. Hét érték. A deklarációs sorrend egyben a prioritási sorre
 | `idle`      | 5              | Az ügynök már futott korábban, és nincs folyamatban lévő munkája                                                     |
 | `neverRun`  | 6              | Nincsenek futásnaplók                                                                                               |
 
-A `queued` és a `succeeded` **kizárólag egy-egy futtatásra** vonatkozik. A `deriveAgentLiveState`, amely egy ügynök névsorban megjelenő állapotát számítja ki, soha nem állítja elő egyiket sem — `neverRun`, `running`, `failed`, `blocked` vagy `idle` értéket ad vissza.
+A `queued` és a `succeeded` **kizárólag egy-egy futtatásra** vonatkozik, és a beszélgetés futtatásfáján jelenik meg. Egy ügynök névsorbeli állapota mindig `neverRun`, `running`, `failed`, `blocked` vagy `idle`.
 
 ## Lásd még
 

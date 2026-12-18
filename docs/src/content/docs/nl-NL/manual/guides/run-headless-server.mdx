@@ -1,26 +1,16 @@
 ---
 title: Een headless server draaien
-description: Draai de headless binary cc_server of de Docker-image ervan, koppel een client eraan en configureer hem met het volledige CLI-flag- en omgevingsoppervlak.
+description: Draai het headless cc_server-binary of zijn Docker-image, koppel er een client aan en maak hem bereikbaar.
 dateModified: 2026-11-08
 slug: nl-NL/handleiding/gidsen/headless-server-draaien
-sourceHash: 5245c5eca0aea940ac28a862141a3e2be21c8d2c
+sourceHash: 87ee354770e2e21cd6518e6ec4d50501fee0abdd
 ---
 
-Draai `cc_server` op een machine die aan blijft staan en maak er vervolgens
-verbinding mee vanaf je desktop, een browser of je telefoon. De server is een
-native binary in puur Dart — geen Flutter-engine — en draait dus headless op
-macOS, Linux en Windows. Hij bezit de database, draait de agenten en doet elke
-externe API-aanroep; de clients renderen alleen.
+Draai `cc_server` op een machine die aan blijft staan en maak er vervolgens verbinding mee vanaf je desktop, een browser of je telefoon. De server draait headless op macOS, Linux of Windows.
 
 ## Draaien in Docker (vooraf gebouwde images)
 
-Elke release publiceert een self-hosted stack van vier GHCR-images — de backend,
-de twee statische thin clients en de optionele koppelingsrelay — plus de
-optionele aanmelddienst `cc-connect`
-([Een Connect-server draaien](/nl-NL/handleiding/gidsen/connect-server-draaien/))
-en een aparte `cc-server-demo`-image voor de openbare demohost. Een self-hosted installatie
-heeft geen source-checkout nodig. Pin een versietag
-(`ghcr.io/samuelalev/<image>:v0.0.1-rc.1`) of blijf op `latest`.
+Elke release publiceert een self-hosted stack van vier GHCR-images — de backend, de twee statische thin clients en de optionele koppelingsrelay — plus de optionele aanmelddienst `cc-connect` ([Een Connect-server draaien](/nl-NL/handleiding/gidsen/connect-server-draaien/)). Een self-hosted installatie heeft geen source-checkout nodig. Pin een versietag (`ghcr.io/samuelalev/<image>:0.0.20`) of blijf op `latest`.
 
 | Image                                             | Wat het is                                   | Publiceert       |
 | ------------------------------------------------- | -------------------------------------------- | ---------------- |
@@ -55,104 +45,41 @@ volumes:
   cc_data:
 ```
 
-Dingen die je moet weten voordat je dit alles buiten loopback beschikbaar stelt (TLS alleen levert niet de end-to-end-encryptie van de gekoppelde client en machtigt geen bronnen):
+Voordat je iets hiervan buiten loopback blootstelt:
 
-- **De `cc-server`-image levert `CC_SERVER_INSECURE=1` mee** (hij moet `0.0.0.0`
-  binden om verkeer via gepubliceerde poorten te ontvangen). Gebruik een
-  TLS-beëindigende reverse proxy — Caddy, Traefik, nginx of een Cloudflare
-  Tunnel — op een vertrouwd netwerk, of mount een certificaat en stel
-  `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY` in (haal daarna
-  `CC_SERVER_INSECURE` weg). Deze instelling beheert alleen de buitenste
-  HTTP/WebSocket-listener van de server. Hij schakelt nooit de verplichte
-  end-to-end-versleutelde clientsessie uit. TLS beschermt nog steeds
-  login-/bootstraptverkeer, verbindingsmetadata, openbare endpoints en de
-  levering van de webclient. Alles is te overschrijven met `docker run -e …` of
-  het `environment:`-blok van compose.
-- **`/data` is de enige state.** De SQLite-databases, secrets van gekoppelde
-  apparaten, gedownloade modellen en vergaderaudio staan allemaal in het volume —
-  maak er een back-up van en de container is wegwerpbaar.
+- **De `cc-server`-image levert `CC_SERVER_INSECURE=1` mee**, zodat hij op `0.0.0.0` kan binden. Zet een reverse proxy die TLS beëindigt ervoor (Caddy, Traefik, nginx of een Cloudflare Tunnel), of koppel een certificaat, zet `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY` en haal `CC_SERVER_INSECURE` weg. Elke optie heeft een omgevingsvariabele die je kunt instellen met `docker run -e …` of `environment:`. Op een platform dat `PORT` injecteert (Render, Fly), luistert de image daarop.
+- **`/data` is de enige state.** Maak een back-up van het volume, dan is de container wegwerpbaar.
 - **Providersecrets horen in een gekoppeld `.env`, nooit in `-e`.** De server
   weigert te starten wanneer `GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`,
   `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY` of een `SLACK_*SECRET*` in zijn
   procesomgeving staat. Koppel het bestand alleen-lezen aan `/app/bin/.env`
   (`-v /secure/cc.env:/app/bin/.env:ro`), of configureer de apps in Instellingen.
-- **Koppel een client vanuit de image zelf** vóór de eerste verbinding, het
-  container-equivalent van [stap 3](#stap-3-een-client-koppelen-vóór-de-eerste-start):
+- **Koppel een client vanuit de image zelf** vóór de eerste verbinding (zie [Een client koppelen](#een-client-koppelen)):
 
   ```bash
   docker run --rm -it -v cc_data:/data \
     --entrypoint /app/bin/cc_server ghcr.io/samuelalev/cc-server:latest pair
   ```
 
-- **De twee client-images zijn statische nginx-hosts.** Ingebedde
-  browserseditors gebruiken dezelfde app-origin en dezelfde versleutelde
-  verbinding, zoals [hieronder](#browserseditor-bronnen) wordt beschreven. Het
-  verbindingsformulier van elke client neemt je server-URL, apparaat-id en
-  koppelingssleutel. De signaleringsrelay heeft alleen zijn poort nodig
-  (`SIGNALING_HOST` / `SIGNALING_PORT` zijn te overschrijven); hij is stateless,
-  bevat geen koppelingssleutels en is een **fallback** — een telefoon gebruikt
-  loopback, LAN, tailnet of een direct `wss://`-pad wanneer dat bereikbaar is, en
-  valt alleen terug op de relay als geen daarvan werkt. Sla hem over als je
-  clients de server altijd rechtstreeks bereiken. De broker kan
-  routerings-id's, IP-adressen, groottes en timing zien en verkeer onderbreken;
-  de bronnenstroom tussen client en server kan hij niet ontsleutelen.
+- **De signaling-relay is een terugvaloptie.** Een telefoon gebruikt een directe route (LAN, tailnet of `wss://`) wanneer die bereikbaar is. Sla de relay over als je clients de server altijd direct bereiken.
 
-De rest van deze gids bouwt de server uit de source; de flags en het gedrag die
-erin aan bod komen, zijn dezelfde als waar de omgevingsvariabelen van de image op
-uitkomen.
+## Bouwen vanaf de broncode
 
-## Vereisten
-
-- De [Dart SDK](https://dart.dev/get-dart). Deze repo pint zijn SDK met [fvm](https://fvm.app), dus zet `fvm` voor elk commando.
-- Deze repository uitgecheckt.
-- De native toolchain die het staging-script nodig heeft — Rust/`cargo`, plus `meson`, `ninja`, `pkg-config`, `git` en een C++-compiler. Elk buildscript noemt wat het niet kan vinden en hoe je het installeert.
-- Een bereikbare host: loopback voor lokaal gebruik, of een LAN-/openbaar adres met TLS voor externe clients.
-
-## Stap 1: De native libraries klaarzetten
-
-De natives zijn **verplicht** — er is geen degraded mode. Bouw ze als eerste
-vanuit de root van de repo:
+Je hebt de [Dart SDK](https://dart.dev/get-dart) via [fvm](https://fvm.app) nodig, deze repository, en de native toolchain die het stagingscript vraagt (Rust/`cargo`, `meson`, `ninja`, `pkg-config`, `git`, CMake en een C++-compiler). Vanuit de root van de repository:
 
 ```bash
 scripts/natives/build_natives.sh
+scripts/build_server.sh
 ```
 
-Dit bouwt `rift`, `fff`, tree-sitter plus de grammatica's, `aec`, `lame`,
-`ccpty`, `cc_watcher`, `cc_inference` en de SAML-native naar
-`build/natives/`. De buildhook van `cc_server` neemt alles wat daar is
-klaargezet opnieuw op in de bundle, dus als je deze stap overslaat mislukt de
-build of — met de noodoplossing hieronder — levert hij een binary op waarvan de
-boot-preflight weigert te starten en de ontbrekende library noemt.
+De native bibliotheken zijn vereist: een server die zonder bouwt, weigert te starten en noemt de ontbrekende bibliotheek. Gebruik `scripts/build_server.sh` in plaats van een kale `dart build cli`, die de mediatools weglaat die de server nodig heeft. Het uitvoerbare bestand staat in `apps/cc_server/build/cli/<os_arch>/bundle/bin/cc_server`; de commando's hieronder gaan ervan uit dat die map op je `PATH` staat. Een vooraf gebouwd [standalone serverarchief](/nl-NL/handleiding/installeren/#losstaande-server) werkt op dezelfde manier.
 
-:::note[Noodoplossing om alleen te compileren]
-Een leeg `.cc_natives_allow_missing`-bestand in de root van de repo verlaagt de
-buildfout over ontbrekende natives naar een waarschuwing. Het is bedoeld om een
-verse clone op syntax te controleren; een server die zo is gebouwd, kan niet
-opstarten. Het moet een **bestand** zijn — de buildhook-runner geeft de omgeving
-van de aanroeper niet door, dus een omgevingsvariabele wordt genegeerd.
-:::
+## Een client koppelen
 
-## Stap 2: De binary bouwen
+Een nieuwe datamap heeft geen gekoppeld apparaat, dus maak er een aan met het subcommando `pair`. Dat kan vóór de eerste start of tegen een draaiende server:
 
 ```bash
-cd apps/cc_server
-fvm dart build cli
-```
-
-De bundle levert `libsqlite3` en de klaargezette natives mee naast de binary —
-geen systeem-SQLite en geen Flutter-engine nodig. Het uitvoerbare bestand komt
-terecht in `./build/cli/<os_arch>/bundle/bin/cc_server`.
-
-## Stap 3: Een client koppelen vóór de eerste start
-
-Een verse datadirectory heeft geen gekoppeld apparaat en geen vooraf gedeelde
-sleutel, dus de prompt om een koppelingssleutel in een client kan nog niet worden
-vervuld. Maak er een aan met het subcommando `pair`. Het schrijft rechtstreeks
-naar `global.db` en `secrets.json`; een server die die datadir al bedient, neemt
-het nieuwe apparaat over zonder herstart:
-
-```bash
-./build/cli/<os_arch>/bundle/bin/cc_server pair --data-dir ./data --port 9030
+cc_server pair --data-dir ./data --port 9030
 ```
 
 Hij drukt drie waarden af die je in het verbindingsformulier van een client
@@ -165,49 +92,27 @@ Connect a thin client (paste into its connect form):
   Pairing key <a freshly generated key>
 ```
 
-Nuttige flags: `--device` (standaard `web-client`; het id bepaalt ook de
-apparaattier — `desktop`, `ios`, `android`, al het andere is een webclient),
-`--label` (standaard de platformnaam plus de hostnaam van deze machine), `--host`
-(de host die in de URL wordt afgedrukt, want loopback is niet bereikbaar vanaf
-een andere machine) en `--client-url`. Als je `pair` opnieuw uitvoert, roteert de
-sleutel van dat apparaat en vervallen de live-sessies. Koppelen maakt nooit een
-werkruimte aan. Alleen de serverbeheerder maakt werkruimtes aan: in de onboarding van de client van de beheerder benoemt en maakt die de eerste, en iedereen anders wacht tot de beheerder er een voor hem maakt of een werkruimtebeheerder hem uitnodigt.
-
-Met `--client-url` drukt hij ook een QR af die je in de terminal kunt scannen en
-die de webclient al ingevuld opent:
+Geef `--host` mee met het adres waarmee een andere machine verbinding maakt, want `localhost` is vandaar niet bereikbaar. Met `--client-url` drukt hij ook een terminal-QR af die de webclient al ingevuld opent:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server pair --data-dir ./data --port 9030 \
+cc_server pair --data-dir ./data --port 9030 \
   --bind any --host 192.168.1.42 --client-url https://app.usectrl.dev
 ```
 
+Het apparaat hoort bij de serverbeheerder. Koppelen maakt nooit een werkruimte: de client van de beheerder maakt de eerste tijdens de onboarding. De referentie verloopt na 30 dagen; voer `pair` opnieuw uit voor hetzelfde `--device` om een nieuwe uit te geven. Alle `pair`-opties staan in de [CLI-referentie](/nl-NL/handleiding/referentie/cc-server-cli/#pair).
+
 :::caution[Deze QR is niet de telefoon-QR]
-`--client-url` bouwt een link voor de **webclient** — server-URL, apparaat-id en
-sleutel in het URL-fragment. De **Remote**-telefoonapp verwacht een andere payload
-(de volledige verbindingsdescriptor van de server plus een vervaldatum),
-aangemaakt vanuit **Instellingen → Jij → Je apparaten** in een draaiende client.
-De twee zijn niet uitwisselbaar. Zie [Een apparaat koppelen](/nl-NL/handleiding/gidsen/apparaat-koppelen/).
+`--client-url` bouwt een link voor de **webclient**. De **Remote**-telefoonapp heeft een QR nodig die is aangemaakt vanuit **Instellingen → Jij → Je apparaten** in een draaiende client. Zie [Een apparaat koppelen](/nl-NL/handleiding/gidsen/apparaat-koppelen/).
 :::
 
-Een referentie die door `cc_server pair` is aangemaakt, verloopt na 30 dagen, net als een referentie die in de app is aangemaakt; voer `pair` opnieuw uit voor hetzelfde apparaat om een nieuwe uit te geven. Trek een via de CLI aangemaakt apparaat in via
-**Instellingen → Jij → Je apparaten** wanneer je het niet meer nodig hebt.
+Houd de koppelsleutel geheim. Controleer bij de eerste verbinding de vingerafdruk van de server tegen een betrouwbare bron; een client weigert een server wiens identiteit later verandert, dus koppel opnieuw via een betrouwbaar kanaal als je de server vervangt.
 
-De koppelingssleutel authenticeert de verplichte Noise-handshake; elke sessie
-leidt verse verkeerssleutels af en controleert de ondertekende identiteit van de
-server. Bescherm de koppelingssleutel en verkrijg hem uit een vertrouwde bron
-(ook een vertrouwde QR-code), en verifieer daarna een nieuwe servervingerafdruk
-via een apart vertrouwd kanaal of tegen een bekende pin. Accepteer een gewijzigde
-pin niet stilzwijgend: koppel opnieuw via een vertrouwd kanaal als je de
-serveridentiteit bewust vervangt. TLS alleen kan die end-to-end-identiteitspin
-niet vaststellen.
+## De server starten
 
-## Stap 4: De server starten
-
-Op loopback — de standaard en alles wat je nodig hebt voor een client op dezelfde
-machine:
+Op loopback, wat een client op dezelfde machine nodig heeft:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server --data-dir ./data --port 9030
+cc_server --data-dir ./data --port 9030
 ```
 
 Om hem vanaf een andere machine te bereiken, bind je elke interface. Een
@@ -215,90 +120,41 @@ niet-loopbackbind zonder TLS wordt **bij het opstarten geweigerd** (`Refusing to
 bind non-loopback address … without TLS`), dus geef een certificaat mee:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server --data-dir ./data --port 9030 \
+cc_server --data-dir ./data --port 9030 \
   --bind any --tls-cert /path/fullchain.pem --tls-key /path/privkey.pem \
   --public-url wss://server.example:9030/rpc
 ```
 
-Of beëindig TLS in een reverse proxy op een vertrouwd privénetwerk en kies voor
-een plaintextbind erachter:
+Of beëindig TLS in een reverse proxy op een vertrouwd netwerk en start de server met `--insecure` erachter:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server --data-dir ./data --port 9030 \
+cc_server --data-dir ./data --port 9030 \
   --bind any --insecure --public-url wss://server.example/rpc
 ```
 
-`--insecure` wordt genegeerd wanneer `--tls-cert` en `--tls-key` beide zijn
-ingesteld — TLS wint altijd. De server adverteert de plaintext-state van de
-buitenste listener als `insecure: true` in `GET /healthz`. Dit schakelt de
-Noise-versleuteling op `/rpc` niet uit, of de client nu rechtstreeks of via de
-relay verbindt. Werk server, relay en clients samen bij: oude plaintext-RPC-clients
-worden geweigerd, zonder compatibiliteitsfallback. Openbare verzoeken naar
-gevoelige bronroutes (waaronder back-upoverdrachten) krijgen HTTP `426`, ook
-vanaf loopback; gekoppelde clients gebruiken in plaats daarvan de versleutelde
-tunnel.
+`--insecure` werkt alleen op de buitenste listener: clientsessies zijn altijd end-to-end versleuteld. Achter een proxy, NAT of tunnel stel je `--public-url` in op het adres waarmee clients verbinding maken; standaard is dat de lokale bind. Voor een tunnel die de server zelf beheert, zie `--tunnel` in de [CLI-referentie](/nl-NL/handleiding/referentie/cc-server-cli/#bereikbaarheid-en-tls), of zet **Deze server delen** aan in **Instellingen → Server → Verbinding en status**.
 
-De server blijft draaien tot `SIGINT`/`SIGTERM` en sluit dan netjes af.
+De server draait tot `SIGINT`/`SIGTERM`. Zet hem onder systemd of launchd met `DART_VM_OPTIONS=--new_gen_semi_max_size=8`, wat zijn geheugengebruik in rust laag houdt.
 
 ### Lees de opstartregels
 
-Twee regels laten zien hoe deze server is ingesteld. De blootstellingsregel, afgedrukt naast de ready-banner, begint met `cc_server exposure:` en somt op hoe ver hij bereikbaar is (`bind`, `tls`, `relay`, `tunnel`), of er een serverbeheerder is vastgelegd (`owner`), en hoe agents op deze machine draaien (`sandbox`):
+De regel die begint met `cc_server exposure:` geeft aan hoe ver de server bereikbaar is (`bind`, `tls`, `relay`, `tunnel`), of er een serverbeheerder is vastgelegd (`owner`) en hoe agents op deze machine draaien (`sandbox`):
 
 - `sandbox=native`: elke agentrun is ingepakt in de OS-sandbox.
 - `sandbox=off`: je hebt de server met `--sandbox off` gestart, dus de agents van elk lid draaien op deze machine onbeperkt.
 - `sandbox=unavailable`: de host heeft geen sandboxbackend (Windows, of Linux zonder `bwrap` en `socat`), dus alleen agentruns waarvoor de serverbeheerder verantwoordelijk is, starten. Die van alle anderen worden geweigerd met "Deze server heeft geen sandbox, dus alleen de serverbeheerder kan hier agents uitvoeren."
 
-Een sandboxregel eerder in het log zegt hetzelfde in woorden en, wanneer een backend ontbreekt, welk pakket je moet installeren. Andermans agents zonder sandbox laten draaien is een keuze die de serverbeheerder één keer maakt, voor iedereen, met `--sandbox off`. Zie [Sandboxbeleid configureren](/nl-NL/handleiding/gidsen/sandboxbeleid/#controleren-of-je-agentruns-in-een-sandbox-draaien).
+Zie [Sandboxbeleid configureren](/nl-NL/handleiding/gidsen/sandboxbeleid/#controleren-of-je-agentruns-in-een-sandbox-draaien).
 
-## Stap 5: Een client verbinden
-
-Wijs een client naar de server-URL en koppelingssleutel uit stap 3:
+## Een client verbinden
 
 - **Desktop-app**: klik op het eerste scherm op **Verbinden met een server**, of voeg de server later toe via **Instellingen → Server → Verbinding en status**. Zie [Verbinden met een externe server](/nl-NL/handleiding/gidsen/externe-server-verbinden/).
 - **Webclient**: open [app.usectrl.dev](https://app.usectrl.dev) (of je eigen kopie van de webbuild), klik op **Verbinden met een server** en voer de server-URL en, onder **Een koppelingssleutel gebruiken**, het apparaat-id en de koppelingssleutel in.
-- **Telefoon**: koppel de **Remote**-app vanuit een draaiende client — zie [Een apparaat koppelen](/nl-NL/handleiding/gidsen/apparaat-koppelen/).
+- **Telefoon**: koppel de **Remote**-app vanuit een draaiende client. Zie [Een apparaat koppelen](/nl-NL/handleiding/gidsen/apparaat-koppelen/).
 
-:::note[cc_server serveert geen web-bundle]
-Een losstaande `cc_server` mount nooit een web-root, dus `GET /` geeft 404. De
-webclient wordt apart gehost — gebruik `app.usectrl.dev`, of host de webbuild
-zelf op een statische HTTPS-host (de `cc-webapp`-image hierboven is
-precies dat). Een browser-origin anders dan loopback moet in
-`--allowed-origins` staan, anders wordt de WebSocket-upgrade naar `/rpc`
-geweigerd; de standaardlijst is `https://app.usectrl.dev` en `localhost` /
-`127.0.0.1` zijn altijd toegestaan.
-:::
+`cc_server` levert geen webbundel (`GET /` geeft 404). Host de webclient zelf op een willekeurige HTTPS-host (de `cc-webapp`-image doet dat) en voeg de origin ervan toe aan `--allowed-origins`; de standaard staat alleen `https://app.usectrl.dev` toe, plus loopback. Als je de webbundel met de hand bouwt in plaats van met `scripts/build_web.sh`, stage dan daarna de resourcebestanden van de editor met `node tool/stage_resource_assets.mjs build/web`.
 
-### Browserseditor-bronnen
-
-De editorfrontend is vertrouwde applicatiecode en draait op de eigen origin van
-de webapp. Zijn Service Worker leidt HTTP- en WebSocket-verkeer via dezelfde
-geauthenticeerde versleutelde sessie als de rest van de client. `cc_server`
-ontsleutelt elk verzoek, stuurt het door naar zijn lokale code-server-backend en
-versleutelt het antwoord terug naar de client. De bestanden blijven eigendom van
-de server.
-
-De editor draait op de server als de eigen gebruiker van de server, met zijn terminal, taken en extensies, dus alleen de [serverbeheerder](/nl-NL/handleiding/concepten/autorisatie/#de-serverbeheerder) kan hem openen. Een sessie hoort bij het apparaat en de persoon die haar heeft geopend. Hij opent met VS Code-workspacevertrouwen aan, zodat VS Code vraagt voordat het een map vertrouwt, en met automatische taken uit, zodat de taken van een repository nooit bij het openen starten. Alle anderen houden de ingebouwde editor van de app en de bestandsweergaven; de volledige editor wordt hun niet aangeboden.
-
-Host de webclient via HTTPS of een veilige loopback-origin, zodat Service
-Workers kunnen draaien. De normale webbuild en de releasescripts bevatten de
-gedeelde bronbestanden. Als je handmatig een bundel bouwt, zet die bestanden er
-daarna klaar vanuit de hoofdmap van de repository:
-
-```bash
-node tool/stage_resource_assets.mjs build/web
-```
-
-Gebruik voor de web-build van de telefoon `apps/cc_remote/build/web`. Dat
-kopieert `cc_resource_bridge.js`, `cc_resource_worker.js` en
-`cc_resource_ws_shim.js` naar de app-bundel.
-
-Native editortverkeer gebruikt in plaats daarvan een tot capabilities beperkte
-loopback-façade. Stel de privé loopback-poort voor rapportage en opdrachten van
-de door de server gestarte editoruitbreiding niet beschikbaar via een openbare
-proxy. Gevoelige openbare HTTP-verzoeken worden geweigerd; bronnen vereisen een
-geauthenticeerde versleutelde sessie.
-
-## Stap 6: Kiezen hoe mensen zich aanmelden
+## Kies hoe mensen zich aanmelden
 
 De eerste client die als servereigenaar verbinding maakt, krijgt de vraag hoe
 deze server mensen aanmeldt bij GitHub, Google Calendar en Linear: **De apps van
@@ -306,82 +162,28 @@ Control Center gebruiken**, **Mijn eigen apps gebruiken** of **Een eigen
 Connect-server gebruiken**. Vanuit de terminal maak je dezelfde keuze zo:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server connect status --data-dir ./data
-./build/cli/<os_arch>/bundle/bin/cc_server connect enable --url https://connect.example.com --data-dir ./data
-./build/cli/<os_arch>/bundle/bin/cc_server connect disable --data-dir ./data
+cc_server connect status --data-dir ./data
+cc_server connect enable --url https://connect.example.com --data-dir ./data
+cc_server connect disable --data-dir ./data
 ```
 
-`CC_CONNECT_URL` (`hosted`, `off` of een URL) in de omgeving of het `.env` van de
-server legt de keuze in plaats daarvan vast. Met **Mijn eigen apps gebruiken**
-registreer je elke provider in **Instellingen → Server → Single sign-on →
-Provider-apps**; **Mijn GitHub-app maken** zet GitHub in één stap op.
-Providersecrets horen in het `.env`-bestand van de server, nooit in de
-geëxporteerde omgeving. Zie [De GitHub App maken](/nl-NL/handleiding/gidsen/github-app/)
-en [Control Center Connect](/nl-NL/handleiding/referentie/connect/).
+`CC_CONNECT_URL` (`hosted`, `off` of een URL) in de omgeving of het `.env` van de server legt de keuze in plaats daarvan vast. Met **Mijn eigen apps gebruiken** registreer je elke provider in **Instellingen → Server → Single sign-on → Provider-apps**; **Mijn GitHub-app maken** zet GitHub in één stap op. Zie [De GitHub App maken](/nl-NL/handleiding/gidsen/github-app/) en [Control Center Connect](/nl-NL/handleiding/referentie/connect/).
 
-Aanmeldingen via Connect eindigen met een code die de browser toont, dus de
-server heeft daarvoor geen openbaar adres nodig. Aanmeldingen via de eigen apps
-van de server sturen de browser terug naar de openbare URL van de server, dus
-stel `--public-url` in op een adres dat de browsers van mensen kunnen bereiken.
+Aanmeldingen via Connect hebben geen openbaar adres nodig. Aanmeldingen via de eigen apps van de server sturen de browser terug naar de server, dus stel `--public-url` in op een adres dat de browsers van mensen kunnen bereiken. Een werkruimtebeheerder kan de keuze voor één werkruimte overschrijven onder **Instellingen → Werkruimte → Integraties**.
 
-Dit is de standaard van de server. Een werkruimtebeheerder kan één werkruimte een andere keuze geven onder **Instellingen → Werkruimte → Integraties**. Met `CC_CONNECT_URL` ingesteld kan een werkruimte nog steeds overstappen naar haar eigen apps, maar niet naar een eigen Connect; zie [Keuze per werkruimte](/nl-NL/handleiding/referentie/connect/#keuze-per-werkruimte).
+## Voordat je de poort openstelt
 
-Wil je vanaf deze server Connect hosten voor andere servers, stel dan
-`CC_SERVER_CONNECT_HOST=on` in; zie
-[Een Connect-server draaien](/nl-NL/handleiding/gidsen/connect-server-draaien/#connect-in-cc_server-inbouwen).
+- **MCP heeft zijn token nodig.** Elk verzoek aan `POST /mcp` of `GET /sse`, ook dat via loopback, moet `Authorization: Bearer <token>` meesturen. De serverbeheerder leest en roteert het onder **Instellingen → Server → MCP-servers**. Zie [De MCP-server gebruiken](/nl-NL/handleiding/gidsen/mcp-server/).
+- **`GET /healthz` is openbaar.** Het meldt het id, de naam, de identiteitsvingerafdruk en de versie van de server aan iedereen die de poort kan bereiken.
 
-## Configuratie
-
-De flags hierboven zijn de flags die een eerste setup nodig heeft. Het volledige oppervlak — 25 paren van flags en omgevingsvariabelen, de vier subcommando's en de indeling van de datadirectory — staat in de [`cc_server` CLI-referentie](/nl-NL/handleiding/referentie/cc-server-cli/).
-
-:::caution[Onbekende flags worden stil genegeerd]
-De argumentparser is handmatig geschreven en slaat alles over wat hij niet
-herkent, dus een typefout (`--tls-key-file`, `--bindany`) geeft geen fout — de
-server start gewoon met de standaardwaarde. Controleer de logregels bij het
-opstarten wanneer een flag geen effect lijkt te hebben.
-:::
-
-De vier die je het waarschijnlijkst nodig hebt:
-
-| Flag           | Standaard                            | Betekenis                                                                                        |
-| -------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `--data-dir`   | de app-gegevensmap per gebruiker van het OS | Databases, secrets, modellen en gecachte media                                            |
-| `--port`       | `9030`                               | TCP-poort (`0` = kortstondig)                                                                    |
-| `--bind`       | `loopback`                           | `loopback`, of `any` voor elke interface (vereist TLS of `--insecure`)                           |
-| `--public-url` | afgeleid van de bind                 | De RPC-URL die aan gekoppelde clients wordt geadverteerd. **Stel deze expliciet in achter een proxy, NAT of tunnel** |
-
-De standaard datadir is `~/Library/Application Support/control-center` op macOS,
-`%APPDATA%\control-center` op Windows en `$XDG_DATA_HOME/control-center` (anders
-`~/.local/share/control-center`) elders. Een `.cc_server` relatief aan de cwd
-wordt alleen gebruikt als er geen home- of app-gegevensmap kan worden bepaald.
-
-## Wat de server serveert
-
-`cc_server` is het volledige productoppervlak, geen subset: het repo-RPC-
-gegevenspad en de abonnementen, het MCP-tool-endpoint op `POST /mcp` en
-`GET /sse` op dezelfde poort, inkomende webhooks, de media- en font-proxy's,
-callbacks voor eenmalige aanmelding, het fleet-leaseprotocol, server-side
-RSS-fetching volgens een schema van 30 minuten en vectorsearch (de
-`sqlite_vector`-extensie wordt geregistreerd als proces-globale auto-extensie en
-degradeert alleen naar full-text search waar de extensie niet beschikbaar is).
-
-De dispatcher is **stateless**: er is geen werkruimtebinding per sessie. Elke
-aanroep met werkruimtescope draagt zijn eigen `workspace_id` mee en toegang wordt
-bepaald door het lidmaatschap en de rol van de aanroeper in de werkruimte — niet
-door het bezit van een koppelingssleutel.
-
-Twee dingen die je moet weten voordat je de poort buiten loopback beschikbaar
-stelt:
-
-- **MCP heeft altijd zijn token nodig.** De server maakt het MCP-token bij de eerste start aan, en elk verzoek, ook dat via loopback, moet het meesturen als `Authorization: Bearer <token>`. Dat kan niet worden uitgezet; de serverbeheerder leest en roteert het onder **Instellingen → Server → MCP-servers**. Verzoeken van een webpagina, naar een onbekende `Host`, of een `POST` die geen JSON is, worden geweigerd voordat het token wordt gecontroleerd. Zie [De MCP-server gebruiken](/nl-NL/handleiding/gidsen/mcp-server/).
-- **`GET /healthz` is bewust niet geauthenticeerd**, met wildcard-CORS, en publiceert het id, de naam, de identiteitsvingerafdruk en de buildversie van de server. Clients hebben de vingerafdruk nodig om de server te pinnen, dus dit is opzettelijk — maar het betekent wel dat elke bereikbare `cc_server` dat alles prijsgeeft aan wie er maar om vraagt.
+Elke optie, omgevingsvariabele en subcommando staat in de [`cc_server` CLI-referentie](/nl-NL/handleiding/referentie/cc-server-cli/). Onbekende opties worden stil genegeerd, dus controleer de opstartregels wanneer een optie geen effect lijkt te hebben.
 
 ## Gerelateerde gidsen
 
 - [Verbinden met een externe server](/nl-NL/handleiding/gidsen/externe-server-verbinden/)
 - [Een apparaat koppelen](/nl-NL/handleiding/gidsen/apparaat-koppelen/)
 - [Een fleet-worker draaien](/nl-NL/handleiding/gidsen/fleet-worker-draaien/)
-- [Een Google Calendar verbinden](/nl-NL/handleiding/gidsen/agenda-verbinden/)
+- [Back-uppen en herstellen](/nl-NL/handleiding/gidsen/back-uppen-en-herstellen/)
 - [Een Connect-server draaien](/nl-NL/handleiding/gidsen/connect-server-draaien/)
 
 ## Gerelateerde concepten

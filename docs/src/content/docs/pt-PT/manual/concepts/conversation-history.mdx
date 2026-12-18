@@ -2,73 +2,34 @@
 title: Histórico de conversa
 description: Como uma execução mantém, dobra, ramifica e retoma o seu contexto — estratégias de compactação, a árvore de sessão e o que “retomar” significa realmente.
 slug: pt-PT/manual/conceitos/historico-de-conversa
-sourceHash: 0286acc57acbef978c7556ea86c700cae29d966e
+sourceHash: cbb235899621cc9934cc053d33621d21cb0338c8
 ---
 
-Uma conversa longa acaba por embater num muro intransponível: a janela de contexto do modelo. Tudo nesta página existe por causa desse muro, e a parte interessante é o que é atirado fora, o que é mantido e o que pode ser recuperado.
+Uma conversa longa chega a uma parede rígida: a janela de contexto do modelo.
 
-## Quatro formas de recuperar contexto
-
-Não são tanto alternativas, mas sim uma escada, do mais barato ao mais caro.
+## Formas de recuperar contexto
 
 | Mecanismo              | Custo                 | Mantém                          | Perde                                   |
-| ---------------------- | --------------------- | ------------------------------- | --------------------------------------- |
+| -------------- | -------------- | ------------------------------------ | --------------------------------- |
 | **Elisão**             | Nada                  | Cada palavra da narrativa       | Resultados antigos de ferramentas sem incidentes |
 | **Descarte de imagens** | Nada                 | O texto que as rodeia           | Capturas de ecrã antigas                |
-| **Instantâneos**       | Nada                  | Cada palavra, como píxeis       | Legibilidade para um modelo sem visão   |
 | **Resumo**             | Uma chamada ao modelo | Uma narrativa                   | Os detalhes que não escolheu            |
 
-A elisão e o descarte ocorrem primeiro porque são gratuitos e sem perdas naquilo que importa: eliminam volume que ninguém ia voltar a ler.
+Um resumo é o único que **gasta uma chamada ao modelo** e o único que **decide por si** o que foi importante. A compactação corre antes de se chegar ao limite do contexto, quando se atinge um limiar, depois de o fornecedor rejeitar um pedido por ser grande demais, quando escreve `/compact`, e quando o agente chama a sua própria ferramenta `compact` com um foco. Cada mensagem que escreveu sobrevive à compactação palavra por palavra, e depois o agente recebe um pequeno bloco com o que ainda está em curso: o seu objetivo, despertares, pedidos em aberto e comandos em segundo plano.
 
-### Porque é que resumir é o último recurso
-
-Um resumo é o único dos quatro que **gasta uma chamada ao modelo** e o único que **decide por si** o que era importante. Ambos são custos reais. A chamada é o mais interessante, por causa do momento em que acontece.
-
-A compactação ocorre habitualmente *antes* do muro, com base num limite. Mas também ocorre **de forma reativa**, depois de o próprio fornecedor rejeitar um pedido por ser demasiado grande — a estimativa heurística subestimou aquilo que o fornecedor mediu na realidade. Nessa situação, um compactador que resume tem de fazer um pedido para reduzir o contexto, e o pedido que faz é precisamente aquele que acabou de transbordar.
-
-### Instantâneos
-
-A compactação por instantâneos renderiza o histórico descartado em páginas densas de glifos em píxeis e devolve-as como imagens.
-
-A premissa é uma peculiaridade de faturação: um modelo com visão cobra por uma imagem uma tarifa fixa ou proporcional à área, que não tem nada a ver com o número de caracteres que ela contém. Doze mil caracteres de conversa descartada custam o equivalente a doze mil caracteres em tokens de texto. Os mesmos caracteres renderizados numa única página custam uma imagem.
-
-O que faz valer a pena tê-lo, em vez de ser apenas engenhoso, é que não precisa de **nenhuma chamada ao modelo, nenhuma chave e nenhuma rede**. É a única estratégia sempre disponível durante a recuperação de um transbordo.
-
-A forma da reconstrução é: início literal, meio em imagem, fim literal. O início é a tarefa e as restrições a que tudo o que vem a seguir se reporta; o fim é onde o trabalho está neste momento. O meio é o que menos se relê e o que mais custa.
-
-:::note[Degrada-se com honestidade]
-Um modelo sem visão não consegue ler páginas de píxeis, e renderizar texto que nada consegue olhar não é uma compactação degradada — é uma conversa apagada. Por isso, é a capacidade do leitor que decide, e um modelo sem visão recebe sempre o resumo.
-:::
-
-:::caution[A forma da página é faturada para a API, não para os pesos]
-O Gemini cobra uma tarifa fixa por imagem, por isso cada caractere extra na página é gratuito e as suas páginas são as mais largas. A OpenAI e a Anthropic cobram por área, por isso uma página maior não traz nada de novo. Alguns processadores reduzem a resolução acima de um determinado limite, o que destrói silenciosamente glifos de 5 píxeis, por isso as páginas desses processadores ficam abaixo desse limite. Um Claude servido através de um gateway é faturado pelo gateway, por isso a forma segue o id do modelo tal como a rota o nomeia.
-:::
-
-Os instantâneos são novamente renderizados a partir do **texto de origem retido** em cada passagem, nunca a partir dos píxeis da passagem anterior. Converter uma imagem em imagem degrada os glifos uma geração por compactação, até que nada consiga lê-los.
+No harness integrado, duas outras estratégias são opcionais por repositório ou agente em `.agents/harness.json` (ver a [referência de configuração do agente](/pt-PT/manual/referencia/configuracao-de-agentes/#definições-do-harness)): **mascaramento**, que substitui os resultados de ferramentas desatualizados por um identificador que o agente pode ler de novo, e **instantâneos**, que transformam o histórico descartado em imagens para um modelo com visão ler em vez de o resumir. Um modelo sem visão recebe sempre o resumo. O Claude Code compacta as suas próprias sessões; defina-o em **Compactação**, na sua página em **Definições → Servidor → Fornecedores de modelos**.
 
 ## De onde uma execução retoma realmente
 
-Historicamente, todas as execuções do harness começavam com um histórico vazio e reconstruíam a continuidade a partir de um bloco `<context>` no prompt — um *resumo* da conversa, e não a conversa em si. Daí resultaram três consequências:
+Uma execução no harness integrado retoma a partir da sua transcrição guardada, e não de uma reconstrução: o modelo vê o seu próprio raciocínio anterior e os bytes reais que as suas ferramentas devolveram.
 
-- **Retomar era recontar.** O modelo nunca via o seu próprio raciocínio anterior nem os bytes reais que as suas ferramentas devolviam, apenas uma descrição deles.
-- **O rebobinar morria com o processo.** Um `checkpoint` é um índice na lista de mensagens ativas, por isso um reinício perdia todas as etiquetas que o modelo tinha definido.
-- **Repetir não conseguia distinguir “nada a repetir” de “nada carregado”.** Depois de um reinício, o turno falhado desaparece de qualquer forma do estado ativo.
-
-Os três problemas são resolvidos ao persistir a transcrição. Esta é guardada em cada **limite de turno** e nunca a meio de um turno: um histórico capturado entre uma chamada a uma ferramenta e o seu resultado é um que nenhum fornecedor aceita, por isso uma falha nesse instante restaura o turno *anterior*, em vez de um meio turno que não pode ser reproduzido.
-
-Uma execução retomada é reduzida às suas mensagens mais recentes, cortando num limite que não seja um resultado de ferramenta órfão — um resultado cuja chamada foi cortada é um pedido que os fornecedores rejeitam de imediato, e uma transcrição que não pode ser enviada é pior do que uma curta.
-
-:::note[Onde fica]
-Um ficheiro JSON por conversa e agente, no diretório do próprio espaço de trabalho, ao lado da respetiva base de dados. Dois agentes na mesma conversa guardam dois históricos: viram resultados de ferramentas diferentes e receberam prompts de sistema diferentes, por isso juntá-los entregaria a cada um o raciocínio do outro como se fosse seu.
-:::
+Dois agentes numa mesma conversa têm dois históricos: viram resultados de ferramentas diferentes e receberam prompts de sistema diferentes, por isso juntá-los entregaria a cada um o raciocínio do outro como se fosse seu.
 
 ## A árvore de sessão
 
-Cada mensagem registra a mensagem de que é continuação, e cada conversa nomeia a sua **ponta de branch** atual. Essa única decisão constitui a funcionalidade inteira.
+Cada mensagem regista a mensagem de que é continuação, e cada conversa indica a sua **ponta de branch** atual.
 
-**Criar um branch não escreve nada.** Apenas move o ponteiro. O caminho que deixou continua lá, por isso voltar atrás é outro movimento do ponteiro em vez de uma restauração — e editar um prompt para o executar de novo deixa de lhe custar a resposta com que estava a comparar.
-
-Sem isso, todas as formas de voltar atrás têm de ocultar ou eliminar mensagens, e ocultar é uma mentira que o leitor seguinte não consegue desmascarar.
+**Ramificar não escreve nada.** Apenas move o ponteiro. O caminho que deixou continua lá, por isso voltar atrás é outro movimento do ponteiro em vez de uma restauração.
 
 ### Branch ou fork
 
@@ -78,11 +39,9 @@ Sem isso, todas as formas de voltar atrás têm de ocultar ou eliminar mensagens
 | Para onde vai  | A mesma conversa    | Uma nova conversa           |
 | Custo          | Nada                | Uma cópia do branch         |
 
-Um fork copia com **ids novos**, em vez de partilhar linhas. Duas conversas que partilhassem linhas mostrariam uma à outra as suas mensagens posteriores, que é precisamente a única coisa que um fork não pode fazer.
-
 ### O rebobinar usa o mesmo ponteiro
 
-O par `checkpoint` / `rewind` dentro da execução marca um limite de turno limpo e regressa a ele depois de uma exploração, guardando um digest. Como os checkpoints são persistidos juntamente com a transcrição, uma etiqueta definida pelo modelo antes de um reinício ainda fica onde foi definida. Um checkpoint cujo alvo não sobreviveu a um corte é **descartado**, não ajustado — rebobinar “até à etiqueta” e aterrar noutro sítio é exatamente a falha que uma etiqueta existe para evitar.
+O par `checkpoint` / `rewind` dentro da execução marca uma fronteira de turno limpa e volta a ela depois de uma exploração, mantendo um resumo.
 
 ## Relacionado
 

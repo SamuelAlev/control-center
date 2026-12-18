@@ -218,69 +218,78 @@ class _CommentCard extends ConsumerWidget {
         isAuthor || ref.watch(prRepoWriteAccessProvider(prRef));
     final parts = pr.repoFullName.split('/');
     final reactions = comment.reactions;
-    return EditableCommentSlot(
-      initialBody: displayBody,
-      owner: parts.isNotEmpty ? parts.first : '',
-      repo: parts.length > 1 ? parts[1] : '',
-      onSave: (body) => ref
-          .read(prEditProvider(prRef).notifier)
-          .saveIssueComment(commentId: comment.id, body: body),
-      builder: (context, editor, startEdit) => PrCommentActions(
-        prRef: prRef,
-        body: displayBody,
-        authorLogin: comment.user?.login ?? '',
-        commentId: comment.id,
-        onEdit: startEdit,
-        onToggleReaction: (content, {required add}) => toggleReaction(
-          ref,
-          ReactionTarget.issueComment,
-          commentId: comment.id,
-          pr: prRef,
-          content: content,
-          add: add,
-        ),
-        child: _ActivityCard(
-          author: comment.user,
-          createdAt: comment.createdAt,
+    return PrHiddenCommentFold(
+      prRef: prRef,
+      foldKey: 'comment-${comment.id}',
+      reason: comment.hiddenReason,
+      child: EditableCommentSlot(
+        initialBody: displayBody,
+        owner: parts.isNotEmpty ? parts.first : '',
+        repo: parts.length > 1 ? parts[1] : '',
+        onSave: (body) => ref
+            .read(prEditProvider(prRef).notifier)
+            .saveIssueComment(commentId: comment.id, body: body),
+        builder: (context, editor, startEdit) => PrCommentActions(
+          prRef: prRef,
           body: displayBody,
-          repoFullName: pr.repoFullName,
-          bodyEditor: editor,
-          focused: focused,
-          onTaskCheckboxChanged: canToggleTasks
-              ? (index, _) {
-                  final l10n = AppLocalizations.of(context);
-                  final toaster = CcToastScope.of(context);
-                  ref
-                      .read(prEditProvider(prRef).notifier)
-                      .toggleCommentTaskListItem(
-                        commentId: comment.id,
-                        currentBody: displayBody,
-                        index: index,
-                      )
-                      .then((error) {
-                        if (error != null && context.mounted) {
-                          toaster.show(
-                            l10n.saveFailed,
-                            variant: CcToastVariant.danger,
-                          );
-                        }
-                      });
-                }
-              : null,
-          footer: reactions.isEmpty
-              ? null
-              : ReactionBar(
-                  reactions: reactions,
-                  showAdder: false,
-                  onToggle: (content, {required add}) => toggleReaction(
-                    ref,
-                    ReactionTarget.issueComment,
-                    commentId: comment.id,
-                    pr: prRef,
-                    content: content,
-                    add: add,
+          authorLogin: comment.user?.login ?? '',
+          commentId: comment.id,
+          onEdit: startEdit,
+          onToggleReaction: (content, {required add}) => toggleReaction(
+            ref,
+            ReactionTarget.issueComment,
+            commentId: comment.id,
+            pr: prRef,
+            content: content,
+            add: add,
+          ),
+          child: _ActivityCard(
+            author: comment.user,
+            createdAt: comment.createdAt,
+            body: displayBody,
+            // Also right for a body edited a moment ago: the HTML is read only
+            // for the URL of each attachment id, and an edit keeps those ids.
+            bodyHtml: comment.bodyHtml,
+            prRef: prRef,
+            repoFullName: pr.repoFullName,
+            bodyEditor: editor,
+            focused: focused,
+            onTaskCheckboxChanged: canToggleTasks
+                ? (index, _) {
+                    final l10n = AppLocalizations.of(context);
+                    final toaster = CcToastScope.of(context);
+                    ref
+                        .read(prEditProvider(prRef).notifier)
+                        .toggleCommentTaskListItem(
+                          commentId: comment.id,
+                          currentBody: displayBody,
+                          index: index,
+                        )
+                        .then((error) {
+                          if (error != null && context.mounted) {
+                            toaster.show(
+                              l10n.saveFailed,
+                              variant: CcToastVariant.danger,
+                            );
+                          }
+                        });
+                  }
+                : null,
+            footer: reactions.isEmpty
+                ? null
+                : ReactionBar(
+                    reactions: reactions,
+                    showAdder: false,
+                    onToggle: (content, {required add}) => toggleReaction(
+                      ref,
+                      ReactionTarget.issueComment,
+                      commentId: comment.id,
+                      pr: prRef,
+                      content: content,
+                      add: add,
+                    ),
                   ),
-                ),
+          ),
         ),
       ),
     );

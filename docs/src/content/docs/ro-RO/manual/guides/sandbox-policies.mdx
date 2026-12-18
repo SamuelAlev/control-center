@@ -2,123 +2,15 @@
 title: Configurează politicile de sandbox
 description: Ce constrânge o rulare de agent, cum îți dai seama dacă sandbox-ul sistemului de operare o învelește și cum decid regulile de acțiune ce poate trimite sau accesa un agent.
 slug: ro-RO/manual/ghiduri-practice/politici-sandbox
-sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
+sourceHash: caf1812603510780a43b28215704ee5f91a5d630
 ---
 
-Dacă o rulare de agent este sandboxată se decide pe server, la pornire
-(`--sandbox`). Comutatorul **Activează sandboxing-ul** și selectorul **Backend**
-din **Setări → Server → Întreținere** sunt preferințe
-stocate pe dispozitivul tău. Detectarea gazdei din cardul **Sandboxing**
-raportează ce poate înveli gazda serverului.
-
-Două controale ajung la o rulare și acest ghid le acoperă pe amândouă: regulile
-de acțiune din **Setări → Spațiu de lucru → Permisiuni agent**, care decid ce
-poate trimite, deschide sau accesa un agent, și flag-ul `--sandbox` al
-serverului.
-
-## Ce constrânge o rulare de agent
-
-Un agent este ținut de șase lucruri. Primul este sandbox-ul sistemului de
-operare și este singurul condiționat — celelalte cinci rezistă pe orice gazdă.
-
-| Graniță                     | Ce face                                                                                                                                                                                            |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sandbox-ul sistemului de operare | Seatbelt pe macOS, bubblewrap pe Linux și WSL2. Învelește CLI-ul Claude Code, adaptoarele ACP și instrumentul `bash` al harness-ului. **Absent pe Windows și pe Linux fără `bwrap` și `socat`, unde pornesc doar rulările proprietarului serverului** |
-| Propriul worktree           | Fiecare conversație primește un checkout copy-on-write. Checkout-ul original este inclus în rulare ca o cale cu scrierea interzisă, iar sandbox-ul este cel care impune asta                            |
-| Acreditări emise de broker  | Brokerul de acreditări emite un mediu per rulare și îl revocă la desființare. Tokenul GitHub din el poate citi, dar nu poate face push: un push trece prin Control Center, care întreabă mai întâi regula de push |
-| Guardrail-uri de acțiuni    | Fiecare instrument care modifică starea își declară clasele de efect, iar garda le rezolvă înainte ca apelul să ruleze. Un `prompt` fără niciun aprobator conectat este refuzat                      |
-| Sanitizarea mediului        | ACP și instrumentul `bash` al harness-ului primesc un mediu filtrat. Claude Code prin `NoSandboxAdapter` moștenește mediul gazdei                                                                   |
-| Suprafața de instrumente a modului | Un mod doar pentru citire elimină de tot instrumentele care modifică worktree-ul și fixează verbul de ieșire al modului, ca să poată livra totuși                                            |
-
-Trei lucruri rămân mai slabe decât par:
-
-- Doar **harness-ul încorporat** aplică poarta de instrumente, contractele de
-  finalizare și regulile structurale ale modurilor. Adaptorul Claude Code nu.
-  Claude Code în special este lansat cu `--dangerously-skip-permissions`, pentru
-  că un `claude -p` neinteractiv s-ar bloca altfel la nesfârșit pe propriul
-  prompt — așa că apelurile lui de citire, scriere și editare nu sunt nici văzute, nici filtrate de Control Center, iar comenzile lui bash sunt verificate doar de un hook care citește linia de comandă. Acolo unde sandbox-ul este pornit, el
-  este granița din jurul lor.
-- Instrumentele de fișiere în proces ale harness-ului (read, write, edit, apply
-  patch, search, find, search_files) rulează în interiorul procesului
-  serverului, așa că niciun profil de sandbox nu le constrânge. Doar
-  instrumentul `bash` trece prin executorul de comenzi sandboxat. Acele
-  instrumente sunt limitate de propria confinare a căilor plus guardrail-urile
-  de acțiuni.
-- Pe o gazdă fără backend, pornesc doar rulările de care răspunde proprietarul
-  serverului, iar pentru acestea primul rând nu se aplică deloc. Rulările tuturor
-  celorlalți sunt refuzate. Sub `--sandbox off` toate rulările membrilor pornesc
-  fără primul rând. Oricum, ACP și instrumentul `bash` al harness-ului se întorc
-  la sanitizarea mediului plus politica de comenzi, iar Claude Code moștenește
-  mediul gazdei prin `NoSandboxAdapter`. Serverul spune ce caz este în jurnalul
-  său de pornire. Verifică-l pe al tău mai jos.
-
-## Decide ce poate trimite un agent
-
-Nu există un comutator per agent pentru git push, GitHub, ticketing sau rețea.
-Fiecare este o regulă de acțiune:
-
-| Regulă                                   | Implicit încorporat | Ce acoperă                                                                   |
-| ---------------------------------------- | ------------------- | ---------------------------------------------------------------------------- |
-| **Push către un remote**                 | Întreabă întâi      | Fiecare `git push` către GitHub, indiferent de adaptor                       |
-| **Deschide un pull request**             | Întreabă întâi      | Instrumentele de pull request ale Control Center. `gh pr create` nu funcționează într-o rulare                              |
-| **Actualizează sau unește un pull request** | Întreabă întâi      | Comentariile unui agent la pull request-ul său, modificările aduse titlului sau descrierii acestuia și revizuirile publicate, prin instrumentele Control Center. `gh pr comment`, `gh pr edit`, `gh pr review`, `gh pr merge` și `gh pr close` nu funcționează într-o rulare                |
-| **Scrie într-un tracker extern**         | Întreabă întâi      | Scrieri de tichete prin instrumentele Control Center și `gh issue`           |
-| **Accesează rețeaua**                    | Permite             | Dacă sandbox-ul are rețea, și instrumentele web ale harness-ului             |
-
-1. Mergi la **Setări → Spațiu de lucru → Permisiuni agent**
-2. Alege domeniul de aplicare — **Spațiu de lucru**, **Agent** sau **Spațiu** —
-   și, pe rândul regulii, alege **Permite**, **Întreabă întâi** sau **Refuză**
-
-Se aplică și regulile de push limitate la ramuri, cum ar fi una care refuză
-push-ul pe `main`: vezi [Guardrail-uri](/ro-RO/manual/concepte/guardrail-uri/).
-
-Punct de control: cere-i agentului să facă push unei ramuri. Cu **Întreabă
-întâi** primești o aprobare care numește depozitul și ref-urile; cu **Refuză**,
-git afișează `! [remote rejected] <ref> (Control Center policy: …)`.
-
-Cum ajunge fiecare regulă la rulare:
-
-- **Push-ul** este impus prin ce deține rularea. Tokenul ei GitHub acoperă singurul
-  depozit al rulării și nu poate face push: poate citi conținut și, când membrul
-  responsabil poate face push, poate comenta pe pull request-uri. Configurația ei git trimite fiecare push către GitHub
-  unui gateway de loopback pe `cc_server`, care întreabă regula și abia apoi
-  transmite push-ul cu un token de scriere pe care agentul nu îl vede niciodată.
-  Gateway-ul transmite doar către depozitul propriu al worktree-ului sau către
-  un depozit GitHub legat de spațiul de lucru. Asta e valabil pentru orice
-  adaptor.
-- **Pull request-urile și issue-urile dintr-un shell** sunt recunoscute după
-  linia de comandă, în instrumentul `bash` al harness-ului și, printr-un hook,
-  în instrumentul `Bash` al Claude Code. Un agent care ascunde comanda (un
-  script, `eval`, un apel direct la API) trece de această verificare, dar nu de
-  gateway-ul de push.
-- **Cheile de ticketing** nu sunt puse niciodată în sandbox. Agenții scriu
-  tichete prin instrumentele MCP ale Control Center, care întreabă regula.
-- **Rețeaua** este rezolvată o singură dată, când pornește rularea. **Refuză**
-  oprește rețeaua sandbox-ului; **Permite** și **Întreabă întâi** o lasă
-  pornită, iar cu **Întreabă întâi** instrumentele `web_fetch` și `web_search`
-  ale harness-ului întreabă în continuare la fiecare apel. Cât timp rețeaua este
-  pornită, GitHub este mereu pe lista de permisiuni de ieșire.
-
-:::note[De unde vine tokenul GitHub al rulării]
-Tokenul este emis pentru rulare din GitHub App a spațiului de lucru, din
-aplicația proprie a serverului sau din Control Center Connect și este limitat la
-ce poate face membrul responsabil (cel care a cerut, altfel proprietarul
-spațiului de lucru) pe acel depozit. Nu este niciodată autentificarea proprie a
-unui membru predată întreagă și nu există niciun token de rezervă: când nu se
-poate emite niciunul, rularea pornește fără token, iar notele ei spun de ce.
-:::
+Dacă rulările agenților sunt în sandbox este decis pe server, la pornire. Ce poate împinge, deschide sau atinge un agent este decis de regulile de acțiune din **Setări → Spațiu de lucru → Permisiuni agent**. Ce deține fiecare strat este explicat în [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/).
 
 ## Verifică dacă rulările agenților tăi sunt sandboxate
 
-Două lucruri decid asta, ambele pe server: dacă gazda oferă un backend și dacă
-`--sandbox` este pornit. Verifică-le în această ordine.
-
 1. Mergi la **Setări → Server → Întreținere**
-2. Citește cardul **Sandboxing**. Faptul **Gazdă** este mașina pe care rulează
-   `cc_server`, nu mașina la care te uiți. Câmpul **Backend** listează **Sandbox
-   nativ** (Seatbelt pe macOS, bubblewrap pe Linux și WSL2) sau **Fără
-   izolare**. Faptul **În vigoare** este preferința acestui dispozitiv, nu
-   învelișul pe care îl folosește de fapt serverul.
+2. Citește cardul **Sandboxing**. **Gazdă** este mașina pe care rulează `cc_server`, nu cea la care te uiți, iar backend-ul detectat este **Sandbox nativ** (Seatbelt pe macOS, bubblewrap pe Linux și WSL2) sau **Fără izolare**. Comutatorul **Activează sandboxing-ul** și selectorul de backend sunt preferințe ale acestui dispozitiv; ele nu schimbă modul în care serverul rulează agenții.
 3. Citește jurnalul de pornire al serverului. Afișează exact una dintre trei
    linii:
    - `agent sandbox ON` plus nota despre backend: rulările sunt învelite
@@ -127,120 +19,50 @@ Două lucruri decid asta, ambele pe server: dacă gazda oferă un backend și da
      serverului, neînvelite, iar ale celorlalți sunt refuzate
    - `agent sandbox DISABLED by --sandbox off`: pornesc toate rulările membrilor,
      neînvelite
-4. Linia de expunere afișată la pornire spune același lucru într-un cuvânt:
-   `sandbox=native`, `sandbox=off` sau `sandbox=unavailable`.
 
-`GET /healthz` nu raportează starea sandbox-ului, așa că jurnalul de pornire
-este verificarea.
+Linia de expunere afișată la pornire spune același lucru într-un cuvânt: `sandbox=native`, `sandbox=off` sau `sandbox=unavailable`.
 
-Doar proprietarul serverului decide să ruleze fără sandbox. Ca să o faci pentru
-toată lumea, pornește serverul cu `--sandbox off` sau setează
-`CC_SERVER_SANDBOX=off`. Atunci rulările tuturor agenților membrilor rulează
-neizolat pe mașina aceea, deci este o decizie despre toți cei care folosesc
-serverul, luată o singură dată la pornire. Implicitul este `on`: învelește
-fiecare rulare când gazda are un backend și, când nu are, pornesc doar rulările
-proprietarului.
+Doar proprietarul serverului decide să ruleze fără sandbox. Ca să o faci pentru toată lumea, pornește serverul cu `--sandbox off` sau setează `CC_SERVER_SANDBOX=off`. Atunci rulările tuturor agenților membrilor rulează neizolat pe mașina aceea.
 
-Două situații nu primesc niciodată un înveliș de sandbox nativ. Pe **Windows**
-sonda nativă raportează întotdeauna indisponibil și nu există nimic de
-instalat, deci pornesc doar rulările proprietarului serverului, decât dacă
-proprietarul pornește cu `--sandbox off`. Backendul `microvm` este separat
-(terminale interactive și stații) și este condiționat de sondă pe propriul său
-runtime. Pe **Linux și WSL2**, atât `bwrap`, cât și `socat` trebuie să fie în
-`PATH`; fără ele, sonda raportează indisponibil și numește pachetele lipsă, iar
-pornesc doar rulările proprietarului.
+:::caution[Linux și WSL2]
+Cu bubblewrap instalat și sandbox-ul pornit, fiecare rulare de agent eșuează în mod închis în prezent, inclusiv cele ale proprietarului. Vezi [Backend-uri de sandbox](/ro-RO/manual/referinta/backend-uri-sandbox/#linux-bubblewrap).
+:::
 
-Pe Linux/WSL2 cu bubblewrap instalat, globurile de fișiere secrete ale politicii
-standard nu pot fi aplicate pentru fișierele pe care un agent le creează
-ulterior, așa că fiecare rulare nativă eșuează în loc să ignore în silențiu
-regulile, a proprietarului inclusiv. O sondă de pornire pozitivă nu înseamnă
-așadar că o trimitere pe Linux poate porni: astăzi un server Linux rulează
-agenții cu `--sandbox off`, sau fără bubblewrap doar pentru proprietar.
-`--sandbox off` este o renunțare deliberată la confinare, nu o graniță de
-securitate substitutivă.
+## Decide ce poate trimite un agent
 
-## Află ce interzice deja un mod
-
-Modul este stocat per spațiu și alimentează rezolvitorul de guardrail-uri ca
-strat de **presetare de mod**. Trei dintre cele patru moduri sunt doar pentru
-citire, iar un mod doar pentru citire refuză categoric doisprezece clase de
-efect:
-
-| Mod                 | Worktree       | Refuzate de presetare                                                                                                                                                            |
-| ------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Agent** (`chat`)  | Inscriptibil   | Nimic — se aplică impliciturile încorporate                                                                                                                                      |
-| **Plan**            | Doar pentru citire | Șterge un fișier, scrie în afara worktree-ului, creează un commit, push către un remote, deschide un pull request, publică o revizuire sau o fuziune, scrie într-un tracker extern, instalează un pachet, rulează un proces, modifică structura spațiului de lucru, conduce un mediu izolat (stație), rulează comenzi pe gazdă |
-| **Revizuire**       | Doar pentru citire | Aceleași doisprezece. Nu poate fi selectat de utilizator — zona de compunere oferă doar Agent, Plan și Orchestrează                                                               |
-| **Orchestrează**    | Doar pentru citire | Aceleași doisprezece                                                                                                                                                              |
-
-Accesul la rețea și accesul la secrete nu sunt refuzate în mod deliberat de un
-mod doar pentru citire: cercetarea este tocmai rostul unui astfel de mod.
-
-## Cere aprobare înainte ca o acțiune să ruleze
-
-Aprobarea este o decizie de guardrail, nu o setare de sandbox.
+Nu există un comutator per agent pentru git push, GitHub, tichete sau rețea. Fiecare este o regulă de acțiune: **Push către un remote**, **Deschide un pull request**, **Actualizează sau unește un pull request**, **Scrie într-un tracker extern** și **Accesează rețeaua**.
 
 1. Mergi la **Setări → Spațiu de lucru → Permisiuni agent**
-2. Setează clasa de acțiune pe **Întreabă întâi** la domeniul spațiu de lucru,
-   agent sau spațiu
+2. Alege domeniul de aplicare — **Spațiu de lucru**, **Agent** sau **Spațiu** —
+   și, pe rândul regulii, alege **Permite**, **Întreabă întâi** sau **Refuză**
 
-O decizie **Întreabă întâi** întrerupe rularea și te întreabă. Fără niciun
-aprobator conectat, eșuează închis și acțiunea este refuzată. Vezi
-[Configurează guardrail-urile](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/)
-pentru ordinea completă de rezolvare.
+Punct de control: cere-i agentului să facă push unei ramuri. Cu **Întreabă
+întâi** primești o aprobare care numește depozitul și ref-urile; cu **Refuză**,
+git afișează `! [remote rejected] <ref> (Control Center policy: …)`.
+
+**Accesează rețeaua** se citește la pornirea rulării: **Refuză** oprește rețeaua sandbox-ului pentru acea rulare. Fiecare șablon de politică refuză push-urile către `main`, `master`, `release/*` și `production`; vezi [Pornește de la un șablon](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/#pornește-de-la-un-șablon).
+
+## Revizuiește și revocă granturile de executabile
+
+Pe macOS, sandbox-ul nu rulează programe din foldere din directorul tău home decât dacă sunt toolchain-uri instalate sau worktree-urile proprii ale rulării. Când un agent are nevoie de unul dintr-un alt folder, primești un card care te întreabă dacă agenții au voie să ruleze programe din el. Răspunsul tău este salvat pentru spațiul de lucru, ca **Permis** sau **Blocat**, iar cardul nu mai apare pentru acel folder.
+
+1. Mergi la **Setări → Server → Sandbox**
+2. Citește **Granturi de executabile**: fiecare folder, dacă este permis sau blocat, și când ai decis
+3. Ca să anulezi o decizie, apasă **Revocă** și confirmă. Vei fi întrebat din nou data viitoare când un agent are nevoie de un program din acel folder.
+
+Orice membru care primește cardul îl poate răspunde, iar toți membrii văd lista; revocarea cere rolul `admin`. Permisiunea se acordă doar răspunzând la card, niciodată din această pagină.
 
 ## Depanare
 
 ### Un agent nu poate face push și nu am refuzat niciodată asta
 
-Citește ce a afișat git. `Control Center policy: …` înseamnă că o regulă a
-refuzat push-ul sau că un **Întreabă întâi** a rămas fără răspuns.
-`… is not linked to this workspace` înseamnă că push-ul țintește un depozit care
-nu este nici cel al worktree-ului, nici legat de spațiul de lucru.
-`Control Center has no GitHub credential that can push …` înseamnă că nu a putut fi generat niciun token de push: instalează aplicația GitHub pe acel
-depozit sau autentifică-te în GitHub.
+Citește ce a afișat git. `Control Center policy: …` înseamnă că o regulă a refuzat push-ul sau că un **Întreabă întâi** a rămas fără răspuns. `… is not linked to this workspace` înseamnă că push-ul țintește un depozit care nu este nici cel al worktree-ului, nici legat de spațiul de lucru. `Control Center has no GitHub credential that can push …` înseamnă că nu a putut fi generat niciun token de push: instalează aplicația GitHub pe acel depozit sau autentifică-te în GitHub. Un push cere și permisiunea de scriere pe depozit pentru persoana în numele căreia acționează rularea.
 
 ### Rularea agentului a fost refuzată cu „Acest server nu are sandbox”
 
-Rularea afișează **Agenții au nevoie de un sandbox pe acest server** cu „Acest
-server nu are sandbox, deci doar proprietarul lui poate rula aici agenți. Proprietarul poate instala sandbox-ul sau poate dezactiva sandboxing-ul pentru toată lumea.”
-Mașina serverului nu are sandbox de sistem de operare, iar persoana responsabilă
-pentru rulare nu este proprietarul serverului, deci nimic nu a pornit. Pentru un
-program, un webhook sau altă automatizare, persoana responsabilă este cea de care
-este legată automatizarea, nu cine se uită la ea.
+Rularea afișează **Agenții au nevoie de un sandbox pe acest server**. Gazda serverului nu are sandbox de sistem de operare, iar persoana responsabilă pentru rulare nu este proprietarul serverului, așa că nimic nu a pornit. Pentru un program, un webhook sau altă automatizare, persoana responsabilă este cea de care este legată automatizarea, nu cine se uită la ea.
 
-Doar proprietarul serverului poate schimba asta. Pe Linux și WSL2 instalează
-`bubblewrap` și `socat` și repornește serverul (dar citește mai întâi nota despre
-Linux de mai sus). Pe Windows nu există niciun backend de instalat. Cealaltă
-alegere este să repornești serverul cu `--sandbox off`, care rulează agenții
-fiecărui membru neizolat pe mașina aceea.
-
-### Cardul Sandboxing nu raportează niciun sandbox nativ
-
-Atunci rulările de agent de pe acea gazdă nu sunt învelite de Seatbelt sau
-bubblewrap: pornesc doar rulările proprietarului serverului, iar granițele rămase
-sunt tot ce au acestea. Pe Linux și WSL2, instalează ambele instrumente lipsă —
-`sudo apt-get install bubblewrap socat` — și repornește serverul; jurnalul de
-pornire ar trebui să spună atunci că sandbox-ul este pornit. Pe Windows nu există
-niciun backend nativ de instalat, așa că strânge în schimb guardrail-urile
-pentru rulările proprietarului: vezi
-[Configurează guardrail-urile](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/).
-
-### Un agent a ajuns la un fișier din afara worktree-ului său
-
-Ce instrument a ajuns la el decide dacă asta este de așteptat.
-
-Instrumentele de fișiere în proces ale harness-ului (read, write, edit, apply
-patch, search, find, search_files) rulează în procesul serverului, așa că nu li
-se aplică niciun profil de sandbox — limita lor este propria confinare a căilor
-plus guardrail-urile. O comandă `bash` sau CLI-ul Claude Code _este_ învelit
-acolo unde există un backend, iar checkout-urile tale înregistrate au scrierea
-interzisă în interiorul acelui înveliș în orice mod, inclusiv grafia lor
-rezolvată prin symlink (pe macOS, o cale accesată prin `/tmp` sau `/var/folders`
-se rezolvă sub `/private`, iar ambele grafii sunt interzise). Sub
-`--sandbox off`, sau pentru rulările proprietarului pe o gazdă fără backend,
-nimic din toate acestea nu se aplică. În orice caz,
-guardrail-urile pot refuza categoric **Scrie în afara worktree-ului**.
+Doar proprietarul serverului poate schimba asta. Pe Linux și WSL2 instalează `bubblewrap` și `socat` (`sudo apt-get install bubblewrap socat`) și repornește serverul (dar citește mai întâi nota despre Linux de mai sus). Pe Windows nu există niciun backend de instalat. Cealaltă alegere este să repornești serverul cu `--sandbox off`, care rulează agenții fiecărui membru neizolat pe mașina aceea.
 
 ## Ghiduri conexe
 

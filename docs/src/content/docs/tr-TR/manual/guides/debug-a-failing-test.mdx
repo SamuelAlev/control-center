@@ -2,44 +2,33 @@
 title: Başarısız bir testi ajanla ayıklama
 description: Bir ajana kesme noktası koydurun, hata ayıklayıcı altında başlatın ve print deyimleri eklemek yerine gerçek bir yığın çerçevesi okutun.
 slug: tr-TR/kilavuz/nasil-yapilir/basarisiz-testi-ayiklama
-sourceHash: 21948bc5ed504ad4cac22cbe6fb75ff116c45940
+sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
 ---
 
-Bu kılavuz, print deyimlerinin açıklamadığı bir başarısızlıkta bir ajanın hata ayıklayıcı kullanmasını nasıl sağlayacağınızı gösterir.
-
-`debug` aracı gerçek bir Debug Adapter Protocol oturumu yürütür. Durdurulmuş bir çerçeve, o ana ilişkin her soruyu bir anda yanıtlar — her yerel değişkeni, her çağıranı ve çerçevenin kendi kapsamında değerlendirilen bir ifadeyi — oysa bir print deyimi yalnızca çalıştırmadan önce sormayı düşündüğünüz soruyu yanıtlar.
+`debug` aracı gerçek bir Debug Adapter Protocol oturumunu yönetir. Durdurulmuş bir çerçeve her yerel değişkeni ve her çağıranı gösterir ve ajanın çerçevenin kendi kapsamında bir ifadeyi değerlendirmesine izin verir; oysa bir print deyimi yalnızca çalıştırmadan önce sormayı düşündüğünüz soruyu yanıtlar.
 
 ## Başlamadan önce
 
-Araç yüzeyde kalır; böylece ajan tahmin yürütmek yerine neden hiçbir şeyin kullanılamadığını sorabilir. Bir adaptör ancak şu **ikisi** de geçerli olduğunda gerçekten başlatılabilir:
-
-- checkout'ta bir proje işaretçisi ve
-- adaptörün ikili dosyasının çözümlenmesi.
-
-Ajandan şunu denetlemesini isteyin:
+Bir adaptör, yalnızca çalışma kopyasında proje işaretçisi **ve** adaptörün ikili dosyası çözümlendiğinde başlar. Ajandan şunu kontrol etmesini isteyin:
 
 ```
 debug(op: "adapters")
 ```
 
-Bulduğunu yanıtlar ya da bir adaptörün her iki yarıma da ihtiyaç duyduğunu açıklar.
+Bulduklarını ya da hangi yarının eksik olduğunu yanıtlar.
 
 | Dil            | Adaptör                      | İşaretçi                                        | Kurulum                            |
-| -------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
+| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
 | Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                   | SDK ile birlikte gelir — yapılacak bir şey yok |
 | Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
 | Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | LLVM ile birlikte gelir            |
 | Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-:::note[Python, sandbox içindeki bir çalıştırmada projenin yorumlayıcısını seçer]
-Sandbox içindeki bir çalıştırmada `debugpy`, `$PATH`'ten önce `.venv/bin` veya `venv/bin` içinde aranır. `$PATH`'teki bir python farklı bir ortamdır ve yanlış olandan bağlanmak, yanlış yorumlayıcı olarak değil bozuk kod olarak okunan bir hatayla sonuçlanır. Sandbox olmayan bir çalıştırmada yalnızca `$PATH` kullanılır; bu yüzden bir depo, sunucunun makinesinde çalışacak yorumlayıcıyı seçemez.
-:::
+Korumalı (sandbox) bir çalıştırmada `debugpy`, `$PATH` yerine önce projenin `.venv/bin` ya da `venv/bin` dizininde aranır; korumasız bir çalıştırmada yalnızca `$PATH` üzerinde aranır.
 
 ## Önce kesme noktasını koyun, sonra başlatın
 
-Sıra önemlidir ve araç bunu zorunlu kılar: kesme noktaları bir oturum var olmadan **önce** konabilir, çünkü protokolün gerektirdiği sıra budur.
-
-Ajandan şuna benzer bir şey isteyin:
+Kesme noktaları bir oturum var olmadan **önce** ayarlanabilir. Ajana şöyle bir şey sorun:
 
 > `bin/main.dart` içindeki `compute` fonksiyonu yanlış değer döndürüyor. `product` değerini atayan satıra bir kesme noktası koy, hata ayıklayıcı altında başlat ve `a` ile `b`'nin gerçekte ne olduğunu söyle.
 
@@ -80,23 +69,13 @@ debug(op: "variables", reference: 12)
   product (int) = 42
 ```
 
-Alt öğeleri olan bir nesne `[expand: reference N]` bildirir — ama yalnızca arkasında gerçekten bir şey olduğunda; böylece ajanın kullanamayacağı bir genişletme hiçbir zaman sunulmaz.
-
-Yerel değişken olarak görünmeyen her şey için:
+Alt öğeleri olan bir nesne `[expand: reference N]` bildirir. Yerel değişken olarak görünmeyen herhangi bir şey için:
 
 ```
 debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
 ```
 
-## Adım adım ilerleyin
-
-| Amacınız                         | Op          |
-| -------------------------------- | ----------- |
-| Sonraki durma noktasına kadar çalıştır | `continue`  |
-| Sonraki satır, aynı çerçeve      | `step_over` |
-| Çağrının içine gir               | `step_in`   |
-| Çağırana doğru çık               | `step_out`  |
-| Çalışan bir programı durdur      | `pause`     |
+İlerlemek için ajan `continue`, `step_over`, `step_in`, `step_out` ya da `pause` kullanır.
 
 ## Zaten çalışan bir şeye bağlanma
 
@@ -106,7 +85,7 @@ Başlattığınız bir süreç yerine takılıp kalmış bir süreç için:
 debug(op: "attach", port: 5858)
 ```
 
-Port, çalıştırmanın kendi yönlendirilmiş portlarından biri olmalıdır. Diğer tüm portlar, hiçbir şey başlamadan reddedilir; böylece bir ajan, sunucunun makinesinde başkasına ait bir sürece bağlanamaz.
+Port, çalıştırmanın kendi iletilmiş portlarından biri olmalıdır; diğer portlar reddedilir.
 
 ## Bitirme
 
@@ -114,18 +93,15 @@ Port, çalıştırmanın kendi yönlendirilmiş portlarından biri olmalıdır. 
 debug(op: "terminate")
 ```
 
-Oturumu her zaman sonlandırın. Bir hata ayıklama adaptörü, o sürecin elinde ne varsa — bir port, bir kilit, bir veritabanı bağlantısı — tutan bir **durdurulmuş sürece** sahiptir.
+Oturumu her zaman sonlandırın: durdurulmuş bir süreç, bir port, bir kilit ya da bir veritabanı bağlantısı gibi ne tutuyorsa tutmaya devam eder. Oturum 30 dakika sonra ya da sunucu durduğunda kendiliğinden biter; konuşma başına bir oturum vardır ve ilk oturum bitene kadar ikinci bir `launch` reddedilir.
 
-:::note[Kontrolünüzden çıkamaz]
-Her oturumun uzatamadığı katı bir TTL'i vardır (30 dakika), konuşma başına tam olarak bir oturum bulunur ve sunucu durduğunda her şey sökülür. Sandbox içindeki bir çalıştırmada oturum, sandbox’ını turlar boyunca en fazla bu süre kadar korur. İkinci bir `launch`, ilkini değiştirmek yerine reddedilir: birini sonlandırmadan diğerini başlatan bir ajan, neredeyse kesinlikle ilkinin izini kaybetmiştir.
-:::
+Çıktı sınırlıdır: kapsam başına 50 alt öğe, değer başına 400 karakter ve 30 yığın çerçevesi.
 
-## Sınırlandırılmış çıktı
+## İlgili kavramlar
 
-Derin bir nesne grafiğinde bir `variables` genişletmesi doğası gereği sınırsızdır — tek bir Flutter widget'ı tüm öğe ağacına ulaşır. Kapsam başına alt öğe sayısı 50, değerler 400 karakter ve yığın çerçeveleri 30 ile sınırlandırılmıştır. Bağlam penceresini dolduran bir araç sonucu, yardım ettiği çalıştırmayı bitiren bir araçtır.
+- [Kod zekâsı](/tr-TR/kilavuz/kavramlar/kod-zekasi/)
 
-## İlgili
+## İlgili kılavuzlar
 
-- [Kod zekâsı](/tr-TR/kilavuz/kavramlar/kod-zekasi/) — bir hata ayıklayıcının, bir derleyicinin ve bir eşleştiricinin neden farklı soruları yanıtladığı
-- [Yerleşik ajan araçları](/tr-TR/kilavuz/referans/ajan-araclari/) — her `debug` işlemi ve argümanı
-- [Bir ajanı tanılamak](/tr-TR/kilavuz/nasil-yapilir/ajan-tanilama/) — sorun kodda değil de ajandaysa
+- [Bir ajanı tanılamak](/tr-TR/kilavuz/nasil-yapilir/ajan-tanilama/)
+- [Yerleşik ajan araçları](/tr-TR/kilavuz/referans/ajan-araclari/#debug--bir-hata-ayıklayıcıyı-yürütme): her `debug` işlemi ve argümanı

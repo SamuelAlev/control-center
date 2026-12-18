@@ -1,47 +1,61 @@
 ---
 title: Beépített ügynökeszközök
-description: Az az eszközfelület, amelyet a beépített harness ad egy ügynöknek – nyelvi szerver, strukturális keresés, hibakereső, kernelek és worker-vezérlés –, minden művelettel és annak argumentumaival.
+description: Az eszközök, amelyeket a beépített harness ad magának az ügynöknek (fájlok, shell, web, nyelvi szerver, szerkezeti keresés, hibakereső, kernelek, szkriptek, kérdések és worker-vezérlés), minden művelettel és argumentumával.
 slug: hu-HU/kezikonyv/referencia/ugynokeszkozok
-sourceHash: e99183fd4b257a60f94444101e1d39a7d6c77249
+sourceHash: b3cc1cf5d6f4329332b3bf539b36e3422edde156
 ---
 
-Ezek azok a **szerverhez kötött** eszközök, amelyeket a beépített ügynök-futtatókörnyezet közvetlenül regisztrál – nyelvi szerver, strukturális keresés, hibakereső, kernelek, kódmód-szkriptek, kérdések és worker-vezérlés –, szemben az általa behidalazott [MCP-eszközökkel](/hu-HU/kezikonyv/referencia/mcp-eszkozok/) és a harness futtatókörnyezetéből származó általános fájl-, kereső- és shelleszközökkel. Ezek nincsenek benne az MCP-jegyzékben: egy külső MCP-kliens nem látja őket, mert mindegyik egy élő szerveroldali erőforráshoz van kötve – egy nyelviszerver-folyamathoz, egy hibakereső adapterhez, egy értelmezőhöz –, amely egyetlen futtatáshoz tartozik.
+Ezek azok az eszközök, amelyeket a beépített ügynökfuttató maga regisztrál, szemben a [MCP-eszközökkel](/hu-HU/kezikonyv/referencia/mcp-eszkozok/), amelyeket behidalaz. Nincsenek az MCP-regiszterben: egy külső MCP-kliens nem látja őket, mert mindegyik egy-egy futtatás fájljaihoz, folyamataihoz és kontextusához kötött.
 
-Az itteni eszközök csak akkor kerülnek regisztrálásra, ha a mögöttes erőforrásuk be van kötve a futtatáshoz – egy nyelviszerver- vagy hibakereső-felügyelő, egy tree-sitter-parser, egy kernelgyár, egy kérdésport, egy vibe-névsor. Az, hogy *ebben a checkoutban* észlelhető-e nyelvi szerver vagy hibakereső adapter, külön, későbbi ellenőrzés (`status` / `adapters`): ezek az eszközök a felületen maradnak, hogy az ügynök megkérdezhesse, miért nem használható semmi, ahelyett hogy találgatna.
+Csak akkor regisztrálódik az az eszköz, amelynek szüksége van mögöttes erőforrásra (nyelvi szerver, tree-sitter-elemző, hibakereső-adapter, kernel, kérdéscsatorna, vibe-névsor), ha a futtatásnak van ilyen erőforrása. Az, hogy a nyelvi szerver vagy a hibakereső-adapter illik-e *ebben a checkoutban*, később, híváskor ellenőrződik (`status` / `adapters`), így az ügynök rákérdezhet, miért nem használható semmi, ahelyett hogy találgatna.
 
-## Jóváhagyási szintek
+## Összes eszköz
 
-Minden eszköz deklarál egy szintet, és a szint dönti el, **mely felületek látják** – nem csupán azt, hogy kér-e jóváhagyást. A tervmód és a csak olvasható alügynökök a `read` szintre vannak korlátozva, így egy `write` vagy `exec` szintű eszköz teljesen hiányzik a sémájukból.
+A szint azt dönti el, **mely felületek lássák az eszközt**, nem csupán azt, hogy kér-e megerősítést. A csak olvasható módok kiejtik az `exec` szintű eszközöket, név szerint kiejtik a `write`, `edit` és `apply_patch` eszközöket, és csak akkor engednek be egy másik `write` szintű eszközt, ha a mód engedélyezőlistája megnevezi.
 
-| Szint   | Jelentés                               | Eszközök itt                                       |
-| ------- | -------------------------------------- | -------------------------------------------------- |
-| `read`  | Nincs mellékhatás                      | `lsp`, `ast_grep`, `ask_user`, `repl`, az öt `vibe_*` |
-| `write` | Fájlokat módosít                       | `lsp_rename`, `ast_edit`, `resolve`                |
-| `exec`  | Elindít vagy vezérel egy folyamatot     | `debug`, `eval`                                    |
+Ha a szerver tud szkripteket futtatni, a futtatás név szerint hívja a közvetlen eszközeit, a többit pedig a [`repl`](#repl--szkript-futtatása-amely-hívja-az-eszközeit) szkriptből éri el; az olyan eszköz, amelyet szkript nem hívhat, első használatkor töltődik be. `repl` nélkül a közvetlen készleten kívül minden első használatkor töltődik be. Hogy miért, azt lásd: [Eszközkontextus és promptgyorsítótár](/hu-HU/kezikonyv/fogalmak/eszkozkontextus/).
 
-## Közvetlen, csak szkriptből vagy első használatkor betöltve
+| Eszköz | Szint | Argumentumok | `repl`-lel |
+| ---- | ---- | --------- | ----------- |
+| `read` | `read` | `path`, `offset`, `limit`, `sel` (sortartomány, például `50-200`) | Közvetlen |
+| `write` | `write` | `path`, `content` | Közvetlen |
+| `edit` | `write` | `path`, `old_text`, `new_text`, `replace_all`, vagy köteg az `edits`-ben; mindent vagy semmit | Közvetlen |
+| `apply_patch` | `write` | `edits[]`: `path`, `file_hash` (a `read` fejlécéből), `start_line`, `end_line`, `replacement` | Csak szkriptből |
+| `search` | `read` | `pattern` (reguláris kifejezés), `path`, `glob` | Közvetlen |
+| `find` | `read` | `pattern` (glob), `path`; a legújabbtól a legrégebbiig | Közvetlen |
+| `search_files` | `read` | `query` (fuzzy fájlnév), `limit` | Csak szkriptből |
+| `bash` | `exec` | `command`, `timeout`, `cwd`, és [háttérben](#bash-háttérben) `run_in_background`, `timeout_seconds`, `notify` | Közvetlen |
+| `bash_output`, `bash_kill` | `exec` | `handle` | Csak szkriptből |
+| `read_output` | `read` | `handle`, `offset`, `limit`: egy eszközkimenetet olvas, amely túl nagy ahhoz, hogy teljes egészében megjelenjen | Közvetlen |
+| `web_fetch` | `exec` | `url`; a futtatás hálózati szabályzatát követi | Csak szkriptből |
+| `web_search` | `exec` | `query`; a futtatás hálózati szabályzatát követi | Csak szkriptből |
+| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort`: al-ügynököt indít | Közvetlen |
+| `checkpoint` | `read` | `label`: megjelöli a beszélgetést, hogy a `rewind` visszatérhessen rá | Első használatkor |
+| `rewind` | `read` | `checkpoint`: eldobja az azóta lévő köröket, összefoglalót megtartva | Első használatkor |
+| [`compact`](#compact--szabad-hely-a-kontextusablakban) | `read` | `focus` | Első használatkor |
+| `search_tools` | `read` | `query`, `limit`: megtalálja az eszközöket, és betölti a találatokat | Közvetlen, ha bármi első használatkor töltődik be |
+| [`repl`](#repl--szkript-futtatása-amely-hívja-az-eszközeit) | `read` | `code`, `description`, `timeout_ms`, `max_output_tokens` | Közvetlen (szkriptek nélkül nincs) |
+| [`ask_user`](#ask_user--kérdés-feltevése-egy-embernek) | `read` | `question`, `context`, `options[]`, `allow_free_text`, `multi_select` | Közvetlen |
+| [`lsp`](#lsp--nyelviszerver-lekérdezések) | `read` | `action`, `file`, `line`, `symbol`, `query` | Csak szkriptből |
+| [`lsp_rename`](#lsp_rename--projekt-szintű-átnevezés) | `write` | `file`, `line`, `symbol`, `new_name` | Csak szkriptből |
+| [`ast_grep`](#ast_grep--strukturális-keresés) | `read` | `pattern`, `path`, `language`, `max_results` | Csak szkriptből |
+| [`ast_edit`](#ast_edit--strukturális-átírás-előkészítve) | `write` | `pattern`, `rewrite`, `path`, `language` | Csak szkriptből |
+| [`resolve`](#resolve--egy-előkészített-változtatás-véglegesítése-vagy-elvetése) | `write` | `edit_id`, `action` | Csak szkriptből |
+| [`debug`](#debug--hibakereső-vezérlése) | `exec` | `op` és argumentumai | Csak szkriptből |
+| [`eval`](#eval--tartós-értelmezők) | `exec` | `code`, `description`, `language`, `reset` | Első használatkor |
+| [`vibe_*`](#vibe_--háttér-workerek-irányítása) | `read` | Lásd lent | Közvetlen, csak vibe módban |
 
-Ha a szerver tud szkripteket futtatni, a futtatás néhány eszközt közvetlenül hív, a többit pedig egy [`repl`](#repl--szkript-futtatása-amely-hívja-az-eszközeit) szkriptből éri el; a teljes szabályért lásd: [Kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/#mely-eszközöket-hívja-az-ügynök-közvetlenül). Az ezen az oldalon szereplő eszközöknél:
-
-| Eszköz | `repl`-lel | `repl` nélkül |
-| ---- | ----------- | -------------- |
-| `repl` | Közvetlen | Nincs jelen |
-| `ask_user` | Közvetlen | Közvetlen |
-| `lsp`, `lsp_rename`, `ast_grep`, `ast_edit`, `resolve`, `debug` | Csak szkriptből | Első használatkor töltődik be |
-| `eval` | Első használatkor töltődik be (a szkript nem hívhatja) | Első használatkor töltődik be |
-| `vibe_*` | Közvetlen vibe módban, soha nem szkriptből | Közvetlen vibe módban |
-
-A „Csak szkriptből” jelöléssel ellátott eszköz első használatkor töltődik be, amint a szerver nem tudja futtatni a futtatás szkriptjeit ([Amikor a szkriptek nem futtathatók](/hu-HU/kezikonyv/fogalmak/kodmod/#amikor-a-szkriptek-nem-futtathatók)).
+Az „Csak szkriptből” jelöléssel ellátott eszköz akkor is első használatkor töltődik be, ha a szerver nem tudja futtatni a futtatás szkriptjeit ([Mikor nem futtathatók a szkriptek](/hu-HU/kezikonyv/fogalmak/kodmod/#amikor-a-szkriptek-nem-futtathatók)). A beszélgetés módjának eszközei bekerülnek a közvetlen készletbe; az [MCP-eszközök](/hu-HU/kezikonyv/referencia/mcp-eszkozok/#közvetlen-csak-szkriptből-hívható-vagy-első-használatkor-betöltött) felsorolja őket. A webeszközök és a `bash` a futtatás hálózati szabályzatát követik: ha a hálózat tiltott, nélkülük maradnak.
 
 ---
 
 ## `lsp` – nyelviszerver-lekérdezések
 
-Akkor kerül regisztrálásra, ha a futtatásnak van nyelviszerver-felügyelője és munkakönyvtára. Az, hogy egy szerver valóban tud-e válaszolni, híváskor derül ki, **metszetként**: lennie kell gyökérjelölőnek, *és* fel kell oldódnia a szerver binárisának. Bármelyik önmagában azt jelenti, hogy nem indul szerver – a `status` ezt megmondja –, ahelyett hogy csendben találgatna.
+Az, hogy egy szerver valóban tud-e válaszolni, híváskor derül ki: lennie kell gyökérjelölőnek, *és* fel kell oldódnia a szerver binárisának. Bármelyik önmagában azt jelenti, hogy nem indul szerver – a `status` ezt megmondja.
 
 A szerverek kizárólag a beépített táblázatból származnak; a repó `lsp.json` fájlját nem olvassuk be. Homokozott futtatásban minden futtatás saját nyelvi szerver-munkamenetet kap, így a szerverek futtatásonként újra elindulnak. A projekt helyi binárisai (`node_modules/.bin`) csak akkor kerülnek felhasználásra, ha a futtatás homokozott, a projektgyökér pedig soha nem nyúlik a futtatás munkakönyvtára fölé.
 
-A pozíciókat `line` és egy `symbol` részstring címzi meg, soha nem oszlop. Egy oszlopra kért modell találgat, és egy rossz találgatás ugyanazon a soron egy másik szimbólumra oldódik fel – egy válasz, amely helyesnek látszik, és valami másról szól. A `symbol` elhagyása egy navigációs műveletnél hiba, nem pedig az első oszlopra vonatkozó tipp.
+A pozíciókat a `line` és egy `symbol` részsztring adja meg, soha nem oszlopszámmal. Ha navigációs műveletnél kimarad a `symbol`, az hiba.
 
 | Művelet           | Argumentumok                     | Visszatérés                                |
 | ----------------- | -------------------------------- | ------------------------------------------ |
@@ -58,16 +72,14 @@ A pozíciókat `line` és egy `symbol` részstring címzi meg, soha nem oszlop. 
 
 ### Diagnosztika íráskor
 
-A haszon nem maga az eszköz. A `write`, az `edit` és az `apply_patch` **be van csomagolva**: az írás után a fájl szinkronizálódik és mentődik a nyelvi szerveren keresztül, és csak az **újonnan bevezetett** diagnosztikák kerülnek be az eszköz eredményébe. Az ügynök abban a pillanatban megtudja, hogy eltörte a buildet, amikor eltörte, anélkül hogy emlékeznie kellene rá, hogy megkérdezze.
-
-A már jelentett diagnosztikákat egy futásonkénti nyilvántartás nyomja el, amely súlyosság, kód és üzenet szerint indexelt – a pozíció szándékosan kimarad, így az a diagnosztika, amely csak négy sorral lejjebb került, nem jelenik meg újként.
+Ha a futtatásnak van nyelvi szervere, a `write`, az `edit` és az `apply_patch` ezen keresztül szinkronizálja a fájlt, és az eredményükbe csak az **újonnan bevezetett** diagnosztikákat teszi bele. Az a diagnosztika, amely csak elmozdult, nem jelenik meg újra.
 
 ## `lsp_rename` – projekt szintű átnevezés
 
-Külön, `write` szintű eszköz, pontosan egy okból: a szint dönti el a láthatóságot. Ha az átnevezést az `lsp`-be olvasztanánk, az vagy egy csak olvasható felfedezőnek adná a repó átírásának képességét, vagy minden `hover` mögé jóváhagyási kérést tenne.
+Külön, `write` szintű eszköz, hogy a csak olvasható felületek megtartsák az `lsp`-t anélkül, hogy repo-szintű átírást kapnának.
 
-| Argumentum | Jelentés                                    |
-| ---------- | ------------------------------------------ |
+| Argumentum        | Jelentés                                    |
+| -------- | ------------------------------------------ |
 | `file`     | Hol van a szimbólum                        |
 | `line`     | 1-től indexelt sor                         |
 | `symbol`   | Az adott soron azonosító részstring        |
@@ -77,9 +89,7 @@ Külön, `write` szintű eszköz, pontosan egy okból: a szint dönti el a láth
 
 ## `ast_grep` – strukturális keresés
 
-**Alak** alapján talál meg kódot, nem szöveg alapján. A `$NAME` bármely csomópontra illeszkedik, a `$$$NAME` testvérek egy sorozatára, a `$_` pedig egy helyettesítő, amely semmit sem köt meg.
-
-Az a tulajdonság, amely illesztővé teszi, és nem csupán egy plusz lépésekkel felcicomázott regexszé: egy mintában megismételt metaváltozónak ugyanazt a szöveget kell elkapnia.
+**Alak** alapján talál meg kódot, nem szöveg alapján. A `$NAME` bármely csomópontra illeszkedik, a `$$$NAME` testvérek egy sorozatára, a `$_` pedig egy helyettesítő, amely semmit sem köt meg. Ha egy metaváltozó egy mintában többször szerepel, mindegyik helyen ugyanazt a szöveget kell megragadnia.
 
 ```
 ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
@@ -87,20 +97,14 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 egy olyan őrfeltételre illeszkedik, amely azt szabadítja fel, amit vizsgált, és **nem** illeszkedik arra, amely valami mást szabadít fel.
 
-| Argumentum    | Jelentés                                                     |
+| Argumentum        | Jelentés                                    |
 | ------------- | ----------------------------------------------------------- |
 | `pattern`     | Metaváltozókat tartalmazó kódrészlet                        |
 | `path`        | Keresendő fájl vagy könyvtár; alapértelmezésben a teljes munkaterület |
 | `language`    | Egy szállított nyelvtan azonosítója (`dart`, `python`, `rust`, `c`, …). Kikövetkeztetve, amikor a `path` fájlt nevez meg |
 | `max_results` | Alapértelmezés: 50                                          |
 
-:::note[A mintát ugyanaz a nyelvtan dolgozza fel, mint a fájlt]
-Így a `dispose(x)` megtalálja a hívást, akárhogyan van tagolva, tördelve vagy megjegyzésekkel körbevéve – és soha nem illeszti ugyanezeket a karaktereket egy sztringliterálon vagy megjegyzésen belül.
-:::
-
-:::caution[A töredék vázban, nem csupaszon kerül feldolgozásra]
-A Dart felső szintjén feldolgozott `dispose(x)` egy érvényes *függvényszignatúra*. A mintafordító a környezetek egy létráját próbálja ki (utasítás, kifejezés, osztálytag, deklaráció), és az elsőt használja, amely elfogadja a töredéket. Egy mintát, amelyet egyetlen környezet sem fogad el, feldolgozhatatlanként jelentenek, ahelyett hogy keresnének, és csendben nem találnák meg.
-:::
+A mintát ugyanaz a nyelvtan elemzi, mint a fájlt, ezért a kód elrendezésétől és tördelésétől függetlenül illeszkedik, és soha nem illeszkedik sztringben vagy megjegyzésben. Azt a mintát, amelyet egyetlen kontextus (utasítás, kifejezés, osztálytag, deklaráció) sem fogad el, elemezhetetlennek jelenti a rendszer.
 
 ## `ast_edit` – strukturális átírás, előkészítve
 
@@ -111,7 +115,7 @@ ast_edit(pattern: "dispose($X)", rewrite: "$X.dispose()", language: "dart")
 → (proposed) 12 replacements in 4 files … call resolve with edit_id "edit_1"
 ```
 
-| Argumentum | Jelentés                                             |
+| Argumentum        | Jelentés                                    |
 | ---------- | --------------------------------------------------- |
 | `pattern`  | Mit kell illeszteni                                 |
 | `rewrite`  | Mit tegyen a helyére, `$NAME` behelyettesítve       |
@@ -120,20 +124,20 @@ ast_edit(pattern: "dispose($X)", rewrite: "$X.dispose()", language: "dart")
 
 ## `resolve` – egy előkészített változtatás véglegesítése vagy elvetése
 
-| Argumentum | Jelentés                          |
-| ---------- | -------------------------------- |
+| Argumentum        | Jelentés                                    |
+| --------- | -------------------------------- |
 | `edit_id`  | A `(proposed)` eredményből        |
 | `action`   | `accept` vagy `discard`           |
 
-Minden fájlt az előkészítéskor rögzített tartalomhoz hasonlítanak össze, és **bármilyen** eltérés visszautasítja a teljes változtatást. A részben alkalmazott strukturális átírás olyan fát hagy maga után, amely sem a régi, sem az új alak szerint nem fordul le.
+Minden fájlt összehasonlítanak az előkészítéskor rögzített tartalmával, és **bármilyen** eltérés visszautasítja a teljes változtatást.
 
 ---
 
 ## `debug` – hibakereső vezérlése
 
-Akkor kerül regisztrálásra, ha a futtatásnak van hibakeresési munkamenet-felügyelője, munkakönyvtára és beszélgetésazonosítója. Az, hogy egy adapter valóban el tud-e indulni, híváskor derül ki, ugyanazzal a metszetszabállyal, mint a nyelvi szervernél (gyökérjelölő *és* bináris). `exec` szint; párhuzamosan nem biztonságos (a munkamenet hívásokon átívelő állapot, így a `continue`, amely megelőzné a `stack`-et, egy már elmozdult keretet olvasna).
+Akkor kerül regisztrálásra, ha a futtatásnak van hibakeresési munkamenet-felügyelője, munkakönyvtára és beszélgetése. Az, hogy egy adapter el tud-e indulni, híváskor derül ki, ugyanazzal a szabállyal, mint a nyelvi szervernél (gyökérjelölő *és* bináris). Nem párhuzamosan biztonságos.
 
-Beszélgetésenként egy munkamenet, kemény TTL-lel (30 perc). Egy második `launch` visszautasításra kerül, ahelyett hogy csendben lecserélné az elsőt. Homokozott futtatásban a munkamenet a végéig megtartja a homokozóját a körök között, tehát legfeljebb ezt a 30 percet.
+Beszélgetésenként egy munkamenet van, legfeljebb 30 perc után véget ér. A második `launch` visszautasításra kerül, ahelyett hogy lecserélné az elsőt. Homokozott futtatásban a munkamenet a végéig megtartja a homokozóját a körök között.
 
 | Művelet       | Argumentumok                  | Megjegyzések                                   |
 | ------------- | ----------------------------- | ---------------------------------------------- |
@@ -162,15 +166,15 @@ Beszélgetésenként egy munkamenet, kemény TTL-lel (30 perc). Egy második `la
 | `lldb`    | `lldb-dap`                 | `Cargo.toml`, `CMakeLists.txt`                  |
 | `delve`   | `dlv dap`                  | `go.mod`                                        |
 
-A `debugpy` a projekt helyi `.venv/bin` vagy `venv/bin` könyvtárát előnyben részesíti a `$PATH`-tal szemben, ha a futtatás homokozott: egy `$PATH`-beli python más környezet, és a rosszból való csatlakozás úgy hibázik, mintha a kód lenne hibás. Homokozó nélkül csak a `$PATH`-ot használja, így a repó nem választhatja ki a gazdagépen futó értelmezőt.
+Homokozott futtatásban a `debugpy` a projekt helyi `.venv/bin` vagy `venv/bin` könyvtárát részesíti előnyben a `$PATH`-tal szemben. Homokozó nélkül csak a `$PATH`-ot használja, így a repó nem választhatja ki a gazdagépen futó értelmezőt.
 
 ---
 
 ## `repl` — szkript futtatása, amely hívja az eszközeit
 
-Minden futtatásban jelen van, ha a szerver tud szkripteket futtatni ([Mikor van egy futtatásnak `repl`-je](/hu-HU/kezikonyv/fogalmak/kodmod/#mikor-van-egy-futtatásnak-repl-je)). A szkript sima JavaScript, egy async függvény törzse, és egy friss, lezárt értelmezőben fut a saját folyamatában: nincs fájlrendszer-, hálózati, folyamat- vagy modulhozzáférése. A `repl` maga is a `read` szinthez tartozik, és őrzi magát, mert a szkript minden eszközhívását külön ellenőrzik. Az MCP-végponton is elérhető, az olyan ügynökfuttatásoknak, amelyeknél a szerver tud szkripteket futtatni.
+Minden futtatásban jelen van, ha a szerver tud szkripteket futtatni ([Mikor van egy futtatásnak `repl`-je](/hu-HU/kezikonyv/fogalmak/kodmod/#mikor-van-egy-futtatásnak-repl-je)), és az MCP-végponton is, az ilyen szerveren futó ügynökfuttatásoknál. A szkript sima JavaScript, egy async függvény törzse, és egy friss, lezárt értelmezőben fut a saját folyamatában. A szkript minden eszközhívását külön ellenőrzik.
 
-| Argumentum | Jelentés |
+| Argumentum        | Jelentés                                    |
 | ------------------- | --------------------------------------------------------------------------------------------- |
 | `code` | A szkript. Legfeljebb 256 KiB |
 | `description` | Kötelező. Rövid címke a beszélgetés sorához |
@@ -186,31 +190,49 @@ return results
   .filter(Boolean);
 ```
 
-A `repl` leírása ezt mondja az ügynöknek: „Olyan eszköznek, amely nem a közvetlen eszközei közül való, nincs definíciója ebben a kérésben. Az első hívása előtt keresse meg a `describeTool(name)` vagy a `searchTools(query)` segítségével, hacsak a pontos hívási alakját nem mutatták meg neki ebben a beszélgetésben.”
-
-A `describeTool(name)` visszaadja az eszköz leírását, deklarációját, bemeneti és kimeneti sémáját, valamint az eredménnyel kapcsolatos megjegyzését, ha van ilyen: azt, amit a szkript a befejezett hívásból kap, az eszköz saját szavaival. A `repl` leírása felsorolja a közvetlen eszközök megjegyzéseit, amelyeket a szkript hívhat. Ha az eredmény JSON-szöveg, már feldolgozva érkezik, hacsak nem tartalmaz 131 072-nél több értéket; ekkor szövegként érkezik, és a szkript a `JSON.parse`-szal dolgozza fel. A külső MCP-szerver egyik eszközének eredményszövege 262 144 karakternél csonkul, a csonkolt szöveg pedig már nem értelmezhető JSON-ként.
+### Mivel rendelkezik egy szkript
 
 - A `tools.<name>(args)` ugyanazon a szűrőn, korláton és jóváhagyáson keresztül hív egy eszközt, mint a közvetlen hívás, és hibával utasítódik el, ha megtagadják vagy meghiúsul. A csak olvasó hívások futhatnak egyszerre; a módosító hívások egyesével futnak, abban a sorrendben, ahogy a szkript kiadta őket. Amíg az egyik hívása személyre vár, a szkript nem indít el más hívást.
-- Az `ALL_TOOLS`, a `searchTools(query, { limit, namespace })`, a `describeTool(name)` és a `describeNamespace(name)` megtalálják az eszközöket, a csatlakoztatott MCP-kiszolgálók eszközeit is beleértve. A közvetlen készleten kívüli, szkriptből hívható eszköz csak szkriptből hívható; egy közvetlen hívás visszaadja, hogyan hívja meg `repl`-ből. Amint a szerver nem tudja futtatni a futtatás szkriptjeit, az ilyen eszköz helyette első használatkor töltődik be.
-- A keresések korlátozottak: a lekérdezés legfeljebb 1 024 karakter, a név vagy névtér legfeljebb 256, a `limit` 0 és 50 között lehet, és szkriptenként összesen legfeljebb 200 keresés, amely összesen 2 másodpercnyi szerveridőt vesz igénybe, miközben egy munkaterület összes szkriptje közösen osztozik 2 másodpercnyi keresési időn, amelyet másodpercenként negyed másodperc ad vissza; bármelyik határ elérése után a további keresések hibával térnek vissza. Nagyon nagy katalógusban az `ALL_TOOLS` leírásai egyenlően osztoznak nagyjából egymillió karakteren, a csonka leírás pedig `…`-val végződik; a `describeTool` mindig a teljes leírást adja vissza. Ha egy típus túl nagy a megjelenítéshez, `unknown /* too large to show */` jelenik meg, az ismeretlen nevet pedig a legközelebbi nevekkel válaszolja meg.
-- Az eszközök névterekbe vannak csoportosítva: `builtin` (a harness saját eszközei), `control-center` (a Control Center eszközei), és minden csatlakoztatott MCP-kiszolgálóhoz egy, annak neve szerint. Az a kiszolgáló, amelynek neve `builtin`, `control-center` vagy `script`, vagy amelynek neve `external-`-ral kezdődik — bármilyen nagybetű-kombinációban, és szóközökkel vagy szóközök nélkül —, `external-` előtaggal, a nevével együtt szerepel, és egyetlen eszköz sem kerül a `script` névtérbe.
+- Az `ALL_TOOLS`, a `searchTools(query, { limit, namespace })`, a `describeTool(name)` és a `describeNamespace(name)` megtalálják az eszközöket, a csatlakoztatott MCP-kiszolgálók eszközeit is beleértve. A `describeTool` visszaadja egy eszköz leírását, bemeneti és kimeneti sémáit, valamint azt, amit a szkript kap tőle. Ismeretlen nevet a legközelebbi nevekkel válaszol.
+- Névterek: `builtin` (a harness saját eszközei), `control-center` (a Control Center eszközei), minden csatlakoztatott MCP-kiszolgálóhoz egy, annak nevét viselve, és `script` a szkript saját függvényeihez. A `builtin`, `control-center` vagy `script` nevű kiszolgálót, illetve az `external-`-tal kezdődő nevűt, `external-` előtaggal és a nevével együtt sorolja fel.
+- A JSON szövegként érkező eredmény feldolgozva érkezik, kivéve, ha több mint 131 072 értéket tartalmaz: akkor szövegként érkezik. Egy külső MCP-kiszolgáló eszközének eredményszövege 262 144 karakternél csonkítva lesz.
 - Csak az jut vissza az ügynökhöz, amit a szkript visszaad, vagy átad a `text()`, `image()` vagy `console.*` függvénynek. A keretet meghaladó kimenet eleje és vége megmarad, a többit a `read_output` olvassa.
-- A `store(key, value)` / `load(key)` JSON-értékeket őriz meg ugyanazon beszélgetés és ügynök későbbi szkriptjei számára, és csak akkor menti, amikor a szkript befejeződik. Az al-ügynök szkriptjeinek nincs tárolójuk.
-- Az `await tools.ask_user(...)` kérdést tesz fel; a válasz az eredményhez is hozzáadódik. Elérhető még a `sleep(ms)`, a `setTimeout`, a `limits()` és a `models.embed` / `rank` / `classify` (helyi beágyazások) is.
-- A `describeTool(name)` és a `searchTools(query)` a szkript saját függvényeire is válaszol, amelyek nem eszközök: `text`, `image`, `store`, `load`, `sleep`, `setTimeout`, `clearTimeout`, `limits`, `exit` és `models.*`, a `script` névtér alatt.
-- Szkriptből nem hívható: a `repl`, az `eval`, a `task`, a `checkpoint`, a `rewind`, a `compact`, a `search_tools` és a `vibe_*` igék.
-- Egy szkript a saját futtatása múltját olvassa: a `history({start, role, tool, limit})` a beszélgetés átiratát lapozza (hívásonként legfeljebb 50 sor; az előző oldal `next_start` értékét adja át `start`-ként), az `outputs()` felsorolja a beszélgetéshez és ügynökhöz tárolt eszközkimeneteket, a `loadOutput(handle)` pedig egy kimenet 16 384 karakterét olvassa be. A `storedKeys()` a tárolt kulcsokat sorolja fel a méretükkel. A `keep(value, label)` egy nagy értéket kimenetként tárol, amelyet egy későbbi szkript vagy a `read_output` olvashat; ez csak akkor mentődik el, ha a szkript lefut (értékenként 1 MiB, futtatásonként 64 érték és 16 MiB). A `limits().returnBudgetChars` megmutatja, mennyi kimeneti keret maradt. Csak olvasható futtatás (egy célátnézés) olvashat, de nem tárolhat, és nem menthet. Claude Code-on és ACP-n a `history()` működik, az `outputs()`, a `loadOutput()` és a `keep()` pedig visszautasítódik, mert a Control Center nem tart meg ilyen futtatásoknál eszközkimeneteket.
+- A `store(key, value)` / `load(key)` JSON-értékeket őriz meg ugyanazon beszélgetés és ügynök későbbi szkriptjei számára, és csak akkor menti, amikor a szkript befejeződik; a `storedKeys()` felsorolja őket. Az al-ügynök szkriptjeinek nincs tárolójuk.
+- A `history({start, role, tool, limit})` a beszélgetés átiratát lapozza (hívásonként legfeljebb 50 sor; az előző oldal `next_start` értékét add át `start`-ként). Az `outputs()` felsorolja a beszélgetéshez és ügynökhöz tárolt eszközkimeneteket, a `loadOutput(handle)` pedig egy kimenet 16 384 karakterét olvassa be. A `keep(value, label)` egy nagy értéket kimenetként tárol, amelyet egy későbbi szkript vagy a `read_output` olvashat; ez akkor mentődik el, amikor a szkript befejeződik (értékenként 1 MiB, futtatásonként 64 érték és 16 MiB). Csak olvasható futtatás (egy célátnézés) olvashat, de nem tárolhat, és nem használhatja a keep-et. Claude Code-on a `history()` működik, az `outputs()`, a `loadOutput()` és a `keep()` visszautasítódik.
+- Az `await tools.ask_user(...)` kérdést tesz fel. Elérhető még a `sleep(ms)`, a `setTimeout`, a `clearTimeout`, az `exit`, a `limits()` (a `returnBudgetChars`-szal, a fennmaradó kimeneti kerettel) és a `models.embed` / `rank` / `classify` (helyi beágyazások).
+- Szkriptből nem hívható: `repl`, `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, a `vibe_*` igék és az MCP-eszközök, amelyek a [szkriptből nem hívható](/hu-HU/kezikonyv/referencia/mcp-eszkozok/#közvetlen-csak-szkriptből-hívható-vagy-első-használatkor-betöltött) alatt vannak felsorolva. A `bash` nem fogadja el a `run_in_background` értéket szkriptből, a `create_ticket` pedig az `assignee` értéket.
 - Az időtúllépés, a kimenet-túlcsordulás vagy a hívási korlát okozta hiba megmondja, hogyan javítható.
 
-Egy futtatás egyszerre egy szkriptet futtat. A korlátok és az egyes korlátoknál történő teendők a [kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/#korlátok) oldalon találhatók; minden szkript a **Megfigyelhetőség → Kódfuttatások** alatt kerül rögzítésre.
+Egy futtatás egyszerre egy szkriptet futtat. Minden szkript a **Megfigyelhetőség → Kódfuttatások** alatt kerül rögzítésre.
+
+### Korlátok
+
+A munkaterület adminisztrátora hat korlátot állít be a **Beállítások → Munkaterület → Kódmód** menüpontban (**Korlátok módosítása**). A `timeout_ms` és a `max_output_tokens` csak egy szkriptre csökkentheti őket.
+
+| Korlát | Alapértelmezett | Tartomány | Mikor éri el |
+| --- | --- | --- | --- |
+| Idő szkriptenként | 5 perc | 1 s – 25 perc | A szkript leáll, és az ügynök megkapja, hogy lejárt az ideje. |
+| Processzoridő | 30 s | 1 s – 2 perc | A szkript leáll. |
+| Memória | 256 MiB | 16 MiB – 1 GiB | A szkript leáll. A szerver tulajdonosa alacsonyabb plafont állíthat be az egész szerverre. |
+| Eszközhívások szkriptenként | 500 | 1–5000 | A további hívásokat elutasítják, a szkript pedig megkapja az okot. |
+| Hívások egyszerre | 8 | 1–32 | A csak olvasó hívások, amelyek a korláton túl vannak, sorban várnak. A módosító hívások mindig egyesével futnak. |
+| Az ügynök által olvasott kimenet | 10 000 token | 100–50 000 | A kimenet elejére és végére rövidül, az ügynök pedig kérésre elolvashatja a többit. |
+
+Az ember jóváhagyására vagy kérdésére várakozással töltött idő nem számít bele az időkorlátba.
+
+Rögzített korlátok: egy szkript forráskódja legfeljebb 256 KiB, egy eszközhívás argumentumai 1 MiB és 16 384 érték, egy parancs, amelyet a szkript egy beépített eszköznek ad át, amely futtatja, 16 KiB, a szkriptnek átadott egy eredmény 4 MiB, egy tárolt érték 256 KiB, a beszélgetés és ügynök által együtt tárolt összes adat pedig 1 MiB. Legfeljebb négy kép jut el a modellhez. Egy szkript legfeljebb 10-szer kérhet jóváhagyást, és legfeljebb 10 kérdést tehet fel.
+
+Keresések: a `searchTools` lekérdezése legfeljebb 1 024 karakter, egy eszköz- vagy névtérnév legfeljebb 256, legfeljebb 50 találat, és legfeljebb 200 keresés, amely szkriptenként összesen 2 másodperc szerveridőt vesz igénybe; ezen túl a további keresések elutasításra kerülnek. Egy munkaterület összes szkriptje osztozik 2 másodperc keresési időn, amelyet másodpercenként negyed másodperccel kap vissza.
+
+A szerver tulajdonosa korlátozza, hány szkript futhat egyszerre, és hogy egy szkript mennyi memóriát használhat; lásd a [`cc_server` CLI](/hu-HU/kezikonyv/referencia/cc-server-cli/#kódmód) oldalt.
 
 ---
 
 ## `eval` – tartós értelmezők
 
-Egy Python- vagy JavaScript-cella, amelynek változói, importjai és betöltött adatai megmaradnak a hívások között. `exec` szint; párhuzamosan nem biztonságos. A `repl` szkriptből nem hívható, a cella pedig nem hívhatja a futtatás eszközeit: eszközöket kódból a [`repl`](#repl--szkript-futtatása-amely-hívja-az-eszközeit) használatával hívhat.
+Python- vagy JavaScript-cella, amelynek változói, importjai és betöltött adatai a hívások között megmaradnak. Nem párhuzamosan biztonságos. Nem hívható `repl` szkriptből, és a cella nem hívhatja a futtatás eszközeit.
 
-| Argumentum    | Jelentés                                          |
+| Argumentum        | Jelentés                                    |
 | ------------- | ------------------------------------------------ |
 | `code`        | A cella                                          |
 | `description` | Kötelező. 5–10 szó az átirat címkéjéhez          |
@@ -218,22 +240,20 @@ Egy Python- vagy JavaScript-cella, amelynek változói, importjai és betöltöt
 | `reset`       | Eldobja az értelmezőt, és először tisztán indít  |
 
 - Az utolsó kifejezés ugyanúgy visszhangzik, ahogy egy notebook teszi.
-- A `display()` működik, a pandas frame táblázatként renderelődik, és egy matplotlib ábra egy **képként jön vissza, amelyet az átirat megjelenít**.
-- Azokat az IPython-idómákat, amelyeket az ember reflexből beír – `%pip`, `%cd`, `!cmd`, `%%bash`, `%%timeit` –, egyszerű kódra írják át. A `%pip` emellett kiüríti a `sys.modules`-t, így a következő `import` látja, mit telepítettek éppen.
-- Az a cella, amely a kimeneti keretét meghaladóan ír ki, az első háromnegyedét és az utolsó negyedét tartja meg, egy sorban megmondva, hány karaktert és képet dobott el.
+- A `display()` működik, a pandas-keret táblázatként jelenik meg, a matplotlib-ábra pedig olyan képként érkezik vissza, amelyet az átirat megjelenít. Cellánként legfeljebb négy kép.
+- A `%pip`, `%cd`, `!cmd`, `%%bash` és `%%timeit` egyszerű kóddá íródik át. A `%pip` után a következő `import` látja, amit éppen telepítettek.
+- Az a cella, amely a kimeneti keretét meghaladóan ír ki, az első háromnegyedét és az utolsó negyedét tartja meg, egy sorban megmondva, mennyit dobott el.
 - Ha a tolmács kérés nélkül állt le, a következő cella egyszer értesül róla, hogy a korábbi változói eltűntek.
 
-:::note[Hol fut a kernel]
-A beszélgetés elszigetelt környezetében, ha van neki ilyen, egyébként a futtatás operációs rendszer szintű homokozójában a gazdagépen. Homokozó kikapcsolása vagy hiánya esetén homokozó nélkül fut, és az `eval` gazdagépi végrehajtási jóváhagyást kér. Ehhez nem indít elszigetelt környezetet – ugyanaz a szabály, amely megakadályozza, hogy egy állomásfül automatikusan elinduljon.
-:::
+A kernel a beszélgetés már futó Linux-terminál-rigjében fut, amelynek tokenje nem tud pusholni; ennek hiányában a szerveren lévő futtatási homokozóban. Ha a homokozó ki van kapcsolva vagy nem érhető el, korlátozás nélkül fut, és az `eval` gazdagépi végrehajtási jóváhagyást kér. Rigot maga soha nem indít.
 
 ---
 
 ## `bash` háttérben
 
-A `run_in_background: true` beállítású `bash` elindítja a parancsot, és azonnal visszatér egy azonosítóval (`b1`, `b2`, …) ahelyett, hogy várna. Az ügynök tovább dolgozik, vagy befejezi a körét, és a parancs kilépésekor felébresztik.
+A `run_in_background: true` beállítású `bash` elindítja a parancsot, és azonnal visszatér egy azonosítóval (`b1`, `b2`, …). Az ügynök tovább dolgozik, vagy befejezi a körét, és a parancs kilépésekor felébresztik.
 
-| Argumentum | Jelentés |
+| Argumentum        | Jelentés                                    |
 | ------------------- | ------- |
 | `run_in_background` | `true`: azonnal elindítja és visszatér |
 | `timeout_seconds` | Másodpercek, amíg a parancsot leállítják: alapértelmezés szerint 600, legfeljebb 3 600 |
@@ -242,36 +262,36 @@ A `run_in_background: true` beállítású `bash` elindítja a parancsot, és az
 - Egy futtatásban egyszerre legfeljebb 4 háttérparancs fut. Mindegyiket leállítják az időtúllépésénél és a futtatás végén, az általa indított összes folyamattal együtt.
 - Amikor egy parancs kilép, az ügynök egy értesítést kap a kilépési kóddal, a kimenet utolsó 2 000 karakterével és egy `read_output` azonosítóval a többihez.
 - Az az ügynök, amelynek már csak háttérparancs maradt hátra, a modell hívása nélkül vár, és a futtatás csendfigyelője a várakozás alatt szünetel.
-- A `bash_output(handle)` a parancs állapotát és a legutóbbi kimenetét olvassa; a `bash_kill(handle)` leállítja. Mindkettő jelzi, ha az eredményt már kézbesítették.
+- A `bash_output(handle)` a parancs állapotát és legutóbbi kimenetét olvassa; a `bash_kill(handle)` leállítja.
 - Szkript nem indíthat háttérparancsot. A Claude Code-nak saját háttér-Bash-e van; a Control Center azt a futtatást legfeljebb 10 percig nyitva tartja, azután, hogy az a kör, amely feladatot hagyott futni, véget ért.
 
 ## `compact` — szabad hely a kontextusablakban
 
-Tömöríti a beszélgetés régebbi kontextusát a következő modellhívás előtt, megtartva azt, amit a `focus` megnevez (legfeljebb 1 000 karakter). A legújabb körök szó szerint maradnak. Az ügynök körönkénti költségkeret-sora 70, 80 és 90%-nál mutatja a kontextushasználatot, és az eszköz érdemes meghívni körülbelül 70% fölött, egy hosszú új munkafázis előtt. A szerver tulajdonosának `preCompact` hookja hozzáadhat a fókuszhoz ([Shell-hookok](/hu-HU/kezikonyv/referencia/ugynokkonfiguracio/#shell-hookok)). Tömörítés után a szerver hozzáad egy „Still in flight” blokkot: a célt, a függőben lévő ébresztőket, a nyitott kérdéseket, a háttérparancsokat, az ellenőrzőlistát és a tárolt kulcsokat, mindegyik mellett azzal a hívással, amely visszaállítja.
+A beszélgetés régebbi kontextusát tömöríti a következő modellhívás előtt, megtartva azt, amit a `focus` megnevez (legfeljebb 1 000 karakter). A legújabb körök szó szerint maradnak. Az ügynök körönkénti költségkeret-sora 70, 80 és 90%-nál mutatja a kontextushasználatot. A szerver tulajdonosának `preCompact` hookja hozzáadhat a fókuszhoz ([Shell-hookok](/hu-HU/kezikonyv/referencia/ugynokkonfiguracio/#shell-hookok)). Tömörítés után a szerver hozzáad egy „Still in flight” blokkot: a célt, a függőben lévő ébresztőket, a nyitott kérdéseket, a háttérparancsokat, az ellenőrzőlistát és a tárolt kulcsokat, mindegyik mellett azzal a hívással, amely visszaállítja.
 
 ---
 
 ## `ask_user` – kérdés feltevése egy embernek
 
-`read` szint. A futtatás **egyetlen** módja arra, hogy bármit kérdezzen az üzemeltetőtől. Számozott kártyát jelenít meg a beszélgetésben, és blokkol, amíg valaki nem válaszol, nem hagyja ki, vagy a kérdés le nem jár. Soha ne írja a kérdést csevegőüzenetként – az lezárja a kört.
+A futtatás **egyetlen** módja arra, hogy bármit kérdezzen az üzemeltetőtől. Számozott kártyát jelenít meg a beszélgetésben, és blokkol, amíg valaki nem válaszol, nem hagyja ki, vagy a kérdés le nem jár.
 
 | Argumentum        | Jelentés                                    |
-| ----------------- | ------------------------------------------ |
+| -------------- | ------------------------------------------ |
 | `question`        | Mit kérdezzen                              |
 | `context`         | Opcionális: miért kérdez, és mi függ a választól |
 | `options[]`       | Választási lehetőségek, mindegyik `{label, description?}` |
 | `allow_free_text` | Elfogadható-e beírt válasz                 |
 | `multi_select`    | Több lehetőség is kiválasztható-e          |
 
-A kihagyás siker: haladjon tovább egy kimondott feltevéssel, és ne kérdezzen újra. Az időtúllépés hiba, ugyanezzel az utasítással. Az engedélykérések („megtehetem ezt?”) külön kapu, és ugyanolyan kártyaként jelennek meg a beszélgetésben.
+A kihagyás siker: az ügynök a megadott feltételezéssel halad tovább, és nem kérdez újra. Az időtúllépés hiba, ugyanazzal az utasítással. Az engedélykérések ugyanolyan kártyaként jelennek meg.
 
-Csak akkor kerül regisztrálásra, ha egyszerre létezik kérdésport és cél-tér. Ha nincs ember csatlakoztatva, a hívás **meghiúsul**, ahelyett hogy örökre blokkolna – ugyanaz a zárt hibamódú tartás, amelyet egy korlát `prompt` vesz fel, ha nincs jóváhagyó csatlakoztatva.
+Csak akkor kerül regisztrálásra, ha a futtatásnak van kérdéscsatornája, valamint tere és beszélgetése, ahol kérdezhet. Ember csatlakoztatása nélkül a hívás **meghiúsul**, ahelyett hogy örökre blokkolna.
 
 ---
 
 ## `vibe_*` – háttér-workerek irányítása
 
-Csak akkor kerül regisztrálásra, amíg a [vibe mód](/hu-HU/kezikonyv/gyakorlati-utmutatok/hatter-workerek-iranyitasa/) be van kapcsolva. Mind az öt `read` szintű: a kapu a worker eszközein van, ahol a szerkesztés valóban történik.
+Csak akkor kerül regisztrálásra, amíg a [vibe mód](/hu-HU/kezikonyv/gyakorlati-utmutatok/hatter-workerek-iranyitasa/) be van kapcsolva. Mind az öt `read` szintű: a kapu a worker eszközein van, ahol a szerkesztés történik.
 
 | Eszköz       | Argumentumok                             | Megjegyzések                                |
 | ------------ | ---------------------------------------- | ------------------------------------------- |
@@ -282,3 +302,10 @@ Csak akkor kerül regisztrálásra, amíg a [vibe mód](/hu-HU/kezikonyv/gyakorl
 | `vibe_list`  | —                                        | Szint, állapot, eltelt idő és utolsó eredmény |
 
 A `tier` értéke `fast` (mechanikus munka világos specifikációval) vagy `good` (tervezés, mérlegelés, vagy egy `fast` worker kimenetének átnézése).
+
+## Lásd még
+
+- [MCP-eszközök](/hu-HU/kezikonyv/referencia/mcp-eszkozok/)
+- [Kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/)
+- [Eszközkontextus és promptgyorsítótárazás](/hu-HU/kezikonyv/fogalmak/eszkozkontextus/)
+- [`cc_server` CLI](/hu-HU/kezikonyv/referencia/cc-server-cli/)

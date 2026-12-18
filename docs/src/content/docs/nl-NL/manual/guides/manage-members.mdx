@@ -1,0 +1,67 @@
+---
+title: Leden uitnodigen en beheren
+description: Mensen uitnodigen voor een werkruimte, hun rol en repositorytoegang instellen, het eigenaarschap overdragen en een lid verwijderen.
+slug: nl-NL/handleiding/gidsen/leden-beheren
+sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+---
+
+Je moet werkruimtebeheerder zijn voor alles op deze pagina behalve **Profiel en identiteit**. Leden staan onder **Instellingen → Werkruimte → Leden**.
+
+## Iemand uitnodigen
+
+1. Open **Instellingen → Werkruimte → Leden** en klik op **Lid uitnodigen**.
+2. Kies een **Rol**: **Lid**, **Beheerder**, **Kijker** of **Gast**.
+3. Kies wanneer de uitnodiging **Verloopt over**: **1 dag**, **7 dagen** of **30 dagen**.
+4. Vink onder **Toegang tot repository's** elke repository aan die je wilt delen en kies **Lezen**, **Review** of **Schrijven**. Repositories die je niet aanvinkt, blijven voor hen verborgen.
+5. Klik op **Uitnodiging aanmaken**.
+6. Stuur de **Uitnodigingslink** of de **Eenmalige code**, of laat ze de QR-code scannen. De code wordt maar één keer getoond.
+
+De persoon opent de link, of plakt de code in **Uitnodigingscode** wanneer die verbinding maakt met je server. Daarmee worden hun account aangemaakt en hun apparaat gekoppeld.
+
+Als het dialoogvenster **De uitnodiging verwijst naar een lokaal adres** zegt, kunnen mensen op andere machines je server nog niet bereiken. Zie [Zorg dat de server bereikbaar is](/nl-NL/handleiding/gidsen/externe-server-verbinden/#zorg-dat-de-server-bereikbaar-is).
+
+Uitnodigingen blijven onder de ledenlijst met hun status staan. **Intrekken** annuleert een openstaande uitnodiging.
+
+## Rol of repositorytoegang wijzigen
+
+Kies bij de rij van een lid een nieuwe rol uit het rolmenu, of klik op **Toegang tot repository's** om hun niveau per repository in te stellen.
+
+| Rol      | Mag                                                                                                          |
+| --- | --- |
+| **Eigenaar** | Alles, inclusief het verwijderen van de werkruimte. Eén per werkruimte. |
+| **Beheerder** | Leden, uitnodigingen, instellingen en destructieve bewerkingen beheren. |
+| **Lid** | Dagelijks werk: berichten, tickets, agentruns. |
+| **Kijker**, **Gast** | Alleen lezen. Bestanden die op geheimen lijken, zoals `.env`, zijn voor hen verborgen. |
+
+Alleen de eigenaar kan de rol van een andere beheerder wijzigen. Een repositorytoegang opent code alleen als het eigen forge-account van het lid die repository ook kan lezen. Als dat niet kan, wordt de toekenning opgeslagen met een waarschuwing zoals "Opgeslagen. Hun GitHub-account kan deze repository nog niet lezen, dus ze blijft voor hen verborgen." Zie [Autorisatie](/nl-NL/handleiding/concepten/autorisatie/#code-volgt-de-codehost).
+
+## Eigenaarschap overdragen
+
+De eigenaar draagt de werkruimte over aan een bestaande beheerder: maak die eerst **Beheerder**, klik dan op **Eigenaarschap overdragen** bij hun rij en bevestig. Jij wordt beheerder.
+
+## Een lid verwijderen
+
+Klik bij hun rij op **Verwijderen** en bevestig. Ze verliezen meteen de toegang, samen met hun repositorytoegang. In deze werkruimte:
+
+- runs die namens hen handelen, worden gestopt,
+- hun wachtende wakes worden geannuleerd en hun actieve doelen worden gepauzeerd,
+- hun wachtrij met bijsturingsberichten wordt verwijderd.
+
+Als ze de enige eigenaar van een document zijn, vraagt het dialoogvenster om een **Nieuwe eigenaar** te kiezen; zonder keuze wordt het verwijderen geweigerd.
+
+De eigenaar kan niet worden verwijderd (draag eerst het eigenaarschap over), en alleen de eigenaar kan een beheerder verwijderen.
+
+## Je profiel instellen voor deze werkruimte
+
+**Instellingen → Werkruimte → Profiel en identiteit** bevat je **Weergavenaam**, **E-mail**, **Git-auteursnaam** en **Git-auteurs-e-mail** in deze werkruimte. Lege velden gebruiken de waarden van je account. De git-auteur wordt alleen voor je commits gebruikt als je forge-aanmelding geen geverifieerd adres levert.
+
+## Gerelateerde gidsen
+
+- [Een apparaat koppelen](/nl-NL/handleiding/gidsen/apparaat-koppelen/)
+- [Repos toevoegen aan een werkruimte](/nl-NL/handleiding/gidsen/repos-toevoegen/)
+- [Documenten en canvassen schrijven](/nl-NL/handleiding/gidsen/documenten/)
+
+## Gerelateerde concepten
+
+- [Autorisatie](/nl-NL/handleiding/concepten/autorisatie/)
+- [Samenwerking](/nl-NL/handleiding/concepten/multiplayer/)

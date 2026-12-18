@@ -2,85 +2,59 @@
 title: Tillatelsesregler — én policy for hver muterende handling
 description: Hvorfor Control Center fører hver bivirkning fra en agent gjennom én enkelt allow/prompt/deny-motor, hvorfor ActionClass-taksonomien med vilje holdes liten, og hva autonomivriden egentlig endrer.
 slug: nb-NO/handbok/konsepter/tillatelsesregler
-sourceHash: bb98b2ca26ae104ab7701d4d381cd5c41d25d32f
+sourceHash: a2ef3ba771a3ecea9a3984566e6e79e5ecae77f6
 ---
 
-Agenter i Control Center kan slette filer, pushe grener, publisere pull
-requests og kalle eksterne API-er. Hver av disse er en annen _type_ risiko, og
-lenge var det bare én av dem — shell-kommandoer — som hadde en policy.
-Tillatelsesreglene finnes for å svare på ett spørsmål på samme måte, for hver
-muterende handling en agent kan utføre, uansett hvilken kjøretid eller hvilket
-verktøy som foreslår den: **er dette tillatt, trenger det en godkjenning, eller
-blir det avslått?**
+Agenter i Control Center kan slette filer, pushe grener, publisere pull requests og kalle eksterne API-er. Tillatelsesreglene svarer på ett spørsmål likt for hver muterende handling en agent kan utføre, uansett hvilken kjøretid eller hvilket verktøy som foreslår den: **er dette tillatt, trenger det en godkjenning, eller blir det avslått?**
 
 ## Én motor, alle kontrollpunkter
 
-Det finnes nøyaktig én policymotor. Den blir spurt på hvert punkt der en
-handling kan forlate systemet: verktøyregisteret til den innebygde harnessen,
-porten i MCP-dispatchseren på serversiden og mutasjoner fra repo-operasjoner.
-En regel som skrives én gang, gjelder derfor både for den innebygde kjøretiden
-og for eksterne agent-CLI-er — det finnes ingen andre, stillere vei rundt den.
-En regel kan også treffe et kommandoprefiks i stedet for en handlingsklasse;
-begge formene lever i samme lager.
+Det finnes nøyaktig én policymotor. Den konsulteres der en handling kan forlate systemet: verktøyene til den innebygde agenten, verktøyene Control Center tilbyr Claude Code, Claude Codes egne skall-, filskrive- og nettverksverktøy (via en hook), push-gatewayen og operasjonene folk kjører i appen. En regel skrevet én gang gjelder derfor for alle adaptere, og et kall fra et [kodemodus](/nb-NO/handbok/konsepter/kodemodus/#godkjenninger-og-spørsmål)-skript passerer samme port som et direkte kall.
 
-Motoren er likevel ikke en erstatning for OS-sandkassen, og sandkassen er ikke
-en erstatning for den. De svarer på ulike spørsmål: tillatelsesreglene avgjør om
-et kall Control Center kan se, i det hele tatt får skje, mens sandkassen
-begrenser hvor den resulterende prosessen kan nå. `cc_server` legger på
-sandkassen der verten tilbyr en backend — men [Windows tilbyr ingen, og Linux
-trenger `bwrap` og `socat`](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/).
-På slike verter starter bare serverens eiers kjøringer, med mindre eieren slo av sandkassen for alle med `--sandbox off`. For enhver kjøring som starter uten sandkasse, er tillatelsesreglene det ytterste håndhevelseslaget i stedet for en policy som ligger oppå et gulv, og det er verdt å vite når du bestemmer hvor romslig du vil være.
-
-### Kall et skript gjør
-
-Et skript i [kodemodus](/nb-NO/handbok/konsepter/kodemodus/) kaller verktøy i kode, mange om gangen, men hvert kall er et eget verktøykall til motoren. Det passerer samme gate i harnessen, eller MCP-dispatcherens gate, som et direkte kall, med samme regler, samme godkjenningsspørsmål og samme revisjonspost. Ingenting det gjør, blir godkjent fordi `repl`-kallet som startet det ble godkjent.
-
-To ekstra regler gjelder for kall fra et skript, fordi ett skript kan gjøre hundrevis av kall og fange opp hvert avslag:
-
-- høyst 10 av kallene når en person for godkjenning; senere kall som ville trengt en person, avvises uten kort;
-- når en person avslår ett av kallene, avvises resten av kallene som trenger godkjenning, uten å spørre.
-
-Et kort som et skript reiser, sier det og lar deg åpne skriptet. Hvis skriptet avslutter mens kortet er åpent, trekkes kortet tilbake, og et svar som kommer etter det, registreres som et avslag og godkjenner ingenting.
+Motoren er ikke en erstatning for OS-sandkassen, og sandkassen er ikke en erstatning for den. Tillatelsesreglene avgjør om et kall Control Center kan se, i det hele tatt får skje, mens sandkassen begrenser hvor den resulterende prosessen kan nå. For enhver kjøring som starter [uten sandkasse](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/#agenter-på-en-vert-uten-sandkasse), er tillatelsesreglene det ytterste håndhevelseslaget, noe som er verdt å vite når du bestemmer hvor romslig du vil være.
 
 ## ActionClass: en med vilje lukket taksonomi
 
-Hvert muterende verktøy erklærer hvilke **ActionClasses** det hører til, fra et
-lukket sett på fjorten effektklasser. Seks av dem spør med én gang; resten
-tillater, og en regel er det som endrer det.
+Hvert muterende verktøy erklærer hvilke **handlingsklasser** det hører til, fra et lukket sett på atten. Ti av dem spør først fra start; resten tillater, og en regel er det som endrer det.
 
-| Klasse                     | Innebygd standard | Hva den dekker                                                   |
-| -------------------------- | ----------------- | ---------------------------------------------------------------- |
-| `fileDelete`               | **prompt**        | Slette en fil (en slettelignende skriving, `rm`)                 |
-| `gitPush`                  | **prompt**        | Pushe til en git-remote                                          |
-| `prCreate`                 | **prompt**        | Opprette en pull request                                         |
-| `prPublish`                | **prompt**        | Publisere en gjennomgang, slå sammen en PR                       |
-| `vendorSyncWrite`          | **prompt**        | Skrive til et eksternt oppfølgingssystem (Linear, Jira, GitHub-synk) |
-| `fileWriteOutsideWorktree` | allow             | Skrive en fil utenfor den isolerte worktreen                     |
-| `gitCommit`                | allow             | Opprette en git-commit                                           |
-| `networkEgress`            | allow             | Nettverkstrafikk ut (netthenting, vilkårlig HTTP)                |
-| `secretAccess`             | allow             | Lese en hemmelighet eller påloggingsdetaljer                     |
-| `packageInstall`           | allow             | Installere en pakke (npm, pip, pub, brew)                        |
-| `processSpawn`             | allow             | Starte en prosess (shell og alt som starter en shell)            |
-| `workspaceMutation`        | allow             | Endre strukturen i arbeidsområdet (repoer, områder, agenter)     |
-| `enclosureControl`         | allow             | Styre et isolert miljø (stasjon): starte en VM, sende den input  |
-| `hostExecution`            | **prompt**        | Kjøre en kommando på serveren utenfor enhver sandkasse på en agents forespørsel: miljøoppgaver, prosesser, compose-stakker, og `eval` når kjernen kjører ubegrenset |
+| Handling | Klasse | Innebygd standard | Hva den dekker |
+| --- | --- | --- | --- |
+| **Slett en fil** | `fileDelete` | Spør først | Slette en fil (en slettelignende skriving, `rm`) |
+| **Skriv utenfor worktree** | `fileWriteOutsideWorktree` | Tillat | Skrive en fil utenfor den isolerte worktreen |
+| **Opprett en commit** | `gitCommit` | Tillat | Opprette en git-commit |
+| **Push til en remote** | `gitPush` | Spør først | Pushe til en git-remote |
+| **Åpne en pull request** | `prCreate` | Spør først | Opprette en pull request |
+| **Oppdater eller slå sammen en pull request** | `prPublish` | Spør først | Kommentere på, redigere, gjennomgå eller slå sammen en pull request |
+| **Skriv til et eksternt oppfølgingssystem** | `vendorSyncWrite` | Spør først | Skrive oppfølgingssaker til Linear, Jira eller GitHub |
+| **Bruk nettverket** | `networkEgress` | Tillat | Om sandkassen har et nettverk, og nettinnhenting |
+| **Les en hemmelighet** | `secretAccess` | Tillat | Lese en hemmelighet eller påloggingsdetaljer |
+| **Installer en pakke** | `packageInstall` | Tillat | Installere en pakke (npm, pip, pub, brew) |
+| **Kjør en prosess** | `processSpawn` | Tillat | Starte en prosess (shell og alt som starter en shell) |
+| **Endre strukturen på arbeidsområdet** | `workspaceMutation` | Tillat | Endre repositories og agenter |
+| **Styre et isolert miljø (stasjon)** | `enclosureControl` | Tillat | Starte en VM, sende den input |
+| **Kjør kommandoer på verten** | `hostExecution` | Spør først | Kjøre en kommando på serveren utenfor enhver sandkasse på en agents forespørsel: miljøoppgaver, prosesser, compose-stakker, og `eval` når kjernen kjører ubegrenset |
+| **Endre områder, samtaler og kjøringer** | `controlPlaneWrite` | Spør først | Opprette eller endre et område eller en samtale, dele et område, pause eller stoppe en annen kjøring, deaktivere en pipeline |
+| **Starte kjøringer i andre områder og pipelines** | `runStart` | Spør først | Vekke en agent i et annet område, starte eller prøve på nytt en pipeline, gjenoppta en kjøring |
+| **Slette områder, pipelines og kjøringer** | `controlPlaneDelete` | Spør alltid | Slette et område, en pipeline, en utløser, en tidsplan, en pipeline-kjøring |
+| **Endre pipelines, utløsere og tidsplaner** | `automationChange` | Spør alltid | Lagre eller aktivere en pipeline, lagre eller skru på en utløser, lagre en tidsplan |
 
-De åtte klassene som tillater som standard, ble valgt ut fra en antagelse om at
-sandkassegulvet gjelder under dem. Det gjør det der verten tilbyr en backend, og
-det gjør det ikke under `--sandbox off`, og heller ikke for eierens egne kjøringer på Windows eller på en Linux-boks som mangler `bwrap` og `socat`. Hvis du vil at `fileWriteOutsideWorktree` eller `packageInstall` skal styres av en regel der, er det en regel du må skrive selv.
+Der en kjøring ikke har noen sandkasse, må du skrive en regel for å styre **Skriv utenfor worktree** eller **Installer en pakke**. Klassene som tillater som standard, forutsetter sandkassen under dem.
 
-Settet er lukket med vilje. Et nytt muterende verktøy som ikke erklærer noen
-klasse, feiler ratchet-testen, så taksonomien kan bare vokse gjennom en
-uttrykkelig, begrunnet beslutning — «villvekst i taksonomien er døden for denne
-funksjonen». Fjorten klasser er nok til å uttrykke de policyene folk faktisk
-skriver (aldri push uten å spørre, aldri slett utenfor en worktree, alltid
-tillat lesing), og få nok til at innstillingsgrensesnittet fortsatt er
-forståelig.
+Settet er lukket med vilje: et nytt verktøy som ikke erklærer noen klasse, feiler en test, så listen vokser bare ved et bevisst valg og forblir kort nok til å leses på én skjerm.
+
+### Klasser om Control Center selv
+
+De fire siste klassene dekker en agent som betjener Control Center i stedet for koden din (se [Control Center-verktøy](/nb-NO/handbok/referanse/mcp-verktoy/#control-center-verktøy)). Et slikt verktøy opptrer som medlemmet kjøringen handler for, med dette medlemmets rettigheter lest i øyeblikket for kallet, og gjør det medlemmets eget klikk ville gjort. Klassene skiller seg fra de andre på tre måter:
+
+- **En person må stå bak kjøringen.** Et kall som erklærer en av dem, avvises før noe kort vises, når kjøringen handler for ingen: et pipeline-steg som ingen startet for hånd, eller en kjøring en annen agent vekket. En kjøring som din egen tidsplan startet, handler for deg: den spør deg, og et kort som ingen besvarer [utløper som nektet](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/).
+- **Bare den personen eller en arbeidsområdeadministrator besvarer kortet.** At et annet medlem godkjenner det, ville gi rettigheter som ikke er deres. Kortets tekst skrives av serveren ut fra det den slo opp (områdets navn, hvor mange samtaler en sletting fjerner), aldri av agenten.
+- **To av dem kan ikke tillates.** `controlPlaneDelete` og `automationChange` godtar **Spør først** eller **Nekt**, og aldri **Tillat**: ingen regel på noe omfang, ingen policymal, ingen stående godkjenning og ingen autonominivå hopper over kortet, og kortet tilbyr ingen «husk dette».
+
+`controlPlaneWrite` og `runStart` spør som standard og tar imot en **Tillat**-regel som alle andre klasser.
 
 ## Regler og hvordan omfang avgjøres
 
-En regel avbilder `(scope, ActionClass | command prefix) → allow | prompt | deny`.
-Omfangene ligger i lag fra mest til minst spesifikt:
+En regel avbilder `(scope, ActionClass | command prefix) → allow | prompt | deny`. Reglene settes under **Innstillinger → Arbeidsområde → Agenttillatelser**, der en hva-hvis-test viser hvilken regel som ville avgjort en handling (se [Konfigurer tillatelsesreglene](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/)). Omfang nestes fra mest til minst spesifikt:
 
 **område > agent > arbeidsområde > modusforhåndsvalg > innebygd standard**
 
@@ -99,171 +73,54 @@ To avgjørelser har harde garantier:
   kombinerer dem mest restriktivt; når flere klasser spør, lister én
   bekreftelse opp dem alle.
 
-Det finnes med vilje ingen lås per runde. Hvert verktøykall løser opp policyen
-på nytt fra bunnen av, så gjentatt spørring for den samme handlingen begrenses
-av operatørens egen stående godkjenning, ikke av noe som er knyttet til en
-runde.
+Forhåndsinnstillingen for en skrivebeskyttet modus nekter hver klasse unntatt **Bruk nettverket** og **Les en hemmelighet**, fordi undersøkelser er hele poenget med den.
 
 ## Regler på argumentnivå
 
-En regel kan begrense ARGUMENTENE til en handling, ikke bare verbet. «Kan
-pushe» og «kan pushe til `feature/*`» er forskjellige påstander, og bare den
-andre er en kontroll — en kapabilitetsport som bare autoriserer verbet, er
-formen bak de fleste publiserte agenthendelser.
-
-En begrensning kan navngi:
-
-- **stier** — glob-mønstre (`repos/**`, `!**/.env`)
-- **refs** — git-refs, med `!`-negasjon (`['**', '!main']` leses som «hvilken
-  som helst gren unntatt main»)
-- **verter** — nettverksmål, med jokertegn for underdomener (`*.internal`)
-- **kommandoer** — kommandoprefikser, matchet på en ordgrense
-- **verktøy** — det nøyaktige verktøyet et kall oppgir, slik at en godkjenning kan gjelde ett verktøy i stedet for alle verktøy med samme virkning
-- **tak** — `maxCount` / `maxMicros`, slik at «slett opptil 50 filer» lar seg
-  uttrykke
-
-Tre egenskaper følger av å holde grammatikken lukket og uten løkker, og alle
-tre er poenget: hver regel kan leses tilbake som en setning, hvert avslag kan
-navngi begrensningen som traff, og hele policyen kan listes opp — du kan se hva
-en agent får gjøre *før* den kjører.
-
-Tre regler som betyr noe:
+En regel kan begrense argumentene til en handling, ikke bare verbet. «Kan pushe» og «kan pushe til `feature/*`» er ulike påstander, og bare den andre er en kontroll. En begrensning kan navngi stier (`repos/**`, `!**/.env`), git-refs (`['**', '!main']` leses som «enhver gren unntatt main»), verter (`*.internal`), kommandoprefikser, det nøyaktige verktøyet, eller et tak («slett opptil 50 filer»).
 
 - En **begrenset regel er mer spesifikk** enn en ubegrenset i samme omfang, så
   «nekt push til `main`» slår «tillat push» uten at noen trenger å tenke på
   rekkefølgen.
-- En **restriktiv** regel (deny / prompt) gjelder når forespørselen berører
-  *noen* verdi den navngir; en **permissiv** regel (allow) gjelder bare når
-  forespørselen er *helt* innenfor den. Å lese begge på samme måte ville la en
-  agent hvitvaske en forbudt sti ved å pakke en uskyldig en ved siden av.
-- En regel som navngir et aspekt forespørselen ikke sier noe om, blir verken
-  brukt eller hoppet over: den **eskalerer til en godkjenning**. Å hoppe stille
-  over ville gjøre hver regel for beskyttede grener virkningsløs mot et verktøy
-  som ikke rapporterer refen sin; å nekte stille ville avslå hver push
-  uttrekkeren ikke kan beskrive. Uten en tilkoblet godkjenner gjør den
-  eksisterende fail-closed-regelen denne eskaleringen om til et avslag.
+- En **restriktiv** regel (deny / prompt) gjelder når forespørselen berører *noen* verdi den navngir; en **permissiv** regel (allow) gjelder bare når forespørselen er *helt* innenfor den, slik at en forbudt sti ikke kan snike seg med ved siden av en uskyldig.
+- En regel som navngir noe forespørselen ikke sier noe om (en grenregel mot et verktøy som ikke rapporterer sin gren), spør en person i stedet for å gjette. Uten en tilkoblet godkjenner er det et avslag.
 
-## Hva en kommandoregel fanger og ikke fanger
-
-En `commandPrefix`-regel matcher på en ordgrense: `git push` dekker
-`git push origin main` og ikke `git pushx`. Den **normaliserer ikke** shellen.
-`git  push` (to mellomrom), `cd sub && git push` og `GIT_DIR=… git push` er alle
-forskjellige strenger, og ingen av dem matcher en regel om `git push`.
-
-Det er en reell grense, og den sies som den er i stedet for å feies under
-teppet: kommandoregler er en bekvemmelighet for operatøren for å forme vanlig
-agentatferd, **ikke** en grense mot en fiendsk en. Grensene er effektklassene
-(som et verktøy erklærer og ikke kan skrive om), kommandonettet i modusen under
-policylageret, og OS-sandkassen under begge. En kommandoregel som løses opp til
-`allow`, løsner aldri noen av dem — modusnettet kjører etterpå, og `deny` er
-endelig.
+En kommandoregel matcher på et ordskille (`git push` dekker `git push origin main`, ikke `git pushx`) og normaliserer ikke skallet: `cd sub && git push` er en annen streng. Kommandoregler former vanlig agentatferd; de er **ikke** en grense mot at en agent skjuler hva den kjører. Effektklassene, modusens kommandopolicy og OS-sandkassen er det.
 
 ## Stående godkjenninger
 
-Hvert godkjenningskort som en agents handling reiser, tilbyr **Godkjenn i 8 timer** når handlingen har noe smalere enn klassen å navngi. Å velge det skriver en ekte policyregel, en stående godkjenning, til det samme lageret som reglene du setter, med opphav `remembered` og en utløpstid:
+Hvert godkjenningskort som en agents handling reiser, tilbyr **Godkjenn i 8 timer** når handlingen har noe smalere enn klassen å navngi. Å velge det skriver en ekte policyregel, en stående godkjenning, inn i det samme lageret som reglene du setter:
 
 - **Avgrenset.** Den skrives for området spørsmålet kom fra. Bare en administrators svar kan skrives for hele arbeidsområdet.
 - **Snever.** Den navngir en grenfamilie (å godkjenne en push til `feature/login` dekker `feature/**`, ikke `main`), en mappe, en vert, den nøyaktige kommandoen eller verktøyet. En commit er den eneste handlingen som godkjennes som en klasse, for det området: den har ingenting smalere å navngi.
 - **Selvopphevende.** Den utløper etter åtte timer, og den kan trekkes tilbake tidligere på siden for agenttillatelser.
 
-En stående godkjenning sparer bare for et spørsmål. Den besvarer et Spør først-vedtak satt på sitt eget omfang eller et bredere, og aldri et Nekt, uansett hvilket omfang Nekt kommer fra. Den lagres ved siden av regelen du satte for handlingen, så endring av den regelen lar godkjenningen stå, og å trekke tilbake godkjenningen lar regelen stå.
+En stående godkjenning sparer bare for et spørsmål. Den besvarer et Spør først-vedtak satt på sitt eget omfang eller et bredere, og aldri et Nekt, uansett hvilket omfang Nekt kommer fra. Å endre regelen for handlingen lar godkjenningen stå, og å trekke tilbake godkjenningen lar regelen stå.
 
 Noen porter spør av seg selv etter at policyen har tillatt et kall: et verktøys egen erklærte godkjenning, eller modusens kommandonett. De hopper bare over spørsmålet for en stående godkjenning som navngir nøyaktig det verktøyet eller den kommandoen. Å sette handlingen til Tillat stilner dem ikke.
 
-Tre kort beholder to knapper, fordi det ikke er noe å bære videre: å la sandkassen kjøre programmer fra en mappe (godkjenningen er allerede en lagret tillatelse du kan trekke tilbake), en destruktiv operasjon du bekrefter én gang, og en skill-installasjon (en endret skill skal spørre igjen).
-
-## Håndhevelsesnivåer
-
-Hver regel har ett:
-
-- **advisory** — tillat, men registrer at regelen traff. Dette er
-  innføringsveien: rull ut en streng regel i advisory-modus, les revisjonssporet
-  i en uke for å se nøyaktig hva den *ville* ha blokkert, og fremm den så. Uten
-  dette nivået blir strenge policyer aldri slått på.
-- **soft** — nekt, men kan overstyres av noen som har overstyringsrettigheten,
-  med en registrert begrunnelse. Overstyringen er i seg selv en revidert
-  hendelse.
-- **hard** (standard) — nekt. Ingenting overstyrer den.
-
 ## Det forvaltede nivået
 
-Den som drifter en installasjon, kan låse fast en policy som ingen
-arbeidsområdeadministrator kan løsne. Forvaltede regler ligger på serversiden og
-slås sammen **mest restriktivt** med hvert arbeidsområdes egen kjede — de er
-ikke et omfang på toppen av den, for en forvaltet `allow` øverst i kjeden ville
-la installasjonen overstyre et nekt fra et arbeidsområde, det motsatte av
-hensikten med en innstramming. En forvaltet regel kan derfor bare stramme til.
-
-Å sette `CC_SERVER_MANAGED_POLICY` til en JSON-fil overstyrer de lagrede reglene
-helt, og det er dette som lar en operatør låse fast en holdning som ingen
-admin-grensesnitt kan vippe — svaret på «kan jeg hindre utviklerne mine i å slå
-av sikkerhetskontrollene?».
+Serverens eier kan feste regler som ingen arbeidsområdeadministrator kan løsne, i en JSON-fil navngitt av miljøvariabelen `CC_SERVER_MANAGED_POLICY`. Forvaltede regler slås sammen **mest restriktivt** med hvert arbeidsområdes egne, så de kan bare noensinne strammes inn.
 
 ## Autonomivriden er en profil, ikke et parallelt system
 
-Autonomivriden per område er en navngitt profil over det samme policylageret,
-ikke en andre mekanisme. De tre innstillingene lagres og sendes som
-`proposeOnly`, `actWithApproval` og `actFreely` (formene med bindestrek er bare
-prosa i grensesnittet, og `autonomy.setForSpace` avviser alt annet). Å la den
-stå usatt oppfører seg som `actWithApproval`.
+Autonomihjulet per område og per agent settes sammen med reglene etter at de er løst. Det kan ikke gjøre et **Spør først** eller **Nekt** i en regel om til et stille ja.
 
-Hva hver av dem gjør med en avgjørelse etter oppslaget:
+- **Bare foreslå** avslår hver portstyrt handling rett ut, på hver adapter. Agenten kan fortsatt resonnere og svare; den kan bare ikke handle, og meldingen sier hvorfor.
+- **Handle med godkjenning** (og usatt) er den fail-closed-godkjenningsporten som er beskrevet ovenfor.
+- **Handle fritt** hopper over spørsmålene ingen regel stilte: et verktøys egen godkjenning, for eksempel et kall til et verktøy på en ekstern MCP-server i en kjøring av den innebygde agenten. Et **Spør først** fra en regel spør fortsatt, og et **Nekt** blokkerer fortsatt.
 
-- **`proposeOnly`** avslår hvert verktøy bak porten tvert. Agenten kan fortsatt
-  resonnere og svare; den kan bare ikke handle, og meldingen sier hvorfor.
-- **`actWithApproval`** (og usatt) er den fail-closed-godkjenningsporten som er
-  beskrevet ovenfor.
-- **`actFreely`** forhåndsgodkjenner alt som ikke løste seg opp til en hard
-  `deny`.
+Delegering mellom agenter er beskyttet på samme måte: en dybdegrense på 3, syklusdeteksjon, et **autonomitak** (en delegat handler aldri med mer autonomi enn den som delegerer) og en **budsjettramme** (delegering belaster den delegerendes gjenværende budsjett og kan ikke trylle fram mer).
 
-Den siste fortjener å sies rett ut i stedet for å mykes opp: under `actFreely`
-blir en `prompt`-avgjørelse **ikke** eskalert til en godkjenner — den tillates,
-og ingen blir spurt. Bare en uttrykkelig `deny`-regel overlever vriden. Så
-`actFreely` er en bevisst tildeling av autonomi, ikke en
-bekvemmelighetsinnstilling, og fail-closed-regelen beskytter nøyaktig det
-tilfellet der det betyr noe (`actWithApproval`, standarden).
+## Der tillatelsesreglene ikke når frem
 
-Delegering mellom agenter voktes ved kontrollpunktet `delegate_task` av alle
-fire vokterne: en dybdegrense (standard 3), syklusdeteksjon, et **autonomitak**
-(en delegat kan aldri handle med mer autonomi enn den som delegerte — privilegier
-kan ikke hvitvaskes ved å overlate arbeid til en friere agent) og en
-**budsjettramme** (delegering belaster det gjenstående budsjettet til
-oppdragsgiveren og kan ikke trylle fram mer). Hver av dem avvises høylytt, med
-vokterens begrunnelse returnert til agenten ordrett.
-
-## Ærlighetsmatrisen for adaptere
-
-Ikke alle kjøretider lar Control Center avskjære hver handling. Eksterne
-agent-CLI-er kjører noen verktøy nativt, i samme prosess, der ingen port kan
-sitte. I stedet for å late som noe annet, har hver adapter en
-**ærlighetsmatrise**: per adapter, om Control Center filtrerer verktøyflaten,
-avskjærer verktøykall, observerer fullføringskontrakten, kan se kjørerens
-native verktøy, og om verktøy i samme prosess er dekket av en sandkasseprofil.
-
-To oppføringer er verdt å lese før du stoler på en konfigurasjon. Den innebygde
-harnessen erklærer at filverktøyene dens i samme prosess **ikke** er sandkasset
-— verktøyflaten og denne policymotoren er den eneste filsystemgrensen den har.
-Claude Code erklærer at dens egne verktøykall **ikke** kan avskjæres, fordi den
-startes med `--dangerously-skip-permissions`; Control Center ser `mcp__*`-kallene dens og, gjennom en hook, `Bash`-kommandolinjene dens, mens dens egne verktøy for lesing, skriving og redigering kjører usett.
-
-Innstillingsskjermen viser denne matrisen, for den ene utilgivelige feilen for
-et tillatelsesregelsystem er å påstå dekning som ikke finnes.
-
-## Prøv policyen før den biter
-
-Tillatelsesreglene ligger under **Innstillinger → Arbeidsområde →
-Agenttillatelser** (`/workspaces/<id>/settings/workspace/permissions`).
-Skjermen har policymatrisen der regler skrives, policy-maler, en hva-om-prøve,
-revisjonssporet for autorisasjon og ærlighetsmatrisen for adaptere.
-
-Prøven tar en handlingsklasse (eller en kommando) og et omfang og viser hvilken
-regel som bestemte og hvorfor. Fordi oppslaget er rent og deterministisk — samme
-handling, samme omfang, samme avgjørelse — er svaret fra prøven det svaret
-agenten vil få.
+Ikke alle kjøretider lar Control Center se alle handlinger. Claude Code kjører sine egne leseverktøy i sin egen prosess, der ingen port kan stå: Control Center ser sine `Bash`-, filskrive- og nettkall via en hook, og verktøyene den tilbyr, men aldri lesingene. Den innebygde agentens filverktøy er ikke i sandkasse, så verktøyflaten og denne motoren er deres eneste filsystemgrense. Når en adapter ikke kan håndheve en skrivebeskyttet modus selv, sier et merke ved siden av modusvelgeren i området fra det.
 
 ## Relaterte konsepter
 
 - [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/): hva som faktisk begrenser en agentkjøring, og hvor langt OS-gulvet under denne motoren rekker
+- [Autorisering](/nb-NO/handbok/konsepter/autorisasjon/): hvem som kan gjøre hva, og revisjonssporet hver avgjørelse havner i
 - [Kodemodus](/nb-NO/handbok/konsepter/kodemodus/): skript der hvert verktøykall går gjennom denne motoren
 - [Flerbruker — identitet, medlemskap og tilstedeværelse](/nb-NO/handbok/konsepter/flerbruker/): områder, parter og hvor autonomivriden ligger
 - [Konfigurer tillatelsesregler](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/): å skrive og teste regler i praksis

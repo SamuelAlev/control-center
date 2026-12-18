@@ -70,11 +70,11 @@ Widget _wrap({
 );
 
 void main() {
-  testWidgets('empty state when no sync connections', (tester) async {
+  testWidgets('shows nothing with no sync connections', (tester) async {
     await tester.pumpWidget(_wrap(configs: const [], logs: const []));
     await tester.pump();
     await tester.pump();
-    expect(find.text('No sync connections yet'), findsOneWidget);
+    expect(find.text('Sync health'), findsNothing);
   });
 
   testWidgets('shows a vendor row with its latest outcome', (tester) async {

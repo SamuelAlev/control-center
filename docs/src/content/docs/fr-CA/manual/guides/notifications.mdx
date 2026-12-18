@@ -2,207 +2,128 @@
 title: Configurer les notifications
 description: Activez ou désactivez des catégories, définissez des heures de silence et un son, et sachez quelles notifications vous parviennent et où.
 slug: fr-CA/manuel/guides/notifications
-sourceHash: b1e5bb3b8a13bbbbd169916ab8e7cd7bdd403c1a
+sourceHash: 49082a4826edafe68a578d95263763aff91823d2
 ---
 
-Ce guide explique comment configurer les notifications et ce que chaque réglage
-contrôle vraiment.
+Les notifications arrivent par trois canaux :
 
-Les notifications arrivent sur deux surfaces. Le **centre de notifications** — la
-cloche de la barre de titre — lit un fil persistant par espace de travail sur le
-serveur. Les **toasts du système d’exploitation** forment une voie distincte,
-réservée au bureau, alimentée par les trames en direct que pousse le serveur.
-
-:::note[La version web n’affiche aucune notification du système d’exploitation]
-La chaîne de traitement des toasts n’est construite que par l’amorçage du
-bureau. Sur `app.usectrl.dev`, il n’y a ni toasts du système d’exploitation, ni
-sons de notification, ni bannières d’ambiance — la cloche et son historique
-fonctionnent quand même, parce qu’ils lisent le fil du serveur. Le client mobile
-n’a aucune surface de notification.
-:::
+- **Le centre de notifications**, la cloche, qui conserve l’historique de chaque espace de travail sur le serveur. Il est offert dans les applications de bureau et web.
+- **Notifications système** avec son, depuis l’application de bureau. L’application web à `app.usectrl.dev` n’en affiche aucune.
+- **Alertes sur téléphone**, depuis l’application Remote une fois que vous les avez activées (voir [Recevoir des alertes sur votre téléphone](#recevoir-des-alertes-sur-votre-téléphone)).
 
 ## Activer ou désactiver des catégories
 
 1. Allez dans **Paramètres → Vous → Notifications**
 2. Laissez **Activer les notifications** activé
-3. Activez ou désactivez les catégories voulues. Il y en a exactement dix-sept :
+3. Sous **Événements**, activez ou désactivez les catégories voulues :
 
-| Catégorie | Se déclenche quand |
-| ------------------------- | -------------------------------------------------------------------------- |
-| Agent terminé | Un agent a répondu dans une exécution que vous avez lancée, ou l’exécution a échoué |
-| Un agent vous attend | Un agent a besoin de votre approbation, vous a posé une question ou est bloqué sur des identifiants |
-| PR publiée | Un agent a publié une PR |
-| PR fusionnée | Une PR a été fusionnée |
-| Nouveaux messages | Quelqu’un vous a mentionné dans un espace |
-| Mentionné dans une pull request | Le sondage de notifications de GitHub a vu que vous étiez mentionné sur une PR |
-| Revue demandée | Votre revue a réellement été demandée sur une pull request qui n’est pas un brouillon |
-| Revue obsolète | De nouveaux commits sont arrivés sur une pull request que vous aviez déjà révisée |
-| Prêt à fusionner | Une pull request dont vous êtes l’auteur est devenue fusionnable, ou a cessé de l’être |
-| Décisions de revue | Un réviseur a approuvé, demandé des changements, ou a vu une approbation rejetée |
-| Vérifications | La CI a échoué sur une pull request dont vous êtes l’auteur, ou s’est rétablie |
-| Fils de revue | Quelqu’un a répondu dans un fil où vous êtes, ou l’a résolu |
-| Ticket assigné | Un ticket a été assigné |
-| Statut du ticket modifié | Un ticket a changé de statut |
-| Réunion imminente | Une réunion du calendrier entre dans votre fenêtre d’anticipation |
-| Calendrier déconnecté | Le jeton OAuth d’un calendrier connecté a expiré |
-| Mises à jour des enclos | Un enclos a été repris, récupéré ou a échoué |
+| Groupe | Catégorie | Se déclenche lorsque |
+| ------------- | ------------------------- | -------------------------------------------------------------------------- |
+| Agents | Agent terminé | Un agent a répondu dans une exécution que vous avez lancée, ou l’exécution a échoué |
+| Agents | Un agent a besoin de votre attention | Un agent a besoin de votre approbation, d’une réponse ou d’identifiants fonctionnels, ou une politique bloque une action |
+| Pull requests | PR publiée | Un agent a publié une PR |
+| Pull requests | PR fusionnée | Une PR a été fusionnée |
+| Pull requests | Mentionné dans une pull request | Vous avez été mentionné sur une PR |
+| Pull requests | Revue demandée | Votre revue a été demandée sur une pull request qui n’est pas un brouillon |
+| Pull requests | Revue obsolète | De nouveaux commits sont arrivés sur une pull request que vous aviez déjà révisée |
+| Pull requests | Prêt à fusionner | Une pull request dont vous êtes l’auteur est devenue fusionnable, ou a cessé de l’être |
+| Pull requests | Décisions de revue | Un réviseur a approuvé, demandé des changements, ou a vu une approbation rejetée |
+| Pull requests | Vérifications | La CI a échoué sur une pull request dont vous êtes l’auteur, ou s’est rétablie |
+| Pull requests | Fils de revue | Quelqu’un a répondu dans un fil où vous êtes, ou l’a résolu |
+| Pull requests | Rappels de pull request | Un rappel que vous avez défini sur une pull request est arrivé à échéance |
+| Messages | Nouveaux messages | Quelqu’un vous a mentionné dans un espace |
+| Tickets | Ticket assigné | Un ticket a été assigné |
+| Tickets | Statut du ticket modifié | Un ticket a changé de statut |
+| Calendrier | Réunion imminente | Une réunion du calendrier est dans votre délai d’alerte |
+| Calendrier | Calendrier déconnecté | Un compte de calendrier connecté doit être reconnecté |
+| Machines | Mises à jour des enclos | Un enclos a été repris, récupéré ou a échoué |
 
-Tout ce qui ne figure pas dans cette liste ne peut être ni notifié ni filtré —
-il n’existe pas de catégorie « tout le reste ».
+Un objectif terminé ou une planification terminée compte comme **Agent terminé**. Un objectif qui attend votre révision, une proposition d’amélioration, une exécution de pipeline retenue à son plafond de coûts et le récapitulatif quotidien de ce qui vous attend comptent comme **Un agent a besoin de votre attention**. Chacun parvient à la personne qui a lancé l’objectif, la planification ou l’exécution.
 
-Le travail de longue durée utilise les deux premières catégories. Un objectif terminé et une planification terminée comptent comme **Agent terminé** ; un objectif qui attend votre révision, une proposition d’amélioration, une exécution de pipeline retenue à son plafond de coûts et le récapitulatif quotidien de ce qui vous attend comptent comme **Un agent vous attend**. Chacun parvient à la personne concernée : celle qui a lancé l’objectif, la planification ou l’exécution.
+Pour couper les notifications de pull requests d’un dépôt, choisissez **Mettre ce dépôt en sourdine** sur une notification de la cloche. Annulez-le sous **Dépôts en sourdine** dans la page des paramètres.
 
-**Un agent vous attend** se déclenche au moment où une attente
-commence : une approbation en suspens (y compris les autorisations d’exécution du
-bac à sable et les approbations d’outils de Claude Code), une question
-`ask_user`, ou une exécution retenue parce que ses identifiants ne peuvent pas
-la servir. La notification ouvre l’espace où vous répondez, et reste muette tant
-que vous regardez déjà cet espace.
+Ces préférences vous suivent sur chaque appareil où vous vous connectez. Le volume reste propre à chaque appareil.
 
-Sur le bureau, ces notifications se comportent différemment des autres :
+## Répondre à un agent depuis la notification
+
+Sur le bureau, les notifications **Un agent a besoin de votre attention** se comportent différemment des autres :
 
 - **Elles sont urgentes au sens de macOS.** Sur macOS, elles peuvent passer
   outre un mode de concentration qui autorise les notifications urgentes de
   Control Center.
-- **Vous pouvez répondre à une approbation depuis la notification.**
-  **Approuver** et **Refuser** envoient votre réponse sans ouvrir l’application.
-  Le serveur la vérifie de la même façon que la carte dans l’application. Pour
-  approuver pendant un certain temps, ouvrez plutôt la carte.
-- **Une attente sans réponse vous relance.** Si personne ne répond, la
-  notification revient sous la forme **Toujours en attente : …** 3, 10, 25 et
-  45 minutes après le début de l’attente. Chaque rappel remplace la notification
-  précédente au lieu d’en ajouter une autre. Les rappels sont omis tant qu’une
-  fenêtre de Control Center a le focus, puisque la carte d’approbation et la
-  cloche sont déjà sous vos yeux.
-- **Elle disparaît à la fin de l’attente**, quelle que soit la réponse donnée,
-  si bien que vous n’appuyez jamais sur un bouton d’une demande déjà réglée.
-
-Ces préférences suivent votre utilisateur d’un appareil à l’autre, de sorte
-qu’un téléphone et un ordinateur portatif restent synchronisés. Le volume est
-l’exception délibérée et reste propre à chaque appareil.
+- **Vous pouvez répondre à une approbation depuis la notification.** **Approuver** et **Refuser** envoient votre réponse sans ouvrir l’application. Pour approuver pendant un certain temps, ouvrez plutôt la carte.
+- **Une attente sans réponse vous relance.** Si personne ne répond, la notification revient sous la forme **Toujours en attente : …** 3, 10, 25 et 45 minutes après le début de l’attente, en remplaçant la précédente. Les rappels sont omis tant qu’une fenêtre de Control Center a le focus.
+- **Elle disparaît à la fin de l’attente**, quelle que soit la réponse donnée.
 
 ## Définir les heures de silence
 
-1. Sur la même page, activez **Quiet hours**
-2. Saisissez une heure de début et une heure de fin au format `HH:MM` (la plage
-   par défaut est 22:00–08:00)
+1. Sous **Planification**, activez **Heures calmes**
+2. Saisissez une heure de début et une heure de fin au format sur 24 heures (la plage par défaut est 22:00–08:00)
 
-Pendant les heures de silence, les notifications non urgentes sont écartées —
-ni mises en file, ni rejouées plus tard.
+Pendant les heures de silence, les notifications non urgentes sont écartées, et non mises en file pour plus tard.
 
-Deux catégories sont **urgentes** et sont toujours livrées, en contournant les
-heures de silence _et_ le mode focus : **Réunion imminente** et **PR publiée**.
-Une alerte de réunion que vous ne voyez qu’après coup ne vaut rien, et c’est
-précisément la raison.
-
-## Choisir un son
-
-1. Faites défiler jusqu’à **Son de notification**
-2. Choisissez l’un des onze sons inclus, ou **Aucun**
-3. Appuyez sur le bouton **Tester** pour l’entendre et réglez le volume avec le
-   curseur
-
-L’application joue le son elle-même ; la notification du système d’exploitation
-est livrée silencieusement, de sorte que vous ne l’entendez jamais deux fois.
+Deux catégories sont **urgentes** et sont toujours livrées, en contournant les heures calmes _et_ le mode focus : **Réunion imminente** et **PR publiée**.
 
 ## Définir le délai d’anticipation des réunions
 
-1. Faites défiler jusqu’à **Délai d’alerte**
-2. Choisissez **5**, **10**, **15** ou **30** minutes
+Sous **Planification**, choisissez un **Délai d’alerte** de 5, 10, 15 ou 30 minutes (5 par défaut) : c’est l’avance avec laquelle **Réunion imminente** se déclenche avant un événement du calendrier.
 
-C’est le délai avant un événement du calendrier auquel la notification
-**Réunion imminente** se déclenche. La valeur par défaut est 5 minutes.
+## Choisir un son
+
+1. Sous **Son**, choisissez un **Son de notification**, ou **Aucun**
+2. Appuyez sur **Tester** pour l’entendre et réglez le **Volume**.
 
 ## Savoir quand une notification est supprimée
 
-Une notification est écartée, en silence, lorsque l’une des conditions suivantes
-est vraie :
+Une notification système est écartée lorsque l’une de ces conditions est vraie :
 
 - Les notifications sont désactivées globalement, ou leur catégorie l’est
-- Vous êtes déjà sur la route vers laquelle elle vous mènerait — et, pour un
-  message, déjà dans cet espace
+- Une fenêtre de Control Center a le focus et vous êtes déjà sur la page qu’elle ouvrirait (pour un message, dans cet espace)
 - Une session de concentration avec **Bloquer les notifications** activé est en
   cours et la catégorie n’est pas urgente
 - Les heures de silence sont actives et la catégorie n’est pas urgente
 
-Ces vérifications s’appliquent aux toasts du système d’exploitation. La cloche
-persistante enregistre quand même l’événement.
+La cloche enregistre tout de même l’événement.
 
-Certaines notifications sont **discrètes** : le serveur les marque pour qu’elles atteignent la cloche sans toast, sans son ni notification push sonore sur le téléphone. Une planification terminée et un objectif terminé sont discrets. Un objectif qui attend votre révision ne l’est pas.
+Certaines notifications sont **discrètes** : elles atteignent la cloche sans notification système, sans son ni alerte sonore sur le téléphone. Une planification terminée et un objectif terminé sont discrets. Un objectif qui attend votre révision ne l’est pas.
 
-Deux autres suppressions se trouvent plus en amont, dans ce que le serveur envoie
-du tout :
+Le serveur décide aussi qui est averti, le cas échéant :
 
 - Un message d’un autre **humain** où vous n’êtes pas mentionné ne devient jamais
   une notification
 - Dans un espace partagé, la réponse d’un agent notifie la personne qui a lancé
   cette exécution, pas tous les membres
-- Les espaces entre agents sont en sourdine dans la barre latérale, de sorte
-  qu’ils n’incrémentent jamais la pastille de non-lus des humains
-
-À l’intérieur d’un espace, il n’y a aucun coin tranquille : chaque conversation notifie de la même façon, fils compris. L’état de lecture est suivi par conversation, et un espace est non lu tant qu’une de ses conversations l’est.
+- Une exécution lancée par une planification ou une surveillance qui se termine sans problème n’envoie rien, à moins qu’elle ne mentionne quelqu’un
 
 ## Lire et vider le centre de notifications
 
-1. Cliquez sur la cloche de la barre de titre
+Cliquez sur la cloche dans la barre de titre. L’ouvrir ne marque **pas** tout comme lu : utilisez **Tout marquer comme lu**, ou le menu d’une seule entrée (**Marquer comme lu**, **Marquer comme non lu**, **Supprimer**, **Mettre ce dépôt en sourdine**). **Tout effacer** masque tout ce qui est actuellement listé. L’état de lecture vous suit d’un appareil à l’autre.
 
-Le volet volant montre l’activité récente et relie chaque entrée par un lien
-direct à ce dont elle parle. L’ouvrir ne marque **pas** tout comme lu — utilisez
-**Tout marquer comme lu** dans l’en-tête, ou marquez une seule ligne. L’état de
-lecture suit votre utilisateur d’un appareil à l’autre.
+Chaque espace de travail conserve ses 200 notifications les plus récentes ; les plus anciennes disparaissent, quel que soit leur état de lecture.
 
-:::note[Tout effacer est un filigrane, pas une suppression]
-**Tout effacer** pose un filigrane propre à chaque utilisateur qui masque tout ce
-qui est plus ancien ; les lignes restent. Par ailleurs, chaque espace de travail
-ne conserve que ses **200** lignes de fil les plus récentes, élaguées à mesure
-que de nouvelles arrivent, tandis que la cloche s’abonne aux **50** plus récentes
-et que le volet volant en liste jusqu’à **15**. L’historique au-delà est perdu,
-peu importe l’état de lecture.
-:::
+## Recevoir des alertes sur votre téléphone
+
+L’application Remote sur un [téléphone associé](/fr-CA/manuel/guides/associer-appareil/) diffuse les alertes même lorsqu’elle est fermée, une fois que vous activez ses **Notifications en arrière-plan**. Voir [Activer les notifications](/fr-CA/manuel/guides/utiliser-telephone/#activer-les-notifications).
 
 ## Dépannage
 
 ### Aucune notification du système d’exploitation sur macOS
 
-L’autorisation est demandée nativement au lancement de l’application. Si vous
-l’avez refusée, réactivez Control Center dans Réglages Système → Notifications ;
-il n’y a aucune invite dans l’application pour la redemander.
+Control Center demande l’autorisation au lancement de l’application. Si vous l’avez refusée, réactivez-la sous Réglages Système → Notifications.
 
 ### Je manque constamment les notifications d’approbation sur macOS
 
-Par défaut, macOS affiche les notifications de Control Center sous forme de
-bannières, et une bannière disparaît au bout de quelques secondes. Pour qu’elles
-restent à l’écran jusqu’à ce que vous agissiez, réglez le style d’alerte de
-Control Center sur **Persistant** dans Réglages Système → Notifications. Une
-approbation sans réponse revient aussi sous forme de rappel (voir
-[Activer ou désactiver des catégories](#activer-ou-désactiver-des-catégories)).
-
-### Rien n’arrive dans la version web
-
-C’est normal — la version web n’a aucune chaîne de traitement de notifications du
-système d’exploitation. Utilisez la cloche.
-
-### La pastille de la cloche indique zéro alors qu’il y a clairement de l’activité nouvelle
-
-Jusqu’à ce que le flux de marques de lecture se résolve après la connexion, les
-entrées s’affichent comme lues pour éviter une pastille qui clignote puis se
-vide. Tout se stabilise dès que la marque est chargée.
+macOS affiche les notifications de Control Center sous forme de bannières, qui disparaissent au bout de quelques secondes. Pour qu’elles restent à l’écran jusqu’à ce que vous agissiez, réglez le style d’alerte de Control Center sur **Persistant** dans Réglages Système → Notifications.
 
 ### L’exécution d’un agent s’est terminée sans que rien ne m’avertisse
 
-Vérifiez que vous n’étiez pas déjà dans l’espace où elle a eu lieu — une route
-active supprime son propre toast du système d’exploitation. Dans un espace
-partagé, une exécution lancée par quelqu’un d’autre notifie cette personne, pas
-vous. Un tour terminé sans réponse ni erreur n’envoie rien.
-
-Une exécution lancée par une planification ou une surveillance qui se termine sans problème n’envoie rien, sauf si elle mentionne quelqu’un. Un objectif terminé ou une planification terminée va à la cloche sans toast.
+Vérifiez que vous n’étiez pas déjà en train de regarder l’espace où elle s’est produite. Dans un espace partagé, une exécution lancée par quelqu’un d’autre notifie cette personne, pas vous. Un tour terminé sans réponse ni erreur n’envoie rien.
 
 ## Guides connexes
 
 - [Utiliser le mode focus et les ambiances sonores](/fr-CA/manuel/guides/mode-focus/)
 - [Trier votre boîte de réception](/fr-CA/manuel/guides/trier-boite-de-reception/)
 - [Organiser votre fil de nouvelles](/fr-CA/manuel/guides/fil-de-nouvelles/)
-
-## Concepts connexes
-
-- [Événements de domaine](/fr-CA/manuel/concepts/evenements-de-domaine/)
+- [Garder l’application dans la barre de menus](/fr-CA/manuel/guides/application-de-bureau/)
+- [Utiliser Control Center sur votre téléphone](/fr-CA/manuel/guides/utiliser-telephone/)
+- [Personnaliser l’application](/fr-CA/manuel/guides/personnaliser/)

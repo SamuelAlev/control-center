@@ -2,23 +2,10 @@
 title: Starta granskningsagenter
 description: Skicka ut specialiserade granskningsagenter mot en PR från PR-vyn, ett MCP-verktyg eller ett pipelinesteg.
 slug: sv-SE/handbok/how-to-guider/starta-granskningsagenter
-sourceHash: def87f6cdf6e7c0060f5a8435dc46e8ace44eca0
+sourceHash: 6c91cc02cbb13f138088dd223e597e70355c2db5
 ---
 
-Den här guiden visar hur du dispatchar granskningsagenter för att granska pull
-requests.
-
-## Från PR-vyn
-
-1. Öppna PR:en och gå till fliken **Översikt**
-2. Öppna överflödesmenyn ⋯ och välj **Fråga AI**
-
-Detta startar den medföljande `pr_review`-pipelinen, som öppnar PR:ens
-granskningsyta och dispatchar granskarna för arbetsytans granskningsnivå – tre
-som standard (de medföljande agenterna **qa**, **architect** och **engineer**) –
-och låter sedan huvudagenten sammanställa. Du väljer inte rollerna på den här
-vägen. Vill du styra vilka roller som körs och vilka filer var och en tittar på
-använder du MCP-verktyget eller ett pipelinesteg nedan.
+**Fråga AI** i en PR:s meny kör de granskare som granskningsnivån väljer; se [Använd AI-driven granskning](/sv-SE/handbok/how-to-guider/ai-granskning/). Om du vill välja rollerna och filerna som var och en läser använder du MCP-verktyget eller ett pipelinesteg nedan.
 
 ## Via MCP-verktyget `dispatch_reviewers`
 
@@ -35,22 +22,13 @@ dispatch_reviewers(
 )
 ```
 
-`space_id`, `workspace_id` och `reviewers` är alla obligatoriska. Varje
-granskningsspec tar en `role` plus en valfri fil-glob-`scope` och en
-`prompt_override` som ersätter standardinstruktionen. En valfri `concurrency`
-(1–8) begränsar parallella dispatcher; utelämnas den gäller arbetsytans
-inställning `review_concurrency` (standard 3, ställs in under
-**Inställningar → Arbetsyta → Allmänt**).
+`space_id`, `workspace_id` och `reviewers` är alla obligatoriska. Varje granskningsspec tar en `role` plus en valfri fil-glob-`scope` och en `prompt_override` som ersätter standardinstruktionen. En valfri `concurrency` (1–8) begränsar parallella dispatcher; utelämnas den gäller arbetsytans inställning **Granskningsutspridning** (standard 3, ställs in under **Inställningar → Arbetsyta → Allmänt**).
 
-Verktyget svarar omedelbart med listorna `dispatched` och `unmatched`. Varje
-dispatchad granskare läggs till i ytan som deltagare, aviseras med ett
-systemmeddelande och dispatchas med sin instruktion. Fynden hamnar som
-`review_node`-meddelanden i ytan.
+Varje roll går till den arbetsytsagent vars färdigheter, titel eller namn bäst matchar den, där färdigheter väger tyngst. En roll som ingen agent matchar returneras i verktygets `unmatched`-lista i stället för att skickas ut.
 
 ## Från ett pipelinesteg
 
-Öppna **Inställningar → Arbetsyta → Pipelinemallar**, öppna en mall och gör
-sedan så här:
+Öppna **Inställningar → Arbetsyta → Pipelines**, öppna en pipeline och gör sedan så här:
 
 1. Lägg till en **Reviewer (prompt)**-nod från paletten
 2. Välj agenten som ska dispatchas och skriv granskningsprompten, med `{{key}}`
@@ -59,83 +37,26 @@ sedan så här:
 3. Ange utdatanyckeln (standard `reviewer_findings`) så att nedströmssteg kan
    läsa fynden
 
-Steget dispatchar agenten och pausar till dess att körningen är klar. Motorn
-skördar sedan körningens `submit_output`-nyttolast in i pipelinens tillstånd
-under nodens utdatanyckel. (Palettbeskrivningen säger fortfarande att steget
-väntar på ett `complete_task`-anrop – det verktyget finns inte; ignorera
-texten.)
-
-Grena ut genom att koppla flera granskningsnoder till samma uppströmssteg och
-sammanställ sedan deras utdata med en **Consolidate (join)**-nod.
-
-Redigeraren kopplar om den dolda terminalen till varje nåbar sänka, så en nod du
-lägger till efter den medföljande Step-noden körs ändå. Utgrenade noder som är
-kopplade till samma uppströmssteg körs parallellt.
+Grena ut genom att koppla flera granskningsnoder till samma uppströmssteg; de körs parallellt. Sammanställ deras utdata med en **Consolidate (join)**-nod.
 
 ## Automatisk dispatch vid en ny PR
 
 För att en granskningspipeline ska starta av sig själv:
 
-1. Öppna mallen under **Inställningar → Arbetsyta → Pipelinemallar**
-2. Dra **PR publicerad** eller **Extern PR öppnad** från avsnittet Triggrar i
-   nodbiblioteket till duken (eller välj den från spökplattan **Lägg till en
-   trigger**)
-3. Markera den nya noden och slå på **Aktiverad** i dess inspektör och aktivera
-   sedan mallen
+1. Öppna pipelinen under **Inställningar → Arbetsyta → Pipelines**
+2. Dra **Extern PR öppnad** eller **PR publicerad** från avsnittet Triggrar i nodbiblioteket till duken (eller välj den från spökplattan **Lägg till en trigger**)
+3. Markera den nya noden och slå på **Aktiverad** i dess inspektör och aktivera sedan pipelinen
 
-Två händelser spelar roll här och de är inte utbytbara:
+De två triggerna är inte utbytbara:
 
-| Händelse               | Utlöses när                                                                                                    | Nyttolastnycklar                                                   |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `PullRequestPublished` | En PR öppnas **via Control Center** – komponeringsytan, eller en agent som anropar `pr_lifecycle.publish`       | `pr_id`, `workspace_id`, `repo_owner`, `repo_name`                 |
-| `ExternalPrDetected`   | PR-avsökningstjänsten hittar en PR som öppnats direkt på GitHub                                                 | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
+| Trigger                | Utlöses när                                                                                | Nycklar i payload                                                              |
+| ---------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **Extern PR öppnad** | PR-avsökningen ser en ny öppen pull request på ett länkat repo | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
+| **PR publicerad** | En PR öppnas **via Control Center**: komponeringsytan, eller en agent som öppnar en | `pr_id`, `workspace_id`, `repo_owner`, `repo_name` |
 
-En PR som öppnas på github.com utlöser aldrig `PullRequestPublished`, så en mall
-som bara är kopplad till den händelsen ser den inte. Notera också att
-`PullRequestPublished` inte innehåller någon `pr_number` – ett steg vars skript
-eller prompt refererar till `{{pr_number}}` måste matas av `ExternalPrDetected`,
-eller av en manuell körning som anger den.
+**PR publicerad** innehåller inte `repo_full_name` eller `pr_number`, så pipelinen `pr_review` som följer med, och alla steg vars prompt använder `{{pr_number}}`, behöver **Extern PR öppnad** eller en manuell körning som anger dem.
 
-Kontrollpunkt: öppna **Pipelines** efter att du aktiverat och bekräfta att en
-körning dyker upp för nästa matchande PR. En mall som lämnas inaktiverad låter
-sin trigger utlösas utan resultat – motorn avvisar en inaktiverad mall och
-återvänder utan att starta någon körning.
-
-## Hur en roll matchas mot en agent
-
-`dispatch_reviewers` poängsätter varje agent i arbetsytan mot varje efterfrågad
-rolletikett, utan hänsyn till skiftläge:
-
-| Matchning                                  | Poäng |
-| ------------------------------------------ | ----- |
-| En skill som innehåller rolletiketten      | +3    |
-| En titel som innehåller rolletiketten      | +2    |
-| Ett agentnamn som innehåller rolletiketten | +1    |
-
-Poängen ackumuleras och högsta summan vinner (vid lika, den första kandidaten
-som hittas). Om ingen kandidat får poäng över noll kommer specen tillbaka i
-verktygets `unmatched`-lista i stället för att dispatchas – en roll som ingen
-matchar rapporteras alltså, hoppas aldrig över tyst.
-
-## Granskningsytan
-
-En PR har exakt **en** granskningsyta, inte en per granskare. Den skapas
-idempotent av `pr.ensureSpace`, länkas till PR:en via en
-`ReviewSpaceAssociation` och provisioneras mot PR:ens head-ref. Varje
-dispatchad granskare går med i ytan och postar sina `review_node`-fynd där,
-vilket är det som gör fynden jämförbara och låter huvudagenten nå konsensus
-mellan dem.
-
-## Övervaka dispatchen
-
-Varje dispatchad granskare får sin egen `AgentRunLog`. Följ förloppet i:
-
-- **granskningsytan**, där fynden strömmar in i realtid
-- PR:ens flik **Granskning**, som visar granskningsstatusraden och utfallet
-- **Observability → Live** (`/workspaces/:id/observability`), agentlistan med
-  status per körning, förfluten tid i realtid, en transkriptlåda och en
-  avslutningskontroll. Det finns ingen tangentbordsgenväg för den – nå den från
-  sidofoten.
+Kontrollpunkt: efter att du aktiverat den öppnar du **Pipelines** och kontrollerar att en körning visas för nästa matchande PR.
 
 ## Relaterade guider
 

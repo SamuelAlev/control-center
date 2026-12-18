@@ -2,13 +2,10 @@
 title: Sediakan integrasi Linear
 description: Log masuk ke Linear, sambungkan automasi Linear ruang kerja, dan pilih Linear sebagai pembekal tiket untuk tiket baharu.
 slug: ms-MY/manual-pengguna/panduan-cara/integrasi-linear
-sourceHash: 659da2b1cb60ad87223fb94f802f79ef5c61598b
+sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
 ---
 
-Linear mempunyai dua identiti dalam Control Center, dan kedua-duanya ialah log masuk pelayar: milik anda, untuk
-perkara yang anda lakukan, dan app Control Center ruang kerja, untuk perkara yang dilakukan ejen dan pipeline.
-Tiket, projek, pautan, kolaborator, delegasi dan tugasan semuanya berfungsi pada pangkalan data Control Center
-sendiri tanpa perkhidmatan luaran — lihat [Cipta dan urus tiket](/ms-MY/manual-pengguna/panduan-cara/urus-tiket/).
+Linear mempunyai dua identiti dalam Control Center, dan kedua-duanya ialah log masuk pelayar: milik anda, untuk perkara yang anda lakukan, dan app Control Center ruang kerja, untuk perkara yang dilakukan ejen dan pipeline. Anda tidak memerlukan mana-mana daripadanya untuk tiket yang disimpan dalam Control Center itu sendiri; lihat [Cipta dan urus tiket](/ms-MY/manual-pengguna/panduan-cara/urus-tiket/).
 
 ## Prasyarat
 
@@ -22,8 +19,7 @@ sendiri tanpa perkhidmatan luaran — lihat [Cipta dan urus tiket](/ms-MY/manual
 1. Pergi ke **Tetapan → Ruang kerja → Integrasi** dan cari kad **Tiket**
 2. Tetapkan **Penyedia tiket** kepada **Linear**
 
-Tiket yang anda cipta mulai sekarang akan ditanda `provider: linear`. **Setempat** menyimpan tiket dalam pangkalan
-data pelayan ini dan menyembunyikan baris Linear: tiada apa untuk disahkan.
+Tiket yang anda cipta mulai sekarang ialah tiket Linear. **Setempat** menyimpan tiket dalam pangkalan data pelayan ini dan menyembunyikan baris Linear. Jira dan ClickUp disenaraikan tetapi belum tersedia lagi.
 
 ## Log masuk ke Linear
 
@@ -50,12 +46,11 @@ ejen menulis dengannya, jadi isu dan komen automatik muncul sebagai Control Cent
 Baris itu kemudian memaparkan "Disambungkan ke _ruang kerja Linear anda_". Hanya pentadbir ruang kerja boleh
 menyambung atau menyahsambungkannya.
 
-Tiada kelayakan Linear diletakkan dalam kotak pasir ejen: ejen menulis tiket melalui alat Control Center sendiri,
-yang bertanya kepada peraturan **Tulis ke penjejak luaran** dahulu.
+Ejen menulis tiket melalui alat Control Center sendiri, yang bertanya kepada peraturan **Tulis ke penjejak luaran** dahulu.
 
 ## Daftarkan app Linear anda sendiri
 
-Gunakan app sendiri apabila anda memilih **Gunakan aplikasi saya sendiri**. App pelayan hanya terpakai dalam kes itu: dengan Connect Control Center atau Connect tersuai, Connect mengendalikan Linear, dan app serta kunci API perkhidmatan pelayan kekal disimpan tetapi tidak digunakan. Ruang kerja yang menggunakan app sendiri ([di bawah](#berikan-satu-ruang-kerja-app-linear-sendiri)) menggunakan app sendirinya, tanpa mengira mod pelayan.
+Gunakan aplikasi anda sendiri apabila anda memilih **Gunakan aplikasi saya sendiri**; di bawah Connect, aplikasi pelayan dan kunci API perkhidmatan kekal disimpan tetapi tidak digunakan.
 
 1. Cipta aplikasi OAuth di [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
 2. Tambah kedua-dua URL callback yang **Tetapan → Pelayan → Daftar masuk tunggal → Apl penyedia → Linear**
@@ -63,8 +58,7 @@ Gunakan app sendiri apabila anda memilih **Gunakan aplikasi saya sendiri**. App 
    `<server origin>/oauth/linear_app/callback`
 3. Tampal **Client id** ke dalam blok Linear
 
-Tiada client secret: pelayan log masuk dengan PKCE. Token muat semula Linear tamat tempoh selepas 30 hari tidak
-digunakan, jadi pelayan memperbaharui setiap log masuk Linear yang lebih daripada 20 hari sekali sehari.
+Tiada rahsia pelanggan: pelayan log masuk dengan PKCE.
 
 Blok yang sama menerima **Kunci API perkhidmatan** secara pilihan. Ia ialah kelayakan Linear pelayan itu sendiri
 untuk automasi dalam ruang kerja yang belum menyambungkan automasi Linear. Simpan dalam **Tetapan** atau dalam
@@ -82,7 +76,7 @@ Ruang kerja boleh log masuk ke Linear melalui app sendiri dan bukannya app pelay
 
 App ruang kerja ini menjawab setiap log masuk Linear dan permintaan automasi dalam ruang kerja ini, tanpa mengira cara pelayan mendaftar masuk orang. Ia tidak sekali-kali jatuh kembali kepada app pelayan atau Connect: sehingga ID klien ditetapkan, Linear dimatikan dalam ruang kerja ini dan kad itu menyatakan apa yang tiada. Kunci API perkhidmatannya hanya digunakan di sini; tanpanya, penyegerakan memerlukan **Sambung Linear untuk automasi**.
 
-**Gunakan aplikasi saya sendiri** meliputi setiap pembekal sekaligus: GitHub, Google Calendar dan carian GIF juga hanya berjalan pada app ruang kerja itu, masing-masing disediakan di sebelah pembekalnya pada halaman yang sama. Menukar apl log masuk ruang kerja, atau menukar ID klien ruang kerja, log keluar semua orang dalam ruang kerja ini daripada Linear dan memutuskan automasinya. Mereka log masuk semula melalui app baharu. Medan yang disimpan kekal apabila ruang kerja kembali kepada pilihan lain, tetapi hanya digunakan di bawah **Gunakan aplikasi saya sendiri**. Rahsia hanya boleh ditulis: kad itu hanya menunjukkan sama ada rahsia disimpan. Ruang kerja lain pada pelayan tidak terjejas.
+Menukar aplikasi log masuk ruang kerja, atau menukar id pelanggan ruang kerja, mengeluarkan semua orang dalam ruang kerja ini daripada Linear dan memutuskan automasinya. Mereka log masuk semula melalui aplikasi baharu.
 
 ## Penyelesaian masalah
 
@@ -104,7 +98,6 @@ App Control Center untuk ruang kerja Linear itu telah disambungkan kepada pelaya
 
 - [Cipta dan urus tiket](/ms-MY/manual-pengguna/panduan-cara/urus-tiket/)
 - [Sediakan integrasi GitHub](/ms-MY/manual-pengguna/panduan-cara/integrasi-github/)
-- [Urus kunci API](/ms-MY/manual-pengguna/panduan-cara/kunci-api/)
 
 ## Konsep berkaitan
 

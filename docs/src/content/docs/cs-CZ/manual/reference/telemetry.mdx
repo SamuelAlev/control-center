@@ -2,7 +2,7 @@
 title: Analytika používání
 description: Co Control Center zaznamenává, když je analytika používání zapnutá, kdo o tom rozhoduje a co se nikdy neodesílá.
 slug: cs-CZ/prirucka/referencni-prirucka/analytika-pouzivani
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center umí odesílat **pseudonymní události o používání** do instance [Umami](https://umami.is). Analytika používání je **vypnutá, dokud ji provozovatel serveru nezapne**. Nastavení patří serveru a platí pro každého klienta, který je k němu připojený: desktopovou aplikaci, webovou aplikaci, telefon i samotný server.
@@ -19,7 +19,7 @@ Analytika používání je oddělená od **Sdílet hlášení pádů**, což je 
 | `DO_NOT_TRACK=1` | Prostředí `cc_server` | Zastaví vlastní hlášení serveru bez ohledu na přepínač. Klienti se přepínačem řídí dál |
 | Demo server | Automaticky | Veřejný demo server sám nic neodesílá. Návštěvníci přepínač změnit nemůžou |
 
-Klienti čtou nastavení ze serveru (`telemetry.config`, potom průběžně přes `telemetry.watch`). Než odpověď dorazí, čekají události v malé vyrovnávací paměti v RAM. Pokud je odpověď záporná, vyrovnávací paměť se zahodí. Vypnutí přepínače okamžitě na všech klientech zahodí vše, co ještě čeká ve frontě, a odesílání zastaví.
+Dokud klient nezjistí nastavení ze serveru, jeho události čekají v malé vyrovnávací paměti v paměti RAM, která se zahodí, když je odpověď ne. Vypnutí přepínače okamžitě na každém klientovi zahodí všechno, co je ve frontě, a odesílání zastaví.
 
 ## Co se nikdy neodesílá
 
@@ -91,7 +91,7 @@ Zaznamenává je desktopová aplikace, webová aplikace a telefon u věcí, kter
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | Režim soustředění skončil, předčasně nebo po vypršení času |
 | `dictation_started` |  | Spustilo se diktování v editoru zpráv |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | Diktování skončilo. Zaznamená se jen délka přepisu |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | Aplikace požádala server o spuštění pipeline |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | Aplikace požádala server o spuštění pipeline |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | Neúspěšný běh se zkusil znovu |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | Běh se zrušil z aplikace |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | Běžící krok se násilně ukončil |
@@ -128,7 +128,7 @@ Zaznamenává je `cc_server` u skutečností, které žádný jednotlivý klient
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | Skončil běh agenta |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | Agent se zastavil a čeká na člověka |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | Politika akcí odmítla akci agenta |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Skončil běh pipeline. `trigger` je `manual`, typ události, která ho spustila, nebo u pojmenovaného spouštěče jen jeho druh (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Běh pipeline skončil. `trigger` je `manual`, typ události, která ho spustila, nebo jen druh pojmenovaného spouštěče (`webhook`) |
 | `pull_request_published` | `workspace_id`, `pr_id` | Z prostoru se publikoval pull request |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | Sloučil se pull request, který otevřel agent |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | Uložil se záznam schůzky |
@@ -153,11 +153,13 @@ Události se odesílají po jedné na `<host>/api/send` z fronty v paměti s kap
 
 ## Nasměrování sestavení na jinou instanci
 
-Cíl se pevně určuje při sestavení:
+Cíl se pevně určuje při sestavení, s těmito definicemi sestavení:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-Adaptér poskytovatele je v `packages/cc_analytics`. Podpora jiné analytické služby znamená přidat tam adaptér. Plán sledování i pravidla ochrany soukromí zůstávají stejné.
+## Viz také
+
+- [CLI cc_server](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/#další-proměnné-prostředí): `DO_NOT_TRACK` a `CC_ANALYTICS_DEBUG`

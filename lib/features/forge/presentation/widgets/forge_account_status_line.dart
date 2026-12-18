@@ -13,8 +13,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// where they are managed.
 ///
 /// Lists every forge the reader holds a credential for, working or not, so a
-/// lapsed sign-in shows here too; with none, says so. Shown while
-/// [watchForgeAccountStatusApplies] holds.
+/// lapsed sign-in shows beside the ones that work; with none, says so.
+/// Shown while [watchForgeAccountStatusApplies] holds: only while one of
+/// them needs the reader.
 class ForgeAccountStatusLine extends ConsumerWidget {
   /// Creates a [ForgeAccountStatusLine].
   const ForgeAccountStatusLine({super.key});
@@ -27,13 +28,7 @@ class ForgeAccountStatusLine extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final l10n = AppLocalizations.of(context);
-    final byForge = {for (final c in connections) c.forge: c};
-    final held = [
-      for (final forge in ForgeHost.supported)
-        if (byForge[forge] case final c?
-            when c.status != ForgeConnectionStatus.notConnected)
-          c,
-    ];
+    final held = _heldForges(connections);
     return YourAccountLine(
       workspaceId: workspaceId,
       status: held.isEmpty
@@ -47,16 +42,35 @@ class ForgeAccountStatusLine extends ConsumerWidget {
                   account: c.username,
                 ),
             ].join(' · '),
-      attention: held.isEmpty || held.any((c) => !c.isUsable),
     );
   }
 }
 
+/// Every forge the reader holds a credential for, working or not.
+List<ForgeConnection> _heldForges(List<ForgeConnection> connections) {
+  final byForge = {for (final c in connections) c.forge: c};
+  return [
+    for (final forge in ForgeHost.supported)
+      if (byForge[forge] case final c?
+          when c.status != ForgeConnectionStatus.notConnected)
+        c,
+  ];
+}
+
 /// Whether [ForgeAccountStatusLine] has anything to say: inside a workspace,
 /// once the reader's forge accounts have arrived (before the first answer
-/// "not connected" would be a guess), and never on a demo server, which
-/// holds no forge credential to report.
-bool watchForgeAccountStatusApplies(WidgetRef ref) =>
-    !ref.watch(isDemoServerProvider) &&
-    ref.watch(activeWorkspaceIdProvider) != null &&
-    ref.watch(forgeConnectionsProvider).value != null;
+/// "not connected" would be a guess), while the reader has something to fix
+/// (no forge account, or one that stopped working), and never on a demo
+/// server, which holds no forge credential to report.
+bool watchForgeAccountStatusApplies(WidgetRef ref) {
+  if (ref.watch(isDemoServerProvider) ||
+      ref.watch(activeWorkspaceIdProvider) == null) {
+    return false;
+  }
+  final connections = ref.watch(forgeConnectionsProvider).value;
+  if (connections == null) {
+    return false;
+  }
+  final held = _heldForges(connections);
+  return held.isEmpty || held.any((c) => !c.isUsable);
+}

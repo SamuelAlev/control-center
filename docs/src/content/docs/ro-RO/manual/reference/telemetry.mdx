@@ -2,7 +2,7 @@
 title: Statistici de utilizare
 description: Ce înregistrează Control Center când statisticile de utilizare sunt pornite, cine decide și ce nu se trimite niciodată.
 slug: ro-RO/manual/referinta/statistici-de-utilizare
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center poate trimite **evenimente de utilizare pseudonimizate** către o instanță [Umami](https://umami.is). Statisticile de utilizare sunt **oprite până când operatorul serverului le pornește**. Setarea aparține serverului și se aplică fiecărui client conectat la el: aplicația desktop, aplicația web, telefonul și serverul însuși.
@@ -19,7 +19,7 @@ Statisticile de utilizare sunt separate de **Partajează rapoartele de crash**, 
 | `DO_NOT_TRACK=1` | Mediul `cc_server` | Oprește raportarea proprie a serverului, indiferent de comutator. Clienții urmează în continuare comutatorul |
 | Serverul demo | Automat | Serverul demo public nu trimite nimic în nume propriu. Vizitatorii nu pot schimba comutatorul |
 
-Clienții citesc setarea de la server (`telemetry.config`, apoi în timp real prin `telemetry.watch`). Până sosește răspunsul, evenimentele așteaptă într-un mic buffer în memorie. Dacă răspunsul este nu, buffer-ul este eliminat. Oprirea comutatorului elimină tot ce mai este în coadă și oprește imediat trimiterea, pe fiecare client.
+Până când un client citește setarea de la server, evenimentele sale așteaptă într-un mic buffer în memorie, care este eliminat dacă răspunsul este nu. Oprirea comutatorului elimină tot ce mai este în coadă și oprește imediat trimiterea, pe fiecare client.
 
 ## Ce nu se trimite niciodată
 
@@ -91,7 +91,7 @@ Fiecare navigare înregistrează o vizualizare de pagină al cărei URL este **�
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | Modul focus s-a încheiat, mai devreme sau când i-a expirat timpul |
 | `dictation_started` | | A pornit dictarea în compozitor |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | Dictarea s-a încheiat. Se înregistrează doar lungimea transcrierii |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | Aplicația a cerut serverului să ruleze un pipeline |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | Aplicația a cerut serverului să ruleze un pipeline |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | O rulare eșuată a fost reîncercată |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | O rulare a fost anulată din aplicație |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | Un pas aflat în execuție a fost oprit forțat |
@@ -128,7 +128,7 @@ Fiecare navigare înregistrează o vizualizare de pagină al cărei URL este **�
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | Rularea unui agent s-a încheiat |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | Un agent s-a oprit ca să aștepte o persoană |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | Politica de acțiuni a refuzat o acțiune a unui agent |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | O rulare de pipeline s-a încheiat. `trigger` este `manual`, tipul evenimentului care a pornit-o sau doar tipul unui declanșator cu nume (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | O rulare de pipeline s-a încheiat. `trigger` este `manual`, tipul evenimentului care a pornit-o sau doar tipul unui declanșator cu nume (`webhook`) |
 | `pull_request_published` | `workspace_id`, `pr_id` | Un pull request a fost publicat dintr-un spațiu |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | A fost îmbinat un pull request deschis de un agent |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | A fost salvată înregistrarea unei întâlniri |
@@ -153,11 +153,13 @@ Evenimentele sunt trimise unul câte unul către `<host>/api/send` dintr-o coad�
 
 ## Direcționarea unui build către altă instanță
 
-Destinația este fixată la momentul build-ului:
+Destinația este fixată la momentul build-ului, cu aceste definiții de build:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-Adaptorul furnizorului se află în `packages/cc_analytics`. Suportul pentru un alt serviciu de statistici înseamnă adăugarea unui adaptor acolo. Planul de urmărire și regulile de confidențialitate rămân aceleași.
+## Vezi și
+
+- [CLI-ul cc_server](/ro-RO/manual/referinta/cc-server-cli/#alte-variabile-de-mediu): `DO_NOT_TRACK` și `CC_ANALYTICS_DEBUG`

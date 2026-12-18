@@ -113,12 +113,12 @@ class DemoRuntimeContext {
   final Future<void> Function(String workspaceId)? onVisitorReap;
 
   /// The product's OWN workspace seeder (CEO + specialists + the built-in
-  /// pipeline templates), run before the demo's flavour data.
+  /// pipelines), run before the demo's flavour data.
   ///
   /// Late-bound by the runtime: it is constructed long after the demo wiring
   /// is assembled, and the pool only calls this once `start()` runs — well
   /// after the ready banner. Without it a demo workspace has no built-in
-  /// templates at all, so the "keep only two" prune had nothing to prune and
+  /// pipelines at all, so the "keep only two" prune had nothing to prune and
   /// the Pipelines screen came up empty.
   final Future<void> Function(String workspaceId)? baseSeed;
 

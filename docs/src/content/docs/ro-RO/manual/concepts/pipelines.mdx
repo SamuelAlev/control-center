@@ -1,8 +1,8 @@
 ---
 title: Pipeline-uri și automatizare
-description: De ce pipeline-urile separă programarea de muncă, ce anume pornește una și care dintre șabloanele incluse sunt active din start.
+description: De ce pipeline-urile separă programarea de muncă, ce pornește unul, unde lucrează agenții lor și ce pipeline-uri integrate sunt active din start.
 slug: ro-RO/manual/concepte/pipeline-uri
-sourceHash: 7dbf33c34398c6e55e8d706db7822a8a8d165756
+sourceHash: a575d482a5aab7ed922975f5936c12e1adbaf5ae
 ---
 
 Pipeline-urile sunt jumătatea deterministă a Control Center. Un agent decide ce
@@ -15,183 +15,59 @@ Există din trei motive: să înlănțuie un proces repetitiv cu mai mulți paș
 coordoneze mai mulți agenți în secvență sau în paralel și să reacționeze la ceva
 ce s-a întâmplat fără ca un om să fie acolo.
 
-## Șabloane și rulări
+## Pipeline-uri și rulări
 
-Un **șablon** (`PipelineDefinition`) este DAG-ul declarativ: pași, intrări
-declarate și configurație. El trăiește în baza de date proprie a spațiului de
-lucru. O **rulare** (`PipelineRun`) este o singură execuție a acelui șablon,
-care duce cu ea un sac de stare mutabil, totaluri de cost și de tokenuri și
-starea fiecărui pas.
+Un **pipeline** este graful: pașii, intrările declarate și configurația, stocate în spațiul de lucru. O **rulare** este o execuție a lui, cu propria stare, cost și stare pe pas. Rulările supraviețuiesc unei reporniri a serverului și reiau de unde s-au oprit.
 
-Un șablon are multe rulări. Rulările supraviețuiesc unei reporniri: motorul
-reîncarcă rulările în curs și le reia de unde s-au oprit.
-
-Două plase de siguranță eșuează deliberat întreaga rulare în loc să reia un pas,
-pentru că reluarea ar fi mai rea decât oprirea:
-
-- Un pas care a fost `suspended` mai mult de `suspendedStepTimeout` (24 de ore
-  implicit) așteaptă tichete care nu vor ajunge niciodată într-o stare finală,
-  așa că este marcat ca eșuat pentru a elibera rularea. Excepția este
-  `extras['awaitApproval'] == true` — aceea este poarta de aprobare parțială
-  `orchestration.awaitApproval`. `human.gate` nu face excepție.
-- Un pas declarat `extras: {'idempotent': false}` care era în curs când serverul
-  s-a oprit poate să fi aplicat deja efectul secundar (un backup al spațiului de lucru, o
-  curățare de worktree). Reluarea lui ar putea aplica efectul de două ori, așa
-  că motorul îl marchează ca eșuat și îți lasă reluarea ție.
+Două limite de siguranță eșuează o rulare în loc să o reia, pentru că reluarea ar fi mai rea decât oprirea: un pas suspendat mai mult de 24 de ore (un punct de aprobare al unei orchestrări, sau un pas care urmărește un obiectiv, poate aștepta mai mult) și un pas marcat ca neidempotent, cum este o copie de rezervă, care rula când serverul s-a oprit. Re-rularea lui ar putea aplica efectul secundar de două ori, deci reîncercarea îți aparține.
 
 ## Tipul programează, corpul execută
 
-Un pas are două părți ortogonale, iar faptul de a le ține separate este ceea ce
-permite motorului să rămână mic.
+Un pas are două părți. **Tipul** lui spune _când_ poate rula în raport cu pașii dinainte: după ce toți s-au încheiat cu succes, după ce toți s-au terminat în orice stare, sau ca o ramură aleasă de un router. **Corpul** este _munca_: trimite un agent, rulează un script, postează un comentariu. Multe noduri din bibliotecă împart același corp cu presetări diferite. Vezi [Pașii pipeline-ului](/ro-RO/manual/referinta/pasi-pipeline/) pentru ambele cataloage.
 
-**Tipul** (`StepKind`) îi spune motorului _când_ poate rula un pas în raport cu
-pașii din amonte — acesta este singurul lucru pe care trebuie să îl știe
-planificatorul. Există șase: `trigger`, `listen`, `join`, `router`, `forEach` și
-`terminal`. **Corpul** (`bodyKey`) este _munca_ pe care pasul o execută odată ce
-a fost programat. Corpurile sunt closure-uri înregistrate după cheie la pornirea
-serverului, așa că mulți pași de tipuri diferite pot împărți un singur corp: de
-exemplu, mai mulți pași `listen` care rulează toți `conversation.promptAgent`.
+## Unde lucrează agenții
 
-Pentru că semantica de programare trăiește în șase tipuri, catalogul de
-comportamente poate crește fără ca cineva să atingă planificatorul. Vezi
-[Tipuri de pași din pipeline](/ro-RO/manual/referinta/pasi-pipeline/) pentru
-catalogul complet de tipuri, corpuri și configurația lor.
+Pașii agent nu deschid niciodată o conversație proprie. Un pas **Open conversation** deschide o singură cameră pentru rulare, cu depozitele pe care le extrage, iar pașii agent de după el se alătură acelei camere. Fiecare pas agent lucrează în propria conversație numită (pașii cu același nume împart una), astfel încât o ramificare de revizori împarte o singură copie de lucru, iar fiecare păstrează un fir lizibil. Un pas poate indica, în schimb, un spațiu existent.
 
-Două consecințe ale designului bazat pe registru merită știute înainte să scrii
-de mână un șablon:
-
-- Un pas al cărui `bodyKey` nu este înregistrat produce un **avertisment la
-  încărcarea șablonului** și apoi nu se execută niciodată. Nimic nu eșuează
-  zgomotos la rulare. Pașii `trigger` și `terminal` sunt exceptați de la acest
-  avertisment: trigger-ul rulează totuși corpul no-op `pipeline.trigger`, ca să
-  se declanșeze ascultătorii din aval; un pas `terminal` nu are corp și este o
-  santinelă a planificatorului.
-- Cheile din harta `extras` a unui nod sunt **potrivite exact și ignorate în
-  tăcere altfel**. Doar `extras['spaceId']` pune munca unui pas de agent într-o
-  conversație existentă. `extras['mode']` (`chat` / `plan` / `review`) este
-  citit pe nodul care *deschide* camera (`messaging.createSpace`, implicit
-  `review`) — un pas de agent ulterior nu poate re-permisiona o conversație în
-  care a intrat. Orice altă ortografiere a oricăreia dintre chei este ignorată.
+Camera are modul ei pentru fiecare conversație din ea, dacă un pas nu îi numește pe al său: un pas de cercetare poate rămâne doar pentru citire lângă un pas care face commit.
 
 ## Stare și flux de date
 
-Pașii nu se apelează unul pe altul. Citesc și scriu într-un sac de stare
-partajat al rulării: un pas își citește intrările după cheie, execută și își
-scrie ieșirea înapoi sub propriul `outputKey`. Un `StateReducer` îmbină
-scrierile concurente când ramuri paralele țintesc aceeași cheie, iar un
-`TemplateRenderer` înlocuiește marcajele `{{...}}` din prompturi și scripturi cu
-date din aceeași stare.
+Pașii nu se apelează unul pe altul. Citesc și scriu într-un sac de stare partajat al rulării: un pas își citește intrările după cheie, execută și își scrie ieșirea înapoi sub propria cheie de ieșire. Când ramuri paralele scriu aceeași cheie, reducătorul pasului le îmbină, iar marcajele `{{...}}` din prompturi și scripturi se completează din aceeași stare.
 
 De aceea un pipeline poate fi inspectat ulterior — sacul de stare este întreaga
 poveste a rulării.
 
 ## Ce pornește o rulare
 
-Rândurile `PipelineTrigger` declară când pornește automat un șablon. Există
-patru tipuri:
+Un pipeline pornește manual (un trigger **Manual run** îl pune pe pagina rulării), după un program, la un webhook de intrare sau la unul dintre cele 24 de [evenimente de domeniu](/ro-RO/manual/referinta/evenimente-de-domeniu/), cum ar fi un PR îmbinat sau un tichet atribuit. Fiecare trigger este propriul nod de start, astfel încât o rulare manuală și una programată pot urma căi diferite către aceeași muncă.
 
-| Trigger          | Pornește o rulare când                                                                                                    |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Eveniment de domeniu** | Se declanșează un [eveniment de domeniu](/ro-RO/manual/concepte/evenimente-de-domeniu/) care corespunde — de exemplu `PullRequestPublished` sau `TicketAssigned` |
-| **Program**      | Devine scadentă o expresie cron/interval                                                                                   |
-| **Manual**       | Îl rulezi manual; prezența unui trigger manual activ este ceea ce pune șablonul în selectorul de rulări                    |
-| **Webhook**      | Un sistem extern trimite un POST către `/webhooks/<token>` pe portul HTTP al serverului                                    |
+O rulare pornită de un program, de un webhook sau de un eveniment nu are pe nimeni în spatele ei, așa că acționează pentru spațiul de lucru, nu pentru o persoană. De aceea activarea unui astfel de trigger necesită un administrator al spațiului de lucru, dacă nu cumva fiecare pas pe care îl atinge doar direcționează, așteaptă o persoană, postează un mesaj sau o notificare ori indexează cod.
 
-Trigger-ele de eveniment sunt un set închis: 16 tipuri de evenimente sunt
-cunoscute de dispecer și oferite în selector
-(`EventPayloadMapper.knownEventTypes`), iar nimic altceva nu poate porni un
-pipeline. Paisprezece dintre aceste 16 au o mapare de payload. Două —
-`TicketCreated` și `TicketStatusChanged` — nu au niciuna, așa că un trigger pe
-oricare dintre ele rămâne activ și nu se declanșează niciodată. Vezi
-[Evenimente de domeniu](/ro-RO/manual/concepte/evenimente-de-domeniu/) pentru
-lista completă.
+Pipeline-urile scriu în GitHub doar de pe server: pasul **Post PR comment** comentează, iar un pas agent împinge și deschide pull request-uri prin gateway-ul rulării sale. Tokenul GitHub al unui pas script doar citește. Niciun pas nu îmbină; o persoană o face. Pe Control Center Connect, o rulare pe care nu a pornit-o nimeni, cum este `ticket_to_pr` declanșat de **Tichet asignat**, nu poate face push sau deschide un pull request.
 
-Tokenul de webhook servește și drept secret HMAC: antetul cererii
-`X-Hub-Signature-256: sha256=<hex>` este verificat față de
-`HMAC-SHA256(body, token)`, livrările neverificate sunt respinse și nu pot fi
-reluate, iar duplicatele sunt eliminate prin `dedupe_key`. Pentru că rândurile de
-trigger sunt unice pe (spațiu de lucru, tip de eveniment, șablon), un șablon
-poate deține cel mult un trigger de webhook și câte un trigger pentru fiecare tip
-de eveniment de domeniu.
+## Pipeline-uri integrate
 
-Șabloanele incluse își seamănă trigger-ele **manuale și de eveniment activate**;
-**trigger-ele programate se seamănă dezactivate**, așa că o baleiere recurentă
-trebuie activată întotdeauna explicit.
+Fiecare spațiu de lucru primește paisprezece pipeline-uri integrate. Sunt doar pentru citire: ca să schimbi unul, dublează-l și editează copia. Triggerele lor rămân ale tale de activat sau dezactivat, de reprogramat sau filtrat, iar aceste alegeri supraviețuiesc actualizărilor.
 
-## Șabloanele care vin dezactivate
+- Mereu active, nu pot fi oprite: **Revizuire PR** (`pr_review`), **Rezumatul întâlnirilor** (`meeting_summary`), **Indexează codul depozitului** (`index_code`), **Curățarea worktree-urilor vechi** (`pr_merged_cleanup`, zilnic și când un spațiu este șters) și **Analiza abilităților** (`skill_analysis`).
+- Activate implicit: **Workspace backup** (`workspace_backup`, săptămânal).
+- Dezactivate până le activezi: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` și `pr_digest`.
 
-Treisprezece șabloane de pipeline sunt incluse în fiecare spațiu de lucru, iar
-**opt dintre ele vin dezactivate**: `external_pr_welcome`, `cross_review`,
-`ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` și
-`pr_digest`.
-
-Aceasta este partea care surprinde lumea. Trigger-ele lor sunt create _activate_,
-dar `PipelineEngine.start` refuză un șablon dezactivat și întoarce null — așa că
-trigger-ul se declanșează în gol și nu apare nicio rulare. **Șablonul, nu
-trigger-ul, este întrerupătorul.** Activează-l în Setări → Spațiu de lucru →
-Șabloane pipeline înainte să te aștepți ca vreunul dintre cele opt să facă ceva.
-
-Resemănarea unui spațiu de lucru păstrează ce ai ales: setarea ta `isEnabled` și
-rândurile de trigger existente supraviețuiesc. Există exact o excepție
-deliberată — programul zilnic al `pr_merged_cleanup` este activat forțat chiar
-dacă era oprit anterior, pentru că este colectare de gunoi. Rândurile de
-worktree, partițiile grafului de cod și copiile copy-on-write se acumulează
-fără el, iar asta nu a fost niciodată menită să fie o alegere a utilizatorului.
-
-Încă o asimetrie de știut: șablonul inclus `pr_review` nu mai postează deliberat
-pe GitHub. Publicarea unei revizuiri este un pas separat, condiționat de
-utilizator, iar un pipeline care ar posta direct ar publica de două ori.
-`cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate` și
-`external_pr_welcome` postează totuși un comentariu pe GitHub când rulează.
-
-Ele postează de pe server, prin pasul **Post PR comment** (`prReview.comment`),
-niciodată dintr-un script de shell: pașii shell ai unui pipeline și sandbox-urile
-agenților au un token GitHub care doar citește. Aceeași regulă modelează restul:
-
-- `external_pr_welcome` postează salutul ca `message` al acelui pas.
-- `ticket_to_pr` îl face pe agentul programator să împingă `agent/<ticket_id>`
-  (prin gateway-ul de rulări) și să deschidă PR-ul ciornă cu `open_pull_request`,
-  cu contul GitHub al celui care a pornit rularea, sau ca bot când nu a pornit-o
-  nimeni. Ambele trec prin regulile spațiului de lucru **Push către un remote** și
-  **Deschide un pull request**. Pe Control Center Connect, o rulare pe care nimeni
-  nu a solicitat-o, precum una pornită de `TicketAssigned`, nu poate face push sau
-  deschide PR-ul: botul aplicației partajate doar citește și comentează.
-- `pre_merge_gate` nu face niciodată merge. Aprobarea la poarta lui postează că
-  PR-ul este gata ca un maintainer să îl îmbine; respingerea postează că sunt
-  cerute modificări. Un om face merge din pagina PR-ului.
-
-## Ce știe motorul
-
-`PipelineEngine` creează înregistrarea rulării, programează nodul de start care
-corespunde tipului de eveniment al rulării și apoi parcurge DAG-ul: pe măsură ce
-pașii se încheie, evaluează trigger-ele din aval, rezolvă ramurile de router,
-așteaptă îmbinările, aplică politicile de reîncercare și continuarea la eșec și
-persistă starea, costul și erorile la fiecare pas. Muchiile care pleacă dintr-un
-alt start sunt ignorate pentru rularea respectivă, așa că o declanșare
-programată nu așteaptă o condiție doar-manuală.
-
-Ce _nu_ știe este orice despre tichetare, trimitere, GitHub sau mesagerie.
-Singurul său punct de extensie este `PipelineBodyRegistry`. Corpurile
-înregistrate acolo sunt cele care dețin `AgentDispatchPort`, `MessagingPort` și
-suratele lor — de aceea adăugarea unei capacități la pipeline-uri nu înseamnă
-niciodată schimbarea planificatorului.
+**Pipeline-ul, nu triggerul, este comutatorul.** Triggerele celor opt care sunt livrate dezactivate sunt deja activate, dar un pipeline dezactivat refuză orice pornire, așa că nimic nu rulează până nu activezi pipeline-ul în **Setări → Spațiu de lucru → Pipeline-uri**. Triggerele programate ale acestor pipeline-uri sunt livrate și ele dezactivate.
 
 ## Tratarea erorilor
 
-Un pas care eșuează își înregistrează mesajul de eroare și trece în `failed`.
-Dacă pasul declară `continueOnFail`, pașii din aval continuă, iar eroarea este
-pusă deoparte în starea rulării; altfel rularea eșuează. Un pas cu un
-`StepRetryPolicy` este reîncercat mai întâi, cu întârziere crescătoare liniară
-sau exponențială, înainte să se aplice oricare dintre cele două.
+Un pas care eșuează își înregistrează mesajul de eroare și trece în `failed`. Dacă pasul declară `continueOnFail`, pașii din aval continuă, iar eroarea este pusă deoparte în starea rulării; altfel rularea eșuează. Un pas cu politică de reîncercare este reîncercat mai întâi, cu întârziere crescătoare liniară sau exponențială, înainte să se aplice oricare dintre cele două.
 
 ## Vezi și
 
-- [Evenimente de domeniu](/ro-RO/manual/concepte/evenimente-de-domeniu/): la ce ascultă un trigger de eveniment
+- [Evenimente de domeniu](/ro-RO/manual/referinta/evenimente-de-domeniu/): la ce ascultă un trigger de eveniment
 - [Orchestrare](/ro-RO/manual/concepte/orchestrare/): un plan pe care îl aprobi, compilat într-unul dintre aceste pipeline-uri
 - [Tichete și delegare](/ro-RO/manual/concepte/tichete/): ce creează și ce finalizează pașii de pipeline
 - [Tipuri de pași din pipeline](/ro-RO/manual/referinta/pasi-pipeline/): catalogul complet de tipuri, corpuri și configurație
 - [Construiește primul pipeline](/ro-RO/manual/tutoriale/primul-pipeline/)
-- [Creează un șablon de pipeline](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/)
+- [Creează un pipeline](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/)
 - [Rulează un pipeline manual](/ro-RO/manual/ghiduri-practice/ruleaza-pipeline/)
 - [Monitorizează rulările de pipeline](/ro-RO/manual/ghiduri-practice/monitorizeaza-pipeline-uri/)
 - [Configurează trigger-ele pipeline-urilor](/ro-RO/manual/ghiduri-practice/triggere-pipeline/)

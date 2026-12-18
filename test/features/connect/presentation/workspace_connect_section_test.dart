@@ -150,10 +150,8 @@ void main() {
 
     expect(find.text(l10n.connectTitle), findsOneWidget);
     expect(find.text(l10n.workspaceConnectDescription), findsOneWidget);
-    // Facts row: the choice (also the radio title), health, version.
-    expect(find.text(l10n.workspaceConnectModeInherit), findsNWidgets(2));
-    expect(find.text(l10n.connectHealthOk), findsOneWidget);
-    expect(find.text('7'), findsOneWidget);
+    // The choice is said once, by its radio.
+    expect(find.text(l10n.workspaceConnectModeInherit), findsOneWidget);
     // "Same as this server" names what the server uses.
     expect(find.text(l10n.workspaceConnectInheritHosted), findsOneWidget);
     expect(find.text(l10n.connectModeHosted), findsOneWidget);
@@ -188,7 +186,7 @@ void main() {
       'url': null,
     });
     // The returned status is what the card shows now.
-    expect(find.text(l10n.connectModeOwn), findsNWidgets(2));
+    expect(find.text(l10n.connectModeOwn), findsOneWidget);
     expect(apply(), findsNothing);
   });
 

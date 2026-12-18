@@ -2,32 +2,20 @@
 title: Een fleet-worker draaien
 description: Bouw, koppel en draai de headless uitvoerder cc_worker, zodat hij zich registreert bij een cc_server en in het fleetpaneel verschijnt.
 slug: nl-NL/handleiding/gidsen/fleet-worker-draaien
-sourceHash: 1f16518b8e5edc9969f8d92e6f51ddd11eeaddc4
+sourceHash: e3869d6efd4d5c134690a3faeda5a1c733d5bd41
 ---
 
-Draai `cc_worker` op een vrije machine om uitvoeringscapaciteit aan je fleet toe
-te voegen. Het is een binary in puur Dart — geen Flutter-engine — die zich
-koppelt aan een `cc_server`, de mogelijkheden van de host meldt, een hartslag
-stuurt, geleasede jobs ophaalt, ze uitvoert en procesgebeurtenissen
-terugstreamt. Hij houdt geen duurzame staat bij: een supervisor herstart hem en
-hij registreert zich opnieuw.
+Draai `cc_worker` op een reservemachine om je server een extra machine te geven om jobs aan te leasen. De worker houdt zelf geen status bij: zet hem onder een supervisor, dan registreert hij zich opnieuw na een herstart.
 
-Je hebt eerst een draaiende `cc_server` nodig — zie
-[Een headless server draaien](/nl-NL/handleiding/gidsen/headless-server-draaien/).
-
-Een gekoppelde worker registreert zich, stuurt hartslagen en wacht op geleasede
-jobs. Dien werk in met `fleet.submitJob`. Agent-dispatch op deze server loopt
-niet via de fleet; het succesignaal voor deze gids is dat de worker met een
-verse hartslag in het fleetpaneel verschijnt. De in-process worker die bij het
-opstarten wordt geregistreerd, heeft een lege runner-map, dus een job die erop
-wordt geplaatst, retourneert `No local runner for job kind …`.
+:::note[Wat een worker nu uitvoert]
+Gewone agentdispatch loopt niet via de fleet. Een worker voert het `CC_JOB_COMMAND` van een geleasde `agentRun`-job uit als shellcommando in een verse kloon van de repository en streamt de uitvoer terug; zonder die variabele geeft hij alleen de prompt terug. `pipelineStep`-, `codeIndex`- en `goldenRender`-jobs voeren alleen een `git`-controle uit, en `benchmark`- en `evalBatch`-jobs mislukken als niet ondersteund. Een worker plaatst de jobs die hij uitvoert niet in een sandbox.
+:::
 
 ## Vereisten
 
-- De [Dart SDK](https://dart.dev/get-dart). Deze repo pint zijn SDK met [fvm](https://fvm.app), dus zet `fvm` voor je commando's.
-- Deze repository uitgecheckt op de worker-machine.
-- Een bereikbare `cc_server` (loopback voor ontwikkeling, LAN of remote voor productie).
-- `git` op het `PATH` — de worker materialiseert repo's en voert `git`-probes uit.
+- Een draaiende `cc_server` die je vanaf de workermachine kunt bereiken. Zie [Een headless server draaien](/nl-NL/handleiding/gidsen/headless-server-draaien/).
+- De [Dart SDK](https://dart.dev/get-dart) via [fvm](https://fvm.app) en deze repository op de workermachine.
+- `git` op de `PATH`.
 
 ## Stap 1: De binary bouwen
 
@@ -36,37 +24,23 @@ cd apps/cc_worker
 fvm dart build cli
 ```
 
-Dit levert een op zichzelf staande bundel op in `./build/cli/<os_arch>/bundle/bin/cc_worker`.
+Het uitvoerbare bestand staat in `./build/cli/<os_arch>/bundle/bin/cc_worker`. Bouw hem uit dezelfde release als de server: een worker met een ander fleetprotocol wordt geregistreerd als **Incompatibel** en stopt met `Incompatible fleet protocol: worker speaks v… server speaks v…`.
 
 ## Stap 2: De referentie van de worker aanmaken
 
-Een `cc_server` accepteert alleen een worker die zich presenteert met het id van
-een gekoppeld apparaat en een pre-shared key — ook bij een loopbackserver. Maak
-ze aan op de **server**-machine (`pair` kan draaien terwijl de server actief is;
-het nieuwe apparaat wordt zonder herstart opgepikt):
+Op de servermachine (de server mag blijven draaien):
 
 ```bash
 cc_server pair --data-dir <dir> --device my-worker --label "Build box"
 ```
 
-Het drukt een `Device id` en een `Pairing key` af — dat zijn de waarden die
-`--device-id` en `--psk` / `--psk-file` / `CC_WORKER_PSK` verwachten.
+Sla de afgedrukte koppelsleutel op in een bestand op de workermachine, alleen leesbaar voor de gebruiker van de worker.
 
 ## Stap 3: De worker starten
-
-Tegen een gekoppelde server:
 
 ```bash
 ./build/cli/<os_arch>/bundle/bin/cc_worker \
   --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
-```
-
-Tegen een loopbackserver (nog steeds gekoppeld — `cc_server` voert altijd de
-PSK-handshake uit):
-
-```bash
-fvm dart run cc_worker --server ws://localhost:9030 \
-  --device-id my-worker --psk-file /path/to/worker.psk
 ```
 
 | Flag                 | Beschrijving                                                                                     | Standaard   |
@@ -77,97 +51,23 @@ fvm dart run cc_worker --server ws://localhost:9030 \
 | `--psk-file <path>`  | Bestand waarvan de eerste niet-lege regel de koppelingssleutel is. Heeft de voorkeur boven `--psk`. | —           |
 | `--psk <key>`        | Koppelingssleutel op de opdrachtregel. Zichtbaar in `ps` en de shellgeschiedenis — de binary waarschuwt. | —           |
 | `--max-jobs <n>`     | Harde bovengrens aan het aantal jobs dat dit proces gelijktijdig uitvoert (positief geheel getal). | `4`         |
+| `--help`, `-h`       | Toont het gebruik.                                                                                    | —           |
 
-De resolutieorde voor de sleutel is `--psk-file` → `CC_WORKER_PSK` → `--psk`.
-Als je elke bron weglaat, wordt de auth-handshake van de worker overgeslagen;
-een echte `cc_server` weigert de sessie dan (`auth_denied`) in plaats van een
-ongeauthenticeerde worker te accepteren. Onbekende flags zijn een gebruiksfout
-(`exit 64`) — anders dan `cc_server` gebruikt deze binary `package:args` en
-negeert hij typefouten niet.
+De sleutel wordt gelezen uit `--psk-file`, daarna `CC_WORKER_PSK`, daarna `--psk`. Zonder sleutel weigert de server de sessie. Onbekende opties zijn een gebruiksfout (exit `64`). `CC_WORKER_CACHE` overschrijft waar repositories worden gekloond (standaard: `cc_worker_cache` in de tijdelijke map van het systeem).
 
-`CC_WORKER_CACHE` overschrijft de cachemap voor worktree-materialisatie
-(standaard: een map `cc_worker_cache` onder de tijdelijke systeemmap).
+De worker draait tot `SIGINT`/`SIGTERM`. Zet hem onder systemd of launchd, zodat hij na een crash of herstart weer opstart.
 
-De worker registreert zich met `fleet.registerWorker`, stuurt daarna elke 20 s
-een hartslag en pollt elke 2 s naar leases. Hij draait tot
-`SIGINT`/`SIGTERM`; zet hem onder systemd of launchd, zodat hij na een crash of
-herstart opnieuw opstart en zich opnieuw registreert.
+## Stap 4: Controleer het fleetpaneel
 
-:::caution[Er is geen venster voor protocolcompatibiliteit]
-Een worker waarvan de fleet-protocolversie afwijkt van die van de server, wordt
-geregistreerd als **incompatibel** en krijgt nooit een lease aangeboden, en
-`cc_worker` breekt zelf af met `Incompatible fleet protocol: worker speaks v…
-server speaks v… Upgrade cc_worker to match the server release`. Bouw de worker
-uit dezelfde release als de server.
-:::
+Open **Observeerbaarheid**, schakel over naar het tabblad **Live** en scroll naar **Workers**. Je worker verschijnt met zijn platform, cores en een recente hartslag. **Jobs** vermeldt de jobs die op de fleet zijn geplaatst.
 
-## Stap 4: Verifieer hem in het fleetpaneel
+Vanaf de tegel van een worker kun je hem **Leegmaken** (lopende jobs afmaken, geen nieuwe aannemen), hem **Hervatten**, zijn referentie **Intrekken** of hem **Verwijderen**.
 
-Open **Observeerbaarheid** in de desktop- of webapp, schakel over naar het
-tabblad **Live** en scroll naar onderen. **Workers** vermeldt elke
-geregistreerde worker met zijn platform, cores, capability-sleutels en laatste
-hartslag; **Jobs** vermeldt de jobs die erover verdeeld zijn.
-
-Dat je worker daar met een recente hartslag verschijnt, is de bevestiging dat
-koppeling en registratie zijn gelukt.
-
-Vanaf de tegel van een worker kun je hem **Leegmaken** (lopende jobs afmaken,
-geen nieuwe leases aannemen), een worker die aan het leegmaken is **Hervatten**,
-zijn referentie **Intrekken** of de rij **Verwijderen**.
-
-Worker- en jobrijen staan in `global.db` van de server — de worker zelf schrijft
-niets naar schijf buiten de materialisatiecache.
-
-## Wat de worker meldt
-
-Bij registratie detecteert de worker zijn mogelijkheden automatisch en matcht de
-scheduler jobs daaraan. Je configureert deze niet handmatig:
-
-- **OS en architectuur** (`macos`/`linux`/`windows`, `arm64`/`x64`) — exacte probes, met terugval op `uname -m` / `PROCESSOR_ARCHITECTURE`
-- **Cores en RAM** — exact aantal cores; RAM degradeert naar `0` wanneer dat niet te sonderen is
-- **`flutter`** — ingesteld wanneer een Flutter-SDK bereikbaar is (kale `flutter`, dan `fvm flutter`); golden-render-jobs vereisen het
-- **`sandbox`** — `native-macos` op macOS, `native-linux` op Linux. Dit is een plaatsingshint, geen belofte: de worker meldt de backend die zijn platform _heeft_, maar hij hult de jobs die hij uitvoert er niet in. Anders dan `cc_server` start `cc_worker` een geleasede job rechtstreeks
-- **`always-on` en `parallel`** — een toegewijde `cc_worker` meldt beide altijd, zodat hij in aanmerking komt voor eval-batches en andere wegwerpbare parallelle capaciteit
-
-Detectie is best-effort: alles wat hij niet kan sonderen, degradeert naar een
-veilige standaard in plaats van het opstarten te laten mislukken.
-
-## Wat de worker zou uitvoeren
-
-Het lease-protocol draagt zes soorten jobs:
-
-| Soort          | Wat het is                                     |
-| -------------- | ---------------------------------------------- |
-| `agentRun`     | Eén enkele agent-run (dispatch)                |
-| `pipelineStep` | De uitvoering van één pipelinestap             |
-| `codeIndex`    | Een build van de code-index van een repo       |
-| `goldenRender` | Een visuele golden render van de UI (vereist `flutter`) |
-| `benchmark`    | Een prestatiebenchmark                         |
-| `evalBatch`    | Een eval-batch (geeft de voorkeur aan `parallel`-capaciteit) |
-
-Uitvoering is een echte implementatie met subprocess-streaming, geen volledige
-ingebedde agentruntime. Wanneer een lease `repoRemote` meedraagt, doet de worker
-`git clone --depth 1` naar een cachemap die op remote en SHA is gesleuteld, en
-daarna `git fetch` en `git checkout`. Voor `agentRun` voert hij het commando in
-`CC_JOB_COMMAND` uit de lease-omgeving uit in de werkmap, waarbij stdout en
-stderr als gebeurtenissen worden teruggestreamd; zonder `CC_JOB_COMMAND` kaatst
-hij de prompt terug, zodat het transport toch end-to-end wordt doorlopen. De
-andere soorten voeren kleine echte commando's uit (`git rev-parse HEAD`,
-`git --version`) als eerlijke probes. Referenties met jobbereik in de
-lease-omgeving worden in elk subproces geïnjecteerd en nooit naar een log
-geschreven.
-
-Gebeurtenissen worden gebundeld en elke 250 ms of elke 32 gebeurtenissen
-weggeschreven; elke job eindigt met een done-gebeurtenis en een
-voltooiingsrapport. Het model is hartslagen plus leases met een korte TTL: als
-een worker het contact verliest, verloopt zijn lease en ruimt de server de job
-op voor een nieuwe poging. Er is geen duurzame staat op de worker en geen
-consensus of work-stealing tussen workers.
+De worker meldt zijn besturingssysteem, architectuur, cores, geheugen, of een Flutter-SDK bereikbaar is en welke sandbox-backend zijn platform heeft. De server plaatst jobs op basis hiervan; jij configureert ze niet. Als een worker het contact verliest, verloopt zijn lease en wordt de job elders opnieuw geprobeerd.
 
 ## Gerelateerde gidsen
 
 - [Een headless server draaien](/nl-NL/handleiding/gidsen/headless-server-draaien/)
-- [Verbinden met een externe server](/nl-NL/handleiding/gidsen/externe-server-verbinden/)
 - [Een apparaat koppelen](/nl-NL/handleiding/gidsen/apparaat-koppelen/)
 
 ## Gerelateerde concepten

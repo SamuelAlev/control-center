@@ -2,16 +2,10 @@
 title: Bir konuşmayı dallandırma
 description: Elinizdekini kaybetmeden daha erken bir noktadan farklı bir yaklaşım deneyin, ardından saklamak istediklerinizi çatallayın veya dışa aktarın.
 slug: tr-TR/kilavuz/nasil-yapilir/konusmayi-dallandirma
-sourceHash: 2c64e4e499d6095eca7ee38ee3fbe490210ee4ec
+sourceHash: 376708fd513e2fc214383b1e05caece508b55e59
 ---
 
-Bu kılavuz, bir konuşmada daha erken bir noktaya dönüp onu başka bir yere taşımayı — bıraktığınız yolu koruyarak — gösterir.
-
-## Bilinmeye değer tek şey
-
-**Dallandırma hiçbir şey yazmaz.** Bir konuşma, ucunda bir işaretçi bulunan bir ileti ağacıdır ve geri gitmek işaretçiyi taşır. Hiçbir şey silinmez, hiçbir şey gizlenmez; geri dönmek de yalnızca bir işaretçi taşıma işlemidir.
-
-Bu yüzden burada bir istemi düzenleyip yeniden çalıştırmak güvenlidir: karşılaştırdığınız yanıt hâlâ oradadır.
+**Dallandırma hiçbir şey yazmaz.** Bir konuşma, ucunda bir işaretçi bulunan bir ileti ağacıdır; geri gitmek işaretçiyi taşır.
 
 ## Dalları görün
 
@@ -19,12 +13,10 @@ Bu yüzden burada bir istemi düzenleyip yeniden çalıştırmak güvenlidir: ka
 /tree
 ```
 
-Ağaç gezgini her iletiyi listeler, her çatallanma noktasında girintiler ve geçerli yolu **Bu dalda** olarak işaretler. Hiç çatallanmamış bir konuşma, her zaman olduğu düz liste hâlinde görünür — gezinecek bir şey olana kadar gezgine bakmanın bir maliyeti yoktur.
-
-Her satır iki eylem sunar.
+Gezgin her iletiyi, her dallanmada girintili olarak listeler; geçerli yol **Bu dalda** olarak işaretlenir.
 
 | Eylem                            | Etki                                                         |
-| -------------------------------- | ------------------------------------------------------------ |
+| ------------------------------- | --------------------------------------------------------- |
 | **Buradan devam et**             | İşaretçiyi taşır. Sonraki iletiniz o iletiden devam eder.     |
 | **Yeni bir konuşmaya çatalla**   | O iletiye kadarki yolu yeni bir konuşmaya kopyalar.           |
 
@@ -35,48 +27,38 @@ Her satır iki eylem sunar.
 3. **Buradan devam et.**
 4. Yeni istemi yazın.
 
-Eski devam yolu hâlâ ağaçtadır; `/tree` artık o noktadan itibaren iki yol gösterir ve aralarında serbestçe geçiş yapabilirsiniz.
-
-:::note[Bıraktığınız yol hâlâ orada]
-Dallandırma hiçbir şeyi gizlemez veya silmez. `/tree` her yolu listeler, geçerli olanı **Bu dalda** olarak işaretler ve geçiş yapmanızı sağlar.
-:::
-
 ## Fork: başka bir yere taşıyın
 
-Fork, yolu aynı alandaki **yeni bir konuşmaya** kopyalar. İki yönün ayrışmaya devam edeceğini düşünüyorsanız ve aralarında geçiş yapmak yerine ikisini yan yana görmek istiyorsanız bunu kullanın.
-
-Kopyanın yeni ileti kimlikleri vardır. Satırları paylaşan iki konuşma birbirinin sonraki iletilerini gösterirdi ki bu, tam da bir fork'un engellemesi gereken şeydir.
+Dallandırma, yolu aynı alandaki **yeni bir konuşmaya** kopyalar.
 
 ## Geri alma ile dallandırma karşılaştırması
 
-Bunlar farklı araçlardır ve aradaki fark önemlidir.
-
 |                     | Geri alma                                          | Dallandırma                      |
-| ------------------- | --------------------------------------------------- | -------------------------------- |
+| ------------------- | -------------------------------------------------- | ------------------------------- |
 | Sonraki iletiler    | Transkriptten gizlenir                              | `/tree` içinde görünür kalır     |
 | **worktree**        | O turun anlık görüntüsüne geri alınır               | Dokunulmaz                       |
 | Geri döndürme       | **Geri almayı geri al** grubu geri yükler           | İşaretçiyi geri taşıyın          |
 
-Ajanın geri getirmek istediğiniz *dosyaları* değiştirdiği durumda geri alma işlemini istersiniz. Konuşma yanlış yöne gittiği hâlde dosyalar iyiyse dallandırmayı istersiniz.
-
-Geri alma işlemi ayrıca dal ucunu taşır; böylece sonraki iletiniz artık kimsenin göremediği bir kuyruktan değil, doğru yerden devam eder.
+Ajanın geri getirmek istediğiniz *dosyaları* değiştirdiği durumda geri alma işlemini istersiniz. Konuşma yanlış yöne gittiği hâlde dosyalar iyiyse dallandırmayı istersiniz. **Buraya geri al** ile bir iletiden geri alın; gönderdiğiniz iletilerden birini düzenlemek aynı yolu sunar (**Oraya geri al**); bkz. [Bir ajanla sohbet](/tr-TR/kilavuz/nasil-yapilir/ajanla-sohbet/#gönderilmiş-bir-iletiyi-düzenleme).
 
 ## Uygulamanın dışına çıkarın
 
 ### `/export`
 
-**Kendi kendine yeten bir HTML dosyası** yazar: her çağrıya ne verildiğini ve ne döndürdüğünü gösteren katlanabilir araç kartlarıyla birlikte konuşmanın tamamı. Stil sayfası yok, betik yok, görsel sunucusu yok — bir USB bellekten çalışır ve beş yıl sonra da çalışır.
+**Kendi kendine yeten bir HTML dosyası** yazar: her çağrıya ne verildiğini ve ne döndürdüğünü gösteren katlanabilir araç kartlarıyla birlikte konuşmanın tamamı.
 
 - **Masaüstü:** `Documents/ControlCenter/exports/`, zaman damgalıdır; böylece ikinci bir dışa aktarma birincinin üzerine yazmaz.
 - **Web:** bir tarayıcı indirmesi.
 
 ### `/dump`
 
-Transkripti, araç çağrıları katlanabilir bloklar hâlinde olacak şekilde panoya markdown olarak kopyalar. Bir sorun kaydına yapıştırmak için bunu kullanın.
+Konuşmayı markdown olarak panoya kopyalar; araç çağrıları katlanabilir bloklar içinde yer alır.
 
-Akıl yürütme bilinçli olarak dışarıda bırakılır: orası modelin karalama alanıdır ve bir hata bildirimini bir insan okur.
+## İlgili kılavuzlar
 
-## İlgili
+- [Bir ajanla sohbet etme](/tr-TR/kilavuz/nasil-yapilir/ajanla-sohbet/)
+- [Slash komutları](/tr-TR/kilavuz/referans/slash-komutlari/): `/tree`, `/export`, `/dump`
 
-- [Konuşma geçmişi](/tr-TR/kilavuz/kavramlar/konusma-gecmisi/) — ağacın neden bir işaretçi taşıma işlemi olduğu ve devam ettirmenin gerçekte neyi geri yüklediği
-- [Slash komutları](/tr-TR/kilavuz/referans/slash-komutlari/) — `/tree`, `/export`, `/dump`
+## İlgili kavramlar
+
+- [Konuşma geçmişi](/tr-TR/kilavuz/kavramlar/konusma-gecmisi/): ağacın neden bir işaretçi taşıma işlemi olduğu ve devam ettirmenin gerçekte neyi geri yüklediği

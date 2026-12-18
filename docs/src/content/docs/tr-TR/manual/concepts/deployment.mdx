@@ -2,287 +2,62 @@
 title: Dağıtım ve istemciler
 description: Control Center’ın ince istemci mimarisinin headless bir sunucuyu masaüstü, web ve mobil istemcilerinden nasıl ayırdığı.
 slug: tr-TR/kilavuz/kavramlar/dagitim
-sourceHash: 11de961add7554abea134e7576ae894f3b991c1a
+sourceHash: 3ef90227755aa403f788b44e445e7a61d9eb29bd
 ---
 
-Control Center tek bir program değildir. Bir **ince istemci mimarisidir**:
-verilerinize sahip olan headless bir sunucu ve ona tek bir RPC bağlantısı
-üzerinden arayüz çizen bir dizi istemci. Bu ayrımı anlamak, bazı şeylerin neden
-orada çalıştığını ve her istemcinin neye erişip neye erişemediğini açıklar.
-
-## Verilere sunucu sahiptir
-
-**`cc_server`** adlı bir süreç veritabanlarını tutar — sunucu geneli durum için
-küçük bir `global.db` ve her
-[çalışma alanı](/tr-TR/kilavuz/kavramlar/calisma-alanlari/) için tembel açılan
-birer SQLite dosyası — ve uzun ömürlü işleri yürütür: pipeline motorları,
-uzlaştırıcılar, MCP araç yüzeyi ve orkestrasyon dinleyicisi. Bir pencereyi
-aşması gereken ya da iki istemcinin birebir aynı görmesi gereken her şey orada
-yaşar.
-
-Hiçbir istemci veritabanı dosyasını kendisi açmaz. Bunun yerine her istemci tek
-bir **`RemoteRpcClient`** tutar ve depo işlemlerini ve abonelikleri onun
-üzerinden yürütür. Doğrudan ve aktarıcı üzerinden oturumların ikisi de imzalı bir
-Noise el sıkışması gerektirir: eşleştirilmiş cihaz ön paylaşımlı anahtarı bu
-değiş tokuşu doğrular, yeni trafik anahtarları ise her oturumu şifreler.
-**Bir oturum bir çalışma alanına bağlı değildir.** Dağıtıcı durumsuzdur: çalışma
-alanı kapsamlı her çağrı kendi `workspace_id` değerini bağımsız değişkenlerinde
-taşır ve bunu atlayan bir çağrı reddedilir.
-
-Bu bilinçli bir tercihtir ve bir sunucudaki iki istemcinin, anlaşmazlığa
-düşebilecekleri, sunucunun tuttuğu bir "geçerli çalışma alanı" olmadan farklı
-çalışma alanlarında oturabilmesini sağlayan da budur. Yalıtım bunun yerine her
-çağrıda, dört adımda uygulanır:
-
-1. İşlem, çalışma alanı kapsamlı olup olmadığını bildirir; öyleyse ve
-   `workspace_id` gelmediyse çağrı reddedilir.
-2. Adı verilen kimlik **kayıtlı** bir çalışma alanı olmalıdır ve bu, herhangi bir
-   şey veritabanı açmadan önce denetlenir — aksi halde bilinmeyen bir kimlik her
-   istekte boş bir hayalet `workspace.db` yaratırdı. Bir ıska, bulunamadı
-   demektir.
-3. Çağıranın `WorkspaceRole` değeri işlemin tabanını karşılamalıdır; bu taban
-   işlemin türünden türetilir: okuma misafir ister, değiştirme üye ister, yıkıcı
-   işlem yönetici ister.
-4. Depo içeriğini açığa çıkaran bir işlem ayrıca, bildirdiği düzeyde depo başına
-   bir yetki gerektirir — `none` / `read` / `review` / `write` — böylece çalışma
-   alanı üyeliği forge’un ayrıcalıklarını sessizce aşmaz.
-
-Önemli olan cümle şu: **erişim sınırı eşleme anahtarına sahip olmak değildir;
-üyeliktir.**
-
-## Neden bu şekilde bölündü
-
-Sunucuya doğru üç baskı itti:
-
-1. **Tek doğruluk kaynağı.** Bir masaüstü ile bir telefon ya da bir dizüstü ile
-   bir masaüstü aynı filo durumunu görmelidir. Her biri kendi veritabanına sahip
-   olsaydı birbirlerinden ayrışırlardı. Tek bir sunucu, her istemcinin aynı canlı
-   veriyi okuması demektir.
-2. **Web kendi kendine yetemez.** Bir tarayıcı alt süreç başlatamaz ya da yerel
-   bir dosya açamaz, bu yüzden bir web yapısı veritabanına asla sahip olamaz ya
-   da bir ajan çalıştıramaz. Veritabanına sahip olan bir sunucuyla konuşmak
-   zorundadır. İkinci, yalnızca web’e özel bir veri yolu kurmak yerine masaüstü
-   aynı yola taşındı.
-3. **Headless çalıştırma.** Küçük bir kutuda çalıştırabileceğiniz — trende
-   telefondan ya da herhangi bir yerden bir tarayıcıdan erişilebilen — bir
-   sunucu, açık bırakmanız gereken bir GUI’den daha kullanışlıdır.
-
-Ödünleşim, sunucunun artık bir bağımlılık olmasıdır: çalışmıyorsa hiçbir şey
-çalışmaz. Masaüstünün buna verdiği varsayılan yanıt **kendisinin bir tane
-başlatmasıdır**.
+Control Center, `cc_server` adlı başsız bir sunucu ve onu gösteren istemcilerden oluşur. Sunucunun nerede çalıştığı, verilerinizin nerede durduğunu, ajanların nerede yürütüldüğünü ve kimin ona erişebileceğini belirler. İstemciler yalnızca ona nasıl baktığınızı değiştirir.
 
 ## İstemciler
 
-Sunucuya beş istemci erişir; her birinin biçimi ve güven profili farklıdır.
+| İstemci | Nedir | Sunucu çalıştırır mı? |
+| --- | --- | --- |
+| **Masaüstü uygulaması** (macOS, Windows, Linux) | Tam uygulama | İsteğe bağlı: aynı makinede bir sunucuyu başlatabilir ve denetleyebilir |
+| **Web uygulaması** ([app.usectrl.dev](https://app.usectrl.dev), ya da kendi barındırdığınız) | Aynı uygulama, bir tarayıcıda | Hayır: her zaman sizin çalıştırdığınız bir sunucuya bağlanır |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/), ya da kendi barındırdığınız) | Telefon uygulaması, yüklenebilir bir web uygulaması | Hayır |
+| **MCP istemcileri** | Düzenleyiciler, CLI’lar ve sunucunun [MCP araçlarını](/tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu/) kullanan diğer ajanlar | Hayır |
+| **Filo çalışanları** (`cc_worker`) | Sunucunun onlara kiraladığı işleri yürüten ek makineler | Hayır |
 
-### Masaüstü uygulaması
+Masaüstü ve web uygulamaları aynı ekranları gösterir. Birkaç şey yerel bir pencere ya da makinenin kendi cihazlarını gerektirir ve yalnızca masaüstünde kalır: işletim sistemi bildirim uyarıları ve sesleri, yüzen odak modu hapı, LAN sunucu keşfi, uygulama içi makale okuyucusu (yalnızca macOS ve Windows’ta) ve yakalama etrafındaki toplantı ekstraları (bir özetin yeniden çalıştırılması ya da iptali, bir takvim etkinliğinden kayıt yapma). Web uygulaması hâlâ toplantıları kaydeder; mikrofonunuzdan ve sesli bir paylaşılan sekmeden ya da ekrandan.
 
-Flutter masaüstü uygulaması (macOS, Windows, Linux) tam istemcidir. İlk açılışta
-nasıl çalışacağını sorar ve sonra seçimi hatırlar:
+Telefon uygulaması, yolda işlem yapmak için tasarlanmıştır: gelen kutusu ve onaylar, konuşmalar ve çalıştırmalar, biletler, çekme isteği incelemesi, planlar ve hedefler. Terminal, düzenleyici ya da rig yoktur. Bkz. [Telefonunuzda Control Center’ı kullanın](/tr-TR/kilavuz/nasil-yapilir/telefonda-kullanim/).
 
-- **Yerel**: bu makinede bir `cc_server`’ı başlatın ve denetleyin — varsayılan,
-  kendi kendine yeten, tek kullanıcılı kurulum. Masaüstü sunucuyu başlatır;
-  sunucu veritabanına uygulama destek kökü altında sahip olur ve onunla loopback
-  üzerinden konuşur.
-- **Uzak**: güvenli bir WebSocket üzerinden başka bir yerde çalışan bir
-  `cc_server`’a bağlanın. Veriler o sunucuda yaşar; bu masaüstü yalnızca bir
-  görüntüleyicidir.
+## Çalıştırma yolları
 
-Her iki durumda da elde edilen RPC istemcisi uygulamanın veri sağlayıcısını
-geçersiz kılar; böylece tüm arayüz — her ekran, her özellik — okumayı ve yazmayı
-sunucu üzerinden yapar. Masaüstü veritabanı dosyasına asla doğrudan dokunmaz.
+**Masaüstünüzde.** İlk açılışta **Bu uygulamada çalıştır** seçeneğini seçin. Masaüstü, kendi `cc_server` sunucusunu başlatır ve onunla geri döngü (loopback) üzerinden konuşur. Sunucu sahibi sizsiniz, ajanlar makinenizde çalışır ve uygulamadan çıktığınızda sunucu durur. Yapılandırılacak bir şey yoktur.
 
-### Web istemcisi
+**Açık kalan bir makinede.** `cc_server`’ı bir sunucuda, bir ev makinesinde ya da bulut VM’inde, bir ikili dosya ya da konteyner olarak çalıştırın ve masaüstü uygulamalarını, tarayıcıları ve telefonları ona bağlayın. Dizüstü bilgisayarınız kapalıyken de iş sürer ve bir ekip bunu paylaşabilir. Ajanlar o makinede çalışır, **Depo ekle** klasörlerinde gezinir ve Claude Code gibi harici bir ajan CLI’sının orada kurulu olması gerekir. Bkz. [Başsız bir sunucu çalıştırın](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/).
 
-Web yapısı, tarayıcıda çalışacak biçimde derlenmiş aynı Flutter uygulamasıdır ve
-[app.usectrl.dev](https://app.usectrl.dev) adresinde barındırılır, yani kurulacak
-bir şey yoktur. Bir tarayıcı alt süreç başlatamaz, bu yüzden web istemcisi **her
-zaman** uzaktır: bir `cc_server`’a şifrelenmiş bir WebSocket oturumu üzerinden
-bağlanır ve tam masaüstü arayüzünü çizer. Bağlandıktan sonra aynı filoya karşı aynı
-ekranları gösterir, çünkü aynı RPC üzerinden aynı kodu kullanır. Eksik kalanlar, tarayıcının sahip
-olmadığı yerel bir yetenek gerektiren birkaç yerdir — bunların başında aşağıdaki
-toplantı kaydı kalite katmanı gelir, işletim sistemi bildirimleri de bir
-diğeridir.
+**İkisi birden.** Bir masaüstü, sunucu listesini tutabilir ve bunlar arasında yerinde geçiş yapabilir; **Ayarlar → Sunucu → Bağlantı ve durum** altında.
 
-"İndirme yok" ile "sunucu yok"un neden farklı iddialar olduğunu da bu açıklar.
-Web istemcisi kurulumu ortadan kaldırır; sunucuyu ortadan kaldırmaz. Bağlandığı
-şey aynı dizüstündeki bir `cc_server` olabilir — `ws://localhost:9030`, sertifika
-gerektirmez çünkü tarayıcılar loopback’i güvenilir sayar — ya da başka bir
-makinedeki bir `cc_server` olabilir; buna tarayıcının güvendiği bir sertifikayla
-`wss://` üzerinden erişilebilmelidir. `cc_server`, TLS olmadan loopback dışı bir
-adrese bağlanmayı reddeder; yani uzak bir sunucu ya kendi sertifikası, ya TLS
-sonlandıran bir proxy, ya da bunu sağlayan bir tünel veya VPN demektir.
+Bir sunucuyu ilk kuran kişi, [sunucu sahibidir](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi): makine düzeyindeki ayarları yöneten kişi. Sandbox’ı olmayan bir makinede, sahip sandbox’ı herkes için kapatmadıkça yalnızca sahibin ajan çalıştırmaları başlar.
 
-Paketin kendisi, konuştuğu sunucudan ayrı olarak barındırılır. Tek başına
-çalışan bir `cc_server`, RPC uç noktasını, MCP yüzeyini ve proxy’lerini sunar
-ama bir web paketi **sunmaz** — statik dosya yolu sunucuda vardır ancak tek
-başına çalışan ikili üzerinde hiçbir web kökü yapılandırılmamıştır, dolayısıyla
-`/` altında sunacak bir şeyi yoktur. Yayımlanan `cc-webapp` kapsayıcı imajı
-paketi barındıran şeydir, onu derleyen de `scripts/build_web.sh`’dir. Bir sunucu
-tarayıcı kaynaklarını yalnızca `--allowed-origins` listesinde kabul eder; bu
-listenin varsayılanı `https://app.usectrl.dev` olduğundan, paketi kendi
-sunucunuzda barındırmak kaynağını eklemek anlamına gelir.
+## Bir sunucuya ulaşmak
 
-Medya (avatarlar, akış görselleri, PR ekran görüntüleri), yüklemeler, yedekler ve
-gömülü düzenleyici HTTP/WebSocket trafiği okunabilir genel HTTP rotalarından değil,
-şifrelenmiş kaynak tünelinden geçer; imzalı yollar yine de yetkilendirme gerektirir.
-Güvenilir düzenleyici arayüzü web uygulamasının kendi kaynağında çalışır. Service
-Worker'ı düzenleyici isteklerini mevcut şifreli oturum üzerinden dosyalara ve
-code-server arka ucuna sahip olan `cc_server`'a yönlendirir. Tarayıcının Service
-Worker'lar için HTTPS'e ya da güvenli bir loopback bağlamına ihtiyacı vardır. Yerel
-istemciler ise yetenekle sınırlandırılmış bir loopback cephesi kullanır.
+Tarayıcı `localhost`’u güvenilir kabul eder; bu yüzden web uygulaması aynı makinedeki bir sunucuya `ws://localhost:9030` üzerinden sertifika olmadan ulaşır. Başka bir makinedeki sunucuya `wss://` üzerinden, istemcinin güvendiği bir sertifikayla erişilebilir olmalıdır: kendi sertifikası, bir ters vekil (reverse proxy) sertifikası ya da bir tünel veya VPN sertifikası. `cc_server`, bunlardan biri olmadan geri döngünün (loopback) ötesinde dinlemeyi reddeder. Sunucuya doğrudan ulaşamayan bir telefon, okuyamadığı şifreli trafiği ileten bir aktarıcıdan (relay) geçer.
 
-Yalnızca [sunucu sahibi](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi) gömülü code-server düzenleyicisini açabilir: sunucuda, sunucunun kendi kullanıcısı olarak çalışır. Bir oturum, onu açan cihaza ve kişiye aittir. VS Code çalışma alanı güvenini açık olarak açılır; böylece VS Code bir klasöre güvenmeden önce sorar ve otomatik görevler kapalıdır. Diğerleri yerleşik tek dosyalı düzenleyiciyi ve dosya görünümlerini kullanmayı sürdürür.
-
-### Telefon yardımcı istemcisi (cc_remote)
-
-**Remote** uygulaması ayrı, daha hafif bir istemcidir —
-[remote.usectrl.dev](https://remote.usectrl.dev/) adresindeki bir Flutter web
-PWA. Kasıtlı olarak tam uygulama **değildir**. Mümkün olduğunda doğrudan, olmadığında
-aracılı bir aktarıcı üzerinden bağlanır; her iki yol da uçtan uca şifreleme gerektirir.
-Araç yüzeyinin ağırlıklı olarak okuma amaçlı bir dilimini konuşur: biletleri,
-mesajları ve haber akışını okuyun; bir yanıt gönderin ya da bir bileti güncelleyin.
-
-Telefon, yerel bir ajandan **daha düşük ayrıcalıklı bir varlıktır**. Varsayılan
-olarak reddeden bir araç politikası, ayrıcalıklı işlemleri (örneğin eşleştirmeyi)
-bir yardımcı istemcinin dışında tutan bir oturum yeteneği, yukarıdaki çağrı başına
-rol ve depo yetkisi denetimleri ve hız sınırlama, onaylanmış (ya da sızdırılmış) bir
-eşleştirmenin tam uzaktan kontrole dönüşmesini engeller. Aktarım şifrelemesi hiçbir
-izin vermez. Tam güvenlik modeli için
-[Uzaktan kontrol ve mobil](/tr-TR/kilavuz/kavramlar/uzaktan-kontrol/) sayfasına
-bakın.
-
-### MCP istemcileri
-
-Model Context Protocol’ü konuşan harici araçlar — düzenleyiciler, diğer ajanlar,
-CLI’lar — sunucunun MCP yüzeyine bağlanır ve tiplenmiş araç kaydını tüketir. Bu,
-programatik entegrasyon yoludur; bir GUI değildir.
-[MCP sunucusunu kullanma](/tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu/) ve
-[MCP araçları referansı](/tr-TR/kilavuz/referans/mcp-araclari/) sayfalarına
-bakın.
-
-### Filo yürütücüleri (cc_worker)
-
-Bir **`cc_worker`**, bir `cc_server` ile eşleşen, ana makine yeteneklerini
-bildiren ve yürütmek üzere kiralanmış işleri çeken headless, saf Dart ikilisidir.
-Süreç olaylarını aynı RPC üzerinden geri akıtır ve **kalıcı durum tutmaz**:
-veritabanı yok, kimlik doğrulama yok, onay yok, bütçe yok — bunlar
-`cc_server`’dan asla ayrılmaz. Bir worker bir uzuvdur, ikinci bir beyin değil.
-Tek yetkili sunucu, N aptal uzuv; uzlaşma yok, worker’dan worker’a trafik yok.
-
-Kiralanmış yürütme hâlâ yalnızca kiralama altyapısıdır. Gerçek bir komutu
-çalıştıran tek tür `agentRun`’dır (`CC_JOB_COMMAND` ya da hiç verilmediyse
-yankılanan bir istem). `pipelineStep`, `codeIndex`, `goldenRender`, `benchmark`
-ve `evalBatch` ise şu anda `git --version` / `rev-parse HEAD` ile yoklama yapar;
-böylece akış yolu, o işler çalışmış gibi yapılmadan denenmiş olur.
-
-Bildirdiği şeyler işletim sistemi, CPU mimarisi, çekirdek sayısı, RAM, bir
-Flutter SDK’ya ulaşılıp ulaşılamadığı ve ana makinenin hangi sandbox arka
-uçlarına sahip olduğudur (Windows’ta hiçbiri). Özel bir worker ayrıca her zaman
-`alwaysOn` ve `acceptsParallel` bildirir; sabitle → tercih et → taşır
-zamanlayıcısının yerleştirme yaparken kullandığı da bunlardır. GPU ya da ML
-yoklaması yoktur.
-
-Tek başına çalışan bir masaüstü bunların hiçbirini fark etmez, çünkü olağan
-gönderim filodan hiç geçmez. Sunucu ana makinesi için kayıtlı örtük bir süreç içi
-worker _vardır_, ama bu, içine hiçbir çalıştırıcının bağlanmadığı bir kayıt
-dikişinden ibarettir — yerel worker’a gerçekten yerleştirilen bir iş, çalışmak
-yerine başarısız olur. Bugün kiralanmış işleri yalnızca gerçek bir `cc_worker`
-yürütür.
+Yol ne olursa olsun, her istemcinin oturumu sunucuyla uçtan uca şifrelenir. Bir istemci, eşleştirildiğinde ya da bir davet kullandığında aldığı cihaz kimlik bilgisiyle kimlik doğrulaması yapar ve sunucunun kimlik parmak izini hatırlar; bu kimlik daha sonra değişirse istemci bağlanmayı reddeder. Bir cihaz kimlik bilgisine sahip olmak bir çalışma alanına erişim anlamına gelmez: üyelik gerekir. Bkz. [Uzaktan kontrol ve mobil](/tr-TR/kilavuz/kavramlar/uzaktan-kontrol/).
 
 ## Neyin nerede çalıştığı
 
-| Konu                                                   | Sunucu (`cc_server`)         | Filo yürütücüsü (`cc_worker`) | Masaüstü istemcisi | Web / telefon istemcisi                      |
-| ------------------------------------------------------ | ---------------------------- | ----------------------------- | ------------------ | -------------------------------------------- |
-| Veritabanları (Drift/SQLite)                           | bunlara sahiptir             | —                             | —                  | —                                            |
-| Kimlik doğrulama, onaylar, bütçeler, kimlik            | bunlara sahiptir             | —                             | —                  | —                                            |
-| Pipeline’lar, uzlaştırıcılar, orkestrasyon dinleyicisi | bunları yürütür              | —                             | —                  | —                                            |
-| MCP araç yüzeyi                                        | bunu sunar                   | —                             | —                  | —                                            |
-| Ajan yürütme                                           | bunu yürütür (ya da kiralar) | kiralanmış işleri yürütür     | —                  | —                                            |
-| Arayüz çizimi                                          | —                            | —                             | tam                | tam (web) / ağırlıklı olarak okuma (telefon) |
-| Toplantı kaydı (mikrofon + toplantı sesi)              | —                            | —                             | yerel kayıt        | yalnızca web, ekran paylaşımı sesi üzerinden |
-| Sağlayıcı oturum açmaları (GitHub, Google, Linear)     | yürütür ve saklar            | —                             | —                  | —                                            |
+| Konu | Sunucu (`cc_server`) | Filo çalışanı (`cc_worker`) | İstemciler |
+| ---------------------------------------------- | -------------------------- | -------------------------- | -------------------------------------- |
+| Veritabanları, dosyalar ve yedekler | bunlara sahiptir | — | — |
+| Kişiler, roller, onaylar ve bütçeler | bunlara sahiptir | — | — |
+| Ajanlar, işlem hatları ve zamanlamalar | bunları çalıştırır | kiralanmış işleri yürütür | — |
+| Sağlayıcı oturum açmaları (GitHub, Google, Linear) | bunları çalıştırır ve saklar | — | tarayıcıyı açar |
+| Toplantı kaydı (mikrofon ve toplantı sesi) | yazıya döker ve özetler | — | kaydeder |
 
-İki katman aynı biçimde sandbox uygulamaz. `cc_server`, kendi yürüttüğü
-çalıştırmaları, bir arka ucun bulunduğu yerlerde ana makinenin işletim sistemi
-sandbox’ına sarar — macOS’ta Seatbelt, Linux ve WSL2’de bubblewrap. Windows’ta ya
-da `bwrap` ile `socat` yokken yalnızca sunucu sahibinin sorumlu olduğu
-çalıştırmaları başlatır, başkalarınınkini reddeder; sahip `--sandbox off` ile
-başlattıysa bu, her üyenin ajanlarını sınırsız çalıştırır.
-**`cc_worker` hiç sandbox uygulamaz.** Sunucunun işleri platforma göre
-yerleştirebilmesi için bir `sandbox` yeteneği bildirir, ama worker’da bunu
-uygulayan hiçbir şey yoktur: kiralanmış bir iş doğrudan başlatılır ve sınırlarını
-kiralamanın ortamı ile kendisine verilen çalışma ağacı çizer. Dolayısıyla işi
-dışarıya kiralamak, sandbox’ı olan bir ana makinede bile yürütmeyi sandbox’ın
-dışına taşır. Her durumda bir çalıştırmayı neyin sınırladığı için
-[Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/) sayfasına
-bakın.
-
-Sağlayıcı oturum açmaları sunucuda, onun kendi uygulamaları üzerinden ya da
-[Control Center Connect](/tr-TR/kilavuz/referans/connect/) üzerinden tamamlanır;
-Connect, kendi uygulaması olmayan sunucular için sağlayıcı OAuth akışını yürüten
-isteğe bağlı bir hizmettir. Connect yalnızca bu sunucunun kullanabileceği bir
-kimlik bilgisi döndürür ve depo içeriklerini asla görmez. İstemciler yalnızca
-tarayıcıyı açar ve bir Connect oturum açmasında tarayıcının gösterdiği kodu geri
-iletir.
-
-Toplantı kaydı bir istemcide gerçekleşir çünkü bir mikrofona ve toplantının
-sesine ihtiyaç duyar — bir dolaptaki sunucu aramanızı kaydedemez. Kayıt daha
-sonra sunucunun pipeline’ı tarafından özetlenir ve notlar her istemcinin
-okuyabileceği bir yerde saklanır.
-
-Web istemcisi de kaydeder; tablonun biçimi bunu gizleyebilir: tarayıcıda
-mikrofona ek olarak bir ekran paylaşımı ses kanalı yakalar ve sunucuya 16 kHz
-PCM akıtır. Bu ses kanalını _gerektirir_, dolayısıyla tarayıcının kanalı
-sağlamadığı yerlerde açıkça başarısız olur. Gerçekten yalnızca masaüstüne özel
-olan şey, kaydın etrafındaki kalite katmanıdır — yerel işlemci üzerinden sinyal
-düzeyinde yankı engelleme, giriş seviyesi göstergesi ve ölü mikrofon uyarısı,
-bir özeti yeniden çalıştırma, işlemeyi iptal etme ve takvimin kaydı başlat ve
-bağla eylemi.
-
-## Eşleştirme ve güven
-
-Her istemci, `cc_server` ile imzalı Noise el sıkışmasını doğrulamak için bir kez
-sağlanan bir **ön paylaşımlı anahtar** kullanır; buna loopback ve aktarıcı üzerinden
-bağlantılar da dâhildir:
-
-- Yerel moddaki masaüstü her açılışta yeni bir anahtar üretir ve bunu başlattığı
-  sunucuya ortam üzerinden verir; böylece masaüstünde hiçbir gizli bilgi kalıcı
-  olmaz.
-- Uzak istemciler (uzak masaüstü, web, telefon) sunucunun eşleştirme akışının ya da
-  `pair` komutunun ürettiği bir anahtar kullanır. Yerel istemciler işletim sistemi
-  anahtarlığını kullanır; tarayıcı istemcileri eşleştirmelerini yerel olarak saklar.
-
-İstemci, sunucunun imzalı kimliğini kayıtlı parmak izi sabitlemesine karşı denetler.
-İlk bağlantıda bu parmak izini güvenilir bir QR ya da başka bir güvenilir kanal
-üzerinden doğrulayın: tek başına imzalı bir ilk temas, anahtarı kimin sağladığını
-doğrulayamaz. Kimlik değişirse istemci kapalı yönde başarısız olur; uyuşmazlığı
-yok saymak yerine güvenilir bir kanal üzerinden yeniden eşleştirin. Düz metin RPC kabul edilmez. TLS yine de tarayıcı kaynakları, önyükleme ve genel üst
-veri için gereklidir; `--insecure` sunucunun dış dinleyicisini etkiler, zorunlu
-şifrelenmiş oturumu değil.
-
-İptal **anında** gerçekleşir, tembel değildir. Sunucu eşleştirilmiş cihaz
-tablosunu izler ve etkin kümeden çıkmış bir cihazın açık oturumunu saniyeler
-içinde düşürür — doğrudan WebSocket yolunda da aktarma yolunda da. Bir cihazın
-bağlantısını kesmek için yeniden bağlanmasını beklemeniz gerekmez.
-
-Bir bağlantıyla geldiğinde — telefonda ya da bir tarayıcıda — **URL parçası** içinde,
-yani `#` sonrasındaki ve tarayıcının sayfanın ana makinesine yaptığı istekte
-göndermediği bölümde taşınır. Ancak sayfanın JavaScript'i onu yine de okuyabilir;
-bu yüzden o ana makineye güvenin ve bağlantıyı bir sır olarak saklayın. Web
-istemcisinin ayrıca bir bağlantı formu vardır; orada sunucuyu ve anahtarı doğrudan
-yapıştırırsınız. Bir de yalnızca o tarayıcı için üretilmiş bir kimlik bilgisi
-karşılığında kullandığı bir davet kodu vardır.
+Bir filo çalışanı, çalıştırdığı işleri sandbox içine almaz ve olağan ajan dağıtımı filo üzerinden geçmez. Bkz. [Bir filo çalışanı çalıştırın](/tr-TR/kilavuz/nasil-yapilir/filo-workeri-calistirma/).
 
 ## İlgili kavramlar
 
-- [Çalışma alanları ve yalıtım](/tr-TR/kilavuz/kavramlar/calisma-alanlari/): her RPC çağrısının neden kendi çalışma alanı kimliğini taşıdığı ve veritabanı bölünmesinin yalıtımı nasıl yapısal kıldığı
-- [Mimari](/tr-TR/kilavuz/kavramlar/mimari/): kod tabanının sunucu ve istemcileri etrafında nasıl yapılandırıldığı
-- [Uzaktan kontrol ve mobil](/tr-TR/kilavuz/kavramlar/uzaktan-kontrol/): telefon eşleştirme ve güvenlik modeli
+- [Mimari](/tr-TR/kilavuz/kavramlar/mimari/): verilerin ve kimlik bilgilerinin nerede durduğu ve sunucudan dışarı neyin çıktığı
+- [Çalışma alanları ve yalıtım](/tr-TR/kilavuz/kavramlar/calisma-alanlari/)
+- [Uzaktan kontrol ve mobil](/tr-TR/kilavuz/kavramlar/uzaktan-kontrol/)
 
 ## İlgili kılavuzlar
 
-- [Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/): `cc_server`’ı başlatın ve bir istemci eşleştirin
-- [Uzak bir sunucuya bağlanma](/tr-TR/kilavuz/nasil-yapilir/uzak-sunucuya-baglanma/): masaüstü ya da web istemcisini başka bir yerdeki bir sunucuya yönlendirin
-- [Bir cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/): bir telefon, ikinci bir tarayıcı ya da başka bir masaüstü ekleyin
-- [Bir filo worker’ı çalıştırma](/tr-TR/kilavuz/nasil-yapilir/filo-workeri-calistirma/): kiralanmış işleri çeken bir `cc_worker` ekleyin
+- [Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/)
+- [Uzak bir sunucuya bağlanma](/tr-TR/kilavuz/nasil-yapilir/uzak-sunucuya-baglanma/)
+- [Bir cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/)
+- [Bir filo worker’ı çalıştırma](/tr-TR/kilavuz/nasil-yapilir/filo-workeri-calistirma/)

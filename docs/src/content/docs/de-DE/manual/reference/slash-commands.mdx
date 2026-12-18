@@ -2,13 +2,13 @@
 title: Slash-Befehle
 description: Alle Befehle, die du im Composer tippen kannst, was sie bewirken und wo sie laufen.
 slug: de-DE/handbuch/referenz/slash-befehle
-sourceHash: 38430a6315b112c92a7806d1c28dff8a0285e363
+sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
 ---
 
 Befehle, die du im Composer eines Bereichs tippst. Sie fallen in drei Gruppen, je nachdem, wo sie wirken, und der Unterschied zählt: Ein **lokaler** Befehl reist nie als Nachricht, erscheint also weder im Transkript noch erreicht er einen Agenten.
 
 | Wo es läuft | Was das heißt                                                                                      |
-| ----------- | -------------------------------------------------------------------------------------------------- |
+| ------------- | ---------------------------------------------------------------------------------- |
 | **Lokal**   | Der Client erledigt es (oder eine vom Client angestoßene Server-Operation). Der Befehl reist nie als Nachricht, also sieht ihn kein Agent. |
 | **Seitlich** | Ein serverseitiger Modellaufruf über die Unterhaltung. Die Unterhaltung ändert sich nicht.       |
 | **Dispatch** | Setzt einen Modus oder eine Vorgabe für den Lauf, den die Nachricht startet.                     |
@@ -19,27 +19,21 @@ Befehle, die du im Composer eines Bereichs tippst. Sie fallen in drei Gruppen, j
 
 ### `/plan`
 
-**Lokal → Dispatch.** Schaltet den Plan-Modus an der Unterhaltung ein: ein vollständig lesender Worktree und eine Werkzeugfläche, die bei `read` gedeckelt ist. Das Lieferergebnis des Agenten ist ein Plan, keine Bearbeitung. Ein bloßes `/plan` schaltet nur den Modus und reist nie als Nachricht; mit Prompt startet der Rest der Zeile den Lauf.
+**Lokal → Dispatch.** Schaltet den Plan-Modus an der Unterhaltung ein: ein vollständig lesender Worktree und eine Werkzeugfläche, die bei `read` gedeckelt ist. Ein bloßes `/plan` schaltet nur den Modus und reist nie als Nachricht; mit Prompt startet der Rest der Zeile den Lauf.
 
 ### `/goal [flags] <objective>`
 
 **Start.** Startet ein dauerhaftes Ziel: Der Agent arbeitet am Ziel in Abschnitten, über Neustarts hinweg, bis der Server verifiziert, dass es fertig ist, eine Person es schließt oder es eine Grenze erreicht. Siehe [Ein Ziel verfolgen](/de-DE/handbuch/anleitungen/ziel-verfolgen/).
 
-`/goal` mit Text öffnet zuerst **Ziel schärfen**: einen kurzen Durchgang, der nach Erfolgskriterien fragt, die eine Auswertung ohne eigenes Urteil entscheiden kann, nach den Prüfungen, die bestehen müssen, nach Grenzen des Umfangs und Stoppbedingungen; danach bietet er einen eigenen Checker, frische Abschnitte und das Beantworten der eigenen Fragen an. Jeder Schritt bietet *Überspringen und wie geschrieben ausführen*. Der Durchgang ist die Vorgabe, kein Tor.
+`/goal` mit Text öffnet zuerst **Ziel schärfen**: einen kurzen Durchgang, der nach Erfolgskriterien fragt, die eine Auswertung ohne eigenes Urteil entscheiden kann, nach den Prüfungen, die bestehen müssen, nach Grenzen des Umfangs und Stoppbedingungen; danach bietet er einen eigenen Checker, frische Abschnitte und das Beantworten der eigenen Fragen an. Jeder Schritt bietet **Überspringen und wie geschrieben ausführen** an.
 
-Flags dürfen überall in der Nachricht stehen: `--budget <dollars>` (das Budget des Ziels, standardmäßig 50), `--max <N>` (eine Obergrenze für Abschnitte), `--days <N>` (eine Frist), `--check "<command>"` (bis zu 5), `--checker <agent>`, `--fresh` und `--unattended wait|assume`. Ein unbekanntes oder wiederholtes Flag wird abgelehnt, und der Entwurf bleibt im Eingabefeld. Eine Zahl am Anfang des Ziels ist Teil des Ziels. Die Abschnitte `## Success criteria`, `## Boundaries`, `## Stop conditions` und `## Checks` werden zum Vertrag des Ziels.
+Flags dürfen überall in der Nachricht stehen: `--budget <dollars>` (das Budget des Ziels, standardmäßig 50), `--max <N>` (eine Obergrenze für Abschnitte), `--days <N>` (eine Frist), `--check "<command>"` (bis zu 5), `--checker <agent>`, `--fresh` und `--unattended wait|assume`; [Ein Ziel starten](/de-DE/handbuch/anleitungen/ziel-verfolgen/#ein-ziel-starten) beschreibt, was jedes davon tut. Ein unbekanntes oder wiederholtes Flag wird abgelehnt, und der Entwurf bleibt im Eingabefeld. Die Abschnitte `## Success criteria`, `## Boundaries`, `## Stop conditions` und `## Checks` werden zum Vertrag des Ziels.
 
-`/goal pause`, `/goal resume` und `/goal drop` sind keine Slash-Befehle. Pausieren, Fortsetzen und Stoppen liegen auf der Zielkarte im Bereich **Allgemein** der Unterhaltung und auf der Seite des Ziels (Seitenleiste → **Ziele**). Fortsetzen und das Erhöhen des Budgets gehören der Person, die das Ziel gestartet hat.
-
-:::note[Warum es überhaupt unterbricht]
-Ein autonomes Ziel ist die eine Stelle, an der ein vages Briefing wirklich teuer ist. Der Lauf arbeitet stundenlang an einem Ziel, dessen „fertig“ niemand festgelegt hat, und meldet dann Erfolg nach seinen eigenen Maßstäben. Fünf Fragen sind billiger als ein Lauf über Nacht, der fertig war, sobald er sich fertig fühlte.
-:::
+`/goal pause`, `/goal resume` und `/goal drop` sind keine Slash-Befehle. Pausieren, Fortsetzen und Stoppen liegen auf der Zielkarte im Bereich **Allgemein** der Unterhaltung und auf dem Tab des Ziels.
 
 ### `/loop [every <interval>] [flags] <prompt>`
 
 **Start.** Erstellt einen Zeitplan, der den Agenten jetzt mit dem Prompt weckt und dann erneut: in jedem Intervall (mindestens 60 Sekunden) oder, ohne `every`, nach einer Verzögerung, die der Agent jedes Mal selbst wählt (1 bis 60 Minuten). `--max <N>` begrenzt die Läufe, `--days <N>` beendet ihn (standardmäßig 30 Tage), `--budget <dollars>` begrenzt seine Ausgaben. Siehe [Zeitpläne und Weckrufe](/de-DE/handbuch/anleitungen/zeitplaene-weckrufe/).
-
-`/loop` startet kein Ziel mehr, und eine führende Zahl ist keine Anzahl von Läufen.
 
 ### `/schedule <when> [flags] <prompt>`
 
@@ -47,15 +41,13 @@ Ein autonomes Ziel ist die eine Stelle, an der ein vages Briefing wirklich teuer
 
 ### `/refine`
 
-**Start.** Fragt nach einem kurzen, nur lesenden Review der Arbeit der Unterhaltung, das Verbesserungen an Speicher, Richtlinien, Agentennotizen oder Skills vorschlagen kann. Vorschläge warten auf der Seite **Verbesserungen**, bis jemand sie annimmt. Höchstens ein Review pro Unterhaltung alle 20 Minuten.
+**Dispatch.** Fragt nach einem kurzen, nur lesenden Review der Arbeit der Unterhaltung, das Verbesserungen an Speicher, Richtlinien, Agentennotizen oder Skills vorschlagen kann. Vorschläge warten auf dem Tab **Verbesserungen** von [**Einstellungen → Arbeitsbereich → Gedächtnis**](/de-DE/handbuch/anleitungen/gedaechtnis-verwalten/#über-verbesserungen-entscheiden), bis jemand sie annimmt. Höchstens ein Review pro Unterhaltung alle 20 Minuten.
 
-`/goal`, `/loop`, `/schedule` und `/refine` wirken nur in einer Nachricht, die du selbst tippst; von einem Agenten, einer Pipeline oder einem Weckruf ist derselbe Text eine gewöhnliche Nachricht. Ein `/goal`, `/loop` oder `/schedule`, das sich nicht lesen lässt, behält deinen Entwurf, und eine Zeile über dem Text im Eingabefeld sagt, was nicht stimmt.
+`/goal`, `/loop`, `/schedule` und `/refine` wirken nur in einer Nachricht, die du selbst tippst, auf beiden Adaptern; von einem Agenten, einer Pipeline oder einem Weckruf ist derselbe Text eine gewöhnliche Nachricht. Ein `/goal`, `/loop` oder `/schedule`, das sich nicht lesen lässt, behält deinen Entwurf, und eine Zeile über dem Text im Eingabefeld sagt, was nicht stimmt.
 
 ### `/vibe [task]`
 
-**Dispatch.** Macht aus der Sitzung eine **Leitung**: die eigenen Werkzeuge fallen auf `read` plus fünf Worker-Verben, und Hintergrund-Worker übernehmen das Bearbeiten. Siehe [Hintergrund-Worker steuern](/de-DE/handbuch/anleitungen/hintergrund-worker-steuern/).
-
-Kein Worker überlebt den Modus. Verlassen beendet jeden von ihnen.
+**Dispatch. Nur das eingebaute Harness.** Macht aus der Sitzung eine **Leitung**: die eigenen Werkzeuge fallen auf `read` plus fünf Worker-Verben, und Hintergrund-Worker übernehmen das Bearbeiten. Siehe [Hintergrund-Worker steuern](/de-DE/handbuch/anleitungen/hintergrund-worker-steuern/).
 
 ---
 
@@ -63,35 +55,29 @@ Kein Worker überlebt den Modus. Verlassen beendet jeden von ihnen.
 
 ### `/compact`
 
-**Lokal → Server.** Faltet älteren Verlauf in eine verankerte Zusammenfassung und macht auf dem verdichteten Kontext weiter. Kein Argument, das das Modell sieht: der Befehl reist nie als Nachricht, und der Verdichtungsdurchgang nimmt keinen Fokushinweis.
+**Lokal → Server.** Faltet älteren Verlauf in eine verankerte Zusammenfassung und macht auf dem verdichteten Kontext weiter. Er nimmt kein Argument entgegen. Solange ein Agent noch arbeitet, wird er mit „Ein Agent arbeitet noch. Verdichte, wenn der Zug abgeschlossen ist.“ abgelehnt.
 
 ### `/shake [target]`
 
 **Lokal → Server.** Wirft schweren Inhalt **ohne** Zusammenfassung ab: kein Modellaufruf, jedes Wort bleibt, nur der Ballast wird geleert, den ohnehin niemand noch einmal lesen würde.
 
 | Parameter     | Fällt weg                                    |
-| ------------- | -------------------------------------------- |
+| ------------- | --------------------------------- |
 | `tool_output` | Ältere Tool-Ergebnisse, in denen nichts passiert ist (Vorgabe) |
 | `images`      | Alte Screenshots, ihr Text bleibt            |
 | `all`         | Beides                                       |
-
-Das ist der Ausweg für „mein Kontext ist voll, aber ich will keine Zusammenfassung“.
 
 ### `/context [agent]`
 
 **Lokal.** Öffnet den Kontext dieses Agenten in einem eigenen Tab: jeden Abschnitt und jeden Teil seines Kontextfensters, also System-Prompt, Skills, Kontextdateien, Tool-Schemas, Verlauf und Bilder, mit den Kosten jedes Teils und dem Wortlaut dahinter.
 
-Der Tab hängt am Paar (Bereich, Agent). Ein zweites Mal fokussiert denselben Tab, statt Kopien derselben Aufschlüsselung zu stapeln.
-
-In einem Bereich mit **mehr als einem Agenten** öffnet ein bloßes `/context` das Fenster, das die Anzeige **Kontextnutzung** in der Kopfzeile gerade liest: den Agenten, der hier zuletzt gearbeitet hat, also den, dessen Nachricht unten im Verlauf steht. Der Tab heißt `Kontext · <name>`, damit klar ist, wessen Kontext das ist. Einen anderen nennst du zum Wechseln: `/context qa` (das `@` ist optional). Ein getippter Name trifft nur exakt, nie ungefähr. Zwei Agenten halten zwei verschiedene Fenster, also wäre ein Beinahe-Treffer, der das andere öffnet, eine Antwort, die plausibel aussieht und zu einer Frage gehört, die du nicht gestellt hast.
-
-Hinter der Anzeige **Kontextnutzung** in der Kopfzeile des Bereichs steckt dieselbe Ansicht, und sie folgt demselben Agenten. Befehl und Anzeige können sich hier nie darüber uneinig sein, was „der Kontext“ meint.
+In einem Bereich mit **mehr als einem Agenten** öffnet ein bloßes `/context` das Fenster, das die Anzeige der Kontextnutzung in der Kopfzeile gerade liest: den Agenten, der hier zuletzt gearbeitet hat, also den, dessen Nachricht unten im Verlauf steht. Der Tab heißt `Context · <name>`, damit klar ist, wessen Kontext das ist. Einen anderen nennst du zum Wechseln: `/context qa` (das `@` ist optional). Ein getippter Name muss genau übereinstimmen.
 
 ---
 
 ## Nach der Unterhaltung fragen
 
-Sie verbrauchen einen Modellaufruf und **ändern die Unterhaltung nie**. Der nächste echte Zug des Agenten sieht genau das, was er sonst auch gesehen hätte. Genau darin liegt der Wert der Frage.
+Diese Befehle verbrauchen einen Modellaufruf und **ändern die Unterhaltung nie**.
 
 ### `/handoff [focus]`
 
@@ -100,10 +86,6 @@ Sie verbrauchen einen Modellaufruf und **ändern die Unterhaltung nie**. Der nä
 ### `/btw <question>`
 
 **Seitlich.** Beantwortet eine Frage zur bisherigen Arbeit, ohne Frage oder Antwort ins Transkript zu schreiben.
-
-:::note[Zwei Befehle, eine Implementierung]
-Beide haben dieselbe Form: die Unterhaltung nehmen, wie sie steht, eine Frage dazu stellen, keine der beiden Seiten speichern. Einmal implementiert, damit „der Kontext bisher“ nicht in zwei Bedeutungen auseinanderläuft.
-:::
 
 ---
 
@@ -119,7 +101,7 @@ Beide haben dieselbe Form: die Unterhaltung nehmen, wie sie steht, eine Frage da
 
 ### `/dump`
 
-**Lokal.** Kopiert das Transkript als Markdown in die Zwischenablage, Tool-Aufrufe in einklappbaren Blöcken. Überlegungen bleiben absichtlich draußen: ein Transkript in einem Fehlerbericht liest ein Mensch.
+**Lokal.** Kopiert das Transkript als Markdown in die Zwischenablage, Tool-Aufrufe in einklappbaren Blöcken. Überlegungen bleiben außen vor.
 
 ---
 
@@ -131,27 +113,30 @@ Beide haben dieselbe Form: die Unterhaltung nehmen, wie sie steht, eine Frage da
 
 ### `/skill:<name> [args]`
 
-**Dispatch.** Wendet einen installierten Skill an. Skills liegen unter dem eigenen Präfix `skill:`, damit sie sich den Namensraum nicht mit den eingebauten Befehlen teilen. Sonst wäre ein Skill namens `plan` dauerhaft unerreichbar.
+**Start. Nur das eingebaute Harness.** Wendet einen installierten Skill an.
 
 ### `/<your-command> [args]`
 
-**Dispatch.** Jede Markdown-Datei im Repo unter `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` oder `.opencode/commands`. Ein verschachteltes `foo/bar.md` erreichst du auch als `foo:bar`.
+**Start. Nur das eingebaute Harness.** Jede Markdown-Datei im Repo unter `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` oder `.opencode/commands`. Ein verschachteltes `foo/bar.md` erreichst du auch als `foo:bar`.
 
-Platzhalter: `$1`, `$@`, `$@[start:length]` und `$ARGUMENTS`. Das Frontmatter darf `description` setzen (Autovervollständigung im Composer). `allowed-tools` und `model` werden aus der Datei gelesen, ein Aufruf eines Benutzerbefehls setzt derzeit aber nur Argumente in den Text ein und ändert weder das Modell noch die Werkzeugfläche des Laufs.
-
-Skills werden nur als `/skill:<name>` erreicht, sodass ein selbst geschriebener Befehl nie mit einem kollidiert.
+Vorlagen: `$1`, `$@`, `$@[start:length]` und `$ARGUMENTS`; ohne Platzhalter werden die Argumente an den Text angehängt. Der Hauptteil des Befehls ersetzt deine Nachricht; Frontmatter wie `allowed-tools` oder `model` ändert weder das Modell noch die Werkzeugfläche des Laufs. Repo-Befehle erscheinen nicht in der Autovervollständigung des Eingabefelds.
 
 ---
 
 ## Magische Schlüsselwörter
 
-Keine Befehle. Ein allein stehendes Wort in Kleinbuchstaben irgendwo im Prompt hängt für diesen Zug eine versteckte Anweisung an.
+Keine Befehle. Auf dem eingebauten Harness hängt ein allein stehendes Wort in Kleinbuchstaben irgendwo im Prompt für diesen Zug eine versteckte Anweisung an.
 
 | Wort          | Wirkung                                                            |
 | ------------- | ------------------------------------------------------------------ |
 | `ultrathink`  | Maximale Denkanstrengung für den Zug                               |
 | `orchestrate` | Unabhängige Arbeit parallel delegieren und jede Phase prüfen       |
 
-Der Abgleich ist absichtlich streng an den Wortgrenzen. `orchestrate,` trifft; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` und `orchestrate()` nicht. Umschlossene Codeblöcke, Inline-Abschnitte und XML-Abschnitte werden zuerst maskiert. Sonst würde ein eingefügter Stacktrace ändern, wie der Agent sich verhält.
+`orchestrate,` trifft; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` und `orchestrate()` nicht, und Wörter in umschlossenen Codeblöcken, Inline-Code und XML-Abschnitten werden ignoriert.
 
----
+## Siehe auch
+
+- [Mit einem Agenten chatten](/de-DE/handbuch/anleitungen/mit-agent-chatten/)
+- [Planmodus nutzen](/de-DE/handbuch/anleitungen/planmodus/)
+- [Ein Ziel verfolgen](/de-DE/handbuch/anleitungen/ziel-verfolgen/)
+- [Unterhaltungsverlauf](/de-DE/handbuch/konzepte/unterhaltungsverlauf/)

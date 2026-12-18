@@ -2,96 +2,59 @@
 title: Garde-fous — une seule politique pour chaque action modificatrice
 description: Pourquoi Control Center fait passer chaque effet secondaire d’un agent par un moteur unique qui autorise, demande ou refuse, pourquoi la taxonomie d’ActionClass reste volontairement réduite et ce que le réglage d’autonomie change réellement.
 slug: fr-CA/manuel/concepts/garde-fous
-sourceHash: bb98b2ca26ae104ab7701d4d381cd5c41d25d32f
+sourceHash: a2ef3ba771a3ecea9a3984566e6e79e5ecae77f6
 ---
 
-Les agents de Control Center peuvent supprimer des fichiers, pousser des
-branches, publier des demandes de tirage et appeler des API externes. Chacune
-de ces actions représente un _type_ de risque différent et, pendant longtemps,
-une seule d’entre elles — les commandes shell — avait une politique. Les
-garde-fous existent pour répondre uniformément à une seule question, pour
-chaque action modificatrice qu’un agent peut poser, peu importe l’environnement
-d’exécution ou l’outil qui la propose : **cette action est-elle autorisée,
-exige-t-elle une approbation, ou est-elle refusée?**
+Les agents de Control Center peuvent supprimer des fichiers, pousser des branches, publier des demandes de tirage et appeler des API externes. Les garde-fous répondent uniformément à une seule question, pour chaque action modificatrice qu’un agent peut poser, peu importe l’environnement d’exécution ou l’outil qui la propose : **cette action est-elle autorisée, exige-t-elle une approbation, ou est-elle refusée?**
 
 ## Un seul moteur, tous les points de passage obligés
 
-Il n’existe qu’un seul moteur de politiques. Il est consulté à chaque point où
-une action peut quitter le système : le registre d’outils du harnais intégré, la
-barrière du répartiteur MCP côté serveur et les mutations d’opérations de dépôt.
-Une règle écrite une seule fois s’applique donc autant à l’environnement
-d’exécution intégré qu’aux CLI d’agents externes : il n’existe aucun second
-chemin, plus discret, pour la contourner. Une règle peut aussi cibler un préfixe de commande plutôt qu’une classe d’action : les deux formes coexistent dans le même magasin.
+Il n’existe qu’un seul moteur de politique. Il est consulté chaque fois qu’une action peut sortir du système : les outils de l’agent intégré, les outils que Control Center sert à Claude Code, le shell, les écritures de fichiers et les outils web de Claude Code (par un hook), la passerelle de publication et les opérations que les personnes lancent dans l’application. Une règle écrite une seule fois s’applique donc à chaque adaptateur, et un appel émis depuis un script du [mode code](/fr-CA/manuel/concepts/mode-code/#approbations-et-questions) passe par la même barrière qu’un appel direct.
 
-Le moteur ne remplace toutefois pas le bac à sable du système d’exploitation, et
-le bac à sable ne le remplace pas non plus. Ils répondent à des questions
-différentes : les garde-fous décident si un appel que Control Center peut voir a
-le droit de se produire, tandis que le bac à sable limite ce que le processus
-résultant peut atteindre. `cc_server` applique le bac à sable là où l’hôte offre
-un backend — mais [Windows n’en offre aucun et Linux exige `bwrap` et
-`socat`](/fr-CA/manuel/concepts/bac-a-sable-et-securite/). Sur ces hôtes, seules
-les exécutions du propriétaire du serveur démarrent, à moins que celui-ci n’ait
-désactivé le bac à sable pour tout le monde avec `--sandbox off`. Pour toute
-exécution qui démarre sans bac à sable, les garde-fous constituent la couche de
-contrôle la plus externe plutôt qu’une
-politique posée au-dessus d’un socle, ce qu’il vaut la peine de savoir avant de
-décider à quel point être permissif.
-
-### Appels faits par un script
-
-Un script du [mode code](/fr-CA/manuel/concepts/mode-code/) appelle des outils dans du code, plusieurs à la fois, mais chacun de ses appels est un appel d’outil distinct adressé au moteur. Il passe par la même porte du harnais ou du répartiteur MCP qu’un appel direct, avec les mêmes règles, la même demande d’approbation et la même entrée d’audit, et rien de ce qu’il fait n’est approuvé parce que l’appel `repl` qui l’a démarré l’était.
-
-Deux règles supplémentaires s’appliquent aux appels d’un script, car un seul script peut faire des centaines d’appels et intercepter chaque refus :
-
-- au plus 10 de ses appels parviennent à une personne pour approbation; les suivants qui exigeraient une personne sont refusés sans carte;
-- une fois qu’une personne refuse l’un de ses appels, le reste de ses appels qui exigent une approbation est refusé sans demande.
-
-Une carte soulevée par un script l’indique et vous permet d’ouvrir le script. Si le script se termine pendant que la carte est ouverte, la carte est retirée, et une réponse qui arrive après est enregistrée comme un refus et n’approuve rien.
+Le moteur ne remplace pas le bac à sable du système d’exploitation, et le bac à sable ne le remplace pas non plus. Les garde-fous décident si un appel que Control Center peut voir a le droit de se produire, tandis que le bac à sable limite ce que le processus résultant peut atteindre. Pour toute exécution qui démarre [sans bac à sable](/fr-CA/manuel/concepts/bac-a-sable-et-securite/#agents-sur-un-hôte-sans-bac-à-sable), les garde-fous constituent la couche de contrôle la plus externe, ce qu’il vaut la peine de savoir avant de décider à quel point être permissif.
 
 ## ActionClass : une taxonomie volontairement fermée
 
-Chaque outil modificateur déclare à quelles **ActionClasses** il appartient,
-parmi un ensemble fermé de quatorze classes d’effet. Six d’entre elles demandent
-d’abord par défaut; les autres autorisent, et seule une règle change cela.
+Chaque outil modificateur déclare à quelles **classes d’action** il appartient, parmi un ensemble fermé de dix-huit. Dix d’entre elles demandent d’abord par défaut ; les autres autorisent, et seule une règle change cela.
 
-| Classe                     | Valeur par défaut    | Ce qu’elle couvre                                                          |
-| -------------------------- | -------------------- | -------------------------------------------------------------------------- |
-| `fileDelete`               | **Demander d’abord** | Supprimer un fichier (une écriture de type suppression, `rm`)              |
-| `gitPush`                  | **Demander d’abord** | Pousser vers un dépôt git distant                                          |
-| `prCreate`                 | **Demander d’abord** | Créer une demande de tirage                                                |
-| `prPublish`                | **Demander d’abord** | Publier une revue ou fusionner une PR                                      |
-| `vendorSyncWrite`          | **Demander d’abord** | Écrire dans un outil de suivi externe (Linear, Jira, synchronisation GitHub) |
-| `fileWriteOutsideWorktree` | Autoriser            | Écrire un fichier hors de l’arbre de travail isolé                         |
-| `gitCommit`                | Autoriser            | Créer un commit git                                                        |
-| `networkEgress`            | Autoriser            | Sorties réseau (récupération sur le Web, HTTP arbitraire)                  |
-| `secretAccess`             | Autoriser            | Lire un secret ou un justificatif d’authentification                       |
-| `packageInstall`           | Autoriser            | Installer un paquet (npm, pip, pub, brew)                                  |
-| `processSpawn`             | Autoriser            | Lancer un processus (le shell et tout ce qui appelle le shell)             |
-| `workspaceMutation`        | Autoriser            | Modifier la structure de l’espace de travail (dépôts, espaces, agents)     |
-| `enclosureControl`         | Autoriser            | Piloter une enceinte (rig) : démarrer une VM, lui envoyer des entrées      |
-| `hostExecution`            | **Demander d’abord** | Exécuter une commande sur l’hôte du serveur hors de tout bac à sable, à la demande d’un agent : tâches d’environnement, processus, piles compose, et `eval` lorsque son noyau s’exécute sans confinement |
+| Action | Classe | Valeur par défaut | Ce qu’elle couvre |
+| --- | --- | --- | --- |
+| **Supprimer un fichier** | `fileDelete` | Demander d’abord | Supprimer un fichier (une écriture de type suppression, `rm`) |
+| **Écrire hors de l'arbre de travail** | `fileWriteOutsideWorktree` | Autoriser | Écrire un fichier hors de l’arbre de travail isolé |
+| **Créer un commit** | `gitCommit` | Autoriser | Créer un commit git |
+| **Pousser vers un dépôt distant** | `gitPush` | Demander d’abord | Pousser vers un dépôt git distant |
+| **Ouvrir une pull request** | `prCreate` | Demander d’abord | Créer une demande de tirage |
+| **Mettre à jour ou fusionner une pull request** | `prPublish` | Demander d’abord | Commenter, modifier, examiner ou fusionner une demande de tirage |
+| **Écrire dans un outil de suivi externe** | `vendorSyncWrite` | Demander d’abord | Écrire des tickets dans Linear, Jira ou GitHub |
+| **Accéder au réseau** | `networkEgress` | Autoriser | Si le bac à sable dispose d’un réseau, et les récupérations web |
+| **Lire un secret** | `secretAccess` | Autoriser | Lire un secret ou un justificatif d’authentification |
+| **Installer un paquet** | `packageInstall` | Autoriser | Installer un paquet (npm, pip, pub, brew) |
+| **Exécuter un processus** | `processSpawn` | Autoriser | Lancer un processus (le shell et tout ce qui appelle le shell) |
+| **Modifier la structure de l'espace de travail** | `workspaceMutation` | Autoriser | Modifier les dépôts et les agents |
+| **Piloter une enceinte (rig)** | `enclosureControl` | Autoriser | Démarrer une VM, lui envoyer des entrées |
+| **Exécuter des commandes sur l'hôte** | `hostExecution` | Demander d’abord | Exécuter une commande sur l’hôte du serveur hors de tout bac à sable, à la demande d’un agent : tâches d’environnement, processus, piles compose, et `eval` lorsque son noyau s’exécute sans confinement |
+| **Modifier espaces, conversations et exécutions** | `controlPlaneWrite` | Demander d’abord | Créer ou modifier un espace ou une conversation, partager un espace, suspendre ou arrêter une autre exécution, désactiver un pipeline |
+| **Démarrer des exécutions dans d'autres espaces et pipelines** | `runStart` | Demander d’abord | Réveiller un agent dans un autre espace, démarrer ou relancer un pipeline, reprendre une exécution |
+| **Supprimer espaces, pipelines et exécutions** | `controlPlaneDelete` | Demande toujours | Supprimer un espace, un pipeline, un déclencheur, une planification, une exécution de pipeline |
+| **Modifier pipelines, déclencheurs et planifications** | `automationChange` | Demande toujours | Enregistrer ou activer un pipeline, enregistrer ou armer un déclencheur, enregistrer une planification |
 
-Les huit classes autorisées par défaut ont été choisies en supposant que le
-socle du bac à sable s’applique sous elles. C’est le cas là où l’hôte offre un
-backend, mais pas sous `--sandbox off`, ni pour les exécutions du propriétaire
-sous Windows ou sur une machine Linux dépourvue de `bwrap` et de `socat`. Si
-vous voulez que `fileWriteOutsideWorktree` ou `packageInstall` y soient
-contrôlés, c’est une règle que vous devez écrire.
+Les classes autorisées par défaut supposent le bac à sable sous-jacent. Lorsqu’une exécution n’a pas de bac à sable, encadrer **Écrire hors de l'arbre de travail** ou **Installer un paquet** est une règle que vous devez écrire.
 
-L’ensemble est fermé à dessein. Un nouvel outil modificateur qui ne déclare
-aucune classe échoue au test de cliquet, de sorte que la taxonomie ne peut
-croître que par une décision explicite et argumentée — « la prolifération de la
-taxonomie signe la mort de cette fonctionnalité ». Quatorze classes suffisent à
-exprimer les politiques que les gens écrivent réellement (ne jamais pousser sans
-demander, ne jamais supprimer hors d’un arbre de travail, toujours autoriser les
-lectures) et sont assez peu nombreuses pour que l’interface des paramètres reste
-compréhensible.
+L’ensemble est fermé à dessein : un nouvel outil qui ne déclare aucune classe échoue à un test, si bien que la liste ne grandit que par une décision délibérée et reste assez courte pour se lire sur un seul écran.
+
+### Classes concernant Control Center lui-même
+
+Les quatre dernières classes couvrent un agent qui utilise Control Center plutôt que votre code (voir [Outils de Control Center](/fr-CA/manuel/reference/outils-mcp/#outils-de-control-center)). Un tel outil agit au nom du membre pour lequel l’exécution agit, avec les droits de ce membre lus au moment de l’appel, et fait ce que le clic de ce membre ferait lui-même. Ces classes diffèrent des autres de trois façons :
+
+- **Une personne doit se trouver derrière l’exécution.** Un appel qui déclare l’une de ces classes est refusé, avant toute carte, lorsque l’exécution n’agit pour personne : une étape de pipeline que personne n’a lancée à la main, une exécution qu’un autre agent a réveillée. Une exécution lancée par votre propre planification agit pour vous : elle vous demande, et une carte à laquelle personne ne répond [expire et est refusée](/fr-CA/manuel/guides/planifications-relances/).
+- **Seule cette personne ou un administrateur de l’espace de travail répond à la carte.** Un autre membre qui l’approuverait prêterait des droits qui ne sont pas les siens. Le texte de la carte est rédigé par le serveur à partir de ce qu’il a consulté (le nom de l’espace, le nombre de conversations qu’une suppression retire), jamais par l’agent.
+- **Deux d’entre elles ne peuvent pas être autorisées.** `controlPlaneDelete` et `automationChange` acceptent **Demander d’abord** ou **Refuser** et jamais **Autoriser** : aucune règle, à quelque portée que ce soit, aucun modèle de posture, aucune approbation permanente et aucun niveau d’autonomie ne passe outre la carte, et la carte n’offre aucun « retenir ce choix ».
+
+`controlPlaneWrite` et `runStart` demandent par défaut et acceptent une règle **Autoriser** comme toute autre classe.
 
 ## Règles et résolution des portées
 
-Une règle établit une correspondance
-`(scope, ActionClass | command prefix) → allow | prompt | deny`. Les portées
-s’emboîtent de la plus précise à la moins précise :
+Une règle associe `(scope, ActionClass | command prefix) → allow | prompt | deny`. Les règles se définissent dans **Paramètres → Espace de travail → Autorisations des agents**, où une simulation indique quelle règle déciderait d’une action (voir [Configurer les garde-fous](/fr-CA/manuel/guides/configurer-garde-fous/)). Les portées s’emboîtent de la plus spécifique à la moins spécifique :
 
 **espace > agent > espace de travail > préréglage du mode > valeur par défaut**
 
@@ -111,188 +74,54 @@ Deux décisions offrent des garanties fermes :
   les combine selon la règle la plus restrictive; lorsque plusieurs classes
   demandent une approbation, une seule confirmation les énumère toutes.
 
-Il n’existe volontairement aucun verrou par tour. Chaque appel d’outil résout de
-nouveau la politique à partir de zéro, de sorte que les demandes répétées pour
-la même action sont bornées par l’approbation temporaire propre à l’exploitant, plutôt que par quoi que ce soit lié au tour.
+Le préréglage d’un mode lecture seule refuse toutes les classes sauf **Accéder au réseau** et **Lire un secret** : la recherche est précisément sa raison d’être.
 
 ## Règles au niveau des arguments
 
-Une règle peut encadrer les ARGUMENTS d’une action, et pas seulement son verbe.
-« Peut pousser » et « peut pousser vers `feature/*` » sont deux affirmations
-différentes, et seule la seconde est un contrôle — une barrière de capacité qui
-n’autorise que le verbe est la configuration à l’origine de la plupart des
-incidents d’agents publiés.
-
-Une contrainte peut nommer :
-
-- **chemins** — motifs glob (`repos/**`, `!**/.env`)
-- **références** — références git, avec négation par `!` (`['**', '!main']` se
-  lit « toute branche sauf main »)
-- **hôtes** — destinations réseau, avec caractères génériques de sous-domaine
-  (`*.internal`)
-- **commandes** — préfixes de commande, mis en correspondance sur une limite de
-  mot
-- **outils** — l’outil exact qu’un appel nomme, afin qu’une approbation puisse ne couvrir qu’un seul outil plutôt que tous les outils au même effet
-- **plafonds** — `maxCount` / `maxMicros`, ce qui permet d’exprimer « supprimer
-  jusqu’à 50 fichiers »
-
-Trois propriétés découlent du fait de garder la grammaire fermée et sans boucle,
-et ces trois propriétés sont précisément l’objectif : chaque règle se présente
-comme une phrase que vous pouvez relire, chaque refus peut nommer la contrainte
-qui a correspondu, et l’ensemble de la politique peut être énuméré — vous pouvez
-voir ce qu’un agent peut faire *avant* qu’il ne s’exécute.
-
-Trois règles qui comptent :
+Une règle peut contraindre les arguments d’une action, pas seulement son verbe. « Peut pousser » et « peut pousser vers `feature/*` » sont deux affirmations différentes, et seule la seconde est un contrôle. Une contrainte peut nommer des chemins (`repos/**`, `!**/.env`), des références git (`['**', '!main']` se lit comme « toute branche sauf main »), des hôtes (`*.internal`), des préfixes de commande, l’outil exact, ou un plafond (« supprimer jusqu’à 50 fichiers »).
 
 - Une **règle contrainte est plus spécifique** qu’une règle non contrainte à la
   même portée, de sorte que « refuser la poussée vers `main` » l’emporte sur
   « autoriser la poussée » sans que personne ait à réfléchir à l’ordre.
-- Une règle **restrictive** (refus / demande) s’applique lorsque la requête
-  touche *l’une quelconque* des valeurs qu’elle nomme; une règle **permissive**
-  (autorisation) ne s’applique que lorsque la requête se trouve *entièrement* à
-  l’intérieur. Interpréter les deux de la même façon permettrait à un agent de
-  blanchir un chemin interdit en le regroupant avec un chemin inoffensif.
-- Une règle qui nomme une facette dont la requête ne dit rien n’est ni appliquée
-  ni ignorée : elle **est escaladée vers une approbation**. L’ignorer
-  silencieusement rendrait toute règle de branche protégée inopérante face à un
-  outil qui ne déclare pas sa référence; refuser silencieusement rejetterait
-  chaque poussée que l’extracteur ne peut pas décrire. Sans approbateur connecté,
-  la règle de refus par défaut déjà en place transforme cette escalade en refus.
+- Une règle **restrictive** (refus / demande) s’applique lorsque la requête touche *l’une quelconque* des valeurs qu’elle nomme ; une règle **permissive** (autorisation) ne s’applique que lorsque la requête se trouve *entièrement* à l’intérieur, si bien qu’un chemin interdit ne peut pas se glisser à côté d’un chemin innocent.
+- Une règle qui nomme quelque chose sur quoi la requête ne dit rien (une règle de branche face à un outil qui ne signale pas sa branche) demande à une personne plutôt que de deviner. Sans approbateur connecté, cela équivaut à un refus.
 
-## Ce qu’une règle de commande peut intercepter et ce qu’elle ne peut pas
-
-Une règle `commandPrefix` correspond sur une limite de mot : `git push` couvre
-`git push origin main`, mais pas `git pushx`. Elle ne normalise **pas** le shell.
-`git  push` (deux espaces), `cd sub && git push` et `GIT_DIR=… git push` sont
-toutes des chaînes différentes, et aucune ne correspond à une règle portant sur
-`git push`.
-
-Il s’agit d’une limite bien réelle, et elle est énoncée plutôt que dissimulée :
-les règles de commande sont un outil de commodité pour l’exploitant, qui sert à
-façonner le comportement ordinaire d’un agent, et **non** une frontière contre un
-agent hostile. Les frontières sont les classes d’effet (qu’un outil déclare et
-ne peut pas reformuler), le filet de commandes du mode sous le magasin de
-politiques, et le bac à sable du système d’exploitation sous les deux. Une règle
-de commande qui se résout en `allow` n’assouplit jamais ni l’un ni l’autre : le
-filet du mode s’exécute ensuite et son `deny` est définitif.
+Une règle de commande s’applique sur une frontière de mot (`git push` couvre `git push origin main`, mais pas `git pushx`) et ne normalise pas le shell : `cd sub && git push` est une chaîne différente. Les règles de commande encadrent le comportement courant d’un agent ; elles ne constituent **pas** une frontière contre un agent qui cache ce qu’il exécute. Ce sont les classes d’effet, la politique de commande du mode et le bac à sable du système qui le sont.
 
 ## Approbations temporaires
 
-Chaque carte d’approbation qu’une action d’agent fait surgir propose **Approuver pour 8 heures** lorsque l’action a quelque chose de plus étroit que sa classe à nommer. Choisir ce bouton écrit une véritable règle de politique, une approbation temporaire, dans le même magasin que les règles que vous définissez, avec la provenance `remembered` et une expiration :
+Chaque carte d’approbation qu’une action d’agent fait surgir propose **Approuver pour 8 heures** lorsque l’action a quelque chose de plus étroit que sa classe à nommer. Choisir ce bouton écrit une véritable règle de politique, une approbation temporaire, dans le même magasin que les règles que vous définissez :
 
 - **Limitée à un espace.** Elle est écrite pour l’espace d’où vient la question. Seule la réponse d’un administrateur peut être écrite pour tout l’espace de travail.
 - **Précise.** Elle nomme une famille de branches (approuver un push vers `feature/login` couvre `feature/**`, pas `main`), un dossier, un hôte, la commande exacte ou l’outil. Un commit est la seule action approuvée comme classe, pour cet espace : il n’a rien de plus étroit à nommer.
 - **À révocation automatique.** Elle se termine au bout de huit heures et peut être révoquée plus tôt sur la page des autorisations des agents.
 
-Une approbation temporaire ne fait qu’épargner une question. Elle répond à une décision Demander d’abord fixée à sa propre portée ou à une portée plus large, et jamais à un refus, quelle que soit la portée de ce refus. Elle est stockée à côté de la règle que vous avez définie pour l’action : modifier cette règle laisse l’approbation en place, et révoquer l’approbation laisse la règle en place.
+Une approbation temporaire ne fait qu’épargner une question. Elle répond à une décision Demander d’abord fixée à sa propre portée ou à une portée plus large, et jamais à un refus, quelle que soit la portée de ce refus. Modifier la règle de l’action laisse l’approbation en place, et révoquer l’approbation laisse la règle en place.
 
 Certains verrous demandent d’eux-mêmes une confirmation après que la politique a autorisé un appel : l’approbation déclarée par un outil, ou le filet de commandes d’un mode. Ils ne sautent leur question que pour une approbation temporaire qui nomme cet outil ou cette commande exacte. Régler l’action sur Autoriser ne les fait pas taire.
 
-Trois types de cartes gardent seulement deux boutons (refuser et approuver), car il n’y a rien à reporter : laisser le bac à sable exécuter des programmes depuis un dossier (l’approuver est déjà une autorisation enregistrée que vous pouvez révoquer), une opération destructive que vous confirmez une seule fois, et l’installation d’un skill (un skill modifié doit demander à nouveau).
-
-## Niveaux d’application
-
-Chaque règle en porte un :
-
-- **indicatif** — autoriser, mais consigner que la règle a correspondu. C’est le
-  chemin de l’adoption : déployez d’abord une règle stricte en mode indicatif,
-  consultez la piste d’audit pendant une semaine pour voir exactement ce qu’elle
-  *aurait* bloqué, puis promouvez-la. Sans ce palier, les politiques strictes ne
-  sont jamais activées.
-- **souple** — refuser, avec possibilité de passer outre pour quiconque détient
-  l’autorisation de dérogation, moyennant une justification consignée. La
-  dérogation est elle-même un événement audité.
-- **strict** (valeur par défaut) — refuser. Rien ne peut y déroger.
-
 ## Le palier géré
 
-L’exploitant d’une installation peut épingler une politique qu’aucun
-administrateur d’espace de travail ne peut assouplir. Les règles gérées résident
-côté serveur et sont fusionnées selon la règle **la plus restrictive** avec la
-chaîne propre à chaque espace de travail — elles ne forment pas une portée en
-tête de cette chaîne, parce qu’un `allow` géré placé en tête permettrait à
-l’installation de passer outre un refus d’un espace de travail, soit l’inverse de
-ce à quoi sert un mécanisme de resserrement. Une règle gérée ne peut donc jamais
-que resserrer.
-
-Définir `CC_SERVER_MANAGED_POLICY` comme un fichier JSON l’emporte entièrement
-sur les règles stockées, ce qui permet à un exploitant d’épingler une posture
-qu’aucune interface d’administration ne peut renverser — la réponse à « puis-je
-empêcher mes développeurs de désactiver les contrôles de sécurité? ».
+Le propriétaire du serveur peut épingler des règles qu’aucun administrateur d’espace de travail ne peut assouplir, dans un fichier JSON désigné par la variable d’environnement `CC_SERVER_MANAGED_POLICY`. Les règles gérées sont fusionnées avec celles de chaque espace de travail en retenant **la plus restrictive**, si bien qu’elles ne peuvent que resserrer.
 
 ## Le réglage d’autonomie est un profil, pas un système parallèle
 
-Le réglage d’autonomie par espace est un profil nommé qui s’applique à ce même
-magasin de politiques, et non un second mécanisme. Ses trois réglages sont
-stockés et transmis sous les valeurs `proposeOnly`, `actWithApproval` et
-`actFreely` (les formes avec traits d’union ne sont que de la prose d’interface,
-et `autonomy.setForSpace` rejette tout le reste). Le laisser non défini équivaut
-à `actWithApproval`.
+Le curseur d’autonomie propre à chaque espace et à chaque agent se combine aux règles une fois celles-ci résolues. Il ne peut pas transformer une règle **Demander d’abord** ou **Refuser** en oui silencieux.
 
-Voici l’effet de chacun sur une décision résolue :
+- **Proposer uniquement** refuse d’emblée toute action soumise à une règle, sur chaque adaptateur. L’agent peut toujours raisonner et répondre ; il ne peut simplement pas agir, et son message en explique la raison.
+- **Agir avec approbation** (et la valeur non définie) correspond à la barrière d’approbation fermée par défaut décrite ci-dessus.
+- **Agir librement** ignore les questions qu’aucune règle n’a posées : l’approbation propre à un outil, par exemple un appel à un outil d’un serveur MCP externe dans une exécution de l’agent intégré. Une règle **Demander d’abord** pose toujours sa question, et une règle **Refuser** bloque toujours.
 
-- **`proposeOnly`** refuse d’emblée tout outil soumis à une règle. L’agent peut
-  toujours raisonner et répondre; il ne peut simplement pas agir, et son message
-  en explique la raison.
-- **`actWithApproval`** (et la valeur non définie) correspond à la barrière
-  d’approbation fermée par défaut décrite ci-dessus.
-- **`actFreely`** préapprouve tout ce qui ne s’est pas résolu en un `deny` strict.
+La délégation entre agents est encadrée de la même façon : un plafond de profondeur de 3, la détection de cycles, un **plafond d’autonomie** (un délégataire n’agit jamais avec plus d’autonomie que son délégateur) et une **enveloppe budgétaire** (la délégation consomme le budget restant du délégateur et ne peut pas en créer davantage).
 
-Ce dernier mérite d’être énoncé sans détour plutôt qu’adouci : sous `actFreely`,
-une décision `prompt` n’est **pas** escaladée vers un approbateur — elle est
-autorisée et personne n’est consulté. Seule une règle `deny` explicite survit au
-réglage. `actFreely` est donc une concession délibérée d’autonomie, et non un
-simple réglage de commodité, et la règle de refus par défaut protège précisément
-le cas où cela compte (`actWithApproval`, la valeur par défaut).
+## Là où les garde-fous n’atteignent pas
 
-La délégation entre agents est protégée au point de passage obligé
-`delegate_task` par les quatre garde-fous : un plafond de profondeur (3 par
-défaut), la détection de cycles, un **plafond d’autonomie** (un délégataire ne
-peut jamais agir avec plus d’autonomie que son délégateur — un privilège ne peut
-pas être blanchi en confiant le travail à un agent plus libre) et une
-**enveloppe budgétaire** (la délégation est imputée au budget restant du
-délégateur et ne peut pas en créer davantage). Chaque refus est prononcé sans
-ambiguïté, la raison du garde-fou étant renvoyée mot pour mot à l’agent.
-
-## La matrice d’honnêteté des adaptateurs
-
-Tous les environnements d’exécution ne permettent pas à Control Center
-d’intercepter chaque action. Les CLI d’agents externes exécutent certains outils
-nativement, dans leur propre processus, là où aucune barrière ne peut
-s’interposer. Plutôt que de prétendre le contraire, chaque adaptateur porte une
-**matrice d’honnêteté** : pour chaque adaptateur, on indique si Control Center
-filtre la surface d’outils, intercepte les appels d’outils, observe le contrat
-d’achèvement, peut voir les outils natifs de l’exécuteur et si les outils
-exécutés dans le processus sont couverts par un profil de bac à sable.
-
-Deux entrées méritent d’être lues avant de faire confiance à une configuration.
-Le harnais intégré déclare que ses outils de fichiers exécutés dans le processus
-ne sont **pas** isolés par un bac à sable — la surface d’outils et ce moteur de
-politiques constituent la seule frontière de système de fichiers dont il dispose.
-Claude Code déclare que ses propres appels d’outils ne sont **pas**
-interceptables, parce qu’il est lancé avec `--dangerously-skip-permissions`;
-Control Center voit ses appels `mcp__*` et, au moyen d’un hook, ses lignes de commande `Bash`, tandis que ses propres outils de lecture, d’écriture et d’édition s’exécutent sans être vus.
-
-L’écran des paramètres affiche cette matrice, parce que la seule défaillance
-impardonnable pour un système de garde-fous est de revendiquer une couverture qui
-n’existe pas.
-
-## Sonder la politique avant qu’elle ne morde
-
-Les garde-fous se trouvent sous **Paramètres → Espace de travail → Autorisations
-des agents** (`/workspaces/<id>/settings/workspace/permissions`). Cet écran
-contient la matrice de politiques où les règles sont écrites, des modèles de
-politique, une sonde « et si ? », la piste d’audit des autorisations et la
-matrice d’honnêteté des adaptateurs.
-
-La sonde prend une classe d’action (ou une commande) et une portée, puis montre
-quelle règle a tranché et pourquoi. Comme la résolution est pure et
-déterministe — même action, même portée, même décision —, la réponse de la sonde
-est celle que l’agent obtiendra.
+Tous les environnements d’exécution ne permettent pas à Control Center de voir chaque action. Claude Code exécute ses propres outils de lecture dans son propre processus, où aucune barrière ne peut se placer : Control Center voit ses appels `Bash`, d’écriture de fichiers et web par un hook, ainsi que les outils qu’il sert, mais jamais ses lectures. Les outils de fichiers de l’agent intégré ne sont pas dans un bac à sable ; la surface d’outils et ce moteur sont donc leur seule frontière sur le système de fichiers. Lorsqu’un adaptateur ne peut pas imposer seul un mode lecture seule, un badge à côté du sélecteur de mode dans l’espace l’indique.
 
 ## Concepts connexes
 
 - [Bac à sable et sécurité](/fr-CA/manuel/concepts/bac-a-sable-et-securite/) : ce qui limite réellement l’exécution d’un agent et jusqu’où s’étend le socle du système d’exploitation sous ce moteur
+- [Autorisation](/fr-CA/manuel/concepts/autorisation/) : qui peut faire quoi, et la piste d’audit où aboutit chaque décision
 - [Mode code](/fr-CA/manuel/concepts/mode-code/) : scripts dont chaque appel d’outil passe par ce moteur
 - [Multijoueur — identité, adhésion et présence](/fr-CA/manuel/concepts/multijoueur/) : les espaces, les principaux et l’emplacement du réglage d’autonomie
 - [Configurer les garde-fous](/fr-CA/manuel/guides/configurer-garde-fous/) : écrire et tester des règles en pratique

@@ -1,6 +1,6 @@
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigger_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/cron_execution_ledger.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_engine.dart';
@@ -64,12 +64,12 @@ class _Engine implements PipelineEngine {
   final List<String> started = [];
   final List<Set<String>> armedBy = [];
   int failures = 0;
-  bool templateDeleted = false;
+  bool pipelineDeleted = false;
   int attempts = 0;
 
   @override
   Future<PipelineRun?> start(
-    String templateId, {
+    String pipelineId, {
     required String workspaceId,
     String? triggerEventType,
     Map<String, dynamic>? triggerPayload,
@@ -81,8 +81,8 @@ class _Engine implements PipelineEngine {
     bool dryRun = false,
   }) async {
     attempts++;
-    if (templateDeleted) {
-      throw PipelineTemplateNotFoundError('template deleted');
+    if (pipelineDeleted) {
+      throw PipelineNotFoundError('pipeline deleted');
     }
     if (failures > 0) {
       failures--;
@@ -106,7 +106,7 @@ PipelineTrigger _trigger({
 }) => PipelineTrigger(
   id: 't1',
   eventType: PipelineTrigger.scheduleEventType,
-  templateId: 'workspace_backup',
+  pipelineId: 'workspace_backup',
   workspaceId: 'ws1',
   enabled: true,
   cronExpression: schedule,
@@ -234,8 +234,8 @@ void main() {
     expect(triggers.trigger.nextRunAt, nextSundaySlot);
   });
 
-  test('a trigger left behind by a deleted template is not retried', () async {
-    engine.templateDeleted = true;
+  test('a trigger left behind by a deleted pipeline is not retried', () async {
+    engine.pipelineDeleted = true;
     final triggers = _Triggers(
       _trigger(schedule: '0 3 * * 0', nextRunAt: sundaySlot),
     );

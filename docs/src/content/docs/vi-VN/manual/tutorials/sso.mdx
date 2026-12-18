@@ -2,7 +2,7 @@
 title: Cho đội ngũ đăng nhập bằng SSO
 description: Kết nối Okta (SAML) với máy chủ Control Center của bạn và chạy trọn một lần đăng nhập từ đầu đến cuối.
 slug: vi-VN/so-tay/huong-dan/sso
-sourceHash: c2f12a9e11571d40cdfad8797038e018a994f922
+sourceHash: 3f70434479bf7da79cca953cfe45922d41f9b717
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
@@ -16,18 +16,11 @@ import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 - một người dùng được cấp phát tự động ở lần đăng nhập đầu tiên, và
 - một chính sách tư cách thành viên không gian làm việc do bạn chủ động chọn.
 
-Bạn sẽ cần một máy chủ do bạn quản trị (**chủ sở hữu máy chủ** — người vận hành
-bản cài đặt) và một ứng dụng IdP mà bạn có thể cấu hình. Dự trù 20 phút.
+Bạn cần là **chủ sở hữu máy chủ** và có một ứng dụng Okta mà bạn có thể cấu hình. Dự trù 20 phút.
 
 ## 1. Mở phần cài đặt đăng nhập một lần
 
-Đăng nhập vào Control Center, rồi vào
-**Cài đặt → Máy chủ → Đăng nhập một lần**. Màn hình chuyển đổi giữa
-**SAML** và **OpenID Connect**, cùng một thẻ **Cấp phát người dùng (SCIM)**.
-Hãy ở lại SAML.
-
-Mọi thứ trên màn hình này đều có phạm vi toàn máy chủ: một IdP xác thực con
-người trong mọi không gian làm việc, nên chỉ chủ sở hữu máy chủ mới sửa được.
+Đăng nhập vào Control Center, rồi vào **Cài đặt → Máy chủ → Đăng nhập một lần**. Giữ ở **SAML**.
 
 ## 2. Dán metadata của IdP
 
@@ -35,15 +28,7 @@ Trong Okta, mở tab **Sign On** của ứng dụng và sao chép XML metadata (
 tệp về rồi dán nội dung tệp). Quay lại Control Center, dán vào
 **XML metadata IdP** và nhấn **Kiểm tra kết nối**.
 
-Thông báo nổi cho biết endpoint đăng nhập của IdP — bằng chứng rằng metadata đã
-được phân tích, chứng chỉ đã được đọc và máy chủ có thể dựng một yêu cầu đăng
-nhập dựa trên đó (phép thử này chạy hết mọi thứ, chỉ thiếu vòng khứ hồi qua
-trình duyệt). Nếu thất bại, XML không phải một `EntityDescriptor` hoàn chỉnh
-(tab SAML trong Okta gọi nó là “Metadata URL”; hãy mở URL đó và sao chép nội
-dung nó trả về). Nút tương tự trên **OpenID Connect** thì kiểm tra tài liệu
-khám phá của issuer thay vào đó. Để bắt cả trường hợp chứng chỉ sắp hết hạn và
-xem IdP có nhận ra Control Center hay không, hãy dùng
-[công cụ kiểm tra ở bước 6](#6-kiểm-tra-ngay-trên-trang-này).
+Thông báo cho biết endpoint đăng nhập của IdP. Nếu thất bại, XML không phải là `EntityDescriptor` hoàn chỉnh: hãy mở “Metadata URL” của Okta và sao chép nội dung mà nó phục vụ.
 
 ## 3. Đăng ký Control Center tại IdP
 
@@ -53,64 +38,23 @@ hai giá trị mà họ yêu cầu):
 - **URL ACS**: `https://<your-server>/saml/acs`
 - **ID thực thể**: `https://<your-server>/saml`
 
-Các URL này bắt nguồn từ origin mà trình duyệt của người dùng truy cập tới. Nếu
-máy chủ chạy sau một tunnel hay reverse proxy, hãy đảm bảo origin ổn định
-(Cài đặt → Máy chủ → Kết nối & trạng thái → Chia sẻ máy chủ này hiển thị URL công khai) — hoặc ghim
-ID thực thể một cách minh thị trong trường **ID thực thể SP**.
-
-:::note[Sau NAT?]
-Đăng nhập SAML **không** cần IP công khai hay tên miền: IdP không bao giờ kết
-nối tới máy chủ của bạn — trình duyệt của người dùng mang theo vòng khứ hồi, nên
-localhost, LAN, VPN, Tailscale hay một tunnel đều dùng được. Có hai điều cần
-phân biệt rõ:
-
-- origin mà trình duyệt dùng phải **khớp** với URL ACS / ID thực thể đã đăng ký
-  tại IdP (hãy ghim ID thực thể nếu người dùng truy cập máy chủ dưới nhiều hơn
-  một origin),
-- **cấp phát SCIM là ngoại lệ** — IdP gọi thẳng tới máy chủ của bạn, nên nó cần
-  một tunnel hoặc URL công khai
-  ([cấp phát người dùng bằng SCIM](/vi-VN/so-tay/huong-dan-thuc-hanh/sso-scim)).
-  :::
+Các URL lấy từ địa chỉ mà trình duyệt của người dùng truy cập tới. Nếu mọi người truy cập máy chủ qua nhiều địa chỉ, hãy điền **ID thực thể SP** để giá trị luôn cố định.
 
 ## 4. Chọn những gì một lần đăng nhập cấp
 
-Hai chính sách quyết định điều gì xảy ra ở lần đăng nhập đầu tiên:
+Để **Thêm người dùng vào mọi không gian làm việc khi đăng nhập lần đầu** ở trạng thái bật khi chỉ có một nhóm. Tắt đi khi nhiều nhóm hoặc khách hàng cùng dùng máy chủ: khi đó mỗi người mới cần một lời mời vào không gian làm việc. Để **Cấp phát người dùng chưa có khi đăng nhập lần đầu** ở trạng thái bật.
 
-- **Thêm người dùng vào mọi không gian làm việc khi đăng nhập lần đầu** — hãy
-  để bật với triển khai một đội, nơi SSO đồng nghĩa với tin cậy. Tắt nó khi
-  nhiều đội hoặc khách hàng dùng chung máy chủ: khi đó mỗi người mới cần một
-  lời mời vào không gian làm việc minh thị, và đây là mặc định an toàn hơn.
-- **Cấp phát người dùng chưa có khi đăng nhập lần đầu** — bật theo mặc định;
-  tắt nó để từ chối bất kỳ ai chưa có sẵn tài khoản.
-
-Nếu người dùng đã có tài khoản trên máy chủ này, hãy xác nhận địa chỉ email của họ trước khi bất kỳ ai đăng nhập bằng SSO: mở **Cài đặt → Máy chủ → Mọi người** và dùng **Xác nhận email** trên từng hàng được đánh dấu **Email chưa được xác nhận**. Một lần đăng nhập chỉ khớp với tài khoản đã có theo email khi địa chỉ đó đã được xác nhận (hoặc được đặt bởi SSO hoặc SCIM). Địa chỉ mà ai đó tự nhập trong hồ sơ hoặc trên lời mời sẽ không khớp với gì cả, nên nếu thiếu bước này họ sẽ có thêm một tài khoản thứ hai, hoặc bị từ chối khi tắt tính năng cấp phát người dùng chưa có. Xem [Cách các lần đăng nhập khớp với tài khoản đã có](/vi-VN/so-tay/huong-dan-thuc-hanh/sso-oidc/#cách-các-lần-đăng-nhập-khớp-với-tài-khoản-đã-có).
-
-Tùy chọn, hãy ánh xạ một thuộc tính mang tên nhóm (ở Okta thường là `groups`)
-và chuyển nhóm thành vai trò bằng bảng ánh xạ — ví dụ
-`{"platform-leads": "admin"}`. SSO không bao giờ cấp được vai trò chủ sở hữu.
+Nếu mọi người đã có tài khoản trên máy chủ này, hãy mở **Cài đặt → Máy chủ → Mọi người** và dùng **Xác nhận email** trên từng hàng có nhãn **Email chưa được xác nhận**, nếu không lần đăng nhập SSO đầu tiên của họ sẽ tạo thêm một tài khoản thứ hai ([vì sao](/vi-VN/so-tay/huong-dan-thuc-hanh/sso-oidc/#cách-các-lần-đăng-nhập-khớp-với-tài-khoản-đã-có)).
 
 ## 5. Bật và thực hiện một lần đăng nhập
 
-Bật **Dùng SAML để đăng nhập**, nhấn **Lưu kết nối**, rồi mở một cửa sổ trình
-duyệt riêng tư tại `https://<your-server>/saml/login`. Đăng nhập tại Okta và bạn
-quay lại máy khách web — đã đăng nhập, tài khoản đã được tạo và tư cách thành
-viên được cấp theo chính sách bạn đã chọn.
+Bật **Dùng SAML để đăng nhập**, nhấn **Lưu kết nối**, rồi mở một cửa sổ trình duyệt riêng tư tại `https://<your-server>/saml/login`. Đăng nhập tại Okta và bạn quay lại máy khách web, đã đăng nhập, tài khoản đã được tạo và tư cách thành viên được cấp theo chính sách bạn đã chọn.
 
-Điểm vào tương tự xuất hiện trên màn hình kết nối web (**Đăng nhập bằng
-SAML**) ngay khi bạn gõ địa chỉ máy chủ — biểu mẫu thích ứng với những gì máy
-chủ cung cấp (OpenID Connect hiển thị **Đăng nhập bằng OpenID Connect**).
-Nút này mở đăng nhập trong một **tab mới**; khi vòng khứ hồi hoàn tất, tab đang
-chờ tự động tiếp nhận phiên. Màn hình thiết lập máy chủ trên ứng dụng máy tính
-cũng làm điều tương tự: gõ URL máy chủ, một nút **Đăng nhập bằng SAML** xuất
-hiện, mở trình duyệt của bạn và ứng dụng đăng nhập khi vòng khứ hồi hoàn tất.
+Màn hình kết nối web và màn hình thiết lập máy chủ trên máy tính để bàn giờ hiển thị **Đăng nhập bằng SAML** khi bạn nhập địa chỉ máy chủ.
 
 ## 6. Kiểm tra ngay trên trang này
 
-Trước khi triển khai SSO, hoặc khi một lần đăng nhập thất bại, hãy kiểm tra các
-thành phần tại đây. Công cụ kiểm tra chạy hoàn toàn trong trình duyệt của bạn:
-nó đọc metadata bạn dán vào tab này và áp dụng đúng các quy tắc như máy chủ.
-Nếu bạn nhập địa chỉ máy chủ, nó cũng hỏi máy chủ đó xem tính năng đăng nhập
-SAML có đang bật không.
+Công cụ kiểm tra chạy hoàn toàn trong trình duyệt của bạn: nó đọc metadata bạn dán vào tab này và áp dụng đúng các quy tắc như máy chủ. Nếu bạn nhập địa chỉ máy chủ, nó cũng hỏi máy chủ đó xem tính năng đăng nhập SAML có đang bật không.
 
 Nó bắt được những gì **Kiểm tra kết nối** trong ứng dụng không thấy: một chứng
 chỉ ký sắp hết hạn, một IdP khăng khăng đòi yêu cầu được ký, và, với phần đăng
@@ -118,11 +62,8 @@ nhập thử, liệu IdP có nhận ra Control Center hay không.
 
 <SsoCheck kind="saml" />
 
-## Đi tiếp từ đây
+## Tóm tắt
 
-- Trao cho IdP cả quyền kiểm soát vòng đời:
-  [cấp phát và hủy cấp phát người dùng bằng SCIM](/vi-VN/so-tay/huong-dan-thuc-hanh/sso-scim).
-- IdP của bạn dùng OpenID Connect thay vì SAML?
-  [Kết nối một nhà cung cấp OpenID Connect](/vi-VN/so-tay/huong-dan-thuc-hanh/sso-oidc).
-- Tò mò vòng khứ hồi qua trình duyệt thực sự xác minh điều gì?
-  [Đăng nhập một lần hoạt động như thế nào](/vi-VN/so-tay/khai-niem/dang-nhap-mot-lan).
+Bạn đã kết nối Okta qua SAML, chọn những gì lần đăng nhập đầu tiên được cấp, thực hiện một lần đăng nhập tạo tài khoản, và kiểm tra kết nối từ trang này.
+
+**Tiếp theo:** [cấp phát và thu hồi người dùng bằng SCIM](/vi-VN/so-tay/huong-dan-thuc-hanh/sso-scim/).

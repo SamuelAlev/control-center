@@ -2,167 +2,69 @@
 title: Konfigurasikan guardrail
 description: Tetapkan peraturan benarkan, tanya dahulu dan tolak untuk tindakan ejen, ujinya dengan prob Bagaimana jika? dan laras autonomi setiap ruang.
 slug: ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail
-sourceHash: 813ec225499d4a47a071bf30855e384471dd0a53
+sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
 ---
 
-Panduan ini menunjukkan cara mengkonfigurasi guardrail: peraturan yang menentukan
-sama ada tindakan sesuatu ejen dijalankan, meminta kelulusan dahulu, atau ditolak.
+Guardrail menentukan sama ada tindakan ejen berjalan, meminta kelulusan dahulu, atau ditolak. Ia dikuatkuasakan di sisi pelayan pada titik alat itu dipanggil, tidak pernah melalui arahan dalam prompt. Menulis peraturan memerlukan peranan `admin`.
 
-Guardrail merangkumi empat belas kelas kesan yang diisytiharkan oleh setiap alat
-yang mengubah keadaan. Ia dikuatkuasakan di sisi pelayan pada titik alat itu
-dipanggil, tidak pernah melalui arahan di dalam prompt.
-
-## Tetapkan keputusan untuk kelas tindakan
+## Tetapkan keputusan untuk satu tindakan
 
 1. Pergi ke **Tetapan → Ruang kerja → Kebenaran ejen**
 2. Pilih skop dengan kawalan bersegmen: **Ruang kerja**, **Ejen** (kemudian pilih
    ejen itu), atau **Ruang** (kemudian pilih ruang itu)
-3. Pada baris kelas tindakan itu, pilih **Benarkan**, **Tanya dahulu** atau
-   **Tolak**
+3. Pada baris bagi tindakan itu, pilih **Benarkan**, **Tanya dahulu** atau **Tolak**
 4. Untuk membuang peraturan yang anda tetapkan, tekan butang set semula yang
    muncul di hujung baris itu (**Kosongkan ke diwarisi**) — keputusannya kembali
    kepada skop yang lebih luas
 
-Setiap baris menunjukkan tetapan tindakan sebagai teg status dan lencana yang
-menyatakan dari mana ia datang: **Skop ini**, **Diwarisi** atau **Lalai
-terbina**. Matriks ini dileraikan pada modus Ejen (`chat`), jadi **Praset modus**
-tidak pernah muncul di sini — gunakan prob Bagaimana jika? dengan modus baca
-sahaja dipilih untuk melihat lapisan itu.
+Setiap baris menunjukkan dari mana tetapannya datang: **Skop ini**, **Diwarisi** atau **Lalai terbina**. **Padam ruang, pipeline dan larian** serta **Ubah pipeline, pencetus dan jadual** tidak menawarkan **Benarkan**: seseorang menjawab setiap satu. Tindakan dan lalai mereka disenaraikan dalam [Guardrails](/ms-MY/manual-pengguna/konsep/guardrail/#actionclass-taksonomi-yang-sengaja-ditutup).
 
-Menulis peraturan memerlukan peranan `admin`. Membaca matriks itu tidak.
+Skop yang lebih sempit menang: peraturan **Ruang** mengatasi peraturan **Ejen**, yang mengatasi peraturan **Ruang kerja**, jadi **Benarkan** di peringkat ruang kerja tidak mengatasi **Tolak** yang ditetapkan untuk ruang. **Tanya dahulu** tanpa sesiapa yang bersambung untuk menjawab ditolak.
 
 Titik semak: tetapkan **Push ke remote** kepada **Tolak** pada skop ruang kerja,
 kemudian jalankan prob Bagaimana jika? di bawah pada `git push origin main`.
 Hasilnya berbunyi `deny` dengan sumber `workspace`.
 
+## Mula daripada templat
+
+1. Pada halaman yang sama, di bawah **Templat polisi**, pilih **Ketat**, **Seimbang** atau **Longgar** dan tekan **Terapkan**
+2. Laraskan baris tunggal dalam matriks seperti di atas
+
+Templat menulis peraturan ruang kerja biasa, menggantikan tetapan ruang kerja anda bagi setiap tindakan yang dinyatakannya. Setiap templat menolak push ke `main`, `master`, `release/*` dan `production`. **Salin polisi** dan **Tampal polisi** memindahkan peraturan ruang kerja ke ruang kerja lain.
+
 ## Semak dan batalkan kelulusan sementara
 
-Menjawab kad kelulusan dengan **Luluskan selama 8 jam** menulis kelulusan sementara: satu peraturan yang membenarkan jenis tindakan yang sama tanpa bertanya sehingga ia tamat. Setiap satu disenaraikan pada halaman ini, di bawah tindakan yang dimilikinya.
+Menjawab kad kelulusan dengan **Luluskan selama 8 jam** menulis kelulusan sementara: peraturan yang membenarkan jenis tindakan yang sama tanpa bertanya sehingga ia tamat.
 
 1. Pergi ke **Tetapan → Ruang kerja → Kebenaran ejen** dan pilih skop. Kelulusan ditulis untuk ruang tempat soalan itu datang, jadi pilih **Ruang** dan kemudian ruang itu
-2. Di bawah baris tindakan itu, baca entri: apa yang dibenarkannya (contohnya, push ke cawangan yang sepadan dengan `feature/**`), perkataan **Kelulusan sementara**, siapa yang memberikannya jika ia orang lain, dan bila ia tamat
+2. Di bawah baris tindakan itu, baca entri: apa yang dibenarkannya (contohnya, push ke cawangan yang sepadan dengan `feature/**`), siapa yang memberikannya dan bila ia tamat
 3. Untuk menamatkannya sekarang, tunjuk pada entri dan tekan **Tarik balik**. Ejen akan bertanya semula bermula dari tindakan seterusnya
 
-Baris itu terus menunjukkan tetapan tindakan itu sendiri, dan satu baris di bawahnya mengira kes yang disenaraikan di bawah yang tetap dibenarkan. Peraturan bersyarat yang ditulis oleh templat muncul dalam senarai yang sama, dan peraturan perintah dalam kumpulan **Arahan** selepas tindakan terakhir. Pada skop ruang kerja, nota di bawah ringkasan mengira kelulusan sementara yang ditetapkan untuk ruang atau ejen tunggal. Pada ruang atau ejen, ia mengira kelulusan ruang kerja, yang juga terpakai di situ.
-
-Kelulusan sementara hanya menjimatkan satu soalan. Ia tidak sekali-kali mengatasi **Tolak**: jika anda menetapkan tindakan kepada **Tolak** semasa kelulusan sementara untuk tindakan itu masih berkuat kuasa, entri kelulusan itu berbunyi **tidak berkuat kuasa semasa ditolak** sehingga kelulusan itu tamat atau anda membatalkannya. Menukar tetapan tindakan membiarkan kelulusan sementaranya kekal, dan membatalkan salah satunya membiarkan tetapan kekal.
-
-## Fahami cara keputusan dileraikan
-
-Peleraian mengutamakan **kekhususan dahulu, kemudian keketatan**:
-
-1. Peraturan **Ruang**, kemudian **ejen**, kemudian **ruang kerja**. Skop pertama
-   yang mempunyai peraturan sepadan yang memutuskan, dan peleraian berhenti
-2. Jika tiada peraturan sepadan, **praset modus** terpakai — modus baca sahaja
-   (pelan, semakan, orkestrasi) menolak dua belas daripada empat belas kelas itu
-3. Jika modus tidak menentukan apa-apa, **lalai terbina** terpakai
-
-Dalam satu skop, peraturan perintah dileraikan mengikut prefiks padanan
-terpanjang, dan konflik yang sama kekhususannya dileraikan secara **paling
-ketat** — tolak mengalahkan tanya dahulu, yang mengalahkan benarkan. Tindakan
-yang mengisytiharkan beberapa kelas dileraikan satu demi satu secara bebas,
-kemudian digabungkan secara paling ketat.
-
-:::caution[Benarkan tidak mengalahkan tolak]
-Peraturan yang lebih sempit menang dari segi kekhususan, dan seri diputuskan oleh
-keketatan — jadi **Benarkan** pada skop ruang kerja tidak mengatasi **Tolak** di
-mana-mana sahaja.
-:::
-
-Keputusan **Tanya dahulu** memunculkan satu prompt kelulusan yang merangkumi
-setiap kelas yang dileraikan menjadi `prompt`. **Tanpa pelulus yang bersambung,
-ia ditolak**, untuk perintah shell mahupun panggilan alat harness. Itu memang
-disengajakan: larian tanpa get lebih buruk daripada larian yang ditolak.
-
-### Kelas tindakan dan lalai terbina
-
-| Kelas tindakan                       | Lalai terbina |
-| ------------------------------------ | ------------- |
-| Padam fail                           | Tanya dahulu  |
-| Tulis di luar worktree               | Benarkan      |
-| Cipta commit                         | Benarkan      |
-| Push ke remote                       | Tanya dahulu  |
-| Buka pull request                    | Tanya dahulu  |
-| Kemas kini atau gabungkan pull request | Tanya dahulu  |
-| Tulis ke penjejak luaran             | Tanya dahulu  |
-| Akses rangkaian                      | Benarkan      |
-| Baca rahsia                          | Benarkan      |
-| Pasang pakej                         | Benarkan      |
-| Jalankan proses                      | Benarkan      |
-| Ubah struktur ruang kerja            | Benarkan      |
-| Kawal persekitaran terasing (stesen) | Benarkan      |
-| Jalankan arahan pada hos             | Tanya dahulu  |
-
-Taksonomi ini tertutup. Alat baharu yang dikeluarkan tanpa mengisytiharkan
-kelasnya akan gagal dalam ujian ratchet di CI, jadi tiada apa-apa yang tiba
-dengan himpunan kesan yang kosong secara senyap.
+Kelulusan sementara tidak sekali-kali mengatasi **Tolak**: jika anda menetapkan tindakan kepada **Tolak** semasa satu kelulusan sementara berjalan, entrinya berbunyi **tidak berkuat kuasa semasa ditolak** sehingga ia tamat atau anda membatalkannya.
 
 ## Uji peraturan dengan prob Bagaimana jika?
 
-Sebelum mengubah sesuatu peraturan, semak bagaimana polisi semasa sudah
-meleraikannya.
-
 1. Pada halaman yang sama, tatal ke **Bagaimana jika?**
-2. Pilih **Tindakan** (salah satu daripada empat belas kelas itu)
-3. Secara pilihan, isi **Perintah** (contohnya `git push origin main`), **Ejen**,
-   **Ruang** dan **Modus**
+2. Pilih satu **Tindakan**
+3. Secara pilihan, isi **Perintah (pilihan)** (contohnya `git push origin main`), **Ejen (pilihan)**, **Ruang (pilihan)** dan **Modus**
 4. Baca hasilnya: keputusan, sebabnya dan **Sumber:**
 
-Prob itu menjalankan peleraian yang sama seperti yang digunakan oleh laluan
-penguatkuasaan, terhadap peraturan langsung anda, jadi jawapannya tepat. Apabila kelulusan sementara membuat keputusan, sumbernya berbunyi **Kelulusan sementara** diikuti skopnya. Jika jawapan itu memeranjatkan anda, ubah sesuatu peraturan dalam matriks di atas dan uji semula.
+Probe menjalankan penyelesai yang sama dengan yang dijalankan ejen, jadi jawapannya tepat. Pilih mod baca-sahaja untuk melihat lapisan **Praset modus**, yang tidak ditunjukkan oleh matriks.
 
 ## Tetapkan dail autonomi sesuatu ruang
 
-Dail ini adalah bagi setiap ejen bagi setiap ruang, dan ia bergabung dengan
-peraturan dan bukan menggantikannya.
-
 1. Buka ruang itu
 2. Buka **Urus peserta** dari pengepala ruang
-3. Di bawah **Autonomi** pada baris ejen, pilih satu tahap:
+3. Di bawah **Autonomi** pada baris ejen, pilih **Lalai**, **Cadang sahaja**,
+   **Bertindak dengan kelulusan** atau **Bertindak bebas**
 
-| Tahap                          | Kesan                                                                                                                       |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| **Lalai**                      | Tiada tetapan ruang — berkelakuan seperti **Bertindak dengan kelulusan**                                                    |
-| **Cadang sahaja**              | Setiap alat berget ditolak terus, dengan mesej yang memberitahu ejen supaya mencadangkan tindakan itu sebagai gantinya       |
-| **Bertindak dengan kelulusan** | Tindakan berisiko terhenti pada get kelulusan fail-closed                                                                   |
-| **Bertindak bebas**            | Pra-keluluskan apa-apa sahaja yang tidak dileraikan kepada tolak keras                                                       |
-
-:::caution[Bertindak bebas menelan setiap prompt]
-Di bawah **Bertindak bebas**, keputusan **Tanya dahulu** diberikan tanpa bertanya
-kepada anda. Hanya `deny` — daripada peraturan, daripada praset modus, atau
-daripada lalai terbina — yang masih menyekat. Gunakannya semasa anda mengawasi
-ruang itu, bukan sebagai tetapan lalai.
-:::
-
-Dail ini hanya menjangkau harness terbina. Penyesuai Claude Code menjalankan
-alatnya sendiri di luar get ini.
+**Cadang sahaja** menolak setiap tindakan yang dikawal, dan ejen mencadangkannya dalam mesej. **Bertindak bebas** hanya melangkau soalan yang tiada peraturan minta; peraturan **Tanya dahulu** tetap bertanya. **Lalai** berkelakuan seperti **Bertindak dengan kelulusan**.
 
 ## Ketahui tempat guardrail tidak menjangkau
 
-Jadual **Di mana peraturan dikuatkuasakan** di bahagian bawah halaman yang sama
-ialah versi dalam aplikasi bagi perkara ini: bagi setiap kelas kesan, ia
-menyatakan sama ada setiap pelari menangkapnya pada get polisi, menyerahkannya
-kepada kotak pasir, atau tidak dapat memintasnya sama sekali.
-
-- **Penyesuai Claude Code** hanya sebahagiannya berget untuk panggilan alatnya
-  sendiri. Claude Code dilancarkan dengan `--dangerously-skip-permissions`, jadi
-  panggilan baca, tulis dan editnya tidak pernah melalui guardrail. Perintah
-  bashnya sampai kepadanya melalui hook yang mengelaskan baris perintah, dan
-  pushnya melalui gerbang push seperti mana-mana ejen. Permukaan alat MCP yang
-  dipanggilnya kembali dan perintah shell yang dilancarkan oleh Control Center
-  untuk memulakannya juga berget.
-- **Kata kerja keluaran sesuatu modus sendiri** (`submit_plan`,
-  `propose_orchestration`) dipakukan dan tidak pernah boleh ditolak — jika tidak,
-  sesuatu modus akan secara strukturnya tidak mampu menghasilkan satu-satunya
-  hasil serahannya.
-- **Sama ada kotak pasir menyokong peraturan ini bergantung pada hos.** Di tempat
-  `cc_server` menemui backend, ia membalut CLI Claude Code dan alat `bash`
-  harness, jadi peraturan yang anda tidak tulis pun masih mempunyai asas OS di
-  bawahnya. Pada **Windows tiada asas itu** dan pada Linux atau WSL2 tanpa
-  `bwrap` dan `socat` juga tiada — di sana, guardrail serta permukaan alat modus
-  merupakan keseluruhan penguatkuasaannya, bukan lapisan keduanya. Periksa anda
-  berada dalam kes yang mana dengan
-  [Konfigurasikan polisi kotak pasir](/ms-MY/manual-pengguna/panduan-cara/polisi-kotak-pasir/).
+- **Bacaan Claude Code** tidak pernah melalui pengawal. Arahan shell, tulisan fail dan panggilan web-nya melaluinya, dan push-nya melalui gerbang push seperti setiap ejen.
+- **Kata kerja keluaran sesuatu modus sendiri** (`submit_plan`, `propose_orchestration`) tidak disekat oleh **Cadang sahaja**, jadi modus itu tetap boleh menyerahkan hasilnya.
+- **Tanpa sandbox**, peraturan ini ialah keseluruhan penguatkuasaan, bukan barisan kedua. Semak kes mana yang anda hadapi dengan [Konfigurasi dasar sandbox](/ms-MY/manual-pengguna/panduan-cara/polisi-kotak-pasir/#semak-sama-ada-larian-ejen-anda-dikotak-pasirkan).
 
 ## Panduan berkaitan
 

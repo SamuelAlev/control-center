@@ -2,22 +2,14 @@
 title: Modos
 description: Porque é uma conversa, e não um agente, que tem um modo; o que cada um dos quatro modos garante; e onde essa garantia é estrutural, e não apenas sugerida no prompt.
 slug: pt-PT/manual/conceitos/modos
-sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
+sourceHash: d22bc646fcc1266dd9a70197341bddf391e0b7a9
 ---
 
 ## O que é um modo
 
-Um modo é uma propriedade de uma **conversa**, guardada como uma coluna na linha da conversa. As conversas de um espaço partilham o seu worktree e podem, ainda assim, estar em modos diferentes: as conversas de revisão de uma pull request mantêm-se só de leitura, enquanto a conversa que corrige as respetivas constatações pode editar, fazer commit e push. Uma thread começa no modo da conversa a partir da qual foi iniciada, e um fork mantém o modo da conversa de origem. Por isso, o mesmo agente pode estar em modos diferentes em conversas diferentes ao mesmo tempo, e mudar o modo de uma conversa altera o que acontece no turno seguinte sem tocar no agente nem nas outras conversas do espaço.
+Um modo é uma propriedade de **uma conversa**. As conversas de um espaço partilham a respetiva worktree e podem, ainda assim, estar em modos diferentes: as conversas de revisão de um pull request mantêm-se só de leitura, enquanto a conversa que corrige as respetivas constatações pode editar, fazer commit e push.
 
-Há exatamente quatro: `chat`, `review`, `plan`, `orchestrate`. O próprio enum não transporta qualquer política. Tudo o que um modo garante é declarado uma única vez, num **perfil de capacidades**, a partir do qual cada camada de aplicação projeta:
-
-1. **Superfície de ferramentas** — que ferramentas existem sequer nesse modo, expressas como um nível máximo de aprovação, uma lista de autorizações, uma lista de negações e um conjunto de classes de efeito recusadas.
-2. **Verbo de saída obrigatório** — aquilo que a execução tem de chamar para ter entregado alguma coisa.
-3. **Classes de efeito negadas** — aquilo que as barreiras de ação recusam de imediato.
-4. **Postura da worktree** — se é possível escrever na worktree. Isto é imposto retirando da superfície as ferramentas que alteram o estado, e é isso que faz com que se mantenha em qualquer host. Quando o host tem uma sandbox do sistema operativo, a mesma postura também define as regras de escrita do sistema de ficheiros — um modo só de leitura monta a worktree como só de leitura —, mas isso é uma segunda cópia da garantia, não a que faz o trabalho.
-5. **Bloco de prompt do sistema** — um preâmbulo de capacidades _gerado_ a partir da lista de ferramentas efetivamente materializada, mais orientações escritas à mão.
-
-Cada camada de aplicação projeta a partir desse único perfil, pelo que a superfície de ferramentas, as barreiras, a postura da worktree e o prompt não podem divergir.
+Há exatamente quatro: `chat`, `review`, `plan`, `orchestrate`.
 
 ## Os quatro modos
 
@@ -25,63 +17,41 @@ Cada camada de aplicação projeta a partir desse único perfil, pelo que a supe
 
 O modo predefinido e o único sem restrições adicionais: a superfície de ferramentas completa até ao nível de execução, uma worktree onde é possível escrever, nenhuma classe de efeito negada e nenhum contrato de conclusão. Use-o para implementação, correção de bugs, perguntas sobre a base de código e tudo o que seja pontual.
 
-Repare no rótulo: no compositor, o modo é apresentado como **"Agent"**, e não como "Chat".
-
 ### Plano — só de leitura, um único entregável
 
 O modo plano torna a worktree só de leitura e retira por completo as ferramentas de escrita da superfície, pelo que a restrição é estrutural e não apenas instruída. O agente lê, pesquisa e investiga e entrega exatamente uma coisa: uma chamada `submit_plan` que transporta um grafo de dependências tipado — um objetivo mais nós com chaves, títulos, descrições e as chaves dos nós de que cada um depende.
 
-O plano aparece como uma linha compacta na conversa e abre o Plan Studio num separador ao lado. Aprová-lo compila o grafo numa orquestração, executa o trabalho gerado e devolve a conversa de criação ao modo agente.
-
-Se uma execução em modo plano terminar sem nunca chamar `submit_plan`, o loop injeta primeiro um lembrete a dizer que o plano não existe até essa chamada ter êxito. O lembrete autoriza explicitamente uma saída honesta do tipo "aqui não é necessário nenhum plano", porque o modo plano é uma definição da conversa e uma pergunta comum feita dentro dele não deve forçar um plano falso.
-
-:::note[Um contrato não cumprido não é uma execução com falha]
-Uma execução que termine sem o seu plano continua a ser registada com o estado `completed` — o processo terminou de forma limpa. A verdade assenta na vivacidade da execução (`empty`), na família de erros (`silentRun`) e num resumo que indica o que não foi produzido. Consulte [Ciclo de vida do despacho de agentes](/pt-PT/manual/conceitos/ciclo-de-vida-do-despacho/).
-:::
-
-Há uma segunda forma de sair, independente: `exit_plan_mode`. Não é um verbo de saída, mas sim um portão de aprovação rígido — um agente que a chame em vez de `submit_plan` não entregou nada. A primeira chamada abre uma aprovação duradoura `plan_exit` e devolve `pending`, e a conversa continua só de leitura; chamadas repetidas continuam `pending` em vez de abrirem um segundo portão. Só depois de a aprovação ser concedida é que uma chamada subsequente muda a conversa para chat. Uma rejeição permite ao agente abrir um novo pedido com um plano revisto.
-
-Para sair do modo plano, mude o seletor do compositor (ou use Shift+Tab). `exit_plan_mode` é decidido por uma execução de agente com a ferramenta MCP `decide_approval`. As linhas de "aprovação de agente" da caixa de entrada são outra coisa: pedidos de confirmação por turno de um agente em execução.
-
 ### Revisão — só de leitura, sem contrato
 
-O modo de revisão destina-se à revisão de PR. Torna a worktree só de leitura, limita a superfície de ferramentas a um nível abaixo do de execução e aplica uma lista de autorizações escolhida a dedo de ferramentas de revisão, de tickets e de comunicação. Um espaço aberto para uma pull request começa com a sua conversa permanente em modo de revisão, e as conversas dos revisores também são abertas em modo de revisão. As conversas que alteram a pull request (corrigir constatações, resolver conflitos de merge) são abertas em chat.
+O modo de revisão destina-se à revisão de PR. Um espaço aberto para um pull request começa com a sua conversa permanente em modo de revisão, e as conversas dos revisores também são abertas nesse modo.
 
-A saída do agente são constatações estruturadas — **nós de revisão** — e, quando uma revisão é finalizada, um **veredicto**. Um nó tem um tipo (`bug`, `suggestion`, `recommendation`, `question` ou `ticket`), uma prioridade de P0 (bloqueia o lançamento) a P3 (desejável), uma confiança autoavaliada, uma âncora opcional (ficheiro mais um intervalo de linhas; as notas sobre todo o repositório não têm nenhuma) e um estado de ciclo de vida que passa de `open` para `consensusReady` quando um par — nunca o autor — o confirma. Uma constatação cuja prioridade ou confiança esteja ausente ou fora do intervalo é descartada na fronteira de leitura, em vez de poluir o veredicto.
-
-O veredicto é ship, hold ou block, e os resultados por eixo que nele são integrados só o podem tornar _mais_ severo: um eixo com portão que falhou força `block`, e um eixo com portão que não pôde ser executado força pelo menos `hold`. A ausência de provas nunca faz um portão ficar verde.
-
-Ao contrário do plano e da orquestração, a revisão **não tem contrato de conclusão**. As constatações acumulam-se através de `add_review_node` e são publicadas por `finalize_review`, e ambas podem legitimamente ser chamadas zero vezes — um agente de pipeline em execução no modo de revisão pode estar ali para concluir um ticket.
+O resultado do agente são conclusões estruturadas e, quando uma revisão é finalizada, um veredito; veja [Revisão por IA](/pt-PT/manual/conceitos/revisao-com-ia/).
 
 ### Orquestração — só de leitura, propõe uma equipa
 
-O modo de orquestração transforma um objetivo num plano para toda a equipa. Tal como o modo plano, é só de leitura e não consegue escrever ficheiros; além da superfície de investigação, tem um único verbo privilegiado, `propose_orchestration`, que emite uma proposta estruturada: funções, uma árvore de subtickets, um passo de síntese e um orçamento. O prompt só menciona as ferramentas que estão na superfície, pelo que o modelo não gasta turnos a narrar contratações ou trabalho de tickets que não pode invocar.
+O modo de orquestração transforma um objetivo num plano para toda a equipa. Tal como o modo plano, é só de leitura e não consegue escrever ficheiros; além da superfície de investigação, tem um único verbo privilegiado, `propose_orchestration`, que emite uma proposta estruturada: funções, uma árvore de subtickets, um passo de síntese e um orçamento.
 
-Nada da proposta é executado enquanto não a aprovar. Após a aprovação, um materializador determinista contrata os agentes, cria os tickets e um projeto e executa um pipeline gerado. A aprovação é exclusiva do operador: não existe nenhuma ferramenta MCP para isso, pelo que um agente pode propor, mas nunca aprovar o seu próprio plano. As repropostas iniciadas por agentes estão limitadas por um período de espera de dois minutos, pelo que replaneamentos consecutivos são recusados e recebem a indicação para agrupar. Consulte [Orquestração](/pt-PT/manual/conceitos/orquestracao/).
+Nada na proposta é executado até você a aprovar. A aprovação é exclusiva do operador: um agente pode propor, mas nunca aprova o seu próprio plano. Veja [Orquestração](/pt-PT/manual/conceitos/orquestracao/).
 
-## Duas regras que vale a pena conhecer
+## Regras que vale a pena conhecer
 
-**O próprio verbo de saída de um modo nunca pode ser negado.** `submit_plan` e `propose_orchestration` estão fixados na superfície de ferramentas e são pré-aprovados, ultrapassando tanto o filtro de ferramentas como o portão de aprovação e as barreiras de ação, pelo que o dial de autonomia por espaço não pode silenciar o entregável de um modo. A `ask_user` do harness está fixada pelo mesmo motivo: é _assim_ que uma execução chega ao operador, pelo que condicioná-la a um portão bloquearia uma execução que precise de perguntar algo. É de nível de leitura, pelo que todos os modos só de leitura a mantêm, e está isenta do invólucro de aprovação — um prompt à frente de outro prompt falha em modo fechado quando não há nenhum aprovador ligado, o que negaria a um agente o ato de perguntar.
+**O próprio verbo de saída de um modo nunca pode ser negado.**
 
-**Os modos só de leitura não negam acesso à rede nem a segredos.** As classes de efeito que a revisão, o plano e a orquestração recusam são as que mudam o mundo: eliminação de ficheiros, escritas fora da worktree, commits, pushes, criação e publicação de PR, escritas de sincronização com fornecedores, instalação de pacotes, criação de processos, mutação do espaço de trabalho e controlo de recintos. A saída de rede e o acesso a segredos ficam deliberadamente nos valores predefinidos — a investigação é precisamente o objetivo de um modo só de leitura.
+**Os modos só de leitura não negam acesso à rede nem a segredos.** O acesso de saída à rede e o acesso a segredos mantêm as predefinições de propósito; a investigação é precisamente o objetivo de um modo só de leitura.
 
-**O modo de código nunca alarga um modo.** O filtro de ferramentas do modo é aplicado primeiro, e um script `repl` do [modo de código](/pt-PT/manual/conceitos/modo-de-codigo/) só pode chamar as ferramentas que sobram depois dele, pelo mesmo portão de uma chamada direta. Os verbos fixos do modo (o seu verbo de saída, `exit_plan_mode`, `ask_user`) e o seu próprio ciclo (os verbos do nó de revisão no modo de revisão) são sempre chamados diretamente, pelo que uma execução nunca tem de escrever um script para entregar o seu entregável ou fazer uma pergunta. Em [modo vibe](/pt-PT/manual/guias/dirigir-workers-em-segundo-plano/), a execução dirigente mantém apenas ferramentas de leitura e nenhuma ferramenta exclusiva de script, pelo que os seus scripts só chegam a essas.
+**O modo de código nunca alarga um modo.** O filtro de ferramentas do modo é aplicado primeiro, e um script `repl` do [modo de código](/pt-PT/manual/conceitos/modo-de-codigo/) só pode chamar as ferramentas que restam depois dele, através da mesma barreira que uma chamada direta.
 
 ## Escolher e mudar de modo
 
-O seletor de modo do compositor oferece **três** opções: Agent (chat), Plan e Orchestrate. `review` **não é selecionável pelo utilizador** — é definido pelo sistema nas conversas de revisão de uma pull request e pelos passos de pipeline. Uma conversa que abre por si começa em Agent.
+O seletor de modo do compositor oferece **três** opções: Agent (chat), Plan e Orchestrate. `review` **não é selecionável pelo utilizador** — é definido pelo sistema nas conversas de revisão de uma pull request e pelos passos de pipeline. Shift+Tab alterna entre Agent e Plan, e `/plan` muda para Plan. A alteração do modo tem efeito a partir do turno seguinte.
 
-Um nó de pipeline define um modo com uma chave `extras['mode']` (`chat`, `review` ou `plan`). A chave exige correspondência exata: qualquer outra grafia, incluindo `orchestrate`, é ignorada em silêncio. No nó que **abre um espaço**, o modo é o da conversa permanente dessa sala e o de cada conversa que um passo da execução abre aí sem modo próprio (`review`, quando o nó não indica nenhum). Num passo de agente, é o modo da conversa que esse passo abre, pelo que uma sala pode conter uma conversa de investigação só de leitura ao lado de uma de leitura e escrita. Um passo que abre uma conversa numa sala que a sua execução não abriu, como a de um espaço de uma pull request, recebe `review`, a menos que indique um modo. Um passo que escreve numa conversa que não abriu deixa o modo dessa conversa como está, e uma nova execução que reutilize a conversa de um passo repõe-na no modo desse passo.
-
-A resolução em si é simples. O dispatcher lê a coluna `mode` da conversa da execução; um despacho sem conversa — uma execução pontual, uma invocação da CLI ou um id de conversa de outro espaço de trabalho, que simplesmente não está no ficheiro de base de dados deste espaço de trabalho — resolve-se como `chat`. Mudar o modo produz efeito a partir do turno seguinte.
+Um pipeline define um modo com a chave `extras['mode']` do nó (`chat`, `review` ou `plan`; qualquer outro valor, incluindo `orchestrate`, é ignorado). Veja [Passos de pipeline](/pt-PT/manual/referencia/passos-de-pipeline/).
 
 ## Onde a garantia se verifica de facto
 
-A superfície de ferramentas de um modo é construída e imposta pelo **harness integrado**. É o único transporte capaz de tornar uma ferramenta invisível em vez de apenas negada, de condicionar cada chamada a um portão antes de esta ser executada e de observar um contrato de conclusão.
+A superfície de ferramentas de um modo é construída e aplicada pelo **harness integrado**.
 
-No transporte do Claude Code, um modo diferente de chat é passado como `--permission-mode plan`. O Claude respeita isso por convenção; as suas próprias ferramentas de leitura, escrita e edição são executadas sem serem vistas e os seus comandos de shell só são verificados por um hook que lê a linha de comandos. Para esse transporte, o modo é uma orientação, não uma fronteira do Control Center — consulte [O modelo de agentes](/pt-PT/manual/conceitos/modelo-de-agentes/).
-
-As listas de autorizações restringem as ferramentas de nível de escrita e superiores. O nível de leitura do harness integrado continua a alcançar ferramentas que nenhuma lista nomeia; no Claude Code, uma ferramenta omitida pela lista de autorizações é recusada, tenha o servidor acesso a ela ou não.
+No transporte do Claude Code, um modo diferente de chat é passado como `--permission-mode plan`, que o Claude respeita por convenção. As suas ferramentas de shell, de escrita de ficheiros e da web continuam a passar as regras de ação através de um hook, e as suas leituras são limitadas apenas pelo sandbox do SO, mas o Control Center não consegue ocultar-lhe uma ferramenta nem exigir-lhe um entregável. Quando assim é, um distintivo ao lado do seletor de modo indica-o. Veja [O modelo de agentes](/pt-PT/manual/conceitos/modelo-de-agentes/).
 
 ## Conceitos relacionados
 

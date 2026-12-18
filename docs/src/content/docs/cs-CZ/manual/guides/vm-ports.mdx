@@ -2,12 +2,10 @@
 title: Přesměrujte porty z terminálu
 description: Jak se dostat k vývojovému serveru spuštěnému v Terminal (VM) nebo v shellu hostitele — ze svého stroje, z Browser (VM), z Androidu, ze sítě, nebo na vývojové doméně s HTTPS.
 slug: cs-CZ/prirucka/navody/porty-vm
-sourceHash: e16a504a8231bef7838099ba3ab2650e7342a31c
+sourceHash: 280bebe3e1fb7d4d1fcb42a9b5fea1d27bf92fb6
 ---
 
 Server, který spustíš v terminálu konverzace, se vystaví jen pro **tenhle prostor**. Panel **Předané porty** si všimne posluchačů, které tam tahle aplikace spustila, namapuje je a dá ti adresu pro každé místo, odkud se k nim chceš dostat. Dva prostory můžou oba naslouchat na `5173`; jejich mapy se nikdy nesmíchají.
-
-Nic z tohohle stroj neotevírá: každou cestu vytvoří server, na požádání, a ta zanikne s terminálem nebo stanicí.
 
 ## Podívej se, co naslouchá
 
@@ -22,10 +20,6 @@ odpovídá místně (stejné číslo, kdykoli bylo na tvém stroji volné). Kaž
 taky řekne, jestli na něj dosáhne desktopové `localhost`, Browser (VM)
 a Android.
 
-Zjišťování zůstává uvnitř: u Terminal (VM) se posluchači hledají v tom hostu,
-u shellu hostitele ve stromu procesů PTY té relace. Ostatní prostory
-a ostatní procesy na tvém Macu v seznamu nejsou.
-
 Nové porty v **tomhle** terminálu se předávají automaticky. **Automaticky předávat porty**
 vypni ve stejném panelu, když chceš jen ty, které přidáš sám.
 
@@ -38,34 +32,11 @@ Když dva prostory vystaví `5173` hosta a tvůj stroj už drží
 `127.0.0.1:5173`, druhý prostor si `5173` hosta nechá a dostane
 dočasný místní port. **Kopírovat místní URL** bere číslo vpravo.
 
-U shellu hostitele už proces běží na tvém stroji. Namapovat stejný
-místní port nic neudělá; když zvolíš **jiný** místní port, naváže se loopbacková
-proxy na ten, který sis vybral.
-
-`--host` (nebo navázání na `0.0.0.0`) uzavřenému Browser (VM)
-**neumožní** dosáhnout serveru na Macu. Host má vlastní loopback; server
-do toho hosta zasadí tunel, když je karta Browser ve
-**stejném prostoru**.
-
 ## Dostaň se k němu z Browser (VM)
 
-Otevři uzavřený prohlížeč ve **stejné konverzaci**. Napiš
-`localhost:<left-hand port>` — číslo, na které se proces navázal. Přemapování
-(`5173 → 3000`) v tom prohlížeči odpovídá i na čísle vpravo, takže
-tam **Kopírovat místní URL** funguje taky. Agentovo `browser_use` umí přejít
-na kteroukoli z nich.
-Server v Prostoru A se v prohlížeči Prostoru B nikdy neobjeví jako `localhost:5173`.
+Otevři uzavřený prohlížeč ve **stejné konverzaci**. Napiš `localhost:<left-hand port>` — číslo, na které se proces navázal. Přemapování (`5173 → 3000`) v tom prohlížeči odpovídá i na čísle vpravo, takže tam Kopírovat místní URL funguje taky. Agentovo `browser_use` umí přejít na kteroukoli z nich.
 
-Používej `localhost`, ne IP adresu v LAN a ne `--host`. Host má vlastní
-loopback; tunel tam naslouchá na IPv4 i na IPv6.
-
-Stránky, které najednou otevřou spoustu spojení (desítky assetů, socket
-live reloadu), sdílejí tentýž tunel. Browser (VM) je multiplexuje
-na jeden trvalý exec, takže příval fetchů není spawn procesu
-na každé spojení a nevyprší jako bílá stránka.
-
-Uvnitř jednoho prostoru má předání z Terminal (VM) přednost před shellem hostitele
-na stejném čísle. Napříč prostory přednost není — mapy jsou oddělené.
+Používej `localhost`, ne IP adresu v LAN a ne `--host`. Stanice má vlastní loopback a navázání na `0.0.0.0` na hostiteli ji nedosáhne.
 
 ## Dostaň se k němu z Androidu
 
@@ -79,14 +50,7 @@ potřebuje sdílení v LAN.
 
 ## Sdílej ho ve své síti
 
-**⋯ → Sdílet v místní síti** vystaví port na
-`<server-ip>:<random port>` — hodí se, když chceš stránku otevřít na telefonu, nebo
-když server běží na jiném stroji.
-
-- Port v LAN vždy přidělí operační systém, nikdy číslo hosta, takže ven jde
-  záměrná, viditelná adresa, kterou nejde uhodnout.
-- Zůstane soukromý (jen loopback), dokud ho nepřepneš, a **⋯ → Jen místně**
-  ho ze sítě zase stáhne.
+**⋯ → Sdílet v místní síti** vystaví port na `<server-ip>:<random port>` — hodí se, když chceš stránku otevřít na telefonu, nebo když server běží na jiném stroji. Port v síti vždy přidělí systém, nikdy ne číslo ze stanice. **⋯ → Jen místně** ho zase odebere ze sítě.
 
 ## Dej mu jméno — s HTTPS
 
@@ -100,10 +64,6 @@ callbacky).
   vývoj, takže vývojové jméno nikdy nezastíní skutečný web.
 - **Jména** domén jsou na serveru jedinečná, **čísla** portů ne. Dva
   prostory můžou oba používat `5173`, ale `myapp.test` si nemůžou nárokovat oba.
-- Certifikát pochází z místní autority, kterou server vydá při
-  prvním použití. Její klíče žijí v datovém adresáři serveru
-  a nikdy nevstoupí do žádného hosta; uzavřený prohlížeč důvěřuje právě tomu jednomu
-  klíči, takže TLS do skutečného internetu se dál ověřuje normálně.
 - Doména se překládá **jen uvnitř Browser (VM)**. Tvůj prohlížeč na
   hostiteli místo toho používá `localhost:<port>`.
 - Obyčejné `http://myapp.test` funguje taky.
@@ -116,27 +76,16 @@ server restartuješ — řádek ukazuje *nenaslouchá*, dokud se nevrátí —
 kdežto automatická předání zmizí spolu se svým portem. U shellu hostitele můžeš
 taky nastavit jiný místní port.
 
-Změna předání vyžaduje zápisové oprávnění ke každému repozitáři, který prostor vystavuje. I s čtecím přístupem porty vidíš a panel místo **Přidat port** říká „Změna těchto portů vyžaduje přístup pro zápis ke všem repozitářům v tomto prostoru.“. Viz [Kdo může sledovat a kdo ovládat](/cs-CZ/prirucka/navody/pouziti-stanic/#kdo-může-sledovat-a-kdo-ovládat).
+Změna předání vyžaduje zápisové oprávnění ke každému repozitáři, který prostor vystavuje. I s čtecím přístupem porty vidíš. Viz [Kdo může sledovat a kdo ovládat](/cs-CZ/prirucka/navody/pouziti-stanic/#kdo-může-sledovat-a-kdo-ovládat).
 
-Terminál, který si někdo otevřel pro sebe, zůstane svými porty jen pro něj: pro každého jiného jeho seznam portů i změny portů odpovídají, jako by relace neexistovala, stejně jako sama relace. Terminály sdílené v prostoru se řídí pravidlem prostoru výše.
+Terminál, který si někdo otevřel sám pro sebe, si své porty nechá jen pro něj. Vyhrazené porty, limity a pravidla pro vývojové domény jsou v [referenci stanic](/cs-CZ/prirucka/referencni-prirucka/stanice/#porty-a-vývojové-domény).
 
-## Jak to zůstane uzavřené
+## Související návody
 
-Klíčem portu je pracovní prostor a prostor. Vlastní mapa portů
-hypervizoru se při startu stroje zafixuje, takže Terminal (VM) jede dvěma úzkými kanály,
-které ovládá server: jedním předem vytvořeným příchozím kanálem do hosta, který
-odmítne spojení na port, na kterém host ve skutečnosti nenaslouchá, a
-reverzními tunely, které server drží otevřené pro Browser (VM) a Android.
-Shell hostitele nikdy neprohledává celý stroj. Uvnitř hosta nevznikne
-posluchač, kterého tam nedal server, a všechno se strhne
-s terminálem nebo stanicí. Jak je to postavené, vysvětluje
-[Stanice a izolovaná prostředí](/cs-CZ/prirucka/koncepty/stanice/#porty-bez-děr);
-přesné vyhrazené porty a pravidla domén jsou v
-[referenci stanic](/cs-CZ/prirucka/referencni-prirucka/stanice/#porty-a-vývojové-domény).
+- [Dejte agentovi stroj na testování](/cs-CZ/prirucka/navody/pouziti-stanic/)
+- [Nastav prostředí](/cs-CZ/prirucka/navody/prostredi/): vlastní porty zásobníku a URL `*.localhost`
 
-## Související
+## Související koncepty
 
-- [Dejte agentovi stroj na testování](/cs-CZ/prirucka/navody/pouziti-stanic/) — otevírání,
-  sledování a přebírání stanic
-- [Reference stanic](/cs-CZ/prirucka/referencni-prirucka/stanice/) — vyhrazené porty, vývojové TLD,
-  výchozí hodnoty
+- [Stanice a izolovaná prostředí](/cs-CZ/prirucka/koncepty/stanice/#porty-bez-děr)
+- [Reference stanic](/cs-CZ/prirucka/referencni-prirucka/stanice/)

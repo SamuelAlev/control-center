@@ -1,8 +1,8 @@
 ---
 title: Otorisasi — siapa yang boleh melakukan apa, dan bagaimana Anda membuktikannya
-description: Katalog izin di balik peran Control Center, jejak audit yang dapat mendeteksi manipulasi tempat setiap keputusan otorisasi bermuara, dan kontrol tingkat instalasi yang dapat ditetapkan operator.
+description: Peran, berbagi per objek, dan grant repositori di balik keputusan akses Control Center, posisi pemilik server di atasnya, serta jejak audit tempat setiap keputusan tercatat.
 slug: id-ID/panduan-pengguna/konsep/otorisasi
-sourceHash: 87b5e5f05a3125350b68ff4f941b019de6eb8989
+sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
 ---
 
 Control Center menjawab dua pertanyaan otorisasi, dan keduanya sungguh
@@ -11,56 +11,13 @@ peran, dan repositori. **“Bolehkah agen ini menimbulkan efek ini?”**
 menyangkut tindakan, argumen, dan radius dampak — pertanyaan itu dibahas di
 [Pagar pengaman](/id-ID/panduan-pengguna/konsep/pagar-pengaman/).
 
-Halaman ini membahas pertanyaan pertama, plus catatan yang ditinggalkan
-keduanya.
-
-## Satu titik keputusan
-
-Setiap keputusan otorisasi di sisi manusia diselesaikan melalui satu fungsi:
-
-```
-can(principal, permission, resource) → allow | deny + why
-```
-
-Sebuah **izin** berbentuk `<domain>:<tier>` — `tickets:write`,
-`members:administer`, `repos:read`. Katalognya **diturunkan**, bukan ditulis
-tangan: katalog dihitung dari permukaan operasi itu sendiri (prefiks nama
-operasi menentukan domain, sedangkan batas peran minimum yang sudah
-ditegakkannya menentukan tingkatnya), sehingga semua ~550 operasi membawa
-izin tanpa perlu ada yang mengetikkannya.
-
-Penurunan itulah properti yang layak dilindungi. Artinya, operasi BARU sudah
-dibatasi secara default — mode kegagalan dari model yang dianotasi tangan
-adalah ada orang yang lupa, dan yang dilupakan adalah gerbangnya. Uji ratchet
-mematok himpunan domain yang dihasilkan, sehingga menambahkan operasi di
-bawah prefiks baru menjadi keputusan penamaan yang dibuat manusia, bukan
-kecelakaan.
-
-Keempat tingkat tersebut memetakan persis ke peran bawaan:
-
-| Tingkat | Peran minimum | Contoh |
-|---|---|---|
-| `read` | Tamu | `tickets:read` |
-| `write` | Anggota | `tickets:write` |
-| `administer` | Admin | `members:administer` |
-| `own` | Pemilik | `workspace:own` |
+Halaman ini membahas pertanyaan pertama, plus catatan yang ditinggalkan keduanya. Setiap keputusan dibuat di server; klien hanya menyembunyikan kontrol yang akan ditolak.
 
 ## Peran
 
-Lima peran bawaan — **Pemilik, Admin, Anggota, Penampil, Tamu** — adalah
-preset di atas katalog tersebut. Kepemilikan adalah satu kursi per ruang
-kerja, yang dialihkan secara eksplisit dengan **Alihkan kepemilikan**
-(pemilik yang pergi tidak dapat dihapus dengan cara lain: deprovisioning SCIM
-menolak setiap pemilik ruang kerja — alihkan dulu).
+Lima peran bawaan, **Pemilik, Admin, Anggota, Penampil, Tamu**, menentukan apa yang boleh dilakukan seseorang di ruang kerja (lihat [Kelola anggota](/id-ID/panduan-pengguna/panduan-praktis/kelola-anggota/#ubah-peran-atau-akses-repositori)). Kepemilikan adalah satu kursi per ruang kerja, yang dialihkan secara eksplisit dengan **Alihkan kepemilikan**; deprovisioning single sign-on menolak pemilik ruang kerja, jadi alihkan dulu.
 
-**Peran kustom bersifat mengurangi.** Peran kustom menyebut satu preset dasar
-(`admin`, `member`, `viewer`, atau `guest` — tidak pernah `owner`) dan
-sekumpulan izin yang DIHAPUS darinya — “Admin, tetapi tidak dapat mengelola
-anggota”. Peran ini tidak pernah dapat memberikan lebih dari dasarnya, dan
-itulah yang membuatnya aman diperkenalkan ke instalasi yang sudah ada: setiap
-pemeriksaan yang ada tetap menjadi batas atas yang sah. Anggota memegangnya
-sebagai `custom:<id>`, dan klien yang terlalu lama untuk memahami nilai
-tersebut kembali ke Tamu daripada menebak.
+**Peran kustom bersifat mengurangi.** Peran kustom menyebut satu preset dasar (`admin`, `member`, `viewer`, atau `guest` — tidak pernah `owner`) dan sekumpulan izin yang DIHAPUS darinya — “admin, tetapi tidak dapat mengelola anggota”. Peran ini tidak pernah dapat memberikan lebih dari dasarnya. Aplikasi belum memiliki editor untuk peran kustom: peran dibuat melalui operasi `roles.upsert` pada server, lalu daftar anggota dapat menugaskannya.
 
 Di bawah peran terdapat **pemberian izin per repo** (`none` / `read` /
 `review` / `write`, lihat [Mengubah kode membutuhkan izin tulis](#mengubah-kode-membutuhkan-izin-tulis)): keanggotaan ruang kerja tidak pernah diam-diam
@@ -96,7 +53,15 @@ Space yang tidak dapat dibuka seseorang tidak ditampilkan kepadanya di mana pun,
 
 Untuk percakapan yang harus dapat dibaca semua orang, buat space tanpa repositori, atau hanya dengan repositori yang dapat dibaca semua orang.
 
-[Folder sidebar bersama](/id-ID/panduan-pengguna/panduan-praktis/space/#bagikan-folder) meneruskan perannya ke space yang dimasukkan di dalamnya, dan tidak lebih dari itu: folder ini menggantikan undangan ke setiap space, tidak pernah menggantikan izin repositori atau akses baca forge.
+## Berbagi dokumen, folder, dan space
+
+Beberapa hal dibagikan satu per satu, dengan peran pada objek tersebut:
+
+- **Dokumen** bersifat privat bagi pembuatnya sampai dibagikan. **Penampil** hanya membaca, **Editor** juga dapat mengubah, **Pemilik** juga dapat membagikan dan menghapus. Dokumen dapat dibagikan kepada orang, agen, tim, atau setiap anggota ruang kerja.
+- **Folder sidebar** bersifat privat bagi pembuatnya sampai dibagikan kepada orang atau seluruh ruang kerja, dengan tiga peran yang sama. Peran sebuah folder diteruskan ke space yang disimpan di dalamnya (lihat [Bagikan folder](/id-ID/panduan-pengguna/panduan-praktis/space/#bagikan-folder)).
+- **Space privat** hanya terbuka bagi orang yang menjadi anggotanya. Pemiliknya menambahkan anggota lain dan menghapusnya. Admin ruang kerja dapat menyerahkannya atau menghapusnya, tetapi tidak dapat membacanya.
+
+Berbagi tidak pernah menggantikan bagian repositori: space dengan repositori tetap memerlukan grant pembaca dan akses baca forge pada masing-masing repositori tersebut. Saat seorang anggota dihapus, admin menentukan siapa yang mengambil alih dokumen yang hanya dimiliki anggota itu.
 
 ## Pemilik server
 
@@ -108,74 +73,35 @@ Orang yang menyiapkan server adalah **pemiliknya**. Server mencatatnya sekali, p
 - Membuka shell host di terminal yang dihosting server. Orang lain mendapat terminal dalam sandbox, dengan batasan agen, di dalam direktori milik ruang kerja.
 - Membuka editor kode tertanam. Editor berjalan sebagai pengguna server itu sendiri, dengan terminal, tugas, dan ekstensinya.
 - Membuka pull request atau worktree percakapan di editor native. Editor dimulai di layar server itu sendiri, sebagai pengguna server.
-- Menyimpan atau menyetujui definisi [lingkungan](/id-ID/panduan-pengguna/panduan-praktis/lingkungan/) yang menjalankan apa pun di host: penempatan host, pemeriksaan yang menjalankan perintah, atau tugas provisi atau arsip.
+- Menyimpan atau menyetujui definisi [lingkungan](/id-ID/panduan-pengguna/referensi/lingkungan/#siapa-yang-dapat-menyimpan-definisi) yang menjalankan apa pun di host: penempatan host, pemeriksaan yang menjalankan perintah, atau tugas provisi atau arsip.
 - Menjalankan agen di server yang mesinnya tidak memiliki sandbox. Run milik orang lain ditolak di sana, kecuali pemilik memulai server dengan `--sandbox off`, yang menjalankan agen setiap anggota tanpa pembatasan (lihat [Agen di host tanpa sandbox](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/#agen-di-host-tanpa-sandbox)).
 - Menautkan checkout repositori yang berada di luar penyimpanan ruang kerja, mengonfirmasi tautan yang sudah ada sebelum aturan itu, dan menelusuri folder server saat menambahkan repositori (lihat [Tambahkan repositori](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/)).
 - Melihat dan menghentikan setiap proses agen yang berjalan di server. Orang lain hanya melihat dan menghentikan run agen langsung di ruang kerja yang mereka ikuti.
 - Menambahkan Server MCP miliknya sendiri yang menjalankan perintah di mesin server. Server milik semua orang lain dijangkau melalui URL (lihat [Server milik Anda sendiri](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/#server-milik-anda-sendiri)).
 - Menyetujui server MCP ruang kerja yang menjalankan perintah di mesin server atau menjangkau jaringan privatnya (lihat [Server ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/#server-ruang-kerja)).
 - Mengonfirmasi alamat email seseorang, agar single sign-on dapat mencocokkannya (lihat [Hubungkan penyedia OpenID Connect](/id-ID/panduan-pengguna/panduan-praktis/sso-oidc/#bagaimana-login-mencocokkan-akun-yang-sudah-ada)).
-- Mengubah pengaturan seluruh instalasi: SSO, kredensial penyedia, endpoint MCP dan tokennya, pengelolaan model, Connect, dan cadangan seluruh instalasi. Operasi ini mendeklarasikan **kewenangan server** dan ditolak untuk semua orang selain pemilik.
-
-Ada satu identitas operator yang memang sengaja dibuat, dengan satu definisi untuk itu.
+- Mengubah pengaturan seluruh instalasi: SSO, kredensial penyedia, endpoint MCP dan tokennya, pengelolaan model, Connect, dan cadangan seluruh instalasi.
 
 ## Jejak audit
 
-Setiap keputusan otorisasi — **mengizinkan dan menolak** — ditambahkan ke
-jejak audit per ruang kerja yang dirantai hash.
+Setiap keputusan guardrail, **mengizinkan dan menolak**, ditambahkan ke jejak audit per-ruang kerja yang berantai hash, ditampilkan sebagai **Jejak audit otorisasi** pada **Pengaturan → Ruang kerja → Izin agen**. Setiap entri mencatat siapa yang bertindak, atas nama siapa, tindakannya, keputusannya, dan **aturan yang memutuskan**, sehingga menjawab "apa yang sebenarnya dilakukan agen ini, dan siapa yang mengizinkannya?", bukan hanya "apa yang kita blokir?".
 
-Log yang hanya mencatat penolakan menjawab “apa yang kami blokir?” tetapi
-bukan “apa yang sebenarnya dilakukan agen ini, dan siapa yang
-mengotorisasinya?” — pertanyaan yang menjadi titik awal tinjauan insiden.
-Karena itu, setiap entri mencatat rantai atribusi lengkap: prinsipal yang
-bertindak, manusia yang diwakilinya, delegasi yang dilaluinya, tindakan
-beserta argumennya (sebagai digest), keputusannya, dan **aturan yang
-memutuskan**.
+Entri dirantai: hash setiap entri mencakup hash entri sebelumnya, sehingga mengedit, menghapus, atau mengubah urutan baris mana pun memutus setiap hash setelahnya. **Verifikasi rantai** menurunkan ulang keseluruhannya dan menyebutkan mata rantai pertama yang tidak valid.
 
-Entri-entri dirantai: hash setiap entri mencakup hash entri sebelumnya,
-sehingga mengedit, menghapus, atau mengubah urutan baris mana pun memutus
-setiap hash setelahnya. **Verifikasi rantai** menurunkan ulang keseluruhannya
-dan menyebutkan mata rantai pertama yang tidak valid. Log audit yang tidak
-dapat Anda periksa hanyalah log; log yang dapat Anda turunkan ulang adalah
-bukti.
+Jejak disimpan selama 180 hari. Entri yang lebih lama digantikan oleh checkpoint yang membawa hash entri terakhir yang dihapus, sehingga yang tersisa tetap dapat diverifikasi.
 
-Dua konsekuensi yang perlu diketahui:
+### Log audit
 
-- Tabel audit **dikecualikan dari pemangkasan berbasis usia**. Rantai hash
-  tidak dapat dipangkas dari tengah. Retensi dilakukan dengan ekspor lalu
-  pemotongan, dan pemotongan itu meninggalkan checkpoint yang membawa hash
-  terminal segmen yang dihapus, sehingga apa yang tersisa tetap terverifikasi
-  sampai ke awal.
-- Jejak ini berada **di samping** timeline aktivitas, bukan di atasnya.
-  Timeline mencatat apa yang dilakukan orang; jejak ini mencatat apa yang
-  diotorisasi dan ditolak. Dengan id korelasi bersama, satu panggilan dapat
-  dibaca di kedua tempat.
+**Pengaturan → Server → Log audit** menjawab pertanyaan yang berbeda: siapa mengubah apa, di mana, dan bagaimana hasilnya. Halaman ini membaca dua jejak dalam satu tabel. Pemilik server melihat operasi server itu sendiri (pengaturan server, SSO, cadangan, dan sejenisnya), yang dicatat dengan nama argumennya tetapi tidak pernah nilainya. Setiap admin ruang kerja melihat aktivitas dari setiap ruang kerja yang ia kelola. Saring berdasarkan **Pelaku**, **Ruang kerja**, **Hasil** (**Berhasil**, **Ditolak**, **Gagal**), dan **Waktu**, atau cari; penolakan muncul sebagai **Ditolak**. Halaman ini hanya ditampilkan kepada pemilik server dan admin ruang kerja.
 
-Jejak ini diekspor sebagai JSON yang dibatasi baris baru dan dapat dialirkan
-ke SIEM (Splunk, Elastic, Sentinel — endpoint HTTP dengan bearer token).
-Streaming bersifat best-effort secara desain: SIEM yang mati tidak boleh
-menghalangi panggilan alat agen, dan salinan yang tahan lama serta dapat
-diverifikasi tetap ada di disk.
+## Konsep terkait
 
-## Sesi
+- [Guardrails](/id-ID/panduan-pengguna/konsep/pagar-pengaman/): apa yang boleh dilakukan agen, dan aturan di balik setiap keputusan
+- [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/): apa yang menahan run agen di mesin server
+- [Ruang kerja](/id-ID/panduan-pengguna/konsep/ruang-kerja/): batas tempat setiap peran dan grant berada
 
-Sebuah instalasi dapat menetapkan **usia sesi maksimum** dan **batas waktu
-tidak aktif**. Keduanya ditegakkan pada pemeriksaan kredensial perangkat
-tempat setiap jalur terautentikasi bermuara — batas sesi yang bisa diabaikan
-klien hanya menjawab kuesioner, bukan menangkal penyerang. Instalasi juga
-dapat mewajibkan SSO, yang menonaktifkan pairing manual untuk perangkat baru
-(dengan pengaman penguncian: permintaan ditolak selama tidak ada koneksi SSO
-yang berfungsi).
+## Panduan terkait
 
-## Apa yang tidak termasuk di sini
-
-- **Bukan ACL per objek.** Tidak ada izin per tiket atau per pesan, dan itu
-  disengaja. Pemisahan tingkat repositori adalah yang benar-benar diminta tim,
-  dan itu sudah ada; berbagi per objek adalah permukaan kombinatorial tanpa
-  permintaan yang terbukti di sini.
-- **Bukan mesin kebijakan yang Anda konfigurasikan lewat DSL.** Kosakatanya
-  ditutup dengan sengaja, sehingga seluruh kebijakan dapat ditampilkan,
-  dijelaskan, dan dienumerasi.
-- **Tidak ditegakkan di mana pun selain server.** Pemeriksaan di sisi klien
-  hanya ada agar tidak menawarkan kontrol yang akan ditolak. Keputusan yang
-  berwenang selalu milik server.
+- [Kelola anggota](/id-ID/panduan-pengguna/panduan-praktis/kelola-anggota/): peran dan akses repositori
+- [Tulis dokumen dan kanvas](/id-ID/panduan-pengguna/panduan-praktis/dokumen/#bagikan-dokumen): bagikan dokumen
+- [Konfigurasi pagar pengaman](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/)

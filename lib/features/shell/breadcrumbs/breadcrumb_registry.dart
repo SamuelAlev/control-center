@@ -12,6 +12,7 @@ import 'package:control_center/features/newsfeed/providers/newsfeed_providers.da
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_status_badge.dart';
 import 'package:control_center/features/pipelines/providers/pipeline_providers.dart';
 import 'package:control_center/features/pr_review/presentation/utils/review_status_palette.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_menu/pr_breadcrumb_menu_region.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_status_badge.dart';
 import 'package:control_center/features/pr_review/providers/pr_ref_route.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
@@ -90,8 +91,8 @@ final Map<String, BreadcrumbBuilder> breadcrumbRegistry = {
       for (final detail in entry.detailRoutes)
         detail(workspaceIdParam): _settingsCrumbsFor(group, entry),
   settingsPipelinesRoute(workspaceIdParam): _settingsPipelinesCrumbs,
-  '${settingsPipelinesRoute(workspaceIdParam)}/:templateId':
-      _pipelineTemplateEditorCrumbs,
+  '${settingsPipelinesRoute(workspaceIdParam)}/:pipelineId':
+      _pipelineEditorCrumbs,
   userProfileRoute(workspaceIdParam, ':login'): _userProfileCrumbs,
   teamProfileRoute(workspaceIdParam, ':organization', ':slug'):
       _teamProfileCrumbs,
@@ -453,20 +454,20 @@ List<CcBreadcrumbItem> _pipelineRunDetailCrumbs(
   if (runId.isEmpty) {
     return [base];
   }
-  // PipelineRun carries no display name of its own — only id, templateId and
+  // PipelineRun carries no display name of its own — only id, pipelineId and
   // workspaceId. The human-readable label lives on the matching
-  // PipelineDefinition (keyed by templateId), so we first load the run, then
-  // its workspace's templates, falling back to the templateId while pending.
+  // PipelineDefinition (keyed by pipelineId), so we first load the run, then
+  // its workspace's pipelines, falling back to the pipelineId while pending.
   final run = ref.watch(pipelineRunProvider(runId)).value;
   if (run == null) {
     return [base, const CcBreadcrumbItem(current: true, child: Text('…'))];
   }
   final definition = ref
-      .watch(pipelineTemplatesProvider(run.workspaceId))
+      .watch(pipelinesProvider(run.workspaceId))
       .value
-      ?.where((t) => t.templateId == run.templateId)
+      ?.where((t) => t.pipelineId == run.pipelineId)
       .firstOrNull;
-  final label = definition?.name ?? run.templateId;
+  final label = definition?.name ?? run.pipelineId;
   return [
     base,
     CcBreadcrumbItem(
@@ -663,45 +664,50 @@ List<CcBreadcrumbItem> _pullRequestDetailCrumbs(
       return trail(
         CcBreadcrumbItem(
           current: true,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Status (draft/open/closed/merged) as a colour-coded icon only —
-              // no badge chrome — leading the segment.
-              PrStatusIcon(pr: pr, size: 14),
-              const SizedBox(width: 8),
-              // The title is the only variable-length part; let it flex so it
-              // ellipsizes to fit and never pushes the line counts off the edge.
-              // (CcBreadcrumb makes this final segment width-bounded.)
-              Flexible(
-                child: PrTitleText(
-                  pr.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              // Diff size (+added −removed), colour-coded, after the title.
-              if (hasDelta) ...[
-                const SizedBox(width: 10),
-                Text(
-                  '+${pr.additions}',
-                  style: const TextStyle(
-                    color: ReviewStatusColors.success,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12,
+          // A right-click anywhere on the segment opens the menu of the "…"
+          // button that trails it.
+          child: PrBreadcrumbMenuRegion(
+            prRef: prRef,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Status (draft/open/closed/merged) as a colour-coded icon only —
+                // no badge chrome — leading the segment.
+                PrStatusIcon(pr: pr, size: 14),
+                const SizedBox(width: 8),
+                // The title is the only variable-length part; let it flex so it
+                // ellipsizes to fit and never pushes the line counts off the edge.
+                // (CcBreadcrumb makes this final segment width-bounded.)
+                Flexible(
+                  child: PrTitleText(
+                    pr.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const SizedBox(width: 6),
-                Text(
-                  '−${pr.deletions}',
-                  style: const TextStyle(
-                    color: ReviewStatusColors.failure,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12,
+                // Diff size (+added −removed), colour-coded, after the title.
+                if (hasDelta) ...[
+                  const SizedBox(width: 10),
+                  Text(
+                    '+${pr.additions}',
+                    style: const TextStyle(
+                      color: ReviewStatusColors.success,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '−${pr.deletions}',
+                    style: const TextStyle(
+                      color: ReviewStatusColors.failure,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       );
@@ -749,46 +755,46 @@ List<CcBreadcrumbItem> _settingsPipelinesCrumbs(
   AppLocalizations l10n,
 ) => [
   _settingsRoot(context, state, l10n),
-  CcBreadcrumbItem(current: true, child: Text(l10n.pipelineTemplatesTitle)),
+  CcBreadcrumbItem(current: true, child: Text(l10n.pipelinesTitle)),
 ];
 
-List<CcBreadcrumbItem> _pipelineTemplateEditorCrumbs(
+List<CcBreadcrumbItem> _pipelineEditorCrumbs(
   WidgetRef ref,
   BuildContext context,
   GoRouterState state,
   AppLocalizations l10n,
 ) {
-  final templateId = state.pathParameters['templateId'] ?? '';
+  final pipelineId = state.pathParameters['pipelineId'] ?? '';
   final base = [
     _settingsRoot(context, state, l10n),
     CcBreadcrumbItem(
       onPress: () => context.go(
         settingsPipelinesRoute(state.pathParameters['workspaceId']!),
       ),
-      child: Text(l10n.pipelineTemplatesTitle),
+      child: Text(l10n.pipelinesTitle),
     ),
   ];
   final workspaceId = ref.watch(activeWorkspaceIdProvider);
-  if (workspaceId == null || templateId.isEmpty) {
-    return [...base, CcBreadcrumbItem(current: true, child: Text(templateId))];
+  if (workspaceId == null || pipelineId.isEmpty) {
+    return [...base, CcBreadcrumbItem(current: true, child: Text(pipelineId))];
   }
-  final templatesAsync = ref.watch(pipelineTemplatesProvider(workspaceId));
-  return templatesAsync.maybeWhen(
-    data: (templates) {
-      final template = templates
-          .where((t) => t.templateId == templateId)
+  final pipelinesAsync = ref.watch(pipelinesProvider(workspaceId));
+  return pipelinesAsync.maybeWhen(
+    data: (pipelines) {
+      final pipeline = pipelines
+          .where((t) => t.pipelineId == pipelineId)
           .firstOrNull;
       return [
         ...base,
         CcBreadcrumbItem(
           current: true,
-          child: Text(template?.name ?? templateId),
+          child: Text(pipeline?.name ?? pipelineId),
         ),
       ];
     },
     orElse: () => [
       ...base,
-      CcBreadcrumbItem(current: true, child: Text(templateId)),
+      CcBreadcrumbItem(current: true, child: Text(pipelineId)),
     ],
   );
 }

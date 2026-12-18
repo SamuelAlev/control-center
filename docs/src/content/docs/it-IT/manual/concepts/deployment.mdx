@@ -2,296 +2,62 @@
 title: Deployment e client
 description: Come l'architettura thin client di Control Center separa un server headless dai suoi client desktop, web e mobile.
 slug: it-IT/manuale/concetti/deployment
-sourceHash: 11de961add7554abea134e7576ae894f3b991c1a
+sourceHash: 3ef90227755aa403f788b44e445e7a61d9eb29bd
 ---
 
-Control Center non è un unico programma. È un'**architettura thin client**: un
-server headless che possiede i tuoi dati e un insieme di client che renderizzano
-un'interfaccia su un'unica connessione RPC verso di esso. Capire questa
-separazione spiega perché alcune cose girano dove girano e a cosa ogni client
-può e non può accedere.
-
-## Il server possiede i dati
-
-Un processo chiamato **`cc_server`** custodisce i database — un piccolo
-`global.db` per lo stato globale del server più un file SQLite per ogni
-[spazio di lavoro](/it-IT/manuale/concetti/spazi-di-lavoro/), aperto solo quando
-serve — ed esegue il lavoro di lunga durata: motori di pipeline, riconciliatori,
-la superficie degli strumenti MCP e il listener di orchestrazione. Tutto ciò che
-deve sopravvivere alla chiusura di una finestra, o che due client devono vedere
-in modo identico, risiede lì.
-
-Nessun client apre da sé un file di database. Ogni client, invece, tiene un solo
-**`RemoteRpcClient`** e attraverso di esso esegue operazioni di repository e
-sottoscrizioni. Le sessioni dirette e quelle intermediarie richiedono entrambe un
-handshake Noise firmato: la chiave precondivisa del dispositivo associato
-autentica lo scambio, mentre chiavi di traffico nuove cifrano ogni sessione.
-**Una sessione non è vincolata a uno spazio di lavoro.** Il dispatcher è privo di
-stato: ogni chiamata con ambito di spazio di lavoro porta con sé il proprio
-`workspace_id` nei suoi argomenti, e una chiamata che lo omette viene rifiutata.
-
-È una scelta deliberata, ed è ciò che permette a due client su un unico server di
-stare in spazi di lavoro diversi senza che il server mantenga un «spazio di
-lavoro corrente» sul quale possano essere in disaccordo. L'isolamento viene
-invece applicato a ogni chiamata, in quattro passaggi:
-
-1. L'operazione dichiara se ha ambito di spazio di lavoro; se ce l'ha e non è
-   arrivato alcun `workspace_id`, la chiamata viene rifiutata.
-2. L'id indicato deve corrispondere a uno spazio di lavoro **registrato**,
-   verificato prima che qualsiasi cosa apra un database: altrimenti un id
-   sconosciuto materializzerebbe un `workspace.db` fantasma e vuoto a ogni
-   richiesta. Una mancata corrispondenza restituisce un errore di tipo non
-   trovato.
-3. Il `WorkspaceRole` di chi chiama deve raggiungere la soglia dell'operazione,
-   derivata dal suo tipo: leggere richiede ospite, modificare richiede membro,
-   distruggere richiede admin.
-4. Un'operazione che espone contenuto di repository richiede inoltre una
-   concessione per repository al livello che dichiara — `none` / `read` /
-   `review` / `write` — così l'appartenenza a uno spazio di lavoro non concede
-   mai silenziosamente più privilegi della forge.
-
-La frase che conta: **possedere una chiave di abbinamento non è il confine di
-accesso; lo è l'appartenenza.**
-
-## Perché separarlo così
-
-Tre pressioni hanno spinto verso un server:
-
-1. **Un'unica fonte di verità.** Un desktop e un telefono, o un portatile e un
-   desktop, devono vedere lo stesso stato della flotta. Se ciascuno possedesse il
-   proprio database, divergerebbero. Un unico server significa che ogni client
-   legge gli stessi dati in tempo reale.
-2. **Il web non può servire sé stesso.** Un browser non può avviare un
-   sottoprocesso né aprire un file locale, quindi una build web non potrà mai
-   possedere il database né eseguire un agente. Deve parlare con un server che
-   può farlo. Invece di costruire un secondo percorso dati solo per il web, il
-   desktop è stato portato sullo stesso percorso.
-3. **Funzionamento headless.** Un server che puoi eseguire su una macchina
-   piccola — raggiungibile da un telefono in treno o da un browser ovunque — è
-   più utile di un'interfaccia grafica che devi lasciare aperta.
-
-Il compromesso è che ora il server è una dipendenza: se non è in esecuzione,
-nulla funziona. La risposta predefinita del desktop è **avviarne uno da sé**.
+Control Center è un server senza interfaccia, `cc_server`, più client che lo visualizzano. Dove gira il server determina dove si trovano i tuoi dati, dove eseguono gli agenti e chi può raggiungerlo. I client cambiano solo il modo in cui lo guardi.
 
 ## I client
 
-Cinque client raggiungono il server, ciascuno con una forma e un profilo di
-fiducia diversi.
+| Client | Cos'è | Esegue un server? |
+| --- | --- | --- |
+| **App desktop** (macOS, Windows, Linux) | L'app completa | Facoltativamente: può avviare e supervisionare un server sulla stessa macchina |
+| **App web** ([app.usectrl.dev](https://app.usectrl.dev), oppure su un tuo server) | La stessa app in un browser | No: si connette sempre a un server che gestisci |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/), oppure su un tuo server) | L'app per telefono, un'app web installabile | No |
+| **Client MCP** | Editor, CLI e altri agenti che usano gli [strumenti MCP](/it-IT/manuale/guide/server-mcp/) del server | No |
+| **Worker della flotta** (`cc_worker`) | Macchine aggiuntive che eseguono i lavori che il server assegna loro | No |
 
-### App desktop
+L'app desktop e quella web mostrano le stesse schermate. Alcune funzioni richiedono una finestra nativa o i dispositivi della macchina e restano solo desktop: le notifiche di sistema e i suoni, la pillola fluttuante della modalità focus, la scoperta dei server in LAN, il lettore di articoli integrato (solo macOS e Windows) e le funzioni extra intorno alla registrazione delle riunioni (rieseguire o annullare un riepilogo, registrare da un evento del calendario). L'app web registra comunque le riunioni, dal microfono più una scheda o uno schermo condivisi con audio.
 
-L'applicazione desktop Flutter (macOS, Windows, Linux) è il client completo. Al
-primo avvio chiede come deve essere eseguita, poi ricorda la scelta:
+L'app per telefono è pensata per agire in movimento: la posta in arrivo e le approvazioni, conversazioni ed esecuzioni, ticket, revisione delle pull request, piani e obiettivi. Non ha terminali, editor né rig. Vedi [Usare Control Center sul telefono](/it-IT/manuale/guide/usa-sul-telefono/).
 
-- **Locale**: avvia e supervisiona un `cc_server` su questa macchina — la
-  configurazione predefinita, autocontenuta e per un singolo utente. Il desktop
-  avvia il server, che possiede il database sotto la radice di supporto dell'app
-  e comunica con esso tramite loopback.
-- **Remota**: si connette a un `cc_server` in esecuzione altrove tramite un
-  WebSocket sicuro. I dati risiedono su quel server; questo desktop è puramente
-  un renderer.
+## Modi per eseguirlo
 
-In entrambi i casi il client RPC risultante sostituisce il provider di dati
-dell'app, così l'intera interfaccia — ogni schermata, ogni funzione — legge e
-scrive attraverso il server. Il desktop non tocca mai direttamente il file del
-database.
+**Sul tuo desktop.** Scegli **Esegui in questa app** al primo avvio. Il desktop avvia il proprio `cc_server` e gli parla tramite loopback. Sei il proprietario del server, gli agenti girano sulla tua macchina, e il server si ferma quando chiudi l'app. Non c'è nulla da configurare.
 
-### Client web
+**Su una macchina sempre accesa.** Esegui `cc_server` su un server, un box in casa o una VM nel cloud, come binario o container, e collega desktop, browser e telefoni. Il lavoro prosegue mentre il portatile è chiuso, e un team può condividerlo. Gli agenti girano su quella macchina, **Aggiungi repository** sfoglia le sue cartelle, e un CLI di agente esterno come Claude Code deve essere installato lì. Vedi [Eseguire un server senza interfaccia](/it-IT/manuale/guide/esegui-server-headless/).
 
-La build web è la stessa app Flutter compilata per girare in un browser,
-ospitata su [app.usectrl.dev](https://app.usectrl.dev), quindi non c'è nulla da
-installare. Un browser non può avviare un sottoprocesso, perciò il client web è
-**sempre** remoto: contatta un `cc_server` tramite una sessione WebSocket cifrata
-e renderizza l'intera interfaccia desktop. Una volta connesso mostra le stesse
-schermate sulla stessa flotta, perché usa lo stesso codice sullo stesso RPC. Le
-lacune sono quel pugno di punti che richiedono una capacità nativa che un browser
-non ha: il livello di qualità della cattura delle riunioni descritto più avanti è
-il principale, e le notifiche del sistema operativo sono un altro.
+**Entrambi.** Un desktop può tenere un elenco di server e passare dall'uno all'altro sul posto, in **Impostazioni → Server → Connessione e stato**.
 
-Ecco perché «nessun download» e «nessun server» sono affermazioni diverse. Il
-client web elimina l'installazione; non elimina il server. Ciò che contatta può
-essere un `cc_server` sullo stesso portatile — `ws://localhost:9030`, che non
-richiede certificati perché i browser considerano affidabile il loopback —
-oppure uno su un'altra macchina, che deve essere raggiungibile tramite `wss://`
-con un certificato di cui il browser si fida. `cc_server` rifiuta di associare un
-indirizzo non loopback senza TLS, quindi un server remoto implica il suo
-certificato, oppure un proxy che termina il TLS, oppure un tunnel o una VPN che
-ne fornisca uno.
+Il primo utente che configura un server ne è il [proprietario del server](/it-IT/manuale/concetti/autorizzazione/#il-proprietario-del-server): quello che gestisce le impostazioni a livello di macchina. Su una macchina senza sandbox, partono solo le esecuzioni dell'agente del proprietario, a meno che il proprietario non disattivi la sandbox per tutti.
 
-Il bundle stesso è ospitato separatamente dal server con cui parla. Un
-`cc_server` standalone serve l'endpoint RPC, la superficie MCP e i suoi proxy, ma
-**non** un bundle web: il percorso dei file statici esiste nel server, però sul
-binario standalone non è configurata alcuna root web, quindi non ha nulla da
-servire su `/`. L'immagine container pubblicata `cc-webapp` è ciò che ospita il
-bundle, e `scripts/build_web.sh` è ciò che lo compila. Un server accetta origini
-dei browser solo nella sua lista `--allowed-origins`, che per impostazione
-predefinita è `https://app.usectrl.dev`, quindi ospitare il bundle per conto
-proprio significa aggiungere la sua origine.
+## Raggiungere un server
 
-I media (avatar, immagini del feed, screenshot delle PR), i caricamenti, i backup
-e il traffico HTTP/WebSocket dell'editor incorporato viaggiano attraverso il
-tunnel delle risorse cifrato, non attraverso rotte HTTP pubbliche leggibili; i
-percorsi firmati richiedono comunque l'autorizzazione. Il frontend dell'editor
-attendibile gira sull'origine propria dell'app web. Il suo service worker
-instrada le richieste dell'editor attraverso la sessione cifrata esistente verso
-`cc_server`, che possiede i file e il backend code-server. Il browser necessita
-di HTTPS o di un contesto loopback sicuro per i service worker. I client nativi
-usano una facade loopback con ambito di capacità.
+Un browser considera `localhost` affidabile, quindi l'app web raggiunge un server sulla stessa macchina all'indirizzo `ws://localhost:9030` senza certificato. Un server su un'altra macchina deve essere raggiungibile tramite `wss://` con un certificato di cui il client si fida: il proprio, uno di un reverse proxy o uno di un tunnel o di una VPN. `cc_server` rifiuta di mettersi in ascolto oltre il loopback senza uno di questi. Un telefono che non riesce a raggiungere il server direttamente passa da un relay che inoltra traffico cifrato che non può leggere.
 
-Solo il [proprietario del server](/it-IT/manuale/concetti/autorizzazione/#il-proprietario-del-server) può aprire l'editor code-server incorporato: viene eseguito sul server come utente del server stesso. Una sessione appartiene al dispositivo e alla persona che l'hanno aperta. Si apre con l'attendibilità dell'area di lavoro di VS Code attiva, quindi VS Code chiede conferma prima di considerare attendibile una cartella, e con le attività automatiche disattivate. Tutti gli altri mantengono l'editor integrato a singolo file e le viste dei file.
-
-### App complementare per il telefono (cc_remote)
-
-L'app **Remote** è un client separato e più leggero: una PWA web Flutter su
-[remote.usectrl.dev](https://remote.usectrl.dev/). Di proposito **non** è l'app
-completa. Si connette direttamente quando possibile o tramite un relay
-intermediato; entrambi i percorsi richiedono la crittografia end-to-end. Parla una
-porzione prevalentemente di lettura della superficie degli strumenti: leggere
-ticket, messaggi e notizie; inviare una risposta o aggiornare un ticket.
-
-Un telefono è un **principal con privilegi inferiori** rispetto a un agente
-locale. Una policy degli strumenti che nega per impostazione predefinita, una
-capacità di sessione che esclude un client complementare dalle operazioni
-privilegiate (l'associazione, ad esempio), i controlli di ruolo e di concessione
-per repository a ogni chiamata descritti sopra e il rate limiting impediscono che
-un'associazione approvata (o trapelata) diventi un controllo remoto completo. La
-crittografia del trasporto non concede autorizzazioni. Vedi
-[Controllo remoto e mobile](/it-IT/manuale/concetti/controllo-remoto/) per il
-modello di sicurezza completo.
-
-### Client MCP
-
-Gli strumenti esterni — editor, altri agenti, CLI — che parlano il Model Context
-Protocol si connettono alla superficie MCP del server e consumano il registro
-tipizzato degli strumenti. È il percorso di integrazione programmatico; non è
-un'interfaccia grafica. Vedi
-[Usa il server MCP](/it-IT/manuale/guide/server-mcp/) e il
-[Riferimento degli strumenti MCP](/it-IT/manuale/riferimento/strumenti-mcp/).
-
-### Esecutori di flotta (cc_worker)
-
-Un **`cc_worker`** è un binario headless in puro Dart che si associa a un
-`cc_server`, dichiara le capacità del suo host e preleva lavori in lease da
-eseguire. Trasmette gli eventi di processo attraverso lo stesso RPC e non
-conserva **alcuno stato durevole**: niente database, niente autenticazione,
-niente approvazioni, niente budget: nulla di tutto ciò lascia mai `cc_server`. Un
-worker è un arto, non un secondo cervello. Un server autoritativo, N arti
-stupidi; non c'è consenso né traffico tra worker.
-
-L'esecuzione in lease resta comunque impalcatura da lease. `agentRun` è l'unico
-tipo che esegue un comando reale (`CC_JOB_COMMAND`, oppure un prompt restituito
-tale e quale se non ne è stato fornito nessuno). `pipelineStep`, `codeIndex`,
-`goldenRender`, `benchmark` e `evalBatch` attualmente fanno una sonda con
-`git --version` / `rev-parse HEAD`, così il percorso di streaming viene
-esercitato senza fingere che quei lavori siano stati eseguiti.
-
-Ciò che annuncia sono il sistema operativo, l'architettura della CPU, il numero
-di core, la RAM, se un SDK Flutter è raggiungibile e quali backend sandbox ha
-l'host (nessuno su Windows). Un worker dedicato annuncia inoltre sempre
-`alwaysOn` e `acceptsParallel`, ed è su questo che si basa lo scheduler
-pin → prefer → spill per il posizionamento. Non c'è alcuna sonda GPU o ML.
-
-Un desktop isolato non nota nulla di tutto questo, perché l'invio ordinario non
-passa affatto per la flotta. Un worker implicito in-process registrato per l'host
-del server esiste _davvero_, ma è una cucitura di registrazione senza alcun
-runner collegato: un lavoro effettivamente assegnato al worker locale fallisce
-invece di essere eseguito. Oggi solo un vero `cc_worker` esegue lavori in lease.
+Qualunque sia il percorso, la sessione di ogni client è cifrata end-to-end con il server. Un client si autentica con la credenziale del dispositivo ricevuta al momento dell'abbinamento o del riscatto di un invito, e ricorda l'impronta dell'identità del server; se quell'identità cambia in seguito, il client rifiuta di connettersi. Avere una credenziale di dispositivo non equivale ad accedere a uno spazio di lavoro: conta l'appartenenza. Vedi [Controllo remoto e mobile](/it-IT/manuale/concetti/controllo-remoto/).
 
 ## Cosa gira dove
 
-| Ambito                                                 | Server (`cc_server`)        | Esecutore di flotta (`cc_worker`) | Client desktop | Client web / telefono                            |
-| ------------------------------------------------------ | --------------------------- | --------------------------------- | -------------- | ------------------------------------------------ |
-| Database (Drift/SQLite)                                | li possiede                 | —                                 | —              | —                                                |
-| Autenticazione, approvazioni, budget, identità         | la possiede                 | —                                 | —              | —                                                |
-| Pipeline, riconciliatori, listener di orchestrazione   | li esegue                   | —                                 | —              | —                                                |
-| Superficie degli strumenti MCP                         | la serve                    | —                                 | —              | —                                                |
-| Esecuzione degli agenti                                | la esegue (o la cede in lease) | esegue i lavori in lease       | —              | —                                                |
-| Rendering dell'interfaccia                             | —                           | —                                 | completo       | completo (web) / prevalentemente in lettura (telefono) |
-| Cattura delle riunioni (microfono + audio della riunione) | —                        | —                                 | cattura nativa | solo web, tramite l'audio di condivisione schermo |
-| Accessi ai provider (GitHub, Google, Linear)           | li esegue e li conserva     | —                                 | —              | —                                                |
+| Ambito | Server (`cc_server`) | Worker della flotta (`cc_worker`) | Client |
+| ---------------------------------------------- | -------------------------- | -------------------------- | -------------------------------------- |
+| Database, file e backup | li possiede | — | — |
+| Persone, ruoli, approvazioni e budget | li possiede | — | — |
+| Agenti, pipeline e pianificazioni | li esegue | esegue i lavori assegnati | — |
+| Accessi ai provider (GitHub, Google, Linear) | li esegue e li conserva | — | apre il browser |
+| Registrazione delle riunioni (microfono e audio della riunione) | trascrive e riassume | — | registra |
 
-I due livelli non applicano lo stesso sandbox. `cc_server` avvolge le esecuzioni
-che esegue da sé nel sandbox del sistema operativo dell'host dove esiste un
-backend — Seatbelt su macOS, bubblewrap su Linux e WSL2. Su Windows, o in assenza di `bwrap` e `socat`, avvia
-solo le esecuzioni di cui risponde il proprietario del server e rifiuta quelle degli
-altri, a meno che il proprietario non l'abbia avviato con `--sandbox off`, che esegue
-gli agenti di ogni membro senza confinamento. **`cc_worker` non applica
-alcun sandbox.** Annuncia una capacità `sandbox` così il server può posizionare i
-lavori in base alla piattaforma, ma nulla nel worker ne applica uno: un lavoro in
-lease viene avviato direttamente, limitato dall'ambiente del lease e dal worktree
-che gli è stato assegnato. Cedere lavoro all'esterno sposta quindi l'esecuzione
-fuori dal sandbox anche su un host che ne ha uno. Vedi
-[Sandbox e sicurezza](/it-IT/manuale/concetti/sandbox-e-sicurezza/) per ciò che
-delimita un'esecuzione in ciascun caso.
-
-Gli accessi ai provider si completano sul server, tramite le sue app o tramite
-[Control Center Connect](/it-IT/manuale/riferimento/connect/), un servizio
-facoltativo che esegue l'OAuth dei provider per i server senza app proprie.
-Connect restituisce una credenziale che solo questo server può usare e non vede
-mai il contenuto dei repository. I client si limitano ad aprire il browser e, per
-un accesso tramite Connect, a restituire il codice che mostra.
-
-La cattura delle riunioni avviene su un client perché richiede un microfono e
-l'audio della riunione: un server chiuso in un armadio non può registrare la tua
-chiamata. La registrazione viene poi riassunta dalla pipeline del server e le
-note vengono salvate dove ogni client può leggerle.
-
-Anche il client web registra, cosa che la forma della tabella può nascondere:
-cattura il microfono più una traccia audio di condivisione schermo nel browser e
-trasmette PCM a 16 kHz al server. _Richiede_ quella traccia audio, quindi
-fallisce esplicitamente dove il browser non ne fornisce una. Ciò che è davvero
-esclusivo del desktop è il livello di qualità attorno alla cattura: la
-cancellazione dell'eco a livello di segnale tramite il processore nativo, il
-misuratore di livello d'ingresso e l'avviso di microfono muto, rieseguire un
-riassunto, annullare l'elaborazione e l'azione di registra e collega del
-calendario.
-
-## Associazione e fiducia
-
-Ogni client usa una **chiave precondivisa** fornita una volta sola per autenticare
-il proprio handshake Noise firmato con `cc_server`, anche su loopback e tramite il
-relay:
-
-- Il desktop in modalità locale genera una chiave nuova a ogni avvio e la passa
-  al server avviato tramite l'ambiente, così sul desktop non viene persistito
-  nulla di segreto.
-- I client remoti (desktop remoto, web, telefono) usano una chiave emessa dal
-  flusso di associazione del server o dal comando `pair`. I client nativi usano il
-  portachiavi del sistema operativo; i client browser conservano l'associazione in
-  locale.
-
-Il client verifica l'identità firmata del server rispetto al pin dell'impronta
-salvato. Alla prima connessione, verifica quella impronta tramite un QR
-attendibile o un altro canale attendibile: un primo contatto firmato, da solo, non
-può autenticare chi ha fornito la chiave. Se l'identità cambia, il client fallisce
-in modo restrittivo; riassocia tramite un canale attendibile invece di ignorare la
-discrepanza. L'RPC in chiaro non viene accettato. TLS
-resta necessario per le origini dei browser, il bootstrap e i metadati pubblici;
-`--insecure` riguarda il listener esterno del server, non la sessione cifrata
-obbligatoria.
-
-La revoca è **immediata**, non pigra. Il server tiene sotto controllo la sua
-tabella dei dispositivi associati e chiude qualsiasi sessione aperta il cui
-dispositivo abbia lasciato l'insieme attivo, entro pochi secondi: sia sul
-percorso WebSocket diretto sia su quello del relay. Non devi aspettare che il
-dispositivo si riconnetta per tagliarlo fuori.
-
-Quando la chiave arriva tramite link — sul telefono o in un browser — viaggia nel
-**frammento dell'URL**, la parte dopo `#` che i browser non inviano nella
-richiesta all'host della pagina. Il JavaScript della pagina può comunque leggerlo,
-quindi fidati di quell'host e mantieni il link segreto. Il client web ha anche un
-modulo di connessione, dove incolli direttamente server e chiave, e un codice di
-invito, che riscatta con una credenziale emessa solo per quel browser.
+Un worker della flotta non isola in sandbox i lavori che esegue, e la normale distribuzione degli agenti non passa dalla flotta. Vedi [Eseguire un worker della flotta](/it-IT/manuale/guide/esegui-worker-flotta/).
 
 ## Concetti correlati
 
-- [Spazi di lavoro e isolamento](/it-IT/manuale/concetti/spazi-di-lavoro/): perché ogni chiamata RPC porta il proprio id di spazio di lavoro e come la separazione dei database rende strutturale l'isolamento
-- [Architettura](/it-IT/manuale/concetti/architettura/): come è strutturato il codice attorno al server e ai suoi client
-- [Controllo remoto e mobile](/it-IT/manuale/concetti/controllo-remoto/): l'associazione del telefono e il modello di sicurezza
+- [Architettura](/it-IT/manuale/concetti/architettura/): dove si trovano i dati e le credenziali e cosa esce dal server
+- [Spazi di lavoro e isolamento](/it-IT/manuale/concetti/spazi-di-lavoro/)
+- [Controllo remoto e mobile](/it-IT/manuale/concetti/controllo-remoto/)
 
 ## Guide correlate
 
-- [Esegui un server headless](/it-IT/manuale/guide/esegui-server-headless/): avvia `cc_server` e associa un client
-- [Connettiti a un server remoto](/it-IT/manuale/guide/connetti-server-remoto/): punta il client desktop o web su un server altrove
-- [Associa un dispositivo](/it-IT/manuale/guide/associa-dispositivo/): aggiungi un telefono, un secondo browser o un altro desktop
-- [Esegui un worker della flotta](/it-IT/manuale/guide/esegui-worker-flotta/): aggiungi un `cc_worker` che preleva lavori in lease
+- [Esegui un server headless](/it-IT/manuale/guide/esegui-server-headless/)
+- [Connettiti a un server remoto](/it-IT/manuale/guide/connetti-server-remoto/)
+- [Associa un dispositivo](/it-IT/manuale/guide/associa-dispositivo/)
+- [Esegui un worker della flotta](/it-IT/manuale/guide/esegui-worker-flotta/)

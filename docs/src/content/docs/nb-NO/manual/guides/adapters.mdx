@@ -2,41 +2,29 @@
 title: Administrer adaptere og modeller
 description: Koble til modellleverandører, velg modellen en agent kjører på, og sjekk hvilke kjører-CLI-er som finnes på serververten.
 slug: nb-NO/handbok/slik-gjor-du/adaptere
-sourceHash: a1eaa958e08546cedd2fcc2fc170f1c95ed9a88f
+sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
 ---
 
-Denne veiledningen viser deg hvordan du kobler til modellleverandører og velger
-hva en agent kjører på.
-
 Alt dette ligger på én side: **Innstillinger → Server → Modellleverandører**.
-Oppføringen i undermenyen heter «Modellleverandører»; overskriften på siden
-heter «Adaptere».
 
 ## Hva en adapter er
 
-En adapter er _kjøreren_ som utfører en agenttur. Det finnes to, og listen er
-fast — du kan ikke legge til en tredje.
+En adapter er _kjøreren_ som utfører en agenttur. Det finnes to:
 
 | Adapter                   | CLI      | Transport                                                      |
-| ------------------------- | -------- | -------------------------------------------------------------- |
+| ------------------------- | -------- | --------------------------------------------------- |
 | Control Center (built-in) | ingen    | Agentløkke i samme prosess, snakker med leverandører over HTTP |
 | Claude Code               | `claude` | `claude -p --output-format stream-json`                        |
 
-Cursor, Codex, Anthropic, OpenAI og resten er **leverandører** på den innebygde
-adapteren, ikke egne CLI-er. Det du _kan_ legge til, er en annen leverandør — et
-hvilket som helst endepunkt som er kompatibelt med OpenAI eller Anthropic. Det
-er neste avsnitt.
+Cursor, Codex, Anthropic, OpenAI og resten er **leverandører** på den innebygde adapteren, ikke egne CLI-er. Det du _kan_ legge til, er en annen leverandør — et hvilket som helst endepunkt som er kompatibelt med OpenAI eller Anthropic.
 
 :::note[Oppdagelsen undersøker serveren, ikke maskinen din]
-Kortet **Oppdagede kjørere** viser hva `cc_server` fant på `PATH` til
-_serververten_. På en tynnklient eller nettklient er det en annen maskin enn den
-du ser på. Installer CLI-en på maskinen som kjører `cc_server`.
+Kortet **Oppdagede kjørere** viser hva `cc_server` fant på `PATH` til _serververten_. Installer CLI-en på maskinen som kjører `cc_server`.
 :::
 
 ## Koble til en modellleverandør
 
 Den innebygde adapteren trenger minst én tilkoblet leverandør før den kan kjøre.
-Fjorten er inkludert i katalogen.
 
 1. Gå til **Innstillinger → Server → Modellleverandører**
 2. Rull ned til **Leverandører og modeller**
@@ -53,9 +41,7 @@ Kontroll: merket på raden endres til **Tilkoblet**, og når du utvider den, vis
 den modellene leverandøren tilbyr, hver med pris per million tokens og
 kontekstvindu.
 
-OAuth-tokens havner i serverens eget lager for påloggingsinformasjon og fornyes
-før de utløper. Leverandørpåloggingsinformasjon er **global for verten** — den
-deles av alle arbeidsområdene i installasjonen og er ikke begrenset til ett.
+Leverandørlegitimasjon er **global på verten**: én tilkobling betjener hvert arbeidsområde på installasjonen. For å erstatte en, logg av eller fjern nøkkelen på raden og koble til på nytt.
 
 ### Legg til en egendefinert leverandør
 
@@ -69,56 +55,38 @@ Bruk dette for Ollama, LM Studio, vLLM eller en privat utplassering.
 3. Legg til en **API-nøkkel** hvis endepunktet trenger det, og trykk deretter
    **Legg til leverandør**
 
-En egendefinert leverandør vises i den samme listen, med en sletteknapp som de
-innebygde søsknene ikke har.
-
 ## Velg en modell for en agent
 
 1. Gå til **Innstillinger → Arbeidsområde → Agenter** og velg agenten
 2. På fanen **Innstillinger** velger du **adapteren**
 3. Velg **modellen** fra rullegardinmenyen ved siden av
 
-For den innebygde adapteren settes rullegardinmenyen sammen i sanntid fra
-katalogen til hver tilkoblet leverandør. En leverandør uten lagret
-påloggingsinformasjon bidrar med null modeller, og derfor betyr en tom
-rullegardinmeny nesten alltid «ingenting tilkoblet ennå» og ikke «ingenting
-tilgjengelig».
-
-:::note[models.dev er berikelse, aldri en kilde til id-er]
-Katalogen [models.dev](https://models.dev) som følger med, oppgir pris og
-kontekstvindu for en modell som allerede står i den aktive listen. Den legger
-aldri til en modell-id. Hvis en modell du forventer mangler, er det fordi
-leverandørens endepunkt ikke returnerer den.
-:::
-
-Modell-id-er for den innebygde adapteren er kvalifisert som `provider/model` og
-kan ha en reservekjede atskilt med `|`. Ved en reservekjede beregnes kostnaden ut
-fra modellen som faktisk betjente turen, ikke den du ba om.
+For den innebygde adapteren lister nedtrekkslisten modellene til hver tilkoblet leverandør, så en tom nedtrekksliste betyr at ingenting er tilkoblet ennå. Priser og kontekstvinduer hentes fra [models.dev](https://models.dev); en modell som mangler der, kjører fortsatt, med ukjent pris.
 
 :::note[En agent uten adapter kjører på den innebygde løkken]
-Hvert arbeidsområde opprettes med seks agenter — en CEO pluss `qa`, `architect`,
-`engineer`, `librarian` og `content-synthesizer` — uten adapter og uten modell.
-Utsending faller tilbake på **Control Center (built-in)**; det finnes ingen
-standardkjører for arbeidsområdet eller enheten.
-Kjøreloggen registrerer `cc-harness` for disse kjøringene, slik at
-transkripsjonen navngir det som faktisk kjørte.
-
-Uten modell også spør den innebygde løkken Anthropic om standardmodellen. En
-agent som står helt ukonfigurert, kjører derfor hvis du har koblet til en
-Anthropic-konto, og feiler ellers med `No credential for provider "anthropic"`.
-
-Når du fullfører adaptertrinnet i oppstartsveiledningen, etteroppdateres **hver**
-agent som fortsatt mangler adapter eller modell — CEO og spesialister, i alle
-arbeidsområder som finnes i det øyeblikket — med paret du valgte. Arbeidsområder
-som opprettes senere, får fortsatt alle seks uten konfigurasjon. Angi adapteren og
-modellen eksplisitt for hver agent du har tenkt å bruke.
+Agentene et nytt arbeidsområde får ved oppstart, har ingen adapter og ingen modell. De kjører på **Control Center (built-in)** med Anthropics standardmodell, og feiler derfor med `No credential for provider "anthropic"` til du kobler til Anthropic eller setter adapteren og modellen deres. Onboarding setter kjøreren du velger på hver agent som finnes da; arbeidsområder som opprettes senere, starter uten verdi.
 :::
+
+## Roter over flere kontoer
+
+Legg flere kontoer til en kjører, så går Control Center videre til neste når en konto går tom for kvote eller innloggingen feiler.
+
+1. Legg til kontoene. For Claude Code trykker du **Legg til konto** under **Claude Code-kontoer** på Claude Code-kjøreren, én gang per innlogging. For en leverandør du logger på i nettleseren, trykker du **Legg til en annen konto** på raden sin
+2. Med to eller flere kontoer vises en kontroll for **Rotasjon** under dem, med én rad per konto. Inntil du endrer noe, brukes alle kontoer i den rekkefølgen som vises. Fjern haken for en konto for å utelate den, sorter resten med **Flytt opp** og **Flytt ned**, og velg:
+
+| Rotasjon | Effekt |
+| ----------------- | ----------------------------------------------------------------------------- |
+| **Festet** | Start alltid på den første kontoen. De andre forblir som reserve hvis den feiler |
+| **Round robin** | Fordel kjøringer på tvers av kontoene, og gå videre til neste ved hver utsending |
+| **Én om gangen** | Tøm den første kontoen før du tar i den neste |
+
+Dette er arbeidsområdets rotasjon. For å gi én agent sin egen, åpne agenten under **Innstillinger → Arbeidsområde → Agenter** og bruk fanen **Kontoer**; den arver arbeidsområdets kontoer inntil du endrer noe, og **Tilbakestill til arbeidsområdets kontoer** går tilbake.
+
+En konto som går tom for kvote, viser **ute av kvote til** et tidspunkt og hoppes over til da. Titler, `/btw`-svar og `/goal`-intervjuer bruker de samme kontoene som agenten som skriver dem.
 
 ## Tilpass titler og sammendrag
 
 Agenten **Content synthesizer** skriver teksten Control Center genererer rundt en samtale: tittelen, svar på `/btw`, `/handoff`-dokumenter og `/goal`-målintervjuet. Den kjører én fullføring uten verktøy hver gang, med egen adapter og modell, så gi den en liten, rask modell.
-
-Når den adapteren er en ACP-CLI, er fullføringen en prosess på serverens maskin og følger [sandkasseregelen](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/#agenter-på-en-vert-uten-sandkasse): inne i sandkassen når serveren sandkasser agenter, og uten sandkasse bare for forespørsler serverens eier står ansvarlig for. For alle andre skippes disse funksjonene: ingen tittel genereres, og `/btw` svarer "Content synthesizer-agenten mangler eller har ingen fungerende runner".
 
 Rediger **persona** til agenten i **Innstillinger → Arbeidsområde → Agenter** for å endre hvordan teksten leses — tittellengde, språk, tone og eksemplene den følger. Svarformatet hver funksjon tolker (en tittel på én linje, målets seksjoner) er fast og brukes etter personaen din. Slett agenten for å slå av disse funksjonene; den blir ikke gjenskapt automatisk.
 
@@ -136,25 +104,18 @@ utløste versjonen og stien.
 
 Claude Code-pålogginger listes under **Claude Code-kontoer** på Claude Code-adapteren. Control Center oppretter konfigurasjonsmappen for hver konto på serveren og gir deg kommandoen `claude auth login` å kjøre der; den logger aldri inn for deg.
 
+Under **Komprimering** på samme kjører setter **Komprimer automatisk etter** tokenantallet der Claude Code komprimerer en samtale (tomt bruker Claude Codes standard). **Komprimer inaktive samtaler** komprimerer en lang samtale rett før prompt-bufferen utløper, så det koster mindre å gå tilbake til den; hver komprimering bruker planen din.
+
 :::caution[Ekstra argumenter og miljøvariabler blir på denne enheten]
-Hver adapterrad tilbyr et felt for **Ekstra argumenter** og en dialog for
-**Miljøvariabler**. Disse verdiene lagres på enheten din. Serveren leser
-oppstarts-argv og env fra sitt eget innstillingslager. Legg leverandørnøkler på
-serveren (OAuth eller nøkkelfeltet på siden Modellleverandører), ikke i disse to
-feltene.
+Hver adapterrad tilbyr et felt for **Ekstra argumenter** og en dialog for **Miljøvariabler**. Disse verdiene lagres på enheten din og når aldri serveren, så kjøringer bruker dem ikke. Legg leverandørnøkler på siden Modellleverandører i stedet.
 :::
 
 ## Begrens hvilke leverandører et arbeidsområde kan bruke
 
-Leverandørstyringen gjelder per arbeidsområde og vurderes etter prinsippet om at
-siste treff vinner.
-
 1. Under **Leverandører og modeller** slår du av **Tillat**-bryteren på en
    leverandørrad
 
-Det skriver en `deny`-setning for den leverandøren i det aktive arbeidsområdet,
-og modellene dens faller ut av katalogen for det arbeidsområdet. Slår du bryteren
-på igjen, fjernes setningen.
+Modellene dens faller ut av katalogen for det aktive arbeidsområdet. Slår du bryteren på igjen, tillates den igjen.
 
 ## Feilsøking
 
@@ -181,7 +142,6 @@ katalogoppføring ennå.
 ## Relaterte veiledninger
 
 - [Opprett og konfigurer en agent](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
-- [Administrer API-nøkler](/nb-NO/handbok/slik-gjor-du/api-nokler/)
 - [Diagnostiser en agent](/nb-NO/handbok/slik-gjor-du/diagnostiser-agent/)
 - [Administrer kostnader](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/)
 

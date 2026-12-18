@@ -2,7 +2,7 @@
 title: Organizar el trabajo con proyectos
 description: Agrupa tickets en proyectos desde la barra lateral, sigue el progreso y archiva un proyecto cuando esté terminado.
 slug: es-MX/manual/guias/proyectos
-sourceHash: 394b9c3be7489ad1a8ad1dd2d5d1156952e7e7d0
+sourceHash: 126dec989df9b961be7f4f9fe3112b75c1e707ec
 ---
 
 Un proyecto es una agrupación de tickets con alcance de espacio de trabajo en
@@ -34,13 +34,7 @@ El selector de la barra de propiedades también ofrece **Nuevo proyecto**, así
 que puedes colocar un ticket en un proyecto que crees sobre la marcha. **Sin
 proyecto** borra el campo.
 
-Un ticket pertenece como máximo a un proyecto.
-
-:::note[El proyecto no es una acción masiva]
-La barra flotante que aparece al seleccionar varios tickets abarca el estado, la
-prioridad, la persona asignada, las etiquetas y la eliminación. No tiene ningún
-chip de proyecto, así que colocar muchos tickets obliga a hacerlo de uno en uno.
-:::
+Un ticket pertenece a lo sumo a un proyecto. La barra de varios tickets seleccionados no tiene ninguna acción de proyecto, así que colócalos uno por uno.
 
 También puedes empezar desde el proyecto: **Nuevo ticket** en la vista general
 del proyecto crea un ticket y lo coloca en ese proyecto.
@@ -50,26 +44,11 @@ del proyecto crea un ticket y lo coloca en ese proyecto.
 Abre un proyecto desde su fila de la barra lateral o ve a
 `/workspaces/<workspace-id>/projects/<project-id>`.
 
-La vista general muestra el glifo y el nombre del proyecto, una insignia de
-estado, la descripción y una barra de progreso de completados sobre el total.
-Debajo, los tickets del proyecto se agrupan por estado.
-
-No agrega nada más: no hay desglose por persona asignada ni distribución por
-prioridad. Para eso, filtra la lista principal de tickets.
+La vista general muestra una barra de progreso de terminados sobre el total y los tickets del proyecto agrupados por estado. Para desgloses por responsable o prioridad, filtra en su lugar la lista principal de tickets.
 
 ## Cambiar el estado de un proyecto
 
-Los proyectos tienen tres estados:
-
-| Estado         | Significado                |
-| -------------- | -------------------------- |
-| **Activo**     | El trabajo está en curso   |
-| **Completado** | Todo el trabajo está hecho |
-| **Archivado**  | Referencia histórica       |
-
-Usa el menú **⋯** del encabezado del proyecto. Ofrece **Editar proyecto**,
-**Marcar como completado** / **Marcar como activo**, **Archivar** / **Restaurar**
-y **Eliminar proyecto**.
+Usa el menú **⋯** del encabezado del proyecto para **Marcar como completado** / **Marcar como activo**, **Archivar** / **Restaurar**, **Editar proyecto** o **Eliminar proyecto**. Al eliminar un proyecto, sus tickets se conservan y salen del proyecto.
 
 Archivar oculta el proyecto de la lista de la barra lateral y de los selectores
 de tickets. Es reversible —**Restaurar** devuelve el proyecto a activo—, pero
@@ -77,16 +56,9 @@ mientras está archivado solo se puede acceder a él por URL.
 
 ## Proyectos creados para ti
 
-Aprobar una orquestación crea un proyecto y coloca el ticket padre en él, junto
-con todo lo que hayas colocado a mano. Los elementos de trabajo generados son
-pasos de pipeline, no filas de ticket, así que no aparecen en el tablero del
-proyecto. Esa es la única vía automatizada: ningún nodo de pipeline crea tickets,
-de modo que un pipeline no puede llenar un proyecto. Consulta
-[Ejecutar una orquestación](/es-MX/manual/guias/ejecutar-orquestacion/).
+Aprobar una orquestación crea un proyecto y coloca el ticket padre en él. Sus elementos de trabajo generados son pasos de pipeline, no tickets, así que no aparecen en el tablero del proyecto. Consulta [Ejecutar una orquestación](/es-MX/manual/guias/ejecutar-orquestacion/).
 
-:::note[Los proyectos son una superficie de operador]
-Crea, lista, actualiza y elimina proyectos en la app. Los agentes no tienen
-herramientas de proyectos.
+Los agentes no tienen herramientas de proyecto; los proyectos se gestionan en la app.
 
 ## Guías relacionadas
 

@@ -2,7 +2,7 @@
 title: Ordliste
 description: Definisjoner av sentrale begreper som brukes gjennomgående i Control Center.
 slug: nb-NO/handbok/referanse/ordliste
-sourceHash: ba09880357171a4fcbb82201798578de3856cbe6
+sourceHash: bd3739564c317365787770080b714b956a0a66b9
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -10,108 +10,87 @@ import StructuredData from "../../../../../components/shared/StructuredData.astr
 export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
-pairs in sync with the prose definitions below (single page, rarely changes). */}
+pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-['Agent', 'En KI-arbeider med identitet, rolle, skills og en adapter. Tilhører nøyaktig ett arbeidsområde. Den viktigste aktøren i systemet.'],
-['Adapter', 'Kjøreren som utfører en agenttur. To leveres: Control Center (innebygd) — den prosessinterne kjernen som snakker med modellleverandørene — og Claude Code via claude-CLI-en. Cursor, Codex og de andre modellleverandørene kobler seg til den innebygde adapteren, ikke som egne kjørere.'],
-['Arbeidsområde', 'Den øverste isolasjonsleietakeren. Grupperer agenter, repoer, områder, saker, minne og pipelines. Isolasjonen er strukturell, ikke konvensjonell: hvert arbeidsområde har sin egen SQLite-fil, så en lesing på tvers av arbeidsområder kompilerer ikke. Hver rute i appen har prefikset /workspaces/:workspaceId.'],
-['Kodevert', 'En kodevert — GitHub, GitLab eller Bitbucket Cloud. En egenskap ved hvert repo, lest fra fjernkilden origin ved registrering. Ett arbeidsområde kan ha repoer hos alle tre.'],
-['Repo', 'Et Git-repositorium registrert i ett arbeidsområde. Knyttet til arbeidsområdet: samme utsjekking registrert i to arbeidsområder er to rader med to id-er, og identiteten til et repo på tvers av arbeidsområder går på filsystemsti, aldri på id. Registrering krever et Git-arbeidstre der fjernkilden origin peker på en støttet kodevert (GitHub, GitLab eller Bitbucket Cloud).'],
-['Isolert repo', 'Et arbeidsområdeavgrenset worktree av et registrert repo. Copy-on-write via rift der denne native-en leveres; git worktree på Windows. Klargjort per område, slik at hver samtale i det området deler én utsjekking; agenter endrer aldri kilden.'],
-['Område', 'En arbeidsområdeavgrenset samarbeidsbeholder med menneskelige og agentiske deltakere, en lagret Modus, klargjøringsstatus og en SpaceKind (topic, agentPeer, system, pr eller slack) som avgjør hvordan den seksjoneres, dempes, merkes og ryddes. Den eier de isolerte worktreene samtalene deler (copy-on-write via rift; git worktree på Windows).'],
-['Samtale', 'Én meldingsstrøm inne i et område, med egen id, historikk og kontekst for agentkjøringen. Samtaler i et område er likestilte — det finnes ingen primær- eller «hoved»-strøm. Hver åpnes som en fane i editoren; ulest-tilstanden til et område samler dem alle.'],
-['Tråd', 'En samtale der anchorMessageId er satt: forankret til én melding i en søstersamtale i samme område, med en fersk agentkontekst sådd av den forankringsmeldingen. Ett nivå dypt — tråder forankres aldri i tråder.'],
-['Sak', 'Aggregatet for arbeidsenheten. Leverandørnøytralt: local som standard, med synkroniseringsadaptere for Linear, GitHub Issues, Jira Cloud og ClickUp, selv om ingen flate i appen oppretter en synkroniseringstilkobling. Støtter hierarki, lenker og delegering. Tildeling til en agent registrerer eierskap og sender ikke ut noe; tildeling til et team er unntaket (TeamRoutingService sender ut lederen).'],
-['Pipeline', 'En DAG-basert arbeidsflyt som kjeder sammen steg (agentutsending, skript, betingelser). Definert av maler; kjørt som kjøringer.'],
-['Møte', 'En lokalt tatt opp og transkribert møteøkt. Fanger opp mikrofon- og systemlyd, transkriberer på enheten med en valgbar ASR-modell (Parakeet TDT v3 som standard; Parakeet TDT v2, Whisper large-v3-turbo og Whisper base.en er alternativer), skiller talere og oppsummerer til notater, tiltak og beslutninger. Den valgte ASR-modellen tvangsinstalleres ved oppstart, og opptaksoperasjoner våkner etter én omstart. Knyttet til arbeidsområdet.'],
-['CalendarEvent', 'En synkronisert Google Kalender-oppføring knyttet til et arbeidsområde og en tilkoblet konto. Forskjellig fra et Møte: en hendelse er en planlagt forpliktelse, et Møte er en tatt opp økt.'],
-['CalendarAccount', 'En tilkoblet Google-konto, per arbeidsområde, medlem og e-postadresse. Legitimasjonen lagres på serversiden som en google_*-nøkkel i secrets.json-filen under datakatalogen og når aldri en klient; en pålogging via Connect lagrer bare et legitimasjonssegl. Et authExpiredAt-flagg driver gjenoppkoblingsbanneret.'],
-['AgentRole', 'Oppramset rolle (CEO, coder, reviewer, QA, designer, security, devops, PM, general). Bestemmer persona, minnetilgang og hierarki.'],
-['AgentSkills', 'Sett av skill-identifikatorer uten hensyn til store og små bokstaver, som sprøyter relevant kontekst inn i prompter ved utsendingstidspunktet.'],
-['Skill-kilde', 'Et GitHub-repositorium registrert per arbeidsområde som en skill-katalog. Uklarert av konstruksjon: metadataene til repositoriet er kun for visning, og hver installasjon passerer den feillukkede skanningsporten før noe innhold når disken eller en prompt.'],
-['skills-lock.json', 'Manifestet per arbeidsområde over installerte skills: for hver av dem kilderepositoriet, repositoriestien, commiten den er festet til og en samlet innholdshash. Installasjoner, oppdateringer og avinstallasjoner holder det oppdatert; verify_skills sjekker det mot disken.'],
-['Agentkjøringsgateway', 'Et loopback-endepunkt på cc_server som bruker handlingspolicyen inne i en agents sandkasse. Hver GitHub-push en agent gjør, ledes dit, kontrolleres mot regelen Push til en remote og sendes videre med et skrivetoken agenten aldri har; Claude Codes Bash-kommandoer kontrolleres gjennom en hook på samme endepunkt.'],
-['Modus', 'chat, plan, review eller orchestrate. Lagret per område, så én agent kan være i forskjellige moduser i forskjellige områder; hver samtale i et område deler den. Styrer systemprompten, sandkassens skriveregler og tillatelseslisten for MCP-verktøy.'],
-['SandboxBackend', 'microvm (en lukket VM — den ene backenden med en kjernegrense, brukt på interaktive terminaler), native (OS-innfødt Seatbelt på macOS, bubblewrap på Linux og WSL2) eller none. Probres én gang ved oppstart; native pakker inn agentutsending når den er tilgjengelig. Windows har ingen native-backend, og Linux trenger bwrap pluss socat; på en slik vert starter bare serverens eiers kjøringer, uinnpakkede, og andre avvises. --sandbox off kjører alle medlemmers agenter uinnpakkede.'],
-['Stasjon', 'En kastbar maskin en agent styrer i sanntid: en lukket nettleser eller et Linux-skrivebord, en vertsstyrt Android-emulator eller iOS-simulator, eller en lukket terminal. Overvåkes direkte over sin egen bane i full oppløsning, med overtakelse håndhevet på serversiden. Knyttet til en samtale, slik at menneskefanen og agentverktøyet adresserer én maskin.'],
-['Isolert miljø', 'Den sterkere isolasjonsegenskapen som er tilgjengelig for VM-støttede stasjoner: en kjernegrense, en kastbar overlay-disk, en nettsluse som avviser som standard og en legitimasjonsmegler. Android- og iOS-stasjoner er kastbare, men bruker vertsstyrt nettverk og gjør ikke krav på denne grensen. Å styre en stasjon bruker tillatelsesklassen enclosureControl.'],
-['RunCost', 'Token- og kostnadsopptelling (inndata-tokener, utdata-tokener, estimert kostnad i mikrodollar) for én enkelt agentkjøring.'],
-['WakeReason', 'Hvorfor en agentkjøring finnes. En melding fra en person, en sakstildeling eller et pipeline-steg; eller, for en kjøring serveren starter av seg selv, årsaken til vekkingen: en tidsplan, en overvåking, et måls segment, sjekk eller gjennomgang, en annen agents melding eller svar, ferdig underordnet arbeid, en bruksgrense som ble nullstilt, en forbedringsgjennomgang, eller gjenoppretting etter en omstart.'],
-['Vekking', 'En varig forespørsel, lagret i arbeidsområdets database, om å starte eller fortsette én agents kjøring i én samtale, med en årsak og personen den handler for. Hver kjøring serveren starter uten at noen skriver, begynner som en; vekkinger overlever en omstart.'],
-['Mål', 'Arbeid en agent holder på med, i segmenter, til serveren verifiserer at kravet for ferdig er oppfylt, eller en person lukker det. Startes med /goal; ett om gangen per agent. Agenten påstår at det er ferdig; sjekker og en skrivebeskyttet gjennomgang avgjør.'],
-['Tidsplan', 'En regel som vekker en agent på et tidspunkt, med et intervall, på en cron eller i agentens eget tempo, med en slutt, en kjøringsgrense og en kostnadsgrense. Lages med /loop, /schedule, siden Tidsplaner eller agentens verktøy wake_me.'],
-['Overvåking', 'En regel som vekker en agent når noe skjer: sjekkene på en pull request blir ferdige, den får en gjennomgang eller blir slått sammen, en miljøoppgave avsluttes, en sak avgjøres eller en pipeline-kjøring avsluttes.'],
-['Spørsmål', 'Én agents spørsmål til en annen, registrert før det leveres. Den som spurte, blir vekket én gang med svaret, eller med hvorfor det ikke finnes noe svar.'],
-['Forbedringsforslag', 'En endring i minne, en policy, et agentnotat eller en ferdighet som en gjennomgang foreslår etter et verifisert mål eller med /refine. Den endrer ingenting før en person godtar den; en endring i en ferdighet evalueres først.'],
-['SandboxPort', 'Håndterer livssyklusen til sandkassen (probe, launch, events, exec, destroy).'],
-['CredentialBrokerPort', 'Utsteder avgrensede legitimasjoner for oppstart av sandkassen (et token for ett repo for en agents miljø, skriving bare for push-stien på serveren) og frigir dem ved nedriving.'],
-['GitRepoInspectorPort', 'Henter ut metadata (eier, repo, gren) fra en lokal Git-repo-sti.'],
-['EmbeddingPort', 'Produserer tekstembeddingvektorer med enhetsnorm for semantisk søk.'],
-['NotificationPort', 'Viser innebygde skrivebordsvarsler og respekterer gating etter kategori og rute.'],
-['TicketProviderPort', 'Leverandøruavhengig grense mot en saksbackend (create, get, list, update, transition, assign).'],
-['PipelineEnginePort', 'Starter en pipeline-kjøring fra en mal og frikobler kallere fra den konkrete motoren.'],
-['AgentDispatchService', 'Starter agentkjøringer: klargjør isolerte repoer, bygger prompter, oppretter kjøringslogger og returnerer levende hendelsesstrømmer.'],
-['TicketWorkflowService', 'Ren domenemotor for saksforløpet med et mutasjonsknutepunkt for optimistisk samtidighet og håndheving av arbeidsområdeisolasjon. Overgangsgrafen den håndhever binder bare agenter og automatisering; brukerdrevne endringer i grensesnittet sender force true og omgår den.'],
-['PipelineEngine', 'Orkestrerer kjøring: starter kjøringer, planlegger steg, lagrer tilstand, håndterer rutere/sammenføyninger/fortsett-ved-feil og gjenopptar kjøringer underveis etter omstart.'],
-['PipelineTriggerDispatcher', 'Abonnerer på domenehendelser og starter automatisk samsvarende pipeline-kjøringer for aktiverte utløsere.'],
-['MemoryAccessPolicy', 'Løser opp og håndhever minnetillatelser for agentroller på domener.'],
-['HarnessRunAccounting', 'Fører regnskap over den innebygde kjernens modellkall én gang, priset fra models.dev-katalogen, lagrer dem på den eide kjøringen og summerer en underkjørings forbruk opp til forelderens budsjett.'],
-['BudgetEnforcementService', 'Beregner månedsforbruk per agent og en blokkering før utsending (checkInvocationBlock). Denne blokkeringen konsulteres bare av gjenopprettingsavstemmerne (OrphanRunReaper, StrandedTicketReconciler), aldri av vanlig utsending.'],
-['BudgetGovernanceService', 'Vurderer månedsforbruk per agent etter hver kjøring: en myk terskel registrerer en advarselshendelse; uttømming registrerer en hard hendelse og setter agentens livssyklus til paused.'],
-['DomainEventBus', 'Prosessintern kringkastingsbuss for publish/subscribe på tvers av funksjoner. Hendelser er typede; abonnenter konsumerer strømmer av typen.'],
-['DomainEvent', 'Grensesnitt i bunnen. Hver hendelse har occurredAt. Viktige kategorier: arbeidsområde/agent, PR/gjennomgang, meldinger, saker, pipeline, møter/kalender, identitet, stasjoner, observerbarhet.'],
-['Clean Architecture', 'Avhengighetsregel: Presentasjon til Applikasjon/Leverandører til Domene, med infrastruktur pekende innover. Domenet har null infrastrukturimporter.'],
-['Porter og adaptere', 'Domenet definerer abstrakte grensesnitt (porter); infrastrukturen leverer konkrete implementasjoner (adaptere). Komposisjonsroten binder dem sammen.'],
-['Delt kjerne', 'core/domain/-entiteter, verdiobjekter, porter og tjenester delt på tvers av 3+ funksjoner.'],
-['Funksjonsstruktur', 'Koden er organisert etter forretningsdomene (agenter, pipelines, meldinger) i stedet for etter teknisk lag.'],
-['Tynnklientarkitektur', 'Ingen klient åpner databasen; en headless cc_server-prosess eier dataene og betjener dem over WebSocket-RPC. Hver klient (skrivebord, nett, telefon) er en gjengiver over den ene RPC-tilkoblingen.'],
-['cc_server', 'Den headless serverbinæren (ren-Dart, ingen Flutter-motor). Eier Drift/SQLite-databasen, betjener repo-RPC over WebSocket og kjører bakgrunnstjenestene (pipelines, MCP, avstemmere).'],
-['ServerConnectionMode', 'Hvordan skrivebordet når serveren sin: local (start en cc_server på denne maskinen) eller remote (koble til en annen et annet sted). Nettklienten er alltid remote.'],
-['RemoteRpcClient', 'Den transportuavhengige JSON-RPC-klienten som hver tynnklient bruker for å snakke med serveren sin, over WSS, loopback eller det formidlede reléet.'],
-['Arbeidsområdeavgrensning per kall', 'Serveren er tilstandsløs: det finnes ingen binding av arbeidsområde per økt, så flere klienter på én server deler aldri et gjeldende arbeidsområde. Hvert arbeidsområdeavgrensede repo/call og sub/subscribe må ha workspace_id i argumentene sine; en manglende eller uregistrert id avvises før noen database åpnes. Tilgangen styres deretter av medlemskap og rolle i arbeidsområdet, ikke av økten.'],
-['cc_remote', 'Telefon-tynnklienten — en Flutter-nett-PWA som fjernstyrer flåten over det formidlede reléet med en verktøypolicy som avviser som standard.'],
-['cc_signaling_server', 'En tilstandsløs WebSocket-relémegler som er vert for invitasjonsgatede rom. Et dumt relé: det videresender bare ende-til-ende-forseglede rammer, har ingen appdata og ser aldri parkoblings-PSK-en.'],
-['Principal', 'En forseglet verdi som samler mennesker og agenter i én aktørabstraksjon. UserPrincipal(userId) eller AgentPrincipal(agentId). Hver melding, sak, gjennomgang, plan og kjøringslogg tilskrives gjennom en Principal.'],
-['Bruker', 'En menneskelig identitet, lagret i global.db og dermed global på tvers av arbeidsområder. Bare serverens eier oppretter et arbeidsområde og blir eieren av det, stemplet på Workspace.ownerUserId med en medlemsrad for eierrollen; andre blir med via invitasjon eller SSO.'],
-['Serverens eier', 'Personen som satte opp serveren, registrert én gang ved første oppstart; ingenting som sendes over nettverket endrer det. En administrator for arbeidsområdet eller eier av arbeidsområdet er ikke serverens eier. Ingenting kjører på serverens egen maskin utenfor en sandkasse med mindre serverens eier startet det eller godkjente den typen vertskjøring: å opprette arbeidsområder, vertsskallet, den innebygde kodeditoren, miljøer som kjører på verten og utsjekkinger koblet fra utenfor et arbeidsområdes lagring er bare deres.'],
-['WorkspaceMember', 'En medlemsrad som binder en Bruker til et Arbeidsområde på en WorkspaceRole. Medlemskap — ikke en parkoblingsnøkkel — er tilgangsgrensen.'],
-['WorkspaceRole', 'Gradert medlemsrolle: owner, admin, member, viewer eller guest. Repo-operasjonsknutepunktet utleder et gulv for minimumsrolle per operasjonstype.'],
-['ParticipantPresence', 'Flyktig tilstedeværelse for en Principal (status, posisjon, markør, skriving, agentens levende status + løpende kostnad). Lagres aldri; samles på serveren; filtreres etter repo-tilgang før spredning.'],
-['Følg-modus', 'Klikk på avataren til en annen bruker for å følge visningen deres til du navigerer et annet sted. Agenter kan ikke følges.'],
-['Autonomivriden', 'En kontroll per område og per agent — propose-only / act-with-approval / act-freely — implementert som en navngitt profil over lageret for handlingstillatelsesregler.'],
-['cc_worker', 'En headless ren-Dart-binær for flåteutførelse. Kobler seg til en cc_server, erklærer evnene sine, henter leide jobber, utfører dem og strømmer hendelser tilbake. Har ingen varig tilstand.'],
-['JobSpec', 'Den typede spesifikasjonen for alt som kan utføres (agentkjøring, pipeline-steg, kodeindeks, golden-render, benchmark, eval-batch): nødvendige evner, prioritet, budsjett, arbeidsområde.'],
-['ActionClass', 'Et lukket sett med 14 effektklasser (fileDelete, gitPush, prCreate, networkEgress, processSpawn, enclosureControl, hostExecution, …). Hvert muterende verktøy erklærer klassene sine; tillatelsesmotoren løser opp allow / prompt / deny per omfang.'],
-['WriteLedger', 'En arbeidsområdeavgrenset idempotenslogg. Hver mutasjon har en idempotensnøkkel per logisk handling; en gjenavspilling returnerer det bytedentiske opprinnelige resultatet. Gjør gjenoppkobling og flere klienter trygt av konstruksjon.'],
-['Idempotensnøkkel', 'En klientgenerert UUIDv7 som preges per logisk handling (ikke per forsøk). Fjerner duplikater ved nye forsøk på tvers av gjenoppkoblinger og klienter.'],
-['«Trenger meg»-innboksen', 'En kø på tvers av søylene med en streng regel: et element vises bare hvis det blokkerer noe (en agent, en sammenslåing, en synkronisering) eller eksplisitt ber operatøren om noe.'],
-['Plan Studio', 'Planleggingsflaten: et orkestreringsforslag eller en enkeltagentplan gjengitt som en redigerbar typet DAG, med kostnads-, tids- og risikoestimater per steg, plan-diff-versjonering og delvis godkjenning.'],
-['Gjennomgangsberegning', 'Gjennomgangsberegning på serversiden for en PR: grafuledede filkohorter, typede gjennomgangsdiagrammer, visuelle UI-differ, OpenAPI-kontraktsdiffer, nedslagsfeltkart og porter per akse, servert over review_studio.* og innlemmet i dommen i fanen Gjennomgang.'],
-['Gjennomgangsområde', 'Det ene bakenforliggende området til en PR (modus review, type pr), opprettet idempotent og koblet til PR-en med en ReviewSpaceAssociation. Hver reviewer legger inn funn i det, og det er dette som gjør dem sammenlignbare; det isolerte worktreet har PR-en sjekket ut på head.'],
-['Gjennomgangsknode', 'Den strukturerte enheten i et AI-gjennomgangsfunn: type (bug, suggestion, recommendation, question, ticket), prioritet P0-P3, en triage-trippel med kategori, alvorlighet og innsats, et anker for fil og linje, en valgfri foreslått retting og en konfidensverdi. Registreres med add_review_node; dommen beregnes fra noder, ikke fra prosa.'],
-['Consensus-ready', 'Statusen til en gjennomgangsknode som bare nås når en peer-reviewer bekrefter et funn — en agent kan ikke bekrefte sitt eget. Publiser-knappen i fanen Gjennomgang sender hvert gjenstående åpne funn; MCP-verktøyet publish_review_to_github bruker fortsatt bare peer-bekreftede funn som standard.'],
-['Gjennomgangsnivå', 'Arbeidsområdepolicy (light, balanced, thorough) som stiller inn hvilke reviewere som sendes ut (bare engineer; +qa+architect; +security+perf) og hvor funn under terskelen vises. Sletter aldri et funn.'],
-['Gjennomgangsakse', 'Én av fem vurderingsbaner per gjennomgang: correctness, security og testGap hentet fra reviewernes funn; visual og apiContract deterministiske. Gatede akser inngår i dommen og kan bare gjøre den strengere — en partial- eller unavailable-port holder dommen tilbake i stedet for å slippe den gjennom.'],
-['Gjennomgangsdommen', 'ship, hold eller block. Ethvert P0-funn med konfidens >= 0.7 blokkerer; ethvert annet P0 eller ethvert P1 holder; ellers ship. En gated akse som feiler, tvinger block og kan ikke overstemmes av funn.'],
-['SessionRecording', 'En hendelsesstrøm pluss HTTP/LLM-kassetter og verktøy-I/O fanget for én kjøring, paret med en AgentConfigHash.'],
-['Golden session', 'En velsignet SessionRecording festet per agent eller playbook.'],
-['Control Center Connect', 'En valgfri tjeneste som kjører leverandørpålogginger (GitHub, Google, Linear) for servere eller arbeidsområder som valgte den i stedet for egne apper. Hostet av Control Center, selvhostet eller av. Den returnerer legitimasjonssegl og GitHub-tokener for ett repo og ser aldri innholdet i repoer.'],
-['Legitimasjonssegl', 'En kryptert legitimasjon som bare den Connect som laget den, kan åpne, bundet til leverandøren, Connect-adressen, installasjons-ID-en, arbeidsområdet, kontoen, appen og hemmelighetsgenerasjonen. Serveren lagrer seglet; tilgangstokener blir værende i minnet.'],
-['Installasjons-ID', 'En servers identitet overfor én Connect-adresse, avledet fra installasjonsnøkkelen. Connect tillater servere etter installasjons-ID; å bytte nøkkelen endrer den og logger alle ut av Connect-sporene.'],
-['Installasjonsbinding', 'Connects oversikt over den ene serveren et Slack-team er bundet til. GitHub-installasjoner har ingen slik binding: alle servere et medlem logger inn på kan bruke dem.'],
-['Påloggingsspor', 'Én leverandørs pålogging i nettleseren: github, google, linear, linear_app eller slack. Under egne apper kjører et spor på den egne appen (serverens eller arbeidsområdets) når den er fullstendig konfigurert, ellers er det utilgjengelig; med Connect valgt kjører Connect det. Ingen av dem faller tilbake til den andre.'],
-['Kodemodus', 'Verktøyet repl, som kjører et JavaScript-skript som kaller kjøringens andre verktøy. Hver kjøring har det når serveren kan kjøre skript; det finnes ingen innstilling.'],
-['Direkte verktøy', 'Et verktøy en kjøring kaller med navn, med skjemaet sitt i hver forespørsel, enten den har repl eller ikke: fil- og shellverktøyene, ask_user, task, oppgavelisten, minnesøk, send_message og modusens egne verb.'],
-['Verktøy bare for skript', 'Et verktøy utenfor det direkte settet som en kjøring med repl bare kan kalle fra et skript, til serveren ikke kan kjøre kjøringens skript og verktøyet lastes ved første bruk i stedet. Inntil da når beskrivelsen aldri modellen.'],
-['Kjører for kodemodus', 'cc_codemode, programmet som følger med serveren og kjører ett skript i QuickJS-NG-motoren etter å ha låst seg selv med operativsystemets kontroller. Serveren starter ikke uten den, og kjører ingen skript med mindre den er et utgivelsesbygg og låsingen er fullstendig.'],
-['Kodekjøring', 'Opptaket av ett skript: kildekoden, utdataene, grensene og hvert verktøykall det gjorde, lagret i arbeidsområdet og listet under Observabilitet → Kodekjøringer.'],
+["Arbeidsområde", "Den øverste isolasjonsleietakeren: agenter, repoer, områder, dokumenter, saker, minne og pipelines ligger i sin egen database, så ingenting i ett arbeidsområde er synlig fra et annet. Hver adresse i appen starter med /workspaces/<id>."],
+["Serverens eier", "Personen som satte opp serveren. Bare de oppretter arbeidsområder og kjører noe på serverens egen maskin utenfor en sandkasse; en arbeidsområdeadministrator er ikke serverens eier."],
+["Arbeidsområderolle", "Hva et medlem kan gjøre i et arbeidsområde: eier, administrator, medlem, leser eller gjest. Medlemskap, ikke en sammenkoblet enhet, er det som gir tilgang."],
+["Repository-tilgang", "Et medlems tilgang til ett repo i et arbeidsområde: ingen, lese, gjennomgå eller skrive. Eiere og administratorer har skrivetilgang; andre medlemmer starter uten tilgang, så medlemskap åpner aldri kode som kodeverten ikke ville vist dem."],
+["Brukernavn", "Navnet du velger deg selv på serveren, brukt til @-omtaler. Det er ikke påloggingen din hos GitHub eller en annen leverandør."],
+["Tilkoblede kontoer", "Dine egne pålogginger hos GitHub, GitLab, Bitbucket, Linear, Google Kalender og Slack, under Innstillinger → Du → Profil. De tilhører deg, ikke et arbeidsområde."],
+["Kodevert", "En kodevert: GitHub, GitLab eller Bitbucket Cloud. Kodevertet til hvert repo leses fra fjernkilden origin, og ett arbeidsområde kan ha repoer hos alle tre."],
+["Repo", "En Git-utsjekking registrert i ett arbeidsområde. Fjernkilden origin må peke på en støttet kodevert; registrering av samme utsjekking i et andre arbeidsområde lager et nytt, uavhengig repo."],
+["Isolert arbeidstre", "Kopien av et repo et område arbeider i, på sin egen gren. Agenter og du redigerer kopien; kildeutsjekkingen endres aldri."],
+["Kodegraf", "Indeksen over et repos symboler og hvordan de henger sammen, brukt til kodesøk, konsekvensspørringer og gruppering av en pull requests filer for gjennomgang."],
+["Commit-identitet", "Hvem commitene laget gjennom Control Center oppgir. Arbeid du starter, committes som deg, signert hvis du har satt opp en signeringsnøkkel; arbeid ingen ba om, for eksempel en tidsplan, committes som Control Center-boten."],
+["Commit-signeringsnøkkel", "Din egen SSH-signeringsnøkkel, laget og oppbevart av serveren under Innstillinger → Du → Commits. Den signerer bare commitene dine; du legger den offentlige halvdelen til på kontoen din hos kodeverten."],
+["Område", "Der personer og agenter arbeider sammen om ett tema, med de isolerte arbeidstrærne samtalene deler."],
+["Sidepanelmappe", "En arbeidsområdemappe som grupperer områder i sidepanelet. Den er privat til den deles, og rollen den gir (leser, redigerer, eier) gjelder for områdene som legges i den."],
+["Samtale", "En meldingsstrøm i et område, med egen historikk og modus. Et område kan ha flere, og ingen er hovedsamtalen."],
+["Tråd", "En samtale forankret til én melding i en annen samtale i samme område, som starter med en fersk agentkontekst. Tråder nøstes ikke."],
+["Modus", "Hvordan agenten i en samtale arbeider: Agent, Plan eller Orchestrate, satt per samtale. Gjennomgangsagenter kjører i en skrivebeskyttet gjennomgangsmodus."],
+["Dokument", "En Markdown-side i arbeidsområdets dokumenter, med undersider, historikk og direkte redigering. Den er privat for den som laget den til den deles, og agenter ser bare dokumentene som er delt med dem."],
+["Lerret", "Et whiteboard-dokument for tegning, former, piler og tekst, delt som alle andre dokumenter."],
+["Følg, styr og overta", "Følg viser en annen persons visning til du navigerer bort. Styr omdirigerer en kjørende agent fra samtalen. Overta setter agenten på pause ved en turgrense, slik at du kan redigere arbeidstreet dens, og deretter gi den tilbake."],
+["Agent", "En AI-arbeider i ett arbeidsområde, med et navn, instruksjoner, ferdigheter, en adapter og en modell."],
+["Adapter", "Kjøreren som utfører en agents turer: Control Center (innebygd), som kaller modellleverandørene direkte, eller Claude Code. Leverandører som Anthropic, OpenAI eller Cursor kobler seg til den innebygde adapteren."],
+["Kontopool", "To eller flere kontoer for én leverandør, eller for Claude Code, som roterer mellom hverandre: fastsatt, rundgang eller én om gangen. En konto som er tom for kvote, hoppes over til den tilbakestilles."],
+["Ferdighet", "En gjenbrukbar pakke med instruksjoner som en agent laster inn når den trenger den. En ferdighet installert fra GitHub er festet til en commit, og hver installasjon passerer en skanning først."],
+["Team", "En fast gruppe agenter med en leder. En sak tildelt et team går til lederen."],
+["Kjøring", "Én kjøring av en agent, fra prompten til slutten, med egen logg, kostnad og transkripsjon."],
+["Vekking", "En varig forespørsel om å starte eller fortsette en agents kjøring, med en årsak og personen den handler for. Hver kjøring serveren starter uten at noen skriver, begynner som en vekking, og vekkinger overlever en omstart."],
+["Tidsplan", "En regel som vekker en agent til et tidspunkt, med et intervall, etter en cron eller i agentens eget tempo, med en slutt, en kjøringsgrense og en kostnadsgrense. Lages med /loop, /schedule eller Innstillinger → Arbeidsområde → Tidsplaner."],
+["Overvåking", "En regel som vekker en agent når noe skjer: sjekkene på en pull request blir ferdige, den får en gjennomgang eller blir slått sammen, en miljøoppgave avsluttes, en sak avgjøres eller en pipeline-kjøring avsluttes."],
+["Mål", "Arbeid en agent holder fast ved, kjøring etter kjøring, til sjekker og en skrivebeskyttet gjennomgang bekrefter at det er ferdig, eller en person lukker det. Startes med /goal."],
+["Spørsmål", "Én agents spørsmål til en jevnbyrdig agent, registrert før det leveres og listet under Spørsmål i området. Den som spurte, vekkes én gang med svaret, eller med hvorfor det ikke finnes noe svar."],
+["Forbedringsforslag", "En endring i minne, en policy, en agents notater eller en ferdighet som en gjennomgang foreslår etter et verifisert mål eller på /refine. Ingenting endres før en person godtar det."],
+["Minne", "Det et arbeidsområde har lært: fakta med kildene deres, og policyer agenter følger. Agenter søker i det; du gjennomgår det under Innstillinger → Arbeidsområde → Minne."],
+["Plan Studio", "Redigeringsverktøyet for en plan: stegene som en graf, med anslag for kostnad, tid og risiko, redigert og godkjent før noe kjører."],
+["Orkestrering", "En stor forespørsel som en agent deler opp i en plan med saker og roller. Når en person godkjenner planen, kjører den som en pipeline."],
+["Pipeline", "En arbeidsflyt av steg (agentkjøringer, skript, betingelser) definert én gang og startet manuelt, av en utløser eller etter en tidsplan. Hver start er en kjøring."],
+["Handlingsklasse", "Hvilken type virkning et verktøykall har, for eksempel å slette en fil, pushe, åpne en pull request eller kjøre på verten. Sikkerhetsreglene avgjør per klasse om den tillates, spørres om først eller nektes."],
+["Stående godkjenning", "Det «Godkjenn i 8 timer» på et godkjenningskort etterlater: den samme smale handlingen (en gren, mappe, vert, kommando eller et verktøy) tillates uten å spørre til den utløper. Du opphever den under Innstillinger → Arbeidsområde → Agenttillatelser."],
+["Autonomivriden", "En innstilling per område og per agent: Bare foreslå, Handle med godkjenning eller Handle fritt. Den justerer sikkerhetsreglene for den agenten i det området."],
+["Sandkasse", "Den operativsystemnivå-innesperringen rundt en agents kommandoer: Seatbelt på macOS, bubblewrap på Linux og WSL2. Der serveren ikke har en, starter bare serverens eiers kjøringer."],
+["Agentkjøringens gateway", "Serverendepunktet som en agents GitHub-pushes og hentinger av egne repoer går gjennom. Den sjekker hver push mot sikkerhetsreglene dine og sender den med et token agenten aldri har."],
+["Rig", "En engangsmaskin en agent styrer live, og som du kan følge eller overta: en nettleser, et Linux-skrivebord, en Android-emulator, en iOS Simulator eller en innesluttet terminal."],
+["Isolert miljø", "Grensen for en VM-basert rig: sin egen kjerne, en engangsdisk og et nettverk som nekter som standard. Mobile rigger er engangs, men bruker vertens nettverk."],
+["Miljø", "Et arbeidsområdes definisjon av en stack et område kan starte for sitt arbeidstre (tjenester, prosesser, oppgaver og verktøy), på verten eller i en rig. Definert under Innstillinger → Arbeidsområde → Miljøer."],
+["Kodemodus", "Verktøyet repl, som kjører et JavaScript-skript som kaller kjøringens andre verktøy og bare returnerer det agenten trenger. Hver kjøring har det når serveren kan kjøre skript; Innstillinger → Arbeidsområde → Kodemodus setter grensene."],
+["Direkte verktøy", "Et verktøy en kjøring kaller med navn, med skjemaet i hver forespørsel: fil- og shellverktøyene, ask_user, task, todo_write, search_memory, send_message og modusens egne verb."],
+["Bare-skript-verktøy", "Et verktøy utenfor det direkte settet, som en kjøring bare når fra et skript, slik at beskrivelsen aldri når modellen. Når serveren ikke kan kjøre kjøringens skript, lastes det inn ved første bruk i stedet."],
+["Nestet kall", "Et verktøykall et skript gjør. Det passerer det samme modusfilteret, de samme sikkerhetsreglene og godkjenningene som et direkte kall."],
+["Kjører for kodemodus", "cc_codemode, programmet som følger med serveren og kjører ett skript etter at det har låst seg selv. Serveren starter ikke uten den."],
+["Kodekjøring", "Opptaket av ett skript: kildekoden, utdataene, grensene og hvert verktøykall det gjorde, listet under Observabilitet → Kodekjøringer."],
+["Innboks", "Arbeidsområdets startside: pull requests etter hvor de står i gjennomgangen, pluss alt annet som venter på deg."],
+["Gjennomgangsområde", "Det ene området bak en pull requests AI-gjennomgang, sjekket ut på pull requestens hode. Hver gjennomgangsagent legger sine funn der."],
+["Funn", "Ett problem en AI-gjennomgangsagent registrerer (lagret som en gjennomgangsnode), med en type, en alvorlighetsgrad, en fil og linje, en konfidens og eventuelt en rettelse. Vurderingen beregnes fra funnene, ikke fra prosa."],
+["Alvorlighetsgrad", "Hvor mye et funn betyr: Kritisk, Større, Mindre, Triviell eller Info. Verktøy tar den som en prioritet fra P0 (Kritisk) til P3 (Triviell og Info)."],
+["Klar for konsensus", "Et funn en annen gjennomgangsagent har bekreftet. En agent kan ikke bekrefte sitt eget."],
+["Gjennomgangsnivå", "Hvor grundig en gjennomgang kjører: lett (én gjennomgangsagent), balansert (standard) eller grundig (alle gjennomgangsagentene, ingenting nedgradert). Det sletter aldri et funn."],
+["Gjennomgangsakse", "Én poengsettingsbane i en gjennomgang: korrekthet, sikkerhet, testdekning, ytelse, visuelt eller API-kontrakt. En mislykket låst akse kan bare gjøre vurderingen strengere."],
+["Vurdering", "Gjennomgangens resultat: Ship, Hold eller Block. Et kritisk funn med 70 % konfidens eller mer blokkerer; ethvert annet kritisk eller større funn holder."],
+["Sak", "En arbeidsenhet, lokal eller synkronisert med Linear, GitHub Issues, Jira Cloud eller ClickUp, med hierarki, lenker og en ansvarlig som kan være en person, en agent eller et team."],
+["Prosjekt", "En lokal gruppe saker med egen oversikt og fremdrift. Det synkroniseres ikke til en sakstjeneste."],
+["Møte", "Et opptak transkribert på maskinen din, med talere skilt fra hverandre og et sammendrag av notater, handlingspunkter og beslutninger."],
+["Stemmeprofil", "En lagret stemme som gjenkjenner en taler på tvers av opptak i ett arbeidsområde."],
+["Kalenderhendelse", "En oppføring synkronisert fra en tilkoblet Google Kalender. Et møte er et opptak; en hendelse er avtalen det kan tilhøre."],
+["cc_server", "Den hodeløse serveren som eier dataene og kjører agenter, pipelines og alt annet. Skrivebords-, web- og telefonappene viser bare det serveren leverer."],
+["Skrivebordsapp", "Appen for macOS, Windows og Linux. Den kjører sin egen server, eller kobler til en annen et annet sted."],
+["Telefonapp", "Telefonklienten, sammenkoblet med serveren din med en QR-kode. Den når serveren direkte eller gjennom et ende-til-ende-forseglet relé, og kan gjøre mindre enn skrivebordsappen."],
+["Relé", "Mekleren som bærer en sammenkoblet enhets trafikk når den ikke kan nå serveren direkte. Den videresender bare forseglede rammer og kan ikke lese dem."],
+["Flåtearbeider", "cc_worker, en maskin som tar jobber fra en server og kjører dem. Den har ingen egne data."],
+["Control Center Connect", "En valgfri tjeneste som kjører leverandørpålogginger (GitHub, Google, Linear, Slack) for servere som ikke registrerer egne apper: hostet av Control Center, selvhostet eller av. Den ser aldri innholdet i repoer."],
+["Påloggingsspor", "Én leverandørs pålogging i nettleseren: github, google, linear, linear_app eller slack. Det kjører på din egen app eller på Connect, avhengig av hva som er valgt, og faller aldri tilbake til den andre."],
+["Installasjons-ID", "En servers identitet overfor én Connect, som tillater servere etter den. Å bytte serverens installasjonsnøkkel endrer den og logger alle ut av Connect."],
+["Evalueringssuite", "Et arbeidsområdes test av agentatferd: en prompt, en målagent og modus, og bedømmere. Fem startpakker følger med hvert arbeidsområde; Observabilitet → Kvalitet lister dem."],
 ];
 
 <StructuredData
   schema={{
     "@context": "https://schema.org",
     "@type": "DefinedTermSet",
-    name: "Control Center-ordliste",
+    name: "Control Center glossary",
     url: glossaryUrl,
     hasDefinedTerm: glossaryTerms.map(([name, description]) => ({
       "@type": "DefinedTerm",
@@ -122,213 +101,167 @@ export const glossaryTerms = [
   }}
 />
 
-## Kjernentiteter
+## Arbeidsområder og personer
 
-**Agent**: En KI-arbeider med identitet, rolle, skills og en adapter. Tilhører nøyaktig ett arbeidsområde. Den viktigste aktøren i systemet.
+**Arbeidsområde**: Den øverste leietakeren: agenter, repoer, områder, dokumenter, saker, minne og pipelines ligger i sin egen database, så ingenting i ett arbeidsområde er synlig fra et annet. Hver adresse i appen starter med `/workspaces/<id>`. Se [Arbeidsområder og isolasjon](/nb-NO/handbok/konsepter/arbeidsomrader/).
 
-**Adapter**: Kjøreren som utfører en agenttur. To leveres: **Control Center (innebygd)** — den prosessinterne kjernen som snakker med modellleverandørene — og **Claude Code** via `claude -p`. Cursor, Codex, Anthropic, OpenAI og resten er leverandører på den innebygde adapteren, ikke separate CLI-er. Se [Administrer adaptere og modeller](/nb-NO/handbok/slik-gjor-du/adaptere/).
+**Serverens eier**: Personen som satte opp serveren. Bare de oppretter arbeidsområder og kjører noe på serverens egen maskin utenfor en sandkasse; en arbeidsområdeadministrator er ikke serverens eier. Se [Serverens eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier).
 
-**Arbeidsområde**: Den øverste isolasjonsleietakeren. Grupperer agenter, repoer, områder, saker, minne og pipelines. Isolasjonen er strukturell, ikke konvensjonell: hvert arbeidsområde har sin egen SQLite-fil (`<dataDir>/<workspaceId>/workspace.db`), så en lesing på tvers av arbeidsområder kompilerer ikke. Hver rute i appen har prefikset `/workspaces/:workspaceId` — se [rutekartet](/nb-NO/handbok/referanse/rutekart/).
+**Arbeidsområderolle**: Hva et medlem kan gjøre i et arbeidsområde: `owner`, `admin`, `member`, `viewer` eller `guest`. Medlemskap, ikke en sammenkoblet enhet, er det som gir tilgang. Se [Administrer medlemmer](/nb-NO/handbok/slik-gjor-du/administrer-medlemmer/).
 
-**Kodevert**: En kodevert — **GitHub**, **GitLab** eller **Bitbucket Cloud**. Kodeverten er en egenskap ved hvert repo, lest fra fjernkilden `origin` ved registrering, og den velger repoets API-adapter og legitimasjon. Ett arbeidsområde kan ha repoer hos alle tre; flater som samler inn (innboksen, PR-køen) spør alle representerte kodeverter, slår resultatene sammen og isolerer feil, slik at en utilgjengelig kodevert aldri tømmer de andre. Kodeverter er forskjellige i hva de støtter — se egenskapstabellen i [Koble til en kodevert](/nb-NO/handbok/slik-gjor-du/koble-til-kodevert/).
+**Repository-tilgang**: Et medlems tilgang til ett repo i et arbeidsområde: ingen, lese, gjennomgå eller skrive. Eiere og administratorer har skrivetilgang; andre medlemmer starter uten tilgang, så medlemskap åpner aldri kode som kodeverten ikke ville vist dem. Se [Autorisasjon](/nb-NO/handbok/konsepter/autorisasjon/).
 
-**Repo**: Et Git-repositorium registrert i ett arbeidsområde. **Knyttet til arbeidsområdet** — samme utsjekking registrert i to arbeidsområder er to uavhengige rader med to id-er; identiteten til et repo på tvers av arbeidsområder går på filsystemsti, aldri på id. Registrering krever et Git-arbeidstre der fjernkilden `origin` peker på en støttet kodevert. Hvert repo har denne **kodeverten** (`github` / `gitlab` / `bitbucket`), som velger API-adapteren og legitimasjonen som brukes for det.
+**Brukernavn**: Navnet du velger deg selv på serveren, brukt til @-omtaler. Det er ikke påloggingen din hos GitHub eller en annen leverandør.
 
-**Isolert repo**: Et arbeidsområdeavgrenset worktree av et registrert repo. Copy-on-write via `rift` der denne native-en leveres; `git worktree` på Windows. Klargjort **per område** — hver samtale i det området deler én utsjekking — så agenter endrer aldri kilden.
+**Koblede kontoer**: Dine egne pålogginger hos GitHub, GitLab, Bitbucket, Linear, Google Kalender og Slack, under **Innstillinger → Deg → Profil**. De tilhører deg, ikke et arbeidsområde. Se [Koble til en kodevert](/nb-NO/handbok/slik-gjor-du/koble-til-kodevert/).
 
-**Område**: En arbeidsområdeavgrenset samarbeidsbeholder med menneskelige og agentiske deltakere, en lagret `Mode`, klargjøringsstatus og en `SpaceKind` (`topic` / `agentPeer` / `system` / `pr` / `slack`) som avgjør hvordan den seksjoneres, dempes, merkes og ryddes. Den eier de isolerte worktreene samtalene deler (copy-on-write via `rift`; `git worktree` på Windows).
+## Repositorier og kode
 
-**Samtale**: Én meldingsstrøm inne i et område, med egen id, historikk og kontekst for agentkjøringen. Samtaler i et område er likestilte — det finnes ingen primær- eller «hoved»-strøm. Hver åpnes som en fane i editoren; ulest-tilstanden til et område samler dem alle.
+**Kodevert**: En kodevert: GitHub, GitLab eller Bitbucket Cloud. Hvert repositorys kodevert leses fra `origin`-remoten, og ett arbeidsområde kan ha repositorier hos alle tre. Se [Koble til en kodevert](/nb-NO/handbok/slik-gjor-du/koble-til-kodevert/).
 
-**Tråd**: En samtale der `anchorMessageId` er satt: forankret til én melding i en søstersamtale i samme område, med en fersk agentkontekst sådd av den forankringsmeldingen. Ett nivå dypt — tråder forankres aldri i tråder.
+**Arkiv**: En Git-sjekkout registrert i ett arbeidsområde. Dens `origin`-remote må peke til en støttet kodevert. Registrerer du den samme sjekkouten i et andre arbeidsområde, får du et andre, uavhengig arkiv. Se [Legg til arkiver](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/).
 
-**Sak**: Aggregatet for arbeidsenheten. Leverandørnøytralt: `local` som standard, med synkroniseringsadaptere for Linear, GitHub Issues, Jira Cloud og ClickUp — selv om ingen flate i appen oppretter en synkroniseringstilkobling. Støtter hierarki, lenker og delegering. Tildeling til en agent registrerer eierskap og sender ikke ut noe; tildeling til et team er unntaket (`TeamRoutingService` sender ut lederen).
+**Isolert worktree**: Kopien av et arkiv et område jobber i, på sin egen gren. Agenter og du redigerer kopien; kildesjekkouten endres aldri. Se [Områder](/nb-NO/handbok/slik-gjor-du/omrader/).
 
-**Pipeline**: En DAG-basert arbeidsflyt som kjeder sammen steg (agentutsending, skript, betingelser). Definert av maler; kjørt som kjøringer.
+**Kodegraf**: Indeksen over et arkivs symboler og hvordan de henger sammen, brukt til kodesøk, konsekvensspørringer og gruppering av en pull requests filer for gjennomgang. Se [Kodeintelligens](/nb-NO/handbok/konsepter/kodeintelligens/).
 
-## Verdiobjekter
+**Commit-identitet**: Hvem commitene som lages gjennom Control Center oppgir. Arbeid du starter, committes som deg, signert hvis du har satt opp en signeringsnøkkel. Arbeid ingen ba om, som en tidsplan, committes som Control Center-boten. Se [GitHub-integrasjon](/nb-NO/handbok/slik-gjor-du/github-integrasjon/).
 
-**AgentRole**: Oppramset rolle (CEO, coder, reviewer, QA, designer, security, devops, PM, general). Bestemmer persona, minnetilgang og hierarki.
+**Commit-signeringsnøkkel**: Din egen SSH-signeringsnøkkel, laget og oppbevart av serveren under **Innstillinger → Deg → Commits**. Den signerer bare dine commits. Du legger den offentlige delen til på kontoen din hos kodeverten. Se [GitHub-integrasjon](/nb-NO/handbok/slik-gjor-du/github-integrasjon/).
 
-**AgentSkills**: Sett av skill-identifikatorer uten hensyn til store og små bokstaver, som sprøyter relevant kontekst inn i prompter ved utsendingstidspunktet.
+## Områder, samtaler og dokumenter
 
-**Skill-kilde**: Et GitHub-repositorium registrert per arbeidsområde som en skill-katalog. Uklarert av konstruksjon: metadataene til repositoriet er kun for visning, og hver installasjon passerer den feillukkede skanningsporten før noe innhold når disken eller en prompt. Se [installer og administrer skills](/nb-NO/handbok/slik-gjor-du/administrer-skills/).
+**Område**: Der personer og agenter jobber sammen om ett tema, med de isolerte worktreene samtalene deler. Se [Områder](/nb-NO/handbok/slik-gjor-du/omrader/).
 
-**skills-lock.json**: Manifestet per arbeidsområde over installerte skills: for hver av dem kilderepositoriet, repositoriestien, commiten den er festet til og en samlet innholdshash. Installasjoner, oppdateringer og avinstallasjoner holder det oppdatert; `verify_skills` sjekker det mot disken.
+**Sidepanelmappe**: En arbeidsområdemappe som grupperer områder i sidepanelet. Den er privat til den deles, og rollen den gir (leser, redigerer eller eier) gjelder videre til områdene som ligger i den. Se [Organiser områder i mapper](/nb-NO/handbok/slik-gjor-du/omrader/#organiser-områder-i-mapper).
 
-**Agentkjøringsgateway**: Et loopback-endepunkt på `cc_server` som bruker handlingspolicyen inne i en agents sandkasse. Hver GitHub-push en agent gjør, ledes dit, kontrolleres mot regelen **Push til en remote** og sendes videre med et skrivetoken agenten aldri har; Claude Codes `Bash`-kommandoer kontrolleres gjennom en hook på samme endepunkt. Se [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/).
+**Samtale**: Én meldingsstrøm i et område, med egen historikk og egen modus. Et område kan ha flere, og ingen av dem er hovedsamtalen. Se [Chat med en agent](/nb-NO/handbok/slik-gjor-du/chat-med-agent/).
 
-**Modus**: `chat`, `plan`, `review` eller `orchestrate`. Lagret **per område**, så én agent kan være i forskjellige moduser i forskjellige områder; hver samtale i et område deler den. Styrer systemprompten, sandkassens skriveregler og tillatelseslisten for MCP-verktøy. Skrivefeltet tilbyr bare `chat`, `plan` og `orchestrate`; `chat` er merket «Agent».
+**Tråd**: En samtale forankret til én melding i en annen samtale i samme område, som starter med en fersk agentkontekst. Tråder nøstes ikke. Se [Områder](/nb-NO/handbok/slik-gjor-du/omrader/).
 
-**SandboxBackend**: `microvm` (en lukket VM — den ene backenden med en kjernegrense, brukt på interaktive terminaler), `native` (Seatbelt på macOS, bubblewrap på Linux og WSL2) eller `none`. Probres én gang ved oppstart; `native` **brukes på agentutsending** når den er tilgjengelig, og pakker inn Claude Code-CLI-en og kjerne-`bash`-verktøyet. Windows har ingen native-backend, og Linux trenger `bwrap` pluss `socat`; på en slik vert starter bare serverens eiers kjøringer, uinnpakkede, og alles andres avvises. `--sandbox off` kjører alle medlemmers agenter uinnpakkede.
+**Modus**: Hvordan agenten i en samtale fungerer: **Agent**, **Plan** eller **Orkestrer**, satt per samtale. Gjennomgangsagenter kjører i en skrivebeskyttet gjennomgangsmodus. Se [Moduser](/nb-NO/handbok/konsepter/moduser/).
 
-**Stasjon**: En kastbar maskin en agent styrer i sanntid — en lukket nettleser eller et Linux-skrivebord, en vertsstyrt Android-emulator eller iOS-simulator, eller en lukket terminal. Overvåkes direkte over sin egen bane i full oppløsning, med overtakelse håndhevet på serversiden. Knyttet til en samtale, slik at menneskefanen og agentens `browser_use` / `computer_use` / `mobile_use` / `ios_use`-kall adresserer én standardmaskin. Se [Stasjoner og isolerte miljøer](/nb-NO/handbok/konsepter/stasjoner/).
+**Dokument**: En Markdown-side i arbeidsområdets **Dokumenter**, med undersider, historikk og sanntidsredigering. Det er privat for den som opprettet det til det deles, og agenter ser bare dokumentene som er delt med dem. Se [Dokumenter](/nb-NO/handbok/slik-gjor-du/dokumenter/).
 
-**Isolert miljø**: Den sterkere, VM-støttede stasjonsgrensen — en kjernegrense, en kastbar overlay-disk, en nettsluse som avviser som standard og en legitimasjonsmegler. Android- og iOS-stasjoner er kastbare, men bruker vertsstyrt nettverk og gjør ikke krav på denne grensen. Å styre en stasjon bruker tillatelsesklassen `enclosureControl`.
+**Lerret**: Et whiteboard-dokument for tegning, figurer, piler og tekst, delt som alle andre dokumenter. Se [Dokumenter](/nb-NO/handbok/slik-gjor-du/dokumenter/).
 
-**RunCost**: Token- og kostnadsopptelling (inndata-tokener, utdata-tokener, estimert kostnad i mikrodollar) for én enkelt agentkjøring.
+**Følg, styr og ta over**: Følg viser en annen persons visning til du navigerer bort. Styr omdirigerer en kjørende agent fra samtalen. Ta over setter agenten på pause ved en grense mellom to turer, slik at du kan redigere worktreen, og gir deretter tilbake. Se [Flerbruker](/nb-NO/handbok/konsepter/flerbruker/).
 
-**WakeReason**: Hvorfor en agentkjøring finnes. En melding fra en person, en sakstildeling eller et pipeline-steg; eller, for en kjøring serveren starter av seg selv, årsaken til vekkingen: en tidsplan, en overvåking, et måls segment, sjekk eller gjennomgang, en annen agents melding eller svar, ferdig underordnet arbeid, en bruksgrense som ble nullstilt, en forbedringsgjennomgang, eller gjenoppretting etter en omstart.
+## Agenter og kjøringer
 
-**Vekking**: En varig forespørsel, lagret i arbeidsområdets database, om å starte eller fortsette én agents kjøring i én samtale, med en årsak og personen den handler for. Hver kjøring serveren starter uten at noen skriver, begynner som en; vekkinger overlever en omstart.
+**Agent**: En KI-arbeider i ett arbeidsområde, med et navn, instruksjoner, ferdigheter, en adapter og en modell. Se [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/).
 
-**Mål**: Arbeid en agent holder på med, i segmenter, til serveren verifiserer at kravet for ferdig er oppfylt, eller en person lukker det. Startes med `/goal`; ett om gangen per agent. Agenten påstår at det er ferdig; sjekker og en skrivebeskyttet gjennomgang avgjør.
+**Adapter**: Kjøreren som utfører en agents turer: **Control Center (built-in)**, som kaller modellleverandørene direkte, eller **Claude Code**. Leverandører som Anthropic, OpenAI eller Cursor kobles til den innebygde adapteren. Se [Administrer adaptere og modeller](/nb-NO/handbok/slik-gjor-du/adaptere/).
 
-**Tidsplan**: En regel som vekker en agent på et tidspunkt, med et intervall, på en cron eller i agentens eget tempo, med en slutt, en kjøringsgrense og en kostnadsgrense. Lages med `/loop`, `/schedule`, siden Tidsplaner eller agentens verktøy `wake_me`.
+**Kontopool**: To eller flere kontoer for én leverandør, eller for Claude Code, som kjøringer veksler mellom: festet, på omgang eller én om gangen. En konto som er tom for kvote, hoppes over til den tilbakestilles. Se [Bruk flere kontoer](/nb-NO/handbok/slik-gjor-du/adaptere/#roter-over-flere-kontoer).
 
-**Overvåking**: En regel som vekker en agent når noe skjer: sjekkene på en pull request blir ferdige, den får en gjennomgang eller blir slått sammen, en miljøoppgave avsluttes, en sak avgjøres eller en pipeline-kjøring avsluttes.
+**Ferdighet**: En gjenbrukbar pakke med instruksjoner som en agent laster når den trenger det. En ferdighet installert fra GitHub er festet til en commit, og hver installasjon passerer en skanning først. Se [Installer og administrer ferdigheter](/nb-NO/handbok/slik-gjor-du/administrer-skills/).
 
-**Spørsmål**: Én agents spørsmål til en annen, registrert før det leveres. Den som spurte, blir vekket én gang med svaret, eller med hvorfor det ikke finnes noe svar.
+**Team**: En fast gruppe agenter med en leder. En sak tildelt et team går til lederen. Se [Bygg et team](/nb-NO/handbok/slik-gjor-du/bygg-agentteam/).
 
-**Forbedringsforslag**: En endring i minne, en policy, et agentnotat eller en ferdighet som en gjennomgang foreslår etter et verifisert mål eller med `/refine`. Den endrer ingenting før en person godtar den; en endring i en ferdighet evalueres først.
+**Kjør**: Én kjøring av en agent, fra prompten til slutten, med egen logg, kostnad og transkripsjon. Se [Livssyklus for agentutsendelse](/nb-NO/handbok/konsepter/livssyklus-agentutsending/).
 
-## Porter
+**Vekking**: En varig forespørsel om å starte eller fortsette en agents kjøring, med en årsak og personen den handler for. Hver kjøring serveren starter uten at noen skriver, begynner som en vekking, og vekkinger overlever en omstart. Se [Tidsplaner og vekkinger](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/).
 
-**SandboxPort**: Håndterer livssyklusen til sandkassen (probe, launch, events, exec, destroy).
+**Tidsplan**: En regel som vekker en agent på et tidspunkt, med et intervall, på en cron eller i agentens eget tempo, med en slutt, en kjøringsgrense og en kostnadsgrense. Lages med `/loop`, `/schedule` eller **Innstillinger → Arbeidsområde → Tidsplaner**. Se [Tidsplaner og vekkinger](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/).
 
-**CredentialBrokerPort**: Utsteder avgrensede legitimasjoner for oppstart av sandkassen — et token for ett repo for en agents miljø, skriving bare for push-stien på serveren — og frigir dem ved nedriving.
+**Overvåking**: En regel som vekker en agent når noe skjer: sjekkene på en pull request blir ferdige, den får en gjennomgang eller blir slått sammen, en miljøoppgave avsluttes, en sak avgjøres eller en pipeline-kjøring avsluttes. Se [Tidsplaner og vekkinger](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/).
 
-**GitRepoInspectorPort**: Henter ut metadata (eier, repo, gren) fra en lokal Git-repo-sti.
+**Mål**: Arbeid som en agent holder på med, kjøring etter kjøring, til sjekker og en skrivebeskyttet gjennomgang bekrefter at det er ferdig, eller en person lukker det. Startes med `/goal`. Se [Jobb mot et mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/).
 
-**EmbeddingPort**: Produserer tekstembeddingvektorer med enhetsnorm for semantisk søk.
+**Spørsmål**: Én agents spørsmål til en jevnbyrdig agent, registrert før det leveres og oppført under **Spørsmål** i området. Den som spurte, vekkes én gang med svaret, eller med hvorfor det ikke finnes noe svar. Se [Agenter som samarbeider](/nb-NO/handbok/slik-gjor-du/agenter-samarbeider/).
 
-**NotificationPort**: Viser innebygde skrivebordsvarsler og respekterer gating etter kategori og rute.
+**Forbedringsforslag**: En endring i minne, en policy, et agentnotat eller en ferdighet som en gjennomgang foreslår etter et verifisert mål eller med `/refine`. Ingenting endres før en person godtar det. Se [Minne og kunnskap](/nb-NO/handbok/konsepter/minne-og-kunnskap/).
 
-**TicketProviderPort**: Leverandøruavhengig grense mot en saksbackend (create, get, list, update, transition, assign).
+**Minne**: Det et arbeidsområde har lært: fakta med kildene sine, og policyer agenter følger. Agenter søker i det; du gjennomgår det under **Innstillinger → Arbeidsområde → Minne**. Se [Administrer minne](/nb-NO/handbok/slik-gjor-du/administrer-minne/).
 
-**PipelineEnginePort**: Starter en pipeline-kjøring fra en mal og frikobler kallere fra den konkrete motoren.
+**Plan Studio**: Redigeringsverktøyet for en plan: stegene som en graf, med anslag for kostnad, tid og risiko, redigert og godkjent før noe kjøres. Se [Plan Studio](/nb-NO/handbok/slik-gjor-du/plan-studio/).
 
-## Domenetjenester
+**Orkestrering**: En stor forespørsel som en agent deler opp i en plan med saker og roller. Når en person har godkjent planen, kjøres den som en pipeline. Se [Orkestrering](/nb-NO/handbok/konsepter/orkestrering/).
 
-**AgentDispatchService**: Starter agentkjøringer: klargjør isolerte repoer, bygger prompter, oppretter kjøringslogger og returnerer levende hendelsesstrømmer.
+**Pipeline**: En arbeidsflyt av steg (agentkjøringer, skript, betingelser) som defineres én gang og startes for hånd, ved en utløser eller etter en tidsplan. Hver start er en kjøring. Se [Pipelines](/nb-NO/handbok/konsepter/pipelines/).
 
-**TicketWorkflowService**: Ren domenemotor for saksforløpet med et mutasjonsknutepunkt for optimistisk samtidighet og håndheving av arbeidsområdeisolasjon. Overgangsgrafen den håndhever binder bare agenter og automatisering; brukerdrevne endringer i grensesnittet sender `force: true` og omgår den. Det finnes ingen saksutsender for en agentmottaker — `AgentDispatchService` eier utsendingen, og å tildele en sak til en agent starter ingen kjøring. Å tildele en sak til et team er unntaket (`TeamRoutingService` sender ut lederen).
+## Sikkerhet og maskiner
 
-**PipelineEngine**: Orkestrerer kjøring: starter kjøringer, planlegger steg, lagrer tilstand, håndterer rutere/sammenføyninger/fortsett-ved-feil og gjenopptar kjøringer underveis etter omstart.
+**Handlingsklasse**: Hva slags effekt et verktøykall har, for eksempel å slette en fil, pushe, åpne en pull request eller kjøre på verten. Sikkerhetsreglene avgjør per klasse om den skal tillates, spørres om først eller nektes. Se [Sikkerhetsregler](/nb-NO/handbok/konsepter/tillatelsesregler/).
 
-**PipelineTriggerDispatcher**: Abonnerer på domenehendelser og starter automatisk samsvarende pipeline-kjøringer for aktiverte utløsere.
+**Stående godkjenning**: Det som **Godkjenn i 8 timer** på et godkjenningskort etterlater: samme snevre handling (en gren, mappe, vert, kommando eller et verktøy) tillates uten å spørre til den utløper. Du opphever den under **Innstillinger → Arbeidsområde → Agenttillatelser**. Se [Konfigurer sikkerhetsregler](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/).
 
-**MemoryAccessPolicy**: Løser opp og håndhever minnetillatelser for agentroller på domener.
+**Autonomivriden**: En innstilling per område og per agent: **Bare foreslå**, **Handle med godkjenning** eller **Handle fritt**. Den justerer sikkerhetsreglene for den agenten i det området. Se [Områder](/nb-NO/handbok/slik-gjor-du/omrader/).
 
-**HarnessRunAccounting**: Fører regnskap over den innebygde kjernens modellkall én gang, priset fra models.dev-katalogen, lagrer dem på den eide kjøringen og summerer en underkjørings forbruk opp til forelderens budsjett.
+**Sandkasse**: Operativsystemets innesperring rundt en agents kommandoer: Seatbelt på macOS, bubblewrap på Linux og WSL2. Der serveren ikke har noen, starter bare kjøringene til serverens eier. Se [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/).
 
-**BudgetEnforcementService**: Beregner månedsforbruk per agent og en blokkering før utsending (`checkInvocationBlock`). Denne blokkeringen konsulteres bare av gjenopprettingsavstemmerne (`OrphanRunReaper`, `StrandedTicketReconciler`), aldri av en vanlig bruker- eller agentutsending.
+**Agentkjøringsgateway**: Serverendepunktet som en agents GitHub-pusher og hentinger av dens egne arkiver går gjennom. Den sjekker hver push mot sikkerhetsreglene dine og sender den med et token agenten aldri har. Se [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/).
 
-**BudgetGovernanceService**: Vurderer månedsforbruk per agent etter hver kjøring — en myk terskel registrerer en advarselshendelse; uttømming registrerer en hard hendelse og setter agentens livssyklus til `paused`.
+**Stasjon**: En engangsmaskin en agent styrer live, og som du kan se på eller ta over: en nettleser, et Linux-skrivebord, en Android-emulator, en iOS-simulator eller en innelukket terminal. Se [Stasjoner og isolerte miljøer](/nb-NO/handbok/konsepter/stasjoner/).
 
-## Hendelser
+**Isolert miljø**: Grensen for en VM-støttet stasjon: sin egen kjerne, en engangsdisk og et nettverk som nekter som standard. Mobile stasjoner er engangs, men bruker vertens nettverk. Se [Stasjoner og isolerte miljøer](/nb-NO/handbok/konsepter/stasjoner/).
 
-**DomainEventBus**: Prosessintern kringkastingsbuss for publish/subscribe på tvers av funksjoner. Hendelser er typede; abonnenter konsumerer `on<T>()`-strømmer.
-
-**DomainEvent**: Grensesnitt i bunnen. Hver hendelse har `occurredAt`. Viktige kategorier: arbeidsområde/agent, PR/gjennomgang, meldinger, saker, pipeline, møter/kalender, identitet, stasjoner, observerbarhet.
-
-## Møter og kalender
-
-**Møte**: En lokalt tatt opp og transkribert møteøkt. Fanger opp mikrofon- og systemlyd, transkriberer på enheten med en valgbar ASR-modell (Parakeet TDT v3 som standard; Parakeet TDT v2, Whisper large-v3-turbo og Whisper base.en er alternativer), skiller talere og oppsummerer til notater, tiltak og beslutninger. Den valgte ASR-modellen tvangsinstalleres ved oppstart, og opptaksoperasjoner våkner etter én omstart. Knyttet til arbeidsområdet; blir på maskinen.
-
-**MeetingSegment**: Ett transkribert vindu med lyd, talermerket (`me`/`them`) med en diariseringsetikett og millisekundforskyvninger.
-
-**MeetingActionItem / MeetingDecision**: Strukturerte utdata hentet ut av oppsummeringspipelinen og lagret som egne rader. Tiltak kan lenkes til en sak.
-
-**CalendarEvent**: En synkronisert Google Kalender-oppføring knyttet til et arbeidsområde og en tilkoblet konto. Forskjellig fra et Møte: en hendelse er en planlagt forpliktelse; et Møte er en tatt opp økt. Koblet én-til-én gjennom tabellen `meeting_calendar_links`.
-
-**CalendarAccount**: En tilkoblet Google-konto, per arbeidsområde, medlem og e-postadresse (`google:<workspaceId>:<userId>:<email>`). Legitimasjonen lagres på serversiden som en `google_*`-nøkkel i `<dataDir>/secrets.json` og når aldri en klient; påloggingen i nettleseren fullføres på serveren. En pålogging via Connect lagrer bare et legitimasjonssegl. Et `authExpiredAt`-flagg driver gjenoppkoblingsbanneret.
-
-## Arkitekturtermer
-
-**Clean Architecture**: Avhengighetsregel: Presentasjon → Applikasjon/Leverandører → Domene ← Infrastruktur. Domenet har null infrastrukturimporter.
-
-**Porter og adaptere**: Domenet definerer abstrakte grensesnitt (porter); infrastrukturen leverer konkrete implementasjoner (adaptere). Komposisjonsroten binder dem sammen.
-
-**Delt kjerne**: `core/domain/`-entiteter, verdiobjekter, porter og tjenester delt på tvers av 3+ funksjoner.
-
-**Funksjonsstruktur**: Koden er organisert etter forretningsdomene (agenter, pipelines, meldinger) i stedet for etter teknisk lag.
-
-## Flerbruker, identitet og tempo
-
-**Principal**: En forseglet verdi som samler mennesker og agenter i én aktørabstraksjon — `UserPrincipal(userId)` eller `AgentPrincipal(agentId)`. Hver melding, sak, gjennomgang, plan og kjøringslogg tilskrives gjennom en Principal.
-
-**Serverens eier**: Personen som satte opp serveren, registrert én gang ved første oppstart; ingenting som sendes over nettverket endrer det. En administrator for arbeidsområdet eller eier av arbeidsområdet er ikke serverens eier. Ingenting kjører på serverens egen maskin utenfor en sandkasse med mindre serverens eier startet det eller godkjente den typen vertskjøring: å opprette arbeidsområder, vertsskallet, den innebygde kodeditoren, miljøer som kjører på verten og utsjekkinger koblet fra utenfor et arbeidsområdes lagring er bare deres. Se [Serverens eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier).
-
-**Bruker**: En menneskelig identitet, lagret i `global.db` og dermed global på tvers av arbeidsområder. Bare serverens eier oppretter et arbeidsområde, og blir **eieren** av det — stemplet på `Workspace.ownerUserId` med en medlemsrad for eierrollen i samme operasjon. Andre blir med via invitasjon eller SSO.
-
-**WorkspaceMember** / **WorkspaceRole**: En medlemsrad som binder en Bruker til et Arbeidsområde på en rolle (`owner` / `admin` / `member` / `viewer` / `guest`). **Medlemskap — ikke en parkoblingsnøkkel — er tilgangsgrensen.** Per-repo-tilganger hindrer medlemskapet i å gi mer privilegier enn kodeverten.
-
-**ParticipantPresence**: Flyktig tilstedeværelse for en Principal (status, posisjon, markør, skriving, en agents levende status og løpende kostnad). Lagres aldri; samles på serveren; filtreres etter repo-tilgang før spredning.
-
-**Følg-modus**: Klikk på avataren til en annen bruker for å følge visningen deres til du navigerer et annet sted. Agenter kan ikke følges.
-
-**Autonomivriden**: En kontroll per område og per agent — `propose-only` / `act-with-approval` / `act-freely` — implementert som en navngitt profil over lageret for handlingstillatelsesregler.
-
-**ActionClass**: Et lukket sett med 14 effektklasser (`fileDelete`, `gitPush`, `prCreate`, `networkEgress`, `processSpawn`, `enclosureControl`, `hostExecution`, …). Hvert muterende verktøy erklærer klassene sine; tillatelsesmotoren løser opp `allow` / `prompt` / `deny` per omfang (område > agent > arbeidsområde > modusforvalg > innebygd standard).
-
-**WriteLedger** / **idempotensnøkkel**: Hver mutasjon har en klientgenerert idempotensnøkkel (UUIDv7, per logisk handling). Den arbeidsområdeavgrensede loggen fjerner duplikater før behandleren kjører; en gjenavspilling returnerer det bytedentiske opprinnelige resultatet. Gjør gjenoppkobling og flere klienter trygt av konstruksjon.
-
-**«Trenger meg»-innboksen**: En kø på tvers av søylene med en streng regel — et element vises bare hvis det _blokkerer_ noe (en agent, en sammenslåing, en synkronisering) eller eksplisitt ber operatøren om noe.
-
-**Plan Studio**: Planleggingsflaten — redigerbare planer som typet DAG, med kostnad, tid og risiko per steg, og delvis godkjenning.
-
-**Gjennomgangsberegning**: Gjennomgangsberegning på serversiden for en PR (grafuledede kohorter, typede diagrammer, visuelle differ, API-kontraktsdiffer, porter over flere akser) servert over `review_studio.*` og innlemmet i fanen Gjennomgang.
-
-**Gjennomgangsområde**: Det ene bakenforliggende området til en PR (modus `review`, type `pr`), opprettet idempotent og koblet til PR-en med en `ReviewSpaceAssociation`. Hver reviewer legger inn funn i det, og det er dette som gjør dem sammenlignbare; det isolerte worktreet har PR-en sjekket ut på head-en sin.
-
-**Gjennomgangsknode**: Den strukturerte enheten i et AI-gjennomgangsfunn: type (`bug`, `suggestion`, `recommendation`, `question`, `ticket`), prioritet P0–P3, en triage-trippel med kategori, alvorlighet og innsats, et anker for fil og linje, en valgfri foreslått retting og en konfidensverdi. Registreres med `add_review_node`; dommen beregnes fra noder, ikke fra prosa.
-
-**Consensus-ready**: Statusen til en gjennomgangsknode som bare nås når en peer-reviewer bekrefter et funn — en agent kan ikke bekrefte sitt eget. Knappen **Publiser til GitHub** i fanen Gjennomgang sender hvert gjenstående åpne funn (`selection: all_open`); MCP-verktøyet `publish_review_to_github` bruker fortsatt bare peer-bekreftede funn som standard.
-
-**Gjennomgangsnivå**: Arbeidsområdepolicy (`light`, `balanced`, `thorough`) som stiller inn hvilke reviewere som sendes ut (bare engineer; +qa+architect; +security+perf) og hvor funn under terskelen vises. Sletter aldri et funn.
-
-**Gjennomgangsakse**: Én av fem vurderingsbaner per gjennomgang: `correctness`, `security` og `testGap` hentet fra reviewernes funn; `visual` og `apiContract` deterministiske. Gatede akser inngår i dommen og kan bare gjøre den strengere — en `partial`- eller `unavailable`-port holder dommen tilbake i stedet for å slippe den gjennom.
-
-**Gjennomgangsdommen**: `ship`, `hold` eller `block`. Ethvert P0-funn med konfidens ≥ 0,7 blokkerer; ethvert annet P0 eller ethvert P1 holder; ellers ship. En gated akse som feiler, tvinger block og kan ikke overstemmes av funn.
+**Miljø**: Et arbeidsområdes definisjon av en stack et område kan starte for sin worktree (tjenester, prosesser, oppgaver og verktøy), på verten eller i en stasjon. Defineres under **Innstillinger → Arbeidsområde → Miljøer**. Se [Miljøreferanse](/nb-NO/handbok/referanse/miljoer/).
 
 ## Kodemodus
 
-**Kodemodus**: `repl`-verktøyet, som kjører et JavaScript-skript som kaller kjøringens andre verktøy og bare returnerer det agenten trenger. Hver kjøring har det når serveren kan kjøre skript; det finnes ingen innstilling. **Innstillinger → Arbeidsområde → Kodemodus** viser om denne serveren kjører skript og setter grensene et skript kjører under. Se [Kodemodus](/nb-NO/handbok/konsepter/kodemodus/).
+**Kodemodus**: `repl`-verktøyet, som kjører et JavaScript-skript som kaller kjøringens andre verktøy og bare returnerer det agenten trenger. Hver kjøring har det når serveren kan kjøre skript. **Innstillinger → Arbeidsområde → Kodemodus** setter grensene. Se [Kodemodus](/nb-NO/handbok/konsepter/kodemodus/).
 
-**Direkte verktøy**: Et verktøy en kjøring kaller med navn, med skjemaet sitt i hver forespørsel, enten den har `repl` eller ikke: fil- og shellverktøyene, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` og modusens egne verb.
+**Direkte verktøy**: Et verktøy en kjøring kaller med navn, med skjemaet i hver forespørsel: fil- og shellverktøyene, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` og modusens egne verb. Se [Kodemodus](/nb-NO/handbok/konsepter/kodemodus/).
 
-**Verktøy bare for skript**: Et verktøy utenfor det direkte settet som en kjøring med `repl` bare kan kalle fra et skript, til serveren ikke kan kjøre kjøringens skript og verktøyet lastes ved første bruk i stedet ([Når skript ikke kan kjøres](/nb-NO/handbok/konsepter/kodemodus/#når-skript-ikke-kan-kjøres)). Inntil da når beskrivelsen aldri modellen, og et direkte kall besvares med hvordan det kalles fra et skript. Et verktøy et skript ikke kan kalle, er aldri bare for skript: det lastes ved første bruk.
+**Verktøy bare for skript**: Et verktøy utenfor det direkte settet, som en kjøring bare når fra et skript, slik at beskrivelsen aldri når modellen. Når serveren ikke kan kjøre kjøringens skript, lastes det ved første bruk i stedet. Se [Kodemodus](/nb-NO/handbok/konsepter/kodemodus/).
 
-**Nøstet kall**: Et verktøykall et skript gjør. Det passerer samme modusfilter, samme tillatelsesregler og godkjenning som et direkte kall.
+**Nøstet kall**: Et verktøykall et skript gjør. Det passerer samme modusfilter, sikkerhetsregler og godkjenning som et direkte kall. Se [Kodemodus](/nb-NO/handbok/konsepter/kodemodus/).
 
-**Kjører for kodemodus**: `cc_codemode`, programmet som følger med serveren og kjører ett skript i QuickJS-NG-motoren etter å ha låst seg selv (**låsingen**). Serveren starter ikke uten det, og kjører ingen skript med mindre den er et utgivelsesbygg og låsingen er fullstendig.
+**Kjører for kodemodus**: `cc_codemode`, programmet som følger med serveren og kjører ett skript etter å ha låst seg selv. Serveren starter ikke uten det. Se [Kodemodus](/nb-NO/handbok/konsepter/kodemodus/).
 
-**Kodekjøring**: Opptaket av ett skript: kildekoden, utdataene, grensene og hvert verktøykall det gjorde, lagret i arbeidsområdet og listet under **Observabilitet → Kodekjøringer**.
+**Kodekjøring**: Opptaket av ett skript: kildekoden, utdataene, grensene og hvert verktøykall det gjorde, listet under **Observabilitet → Kodekjøringer**. Se [Observabilitet](/nb-NO/handbok/slik-gjor-du/observability/).
 
-## Flåte og evals
+## Pull requests og gjennomgang
 
-**cc_worker**: En headless ren-Dart-binær for flåteutførelse. Kobler seg til en `cc_server`, erklærer vertsevnene sine, henter leide jobber, utfører dem og strømmer prosesshendelser tilbake. Har **ingen varig tilstand** — én autoritativ server, N dumme lemmer.
+**Innboks**: Arbeidsområdets startside: pull requests sortert etter hvor de står i gjennomgangen, pluss alt annet som venter på deg. Se [Sorter innboksen](/nb-NO/handbok/slik-gjor-du/prioriter-innboks/).
 
-**JobSpec**: Den typede spesifikasjonen for alt som kan utføres (agentkjøring, pipeline-steg, kodeindeks, golden-render, benchmark, eval-batch).
+**Gjennomgangsområde**: Det ene området bak en pull requests AI-gjennomgang, sjekket ut på pull requestens hode. Hver gjennomgangsagent fører inn sine funn der. Se [AI-gjennomgang](/nb-NO/handbok/konsepter/ai-gjennomgang/#ett-gjennomgangsområde-per-pr).
 
-**Eval-suite**: En arbeidsområdeavgrenset definisjon av en evaluering (prompt, målagent og modus, gradsgivere). Fem startsett legges inn når et arbeidsområde opprettes; Observabilitet → Kvalitet viser dem.
+**Funn**: Ett problem en AI-gjennomgangsagent registrerer (lagret som en gjennomgangsnode), med en type, en alvorlighetsgrad, en fil og linje, en konfidensgrad og eventuelt en rettelse. Konklusjonen beregnes fra funnene, ikke fra løpende tekst. Se [AI-gjennomgang](/nb-NO/handbok/konsepter/ai-gjennomgang/#gjennomgangsknoder-funn-som-data-ikke-prosa).
 
-## Drift og klienter
+**Alvorlighetsgrad**: Hvor mye et funn betyr: **Kritisk**, **Alvorlig**, **Mindre**, **Triviell** eller **Info**. Verktøy tar den som prioritet fra `P0` (Kritisk) til `P3` (Triviell og Info). Se [AI-gjennomgang](/nb-NO/handbok/konsepter/ai-gjennomgang/#dommen).
 
-**Tynnklientarkitektur**: Ingen klient åpner databasen; en headless `cc_server`-prosess eier dataene og betjener dem over WebSocket-RPC. Hver klient (skrivebord, nett, telefon) er en gjengiver over den ene RPC-tilkoblingen.
+**Consensus-ready**: Et funn som en annen gjennomgangsagent har bekreftet. En agent kan ikke bekrefte sitt eget funn. Se [AI-gjennomgang](/nb-NO/handbok/konsepter/ai-gjennomgang/#peer-konsensus).
 
-**cc_server**: Den headless serverbinæren (ren-Dart, ingen Flutter-motor). Eier Drift/SQLite-databasen, betjener repo-RPC over WebSocket og kjører bakgrunnstjenestene (pipelines, MCP, avstemmere).
+**Gjennomgangsnivå**: Hvor grundig en gjennomgang kjøres: `light` (én gjennomgangsagent), `balanced` (standard) eller `thorough` (alle gjennomgangsagenter, ingenting nedgraderes). Det sletter aldri et funn. Se [AI-gjennomgang](/nb-NO/handbok/konsepter/ai-gjennomgang/#nivåer-for-gjennomgang).
 
-**ServerConnectionMode**: Hvordan skrivebordet når serveren sin — `local` (start en `cc_server` på denne maskinen, standarden) eller `remote` (koble til en annen et annet sted). Nettklienten er alltid `remote`.
+**Gjennomgangsakse**: Én poenglinje i en gjennomgang: korrekthet, sikkerhet, testhull, ytelse, visuelt eller API-kontrakt. Et mislykket portstyrt område kan bare gjøre konklusjonen strengere. Se [AI-gjennomgang](/nb-NO/handbok/konsepter/ai-gjennomgang/#gjennomgangsakser-og-porter).
 
-**RemoteRpcClient**: Den transportuavhengige JSON-RPC-klienten som hver tynnklient bruker for å snakke med serveren sin — over WSS, loopback eller det formidlede reléet.
+**Konklusjon**: Gjennomgangens utfall: **Ship**, **Hold** eller **Block**. Et kritisk funn med 70 % konfidens eller mer blokkerer; ethvert annet kritisk eller alvorlig funn gir Hold. Se [AI-gjennomgang](/nb-NO/handbok/konsepter/ai-gjennomgang/#dommen).
 
-**Arbeidsområdeavgrensning per kall**: Serveren er tilstandsløs — det finnes **ingen** binding av arbeidsområde per økt, så flere klienter på én server deler aldri et «gjeldende arbeidsområde». Hvert arbeidsområdeavgrensede `repo/call` og `sub/subscribe` må ha `workspace_id` i argumentene sine; en manglende eller uregistrert id avvises før noen database åpnes. Tilgangen styres deretter av medlemskap og rolle i arbeidsområdet, ikke av økten.
+## Saker, møter og kalender
 
-**cc_remote**: Telefon-tynnklienten — en Flutter-nett-PWA som fjernstyrer flåten over det formidlede reléet med en verktøypolicy som avviser som standard.
+**Sak**: En arbeidsenhet, lokal eller synkronisert med Linear, GitHub Issues, Jira Cloud eller ClickUp, med hierarki, lenker og en tildelt som kan være en person, en agent eller et team. Se [Saker](/nb-NO/handbok/konsepter/saker/).
 
-**cc_signaling_server**: En tilstandsløs WebSocket-relémegler som er vert for invitasjonsgatede rom — et dumt relé som bare videresender ende-til-ende-forseglede rammer, ikke har appdata og aldri ser parkoblings-PSK-en.
+**Prosjekt**: En lokal gruppe saker med egen oversikt og fremdrift. Den synkroniseres ikke til en saksleverandør. Se [Prosjekter](/nb-NO/handbok/slik-gjor-du/prosjekter/).
 
-**Control Center Connect**: En valgfri tjeneste som kjører leverandørpålogginger (GitHub, Google Calendar, Linear) for servere eller arbeidsområder som valgte den i stedet for egne apper: den hostede tjenesten til Control Center, en som en organisasjon kjører (`cc-connect`, eller montert i `cc_server` på `/connect`), eller ingen. Den returnerer legitimasjonssegl og GitHub-tokener for ett repo og ser aldri innholdet i repoer. Se [Control Center Connect](/nb-NO/handbok/referanse/connect/).
+**Møte**: En innspilling transkribert på maskinen din, med talere skilt fra hverandre og et sammendrag av notater, handlingspunkter og beslutninger. Se [Møter](/nb-NO/handbok/konsepter/moter/).
 
-**Legitimasjonssegl**: En kryptert legitimasjon (`credential_seal`) som bare den Connect som laget den, kan åpne, bundet til leverandøren, Connect-adressen, installasjons-ID-en, arbeidsområdet, kontoen, appen og hemmelighetsgenerasjonen. Serveren lagrer seglet og installasjons-ID-en det ble laget for; tilgangstokener blir værende i minnet. Et segl der installasjons-ID-en ikke lenger stemmer, forkastes, og eieren logger inn på nytt.
+**Stemmeprofil**: En lagret stemme som gjenkjenner en taler på tvers av opptak i ett arbeidsområde. Se [Møter](/nb-NO/handbok/konsepter/moter/).
 
-**Installasjons-ID**: En servers identitet overfor én Connect-adresse (`install_id`), avledet fra installasjonsnøkkelen i hemmelighetsfilen. Connect tillater servere etter installasjons-ID. Å bytte nøkkelen gir en ny og logger alle ut av Connect-sporene.
+**Kalenderhendelse**: Et element synkronisert fra en tilkoblet Google Kalender. Et møte er et opptak; en hendelse er avtalen det kan tilhøre. Se [Kalender](/nb-NO/handbok/konsepter/kalender/).
 
-**Installasjonsbinding**: Connects oversikt (`install_binding`) over den ene serveren et Slack-team er bundet til. GitHub-installasjoner har ingen slik binding: alle servere et medlem logger inn på kan bruke dem.
+## Klienter og utrulling
 
-**Påloggingsspor**: Én leverandørs pålogging i nettleseren — `github`, `google`, `linear`, `linear_app` eller `slack`. Under egne apper kjører et spor på den egne appen (serverens eller arbeidsområdets) når appen er fullstendig konfigurert, ellers er det utilgjengelig; med Connect valgt kjører Connect det. Ingen av dem faller tilbake til den andre, og en delvis konfigurert egen app er en feil.
+**cc_server**: Den hodeløse serveren som eier dataene og kjører agenter, pipelines og alt annet. Skrivebords-, nett- og telefonappene viser bare det serveren leverer. Se [Arkitektur](/nb-NO/handbok/konsepter/arkitektur/).
+
+**Skrivebordsapp**: Appen for macOS, Windows og Linux. Den kjører sin egen server eller kobler seg til en server et annet sted. Se [Skrivebordsapp](/nb-NO/handbok/slik-gjor-du/skrivebordsapp/).
+
+**Telefonapp**: Telefonklienten, paret med serveren din med en QR-kode. Den når serveren direkte eller gjennom et ende-til-ende-forseglet relé, og kan gjøre mindre enn skrivebordsappen. Se [Bruk telefonen din](/nb-NO/handbok/slik-gjor-du/bruk-telefonen/).
+
+**Relé**: Mekleren som bærer trafikken til en paret enhet når den ikke kan nå serveren direkte. Den videresender bare forseglede rammer og kan ikke lese dem. Se [Fjernstyring](/nb-NO/handbok/konsepter/fjernstyring/).
+
+**Flåtearbeider**: `cc_worker`, en maskin som tar jobber fra en server og kjører dem. Den beholder ingen data selv. Se [Kjør en flåtearbeider](/nb-NO/handbok/slik-gjor-du/kjor-fleet-worker/).
+
+**Control Center Connect**: En valgfri tjeneste som kjører leverandørpålogginger (GitHub, Google, Linear, Slack) for servere som ikke registrerer egne apper: drevet av Control Center, selvdrevet eller avslått. Den ser aldri innholdet i arkiver. Se [Control Center Connect](/nb-NO/handbok/referanse/connect/).
+
+**Påloggingsspor**: En leverandørs pålogging i nettleseren: `github`, `google`, `linear`, `linear_app` eller `slack`. Den kjører på din egen app eller på Connect, avhengig av hva som er valgt, og faller aldri tilbake til den andre. Se [Control Center Connect](/nb-NO/handbok/referanse/connect/).
+
+**Installasjons-ID**: En servers identitet overfor én Connect, som godkjenner servere etter den. Å rotere serverens installasjonsnøkkel endrer den og logger alle ut av Connect. Se [Control Center Connect](/nb-NO/handbok/referanse/connect/).
+
+**Eval-suite**: Arbeidsområdets test av agentens atferd: en prompt, en målagent og modus, og bedømmere. Fem startsett følger med hvert arbeidsområde; **Observabilitet → Kvalitet** viser dem. Se [Evaluering og kvalitet](/nb-NO/handbok/konsepter/evals-og-kvalitet/).
 
 ## Se også
 

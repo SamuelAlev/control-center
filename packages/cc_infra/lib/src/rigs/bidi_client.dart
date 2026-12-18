@@ -61,6 +61,13 @@ class BidiClient extends ScriptedBrowserEngineClient
   String? _context;
   bool _closed = false;
 
+  /// The current tab's requests, once [network] has asked for them.
+  final BrowserNetworkRecorder _network = BrowserNetworkRecorder();
+
+  /// Whether the `network.*` events are subscribed. Not at start: a busy page
+  /// sends a notification per request, so they flow only after a caller asks.
+  bool _networkSubscribed = false;
+
   /// The client's model of the session history.
   ///
   /// BiDi reports neither the history length nor the current index, and the
@@ -233,7 +240,6 @@ class BidiClient extends ScriptedBrowserEngineClient
     return context;
   }
 
-
   Future<Map<String, dynamic>> _send(
     String method,
     Map<String, dynamic> params, {
@@ -332,6 +338,46 @@ class BidiClient extends ScriptedBrowserEngineClient
         if (text is String && text.isNotEmpty) {
           recordConsole('[${params['level'] ?? 'log'}] $text');
         }
+      case 'network.beforeRequestSent':
+        final request = params['request'];
+        if ((isMainContext || params['context'] == null) &&
+            request is Map &&
+            request['request'] is String) {
+          final destination = request['destination'];
+          final initiator = request['initiatorType'];
+          _network.request(
+            request['request'] as String,
+            method: '${request['method'] ?? ''}',
+            url: '${request['url'] ?? ''}',
+            type: destination is String && destination.isNotEmpty
+                ? destination
+                : initiator is String
+                ? initiator
+                : null,
+          );
+        }
+      case 'network.responseCompleted':
+        final request = params['request'];
+        final response = params['response'];
+        if (request is Map && request['request'] is String) {
+          _network.response(
+            request['request'] as String,
+            status: response is Map && response['status'] is int
+                ? response['status'] as int
+                : null,
+            type: response is Map && response['mimeType'] is String
+                ? response['mimeType'] as String
+                : null,
+          );
+        }
+      case 'network.fetchError':
+        final request = params['request'];
+        if (request is Map && request['request'] is String) {
+          _network.failed(
+            request['request'] as String,
+            '${params['errorText'] ?? ''}',
+          );
+        }
       case 'script.message':
         if (params['channel'] == kBrowserPermissionChannel) {
           final probe = BrowserPermissionProbe.parse(
@@ -400,7 +446,6 @@ class BidiClient extends ScriptedBrowserEngineClient
     closePermissionHost();
   }
 
-
   @override
   Future<Object?> evaluateJson(String expression) async {
     try {
@@ -432,10 +477,162 @@ class BidiClient extends ScriptedBrowserEngineClient
   }
 
   @override
+  Future<BrowserScriptOutcome> evaluateOutcome(String expression) async {
+    try {
+      final result = await _send('script.evaluate', {
+        'expression': expression,
+        'target': {'context': _ctx},
+        'awaitPromise': true,
+      });
+      if (result['type'] == 'exception') {
+        final detail = result['exceptionDetails'];
+        return BrowserScriptOutcome.error(
+          '${detail is Map ? detail['text'] : detail}',
+        );
+      }
+      final value = result['result'];
+      return BrowserScriptOutcome.value(value is Map ? value['value'] : null);
+    } on BidiException catch (e) {
+      return BrowserScriptOutcome.error(e.message);
+    }
+  }
+
+  @override
+  Future<List<BrowserTab>> tabs() async {
+    final tree = await _send('browsingContext.getTree', {'maxDepth': 0});
+    final contexts = tree['contexts'];
+    final out = <BrowserTab>[];
+    if (contexts is! List) {
+      return out;
+    }
+    for (final c in contexts) {
+      if (c is! Map || c['context'] is! String) {
+        continue;
+      }
+      final id = c['context'] as String;
+      out.add(
+        BrowserTab(
+          id: id,
+          url: c['url'] is String ? visibleBrowserUrl(c['url'] as String) : '',
+          title: await _titleOf(id),
+          current: id == _context,
+        ),
+      );
+    }
+    return out;
+  }
+
+  /// The title of [context]'s document; empty when it does not answer.
+  Future<String> _titleOf(String context) async {
+    try {
+      final result = await _send('script.evaluate', {
+        'expression': 'document.title',
+        'target': {'context': context},
+        'awaitPromise': false,
+      }, timeout: const Duration(seconds: 3));
+      final value = result['result'];
+      final title = value is Map ? value['value'] : null;
+      return title is String ? title : '';
+    } on Object {
+      return '';
+    }
+  }
+
+  @override
+  Future<bool> switchTab(String id) async {
+    final known = await tabs();
+    final target = known.where((t) => t.id == id).firstOrNull;
+    if (target == null) {
+      return false;
+    }
+    if (id == _context) {
+      return true;
+    }
+    _context = id;
+    // The history model was the old tab's.
+    _historyIndex = 0;
+    _historyLength = 1;
+    _network.clear();
+    try {
+      await _send('browsingContext.activate', {'context': id});
+    } on BidiException catch (e) {
+      // Activation only raises the tab; driving it works without.
+      CcInfraLog.debug('rig/bidi: activate failed: $e');
+    }
+    _emitVisibleUrl(target.url);
+    return true;
+  }
+
+  @override
+  Future<BrowserNetworkLog> network(int limit) async {
+    if (!_networkSubscribed) {
+      await _send('session.subscribe', {
+        'events': const [
+          'network.beforeRequestSent',
+          'network.responseCompleted',
+          'network.fetchError',
+        ],
+      });
+      _networkSubscribed = true;
+      return const BrowserNetworkLog(
+        entries: [],
+        caveat:
+            'Firefox reports requests only once asked, so recording starts '
+            'with this call. Do what you want to watch (reload, click), then '
+            'call network again.',
+      );
+    }
+    return BrowserNetworkLog(entries: _network.latest(limit));
+  }
+
+  @override
+  Future<BrowserSiteDataCleared> clearSiteData() async {
+    final (origin, storage) = await clearPageStorage();
+    final host = Uri.tryParse(origin)?.host ?? '';
+    if (host.isEmpty) {
+      throw const BidiException(kBrowserNoSiteToClear);
+    }
+    final partition = {'type': 'context', 'context': _ctx};
+    try {
+      final got = await _send('storage.getCookies', {'partition': partition});
+      final cookies = got['cookies'];
+      var deleted = 0;
+      if (cookies is List) {
+        for (final c in cookies) {
+          if (c is! Map ||
+              !browserCookieDomainMatches('${c['domain'] ?? ''}', host)) {
+            continue;
+          }
+          await _send('storage.deleteCookies', {
+            'filter': {
+              'name': c['name'],
+              'domain': c['domain'],
+              if (c['path'] is String) 'path': c['path'],
+            },
+            'partition': partition,
+          });
+          deleted++;
+        }
+      }
+      return BrowserSiteDataCleared(
+        origin: origin,
+        cookies: deleted,
+        storage: storage,
+      );
+    } on BidiException catch (e) {
+      return BrowserSiteDataCleared(
+        origin: origin,
+        cookies: null,
+        storage: storage,
+        caveat: 'Cookies were not cleared: ${e.message}',
+      );
+    }
+  }
+
+  @override
   Future<void> performActions(List<Map<String, dynamic>> sources) async {
     await _send('input.performActions', {'context': _ctx, 'actions': sources});
   }
-
 
   @override
   Future<bool> navigate(
@@ -540,7 +737,6 @@ class BidiClient extends ScriptedBrowserEngineClient
   /// Whether the page is mid-load, from the navigation events.
   bool get loading => _loading;
 
-
   @override
   Future<String> captureScreenshot({
     bool fullPage = false,
@@ -601,7 +797,6 @@ class BidiClient extends ScriptedBrowserEngineClient
       if (ratio != 1) 'devicePixelRatio': ratio,
     });
   }
-
 
   @override
   Future<bool> setFileInputFiles({

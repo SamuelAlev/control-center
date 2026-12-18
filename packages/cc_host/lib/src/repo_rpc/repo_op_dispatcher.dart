@@ -1203,7 +1203,7 @@ class RepoOpDispatcher {
       'event_id',
       'pr_id',
       'plan_id',
-      'template_id',
+      'pipeline_id',
       'trigger_id',
       'goal_id',
       'project_id',

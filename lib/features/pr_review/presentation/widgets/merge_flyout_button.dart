@@ -364,15 +364,15 @@ class _MergeFlyoutButtonState extends ConsumerState<MergeFlyoutButton> {
       )),
     );
     final readiness = _readiness;
-    // Only a mergeable PR is the primary action. Everything else is a neutral
-    // trigger whose LABEL carries the state: "Bypass and merge" when the
-    // forge's rules are not met (the flyout's confirm turns red and says
-    // "force merge"), "Resolve conflicts" when GitHub refuses the merge
-    // outright and the flyout opens the agent fix. Two solid red blocks at
-    // the top of the rail would outshout the page they summarize.
-    final variant = !conflicts && readiness == PrMergeReadiness.ready
-        ? CcButtonVariant.primary
-        : CcButtonVariant.secondary;
+    // A mergeable PR is the primary action. "Bypass and merge" (the forge's
+    // rules are not met) is the danger one, like the flyout's red "force
+    // merge" confirm. The rest is a neutral trigger whose label carries the
+    // state, such as "Resolve conflicts", which opens the agent fix.
+    final variant = conflicts || readiness == PrMergeReadiness.pending
+        ? CcButtonVariant.secondary
+        : readiness == PrMergeReadiness.blocked
+        ? CcButtonVariant.destructive
+        : CcButtonVariant.primary;
     final label = prMergeActionLabel(
       l10n,
       conflicts: conflicts,

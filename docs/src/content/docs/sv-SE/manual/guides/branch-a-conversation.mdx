@@ -2,16 +2,10 @@
 title: Förgrena ett samtal
 description: Prova ett annat angreppssätt från en tidigare punkt utan att förlora det du redan har, och gör sedan en fork eller exporterar det du vill behålla.
 slug: sv-SE/handbok/how-to-guider/forgrena-samtal
-sourceHash: 2c64e4e499d6095eca7ee38ee3fbe490210ee4ec
+sourceHash: 376708fd513e2fc214383b1e05caece508b55e59
 ---
 
-Den här guiden visar hur du går tillbaka till en tidigare punkt i ett samtal och tar det någon annanstans — utan att förlora sökvägen du lämnade.
-
-## Det enda du behöver veta
-
 **Förgrening skriver ingenting.** Ett samtal är ett träd av meddelanden med en pekare vid spetsen, och att gå tillbaka flyttar pekaren. Ingenting raderas, ingenting döljs, och att byta tillbaka är ännu en pekarflytt.
-
-Det är därför det är säkert att redigera en prompt och köra om här: svaret du jämförde med finns fortfarande kvar.
 
 ## Se grenarna
 
@@ -19,9 +13,7 @@ Det är därför det är säkert att redigera en prompt och köra om här: svare
 /tree
 ```
 
-Navigatorn listar varje meddelande, med indrag vid varje förgrening, och markerar den aktuella sökvägen som **På den här grenen**. Ett samtal som aldrig förgrenades visas som den platta lista det alltid har varit — navigatorn kostar ingenting att titta på förrän det finns något att navigera.
-
-Varje rad erbjuder två åtgärder.
+Navigatorn listar varje meddelande, indraget vid varje förgrening, med den aktuella sökvägen markerad med **På den här grenen**.
 
 | Åtgärd                          | Effekt                                                    |
 | ------------------------------- | --------------------------------------------------------- |
@@ -35,48 +27,38 @@ Varje rad erbjuder två åtgärder.
 3. **Fortsätt härifrån.**
 4. Skriv den nya prompten.
 
-Den gamla fortsättningen finns fortfarande kvar i trädet; `/tree` visar nu två sökvägar från den punkten, och du kan växla fritt mellan dem.
-
-:::note[Sökvägen du lämnade finns kvar]
-Förgrening döljer eller raderar ingenting. `/tree` listar varje sökväg, markerar den aktuella som **På den här grenen** och är så du byter.
-:::
-
 ## Fork: ta det någon annanstans
 
-En fork kopierar sökvägen till ett **nytt samtal** i samma yta. Använd den när de två riktningarna kommer att fortsätta gå isär och du vill ha dem sida vid sida i stället för att växla.
-
-Kopian har nya meddelande-id:n. Två samtal som delar rader skulle visa varandras senare meddelanden, vilket är precis vad en fork ska förhindra.
+Att förgrena kopierar sökvägen till ett **nytt samtal** i samma yta.
 
 ## Återställning kontra gren
 
-De är olika verktyg och skillnaden spelar roll.
-
 |                     | Återställning                                       | Gren                            |
-| ------------------- | --------------------------------------------------- | ------------------------------- |
+| ------------------- | -------------------------------------------------- | ------------------------------- |
 | De senare meddelandena | Dolda i transkriptet                             | Fortfarande synliga i `/tree`    |
 | **worktree**        | Rullas tillbaka till den turens ögonblicksbild       | Orörd                            |
 | Ångra               | **Ångra återställning** återställer batchen          | Flytta tillbaka pekaren          |
 
-Återställning är vad du vill ha när agenten ändrade *filer* som du vill ha tillbaka. Gren är vad du vill ha när samtalet gick fel väg men filerna är i ordning.
-
-En återställning flyttar också grenspetsen, så att ditt nästa meddelande fortsätter från rätt ställe i stället för från en svans som ingen kan se längre.
+Återställning är vad du vill ha när agenten ändrade *filer* som du vill ha tillbaka. Gren är vad du vill ha när samtalet gick fel väg men filerna är i ordning. Återställ från ett meddelande med **Återställ hit**; om du redigerar ett av dina skickade meddelanden erbjuds samma väg (**Återställ dit**); se [Chatta med en agent](/sv-SE/handbok/how-to-guider/chatta-med-agent/#redigera-ett-skickat-meddelande).
 
 ## Ta ut det ur appen
 
 ### `/export`
 
-Skriver en **fristående HTML-fil**: hela samtalet med ihopfällbara verktygskort som visar vad varje anrop fick och vad det returnerade. Ingen stilmall, inget skript, ingen extern bildhost — den fungerar från ett USB-minne och den fungerar fortfarande om fem år.
+Skriver en **fristående HTML-fil**: hela samtalet med ihopfällbara verktygskort som visar vad varje anrop fick och vad det returnerade.
 
 - **Skrivbord:** `Documents/ControlCenter/exports/`, tidsstämplad så att en andra export inte skriver över den första.
 - **Webb:** en nedladdning i webbläsaren.
 
 ### `/dump`
 
-Kopierar transkriptet till urklipp som markdown, med verktygsanrop i ihopfällbara block. Det här är den du klistrar in i ett issue.
+Kopierar transkriptet till urklipp som markdown, med verktygsanrop i ihopfällbara block.
 
-Resonemanget utelämnas medvetet: det är modellens kladdutrymme, och en felrapport läses av en människa.
+## Relaterade guider
 
-## Relaterat
+- [Chatta med en agent](/sv-SE/handbok/how-to-guider/chatta-med-agent/)
+- [Slash-kommandon](/sv-SE/handbok/referens/slash-kommandon/): `/tree`, `/export`, `/dump`
 
-- [Samtalshistorik](/sv-SE/handbok/koncept/samtalshistorik/) — varför trädet är en pekarflytt och vad återupptagning faktiskt återställer
-- [Slash-kommandon](/sv-SE/handbok/referens/slash-kommandon/) — `/tree`, `/export`, `/dump`
+## Relaterade koncept
+
+- [Samtalshistorik](/sv-SE/handbok/koncept/samtalshistorik/): varför trädet är en pekarflytt och vad återupptagning faktiskt återställer

@@ -2,30 +2,22 @@
 title: Orchestrierung
 description: Wie eine große Bitte zu einem Plan für das ganze Team wird, den du einmal freigibst, und danach zu einer erzeugten Pipeline, die ihn ausführt.
 slug: de-DE/handbuch/konzepte/orchestrierung
-sourceHash: db1bbceaba025b64539588004eebb65d944d5933
+sourceHash: fb0b635e241ad091875891e91ce564c6dbb271b2
 ---
 
-Ein einzelner Agent kann eine Sache gut. Manche Aufträge sind größer: „recherchiere
-den Markt für X und schreib ein Positionierungspapier“, „liefere dieses Feature
-von Anfang bis Ende aus“, „prüfe dieses Modul und behebe, was du findest“. Eine
-**Orchestrierung** ist der Weg von Control Center für genau das. Ein Orchestrator,
-meist dein CEO-Agent, schlägt einen Plan für das ganze Team vor, du gibst ihn
-**einmal** frei, und eine deterministische Materialisierung macht daraus eine
-Pipeline, die die Arbeit erledigt.
+Ein einzelner Agent kann eine Sache gut. Manche Aufträge sind größer als das: „recherchiere den Markt für X und schreib ein Positionierungspapier“, „liefere dieses Feature von Anfang bis Ende aus“, „prüfe dieses Modul und behebe, was du findest“. Eine **Orchestrierung** ist der Weg, wie Control Center damit umgeht: Ein Orchestrator, meist dein CEO-Agent, schlägt einen Plan für das ganze Team vor, du gibst ihn **einmal** frei, und der Server macht daraus eine Pipeline, die die Arbeit erledigt.
 
 Sie steht zwischen den zwei Wegen, auf denen du Arbeit schon erledigen kannst:
 
 | Wenn du willst …                                      | Nimm                                                                                  |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| ------------------------------------------------- | --------------------------------------------------------- |
 | Eine Aufgabe an einen Agenten geben                   | Eine [Nachricht in einem Bereich](/de-DE/handbuch/konzepte/ausfuehrungs-lebenszyklus/) |
-| Einen Ablauf, den du schon kennst, von Hand festhalten | Eine [Pipeline-Vorlage](/de-DE/handbuch/konzepte/pipelines/)                          |
+| Einen Ablauf, den du schon kennst, von Hand festhalten | Eine [Pipeline](/de-DE/handbuch/konzepte/pipelines/) |
 | Das Ziel nennen und das Team den Plan finden lassen   | **Eine Orchestrierung**                                                               |
 
 ## Aufbau eines Vorschlags
 
-Gibst du dem Orchestrator ein Ziel, liefert er einen strukturierten
-**`OrchestrationProposal`**: einen typisierten Plan, den die App prüfen und
-ausführen kann, statt freier Prosa. Ein Vorschlag enthält:
+Wenn du dem Orchestrator ein Ziel gibst, liefert er einen strukturierten Plan, den die App prüfen kann, bevor etwas läuft, statt freier Prosa. Ein Vorschlag enthält:
 
 - **Ziel**: deine Bitte auf hoher Ebene, neu formuliert.
 - **Rollen**: wer die Arbeit macht. Jede Rolle ist entweder ein **bestehender Agent**, den du wählst, oder eine **Neueinstellung**, die die Orchestrierung bei der Freigabe anlegt.
@@ -35,122 +27,23 @@ ausführen kann, statt freier Prosa. Ein Vorschlag enthält:
 - **Synthese**: der letzte Schritt, der das Lieferergebnis erzeugt.
 - **Budget**: ein erklärter Kostendeckel.
 
-:::caution[Das Budget hält den Lauf an, es bricht ihn nicht ab]
-Der Kostendeckel des Vorschlags wird mit der geschätzten Summe des Plans verglichen und markiert einen Plan über dem Budget in der Freigabeleiste, _bevor_ du freigibst. Sobald der Lauf gestartet ist, prüft der Server vor jedem neuen Schritt, was ausgegeben wurde: Beim Deckel wird der Pipeline-Lauf angehalten (`suspended`, Grund `orchestration_budget`), und nichts Neues startet, während bereits laufende Schritte fertig werden. Wer den Lauf angestoßen hat, wird benachrichtigt und setzt ihn mit **Grenze erhöhen** auf der Seite des Pipeline-Laufs fort (ein Admin des Arbeitsbereichs, wenn niemand ihn angestoßen hat). Eine Erhöhung muss über der alten Grenze und dem bereits Ausgegebenen liegen, höchstens 1.000 Dollar betragen, und eine Grenze wird nie entfernt. Ziele, die der Lauf verfolgt, werden darauf angerechnet, einschließlich ihrer Reviews. Budgetregeln je Agent und je Arbeitsbereich sind ein eigener Mechanismus.
-:::
-
-## Wo du ihn prüfst
-
-Zwei Oberflächen zeigen dieselbe Orchestrierung.
-
-Die **Vorschlagskarte** steht in dem Gespräch, das den Plan erzeugt hat. Es ist
-eine Nachricht, die sich über den ganzen Lebenszyklus neu zeichnet —
-vorgeschlagen, in Ausführung, abgeschlossen — mit den Aktionen zum Freigeben
-und Abbrechen darauf.
-
-**Plan Studio** ist der Editor: eine DAG-Leinwand, ein Knoteninspektor, eine
-Schublade für Revision und Diff und die Freigabeleiste mit der Schätzung. Er
-öffnet sich direkt von dieser Karte als Editor-Tab. In der Seitenleiste gibt es
-absichtlich keinen Eintrag „Pläne“; `/plans` und `/plans/:kind/:id` gibt es als
-Direktlinks zum Teilen.
-
-Die Freigabe ist **Menschen vorbehalten**. Ein MCP-Tool dafür gibt es nicht.
-Ein Agent kann vorschlagen (`propose_orchestration`), einen Plan einreichen
-(`submit_plan`) oder ein Playbook instanziieren (`run_playbook`); freigeben
-kann nur ein Mensch. Von Agenten angestoßene Revisionen sind zusätzlich auf
-eine Abklingzeit von zwei Minuten begrenzt, damit eine Neuplanungsschleife sich
-bündelt, statt den Verlauf zu fluten.
-
-Was du vor der Freigabe ändern kannst, ist das, was der Knoteninspektor hergibt:
-ein untergeordnetes Ticket umbenennen oder neu schreiben, wechseln, welche
-**Rolle** es besitzt, seine Abhängigkeiten neu setzen, sein Ausgabeschema
-bearbeiten oder den Knoten ganz löschen. Strukturknoten (Recherche, Diskussion,
-Synthese) und Knoten, die schon ausgeführt wurden, sind schreibgeschützt. Eine
-Rolle lässt sich vom Editor aus nicht an einen bestimmten, namentlich genannten
-Agenten binden, und das Budget lässt sich dort nicht ändern.
-
-Zwei Editoren an einem Plan löst optimistische Nebenläufigkeit. Jede
-Bearbeitung trägt die `base_revision`, gegen die sie entstanden ist. Basiert
-sie auf einer veralteten Revision, wird sie mit „the plan moved on“ abgelehnt.
-Die Änderung eines anderen wird dabei nicht still überschrieben. Zurückspulen
-löscht nichts: Es hängt den älteren Vorschlag als neue Revision an, und die
-Revisionszeitleiste wächst nur.
-
-## Ehrliche Schätzungen oder keine
-
-Die Schätzung in der Freigabeleiste entsteht aus der echten Historie
-abgeschlossener Läufe jeder Rolle, als Interquartilband (p25–p75). Die
-Kostensummen **addieren** die schätzbaren Knoten; die Dauer ist der **kritische
-Pfad** durch den DAG, denn parallele Zweige überlappen sich.
-
-Ein Knoten, dessen Rolle **keine Historie abgeschlossener Läufe** hat, meldet
-`sampleSize: 0` und Null-Bereiche. Das erscheint genau so, als unbekannt, und
-nie als erfundener Punktwert. Eine Schätzung, der du nicht trauen kannst, ist
-schlechter als gar keine. Haben manche Knoten Historie und andere nicht, ist
-die Summe als „teilweise“ markiert. Der Wirkungsradius erscheint nur, wenn ein
-Knoten Herkunftsverweise `symbol` oder `file` erklärt hat; ohne sie bleibt er
-„unbekannt“. Aus dem Fließtext wird nichts abgeleitet.
-
-## Eine Freigabe, danach deterministische Ausführung
-
-Der Kern ist: **Der Agent plant; eine deterministische Funktion führt aus.**
-Wenn du freigibst, wandelt der `OrchestrationMaterializer`, eine reine Funktion
-ohne LLM und ohne I/O, den Vorschlag in eine echte
-[Pipeline](/de-DE/handbuch/konzepte/pipelines/) um. Bei demselben Vorschlag und
-denselben aufgelösten Rollen entsteht immer derselbe DAG. Darauf kommt es an,
-weil die erzeugte Pipeline alles mitbekommt, was die Engine schon kann:
-Anhalten und Fortsetzen über Neustarts, die Wiederherstellung nach einem
-Absturz, Kosten- und Token-Summen je Lauf und die Laufdetailansicht.
-
-Die Freigabe legt auch das Gerüst an, das die Arbeit braucht:
-
-- **stellt** jede als neu markierte Rolle **ein** (und speichert die IDs der eingestellten Agenten, damit ein Absturz mitten in der Freigabe ohne doppelte Einstellungen weiterlaufen kann)
-- ein **Team**, das die Rollen bündelt
-- ein **Projekt**, unter dem das übergeordnete Ticket liegt
-- die **Pipeline-Vorlage samt Lauf**, die alles antreibt
-
-## Der Lebenszyklus
-
-```
-proposed → approved → executing → synthesizing → completed
-                  ↘                 ↘              failed
-                   ↘                 ↘            cancelled
-```
-
-| Status         | Bedeutung                                                                                     |
-| -------------- | --------------------------------------------------------------------------------------------- |
-| `proposed`     | Der Plan ist fertig und wartet auf deine eine Freigabe im Voraus                              |
-| `approved`     | Du hast freigegeben; die Materialisierung läuft (Einstellungen, Team, Projekt, Pipeline)     |
-| `executing`    | Die erzeugte Pipeline läuft: untergeordnete Tickets, Diskussion, Arbeit                      |
-| `synthesizing` | Die untergeordneten Tickets sind fertig; der Syntheseschritt erzeugt das Lieferergebnis      |
-| `completed`    | Fertig: Das übergeordnete Ticket ist abgeschlossen, und das Lieferergebnis steht im gemeinsamen Bereich |
-| `failed`       | Die Materialisierung ist gescheitert, oder der Lauf der erzeugten Pipeline ist gescheitert   |
-| `cancelled`    | Du hast abgebrochen                                                                           |
-
-Eine monotone **Revisionsnummer** begleitet den Vorschlag, solange der
-Orchestrator ihn im Status `proposed` überarbeitet. Die App merkt sich, welche
-Revision du freigegeben hast. `propose_orchestration` lehnt eine Revision ab,
-sobald der Status nicht mehr `proposed` ist.
-
 Eine Orchestrierung hängt immer an einem **übergeordneten Ticket** und teilt
 sich einen Diskussions-**Bereich**. Der ganze Aufwand bleibt an einem
 Arbeitselement hängen, und das Team spricht in einem Bereich.
 
-## Was am Ende geschieht
+## Agenten planen, eine Person gibt frei
 
-Ein Listener, der am Leben gehalten wird, beobachtet die erzeugte Pipeline und
-schreibt ihren Endzustand auf die Orchestrierung und das übergeordnete Ticket
-zurück. Abschluss und Fehlschlag tauchen so dort auf, wo du schon hinsiehst.
-Die Orchestrierung braucht keine eigene Ausführungs-Engine.
+Der Vorschlag erscheint als Karte in der Unterhaltung, die ihn erzeugt hat, und öffnet sich zum Bearbeiten im [Plan Studio](/de-DE/handbuch/anleitungen/plan-studio/). Ein Agent kann einen Plan vorschlagen und überarbeiten, aber nur eine Person gibt ihn frei: Dafür gibt es kein Werkzeug für Agenten. Sobald der Plan freigegeben ist, ändert er sich nicht mehr.
 
-Eine Orchestrierung kannst du jederzeit abbrechen. Der Abbruch räumt die noch
-laufende Arbeit ab.
+## Eine Freigabe, danach deterministische Ausführung
 
-::::note
-Die Orchestrierung baut auf [Pipelines](/de-DE/handbuch/konzepte/pipelines/) und
-[Tickets](/de-DE/handbuch/konzepte/tickets/) auf. Sie ist die Planungs- und
-Freigabeschicht darüber, keine eigene Laufzeit.
-::::
+Der Agent plant; eine deterministische Funktion führt aus. Die Freigabe macht aus dem Vorschlag eine echte [Pipeline](/de-DE/handbuch/konzepte/pipelines/), ohne dass ein Modell an der Umwandlung beteiligt ist. Derselbe Vorschlag ergibt immer dieselbe Pipeline, und diese Pipeline bekommt, was jeder Pipeline-Lauf bekommt: Sie übersteht Neustarts, rechnet die Kosten je Schritt zusammen und erscheint auf der Lauf-Seite.
+
+Die Freigabe legt außerdem neue Rollen an, gruppiert die Rollen zu einem **Team**, ordnet das übergeordnete Ticket einem **Projekt** zu und startet den Pipeline-Lauf. Der Lauf handelt im Namen der Person, die ihn freigegeben hat.
+
+## Das Budget hält den Lauf an
+
+Bevor du freigibst, vergleicht die Freigabeleiste die Schätzung des Plans mit seinem Budget und markiert einen Plan, der es überschreiten könnte. Während er läuft, prüft der Server die Ausgaben vor jedem neuen Schritt. Bei Erreichen des Budgets wird der Lauf angehalten: Es startet nichts Neues, und bereits laufende Schritte werden zu Ende geführt. Die Person, die den Lauf angefordert hat, wird benachrichtigt und setzt ihn mit **Grenze erhöhen** auf der Seite des Pipeline-Laufs fort. Auch Ziele, die der Lauf verfolgt, zählen auf dasselbe Budget.
 
 ## Siehe auch
 

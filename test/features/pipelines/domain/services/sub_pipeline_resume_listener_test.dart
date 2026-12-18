@@ -85,7 +85,7 @@ class _ArbitraryDomainEvent implements DomainEvent {
 /// Creates a minimal [PipelineRun] with the given fields.
 PipelineRun _makeRun({
   required String id,
-  String templateId = 'tpl-test',
+  String pipelineId = 'tpl-test',
   String workspaceId = 'ws-test',
   PipelineRunStatus status = PipelineRunStatus.running,
   String? parentPipelineRunId,
@@ -93,7 +93,7 @@ PipelineRun _makeRun({
 }) {
   return PipelineRun(
     id: id,
-    templateId: templateId,
+    pipelineId: pipelineId,
     workspaceId: workspaceId,
     status: status,
     parentPipelineRunId: parentPipelineRunId,
@@ -180,7 +180,7 @@ void main() {
           PipelineRunCompleted(
             workspaceId: 'ws-1',
             pipelineRunId: 'child-1',
-            templateId: 'tpl-test',
+            pipelineId: 'tpl-test',
             occurredAt: _now,
           ),
         );
@@ -206,7 +206,7 @@ void main() {
           PipelineRunCompleted(
             workspaceId: 'ws-1',
             pipelineRunId: 'child-1',
-            templateId: 'tpl-test',
+            pipelineId: 'tpl-test',
             occurredAt: _now,
           ),
         );
@@ -227,7 +227,7 @@ void main() {
           PipelineRunCompleted(
             workspaceId: 'ws-1',
             pipelineRunId: 'child-1',
-            templateId: 'tpl-test',
+            pipelineId: 'tpl-test',
             occurredAt: _now,
           ),
         );
@@ -257,7 +257,7 @@ void main() {
           PipelineRunCompleted(
             workspaceId: 'ws-1',
             pipelineRunId: 'child-1',
-            templateId: 'tpl-test',
+            pipelineId: 'tpl-test',
             occurredAt: _now,
           ),
         );
@@ -286,7 +286,7 @@ void main() {
           PipelineRunFailed(
             workspaceId: 'ws-1',
             pipelineRunId: 'child-1',
-            templateId: 'tpl-test',
+            pipelineId: 'tpl-test',
             errorMessage: 'boom',
             occurredAt: _now,
           ),
@@ -314,7 +314,7 @@ void main() {
         PipelineRunCancelled(
           workspaceId: 'ws-1',
           pipelineRunId: 'child-1',
-          templateId: 'tpl-test',
+          pipelineId: 'tpl-test',
           occurredAt: _now,
         ),
       );
@@ -340,7 +340,7 @@ void main() {
       () async {
         final child = _makeRun(
           id: 'child-xyz',
-          templateId: 'tpl-abc',
+          pipelineId: 'tpl-abc',
           workspaceId: 'ws-qrs',
           parentPipelineRunId: 'parent-xyz',
           parentStepId: 'step-call-me',
@@ -351,7 +351,7 @@ void main() {
           PipelineRunCompleted(
             workspaceId: 'ws-1',
             pipelineRunId: 'child-xyz',
-            templateId: 'tpl-abc',
+            pipelineId: 'tpl-abc',
             occurredAt: _now,
           ),
         );
@@ -362,7 +362,7 @@ void main() {
         expect(call.parentRunId, 'parent-xyz');
         expect(call.parentStepId, 'step-call-me');
         expect(call.childRun.id, 'child-xyz');
-        expect(call.childRun.templateId, 'tpl-abc');
+        expect(call.childRun.pipelineId, 'tpl-abc');
         expect(call.childRun.workspaceId, 'ws-qrs');
         // The exact same object reference is forwarded.
         expect(identical(call.childRun, child), isTrue);
@@ -390,7 +390,7 @@ void main() {
           PipelineRunCompleted(
             workspaceId: 'ws-1',
             pipelineRunId: 'child-1',
-            templateId: 'tpl-test',
+            pipelineId: 'tpl-test',
             occurredAt: _now,
           ),
         );
@@ -404,7 +404,7 @@ void main() {
           PipelineRunFailed(
             workspaceId: 'ws-1',
             pipelineRunId: 'child-1',
-            templateId: 'tpl-test',
+            pipelineId: 'tpl-test',
             errorMessage: 'boom',
             occurredAt: _now,
           ),
@@ -437,7 +437,7 @@ void main() {
           PipelineRunCompleted(
             workspaceId: 'ws-1',
             pipelineRunId: 'child-1',
-            templateId: 'tpl-test',
+            pipelineId: 'tpl-test',
             occurredAt: _now,
           ),
         );
@@ -471,7 +471,7 @@ void main() {
           PipelineRunCompleted(
             workspaceId: 'ws-1',
             pipelineRunId: 'child-1',
-            templateId: 'tpl-test',
+            pipelineId: 'tpl-test',
             occurredAt: _now,
           ),
         );
@@ -485,7 +485,7 @@ void main() {
           PipelineRunCompleted(
             workspaceId: 'ws-1',
             pipelineRunId: 'child-1',
-            templateId: 'tpl-test',
+            pipelineId: 'tpl-test',
             occurredAt: _now,
           ),
         );

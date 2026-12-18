@@ -635,44 +635,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guardrailProbeSource => '来源：';
 
   @override
-  String get guardrailAdapterMatrix => '规则的执行位置';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      '如实参考：各类效果在各智能体运行器上实际被拦截的位置。这里记录的是现状而非保证——运行器在带外执行的效果无法被拦截。';
-
-  @override
-  String get guardrailEffectColumn => '效果';
-
-  @override
   String get guardrailAdapterHarness => '内置运行器';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => '沙盒底线';
-
-  @override
-  String get guardrailEnforcementPolicyGate => '策略门禁';
-
-  @override
-  String get guardrailEnforcementSandbox => '仅沙盒';
-
-  @override
-  String get guardrailEnforcementNone => '无法强制执行';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp => '权限决定会在效果执行前检查，并可将其阻止。';
-
-  @override
-  String get guardrailEnforcementSandboxHelp => '仅由沙盒约束；不会查询权限规则。';
-
-  @override
-  String get guardrailEnforcementNoneHelp => '该决定仅供参考——无法在此拦截。';
 
   @override
   String get obsStatCost => '成本';
@@ -1738,8 +1704,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deletePipelineRun => '删除流水线运行';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return '删除“$template”的此次运行？此操作无法撤销。';
+  String deletePipelineRunConfirm(String pipeline) {
+    return '删除“$pipeline”的此次运行？此操作无法撤销。';
   }
 
   @override
@@ -1783,9 +1749,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return '已索引 $count 个符号';
   }
-
-  @override
-  String get nodeConfigAdvanced => '高级';
 
   @override
   String get nodeConfigReducer => '合并器';
@@ -1956,9 +1919,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => '流水线';
-
-  @override
-  String get activityTargetTemplate => '模板';
 
   @override
   String get activityTargetProvider => '提供商';
@@ -4142,6 +4102,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return '你在 Pull request $pullRequest 的 $location 中的讨论串已解决。';
+  }
+
+  @override
   String get notificationGroupAgents => '智能体';
 
   @override
@@ -4274,9 +4242,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => '打开方式';
-
-  @override
-  String get prMenuEditors => '编辑器';
 
   @override
   String get prMenuCopyPrompt => '作为提示词';
@@ -5382,19 +5347,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notificationSoundChime => 'Chime';
 
   @override
-  String get notificationSoundPop => 'Pop';
+  String get notificationSoundSoftPing => '柔和 Ping';
 
   @override
   String get notificationSoundDing => 'Ding';
 
   @override
-  String get notificationSoundWhoosh => 'Whoosh';
+  String get notificationSoundBell => '铃声';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros（柔和）';
+  String get notificationSoundDeskBell => '前台铃';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros（强烈）';
+  String get notificationSoundMessageLanded => '收到消息';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5661,16 +5629,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pipelineRunEmptyHint => '启用一条流水线，并在其编辑器中打开手动运行，即可在此启动。';
 
   @override
-  String get pipelineRunManageTemplates => '管理流水线';
-
-  @override
-  String get pipelineRunSettingsTitle => '手动运行';
-
-  @override
-  String get pipelineRunSettingsAllow => '允许手动运行';
-
-  @override
-  String get pipelineRunSettingsAllowHelp => '在运行页显示此流水线，以便手动启动。';
+  String get pipelineRunManagePipelines => '管理流水线';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => '并发';
@@ -5742,10 +5701,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pipelineInputTypeSelect => '下拉选择';
 
   @override
-  String get pipelinesEmpty => '暂无流水线运行记录';
+  String get pipelineRunsEmpty => '暂无流水线运行记录';
 
   @override
-  String get pipelinesEmptyHint => '点击「运行流水线」即可开始。';
+  String get pipelineRunsEmptyHint => '点击「运行流水线」即可开始。';
 
   @override
   String get pipelinesNoSteps => '暂无步骤记录';
@@ -6046,33 +6005,53 @@ class AppLocalizationsZh extends AppLocalizations {
   String get teamHasLeaderTooltip => '已有负责人';
 
   @override
-  String get pipelineTemplatesNav => '流水线模板';
+  String get pipelinesNav => '流水线';
 
   @override
-  String get pipelineTemplatesTitle => '流水线模板';
+  String get pipelinesTitle => '流水线';
 
   @override
-  String get pipelineTemplatesSubtitle => '用于编排智能体流水线的拖放编辑器。';
+  String get pipelinesSubtitle => '用于编排智能体流水线的拖放编辑器。';
 
   @override
-  String get pipelineTemplatesNew => '新建模板';
+  String get pipelinesNew => '新建流水线';
 
   @override
-  String get pipelineTemplatesEmpty => '暂无流水线模板。创建一个以开始使用。';
+  String get pipelinesEmpty => '暂无流水线。创建一个以开始使用。';
 
   @override
-  String get pipelineTemplateBuiltInBadge => '内置';
+  String get pipelineBuiltInBadge => '内置';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => '删除模板？';
+  String get pipelineDuplicate => '创建副本';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return '删除流水线模板 $name？此操作无法撤销。';
+  String pipelineCopyName(String name) {
+    return '$name（副本）';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle => '从侧边栏将节点类型拖到画布上，再将它们连线。';
+  String get pipelineMoreActions => '更多操作';
+
+  @override
+  String get pipelineReadOnlyNotice => '内置流水线为只读。创建副本即可进行修改。';
+
+  @override
+  String get pipelineAlwaysOn => '始终开启。其他功能依赖于此流水线。';
+
+  @override
+  String get pipelineTriggerLabel => '触发器';
+
+  @override
+  String get pipelineDeleteConfirmTitle => '删除流水线？';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return '删除流水线 $name？此操作无法撤销。';
+  }
+
+  @override
+  String get pipelineEditorSubtitle => '从侧边栏将节点类型拖到画布上，再将它们连线。';
 
   @override
   String get unsavedChanges => '未保存的更改';
@@ -6123,10 +6102,119 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nodeConfigTitle => '节点配置';
 
   @override
-  String get nodeConfigKind => '类型';
+  String get nodeConfigLabel => '标签';
 
   @override
-  String get nodeConfigLabel => '标签';
+  String get nodeSectionSubPipeline => '子流水线';
+
+  @override
+  String get nodeConfigCallPipeline => '要运行的流水线';
+
+  @override
+  String get nodeConfigCallPipelineHint => '选择流水线…';
+
+  @override
+  String get nodeConfigCallPipelineMissing => '此步骤需要一个要运行的流水线。';
+
+  @override
+  String get nodeConfigCallNoPipeline => '未选择流水线';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      '被调用流水线的起始值。输入一个值，或使用双花括号占位符从本次运行传入一个值。仅有占位符时会原样传递值，因此列表仍是列表。这些值优先于同名的输入键。';
+
+  @override
+  String get nodeConfigCallInputName => '输入名称';
+
+  @override
+  String get nodeConfigCallInputValue => '值';
+
+  @override
+  String get nodeSectionTask => '智能体与提示';
+
+  @override
+  String get nodeSectionGoal => '预算与约定';
+
+  @override
+  String get nodeSectionData => '输入与输出';
+
+  @override
+  String get nodeSectionFlow => '运行时机';
+
+  @override
+  String get nodeSectionFailure => '超时与重试';
+
+  @override
+  String get nodeSectionOutputRules => '输出规则';
+
+  @override
+  String get nodeSectionRetention => '保留期限';
+
+  @override
+  String get nodeSectionFilter => '筛选';
+
+  @override
+  String get triggerSectionTiming => '时间安排';
+
+  @override
+  String get triggerSectionEndpoint => '端点';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '已设置 $count 项';
+  }
+
+  @override
+  String get nodeConfigStartWhen => '启动条件';
+
+  @override
+  String get nodeConfigStartWhenAny => '任一上游步骤完成时';
+
+  @override
+  String get nodeConfigStartWhenAll => '所有上游步骤均已完成时';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return '由 $node 打开';
+  }
+
+  @override
+  String get nodeConfigRoomHint => '选择空间…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      '此节点的智能体在此工作：即运行时由 Open conversation 节点打开的空间，或一个已有空间。';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      '此节点需要一个空间。请在其前面添加 Open conversation 节点，或选择一个已有空间。';
+
+  @override
+  String get nodeSectionNotification => '通知';
+
+  @override
+  String get nodeConfigNotifyTitle => '标题';
+
+  @override
+  String get nodeConfigNotifyTitleHint => '流水线已完成';
+
+  @override
+  String get nodeConfigNotifyMessage => '消息';
+
+  @override
+  String get nodeSectionLoop => '循环';
+
+  @override
+  String get nodeConfigLoopList => '要循环的列表';
+
+  @override
+  String get nodeConfigLoopListHelp => '保存列表的状态键。节点会对每个条目运行一次智能体。';
+
+  @override
+  String get nodeConfigLoopItem => '条目名称';
+
+  @override
+  String get nodeConfigLoopItemHelp => '每个条目在提示词中的名称，以双花括号占位符的形式使用。留空则使用 item。';
 
   @override
   String get nodeConfigAgent => '智能体';
@@ -6196,6 +6284,90 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nodeConfigOutputKey => '输出键';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return '后续节点将其读取为 $reference。';
+  }
+
+  @override
+  String get variableInsert => '插入变量';
+
+  @override
+  String get variableNoMatch => '没有匹配的变量';
+
+  @override
+  String get variableSourceStep => '节点输出';
+
+  @override
+  String get variableSourceInput => '运行输入';
+
+  @override
+  String get variableSourceTrigger => '触发器';
+
+  @override
+  String get variableSourceRun => '每次运行';
+
+  @override
+  String get variableSourceLoop => '此循环';
+
+  @override
+  String variableFromStep(String step) {
+    return '由节点 $step 写入';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return '由触发器 $trigger 发送';
+  }
+
+  @override
+  String get variableFromTriggerAny => '由触发器发送';
+
+  @override
+  String variableFromInput(String input) {
+    return '运行输入 $input，手动运行时填写';
+  }
+
+  @override
+  String get variableFromRun => '每次运行时设置';
+
+  @override
+  String get variableFromLoop => '此循环正在处理的条目';
+
+  @override
+  String get variableMayBeMissing => '并非每次运行都有此变量。缺失时读取为空。';
+
+  @override
+  String get variableUnknown => '此节点之前没有任何内容提供它，读取为空。';
+
+  @override
+  String get variableUnverified => '未列出此节点的可用变量。除非触发器发送它，否则读取为空。';
+
+  @override
+  String variableNotUpstream(String step) {
+    return '节点 $step 会写入它，但不在此节点之前运行。请将该节点连接到上游。';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return '此处不可用：$names';
+  }
+
+  @override
+  String get variableTypeText => '文本';
+
+  @override
+  String get variableTypeNumber => '数字';
+
+  @override
+  String get variableTypeBoolean => '真或假';
+
+  @override
+  String get variableTypeList => '列表';
+
+  @override
+  String get variableTypeObject => '对象';
+
+  @override
   String get nodeConfigPrompt => '提示模板';
 
   @override
@@ -6207,9 +6379,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       '在操作系统沙箱中通过 bash -c 运行。GH_TOKEN 和 GITHUB_TOKEN 包含关联仓库的只读令牌。执行前会将占位符加引号后替换。';
-
-  @override
-  String get nodeConfigRouteKeys => '路由键';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6299,9 +6468,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncHealthTitle => '同步健康状况';
-
-  @override
-  String get syncHealthNoConfigs => '暂无同步连接';
 
   @override
   String get syncHealthNeverSynced => '从未同步';
@@ -6994,6 +7160,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => '某人';
+
+  @override
+  String get prHiddenCommentAbuse => '该评论已被标记为滥用内容。';
+
+  @override
+  String get prHiddenCommentOffTopic => '该评论已被标记为偏离主题。';
+
+  @override
+  String get prHiddenCommentOutdated => '该评论已被标记为过时。';
+
+  @override
+  String get prHiddenCommentResolved => '该评论已被标记为已解决。';
+
+  @override
+  String get prHiddenCommentDuplicate => '该评论已被标记为重复。';
+
+  @override
+  String get prHiddenCommentSpam => '该评论已被标记为垃圾信息。';
+
+  @override
+  String get prHiddenCommentLowQuality => '该评论已被标记为质量低下。';
+
+  @override
+  String get prHiddenCommentOther => '该评论已被标记为已隐藏。';
+
+  @override
+  String get prHiddenCommentShow => '显示评论';
+
+  @override
+  String get prHiddenCommentHide => '隐藏评论';
 
   @override
   String updatedAgo(String age) {
@@ -13112,9 +13308,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '较窄的范围优先于较宽的范围。此处设置的规则叠加在继承的规则之上。';
 
   @override
-  String get guardrailSetHere => '已在此设置';
-
-  @override
   String get guardrailClearAllHere => '全部清除';
 
   @override
@@ -13278,9 +13471,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => '常驻内存';
-
-  @override
-  String get installedLabel => '已安装';
 
   @override
   String get notInstalledLabel => '未安装';
@@ -14241,7 +14431,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupScheduledLabel => '定时备份';
 
   @override
-  String get backupScheduledExplainer => '每个工作区的备份流水线保存的副本。在流水线模板中设置计划和保留期。';
+  String get backupScheduledExplainer => '每个工作区的备份流水线保存的副本。在该流水线上设置计划和保留期。';
 
   @override
   String get backupScheduledNone => '暂无备份';
@@ -14669,13 +14859,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return '无法开始解决冲突：$error';
   }
-
-  @override
-  String get settingsLinks => '链接';
-
-  @override
-  String get linksSettingsDescription =>
-      '选择来自 Control Center 外部的链接在哪里打开，例如从 GitHub 打开的 pull request。';
 
   @override
   String get repoLinkRememberedTitle => '已记住的工作区';
@@ -16054,6 +16237,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guardrailClassHostExecution => '在主机上运行命令';
 
   @override
+  String get guardrailClassControlPlaneWrite => '更改空间、对话和运行';
+
+  @override
+  String get guardrailClassControlPlaneDelete => '删除空间、流水线和运行';
+
+  @override
+  String get guardrailClassAutomationChange => '更改流水线、触发器和计划';
+
+  @override
+  String get guardrailClassRunStart => '在其他空间和流水线中启动运行';
+
+  @override
+  String get guardrailAlwaysAsks => '始终询问真人';
+
+  @override
   String get environmentUrls => 'URL';
 
   @override
@@ -16637,18 +16835,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get connectFactMode => '登录应用';
-
-  @override
-  String get connectFactHealth => '状态';
-
-  @override
-  String get connectFactEpoch => '配置版本';
-
-  @override
-  String get connectHealthOff => '未使用';
-
-  @override
-  String get connectHealthOk => '正常';
 
   @override
   String get connectHealthDown => '异常';
@@ -18620,19 +18806,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get codeModeSubtitle => '智能体可以编写一段简短脚本来调用其工具，而不是逐个调用。';
 
   @override
-  String get codeModeStatusLabel => '状态';
-
-  @override
-  String get codeModeFactAvailability => '此服务器';
-
-  @override
-  String get codeModeAvailable => '可用';
-
-  @override
   String get codeModeUnavailable => '不可用';
-
-  @override
-  String get codeModeFactRunner => '运行器';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -22054,13 +22228,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reviewFindingReply => '回复';
 
   @override
-  String get settingsUserGeneral => '通用';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      '你的资讯流，以及来自 Control Center 外部的链接在哪里打开。';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -22185,6 +22352,304 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsSearchClear => '清除搜索';
+
+  @override
+  String get scmMenuPull => '拉取';
+
+  @override
+  String get scmMenuPush => '推送';
+
+  @override
+  String get scmMenuFetch => '抓取';
+
+  @override
+  String get scmMenuCommitStaged => '提交已暂存的更改';
+
+  @override
+  String get scmMenuCommitAll => '提交所有更改';
+
+  @override
+  String get scmMenuUndoLastCommit => '撤销上次提交';
+
+  @override
+  String get scmMenuAmend => '修补提交';
+
+  @override
+  String get scmMenuAmendStaged => '用已暂存的更改修补提交';
+
+  @override
+  String get scmMenuAmendAll => '用所有更改修补提交';
+
+  @override
+  String get scmMenuCopyPatch => '复制为补丁';
+
+  @override
+  String get scmMenuPullPush => '拉取、推送';
+
+  @override
+  String get scmMenuSync => '同步';
+
+  @override
+  String get scmMenuPullRebase => '拉取（变基）';
+
+  @override
+  String get scmMenuFetchPrune => '抓取（清理）';
+
+  @override
+  String get scmMenuBranch => '分支';
+
+  @override
+  String get scmMenuMerge => '合并…';
+
+  @override
+  String get scmMenuRebase => '变基…';
+
+  @override
+  String get scmMenuCreate => '创建…';
+
+  @override
+  String get scmMenuRename => '重命名…';
+
+  @override
+  String get scmMenuDelete => '删除…';
+
+  @override
+  String get scmMenuDeleteRemote => '删除远程…';
+
+  @override
+  String get scmMenuStash => '储藏';
+
+  @override
+  String get scmMenuStashUntracked => '储藏（包括未跟踪的文件）';
+
+  @override
+  String get scmMenuStashStaged => '储藏已暂存的更改';
+
+  @override
+  String get scmMenuStashApplyLatest => '应用最新储藏';
+
+  @override
+  String get scmMenuStashApply => '应用…';
+
+  @override
+  String get scmMenuStashPopLatest => '弹出最新储藏';
+
+  @override
+  String get scmMenuStashPop => '弹出…';
+
+  @override
+  String get scmMenuStashDrop => '丢弃…';
+
+  @override
+  String get scmMenuStashDropAll => '丢弃所有储藏…';
+
+  @override
+  String get scmPickMergeBranch => '选择要合并的分支';
+
+  @override
+  String get scmPickRebaseBranch => '选择要变基到的分支';
+
+  @override
+  String get scmRenameBranchTitle => '重命名分支';
+
+  @override
+  String get scmPickDeleteBranch => '选择要删除的分支';
+
+  @override
+  String get scmPickDeleteRemoteBranch => '选择要删除的远程分支';
+
+  @override
+  String get scmCreateTagTitle => '创建标签';
+
+  @override
+  String get scmTagName => '标签名称';
+
+  @override
+  String get scmTagMessage => '消息（可选）';
+
+  @override
+  String get scmPickDeleteTag => '选择要删除的标签';
+
+  @override
+  String get scmPickDeleteRemoteTag => '选择要在远程删除的标签';
+
+  @override
+  String get scmPickStashApply => '选择要应用的储藏';
+
+  @override
+  String get scmPickStashPop => '选择要弹出的储藏';
+
+  @override
+  String get scmPickStashDrop => '选择要丢弃的储藏';
+
+  @override
+  String get scmNoStashes => '没有储藏';
+
+  @override
+  String get scmNothingToPick => '没有可选择的内容';
+
+  @override
+  String get scmDeleteUnmergedTitle => '删除未合并的分支？';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return '⁨$branch⁩ 有些提交不在任何其他分支上。删除后这些提交将丢失。';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => '删除远程分支？';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩ 将从远程删除，所有人都会受到影响。';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => '删除远程标签？';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩ 将从远程删除，所有人都会受到影响。';
+  }
+
+  @override
+  String get scmDropStashTitle => '丢弃储藏？';
+
+  @override
+  String get scmDropStashBody => '此储藏中的更改将丢失。';
+
+  @override
+  String get scmDropAllStashesTitle => '丢弃所有储藏？';
+
+  @override
+  String get scmDropAllStashesBody => '此检出中每个储藏的更改都将丢失。';
+
+  @override
+  String get scmDrop => '丢弃';
+
+  @override
+  String get scmPulled => '已拉取';
+
+  @override
+  String get scmUpToDate => '已是最新';
+
+  @override
+  String get scmPullFailed => '拉取失败';
+
+  @override
+  String get scmFetched => '已抓取';
+
+  @override
+  String get scmCommitUndone => '已撤销上次提交';
+
+  @override
+  String scmMerged(String ref) {
+    return '已合并 ⁨$ref⁩';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return '已变基到 ⁨$ref⁩';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return '已重命名为 ⁨$branch⁩';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return '已删除 ⁨$branch⁩';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return '已在远程删除 ⁨$branch⁩';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return '已创建标签 ⁨$tag⁩';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return '已删除标签 ⁨$tag⁩';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return '已在远程删除标签 ⁨$tag⁩';
+  }
+
+  @override
+  String get scmStashed => '已储藏';
+
+  @override
+  String get scmStashApplied => '已应用储藏';
+
+  @override
+  String get scmStashDropped => '已丢弃储藏';
+
+  @override
+  String get scmStashesDropped => '已丢弃所有储藏';
+
+  @override
+  String get scmStashConflict => '已应用，但存在冲突。请在文件中解决。储藏已保留。';
+
+  @override
+  String get scmCommitMessageNeeded => '请先输入提交信息';
+
+  @override
+  String get scmNoPatch => '没有可复制的更改';
+
+  @override
+  String get scmActionFailed => 'Git 无法完成此操作';
+
+  @override
+  String get scmRefusalNoWorktree => '此空间没有该仓库的检出';
+
+  @override
+  String get scmRefusalDetached => '请先检出一个分支';
+
+  @override
+  String get scmRefusalInvalidName => '该名称无效';
+
+  @override
+  String get scmRefusalUnknownRef => '它已不存在';
+
+  @override
+  String get scmRefusalExists => '该名称已被占用';
+
+  @override
+  String get scmRefusalDirty => '请先提交或放弃更改';
+
+  @override
+  String get scmRefusalConflict => '会产生冲突，因此未做任何更改';
+
+  @override
+  String get scmRefusalNothingToUndo => '没有更早的提交可以回退';
+
+  @override
+  String get scmRefusalCurrentBranch => '请先切换到其他分支';
+
+  @override
+  String get scmRefusalNotMerged => '该分支有未合并的提交';
+
+  @override
+  String get scmRefusalDefaultBranch => '无法在此删除默认分支';
+
+  @override
+  String get scmRefusalStackLayer => '该分支是堆栈的一部分';
+
+  @override
+  String get scmRefusalNothingToStash => '没有可储藏的更改';
+
+  @override
+  String get scmRefusalSharedStash => '此检出中无法使用储藏';
+
+  @override
+  String get scmRefusalTooLarge => '更改太大，无法复制';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -22815,44 +23280,10 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get guardrailProbeSource => '來源：';
 
   @override
-  String get guardrailAdapterMatrix => '規則套用位置';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      '實況說明：各代理執行器實際攔截各效果的位置。這是現況紀錄，並非保證——執行器在流程外進行的效果無法攔截。';
-
-  @override
-  String get guardrailEffectColumn => '效果';
-
-  @override
   String get guardrailAdapterHarness => '內建執行環境';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => '沙箱下限';
-
-  @override
-  String get guardrailEnforcementPolicyGate => '政策閘門';
-
-  @override
-  String get guardrailEnforcementSandbox => '僅沙箱';
-
-  @override
-  String get guardrailEnforcementNone => '無法強制執行';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp => '效果執行前會檢查權限判定，並可加以阻擋。';
-
-  @override
-  String get guardrailEnforcementSandboxHelp => '僅由沙箱加以限制，不會套用權限規則。';
-
-  @override
-  String get guardrailEnforcementNoneHelp => '判定僅供參考，此處無法攔截。';
 
   @override
   String get obsStatCost => '成本';
@@ -23921,8 +24352,8 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get deletePipelineRun => '刪除管線執行';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return '要刪除「$template」的這次執行嗎？此動作無法復原。';
+  String deletePipelineRunConfirm(String pipeline) {
+    return '要刪除「$pipeline」的這次執行嗎？此動作無法復原。';
   }
 
   @override
@@ -23966,9 +24397,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String indexedSymbolsCount(int count) {
     return '已索引 $count 個符號';
   }
-
-  @override
-  String get nodeConfigAdvanced => '進階';
 
   @override
   String get nodeConfigReducer => '縮減器';
@@ -24139,9 +24567,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get activityTargetPipeline => '管線';
-
-  @override
-  String get activityTargetTemplate => '範本';
 
   @override
   String get activityTargetProvider => '提供者';
@@ -26325,6 +26750,14 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return '你在 Pull request $pullRequest 的 $location 的討論串已解決。';
+  }
+
+  @override
   String get notificationGroupAgents => '代理';
 
   @override
@@ -26456,9 +26889,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get prMenuOpenIn => '開啟於';
-
-  @override
-  String get prMenuEditors => '編輯器';
 
   @override
   String get prMenuCopyPrompt => '作為提示詞';
@@ -27564,19 +27994,22 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get notificationSoundChime => '鐘響';
 
   @override
-  String get notificationSoundPop => '啵';
+  String get notificationSoundSoftPing => '輕柔 Ping';
 
   @override
   String get notificationSoundDing => '叮';
 
   @override
-  String get notificationSoundWhoosh => '咻';
+  String get notificationSoundBell => '鈴';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros（柔和）';
+  String get notificationSoundDeskBell => '櫃檯鈴';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros（強烈）';
+  String get notificationSoundMessageLanded => '收到訊息';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -27843,16 +28276,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get pipelineRunEmptyHint => '在其編輯器中啟用管線並開啟手動執行，即可在此啟動。';
 
   @override
-  String get pipelineRunManageTemplates => '管理管線';
-
-  @override
-  String get pipelineRunSettingsTitle => '手動執行';
-
-  @override
-  String get pipelineRunSettingsAllow => '允許手動執行';
-
-  @override
-  String get pipelineRunSettingsAllowHelp => '在執行頁面顯示此管線，以便手動啟動。';
+  String get pipelineRunManagePipelines => '管理管線';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => '並行';
@@ -27925,10 +28349,10 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get pipelineInputTypeSelect => '下拉選單';
 
   @override
-  String get pipelinesEmpty => '尚無管線執行';
+  String get pipelineRunsEmpty => '尚無管線執行';
 
   @override
-  String get pipelinesEmptyHint => '點擊「執行管線」即可開始。';
+  String get pipelineRunsEmptyHint => '點擊「執行管線」即可開始。';
 
   @override
   String get pipelinesNoSteps => '尚無記錄的步驟';
@@ -28229,33 +28653,53 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get teamHasLeaderTooltip => '已有隊長';
 
   @override
-  String get pipelineTemplatesNav => '管線範本';
+  String get pipelinesNav => '管線';
 
   @override
-  String get pipelineTemplatesTitle => '管線範本';
+  String get pipelinesTitle => '管線';
 
   @override
-  String get pipelineTemplatesSubtitle => '以拖放方式編輯用來編排代理的管線。';
+  String get pipelinesSubtitle => '以拖放方式編輯用來編排代理的管線。';
 
   @override
-  String get pipelineTemplatesNew => '新增範本';
+  String get pipelinesNew => '新增管線';
 
   @override
-  String get pipelineTemplatesEmpty => '尚無管線範本。建立一個來開始吧。';
+  String get pipelinesEmpty => '尚無管線。建立一個來開始吧。';
 
   @override
-  String get pipelineTemplateBuiltInBadge => '內建';
+  String get pipelineBuiltInBadge => '內建';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => '刪除範本？';
+  String get pipelineDuplicate => '建立副本';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return '要刪除管線範本 $name 嗎？此操作無法復原。';
+  String pipelineCopyName(String name) {
+    return '$name（副本）';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle => '從側邊欄將節點類型拖放到畫布上，再將它們連接起來。';
+  String get pipelineMoreActions => '更多動作';
+
+  @override
+  String get pipelineReadOnlyNotice => '內建管線為唯讀。建立副本即可進行修改。';
+
+  @override
+  String get pipelineAlwaysOn => '一律開啟。其他功能依賴此管線。';
+
+  @override
+  String get pipelineTriggerLabel => '觸發程序';
+
+  @override
+  String get pipelineDeleteConfirmTitle => '刪除管線？';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return '要刪除管線 $name 嗎？此操作無法復原。';
+  }
+
+  @override
+  String get pipelineEditorSubtitle => '從側邊欄將節點類型拖放到畫布上，再將它們連接起來。';
 
   @override
   String get unsavedChanges => '有未儲存的變更';
@@ -28306,10 +28750,119 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get nodeConfigTitle => '節點設定';
 
   @override
-  String get nodeConfigKind => '種類';
+  String get nodeConfigLabel => '標籤';
 
   @override
-  String get nodeConfigLabel => '標籤';
+  String get nodeSectionSubPipeline => '子管線';
+
+  @override
+  String get nodeConfigCallPipeline => '要執行的管線';
+
+  @override
+  String get nodeConfigCallPipelineHint => '選擇管線…';
+
+  @override
+  String get nodeConfigCallPipelineMissing => '此步驟需要一個要執行的管線。';
+
+  @override
+  String get nodeConfigCallNoPipeline => '未選擇管線';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      '被呼叫管線的起始值。輸入一個值，或使用雙大括號預留位置從本次執行傳入一個值。單獨的預留位置會原樣傳遞值，因此列表仍是列表。這些值優先於同名的輸入鍵。';
+
+  @override
+  String get nodeConfigCallInputName => '輸入名稱';
+
+  @override
+  String get nodeConfigCallInputValue => '值';
+
+  @override
+  String get nodeSectionTask => '代理與提示';
+
+  @override
+  String get nodeSectionGoal => '預算與約定';
+
+  @override
+  String get nodeSectionData => '輸入與輸出';
+
+  @override
+  String get nodeSectionFlow => '執行時機';
+
+  @override
+  String get nodeSectionFailure => '逾時與重試';
+
+  @override
+  String get nodeSectionOutputRules => '輸出規則';
+
+  @override
+  String get nodeSectionRetention => '保留期限';
+
+  @override
+  String get nodeSectionFilter => '篩選';
+
+  @override
+  String get triggerSectionTiming => '時間安排';
+
+  @override
+  String get triggerSectionEndpoint => '端點';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '已設定 $count 項';
+  }
+
+  @override
+  String get nodeConfigStartWhen => '啟動條件';
+
+  @override
+  String get nodeConfigStartWhenAny => '任一上游步驟完成時';
+
+  @override
+  String get nodeConfigStartWhenAll => '所有上游步驟皆完成時';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return '由 $node 開啟';
+  }
+
+  @override
+  String get nodeConfigRoomHint => '選擇空間…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      '此節點的代理在此工作：即執行時由 Open conversation 節點開啟的空間，或一個既有空間。';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      '此節點需要一個空間。請在其前方新增 Open conversation 節點，或選擇一個既有空間。';
+
+  @override
+  String get nodeSectionNotification => '通知';
+
+  @override
+  String get nodeConfigNotifyTitle => '標題';
+
+  @override
+  String get nodeConfigNotifyTitleHint => '管道已完成';
+
+  @override
+  String get nodeConfigNotifyMessage => '訊息';
+
+  @override
+  String get nodeSectionLoop => '循環';
+
+  @override
+  String get nodeConfigLoopList => '要循環的清單';
+
+  @override
+  String get nodeConfigLoopListHelp => '保存清單的狀態鍵。節點會對每個項目執行一次代理。';
+
+  @override
+  String get nodeConfigLoopItem => '項目名稱';
+
+  @override
+  String get nodeConfigLoopItemHelp => '每個項目在提示範本中的名稱，以雙大括號預留位置表示。留空則使用 item。';
 
   @override
   String get nodeConfigAgent => '代理';
@@ -28378,6 +28931,90 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get nodeConfigOutputKey => '輸出鍵';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return '後續節點會將其讀取為 $reference。';
+  }
+
+  @override
+  String get variableInsert => '插入變數';
+
+  @override
+  String get variableNoMatch => '沒有符合的變數';
+
+  @override
+  String get variableSourceStep => '節點輸出';
+
+  @override
+  String get variableSourceInput => '執行輸入';
+
+  @override
+  String get variableSourceTrigger => '觸發器';
+
+  @override
+  String get variableSourceRun => '每次執行';
+
+  @override
+  String get variableSourceLoop => '此循環';
+
+  @override
+  String variableFromStep(String step) {
+    return '由節點 $step 寫入';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return '由觸發器 $trigger 發送';
+  }
+
+  @override
+  String get variableFromTriggerAny => '由觸發器發送';
+
+  @override
+  String variableFromInput(String input) {
+    return '執行輸入 $input，手動執行時填寫';
+  }
+
+  @override
+  String get variableFromRun => '每次執行時設定';
+
+  @override
+  String get variableFromLoop => '此循環正在處理的項目';
+
+  @override
+  String get variableMayBeMissing => '並非每次執行都有此變數。缺少時讀取為空。';
+
+  @override
+  String get variableUnknown => '此節點之前沒有任何內容提供它，讀取為空。';
+
+  @override
+  String get variableUnverified => '此節點未列出。除非觸發器發送它，否則讀取為空。';
+
+  @override
+  String variableNotUpstream(String step) {
+    return '節點 $step 會寫入它，但不在此節點之前執行。請把該節點連接到上游。';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return '此處不可用：$names';
+  }
+
+  @override
+  String get variableTypeText => '文字';
+
+  @override
+  String get variableTypeNumber => '數字';
+
+  @override
+  String get variableTypeBoolean => '真或假';
+
+  @override
+  String get variableTypeList => '清單';
+
+  @override
+  String get variableTypeObject => '物件';
+
+  @override
   String get nodeConfigPrompt => '提示範本';
 
   @override
@@ -28389,9 +29026,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   @override
   String get nodeConfigScriptHelp =>
       '在作業系統沙盒中以 bash -c 執行。GH_TOKEN 和 GITHUB_TOKEN 會帶有已連結儲存庫的唯讀權杖。預留位置會在執行前加上引號並替換。';
-
-  @override
-  String get nodeConfigRouteKeys => '路由鍵';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -28481,9 +29115,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get syncHealthTitle => '同步健康狀態';
-
-  @override
-  String get syncHealthNoConfigs => '尚無同步連接';
 
   @override
   String get syncHealthNeverSynced => '從未同步';
@@ -29176,6 +29807,36 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get prTimelineSomeone => '某人';
+
+  @override
+  String get prHiddenCommentAbuse => '此留言已被標記為濫用內容。';
+
+  @override
+  String get prHiddenCommentOffTopic => '此留言已被標記為偏離主題。';
+
+  @override
+  String get prHiddenCommentOutdated => '此留言已被標記為過時。';
+
+  @override
+  String get prHiddenCommentResolved => '此留言已被標記為已解決。';
+
+  @override
+  String get prHiddenCommentDuplicate => '此留言已被標記為重複。';
+
+  @override
+  String get prHiddenCommentSpam => '此留言已被標記為垃圾資訊。';
+
+  @override
+  String get prHiddenCommentLowQuality => '此留言已被標記為質素低。';
+
+  @override
+  String get prHiddenCommentOther => '此留言已被標記為已隱藏。';
+
+  @override
+  String get prHiddenCommentShow => '顯示留言';
+
+  @override
+  String get prHiddenCommentHide => '隱藏留言';
 
   @override
   String updatedAgo(String age) {
@@ -35299,9 +35960,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
       '較窄的範圍優先於較寬的範圍。此處設定的規則會疊加在繼承的規則之上。';
 
   @override
-  String get guardrailSetHere => '於此設定';
-
-  @override
   String get guardrailClearAllHere => '全部清除';
 
   @override
@@ -35465,9 +36123,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get rigsResidentMemory => '常駐內存';
-
-  @override
-  String get installedLabel => '已安裝';
 
   @override
   String get notInstalledLabel => '未安裝';
@@ -36429,7 +37084,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get backupScheduledLabel => '排程備份';
 
   @override
-  String get backupScheduledExplainer => '每個工作區的備份管線所儲存的副本。請在管線範本中設定排程與保留期限。';
+  String get backupScheduledExplainer => '每個工作區的備份管線所儲存的副本。請在該管線上設定排程與保留期限。';
 
   @override
   String get backupScheduledNone => '尚無備份';
@@ -36856,13 +37511,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String failedToStartConflictFix(String error) {
     return '無法開始解決衝突：$error';
   }
-
-  @override
-  String get settingsLinks => '連結';
-
-  @override
-  String get linksSettingsDescription =>
-      '選擇來自 Control Center 外部的連結要在哪裡開啟，例如從 GitHub 開啟的 pull request。';
 
   @override
   String get repoLinkRememberedTitle => '已記住的工作區';
@@ -38241,6 +38889,21 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get guardrailClassHostExecution => '在主機上執行指令';
 
   @override
+  String get guardrailClassControlPlaneWrite => '更改空間、對話和執行';
+
+  @override
+  String get guardrailClassControlPlaneDelete => '刪除空間、管線和執行';
+
+  @override
+  String get guardrailClassAutomationChange => '更改管線、觸發器和排程';
+
+  @override
+  String get guardrailClassRunStart => '在其他空間和管線中開始執行';
+
+  @override
+  String get guardrailAlwaysAsks => '一律詢問人員';
+
+  @override
   String get environmentUrls => 'URL';
 
   @override
@@ -38825,18 +39488,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get connectFactMode => '登入應用程式';
-
-  @override
-  String get connectFactHealth => '狀態';
-
-  @override
-  String get connectFactEpoch => '設定版本';
-
-  @override
-  String get connectHealthOff => '未使用';
-
-  @override
-  String get connectHealthOk => '正常';
 
   @override
   String get connectHealthDown => '異常';
@@ -40809,19 +41460,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get codeModeSubtitle => '代理可以撰寫一段簡短指令碼來呼叫其工具，而不是逐一呼叫。';
 
   @override
-  String get codeModeStatusLabel => '狀態';
-
-  @override
-  String get codeModeFactAvailability => '此伺服器';
-
-  @override
-  String get codeModeAvailable => '可用';
-
-  @override
   String get codeModeUnavailable => '無法使用';
-
-  @override
-  String get codeModeFactRunner => '執行器';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -44245,13 +44884,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get reviewFindingReply => '回覆';
 
   @override
-  String get settingsUserGeneral => '一般';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      '動態消息，以及選擇來自 Control Center 外部的連結要在哪裡開啟。';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -44376,6 +45008,304 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get settingsSearchClear => '清除搜尋';
+
+  @override
+  String get scmMenuPull => '拉取';
+
+  @override
+  String get scmMenuPush => '推送';
+
+  @override
+  String get scmMenuFetch => '擷取';
+
+  @override
+  String get scmMenuCommitStaged => '提交暫存的變更';
+
+  @override
+  String get scmMenuCommitAll => '提交所有變更';
+
+  @override
+  String get scmMenuUndoLastCommit => '復原上次提交';
+
+  @override
+  String get scmMenuAmend => '修訂提交';
+
+  @override
+  String get scmMenuAmendStaged => '修訂暫存的變更';
+
+  @override
+  String get scmMenuAmendAll => '修訂所有變更';
+
+  @override
+  String get scmMenuCopyPatch => '複製為補丁';
+
+  @override
+  String get scmMenuPullPush => '拉取、推送';
+
+  @override
+  String get scmMenuSync => '同步';
+
+  @override
+  String get scmMenuPullRebase => '拉取（變基）';
+
+  @override
+  String get scmMenuFetchPrune => '擷取（修剪）';
+
+  @override
+  String get scmMenuBranch => '分支';
+
+  @override
+  String get scmMenuMerge => '合併…';
+
+  @override
+  String get scmMenuRebase => '變基…';
+
+  @override
+  String get scmMenuCreate => '建立…';
+
+  @override
+  String get scmMenuRename => '重新命名…';
+
+  @override
+  String get scmMenuDelete => '刪除…';
+
+  @override
+  String get scmMenuDeleteRemote => '刪除遠端…';
+
+  @override
+  String get scmMenuStash => '儲藏';
+
+  @override
+  String get scmMenuStashUntracked => '儲藏（包含未追蹤的檔案）';
+
+  @override
+  String get scmMenuStashStaged => '儲藏暫存的變更';
+
+  @override
+  String get scmMenuStashApplyLatest => '應用最新的儲藏';
+
+  @override
+  String get scmMenuStashApply => '應用…';
+
+  @override
+  String get scmMenuStashPopLatest => '彈出最新的儲藏';
+
+  @override
+  String get scmMenuStashPop => '彈出…';
+
+  @override
+  String get scmMenuStashDrop => '捨棄…';
+
+  @override
+  String get scmMenuStashDropAll => '捨棄全部…';
+
+  @override
+  String get scmPickMergeBranch => '選擇要合併的分支';
+
+  @override
+  String get scmPickRebaseBranch => '選擇要變基到的分支';
+
+  @override
+  String get scmRenameBranchTitle => '重新命名分支';
+
+  @override
+  String get scmPickDeleteBranch => '選擇要刪除的分支';
+
+  @override
+  String get scmPickDeleteRemoteBranch => '選擇要刪除的遠端分支';
+
+  @override
+  String get scmCreateTagTitle => '建立標籤';
+
+  @override
+  String get scmTagName => '標籤名稱';
+
+  @override
+  String get scmTagMessage => '信息（選填）';
+
+  @override
+  String get scmPickDeleteTag => '選擇要刪除的標籤';
+
+  @override
+  String get scmPickDeleteRemoteTag => '選擇要在遠端刪除的標籤';
+
+  @override
+  String get scmPickStashApply => '選擇要應用的儲藏';
+
+  @override
+  String get scmPickStashPop => '選擇要彈出的儲藏';
+
+  @override
+  String get scmPickStashDrop => '選擇要捨棄的儲藏';
+
+  @override
+  String get scmNoStashes => '沒有儲藏';
+
+  @override
+  String get scmNothingToPick => '沒有可選擇的項目';
+
+  @override
+  String get scmDeleteUnmergedTitle => '要刪除未合併的分支嗎？';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return '⁨$branch⁩ 有些提交不在其他任何分支上，刪除後會遺失。';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => '要刪除遠端的分支嗎？';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩ 會從遠端移除，所有人都會失去它。';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => '要刪除遠端的標籤嗎？';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩ 會從遠端移除，所有人都會失去它。';
+  }
+
+  @override
+  String get scmDropStashTitle => '要捨棄儲藏嗎？';
+
+  @override
+  String get scmDropStashBody => '此儲藏中的變更將會遺失。';
+
+  @override
+  String get scmDropAllStashesTitle => '要捨棄所有儲藏嗎？';
+
+  @override
+  String get scmDropAllStashesBody => '此工作副本中所有儲藏的變更都將遺失。';
+
+  @override
+  String get scmDrop => '捨棄';
+
+  @override
+  String get scmPulled => '已拉取';
+
+  @override
+  String get scmUpToDate => '已是最新';
+
+  @override
+  String get scmPullFailed => '拉取失敗';
+
+  @override
+  String get scmFetched => '已擷取';
+
+  @override
+  String get scmCommitUndone => '已復原上次提交';
+
+  @override
+  String scmMerged(String ref) {
+    return '已合併 ⁨$ref⁩';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return '已變基到 ⁨$ref⁩';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return '已重新命名為 ⁨$branch⁩';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return '已刪除 ⁨$branch⁩';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return '已在遠端刪除 ⁨$branch⁩';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return '已建立標籤 ⁨$tag⁩';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return '已刪除標籤 ⁨$tag⁩';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return '已在遠端刪除標籤 ⁨$tag⁩';
+  }
+
+  @override
+  String get scmStashed => '已儲藏';
+
+  @override
+  String get scmStashApplied => '已應用儲藏';
+
+  @override
+  String get scmStashDropped => '已捨棄儲藏';
+
+  @override
+  String get scmStashesDropped => '已捨棄所有儲藏';
+
+  @override
+  String get scmStashConflict => '應用時出現衝突，請在文件中解決。儲藏已保留。';
+
+  @override
+  String get scmCommitMessageNeeded => '請先輸入提交信息';
+
+  @override
+  String get scmNoPatch => '沒有可複製的變更';
+
+  @override
+  String get scmActionFailed => 'Git 無法完成此操作';
+
+  @override
+  String get scmRefusalNoWorktree => '此空間沒有該儲存庫的工作副本';
+
+  @override
+  String get scmRefusalDetached => '請先切換到分支';
+
+  @override
+  String get scmRefusalInvalidName => '此名稱無效';
+
+  @override
+  String get scmRefusalUnknownRef => '它已不存在';
+
+  @override
+  String get scmRefusalExists => '此名稱已被使用';
+
+  @override
+  String get scmRefusalDirty => '請先提交或捨棄變更';
+
+  @override
+  String get scmRefusalConflict => '會產生衝突，因此未做任何變更';
+
+  @override
+  String get scmRefusalNothingToUndo => '沒有更早的提交可以回復';
+
+  @override
+  String get scmRefusalCurrentBranch => '請先切換到其他分支';
+
+  @override
+  String get scmRefusalNotMerged => '此分支有未合併的提交';
+
+  @override
+  String get scmRefusalDefaultBranch => '無法在此刪除預設分支';
+
+  @override
+  String get scmRefusalStackLayer => '此分支屬於堆疊的一部分';
+
+  @override
+  String get scmRefusalNothingToStash => '沒有可儲藏的變更';
+
+  @override
+  String get scmRefusalSharedStash => '此工作副本無法使用儲藏';
+
+  @override
+  String get scmRefusalTooLarge => '變更太大，無法複製';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -45006,44 +45936,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get guardrailProbeSource => '來源：';
 
   @override
-  String get guardrailAdapterMatrix => '規則套用位置';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      '實況說明：各代理執行器實際攔截各效果的位置。這是現況紀錄，並非保證——執行器在流程外進行的效果無法攔截。';
-
-  @override
-  String get guardrailEffectColumn => '效果';
-
-  @override
   String get guardrailAdapterHarness => '內建執行環境';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => '沙箱下限';
-
-  @override
-  String get guardrailEnforcementPolicyGate => '政策閘門';
-
-  @override
-  String get guardrailEnforcementSandbox => '僅沙箱';
-
-  @override
-  String get guardrailEnforcementNone => '無法強制執行';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp => '效果執行前會檢查權限判定，並可加以阻擋。';
-
-  @override
-  String get guardrailEnforcementSandboxHelp => '僅由沙箱加以限制，不會套用權限規則。';
-
-  @override
-  String get guardrailEnforcementNoneHelp => '判定僅供參考，此處無法攔截。';
 
   @override
   String get obsStatCost => '成本';
@@ -46112,8 +47008,8 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get deletePipelineRun => '刪除管線執行';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return '要刪除「$template」的這次執行嗎？此動作無法復原。';
+  String deletePipelineRunConfirm(String pipeline) {
+    return '要刪除「$pipeline」的這次執行嗎？此動作無法復原。';
   }
 
   @override
@@ -46157,9 +47053,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String indexedSymbolsCount(int count) {
     return '已索引 $count 個符號';
   }
-
-  @override
-  String get nodeConfigAdvanced => '進階';
 
   @override
   String get nodeConfigReducer => '縮減器';
@@ -46330,9 +47223,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get activityTargetPipeline => '管線';
-
-  @override
-  String get activityTargetTemplate => '範本';
 
   @override
   String get activityTargetProvider => '提供者';
@@ -48516,6 +49406,14 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return '你在 Pull request $pullRequest 的 $location 的討論串已解決。';
+  }
+
+  @override
   String get notificationGroupAgents => '代理';
 
   @override
@@ -48647,9 +49545,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get prMenuOpenIn => '開啟於';
-
-  @override
-  String get prMenuEditors => '編輯器';
 
   @override
   String get prMenuCopyPrompt => '作為提示詞';
@@ -49755,19 +50650,22 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get notificationSoundChime => '鐘響';
 
   @override
-  String get notificationSoundPop => '啵';
+  String get notificationSoundSoftPing => '輕柔 Ping';
 
   @override
   String get notificationSoundDing => '叮';
 
   @override
-  String get notificationSoundWhoosh => '咻';
+  String get notificationSoundBell => '鈴';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros（柔和）';
+  String get notificationSoundDeskBell => '櫃檯鈴';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros（強烈）';
+  String get notificationSoundMessageLanded => '收到訊息';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -50034,16 +50932,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get pipelineRunEmptyHint => '在其編輯器中啟用管線並開啟手動執行，即可在此啟動。';
 
   @override
-  String get pipelineRunManageTemplates => '管理管線';
-
-  @override
-  String get pipelineRunSettingsTitle => '手動執行';
-
-  @override
-  String get pipelineRunSettingsAllow => '允許手動執行';
-
-  @override
-  String get pipelineRunSettingsAllowHelp => '在執行頁面顯示此管線，以便手動啟動。';
+  String get pipelineRunManagePipelines => '管理管線';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => '並行';
@@ -50116,10 +51005,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get pipelineInputTypeSelect => '下拉選單';
 
   @override
-  String get pipelinesEmpty => '尚無管線執行';
+  String get pipelineRunsEmpty => '尚無管線執行';
 
   @override
-  String get pipelinesEmptyHint => '點擊「執行管線」即可開始。';
+  String get pipelineRunsEmptyHint => '點擊「執行管線」即可開始。';
 
   @override
   String get pipelinesNoSteps => '尚無記錄的步驟';
@@ -50420,33 +51309,53 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get teamHasLeaderTooltip => '已有隊長';
 
   @override
-  String get pipelineTemplatesNav => '管線範本';
+  String get pipelinesNav => '管線';
 
   @override
-  String get pipelineTemplatesTitle => '管線範本';
+  String get pipelinesTitle => '管線';
 
   @override
-  String get pipelineTemplatesSubtitle => '以拖放方式編輯用來編排代理的管線。';
+  String get pipelinesSubtitle => '以拖放方式編輯用來編排代理的管線。';
 
   @override
-  String get pipelineTemplatesNew => '新增範本';
+  String get pipelinesNew => '新增管線';
 
   @override
-  String get pipelineTemplatesEmpty => '尚無管線範本。建立一個來開始吧。';
+  String get pipelinesEmpty => '尚無管線。建立一個來開始吧。';
 
   @override
-  String get pipelineTemplateBuiltInBadge => '內建';
+  String get pipelineBuiltInBadge => '內建';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => '刪除範本？';
+  String get pipelineDuplicate => '建立副本';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return '要刪除管線範本 $name 嗎？此操作無法復原。';
+  String pipelineCopyName(String name) {
+    return '$name（副本）';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle => '從側邊欄將節點類型拖放到畫布上，再將它們連接起來。';
+  String get pipelineMoreActions => '更多動作';
+
+  @override
+  String get pipelineReadOnlyNotice => '內建管線為唯讀。建立副本即可進行修改。';
+
+  @override
+  String get pipelineAlwaysOn => '一律開啟。其他功能依賴此管線。';
+
+  @override
+  String get pipelineTriggerLabel => '觸發器';
+
+  @override
+  String get pipelineDeleteConfirmTitle => '刪除管線？';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return '要刪除管線 $name 嗎？此操作無法復原。';
+  }
+
+  @override
+  String get pipelineEditorSubtitle => '從側邊欄將節點類型拖放到畫布上，再將它們連接起來。';
 
   @override
   String get unsavedChanges => '有未儲存的變更';
@@ -50497,10 +51406,119 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get nodeConfigTitle => '節點設定';
 
   @override
-  String get nodeConfigKind => '種類';
+  String get nodeConfigLabel => '標籤';
 
   @override
-  String get nodeConfigLabel => '標籤';
+  String get nodeSectionSubPipeline => '子管線';
+
+  @override
+  String get nodeConfigCallPipeline => '要執行的管線';
+
+  @override
+  String get nodeConfigCallPipelineHint => '選擇管線…';
+
+  @override
+  String get nodeConfigCallPipelineMissing => '此步驟需要一個要執行的管線。';
+
+  @override
+  String get nodeConfigCallNoPipeline => '未選擇管線';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      '被呼叫管線的起始值。輸入一個值，或使用雙大括號預留位置從本次執行傳入一個值。單獨的預留位置會原樣傳遞值，因此列表仍是列表。這些值優先於同名的輸入鍵。';
+
+  @override
+  String get nodeConfigCallInputName => '輸入名稱';
+
+  @override
+  String get nodeConfigCallInputValue => '值';
+
+  @override
+  String get nodeSectionTask => '代理與提示';
+
+  @override
+  String get nodeSectionGoal => '預算與合約';
+
+  @override
+  String get nodeSectionData => '輸入與輸出';
+
+  @override
+  String get nodeSectionFlow => '執行時機';
+
+  @override
+  String get nodeSectionFailure => '逾時與重試';
+
+  @override
+  String get nodeSectionOutputRules => '輸出規則';
+
+  @override
+  String get nodeSectionRetention => '保留期限';
+
+  @override
+  String get nodeSectionFilter => '篩選';
+
+  @override
+  String get triggerSectionTiming => '時間安排';
+
+  @override
+  String get triggerSectionEndpoint => '端點';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '已設定 $count 項';
+  }
+
+  @override
+  String get nodeConfigStartWhen => '啟動條件';
+
+  @override
+  String get nodeConfigStartWhenAny => '任一上游步驟完成時';
+
+  @override
+  String get nodeConfigStartWhenAll => '所有上游步驟皆完成時';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return '由 $node 開啟';
+  }
+
+  @override
+  String get nodeConfigRoomHint => '選擇空間…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      '此節點的代理在此工作：即執行時由 Open conversation 節點開啟的空間，或一個既有空間。';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      '此節點需要一個空間。請在其前方新增 Open conversation 節點，或選擇一個既有空間。';
+
+  @override
+  String get nodeSectionNotification => '通知';
+
+  @override
+  String get nodeConfigNotifyTitle => '標題';
+
+  @override
+  String get nodeConfigNotifyTitleHint => '管線已完成';
+
+  @override
+  String get nodeConfigNotifyMessage => '訊息';
+
+  @override
+  String get nodeSectionLoop => '迴圈';
+
+  @override
+  String get nodeConfigLoopList => '要迴圈的清單';
+
+  @override
+  String get nodeConfigLoopListHelp => '保存清單的狀態鍵。節點會對每個項目執行一次代理。';
+
+  @override
+  String get nodeConfigLoopItem => '項目名稱';
+
+  @override
+  String get nodeConfigLoopItemHelp => '每個項目在提示範本中的名稱，以雙大括號預留位置表示。留空則使用 item。';
 
   @override
   String get nodeConfigAgent => '代理';
@@ -50569,6 +51587,90 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get nodeConfigOutputKey => '輸出鍵';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return '後續節點會將其讀取為 $reference。';
+  }
+
+  @override
+  String get variableInsert => '插入變數';
+
+  @override
+  String get variableNoMatch => '沒有符合的變數';
+
+  @override
+  String get variableSourceStep => '節點輸出';
+
+  @override
+  String get variableSourceInput => '執行輸入';
+
+  @override
+  String get variableSourceTrigger => '觸發器';
+
+  @override
+  String get variableSourceRun => '每次執行';
+
+  @override
+  String get variableSourceLoop => '此迴圈';
+
+  @override
+  String variableFromStep(String step) {
+    return '由節點 $step 寫入';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return '由觸發器 $trigger 傳送';
+  }
+
+  @override
+  String get variableFromTriggerAny => '由觸發器傳送';
+
+  @override
+  String variableFromInput(String input) {
+    return '執行輸入 $input，手動執行時填寫';
+  }
+
+  @override
+  String get variableFromRun => '每次執行時設定';
+
+  @override
+  String get variableFromLoop => '此迴圈正在處理的項目';
+
+  @override
+  String get variableMayBeMissing => '並非每次執行都有此變數。缺少時讀取為空。';
+
+  @override
+  String get variableUnknown => '此節點之前沒有任何內容提供它，讀取為空。';
+
+  @override
+  String get variableUnverified => '未列於此節點。除非觸發器傳送它，否則讀取為空。';
+
+  @override
+  String variableNotUpstream(String step) {
+    return '節點 $step 會寫入它，但不在此節點之前執行。請將該節點連接到上游。';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return '此處不可用：$names';
+  }
+
+  @override
+  String get variableTypeText => '文字';
+
+  @override
+  String get variableTypeNumber => '數字';
+
+  @override
+  String get variableTypeBoolean => '真或假';
+
+  @override
+  String get variableTypeList => '清單';
+
+  @override
+  String get variableTypeObject => '物件';
+
+  @override
   String get nodeConfigPrompt => '提示範本';
 
   @override
@@ -50580,9 +51682,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String get nodeConfigScriptHelp =>
       '在作業系統沙箱中以 bash -c 執行。GH_TOKEN 和 GITHUB_TOKEN 會帶有連結儲存庫的唯讀權杖。預留位置會在執行前加上引號並替換。';
-
-  @override
-  String get nodeConfigRouteKeys => '路由鍵';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -50672,9 +51771,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get syncHealthTitle => '同步健康狀態';
-
-  @override
-  String get syncHealthNoConfigs => '尚無同步連線';
 
   @override
   String get syncHealthNeverSynced => '從未同步';
@@ -51367,6 +52463,36 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get prTimelineSomeone => '某人';
+
+  @override
+  String get prHiddenCommentAbuse => '此留言已被標記為濫用內容。';
+
+  @override
+  String get prHiddenCommentOffTopic => '此留言已被標記為偏離主題。';
+
+  @override
+  String get prHiddenCommentOutdated => '此留言已被標記為過時。';
+
+  @override
+  String get prHiddenCommentResolved => '此留言已被標記為已解決。';
+
+  @override
+  String get prHiddenCommentDuplicate => '此留言已被標記為重複。';
+
+  @override
+  String get prHiddenCommentSpam => '此留言已被標記為垃圾資訊。';
+
+  @override
+  String get prHiddenCommentLowQuality => '此留言已被標記為品質低落。';
+
+  @override
+  String get prHiddenCommentOther => '此留言已被標記為已隱藏。';
+
+  @override
+  String get prHiddenCommentShow => '顯示留言';
+
+  @override
+  String get prHiddenCommentHide => '隱藏留言';
 
   @override
   String updatedAgo(String age) {
@@ -57490,9 +58616,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
       '較窄的範圍優先於較寬的範圍。此處設定的規則會疊加在繼承的規則之上。';
 
   @override
-  String get guardrailSetHere => '於此設定';
-
-  @override
   String get guardrailClearAllHere => '全部清除';
 
   @override
@@ -57656,9 +58779,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get rigsResidentMemory => '常駐記憶體';
-
-  @override
-  String get installedLabel => '已安裝';
 
   @override
   String get notInstalledLabel => '未安裝';
@@ -58620,7 +59740,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get backupScheduledLabel => '排程備份';
 
   @override
-  String get backupScheduledExplainer => '每個工作區的備份管線所儲存的副本。請在管線範本中設定排程與保留期限。';
+  String get backupScheduledExplainer => '每個工作區的備份管線所儲存的副本。請在該管線中設定排程與保留期限。';
 
   @override
   String get backupScheduledNone => '尚無備份';
@@ -59048,13 +60168,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String failedToStartConflictFix(String error) {
     return '無法開始解決衝突：$error';
   }
-
-  @override
-  String get settingsLinks => '連結';
-
-  @override
-  String get linksSettingsDescription =>
-      '選擇來自 Control Center 外部的連結要在哪裡開啟，例如從 GitHub 開啟的 pull request。';
 
   @override
   String get repoLinkRememberedTitle => '已記住的工作區';
@@ -60433,6 +61546,21 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get guardrailClassHostExecution => '在主機上執行指令';
 
   @override
+  String get guardrailClassControlPlaneWrite => '變更空間、對話和執行';
+
+  @override
+  String get guardrailClassControlPlaneDelete => '刪除空間、管線和執行';
+
+  @override
+  String get guardrailClassAutomationChange => '變更管線、觸發條件和排程';
+
+  @override
+  String get guardrailClassRunStart => '在其他空間和管線中開始執行';
+
+  @override
+  String get guardrailAlwaysAsks => '一律詢問人員';
+
+  @override
   String get environmentUrls => 'URL';
 
   @override
@@ -61017,18 +62145,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get connectFactMode => '登入應用程式';
-
-  @override
-  String get connectFactHealth => '狀態';
-
-  @override
-  String get connectFactEpoch => '設定版本';
-
-  @override
-  String get connectHealthOff => '未使用';
-
-  @override
-  String get connectHealthOk => '正常';
 
   @override
   String get connectHealthDown => '異常';
@@ -63002,19 +64118,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get codeModeSubtitle => '代理可以撰寫一段簡短指令碼來呼叫其工具，而不是逐一呼叫。';
 
   @override
-  String get codeModeStatusLabel => '狀態';
-
-  @override
-  String get codeModeFactAvailability => '此伺服器';
-
-  @override
-  String get codeModeAvailable => '可用';
-
-  @override
   String get codeModeUnavailable => '無法使用';
-
-  @override
-  String get codeModeFactRunner => '執行器';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -66438,13 +67542,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get reviewFindingReply => '回覆';
 
   @override
-  String get settingsUserGeneral => '一般';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      '你的動態消息，以及 Control Center 外的連結要在哪裡開啟。';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -66569,4 +67666,302 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get settingsSearchClear => '清除搜尋';
+
+  @override
+  String get scmMenuPull => '拉取';
+
+  @override
+  String get scmMenuPush => '推送';
+
+  @override
+  String get scmMenuFetch => '擷取';
+
+  @override
+  String get scmMenuCommitStaged => '提交暫存的變更';
+
+  @override
+  String get scmMenuCommitAll => '提交所有變更';
+
+  @override
+  String get scmMenuUndoLastCommit => '復原上次提交';
+
+  @override
+  String get scmMenuAmend => '修訂提交';
+
+  @override
+  String get scmMenuAmendStaged => '修訂暫存的變更';
+
+  @override
+  String get scmMenuAmendAll => '修訂所有變更';
+
+  @override
+  String get scmMenuCopyPatch => '複製為修補檔';
+
+  @override
+  String get scmMenuPullPush => '拉取、推送';
+
+  @override
+  String get scmMenuSync => '同步';
+
+  @override
+  String get scmMenuPullRebase => '拉取（變基）';
+
+  @override
+  String get scmMenuFetchPrune => '擷取（修剪）';
+
+  @override
+  String get scmMenuBranch => '分支';
+
+  @override
+  String get scmMenuMerge => '合併…';
+
+  @override
+  String get scmMenuRebase => '變基…';
+
+  @override
+  String get scmMenuCreate => '建立…';
+
+  @override
+  String get scmMenuRename => '重新命名…';
+
+  @override
+  String get scmMenuDelete => '刪除…';
+
+  @override
+  String get scmMenuDeleteRemote => '刪除遠端…';
+
+  @override
+  String get scmMenuStash => '儲藏';
+
+  @override
+  String get scmMenuStashUntracked => '儲藏（包含未追蹤的檔案）';
+
+  @override
+  String get scmMenuStashStaged => '儲藏暫存的變更';
+
+  @override
+  String get scmMenuStashApplyLatest => '套用最新的儲藏';
+
+  @override
+  String get scmMenuStashApply => '套用…';
+
+  @override
+  String get scmMenuStashPopLatest => '彈出最新的儲藏';
+
+  @override
+  String get scmMenuStashPop => '彈出…';
+
+  @override
+  String get scmMenuStashDrop => '捨棄…';
+
+  @override
+  String get scmMenuStashDropAll => '捨棄全部…';
+
+  @override
+  String get scmPickMergeBranch => '選擇要合併的分支';
+
+  @override
+  String get scmPickRebaseBranch => '選擇要變基到的分支';
+
+  @override
+  String get scmRenameBranchTitle => '重新命名分支';
+
+  @override
+  String get scmPickDeleteBranch => '選擇要刪除的分支';
+
+  @override
+  String get scmPickDeleteRemoteBranch => '選擇要刪除的遠端分支';
+
+  @override
+  String get scmCreateTagTitle => '建立標籤';
+
+  @override
+  String get scmTagName => '標籤名稱';
+
+  @override
+  String get scmTagMessage => '訊息（選填）';
+
+  @override
+  String get scmPickDeleteTag => '選擇要刪除的標籤';
+
+  @override
+  String get scmPickDeleteRemoteTag => '選擇要在遠端刪除的標籤';
+
+  @override
+  String get scmPickStashApply => '選擇要套用的儲藏';
+
+  @override
+  String get scmPickStashPop => '選擇要彈出的儲藏';
+
+  @override
+  String get scmPickStashDrop => '選擇要捨棄的儲藏';
+
+  @override
+  String get scmNoStashes => '沒有儲藏';
+
+  @override
+  String get scmNothingToPick => '沒有可選擇的項目';
+
+  @override
+  String get scmDeleteUnmergedTitle => '要刪除未合併的分支嗎？';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return '⁨$branch⁩ 有些提交不在其他任何分支上，刪除後會遺失。';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => '要刪除遠端的分支嗎？';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩ 會從遠端移除，所有人都會失去它。';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => '要刪除遠端的標籤嗎？';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩ 會從遠端移除，所有人都會失去它。';
+  }
+
+  @override
+  String get scmDropStashTitle => '要捨棄儲藏嗎？';
+
+  @override
+  String get scmDropStashBody => '此儲藏中的變更將會遺失。';
+
+  @override
+  String get scmDropAllStashesTitle => '要捨棄所有儲藏嗎？';
+
+  @override
+  String get scmDropAllStashesBody => '此工作副本中所有儲藏的變更都將遺失。';
+
+  @override
+  String get scmDrop => '捨棄';
+
+  @override
+  String get scmPulled => '已拉取';
+
+  @override
+  String get scmUpToDate => '已是最新';
+
+  @override
+  String get scmPullFailed => '拉取失敗';
+
+  @override
+  String get scmFetched => '已擷取';
+
+  @override
+  String get scmCommitUndone => '已復原上次提交';
+
+  @override
+  String scmMerged(String ref) {
+    return '已合併 ⁨$ref⁩';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return '已變基到 ⁨$ref⁩';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return '已重新命名為 ⁨$branch⁩';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return '已刪除 ⁨$branch⁩';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return '已在遠端刪除 ⁨$branch⁩';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return '已建立標籤 ⁨$tag⁩';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return '已刪除標籤 ⁨$tag⁩';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return '已在遠端刪除標籤 ⁨$tag⁩';
+  }
+
+  @override
+  String get scmStashed => '已儲藏';
+
+  @override
+  String get scmStashApplied => '已套用儲藏';
+
+  @override
+  String get scmStashDropped => '已捨棄儲藏';
+
+  @override
+  String get scmStashesDropped => '已捨棄所有儲藏';
+
+  @override
+  String get scmStashConflict => '套用時產生衝突，請在檔案中解決。儲藏已保留。';
+
+  @override
+  String get scmCommitMessageNeeded => '請先輸入提交訊息';
+
+  @override
+  String get scmNoPatch => '沒有可複製的變更';
+
+  @override
+  String get scmActionFailed => 'Git 無法完成此操作';
+
+  @override
+  String get scmRefusalNoWorktree => '此空間沒有該儲存庫的工作副本';
+
+  @override
+  String get scmRefusalDetached => '請先切換到分支';
+
+  @override
+  String get scmRefusalInvalidName => '此名稱無效';
+
+  @override
+  String get scmRefusalUnknownRef => '它已不存在';
+
+  @override
+  String get scmRefusalExists => '此名稱已被使用';
+
+  @override
+  String get scmRefusalDirty => '請先提交或捨棄變更';
+
+  @override
+  String get scmRefusalConflict => '會產生衝突，因此未做任何變更';
+
+  @override
+  String get scmRefusalNothingToUndo => '沒有更早的提交可以回復';
+
+  @override
+  String get scmRefusalCurrentBranch => '請先切換到其他分支';
+
+  @override
+  String get scmRefusalNotMerged => '此分支有未合併的提交';
+
+  @override
+  String get scmRefusalDefaultBranch => '無法在此刪除預設分支';
+
+  @override
+  String get scmRefusalStackLayer => '此分支屬於堆疊的一部分';
+
+  @override
+  String get scmRefusalNothingToStash => '沒有可儲藏的變更';
+
+  @override
+  String get scmRefusalSharedStash => '此工作副本無法使用儲藏';
+
+  @override
+  String get scmRefusalTooLarge => '變更太大，無法複製';
 }

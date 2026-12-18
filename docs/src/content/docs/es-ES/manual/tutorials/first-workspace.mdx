@@ -2,7 +2,7 @@
 title: Tu primer espacio de trabajo
 description: Crea un espacio de trabajo, registra un repo en él y comprueba tú mismo la frontera de aislamiento.
 slug: es-ES/manual/tutoriales/primer-espacio-de-trabajo
-sourceHash: d460acba4d4c2b430d91d55579c849037ff804b1
+sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
 ---
 
 ## Qué vas a construir
@@ -14,52 +14,35 @@ Al terminar este tutorial, tendrás:
 - Seis agentes sembrados, uno de los cuales habrás configurado lo bastante bien como para ejecutarlo
 - Un segundo espacio de trabajo, vacío, que demuestra la frontera de aislamiento
 
-La incorporación inicial ya te creó un espacio de trabajo. Este tutorial crea uno nuevo a propósito, para que veas todas las partes del proceso.
+La incorporación inicial ya te creó un espacio de trabajo. Este tutorial crea uno nuevo, para que veas todas las partes del proceso.
 
-Crear un espacio de trabajo requiere al propietario del servidor, la persona que configuró el servidor. En un escritorio que ejecuta su propio servidor, eres tú. En el servidor de otra persona, **Añadir espacio de trabajo** dice «Solo el propietario del servidor puede crear espacios de trabajo. Pídele que cree uno o pide a un administrador del espacio de trabajo que te invite.» Haz una de esas dos cosas y sigue el resto del tutorial en ese espacio de trabajo. Registrar un repositorio en el paso 2 requiere un administrador del espacio de trabajo, y el segundo espacio de trabajo del paso 4 vuelve a requerir al propietario del servidor.
+Tienes que ser el propietario del servidor, la persona que lo configuró: solo esa persona puede crear espacios de trabajo. En un escritorio que ejecuta su propio servidor, eres tú.
 
-Antes de empezar, elige un checkout de git que cumpla estas tres condiciones —el paso de registro rechaza cualquier otra cosa—:
-
-- está dentro de un árbol de trabajo de git
-- tiene un remoto `origin`
-- ese remoto apunta a github.com, gitlab.com o bitbucket.org
+Antes de empezar, elige una copia de trabajo de Git en la máquina que ejecuta el servidor cuyo remoto `origin` apunte a github.com, gitlab.com o bitbucket.org.
 
 ## Paso 1: Crear un espacio de trabajo
 
 1. Haz clic en el chip de espacio de trabajo de la barra de título
 2. Elige **Añadir espacio de trabajo…**
 3. Escribe un nombre que identifique el proyecto, como «api-service» o «frontend-v2»
-4. Opcionalmente, elige un logotipo
-5. Haz clic en **Añadir espacio de trabajo**
+4. Haz clic en **Añadir espacio de trabajo**
 
-Control Center cambia al nuevo espacio de trabajo y aterriza en su bandeja de entrada (`/workspaces/<id>/inbox`).
+Control Center cambia al nuevo espacio de trabajo y te lleva a su bandeja de entrada. El espacio de trabajo incluye un agente CEO, cinco especialistas (`qa`, `architect`, `engineer`, `librarian` y `content-synthesizer`) y los pipelines integrados.
 
-Por detrás, el servidor publica un evento `WorkspaceCreated` y siembra el espacio de trabajo con:
-
-- un **agente CEO**, cuya personalidad es la coordinación y la delegación
-- cinco especialistas —`qa`, `architect`, `engineer`, `librarian` y `content-synthesizer`—, cada uno con sus propias instrucciones y skills
-- las plantillas de pipeline integradas y sus filas de disparador
-
-Todos los espacios de trabajo que crees reciben todo esto, no solo el primero.
-
-Confírmalo: abre **Ajustes → Espacio de trabajo → Agentes**. En la lista hay seis agentes, cada uno con un anillo de estado hueco.
+Compruébalo: abre **Ajustes → Espacio de trabajo → Agentes**. En la lista hay seis agentes, cada uno con un anillo de estado hueco, porque ninguno ha ejecutado aún.
 
 ## Paso 2: Registrar un repositorio
 
 1. Ve a **Ajustes → Espacio de trabajo → Repositorios**
 2. Haz clic en **Añadir repositorio**
-3. Explora hasta tu checkout. El diálogo recorre las carpetas de la máquina que ejecuta `cc_server` —no tu cliente— y se mantiene dentro de las raíces que ese servidor expone (el directorio personal de su usuario de forma predeterminada). Un checkout de git recibe un icono de carpeta distinto y una casilla; una carpeta normal no recibe ninguno de los dos, así que solo se pueden seleccionar checkouts.
-4. Marca uno o varios checkouts y registra el lote. Las selecciones se mantienen mientras navegas, así que puedes reunir varios de una vez y una elección errónea nunca descarta el resto.
+3. Navega hasta tu copia de trabajo. El diálogo muestra las carpetas de la máquina que ejecuta el servidor, no las de tu cliente.
+4. Selecciona la copia de trabajo y haz clic en **Añadir repositorio**
 
-Control Center lee el remoto `origin` de cada checkout, resuelve el propietario y el repo y crea la fila de repo **dentro de este espacio de trabajo**. No hay un segundo paso para vincularlo: el registro es lo que le da su ámbito.
-
-Registrar el mismo checkout en otro espacio de trabajo más adelante crea una segunda fila de repo independiente con su propio identificador. Entre espacios de trabajo, un checkout se identifica por su ruta del sistema de archivos, nunca por su identificador.
-
-Confírmalo: el repo aparece en la lista con su `owner/repo` y su rama actual.
+Compruébalo: el repositorio aparece en la lista con su nombre `owner/repo` y su forja.
 
 ## Paso 3: Hacer que un agente se pueda ejecutar
 
-Los seis agentes que este espacio de trabajo acaba de sembrar no tienen adaptador ni modelo. El despacho los ejecuta en **Control Center (built-in)** y, como no hay ningún modelo definido, le pide a Anthropic el suyo predeterminado, así que solo funcionan si has conectado una cuenta de Anthropic, y en un modelo que no elegiste tú si la tienes. La incorporación inicial marca su elección en todos los agentes del primer espacio de trabajo, una sola vez; un espacio de trabajo que crees después empieza con los seis sin definir. Define uno ahora.
+Los agentes de este espacio de trabajo aún no tienen adaptador ni modelo: la incorporación los configuró solo en tu primer espacio de trabajo. Configura uno ahora.
 
 1. Abre **Ajustes → Espacio de trabajo → Agentes**
 2. Selecciona `engineer` en la lista
@@ -68,17 +51,15 @@ Los seis agentes que este espacio de trabajo acaba de sembrar no tienen adaptado
 
 Confírmalo: vuelve a abrir el agente y los dos campos conservan tus elecciones.
 
-Cada agente tiene su propio adaptador y modelo, así que repite esto con cualquier otro agente que tengas previsto usar. [Crear y configurar un agente](/es-ES/manual/guias/crear-agente/) cubre el resto del formulario.
-
 ## Paso 4: Comprobar la frontera de aislamiento
 
 Crea un segundo espacio de trabajo desde el chip de la barra de título, exactamente igual que en el paso 1. Después, míralo:
 
 - **Ajustes → Espacio de trabajo → Repositorios** está vacío. El repo que registraste hace un minuto no está ahí.
-- **Ajustes → Espacio de trabajo → Agentes** contiene seis agentes, pero son filas distintas: el adaptador que definiste en el paso 3 ya no está.
+- **Ajustes → Espacio de trabajo → Agentes** contiene seis agentes, pero son otros: el adaptador que definiste en el paso 3 no está configurado aquí.
 - La lista de espacios, los tickets y la memoria están todos vacíos.
 
-No se ha filtrado nada, porque no hay de dónde filtrarlo: las filas de cada espacio de trabajo viven en el propio archivo de base de datos de ese espacio de trabajo. Una lectura entre espacios de trabajo no es una consulta a la que se le aplique un filtro, es una consulta que no tiene dónde ejecutarse. Eliminar un espacio de trabajo es desvincular un archivo.
+Cada espacio de trabajo guarda sus datos en su propia base de datos, así que nada de uno puede llegar al otro.
 
 Vuelve atrás con el chip de la barra de título o abre **Gestionar espacios de trabajo** para verlos uno junto al otro.
 

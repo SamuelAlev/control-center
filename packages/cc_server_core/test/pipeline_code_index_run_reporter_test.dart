@@ -2,12 +2,15 @@ import 'dart:convert';
 
 import 'package:cc_domain/features/code_graph/domain/ports/code_index_run_reporter.dart';
 import 'package:cc_domain/features/code_graph/domain/services/code_indexer.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_engine.dart'
+    show kRouteStateKeyPrefix;
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:cc_server_core/cc_server_core.dart';
 import 'package:test/test.dart';
@@ -21,7 +24,7 @@ void main() {
   late PipelineCodeIndexRunReporter reporter;
 
   const wsId = 'ws-test';
-  final templates = _Templates();
+  final pipelines = _Pipelines();
 
   setUp(() async {
     global = createTestGlobalDatabase();
@@ -32,7 +35,11 @@ void main() {
     // (what a row contains, when it closes, what the reaper does), not about
     // which runs earn one. The floor gets its own group at the bottom, against
     // the production default.
-    reporter = PipelineCodeIndexRunReporter(runs, templates, publishFileFloor: 1);
+    reporter = PipelineCodeIndexRunReporter(
+      runs,
+      pipelines,
+      publishFileFloor: 1,
+    );
   });
 
   tearDown(() async {
@@ -89,31 +96,31 @@ void main() {
     final published = await workspaceRuns();
     expect(published, hasLength(1));
     final run = published.single;
-    expect(run.templateId, IndexCodeTemplate.id);
+    expect(run.pipelineId, IndexCodePipeline.id);
     expect(run.status, PipelineRunStatus.running);
-    expect(run.triggerEventType, IndexCodeTemplate.watchTriggerEventType);
+    expect(run.triggerEventType, IndexCodePipeline.watchTriggerEventType);
     expect(run.isProjection, isTrue, reason: 'it must hold no engine slot');
     expect(run.triggerPayload?['repo_id'], 'repo-a');
     expect(run.triggerPayload?['repo_local_path'], '/tmp/repo-a');
 
     // The run detail draws the pinned graph; without one it shows no steps.
-    final pinned = (await runs.getRun(run.id))!.templateSnapshot;
-    expect(pinned?.templateId, IndexCodeTemplate.id);
-    expect(pinned?.step(IndexCodeTemplate.indexStepId), isNotNull);
+    final pinned = (await runs.getRun(run.id))!.pipelineSnapshot;
+    expect(pinned?.pipelineId, IndexCodePipeline.id);
+    expect(pinned?.step(IndexCodePipeline.indexStepId), isNotNull);
 
     final steps = await runs.stepRunsForPipeline(run.id);
     expect(
       steps.map((s) => s.stepId),
       containsAll([
-        IndexCodeTemplate.triggerStepId,
-        IndexCodeTemplate.indexStepId,
+        IndexCodePipeline.triggerStepId,
+        IndexCodePipeline.indexStepId,
       ]),
       reason:
-          'the run detail renders the template graph; a missing trigger row '
+          'the run detail renders the pipeline graph; a missing trigger row '
           'shows the entry node as never fired',
     );
     final index = steps.firstWhere(
-      (s) => s.stepId == IndexCodeTemplate.indexStepId,
+      (s) => s.stepId == IndexCodePipeline.indexStepId,
     );
     expect(index.status, PipelineStepStatus.running);
     expect(jsonDecode(index.outputJson!), containsPair('filesToIndex', 13));
@@ -136,7 +143,7 @@ void main() {
     final run = (await workspaceRuns()).single;
     final index = (await runs.stepRunsForPipeline(
       run.id,
-    )).firstWhere((s) => s.stepId == IndexCodeTemplate.indexStepId);
+    )).firstWhere((s) => s.stepId == IndexCodePipeline.indexStepId);
     expect(jsonDecode(index.outputJson!), containsPair('filesIndexed', 13));
   });
 
@@ -159,9 +166,67 @@ void main() {
 
     final index = (await runs.stepRunsForPipeline(
       run.id,
-    )).firstWhere((s) => s.stepId == IndexCodeTemplate.indexStepId);
+    )).firstWhere((s) => s.stepId == IndexCodePipeline.indexStepId);
     expect(index.status, PipelineStepStatus.completed);
     expect(jsonDecode(index.outputJson!), contains('index_summary'));
+  });
+
+  test('a finished reindex shows the analysis as skipped', () async {
+    // The installed pipeline is the librarian form whenever the workspace has
+    // its specialists. A reindex never analyzes, and the run detail draws the
+    // whole graph: with no rows behind `index` the analysis nodes of a
+    // finished run read as work that has not started.
+    final report = open(
+      from: PipelineCodeIndexRunReporter(
+        runs,
+        _Pipelines(_withAnalysis(wsId)),
+        publishFileFloor: 1,
+      ),
+    );
+    await report.report(progress);
+    await report.finish(result);
+
+    final run = (await workspaceRuns()).single;
+    expect(run.status, PipelineRunStatus.completed);
+    expect(run.triggerPayload?[IndexCodePipeline.analyzeInputKey], isFalse);
+    final statusOf = {
+      for (final s in await runs.stepRunsForPipeline(run.id))
+        s.stepId: s.status,
+    };
+    expect(statusOf, {
+      IndexCodePipeline.triggerStepId: PipelineStepStatus.completed,
+      IndexCodePipeline.indexStepId: PipelineStepStatus.completed,
+      IndexCodePipeline.analyzeGateStepId: PipelineStepStatus.completed,
+      'space': PipelineStepStatus.skipped,
+      'analyze': PipelineStepStatus.skipped,
+    });
+    final analyze = (await runs.stepRunsForPipeline(
+      run.id,
+    )).firstWhere((s) => s.stepId == 'analyze');
+    expect(
+      jsonDecode(analyze.outputJson!),
+      contains(kStepSkippedReasonKey),
+      reason: 'the step detail says why a node was skipped',
+    );
+    // The summary survives next to the branch the gate took.
+    final state = (await runs.getRun(run.id))!.state;
+    expect(state['index_summary'], isNotNull);
+    expect(
+      state['$kRouteStateKeyPrefix${IndexCodePipeline.analyzeGateStepId}'],
+      IndexCodePipeline.analyzeGateSkipRoute,
+    );
+  });
+
+  test('the agentless pipeline gets no rows it has no nodes for', () async {
+    final report = open();
+    await report.report(progress);
+    await report.finish(result);
+
+    final run = (await workspaceRuns()).single;
+    expect(
+      (await runs.stepRunsForPipeline(run.id)).map((s) => s.stepId).toSet(),
+      {IndexCodePipeline.triggerStepId, IndexCodePipeline.indexStepId},
+    );
   });
 
   test('a failure publishes even when nothing was reported', () async {
@@ -175,7 +240,7 @@ void main() {
     expect(run.errorMessage, contains('tree-sitter natives missing'));
     final index = (await runs.stepRunsForPipeline(
       run.id,
-    )).firstWhere((s) => s.stepId == IndexCodeTemplate.indexStepId);
+    )).firstWhere((s) => s.stepId == IndexCodePipeline.indexStepId);
     expect(index.status, PipelineStepStatus.failed);
   });
 
@@ -214,9 +279,34 @@ void main() {
     expect((await workspaceRuns()).single.status, PipelineRunStatus.cancelled);
   });
 
+  test('a cancelled run takes no branch of the analysis gate', () async {
+    final report = open(
+      from: PipelineCodeIndexRunReporter(
+        runs,
+        _Pipelines(_withAnalysis(wsId)),
+        publishFileFloor: 1,
+      ),
+    );
+    await report.report(progress);
+    final run = (await workspaceRuns()).single;
+    await runs.updateRun(
+      run.copyWith(
+        status: PipelineRunStatus.cancelled,
+        finishedAt: DateTime.now(),
+      ),
+    );
+
+    await report.finish(result);
+
+    expect(
+      (await runs.stepRunsForPipeline(run.id)).map((s) => s.stepId).toSet(),
+      {IndexCodePipeline.triggerStepId, IndexCodePipeline.indexStepId},
+    );
+  });
+
   group('trigger cause', () {
     test('the changed paths that fired the run land in the payload', () async {
-      // Without this the runs table is a wall of identical rows: same template,
+      // Without this the runs table is a wall of identical rows: same pipeline,
       // same repo, minutes apart, nothing saying which save caused which.
       final report = open(
         cause: const CodeIndexCause.changes([
@@ -263,7 +353,7 @@ void main() {
     late PipelineCodeIndexRunReporter floored;
 
     setUp(() {
-      floored = PipelineCodeIndexRunReporter(runs, templates);
+      floored = PipelineCodeIndexRunReporter(runs, pipelines);
     });
 
     test('a one-file save writes no row at all', () async {
@@ -307,7 +397,7 @@ void main() {
       // attributable however few files it touched.
       final slow = PipelineCodeIndexRunReporter(
         runs,
-        templates,
+        pipelines,
         publishAfter: Duration.zero,
       );
       final report = open(from: slow);
@@ -386,12 +476,25 @@ void main() {
   });
 }
 
-/// A run as `PipelineEngine.start` would write it: same template, no watcher
+/// The librarian-bearing `index_code`, the form a workspace with its
+/// specialists has installed.
+PipelineDefinition _withAnalysis(String workspaceId) => builtInPipelineSeeds(
+  workspaceId: workspaceId,
+  agentIds: const BuiltInAgentIds(
+    qa: 'qa',
+    architect: 'architect',
+    engineer: 'engineer',
+    librarian: 'librarian',
+    ceo: 'ceo',
+  ),
+).firstWhere((d) => d.pipelineId == IndexCodePipeline.id);
+
+/// A run as `PipelineEngine.start` would write it: same pipeline, no watcher
 /// trigger marker.
 PipelineRun _engineRun({required String workspaceId, required String id}) =>
     PipelineRun(
       id: id,
-      templateId: IndexCodeTemplate.id,
+      pipelineId: IndexCodePipeline.id,
       workspaceId: workspaceId,
       status: PipelineRunStatus.running,
       triggerEventType: 'manual',
@@ -399,13 +502,19 @@ PipelineRun _engineRun({required String workspaceId, required String id}) =>
       lastResumedAt: DateTime.now(),
     );
 
-class _Templates implements PipelineTemplateRepository {
+class _Pipelines implements PipelineRepository {
+  _Pipelines([this._definition]);
+
+  /// The installed `index_code`; the agentless form when null.
+  final PipelineDefinition? _definition;
+
   @override
   Future<PipelineDefinition?> getById(
     String workspaceId,
-    String templateId,
-  ) async =>
-      templateId == IndexCodeTemplate.id ? indexCodeTemplate(workspaceId) : null;
+    String pipelineId,
+  ) async => pipelineId == IndexCodePipeline.id
+      ? _definition ?? indexCodePipeline(workspaceId)
+      : null;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

@@ -39,7 +39,7 @@ void main() {
     await dbs
         .of('ws1')
         .customStatement(
-          'INSERT INTO pipeline_runs (id, template_id, workspace_id) '
+          'INSERT INTO pipeline_runs (id, pipeline_id, workspace_id) '
           "VALUES ('run-1', 'tpl', 'ws1')",
         );
 
@@ -84,10 +84,10 @@ void main() {
     final routeKey = await vault.webhookRouteKey(token);
     final ref = WebhookSecretVault.pipelineTriggerRef('ws1', routeKey);
     await vault.write(ref, token);
-    await seedPipelineTemplate(dbs.of('ws1'), 'tpl');
+    await seedPipeline(dbs.of('ws1'), 'tpl');
     await dbs.of('ws1').customStatement(
       'INSERT INTO pipeline_triggers '
-      '(id, event_type, template_id, workspace_id, webhook_token_ref, '
+      '(id, event_type, pipeline_id, workspace_id, webhook_token_ref, '
       'enabled) '
       "VALUES ('trigger', 'webhook', 'tpl', 'ws1', ?, 1)",
       [ref],

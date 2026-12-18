@@ -2,70 +2,24 @@
 title: Kurulum
 description: Control Center'ı tarayıcıda kullanın ya da masaüstü uygulamasını kurun, bir ajan arka ucunu ayarlayın ve sunucusunun nerede çalışacağını seçin.
 slug: tr-TR/kilavuz/kurulum
-sourceHash: e7cc66ce4e16b07ac90236bbeab47c1e97d56845
+sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
 ---
 
-Control Center iki şekilde çalışır: [app.usectrl.dev](https://app.usectrl.dev)
-adresinde indirilecek hiçbir şey olmadan bir **web uygulaması** olarak ya da
-kurduğunuz bir **masaüstü uygulaması** olarak. İkisi de aynı özelliklere sahip
-aynı uygulamadır. Tek fark, sunucunun nerede çalıştığıdır — ve web uygulaması
-sizin için bir sunucu çalıştıramaz.
+Control Center iki şekilde çalışır: [app.usectrl.dev](https://app.usectrl.dev) adresinde, indirilecek bir şey olmadan **web uygulaması** olarak ya da kurduğunuz bir **masaüstü uygulaması** olarak. İkisi aynı uygulamadır. Fark, sunucunun nerede çalıştığındadır: masaüstü sizin için bir sunucu çalıştırabilir, web uygulaması ise çalıştıramaz.
 
 ## Tarayıcınızda kullanın
 
-[app.usectrl.dev](https://app.usectrl.dev) bu uygulamanın tarayıcı için
-derlenmiş hâlidir. Kurulacak bir şey yok, güncellenecek bir şey yok. Açın ve
-bağlanın.
+[app.usectrl.dev](https://app.usectrl.dev) adresini açın ve onu çalıştırdığınız bir sunucuya bağlayın:
 
-Bir tarayıcı sekmesinin yapamayacağı şey, sunucunun _kendisi_ olmaktır. Her
-istemci — masaüstü, web, telefon — veritabanına sahip olan ve işi yapan headless
-bir `cc_server` üzerinde ince bir katmandır; bu yüzden web uygulaması her zaman
-sizin çalıştırdığınız bir sunucuyla konuşur. Ona bir sunucu vermenin iki yolu
-vardır:
+- **Kendi makinenizde**: `cc_server`'ı başlatın ve `ws://localhost:9030` adresine bağlanın. Sertifika ya da tünel gerekmez; verileriniz makinenizden asla çıkmaz.
+- **Başka bir makinede**: sunucuya güvenilen bir sertifikayla `wss://` üzerinden erişilebilir olmalıdır. Bkz. [Başsız bir sunucuyu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/).
 
-**Kendi makinenizde bir sunucu.** `cc_server`'ı yerel olarak başlatın ve web
-uygulamasını `ws://localhost:9030` adresine yönlendirin. Tarayıcılar
-`localhost`'u güvenilir sayar, dolayısıyla bunun için sertifika da tünel de
-gerekmez. Web uygulamasını denemenin en hızlı yolu budur ve verileriniz
-makinenizden hiç ayrılmaz.
-
-**Başka bir makinede bir sunucu.** `app.usectrl.dev` HTTPS üzerinden sunulduğu
-için yerel olmayan bir sunucuya, tarayıcının zaten güvendiği bir sertifikayla
-`wss://` üzerinden erişilebilmesi gerekir. `cc_server` TLS olmadan loopback dışı
-bir adrese bağlanmayı reddeder, bu yüzden şunlardan birini seçin:
-
-- ona doğrudan bir sertifika verin, `--tls-cert` ve `--tls-key` ile
-- onu TLS sonlandıran bir ters proxy'nin arkasına koyun ve `--insecure` ile
-  başlatın
-- sertifikayı sağlayan bir tünel ya da VPN üzerinden erişilebilir kılın —
-  Tailscale, cloudflared ya da benzeri. **Ayarlar → Sunucu → Bağlantı ve durum**
-  sayfasında, **Bu sunucuyu paylaş** altında yerleşik tünel katılımı bulunur.
-
-Sunucu bir proxy, NAT ya da tünelin arkasında olduğunda, `--public-url` ayarını
-istemcilerin gerçekte araması gereken adrese ayarlayın. Varsayılanı yerel
-bağlanma adresidir; dolayısıyla bu ayar olmadan istemciler yanlış ana makineyi
-dener.
-
-:::note[Web istemcisinin kendi kopyanızı mı barındırıyorsunuz?]
-`cc_server`, tarayıcı kaynaklarını yalnızca `--allowed-origins` listesindekiler
-kabul eder; bu listenin varsayılanı `https://app.usectrl.dev`'dur. Web
-derlemesini kendiniz barındırıyorsanız kendi kaynağınızı oraya ekleyin.
-Loopback ve yerel istemcilere, bu listeden bağımsız olarak her zaman izin
-verilir.
-:::
-
-Birkaç şey masaüstüyle sınırlı kalır, çünkü yerel bir pencereye ya da makinenin kendi ses aygıtlarına ihtiyaç duyarlar: yüzen odak modu hapı, işletim sistemi bildirim baloncukları (uygulama içi bildirim merkezi her yerde çalışır), bir takvim etkinliğinden "katıl ve kaydet" ve bir toplantı özetini yeniden çalıştırma. Geri kalan her şey — alanlar, ajanlar, pull request incelemesi, pipeline'lar, biletler, bellek ve toplantı kaydının kendisi — aynı şekilde davranır.
-
-Web uygulamasını bir sunucuya bağlamak için
-[Uzak bir sunucuya bağlanma](/tr-TR/kilavuz/nasil-yapilir/uzak-sunucuya-baglanma/)
-sayfasını izleyin. Sunucuyu barındırmak için
-[Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/)
-sayfasını izleyin.
+Ardından [Uzak bir sunucuya bağlanma](/tr-TR/kilavuz/nasil-yapilir/uzak-sunucuya-baglanma/) bölümünü izleyin. Birkaç özellik yerel bir pencere gerektirir ve yalnızca masaüstünde kalır; bkz. [Dağıtım ve istemciler](/tr-TR/kilavuz/kavramlar/dagitim/#i̇stemciler).
 
 ## Masaüstü sistem gereksinimleri
 
 | Gereksinim             | macOS                                                 | Windows     | Linux                                                      |
-| ---------------------- | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
+| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
 | İşletim sistemi sürümü | macOS 13+ (Ventura)                                   | Windows 10+ | Ubuntu 22.04+ ya da glibc 2.35+ ve GTK 3 içeren başka bir dağıtım |
 | Mimari                 | Apple Silicon (arm64)                                 | x64, ARM64  | x86_64                                                     |
 | Git                    | Gerekli                                               | Gerekli     | Gerekli                                                    |
@@ -74,22 +28,7 @@ sayfasını izleyin.
 Intel Mac'ler için hazır indirme yoktur. Bunun yerine
 [kaynaktan derleyin](#kaynaktan-derleme).
 
-Sunucunun veri dizini, uygulamadan çok daha fazla yer kaplar. `cc_server` ilk
-başlatılışında cihaz üzerindeki modelleri zorla kurar — metin gömlemeleri
-(~90 MB), konuşmacı ayrıştırma (~35 MB) ve seçilen konuşma modeli (varsayılan
-olarak Parakeet TDT v3, ~600 MB; Whisper varyantları 198–626 MB) — gömülü bir
-code-server derlemesini de kurar ve her ajan konuşması, üzerinde çalıştığı
-depoların copy-on-write bir worktree'sini alır (Windows'ta düz
-`git worktree`). Konuşma isteğe bağlı değildir: ASR modeli olmadan toplantı ve
-dikte işlemleri sunulmaz. Konuşma modelinin ilk indirmesi, kayıt devreye
-girmeden önce yine bir yeniden başlatma gerektirir.
-
-Masaüstü, sunucusunu işletim sisteminin kullanıcı başına uygulama destek
-dizinine yönlendirir. Elle başlatılan ve `--data-dir` verilmeyen bir `cc_server`
-varsayılan olarak `<application data>/control-center` dizinini kullanır —
-macOS'ta `~/Library/Application Support/control-center`, Windows'ta
-`%APPDATA%\control-center`, Linux'ta `$XDG_DATA_HOME/control-center` (ya da
-`~/.local/share/control-center`).
+Veri dizini uygulamadan daha büyük olur: ilk başlatmada cihaz üzerinde çalışan gömme, konuşmacı ve konuşma modellerini indirir (birkaç yüz megabayt) ve her ajan konuşması, üzerinde çalıştığı depoların kendi kopyasını alır. Toplantı kaydı ve dikte, konuşma modeli indirildikten sonra sunucunun bir sonraki yeniden başlatmasından sonra çalışmaya başlar.
 
 ## İndirme
 
@@ -99,9 +38,7 @@ sayfasından gelir.
 
 ### macOS (Apple Silicon)
 
-`Control-Center-<version>-arm64.dmg` dosyasını indirin, açın ve Control Center'ı
-Applications klasörüne sürükleyin. Derleme bir Developer ID ile imzalanmış ve
-Apple tarafından noterlenmiştir, bu yüzden normal şekilde açılır.
+`Control-Center-<version>-arm64.dmg` dosyasını indirin, açın ve Control Center'ı Applications klasörüne sürükleyin. Derleme Apple tarafından imzalanmış ve noterlenmiştir; bu yüzden normal şekilde açılır.
 
 ### Windows (x64, ARM64)
 
@@ -110,26 +47,12 @@ Apple tarafından noterlenmiştir, bu yüzden normal şekilde açılır.
 - `Control-Center-<version>-arm64-setup.exe`: kullanıcı başına bir yükleyici.
 - `Control-Center-<version>-windows-arm64.zip`: taşınabilir bir zip.
 
-Windows, alanların checkout'ları için `git worktree` kullanır (copy-on-write
-yoktur).
-
 ### Linux (x86_64)
 
 - `Control-Center-<version>-x86_64.AppImage`
 - `Control-Center-<version>-linux-x64.tar.gz`
 
-AppImage güncelleme bilgisi taşır, bu yüzden
-[AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) ya da
-appimaged onu yerinde en son sürüme getirebilir ve yalnızca değişenleri indirir.
-
-İkisi de Ubuntu 22.04 üzerinde derlenmiştir ve orada ya da daha yeni her şeyde
-çalışır (Debian 12, Fedora 36 ve sonrası): glibc 2.35'e ve GCC 12'nin
-libstdc++'ına bağlanır ve GTK 3'ü sistemden alır. Stok bir masaüstünde eksik
-olabilecek birkaç kitaplık beraberinde gelir, dolayısıyla başka hiçbir şey
-kurmak gerekmez. Ses — toplantı oynatımı, ses manzarası, rig sesi ve bildirim
-sesleri — sistemin libmpv'si üzerinden çalınır (Ubuntu 22.04'te `libmpv1`, daha
-yeni Ubuntu ve Debian'da `libmpv2`, Fedora'da `mpv-libs`); o olmadan uygulama bu
-denetimler gizli olarak başlar.
+İkisi de Ubuntu 22.04 veya daha yenisinde çalışır (Debian 12, Fedora 36 ve sonrası). Ses (toplantı oynatma, ses manzarası, rig sesi ve bildirim sesleri) sistemin libmpv'sini gerektirir (Ubuntu 22.04'te `libmpv1`, daha yeni Ubuntu ve Debian'da `libmpv2`, Fedora'da `mpv-libs`); o olmadan uygulama bu denetimleri gizli olarak başlatır.
 
 ### Tek başına sunucu
 
@@ -139,157 +62,56 @@ Her sürüm, headless sunucuyu ayrıca tek başına da taşır —
 `cc-remote` imajlarının yanı sıra. Bkz.
 [Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/).
 
-Linux arşivi Ubuntu 22.04 üzerinde derlenmiştir ve beraberindeki yerel
-kitaplıklar glibc 2.35 ile GCC 12'nin libstdc++'ına bağlanır, bu yüzden en az o
-kadar yeni bir ana makine gerektirir (Ubuntu 22.04, Debian 12, Fedora 36 ya da
-sonrası). Daha eski bir dağıtımda bunun yerine `cc-server` imajını çalıştırın —
-bir konteyner kendi userland'ini getirir, dolayısıyla sizin olması gereken tek
-şey çekirdektir.
+Linux arşivi, uygulamanın kendisi gibi glibc 2.35 veya daha yenisini gerektirir. Daha eski bir dağıtımda bunun yerine `cc-server` imajını çalıştırın.
 
-## Ajan arka ucu
+## İlk açılış
 
-Control Center, ajanları **adaptörler** aracılığıyla gönderir. İki tanedir,
-liste sabittir ve otomatik algılanırlar — bir yenisini kaydetmenin yolu yoktur.
+İlk açılışta masaüstü **Control Center'a hoş geldiniz** ekranını gösterir. Köşedeki ayarlar düğmesi dili ve temayı değiştirir.
 
-**Control Center (built-in)** adaptörü harici bir CLI gerektirmez: ajan döngüsü
-sunucunun içinde çalışır ve model sağlayıcılarıyla HTTP üzerinden konuşur, bu
-yüzden her zaman kullanılabilir. Bir sağlayıcıyı **Ayarlar → Sunucu → Model
-sağlayıcıları** altında bağlayın. OpenAI, Codex, Cursor ve Kimi Code tarayıcıda
-oturum açma sunar; Anthropic, OpenRouter, Google Gemini, DeepSeek,
-Mistral, xAI, z.ai ve Moonshot ise bir API anahtarı alır. Codex ile Cursor bu
-runner üzerinde sağlayıcıdır, ayrı CLI'ler değildir. z.ai kasıtlı olarak iki kez
-listelenir: **z.ai** kullandıkça öde esaslı açık platformdur ve hesap
-bakiyenizden faturalandırılır; **z.ai GLM Coding Plan** ise aboneliktir. Aynı
-hesap anahtarıdır, ancak z.ai planı farklı bir ana makineden sunar — kodlama
-planı anahtarını düz z.ai kutucuğuna yapıştırırsanız her istek
-`429 … "Insufficient balance or no resource package"` ile döner, çünkü planın
-harcayacak bir bakiyesi yoktur. Bir Claude Pro/Max aboneliği Anthropic API
-oturumu değildir; o plana bunun yerine Claude Code adaptörü üzerinden ulaşın. O
-sayfada _ekleyebileceğiniz_ şey bir **özel sağlayıcıdır** — **Özel sağlayıcılar
-→ Sağlayıcı ekle** altında OpenAI ya da Anthropic uyumlu herhangi bir uç nokta
-(Ollama, LM Studio, vLLM, özel bir kurulum).
-
-Diğer adaptör harici bir CLI'yi sarar:
-
-- **Claude Code** (`claude`): `npm install -g @anthropic-ai/claude-code`
-
-Algılama, `cc_server`'ı çalıştıran makinenin `PATH`'ini yoklar — masaüstü kendi
-sunucusunu çalıştırıyorsa aynı makine, aksi halde uzak ana makine. Claude Code
-CLI'yi istemciye değil oraya kurun. O sayfadaki **Yenile** düğmesi yoklamayı
-yeniden çalıştırır.
-
-Model listeleri her bağlı sağlayıcı tarafından canlı olarak sunulur;
-[models.dev](https://models.dev) yalnızca fiyat ve bağlam penceresi meta
-verilerini sağlar. Bkz.
-[Adaptörleri ve modelleri yönetme](/tr-TR/kilavuz/nasil-yapilir/adaptorler/).
-
-## GitHub kimlik doğrulaması
-
-Bir GitHub kimlik bilgisi **size aittir ve sunucuda yaşar**, kullanıcı
-kimliğinize göre anahtarlanır — istemci işletim sisteminin anahtarlığında
-değil. Oturum açtığınız her cihaz aynı kimlik bilgisini kullanır ve başka
-hiçbir üye onu okuyamaz.
-
-GitHub yalnızca oturum açmayla çalışır: **Ayarlar → Siz → Profil
-→ Kod barındırma** size **GitHub hesabıyla oturum aç** seçeneğini sunar ve
-yapıştırılacak bir token yoktur. Oturum açma, sunucu sahibinin seçimine göre
-sunucunun kendi GitHub App'i
-([GitHub App oluşturma](/tr-TR/kilavuz/nasil-yapilir/github-app/)) ya da Control
-Center Connect üzerinden yürür; bir çalışma alanı yöneticisi o çalışma alanı için başka oturum açma uygulamalarını **Ayarlar → Çalışma alanı → Entegrasyonlar** bölümünden seçtiyse bu seçim geçerlidir. Sunucunun kendi uygulamasıyla tarayıcı sunucuya
-kendiliğinden geri döner; Connect üzerinden ise tarayıcının gösterdiği 8
-karakterlik kodu yazarsınız ya da Control Center'ı açmasına izin verirsiniz. Bkz.
-[GitHub entegrasyonunu kurma](/tr-TR/kilavuz/nasil-yapilir/github-entegrasyonu/).
-
-İlk kurulum bu bağlantıyı ister. Sonrasında aynı kart, yeniden oturum açtığınız
-ya da bağlantıyı kestiğiniz yerdir. GitLab ve Bitbucket aynı kartı yapıştırılan
-kişisel bir token ile kullanır; bkz.
-[Bir kod barındırıcısı bağlama](/tr-TR/kilavuz/nasil-yapilir/kod-barindiricisi-baglama/).
-
-## Sunucunun nerede çalışacağını seçin
-
-Control Center, veritabanına sahip olan ve tüm işi yapan headless bir `cc_server`
-süreci üzerinde ince bir istemcidir;
-[Dağıtım ve istemciler](/tr-TR/kilavuz/kavramlar/dagitim/) bu ayrımın masaüstü,
-web ve telefon için ne anlama geldiğini açıklar.
-
-Masaüstü ilk açılışta **Control Center'a hoş geldiniz** ekranını gösterir ve üç giriş
-yolu sunar. Köşedeki ayarlar düğmesi dili ve temayı değiştirir.
-
-- **Bu uygulamada çalıştır**: masaüstü bu makinede bir `cc_server` başlatır ve
-  onu denetler, onunla loopback üzerinden konuşur. Yapılandırılacak başka bir
-  şey yoktur. [Hızlı başlangıç](/tr-TR/kilavuz/hizli-baslangic/) sayfasının
-  varsaydığı kurulum budur.
-- **Bir sunucuya bağlan**: masaüstünü başka bir yerde çalışan bir `cc_server`
-  sunucusuna WebSocket URL'siyle yönlendirin; ardından sunucu sunuyorsa tek oturum
-  açma ile giriş yapın, ya da tek kullanımlık bir davet kodu veya
-  **Eşleme anahtarı kullan** altında bir cihaz kimliği ve eşleştirme anahtarı girin.
-  Verilere o sunucu sahiptir; bu masaüstü yalnızca onu çizer.
+- **Bu uygulamada çalıştır**: masaüstü bu makinede kendi sunucusunu başlatır. Yapılandırılacak başka bir şey yoktur. Bu, [hızlı başlangıç](/tr-TR/kilavuz/hizli-baslangic/) sayfasının varsaydığı kurulumdur.
+- **Bir sunucuya bağlan**: başka bir yerde çalışan bir `cc_server`'a URL'si ve bir davet kodu ya da eşleştirme anahtarıyla bağlanın. Bkz. [Uzak bir sunucuya bağlanma](/tr-TR/kilavuz/nasil-yapilir/uzak-sunucuya-baglanma/).
 - **Eşleme bağlantısı yapıştır**: bir davet veya eşleştirme bağlantısı yapıştırın.
   İletişim kutusu bağlantının hangi sunucuya gittiğini gösterir ve yalnızca
   **Bağlan**'a tıkladığınızda bağlanır.
 
-Sunucuları sonradan **Ayarlar → Sunucu → Bağlantı ve durum** altında ekleyebilir
-ya da değiştirebilirsiniz. Geçiş yapmak yerinde yeniden bağlanır — yeniden
-başlatma yoktur. Bir tarayıcı sunucu çalıştıramaz, bu yüzden web istemcisi her
-zaman uzaktır; bkz.
-[Uzak bir sunucuya bağlanma](/tr-TR/kilavuz/nasil-yapilir/uzak-sunucuya-baglanma/).
+Sunucu başlarken, bağlanırken ya da modellerini indirirken yüzen **Sunucu etkinliği** paneli ilerlemeyi gösterir. Başarısız olan bir adım orada **Teknik ayrıntılar** bölümünü tutar; yeniden denenebilen adımlarda **Yeniden dene** de bulunur. Sunucuları daha sonra ekleyebilir ya da değiştirebilirsiniz; bunu **Ayarlar → Sunucu → Bağlantı ve durum** altında yapın.
 
-Bir sunucuyu kendiniz barındırmak için
-[Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/)
-sayfasını izleyin. İkili dosyayı derlemeyi, ilk başlatmadan önce bir eşleştirme
-anahtarı üretmeyi ve `--data-dir` / `--port` / `--bind` bayraklarını anlatır.
+Kenar çubuğunun altındaki **Yardım** düğmesi şunları açar: **Klavye kısayolları**, **Yenilikler** (sürüm notları), **Tanılama ve gizlilik**, bir sorun bildirmek için **GitHub sorunu oluştur** ve sürümü, yani **Hakkında** bölümünü.
+
+## Güncellemeler
+
+macOS ve Windows'ta uygulama, başladıktan kısa süre sonra ve günde bir kez güncellemeleri denetler; bir toplantı kaydını asla kesmez. Hemen denetlemek için **Ayarlar → Sunucu → Bakım** altında, **Hakkında** bölümündeki **Güncellemeleri denetle** seçeneğini kullanın. Linux'ta sürüm sayfası açılır ve AppImage, [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) ile yerinde güncellenebilir. Yeni bir sürümü ilk kez açtığınızda **Yenilikler** o sürümün sürüm notlarını gösterir. Bağımsız bir sunucu `cc_server update` ile güncellenir; bir konteyner ise daha yeni bir imajı çekerek güncellenir.
+
+## Ajan arka ucu
+
+Ajanlar iki adaptörden biriyle çalışır. **Control Center (built-in)** hiçbir şey kurulmasını gerektirmez: **Ayarlar → Sunucu → Model sağlayıcıları** altında bir model sağlayıcısı bağlayın. **Claude Code**, sunucuyu çalıştıran makinenin `PATH`'inde olması gereken `claude` CLI'sini sarar (`npm install -g @anthropic-ai/claude-code`). Bkz. [Adaptörleri ve modelleri yönetme](/tr-TR/kilavuz/nasil-yapilir/adaptorler/).
+
+## GitHub kimlik doğrulaması
+
+GitHub oturum açmanız sunucuda hesabınız altında saklanır; oturum açtığınız her cihaz bunu kullanır. Kurulum bunu ister; sonrasında **Ayarlar → Siz → Profil** altında, **Kod barındırma** bölümünde yer alır. GitLab ve Bitbucket aynı kartta kişisel bir token alır. Bkz. [GitHub entegrasyonunu kurma](/tr-TR/kilavuz/nasil-yapilir/github-entegrasyonu/) ve [Bir kod barındırıcı bağlama](/tr-TR/kilavuz/nasil-yapilir/kod-barindiricisi-baglama/).
 
 ## Kurulumunuzu doğrulayın
 
-1. **Ayarlar → Sunucu → Model sağlayıcıları** her iki adaptörü listeler.
-   "Control Center (built-in)" `built-in` sürümüyle bulundu olarak görünür;
-   Claude Code ise CLI'si sunucu ana makinesinin `PATH`'inde olduğunda bulundu
-   olarak görünür. Eksikse **Yenile**'ye basın.
+1. **Ayarlar → Sunucu → Model sağlayıcıları** her iki adaptörü listeler. Claude Code, CLI'si sunucu ana makinesinin `PATH`'inde ise bulundu olarak görünür. Eksikse **Yenile**'ye basın.
 2. **Ayarlar → Çalışma alanı → Depolar** bu çalışma alanının depolarını listeler
    ve **Depo ekle**, sunucu ana makinesinin klasörlerine göz atar.
-3. **Ayarlar → Çalışma alanı → Ajanlar** ilk çalışma alanınızın oluşturduğu altı
-   ajanı listeler. Her birinin çalışabilmesi için önce bir **Adaptör** ve bir
-   **Model** ayarlanmış olmalıdır.
+3. **Ayarlar → Çalışma alanı → Ajanlar** ilk çalışma alanınızın oluşturduğu altı ajanı listeler; her birinde bir **Adaptör** ve bir **Model** bulunur.
 4. **Ayarlar → Sunucu → Bakım**, altındaki **Tanılama ve gizlilik** bölümü bu ana makinenin sunduğu sandbox
    arka uçlarını, gömme modelinin durumunu ve günlüklemeyi bildirir.
 
 ## Kaynaktan derleme
 
-Yerel kitaplıklar zorunludur ve düşürülmüş bir mod yoktur: eksik bir kitaplık
-yavaş bir yol değil, sert bir başlatma hatasıdır. Onları her şeyden önce
-hazırlayın. Her Flutter ve Dart komutu `fvm` üzerinden geçer, çünkü SDK sürümü
-depo tarafından sabitlenmiştir.
+Her Flutter ve Dart komutu [fvm](https://fvm.app) üzerinden çalışır. Yerel kitaplıklar gereklidir; bunlar olmadan derleme başlamaz.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
 cd control-center
 scripts/natives/build_natives.sh
 fvm flutter pub get
-fvm flutter pub run build_runner build --delete-conflicting-outputs
+fvm dart run patchwork apply
+fvm dart run build_runner build --delete-conflicting-outputs
 fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-macOS'ta güvenli depolama (GitHub, Linear ve Google oturum açma) uygulamanın bir
-Apple ekibi tarafından imzalanmasını gerektirir — ücretsiz bir Apple ID
-yeterlidir ve bu,
-[yerel geliştirme imzalaması](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos)
-altında açıklanan tek seferlik bir kurulumdur. O olmadan uygulama yine de açılır;
-yalnızca güvenli depolama kullanılamaz. Windows ve Linux imzalama gerektirmez.
-
-Headless sunucu ikili dosyasını derlemek için önce yerel kitaplıkları aynı
-şekilde hazırlayın, sonra:
-
-```bash
-cd apps/cc_server
-fvm dart build cli
-```
-
-Derleme kancası, `build/natives/` içinde hâlihazırda ne varsa pakete kopyalar;
-bu yüzden yerel kitaplıkları hazırlamadan derlemek, içinde yerel kitaplık
-bulunmayan bir paket ve başlamayı reddeden bir sunucu üretir.
-
-Web istemcisi için `scripts/build_web.sh` kullanın (telefon PWA'sı için
-`--target remote`). CI'ın çalıştırdığı şey budur: düz bir `flutter build web`,
-derleme kimliği damgasını, Web Worker yeniden üretimini, dağıtım bildirimini ve
-varlık bütçesi denetimini atlar.
+macOS'ta güvenli depolama, uygulamanın bir Apple ekibi tarafından imzalanmasını gerektirir; ücretsiz bir Apple ID yeterlidir. Bu, [yerel geliştirme imzalaması](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos) altında anlatılan tek seferlik bir kurulumdur. Başsız sunucu için yerel kitaplıkları hazırladıktan sonra `scripts/build_server.sh` çalıştırın. Web istemcileri için `scripts/build_web.sh` kullanın (telefon uygulaması için `--target remote`).

@@ -2,19 +2,11 @@
 title: Delegate work to agents
 description: Hand a ticket to an agent in a conversation and let agents delegate sub-tasks to each other under the depth and cycle guards.
 slug: en-GB/manual/guides/delegate-tickets
-sourceHash: ad9e6a607552fea8b06f386ab610c48ac9abba6f
+sourceHash: df81a87edbd904bebb84a44bd8d2e4cf9e5ceb45
 ---
 
-This guide covers getting work off your plate and onto an agent's and what
-happens when agents pass work between themselves.
-
-:::caution[Assigning a ticket to an agent does not dispatch]
-There is no ticket dispatcher for an agent assignee. Assignment records
-ownership and nothing more — no space is created, no status changes, no agent
-starts. The exception is a ticket assigned to a **team**, which wakes that
-team's leader. Agent work for a named assignee lives in conversations, so that
-is where you start it.
-:::
+Assigning a ticket to an agent records ownership but starts nothing. Agent work
+lives in conversations, so that is where you start it.
 
 ## Hand a ticket to an agent
 
@@ -28,99 +20,42 @@ is where you start it.
 The agent picks the work up from the conversation. Its progress streams into
 that space.
 
-## What the agent receives
-
-- Your message, including the ticket reference you tagged.
-- The space to work and report in.
-- An isolated worktree from the workspace's linked repos.
-- The space's **mode**, which is what governs the run's tool surface.
-
-Mode is a property of the space, not of the ticket — a ticket has no
-mode. One agent can therefore be in `chat` in one space and `plan` in
-another. Pick it from the composer's mode dropdown (**Agent**, **Plan** or
-**Orchestrate**); `review` is set by PR-review spaces and is not selectable.
-See [Modes](/en-GB/manual/concepts/modes/).
-
-## Require a structured result
-
-An output contract is declared on the dispatch, not on the ticket:
-`expected_output_schema` plus `output_contract_mode` (strict by default). The
-agent satisfies it by calling `submit_output`, which validates the payload
-against the schema and rejects a non-conforming one.
-
-Both the accepted output and any rejections land on the **agent run log**. The
-ticket's own status is untouched by this — a failed contract does not fail the
-ticket.
-
-## Monitor progress
-
-- **The space** — live agent activity, the primary view.
-- **The ticket** — its status, as whoever moves it sets it.
-- **Observability → Live** (`/workspaces/<workspace-id>/observability`) — the
-  live agent roster.
-- **Observability → Insights** — the run log, with cost and duration.
-
-There is no dashboard screen; a bare workspace URL redirects to the inbox.
+A ticket assigned to a **team** is different: it wakes the team's leader, who
+hands the work to a member. See [Build a team](/en-GB/manual/guides/build-team/).
 
 ## Let agents delegate to each other
 
-An agent that hits a sub-problem delegates with the `delegate_task` MCP tool.
-It creates a child ticket assigned to another agent and — when you pass
-`parent_ticket_id` — records the chain so the guards can see it.
+An agent that hits a sub-problem delegates with the `delegate_task` tool. It
+creates a child ticket assigned to another agent, under `parent_ticket_id` when
+the work belongs under an existing ticket. When the child ticket completes,
+fails or is cancelled, the delegating agent is woken in the conversation it
+delegated from.
 
-Two structural guards always run at the ticketing chokepoint, never by
-prompt instruction:
-
-- **Depth cap** — a chain deeper than 3 hops is refused.
-- **Cycle detection** — a hop back to an agent already in the chain is refused.
-
-When you pass `from_agent_id`, two more guards run (production always supplies
-the resolver ports):
-
-- **Autonomy ceiling** — the delegate's effective level in the space must not
-  exceed the delegator's.
-- **Budget envelope** — delegation bills the delegator's remaining hard-stop
-  budget and cannot mint more. No policy, or an unlimited policy, passes.
-
-A refusal is loud: the tool returns the guard's reason verbatim, so the
-delegating agent sees exactly why. The `delegatedByAgentId` field records who
-delegated, forming a delegation tree.
-
-:::caution[`delegate_ticket` skips every guard]
-The older `delegate_ticket` tool is still registered and calls `createTicket`
-directly — no depth cap, no cycle check, no autonomy ceiling, no budget
-envelope. Prefer `delegate_task`.
-:::
-
-This delegation depth cap of 3 is a different limit from the built-in harness's
-subagent nesting cap of 2 — one bounds tickets between agents, the other bounds
-subagents inside a single run.
+The server refuses a delegation that goes deeper than 3 agents, loops back to
+an agent already in the chain, gives the delegate more autonomy than the
+delegator, or exceeds the delegator's budget. The delegating agent sees the
+reason. See [Guarded delegation](/en-GB/manual/concepts/tickets/#guarded-delegation).
 
 ## Put several agents on one ticket
 
-Add them as **collaborators** on the ticket (roles: assignee, collaborator,
-reviewer). That is a roster — a record of who is involved — and grants nothing
-by itself.
+Add them as **collaborators** on the ticket. That is a roster of who is
+involved and grants nothing by itself.
 
 To actually put agents in the same conversation, add them as participants from
 the space header. They can then @-mention each other there. See
 [Spaces](/en-GB/manual/guides/spaces/).
 
-## Automated ticket creation
+## Break work into sub-tickets automatically
 
-No node in the pipeline palette creates tickets, so a pipeline cannot fan work
-out as assigned tickets.
-
-The path that does exist is orchestration: approving a proposal creates a
-project and a team, compiles the proposal's sub-ticket DAG into a **pipeline
-template** (one `promptAgent` step per sub-ticket, not a `Ticket` row each)
-and starts that run. See
+Approving an orchestration proposal creates a project and a team and runs the
+proposal's sub-tickets as a pipeline. See
 [Run an orchestration](/en-GB/manual/guides/run-orchestration/).
 
 ## Related guides
 
 - [Create and manage tickets](/en-GB/manual/guides/manage-tickets/)
 - [Chat with an agent](/en-GB/manual/guides/chat-with-agent/)
+- [Agents working together](/en-GB/manual/guides/agents-working-together/)
 - [Run an orchestration](/en-GB/manual/guides/run-orchestration/)
 - [Organise work with projects](/en-GB/manual/guides/projects/)
 - [Ticket lifecycle reference](/en-GB/manual/reference/ticket-lifecycle/)
@@ -129,4 +64,3 @@ and starts that run. See
 
 - [Tickets](/en-GB/manual/concepts/tickets/)
 - [Dispatch lifecycle](/en-GB/manual/concepts/dispatch-lifecycle/)
-- [Modes](/en-GB/manual/concepts/modes/)

@@ -750,7 +750,7 @@ const _safeSubscriptions = <String>{
   'pipeline_run.watchForWorkspace',
   'pipeline_run.watchCounts',
   'pipeline_run.watchStepRunsForPipeline',
-  'pipeline_template.watchForWorkspace',
+  'pipeline.watchForWorkspace',
   'pipeline_trigger.watchForWorkspace',
   'messaging.watchSpaces',
   'messaging.watchSpaceFolders',

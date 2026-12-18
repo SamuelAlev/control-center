@@ -2,6 +2,7 @@ import 'package:cc_domain/features/pr_review/domain/entities/check_run.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/commit_status.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/issue_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_comment_hidden_reason.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_commit.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_label.dart';
@@ -302,6 +303,8 @@ class PrCacheCodec {
     'state': r.state.name,
     if (r.author != null) 'author': userToCache(r.author!),
     'body': r.body,
+    if (r.bodyHtml != null) 'body_html': r.bodyHtml,
+    if (r.hiddenReason != null) 'hidden_reason': r.hiddenReason!.name,
     'submitted_at': r.submittedAt?.toIso8601String(),
     'reactions': reactionsToCache(r.reactions),
   };
@@ -317,6 +320,8 @@ class PrCacheCodec {
         ),
         author: userFromCache(m['author']),
         body: _str(m['body']) ?? '',
+        bodyHtml: _str(m['body_html']),
+        hiddenReason: PrCommentHiddenReason.fromName(m['hidden_reason']),
         submittedAt: _date(m['submitted_at']),
         reactions: reactionsFromCache(m['reactions']),
       );
@@ -328,6 +333,8 @@ class PrCacheCodec {
     'id': c.id,
     if (c.reviewId != null) 'review_id': c.reviewId,
     'body': c.body,
+    if (c.bodyHtml != null) 'body_html': c.bodyHtml,
+    if (c.hiddenReason != null) 'hidden_reason': c.hiddenReason!.name,
     if (c.user != null) 'user': userToCache(c.user!),
     'path': c.path,
     'position': c.position,
@@ -351,6 +358,8 @@ class PrCacheCodec {
         id: _int(m['id']),
         reviewId: _intOrNull(m['review_id']),
         body: _str(m['body']) ?? '',
+        bodyHtml: _str(m['body_html']),
+        hiddenReason: PrCommentHiddenReason.fromName(m['hidden_reason']),
         user: userFromCache(m['user']),
         path: _str(m['path']) ?? '',
         position: _intOrNull(m['position']),
@@ -374,6 +383,8 @@ class PrCacheCodec {
   static Map<String, dynamic> issueCommentToCache(IssueComment c) => {
     'id': c.id,
     'body': c.body,
+    if (c.bodyHtml != null) 'body_html': c.bodyHtml,
+    if (c.hiddenReason != null) 'hidden_reason': c.hiddenReason!.name,
     if (c.user != null) 'user': userToCache(c.user!),
     'created_at': c.createdAt?.toIso8601String(),
     'reactions': reactionsToCache(c.reactions),
@@ -384,6 +395,8 @@ class PrCacheCodec {
       IssueComment(
         id: _int(m['id']),
         body: _str(m['body']) ?? '',
+        bodyHtml: _str(m['body_html']),
+        hiddenReason: PrCommentHiddenReason.fromName(m['hidden_reason']),
         user: userFromCache(m['user']),
         createdAt: _date(m['created_at']),
         reactions: reactionsFromCache(m['reactions']),

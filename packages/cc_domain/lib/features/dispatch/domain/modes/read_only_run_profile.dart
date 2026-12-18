@@ -44,7 +44,9 @@ abstract final class ReadOnlyRunProfile {
     // The conversation, its checklist and its goal.
     'get_messages', 'get_space_notes', 'todo_read', 'goal_status',
     'agent_activity', 'list_agent_presence', 'list_agents', 'list_spaces',
-    'list_space_folders',
+    'list_space_folders', 'get_space', 'list_runs', 'show_in_app',
+    'list_pipelines', 'get_pipeline', 'validate_pipeline',
+    'list_pipeline_runs', 'get_pipeline_run', 'list_schedules',
     'get_org_chart', 'list_wakes', 'list_goals', 'list_approvals',
     // Tickets and work products.
     'list_tickets', 'get_ticket', 'list_ticket_relations',

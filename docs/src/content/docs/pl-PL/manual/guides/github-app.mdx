@@ -2,12 +2,10 @@
 title: Utwórz GitHub App
 description: Daj swojemu serwerowi własną GitHub App jednym kliknięciem, zainstaluj ją tam, gdzie są Twoje repozytoria, tak aby wszyscy w organizacji mogli z niej korzystać z dowolnego serwera.
 slug: pl-PL/podrecznik/poradniki/github-app
-sourceHash: e58a9f9ff53eb59fe1059dcd8898c41b284a1e85
+sourceHash: f79fbaf0af091786152b2100affe52c8300a18f7
 ---
 
-Ten poradnik pokazuje, jak dać serwerowi własną GitHub App. Zajmuje to około
-dwóch minut, robi to wyłącznie właściciel serwera i trzeba to zrobić tylko raz
-na serwer.
+Robi to tylko właściciel serwera, raz na serwer, i zajmuje to około dwóch minut.
 
 :::note[Możesz tego nie potrzebować]
 Przy włączonym Control Center Connect ludzie logują się do GitHuba przez
@@ -19,27 +17,7 @@ aplikacja serwera jest używana tylko wtedy. Zobacz [Control Center Connect](/pl
 Aby następnie zalogować się na własne konto, zobacz
 [Skonfiguruj integrację GitHub](/pl-PL/podrecznik/poradniki/integracja-github/).
 
-## Co robi aplikacja
-
-Jedna rejestracja obsługuje dwa różne zadania:
-
-| Zadanie                | Co na nie odpowiada                             | Dlaczego to ważne                                                                                 |
-| ---------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| **Osoba się loguje**   | Identyfikator klienta i sekret klienta aplikacji | Każdy dostaje własne poświadczenie GitHub, na serwerze, na każdym urządzeniu                      |
-| **Serwer działa**      | Identyfikator aplikacji i klucz prywatny        | Agenci, pipeline'y, odpytywanie i odpowiedzi bota dostają tokeny dla jednego repozytorium naraz   |
-
-Drugie zadanie nigdy nie pożycza całego poświadczenia osoby. Każdy token, który
-tworzy serwer, obejmuje jedno repozytorium i jest ograniczony do tego, co może
-tam zrobić odpowiedzialny członek. Do odczytu połączonego repozytorium wystarczy
-aplikacja; wszystko, co zapisuje, wymaga członka, który może wykonywać push.
-Automatyzacja nigdy nie zatwierdza pull requesta.
-
-Aplikacja serwera obowiązuje tylko przy **Użyj własnych aplikacji**. Przy aplikacjach
-Control Center albo własnym Connect to Connect obsługuje każdą ścieżkę, także GitHub;
-aplikacja serwera pozostaje zapisana, ale nieużywana, aż przełączysz z powrotem.
-Obszar roboczy na własnych aplikacjach ([Daj jednemu obszarowi roboczemu własną aplikację](#daj-jednemu-obszarowi-roboczemu-własną-aplikację)) używa zamiast tego własnej aplikacji, niezależnie od trybu serwera. Aplikacja, której brakuje części pól, to błąd,
-a nie przejście na rozwiązanie zapasowe: logowania do GitHuba są odrzucane, dopóki nie
-ustawi się wszystkich pól.
+Aplikacja pełni dwie role: ludzie logują się przez nią, a serwer pobiera z niej tokeny dla agentów, potoków i odpytywania, po jednym repozytorium naraz i nigdy poza to, co odpowiedzialny członek może tam zrobić. Aplikacja z brakującymi polami to błąd, a nie powrót do innej konfiguracji: logowania do GitHuba są odrzucane, dopóki wszystkie pola nie zostaną ustawione.
 
 ## Wymagania wstępne
 
@@ -65,15 +43,13 @@ ustawi się wszystkich pól.
    aplikacji, klucz prywatny, identyfikator klienta i sekret klienta, a potem
    otwiera stronę instalacji aplikacji
 
-Nic nie jest kopiowane ręcznie, a kod konwersji trafia z GitHuba prosto na Twój
-serwer. Link działa raz i wygasa po dziesięciu minutach; jeśli wygaśnie, kliknij
-ponownie **Utwórz moją aplikację GitHub**.
+Link działa raz i wygasa po dziesięciu minutach; jeśli wygaśnie, kliknij ponownie **Utwórz moją aplikację GitHub**.
 
 Aplikacja nazywa się `Control Center <code>` i prosi dokładnie o to, czego
 używa Control Center:
 
 | Uprawnienie                                | Dostęp            |
-| ------------------------------------------ | ----------------- |
+| ------------------------------------------ | -------------- |
 | Metadata                                   | Odczyt            |
 | Contents                                   | Odczyt i zapis    |
 | Pull requests                              | Odczyt i zapis    |
@@ -101,13 +77,7 @@ Aby później zainstalować ją na innym koncie, administrator obszaru roboczego
 przechodzi do **Ustawienia → Obszar roboczy → Integracje**, znajduje **Instalacje aplikacji GitHub** na karcie **Aplikacja GitHub** w sekcji Hosting kodu i klika **Zainstaluj aplikację GitHub**. Lista pokazuje każde konto, na którym aplikacja jest zainstalowana,
 i oznacza zawieszoną instalację.
 
-## Udostępnij instalację organizacji
-
-Organizacja instaluje GitHub App jeden raz. Potem każdy w organizacji, kto loguje się do GitHuba na serwerze Control Center, może korzystać z tej instalacji, niezależnie od tego, czy serwer jest jego, kolegi, czy jego własny. Nie ma nic do autoryzowania dla poszczególnych serwerów.
-
-Każdy token, jaki dostaje serwer, należy do zalogowanej osoby i jest ograniczony do jednego repozytorium oraz do jej roli w nim, więc nigdy nie sięga dalej, niż mogłaby na GitHubie. Dziennik audytu GitHuba pokazuje tę osobę, działającą przez aplikację.
-
-Aby Control Center nie mógł sięgać do organizacji, właściciel organizacji usuwa instalację albo zawęża jej repozytoria na GitHubie. Usunięcie osoby z organizacji też kończy jej dostęp.
+Organizacja instaluje aplikację raz; potem każdy jej członek, który zaloguje się przez aplikację, może z niej korzystać z dowolnego serwera. Aby zatrzymać dostęp Control Center do organizacji, właściciel organizacji usuwa instalację albo zawęża jej repozytoria w GitHubie.
 
 ## Albo zarejestruj ją ręcznie
 
@@ -115,7 +85,7 @@ Karta **Aplikacje dostawców** przyjmuje też wartości bezpośrednio, dla
 aplikacji, którą zarejestrowałeś sam:
 
 | Grupa                              | Pola                                                                                            |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------- |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- |
 | **Działanie jako serwer**          | **Identyfikator aplikacji** i **Klucz prywatny** (cały `.pem`, łącznie z wierszami `BEGIN` i `END`) |
 | **Logowanie ludzi**                | **Identyfikator klienta** i **Sekret klienta**. **Adresy URL wywołania zwrotnego** pokazują adres do zarejestrowania, dosłownie |
 | **Rozmowy przy pull requestach**   | **Login bota**, ustalany przy teście połączenia                                                 |
@@ -125,6 +95,8 @@ dokładnie tak, jak pokazuje go karta, pozostaw włączone **Expire user
 authorization tokens** i przyznaj uprawnienia z tabeli powyżej. Kliknij
 **Test**: pyta GitHuba, na których kontach aplikacja jest zainstalowana, więc
 „zapisano” i „działa” nie zostaną pomylone.
+
+Aby zmienić klucz prywatny aplikacji lub sekret klienta, wygeneruj nowy na stronie aplikacji w GitHubie, wklej go w **Aplikacje dostawców** i kliknij **Test**.
 
 ## Skonfiguruj ją z pliku `.env` serwera
 
@@ -154,7 +126,7 @@ Obszar roboczy może działać na własnej aplikacji zamiast aplikacji serwera:
 2. Na karcie **Control Center Connect** wybiera **Użyj własnych aplikacji** i klika **Zastosuj**. Wszyscy w obszarze roboczym logują się ponownie przez aplikacje obszaru roboczego
 3. Karta **Aplikacja GitHub** w sekcji Hosting kodu zawiera teraz pola aplikacji: **Identyfikator aplikacji** i **Klucz prywatny** w sekcji **Działa w imieniu tego obszaru roboczego**, **Identyfikator klienta** i **Sekret klienta** w sekcji **Logowanie ludzi**. Po wypełnieniu kliknij **Test**
 
-Członkowie logują się wtedy do tej aplikacji dla tego obszaru roboczego. Obszar roboczy na własnych aplikacjach nigdy nie przechodzi na aplikację serwera ani na Connect: dopóki jego pola nie są kompletne, jego praca z GitHubem jest odrzucana. Ten sam wybór obejmuje Kalendarz Google, Linear i wyszukiwanie GIF, każdy z własnymi polami obok dostawcy na tej samej stronie. Zobacz [Daj jednemu obszarowi roboczemu własną aplikację Linear](/pl-PL/podrecznik/poradniki/integracja-linear/#daj-jednemu-obszarowi-roboczemu-własną-aplikację-linear) oraz [Daj jednemu obszarowi roboczemu własnego klienta Google](/pl-PL/podrecznik/poradniki/podlaczanie-kalendarza/#daj-jednemu-obszarowi-roboczemu-własnego-klienta-google). Pozostałe wybory na tej karcie i to, co każdy z nich robi, opisuje [Wybór dla każdego obszaru roboczego](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/#wybór-dla-każdego-obszaru-roboczego).
+Członkowie logują się wtedy do tej aplikacji dla tego obszaru roboczego. Obszar roboczy na własnych aplikacjach nigdy nie przechodzi na aplikację serwera ani na Connect: dopóki jego pola nie są kompletne, jego praca z GitHubem jest odrzucana. Ten sam wybór obejmuje Kalendarz Google, Linear i wyszukiwanie GIF; zobacz [Daj jednemu obszarowi roboczemu własną aplikację Linear](/pl-PL/podrecznik/poradniki/integracja-linear/#daj-jednemu-obszarowi-roboczemu-własną-aplikację-linear) oraz [Wybór dla każdego obszaru roboczego](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/#wybór-dla-każdego-obszaru-roboczego).
 
 ## Rozwiązywanie problemów
 
@@ -195,4 +167,3 @@ Installed GitHub Apps** danego konta.
 - [Rozmawiaj z Control Center z PR w GitHub](/pl-PL/podrecznik/poradniki/rozmowy-w-pr-github/)
 - [Połącz host kodu](/pl-PL/podrecznik/poradniki/podlaczanie-hosta-kodu/)
 - [Uruchom serwer Connect](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-connect/)
-- [Zarządzaj kluczami API](/pl-PL/podrecznik/poradniki/klucze-api/)

@@ -34,7 +34,7 @@ class RpcPipelineRunRepository
   /// the same mapper instead of duplicating it.
   static PipelineRun runFromDto(PipelineRunDto d) => PipelineRun(
     id: d.id,
-    templateId: d.templateId,
+    pipelineId: d.pipelineId,
     workspaceId: d.workspaceId,
     status: PipelineRunStatus.fromString(d.status),
     state: d.state,
@@ -58,8 +58,8 @@ class RpcPipelineRunRepository
     errorStackTrace: d.errorStackTrace,
     parentPipelineRunId: d.parentPipelineRunId,
     parentStepId: d.parentStepId,
-    templateVersion: d.templateVersion,
-    templateSnapshot: _snapshotFromWire(d.templateSnapshot),
+    pipelineVersion: d.pipelineVersion,
+    pipelineSnapshot: _snapshotFromWire(d.pipelineSnapshot),
     totalCostMicros: d.totalCostMicros,
     totalTokens: d.totalTokens,
     dryRun: d.dryRun,
@@ -158,13 +158,13 @@ class RpcPipelineRunRepository
 
   @override
   Future<PipelineRun?> activeForDedupKey({
-    required String templateId,
+    required String pipelineId,
     required String workspaceId,
     required String dedupKey,
   }) async {
     final dto = await _remote.activeForDedupKey(
       workspaceId: workspaceId,
-      templateId: templateId,
+      pipelineId: pipelineId,
       dedupKey: dedupKey,
     );
     return dto == null ? null : runFromDto(dto);

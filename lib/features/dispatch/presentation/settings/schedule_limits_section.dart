@@ -207,6 +207,7 @@ class _ScheduleLimitsSectionState extends ConsumerState<ScheduleLimitsSection> {
         description: description,
         hint: l10n.dispatchLimitRange(max),
         error: ok ? null : l10n.dispatchLimitRange(max),
+        trailingControl: true,
         controlWidth: 200,
         child: CcTextField(
           controller: c,
@@ -255,6 +256,7 @@ class _ScheduleLimitsSectionState extends ConsumerState<ScheduleLimitsSection> {
             label: l10n.dispatchLimitZone,
             description: l10n.dispatchLimitZoneHelp,
             error: _zoneOk ? null : l10n.scheduleZoneInvalid,
+            trailingControl: true,
             controlWidth: 200,
             // RTL carve-out: an IANA zone name is an identifier.
             child: Directionality(

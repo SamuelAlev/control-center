@@ -2,204 +2,129 @@
 title: Configura le notifiche
 description: Attiva o disattiva le categorie, imposta un orario di silenzio e un suono e scopri quali notifiche ti arrivano e dove.
 slug: it-IT/manuale/guide/notifiche
-sourceHash: b1e5bb3b8a13bbbbd169916ab8e7cd7bdd403c1a
+sourceHash: 49082a4826edafe68a578d95263763aff91823d2
 ---
 
-Questa guida ti mostra come configurare le notifiche e che cosa controlla
-davvero ogni impostazione.
+Le notifiche arrivano su tre superfici:
 
-Le notifiche arrivano su due superfici. Il **centro notifiche** — la campanella
-nella barra del titolo — legge un feed durevole per spazio di lavoro sul server.
-I **toast del sistema operativo** sono un percorso separato, solo desktop,
-alimentato dai frame live inviati dal server.
-
-:::note[La build web non mostra notifiche di sistema]
-La pipeline dei toast viene costruita solo dal bootstrap desktop. Su
-`app.usectrl.dev` non ci sono toast di sistema, né suoni di notifica né banner
-ambientali — la campanella e la sua cronologia funzionano comunque, perché
-leggono il feed del server. Il client per il telefono non ha alcuna superficie di
-notifica.
-:::
+- **Il centro notifiche**, la campanella, che conserva la cronologia di ogni spazio di lavoro sul server. È presente nelle app desktop e web.
+- **Notifiche di sistema** con suono, dall'app desktop. L'app web su `app.usectrl.dev` non ne mostra.
+- **Avvisi sul telefono**, dall'app Remote dopo averli attivati (vedi [Ricevi avvisi sul telefono](#ricevi-avvisi-sul-telefono)).
 
 ## Attiva o disattiva le categorie
 
 1. Vai su **Impostazioni → Tu → Notifiche**
 2. Lascia attiva **Abilita notifiche**
-3. Attiva o disattiva le categorie che vuoi. Ce ne sono esattamente diciassette:
+3. In **Eventi**, attiva le categorie che vuoi:
 
-| Categoria                      | Si attiva quando                                                                     |
-| ------------------------------ | ------------------------------------------------------------------------------------ |
-| Agente completato              | Un agente ha risposto in un'esecuzione avviata da te, oppure l'esecuzione non è riuscita |
-| Un agente ti aspetta           | Un agente ha bisogno della tua approvazione, ti ha fatto una domanda o è fermo su una credenziale |
-| PR pubblicata                  | Un agente ha pubblicato una PR                                                       |
-| PR unita                       | Una PR è stata unita                                                                 |
-| Nuovi messaggi                 | Qualcuno ti ha menzionato in uno spazio                                              |
-| Menzionato in una pull request | Il polling delle notifiche di GitHub ha rilevato che sei stato menzionato in una PR  |
-| Revisione richiesta            | La tua revisione è stata effettivamente richiesta su una PR non in bozza             |
-| Revisione non aggiornata       | Sono arrivati nuovi commit su una pull request che hai già revisionato               |
-| Pronto per l'unione            | Una pull request che hai creato è diventata unibile, o ha smesso di esserlo          |
-| Decisioni di revisione         | Un revisore ha approvato, chiesto modifiche o ha avuto un'approvazione annullata     |
-| Controlli                      | La CI è fallita su una pull request che hai creato, o è tornata verde                |
-| Discussioni di revisione       | Qualcuno ha risposto o risolto una discussione a cui partecipi                       |
-| Ticket assegnato               | Un ticket è stato assegnato                                                          |
-| Stato del ticket cambiato      | Un ticket ha cambiato stato                                                          |
-| Riunione in arrivo             | Una riunione del calendario è dentro la tua finestra di anticipo                     |
-| Calendario disconnesso         | Il token OAuth di un calendario collegato è scaduto                                  |
-| Aggiornamenti sui recinti      | Un recinto è stato preso in carico, recuperato o ha fallito                          |
+| Gruppo | Categoria | Si attiva quando |
+| ------------- | ------------------------- | -------------------------------------------------------------------------- |
+| Agenti | Agente completato | Un agente ha risposto in un'esecuzione avviata da te, oppure l'esecuzione è fallita |
+| Agenti | Agente richiede attenzione | Un agente richiede la tua approvazione, una risposta o credenziali funzionanti, oppure una policy blocca un'azione |
+| Pull request | PR pubblicata | Un agente ha pubblicato una PR |
+| Pull request | PR unita | Una PR è stata unita |
+| Pull request | Menzionato in una pull request | Sei stato menzionato in una PR |
+| Pull request | Revisione richiesta | È stata richiesta la tua revisione su una PR non in bozza |
+| Pull request | Revisione non aggiornata | Sono arrivati nuovi commit su una pull request che hai già revisionato |
+| Pull request | Pronto per l'unione | Una pull request che hai creato è diventata unibile, o ha smesso di esserlo |
+| Pull request | Decisioni di revisione | Un revisore ha approvato, chiesto modifiche o ha visto annullata un'approvazione |
+| Pull request | Controlli | La CI è fallita su una pull request che hai creato, o è tornata verde |
+| Pull request | Discussioni di revisione | Qualcuno ha risposto o risolto una discussione a cui partecipi |
+| Pull request | Promemoria per le pull request | Un promemoria che hai impostato su una pull request è scaduto |
+| Messaggi | Nuovi messaggi | Qualcuno ti ha menzionato in uno spazio |
+| Ticket | Ticket assegnato | Un ticket è stato assegnato |
+| Ticket | Stato del ticket cambiato | Un ticket ha cambiato stato |
+| Calendario | Riunione in arrivo | Una riunione del calendario rientra nel tuo anticipo |
+| Calendario | Calendario disconnesso | Un account di calendario collegato deve essere ricollegato |
+| Macchine | Aggiornamenti sui recinti | Un recinto è stato preso in carico, recuperato o ha fallito |
 
-Tutto ciò che è fuori da questa lista non può essere notificato né filtrato — non
-esiste una categoria «tutto il resto».
+Un obiettivo o una pianificazione terminati contano come **Agente completato**. Un obiettivo in attesa della tua revisione, una proposta di miglioramento, un'esecuzione di pipeline trattenuta al limite di costo e il riepilogo giornaliero di ciò che ti aspetta contano come **Un agente richiede attenzione**. Ognuno raggiunge la persona che ha avviato l'obiettivo, la pianificazione o l'esecuzione.
 
-Il lavoro di lunga durata usa le prime due categorie. Un obiettivo terminato e una pianificazione terminata contano come **Agente completato**; un obiettivo in attesa della tua revisione, una proposta di miglioramento, un'esecuzione di pipeline trattenuta al tetto di costo e il riepilogo giornaliero di ciò che ti aspetta contano come **Un agente ti aspetta**. Ciascuno raggiunge la persona che lo riguarda: chi ha avviato l'obiettivo, la pianificazione o l'esecuzione.
+Per silenziare le notifiche delle pull request di un repository, scegli **Silenzia questo repository** su una notifica nella campanella. Annullalo sotto **Repository silenziati** nella pagina delle impostazioni.
 
-**Un agente ti aspetta** si attiva quando inizia un'attesa: un'approvazione in sospeso (comprese le concessioni di esecuzione nel
-sandbox e le approvazioni degli strumenti di Claude Code), una domanda
-`ask_user` o un'esecuzione bloccata perché la sua credenziale non può servirla.
-Apre lo spazio in cui rispondi e resta in silenzio mentre stai già guardando
-quello spazio.
+Queste preferenze seguono il tuo utente su tutti i dispositivi su cui accedi. Il volume resta per dispositivo.
 
-Sul desktop, queste notifiche si comportano diversamente dalle altre:
+## Rispondi a un agente dalla notifica
+
+Sul desktop, le notifiche **Un agente richiede attenzione** si comportano diversamente dalle altre:
 
 - **Sono contrassegnate come urgenti per il sistema.** Su macOS possono superare
   una modalità Full immersion che consente le notifiche urgenti di Control
   Center.
-- **Puoi rispondere a un'approvazione dalla notifica.** **Approva** e **Nega**
-  inviano la tua risposta senza aprire l'app. Il server la verifica come fa con
-  la scheda nell'app. Per approvare per un certo periodo, apri invece la scheda.
-- **Un'attesa senza risposta te lo ricorda.** Se nessuno risponde, la notifica
-  ricompare come **Ancora in attesa: …** 3, 10, 25 e 45 minuti dopo l'inizio
-  dell'attesa. Ogni promemoria sostituisce la notifica precedente invece di
-  aggiungerne un'altra. I promemoria vengono saltati mentre una finestra di
-  Control Center è in primo piano, perché la scheda di approvazione e la
-  campanella sono già davanti a te.
-- **Scompare quando l'attesa finisce**, in qualunque modo sia stata risolta,
-  così non premi mai un pulsante su una richiesta già chiusa.
-
-Queste preferenze seguono il tuo utente su tutti i dispositivi, così telefono e
-portatile restano allineati. Il volume è l'eccezione voluta e resta per
-dispositivo.
+- **Puoi rispondere a un'approvazione dalla notifica.** **Approva** e **Nega** inviano la tua risposta senza aprire l'app. Per approvare per un certo periodo, apri invece la scheda.
+- **Un'attesa senza risposta te lo ricorda.** Se nessuno risponde, la notifica ricompare come **Ancora in attesa: …** 3, 10, 25 e 45 minuti dopo l'inizio dell'attesa, sostituendo quella precedente. I promemoria vengono saltati mentre una finestra di Control Center è in primo piano.
+- **Scompare quando l'attesa finisce**, in qualunque modo sia stata risolta.
 
 ## Imposta l'orario di silenzio
 
-1. Nella stessa pagina, attiva **Quiet hours**
-2. Digita un'ora di inizio e una di fine nel formato `HH:MM` (la finestra
-   predefinita è 22:00–08:00)
+1. In **Pianificazione**, attiva **Quiet hours**
+2. Digita un'ora di inizio e una di fine nel formato a 24 ore (la finestra predefinita è 22:00–08:00)
 
-Durante l'orario di silenzio, le notifiche non urgenti vengono scartate — non
-messe in coda e riprodotte più tardi.
+Durante l'orario di silenzio, le notifiche non urgenti vengono scartate, non messe in coda per dopo.
 
-Due categorie sono **urgenti** e arrivano sempre, bypassando l'orario di silenzio
-_e_ la modalità focus: **Riunione in arrivo** e **PR pubblicata**. Un avviso di
-riunione che vedi solo dopo è inutile, ed è per questo che funziona così.
-
-## Scegli un suono
-
-1. Scorri fino a **Suono di notifica**
-2. Scegli uno degli undici suoni inclusi, oppure **Nessuno**
-3. Premi il pulsante di prova per ascoltarlo e regola il volume con il cursore
-
-L'app riproduce il suono da sé; la notifica di sistema viene consegnata in
-silenzio, così non lo senti mai due volte.
+Due categorie sono **urgenti** e arrivano sempre, bypassando l'orario di silenzio _e_ la modalità focus: **Riunione in arrivo** e **PR pubblicata**.
 
 ## Imposta l'anticipo dell'avviso
 
-1. Scorri fino a **Anticipo dell'avviso**
-2. Scegli **5**, **10**, **15** o **30** minuti
+Sotto **Pianificazione**, scegli un **Anticipo dell'avviso** di 5, 10, 15 o 30 minuti (predefinito 5). È quanto in anticipo rispetto a un evento del calendario si attiva **Riunione in arrivo**.
 
-È quanto tempo prima di un evento del calendario si attiva la notifica
-**Riunione in arrivo**. Il valore predefinito è 5 minuti.
+## Scegli un suono
+
+1. In **Suono**, scegli un **Suono di notifica**, oppure **Nessuno**
+2. Premi **Test** per ascoltarlo e imposta il **Volume**
 
 ## Sapere quando una notifica viene soppressa
 
-Una notifica viene scartata, in silenzio, quando vale una qualsiasi di queste
-condizioni:
+Una notifica di sistema viene scartata quando è vera una di queste condizioni:
 
 - Le notifiche sono disattivate a livello globale, oppure la sua categoria è
   disattivata
-- Ti trovi già sulla route verso cui ti porterebbe — e, per un messaggio, sei già
-  in quello spazio
+- Una finestra di Control Center è in primo piano e sei già nella pagina che aprirebbe (per un messaggio, in quello spazio)
 - È in corso una sessione focus con **Blocca notifiche** attivo e la categoria
   non è urgente
 - L'orario di silenzio è attivo e la categoria non è urgente
 
-Questi controlli valgono per i toast di sistema. La campanella durevole registra
-comunque l'evento.
+La campanella registra comunque l'evento.
 
-Alcune notifiche sono **silenziose**: il server le segna perché arrivino alla campanella senza toast, suono o notifica push rumorosa sul telefono. Una pianificazione terminata e un obiettivo terminato sono silenziosi. Un obiettivo in attesa della tua revisione non lo è.
+Alcune notifiche sono **silenziose**: arrivano alla campanella senza una notifica di sistema, un suono o un avviso rumoroso sul telefono. Una pianificazione terminata e un obiettivo terminato sono silenziosi. Un obiettivo in attesa della tua revisione non lo è.
 
-Altre due soppressioni avvengono più a monte, in ciò che il server invia del
-tutto:
+Il server decide anche chi viene avvisato:
 
 - Un messaggio non menzionato proveniente da un'altra **persona** non diventa mai
   una notifica
 - In uno spazio condiviso, la risposta di un agente notifica chi ha avviato
   quell'esecuzione, non ogni membro
-- Gli spazi agente-agente sono silenziati nella barra laterale, quindi non
-  incrementano mai il badge dei non letti delle persone
-
-All'interno di uno spazio non c'è un angolo tranquillo: ogni conversazione notifica allo stesso modo, discussioni comprese. Lo stato di lettura è tracciato per conversazione, e uno spazio è non letto finché una delle sue conversazioni lo è.
+- Un'esecuzione avviata da una pianificazione o da un monitoraggio che termina senza problemi non invia nulla, a meno che non menzioni qualcuno
 
 ## Leggi e cancella il centro notifiche
 
-1. Fai clic sulla campanella nella barra del titolo
+Fai clic sulla campanella nella barra del titolo. Aprirla **non** segna tutto come letto: usa **Segna tutte come lette**, oppure il menu di una singola voce (**Segna come letta**, **Segna come non letta**, **Elimina**, **Silenzia questo repository**). **Cancella tutto** nasconde tutto ciò che è elencato al momento. Lo stato di lettura ti segue su tutti i dispositivi.
 
-Il popover mostra l'attività recente e collega ogni voce direttamente a ciò di
-cui parla. Aprirlo **non** segna tutto come letto — usa **Segna tutte come lette**
-nell'intestazione, oppure segna una singola riga. Lo stato di lettura segue il tuo
-utente su tutti i dispositivi.
+Ogni spazio di lavoro conserva le sue ultime 200 notifiche; quelle più vecchie scompaiono indipendentemente dallo stato di lettura.
 
-:::note[Cancella tutto è una filigrana, non un'eliminazione]
-**Cancella tutto** imprime una filigrana per utente che nasconde tutto ciò che è
-più vecchio; le righe restano. A parte questo, ogni spazio di lavoro conserva solo
-le sue **200** righe di feed più recenti, eliminate man mano che ne arrivano di
-nuove, mentre la campanella si iscrive alle **50** più recenti e il popover ne
-elenca fino a **15**. La cronologia oltre questi limiti è persa,
-indipendentemente dallo stato di lettura.
-:::
+## Ricevi avvisi sul telefono
+
+L'app Remote su un [telefono associato](/it-IT/manuale/guide/associa-dispositivo/) consegna gli avvisi anche quando è chiusa, una volta attivate le sue **Notifiche in background**. Vedi [Attiva le notifiche](/it-IT/manuale/guide/usa-sul-telefono/#attiva-le-notifiche).
 
 ## Risoluzione dei problemi
 
 ### Nessuna notifica di sistema su macOS
 
-L'autorizzazione viene richiesta in modo nativo all'avvio dell'app. Se l'hai
-rifiutata, riabilita Control Center in Impostazioni di Sistema → Notifiche; non
-c'è alcun prompt nell'app per riproporla.
+Control Center chiede il permesso all'avvio dell'app. Se l'hai negato, riattivalo in Impostazioni di Sistema → Notifiche.
 
 ### Mi sfuggono le notifiche di approvazione su macOS
 
-Per impostazione predefinita macOS mostra le notifiche di Control Center come
-banner, e un banner scompare dopo pochi secondi. Per tenerle sullo schermo
-finché non agisci, imposta lo stile di avviso di Control Center su
-**Persistente** in Impostazioni di Sistema → Notifiche. Un'approvazione senza
-risposta ricompare anche come promemoria (vedi
-[Attiva o disattiva le categorie](#attiva-o-disattiva-le-categorie)).
-
-### Sulla build web non arriva nulla
-
-È previsto — la build web non ha alcuna pipeline di notifiche di sistema. Usa la
-campanella.
-
-### Il badge della campanella segna zero ma c'è chiaramente attività nuova
-
-Finché il flusso dei marcatori di lettura non si risolve dopo la connessione, le
-voci vengono mostrate come lette per evitare un badge che lampeggia e poi si
-svuota. Si stabilizza quando il marcatore è caricato.
+macOS mostra le notifiche di Control Center come banner, che scompaiono dopo pochi secondi. Per tenerle sullo schermo finché non agisci, imposta lo stile di avviso di Control Center su **Persistente** in Impostazioni di Sistema → Notifiche.
 
 ### L'esecuzione di un agente è terminata ma non mi è arrivato nulla
 
-Verifica di non essere già stato nello spazio in cui è successo — una route
-attiva sopprime il proprio toast di sistema. In uno spazio condiviso,
-un'esecuzione avviata da qualcun altro notifica quella persona, non te. Un turno
-terminato senza risposta e senza errori non invia nulla.
-
-Un'esecuzione avviata da una pianificazione o da un monitoraggio che termina senza problemi non invia nulla, a meno che non menzioni qualcuno. Un obiettivo concluso o una pianificazione terminata arrivano alla campanella senza toast.
+Verifica di non stare già guardando lo spazio in cui è successo. In uno spazio condiviso, un'esecuzione avviata da qualcun altro notifica quella persona, non te. Un turno terminato senza risposta e senza errori non invia nulla.
 
 ## Guide correlate
 
 - [Usa la modalità focus e i paesaggi sonori](/it-IT/manuale/guide/modalita-focus/)
 - [Gestisci la posta in arrivo](/it-IT/manuale/guide/gestisci-posta-in-arrivo/)
 - [Cura le tue notizie](/it-IT/manuale/guide/notizie/)
-
-## Concetti correlati
-
-- [Eventi di dominio](/it-IT/manuale/concetti/eventi-di-dominio/)
+- [Tieni l'app nella barra dei menu](/it-IT/manuale/guide/app-desktop/)
+- [Usa Control Center sul telefono](/it-IT/manuale/guide/usa-sul-telefono/)
+- [Personalizza l'app](/it-IT/manuale/guide/personalizza/)

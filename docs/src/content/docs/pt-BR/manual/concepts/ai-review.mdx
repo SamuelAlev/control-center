@@ -2,78 +2,36 @@
 title: Revisão com IA
 description: Como uma pull request se torna uma pull request revisada — espaços de revisão, nós de revisão e consenso entre pares, coortes e eixos, o veredito Ship/Hold/Block e por que a publicação continua sendo um passo que você dá.
 slug: pt-BR/manual/conceitos/revisao-com-ia
-sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
+sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
 ---
 
 ## A forma de uma revisão
 
-Uma revisão com IA é uma execução do pipeline `pr_review` predefinido contra uma
-pull request aberta. O pipeline abre o espaço de revisão da PR, distribui
-agentes revisores para ler o diff no checkout isolado desse espaço, cada um
-registra seus achados como **nós de revisão** estruturados, um agente líder os
-verifica contra o código e consolida o que se sustenta em um passo a passo e um finalizador calcula um único veredito:
-**Ship**, **Hold** ou **Block**. O que o pipeline nunca faz é publicar —
-publicar no GitHub é um passo separado e deliberado que uma pessoa dá.
-
-O restante desta página explica as peças e por que elas têm esse formato.
+Uma revisão com IA é uma execução do pipeline `pr_review` predefinido contra uma pull request aberta. O pipeline abre o espaço de revisão da PR, distribui agentes revisores para ler o diff no checkout isolado desse espaço, cada um registra seus achados como **nós de revisão** estruturados, um agente líder os verifica contra o código e consolida o que se sustenta em um passo a passo, e um finalizador calcula um único veredito: **Ship**, **Hold** ou **Block**.
 
 ## Um espaço de revisão por PR
 
-O contexto de revisão de uma PR é um espaço de mensagens — modo `review`, tipo
-`pr` — ligado à pull request por uma **associação de espaço de revisão**. Ele é
-criado de forma idempotente: a página da PR, o pipeline de revisão e as
-superfícies de chat resolvem o _único_ espaço de apoio da PR pelo mesmo caminho
-de código, então um modelo que revisa uma PR e uma pessoa que a abre nunca podem
-acabar em duas salas diferentes olhando para dois checkouts diferentes.
-
-O worktree isolado do espaço tem a PR em checkout na sua ref de head. Uma sala
-também significa um checkout: cada revisor trabalha no mesmo espaço, em vez de
-cada um receber seu próprio clone do espaço de trabalho.
-
-Cada revisor publica em seu próprio fluxo nomeado dentro desse único espaço, e
-os achados são mensagens `review_node`, não prosa solta. A coleta em todo o
-espaço no final é intencional — um veredito calculado a partir dos achados de
-uma única thread seria, silenciosamente, um veredito sobre um único revisor.
-
-A associação carrega uma escada de status — `requested` → `in progress` →
-`awaiting approval` → `completed` — e é ela que condiciona o botão **Publicar
-no GitHub** na aba Revisão da PR.
+Cada pull request tem um espaço de revisão, com checkout no head da PR. Cada revisor publica em seu próprio fluxo nomeado dentro desse espaço, e o veredito é calculado sobre o espaço inteiro, nunca sobre o fluxo de um único revisor.
 
 ## Níveis de revisão
 
-Até onde uma revisão vai é uma política do espaço de trabalho com três níveis,
-definida em **Configurações → Espaço de trabalho → Geral**, no cartão
-**Política do espaço de trabalho**:
+Uma revisão roda em um de três níveis. O padrão do espaço de trabalho é definido em **Configurações → Espaço de trabalho → Geral**, no cartão **Política do espaço de trabalho**, e **Ask AI** pode escolher outro nível para uma pull request.
 
-| Nível       | Revisores distribuídos                        | Relato                                        |
-| ----------- | --------------------------------------------- | --------------------------------------------- |
-| `light`     | Apenas engenheiro                             | Só o que realmente importa                    |
-| `balanced`  | Engenheiro, QA, arquiteto (o padrão)          | A passagem padrão                             |
-| `thorough`  | Todos os cinco, incluindo segurança e desempenho | Apenas o que o próprio revisor duvida é rebaixado |
+- `light` executa apenas o revisor de engenharia e recolhe os achados abaixo de importante ou com confiança abaixo de 80%
+- `balanced`, o padrão, adiciona os revisores de QA e de arquitetura, e recolhe os achados abaixo de menor ou com confiança abaixo de 70%. Uma mudança apenas na documentação pula QA e arquitetura, e caminhos alterados que parecem sensíveis a segurança ou a desempenho adicionam o revisor de segurança ou de desempenho
+- `thorough` executa os cinco revisores e recolhe apenas os achados com confiança abaixo de 50%
 
-O nível move dois controles ao mesmo tempo: quais revisores são distribuídos,
-imposto pelos portões de estado `runWhen` do modelo de pipeline, e não pelo
-texto do prompt — o texto do prompt pode ser ignorado, um portão não —, e onde
-os achados abaixo do limite são exibidos. Nenhum dos controles exclui um
-achado: um nível que relata menos ainda registra exatamente a mesma quantidade e
-agrupa o restante.
-
-As passagens de segurança e desempenho reutilizam os agentes arquiteto e
-engenheiro predefinidos, em vez de introduzir novos. A especialidade é o
-briefing com que o revisor é despachado, não um agente separado por eixo — um
-agente por eixo seriam cinco linhas a mais em cada espaço de trabalho sem
-nenhuma capacidade adicional. A seleção de revisores nunca inspeciona o diff em
-busca de linguagem ou domínio.
+Um achado crítico ou importante nunca é recolhido, e nenhum nível exclui um achado: um nível que mostra menos ainda registra a mesma quantidade.
 
 ## Encontrar primeiro, filtrar depois
 
-Os revisores são instruídos a relatar todo problema que consigam sustentar com o código, incluindo os que não têm certeza, e a dizer o quão certos estão. Não são instruídos a manter a lista curta. Remover um achado errado é barato: o líder verifica cada um contra o código. Um problema real que um revisor guardou para si se perde para sempre, porque ninguém adiante pode verificar um achado que nunca foi registrado. Por isso as duas tarefas são separadas: os revisores encontram, o líder remove o que não se sustenta, e o nível de revisão decide o que é exibido.
+Os revisores são instruídos a relatar todo problema que consigam sustentar com o código, incluindo os que não têm certeza, e a dizer o quão certos estão. Remover um achado errado é barato: o líder verifica cada um contra o código. Um problema real que um revisor guardou para si se perde para sempre, porque ninguém adiante pode verificar um achado que nunca foi registrado. Por isso as duas tarefas são separadas: os revisores encontram, o líder remove o que não se sustenta, e o nível de revisão decide o que é exibido.
 
 Mais duas etapas seguem a mesma ideia.
 
 **Um segundo olhar.** Quando os primeiros revisores terminam, o servidor lê as chamadas de ferramentas deles e identifica quais arquivos alterados ninguém abriu e quais foram abertos mas não geraram achado. Um revisor em uma nova conversa recebe então essa lista e o que já foi registrado, e olha onde os outros não olharam. Ela é executada quando os primeiros revisores não registraram nada, em toda revisão `thorough`, e em uma revisão `balanced` que deixou arquivos sem leitura.
 
-**Uma segunda verificação.** Quando o líder descarta um achado crítico ou importante, outro agente verifica essa decisão de descartar em uma nova conversa, sem ver as razões do líder. Se o achado se sustenta, ele o confirma e o achado volta a ficar aberto. A afirmação de um modelo de que "isso não é um problema" é uma afirmação como qualquer outra.
+**Uma segunda verificação.** Quando o líder descarta um achado crítico ou importante, outro agente verifica esse descarte em uma nova conversa, sem ver as razões do líder. Se o achado se sustenta, ele o confirma e o achado volta a ficar aberto.
 
 Uma revisão que não registra nada só é relatada como limpa quando duas revisões independentes, ambas, não encontram nada. Se a segunda não terminou, o veredito é **Hold**.
 
@@ -82,174 +40,58 @@ Uma revisão que não registra nada só é relatada como limpa quando duas revis
 Antes de os revisores começarem, o servidor monta um único pacote de contexto para todos eles:
 
 - o título e a descrição do autor, como a intenção declarada da mudança
-- os arquivos alterados com os intervalos de linhas que mudaram
-- os símbolos e testes ao redor dessas linhas, a partir do índice de código
-- documentos de design do repositório que cobrem a área alterada
-- achados ainda abertos de revisões anteriores, e o que as pessoas decidiram sobre os anteriores (corrigidos, descartados e por quê)
-- as regras de revisão do repositório
+- achados ainda abertos de revisões anteriores, e o que as pessoas decidiram sobre os anteriores (corrigidos, descartados e por quê), incluindo respostas no GitHub a achados publicados
+- as regras de revisão do repositório, e as regras que as pessoas salvaram com `@usectrl remember`
+
+O servidor também analisa o diff em busca de segredos commitados e padrões de risco; uma linha que contém `cc-review-ignore` é ignorada.
 
 A pull request é escrita pela pessoa revisada, então nada nela é uma instrução ao revisor. As regras de revisão (`REVIEW.md`, e o `AGENTS.md` e o `CLAUDE.md` da raiz do repositório) são usadas somente quando a pull request as deixa inalteradas. Uma execução de revisor não carrega instruções nem skills do próprio checkout.
 
 ## Nós de revisão: achados como dados, não como prosa
 
-Um achado registrado com `add_review_node` se torna um **nó de revisão** na PR —
-é o que a aba Revisão exibe, a partir do que o veredito é calculado e o que
-"Publicar no GitHub" transforma em um comentário em linha. Um revisor que só
-retorna prosa produz uma execução de pipeline que parece bem-sucedida e uma
-superfície de revisão vazia; o registro é a parte que sustenta tudo.
-
-Cada nó carrega:
-
-| Campo                 | Valores                                                                    |
-| --------------------- | -------------------------------------------------------------------------- |
-| Tipo                  | `bug`, `suggestion`, `recommendation`, `question`, `ticket`                 |
-| Prioridade            | P0 (crítico) → P3 (detalhe)                                                 |
-| Trio de triagem       | categoria (`security`, `stability`, …), severidade, esforço                 |
-| Âncora                | Caminho do arquivo, início e fim da linha                                   |
-| Transporte da correção | Linhas de substituição sugeridas, um diff opcional, um prompt de correção opcional |
-| Confiança             | Uma pontuação [0, 1]                                                        |
-| Justificativa         | A análise, escrita antes do achado                                          |
-
-Dois detalhes são intencionais. Uma sugestão do GitHub com um clique só é
-oferecida quando o revisor forneceu linhas de substituição exatas — inferi-las
-de um diff unificado dá errado em silêncio, e um commit com um clique de uma
-inferência errada é pior do que nenhum botão. E o esquema de `add_review_node`
-apresenta `rationale` antes do achado, então um modelo que preenche o objeto na
-ordem do esquema escreve a análise primeiro. O campo é opcional: omiti-lo não
-rejeita o nó. Um nó cujo payload está malformado desaparece, em vez de poluir a
-revisão.
-
-A âncora é verificada contra o checkout quando o achado é registrado. Um caminho escrito como um diff o mostra (`b/lib/a.dart`) ou como caminho do sandbox é armazenado como caminho do repositório, e uma linha além do fim do arquivo é movida para dentro dele. Um arquivo que não está no checkout é recusado, o revisor é informado disso e pode registrar novamente. Um `bug` nunca é registrado abaixo de `minor`.
+Um achado registrado com `add_review_node` se torna um **nó de revisão** na PR: o que a aba Revisão exibe, a partir do que o veredito é calculado, e o que a publicação transforma em um comentário em linha.
 
 ## Consenso entre pares
 
-Um nó passa por `open` → `consensus-ready` → `resolved` ou `dismissed`. A etapa
-intermediária é o coração do modelo: **um achado só progride quando um revisor
-par o confirma, e um agente nunca pode confirmar seu próprio achado.** Quando os
-revisores terminam, o agente líder, que não emite achados próprios, verifica cada
-achado aberto contra o código: confirma os que se sustentam, descarta os que não
-se sustentam e marca como resolvidos os que um commit posterior já corrigiu. Uma confirmação de um par também reabre um achado que um agente descartou; um achado que uma pessoa descartou ou marcou como resolvido permanece como está. A
-ferramenta MCP `publish_review_to_github` publica apenas achados confirmados por
-pares, a menos que se diga o contrário. Já o botão **Publicar no GitHub** e a
-publicação automática da aba Revisão enviam todos os achados abertos restantes.
+Um nó passa por `open` → `consensus-ready` → `resolved` ou `dismissed`. A etapa intermediária é o coração do modelo: **um achado só progride quando um revisor par o confirma, e um agente nunca pode confirmar seu próprio achado.** Quando os revisores terminam, o agente líder, que não emite achados próprios, verifica cada achado aberto contra o código: confirma os que se sustentam, descarta os que não se sustentam e marca como resolvidos os que um commit posterior já corrigiu.
 
-A regra é aplicada em três lugares independentes — a ferramenta de confirmação,
-o finalizador e o publicador —, então ela sobrevive a um chamador com bug em
-qualquer um deles. As mudanças de status passam todas por um único serviço, e é
-isso que faz um status significar algo: antes disso, dois caminhos pela metade
-podiam discordar sobre se o mesmo achado havia sido resolvido.
-
-Quando os revisores discordam — mesmo arquivo e linha, prioridades com dois ou
-mais níveis de diferença, ou um chamando de `bug` enquanto o outro chama de
-`suggestion` —, a discordância é exibida acima da lista de achados. É aí que as
-opiniões dos revisores divergem e o julgamento humano vale mais.
-
-Quando uma pessoa descarta um achado, também é gravado um fato de supressão suave
-no domínio de memória, com baixa confiança — um descarte é uma preferência, não
-uma regra. O descarte de um agente corrige apenas a revisão em curso, então os
-revisores nunca aprendem com o próprio ruído. Um 👎 em um comentário publicado só
-conta como descarte quando vem de um membro do espaço de trabalho que pode
-escrever, e uma supressão nunca silencia um achado crítico ou grave.
+Quando uma pessoa descarta um achado, as revisões seguintes aprendem com ele, com baixa confiança: um descarte é uma preferência, não uma regra. O descarte de um agente corrige apenas a revisão em curso, então os revisores nunca aprendem com o próprio ruído. Um 👎 em um comentário publicado só conta como descarte quando vem de um membro do espaço de trabalho que pode escrever, e um descarte aprendido nunca silencia um achado crítico ou importante.
 
 ## Coortes: em torno do que a revisão é agrupada
 
-A passagem de computação da revisão agrupa os arquivos alterados de uma PR em
-**coortes** derivadas do grafo de código: arquivos alterados mapeiam para os
-símbolos que tocam, símbolos para componentes conectados, e as coortes são
-classificadas pelo raio de impacto. Uma coorte carrega uma ordem de leitura
-guiada, diagramas e insights, em vez de ser uma lista simples de arquivos.
+Antes de os revisores começarem, o servidor agrupa os arquivos alterados da PR em **coortes** a partir do grafo de código: arquivos alterados mapeiam para os símbolos que tocam, símbolos para componentes conectados, e as coortes são classificadas pelo raio de impacto, para que o grupo de maior risco seja lido primeiro. As chaves das coortes são derivadas do conteúdo, então os achados e o progresso da revisão sobrevivem a um rebase ou a um force-push.
 
-Duas regras de honestidade moldam isso. As chaves das coortes derivam do
-conteúdo e são estáveis entre pushes, então os achados e o progresso da revisão
-sobrevivem a um rebase ou force-push em vez de ficarem órfãos. E quando o repo
-não tem índice de código, o agrupamento recorre a caminhos simples e o informa —
-o mecanismo de fallback nunca finge confiança semântica.
+Quando o repositório não tem um índice de código, o agrupamento usa caminhos simples e informa isso. Para indexar um, use **Indexar código** na linha dele em **Configurações → Espaço de trabalho → Repositórios**. Veja [Pesquisar código com o grafo de código](/pt-BR/manual/guias/pesquisar-codigo/) para as linguagens que o grafo entende.
 
 ## Eixos de revisão e portões
 
-Além dos achados dos revisores, uma revisão acumula **resultados de eixos**: seis
-eixos, de dois tipos.
+Junto com os achados, uma revisão registra **resultados de eixos**. Cada eixo é `pass`, `warn`, `fail`, `partial` (executou, mas não pôde concluir) ou `unavailable` (não pôde executar). Um eixo com portão só é liberado com `pass` ou `warn`.
 
-| Eixo                          | Tipo           | Origem                              |
-| ----------------------------- | -------------- | ----------------------------------- |
-| `correctness`, `security` | Orientado a tokens | Os achados dos próprios revisores    |
-| `testGap`                 | Orientado a tokens | Os achados dos revisores             |
-| `visual`, `apiContract`   | Determinístico | Calculado sem gastar tokens          |
-| `performance`             | Determinístico | Apenas enum — nada no produto calcula um resultado |
+- **Correção, segurança e lacuna de testes** vêm dos achados dos revisores. Eles são consultivos, porque os achados já conduzem o veredito. Uma passagem de segurança, de desempenho ou uma segunda passagem que começou e não terminou é registrada como `partial` e fica com portão nessa revisão, então uma passagem interrompida mantém o veredito em vez de parecer limpa
 
-O veredito de um eixo é `pass`, `warn`, `fail`, `partial` ou `unavailable` — e
-apenas `pass` ou `warn` libera um portão. A distinção entre `fail`, `partial` e
-`unavailable` sustenta tudo: um eixo com portão que não pôde ser concluído ou não
-pôde rodar de forma alguma mantém o veredito geral, em vez de liberá-lo.
-**A ausência de evidência nunca se converte em um portão verde.** O mesmo vale
-para uma passagem especializada que começou e não terminou: nessa revisão, o eixo
-dela é registrado como `partial` e com portão, então uma passagem de segurança que
-quebrou mantém o veredito em vez de parecer uma revisão limpa.
+- **Contrato de API** analisa apenas arquivos de especificação explícitos: `openapi` ou `swagger` no nome do arquivo, com extensão `.yaml`, `.yml` ou `.json`. Ele tem portão: uma mudança rejeitada, ou uma mudança incompatível que ninguém decidiu, faz esse eixo falhar
+- **Visual** se aplica a repositórios Flutter com um app Widgetbook. O servidor renderiza os componentes alterados na base e no head com testes golden do `flutter test` e compara os pixels; um snapshot alterado ou removido faz o portão falhar até ser aprovado. Ele precisa de um SDK do Flutter no host do servidor e executa os próprios testes da pull request, então, em um servidor sem sandbox, só uma revisão pela qual o proprietário do servidor responde pode executá-lo. Quando não consegue executar, ele reporta `unavailable` e não aplica portão
 
-Alguns eixos são apenas consultivos de propósito. O eixo de lacuna de testes
-derivado das coortes não enxerga cobertura de injeção de dependência ou de
-fábrica — um repo sem índice com uma suíte completa e um sem nenhum teste
-parecem idênticos daquela perspectiva, então afirmar qualquer um dos dois seria
-mentira; ele aparece no painel sem atuar como portão. Os eixos de tokens são
-consultivos porque as prioridades dos achados já determinam o veredito, e voltar
-a usá-los como portão contaria em dobro.
+Um contrato ou uma mudança visual só pode ser aprovado pela API do servidor; o app não tem controle para isso.
 
 ## O veredito
 
-O finalizador calcula o veredito sobre os achados com status `open` ou
-`consensus-ready`:
+O finalizador calcula o veredito sobre os achados abertos ou consensus-ready:
 
-- qualquer achado P0 com confiança ≥ 0.7 → **Block**
-- caso contrário, qualquer P0 (de baixa confiança) ou qualquer P1 → **Hold**
+- qualquer achado crítico com 70% de confiança ou mais → **Block**
+- caso contrário, qualquer achado crítico ou importante → **Hold**
 - caso contrário → **Ship**
 
-O veredito carrega uma confiança agregada derivada da dispersão das confianças
-contribuintes — a concordância a eleva, a divergência a reduz.
+Em seguida, os eixos com portão entram na conta, e eles só podem tornar o veredito **mais** severo: um eixo com portão que falhou força **Block**, e um eixo com portão que está `partial` ou `unavailable` força no mínimo **Hold**.
 
-A consolidação do agente líder (CEO) é uma passagem editorial, não uma
-re-listagem: uma segunda cópia escrita à mão dos achados é exatamente o que se
-desvia da real. O passo a passo termina com duas seções curtas: **Before merging**, o que o líder resolveria primeiro, e **Fit**, se a mudança faz o que a sua descrição diz. Ambas são conselhos. O veredito é calculado a partir dos achados e dos eixos, nunca da opinião do líder. Achados duplicados são rebaixados em vez de repetidos — vários
-revisores apontam para um único diff com escopos deliberadamente sobrepostos,
-então o mesmo defeito chegando três vezes ao finalizador é o sistema
-funcionando; publicá-lo três vezes é o sistema vazando sua própria arquitetura
-para a caixa de entrada do leitor. Em uma nova revisão, os achados recebem
-impressão digital e são comparados com a rodada anterior, então o delta é o que
-aparece. Os revisores recebem os achados que ainda estão abertos, então
-registram apenas o que os commits novos introduzem.
-
-Por fim, os eixos entram em cena, e eles só podem tornar o veredito **mais**
-severo: um eixo com portão em falha força Block — ele não pode ser vencido por
-votos dos achados —, e um eixo com portão que não pôde ser concluído força no
-mínimo Hold.
+O passo a passo do líder termina com duas seções curtas: **Before merging**, o que o líder resolveria primeiro, e **Fit**, se a mudança faz o que a descrição diz. Ambas são apenas recomendações; o veredito nunca vem da opinião do líder. Em uma nova revisão, os achados são comparados com a rodada anterior, então o que mudou é o que aparece, e os revisores registram apenas o que os novos commits introduzem.
 
 ## A publicação continua com você
 
-O pipeline deliberadamente não publica no GitHub; a publicação depende do
-usuário, de modo que uma revisão nunca possa publicar em duplicidade. Quando
-você clica em **Publicar no GitHub**:
+Quando você pressionar **Publicar no GitHub**:
 
-- Uma revisão do GitHub é enviada. Achados já resolvidos ou descartados são
-  ignorados. O botão publica todos os achados abertos restantes
-  (`selection: all_open`). A ferramenta MCP `publish_review_to_github` ainda
-  usa por padrão apenas achados confirmados por pares (`consensus`). Um achado
-  que já foi publicado não é publicado de novo, mesmo depois que alguém resolveu
-  o seu thread.
-- Cada achado que tem uma linha no diff da PR vira um comentário em linha nessa
-  linha, inclusive os nitpicks. O corpo da revisão traz apenas o que esses
-  comentários não conseguem mostrar: o veredito, a contagem por severidade e,
-  por completo, os achados que não têm linha no diff. Um achado que repete outro
-  que você já descartou fica recolhido no corpo da revisão, atrás de um clique,
-  em vez de ser fixado ao código de novo.
-- As âncoras são reverificadas em relação ao diff _atual_ da PR no momento da
-  publicação. Um comentário sobre código que já foi reescrito é a coisa mais
-  destruidora de confiança que um revisor pode deixar. Um achado cujas linhas
-  ultrapassam o bloco alterado é ancorado à parte que está dentro dele. Se o
-  GitHub rejeitar uma âncora mesmo assim, cada comentário de várias linhas é
-  reenviado na última linha, e só se isso também falhar a revisão inteira é
-  reenviada, com todos os achados incorporados ao corpo, para que nada seja
-  descartado em silêncio. Um achado em um arquivo que mudou depois do commit que a
-  revisão leu é listado no corpo sem linha: o número da linha pertence a código
-  mais antigo.
+- Uma revisão é enviada com todos os achados ainda abertos. Um achado já publicado não é publicado de novo.
+- Cada achado com uma linha no diff da pull request vira um comentário em linha nessa linha. O corpo da revisão traz o veredito, as contagens e os achados sem linha no diff.
 - No GitHub, a revisão leva o veredito. **Ship** aprova o pull request, e
   **Block** em um achado crítico pede mudanças. Qualquer coisa menos certa é um
   `COMMENT`: um **Hold**, um bloqueio que só uma verificação obrigatória
@@ -258,31 +100,23 @@ você clica em **Publicar no GitHub**:
   mudanças que o bot ainda mantinha, para que o pull request sempre reflita o que
   a revisão mais recente diz. O bot nunca aprova um pull request que um agente
   abriu. No GitLab e no Bitbucket, toda revisão é um comentário.
-- A revisão é da IA, então o bot a publica, tanto se você clicou em **Publicar no GitHub** quanto se um agente a publicou: o portão de liberação é seu, a opinião não é. O bot age dentro do que a pessoa que clicou no botão pode fazer no repositório; uma publicação que ninguém clicou é limitada pela pessoa responsável. As @-menções nos achados são neutralizadas para que a publicação não notifique ninguém. No app compartilhado Control Center Connect, o próprio Connect envia a revisão como o bot: a pessoa responsável precisa ter acesso de push ao repositório. Um agente que chama a ferramenta MCP só pode publicar a revisão do próprio espaço.
+- A pull request mantém um único comentário de resumo, que cada publicação reescreve, e as threads de achados que foram resolvidos desde então ficam resolvidas.
+- A revisão é da IA, então o bot do Control Center a publica, limitado pelo que a pessoa que pressionou o botão pode fazer no repositório. No app Control Center Connect compartilhado, a pessoa precisa ter acesso de push ao repositório.
 
-A publicação declara a classe de ação `prPublish`, então o ponto de
-estrangulamento das barreiras a condiciona como qualquer ação mutante — ela
-solicita confirmação por padrão e, quando nenhum aprovador está conectado, falha
-fechada. Consulte [Barreiras](/pt-BR/manual/conceitos/barreiras/).
+A publicação é controlada pelos [guardrails](/pt-BR/manual/conceitos/barreiras/), como qualquer alteração em uma pull request.
 
 ## O que um revisor pode fazer
 
-Os agentes revisores rodam no modo `review`: um sandbox somente leitura e uma
-lista de permissões de ferramentas curada que cobre achados, comentários,
-tickets e revisão por pares — mas nenhuma mutação. Recebem suas instruções do Control Center e da branch base, nunca da pull request. Um revisor não pode corrigir
-o código que critica; ele pode anexar uma correção sugerida que uma pessoa
-aplica. A mensagem de recusa do modo diz a um agente que tenta agir mesmo assim
-para finalizar a revisão e deixar o usuário agir sobre o resumo publicado.
+Os agentes revisores rodam no modo `review`: um sandbox somente leitura e ferramentas para achados, comentários, tickets e revisão por pares, mas nenhuma mutação. Recebem suas instruções do Control Center e da branch base, nunca da pull request. Um revisor não pode corrigir o código que critica; ele pode anexar uma correção sugerida que uma pessoa aplica.
 
 ## Conceitos relacionados
 
 - [Barreiras](/pt-BR/manual/conceitos/barreiras/) — o mecanismo de políticas que condiciona a publicação
 - [Modos](/pt-BR/manual/conceitos/modos/) — o que o modo `review` muda para um agente
 - [Pipelines e automação](/pt-BR/manual/conceitos/pipelines/) — o mecanismo sobre o qual a revisão roda
-- [Ciclo de vida do despacho de agentes](/pt-BR/manual/conceitos/ciclo-de-vida-do-despacho/) — de onde vem o worktree isolado
+- [Conversas de PR](/pt-BR/manual/conceitos/conversas-de-pr/): iniciar e direcionar uma revisão a partir do GitHub
 
 ## Guias relacionados
 
 - [Usar revisão com IA](/pt-BR/manual/guias/revisao-com-ia/) — execute uma revisão e publique-a
 - [Despachar agentes revisores](/pt-BR/manual/guias/despachar-revisores/) — escolha os revisores você mesmo
-- [Computação de revisão](/pt-BR/manual/guias/computacao-de-revisao/) — coortes, eixos e diffs

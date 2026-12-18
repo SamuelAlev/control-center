@@ -5,17 +5,9 @@ description: Why a conversation, not an agent, carries a mode; what each of the 
 
 ## What a mode is
 
-A mode is a property of a **conversation**, stored as one column on the conversation row. The conversations of a space share its worktree and can still be in different modes: a pull request's review conversations stay read-only while the conversation that fixes their findings can edit, commit and push. A thread starts in the mode of the conversation it hangs off, and a fork keeps the mode of its source. The same agent can therefore be in different modes in different conversations at the same time and switching a conversation's mode changes what happens on its next turn without touching the agent or the conversations beside it.
+A mode is a property of a **conversation**. The conversations of a space share its worktree and can still be in different modes: a pull request's review conversations stay read-only while the conversation that fixes their findings can edit, commit and push.
 
-There are exactly four: `chat`, `review`, `plan`, `orchestrate`. The enum itself carries no policy. Everything a mode guarantees is declared once, in a **capability profile**, which every enforcement layer projects from:
-
-1. **Tool surface** — which tools exist at all in that mode, expressed as a maximum approval tier, an allow-list, a deny-list and a set of refused effect classes.
-2. **Required output verb** — what the run must call to have delivered anything.
-3. **Denied effect classes** — what the action guard refuses outright.
-4. **Worktree posture** — whether the worktree may be written. This is enforced by stripping the mutating tools out of the surface, which is what makes it hold on every host. Where the host has an OS sandbox, the same posture also carves the filesystem write rules — a read-only mode mounts the worktree read-only — but that is a second copy of the guarantee, not the one doing the work.
-5. **System prompt block** — a _generated_ capability preamble derived from the actual materialized tool list, plus hand-written guidance.
-
-Every enforcement layer projects from that one profile, so the tool surface, the guard, the worktree posture and the prompt cannot disagree.
+There are exactly four: `chat`, `review`, `plan`, `orchestrate`.
 
 ## The four modes
 
@@ -23,63 +15,41 @@ Every enforcement layer projects from that one profile, so the tool surface, the
 
 The default and the only mode with no extra constraints: the full tool surface up to the execution tier, a writable worktree, no denied effect classes and no completion contract. Use it for implementation, bug fixes, questions about the codebase and anything ad hoc.
 
-Note the label: in the composer the mode is shown as **"Agent"**, not "Chat".
-
 ### Plan — read-only, one deliverable
 
 Plan mode makes the worktree read-only and strips the write tools from the surface entirely, so the restriction is structural rather than instructed. The agent reads, searches and researches and delivers exactly one thing: a `submit_plan` call carrying a typed dependency graph — a goal plus nodes with keys, titles, descriptions and the node keys each depends on.
 
-The plan renders as a compact row in the conversation and opens Plan Studio in a tab beside it. Approving it compiles the graph into an orchestration, runs the generated work and flips the authoring conversation back to agent mode.
-
-If a plan-mode run ends without ever calling `submit_plan`, the loop first injects a nudge saying the plan does not exist until that call succeeds. The nudge explicitly authorizes an honest "no plan is needed here" exit, because plan mode is a conversation setting and a plain question asked inside it should not force a bogus plan.
-
-:::note[An unmet contract is not a failed run]
-A run that ends without its plan is still recorded with status `completed` — the process exited cleanly. The truth rides on the run's liveness (`empty`), error family (`silentRun`) and a summary that names what was not produced. See [Agent dispatch lifecycle](/manual/concepts/dispatch-lifecycle/).
-:::
-
-There is a second, separate way out: `exit_plan_mode`. It is a hard approval gate, not an output verb — an agent that calls it instead of `submit_plan` has delivered nothing. The first call opens a durable `plan_exit` approval and returns `pending` and the conversation stays read-only; repeat calls stay `pending` rather than opening a second gate. Only once the approval is granted does a subsequent call flip the conversation to chat. A rejection lets the agent open a fresh request for a revised plan.
-
-To leave plan mode yourself, switch the composer dropdown (or Shift+Tab). `exit_plan_mode` is decided by an agent run with the `decide_approval` MCP tool. Inbox "agent approval" rows are a different thing: per-turn confirmation prompts from a running agent.
-
 ### Review — read-only, no contract
 
-Review mode is for PR review. It makes the worktree read-only, caps the tool surface below the execution tier and applies a curated allow-list of review, ticketing and communication tools. A space opened for a pull request starts with its standing conversation in review mode, and the reviewers' conversations are opened in it too. The conversations that change the pull request (fixing findings, resolving merge conflicts) are opened in chat.
+Review mode is for PR review. A space opened for a pull request starts with its standing conversation in review mode, and the reviewers' conversations are opened in it too.
 
-The agent's output is structured findings — **review nodes** — and, when a review is finalized, a **verdict**. A node carries a kind (`bug`, `suggestion`, `recommendation`, `question`, or `ticket`), a priority from P0 (blocks release) to P3 (nice-to-have), a self-assessed confidence, an optional anchor (file plus a line range; repository-wide notes have none) and a lifecycle status that moves from `open` to `consensusReady` once a peer — never the author — confirms it. A finding whose priority or confidence is missing or out of range is dropped at the read boundary rather than polluting the verdict.
-
-The verdict is ship, hold, or block and it is only ever made _more_ severe by the per-axis results folded into it: a gated axis that failed forces `block` and a gated axis that could not run forces at least `hold`. Absence of evidence never greens a gate.
-
-Unlike plan and orchestrate, review carries **no completion contract**. Findings accumulate through `add_review_node` and are published by `finalize_review` and both may legitimately be called zero times — a pipeline agent running in review mode may be there to complete a ticket instead.
+The agent's output is structured findings and, when a review is finalized, a verdict; see [AI review](/manual/concepts/ai-review/).
 
 ### Orchestrate — read-only, proposes a team
 
-Orchestrate mode turns one goal into a whole-team plan. Like plan mode it is read-only and cannot write files; on top of the research surface it has a single privileged verb, `propose_orchestration`, which emits a structured proposal: roles, a sub-ticket tree, a synthesis step and a budget. The prompt names only the tools on the surface, so the model does not spend turns narrating hiring or ticket work it cannot call.
+Orchestrate mode turns one goal into a whole-team plan. Like plan mode it is read-only and cannot write files; on top of the research surface it has a single privileged verb, `propose_orchestration`, which emits a structured proposal: roles, a sub-ticket tree, a synthesis step and a budget.
 
-Nothing in the proposal executes until you approve it. On approval a deterministic materializer hires the agents, creates the tickets and a project and runs a generated pipeline. Approving is operator-only: there is no MCP tool for it, so an agent can propose but never approve its own plan. Agent-initiated re-proposals are rate-limited by a two-minute cooldown, so consecutive replans are refused and told to coalesce. See [Orchestration](/manual/concepts/orchestration/).
+Nothing in the proposal executes until you approve it. Approving is operator-only: an agent can propose but never approve its own plan. See [Orchestration](/manual/concepts/orchestration/).
 
-## Two rules worth knowing
+## Rules worth knowing
 
-**A mode's own output verb can never be denied.** `submit_plan` and `propose_orchestration` are pinned into the tool surface and pre-approved past the tool filter, the approval gate and the action guard alike, so the per-space autonomy dial cannot silence a mode's deliverable. The harness's `ask_user` is pinned for the same reason: it _is_ how a run reaches the operator, so gating it would deadlock a run that needs to ask something. It is read-tier, so every read-only mode keeps it, and it is exempt from the approval wrapper — a prompt in front of a prompt fails closed with no approver connected, which would deny an agent the act of asking.
+**A mode's own output verb can never be denied.**
 
-**Read-only modes do not deny network access or secrets.** The effect classes review, plan and orchestrate refuse are the ones that change the world: file deletion, writes outside the worktree, commits, pushes, PR creation and publication, vendor sync writes, package installs, process spawning, workspace mutation and enclosure control. Network egress and secret access stay at their defaults on purpose — research is the entire point of a read-only mode.
+**Read-only modes do not deny network access or secrets.** Network egress and secret access stay at their defaults on purpose — research is the entire point of a read-only mode.
 
-**Code mode never widens a mode.** The mode's tool filter is applied first, and a [code mode](/manual/concepts/code-mode/) `repl` script can call only the tools left after it, through the same gate as a direct call. The mode's pinned verbs (its output verb, `exit_plan_mode`, `ask_user`) and its own loop (the review node verbs in review mode) are always called directly, so a run never has to write a script to deliver its deliverable or ask a question. In [vibe mode](/manual/guides/direct-background-workers/) the directing run keeps only read tools and no script-only tools, so its scripts reach only those.
+**Code mode never widens a mode.** The mode's tool filter is applied first, and a [code mode](/manual/concepts/code-mode/) `repl` script can call only the tools left after it, through the same gate as a direct call.
 
 ## Choosing and changing a mode
 
-The composer's mode dropdown offers **three** options: Agent (chat), Plan and Orchestrate. `review` is **not user-selectable** — it is set by the system on a pull request's review conversations and by pipeline steps. A conversation you open yourself starts in Agent.
+The composer's mode dropdown offers **three** options: Agent (chat), Plan and Orchestrate. `review` is **not user-selectable** — it is set by the system on a pull request's review conversations and by pipeline steps. Shift+Tab toggles between Agent and Plan, and `/plan` switches to Plan. Changing the mode takes effect from the next turn.
 
-A pipeline node sets a mode with an `extras['mode']` key (`chat`, `review`, or `plan`). The key is exact-match: any other spelling — including `orchestrate` — is silently ignored. On the node that **opens a space** it is the mode of the room's standing conversation and of every conversation a step of the run opens there without a mode of its own (`review` when the node names none). On an agent step it is the mode of the conversation that step opens, so one room can hold a read-only research conversation beside a read-write one. A step that opens a conversation in a room its run did not open, such as a pull request's space, gets `review` unless it names a mode. A step that writes into a conversation it did not open leaves that conversation's mode alone, and a rerun that reuses a step's conversation sets it back to the step's mode.
-
-Resolution itself is simple. The dispatcher reads the `mode` column of the run's conversation; a dispatch with no conversation — a one-shot, a CLI invocation, or a conversation id from another workspace, which is simply not in this workspace's database file — resolves to `chat`. Changing the mode takes effect from the next turn.
+A pipeline sets a mode with the node's `extras['mode']` key (`chat`, `review` or `plan`; any other value, `orchestrate` included, is ignored). See [Pipeline steps](/manual/reference/pipeline-steps/).
 
 ## Where the guarantee actually holds
 
-A mode's tool surface is built and enforced by the **built-in harness**. It is the only transport that can make a tool invisible rather than merely denied, gate every call before it runs and observe a completion contract.
+A mode's tool surface is built and enforced by the **built-in harness**.
 
-On the Claude Code transport a non-chat mode is passed as `--permission-mode plan`. Claude honours that by convention; its own read, write and edit tools run unseen and its shell commands are checked only by a hook that reads the command line. For that transport the mode is guidance, not a Control Center boundary — see [The agent model](/manual/concepts/agent-model/).
-
-The allow-lists constrain write-tier-and-above tools. The built-in harness's read tier still reaches tools no list names; on Claude Code, a tool the allow-list omits is refused whether or not the server has it.
+On the Claude Code transport a non-chat mode is passed as `--permission-mode plan`, which Claude honours by convention. Its shell, file-write and web tools still pass the action rules through a hook, and its reads are bounded only by the OS sandbox, but Control Center cannot hide a tool from it or hold it to a deliverable. When that is the case, a badge beside the mode dropdown says so. See [The agent model](/manual/concepts/agent-model/).
 
 ## Related concepts
 

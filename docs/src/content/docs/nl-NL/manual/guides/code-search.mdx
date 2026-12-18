@@ -2,42 +2,29 @@
 title: Code zoeken met de codegraph
 description: Indexeer een repo en gebruik de codegraph-tools om symbolen te vinden en te zien wat een wijziging zou breken.
 slug: nl-NL/handleiding/gidsen/code-zoeken
-sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
+sourceHash: 2034e4f72759883b0c8ef9b82755f9e411a867dc
 ---
 
-Deze gids laat zien hoe je een repo in de codegraph krijgt en hem daarna gebruikt om de vraag te beantwoorden die je vóór een refactor echt hebt: wat hangt hiervan af?
-
-De codegraph is een database van symbolen en randen, opgebouwd door je geregistreerde checkouts met tree-sitter te parsen. De tools zijn **op agenten gericht** — je bereikt ze door het een agent te vragen.
+De codegraph is een database van symbolen en de randen ertussen, opgebouwd door je geregistreerde checkouts te parsen. De tools zijn **op agenten gericht**: je bereikt ze door een agent ernaar te vragen.
 
 ## Voordat je begint
 
 De codegraph indexeert Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB en Ada. Bestanden in een andere taal worden niet geparseerd en komen dus niet voor in `search_code`, `code_symbol`, `code_callers`, `code_callees` of `code_impact`.
 
-Nog twee dingen bepalen wat er wordt geïndexeerd:
+Bestanden die je `.gitignore` uitsluit, worden niet geïndexeerd, en gegenereerde Dart ook niet.
 
-- In een git-worktree laat de enumeratie zich leiden door `git ls-files --cached --others --exclude-standard`, dus elk `.gitignore`, genest ignore-bestand, `.git/info/exclude` en het globale excludes-bestand wordt gerespecteerd. Dat houdt `node_modules` en builduitvoer uit de codegraph.
-- Gegenereerde Dart wordt hoe dan ook overgeslagen. Gegenereerde bestanden worden meestal gecommit, dus git alleen zou ze niet uitsluiten en ze veranderen bij elke codegen-run.
+Installeer voor zoeken op betekenis het on-device embeddingmodel via **Instellingen → Server → Onderhoud → Semantisch zoeken** voordat je indexeert. Zonder dat is zoeken alleen op trefwoord.
 
 ## Een repo laten indexeren
 
-Het registreren van een checkout activeert `RepoAdded`, wat automatisch de pipeline `index_code` start. Zie [Repos toevoegen aan een werkruimte](/nl-NL/handleiding/gidsen/repos-toevoegen/).
+Een checkout registreren indexeert hem automatisch. Zie [Repos toevoegen aan een werkruimte](/nl-NL/handleiding/gidsen/repos-toevoegen/).
 
 Om handmatig opnieuw te indexeren:
 
 1. Open **Instellingen → Werkruimte → Repository's**.
 2. Klik op de knop **Code indexeren** in de rij van de repo.
-3. Terwijl hij draait toont de knop het aantal gedane bestanden van het totaal, met een annuleerknop. Als hij klaar is, verandert hij in een vinkje met het aantal symbolen.
 
-De codegraph is opgedeeld per werkruimte, repo en checkout: de gekoppelde checkout is één partitie, en elke worktree van een ruimte krijgt zijn eigen partitie (met de id van zijn geïsoleerde repo als sleutel).
-
-Twee begrenzingen zijn het kennen waard, want ze verklaren een wachttijd die op een hang lijkt:
-
-- De bestandswatcher laat op de host maar **één** indexering tegelijk toe — een tweede checkout wacht. De pipeline `index_code` is apart beperkt tot één run per werkruimte, dus twee repo's in dezelfde werkruimte komen in de wachtrij; verschillende werkruimtes kunnen parallel indexeren. De indexeerder zelf serialiseert twee runs van **dezelfde** checkout, zodat een pipelinestart en een watchersweep hem niet dubbel kunnen parsen.
-- Worktrees van **slapende ruimtes** (geen bericht in de afgelopen week) worden noch gevolgd noch geïndexeerd. Gekoppelde checkouts blijven gevolgd. Een beslissing om over te slaan wordt na vijf minuten opnieuw bekeken, dus een ruimte die weer actief wordt, wordt opgepakt.
-
-:::caution[Een ontbrekende grammatica stopt de server, niet het zoeken]
-Tree-sitter en zijn grammatica's zijn vereiste natives. Als er één ontbreekt, weigert `cc_server` op te starten en noemt hij de ontbrekende dylib — het symptoom is een server die niet start, nooit een verslechterde zoekopdracht. Zet ze klaar met `scripts/natives/build_natives.sh` en bouw de serverbinary opnieuw.
-:::
+De worktree van elke ruimte wordt apart geïndexeerd van de gekoppelde checkout. De server indexeert één checkout tegelijk op de achtergrond, dus een tweede wacht; dat is een wachtrij, geen vastloper. Worktrees van ruimtes die recentelijk niet zijn gebruikt, worden overgeslagen tot de ruimte weer actief is.
 
 ## Een symbool vinden
 
@@ -47,9 +34,9 @@ Vraag een agent om te zoeken. De tool is `search_code` en heeft zowel een werkru
 search_code(workspace_id: "...", repo_id: "...", query: "authentication middleware")
 ```
 
-Repo-id's komen uit `list_repos`. Het optionele argument `mode` is `keyword`, `semantic` of `hybrid` en staat standaard op hybrid — BM25 over namen, signaturen en doc-commentaar, samengevoegd met vectorsimilariteit.
+Repo-id's komen uit `list_repos`. Het optionele argument `mode` is `keyword`, `semantic` of `hybrid`, en staat standaard op hybrid.
 
-Elk resultaat bevat de id, naam, gekwalificeerde naam, soort, bestandspad, begin- en eindregel van het symbool, en zijn signatuur als die er is. De **id** is het handvat dat je aan elke andere tool op deze pagina geeft.
+Elk resultaat bevat de id, naam, soort, bestand en regels van het symbool. De **id** is het handvat dat je aan elke andere tool op deze pagina geeft.
 
 Als je de exacte naam kent, kun je hem in plaats daarvan direct opzoeken:
 
@@ -70,52 +57,24 @@ code_callees(workspace_id: "...", symbol_id: "...")
 
 ## Controleren wat een wijziging zou breken
 
-Dit is de tool waarvoor deze hele pagina bestaat:
-
 ```
 code_impact(workspace_id: "...", symbol_id: "...", depth: 3)
 ```
 
-Hij berekent de **reverse**-dependencyradius: alles wat direct of transitief van het symbool afhangt via `calls`-, `extends`- en `implements`-randen (imports, mixes-in en generieke verwijzingen worden in de codegraph opgeslagen, maar hier niet doorlopen). `depth` is het maximale aantal hops, tussen 1 en 6, met 2 als standaard.
-
-Het resultaat bestaat uit drie velden:
-
-- `root` — het symbool waar je naar vroeg
-- `impacted` — de bereikbare verzameling, inclusief de root op depth 0, elk met hun `depth` vanaf de root
-- `edgeCount` — hoeveel randen de traversal overstak, als aantal en niet als de randen zelf
+Het geeft alles terug wat direct of transitief van het symbool afhangt via aanroepen, overerving en interface-implementatie, elk met zijn afstand tot het symbool. `depth` is het maximale aantal hops, tussen 1 en 6, met 2 als standaard.
 
 Draai hem voordat je iets hernoemt of een signatuur wijzigt, en geef de agent de `impacted`-lijst als zijn scope.
 
-## Resultaten worden gecontroleerd tegen de werkkopie van de aanroeper zelf
-
-Voor een agent als aanroeper wordt de ruimte-id automatisch geïnjecteerd en worden resultaten geverifieerd tegen de werkkopie van **die ruimte**. Een symbool waarvan het bestand niet meer bestaat in de boom van de aanroeper, wordt weggelaten en het antwoord bevat een `staleOmitted`-telling plus een opmerking dat de index voor die symbolen verouderd is.
-
-Daarom kunnen jij en een agent verschillende antwoorden krijgen op dezelfde query, en daarom kan een agent in de ene ruimte een ander antwoord krijgen dan een agent in een andere. Elk gesprek in een ruimte deelt die ene worktree. Verificatie faalt open: een verouderd antwoord heeft de voorkeur boven een leeg antwoord.
-
-Vraag een agent om `code_impact` (of `review_studio.blastRadius`) te draaien als je de blast radius van een wijziging wilt weten. Zie [Review-compute](/nl-NL/handleiding/gidsen/review-compute/).
-
-## Semantisch zoeken heeft het embeddingmodel nodig
-
-Symbolen en feiten worden op het moment van schrijven geëmbed en alleen als het embeddingmodel op het apparaat is geïnstalleerd. Tot dan hebben `mode: "semantic"` en de semantische helft van hybrid niets om tegen te matchen en is zoeken in de praktijk alleen op trefwoorden gebaseerd.
-
-Installeer het model via **Instellingen → Server → Onderhoud → Semantisch zoeken** voordat je indexeert. Symbolen krijgen een vector zodra hun bestand wordt ingelezen.
-
-Let ook op dat elke herbouw van de serverbinary de grammatica-dylibs opnieuw klaarzet en hun mtimes wijzigt, wat elk indexcontrolepunt ongeldig maakt en bij de volgende run één volledige herwandeling van elke checkout afdwingt. Hij herhasht wel, maar extraheert ongewijzigde bestanden niet opnieuw.
-
-## Wat er in de codegraph zit
-
-**Soorten symbolen:** function, method, class, field, enum, constructor, getter, setter, typedef, extension, mixin, variable.
-
-**Soorten randen:** calls, imports, extends, implements, mixes in, references.
-
-De canonieke signaturen voor deze tools staan in [MCP-tools](/nl-NL/handleiding/referentie/mcp-tools/).
+De resultaten van een agent worden gecontroleerd tegen de werkkopie van de eigen ruimte van die agent, dus een symbool waarvan het bestand daar ontbreekt, wordt weggelaten en het antwoord zegt dat de index daarvoor verouderd is. Daarom kunnen jij en een agent, of agenten in twee ruimtes, verschillende antwoorden krijgen op dezelfde query.
 
 ## Gerelateerde gidsen
 
 - [Repos toevoegen aan een werkruimte](/nl-NL/handleiding/gidsen/repos-toevoegen/)
-- [Review-compute (cohorten en assen)](/nl-NL/handleiding/gidsen/review-compute/)
+- [Code structureel refactoren](/nl-NL/handleiding/gidsen/structureel-refactoren/)
 - [De MCP-server gebruiken](/nl-NL/handleiding/gidsen/mcp-server/)
 
 ## Gerelateerde concepten
 
-- [Werkruimtes en isolatie](/nl-NL/handleiding/concepten/werkruimtes/)
+- [Codeintelligentie](/nl-NL/handleiding/concepten/code-intelligentie/)
+- [AI-review](/nl-NL/handleiding/concepten/ai-review/): hoe een review wijzigingen rangschikt op blast radius
+- [MCP-tools](/nl-NL/handleiding/referentie/mcp-tools/): de canonieke signaturen

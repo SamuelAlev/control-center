@@ -2,145 +2,78 @@
 title: Registra e riassumi una riunione
 description: Registra una chiamata, ottieni una trascrizione e trasformala in note, attività e decisioni.
 slug: it-IT/manuale/guide/registra-riunione
-sourceHash: bda635b3cc4e0c247cf5e19c410f640353ffb57d
+sourceHash: 64936700fdfb6687995701015506f640f405e0ba
 ---
 
-Questa guida mostra come registrare una riunione e ottenere un resoconto
-generato dall'IA. Per capire come funziona, vedi
-[Riunioni e trascrizione](/it-IT/manuale/concetti/riunioni/).
+Per capire come funziona, vedi [Riunioni e trascrizione](/it-IT/manuale/concetti/riunioni/).
 
 ## Prima di iniziare
 
-- **Attendi il modello vocale, poi riavvia il server.** Un avvio normale
-  installa forzatamente il modello ASR selezionato (Parakeet TDT 0.6B v3, il
-  predefinito multilingue, circa 600 MB) in background. Il server risolve il
-  modello **una sola volta all'avvio**, quindi la prima esecuzione resta senza
-  operazioni di registrazione finché non riavvii. Senza un modello su disco, la
-  registrazione fallisce con `Could not start recording on the host: …`. Per
-  scegliere una build diversa, vai in **Impostazioni → Server → Modelli vocali
-  e per riunioni** — anche in quel caso serve un riavvio.
+- **Attendi il modello vocale, poi riavvia il server.** Il server scarica il modello vocale selezionato al primo avvio, ma lo carica solo all'avvio. Senza di esso, la registrazione fallisce con `Could not start recording on the host: …`. Per scegliere un modello diverso, vai in **Impostazioni → Server → Modelli vocali e per riunioni**; anche in quel caso serve un riavvio.
 - Concedi l'autorizzazione al **microfono** quando il sistema operativo la
   chiede alla prima registrazione.
-- Su **macOS 14.4+**, l'audio di sistema viene catturato con i tap di processo
-  di Core Audio — nessun driver da installare, ma il sistema operativo chiede
-  una seconda volta l'autorizzazione per la _cattura audio_. Non è la
-  Registrazione schermo e non accende mai l'indicatore di registrazione dello
-  schermo. Se la neghi, l'avvio fallisce con
-  `System-audio capture permission denied.` Sotto macOS 14.4 non esiste la
-  cattura dell'audio di sistema.
-- Su **Linux**, `parecord` (pulseaudio-utils) o `pw-record` (pipewire) devono
-  essere nel `PATH` — la cattura ne avvia uno contro una sorgente monitor
-  PipeWire/PulseAudio. Senza nessuno dei due l'avvio fallisce con
-  `No system-audio capture tool found`.
+- Su **macOS 14.4+** l'audio di sistema non richiede alcun driver, ma il sistema operativo chiede una seconda volta l'autorizzazione per la _cattura audio_. Se la neghi, l'avvio fallisce con `System-audio capture permission denied.` Sotto macOS 14.4 non esiste la cattura dell'audio di sistema.
+- Su **Linux**, `parecord` (pulseaudio-utils) o `pw-record` (pipewire) devono essere nel `PATH`. Senza nessuno dei due l'avvio fallisce con `No system-audio capture tool found`.
 
 :::caution[Dove finisce l'audio della riunione]
-Cattura, trascrizione, cancellazione dell'eco e separazione dei parlanti vengono
-eseguite tutte sul dispositivo, senza alcuna chiamata al cloud — ma "dispositivo"
-significa l'**host `cc_server`**, che è una macchina diversa quando esegui il
-server in remoto. E il resoconto finale è una normale esecuzione di un agente: la
-pipeline `meeting_summary` invia la trascrizione completa e i tuoi appunti veloci
-al provider di modelli usato da quell'agente. Punta quell'agente su un provider
-locale se la trascrizione non deve lasciare la macchina.
-
-La schermata di registrazione lo dichiara mentre registri, così la decisione è
-davanti a te prima che esista una trascrizione da inviare.
+La registrazione e la trascrizione vengono eseguite sull'host del server, ma il resoconto è una normale esecuzione di un agente: la trascrizione completa e i tuoi appunti vanno al provider di modelli usato dall'agente che riassume. Punta quell'agente su un provider locale se la trascrizione non deve lasciare la macchina.
 :::
 
 ## Avvia una registrazione
 
 1. Apri **Riunioni** nella barra laterale.
-2. Fai clic su **Registra riunione**. L'HUD della registrazione dal vivo si apre
-   su `/meetings/record`.
+2. Fai clic su **Registra riunione**.
 
-La registrazione parte subito e cattura il tuo microfono più l'audio di uscita
-del sistema — gli altri partecipanti. Non c'è alcuna richiesta di modalità né un
-selettore della sorgente audio: la modalità in presenza con microfono singolo
-esiste nell'API ma oggi non ha un'interfaccia.
+La registrazione inizia subito e cattura il microfono e l'audio di sistema, che trasporta gli altri partecipanti.
 
-Nel browser lo stesso flusso funziona, con una differenza: l'"audio di sistema" è
-una condivisione dello schermo che deve includere una traccia audio. Condividi
-una scheda del browser (o l'intero schermo) e attiva "Condividi l'audio della
-scheda" / "Condividi l'audio di sistema" nel selettore. Safari, Firefox e la
-condivisione a schermo intero su macOS spesso non riescono a fornirne una.
+Nel browser, l'audio di sistema è una condivisione dello schermo che deve includere l'audio. Condividi una scheda del browser (o l'intero schermo) e attiva l'audio della scheda o di sistema nel selettore. Safari, Firefox e la condivisione a schermo intero su macOS spesso non riescono a fornirlo.
 
-L'HUD mostra un misuratore di livello, il tempo trascorso e una trascrizione in
-tempo reale che cresce su un lato.
+### Lascia che l'app ti proponga di registrare
+
+Con **Rilevamento automatico delle riunioni** attivo (è l'impostazione predefinita, in **Impostazioni → Tu → Audio**), la pagina **Riunioni** dell'app desktop mostra **Riunione rilevata** quando è in corso un evento del tuo calendario collegato oppure è in esecuzione un'app di videoconferenza come Zoom o Webex. Fai clic su **Registra riunione** per avviare, oppure su **Ignora**. Mentre registri, quando la chiamata sembra conclusa, ti chiede «Questa riunione sembra finita. Interrompere la registrazione?».
 
 ## Durante la riunione
 
-- **Prendi appunti veloci** nel riquadro delle note. Vengono salvati mentre
-  digiti e passati più tardi all'agente di riepilogo, quindi annota tutto ciò che
-  la trascrizione potrebbe perdere.
-- **Scegli il modello di note** nella riga **Modello attivo**. Determina il
-  riepilogo di questa riunione e viene acquisito con la registrazione, quindi una
-  riesecuzione successiva riproduce il modello scelto qui.
-- **Metti in pausa e riprendi** con il controllo di pausa. Durante la pausa la
-  trascrizione si ferma e il timer si blocca.
-- La trascrizione arriva in streaming etichettata per parlante: le tue parole
-  come **Tu**, tutti gli altri nella chiamata come **Altri** — finché la
-  diarizzazione non suddivide Altri in `Persona 1`, `Persona 2`, … che puoi
-  rinominare.
+- **Prendi appunti veloci** in **Le tue note**. Vengono passati più tardi all'agente di riepilogo, quindi annota tutto ciò che la trascrizione potrebbe perdere.
+- **Scegli il modello di note** nella riga **Modello**. Determina il riepilogo di questa riunione, e una riesecuzione successiva usa lo stesso modello.
+- **Pausa** e **Riprendi**. L'audio viene ignorato mentre è in pausa.
+- **Stacca** fa fluttuare una piccola barra degli strumenti di registrazione sopra le altre finestre (desktop). Si stacca anche da sola quando passi a un'altra app durante la registrazione. Tieni premuto il suo pulsante di arresto per terminare la registrazione.
+- La trascrizione in tempo reale contrassegna le tue parole con **Tu** e tutti gli altri nella chiamata con **Altri**.
 
-:::note[Un parlante molto silenzioso potrebbe non essere trascritto]
-La trascrizione salta ogni finestra audio che non ha mai superato una soglia di
-silenzio, senza decodificarla affatto. Così un canale silenzioso non consuma CPU
-su token non vocali allucinati, ma significa anche che un parlante flebile o
-distante può non produrre alcuna trascrizione. Controlla presto il misuratore di
-livello, non alla fine.
+:::note[Un parlante molto piano potrebbe non essere trascritto]
+L'audio che non supera mai una soglia di silenzio viene saltato, quindi un parlante flebile o lontano può non produrre alcuna trascrizione. Se il microfono resta silenzioso mentre gli altri parlano, la schermata avvisa che il microfono potrebbe essere disattivato.
 :::
 
 ## Interrompi e riepiloga
 
 1. Fai clic su **Ferma e riepiloga**.
-2. Control Center ti porta direttamente alla vista di dettaglio della riunione,
-   con lo stato **Elaborazione**: la diarizzazione suddivide il canale remoto in
-   singoli parlanti e la pipeline `meeting_summary` genera il resoconto.
-3. La riunione passa a **Completato** quando quella pipeline termina. Non devi
-   aspettare che finisca — la vista di dettaglio si aggiorna da sola.
+2. La riunione si apre, contrassegnata come **Elaborazione**, mentre i parlanti vengono separati e viene scritto il riepilogo.
+3. Passa automaticamente a **Fatto** quando il riepilogo è pronto.
 
 ## Esamina il resoconto
 
-Il dettaglio della riunione (`/meetings/:meetingId`) ha quattro schede:
+La riunione ha le schede **Note**, **Trascrizione**, **Attività** e **Decisioni**. Da qui puoi:
 
-| Scheda           | Cosa contiene                                                                       |
-| ---------------- | ----------------------------------------------------------------------------------- |
-| **Note**         | Il riepilogo IA e le note arricchite, costruiti dai tuoi appunti + la trascrizione   |
-| **Trascrizione** | La trascrizione completa etichettata per parlante, con i timestamp                   |
-| **Attività**     | Le attività estratte, ciascuna con un responsabile facoltativo                       |
-| **Decisioni**    | Le decisioni prese durante la chiamata                                              |
+- **Rinominare i parlanti**: cambia `Person 1` in un nome reale, per una riga o per l'intera riunione. Salva il profilo vocale quando richiesto, e il parlante viene nominato automaticamente nelle riunioni future.
+- **Riproduci** la registrazione dalla barra di riproduzione.
+- **Modifica** il titolo, le note, le attività e le decisioni, e spunta le attività man mano che le completi.
+- **Crea ticket** da un'attività: apre un nuovo ticket intitolato con l'attività e lo collega alla riga. Assegnalo a un agente dal ticket stesso (vedi [Delega il lavoro agli agenti](/it-IT/manuale/guide/delega-ticket/)).
+- **Collega a un evento** per agganciare la riunione a un evento del calendario.
+- **Rigenera riepilogo** per un nuovo passaggio, ad esempio dopo aver rinominato i parlanti.
+- **Esporta** la riunione in Markdown, su un file o negli appunti.
 
-Da qui puoi:
+**Rigenera riepilogo** e l'arresto di una riunione in elaborazione sono disponibili solo su desktop.
 
-- **Rinominare i parlanti**: cambia `Persona 1` con un nome reale; si applica a tutta la trascrizione.
-- **Spuntare le attività** man mano che le completi.
-- **Crea ticket** da un'attività: apre un nuovo ticket non assegnato, intitolato con l'attività, e lo collega alla riga. Assegnalo a un agente dal ticket stesso (vedi [Delega il lavoro agli agenti](/it-IT/manuale/guide/delega-ticket/)).
-- **Rigenera riepilogo** per una nuova passata (per esempio dopo aver rinominato i parlanti). Riusa il modello acquisito quando la riunione è stata registrata. Scegli il modello attivo in **Impostazioni → Spazio di lavoro → Riunioni**.
-
-Modificare note, titolo, attività e decisioni funziona ovunque. **Rigenera
-riepilogo** e l'annullamento di una riunione in elaborazione sono **disponibili
-solo su desktop** — nel browser entrambi i pulsanti non fanno nulla.
+Nell'app desktop, la riproduzione e ogni altro suono delle app vanno al **Dispositivo di uscita** scelto in **Impostazioni → Tu → Audio**.
 
 ## Registra direttamente da un evento del calendario
 
-Se hai [collegato un calendario](/it-IT/manuale/guide/collega-calendario/), puoi
-saltare l'avvio manuale. Questa funzione è **disponibile solo su desktop**; il
-client web la rifiuta.
+Se hai [collegato un calendario](/it-IT/manuale/guide/collega-calendario/), puoi saltare l'avvio manuale. Questa funzione è disponibile solo su desktop.
 
 1. Apri l'evento da **Calendario**.
 2. Fai clic su **Partecipa e registra**. Un evento senza link alla chiamata mostra invece **Registra riunione**.
 
-Control Center apre il link della chiamata nel browser e avvia la registrazione.
-La registrazione viene inizializzata con il titolo dell'evento e collegata a
-esso, così le note e la voce di calendario restano connesse.
-
-L'avviso **Riunione in arrivo** offre le stesse azioni, sia nel banner in-app sia nella notifica del sistema operativo: **Partecipa alla riunione** apre la chiamata, e **Partecipa e registra** la apre e avvia la registrazione.
-
-:::note[Eliminare una riunione non elimina il suo audio]
-Eliminare una riunione rimuove le sue righe, ma i file WAV registrati in
-`<dataDir>/meetings/<meetingId>/` restano su disco — non esistono policy di
-conservazione, limite di dimensione né passata di pulizia. Rimuovi tu quella
-directory se l'audio è importante.
-:::
+Control Center apre il link della chiamata nel browser, avvia la registrazione e la collega all'evento. La notifica **Riunione in arrivo** offre le stesse azioni **Partecipa alla riunione** e **Partecipa e registra**.
 
 ## Guide correlate
 

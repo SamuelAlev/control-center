@@ -2,10 +2,10 @@
 title: Creează și gestionează tichete
 description: Creează tichete, du-le prin ciclul lor de viață, etichetează-le și leagă-le, și consemnează cine este responsabil pentru ce.
 slug: ro-RO/manual/ghiduri-practice/gestioneaza-tichete
-sourceHash: d6776f22cd569564bfb54efe3b06738519ea2f36
+sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
 ---
 
-Acest ghid arată cum să creezi și să gestionezi tichete.
+Tichetele se creează în furnizorul de tichete al spațiului de lucru: **Local** implicit, sau Linear (vezi [Configurează integrarea Linear](/ro-RO/manual/ghiduri-practice/integrare-linear/)).
 
 ## Creează un tichet
 
@@ -16,16 +16,12 @@ Acest ghid arată cum să creezi și să gestionezi tichete.
 3. Completează:
    - **Titlu** — un rezumat scurt. Este singurul câmp obligatoriu.
    - **Descriere** — markdown, cu o bară de instrumente de formatare.
-   - **Stare** — **De făcut** (valoarea implicită) sau **Backlog**. Stările de
-     început și cele finale se ating prin ciclul de viață, nu la creare.
+   - **Stare** — **De făcut** (implicit) sau **Backlog**.
    - **Prioritate** — niciuna, urgent, ridicată, medie sau scăzută.
    - **Asignat** — pe tine sau pe orice agent din spațiul de lucru.
    - **Proiect** — grupare opțională.
 4. Apasă **Creează** sau activează mai întâi **Creează încă** pentru a ține
    dialogul deschis și a introduce rapid mai multe tichete.
-
-Nu există niciun selector de furnizori în dialog. Tichetul este creat pe
-furnizorul de tichete activ al spațiului de lucru.
 
 ### De la un agent
 
@@ -34,99 +30,34 @@ Cere unui agent într-un spațiu:
 > Creează un tichet pentru repararea problemei de expirare a autentificării pe
 > conexiuni lente.
 
-El apelează instrumentul MCP `create_ticket`. Prioritatea la acel instrument
-este un **întreg**, nu un nume:
-
-```
-create_ticket(
-  workspace_id: "...",
-  title: "Fix login timeout on slow connections",
-  description: "...",
-  priority: 2
-)
-```
-
-| Valoare | Prioritate |
-| ------- | ---------- |
-| `0`     | Niciuna    |
-| `1`     | Urgent     |
-| `2`     | Ridicată   |
-| `3`     | Medie      |
-| `4`     | Scăzută    |
-
-Doar `workspace_id` și `title` sunt obligatorii; `description`, `priority`,
-`assignee` (un id de agent) și `team_id` sunt opționale. Instrumentul este
-clasificat ca scriere de sincronizare către un furnizor și cere aprobarea ta
-înainte de a rula.
+Apelează instrumentul `create_ticket`, care îți cere aprobarea înainte să ruleze.
 
 ## Actualizează starea unui tichet
 
-Tichetele urmează acest ciclu de viață:
+Schimbă-l din rândul **Stare** din panoul de proprietăți al tichetului, din submeniul **Stare** al meniului de click dreapta al unui tichet, sau din cipul **Stare** din bara flotantă după ce selectezi mai multe tichete.
 
-```
-backlog → open → inProgress ⇄ blocked
-                    ↓   ↑
-                 inReview
-                    ↓
-              done / failed   (terminal)
-```
+Poți muta un tichet în orice stare listată de selector, inclusiv redeschiderea unuia **Gata** sau **Anulat**. Doar agenții marchează un tichet ca **Eșuat**. Agenții sunt ținuți la ciclul de viață din [Referința ciclului de viață al tichetelor](/ro-RO/manual/referinta/ciclul-de-viata-al-tichetelor/).
 
-`done`, `failed` și `cancelled` sunt finale. `cancelled` este accesibilă din
-orice stare nefinală. `done` și `failed` sunt accesibile din `inProgress` sau
-`inReview`; `open` poate trece și direct în `blocked`. Selectorul de stări din
-interfață listează toate stările, cu excepția lui `failed` — agenții o
-marchează cu `fail_ticket`.
-
-Pentru a o schimba, folosește oricare dintre:
-
-- rândul **Stare** din panoul de proprietăți al tichetului,
-- submeniul **Stare** din meniul de clic dreapta al unui tichet din listă,
-- butonul **Stare** din bara flotantă, după ce selectezi mai multe tichete.
-
-:::note[Graful ciclului de viață îi leagă pe agenți, nu pe tine]
-Orice schimbare de stare făcută din interfață este forțată, ocolind complet
-graful — poți muta un tichet în orice stare listată de selector, inclusiv
-redeschiderea unuia `done`, `failed` sau `cancelled`. Selectorul nu oferă
-`failed` ca țintă. Diagrama de mai sus guvernează agenții și automatizarea:
-o tranziție ilegală încercată de un instrument MCP sau de un reconciliator este
-înregistrată în jurnal și ignorată, nu aplicată.
-:::
-
-Schimbările de stare emit evenimente de domeniu (`TicketStatusChanged`,
-`TicketCompleted` și altele) care pot declanșa pipeline-uri. Vezi
-[Configurează trigger-ele pipeline-urilor](/ro-RO/manual/ghiduri-practice/triggere-pipeline/).
+Schimbările de stare emit evenimente de domeniu care pot declanșa pipeline-uri. Vezi [Configurează trigger-ele pipeline-urilor](/ro-RO/manual/ghiduri-practice/triggere-pipeline/).
 
 ## Atribuie un tichet
 
 1. Deschide tichetul.
-2. În panoul de proprietăți, setează **Asignat** — pe tine, pe un alt membru al
-   spațiului de lucru sau pe un agent.
+2. În panoul de proprietăți, setează **Asignat** pe tine sau pe un agent.
 
-:::caution[Atribuirea nu pornește nicio muncă]
-Atribuirea consemnează proprietatea și nimic altceva. Nu creează niciun spațiu,
-nu schimbă nicio stare și nu trimite niciun agent — `TicketAssigned` este un
-semnal pur de audit, fără niciun dispecer în spate. Ca să pui un agent la
-treabă, trimite-i un mesaj într-un spațiu
-(vezi [Discută cu un agent](/ro-RO/manual/ghiduri-practice/discuta-cu-agent/)).
-
-Singura excepție: `TicketAssigned` este un tip de eveniment la care poți lega un
-trigger de pipeline, așa că un șablon al tău poate reacționa la o atribuire.
+:::caution[Atribuirea nu pornește nicio lucrare]
+Atribuirea înregistrează proprietatea. Ca să pui un agent la lucru, scrie-i într-un spațiu (vezi [Deleagă lucrul agenților](/ro-RO/manual/ghiduri-practice/deleaga-tichete/)), sau dă unui pipeline un trigger **Tichet asignat**.
 :::
 
 ## Adaugă etichete
 
-Etichetele se aplică în bloc din lista de tichete, nu dintr-un singur tichet —
-panoul de proprietăți nu are niciun control pentru etichete.
+Etichetele se aplică din lista de tichete, nu de la un singur tichet.
 
 1. Treci cu cursorul peste un rând din lista de tichete și bifează caseta lui de
    selectare. Bifează câte ai nevoie; bara flotantă apare de îndată ce ceva este
    selectat.
 2. În acea bară, deschide butonul **Etichete**.
-3. Alege o etichetă. Ea se adaugă la fiecare tichet selectat care nu o are;
-   etichetele existente nu se șterg niciodată. **Șterge etichetele** le elimină
-   pe toate. Selectorul listează etichetele deja prezente pe un tichet din
-   spațiul de lucru. Agenții pot adăuga un nume nou prin `update_ticket` sau
-   `tickets.patch`.
+3. Alege o etichetă. Ea se adaugă la fiecare tichet selectat care nu o are; etichetele existente nu se șterg niciodată. **Șterge etichetele** le elimină pe toate. Selectorul listează etichetele deja prezente pe un tichet din spațiul de lucru; un agent poate adăuga un nume nou.
 
 ## Leagă tichete
 
@@ -134,48 +65,24 @@ Relațiile stau pe cardul **Relații** al tichetului, în panoul de proprietăț
 sau în spatele opțiunii **Leagă de** din meniul de clic dreapta al listei.
 
 1. Deschide tichetul și găsește cardul **Relații**.
-2. Apasă controlul lui de adăugare și alege relația:
-
-| Relație            | Semnificație                              |
-| ------------------ | ----------------------------------------- |
-| **Sub-issue al…**  | Părintele acestui tichet este celălalt    |
-| **Părinte al…**    | Celălalt tichet este copilul acestuia     |
-| **Blocat de…**     | Acest tichet este blocat de celălalt      |
-| **Blochează…**     | Acest tichet îl blochează pe celălalt     |
-| **Legat de…**      | Simetrică, fără direcție implicită        |
-| **Duplicat al…**   | Acest tichet îl duplică pe celălalt       |
-
+2. Apasă butonul de adăugare de lângă el și alege relația: **Sub-issue al…**, **Părinte al…**, **Blocat de…**, **Blochează…**, **Legat de…** sau **Duplicat al…**.
 3. Alege tichetul țintă.
 
-**Duplicat de** apare pe card, dar nu în selector — este inversul lui
-**Duplicat al** și se setează din celălalt tichet. Fiecare relație listată este
-clicabilă pentru a deschide tichetul legat și se poate elimina la trecerea
-cursorului.
+Fiecare relație listată deschide tichetul legat la click și poate fi eliminată la trecerea cursorului.
 
-Relațiile de părinte și de sub-sarcină sunt stocate pe tichetul însuși, nu ca
-rânduri de legătură, așa că ștergerea unui părinte se propagă în cascadă la
-copiii lui (vezi mai jos), în timp ce legăturile de blocare și de înrudire nu fac
-asta.
+## Leagă un pull request
+
+Pe cardul **Pull request-uri legate** din panoul de proprietăți, apasă **Leagă pull request** și alege un pull request deschis.
 
 ## Adaugă colaboratori
 
-Colaboratorii sunt o listă de persoane pe tichet — cine este implicat și în ce
-calitate.
+Colaboratorii sunt o listă de persoane pe tichet: cine este implicat și în ce calitate. Ei nu acordă acces la nimic.
 
 1. Deschide tichetul.
 2. Apasă controlul cu simbolul persoană-plus de pe cardul **Adaugă colaborator**.
 3. Alege un agent.
 
-Cele trei roluri sunt **assignee**, **collaborator** (valoarea implicită) și
-**reviewer**. Selectorul din interfață listează doar agenți din spațiul de lucru
-și scrie întotdeauna rolul implicit; oamenii pot apărea ca rânduri, dar nu sunt
-oferiți în acel meniu. Instrumentul MCP `add_ticket_collaborator` acceptă un
-`role`.
-
-Adăugarea unui colaborator scrie un rând și nu publică niciun eveniment de
-domeniu; nu acordă acces la niciun spațiu. Ca să pui un agent într-o conversație,
-adaugă-l ca participant din antetul spațiului — vezi
-[Folosește spațiile](/ro-RO/manual/ghiduri-practice/spatii/).
+Ca să pui un agent într-o conversație, adaugă-l în schimb ca participant din antetul spațiului; vezi [Spații](/ro-RO/manual/ghiduri-practice/spatii/).
 
 ## Șterge un tichet
 
@@ -184,10 +91,7 @@ meniul de clic dreapta sau acțiunea de ștergere a barei flotante, după ce
 selectezi mai multe tichete.
 
 :::caution[Ștergerea este doar locală]
-Un tichet care provine dintr-un tracker extern nu este șters acolo — niciun
-furnizor nu suportă asta — așa că poate reapărea la următoarea sincronizare.
-Ștergerea se propagă și în cascadă: colaboratorii tichetului și eventualele
-tichete copil dispar împreună cu el.
+Un tichet care provine dintr-un tracker extern nu este șters acolo, așa că poate reapărea la următoarea sincronizare. Sub-tichetele lui rămân, ca tichete de nivel superior.
 :::
 
 ## Ghiduri conexe
@@ -200,4 +104,4 @@ tichete copil dispar împreună cu el.
 ## Concepte conexe
 
 - [Tichete și delegare](/ro-RO/manual/concepte/tichete/)
-- [Evenimente de domeniu](/ro-RO/manual/concepte/evenimente-de-domeniu/)
+- [Evenimente de domeniu](/ro-RO/manual/referinta/evenimente-de-domeniu/#tichete)

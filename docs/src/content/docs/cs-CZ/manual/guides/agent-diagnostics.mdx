@@ -2,10 +2,8 @@
 title: Diagnostikujte agenta
 description: Když agent přestane produkovat běhy, projdi záznam běhu, sondu adaptéru, stav serveru a diagnostiku hostitele.
 slug: cs-CZ/prirucka/navody/diagnostika-agenta
-sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
+sourceHash: 44fd765dfcbeaf3e331aea8975346f28d9c3da6a
 ---
-
-Tenhle návod ukáže, jak zjistit, proč agent nevytváří běhy.
 
 Postupuj shora: nejdřív vlastní běhy agenta, potom jeho backend, potom server a nakonec hostitel.
 
@@ -13,68 +11,45 @@ Postupuj shora: nejdřív vlastní běhy agenta, potom jeho backend, potom serve
 
 **Nastavení → Pracovní prostor → Agenti** → vyber agenta → **Protokoly**.
 
-Každý běh ukazuje odznak stavu, dobu trvání („Running…“, dokud běží), čas začátku a dokončení, PID a adaptér, který použil. **Zobrazit** otevře surový proud událostí toho běhu. **Zastavit** ukončí běžící proces a označí běh „Killed by user“; **Ukončit běžící** v záhlaví udělá totéž pro každý právě probíhající běh toho agenta v tomto pracovním prostoru. Vidíš a zastavit můžeš jen živé běhy agentů v pracovních prostorech, do kterých patříš; vlastník serveru vidí a zastavuje všechny.
+**Zobrazit** otevře surový proud událostí běhu. **Zastavit** zastaví běžící běh a **Ukončit běžící** zastaví každý živý běh tohoto agenta v tomto pracovním prostoru.
 
 Čti to takhle:
 
-- **Žádné běhy** — k odeslání vůbec nedošlo. Zmínky v composeru jsou `@` a znaky slova (písmena, číslice, podtržítko). Rozlišení je přesná shoda, nebo shoda podle předpony jména agenta, takže `@code-reviewer` se parsuje jako `code` a pořád může probudit agenta jménem `code-reviewer`. Jméno s mezerou jako jeden token zmínit nejde. Pak pokračuj krokem 2.
-- **Běh, který hned skončil chybou** — otevři **Zobrazit**. Selhání spuštění backendu se tu ukáže jako chyba procesu. Hláška „Tento server nemá sandbox, takže zde agenty může spouštět jen jeho vlastník.“ znamená, že stroj serveru nemá sandbox operačního systému a ty nejsi jeho vlastník; viz [Nastavte politiky sandboxu](/cs-CZ/prirucka/navody/politiky-sandboxu/#můj-běh-byl-odmítnut-hláškou-tento-server-nemá-sandbox).
-- **Běh zaseknutý na „Running…“** — zastav ho a pak zkontroluj **Časový limit ticha (minuty)** agenta na jeho kartě **Nastavení**. Nenastavený limit použije výchozí hodnotu daného režimu.
-- **Dokončený běh bez užitečného výstupu** — stav v záznamu běhu zůstane `completed` i u běhu, který skončil bez deklarovaného výstupu; poctivý signál je text shrnutí, ne odznak.
-
-Karta Protokoly náklady neukazuje. Najdeš je v tabulce po agentech v **Observabilita → Přehledy**.
+- **Žádné běhy.** Zpráva se k agentovi nikdy nedostala. Ověřte, že se ve zprávě zmiňovala přes `@` a jeho jméno, a pak pokračujte ke kroku 2.
+- **Běh, který hned skončil chybou.** Otevřete **Zobrazit**. Selhání spuštění backendu se tu ukáže jako chyba procesu. Hláška „Tento server nemá sandbox, takže zde agenty může spouštět jen jeho vlastník.“ znamená, že stroj serveru nemá sandbox operačního systému a vy nejste jeho vlastník; viz [Nastavte politiky sandboxu](/cs-CZ/prirucka/navody/politiky-sandboxu/#můj-běh-byl-odmítnut-hláškou-tento-server-nemá-sandbox).
+- **Běh zaseknutý ve stavu running.** Zastavte ho a pak zkontrolujte **Časový limit ticha (minuty)** v části **Pokročilé** na záložce **Nastavení** agenta.
+- **Dokončený běh bez užitečného výstupu.** Stav říká jen to, že běh skončil; přečtěte si jeho shrnutí a zjistěte, zda práci udělal.
 
 ## 2. Zkontroluj backend agenta
 
-**Nastavení → Server → Poskytovatelé modelů** (`/settings/server/providers`).
+**Nastavení → Server → Poskytovatelé modelů**.
 
-Seznam **Zjištění runneři** ukazuje každý adaptér s výsledkem sondy — nainstalovanou verzi, „Kontrola…“, nebo „Nenalezeno“ — plus vyřešenou cestu a štítky schopností u nalezeného CLI. Sonda se znovu spustí stisknutím **Obnovit** v záhlaví stránky.
-
-Sonda běží na stroji, který hostí `cc_server`, ne na stroji, na který se díváš. Když jsi na webovém klientovi nebo na spárovaném zařízení, „Nenalezeno“ znamená, že CLI na hostiteli serveru chybí.
+Seznam **Zjištění runneři** ukazuje výsledek sondy každého adaptéru (nainstalovanou verzi, **Kontrola…** nebo **Nenalezeno**) a jeho cestu. Klikněte na **Obnovit**, chcete-li sondu spustit znovu. Sonda běží na stroji, který hostí server, ne na stroji, na který se díváte: „Nenalezeno“ v webovém klientovi nebo na spárovaném zařízení znamená, že na hostiteli serveru chybí CLI.
 
 Ověř dvě věci:
 
-- **Agent má vůbec nastavený adaptér.** Agent s prázdným adaptérem se odešle na **Control Center (built-in)** a záznam běhu zapíše `cc-harness`, takže v přepisu je vidět, co běželo. Když chybí i model, požádá Anthropic o výchozí — a to selže s `No credential for provider "anthropic"`, dokud nepřipojíš účet Anthropic. Založení specialisté se dodávají bez adaptéru.
-- **Vestavěný adaptér má model.** Seznam modelů bere živě od poskytovatelů připojených níž na téže stránce, takže poskytovatel bez uložených přihlašovacích údajů nepřidá žádný model.
+- **Agent má adaptér.** Agent bez adaptéru běží na **Control Center (built-in)**. Pokud nemá ani model, požádá Anthropic o výchozí, a to selže s `No credential for provider "anthropic"`, dokud nepřipojíte účet Anthropic.
+- **Vestavěný adaptér má model.** Jeho seznam modelů se načítá z poskytovatelů připojených níže na téže stránce, takže poskytovatel bez přihlašovacích údajů nepřidá žádné modely.
 
-Katalog adaptérů je pevný — nový adaptér zaregistrovat nejde. U každého adaptéru tady změníš argumenty spuštění a proměnné prostředí. Přepsání prostředí u adaptéru při řešení přihlašovacích údajů potichu přebije připojený účet poskytovatele.
+**Další argumenty** a **Proměnné prostředí**, které zde můžete nastavit pro každý adaptér, zůstávají na vašem zařízení a do běhů se nedostanou.
 
 ## 3. Zkontroluj server
 
-**Nastavení → Server → Připojení a stav** (`/settings/server/connection`) ukazuje, se kterým serverem tenhle klient mluví a co server hlásí.
+**Nastavení → Server → Připojení a stav** ukazuje, se kterým serverem tento klient mluví a co server hlásí.
 
-U headless serveru je `GET /healthz` totéž bez klienta. Je bez ověření a CORS má záměrně otevřené:
+U serveru bez grafického rozhraní dá `GET /healthz` stejné informace bez klienta a bez přihlášení:
 
 ```
 curl http://localhost:9030/healthz
 ```
 
-Vrátí stav serveru, dobu provozu v sekundách, počet živých spojení, navázaný port, verzi sestavení a git SHA, verzi schématu pracovního prostoru, verzi katalogu RPC, id serveru, jméno a otisk identity, jestli je navázání nezabezpečené, a blok `codeGraph` s počty `watching` / `indexing` / `pending`. Když už nějaká cache viděla provoz, přibude i blok `caches`; demo server přidá `demo: true`.
-
-Dvě věci, které se hodí vědět, když změna „funguje v testech, ale v aplikaci ne“:
-
-- Aplikace na počítači spouští přednostně **předem sestavený** binární soubor `cc_server`, ne zdrojáky. Nová RPC operace ani nástroj MCP se neobjeví, dokud se binárka znovu nesestaví, a při startu se zapíše varování, když se git SHA potomka liší od SHA aplikace.
-- Aplikace na počítači ukončí spuštěný server, který do 20 sekund nevypíše banner připravenosti, a přejde na chybovou obrazovku.
-
 ## 4. Zkontroluj hostitele
 
-**Nastavení → Server → Údržba** se otevírá na **Diagnostika a soukromí** (`/settings/server/maintenance?section=diagnostics`), na části stránky na úrovni hostitele. Obsahuje:
+**Nastavení → Server → Údržba** se otevře na **Diagnostika a soukromí**:
 
-- **Sandboxing** — hlavní přepínač, zjištěný backend a nápovědu k instalaci. Ze serveru pochází jen zjištěný backend; viz upozornění níž.
-- **Sémantické vyhledávání** — životní cyklus embeddingového modelu na zařízení: nainstalovaný, stahuje se a ukazuje procenta, není nainstalovaný, nebo chyba instalace. Dokud není nainstalovaný, paměť i hledání v kódu zůstávají jen na klíčových slovech.
-- **Chování systému** — udržet počítač vzhůru, dokud agenti běží.
-- **Úroveň protokolu** — zvedni ji, než selhání zopakuješ.
-- **Soukromí** — jestli se surový obsah diffu smí předat modelu agenta a jestli se posílají hlášení o pádech.
-
-**Obnovit výchozí nastavení zařízení** vedle nadpisu obnoví to, co toto zařízení ukládá pro tuto část stránky: sandboxing zapnutý s automaticky zvoleným backendem, udržování vzhůru zapnuto, logování vypnuto. Dva přepínače soukromí nechá tak, jak jsi je nastavil, a tlačítko je neaktivní, dokud se nic neliší od výchozích hodnot.
-
-:::caution[Tahle sekce hlásí hostitele a její ovládání je na straně klienta]
-Detekce a vynucení se shodují: kde detektor hlásí nativní backend, běhy agentů na tom hostiteli jsou jím opravdu obalené. V téhle sekci je ale živá jen detekce. Hlavní přepínač a výběr backendu jsou preference uložené na tvém zařízení a server žádnou z nich nečte — vlastní přepínač serveru je `--sandbox` (výchozí `on`, `off` pro vypnutí).
-
-Varování tady stojí za reakci. Na hostiteli bez backendu je ono právě důvod, proč někdo jiný než vlastník serveru agenty vůbec nespustí. V jakém stavu server je, ověříš ve startovacím logu: vypíše `agent sandbox ON` s poznámkou o backendu, `no OS-native agent sandbox on this host` s nápovědou k instalaci, nebo `agent sandbox DISABLED by --sandbox off`, a jeho řádek o vystavení nese `sandbox=native`, `sandbox=unavailable` nebo `sandbox=off`. `GET /healthz` pole sandboxu nenese.
-
-Kde backend není (na Windows vždy, na Linuxu nebo ve WSL2 bez `bwrap` a `socat`), startují jen běhy, za které odpovídá vlastník serveru, a ostatní se odmítnou. Běhy, které tam startují, a každý běh pod `--sandbox off`, jsou **bez** sandboxu a ohraničuje je vlastní checkout konverzace, token forge jen pro čtení a brána pro push, guardraily akcí, sanitizace prostředí a plocha nástrojů, kterou jeho režim povolí.
-:::
+- **Sandboxing**: zda má tento stroj sandbox operačního systému a který backend. Co server sám vynucuje, zjistíte v [Ověřte, zda vaše běhy agentů běží v sandboxu](/cs-CZ/prirucka/navody/politiky-sandboxu/#zkontroluj-jestli-jsou-běhy-agenta-v-sandboxu).
+- **Sémantické vyhledávání**: zda je nainstalovaný embeddingový model na zařízení. Dokud není, paměť i hledání v kódu jsou jen klíčová slova.
+- **Úroveň protokolu**: před reprodukcí selhání ji zvyšte.
 
 ## Častá selhání
 
@@ -86,23 +61,19 @@ Nainstaluj CLI **na hostitele serveru** a pak na stránce Poskytovatelé modelů
 
 Přečti si, co vypsal git nebo agent. `Control Center policy: …` znamená, že to zamítlo pravidlo akce nebo že schválení zůstalo bez odpovědi: zkontroluj **Odeslat na remote** a **Otevřít pull request** v **Nastavení → Pracovní prostor → Oprávnění agentů**. Pokud git hlásí, že Control Center nemá žádný přihlašovací údaj GitHubu, který umí pushovat, nainstaluj na ten repozitář GitHub App nebo připoj GitHub.
 
-### Sémantické vyhledávání nevrací nic užitečného
-
-Zkontroluj **Nastavení → Server → Údržba → Sémantické vyhledávání**. Dokud není embeddingový model nainstalovaný, hledání je jen podle klíčových slov. Řádky zapsané před instalací modelu se nikdy nedoplní zpětně, takže i potom zůstávají jen na klíčových slovech.
-
 ### Server se vůbec nespustí
 
-Nativní knihovny jsou povinné a degradovaný režim není. Chybějící dylib nebo chybějící runner režimu kódu (`bin/codemode/cc_codemode`) způsobí, že `cc_server` odmítne naběhnout a v chybě jmenuje viníka. Nativní knihovny připrav skriptem `scripts/natives/build_natives.sh` a binárku serveru sestav znovu skriptem `scripts/build_server.sh`.
+Chybějící nativní knihovna nebo runner režimu kódu způsobí, že server odmítne spuštění a pojmenuje chybějící soubor. Degradovaný režim neexistuje: přeinstalujte, nebo u sestavení ze zdroje připravte nativní knihovny skriptem `scripts/natives/build_natives.sh` a znovu sestavte server skriptem `scripts/build_server.sh`.
 
 ### Skript selhal, nebo se režim kódu nenabízí
 
-Chcete-li vidět, co udělal skript [režimu kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/), otevřete záznam skriptu tlačítkem **Otevřít záznam** u jeho řádku v konverzaci, nebo z **Observabilita → Spuštění kódu**. Záznam prostými slovy popisuje, jak skript skončil (došel mu čas, vyčerpal čas procesoru, dosáhl limitu paměti, vyhodil chybu), a vypisuje každé volání nástroje, které provedl, s tím, zda ho guardraily povolily, člověk schválil, nebo bylo zamítnuto.
+Záznam skriptu [režimu kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/) zobrazíte tlačítkem **Otevřít záznam** na jeho řádku v konverzaci, nebo přes **Spuštění kódu** na stránce **Observabilita**.
 
-Pokud agent nemá vůbec nástroj `repl`, otevřete **Nastavení → Pracovní prostor → Režim kódu**. Pod **Stav** ukazuje **Na tomto serveru**, zda je **Dostupné**, nebo **Nedostupné**; **Nedostupné** znamená, že server nemůže na svém hostiteli uzamknout runner skriptů, a stránka uvádí důvod. Stejný řádek je v protokolu startu serveru (`code_mode=…`). Běh bez pracovního prostoru, jehož limity pracovního prostoru nešlo přečíst, nebo jehož záznam běhu nešlo zapsat, také nedostane `repl` a volá své nástroje přímo.
+Pokud agent nemá vůbec nástroj `repl`, otevřete **Nastavení → Pracovní prostor → Režim kódu**. **Nedostupné** tam znamená, že server nemůže na svém hostiteli spouštět skripty, a stránka uvádí důvod. Stejný řádek je v protokolu startu serveru (`code_mode=…`).
 
 ### Akce se potichu zamítne
 
-Rozhodnutí guardrailu `prompt` bez připojeného schvalovatele se zamítne, a to záměrně. Pravidla pracovního prostoru jsou v **Nastavení → Pracovní prostor → Oprávnění agentů**.
+Žádost o schválení, na kterou nikdo neodpoví, se po vypršení čekání počítá jako zamítnutá. Pravidla pracovního prostoru zkontrolujte v **Nastavení → Pracovní prostor → Oprávnění agentů**.
 
 ## Související návody
 

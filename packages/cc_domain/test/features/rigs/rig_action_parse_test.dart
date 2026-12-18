@@ -701,4 +701,72 @@ void main() {
       );
     });
   });
+
+  group('browser page verbs', () {
+    test('evaluate takes a script within the limit', () {
+      final action = parsed<BrowserEvaluate>(
+        BrowserAction.parse({'action': 'evaluate', 'script': 'document.title'}),
+      );
+      expect(action.script, 'document.title');
+      expect(action.mutatesGuest, isTrue);
+      expect(
+        invalid(BrowserAction.parse({'action': 'evaluate'})),
+        contains('script'),
+      );
+      expect(
+        invalid(BrowserAction.parse({'action': 'evaluate', 'script': '  '})),
+        contains('script'),
+      );
+      expect(
+        invalid(
+          BrowserAction.parse({
+            'action': 'evaluate',
+            'script': 'x' * (kBrowserEvaluateMaxScriptChars + 1),
+          }),
+        ),
+        contains('over the limit'),
+      );
+    });
+
+    test('tabs only changes the guest when it switches', () {
+      final list = parsed<BrowserTabs>(BrowserAction.parse({'action': 'tabs'}));
+      expect(list.switchTo, isNull);
+      expect(list.mutatesGuest, isFalse);
+      final switched = parsed<BrowserTabs>(
+        BrowserAction.parse({'action': 'tabs', 'tab_id': 'T2'}),
+      );
+      expect(switched.switchTo, 'T2');
+      expect(switched.mutatesGuest, isTrue);
+    });
+
+    test('network clamps its limit and reads nothing in the guest', () {
+      expect(
+        parsed<BrowserNetwork>(
+          BrowserAction.parse({'action': 'network'}),
+        ).limit,
+        50,
+      );
+      expect(
+        parsed<BrowserNetwork>(
+          BrowserAction.parse({'action': 'network', 'limit': 5000}),
+        ).limit,
+        kBrowserNetworkMaxEntries,
+      );
+      expect(
+        parsed<BrowserNetwork>(
+          BrowserAction.parse({'action': 'network'}),
+        ).mutatesGuest,
+        isFalse,
+      );
+    });
+
+    test('cookies_clear changes the guest', () {
+      expect(
+        parsed<BrowserCookiesClear>(
+          BrowserAction.parse({'action': 'cookies_clear'}),
+        ).mutatesGuest,
+        isTrue,
+      );
+    });
+  });
 }

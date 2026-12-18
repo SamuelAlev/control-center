@@ -96,7 +96,7 @@ class MeetingOutcome {
   static const MeetingOutcome empty = MeetingOutcome();
 
   /// Canonical output-contract schema for the meeting-summary agent. This is
-  /// the single source of truth referenced by the `meeting_summary` template
+  /// the single source of truth referenced by the `meeting_summary` pipeline
   /// node's `outputSchema` and copied onto the ticket as `expectedOutputSchema`
   /// — so the agent is told the exact keys and `submit_output` enforces them.
   ///

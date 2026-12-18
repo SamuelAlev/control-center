@@ -1,12 +1,12 @@
 import 'package:cc_domain/features/dispatch/domain/repositories/goal_run_view.dart';
 import 'package:cc_domain/features/orchestration/domain/ports/orchestration_cap_raiser.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_budget_gate.dart';
 import 'package:cc_domain/features/pipelines/domain/services/node_type_library.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/goal_pursue_config.dart';
 import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcException;
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/orchestration/providers/orchestration_providers.dart';
@@ -74,9 +74,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: [step],
+          inputs: const [],
           workspaceAgents: testAgents,
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => latest = s,
           onDelete: () {},
         ),
@@ -147,7 +151,7 @@ void main() {
   group('run notices', () {
     PipelineRun run(Map<String, dynamic> state) => PipelineRun(
       id: 'run-1',
-      templateId: 'tpl-1',
+      pipelineId: 'tpl-1',
       workspaceId: kTestWorkspaceId,
       status: PipelineRunStatus.suspended,
       state: state,
@@ -181,7 +185,7 @@ void main() {
 
     PipelineRun held({bool? canRaiseCap}) => PipelineRun(
       id: 'run-1',
-      templateId: 'tpl-1',
+      pipelineId: 'tpl-1',
       workspaceId: kTestWorkspaceId,
       status: PipelineRunStatus.suspended,
       state: {

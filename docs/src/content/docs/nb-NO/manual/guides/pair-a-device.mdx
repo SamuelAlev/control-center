@@ -2,36 +2,20 @@
 title: Koble til en enhet
 description: Koble telefonen din (eller en ekstra nettleser eller skrivebordsapp) til Control Center-serveren din, slik at du kan følge flåten eksternt.
 slug: nb-NO/handbok/slik-gjor-du/koble-til-enhet
-sourceHash: cdddda465f2b2cad0ec418e0f03e067f518b2bc1
+sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
 ---
 
-Denne guiden viser deg hvordan du parer en telefon med Control Center, slik at
-du kan lese meldinger og saker og svare hvor som helst fra. Den samme flyten
-parer en ekstra nettleser eller skrivebordsapp. Se
-[Fjernstyring og mobil](/nb-NO/handbok/konsepter/fjernstyring/) for hvordan
-koblingen fungerer og sikkerhetsmodellen dens.
+Par en telefon, en ekstra nettleser eller en annen skrivebordsapp med serveren din. Se [Fjernstyring og mobil](/nb-NO/handbok/konsepter/fjernstyring/) for hvordan koblingen fungerer og sikkerhetsmodellen dens.
 
 ## Forutsetninger
 
-- En skrivebords- eller nettklient koblet til serveren din, og et arbeidsområde satt opp. Paringsoperasjoner krever en full klient, så en paret telefon kan aldri pare — eller tilbakekalle — en annen enhet.
-- Serveren må være tilgjengelig fra enheten du parer. På samme nettverk fungerer dette av seg selv; på lengre avstand frakter det formidlede reléet trafikken. Hvis panelet svarer **Ikke tilgjengelig** i stedet for en QR-kode eller legitimasjon, må du publisere en vei først — tunnelvalget under **Innstillinger → Server → Tilkobling og status** (**Del denne serveren**), eller serverens `--public-url` (se [Kjør en headless server](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/)).
-- For en telefon: ingenting å installere. QR-koden åpner nettappen **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) som standard).
-
-**Selvhosting.** Remote og relémegleren har åpen kildekode i dette repoet:
-telefonappen (`apps/cc_remote`, en Flutter-nett-PWA du kan distribuere til
-Cloudflare Pages via `wrangler.jsonc`, til nginx-imaget `docker/cc_remote`,
-eller til en hvilken som helst statisk vert med HTTPS — service workere og
-IndexedDB krever sikker kontekst) og reléet (`apps/cc_signaling_server`, en
-enkelt tilstandsløs Dart-binær som ikke lagrer appdata og ikke kan dekryptere
-krypterte poster eller se paringshemmeligheten). Den ser likevel IP-er,
-ruteidentifikatorer, størrelser og timing, og kan droppe trafikk. Se
-README-filene deres for bygge- og kjøretrinn.
+- En skrivebords- eller nettklient koblet til serveren din, og et arbeidsområde satt opp. En paret telefon kan ikke pare eller tilbakekalle enheter.
+- Serveren må være tilgjengelig fra enheten du parer. På samme nettverk fungerer dette av seg selv. På lengre avstand bærer reléet trafikken. Hvis panelet svarer **Ikke tilgjengelig** i stedet for en QR-kode eller legitimasjon, må du først publisere en vei: **Del denne serveren** under **Innstillinger → Server → Tilkobling og status**, eller serverens `--public-url` (se [Kjør en headless server](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/)).
+- For en telefon: ingenting å installere. QR-koden åpner nettappen **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) som standard, eller din egen kopi fra `cc-remote`-imaget).
 
 ## Trinn 1: Åpne paringspanelet
 
-Åpne **Innstillinger → Deg → Dine enheter**. Seksjonen **Dine enheter** viser
-klientene som er paret med kontoen din på denne serveren. (Serverens eier ser
-alle enheter på serveren; alle andre ser bare sine egne.)
+Åpne **Innstillinger → Deg → Dine enheter**. Der listes klientene som er paret med kontoen din på denne serveren.
 
 ## Trinn 2: Par en ny klient
 
@@ -40,62 +24,27 @@ velg typen — **Nettleser**, **Skrivebordsapp** eller **Telefon** — og klikk
 **Par**.
 
 - For en **telefon** vises en QR-kode. Skann den med telefonens kamera, eller kopier lenken og åpne den i en hvilken som helst nettleser. Den peker Remote-appen mot serveren din og inneholder legitimasjonen.
-- For en **nettleser** eller **skrivebordsapp** kopierer du i stedet den viste lenken (eller enhets-id-en og paringsnøkkelen) inn i den nye klienten. Åpne lenken i en nettleser, eller lim den inn i **Lim inn en paringslenke** i skrivebordsappen. Når du parer fra skrivebordsappen, bygges lenken fra serverens egen URL, så den vises bare når serveren har en URL andre enheter kan nå.
+- For en **nettleser** eller **skrivebordsapp** kopierer du i stedet den viste lenken (eller enhets-id-en og paringsnøkkelen) inn i den nye klienten. Åpne lenken i en nettleser, eller lim den inn i **Lim inn en paringslenke** i skrivebordsappen.
 
-Telefon-QR-en og lenken `cc_server pair --client-url` skriver ut på
-kommandolinjen, er **forskjellige nyttelaster og kan ikke byttes om**:
-CLI-lenken fyller ut nettklientens tilkoblingsdialog eller limes inn i
-skrivebordsappen, mens denne QR-en
-inneholder serverens fulle tilkoblingsbeskrivelse og identitetsfingeravtrykk for
-Remote-PWA-en.
-
-På telefonsiden parer det ikke i det stille å åpne en paringslenke. Remote viser
-serverens annonserte navn og ber deg bekrefte før den lagrer noe. Kontroller
-fingeravtrykket i QR-koden mot en klarert kilde: å bekrefte et uverifisert navn
-eller en forfalsket QR-kode fastslår ikke at serveren er din. Klienten fester
-den signerte identiteten og avviser et endret fingeravtrykk ved senere
-tilkoblinger.
+Telefonen spør **Koble til denne serveren?** før den lagrer noe. Sjekk serverens fingeravtrykk mot en pålitelig kilde før du bekrefter.
 
 :::caution[En skannet QR-kode gir umiddelbar tilgang]
-Det finnes ikke noe trinn med vent-til-godkjenning: en utstedt enhet er aktiv fra
-det øyeblikket den opprettes, og tilkoblingssperren sjekker bare at
-legitimasjonen er aktiv og ikke utløpt. Behandle QR-koden og paringsnøkkelen som
-et passord, og tilbakekall alt du ikke mente å dele ut. Både direkte og reléerte
-klientøkter krever ende-til-ende-kryptering; det finnes ingen klartekst-RPC.
+Det finnes ingen godkjenningssteg: en utstedt enhet er aktiv fra det øyeblikket den opprettes. Behandle QR-koden og paringsnøkkelen som et passord, og tilbakekall alt du ikke mente å dele ut.
 :::
+
+For å bruke telefonen herfra og videre, se [Bruk Control Center på telefonen](/nb-NO/handbok/slik-gjor-du/bruk-telefonen/).
 
 ## Administrer parede enheter
 
-Fra **Innstillinger → Deg → Dine enheter** kan du:
+Fra **Innstillinger → Deg → Dine enheter** kan du **Gi nytt navn** til en enhet, eller **Tilbakekalle** en du ikke lenger stoler på, for eksempel en tapt telefon. Tilbakekalling fjerner den aktive økten innen få sekunder og kan ikke angres. Par enheten på nytt for å gjenopprette den.
 
-- **Gi nytt navn** til en enhet
-- **Tilbakekall** en enhet du ikke lenger stoler på. Tilbakekalling ødelegger legitimasjonen og avslutter den aktive økten innen sekunder, så den svikter lukket ved gjentilkobling
-
-Tilbakekalling er det riktige å gjøre med en telefon som er mistet eller byttet
-ut. Det skjer umiddelbart og er irreversibelt sett fra enhetens side.
-
-Legitimasjon utstedt fra dette panelet er tidsbegrenset: den utløper 30 dager etter at den er utstedt, og tilkoblingssperren svikter lukket etter det. En legitimasjon utstedt med `cc_server pair` på kommandolinjen utløper på samme måte; kjør `pair` på nytt for å utstede en ny, og tilbakekall den manuelt når maskinen den var ment for, tas ut av drift.
-
-## Bytt arbeidsområde fra telefonen
-
-En paret telefon kan bytte mellom arbeidsområder uavhengig av skrivebordet.
-Telefonen sender arbeidsområdet med hvert kall, og serveren sjekker medlemskapet
-og rollen din i det arbeidsområdet ved hvert enkelt — så telefonen når bare
-arbeidsområder du er medlem av, og å bytte der endrer aldri det skrivebordet
-viser.
-
-En telefonøkt er i tillegg begrenset til en liten tillatelsesliste over verktøy
-som er tunge på lesing: den kan liste opp og lese saker, agenter, områder,
-meldinger og artikler i nyhetsstrømmen, og den kan oppdatere eller tildele en
-sak, sende en melding i et område og merke en artikkel som lest eller lagret.
-Alt utenfor dette settet avvises før det når serverens dispatcher.
+Legitimasjon utløper 30 dager etter at den er utstedt, enten den er laget her eller med `cc_server pair`. Par på nytt for å utstede en ny.
 
 ## Relaterte guider
 
+- [Bruk Control Center på telefonen](/nb-NO/handbok/slik-gjor-du/bruk-telefonen/)
 - [Kjør en headless server](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/): gjør serveren tilgjengelig i utgangspunktet
 - [Koble til en ekstern server](/nb-NO/handbok/slik-gjor-du/koble-til-ekstern-server/): pek en full klient mot den
-- [Bruk områder](/nb-NO/handbok/slik-gjor-du/omrader/): det du stort sett gjør fra telefonen
-- [Opprett og administrer saker](/nb-NO/handbok/slik-gjor-du/administrer-saker/): prioriter på farten
 
 ## Relaterte konsepter
 

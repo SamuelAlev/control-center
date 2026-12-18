@@ -2,47 +2,20 @@
 title: Schůzky a přepis
 description: Jak Control Center nahrává hovor, přepisuje ho a diarizuje na serveru a kde je ten jediný krok, který hostitele opouští.
 slug: cs-CZ/prirucka/koncepty/schuzky
-sourceHash: fdfe12492b68e91ffbd528eda3b1c940f5315dd6
+sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
 ---
 
-Control Center umí nahrát hovor a vrátit ti čistý zápis: shrnutí,
-akční položky a rozhodnutí. Rozpoznávání řeči i oddělení řečníků běží
-na tvém hardwaru. Je to jako Granola, jen na vlastním serveru a ve stejném
-pracovním prostoru, ve kterém žijí agenti.
-
-:::caution[Nahrávání potřebuje hlasový model a restart serveru]
-Nahrávání a diktování se spustí, až je model řeči (ASR) na disku **a**
-server se restartoval. Běžný start na pozadí vynuceně nainstaluje vybraný
-model (ve výchozím stavu Parakeet TDT 0.6B v3), ale cesty k hlasovým
-modelům si server vyřeší přesně jednou, blízko začátku startu. To je
-minuty předtím, než stahování může doběhnout. Jakmile model ohlásí, že
-je nainstalovaný, restartuj `cc_server`.
-Jinou sestavu vybereš v Nastavení → Server → Hlasové a schůzkové modely.
-I to chce restart.
-:::
+Control Center umí nahrát hovor a vrátit ti čistý zápis: shrnutí, akční položky a rozhodnutí, s rozpoznáváním řeči a oddělením řečníků, které běží na tvém vlastním hardwaru, ve stejném pracovním prostoru, ve kterém žijí agenti.
 
 ## Co je schůzka
 
-**Schůzka** je nahraná a přepsaná relace. _Není_ totéž co
-[událost v kalendáři](/cs-CZ/prirucka/koncepty/kalendar/): událost je naplánovaný
-závazek synchronizovaný z Google, schůzka je to, co se skutečně nahrálo.
-Obojí jde propojit, protože nahrávání můžeš spustit z události, ale zůstávají
-to samostatné záznamy.
+Pojem **schůzka** označuje nahranou a přepsanou relaci. _Není_ totéž co [událost v kalendáři](/cs-CZ/prirucka/koncepty/kalendar/): událost je naplánovaný závazek synchronizovaný z Google, schůzka je to, co se skutečně nahrálo. Obojí lze propojit, protože nahrávání můžeš spustit z události nebo ji k události připojit později, ale zůstávají to samostatné záznamy.
 
-Každá schůzka patří do pracovního prostoru, jako všechno ostatní v Control Center.
-Schůzky nahrané v jednom pracovním prostoru se v jiném nikdy neukážou.
+Každá schůzka patří jednomu pracovnímu prostoru a nikdy se neobjeví v jiném.
 
 ## Kde práce probíhá
 
-„Na zařízení“ je správný instinkt a špatné slovo. Klient zvuk zachytí
-a na **stroj, kde běží `cc_server`**, streamuje rámce 16 kHz PCM16.
-Hostitel udělá zbytek: WAV po kanálech zapíše do
-`<dataDir>/meetings/<meetingId>/`, přepisuje v izolátu workeru, odfiltruje
-ozvěnu a diarizaci spustí až dodatečně. Na samostatném desktopu je hostitel
-tentýž stroj. U vzdáleného serveru ne. „Z notebooku nic neodejde“ tedy
-platí jen tehdy, když je server tvůj notebook.
-
-Je tu ještě jedna výjimka a právě ta je důležitá.
+Klient zachytí zvuk a streamuje ho na **stroj, kde běží `cc_server`**. Tento hostitel zvuk uloží, přepíše a oddělí řečníky. Na samostatném desktopu je hostitel tentýž stroj. U vzdáleného serveru ne, takže „z notebooku nic neodejde“ platí jen tehdy, když je server tvůj notebook.
 
 :::caution[Shrnutí opouští hostitele]
 Přepis a tvoje poznámky se pošlou poskytovateli modelu, na kterého je
@@ -52,167 +25,56 @@ namiř agenta pro shrnutí na místní endpoint (Ollama, LM Studio nebo
 jiný místní server).
 :::
 
-Všechno před shrnutím běží na serveru a bez síťového volání: záznam,
-přepis, potlačení ozvěny, diarizace i párování hlasových otisků.
+Všechno před shrnutím (záznam, přepis, potlačení ozvěny, diarizace a párování hlasových otisků) běží na tvých vlastních strojích: potlačení ozvěny v desktopové aplikaci, zbytek na serverovém hostiteli. Žádná externí služba se nevolá.
 
-## Které modely se dodávají
+## Model řeči
 
-Modely pro **embedding, diarizaci a řeč (ASR)** se při prvním startu
-vynuceně nainstalují (u dema se to přeskočí), takže oddělení řečníků
-i nahrávání jsou k dispozici bez návštěvy nastavení. ASR pořád
-**vybíráš**. Má několik set megabajtů a ve výběru jsou čtyři sestavení.
-Řeč po tom prvním stažení pořád potřebuje jeden restart, protože
-přepisovač si model vyřeší dřív, než stahování doběhne.
+Přepis potřebuje na serverovém hostiteli model řeči. Server stáhne vybraný model při prvním spuštění, výchozí je Parakeet TDT 0.6B v3 (vícejazyčný, asi 600 MB), ale model načítá jen při startu, takže **nahrávání a diktování začnou fungovat po dalším restartu serveru**. Jiný model vyber v **Nastavení → Server → Hlasové a schůzkové modely**; změna také vyžaduje restart.
 
-Čtyři položky ve výběru se liší velikostí, pokrytím jazyků a přesností:
-
-- Parakeet TDT 0.6B v3 — vícejazyčný, doporučený výchozí (~600 MB)
-- Parakeet TDT 0.6B v2 — angličtina (~480 MB)
-- Whisper large-v3-turbo — vícejazyčný (~626 MB)
-- Whisper base.en — jen angličtina, malý historický výchozí (~198 MB)
-
-Modely jsou jediné artefakty, které server za běhu stahuje. Každá nativní
-knihovna je v balíčku.
+| Model | Velikost |
+| ------------------------------------- | ------- |
+| Parakeet TDT 0.6B v3 (vícejazyčný) | ~600 MB |
+| Parakeet TDT 0.6B v2 (angličtina) | ~480 MB |
+| Whisper large-v3-turbo (vícejazyčný) | ~626 MB |
+| Whisper base.en | ~198 MB |
 
 ## Jak záznam funguje
 
-Schůzka nahrává **dva zvukové kanály najednou**:
+Schůzka nahrává **dva zvukové kanály najednou**: tvůj mikrofon a výstup zvuku ze schůzky, zachycený bez ovladače (Core Audio taps na macOS, WASAPI loopback na Windows, monitor PipeWire nebo PulseAudio na Linuxu). Protože jsou kanály oddělené, přepis od začátku ví, která slova jsou tvoje (**Vy**) a která patří všem ostatním (**Ostatní**).
 
-- **Vy („me“)**: tvůj mikrofon.
-- **Ostatní („them“)**: zvukový výstup schůzky, zachycený loopbackem
-  bez ovladače. Na macOS jsou to tap procesů a zařízení v Core Audio,
-  na Windows WASAPI loopback, na Linuxu monitor PipeWire / PulseAudio.
+Tvůj vlastní hlas také z reproduktorů uniká zpět do mikrofonu. Desktopová aplikace tu ozvěnu zruší dřív, než zvuk odešle, a odmítne spustit nahrávání, pokud se její potlačovač ozvěny nenačte; server pak zahodí řádky přepisu, které opakují druhý kanál.
 
-Protože se kanály berou odděleně, přepis má řečníky od začátku: tvoje
-slova nesou značku `me`, všichni na hovoru značku `them`.
-
-Vlastní hlas se ze systémového výstupu vrací do mikrofonu a jinak by se
-přepsal dvakrát. Zastaví to dva filtry. **AEC3 na úrovni signálu běží
-u každého nahrávání na dálku a je povinné.** Když nativní knihovna AEC
-nejde načíst, nahrávání se odmítne spustit, místo aby tiše streamovalo
-mikrofon plný ozvěny. (Při osobní schůzce chybí vzdálený referenční
-signál, proti kterému by se ozvěna rušila, takže AEC tam signál jen
-propustí.) Nad tím na každé platformě běží textový filtr ozvěny na
-straně hostitele.
-
-Veškeré zpracování mikrofonu v operačním systému je schválně vypnuté.
-Když na macOS zapneš vlastní potlačení ozvěny nebo automatické zesílení,
-mikrofon přepne na Voice Processing I/O. V tomhle sestavení to vyřadilo
-mikrofon _i_ tap systémového zvuku.
+Webová aplikace nahrává také: bere tvůj mikrofon a zvuk sdílené karty nebo obrazovky. Sdílení **musí** obsahovat zvuk, což Safari, Firefox ani sdílení na celou obrazovku v macOS nedokážou.
 
 ## Přepis a diarizace
 
-Během nahrávání se zvuk dekóduje v **posuvných oknech**, ustřižených na
-krátkém koncovém tichu nebo na maximální délce okna, mimo vlákno UI.
-Z každého okna vznikne úsek přepisu se značkou řečníka a offsetem
-v milisekundách.
+Během nahrávání se zvuk přepisuje v krátkých oknech, takže živý přepis zaostává za řečí o sekundu či dvě. Okno, které nikdy nepřekročí práh ticha, se přeskočí, takže velmi tichý řečník nedá žádný přepis.
 
-Okna, která nikdy nepřekročila práh RMS, se přeskočí **úplně bez
-dekódování**. Model řeči z ticha vyrábí halucinované tokeny, které
-nejsou řeč, a dekódování je zbytečné CPU. Prakticky: trvale velmi tichý
-řečník v přepisu není. Když se někdo vrátí prázdný, nejdřív zkontroluj
-úroveň vstupu, než to svedeš na model.
-
-Po zastavení běží **diarizace** offline nad nahrávkou a rozdělí vzdálený
-kanál na jednotlivé řečníky (`Person 1`, `Person 2`, …), které můžeš
-přejmenovat. Počet řečníků se odvodí z prahu shlukování, ne z čísla,
-které zadáš. Je to artefakt prahu: tichý nebo překrývající se řečník se
-může sloučit se sousedem. Přepis se vykreslí jako řádky
-`[mm:ss] SPEAKER: text`.
+Po zastavení **diarizace** rozdělí vzdálený kanál na jednotlivé řečníky (`Person 1`, `Person 2`, …), které můžeš přejmenovat. Počet řečníků se odvozuje, nenastavuje se, takže tichý nebo překrývající se řečník se může sloučit se sousedem.
 
 ## Hlasové profily
 
-Přejmenování řečníka není jen popisek v jednom přepisu. Control Center
-umí hlasový otisk uložit jako **hlasový profil** a v dalších schůzkách
-ho pozná samo. Když diarizovaného řečníka pojmenuješ, zeptá se, jestli
-otisk uložit. Když ano, přimíchá se do průběžného centroidu toho jména
-a s novými řečníky se porovná kosinovou podobností. Stejný člověk se
-příště ukáže pod svým jménem a nemusíš ho znovu přejmenovávat.
-
-Hlasové profily patří do pracovního prostoru a hranici nepřekročí.
-Spravuješ je v **Nastavení → Pracovní prostor → Schůzky**. Přejmenování
-řečníka, který už byl uložený, zruší zápis starého jména a nabídne
-zapsat nové. Smazání profilu odstraní uložený hlasový otisk. Jména,
-která už u starších schůzek jsou, zůstanou.
+Když pojmenuješ řečníka z diarizace, zeptá se tě, jestli má uložit jeho hlasový otisk jako **hlasový profil**, aby ho Control Center v budoucích schůzkách poznal podle jména. Hlasové profily patří pracovnímu prostoru; spravuješ je v **Nastavení → Pracovní prostor → Schůzky**. Smazání profilu ponechá jména, která už byla u minulých schůzek použita.
 
 ## Pipeline shrnutí
 
-Když nahrávání skončí, server publikuje `MeetingRecordingStopped` jako
-[doménovou událost](/cs-CZ/prirucka/koncepty/domenove-udalosti/). Vestavěná
-šablona pipeline **`meeting_summary`** se tou událostí spustí. Nahrávač
-na ni nečeká. Schůzka jen projde stavy:
+Když nahrávání skončí, spustí se vestavěná **`meeting_summary`** [pipeline](/cs-CZ/prirucka/koncepty/pipelines/). Schůzka přechází z **Nahrávání** přes **Zpracování** do stavu **Hotovo** (nebo **Selhalo**).
 
-```
-recording → processing → done
-```
+Souhrnný agent dostane název, tvé hrubé poznámky a přepis. Podobu zápisu určuje **šablona zápisu ze schůzky**, kterou vybereš při nahrávání a spravuješ v **Nastavení → Pracovní prostor → Schůzky**. Vrátí vylepšené poznámky, shrnutí, akční položky (každá s volitelným vlastníkem) a rozhodnutí, která skončí na vlastních záložkách. Pokud agent nevrátí nic použitelného, přepis se ponechá, takže záznam nikdy neztratíš.
 
-Agent pro shrnutí dostane název, tvoje hrubé živé poznámky a přepis
-a vrátí **strukturované JSON**. Které oddíly napíše, určuje **aktivní
-šablona poznámek ze schůzky** v pracovním prostoru (Nastavení → Pracovní
-prostor → Schůzky). Aktivní šablona platí pro nová i znovu spuštěná
-shrnutí. Kroky pipeline, které data ukládají, pak zapíšou to JSON do
-samostatných řádků:
+Agenti nemají nástroj na čtení schůzek ani přepisů. Rozhodnutí se k nim dostanou nepřímo, jako fakta paměti.
 
-- `enhancedNotes` a `summary` → poznámky schůzky
-- každá akční položka → řádek `MeetingActionItem` (obsah, vlastník, volitelný odkaz na ticket)
-- každé rozhodnutí → řádek `MeetingDecision`
+## Automatická detekce
 
-Akční položky a rozhodnutí se **nikdy** nečtou z volného markdownu, jen
-ze strukturovaných polí agenta. Když běh nevrátí strukturovaný výstup,
-kroky uložení se přeskočí a jako záloha zůstane surový přepis, takže
-o záznam nepřijdeš. Nic v pipeline neoznačí schůzku jako `done`. To udělá
-jeden reconciler z koncové události běhu. Pád sousedního kroku tak
-nenechá napůl zapsanou schůzku, která už vypadá jako hotová.
+Na desktopu si stránka **Schůzky** všimne schůzky z tvého kalendáře nebo běžící konferenční aplikace a nabídne její nahrání. Viz [Nech aplikaci nabídnout nahrávání](/cs-CZ/prirucka/navody/nahravani-schuzky/#nech-aplikaci-nabídnout-nahrávání).
 
-:::note[Agenti tvoje schůzky nečtou]
-Nástroje MCP pro schůzky ani kalendář nejsou. Agent připojený přes
-[MCP](/cs-CZ/prirucka/navody/mcp-server/) neumí vypsat schůzky, přečíst
-přepis ani vidět akční položky a rozhodnutí. K lidským klientům ta data
-jdou jen přes RPC. K agentům se rozhodnutí dostanou nepřímo, jako fakta
-paměti v doméně `decisions`.
-:::
+## Kde zůstává zvuk
 
-## Kde se schůzky ukazují
-
-| Plocha                                 | Co ukazuje                                                                                |
-| -------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `/meetings`                            | Seznam schůzek s počty akčních položek a rozhodnutí                                       |
-| `/meetings/record`                     | HUD živého nahrávání: na jedné straně poznámky, na druhé streamovaný přepis              |
-| `/meetings/:meetingId`                 | Detail schůzky: záložky Poznámky, Přepis, Akční položky a Rozhodnutí                      |
-| Nastavení → Pracovní prostor → Schůzky | Šablony poznámek a uložené hlasové profily pro tento pracovní prostor                     |
-
-## Podpora platforem
-
-Záznam je na všech třech desktopových platformách bez ovladače (tap
-Core Audio na macOS, WASAPI na Windows, PipeWire na Linuxu).
-
-**Nahrává i webový klient**, což rámování zbytku stránky kolem desktopu
-snadno schová. Prohlížeč vezme mikrofon přes `getUserMedia` a zvuk
-schůzky přes `getDisplayMedia` (sdílení obrazovky), převzorkuje ho na
-16 kHz PCM16 a streamuje na stejného hostitele. Platí tam tři výhrady:
-
-- Sdílená plocha **musí** nést zvukovou stopu. Safari, Firefox a sdílení
-  celé obrazovky na macOS žádnou nedají a nahrávání se odmítne spustit.
-- Nativní AEC3 tam není. U mikrofonu se požádá o potlačení ozvěny
-  v prohlížeči. Textový filtr ozvěny na hostiteli pořád běží. HUD ukazuje
-  měřič úrovně vstupu z PCM mikrofonu.
-- Znovu spustit shrnutí a zrušit zpracování jde jen na desktopu.
-
-Akce kalendáře **Připojit a nahrát** je jen na desktopu a na
-webu to řekne napřímo, i když vlastní nahrávání na obrazovce schůzek
-tam funguje.
-
-:::caution[Smazání schůzky nechá zvuk na disku]
-Smazání schůzky odstraní jen řádky v databázi. Ponechaný adresář zvuku
-po kanálech `<dataDir>/meetings/<meetingId>/` se nikdy neuklidí. Není
-na něj politika uchovávání, strop velikosti ani průchod GC. Místo na
-disku bereš zpátky ručně, na hostiteli serveru.
-:::
+Nahraný zvuk zůstává na serverovém hostiteli v `<dataDir>/meetings/<meetingId>/`, odkud ho přehrává lišta přehrávání schůzky. Neexistuje žádný limit uchovávání; uvolnění toho disku je ruční úkol na hostiteli.
 
 ## Viz také
 
+- [Nahrajte a shrňte schůzku](/cs-CZ/prirucka/navody/nahravani-schuzky/)
 - [Kalendář a plánování](/cs-CZ/prirucka/koncepty/kalendar/): nahraj schůzku přímo z události v kalendáři
 - [Pipelines a automatizace](/cs-CZ/prirucka/koncepty/pipelines/): motor za `meeting_summary`
-- [Tickety a delegování](/cs-CZ/prirucka/koncepty/tickety/): propoj akční položky schůzky s tickety
-- [Doménové události](/cs-CZ/prirucka/koncepty/domenove-udalosti/): `MeetingRecordingStopped` a `MeetingStartingSoon`
-- [Nahrajte a shrňte schůzku](/cs-CZ/prirucka/navody/nahravani-schuzky/)
+- [Tickety a delegování](/cs-CZ/prirucka/koncepty/tickety/): přeměň akční položky schůzky na tickety

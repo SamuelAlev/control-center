@@ -16,6 +16,7 @@ import 'package:cc_connect_core/cc_connect_core.dart'
         connectMaxReviewRequestBytes;
 import 'package:cc_domain/cc_domain.dart'
     show
+        AppException,
         AuthException,
         DocumentPermissionDeniedException,
         NeedsSignInException,
@@ -38,6 +39,8 @@ import 'package:cc_domain/core/domain/events/messaging_events.dart';
 import 'package:cc_domain/core/domain/events/workspace_events.dart';
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
 import 'package:cc_domain/core/domain/ports/credential_broker_port.dart';
+import 'package:cc_domain/core/domain/ports/media_render_port.dart'
+    show MediaRenderRequest;
 import 'package:cc_domain/core/domain/ports/run_credential_gate_port.dart'
     show AccountPoolOrder, RunCredentialReason;
 import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
@@ -92,6 +95,7 @@ import 'package:cc_domain/features/memory/domain/usecases/supersede_fact_use_cas
 import 'package:cc_domain/features/memory/domain/usecases/supersede_policy_use_case.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_domain_scope.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/system_memory_domains.dart';
+import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/services/peer_delegation_guards.dart';
 import 'package:cc_domain/features/messaging/domain/services/space_factory.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_kind.dart';
@@ -101,16 +105,16 @@ import 'package:cc_domain/features/orchestration/domain/services/orchestration_p
 import 'package:cc_domain/features/orchestration/domain/services/orchestration_run_listener.dart';
 import 'package:cc_domain/features/orchestration/domain/usecases/cancel_orchestration_use_case.dart';
 import 'package:cc_domain/features/orchestration/domain/usecases/save_orchestration_revision_use_case.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart'
+    show BuiltInBodyKeys;
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.dart'
-    show pipelineArmedByOf;
+    show PipelineEnginePort, pipelineArmedByOf;
 import 'package:cc_domain/features/pipelines/domain/services/agent_run_task_completer.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_cost_rollup_listener.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_scheduler_service.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_step_resume_listener.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_trigger_dispatcher.dart';
 import 'package:cc_domain/features/pipelines/domain/services/sub_pipeline_resume_listener.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart'
-    show BuiltInBodyKeys;
 import 'package:cc_domain/features/pr_review/domain/entities/github_profile_activity.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/forge_pr_client.dart';
@@ -130,6 +134,7 @@ import 'package:cc_domain/features/pr_review/domain/value_objects/review_cohort.
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
 import 'package:cc_domain/features/remote_control/domain/services/pairing_payload.dart';
 import 'package:cc_domain/features/remote_control/domain/services/remote_pairing_lifecycle.dart';
+import 'package:cc_domain/features/rigs/domain/value_objects/rig_budget.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_display.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_egress_settings.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_image_settings.dart';
@@ -237,7 +242,7 @@ import 'package:cc_server_core/src/demo/demo_limits.dart';
 import 'package:cc_server_core/src/demo/demo_meeting_service.dart';
 import 'package:cc_server_core/src/demo/demo_review_service.dart';
 import 'package:cc_server_core/src/demo/demo_world.dart'
-    show kDemoPipelineTemplateIds;
+    show kDemoPipelineIds;
 import 'package:cc_server_core/src/documents/document_owner_handover.dart';
 import 'package:cc_server_core/src/dotenv.dart';
 import 'package:cc_server_core/src/environments/server_environment_adapters.dart';
@@ -298,6 +303,10 @@ import 'package:cc_server_core/src/models/selectable_voice_model_control.dart';
 import 'package:cc_server_core/src/notification_feed_recorder.dart';
 import 'package:cc_server_core/src/orphaned_wait_sweep.dart';
 import 'package:cc_server_core/src/paired_device_registry_watch.dart';
+import 'package:cc_server_core/src/pipelines/control_plane_caller.dart';
+import 'package:cc_server_core/src/pipelines/pipeline_authoring_service.dart';
+import 'package:cc_server_core/src/pipelines/pipeline_run_control_service.dart';
+import 'package:cc_server_core/src/pipelines/schedule_control_service.dart';
 import 'package:cc_server_core/src/plan_studio/plan_document_approval_service.dart';
 import 'package:cc_server_core/src/plan_studio/plan_drift_service.dart';
 import 'package:cc_server_core/src/plan_studio/plan_estimate_service.dart';
@@ -360,6 +369,8 @@ import 'package:cc_server_core/src/skill_reverify_service.dart';
 import 'package:cc_server_core/src/space_provisioning_row_writers.dart';
 import 'package:cc_server_core/src/space_provisioning_service.dart';
 import 'package:cc_server_core/src/space_stack_service.dart';
+import 'package:cc_server_core/src/spaces/run_control_service.dart';
+import 'package:cc_server_core/src/spaces/space_control_service.dart';
 import 'package:cc_server_core/src/telemetry/server_analytics.dart';
 import 'package:cc_server_core/src/ticket_sync_webhook_handler.dart';
 import 'package:cc_server_core/src/webhook_delivery_service.dart';
@@ -1104,10 +1115,10 @@ Future<CcServer> runCcServer({
     environment: serverEnv,
     isDemo: demoBuilder != null,
   );
-  // Filled once the pipeline body registry is assembled below; template saves
+  // Filled once the pipeline body registry is assembled below; pipeline saves
   // then refuse a step body this host never registered.
   final pipelineBodyKeys = <String>{};
-  final pipelineTemplateRepository = PipelineTemplateRepositoryImpl(
+  final pipelineRepository = PipelineRepositoryImpl(
     workspaceDbs,
     knownBodyKeys: () => pipelineBodyKeys,
   );
@@ -1675,6 +1686,32 @@ Future<CcServer> runCcServer({
   );
   final codeModeSettings = codeMode.settings;
   final documentRepository = DaoDocumentRepository(workspaceDbs);
+  // Spaces and conversations as one person: the catalog's ops and the agent
+  // tools call this one instance, so their gates cannot differ.
+  // A member's role, read at each call an agent makes for them.
+  late final WorkspaceRoleOf controlPlaneRoleOf;
+  final spaceControl = SpaceControlService(
+    roleOf: (workspaceId, userId) => controlPlaneRoleOf(workspaceId, userId),
+    messaging: messagingRepository,
+    spaceData: spaceData,
+    spaceRepoAccess: spaceRepoAccess,
+    rebac: rebacEngine,
+    rebacRepository: rebacRepository,
+    conversations: conversationRepository,
+    documents: documentRepository,
+    eventBus: eventBus,
+    repoLessSpacesOnly: demoBuilder != null,
+  );
+  // A run's controls as one person. The dispatch stack is built further
+  // down; it is read at each call.
+  MessagingPort? runDispatch;
+  final runControl = RunControlService(
+    runLogs: agentRunLogRepository,
+    spaceData: spaceData,
+    dispatch: () => runDispatch,
+    roleOf: (workspaceId, userId) => controlPlaneRoleOf(workspaceId, userId),
+    conversations: conversationRepository,
+  );
   final documentService = DocumentService(
     repository: documentRepository,
     rebac: rebacEngine,
@@ -1708,6 +1745,20 @@ Future<CcServer> runCcServer({
     },
     pipelineTriggerRepository: pipelineTriggerRepository,
     hiddenSpacesForCaller: agentSpaces.hiddenFor,
+    mayPostInSpace:
+        ({required workspaceId, required spaceId, required userId}) async {
+          try {
+            await spaceControl.requirePermission(
+              workspaceId,
+              spaceId,
+              userId,
+              'post',
+            );
+            return true;
+          } on AppException {
+            return false;
+          }
+        },
     globalDb: globalDb,
     workspaceDbs: workspaceDbs,
     servedRepos: servedRepos,
@@ -2096,18 +2147,18 @@ Future<CcServer> runCcServer({
   // The skills antivirus as a pipeline (PRD 23 §2/§6): the analysis service is
   // the workhorse both the pipeline body (engine runs) and the settings UI's
   // synchronous scan ops (projection runs recorded by the reporter) drive.
-  // The template's isEnabled switch governs recording — disabled means no run
+  // The pipeline's isEnabled switch governs recording — disabled means no run
   // rows, never no scanning.
   final skillAnalysisReporter = SkillAnalysisRunReporter(
     pipelineRunRepository,
-    pipelineTemplateRepository,
+    pipelineRepository,
     onError: (message) => CcHostLog.warning('skill analysis: $message'),
   );
   final skillAnalysis = SkillAnalysisService(
     bundles: skillBundles,
     quarantineGuard: skillQuarantineGuard,
     reporter: skillAnalysisReporter,
-    templates: pipelineTemplateRepository,
+    pipelines: pipelineRepository,
     runs: pipelineRunRepository,
   );
   mcpRegistry
@@ -2248,8 +2299,8 @@ Future<CcServer> runCcServer({
               await stopDemoRuns?.call(workspaceId);
             },
             // The product's own seeder, so a demo workspace starts as a
-            // NORMAL workspace (CEO, specialists, the built-in pipeline
-            // templates) that the demo then furnishes and prunes.
+            // NORMAL workspace (CEO, specialists, the built-in pipelines)
+            // that the demo then furnishes and prunes.
             baseSeed: (workspaceId) async => demoBaseSeeder?.seed(workspaceId),
             // The inbox's "agent is waiting on you" lane reads the LIVE
             // confirmation registry; the demo seeder furnishes it with one
@@ -2893,7 +2944,7 @@ Future<CcServer> runCcServer({
     ),
     // The workspace's own branch-name convention, read from its settings
     // store. This used to be hardcoded to the built-in default, so the
-    // template configured in the UI had never reached the only code that
+    // pipeline configured in the UI had never reached the only code that
     // consumes it — the setting was inert, not merely device-local.
     branchTemplate: (workspaceId) async =>
         await workspaceSettingsRepository.get(workspaceId, 'branch_template') ??
@@ -3490,6 +3541,95 @@ Future<CcServer> runCcServer({
     personWaits: agentAwaitingInput,
     wakeQueue: () => runQueues.wakeQueueOrNull,
   );
+  // Pipelines and schedules as one person, shared by the catalog's ops and
+  // the agent tools. The engine is built further down; it is read per call.
+  PipelineEnginePort? pipelineEngineRef;
+  controlPlaneRoleOf = effectiveRoleOf(
+    members: membershipRepository,
+    roles: workspaceRoleRepository,
+  );
+  final pipelineAuthoring = PipelineAuthoringService(
+    pipelines: pipelineRepository,
+    triggers: pipelineTriggerRepository,
+    runs: pipelineRunRepository,
+    runLogs: agentRunLogRepository,
+    roleOf: controlPlaneRoleOf,
+    saveValidator: () => pipelineRepository.saveValidator,
+    rejectBashNodes: demo != null,
+  );
+  final pipelineRunControl = PipelineRunControlService(
+    runs: pipelineRunRepository,
+    runData: spaceData,
+    engine: () => pipelineEngineRef,
+    pipelines: pipelineRepository,
+    runLogs: agentRunLogRepository,
+    roleOf: controlPlaneRoleOf,
+  );
+  final scheduleControl = ScheduleControlService(
+    rules: () => wakeRules.service,
+    repository: wakeRules.rules,
+    conversations: conversationRepository,
+    requireSpace: spaceData.requireSpace,
+    roleOf: controlPlaneRoleOf,
+    runLogs: agentRunLogRepository,
+  );
+  mcpRegistry
+    ..register(ListPipelinesTool(authoring: pipelineAuthoring))
+    ..register(GetPipelineTool(authoring: pipelineAuthoring))
+    ..register(ValidatePipelineTool(authoring: pipelineAuthoring))
+    ..register(SavePipelineTool(authoring: pipelineAuthoring))
+    ..register(EnablePipelineTool(authoring: pipelineAuthoring))
+    ..register(DisablePipelineTool(authoring: pipelineAuthoring))
+    ..register(DeletePipelineTool(authoring: pipelineAuthoring))
+    ..register(SavePipelineTriggerTool(authoring: pipelineAuthoring))
+    ..register(ArmPipelineTriggerTool(authoring: pipelineAuthoring))
+    ..register(DisarmPipelineTriggerTool(authoring: pipelineAuthoring))
+    ..register(DeletePipelineTriggerTool(authoring: pipelineAuthoring))
+    ..register(ListPipelineRunsTool(runs: pipelineRunControl))
+    ..register(GetPipelineRunTool(runs: pipelineRunControl))
+    ..register(
+      StartPipelineTool(authoring: pipelineAuthoring, runs: pipelineRunControl),
+    )
+    ..register(CancelPipelineRunTool(runs: pipelineRunControl))
+    ..register(RetryPipelineRunTool(runs: pipelineRunControl))
+    ..register(DeletePipelineRunTool(runs: pipelineRunControl))
+    ..register(ListSchedulesTool(schedules: scheduleControl))
+    ..register(SaveScheduleTool(schedules: scheduleControl))
+    ..register(PauseScheduleTool(schedules: scheduleControl))
+    ..register(DeleteScheduleTool(schedules: scheduleControl));
+  // Control Center itself, for the person the calling run acts for: spaces,
+  // conversations and the runs in them. Each asks that person (or an admin)
+  // first, and none serves a run nobody is accountable for.
+  runDispatch = messagingService;
+  mcpRegistry
+    ..register(
+      GetSpaceTool(
+        spaces: spaceControl,
+        messaging: messagingRepository,
+        hiddenSpaces: agentSpaces.hiddenFor,
+      ),
+    )
+    ..register(ShowInAppTool())
+    ..register(CreateSpaceTool(spaces: spaceControl))
+    ..register(UpdateSpaceTool(spaces: spaceControl))
+    ..register(DeleteSpaceTool(spaces: spaceControl, runs: runControl))
+    ..register(ShareSpaceTool(spaces: spaceControl))
+    ..register(CreateConversationTool(spaces: spaceControl))
+    ..register(UpdateConversationTool(spaces: spaceControl))
+    ..register(ListRunsTool(runs: runControl))
+    ..register(StopRunTool(runs: runControl))
+    ..register(PauseRunTool(runs: runControl))
+    ..register(ResumeRunTool(runs: runControl))
+    ..register(
+      MessageAgentInSpaceTool(
+        spaces: spaceControl,
+        agents: agentRepository,
+        messaging: messagingRepository,
+        rateLimiter: peerRateLimiter,
+        service: ticketWorkflow,
+        peerAsks: peers.asks,
+      ),
+    );
   // Background-provision a space's conversation workspace (repo worktrees +
   // per-agent overlay) at creation, so the first agent turn
   // doesn't pay the setup cost and the UI can show a "preparing" state. Runs
@@ -3730,6 +3870,7 @@ Future<CcServer> runCcServer({
             final rig =
                 existing ??
                 await rigService.open(
+                  budget: RigBudgetPolicy.evictIdle,
                   workspaceId: workspaceId,
                   spec: RigSpec.exec(
                     conversationId: conversationId,
@@ -3819,14 +3960,41 @@ Future<CcServer> runCcServer({
   // A machine carrying a person's credentials takes input only from their
   // own runs: `runPeople` says whom the calling run acts for.
   final runPeople = agentSpaces.peopleFor;
+  // Where the calling run works, for what a machine copies in or out
+  // (`rig_open`'s terminal, `rig_files`). Null when the run cannot be told
+  // apart; the tools then refuse.
+  String? rigRunWorkdir({
+    required String workspaceId,
+    required String agentId,
+    required String spaceId,
+    required String? conversationId,
+  }) => agentDispatch
+      .mediaReadScopeFor(
+        MediaRenderRequest(
+          workspaceId: workspaceId,
+          agentId: agentId,
+          spaceId: spaceId,
+          conversationId: conversationId,
+          path: '',
+        ),
+      )
+      ?.workingDirectory;
   mcpRegistry
-    ..register(ComputerUseTool(rigs: rigService, runPeople: runPeople))
-    ..register(BrowserUseTool(rigs: rigService, runPeople: runPeople))
-    ..register(MobileUseTool(rigs: rigService, runPeople: runPeople))
-    ..register(IosUseTool(rigs: rigService, runPeople: runPeople))
-    ..register(AppUseTool(rigs: rigService, runPeople: runPeople))
-    ..register(RigListTool(rigs: rigService, runPeople: runPeople))
-    ..register(RigCloseTool(rigs: rigService, runPeople: runPeople));
+    ..register(ComputerUseTool(rigs: rigService))
+    ..register(BrowserUseTool(rigs: rigService))
+    ..register(MobileUseTool(rigs: rigService))
+    ..register(IosUseTool(rigs: rigService))
+    ..register(AppUseTool(rigs: rigService))
+    ..register(RigListTool(rigs: rigService, ports: rigService))
+    ..register(RigCloseTool(rigs: rigService))
+    ..register(RigOpenTool(rigs: rigService, workdirOf: rigRunWorkdir))
+    ..register(RigOpenDeviceTool(rigs: rigService))
+    ..register(RigParkTool(rigs: rigService))
+    ..register(RigResumeTool(rigs: rigService))
+    ..register(RigExecTool(rigs: rigService))
+    ..register(RigFilesTool(rigs: rigService, workdirOf: rigRunWorkdir))
+    ..register(RigPortsTool(rigs: rigService, ports: rigService))
+    ..register(RigRecordTool(rigs: rigService));
 
   // Sidebar folders, for the person the calling run acts for.
   mcpRegistry
@@ -4086,7 +4254,7 @@ Future<CcServer> runCcServer({
   // is instead of only in this log. Reaped before `resumeAll` at the end of boot.
   final codeIndexRunReporter = PipelineCodeIndexRunReporter(
     pipelineRunRepository,
-    pipelineTemplateRepository,
+    pipelineRepository,
     onError: (message) => CcHostLog.warning('cc_server: $message'),
   );
   final codeGraphWatch = CodeGraphWatchService(
@@ -4238,7 +4406,7 @@ Future<CcServer> runCcServer({
   }
 
   final pipeline = buildServerPipelineExecutor(
-    templateRepository: pipelineTemplateRepository,
+    pipelineRepository: pipelineRepository,
     runRepository: pipelineRunRepository,
     agentRunLogRepository: agentRunLogRepository,
     agentRepository: agentRepository,
@@ -4369,6 +4537,7 @@ Future<CcServer> runCcServer({
     enableBashScript: demo == null,
   );
   pipelineBodyKeys.addAll(pipeline.engine.bodies.bodyKeys);
+  pipelineEngineRef = demo != null ? null : pipeline.engine;
 
   // Approving hires agents, builds teams and starts the generated pipeline on
   // the engine above; cancelling tears it down. Both use-cases are pure-Dart
@@ -4384,7 +4553,7 @@ Future<CcServer> runCcServer({
     teams: teamRepository,
     projects: projectService,
     ticketWorkflow: ticketWorkflow,
-    templates: pipelineTemplateRepository,
+    pipelines: pipelineRepository,
     engine: pipeline.engine,
   );
   final cancelOrchestration = CancelOrchestrationUseCase(
@@ -6018,7 +6187,7 @@ Future<CcServer> runCcServer({
       ? null
       : DemoReviewService(
           runs: pipelineRunRepository,
-          templates: pipelineTemplateRepository,
+          pipelines: pipelineRepository,
           messaging: messagingRepository,
           workProducts: workProductRepo,
           reviewSpaces: reviewSpaceRepository,
@@ -6034,7 +6203,7 @@ Future<CcServer> runCcServer({
     // cached server-side inside the wiring. Null on a production server, which
     // is what keeps `demo.repoStars` structurally absent there.
     demoRepoStars: demo?.repoStats.current,
-    // demo: the editor can save a template. A `pipeline.bashScript` step is
+    // demo: the editor can save a pipeline. A `pipeline.bashScript` step is
     // refused in the handler — that body is a shell on this host.
     rejectBashNodes: demo != null,
     // The same file the signed `/workspace/logo` route serves, handed back
@@ -6291,6 +6460,8 @@ Future<CcServer> runCcServer({
     // demo: no checkout to switch, and no refs to list.
     worktreeListBranches: demo != null ? null : repoIdeData.listBranches,
     worktreeCheckout: demo != null ? null : repoIdeData.checkoutBranch,
+    // demo: no worktree to act on, and nothing fetched or pushed.
+    worktreeGit: demo != null ? null : repoIdeData,
     spaceStack: spaceStackService,
     spaceStackRepository: spaceStackRepository,
     // Remote agent-action approvals: the same registry the dispatch/MCP paths
@@ -6320,7 +6491,7 @@ Future<CcServer> runCcServer({
     ticketLinkRepository: ticketLinkRepository,
     pipelineRunRepository: pipelineRunRepository,
     pipelineRunHistory: pipelineRunRepository,
-    pipelineTemplateRepository: pipelineTemplateRepository,
+    pipelineRepository: pipelineRepository,
     pipelineTriggerRepository: pipelineTriggerRepository,
     teamRepository: teamRepository,
     orchestrationRepository: orchestrationRepository,
@@ -6803,6 +6974,10 @@ Future<CcServer> runCcServer({
         ? spaceProvisioningService.cancel
         : null,
     repoLessSpacesOnly: demo != null,
+    spaceControl: spaceControl,
+    pipelineAuthoring: pipelineAuthoring,
+    pipelineRunControl: pipelineRunControl,
+    runControl: runControl,
     // Review-fix agent: dispatch a sandboxed/relay agent server-side, as a
     // real turn in the space's chat. Goes through the messaging path (the only
     // place the `agent_turn` row and the stream processor that fills it live)
@@ -6834,9 +7009,9 @@ Future<CcServer> runCcServer({
     // Pipelines + orchestration run headless on a real host: the engine
     // drives the relocated dispatch stack, so `pipeline.*` +
     // `orchestration.approve/cancel` are LIVE.
-    // demo: the engine is never exposed, so a saved template cannot be
+    // demo: the engine is never exposed, so a saved pipeline cannot be
     // started — by hand, via an event trigger, or through plan/orchestration
-    // approve. Template upsert stays (bash steps are refused separately).
+    // approve. Pipeline upsert stays (bash steps are refused separately).
     // `orchestration.cancel` stays as a stop valve.
     pipelineEngine: demo != null ? null : pipeline.engine,
     approveOrchestration: demo != null
@@ -7303,14 +7478,14 @@ Future<CcServer> runCcServer({
     deliveryRepository: WebhookDeliveryRepositoryImpl(workspaceDbs),
     startRun:
         ({
-          required String templateId,
+          required String pipelineId,
           required String workspaceId,
           String? triggerEventType,
           Map<String, dynamic>? triggerPayload,
           String? dedupKey,
           Set<String> armedByUserIds = const {},
         }) => pipeline.engine.start(
-          templateId,
+          pipelineId,
           workspaceId: workspaceId,
           triggerEventType: triggerEventType,
           triggerPayload: triggerPayload,
@@ -7933,14 +8108,14 @@ Future<CcServer> runCcServer({
   // seed and embedding backfill are not yet relocated — documented follow-ups.)
   // Workspace bootstrap: when a workspace is created (`workspace.create`
   // publishes `WorkspaceCreated` for the id it minted), seed its CEO +
-  // specialist agents and the built-in pipeline templates/triggers. The
+  // specialist agents and the built-in pipelines/triggers. The
   // desktop used to do this in-process; on a thin client the server owns the
   // DB + agent files, so it runs here. Idempotent + self-logging (never throws
   // into the bus).
   final workspaceSeeder = WorkspaceSeeder(
     agentRepository: agentRepository,
     filesystem: workspaceFilesystem,
-    templateRepository: pipelineTemplateRepository,
+    pipelineRepository: pipelineRepository,
     triggerRepository: pipelineTriggerRepository,
     // Remembers which built-in triggers were seeded, so one the user deleted
     // is not re-created by the next boot's reconcile.
@@ -7952,10 +8127,10 @@ Future<CcServer> runCcServer({
     (event) => bootWork.track(() async {
       await workspaceSeeder.seed(
         event.workspaceId,
-        // demo: the same curated whitelist everywhere templates are written —
+        // demo: the same curated whitelist everywhere pipelines are written —
         // this listener is unawaited, so an unfiltered seed here re-added the
         // catalogue the seeder's prune had just removed.
-        onlyTemplateIds: demo == null ? null : kDemoPipelineTemplateIds,
+        onlyPipelineIds: demo == null ? null : kDemoPipelineIds,
       );
       // A workspace deleted while it was being seeded had its directory
       // removed under the seeder, whose later writes recreated it. Remove
@@ -7973,14 +8148,14 @@ Future<CcServer> runCcServer({
       }
     }()),
   );
-  // Seed built-in pipeline templates into every workspace at boot so older
-  // workspaces pick up graph changes. Read-only in steady state; user-edited
-  // templates clear `isBuiltIn` and are skipped.
-  // CROSS-WORKSPACE BY DESIGN: startup reconciler delivering a template seed.
+  // Seed built-in pipelines into every workspace at boot so older
+  // workspaces pick up graph changes. Writes nothing in steady state; a
+  // built-in is read-only, so only whether it is on survives the seed.
+  // CROSS-WORKSPACE BY DESIGN: startup reconciler delivering a pipeline seed.
   //
-  // `resumeAll` AWAITS this (`templateReconcile`): a seed that adds a terminal
+  // `resumeAll` AWAITS this (`pipelineReconcile`): a seed that adds a terminal
   // node unblocks stuck runs only if reconcile lands first.
-  final templateReconcile = () async {
+  final pipelineReconcile = () async {
     try {
       final all = await workspaceRepository.watchAll().first;
       for (final ws in all) {
@@ -7990,16 +8165,16 @@ Future<CcServer> runCcServer({
         // demo: the same curated whitelist the seeder prunes to — an
         // unfiltered reconcile would re-add the rest of the catalogue on
         // every boot.
-        await workspaceSeeder.reseedTemplates(
+        await workspaceSeeder.reseedPipelines(
           ws.id,
-          onlyTemplateIds: demo == null ? null : kDemoPipelineTemplateIds,
+          onlyPipelineIds: demo == null ? null : kDemoPipelineIds,
         );
       }
     } on Object catch (e) {
-      CcHostLog.warning('built-in template reconcile failed: $e');
+      CcHostLog.warning('built-in pipeline reconcile failed: $e');
     }
   }();
-  bootWork.track(templateReconcile);
+  bootWork.track(pipelineReconcile);
   // Skills antivirus on-disk trigger: watch every workspace's skills dir and
   // publish SkillUpdated(origin: watch) for out-of-band edits, which the
   // seeded skill_analysis trigger turns into an analysis run. Arming is O(1)
@@ -8081,11 +8256,11 @@ Future<CcServer> runCcServer({
     scheduler: TimezoneZoneConverter.instance.scheduler(),
   );
   // After the reconcile, so a schedule that is due fires against the seeded
-  // templates. Chained rather than awaited: the reconcile opens every
+  // pipelines. Chained rather than awaited: the reconcile opens every
   // workspace's database, and the ready banner does not wait for that.
   if (demo == null) {
     unawaited(
-      templateReconcile.whenComplete(() {
+      pipelineReconcile.whenComplete(() {
         if (!bootWork.stopping) {
           pipelineScheduler.start();
         }
@@ -8204,7 +8379,7 @@ Future<CcServer> runCcServer({
     // BEFORE resumeAll, always: a background-index run row is a projection of
     // work the code-graph watcher owns, not a resumable pipeline. Left in
     // place, `resumeAll` would find its running `index` step and execute the
-    // template's own body — a full index of the LINKED checkout (never the
+    // pipeline's own body — a full index of the LINKED checkout (never the
     // worktree partition the row was for) during boot, which is precisely what
     // deferring the watcher until after the ready banner exists to prevent.
     final closed = await codeIndexRunReporter.reapInterrupted();
@@ -8223,16 +8398,16 @@ Future<CcServer> runCcServer({
       );
     }
     // Resume against the RECONCILED graph, not whatever this workspace was
-    // last seeded with — a run stuck on a stale template only completes if
+    // last seeded with — a run stuck on a stale pipeline only completes if
     // the seed that fixes it is already written. Bounded: the reconcile is
     // an ordering preference, not a prerequisite, and resume must never be
     // the thing a slow/stuck seed pass takes down with it.
-    await templateReconcile.timeout(
+    await pipelineReconcile.timeout(
       const Duration(seconds: 30),
       onTimeout: () {
         CcHostLog.warning(
-          'cc_server: built-in template reconcile still running after 30s; '
-          'resuming pipelines against the templates as they stand',
+          'cc_server: built-in pipeline reconcile still running after 30s; '
+          'resuming pipelines against the pipelines as they stand',
         );
       },
     );

@@ -2,64 +2,31 @@
 title: Kjør en pipeline manuelt
 description: Start en pipeline-kjøring fra kjøringsvelgeren, fyll inn inndataene, og end opp på detaljsiden for kjøringen.
 slug: nb-NO/handbok/slik-gjor-du/kjor-pipeline
-sourceHash: 0c659063f3bb31367aad6022dfeba7c9c66c2c19
+sourceHash: 8efa41b29c4900824a4b1ca737b13fdf3563a606
 ---
-
-Denne veiledningen handler om å starte en kjøring for hånd. Vil du følge en
-kjøring, lese utdataene fra et steg og komme deg videre etter en feil, kan du se
-[Overvåk pipeline-kjøringer](/nb-NO/handbok/slik-gjor-du/overvak-pipelines/).
 
 ## Start en kjøring
 
 1. Klikk **Pipelines** i sidestolpen for arbeidsområdet.
-2. Trykk **Kjør pipeline** i toppteksten. Du kommer til kjøringsvelgeren
-   (`/workspaces/<workspace-id>/pipelines/run`).
-3. Velg en mal i panelet til venstre. Hvert kort viser navnet på malen,
-   beskrivelsen og om den tar imot inndata.
-4. Fyll ut inndataskjemaet til høyre. Påkrevde felt blokkerer knappen til de har
-   en verdi; en mal uten inndata sier ifra om det.
+2. Trykk **Kjør pipeline** i headeren.
+3. Velg en pipeline i panelet til venstre. Hvert kort viser pipelinens navn, beskrivelse og om den tar imot inndata.
+4. Fyll ut inndataskjemaet til høyre. Påkrevde felt blokkerer knappen til de har en verdi.
 5. Trykk **Kjør pipeline**.
 
-Du kommer til detaljsiden for kjøringen, med graflerretet oppdatert i sanntid.
+Du kommer til detaljsiden for kjøringen, med graflerretet oppdatert i sanntid. For å følge den, se [Overvåk pipeline-kjøringer](/nb-NO/handbok/slik-gjor-du/overvak-pipelines/).
 
 ## Hvis panelet til venstre er tomt
 
-Kjøringsvelgeren viser en mal bare når **begge** disse er oppfylt:
+Kjøringsvelgeren viser en pipeline bare når **begge** disse er oppfylt:
 
-- Bryteren for malen er på i **Innstillinger → Arbeidsområde → Pipeline-maler**.
-- **Tillat manuell kjøring** er på i dialogen **Manuell kjøring** i
-  malredigereren — det er denne bryteren som oppretter `manual`-utløseren som
-  kjøringsvelgeren leser.
+- Bryteren for pipelinen er på i **Innstillinger → Arbeidsområde → Pipelines**.
+- Pipelinen har en utløser for **Manuell kjøring** med **På** slått på i pipeline-redigereren.
 
-Åtte av de tretten innebygde malene leveres deaktivert: `external_pr_welcome`,
-`cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`,
-`dep_audit` og `pr_digest`. Motoren nekter å starte en deaktivert mal, så slå på
-bryteren før du leter etter den her.
-
-Det finnes ingen **Kjør**-handling per mal i mallisten, og ingen kjør-knapp
-inne i redigereren — kjøringsvelgeren er det eneste manuelle inngangspunktet.
-
-## Fyll ut en inndata av typen Arkiv
-
-En inndata av typen **Arkiv** viser en velger over de registrerte repoene i
-arbeidsområdet. Når du velger ett, fylles `repo_id`, `repo_local_path`,
-`repo_full_name` og — når repoet har en GitHub-remote — `repo_owner` og
-`repo_name` inn i kjøringens nyttelast, slik at steg nedstrøms kan lese det de
-trenger.
-
-## Følg kjøringen
-
-Siden med kjøringsdetaljer har to deler: en metastripe (starttid, aktiv varighet, stegframdrift, et feilbanner, **Prøv på nytt** og **Slett**) og graflerretet, der hver node viser status, varighet og kostnad. Å velge en node åpner stegpanelet til det steget.
-
-[Overvåk pipeline-kjøringer](/nb-NO/handbok/slik-gjor-du/overvak-pipelines/)
-dekker alt dette, inkludert hvordan du leser et suspendert steg og hva du gjør
-når et steg feiler.
-
-Hver kjøring du starter fra appen, er en ekte kjøring.
+Åtte av de fjorten innebygde pipelinene leveres deaktivert: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` og `pr_digest`. Slå på bryteren for en pipeline før du leter etter den her.
 
 ## Relaterte guider
 
-- [Opprett en pipeline-mal](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/)
+- [Opprett en pipeline](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/)
 - [Sett opp pipeline-utløsere](/nb-NO/handbok/slik-gjor-du/pipeline-utlosere/)
 - [Overvåk pipeline-kjøringer](/nb-NO/handbok/slik-gjor-du/overvak-pipelines/)
 

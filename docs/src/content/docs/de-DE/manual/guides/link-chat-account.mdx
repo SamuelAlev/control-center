@@ -2,22 +2,12 @@
 title: Dein Slack-Konto verknüpfen
 description: Weise nach, dass eine Slack-Identität dir gehört, damit Agenten auf deine Nachrichten hin handeln und deine Arbeit dir zugeordnet wird.
 slug: de-DE/handbuch/anleitungen/chat-konto-verknuepfen
-sourceHash: 792c9160ac1358a3166fae162976811f6f9925b1
+sourceHash: 3256ec4563d9fcbfc9c777b00c157188d614a6cf
 ---
 
-Diese Anleitung zeigt dir, wie du deine Chat-Identität mit deinem Nutzer in Control Center verknüpfst und wie du eine Verknüpfung wieder löst.
-
-Jedes Mitglied macht das einmal pro Chat-Anbieter. Das ist etwas anderes, als die App zu verbinden: Die Verbindung macht den Bot für den ganzen Arbeitsbereich erreichbar, die Verknüpfung macht _dich_ darin erkennbar.
-
-## Warum die Verknüpfung nötig ist
-
-Die Brücke weigert sich, für ein Chat-Konto zu handeln, das sie keinem Mitglied des Arbeitsbereichs zuordnen kann. Das ist Absicht — ohne Verknüpfung müsste jede Nachricht aus Slack der Person zugerechnet werden, die die App installiert hat, und Prüfpfad, Rate-Limits pro Prinzipal und die Melder der Tickets würden alle die falsche Person nennen.
-
-Ein nicht verknüpftes Mitglied, das den Bot erwähnt, bekommt in diesem Slack-Thread eine Antwort, die erklärt, wie die Verknüpfung geht. Es wird nichts ausgeführt.
+Jedes Mitglied tut das einmal pro Chat-Anbieter und in jedem Arbeitsbereich. Solange dein Slack-Konto nicht verknüpft ist, handelt der Bot nicht auf deine Nachrichten; stattdessen erklärt er dir, wie du sie verknüpfst. Warum, steht unter [Chat-Brücken](/de-DE/handbuch/konzepte/chat-bruecken/).
 
 ## Mit einem Code verknüpfen
-
-Zum Verknüpfen gehören beide Seiten: Einen Code aus Slack zu schicken beweist das Slack-Konto, und ihn in Control Center zu bestätigen beweist, dass dieses Konto dir gehört.
 
 1. Geh zu **Einstellungen → Du → Profil** und such die Karte **Verknüpfte Chat-Konten**
 2. Klicke im Slack-Block auf **Mein Slack-Konto verknüpfen**. Der Dialog zeigt einen Einmalcode, zum Beispiel:
@@ -33,46 +23,31 @@ K7M2QP
 
 Schließt du den Dialog, geht ein Anspruch nicht verloren. Ein Code, der später ankommt, wartet in der Zeile **Mein Slack-Konto verknüpfen** auf dieser Karte, mit denselben Schaltflächen **Bestätigen** und **Ablehnen**.
 
-Warum es den Bestätigungsschritt gibt: Ein Code, den jemand über deine Schulter liest und von einem anderen Slack-Konto schickt, würde dieses Konto sonst als dich handeln lassen. Nur du kannst bestätigen, und nur genau das Profil, das den Code geschickt hat.
-
 Der Code:
 
 - Ist einmalig und läuft **15 Minuten** nach dem Erzeugen ab
-- Wird immer für _dich_ erzeugt, nie für ein Teammitglied
-- Funktioniert nur in einer Direktnachricht an den Bot. In einem Kanal ist er nur eine Nachricht
+- Funktioniert nur in einer Direktnachricht an den Bot
 - Kann nur von einem Vollmitglied des Slack-Workspace eingelöst werden, in dem der Bot installiert ist, nicht von einem Gast oder jemandem aus einer anderen Organisation
-- Ersetzt jeden Code, den du schon hältst, sodass ein erneuter Klick auf die Schaltfläche den vorherigen ungültig macht
-- Liegt nur im Speicher, sodass ein Neustart des Servers noch offene Codes ungültig macht — tippe erneut auf die Schaltfläche
-
-Ein Code, der unbekannt, abgelaufen, abgelehnt oder für einen anderen Arbeitsbereich erzeugt wurde, scheitert jedes Mal auf dieselbe, nicht unterscheidbare Weise: „That code is not valid (or has expired).“
+- Ersetzt jeden Code, den du bereits hältst
+- Funktioniert nicht mehr, wenn der Server neu startet; drücke den Button erneut
 
 ## Automatisch per E-Mail verknüpfen
 
 Trägt dein Slack-Profil eine bestätigte E-Mail, die zur verifizierten E-Mail eines Nutzers in Control Center passt, der **bereits Mitglied dieses Arbeitsbereichs** ist, verknüpft die Brücke dich beim ersten Gespräch. Kein Code nötig.
 
-Die Control-Center-Seite gilt als verifiziert, wenn Single sign-on oder SCIM die Adresse gesetzt haben oder der Serverinhaber sie unter **Einstellungen → Server → Personen** bestätigt hat. Eine Adresse, die du in deinem eigenen Profil eingetragen hast, ist nicht verifiziert und verknüpft daher nichts, bis der Serverinhaber sie bestätigt. Nutze bis dahin den Code-Ablauf.
-
-Beide Hälften zählen: Der E-Mail-Abgleich beweist die Identität, aber nur die Mitgliedschaft gewährt Zugang, sodass ein Fremder, dessen E-Mail zufällig auf dem Server liegt, mit nichts verknüpft wird. Die Liste zeigt, wie jede Verknüpfung entstanden ist („per E-Mail zugeordnet“ oder „mit einem Code verknüpft“).
-
-Die automatische Verknüpfung braucht den Scope `users:read.email`. Ohne ihn gibt Slack die Adresse nicht preis, und der Weg über den Code ist der einzige.
+Die Control-Center-Seite gilt als verifiziert, wenn Single Sign-on oder SCIM die Adresse gesetzt haben oder der Serverinhaber sie unter **Einstellungen → Server → Personen** bestätigt hat. Eine Adresse, die du in deinem eigenen Profil eingetragen hast, verknüpft nichts, bis der Serverinhaber sie bestätigt; nutze bis dahin den Code.
 
 ## Sehen, wer verknüpft ist
 
-Die Liste gehört zur Verwaltung des Arbeitsbereichs, sie steht also auf der Verwaltungskarte: **Einstellungen → Arbeitsbereich → Integrationen → Chat-Brücken → Verknüpfte Konten**. Sie führt jedes verknüpfte Mitglied des Arbeitsbereichs auf, mit dem Slack-Konto, auf das es abbildet, und damit, wie die Verknüpfung entstanden ist.
+Deinen eigenen Stand siehst du unter **Einstellungen → Du → Profil**: Die Zeile **Mein Slack-Konto verknüpfen** liest „Verknüpft mit _your-slack-id_“, sobald du verknüpft bist.
 
-Deinen eigenen Stand siehst du unter **Einstellungen → Du → Profil**: Die Zeile **Mein Slack-Konto verknüpfen** liest „Verknüpft mit _your-slack-id_“, sobald du verknüpft bist, und fordert dich zum Verknüpfen auf, solange du es nicht bist.
-
-Die Liste und der Anspruch sind Live-Abonnements, weil die Änderung auf der anderen Seite geschieht: Du schickst den Code in Slack, also kann keine Anfrage aus der App die Antwort zurücktragen.
+Die vollständige Liste findest du unter **Einstellungen → Arbeitsbereich → Integrationen → Chat-Brücken → Verknüpfte Konten**, mit dem Slack-Konto, auf das jedes Mitglied abgebildet wird, und damit, ob die Verknüpfung „per E-Mail abgeglichen“ oder „mit einem Code verknüpft“ wurde.
 
 ## Verknüpfung lösen
 
-Klicke in einer Zeile der Liste des Arbeitsbereichs auf **Verknüpfung lösen**.
+Klicke in der Liste des Arbeitsbereichs auf deiner Zeile auf **Verknüpfung lösen**. Jeder kann sich selbst lösen; nur ein Admin kann ein anderes Mitglied lösen.
 
-- Jede Person kann die eigene Verknüpfung lösen
-- Nur ein Admin kann die Verknüpfung eines anderen Mitglieds lösen
-- Das Lösen widerruft auch jeden noch offenen Verknüpfungscode dieses Mitglieds
-
-Danach kann dieses Slack-Konto keine Agenten mehr steuern, bis es erneut verknüpft wird. Vorhandene Bereiche, Transkripte und Tickets behalten ihre ursprüngliche Zuordnung — das Lösen nimmt vergangene Arbeit nicht zurück.
+Danach kann dieses Slack-Konto keine Agenten mehr steuern, bis es erneut verknüpft wird. Vorhandene Bereiche, Transkripte und Tickets behalten ihre ursprüngliche Zuordnung.
 
 ## Fehlersuche
 

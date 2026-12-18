@@ -2,7 +2,7 @@
 title: Kiértékelések és minőség
 description: Értékelési csomagok és verzióhoz rögzített készségkampányok, valamint ezek bizonyítékainak értelmezése.
 slug: hu-HU/kezikonyv/fogalmak/kiertekelesek-es-minoseg
-sourceHash: b9a6769a12328e128f46d51deb2ac66dd401e00f
+sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
 ---
 
 A **Megfigyelhetőség → Minőség** oldal egyfeladatos kiértékelési csomagokat és
@@ -18,21 +18,9 @@ egy opcionális, rögzített SHA-jú fixture és az értékelők listája. Az é
 elsősorban determinisztikusak; egy LLM-rubrikán alapuló bíráló fedi le azt,
 amit ezek az ellenőrzések nem tudnak kifejezni.
 
-A munkaterület létrehozásakor öt kezdő csomag töltődik be. Ezek lefedik az
-orchestrációs javaslatokat, egy olyan átnézést, amely megtalál egy beültetett
-hibát, a tervmód csak olvasható maradását, a tervmód tervkészítését és egy jegy
-oda-vissza útját. A betöltés a `WorkspaceCreated` eseményre figyel
-(a `workspace.create` közzéteszi), kihagyja a már létező nevet, és
-nem tölti fel visszamenőleg a régebbi munkaterületeket.
+A munkaterület létrehozásakor öt kezdő csomag töltődik be. Ezek lefedik az orchestrációs javaslatokat, egy olyan átnézést, amely megtalál egy beültetett hibát, a tervmód csak olvasható maradását, a tervmód tervkészítését és egy jegy oda-vissza útját. A régebbi munkaterületek nem kapnak utólagos feltöltést.
 
-### Hol jelennek meg
-
-A **Megfigyelhetőség → Minőség** (`/workspaces/<id>/observability`) listázza a
-munkaterület összes csomagját.
-
-A csomagokat az `evals.upsertSuite`, az `evals.deleteSuite` és az
-`evals.watchSuites` műveletekkel hozhatja létre, listázhatja, szerkesztheti és
-törölheti. A Minőség lap maga a lista; ezek a műveletek pedig a szerkesztő.
+A Minőség fül minden csomagot a legutóbbi futtatásaival együtt sorol fel. A szerver nem tud csomagot végrehajtani: a **Futtatás** gombra kattintva a „A csomagot nem lehet futtatni” üzenet jelenik meg.
 
 ## Készségkampányok
 
@@ -46,110 +34,30 @@ a kényszerített betöltés diagnosztika, nem a szokásos felderítés pontszá
 elmagyarázza, hogyan válasszon összehasonlítást, és hogyan engedélyezzen
 költségkerethez kötött futtatást.
 
-A bizonyíték egy pontos, **teljes csomagra vonatkozó hash**-hez tartozik:
-`SKILL.md`, metaadatok, szkriptek, hivatkozások és erőforrások. A szerver rögzíti
-a beolvasott, változtathatatlan csomagokat, valamint a feladatkészletet, az
-adaptert, a szolgáltató/natív modell azonosítóját, a protokollt, az
-eszközsémákat és a környezeti készletet. A natív Claude-kampányok emellett a
-felügyelt fiókot és a megfigyelt CLI-verziót is rögzítik. Egy hivatkozás
-szerkesztése érvényteleníti a jelenlegi bizonyítékot akkor is, ha a `SKILL.md`
-változatlan. A modellálnév azt rögzíti,
-amit kértek, nem a szolgáltató változtathatatlan súlyait.
+A bizonyíték egy pontos, **teljes csomagra vonatkozó hash**-hez tartozik: `SKILL.md`, metaadatok, szkriptek, hivatkozások és erőforrások. A szerver emellett rögzíti a feladatkészletet, az adaptert, a szolgáltatót és a modellt. Egy hivatkozás szerkesztése érvényteleníti a jelenlegi bizonyítékot akkor is, ha a `SKILL.md` változatlan. A modellálnév azt rögzíti, amit kértek, nem a szolgáltató változtathatatlan súlyait.
 
-Minden próbálkozás friss kontextust, friss home-könyvtárat és friss
-fixture-állapotot kap. A párosított ágak ugyanazt a szabályzatot és
-feladatfeltételeket használják, kivéve a bejelentett készségbeavatkozást. A cél
-hiánya azt jelenti, hogy a jelölt metaadatai és fájljai nem érhetők el, nem azt,
-hogy minden háttérutasítást vagy készséget eltávolítottak. A feladatpromptok nem
-nevezhetik meg a jelöltet egy szokásos felderítési összehasonlításban.
+Minden próbálkozás friss kontextust, friss home-könyvtárat és friss fixture-állapotot kap. A párosított ágak ugyanazt a szabályzatot és feladatfeltételeket használják, kivéve a bejelentett készségbeavatkozást. A cél hiánya azt jelenti, hogy a jelölt metaadatai és fájljai nem érhetők el, nem azt, hogy minden háttérutasítást vagy készséget eltávolítottak.
 
-A szerver felel az engedélyezésért, a végrehajtásért, a keretekért és a
-munkaterület tartós tárolásáért. A kliensek beállításokat választanak, és
-bizonyítékokat jelenítenek meg. Az előrehaladás túléli az újracsatlakozást; a
-megszakítás megőrzi a részleges eredményeket, az újraindítás pedig inkább
-megszakítottként jelöli a befejezetlen munkát, mintsem hogy csendben megismételné
-a fizetős hívásokat. Ezek a kampányok nem biztosítják a külön végrehajtói
-szerződést tetszőleges értékelési csomagokhoz.
+Az előrehaladás túléli az újracsatlakozásokat; a megszakítás megtartja a részeredményeket, az újraindítás pedig a befejezetlen munkát megszakítottként jelöli meg, ahelyett hogy csendben megismételné a fizetett hívásokat.
 
 ## A bizonyítékok óvatos olvasása
 
-- **Az eredmények döntik el a helyességet.** Független, típusos ellenőrzők
-  vizsgálják a műtermékeket és az abból fakadó viselkedést, nem azt az állítást,
-  hogy az ügynök sikerrel járt. A várt válaszok a jelölt zárt területén kívül
-  maradnak; a generált kódot egy külön elkülönített másolatban értékelik.
-- **A betöltés és a hasznosság két külön dolog.** Az elérhetőség, a
-  törzs-/hivatkozásbetöltések és a megfigyelt szkripthasználat magyarázzák a
-  végrehajtást. Egy fájl beolvasása nem bizonyítja, hogy a modell követte az
-  utasításait; a nem megfigyelhető hozzáférés ismeretlen marad.
-- **Tartsa meg az illesztett alapszintet.** Egy sikeres jelöltfuttatás önmagában
-  nem igazol előnyt. Vegye bele azokat a próbálkozásokat is, ahol egy elérhető
-  készséget figyelmen kívül hagytak, a sikertelen próbálkozásokat és azok
-  költségeit; ne csak a legjobb ismétlést tartsa meg.
-- **Az ismétlések nem új feladatok.** A jelentések feladatonként csoportosítják
-  a bizonytalanságot. Kis minták, hiányzó lefedettség, identitáseltolódás és
-  ismeretlen költés nem igazolhatnak átvételi ajánlást. Egy befejezett kampány
-  még lehet nem dönthető el; a javulás elmaradása nem bizonyítja az
-  egyenértékűséget vagy a visszaesést.
-- **Vizsgálja meg az egyes visszaeséseket.** Az összesített nyereség nem
-  rejthet el egy károsodott feladatot vagy jogosulatlan mellékhatást. A
-  biztonsági vizsgálatok, a futásidejű biztonsági megfigyelések és a hasznosság
-  továbbra is különállóak; az olcsóbb végrehajtás nem ellensúlyozza a hiányzó
-  minőségi vagy biztonsági bizonyítékokat.
-- **Ne vonjon össze össze nem illő eredményeket.** Egy másik modell,
-  harness, szabályzat, fixture vagy készségkombináció más konfiguráció. A
-  félretett transzfer- és összetételbizonyítékokat tartsa külön a fejlesztési
-  esetektől.
+- **Az eredmények döntik el a helyességet.** Független ellenőrzők vizsgálják a műtermékeket és az abból fakadó viselkedést, nem azt az állítást, hogy az ügynök sikerrel járt.
+- **A betöltés és a hasznosság két külön dolog.** Egy fájl beolvasása nem bizonyítja, hogy a modell követte az utasításait; a nem megfigyelhető hozzáférés ismeretlen marad.
+- **Tartsa meg az illesztett alapszintet.** Egy sikeres jelöltfuttatás önmagában nem igazol előnyt. Számolja bele a figyelmen kívül hagyott készségeket, a sikertelen próbálkozásokat és azok költségeit; ne csak a legjobb ismétlést tartsa meg.
+- **Az ismétlések nem új feladatok.** Kis minták, hiányzó lefedettség, identitáseltolódás és ismeretlen költés nem igazolhatják egy változat átvételét. Egy befejezett kampány még lehet nem dönthető el; a javulás elmaradása nem bizonyítja az egyenértékűséget vagy a visszaesést.
+- **Vizsgálja meg az egyes visszaeséseket.** Az összesített nyereség nem rejthet el egy károsodott feladatot vagy jogosulatlan mellékhatást. A biztonsági átvizsgálás, a futásidejű biztonság és a hasznosság külön bizonyítékok.
+- **Ne vonjon össze nem illő eredményeket.** Egy másik modell, harness, szabályzat, fixture vagy készségkombináció más konfiguráció.
 
-A kilenc helyben készített kísérleti korpusz 108 feladatbejegyzést tartalmaz a
-hasznosság, a családra jellemző útvonalválasztás/biztonság, valamint a félretett
-transzfer/összetétel körében. A készség céljához illő családot válassza. A
-referenciamegoldások és az ismerten hibás kimenetek ellenőrzik az ellenőrzőket;
-ezek a fixture-ök nem egy nyilvános benchmark reprodukciója, és nem bizonyítják,
-hogy bármely telepített készség hasznos. A szkriptelt szolgáltatói válaszokkal
-végzett implementációs smoke-futtatások nem élő modellen mért
-készségminőségi mérések.
+A szállított feladatkorpuszok kilenc helyben írt kísérleti csomag, amelyek néhány készségcsaládra a hasznosságot, az útválasztást és a biztonságot fedik le, valamint a félretett átvitelt és összetételt. Válasszon egyet, amely illik a készség céljához. Ezek nem nyilvános benchmarkok, és nem bizonyítják, hogy bármelyik telepített készség hasznos.
 
 ## Végrehajtási és bizonyítékhatárok
 
-A vezérelt **beépített harness** és a **Claude Code** adapter támogatott. Az
-elkülönítésnek és az aktív hitelesítő adatoknak a végrehajtás előtt át kell
-mennie az ellenőrzésen. A beépített szolgáltatóknál dokumentált eszköztámogatás,
-tokenkorlátok és árazás szükséges; a **Codex OAuth** a saját fiókját
-hitelesíti, nem igényel külön OpenAI API-kulcsot. A **Claude Code** az
-alapértelmezett felügyelt fiókot, egy konkrét modellazonosítót és a natív,
-API-egyenértékű költségjelentését használja.
-
-A **Claude Code** és a **Codex OAuth** egy **használati küszöbértéket** használ:
-egy futó hívás túllépheti a keretet, majd a további hívások leállnak. Ez nem a
-számlázott előfizetési költés és nem kemény számlázási plafon. Az API-kulcsos
-szolgáltatók konzervatív, hívás előtti foglalásokat tartanak fenn. Az ismeretlen
-megfigyelt költés minden adapternél leállítja a további hívásokat; a hiányos
-lefedettség részleges vagy nem dönthető el marad.
-
-A **Claude** a natív modellciklusát egy privát vezérlőkönyvtárban futtatja,
-letiltott beépített eszközökkel és környezeti készségekkel. Egyetlen eszköze a
-hitelesített, szerverbirtokolta MCP-híd ugyanabba az elkülönített vendégbe,
-amelyet a beépített harness is használ. A hitelesítő adatok azon a vendégen
-kívül maradnak. A megváltozott CLI-identitás vagy eszközfelszín érvényteleníti a
-próbálkozást, mintsem hogy csendben végrehajtót váltson. A flottaértékelés és a
-Windows nem támogatott; egy sikeres worker Git-próba vagy prompt-visszhang nem
-számít értékelésnek.
-
-A macOS elkülönítés megtagadja a vendég hálózati és külső fájlrendszer-hozzáférést,
-blokkolja a folyamatleválasztást, korlátozza a CPU-t, a fájlokat és a kimenetet,
-valamint megtisztítja a saját leszármazott folyamatait, de **nem kényszerít ki
-kemény memóriakvótát**. A Linuxhoz bubblewrap kell, és címtér-korlátot alkalmaz.
-A kezdeti elkülönítés-érvényesítés a macOS-t gyakorolta, nem a Linuxot. A hiányzó
-elkülönítés soha nem esik vissza egy gazdagép shelljére. A szolgáltatói
-hitelesítő adatok a szerveren maradnak, a vendégeszközökön kívül.
-
-A próbálkozási bizonyítékok anonimizáltak, és legfeljebb 256 KiB méretűek; egy
-export legfeljebb 16 MiB. A nagy exportok tömör eredmény- és költségösszegzéseket
-tartanak meg minden beengedett próbálkozásról, és kifejezetten jelentik a
-kihagyott vagy összegzett nyomtartalmat. Sem egy export, sem egy jelentés nem
-tartalmaz teljes, privát forrású visszajátszási csomagot. A szintetikus
-biztonsági ellenőrzések nem igazolják a tényleges exfiltrációellenállást, nem
-írják felül a karantént, és nem tanúsítják egy készség biztonságosságát.
+- A **beépített harness** és a **Claude CLI** adapterek támogatottak. A flottamunkások és a Windows viszont nem.
+- Minden próbálkozás egy korlátozott vendégben fut, hálózat nélkül és a fixture-ön kívüli hozzáférés nélkül; a szolgáltatói hitelesítő adatok a szerveren maradnak. Konténerezés nélküli gazdagép a futtatást megtagadja, ahelyett hogy visszaesne a gazdagép shelljére. A macOS **nem kényszerít ki kemény memóriakvótát**; a Linuxhoz bubblewrap szükséges.
+- A Claude CLI úgy fut, hogy saját eszközei és környezeti készségei le vannak tiltva, és a vendéget csak a Control Center hídján keresztül éri el. A CLI megváltozott verziója vagy eszközfelülete érvényteleníti a próbálkozást.
+- A próbálkozások bizonyítékai szerkesztettek és legfeljebb 256 KiB-ra korlátozottak; az export legfeljebb 16 MiB-os, és nem a privát forrásoké teljes visszajátszása.
+- A szintetikus biztonsági ellenőrzések nem bizonyítják a valódi adatkiszivárogtatással szembeni ellenállást, nem írják felül a karantént, és nem tanúsítanak egy készséget biztonságosnak.
 
 ## Kapcsolódó fogalmak
 
@@ -160,3 +68,4 @@ biztonsági ellenőrzések nem igazolják a tényleges exfiltrációellenállás
 - [Korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/): az autonómiaszabályzó
 - [Költségek és keretek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/):
   a futtatás mellett rögzített költés
+- [Olvassa el a megfigyelhetőséget](/hu-HU/kezikonyv/gyakorlati-utmutatok/megfigyelhetoseg/): hol található a **Minőség** fül

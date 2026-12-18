@@ -2,61 +2,37 @@
 title: Bina pasukan ejen
 description: Kumpulkan ejen di bawah seorang ketua supaya kerja yang ditugaskan dihalakan melalui satu penyelaras.
 slug: ms-MY/manual-pengguna/panduan-cara/bina-pasukan-ejen
-sourceHash: 55add2d16bf90650b7d4cbda7aa78f0fdf1b72e2
+sourceHash: b1fd549227e353419772387053eacfc1083d2d4a
 ---
-
-Panduan ini menunjukkan cara mencipta pasukan, menetapkan ketua untuknya dan menghalakan kerja kepadanya.
 
 Pasukan ialah kumpulan ejen bernama dalam satu ruang kerja, dengan satu ejen ditetapkan sebagai **ketua**nya. Menetapkan tiket kepada pasukan akan membangunkan ketua, yang memecahkan kerja itu lalu mewakilkannya kepada ahli; apabila larian seorang ahli selesai, ketua dibangunkan semula untuk memutuskan langkah seterusnya.
 
-Cipta, namakan semula dan isi pasukan di **Tetapan → Ruang kerja → Ejen → Pasukan**. Halakan kerja kepada pasukan dengan salah satu daripada dua cara: ejen memanggil `assign_ticket` dengan `team_id` pasukan itu, atau nod pipeline **Team dispatch** menghantar pasukan itu (tanpa menetapkan tiket). Pemilih penerima tugasan tiket menyenaraikan anda dan ejen individu.
-
 ## Cipta pasukan
 
-1. Buka **Tetapan → Ruang kerja → Ejen** (`/settings/workspace/agents`).
+1. Buka **Tetapan → Ruang kerja → Ejen**.
 2. Klik **Pasukan** pada pengepala halaman.
 3. Klik **Tambah pasukan**.
-4. Masukkan **Nama** (contohnya "backend" atau "review squad") dan **Perihalan** pilihan, kemudian klik **Cipta**.
-
-Pasukan itu dicipta dan dipilih, dan editornya terbuka dalam panel kanan.
+4. Masukkan **Nama pasukan** (contohnya "backend" atau "review squad") dan **Perihalan** pilihan, kemudian klik **Cipta**.
 
 ## Tetapkan ketua
 
-Inilah langkah yang menjadi tunjang keseluruhan ciri ini. Dalam editor pasukan:
-
-1. Di bawah **Ketua**, pilih satu ejen. Teks bantuan menerangkannya dengan tepat: "Penyelaras yang menerima kerja yang ditugaskan kepada pasukan dan mewakilkannya kepada ahli yang paling sesuai."
+1. Di bawah **Ketua**, pilih satu ejen: penyelaras yang menerima kerja yang ditugaskan kepada pasukan dan mewakilkannya kepada ahli yang paling sesuai.
 2. Secara pilihan, isi **Arahan operasi** — teks bebas yang diserahkan kepada ketua bersama setiap tiket yang dihalakan.
 
-Menaikkan ejen kepada ketua juga menjadikannya ahli jika sebelum ini bukan ahli. Pasukan yang dibiarkan pada **Tiada ketua** tidak aktif: tiada apa-apa dihantar apabila kerja dihalakan kepadanya, dan mengeluarkan ketua semasa daripada senarai ahli menjadikan pasukan itu kembali tanpa ketua.
+Pasukan yang dibiarkan pada **Tiada ketua** tidak aktif: tiada apa-apa dihantar apabila kerja dihalakan kepadanya, dan mengeluarkan ketua semasa daripada senarai ahli menjadikan pasukan itu kembali tanpa ketua.
 
 ## Tambah ahli
 
-Dalam editor yang sama, gunakan kad ahli untuk menambah ejen daripada ruang kerja dan mengeluarkannya. Ahli ialah senarai yang dijadikan rujukan ketua semasa mewakilkan kerja.
+Dalam editor yang sama, gunakan **Tambah ahli** untuk menambah ejen daripada ruang kerja dan **Buang dari pasukan** untuk mengeluarkannya. Baris **Melapor kepada** ejen tidak memainkan peranan di dalamnya.
 
-Pasukan berskop ruang kerja: hanya ejen dalam ruang kerja ini boleh menyertai.
+## Halakan kerja kepada pasukan
 
-## Berikan pasukan satu ruang
+Tiada pilihan pasukan dalam pemilih penerima tiket. Kerja sampai kepada pasukan dengan salah satu daripada dua cara:
 
-Tiada ruang pasukan automatik. Jika anda mahukannya, cipta ruang biasa daripada **Ruang** dan tambahkan ejen pasukan itu ke dalamnya. Sebuah `Team` membawa nama, perihalan, ketua, arahan dan ahli — tanpa kaitan ruang.
+- Ejen memanggil `assign_ticket` dengan `team_id` pasukan itu.
+- Nod **Team dispatch** dalam pipeline menghantar pasukan dengan prompt, tanpa tiket. Mod penghantarannya ialah `allParallel` (satu tugas bagi setiap ahli, menunggu sehingga setiap larian selesai) atau `manager` (hanya ketua, yang menyelaras dalam perbualan).
 
-## Jalur pelaporan ialah perkara yang berasingan
-
-Setiap ejen juga mempunyai medan **Melapor kepada**, yang ditetapkan di **Tetapan → Ruang kerja → Ejen**. Medan itu membina pokok pelaporan ruang kerja, yang boleh anda lihat dengan butang **Carta organisasi** pada halaman ejen.
-
-Medan itu tidak menggerakkan penghalaan pasukan. Seorang ketua memilih wakil daripada senarai ahli pasukan berdasarkan kemahiran dan peranan, bukan daripada rantaian pelaporan. Pemberian akses memori dikunci pada peranan ejen, bukan pada rantaian pelaporan, dan tiada permukaan analitik yang mengagregatkan mengikut pasukan atau hierarki. Penjaga perwakilan mengehadkan kedalaman dan mengesan kitaran, tetapi tidak pernah memerlukan sasarannya menjadi orang bawahan.
-
-## Apa yang dilakukan oleh tiket yang dihalakan
-
-Apabila tiket memang membawa penetapan pasukan:
-
-1. Ketua pasukan dihantar bersama tiket, arahan operasinya dan senarai ahlinya.
-2. Ketua mewakilkan kepada ahli dan merekodkan penilaiannya dengan alat `record_team_activity` — `action` (diwakilkan), `no_action` (tiada lagi yang perlu dilakukan, yang menghentikan pencetusan semula selanjutnya) atau `failed`.
-3. Ahli pasukan yang dimulakan oleh ketua dengan `@mention` atau mesej membangunkan semula ketua apabila ia tamat, dalam perbualan tempat ketua membangunkannya, dibatasi oleh pengawal tiada tindakan. Kerja yang diserahkan ketua dengan `delegate_task` membangunkannya apabila tiket itu selesai, dan soalan yang ditanyanya dengan `ask_agent` membangunkannya dengan balasan (lihat [Ejen bekerja bersama](/ms-MY/manual-pengguna/panduan-cara/ejen-bekerja-bersama/)).
-
-Nod pipeline **Team dispatch** ialah titik masuk yang satu lagi. Ia menerima id pasukan, satu prompt dan satu modus penghantaran:
-
-- `allParallel` — satu tugasan bagi setiap ahli ke dalam perbualan tersembunyi yang dikongsi, ditangguhkan sehingga setiap larian selesai, dengan output setiap ahli dikumpulkan di bawah kekunci output nod
-- `manager` — hantar hanya ketua, yang menyelaras dalam perbualan
+Pasukan tidak mempunyai ruang sendiri. Jika anda mahukannya, cipta ruang biasa daripada **Ruang** dan tambahkan ejen pasukan itu ke dalamnya.
 
 ## Panduan berkaitan
 

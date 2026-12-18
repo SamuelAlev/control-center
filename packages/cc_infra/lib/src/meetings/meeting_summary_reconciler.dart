@@ -25,8 +25,8 @@ class MeetingSummaryReconciler {
     required this.meetingRepository,
   });
 
-  /// The template id whose runs this reconciler reacts to.
-  static const String templateId = 'meeting_summary';
+  /// The pipeline id whose runs this reconciler reacts to.
+  static const String pipelineId = 'meeting_summary';
 
   /// Bus carrying [PipelineRunCompleted] / [PipelineRunFailed].
   final DomainEventBus eventBus;
@@ -41,7 +41,7 @@ class MeetingSummaryReconciler {
 
   /// Starts listening and sweeps any meetings stranded in a non-terminal state
   /// by a previous session (a crash mid-recording, or a summary run that never
-  /// started / never finalized — e.g. a disabled trigger/template, an app crash
+  /// started / never finalized — e.g. a disabled trigger/pipeline, an app crash
   /// mid-summary, or a stopped pipeline).
   void start() {
     _sub = eventBus.on<DomainEvent>().listen(_onEvent);
@@ -64,7 +64,7 @@ class MeetingSummaryReconciler {
             await _recoverStrandedRecording(meeting);
           case MeetingStatus.processing:
             final active = await runRepository.activeForDedupKey(
-              templateId: templateId,
+              pipelineId: pipelineId,
               workspaceId: meeting.workspaceId,
               dedupKey: meeting.id,
             );
@@ -135,17 +135,17 @@ class MeetingSummaryReconciler {
   Future<void> _onEvent(DomainEvent event) async {
     final String runId;
     if (event is PipelineRunCompleted) {
-      if (event.templateId != templateId) {
+      if (event.pipelineId != pipelineId) {
         return;
       }
       runId = event.pipelineRunId;
     } else if (event is PipelineRunFailed) {
-      if (event.templateId != templateId) {
+      if (event.pipelineId != pipelineId) {
         return;
       }
       runId = event.pipelineRunId;
     } else if (event is PipelineRunCancelled) {
-      if (event.templateId != templateId) {
+      if (event.pipelineId != pipelineId) {
         return;
       }
       runId = event.pipelineRunId;

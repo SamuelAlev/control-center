@@ -2,66 +2,43 @@
 title: SCIM ile kullanıcı sağlama
 description: IdP’nizin Control Center hesaplarını otomatik olarak oluşturmasını, güncellemesini ve sağlamayı kaldırmasını sağlayın.
 slug: tr-TR/kilavuz/nasil-yapilir/sso-scim
-sourceHash: 6a1dc7732fbacb9af03673d327e1a996ac5e25c9
+sourceHash: d76ca1137c5c22855af868ac4a394c53dfb512cf
 ---
 
-Yaşam döngüsü denetimi istediğinizde bu kılavuzu kullanın — kullanıcı
-çıkışında erişim otomatik olarak iptal edilmeli, yalnızca ileride yapılacak
-oturum açmaları engellemekle kalınmamalıdır. SCIM, IdP’lerin (Okta, Entra ID
-ve diğerleri) tam da bunun için kullandığı push protokolüdür.
+IdP’nizde (Okta, Entra ID ve diğerleri) ayrılan kullanıcılar için yalnızca gelecekteki girişleri engellemek değil, Control Center erişimini de iptal etmek gerektiğinde SCIM kullanın.
 
 ## Önkoşullar
 
-- SSO zaten çalışıyor olmalı ([SSO öğreticisi](/tr-TR/kilavuz/ogreticiler/sso) veya
-  [OIDC kılavuzu](/tr-TR/kilavuz/nasil-yapilir/sso-oidc)),
-- **IdP’nin HTTPS üzerinden erişebildiği bir sunucu** — SCIM çağrıları
-  kullanıcının tarayıcısından değil, IdP’den gelir. Yerleşik tüneli
-  (Ayarlar → Sunucu → Bağlantı ve durum → Bu sunucuyu paylaş → Cloudflared/ngrok/Tailscale) veya herkese açık bir URL kullanın. Yalnızca
-  WebSocket rölesi üzerinden erişilebilen bir sunucu SCIM push’larını alamaz;
-  JIT sağlama orada hâlâ çalışır, bu kılavuz çalışmaz.
+- SSO zaten çalışıyor olmalı ([SSO öğreticisi](/tr-TR/kilavuz/ogreticiler/sso/) veya [OIDC kılavuzu](/tr-TR/kilavuz/nasil-yapilir/sso-oidc/)),
+- **IdP’nin HTTPS üzerinden erişebildiği bir sunucu**: SCIM çağrıları kullanıcının tarayıcısından değil, IdP’den gelir. Bir tünel
+  (**Ayarlar → Sunucu → Bağlantı ve durum → Bu sunucuyu paylaş**) ya da herkese açık bir URL kullanın. Yalnızca röle üzerinden erişilebilen bir sunucu SCIM push’larını alamaz
 
 ## Adımlar
 
-1. **Ayarlar → Sunucu → Tek oturum açma** → **Kullanıcı sağlama (SCIM)**
-   kartını açın. Kart, uç noktayı gösterir, örn.
-   `https://<your-server>/scim/v2/Users`.
-2. **Token oluştur**’a (zaten varsa **Tokeni yenile**’ye) basın — bearer token
-   bir iletişim kutusunda yalnızca bir kez görünür ve panoya kopyalanır. Bunu
-   parola yöneticinizde saklayın; sunucu yalnızca sabit zamanlı doğrulanabilen
-   bir kopya tutar.
+1. **Ayarlar → Sunucu → Tek oturum açma** sayfasında **Kullanıcı sağlama (SCIM)** kartını açın. Kart **SCIM uç noktası**nı gösterir, örneğin `https://<your-server>/scim/v2/Users`.
+2. **Token oluştur** (ya da **Tokeni yenile**) düğmesine basın. Token bir kez gösterilir ve panonuza kopyalanır; yenileme eski tokenı hemen durdurur.
 3. IdP’nizin sağlama ayarlarında SCIM’i şunlarla etkinleştirin:
    - **Base URL**: yukarıdaki uç nokta
    - **Authentication**: `Authorization: Bearer <token>`
-   - **User id**: `userName` (e-posta) veya `externalId` — ikisi de eşleşir
-4. Tek bir kullanıcıyla test edin: kullanıcıyı IdP’den gönderin ve göründüğünü
-   doğrulayın (SCIM create işlemi, sağlayıcının `externalId` değerini hesaba
-   kaydeder; sonraki SCIM çağrıları hesabı bu sayede bulur), ardından herkese
-   açmadan önce bu kişinin SSO ile oturum açmasını sağlayın.
+   - **Kullanıcı kimliği**: `userName` (e-posta), IdP’niz bırakmanıza izin veriyorsa `externalId` olmadan. Bir SCIM’in `externalId` ile oluşturduğu hesap, ilk SSO oturum açmasında “Bu hesap zaten farklı bir SSO kimliğine bağlı.” mesajıyla reddedilir. IdP’niz her zaman bir tane gönderiyorsa, orada kullanıcı oluşturmayı kapatın: hesapların ilk oturum açmada oluşturulmasına izin verin ve güncelleme ile devre dışı bırakma için SCIM’i kullanın
+4. Tek bir kullanıcıyla test edin: IdP’den bir kullanıcıyı gönderin ve göründüğünü doğrulayın; ardından herkese açmadan önce bu kişinin SSO ile oturum açmasını sağlayın.
 
 ## Sağlamayı kaldırma ne yapar
 
-IdP `active: false` (veya `DELETE`) gönderdiğinde, hesap bir çalışma alanının
-**Sahip**’i ise SCIM önce reddeder (önce sahipliği devredin). Aksi hâlde:
-
-1. önce her cihaz kimlik bilgisi iptal edilir — canlı oturumlar saniyeler
-   içinde düşer,
-2. her çalışma alanı üyeliği kaldırılır,
-3. hesap devre dışı olarak işaretlenir (sonradan IdP ne derse desin, açıkça
-   yeniden etkinleştirilene kadar bir daha oturum açamaz).
-
-Kullanıcı satırının kendisi kalır — biletlerdeki, mesajlardaki ve
-commit’lerdeki atıf kalıcıdır. Yeniden etkinleştirme (SCIM `active: true`)
-oturum açmayı geri getirir ama üyelikleri geri **getirmez**: bunlar için yeni
-bir davet ya da giriş sırasındaki otomatik üye ekleme ilkesi gerekir.
+IdP `active: false` (ya da `DELETE`) gönderdiğinde ve hesap bir çalışma alanına sahipse SCIM reddeder (önce sahipliği devredin). Aksi halde her cihaz kimlik bilgisini iptal eder, böylece açık oturumlar birkaç saniye içinde düşer, her çalışma alanı üyeliğini kaldırır ve hesabı devre dışı bırakır. Yeniden etkinleştirme (`active:
+true`) girişi geri getirir ama üyelikleri **geri getirmez**: bunlar için yeni bir davet ya da oturum açma anında otomatik üyelik politikası gerekir.
 
 ## Sorun giderme
 
-- **Sağlanan bir kişi "This account is already linked to a different SSO identity" mesajıyla reddedilir** — bilinen bir sınırlama: `externalId` ile SCIM’in oluşturduğu bir hesap o kimliğe bağlı kalır ve hesaba yapılan ilk SSO oturum açması reddedilir. Bu düzelene kadar `externalId` olmadan sağlayın ya da anında sağlamanın (JIT) ilk oturum açmada hesabı oluşturmasına izin verin ve sağlamayı kaldırmak için SCIM’i kullanın.
-- **Her çağrıda 401** — token değişmiş; yeniden oluşturun ve IdP’yi
-  güncelleyin.
-- **Uç noktaya erişilemiyor** — tünel çalışmıyor ya da sunucu yalnızca röle
-  üzerinden erişilebilir. SCIM doğrudan HTTPS gerektirir; JIT ne olursa olsun
-  çalışmaya devam eder.
-- **Grup push hataları (501)** — kasıtlıdır: grup→rol eşlemesi, push edilen
-  gruplardan değil, oturum açma sırasında SAML/OIDC grup özniteliklerinden
-  yapılır.
+- **Her çağrıda 401**: token değişmiş; yeniden oluşturun ve IdP’yi güncelleyin.
+- **Uç noktaya erişilemiyor**: tünel çalışmıyor ya da sunucu yalnızca röle üzerinden erişilebilir.
+- **Grup push hataları (501)**: grup-rol eşlemesi, push edilen gruplardan değil, oturum açma sırasında SAML ya da OIDC grup özniteliklerinden yapılır.
+
+## İlgili kılavuzlar
+
+- [Bir OpenID Connect sağlayıcısı bağlama](/tr-TR/kilavuz/nasil-yapilir/sso-oidc/)
+
+## İlgili kavramlar
+
+- [Tek oturum açma](/tr-TR/kilavuz/kavramlar/tek-oturum-acma/)
+- [SSO yapılandırma başvurusu](/tr-TR/kilavuz/referans/sso/)

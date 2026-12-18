@@ -2,7 +2,7 @@
 title: Kalendář a plánování
 description: Jak Control Center na serveru synchronizuje Google Calendar, jak přihlášení v prohlížeči dosáhne na headless server a co smí změnit u Google.
 slug: cs-CZ/prirucka/koncepty/kalendar
-sourceHash: 3c42cdaa11fe6a3b9404ef1705f5be46f4a149d9
+sourceHash: a841a2da50abbfc140f6a6331d5469f1e98d9e0e
 ---
 
 Control Center se připojuje ke Google Calendar, takže máš den vedle flotily.
@@ -12,122 +12,45 @@ a shrnutou [schůzku](/cs-CZ/prirucka/koncepty/schuzky/).
 
 ## Co se na Google mění
 
-Jen to, co uděláš sám. Můžeš odpovědět na pozvánku, rezervovat událost (tažením po časové mřížce nebo tlačítkem **+**), přesunout nebo zvětšit událost a událost smazat. Každou změnu provede server s přihlášením tvého vlastního účtu, ve tvých vlastních kalendářích; server odmítne událost na účtu jiného člena nebo v kalendáři, který ti byl sdílen jen pro čtení. Google posílá hostům e-maily, jako by to dělal v Google Calendar. Přesouvat lze jen vlastní události a ty, které organizuješ: změna hosta by ostatní nechala na staré době. Přesunutí nebo smazání jednoho výskytu opakované události nechá zbytek série být.
+Jen to, co uděláš sám. Můžeš odpovědět na pozvánku, rezervovat událost, přesunout nebo zvětšit událost na mřížce a událost smazat. Přesouvat lze jen vlastní události a ty, které organizuješ: změna hosta by ostatní nechala na starém čase. Každou změnu provede server s přihlášením tvého vlastního účtu a server odmítne událost na účtu jiného člena nebo v kalendáři, který ti byl sdílen jen pro čtení. Google posílá hostům e-maily, jako by to dělal v Google Calendar.
 
-Každé připojení, přes Connect i přes vlastního klienta Google serveru, žádá `calendar.events` (čtení a změny událostí) a `calendar.calendarlist.readonly` (zjištění, které kalendáře účet má) a `openid email`. Přihlášení, které se vrátí s jinou sadou, server odmítne, takže účet připojený se starým scope jen pro čtení je třeba připojit znovu.
-
-Události se synchronizují do vlastní databáze pracovního prostoru **na
-serveru** (`<dataDir>/<workspaceId>/workspace.db`) a každý klient je vykreslí
-přes RPC. Žádný klient přihlašovací údaje Google nedrží.
+Každé přihlášení žádá `calendar.events` (čtení a změny událostí), `calendar.calendarlist.readonly` (zjištění, které kalendáře účet má) a `openid email`. Server odmítne přihlášení, které se vrátí s jinou sadou, takže účet připojený se starším oprávněním jen pro čtení musíš připojit znovu.
 
 ## Účty na pracovní prostor
 
-Účty kalendáře patří k pracovnímu prostoru, stejně jako všechno ostatní
-v Control Center, a každý patří členovi, který ho připojil. Každý
-[pracovní prostor](/cs-CZ/prirucka/koncepty/pracovni-prostory/) si připojí
-vlastní účty Google a události ani pověření jednoho prostoru nejsou z jiného
-vidět. Dva členové, kteří připojí stejnou adresu Google, dostanou dva účty.
-Přepnutí pracovního prostoru přepne i kalendáře, které vidíš.
+Účty kalendáře patří k [pracovnímu prostoru](/cs-CZ/prirucka/koncepty/pracovni-prostory/) a k členovi, který je připojil. Události ani přihlašovací údaje jednoho pracovního prostoru nejsou nikdy vidět z jiného a dva členové, kteří připojí stejnou adresu Google, dostanou dva účty. Přepnutí pracovního prostoru přepne i kalendáře, které vidíš.
 
-Pracovní prostor může připojit **více** účtů Google, třeba pracovní a osobní,
-a jejich události se sloučí do stejných zobrazení.
+Pracovní prostor může připojit **více** účtů Google, třeba pracovní a osobní, a jejich události se sloučí do stejných zobrazení.
 
 ## Jak se přihlášení dostane na server
 
-Připojení je přihlášení v prohlížeči a dokončí ho server. Kterým klientem
-proběhne, volí vlastník serveru:
+Připojení je přihlášení v prohlížeči a dokončí ho server. Kterým klientem proběhne, volí vlastník serveru:
 
-- **Vlastní klient Google serveru.** Klient typu Web application
-  zaregistrovaný s přesměrováním `<server origin>/oauth/google/callback`.
-  Google pošle prohlížeč rovnou zpět na server, takže prohlížeč na něj musí
-  dosáhnout
-- **Control Center Connect.** Google pošle prohlížeč zpět na Connect, který
-  ukáže 8místný kód a odkaz `control-center://`. Člověk kód opíše do aplikace
-  nebo otevře odkaz a server si s ním přihlášení vyzvedne. Server k tomu
-  nepotřebuje veřejnou adresu, a tak kalendáře připojí i headless server
-  v privátní síti
+- **Vlastní klient Google serveru.** Google pošle prohlížeč rovnou zpět na server, takže prohlížeč na něj musí dosáhnout
+- **Control Center Connect.** Google pošle prohlížeč zpět na Connect, který ukáže 8místný kód a odkaz `control-center://`. Server si přihlášení vyzvedne tímto kódem, takže nepotřebuje veřejnou adresu. Tak bezhlavý server v privátní síti připojuje kalendáře
 
-Vlastní klient má vždy přednost. Client ID bez secretu je nedokončené
-nastavení a přihlášení odmítá, místo aby přešlo na Connect.
+Pracovní prostor může použít i vlastního klienta Google. Přihlašovací údaje nikdy neopustí server: žádný klient nedrží údaje ke Googlu a každý čte události, které server synchronizoval. Server si přístup obnovuje sám; když Google účet trvale zneplatní (odvolaná nebo dlouho expirovaná relace), nebo bylo přihlášení vydáno klientem, který tento server už nepoužívá, zobrazí kalendář místo tichého selhání banner **Znovu připojit**.
 
-Pověření server neopouštějí. Zapíšou se do `secrets.json` v datovém adresáři
-serveru pod klíčem `google_google:<workspaceId>:<userId>:<email>`, vedle
-databází a pod stejnou hranicí důvěry souborového systému hostitele.
-Přihlášení přes vlastního klienta uloží přístupový a obnovovací token.
-Přihlášení přes Connect uloží jen zapečetěné pověření, které Connect otevře
-výhradně pro tento server; přístupový token zůstává v paměti. Server přístup
-obnovuje sám a když Google účet trvale zneplatní (zrušená nebo dlouho prošlá
-relace), publikuje `CalendarAuthExpired` a místo tichého selhání ukáže banner
-**Znovu připojit**. Přihlášení, které tento server už použít nemůže (vydal ho
-jiný vlastní klient nebo je zapečetěné pro jinou instalaci či jiný Connect),
-se při dalším čtení smaže a ukáže stejný banner.
-
-Žádné sestavení údaje Google neobsahuje. Klient serveru pochází z **Nastavení
-→ Server → Jednotné přihlášení → Aplikace poskytovatelů** nebo ze souboru
-`.env` serveru (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`).
-Příznak příkazového řádku záměrně neexistuje: secret na příkazovém řádku je
-čitelný přes `ps` a server odmítne nastartovat, když je secret exportovaný
-v prostředí jeho procesu.
-
-Jak si rozběhnout vlastní projekt Google, popisuje
-[Připojte Google Calendar](/cs-CZ/prirucka/navody/pripojeni-kalendare/).
+Jak si nastavit vlastního klienta Google, popisuje [Připojení Google Calendar](/cs-CZ/prirucka/navody/pripojeni-kalendare/).
 
 ## Synchronizace
 
-Server stahuje posuvné okno událostí každého připojeného účtu — každý
-kalendář na účtu, nejen primární — **každé dvě minuty** a navíc na požádání
-(start, připojení, ruční synchronizace). Krátký interval je levný, protože
-průchod je přírůstkový: každý kalendář nese vlastní sync token, takže
-nezměněný kalendář vyjde na jednu téměř prázdnou odpověď místo opětovného
-stažení okna šesti měsíců.
-
-Opakované události rozvine server, takže žádný klient nikdy nerozebírá
-pravidlo opakování. Měsíc mimo aktuální okno se načte až při přechodu na něj.
-Smazané události a ty, které z okna vypadly, další synchronizace odstraní.
-
-## Zobrazení
-
-| Zobrazení  | Co ukazuje                                          |
-| ---------- | --------------------------------------------------- |
-| **Měsíc**  | Mřížka celého měsíce (pohání ji balíček `kalender`) |
-| **Týden**  | Události s časem za týden v časové mřížce           |
-| **Den**    | Události s časem za jeden den v časové mřížce       |
-| **Agenda** | Posouvatelný seznam nadcházejících událostí         |
-
-Kalendář otevřeš na `/calendar`; výběr události otevře detail na
-`/calendar/:eventId`. Zvolené zobrazení se uloží do předvoleb daného klienta,
-takže na jiné zařízení se nepřenese.
+Server stahuje události každého připojeného účtu ze všech kalendářů na tomto účtu **každé dvě minuty** a také na vyžádání, když účet připojíš nebo stiskneš **Synchronizovat teď**. Synchronizace je přírůstková, takže nezměněný kalendář stojí skoro nic. Drží okno 90 dní zpět a 90 dní dopředu; když otevřeš měsíc mimo něj, server ho pro tvé vlastní účty načte z Google. Opakované události se rozbalují na serveru.
 
 ## Upozornění na schůzky
 
-Plánovač jednou za minutu hledá události, které začínají v nastavitelném předstihu, a pošle oznámení **"Schůzka brzy začíná"** (`MeetingStartingSoon`, [doménová událost](/cs-CZ/prirucka/koncepty/domenove-udalosti/)). Oznámení nese adresu pro připojení, pokud nějaká je, a kliknutí otevře detail události. Jeho akce **Připojit se ke schůzce** a **Připojit a nahrát** v upozornění v aplikaci i v systémovém oznámení otevřou hovor, aniž by se nejdříve otevřela událost; událost bez odkazu na hovor místo toho nabízí **Nahrát schůzku**. Upozornění se proti `alertedAt` události neopakují, takže stejná schůzka neupozorní dvakrát, a to ani po restartu, a událost, jejíž začátek uplynul, když byla aplikace zavřená, se znovu nepošle.
-
-Na dva limity se snadno narazí. Plánovač běží **na klientovi na počítači**
-a jen pro pracovní prostor, který máš právě otevřený — prostor, ve kterém
-nejsi, žádné upozornění nezvedne. Webové sestavení navíc nemá žádný kanál
-systémových oznámení, takže nezvedne žádné.
+Server ti zobrazí oznámení **Schůzka brzy začíná**, když některá tvá událost vstoupí do tvé doby předstihu (5, 10, 15 nebo 30 minut, nastavuje se v **Nastavení → Vy → Oznámení**). Běží pro každý pracovní prostor, ať je otevřený klient, nebo ne, takže upozornění dorazí i na telefon. Každá událost upozorní jednou a schůzka, která začala, když byl server vypnutý, se nikdy neohlásí pozdě. Tlačítka upozornění **Připojit se ke schůzce** a **Připojit a nahrát** otevřou hovor, aniž nejdřív otevřeš událost; událost bez odkazu na hovor místo toho nabídne **Nahrát schůzku**.
 
 ## Nahrát a propojit
 
-Z události v kalendáři můžeš spustit [nahrávání schůzky](/cs-CZ/prirucka/koncepty/schuzky/),
-které převezme název události. Control Center uloží mezi nahrávkou a událostí
-vazbu jedna ku jedné, takže poznámky schůzky a položka kalendáře zůstanou
-spojené a ani jedna funkce na té druhé nezávisí.
+Z události v kalendáři můžeš spustit [nahrávání schůzky](/cs-CZ/prirucka/koncepty/schuzky/), které převezme název události, a nahrávka zůstane s událostí propojená. Existující schůzku můžeš dodatečně připojit k události nebo událost ke schůzce. Nahrávání z události je jen v desktopové aplikaci.
 
-**Připojit a nahrát** je jen na počítači. Na webovém klientovi
-akce hlásí, že nahrávání není dostupné — přestože vlastní postup nahrávání
-na obrazovce schůzek v prohlížeči funguje.
-
-:::note[Agenti tvůj kalendář nečtou]
-Pro kalendář nejsou žádné nástroje MCP. Agent neumí vypsat události, přečíst
-detail události, rezervovat, přesunout, smazat ani za tebe odpovědět na pozvánku; rozhraní `calendar.*` je
-RPC jen pro lidské klienty.
-:::
+Agenti nemají kalendářové nástroje: nemohou za tebe vypisovat, rezervovat, přesouvat, mazat ani potvrzovat události.
 
 ## Viz také
 
 - [Schůzky a přepis](/cs-CZ/prirucka/koncepty/schuzky/): co se stane, když spustíš nahrávání
 - [Pracovní prostory a izolace](/cs-CZ/prirucka/koncepty/pracovni-prostory/): proč má každý pracovní prostor vlastní účty kalendáře
-- [Doménové události](/cs-CZ/prirucka/koncepty/domenove-udalosti/): `MeetingStartingSoon` a `CalendarAuthExpired`
 - [Připojte Google Calendar](/cs-CZ/prirucka/navody/pripojeni-kalendare/)
 - [Nahrajte a shrňte schůzku](/cs-CZ/prirucka/navody/nahravani-schuzky/)
+- [Nastavte oznámení](/cs-CZ/prirucka/navody/oznameni/)

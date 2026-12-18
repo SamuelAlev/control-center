@@ -2,19 +2,10 @@
 title: Delegar trabalho a agentes
 description: Entregue um ticket a um agente em uma conversa e deixe os agentes delegarem subtarefas entre si sob as verificações de profundidade e de ciclo.
 slug: pt-BR/manual/guias/delegar-tickets
-sourceHash: ad9e6a607552fea8b06f386ab610c48ac9abba6f
+sourceHash: df81a87edbd904bebb84a44bd8d2e4cf9e5ceb45
 ---
 
-Este guia trata de tirar trabalho das suas mãos e colocá-lo nas de um agente, e
-do que acontece quando os agentes passam trabalho entre si.
-
-:::caution[Atribuir um ticket a um agente não despacha]
-Não existe um despachante de tickets para um agente responsável. A atribuição
-registra a propriedade e nada mais — nenhum espaço é criado, nenhum status
-muda, nenhum agente é iniciado. A exceção é um ticket atribuído a uma
-**equipe**, que acorda o líder dessa equipe. O trabalho do agente para um
-responsável nomeado vive nas conversas, então é por lá que você começa.
-:::
+Atribuir um ticket a um agente registra a responsabilidade, mas não inicia nada. O trabalho do agente vive nas conversas, então é lá que você o inicia.
 
 ## Entregar um ticket a um agente
 
@@ -30,105 +21,31 @@ responsável nomeado vive nas conversas, então é por lá que você começa.
 O agente pega o trabalho a partir da conversa. O progresso dele é transmitido
 nesse espaço.
 
-## O que o agente recebe
-
-- Sua mensagem, incluindo a referência de ticket que você marcou.
-- O espaço onde trabalhar e reportar.
-- Um worktree isolado dos repos vinculados ao espaço de trabalho.
-- O **modo** do espaço, que é o que governa a superfície de ferramentas da
-  execução.
-
-O modo é uma propriedade do espaço, não do ticket — um ticket não tem modo. Um
-mesmo agente pode, portanto, estar em `chat` em um espaço e em `plan` em outro.
-Escolha-o na lista suspensa de modo do composer (**Agent**, **Plan** ou
-**Orchestrate**); `review` é definido por espaços de revisão de PR e não pode
-ser selecionado. Consulte [Modos](/pt-BR/manual/conceitos/modos/).
-
-## Exigir um resultado estruturado
-
-Um contrato de saída é declarado no despacho, não no ticket:
-`expected_output_schema` mais `output_contract_mode` (estrito por padrão). O
-agente o satisfaz chamando `submit_output`, que valida o payload contra o
-esquema e rejeita um que não esteja em conformidade.
-
-Tanto a saída aceita quanto eventuais rejeições ficam no **log de execução do
-agente**. O status do próprio ticket não é afetado por isso — um contrato que
-falha não faz o ticket falhar.
-
-## Acompanhar o progresso
-
-- **O espaço** — a atividade dos agentes ao vivo, a visão principal.
-- **O ticket** — o status dele, conforme quem o move o define.
-- **Observabilidade → Ao vivo**
-  (`/workspaces/<workspace-id>/observability`) — a lista de agentes ao vivo.
-- **Observabilidade → Resumo** — o log de execução, com custo e duração.
-
-Não existe uma tela de painel; um URL de espaço de trabalho sem nada depois
-dele redireciona para a caixa de entrada.
+Um ticket atribuído a uma **equipe** é diferente: ele acorda o líder da equipe, que repassa o trabalho a um membro. Veja [Montar uma equipe](/pt-BR/manual/guias/montar-equipe/).
 
 ## Deixar os agentes delegarem entre si
 
-Um agente que esbarra em um subproblema delega com a ferramenta MCP
-`delegate_task`. Ela cria um ticket filho atribuído a outro agente e — quando
-você passa `parent_ticket_id` — registra a cadeia para que as verificações
-possam vê-la.
+Um agente que encontra um subproblema delega com a ferramenta `delegate_task`. Ela cria um ticket filho atribuído a outro agente, sob `parent_ticket_id` quando o trabalho pertence a um ticket existente. Quando o ticket filho é concluído, falha ou é cancelado, o agente que delegou é acordado na conversa de onde delegou.
 
-Duas verificações estruturais sempre são executadas no ponto de estrangulamento
-dos tickets, nunca por instrução de prompt:
-
-- **Limite de profundidade** — uma cadeia com mais de 3 saltos é recusada.
-- **Detecção de ciclo** — um salto de volta para um agente que já está na
-  cadeia é recusado.
-
-Quando você passa `from_agent_id`, mais duas verificações são executadas (a
-produção sempre fornece as portas de resolução):
-
-- **Teto de autonomia** — o nível efetivo do delegado no espaço não pode
-  exceder o do delegador.
-- **Envelope de orçamento** — a delegação debita o orçamento de parada rígida
-  restante do delegador e não pode criar mais. A ausência de política, ou uma
-  política ilimitada, passa.
-
-Uma recusa é ruidosa: a ferramenta retorna o motivo da verificação
-literalmente, de modo que o agente delegador vê exatamente o porquê. O campo
-`delegatedByAgentId` registra quem delegou, formando uma árvore de delegação.
-
-:::caution[`delegate_ticket` pula todas as verificações]
-A ferramenta `delegate_ticket`, mais antiga, ainda está registrada e chama
-`createTicket` diretamente — sem limite de profundidade, sem verificação de
-ciclo, sem teto de autonomia, sem envelope de orçamento. Prefira
-`delegate_task`.
-:::
-
-Este limite de profundidade de delegação de 3 é um limite diferente do limite
-de aninhamento de subagentes de 2 do harness integrado — um limita tickets
-entre agentes, o outro limita subagentes dentro de uma única execução.
+O servidor recusa uma delegação que vai além de 3 agentes, volta a um agente já presente na cadeia, dá ao delegado mais autonomia do que quem delegou, ou excede o orçamento de quem delegou. O agente que delegou vê o motivo. Veja [Delegação com salvaguardas](/pt-BR/manual/conceitos/tickets/#delegação-protegida).
 
 ## Colocar vários agentes em um único ticket
 
-Adicione-os como **colaboradores** no ticket (funções: responsável,
-colaborador, revisor). Isso é apenas uma lista — um registro de quem está
-envolvido — e não concede nada por si só.
+Adicione-os como **colaboradores** no ticket. Isso é uma lista de quem está envolvido e, por si só, não concede nada.
 
 Para de fato colocar agentes na mesma conversa, adicione-os como participantes
 no cabeçalho do espaço. Eles podem então se mencionar com @ ali. Consulte
 [Espaços](/pt-BR/manual/guias/espacos/).
 
-## Criação automatizada de tickets
+## Dividir o trabalho em subtickets automaticamente
 
-Nenhum nó da paleta de pipelines cria tickets, então um pipeline não pode
-distribuir trabalho como tickets atribuídos.
-
-O caminho que existe é a orquestração: aprovar uma proposta cria um projeto e
-uma equipe, compila o DAG de subtickets da proposta em um **modelo de
-pipeline** (uma etapa `promptAgent` por subticket, e não uma linha `Ticket`
-para cada um) e inicia essa execução. Consulte
-[Executar uma orquestração](/pt-BR/manual/guias/executar-orquestracao/).
+Aprovar uma proposta de orquestração cria um projeto e uma equipe, e executa os subtickets da proposta como um pipeline. Veja [Executar uma orquestração](/pt-BR/manual/guias/executar-orquestracao/).
 
 ## Guias relacionados
 
 - [Criar e gerenciar tickets](/pt-BR/manual/guias/gerenciar-tickets/)
 - [Conversar com um agente](/pt-BR/manual/guias/conversar-com-agente/)
+- [Agentes trabalhando juntos](/pt-BR/manual/guias/agentes-juntos/)
 - [Executar uma orquestração](/pt-BR/manual/guias/executar-orquestracao/)
 - [Organizar o trabalho com projetos](/pt-BR/manual/guias/projetos/)
 - [Referência do ciclo de vida de tickets](/pt-BR/manual/referencia/ciclo-de-vida-de-tickets/)
@@ -137,4 +54,3 @@ para cada um) e inicia essa execução. Consulte
 
 - [Tickets](/pt-BR/manual/conceitos/tickets/)
 - [Ciclo de vida do despacho](/pt-BR/manual/conceitos/ciclo-de-vida-do-despacho/)
-- [Modos](/pt-BR/manual/conceitos/modos/)

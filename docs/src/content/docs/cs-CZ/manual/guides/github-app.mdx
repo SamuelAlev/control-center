@@ -2,11 +2,10 @@
 title: Vytvořte GitHub App
 description: Dej svému serveru vlastní GitHub App jedním kliknutím a nainstaluj ji tam, kde máš repozitáře, aby ji mohl každý v organizaci používat z libovolného serveru.
 slug: cs-CZ/prirucka/navody/github-app
-sourceHash: e58a9f9ff53eb59fe1059dcd8898c41b284a1e85
+sourceHash: f79fbaf0af091786152b2100affe52c8300a18f7
 ---
 
-Tenhle návod ukáže, jak serveru dát vlastní GitHub App. Zabere to asi dvě
-minuty, dělá to jen vlastník serveru a na každý server stačí jednou.
+Tohle dělá jen vlastník serveru, jednou na server, a zabere to asi dvě minuty.
 
 :::note[Možná ji nepotřebuješ]
 Se zapnutým Control Center Connect se lidé ke GitHubu přihlašují přes
@@ -17,23 +16,7 @@ organizace. Vlastní registruj, když jsi zvolil **Použít vlastní aplikace**:
 Ke svému účtu se potom přihlásíš podle
 [Nastavte integraci GitHub](/cs-CZ/prirucka/navody/integrace-github/).
 
-## Co aplikace dělá
-
-Jedna registrace obslouží dvě různé práce:
-
-| Práce                  | Čím se plní                                     | Proč na tom záleží                                                                           |
-| ---------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| **Člověk se přihlásí** | Client id a client secret aplikace              | Každý dostane vlastní pověření ke GitHubu, na serveru, na každém zařízení                    |
-| **Server jedná**       | Id aplikace a soukromý klíč                     | Agenti, pipelines, obchůzky a odpovědi bota dostávají tokeny vždy pro jeden repozitář        |
-
-Druhá práce si nikdy nepůjčí celé pověření člověka. Každý token, který server
-vydá, pokrývá jeden repozitář a je omezený na to, co tam smí odpovědný člen.
-Ke čtení propojeného repozitáře stačí aplikace; cokoli, co zapisuje, potřebuje
-člena, který smí pushovat. Automatizace pull request nikdy neschválí.
-
-Aplikace serveru platí jen při **Použít vlastní aplikace**. S Control Center nebo vlastním Connect běží přes Connect každá dráha včetně GitHubu; aplikace serveru zůstává uložená, ale nepoužitá, dokud se nevrátíš zpět. Pracovní prostor na vlastních aplikacích používá místo toho svou App ([Dej pracovnímu prostoru vlastní aplikaci](#dej-pracovnímu-prostoru-vlastní-aplikaci)), ať je režim serveru jakýkoli. Aplikace, které
-chybí některá pole, je chyba, ne přechod na náhradu: přihlášení ke GitHubu se
-odmítají, dokud nejsou nastavená všechna pole.
+Aplikace plní dvě úlohy: lidé se přes ni přihlašují a server z ní získává tokeny pro agenty, pipeline a dotazování, vždy pro jeden repozitář a nikdy víc, než smí odpovědný člen. Aplikace s chybějícími poli je chyba, ne záložní řešení: přihlášení přes GitHub se odmítne, dokud nejsou vyplněna všechna pole.
 
 ## Než začneš
 
@@ -56,15 +39,13 @@ odmítají, dokud nejsou nastavená všechna pole.
 5. GitHub tě vrátí na server, který si uloží id aplikace, soukromý klíč,
    client id a client secret, a pak otevře stránku instalace aplikace
 
-Nic se neopisuje ručně a konverzní kód jde z GitHubu rovnou na tvůj server.
-Odkaz funguje jednou a vyprší po deseti minutách; když vyprší, klikni na
-**Vytvořit moji aplikaci GitHub** znovu.
+Odkaz funguje jednou a vyprší po deseti minutách; když vyprší, klikni znovu na **Vytvořit moji aplikaci GitHub**.
 
 Aplikace se jmenuje `Control Center <code>` a žádá přesně to, co Control Center
 používá:
 
 | Oprávnění                                  | Přístup          |
-| ------------------------------------------ | ---------------- |
+| ------------------------------------------ | -------------- |
 | Metadata                                   | Čtení            |
 | Contents                                   | Čtení a zápis    |
 | Pull requests                              | Čtení a zápis    |
@@ -94,19 +75,7 @@ aplikace GitHub** a klikne na **Nainstalovat aplikaci GitHub**. Seznam ukazuje
 každý účet, na kterém je aplikace nainstalovaná, a označí pozastavenou
 instalaci.
 
-## Sdílej instalaci organizace
-
-Organizace nainstaluje GitHub App jednou. Poté může kdokoli v ní, kdo se ke
-GitHubu přihlásí na serveru Control Center, instalaci použít, ať je to jakýkoli
-server: tvůj, kolegův nebo vlastní. Pro každý server není co autorizovat.
-
-Každý token, který server dostane, patří přihlášené osobě, je omezený na jeden
-repozitář a na její roli v něm, takže nikdy nedosáhne dál, než by mohla na
-GitHubu. Auditní log GitHubu ukazuje tuto osobu, jak jedná přes aplikaci.
-
-Aby Control Center ztratil přístup k organizaci, vlastník organizace instalaci na
-GitHubu odebere nebo zúží její repozitáře. Odebráním člověka z organizace mu přístup
-také zanikne.
+Organizace nainstaluje aplikaci jednou; potom ji může použít kdokoli z ní, kdo se přes aplikaci přihlásí, odkudkoli ze serveru. Aby Control Center přestal organizaci oslovovat, vlastník organizace odebere instalaci nebo zúží její repozitáře na GitHubu.
 
 ## Zaregistruj ji raději ručně
 
@@ -114,7 +83,7 @@ Karta **Aplikace poskytovatelů** bere hodnoty i přímo, pro aplikaci, kterou
 sis zaregistroval sám:
 
 | Skupina                        | Pole                                                                                            |
-| ------------------------------ | ----------------------------------------------------------------------------------------------- |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- |
 | **Jednání jako server**        | **ID aplikace** a **Soukromý klíč** (celý `.pem`, včetně řádků `BEGIN` a `END`)                  |
 | **Přihlašování lidí**          | **Client id** a **Client secret**. **Adresy URL zpětného volání** ukazují URL k registraci, doslova |
 | **Konverzace pull requestů**   | **Přihlášení bota**, vyřešené při testu spojení                                                 |
@@ -123,6 +92,8 @@ Zaregistruj callback URL `<server origin>/oauth/github/callback` přesně tak,
 jak ji karta ukazuje, nech **Expire user authorization tokens** zapnuté a uděl
 oprávnění z tabulky výše. Klikni na **Test**: zeptá se GitHubu, na kterých
 účtech je aplikace nainstalovaná, takže si „uloženo“ a „funguje“ nesplete.
+
+Chceš-li otočit privátní klíč nebo client secret aplikace, vygeneruj nový na stránce aplikace na GitHubu, vlož ho do **Aplikace poskytovatelů** a klikni na **Test**.
 
 ## Nastav ji ze souboru `.env` serveru
 
@@ -151,8 +122,7 @@ Pracovní prostor může běžet na vlastní aplikaci místo aplikace serveru:
 2. Na kartě **Control Center Connect** zvolí **Použít vlastní aplikace** a klikne na **Použít**. Všichni v pracovním prostoru se přihlásí znovu přes aplikace pracovního prostoru
 3. Karta **GitHub App** pod Hostováním kódu teď obsahuje pole aplikace: **ID aplikace** a **Soukromý klíč** pod **Jedná za tento pracovní prostor**, **Client id** a **Client secret** pod **Přihlašování lidí**. Jakmile jsou vyplněná, klikni na **Test**
 
-Členové se pak pro tenhle pracovní prostor přihlašují k té aplikaci. Pracovní prostor na vlastních aplikacích nikdy nepřejde na aplikaci serveru ani na Connect: dokud nejsou jeho pole úplná, jeho práce s GitHubem se odmítá. Stejná volba pokrývá Google Calendar, Linear a hledání GIF, každé s vlastními poli vedle svého poskytovatele na téže stránce. Viz [Dej pracovnímu prostoru vlastní aplikaci Linear](/cs-CZ/prirucka/navody/integrace-linear/#dej-pracovnímu-prostoru-vlastní-aplikaci-linear) a [Dej pracovnímu prostoru vlastního klienta Google](/cs-CZ/prirucka/navody/pripojeni-kalendare/#dej-pracovnímu-prostoru-vlastního-klienta-google).
-Ostatní volby na té kartě a to, co dělá každá z nich, jsou v [Volba pro každý pracovní prostor](/cs-CZ/prirucka/referencni-prirucka/connect/#volba-pro-každý-pracovní-prostor).
+Členové se pak pro tenhle pracovní prostor přihlašují k té aplikaci. Pracovní prostor na vlastních aplikacích nikdy nepřejde na aplikaci serveru ani na Connect: dokud nejsou jeho pole úplná, jeho práce s GitHubem se odmítá. Stejná volba pokrývá Google Calendar, Linear a hledání GIF; viz [Dej pracovnímu prostoru vlastní aplikaci Linear](/cs-CZ/prirucka/navody/integrace-linear/#dej-pracovnímu-prostoru-vlastní-aplikaci-linear) a [Volba pro každý pracovní prostor](/cs-CZ/prirucka/referencni-prirucka/connect/#volba-pro-každý-pracovní-prostor).
 
 ## Řešení problémů
 
@@ -192,4 +162,3 @@ Applications → Installed GitHub Apps** daného účtu.
 - [Mluvte s Control Center z GitHub PR](/cs-CZ/prirucka/navody/konverzace-v-github-pr/)
 - [Připojte hostitele kódu](/cs-CZ/prirucka/navody/pripojeni-hostitele-kodu/)
 - [Spusťte server Connect](/cs-CZ/prirucka/navody/spusteni-serveru-connect/)
-- [Spravujte API klíče](/cs-CZ/prirucka/navody/api-klice/)

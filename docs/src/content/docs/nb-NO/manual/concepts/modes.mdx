@@ -2,22 +2,14 @@
 title: Moduser
 description: Hvorfor det er en samtale, og ikke en agent, som bærer en modus; hva hver av de fire modusene garanterer; og hvor den garantien er strukturell snarere enn bare en instruks i prompten.
 slug: nb-NO/handbok/konsepter/moduser
-sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
+sourceHash: d22bc646fcc1266dd9a70197341bddf391e0b7a9
 ---
 
 ## Hva en modus er
 
-En modus er en egenskap ved en **samtale**, lagret som én kolonne på samtalerraden. Samtalene i et område deler worktreet sitt, men kan likevel være i forskjellige moduser: gjennomgangssamtalene til en pull request forblir skrivebeskyttet, mens samtalen som retter funnene deres kan redigere, committe og pushe. En tråd starter i modusen til samtalen den er forankret i, og en forgrening beholder modusen til kilden sin. Den samme agenten kan derfor være i forskjellige moduser i forskjellige samtaler samtidig, og å bytte modusen til en samtale endrer det som skjer på neste tur, uten å røre agenten eller samtalene ved siden av.
+En modus er en egenskap ved en **samtale**. Samtalene i et område deler arbeidstreet, men kan likevel være i ulike moduser: en pull requests gjennomgangssamtaler forblir skrivebeskyttet, mens samtalen som retter funnene deres kan redigere, committe og pushe.
 
-Det finnes nøyaktig fire: `chat`, `review`, `plan`, `orchestrate`. Selve enumet inneholder ingen policy. Alt en modus garanterer, erklæres én gang, i en **kapabilitetsprofil**, som hvert håndhevingslag projiserer fra:
-
-1. **Verktøyflate** – hvilke verktøy som i det hele tatt finnes i den modusen, uttrykt som et maksimalt godkjenningsnivå, en tillatelsesliste, en nektliste og et sett med effektklasser som avvises.
-2. **Påkrevd resultatverb** – hva kjøringen må kalle for å ha levert noe.
-3. **Effektklasser som nektes** – hva handlingsvakten avviser blankt.
-4. **Worktree-holdning** – om det er tillatt å skrive til worktreet. Dette håndheves ved å fjerne de muterende verktøyene fra flaten, og det er det som gjør at det holder på alle verter. Der verten har en OS-sandkasse, skjærer den samme holdningen også ut reglene for skriving til filsystemet – en skrivebeskyttet modus monterer worktreet skrivebeskyttet – men det er en andre kopi av garantien, ikke den som gjør jobben.
-5. **Systemprompt-blokk** – en _generert_ kapabilitetsinnledning utledet fra den faktiske, materialiserte verktøylisten, pluss håndskrevet veiledning.
-
-Hvert håndhevingslag projiserer fra den ene profilen, så verktøyflaten, vakten, worktree-holdningen og prompten kan ikke være uenige.
+Det finnes nøyaktig fire: `chat`, `review`, `plan` og `orchestrate`.
 
 ## De fire modusene
 
@@ -25,63 +17,41 @@ Hvert håndhevingslag projiserer fra den ene profilen, så verktøyflaten, vakte
 
 Standardmodusen og den eneste modusen uten ekstra begrensninger: hele verktøyflaten opp til utførelsesnivået, et skrivbart worktree, ingen nektede effektklasser og ingen fullføringskontrakt. Bruk den til implementering, feilretting, spørsmål om kodebasen og alt ad hoc.
 
-Legg merke til etiketten: i skrivefeltet vises modusen som **«Agent»**, ikke «Chat».
-
 ### Plan – skrivebeskyttet, én leveranse
 
 Planmodus gjør worktreet skrivebeskyttet og fjerner skriveverktøyene fullstendig fra flaten, så begrensningen er strukturell snarere enn instruert. Agenten leser, søker og undersøker og leverer nøyaktig én ting: et `submit_plan`-kall som bærer en typet avhengighetsgraf – et mål pluss noder med nøkler, titler, beskrivelser og node-nøklene hver av dem avhenger av.
 
-Planen vises som en kompakt rad i samtalen og åpner Plan Studio i en fane ved siden av. Godkjenner du den, kompileres grafen til en orkestrering, det genererte arbeidet kjøres, og samtalen planen ble laget i, settes tilbake til agentmodus.
-
-Hvis en kjøring i planmodus avsluttes uten å noen gang kalle `submit_plan`, injiserer løkken først et dytt som sier at planen ikke finnes før det kallet lykkes. Dyttet gir uttrykkelig tillatelse til en ærlig utgang av typen «ingen plan er nødvendig her», fordi planmodus er en innstilling på samtalen, og et enkelt spørsmål stilt i den bør ikke tvinge frem en falsk plan.
-
-:::note[En kontrakt som ikke oppfylles, er ikke en mislykket kjøring]
-En kjøring som avsluttes uten planen sin, registreres likevel med statusen `completed` – prosessen avsluttet på en ryddig måte. Sannheten hviler på kjøringens livstegn (`empty`), feilfamilie (`silentRun`) og et sammendrag som navngir det som ikke ble produsert. Se [Livssyklus for agentutsending](/nb-NO/handbok/konsepter/livssyklus-agentutsending/).
-:::
-
-Det finnes en andre, separat vei ut: `exit_plan_mode`. Den er en hard godkjenningsport, ikke et resultatverb – en agent som kaller den i stedet for `submit_plan`, har ikke levert noe. Det første kallet åpner en varig `plan_exit`-godkjenning og returnerer `pending`, og samtalen forblir skrivebeskyttet; gjentatte kall forblir `pending` i stedet for å åpne en andre port. Først når godkjenningen er gitt, setter et påfølgende kall samtalen til chat. En avvisning lar agenten åpne en ny forespørsel om en revidert plan.
-
-For å forlate planmodus selv bytter du nedtrekksmenyen i skrivefeltet (eller Shift+Tab). `exit_plan_mode` avgjøres av en agentkjøring med MCP-verktøyet `decide_approval`. Radene for «agentgodkjenning» i innboksen er noe annet: bekreftelsesmeldinger per tur fra en agent som kjører.
-
 ### Gjennomgang – skrivebeskyttet, ingen kontrakt
 
-Gjennomgangsmodus er for PR-gjennomgang. Den gjør worktreet skrivebeskyttet, begrenser verktøyflaten til under utførelsesnivået og bruker en kuratert tillatelsesliste med verktøy for gjennomgang, saker og kommunikasjon. Et område som åpnes for en pull request, starter med sin varige samtale i gjennomgangsmodus, og gjennomgangssamtalene til agentene åpnes i gjennomgangsmodus også. Samtalene som endrer pull requesten (retting av funn og løsing av sammenslåingskonflikter) åpnes i chat.
+Gjennomgangsmodus er for PR-gjennomgang. Et område som åpnes for en pull request starter med sin faste samtale i gjennomgangsmodus, og samtalene til anmelderne åpnes også i den.
 
-Agentens utdata er strukturerte funn – **gjennomgangsnoder** – og, når en gjennomgang fullføres, en **dom**. En node bærer en type (`bug`, `suggestion`, `recommendation`, `question` eller `ticket`), en prioritet fra P0 (blokkerer utgivelse) til P3 (kjekt å ha), en selvvurdert konfidens, et valgfritt anker (fil pluss et linjeintervall; notater som gjelder hele repoet, har ingen) og en livssyklusstatus som går fra `open` til `consensusReady` når en kollega – aldri forfatteren – bekrefter den. Et funn der prioriteten eller konfidensen mangler eller er utenfor gyldig område, forkastes ved lesegrensen i stedet for å forurense dommen.
-
-Dommen er ship, hold eller block, og den gjøres aldri annet enn _strengere_ av resultatene per akse som flettes inn i den: en akse bak en port som mislyktes, tvinger frem `block`, og en akse bak en port som ikke kunne kjøres, tvinger frem minst `hold`. Fravær av bevis gjør aldri en port grønn.
-
-I motsetning til plan og orkestrering har gjennomgang **ingen fullføringskontrakt**. Funn samles opp gjennom `add_review_node` og publiseres av `finalize_review`, og begge kan med rette kalles null ganger – en pipeline-agent som kjører i gjennomgangsmodus, kan være der for å fullføre en sak i stedet.
+Agentens utdata er strukturerte funn og, når en gjennomgang er avsluttet, en vurdering; se [AI-gjennomgang](/nb-NO/handbok/konsepter/ai-gjennomgang/).
 
 ### Orkestrering – skrivebeskyttet, foreslår et team
 
-Orkestreringsmodus gjør ett mål om til en plan for et helt team. Som planmodus er den skrivebeskyttet og kan ikke skrive filer; oppå undersøkelsesflaten har den ett enkelt privilegert verb, `propose_orchestration`, som avgir et strukturert forslag: roller, et tre av undersaker, et syntesesteg og et budsjett. Prompten navngir bare verktøyene som finnes på flaten, så modellen bruker ikke turer på å fortelle om ansettelser eller sakearbeid den ikke kan kalle.
+Orkestreringsmodus gjør ett mål om til en plan for et helt team. Som planmodus er den skrivebeskyttet og kan ikke skrive filer; oppå undersøkelsesflaten har den ett enkelt privilegert verb, `propose_orchestration`, som avgir et strukturert forslag: roller, et tre av undersaker, et syntesesteg og et budsjett.
 
-Ingenting i forslaget utføres før du godkjenner det. Ved godkjenning ansetter en deterministisk materialisator agentene, oppretter sakene og et prosjekt og kjører en generert pipeline. Godkjenning er kun for operatøren: det finnes ikke noe MCP-verktøy for det, så en agent kan foreslå, men aldri godkjenne sin egen plan. Nye forslag som settes i gang av en agent, begrenses av en nedkjølingstid på to minutter, så påfølgende omplanlegginger avvises og bes om å slås sammen. Se [Orkestrering](/nb-NO/handbok/konsepter/orkestrering/).
+Ingenting i forslaget kjøres før du godkjenner det. Godkjenning er forbeholdt operatører: en agent kan foreslå, men kan aldri godkjenne sin egen plan. Se [Orkestrering](/nb-NO/handbok/konsepter/orkestrering/).
 
-## To regler det er verdt å kjenne
+## Regler verdt å kjenne til
 
-**Resultatverbet til en modus kan aldri nektes.** `submit_plan` og `propose_orchestration` er festet i verktøyflaten og forhåndsgodkjent forbi både verktøyfilteret, godkjenningsporten og handlingsvakten, så autonomiknotten per område ikke kan stilne leveransen til en modus. Harnessets `ask_user` er festet av samme grunn: det _er_ måten en kjøring når operatøren på, så å portvokte det ville låse fast en kjøring som trenger å spørre om noe. Det ligger på lesenivå, så alle skrivebeskyttede moduser beholder det, og det er unntatt fra godkjenningsinnpakningen – en prompt foran en prompt feiler lukket når ingen godkjenner er tilkoblet, noe som ville nekte en agent selve handlingen å spørre.
+**Resultatverbet til en modus kan aldri nektes.**
 
-**Skrivebeskyttede moduser nekter ikke nettverkstilgang eller hemmeligheter.** Effektklassene som gjennomgang, plan og orkestrering nekter, er de som endrer verden: sletting av filer, skriving utenfor worktreet, commits, pushes, oppretting og publisering av PR-er, synkroniseringsskrivinger mot leverandører, pakkeinstallasjoner, oppstart av prosesser, mutasjon av arbeidsområdet og kontroll av isolerte miljøer (stasjoner). Utgående nettverkstrafikk og tilgang til hemmeligheter forblir bevisst på standardverdiene sine – undersøkelse er hele poenget med en skrivebeskyttet modus.
+**Skrivebeskyttede moduser nekter ikke nettverkstilgang eller hemmeligheter.** Nettverksutgående trafikk og tilgang til hemmeligheter står på standardverdiene med vilje — undersøkelse er hele poenget med en skrivebeskyttet modus.
 
-**Kodemodus utvider aldri en modus.** Modusens verktøyfilter brukes først, og et `repl`-skript i [kodemodus](/nb-NO/handbok/konsepter/kodemodus/) kan bare kalle verktøyene som er igjen etter det, gjennom samme gate som et direkte kall. Modusens fastsatte verb (utdataverbet, `exit_plan_mode`, `ask_user`) og dens egen løkke (verbene for gjennomgangsnoden i gjennomgangsmodus) kalles alltid direkte, så en kjøring aldri må skrive et skript for å levere resultatet sitt eller stille et spørsmål. I [vibe-modus](/nb-NO/handbok/slik-gjor-du/styr-bakgrunnsworkere/) beholder den styrende kjøringen bare leseverktøy og ingen verktøy bare for skript, så skriptene dens når bare dem.
+**Kodemodus utvider aldri en modus.** Modusens verktøyfilter brukes først, og et [kodemodus](/nb-NO/handbok/konsepter/kodemodus/)-skript i `repl` kan bare kalle de verktøyene som er igjen etter det, gjennom den samme porten som et direkte kall.
 
 ## Å velge og bytte modus
 
-Modusnedtrekksmenyen i skrivefeltet tilbyr **tre** alternativer: Agent (chat), Plan og Orkestrer. `review` kan **ikke velges av brukeren** – den settes av systemet på en pull requests gjennomgangssamtaler, og av pipeline-steg. En samtale du åpner selv, starter i Agent.
+Modusnedtrekksmenyen i skrivefeltet tilbyr **tre** alternativer: Agent (chat), Plan og Orkestrer. `review` kan **ikke velges av brukeren** – den settes av systemet på en pull requests gjennomgangssamtaler, og av pipeline-steg. Shift+Tab bytter mellom Agent og Plan, og `/plan` bytter til Plan. Endring av modus gjelder fra neste tur.
 
-En pipeline-node setter en modus med nøkkelen `extras['mode']` (`chat`, `review` eller `plan`). Nøkkelen krever eksakt samsvar: enhver annen stavemåte – inkludert `orchestrate` – ignoreres i stillhet. På noden som **åpner et område** er det modusen til rommets varige samtale, og også modusen til hver samtale som et steg i kjøringen åpner i rommet uten egen modus (`review` når noden ikke oppgir noen). På et agentsteg er det modusen til samtalen steget åpner, slik at ett rom kan inneholde en skrivebeskyttet forskningssamtale ved siden av en som kan skrive. Et steg som åpner en samtale i et rom kjøringen ikke åpnet, for eksempel et pull requests område, får `review` med mindre det oppgir en modus. Et steg som skriver inn i en samtale det ikke åpnet, endrer ikke den samtalens modus, og en kjøring på nytt som gjenbruker en steg-samtale setter den tilbake til stegets modus.
-
-Oppslaget i seg selv er enkelt. Utsenderen leser `mode`-kolonnen til kjøringens samtale; en utsending uten samtale – en enkeltkjøring, et CLI-kall eller en samtale-id fra et annet arbeidsområde, som rett og slett ikke finnes i dette arbeidsområdets databasefil – løses opp til `chat`. Å bytte modus trer i kraft fra neste tur.
+En pipeline setter en modus med nøkkelen `extras['mode']` på noden (`chat`, `review` eller `plan`; alle andre verdier, `orchestrate` inkludert, ignoreres). Se [Pipeline-steg](/nb-NO/handbok/referanse/pipeline-steg/).
 
 ## Hvor garantien faktisk holder
 
-Verktøyflaten til en modus bygges og håndheves av det **innebygde harnesset**. Det er den eneste transporten som kan gjøre et verktøy usynlig i stedet for bare nektet, portvokte hvert kall før det kjøres og observere en fullføringskontrakt.
+En moduss verktøyflate bygges og håndheves av det **innebygde harnesset**.
 
-På Claude Code-transporten sendes en modus som ikke er chat, som `--permission-mode plan`. Claude respekterer det av konvensjon; dets egne verktøy for lesing, skriving og redigering kjører usett, og shell-kommandoene dets kontrolleres bare av en hook som leser kommandolinjen. For den transporten er modusen en veiledning, ikke en grense i Control Center – se [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/).
-
-Tillatelseslistene begrenser verktøy på skrivenivå og høyere. Lesenivået i det innebygde harnesset når fortsatt verktøy som ingen liste navngir; på Claude Code nektes et verktøy som tillatelseslisten utelater, uansett om serveren har det.
+På Claude Code-transporten sendes en modus som ikke er chat, som `--permission-mode plan`, som Claude respekterer av konvensjon. Shell-, filskrivings- og webverktøyene går fortsatt gjennom handlingsreglene via en hook, og lesingene begrenses bare av sandkassen i operativsystemet, men Control Center kan ikke skjule et verktøy for den eller holde den til en leveranse. Når det er tilfellet, viser et merke ved siden av modusmenyen det. Se [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/).
 
 ## Beslektede konsepter
 

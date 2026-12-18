@@ -2,132 +2,47 @@
 title: Kết nối nhà cung cấp OpenID Connect
 description: Kết nối bất kỳ issuer OIDC nào — Pocket ID, Keycloak, Auth0, Zitadel — với đăng nhập của Control Center.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/sso-oidc
-sourceHash: 7136bc6a64e5a53d8e542a25bdef7e90ec0ced00
+sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Hãy dùng hướng dẫn này khi nhà cung cấp danh tính của bạn nói **OpenID
-Connect** thay vì SAML. Bất kỳ issuer đạt chứng nhận OIDC nào đều dùng được —
-Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace và nhiều nhà cung cấp
-tương tự khác đều theo cùng các bước; chỉ khác ở nơi nhà cung cấp của bạn hiển
-thị các giá trị đó.
+Mọi nhà phát hành OIDC được chứng nhận đều hoạt động: Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace và các nhà phát hành khác đều theo cùng các bước.
 
 ## Điều kiện tiên quyết
 
-- một nhà cung cấp OIDC nơi bạn có thể tạo client — hãy ghi lại **client ID**
-  và **URL issuer** của nó (địa chỉ gốc mà tài liệu
-  `.well-known/openid-configuration` nằm bên dưới), cùng **client secret** khi
-  client thuộc loại confidential (client PKCE công khai thì không có),
-- một máy chủ Control Center mà bạn quản trị (**chủ sở hữu máy chủ**).
+- Một nhà cung cấp OIDC nơi bạn có thể tạo client. Hãy ghi lại **client ID** và **URL issuer** của nó (địa chỉ gốc mà tài liệu
+  `.well-known/openid-configuration` nằm bên dưới), cùng **client secret** nếu đó là client loại confidential. Client
+  công khai dùng PKCE không cần secret; một số nhà cung cấp gọi nó là "SPA" hoặc "native"
+- URL issuer phải là **https** (`http` chỉ dành cho `localhost`, `127.0.0.1` hoặc `::1`)
+- Bạn là **chủ sở hữu máy chủ**
 
 ## Các bước
 
 1. Mở **Cài đặt → Máy chủ → Đăng nhập một lần** và chuyển sang
    **OpenID Connect**.
-2. Điền **URL issuer**, **Client ID** và **Client secret (tùy chọn)** khi nhà
-   cung cấp có cấp một secret. Control Center tự khám phá các endpoint từ tài
-   liệu discovery chuẩn của issuer — không cần cấu hình riêng cho từng nhà
-   cung cấp.
+2. Điền **URL issuer** và **Client ID**, và **Client secret (tùy chọn)** khi nhà
+   cung cấp đã cấp một secret.
 3. Tại nhà cung cấp, đăng ký redirect
-   `https://<your-server>/oidc/callback` cho client đó.
+   `https://<your-server>/oidc/callback` trên client đó, và cho phép các scope
+   `openid profile email`.
 4. Nếu nhóm của bạn nằm dưới một claim khác `groups`, hãy đặt tên
    **Claim nhóm**; ánh xạ nhóm sang vai trò nếu bạn muốn (SSO không bao giờ có
    thể cấp vai trò chủ sở hữu).
-5. Chọn chính sách thành viên (tự động thêm vào mọi không gian làm việc, hoặc
-   yêu cầu lời mời cho từng không gian làm việc), bật **Dùng OpenID Connect để
-   đăng nhập** và nhấn **Lưu kết nối**.
-6. Nhấn **Kiểm tra kết nối** — máy chủ tải tài liệu discovery của issuer và xác
-   nhận các endpoint của nó, nên một thông báo nổi màu xanh nghĩa là mọi thứ,
-   trừ vòng khứ hồi qua trình duyệt, đều hoạt động. Để kiểm tra cả đăng ký
-   client, hãy dùng [công cụ kiểm tra bên dưới](#kiểm-tra-cấu-hình-của-bạn-ngay-trên-trang-này).
-7. Hãy đăng nhập thử: màn hình kết nối trên web hiển thị **Đăng nhập bằng
-   OpenID Connect**, hoặc mở trực tiếp `https://<your-server>/oidc/login`.
+5. Nếu mọi người đã có tài khoản trên máy chủ này, hãy xác nhận địa chỉ của họ trước: xem [Cách đăng nhập khớp với tài khoản hiện có](#cách-các-lần-đăng-nhập-khớp-với-tài-khoản-đã-có).
+6. Chọn chính sách thành viên (**Thêm người dùng vào mọi không gian làm việc khi đăng nhập lần đầu**, hoặc yêu cầu lời mời cho từng không gian làm việc), bật **Dùng OpenID Connect để đăng nhập** và nhấn **Lưu kết nối**.
+7. Nhấn **Kiểm tra kết nối**. Bước này kiểm tra tài liệu discovery của issuer, mọi thứ trừ vòng khứ hồi qua trình duyệt. Để kiểm tra cả đăng ký client, hãy dùng [công cụ kiểm tra bên dưới](#kiểm-tra-cấu-hình-của-bạn-ngay-trên-trang-này).
+8. Thử đăng nhập: màn hình kết nối trên web hiển thị **Đăng nhập bằng OpenID Connect**, hoặc mở trực tiếp `https://<your-server>/oidc/login`.
+9. Tùy chọn: để SSO là cách đăng nhập duy nhất, hãy tắt **Cho phép ghép nối thủ công (mã mời và khóa ghép nối)** trên thẻ **Ghép thủ công**. Máy chủ sẽ từ chối khi chưa có kết nối SSO nào đang hoạt động.
 
-Các claim (email, tên, nhóm) được máy chủ của bạn đọc từ token endpoint của
-issuer qua TLS — trình duyệt không bao giờ cung cấp chúng, nên không có việc xác
-minh chữ ký JWT cục bộ nào. Client phải được phép yêu cầu scope
-`openid profile email`, đúng những gì Control Center yêu cầu.
-
-Vì kênh TLS đó là thứ duy nhất xác thực các claim, URL issuer phải là **https** —
-một issuer dùng văn bản thuần sẽ cho phép bất kỳ kẻ tấn công trên đường truyền
-nào giả mạo danh tính hàng loạt. `http` chỉ được chấp nhận cho issuer loopback
-(`localhost`, `127.0.0.1`, `::1`) và chỉ dành cho phát triển cục bộ.
-
-:::note[Client công khai hay client confidential?]
-Dạng mặc định — và được khuyến nghị — là **client công khai** dùng luồng
-authorization code với **PKCE** (RFC 7636): code verifier dùng một lần mà máy
-chủ giữ sẽ thay thế secret và việc trao đổi token được gắn với yêu cầu ủy quyền
-đã khởi tạo nó. Không có secret nào để rò rỉ và một authorization code bị đánh
-cắp là vô dụng nếu thiếu verifier. Một số nhà cung cấp gọi loại client này là
-"SPA" hoặc "native" khi bạn tạo nó.
-
-Nếu nhà cung cấp của bạn cấp một client **confidential** thay vào đó, hãy hoặc
-đánh dấu client là công khai tại nhà cung cấp (kiểu nào cũng vẫn bật PKCE), hoặc
-dán client secret vào trường **Client secret (tùy chọn)** của kết nối. Secret
-được lưu trong tệp secrets 0600 của máy chủ (không bao giờ trong cơ sở dữ liệu),
-được gửi tới token endpoint dưới dạng `client_secret_post` và không bao giờ được
-trả về qua RPC; để trống trường này khi lưu sẽ giữ nguyên secret đã lưu. Khi một
-lần đăng nhập thất bại ở bước trao đổi token, log máy chủ ghi rõ lỗi của chính
-nhà cung cấp (`invalid_client` gần như luôn nghĩa là secret bị thiếu hoặc sai).
-:::
-
-:::note[Khả năng truy cập]
-Bản thân việc đăng nhập diễn ra qua trình duyệt: issuer chỉ chuyển hướng trình
-duyệt của người dùng trở lại `/oidc/callback` và máy chủ của bạn thực hiện một
-lệnh gọi HTTPS ra ngoài tới token endpoint — không cần kết nối vào từ phía
-issuer, nên một máy chủ sau NAT vẫn hoạt động miễn là trình duyệt của người dùng
-truy cập được nó (LAN, VPN, Tailscale hoặc một tunnel). **Cấp phát SCIM là ngoại
-lệ**: IdP gọi trực tiếp máy chủ của bạn, việc này cần một tunnel hoặc một URL
-công khai — xem [cấp phát người dùng bằng SCIM](/vi-VN/so-tay/huong-dan-thuc-hanh/sso-scim).
-:::
+Trình duyệt của người dùng phải truy cập được máy chủ; nhà phát hành không bao giờ gọi tới nó.
+[Cung cấp người dùng SCIM](/vi-VN/so-tay/huong-dan-thuc-hanh/sso-scim/) là ngoại lệ.
 
 ## Cách các lần đăng nhập khớp với tài khoản đã có
 
-Một lần đăng nhập qua nhà cung cấp danh tính sẽ tìm tài khoản của nó theo thứ tự sau:
+Một lần đăng nhập SSO sẽ tìm tài khoản hiện có theo danh tính SSO đã được ghim, hoặc theo một địa chỉ email mà cả nhà cung cấp (`email_verified: true`) lẫn tài khoản đều xác nhận. Một địa chỉ mà ai đó đã nhập trong hồ sơ riêng hoặc trong lời mời sẽ không khớp với gì, nên hãy xác nhận chúng trước: mở **Cài đặt → Máy chủ → Mọi người** và dùng **Xác nhận email** trên từng dòng được đánh dấu **Email chưa được xác nhận**. Nếu không, mỗi người trong số đó sẽ có thêm một tài khoản thứ hai ở lần đăng nhập SSO đầu tiên, hoặc sẽ bị từ chối khi **Cấp phát người dùng chưa có khi đăng nhập lần đầu** đang tắt. Các quy tắc đầy đủ nằm trong [tham chiếu SSO](/vi-VN/so-tay/tham-chieu/sso/#khớp-tài-khoản).
 
-1. **Danh tính được ghim.** Lần đăng nhập SSO đầu tiên ghim subject của nhà cung cấp
-   (issuer cộng `sub`) vào tài khoản. Mọi lần đăng nhập sau đó với subject ấy đều là
-   tài khoản đó.
-2. **Email đã xác minh ở cả hai phía.** Nếu không, lần đăng nhập chỉ khớp với một tài
-   khoản theo email khi nhà cung cấp gửi `email_verified: true` và địa chỉ của tài khoản
-   cũng đã được xác minh. Một địa chỉ được xem là đã xác minh khi SSO hoặc SCIM đặt nó,
-   hoặc khi chủ sở hữu máy chủ đã xác nhận nó. Địa chỉ của chính chủ sở hữu cũng được tính.
-
-Email được lưu và hiển thị bằng chữ thường, và việc khớp không phân biệt chữ hoa chữ
-thường. Một địa chỉ đã xác minh chỉ định danh một tài khoản khi đúng một tài khoản giữ
-nó; nếu hai tài khoản cùng giữ một địa chỉ đã xác minh, nó không khớp với tài khoản nào.
-
-Một địa chỉ mà ai đó tự nhập trong hồ sơ của họ, hoặc nhập trên một lời mời, là chưa
-xác minh và không khớp với gì. Việc sửa một địa chỉ sẽ xóa trạng thái đã xác minh của
-nó cho đến khi ai đó xác nhận lại. Đăng nhập không bao giờ khớp theo tên người dùng.
-
-Khi không có gì khớp, lần đăng nhập sẽ tạo một tài khoản mới nếu **Cấp phát người dùng
-chưa có khi đăng nhập lần đầu** được bật, và bị từ chối nếu tắt.
-
-### Trước khi bật SSO cho những người đã có tài khoản
-
-Hãy xác nhận địa chỉ của họ trước. Mở **Cài đặt → Máy chủ → Mọi người**, nơi mỗi tài
-khoản hiển thị **Email chưa được xác nhận** cho đến khi ai đó xác nhận nó, rồi dùng
-**Xác nhận email** trên hàng của từng người. Chỉ chủ sở hữu máy chủ mới thấy danh sách
-này. Nếu bỏ qua bước này, mỗi người trong số đó sẽ hoặc có thêm một tài khoản thứ hai
-ở lần đăng nhập SSO đầu tiên, hoặc bị từ chối khi tắt cấp phát người dùng chưa có.
-
-Khi địa chỉ của họ còn chưa được xác nhận, người dùng sẽ thấy "Chỉ có bạn nhập địa chỉ
-này. Đăng nhập một lần (SSO) sẽ không khớp với nó cho đến khi chủ sở hữu máy chủ xác nhận."
-dưới ô email trong hồ sơ của chính họ.
-
-### Nhà cung cấp không gửi `email_verified`
-
-Một số nhà cung cấp bỏ sót claim này. Microsoft Entra ID làm vậy theo mặc định. Một
-claim bị thiếu không phải là "có", nên với nhà cung cấp như vậy, một lần đăng nhập chỉ
-khớp theo danh tính được ghim, và lần đăng nhập đầu tiên của một người không bao giờ
-tìm được tài khoản đã có của họ theo email. Cấp phát tài khoản bằng SCIM cũng không
-giúp được lần đăng nhập OIDC đầu tiên đó. Các cách thực tế là:
-
-- để **Cấp phát người dùng chưa có khi đăng nhập lần đầu** bật và cho lần đăng nhập đầu
-  tiên tạo tài khoản, hoặc
-- cấu hình nhà cung cấp để phát `email_verified`, rồi xác nhận các địa chỉ khớp như trên.
+Một số nhà cung cấp không gửi `email_verified`; Microsoft Entra ID thì mặc định không gửi. Với nhà cung cấp như vậy, lần đăng nhập đầu tiên không bao giờ tìm được tài khoản hiện có theo email. Hãy để lần đăng nhập đầu tiên tạo tài khoản, hoặc cấu hình nhà cung cấp gửi `email_verified` và xác nhận các địa chỉ.
 
 ## Kiểm tra cấu hình của bạn ngay trên trang này
 
@@ -143,23 +58,24 @@ chưa. Nó không bao giờ hỏi client secret.
 
 ## Xử lý sự cố
 
+### Đăng nhập thất bại ở bước đổi token
+
+Nhật ký máy chủ ghi tên lỗi của nhà cung cấp. `invalid_client` hầu như luôn có nghĩa là client thuộc loại confidential và secret bị thiếu hoặc sai: hãy dán nó vào **Client secret (tùy chọn)**, hoặc đặt client thành công khai tại nhà cung cấp. Để trống ô khi lưu sẽ giữ nguyên secret đã lưu.
+
 ### Ai đó có tài khoản thứ hai sau khi bật SSO
 
-Tài khoản hiện có của họ không có địa chỉ đã xác minh vào lần đầu họ đăng nhập bằng SSO,
-nên lần đăng nhập không khớp với nó và tạo một tài khoản mới. Điều đó xảy ra khi địa chỉ
-được nhập trong hồ sơ hoặc trên một lời mời và chủ sở hữu máy chủ chưa xác nhận, hoặc khi
-nhà cung cấp không gửi `email_verified: true`. Một tài khoản mới mà nhà cung cấp đã bảo
-đảm cho địa chỉ đó sẽ nhận địa chỉ ấy, còn tài khoản cũ chỉ có địa chỉ được nhập thì mất nó.
-
-Để tránh điều này với người tiếp theo, hãy xác nhận địa chỉ trong **Cài đặt → Máy chủ →
-Mọi người** trước khi họ đăng nhập. Với người đã có hai tài khoản, tài khoản mới được ghim
-vào danh tính SSO của họ, nên đó là tài khoản mà các lần đăng nhập của họ sẽ dùng từ nay trở đi.
+Địa chỉ email của tài khoản hiện có của họ chưa được xác nhận, hoặc nhà cung cấp không gửi `email_verified: true`. Tài khoản mới được ghim vào danh tính SSO của họ, nên từ đó trở đi đó là tài khoản mà các lần đăng nhập của họ dùng. Hãy xác nhận địa chỉ trước khi người tiếp theo đăng nhập.
 
 ### "Tài khoản này đã được liên kết với một danh tính SSO khác"
 
-Lần đăng nhập đã khớp một tài khoản theo email đã xác minh của nó, nhưng tài khoản đó đã
-được ghim vào một subject hoặc issuer khác: một người dùng khác tại nhà cung cấp, cùng một
-người dưới một nhà cung cấp mới, hoặc một tài khoản do SCIM tạo dưới mã định danh riêng
-của nó. Tài khoản đã ghim từ chối mọi danh tính khác, nên một địa chỉ được tái sử dụng tại
-nhà cung cấp không thể chiếm lấy nó. Hãy đăng nhập bằng danh tính mà tài khoản được liên
-kết lúc đầu.
+Lần đăng nhập đã khớp một tài khoản theo email đã xác minh của nó, nhưng tài khoản đó đã được ghim vào một subject hoặc issuer khác: một người dùng khác tại nhà cung cấp, cùng một người dưới một nhà cung cấp mới, hoặc một tài khoản do SCIM tạo dưới mã định danh riêng của nó. Hãy đăng nhập bằng danh tính mà tài khoản được liên kết lúc đầu.
+
+## Hướng dẫn liên quan
+
+- [Đăng nhập nhóm của bạn bằng SSO](/vi-VN/so-tay/huong-dan/sso/)
+- [Cấp phát người dùng bằng SCIM](/vi-VN/so-tay/huong-dan-thuc-hanh/sso-scim/)
+
+## Khái niệm liên quan
+
+- [Đăng nhập một lần](/vi-VN/so-tay/khai-niem/dang-nhap-mot-lan/)
+- [Tham chiếu cấu hình SSO](/vi-VN/so-tay/tham-chieu/sso/)

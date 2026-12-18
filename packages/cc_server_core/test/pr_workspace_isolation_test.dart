@@ -41,9 +41,9 @@ import 'package:cc_domain/features/notifications/domain/repositories/notificatio
 import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_history.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigger_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_user.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
@@ -71,7 +71,6 @@ import 'package:cc_server_core/src/rpc_exception_mapper.dart';
 import 'package:test/test.dart';
 
 import 'helpers/rebac_fixture.dart';
-
 import 'helpers/test_database.dart';
 
 Repo _repo(
@@ -240,7 +239,7 @@ void main() {
       ticketLinkRepository: _TicketLinks(),
       pipelineRunRepository: _PipelineRuns(),
       pipelineRunHistory: _PipelineRunHistory(),
-      pipelineTemplateRepository: _PipelineTemplates(),
+      pipelineRepository: _Pipelines(),
       pipelineTriggerRepository: _PipelineTriggers(),
       teamRepository: _Teams(),
       orchestrationRepository: _Orchestrations(),
@@ -1578,7 +1577,7 @@ class _PipelineRuns implements PipelineRunRepository {
   static PipelineRun _run(String id, Map<String, dynamic> payload) =>
       PipelineRun(
         id: id,
-        templateId: 'pr_review',
+        pipelineId: 'pr_review',
         workspaceId: 'ws1',
         status: PipelineRunStatus.completed,
         triggerPayload: payload,
@@ -1649,7 +1648,7 @@ class _PipelineRunHistory implements PipelineRunHistoryStore {
       : PipelineRunPage.empty;
 }
 
-class _PipelineTemplates implements PipelineTemplateRepository {
+class _Pipelines implements PipelineRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

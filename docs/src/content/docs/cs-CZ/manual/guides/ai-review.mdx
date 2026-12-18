@@ -2,160 +2,49 @@
 title: Používejte AI kontrolu
 description: Spusť na PR pipeline pr_review, přečti zjištění a verdikt a kontrolu zveřejni na GitHub.
 slug: cs-CZ/prirucka/navody/ai-kontrola
-sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
+sourceHash: ad7d5682a1d9750660e9645961935541a0ece487
 ---
-
-Tenhle návod ukazuje, jak nechat recenzenty zkontrolovat pull request a jak
-výsledek zveřejnit na GitHub.
 
 ## Spusť AI kontrolu
 
-1. Otevři PR a přejdi na záložku **Přehled**
-2. V řádku akcí otevři nabídku ⋯ a zvol **Zeptat se AI**
+1. Otevřete PR
+2. V nabídce PR v liště titulku, za breadcrumbem, zvolte **Zeptat se AI** a vyberte úroveň: **Světlý**, **Vyvážená** nebo **Důkladná**
 
-Položka se ukáže jen u otevřeného PR. Je to akce před sloučením. Stejné
-tlačítko **Zeptat se AI** je i na prázdném stavu záložky **Kontrola**, dokud
-žádná kontrola není.
+Zkontrolovat lze jen otevřený PR.
 
-Control Center spustí předpřipravenou pipeline `pr_review` a otevře záložku
-**Kontrola** daného PR, takže průběh jde sledovat. Pipeline:
+Control Center spustí předpřipravenou pipeline `pr_review` a otevře záložku **Kontrola** daného PR, takže průběh jde sledovat.
 
-1. Otevře vlastní prostor kontroly daného PR. Jeho izolovaný worktree má PR
-   checkoutnutý na head
-2. Rozešle recenzenty podle úrovně kontroly pracovního prostoru. Ve výchozím
-   stavu tři, předpřipravené agenty **qa**, **architect** a **engineer**,
-   paralelně. Jazyk ani doména se nedetekují
-3. V konverzačním vlákně pojmenovaném **Gap review** se ještě jednou podívá na změněné soubory, které první recenzenti neotevřeli. Běží to, když nic nezapsali, u kontroly `thorough` a u kontroly `balanced`, která nechala soubory nepřečtené
-4. Nechá vedoucího agenta (CEO), aby každé zjištění zkontroloval proti kódu (potvrdil ho, zamítl nebo označil jako opravené)
-5. Nechá jiného agenta ve vlákně pojmenovaném **Second check** zkontrolovat kritická a závažná zjištění, která vedoucí agent zamítl. Zjištění, které obstojí, je znovu otevřeno
-6. Nechá vedoucího agenta složit zbylá zjištění do souvislého průvodce
-7. Finalizuje: roztřídí zjištění podle shody a spočítá verdikt. Když asociace
-   dospěje do `awaiting approval`, na záložce Kontrola se objeví **Zveřejnit na
-   GitHub**
+Výchozí úroveň pracovního prostoru se nastavuje v **Nastavení → Pracovní prostor → Obecné** na kartě **Politika pracovního prostoru**. Co každá úroveň hlásí a jak se počítá verdikt, viz [Revize AI](/cs-CZ/prirucka/koncepty/ai-kontrola/).
 
-Kontrola, která nic nenajde, trvá o něco déle než dřív: označí se jako čistá, až když ani druhý pohled nic nenajde.
-
-Jak hluboko kontrola jde, určuje **úroveň kontroly** pracovního prostoru:
-`light` (jeden recenzent), `balanced` (tři, výchozí) nebo `thorough` (všech
-pět, navíc specialisté na zabezpečení a výkon). Nastavuje se v **Nastavení →
-Pracovní prostor → Obecné**, na kartě **Politika pracovního prostoru**. Lehčí
-úroveň zapíše stejně zjištění a hned na začátku jich nahlásí méně.
-
-Všichni recenzenti píší do jediného prostoru kontroly daného PR, a proto jdou
-jejich zjištění porovnat. Jak do sebe díly zapadají, je v
-[AI kontrola](/cs-CZ/prirucka/koncepty/ai-kontrola/).
-
-`pr_review` má jen ruční spouštěč. Aby se spouštěla na každý zveřejněný PR,
-přidej si spouštěč. Viz
-[Odešlete review agenty](/cs-CZ/prirucka/navody/odeslani-review-agentu/). Spustit
-ji jde i přímo z GitHubu, bez spouštěče pipeline: zmiň na PR bota serveru, nebo
-přidej štítek `ai-review`. Viz
-[Mluvte s Control Center z GitHub PR](/cs-CZ/prirucka/navody/konverzace-v-github-pr/).
+`pr_review` má jen ruční spouštěč. Aby se spouštěl na každý zveřejněný PR, přidejte spouštěč sami. Viz [Odešlete review agenty](/cs-CZ/prirucka/navody/odeslani-review-agentu/). Spustit ho jde i přímo z GitHubu, bez spouštěče pipeline: zmiňte bota serveru na PR nebo přidejte štítek `ai-review`. Viz [Mluvte s Control Center z GitHub PR](/cs-CZ/prirucka/navody/konverzace-v-github-pr/).
 
 Když toast hlásí „Pro tento pull request už běží kontrola“, jedna už běží.
 Zůstaň na záložce **Kontrola**, nebo otevři **Pipelines** a najdi ji.
 
 ## Přečti zjištění
 
-Recenzenti zapisují zjištění jako **uzly kontroly** v prostoru kontroly. Každý
-nese:
+Záložka **Kontrola** ukazuje hlášení vedoucího vedle seznamu nálezů, který můžete filtrovat podle druhu a stavu. Hlášení začíná verdiktem, **Ship**, **Hold** nebo **Block**; jak se počítá, viz [Verdikt](/cs-CZ/prirucka/koncepty/ai-kontrola/#verdikt).
 
-| Pole           | Popis                                                                                      |
-| -------------- | ------------------------------------------------------------------------------------------ |
-| Druh           | `bug`, `suggestion`, `recommendation`, `question` nebo `ticket`                            |
-| Priorita       | P0 (kritická) → P3 (drobnost)                                                              |
-| Kategorie      | `security`, `stability`, `data_integrity`, `correctness`, `performance` nebo `maintainability` |
-| Soubor a řádek | Kam je zjištění ukotvené                                                                   |
-| Původní kód    | Kód, kterého se zjištění týká                                                              |
-| Navržený kód   | Navrhovaná oprava                                                                          |
-| Jistota        | Jak jistý si je recenzent                                                                  |
-| Stav           | `open` → `consensus-ready` → `resolved` nebo `dismissed`                                   |
+Když dva recenzenti ohodnotí stejný řádek velmi odlišně, nad seznamem zjištění se objeví upozornění na neshodu recenzentů. Nejdřív si je přečtěte: právě tam má váš úsudek největší cenu.
 
-Do **consensus-ready** se zjištění dostane až tehdy, když ho potvrdí _jiný_
-recenzent. Agent vlastní zjištění potvrdit nemůže, takže názor jednoho
-recenzenta sám od sebe nepostoupí.
+Když se pull request po revizi posune dál, banner hlásí **Tato kontrola je zastaralá**. **Znovu zkontrolovat** spustí nový průchod, který do nálezů zapíše jen to, co přinesou nové commity, a hlášení uvede, co se od poslední revize vyřešilo, přidalo a zůstalo otevřené.
 
-Záložka **Kontrola** ukazuje seznam zjištění. Jde filtrovat podle druhu a
-stavu a má přepínač zamítnutých zjištění, vedle artefaktu, který zveřejnil
-agent skládající průvodce. Deterministický pohled — kohorty, víceosý přehled,
-smluvní a vizuální diffy — se počítá na serveru, ale v aplikaci nemá plochu.
-Co průchod vyrobí, popisuje
-[Výpočet kontroly](/cs-CZ/prirucka/navody/vypocet-kontroly/).
+## Jednejte podle nálezů
 
-## Podívej se na panel neshod
-
-Když dva recenzenti ukotví zjištění na stejný soubor a řádek, ale ohodnotí je
-hodně jinak — priority vzdálené o dvě a víc úrovní, nebo jeden to nazve `bug`
-a druhý `suggestion` — nad seznamem zjištění se objeví panel neshod. Čti je
-jako první. Tam se názory recenzentů rozcházejí a tvůj úsudek má největší cenu.
-
-## Přečti verdikt
-
-Když vedoucí agent finalizuje, spočítá **verdikt**:
-
-| Verdikt   | Význam                                           |
-| --------- | ------------------------------------------------ |
-| **Ship**  | Nic, co by blokovalo                             |
-| **Hold**  | Problémy, které se mají vyřešit před sloučením  |
-| **Block** | Kritické problémy, které se musí opravit         |
-
-Verdikt nese souhrnné skóre jistoty a počty zjištění podle priority.
-
-Oddíly **Before merging** a **Fit** v průvodci jsou radou vedoucího agenta: co by vyřešil jako první a zda změna dělá to, co říká její popis. Verdikt nemění.
-
-Osy kontroly se do něj pak složí a umějí ho jen **zpřísnit**. Osa s bránou,
-která selže, vynutí **Block**. Osa s bránou, která nedoběhla (`partial`) nebo
-se vůbec nespustila (`unavailable`), vynutí aspoň **Hold**. Chybějící důkaz
-bránu nikdy neotevře.
+- **Odeslat _n_ nálezů agentovi** zapíše žádost o opravu otevřených kritických, závažných a drobných nálezů, nebo těch, které jste označili, do konverzace s agentem v prostoru PR. Přečtěte ji nebo upravte, pak ji odešlete: agent opraví nálezy ve větvi PR a pushne je.
+- **Okomentovat _n_ vybraných** zveřejní označené nálezy jako řádkové komentáře, bez verdiktu.
 
 ## Zveřejni kontrolu na GitHub
-
-Zveřejnění je samostatný krok a schválně ho pouští uživatel. Pipeline
-`pr_review` nechá kontrolu v Control Center a na GitHub nic neposílá.
 
 1. Na záložce **Kontrola** počkej, až se objeví **Zveřejnit na GitHub**
 2. Stiskni **Zveřejnit na GitHub**
 
-Control Center odešle **jednu** revizi na GitHub. Zjištění už vyřešená
-nebo zamítnutá se přeskočí. Tlačítko zahrne každé zbývající otevřené zjištění.
-(Nástroj MCP `publish_review_to_github` má ve výchozím stavu jen zjištění
-potvrzená kolegou.) Zjištění s kotvou na soubor a řádek se stanou vloženými
-komentáři. Všechno ostatní splyne do těla shrnutí. Na GitHubu nese verdikt revize: **Ship** schválí pull request, **Block** u
-kritického zjištění požádá o změny a vše mezi tím je komentář. Toast pak
-hlásí **Zveřejněno**.
-
-Revize je dílem AI, proto ji zveřejňuje bot Control Center, ne ty. Bot jedná jen v tom, co smíš na repozitáři dělat ty; zmínky @ v nálezech jsou neúčinné, takže příspěvek nikoho neupozorní. Na sdílené aplikaci Control Center Connect revizi odešle samotný Connect, a to vyžaduje, abys měl na repozitáři právo push.
-
-Když GitHub odmítne vloženou kotvu, protože řádek není součástí diffu, celá
-revize se pošle znovu a každé zjištění se složí do těla. Nic se potichu
-nezahodí.
-
-:::caution[Zveřejnění hlídají guardraily]
-`pr_review.publishReview` deklaruje třídu akce `prPublish` a prochází úzkým
-místem guardrailů. Když je vyřešené rozhodnutí `prompt` a není připojený žádný
-schvalovatel, zveřejnění se zamítne. Guardraily při nejistotě zavírají.
-Explicitní pravidlo nastav v Nastavení → Pracovní prostor → Oprávnění agentů,
-pokud má běžet bez dohledu.
-:::
-
-Ostatní vestavěné pipeline na GitHub posílají rovnou: `cross_review`,
-`pr_triage`, `ticket_to_pr` a `pre_merge_gate` končí krokem komentáře, který
-posílá server. Jen `pr_review` výstup podrží pro tebe. Žádný z nich nic nesloučí
-ani neschválí.
-
-## Recenzenty odešli sám
-
-Když chceš určit, které role PR zkontrolují a na které soubory se každá podívá,
-použij v existujícím prostoru kontroly nástroj MCP `dispatch_reviewers`, nebo
-do pipeline přidej uzly recenzentů. Obě cesty, včetně přesného podpisu
-nástroje, jsou v
-[Odešlete review agenty](/cs-CZ/prirucka/navody/odeslani-review-agentu/).
+Control Center pošle **jednu** revizi se všemi otevřenými nálezy, zveřejněnou botem Control Center. Na GitHubu **Ship** schválí pull request, **Block** při kritickém nálezu požádá o změny a cokoli mezi tím je komentář. Podrobnosti viz [Zveřejňování zůstává na vás](/cs-CZ/prirucka/koncepty/ai-kontrola/#zveřejnění-zůstává-na-tobě).
 
 ## Související návody
 
 - [Zkontrolujte a sloučte PR](/cs-CZ/prirucka/navody/kontrola-a-slouceni-pr/)
 - [Odešlete review agenty](/cs-CZ/prirucka/navody/odeslani-review-agentu/)
-- [Výpočet kontroly (kohorty a osy)](/cs-CZ/prirucka/navody/vypocet-kontroly/)
 
 ## Související koncepty
 

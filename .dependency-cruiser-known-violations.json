@@ -352,15 +352,6 @@
   },
   {
     "type": "dependency",
-    "from": "lib/features/messaging/presentation/ide/panels/source_control_panel.dart",
-    "to": "packages/cc_data/lib/cc_data.dart",
-    "rule": {
-      "severity": "error",
-      "name": "features-no-cc-data"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "lib/features/messaging/providers/context_inspection_provider.dart",
     "to": "packages/cc_data/lib/cc_data.dart",
     "rule": {

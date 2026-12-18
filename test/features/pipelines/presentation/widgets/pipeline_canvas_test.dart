@@ -40,7 +40,7 @@ PipelineStepDefinition _step({
 
 PipelineDefinition _definition(List<PipelineStepDefinition> steps) {
   return PipelineDefinition(
-    templateId: 'tmpl-test',
+    pipelineId: 'tmpl-test',
     workspaceId: 'ws-test',
     name: 'Test Pipeline',
     steps: steps,
@@ -634,7 +634,7 @@ void main() {
               (_) => Stream.value(
                 PipelineRun(
                   id: 'run-1',
-                  templateId: 'index_code',
+                  pipelineId: 'index_code',
                   workspaceId: 'ws-1',
                   status: PipelineRunStatus.running,
                   state: const {'repo_name': 'shop-ui'},
@@ -685,7 +685,7 @@ void main() {
   group('step cost', () {
     PipelineRun run() => PipelineRun(
       id: 'run-1',
-      templateId: 'tmpl-test',
+      pipelineId: 'tmpl-test',
       workspaceId: 'ws-test',
       status: PipelineRunStatus.running,
       startedAt: DateTime(2026, 1, 1, 12),

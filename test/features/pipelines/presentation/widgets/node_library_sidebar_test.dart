@@ -53,7 +53,10 @@ void main() {
         SizedBox(
           width: 280,
           height: 800,
-          child: NodeLibrarySidebar(library: defaultNodeTypeLibrary()),
+          child: NodeLibrarySidebar(
+            library: defaultNodeTypeLibrary(),
+            onBack: () {},
+          ),
         ),
       ),
     );
@@ -125,5 +128,41 @@ void main() {
 
     expect(find.text(l10n.triggerEventPrMerged), findsOneWidget);
     expect(find.text(l10n.triggerPrMergedHelp), findsOneWidget);
+  });
+
+  testWidgets('a section header collapses and reopens its rows', (
+    tester,
+  ) async {
+    await pumpSidebar(tester);
+    final header = find.text(l10n.nodeCategoryTriggers);
+
+    expect(find.text(l10n.triggerEventManual), findsOneWidget);
+
+    await tester.tap(header);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.triggerEventManual), findsNothing);
+    expect(header, findsOneWidget);
+
+    await tester.tap(header);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.triggerEventManual), findsOneWidget);
+  });
+
+  testWidgets('a search shows matches inside a collapsed section', (
+    tester,
+  ) async {
+    await pumpSidebar(tester);
+
+    await tester.tap(find.text(l10n.nodeCategoryTriggers));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.triggerEventPrMerged), findsNothing);
+
+    await tester.enterText(find.byType(CcTextField), 'merged');
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.triggerEventPrMerged), findsOneWidget);
+
+    await tester.enterText(find.byType(CcTextField), '');
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.triggerEventPrMerged), findsNothing);
   });
 }

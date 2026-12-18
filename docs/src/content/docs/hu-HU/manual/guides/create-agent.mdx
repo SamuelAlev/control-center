@@ -2,85 +2,61 @@
 title: Ügynök létrehozása és konfigurálása
 description: Adjon hozzá egy ügynököt egy munkaterülethez, lássa el adapterrel, modellel, készségekkel és jogosultságokkal, és győződjön meg róla, hogy fut.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa
-sourceHash: 58596a19e502ffa5156e2c256d7b456c8bd8d02b
+sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
 ---
 
-Ez az útmutató bemutatja, hogyan adhat hozzá egy ügynököt egy munkaterülethez, és hogyan konfigurálhatja addig, amíg az ténylegesen futni tud.
-
-Minden munkaterület hat ügynököt kap alapból — egy CEO-t, valamint a `qa`, `architect`, `engineer`, `librarian` és `content-synthesizer` ügynököt —, így általában már vannak ügynökei, mielőtt bármelyiket beállítaná. Az alábbi lépések ugyanúgy érvényesek egy alapból létrehozott ügynökre, mint egy újra.
+Minden munkaterület hat ügynökkel indul — egy CEO-val, valamint a `qa`, `architect`, `engineer`, `librarian` és `content-synthesizer` ügynökkel —, így általában már vannak ügynökei, mielőtt bármelyiket beállította volna.
 
 ## Mielőtt elkezdi
 
-- Egy munkaterületen belül van. A teljes felület a **Beállítások → Munkaterület → Ügynökök** alatt található (`/settings/workspace/agents`).
 - Az ügynöknek háttérrendszerre lesz szüksége. Vagy csatlakoztasson szolgáltatót a beépített harnesshez a **Beállítások → Szerver → Modellszolgáltatók** alatt, vagy telepítse a Claude Code CLI-t arra a gépre, amely a `cc_server`-t futtatja.
 - Ha azt szeretné, hogy az ügynök készségeket hordozzon, először telepítse őket a **Beállítások → Munkaterület → Készségek** alatt. Az ügynök űrlapján csak azokat a készségeket tudja be- és kikapcsolni, amelyek már léteznek a munkaterületen.
 
 ## Az ügynök hozzáadása
 
 1. Nyissa meg a **Beállítások → Munkaterület → Ügynökök** pontot.
-2. Kattintson az **Új** gombra.
+2. Kattintson a névsor szűrője melletti **Új** gombra.
 
-Nincs párbeszédablak és nincs szerepkörválasztó. Azonnal létrejön egy „Névtelen ügynök” nevű ügynök, amely ki is jelölődik a jobb oldali részletek panelen.
-
-Ekkor a bal oldali névsorban a „Névtelen ügynök” látható, a részletek paneljének **Beállítások** lapja nyitva van, a **Név** mezőben pedig a „Névtelen ügynök” szerepel.
+Létrejön és kijelölésre kerül egy **Névtelen ügynök** nevű ügynök, a részletek paneljének **Beállítások** lapja pedig nyitva van.
 
 ## Adjon nevet neki
 
-- **Név** — az @-említésekben használt rövid azonosító, például `alice`. Az említések feldolgozása a `@` karaktert és az azt követő szókaraktereket egyezteti, így egy kötőjelet, pontot vagy szóközt tartalmazó nevet soha nem lehet megemlíteni.
-- **Cím** — az ember által olvasható megnevezés, például „Senior fejlesztő”.
+- **Név** — az @-említésekben használt rövid azonosító, például `alice`. Használjon egy szót vagy aláhúzásjeleket: az említés a kötőjelnél, a pontnál vagy a szóköznél véget ér, így az ilyen nevet nem lehet megemlíteni.
 - **Rendszerprompt** — opcionális kiegészítő utasítások, amelyek ügynökutasításokat tartalmazó szakaszként kerülnek be; nem helyettesítik az összeállított prompt többi részét.
+- **Felettese**: másik ügynök. Nem határozza meg, kinek delegál a csapatvezető.
 
-Kattintson a **Módosítások mentése** gombra az űrlap alján. Az oldal minden mezőjét ez az egy gomb menti.
+Kattintson az űrlap alján a **Módosítások mentése** gombra. Egy alapból létrehozott ügynöknél a mellette lévő **Visszaállítás az alapértelmezettre** gomb visszaállítja az alapértelmezett megnevezést, személyiséget, készségeket és beosztást; mentésig semmi sem íródik felül.
 
 ## Adjon neki adaptert és modellt
 
-Az **Adapter** legördülő lista azokat a futtatókat sorolja fel, amelyekkel a szervergép ténylegesen rendelkezik. A beépített adapter mindig megtalálható (maga a szerver). A Claude Code csak akkor jelenik meg, ha a CLI-jét felismerték azon a gazdagépen:
-
-| Adapter                   | Háttérrendszer                              |
-| ------------------------- | ------------------------------------------- |
-| Control Center (built-in) | A folyamaton belüli ügynökciklus — nincs külső CLI |
-| Claude Code               | `claude -p --output-format stream-json`     |
-
-Csak a beépített adapter érvényesíti a módokat, a futás közbeni irányítást, a szüneteltetést és a folytatást, a befejezési szerződéseket és az alügynököket. A Claude Code ezek közül egyiket sem nyújtja. A Cursor, a Codex és a többi modellszolgáltató a beépített adapterhez csatlakozik, nem külön futtatóként.
+Az **Adapter** legördülő lista azokat a futtatókat sorolja fel, amelyek a szerver gazdagépén valóban megvannak: a **Control Center (built-in)** mindig, a **Claude Code** pedig akkor, ha a CLI-jét a gazdagépen észlelték. A modellszolgáltatók, például az Anthropic, az OpenAI vagy a Cursor a beépített adapterhez kapcsolódnak, nem külön futtatóként.
 
 :::note[Az üres adapter a beépített ciklust jelenti]
-Az az ügynök, amelynél nincs beállítva adapter, a **Control Center (built-in)** adapterhez kerül kiosztásra, vagyis a szerveren belüli ciklushoz, így a gazdagépre semmit nem kell telepíteni. Ha modell sincs beállítva, az Anthropic alapértelmezett modelljét kéri, ezért egy teljesen beállítatlan ügynök csak akkor fut, ha csatlakoztatott egy Anthropic-fiókot. Az alapból létrehozott szakértők egyikkel sem rendelkeznek; mindkettőt állítsa be minden olyan ügynökön, amelyet használni kíván.
+Ha modell sincs beállítva sem, az Anthropic alapértelmezett modelljét kéri, ezért egy teljesen beállítatlan ügynök csak akkor fut, ha csatlakoztatott egy Anthropic-fiókot. Az alapból létrehozott szakértők egyikkel sem rendelkeznek; mindkettőt állítsa be minden olyan ügynökön, amelyet használni kíván.
 :::
 
-A **Modell** legördülő listát az Ön által választott adapter vezérli. A beépített adapternél a lista élőben azokból a szolgáltatókból áll össze, amelyeket a **Beállítások → Szerver → Modellszolgáltatók** alatt csatlakoztatott, így egy tárolt hitelesítő adat nélküli szolgáltató nulla modellt ad hozzá.
+A beépített adapternél a lista élőben azokból a szolgáltatókból áll össze, amelyeket a **Beállítások → Szerver → Modellszolgáltatók** alatt csatlakoztatott, így egy tárolt hitelesítő adat nélküli szolgáltató nulla modellt ad hozzá.
 
 ## Készségek hozzáadása
 
-A **Készségek** egy chipválasztó az ebben a munkaterületben telepített készségcsomagok fölött. Koppintson egy chipre a be- vagy kikapcsolásához; a pipa jelöli a kiválasztottakat. Ha a munkaterületen nincs készség, a mező ezt írja: „No skills available. Create skills in Settings → Skills first.”
+A **Készségek** alatt kattintson egy címkére a munkaterületen telepített készség be- vagy kikapcsolásához.
 
-A repók saját készségeit itt nem választja ki. Az a repó, amely ilyeneket szállít (a `.agents/skills/`, `.claude/skills/` vagy `.opencode/skills/` könyvtárban), automatikusan hozzáadja azokat ahhoz az ügynökhöz, amelyik éppen abban a repóban dolgozik, és lecserélődnek, amikor átvált egy másikba — lásd: [Repóhoz kötött készségek](/hu-HU/kezikonyv/fogalmak/ugynokmodell/#repóhoz-kötött-készségek).
-
-## A beszámolási vonal és a persona beállítása
-
-- **Felettese** — válasszon ki egy másik ügynököt név szerint. Ez építi fel azt a beszámolási fát, amelyet az oldalfejléc **Szervezeti ábra** gombja mutat. Ez nem az a névsor, amelyet egy csapatvezető a delegáláskor használ — az a csapat tagjaiból és azok készségeiből áll össze.
-- **Persona** — szabad szöveg, amely a hangnemet és a viselkedést formálja, például: „Az egyszerű, olvasható megoldásokat részesíti előnyben. Minden új kódhoz tesztet ír.”
+A repó saját készségeit itt nem választhatja ki. Lásd: [Repóhoz kötött készségek](/hu-HU/kezikonyv/fogalmak/ugynokmodell/#repóhoz-kötött-készségek).
 
 ## A futtatás hangolása
 
-- **Gondolkodási erőfeszítés** — a lehetőségek a kiválasztott modell saját közzétett szintjeiből származnak: Low / Medium / High, valamint Extra High az OpenAI stílusú modelleknél és Extra High + Max a Claude stílusúaknál. A mező teljesen el van rejtve, ha a kiválasztott modell nem deklarál gondolkodási szinteket, és ilyenkor a modell saját alapértelmezésére esik vissza.
-- **Kontextusablak mérete** — a modellváltáskor mindig előre kitöltődik a modell kontextusablakával, egy koppintásra elérhető chipekkel a modell alapértelmezéséhez, valamint a 200k, 500k és 1M értékhez. A modell kiválasztása után beírt érték érvényesül a következő modellváltásig.
-- **Csend időtúllépés (perc)** — ennyi kimenet nélküli idő után megszakítja a futtatást. Hagyja üresen a módonkénti alapértelmezés használatához.
+- A **Haladó** alatt:
+  - **Csend időtúllépés (perc)**: a futtatást megszakítja, ha ennyi ideig nem érkezik kimenet (1–240). Hagyja üresen a módonkénti alapértelmezés használatához.
 
 ## Jogosultságok megadása
 
-Az ügynöknek nincsenek saját jogosultságkapcsolói. Hogy mit pusholhat, nyithat meg, fésülhet össze vagy érhet el, azt a **Beállítások → Munkaterület → Ügynökjogosultságok** alatti műveleti szabályok határozzák meg, ahol egy szabály erre az ügynökre korlátozható. Alapértelmezés szerint a push, a pull request, az átnézés vagy összefésülés és a követőbe írás egyaránt előbb Önt kérdezi meg, a hálózati hozzáférés pedig engedélyezett.
-
-Az ügynök GitHub-tokenje mindig csak olvasásra jogosult. A push a Control Centeren megy át, amely a továbbítás előtt megkérdezi a **Küldés távoli tárolóra** szabályt. Hogy az egyes szabályok hogyan érik el a futást, lásd a [Homokozószabályzatok konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/homokozoszabalyzatok/) oldalon.
-
-:::note[A szabályok és az operációs rendszer homokozója külön rétegek]
-A szabályok azt döntik el, mit tehet egy ügynök; az operációs rendszer homokozója azt korlátozza, hol olvashatnak, írhatnak és kapcsolódhatnak a folyamatai. A `cc_server` a gazdagép homokozójába csomagolja az ügynökfuttatásokat, ahol van ilyen — a Windowson nincs natív háttérrendszer, a Linuxnak és a WSL2-nek pedig `bwrap` és `socat` kell. Ahol nincs ilyen, csak a szerver tulajdonosának futtatásai indulnak el, hacsak a tulajdonos mindenki számára ki nem kapcsolta a homokozót. A határok teljes körét lásd a [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/) oldalon.
-:::
+Az ügynöknek nincsenek saját jogosultságkapcsolói. Hogy mit pusholhat, nyithat meg, fésülhet össze vagy érhet el, azt a **Beállítások → Munkaterület → Ügynökjogosultságok** alatti műveleti szabályok határozzák meg, ahol egy szabály erre az ügynökre korlátozható. Lásd: [Védelmi szabályok beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/).
 
 ## Ellenőrizze, hogy fut
 
 1. Nyissa meg a **Beállítások → Szerver → Modellszolgáltatók** oldalt, és győződjön meg róla, hogy a választott adapter telepített verziót jelez a „Nem található” helyett. Kattintson a **Frissítés** gombra az újrapróbálkozáshoz — a próba a `cc_server`-t futtató gépen fut, nem azon, amelyet éppen néz.
 2. Nyisson meg egy teret az ügynökkel, és küldjön neki üzenetet, vagy @-említse meg egy meglévő térben.
-3. Térjen vissza a **Beállítások → Munkaterület → Ügynökök** oldalra, válassza ki az ügynököt, és nyissa meg a **Naplók** lapot. Meg kell jelennie egy futtatásnak állapotjelvényével, időtartamával, kezdési időpontjával és a használt adapterrel. A **Nézet** megnyitja az adott futtatás eseményfolyamát.
+3. Térjen vissza a **Beállítások → Munkaterület → Ügynökök** oldalra, válassza ki az ügynököt, és nyissa meg a **Naplók** lapot. Meg kell jelennie egy futtatásnak állapotjelvényével, időtartamával, kezdési idejével és a használt adapterrel.
 
 Ha egyáltalán nem jelenik meg futtatás, végezze végig az [Ügynök diagnosztizálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-diagnosztizalasa/) útmutatót.
 

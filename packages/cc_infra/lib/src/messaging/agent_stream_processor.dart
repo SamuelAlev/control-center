@@ -544,7 +544,7 @@ class AgentStreamProcessor {
       ctx,
       content: content.isNotEmpty ? content : (failure ?? ''),
       // A schedule or watch run that finished cleanly stays quiet; one that
-      // failed, stopped or hit a limit tells its person.
+      // failed or hit a limit tells its person.
       quiet:
           ctx.dispatchResult.quiet &&
           failure == null &&
@@ -894,6 +894,11 @@ class AgentStreamProcessor {
   }) async {
     final bus = ctx.eventBus;
     if (bus == null) {
+      return;
+    }
+    // A person stopped this run, so nobody is waiting to hear that it ended,
+    // and its last words are an interrupted thought, not an answer.
+    if (ctx.doneEndReason == RunEndReason.stoppedByUser) {
       return;
     }
     final meta = await ctx.spaceMeta;

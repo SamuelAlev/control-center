@@ -75,6 +75,65 @@ void main() {
     });
   });
 
+  group('ScmGroup indent guide', () {
+    for (final direction in TextDirection.values) {
+      testWidgets('shows under the chevron while the pointer is over the group '
+          '(${direction.name})', (tester) async {
+        await tester.pumpWidget(
+          _wrap(
+            Directionality(
+              textDirection: direction,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: 320,
+                  child: ScmGroup(
+                    title: 'acme/shop-ui',
+                    sectionTitle: false,
+                    indentGuide: true,
+                    collapsed: false,
+                    onToggleCollapse: () {},
+                    children: [
+                      ScmFileRow(
+                        file: _file('lib/src/main.dart'),
+                        selected: false,
+                        onTap: () {},
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        final guide = find.byKey(const ValueKey('scm-indent-guide'));
+        double opacity() => tester
+            .widget<AnimatedOpacity>(
+              find.ancestor(of: guide, matching: find.byType(AnimatedOpacity)),
+            )
+            .opacity;
+        expect(opacity(), 0);
+
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: const Offset(700, 500));
+        addTearDown(mouse.removePointer);
+        await mouse.moveTo(tester.getCenter(find.byType(ScmFileRow)));
+        await tester.pumpAndSettle();
+        expect(opacity(), 1);
+
+        // Centered on the header chevron, spanning the body.
+        final chevron = tester.getRect(find.byIcon(AppIcons.chevronDown));
+        final line = tester.getRect(guide);
+        expect(line.center.dx, chevron.center.dx);
+        expect(line.height, tester.getSize(find.byType(ScmFileRow)).height);
+
+        await mouse.moveTo(const Offset(700, 500));
+        await tester.pumpAndSettle();
+        expect(opacity(), 0);
+      });
+    }
+  });
+
   group('ScmFileRow hover', () {
     for (final filename in ['package.json', 'lib/src/main.dart']) {
       testWidgets('revealing actions keeps the height of $filename', (

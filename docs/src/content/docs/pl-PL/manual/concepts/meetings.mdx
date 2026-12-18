@@ -2,46 +2,20 @@
 title: Spotkania i transkrypcja
 description: Jak Control Center nagrywa rozmowę, transkrybuje ją i rozdziela mówców na serwerze oraz gdzie odbywa się ten jedyny krok, który opuszcza host.
 slug: pl-PL/podrecznik/koncepcje/spotkania
-sourceHash: fdfe12492b68e91ffbd528eda3b1c940f5315dd6
+sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
 ---
 
-Control Center potrafi nagrać rozmowę i oddać Ci gotowe opracowanie — podsumowanie,
-zadania i decyzje — z rozpoznawaniem mowy i rozdzielaniem mówców działającymi na
-Twoim własnym sprzęcie. Coś jak Granola, ale hostowana samodzielnie i wpięta w ten
-sam obszar roboczy, w którym żyją Twoi agenci.
-
-:::caution[Nagrywanie wymaga modelu głosu i restartu serwera]
-Nagrywanie i dyktowanie ruszają dopiero wtedy, gdy model mowy (ASR) znajdzie się na
-dysku **i** serwer zostanie zrestartowany. Zwykły rozruch wymusza w tle instalację
-wybranego modelu (domyślnie Parakeet TDT 0.6B v3), ale serwer ustala ścieżki modeli
-głosu dokładnie raz, na początku rozruchu — na długo przed zakończeniem tego
-pobierania. Gdy model zgłosi stan „zainstalowany”, zrestartuj `cc_server`. Aby wybrać
-inną kompilację, użyj Ustawienia → Serwer → Modele głosu i spotkań — to również
-wymaga restartu.
-:::
+Control Center potrafi nagrać rozmowę i oddać Ci gotowe opracowanie (podsumowanie, zadania i decyzje), z rozpoznawaniem mowy i rozdzielaniem mówców działającymi na Twoim własnym sprzęcie, w tym samym obszarze roboczym, w którym żyją Twoi agenci.
 
 ## Czym jest spotkanie
 
-**Spotkanie** to nagrana i transkrybowana sesja. To _nie_ to samo co
-[wydarzenie w kalendarzu](/pl-PL/podrecznik/koncepcje/kalendarz/): wydarzenie to
-zaplanowane zobowiązanie zsynchronizowane z Google, a spotkanie to coś, co faktycznie
-nagrałeś. Oba można powiązać, bo nagranie możesz rozpocząć z wydarzenia, ale pozostają
-osobnymi rekordami.
+Nagrana i transkrybowana sesja to **spotkanie**. To _nie_ to samo co [wydarzenie w kalendarzu](/pl-PL/podrecznik/koncepcje/kalendarz/): wydarzenie to zaplanowane zobowiązanie zsynchronizowane z Google, a spotkanie to coś, co faktycznie nagrałeś. Oba można powiązać, bo nagranie możesz rozpocząć z wydarzenia albo powiązać je z wydarzeniem później, ale pozostają osobnymi rekordami.
 
-Każde spotkanie należy do obszaru roboczego, podobnie jak wszystko inne w Control
-Center. Spotkania nagrane w jednym obszarze roboczym nigdy nie pojawiają się w innym.
+Każde spotkanie należy do jednego obszaru roboczego i nigdy nie pojawia się w innym.
 
 ## Gdzie dzieje się praca
 
-„Na urządzeniu” to właściwy odruch, ale złe słowo. Klient przechwytuje dźwięk i
-strumieniuje ramki 16 kHz PCM16 do **maszyny z uruchomionym `cc_server`**. Ten host
-robi wszystko inne: zapisuje pliki WAV poszczególnych kanałów w
-`<dataDir>/meetings/<meetingId>/`, transkrybuje w izolacie workera, filtruje echo i
-rozdziela mówców po fakcie. W samodzielnej instalacji na komputerze tym hostem jest ta
-sama maszyna. Przy wskazaniu zdalnego serwera już nie — więc „nic nie opuszcza mojego
-laptopa” jest prawdą tylko wtedy, gdy serwerem jest Twój laptop.
-
-Jest jeszcze jeden wyjątek i to on jest najważniejszy.
+Klient przechwytuje dźwięk i przesyła go do **maszyny z uruchomionym `cc_server`**. Ten host przechowuje dźwięk, transkrybuje go i rozdziela mówców. W samodzielnej instalacji na komputerze tym hostem jest ta sama maszyna. Gdy wskazuje się zdalny serwer, już tak nie jest, więc „nic nie opuszcza mojego laptopa” jest prawdą tylko wtedy, gdy serwerem jest Twój laptop.
 
 :::caution[Podsumowanie opuszcza host]
 Transkrypt i Twoje notatki są wysyłane do dowolnego dostawcy modeli, na którego
@@ -51,173 +25,56 @@ agentowi podsumowującemu lokalny punkt końcowy (Ollama, LM Studio lub inny lok
 serwer).
 :::
 
-Wszystko przed podsumowaniem — przechwytywanie, transkrypcja, usuwanie echa,
-rozdzielanie mówców, dopasowywanie odcisku głosu — działa na serwerze bez żadnego
-wywołania sieciowego.
+Wszystko przed podsumowaniem (przechwytywanie, transkrypcja, usuwanie echa, rozdzielanie mówców, dopasowywanie odcisku głosu) działa na Twoich własnych maszynach: usuwanie echa w aplikacji desktopowej, reszta na hoście serwera. Żadna zewnętrzna usługa nie zostaje wywołana.
 
-## Które modele są dołączone
+## Model mowy
 
-Modele **osadzania, rozdzielania mówców i mowy (ASR)** są wymuszenie instalowane przy
-pierwszym rozruchu (pomijane w wersji demo), więc rozdzielanie mówców i nagrywanie
-działają bez zaglądania do ustawień. ASR jest jednak **wybieralny** — waży kilkaset
-megabajtów, a na liście wyboru dostępne są cztery kompilacje. Mowa nadal wymaga jednego
-restartu po tym pierwszym pobraniu, bo transkrybator ustala swój model, zanim
-pobieranie zdąży się zakończyć.
+Transkrypcja wymaga modelu mowy na hoście serwera. Serwer pobiera wybrany model przy pierwszym uruchomieniu; domyślnie jest to Parakeet TDT 0.6B v3 (wielojęzyczny, około 600 MB). Model jest jednak wczytywany dopiero przy starcie, więc **nagrywanie i dyktowanie zaczynają działać po następnym restarcie serwera**. Inny model wybierzesz w **Ustawienia → Serwer → Modele głosu i spotkań**; zmiana również wymaga restartu.
 
-Cztery pozycje na liście wyboru, różniące się rozmiarem, pokryciem językowym i
-dokładnością:
-
-- Parakeet TDT 0.6B v3 — wielojęzyczny, zalecany domyślny (~600 MB)
-- Parakeet TDT 0.6B v2 — angielski (~480 MB)
-- Whisper large-v3-turbo — wielojęzyczny (~626 MB)
-- Whisper base.en — tylko angielski, mały domyślny model historyczny (~198 MB)
-
-Modele to jedyne artefakty, które serwer pobiera w czasie działania; każda biblioteka
-natywna jest dołączona do pakietu.
+| Model | Rozmiar |
+| ------------------------------------- | ------- |
+| Parakeet TDT 0.6B v3 (wielojęzyczny)  | ~600 MB |
+| Parakeet TDT 0.6B v2 (angielski)      | ~480 MB |
+| Whisper large-v3-turbo (wielojęzyczny) | ~626 MB |
+| Whisper base.en                       | ~198 MB |
 
 ## Jak działa przechwytywanie
 
-Spotkanie nagrywa **dwa kanały audio jednocześnie**:
+Nagranie rejestruje **dwa kanały audio jednocześnie**: Twój mikrofon oraz wyjście audio spotkania, przechwytywane bez sterownika (Core Audio taps w macOS, WASAPI loopback w Windows, monitor PipeWire lub PulseAudio w Linux). Ponieważ kanały są oddzielne, transkrypcja od razu wie, które słowa są Twoje (**Ty**), a które wszystkich pozostałych (**Inni**).
 
-- **Ty („me”)**: Twój mikrofon.
-- **Oni („them”)**: wyjście audio spotkania, przechwytywane przez pętlę zwrotną bez
-  sterownika — przechwytywanie procesów/urządzeń Core Audio w systemie macOS, pętla
-  zwrotna WASAPI w systemie Windows, monitor PipeWire / PulseAudio w systemie Linux.
+Twój własny głos też wraca z głośników do mikrofonu. Aplikacja desktopowa usuwa to echo, zanim wyśle dźwięk, i odmawia rozpoczęcia nagrania, jeśli jej moduł usuwania echa nie może się wczytać; serwer następnie odrzuca linie transkrypcji, które powtarzają drugi kanał.
 
-Ponieważ oba kanały są przechwytywane osobno, transkrypt od początku ma przypisanych
-mówców: Twoje słowa są oznaczane jako `me`, a wszyscy pozostali w rozmowie jako `them`.
-
-Twój własny głos przedostaje się z wyjścia systemowego z powrotem do mikrofonu i bez
-zabezpieczeń zostałby transkrybowany dwukrotnie. Dwa filtry temu zapobiegają.
-**AEC3 na poziomie sygnału działa przy każdym nagraniu w trybie zdalnym i jest
-wymagany** — jeśli natywna biblioteka AEC nie może się wczytać, nagranie odmawia
-startu, zamiast po cichu strumieniować mikrofon zanieczyszczony echem. (Tryb osobisty
-nie ma referencji zdalnej, względem której można by usuwać echo, więc AEC tylko
-przepuszcza tam sygnał bez zmian.) Dodatkowo na każdej platformie działa po stronie
-hosta filtr echa na poziomie tekstu.
-
-Całe przetwarzanie mikrofonu na poziomie systemu jest celowo wyłączone. Włączenie
-własnego usuwania echa lub automatycznego wzmocnienia platformy w systemie macOS
-przełącza mikrofon na Voice Processing I/O, co w tej kompilacji unieruchamiało zarówno
-mikrofon, _jak i_ przechwytywanie dźwięku systemowego.
+Aplikacja webowa również nagrywa: pobiera Twój mikrofon oraz dźwięk udostępnionej karty lub ekranu. Udostępnienie **musi** zawierać dźwięk, czego nie zapewniają Safari, Firefox ani udostępnianie pełnoekranowe w macOS.
 
 ## Transkrypcja i diaryzacja
 
-W trakcie nagrywania dźwięk jest dekodowany w **przesuwnych oknach** — ciętych przy
-krótkiej ciszy na końcu lub przy maksymalnej długości okna — poza wątkiem interfejsu.
-Każde okno staje się segmentem transkryptu z przypisanym mówcą i przesunięciami w
-milisekundach.
+Podczas nagrywania dźwięk jest transkrybowany w krótkich oknach, więc transkrypcja na żywo opóźnia się względem mowy o sekundę lub dwie. Okno, które nigdy nie przekracza progu ciszy, zostaje pominięte, więc konsekwentnie bardzo cichy mówca nie wytworzy żadnej transkrypcji.
 
-Okna, które nigdy nie przekroczyły progu RMS, są pomijane **bez żadnego dekodowania**,
-bo model mowy przedstawia ciszę jako halucynowane tokeny niebędące mową, a dekodowanie
-marnuje CPU. Praktyczna konsekwencja: mówca konsekwentnie bardzo cichy nie daje żadnego
-transkryptu. Jeśli ktoś wypada pusto, sprawdź jego poziom wejściowy, zanim obwinisz
-model.
-
-Po zatrzymaniu **diaryzacja** działa offline na całym nagraniu i dzieli kanał zdalny na
-poszczególnych mówców (`Person 1`, `Person 2`, …), których możesz zmienić nazwę. Liczba
-mówców jest wnioskowana z progu grupowania, a nie z ustawionej przez Ciebie wartości —
-więc jest artefaktem progu i cichy lub nakładający się mówca może zostać scalony z
-sąsiadem. Transkrypt jest renderowany jako wiersze `[mm:ss] SPEAKER: text`.
+Po zatrzymaniu **diaryzacja** dzieli kanał pozostałych na poszczególnych mówców (`Person 1`, `Person 2`, …), których możesz przemianować. Liczba mówców jest wnioskowana, a nie ustawiana, więc cichy lub nakładający się mówca może zostać scalony z sąsiadem.
 
 ## Profile głosu
 
-Zmiana nazwy mówcy to coś więcej niż oznaczenie jednego transkryptu. Control Center
-może zapisać odcisk głosu mówcy jako **profil głosu**, dzięki czemu rozpoznaje go
-automatycznie na przyszłych spotkaniach. Gdy nadajesz nazwę mówcy po diaryzacji,
-pojawia się pytanie, czy zapisać odcisk głosu; jeśli to zrobisz, zostaje on wmieszany
-do stale aktualizowanej centroidy dla tej nazwy i dopasowywany do nowych mówców na
-podstawie podobieństwa kosinusowego, więc ta sama osoba pojawi się następnym razem ze
-swoją nazwą bez ponownego oznaczania.
-
-Profile głosu są przypisane do obszaru roboczego i nigdy nie przekraczają jego granicy.
-Zarządzasz nimi w **Ustawienia → Obszar roboczy → Spotkania**. Zmiana nazwy mówcy,
-który został wcześniej zapisany, wyrejestrowuje starą nazwę i proponuje zarejestrowanie
-nowej; usunięcie profilu usuwa zapisany odcisk głosu, ale pozostawia nienaruszone nazwy
-już zastosowane do minionych spotkań.
+Gdy nazwiesz zdiaryzowanego mówcę, zostaniesz zapytany, czy zapisać jego odcisk głosu jako **profil głosowy**, aby Control Center rozpoznawał go po imieniu w przyszłych spotkaniach. Profile głosowe należą do obszaru roboczego; zarządzasz nimi w **Ustawienia → Obszar roboczy → Spotkania**. Usunięcie profilu nie narusza nazw już zastosowanych w przeszłych spotkaniach.
 
 ## Potok podsumowania
 
-Gdy nagranie się zatrzyma, serwer publikuje [zdarzenie
-domenowe](/pl-PL/podrecznik/koncepcje/zdarzenia-domenowe/) `MeetingRecordingStopped`.
-Wbudowany szablon potoku **`meeting_summary`** jest wyzwalany przez to zdarzenie.
-Nagrywarka na niego nie czeka; spotkanie po prostu przechodzi przez kolejne stany
-swojego cyklu życia:
+Gdy nagranie się zatrzymuje, uruchamia się wbudowany **`meeting_summary`** [pipeline](/pl-PL/podrecznik/koncepcje/potoki/). Spotkanie przechodzi ze stanu **Nagrywanie** do **Przetwarzanie**, a następnie do **Gotowe** (lub **Niepowodzenie**).
 
-```
-recording → processing → done
-```
+Agent podsumowujący otrzymuje tytuł, Twoje surowe notatki i transkrypcję. **Szablon notatek ze spotkania** obszaru roboczego, wybierany przy nagrywaniu i zarządzany w **Ustawienia → Obszar roboczy → Spotkania**, kształtuje to, co zapisuje. Zwraca on ulepszone notatki, podsumowanie, zadania (każde z opcjonalnym właścicielem) i decyzje, które trafiają do własnych kart. Jeśli agent nie zwróci nic użytecznego, transkrypcja zostaje zachowana, więc nigdy nie tracisz zapisu.
 
-Agent podsumowujący otrzymuje tytuł, Twoje pobieżne notatki na żywo i transkrypt, a
-zwraca **ustrukturyzowany JSON**. To, jakie sekcje zapisze, kształtuje **aktywny
-szablon notatek ze spotkania** w obszarze roboczym (Ustawienia → Obszar roboczy →
-Spotkania); aktywny szablon dotyczy nowych i ponownie uruchamianych podsumowań. Kroki
-utrwalania w potoku zapisują następnie ten JSON do osobnych wierszy:
+Agenci nie mają narzędzia do odczytu spotkań ani transkrypcji. Decyzje docierają do nich pośrednio, jako fakty pamięci.
 
-- `enhancedNotes` i `summary` → notatki spotkania
-- każde zadanie → wiersz `MeetingActionItem` (treść, właściciel, opcjonalne powiązanie ze zgłoszeniem)
-- każda decyzja → wiersz `MeetingDecision`
+## Automatyczne wykrywanie
 
-Zadania i decyzje **nigdy** nie są wyciągane z dowolnego markdownu, tylko z
-ustrukturyzowanych tablic agenta. Jeśli uruchomienie nie da żadnego ustrukturyzowanego
-wyniku, kroki zapisu są pomijane, a surowy transkrypt zostaje zachowany jako rozwiązanie
-awaryjne, więc nigdy nie tracisz zapisu. Nic w potoku nie oznacza spotkania jako `done`
-— robi to pojedynczy moduł uzgadniający na podstawie zdarzenia końcowego uruchomienia,
-dzięki czemu awaria sąsiedniego kroku nie pozostawi na wpół zapisanego spotkania, które
-już wygląda na ukończone.
+Na komputerze stacjonarnym strona **Spotkania** może zauważyć spotkanie z kalendarza lub działającej aplikacji konferencyjnej i zaproponować jego nagranie. Zobacz [Pozwól aplikacji zaproponować nagranie](/pl-PL/podrecznik/poradniki/nagrywanie-spotkania/#pozwól-aplikacji-zaproponować-nagrywanie).
 
-:::note[Agenci nie mogą czytać Twoich spotkań]
-Nie ma żadnych narzędzi MCP dotyczących spotkań ani kalendarza. Agent połączony przez
-[MCP](/pl-PL/podrecznik/poradniki/serwer-mcp/) nie może wyświetlić listy spotkań,
-odczytać transkryptu ani zobaczyć zadań i decyzji — te dane trafiają do klientów
-ludzkich wyłącznie przez RPC. Decyzje docierają natomiast do agentów pośrednio, jako
-fakty pamięci w domenie `decisions`.
-:::
+## Gdzie zostaje dźwięk
 
-## Gdzie pojawiają się spotkania
-
-| Powierzchnia            | Co pokazuje                                                                         |
-| ----------------------- | ----------------------------------------------------------------------------------- |
-| `/meetings`             | Lista spotkań z liczbą zadań i decyzji                                              |
-| `/meetings/record`      | HUD nagrywania na żywo: z jednej strony Twoje notatki, z drugiej strumieniowany transkrypt |
-| `/meetings/:meetingId`  | Szczegóły spotkania: karty Notatki, Transkrypt, Zadania i Decyzje                    |
-| Ustawienia → Obszar roboczy → Spotkania | Szablony notatek i zapisane profile głosu dla tego obszaru roboczego |
-
-## Obsługa platform
-
-Przechwytywanie nie wymaga sterowników na wszystkich trzech platformach desktopowych
-(przechwytywanie Core Audio w systemie macOS, WASAPI w systemie Windows, PipeWire w
-systemie Linux).
-
-**Klient webowy też nagrywa**, co reszta tej strony, skupiona na komputerze, może
-ukrywać: przeglądarka pobiera Twój mikrofon przez `getUserMedia`, a dźwięk spotkania
-przez `getDisplayMedia` (udostępnianie ekranu), zmniejsza próbkowanie do 16 kHz PCM16 i
-strumieniuje do tego samego hosta. Obowiązują tam trzy zastrzeżenia:
-
-- Udostępniana powierzchnia **musi** nieść ścieżkę audio. Safari, Firefox i
-  udostępnianie pełnego ekranu w systemie macOS nie dają żadnej, a nagranie odmawia
-  startu.
-- Nie ma natywnego AEC3. Na mikrofonie wymagane jest własne usuwanie echa przeglądarki;
-  filtr echa na poziomie tekstu po stronie hosta nadal działa. HUD pokazuje miernik
-  poziomu wejściowego sterowany z PCM mikrofonu.
-- Ponowne uruchomienie podsumowania i anulowanie przetwarzania są dostępne tylko na
-  komputerze.
-
-Akcja **Dołącz i nagraj** w kalendarzu jest dostępna tylko na komputerze
-i w webowym kliencie wprost to zgłasza, mimo że własny przepływ nagrywania na ekranie
-spotkań działa tam również.
-
-:::caution[Usunięcie spotkania pozostawia jego dźwięk]
-Usunięcie spotkania usuwa tylko jego wiersze w bazie danych. Zachowany katalog audio
-poszczególnych kanałów `<dataDir>/meetings/<meetingId>/` nigdy nie jest czyszczony —
-nie ma dla niego polityki retencji, limitu rozmiaru ani przeglądu GC. Odzyskanie tego
-miejsca na dysku to ręczne zadanie na hoście serwera.
-:::
+Nagrany dźwięk pozostaje na hoście serwera w `<dataDir>/meetings/<meetingId>/`, skąd odtwarza go pasek odtwarzania spotkania. Nie ma limitu przechowywania; zwalnianie tego miejsca na dysku to ręczne zadanie na hoście.
 
 ## Zobacz też
 
+- [Nagraj i podsumuj spotkanie](/pl-PL/podrecznik/poradniki/nagrywanie-spotkania/)
 - [Kalendarz i planowanie](/pl-PL/podrecznik/koncepcje/kalendarz/): nagraj spotkanie bezpośrednio z wydarzenia w kalendarzu
 - [Potoki i automatyzacja](/pl-PL/podrecznik/koncepcje/potoki/): silnik stojący za `meeting_summary`
-- [Zgłoszenia i delegowanie](/pl-PL/podrecznik/koncepcje/zgloszenia/): powiąż zadania ze spotkania ze zgłoszeniami
-- [Zdarzenia domenowe](/pl-PL/podrecznik/koncepcje/zdarzenia-domenowe/): `MeetingRecordingStopped` i `MeetingStartingSoon`
-- [Nagraj i podsumuj spotkanie](/pl-PL/podrecznik/poradniki/nagrywanie-spotkania/)
+- [Zgłoszenia i delegowanie](/pl-PL/podrecznik/koncepcje/zgloszenia/): zamieniaj zadania ze spotkania w zgłoszenia

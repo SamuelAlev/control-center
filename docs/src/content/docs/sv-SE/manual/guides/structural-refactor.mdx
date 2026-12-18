@@ -2,16 +2,12 @@
 title: Refaktorera kod strukturellt
 description: Låt en agent hitta och skriva om kod efter form i stället för efter text, och granska ändringen innan den landar.
 slug: sv-SE/handbok/how-to-guider/strukturell-refaktorering
-sourceHash: 8cc7571ce28b592247a814fe3603f4776347d3e4
+sourceHash: cae1e5df3741e4a75eb52a4b8679307fc27cc1af
 ---
 
-Den här guiden visar hur du får en agent att göra en bred mekanisk ändring – en codemod, en massmigrering av ett API, ett mönster du vill bli av med – med strukturell sökning och omskrivning, där ändringen förbereds för granskning innan något skrivs.
+Använd detta för en bred mekanisk ändring: en codemod, en storskalig API-migrering, ett mönster du vill bli av med. `ast_grep` matchar kod efter **form**. `ast_edit` skriver om den. `resolve` verkställer eller kastar.
 
-`ast_grep` matchar kod efter **form**. `ast_edit` skriver om den. `resolve` verkställer eller kastar.
-
-## Innan du börjar
-
-Strukturella verktyg täcker de språk som kodgrafen parsar: Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB och Ada. De behöver tree-sitter-grammatikerna på plats, vilket de alltid är i en levererad build – en saknad grammatik stoppar servern i stället för att försämra sökningen.
+Strukturverktygen täcker de språk som [kodgrafen](/sv-SE/handbok/how-to-guider/sok-kod/#innan-du-börjar) tolkar.
 
 ## Hitta formen först
 
@@ -25,25 +21,15 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 Utdata är `file:line` plus den matchade källkoden för varje ställe.
 
-### Vad mönstersyntaxen ger dig
-
 | Token      | Matchar                                    |
 | ---------- | ------------------------------------------ |
 | `$NAME`    | Vilken enskild nod som helst, fångad       |
 | `$$$NAME`  | Vilken följd av syskon som helst – argument, satser |
 | `$_`       | Vad som helst, fångat utan namn            |
 
-Det som spelar roll: **ett upprepat `$NAME` måste fånga samma text**.
+En upprepad `$NAME` måste fånga samma text, så mönstret ovan hittar **inte** `if (a != null) b.dispose()`. Kod inuti strängar och kommentarer matchas aldrig.
 
-```
-if ($X != null) $X.dispose()
-```
-
-hittar ett skyddsvillkor som gör sig av med det det testade. Det hittar **inte** `if (a != null) b.dispose()` – vilket oftast är buggen du letade efter. Ingen textsökning kan uttrycka det.
-
-:::note[Den kan inte matcha inuti en sträng eller en kommentar]
-Mönstret parsas av samma grammatik som filen, så `dispose(x)` skrivet i en dokkommentar eller en strängliteral är inte ett anrop och matchas inte. Det är hela anledningen att ta till det här i stället för `grep`.
-:::
+Om några träffar är en annan konstruktion med samma form, begränsa `path` till katalogen som äger den du menar i stället för att komplicera mönstret.
 
 ### När mönstret inte hittar något
 
@@ -64,66 +50,27 @@ ast_edit(
 )
 ```
 
-Resultatet är ett **förslag**:
-
-```
-(proposed) ast_edit: if ($X != null) $X.dispose() → $X?.dispose()
-12 replacements in 4 files:
-  lib/features/a/x.dart (3)
-  lib/features/b/y.dart (5)
-  …
-Nothing has been written. Call resolve with edit_id "edit_1" and action
-"accept" to apply it, or "discard" to drop it.
-```
-
-Inget har skrivits till disk än. Läs listan, kontrollera ett par av ställena som sökningen rapporterade och kör sedan:
+Resultatet är ett **förslag**: antalet ersättningar, filerna och ett `edit_id`. Inget finns på disken ännu. Läs listan, kontrollera ett par av ställena som sökningen rapporterade och kör sedan:
 
 ```
 resolve(edit_id: "edit_1", action: "accept")
 ```
 
-eller
+eller `action: "discard"` för att kasta det.
 
-```
-resolve(edit_id: "edit_1", action: "discard")
-```
-
-:::caution[Verkställandet är allt eller inget]
-Varje fil jämförs med innehållet som fångades när ändringen förbereddes. Om någon av dem har ändrats – agenten redigerade den för hand, en formaterare kördes, en diagnostikkörning skrev om den – avvisas och kastas **hela** ändringen. En strukturell omskrivning som bara delvis tillämpats lämnar ett träd som varken kompilerar med den gamla eller den nya formen.
-
-Kör om verktyget mot de aktuella filerna; försök inte igen med det inaktuella id:t.
+:::caution[Committen är allt-eller-inget]
+Om någon fil har ändrats sedan redigeringen förbereddes (en handredigering, en formaterare, en diagnoskörning) vägras **hela** ändringen och kastas. Kör verktyget igen mot de aktuella filerna; försök inte igen med det föråldrade id:t.
 :::
 
 ## Kontrollera ditt arbete med kompilatorn
 
-Poängen med att göra det här strukturellt är att det är brett. Breda ändringar är precis där en omskrivning som ser rimlig ut bryter en typ. Be om diagnostik efter att du har verkställt:
+Begär diagnostik efter att ha verkställt:
 
 ```
 lsp(action: "diagnostics", file: "*")
 ```
 
 `file: "*"` kör projektets egen kontroll (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`) i stället för en fråga per fil – rätt form av fråga efter en ändring som rörde fyrtio filer.
-
-## Exempel: migrera ett anrop
-
-Säg att `log(msg, level)` blir `log(level: level, message: msg)`.
-
-```
-ast_grep(pattern: "log($MSG, $LEVEL)", language: "dart")
-```
-
-Titta på träffarna. Om några av dem är en *annan* tvåarguments-`log`, snäva in mönstret genom att begränsa `path` till katalogen som äger den du menar, i stället för att försöka uttrycka skillnaden i mönstret.
-
-```
-ast_edit(
-  pattern: "log($MSG, $LEVEL)",
-  rewrite: "log(level: $LEVEL, message: $MSG)",
-  path: "lib/features/telemetry",
-  language: "dart",
-)
-```
-
-Kör sedan `resolve` och därefter `lsp(action: "diagnostics", file: "*")`.
 
 ## När du bör använda något annat
 
@@ -134,8 +81,11 @@ Kör sedan `resolve` och därefter `lsp(action: "diagnostics", file: "*")`.
 | ”Vad går sönder om jag ändrar det här?”   | [Kodgrafen](/sv-SE/handbok/how-to-guider/sok-kod/) |
 | Ett språk som grammatikerna inte täcker   | `search` plus `edit`                 |
 
-## Relaterat
+## Relaterade guider
+
+- [Sök kod med kodgrafen](/sv-SE/handbok/how-to-guider/sok-kod/) – symbol- och påverkanssidan
+
+## Relaterade koncept
 
 - [Kodintelligens](/sv-SE/handbok/koncept/kodintelligens/) – varför strukturell matchning inte är ett regex med extra steg
 - [Inbyggda agentverktyg](/sv-SE/handbok/referens/agentverktyg/) – hela argumentlistan
-- [Sök kod med kodgrafen](/sv-SE/handbok/how-to-guider/sok-kod/) – symbol- och påverkanssidan

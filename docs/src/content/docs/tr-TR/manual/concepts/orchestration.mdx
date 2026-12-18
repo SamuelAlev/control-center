@@ -2,29 +2,22 @@
 title: Orkestrasyon
 description: Tek bir "büyük istek" nasıl bir kez onayladığınız ekip çapında bir plana, ardından da onu yürüten üretilmiş bir pipeline'a dönüşür.
 slug: tr-TR/kilavuz/kavramlar/orkestrasyon
-sourceHash: db1bbceaba025b64539588004eebb65d944d5933
+sourceHash: fb0b635e241ad091875891e91ce564c6dbb271b2
 ---
 
-Tek bir ajan tek bir işte iyidir. Bazı istekler bundan daha büyüktür: “X pazarını
-araştır ve bir konumlandırma belgesi yaz”, “bu özelliği uçtan uca yayımla”, “bu
-modülü denetle ve bulduklarını düzelt”. Bir **orkestrasyon**, Control Center’ın bu
-tür istekleri ele alma biçimidir: bir orkestratör (genellikle CEO ajanınız) ekip
-çapında bir plan önerir, siz onu **bir kez** onaylarsınız ve deterministik bir
-materyalize edici bunu işi yapan bir pipeline’a dönüştürür.
+Tek bir ajan tek bir işte iyidir. Bazı istekler bundan daha büyüktür: “X pazarını araştır ve bir konumlandırma belgesi yaz”, “bu özelliği uçtan uca yayımla”, “bu modülü denetle ve bulduklarını düzelt”. Bir **orkestrasyon**, Control Center'ın bu tür istekleri ele alma biçimidir: bir orkestratör (genellikle CEO ajanınız) tüm ekip için bir plan önerir, siz onu **bir kez** onaylarsınız ve sunucu bunu işi yapan bir pipeline'a dönüştürür.
 
 İşleri halletmenin mevcut iki yolunun arasında durur:
 
 | Şunu yapmak istediğinizde…                          | Şunu kullanın                                                |
-| --------------------------------------------------- | ------------------------------------------------------------ |
+| ------------------------------------------------- | --------------------------------------------------------- |
 | Tek bir görevi tek bir ajana vermek                 | Alanda bir [mesaj](/tr-TR/kilavuz/kavramlar/gonderim-yasam-dongusu/) |
-| Elle, zaten bildiğiniz bir süreci kodlamak          | Bir [pipeline şablonu](/tr-TR/kilavuz/kavramlar/pipelinelar/) |
+| Elle, zaten bildiğiniz bir süreci kodlamak | Bir [pipeline](/tr-TR/kilavuz/kavramlar/pipelinelar/) |
 | Hedefi söyleyip planı ekibin çözmesine izin vermek  | **Bir orkestrasyon**                                         |
 
 ## Bir önerinin biçimi
 
-Orkestratöre bir hedef verdiğinizde, size yapılandırılmış bir
-**`OrchestrationProposal`** döndürür: serbest biçimli düzyazı yerine, uygulamanın
-doğrulayıp yürütebileceği tipli bir plan. Bir öneri şunları içerir:
+Orkestratöre bir hedef verdiğinizde, serbest biçimli bir metin yerine, hiçbir şey çalışmadan önce uygulamanın doğrulayabileceği yapılandırılmış bir plan döndürür. Bir önerinin şu parçaları vardır:
 
 - **Hedef**: üst düzey isteğinizin yeniden ifade edilmiş hâli.
 - **Roller**: işi kimin yapacağı. Her rol ya sizin seçtiğiniz **mevcut bir ajan**
@@ -36,122 +29,23 @@ doğrulayıp yürütebileceği tipli bir plan. Bir öneri şunları içerir:
 - **Sentez**: teslimatı üreten son adım.
 - **Bütçe**: beyan edilen maliyet üst sınırı.
 
-:::caution[Bütçe çalıştırmayı tutar, onu sonlandırmaz]
-Önerinin maliyet üst sınırı, planın tahmini toplamıyla karşılaştırılır ve bütçeyi aşan bir planı siz onaylamadan _önce_ onay çubuğunda işaretler. Çalıştırma başladıktan sonra sunucu, her yeni adımdan önce ne harcandığını denetler: sınırda pipeline çalıştırması tutulur (`suspended`, neden `orchestration_budget`) ve yeni hiçbir şey başlamaz; zaten çalışan adımlar biter. Çalıştırmayı isteyen kişiye bildirim gider ve pipeline çalıştırmasının sayfasında **Sınırı artır** ile devam ettirir (kimse istemediyse bir çalışma alanı yöneticisi). Artış eski sınırdan ve harcananın üzerinde olmalı, en fazla 1.000 dolar olabilir; bir sınır hiçbir zaman kaldırılamaz. Çalıştırmanın yürüttüğü hedefler bu sınıra dahil edilir; incelemeleri de dahil. Ajan başına ve çalışma alanı başına bütçe politikaları ayrı bir mekanizmadır.
-:::
-
-## Nerede incelersiniz
-
-Aynı orkestrasyonu iki yüzey gösterir.
-
-**Öneri kartı**, planı üreten konuşmada bulunur. Tüm yaşam döngüsü boyunca —
-önerildi, yürütülüyor, tamamlandı — yeniden işlenen tek bir mesajdır ve üzerinde
-onaylama ile iptal eylemleri yer alır.
-
-**Plan Studio** ise düzenleyicidir: bir DAG tuvali, bir düğüm denetçisi, bir
-revizyon ve fark çekmecesi ile tahmini taşıyan onay çubuğu. Doğrudan o karttan
-bir düzenleyici sekmesi olarak açılır. Kenar çubuğunda bilinçli olarak bir
-“Planlar” öğesi yoktur; `/plans` ve `/plans/:kind/:id` paylaşım için derin
-bağlantı olarak vardır.
-
-Onaylama **yalnızca operatöre** açıktır. Bunun için bir MCP aracı yoktur: bir
-ajan öneride bulunabilir (`propose_orchestration`), bir plan gönderebilir
-(`submit_plan`) veya bir playbook örnekleyebilir (`run_playbook`), ancak yalnızca
-bir insan onaylar. Ajan tarafından başlatılan revizyonlar ayrıca iki dakikalık
-bir bekleme süresiyle sınırlandırılır; böylece yeniden planlama döngüsü akışınızı
-doldurmak yerine birleşir.
-
-Onaylamadan önce değiştirebilecekleriniz, düğüm denetçisinin sunduklarıyla
-sınırlıdır: bir alt biletin başlığını veya metnini değiştirmek, ona hangi
-**rolün** sahip olduğunu değiştirmek, bağımlılıklarını yeniden bağlamak, çıktı
-şemasını düzenlemek veya düğümü tamamen silmek. Yapısal düğümler (araştırma,
-tartışma, sentez) ve hâlihazırda yürütülmüş düğümler salt okunurdur.
-Düzenleyiciden bir rolü belirli bir adlandırılmış ajana sabitleyemez ve bütçeyi
-düzenleyemezsiniz.
-
-Tek bir plan üzerinde iki düzenleyicinin çalışması, birleştirmeyle değil iyimser
-eşzamanlılıkla çözülür. Her düzenleme, üzerinde yapıldığı `base_revision`
-değerini taşır; eski bir revizyona dayanan bir düzenleme, sessizce başkasınınkinin
-üzerine yazmak yerine “the plan moved on” mesajıyla reddedilir. Geri sarma da bir
-silme değildir — eski öneriyi yeni bir revizyon olarak ekler, böylece revizyon
-zaman çizelgesi yalnızca büyür.
-
-## Dürüst tahminler ya da hiç yok
-
-Onay çubuğundaki tahmin, her rol için gerçek tamamlanmış çalıştırma geçmişinden
-çeyrekler arası (p25–p75) bir bant olarak oluşturulur. Maliyet toplamları, tahmin
-edilebilir düğümleri **toplar**; süre ise toplam değil, DAG üzerindeki **kritik
-yoldur** (paralel dallar çakışır).
-
-Rolü için **tamamlanmış çalıştırma geçmişi olmayan** bir düğüm, `sampleSize: 0` ve
-null aralıklar bildirir. Bu, tam olarak böyle — bilinmiyor — olarak görünür; asla
-uydurulmuş bir nokta değeri olarak değil, çünkü güvenemeyeceğiniz bir tahmin, hiç
-tahmin olmamasından kötüdür. Bazı düğümlerin geçmişi olup bazılarının olmadığında
-toplam kısmi olarak işaretlenir. Etki alanı yalnızca bir düğüm `symbol` veya
-`file` kaynak referansı bildirdiğinde görünür; bunlara sahip olmayan bir düğüm,
-düzyazıdan çıkarım yapmak yerine “bilinmiyor” olarak kalır.
-
-## Tek onay, ardından deterministik yürütme
-
-İşte temel fikir: **ajan planlar; deterministik bir işlev yürütür.** Onayladığınızda,
-LLM’siz ve I/O’suz saf bir işlev olan `OrchestrationMaterializer`, öneriyi gerçek bir
-[pipeline’a](/tr-TR/kilavuz/kavramlar/pipelinelar/) dönüştürür. Aynı öneri ve aynı
-çözümlenmiş roller verildiğinde her zaman aynı DAG’ı üretir. Bu önemlidir, çünkü
-üretilen pipeline, motorun hâlihazırda bedavaya sunduğu her şeyi devralır: yeniden
-başlatmalar arasında askıya alma ve sürdürme, çökme kurtarma, çalıştırma başına
-maliyet ve token toplamları ile çalıştırma ayrıntısı arayüzü.
-
-Onay ayrıca işin ihtiyaç duyduğu iskeleti oluşturur:
-
-- yeni olarak işaretlenmiş rollerin **işe alımını** yapar (ve işe alınan ajan
-  kimliklerini kaydeder, böylece onay sırasındaki bir çökme yinelenen işe alımlar
-  olmadan sürdürülebilir)
-- rolleri gruplayan bir **ekip**
-- üst bileti kaydeden bir **proje**
-- tüm bunları yürüten **pipeline şablonu + çalıştırma**
-
-## Yaşam döngüsü
-
-```
-proposed → approved → executing → synthesizing → completed
-                  ↘                 ↘              failed
-                   ↘                 ↘            cancelled
-```
-
-| Durum          | Anlamı                                                                            |
-| -------------- | --------------------------------------------------------------------------------- |
-| `proposed`     | Plan hazır ve tek seferlik ön onayınızı bekliyor                                  |
-| `approved`     | Onayladınız; materyalizasyon sürüyor (işe alımlar, ekip, proje, pipeline)          |
-| `executing`    | Üretilen pipeline çalışıyor: alt biletler, tartışma, iş                            |
-| `synthesizing` | Alt biletler tamamlandı; sentez adımı teslimatı üretiyor                           |
-| `completed`    | Bitti: üst bilet tamamlandı olarak işaretlenir ve teslimat paylaşılan alanda yayımlanır |
-| `failed`       | Materyalizasyon başarısız oldu ya da üretilen pipeline çalıştırması başarısız oldu |
-| `cancelled`    | İptal ettiniz                                                                     |
-
-Orkestratör öneriyi hâlâ `proposed` durumundayken revize ederken, monoton bir
-**revizyon** numarası öneriyi izler; uygulama hangi revizyonu onayladığınızı
-kaydeder. `propose_orchestration`, durum artık `proposed` olmadığında bir
-revizyonu reddeder.
-
 Bir orkestrasyon her zaman bir **üst bilete** karşı açılır ve tek bir tartışma
 **alanını** paylaşır; böylece tüm çaba tek bir iş öğesine kadar izlenebilir ve
 ekip tek bir odada konuşur.
 
-## Bitince ne olur
+## Ajanlar planlar, bir kişi onaylar
 
-Açık tutulan bir dinleyici, üretilen pipeline’ı izler ve nihai durumunu
-orkestrasyona ve üst bilete geri eşler; böylece tamamlanma ve başarısızlık, zaten
-takip ettiğiniz yerlerde görünür. Orkestrasyon özelliğinin kendi yürütme motoruna
-ihtiyacı yoktur.
+Öneri, onu üreten konuşmada bir kart olarak görünür ve düzenlemek için [Plan Studio](/tr-TR/kilavuz/nasil-yapilir/plan-studio/) içinde açılır. Bir ajan planı önerebilir ve revize edebilir, ancak yalnızca bir kişi onaylayabilir: bunun için bir ajan aracı yoktur. Plan onaylandıktan sonra artık değişmez.
 
-Bir orkestrasyonu istediğiniz zaman iptal edebilirsiniz; iptal, yürütülmekte olan
-işi söker.
+## Tek onay, ardından deterministik yürütme
 
-::::note
-Orkestrasyon, [pipeline’ların](/tr-TR/kilavuz/kavramlar/pipelinelar/) ve
-[biletlerin](/tr-TR/kilavuz/kavramlar/biletler/) üzerine kuruludur. Ayrı bir
-çalışma zamanı olmaktan çok, onların üzerinde bir planlama ve onay katmanıdır.
-::::
+Ajan planlar; deterministik bir işlev yürütür. Onaylamak, öneriyi gerçek bir [pipeline](/tr-TR/kilavuz/kavramlar/pipelinelar/) haline getirir ve bu dönüşümde hiçbir model yer almaz. Aynı öneri her zaman aynı pipeline'ı üretir; bu pipeline da her pipeline çalıştırmasının aldığı şeyi alır: yeniden başlatmalara dayanır, adım başına maliyeti toplar ve çalıştırma sayfasında görünür.
+
+Onay ayrıca yeni rolleri işe alır, rolleri bir **ekip** halinde gruplar, üst bileti bir **proje** altına kaydeder ve pipeline çalıştırmasını başlatır. Çalıştırma, onu onaylayan kişi adına hareket eder.
+
+## Bütçe çalıştırmayı tutar
+
+Onaylamadan önce onay çubuğu, planın tahminini bütçesiyle karşılaştırır ve aşabilecek bir planı işaretler. Çalışırken sunucu her yeni adımdan önce harcamayı denetler. Bütçeye ulaşıldığında çalıştırma tutulur: yeni hiçbir şey başlamaz, ancak zaten çalışan adımlar tamamlanır. Çalıştırmayı talep eden kişiye bildirim gönderilir ve kişi, pipeline çalıştırma sayfasındaki **Sınırı artır** ile devam ettirebilir. Çalıştırmanın izlediği hedefler aynı bütçeye dahil edilir.
 
 ## Ayrıca bakınız
 

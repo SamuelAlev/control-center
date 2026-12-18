@@ -2,13 +2,13 @@
 title: Kecerdasan kode
 description: Mengapa agen membutuhkan compiler, pencari struktural, dan debugger — dan pertanyaan apa yang dijawab masing-masing yang tidak dapat dijawab oleh yang lain.
 slug: id-ID/panduan-pengguna/konsep/kecerdasan-kode
-sourceHash: 36b332ff84e0bd8f70d0fe6e8cc1faad3ffca2ed
+sourceHash: bd5832dbc5150e064bd3bda41e4001af913f0d2c
 ---
 
 Control Center memberi agen empat cara untuk memahami kode di luar sekadar membacanya. Keempatnya menjawab pertanyaan yang benar-benar berbeda, dan alasan ada empat alih-alih satu adalah karena tidak ada satu mekanisme pun yang dapat menjawab semuanya.
 
 | Mekanisme            | Menjawab                                          | Biaya                                  |
-| -------------------- | ------------------------------------------------- | -------------------------------------- |
+| -------------------- | ------------------------------------------------ | -------------------------------------- |
 | **Graf kode**        | Apa yang ada di sini, dan apa yang bergantung padanya | Satu proses indeks; murah untuk dikueri |
 | **Server bahasa**    | Apakah ini benar-benar terkompilasi, dan apa tipe ini | Satu proses server per proyek          |
 | **Pencarian struktural** | Di mana BENTUK ini muncul                     | Satu penguraian per file               |
@@ -22,17 +22,9 @@ Tanpa server bahasa, agen baru mengetahuinya saat pengujian — atau tidak perna
 
 Jadi manfaat utamanya sebenarnya bukan alat `lsp`. Manfaatnya adalah `write`, `edit`, dan `apply_patch` dibungkus: setelah setiap penulisan, file melewati server bahasa dan diagnostik yang **baru muncul** dilipat ke dalam hasil alat. Agen langsung tahu bahwa ia merusak build pada saat ia merusaknya, terlepas dari apakah ia sempat terpikir untuk bertanya.
 
-### Hanya diagnostik baru
+Hanya diagnostik baru yang dilaporkan. Mengulangi apa yang sudah diberitahukan kepada agen hanya mengisi hasil dengan kebisingan yang membuat agen terbiasa melewatinya, dan satu error baru ikut terlewat bersamanya. Diagnostik yang hanya bergeser beberapa baris ke bawah bukan hal baru.
 
-Mengulangi apa yang sudah diberitahukan kepada agen lebih buruk daripada tidak mengatakan apa pun: hal itu mengisi hasil dengan kebisingan yang membuat agen terbiasa melewatinya begitu saja, dan satu error baru ikut terlewat bersamanya. Sebuah catatan per eksekusi melacak apa yang sudah dilaporkan, dengan kunci berupa tingkat keparahan, kode, dan pesan — **bukan** posisi, sehingga diagnostik yang hanya bergeser empat baris ke bawah tidak dilaporkan ulang sebagai baru.
-
-### Bersifat malas, dan jujur tentang ketidakhadirannya
-
-Tidak ada server yang dimulai saat boot. Sebuah server dimulai pada permintaan pertama yang membutuhkannya, yang hampir selalu merupakan edit pertama pada file yang diklaimnya, dan server yang menganggur akan dibersihkan. Host yang tidak pernah menyentuh Dart tidak akan pernah memulai analyzer.
-
-Deteksi adalah sebuah **irisan**: penanda root harus ada di checkout *dan* biner-nya harus dapat di-resolve. Penanda saja hanya mengatakan "proyek ini adalah Python" dan tidak mengatakan apa pun tentang apakah server-nya terpasang; biner yang dapat di-resolve saja hanya mengatakan bahwa host memiliki toolchain dan tidak mengatakan apa pun tentang checkout ini. Hanya keduanya bersama-sama yang berarti sebuah kueri dapat berhasil, dan alat yang ditawarkan tetapi selalu gagal lebih buruk daripada alat yang tidak ada.
-
-Apa yang dapat dipengaruhi sebuah repositori sengaja dibuat kecil. Server berasal dari tabel bawaan, tidak pernah dari berkas di checkout, dan biner di dalam proyek (`node_modules/.bin`) hanya dipakai saat run berada di dalam sandbox. Language server adalah program yang berjalan di mesin server, jadi sebuah repositori tidak berhak menamai salah satunya.
+Server bahasa dimulai pada permintaan pertama yang membutuhkannya, biasanya edit pertama pada berkas yang diklaimnya, dan hanya ketika checkout memiliki berkas penanda proyek dan binary server terpasang di host. Server yang menganggur dihentikan. Server berasal dari daftar bawaan, tidak pernah dari berkas di checkout, dan binary di dalam proyek (`node_modules/.bin`) hanya dipakai ketika run berjalan dalam sandbox: sebuah repositori tidak boleh menamai program yang berjalan di mesin server.
 
 ## Mengapa pencarian struktural, padahal grep sudah ada
 
@@ -48,15 +40,7 @@ if ($X != null) $X.dispose()
 
 Pola ini cocok dengan penjaga yang membuang apa yang diujinya, dan tidak cocok dengan penjaga yang membuang hal lain. Itu adalah kelas bug yang sama sekali tidak dapat Anda ekspresikan secara tekstual.
 
-### Alat ini berjalan di atas tree-sitter yang sudah tertaut
-
-Tidak ada mesin kedua. `cc_natives` sudah memuat tree-sitter dan grammar-nya untuk graf kode, lengkap dengan cache kueri terkompilasi dan tabel bahasa. Pencocoknya murni Dart di atas pohon yang memang sedang diuraikan. Mesin struktural kedua akan berarti parser kedua, rangkaian grammar kedua yang harus dibangun dan disiapkan untuk setiap platform, serta dua jawaban untuk "apa itu ekspresi pemanggilan".
-
-### Sebuah fragmen perlu tempat untuk hidup
-
-Sebuah grammar hanya mendefinisikan apa itu sebuah *file* secara utuh. Jika diuraikan mentah-mentah pada tingkat atas Dart, `dispose(x)` adalah **signature fungsi** yang sepenuhnya valid — deklarasi bernama `dispose` yang menerima parameter `x` — tanpa ada error di mana pun yang membocorkannya. Pencocok yang dibangun di atas penguraian itu akan mencari deklarasi, tidak menemukan pemanggilan apa pun, dan melaporkan "tidak ada kecocokan" untuk pola yang sebenarnya tidak pernah dibaca sesuai penampilannya.
-
-Jadi sebuah pola dicoba dalam tangga kerangka — pernyataan, ekspresi, anggota kelas, tingkat atas — dan kerangka pertama yang menerimanya yang menang. Fragmen yang tidak diterima oleh konteks mana pun dilaporkan sebagai tidak dapat diuraikan, alih-alih dicari lalu diam-diam tidak ditemukan.
+Fragmen seperti `dispose(x)` dapat dibaca dengan beberapa cara, sehingga pola dicoba sebagai pernyataan, ekspresi, anggota kelas, dan deklarasi tingkat atas, dan pembacaan pertama yang dapat diurai menang. Fragmen yang tidak dapat diurai dengan cara apa pun dilaporkan sebagai tidak dapat diurai, alih-alih dicari lalu diam-diam tidak ditemukan.
 
 ## Mengapa penulisan ulang memakai staging alih-alih langsung menulis
 
@@ -72,15 +56,7 @@ Siklus pernyataan print adalah: tambahkan print, jalankan seluruhnya lagi, baca 
 
 Frame yang berhenti menjawab semua pertanyaan tentang momen itu sekaligus — setiap variabel lokal, setiap pemanggil, dan ekspresi yang dievaluasi dalam scope milik frame itu sendiri. Untuk proses yang macet atau kegagalan yang hanya terulang sekali dalam sepuluh kali eksekusi, itulah perbedaan antara seharian dan satu menit.
 
-### Dibatasi seperti kurungan, dan karena alasan yang sama
-
-Adapter debug memiliki sebuah **proses yang berhenti** yang memegang apa pun yang dipegang proses itu — port, lock, koneksi basis data. Sesi yang tidak dijalankan siapa pun adalah kebocoran yang hidup lebih lama daripada giliran yang memulainya. Karena itu ada TTL yang tegas, tepat satu sesi per percakapan, dan `launch` kedua ditolak alih-alih diam-diam menggantikan yang pertama: agen yang memulai sesi kedua tanpa mengakhiri yang pertama hampir pasti telah kehilangan jejak sesi pertama.
-
-### Satu transport, dua protokol
-
-Debug Adapter Protocol berbagi framing `Content-Length` milik Language Server Protocol dan tidak berbagi apa pun di atasnya — kunci korelasi yang berbeda, bentuk kegagalan yang berbeda, dan jenis pesan ketiga (peristiwa) yang tidak memiliki padanan di LSP. Framing-nya berada di satu tempat; protokol-protokolnya duduk di atasnya secara terpisah.
-
-Menulis framing dua kali akan berarti dua jawaban untuk "sebuah pesan membentang dua chunk", "sebuah chunk memuat tiga pesan", dan "server menulis banner ke stdout sebelum frame pertamanya", dan hanya salah satunya yang akan mendapatkan perbaikan.
+Sesi debug menahan proses yang dihentikan beserta apa pun yang dipegangnya: port, kunci, atau koneksi database. Sesi yang tidak dikendalikan siapa pun akan bertahan melampaui giliran yang memulainya, sehingga setiap sesi berakhir paling lama 30 menit.
 
 ## Terkait
 

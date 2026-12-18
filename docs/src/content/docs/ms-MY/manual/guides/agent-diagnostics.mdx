@@ -2,10 +2,8 @@
 title: Diagnosis ejen
 description: Telusuri log larian, pemeriksaan penyesuai, status pelayan dan diagnostik hos apabila ejen berhenti menghasilkan larian.
 slug: ms-MY/manual-pengguna/panduan-cara/diagnosis-ejen
-sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
+sourceHash: 44fd765dfcbeaf3e331aea8975346f28d9c3da6a
 ---
-
-Panduan ini menunjukkan cara mengetahui mengapa sesuatu ejen tidak menghasilkan larian.
 
 Bekerja dari atas ke bawah: larian ejen itu sendiri dahulu, kemudian bahagian belakangnya, kemudian pelayan, kemudian hos.
 
@@ -13,68 +11,45 @@ Bekerja dari atas ke bawah: larian ejen itu sendiri dahulu, kemudian bahagian be
 
 **Tetapan → Ruang kerja → Ejen** → pilih ejen itu → **Log**.
 
-Setiap larian menunjukkan lencana status, tempoh ("Running…" semasa masih berjalan), masa mula dan tamatnya, PID-nya dan penyesuai yang digunakannya. **Lihat** membuka strim peristiwa mentah larian itu. **Henti** menghentikan paksa proses yang sedang berjalan dan menandakan larian itu "Killed by user"; **Henti paksa yang berjalan** dalam pengepala melakukan perkara yang sama untuk setiap larian ejen itu yang sedang berjalan dalam ruang kerja ini. Anda hanya boleh melihat dan menghentikan larian ejen langsung dalam ruang kerja yang anda sertai; pemilik pelayan melihat dan menghentikan kesemuanya.
+**Lihat** membuka strim peristiwa mentah larian. **Henti** menghentikan larian yang sedang berjalan, dan **Henti paksa yang berjalan** menghentikan setiap larian aktif bagi ejen itu dalam ruang kerja ini.
 
 Baca seperti ini:
 
-- **Tiada larian langsung** — penghantaran tidak pernah berlaku. Sebutan dalam penggubah ialah `@` campur aksara perkataan (huruf, digit, garis bawah). Peleraiannya ialah padanan tepat atau awalan pada nama ejen, jadi `@code-reviewer` dihuraikan sebagai `code` dan masih boleh membangkitkan ejen bernama `code-reviewer`. Nama yang mengandungi ruang tidak boleh disebut sebagai satu token. Kemudian pergi ke langkah 2.
-- **Larian yang tamat serta-merta dengan ralat** — buka **Lihat**. Kegagalan melancarkan bahagian belakang muncul di sini sebagai ralat proses. "Pelayan ini tiada kotak pasir, jadi hanya pemiliknya boleh menjalankan ejen di sini." bermakna mesin pelayan tiada kotak pasir OS dan anda bukan pemiliknya; lihat [Konfigurasikan polisi kotak pasir](/ms-MY/manual-pengguna/panduan-cara/polisi-kotak-pasir/#ejen-saya-ditolak-dengan-pelayan-ini-tiada-kotak-pasir).
-- **Larian yang tersekat pada "Running…"** — hentikannya, kemudian semak **Tamat masa senyap (minit)** dalam tab **Tetapan** ejen itu. Tamat masa yang tidak ditetapkan menggunakan lalai setiap modus.
-- **Larian selesai tanpa output berguna** — status log larian kekal `completed` bagi larian yang tamat tanpa hasil yang diisytiharkannya; isyarat jujurnya ialah teks ringkasan, bukan lencana.
-
-Tab Log tidak menunjukkan kos. Untuk perbelanjaan, gunakan jadual setiap ejen dalam **Kebolehcerapan → Wawasan**.
+- **Tiada larian langsung.** Mesej itu tidak pernah sampai kepada ejen. Semak sama ada mesej anda menyebutnya dengan `@` dan namanya, kemudian pergi ke langkah 2.
+- **Larian yang tamat serta-merta dengan ralat.** Buka **Lihat**. Kegagalan melancarkan bahagian belakang muncul di sini sebagai ralat proses. "Pelayan ini tiada kotak pasir, jadi hanya pemiliknya boleh menjalankan ejen di sini." bermakna mesin pelayan tiada kotak pasir OS dan anda bukan pemiliknya; lihat [Konfigurasikan polisi kotak pasir](/ms-MY/manual-pengguna/panduan-cara/polisi-kotak-pasir/#ejen-saya-ditolak-dengan-pelayan-ini-tiada-kotak-pasir).
+- **Larian yang tersekat pada running.** Hentikannya, kemudian semak **Tamat masa senyap (minit)** di bawah **Lanjutan** dalam tab **Tetapan** ejen itu.
+- **Larian yang selesai tanpa output berguna.** Status hanya menyatakan bahawa larian itu tamat; baca ringkasannya untuk melihat sama ada ia melakukan kerja.
 
 ## 2. Semak bahagian belakang ejen
 
-**Tetapan → Pelayan → Penyedia model** (`/settings/server/providers`).
+**Tetapan → Pelayan → Penyedia model**.
 
-Senarai **Pelari dikesan** menunjukkan setiap penyesuai dengan hasil pemeriksaannya — versi yang dipasang, "Menyemak…", atau "Tidak dijumpai" — beserta laluan yang diselesaikan dan cip keupayaan bagi CLI yang ditemui. Klik **Muat semula** dalam pengepala halaman untuk memeriksa semula.
-
-Pemeriksaan itu berjalan pada mesin yang menghoskan `cc_server`, bukan pada mesin yang anda sedang lihat. Jika anda berada pada klien web atau peranti berganding, "Tidak dijumpai" bermaksud CLI itu tiada pada hos pelayan.
+Senarai **Pelari dikesan** menunjukkan hasil pemeriksaan setiap penyesuai (versi yang dipasang, **Menyemak…** atau **Tidak dijumpai**) dan laluannya. Klik **Muat semula** untuk memeriksa semula. Pemeriksaan itu berjalan pada mesin yang menghoskan pelayan, bukan pada mesin yang anda sedang lihat: "Tidak dijumpai" pada klien web atau peranti berganding bermakna CLI tiada pada hos pelayan.
 
 Dua perkara untuk disahkan:
 
-- **Ejen memang mempunyai penyesuai yang ditetapkan.** Ejen dengan penyesuai kosong dihantar ke **Control Center (built-in)** dan log larian merekodkan `cc-harness`, jadi transkrip menamakan apa yang berjalan. Dengan tiada model juga, ia meminta model lalainya daripada Anthropic — yang gagal dengan `No credential for provider "anthropic"` melainkan anda telah menyambungkan akaun Anthropic. Pakar yang disemai disertakan tanpa penyesuai.
-- **Penyesuai terbina mempunyai model.** Senarai modelnya datang secara langsung daripada penyedia yang disambungkan lebih jauh ke bawah pada halaman yang sama, jadi penyedia yang tiada kelayakan tersimpan menyumbang sifar model.
+- **Ejen mempunyai penyesuai.** Ejen tanpa penyesuai berjalan pada **Control Center (built-in)**. Dengan tiada model juga, ia meminta model lalainya daripada Anthropic, yang gagal dengan `No credential for provider "anthropic"` melainkan anda telah menyambungkan akaun Anthropic.
+- **Penyesuai terbina mempunyai model.** Senarai modelnya datang daripada penyedia yang disambungkan lebih jauh ke bawah pada halaman yang sama, jadi penyedia tanpa kelayakan menyumbang sifar model.
 
-Katalog penyesuai itu sendiri adalah tetap — tiada cara untuk mendaftarkan penyesuai baharu. Apa yang boleh anda ubah bagi setiap penyesuai di sini ialah argumen pelancaran dan pemboleh ubah persekitarannya. Perhatikan bahawa pembatalan persekitaran bagi setiap penyesuai secara senyap mengalahkan akaun penyedia yang disambungkan apabila kelayakan diselesaikan.
+**Argumen tambahan** dan **Pemboleh ubah persekitaran** yang anda tetapkan bagi setiap penyesuai pada halaman ini kekal pada peranti anda dan tidak sampai kepada larian.
 
 ## 3. Semak pelayan
 
-**Tetapan → Pelayan → Sambungan & status** (`/settings/server/connection`) menunjukkan pelayan mana yang sedang dihubungi oleh klien ini dan apa yang dilaporkannya.
+**Tetapan → Pelayan → Sambungan & status** menunjukkan pelayan mana yang sedang dihubungi oleh klien ini dan apa yang dilaporkannya.
 
-Untuk pelayan tanpa kepala, `GET /healthz` ialah maklumat yang sama tanpa klien. Ia tidak disahkan dan terbuka kepada CORS secara reka bentuk:
+Untuk pelayan tanpa kepala, `GET /healthz` memberikan maklumat yang sama tanpa klien, dan tanpa log masuk:
 
 ```
 curl http://localhost:9030/healthz
 ```
 
-Ia mengembalikan status pelayan, masa hidup dalam saat, bilangan sambungan langsung, port terikat, versi binaan dan SHA git, versi skema ruang kerja, versi katalog RPC, id, nama dan cap jari identiti pelayan, sama ada ikatan itu tidak selamat dan blok `codeGraph` dengan kiraan `watching` / `indexing` / `pending`. Apabila sesuatu cache telah menerima trafik, ia turut menyertakan blok `caches`; pelayan demo menambah `demo: true`.
-
-Dua perkara yang wajar diketahui apabila sesuatu perubahan "berfungsi dalam ujian tetapi tidak dalam apl":
-
-- Desktop melancarkan binari `cc_server` **prabina** dan mengutamakannya berbanding sumber. Op RPC atau alat MCP baharu tidak muncul sehingga binari itu dibina semula, dan log boot mencatat amaran apabila SHA git proses anak itu berbeza daripada SHA apl.
-- Desktop menghentikan paksa pelayan yang dijanakannya yang tidak mencetak sepanduk sedia dalam masa 20 saat dan jatuh ke skrin ralat.
-
 ## 4. Semak hos
 
-**Tetapan → Pelayan → Penyelenggaraan** dibuka pada **Diagnostik & privasi** (`/settings/server/maintenance?section=diagnostics`), iaitu bahagian peringkat hos bagi halaman itu. Ia membawa:
+**Tetapan → Pelayan → Penyelenggaraan** dibuka pada **Diagnostik & privasi**:
 
-- **Kotak pasir** — togel induk, bahagian belakang yang dikesan dan petunjuk pemasangan. Hanya bahagian belakang yang dikesan datang daripada pelayan; lihat amaran di bawah.
-- **Carian semantik** — kitaran hayat model pembenaman pada peranti: dipasang, sedang memuat turun dengan peratusan, tidak dipasang, atau ralat pemasangan. Sehingga ia dipasang, carian memori dan kod kekal berasaskan kata kunci sahaja.
-- **Tingkah laku sistem** — kekalkan komputer terjaga semasa ejen berjalan.
-- **Tahap log** — naikkannya sebelum menghasilkan semula sesuatu kegagalan.
-- **Privasi** — sama ada kandungan diff mentah boleh diteruskan kepada model ejen dan sama ada laporan ranap dihantar.
-
-**Pulihkan lalai peranti**, di sebelah tajuk, memulihkan apa yang disimpan peranti ini untuk bahagian halaman ini: kotak pasir dihidupkan dengan bahagian belakang dipilih secara automatik, kekal terjaga dihidupkan, pengelogan dimatikan. Ia membiarkan dua togol privasi seperti yang anda tetapkan, dan ia dilumpuhkan apabila tiada apa berbeza daripada lalai.
-
-:::caution[Bahagian ini melaporkan hos dan kawalannya berada di pihak klien]
-Pengesanan dan penguatkuasaan sependapat: apabila pengesan melaporkan bahagian belakang natif, larian ejen pada hos itu memang benar-benar dibalut dengannya. Tetapi pengesan ialah satu-satunya perkara yang langsung dalam bahagian ini. Togel induk dan pemilih bahagian belakang ialah keutamaan yang disimpan pada peranti anda dan pelayan tidak membaca mana-mana daripadanya — suis pelayan sendiri ialah `--sandbox` (`on` secara lalai, `off` untuk menarik diri).
-
-Jadi amaran di sini wajar ditindaklanjuti. Pada hos tanpa bahagian belakang, ia ialah sebab sebenar mengapa sesiapa selain pemilik pelayan tidak dapat menjalankan ejen langsung. Untuk mengesahkan keadaan pelayan itu, baca log permulaannya: ia mencetak `agent sandbox ON` dengan nota bahagian belakang, `no OS-native agent sandbox on this host` dengan petunjuk pemasangan, atau `agent sandbox DISABLED by --sandbox off`, dan baris pendedahannya membawa `sandbox=native`, `sandbox=unavailable` atau `sandbox=off`. `GET /healthz` tiada medan kotak pasir.
-
-Di mana tiada bahagian belakang (Windows sentiasa, Linux atau WSL2 tanpa `bwrap` dan `socat`), hanya larian yang pemilik pelayan bertanggungjawab ke atasnya dimulakan, dan larian orang lain ditolak. Larian yang dimulakan di sana, dan setiap larian di bawah `--sandbox off`, **tidak** dikotak pasirkan dan apa yang membataskannya ialah checkout perbualan itu sendiri, token hos kod baca sahajanya dan gerbang push, guardrail tindakan, sanitasi persekitaran dan permukaan alat yang dibenarkan oleh modusnya.
-:::
+- **Kotak pasir**: sama ada hos ini mempunyai kotak pasir OS, dan backend yang mana. Untuk menyemak apa yang dikuatkuasakan oleh pelayan itu sendiri, lihat [Semak sama ada larian ejen anda berada dalam kotak pasir](/ms-MY/manual-pengguna/panduan-cara/polisi-kotak-pasir/#semak-sama-ada-larian-ejen-anda-dikotak-pasirkan).
+- **Carian semantik**: sama ada model pembenaman pada peranti telah dipasang. Sehingga ia dipasang, carian memori dan kod kekal berasaskan kata kunci sahaja.
+- **Tahap log**: naikkannya sebelum menghasilkan semula sesuatu kegagalan.
 
 ## Kegagalan biasa
 
@@ -86,23 +61,19 @@ Pasang CLI itu **pada hos pelayan**, kemudian klik **Muat semula** pada halaman 
 
 Baca apa yang dicetak oleh git atau ejen. `Control Center policy: …` bermakna satu peraturan tindakan menolaknya atau kelulusan tidak dijawab: semak **Push ke remote** dan **Buka pull request** di **Tetapan → Ruang kerja → Kebenaran ejen**. Jika git menyatakan Control Center tiada kelayakan GitHub yang boleh push, pasang GitHub App pada repo itu atau sambungkan GitHub.
 
-### Carian semantik tidak mengembalikan apa-apa yang berguna
-
-Semak **Tetapan → Pelayan → Penyelenggaraan → Carian semantik**. Sehingga model pembenaman dipasang, carian hanyalah berasaskan kata kunci. Baris yang ditulis sebelum model dipasang tidak pernah diisi semula, jadi ia kekal berasaskan kata kunci sahaja walaupun selepas itu.
-
 ### Pelayan langsung tidak but
 
-Pustaka natif diperlukan dan tiada modus terdegradasi. dylib, atau pelari mod kod (`bin/codemode/cc_codemode`) yang hilang, menyebabkan `cc_server` enggan dimulakan dan menamakan pesalah itu dalam ralat. Sediakan natif dengan `scripts/natives/build_natives.sh` dan bina semula binari pelayan dengan `scripts/build_server.sh`.
+Pustaka natif atau pelari mod kod yang hilang menyebabkan pelayan enggan dimulakan dan menamakan fail yang hilang. Tiada mod terdegradasi: pasang semula, atau bagi binaan sumber, sediakan natif dengan `scripts/natives/build_natives.sh` dan bina semula dengan `scripts/build_server.sh`.
 
 ### Skrip gagal, atau mod kod tidak ditawarkan
 
-Untuk melihat apa yang dilakukan skrip [mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/), buka rekod skrip daripada **Buka rekod** pada barisnya dalam perbualan, atau daripada **Kebolehcerapan → Pelaksanaan kod**. Rekod itu menyatakan bagaimana skrip tamat dalam bahasa mudah (kehabisan masa, kehabisan masa pemproses, mencapai had memori, membuang ralat), dan menyenaraikan setiap panggilan alat yang dibuatnya bersama sama ada guardrail membenarkannya, seseorang meluluskannya atau ia ditolak.
+Untuk melihat apa yang dilakukan oleh skrip [mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/), buka rekod skrip itu daripada **Buka rekod** pada barisnya dalam perbualan, atau daripada **Pelaksanaan kod** pada halaman **Kebolehcerapan**.
 
-Jika ejen tidak mempunyai alat `repl` langsung, buka **Tetapan → Ruang kerja → Mod kod**. Di bawah **Status**, **Pada pelayan ini** menyatakan **Tersedia** atau **Tidak tersedia**; **Tidak tersedia** bermakna pelayan tidak dapat mengunci pelari skrip pada hosnya, dan halaman itu memetik sebabnya. Log permulaan pelayan mempunyai baris yang sama (`code_mode=…`). Larian tanpa ruang kerja, yang had ruang kerjanya tidak dapat dibaca atau yang log larian tidak dapat ditulis juga tidak mendapat `repl`, dan memanggil alatnya secara langsung.
+Jika ejen tidak mempunyai alat `repl` langsung, buka **Tetapan → Ruang kerja → Mod kod**. **Tidak tersedia** di situ bermakna pelayan tidak dapat menjalankan skrip pada hosnya, dan halaman itu memetik sebabnya. Log permulaan pelayan mempunyai baris yang sama (`code_mode=…`).
 
 ### Sesuatu tindakan ditolak secara senyap
 
-Keputusan guardrail `prompt` tanpa pelulus yang bersambung ditolak, memang disengajakan. Semak peraturan ruang kerja itu di bawah **Tetapan → Ruang kerja → Kebenaran ejen**.
+Permintaan kelulusan yang tiada siapa jawab dikira sebagai ditolak apabila tempoh menunggunya tamat. Semak peraturan ruang kerja di bawah **Tetapan → Ruang kerja → Kebenaran ejen**.
 
 ## Panduan berkaitan
 

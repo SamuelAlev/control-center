@@ -2,7 +2,7 @@
 title: Votre premier espace de travail
 description: Créez un espace de travail, enregistrez-y un dépôt et constatez la frontière d’isolation par vous-même.
 slug: fr-CA/manuel/tutoriels/premier-espace-de-travail
-sourceHash: d460acba4d4c2b430d91d55579c849037ff804b1
+sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
 ---
 
 ## Ce que vous allez créer
@@ -14,52 +14,35 @@ sourceHash: d460acba4d4c2b430d91d55579c849037ff804b1
 - Six agents amorcés, dont un que vous avez configuré assez complètement pour qu’il s’exécute
 - Un deuxième espace de travail, vide, qui prouve la frontière d’isolation
 
-L’intégration initiale a déjà créé un espace de travail pour vous. Ce tutoriel en crée un nouveau délibérément, pour que vous voyiez chaque partie du processus.
+L’intégration initiale a déjà créé un espace de travail pour vous. Ce tutoriel en crée un nouveau, pour que vous voyiez chaque partie du processus.
 
-Créer un espace de travail demande le propriétaire du serveur, c’est-à-dire la personne qui a configuré le serveur. Sur un ordinateur de bureau qui exécute son propre serveur, c’est vous. Sur le serveur de quelqu’un d’autre, **Ajouter un espace de travail** affiche « Seul le propriétaire du serveur peut créer des espaces de travail. Demandez-lui d’en créer un, ou demandez à un administrateur d’espace de travail de vous inviter. » Faites l’une de ces deux choses et suivez le reste du tutoriel dans cet espace de travail. L’enregistrement d’un dépôt à l’étape 2 demande un administrateur d’espace de travail, et le deuxième espace de travail de l’étape 4 demande de nouveau le propriétaire du serveur.
+Vous devez être le propriétaire du serveur, la personne qui l'a installé : elle seule peut créer des espaces de travail. Sur un poste de bureau qui exécute son propre serveur, c'est vous.
 
-Avant de commencer, choisissez un checkout Git qui remplit ces trois conditions — l’étape d’enregistrement refuse tout le reste :
-
-- il se trouve à l’intérieur d’un arbre de travail git
-- il possède un dépôt distant `origin`
-- ce dépôt distant pointe vers github.com, gitlab.com ou bitbucket.org
+Avant de commencer, choisissez un dépôt Git local sur la machine qui exécute le serveur, dont le remote `origin` pointe vers github.com, gitlab.com ou bitbucket.org.
 
 ## Étape 1 : Créer un espace de travail
 
 1. Cliquez sur la puce d’espace de travail dans la barre de titre
 2. Choisissez **Ajouter un espace de travail…**
 3. Saisissez un nom qui identifie le projet, comme « api-service » ou « frontend-v2 »
-4. Facultativement, choisissez un logo
-5. Cliquez sur **Ajouter un espace de travail**
+4. Cliquez sur **Ajouter un espace de travail**
 
-Control Center bascule vers le nouvel espace de travail et arrive sur sa boîte de réception (`/workspaces/<id>/inbox`).
+Control Center bascule vers le nouvel espace de travail et affiche sa boîte de réception. L'espace de travail comprend un agent CEO, cinq spécialistes (`qa`, `architect`, `engineer`, `librarian` et `content-synthesizer`) et les pipelines intégrés.
 
-En arrière-plan, le serveur publie un événement `WorkspaceCreated` et amorce l’espace de travail avec :
-
-- un **agent CEO**, dont la persona est la coordination et la délégation
-- cinq spécialistes — `qa`, `architect`, `engineer`, `librarian` et `content-synthesizer` — chacun avec ses propres instructions et skills
-- les modèles de pipeline intégrés et leurs lignes de déclencheur
-
-Chaque espace de travail que vous créez reçoit tout cela, pas seulement le premier.
-
-**Point de contrôle.** Ouvrez **Paramètres → Espace de travail → Agents**. Six agents figurent dans l’effectif, chacun avec un anneau d’état vide.
+Vérifiez-le : ouvrez **Paramètres → Espace de travail → Agents**. Six agents figurent dans l’effectif, chacun avec un anneau d’état vide, car aucun n’a encore été exécuté.
 
 ## Étape 2 : Enregistrer un dépôt
 
 1. Allez dans **Paramètres → Espace de travail → Dépôts**
 2. Cliquez sur **Ajouter un dépôt**
-3. Naviguez jusqu’à votre checkout. La boîte de dialogue parcourt les dossiers de la machine qui exécute `cc_server` — et non votre client — et reste à l’intérieur des racines que ce serveur expose (le répertoire personnel de son utilisateur par défaut). Un checkout git reçoit une icône de dossier distincte et une case à cocher ; un dossier ordinaire ne reçoit ni l’une ni l’autre, de sorte que seuls les checkouts peuvent être sélectionnés.
-4. Cochez un ou plusieurs checkouts et enregistrez le lot. Les sélections sont conservées pendant que vous naviguez, de sorte que vous pouvez en réunir plusieurs en une seule passe et qu’un mauvais choix ne fait jamais perdre les autres.
+3. Parcourez jusqu'à votre dépôt local. La boîte de dialogue affiche les dossiers de la machine qui exécute le serveur, et non de votre client.
+4. Sélectionnez le dépôt local et cliquez sur **Ajouter un dépôt**
 
-Control Center lit le dépôt distant `origin` de chaque checkout, résout le propriétaire et le dépôt, puis crée la ligne de dépôt **à l’intérieur de cet espace de travail**. Il n’y a pas de deuxième étape pour le lier : c’est l’enregistrement qui lui donne sa portée.
-
-Enregistrer le même checkout dans un autre espace de travail plus tard crée une deuxième ligne de dépôt indépendante avec son propre identifiant. D’un espace de travail à l’autre, un checkout est identifié par son chemin dans le système de fichiers, jamais par son identifiant.
-
-**Point de contrôle.** Le dépôt apparaît dans la liste avec son `owner/repo` et la branche courante.
+Vérifiez-le : le dépôt apparaît dans la liste avec son nom `owner/repo` et sa forge.
 
 ## Étape 3 : Rendre un agent exécutable
 
-Les six agents que cet espace de travail vient d’amorcer n’ont ni adaptateur ni modèle. Le lancement les exécute sur **Control Center (built-in)** et, comme aucun modèle n’est défini, demande à Anthropic son modèle par défaut — de sorte qu’ils ne fonctionnent que si vous avez connecté un compte Anthropic, et sur un modèle que vous n’avez pas choisi si c’est le cas. L’intégration initiale appose son choix sur chaque agent du premier espace de travail, une seule fois ; un espace de travail que vous créez par la suite démarre avec les six agents non définis. Définissez-en un maintenant.
+Les agents de cet espace de travail n'ont encore ni adaptateur ni modèle : l'intégration ne les a configurés que dans votre premier espace de travail. Configurez-en un maintenant.
 
 1. Ouvrez **Paramètres → Espace de travail → Agents**
 2. Sélectionnez `engineer` dans l’effectif
@@ -68,17 +51,15 @@ Les six agents que cet espace de travail vient d’amorcer n’ont ni adaptateur
 
 **Point de contrôle.** Rouvrez l’agent : les deux champs conservent vos choix.
 
-Chaque agent porte son propre adaptateur et son propre modèle, alors répétez l’opération pour tout autre agent que vous comptez utiliser. [Créer et configurer un agent](/fr-CA/manuel/guides/creer-agent/) couvre le reste du formulaire.
-
 ## Étape 4 : Constater la frontière d’isolation
 
 Créez un deuxième espace de travail à partir de la puce de la barre de titre, exactement comme à l’étape 1. Puis examinez-le :
 
 - **Paramètres → Espace de travail → Dépôts** est vide. Le dépôt que vous avez enregistré il y a une minute ne s’y trouve pas.
-- **Paramètres → Espace de travail → Agents** contient six agents, mais ce sont des lignes différentes — l’adaptateur que vous avez défini à l’étape 3 a disparu.
+- **Paramètres → Espace de travail → Agents** contient six agents, mais ce sont d'autres agents : l’adaptateur que vous avez défini à l’étape 3 n’est pas défini ici.
 - La liste des espaces, les tickets et la mémoire sont tous vides.
 
-Rien n’a fui, parce qu’il n’y a rien d’où fuir : les lignes de chaque espace de travail vivent dans le fichier de base de données propre à cet espace de travail. Une lecture entre espaces de travail n’est pas une requête qui se fait filtrer, c’est une requête qui n’a nulle part où s’exécuter. Supprimer un espace de travail revient à supprimer le lien vers un fichier.
+Chaque espace de travail conserve ses données dans sa propre base, de sorte que rien de l'un ne peut atteindre l'autre.
 
 Revenez en arrière avec la puce de la barre de titre, ou ouvrez **Gérer les espaces de travail** pour les voir côte à côte.
 

@@ -38,6 +38,7 @@ import 'package:cc_persistence/database/daos/cache_dao.dart';
 import 'package:cc_persistence/database/daos/review_dao.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:cc_server_core/src/pr_review/pr_cache_codec.dart';
+import 'package:cc_server_core/src/pr_review/pr_hidden_comments.dart';
 import 'package:rhttp/rhttp.dart';
 
 part 'pr_review/cached_pr_review_helpers.dart';
@@ -1497,6 +1498,8 @@ class CachedPrReviewRepository implements PrReviewRepository {
     if (perReview.isEmpty) {
       return reviews;
     }
+    // The same answer says which summaries are hidden on the forge.
+    reviews = withHiddenReviewSummaries(reviews, perReview);
     final byId = <int, List<ForgeReaction>>{
       for (final r in perReview)
         if (r.reactions.isNotEmpty) r.reviewId: r.reactions,
@@ -1706,7 +1709,7 @@ class CachedPrReviewRepository implements PrReviewRepository {
           cancelToken: token,
         );
         return _enrichIssueCommentReactions(
-          comments,
+          await withHiddenIssueComments(_client, comments, prNumber, token),
           prNumber: prNumber,
           cancelToken: token,
         );

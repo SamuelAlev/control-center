@@ -2,23 +2,18 @@
 title: Concepts
 description: How Control Center works and why it is built this way — the background reading behind the guides.
 slug: en-GB/manual/concepts
-sourceHash: 3e23df9ccb32aa3a751179a3ff5a2628b712f1b0
+sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
 ---
 
-These pages explain **how Control Center works and why**. They are for understanding,
-not for doing: no page here is a procedure to follow. When you want to accomplish a
+These pages explain **how Control Center works and why**. When you want to accomplish a
 specific task, go to the [how-to guides](/en-GB/manual/guides/); when you want to look
 something up, go to the [reference](/en-GB/manual/reference/).
 
-Read them in any order. If you are new, the core model is the place to start.
-
 ## Core model
 
-The four ideas everything else is built on.
-
 - [Workspaces and isolation](/en-GB/manual/concepts/workspaces/) — the tenant boundary and why it is enforced by the database layout rather than by query discipline
-- [The agent model](/en-GB/manual/concepts/agent-model/) — what an agent is made of: identity, role, skills, adapter and model
-- [Agent dispatch lifecycle](/en-GB/manual/concepts/dispatch-lifecycle/) — what happens between your message and the agent's first token
+- [The agent model](/en-GB/manual/concepts/agent-model/): what an agent is, its skills and permissions, and what its adapter can enforce
+- [Agent dispatch lifecycle](/en-GB/manual/concepts/dispatch-lifecycle/): what happens from your message to the end of the run, and how the run is recorded
 - [Modes](/en-GB/manual/concepts/modes/) — how `chat`, `plan`, `review` and `orchestrate` change what an agent may do
 - [Tool context and prompt caching](/en-GB/manual/concepts/tool-context/) — why an agent sees a subset of its tools, how it reaches the rest and what keeps the provider cache warm
 - [Code mode](/en-GB/manual/concepts/code-mode/) — agents writing a short script that calls their tools, the limits it runs under and how the script is confined and recorded
@@ -31,7 +26,7 @@ What an agent is allowed to touch and who decides.
 
 - [Sandbox and security](/en-GB/manual/concepts/sandbox-security/) — what actually constrains an agent run today
 - [Guardrails](/en-GB/manual/concepts/guardrails/) — one policy engine for every mutating action and how a rule is resolved
-- [Authorisation](/en-GB/manual/concepts/authorisation/) — roles, the permission catalogue and the audit trail
+- [Authorization](/en-GB/manual/concepts/authorisation/): roles, repository grants, sharing, the server owner and the audit trail
 - [Rigs and enclosures](/en-GB/manual/concepts/rigs/) — why agents get disposable VMs instead of your machine, and what the boundary actually is
 
 ## Directing the work
@@ -44,7 +39,7 @@ Turning intent into work that gets done.
 - [AI review](/en-GB/manual/concepts/ai-review/) — how a PR becomes a reviewed one: review spaces, peer consensus, axes and the Ship/Hold/Block verdict
 - [PR conversations](/en-GB/manual/concepts/pr-conversations/) — answering a GitHub mention or `ai-review` label from the forge itself
 - [Memory and knowledge](/en-GB/manual/concepts/memory-knowledge/) — facts, policies and what an agent is allowed to know
-- [Evals and quality](/en-GB/manual/concepts/evals-and-quality/) — eval suites and the Quality tab
+- [Evals and quality](/en-GB/manual/concepts/evals-and-quality/): eval suites, skill campaigns and how to read their evidence
 
 ## People and reach
 
@@ -54,13 +49,12 @@ Working with other humans and reaching the fleet from elsewhere.
 - [Single sign-on](/en-GB/manual/concepts/sso/) — SAML and OIDC logins
 - [Chat bridges](/en-GB/manual/concepts/chat-bridges/) — why the Slack bridge dials out and what authorises a message from chat
 - [Remote control and mobile](/en-GB/manual/concepts/remote-control/) — how a phone reaches your server and the security model around it
-- [Meetings and transcription](/en-GB/manual/concepts/meetings/) — on-device recording, transcription and summarisation
+- [Meetings and transcription](/en-GB/manual/concepts/meetings/): capture and transcription on your own machines, and the summary, the one step that leaves the host
 - [Calendar and scheduling](/en-GB/manual/concepts/calendar/) — Google Calendar sync and meeting alerts
 
 ## Under the hood
 
 The shape of the system itself.
 
-- [Architecture](/en-GB/manual/concepts/architecture/) — layering, the shared kernel, ports and adapters
+- [Architecture](/en-GB/manual/concepts/architecture/): one server and thin clients, where your data and credentials live and what leaves the server
 - [Deployment and clients](/en-GB/manual/concepts/deployment/) — how the desktop, web and phone clients relate to one server
-- [Domain events](/en-GB/manual/concepts/domain-events/) — the in-process bus features talk over

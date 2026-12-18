@@ -2,7 +2,7 @@
 title: Bevezetés
 description: A Control Center a többügynökös szoftverfejlesztés pilótafülkéje.
 slug: hu-HU/kezikonyv
-sourceHash: 23a8e4fad783961ca840345b87b52d56fa793945
+sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
 ---
 
 import { LinkButton, LinkCard } from '@astrojs/starlight/components';
@@ -16,34 +16,22 @@ A Control Center irányítást ad egy MI-kódoló ügynökökből álló flotta 
 
 ## Mit tehet meg
 
-- **Üzenjen az ügynököknek**: a terek a flotta vezérlésének elsődleges módja. @-említse meg az ügynököt, és az a saját copy-on-write worktree-jébe indul, így több ügynök is kódolhat és nézhet át párhuzamosan anélkül, hogy hozzányúlna az Ön checkoutjához
+- **Üzenjen az ügynököknek**: a terek a flotta vezérlésének elsődleges módja. @-említse meg az ügynököt, és az a repóinak saját másolatában dolgozik, így több ügynök is kódolhat és nézhet át párhuzamosan anélkül, hogy hozzányúlna az Ön checkoutjához
 - **Orchestrálja a nagy kéréseket**: adjon az orchestratornak egy célt, hagyja jóvá egyszer az általa javasolt, az egész csapatra szóló tervet, és egy generált [pipeline](/hu-HU/kezikonyv/fogalmak/pipeline-ok/) végrehajtja azt
 - **Nézze át és fésülje össze a PR-eket** beépített diff-megjelenítővel, soron belüli megjegyzésekkel és MI-alapú átnézéssel
-- **Adjon az ügynököknek eldobható gépeket**: az [állomás](/hu-HU/kezikonyv/gyakorlati-utmutatok/allomasok-hasznalata/) egy eldobható VM — egy böngésző, egy asztali környezet, egy telefon vagy egy elszigetelt terminál —, amelyet az ügynök vezet, miközben Ön élőben nézi, és át is veheti az irányítást; a benne futó fejlesztői szerverek a `localhost`, az ügynök böngészője és a `https://myapp.test` felé továbbítódnak
+- **Adjon az ügynököknek eldobható gépeket**: az [állomás](/hu-HU/kezikonyv/gyakorlati-utmutatok/allomasok-hasznalata/) egy eldobható VM (egy böngésző, egy asztali környezet, egy telefon vagy egy elszigetelt terminál), amelyet az ügynök vezet, miközben Ön élőben nézi, és át is veheti az irányítást.
 - **Automatizálja a munkafolyamatokat** események vagy ütemezések által indított, DAG-alapú pipeline-okkal
 - **Kezelje a tudást** munkaterület-hatókörű memóriával, tényekkel és szabályzatokkal
 - **Kövesse nyomon a munkát** szállítófüggetlen jegyekkel, projektekkel és delegálással
-- **Rögzítse a megbeszéléseket** eszközön futó rögzítéssel, átírással és beszélőszétválasztással, majd összefoglalva jegyzetekké, teendőkké és döntésekké
+- **Rögzítse a megbeszéléseket** a saját gépein futó rögzítéssel, átírással és beszélőszétválasztással, majd összefoglalva jegyzetekké, teendőkké és döntésekké
 - **Lássa át a napját** a Google Calendar szinkronizálásával, RSVP-vel, megbeszélés-értesítésekkel, valamint rögzítéssel és összekapcsolással
-- **Kövesse a flottát a telefonjáról**: párosítson egy eszközt a szerverével, olvassa az üzeneteket, válaszoljon és triázsolja a jegyeket. A telefon a lehető legjobb elérhető útvonalat választja — loopback, LAN, tailnet vagy TLS —, és ha szükséges, egy relayre vált. A közvetlen és a relén keresztüli kapcsolatok egyaránt végponttól végpontig terjedő titkosítást használnak; a relé olyan forgalmat továbbít, amelyet nem tud visszafejteni
+- **Irányítás telefonról**: [párosítsa](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/) a kiszolgálójával, hogy jóváhagyásokra válaszoljon, kövesse és irányítsa a beszélgetéseket, átnézze a jegyeket és a PR-eket, értesítésekkel, ha valamire szükség van Önnek.
 - **Vezérelje az ügynököket Slackből**: kössön össze egy munkaterületet egy csevegőalkalmazással, és említse meg a botot, válaszoljon egy Slack-szálban, vagy nyisson jegyet egy slash-paranccsal — kimenő kapcsolaton keresztül, így nincs szükség nyilvános végpontra
-- **Integráljon** a GitHubbal, a Linearral, a Slackkel, a Google Calendarral és több mint 100 MCP-eszközzel
+- **Integráljon** a GitHubbal, a GitLabbal, a Bitbuckettel, a Linearral, a Slackkel és a Google Calendarral, és más ügynökök MCP-n keresztül is elérhetik a Control Center saját eszközeit
 
 ## Nem kell telepítenie
 
-Ugyanez az alkalmazás fut a böngészőjében, a
-[app.usectrl.dev](https://app.usectrl.dev) címen, ugyanazokkal a funkciókkal.
-
-Minden kliens — az asztali, a webes és a telefonos — vékony megjelenítőréteg egy
-headless szerver fölött, amely az Ön adatait birtokolja, és a munkát végzi. Az
-asztali alkalmazás elindíthatja Önnek ezt a szervert; egy böngészőfül nem tudja,
-ezért a webes alkalmazás egy Ön által futtatott szerverhez csatlakozik. Ez a
-szerver lehet a saját gépén (`ws://localhost:9030`, tanúsítvány nélkül is), vagy
-egy távoli gazdagépen, amely TLS-en, VPN-en vagy alagúton keresztül érhető el.
-
-A böngészős útvonalhoz lásd a [Telepítés](/hu-HU/kezikonyv/telepites/#használat-a-böngészőben)
-oldalt, arról pedig, hogy hogyan viszonyul egymáshoz a három kliens, a
-[Telepítés és kliensek](/hu-HU/kezikonyv/fogalmak/telepites/) oldalt.
+Ugyanez az alkalmazás fut a böngészőjében a [app.usectrl.dev](https://app.usectrl.dev) címen. Minden kliens egy vékony megjelenítő egy olyan szerver fölött, amely birtokolja az adatait, és elvégzi a munkát: az asztali alkalmazás futtathatja ezt a szervert Ön helyett, a webalkalmazás pedig egy Ön által futtatott szerverhez csatlakozik. Lásd: [Telepítés](/hu-HU/kezikonyv/telepites/#használat-a-böngészőben) és [Üzembe helyezés és kliensek](/hu-HU/kezikonyv/fogalmak/telepites/).
 
 ## Következő lépések
 
@@ -53,5 +41,5 @@ oldalt, arról pedig, hogy hogyan viszonyul egymáshoz a három kliens, a
   <LinkCard title="Oktatóanyagok" href="/hu-HU/kezikonyv/oktatoanyagok/" description="Hosszabb leckék sorrendben, az első munkaterületétől kezdve." />
   <LinkCard title="Gyakorlati útmutatók" href="/hu-HU/kezikonyv/gyakorlati-utmutatok/" description="Receptek egyszerre egy feladatra: repók hozzáadása, korlátok konfigurálása vagy a telefon párosítása." />
   <LinkCard title="Fogalmak" href="/hu-HU/kezikonyv/fogalmak/" description="Miért úgy működik a termék, ahogy: a telepítéssel és a kliensekkel kezdve." />
-  <LinkCard title="Referencia" href="/hu-HU/kezikonyv/referencia/" description="Teljes táblázatok az útvonalakhoz, MCP-eszközökhöz, billentyűparancsokhoz és domaineseményekhez." />
+  <LinkCard title="Referencia" href="/hu-HU/kezikonyv/referencia/" description="Teljes táblázatok az útvonalakhoz, MCP-eszközökhöz, billentyűparancsokhoz és a szerver parancssori felületéhez." />
 </div>

@@ -659,47 +659,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get guardrailProbeSource => 'Kaynak:';
 
   @override
-  String get guardrailAdapterMatrix => 'Kuralların uygulandığı yer';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      'Dürüst referans: her etkinin ajan çalıştırıcısına göre gerçekte nerede yakalandığı. Gerçekliği belgeler, garanti değildir — çalıştırıcının bant dışında yaptığı etkiler kesilemez.';
-
-  @override
-  String get guardrailEffectColumn => 'Etki';
-
-  @override
   String get guardrailAdapterHarness => 'Yerleşik harness';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => 'Sandbox tabanı';
-
-  @override
-  String get guardrailEnforcementPolicyGate => 'İlke kapısı';
-
-  @override
-  String get guardrailEnforcementSandbox => 'Yalnızca sandbox';
-
-  @override
-  String get guardrailEnforcementNone => 'Uygulanamaz';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp =>
-      'İzin kararı, etki çalışmadan önce denetlenir ve onu engelleyebilir.';
-
-  @override
-  String get guardrailEnforcementSandboxHelp =>
-      'Yalnızca sandbox kısıtlar; izin kuralına bakılmaz.';
-
-  @override
-  String get guardrailEnforcementNoneHelp =>
-      'Karar yalnızca tavsiye niteliğindedir — burada kesilemez.';
 
   @override
   String get obsStatCost => 'maliyet';
@@ -1811,8 +1774,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get deletePipelineRun => 'Pipeline çalıştırmasını sil';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return '\"$template\" çalıştırmasını sil? Bu işlem geri alınamaz.';
+  String deletePipelineRunConfirm(String pipeline) {
+    return '\"$pipeline\" çalıştırmasını sil? Bu işlem geri alınamaz.';
   }
 
   @override
@@ -1856,9 +1819,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return '$count sembol indekslendi';
   }
-
-  @override
-  String get nodeConfigAdvanced => 'Gelişmiş';
 
   @override
   String get nodeConfigReducer => 'Reducer';
@@ -2033,9 +1993,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => 'pipeline';
-
-  @override
-  String get activityTargetTemplate => 'şablon';
 
   @override
   String get activityTargetProvider => 'sağlayıcı';
@@ -4275,6 +4232,14 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return '$pullRequest pull request\'inde $location içindeki konuşman çözüldü.';
+  }
+
+  @override
   String get notificationGroupAgents => 'Ajanlar';
 
   @override
@@ -4409,9 +4374,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => 'Şununla aç';
-
-  @override
-  String get prMenuEditors => 'Düzenleyiciler';
 
   @override
   String get prMenuCopyPrompt => 'Prompt olarak';
@@ -5548,19 +5510,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notificationSoundChime => 'Chime';
 
   @override
-  String get notificationSoundPop => 'Pop';
+  String get notificationSoundSoftPing => 'Yumuşak ping';
 
   @override
   String get notificationSoundDing => 'Ding';
 
   @override
-  String get notificationSoundWhoosh => 'Whoosh';
+  String get notificationSoundBell => 'Zil';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros (yumuşak)';
+  String get notificationSoundDeskBell => 'Resepsiyon zili';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros (sert)';
+  String get notificationSoundMessageLanded => 'Mesaj geldi';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5838,17 +5803,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Buradan başlatmak için bir pipeline’ı etkinleştirin ve düzenleyicisinde manuel çalıştırmayı açın.';
 
   @override
-  String get pipelineRunManageTemplates => 'Pipeline’ları yönet';
-
-  @override
-  String get pipelineRunSettingsTitle => 'Manuel çalıştırma';
-
-  @override
-  String get pipelineRunSettingsAllow => 'Manuel çalıştırmaya izin ver';
-
-  @override
-  String get pipelineRunSettingsAllowHelp =>
-      'Bu pipeline’ı çalıştırma sayfasında gösterin; elle başlatılabilsin.';
+  String get pipelineRunManagePipelines => 'Pipeline’ları yönet';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => 'Eşzamanlılık';
@@ -5923,10 +5878,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pipelineInputTypeSelect => 'Seçim';
 
   @override
-  String get pipelinesEmpty => 'Henüz pipeline çalıştırması yok';
+  String get pipelineRunsEmpty => 'Henüz pipeline çalıştırması yok';
 
   @override
-  String get pipelinesEmptyHint =>
+  String get pipelineRunsEmptyHint =>
       'Bir tane başlatmak için ‘Pipeline çalıştır’a tıklayın.';
 
   @override
@@ -6234,35 +6189,57 @@ class AppLocalizationsTr extends AppLocalizations {
   String get teamHasLeaderTooltip => 'Lideri var';
 
   @override
-  String get pipelineTemplatesNav => 'Pipeline şablonları';
+  String get pipelinesNav => 'Pipelines';
 
   @override
-  String get pipelineTemplatesTitle => 'Pipeline şablonları';
+  String get pipelinesTitle => 'Pipelines';
 
   @override
-  String get pipelineTemplatesSubtitle =>
+  String get pipelinesSubtitle =>
       'Ajanlarınızı orkestre eden pipeline\'lar için sürükle-bırak düzenleyici.';
 
   @override
-  String get pipelineTemplatesNew => 'Yeni şablon';
+  String get pipelinesNew => 'Yeni pipeline';
 
   @override
-  String get pipelineTemplatesEmpty =>
-      'Henüz pipeline şablonu yok. Başlamak için bir tane oluşturun.';
+  String get pipelinesEmpty =>
+      'Henüz pipeline yok. Başlamak için bir tane oluşturun.';
 
   @override
-  String get pipelineTemplateBuiltInBadge => 'Yerleşik';
+  String get pipelineBuiltInBadge => 'Yerleşik';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => 'Şablon silinsin mi?';
+  String get pipelineDuplicate => 'Çoğalt';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return '$name pipeline şablonu silinsin mi? Bu işlem geri alınamaz.';
+  String pipelineCopyName(String name) {
+    return '$name (kopya)';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle =>
+  String get pipelineMoreActions => 'Diğer işlemler';
+
+  @override
+  String get pipelineReadOnlyNotice =>
+      'Yerleşik pipeline\'lar salt okunurdur. Değişiklik yapmak için bunu çoğaltın.';
+
+  @override
+  String get pipelineAlwaysOn =>
+      'Her zaman açık. Diğer özellikler bu pipeline\'a bağlıdır.';
+
+  @override
+  String get pipelineTriggerLabel => 'Tetikleyici';
+
+  @override
+  String get pipelineDeleteConfirmTitle => 'Pipeline silinsin mi?';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return '$name pipeline silinsin mi? Bu işlem geri alınamaz.';
+  }
+
+  @override
+  String get pipelineEditorSubtitle =>
       'Kenar çubuğundaki düğüm türlerini tuvale sürükleyin, ardından birbirine bağlayın.';
 
   @override
@@ -6317,10 +6294,123 @@ class AppLocalizationsTr extends AppLocalizations {
   String get nodeConfigTitle => 'Düğüm yapılandırması';
 
   @override
-  String get nodeConfigKind => 'Tür';
+  String get nodeConfigLabel => 'Etiket';
 
   @override
-  String get nodeConfigLabel => 'Etiket';
+  String get nodeSectionSubPipeline => 'Alt pipeline';
+
+  @override
+  String get nodeConfigCallPipeline => 'Çalıştırılacak pipeline';
+
+  @override
+  String get nodeConfigCallPipelineHint => 'Bir pipeline seçin…';
+
+  @override
+  String get nodeConfigCallPipelineMissing =>
+      'Bu adımın çalıştırılacak bir pipeline\'a ihtiyacı var.';
+
+  @override
+  String get nodeConfigCallNoPipeline => 'Pipeline seçilmedi';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      'Çağrılan pipeline\'ın başlangıç değerleri. Bir değer yazın ya da bu çalıştırmadan bir değer geçirmek için çift süslü parantezli bir yer tutucu yazın. Tek başına bir yer tutucu değeri olduğu gibi geçirir, bu yüzden liste liste olarak kalır. Bunlar aynı addaki girdi anahtarlarına göre önceliklidir.';
+
+  @override
+  String get nodeConfigCallInputName => 'Girdi adı';
+
+  @override
+  String get nodeConfigCallInputValue => 'Değer';
+
+  @override
+  String get nodeSectionTask => 'Ajan ve prompt';
+
+  @override
+  String get nodeSectionGoal => 'Bütçe ve sözleşme';
+
+  @override
+  String get nodeSectionData => 'Girdiler ve çıktı';
+
+  @override
+  String get nodeSectionFlow => 'Tetiklenme';
+
+  @override
+  String get nodeSectionFailure => 'Zaman aşımı ve yeniden deneme';
+
+  @override
+  String get nodeSectionOutputRules => 'Çıktı kuralları';
+
+  @override
+  String get nodeSectionRetention => 'Saklama süresi';
+
+  @override
+  String get nodeSectionFilter => 'Filtre';
+
+  @override
+  String get triggerSectionTiming => 'Zamanlama';
+
+  @override
+  String get triggerSectionEndpoint => 'Endpoint';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '$count ayarlı';
+  }
+
+  @override
+  String get nodeConfigStartWhen => 'Başlatma koşulu';
+
+  @override
+  String get nodeConfigStartWhenAny =>
+      'Gelen adımlardan herhangi biri tamamlandığında';
+
+  @override
+  String get nodeConfigStartWhenAll => 'Gelen tüm adımlar tamamlandığında';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return '$node tarafından açıldı';
+  }
+
+  @override
+  String get nodeConfigRoomHint => 'Bir çalışma alanı seçin…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      'Bu düğümün ajanlarının çalıştığı yer: Open conversation düğümünün çalıştırma için açtığı çalışma alanı ya da mevcut bir çalışma alanı.';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      'Bu düğüm bir çalışma alanı gerektirir. Önüne bir Open conversation düğümü ekleyin ya da mevcut bir çalışma alanı seçin.';
+
+  @override
+  String get nodeSectionNotification => 'Bildirim';
+
+  @override
+  String get nodeConfigNotifyTitle => 'Başlık';
+
+  @override
+  String get nodeConfigNotifyTitleHint => 'Pipeline tamamlandı';
+
+  @override
+  String get nodeConfigNotifyMessage => 'Mesaj';
+
+  @override
+  String get nodeSectionLoop => 'Döngü';
+
+  @override
+  String get nodeConfigLoopList => 'Döngüde gezilecek liste';
+
+  @override
+  String get nodeConfigLoopListHelp =>
+      'Listeyi tutan durum anahtarı. Düğüm her öğe için ajanını bir kez çalıştırır.';
+
+  @override
+  String get nodeConfigLoopItem => 'Öğe adı';
+
+  @override
+  String get nodeConfigLoopItemHelp =>
+      'Her öğenin prompt içinde nasıl adlandırılacağı, çift süslü parantezli yer tutucu olarak. Boş bırakırsanız item kullanılır.';
 
   @override
   String get nodeConfigAgent => 'Ajan';
@@ -6392,6 +6482,93 @@ class AppLocalizationsTr extends AppLocalizations {
   String get nodeConfigOutputKey => 'Çıktı anahtarı';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return 'Sonraki adımlar bunu $reference olarak okur.';
+  }
+
+  @override
+  String get variableInsert => 'Değişken ekle';
+
+  @override
+  String get variableNoMatch => 'Eşleşen değişken yok';
+
+  @override
+  String get variableSourceStep => 'Adım çıktıları';
+
+  @override
+  String get variableSourceInput => 'Çalıştırma girdileri';
+
+  @override
+  String get variableSourceTrigger => 'Tetikleyici';
+
+  @override
+  String get variableSourceRun => 'Her çalıştırma';
+
+  @override
+  String get variableSourceLoop => 'Bu döngü';
+
+  @override
+  String variableFromStep(String step) {
+    return '$step adımı tarafından yazılır';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return '$trigger tetikleyicisi tarafından gönderilir';
+  }
+
+  @override
+  String get variableFromTriggerAny => 'Tetikleyici tarafından gönderilir';
+
+  @override
+  String variableFromInput(String input) {
+    return '$input çalıştırma girdisi, elle çalıştırmada doldurulur';
+  }
+
+  @override
+  String get variableFromRun => 'Her çalıştırmada ayarlanır';
+
+  @override
+  String get variableFromLoop => 'Bu döngünün üzerinde çalıştığı öğe';
+
+  @override
+  String get variableMayBeMissing =>
+      'Her çalıştırmada bulunmaz. Yoksa boş olarak okunur.';
+
+  @override
+  String get variableUnknown =>
+      'Bu adımdan önce hiçbir şey sağlamaz. Boş olarak okunur.';
+
+  @override
+  String get variableUnverified =>
+      'Bu adım için listelenmemiş. Tetikleyici göndermedikçe boş olarak okunur.';
+
+  @override
+  String variableNotUpstream(String step) {
+    return '$step adımı bunu yazar, ama bu adımdan önce çalışmaz. Bu adımı üst akışa bağlayın.';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return 'Burada kullanılamaz: $names';
+  }
+
+  @override
+  String get variableTypeText => 'Metin';
+
+  @override
+  String get variableTypeNumber => 'Sayı';
+
+  @override
+  String get variableTypeBoolean => 'Doğru veya yanlış';
+
+  @override
+  String get variableTypeList => 'Liste';
+
+  @override
+  String get variableTypeObject => 'Nesne';
+
+  @override
   String get nodeConfigPrompt => 'Prompt şablonu';
 
   @override
@@ -6404,9 +6581,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       'İşletim sistemi korumalı alanında bash -c ile çalışır. GH_TOKEN ve GITHUB_TOKEN, bağlı depo için salt okunur bir belirteç içerir. Yer tutucular çalıştırılmadan önce tırnağa alınıp değiştirilir.';
-
-  @override
-  String get nodeConfigRouteKeys => 'Rota anahtarları';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6501,9 +6675,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get syncHealthTitle => 'Senkron sağlığı';
-
-  @override
-  String get syncHealthNoConfigs => 'Henüz senkron bağlantısı yok';
 
   @override
   String get syncHealthNeverSynced => 'Hiç senkronlanmadı';
@@ -7217,6 +7388,40 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => 'Birisi';
+
+  @override
+  String get prHiddenCommentAbuse =>
+      'Bu yorum kötüye kullanım olarak işaretlendi.';
+
+  @override
+  String get prHiddenCommentOffTopic =>
+      'Bu yorum konu dışı olarak işaretlendi.';
+
+  @override
+  String get prHiddenCommentOutdated => 'Bu yorum eski olarak işaretlendi.';
+
+  @override
+  String get prHiddenCommentResolved => 'Bu yorum çözüldü olarak işaretlendi.';
+
+  @override
+  String get prHiddenCommentDuplicate =>
+      'Bu yorum yinelenen olarak işaretlendi.';
+
+  @override
+  String get prHiddenCommentSpam => 'Bu yorum spam olarak işaretlendi.';
+
+  @override
+  String get prHiddenCommentLowQuality =>
+      'Bu yorum düşük kaliteli olarak işaretlendi.';
+
+  @override
+  String get prHiddenCommentOther => 'Bu yorum gizli olarak işaretlendi.';
+
+  @override
+  String get prHiddenCommentShow => 'Yorumu göster';
+
+  @override
+  String get prHiddenCommentHide => 'Yorumu gizle';
 
   @override
   String updatedAgo(String age) {
@@ -13532,9 +13737,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Daha dar bir kapsam, daha geniş olana üstün gelir. Burada ayarlanan kurallar, devralınanların üzerine uygulanır.';
 
   @override
-  String get guardrailSetHere => 'Burada ayarla';
-
-  @override
   String get guardrailClearAllHere => 'Tümünü temizle';
 
   @override
@@ -13703,9 +13905,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => 'Yerleşik bellek';
-
-  @override
-  String get installedLabel => 'Kurulu';
 
   @override
   String get notInstalledLabel => 'Kurulu değil';
@@ -14707,7 +14906,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backupScheduledExplainer =>
-      'Her çalışma alanının yedekleme işlem hattının kaydettiği kopyalar. Zamanlamayı ve saklama süresini işlem hattı şablonunda ayarlayın.';
+      'Her çalışma alanının yedekleme işlem hattının kaydettiği kopyalar. Zamanlamayı ve saklama süresini bu işlem hattında ayarlayın.';
 
   @override
   String get backupScheduledNone => 'Henüz yedek yok';
@@ -15159,13 +15358,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return 'Çakışma çözümü başlatılamadı: $error';
   }
-
-  @override
-  String get settingsLinks => 'Bağlantılar';
-
-  @override
-  String get linksSettingsDescription =>
-      'Control Center dışından gelen bağlantıların nerede açılacağını seçin; örneğin GitHub\'dan açılan bir pull request.';
 
   @override
   String get repoLinkRememberedTitle => 'Hatırlanan çalışma alanları';
@@ -16603,6 +16795,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get guardrailClassHostExecution => 'Ana makinede komut çalıştır';
 
   @override
+  String get guardrailClassControlPlaneWrite =>
+      'Alanları, konuşmaları ve çalıştırmaları değiştir';
+
+  @override
+  String get guardrailClassControlPlaneDelete =>
+      'Alanları, pipeline’ları ve çalıştırmaları sil';
+
+  @override
+  String get guardrailClassAutomationChange =>
+      'Pipeline’ları, tetikleyicileri ve zamanlamaları değiştir';
+
+  @override
+  String get guardrailClassRunStart =>
+      'Diğer alanlarda ve pipeline’larda çalıştırma başlat';
+
+  @override
+  String get guardrailAlwaysAsks => 'Her zaman bir kişiye sorar';
+
+  @override
   String get environmentUrls => 'URL\'ler';
 
   @override
@@ -17217,18 +17428,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get connectFactMode => 'Oturum açma uygulamaları';
-
-  @override
-  String get connectFactHealth => 'Durum';
-
-  @override
-  String get connectFactEpoch => 'Yapılandırma sürümü';
-
-  @override
-  String get connectHealthOff => 'Kullanılmıyor';
-
-  @override
-  String get connectHealthOk => 'Çalışıyor';
 
   @override
   String get connectHealthDown => 'Çalışmıyor';
@@ -19334,19 +19533,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ajanlar, araçlarını tek tek çağırmak yerine onları çağıran kısa bir betik yazabilir.';
 
   @override
-  String get codeModeStatusLabel => 'Durum';
-
-  @override
-  String get codeModeFactAvailability => 'Bu sunucuda';
-
-  @override
-  String get codeModeAvailable => 'Kullanılabilir';
-
-  @override
   String get codeModeUnavailable => 'Kullanılamıyor';
-
-  @override
-  String get codeModeFactRunner => 'Runner';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -22934,13 +23121,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get reviewFindingReply => 'Yanıtla';
 
   @override
-  String get settingsUserGeneral => 'Genel';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      'Haber akışınız ve Control Center dışındaki bağlantıların açıldığı yer.';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -23085,4 +23265,306 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsSearchClear => 'Aramayı temizle';
+
+  @override
+  String get scmMenuPull => 'Pull';
+
+  @override
+  String get scmMenuPush => 'Push';
+
+  @override
+  String get scmMenuFetch => 'Fetch';
+
+  @override
+  String get scmMenuCommitStaged => 'Stage edilenleri commit et';
+
+  @override
+  String get scmMenuCommitAll => 'Tümünü commit et';
+
+  @override
+  String get scmMenuUndoLastCommit => 'Son commit\'i geri al';
+
+  @override
+  String get scmMenuAmend => 'Amend';
+
+  @override
+  String get scmMenuAmendStaged => 'Stage edilenlerle amend et';
+
+  @override
+  String get scmMenuAmendAll => 'Tümüyle amend et';
+
+  @override
+  String get scmMenuCopyPatch => 'Yama olarak kopyala';
+
+  @override
+  String get scmMenuPullPush => 'Pull, push';
+
+  @override
+  String get scmMenuSync => 'Eşitle';
+
+  @override
+  String get scmMenuPullRebase => 'Pull (rebase)';
+
+  @override
+  String get scmMenuFetchPrune => 'Fetch (prune)';
+
+  @override
+  String get scmMenuBranch => 'Dal';
+
+  @override
+  String get scmMenuMerge => 'Birleştir…';
+
+  @override
+  String get scmMenuRebase => 'Rebase…';
+
+  @override
+  String get scmMenuCreate => 'Oluştur…';
+
+  @override
+  String get scmMenuRename => 'Yeniden adlandır…';
+
+  @override
+  String get scmMenuDelete => 'Sil…';
+
+  @override
+  String get scmMenuDeleteRemote => 'Uzaktan sil…';
+
+  @override
+  String get scmMenuStash => 'Stash';
+
+  @override
+  String get scmMenuStashUntracked => 'Stash (izlenmeyenler dahil)';
+
+  @override
+  String get scmMenuStashStaged => 'Stage edilenleri stash\'le';
+
+  @override
+  String get scmMenuStashApplyLatest => 'Son stash\'i uygula';
+
+  @override
+  String get scmMenuStashApply => 'Uygula…';
+
+  @override
+  String get scmMenuStashPopLatest => 'Son stash\'i pop et';
+
+  @override
+  String get scmMenuStashPop => 'Pop…';
+
+  @override
+  String get scmMenuStashDrop => 'Drop…';
+
+  @override
+  String get scmMenuStashDropAll => 'Tümünü drop et…';
+
+  @override
+  String get scmPickMergeBranch => 'Birleştirilecek dalı seç';
+
+  @override
+  String get scmPickRebaseBranch => 'Rebase yapılacak dalı seç';
+
+  @override
+  String get scmRenameBranchTitle => 'Dalı yeniden adlandır';
+
+  @override
+  String get scmPickDeleteBranch => 'Silinecek dalı seç';
+
+  @override
+  String get scmPickDeleteRemoteBranch => 'Silinecek uzak dalı seç';
+
+  @override
+  String get scmCreateTagTitle => 'Etiket oluştur';
+
+  @override
+  String get scmTagName => 'Etiket adı';
+
+  @override
+  String get scmTagMessage => 'Mesaj (isteğe bağlı)';
+
+  @override
+  String get scmPickDeleteTag => 'Silinecek etiketi seç';
+
+  @override
+  String get scmPickDeleteRemoteTag => 'Uzaktan silinecek etiketi seç';
+
+  @override
+  String get scmPickStashApply => 'Uygulanacak stash\'i seç';
+
+  @override
+  String get scmPickStashPop => 'Pop edilecek stash\'i seç';
+
+  @override
+  String get scmPickStashDrop => 'Drop edilecek stash\'i seç';
+
+  @override
+  String get scmNoStashes => 'Stash yok';
+
+  @override
+  String get scmNothingToPick => 'Seçilecek bir şey yok';
+
+  @override
+  String get scmDeleteUnmergedTitle => 'Birleştirilmemiş dal silinsin mi?';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return '⁨$branch⁩ hiçbir başka dalda bulunmayan commit\'lere sahip. Silerseniz bu commit\'ler kaybolur.';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => 'Uzaktaki dal silinsin mi?';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩ herkes için uzaktan kaldırılır.';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => 'Uzaktaki etiket silinsin mi?';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩ herkes için uzaktan kaldırılır.';
+  }
+
+  @override
+  String get scmDropStashTitle => 'Stash drop edilsin mi?';
+
+  @override
+  String get scmDropStashBody => 'Bu stash\'teki değişiklikler kaybolur.';
+
+  @override
+  String get scmDropAllStashesTitle => 'Tüm stash\'ler drop edilsin mi?';
+
+  @override
+  String get scmDropAllStashesBody =>
+      'Bu checkout\'taki her stash\'teki değişiklikler kaybolur.';
+
+  @override
+  String get scmDrop => 'Drop';
+
+  @override
+  String get scmPulled => 'Pull yapıldı';
+
+  @override
+  String get scmUpToDate => 'Zaten güncel';
+
+  @override
+  String get scmPullFailed => 'Pull başarısız';
+
+  @override
+  String get scmFetched => 'Fetch yapıldı';
+
+  @override
+  String get scmCommitUndone => 'Son commit geri alındı';
+
+  @override
+  String scmMerged(String ref) {
+    return '⁨$ref⁩ birleştirildi';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return '⁨$ref⁩ üzerine rebase yapıldı';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return '⁨$branch⁩ olarak yeniden adlandırıldı';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return '⁨$branch⁩ silindi';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return '⁨$branch⁩ uzaktan silindi';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return '⁨$tag⁩ etiketi oluşturuldu';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return '⁨$tag⁩ etiketi silindi';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return '⁨$tag⁩ etiketi uzaktan silindi';
+  }
+
+  @override
+  String get scmStashed => 'Stash\'lendi';
+
+  @override
+  String get scmStashApplied => 'Stash uygulandı';
+
+  @override
+  String get scmStashDropped => 'Stash drop edildi';
+
+  @override
+  String get scmStashesDropped => 'Tüm stash\'ler drop edildi';
+
+  @override
+  String get scmStashConflict =>
+      'Çakışmalarla uygulandı. Dosyalarda çözün. Stash korundu.';
+
+  @override
+  String get scmCommitMessageNeeded => 'Önce bir commit mesajı girin';
+
+  @override
+  String get scmNoPatch => 'Kopyalanacak değişiklik yok';
+
+  @override
+  String get scmActionFailed => 'Git bunu yapamadı';
+
+  @override
+  String get scmRefusalNoWorktree => 'Bu alanın depo checkout\'u yok';
+
+  @override
+  String get scmRefusalDetached => 'Önce bir dal checkout edin';
+
+  @override
+  String get scmRefusalInvalidName => 'Bu ad geçerli değil';
+
+  @override
+  String get scmRefusalUnknownRef => 'Artık mevcut değil';
+
+  @override
+  String get scmRefusalExists => 'Bu ad zaten kullanılıyor';
+
+  @override
+  String get scmRefusalDirty => 'Önce commit edin veya değişiklikleri atın';
+
+  @override
+  String get scmRefusalConflict =>
+      'Çakışma olurdu, bu yüzden hiçbir şey değiştirilmedi';
+
+  @override
+  String get scmRefusalNothingToUndo => 'Geri dönülecek önceki bir commit yok';
+
+  @override
+  String get scmRefusalCurrentBranch => 'Önce başka bir dala geçin';
+
+  @override
+  String get scmRefusalNotMerged => 'Dalda birleştirilmemiş commit\'ler var';
+
+  @override
+  String get scmRefusalDefaultBranch => 'Varsayılan dal buradan silinemez';
+
+  @override
+  String get scmRefusalStackLayer => 'Bu dal bir yığının parçası';
+
+  @override
+  String get scmRefusalNothingToStash => 'Stash\'lenecek değişiklik yok';
+
+  @override
+  String get scmRefusalSharedStash =>
+      'Bu checkout\'ta stash\'ler kullanılamıyor';
+
+  @override
+  String get scmRefusalTooLarge => 'Değişiklikler kopyalamak için çok büyük';
 }

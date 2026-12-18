@@ -289,6 +289,32 @@ final class _GitHubAutomation {
                 scope: scope,
                 actingUserId: actingUserId,
               ),
+          claimViaConnect:
+              (owner, repo, {required commentId, required actingUserId}) =>
+                  _clients.claimReviewCommentViaConnect(
+                    workspaceId: workspaceId,
+                    owner: owner,
+                    repo: repo,
+                    commentId: commentId,
+                    actingUserId: actingUserId,
+                  ),
+          replyViaConnect:
+              (
+                owner,
+                repo, {
+                required prNumber,
+                required parentCommentId,
+                required body,
+                required actingUserId,
+              }) => _clients.replyInReviewThreadViaConnect(
+                workspaceId: workspaceId,
+                owner: owner,
+                repo: repo,
+                prNumber: prNumber,
+                parentCommentId: parentCommentId,
+                body: body,
+                actingUserId: actingUserId,
+              ),
           onWarning: CcHostLog.warning,
         ),
       );

@@ -5,6 +5,12 @@ import 'package:cc_domain/core/domain/repositories/workspace_repository.dart'
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_storage_state.dart';
 import 'package:cc_domain/features/environments/domain/value_objects/environment_host_approval.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/step_trigger.dart';
+import 'package:cc_domain/features/pipelines/domain/services/node_type_library.dart';
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_validator.dart';
 import 'package:cc_domain/features/pr_review/domain/providers/forge_capabilities.dart';
 import 'package:cc_infra/cc_infra.dart'
     show ForgeCredentialUnavailable, mapHttpException;
@@ -14,6 +20,7 @@ import 'package:cc_persistence/cc_persistence.dart'
         DatabaseDamagedException,
         DatabaseNewerThanBinaryException,
         ForeignDatabaseFileException;
+import 'package:cc_server_core/src/catalog/catalog_wire.dart';
 import 'package:cc_server_core/src/rpc_exception_mapper.dart';
 import 'package:drift/drift.dart' show DriftWrappedException;
 import 'package:rhttp/rhttp.dart';
@@ -40,6 +47,8 @@ SqliteException _sqlite(int code) => SqliteException(
 );
 
 void main() {
+  pipelineValidationMappingTests();
+
   test('a second active goal answers conflict with goal_already_active', () {
     final mapped = mapAppExceptionToRpc(
       const GoalAlreadyActiveException(workspaceId: 'ws-1', agentId: 'a-1'),
@@ -356,6 +365,84 @@ void main() {
       final mapped = mapAppExceptionToRpc(_status(401));
       expect(mapped?.code, RpcErrorCodes.unauthorized);
       expect(mapped?.data, isNull);
+    });
+  });
+}
+
+/// The graph a person builds by dropping the palette's "Custom prompt" and
+/// "Post to space" nodes behind a trigger: no node opens a conversation.
+PipelineDefinition _agentPipeline({required bool opensAConversation}) {
+  final library = defaultNodeTypeLibrary();
+  PipelineStepDefinition dropped(String typeId, String id, String source) {
+    final type = library.byId(typeId)!;
+    return PipelineStepDefinition(
+      id: id,
+      kind: type.defaultKind,
+      bodyKey: type.defaultBodyKey,
+      config: type.defaultConfig,
+      triggers: [
+        StepTrigger(sourceStepIds: [source]),
+      ],
+    );
+  }
+
+  return PipelineDefinition(
+    pipelineId: 'tpl',
+    workspaceId: 'ws',
+    name: 'Ask a model',
+    steps: [
+      PipelineStepDefinition(
+        id: 'trigger',
+        kind: StepKind.trigger,
+        bodyKey: 'pipeline.trigger',
+      ),
+      if (opensAConversation)
+        dropped('messaging.createSpace', 'space', 'trigger'),
+      dropped(
+        'prompt.custom',
+        'prompt',
+        opensAConversation ? 'space' : 'trigger',
+      ),
+      dropped('messaging.postSpace', 'post', 'prompt'),
+      // The editor adds the terminal itself.
+      PipelineStepDefinition(
+        id: 'end',
+        kind: StepKind.terminal,
+        bodyKey: '_terminal',
+        triggers: const [
+          StepTrigger(sourceStepIds: ['post']),
+        ],
+      ),
+    ],
+  );
+}
+
+void pipelineValidationMappingTests() {
+  group('a pipeline the validator refuses', () {
+    test('an agent step with no conversation node is a validation error the '
+        'client can read, not an internal error', () {
+      // What `pipeline.upsert` does with the editor's payload.
+      final definition = pipelineFromWire(
+        pipelineToWire(_agentPipeline(opensAConversation: false)),
+      );
+      final errors = const PipelineValidator().errors(definition);
+      expect(errors, hasLength(1));
+      expect(errors.single.stepId, 'prompt');
+
+      final mapping = mapAppExceptionToRpc(PipelineValidationException(errors));
+
+      expect(mapping, isNotNull);
+      expect(mapping!.code, RpcErrorCodes.validation);
+      expect(mapping.message, errors.single.message);
+      expect(mapping.message, contains('Open conversation'));
+    });
+
+    test('the same pipeline behind an "Open conversation" node saves', () {
+      final definition = pipelineFromWire(
+        pipelineToWire(_agentPipeline(opensAConversation: true)),
+      );
+
+      expect(const PipelineValidator().errors(definition), isEmpty);
     });
   });
 }

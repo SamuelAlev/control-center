@@ -45,7 +45,7 @@ class PipelineTrigger implements ScheduleSpec {
   PipelineTrigger({
     required this.id,
     required this.eventType,
-    required this.templateId,
+    required this.pipelineId,
     required this.workspaceId,
     this.enabled = false,
     this.cronExpression,
@@ -66,18 +66,18 @@ class PipelineTrigger implements ScheduleSpec {
     if (eventType.isEmpty) {
       throw ArgumentError('eventType must not be empty');
     }
-    if (templateId.isEmpty) {
-      throw ArgumentError('templateId must not be empty');
+    if (pipelineId.isEmpty) {
+      throw ArgumentError('pipelineId must not be empty');
     }
   }
 
   /// Synthetic event type used for time-based (scheduled) triggers.
   static const String scheduleEventType = 'schedule';
 
-  /// Synthetic event type marking a template as runnable by hand from the
+  /// Synthetic event type marking a pipeline as runnable by hand from the
   /// manual run page. Manual triggers never fire on a domain event; their
-  /// presence (enabled) simply opts the template into the run picker and the
-  /// run form is built from the template's declared inputs.
+  /// presence (enabled) simply opts the pipeline into the run picker and the
+  /// run form is built from the pipeline's declared inputs.
   static const String manualEventType = 'manual';
 
   /// Synthetic event type for triggers fired by an inbound signed webhook.
@@ -89,8 +89,8 @@ class PipelineTrigger implements ScheduleSpec {
   /// Fully-qualified domain event type name (e.g. 'ExternalPrDetected').
   final String eventType;
 
-  /// Pipeline template to start when the event fires.
-  final String templateId;
+  /// Pipeline to start when the event fires.
+  final String pipelineId;
 
   /// Workspace scope.
   final String workspaceId;
@@ -250,7 +250,7 @@ class PipelineTrigger implements ScheduleSpec {
     return PipelineTrigger(
       id: id,
       eventType: eventType,
-      templateId: templateId,
+      pipelineId: pipelineId,
       workspaceId: workspaceId,
       enabled: enabled ?? this.enabled,
       cronExpression: cronExpression ?? this.cronExpression,
@@ -277,7 +277,7 @@ class PipelineTrigger implements ScheduleSpec {
           runtimeType == other.runtimeType &&
           id == other.id &&
           eventType == other.eventType &&
-          templateId == other.templateId &&
+          pipelineId == other.pipelineId &&
           workspaceId == other.workspaceId &&
           enabled == other.enabled &&
           cronExpression == other.cronExpression &&
@@ -295,7 +295,7 @@ class PipelineTrigger implements ScheduleSpec {
   int get hashCode => Object.hash(
     id,
     eventType,
-    templateId,
+    pipelineId,
     workspaceId,
     enabled,
     cronExpression,

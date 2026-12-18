@@ -2,7 +2,7 @@
 title: استعمال کے تجزیات
 description: استعمال کے تجزیات آن ہونے پر Control Center کیا ریکارڈ کرتا ہے، فیصلہ کون کرتا ہے، اور کیا کبھی نہیں بھیجا جاتا۔
 slug: ur-PK/ہدایت-نامہ/حوالہ/استعمال-کے-تجزیات
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center ایک [Umami](https://umami.is) انسٹینس کو **فرضی شناخت والے استعمال کے ایونٹس** بھیج سکتا ہے۔ استعمال کے تجزیات **اُس وقت تک بند رہتے ہیں جب تک سرور آپریٹر انہیں آن نہ کرے**۔ یہ سیٹنگ سرور کی ہے اور اُس سے جڑے ہر کلائنٹ پر لاگو ہوتی ہے: ڈیسک ٹاپ ایپ، ویب ایپ، فون اور خود سرور۔
@@ -19,7 +19,7 @@ Control Center ایک [Umami](https://umami.is) انسٹینس کو **فرضی �
 | `DO_NOT_TRACK=1` | `cc_server` کا ماحول | سوئچ کچھ بھی کہے، سرور کی اپنی رپورٹنگ روک دیتا ہے۔ کلائنٹس پھر بھی سوئچ کی پیروی کرتے ہیں |
 | ڈیمو سرور | خودکار | عوامی ڈیمو سرور اپنی طرف سے کچھ نہیں بھیجتا۔ وزٹرز سوئچ نہیں بدل سکتے |
 
-کلائنٹس یہ سیٹنگ سرور سے پڑھتے ہیں (`telemetry.config`، پھر `telemetry.watch` کے ذریعے لائیو)۔ جواب آنے تک ایونٹس میموری کے ایک چھوٹے بفر میں انتظار کرتے ہیں۔ اگر جواب نہیں ہو تو بفر ضائع کر دیا جاتا ہے۔ سوئچ بند کرنے سے قطار میں موجود سب کچھ ضائع ہو جاتا ہے اور ہر کلائنٹ پر بھیجنا فوراً رک جاتا ہے۔
+کلائنٹ جب تک سرور سے سیٹنگ نہ پڑھ لیں، ان کے ایونٹس ایک چھوٹے میموری بفر میں انتظار کرتے ہیں، اور جواب نہ ہو تو انہیں ضائع کر دیا جاتا ہے۔ سوئچ بند کرنے سے قطار میں موجود ہر چیز ضائع ہو جاتی ہے اور ہر کلائنٹ پر بھیجنا فوراً رک جاتا ہے۔
 
 ## کیا کبھی نہیں بھیجا جاتا
 
@@ -91,7 +91,7 @@ Umami کو اس کے علاوہ درخواست کا IP ایڈریس ملتا ہ�
 | `focus_mode_ended` | `elapsed_s`، `planned_minutes`، `completed` | فوکس موڈ ختم ہوا، وقت سے پہلے یا وقت پورا ہونے پر |
 | `dictation_started` | | کمپوزر میں ڈکٹیشن شروع ہوئی |
 | `dictation_ended` | `outcome` (`completed`، `cancelled`، `failed`)، `duration_s`، `transcript_chars`، `error_kind` | ڈکٹیشن ختم ہوئی۔ صرف ٹرانسکرپٹ کی لمبائی ریکارڈ ہوتی ہے |
-| `pipeline_run_requested` | `workspace_id`، `template_id`، `trigger`، `dry_run`، `started` | ایپ نے سرور سے پائپ لائن چلانے کو کہا |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | ایپ نے سرور سے پائپ لائن چلانے کو کہا |
 | `pipeline_run_retried` | `workspace_id`، `pipeline_run_id` | ناکام رن دوبارہ چلایا گیا |
 | `pipeline_run_cancel_requested` | `workspace_id`، `pipeline_run_id` | ایپ سے کوئی رن منسوخ کیا گیا |
 | `pipeline_step_killed` | `workspace_id`، `step_run_id` | چلتا ہوا کوئی مرحلہ زبردستی روکا گیا |
@@ -128,7 +128,7 @@ Umami کو اس کے علاوہ درخواست کا IP ایڈریس ملتا ہ�
 | `agent_run_completed` | `agent_id`، `workspace_id`، `conversation_id`، `run_id`، `status`، `error_family`، `role`، `adapter`، `model`، `effort`، `task_family`، `subagent`، `pipeline`، `resumed_native_session`، `duration_ms`، `time_to_first_token_ms`، `input_tokens`، `output_tokens`، `thought_tokens`، `cache_read_tokens`، `cache_write_tokens`، `output_rejections`، `cost_usd` | ایجنٹ کا رن مکمل ہوا |
 | `agent_awaiting_input` | `kind` (`approval`، `question`، `credential`)، `workspace_id`، `agent_id`، `conversation_id` | کوئی ایجنٹ کسی شخص کے انتظار میں رکا |
 | `agent_action_blocked` | `workspace_id`، `agent_id`، `space_id`، `source` | ایکشن پالیسی نے کسی ایجنٹ کا ایکشن رد کیا |
-| `pipeline_run_finished` | `outcome` (`completed`، `failed`، `cancelled`)، `workspace_id`، `pipeline_run_id`، `template_id`، `trigger`، `duration_ms`، `active_ms`، `attempt_count`، `template_version`، `cost_micros`، `tokens`، `dry_run`، `sub_pipeline` | پائپ لائن رن ختم ہوا۔ `trigger` یا تو `manual` ہوتا ہے، یا وہ ایونٹ ٹائپ جس نے رن شروع کیا، یا کسی نام والے ٹرگر کی صرف قسم (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | پائپ لائن رن ختم ہوا۔ `trigger` یا تو `manual` ہوتا ہے، یا وہ ایونٹ ٹائپ جس نے رن شروع کیا، یا کسی نام والے ٹرگر کی صرف قسم (`webhook`) |
 | `pull_request_published` | `workspace_id`، `pr_id` | کسی اسپیس سے pull request شائع کی گئی |
 | `pull_request_merged` | `workspace_id`، `pr_id`، `agent_id` | کسی ایجنٹ کی کھولی ہوئی pull request مرج ہوئی |
 | `meeting_recorded` | `workspace_id`، `meeting_id`، `transcript_chars` | میٹنگ کی ریکارڈنگ محفوظ ہوئی |
@@ -153,11 +153,13 @@ Umami کو اس کے علاوہ درخواست کا IP ایڈریس ملتا ہ�
 
 ## کسی بلڈ کو دوسرے انسٹینس کی طرف موڑنا
 
-منزل بلڈ کے وقت طے ہو جاتی ہے:
+منزل بلڈ کے وقت طے ہوتی ہے، ان بلڈ ڈیفائنز کے ساتھ:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-فراہم کنندہ کا اڈاپٹر `packages/cc_analytics` میں ہے۔ کسی دوسری تجزیاتی سروس کی سپورٹ کا مطلب وہاں ایک اڈاپٹر شامل کرنا ہے۔ ٹریکنگ پلان اور پرائیویسی کے اصول وہی رہتے ہیں۔
+## مزید دیکھیں
+
+- [cc_server CLI](/ur-PK/ہدایت-نامہ/حوالہ/cc-server-cli/#دیگر-ماحولیاتی-متغیرات): `DO_NOT_TRACK` اور `CC_ANALYTICS_DEBUG`

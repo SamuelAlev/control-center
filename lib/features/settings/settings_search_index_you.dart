@@ -1,8 +1,9 @@
 part of 'settings_search_index.dart';
 
-/// The You pages settings owns. You → General's cards belong to the newsfeed
-/// and repos features, and the connected accounts under You → Profile to the
-/// feature behind each card, so those are listed there.
+/// The You pages settings owns. You → Newsfeed's cards belong to the newsfeed
+/// feature, the links card on You → Desktop app to repos, and the connected
+/// accounts under You → Profile to the feature behind each card, so those
+/// are listed there.
 const List<SettingsSearchEntry> _youEntries = [
   // You → Profile, above the connected accounts.
   SettingsSearchEntry(

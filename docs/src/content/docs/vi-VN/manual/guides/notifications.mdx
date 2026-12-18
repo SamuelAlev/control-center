@@ -2,200 +2,128 @@
 title: Cấu hình thông báo
 description: Bật hoặc tắt các danh mục, đặt giờ yên tĩnh cùng âm thanh và biết thông báo nào đến với bạn ở đâu.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/thong-bao
-sourceHash: b1e5bb3b8a13bbbbd169916ab8e7cd7bdd403c1a
+sourceHash: 49082a4826edafe68a578d95263763aff91823d2
 ---
 
-Hướng dẫn này chỉ cho bạn cách cấu hình thông báo và mỗi tùy chọn thực sự kiểm
-soát điều gì.
+Thông báo đến qua ba nơi:
 
-Thông báo đến qua hai bề mặt. **Trung tâm thông báo** — chiếc chuông trên thanh
-tiêu đề — đọc một dòng thông báo bền vững theo từng không gian làm việc trên máy
-chủ. **Toast của hệ điều hành** là một đường riêng, chỉ có trên desktop, được
-nuôi bằng các khung trực tiếp do máy chủ đẩy xuống.
-
-:::note[Bản web không hiển thị thông báo hệ điều hành]
-Đường ống toast chỉ được dựng bởi quá trình khởi động của bản desktop. Trên
-`app.usectrl.dev` không có toast hệ điều hành, không có âm thanh thông báo và
-không có banner nền — chuông và lịch sử của nó vẫn hoạt động, vì chúng đọc dòng
-thông báo từ máy chủ. Máy khách điện thoại không có bề mặt thông báo nào cả.
-:::
+- **Trung tâm thông báo**, biểu tượng chuông, lưu lịch sử của mỗi không gian làm việc trên máy chủ. Có trong ứng dụng máy tính và ứng dụng web.
+- **Thông báo hệ thống** kèm âm thanh, từ ứng dụng máy tính. Ứng dụng web tại `app.usectrl.dev` không hiển thị thông báo nào.
+- **Cảnh báo trên điện thoại**, từ ứng dụng Remote khi bạn bật chúng (xem [Nhận cảnh báo trên điện thoại](#nhận-cảnh-báo-trên-điện-thoại)).
 
 ## Bật hoặc tắt các danh mục
 
 1. Mở **Cài đặt → Bạn → Thông báo**
 2. Giữ **Bật thông báo** ở trạng thái bật
-3. Bật tắt các danh mục bạn muốn. Có đúng mười bảy danh mục:
+3. Trong **Sự kiện**, bật các danh mục bạn muốn:
 
-| Danh mục                  | Kích hoạt khi                                                              |
-| ------------------------- | -------------------------------------------------------------------------- |
-| Agent đã hoàn tất         | Một agent đã trả lời trong lần chạy do bạn khởi động, hoặc lần chạy thất bại |
-| Agent đang chờ bạn        | Một agent cần bạn phê duyệt, đã đặt câu hỏi cho bạn, hoặc đang bị giữ lại vì thông tin xác thực |
-| PR đã được công bố        | Một agent công bố một PR                                                   |
-| PR đã được merge          | Một PR đã được merge                                                       |
-| Tin nhắn mới              | Ai đó nhắc đến bạn trong một space                                         |
-| Được nhắc trong pull request | Lượt thăm dò thông báo của GitHub phát hiện bạn được nhắc trên một PR   |
-| Yêu cầu review            | Bạn thực sự được yêu cầu review trên một PR không phải bản nháp            |
-| Review đã lỗi thời        | Có commit mới trên một pull request bạn đã review                          |
-| Sẵn sàng merge            | Một pull request bạn là tác giả trở nên merge được, hoặc không còn merge được nữa |
-| Quyết định review         | Một người review đã phê duyệt, yêu cầu thay đổi, hoặc bị hủy phê duyệt     |
-| Kiểm tra                  | CI thất bại trên một pull request bạn là tác giả, hoặc đã phục hồi         |
-| Luồng review              | Ai đó đã trả lời hoặc giải quyết một luồng mà bạn tham gia                  |
-| Phiếu được gán            | Một phiếu được gán                                                         |
-| Trạng thái phiếu đã đổi   | Một phiếu đổi trạng thái                                                   |
-| Cuộc họp sắp bắt đầu      | Một cuộc họp trên lịch nằm trong cửa sổ báo trước của bạn                  |
-| Lịch đã ngắt kết nối      | Token OAuth của một lịch đã kết nối hết hạn                                |
-| Cập nhật khoang máy       | Một khoang máy bị chiếm quyền, được thu hồi hoặc gặp sự cố                 |
+| Nhóm          | Danh mục                  | Kích hoạt khi                                                              |
+| ------------- | ------------------------- | -------------------------------------------------------------------------- |
+| Agent         | Agent đã hoàn tất         | Một agent đã trả lời trong lần chạy do bạn khởi động, hoặc lần chạy thất bại |
+| Agent         | Agent cần được chú ý      | Một agent cần phê duyệt, câu trả lời hoặc thông tin xác thực để hoạt động, hoặc chính sách chặn một hành động |
+| Pull request  | PR đã được công bố        | Một agent đã công bố một PR                                                |
+| Pull request  | PR đã được merge          | Một PR đã được merge                                                       |
+| Pull request  | Được nhắc trong pull request | Bạn được nhắc đến trên một PR                                           |
+| Pull request  | Yêu cầu review            | Bạn được yêu cầu review trên một PR không phải bản nháp                    |
+| Pull request  | Review đã lỗi thời        | Có commit mới trên một pull request bạn đã review                          |
+| Pull request  | Sẵn sàng merge            | Một pull request bạn là tác giả trở nên merge được, hoặc không còn merge được nữa |
+| Pull request  | Quyết định review         | Một người review đã phê duyệt, yêu cầu thay đổi, hoặc bị hủy phê duyệt     |
+| Pull request  | Kiểm tra                  | CI thất bại trên một pull request bạn là tác giả, hoặc đã phục hồi         |
+| Pull request  | Luồng review              | Ai đó đã trả lời hoặc giải quyết một luồng mà bạn tham gia                  |
+| Pull request  | Nhắc nhở pull request     | Một lời nhắc bạn đặt trên một pull request đã đến hạn                       |
+| Tin nhắn      | Tin nhắn mới              | Ai đó nhắc đến bạn trong một space                                         |
+| Phiếu         | Phiếu được gán            | Một phiếu đã được gán                                                      |
+| Phiếu         | Trạng thái phiếu đã đổi   | Một phiếu đã đổi trạng thái                                                |
+| Lịch          | Cuộc họp sắp bắt đầu      | Một cuộc họp trên lịch nằm trong thời gian báo trước của bạn               |
+| Lịch          | Lịch đã ngắt kết nối      | Một tài khoản lịch đã kết nối cần được kết nối lại                         |
+| Máy           | Cập nhật khoang máy       | Một khoang máy bị chiếm quyền, được thu hồi hoặc gặp sự cố                 |
 
-Bất cứ thứ gì nằm ngoài danh sách này đều không thể được thông báo hay lọc —
-không có danh mục "mọi thứ còn lại".
+Một mục tiêu hoặc lịch đã kết thúc được tính là **Agent đã hoàn tất**. Một mục tiêu đang chờ đánh giá của bạn, một đề xuất cải tiến, một lần chạy pipeline bị giữ ở trần chi phí và bản tóm tắt hằng ngày về những gì đang chờ bạn được tính là **Agent cần được chú ý**. Mỗi thông báo đến người đã khởi động mục tiêu, lịch hoặc lần chạy đó.
 
-Công việc chạy dài dùng hai nhóm đầu tiên. Một mục tiêu đã kết thúc và một lịch đã kết thúc được tính là **Agent đã hoàn tất**; một mục tiêu đang chờ đánh giá của bạn, một đề xuất cải tiến, một lần chạy pipeline bị giữ ở trần chi phí và bản tóm tắt hằng ngày về những gì đang chờ bạn được tính là **Agent đang chờ bạn**. Mỗi thông báo đến đúng người liên quan: người đã khởi động mục tiêu, lịch hoặc lần chạy đó.
+Để tắt thông báo pull request từ một kho lưu trữ, chọn **Tắt thông báo kho lưu trữ này** trên một thông báo trong chuông. Hoàn tác tại **Kho lưu trữ đã tắt thông báo** trên trang cài đặt.
 
-**Agent đang chờ bạn** kích hoạt khi một lần chờ bắt đầu: một yêu cầu phê duyệt
-đang chờ (bao gồm quyền cấp exec sandbox và phê duyệt công cụ của Claude Code),
-một câu hỏi `ask_user`, hoặc một lần chạy bị giữ lại vì thông tin xác thực của
-nó không dùng được cho lần chạy đó. Thông báo mở space nơi bạn trả lời, và không
-hiện ra khi bạn đang xem chính space đó.
+Các tùy chọn này đi theo bạn đến mọi thiết bị bạn đăng nhập. Âm lượng giữ riêng theo từng thiết bị.
 
-Trên desktop, các thông báo này hoạt động khác với phần còn lại:
+## Trả lời một agent từ thông báo
+
+Trên máy tính, các thông báo **Agent cần được chú ý** hoạt động khác với phần còn lại:
 
 - **Chúng là thông báo nhạy cảm về thời gian.** Trên macOS, chúng có thể vượt
   qua một chế độ Tập trung cho phép thông báo nhạy cảm về thời gian từ
   Control Center.
-- **Có thể trả lời yêu cầu phê duyệt ngay từ thông báo.** **Phê duyệt** và
-  **Từ chối** gửi câu trả lời của bạn mà không cần mở ứng dụng. Máy chủ kiểm
-  tra câu trả lời giống như với thẻ trong ứng dụng. Nếu muốn phê duyệt trong
-  một khoảng thời gian, hãy mở thẻ.
-- **Lần chờ chưa được trả lời sẽ nhắc bạn.** Nếu không ai trả lời, thông báo
-  quay lại dưới dạng **Vẫn đang chờ: …** sau 3, 10, 25 và 45 phút kể từ khi bắt
-  đầu chờ. Mỗi lời nhắc thay thế thông báo trước đó thay vì thêm một thông báo
-  mới. Lời nhắc được bỏ qua khi một cửa sổ Control Center đang được focus, vì
-  thẻ phê duyệt và chiếc chuông đã ở ngay trước mặt bạn.
-- **Thông báo biến mất khi lần chờ kết thúc**, bất kể được trả lời bằng cách
-  nào, nên bạn không bao giờ bấm nút trên một yêu cầu đã được giải quyết.
-
-Các tùy chọn này đi theo người dùng của bạn trên mọi thiết bị, nên điện thoại và
-laptop luôn đồng bộ. Âm lượng là ngoại lệ có chủ đích và giữ riêng theo từng
-thiết bị.
+- **Có thể trả lời một yêu cầu phê duyệt ngay từ thông báo.** **Phê duyệt** và **Từ chối** gửi câu trả lời của bạn mà không cần mở ứng dụng. Muốn phê duyệt trong một khoảng thời gian, hãy mở thẻ.
+- **Một lần chờ chưa được trả lời sẽ nhắc bạn.** Nếu không ai trả lời, thông báo quay lại dưới dạng **Vẫn đang chờ: …** sau 3, 10, 25 và 45 phút kể từ khi lần chờ bắt đầu, thay thế thông báo trước đó. Lời nhắc được bỏ qua khi một cửa sổ Control Center đang có focus.
+- **Thông báo biến mất khi lần chờ kết thúc**, bất kể nó được trả lời bằng cách nào.
 
 ## Đặt giờ yên tĩnh
 
-1. Trên cùng trang đó, bật **Quiet hours**
-2. Nhập giờ bắt đầu và giờ kết thúc theo định dạng `HH:MM` (khung mặc định là
-   22:00–08:00)
+1. Trong **Lịch**, bật **Giờ yên tĩnh**
+2. Nhập giờ bắt đầu và giờ kết thúc theo định dạng 24 giờ (khung mặc định là 22:00–08:00)
 
-Trong giờ yên tĩnh, các thông báo không khẩn cấp bị loại bỏ — không xếp hàng chờ
-và phát lại sau.
+Trong giờ yên tĩnh, các thông báo không khẩn cấp sẽ bị loại bỏ, không được xếp hàng để phát lại sau.
 
-Hai danh mục là **khẩn cấp** và luôn được gửi đi, bỏ qua giờ yên tĩnh _và_ chế độ
-tập trung: **Cuộc họp sắp bắt đầu** và **PR đã được công bố**. Một cảnh báo cuộc
-họp mà bạn chỉ thấy sau khi nó kết thúc thì vô nghĩa, và đó chính là lý do.
-
-## Chọn âm thanh
-
-1. Cuộn xuống **Âm thanh thông báo**
-2. Chọn một trong mười một âm thanh đi kèm, hoặc **Không**
-3. Nhấn nút thử để nghe và đặt âm lượng bằng thanh trượt
-
-Ứng dụng tự phát âm thanh; thông báo của hệ điều hành được gửi đi trong im lặng
-để bạn không bao giờ nghe thấy hai lần.
+Hai danh mục là **khẩn cấp** và luôn được gửi đi, bỏ qua giờ yên tĩnh _và_ chế độ tập trung: **Cuộc họp sắp bắt đầu** và **PR đã được công bố**.
 
 ## Đặt thời gian báo trước cho cuộc họp
 
-1. Cuộn xuống **Thời gian báo trước**
-2. Chọn **5**, **10**, **15** hoặc **30** phút
+Trong **Lịch**, chọn **Thời gian báo trước** là 5, 10, 15 hoặc 30 phút (mặc định là 5). Đó là khoảng cách trước một sự kiện lịch mà **Cuộc họp sắp bắt đầu** sẽ kích hoạt.
 
-Đó là khoảng thời gian trước một sự kiện trên lịch mà thông báo **Cuộc họp sắp
-bắt đầu** kích hoạt. Mặc định là 5 phút.
+## Chọn âm thanh
+
+1. Trong **Âm thanh**, chọn **Âm thanh thông báo**, hoặc **Không**
+2. Nhấn **Kiểm thử** để nghe và đặt **Âm lượng**
 
 ## Biết khi nào một thông báo bị chặn
 
-Một thông báo bị loại bỏ, trong im lặng, khi bất kỳ điều nào sau đây đúng:
+Một thông báo hệ thống sẽ bị loại bỏ khi bất kỳ điều nào sau đây đúng:
 
 - Thông báo bị tắt trên toàn cục, hoặc danh mục của nó bị tắt
-- Bạn đã ở sẵn trên tuyến mà nó sẽ dẫn bạn tới — và với một tin nhắn, bạn đã ở
-  trong space đó
+- Một cửa sổ Control Center đang có focus và bạn đã ở sẵn trên trang mà nó sẽ mở (với một tin nhắn, bạn đã ở trong space đó)
 - Một phiên tập trung đang chạy với **Chặn thông báo** được bật và danh mục
   không khẩn cấp
 - Giờ yên tĩnh đang bật và danh mục không khẩn cấp
 
-Những kiểm tra đó áp dụng cho toast của hệ điều hành. Chiếc chuông bền vững vẫn
-ghi lại sự kiện.
+Chuông vẫn ghi nhận sự kiện.
 
-Một số thông báo là **yên lặng**: máy chủ đánh dấu chúng để chúng đến chuông mà không hiện toast, âm thanh hay thông báo đẩy lớn trên điện thoại. Một lịch đã kết thúc và một mục tiêu đã kết thúc đều yên lặng. Một mục tiêu đang chờ đánh giá của bạn thì không.
+Một số thông báo là **yên lặng**: chúng đến chuông mà không có thông báo hệ thống, âm thanh hay cảnh báo lớn trên điện thoại. Một lịch đã kết thúc và một mục tiêu đã kết thúc đều là yên lặng. Một mục tiêu đang chờ đánh giá của bạn thì không.
 
-Hai trường hợp chặn nữa nằm xa hơn về phía thượng nguồn, ở chính những gì máy
-chủ gửi đi:
+Máy chủ cũng quyết định ai sẽ được thông báo:
 
 - Một tin nhắn không nhắc đến bạn từ một **con người** khác không bao giờ trở
   thành thông báo
 - Trong một space dùng chung, câu trả lời của agent chỉ báo cho người đã khởi
   động lần chạy đó, không phải mọi thành viên
-- Các space giữa các agent bị tắt tiếng trên thanh bên, nên chúng không bao giờ
-  làm tăng huy hiệu chưa đọc của con người
-
-Trong một space không có góc nào yên tĩnh: mọi cuộc hội thoại đều thông báo như nhau, kể cả các luồng. Trạng thái đã đọc được theo dõi cho từng cuộc hội thoại, và một space vẫn chưa đọc khi bất kỳ cuộc hội thoại nào trong đó còn chưa đọc.
+- Một lần chạy mà lịch hoặc watch khởi động, và kết thúc không có sự cố, sẽ không gửi gì cả trừ khi nó nhắc đến ai đó
 
 ## Đọc và xóa trung tâm thông báo
 
-1. Nhấn vào chiếc chuông trên thanh tiêu đề
+Nhấp vào chuông trên thanh tiêu đề. Mở chuông **không** đánh dấu mọi thứ là đã đọc: hãy dùng **Đánh dấu tất cả đã đọc**, hoặc menu trên một mục riêng lẻ (**Đánh dấu đã đọc**, **Đánh dấu chưa đọc**, **Xóa**, **Tắt thông báo kho lưu trữ này**). **Xóa tất cả** ẩn mọi thứ đang được liệt kê. Trạng thái đã đọc theo bạn qua các thiết bị.
 
-Cửa sổ bật lên hiển thị hoạt động gần đây, liên kết sâu từng mục đến đối tượng mà
-nó nói về. Mở nó **không** đánh dấu mọi thứ là đã đọc — hãy dùng **Đánh dấu tất
-cả đã đọc** ở phần đầu, hoặc đánh dấu một dòng. Trạng thái đã đọc đi theo người
-dùng của bạn trên mọi thiết bị.
+Mỗi không gian làm việc giữ 200 thông báo mới nhất; các thông báo cũ hơn sẽ bị xóa bất kể trạng thái đã đọc.
 
-:::note[Xóa tất cả chỉ là một watermark, không phải xóa]
-**Xóa tất cả** đóng một watermark theo từng người dùng để ẩn mọi thứ cũ hơn; các
-dòng vẫn còn nguyên. Riêng từng không gian làm việc chỉ giữ lại **200** dòng
-thông báo mới nhất, bị cắt tỉa khi có dòng mới đến, trong khi chuông đăng ký
-**50** dòng mới nhất và cửa sổ bật lên liệt kê tối đa **15** trong số đó. Lịch sử
-vượt quá giới hạn đó biến mất bất kể trạng thái đã đọc.
-:::
+## Nhận cảnh báo trên điện thoại
+
+Ứng dụng Remote trên [điện thoại đã ghép nối](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/) vẫn gửi cảnh báo khi ứng dụng đã đóng, sau khi bạn bật **Thông báo nền**. Xem [Bật thông báo](/vi-VN/so-tay/huong-dan-thuc-hanh/dung-dien-thoai/#bật-thông-báo).
 
 ## Xử lý sự cố
 
 ### Không có thông báo hệ điều hành trên macOS
 
-Quyền được yêu cầu theo cách gốc khi ứng dụng khởi chạy. Nếu bạn đã từ chối, hãy
-bật lại Control Center trong Cài đặt hệ thống → Thông báo; không có lời nhắc nào
-trong ứng dụng để yêu cầu lại.
+Control Center sẽ xin quyền khi ứng dụng khởi chạy. Nếu bạn đã từ chối, hãy bật lại trong Cài đặt hệ thống → Thông báo.
 
 ### Tôi liên tục bỏ lỡ thông báo phê duyệt trên macOS
 
-Theo mặc định, macOS hiển thị thông báo của Control Center dưới dạng biểu ngữ,
-và biểu ngữ biến mất sau vài giây. Để thông báo ở lại trên màn hình cho đến khi
-bạn xử lý, hãy đặt kiểu thông báo của Control Center thành **Liên tục** trong
-Cài đặt hệ thống → Thông báo. Một yêu cầu phê duyệt chưa được trả lời cũng sẽ
-quay lại dưới dạng lời nhắc (xem
-[Bật hoặc tắt các danh mục](#bật-hoặc-tắt-các-danh-mục)).
-
-### Không có gì đến trên bản web
-
-Đúng như dự kiến — bản web không có đường ống thông báo hệ điều hành. Hãy dùng
-chuông.
-
-### Huy hiệu chuông hiển thị số 0 nhưng rõ ràng có hoạt động mới
-
-Cho đến khi dòng đánh dấu đã đọc được giải quyết sau khi kết nối, các mục được
-hiển thị là đã đọc để tránh một huy hiệu nhấp nháy rồi trống rỗng. Mọi thứ ổn
-định ngay khi dấu đã đọc được tải xong.
+macOS hiển thị thông báo của Control Center dưới dạng biểu ngữ, và biểu ngữ biến mất sau vài giây. Để giữ chúng trên màn hình cho đến khi bạn xử lý, hãy đặt kiểu cảnh báo của Control Center thành **Liên tục** trong Cài đặt hệ thống → Thông báo.
 
 ### Một lần chạy của agent đã kết thúc nhưng không có gì báo cho tôi
 
-Hãy kiểm tra xem bạn có đang ở sẵn trong space nơi sự việc xảy ra không — một
-tuyến đang mở sẽ chặn toast hệ điều hành của chính nó. Trong một space dùng chung,
-lần chạy do người khác khởi động sẽ báo cho họ, không phải bạn. Một lượt hội thoại
-kết thúc mà không có câu trả lời và không có lỗi thì không gửi gì cả.
-
-Một lần chạy do lịch hoặc watch khởi động kết thúc mà không có sự cố thì không gửi gì cả, trừ khi nó nhắc đến ai đó. Một mục tiêu đã hoàn tất hoặc một lịch đã kết thúc được đưa vào chuông mà không hiện toast.
+Hãy kiểm tra xem bạn có đang ở sẵn trong space nơi sự việc xảy ra hay không. Trong một space dùng chung, lần chạy do người khác khởi động sẽ báo cho họ, không phải bạn. Một lượt kết thúc mà không có câu trả lời và không có lỗi thì không gửi gì cả.
 
 ## Hướng dẫn liên quan
 
 - [Dùng chế độ tập trung và soundscape](/vi-VN/so-tay/huong-dan-thuc-hanh/che-do-tap-trung/)
 - [Phân loại hộp thư](/vi-VN/so-tay/huong-dan-thuc-hanh/phan-loai-hop-thu/)
 - [Quản lý bảng tin của bạn](/vi-VN/so-tay/huong-dan-thuc-hanh/bang-tin/)
-
-## Khái niệm liên quan
-
-- [Sự kiện miền](/vi-VN/so-tay/khai-niem/su-kien-mien/)
+- [Giữ ứng dụng trên thanh menu](/vi-VN/so-tay/huong-dan-thuc-hanh/ung-dung-may-tinh/)
+- [Dùng Control Center trên điện thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/dung-dien-thoai/)
+- [Cá nhân hóa ứng dụng](/vi-VN/so-tay/huong-dan-thuc-hanh/ca-nhan-hoa/)

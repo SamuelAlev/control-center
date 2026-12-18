@@ -5,9 +5,9 @@ import 'package:cc_domain/features/orchestration/domain/entities/orchestration_p
 import 'package:cc_domain/features/orchestration/domain/entities/orchestration_status.dart';
 import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
 import 'package:cc_domain/features/orchestration/domain/services/register_orchestration_bodies.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_body_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_domain/features/ticketing/domain/services/ticket_workflow_service.dart';
 import 'package:test/test.dart';
 
@@ -103,7 +103,7 @@ void main() {
   PipelineContext ctx(String runId, {Map<String, dynamic>? payload}) =>
       PipelineContext(
         pipelineRunId: runId,
-        templateId: 'carol-template',
+        pipelineId: 'carol-pipeline',
         stepId: 'step',
         stepRunId: 'step-run',
         workspaceId: _ws,

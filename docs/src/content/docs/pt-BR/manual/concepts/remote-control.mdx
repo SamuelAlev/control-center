@@ -2,237 +2,47 @@
 title: Controle remoto e mobile
 description: Como o celular alcança o seu servidor por conexões diretas ou intermediadas cifradas de ponta a ponta, e o modelo de acesso em camadas que mantém esse alcance estreito.
 slug: pt-BR/manual/conceitos/controle-remoto
-sourceHash: cb6a1ecae8bc1c410e872649d26d3cae127003f6
+sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
 ---
 
-O Control Center é um app de desktop, mas o trabalho que ele acompanha não para
-quando você se afasta da mesa. O **controle remoto** emparelha o seu celular com
-o seu `cc_server`, usando o **[Remote](https://remote.usectrl.dev/)**, o app
-complementar em remote.usectrl.dev, para você acompanhar a frota de lá: ler
-mensagens e tickets, responder a um agente e triar o seu feed de notícias por
-uma conexão cifrada de ponta a ponta. O celular e o `cc_server` são endpoints em
-texto claro confiáveis; um relay transporta apenas registros cifrados do app.
+O **controle remoto** conecta o seu celular ao seu `cc_server`, usando o **[Remote](https://remote.usectrl.dev/)**, o app companheiro em remote.usectrl.dev, para que você possa responder aprovações, acompanhar e direcionar agentes, triar tickets e revisar pull requests longe da sua mesa. O que você pode fazer ali está descrito em [Use o Control Center no seu celular](/pt-BR/manual/guias/usar-telefone/). Esta página explica como a conexão funciona e o que a mantém segura.
 
-Pense nele como um companheiro predominantemente de leitura para o deck. Ele não
-foi feito para substituir o cliente de desktop completo.
+## Como o celular alcança o servidor
 
-:::note[Dois clientes remotos diferentes]
-O companheiro de celular e a **build web** completa (ou um desktop apontado para um
-servidor remoto) podem se conectar diretamente ao `cc_server` ou usar um relay
-WebSocket intermediado. Os dois caminhos exigem a mesma sessão cifrada; o celular
-expõe um conjunto de operações menor do que o cliente completo. Consulte
-[Implantação e clientes](/pt-BR/manual/conceitos/implantacao/) para ver como os
-clientes diferem.
-:::
+Um emparelhamento carrega um **descritor de conexão**: cada caminho até o servidor (LAN, tailnet, `wss://` público, relay) mais a impressão digital de identidade do servidor. O celular tenta cada um deles e usa o melhor que consegue alcançar. Quando nenhum está acessível, ele passa por um **relay**: o servidor entra em uma sala protegida por convite em um broker de relay, e os clientes emparelhados entram nela com tokens de admissão de curta duração.
 
-## Transporte
+Cada sessão, direta ou por relay, é criptografada de ponta a ponta entre o celular e o servidor. O relay encaminha registros que não consegue descriptografar, embora veja endereços IP, tamanhos e tempos e possa descartar ou atrasar o tráfego. O servidor e os serviços com que ele conversa ainda veem o seu conteúdo, e a criptografia em trânsito não criptografa os dados armazenados no servidor.
 
-O celular alcança o `cc_server` por um WebSocket: ou uma conexão direta
-(loopback, LAN, tailnet ou `wss://`), ou uma sala com entrada por convite em um
-broker de sinalização. Os dois caminhos exigem uma sessão autenticada e cifrada de
-ponta a ponta; o broker apenas repassa os seus registros cifrados. Não há canal de
-dados ponto a ponto.
-
-## O que o celular pode fazer
-
-O celular emparelhado alcança uma fatia pequena e intencional da superfície do
-servidor:
-
-- **Ler** tickets, agentes, espaços e as mensagens deles, e o seu feed de
-  notícias
-- **Responder**: enviar uma mensagem em um espaço, atualizar ou atribuir um
-  ticket, marcar um artigo como lido ou salvo
-- **Executar um playbook**: instanciar um modelo de plano salvo com os seus
-  parâmetros. Isso apenas _propõe_ um plano; nada é executado nem gasta até que
-  um operador o aprove no Plan Studio, em um cliente completo
-- **Trocar de espaço de trabalho**, pelo seletor do próprio celular
-
-Isso é praticamente tudo. Um celular é um **principal com menos privilégios** do
-que um cliente completo. Ele não pode criar processos, gastar orçamento de LLM,
-fazer push para o GitHub nem criar espaços de trabalho. Consulte
-[o modelo de acesso](#o-modelo-de-acesso) para ver como isso é imposto, e não
-apenas pretendido.
-
-## Como o link é construído
-
-Quando o celular não consegue alcançar o servidor diretamente, a conexão usa um
-**relay intermediado**: o servidor entra como proprietário em uma sala com entrada
-por convite em um broker `wss://`, e os clientes emparelhados entram com tokens de
-admissão de prazo limitado. Três peças se juntam:
-
-| Peça                          | Papel                                                                                                                                                                                                                                                   |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Remote (app de celular)**   | O app web complementar, hospedado por padrão em `remote.usectrl.dev`, ou auto-hospedado. Carrega em um navegador e guarda o registro de emparelhamento no IndexedDB.                                                                                    |
-| **Broker de relay**           | Um relay `wss://` sem estado (`cc_signaling_server`) que hospeda salas de N vias. Ele repassa registros cifrados sem o segredo de emparelhamento nem o texto claro do app, mas vê identificadores de roteamento, IPs, tamanhos de registro e tempos. |
-| **`cc_server`**               | O proprietário da sala. Ele responde às chamadas do celular pelo mesmo dispatcher que todos os outros clientes usam.                                                                                                                                    |
-
-Uma oferta de emparelhamento carrega um **descritor de conexão** que lista todos
-os caminhos até o servidor (LAN, tailnet, `wss://` público, relay) mais a sua
-impressão digital de identidade. O resolvedor do celular escolhe o melhor caminho
-alcançável. O servidor assina o handshake cifrado, e o cliente fixa a sua
-impressão digital. Na primeira conexão, verifique a impressão digital contra um QR
-ou outra fonte confiável: uma primeira identidade assinada, por si só, não prova
-em qual servidor você chegou. Um pin alterado é rejeitado em vez de ser novamente
-confiado em silêncio. O relay transporta texto cifrado quando não existe caminho
-direto, mas ainda pode interromper ou atrasar a conexão.
-
-## O que é o payload de emparelhamento
-
-O emparelhamento é emitido pelo app e entregue como um deep link; consulte
-[Emparelhar um dispositivo](/pt-BR/manual/guias/emparelhar-dispositivo/) para ver
-o procedimento. O que importa aqui é a anatomia.
+## O link de emparelhamento
 
 ```
 https://<pwa-host>/#<payload>
 ```
 
-O payload viaja no **fragmento** da URL, a parte depois de `#` que os navegadores
-não enviam na requisição HTTP ao host da PWA. Ele carrega tudo de que o celular
-precisa para alcançar o servidor e provar quem é: o descritor de conexão (todos os
-caminhos mais a impressão digital de identidade), um id de dispositivo
-recém-emitido, uma chave pré-compartilhada de 32 bytes e um carimbo de validade. O
-celular o decodifica, guarda um registro de emparelhamento localmente e remove o
-fragmento da URL. O código do app web pode ler o fragmento, então use um host de
-app confiável e trate o link como um segredo.
+A carga útil viaja no **fragmento** da URL, a parte depois de `#` que os navegadores não enviam ao host da página. Ela carrega o descritor de conexão, um novo id de dispositivo, uma chave de emparelhamento e uma validade. O celular guarda o emparelhamento no dispositivo e remove o fragmento da barra de endereços. O próprio código do app pode ler o fragmento, então use um host de app confiável e trate o link como um segredo.
 
-Há dois formatos de payload e eles **não são intercambiáveis**. O QR de celular
-emitido pelo painel de emparelhamento do app é o `PairingPayload` v2 acima,
-apontado para o host da PWA Remote. `cc_server pair --client-url` emite um link v1
-(`{s, i, k}` — URL do servidor, id do dispositivo, chave) para os clientes **web** e
-**desktop**: abra-o em um navegador ou cole-o em **Colar um link de pareamento** no
-desktop. São formatos de dados de emparelhamento, não alternativas de
-transporte: os dois clientes precisam dar suporte ao protocolo de sessão cifrada
-atual.
+Há dois formatos de link, e eles **não são intercambiáveis**. O QR do celular, em **Configurações → Você → Seus dispositivos**, é o descritor completo acima, para o app Remote. `cc_server pair --client-url` imprime um link mais simples (URL do servidor, id do dispositivo e chave) para os clientes **web** e **desktop**. As duas credenciais expiram após 30 dias, e as políticas, em todo o servidor, de idade do dispositivo e de tempo ocioso podem encerrá-las antes.
 
-Eles também diferem no tempo de vida, o que é fácil de errar:
-
-| Emitido por                                      | Validade da credencial                |
-| ------------------------------------------------ | ------------------------------------- |
-| Painel de emparelhamento do app (`pairing.mint`) | 30 dias, sempre                       |
-| `cc_server pair` na linha de comando             | Sem expiração codificada; as políticas do servidor continuam valendo |
-
-As políticas de idade máxima de dispositivo e de tempo limite de inatividade de
-todo o servidor podem rejeitar qualquer uma das credenciais mais cedo. Nenhum dos
-dois formatos de emparelhamento contorna essas políticas.
+No primeiro uso, o celular pede que você confirme o servidor e então fixa a impressão digital dele. Um servidor cuja identidade muda depois é recusado; emparelhe de novo por um canal confiável se você realmente o substituiu.
 
 ## O modelo de acesso
 
-Um dispositivo emparelhado é **autenticado, mas não confiável**. Vários portões
-independentes impedem que um emparelhamento aprovado (ou vazado) se torne
-controle total do servidor.
+Um dispositivo emparelhado é **autenticado, não confiável**. Várias verificações independentes impedem que um emparelhamento vazado se torne controle total do servidor:
 
-### 1. A associação, não o emparelhamento, é a fronteira
-
-Uma chave de emparelhamento válida prova _qual dispositivo_ você é. O que você
-pode ler ou alterar é decidido pelo seu **papel no espaço de trabalho**, resolvido
-de novo a cada chamada, e por concessões por repo em tudo que expõe conteúdo de
-repo. Um dispositivo que tem uma chave perfeitamente válida, mas pertence a um
-usuário que não é membro do espaço de trabalho informado, é recusado com
-“Not a member of this workspace”.
-
-O papel mínimo exigido é derivado do tipo da operação, a menos que ela declare o
-seu próprio: leituras exigem `guest`, mutações exigem `member`, operações
-destrutivas exigem `admin`.
-
-### 2. Um celular é um nível de sessão inferior
-
-Além da verificação de papel, uma sessão de celular tem uma capacidade menor do
-que uma sessão de desktop ou web. Operações declaradas como exclusivas de cliente
-completo são recusadas para um celular antes que o handler seja executado, por
-mais privilegiado que seja o usuário por trás dele: emitir, listar, renomear e
-revogar emparelhamentos de dispositivos; ler e definir a conectividade do túnel;
-backup do servidor e exportação/importação de espaços de trabalho; detecção e
-encerramento de processos; sondagens de adaptadores; configurações do servidor;
-administração de SSO; controle da frota; e assumir o controle de um agente em
-execução ou devolvê-lo.
-
-### 3. Uma lista de permissão de ferramentas com negação por padrão
-
-Para a superfície de ferramentas MCP especificamente (`tools/call`), uma lista de
-permissão com negação por padrão determina quais ferramentas o celular pode
-invocar. Tudo que não estiver na lista é rejeitado antes de ser executado. A lista
-é pesada em leitura e observação, mais um punhado de escritas **somente locais** —
-uma mensagem, uma atualização de ticket, um sinalizador de artigo — que não gastam
-orçamento de LLM, não criam processo algum nem tocam em nenhum sistema externo.
-
-Negados, por exemplo: consultar um agente, iniciar uma revisão com IA, encerrar um
-agente, publicar uma revisão no GitHub, contratar ou demitir agentes, criar um
-espaço de trabalho.
-
-### 4. Escopo de espaço de trabalho por chamada
-
-O servidor **não** mantém um “espaço de trabalho atual”. Ele é sem estado por
-design: toda chamada com escopo de espaço de trabalho precisa informar o
-`workspace_id` de destino nos seus argumentos, e o dispatcher recusa a chamada de
-imediato quando ele falta ou nomeia um espaço de trabalho que o servidor não tem
-registrado — antes que qualquer coisa abra um banco de dados. Um celular,
-portanto, nunca pode herdar nem derivar para o escopo de outro cliente, e nomear
-um espaço de trabalho alheio também não ajuda, porque a verificação de associação
-do portão 1 continua valendo. Esse é o mesmo invariante de
-[isolamento de espaço de trabalho](/pt-BR/manual/conceitos/espacos-de-trabalho/)
-que o resto do produto aplica.
-
-### 5. Criptografia de ponta a ponta em conexões diretas e intermediadas
-
-Toda sessão de cliente, direta ou intermediada, exige um handshake Noise assinado.
-A chave de emparelhamento autentica esse handshake; chaves efêmeras novas derivam
-as chaves de tráfego, em vez de usar a chave de emparelhamento para selar cada
-frame. O servidor assina a sua identidade na troca, e o cliente verifica o pin da
-impressão digital salvo. Não há texto claro nem alternativa para clientes mais
-antigos. Um token de admissão de relay só coloca um cliente em uma sala; ele não
-consegue descriptografar os registros.
-
-Uma credencial emitida pelo app tem prazo limitado de 30 dias; passado isso, o
-portão de conexão a rejeita e o celular precisa emparelhar de novo. A revogação é
-imediata: o servidor observa a tabela de dispositivos e derruba as sessões abertas
-de um dispositivo revogado em segundos, em vez de esperar a próxima conexão dele.
-
-### 6. Limitação de taxa por principal
-
-Um limitador de janela deslizante limita o tráfego de ferramentas remotas a 120
-chamadas por minuto, com um subteto mais apertado de 30 por minuto para os verbos
-de mutação. O orçamento pertence ao **principal, não à sessão**: três dispositivos
-seus consomem uma única cota, então um cliente sequestrado não compra folga
-abrindo mais sessões, e um membro ruidoso não deixa os demais sem cota.
-
-### 7. Um broker que não consegue ler o conteúdo do app
-
-O broker de relay hospeda salas transitórias com entrada por convite e repassa
-registros cifrados sem o texto claro do app nem as chaves de emparelhamento. Ele
-ainda vê endereços IP, identificadores de sala e de par, tamanhos de registro,
-tempos e duração da conexão, e pode descartar ou atrasar tráfego. Os endpoints em
-texto claro são o cliente emparelhado e o `cc_server` escolhido; o operador do
-servidor e os serviços para os quais ele envia conteúdo podem ver esse conteúdo. A
-criptografia em trânsito não cifra os dados do servidor em repouso.
+- **A associação é a fronteira.** O emparelhamento prova qual dispositivo é o seu. O que você pode ler ou alterar vem do seu papel no espaço de trabalho que cada requisição nomeia, verificado a cada chamada, e das suas concessões de repositório para qualquer coisa que mostre código. Um dispositivo cujo usuário não é membro é recusado com a mensagem "Não é membro deste espaço de trabalho".
+- **Um celular é um nível mais baixo.** Operações reservadas aos clientes completos são recusadas para um celular, qualquer que seja o papel do usuário: gerenciar dispositivos emparelhados, backups e exportações, single sign-on, servidores MCP, ambientes, controle de processos e frotas, e assumir o controle de um agente em execução.
+- **Poucas ferramentas MCP.** Se o celular chamar ferramentas MCP, apenas uma lista de permissão curta, com ferramentas de tickets, agentes, espaços e mensagens, é oferecida.
+- **Limites de taxa por pessoa.** O tráfego remoto é limitado a 120 chamadas por minuto, 30 delas alterações, compartilhado entre todos os dispositivos de uma pessoa.
+- **Revogação imediata.** Revogar um dispositivo encerra as suas sessões abertas em poucos segundos.
 
 ## Atualizações ao vivo
 
-Depois de emparelhado, o celular recebe **atualizações ao vivo** como frames de
-notificação — novas mensagens de agentes, tickets atribuídos a você, mudanças de
-status — espelhando as notificações do próprio desktop. O servidor verifica a
-associação ao espaço de trabalho antes de repassar um evento a uma sessão. O
-cliente então filtra esses eventos já autorizados para o espaço de trabalho que
-você está vendo; esse filtro de exibição não é a fronteira de acesso.
-
-## Onde ele fica
-
-| Superfície                                                                                      | O que mostra                                                                                                                |
-| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **Configurações → Você → Seus dispositivos** (`/workspaces/:workspaceId/settings/you/devices`) | Clientes emparelhados com status ao vivo, além de **Emparelhar um novo cliente** (navegador web, app de desktop ou celular) e revogar |
-
-O mesmo painel emite emparelhamentos para um segundo navegador ou app de desktop,
-não apenas para celulares — o fluxo é idêntico, só o deep link muda.
-
-::::note
-O controle remoto fica do lado do servidor e **não** é exposto por MCP. O celular
-fala com o dispatcher do próprio servidor pela sua conexão cifrada direta ou
-intermediada; ele não é um cliente MCP de um servidor externo.
-::::
+Um celular emparelhado recebe as mesmas atualizações ao vivo que o desktop: novas mensagens de agentes, tickets atribuídos a você, aprovações pendentes. O servidor só encaminha um evento para um espaço de trabalho do qual você é membro. Com as notificações em segundo plano ativadas, o celular também recebe alertas enquanto o app está fechado; elas não trazem o texto das mensagens.
 
 ## Veja também
 
+- [Use o Control Center no seu celular](/pt-BR/manual/guias/usar-telefone/)
+- [Emparelhar um dispositivo](/pt-BR/manual/guias/emparelhar-dispositivo/)
+- [Implantação e clientes](/pt-BR/manual/conceitos/implantacao/): onde o celular se situa entre os clientes
 - [Espaços de trabalho e isolamento](/pt-BR/manual/conceitos/espacos-de-trabalho/): o escopo por chamada em que isto se apoia
 - [Multijogador — identidade, associação e presença](/pt-BR/manual/conceitos/multijogador/): papéis, associação e concessões por repo
-- [Implantação e clientes](/pt-BR/manual/conceitos/implantacao/): onde o controle remoto se situa entre os níveis de cliente
-- [Arquitetura](/pt-BR/manual/conceitos/arquitetura/): onde o controle remoto se situa na pilha
-- [Emparelhar um dispositivo](/pt-BR/manual/guias/emparelhar-dispositivo/)

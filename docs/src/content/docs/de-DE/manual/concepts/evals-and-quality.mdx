@@ -2,7 +2,7 @@
 title: Evals und Qualität
 description: Eval-Suites und revisionsgebundene Skill-Kampagnen und wie ihre Nachweise zu deuten sind.
 slug: de-DE/handbuch/konzepte/evals-und-qualitaet
-sourceHash: b9a6769a12328e128f46d51deb2ac66dd401e00f
+sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
 ---
 
 **Observability → Qualität** enthält sowohl Eval-Suites für einzelne Aufgaben
@@ -19,21 +19,9 @@ festgeschriebenem SHA und eine Liste von Gradern. Grader sind zuerst
 deterministisch; ein Richter mit LLM-Rubrik deckt ab, was diese Prüfungen
 nicht ausdrücken können.
 
-Fünf Starter-Suites werden angelegt, wenn ein Arbeitsbereich entsteht. Sie
-decken Orchestrierungsvorschläge ab, ein Review, das einen eingebrachten
-Fehler findet, den Planmodus, der schreibgeschützt bleibt, den Planmodus, der
-einen Plan erzeugt, und einen Ticket-Roundtrip. Das Seeding hört auf
-`WorkspaceCreated` (von `workspace.create` veröffentlicht), überspringt
-einen Namen, der schon existiert, und zieht ältere Arbeitsbereiche nicht nach.
+Fünf Starter-Suites werden angelegt, wenn ein Arbeitsbereich entsteht. Sie decken Orchestrierungsvorschläge ab, ein Review, das einen eingebrachten Fehler findet, den Planmodus, der schreibgeschützt bleibt, den Planmodus, der einen Plan erzeugt, und einen Ticket-Roundtrip. Ältere Arbeitsbereiche werden nicht nachträglich angelegt.
 
-### Wo sie erscheinen
-
-**Observability → Qualität** (`/workspaces/<id>/observability`) listet jede
-Suite im Arbeitsbereich auf.
-
-Suites werden über `evals.upsertSuite`, `evals.deleteSuite` und
-`evals.watchSuites` angelegt, aufgelistet, bearbeitet und gelöscht. Der Tab
-Qualität ist die Liste; diese Operationen sind der Editor.
+Der Reiter Qualität listet jede Suite mit ihren letzten Läufen auf. Der Server kann eine Suite nicht ausführen: **Ausführen** endet mit „Die Suite konnte nicht ausgeführt werden“.
 
 ## Skill-Kampagnen
 
@@ -47,111 +35,30 @@ Entdeckung. Der
 erklärt, wie du einen Vergleich wählst und einen budgetierten Lauf
 autorisierst.
 
-Nachweise gehören zu einem exakten **Hash des ganzen Pakets**: `SKILL.md`,
-Metadaten, Skripte, Referenzen und Assets. Der Server erfasst gescannte,
-unveränderliche Pakete und pinnt Korpus, Adapter, Anbieter-/native
-Modellkennung, Protokoll, Werkzeugschemata und Umgebungsbestand. Native
-Claude-Kampagnen pinnen zusätzlich das verwaltete Konto und die beobachtete
-CLI-Version. Das Bearbeiten einer Referenz macht aktuelle Nachweise ungültig,
-selbst wenn `SKILL.md` unverändert ist. Ein Modellalias erfasst, was angefordert
-wurde, nicht unveränderliche Anbietergewichte.
+Nachweise gehören zu einem exakten **Hash des ganzen Pakets**: `SKILL.md`, Metadaten, Skripte, Referenzen und Assets. Der Server pinnt außerdem Korpus, Adapter, Anbieter und Modell. Das Bearbeiten einer Referenz macht aktuelle Nachweise ungültig, selbst wenn `SKILL.md` unverändert ist. Ein Modellalias erfasst, was angefordert wurde, nicht unveränderliche Anbietergewichte.
 
-Jeder Versuch bekommt frischen Kontext, Home- und Fixture-Zustand. Gepaarte
-Arme nutzen dieselbe Richtlinie und dieselben Aufgabenbedingungen, außer der
-erklärten Skill-Intervention. Ziel-abwesend heißt, dass Metadaten und Dateien
-des Kandidaten nicht verfügbar sind, nicht dass alle Hintergrundanweisungen
-oder Skills entfernt wurden. Aufgaben-Prompts dürfen den Kandidaten in einem
-Vergleich zur normalen Entdeckung nicht nennen.
+Jeder Versuch bekommt frischen Kontext, Home- und Fixture-Zustand. Gepaarte Arme nutzen dieselbe Richtlinie und dieselben Aufgabenbedingungen, außer der erklärten Skill-Intervention. Ziel-abwesend heißt, dass Metadaten und Dateien des Kandidaten nicht verfügbar sind, nicht dass alle Hintergrundanweisungen oder Skills entfernt wurden.
 
-Der Server besitzt Autorisierung, Ausführung, Budgets und die Persistenz des
-Arbeitsbereichs. Clients wählen Einstellungen und stellen Nachweise dar. Der
-Fortschritt übersteht Wiederverbindungen; ein Abbruch behält Teilergebnisse,
-und ein Neustart markiert unfertige Arbeit als unterbrochen, statt bezahlte
-Aufrufe stillschweigend zu wiederholen. Diese Kampagnen liefern nicht den
-separaten Executor-Vertrag für beliebige Eval-Suites.
+Der Fortschritt übersteht Wiederverbindungen. Abbrechen behält Teilergebnisse, und ein Neustart markiert unvollendete Arbeit als unterbrochen, statt kostenpflichtige Aufrufe stillschweigend zu wiederholen.
 
 ## Nachweise zurückhaltend lesen
 
-- **Ergebnisse entscheiden über die Korrektheit.** Unabhängige typisierte
-  Prüfer kontrollieren Artefakte und resultierendes Verhalten, nicht die
-  Behauptung des Agenten, er sei erfolgreich gewesen. Erwartete Antworten
-  bleiben außerhalb der Kapsel des Kandidaten; generierter Code wird in einer
-  separat gekapselten Kopie bewertet.
-- **Laden und Nützlichkeit sind verschieden.** Verfügbarkeit, Ladevorgänge
-  von Rumpf/Referenzen und beobachtete Skriptnutzung erklären die Ausführung.
-  Ein gelesener Dateiinhalt beweist nicht, dass das Modell seine Anweisungen
-  befolgt hat; nicht beobachtbarer Zugriff bleibt unbekannt.
-- **Behalte die passende Vergleichsbasis.** Ein erfolgreicher Kandidatenlauf
-  allein belegt keinen Nutzen. Beziehe Versuche ein, in denen ein verfügbarer
-  Skill ignoriert wurde, fehlgeschlagene Versuche und ihre Kosten; behalte
-  nicht nur den besten Wiederholungsversuch.
-- **Wiederholungen sind keine neuen Aufgaben.** Berichte bündeln Unsicherheit
-  nach Aufgabe. Kleine Stichproben, fehlende Abdeckung, Identitätsdrift und
-  unbekannte Ausgaben können keine Übernahmeempfehlung rechtfertigen. Eine
-  abgeschlossene Kampagne kann dennoch nicht eindeutig sein; das Ausbleiben
-  einer Verbesserung ist kein Beweis für Gleichwertigkeit oder Regression.
-- **Untersuche einzelne Regressionen.** Aggregierte Gewinne dürfen keine
-  geschädigte Aufgabe oder unautorisierte Nebenwirkung verdecken.
-  Sicherheitsscans, Beobachtungen zur Laufzeitsicherheit und Nützlichkeit
-  bleiben getrennt; eine billigere Ausführung kann fehlende Qualitäts- oder
-  Sicherheitsnachweise nicht ausgleichen.
-- **Fasse unvereinbare Ergebnisse nicht zusammen.** Ein anderes Modell,
-  Harness, eine andere Richtlinie, Fixture oder Skill-Kombination ist eine
-  andere Konfiguration. Halte Nachweise zu Transfer und Zusammensetzung aus
-  der Zurückhaltung getrennt von Entwicklungsfällen.
+- **Ergebnisse entscheiden über die Korrektheit.** Unabhängige Prüfer kontrollieren Artefakte und resultierendes Verhalten, nicht die Behauptung des Agenten, er sei erfolgreich gewesen.
+- **Laden und Nützlichkeit sind verschieden.** Ein gelesener Dateiinhalt beweist nicht, dass das Modell seine Anweisungen befolgt hat; nicht beobachtbarer Zugriff bleibt unbekannt.
+- **Behalte die passende Vergleichsbasis.** Ein erfolgreicher Kandidatenlauf allein belegt keinen Nutzen. Zähle ignorierte Skills, fehlgeschlagene Versuche und ihre Kosten mit; behalte nicht nur den besten Wiederholungsversuch.
+- **Wiederholungen sind keine neuen Aufgaben.** Kleine Stichproben, fehlende Abdeckung, Identitätsdrift und unbekannte Ausgaben können es nicht rechtfertigen, eine Überarbeitung zu übernehmen. Eine abgeschlossene Kampagne kann dennoch nicht eindeutig sein; das Ausbleiben einer Verbesserung ist kein Beweis für Gleichwertigkeit oder Regression.
+- **Untersuche einzelne Regressionen.** Aggregierte Gewinne dürfen keine geschädigte Aufgabe oder unautorisierte Nebenwirkung verdecken. Ein Sicherheitsscan, die Laufzeitsicherheit und die Nützlichkeit sind getrennte Nachweise.
+- **Fasse unvereinbare Ergebnisse nicht zusammen.** Ein anderes Modell, Harness, eine andere Richtlinie, Fixture oder Skill-Kombination ist eine andere Konfiguration.
 
-Die neun lokal erstellten Pilotkorpora enthalten 108 Aufgabeneinträge über
-Nützlichkeit, familienspezifisches Routing/Sicherheit und zurückgehaltenen
-Transfer/Zusammensetzung. Wähle eine Familie, die zum Zweck des Skills passt.
-Referenzlösungen und bekannt schlechte Ausgaben prüfen die Prüfer; diese
-Fixtures sind keine Reproduktion eines öffentlichen Benchmarks und kein
-Beleg, dass ein installierter Skill nützlich ist. Implementierungs-Smoke-Läufe
-mit skriptgesteuerten Anbieterantworten sind keine Messungen der
-Skill-Qualität mit einem Live-Modell.
+Die mitgelieferten Aufgabenkorpora sind neun lokal erstellte Pilotkorpora für Nützlichkeit, Routing und Sicherheit bei einigen Skill-Familien sowie zurückgehaltene Fälle für Transfer und Komposition. Wähle einen, der zum Zweck des Skills passt. Sie sind kein öffentlicher Benchmark und auch kein Nachweis, dass ein installierter Skill nützlich ist.
 
 ## Grenzen von Ausführung und Nachweisen
 
-Unterstützt werden das kontrollierte **eingebaute Harness** und **Claude Code**.
-Kapselung und aktive Zugangsdaten müssen vor der Ausführung bestehen. Eingebaute
-Anbieter verlangen dokumentierte Werkzeugunterstützung, Tokenlimits und Preise;
-Codex OAuth authentifiziert sein eigenes Konto, statt einen separaten
-OpenAI-API-Schlüssel zu verlangen. Claude Code nutzt das standardmäßig
-verwaltete Konto, eine konkrete Modell-ID und seinen nativen API-äquivalenten
-Kostenbericht.
-
-Claude Code und Codex OAuth nutzen eine **Nutzungsstoppschwelle**: Ein laufender
-Aufruf kann das Budget überschreiten, danach stoppen weitere Aufrufe. Das sind
-keine abgerechneten Abo-Ausgaben und keine harte Rechnungsobergrenze. Anbieter
-mit API-Schlüssel behalten konservative Reservierungen vor dem Aufruf.
-Unbekannte beobachtete Ausgaben stoppen weitere Aufrufe bei jedem Adapter;
-unvollständige Abdeckung bleibt teilweise oder nicht eindeutig.
-
-Claude führt seine native Modellschleife in einem privaten
-Controller-Verzeichnis aus, mit deaktivierten eingebauten Werkzeugen und
-Umgebungs-Skills. Seine einzigen Werkzeuge sind die authentifizierte,
-servereigene MCP-Brücke in denselben gekapselten Gast, den das eingebaute
-Harness nutzt. Zugangsdaten bleiben außerhalb dieses Gasts. Eine geänderte
-CLI-Identität oder Werkzeugoberfläche macht den Versuch ungültig, statt still
-die Executoren zu wechseln. Flotten-Evaluierung und Windows werden nicht
-unterstützt; eine erfolgreiche Git-Sonde eines Workers oder ein Prompt-Echo
-zählt nicht als Evaluierung.
-
-Die Kapselung unter macOS verweigert dem Gast Netzwerk- und externen
-Dateisystemzugriff, blockiert Prozessablösung, begrenzt CPU/Dateien/Ausgabe und
-räumt eigene Nachfahren auf, **erzwingt aber kein hartes Speicherkontingent**.
-Linux erfordert bubblewrap und wendet ein Adressraumbegrenzung an. Die
-anfängliche Validierung der Kapselung prüfte macOS, nicht Linux. Fehlende
-Kapselung fällt nie auf eine Host-Shell zurück. Anbieter-Zugangsdaten bleiben
-auf dem Server, außerhalb der Gastwerkzeuge.
-
-Nachweise zu Versuchen werden redigiert und auf 256 KiB begrenzt; ein Export
-ist auf 16 MiB begrenzt. Große Exporte behalten kompakte
-Ergebnis-/Kosten-Zusammenfassungen für alle zugelassenen Versuche und melden
-ausgelassene oder zusammengefasste Trace-Inhalte ausdrücklich. Weder ein
-Export noch ein Bericht enthält ein vollständiges Replay-Bundle privater
-Quellen. Synthetische Sicherheitsprüfungen belegen keine tatsächliche
-Widerstandsfähigkeit gegen Exfiltration, heben keine Quarantäne auf und
-zertifizieren keinen Skill als sicher.
+- Die Adapter **eingebaute Harness** und **Claude CLI** werden unterstützt. Fleet-Worker und Windows nicht.
+- Jeder Versuch läuft in einem abgeschotteten Gast ohne Netzwerk und ohne Zugriff außerhalb seines Fixtures; Anbieter-Zugangsdaten bleiben auf dem Server. Ein Host ohne Abschottung verweigert den Lauf, statt auf eine Host-Shell zurückzufallen. macOS **erzwingt aber kein hartes Speicherkontingent**; Linux erfordert bubblewrap.
+- Claude CLI läuft mit deaktivierten eigenen Werkzeugen und Umgebungs-Skills und erreicht den Gast nur über die Brücke von Control Center. Eine geänderte CLI-Version oder Werkzeugoberfläche macht den Versuch ungültig.
+- Nachweise eines Versuchs werden geschwärzt und auf 256 KiB begrenzt; ein Export ist auf 16 MiB begrenzt und keine vollständige Wiedergabe privater Quellen.
+- Synthetische Sicherheitsprüfungen beweisen keine Widerstandskraft gegen echten Datenabfluss, heben keine Quarantäne auf und zertifizieren einen Skill nicht als sicher.
 
 ## Verwandte Konzepte
 
@@ -162,3 +69,4 @@ zertifizieren keinen Skill als sicher.
 - [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/): der Autonomieregler
 - [Kosten und Budgets verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/): Ausgaben, die neben
   einem Lauf erfasst werden
+- [Observability lesen](/de-DE/handbuch/anleitungen/beobachtbarkeit/): wo der Reiter **Qualität** liegt

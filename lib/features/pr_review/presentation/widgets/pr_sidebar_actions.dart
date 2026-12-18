@@ -5,7 +5,6 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/merge_flyout_button.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_detail_skeleton.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_draft_actions.dart';
-import 'package:control_center/features/pr_review/presentation/widgets/pr_rail_tree.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_overlay.dart';
 import 'package:control_center/features/pr_review/providers/pr_filter_providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
@@ -35,13 +34,12 @@ class PrSidebarActions extends ConsumerWidget {
     this.padding = railPadding,
   });
 
-  /// The inset inside the rail: the sections' 12px content edge, and a
-  /// section's gap below it.
+  /// The inset inside the rail: the sections' 12px content edge.
   static const EdgeInsetsGeometry railPadding = EdgeInsetsDirectional.fromSTEB(
     12,
     4,
     12,
-    PrRailTree.sectionGap,
+    4,
   );
 
   /// Content width up to which the actions stack full-width: any rail width,
@@ -84,22 +82,7 @@ class PrSidebarActions extends ConsumerWidget {
     final canToggleDraftState = canToggleDraft(ref, pr, prRef);
 
     List<Widget> actions({required bool fill}) => <Widget>[
-      if (hasWriteAccess && pr.canMerge)
-        _MergeAction(
-          pr: pr,
-          prRef: prRef,
-          owner: owner,
-          repo: repoName,
-          fullWidth: fill,
-        )
-      else if (mergePending)
-        ExcludeSemantics(
-          child: PrSkeletonBar(
-            width: fill ? double.infinity : 120,
-            height: 32,
-            radius: AppRadii.sm,
-          ),
-        ),
+      // Review leads: it is the step before the merge.
       if (pr.isDraft && canToggleDraftState)
         MarkReadyForReviewButton(
           pr: pr,
@@ -118,6 +101,22 @@ class PrSidebarActions extends ConsumerWidget {
           quiet: true,
           size: CcButtonSize.sm,
           fullWidth: fill,
+        ),
+      if (hasWriteAccess && pr.canMerge)
+        _MergeAction(
+          pr: pr,
+          prRef: prRef,
+          owner: owner,
+          repo: repoName,
+          fullWidth: fill,
+        )
+      else if (mergePending)
+        ExcludeSemantics(
+          child: PrSkeletonBar(
+            width: fill ? double.infinity : 120,
+            height: 32,
+            radius: AppRadii.sm,
+          ),
         ),
     ];
     if (actions(fill: false).isEmpty) {

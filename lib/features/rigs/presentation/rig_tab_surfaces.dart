@@ -100,20 +100,23 @@ abstract final class RigTabSurfaces {
   /// for its whole life), and the reason to open a second browser rig is
   /// almost always to compare it against the first.
   ///
-  /// An engine the server did not report is not offered, so no browser is
-  /// offered until the rig probe has answered.
+  /// Only what is set up is offered: an engine the server did not report, or
+  /// a surface outside [readySurfaces] (the surfaces of the backends that can
+  /// boot right now), has no entry. So nothing is offered until the rig probe
+  /// has answered, and a machine that still needs an install, an image or an
+  /// attached device is found in Settings, where the fix is, not here.
   static List<RigTabTarget> targets(
     Set<RigBrowserEngine> engines, {
-    Set<String> advertisedSurfaces = const {},
+    required Set<String> readySurfaces,
   }) {
     return [
       for (final engine in RigBrowserEngine.values)
         if (engines.contains(engine)) RigTabTarget(browser, engine: engine),
-      const RigTabTarget(mobile),
-      if (advertisedSurfaces.contains(ios)) const RigTabTarget(ios),
+      if (readySurfaces.contains(mobile)) const RigTabTarget(mobile),
+      if (readySurfaces.contains(ios)) const RigTabTarget(ios),
       // The desktop is last: it is the heavyweight machine a conversation
       // needs least often.
-      const RigTabTarget(computer),
+      if (readySurfaces.contains(computer)) const RigTabTarget(computer),
     ];
   }
 

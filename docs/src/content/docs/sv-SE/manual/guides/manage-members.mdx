@@ -1,0 +1,67 @@
+---
+title: Bjud in och hantera medlemmar
+description: Bjud in personer till en arbetsyta, ange deras roll och åtkomst till repon, överlåt ägarskapet och ta bort en medlem.
+slug: sv-SE/handbok/how-to-guider/hantera-medlemmar
+sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+---
+
+Du behöver vara arbetsytans admin för allt på den här sidan utom **Profil och identitet**. Medlemmarna finns under **Inställningar → Arbetsyta → Medlemmar**.
+
+## Bjud in någon
+
+1. Öppna **Inställningar → Arbetsyta → Medlemmar** och klicka på **Bjud in medlem**.
+2. Välj en **Roll**: **Medlem**, **Admin**, **Visare** eller **Gäst**.
+3. Välj när inbjudan **Går ut om**: **1 dag**, **7 dagar** eller **30 dagar**.
+4. Under **Arkivåtkomst**, markera varje repo som ska delas och välj **Läs**, **Granskning** eller **Skriv**. Repon du lämnar omarkerade förblir dolda för dem.
+5. Klicka på **Skapa inbjudan**.
+6. Skicka **Inbjudningslänk** eller **Engångskod**, eller låt dem skanna QR-koden. Koden visas bara en gång.
+
+Personen öppnar länken, eller klistrar in koden i **Inbjudningskod** när den ansluter till din server. Då skapas deras konto och deras enhet parkopplas.
+
+Om dialogrutan säger **Inbjudan pekar på en lokal adress** kan personer på andra maskiner inte nå din server ännu. Se [Säkerställ att servern går att nå](/sv-SE/handbok/how-to-guider/anslut-fjarrserver/#se-till-att-servern-är-nåbar).
+
+Inbjudningar visas kvar under medlemsförteckningen med sin status. **Återkalla** avbryter en inbjudan som är öppen.
+
+## Ändra en roll eller arkivåtkomst
+
+På en medlems rad väljer du en ny roll från rollmenyn, eller klickar på **Arkivåtkomst** för att ange nivån per repo.
+
+| Roll     | Får                                                                                                 |
+| --- | --- |
+| **Ägare** | Allt, inklusive att ta bort arbetsytan. En per arbetsyta. |
+| **Admin** | Hantera medlemmar, inbjudningar, inställningar och destruktiva åtgärder. |
+| **Medlem** | Det dagliga arbetet: meddelanden, ärenden, agentkörningar. |
+| **Visare**, **Gäst** | Endast läsning. Filer som ser ut som hemligheter, till exempel `.env`, döljs för dem. |
+
+Endast ägaren kan ändra en annan admins roll. Ett repo-medgivande öppnar kod endast om medlemmens egna forge-konto också kan läsa repot. Om det inte kan det sparas medgivandet med en varning, till exempel ”Sparat. Deras GitHub-konto kan inte läsa det här repot än, så det döljs för dem.” Se [Auktorisering](/sv-SE/handbok/koncept/auktorisering/#kod-följer-forge-tjänsten).
+
+## Överför ägarskap
+
+Ägaren överlämnar arbetsytan till en befintlig admin: gör dem till **Admin** först, klicka sedan på **Överför ägarskap** på deras rad och bekräfta. Du blir admin.
+
+## Ta bort en medlem
+
+Klicka på **Ta bort** på deras rad och bekräfta. De förlorar åtkomsten direkt, tillsammans med sina repomedgivanden. I den här arbetsytan:
+
+- körningar som agerar för dem stoppas,
+- deras väntande väckningar avbryts och deras aktiva mål pausas,
+- deras köade styrmeddelanden raderas.
+
+Om de är enda ägaren till några dokument frågar dialogrutan efter en **Ny ägare** åt dem; utan en nekas borttagningen.
+
+Ägaren kan inte tas bort (överför ägarskapet först), och endast ägaren kan ta bort en admin.
+
+## Ange din profil för den här arbetsytan
+
+**Inställningar → Arbetsyta → Profil och identitet** innehåller ditt **Visningsnamn**, din **E-post**, ditt **Git-författarnamn** och din **E-post för git-författare** i den här arbetsytan. Tomma fält använder ditt kontos värden. Git-författaren används för dina commits endast när din forge-inloggning inte anger en verifierad adress.
+
+## Relaterade guider
+
+- [Para en enhet](/sv-SE/handbok/how-to-guider/para-enhet/)
+- [Lägg till repos i en arbetsyta](/sv-SE/handbok/how-to-guider/lagg-till-repos/)
+- [Skriv dokument och canvasar](/sv-SE/handbok/how-to-guider/dokument/)
+
+## Relaterade koncept
+
+- [Behörighet](/sv-SE/handbok/koncept/auktorisering/)
+- [Multiplayer](/sv-SE/handbok/koncept/multiplayer/)

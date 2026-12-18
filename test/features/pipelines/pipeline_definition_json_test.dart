@@ -8,14 +8,14 @@ import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_trigger.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Template export/import round-trip (FINDINGS §7.5): a full pipeline graph —
+/// Pipeline export/import round-trip (FINDINGS §7.5): a full pipeline graph —
 /// trigger → router → two conditional branches → join → terminal, plus a
 /// forEach node, per-node config, inputs and canvas coordinates — must survive
 /// `toJson` → `jsonEncode` → `jsonDecode` → `fromJson` byte-stably.
 void main() {
-  PipelineDefinition sample({String templateId = 'demo', String ws = 'ws1'}) {
+  PipelineDefinition sample({String pipelineId = 'demo', String ws = 'ws1'}) {
     return PipelineDefinition(
-      templateId: templateId,
+      pipelineId: pipelineId,
       workspaceId: ws,
       name: 'Demo pipeline',
       description: 'A representative graph',
@@ -113,19 +113,19 @@ void main() {
     expect(sample().toJson()['export_schema'], PipelineDefinition.exportSchema);
   });
 
-  test('import can rehome a shared template to a new workspace/id', () {
-    final exported = sample(templateId: 'shared', ws: 'origin').toJson();
+  test('import can rehome a shared pipeline to a new workspace/id', () {
+    final exported = sample(pipelineId: 'shared', ws: 'origin').toJson();
     final imported = PipelineDefinition.fromJson(
       exported,
-      templateId: 'copy',
+      pipelineId: 'copy',
       workspaceId: 'ws2',
     );
-    expect(imported.templateId, 'copy');
+    expect(imported.pipelineId, 'copy');
     expect(imported.workspaceId, 'ws2');
     // The portable graph is unchanged by the rehoming.
     expect(imported.steps.length, sample().steps.length);
     expect(imported.name, 'Demo pipeline');
-    // An imported template is never a re-seeded built-in.
+    // An imported pipeline is never a re-seeded built-in.
     expect(imported.isBuiltIn, isFalse);
   });
 }

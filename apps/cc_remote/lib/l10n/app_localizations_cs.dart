@@ -2570,6 +2570,21 @@ class AppLocalizationsCs extends AppLocalizations {
   String get permissionHostExecution => 'Spouštět příkazy na hostiteli';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'Změnit prostory, konverzace a běhy';
+
+  @override
+  String get permissionControlPlaneDelete => 'Smazat prostory, pipeline a běhy';
+
+  @override
+  String get permissionAutomationChange =>
+      'Změnit pipeline, spouštěče a rozvrhy';
+
+  @override
+  String get permissionRunStart =>
+      'Spustit běhy v jiných prostorech a pipeline';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'Vaše přihlášení k $provider vypršelo. Přihlaste se znovu.';
   }

@@ -2,61 +2,37 @@
 title: Constituer une équipe d’agents
 description: Regroupez des agents sous un responsable pour que le travail assigné soit acheminé via un seul coordinateur.
 slug: fr-FR/manuel/guides/constituer-equipe
-sourceHash: 55add2d16bf90650b7d4cbda7aa78f0fdf1b72e2
+sourceHash: b1fd549227e353419772387053eacfc1083d2d4a
 ---
-
-Ce guide explique comment créer une équipe, lui donner un responsable et y acheminer du travail.
 
 Une équipe est un groupe nommé d’agents au sein d’un même espace de travail, dont un agent est désigné comme **responsable**. Assigner un ticket à l’équipe réveille le responsable, qui décompose le travail et délègue aux membres ; quand l’exécution d’un membre se termine, le responsable est réveillé de nouveau pour décider de la suite.
 
-Créez, renommez et composez les équipes dans **Paramètres → Espace de travail → Agents → Équipes**. Deux voies permettent d’acheminer du travail vers une équipe : un agent appelle `assign_ticket` avec le `team_id` de cette équipe, ou un nœud de pipeline **Team dispatch** lance l’équipe (sans assigner de ticket). Le sélecteur d’assignation d’un ticket affiche votre nom et celui des agents individuels.
-
 ## Créer une équipe
 
-1. Ouvrez **Paramètres → Espace de travail → Agents** (`/settings/workspace/agents`).
+1. Ouvrez **Paramètres → Espace de travail → Agents**.
 2. Cliquez sur **Équipes** dans l’en-tête de la page.
 3. Cliquez sur **Add team**.
-4. Saisissez un **Nom de l’équipe** (par exemple « backend » ou « review squad ») et une **Description** facultative, puis cliquez sur **Créer**.
-
-L’équipe est créée et sélectionnée, et son éditeur s’ouvre dans le volet de droite.
+4. Saisissez un **Nom de l'équipe** (par exemple « backend » ou « review squad ») et une **Description** facultative, puis cliquez sur **Créer**.
 
 ## Définir le responsable
 
-C’est l’étape dont dépend toute la fonctionnalité. Dans l’éditeur de l’équipe :
-
-1. Sous **Responsable**, choisissez un agent. Le texte d’aide le décrit exactement : « Le coordinateur qui reçoit le travail assigné à l’équipe et le délègue au membre le plus adapté. »
+1. Sous **Responsable**, choisissez un agent : le coordinateur qui reçoit le travail assigné à l’équipe et le délègue au membre le plus adapté.
 2. Renseignez éventuellement les **Instructions de fonctionnement** — du texte libre transmis au responsable avec chaque ticket acheminé.
 
-Promouvoir un agent au rang de responsable en fait aussi un membre s’il ne l’était pas déjà. Une équipe laissée sur **Aucun responsable** est inerte : rien n’est lancé quand du travail lui est acheminé, et retirer le responsable actuel de la liste des membres laisse de nouveau l’équipe sans responsable.
+Une équipe laissée sur **Aucun responsable** est inerte : rien n’est lancé quand du travail lui est acheminé, et retirer le responsable actuel de la liste des membres laisse de nouveau l’équipe sans responsable.
 
 ## Ajouter des membres
 
-Dans le même éditeur, utilisez la carte des membres pour ajouter des agents de l’espace de travail et pour les retirer. Les membres sont la liste dans laquelle le responsable choisit à qui déléguer.
+Dans le même éditeur, utilisez **Ajouter un membre** pour ajouter des agents de l’espace de travail et **Retirer de l'équipe** pour les retirer. La ligne **Rapporte à** d’un agent n’y joue aucun rôle.
 
-Les équipes sont rattachées à un espace de travail : seuls les agents de cet espace de travail peuvent en faire partie.
+## Acheminer le travail vers l’équipe
 
-## Donner un espace à l’équipe
+Il n’existe aucune option d’équipe dans le sélecteur d’assignataire d’un ticket. Le travail parvient à une équipe de deux façons :
 
-Il n’existe pas d’espace d’équipe automatique. Si vous en voulez un, créez un espace ordinaire depuis **Espaces** et ajoutez-y les agents de l’équipe. Un `Team` porte un nom, une description, un responsable, des instructions et des membres — aucune association avec un espace.
+- Un agent appelle `assign_ticket` avec le `team_id` de l’équipe.
+- Un nœud de pipeline **Team dispatch** envoie l’équipe avec une consigne, sans ticket. Son mode d’envoi est `allParallel` (une tâche par membre, en attendant que chaque exécution se termine) ou `manager` (seul le responsable, qui coordonne dans la conversation).
 
-## Le rattachement hiérarchique est une autre affaire
-
-Chaque agent possède aussi un champ **Rapporte à**, défini dans **Paramètres → Espace de travail → Agents**. Cela construit l’arbre de rattachement de l’espace de travail, que vous pouvez consulter avec le bouton **Organigramme** de la page des agents.
-
-Il ne pilote pas l’acheminement vers les équipes. Le responsable choisit un délégué dans la liste des membres de l’équipe selon ses skills et son rôle, et non en suivant la chaîne de rattachement. Les autorisations d’accès à la mémoire dépendent du rôle d’un agent, et non de la chaîne de rattachement, et aucune surface d’analyse n’agrège par équipe ni par hiérarchie. Les garde-fous de délégation limitent la profondeur et détectent les cycles, mais ils n’exigent jamais que la cible soit un subordonné.
-
-## Ce que déclenche un ticket acheminé
-
-Quand un ticket porte bien une assignation à une équipe :
-
-1. Le responsable de l’équipe est lancé avec le ticket, ses instructions de fonctionnement et la liste des membres.
-2. Le responsable délègue aux membres et consigne son évaluation avec l’outil `record_team_activity` — `action` (délégué), `no_action` (plus rien à faire, ce qui arrête les nouvelles réactivations) ou `failed`.
-3. Une exécution de membre que le leader a lancée avec un `@mention` ou un message réveille à nouveau le leader à sa fin, dans la conversation d’où le leader l’a réveillé, dans la limite du garde-fou sans action. Le travail que le leader a confié avec `delegate_task` le réveille quand le ticket se règle, et une question qu’il a posée avec `ask_agent` le réveille avec la réponse (voir [Agents qui collaborent](/fr-FR/manuel/guides/agents-collaborent/)).
-
-Le nœud de pipeline **Team dispatch** est l’autre point d’entrée. Il prend un identifiant d’équipe, un prompt et un mode de répartition :
-
-- `allParallel` — une tâche par membre dans une conversation cachée partagée, en suspension jusqu’à la fin de chaque exécution, la sortie de chaque membre étant collectée sous la clé de sortie du nœud
-- `manager` — ne lance que le responsable, qui coordonne dans la conversation
+Une équipe n’a pas d’espace propre. Si vous en voulez un, créez un espace ordinaire depuis **Espaces** et ajoutez-y les agents de l’équipe.
 
 ## Guides connexes
 

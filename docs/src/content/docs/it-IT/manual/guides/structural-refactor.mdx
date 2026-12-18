@@ -2,16 +2,12 @@
 title: Esegui un refactoring strutturale del codice
 description: Chiedi a un agente di trovare e riscrivere il codice in base alla forma anziché al testo, e rivedi la modifica prima che venga applicata.
 slug: it-IT/manuale/guide/refactoring-strutturale
-sourceHash: 8cc7571ce28b592247a814fe3603f4776347d3e4
+sourceHash: cae1e5df3741e4a75eb52a4b8679307fc27cc1af
 ---
 
-Questa guida mostra come chiedere a un agente di apportare una modifica meccanica su larga scala — un codemod, una migrazione API in blocco, un pattern che vuoi eliminare — usando la ricerca e la riscrittura strutturale, con la modifica preparata per la revisione prima che venga scritto alcunché.
+Usalo per una modifica massiva e meccanica: un codemod, una migrazione in blocco di API, un pattern che vuoi eliminare. `ast_grep` trova il codice in base alla **forma**. `ast_edit` lo riscrive. `resolve` conferma o scarta.
 
-`ast_grep` trova il codice in base alla **forma**. `ast_edit` lo riscrive. `resolve` conferma o scarta.
-
-## Prima di iniziare
-
-Gli strumenti strutturali coprono le lingue che il grafo del codice analizza: Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB e Ada. Richiedono che le grammatiche tree-sitter siano predisposte, cosa che in una build distribuita avviene sempre: una grammatica mancante blocca il server invece di degradare la ricerca.
+Gli strumenti strutturali coprono i linguaggi che il [grafo del codice](/it-IT/manuale/guide/cerca-codice/#prima-di-iniziare) analizza.
 
 ## Trova prima la forma
 
@@ -25,25 +21,15 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 L'output è `file:line` più il codice sorgente corrispondente per ogni occorrenza.
 
-### Cosa ti offre la sintassi dei pattern
-
 | Token      | Corrisponde                                    |
-| ---------- | ---------------------------------------------- |
+| ---------- | ------------------------------------------ |
 | `$NAME`    | Qualsiasi singolo nodo, catturato              |
 | `$$$NAME`  | Qualsiasi sequenza di nodi adiacenti — argomenti, istruzioni |
 | `$_`       | Qualsiasi cosa, catturata senza nome           |
 
-Quello che conta: **un `$NAME` ripetuto deve catturare lo stesso testo**.
+Un `$NAME` ripetuto deve catturare lo stesso testo, quindi il pattern sopra **non** trova `if (a != null) b.dispose()`. Il codice dentro stringhe e commenti non viene mai trovato.
 
-```
-if ($X != null) $X.dispose()
-```
-
-trova una guardia che elimina ciò che ha verificato. **Non** trova `if (a != null) b.dispose()`, che di solito è il bug che stavi cercando. Nessuna ricerca testuale può esprimere questo.
-
-:::note[Non può trovare corrispondenze dentro una stringa o un commento]
-Il pattern viene analizzato dalla stessa grammatica del file, quindi `dispose(x)` scritto in un commento di documentazione o in una stringa non è una chiamata e non viene trovato. È proprio il motivo per cui conviene usare questo strumento invece di `grep`.
-:::
+Se alcune occorrenze sono un costrutto diverso con la stessa forma, limita `path` alla directory che contiene quello che intendi, invece di complicare il pattern.
 
 ### Quando il pattern non trova nulla
 
@@ -64,66 +50,27 @@ ast_edit(
 )
 ```
 
-Il risultato è una **proposta**:
-
-```
-(proposed) ast_edit: if ($X != null) $X.dispose() → $X?.dispose()
-12 replacements in 4 files:
-  lib/features/a/x.dart (3)
-  lib/features/b/y.dart (5)
-  …
-Nothing has been written. Call resolve with edit_id "edit_1" and action
-"accept" to apply it, or "discard" to drop it.
-```
-
-Non c'è ancora nulla su disco. Leggi l'elenco, controlla un paio delle occorrenze segnalate dalla ricerca, poi:
+Il risultato è una **proposta**: il numero di sostituzioni, i file e un `edit_id`. Non c'è ancora nulla su disco. Leggi l'elenco, controlla un paio dei siti segnalati dalla ricerca, poi:
 
 ```
 resolve(edit_id: "edit_1", action: "accept")
 ```
 
-oppure
-
-```
-resolve(edit_id: "edit_1", action: "discard")
-```
+oppure `action: "discard"` per scartarla.
 
 :::caution[Il commit è tutto o niente]
-Ogni file viene confrontato con il contenuto acquisito al momento della preparazione della modifica. Se anche solo uno è cambiato — l'agente lo ha modificato a mano, è stato eseguito un formatter, un passaggio di diagnostica lo ha riscritto — la modifica **intera** viene rifiutata e scartata. Una riscrittura strutturale applicata solo in parte lascia un albero che non compila né con la vecchia forma né con quella nuova.
-
-Riesegui lo strumento sui file attuali; non riprovare con l'id obsoleto.
+Se un file è cambiato dopo che la modifica è stata preparata (una modifica a mano, un formattatore, un passaggio di diagnostica), l'**intera** modifica viene rifiutata e scartata. Esegui di nuovo lo strumento sui file attuali; non riprovare l'id obsoleto.
 :::
 
 ## Verifica il tuo lavoro con il compilatore
 
-Il senso di farlo in modo strutturale è che la modifica è ampia. Le modifiche ampie sono esattamente il punto in cui una riscrittura dall'aspetto plausibile rompe un tipo. Chiedi la diagnostica dopo aver eseguito `resolve`:
+Chiedi le diagnostiche dopo aver risolto:
 
 ```
 lsp(action: "diagnostics", file: "*")
 ```
 
 `file: "*"` esegue il checker del progetto (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`) invece di una query per singolo file: la forma giusta di domanda dopo una modifica che ha toccato quaranta file.
-
-## Esempio pratico: migrare una chiamata
-
-Supponiamo che `log(msg, level)` stia diventando `log(level: level, message: msg)`.
-
-```
-ast_grep(pattern: "log($MSG, $LEVEL)", language: "dart")
-```
-
-Guarda le occorrenze. Se alcune sono un `log` a due argomenti *diverso*, restringi il pattern limitando `path` alla directory che contiene quello che intendi, invece di provare a esprimere la differenza nel pattern.
-
-```
-ast_edit(
-  pattern: "log($MSG, $LEVEL)",
-  rewrite: "log(level: $LEVEL, message: $MSG)",
-  path: "lib/features/telemetry",
-  language: "dart",
-)
-```
-
-Poi `resolve`, quindi `lsp(action: "diagnostics", file: "*")`.
 
 ## Quando usare qualcos'altro
 
@@ -134,8 +81,11 @@ Poi `resolve`, quindi `lsp(action: "diagnostics", file: "*")`.
 | "Cosa si rompe se modifico questo?"       | Il [grafo del codice](/it-IT/manuale/guide/cerca-codice/) |
 | Una lingua non coperta dalle grammatiche  | `search` più `edit`                  |
 
-## Correlati
+## Guide correlate
+
+- [Cerca codice con il grafo del codice](/it-IT/manuale/guide/cerca-codice/) — il lato dei simboli e dell'impatto
+
+## Concetti correlati
 
 - [Intelligence del codice](/it-IT/manuale/concetti/intelligence-del-codice/) — perché la corrispondenza strutturale non è una regex con qualche passaggio in più
 - [Strumenti agent integrati](/it-IT/manuale/riferimento/strumenti-agente/) — l'elenco completo degli argomenti
-- [Cerca codice con il grafo del codice](/it-IT/manuale/guide/cerca-codice/) — il lato dei simboli e dell'impatto

@@ -2,30 +2,22 @@
 title: Orquestación
 description: Cómo una «petición grande» se convierte en un plan de todo el equipo que apruebas una sola vez y, después, en un pipeline generado que lo ejecuta.
 slug: es-ES/manual/conceptos/orquestacion
-sourceHash: db1bbceaba025b64539588004eebb65d944d5933
+sourceHash: fb0b635e241ad091875891e91ce564c6dbb271b2
 ---
 
-Un solo agente es bueno en una sola cosa. Algunas peticiones son más grandes que
-eso: «investiga el mercado de X y escribe un documento de posicionamiento»,
-«entrega esta funcionalidad de principio a fin», «audita este módulo y corrige lo
-que encuentres». Una **orquestación** es la forma en que Control Center gestiona
-esas peticiones: un orquestador (normalmente tu agente CEO) propone un plan de
-todo el equipo, tú lo apruebas **una sola vez** y un materializador determinista
-lo convierte en un pipeline que hace el trabajo.
+Un solo agente es bueno en una sola cosa. Algunas peticiones son más grandes que eso: «investiga el mercado de X y escribe un documento de posicionamiento», «entrega esta funcionalidad de principio a fin», «audita este módulo y corrige lo que encuentres». Una **orquestación** es la forma en que Control Center gestiona esas peticiones: un orquestador (normalmente tu agente CEO) propone un plan de todo el equipo, tú lo apruebas **una sola vez** y el servidor lo convierte en un pipeline que hace el trabajo.
 
 Se sitúa entre las dos formas que ya existen de sacar el trabajo adelante:
 
 | Cuando quieres…                                    | Usa                                                       |
-| -------------------------------------------------- | --------------------------------------------------------- |
+| ------------------------------------------------- | --------------------------------------------------------- |
 | Encargar una tarea a un agente                     | Un [mensaje en un espacio](/es-ES/manual/conceptos/ciclo-de-vida-del-despacho/) |
-| Codificar a mano un proceso que ya conoces         | Una [plantilla de pipeline](/es-ES/manual/conceptos/pipelines/) |
+| Codificar a mano un proceso que ya conoces | Un [pipeline](/es-ES/manual/conceptos/pipelines/) |
 | Decir el objetivo y dejar que el equipo averigüe el plan | **Una orquestación**                                |
 
 ## La forma de una propuesta
 
-Cuando le das un objetivo al orquestador, este devuelve un
-**`OrchestrationProposal`** estructurado: un plan tipado que la aplicación puede
-validar y ejecutar, en lugar de prosa libre. Una propuesta tiene:
+Cuando le das un objetivo al orquestador, devuelve una propuesta estructurada que la aplicación puede validar antes de que se ejecute nada, en lugar de prosa libre. Una propuesta tiene:
 
 - **Objetivo**: tu petición de alto nivel, reformulada.
 - **Roles**: quién hace el trabajo. Cada rol es un **agente existente** que
@@ -37,123 +29,23 @@ validar y ejecutar, en lugar de prosa libre. Una propuesta tiene:
 - **Síntesis**: el paso final que produce el entregable.
 - **Presupuesto**: un techo de coste declarado.
 
-:::caution[El presupuesto retiene la ejecución, no la mata]
-El techo de coste de la propuesta se compara con el total estimado del plan y marca un plan que se pasa de presupuesto en la barra de aprobación _antes_ de que apruebes. Una vez iniciada la ejecución, el servidor comprueba lo que ha gastado antes de cada paso nuevo: al llegar al techo, la ejecución del pipeline se retiene (`suspended`, motivo `orchestration_budget`) y no empieza nada nuevo, mientras que los pasos ya en marcha terminan. Quien pidió la ejecución recibe un aviso y la reanuda con **Subir límite** en la página de la ejecución del pipeline (o un admin del espacio de trabajo si nadie la pidió). Un aumento debe superar el techo anterior y lo gastado, como máximo 1.000 dólares, y un techo nunca se elimina. Los objetivos que la ejecución persigue cuentan contra él, incluidas sus revisiones. Las políticas de presupuesto por agente y por espacio de trabajo son un mecanismo aparte.
-:::
-
-## Dónde lo revisas
-
-Dos superficies muestran la misma orquestación.
-
-La **tarjeta de propuesta** vive en la conversación que produjo el plan. Es un
-único mensaje que se vuelve a renderizar a lo largo de todo el ciclo de vida
-—propuesto, en ejecución, completado— con las acciones de aprobar y cancelar
-sobre él.
-
-**Plan Studio** es el editor: un lienzo de DAG, un inspector de nodos, un cajón
-de revisiones y diferencias y la barra de aprobación que lleva la estimación. Se
-abre como una pestaña de editor directamente desde esa tarjeta. Deliberadamente
-no hay ningún elemento «Planes» en la barra lateral; `/plans` y
-`/plans/:kind/:id` existen como enlaces profundos para compartir.
-
-Aprobar es competencia **exclusiva del operador**. No hay ninguna herramienta MCP
-para ello: un agente puede proponer (`propose_orchestration`), enviar un plan
-(`submit_plan`) o instanciar un playbook (`run_playbook`), pero solo una persona
-aprueba. Además, las revisiones iniciadas por un agente están limitadas por un
-enfriamiento de dos minutos, de modo que un bucle de replanificación se agrupa
-en lugar de inundar tu flujo.
-
-Lo que puedes cambiar antes de aprobar es lo que expone el inspector de nodos:
-cambiar el título o reescribir un subticket, cambiar qué **rol** lo posee,
-recablear sus dependencias, editar su esquema de salida o eliminar el nodo
-directamente. Los nodos estructurales (investigación, debate y síntesis) y los
-nodos que ya se han ejecutado son de solo lectura. No puedes fijar un rol a un
-agente concreto ni puedes editar el presupuesto desde el editor.
-
-Que dos editores trabajen sobre un mismo plan se resuelve con concurrencia
-optimista, no fusionando. Cada edición lleva la `base_revision` sobre la que se
-hizo; una edición basada en una revisión obsoleta se rechaza con «el plan ha
-avanzado» en lugar de pisar en silencio la de otra persona. Rebobinar tampoco es
-eliminar: añade la propuesta anterior como una revisión nueva, así que la línea
-temporal de revisiones solo crece.
-
-## Estimaciones honestas, o ninguna
-
-La estimación de la barra de aprobación se construye a partir del historial real
-de ejecuciones completadas de cada rol, como una banda intercuartílica
-(p25–p75). Los totales de coste **suman** los nodos estimables; la duración es la
-**ruta crítica** a través del DAG en lugar de la suma (las ramas paralelas se
-solapan).
-
-Un nodo cuyo rol no tiene **ningún historial de ejecuciones completadas** informa
-de `sampleSize: 0` y rangos nulos. Eso se muestra exactamente así —desconocido—,
-nunca como un valor puntual inventado, porque una estimación en la que no puedes
-confiar es peor que ninguna estimación. Cuando algunos nodos tienen historial y
-otros no, el total se marca como parcial. El radio de impacto solo aparece cuando
-un nodo ha declarado referencias de procedencia `symbol` o `file`; un nodo sin
-ellas se queda en «desconocido» en lugar de inferirlo a partir de la prosa.
-
-## Una aprobación y después una ejecución determinista
-
-Esta es la idea central: **el agente planifica; una función determinista
-ejecuta.** Cuando apruebas, `OrchestrationMaterializer`, una función pura sin LLM
-y sin E/S, convierte la propuesta en un [pipeline](/es-ES/manual/conceptos/pipelines/)
-real. Dados la misma propuesta y los mismos roles resueltos, siempre produce el
-mismo DAG. Eso importa porque el pipeline generado hereda todo lo que el motor ya
-hace gratis: suspensión y reanudación entre reinicios, recuperación tras fallos,
-acumulados de coste y tokens por ejecución y la interfaz de detalle de ejecución.
-
-La aprobación también crea el andamiaje que el trabajo necesita:
-
-- **contrata** cualquier rol marcado como nuevo (y registra los identificadores
-  de los agentes contratados para que un fallo a mitad de aprobación pueda
-  reanudarse sin contrataciones duplicadas)
-- un **equipo** que agrupa los roles
-- un **proyecto** en el que se archiva el ticket principal
-- la **plantilla de pipeline + la ejecución** que lo impulsa todo
-
-## El ciclo de vida
-
-```
-proposed → approved → executing → synthesizing → completed
-                  ↘                 ↘              failed
-                   ↘                 ↘            cancelled
-```
-
-| Estado         | Significado                                                                      |
-| -------------- | -------------------------------------------------------------------------------- |
-| `proposed`     | El plan está listo y esperando tu única aprobación inicial                       |
-| `approved`     | Lo aprobaste; la materialización está en curso (contrataciones, equipo, proyecto, pipeline) |
-| `executing`    | El pipeline generado se está ejecutando: subtickets, debate, trabajo             |
-| `synthesizing` | Los subtickets han terminado; el paso de síntesis está produciendo el entregable |
-| `completed`    | Hecho: el ticket principal se marca como completado y el entregable se publica en el espacio compartido |
-| `failed`       | La materialización falló, o falló la ejecución del pipeline generado             |
-| `cancelled`    | Lo cancelaste                                                                    |
-
-Un número de **revisión** monotónico sigue la propuesta mientras el orquestador
-la revisa y esta todavía está en `proposed`; la aplicación registra qué revisión
-aprobaste. `propose_orchestration` rechaza una revisión en cuanto el estado deja
-de ser `proposed`.
-
 Una orquestación siempre se abre contra un **ticket principal** y comparte un
 único **espacio** de debate, de modo que todo el esfuerzo es trazable hasta un
 solo elemento de trabajo y el equipo habla en una única sala.
 
-## Qué ocurre cuando termina
+## Los agentes planifican, una persona aprueba
 
-Un escucha que se mantiene vivo observa el pipeline generado y traslada su
-estado terminal de vuelta a la orquestación y al ticket principal, de modo que
-la finalización y el fallo afloran en los sitios que ya vigilas. La función de
-orquestación no necesita su propio motor de ejecución.
+La propuesta aparece como una tarjeta en la conversación que la produjo, y se abre en [Plan Studio](/es-ES/manual/guias/plan-studio/) para editarla. Un agente puede proponer y revisar un plan, pero solo una persona lo aprueba: no hay ninguna herramienta de agente para ello. Una vez aprobado, el plan ya no cambia.
 
-Puedes cancelar una orquestación en cualquier momento; la cancelación desmonta
-el trabajo en curso.
+## Una aprobación y después una ejecución determinista
 
-::::note
-La orquestación se construye sobre los [pipelines](/es-ES/manual/conceptos/pipelines/) y
-los [tickets](/es-ES/manual/conceptos/tickets/). Es una capa de planificación y
-aprobación por encima de ellos, no un entorno de ejecución aparte.
-::::
+El agente planifica; una función determinista ejecuta. Al aprobar, la propuesta se convierte en un [pipeline](/es-ES/manual/conceptos/pipelines/) real, sin ningún modelo que intervenga en la conversión. La misma propuesta siempre produce el mismo pipeline, y ese pipeline obtiene lo que obtiene cualquier ejecución de pipeline: sobrevive a los reinicios, desglosa el coste por paso y aparece en la página de la ejecución.
+
+La aprobación también contrata los roles nuevos, agrupa los roles en un **equipo**, coloca el ticket padre bajo **un proyecto** e inicia la ejecución del pipeline. La ejecución actúa en nombre de la persona que la aprobó.
+
+## El presupuesto retiene la ejecución
+
+Antes de aprobar, la barra de aprobación compara la estimación del plan con su presupuesto y marca un plan que puede excederlo. Mientras se ejecuta, el servidor comprueba el gasto antes de cada paso nuevo. Al llegar al presupuesto, la ejecución se retiene: no empieza nada nuevo, y los pasos que ya están en marcha terminan. La persona que solicitó la ejecución recibe una notificación y la continúa con **Subir límite** en la página de la ejecución del pipeline. Los objetivos que persigue la ejecución cuentan contra el mismo presupuesto.
 
 ## Véase también
 

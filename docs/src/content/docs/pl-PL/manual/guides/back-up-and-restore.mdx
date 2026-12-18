@@ -2,200 +2,88 @@
 title: Kopia zapasowa i przywracanie
 description: Wykonaj migawkę instalacji, przenieś obszar roboczy między maszynami, przywróć jeden obszar roboczy lub wszystkie i zachowaj kopie w innym miejscu.
 slug: pl-PL/podrecznik/poradniki/kopia-zapasowa-i-przywracanie
-sourceHash: 160f1a42f37ed2d333a54383ae79c30253943206
+sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
 ---
 
-Ten poradnik obejmuje pięć rzeczy, które faktycznie robi się z kopiami zapasowymi:
-wykonanie kopii, zgromadzenie jej, przeniesienie obszaru roboczego, przywrócenie kopii
-oraz trzymanie kopii poza maszyną. Dokładny kształt każdego artefaktu i każdej operacji
-opisuje [dokumentacja referencyjna kopii
-zapasowej](/pl-PL/podrecznik/dokumentacja-referencyjna/kopia-zapasowa/).
-
-Wszystko, co tu opisano, znajduje się w **Ustawienia → Serwer → Konserwacja**, w sekcji **Kopia zapasowa i przywracanie**.
+Wszystko tutaj znajduje się w **Ustawienia → Serwer → Konserwacja**, w sekcji **Kopia zapasowa i przywracanie**. Co zawiera każdy artefakt, wszystkie limity i każda odmowa opisane są w [dokumentacji kopii zapasowych](/pl-PL/podrecznik/dokumentacja-referencyjna/kopia-zapasowa/).
 
 ## Wymagania wstępne
 
-- **Pełny klient** — aplikacja desktopowa lub webowa. Sparowany telefon celowo nie może wywołać żadnej z tych operacji.
-- Aby wykonać, wyświetlić, pobrać lub usunąć **migawkę instalacji**: rola **właściciela** instalacji.
-- W przypadku działań w obrębie poszczególnych obszarów roboczych: **administrator** tego obszaru roboczego może eksportować go oraz wyświetlać i pobierać jego zaplanowane kopie zapasowe, a **właściciel** — usuwać go lub usuwać jedną z jego kopii zapasowych.
-- Do **przywrócenia** obszaru roboczego, z przesłanego pliku, zaplanowanej kopii zapasowej albo migawki: [właściciel serwera](/pl-PL/podrecznik/koncepcje/autoryzacja/#właściciel-serwera), który musi być też właścicielem tego obszaru roboczego. Przywrócenie sprawia, że serwer przejmuje plik bazy danych jako własny, więc to decyzja właściciela serwera. Wszyscy inni widzą „Tylko właściciel serwera może przywracać kopie zapasowe. Nadal możesz je pobrać.” zamiast działań przywracania.
-- Do pobierania i wysyłania: sparowany pełny klient, w połączeniu bezpośrednim albo przez przekaźnik. Obie ścieżki przenoszą bajty pliku przez ten sam uwierzytelniony, szyfrowany end-to-end tunel zasobów; przekaźnik nie może ich odczytać.
+- Aplikacja desktopowa lub webowa. Sparowany telefon nie może wykonać żadnej z tych operacji.
+- Migawki instalacji: [właściciel serwera](/pl-PL/podrecznik/koncepcje/autoryzacja/#właściciel-serwera).
+- Eksport obszaru roboczego oraz wyświetlanie lub pobieranie jego zaplanowanych kopii zapasowych: **administrator** tego obszaru roboczego. Usunięcie jednej z jego kopii zapasowych: **właściciel**.
+- Przywracanie obszaru roboczego z dowolnego źródła: właściciel serwera, który musi też być właścicielem tego obszaru roboczego.
 
-:::caution[Migawki instalacji wykonuje się ręcznie]
-**Wykonaj kopię teraz** nadal tworzy migawkę całej instalacji tylko na żądanie.
-Wbudowany potok **Workspace backup** może za to raz w tygodniu wykonać kopię zapasową
-bazy danych obszaru roboczego i usuwać kopie tego obszaru roboczego starsze niż 30 dni.
-Nie kopiuje przy tym `global.db`, innych obszarów roboczych ani plików leżących obok
-bazy danych. Kopie poza maszyną przechowuj osobno.
-::::
-
-::::caution[Kopie zapasowe nie są szyfrowane w spoczynku]
-Szyfrowany transfer kończy się na Twoim kliencie i na `cc_server`. Katalogi
-migawek, eksporty obszarów roboczych, pobrane pliki i bazy danych serwera nie są
-szyfrowane w spoczynku przez Control Center. Chroń host serwera, swoje pobrane
-pliki i kopie poza maszyną własnym szyfrowaniem pamięci i kontrolą dostępu.
-::::
-
-## Co obejmuje kopia zapasowa
-
-Oba artefakty to **wyłącznie bazy danych**:
-
-- **Migawka instalacji** to katalog ze znacznikiem czasu: `manifest.json`, `global.db` oraz po jednym pliku `<workspaceId>/workspace.db` na każdy obszar roboczy.
-- **Eksport obszaru roboczego** to właśnie ten pojedynczy plik `workspace.db`.
-
-Baza danych obszaru roboczego to cały obszar roboczy: jego rozmowy, dzienniki uruchomień, powiązania z repozytoriami, definicje środowisk i członkowie. Nie zawiera sekretów: tokeny webhooków potoków, sekrety webhooków synchronizacji zgłoszeń, logowania do dostawców, klucze urządzeń i sekrety użytkowników znajdują się w globalnej bazie danych i w magazynie sekretów serwera. Nadal jednak zawiera wszystko, co obszar roboczy powiedział i zrobił, więc pobraną kopię zapasową lub eksport przechowuj tak samo prywatnie jak sam obszar roboczy. Indeks kodu to osobny plik obok bazy danych, `code_index.db`. Żadna kopia zapasowa go nie obejmuje; serwer odbuduje go sam.
-
-Żaden z nich nie przenosi reszty katalogu danych: `secrets.json` (klucze parowania,
-poświadczenia dostawców, sekrety webhooków, SSO), katalogu `blobs/` obszaru roboczego (obrazy wklejane do
-wiadomości), `skills/`, `agents/`, `chat_credentials/`, nagranego dźwięku ze spotkań ani
-obrazów rigów. Część z tego jest zbędna, a część nie — [pełna tabela znajduje się
-w dokumentacji
-referencyjnej](/pl-PL/podrecznik/dokumentacja-referencyjna/kopia-zapasowa/#czego-kopia-zapasowa-nie-zawiera),
-a objęcie tych danych kopią to zadanie [sekcji o kopiach poza
-maszyną](#kopiowanie-kopii-zapasowych-poza-maszynę).
+:::caution[Kopie zapasowe zawierają wyłącznie bazy danych, bez szyfrowania]
+Kopia zapasowa nie ma `secrets.json` (klucze parowania, logowania do dostawców, sekrety webhooków, ustawienia SSO) ani żadnych plików obok baz danych, takich jak wklejone obrazy. Nic nie jest szyfrowane w spoczynku. Trzymaj pobrane kopie na poziomie prywatności nie niższym niż obszar roboczy i zob. [Kopiowanie kopii zapasowych poza maszynę](#kopiowanie-kopii-zapasowych-poza-maszynę), aby poznać resztę.
+:::
 
 ## Wykonanie migawki całej instalacji
 
-1. Otwórz **Ustawienia → Serwer → Konserwacja**, w sekcji **Kopia zapasowa i przywracanie**.
-2. W sekcji **Migawki instalacji** naciśnij **Wykonaj kopię teraz**.
-3. Toast podaje nazwę katalogu, który został zapisany, na hoście serwera. Nowa migawka pojawia się na górze listy.
+1. W sekcji **Migawki instalacji** naciśnij **Wykonaj kopię teraz**.
+2. Toast podaje nazwę katalogu zapisanego na hoście serwera, a migawka pojawia się na górze listy.
 
-Serwer działa przez cały czas. Każdy plik jest zapisywany przez `VACUUM INTO`, co daje
-spójny obraz działającej bazy danych, więc nie ma okna konserwacyjnego ani potrzeby
-zatrzymywania agentów.
+Serwer działa dalej; nie trzeba zatrzymywać agentów. Migawki są wykonywane tylko wtedy, gdy o nie poprosisz. Migawka oznaczona jako **Niezweryfikowana** nigdy się nie dokończyła, pochodzi sprzed sum kontrolnych albo pominęła obszar roboczy (jej wiersz mówi wtedy **Nie uwzględniono _n_ obszarów roboczych**). Jej pliki obszaru roboczego wciąż można przywrócić pojedynczo.
 
-Każdy wiersz listy pokazuje znacznik czasu, rozmiar na dysku, liczbę przechwyconych obszarów roboczych oraz to, czy migawka jest **Kompletna**, czy **Niezweryfikowana**. Każda kopia jest sprawdzana po zapisaniu, a manifest zapisuje jej rozmiar i sumę kontrolną. Niezweryfikowana oznacza, że serwer nie może poręczyć za migawkę: brakuje manifestu albo nie da się go odczytać, albo plik, który wymienia, nie istnieje lub zmienił rozmiar. Tak jest w przypadku kopii przerwanej przez awarię lub zapełnienie dysku albo kopii wykonanej, zanim migawki zaczęły zapisywać sumy kontrolne. Takie migawki są celowo nadal na liście: migawka, której nie widzisz, jest migawką, o której myślisz, że ją masz. Niezweryfikowana migawka nie przywróci całej instalacji, ale zawarte w niej pliki obszarów roboczych można nadal przejąć pojedynczo.
+## Planowanie kopii zapasowych obszaru roboczego
 
-Wiersz może też zawierać informację **Nie uwzględniono _n_ obszarów roboczych**. To
-obszar roboczy zarejestrowany, ale nigdy niezapisany (nie ma jeszcze pliku) albo taki,
-którego baza danych jest uszkodzona (uszkodzonej kopii nigdy się nie wykonuje), albo taki, którego kopiowanie się nie powiodło — sprawdź dziennik serwera.
-
-Migawka lub zaplanowana kopia zapasowa oznaczona **Ostatnia dobra kopia** zawiera najnowszą dobrą kopię obszaru roboczego, którego baza danych się od tego czasu uszkodziła. Zaplanowane czyszczenie jej nie rusza, a jej usunięcie wymaga potwierdzenia, dopóki ten obszar roboczy nie zostanie przywrócony.
-
-## Planowanie kopii zapasowych obszarów roboczych i retencji
-
-Otwórz **Ustawienia → Obszar roboczy → Szablony potoków** dla danego obszaru roboczego i znajdź
-**Workspace backup**. Jego włączony harmonogram działa w każdą niedzielę o 03:00 UTC:
-**Back up workspace**, a po nim **Delete backups older than** (domyślnie 30 dni). Drugi
-węzeł uruchamia się dopiero po udanej kopii. Liczbę dni retencji możesz zmienić
-w węźle albo wyłączyć harmonogram. Jeśli serwer jest w zaplanowanym czasie wyłączony,
-harmonogram nadrobi zaległość raz po powrocie, zamiast odtwarzać każdy pominięty
-tydzień.
-
-Kopie obszarów roboczych leżą na serwerze pod
-`backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`. Węzeł retencji usuwa
-tylko stare kopie tego obszaru roboczego; nigdy nie usuwa migawek instalacji ani kopii
-innych obszarów roboczych. Te pliki zawierają wyłącznie bazy danych. Aby przechowywać je
-poza maszyną, pobieraj je lub kopiuj niezależnie.
+Otwórz **Ustawienia → Obszar roboczy → Potoki** i znajdź **Workspace backup**. Uruchamia się on co niedzielę o 03:00 UTC: **Back up workspace**, a potem **Delete backups older than** (domyślnie 30 dni). Liczbę dni retencji zmienisz w tym węźle albo wyłączysz harmonogram. Pominięte uruchomienie nadrobi się raz, gdy serwer wróci.
 
 ## Wyszukiwanie i przywracanie zaplanowanej kopii zapasowej
 
-Sekcja **Zaplanowane kopie zapasowe** znajduje się między sekcjami **Migawki instalacji**
-i **Dane obszaru roboczego**, z jednym wierszem na obszar roboczy: kiedy wykonano ostatnią
-kopię, ile kopii zachowano i ile miejsca zajmują. Obszar roboczy, którego potok niczego
-jeszcze nie utworzył, pokazuje **Nie ma jeszcze kopii zapasowych**. Obszar roboczy, w którym
-nie jesteś administratorem, informuje o tym w swoim wierszu zamiast wyświetlać kopie
-zapasowe.
+**Zaplanowane kopie zapasowe** ma jeden wiersz dla każdego obszaru roboczego. Rozwiń go, aby zobaczyć każdą kopię, od najnowszej, z przyciskami **Przywróć**, **Pobierz**, **Kopiuj ścieżkę** i **Usuń**. Usunięcie wymaga wpisania nazwy obszaru roboczego.
 
-Rozwiń wiersz, aby zobaczyć każdą kopię zapasową, od najnowszej:
-
-- **Przywróć** zastępuje bieżącą bazę danych obszaru roboczego tą kopią zapasową. Baza danych, którą zastąpi, pozostanie na tej liście pod nazwą kończącą się na `-pre-restore`, dzięki czemu można się cofnąć. Wymaga właściciela serwera, który musi też być właścicielem obszaru roboczego.
-- **Pobierz** zapisuje plik na maszynie, której używasz. Kopia zapasowa pozostaje na serwerze.
-- **Kopiuj ścieżkę** kopiuje jej lokalizację na serwerze.
-- **Usuń** trwale usuwa tę kopię zapasową po wpisaniu nazwy obszaru roboczego. Wymaga roli **właściciela**.
-
-### Kopie zapasowe usuniętego obszaru roboczego
-
-Usunięcie obszaru roboczego pozostawia jego zaplanowane kopie zapasowe na serwerze, a
-ponieważ jego harmonogram zatrzymuje się wraz z nim, zatrzymuje się też retencja: kopie
-pozostają, dopóki ktoś ich nie usunie. **Właściciel** instalacji widzi je na tej samej
-liście, oznaczone jako **Obszar roboczy usunięty**, i może je tam pobrać lub usunąć. Nikt
-inny nie widzi tych wierszy.
-
-Nie mają opcji **Przywróć**, bo nie ma obszaru roboczego, do którego można by je przywrócić.
-Aby odzyskać taką kopię, pobierz ją, utwórz obszar roboczy (tylko właściciel serwera) i wyślij plik zgodnie z opisem w
-sekcji
-[Przenoszenie obszaru roboczego do innej instalacji](#przenoszenie-obszaru-roboczego-do-innej-instalacji).
+Kopie zapasowe usuniętego obszaru roboczego pozostają, dopóki właściciel serwera ich nie usunie; są oznaczone **Obszar roboczy usunięty** i nie mają opcji **Przywróć**. Aby przywrócić taką kopię, pobierz ją, utwórz obszar roboczy i wyślij plik tak, jak opisano w [Przenoszenie obszaru roboczego do innej instalacji](#przenoszenie-obszaru-roboczego-do-innej-instalacji).
 
 ## Usuwanie migawki instalacji
 
-W sekcji **Migawki instalacji** rozwiń migawkę, także niezweryfikowaną, i użyj pozycji
-**Usuń migawkę** w strefie niebezpieczeństwa. Potwierdź jej nazwę. Cały katalog migawki
-zostaje trwale usunięty z serwera; jeśli potrzebujesz kopii, najpierw ją pobierz. Potok
-kopii obszaru roboczego nigdy nie usuwa tych migawek.
+Rozwiń migawkę w sekcji **Migawki instalacji** i użyj **Usuń migawkę**. Cały katalog zostaje usunięty z serwera; jeśli potrzebujesz kopii, pobierz ją najpierw. Migawka oznaczona jako **Ostatnia dobra kopia** zawiera jedyną dobrą kopię uszkodzonego obszaru roboczego, a jej usunięcie wymaga potwierdzenia.
 
 ## Zgromadzenie kopii na własnej maszynie
 
-Ścieżki pokazywane na tej stronie znajdują się na maszynie, na której działa `cc_server`.
-Jeśli to nie ta maszyna, przy której siedzisz, skorzystaj z przycisków **Pobierz**:
+Ścieżki na tej stronie znajdują się na maszynie, na której działa `cc_server`. Aby pobrać plik na maszynę, na której pracujesz, naciśnij **Pobierz**:
 
-- Przy każdym **obszarze roboczym** w sekcji **Dane obszaru roboczego** → **Pobierz**, dla jednego pliku `.db`.
-- Przy każdej **migawce** w sekcji **Migawki instalacji** → **Pobierz**, dla całej migawki jako pliku `.zip`.
-- Przy każdej kopii zapasowej w sekcji **Zaplanowane kopie zapasowe** → **Pobierz**, dla pliku `.db` tej kopii.
+- obok obszaru roboczego w sekcji **Dane obszaru roboczego**, dla jednego pliku `.db`,
+- obok migawki w sekcji **Migawki instalacji**, dla pliku `.zip` całej
+  migawki,
+- obok zaplanowanej kopii zapasowej, dla jej pliku `.db`.
 
-W aplikacji desktopowej wybierasz miejsce zapisu pliku, a toast podaje jego nazwę;
-w wersji webowej plik trafia do pobranych w przeglądarce. W obu przypadkach wszystkie trzy
-raportują postęp w bajtach, bo te ładunki dochodzą do gigabajtów.
-
-Pobieranie obszaru roboczego i migawki tworzy świeżą kopię w momencie naciśnięcia przycisku,
-przesyła ją strumieniowo, a następnie usuwa kopię po stronie serwera — pobieranie nie polega
-na „pobraniu pliku utworzonego wcześniej przez przycisk eksportu”. Wyjątkiem jest zaplanowana
-kopia zapasowa: otrzymujesz zapisany plik, a on pozostaje na serwerze.
-
-Rozpakowanie archiwum migawki odtwarza dokładnie układ migawki, dzięki czemu przywrócenie
-jej to zwykłe skopiowanie z powrotem.
+W aplikacji desktopowej wybierasz miejsce zapisu pliku; w wersji webowej plik trafia do pobranych w przeglądarce.
 
 ## Przenoszenie obszaru roboczego do innej instalacji
-
-Jeden obszar roboczy to jeden plik bazy danych, więc przekazanie go jest operacją na
-pliku.
 
 1. Na serwerze **źródłowym** otwórz **Ustawienia → Serwer → Konserwacja → Dane obszaru roboczego**, rozwiń obszar roboczy i naciśnij **Pobierz**.
 2. Na serwerze **docelowym** utwórz (lub wybierz) obszar roboczy, który go przejmie.
 3. Rozwiń ten obszar roboczy i w sekcji **Przywróć z tego urządzenia** naciśnij **Wybierz plik i wyślij**. Wskaż pobrany plik `.db`.
 
-Krok 3 to przywrócenie, więc wymaga właściciela serwera docelowego, który musi być też właścicielem tego obszaru roboczego.
-
-Jeśli oba serwery to ta sama maszyna, przy której siedzisz, **Zapisz na serwerze** na źródle, a potem ścieżkę pliku w polu **Plik bazy danych obszaru roboczego** i **Importuj** na docelowym daje ten sam efekt bez dodatkowego obiegu; ta ścieżka jest rozwiązywana na hoście serwera.
+Jeśli serwer to maszyna, przy której siedzisz, to **Zapisz na serwerze** na źródle oraz ścieżka pliku w polu **Plik bazy danych obszaru roboczego** i **Importuj** na docelowym dają ten sam efekt bez dodatkowego obiegu.
 
 :::caution[Import zastępuje wszystko]
 Import zastępuje wszystko, co docelowy obszar roboczy obecnie zawiera. Baza danych, którą zastąpi, zostaje zachowana w **Zaplanowane kopie zapasowe** pod nazwą kończącą się na `-pre-restore`; przywróć ją, aby się cofnąć.
 :::
 
-Plik z innego obszaru roboczego lub z **innej instalacji** zostaje przyjęty: w ten sposób duplikujesz obszar roboczy, przywracasz go pod nowym identyfikatorem albo przekazujesz komuś innemu. Identyfikatory użytkowników z innej instalacji nie zostaną rozwiązane w tej instalacji — dane samego obszaru roboczego są nienaruszone, ale po przejęciu go sprawdź ponownie członkostwo.
+Po imporcie:
 
-Przywrócony plik sam z siebie niczego nie przyznaje na tym serwerze. Uprawnienia, które niósł ponad zwykłe członkostwo, zostają usunięte i wypisane pod nagłówkiem **Wstrzymane w przywróconych kopiach** u góry strony: reguły akcji pozwalające agentom działać bez zatwierdzenia lub po nim, ścieżki, które może uruchamiać sandbox, dostęp do repozytoriów wyższy niż odczyt, role wyższe niż członek oraz otwarte zaproszenia do tych ról. **Zaakceptuj** przyznaje je ponownie; **Odrzuć** je usuwa. Zatwierdzenia uruchamiania definicji środowiska na hoście są czyszczone, więc zatwierdź te definicje ponownie. Kto przywraca, zachowuje rolę właściciela albo ją uzyskuje.
-
-Tokeny botów czatu, logowania do dostawców i sekrety webhooków leżą poza bazą danych, więc przyjmująca instalacja podłącza własne. Wyzwalacze webhooków i webhooki synchronizacji zgłoszeń docierają bez swoich sekretów i na innym serwerze nic nie odbierają, dopóki ich tam ponownie nie zapiszesz; dzięki temu każdy wyzwalacz dostaje nowy URL.
+- Przejrzyj sekcję **Wstrzymane w przywróconych kopiach** u góry strony. Przywrócony plik nie może sam z siebie niczego przyznać na tym serwerze: **Zaakceptuj** przywraca wstrzymane uprawnienie, a **Odrzuć** je usuwa.
+- Ponownie zatwierdź definicje środowisk, które działają na hoście.
+- Sprawdź ponownie członkostwo: identyfikatory użytkowników z innej instalacji tutaj nie są rozpoznawane.
+- Połącz ponownie czaty botów i dostawców oraz zapisz ponownie każde połączenie wyzwalacza webhook i synchronizacji zgłoszeń. Każde z nich dostanie nowy adres URL do przekazania nadawcy.
 
 ## Przywracanie jednego obszaru roboczego z migawki
-
-Musisz być właścicielem serwera i właścicielem tego obszaru roboczego.
 
 1. W sekcji **Migawki instalacji** rozwiń wybraną migawkę.
 2. Znajdź wiersz tego obszaru roboczego i naciśnij **Przywróć**.
 3. Potwierdź. Wszystko, co ten obszar roboczy zrobił od wykonania migawki, przepada.
 
-To ta sama operacja co import, wskazująca na kopię pliku tego obszaru roboczego
-w migawce — celowo, aby nie istniał drugi mechanizm, który mógłby potraktować ten sam
-plik inaczej. Kopia jest najpierw sprawdzana względem sumy kontrolnej, którą zapisała migawka.
-
-Wiersz może mówić **Nie ma go już na tym serwerze**, a pozycja **Przywróć** jest
-wyłączona: migawka zawiera obszar roboczy, którego ta instalacja już nie ma. Przywróć go
-ręcznie — utwórz obszar roboczy (tylko właściciel serwera), a następnie w sekcji **Dane obszaru roboczego**
-wpisz ścieżkę
-`<snapshot path>/<old workspace id>/workspace.db` w jego polu **Plik bazy danych obszaru roboczego** i naciśnij **Importuj**. Rozwinięta migawka pokazuje własną
-**Ścieżkę na serwerze** w polu do skopiowania, a tytuł wiersza to stary identyfikator
-obszaru roboczego, więc masz przed sobą obie połówki tej ścieżki.
+Wiersz z napisem **Nie ma go już na tym serwerze** ma wyłączoną opcję **Przywróć**. Utwórz obszar roboczy, a następnie w sekcji **Dane obszaru roboczego** wpisz `<snapshot path>/<old workspace id>/workspace.db` w jego polu **Plik bazy danych obszaru roboczego** i naciśnij **Importuj**. Rozwinięta migawka pokazuje jej pole **Ścieżka na serwerze**, a tytułem wiersza jest stary identyfikator obszaru roboczego.
 
 ## Przywracanie uszkodzonego obszaru roboczego
 
-Obszar roboczy, którego baza danych nie przechodzi kontroli integralności, przechodzi w tryb tylko do odczytu: wszystko pozostaje czytelne, a każda zmiana jest odrzucana. Członkowie widzą u góry obszaru roboczego **Ten obszar roboczy jest tylko do odczytu**, właściciel serwera widzi to na tej stronie pod **Wymaga uwagi**, a najnowsza kopia zapasowa zawierająca dobrą kopię zostaje zachowana jako **Ostatnia dobra kopia**. Przywróć obszar roboczy z tej kopii, tak jak opisano wyżej, aby znów był zapisywalny. Uszkodzona baza danych zostaje zachowana jako kopia zapasowa `-pre-restore`.
+Obszar roboczy, którego baza danych nie przechodzi kontroli integralności, przechodzi w tryb tylko do odczytu, a członkowie widzą **Ten obszar roboczy jest tylko do odczytu**. Właściciel serwera widzi go w sekcji **Wymaga Twojej uwagi** na tej stronie. Przywróć go z kopii oznaczonej **Ostatnia dobra kopia**, jak opisano wyżej, aby znów był zapisywalny.
 
 ## Przywracanie całej instalacji
 
-Nie ma do tego przycisku i nie powinno go być: zastępuje ono bazy danych, które działający
-serwer trzyma otwarte.
+Nie ma do tego przycisku: to działanie zastępuje bazy danych, które działający serwer ma otwarte.
 
 1. **Zatrzymaj `cc_server`.** Jeśli używasz aplikacji desktopowej z wbudowanym serwerem, zamknij aplikację.
 2. Skopiuj zawartość migawki do katalogu danych. Układ migawki odzwierciedla układ działającej instalacji, więc to zwykłe kopiowanie:
@@ -216,23 +104,15 @@ serwer trzyma otwarte.
 3. Usuń wszelkie pliki `-wal` i `-shm` leżące obok zastąpionych baz danych. Należą do starych plików, a nieaktualny plik obok przywróconej bazy danych grozi uszkodzeniem.
 4. Uruchom serwer ponownie.
 
-Migawka nie zawiera `secrets.json`, więc instalacja przywrócona na **nowym** hoście
-zachowuje swoje dane, ale nie poświadczenia: sparowane urządzenia, tokeny dostawców
-i ustawienia SSO trzeba odtworzyć albo przywrócić z miejsca, w którym przechowujesz ten
-plik. Przywrócenie na ten sam host, na którym `secrets.json` nigdy nie zginął, zachowuje
-wszystko.
+Na **świeżym** hoście przywróć też `secrets.json` z miejsca, w którym go przechowywałeś; bez niego parowane urządzenia, logowania do dostawców i ustawienia SSO trzeba będzie skonfigurować od nowa.
 
 ## Kopiowanie kopii zapasowych poza maszynę
 
-Migawka na tym samym dysku co skopiowana baza danych chroni przed nieudanym importem,
-a nie przed awarią dysku. Nic w Control Center nie wysyła kopii w żadne miejsce, więc ta
-część należy do ciebie.
+Migawka na tym samym dysku co baza danych chroni przed złym importem, ale nie przed awarią dysku. Control Center nie wysyła kopii w żadne inne miejsce.
 
 ### Synchronizacja migawek
 
-Migawki są niezmienne po zapisaniu i nazwane znacznikiem czasu, więc każde narzędzie
-synchronizujące radzi sobie z nimi dobrze. Wyklucz `transfer/`, który jest warsztatem dla
-trwających pobierań i wysyłek:
+Migawki nie zmieniają się po zapisaniu, więc każde narzędzie synchronizacji sobie z nimi poradzi. Wyklucz `transfer/`, czyli warsztat dla trwających pobrań i wysyłek:
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
@@ -253,18 +133,12 @@ restic backup --exclude 'transfer' "$DATA_DIR/backups"
 zdalny cel przechowywał migawki dłużej niż host.
 
 :::danger[Nigdy nie synchronizuj działających baz danych bezpośrednio]
-Nie kieruj rsync, `aws s3 sync` ani agenta kopii zapasowych działającego na poziomie
-plików na `global.db` lub `<workspaceId>/workspace.db`, gdy serwer działa. Działająca
-baza SQLite ma plik towarzyszący `-wal`, a kopiowanie plik po pliku rejestruje oba
-w różnych momentach — wynikiem jest plik, który często się otwiera, ale po cichu brakuje
-mu ostatnich zapisów, albo nie otwiera się wcale. Kopiuj **migawkę**, zapisaną w ramach
-transakcji odczytu, albo wykonaj ją przez `VACUUM INTO`, jak poniżej.
+Nie kieruj rsync, `aws s3 sync` ani agenta kopii zapasowych na poziomie plików na `global.db` ani `<workspaceId>/workspace.db`, gdy serwer działa: kopia może po cichu pominąć najnowsze zapisy albo w ogóle się nie otworzyć. Skopiuj **migawkę** albo wykonaj ją poleceniem `VACUUM INTO`, jak niżej.
 :::
 
 ### Uwzględnianie tego, co pomija migawka
 
-Aby móc odtworzyć instalację, a nie tylko jej dane, skopiuj także te elementy. To zwykłe
-pliki, które można bezpiecznie kopiować, gdy serwer działa:
+Aby odtworzyć instalację, a nie tylko jej dane, skopiuj także te elementy. To zwykłe pliki, bezpieczne do kopiowania, gdy serwer działa:
 
 ```bash
 rsync -a \
@@ -279,22 +153,11 @@ rsync -a --relative \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-Plik `secrets.json` ma uprawnienia `0600` i zawiera każdy klucz parowania, poświadczenie
-dostawcy i ustawienie SSO w instalacji. Miejsce, w którym wyląduje, musi być chronione co
-najmniej tak dobrze jak host serwera — szyfrowane w spoczynku i nie może to być zasobnik,
-który ktokolwiek inny może odczytać.
-
-Pomiń `spaces/` (drzewa robocze copy-on-write, odtwarzane z twoich repozytoriów),
-`pr_clones/` (pamięć podręczna), `models/` (pobierane ponownie), `media_cache/` oraz
-`rigs/` (stan maszyny i duże rozmiary). Nagrany dźwięk ze spotkań w `meetings/` warto
-uwzględnić, jeśli prowadzisz spotkania.
+`secrets.json` przechowuje każdy klucz parowania, poświadczenie dostawcy i ustawienie SSO w instalacji. Przechowuj go co najmniej tak samo chroniony jak host serwera. Dodaj `meetings/`, jeśli przechowujesz nagrania spotkań.
 
 ### Planowanie migawki całej instalacji poza aplikacją
 
-Wbudowany potok wykonuje kopię tylko jednego obszaru roboczego. Dla bezobsługowej migawki
-**całej instalacji** nie ma podpolecenia CLI, a RPC migawki wymaga sparowanego pełnego
-klienta będącego właścicielem instalacji. Timer po stronie hosta może użyć `VACUUM INTO`
-względem działających baz danych:
+Nie ma polecenia CLI dla migawki. Timer po stronie hosta może użyć `VACUUM INTO` na działających bazach danych:
 
 ```bash
 #!/usr/bin/env bash
@@ -313,18 +176,11 @@ for db in "$DATA_DIR"/*/workspace.db; do
 done
 ```
 
-Uruchamiaj go jako ten sam użytkownik, który jest właścicielem katalogu danych, z cron lub
-timera systemd, a po zakończeniu zsynchronizuj `DEST` poza host. `VACUUM INTO` wymaga
-SQLite 3.27 lub nowszego.
-
-Zapisuj go **poza** `<dataDir>/backups/`. Wykonany ręcznie katalog w tym miejscu nie ma
-`manifest.json`, więc aplikacja wymieniłaby go jako niezweryfikowaną migawkę, a lista
-przestałaby być rzetelnym zapisem tego, co wyprodukował sam serwer.
+Uruchamiaj je jako użytkownik, który jest właścicielem katalogu danych, z poziomu cron lub timera systemd, a potem zsynchronizuj `DEST` poza hostem. `VACUUM INTO` wymaga SQLite 3.27 lub nowszego. Zapisz wynik **poza** `<dataDir>/backups/`, bo inaczej aplikacja wyświetli go jako niezweryfikowaną migawkę.
 
 ### Usuwanie starych migawek całej instalacji
 
-Pojedyncze migawki instalacji możesz usuwać w aplikacji. Aby prowadzić politykę retencji po
-stronie hosta, trzymaj katalog kopii obszarów roboczych osobno od migawek instalacji:
+W przypadku polityki retencji po stronie hosta pomiń katalogi, które nie są migawkami instalacji:
 
 ```bash
 find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
@@ -332,51 +188,36 @@ find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
   -mtime +30 -exec rm -rf {} +
 ```
 
-Zanim dodasz `-exec`, sprawdź wynik uruchomienia z `-print`. Trzymaj więcej niż jedną
-kopię: awaria, przed którą się chronisz, to często „ostatnia kopia też ma ten problem”.
+Sprawdź wynik uruchomienia z `-print`, zanim dodasz `-exec`. Zachowaj więcej niż jedną kopię: ostatnia kopia często też ma ten problem.
 
 ## Sprawdzanie, czy kopia zapasowa jest dobra
 
-Kopia zapasowa, której nikt nie przywrócił, to hipoteza.
-
-Tania kontrola — plik się otwiera, a jego strony są nienaruszone:
+Szybka kontrola: plik się otwiera, a jego strony są nienaruszone:
 
 ```bash
 sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
 ```
 
-Prawdziwa kontrola — zaadoptuj ją. Utwórz tymczasowy obszar roboczy na instalacji
-nieprodukcyjnej, zaimportuj do niego plik obszaru roboczego i sprawdź, czy są w nim
-przestrzenie, zgłoszenia i wiadomości, których oczekujesz. To przechodzi tę samą ścieżkę
-co prawdziwe przywracanie, wraz z odbudową FTS, i to jedyna kontrola, która mówi, że kopię
-da się przywrócić, a nie tylko odczytać.
-
-Zrób to raz przy konfigurowaniu kopii zapasowych i ponownie za każdym razem, gdy zmienisz
-miejsce ich przechowywania.
+Prawdziwa kontrola: na instalacji nieprodukcyjnej zaimportuj plik obszaru roboczego do tymczasowego obszaru roboczego i poszukaj przestrzeni, zgłoszeń i wiadomości, których się spodziewasz. Zrób to, gdy konfigurujesz kopie zapasowe, i za każdym razem, gdy zmieniasz miejsce ich przechowywania.
 
 ## Rozwiązywanie problemów
 
 | Objaw | Przyczyna i rozwiązanie |
-| --- | --- |
-| Pobieranie albo wysyłanie kończy się niepowodzeniem po zmianie połączenia | Spróbuj ponownie na aktywnym sparowanym połączeniu. Zarówno połączenie bezpośrednie, jak i przez przekaźnik obsługują szyfrowany transfer plików; żadne nie oferuje awaryjnego tekstu jawnego HTTP |
-| „Serwer odmówił. Pobranie obszaru roboczego wymaga roli administratora obszaru roboczego. Przywrócenie go wymaga właściciela serwera, który musi być też właścicielem tego obszaru roboczego. Całej migawki wymaga właściciela serwera.” | Rola. Wykonanie, wyświetlenie lub pobranie migawki instalacji wymaga właściciela serwera. Pobranie obszaru roboczego wymaga roli administratora; przywrócenie go wymaga właściciela serwera, który musi być też właścicielem obszaru roboczego |
-| „Przesyłanie plików nie jest jeszcze skonfigurowane dla tego połączenia. Połącz się ponownie z serwerem, aby pobrać lub wysłać kopię zapasową.” | To połączenie z serwerem nie ma kanału transferu plików, więc **Pobierz** i wysyłanie są wyłączone. Połącz się ponownie z serwerem, a potem spróbuj ponownie |
-| „Tylko właściciel serwera może przywracać kopie zapasowe. Nadal możesz je pobrać.” | Przywracanie zastępuje bazę danych obszaru roboczego na hoście serwera, więc przywraca ją tylko właściciel serwera. Pobierz kopię zapasową i poproś go o przywrócenie |
-| „Ten serwer nie ma powierzchni kopii zapasowych.” | Na hoście nie podłączono portu kopii zapasowych — to serwer demonstracyjny. Operacje są nieobecne, a nie odrzucane |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| „Serwer odmówił. Pobranie obszaru roboczego wymaga roli administratora obszaru roboczego. Przywrócenie go wymaga właściciela serwera, który musi być też właścicielem tego obszaru roboczego. Całej migawki wymaga właściciela serwera.” | Twoja rola nie wystarcza; zobacz [Wymagania wstępne](#wymagania-wstępne) |
+| „Przesyłanie plików nie jest jeszcze skonfigurowane dla tego połączenia. Połącz się ponownie z serwerem, aby pobrać lub wysłać kopię zapasową.” | Połącz się ponownie z serwerem, a potem spróbuj ponownie |
+| „Tylko właściciel serwera może przywracać kopie zapasowe. Nadal możesz je pobrać.” | Pobierz kopię zapasową i poproś właściciela serwera o przywrócenie |
+| Ten serwer nie obsługuje kopii zapasowych. | Serwer demonstracyjny: kopie zapasowe nie są dostępne |
 | „Plik jest większy, niż serwer akceptuje.” | Wysyłanie jest ograniczone do 8 GiB. Umieść plik na hoście serwera i wpisz jego ścieżkę w polu **Plik bazy danych obszaru roboczego** |
-| Przywracanie zostaje odrzucone i nic nie zostaje zastąpione | Plik nie przeszedł sprawdzenia, a komunikat podaje, które: to nie jest baza danych obszaru roboczego, jest uszkodzony, nie zgadza się z sumą kontrolną zapisaną przez jego migawkę, zapisała go nowsza wersja serwera albo jego webhooki lub zaproszenia już należą do innego obszaru roboczego na tym serwerze. Użyj innej kopii albo najpierw zaktualizuj serwer |
-| Migawka jest oznaczona jako **Niezweryfikowana** | Nigdy się nie dokończyła albo powstała, zanim migawki zaczęły zapisywać sumy kontrolne. Wykonaj nową; w międzyczasie przywracaj z niej pojedyncze pliki obszarów roboczych |
-| Migawka informuje, że nie uwzględniono obszarów roboczych | Te obszary robocze nigdy nie były zapisywane, są uszkodzone albo ich kopiowanie się nie powiodło. Sprawdź dziennik serwera |
-| Obszar roboczy pokazuje **Ten obszar roboczy jest tylko do odczytu** | Jego baza danych nie przeszła kontroli integralności. Nic w niej nie można zmienić, dopóki właściciel serwera nie przywróci jej z kopii zapasowej |
-| Webhooki przestają docierać po przeniesieniu obszaru roboczego na inny serwer | Sekrety webhooków nie podróżują z bazą danych. Zapisz ponownie każdy wyzwalacz webhooka i połączenie synchronizacji zgłoszeń na nowym serwerze, a potem podaj nadawcy nowy URL |
+| Przywrócenie zostaje odrzucone i nic nie zostaje zastąpione | Komunikat podaje, która kontrola nie powiodła się ([wszystkie kontrole](/pl-PL/podrecznik/dokumentacja-referencyjna/kopia-zapasowa/#walidacja-workspaceimport)). Użyj innej kopii albo najpierw zaktualizuj serwer |
+| Webhooki przestają docierać po przeniesieniu obszaru roboczego na inny serwer | Zapisz ponownie każdy wyzwalacz webhooka i połączenie synchronizacji zgłoszeń na nowym serwerze, a potem podaj nadawcy nowy URL |
 | Przywrócona instalacja nie ma poświadczeń hosta kodu ani SSO | `secrets.json` nie wchodzi w skład migawki. Przywróć go z miejsca, w którym go przechowujesz, albo podłącz dostawców ponownie |
-| W przywróconym obszarze roboczym brakuje wklejonych obrazów | Bloby leżą obok bazy danych, a nie w niej. Skopiuj także `<workspaceId>/blobs/` |
+| W przywróconym obszarze roboczym brakuje wklejonych obrazów | Skopiuj także `<workspaceId>/blobs/` |
 
 ## Powiązane poradniki
 
 - [Uruchom serwer headless](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/): skąd pochodzi katalog danych
 - [Połącz się ze zdalnym serwerem](/pl-PL/podrecznik/poradniki/laczenie-ze-zdalnym-serwerem/): połączenia bezpośrednie a połączenia przez relay
-- [Sparuj urządzenie](/pl-PL/podrecznik/poradniki/parowanie-urzadzenia/): poświadczenie sparowanego urządzenia, którego używa szyfrowany transfer i jego podpisane żądania zasobów
 
 ## Powiązane koncepcje i dokumentacja referencyjna
 

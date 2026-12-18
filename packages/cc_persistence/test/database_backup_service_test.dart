@@ -820,7 +820,7 @@ void main() {
         try {
           writer.execute('PRAGMA journal_mode = WAL');
           writer.execute(
-            'INSERT INTO pipeline_runs (id, template_id, workspace_id) '
+            'INSERT INTO pipeline_runs (id, pipeline_id, workspace_id) '
             "VALUES ('in-wal', 'tpl', 'ws1')",
           );
           expect(File('$exported-wal').existsSync(), isTrue);
@@ -830,7 +830,7 @@ void main() {
             importedBy: 'owner',
           );
           expect(
-            (await workspaces.of('ws1').pipelineDao.getRun('in-wal'))?.run.id,
+            (await workspaces.of('ws1').pipelineRunDao.getRun('in-wal'))?.run.id,
             'in-wal',
           );
           expect(
@@ -907,12 +907,12 @@ void main() {
       final ref = WebhookSecretVault.pipelineTriggerRef('ws1', routeKey);
       await vault.write(ref, 'webhook-secret');
       await db.customStatement(
-        'INSERT INTO pipeline_templates (id, workspace_id, name) '
-        "VALUES ('tpl', 'ws1', 'Template'), ('tpl-2', 'ws1', 'Other')",
+        'INSERT INTO pipelines (id, workspace_id, name) '
+        "VALUES ('tpl', 'ws1', 'Pipeline'), ('tpl-2', 'ws1', 'Other')",
       );
       await db.customStatement(
         'INSERT INTO pipeline_triggers '
-        '(id, event_type, template_id, workspace_id, webhook_token_ref, '
+        '(id, event_type, pipeline_id, workspace_id, webhook_token_ref, '
         'enabled) '
         "VALUES ('trigger', 'webhook', 'tpl', 'ws1', ?, 1)",
         [ref],
@@ -920,13 +920,13 @@ void main() {
       // A trigger whose token this server does not hold routes nowhere.
       await db.customStatement(
         'INSERT INTO pipeline_triggers '
-        '(id, event_type, template_id, workspace_id, webhook_token_ref, '
+        '(id, event_type, pipeline_id, workspace_id, webhook_token_ref, '
         'enabled) '
         "VALUES ('foreign', 'webhook', 'tpl-2', 'ws1', ?, 1)",
         [WebhookSecretVault.pipelineTriggerRef('ws1', 'not-held')],
       );
       await db.customStatement(
-        'INSERT INTO pipeline_runs (id, template_id, workspace_id) '
+        'INSERT INTO pipeline_runs (id, pipeline_id, workspace_id) '
         "VALUES ('run', 'tpl', 'ws1')",
       );
       await db.customStatement(
@@ -1058,7 +1058,7 @@ void main() {
         await workspaces
             .of('ws1')
             .customStatement(
-              'INSERT INTO pipeline_runs (id, template_id, workspace_id) '
+              'INSERT INTO pipeline_runs (id, pipeline_id, workspace_id) '
               "VALUES ('run-1', 'tpl', 'ws1')",
             );
         final exported = await service().exportWorkspace('ws1');

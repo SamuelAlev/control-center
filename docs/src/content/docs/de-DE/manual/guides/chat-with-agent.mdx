@@ -1,108 +1,51 @@
 ---
 title: Mit einem Agenten chatten
-description: So legst du einen Bereich mit einem Agenten an, schickst ihm Arbeit, steuerst ihn mitten im Lauf und stoppst ihn.
+description: Einem Agenten in einem Bereich Arbeit geben, ihn während eines Laufs lenken, ihm antworten und ihn stoppen.
 slug: de-DE/handbuch/anleitungen/mit-agent-chatten
-sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
+sourceHash: 231e36c7e8a0c7d988ea68ff3c3fd92155517631
 ---
 
-Diese Anleitung zeigt, wie du mit einem Agenten in einem Bereich arbeitest.
-
-## Einen Bereich anlegen
-
-1. Öffne **Bereiche** in der Seitenleiste
-2. Klicke auf **+** neben der Überschrift Bereiche
-3. Gib einen **Bereichsnamen** ein — der ist Pflicht. Ein leerer Name wird
-   abgelehnt; der Dialog bleibt offen
-4. Füge optional Agenten aus dem Arbeitsbereich hinzu
-5. Hat der Arbeitsbereich mindestens ein Repo, erscheint eine Repo-Auswahl. Anfangs
-   ist jedes Repo ausgewählt; grenze sie ein (auch das Abwählen eines einzelnen
-   Repos) auf die Repos, für die dieser Bereich Worktrees bereitstellen soll
-6. Bestätige
-
-Control Center öffnet den Bereich und beginnt im Hintergrund, je ausgewähltem
-Repo einen Copy-on-Write-Worktree bereitzustellen.
+Du brauchst einen Bereich mit mindestens einem Agenten darin. Siehe [Bereiche verwenden](/de-DE/handbuch/anleitungen/bereiche/), um einen anzulegen.
 
 ## Die erste Nachricht schicken
 
 Tippe deine Nachricht in den Composer und drücke Enter. Der Agent startet den
 Lauf und streamt seine Antwort.
 
-Wird der Bereich noch bereitgestellt, bleibt deine Nachricht erhalten, statt
-verloren zu gehen — der Composer hält sie und schickt sie automatisch, sobald
-die Worktrees bereit sind.
+Wird der Bereich noch vorbereitet, erscheint deine Nachricht als Karte über dem Composer und wird der Reihe nach gesendet, sobald der Bereich bereit ist, auch wenn du zu einem anderen Bildschirm gewechselt hast. Ein fehlgeschlagenes Senden bleibt mit seinem Grund auf der Karte.
 
-Während der Agent arbeitet, siehst du seinen Zug hereinströmen: Reasoning-Abschnitte,
-Werkzeugaufrufe (Dateien lesen, schreiben, Shell-Befehle) und Antworttext, alles
-in einer Nachricht des Agenten-Zugs.
+Für einen langen Entwurf gibt dir die Erweitern-Schaltfläche oder `Cmd/Ctrl+Shift+E` dem Composer den größten Teil des Bereichs. Ein sehr langes Einfügen wird zu einem Textanhang; `Cmd/Ctrl+Shift+V` fügt es stattdessen direkt ein.
+
+Zum Diktieren drückst du die Mikrofon-Schaltfläche oder `Cmd/Ctrl+Shift+D`, und zum Beenden erneut. Mit **Zum Sprechen halten** unter **Einstellungen → Du → Audio** aktiviert, hältst du eine der beiden Tasten gedrückt und lässt sie los, um zu beenden. Diktieren braucht ein Sprachmodell auf dem Server-Host, das unter **Einstellungen → Server → Sprach- und Meeting-Modelle** eingerichtet wird.
 
 ## Einen laufenden Agenten steuern
 
-Während ein Agent arbeitet, stellt gewöhnlicher Gesprächstext **keinen** neuen
-Zug in die Warteschlange. Er wird zu einer Steuerungskarte in der Leiste über
-dem Composer und an der nächsten Turn-Grenze in den laufenden Lauf eingeschleust.
-Einen Toast gibt es nicht — die Karte ist die Rückmeldung.
+Während ein Agent arbeitet, stellt gewöhnlicher Gesprächstext **keinen** neuen Zug in die Warteschlange. Er wird zu einer Steuerungskarte in der Leiste über dem Composer und an der nächsten Turn-Grenze in den laufenden Lauf eingeschleust.
 
-Um einen Lauf zu lenken, der für jemand anderen arbeitet, brauchst du Schreibzugriff auf die Repositories des Bereichs; ohne ihn wird die Nachricht abgelehnt und bleibt im Composer. Ein rein lesender Lauf, etwa das Review eines Ziels, nimmt währenddessen keine Nachricht an: Wenn er endet, wird die Nachricht wie eine gewöhnliche gesendet, und nach dem Review eines Ziels wartet sie stattdessen auf den nächsten Abschnitt des Ziels.
+Um einen Lauf zu lenken, der für jemand anderen arbeitet, brauchst du Schreibzugriff auf die Repositories des Bereichs; ohne ihn wird die Nachricht abgelehnt und bleibt im Composer.
 
-Drei Dinge ändern dieses Verhalten:
+Diese Regeln ändern dieses Verhalten:
 
 - Eine Nachricht mit einer **@-Erwähnung** wird immer als Nachricht geschickt,
   nie als Steuerung
 - Eine Nachricht, die mit einem **Slash-Befehl** beginnt, wird immer als dieser
   Befehl behandelt
-- Eine Nachricht mit einem **Anhang** wird immer als Nachricht geschickt — die
-  Warteschlange der Steuerung nimmt nur Text
-- Ist jeder Live-Lauf schon fertig, fällt der Text durch und wird als normale
-  Nachricht geschickt
 
-:::note[Steuerung braucht den eingebauten Harness]
-Nur der eingebaute Harness von Control Center schleust die Steuerung mitten im
-Lauf ein. Beim Adapter Claude Code bleibt der Text als Steuerungskarte in der
-Warteschlange; endet der Lauf, wird alles, was noch wartet, zu einer normalen
-Nachricht.
-:::
+**Steuern** bei einer Warteschlangenkarte sendet sie vor den anderen in den Lauf. Kann kein laufender Agent sie übernehmen, lautet die Schaltfläche stattdessen **Stoppen und senden**, und zwar nur für den Verfasser der Karte: Sie stoppt die Läufe der Unterhaltung und sendet die Karte als nächste Nachricht.
 
 ## Eine blockierte Aktion freigeben
 
-Trifft ein Agent auf eine Aktion, die seine Schutzregeln sperren — ein
-zerstörender Befehl, ein privilegiertes Werkzeug —, **blockiert** der Server
-**den Lauf** und veröffentlicht eine Freigabeanfrage an jeden verbundenen
-Client. Hast du diese Unterhaltung offen, erscheint die Anfrage **im Chat**,
-über dem Composer, als dieselbe Karte mit nummerierten Optionen wie bei
-`ask_user` (**Verweigern**, **Genehmigen** und optional **Für 8 Stunden
-freigeben**). Überspringen gibt es nicht: ein blockierter Agent wartet auf eine
-Entscheidung.
+Trifft ein Agent auf eine Aktion, die seine Schutzregeln sperren (ein zerstörerischer Befehl, ein privilegiertes Werkzeug), blockiert der Server **den Lauf** und veröffentlicht eine Freigabeanfrage an jeden verbundenen Client. Hast du diese Unterhaltung offen, erscheint die Anfrage **im Chat** über dem Composer: verweigern, genehmigen oder **Für 8 Stunden freigeben**, damit du bei ähnlichen Aktionen in diesem Bereich nicht mehr gefragt wirst.
 
-Bist du woanders in der App, listet ein immer im Vordergrund liegendes Panel in
-der Shell weiterhin, was wartet, damit du den Agenten weiterlaufen lässt, ohne
-den Bereich suchen zu müssen. Das Overlay verbirgt eine Anfrage, sobald die
-Unterhaltung dieses Bereichs auf dem Bildschirm ist, damit du dieselbe
-Rückfrage nie zweimal beantwortest.
-
-Ein Lauf, den du gestartet hast, wartet eine Stunde auf eine Genehmigung; danach gilt die Genehmigung als abgelehnt. Dieselbe Anfrage erscheint auch in der Aufmerksamkeitsleiste des Posteingangs und auf dem Smartphone-Client.
+Ein Lauf, den du gestartet hast, wartet eine Stunde auf eine Genehmigung; danach gilt die Genehmigung als abgelehnt.
 
 Ein Lauf, den der Server gestartet hat (ein Abschnitt eines Ziels, ein Zeitplan, eine Antwort eines anderen Agenten), wartet stattdessen standardmäßig 72 Stunden, die ein Admin des Arbeitsbereichs festlegt; danach gilt eine Genehmigung als abgelehnt und eine Frage als unbeantwortet. Siehe [Wenn niemand antwortet](/de-DE/handbuch/anleitungen/ziel-verfolgen/#wenn-niemand-antwortet).
 
 ## Die Frage eines Agenten beantworten
 
-Ein Agent, der eine Präferenz, eine fehlende Anforderung oder eine echte
-Verzweigung braucht, **muss** `ask_user` aufrufen. Die Frage als Chat-Nachricht
-zu schreiben beendet den Zug, und du musst erneut auffordern. Das Werkzeug
-zeichnet eine nummerierte Karte in die Unterhaltung — Optionen, optionalen
-Freitext oder beides — und der Lauf wartet auf deine Antwort.
+Braucht ein Agent eine Präferenz, eine fehlende Anforderung oder eine Entscheidung, fragt er mit einer nummerierten Karte in der Unterhaltung nach (Optionen, optionaler Freitext oder beides), und der Lauf wartet auf deine Antwort.
 
-Tippe eine einzelne Option, um sie zu senden (die nachgestellte Zahl wird beim
-Darüberfahren zum Pfeil). Mehrfachauswahl und getippte Antworten nutzen
-**Weiter** (`⌘↵` / `Ctrl↵`). **Überspringen** sagt dem Agenten, einen
-vernünftigen Standard zu wählen und nicht noch einmal zu fragen.
-
-Das ist ein eigener Mechanismus, getrennt von der Freigabekarte oben: eine
-Freigabe heißt „darf ich das tun?“, eine Frage heißt „welche davon meintest
-du?“. Fragen steht auf dem eingebauten Harness in jedem Modus, auch in den
-Nur-Lese-Modi (es verändert nichts), und es ist absichtlich nicht in eine
-Freigabe-Rückfrage gewickelt — ein Dialog vor einem Dialog würde fail-closed
-enden, wenn niemand zum Freigeben verbunden ist. Ein Lauf ohne Unterhaltung,
-in die sich die Karte zeichnen lässt, bekommt das Werkzeug schlicht nicht.
+Mehrfachauswahl und eingetippte Antworten nutzen **Weiter** (`⌘↵` / `Ctrl↵`). **Überspringen** sagt dem Agenten, einen vernünftigen Standard zu wählen und nicht noch einmal zu fragen.
 
 ## Einen Agenten stoppen
 
@@ -110,87 +53,40 @@ Solange Läufe live sind, wird aus der Senden-Schaltfläche des Composers die
 Schaltfläche **Agent stoppen**. Leere den Composer und drücke sie — das stoppt
 jeden Agenten, der in dieser Unterhaltung läuft.
 
-In der Kopfzeile des Bereichs gibt es keine Stopp-Steuerung und kein
-Tastenkürzel dafür. Um nur einen Lauf zu stoppen, wenn mehrere live sind,
-öffne den Tab **Aktivität** dieses Laufs — seine Kopfzeile trägt **Agent
-pausieren**, **Agent fortsetzen** und **Lauf stoppen**, begrenzt auf diesen
-Lauf (**Lauf stoppen** fragt nach). **Observability → Live** listet jeden
-laufenden Agenten im Arbeitsbereich mit derselben Steuerung.
+Um nur einen Lauf zu stoppen, wenn mehrere laufen, nutze den Stopp-Knopf auf dem Aktivitätsreiter dieses Laufs oder **Observability → Live**, das jeden laufenden Agenten im Arbeitsbereich auflistet.
 
-Ein gestoppter Lauf ist als **Gestoppt** markiert. Schick eine neue Nachricht,
-um wieder einen Lauf zu starten.
+Stoppen hält auch zurück, was für diesen Agenten eingereiht wurde: deine Steuerungskarten (**Zurückgehaltene Nachrichten senden** sendet sie) und seine ausstehenden Weckrufe, angezeigt durch den Chip für Weckrufe im Bereichskopf (**1 zurückgehalten**) und im Abschnitt **Weckt** des Allgemein-Panels, wo **Alle fortsetzen** sie freigibt. Ein Ziel, an dem der Agent gearbeitet hat, pausiert, bis jemand es fortsetzt.
 
-Stoppen hält auch zurück, was für diesen Agenten eingereiht wurde: deine Steuerungskarten (**Zurückgehaltene Nachrichten senden** sendet sie) und seine ausstehenden Weckrufe (**Fortsetzen** in der Leiste oberhalb des Eingabefelds). Ein Ziel, an dem der Agent gearbeitet hat, pausiert, bis jemand es fortsetzt.
+## Lies, was ein Agent veröffentlicht
+
+Ein Agent kann sein Ergebnis als Artefakt veröffentlichen: Text, Tabellen, Grafiken, Diagramme, Code oder JSON. Es erscheint als Karte in der Unterhaltung; **In Tab öffnen** gibt ihm den ganzen Bereich. Das Panel **Artefakte** des Bereichs listet jedes Artefakt der Unterhaltung. Dort oder in seinem Tab wählst du unter **Revision** eine frühere Version und **Diese Revision wiederherstellen**, um sie wieder aktuell zu machen.
+
+## Eine gesendete Nachricht bearbeiten
+
+Bearbeite eine deiner Nachrichten über die Aktionen, die beim Darüberfahren erscheinen. Wenn du den bearbeiteten Text sendest, wähle **Dorthin zurücksetzen**, um die Nachricht zu ersetzen, alles danach auszublenden und die Dateiänderungen des Agenten bis zu diesem Zug zurückzusetzen (das lässt sich rückgängig machen), oder **Als neue Nachricht senden**, um die Unterhaltung unverändert zu lassen. Um eine andere Richtung zu probieren und die alte zu behalten, verzweige stattdessen; siehe [Eine Unterhaltung verzweigen](/de-DE/handbuch/anleitungen/unterhaltung-verzweigen/).
 
 ## Slash-Befehle nutzen
 
-Tippe `/` im Composer, um die Befehlsliste zu sehen. Die, die ändern, wie sich
-die Unterhaltung verhält:
+Gib `/` im Composer ein, um die Befehlsliste zu sehen: `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/todo` und mehr, dazu deine Skills unter `/skill:`. Siehe die [Referenz der Slash-Befehle](/de-DE/handbuch/referenz/slash-befehle/) für jeden einzelnen.
 
-| Befehl         | Wirkung                                                                                                                                                              |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/plan`        | Schaltet die Unterhaltung in den Plan-Modus. Ein bloßes `/plan` schaltet den Modus nur scharf; `/plan <request>` schaltet ihn scharf und schickt den Rest als deine Nachricht |
-| `/goal <text>` | Startet ein dauerhaftes Ziel, an dem der Agent arbeitet, bis es geprüft als erledigt gilt ([Ein Ziel verfolgen](/de-DE/handbuch/anleitungen/ziel-verfolgen/)) |
-| `/loop <text>` | Weckt den Agenten mit dem Text ab und zu, in einem Intervall oder in seinem eigenen Tempo ([Zeitpläne und Weckrufe](/de-DE/handbuch/anleitungen/zeitplaene-weckrufe/)) |
-| `/schedule <when> <text>` | Weckt den Agenten später, einmal oder nach einem Cron-Ausdruck |
-| `/refine`      | Fordert ein Review der Arbeit der Konversation an, das Verbesserungen vorschlagen kann                                                                               |
-| `/compact`     | Faltet älteren Verlauf in eine verankerte Zusammenfassung und macht auf dem verdichteten Kontext weiter                                                              |
-| `/todo …`      | Zeigt die gespeicherte Aufgabenliste dieser Unterhaltung und bearbeitet sie                                                                                          |
+## Einen Agenten bitten, Control Center zu ändern
 
-Skills erscheinen in derselben Liste unter ihrem eigenen Namensraum `skill:`,
-damit sie nie mit den Befehlen oben kollidieren — ein Skill namens `plan` oder
-`compact` bleibt erreichbar:
+Ein Agent kann Bereiche anlegen, umbenennen, teilen, archivieren oder löschen; Unterhaltungen anlegen, umbenennen oder archivieren und ihren Modus festlegen; Läufe anderer Agenten stoppen, pausieren oder fortsetzen; Pipelines schreiben, aktivieren, starten oder löschen; und Zeitpläne anlegen, pausieren oder löschen. Frag in einfachen Worten, zum Beispiel „mach einen privaten Bereich für das Refactoring der Abrechnung mit dem Repo api-server“.
 
-| Befehl                 | Was er ausführt                                                                    |
-| ---------------------- | ---------------------------------------------------------------------------------- |
-| `/skill:<name>`        | Ein Skill, der im Arbeitsbereich installiert oder dem Agenten zugeordnet ist      |
-| `/skill:<repo>:<name>` | Ein Skill, den eines der in diesem Bereich ausgecheckten Repos mitbringt          |
+- Der Agent handelt in deinem Namen: Er kann nur das tun, was du in der App tun könntest.
+- Standardmäßig zeigt jede Änderung eine Freigabekarte, die du oder ein Arbeitsbereichsadministrator beantwortet. Das Löschen von etwas und alles, was ohne Aufsicht läuft (eine Pipeline speichern oder aktivieren, einen Auslöser scharf schalten, einen Zeitplan anlegen), fragt jedes Mal nach und bietet **Für 8 Stunden freigeben** nicht an.
 
-Repo-Skills tragen das Kennzeichen des Repos, aus dem sie kommen, denn der Name
-allein sagt nicht, welche Konventionen eines Dienstes der Skill kodiert, und
-zwei Repos können jeweils ein `testing` mitbringen. Das Präfix musst du nicht
-tippen, um einen zu finden: Der bloße Skill-Name trifft die Einträge im
-Namensraum ebenfalls.
-
-Ein Agent trägt immer nur die Skills des Repos, in dem er gerade arbeitet —
-siehe [Repo-bezogene Skills](/de-DE/handbuch/konzepte/agentenmodell/#repo-bezogene-skills). Der
-Composer ist nicht so eingegrenzt: Du kannst den Skill jedes Repos aufrufen,
-indem du ihn nennst.
-
-`/compact` und `/todo` fängt der Client ab, und sie werden nie als Nachrichten
-gespeichert — eine Zeile `/compact` im Transkript würde den Schnitt der
-nächsten Kompaktierung um einen Turn nach hinten schieben. `/plan` schaltet
-den gespeicherten Modus der Unterhaltung um, statt als Text mitzureisen. Keiner
-der drei ist also „eine Nachricht, die du dem Agenten schickst“; erwarte sie
-nicht im Verlauf.
-
-## Zuerst einen Plan verlangen
-
-Vor einer komplexen Änderung schaltest du die Unterhaltung mit `/plan`, dem
-Modus-Dropdown in der Leiste des Composers oder Umschalt+Tab in den Plan-Modus.
-Der Agent recherchiert dann nur lesend und liefert einen typisierten Plan, den
-du freigibst, bevor irgendwelche Arbeit beginnt. Siehe
-[Planmodus nutzen](/de-DE/handbuch/anleitungen/planmodus/).
-
-## Einen Agenten ohne eigenen Bereich erreichen
-
-Du brauchst keinen Bereich je Agent. In jedem Bereich:
-
-```
-@alice can you look at the failing tests in src/auth_test.dart?
-```
-
-Der erwähnte Agent wird dem Bereich hinzugefügt und mit dem Kontext dieses
-Bereichs ausgeführt. Siehe [Agenten mit @ erwähnen](/de-DE/handbuch/anleitungen/agenten-erwaehnen/),
-wie Namen zugeordnet werden.
+Das funktioniert nur in einem Lauf, der für eine Person handelt, etwa einem, den du gestartet hast, oder einem, den dein eigener Zeitplan geweckt hat. Ein Pipeline-Schritt, den niemand von Hand gestartet hat, oder ein Lauf, den ein anderer Agent geweckt hat, ändert nichts. Werkzeug für Werkzeug siehe [Control-Center-Werkzeuge](/de-DE/handbuch/referenz/mcp-tools/#control-center-tools); zu den Freigaberegeln siehe [Klassen für Control Center selbst](/de-DE/handbuch/konzepte/schutzregeln/#klassen-zu-control-center-selbst).
 
 ## Verwandte Anleitungen
 
 - [Bereiche nutzen](/de-DE/handbuch/anleitungen/bereiche/)
 - [Agenten mit @ erwähnen](/de-DE/handbuch/anleitungen/agenten-erwaehnen/)
 - [Planmodus nutzen](/de-DE/handbuch/anleitungen/planmodus/)
+- [Eine Unterhaltung verzweigen](/de-DE/handbuch/anleitungen/unterhaltung-verzweigen/)
 - [Slack-Integration einrichten](/de-DE/handbuch/anleitungen/slack-integration/), um dasselbe aus Slack zu tun
 
 ## Verwandte Konzepte
 
 - [Modi](/de-DE/handbuch/konzepte/modi/)
+- [Unterhaltungsverlauf](/de-DE/handbuch/konzepte/unterhaltungsverlauf/)

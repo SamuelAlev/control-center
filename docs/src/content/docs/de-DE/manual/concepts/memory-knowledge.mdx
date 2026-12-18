@@ -2,7 +2,7 @@
 title: Gedächtnis und Wissen
 description: Wie Control Center das Wissen von Agenten speichert, was tatsächlich im Prompt eines Agenten ankommt und warum Lesezugriffe auf das Gedächtnis im Zweifel erlaubt sind.
 slug: de-DE/handbuch/konzepte/gedaechtnis-und-wissen
-sourceHash: 32260721061aec132c70c2aaa3f0b77465c13b12
+sourceHash: 4a0c5fe2e79090768f910d0806dce559446698f6
 ---
 
 ## Wozu das Gedächtnis da ist
@@ -19,94 +19,59 @@ Die Unterscheidung ist wichtig, weil die Schichten den Agenten auf verschiedenen
 
 ## Fakten
 
-Ein `MemoryFact` ist eine Wissenseinheit, begrenzt auf einen Arbeitsbereich und eine Domäne.
-
-| Attribut                                    | Was es ist                                                                                      |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `domain`                                    | Die Wissensdomäne ("conventions", "decisions", "codebase")                                      |
-| `topic`                                     | Eine kurze Themenbezeichnung                                                                    |
-| `content`                                   | Der Wissenstext                                                                                 |
-| `confidence`                                | 0.0–1.0, aus der Herkunft gesetzt und durch erneute Erwähnung angehoben                        |
-| `memoryType`                                | Die Art des Fakts — bestimmt seine zeitliche Zerfallskurve                                      |
-| `veracity`                                  | Wie er bekannt wurde — setzt die Konfidenz und bemisst jeden Zuschlag bei erneuter Erwähnung   |
-| `sourceObservationIds`                      | Welche Beobachtungen zu ihm geführt haben                                                       |
-| `supersededBy`                              | Der neuere Fakt, der ihn ersetzt hat, falls vorhanden                                          |
-| `validUntil`, `recallCount`, `mentionCount` | Ablauf und Nutzungssignale, die beim Abruf verwendet werden                                     |
-
-Die letzten beiden Zeilen übersiehst du leicht, und sie entscheiden, _welcher_ Fakt auftaucht. `memoryType` trägt je Art Weibull-Zerfallsparameter, sodass eine befristete Zusage schnell verblasst, ein stabiler Profilfakt dagegen nicht. `veracity` hält die Herkunft fest — von einem Menschen geäußert (Gewicht 1.0), von einem Agenten erschlossen (0.7), von einem Werkzeug erzeugt (0.5), importiert (0.6) — und dieses Gewicht setzt die Startkonfidenz des Fakts.
+Ein Fakt ist ein kurzes Wissensstück in einer Domäne und einem Thema, mit einer Konfidenz. Sein Typ bestimmt, wie schnell er beim Abruf verblasst: Eine zeitlich begrenzte Verpflichtung verblasst rasch, während ein stabiler Fakt über eine Person oder eine Codebasis nicht verblasst. Wer ihn angegeben hat, legt seine Konfidenz fest (eine Person zählt mehr als die Schlussfolgerung eines Agenten), und wiederholtes Erwähnen erhöht sie.
 
 Fakten werden bei einem Widerspruch nie an Ort und Stelle geändert. Das Schreiben eines Fakts lässt die Konflikterkennung gegen Fakten derselben Domäne und desselben Themas laufen und löst den unterlegenen ab, wobei eine Konfliktzeile festgehalten wird. Der Prüfpfad ist der Zweck: du siehst immer, was vorher geglaubt wurde und was es ersetzt hat.
 
 ## Richtlinien
 
-Eine `MemoryPolicy` ist eine normative Regel, abgeleitet aus Fakten, begrenzt auf einen Arbeitsbereich und eine Domäne, mit einem Aktiv-Kennzeichen und einer optionalen `requiredRole`.
+Eine Richtlinie ist eine normative Regel, abgeleitet aus Fakten, begrenzt auf einen Arbeitsbereich und eine Domäne, und entweder aktiv oder nicht aktiv.
 
-Jede **aktive** Richtlinie im Arbeitsbereich wird in **jede** Ausführung injiziert, ungefiltert — ohne Filter nach Domäne, Rolle, Aufgabe oder Bereich. Das solltest du wissen, bevor du deine zwanzigste Richtlinie schreibst, denn Richtlinien konkurrieren mit der Aufgabe um dasselbe Kontextfenster. Deshalb ist `requiredRole` an einer Richtlinie nur ein Hinweis: sie beschreibt, an wen die Regel sich richtet, und sie hält die Regel nicht davon ab, alle anderen zu erreichen.
+Jede **aktive** Richtlinie im Arbeitsbereich wird bei **jedem** Lauf injiziert, ungefiltert — ohne Filter nach Domäne, Rolle, Aufgabe oder Bereich. Das solltest du wissen, bevor du deine zwanzigste Richtlinie schreibst, denn Richtlinien konkurrieren mit der Aufgabe um dasselbe Kontextfenster. Die erforderliche Rolle einer Richtlinie beschreibt, an wen sich die Regel richtet; sie hält die Regel nicht davon ab, alle anderen zu erreichen.
 
 ## Domänen
 
-Eine `MemoryDomain` gruppiert Fakten und Richtlinien innerhalb eines Arbeitsbereichs. Domänen geben dem Wissen eine organisatorische Struktur, und sie sind die Einheit, gegen die Grants geschrieben werden. Lies die Warnung unten, bevor du eine Domäne als Vertraulichkeitsgrenze behandelst.
-
-Eine Domäne ist entweder arbeitsbereichsweit (`architecture`) oder auf ein Repository begrenzt (`repo:<slug>/architecture`). Derselbe Name in beiden Geltungsbereichen bezeichnet zwei unabhängige Speicher: ein Fakt, der für eine Codebasis gilt, überschreibt den arbeitsbereichsweiten nicht. `search_memory` und die Präambel der Ausführung stellen Gedächtnis mit Repo-Bezug nach vorn, wenn der Agent in diesem Repo arbeitet; den Rest blenden sie nicht aus. Übergib `repo` an `propose_fact` / `propose_policy` / `search_memory`, um in diesen Geltungsbereich zu schreiben oder ihn anzuheben.
+Eine Domäne gruppiert Fakten und Richtlinien innerhalb eines Arbeitsbereichs. Eine Domäne ist entweder arbeitsbereichsweit (`architecture`) oder auf ein Repository begrenzt. Derselbe Name in beiden Geltungsbereichen bezeichnet zwei unabhängige Speicher: ein Fakt, der für eine Codebasis gilt, überschreibt den arbeitsbereichsweiten nicht. Der Abruf stellt Gedächtnis mit Repo-Bezug nach vorn, wenn der Agent in diesem Repo arbeitet; den Rest blendet er nicht aus.
 
 ## Die Zugriffskontrolle erlaubt Lesezugriffe im Zweifel
 
-`MemoryAccessGrant` ordnet einer Agentenrolle und einer Domäne eine von drei Berechtigungsstufen zu:
-
-| Berechtigung | Bedeutung                                                                                                |
-| ------------ | -------------------------------------------------------------------------------------------------------- |
-| `none`       | Kein Zugriff                                                                                             |
-| `read`       | Kann Fakten suchen und abrufen                                                                           |
-| `write`      | Von `propose_policy` verlangt. Schreibvorgänge an Fakten (`propose_fact`, `supersede_fact`) hängen nicht an einem Grant |
+Zugriffsfreigaben ordnen einer Agentenrolle und einer Domäne `none`, `read` oder `write` zu.
 
 :::caution[Ein fehlender Grant bedeutet Lesen, nicht Verweigern]
-Gibt es keine Grant-Zeile für ein Paar `(role, domain)`, ist die wirksame Berechtigung **`read`**. Lesezugriffe sind im Zweifel erlaubt, und das ist so gewollt. Der einzige Schreibvorgang, der eine Ausnahme wirft, ist `propose_policy` ohne `write`-Berechtigung (`InsufficientMemoryPermission`). Sensible Inhalte in eine Gedächtnisdomäne zu legen schränkt nicht ein, wer sie lesen kann, außer du hast ausdrücklich einen `none`-Grant für jede Rolle geschrieben, die sie nicht sehen soll.
-
-Eine Oberfläche für Grants gibt es im Produkt heute nirgends. Der Gedächtnisbildschirm hat die Reiter Fakten, Richtlinien und Wissensgraph und sonst nichts; Grants erreichst du nur über die RPC-Operationen `memory_access_grant.*`.
+Gibt es keinen Grant für eine Rolle und eine Domäne, ist die wirksame Berechtigung **`read`**. Der einzige Schreibvorgang, der einen Grant prüft, ist `propose_policy`, der `write` braucht; Faktenschreibvorgänge werden nicht geprüft. Sensible Inhalte in eine Gedächtnisdomäne zu legen schränkt nicht ein, wer sie lesen kann, außer du hast ausdrücklich einen `none`-Grant für jede Rolle geschrieben, die sie nicht sehen soll. Es gibt keine Oberfläche für Grants; sie werden über die `memory_access_grant.*`-Operationen gesetzt.
 :::
 
-Die Asymmetrie — weich beim Lesen, hart beim Schreiben von Richtlinien — ist ein bewusster Tausch. Gedächtnis nützt am meisten, wenn es zirkuliert, und eine verweigerte Lesung erzeugt einen Agenten, der still weniger weiß, statt einen, der ein Problem meldet. Eine verweigerte Richtlinien-Schreibung ist laut und lässt sich korrigieren, deshalb sitzt die Durchsetzung dort. Eine neu angelegte Domäne vergibt `write` an jede Rolle; sie danach enger zu fassen ist eine Änderung nur über RPC, weil es keine Grant-Oberfläche gibt.
+Die Asymmetrie — weich beim Lesen, hart beim Schreiben von Richtlinien — ist ein bewusster Tausch. Gedächtnis nützt am meisten, wenn es zirkuliert, und eine verweigerte Lesung erzeugt einen Agenten, der still weniger weiß, statt einen, der ein Problem meldet. Eine verweigerte Richtlinien-Schreibung ist laut und lässt sich korrigieren, deshalb sitzt die Durchsetzung dort.
 
 ## Arbeitsgedächtnis
 
-Jeder Agent hat ein `AgentWorkingMemory`: einen Freitext-Notizblock, dessen Schlüssel Arbeitsbereich und Agent sind. Er bleibt über Läufe hinweg erhalten, ist für diesen Agenten privat und wird bei jeder Ausführung in seinen Prompt injiziert. Hier lebt „Ich war mitten im Refactoring der Authentifizierung“ — der Zustand, den der nächste Lauf mitnehmen soll, der aber kein dauerhafter Fakt werden muss.
+Jeder Agent hat einen Freitext-Notizblock. Er bleibt über Läufe hinweg erhalten, ist für diesen Agenten privat und wird bei jeder Ausführung in seinen Prompt injiziert. Hier lebt „Ich war mitten im Refactoring der Authentifizierung“ — der Zustand, den der nächste Lauf mitnehmen soll, der aber kein dauerhafter Fakt werden muss.
 
 ## Was tatsächlich im Prompt eines Agenten ankommt
 
 Bei der Ausführung setzt sich die Gedächtnis-Präambel aus genau drei Teilen zusammen:
 
-- **Jede aktive Richtlinie des Arbeitsbereichs**, als Zeilen `- [domain] rule`.
+- **Jede aktive Richtlinie des Arbeitsbereichs**.
 - **Das eigene Arbeitsgedächtnis des Agenten**, wortgetreu.
 - **Eine per Schlüsselwort getroffene Kurzliste von Fakten** für diese Aufgabe — höchstens fünf, im Rahmen von etwa 1.200 Zeichen und nur, wenn die Aufgabenbeschreibung mindestens 20 Zeichen lang ist. Kürzere Aufgaben erhalten keine Fakten.
 
-Die Kurzliste arbeitet nur mit FTS und Schlüsselwörtern und ist absichtlich begrenzt. Eine Anfrage in ein Embedding zu überführen ist langsam, und auf dem Ausführungspfad ist Latenz sofort sichtbar, deshalb bleibt der langsame semantische Pfad dort bewusst außen vor. Die Präambel schließt mit der Anweisung an den Agenten, tragende Punkte mit `search_memory` zu prüfen. Dort liegt das volle Abrufmodell.
+Die Kurzliste arbeitet nur über Schlüsselwörter, damit die Ausführung schnell bleibt. Die Präambel schließt mit der Anweisung an den Agenten, tragende Punkte mit `search_memory` zu prüfen; dort liegt das volle Abrufmodell. Auf diesem Pfad werden keine Zugriffsfreigaben abgefragt.
 
-Auf diesem Pfad wird keine Zugriffsberechtigung gelesen. Was die Kurzliste findet, das sieht der Agent.
+## Abruf
 
-## Abruf: eine Anfrage, vier Stimmen
+Das `search_memory`-Werkzeug für Agenten sucht nach Schlüsselwörtern, nach Bedeutung oder nach beidem (Standard). Die kombinierte Suche gewichtet außerdem neuere Fakten und Fakten, die mit den besten Treffern verbunden sind, sodass sie einen Fakt liefern kann, der die Frage beantwortet, ohne eines ihrer Wörter zu teilen. Außerdem streut sie die Ergebnisse, damit fünf Umformulierungen desselben Fakts nicht vier andere verdrängen.
 
-Das Werkzeug `search_memory`, das der Agent sieht, hat drei Modi, und das sind wirklich verschiedene Suchen:
-
-- **`keyword`** — nur FTS5.
-- **`semantic`** — BM25- und Vektorergebnisse, per Reciprocal Rank Fusion zusammengeführt.
-- **`hybrid`** (die Voreinstellung) — polyphoner Abruf: vier gereihte Stimmen, zusammengeführt und danach diversifiziert.
-
-Die vier Stimmen sind lexikalisch (FTS), semantisch (Vektor-KNN), zeitlich (kürzlich aktive Fakten) und der Graph — ein Gang über zwei Hops entlang episodischer Kanten, ausgehend von den stärksten lexikalischen und semantischen Startpunkten. Die Graph-Stimme ist der Grund, warum es episodische Kanten überhaupt gibt: sie holt den Fakt nach oben, der mit deiner Antwort _verbunden_ ist, ohne eines deiner Wörter zu treffen. Die Stimmen werden nach einer klassifizierten Absicht der Anfrage gewichtet (semantisch trägt standardmäßig am meisten, danach Graph und lexikalisch, dann Aktualität), die Punktzahl jedes Kandidaten wird mit seinem Weibull-Zerfall skaliert, und die Ergebnismenge wird per MMR diversifiziert, damit fünf Neuformulierungen eines Fakts nicht vier andere verdrängen.
-
-:::note[Der semantische Abruf bleibt stumm, bis das Modell installiert ist]
-Die Vektorstimme trägt erst bei, sobald das Embedding-Modell auf dem Gerät heruntergeladen ist. Bis dahin läuft der hybride Abruf mit drei Stimmen, und es gibt kein nachträgliches Auffüllen — Fakten, die vor der Installation des Modells geschrieben wurden, erhalten nie Vektoren. Der Vektorpfad fällt weiter zurück, auf einen Scan in Dart über die gepackten Embeddings, falls die SQLite-Vektorerweiterung selbst nicht lädt; der Abruf antwortet weiter, nur langsamer.
+:::note[Semantischer Abruf bleibt ohne Wirkung, bis das Modell installiert ist]
+Die Suche nach Bedeutung funktioniert erst, wenn das lokale Embedding-Modell heruntergeladen wurde, und Fakten, die vorher geschrieben wurden, erhalten nie Vektoren.
 :::
 
-Die Gedächtnissuche auf Desktop und im Web ist ein eigener, einfacherer Pfad: die RPC-Operation `memory_fact.search` ist **nur FTS5**, weil ein dünner Client kein Anfrage-Embedding mitschicken kann und der hybride Pfad im Host bleibt. Die Reihenfolge, die du im Gedächtnisbrowser siehst, ist deshalb eine andere als die, die ein Agent von `search_memory` erhält. Das ist vorgesehen. „Ich habe gesucht und es nicht gefunden“ in der Oberfläche belegt nicht, dass der Agent es nicht findet.
+Das Suchfeld auf der Seite Gedächtnis ist ein einfacherer Filter, daher ist „Ich habe gesucht und nichts gefunden“ in der Oberfläche kein Beleg dafür, dass der Agent es nicht findet.
 
-## Wo das Gedächtnis liegt und wer es schreibt
+## Wer schreibt ins Gedächtnis
 
-Der Gedächtnisbrowser liegt unter **Einstellungen → Arbeitsbereich → Gedächtnis**
-(`/workspaces/<id>/settings/memory`), mit den Reitern Fakten, Richtlinien und Wissensgraph.
+Agenten schreiben das Gedächtnis; Menschen prüfen es. Agenten schlagen Fakten und Richtlinien mit `propose_fact` und `propose_policy` vor (`supersede_fact` / `supersede_policy` ersetzen sie). `remember` schreibt einen kurzlebigen Eintrag, den `consolidate_memory` später zu einem Fakt befördern kann, und `record_observation` sowie `update_my_notes` schreiben in das private Notizblatt. `consolidate_memory` führt Fakten zusammen und räumt sie auf, und `harmonize_memory` gleicht Überzeugungen ab, die bei verschiedenen Agenten auseinandergelaufen sind. Agenten führen diese Verben aus; nichts läuft nach einem Zeitplan.
 
-Dort gibt es eine Asymmetrie, die überrascht: **Gedächtnis lässt sich bearbeiten und löschen. Anlegen lässt es sich nicht.** Weder der Reiter Fakten noch der Reiter Richtlinien bietet eine Aktion zum Hinzufügen. Verfasst wird auf der Seite des Agenten, über `propose_fact` und `propose_policy` (`supersede_fact` / `supersede_policy` zum Ersetzen). `remember` schreibt einen auf die Sitzung begrenzten Eintrag der heißen Stufe, den `consolidate_memory` später zu einem Fakt befördern kann; `record_observation` und `update_my_notes` schreiben den privaten Notizblock, der bei der Ausführung injiziert wird. Der Browser dient dem Prüfen und Korrigieren. Einen Fakt legst du an, indem du es einem Agenten sagst.
-
-Zwei Wartungsoperationen ruft ebenfalls der Agent auf, ein Zeitplan tut es nicht: `consolidate_memory` führt angesammelte Fakten zusammen und lichtet sie, und `harmonize_memory` gleicht Überzeugungen ab, die zwischen Agenten auseinanderlaufen. `list_memory_conflicts` zeigt, was die Konflikterkennung bereits festgehalten hat. Nichts startet sie für dich zeitgesteuert. Entscheidungen aus Besprechungen landen in der Domäne `decisions`, wenn ein Persistenzschritt der Besprechung sie festhält; das ist kein Zeitplan über abgeschlossene Agentenläufe.
+Nach einem verifizierten Ziel oder wenn du `/refine` eingibst, kann eine kurze Prüfung **Verbesserungen** vorschlagen: einen Fakt, eine Richtlinie, eine Notiz zum Agenten oder eine Änderung an einem Skill. Sie gelten nur, wenn jemand sie annimmt. Der Gedächtnis-Browser unter **Einstellungen → Arbeitsbereich → Gedächtnis** dient dazu, das Gedächtnis zu korrigieren und über Verbesserungen zu entscheiden; siehe [Gedächtnis des Arbeitsbereichs verwalten](/de-DE/handbuch/anleitungen/gedaechtnis-verwalten/).
 
 ## Verwandte Konzepte
 

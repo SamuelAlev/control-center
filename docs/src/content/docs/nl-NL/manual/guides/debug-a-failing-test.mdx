@@ -2,44 +2,33 @@
 title: Een falende test debuggen met een agent
 description: Laat een agent een breakpoint instellen, onder een debugger starten en een echt stackframe lezen in plaats van printinstructies toe te voegen.
 slug: nl-NL/handleiding/gidsen/falende-test-debuggen
-sourceHash: 21948bc5ed504ad4cac22cbe6fb75ff116c45940
+sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
 ---
 
-Deze gids laat zien hoe je een agent een debugger laat gebruiken voor een fout die printinstructies niet verklaren.
-
-De tool `debug` stuurt een echte Debug Adapter Protocol-sessie aan. Een gestopt frame beantwoordt elke vraag over dat moment in één keer — elke local, elke aanroeper, en een expressie die in de eigen scope van het frame wordt geëvalueerd — waar een printinstructie alleen de vraag beantwoordt die je vóór het draaien bedacht had.
+De tool `debug` stuurt een echte Debug Adapter Protocol-sessie aan. Een gestopt frame toont elke local en elke aanroeper, en laat de agent een expressie evalueren in de eigen scope van het frame, waar een printinstructie alleen de vraag beantwoordt die je vóór het draaien bedacht had.
 
 ## Voordat je begint
 
-De tool blijft aan het oppervlak, zodat de agent kan vragen waarom niets bruikbaar is in plaats van te gokken. Een adapter kan pas echt starten wanneer aan **beide** voorwaarden is voldaan:
-
-- een projectmarker in de checkout, en
-- de binary van de adapter die te vinden is.
-
-Vraag de agent om dit te controleren:
+Een adapter start alleen wanneer de checkout de projectmarkering **en** de binary van de adapter gevonden heeft. Vraag de agent dit te controleren:
 
 ```
 debug(op: "adapters")
 ```
 
-Hij antwoordt met wat hij heeft gevonden, of legt uit dat een adapter beide helften nodig heeft.
+Hij antwoordt met wat hij heeft gevonden, of zegt welke helft ontbreekt.
 
 | Taal           | Adapter                      | Marker                                          | Installatie                        |
-| -------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
+| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
 | Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                   | Zit bij de SDK — niets te doen     |
 | Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
 | Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Zit bij LLVM                       |
 | Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-:::note[Python kiest de interpreter van het project wanneer de run in een sandbox draait]
-In een run in een sandbox wordt `debugpy` gezocht in `.venv/bin` of `venv/bin` voordat `$PATH` wordt geraadpleegd. Een python uit `$PATH` is een andere omgeving, en verbinden vanuit de verkeerde omgeving mislukt op een manier die leest als kapotte code in plaats van als de verkeerde interpreter. In een run zonder sandbox gebruikt hij alleen `$PATH`, zodat een repository niet kan kiezen welke interpreter draait op de machine van de server.
-:::
+In een sandboxed run wordt `debugpy` gezocht in de `.venv/bin` of `venv/bin` van het project vóór `$PATH`; zonder sandbox alleen op `$PATH`.
 
 ## Eerst het breakpoint, dan starten
 
-De volgorde is belangrijk en de tool dwingt die af: breakpoints mogen **voordat** er een sessie bestaat worden ingesteld, omdat het protocol die volgorde vereist.
-
-Vraag de agent zoiets als:
+Breakpoints kun je **vóór** een sessie bestaat instellen. Vraag de agent zoiets als:
 
 > De functie `compute` in `bin/main.dart` geeft de verkeerde waarde terug. Zet een breakpoint op de regel die `product` toewijst, start het onder de debugger en vertel me wat `a` en `b` werkelijk zijn.
 
@@ -80,23 +69,13 @@ debug(op: "variables", reference: 12)
   product (int) = 42
 ```
 
-Een object met onderliggende waarden meldt `[expand: reference N]` — maar alleen wanneer er werkelijk iets achter zit, zodat een uitklapping die de agent niet kan gebruiken nooit wordt aangeboden.
-
-Voor alles wat niet als local zichtbaar is:
+Een object met kinderen meldt `[expand: reference N]`. Voor alles wat niet als local zichtbaar is:
 
 ```
 debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
 ```
 
-## Door de code stappen
-
-| Wat je wilt                            | Op          |
-| -------------------------------------- | ----------- |
-| Doorlopen naar het volgende stopmoment | `continue`  |
-| Volgende regel, hetzelfde frame        | `step_over` |
-| De aanroep in                          | `step_in`   |
-| Uit naar de aanroeper                  | `step_out`  |
-| Een draaiend programma stoppen         | `pause`     |
+Om verder te gaan, gebruikt de agent `continue`, `step_over`, `step_in`, `step_out` of `pause`.
 
 ## Verbinden met iets dat al draait
 
@@ -106,7 +85,7 @@ Voor een vastgelopen proces in plaats van een proces dat je zelf start:
 debug(op: "attach", port: 5858)
 ```
 
-De poort moet een van de eigen doorgestuurde poorten van de run zijn. Elke andere poort wordt geweigerd voordat er iets start, zodat een agent niet kan verbinden met een proces dat van iemand anders is op de machine van de server.
+De poort moet een van de eigen doorgestuurde poorten van de run zijn; elke andere poort wordt geweigerd.
 
 ## Afronden
 
@@ -114,18 +93,15 @@ De poort moet een van de eigen doorgestuurde poorten van de run zijn. Elke ander
 debug(op: "terminate")
 ```
 
-Beëindig de sessie altijd. Een debugadapter bezit een **gestopt proces** dat vasthoudt wat dat proces ook vasthoudt — een poort, een lock, een databaseverbinding.
+Beëindig de sessie altijd: een gestopt proces houdt vast wat het vasthoudt, zoals een poort, een lock of een databaseverbinding. Een sessie eindigt vanzelf na 30 minuten of wanneer de server stopt, en er is er één per gesprek: een tweede `launch` wordt geweigerd totdat de eerste eindigt.
 
-:::note[De sessie kan niet aan je ontsnappen]
-Elke sessie heeft een harde TTL die hij niet kan verlengen (30 minuten), er is er precies één per gesprek, en alles wordt afgebroken wanneer de server stopt. In een run in een sandbox behoudt de sessie zijn sandbox over beurten heen hooguit zo lang. Een tweede `launch` wordt geweigerd in plaats van de eerste te vervangen: een agent die er een start zonder de andere te beëindigen, is de eerste vrijwel zeker kwijtgeraakt.
-:::
+De uitvoer is begrensd: 50 kinderen per scope, 400 tekens per waarde en 30 stackframes.
 
-## Begrensde uitvoer
+## Gerelateerde concepten
 
-Een `variables`-uitklapping op een diepe objectgraaf is van nature onbegrensd — één Flutter-widget reikt tot de hele elementenboom. Het aantal onderliggende waarden per scope is gemaximeerd op 50, waarden op 400 tekens en stackframes op 30. Een toolresultaat dat het contextvenster vult, is een tool die de run beëindigt die hij aan het helpen was.
+- [Codeintelligentie](/nl-NL/handleiding/concepten/code-intelligentie/)
 
-## Gerelateerd
+## Gerelateerde gidsen
 
-- [Code-intelligentie](/nl-NL/handleiding/concepten/code-intelligentie/) — waarom een debugger, een compiler en een matcher verschillende vragen beantwoorden
-- [Ingebouwde agenttools](/nl-NL/handleiding/referentie/agenttools/) — elke `debug`-bewerking en elk argument
-- [Een agent diagnosticeren](/nl-NL/handleiding/gidsen/agent-diagnosticeren/) — wanneer het probleem de agent is, niet de code
+- [Een agent diagnosticeren](/nl-NL/handleiding/gidsen/agent-diagnosticeren/)
+- [Ingebouwde agenttools](/nl-NL/handleiding/referentie/agenttools/#debug--een-debugger-aansturen): elke `debug`-bewerking en elk argument

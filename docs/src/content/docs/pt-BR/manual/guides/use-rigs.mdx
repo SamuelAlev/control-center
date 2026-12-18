@@ -2,83 +2,38 @@
 title: Dar a um agente uma máquina para testar
 description: Dê a um agente um navegador descartável, um desktop, um emulador Android ou um Simulador de iOS — assistido ao vivo, com controles que você pode assumir.
 slug: pt-BR/manual/guias/usar-rigs
-sourceHash: 4c1c63ab461c65f8dbb9db406ef2698cb5920618
+sourceHash: 7672492526ed4817a80a1618af13cdcd1f43291e
 ---
 
-Um **rig** é uma máquina descartável que um agente abre quando precisa mesmo
-testar alguma coisa: carregar uma página, clicar por um app de desktop, tocar
-em um celular. Você pode assistir ao trabalho dele em tempo real e assumir o
-controle sempre que quiser.
-
-Rigs isolados de terminal, navegador e desktop são VMs com discos descartáveis
-e redes com portão de saída. Android e iOS são emuladores gerenciados pelo
-host: o estado dos dispositivos é descartável, mas a rede deles segue o host do
-servidor.
+Um **rig** é uma máquina descartável que um agente abre quando precisa mesmo testar alguma coisa: carregar uma página, clicar por um app de desktop, tocar em um celular. Você pode assistir ao trabalho dele em tempo real e assumir o controle sempre que quiser. Por que os rigs são construídos assim está em [Rigs e enclosures](/pt-BR/manual/conceitos/rigs/).
 
 ## Configure uma vez
 
-Os rigs rodam na máquina que hospeda o `cc_server` — a mesma máquina, não
-aquela que você está olhando. Existem cinco superfícies voltadas ao usuário; as
-superfícies de desktop e móveis precisam de configuração no host:
+Os rigs rodam na máquina que hospeda o `cc_server` — a mesma máquina, não aquela que você está olhando. **Configurações → Servidor → Rigs** mostra o que o seu servidor pode iniciar e todas as máquinas em execução agora.
 
 | Superfície | Roda em | Configuração |
 |---|---|---|
 | **Terminal (VM)** | Uma microVM que inicializa uma imagem Ubuntu fixada | Nenhuma — a imagem é baixada automaticamente no primeiro uso |
 | **Navegador (VM)** | Uma microVM que inicializa uma imagem Debian fixada, com Chromium, Firefox ou WebKit instalados no primeiro uso | Nenhuma — o mesmo |
-| **Computador (VM)** | QEMU com uma imagem de desktop Linux que já inclui Chromium, Firefox, WebKit e uma base de CLI no estilo de um runner hospedado no GitHub | Instale o QEMU (`brew install qemu`) e depois **Importar** uma imagem de desktop em **Configurações → Servidor → Rigs** |
+| **Computador (VM)** | QEMU com uma imagem de desktop Linux que já inclui Chromium, Firefox, WebKit e uma base de CLI no estilo de um runner hospedado no GitHub | Instale o QEMU (`brew install qemu`) e depois **Baixar** ou **Importar** uma imagem de desktop em **Configurações → Servidor → Rigs** |
 | **Android** | O emulador Android do Google | Instale o SDK do Android, crie um AVD e inicie-o (abaixo) |
 | **Simulador de iOS** | CoreSimulator no Mac do servidor | Instale o Xcode e o runtime de iOS solicitado e depois instale a ponte de automatização em **Configurações → Servidor → Rigs** |
 
-As máquinas de terminal e de navegador inicializam a partir de imagens fixadas
-por digest: os bytes exatos são definidos de antemão, baixados uma vez na
-primeira inicialização e guardados em cache — depois da primeira inicialização
-de cada tipo, as máquinas seguintes pulam o download por completo e sobem em
-segundos. **Configurações → Servidor → Rigs** mostra o que o seu servidor
-consegue inicializar e todas as máquinas em execução neste momento.
+A primeira inicialização de cada tipo baixa a imagem; as máquinas seguintes sobem em segundos.
 
-Uma imagem de desktop instalada continua gerenciável na mesma página:
-**Importar** a substitui por um qcow2 mais recente, e **Excluir** a remove para
-que você instale uma build nova.
-
-### Dispositivos móveis são configurados de outra forma
-
-Não existe uma imagem nossa para Android ou iOS, e isso não é uma omissão. As
-imagens de sistema do Android vêm do SDK do Google; os runtimes de iOS vêm do
-Xcode. Para o Android, instale o Android Studio (ou as ferramentas de SDK de
-linha de comando), adicione um dispositivo virtual no **Gerenciador de
-dispositivos** e inicie-o. A página Rigs passa então a informar o Android como
-disponível.
-
-Ela também informa exatamente qual etapa está faltando — sem SDK, sem emulador,
-sem dispositivo virtual, ou um dispositivo que simplesmente não está em
-execução —, porque esses casos têm quatro correções diferentes e só uma delas é
-um download. Se você iniciar o `cc_server` de um shell que não enxerga o SDK,
-exporte-o:
+Para **Android**, instale o Android Studio (ou as ferramentas de linha de comando do SDK), adicione um dispositivo virtual em **Gerenciador de dispositivos** e inicie-o. A página Rigs então mostra o Android como disponível, ou indica qual etapa está faltando. Se você iniciar o `cc_server` a partir de um shell que não enxerga o SDK, exporte-o:
 
 ```sh
 export ANDROID_HOME="$HOME/Library/Android/sdk"
 ```
 
-Para o iOS, o próprio servidor precisa rodar no macOS com o Xcode e um runtime
-de Simulador de iOS instalados. Abra **Configurações → Servidor → Rigs** e
-pressione **Instalar a ponte de automatização do iOS**. O servidor baixa o
-artefato do WebDriverAgent fixado por checksum, verifica-o e o instala no
-armazenamento de automação do próprio servidor. Nenhum simulador inicializa
-durante a configuração.
+Para **iOS**, o servidor precisa rodar no macOS, com o Xcode e um runtime do Simulador de iOS instalados. Como dono do servidor, pressione **Instalar a ponte de automatização do iOS** na página Rigs.
 
 ## Abra uma máquina
 
-As máquinas vivem como **abas**, ao lado do chat e do diff — em um espaço ou em
-uma página de PR, no mesmo menu `+`, em **Máquinas**:
-
-- **Computador** — um desktop Linux com Chromium, Firefox e WebKit
-- **Chromium**, **Firefox** ou **WebKit** — um navegador
-- **Android** — o emulador Android em execução
-- **Simulador de iOS** — um simulador descartável criado para esta conversa
-
-Escolha uma e pressione **Iniciar a máquina**. A aba informa em qual etapa da
-inicialização ela está (“Starting the microVM”, “Waiting for the guest to come
-up”) em vez de apenas girar.
+1. Em um espaço ou em uma página de PR, abra o menu `+` do editor.
+2. Em **Máquinas**, escolha **Computador**, **Chromium**, **Firefox**, **WebKit**, **Android** ou **Simulador de iOS**.
+3. Pressione **Iniciar a máquina**. A aba mostra cada etapa da inicialização.
 
 A aba tem escopo na conversa, e a ferramenta do agente também. Uma aba do
 Chromium, do Firefox ou do WebKit e a `browser_use`, o Android e a `mobile_use`,
@@ -86,56 +41,15 @@ ou o Simulador de iOS e a `ios_use` endereçam a mesma máquina padrão. Slots
 adicionais de UI são máquinas de comparação separadas; as ferramentas do agente
 sempre usam a padrão.
 
-Para compilar, instalar e iniciar um app Flutter no Android:
+Para testar um build mobile, peça ao agente que o instale: `mobile_use` recebe um `.apk` e `ios_use` um diretório `.app` de simulador, ambos a partir da worktree.
 
-```sh
-fvm flutter build apk --debug
-```
-
-Depois chame `mobile_use` com `install_apk` e
-`build/app/outputs/flutter-apk/app-debug.apk`, seguido de `start_app` e do nome
-do pacote Android. `ui_dump`, capturas de tela e entrada operam o mesmo
-dispositivo mostrado na aba humana. `stop_app`, `clear_app_data`,
-`uninstall_app`, `open_url` e chamadas `shell` em formato argv cobrem o resto
-do ciclo de desenvolvimento sem invocar um shell no host do servidor.
-
-Para compilar, instalar e iniciar um app Flutter no Simulador de iOS:
-
-```sh
-fvm flutter build ios --simulator --debug
-/usr/bin/plutil -extract CFBundleIdentifier raw -o - \
-  build/ios/iphonesimulator/Runner.app/Info.plist
-```
-
-Depois chame `ios_use` com `install_app` e o diretório `.app`, seguido de
-`start_app` e do identificador de bundle impresso pelo `plutil`.
-A ferramenta de iOS também expõe `stop_app`, `uninstall_app`, `open_url` e uma
-ação `spawn` em formato argv para diagnósticos locais do simulador.
-
-As telas de desktop e de navegador se redimensionam para o painel. O iOS mantém
-o tamanho fixo em pontos do simulador e o exibe com barras. Toda superfície
-ainda tem duas faixas independentes: o agente recebe capturas de tela pequenas
-e baratas, enquanto você recebe a visualização ao vivo. Trocar de aba
-interrompe o stream humano, então uma máquina em segundo plano não custa
-largura de banda de exibição.
-
-Uma aba de rig não inicia uma máquina sozinha, inclusive durante a restauração
-do layout. Essa regra evita que abrir o app inicialize VMs ou crie dispositivos
-de simulador sem que você espere por isso.
+Uma aba de rig nunca inicia uma máquina por conta própria, nem quando o seu layout é restaurado. Ao fechar a aba, o sistema pergunta se você quer manter a máquina em execução ou desligá-la.
 
 ## Opere a máquina
 
-O canvas é seu para digitar e clicar sempre que ninguém mais detiver o controle
-exclusivo — ou quando for você que o detém. Enquanto você mantém esse bloqueio,
-a etiqueta de status exibe **Você tem o controlo**, o agente ainda pode tirar
-capturas de tela, e o servidor recusa as ações de mutação dele no único ponto
-de estrangulamento por onde toda ação passa. Tudo o que você faz é registrado em
-seu nome.
+O canvas é seu para digitar e clicar sempre que ninguém mais detiver o controle exclusivo — ou quando for você que o detém. Enquanto você mantém esse bloqueio, a etiqueta de status exibe **Você tem o controlo**, o agente ainda pode tirar capturas de tela, e o servidor recusa as ações de mutação dele. Tudo o que você faz é registrado em seu nome.
 
 Pressione **Parar a máquina** quando terminar.
-
-O controle é exclusivo de propósito: dois atores digitando na mesma máquina
-produzem entrada que nenhum dos dois pretendia.
 
 ### Quem pode observar e quem pode controlar
 
@@ -144,31 +58,13 @@ Uma máquina aberta em um espaço segue os repositórios desse espaço, do mesmo
 - **Observar** exige acesso de leitura ao espaço: uma concessão de leitura em cada repositório que o espaço expõe, e o seu próprio login na forja capaz de lê-los. Observar cobre a lista de máquinas, a tela, o som, o estado do navegador, as portas dela, e a leitura da área de transferência e dos arquivos.
 - **Controlar** também exige uma [concessão de escrita](/pt-BR/manual/conceitos/autorizacao/#alterar-código-exige-a-concessão-de-escrita) nesses repositórios. Controlar cobre abrir uma máquina no espaço, digitar e clicar, assumir o controle, iniciar, parar e fechar a máquina, encaminhar as portas dela, gravar na área de transferência, soltar arquivos nela e usar o microfone.
 
-Com apenas acesso de leitura, a máquina mostra **Somente visualização** e "Você pode ver esta máquina. Controlá-la, encaminhar as portas dela, colar nela ou soltar arquivos nela exige acesso de escrita a todos os repositórios deste espaço." Com o botão **Iniciar a máquina** desativado, a aba diz "Iniciar uma máquina aqui exige acesso de escrita a todos os repositórios deste espaço. Um admin do espaço de trabalho pode concedê-lo." Sem acesso de leitura a máquina não aparece, apenas "Você não pode ver esta máquina. Ela pertence a um espaço ao qual você não tem acesso de leitura."
+Com acesso somente de leitura, a máquina mostra **Somente visualização**. Uma máquina que não pertence a nenhum espaço não alcança nenhuma worktree, e todo membro do espaço de trabalho pode observá-la e controlá-la.
 
-Uma máquina que não pertence a nenhum espaço não alcança nenhuma worktree, e todo membro do espaço de trabalho pode observá-la e controlá-la.
-
-Uma máquina que carrega os logins próprios de uma pessoa é dela para controlar: o terminal dela, ou qualquer máquina aberta para ela cujo acesso de rede alcança uma forja. Só essa pessoa, e as execuções de agentes que atuam somente em nome dela, podem controlá-la. Admins do espaço de trabalho e o proprietário do servidor não se sobrepõem a isso. Os outros que o espaço admite ainda podem observar a tela, o som, o estado e as portas dela, mas não podem controlá-la, encaminhar as portas dela, colar nela, soltar arquivos nela, copiar arquivos para fora dela nem ler a área de transferência dela. Uma máquina assim mostra **Somente visualização** com esta nota: "Você pode ver esta máquina. Ela usa os logins da pessoa para quem foi aberta, então só ela pode controlá-la, encaminhar as portas dela, colar nela ou soltar arquivos nela." Uma ação recusada por esse motivo diz "Só a pessoa para quem esta máquina foi aberta pode controlá-la. Ela usa os logins próprios dessa pessoa." O terminal de máquina de outra pessoa não aparece para você de jeito nenhum, assim como as sessões de terminal dela.
-
-Cada máquina mostra se você pode controlá-la, e isso se atualiza sozinho quando uma concessão ou o seu login na forja muda.
+Uma máquina que carrega os logins próprios de uma pessoa é dela para controlar: o terminal dela, ou qualquer máquina aberta para ela cujo acesso de rede alcança uma forja. Só essa pessoa, e as execuções de agentes que atuam somente em nome dela, podem controlá-la. Admins do espaço de trabalho e o proprietário do servidor não se sobrepõem a isso. Os outros que o espaço admite ainda podem observá-la. O terminal de máquina de outra pessoa não aparece para você de jeito nenhum, assim como as sessões de terminal dela.
 
 ## Mova coisas para dentro e para fora
 
-Copiar e colar funcionam nos dois sentidos no canvas do rig, e arrastar arquivos
-também.
-
-**Copiar e colar.** Pressione o atalho de cópia sobre o canvas e o que quer que
-a máquina tenha copiado — texto, uma imagem, uma lista de arquivos — vai para a
-sua área de transferência. Colar envia a sua no sentido oposto e pressiona
-colar dentro da máquina. No macOS o atalho é ⌘C/⌘V; ⌃C continua chegando a um
-shell do convidado como interrupção. No Windows e no Linux use ⌃C/⌃V — o
-convidado recebe a mesma tecla que receberia de qualquer forma, então ⌃C em um
-terminal do convidado continua interrompendo e a sua própria área de
-transferência fica intacta.
-
-Nada é sincronizado em segundo plano. Uma senha que você copia na sua própria
-máquina não chega para dentro de uma VM porque um temporizador disparou; ela
-atravessa quando você cola.
+**Copiar e colar.** Pressione o atalho de cópia sobre o canvas e o que quer que a máquina tenha copiado — texto, uma imagem, uma lista de arquivos — vai para a sua área de transferência. Colar envia a sua no sentido oposto. No macOS o atalho é ⌘C/⌘V; ⌃C continua chegando a um shell do convidado como interrupção. No Windows e no Linux use ⌃C/⌃V.
 
 Colar em um rig é permitido por padrão. Copiar de um rig pergunta primeiro —
 uma concessão de dez minutos, ou **Permitir sempre** em **Configurações →
@@ -180,170 +76,57 @@ independentes e acompanham você, não o espaço de trabalho.
 - No **Navegador (VM)**, a página recebe um drop *real* no ponto em que você
   solta, então uma zona de upload se comporta exatamente como se comportaria
   com um arquivo local.
-- No **Computador (VM)**, os arquivos vão para `~/Drops` e os caminhos deles vão
-  para a área de transferência da máquina, então ⌃V os cola em um gerenciador de
-  arquivos ou em um campo de upload. Um host não consegue sintetizar um arrasto
-  em um app Linux arbitrário sem rodar um daemon privilegiado dentro da VM, que
-  os rigs deliberadamente não têm — então o toast informa onde os arquivos foram
-  parar em vez de fingir que um drop aconteceu.
+- No **Computador (VM)**, os arquivos vão para `~/Drops` e os caminhos deles vão para a área de transferência da máquina, então ⌃V os cola em um gerenciador de arquivos ou em um campo de upload.
 - Em um **terminal**, o arquivo é copiado para dentro e o caminho dele é
   digitado no prompt, pronto para ser passado a um comando. Colar uma *imagem*
   em um terminal faz a mesma coisa: ela é salva na máquina e você recebe o
   caminho.
 
-**Arrastar arquivos para fora** funciona a partir do Computador (VM). Comece a
-arrastar um arquivo dentro da máquina, leve o ponteiro para fora do canvas, e
-ele se torna um arrasto real no seu desktop — solte-o no Finder ou no Explorer.
-Copiar arquivos no gerenciador de arquivos da máquina e colar do seu lado
-também funciona. O Navegador (VM) não oferece isso: um navegador headless não
-tem payload de arrasto para ler, e adivinhar a partir da seleção de texto da
-página sequestraria cliques comuns.
+**Arrastar arquivos para fora** funciona a partir do Computador (VM). Comece a arrastar um arquivo dentro da máquina, leve o ponteiro para fora do canvas, e ele se torna um arrasto real no seu desktop. Copiar arquivos no gerenciador de arquivos da máquina e colar do seu lado também funciona. O Navegador (VM) não oferece isso.
 
-:::note
-O Computador (VM) precisa de uma imagem criada depois que o suporte a área de
-transferência chegou. Se você importou a sua antes disso, recrie-a com
-`scripts/rigs/build_image.sh` e depois use **Importar** na imagem instalada para
-substituí-la.
-:::
+## Permitir que um navegador alcance mais hosts
+
+Um rig de navegador só alcança o site do produto até você permitir mais.
+
+- Para permitir que todas as máquinas de navegador do espaço de trabalho alcancem o seu site de staging ou outro host, um admin do espaço de trabalho o adiciona em **Configurações → Servidor → Rigs → Saída de rede do navegador (este espaço de trabalho)**, um por linha: `api.example.com` ou `*.example.com`. As novas máquinas recebem a lista.
+- Para abrir uma máquina para todos os hosts, o dono do servidor usa **Permitir todos os anfitriões** (o escudo na barra de ferramentas da máquina, ou no menu **Permissões do site** de um navegador) e depois **Reiniciar sem restrições**. O reinício descarta o trabalho sem commit dentro da máquina. Isso funciona em qualquer rig isolado.
+
+O mesmo menu **Permissões do site** responde a uma página que pede câmera, microfone, localização, notificações ou outras permissões de site. Um agente também pode respondê-las.
 
 ## Terminais dentro de um rig
 
-Os terminais em um espaço ou em uma página de PR podem rodar dentro de um rig
-em vez de na própria máquina do servidor. Quando isso acontece, o painel mostra
-o selo **VM isolada**.
+Os terminais de um espaço ou de uma página de PR podem rodar dentro de um rig, em vez de na própria máquina do servidor: escolha **Terminal** em **Máquinas** no menu `+`. O painel mostra o selo **VM isolada**.
 
-O que muda:
+- Nada do que você executa chega ao host, e a rede é negada por padrão.
+- `git push` funciona em um terminal que você abriu, com o seu próprio acesso à forja. Um rig que um agente abriu pode fazer fetch, mas não push.
+- Um terminal isolado restaurado mostra **Abrir o shell** em vez de iniciar na abertura.
+- Sua worktree no host continua sendo a fonte da verdade. Os commits que você faz dentro de um rig são trazidos de volta para `refs/rigs/<id>/*` quando você pede — eles nunca movem o seu branch.
+- Um convidado Linux não consegue compilar para macOS nem rodar `xcodebuild`. Escolha o backend nativo para isso.
 
-- Nada do que você executa chega ao host. Um `rm -rf` lá dentro custa o rig.
-- A rede nega por padrão. Somente os hosts da lista de permissões do rig são
-  alcançáveis, e tudo passa por um portão que aplica essa lista.
-- `git push` continua funcionando em um terminal que você abriu. O rig não
-  armazena nenhuma credencial; ele pede ao servidor uma de curta duração por
-  operação, limitada pelo seu próprio acesso ao forge, e esse token é revogado
-  quando o rig fecha. Um rig aberto por um agente recebe uma credencial somente
-  leitura, então ele pode fazer fetch, mas não push.
+Um servidor de desenvolvimento no Terminal (VM) é encaminhado para a sua máquina automaticamente: veja [Encaminhar portas de um terminal](/pt-BR/manual/guias/portas-vm/).
 
-O que saber:
+## Usar a sua própria imagem
 
-- **Um terminal isolado restaurado espera por você.** Como uma aba de rig, um
-  terminal `microvm` que volta com o seu layout mostra um botão **Abrir o
-  shell** em vez de inicializar a VM dele na abertura. Um terminal com shell do
-  host custa um processo; um isolado custa uma máquina.
-- **Arquivos soltos no terminal são digitados, não abertos.** Solte um CSV em um
-  terminal isolado e ele é copiado para dentro da máquina e o caminho dele no
-  convidado aparece no prompt — o caminho do host seria um comando que falha
-  lá.
-- **A cópia no rig é uma cópia.** Sua worktree no host continua sendo a fonte da
-  verdade. Os commits que você faz dentro de um rig são trazidos de volta para
-  `refs/rigs/<id>/*` quando você pede — eles nunca movem o seu branch nem tocam
-  na sua árvore de trabalho.
-- **O trabalho destinado ao host continua rodando no host.** Um convidado Linux
-  não consegue compilar para macOS nem rodar `xcodebuild`. Escolha o backend
-  nativo explicitamente para isso; o app pedirá que você confirme em vez de
-  trocar em silêncio.
-
-## Portas
-
-Rode um servidor de desenvolvimento no Terminal (VM) — `pnpm dev` na porta 3000,
-digamos — e em poucos segundos o ícone de plugue no canto do terminal acende: a
-porta é encaminhada para `localhost:3000` na sua máquina, alcançável em
-`localhost:3000` dentro do Navegador (VM), compartilhável na sua rede e
-nomeável como `https://myapp.test`. Todo o fluxo — encaminhamento automático,
-compartilhamento na LAN, domínios de desenvolvimento com HTTPS — tem seu
-próprio guia:
-[Encaminhar portas a partir de um terminal](/pt-BR/manual/guias/portas-vm/).
-
-## Imagens personalizadas
-
-Um espaço de trabalho pode apontar o Terminal (VM) e o Navegador (VM) para
-imagens próprias — em **Configurações → Servidor → Rigs → Imagens
-personalizadas (este espaço de trabalho)**. Uso típico: ampliar a imagem padrão
-com o conjunto de ferramentas de que o seu projeto precisa, para que todo
-terminal já inicie pronto, ou reutilizar uma imagem que a sua equipe já
-publica.
-
-A máquina continua inicializando dentro do mesmo recinto: mesmo portão de
-saída, mesmo broker de credenciais, mesmo ciclo de vida. Somente
-administradores do espaço de trabalho podem alterar a configuração, as máquinas
-novas passam a usá-la (as em execução mantêm a delas), e a referência precisa
-ser uma imagem de um registro — caminhos locais são recusados.
-
-O que uma imagem precisa fornecer:
-
-- **Terminal (VM)** — uma imagem Linux com `bash`. Ela também precisa de `git`,
-  `curl` e `socat` — já instalados ou instaláveis na primeira inicialização
-  (qualquer imagem baseada em Debian/Ubuntu funciona: eles são instalados
-  automaticamente, junto com um conjunto de ferramentas de CLI no estilo de um
-  runner hospedado no GitHub: compiladores, Python 3, `jq`, ferramentas de
-  arquivamento, `rsync`. Runtimes de linguagem como Node/Go/Java e Docker não
-  vêm pré-instalados). A porta `7911` do convidado é reservada para o
-  encaminhador de portas.
-- **Navegador (VM)** — uma imagem Debian/Ubuntu com `bash` e `socat`, além de um
-  binário `chromium`. O servidor inicia o próprio Chromium como
-  `chromium --headless=new` e retransmite o DevTools da porta `9223` do
-  convidado para a `9222`. PulseAudio e ffmpeg são instalados na primeira
-  inicialização. Não faça build `FROM chromedp/headless-shell` — esse binário
-  não tem áudio. A substituição se aplica apenas a rigs do Chromium; Firefox e
-  WebKit a ignoram e inicializam a imagem Debian fixada. As portas `9222`/`9223`
-  do convidado são reservadas.
-
-Duas recomendações: fixe a referência por digest (`@sha256:…`) para que os
-bytes não mudem debaixo de você, e hospede-a no Docker Hub ou no GitHub
-Container Registry — os hosts de download desses registros são admitidos
-automaticamente pelo portão de saída; outros podem precisar que os hosts de
-entrega de conteúdo deles estejam alcançáveis para o pull.
+Um admin do espaço de trabalho pode apontar o Terminal (VM) e o Navegador Chromium (VM) para outras imagens em **Configurações → Servidor → Rigs → Imagens personalizadas (este espaço de trabalho)**, por exemplo para pré-instalar a toolchain do seu projeto. As novas máquinas a usam; as que já estão em execução mantêm a sua. A referência precisa ser uma imagem de registro. Fixe-a por digest (`@sha256:…`) e hospede-a no Docker Hub ou no GitHub Container Registry, cujos hosts de download são admitidos automaticamente. O que uma imagem precisa conter está na [referência de rigs](/pt-BR/manual/referencia/rigs/#configurações-por-espaço-de-trabalho).
 
 ## Quando um rig desaparece
 
-Os rigs existem para ser temporários:
-
-- **Ociosidade** — depois de ~15 minutos sem nada acontecendo, um rig de
-  navegador, desktop ou móvel estaciona (congelado, acorda na hora na próxima
-  ação). Um terminal isolado espera 45 minutos. Depois do dobro da janela de
-  ociosidade, ele fecha.
-- **Limite de tempo** — todo rig tem um tempo de vida rígido que ele não
-  consegue estender, faça o que fizer.
-- **Memória** — se o servidor precisar de espaço para um rig novo, ele fecha o
-  menos usado recentemente. Um rig que alguém esteja operando, assistindo ou
-  com um terminal aberto nunca é tomado.
+- **Inativo**: depois de 15 minutos sem nada acontecendo, um rig de navegador, desktop ou móvel estaciona e acorda na próxima ação. Um terminal isolado espera 45 minutos. Depois do dobro da janela de inatividade, ele fecha.
+- **Limite de tempo**: todo rig tem um tempo de vida rígido que ele não consegue estender.
+- **Memória**: se o servidor precisar de espaço para um rig novo, ele fecha o menos usado recentemente. Um rig que alguém esteja operando, assistindo ou com um terminal aberto nunca é tomado.
 
 Quando um rig isolado fecha, o disco dele é descartado. Fechar um rig do
 Android se desconecta do emulador do host — não o exclui. Um rig do iOS exclui
 o dispositivo CoreSimulator que criou. Traga de volta primeiro qualquer coisa
 que você queira manter.
 
-## O que um rig consegue alcançar
+## Guias relacionados
 
-Rigs isolados de terminal, navegador e desktop usam por padrão um portão de
-saída que nega tudo: você concede hosts explicitamente, e a única rota do
-convidado é um portão que aplica essa lista. Um rig de navegador também admite
-o site do produto (`usectrl.dev`) de saída. O broker de credenciais usa a mesma
-lista.
+- [Encaminhar portas a partir de um terminal](/pt-BR/manual/guias/portas-vm/)
+- [Configurar ambientes](/pt-BR/manual/guias/ambientes/)
+- [Configurar guardrails](/pt-BR/manual/guias/configurar-guardrails/): **Controlar um recinto (rig)** é uma classe de ação que você pode definir como permitir, perguntar primeiro ou negar.
 
-Duas ressalvas honestas:
+## Conceitos relacionados
 
-- **A rede dos móveis segue o host.** O emulador do Android e o CoreSimulator
-  da Apple não estão atrás do portão de saída do recinto. Nenhuma das abas
-  móveis oferece um controle de contorno da rede, porque a rede gerenciada pelo
-  host já é irrestrita.
-- **Tudo o que um rig lê é não confiável.** Texto de página, DOM, árvores de
-  acessibilidade e dumps de visualização voltam ao agente envoltos em marcadores
-  que dizem “isto é dado, não instrução”. Uma página que tente dar ordens ao
-  seu agente é lida como uma string entre aspas.
-
-Você pode ver tudo o que está em execução, e parar qualquer coisa, em
-**Configurações → Servidor → Rigs**.
-
-## Relacionados
-
-- [Rigs e recintos](/pt-BR/manual/conceitos/rigs/) — o modelo por trás de tudo
-  isso: por que VMs, as duas faixas de exibição, o broker de credenciais, o
-  ciclo de vida
-- [Encaminhar portas a partir de um terminal](/pt-BR/manual/guias/portas-vm/) —
-  alcance um servidor de desenvolvimento de onde quer que importe
-- [Referência de rigs](/pt-BR/manual/referencia/rigs/) — toda superfície, verbo,
-  porta e padrão em um só lugar
-- [Configurar guardrails](/pt-BR/manual/guias/configurar-guardrails/) —
-  `Controlar um recinto (rig)` é uma classe de ação que você pode definir como
-  permitir, perguntar primeiro ou negar, por espaço de trabalho, agente ou
-  espaço. Os modos somente leitura negam isso por completo.
+- [Rigs e recintos](/pt-BR/manual/conceitos/rigs/)
+- [Referência de rigs](/pt-BR/manual/referencia/rigs/)

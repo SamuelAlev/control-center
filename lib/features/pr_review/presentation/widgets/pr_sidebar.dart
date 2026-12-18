@@ -16,7 +16,6 @@ import 'package:control_center/features/pr_review/presentation/widgets/label_pic
 import 'package:control_center/features/pr_review/presentation/widgets/pr_complexity_badge.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_detail_skeleton.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_label_wrap.dart';
-import 'package:control_center/features/pr_review/presentation/widgets/pr_rail_tree.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_reviewers_section.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_sidebar_checks_row.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_status_menu.dart';
@@ -251,7 +250,7 @@ class PrSidebar extends ConsumerWidget {
 
   /// Consistent inset for a section's body so rows align under the eyebrow.
   Widget _sectionBody({required Widget child}) => Padding(
-    padding: const EdgeInsets.fromLTRB(12, 4, 12, PrRailTree.sectionGap),
+    padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
     child: child,
   );
 

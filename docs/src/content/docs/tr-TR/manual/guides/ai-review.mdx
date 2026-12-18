@@ -2,56 +2,21 @@
 title: YZ destekli inceleme kullanma
 description: Bir PR üzerinde pr_review pipeline'ını çalıştırın, bulguları ve kararı okuyun, ardından incelemeyi GitHub'a yayınlayın.
 slug: tr-TR/kilavuz/nasil-yapilir/yz-incelemesi
-sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
+sourceHash: ad7d5682a1d9750660e9645961935541a0ece487
 ---
-
-Bu kılavuz, inceleyici ajanların bir pull request'i nasıl inceleyeceğini ve sonucu
-GitHub'a nasıl yayınlayacağınızı gösterir.
 
 ## Bir YZ incelemesi başlatın
 
-1. PR'ı açın ve **Genel bakış** sekmesine gidin
-2. Eylem satırındaki ⋯ taşma menüsünü açın ve **AI'ya sor** seçeneğini seçin
+1. PR'ı açın
+2. PR'ın başlık çubuğundaki menüsünü, gezinti yolundan sonra açın, **AI'ya sor**'u seçin ve bir düzey belirleyin: **Açık**, **Dengeli** veya **Kapsamlı**
 
-Bu öğe yalnızca PR açıkken görünür — bu, birleştirme öncesi bir eylemdir. Aynı düğme,
-henüz hiçbir inceleme yokken **İncele** sekmesinin boş durumunda da **AI'ya sor**
-olarak sunulur.
+Yalnızca açık bir PR incelenebilir.
 
-Control Center, yerleşik `pr_review` pipeline'ını başlatır ve izleyebilmeniz için
-PR'ın **İncele** sekmesini açar. Pipeline şunları yapar:
+Control Center, yerleşik `pr_review` pipeline'ını başlatır ve izleyebilmeniz için PR'ın **İncele** sekmesini açar.
 
-1. PR'ın kendi inceleme alanını açar; bu alanın yalıtılmış çalışma ağacında PR,
-   head'inde checkout edilmiş olarak durur
-2. Çalışma alanının inceleme düzeyine göre inceleyicileri dağıtır — varsayılan
-   olarak üç (yerleşik **qa**, **architect** ve **engineer** ajanları, paralel
-   olarak). Dil veya alan tespiti yoktur
-3. Değişen dosyalar için, ilk incelemecilerin açmadığı dosyalara **Gap review** akışında ikinci bir bakış atar. Bu, hiçbir şey bildirmediklerinde, bir `thorough` incelemede ve okunmamış dosyalar bırakan bir `balanced` incelemede çalışır
-4. Lider (CEO) ajana her bulguyu kodla karşılaştırarak denetlettirir — onaylamak, yok saymak veya düzeltildi olarak işaretlemek
-5. Lider'in yok saydığı kritik ve önemli bulguları, **Second check** akışında başka bir ajana denetletir. Geçerli olan bulgu yeniden açılır
-6. Lider (CEO) ajana kalanları bir rehberli anlatımda birleştirtir
-7. Sonlandırır: bulguları uzlaşma gruplarına ayırır ve kararı hesaplar.
-   İlişkilendirme `awaiting approval` durumuna ulaştığında, İncele sekmesinde
-   **GitHub'a yayınla** görünür
+Çalışma alanının varsayılan düzeyi, **Ayarlar → Çalışma alanı → Genel** bölümünde, **Çalışma alanı ilkesi** kartında belirlenir. Her düzeyin neyi bildirdiğini görmek için bkz. [AI incelemesi](/tr-TR/kilavuz/kavramlar/yz-incelemesi/).
 
-Hiçbir şey bulmayan bir inceleme, eskisinden biraz daha uzun sürer: ikinci bakış da hiçbir şey bulmazsa temiz olarak raporlanır.
-
-İncelemenin ne kadar derine gideceği çalışma alanının **inceleme düzeyidir** —
-`light` (tek inceleyici), `balanced` (üç, varsayılan) veya `thorough` (beşin
-tamamı, güvenlik ve performans uzmanlarını da ekler) — ve
-**Ayarlar → Çalışma alanı → Genel** altındaki **Çalışma alanı ilkesi** kartında
-ayarlanır. Daha hafif bir düzey de tam olarak aynı sayıda bulgu kaydeder;
-bunların daha azını ön planda raporlar.
-
-Tüm inceleyiciler PR'ın tek inceleme alanına yazar; bulgularını karşılaştırılabilir
-kılan da budur. Parçaların birbirine nasıl oturduğunu
-[YZ incelemesi](/tr-TR/kilavuz/kavramlar/yz-incelemesi/) sayfasında görebilirsiniz.
-
-`pr_review` yalnızca elle tetikleme ile gelir. Yayınlanan her PR'da çalışmasını
-istiyorsanız kendiniz bir tetikleyici ekleyin — bkz.
-[İnceleyici ajanları gönderme](/tr-TR/kilavuz/nasil-yapilir/inceleyici-ajanlari-gonderme/). GitHub'ın
-kendisinden de başlatabilirsiniz; pipeline tetikleyicisi gerekmez: PR'da sunucunun
-botundan bahsedin veya `ai-review` etiketini ekleyin — bkz.
-[Bir GitHub PR'ından Control Center ile konuşma](/tr-TR/kilavuz/nasil-yapilir/github-pr-konusmalari/).
+`pr_review` yalnızca elle tetikleme ile gelir. Her yeni PR'da çalışmasını istiyorsanız kendiniz bir tetikleyici ekleyin; bkz. [İnceleyici ajanları gönderme](/tr-TR/kilavuz/nasil-yapilir/inceleyici-ajanlari-gonderme/). GitHub'ın kendisinden de başlatabilirsiniz; pipeline tetikleyicisi gerekmez: PR'da sunucunun botundan bahsedin veya `ai-review` etiketini ekleyin; bkz. [Bir GitHub PR'ından Control Center ile konuşma](/tr-TR/kilavuz/nasil-yapilir/github-pr-konusmalari/).
 
 Bir bildirim, bu pull request için zaten bir incelemenin çalıştığını söylüyorsa bir
 inceleme çoktan yoldadır; onu bulmak için **İncele** sekmesinde kalın veya
@@ -59,105 +24,28 @@ inceleme çoktan yoldadır; onu bulmak için **İncele** sekmesinde kalın veya
 
 ## Bulguları okuyun
 
-İnceleyiciler bulguları inceleme alanına **inceleme düğümleri** olarak kaydeder.
-Her biri şunları taşır:
+**İncele** sekmesi, lider raporunu bulgular listesinin yanında gösterir; bulgular tür ve duruma göre filtrelenebilir. Rapor, kararla açılır: **Ship**, **Hold** veya **Block**; nasıl hesaplandığı için bkz. [Karar](/tr-TR/kilavuz/kavramlar/yz-incelemesi/#karar).
 
-| Alan           | Açıklama                                                      |
-| -------------- | ------------------------------------------------------------- |
-| Tür            | `bug`, `suggestion`, `recommendation`, `question` veya `ticket` |
-| Öncelik        | P0 (kritik) → P3 (ince ayrıntı)                               |
-| Kategori       | `security`, `stability`, `data_integrity`, `correctness`, `performance` veya `maintainability` |
-| Dosya ve satır | Bulgunun çapalandığı yer                                     |
-| Özgün kod      | Bulgunun konusu olan kod                                      |
-| Önerilen kod   | Önerilen düzeltme                                             |
-| Güven          | İnceleyicinin ne kadar emin olduğu                            |
-| Durum          | `open` → `consensus-ready` → `resolved` veya `dismissed`      |
+İki inceleyici aynı satırı çok farklı derecelendirdiğinde, bulgular listesinin üstünde bir inceleyici anlaşmazlığı bildirimi belirir. Önce bunları okuyun: yargınızın en değerli olduğu yer burasıdır.
 
-Bir bulgu, ancak bir _akran_ inceleyici onayladığında **consensus-ready** durumuna
-ulaşır. Bir ajan kendi bulgusunu onaylayamaz; bu yüzden tek bir inceleyicinin
-görüşü kendi başına asla olgunlaşmaz.
+İnceleme sonrasında pull request ilerlerse, bir şerit **Bu inceleme güncel değil** der. **Yeniden incele**, yalnızca yeni commit'lerin getirdiklerini kaydeden yeni bir geçiş çalıştırır; rapor, son incelemeden bu yana neyin çözüldüğünü, eklendiğini ve hâlâ açık olduğunu söyler.
 
-**İncele** sekmesi, bulgular listesini tür ve duruma göre filtrelenebilir biçimde,
-yoksayılan bulgular için bir anahtarla birlikte, birleştiren ajanın yayınladığı
-yapıtın yanında gösterir. Deterministik görünüm — kohortlar, çok eksenli pano,
-sözleşme ve görsel diff'ler — sunucu tarafında hesaplanır ancak uygulamada bir
-yüzeyi yoktur; geçişin neler ürettiğini
-[İnceleme hesaplaması](/tr-TR/kilavuz/nasil-yapilir/inceleme-hesaplamasi/) sayfasında
-görebilirsiniz.
+## Bulgularla işlem yapın
 
-## Anlaşmazlıklar panelini kontrol edin
-
-İki inceleyici bulguları aynı dosyaya ve satıra çapalayıp bunları çok farklı
-derecelendirdiğinde — öncelikler arasında iki veya daha fazla düzey fark olduğunda
-ya da biri buna `bug` derken diğeri `suggestion` dediğinde — bulgular listesinin
-üzerinde bir anlaşmazlık paneli görünür. Önce bunları okuyun: inceleyicilerin
-görüşlerinin ayrıldığı ve sizin yargınızın en değerli olduğu yer burasıdır.
-
-## Kararı okuyun
-
-Lider ajan sonlandırdığında bir **karar** hesaplar:
-
-| Karar     | Anlamı                                        |
-| --------- | --------------------------------------------- |
-| **Ship**  | Engelleyici hiçbir şey bulunmadı              |
-| **Hold**  | Birleştirmeden önce ele alınması gereken sorunlar |
-| **Block** | Düzeltilmesi gereken kritik sorunlar          |
-
-Karar, toplu bir güven puanı ve öncelik başına bulgu sayıları taşır.
-
-Rehberli anlatımın **Before merging** ve **Fit** bölümleri liderin tavsiyesidir: önce neyi çözeceği ve değişikliğin açıklamasının dediğini yapıp yapmadığı. Kararı değiştirmezler.
-
-Ardından inceleme eksenleri buna katılır ve kararı yalnızca **daha** ağır hâle
-getirebilirler. Kapıya bağlı bir eksen başarısız olursa **Block**'u zorlar; kapıya
-bağlı bir eksen tamamlanamazsa (`partial`) ya da hiç çalışamazsa (`unavailable`) en
-azından **Hold**'u zorlar. Kanıt yokluğu hiçbir kapıyı asla geçirmez.
+- **_n_ bulguyu ajana gönder** açık kritik, önemli ve küçük bulgular için ya da işaretlediğiniz bulgular için, PR'ın alanındaki bir Ajan konuşmasına bir düzeltme isteği yazar. Okuyun ya da değiştirin, sonra gönderin: ajan bulguları PR dalında düzeltir ve push eder
+- **Seçili _n_ bulguyu yorumla** işaretli bulguları, bir karar olmadan satır içi yorumlar olarak gönderir
 
 ## İncelemeyi GitHub'a yayınlayın
-
-Yayınlama ayrı ve bilinçli olarak kullanıcı kapısına bağlanmış bir adımdır.
-`pr_review` pipeline'ı incelemeyi Control Center'da tutar; GitHub'a göndermez.
 
 1. **İncele** sekmesinde **GitHub'a yayınla** görünene kadar bekleyin
 2. **GitHub'a yayınla** düğmesine basın
 
-Control Center **tek** bir GitHub incelemesi gönderir. Zaten çözülmüş veya
-yoksayılmış bulgular atlanır. Düğme, kalan tüm açık bulguları içerir. (MCP aracı
-`publish_review_to_github` varsayılan olarak yalnızca akran onaylı bulguları
-alır.) Dosya ve satır çapası taşıyanlar satır içi yoruma dönüşür; geri kalan her
-şey özet gövdesine katılır. GitHub'da inceleme kararı taşır: **Ship** pull request'i onaylar, **Block** kritik bir bulguda değişiklik ister; aradaki her şey bir yorumdur. Ardından bir bildirim **Yayınlandı** yazar.
-
-İnceleme yapay zekânın olduğu için Control Center botu tarafından gönderilir, sizin tarafınızdan değil. Bot, depo üzerinde sizin yapabileceklerinizle sınırlı hareket eder; bulgulardaki @ anmaları ise gönderinin kimseye bildirim göndermemesi için etkisiz kılınır. Paylaşılan Control Center Connect uygulamasında inceleme doğrudan Connect tarafından gönderilir; bunun için depoya push erişiminizin olması gerekir.
-
-GitHub bir satır içi çapayı, satır diff'in parçası olmadığı için reddederse, tüm
-inceleme her bulgu gövdeye katılarak yeniden gönderilir; böylece hiçbir şey sessizce
-düşürülmez.
-
-:::caution[Yayınlama korumalarla kapıya bağlı]
-`pr_review.publishReview`, `prPublish` eylem sınıfını bildirir ve koruma
-darboğazından geçer. Çözümlenen karar `prompt` ise ve bağlı bir onaylayıcı yoksa,
-yayınlama reddedilir — korumalar kapalı yönde başarısız olur. Gözetimsiz
-çalışmasını istiyorsanız Ayarlar → Çalışma alanı → Ajan izinleri altında açık bir
-kural tanımlayın.
-:::
-
-Diğer yerleşik pipeline'lar doğrudan GitHub'a gönderir: `cross_review`, `pr_triage`,
-`ticket_to_pr` ve `pre_merge_gate` her biri, sunucunun gönderdiği bir yorum adımıyla biter. Yalnızca
-`pr_review` çıktısını sizin için geride tutar. Hiçbiri birleştirme ya da onaylama yapmaz.
-
-## İnceleyicileri kendiniz gönderin
-
-PR'ı hangi rollerin inceleyeceği ve her birinin hangi dosyalara bakacağı üzerinde
-kontrol sahibi olmak için, mevcut bir inceleme alanında `dispatch_reviewers` MCP
-aracını kullanın veya bir pipeline'a inceleyici düğümleri ekleyin. Aracın tam
-imzasıyla birlikte her iki yol da
-[İnceleyici ajanları gönderme](/tr-TR/kilavuz/nasil-yapilir/inceleyici-ajanlari-gonderme/)
-sayfasındadır.
+Control Center, açık her bulguyla birlikte **tek** bir inceleme gönderir; bu inceleme Control Center botu tarafından yayımlanır. GitHub'da **Ship** pull request'i onaylar, kritik bir bulguda **Block** değişiklik ister ve aradaki her şey bir yorumdur. Ayrıntılar için bkz. [Yayımlamak sizde kalır](/tr-TR/kilavuz/kavramlar/yz-incelemesi/#yayınlama-sizde-kalır).
 
 ## İlgili kılavuzlar
 
 - [Bir PR'ı inceleme ve birleştirme](/tr-TR/kilavuz/nasil-yapilir/pr-inceleme-ve-birlestirme/)
 - [İnceleyici ajanları gönderme](/tr-TR/kilavuz/nasil-yapilir/inceleyici-ajanlari-gonderme/)
-- [İnceleme hesaplaması (kohortlar ve eksenler)](/tr-TR/kilavuz/nasil-yapilir/inceleme-hesaplamasi/)
 
 ## İlgili kavramlar
 

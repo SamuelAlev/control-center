@@ -390,9 +390,11 @@ class _MarkdownImageState extends State<MarkdownImage> {
       // intrinsic size. See `resizeRasterToWidth` on the server.
       final dpr = _nonSubscribingDevicePixelRatio(context);
       final decodeWidth = (kMaxMarkdownImageWidth * dpr).ceil();
+      // A file committed to the repo is fetched from the raw content host,
+      // the only form of it a token can read (see [githubRawContentUri]).
       final fetchUrl = MediaProxyScope.resolveOf(
         context,
-        requested.toString(),
+        githubRawContentUri(requested).toString(),
         maxWidth: decodeWidth,
       );
 
@@ -417,29 +419,43 @@ class _MarkdownImageState extends State<MarkdownImage> {
       // One load per (media, width), shared with any other widget already
       // waiting on it — the same image in the description and in a comment, or
       // a row that rebuilt while its first fetch was in flight.
-      final existing = _inflightFetches[diskKey];
-      final _MediaPayload payload;
-      if (existing != null) {
-        payload = await existing;
-      } else {
+      //
+      // A shared load that FAILED speaks only for the URL it asked. The same
+      // attachment arrives under several: a saved snapshot and a cached row
+      // carry dead tokens, and the fresh one lands while the fetch of a dead
+      // one is still out. Joining that fetch and taking its failure as this
+      // URL's own left the image a card with a working URL never requested.
+      _MediaPayload? loaded;
+      while (loaded == null) {
+        final existing = _inflightFetches[diskKey];
+        if (existing != null) {
+          try {
+            loaded = await existing.load;
+          } catch (_) {
+            if (existing.fetchUrl == fetchUrl) {
+              rethrow;
+            }
+          }
+          continue;
+        }
         final future = _loadPayload(
           requested: requested,
           fetchUrl: fetchUrl,
           diskKey: diskKey,
           cache: cache,
         );
-        _inflightFetches[diskKey] = future;
+        final entry = (load: future, fetchUrl: fetchUrl);
+        _inflightFetches[diskKey] = entry;
         try {
-          payload = await future;
+          loaded = await future;
         } finally {
-          // Only the leader clears its own entry. `remove` hands back the
-          // future it evicted — the one already awaited above — so discarding
-          // it is the intent, not an oversight.
-          if (identical(_inflightFetches[diskKey], future)) {
-            unawaited(_inflightFetches.remove(diskKey));
+          // Only the leader clears its own entry.
+          if (identical(_inflightFetches[diskKey]?.load, future)) {
+            _inflightFetches.remove(diskKey);
           }
         }
       }
+      final payload = loaded;
       _applyPayload(requested, payload);
     } catch (e) {
       if (!mounted || widget.uri != requested) {
@@ -1301,7 +1317,11 @@ const int _maxPayloadBytes = 24 * 1024 * 1024;
 /// or a list row rebuilding while its first fetch is still running. Without
 /// this they each download it and each write the caches; the payload cache only
 /// starts helping once one of them has finished.
-final Map<String, Future<_MediaPayload>> _inflightFetches = {};
+///
+/// Each entry names the URL it is fetching: a failure is that URL's, and a
+/// waiter holding a different one for the same media asks for itself.
+final Map<String, ({Future<_MediaPayload> load, String fetchUrl})>
+_inflightFetches = {};
 
 _MediaPayload? _readCachedPayload(Uri uri) {
   final key = markdownMediaKey(uri);

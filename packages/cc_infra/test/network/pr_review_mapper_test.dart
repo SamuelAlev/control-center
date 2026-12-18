@@ -1310,6 +1310,56 @@ void main() {
       expect(comment.user, const PrUser(login: '', avatarUrl: ''));
       expect(comment.reactions, isEmpty);
     });
+
+    // A private repository's attachment is fetchable only by the pre-signed
+    // URL in `body_html`. Dropping it here left every comment image as a
+    // card, while the PR body (which kept its HTML) loaded the same file.
+    const signedHtml =
+        '<p><img src="https://private-user-images.githubusercontent.com/1/'
+        '2-afc1ffe4-536f-444f-bc06-58aa9cd6bb6a.png?jwt=a.b.c"></p>';
+
+    test('keeps the HTML that carries a pre-signed attachment URL', () {
+      const c = GitHubIssueComment(
+        id: 1,
+        body: '<img src="https://github.com/user-attachments/assets/x" />',
+        bodyHtml: signedHtml,
+      );
+      expect(issueCommentFromGitHub(c).bodyHtml, signedHtml);
+      expect(
+        prCodeReviewCommentFromGitHub(
+          const GitHubReviewComment(
+            id: 2,
+            body: 'b',
+            path: 'a.dart',
+            diffHunk: '',
+            bodyHtml: signedHtml,
+          ),
+        ).bodyHtml,
+        signedHtml,
+      );
+      expect(
+        prReviewSubmissionFromGitHub(
+          const GitHubReview(
+            id: 3,
+            state: GitHubReviewState.commented,
+            body: 'b',
+            submittedAt: null,
+            bodyHtml: signedHtml,
+          ),
+        ).bodyHtml,
+        signedHtml,
+      );
+    });
+
+    test('drops HTML that only repeats the markdown', () {
+      const c = GitHubIssueComment(
+        id: 1,
+        body: 'plain',
+        bodyHtml: '<p dir="auto">plain</p>',
+      );
+      expect(issueCommentFromGitHub(c).bodyHtml, isNull);
+      expect(attachmentBodyHtml(null), isNull);
+    });
   });
   group('jobRunDetailFromGitHub', () {
     test('maps status, conclusion, steps and log passthrough', () {

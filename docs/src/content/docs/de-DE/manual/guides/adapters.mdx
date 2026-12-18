@@ -2,42 +2,29 @@
 title: Adapter und Modelle verwalten
 description: Verbinde Modellanbieter, wähle das Modell, auf dem ein Agent läuft, und prüfe, welche Runner-CLIs der Server-Host hat.
 slug: de-DE/handbuch/anleitungen/adapter
-sourceHash: a1eaa958e08546cedd2fcc2fc170f1c95ed9a88f
+sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
 ---
 
-Diese Anleitung zeigt dir, wie du Modellanbieter verbindest und festlegst, worauf
-ein Agent läuft.
-
-Alles davon liegt auf einer Seite: **Einstellungen → Server → Modellanbieter**. Der
-Eintrag in der Seitenleiste darunter lautet „Modellanbieter“, die Überschrift der
-Seite lautet „Adapter“.
+Alles davon liegt auf einer Seite: **Einstellungen → Server → Modellanbieter**.
 
 ## Was ein Adapter ist
 
-Ein Adapter ist der _Runner_, der einen Agenten-Turn ausführt. Es gibt zwei, und
-die Liste ist fest — eine dritte kannst du nicht hinzufügen.
+Ein Adapter ist der _Runner_, der einen Agenten-Turn ausführt. Es gibt zwei:
 
 | Adapter                   | CLI      | Transport                                              |
-| ------------------------- | -------- | ------------------------------------------------------ |
+| ------------------------- | -------- | --------------------------------------------------- |
 | Control Center (built-in) | keine    | Prozessinterne Agentenschleife, spricht über HTTP mit den Anbietern |
 | Claude Code               | `claude` | `claude -p --output-format stream-json`                |
 
-Cursor, Codex, Anthropic, OpenAI und der Rest sind **Anbieter** auf dem
-eingebauten Adapter, keine eigenen CLIs. Was du _hinzufügen_ kannst, ist ein
-weiterer Anbieter — jeder Endpunkt, der mit OpenAI oder Anthropic kompatibel
-ist. Das ist der nächste Abschnitt.
+Cursor, Codex, Anthropic, OpenAI und der Rest sind **Anbieter** auf dem eingebauten Adapter, keine eigenen CLIs. Was du _hinzufügen_ kannst, ist ein weiterer Anbieter — jeder Endpunkt, der mit OpenAI oder Anthropic kompatibel ist.
 
 :::note[Die Erkennung prüft den Server, nicht deinen Rechner]
-Die Karte **Erkannte Runner** listet, was `cc_server` auf dem `PATH` des
-_Server-Hosts_ gefunden hat. Bei einem schlanken Client oder im Web ist das
-eine andere Maschine als die, auf die du gerade schaust. Installiere die CLI
-auf der Maschine, auf der `cc_server` läuft.
+Die Karte **Erkannte Runner** listet, was `cc_server` auf dem `PATH` des _Server-Hosts_ gefunden hat. Installiere die CLI auf der Maschine, auf der `cc_server` läuft.
 :::
 
 ## Einen Modellanbieter verbinden
 
-Der eingebaute Adapter braucht mindestens einen verbundenen Anbieter, bevor er
-laufen kann. Vierzehn sind im Katalog enthalten.
+Der eingebaute Adapter braucht mindestens einen verbundenen Anbieter, bevor er laufen kann.
 
 1. Geh zu **Einstellungen → Server → Modellanbieter**
 2. Scrolle zu **Anbieter & Modelle**
@@ -54,10 +41,7 @@ Kontrolle: Das Badge der Zeile wechselt auf **Verbunden**, und aufgeklappt
 listet sie die Modelle, die dieser Anbieter ausliefert, jedes mit Preis je
 Million Token und Kontextfenster.
 
-OAuth-Tokens landen im eigenen Zugangsdatenspeicher des Servers und werden
-aufgefrischt, bevor sie ablaufen. Die Zugangsdaten der Anbieter gelten **für
-den ganzen Host** — jeder Arbeitsbereich der Installation teilt sie, sie
-gehören nicht zu einem einzelnen.
+Die Zugangsdaten der Anbieter gelten **für den ganzen Host**: Eine Verbindung bedient jeden Arbeitsbereich der Installation. Um eine zu ersetzen, melde dich in ihrer Zeile ab oder entferne den Schlüssel dort und verbinde dich erneut.
 
 ### Eigenen Anbieter hinzufügen
 
@@ -69,56 +53,38 @@ Dafür nimmst du Ollama, LM Studio, vLLM oder eine private Bereitstellung.
    `http://localhost:11434/v1`)
 3. Trag einen **API-Schlüssel** ein, wenn der Endpunkt einen braucht, und drücke dann **Anbieter hinzufügen**
 
-Ein eigener Anbieter erscheint in derselben Liste, mit einer Schaltfläche zum
-Entfernen, die die mitgelieferten nicht haben.
-
 ## Modell für einen Agenten wählen
 
 1. Geh zu **Einstellungen → Arbeitsbereich → Agenten** und wähle den Agenten
 2. Wähle auf dem Tab **Einstellungen** den **Adapter**
 3. Wähle das **Modell** aus dem Dropdown daneben
 
-Beim eingebauten Adapter setzt sich das Dropdown live aus dem eigenen Katalog
-jedes verbundenen Anbieters zusammen. Ein Anbieter ohne gespeicherte
-Zugangsdaten steuert null Modelle bei. Ein leeres Dropdown heißt deshalb fast
-immer, dass noch nichts verbunden ist, und nicht, dass nichts verfügbar wäre.
+Beim eingebauten Adapter listet das Dropdown die Modelle jedes verbundenen Anbieters, ein leeres Dropdown heißt also, dass noch nichts verbunden ist. Preise und Kontextfenster stammen von [models.dev](https://models.dev); ein Modell, das dort fehlt, läuft trotzdem, mit unbekanntem Preis.
 
-:::note[models.dev reichert an und ist nie eine Quelle für IDs]
-Der mitgelieferte Katalog [models.dev](https://models.dev) liefert Preis und
-Kontextfenster für ein Modell, das schon in der Live-Liste steht. Eine Modell-ID
-fügt er nie hinzu. Fehlt ein Modell, das du erwartest, liefert der Endpunkt des
-Anbieters es nicht zurück.
+:::note[Ein Agent ohne Adapter läuft auf dem eingebauten Loop]
+Die Agenten, die ein neuer Arbeitsbereich anlegt, haben keinen Adapter und kein Modell. Sie laufen auf **Control Center (built-in)** mit dem Standardmodell von Anthropic und scheitern deshalb mit `No credential for provider "anthropic"`, bis du Anthropic verbindest oder Adapter und Modell setzt. Das Onboarding setzt den gewählten Runner auf jedem Agenten, der dann existiert; später angelegte Arbeitsbereiche bleiben ungesetzt.
 :::
 
-Modell-IDs für den eingebauten Adapter sind qualifiziert als `provider/model`
-und können eine mit `|` getrennte Fallback-Kette tragen. Bei einem Fallback
-werden die Kosten nach dem Modell berechnet, das den Turn tatsächlich bedient
-hat, nicht nach dem, das du angefordert hast.
+## Über mehrere Konten rotieren
 
-:::note[Ein Agent ohne Adapter läuft auf der eingebauten Schleife]
-Jeder Arbeitsbereich legt sechs Agenten an — einen CEO plus `qa`, `architect`,
-`engineer`, `librarian` und `content-synthesizer` — ohne Adapter und ohne Modell.
-Die Ausführung fällt auf **Control Center (built-in)** zurück; es gibt keinen
-Standard-Runner auf Ebene des Arbeitsbereichs oder des Geräts. Im Laufprotokoll steht für diese Läufe `cc-harness`,
-das Transkript nennt also, was tatsächlich gelaufen ist.
+Hängst du mehr als ein Konto an einen Runner, wechselt Control Center zum nächsten, wenn einem Konto das Kontingent ausgeht oder seine Anmeldung fehlschlägt.
 
-Auch ohne Modell fragt die eingebaute Schleife Anthropic nach seinem
-Standardmodell. Ein Agent, der ganz ungesetzt bleibt, läuft also, wenn du ein
-Anthropic-Konto verbunden hast, und scheitert sonst mit `No credential for provider "anthropic"`.
+1. Füge die Konten hinzu. Für Claude Code drückst du **Konto hinzufügen** unter **Claude-Code-Konten** im Runner von Claude Code, einmal pro Anmeldung. Für einen Anbieter, bei dem du dich im Browser anmeldest, drückst du in dessen Zeile **Weiteres Konto hinzufügen**
+2. Bei zwei oder mehr Konten erscheint darunter ein Steuerelement **Rotation** mit einer Zeile pro Konto. Solange du nichts änderst, wird jedes Konto in der angezeigten Reihenfolge verwendet. Wähle ein Konto ab, um es auszulassen, ordne die übrigen mit **Nach oben verschieben** und **Nach unten verschieben**, und wähle:
 
-Schließt du den Adapter-Schritt im Onboarding ab, werden **alle** Agenten
-nachgetragen, denen noch ein Adapter oder ein Modell fehlt — CEO und
-Spezialisten, in jedem Arbeitsbereich, der in diesem Moment existiert — mit
-dem Paar, das du gewählt hast. Arbeitsbereiche, die du später anlegst, starten
-weiter mit allen sechs ungesetzt. Setze Adapter und Modell ausdrücklich bei
-jedem Agenten, den du nutzen willst.
-:::
+| Rotation          | Wirkung                                                                        |
+| ----------------- | ----------------------------------------------------------------------------- |
+| **Angeheftet**    | Startet immer mit dem ersten Konto. Die übrigen bleiben als Ausweich, falls es fehlschlägt   |
+| **Reihum**        | Verteilt Läufe auf die Konten und wechselt bei jedem Dispatch zum nächsten   |
+| **Nacheinander**  | Verbraucht zuerst das erste Konto, bevor das nächste angefasst wird   |
+
+Das ist die Rotation des Arbeitsbereichs. Um einem Agenten eine eigene zu geben, öffne den Agenten unter **Einstellungen → Arbeitsbereich → Agenten** und nutze dessen Tab **Konten**. Er übernimmt die Konten des Arbeitsbereichs, bis du etwas änderst, und **Auf die Konten des Arbeitsbereichs zurücksetzen** bringt sie zurück.
+
+Ein Konto, dem das Kontingent ausgeht, zeigt **Kontingent aufgebraucht bis** mit einer Zeitangabe und wird bis dahin übersprungen. Titel, `/btw`-Antworten und `/goal`-Interviews nutzen dieselben Konten wie der Agent, der sie schreibt.
 
 ## Titel und Zusammenfassungen anpassen
 
 Der Agent **Content synthesizer** schreibt den Text, den Control Center rund um eine Unterhaltung erzeugt: ihren Titel, Antworten auf `/btw`, `/handoff`-Dokumente und das Zielinterview von `/goal`. Er führt jedes Mal eine Vervollständigung ohne Werkzeuge aus, auf seinem eigenen Adapter und Modell, also gib ihm ein kleines, schnelles Modell.
-
-Ist dieser Adapter eine ACP-CLI, läuft die Vervollständigung als Prozess auf dem Rechner des Servers und folgt der [Sandbox-Regel](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/#agenten-auf-einem-host-ohne-sandbox): innerhalb der Sandbox, wenn der Server Agenten in einer Sandbox ausführt, und ohne Sandbox nur für Anfragen, für die der Serverinhaber einsteht. Für alle anderen werden diese Funktionen übersprungen: Es wird kein Titel erzeugt, und `/btw` antwortet „Der Agent „Content synthesizer“ fehlt oder hat keinen funktionierenden Runner“.
 
 Bearbeite seine **Persona** unter **Einstellungen → Arbeitsbereich → Agenten**, um zu ändern, wie dieser Text klingt: Titellänge, Sprache, Tonfall und die Beispiele, denen er folgt. Das Antwortformat, das jede Funktion auswertet (ein einzeiliger Titel, die Abschnitte des Ziels), ist fest und wird nach deiner Persona angewendet. Lösche den Agenten, um diese Funktionen abzuschalten; er wird nicht wieder angelegt.
 
@@ -137,23 +103,17 @@ die aufgelöste Version und den Pfad.
 
 Claude-Code-Anmeldungen stehen unter **Claude-Code-Konten** auf dem Claude-Code-Runner. Control Center legt das Konfigurationsverzeichnis jedes Kontos auf dem Server an und gibt dir den Befehl `claude auth login`, den du dort ausführst; es meldet dich nie selbst an.
 
+Unter **Komprimierung** desselben Runners legt **Automatisch komprimieren nach** die Tokenanzahl fest, ab der Claude Code eine Konversation komprimiert (leer verwendet den Standard von Claude Code). **Inaktive Unterhaltungen komprimieren** komprimiert eine lange Konversation kurz bevor ihr Prompt-Cache abläuft, sodass die Rückkehr günstiger wird; jede Komprimierung belastet deinen Tarif.
+
 :::caution[Zusätzliche Argumente und Umgebungsvariablen bleiben auf diesem Gerät]
-Jede Adapter-Zeile bietet ein Feld **Zusätzliche Argumente** und einen Dialog
-**Umgebungsvariablen**. Diese Werte liegen auf deinem Gerät. Der Server liest
-argv und env für den Start aus seinem eigenen Einstellungsspeicher. Lege
-Anbieterschlüssel auf dem Server ab (OAuth oder das Feld **API-Schlüssel** auf
-der Seite Modellanbieter), nicht in diesen beiden Feldern.
+Jede Adapter-Zeile bietet ein Feld **Zusätzliche Argumente** und einen Dialog **Umgebungsvariablen**. Diese Werte werden auf deinem Gerät gespeichert und erreichen nie den Server, daher verwenden Läufe sie nicht. Lege Anbieterschlüssel stattdessen auf der Seite Modellanbieter ab.
 :::
 
 ## Festlegen, welche Anbieter ein Arbeitsbereich nutzen darf
 
-Die Anbieterregelung gilt pro Arbeitsbereich, und der letzte Treffer gewinnt.
-
 1. Schalte unter **Anbieter & Modelle** den Schalter **Erlaubt** in einer Anbieterzeile aus
 
-Das schreibt eine `deny`-Anweisung für diesen Anbieter in den aktiven
-Arbeitsbereich, und seine Modelle fallen für diesen Arbeitsbereich aus dem
-Katalog. Schaltest du den Schalter wieder ein, verschwindet die Anweisung.
+Seine Modelle fallen für den aktiven Arbeitsbereich aus dem Katalog. Schaltest du den Schalter wieder ein, ist er wieder erlaubt.
 
 ## Fehlersuche
 
@@ -178,7 +138,6 @@ Katalogeintrag.
 ## Verwandte Anleitungen
 
 - [Einen Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
-- [API-Schlüssel verwalten](/de-DE/handbuch/anleitungen/api-schluessel/)
 - [Einen Agenten diagnostizieren](/de-DE/handbuch/anleitungen/agent-diagnostizieren/)
 - [Kosten verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/)
 

@@ -2,13 +2,13 @@
 title: Comandos slash
 description: Todos los comandos que puedes escribir en el compositor, qué hace cada uno y dónde se ejecuta.
 slug: es-ES/manual/referencia/comandos-slash
-sourceHash: 38430a6315b112c92a7806d1c28dff8a0285e363
+sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
 ---
 
 Comandos que se escriben en el compositor de un espacio. Se dividen en tres grupos según dónde surten efecto, y la diferencia importa: un comando **local** nunca viaja como mensaje, así que ni aparece en la transcripción ni llega a ningún agente.
 
 | Dónde se ejecuta | Qué significa                                                                                      |
-| ---------------- | -------------------------------------------------------------------------------------------------- |
+| ------------- | ---------------------------------------------------------------------------------- |
 | **Local**        | Se gestiona en el cliente (o en una operación de servidor iniciada por el cliente). El comando nunca viaja como mensaje, así que ningún agente lo ve. |
 | **Lateral**      | Una única llamada al modelo en el servidor sobre la conversación. La conversación no cambia.        |
 | **Despacho**     | Fija un modo o una directiva para la ejecución que inicia el mensaje.                              |
@@ -19,27 +19,21 @@ Comandos que se escriben en el compositor de un espacio. Se dividen en tres grup
 
 ### `/plan`
 
-**Local → despacho.** Arma el modo plan en la conversación: un worktree totalmente de solo lectura y una superficie de herramientas limitada a `read`. El entregable del agente es un plan, no una edición. Un `/plan` a secas solo cambia el modo y nunca viaja como mensaje; con un prompt, el resto de la línea es lo que inicia la ejecución.
+**Local → despacho.** Arma el modo plan en la conversación: un worktree totalmente de solo lectura y una superficie de herramientas limitada a `read`. Un `/plan` a secas solo cambia el modo y nunca viaja como mensaje; con un prompt, el resto de la línea es lo que inicia la ejecución.
 
 ### `/goal [flags] <objective>`
 
 **Despacho.** Inicia un objetivo duradero: el agente trabaja en el objetivo por segmentos, a través de reinicios, hasta que el servidor verifica que está terminado, una persona lo cierra o alcanza un límite. Véase [Perseguir un objetivo](/es-ES/manual/guias/perseguir-objetivo/).
 
-Escribir `/goal` con texto abre primero la **entrevista del objetivo** — una pasada breve que pide criterios de éxito que un evaluador pueda zanjar sin juicio propio, las comprobaciones que deben superarse, los límites del alcance y las condiciones de parada, y después ofrece un verificador aparte, segmentos nuevos y que responda a sus propias preguntas. Cada paso ofrece *Omitir y ejecutar tal cual*: la entrevista es un valor predeterminado, no una barrera.
+Escribir `/goal` con texto abre primero la **entrevista del objetivo** — una pasada breve que pide criterios de éxito que un evaluador pueda zanjar sin juicio propio, las comprobaciones que deben superarse, los límites del alcance y las condiciones de parada, y después ofrece un verificador aparte, segmentos nuevos y responder a sus propias preguntas. Cada paso ofrece **Omitir y ejecutar tal cual**.
 
-Los flags pueden ir en cualquier posición del mensaje: `--budget <dollars>` (el presupuesto del objetivo, 50 por defecto), `--max <N>` (un límite de segmentos), `--days <N>` (una fecha límite), `--check "<command>"` (hasta 5), `--checker <agent>`, `--fresh` y `--unattended wait|assume`. Un flag desconocido o repetido se rechaza y el borrador se queda en el compositor. Un número al principio del objetivo forma parte del objetivo. Las secciones `## Success criteria`, `## Boundaries`, `## Stop conditions` y `## Checks` se convierten en el contrato del objetivo.
+Los flags pueden ir en cualquier posición del mensaje: `--budget <dollars>` (el presupuesto del objetivo, 50 por defecto), `--max <N>` (un límite de segmentos), `--days <N>` (una fecha límite), `--check "<command>"` (hasta 5), `--checker <agent>`, `--fresh` y `--unattended wait|assume`; [Iniciar un objetivo](/es-ES/manual/guias/perseguir-objetivo/#iniciar-un-objetivo) explica qué hace cada uno. Un flag desconocido o repetido se rechaza y el borrador se queda en el compositor. Las secciones `## Success criteria`, `## Boundaries`, `## Stop conditions` y `## Checks` se convierten en el contrato del objetivo.
 
-`/goal pause`, `/goal resume` y `/goal drop` no son comandos slash. Pausar, reanudar y detener están en la tarjeta del objetivo, en el panel **General** de la conversación, y en la página del objetivo (barra lateral → **Objetivos**). Reanudar y subir el presupuesto corresponden a la persona que inició el objetivo.
-
-:::note[Por qué se permite interrumpir]
-Un objetivo autónomo es el único sitio donde un encargo vago sale de verdad caro. La ejecución trabaja durante horas en un objetivo cuyo «hecho» no ha definido nadie y luego informa de éxito según sus propios criterios. Cinco preguntas cuestan menos que una ejecución nocturna que terminó cuando le pareció que había terminado.
-:::
+`/goal pause`, `/goal resume` y `/goal drop` no son comandos slash. Pausar, reanudar y detener están en la tarjeta del objetivo, en el panel **General** de la conversación, y en la pestaña del objetivo.
 
 ### `/loop [every <interval>] [flags] <prompt>`
 
 **Despacho.** Crea una programación que reactiva al agente con el prompt ahora y luego de nuevo: cada intervalo (como mínimo 60 segundos) o, sin `every`, tras una pausa que el agente elige cada vez (de 1 a 60 minutos). `--max <N>` limita las ejecuciones, `--days <N>` la termina (30 días por defecto), `--budget <dollars>` limita su gasto. Véase [Programaciones y reactivaciones](/es-ES/manual/guias/programaciones-reactivaciones/).
-
-`/loop` ya no inicia un objetivo, y un número al principio no es un número de ejecuciones.
 
 ### `/schedule <when> [flags] <prompt>`
 
@@ -47,15 +41,13 @@ Un objetivo autónomo es el único sitio donde un encargo vago sale de verdad ca
 
 ### `/refine`
 
-**Despacho.** Pide una revisión breve de solo lectura del trabajo de la conversación, que puede proponer mejoras de memoria, políticas, notas de agente o skills. Las propuestas esperan en la página **Mejoras** hasta que alguien las acepte. Como máximo una revisión por conversación cada 20 minutos.
+**Despacho.** Pide una revisión breve de solo lectura del trabajo de la conversación, que puede proponer mejoras de memoria, políticas, notas de agente o skills. Las propuestas esperan en la pestaña **Mejoras** de [**Ajustes → Espacio de trabajo → Memoria**](/es-ES/manual/guias/gestionar-memoria/#decidir-sobre-las-mejoras) hasta que alguien las acepte. Como máximo una revisión por conversación cada 20 minutos.
 
-`/goal`, `/loop`, `/schedule` y `/refine` actúan solo en un mensaje que escribes tú; desde un agente, un pipeline o una reactivación, el mismo texto es un mensaje corriente. Un `/goal`, `/loop` o `/schedule` que no se puede leer conserva tu borrador, y una línea encima del texto en el compositor indica qué falla.
+`/goal`, `/loop`, `/schedule` y `/refine` actúan solo en un mensaje que escribes tú, en cualquiera de los dos adaptadores; desde un agente, un pipeline o una reactivación, el mismo texto es un mensaje corriente. Un `/goal`, `/loop` o `/schedule` que no se puede leer conserva tu borrador, y una línea encima del texto en el compositor indica qué falla.
 
 ### `/vibe [task]`
 
-**Despacho.** Convierte la sesión en un **director**: sus propias herramientas bajan a `read` más cinco verbos de worker, y los workers en segundo plano se encargan de editar. Consulta [Dirigir workers en segundo plano](/es-ES/manual/guias/dirigir-workers-en-segundo-plano/).
-
-Ningún worker sobrevive al modo: salir de él los mata a todos.
+**Despacho. Solo arnés integrado.** Convierte la sesión en un **director**: sus propias herramientas bajan a `read` más cinco verbos de worker, y los workers en segundo plano se encargan de editar. Consulta [Dirigir workers en segundo plano](/es-ES/manual/guias/dirigir-workers-en-segundo-plano/).
 
 ---
 
@@ -63,19 +55,17 @@ Ningún worker sobrevive al modo: salir de él los mata a todos.
 
 ### `/compact`
 
-**Local → servidor.** Pliega el historial más antiguo en un resumen anclado y continúa sobre el contexto compactado. Sin argumento dirigido al modelo: el comando nunca viaja como mensaje, y la pasada de compactación no acepta una indicación de enfoque.
+**Local → servidor.** Pliega el historial más antiguo en un resumen anclado y continúa sobre el contexto compactado. No admite argumentos. Mientras un agente sigue trabajando, se rechaza con «Un agente sigue trabajando. Compacta cuando termine el turno.»
 
 ### `/shake [target]`
 
 **Local → servidor.** Descarta el contenido pesado **sin** resumirlo: ninguna llamada al modelo, todas las palabras se conservan y solo se vacía el volumen que nadie iba a releer.
 
 | Destino       | Qué descarta                                                              |
-| ------------- | ------------------------------------------------------------------------- |
+| ------------- | --------------------------------- |
 | `tool_output` | Resultados de herramientas antiguos en los que no pasó nada (predeterminado) |
 | `images`      | Capturas de pantalla antiguas, conservando su texto                        |
 | `all`         | Ambos                                                                     |
-
-Esta es la válvula de escape para «mi contexto está gordo, pero no quiero un resumen».
 
 ### `/context [agent]`
 
@@ -84,28 +74,13 @@ pestaña propia: cada segmento y parte de su ventana de contexto — prompt del
 sistema, skills, archivos de contexto, esquemas de herramientas, historial e
 imágenes —, con lo que cuesta cada uno y el contenido literal que hay detrás.
 
-La pestaña se identifica por el par (espacio, agente), así que ejecutarlo dos
-veces vuelve a enfocar la misma pestaña en lugar de apilar copias del mismo
-desglose.
-
-En un espacio con **más de un agente**, un `/context` a secas abre la ventana que
-está leyendo el medidor de uso del contexto de la cabecera — la del agente que
-trabajó aquí por última vez, cuyo mensaje es el último de la conversación — y la
-pestaña se etiqueta `Contexto · <name>` para que quede claro de quién es. Nombra
-a otro para cambiar: `/context qa` (el `@` es opcional). Un nombre escrito se
-resuelve de forma exacta, nunca aproximada: dos agentes tienen dos ventanas
-distintas, así que un casi acierto que abriera la del otro sería una respuesta
-aparentemente plausible a una pregunta que no has hecho.
-
-Detrás del chip de uso del contexto de la cabecera del espacio está el mismo
-explorador, que sigue a ese mismo agente: el comando y el chip nunca pueden
-discrepar sobre qué significa «el contexto» aquí.
+En un espacio con **más de un agente**, un `/context` a secas abre la ventana que está leyendo el medidor de uso del contexto de la cabecera — la del agente que trabajó aquí por última vez, cuyo mensaje es el último de la conversación — y la pestaña se etiqueta `Context · <name>` para que quede claro de quién es. Nombra a otro para cambiar: `/context qa` (el `@` es opcional). Un nombre escrito debe coincidir exactamente.
 
 ---
 
 ## Preguntar por la conversación
 
-Estos gastan una llamada al modelo y **nunca cambian la conversación**. El siguiente turno real del agente ve exactamente lo que habría visto de todos modos, que es justo el valor de preguntar.
+Estos gastan una llamada al modelo y **nunca cambian la conversación**.
 
 ### `/handoff [focus]`
 
@@ -114,10 +89,6 @@ Estos gastan una llamada al modelo y **nunca cambian la conversación**. El sigu
 ### `/btw <question>`
 
 **Lateral.** Responde a una pregunta sobre el trabajo hecho hasta ahora sin añadir ni la pregunta ni la respuesta a la transcripción.
-
-:::note[Dos comandos, una implementación]
-Ambos tienen la misma forma: toman la conversación tal como está, hacen una pregunta sobre ella y no persisten ninguna de las dos partes. Están implementados una sola vez para que no puedan divergir en dos nociones distintas de «el contexto hasta ahora».
-:::
 
 ---
 
@@ -133,7 +104,7 @@ Ambos tienen la misma forma: toman la conversación tal como está, hacen una pr
 
 ### `/dump`
 
-**Local.** Copia la transcripción al portapapeles como markdown, con las llamadas a herramientas en bloques plegables. El razonamiento se excluye a propósito: una transcripción pegada en un informe de error la lee una persona.
+**Local.** Copia la transcripción al portapapeles como markdown, con las llamadas a herramientas en bloques plegables. El razonamiento queda fuera.
 
 ---
 
@@ -145,27 +116,30 @@ Ambos tienen la misma forma: toman la conversación tal como está, hacen una pr
 
 ### `/skill:<name> [args]`
 
-**Despacho.** Aplica una skill instalada. Las skills viven bajo su propio prefijo `skill:`, así que no comparten espacio de nombres con los comandos integrados: sin eso, una skill llamada `plan` sería inalcanzable para siempre.
+**Despacho. Solo arnés integrado.** Aplica una skill instalada.
 
 ### `/<your-command> [args]`
 
-**Despacho.** Cualquier archivo markdown bajo `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` o `.opencode/commands` del repositorio. Un `foo/bar.md` anidado también es accesible como `foo:bar`.
+**Despacho. Solo arnés integrado.** Cualquier archivo markdown bajo `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` o `.opencode/commands` del repositorio. Un `foo/bar.md` anidado también es accesible como `foo:bar`.
 
-Plantillas: `$1`, `$@`, `$@[start:length]` y `$ARGUMENTS`. El frontmatter puede definir `description` (autocompletado del compositor). `allowed-tools` y `model` se analizan a partir del archivo, pero hoy una invocación de comando de usuario solo sustituye los argumentos en el cuerpo: no cambian el modelo ni la superficie de herramientas de la ejecución.
-
-Las skills solo se alcanzan como `/skill:<name>`, así que un comando creado por el usuario nunca colisiona con ninguna.
+Plantillas: `$1`, `$@`, `$@[start:length]` y `$ARGUMENTS`; sin marcador de posición, los argumentos se añaden al cuerpo. El cuerpo del comando reemplaza tu mensaje; el frontmatter, como `allowed-tools` o `model`, no cambia el modelo ni la superficie de herramientas de la ejecución. Los comandos del repositorio no aparecen en el autocompletado del compositor.
 
 ---
 
 ## Palabras clave mágicas
 
-No son comandos. Una palabra suelta en minúsculas, en cualquier parte de un prompt, adjunta una instrucción oculta para ese turno.
+No son comandos. En el arnés integrado, una palabra suelta en minúsculas en cualquier parte de un prompt adjunta una instrucción oculta para ese turno.
 
 | Palabra       | Efecto                                                             |
 | ------------- | ------------------------------------------------------------------ |
 | `ultrathink`  | Máximo esfuerzo de razonamiento para el turno                      |
 | `orchestrate` | Delega trabajo independiente en paralelo y verifica cada fase      |
 
-El emparejador es deliberadamente estricto con los límites. `orchestrate,` coincide; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` y `orchestrate()` no, y los bloques de código delimitados, los fragmentos en línea y las secciones XML se enmascaran primero. Sin eso, pegar una traza de pila cambiaría el comportamiento del agente.
+`orchestrate,` coincide; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` y `orchestrate()` no coinciden, y las palabras dentro de bloques de código delimitados, código en línea y secciones XML se ignoran.
 
----
+## Consulta también
+
+- [Chatear con un agente](/es-ES/manual/guias/chatear-con-agente/)
+- [Usar el modo plan](/es-ES/manual/guias/modo-plan/)
+- [Perseguir un objetivo](/es-ES/manual/guias/perseguir-objetivo/)
+- [Historial de conversación](/es-ES/manual/conceptos/historial-de-conversacion/)

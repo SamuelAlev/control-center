@@ -432,7 +432,7 @@ class _PriorAttemptTile extends StatelessWidget {
 }
 
 /// Lists the agent runs a step dispatched (empty for deterministic steps),
-/// matched on the TEMPLATE step id — never the step-RUN row's uuid, which
+/// matched on the PIPELINE step id — never the step-RUN row's uuid, which
 /// matches nothing and left this silently empty. Each run shows its status,
 /// duration and cost over its live timeline (thinking, tool calls, text): a
 /// step's agent works in a hidden conversation, so this is the only place to

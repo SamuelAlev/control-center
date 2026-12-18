@@ -2,7 +2,7 @@
 title: Organisera arbete med projekt
 description: Gruppera ärenden i projekt från sidofältet, följ framsteg och arkivera ett projekt när det är klart.
 slug: sv-SE/handbok/how-to-guider/projekt
-sourceHash: 394b9c3be7489ad1a8ad1dd2d5d1156952e7e7d0
+sourceHash: 126dec989df9b961be7f4f9fe3112b75c1e707ec
 ---
 
 Ett projekt är en gruppering av ärenden inom en arbetsyta mot ett gemensamt mål.
@@ -32,13 +32,7 @@ Väljaren i egenskapspanelen erbjuder också **Nytt projekt**, så att du kan
 lägga ett ärende i ett projekt som du skapar direkt. **Inget projekt** rensar
 fältet.
 
-Ett ärende tillhör högst ett projekt.
-
-:::note[Projekt är inte en massåtgärd]
-Det flytande fältet som visas när du markerar flera ärenden omfattar status,
-prioritet, tilldelad, etiketter och borttagning. Det har ingen projektbricka,
-så för att lägga in många ärenden måste du göra det ett i taget.
-:::
+Ett ärende tillhör högst ett projekt. Åtgärdsraden för flera markerade ärenden har ingen projektåtgärd, så lägg till dem ett i taget.
 
 Du kan också utgå från projektet: **Nytt ärende** på projektöversikten skapar
 ett ärende och lägger det där.
@@ -48,27 +42,11 @@ ett ärende och lägger det där.
 Öppna ett projekt från dess rad i sidofältet eller gå till
 `/workspaces/<workspace-id>/projects/<project-id>`.
 
-Översikten visar projektets symbol och namn, en statusbricka, beskrivningen och
-en förloppsindikator med klara av totalt. Under den grupperas projektets
-ärenden efter status.
-
-Den sammanställer inget annat – det finns ingen uppdelning per tilldelad och
-ingen prioriteringsfördelning. Filtrera i stället huvudlistan över ärenden för
-det.
+Översikten visar en förloppsindikator för klart av totalt och projektets ärenden grupperade efter status. För uppdelningar per tilldelad person eller prioritet filtrerar du i huvudlistan för ärenden i stället.
 
 ## Ändra projektstatus
 
-Projekt har tre tillstånd:
-
-| Status        | Innebörd             |
-| ------------- | -------------------- |
-| **Aktivt**    | Arbetet pågår        |
-| **Slutfört**  | Allt arbete är klart |
-| **Arkiverat** | Historisk referens   |
-
-Använd menyn **⋯** i projektets sidhuvud. Den erbjuder **Redigera projekt**,
-**Markera som slutfört** / **Markera som aktivt**, **Arkivera** / **Återställ**
-och **Ta bort projekt**.
+Använd menyn **⋯** i projektets sidhuvud för att **Markera som slutfört** / **Markera som aktivt**, **Arkivera** / **Återställ**, **Redigera projekt** eller **Ta bort projekt**. Att ta bort ett projekt behåller dess ärenden och tar dem ur projektet.
 
 Arkivering döljer projektet i sidofältets lista och i ärendeväljarna. Det går
 att ångra – **Återställ** sätter tillbaka projektet till aktivt – men medan
@@ -76,16 +54,9 @@ projektet är arkiverat nås det bara via URL.
 
 ## Projekt som skapas åt dig
 
-När du godkänner en orkestrering skapas ett projekt och det överordnade ärendet
-läggs in under det, tillsammans med allt du har lagt in manuellt. Genererade
-arbetsuppgifter är pipelinesteg, inte ärenderader, så de visas inte på
-projektets tavla. Det är den enda automatiska vägen: ingen pipeline-nod skapar
-ärenden, så en pipeline kan inte fylla ett projekt. Se
-[Kör en orkestrering](/sv-SE/handbok/how-to-guider/kor-orkestrering/).
+Att godkänna en orkestrering skapar ett projekt och lägger det överordnade ärendet under det. Dess genererade arbetsuppgifter är pipelinesteg, inte ärenden, så de visas inte på projektets tavla. Se [Kör en orkestrering](/sv-SE/handbok/how-to-guider/kor-orkestrering/).
 
-:::note[Projekt är en operatörsyta]
-Skapa, lista, uppdatera och ta bort projekt i appen. Agenter har inga
-projektverktyg.
+Agenter har inga projektverktyg; projekt hanteras i appen.
 
 ## Relaterade guider
 

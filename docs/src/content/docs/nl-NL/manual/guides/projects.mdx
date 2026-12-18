@@ -2,7 +2,7 @@
 title: Werk organiseren met projecten
 description: Groepeer tickets vanuit de zijbalk in projecten, volg de voortgang en archiveer een project wanneer het klaar is.
 slug: nl-NL/handleiding/gidsen/projecten
-sourceHash: 394b9c3be7489ad1a8ad1dd2d5d1156952e7e7d0
+sourceHash: 126dec989df9b961be7f4f9fe3112b75c1e707ec
 ---
 
 Een project is een groepering van tickets binnen één werkruimte, gericht op een
@@ -33,13 +33,7 @@ De keuzelijst in het eigenschappenpaneel biedt ook **Nieuw project**, zodat je
 een ticket kunt onderbrengen in een project dat je ter plekke aanmaakt. Met
 **Geen project** wis je het veld.
 
-Een ticket hoort bij maximaal één project.
-
-:::note[Project is geen bulkactie]
-De zwevende balk die verschijnt wanneer je meerdere tickets selecteert, dekt
-status, prioriteit, toewijzing, labels en verwijderen. Er is geen projectchip,
-dus veel tickets onderbrengen betekent ze één voor één doen.
-:::
+Een ticket hoort bij hoogstens één project. Het balkje voor meerdere geselecteerde tickets heeft geen projectactie, dus onderbreng ze één voor één.
 
 Je kunt ook vanuit het project beginnen: met **Nieuw ticket** op het overzicht
 van het project maak je een ticket aan en onderbreng je het daar.
@@ -49,27 +43,11 @@ van het project maak je een ticket aan en onderbreng je het daar.
 Open een project via zijn rij in de zijbalk, of ga naar
 `/workspaces/<workspace-id>/projects/<project-id>`.
 
-Het overzicht toont het pictogram en de naam van het project, een statusbadge,
-de beschrijving en een voortgangsbalk met klaar-van-totaal. Daaronder staan de
-tickets van het project gegroepeerd per status.
-
-Het aggregeert niets anders — er is geen uitsplitsing per toegewezen persoon en
-geen verdeling naar prioriteit. Filter daarvoor in plaats daarvan de
-hoofdticketlijst.
+Het overzicht toont een voortgangsbalk van voltooid van het totaal en de tickets van het project gegroepeerd op status. Voor uitsplitsingen per toegewezene of prioriteit filter je de hoofdlijst met tickets.
 
 ## De status van een project wijzigen
 
-Projecten hebben drie statussen:
-
-| Status        | Betekenis            |
-| ------------- | -------------------- |
-| **Actief**    | Er wordt aan gewerkt |
-| **Voltooid**  | Al het werk is gedaan |
-| **Gearchiveerd** | Historische referentie |
-
-Gebruik het menu **⋯** in de projectheader. Het biedt **Project bewerken**,
-**Markeren als voltooid** / **Markeren als actief**, **Archiveren** /
-**Herstellen** en **Project verwijderen**.
+Gebruik het menu **⋯** in de projectheader om **Markeren als voltooid** / **Markeren als actief**, **Archiveren** / **Herstellen**, **Project bewerken** of **Project verwijderen** te kiezen. Een project verwijderen laat zijn tickets staan en haalt ze uit het project.
 
 Archiveren verbergt het project uit de zijbalklijst en uit de
 ticketkeuzelijsten. Het is omkeerbaar — met **Herstellen** zet je het project
@@ -78,17 +56,9 @@ de URL bereikbaar.
 
 ## Projecten die voor je worden aangemaakt
 
-Wanneer je een orkestratie goedkeurt, wordt er een project aangemaakt en wordt
-het bovenliggende ticket daarin ondergebracht, naast alles wat je handmatig hebt
-ondergebracht. Gegenereerde werkitems zijn pipeline-stappen, geen ticketrijen,
-dus ze verschijnen niet op het projectbord. Dat is het enige geautomatiseerde
-pad: geen enkele pipelinenode maakt tickets aan, dus een pipeline kan een
-project niet vullen. Zie
-[Een orkestratie uitvoeren](/nl-NL/handleiding/gidsen/orkestratie-uitvoeren/).
+Een orkestratie goedkeuren maakt een project aan en onderbrengt het bovenliggende ticket daarin. De gegenereerde werkitems zijn pipeline-stappen, geen tickets, dus die verschijnen niet op het projectbord. Zie [Een orkestratie uitvoeren](/nl-NL/handleiding/gidsen/orkestratie-uitvoeren/).
 
-:::note[Projecten zijn een oppervlak voor de operator]
-Maak projecten aan, toon ze, werk ze bij en verwijder ze in de app. Agenten
-hebben geen projecttools.
+Agents hebben geen projecttools; projecten worden in de app beheerd.
 
 ## Gerelateerde gidsen
 

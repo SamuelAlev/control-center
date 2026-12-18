@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cc_domain/core/domain/services/cache_kind_registry.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_persistence/database/cross_workspace_queries.dart';
 import 'package:cc_persistence/database/global/global_database.dart';
 import 'package:cc_persistence/database/schema/converged_database.dart';
@@ -429,8 +429,8 @@ class DatabaseRetentionService {
       ),
     );
     total += await _prune('pipeline_runs (index_code)', () async {
-      final deleted = await db.pipelineDao.deleteFinishedRunsForTemplate(
-        templateId: IndexCodeTemplate.id,
+      final deleted = await db.pipelineRunDao.deleteFinishedRunsForPipeline(
+        pipelineId: IndexCodePipeline.id,
         cutoff: now.subtract(codeIndexRunRetention),
         keepAtLeast: codeIndexRunsKept,
       );

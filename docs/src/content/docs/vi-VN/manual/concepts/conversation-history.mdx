@@ -2,73 +2,34 @@
 title: Lịch sử hội thoại
 description: Cách một lượt chạy giữ lại, gấp gọn, tách nhánh và khôi phục ngữ cảnh của nó — các chiến lược nén, cây phiên, và “khôi phục” thực sự nghĩa là gì.
 slug: vi-VN/so-tay/khai-niem/lich-su-hoi-thoai
-sourceHash: 0286acc57acbef978c7556ea86c700cae29d966e
+sourceHash: cbb235899621cc9934cc053d33621d21cb0338c8
 ---
 
-Một cuộc hội thoại dài sẽ đụng phải một bức tường cứng: cửa sổ ngữ cảnh của mô hình. Mọi thứ trên trang này tồn tại vì bức tường đó, và phần thú vị nằm ở chỗ cái gì bị vứt đi, cái gì được giữ lại, và cái gì có thể lấy lại được.
+Một cuộc hội thoại dài sẽ đụng phải một bức tường cứng: cửa sổ ngữ cảnh của mô hình.
 
-## Bốn cách thu hồi ngữ cảnh
-
-Chúng không hẳn là những lựa chọn thay thế cho nhau mà giống một cái thang hơn, rẻ nhất trước.
+## Các cách lấy lại ngữ cảnh
 
 | Cơ chế         | Chi phí        | Giữ lại                              | Mất đi                            |
 | -------------- | -------------- | ------------------------------------ | --------------------------------- |
 | **Lược bỏ**    | Không gì       | Mọi từ của bản tường thuật           | Kết quả công cụ cũ không có gì đáng chú ý |
 | **Bỏ bớt hình ảnh** | Không gì  | Phần văn bản xung quanh chúng        | Ảnh chụp màn hình cũ              |
-| **Ảnh chụp nhanh** | Không gì    | Mọi từ, dưới dạng điểm ảnh           | Khả năng đọc được đối với mô hình không có thị giác |
 | **Tóm tắt**    | Một lần gọi mô hình | Một bản tường thuật             | Những chi tiết nó không chọn      |
 
-Lược bỏ và bỏ bớt hình ảnh chạy trước vì chúng miễn phí và không mất mát theo đúng cách quan trọng: chúng loại đi khối lượng mà không ai định đọc lại.
+Tóm tắt là cách duy nhất **tốn một lệnh gọi mô hình** và là cách duy nhất **quyết định thay bạn** điều gì quan trọng. Nén chạy trước bức tường khi vượt ngưỡng, sau khi nhà cung cấp từ chối một yêu cầu vì quá lớn, khi bạn gõ `/compact`, và khi agent gọi công cụ `compact` của chính nó với một trọng tâm. Mọi tin nhắn bạn viết đều tồn tại nguyên văn qua một lần nén, và sau đó agent nhận một khối ngắn về những gì còn đang dang dở: mục tiêu của nó, các lần đánh thức, các yêu cầu đang mở và các lệnh chạy nền.
 
-### Vì sao tóm tắt là phương án cuối cùng
-
-Tóm tắt là cách duy nhất trong bốn cách **tiêu tốn một lần gọi mô hình** và cũng là cách duy nhất **quyết định thay bạn** điều gì là quan trọng. Cả hai đều là chi phí thật. Lần gọi mô hình là điểm đáng bàn hơn, vì thời điểm nó diễn ra.
-
-Việc nén thường chạy *trước* khi chạm bức tường, theo một ngưỡng. Nhưng nó cũng chạy **theo phản ứng**, sau khi chính nhà cung cấp từ chối một yêu cầu vì quá lớn — ước lượng theo kinh nghiệm đã đếm thiếu so với mức nhà cung cấp thực sự đo được. Trong tình huống đó, bộ nén kiểu tóm tắt phải gửi một yêu cầu để thu nhỏ ngữ cảnh, mà yêu cầu nó gửi lại chính là yêu cầu vừa bị tràn.
-
-### Ảnh chụp nhanh
-
-Nén bằng ảnh chụp nhanh kết xuất phần lịch sử bị loại bỏ lên những trang dày đặc ký tự điểm ảnh rồi trả lại chúng dưới dạng hình ảnh.
-
-Tiền đề nằm ở một điểm lạ trong cách tính phí: mô hình có thị giác tính phí cho một hình ảnh theo mức cố định hoặc theo diện tích, không liên quan gì đến số ký tự có trong đó. Mười hai nghìn ký tự hội thoại bị loại bỏ tốn lượng token văn bản tương đương mười hai nghìn ký tự. Cùng số ký tự đó, khi kết xuất lên một trang, chỉ tốn một hình ảnh.
-
-Điều khiến nó đáng có chứ không chỉ là một mẹo hay là nó cần **không lần gọi mô hình, không khóa và không mạng**. Đây là chiến lược duy nhất luôn sẵn dùng trong quá trình khắc phục tràn ngữ cảnh.
-
-Hình dạng tái dựng là: phần đầu nguyên văn, phần giữa dưới dạng hình ảnh, phần cuối nguyên văn. Phần đầu là nhiệm vụ và những ràng buộc mà mọi thứ phía sau đều tham chiếu tới; phần cuối là nơi công việc đang diễn ra. Phần giữa là chỗ ít được đọc lại nhất mà tốn kém nhất.
-
-:::note[Nó xuống cấp một cách trung thực]
-Một mô hình không có thị giác không thể đọc những trang điểm ảnh, và việc kết xuất văn bản thành thứ không gì có thể nhìn vào không phải là một dạng nén suy giảm — đó là một cuộc hội thoại bị xóa. Vậy nên khả năng của bên đọc quyết định, và mô hình không có thị giác luôn nhận bản tóm tắt.
-:::
-
-:::caution[Hình dạng trang được định giá theo API, chứ không theo trọng số]
-Gemini tính phí cố định cho mỗi hình ảnh, nên mỗi ký tự thêm trên trang đều miễn phí và các trang của nó rộng nhất. OpenAI và Anthropic tính phí theo diện tích, nên một trang lớn hơn chẳng mua được gì. Một số bộ xử lý giảm độ phân giải khi vượt một ngưỡng, âm thầm phá hủy các ký tự 5 pixel, nên trang của chúng luôn nằm dưới ngưỡng đó. Một Claude được phục vụ qua cổng nối thì bị tính phí bởi cổng nối, nên hình dạng đi theo model id đúng như tuyến đường gọi tên nó.
-:::
-
-Ảnh chụp nhanh được kết xuất lại từ **văn bản nguồn được giữ lại** ở mỗi lượt, không bao giờ từ điểm ảnh của lượt trước. Chụp ảnh lên một hình ảnh sẽ làm các ký tự suy giảm một thế hệ mỗi lần nén cho đến khi không gì đọc được chúng.
+Trên harness tích hợp, hai chiến lược khác được bật theo từng kho lưu trữ hoặc từng agent trong `.agents/harness.json` (xem [tài liệu cấu hình agent](/vi-VN/so-tay/tham-chieu/cau-hinh-agent/#cài-đặt-harness)): **che giấu**, thay các kết quả công cụ cũ bằng một tham chiếu mà agent có thể đọc lại, và **ảnh chụp**, hiển thị lịch sử đã bị loại bỏ thành hình ảnh để một mô hình thị giác đọc thay vì tóm tắt nó. Một mô hình không có thị giác luôn nhận bản tóm tắt. Claude Code tự nén các phiên của nó; hãy đặt tại mục **Nén ngữ cảnh** trên trang của nó trong **Cài đặt → Máy chủ → Nhà cung cấp mô hình**.
 
 ## Một lượt chạy thực sự khôi phục từ đâu
 
-Trước đây, mỗi lượt chạy của khung thực thi đều bắt đầu từ lịch sử rỗng và dựng lại mạch liên tục từ một khối `<context>` trong prompt — một *bản tóm tắt* cuộc hội thoại chứ không phải chính cuộc hội thoại. Ba hệ quả kéo theo từ đó:
+Một lần chạy trên harness tích hợp tiếp tục từ bản ghi hội thoại đã lưu, không phải từ một lời kể lại: mô hình thấy lập luận trước đó của chính nó và các byte thực tế mà công cụ của nó đã trả về.
 
-- **Khôi phục chỉ là kể lại.** Mô hình không bao giờ thấy lập luận trước đó của chính nó hay đúng những byte mà công cụ của nó trả về, mà chỉ thấy phần mô tả chúng.
-- **Tua lại chết cùng tiến trình.** `checkpoint` là một chỉ mục trong danh sách tin nhắn đang sống, nên việc khởi động lại làm mất mọi nhãn mà mô hình đã đặt.
-- **Thử lại không phân biệt được “không có gì để thử lại” với “không tải được gì”.** Sau khi khởi động lại, lượt thất bại đều biến mất khỏi trạng thái sống trong cả hai trường hợp.
-
-Cả ba đều được khắc phục bằng cách lưu bền bản ghi hội thoại. Bản ghi được lưu ở mọi **ranh giới lượt** và không bao giờ lưu giữa lượt: một lịch sử được ghi lại giữa lúc gọi công cụ và lúc nhận kết quả là lịch sử mà không nhà cung cấp nào chấp nhận, nên một cú sập đúng lúc đó sẽ khôi phục lượt *trước đó* thay vì một nửa lượt không thể phát lại.
-
-Một lượt chạy được khôi phục sẽ được cắt gọn về những tin nhắn mới nhất, cắt tại một ranh giới không phải là kết quả công cụ mồ côi — một kết quả mà lời gọi của nó đã bị cắt bỏ là yêu cầu bị nhà cung cấp từ chối thẳng, và một bản ghi không thể gửi đi còn tệ hơn một bản ghi ngắn.
-
-:::note[Nơi nó được lưu]
-Mỗi cặp hội thoại–agent có một tệp JSON, nằm trong thư mục riêng của không gian làm việc, cạnh cơ sở dữ liệu của nó. Hai agent trong một cuộc hội thoại giữ hai lịch sử riêng: chúng thấy những kết quả công cụ khác nhau và nhận những system prompt khác nhau, nên gộp chúng lại sẽ khiến mỗi bên nhận lập luận của bên kia như của chính mình.
-:::
+Hai agent trong một cuộc hội thoại giữ hai lịch sử: chúng thấy những kết quả công cụ khác nhau và được cho những system prompt khác nhau, nên gộp chúng lại sẽ khiến mỗi bên nhận lập luận của bên kia như của chính mình.
 
 ## Cây phiên
 
-Mỗi tin nhắn ghi lại tin nhắn mà nó tiếp nối, và mỗi cuộc hội thoại chỉ định **đầu nhánh** hiện tại của nó. Chỉ một quyết định đó đã làm nên toàn bộ tính năng.
+Mỗi tin nhắn ghi lại tin nhắn mà nó tiếp nối, và mỗi cuộc hội thoại chỉ định **đầu nhánh** hiện tại của nó.
 
-**Tạo nhánh không ghi gì cả.** Nó chỉ di chuyển con trỏ. Đường đi bạn rời bỏ vẫn còn nguyên, nên quay lại chỉ là một lần di chuyển con trỏ khác thay vì khôi phục — và việc sửa một prompt để chạy lại không còn khiến bạn mất câu trả lời đang đối chiếu.
-
-Nếu không có nó, mọi cách quay lại đều phải ẩn hoặc xóa tin nhắn, mà ẩn đi là một lời nói dối khiến người đọc kế tiếp không thể nhìn thấu.
+**Tạo nhánh không ghi gì cả.** Nó chỉ di chuyển con trỏ. Đường đi bạn đã rời bỏ vẫn còn đó, nên quay lại chỉ là một lần di chuyển con trỏ khác thay vì một lần khôi phục.
 
 ### Nhánh so với tách nhánh
 
@@ -78,11 +39,9 @@ Nếu không có nó, mọi cách quay lại đều phải ẩn hoặc xóa tin 
 | Đi tới đâu     | Cùng cuộc hội thoại | Một cuộc hội thoại mới      |
 | Chi phí        | Không gì            | Một bản sao của nhánh       |
 
-Một lần tách nhánh sao chép với **id mới** thay vì dùng chung các hàng. Hai cuộc hội thoại dùng chung hàng sẽ cho thấy những tin nhắn về sau của nhau, đó là điều duy nhất mà việc tách nhánh không được phép làm.
-
 ### Tua lại cũng dựa trên con trỏ đó
 
-Cặp `checkpoint` / `rewind` trong lượt chạy đánh dấu một ranh giới lượt sạch sẽ và quay lại đó sau một bước khám phá, đồng thời giữ lại một bản tóm lược. Vì checkpoint được lưu bền cùng với bản ghi hội thoại, một nhãn mà mô hình đặt trước khi khởi động lại vẫn hạ cánh đúng nơi nó được đặt. Một checkpoint mà đích của nó không sống sót qua lần cắt gọn sẽ bị **loại bỏ**, chứ không bị kẹp lại — tua lại “đến nhãn” mà lại hạ cánh ở chỗ khác chính là kiểu thất bại mà một nhãn sinh ra để ngăn chặn.
+Cặp `checkpoint` / `rewind` trong lần chạy đánh dấu một ranh giới lượt sạch và quay trở lại nó sau một lần khám phá, đồng thời giữ lại một bản tóm tắt.
 
 ## Liên quan
 

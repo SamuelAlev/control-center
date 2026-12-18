@@ -2,15 +2,10 @@
 title: Linear-integratie instellen
 description: Meld je aan bij Linear, verbind de Linear-automatisering van een werkruimte en kies Linear als ticketingprovider voor nieuwe tickets.
 slug: nl-NL/handleiding/gidsen/linear-integratie
-sourceHash: 659da2b1cb60ad87223fb94f802f79ef5c61598b
+sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
 ---
 
-Linear heeft in Control Center twee identiteiten, en beide zijn aanmeldingen in
-de browser: die van jou, voor wat jij doet, en de Control Center-app van de
-werkruimte, voor wat agenten en pipelines doen. Tickets, projecten, links,
-medewerkers, delegatie en toewijzing werken allemaal tegen de eigen database van
-Control Center, zonder dat er een externe dienst nodig is — zie
-[Tickets maken en beheren](/nl-NL/handleiding/gidsen/tickets-beheren/).
+Linear heeft in Control Center twee identiteiten, en beide zijn aanmeldingen in de browser: die van jou, voor wat jij doet, en de Control Center-app van de werkruimte, voor wat agenten en pipelines doen. Voor tickets die in Control Center zelf worden bewaard heb je geen van beide nodig; zie [Tickets maken en beheren](/nl-NL/handleiding/gidsen/tickets-beheren/).
 
 ## Vereisten
 
@@ -26,9 +21,7 @@ Control Center, zonder dat er een externe dienst nodig is — zie
 1. Ga naar **Instellingen → Werkruimte → Integraties** en zoek de kaart **Tickets**
 2. Zet **Ticketingprovider** op **Linear**
 
-Tickets die je vanaf dan aanmaakt, krijgen het stempel `provider: linear`.
-**Lokaal** houdt tickets in de eigen database van deze server en verbergt de
-Linear-rijen: er valt niets te authenticeren.
+Tickets die je vanaf dan aanmaakt, zijn Linear-tickets. **Lokaal** houdt tickets in de eigen database van deze server en verbergt de Linear-rijen. Jira en ClickUp staan vermeld maar zijn nog niet beschikbaar.
 
 ## Inloggen bij Linear
 
@@ -61,14 +54,11 @@ van als een persoon.
 De rij toont daarna "Verbonden met _je Linear-werkruimte_". Alleen beheerders van
 de werkruimte kunnen hem verbinden of loskoppelen.
 
-In de sandbox van een agent komen geen Linear-inloggegevens: agenten schrijven
-tickets via de eigen tools van Control Center, die eerst de regel **Naar een
-externe tracker schrijven** raadplegen.
+Agenten schrijven tickets via de eigen tools van Control Center, die eerst de regel **Naar een externe tracker schrijven** raadplegen.
 
 ## Je eigen Linear-applicatie registreren
 
-Gebruik je eigen applicatie als je **Mijn eigen apps gebruiken** hebt gekozen.
-De applicatie van de server geldt alleen onder **Mijn eigen apps gebruiken**. Met de Connect van Control Center of een eigen Connect verzorgt Connect Linear, en de applicatie van de server en de service-API-sleutel blijven opgeslagen maar ongebruikt. Een werkruimte op eigen apps ([hieronder](#geef-één-werkruimte-een-eigen-linear-app)) gebruikt in plaats daarvan de eigen applicatie, ongeacht de modus van de server.
+Gebruik je eigen app wanneer je **Mijn eigen apps gebruiken** hebt gekozen; onder Connect blijven de app van de server en de service-API-sleutel opgeslagen maar ongebruikt.
 
 1. Maak een OAuth-applicatie aan op
    [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
@@ -78,9 +68,7 @@ De applicatie van de server geldt alleen onder **Mijn eigen apps gebruiken**. Me
    `<server origin>/oauth/linear_app/callback`
 3. Plak de **Client-id** in het blok Linear
 
-Er is geen client-secret: de server meldt zich aan met PKCE. De refreshtokens van
-Linear verlopen na 30 dagen zonder gebruik, dus de server vernieuwt één keer per
-dag elke Linear-aanmelding die ouder is dan 20 dagen.
+Er is geen clientgeheim: de server meldt zich aan met PKCE.
 
 Hetzelfde blok neemt een optionele **Service-API-sleutel** aan. Dat zijn de eigen
 Linear-inloggegevens van de server voor automatisering in werkruimtes die geen
@@ -103,7 +91,7 @@ ongeacht hoe de server mensen aanmeldt. Er wordt nooit teruggevallen op de appli
 zolang er geen client-id is, staat Linear uit in deze werkruimte en zegt de kaart wat er ontbreekt. De
 service-API-sleutel wordt alleen hier gebruikt; zonder die sleutel vereist synchronisatie **Linear verbinden voor automatisering**.
 
-**Mijn eigen apps gebruiken** dekt alle providers tegelijk: GitHub, Google Agenda en GIF-zoeken draaien ook alleen op de eigen apps van de werkruimte, elk ingesteld naast de provider op dezelfde pagina. Het wisselen van de aanmeldapps van de werkruimte, of het wijzigen van het client-id van de werkruimte, meldt iedereen in deze werkruimte af bij Linear en koppelt de automatisering los. Zij melden zich opnieuw aan via de nieuwe applicatie. De opgeslagen velden blijven staan wanneer de werkruimte terugschakelt naar een andere keuze, maar worden alleen gebruikt onder **Mijn eigen apps gebruiken**. Geheimen zijn alleen schrijfbaar: de kaart toont alleen of er een is opgeslagen. Andere werkruimten op de server worden niet beïnvloed.
+Wanneer je de aanmeldapps van de werkruimte wisselt, of het client-id van de werkruimte wijzigt, worden alle leden van deze werkruimte uitgelogd bij Linear en wordt hun automatisering losgekoppeld. Ze melden zich opnieuw aan via de nieuwe applicatie.
 
 ## Problemen oplossen
 
@@ -127,7 +115,6 @@ Control Center-server.
 
 - [Tickets maken en beheren](/nl-NL/handleiding/gidsen/tickets-beheren/)
 - [GitHub-integratie instellen](/nl-NL/handleiding/gidsen/github-integratie/)
-- [API-sleutels beheren](/nl-NL/handleiding/gidsen/api-sleutels/)
 
 ## Gerelateerde concepten
 

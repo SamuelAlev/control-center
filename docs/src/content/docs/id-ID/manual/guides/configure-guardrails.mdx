@@ -2,168 +2,69 @@
 title: Konfigurasi pagar pengaman
 description: Tetapkan aturan izinkan, tanyakan dulu, dan tolak untuk tindakan agen, uji aturannya dengan “Bagaimana jika?”, dan sesuaikan otonomi per space.
 slug: id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman
-sourceHash: 813ec225499d4a47a071bf30855e384471dd0a53
+sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
 ---
 
-Panduan ini menunjukkan cara mengonfigurasi pagar pengaman: aturan yang
-menentukan apakah tindakan agen dijalankan, meminta persetujuan lebih dulu,
-atau ditolak.
+Pagar pengaman memutuskan apakah tindakan agen berjalan, meminta persetujuan terlebih dahulu, atau ditolak. Pagar pengaman ditegakkan di sisi server pada titik alat itu dipanggil, tidak pernah lewat instruksi di dalam prompt. Menulis aturan memerlukan peran `admin`.
 
-Pagar pengaman mencakup empat belas kelas efek yang dideklarasikan setiap alat
-yang mengubah keadaan. Semuanya ditegakkan di sisi server pada titik alat itu
-dipanggil, tidak pernah lewat instruksi di dalam prompt.
-
-## Tetapkan keputusan untuk kelas aksi
+## Tetapkan keputusan untuk sebuah tindakan
 
 1. Buka **Pengaturan → Ruang kerja → Izin agen**
 2. Pilih cakupan dengan kontrol tersegmentasi: **Ruang kerja**, **Agen** (lalu
    pilih agennya), atau **Space** (lalu pilih space tersebut)
-3. Pada baris kelas aksi, pilih **Izinkan**, **Tanyakan dulu**, atau **Tolak**
+3. Pada baris tindakan, pilih **Izinkan**, **Tanyakan dulu**, atau **Tolak**
 4. Untuk menghapus aturan yang Anda tetapkan, tekan tombol reset yang muncul di
    ujung baris itu (**Kembalikan ke diwariskan**) — keputusannya kembali ke
    cakupan yang lebih luas
 
-Setiap baris menampilkan pengaturan aksi sebagai tag status dan badge yang
-menunjukkan asalnya: **Cakupan ini**, **Diwariskan**, atau **Default bawaan**.
-Matriks ini diselesaikan pada mode Agen (`chat`), sehingga **Preset mode** tidak
-pernah muncul di sini — gunakan “Bagaimana jika?” dengan mode hanya-baca yang
-dipilih untuk melihat lapisan itu.
+Setiap baris menunjukkan asal pengaturannya: **Cakupan ini**, **Diwariskan**, atau **Default bawaan**. **Hapus ruang, pipeline, dan run** serta **Ubah pipeline, pemicu, dan jadwal** tidak menawarkan **Izinkan**: seseorang harus menjawab setiap satu. Tindakan dan default-nya tercantum di [Pagar pengaman](/id-ID/panduan-pengguna/konsep/pagar-pengaman/#actionclass-taksonomi-yang-sengaja-ditutup).
 
-Menulis aturan membutuhkan peran `admin`. Membaca matriksnya tidak.
+Cakupan yang lebih sempit menang: aturan **Space** mengalahkan aturan **Agen**, yang mengalahkan aturan **Ruang kerja**, sehingga **Izinkan** di tingkat ruang kerja tidak menimpa **Tolak** yang ditetapkan untuk sebuah space. **Tanyakan dulu** tanpa ada yang tersambung untuk menjawabnya akan ditolak.
 
 Titik pemeriksaan: tetapkan **Push ke remote** ke **Tolak** pada cakupan ruang
 kerja, lalu jalankan “Bagaimana jika?” di bawah untuk `git push origin main`.
 Hasilnya terbaca `deny` dengan sumber `workspace`.
 
+## Mulai dari templat
+
+1. Pada halaman yang sama, di bawah **Templat kebijakan**, pilih **Ketat**, **Seimbang**, atau **Permisif**, lalu tekan **Terapkan**
+2. Sesuaikan baris tunggal dalam matriks seperti di atas
+
+Sebuah templat menulis aturan ruang kerja biasa, menggantikan pengaturan ruang kerja Anda untuk setiap aksi yang disebutkannya. Setiap templat menolak push ke `main`, `master`, `release/*`, dan `production`. **Salin kebijakan** dan **Tempel kebijakan** memindahkan aturan ruang kerja ke ruang kerja lain.
+
 ## Tinjau dan cabut persetujuan sementara
 
-Menjawab kartu persetujuan dengan **Setujui selama 8 jam** menulis persetujuan sementara: aturan yang membiarkan jenis aksi yang sama lolos tanpa bertanya sampai berakhir. Setiap persetujuan tercantum di halaman ini, di bawah aksi yang menjadi miliknya.
+Menjawab kartu persetujuan dengan **Setujui selama 8 jam** menulis persetujuan sementara: aturan yang membiarkan jenis aksi yang sama lolos tanpa bertanya sampai berakhir.
 
 1. Buka **Pengaturan → Ruang kerja → Izin agen** dan pilih cakupannya. Persetujuan ditulis untuk space tempat pertanyaan itu berasal, jadi pilih **Space** lalu space tersebut
-2. Di bawah baris aksi, baca entrinya: apa yang diizinkannya (misalnya push ke branch yang cocok dengan `feature/**`), kata **Persetujuan sementara**, siapa yang memberinya jika itu orang lain, dan kapan berakhir
+2. Di bawah baris aksi, baca entrinya: apa yang diizinkannya (misalnya push
+   ke branch yang cocok dengan `feature/**`), siapa yang memberinya, dan kapan berakhir
 3. Untuk mengakhirinya sekarang, arahkan kursor ke entri dan tekan **Cabut**. Agen akan bertanya lagi mulai dari aksi berikutnya
 
-Baris tetap menampilkan pengaturan aksi itu sendiri, dan sebuah baris di bawahnya menghitung kasus yang tercantum di bawah ini yang tetap diizinkan. Aturan bersyarat yang ditulis oleh sebuah templat muncul dalam daftar yang sama, dan aturan perintah muncul di grup **Perintah** setelah aksi terakhir. Di cakupan ruang kerja, catatan di bawah ringkasan menghitung persetujuan sementara yang ditetapkan untuk space atau agen tunggal. Di space atau agen, catatan itu menghitung persetujuan ruang kerja, yang juga berlaku di sana.
-
-Persetujuan sementara hanya menghemat satu pertanyaan. Ia tidak pernah menimpa **Tolak**: jika Anda menetapkan aksi ke **Tolak** selagi persetujuan sementara untuk aksi itu masih berlaku, entri persetujuan itu menampilkan **tidak berlaku saat ditolak** sampai persetujuan itu berakhir atau Anda mencabutnya. Mengubah pengaturan aksi membiarkan persetujuan sementaranya tetap ada, dan mencabut salah satunya membiarkan pengaturan tetap ada.
-
-## Memahami cara keputusan diselesaikan
-
-Penyelesaiannya adalah **spesifisitas lebih dulu, lalu keketatan**:
-
-1. Aturan **Space**, lalu **Agen**, lalu **Ruang kerja**. Cakupan pertama yang
-   memiliki aturan yang cocoklah yang memutuskan dan penyelesaian berhenti
-2. Jika tidak ada aturan yang cocok, **preset mode** berlaku — mode hanya-baca
-   (rencana, tinjauan, orkestrasi) menolak dua belas dari empat belas kelas
-3. Jika mode tidak menentukan apa pun, **default bawaan** yang berlaku
-
-Dalam satu cakupan, aturan perintah diselesaikan berdasarkan prefiks yang cocok
-paling panjang, dan konflik yang sama spesifiknya diselesaikan secara **paling
-ketat** — tolak mengalahkan tanyakan dulu, yang mengalahkan izinkan. Tindakan
-yang mendeklarasikan beberapa kelas diselesaikan satu per satu secara independen,
-lalu digabungkan secara paling ketat.
-
-:::caution[Izinkan tidak mengalahkan tolak]
-Aturan yang lebih sempit menang berdasarkan spesifisitas, dan seri diputus oleh
-keketatan — jadi **Izinkan** pada cakupan ruang kerja tidak menimpa **Tolak** di
-mana pun.
-:::
-
-Keputusan **Tanyakan dulu** memunculkan satu prompt persetujuan yang mencakup
-setiap kelas yang diselesaikan menjadi `prompt`. **Tanpa pemberi persetujuan
-yang terhubung, keputusan itu ditolak**, baik untuk perintah shell maupun
-panggilan alat harness. Itu memang disengaja: eksekusi tanpa gerbang lebih buruk
-daripada eksekusi yang ditolak.
-
-### Kelas aksi dan default bawaan
-
-| Kelas aksi                   | Default bawaan |
-| ---------------------------- | -------------- |
-| Hapus file                   | Tanyakan dulu  |
-| Tulis di luar pohon kerja    | Izinkan        |
-| Buat commit                  | Izinkan        |
-| Push ke remote               | Tanyakan dulu  |
-| Buka pull request            | Tanyakan dulu  |
-| Perbarui atau gabungkan pull request | Tanyakan dulu |
-| Tulis ke pelacak eksternal   | Tanyakan dulu  |
-| Akses jaringan               | Izinkan        |
-| Baca secret                  | Izinkan        |
-| Instal paket                 | Izinkan        |
-| Jalankan proses              | Izinkan        |
-| Ubah struktur ruang kerja    | Izinkan        |
-| Kendalikan enclosure (rig)   | Izinkan        |
-| Jalankan perintah di host    | Tanyakan dulu  |
-
-Taksonomi ini tertutup. Alat baru yang dirilis tanpa mendeklarasikan kelasnya
-akan gagal dalam uji ratchet di CI, sehingga tidak ada yang hadir dengan
-himpunan efek yang kosong secara diam-diam.
+Persetujuan sementara tidak pernah menimpa **Tolak**: jika Anda menetapkan aksi ke **Tolak** selagi satu persetujuan berjalan, entrinya menampilkan **tidak berlaku saat ditolak** sampai persetujuan itu berakhir atau Anda mencabutnya.
 
 ## Uji aturan memakai “Bagaimana jika?”
 
-Sebelum mengubah aturan, periksa bagaimana kebijakan saat ini sudah
-menyelesaikannya.
-
 1. Di halaman yang sama, gulir ke **Bagaimana jika?**
-2. Pilih **Aksi** (salah satu dari empat belas kelas)
-3. Secara opsional isi **Perintah** (misalnya `git push origin main`),
-   **Agen**, **Ruang**, dan **Mode**
+2. Pilih **Aksi**
+3. Secara opsional isi **Perintah (opsional)** (misalnya `git push origin main`), **Agen (opsional)**, **Ruang (opsional)**, dan **Mode**
 4. Baca hasilnya: keputusan, alasannya, dan **Sumber:**
 
-“Bagaimana jika?” menjalankan resolver yang sama dengan yang dipakai jalur
-penegakan, terhadap aturan aktif Anda, sehingga jawabannya persis. Jika persetujuan sementara yang memutuskan, sumbernya berbunyi **Persetujuan sementara** diikuti cakupannya. Jika jawabannya mengejutkan Anda, ubah aturan di matriks di atas lalu jalankan “Bagaimana jika?” lagi.
+Probe menjalankan resolver yang sama dengan yang dijalankan agen, sehingga jawabannya tepat. Pilih mode hanya-baca untuk melihat lapisan **Preset mode**, yang tidak ditampilkan oleh matriks.
 
 ## Tetapkan dial otonomi sebuah space
 
-Dial ini berlaku per agen per space dan digabungkan dengan aturan, bukan
-menggantikannya.
-
 1. Buka space tersebut
 2. Buka **Kelola peserta** dari header space
-3. Di bawah **Otonomi** pada baris agen, pilih sebuah level:
+3. Di bawah **Otonomi** pada baris agen, pilih **Default**, **Hanya usulkan**, **Bertindak dengan persetujuan**, atau **Bertindak bebas**
 
-| Level                     | Efek                                                                                              |
-| ------------------------- | --------------------------------------------------------------------------------------------------- |
-| **Bawaan**                | Tidak ada pengaturan space — berperilaku seperti **Bertindak dengan persetujuan**                 |
-| **Hanya usulkan**         | Setiap alat yang melewati gerbang ditolak langsung, dengan pesan yang memberi tahu agen agar mengusulkan tindakan itu sebagai gantinya |
-| **Bertindak dengan persetujuan** | Tindakan berisiko mengenai gerbang persetujuan fail-closed                                 |
-| **Bertindak bebas**       | Menyetujui di muka apa pun yang tidak diselesaikan menjadi deny keras                             |
-
-:::caution[Bertindak bebas menelan setiap prompt]
-Di bawah **Bertindak bebas**, keputusan **Tanyakan dulu** diberikan tanpa
-menanyakan Anda. Hanya `deny` — dari aturan, dari preset mode, atau dari default
-bawaan — yang masih memblokir. Gunakan opsi ini saat Anda sedang mengawasi
-space, bukan sebagai pengaturan default.
-:::
-
-Dial ini hanya menjangkau harness bawaan. Adapter Claude Code menjalankan
-alatnya sendiri di luar gerbang ini.
+**Hanya usulkan** menolak setiap aksi yang digerbangi, dan agen mengusulkannya dalam pesan sebagai gantinya. **Bertindak bebas** hanya melewati pertanyaan yang tidak diminta aturan mana pun; aturan **Tanyakan dulu** tetap bertanya. **Default** berperilaku seperti **Bertindak dengan persetujuan**.
 
 ## Ketahui di mana pagar pengaman tidak menjangkau
 
-Tabel **Di mana aturan ditegakkan** di bagian bawah halaman yang sama adalah
-versi dalam aplikasi dari hal ini: untuk setiap kelas efek, tabel itu menyatakan
-apakah setiap runner menangkapnya di gerbang kebijakan, membiarkannya ke
-sandbox, atau tidak dapat mencegatnya sama sekali.
-
-- **Adapter Claude Code** hanya sebagian melewati gerbang untuk panggilan
-  alatnya sendiri. Claude Code dijalankan dengan
-  `--dangerously-skip-permissions`, sehingga panggilan baca, tulis, dan edit-nya
-  tidak pernah melewati pagar pengaman. Perintah bash-nya mencapai pagar
-  pengaman melalui hook yang mengklasifikasikan baris perintah, dan push-nya
-  melewati gateway push seperti milik agen mana pun. Permukaan alat MCP yang
-  dipanggilnya kembali dan perintah shell yang dijalankan Control Center untuk
-  memulainya juga melewati gerbang.
-- **Verba keluaran milik sebuah mode** (`submit_plan`, `propose_orchestration`)
-  dipakukan dan tidak pernah dapat ditolak — jika tidak, sebuah mode secara
-  struktural tidak akan mampu menghasilkan satu-satunya keluarannya.
-- **Apakah sandbox menopang aturan-aturan ini bergantung pada host.** Di tempat
-  `cc_server` menemukan backend, ia membungkus CLI Claude Code dan alat `bash`
-  milik harness, sehingga aturan yang tidak Anda tulis pun masih memiliki dasar
-  OS di bawahnya. Di **Windows tidak ada dasar itu** dan di Linux atau WSL2
-  tanpa `bwrap` dan `socat` juga tidak ada — di sana, pagar pengaman plus
-  permukaan alat milik mode merupakan keseluruhan penegakannya, bukan lapisan
-  keduanya. Periksa Anda berada di kasus yang mana dengan
-  [Konfigurasi kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/kebijakan-sandbox/).
+- **Pembacaan Claude Code** tidak pernah melewati penjaga. Perintah shell, penulisan file, dan panggilan web-nya melewatinya, dan push-nya melalui gerbang push seperti push agen lainnya.
+- **Verba keluaran milik sebuah mode** (`submit_plan`, `propose_orchestration`) tidak diblokir oleh **Hanya usulkan**, sehingga mode tetap dapat menyampaikan keluarannya.
+- **Tanpa sandbox**, aturan ini adalah seluruh penegakan, bukan lapisan kedua. Periksa kasus mana yang berlaku untuk Anda dengan [Konfigurasikan kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/kebijakan-sandbox/#periksa-apakah-run-agen-anda-di-sandbox).
 
 ## Panduan terkait
 

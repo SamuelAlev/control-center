@@ -2,92 +2,59 @@
 title: Guardrail — satu polisi untuk setiap tindakan yang mengubah keadaan
 description: Mengapa Control Center menyalurkan setiap kesan sampingan ejen melalui satu enjin allow/prompt/deny, mengapa taksonomi ActionClass sengaja dibiarkan kecil dan apa yang sebenarnya diubah oleh dail autonomi.
 slug: ms-MY/manual-pengguna/konsep/guardrail
-sourceHash: bb98b2ca26ae104ab7701d4d381cd5c41d25d32f
+sourceHash: a2ef3ba771a3ecea9a3984566e6e79e5ecae77f6
 ---
 
-Ejen dalam Control Center boleh memadam fail, push cawangan, menerbitkan pull
-request dan memanggil API luaran. Setiap satu daripadanya ialah _jenis_ risiko
-yang berbeza, dan untuk masa yang lama hanya satu daripadanya — perintah shell —
-mempunyai polisi. Guardrail wujud untuk menjawab satu soalan secara seragam,
-bagi setiap tindakan yang mengubah keadaan yang boleh dilakukan oleh ejen,
-tanpa mengira runtime atau alat yang mencadangkannya: **adakah ini dibenarkan,
-adakah ia memerlukan kelulusan, atau adakah ia ditolak?**
+Ejen dalam Control Center boleh memadam fail, push cawangan, menerbitkan pull request dan memanggil API luaran. Guardrail menjawab satu soalan secara seragam, bagi setiap tindakan yang mengubah keadaan yang boleh dilakukan oleh ejen, tanpa mengira runtime atau alat yang mencadangkannya: **adakah ini dibenarkan, adakah ia memerlukan kelulusan, atau adakah ia ditolak?**
 
 ## Satu enjin, setiap titik penyempitan
 
-Terdapat tepat satu enjin polisi. Ia dirujuk pada setiap titik tempat sesuatu
-tindakan boleh keluar daripada sistem: daftar alat harness terbina, pintu
-penghantar MCP di sisi pelayan dan mutasi operasi repo. Peraturan yang ditulis
-sekali oleh itu terpakai kepada runtime terbina dan CLI ejen luaran sama rata —
-tiada laluan kedua yang lebih senyap untuk mengelilinginya. Peraturan juga boleh memadankan awalan
-perintah dan bukan kelas tindakan; kedua-dua bentuk itu wujud dalam
-stor yang sama.
+Hanya ada satu enjin polisi. Ia dirujuk di mana-mana tindakan boleh keluar dari sistem: alat ejen terbina, alat yang Control Center sajikan kepada Claude Code, shell Claude Code sendiri, alat tulis fail dan web (melalui hook), gerbang push dan operasi yang orang jalankan dalam apl. Oleh itu, satu peraturan yang ditulis sekali terpakai untuk setiap adapter, dan panggilan daripada skrip [mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/#kelulusan-dan-soalan) melalui gerbang yang sama seperti panggilan terus.
 
-Namun, enjin ini bukan pengganti kotak pasir OS, dan kotak pasir bukan
-penggantinya. Kedua-duanya menjawab soalan yang berbeza: guardrail menentukan
-sama ada panggilan yang dapat dilihat oleh Control Center dibenarkan berlaku
-sama sekali, manakala kotak pasir mengehadkan ke mana proses yang terhasil
-boleh menjangkau. `cc_server` menerapkan kotak pasir di tempat hos menawarkan
-backend — tetapi [Windows tidak menawarkannya dan Linux memerlukan `bwrap` dan
-`socat`](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/). Pada hos
-seperti itu, hanya larian pemilik pelayan yang dimulakan, melainkan pemilik mematikan kotak pasir untuk semua orang dengan `--sandbox off`. Bagi mana-mana larian yang dimulakan tanpa kotak pasir, guardrail ialah lapisan penguatkuasaan paling luar dan bukan polisi
-yang berdiri di atas lantai, dan itu wajar diketahui apabila anda memutuskan
-sejauh mana kebebasan yang ingin diberikan.
-
-### Panggilan yang dibuat oleh skrip
-
-Skrip [mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/) memanggil alat dalam kod, banyak pada satu masa, tetapi setiap panggilannya ialah panggilan alat berasingan kepada enjin. Ia melalui gate harness atau gate penghantar MCP yang sama seperti panggilan langsung, dengan peraturan yang sama, gesaan kelulusan yang sama dan entri audit yang sama, dan tiada apa yang dilakukannya diluluskan kerana panggilan `repl` yang memulakannya diluluskan.
-
-Dua peraturan tambahan terpakai kepada panggilan daripada skrip, kerana satu skrip boleh membuat ratusan panggilan dan menangkap setiap penolakan:
-
-- paling banyak 10 panggilannya sampai kepada seseorang untuk kelulusan; panggilan berikutnya yang memerlukan seseorang ditolak tanpa kad;
-- apabila seseorang menolak salah satu panggilannya, baki panggilannya yang memerlukan kelulusan ditolak tanpa bertanya.
-
-Kad yang dibangkitkan oleh skrip memberitahu anda demikian dan membenarkan anda membuka skrip. Jika skrip tamat semasa kad itu terbuka, kad itu ditarik balik, dan jawapan yang tiba selepas itu direkodkan sebagai penolakan dan tidak meluluskan apa-apa.
+Enjin ini bukan pengganti kotak pasir OS, dan kotak pasir bukan pengganti enjin ini. Guardrail memutuskan sama ada panggilan yang dapat dilihat oleh Control Center dibenarkan berlaku sama sekali; kotak pasir mengehadkan ke mana proses yang terhasil boleh menjangkau. Bagi mana-mana larian yang dimulakan [tanpa kotak pasir](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/#ejen-pada-hos-tanpa-kotak-pasir), guardrail ialah lapisan penguatkuasaan paling luar, dan itu wajar diketahui apabila anda memutuskan sejauh mana kebebasan yang ingin diberikan.
 
 ## ActionClass: taksonomi yang sengaja ditutup
 
-Setiap alat yang mengubah keadaan mengisytiharkan **ActionClasses** mana yang
-menjadi miliknya, daripada himpunan tertutup yang mengandungi empat belas kelas
-kesan. Enam daripadanya bertanya dahulu secara lalai; yang selebihnya
-membenarkan, dan peraturanlah yang mengubahnya.
+Setiap alat yang mengubah keadaan mengisytiharkan **kelas tindakan** mana yang menjadi miliknya, daripada himpunan tertutup lapan belas kelas. Sepuluh daripadanya bertanya dahulu secara lalai; yang selebihnya membenarkan, dan peraturanlah yang mengubahnya.
 
-| Kelas                      | Lalai terbina    | Apa yang dicakup                                                     |
-| -------------------------- | ---------------- | -------------------------------------------------------------------- |
-| `fileDelete`               | **Tanya dahulu** | Memadam fail (tulisan berbentuk padam, `rm`)                         |
-| `gitPush`                  | **Tanya dahulu** | Push ke remote git                                                   |
-| `prCreate`                 | **Tanya dahulu** | Membuka pull request                                                 |
-| `prPublish`                | **Tanya dahulu** | Menerbitkan semakan, mencantumkan PR                                 |
-| `vendorSyncWrite`          | **Tanya dahulu** | Menulis ke penjejak tiket luaran (Linear, Jira, penyegerakan GitHub) |
-| `fileWriteOutsideWorktree` | benarkan         | Menulis fail di luar worktree terasing                               |
-| `gitCommit`                | benarkan         | Mencipta commit git                                                  |
-| `networkEgress`            | benarkan         | Keluaran rangkaian (pengambilan web, HTTP sewenang-wenangnya)        |
-| `secretAccess`             | benarkan         | Membaca rahsia atau kelayakan                                        |
-| `packageInstall`           | benarkan         | Memasang pakej (npm, pip, pub, brew)                                 |
-| `processSpawn`             | benarkan         | Menjalankan proses (shell dan apa-apa yang memanggil shell)          |
-| `workspaceMutation`        | benarkan         | Mengubah struktur ruang kerja (repo, ruang, ejen)                    |
-| `enclosureControl`         | benarkan         | Mengawal persekitaran terasing (stesen): menghidupkan VM, menghantar input kepadanya |
-| `hostExecution`            | **Tanya dahulu** | Menjalankan arahan pada pelayan hos di luar mana-mana kotak pasir atas permintaan ejen: tugas persekitaran, proses, timbunan compose, dan `eval` apabila kernelnya berjalan tanpa kurungan |
+| Tindakan | Kelas | Lalai terbina | Apa yang dicakup |
+| --- | --- | --- | --- |
+| **Padam fail** | `fileDelete` | Tanya dahulu | Memadam fail (tulisan berbentuk padam, `rm`) |
+| **Tulis di luar worktree** | `fileWriteOutsideWorktree` | Benarkan | Menulis fail di luar worktree terasing |
+| **Cipta commit** | `gitCommit` | Benarkan | Mencipta commit git |
+| **Push ke remote** | `gitPush` | Tanya dahulu | Push ke remote git |
+| **Buka pull request** | `prCreate` | Tanya dahulu | Membuka pull request |
+| **Kemas kini atau gabungkan pull request** | `prPublish` | Tanya dahulu | Mengulas, menyunting, menyemak atau menggabungkan pull request |
+| **Tulis ke penjejak luaran** | `vendorSyncWrite` | Tanya dahulu | Menulis tiket ke Linear, Jira atau GitHub |
+| **Akses rangkaian** | `networkEgress` | Benarkan | Sama ada kotak pasir mempunyai rangkaian, dan pengambilan web |
+| **Baca rahsia** | `secretAccess` | Benarkan | Membaca rahsia atau kelayakan |
+| **Pasang pakej** | `packageInstall` | Benarkan | Memasang pakej (npm, pip, pub, brew) |
+| **Jalankan proses** | `processSpawn` | Benarkan | Menjalankan proses (shell dan apa-apa yang memanggil shell) |
+| **Ubah struktur ruang kerja** | `workspaceMutation` | Benarkan | Menukar repositori dan ejen |
+| **Kawal persekitaran terasing (stesen)** | `enclosureControl` | Benarkan | Menghidupkan VM, menghantar input kepadanya |
+| **Jalankan arahan pada hos** | `hostExecution` | Tanya dahulu | Menjalankan arahan pada pelayan hos di luar mana-mana kotak pasir atas permintaan ejen: tugas persekitaran, proses, timbunan compose, dan `eval` apabila kernelnya berjalan tanpa kurungan |
+| **Tukar ruang, perbualan dan larian** | `controlPlaneWrite` | Tanya dahulu | Mencipta atau menukar ruang atau perbualan, berkongsi ruang, menjeda atau menghentikan larian lain, melumpuhkan pipeline |
+| **Mula larian dalam ruang dan pipeline lain** | `runStart` | Tanya dahulu | Membangunkan ejen dalam ruang lain, memulakan atau mencuba semula pipeline, menyambung semula larian |
+| **Padam ruang, pipeline dan larian** | `controlPlaneDelete` | Sentiasa bertanya | Memadam ruang, pipeline, pencetus, jadual, larian pipeline |
+| **Ubah pipeline, pencetus dan jadual** | `automationChange` | Sentiasa bertanya | Menyimpan atau mendayakan pipeline, menyimpan atau mengaktifkan pencetus, menyimpan jadual |
 
-Lapan kelas yang membenarkan secara lalai dipilih dengan andaian bahawa lantai
-kotak pasir terpakai di bawahnya. Ia terpakai di tempat hos menawarkan backend,
-dan tidak terpakai di bawah `--sandbox off`, mahupun untuk larian pemilik sendiri
-pada Windows atau pada mesin Linux yang tiada `bwrap` dan `socat`. Jika anda mahu
-`fileWriteOutsideWorktree` atau `packageInstall` dikawal di situ, itulah peraturan
-yang perlu anda tulis sendiri.
+Kelas yang membenarkan secara lalai mengandaikan kotak pasir di bawahnya. Apabila larian tiada kotak pasir, mengawal **Tulis di luar worktree** atau **Pasang pakej** ialah peraturan yang anda perlu tulis.
 
-Himpunan ini ditutup dengan sengaja. Alat pengubah baharu yang tidak
-mengisytiharkan sebarang kelas akan gagal dalam ujian ratchet, jadi taksonomi
-hanya boleh berkembang melalui keputusan yang eksplisit dan berhujah —
-“kekacauan taksonomi ialah kematian ciri ini.” Empat belas kelas cukup untuk
-menyatakan polisi yang benar-benar ditulis orang (jangan sekali-kali push tanpa
-bertanya, jangan sekali-kali memadam di luar worktree, sentiasa benarkan
-bacaan) dan cukup sedikit sehingga UI tetapan kekal mudah difahami.
+Set ini sengaja ditutup: alat baharu yang tidak mengisytiharkan kelas gagal dalam ujian, jadi senarai ini hanya berkembang melalui keputusan yang disengajakan dan kekal cukup pendek untuk dibaca pada satu skrin.
+
+### Kelas tentang Control Center sendiri
+
+Empat kelas terakhir meliputi ejen yang mengendalikan Control Center dan bukan kod anda (lihat [Alat Control Center](/ms-MY/manual-pengguna/rujukan/alat-mcp/#alat-control-center)). Alat sedemikian bertindak sebagai ahli yang diwakili oleh larian, dengan hak ahli itu dibaca pada masa panggilan dibuat, dan melakukan apa yang klik ahli itu sendiri akan lakukan. Kelas-kelas ini berbeza daripada yang lain dalam tiga cara:
+
+- **Seseorang mesti berada di belakang larian.** Panggilan yang mengisytiharkan salah satu daripadanya ditolak, sebelum sebarang kad, apabila larian bertindak untuk tiada sesiapa: langkah pipeline yang tiada siapa mulakan secara manual, larian yang ejen lain bangunkan. Larian yang dimulakan oleh jadual anda sendiri bertindak untuk anda: ia bertanya kepada anda, dan kad yang tiada siapa jawab [luput sebagai ditolak](/ms-MY/manual-pengguna/panduan-cara/jadual-panggilan-bangun/).
+- **Hanya orang itu atau pentadbir ruang kerja menjawab kad.** Ahli lain yang meluluskannya akan meminjamkan hak yang bukan milik mereka. Teks kad ditulis oleh pelayan daripada apa yang ia cari (nama ruang, berapa banyak perbualan yang dipadam), bukan oleh ejen.
+- **Dua daripadanya tidak boleh dibenarkan.** `controlPlaneDelete` dan `automationChange` menerima **Tanya dahulu** atau **Tolak** dan tidak sekali-kali **Benarkan**: tiada peraturan pada mana-mana skop, tiada templat postur, tiada kelulusan berterusan dan tiada tahap autonomi melangkau kad itu, dan kad itu tidak menawarkan "ingat ini".
+
+`controlPlaneWrite` dan `runStart` bertanya secara lalai dan menerima peraturan **Benarkan** seperti kelas lain.
 
 ## Peraturan dan penyelesaian skop
 
-Peraturan memetakan `(scope, ActionClass | command prefix) → allow | prompt | deny`.
-Skop bersarang daripada yang paling khusus kepada yang paling umum:
+Peraturan memetakan `(scope, ActionClass | command prefix) → allow | prompt | deny`. Peraturan ditetapkan di **Tetapan → Ruang kerja → Kebenaran ejen**, tempat probe "bagaimana jika" menunjukkan peraturan mana yang akan memutuskan sesuatu tindakan (lihat [Konfigurasi guardrail](/ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail/)). Skop bersarang daripada yang paling khusus kepada yang paling kurang khusus:
 
 **ruang > ejen > ruang kerja > praset modus > lalai terbina**
 
@@ -107,183 +74,54 @@ Dua keputusan membawa jaminan keras:
   secara paling ketat; apabila beberapa kelas bertanya dahulu, satu pengesahan
   menyenaraikan kesemuanya.
 
-Tiada selak bagi setiap giliran, dan itu memang disengajakan. Setiap panggilan
-alat menyelesaikan semula polisi dari awal, jadi permintaan berulang untuk
-tindakan yang sama dihadkan oleh kelulusan sementara milik pengendali sendiri, bukan oleh apa-apa yang berskop giliran.
+Preset mod baca sahaja menolak setiap kelas kecuali **Akses rangkaian** dan **Baca rahsia**: penyelidikan ialah tujuan mod itu.
 
 ## Peraturan peringkat argumen
 
-Peraturan boleh mengekang ARGUMEN sesuatu tindakan, bukan hanya kata kerjanya.
-“Boleh push” dan “boleh push ke `feature/*`” ialah dakwaan yang berbeza, dan
-hanya dakwaan kedua yang merupakan kawalan — pintu keupayaan yang hanya
-membenarkan kata kerjanya ialah bentuk di sebalik kebanyakan insiden ejen yang
-dilaporkan secara terbuka.
-
-Kekangan boleh menamakan:
-
-- **laluan** — corak glob (`repos/**`, `!**/.env`)
-- **ref** — ref git, dengan penafian `!` (`['**', '!main']` dibaca sebagai
-  “mana-mana cawangan kecuali main”)
-- **hos** — destinasi rangkaian, dengan kad bebas subdomain (`*.internal`)
-- **perintah** — awalan perintah, dipadankan pada sempadan perkataan
-- **alat** — alat tepat yang dinamakan oleh sesuatu panggilan, supaya kelulusan boleh meliputi satu alat dan bukan setiap alat dengan kesan yang sama
-- **siling** — `maxCount` / `maxMicros`, jadi “padam sehingga 50 fail” boleh
-  dinyatakan
-
-Tiga sifat terhasil daripada mengekalkan tatabahasa yang tertutup dan tanpa
-gelung, dan ketiga-tiganya itulah tujuannya: setiap peraturan dipaparkan sebagai
-ayat yang boleh anda baca semula, setiap penolakan boleh menamakan kekangan
-yang padan, dan keseluruhan polisi boleh disenaraikan — anda boleh melihat apa
-yang boleh dilakukan oleh ejen *sebelum* ia berjalan.
-
-Tiga peraturan yang penting:
+Peraturan boleh mengekang argumen sesuatu tindakan, bukan hanya kata kerjanya. "Boleh push" dan "boleh push ke `feature/*`" ialah dua dakwaan yang berbeza, dan hanya yang kedua ialah kawalan. Kekangan boleh menamakan laluan (`repos/**`, `!**/.env`), rujukan git (`['**', '!main']` dibaca sebagai "mana-mana cawangan kecuali main"), hos (`*.internal`), awalan perintah, alat tepat, atau had ("padam sehingga 50 fail").
 
 - **Peraturan yang dikekang lebih khusus** daripada peraturan tanpa kekangan
   pada skop yang sama, jadi “tolak push ke `main`” mengalahkan “benarkan push”
   tanpa sesiapa perlu memikirkan susunan.
-- Peraturan **ketat** (tolak / tanya dahulu) terpakai apabila permintaan
-  menyentuh *mana-mana* nilai yang dinamakannya; peraturan **permisif**
-  (benarkan) hanya terpakai apabila permintaan *sepenuhnya* berada di dalamnya.
-  Membaca kedua-duanya dengan cara yang sama akan membolehkan ejen
-  menyeludupkan laluan terlarang dengan menyelitkan laluan yang tidak bersalah
-  di sebelahnya.
-- Peraturan yang menamakan faset yang tidak disebut langsung oleh permintaan
-  tidak diterapkan dan juga tidak dilangkau: ia **dinaikkan kepada kelulusan**.
-  Melangkaunya secara senyap akan menjadikan setiap peraturan cawangan
-  terlindung tidak berkesan terhadap alat yang tidak melaporkan refnya; menolak
-  secara senyap akan menolak setiap push yang tidak dapat dihuraikan oleh
-  pengekstrak. Dengan tiada pelulus bersambung, peraturan sedia ada yang
-  tertutup apabila gagal menukar peningkatan itu kepada penolakan.
+- Peraturan **ketat** (tolak / tanya dahulu) terpakai apabila permintaan menyentuh *mana-mana* nilai yang dinamakannya; peraturan **permisif** (benarkan) hanya terpakai apabila permintaan *sepenuhnya* berada di dalamnya, supaya laluan terlarang tidak boleh masuk bersama laluan yang tidak bersalah.
+- Peraturan yang menamakan sesuatu yang tidak disebut oleh permintaan (peraturan cawangan terhadap alat yang tidak melaporkan cawangannya) bertanya kepada seseorang dan bukannya meneka. Tanpa pelulus yang bersambung, itu ialah penafian.
 
-## Apa yang boleh dan tidak boleh ditangkap oleh peraturan perintah
-
-Peraturan `commandPrefix` dipadankan pada sempadan perkataan: `git push`
-merangkumi `git push origin main` dan bukan `git pushx`. Ia **tidak**
-menormalkan shell. `git  push` (dua ruang), `cd sub && git push` dan
-`GIT_DIR=… git push` semuanya rentetan yang berbeza dan tiada satu pun
-daripadanya sepadan dengan peraturan tentang `git push`.
-
-Itu had yang nyata dan ia dinyatakan dan bukan ditutup-tutupi: peraturan
-perintah ialah kemudahan bagi pengendali untuk membentuk tingkah laku ejen
-biasa, **bukan** sempadan terhadap ejen yang bermusuhan. Sempadannya ialah
-kelas kesan (yang diisytiharkan oleh sesuatu alat dan tidak boleh dieja semula),
-jaring perintah modus di bawah stor polisi, dan kotak pasir OS di bawah
-kedua-duanya. Peraturan perintah yang diselesaikan kepada `allow` tidak pernah
-melonggarkan mana-mana satu daripadanya — jaring modus berjalan selepasnya dan
-`deny` daripadanya adalah muktamad.
+Peraturan perintah dipadankan pada sempadan perkataan (`git push` meliputi `git push origin main`, bukan `git pushx`) dan tidak menormalkan shell: `cd sub && git push` ialah rentetan yang berbeza. Peraturan perintah membentuk kelakuan ejen yang biasa; ia **bukan** sempadan terhadap ejen yang menyembunyikan apa yang dijalankannya. Kelas kesan, polisi perintah mod dan kotak pasir OS itulah sempadannya.
 
 ## Kelulusan sementara
 
-Setiap kad kelulusan yang dimunculkan oleh tindakan ejen menawarkan **Luluskan selama 8 jam** apabila tindakan itu mempunyai sesuatu yang lebih sempit daripada kelasnya untuk dinamakan. Memilihnya menulis satu peraturan polisi sebenar, iaitu kelulusan sementara, ke dalam stor yang sama dengan peraturan yang anda tetapkan, dengan asal usul `remembered` dan tarikh luput:
+Setiap kad kelulusan yang dimunculkan oleh tindakan ejen menawarkan **Luluskan selama 8 jam** apabila tindakan itu mempunyai sesuatu yang lebih sempit daripada kelasnya untuk dinamakan. Memilihnya menulis satu peraturan polisi sebenar, iaitu kelulusan sementara, ke dalam stor yang sama dengan peraturan yang anda tetapkan:
 
 - **Berskop.** Ia ditulis untuk ruang tempat soalan itu datang. Hanya jawapan pentadbir boleh ditulis untuk seluruh ruang kerja.
 - **Sempit.** Ia menamakan satu keluarga cawangan (meluluskan push ke `feature/login` meliputi `feature/**`, bukan `main`), satu folder, satu hos, perintah yang tepat atau alatnya. Commit ialah satu-satunya tindakan yang diluluskan sebagai kelas, untuk ruang itu: tiada apa yang lebih sempit untuk dinamakan.
 - **Membatalkan dirinya sendiri.** Ia tamat selepas lapan jam, dan boleh dibatalkan lebih awal pada halaman kebenaran ejen.
 
-Kelulusan sementara hanya menjimatkan satu soalan. Ia menjawab Tanya dahulu yang ditetapkan pada skopnya sendiri atau skop yang lebih luas, dan tidak sekali-kali Tolak, dari skop mana pun Tolak itu datang. Ia disimpan di sebelah peraturan yang anda tetapkan untuk tindakan itu, jadi menukar peraturan itu membiarkan kelulusan kekal, dan membatalkan kelulusan membiarkan peraturan kekal.
+Kelulusan sementara hanya menjimatkan satu soalan. Ia menjawab Tanya dahulu yang ditetapkan pada skopnya sendiri atau skop yang lebih luas, dan tidak sekali-kali Tolak, dari skop mana pun Tolak itu datang. Menukar peraturan untuk tindakan itu membiarkan kelulusan kekal, dan membatalkan kelulusan membiarkan peraturan kekal.
 
 Sesetengah pintu bertanya sendiri selepas polisi membenarkan panggilan: kelulusan yang diisytiharkan sendiri oleh sesuatu alat, atau jaring perintah modus. Mereka melangkau soalan itu hanya untuk kelulusan sementara yang menamakan alat atau perintah tepat itu. Menetapkan tindakan kepada Benarkan tidak akan menyenyapkan mereka.
 
-Tiga kad kekal dengan dua butang kerana tiada apa untuk dibawa ke hadapan: membenarkan sandbox menjalankan program dari satu folder (meluluskannya sudah merupakan geran tersimpan yang boleh anda batalkan), operasi musnah yang anda sahkan sekali, dan pemasangan kemahiran (kemahiran yang berubah patut bertanya semula).
-
-## Tahap penguatkuasaan
-
-Setiap peraturan membawa satu tahap:
-
-- **advisory** — benarkan, tetapi rekod bahawa peraturan itu padan. Inilah
-  laluan penerimaan: lancarkan peraturan ketat dalam modus advisory, baca jejak
-  audit selama seminggu untuk melihat dengan tepat apa yang *akan* disekatnya,
-  kemudian naikkan tarafnya. Tanpa tahap ini, polisi ketat tidak akan pernah
-  dihidupkan.
-- **soft** — tolak, boleh diatasi oleh seseorang yang memegang kebenaran
-  mengatasi, dengan justifikasi yang direkodkan. Pengatasan itu sendiri ialah
-  peristiwa yang diaudit.
-- **hard** (lalai) — tolak. Tiada apa yang boleh mengatasinya.
-
 ## Tahap terurus
 
-Pengendali pemasangan boleh memaku polisi yang tidak boleh dilonggarkan oleh
-mana-mana pentadbir ruang kerja. Peraturan terurus berada di sisi pelayan dan
-digabungkan secara **paling ketat** dengan rantaian setiap ruang kerja sendiri —
-ia bukan skop di kepala rantaian itu, kerana `allow` terurus di kepala rantaian
-akan membolehkan pemasangan mengatasi penolakan sesuatu ruang kerja, iaitu
-bertentangan dengan tujuan sebuah pengapit. Oleh itu, peraturan terurus hanya
-boleh mengetatkan.
-
-Menyetel `CC_SERVER_MANAGED_POLICY` kepada fail JSON mengatasi peraturan
-tersimpan sepenuhnya; itulah yang membolehkan pengendali memaku pendirian yang
-tidak boleh dibalikkan oleh mana-mana UI pentadbir — jawapan kepada “bolehkah
-saya menghalang pembangun saya daripada mematikan kawalan keselamatan?”.
+Pemilik pelayan boleh mengunci peraturan yang tidak boleh dilonggarkan oleh mana-mana pentadbir ruang kerja, dalam fail JSON yang dinamakan oleh pembolehubah persekitaran `CC_SERVER_MANAGED_POLICY`. Peraturan terurus digabungkan **paling ketat** dengan peraturan setiap ruang kerja, jadi ia hanya boleh diketatkan.
 
 ## Dail autonomi ialah profil, bukan sistem selari
 
-Dail autonomi setiap ruang ialah profil bernama di atas stor polisi yang sama
-ini, bukan mekanisme kedua. Ketiga-tiga tetapannya disimpan dan dihantar sebagai
-`proposeOnly`, `actWithApproval` dan `actFreely` (bentuk bersempang hanyalah
-prosa UI dan `autonomy.setForSpace` menolak apa-apa yang lain). Membiarkannya
-tidak ditetapkan berkelakuan seperti `actWithApproval`.
+Kawalan autonomi setiap ruang dan setiap ejen digabungkan dengan peraturan selepas peraturan itu diselesaikan. Ia tidak boleh menukar **Tanya dahulu** atau **Tolak** peraturan kepada ya senyap.
 
-Apa yang dilakukan oleh setiap satu terhadap keputusan yang telah diselesaikan:
+- **Cadang sahaja** menolak terus setiap tindakan yang dikawal, pada setiap adapter. Ejen masih boleh menaakul dan membalas; cuma ia tidak boleh bertindak dan mesejnya menyatakan sebabnya.
+- **Bertindak dengan kelulusan** (dan tidak ditetapkan) ialah pintu kelulusan tertutup apabila gagal yang diterangkan di atas.
+- **Bertindak bebas** melangkau soalan yang tiada peraturan minta: kelulusan sesuatu alat sendiri, seperti panggilan kepada alat pelayan MCP luaran dalam larian ejen terbina. **Tanya dahulu** daripada peraturan masih bertanya, dan **Tolak** masih menyekat.
 
-- **`proposeOnly`** menolak terus setiap alat yang melalui pintu polisi. Ejen
-  masih boleh menaakul dan membalas; cuma ia tidak boleh bertindak dan mesejnya
-  menyatakan sebabnya.
-- **`actWithApproval`** (dan tidak ditetapkan) ialah pintu kelulusan tertutup
-  apabila gagal yang diterangkan di atas.
-- **`actFreely`** meluluskan terlebih dahulu apa-apa yang tidak diselesaikan
-  kepada `deny` yang keras.
+Perwakilan antara ejen dikawal dengan cara yang sama: had kedalaman 3, pengesanan kitaran, **siling autonomi** (ejen yang diwakilkan tidak pernah bertindak dengan autonomi melebihi ejen yang mewakilkannya) dan **sampul belanjawan** (perwakilan membelanjakan baki belanjawan ejen yang mewakilkan dan tidak boleh mencetak lebih banyak).
 
-Yang terakhir itu wajar dinyatakan secara terus terang dan bukan dilembutkan:
-di bawah `actFreely`, keputusan `prompt` **tidak** dinaikkan kepada pelulus — ia
-dibenarkan dan tiada sesiapa ditanya. Hanya peraturan `deny` yang eksplisit
-bertahan melalui dail ini. Jadi `actFreely` ialah pemberian autonomi yang
-disengajakan, bukan tetapan keselesaan, dan peraturan tertutup apabila gagal
-melindungi tepat kes yang penting (`actWithApproval`, lalai).
+## Tempat guardrail tidak sampai
 
-Perwakilan antara ejen dikawal pada titik penyempitan `delegate_task` oleh
-kesemua empat pengawal: had kedalaman (lalai 3), pengesanan kitaran, **siling
-autonomi** (ejen yang diwakilkan tidak boleh bertindak dengan autonomi melebihi
-ejen yang mewakilkannya — keistimewaan tidak boleh diseludupkan dengan
-menyerahkan kerja kepada ejen yang lebih bebas) dan **sampul belanjawan**
-(perwakilan mengebilkan baki belanjawan ejen yang mewakilkan dan tidak boleh
-mencetak lebih banyak). Setiap satu ditolak secara lantang, dengan sebab
-pengawal itu dikembalikan kepada ejen kata demi kata.
-
-## Matriks kejujuran penyesuai
-
-Tidak setiap runtime membenarkan Control Center memintas setiap tindakan. CLI
-ejen luaran menjalankan sesetengah alat secara natif, in-process, di tempat yang
-tiada pintu boleh berada. Daripada berpura-pura sebaliknya, setiap penyesuai
-membawa **matriks kejujuran**: bagi setiap penyesuai, sama ada Control Center
-menapis permukaan alat, memintas panggilan alat, memerhati kontrak penyelesaian,
-boleh melihat alat natif pelari dan sama ada alat in-process diliputi oleh
-profil kotak pasir.
-
-Dua entri wajar dibaca sebelum anda mempercayai sesuatu konfigurasi. Harness
-terbina mengisytiharkan bahawa alat fail in-processnya **tidak** diletakkan di
-dalam kotak pasir — permukaan alat dan enjin polisi ini ialah satu-satunya
-sempadan sistem fail yang dimilikinya. Claude Code mengisytiharkan bahawa
-panggilan alatnya sendiri **tidak** boleh dipintas, kerana ia dilancarkan dengan
-`--dangerously-skip-permissions`; Control Center melihat panggilan `mcp__*`nya dan, melalui hook, baris perintah `Bash`-nya, manakala alat baca, tulis dan edit miliknya sendiri berjalan tanpa dilihat.
-
-Layar tetapan memaparkan matriks ini, kerana satu-satunya kegagalan yang tidak
-boleh dimaafkan bagi sistem guardrail ialah menuntut liputan yang tidak wujud.
-
-## Menguji polisi sebelum ia menggigit
-
-Guardrail berada di **Tetapan → Ruang kerja → Kebenaran ejen**
-(`/workspaces/<id>/settings/workspace/permissions`). Layar ini mempunyai matriks
-polisi tempat peraturan ditulis, templat polisi, ujian “Bagaimana jika?”, jejak
-audit kebenaran dan matriks kejujuran penyesuai.
-
-Ujian itu menerima kelas tindakan (atau perintah) dan sesuatu skop lalu
-menunjukkan peraturan mana yang memutuskan dan mengapa. Kerana penyelesaiannya
-tulen dan deterministik — tindakan yang sama, skop yang sama, keputusan yang
-sama — jawapan ujian itu ialah jawapan yang akan diterima oleh ejen.
+Tidak setiap runtime membenarkan Control Center melihat setiap tindakan. Claude Code menjalankan alat baca sendiri dalam prosesnya sendiri, tempat tiada gerbang boleh diletakkan: Control Center melihat panggilan `Bash`, tulis fail dan web melalui hook, dan alat yang disajikannya, tetapi tidak sekali-kali bacaannya. Alat fail ejen terbina tidak berada dalam kotak pasir, jadi permukaan alat dan enjin ini ialah satu-satunya sempadan sistem fail mereka. Apabila sesuatu adapter tidak boleh menguatkuasakan mod baca sahaja dengan sendirinya, lencana di sebelah pemilih mod dalam ruang itu memberitahu perkara tersebut.
 
 ## Konsep berkaitan
 
 - [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/): apa yang sebenarnya mengehadkan larian ejen dan sejauh mana lantai OS di bawah enjin ini menjangkau
+- [Kebenaran](/ms-MY/manual-pengguna/konsep/kebenaran/): siapa boleh melakukan apa, dan jejak audit tempat setiap keputusan dicatat
 - [Mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/): skrip yang setiap panggilan alatnya melalui enjin ini
 - [Multipemain — identiti, keahlian dan kehadiran](/ms-MY/manual-pengguna/konsep/multipemain/): ruang, prinsipal dan tempat dail autonomi berada
 - [Konfigurasikan guardrail](/ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail/): menulis dan menguji peraturan dalam praktik

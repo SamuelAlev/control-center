@@ -189,7 +189,6 @@ class WebDriverClient extends ScriptedBrowserEngineClient
     );
   }
 
-
   static Future<Object?> _request(
     HttpClient http,
     String host,
@@ -257,7 +256,6 @@ class WebDriverClient extends ScriptedBrowserEngineClient
       timeout: timeout,
     );
   }
-
 
   static const Duration _permInterval = Duration(milliseconds: 400);
 
@@ -387,10 +385,97 @@ class WebDriverClient extends ScriptedBrowserEngineClient
   }
 
   @override
+  Future<BrowserScriptOutcome> evaluateOutcome(String expression) async {
+    try {
+      // A function body, as for [evaluateJson]. The driver awaits a returned
+      // promise.
+      final value = await _call(
+        'POST',
+        '/execute/sync',
+        body: {'script': 'return ($expression);', 'args': const <Object>[]},
+      );
+      return BrowserScriptOutcome.value(value);
+    } on WebDriverException catch (e) {
+      return BrowserScriptOutcome.error(e.message);
+    }
+  }
+
+  @override
+  Future<List<BrowserTab>> tabs() async {
+    final handles = await _call('GET', '/window/handles');
+    final current = await _call('GET', '/window');
+    if (handles is! List) {
+      return const [];
+    }
+    // Classic WebDriver reads a tab's address and title only by switching to
+    // it, which would move the page under the caller: only the current tab's
+    // are filled in.
+    final state = await navigationState();
+    final title = await _call('GET', '/title');
+    return [
+      for (final h in handles)
+        if (h is String)
+          BrowserTab(
+            id: h,
+            url: h == current ? state.url : '',
+            title: h == current && title is String ? title : '',
+            current: h == current,
+          ),
+    ];
+  }
+
+  @override
+  Future<bool> switchTab(String id) async {
+    final handles = await _call('GET', '/window/handles');
+    if (handles is! List || !handles.contains(id)) {
+      return false;
+    }
+    await _call('POST', '/window', body: {'handle': id});
+    // The history model was the old tab's.
+    _historyIndex = 0;
+    _historyLength = 1;
+    final url = await _call('GET', '/url');
+    final visible = url is String ? visibleBrowserUrl(url) : '';
+    _lastUrl = visible;
+    if (visible.isNotEmpty) {
+      _emit(BrowserPageUrlChanged(visible));
+    }
+    return true;
+  }
+
+  @override
+  Future<BrowserNetworkLog> network(int limit) async {
+    final value = await evaluateJson(browserResourceTimingScript(limit));
+    return BrowserNetworkLog(
+      entries: readResourceTimingAnswer(value),
+      caveat:
+          "WebKit's driver has no network events: these are the page's own "
+          'Resource Timing entries, with no method, a status only where the '
+          'browser exposes one, and no requests that failed before a '
+          'response.',
+    );
+  }
+
+  @override
+  Future<BrowserSiteDataCleared> clearSiteData() async {
+    final (origin, storage) = await clearPageStorage();
+    if ((Uri.tryParse(origin)?.host ?? '').isEmpty) {
+      throw const WebDriverException(kBrowserNoSiteToClear);
+    }
+    // `/cookie` is the cookies the current page would send: its own site.
+    final cookies = await _call('GET', '/cookie');
+    await _call('DELETE', '/cookie');
+    return BrowserSiteDataCleared(
+      origin: origin,
+      cookies: cookies is List ? cookies.length : null,
+      storage: storage,
+    );
+  }
+
+  @override
   Future<void> performActions(List<Map<String, dynamic>> sources) async {
     await _call('POST', '/actions', body: {'actions': sources});
   }
-
 
   @override
   Future<bool> navigate(
@@ -476,7 +561,6 @@ class WebDriverClient extends ScriptedBrowserEngineClient
     );
   }
 
-
   @override
   Future<String> captureScreenshot({
     bool fullPage = false,
@@ -560,7 +644,6 @@ class WebDriverClient extends ScriptedBrowserEngineClient
       body: {'width': width + dw, 'height': height + dh},
     );
   }
-
 
   @override
   Future<bool> setFileInputFiles({

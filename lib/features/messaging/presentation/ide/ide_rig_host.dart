@@ -31,7 +31,10 @@ class IdeRigCapabilities {
             for (final b in backends)
               if (b.hostsBrowser) ...b.browserEngines,
           },
-          surfaces: {for (final backend in backends) ...backend.surfaces},
+          surfaces: {
+            for (final backend in backends)
+              if (backend.available) ...backend.surfaces,
+          },
           hostsVmTerminals: backends.any((b) => b.available && b.terminals),
         ),
         orElse: () => const IdeRigCapabilities(),
@@ -41,7 +44,8 @@ class IdeRigCapabilities {
   /// which [RigTabSurfaces.targets] reads as "offer no browser yet".
   final Set<RigBrowserEngine> browserEngines;
 
-  /// The rig surfaces the server advertises.
+  /// The rig surfaces the server can boot right now. A backend that still
+  /// needs setup names its surfaces too, and those are left out.
   final Set<String> surfaces;
 
   /// Whether the server can host a terminal inside an enclosed VM (QEMU

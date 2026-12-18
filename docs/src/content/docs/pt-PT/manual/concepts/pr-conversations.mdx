@@ -2,7 +2,7 @@
 title: Conversas de PR
 description: Como um comentário numa PR do GitHub se transforma num turno de agente sem webhook, o que autoriza o autor e a quem é atribuído cada lado da conversa.
 slug: pt-PT/manual/conceitos/conversas-de-pr
-sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
+sourceHash: 64047750ec5d5a0076726e78095aff5a457bd6a3
 ---
 
 Uma pull request já é o sítio onde acontece a conversa sobre código. As conversas
@@ -16,59 +16,22 @@ aplicação. Um comentário e uma etiqueta são condicionados da mesma forma: pe
 membro que o escreveu ou a adicionou. As respostas voltam para o GitHub, no
 canal onde a pergunta foi feita.
 
-Três decisões moldam a funcionalidade, e cada uma é a mesma decisão que a ponte
-de chat tomou para o chat, reformulada para uma forge: **em que direção corre a
-ligação**, **o que autoriza um comentário que chega do exterior** e **a quem é
-atribuído cada lado**.
-
 ## A sondagem é o transporte
 
-O único canal de push que o GitHub oferece a uma aplicação é um webhook, e um
-webhook precisa de um URL de entrada — exatamente a única coisa de que esta
-superfície nunca precisa. Por isso, a descoberta é uma varredura: uma pesquisa
-com alias por instalação da aplicação pede ao GitHub as PRs que mencionam `@usectrl`
-e as PRs abertas que têm a etiqueta de revisão, as
-PRs que já têm um espaço de revisão têm as suas threads de comentários lidas, e
-tudo é comparado por id de comentário com o que foi visto na varredura
-anterior. Uma aplicação própria faz a varredura a cada minuto, sobre no máximo
-25 PRs. Através do Connect, as chamadas usam a quota do GitHub dos próprios
-membros, pelo que a varredura corre a cada dois minutos, sobre no máximo 10, e
-um espaço de trabalho abaixo de 15% da quota é ignorado até recuperar. O
-próprio Connect nunca vê o conteúdo das PRs.
+O único canal de push que o GitHub oferece a uma aplicação é um webhook, e um webhook exige um URL de entrada, a única coisa que esta superfície nunca exige. Por isso, o servidor faz polling: pesquisa no GitHub as PRs que mencionam `@usectrl` e as PRs abertas que têm a etiqueta de revisão, lê as threads de comentários das PRs que já têm um espaço de revisão, e compara os ids dos comentários com os que viu na última varredura. Uma aplicação própria faz uma varredura a cada minuto, sobre no máximo 25 PRs. Através do Connect, as chamadas usam a quota do GitHub dos próprios membros, pelo que a varredura corre a cada dois minutos, sobre no máximo 10, e um espaço de trabalho abaixo de 15% da quota é ignorado até recuperar.
 
-Vale a pena nomear as consequências de conceção:
+As consequências:
 
-- **A latência é um intervalo de varredura, não um evento.** O reconhecimento 👀
-  chega dentro de uma varredura. Nada de urgente depende disso.
-- **Exatamente uma vez, por comentário.** Os ids de comentário são únicos em todo
-  o GitHub; cada um é registado no momento em que é classificado como elegível,
-  antes de qualquer ação sobre ele. Uma falha pode perder o tratamento de um
-  comentário, nunca acioná-lo duas vezes.
-- **O tempo offline é recuperado, não reproduzido.** O conjunto de comentários já
-  vistos é persistido, pelo que um reinício entrega o que chegou enquanto o
-  servidor estava em baixo. A única exceção é a primeira varredura de sempre: sem
-  memória com que comparar, tudo o que está pendente é registado em silêncio — um
-  operador que etiquetou vinte PRs antes de este servidor existir não pode voltar
-  e encontrar vinte revisões a correr.
+- **A latência é um intervalo de varredura, não um evento.** O reconhecimento 👀 chega dentro de uma varredura.
+
 - **A etiqueta é um conjunto, não um evento.** A pesquisa comunica a _presença_
   da etiqueta, pelo que uma PR etiquetada dispara uma vez, e uma só. Voltar a
   adicionar uma etiqueta depois de a remover é invisível para a varredura; uma
   menção é a via de repetição.
 
-A pesquisa corre uma vez por conta de instalação, no cliente do próprio
-proprietário dessa conta, porque um token só vê os repos da sua própria
-instalação — uma única credencial a nível de servidor deixaria passar em
-silêncio todas as PRs sob as outras instalações da aplicação.
-
 ## A pertença autoriza, não o comentário
 
-Um comentário numa PR chega com um autor — uma identidade externa não
-autenticada até prova em contrário. O servidor resolve o id numérico imutável
-da conta GitHub do autor (nunca o login, que pode ser renomeado e reutilizado)
-com base nos inícios de sessão no GitHub dos membros do espaço de trabalho,
-reconstruídos de acordo com um TTL porque há pessoas que iniciam sessão e são
-convidadas enquanto o servidor corre. No caso da etiqueta `ai-review`, a pessoa
-resolvida é quem a adicionou mais recentemente.
+Um comentário de PR chega com um autor — uma identidade externa não autenticada até prova em contrário. O servidor resolve o id numérico imutável da conta GitHub do autor (nunca o login, que pode ser renomeado e reutilizado) com base nos inícios de sessão no GitHub dos membros do espaço de trabalho. No caso da etiqueta `ai-review`, a pessoa resolvida é quem a adicionou mais recentemente.
 
 Três verificações, por esta ordem, e falhar qualquer uma delas é silencioso —
 nada é publicado:
@@ -79,79 +42,34 @@ nada é publicado:
 - **Acesso de push.** As respostas usam um token para esse único repositório,
   limitado ao acesso desse membro a ele. Se o servidor não conseguir emitir um, não avança
 
-Todas as verificações correm antes de qualquer reconhecimento, pelo que um
-estranho não recebe nenhuma reação nem resposta. Um comentário nunca é
-atribuído a alguém que não o enviou, e as palavras de um estranho nunca entram
-num espaço de trabalho que não consegue ver.
+Todas as verificações são executadas antes de qualquer reconhecimento, pelo que um desconhecido não recebe nem reação nem resposta.
 
 ### A reclamação
 
-O último passo antes de qualquer trabalho é uma reação 👀, adicionada com o
-próprio início de sessão do autor no GitHub. O GitHub responde `201` a uma
-reação nova e `200` a uma que já existe, pelo que a reação serve também de
-trinco: quando a mesma pessoa tem sessão iniciada em dois servidores que ligam
-o repositório, só o primeiro a reagir faz o trabalho. Um comentário que vários
-espaços de trabalho de um mesmo servidor veem é oferecido a cada um, e a mesma
-reclamação decide.
+O último passo antes de qualquer trabalho é a reação 👀 do bot, num token limitado ao autor. O GitHub responde `201` a uma reação nova e `200` a uma que já existe, pelo que a reação funciona também como um trinco: quando dois servidores na mesma aplicação GitHub ligam o repositório, só o primeiro a reagir faz o trabalho.
 
 ## Duas identidades, de propósito
 
 Cada lado da conversa transporta uma identidade diferente, e essa diferença é a
 funcionalidade:
 
-- **No GitHub, a resposta é uma automação em seu nome.** Cada resposta usa um
-  token para esse único repositório, limitado ao acesso do membro que perguntou,
-  e é escrita pela conta `[bot]` da aplicação. Uma exceção: na aplicação
-  partilhada Control Center Connect, o bot só publica em conversas de revisão
-  quando o operador do Connect listou a instalação; caso contrário, uma resposta
-  dentro de uma conversa de revisão tem como autor a conta do próprio membro que
-  perguntou. Em qualquer dos casos, cada resposta começa
-  por `**Control Center** (for @login):`, que diz quem perguntou e serve também de
-  proteção contra ciclos. As @-menções nas palavras do agente ficam neutralizadas,
-  por isso uma resposta nunca notifica um utilizador ou uma equipa.
-- **No espaço, a pergunta é sua.** A mensagem é atribuída ao membro em que o
-  autor foi resolvido, e a execução do agente corre em nome dele: os commits
-  são dessa pessoa, e o seletor de autonomia e as barreiras de ação do
-  espaço aplicam-se exatamente como a uma mensagem escrita na aplicação. As
-  escritas na forge feitas pela execução usam tokens de um único repositório
-  limitados a esse membro, nunca o início de sessão dele entregue por inteiro.
-
-Publicar os resultados da revisão de volta no GitHub continua a ser uma decisão
-de uma pessoa, tomada no Control Center. Uma menção pode _iniciar_ uma revisão;
-só um ser humano publica uma.
+- **No GitHub, a resposta é uma automação em seu nome.** Cada resposta é escrita pela conta `[bot]` da aplicação, com um token para esse único repositório limitado ao acesso do membro que perguntou. Uma resposta na linha temporal da conversa começa com `**Control Center** (for @login):`, que indica quem perguntou; uma resposta dentro de uma conversa de revisão fica sob a pergunta e não tem prefixo. As @-menções nas palavras do agente ficam neutralizadas, pelo que uma resposta nunca notifica um utilizador ou uma equipa.
+- **No espaço, a pergunta é sua.** A mensagem é atribuída ao membro para o qual o autor foi resolvido, e a execução do agente corre em nome desse membro: os commits são dele, e o dial de autonomia e as barreiras de ação do espaço aplicam-se exatamente como a uma mensagem escrita na aplicação.
 
 ## A proteção contra ciclos
 
-Tudo o que é da autoria de uma conta de bot é descartado antes de qualquer
-barreira ser avaliada — a nossa especificamente, e todos os sufixos `[bot]`, para
-que o bot de revisão de outra aplicação também não possa acordar o nosso —, e o
-mesmo acontece a todos os comentários que começam pelo prefixo
-`**Control Center** (for @`, já que uma resposta de conversa de revisão através
-do Connect pode ter como autor a conta de uma pessoa. Sem isto, as respostas chegariam como novos
-comentários e voltariam a acionar a ponte para sempre.
+Tudo o que é da autoria de uma conta de bot é descartado antes de qualquer barreira ser avaliada: o nosso, e todas as outras contas `[bot]`, para que o bot de revisão de outra aplicação também não possa acordar o nosso. O mesmo acontece com todos os comentários que começam pelo prefixo `**Control Center** (for @` ou que contêm a marca oculta de uma conclusão publicada. Sem isto, as respostas chegariam como novos comentários e voltariam a acionar a ponte para sempre.
 
 Só `@usectrl` inicia trabalho. O login da própria App (`<slug>[bot]`) e o seu slug isolado não endereçam nada: o GitHub não oferece preenchimento automático para uma conta de aplicação, e um slug isolado pode pertencer a um utilizador humano.
 
 ## O que deliberadamente não é oferecido
 
-- **Sem publicação automática.** Os resultados ficam no espaço de revisão;
-  publicar no GitHub é uma ação separada e humana
-- **Sem identidade difusa.** O autor é resolvido para exatamente um membro ou é
-  ignorado — não existe atribuição por tentativa
-- **Sem aprovação a partir de uma conversa.** Uma resposta pode comentar, mas
-  uma revisão `APPROVE` é recusada antes de ser enviada. Só uma revisão de IA
-  publicada que diga Ship aprova
-- **Sem webhook da GitHub App.** Esta superfície nunca regista nenhum, pelo que
-  não há um URL de entrada para expor a comentários de PR. Os outros webhooks do
-  produto (pipelines, sincronização de tickets) são uma configuração separada e
-  opcional.
-
+- **Sem aprovação a partir de uma conversa.** Uma resposta pode comentar, mas uma revisão `APPROVE` é recusada antes de ser enviada. Só uma revisão de IA publicada que diga Ship aprova
 ## Ver também
 
 - [Falar com o Control Center a partir de uma PR do GitHub](/pt-PT/manual/guias/conversas-pr-github/):
   o guia prático para tudo isto
-- [Pontes de chat](/pt-PT/manual/conceitos/pontes-de-chat/): as mesmas três
-  decisões, tomadas para o chat
+- [Pontes de chat](/pt-PT/manual/conceitos/pontes-de-chat/): o mesmo modelo, feito para o chat
 - [Criar a GitHub App](/pt-PT/manual/guias/github-app/): de onde vem a identidade
   do bot de uma aplicação própria
 - [Multijogador — identidade, pertença e presença](/pt-PT/manual/conceitos/multijogador/):

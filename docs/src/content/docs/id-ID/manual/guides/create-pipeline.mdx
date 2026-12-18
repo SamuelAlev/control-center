@@ -1,259 +1,62 @@
 ---
-title: Buat templat pipeline
-description: Susun templat alur kerja DAG di editor pipeline — tambahkan node, hubungkan, deklarasikan input, dan buat agar dapat dijalankan.
+title: Buat pipeline
+description: Susun alur kerja DAG di editor pipeline — tambahkan node, hubungkan, deklarasikan input, dan buat agar dapat dijalankan.
 slug: id-ID/panduan-pengguna/panduan-praktis/buat-pipeline
-sourceHash: 32939c4211b68f780d4def0de71250daf68f5106
+sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
 ---
 
-Templat pipeline disusun di pengaturan ruang kerja. Entri **Pipeline** di bilah
-sisi ruang kerja adalah _antrean eksekusi_, bukan daftar templat — di sana tidak
-ada tindakan “buat templat”.
+Pipeline disusun di **Pengaturan → Ruang kerja → Pipeline**. Untuk mengetahui apa yang dilakukan setiap node dan kolom, lihat [referensi langkah pipeline](/id-ID/panduan-pengguna/referensi/langkah-pipeline/).
 
-Untuk mengetahui arti setiap jenis langkah, kunci badan, dan kolom konfigurasi,
-lihat
-[referensi langkah pipeline](/id-ID/panduan-pengguna/referensi/langkah-pipeline/).
+## Buat pipeline
 
-## Buat templat
+1. Buka **Pengaturan → Ruang kerja → Pipeline** dan tekan **Pipeline baru**.
+   Editor terbuka pada pipeline bernama **Pipeline baru** yang sudah memiliki pemicu **Run manual** yang aktif.
+2. Tekan **Ganti nama** (ikon pensil di samping judul) untuk memberinya nama.
 
-1. Buka **Pengaturan → Ruang kerja → Template pipeline**
-   (`/workspaces/<workspace-id>/settings/pipelines`).
-2. Tekan **Template baru**.
+Untuk mengubah pipeline bawaan, buka pipeline itu lalu tekan **Duplikat**; pipeline bawaan bersifat hanya-baca.
 
-Tidak ada dialog id. Editor langsung terbuka pada kerangka yang telah disemai
-bernama **Pipeline baru**, dengan id yang dialokasikan otomatis (`pipeline_1`,
-lalu `pipeline_2`, …). Klik judul di header untuk mengganti namanya.
+## Tambahkan dan hubungkan node
 
-Kanvasnya tidak kosong: satu node entri **Trigger**, satu node agen prompt
-berlabel **Step**, dan satu sentin terminal yang mengakhiri eksekusi. Sentin itu
-tidak digambar. Editor menghubungkan ulang terminal tersembunyi tersebut ke
-setiap titik akhir yang dapat dijangkau, sehingga pekerjaan yang Anda lampirkan
-setelah **Step** tetap berjalan.
+1. Seret entri dari **Pustaka node** di sebelah kiri ke kanvas. Gunakan **Cari node** untuk menyaringnya.
+2. Seret dari port output sebuah node (tepi kanannya) ke node lain untuk menghubungkannya. Jatuhkan di kanvas kosong untuk memilih jenis node yang akan dibuat di sana, dan langsung terhubung.
+3. Untuk memutus koneksi, arahkan kursor ke tengah kabel lalu tekan **Hapus koneksi**.
 
-## Tambahkan node
-
-Bilah sisi **Pustaka node** selalu berada di kiri editor. Saring dengan kotak
-**Cari node** dan seret entri ke kanvas — node mendarat di tempat Anda
-melepasnya, tanpa koneksi masuk.
-
-| Node palet                      | Jenis langkah | Apa yang dilakukannya                                                                         |
-| ------------------------------- | ------------- | --------------------------------------------------------------------------------------------- |
-| **Bash script**                 | listen        | Menjalankan skrip shell dengan substitusi `{{state}}`; tidak ada agen yang dikirim             |
-| **Open conversation**           | listen        | Membuka satu space yang terlihat untuk eksekusi ini beserta checkout-nya; node agen bergabung ke ruangan ini |
-| **Clone PR branch**             | listen        | Menemukan branch head PR melalui `gh pr view` lalu mengkloningnya ke direktori eksekusi        |
-| **Post PR comment**             | listen        | Memposting komentar tinjauan ke PR dari server: temuan, atau `message`           |
-| **Reviewer (prompt)**           | listen        | Mengirim agen peninjau spesialis; menangguhkan langkah sampai agen mengirimkan hasilnya        |
-| **Consolidate (join)**          | join          | Menunggu beberapa cabang hulu, lalu meminta agen mengonsolidasikan output mereka               |
-| **Custom prompt**               | listen        | Node generik berbasis prompt yang dirutekan melalui badan `promptAgent`                        |
-| **Post to space**               | listen        | Mengirim pesan ke space perpesanan                                                            |
-| **Condition / switch (router)** | router        | Mencabangkan alur berdasarkan nilai state                                                     |
-| **If file exists (router)**     | router        | Merutekan `"true"` saat sebuah path ada di bawah klon, jika tidak `"false"`                    |
-| **Any file exists (OR router)** | router        | Merutekan `"true"` saat salah satu path yang terdaftar ada                                     |
-| **All conditions (AND router)** | router        | Merutekan `"true"` hanya saat semua path yang terdaftar ada                                    |
-| **Team dispatch**               | listen        | Mengirim satu tim penuh dan menangguhkan langkah sampai tim itu selesai                        |
-| **Approval gate**               | listen        | Berhenti sejenak menunggu keputusan persetujuan                                                |
-| **For each (map)**              | forEach       | Merender prompt per item, lalu mengirim agen sekali dengan prompt-prompt itu digabungkan       |
-| **Call sub-pipeline**           | listen        | Menjalankan templat lain sebagai langkah bersarang                                             |
-| **Clean up worktrees**          | listen        | Menghapus worktree terisolasi yang sudah usang; deterministik, tidak ada agen yang dikirim     |
-
-Pustaka ini mengelompokkannya dalam **Alur & logika**, **Tinjauan PR**,
-**Agen**, **Pesan**, dan **Kode**. Tidak ada grup Demo.
-
-## Hubungkan node
-
-Setiap node kerja memiliki **port output** berbentuk lingkaran di tepi kanannya.
-Seret dari port itu ke node lain untuk menghubungkan keduanya. Pemicu awal juga
-sama: masing-masing memiliki portnya sendiri, sehingga kabel dari **Jadwal**
-tidak juga keluar dari **Run manual**. Tekan **Tambah langkah** (`+`) tepat
-setelah sebuah node untuk menyisipkan satu jenis langkah di belakangnya. Arahkan
-kursor ke titik tengah koneksi yang sudah ada dan tekan × untuk memutusnya.
-
-Koneksi juga dapat diedit dari node yang _menerimanya_:
-
-1. Pilih node hilir. Panel konfigurasinya terbuka di sebelah kanan.
-2. Gulir ke **Pemicu dari** dan ketuk chip untuk setiap node hulu yang harus
-   didengarkan node ini. Mengetuk chip yang sudah dipilih akan menghapus
-   koneksinya.
-3. Jika node hulu adalah router, blok **Kunci rute** muncul di bawah chip dengan
-   satu kolom **Kunci rute dari &lt;node&gt;** per koneksi router. Masukkan kunci
-   yang memicu koneksi tersebut — `true` atau `false` untuk router file-exists,
-   atau nama kasus untuk switch.
-
-Setiap node pemicu adalah titik masuk. Sebuah node dapat mendengarkan beberapa
-hulu (fan-in) dan memberi masukan ke beberapa hilir (fan-out), dan graf harus
-tetap asiklik — tidak ada apa pun di editor yang mencegah Anda membuat siklus,
-jadi periksa pekerjaan Anda.
-
-Sentin terminal disaring keluar dari kanvas, sehingga tidak dapat dipilih. Editor
-menghubungkan ulang sentin itu ke setiap titik akhir yang dapat dijangkau setiap
-kali graf berubah, sehingga pekerjaan yang Anda lampirkan setelah **Step** yang
-telah disemai tetap berjalan. Graf kosong (pemicu tanpa penerus kerja)
-mencantumkan pemicunya sendiri agar eksekusi selesai seketika.
+Node agen (prompt, dispatch tim, untuk setiap, gerbang persetujuan, goal) memerlukan ruang percakapan. Tambahkan node **Open conversation** sebelum node-node itu dan hubungkan; kolom **Space** kemudian menampilkan **Dibuka oleh Open conversation**. Anda juga dapat memilih space yang sudah ada di kolom itu. Pipeline yang node agennya tidak memiliki ruang percakapan tidak dapat disimpan.
 
 ## Konfigurasikan node
 
-Pilih sebuah node untuk membuka panel konfigurasinya. Kolom yang muncul
-bergantung pada badan node tersebut.
+Pilih sebuah node untuk membuka panelnya di sisi kanan. Bagian yang ditampilkan bergantung pada node tersebut:
 
-Setiap node memiliki **Label**, **Kunci input** (kunci state yang dipisahkan
-koma, dibaca saat eksekusi) dan, di bawah **Lanjutan**, **Reducer**,
-**Batas waktu (ms)**, **Percobaan ulang**, **Lanjutkan jika langkah ini gagal**,
-dan **Skema output (JSON)**. Node listen dan join juga dapat mengalihkan
-**Jenis**-nya antara keduanya.
+- **Umum**: **Nama** node, yang ditampilkan di kanvas.
+- **Agen dan prompt**: **Agen**, **Template prompt**, dan **Nama percakapan**. Gunakan **Sisipkan variabel** untuk menambahkan `{{key}}` dari pemicu, input run, atau langkah sebelumnya; variabel yang tidak disediakan oleh langkah di hulu akan ditandai.
+- **Input dan output**: **Kunci output** tempat langkah-langkah berikutnya membaca hasilnya.
+- **Kondisi eksekusi**: **Mulai saat** dan, setelah router, **Kunci route dari &lt;router&gt;**: `true` atau `false` untuk router file, atau nama kasus untuk switch. Kedua opsi **Mulai saat** menunggu setiap langkah masuk. Dengan **Langkah masuk mana pun selesai**, node dilewati jika ada langkah masuk yang dilewati; dengan **Semua langkah masuk sudah selesai**, node tetap dijalankan.
+- **Batas waktu dan percobaan ulang**: **Batas waktu (ms)** dihitung dalam milidetik, sehingga `900000` berarti 15 menit. Lalu **Percobaan ulang** dan **Lanjutkan jika langkah ini gagal**.
+- **Aturan output**: **Reducer** dan **Skema output (JSON)**.
 
-### Buka percakapan
+Pada node **Open conversation**, pilih **Repositori yang akan diklon** dan **Nama space**. Jika tidak ada yang dipilih, atau jika semua repo dipilih tanpa branch yang diketik, ruang percakapan tidak mengecek apa pun.
 
-Menambahkan pemilih **cakupan repo** (repo ruang kerja mana yang akan
-di-checkout; kosong berarti tidak ada), **Nama space**, dan kotak centang **Buka
-percakapan di dalamnya**. Saat kotak centang itu aktif, kolom **Nama percakapan**
-memberi nama stream yang dibuka ruangan tersebut. Node agen bergabung ke ruangan
-ini — node agen tidak membuka ruangannya sendiri.
+Pada router, pilih **Mode**: **File ada — salah satu**, **File ada — semua**, **Perbandingan**, atau **Alihkan**. Kondisi `and` / `or` / `not` yang bersarang memerlukan predikat yang ditulis tangan; lihat [referensi langkah pipeline](/id-ID/panduan-pengguna/referensi/langkah-pipeline/#pipelinecondition).
 
-### Agen prompt
+### Node skrip bash
 
-Menambahkan **Agen** (agen mana yang dikirim), **Prompt** (gunakan `{{key}}`
-untuk merujuk input atau output hulu), dan **Kunci output**.
+- Hanya admin ruang kerja yang dapat menyimpan pipeline dengan langkah bash.
+- Skrip berjalan di sandbox OS milik host, di direktori yang dibagikan oleh setiap langkah bash dalam run. Host tanpa sandbox akan menggagalkan langkah tersebut. `bash` harus berada di `PATH` server.
+- Jika run menyebutkan repositori GitHub yang ditautkan (`repo_full_name`), `gh` dan `git clone` dapat membacanya. Skrip tidak dapat menulis ke GitHub: berikan komentar dengan node **Post PR comment**, dan lakukan push atau buka pull request dari node agen.
+- Placeholder yang tidak menghasilkan apa pun dirender sebagai string kosong; skrip tetap berjalan.
 
-**Batas waktu (ms)** dinyatakan dalam _milidetik_, bukan detik — `900000`
-berarti 15 menit. Memasukkan `900` memberi langkah itu 0,9 detik.
+## Deklarasikan input dan batas konkurensi
 
-Mode percakapan yang dijalankan oleh node agen prompt tidak memiliki kolom di
-editor pada node agen. Mode itu dibawa melalui `extras['mode']` (`chat`, `plan`,
-atau `review`) pada node **Open conversation** yang membuat ruangan tersebut
-(default `review`). Menyetelnya pada langkah agen akan diabaikan. Kunci tersebut
-dicocokkan secara persis: ejaan lain apa pun diabaikan secara diam-diam.
+Pilih pemicu **Run manual**. Panelnya berisi:
 
-### Skrip bash
-
-Menambahkan **Skrip**. Tidak ada kolom direktori kerja maupun lingkungan, karena
-keduanya tidak dapat dikonfigurasi:
-
-- Setiap langkah bash dalam satu eksekusi berbagi cwd `<cc_root>/pipelines/<runId>/`.
-- Skrip berjalan di dalam sandbox OS host, seperti perintah agen. Host tanpa sandbox (Windows, atau
-  Linux tanpa `bwrap`) menggagalkan langkah itu alih-alih menjalankannya tanpa batasan. Direktori
-  data dan berkas `.env` server tidak dapat dibaca dari dalam.
-- Git dan `gh` tidak melihat konfigurasi host apa pun: tidak ada login tersimpan, credential helper,
-  atau hook global.
-- Ketika pipeline menyebut repo GitHub yang tertaut ke ruang kerja (`repo_full_name` di state atau
-  payload pemicu), `GH_TOKEN` dan `GITHUB_TOKEN` memegang token yang hanya dapat membaca repo itu,
-  sehingga `gh` dan `git clone` terhadapnya berfungsi tanpa penyiapan. Jika tidak, tidak ada token
-  GitHub sama sekali.
-- Skrip tidak dapat menulis ke GitHub: `gh pr comment`, `gh pr merge`, `gh pr create`, dan `git push` gagal dengan token itu. Untuk berkomentar, gunakan node **Post PR comment** (atur `extras.message` untuk memposting teks Anda sendiri, dengan placeholder `{{key}}`, alih-alih temuan yang sudah digabung). Push dan buka pull request dari node agen: `git push`-nya melewati gateway run dan membuka PR dengan alat `open_pull_request`. Penggabungan diserahkan kepada orang; tidak ada node yang menggabungkan.
-- Hanya admin ruang kerja yang dapat membuat atau mengedit pipeline dengan langkah bash.
-- Skrip dijalankan sebagai executable literal `bash`, sehingga `bash` harus ada di `PATH` host server.
-
-### Router
-
-Router mengevaluasi suatu kondisi dan mengembalikan kunci rute; mesin hanya
-memicu koneksi hilir yang kunci rutenya cocok dan menandai cabang lainnya sebagai
-dilewati.
-
-Memilih router akan menggantikan kolom **Kunci output** dengan editor kondisi.
-Pilih salah satu dari empat modenya:
-
-- **File ada — salah satu** — merutekan `"true"` saat salah satu path yang
-  terdaftar ada.
-- **File ada — semua** — merutekan `"true"` hanya saat semua path yang terdaftar
-  ada.
-- **Perbandingan** — membandingkan nilai state dengan literal.
-- **Alih** — merutekan berdasarkan nilai kunci state, dengan kasus default.
-
-Lalu setel kunci rute yang sesuai pada koneksi keluaran (lihat
-[Hubungkan node](#hubungkan-node)).
-
-Grup boolean `and` / `or` / `not` didukung oleh badan langkah tetapi tidak dapat
-dibuat dari formulir ini — grup itu memerlukan pohon predikat yang ditulis tangan
-di bawah `extras.predicate`. Kosakata lengkap predikat dan operator ada di
-[referensi langkah pipeline](/id-ID/panduan-pengguna/referensi/langkah-pipeline/).
-
-### Join
-
-Tidak ada konfigurasi tersendiri: node ini menunggu semua langkah hulunya.
-
-### Gerbang persetujuan
-
-Gerbang ini mengirim agen penyetuju ke percakapan tersembunyi dengan prompt
-gerbang lalu menangguhkan langkah. Agen penyetuju meminta keputusan Anda di
-percakapan tersebut dan mengirimkannya dengan `submit_output` dalam bentuk
-`{ "decision": "approved" | "rejected", "reason": "..." }`. Keputusan itu
-tersimpan di bawah kunci output (default `approval_decision`), sehingga router
-alih di hilir dapat bercabang berdasarkan keputusan tersebut.
-
-Setel **Agen** ke agen penyetuju dan **Prompt** ke pertanyaan gerbang. Gerbang
-diselesaikan melalui `submit_output` dalam bentuk
-`{ "decision": "approved" | "rejected", "reason": "..." }`. Node Reviewer
-(prompt) mengirimkan dengan cara yang sama.
-
-### Pengiriman tim
-
-Menambahkan **ID tim** dan **Mode dispatch**. Pemilihnya menawarkan tepat dua
-mode:
-
-- `allParallel` — satu tugas per anggota, menangguhkan langkah sampai semua
-  selesai.
-- `manager` — mengirim pemimpin, yang kemudian mendelegasikan.
-
-Nilai lain yang tersimpan berperilaku sebagai `allParallel`. Setel **Reducer**
-ke `append` untuk mengumpulkan hasil setiap anggota ke dalam daftar di bawah
-kunci output.
-
-### For each dan Call sub-pipeline
-
-**For each** memetakan pada kunci state `items` secara default
-(`extras.iterableKey` / `extras.itemKey` pada node). Node ini merender promptnya
-sekali per item (`{{item}}` secara default) dan mengirim agen **sekali** dengan
-prompt-prompt tersebut digabungkan. Koleksi kosong selesai seketika dengan daftar
-kosong. Ini bukan satu pengiriman paralel per item.
-
-**Call sub-pipeline** menangguhkan langkah sampai eksekusi anak mencapai status
-terminal, lalu menggabungkan state akhir anak di bawah kunci output (default
-`subflow_result`). Arahkan ke anak dengan `extras.templateId`. Templat tidak
-dapat memanggil dirinya sendiri; anak yang gagal atau dibatalkan menggagalkan
-langkah induk, yang kemudian meneruskan ke kebijakan percobaan ulang dan lanjut
-saat gagal langkah tersebut.
-
-## Deklarasikan input dan izinkan eksekusi manual
-
-Keduanya berada di balik **Eksekusi manual** di header editor.
-
-1. Tekan **Eksekusi manual**.
-2. Aktifkan **Izinkan eksekusi manual**. Sakelar ini langsung tersimpan — ia
-   membuat (atau menghapus) baris pemicu `manual` yang membuat templat muncul di
-   pemilih eksekusi.
-3. Setel **Maks. eksekusi paralel** jika Anda ingin membatasi (biarkan kosong
-   untuk tanpa batas). Eksekusi tambahan menunggu dalam status `queued` sampai
-   ada slot yang bebas.
-4. Tekan **Tambah input** untuk setiap kolom formulir yang harus dikumpulkan oleh
-   eksekusi manual:
-
-| Kolom                 | Keterangan                                                    |
-| --------------------- | ------------------------------------------------------------- |
-| **Kunci**             | Kunci state tempat nilai disimpan; rujuk sebagai `{{key}}`    |
-| **Label**             | Label tampilan (defaultnya adalah kunci)                      |
-| **Tipe**              | Teks, Teks multi-baris, Angka, Sakelar, Pilihan, Repository   |
-| **Opsi (dipisahkan koma)** | Pilihan yang dipisahkan koma, hanya untuk Pilihan        |
-| **Nilai default**     | Nilai yang telah diisi sebelumnya                             |
-| **Placeholder**       | Teks petunjuk di dalam kolom yang kosong                      |
-| **Teks bantuan**      | Teks bantuan di bawah kolom                                   |
-| **Wajib**             | Apakah formulir eksekusi memblokir nilai yang kosong          |
-
-Input **Repository** merender pemilih atas repo ruang kerja dan mengisi
-`repo_id`, `repo_local_path`, `repo_full_name` dan — saat repo memiliki remote
-GitHub — `repo_owner` dan `repo_name` ke dalam payload eksekusi.
-
-5. Tekan **Simpan** di dialog. Perubahan input dilipat ke dalam draf; perubahan
-   itu tersimpan saat Anda menyimpan templat.
+1. **Input**: tekan **Tambah input** untuk setiap kolom yang diminta oleh run manual. **Tipe** berupa Teks, Teks multi-baris, Angka, Sakelar, Pilih, atau Repositori. Input **Repositori** mengisi `repo_id`, `repo_local_path`, dan `repo_full_name`, ditambah `repo_owner` dan `repo_name` untuk remote GitHub.
+2. **Konkurensi**: **Maks. eksekusi paralel**. Biarkan kosong untuk tanpa batas; run tambahan menunggu dalam antrean.
 
 ## Simpan dan aktifkan
 
-1. Tekan **Simpan** di header editor. Header menampilkan “Perubahan belum
-   disimpan” sampai Anda melakukannya.
-2. Kembali ke **Pengaturan → Ruang kerja → Template pipeline** dan pastikan
-   sakelar baris templat itu aktif. Mesin menolak memulai templat yang
-   dinonaktifkan dan templat yang dinonaktifkan tidak pernah muncul di pemilih
-   eksekusi.
-3. Untuk memulainya secara otomatis, seret pemicu dari pustaka node ke kanvas —
-   lihat
-   [Siapkan pemicu pipeline](/id-ID/panduan-pengguna/panduan-praktis/pemicu-pipeline/).
+1. Tekan **Simpan**. Header menampilkan **Perubahan belum disimpan** sampai Anda melakukannya. Input dan batas konkurensi disimpan bersama pipeline; pengaturan pemicu disimpan saat Anda mengubahnya.
+2. Kembali ke **Pengaturan → Ruang kerja → Pipeline**, lalu pastikan sakelar pipeline itu aktif. Pipeline yang dinonaktifkan tidak pernah dijalankan.
+3. Untuk memulainya secara otomatis, tambahkan pemicu; lihat [Siapkan pemicu pipeline](/id-ID/panduan-pengguna/panduan-praktis/pemicu-pipeline/).
 
 ## Panduan terkait
 

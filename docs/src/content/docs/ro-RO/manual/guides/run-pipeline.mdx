@@ -2,67 +2,32 @@
 title: Rulează un pipeline manual
 description: Pornește o rulare de pipeline din lansator, completează intrările și ajungi pe detaliile rulării.
 slug: ro-RO/manual/ghiduri-practice/ruleaza-pipeline
-sourceHash: 0c659063f3bb31367aad6022dfeba7c9c66c2c19
+sourceHash: 8efa41b29c4900824a4b1ca737b13fdf3563a606
 ---
-
-Acest ghid acoperă pornirea manuală a unei rulări. Pentru a urmări una, a citi
-ieșirea pașilor și a te recupera după un eșec, vezi
-[Monitorizează rulările de pipeline](/ro-RO/manual/ghiduri-practice/monitorizeaza-pipeline-uri/).
 
 ## Pornește o rulare
 
 1. Dă clic pe **Pipeline-uri** în bara laterală a spațiului de lucru.
-2. Apasă **Rulează pipeline** din antet. Ajungi în lansatorul de rulări
-   (`/workspaces/<workspace-id>/pipelines/run`).
-3. Alege un șablon din șina din stânga. Fiecare card afișează numele șablonului,
-   descrierea lui și dacă acceptă intrări.
-4. Completează formularul de intrări din dreapta. Câmpurile obligatorii
-   blochează butonul până când au o valoare; un șablon fără intrări afișează
-   acest lucru.
+2. Apasă **Rulează pipeline** în antet.
+3. Alege un pipeline din șina din stânga. Fiecare card afișează numele pipeline-ului, descrierea lui și dacă acceptă intrări.
+4. Completează formularul de intrări din dreapta. Câmpurile obligatorii blochează butonul până când au o valoare.
 5. Apasă **Rulează pipeline**.
 
-Ajungi pe pagina de detalii a rulării, cu pânza grafului activă.
+Ajungi pe pagina de detalii a rulării, cu pânza grafului activă. Ca să o urmărești, vezi [Monitorizează rulările de pipeline](/ro-RO/manual/ghiduri-practice/monitorizeaza-pipeline-uri/).
 
 ## Dacă șina este goală
 
-Lansatorul afișează un șablon doar când **ambele** sunt adevărate:
+Lansatorul afișează un pipeline doar când **ambele** sunt adevărate:
 
-- Comutatorul șablonului este pornit în **Setări → Spațiu de lucru → Șabloane
-  pipeline**.
-- **Permite rulare manuală** este pornit în dialogul **Rulare manuală** al
-  editorului de șabloane — acel comutator este cel care creează declanșatorul
-  `manual` pe care îl citește lansatorul.
+- Comutatorul pipeline-ului este pornit în **Setări → Spațiu de lucru → Pipeline-uri**.
+- Pipeline-ul are un declanșator **Rulare manuală** cu **Activat** pornit în
+  editorul de pipeline.
 
-Opt din cele treisprezece șabloane încorporate vin dezactivate:
-`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`,
-`pre_merge_gate`, `release_notes`, `dep_audit` și `pr_digest`. Motorul refuză să
-pornească un șablon dezactivat, așa că pornește-i comutatorul înainte de a-l
-căuta aici.
-
-Nu există nicio acțiune **Rulează** per șablon în lista de șabloane și niciun
-buton de rulare în editor — lansatorul este singurul punct de intrare manual.
-
-## Completează o intrare de depozit
-
-O intrare de tip **Depozit** afișează un selector peste depozitele înregistrate
-ale spațiului de lucru. Alegerea unuia populează `repo_id`, `repo_local_path`,
-`repo_full_name` și — când depozitul are un remote GitHub — `repo_owner` și
-`repo_name` în payload-ul rulării, astfel încât pașii din aval să poată citi
-oricare dintre ele.
-
-## Urmărește rularea
-
-Pagina de detalii a rulării are două părți: o bandă de metadate (ora de pornire, durata activă, progresul pașilor, un banner de eșec, **Reîncearcă** și **Șterge**) și pânza grafului, unde fiecare nod arată starea, durata și costul său. Selectarea unui nod deschide panoul de detalii al acelui pas.
-
-[Monitorizează rulările de pipeline](/ro-RO/manual/ghiduri-practice/monitorizeaza-pipeline-uri/)
-acoperă toate acestea, inclusiv cum să citești un pas suspendat și ce să faci
-când unul eșuează.
-
-Fiecare rulare pe care o pornești din aplicație este o rulare reală.
+Opt din cele paisprezece pipeline-uri încorporate vin dezactivate: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` și `pr_digest`. Pornește comutatorul unui pipeline înainte să îl cauți aici.
 
 ## Ghiduri conexe
 
-- [Creează un șablon de pipeline](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/)
+- [Creează un pipeline](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/)
 - [Configurează trigger-ele pipeline-urilor](/ro-RO/manual/ghiduri-practice/triggere-pipeline/)
 - [Monitorizează rulările de pipeline](/ro-RO/manual/ghiduri-practice/monitorizeaza-pipeline-uri/)
 

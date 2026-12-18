@@ -2,22 +2,13 @@
 title: Jalankan server Connect
 description: Jalankan Control Center Connect Anda sendiri dari image Docker cc-connect, atau pasang di dalam cc_server, agar server Anda memasukkan orang melalui app penyedia yang Anda daftarkan.
 slug: id-ID/panduan-pengguna/panduan-praktis/jalankan-server-connect
-sourceHash: 78b553f333bdafdbdf7ff57c9368008e3cc3f989
+sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
 ---
 
-Control Center Connect menjalankan proses masuk penyedia (GitHub, Google Calendar, Linear, Slack) untuk
-server yang belum mendaftarkan app mereka sendiri. Panduan ini menunjukkan cara menjalankan Connect Anda
-sendiri, sehingga app penyedia, rahasianya, dan daftar server yang diizinkan memakainya tetap berada di
-tangan Anda.
-
-Apa yang dilihat dan tidak dilihat Connect dijelaskan dalam [referensi Connect](/id-ID/panduan-pengguna/referensi/connect/).
-Bacalah itu terlebih dahulu jika Anda sedang mempertimbangkan untuk menjalankan satu.
+Control Center Connect menjalankan proses masuk penyedia (GitHub, Google Calendar, Linear, Slack) untuk server yang belum mendaftarkan app mereka sendiri. Jalankan Connect Anda sendiri ketika beberapa server sebaiknya memakai satu kumpulan app yang tetap berada di tangan Anda. Apa yang dapat dan tidak dapat dilihat Connect ada di [referensi Connect](/id-ID/panduan-pengguna/referensi/connect/).
 
 :::note[Anda mungkin tidak memerlukannya]
-Satu server dapat mendaftarkan app-nya sendiri sebagai gantinya: **Pengaturan → Server → Single sign-on →
-Aplikasi penyedia**, tempat **Buat aplikasi GitHub saya** menyiapkan GitHub hanya dalam satu langkah. App
-milik server hanya berlaku di bawah **Gunakan aplikasi saya sendiri**. Dengan Connect milik Control Center atau Connect kustom, Connect menangani setiap jalur, sedangkan app ruang kerja tetap berlaku. Jalankan Connect ketika beberapa server sebaiknya
-memakai satu kumpulan app bersama.
+Satu server dapat mendaftarkan app-nya sendiri sebagai gantinya: **Pengaturan → Server → Single sign-on → Aplikasi penyedia**, tempat **Buat aplikasi GitHub saya** menyiapkan GitHub hanya dalam satu langkah.
 :::
 
 ## Prasyarat
@@ -31,15 +22,11 @@ memakai satu kumpulan app bersama.
 
 ## Langkah 1: Pilih alamatnya
 
-Pilih URL sekarang dan simpan. `CONNECT_PUBLIC_URL` terlibat dalam setiap hal yang dilakukan Connect:
-tanda tangan permintaan, segel kredensial, URL pengalihan penyedia, dan id instalasi setiap server semuanya
-terikat padanya. Mengubahnya di kemudian hari berarti mendaftarkan ulang pengalihan dan setiap orang masuk
-ulang.
+Pilih URL sekarang dan simpan. Penyedia, kredensial tersegel, dan id instalasi setiap server terikat pada `CONNECT_PUBLIC_URL`, sehingga mengubahnya nanti berarti mendaftarkan ulang pengalihan dan setiap orang harus masuk ulang.
 
 ## Langkah 2: Daftarkan app penyedia
 
-Daftarkan hanya penyedia yang ingin Anda layani. Penyedia yang variabelnya belum lengkap akan dikeluarkan dari
-konfigurasi Connect, dan server melihatnya sebagai tidak tersedia. `<base>` di bawah adalah `CONNECT_PUBLIC_URL` Anda.
+Daftarkan hanya penyedia yang ingin Anda layani. Penyedia yang variabelnya belum lengkap akan dikeluarkan, dan server melihatnya sebagai tidak tersedia. `<base>` di bawah adalah `CONNECT_PUBLIC_URL` Anda.
 
 | Penyedia       | Daftarkan                                                                                                                                                                                                                                                            | Simpan                                  |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
@@ -48,13 +35,9 @@ konfigurasi Connect, dan server melihatnya sebagai tidak tersedia. `<base>` di b
 | **Linear**     | Aplikasi OAuth dengan callback URL `<base>/oauth/linear/callback` dan `<base>/oauth/linear_app/callback`                                                                                                                                                              | Hanya client id                         |
 | **Slack**      | Redirect URL `<base>/oauth/slack_oidc/callback` dan `<base>/oauth/slack/callback`. Event Subscriptions di `<base>/v1/hooks/slack/events` (`app_mention`, `message.*`, `assistant_thread_*`, `app_uninstalled`, `tokens_revoked`). Slash command di `<base>/v1/hooks/slack/commands`. Aktifkan token rotation | App id, client id, client secret, signing secret |
 
-Berikan GitHub App izin repositori berikut: **Metadata** baca, **Contents** baca dan tulis, **Pull requests**
-baca dan tulis, **Issues** baca dan tulis, **Checks**, **Actions**, dan **Commit statuses** baca. Tambahkan
-izin organisasi **Members** baca untuk permintaan tinjauan tim. Webhook boleh dimatikan: server melakukan polling.
+Berikan GitHub App izin repositori berikut: **Metadata** baca, **Contents** baca dan tulis, **Pull requests** baca dan tulis, **Issues** baca dan tulis, **Pemeriksaan**, **Tindakan**, dan **Commit statuses** baca. Tambahkan izin organisasi **Members** baca untuk permintaan tinjauan tim. Webhook boleh dimatikan: server melakukan polling. Buat kunci privat di pengaturan App dan simpan berkasnya sebagai rahasia, seperti kunci segel.
 
-Connect memerlukan kunci privat GitHub App (**Buat kunci privat** di pengaturan App). Ia menandatangani permintaan App yang mencari instalasi yang mencakup sebuah repositori (atau, ketika repositori itu tidak punya, instalasi owner-nya) dan mencetak token instalasi satu-repositori, masing-masing hanya setelah proses masuk milik orang yang meminta membuktikan akses ke repositori tersebut.
-
-Setiap server di Connect Anda berbagi bot App. Bot boleh membaca, berkomentar, memberi label, dan bereaksi sebagai bot untuk server mana pun. Meninjau pull request sebagai bot hanya diizinkan untuk server yang Anda daftarkan di `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` (id instalasinya, dipisahkan koma); setiap server lain mempublikasikan tinjauan dengan token peninjau sendiri. Mendorong tidak pernah dilakukan sebagai bot. Untuk mengizinkan server milik Anda sendiri meninjau sebagai bot, tambahkan id instalasinya di sana lalu mulai ulang. Simpan berkas kunci sebagai rahasia, seperti kunci segel. Linear tidak memerlukan rahasia: Connect mengembalikan kode ke server, dan server menyelesaikan pertukarannya sendiri.
+Setiap server di Connect Anda berbagi bot App, dan Connect memposting tinjauan AI yang diterbitkan (termasuk persetujuan) serta komentar tinjauan sebagai bot tersebut untuk semua server ([bot bersama](/id-ID/panduan-pengguna/referensi/connect/#bot-bersama)). Penulisan tinjauan lain sebagai bot memerlukan id instalasi server di `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
 
 ## Langkah 3: Kumpulkan id instalasi
 
@@ -71,10 +54,7 @@ cc_server connect enable --url https://connect.example.com
 cc_server connect status
 ```
 
-`status` mencetak id instalasi. Ia menampilkan `install_blocked` sampai Langkah 5 selesai, dan itu memang diharapkan.
-
-Id instalasi diturunkan per alamat Connect, sehingga server yang sama memiliki id berbeda untuk setiap Connect
-yang diajaknya bicara. Id itu hanya berubah ketika pemiliknya memutar kunci.
+`status` mencetak id instalasi. Ia menampilkan `install_blocked` sampai Langkah 5 selesai, dan itu memang diharapkan. Setiap alamat Connect memiliki id instalasi server yang berbeda.
 
 ## Langkah 4: Buat kunci segel
 
@@ -109,25 +89,18 @@ docker run -d --name cc-connect -p 8790:8790 \
   ghcr.io/samuelalev/cc-connect:latest
 ```
 
-Arahkan reverse proxy Anda ke port `8790`, dan atur `CONNECT_TRUST_PROXY` ke jumlah proxy di depan Connect agar batas laju per alamatnya melihat alamat setiap klien. Image berjalan sebagai pengguna tanpa hak istimewa, menyimpan state di volume `/data`, dan memiliki health check bawaan (`cc-connect --healthcheck`, yang memeriksa `/healthz`: prosesnya menjawab). `/readyz` juga memeriksa bahwa penyimpanan state dan binding-nya menjawab serta bahwa Redis, bila dipakai, masih menjalankan `maxmemory-policy noeviction`; arahkan readiness check orkestrator ke sana.
+Arahkan reverse proxy Anda ke port `8790` dan atur `CONNECT_TRUST_PROXY` ke jumlah proxy di depan Connect. Proxy harus meneruskan `Origin` dan `Sec-Fetch-Site` tanpa perubahan. Arahkan pemeriksaan kesiapan orkestrator ke `/readyz`. Setiap variabel ada di [referensi konfigurasi](/id-ID/panduan-pengguna/referensi/connect/#konfigurasi-server-connect).
 
-Halaman persetujuan masuk menjawab dengan form post yang hanya diterima Connect dari halamannya sendiri: `Sec-Fetch-Site`, bila dikirim, harus `same-origin`, dan `Origin`, bila dikirim, harus origin dari `CONNECT_PUBLIC_URL`; post tanpa keduanya ditolak. Jadi proxy harus meneruskan kedua header itu tanpa perubahan, dan `CONNECT_PUBLIC_URL` harus berupa alamat yang benar-benar digunakan browser orang. Jika melanjutkan dari halaman itu selalu menampilkan "Tautan ini sudah kedaluwarsa", dan log menampilkan `oauth.done_refused` dengan alasan `origin` atau `no_origin`, salah satu dari dua hal itu tidak benar.
+Connect menolak mulai (kode keluar `78`) ketika konfigurasinya terbuka, tidak aman, atau setengah jadi, dan mencetak variabel mana yang salah.
 
-Connect menolak mulai (kode keluar `78`) ketika konfigurasinya terbuka, tidak aman, atau setengah jadi, dan
-mencetak variabel mana yang salah. Daftar izin yang hilang, alamat `http` yang bukan loopback, kunci segel yang
-salah format, atau `NAME` dan `NAME_FILE` yang keduanya diatur akan menghentikannya.
-
-Titik pemeriksaan: pada setiap server, kartu Connect menampilkan **Berfungsi**, dan **Tempat setiap proses masuk
-berjalan** menyebut **Connect** untuk setiap penyedia yang Anda daftarkan. `cc_server connect status` mencetak
-`Health: ok` beserta jalur yang sama.
+Titik pemeriksaan: di setiap server, **Tes** pada kartu Connect menampilkan "Connect berfungsi.", dan **Tempat setiap proses masuk berjalan** menyebut **Hubungkan** untuk setiap penyedia yang Anda daftarkan. `cc_server connect status` mencetak `Health      ok` beserta jalur yang sama.
 
 ## Pasang Connect di dalam cc_server
 
-Sebuah server dapat menjalankan Connect sendiri alih-alih kontainer terpisah. Layanan yang dipasang adalah layanan
-yang sama dengan yang dijalankan image.
+Sebuah server dapat menjalankan Connect sendiri alih-alih kontainer terpisah.
 
 1. Letakkan variabel `CONNECT_*` di berkas `.env` server, seperti di Langkah 5.
-   Server menolak mulai ketika sebuah rahasia Connect, termasuk `CONNECT_SENTRY_DSN`, diekspor di lingkungannya
+   Server menolak mulai ketika sebuah rahasia Connect diekspor di lingkungannya
 2. Tambahkan `CC_SERVER_CONNECT_HOST=on`
 3. Mulai ulang server. Log-nya mencetak `embedded Connect at <url>`
 
@@ -146,105 +119,15 @@ Connect kemudian dilayani di `<server>/connect`:
 
 - `CONNECT_PUBLIC_URL` secara bawaan adalah origin URL publik server ditambah `/connect`. Atur secara eksplisit
   di balik proxy. Path-nya harus persis `/connect`, dan harus HTTPS kecuali loopback
-- Hanya variabel `CONNECT_*` yang sampai ke layanan yang dipasang, sehingga ia tidak pernah meminjam app penyedia
-  milik server itu sendiri
 - `CONNECT_ALLOWED_INSTALLS` tetap wajib, termasuk untuk server penampung itu sendiri
-- Pemasangan yang salah konfigurasi menghentikan server agar tidak mulai, alih-alih melayani broker yang terbuka
 - Server demo tidak pernah memasangnya
 
 Daftarkan pengalihan penyedia terhadap `https://<server>/connect`, lalu arahkan server (termasuk server penampung)
 ke URL itu seperti di Langkah 3.
 
-## Referensi konfigurasi
-
-Setiap pengaturan adalah variabel lingkungan. Rahasia apa pun dapat diambil dari berkas yang dipasang: atur
-`NAME_FILE` sebagai pengganti `NAME`. Connect membaca ulang berkas paling sering setiap 30 detik dan menyimpan
-nilai baik terakhir. Rahasia yang ditandai **dual** juga menerima `NAME_PREVIOUS` (atau `NAME_PREVIOUS_FILE`)
-selama rotasi.
-
-### Alamat dan akses
-
-| Variabel                        | Bawaan    | Arti                                                                                                                             |
-| ------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `CONNECT_PUBLIC_URL`            | wajib     | URL publik kanonis. HTTPS, atau `http` hanya di loopback. Path berarti dipasang. Tanpa query atau fragment                        |
-| `CONNECT_ALLOWED_INSTALLS`      | wajib     | Id instalasi dipisahkan koma. `*` hanya diterima bersama `CONNECT_SIGNED_CONFIG_FILE`                                             |
-| `CONNECT_DENY_INSTALLS`         |           | Id instalasi yang ditolak meski diizinkan                                                                                         |
-| `CONNECT_GITHUB_ALLOWED_OWNERS` |           | Id pemilik GitHub numerik. Jika diatur, token repositori hanya dicetak untuk repositori yang mereka miliki. Ini tidak membatasi siapa yang dapat masuk: orang yang diizinkan memakai Connect ini tetap menerima token pengguna App miliknya sendiri. Untuk melayani satu organisasi saja, jadikan App privat bagi organisasi itu                        |
-| `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` |      | Id instalasi yang boleh membuat bot App meninjau pull request. Kosong secara bawaan; `*` ditolak, dan setiap id juga harus diizinkan |
-| `CONNECT_HOST`, `CONNECT_PORT`  | `0.0.0.0`, `8790` | Alamat bind dan port                                                                                                     |
-| `CONNECT_TRUST_PROXY`           | `0`       | Lompatan proxy tepercaya dalam `X-Forwarded-For` (0 sampai 8). Hanya dipakai untuk batas per alamat, petunjuk jaringan pada halaman masuk, dan alamat yang dicatat. Di belakang proxy, `0` menghitung setiap klien sebagai proxy, dan log menyatakannya sekali                          |
-
-### Jalur penyedia
-
-| Variabel                                                                    | Bawaan | Arti                                                                        |
-| --------------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------- |
-| `CONNECT_GITHUB_APP_ID`, `CONNECT_GITHUB_APP_SLUG`, `CONNECT_GITHUB_CLIENT_ID` |        | GitHub App                                                                  |
-| `CONNECT_GITHUB_CLIENT_SECRET`                                              |        | Rahasia, dual                                                               |
-| `CONNECT_GITHUB_APP_PRIVATE_KEY` |        | Rahasia. Kunci privat App (PEM)                                             |
-| `CONNECT_GOOGLE_CLIENT_ID`, `CONNECT_GOOGLE_CLIENT_SECRET`                  |        | Klien Google. Rahasianya dual                                               |
-| `CONNECT_LINEAR_CLIENT_ID`                                                  |        | Aplikasi Linear. Tanpa rahasia                                              |
-| `CONNECT_SLACK_APP_ID`, `CONNECT_SLACK_CLIENT_ID`                           |        | App Slack                                                                   |
-| `CONNECT_SLACK_CLIENT_SECRET`, `CONNECT_SLACK_SIGNING_SECRET`               |        | Rahasia, dual                                                               |
-| `CONNECT_KLIPY_APP_KEY`                                                     |        | Kunci pencarian GIF Klipy. Rahasia, dual                                    |
-| `CONNECT_KLIPY_MODE`                                                        | `proxy` | `proxy` menyimpan kunci di Connect; `key` menyerahkannya ke server          |
-| `CONNECT_<LANE>_SECRET_GENERATION`                                          | `1`    | GitHub, Google, dan Slack: generasi yang dicatat dalam segel baru           |
-| `CONNECT_<LANE>_MIN_SEAL_GENERATION`                                        | `1`    | GitHub, Google, dan Slack: segel yang lebih lama harus masuk ulang          |
-| `CONNECT_<LANE>_ACCEPTS_NEW`                                                | `true` | Setiap jalur: `false` menghentikan proses masuk baru sementara yang ada tetap diperbarui |
-
-### Segel, state, dan penyimpanan
-
-| Variabel                                                  | Bawaan                     | Arti                                                                                                       |
-| --------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `CONNECT_SEAL_BACKEND`                                    | `local`                    | `local` atau `gcp-kms`                                                                                     |
-| `CONNECT_SEAL_KEYS`                                       |                            | Rahasia, wajib untuk `local`. Entri `kid:key` dipisahkan koma, yang terbaru di depan; entri lama tetap dapat mendekripsi |
-| `CONNECT_KMS_KEY`                                         |                            | `projects/…/locations/…/keyRings/…/cryptoKeys/…`, wajib untuk `gcp-kms`                                   |
-| `CONNECT_STATE`                                           | `memory`                   | `memory` untuk satu instance, `redis` untuk beberapa. Penyimpanan memori yang penuh menolak proses masuk dan permintaan baru alih-alih melupakan entri yang masih aktif                                                       |
-| `CONNECT_REDIS_URL`                                       |                            | Rahasia. `redis://` atau `rediss://`. Redis 6.2 atau lebih baru dengan `maxmemory-policy noeviction`, keduanya diperiksa saat mulai                                                                       |
-| `CONNECT_REDIS_CA_FILE`                                   |                            | Bundel CA untuk `rediss://`                                                                                |
-| `CONNECT_BINDINGS`                                        | `file`                     | Tempat pengikatan tim Slack disimpan: `file` atau `firestore`                                              |
-| `CONNECT_DATA_DIR`                                        | `data` (`/data` di image)  | Menyimpan `bindings.json` dan `sightings.txt`. Dikunci oleh satu Connect: Connect kedua pada direktori yang sama tidak mau mulai |
-| `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | database `(default)`      | Untuk `CONNECT_BINDINGS=firestore`. Connect tidak mau mulai ketika Firestore tidak menjawab                                                                         |
-
-### Konfigurasi, log, dan batas
-
-| Variabel                                | Bawaan             | Arti                                                                                                |
-| --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
-| `CONNECT_SIGNED_CONFIG_FILE`            |                    | Konfigurasi yang ditandatangani secara offline, disajikan apa adanya. Dipakai oleh Connect hosted Control Center |
-| `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Kunci yang harus diverifikasi oleh konfigurasi yang ditandatangani                                  |
-| `CONNECT_CONFIG_EPOCH`                  | `1`                | Epoch konfigurasi yang dibuat oleh Connect yang di-self-host                                        |
-| `CONNECT_LOG_HMAC_KEY`                  | acak per proses    | Rahasia. Atur agar tag yang menggantikan id instalasi di log tetap stabil lintas restart dan instance |
-| `CONNECT_SENTRY_DSN`                    |                    | Rahasia. DSN Sentry https tempat baris galat dan sinyal keamanan dilaporkan: jenis galat, bingkai stack, rute, dan id permintaan, tidak pernah pesan, body, atau header |
-| `CONNECT_SENTRY_ENVIRONMENT`            | `self-hosted`      | Lingkungan Sentry                                                                                   |
-| `CONNECT_LOG_PUSH_URL` | | Alamat `https` tempat setiap baris log juga dikirim, dalam kelompok. `http` biasa hanya pada alamat lokal atau host `.internal` |
-| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Rahasia. Header `Authorization` yang dikirim dengan setiap kelompok, seperti `Basic …` atau `Bearer …` |
-| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` mengirim satu larik per kelompok, `ndjson` satu baris per baris log |
-| `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | Dilaporkan oleh `/v1/version`                                                                       |
-| `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Permintaan per instalasi                                                                            |
-| `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Permintaan per alamat (alamat IPv6 dihitung per /64)                                                                               |
-| `CONNECT_RATE_GLOBAL_PER_SECOND`        | `500`              | Permintaan untuk seluruh instance                                                                    |
-| `CONNECT_RATE_SLACK_HOOK_IP_PER_MINUTE` | `600`          | Pengiriman event dan perintah Slack per alamat, dihitung terpisah dari permintaan lain |
-| `CONNECT_RATE_SLACK_HOOK_GLOBAL_PER_SECOND` | `100`      | Pengiriman event dan perintah Slack untuk seluruh instance                          |
-| `CONNECT_RATE_SLACK_TEAM_PER_MINUTE`    | `600`              | Peristiwa Slack per tim                                                                             |
-| `CONNECT_RATE_KLIPY_PER_MINUTE`         | `120`              | Pencarian GIF per instalasi                                                                         |
-| `CONNECT_RATE_KLIPY_IP_PER_MINUTE`      | `240`              | Pencarian GIF per alamat, di seluruh server                                                         |
-| `CONNECT_RATE_LOGINS_IP_PER_10_MINUTES` | `60`               | Proses masuk yang dimulai per alamat                                                                |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_PER_HOUR` | `30`         | Token GitHub yang diterbitkan per akun GitHub di satu server (proses masuk, penyegaran, token repositori) |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_CEILING_PER_HOUR` | 4 × di atas (`120`) | Sama, per akun GitHub di seluruh server                                     |
-| `CONNECT_RATE_GITHUB_TOKENS_IP_PER_HOUR` | `600`             | Token GitHub yang diterbitkan per alamat                                                            |
-| `CONNECT_RATE_GITHUB_EXCHANGE_CEILING_PER_HOUR` | `500`      | Proses masuk GitHub baru untuk seluruh app                                                          |
-| `CONNECT_RATE_GITHUB_APP_MINTS_INSTALL_PER_HOUR` | `120`     | Token bot per server                                                                                |
-| `CONNECT_RATE_GITHUB_APP_MINTS_ACCOUNT_PER_HOUR` | `240`     | Token bot per akun GitHub yang meminta, di seluruh server                                           |
-| `CONNECT_RATE_GITHUB_APP_CEILING_PER_HOUR` | `3000`          | Token bot untuk seluruh app                                                                         |
-| `CONNECT_RATE_GITHUB_TOKEN_CEILING_PER_HOUR` | `1500`        | Penyegaran dan token repositori untuk seluruh app. Proses masuk baru memiliki batasnya sendiri di atas |
-| `CONNECT_GITHUB_TOKEN_CAP_WARN`         | `10`               | Token repositori aktif yang boleh dimiliki satu akun GitHub sebelum Connect mencatat peringatan     |
-| `CONNECT_RATE_RETIRE_IP_PER_HOUR`       | `10`               | Id instalasi yang dipensiunkan per alamat (per /48 untuk IPv6)                                      |
-
-Panggilan yang melewati batas dijawab `rate_limited`. Server mencoba lagi nanti dan tidak pernah mengeluarkan siapa pun karenanya.
-
 ## Jalankan lebih dari satu instance
 
-Satu instance dengan `CONNECT_STATE=memory` sudah cukup untuk sebagian besar organisasi. Beberapa instance di
-belakang satu alamat memerlukan `CONNECT_STATE=redis` dan `CONNECT_BINDINGS=firestore`, sehingga proses masuk yang dimulai di satu instance dapat diselesaikan di instance lain dan setiap instance melihat binding Slack, id instalasi yang dipensiunkan, dan proses masuk pertama yang sama. `CONNECT_DATA_DIR` bersama tidak berfungsi: Connect pertama mengunci direktori itu. Batas permintaan per instalasi, per alamat, dan per instance bersifat per instance; batas proses masuk, token GitHub, token bot, pencarian GIF per alamat, pensiun, dan tim Slack dibagikan melalui penyimpanan state.
+Satu instans dengan `CONNECT_STATE=memory` sudah cukup untuk sebagian besar organisasi. Beberapa instans di belakang satu alamat memerlukan `CONNECT_STATE=redis` dan `CONNECT_BINDINGS=firestore`. `CONNECT_DATA_DIR` yang dibagi tidak berfungsi: Connect pertama akan mengunci direktori tersebut.
 
 ## Rotasi rahasia penyedia
 
@@ -258,6 +141,8 @@ Tidak ada yang dikeluarkan:
 Untuk merotasi kunci segel, letakkan entri `cc-connect-config seal-key` baru di awal `CONNECT_SEAL_KEYS` dan
 pertahankan entri lama sampai segelnya telah disegarkan.
 
+Pemilik server memutar kunci instalasi server miliknya sendiri di aplikasi; lihat [Rotasi kunci instalasi](/id-ID/panduan-pengguna/referensi/connect/#rotasi-kunci-instalasi).
+
 ## Ganti app
 
 Server mengingat id app dan id klien yang diumumkan Connect Anda saat pertama kali memakainya. Jika Anda mengganti
@@ -267,24 +152,14 @@ agar mereka tahu bahwa perintah itu berasal dari Anda.
 
 ## Blokir sebuah server
 
-Tambahkan id instalasinya ke `CONNECT_DENY_INSTALLS` lalu mulai ulang. Pemiliknya akan melihat
-"Connect memblokir ID pemasangan server ini. Hubungi operator server Connect Anda." dan setiap proses masuk melalui Connect di sana akan berhenti.
-
-Server juga memensiunkan id instalasi lamanya sendiri ketika pemiliknya memutar kunci. Ia membuktikan id itu miliknya dengan satu segel kredensial yang dibuat Connect ini untuknya, sehingga hanya server yang pernah memasukkan seseorang yang dapat memensiunkan id. Connect menyimpan id yang dipensiunkan selamanya, sehingga kunci lama dan setiap segel yang dibuat untuknya berhenti bekerja, dan melepaskan ruang kerja Slack yang terikat pada id lama. Token yang sudah dibagikan kedaluwarsa dengan sendirinya: dalam 8 jam untuk token seseorang, 1 jam untuk token bot. Connect menyimpan paling banyak 100.000 id yang dipensiunkan; melewati itu, rotasi ditolak dan log menyatakannya pada tingkat error.
+Tambahkan id instalasinya ke `CONNECT_DENY_INSTALLS` lalu mulai ulang. Pemiliknya akan melihat "Connect memblokir ID pemasangan server ini. Hubungi operator server Connect Anda." dan setiap proses masuk Connect di server tersebut akan berhenti. Token yang sudah dikeluarkan kedaluwarsa dengan sendirinya: dalam 8 jam untuk token milik orang, dan 1 jam untuk token bot.
 
 ## Mendapat pemberitahuan tentang serangan
 
-Satu permintaan yang ditolak berarti kecil, jadi Connect menghitung penolakan per jenis. Ketika satu jenis berulang, ia menulis baris `security.refusals` pada tingkat galat. Server yang diblokir atau dipensiunkan yang masih memanggil langsung dihitung, begitu juga proses masuk yang hangus karena kode konfirmasi salah. Tanda tangan yang tidak valid, permintaan yang diputar ulang, dan batas yang sudah habis dihitung setelah lonjakan.
-
-Connect juga memeriksa setiap proses masuk yang selesai:
-
-- `security.install_first_seen`, peringatan: sebuah server untuk pertama kali memasukkan seseorang
-- `security.account_new_install`, galat: akun yang sudah masuk di satu server masuk di server lain. Seseorang yang tertipu menyetujui server orang asing menghasilkan pola ini, begitu juga seseorang yang punya dua server
-
-Untuk membedakan yang baru dari yang sudah dikenal, Connect menyimpan hash dari id instalasi dan id akun di `sightings.txt`, tidak pernah id itu sendiri.
-
 1. Atur `CONNECT_SENTRY_DSN` dan tambahkan aturan peringatan di Sentry untuk isu baru. Sentry menerima apa yang terjadi dan seberapa sering, tidak pernah server, alamat, atau akun
 2. Atur `CONNECT_LOG_PUSH_URL` agar setiap baris log tersimpan di penyimpanan log milik Anda sendiri, sehingga Anda bisa mencari tahu kemudian server, alamat, atau akun mana di balik kejadian itu. Simpan penyimpanan log itu di luar akun yang menjadi host Connect
+
+Peristiwa yang layak mendapat peringatan tercantum di [Peristiwa log keamanan](/id-ID/panduan-pengguna/referensi/connect/#event-log-keamanan).
 
 ## Pemecahan masalah
 
@@ -295,13 +170,20 @@ pemilik server memutar kunci; minta id yang baru.
 
 ### Setiap proses masuk ke satu penyedia gagal
 
-Salah satu variabelnya mungkin hilang, sehingga Connect mengeluarkan jalur tersebut. Periksa log startup dan tabel di atas.
-GitHub memerlukan kelimanya: app id, slug, client id, client secret, dan kunci privat; Google memerlukan client id dan client secret.
+Salah satu variabelnya mungkin hilang, sehingga Connect mengeluarkan jalur tersebut. Periksa log startup. GitHub memerlukan kelimanya: app id, slug, client id, client secret, dan kunci privat; Google memerlukan client id dan client secret.
 
 ### Proses masuk gagal dengan ketidakcocokan redirect
 
 Redirect yang didaftarkan di penyedia tidak sama persis dengan `CONNECT_PUBLIC_URL`. Bandingkan skema, host, port, dan
 path `/connect` untuk Connect yang dipasang.
+
+### Melanjutkan di halaman persetujuan menampilkan "Tautan ini sudah kedaluwarsa"
+
+Jika log menampilkan `oauth.done_refused` dengan alasan `origin` atau `no_origin`, proxy menghapus `Origin` atau `Sec-Fetch-Site`, atau `CONNECT_PUBLIC_URL` bukan alamat yang digunakan browser orang.
+
+### Tinjauan AI tidak menyetujui, atau tinjauan besar dilaporkan gagal
+
+Jika tinjauan **Ship** atas pull request yang tidak berubah, yang dibuka oleh seseorang, muncul sebagai komentar, atau tinjauan besar dilaporkan gagal padahal muncul di GitHub, perbarui Connect Anda ke versi server.
 
 ### Semua orang harus masuk ulang
 

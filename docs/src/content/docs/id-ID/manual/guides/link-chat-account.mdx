@@ -2,22 +2,12 @@
 title: Tautkan akun Slack Anda
 description: Buktikan bahwa identitas Slack adalah milik Anda agar agen menindaklanjuti pesan Anda dan pekerjaan Anda diatribusikan kepada Anda.
 slug: id-ID/panduan-pengguna/panduan-praktis/tautkan-akun-chat
-sourceHash: 792c9160ac1358a3166fae162976811f6f9925b1
+sourceHash: 3256ec4563d9fcbfc9c777b00c157188d614a6cf
 ---
 
-Panduan ini menunjukkan cara menautkan identitas chat Anda ke pengguna Control Center Anda dan cara membatalkan tautannya.
-
-Setiap anggota melakukannya sekali per penyedia chat. Ini terpisah dari menghubungkan aplikasi: koneksi membuat bot dapat dijangkau seluruh ruang kerja, sedangkan tautan membuat _Anda_ dikenali di dalamnya.
-
-## Mengapa penautan diperlukan
-
-Jembatan menolak bertindak atas akun chat yang tidak dapat dipetakannya ke anggota ruang kerja. Ini disengaja — tanpa tautan, setiap pesan dari Slack harus diatribusikan kepada siapa pun yang menginstal aplikasi, dan jejak audit, batas laju per principal, serta pelapor tiket semuanya akan menyebut orang yang salah.
-
-Anggota yang belum menautkan akun dan menyebut bot akan menerima balasan di thread Slack tersebut yang menjelaskan cara menautkan. Tidak ada yang dikirim.
+Setiap anggota melakukan ini sekali per penyedia chat, di setiap ruang kerja. Sampai akun Slack Anda tertaut, bot tidak akan bertindak atas pesan Anda; bot akan memberi tahu cara menautkannya. Lihat [Jembatan chat](/id-ID/panduan-pengguna/konsep/jembatan-chat/) untuk alasannya.
 
 ## Tautkan dengan kode
-
-Penautan memerlukan kedua pihak: mengirim kode dari Slack membuktikan akun Slack, dan mengonfirmasinya di Control Center membuktikan bahwa akun itu milik Anda.
 
 1. Buka **Pengaturan → Anda → Profil** dan temukan kartu **Akun chat tertaut**
 2. Pada blok Slack, klik **Hubungkan akun Slack saya**. Dialog menampilkan kode sekali pakai, misalnya:
@@ -33,53 +23,31 @@ K7M2QP
 
 Menutup dialog tidak menghilangkan klaim. Kode yang tiba kemudian akan menunggu di baris **Hubungkan akun Slack saya** pada kartu itu, dengan **Konfirmasi** dan **Tolak** yang sama.
 
-Alasan ada langkah konfirmasi: kode yang dibaca orang lain lalu dikirim dari akun Slack mereka akan membuat akun itu bertindak sebagai Anda. Hanya Anda yang dapat mengonfirmasi, dan hanya profil persis yang mengirim kode.
-
 Kode ini:
 
 - Hanya dapat dipakai sekali dan kedaluwarsa **15 menit** setelah dibuat
-- Selalu dibuat untuk _Anda_, tidak pernah untuk rekan tim
-- Hanya diterima dalam pesan langsung ke bot. Di kanal, kode itu hanya pesan biasa
+- Hanya diterima dalam pesan langsung ke bot
 - Hanya dapat diklaim oleh anggota penuh ruang kerja Slack tempat bot dipasang, bukan tamu atau orang dari organisasi lain
-- Menggantikan kode apa pun yang sudah Anda pegang, sehingga menekan tombol itu lagi membatalkan kode sebelumnya
-- Hanya tersimpan di memori, sehingga memulai ulang server membatalkan kode yang belum dipakai — tekan tombolnya lagi
-
-Kode yang tidak dikenal, sudah kedaluwarsa, ditolak, atau dibuat untuk ruang kerja lain akan gagal dengan cara yang sama dan tidak dapat dibedakan: "That code is not valid (or has expired)."
+- Menggantikan kode apa pun yang sudah Anda pegang
+- Berhenti berfungsi saat server dimulai ulang; tekan tombol lagi
 
 ## Penautan otomatis lewat email
 
 Jika profil Slack Anda memuat email yang sudah dikonfirmasi dan cocok dengan email terverifikasi pengguna Control Center yang **sudah menjadi anggota ruang kerja ini**, jembatan akan menautkan Anda saat pertama kali Anda berbicara dengannya. Tidak perlu kode.
 
-Sisi Control Center dihitung terverifikasi saat single sign-on atau SCIM yang menetapkan alamatnya, atau pemilik server mengonfirmasinya di **Pengaturan → Server → Orang**. Alamat yang Anda isi sendiri di profil Anda tidak terverifikasi, sehingga tidak menautkan apa pun sampai pemilik mengonfirmasinya; gunakan alur kode sementara itu.
-
-Kedua syarat itu sama pentingnya: kecocokan email membuktikan identitas, tetapi hanya keanggotaan yang memberi akses, jadi orang asing yang emailnya kebetulan ada di server tidak akan tertaut ke apa pun. Daftar anggota menunjukkan bagaimana setiap tautan dibuat ("dicocokkan lewat email" atau "terhubung dengan kode").
-
-Penautan otomatis memerlukan scope `users:read.email`. Tanpanya, Slack tidak akan mengungkapkan alamat tersebut dan alur kode menjadi satu-satunya jalan.
+Sisi Control Center dihitung terverifikasi saat single sign-on atau SCIM menetapkan alamatnya, atau pemilik server mengonfirmasinya di **Pengaturan → Server → Orang**. Alamat yang Anda isi sendiri di profil Anda tidak menautkan apa pun sampai pemilik mengonfirmasinya; gunakan kode sementara itu.
 
 ## Lihat siapa yang tertaut
 
-Daftar anggota termasuk administrasi ruang kerja, jadi letaknya di kartu admin:
-**Pengaturan → Ruang kerja → Integrasi → Jembatan chat → Akun terhubung**.
-Di sana tercantum setiap anggota ruang kerja yang tertaut, lengkap dengan akun Slack
-yang dipetakan masing-masing dan cara tautan itu dibuat.
+Status Anda sendiri ada di **Pengaturan → Anda → Profil**: baris **Hubungkan akun Slack saya** menampilkan "Terhubung ke _your-slack-id_" setelah Anda tertaut.
 
-Status Anda sendiri ada di **Pengaturan → Anda → Profil**: baris **Hubungkan akun Slack saya**
-menampilkan "Terhubung ke _your-slack-id_" setelah Anda tertaut, dan meminta Anda
-menautkan akun bila belum.
-
-Daftar anggota dan konfirmasi adalah langganan langsung, karena perubahan terjadi di sisi lain:
-Anda mengirim kode di Slack, sehingga tidak ada permintaan dari aplikasi yang dapat membawa
-jawabannya kembali.
+Daftar lengkap ada di **Pengaturan → Ruang kerja → Integrasi → Jembatan chat → Akun terhubung**, dengan akun Slack yang dipetakan ke setiap anggota dan apakah tautannya dibuat "cocok melalui email" atau "ditautkan dengan kode".
 
 ## Batalkan tautan
 
-Klik **Batalkan tautan** pada sebuah baris di daftar anggota ruang kerja.
+Klik **Batalkan tautan** pada baris Anda di daftar ruang kerja. Siapa pun dapat membatalkan tautannya sendiri; hanya admin yang dapat membatalkan tautan anggota lain.
 
-- Siapa pun dapat membatalkan tautan akunnya sendiri
-- Hanya admin yang dapat membatalkan tautan anggota lain
-- Membatalkan tautan juga mencabut kode penautan yang masih berlaku untuk anggota tersebut
-
-Setelah tautan dibatalkan, akun Slack tersebut tidak lagi dapat menggerakkan agen sampai menautkan ulang. Space, transkrip, dan tiket yang sudah ada tetap menyimpan atribusi aslinya — membatalkan tautan bukan penarikan kembali pekerjaan yang sudah terjadi.
+Setelah tautan dibatalkan, akun Slack tersebut tidak lagi dapat menggerakkan agen sampai ditautkan ulang. Space, transkrip, dan tiket yang sudah ada tetap menyimpan atribusi aslinya.
 
 ## Pemecahan masalah
 

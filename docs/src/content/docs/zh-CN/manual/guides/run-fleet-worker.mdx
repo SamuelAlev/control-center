@@ -2,21 +2,20 @@
 title: 运行机群工作进程
 description: 构建、配对并运行 cc_worker 无界面执行器，使其向 cc_server 注册并出现在机群面板中。
 slug: zh-CN/手册/操作指南/运行机群工作进程
-sourceHash: 1f16518b8e5edc9969f8d92e6f51ddd11eeaddc4
+sourceHash: e3869d6efd4d5c134690a3faeda5a1c733d5bd41
 ---
 
-在一台闲置机器上运行 `cc_worker`，为机群增加执行容量。它是一个纯 Dart 二进制文件——不含 Flutter 引擎——会与 `cc_server` 配对、声明主机能力、发送心跳、拉取租约作业、执行它们，并把进程事件流式传回。它不保存任何持久状态：由监督进程重启它，它会重新注册。
+在一台备用机器上运行 `cc_worker`，即可让你的服务器多一台机器来租用作业。工作进程自身不保存任何状态：把它放在进程管理器之下，重启后它会重新注册。
 
-你需要先有一个正在运行的 `cc_server`——参见[运行无界面服务器](/zh-CN/手册/操作指南/运行无界面服务器/)。
-
-已配对的工作进程会注册、发送心跳并等待租约作业。用 `fleet.submitJob` 提交工作。此服务器上的智能体派发不会经过机群；本指南的成功信号是工作进程带着最新的心跳出现在机群面板中。启动时注册的进程内工作进程持有空的运行器映射，因此投放到它上面的作业会返回 `No local runner for job kind …`。
+:::note[工作进程目前运行的内容]
+普通的智能体分发不经过工作节点集群。工作进程会在仓库的一份全新克隆中，把被租用的 `agentRun` 作业的 `CC_JOB_COMMAND` 作为 shell 命令执行，并把输出回传；若未设置该变量，它只会回显提示词。`pipelineStep`、`codeIndex` 和 `goldenRender` 作业只运行一次 `git` 探测，而 `benchmark` 和 `evalBatch` 作业会因不受支持而失败。工作进程不会为其运行的作业提供沙箱。
+:::
 
 ## 前提条件
 
-- [Dart SDK](https://dart.dev/get-dart)。本仓库用 [fvm](https://fvm.app) 固定其 SDK 版本，因此请在命令前加上 `fvm`。
-- 在作为工作进程的机器上已检出本仓库。
-- 一个可访问的 `cc_server`（开发时用回环地址，生产环境用局域网或远程地址）。
-- `PATH` 中有 `git`——工作进程会物化仓库并运行 `git` 探测。
+- 一台你可从工作进程所在机器访问的正在运行的 `cc_server`。参见[运行无界面服务器](/zh-CN/手册/操作指南/运行无界面服务器/)。
+- 工作进程所在机器上，通过 [fvm](https://fvm.app) 使用的 [Dart SDK](https://dart.dev/get-dart) 以及本仓库。
+- `PATH` 中可用的 `git`。
 
 ## 第 1 步：构建二进制文件
 
@@ -25,96 +24,50 @@ cd apps/cc_worker
 fvm dart build cli
 ```
 
-这会在 `./build/cli/<os_arch>/bundle/bin/cc_worker` 生成一个自包含的 bundle。
+可执行文件位于 `./build/cli/<os_arch>/bundle/bin/cc_worker`。请使用与服务器相同的发布版本构建它：协议版本不同的工作进程会被注册为**不兼容**，并以 `Incompatible fleet protocol: worker speaks v… server speaks v…` 退出。
 
 ## 第 2 步：为工作进程签发凭据
 
-`cc_server` 只接受出示已配对设备 ID 和预共享密钥的工作进程——回环服务器也不例外。请在**服务器**机器上签发（服务器运行时即可执行 `pair`；新设备无需重启就会被识别）：
+在服务器所在机器上（服务器可以继续运行）：
 
 ```bash
 cc_server pair --data-dir <dir> --device my-worker --label "Build box"
 ```
 
-它会打印 `Device id` 和 `Pairing key`——`--device-id` 和 `--psk` / `--psk-file` / `CC_WORKER_PSK` 接受的就是这两个值。
+将打印出的配对密钥保存到工作进程所在机器上的一个文件中，且只允许工作进程的用户读取。
 
 ## 第 3 步：启动工作进程
-
-针对已配对的服务器：
 
 ```bash
 ./build/cli/<os_arch>/bundle/bin/cc_worker \
   --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
 ```
 
-针对回环服务器（仍需配对——`cc_server` 始终执行 PSK 握手）：
-
-```bash
-fvm dart run cc_worker --server ws://localhost:9030 \
-  --device-id my-worker --psk-file /path/to/worker.psk
-```
-
 | 标志 | 说明 | 默认值 |
-| --- | --- | --- |
+| -------------------- | ------------------------------------------------------------------------------------------------ | ----------- |
 | `--server <url>` | cc_server URL（`ws://`/`wss://`；`http(s)` 和缺失的 `/rpc` 路径会被强制转换）。**必填。** | — |
 | `--name <name>` | 面向操作员的工作进程名称。 | 主机名 |
 | `--device-id <id>` | 稳定的已配对设备 ID，同时用作工作进程 ID。 | `cc-worker` |
 | `--psk-file <path>` | 首个非空行为配对密钥的文件。优先于 `--psk`。 | — |
 | `--psk <key>` | 命令行上的配对密钥。会暴露在 `ps` 和 shell 历史中——二进制文件会发出警告。 | — |
 | `--max-jobs <n>` | 此进程可并发执行的作业硬上限（正整数）。 | `4` |
+| `--help`, `-h`       | 打印用法。                                                                                    | —           |
 
-密钥的解析顺序为 `--psk-file` → `CC_WORKER_PSK` → `--psk`。省略所有来源会跳过工作进程的认证握手；真正的 `cc_server` 会拒绝该会话（`auth_denied`），而不会接受未认证的工作进程。未知标志属于用法错误（`exit 64`）——与 `cc_server` 不同，此二进制文件使用 `package:args`，不会忽略拼写错误。
+密钥依次从 `--psk-file`、`CC_WORKER_PSK` 和 `--psk` 中读取。若没有密钥，服务器会拒绝该会话。未知的标志属于用法错误（退出码 `64`）。`CC_WORKER_CACHE` 可覆盖仓库的克隆位置（默认：系统临时目录中的 `cc_worker_cache`）。
 
-`CC_WORKER_CACHE` 覆盖工作树物化缓存目录（默认：系统临时目录下的 `cc_worker_cache` 目录）。
+工作进程会一直运行，直到收到 `SIGINT`/`SIGTERM`。请把它交给 systemd 或 launchd 管理，以便它在崩溃或重启后重新启动。
 
-工作进程通过 `fleet.registerWorker` 注册，随后每 20 秒发送一次心跳，每 2 秒轮询一次租约。它会一直运行到收到 `SIGINT`/`SIGTERM`；请把它交给 systemd 或 launchd 管理，以便在崩溃或重启后重新启动并重新注册。
+## 第 4 步：检查工作节点面板
 
-:::caution[不存在协议兼容窗口]
-机群协议版本与服务器不一致的工作进程会注册为**不兼容**，并且永远不会获得租约，`cc_worker` 本身也会中止并输出 `Incompatible fleet protocol: worker speaks v… server speaks v… Upgrade cc_worker to match the server release`。请让工作进程与服务器使用同一版本构建。
-:::
+打开 **可观测性**，切换到 **实时** 标签页，然后滚动到 **工作节点**。你的工作进程会显示其平台、核心数以及最近一次心跳。**作业** 列出分配到该工作节点集群上的作业。
 
-## 第 4 步：在机群面板中验证
+在工作进程的卡片上，你可以 **排空** 它（完成当前作业，不再接受新作业）、**继续** 它、**吊销** 其凭据，或 **移除** 它。
 
-在桌面应用或 Web 应用中打开**可观测性**，切换到**实时**标签页并滚动到底部。**工作节点**列出每个已注册的工作进程及其平台、核心数、能力键和最近一次心跳；**作业**列出分发到它们上面的作业。
-
-你的工作进程带着最近的心跳出现在那里，就证明配对与注册已经成功。
-
-在工作进程的卡片中，你可以**排空**它（完成当前作业，不再接受新租约）、**恢复**正在排空的工作进程、**吊销**其凭据，或**移除**该行。
-
-工作进程和作业的行存放在服务器的 `global.db` 中——工作进程自身除物化缓存外不向磁盘写入任何内容。
-
-## 工作进程对外声明的内容
-
-注册时，工作进程会自动检测自身能力，调度器据此匹配作业。这些无需手动配置：
-
-- **操作系统与架构**（`macos`/`linux`/`windows`，`arm64`/`x64`）——精确探测，并回退到 `uname -m` / `PROCESSOR_ARCHITECTURE`
-- **核心数与内存**——精确的核心数；无法探测时内存降级为 `0`
-- **`flutter`**——能访问到 Flutter SDK 时置位（先找裸 `flutter`，再找 `fvm flutter`）；金样渲染作业需要它
-- **`sandbox`**——macOS 上为 `native-macos`，Linux 上为 `native-linux`。这是放置提示，而非承诺：工作进程声明其平台_实际拥有_的后端，但不会用它包裹所运行的作业。与 `cc_server` 不同，`cc_worker` 会直接启动租约作业
-- **`always-on` 和 `parallel`**——专用 `cc_worker` 始终同时声明这两者，因此有资格承接评测批次以及其他一次性的并行容量
-
-检测尽力而为：任何探测不到的内容都会降级为安全的默认值，而不会导致启动失败。
-
-## 工作进程会执行什么
-
-租约协议承载六种作业类型：
-
-| 类型 | 说明 |
-| --- | --- |
-| `agentRun` | 单次智能体运行（派发） |
-| `pipelineStep` | 一次流水线步骤执行 |
-| `codeIndex` | 一次仓库代码索引构建 |
-| `goldenRender` | 一次 UI 视觉金样渲染（需要 `flutter`） |
-| `benchmark` | 一次性能基准测试运行 |
-| `evalBatch` | 一个评测批次（偏好 `parallel` 容量） |
-
-执行是真实的子进程流式实现，而不是完整的内嵌智能体运行时。当租约携带 `repoRemote` 时，工作进程会执行 `git clone --depth 1` 到以远程地址和 SHA 为键的缓存目录，然后执行 `git fetch` 和 `git checkout`。对于 `agentRun`，它会在工作目录中运行租约环境变量 `CC_JOB_COMMAND` 指定的命令，把 stdout 和 stderr 作为事件流式传回；若没有 `CC_JOB_COMMAND`，它会回显提示词，以便仍然端到端地演练传输路径。其他类型会运行小型真实命令（`git rev-parse HEAD`、`git --version`）作为诚实的探测。租约环境中作用域限定到作业的凭据会注入每个子进程，且从不写入日志。
-
-事件会分批处理，每 250ms 或每 32 个事件刷新一次；每个作业都以一个 done 事件和一份完成报告结束。该模型由心跳加上短 TTL 租约构成：如果工作进程失去联系，其租约就会过期，服务器会回收该作业以便重试。工作进程上没有持久状态，工作进程之间也没有共识或工作窃取。
+工作进程会上报其操作系统、体系结构、核心数、内存、是否可访问 Flutter SDK，以及其平台所具备的沙箱后端。服务器据此分配作业；这些无需你配置。若工作进程失去联系，其租约会过期，作业会在别处重试。
 
 ## 相关指南
 
 - [运行无界面服务器](/zh-CN/手册/操作指南/运行无界面服务器/)
-- [连接到远程服务器](/zh-CN/手册/操作指南/连接远程服务器/)
 - [配对设备](/zh-CN/手册/操作指南/配对设备/)
 
 ## 相关概念

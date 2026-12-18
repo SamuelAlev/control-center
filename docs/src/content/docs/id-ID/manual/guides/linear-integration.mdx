@@ -2,14 +2,10 @@
 title: Siapkan integrasi Linear
 description: Masuk ke Linear, hubungkan otomatisasi Linear ruang kerja, dan pilih Linear sebagai penyedia ticketing untuk tiket baru.
 slug: id-ID/panduan-pengguna/panduan-praktis/integrasi-linear
-sourceHash: 659da2b1cb60ad87223fb94f802f79ef5c61598b
+sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
 ---
 
-Linear memiliki dua identitas di Control Center, dan keduanya berupa proses masuk peramban:
-milik Anda, untuk apa yang Anda lakukan, dan app Control Center ruang kerja, untuk apa yang
-dilakukan agen dan pipeline. Tiket, proyek, tautan, kolaborator, delegasi, dan penugasan
-semuanya bekerja pada basis data Control Center sendiri tanpa memerlukan layanan eksternal —
-lihat [Buat dan kelola tiket](/id-ID/panduan-pengguna/panduan-praktis/kelola-tiket/).
+Linear memiliki dua identitas di Control Center, dan keduanya berupa proses masuk peramban: milik Anda, untuk apa yang Anda lakukan, dan app Control Center ruang kerja, untuk apa yang dilakukan agen dan pipeline. Anda tidak memerlukan keduanya untuk tiket yang disimpan di Control Center itu sendiri; lihat [Buat dan kelola tiket](/id-ID/panduan-pengguna/panduan-praktis/kelola-tiket/).
 
 ## Prasyarat
 
@@ -23,8 +19,7 @@ lihat [Buat dan kelola tiket](/id-ID/panduan-pengguna/panduan-praktis/kelola-tik
 1. Buka **Pengaturan → Ruang kerja → Integrasi** dan temukan kartu **Tiket**
 2. Setel **Penyedia ticketing** ke **Linear**
 
-Tiket yang Anda buat sejak saat itu akan diberi tanda `provider: linear`. **Lokal** menyimpan tiket di
-basis data server ini dan menyembunyikan baris Linear: tidak ada yang perlu diautentikasi.
+Tiket yang Anda buat sejak saat itu akan menjadi tiket Linear. **Lokal** menyimpan tiket di basis data server ini dan menyembunyikan baris Linear. Jira dan ClickUp terdaftar tetapi belum tersedia.
 
 ## Masuk ke Linear
 
@@ -54,15 +49,11 @@ Control Center alih-alih sebagai seseorang.
 Baris tersebut kemudian menampilkan "Terhubung ke _ruang kerja Linear Anda_". Hanya admin ruang kerja
 yang dapat menghubungkan atau memutuskannya.
 
-Tidak ada kredensial Linear yang ditaruh di sandbox agen: agen menulis tiket melalui alat milik
-Control Center sendiri, yang lebih dulu menanyakan aturan **Tulis ke pelacak eksternal**.
+Agen menulis tiket melalui alat milik Control Center sendiri, yang lebih dulu menanyakan aturan **Tulis ke pelacak eksternal**.
 
 ## Daftarkan app Linear Anda sendiri
 
-Gunakan app milik sendiri ketika Anda memilih **Gunakan aplikasi saya sendiri**. App server hanya berlaku
-dalam kasus itu: dengan Connect milik Control Center atau Connect kustom, Connect menangani setiap jalur
-termasuk Linear, dan app server serta Kunci API layanannya tetap tersimpan tetapi tidak digunakan. App
-ruang kerja ([di bawah](#berikan-satu-ruang-kerja-aplikasi-linear-miliknya)) justru memakai aplikasinya sendiri, apa pun mode server.
+Gunakan aplikasi Anda sendiri jika Anda memilih **Gunakan aplikasi saya sendiri**; di bawah Connect, aplikasi server dan kunci API layanan tetap tersimpan tetapi tidak digunakan.
 
 1. Buat aplikasi OAuth di
    [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
@@ -71,9 +62,7 @@ ruang kerja ([di bawah](#berikan-satu-ruang-kerja-aplikasi-linear-miliknya)) jus
    `<server origin>/oauth/linear/callback` dan `<server origin>/oauth/linear_app/callback`
 3. Tempel **Client id** ke blok Linear
 
-Tidak ada client secret: server masuk dengan PKCE. Refresh token Linear kedaluwarsa setelah 30 hari
-tidak dipakai, sehingga server memperbarui setiap proses masuk Linear yang lebih dari 20 hari sekali
-sehari.
+Tidak ada client secret: server masuk dengan PKCE.
 
 Blok yang sama menerima **Kunci API layanan** secara opsional. Itu adalah kredensial Linear milik server
 untuk otomatisasi di ruang kerja yang belum menghubungkan otomatisasi Linear. Simpan di **Pengaturan**
@@ -95,13 +84,7 @@ cara server menjalankan proses masuk. Tidak pernah kembali ke aplikasi server at
 Linear nonaktif di ruang kerja ini dan kartu itu menyebutkan apa yang kurang. Kunci API layanannya hanya dipakai di
 sini; tanpa itu, sinkronisasi memerlukan **Hubungkan Linear untuk otomatisasi**.
 
-**Gunakan aplikasi saya sendiri** berlaku untuk setiap penyedia sekaligus: GitHub, Google Calendar, dan
-pencarian GIF juga hanya berjalan di aplikasi milik ruang kerja, masing-masing diatur di samping penyedianya
-pada halaman yang sama. Berpindah aplikasi masuk ruang kerja, atau mengubah id klien ruang kerja, akan
-mengeluarkan semua orang di ruang kerja ini dari Linear dan memutus otomatisasinya. Mereka masuk lagi lewat
-aplikasi baru. Kolom yang tersimpan tetap ada saat ruang kerja kembali ke pilihan lain, tetapi hanya dipakai di
-bawah **Gunakan aplikasi saya sendiri**. Secret hanya dapat ditulis: kartu itu hanya menampilkan apakah sebuah
-secret tersimpan. Ruang kerja lain di server tidak terpengaruh.
+Mengalihkan aplikasi masuk ruang kerja, atau mengubah client id ruang kerja, akan mengeluarkan semua orang di ruang kerja ini dari Linear dan memutus otomasinya. Mereka masuk lagi melalui aplikasi yang baru.
 
 ## Pemecahan masalah
 
@@ -126,7 +109,6 @@ App Control Center untuk ruang kerja Linear itu sudah terhubung ke server Contro
 
 - [Buat dan kelola tiket](/id-ID/panduan-pengguna/panduan-praktis/kelola-tiket/)
 - [Siapkan integrasi GitHub](/id-ID/panduan-pengguna/panduan-praktis/integrasi-github/)
-- [Kelola kunci API](/id-ID/panduan-pengguna/panduan-praktis/kunci-api/)
 
 ## Konsep terkait
 

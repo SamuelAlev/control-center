@@ -21,9 +21,9 @@ import 'package:control_center/features/newsfeed/presentation/screens/newsfeed_s
 import 'package:control_center/features/observability/presentation/screens/observability_screen.dart';
 import 'package:control_center/features/pipelines/presentation/screens/pipeline_run_detail_screen.dart';
 import 'package:control_center/features/pipelines/presentation/screens/pipeline_run_screen.dart';
-import 'package:control_center/features/pipelines/presentation/screens/pipeline_template_editor_screen.dart';
-import 'package:control_center/features/pipelines/presentation/screens/pipeline_templates_settings_screen.dart';
+import 'package:control_center/features/pipelines/presentation/screens/pipeline_screen.dart';
 import 'package:control_center/features/pipelines/presentation/screens/pipelines_screen.dart';
+import 'package:control_center/features/pipelines/presentation/screens/pipelines_settings_screen.dart';
 import 'package:control_center/features/plan_studio/presentation/screens/plan_studio_screen.dart';
 import 'package:control_center/features/plan_studio/presentation/screens/plans_screen.dart';
 import 'package:control_center/features/pr_review/presentation/screens/compose_pull_request_screen.dart';
@@ -39,12 +39,12 @@ import 'package:control_center/features/settings/presentation/screens/audit_log_
 import 'package:control_center/features/settings/presentation/screens/commits_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/desktop_app_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/environments_settings_screen.dart';
-import 'package:control_center/features/settings/presentation/screens/general_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/labs_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/maintenance_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/mcp_servers_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/meetings_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/members_settings_screen.dart';
+import 'package:control_center/features/settings/presentation/screens/newsfeed_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/notifications_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/profile_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/remote_control_settings_screen.dart';
@@ -71,6 +71,7 @@ import 'package:control_center/router/popup_route_tracker.dart';
 import 'package:control_center/router/route_background.dart';
 import 'package:control_center/router/routes.dart';
 import 'package:control_center/router/splash_screen.dart';
+import 'package:control_center/shared/widgets/markdown/markdown_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -656,13 +657,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                 buildPage(state, _absorb(const RemoteControlSettingsScreen())),
           ),
           GoRoute(
-            path: settingsGeneralRoute(workspaceIdParam),
-            pageBuilder: (context, state) => buildPage(
-              state,
-              _absorb(
-                GeneralSettingsScreen(openAt: settingsSectionOf(state.uri)),
-              ),
-            ),
+            path: settingsNewsfeedRoute(workspaceIdParam),
+            pageBuilder: (context, state) =>
+                buildPage(state, _absorb(const NewsfeedSettingsScreen())),
           ),
           GoRoute(
             path: settingsLabsRoute(workspaceIdParam),
@@ -837,8 +834,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                   state,
                   _absorb(
                     PipelineRunScreen(
-                      initialTemplateId:
-                          state.uri.queryParameters['templateId'],
+                      initialPipelineId:
+                          state.uri.queryParameters['pipelineId'],
                     ),
                   ),
                 ),
@@ -890,16 +887,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: settingsPipelinesRoute(workspaceIdParam),
             pageBuilder: (context, state) => buildPage(
               state,
-              _absorb(const PipelineTemplatesSettingsScreen()),
+              _absorb(const PipelinesSettingsScreen()),
             ),
             routes: [
               GoRoute(
-                path: ':templateId',
+                path: ':pipelineId',
                 pageBuilder: (context, state) {
-                  final id = state.pathParameters['templateId'] ?? '';
+                  final id = state.pathParameters['pipelineId'] ?? '';
                   return buildPage(
                     state,
-                    _absorb(PipelineTemplateEditorScreen(templateId: id)),
+                    _absorb(PipelineScreen(pipelineId: id)),
                   );
                 },
               ),
@@ -963,7 +960,13 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 
+  // A link to a page of the app in a message (an agent's `show_in_app`)
+  // opens here; the guards above still decide what the person may see.
+  inAppLinkOpener = router.go;
   ref.onDispose(() {
+    if (inAppLinkOpener == router.go) {
+      inAppLinkOpener = null;
+    }
     router.dispose();
     gateNotifier.dispose();
   });

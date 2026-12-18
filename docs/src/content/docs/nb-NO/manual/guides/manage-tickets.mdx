@@ -2,10 +2,10 @@
 title: Opprett og administrer saker
 description: Opprett saker, flytt dem gjennom livssyklusen, sett etiketter på og koble dem sammen, og registrer hvem som eier hva.
 slug: nb-NO/handbok/slik-gjor-du/administrer-saker
-sourceHash: d6776f22cd569564bfb54efe3b06738519ea2f36
+sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
 ---
 
-Denne veiledningen viser deg hvordan du oppretter og administrerer saker.
+Saker opprettes i arbeidsområdets sakssystem: **Lokal** som standard, eller Linear (se [Sett opp Linear-integrasjon](/nb-NO/handbok/slik-gjor-du/linear-integrasjon/)).
 
 ## Opprett en sak
 
@@ -16,16 +16,12 @@ Denne veiledningen viser deg hvordan du oppretter og administrerer saker.
 3. Fyll inn:
    - **Tittel** — kort sammendrag. Det er det eneste obligatoriske feltet.
    - **Beskrivelse** — markdown, med en verktøylinje for formatering.
-   - **Status** — **Åpen** (standarden) eller **Backlog**. Statusser som er i
-     gang, og sluttilstander, nås gjennom livssyklusen, ikke ved opprettelsen.
+   - **Status** — **Å gjøre** (standard) eller **Backlog**.
    - **Prioritet** — ingen, haster, høy, middels eller lav.
    - **Tildelt** — deg selv eller en hvilken som helst agent i arbeidsområdet.
    - **Prosjekt** — valgfri gruppering.
 4. Trykk **Opprett**, eller slå på **Opprett flere** først for å holde dialogen
    åpen for rask innskriving.
-
-Det finnes ingen leverandørvelger i dialogen. Saken opprettes mot
-arbeidsområdets aktive saksleverandør.
 
 ### Fra en agent
 
@@ -33,98 +29,34 @@ Be en agent i et område om:
 
 > Opprett en sak for å fikse problemet med påloggingstidsavbrudd på trege tilkoblinger.
 
-Den kaller MCP-verktøyet `create_ticket`. Prioritet på det verktøyet er et
-**heltall**, ikke et navn:
-
-```
-create_ticket(
-  workspace_id: "...",
-  title: "Fix login timeout on slow connections",
-  description: "...",
-  priority: 2
-)
-```
-
-| Verdi | Prioritet |
-| ----- | -------- |
-| `0`   | Ingen    |
-| `1`   | Haster   |
-| `2`   | Høy      |
-| `3`   | Middels  |
-| `4`   | Lav      |
-
-Bare `workspace_id` og `title` er obligatoriske; `description`, `priority`,
-`assignee` (en agent-id) og `team_id` er valgfrie. Verktøyet er klassifisert som
-en skriving for leverandørsynkronisering og ber om godkjenning før det kjører.
+Den kaller verktøyet `create_ticket`, som ber om din godkjenning før det kjører.
 
 ## Oppdater saksstatus
 
-Saker følger denne livssyklusen:
+Endre den fra raden **Status** i sakens egenskapspanel, undermenyen **Status** i høyreklikkmenyen for en sak, eller **Status**-brikken på den flytende linjen etter at du har valgt flere saker.
 
-```
-backlog → open → inProgress ⇄ blocked
-                    ↓   ↑
-                 inReview
-                    ↓
-              done / failed   (terminal)
-```
+Du kan flytte en sak til en hvilken som helst status velgeren lister, også gjenåpne en **Ferdig** eller **Avbrutt** sak. Bare agenter markerer en sak som **Mislyktes**. Agenter følger livssyklusen i [Referanse for sakens livssyklus](/nb-NO/handbok/referanse/livssyklus-for-saker/).
 
-`done`, `failed` og `cancelled` er sluttilstander. `cancelled` kan nås fra enhver
-ikke-terminal status. `done` og `failed` kan nås fra `inProgress` eller
-`inReview`; `open` kan også flyttes direkte til `blocked`. Statusvelgeren i
-brukergrensesnittet lister opp alle statuser unntatt `failed` — agenter markerer
-den med `fail_ticket`.
-
-Slik endrer du den — bruk én av:
-
-- **Status**-raden i egenskapspanelet til saken,
-- **Status**-undermenyen på høyreklikkmenyen til en sak i listen,
-- **Status**-brikken på den flytende linjen etter at du har valgt flere saker.
-
-:::note[Livssyklusgrafen binder agenter, ikke deg]
-Hver statusendring som gjøres fra brukergrensesnittet, tvinges gjennom og omgår
-grafen helt — du kan flytte en sak til hvilken som helst status velgeren lister
-opp, også gjenåpne en `done`-, `failed`- eller `cancelled`-sak. Velgeren tilbyr
-ikke `failed` som mål. Diagrammet ovenfor styrer agenter og automatisering:
-en ulovlig overgang som et MCP-verktøy eller en avstemmer forsøker seg på, logges
-og ignoreres, ikke brukes.
-:::
-
-Statusendringer sender domenehendelser (`TicketStatusChanged`, `TicketCompleted`
-og andre) som kan utløse pipelines. Se
-[Sett opp pipeline-utløsere](/nb-NO/handbok/slik-gjor-du/pipeline-utlosere/).
+Statusendringer sender domenehendelser som kan utløse pipelines. Se [Sett opp pipeline-utløsere](/nb-NO/handbok/slik-gjor-du/pipeline-utlosere/).
 
 ## Tildel en sak
 
 1. Åpne saken.
-2. Sett **Tildelt** i egenskapspanelet — deg selv, et annet medlem av
-   arbeidsområdet eller en agent.
+2. Sett **Tildelt** i egenskapspanelet til deg selv eller en agent.
 
 :::caution[Tildeling starter ikke noe arbeid]
-Tildeling registrerer eierskap og ingenting annet. Den oppretter ikke noe
-område, endrer ingen status og sender ikke ut noen agent — `TicketAssigned` er
-et rent revisjonssignal uten utsender bak. For å få en agent til å jobbe, sender
-du den en melding i et område (se
-[Chat med en agent](/nb-NO/handbok/slik-gjor-du/chat-med-agent/)).
-
-Det ene unntaket: `TicketAssigned` er en hendelsestype du kan koble en
-pipeline-utløser til, så en mal av din egen kan reagere på en tildeling.
+Tildelingen registrerer eierskap. For å få en agent i gang sender du den en melding i et område (se [Deleger arbeid til agenter](/nb-NO/handbok/slik-gjor-du/deleger-saker/)), eller gir en pipeline en **Sak tildelt**-utløser.
 :::
 
 ## Legg til etiketter
 
-Etiketter brukes i bulk fra sakslisten, ikke fra en enkelt sak —
-egenskapspanelet har ingen etikettkontroll.
+Etiketter settes fra sakslisten, ikke fra en enkelt sak.
 
 1. Hold musepekeren over en rad i sakslisten og kryss av i
    avkrysningsboksen. Kryss av for så mange du trenger; en flytende linje vises
    så snart noe er valgt.
 2. Åpne **Etiketter**-brikken i den linjen.
-3. Velg en etikett. Den legges til på hver valgte sak som mangler den;
-   eksisterende etiketter slettes aldri. **Fjern etiketter** fjerner alle.
-   Velgeren lister opp etiketter som allerede finnes på en sak i
-   arbeidsområdet. Agenter kan legge til et nytt navn gjennom `update_ticket`
-   eller `tickets.patch`.
+3. Velg en etikett. Den legges til på hver valgte sak som mangler den; eksisterende etiketter slettes aldri. **Fjern etiketter** fjerner alle. Velgeren lister opp etiketter som allerede finnes på en sak i arbeidsområdet; en agent kan legge til et nytt navn.
 
 ## Koble saker sammen
 
@@ -132,46 +64,24 @@ Relasjoner ligger på **Relasjoner**-kortet til saken i egenskapspanelet, eller
 bak **Relater til** i høyreklikkmenyen i listen.
 
 1. Åpne saken og finn **Relasjoner**-kortet.
-2. Trykk på legge-til-kontrollen og velg relasjonen:
-
-| Relasjon          | Betydning                                |
-| ----------------- | ---------------------------------------- |
-| **Underissue av…** | Denne sakens overordnede er den andre   |
-| **Overordnet av…** | Den andre saken er et barn av denne     |
-| **Blokkert av…**   | Denne saken er blokkert av den andre    |
-| **Blokkerer…**     | Denne saken blokkerer den andre         |
-| **Relatert til…**  | Symmetrisk, ingen retning implisert     |
-| **Duplikat av…**   | Denne saken er en duplikat av den andre |
-
+2. Trykk på legg-til-knappen og velg relasjonen: **Underissue av…**, **Overordnet av…**, **Blokkert av…**, **Blokkerer…**, **Relatert til…** eller **Duplikat av…**.
 3. Velg målsaken.
 
-**Duplisert av** vises i kortet, men ikke i velgeren — det er inversen av
-**Duplikat av** og settes fra den andre saken. Hver relasjon i listen kan
-klikkes for å åpne den koblede saken og fjernes ved å holde musepekeren over den.
+Hver oppført relasjon åpner den koblede saken ved klikk, og kan fjernes ved å holde musepekeren over den.
 
-Relasjoner for overordnet og undersak lagres på selve saken i stedet for som
-koblingsrader, så sletting av en overordnet kaskaderer til barna (se nedenfor),
-mens blokkeringer og relaterte koblinger ikke gjør det.
+## Koble en pull request
+
+På kortet **Tilknyttede pull requests** i egenskapspanelet trykker du **Koble pull request** og velger en åpen pull request.
 
 ## Legg til samarbeidspartnere
 
-Samarbeidspartnere er en oversikt på saken — hvem som er involvert, og i hvilken
-rolle.
+Samarbeidspartnere er en oversikt på saken: hvem som er involvert, og i hvilken rolle. De gir ingen tilgang til noe.
 
 1. Åpne saken.
 2. Trykk på person-pluss-kontrollen på **Legg til samarbeidspartner**-kortet.
 3. Velg en agent.
 
-De tre rollene er **tildelt**, **samarbeidspartner** (standarden) og
-**reviewer**. Velgeren i brukergrensesnittet lister bare opp agenter i
-arbeidsområdet og skriver alltid standardrollen; mennesker kan vises som rader,
-men tilbys ikke i den menyen. MCP-verktøyet `add_ticket_collaborator` godtar en
-`role`.
-
-Å legge til en samarbeidspartner skriver en rad og publiserer ingen
-domenehendelse; det gir ingen tilgang til området. For å sette en agent inn i en
-samtale, legger du den til som deltaker fra områdeoverskriften i stedet — se
-[Bruk områder](/nb-NO/handbok/slik-gjor-du/omrader/).
+For å sette en agent inn i en samtale i stedet, legger du den til som deltaker fra områdeoverskriften; se [Bruk områder](/nb-NO/handbok/slik-gjor-du/omrader/).
 
 ## Slett en sak
 
@@ -179,10 +89,7 @@ Bruk **Slett sak** nederst i egenskapspanelet, i høyreklikkmenyen eller i
 slettehandlingen på den flytende linjen etter at du har valgt flere saker.
 
 :::caution[Sletting er bare lokalt]
-En sak som kommer fra et eksternt oppfølgingssystem, slettes ikke der — ingen
-leverandør støtter det — så den kan dukke opp igjen ved neste synkronisering.
-Sletting kaskaderer også: samarbeidspartnerne til saken og eventuelle barnesaker
-forsvinner med den.
+En sak som kommer fra et eksternt oppfølgingssystem, slettes ikke der, så den kan dukke opp igjen ved neste synkronisering. Dens underissues består, som saker på toppnivå.
 :::
 
 ## Relaterte guider
@@ -195,4 +102,4 @@ forsvinner med den.
 ## Relaterte konsepter
 
 - [Saker og delegering](/nb-NO/handbok/konsepter/saker/)
-- [Domenehendelser](/nb-NO/handbok/konsepter/domenehendelser/)
+- [Domenehendelser](/nb-NO/handbok/referanse/domenehendelser/#saker)

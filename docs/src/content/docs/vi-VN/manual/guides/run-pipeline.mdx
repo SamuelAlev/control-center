@@ -2,68 +2,33 @@
 title: Chạy quy trình thủ công
 description: Khởi chạy một lần chạy quy trình từ trình khởi chạy, điền các đầu vào và đi tới trang chi tiết lần chạy.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/chay-quy-trinh
-sourceHash: 0c659063f3bb31367aad6022dfeba7c9c66c2c19
+sourceHash: 8efa41b29c4900824a4b1ca737b13fdf3563a606
 ---
-
-Hướng dẫn này nói về cách tự tay khởi chạy một lần chạy. Để theo dõi một lần
-chạy, đọc đầu ra từng bước và khắc phục sau thất bại, xem
-[Theo dõi lần chạy quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-doi-quy-trinh/).
 
 ## Bắt đầu một lần chạy
 
 1. Nhấp **Pipelines** trong thanh bên của không gian làm việc.
-2. Nhấn **Chạy quy trình** ở phần đầu trang. Bạn đến trình khởi chạy
-   (`/workspaces/<workspace-id>/pipelines/run`).
-3. Chọn một mẫu từ thanh bên trái. Mỗi thẻ hiển thị tên mẫu, mô tả của mẫu và
-   mẫu có nhận đầu vào hay không.
+2. Nhấn **Chạy quy trình** ở tiêu đề.
+3. Chọn một quy trình từ thanh bên trái. Mỗi thẻ hiển thị tên quy trình, mô tả của quy trình và việc quy trình có nhận đầu vào hay không.
 4. Điền biểu mẫu đầu vào ở bên phải. Các trường bắt buộc chặn nút cho tới khi
-   chúng có giá trị; một mẫu không có đầu vào sẽ ghi rõ điều đó.
+   chúng có giá trị.
 5. Nhấn **Chạy quy trình**.
 
-Bạn đến trang chi tiết của lần chạy, với khung vẽ đồ thị đang hoạt động.
+Bạn sẽ đến trang chi tiết của lần chạy, với khung vẽ đồ thị đang hoạt động. Để theo dõi nó, xem [Theo dõi lần chạy quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-doi-quy-trinh/).
 
 ## Nếu thanh bên trống
 
-Trình khởi chạy chỉ hiển thị một mẫu khi **cả hai** điều sau đều đúng:
+Trình khởi chạy chỉ hiển thị một quy trình khi **cả hai** điều sau đều đúng:
 
-- Công tắc của mẫu được bật trong **Cài đặt → Không gian làm việc → Mẫu quy trình**.
-- **Cho phép chạy thủ công** được bật trong hộp thoại **Chạy thủ công** của trình
-  chỉnh sửa mẫu — chính công tắc đó tạo ra trình kích hoạt `manual` mà trình
-  khởi chạy đọc.
+- Công tắc của quy trình được bật trong **Cài đặt → Không gian làm việc → Pipelines**.
+- Quy trình có một trình kích hoạt **Chạy thủ công** với **Đã bật** được bật trong
+  trình chỉnh sửa quy trình.
 
-Tám trong số mười ba mẫu tích hợp sẵn xuất xưởng ở trạng thái tắt: `external_pr_welcome`,
-`cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`,
-`dep_audit` và `pr_digest`. Engine từ chối khởi chạy một mẫu đang tắt, nên hãy
-bật công tắc của nó trước khi tìm nó ở đây.
-
-Không có hành động **Chạy** riêng cho từng mẫu trên danh sách mẫu và cũng không
-có nút chạy nào bên trong trình chỉnh sửa — trình khởi chạy là lối vào thủ công
-duy nhất.
-
-## Điền một đầu vào kho lưu trữ
-
-Một đầu vào thuộc loại **Repository** hiển thị bộ chọn trên các kho lưu trữ đã
-đăng ký của không gian làm việc. Chọn một kho sẽ điền `repo_id`,
-`repo_local_path`, `repo_full_name` và — khi kho có remote GitHub — `repo_owner`
-và `repo_name` vào payload của lần chạy, để các bước hạ nguồn đọc được thứ chúng
-cần.
-
-## Xem nó chạy
-
-Trang chi tiết lần chạy có hai phần: một dải thông tin (thời điểm bắt đầu, thời
-lượng hoạt động, tiến độ các bước, biểu ngữ thất bại, **Thử lại** và **Xóa**) và
-khung vẽ đồ thị, trong đó mỗi nút hiển thị trạng thái, thời lượng và chi phí của
-bước. Chọn một nút sẽ mở bảng chi tiết của bước đó.
-
-[Theo dõi lần chạy quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-doi-quy-trinh/) bao quát toàn bộ
-những điều đó, kể cả cách đọc một bước bị tạm dừng và phải làm gì khi một bước
-thất bại.
-
-Mọi lần chạy bạn khởi chạy từ ứng dụng đều là lần chạy thật.
+Tám trong số mười bốn quy trình tích hợp sẵn xuất xưởng ở trạng thái tắt: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` và `pr_digest`. Hãy bật công tắc của một quy trình trước khi tìm nó ở đây.
 
 ## Hướng dẫn liên quan
 
-- [Tạo mẫu quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/)
+- [Tạo quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/)
 - [Thiết lập trình kích hoạt quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/trinh-kich-hoat-quy-trinh/)
 - [Theo dõi lần chạy quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-doi-quy-trinh/)
 

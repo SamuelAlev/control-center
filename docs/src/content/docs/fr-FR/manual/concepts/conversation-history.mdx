@@ -2,87 +2,46 @@
 title: Historique des conversations
 description: Comment une exécution conserve, replie, ramifie et reprend son contexte — les stratégies de compactage, l’arbre de session et ce que « reprendre » veut vraiment dire.
 slug: fr-FR/manuel/concepts/historique-des-conversations
-sourceHash: 0286acc57acbef978c7556ea86c700cae29d966e
+sourceHash: cbb235899621cc9934cc053d33621d21cb0338c8
 ---
 
-Une longue conversation finit par se heurter à un mur : la fenêtre de contexte du modèle. Tout ce qui figure sur cette page existe à cause de ce mur, et ce qui est intéressant, c’est ce qui est jeté, ce qui est conservé et ce qu’on peut récupérer.
+Une longue conversation se heurte à un mur infranchissable : la fenêtre de contexte du modèle.
 
-## Quatre façons de récupérer du contexte
-
-Ce ne sont pas tant des solutions de rechange qu’une échelle, classée du moins cher au plus cher.
+## Moyens de récupérer du contexte
 
 | Mécanisme              | Coût               | Conserve                              | Perd                                      |
-| ---------------------- | ------------------ | ------------------------------------- | ----------------------------------------- |
+| -------------- | -------------- | ------------------------------------ | --------------------------------- |
 | **Élision**            | Rien               | Chaque mot du récit                   | Les anciens résultats d’outils anodins    |
 | **Abandon des images** | Rien               | Le texte qui les entoure              | Les anciennes captures d’écran            |
-| **Instantanés**        | Rien               | Chaque mot, sous forme de pixels      | La lisibilité pour un modèle sans vision  |
 | **Résumé**             | Un appel de modèle | Un récit                              | Les détails qu’il n’a pas retenus         |
 
-L’élision et l’abandon des images passent en premier parce qu’ils sont gratuits et sans perte là où ça compte : ils suppriment du volume que personne n’allait relire.
+Un résumé est le seul moyen qui **dépense un appel de modèle** et le seul qui **décide à votre place** de ce qui comptait. La compaction s’exécute avant le mur, sur un seuil, après que le fournisseur a rejeté une requête comme trop volumineuse, lorsque vous tapez `/compact`, et lorsque l’agent appelle son propre outil `compact` avec un objectif. Chaque message que vous avez écrit survit à une compaction mot pour mot, et ensuite l’agent reçoit un court bloc de ce qui est encore en cours : son objectif, ses réveils, ses demandes ouvertes et ses commandes en arrière-plan.
 
-### Pourquoi le résumé est la solution de dernier recours
-
-Un résumé est le seul des quatre qui **dépense un appel de modèle** et le seul qui **décide à votre place** de ce qui comptait. Ce sont deux coûts bien réels. L’appel est le plus intéressant des deux, à cause du moment où il survient.
-
-Le compactage s’exécute généralement *avant* le mur, sur un seuil. Mais il s’exécute aussi **de façon réactive**, après que le fournisseur a lui-même rejeté une requête jugée trop volumineuse — l’estimation heuristique avait sous-estimé ce que le fournisseur a réellement mesuré. Dans ce cas, un compacteur qui résume doit émettre une requête pour réduire le contexte, et la requête qu’il émet est justement celle qui vient de dépasser.
-
-### Instantanés
-
-Le compactage par instantanés rend l’historique écarté sur des pages denses de glyphes en pixels et les renvoie sous forme d’images.
-
-Le principe repose sur une particularité de facturation : un modèle de vision facture une image à un tarif forfaitaire ou proportionnel à sa surface, sans aucun rapport avec le nombre de caractères qu’elle contient. Douze mille caractères de conversation écartée coûtent la valeur en jetons de texte de douze mille caractères. Les mêmes caractères rendus sur une seule page coûtent une image.
-
-Ce qui la rend utile, et pas seulement astucieuse, c’est qu’elle ne nécessite **aucun appel de modèle, aucune clé et aucun accès réseau**. C’est la seule stratégie qui reste toujours disponible pendant la reprise après dépassement.
-
-La forme de reconstruction est la suivante : tête mot pour mot, milieu imagé, queue mot pour mot. La tête, c’est la tâche et les contraintes auxquelles tout ce qui suit se réfère ; la queue, c’est là où se trouve actuellement le travail. Le milieu est ce qui est relu le moins souvent et ce qui coûte le plus cher.
-
-:::note[Elle se dégrade honnêtement]
-Un modèle sans vision ne peut pas lire des pages de pixels, et rendre un texte que personne ne peut regarder n’est pas un compactage dégradé — c’est une conversation supprimée. C’est donc la capacité du lecteur qui décide, et un modèle sans vision reçoit toujours le résumé.
-:::
-
-:::caution[La forme des pages répond à la tarification de l’API, pas aux poids]
-Gemini facture un tarif forfaitaire par image : chaque caractère supplémentaire sur la page est donc gratuit, et ses pages sont les plus larges. OpenAI et Anthropic facturent à la surface, donc une page plus grande n’apporte rien. Certains processeurs réduisent la résolution au-delà d’un seuil, ce qui détruit silencieusement les glyphes de 5 pixels ; leurs pages restent donc sous ce seuil. Un Claude servi via une passerelle est facturé par la passerelle, donc la forme suit l’identifiant de modèle tel que la route le nomme.
-:::
-
-Les instantanés sont rendus à nouveau à partir du **texte source conservé** à chaque passe, jamais à partir des pixels de la passe précédente. Le fait d’imager une image dégrade les glyphes d’une génération par compactage, jusqu’à ce que plus personne ne puisse les lire.
+Sur le harnais intégré, deux autres stratégies sont activables par dépôt ou par agent dans `.agents/harness.json` (voir la [référence de configuration de l’agent](/fr-FR/manuel/reference/configuration-des-agents/#réglages-du-harnais)) : le **masquage**, qui remplace les résultats d’outils périmés par une poignée que l’agent peut relire, et les **instantanés**, qui rendent l’historique abandonné sous forme d’images qu’un modèle de vision lit au lieu de le résumer. Un modèle sans vision reçoit toujours le résumé. Claude Code compacte ses propres sessions ; réglez-la sous **Compaction** sur sa page dans **Paramètres → Serveur → Fournisseurs de modèles**.
 
 ## Ce à partir de quoi une exécution reprend réellement
 
-Historiquement, chaque exécution du harnais partait d’un historique vide et reconstruisait la continuité à partir d’un bloc `<context>` du prompt — un *résumé* de la conversation plutôt que la conversation. Trois conséquences en découlaient :
+Une exécution sur le harnais intégré reprend à partir de sa transcription enregistrée, et non d’un récit refait : le modèle voit son propre raisonnement antérieur et les octets exacts que ses outils ont renvoyés.
 
-- **La reprise était une redite.** Le modèle ne voyait jamais son propre raisonnement antérieur ni les octets réellement renvoyés par ses outils, seulement leur description.
-- **Le retour en arrière mourait avec le processus.** Un `checkpoint` est un index dans la liste des messages en direct : un redémarrage perdait donc toutes les étiquettes que le modèle avait posées.
-- **La relance ne distinguait pas « rien à relancer » de « rien de chargé ».** Après un redémarrage, le tour échoué a de toute façon disparu de l’état en direct.
-
-Ces trois points sont corrigés en conservant la transcription de la conversation. Elle est enregistrée à chaque **limite de tour**, jamais au milieu d’un tour : un historique capturé entre un appel d’outil et son résultat est un historique qu’aucun fournisseur n’acceptera, si bien qu’un plantage à cet instant restaure le tour *précédent* plutôt qu’un demi-tour impossible à rejouer.
-
-Une exécution reprise est tronquée à ses messages les plus récents, avec une coupure sur une limite qui n’est pas un résultat d’outil orphelin — un résultat dont l’appel a été tronqué est une requête que les fournisseurs rejettent d’emblée, et une transcription impossible à envoyer vaut moins qu’une transcription courte.
-
-:::note[Où elle est stockée]
-Un fichier JSON par conversation et par agent, dans le répertoire propre à l’espace de travail, à côté de sa base de données. Deux agents d’une même conversation détiennent deux historiques : ils ont vu des résultats d’outils différents et reçu des prompts système différents, si bien que les fusionner donnerait à chacun le raisonnement de l’autre comme s’il était le sien.
-:::
+Deux agents d’une même conversation détiennent deux historiques : ils ont vu des résultats d’outils différents et reçu des prompts système différents, si bien que les fusionner donnerait à chacun le raisonnement de l’autre comme s’il était le sien.
 
 ## L’arbre de session
 
-Chaque message enregistre celui dont il découle, et chaque conversation nomme sa **pointe de branche** actuelle. Cette seule décision constitue toute la fonctionnalité.
+Chaque message enregistre celui dont il découle, et chaque conversation nomme sa **pointe de branche** actuelle.
 
-**Créer une branche n’écrit rien.** Cela déplace le pointeur. Le chemin que vous avez quitté est toujours là, si bien y revenir est un autre déplacement de pointeur plutôt qu’une restauration — et modifier un prompt pour le relancer cesse de vous coûter la réponse à laquelle vous vous compariez.
-
-Sans cela, toute forme de retour en arrière doit masquer ou supprimer des messages, et le masquage est un mensonge que le lecteur suivant ne peut pas percer.
+**Créer une branche n’écrit rien.** Cela déplace le pointeur. Le chemin que vous avez quitté est toujours là, si bien qu’y revenir est un simple déplacement de pointeur plutôt qu’une restauration.
 
 ### Branche ou duplication
 
 |                 | Branche             | Duplication               |
-| --------------- | ------------------- | ------------------------- |
+| -------------- | ------------------- | --------------------------- |
 | Ce qui se passe | Le pointeur se déplace | Le chemin est copié      |
 | Où cela mène    | La même conversation | Une nouvelle conversation |
 | Coût            | Rien                | Une copie de la branche   |
 
-Une duplication copie avec de **nouveaux identifiants** plutôt que de partager des lignes. Deux conversations qui partageraient des lignes se montreraient mutuellement leurs messages ultérieurs, exactement ce qu’une duplication ne doit surtout pas faire.
-
 ### Le retour en arrière emprunte le même pointeur
 
-La paire `checkpoint` / `rewind` en cours d’exécution marque une limite de tour propre et y revient après une exploration, en conservant une synthèse. Parce que les points de contrôle sont conservés aux côtés de la transcription, une étiquette posée par le modèle avant un redémarrage retombe encore là où elle a été posée. Un point de contrôle dont la cible n’a pas survécu à une troncature est **abandonné**, et non ramené de force — revenir « à l’étiquette » et atterrir ailleurs est exactement la défaillance qu’une étiquette existe pour empêcher.
+Le couple `checkpoint` / `rewind` dans une exécution marque une frontière de tour propre et y revient après une exploration, en conservant un résumé.
 
 ## Voir aussi
 

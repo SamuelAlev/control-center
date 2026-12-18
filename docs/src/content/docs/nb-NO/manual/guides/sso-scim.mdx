@@ -2,66 +2,44 @@
 title: Provisioner brukere med SCIM
 description: La IdP-en opprette, oppdatere og deprovisjonere Control Center-kontoer automatisk.
 slug: nb-NO/handbok/slik-gjor-du/sso-scim
-sourceHash: 6a1dc7732fbacb9af03673d327e1a996ac5e25c9
+sourceHash: d76ca1137c5c22855af868ac4a394c53dfb512cf
 ---
 
-Bruk denne veiledningen når du vil ha livssykluskontroll — avslutning av
-brukere må trekke tilbake tilgangen automatisk, ikke bare blokkere framtidige
-innlogginger. SCIM er push-protokollen IdP-er (Okta, Entra ID og andre) bruker
-nettopp til dette.
+Bruk SCIM når offboarding hos din IdP (Okta, Entra ID og andre) må fjerne Control Center-tilgangen, ikke bare blokkere fremtidige innlogginger.
 
 ## Forutsetninger
 
-- SSO som allerede fungerer ([SSO-veiledningen](/nb-NO/handbok/veiledninger/sso) eller
-  [OIDC-veiledningen](/nb-NO/handbok/slik-gjor-du/sso-oidc)),
-- **en server IdP-en kan nå over HTTPS** — SCIM-kallene kommer fra IdP-en,
-  ikke fra brukerens nettleser. Bruk den innebygde tunnelen
-  (Innstillinger → Server → Tilkobling og status → Del denne serveren → Cloudflared/ngrok/Tailscale) eller en offentlig URL. En
-  server som bare er nåbar gjennom WebSocket-reléet, kan ikke ta imot
-  SCIM-push; JIT-provisjonering fungerer fortsatt der, men denne veiledningen
-  gjør det ikke.
+- SSO som allerede fungerer (den [SSO-veiledningen](/nb-NO/handbok/veiledninger/sso/) eller [OIDC-veiledningen](/nb-NO/handbok/slik-gjor-du/sso-oidc/))
+- **En server IdP-en kan nå over HTTPS**: SCIM-kallene kommer fra IdP-en,
+  ikke fra brukerens nettleser. Bruk en tunnel
+  (**Innstillinger → Server → Tilkobling og status → Del denne serveren**) eller en offentlig URL. En server som bare er tilgjengelig via reléet, kan ikke ta imot SCIM-push
 
 ## Fremgangsmåte
 
-1. Åpne **Innstillinger → Server → Enkel pålogging** → kortet
-   **Brukerprovisjonering (SCIM)**. Kortet viser endepunktet, f.eks.
-   `https://<your-server>/scim/v2/Users`.
-2. Trykk **Generer token** (eller **Regenerer token** hvis det allerede
-   finnes ett) — bearer-tokenet vises én gang i en dialog og kopieres til
-   utklippstavlen. Oppbevar det i passordbehandleren din; serveren beholder
-   bare en kopi som kan verifiseres i konstant tid.
+1. Åpne **Innstillinger → Server → Enkel pålogging**, kortet **Brukerprovisjonering (SCIM)**. Det viser **SCIM-endepunkt**, for eksempel `https://<your-server>/scim/v2/Users`.
+2. Trykk **Generer token** (eller **Regenerer token**). Tokenet vises én gang og kopieres til utklippstavlen; regenerering stopper det gamle med en gang.
 3. Slå på SCIM i provisjoneringsinnstillingene til IdP-en din med:
    - **Base URL**: endepunktet ovenfor
    - **Authentication**: `Authorization: Bearer <token>`
-   - **User id**: `userName` (e-post) eller `externalId` — begge passer
-4. Test med én bruker: push vedkommende fra IdP-en og bekreft at de dukker
-   opp (en SCIM-oppretting registrerer leverandørens `externalId` på kontoen,
-   og det er slik senere SCIM-kall finner den), og la så vedkommende logge inn
-   via SSO før du ruller det ut til alle.
+   - **User id**: `userName` (e-post), uten `externalId` hvis IdP-en lar deg utelate den. En konto SCIM oppretter med en `externalId`, avvises ved den første SSO-innloggingen med «Denne kontoen er allerede koblet til en annen SSO-identitet». Sender IdP-en alltid en, slår du av brukeroppretting der: la kontoer bli opprettet ved første innlogging, og bruk SCIM til å oppdatere og deprovisjonere dem
+4. Push én bruker fra IdP-en, bekreft at vedkommende dukker opp, og la så vedkommende logge inn via SSO før du ruller det ut til alle.
 
 ## Hva deprovisjonering gjør
 
-Når IdP-en sender `active: false` (eller `DELETE`), avviser SCIM først hvis
-kontoen er **eier** av et arbeidsområde (overfør eierskapet først). Ellers:
-
-1. tilbakekalles all enhetslegitimasjon først — aktive økter faller innen
-   sekunder,
-2. fjernes alle medlemskap i arbeidsområder,
-3. merkes kontoen som deaktivert (den kan aldri logge inn, uansett hva
-   IdP-en sier senere, før den uttrykkelig reaktiveres).
-
-Selve brukerraden består — attribusjonen på saker, meldinger og commits er
-permanent. Reaktivering (SCIM `active: true`) gjenoppretter innloggingen, men
-**ikke** medlemskapene: de trenger en ny invitasjon eller retningslinjen for
-automatisk medlemskap ved innlogging.
+Når IdP-en sender `active: false` (eller `DELETE`), avviser SCIM hvis kontoen eier et arbeidsområde (overfør eierskapet først). Ellers tilbakekaller den alle enhetslegitimasjoner, slik at aktive økter faller innen sekunder, fjerner alle arbeidsområdemedlemskap og deaktiverer kontoen. Reaktivering (`active:
+true`) gjenoppretter innlogging, men **ikke** medlemskap: de krever en ny invitasjon eller policyen for automatisk medlemskap ved innlogging.
 
 ## Feilsøking
 
-- **En provisjonert person avvises med «Denne kontoen er allerede koblet til en annen SSO-identitet»** — kjent begrensning: en konto SCIM opprettet med en `externalId`, forblir knyttet til den id-en, og den første SSO-innloggingen til den avvises. Inntil dette er rettet, provisjoner uten `externalId`, eller la JIT-provisjonering opprette kontoen ved første innlogging og bruk SCIM til deprovisjonering.
-- **401 på hvert kall** — tokenet er endret; generer et nytt og oppdater IdP-en.
-- **Endepunktet er ikke nåbart** — tunnelen er nede, eller serveren er bare
-  tilgjengelig via reléet. SCIM trenger direkte HTTPS; JIT fortsetter å virke
-  uansett.
-- **Feil ved gruppe-push (501)** — med vilje: tilordningen gruppe→rolle skjer
-  ved innlogging fra gruppeattributtene i SAML/OIDC, ikke fra grupper som
-  pushes.
+- **401 på hvert kall**: tokenet er endret; generer et nytt og oppdater IdP-en.
+- **Endepunktet er ikke nåbart**: tunnelen er nede, eller serveren er bare tilgjengelig via reléet.
+- **Feil ved gruppe-push (501)**: tilordning fra gruppe til rolle skjer ved innlogging, fra gruppeattributtene i SAML eller OIDC, ikke fra pushede grupper.
+
+## Relaterte veiledninger
+
+- [Koble til en OpenID Connect-leverandør](/nb-NO/handbok/slik-gjor-du/sso-oidc/)
+
+## Beslektede konsepter
+
+- [Enkel pålogging](/nb-NO/handbok/konsepter/sso/)
+- [SSO-konfigurasjonsreferanse](/nb-NO/handbok/referanse/sso/)

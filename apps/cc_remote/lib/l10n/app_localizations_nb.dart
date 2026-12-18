@@ -2562,6 +2562,22 @@ class AppLocalizationsNb extends AppLocalizations {
   String get permissionHostExecution => 'Kjør kommandoer på verten';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'Endre områder, samtaler og kjøringer';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'Slette områder, pipelines og kjøringer';
+
+  @override
+  String get permissionAutomationChange =>
+      'Endre pipelines, utløsere og tidsplaner';
+
+  @override
+  String get permissionRunStart =>
+      'Starte kjøringer i andre områder og pipelines';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'Påloggingen din på $provider er utløpt. Logg inn på nytt.';
   }

@@ -2,7 +2,7 @@
 title: Glossar
 description: Definitionen der zentralen Begriffe in Control Center.
 slug: de-DE/handbuch/referenz/glossar
-sourceHash: ba09880357171a4fcbb82201798578de3856cbe6
+sourceHash: bd3739564c317365787770080b714b956a0a66b9
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -10,108 +10,87 @@ import StructuredData from "../../../../../components/shared/StructuredData.astr
 export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
-pairs in sync with the prose definitions below (single page, rarely changes). */}
+pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-['Agent', 'Ein KI-Arbeiter mit Identität, Rolle, Skills und einem Adapter. Gehört zu genau einem Arbeitsbereich. Der zentrale Akteur im System.'],
-['Adapter', 'Der Runner, der einen Agenten-Turn ausführt. Zwei werden ausgeliefert: Control Center (built-in), der prozessinterne Harness, der mit den Modellanbietern spricht, und Claude Code über die CLI claude. Cursor, Codex und die anderen Modellanbieter hängen am eingebauten Adapter, nicht als eigene Runner.'],
-['Arbeitsbereich', 'Der oberste Isolationsmandant. Fasst Agenten, Repos, Bereiche, Tickets, Gedächtnis und Pipelines zusammen. Die Isolation ist strukturell, nicht bloß Konvention: jeder Arbeitsbereich hat seine eigene SQLite-Datei, deshalb kompiliert ein Lesen über Arbeitsbereiche hinweg nicht. Jede Route in der App beginnt mit /workspaces/:workspaceId.'],
-['Code-Host', 'Ein Code-Host: GitHub, GitLab oder Bitbucket Cloud. Eine Eigenschaft jedes Repos, beim Registrieren vom Remote origin gelesen. Ein Arbeitsbereich kann Repos auf allen dreien halten.'],
-['Repo', 'Ein Git-Repository, das in einem Arbeitsbereich registriert ist. An den Arbeitsbereich gebunden: derselbe Checkout in zwei Arbeitsbereichen sind zwei Zeilen mit zwei IDs, und die Identität eines Repos über Arbeitsbereiche hinweg ist der Dateisystempfad, nie die ID. Die Registrierung verlangt einen Git-Arbeitsbaum, dessen Remote origin auf einen unterstützten Code-Host zeigt (GitHub, GitLab oder Bitbucket Cloud).'],
-['Isoliertes Repo', 'Ein arbeitsbereichsbezogener Worktree eines registrierten Repos. Copy-on-Write über rift, wo dieses Native ausgeliefert wird; git worktree unter Windows. Bereitgestellt je Bereich, sodass jede Unterhaltung in diesem Bereich einen Checkout teilt; Agenten verändern die Quelle nie.'],
-['Bereich', 'Ein arbeitsbereichsbezogener Behälter für die Zusammenarbeit, mit menschlichen und Agenten-Teilnehmern, einem gespeicherten Mode, einem Bereitstellungsstatus und einem SpaceKind (topic, agentPeer, system, pr oder slack), der entscheidet, wie er gruppiert, stummgeschaltet, mit einem Badge versehen und aufgeräumt wird. Ihm gehören die isolierten Worktrees, die seine Unterhaltungen teilen (Copy-on-Write über rift; git worktree unter Windows).'],
-['Unterhaltung', 'Ein Nachrichtenstrom in einem Bereich, mit eigener ID, eigenem Verlauf und eigenem Kontext der Agenten-Ausführung. Unterhaltungen in einem Bereich sind gleichrangig: es gibt keinen primären und keinen Hauptstrom. Jede öffnet sich als Editor-Tab; der Ungelesen-Zustand eines Bereichs fasst alle zusammen.'],
-['Thread', 'Eine Unterhaltung, deren anchorMessageId gesetzt ist: verankert an einer Nachricht einer benachbarten Unterhaltung im selben Bereich, mit einem frischen Agentenkontext, den diese Ankernachricht setzt. Eine Ebene tief: Threads verankern sich nie an Threads.'],
-['Ticket', 'Das Aggregat der Arbeitseinheit. Anbieterneutral: standardmäßig local, mit Sync-Adaptern für Linear, GitHub Issues, Jira Cloud und ClickUp, obwohl keine Oberfläche in der App eine Sync-Verbindung anlegt. Kann Hierarchie, Verknüpfungen und Delegation. Die Zuweisung an einen Agenten schreibt das Eigentum fest und stößt nichts an; die Zuweisung an ein Team ist die Ausnahme (TeamRoutingService startet den Leiter).'],
-['Pipeline', 'Ein Workflow auf einem DAG, der Schritte verkettet (Agenten-Ausführung, Skripte, Bedingungen). Vorlagen definieren ihn; ausgeführt wird er als Läufe.'],
-['Besprechung', 'Eine lokal aufgezeichnete, transkribierte Besprechung. Nimmt Mikrofon und Systemton auf, transkribiert auf dem Gerät mit einem wählbaren ASR-Modell (standardmäßig Parakeet TDT v3; Alternativen sind Parakeet TDT v2, Whisper large-v3-turbo und Whisper base.en), trennt Sprecher und fasst das in Notizen, Aufgaben und Entscheidungen zusammen. Das gewählte ASR-Modell wird beim Start zwangsinstalliert, und die Aufnahme-Funktionen leuchten nach einem Neustart auf. An den Arbeitsbereich gebunden.'],
-['CalendarEvent', 'Ein synchronisierter Google-Calendar-Eintrag, gebunden an einen Arbeitsbereich und ein verbundenes Konto. Etwas anderes als eine Besprechung: ein Termin ist eine geplante Verpflichtung, eine Besprechung ist eine aufgezeichnete Sitzung.'],
-['CalendarAccount', 'Ein verbundenes Google-Konto, je Arbeitsbereich, Mitglied und E-Mail. Sein Zugangsdatum liegt serverseitig als Schlüssel google_* in der Datei secrets.json unter dem Datenverzeichnis und erreicht nie einen Client; eine Anmeldung über Connect speichert nur ein Zugangsdaten-Siegel. Ein Flag authExpiredAt steuert das Banner zum erneuten Verbinden.'],
-['AgentRole', 'Aufgezählte Rolle (CEO, coder, reviewer, QA, designer, security, devops, PM, general). Bestimmt Persona, Gedächtniszugriff und Hierarchie.'],
-['AgentSkills', 'Groß- und kleinschreibungsunabhängige Menge von Skill-Kennungen, die beim Start einer Ausführung passenden Kontext in die Prompts schreibt.'],
-['Skill-Quelle', 'Ein GitHub-Repository, das je Arbeitsbereich als Skill-Katalog registriert ist. Von Konstruktion an unvertrauenswürdig: die Metadaten des Repositorys dienen nur der Anzeige, und jede Installation durchläuft das im Fehlerfall geschlossene Scan-Tor, bevor irgendein Inhalt auf die Platte oder in einen Prompt gelangt.'],
-['skills-lock.json', 'Das Manifest der installierten Skills je Arbeitsbereich: je Skill das Quell-Repository, der Pfad im Repo, der Commit, an den er geheftet ist, und ein zusammengefasster Inhalts-Hash. Installationen, Aktualisierungen und Deinstallationen halten es aktuell; verify_skills prüft es gegen die Platte.'],
-['Gateway für Agentenläufe', 'Ein Loopback-Endpunkt auf cc_server, der die Aktionsrichtlinie in die Sandbox eines Agenten trägt. Jeder GitHub-Push eines Agenten wird dorthin umgeleitet, gegen die Regel Zu einem Remote pushen geprüft und mit einem Schreib-Token weitergeleitet, das der Agent nie besitzt; die Bash-Befehle von Claude Code werden über einen Hook am selben Endpunkt geprüft.'],
-['Modus', 'chat, plan, review oder orchestrate. Gespeichert je Bereich, deshalb kann ein Agent in verschiedenen Bereichen in verschiedenen Modi sein; jede Unterhaltung eines Bereichs teilt ihn. Steuert den System-Prompt, die Schreibregeln der Sandbox und die Zulassungsliste der MCP-Tools.'],
-['SandboxBackend', 'microvm (eine gekapselte VM, das einzige Backend mit Kernel-Grenze, für interaktive Terminals), native (das betriebssystemeigene Seatbelt unter macOS, bubblewrap unter Linux und WSL2) oder none. Einmal beim Start geprüft; native umhüllt die Agenten-Ausführung, wenn es verfügbar ist. Windows hat kein natives Backend, und Linux braucht bwrap plus socat; auf einem solchen Host starten nur die Läufe des Serverinhabers, ohne Umhüllung, und andere werden abgelehnt. --sandbox off lässt alle Agenten der Mitglieder ohne Umhüllung laufen.'],
-['Rig', 'Eine Wegwerfmaschine, die ein Agent in Echtzeit steuert: ein gekapselter Browser oder Linux-Desktop, ein vom Host verwalteter Android-Emulator oder iOS-Simulator, oder ein gekapseltes Terminal. Live beobachtet über eine eigene Spur in voller Auflösung, mit serverseitig erzwungener Übernahme. An eine Unterhaltung gebunden, sodass der Tab des Menschen und das Werkzeug des Agenten eine Maschine ansprechen.'],
-['Kapsel', 'Die stärkere Isolation, die Rigs auf einer VM haben: eine Kernel-Grenze, eine Wegwerf-Overlay-Platte, ein Netz-Tor, das standardmäßig verweigert, und ein Zugangsdaten-Broker. Android- und iOS-Rigs sind Wegwerfmaschinen, nutzen aber vom Host verwaltetes Netz und beanspruchen diese Grenze nicht. Jedes Rig zu steuern nutzt die Schutzregel-Klasse enclosureControl.'],
-['RunCost', 'Token- und Kostenaufstellung (Eingabe-Token, Ausgabe-Token, geschätzte Kosten in Mikrodollar) für einen einzelnen Agentenlauf.'],
-['WakeReason', 'Der Grund, warum ein Agentenlauf existiert. Eine Nachricht einer Person, eine Ticket-Zuweisung oder ein Pipeline-Schritt; oder, bei einem Lauf, den der Server von selbst startet, der Grund seines Weckrufs: ein Zeitplan, eine Überwachung, ein Abschnitt, eine Prüfung oder ein Review eines Ziels, eine Nachricht oder Antwort eines anderen Agenten, abgeschlossene untergeordnete Arbeit, ein zurückgesetztes Nutzungslimit, ein Verbesserungs-Review oder die Wiederherstellung nach einem Neustart.'],
-['Weckruf', 'Eine dauerhafte Anfrage, in der Datenbank des Arbeitsbereichs gespeichert, den Lauf eines Agenten in einer Unterhaltung zu starten oder fortzusetzen, mit einem Grund und der Person, in deren Auftrag sie handelt. Jeder Lauf, den der Server startet, ohne dass jemand tippt, beginnt als Weckruf; Weckrufe überstehen einen Neustart.'],
-['Ziel', 'Arbeit, an der ein Agent in Abschnitten dranbleibt, bis der Server verifiziert, dass „was fertig heißt“ erfüllt ist, oder eine Person das Ziel abschließt. Wird mit /goal gestartet; pro Agent gleichzeitig nur eines. Der Agent behauptet, es sei fertig; Prüfungen und ein nur lesendes Review entscheiden.'],
-['Zeitplan', 'Eine Regel, die einen Agenten zu einer Zeit, in einem Intervall, per Cron oder im eigenen Tempo des Agenten weckt, mit einem Ende, einer Obergrenze für Läufe und einer Kostenobergrenze. Erstellt mit /loop, /schedule, der Seite Zeitpläne oder dem Tool wake_me des Agenten.'],
-['Überwachung', 'Eine Regel, die einen Agenten weckt, wenn etwas passiert: Die Prüfungen eines Pull Requests sind abgeschlossen, er bekommt ein Review oder wird gemergt, eine Umgebungsaufgabe endet, ein Ticket wird erledigt oder ein Pipeline-Lauf endet.'],
-['Anfrage', 'Die Frage eines Agenten an einen anderen, aufgezeichnet, bevor sie zugestellt wird. Der Fragende wird einmal mit der Antwort geweckt oder mit dem Grund, warum es keine gibt.'],
-['Verbesserungsvorschlag', 'Eine Änderung an Speicher, einer Richtlinie, einer Agentennotiz oder einem Skill, die ein Review nach einem verifizierten Ziel oder bei /refine vorschlägt. Sie ändert nichts, bis eine Person sie annimmt; eine Skill-Änderung wird zuerst ausgewertet.'],
-['SandboxPort', 'Steuert den Lebenszyklus der Sandbox (probe, launch, events, exec, destroy).'],
-['CredentialBrokerPort', 'Stellt begrenzte Zugangsdaten für den Start der Sandbox aus (ein Token für ein einzelnes Repository für die Umgebung eines Agenten, Schreiben nur für den Push-Pfad auf dem Server) und gibt sie beim Aufräumen frei.'],
-['GitRepoInspectorPort', 'Liest Metadaten (Owner, Repo, Branch) aus einem lokalen Git-Repo-Pfad.'],
-['EmbeddingPort', 'Erzeugt Text-Embedding-Vektoren mit Einheitsnorm für die semantische Suche.'],
-['NotificationPort', 'Zeigt native Desktop-Benachrichtigungen und beachtet die Sperre nach Kategorie und Route.'],
-['TicketProviderPort', 'Anbieterneutrale Grenze zu einem Ticket-Backend (create, get, list, update, transition, assign).'],
-['PipelineEnginePort', 'Startet einen Pipeline-Lauf aus einer Vorlage und entkoppelt die Aufrufer von der konkreten Engine.'],
-['AgentDispatchService', 'Startet Agentenläufe: stellt isolierte Repos bereit, baut Prompts, legt Laufprotokolle an und liefert Live-Ereignisströme.'],
-['TicketWorkflowService', 'Reine Domänen-Engine für den Ticket-Lebenszyklus, mit einem Engpass für Mutationen unter optimistischer Nebenläufigkeit und mit Durchsetzung der Arbeitsbereichs-Isolation. Der Übergangsgraph, den sie durchsetzt, bindet nur Agenten und Automatisierung; Änderungen aus der Oberfläche, die ein Mensch anstößt, übergeben force true und umgehen ihn.'],
-['PipelineEngine', 'Orchestriert die Ausführung eines Laufs: startet Läufe, plant Schritte, speichert den Zustand, behandelt Router, Joins und Continue-on-fail und nimmt laufende Läufe nach einem Neustart wieder auf.'],
-['PipelineTriggerDispatcher', 'Abonniert Domain-Ereignisse und startet für eingeschaltete Trigger passende Pipeline-Läufe von selbst.'],
-['MemoryAccessPolicy', 'Löst die Gedächtnisrechte der Agentenrolle auf Domänen auf und setzt sie durch.'],
-['HarnessRunAccounting', 'Verbucht die Modellaufrufe des eingebauten Harness einmal, bepreist aus dem Katalog models.dev, speichert sie am besitzenden Lauf und rechnet die Ausgaben eines Kindlaufs auf das Budget seines Elternlaufs hoch.'],
-['BudgetEnforcementService', 'Rechnet die monatlichen Ausgaben je Agent und eine Sperre vor der Ausführung (checkInvocationBlock). Diese Sperre fragen nur die Reconciler der Wiederherstellung ab (OrphanRunReaper, StrandedTicketReconciler), nie eine gewöhnliche Ausführung.'],
-['BudgetGovernanceService', 'Bewertet die monatlichen Ausgaben je Agent nach jedem Lauf: eine weiche Schwelle schreibt einen Warnvorfall; Erschöpfung schreibt einen harten Vorfall und setzt den Lebenszyklus des Agenten auf paused.'],
-['DomainEventBus', 'Prozessinterner Broadcast-Bus nach Publish/Subscribe für die Kommunikation über Features hinweg. Ereignisse sind typisiert; Abonnenten lesen typbezogene Ströme.'],
-['DomainEvent', 'Basisschnittstelle. Jedes Ereignis hat occurredAt. Zentrale Kategorien: Arbeitsbereich/Agent, PR/Review, Nachrichten, Tickets, Pipeline, Besprechungen/Kalender, Identität, Rigs, Observability.'],
-['Clean Architecture', 'Abhängigkeitsregel: Presentation führt zu Application/Providers und weiter zur Domain, Infrastructure zeigt nach innen. Die Domäne importiert keine Infrastruktur.'],
-['Ports und Adapter', 'Die Domäne definiert abstrakte Schnittstellen (Ports); die Infrastruktur liefert konkrete Implementierungen (Adapter). Die Kompositionswurzel bindet sie.'],
-['Gemeinsamer Kern', 'Entitäten, Wertobjekte, Ports und Dienste unter core/domain/, geteilt über 3 oder mehr Features.'],
-['Nach Features', 'Der Code ist nach Fachdomäne geordnet (Agenten, Pipelines, Nachrichten), nicht nach technischer Schicht.'],
-['Thin-Client-Architektur', 'Kein Client öffnet die Datenbank; ein Headless-Prozess cc_server besitzt die Daten und liefert sie über WebSocket-RPC. Jeder Client (Desktop, Web, Telefon) zeichnet über diese eine RPC-Verbindung.'],
-['cc_server', 'Das Headless-Server-Binary (reines Dart, ohne Flutter-Engine). Besitzt die Drift/SQLite-Datenbank, liefert Repo-RPC über WebSocket und führt die Hintergrunddienste (Pipelines, MCP, Reconciler).'],
-['ServerConnectionMode', 'Wie der Desktop seinen Server erreicht: local (startet einen cc_server auf diesem Rechner) oder remote (wählt einen anderswo an). Der Web-Client ist immer remote.'],
-['RemoteRpcClient', 'Der transportunabhängige JSON-RPC-Client, mit dem jeder Thin Client mit seinem Server spricht, über WSS, Loopback oder das vermittelte Relay.'],
-['Arbeitsbereich je Aufruf', 'Der Server ist zustandslos: es gibt keine Bindung des Arbeitsbereichs an die Sitzung, deshalb teilen mehrere Clients auf einem Server nie einen aktuellen Arbeitsbereich. Jedes arbeitsbereichsbezogene repo/call und sub/subscribe muss workspace_id in seinen Argumenten tragen; eine fehlende oder nicht registrierte ID wird abgelehnt, bevor irgendeine Datenbank aufgeht. Der Zugriff hängt danach an Mitgliedschaft und Rolle im Arbeitsbereich, nicht an der Sitzung.'],
-['cc_remote', 'Der schlanke Client fürs Telefon, eine Flutter-Web-PWA, die die Fleet über das vermittelte Relay fernsteuert, mit einer Tool-Richtlinie, die standardmäßig verweigert.'],
-['cc_signaling_server', 'Ein zustandsloser WebSocket-Relay-Broker, der Räume hostet, die nur per Einladung offen sind. Ein dummes Relay: es leitet nur Ende-zu-Ende versiegelte Frames weiter, hält keine App-Daten und sieht den Kopplungs-PSK nie.'],
-['Prinzipal', 'Ein versiegelter Wert, der Menschen und Agenten zur einen Akteur-Abstraktion macht. UserPrincipal(userId) oder AgentPrincipal(agentId). Jede Nachricht, jedes Ticket, jedes Review, jeder Plan und jedes Laufprotokoll wird über einen Prinzipal zugeschrieben.'],
-['Benutzer', 'Eine menschliche Identität, gespeichert in global.db und deshalb global über alle Arbeitsbereiche. Nur der Serverinhaber legt einen Arbeitsbereich an und wird sein Eigentümer, eingetragen auf Workspace.ownerUserId mit einer Mitgliedszeile der Rolle Eigentümer; andere treten per Einladung oder SSO bei.'],
-['Serverinhaber', 'Die Person, die den Server eingerichtet hat, beim ersten Start einmal festgehalten; nichts, was übers Netz gesendet wird, ändert sie. Ein Admin oder Eigentümer eines Arbeitsbereichs ist nicht der Serverinhaber. Auf dem eigenen Rechner des Servers läuft außerhalb einer Sandbox nichts, es sei denn, der Serverinhaber hat es gestartet oder diese Art Host-Ausführung genehmigt: Arbeitsbereiche anlegen, die Host-Shell, der eingebettete Code-Editor, Umgebungen, die auf dem Host laufen, und Checkouts, die von außerhalb des Speichers eines Arbeitsbereichs verknüpft werden, gehören allein ihm.'],
-['WorkspaceMember', 'Eine Mitgliedszeile, die einen Benutzer an einen Arbeitsbereich in einer WorkspaceRole bindet. Die Mitgliedschaft ist die Zugriffsgrenze, nicht der Kopplungsschlüssel.'],
-['WorkspaceRole', 'Abgestufte Mitgliedsrolle: owner, admin, member, viewer oder guest (Eigentümer, Admin, Mitglied, Betrachter, Gast). Der Engpass der Repo-Operationen leitet je Operationsart eine Mindestrolle ab.'],
-['ParticipantPresence', 'Flüchtiges Gewahrsein für einen Prinzipal (Status, Locus, Cursor, Tippen, Live-Status des Agenten und laufende Kosten). Nie gespeichert; der Server sammelt es; vor dem Fan-out nach der Repo-Freigabe gefiltert.'],
-['Folgemodus', 'Klicke auf den Avatar eines anderen Nutzers, um dessen Ansicht zu folgen, bis du woandershin navigierst. Agenten kann man nicht folgen.'],
-['Autonomieregler', 'Ein Regler je Bereich und je Agent: propose-only / act-with-approval / act-freely (Nur vorschlagen / Mit Genehmigung handeln / Frei handeln), umgesetzt als benanntes Profil über dem Speicher der Aktions-Schutzregeln.'],
-['cc_worker', 'Ein Headless-Binary in reinem Dart, das die Fleet ausführt. Koppelt sich an einen cc_server, meldet seine Fähigkeiten, holt befristet zugewiesene Jobs ab, führt sie aus und streamt Ereignisse zurück. Hält keinen dauerhaften Zustand.'],
-['JobSpec', 'Die typisierte Spezifikation für alles Ausführbare (Agentenlauf, Pipeline-Schritt, Code-Index, Golden-Render, Benchmark, Eval-Batch): verlangte Fähigkeiten, Priorität, Budget, Arbeitsbereich.'],
-['ActionClass', 'Eine geschlossene Menge von 14 Wirkungsklassen (fileDelete, gitPush, prCreate, networkEgress, processSpawn, enclosureControl, hostExecution, …). Jedes verändernde Werkzeug nennt seine Klassen; die Schutzregel-Engine löst allow / prompt / deny je Geltungsbereich auf.'],
-['WriteLedger', 'Ein arbeitsbereichsbezogenes Idempotenz-Ledger. Jede Mutation trägt einen Idempotenzschlüssel je logischer Aktion; eine Wiederholung liefert das bytegleiche ursprüngliche Ergebnis. Macht Wiederverbinden und mehrere Clients von Konstruktion an sicher.'],
-['Idempotenzschlüssel', 'Eine vom Client erzeugte UUIDv7, geprägt je logischer Aktion (nicht je Versuch). Entfernt doppelte Wiederholungen über Verbindungsabbrüche und Clients hinweg.'],
-['Posteingang', 'Eine Warteschlange über alle Säulen mit einer strengen Regel: ein Eintrag erscheint nur, wenn er etwas blockiert (einen Agenten, einen Merge, eine Synchronisierung) oder die bedienende Person ausdrücklich anfordert.'],
-['Plan Studio', 'Die interaktive Planungsfläche: ein Orchestrierungsvorschlag oder der Plan eines einzelnen Agenten als bearbeitbarer, typisierter DAG, mit Schätzungen für Kosten, Zeit und Risiko je Schritt, Versionierung über Plan-Diffs und teilweiser Freigabe.'],
-['Review-Compute', 'Serverseitiges Review-Compute für einen PR: aus dem Graphen abgeleitete Datei-Kohorten, typisierte Durchgangsdiagramme, visuelle UI-Diffs, OpenAPI-Vertragsdiffs, eine Karte des Wirkungsradius und Gates je Achse, ausgeliefert über review_studio.* und in das Verdikt auf dem Tab Review eingerechnet.'],
-['Review-Bereich', 'Der eine tragende Bereich eines PR (Modus review, Art pr), idempotent angelegt und über eine ReviewSpaceAssociation mit dem PR verknüpft. Jeder Reviewer legt Befunde darin ab, und genau das macht sie vergleichbar; sein isolierter Worktree hat den PR an seinem Head ausgecheckt.'],
-['Review-Knoten', 'Die strukturierte Einheit eines KI-Review-Befunds: Art (bug, suggestion, recommendation, question, ticket), Priorität P0–P3, ein Triage-Tripel aus Kategorie, Schwere und Aufwand, ein Anker auf Datei und Zeile, ein optionaler vorgeschlagener Fix und ein Konfidenzwert. Abgelegt mit add_review_node; das Verdikt wird aus Knoten gerechnet, nicht aus Prosa.'],
-['Consensus-ready', 'Der Status eines Review-Knotens, den nur die Bestätigung eines Peer-Reviewers erreicht. Ein Agent kann den eigenen Befund nicht bestätigen. Die Schaltfläche Auf GitHub veröffentlichen auf dem Tab Review sendet jeden verbleibenden offenen Befund; das MCP-Tool publish_review_to_github bleibt standardmäßig bei nur von einem Peer bestätigten Befunden.'],
-['Review-Stufe', 'Richtlinie des Arbeitsbereichs (light, balanced, thorough), die einstellt, welche Reviewer losgeschickt werden (nur Engineer; +qa+architect; +security+perf) und wo Befunde unter der Schwelle erscheinen. Löscht nie einen Befund.'],
-['Review-Achse', 'Eine von fünf Wertungsspuren je Review: correctness, security und testGap aus den Befunden der Reviewer; visual und apiContract deterministisch. Gegatete Achsen gehen ins Verdikt ein und können es nur strenger machen. Ein Gate partial oder unavailable hält das Verdikt an, statt es durchzulassen.'],
-['Review-Verdikt', 'ship, hold oder block. Jeder Befund P0 mit einer Konfidenz >= 0,7 ergibt Block; jedes andere P0 oder jedes P1 ergibt Hold; sonst Ship. Eine gegatete Achse, die fehlschlägt, erzwingt Block, und Befunde können das nicht überstimmen.'],
-['SessionRecording', 'Ein Ereignisstrom plus HTTP/LLM-Kassetten und Tool-Ein- und -Ausgabe, aufgenommen für einen Lauf und gepaart mit einem AgentConfigHash.'],
-['Goldene Sitzung', 'Eine anerkannte SessionRecording, festgeheftet je Agent oder Playbook.'],
-['Control Center Connect', 'Ein optionaler Dienst, der Anbieter-Anmeldungen (GitHub, Google, Linear) für Server oder Arbeitsbereiche ausführt, die ihn statt eigener Apps gewählt haben. Von Control Center gehostet, selbst gehostet oder aus. Er gibt Zugangsdaten-Siegel und GitHub-Tokens für ein einzelnes Repository zurück und sieht nie Repository-Inhalte.'],
-['Zugangsdaten-Siegel', 'Ein verschlüsseltes Zugangsdatum, das nur das Connect öffnen kann, das es erzeugt hat, gebunden an Anbieter, Connect-Adresse, Installations-ID, Arbeitsbereich, Konto, App und Secret-Generation. Der Server speichert das Siegel; Access-Tokens bleiben im Arbeitsspeicher.'],
-['Installations-ID', 'Die Identität eines Servers gegenüber einer Connect-Adresse, abgeleitet aus seinem Installationsschlüssel. Connect lässt Server anhand der Installations-ID zu; das Rotieren des Schlüssels ändert sie und meldet alle von den Connect-Spuren ab.'],
-['Installationsbindung', 'Der Eintrag bei Connect, an welchen einen Server ein Slack-Team gebunden ist. GitHub-Installationen haben keinen: Jeder Server, auf dem sich ein Mitglied anmeldet, kann sie nutzen.'],
-['Anmeldespur', 'Die Anmeldung im Browser bei einem Anbieter: github, google, linear, linear_app oder slack. Bei eigenen Apps läuft eine Spur über die eigene App, wenn sie vollständig konfiguriert ist, sonst ist sie nicht verfügbar; mit gewähltem Connect betreibt Connect sie. Keins von beiden fällt auf das andere zurück.'],
-['Code-Modus', 'Das repl-Tool, das ein JavaScript-Skript ausführt, das die übrigen Tools des Laufs aufruft. Jeder Lauf hat es, wenn der Server Skripte ausführen kann; es gibt keine Einstellung dafür.'],
-['Direktes Tool', 'Ein Tool, das ein Lauf beim Namen aufruft, mit seinem Schema in jeder Anfrage, ob mit repl oder ohne: die Datei- und Shell-Tools, ask_user, task, die Aufgabenliste, die Gedächtnissuche, send_message und die eigenen Verben des Modus.'],
-['Nur-Skript-Tool', 'Ein Tool außerhalb der direkten Menge, das ein Lauf mit repl nur aus einem Skript aufrufen kann, bis der Server die Skripte des Laufs nicht mehr ausführen kann und es stattdessen beim ersten Gebrauch geladen wird. Bis dahin erreicht seine Beschreibung das Modell nie.'],
-['Code-Modus-Runner', 'cc_codemode, das mitgelieferte Programm, das ein Skript in der QuickJS-NG-Engine ausführt, nachdem es sich mit den Kontrollen des Betriebssystems abgeschirmt hat. Ohne es startet der Server nicht, und er führt ein Skript nur aus, wenn es ein Release-Build ist und seine Abschirmung vollständig ist.'],
-['Code-Ausführung', 'Die Aufzeichnung eines Skripts: sein Quelltext, seine Ausgabe, seine Grenzwerte und jeder Tool-Aufruf, den es gemacht hat, im Arbeitsbereich gespeichert und unter Observability → Code-Ausführungen aufgelistet.'],
+["Arbeitsbereich", "Der oberste Mandant: Seine Agenten, Repos, Bereiche, Dokumente, Tickets, sein Gedächtnis und seine Pipelines liegen in einer eigenen Datenbank, sodass nichts aus einem Arbeitsbereich in einem anderen sichtbar ist. Jede App-Adresse beginnt mit /workspaces/<id>."],
+["Server-Eigentümer", "Die Person, die den Server eingerichtet hat. Nur sie erstellt Arbeitsbereiche und führt etwas auf dem Rechner des Servers außerhalb einer Sandbox aus; ein Admin eines Arbeitsbereichs ist nicht der Server-Eigentümer."],
+["Rolle im Arbeitsbereich", "Was ein Mitglied in einem Arbeitsbereich tun darf: Eigentümer, Admin, Mitglied, Betrachter oder Gast. Die Mitgliedschaft, nicht ein gekoppeltes Gerät, gewährt den Zugriff."],
+["Repository-Berechtigung", "Der Zugriff eines Mitglieds auf ein Repository in einem Arbeitsbereich: keiner, lesen, prüfen oder schreiben. Eigentümer und Admins haben Schreibzugriff; andere Mitglieder beginnen mit keinem, sodass eine Mitgliedschaft nie Code öffnet, den die Forge ihnen nicht zeigen würde."],
+["Benutzername", "Der Name, den Sie sich auf dem Server selbst wählen; er dient den @-Erwähnungen. Er ist nicht Ihre Anmeldung bei GitHub oder einem anderen Anbieter."],
+["Verbundene Konten", "Ihre eigenen Anmeldungen bei GitHub, GitLab, Bitbucket, Linear, Google Calendar und Slack, unter Einstellungen → Du → Profil. Sie gehören Ihnen, nicht einem Arbeitsbereich."],
+["Code-Host", "Ein Code-Host: GitHub, GitLab oder Bitbucket Cloud. Der Code-Host jedes Repos wird aus seinem Remote origin gelesen, und ein Arbeitsbereich kann Repos auf allen dreien halten."],
+["Repository", "Ein Git-Checkout, der in einem Arbeitsbereich registriert ist. Sein origin-Remote muss auf einen unterstützten Code-Host zeigen; wenn Sie denselben Checkout in einem zweiten Arbeitsbereich registrieren, entsteht ein zweites, unabhängiges Repository."],
+["Isoliertes Worktree", "Die Kopie eines Repositorys, in der ein Bereich arbeitet, auf einem eigenen Branch. Agenten und Sie bearbeiten die Kopie; der Quell-Checkout wird nie verändert."],
+["Code-Graph", "Der Index der Symbole eines Repositorys und ihrer Verbindungen, genutzt für die Codesuche, Auswirkungsabfragen und das Gruppieren der Dateien eines Pull Requests für das Review."],
+["Commit-Identität", "Wer in den Commits, die über Control Center entstehen, genannt wird. Arbeit, die Sie starten, wird als Sie committet, signiert, wenn Sie einen Signaturschlüssel eingerichtet haben; Arbeit, die niemand angefordert hat, etwa ein Zeitplan, wird als Control-Center-Bot committet."],
+["Commit-Signaturschlüssel", "Ihr eigener SSH-Signaturschlüssel, den der Server erstellt und verwahrt, unter Einstellungen → Du → Commits. Er signiert nur Ihre Commits; seinen öffentlichen Teil fügen Sie Ihrem Konto beim Code-Host hinzu."],
+["Bereich", "Ort, an dem Menschen und Agenten zu einem Thema zusammenarbeiten, mit den isolierten Worktrees, die ihre Unterhaltungen teilen."],
+["Seitenleisten-Ordner", "Ein Arbeitsbereich-Ordner, der Bereiche in der Seitenleiste gruppiert. Er ist privat, bis er geteilt wird, und die Rolle, die er gewährt (Betrachter, Bearbeiter, Eigentümer), wirkt auf die darin abgelegten Bereiche weiter."],
+["Unterhaltung", "Ein Nachrichtenstrom in einem Bereich mit eigenem Verlauf und eigenem Modus. Ein Bereich kann mehrere enthalten, und keine davon ist die Hauptunterhaltung."],
+["Thread", "Eine Unterhaltung, die an einer Nachricht einer anderen Unterhaltung im selben Bereich verankert ist und mit einem frischen Agentenkontext beginnt. Threads verschachteln sich nicht."],
+["Modus", "Wie der Agent in einer Unterhaltung arbeitet: Agent, Plan oder Orchestrierung, pro Unterhaltung festgelegt. Review-Agenten laufen in einem schreibgeschützten Review-Modus."],
+["Dokument", "Eine Markdown-Seite in den Dokumenten des Arbeitsbereichs, mit Unterseiten, Verlauf und Live-Bearbeitung. Sie ist privat für ihren Ersteller, bis sie geteilt wird, und Agenten sehen nur die Dokumente, die mit ihnen geteilt wurden."],
+["Canvas", "Ein Whiteboard-Dokument zum Zeichnen mit Formen, Pfeilen und Text, geteilt wie jedes andere Dokument."],
+["Folgen, lenken und übernehmen", "Folgen zeigt die Ansicht einer anderen Person, bis Sie wegnavigieren. Lenken leitet einen laufenden Agenten aus der Unterhaltung um. Übernehmen hält den Agenten an einer Turn-Grenze an, damit Sie sein Worktree bearbeiten können, und gibt ihn danach zurück."],
+["Agent", "Ein KI-Arbeiter in einem Arbeitsbereich, mit einem Namen, Anweisungen, Skills, einem Adapter und einem Modell."],
+["Adapter", "Der Runner, der die Turns eines Agenten ausführt: Control Center (eingebaut), das Modellanbieter direkt anspricht, oder Claude Code. Anbieter wie Anthropic, OpenAI oder Cursor werden am eingebauten Adapter angeschlossen."],
+["Kontenpool", "Zwei oder mehr Konten für einen Anbieter oder für Claude Code, zwischen denen ein Lauf wechselt: fest zugeordnet, reihum oder eines nach dem anderen. Ein Konto, dessen Kontingent aufgebraucht ist, wird übersprungen, bis es zurückgesetzt wird."],
+["Skill", "Ein wiederverwendbares Bündel von Anweisungen, das ein Agent bei Bedarf lädt. Ein Skill, der von GitHub installiert wird, ist an einen Commit gebunden, und jede Installation durchläuft zuerst einen Scan."],
+["Team", "Eine dauerhafte Gruppe von Agenten mit einem Leiter. Ein Ticket, das einem Team zugewiesen ist, geht an dessen Leiter."],
+["Lauf", "Eine Ausführung eines Agenten, vom Prompt bis zu ihrem Ende, mit eigenem Log, eigenen Kosten und eigenem Transkript."],
+["Weckruf", "Eine dauerhafte Anfrage, den Lauf eines Agenten in einer Unterhaltung zu starten oder fortzusetzen, mit einem Grund und der Person, in deren Auftrag sie handelt. Jeder Lauf, den der Server ohne Eingabe eines Menschen startet, beginnt als Weckruf; Weckrufe überstehen einen Neustart."],
+["Zeitplan", "Eine Regel, die einen Agenten zu einer Zeit, in einem Intervall, per Cron oder im eigenen Tempo des Agenten weckt, mit einem Ende, einer Obergrenze für Läufe und einer Kostenobergrenze. Erstellt mit /loop, /schedule oder unter Einstellungen → Arbeitsbereich → Zeitpläne."],
+["Überwachung", "Eine Regel, die einen Agenten weckt, wenn etwas passiert: Die Prüfungen eines Pull Requests sind abgeschlossen, er bekommt ein Review oder wird gemergt, eine Umgebungsaufgabe endet, ein Ticket wird erledigt oder ein Pipeline-Lauf endet."],
+["Ziel", "Arbeit, an der ein Agent dranbleibt, Lauf für Lauf, bis Prüfungen und ein schreibgeschütztes Review bestätigen, dass sie erledigt ist, oder eine Person sie schließt. Gestartet mit /goal."],
+["Anfrage", "Die Frage eines Agenten an einen gleichrangigen Agenten, aufgezeichnet, bevor sie zugestellt wird, und im Bereich unter Anfragen aufgelistet. Der fragende Agent wird einmal mit der Antwort geweckt oder mit dem Grund, warum es keine gibt."],
+["Verbesserungsvorschlag", "Eine Änderung an Speicher, einer Richtlinie, einer Agentennotiz oder einem Skill, die ein Review nach einem verifizierten Ziel oder bei /refine vorschlägt. Nichts ändert sich, bis eine Person sie annimmt."],
+["Gedächtnis", "Was ein Arbeitsbereich gelernt hat: Fakten mit ihren Quellen und Richtlinien, denen Agenten folgen. Agenten durchsuchen es; Sie prüfen es unter Einstellungen → Arbeitsbereich → Gedächtnis."],
+["Plan Studio", "Der Editor für einen Plan: seine Schritte als Graph, mit Schätzungen von Kosten, Zeit und Risiko, bearbeitet und freigegeben, bevor etwas läuft."],
+["Orchestrierung", "Eine große Anfrage, die ein Agent in einen Plan aus Tickets und Rollen zerlegt. Sobald eine Person den Plan freigibt, läuft er als Pipeline."],
+["Pipeline", "Ein Ablauf aus Schritten (Agentenläufe, Skripte, Bedingungen), der einmal definiert und von Hand, durch einen Auslöser oder nach einem Zeitplan gestartet wird. Jeder Start ist ein Lauf."],
+["Aktionsklasse", "Die Art der Wirkung eines Tool-Aufrufs, etwa das Löschen einer Datei, ein Push, das Öffnen eines Pull Requests oder das Ausführen auf dem Host. Schutzregeln entscheiden je Klasse, ob sie erlaubt, zuerst nachgefragt oder verweigert wird."],
+["Dauerhafte Freigabe", "Was „Für 8 Stunden genehmigen“ auf einer Freigabekarte hinterlässt: dieselbe enge Aktion (ein Branch, Ordner, Host, Befehl oder Tool) ist ohne Nachfrage erlaubt, bis sie abläuft. Sie widerrufen sie unter Einstellungen → Arbeitsbereich → Agentenberechtigungen."],
+["Autonomieregler", "Eine Einstellung je Bereich und je Agent: Nur vorschlagen / Mit Genehmigung handeln / Frei handeln. Sie passt die Schutzregeln für diesen Agenten in diesem Bereich an."],
+["Sandbox", "Die Isolation auf Betriebssystemebene um die Befehle eines Agenten: Seatbelt unter macOS, bubblewrap unter Linux und WSL2. Wo der Server keine hat, starten nur die Läufe des Server-Eigentümers."],
+["Gateway für Agentenläufe", "Der Server-Endpunkt, über den die GitHub-Pushes eines Agenten und seine Abrufe der eigenen Repositorys laufen. Er prüft jeden Push gegen Ihre Schutzregeln und sendet ihn mit einem Token, das der Agent nie besitzt."],
+["Rig", "Eine Wegwerfmaschine, die ein Agent live steuert und die Sie beobachten oder übernehmen können: ein Browser, ein Linux-Desktop, ein Android-Emulator, ein iOS-Simulator oder ein abgeschlossenes Terminal."],
+["Kapsel", "Die Grenze eines VM-gestützten Rigs: ein eigener Kernel, ein Wegwerf-Datenträger und ein Netzwerk, das standardmäßig verweigert. Mobile Rigs sind Wegwerfgeräte, nutzen aber das Netzwerk des Hosts."],
+["Umgebung", "Die Definition eines Stacks eines Arbeitsbereichs, den ein Bereich für sein Worktree starten kann (Dienste, Prozesse, Aufgaben und Tools), auf dem Host oder in einem Rig. Definiert unter Einstellungen → Arbeitsbereich → Umgebungen."],
+["Code-Modus", "Das repl-Tool, das ein JavaScript-Skript ausführt, das die übrigen Tools des Laufs aufruft und nur zurückgibt, was der Agent braucht. Jeder Lauf hat es, wenn der Server Skripte ausführen kann; Einstellungen → Arbeitsbereich → Code-Modus legt die Grenzen fest."],
+["Direktes Tool", "Ein Tool, das ein Lauf beim Namen aufruft, mit seinem Schema in jeder Anfrage, ob mit repl oder ohne: die Datei- und Shell-Tools, ask_user, task, todo_write, search_memory, send_message und die eigenen Verben des Modus."],
+["Nur-Skript-Tool", "Ein Tool außerhalb des direkten Satzes, das ein Lauf nur aus einem Skript erreicht, sodass seine Beschreibung nie das Modell erreicht. Kann der Server die Skripte des Laufs nicht ausführen, wird es stattdessen beim ersten Gebrauch geladen."],
+["Verschachtelter Aufruf", "Ein Tool-Aufruf, den ein Skript macht. Er durchläuft denselben Modusfilter, dieselben Schutzregeln und Freigaben wie ein direkter Aufruf."],
+["Code-Modus-Runner", "cc_codemode, das mit dem Server ausgelieferte Programm, das ein Skript ausführt, nachdem es sich abgeschirmt hat. Ohne es startet der Server nicht."],
+["Code-Ausführung", "Die Aufzeichnung eines Skripts: sein Quelltext, seine Ausgabe, seine Grenzwerte und jeder Tool-Aufruf, den es gemacht hat, aufgelistet unter Observability → Code-Ausführungen."],
+["Eingang", "Die Startseite des Arbeitsbereichs: Pull Requests nach ihrem Stand im Review sowie alles andere, das auf Sie wartet."],
+["Review-Bereich", "Der eine Bereich hinter dem KI-Review eines Pull Requests, ausgecheckt auf dem Head des Pull Requests. Jeder Reviewer legt seine Befunde dort ab."],
+["Befund", "Ein Problem, das ein KI-Reviewer meldet (gespeichert als Review-Knoten), mit einer Art, einem Schweregrad, einer Datei und Zeile, einer Konfidenz und optional einer Korrektur. Das Urteil wird aus Befunden berechnet, nicht aus Prosa."],
+["Schweregrad", "Wie wichtig ein Befund ist: Critical, Major, Minor, Trivial oder Info. Tools übernehmen ihn als Priorität von P0 (Critical) bis P3 (Trivial und Info)."],
+["Konsensfähig", "Ein Befund, den ein anderer Reviewer bestätigt hat. Ein Agent kann seinen eigenen nicht bestätigen."],
+["Review-Stufe", "Wie gründlich ein Review läuft: leicht (ein Reviewer), ausgewogen (der Standard) oder gründlich (jeder Reviewer, nichts herabgestuft). Sie löscht nie einen Befund."],
+["Review-Achse", "Eine Bewertungsspur eines Reviews: Korrektheit, Sicherheit, Testlücke, Performance, Visuelles oder API-Vertrag. Eine fehlschlagende, gesperrte Achse kann das Urteil nur strenger machen."],
+["Urteil", "Das Ergebnis des Reviews: Ship, Hold oder Block. Ein kritischer Befund mit 70 % Konfidenz oder mehr blockiert; jeder andere kritische oder Major-Befund hält."],
+["Ticket", "Eine Arbeitseinheit, lokal oder mit Linear, GitHub Issues, Jira Cloud oder ClickUp synchronisiert, mit Hierarchie, Verknüpfungen und einem Bearbeiter, der eine Person, ein Agent oder ein Team sein kann."],
+["Projekt", "Eine lokale Gruppe von Tickets mit eigener Übersicht und eigenem Fortschritt. Sie wird nicht mit einem Ticketing-Anbieter synchronisiert."],
+["Besprechung", "Eine Aufnahme, die auf Ihrem Rechner transkribiert wird, mit unterschiedenen Sprechern und einer Zusammenfassung aus Notizen, Aktionspunkten und Entscheidungen."],
+["Stimmprofil", "Eine gespeicherte Stimme, die einen Sprecher über Aufnahmen in einem Arbeitsbereich hinweg erkennt."],
+["Kalendertermin", "Ein Eintrag, der aus einem verbundenen Google Kalender synchronisiert wird. Eine Besprechung ist eine Aufnahme; ein Termin ist der Termin, zu dem sie gehören kann."],
+["cc_server", "Der kopflose Server, der die Daten besitzt und Agenten, Pipelines und alles Übrige ausführt. Die Desktop-, Web- und Telefon-Apps zeigen nur an, was er ausliefert."],
+["Desktop-App", "Die App für macOS, Windows und Linux. Sie betreibt ihren eigenen Server oder verbindet sich mit einem anderen."],
+["Telefon-App", "Der Telefon-Client, per QR-Code mit Ihrem Server gekoppelt. Er erreicht den Server direkt oder über ein Ende-zu-Ende-versiegeltes Relais und kann weniger als die Desktop-App."],
+["Relais", "Der Vermittler, der den Verkehr eines gekoppelten Geräts trägt, wenn es den Server nicht direkt erreicht. Er leitet nur versiegelte Frames weiter und kann sie nicht lesen."],
+["Flottenarbeiter", "cc_worker, eine Maschine, die Jobs von einem Server übernimmt und sie ausführt. Sie behält keine eigenen Daten."],
+["Control Center Connect", "Ein optionaler Dienst, der Anbieter-Anmeldungen (GitHub, Google, Linear, Slack) für Server ausführt, die keine eigenen Apps registrieren: von Control Center gehostet, selbst gehostet oder aus. Er sieht nie Repository-Inhalte."],
+["Anmeldespur", "Die Anmeldung im Browser bei einem Anbieter: github, google, linear, linear_app oder slack. Sie läuft über die eigene App oder über Connect, je nachdem, was gewählt ist, und fällt nie auf die andere zurück."],
+["Installations-ID", "Die Identität eines Servers gegenüber einem Connect-Dienst, der Server anhand von ihr zulässt. Das Rotieren des Installationsschlüssels des Servers ändert sie und meldet alle bei Connect ab."],
+["Eval-Suite", "Ein Test des Agentenverhaltens eines Arbeitsbereichs: ein Prompt, ein Zielagent und Modus sowie Grader. Fünf Starter gehören zu jedem Arbeitsbereich; Observability → Qualität listet sie auf."],
 ];
 
 <StructuredData
   schema={{
     "@context": "https://schema.org",
     "@type": "DefinedTermSet",
-    name: "Glossar von Control Center",
+    name: "Control Center glossary",
     url: glossaryUrl,
     hasDefinedTerm: glossaryTerms.map(([name, description]) => ({
       "@type": "DefinedTerm",
@@ -122,213 +101,167 @@ export const glossaryTerms = [
   }}
 />
 
-## Kernentitäten
+## Arbeitsbereiche und Personen
 
-**Agent**: Ein KI-Arbeiter mit Identität, Rolle, Skills und einem Adapter. Gehört zu genau einem Arbeitsbereich. Der zentrale Akteur im System.
+**Arbeitsbereich**: Der oberste Mandant: Seine Agenten, Repositories, Bereiche, Dokumente, Tickets, Speicher und Pipelines liegen in einer eigenen Datenbank, sodass nichts aus einem Arbeitsbereich aus einem anderen sichtbar ist. Jede In-App-Adresse beginnt mit `/workspaces/<id>`. Siehe [Arbeitsbereiche und Isolation](/de-DE/handbuch/konzepte/arbeitsbereiche/).
 
-**Adapter**: Der Runner, der einen Agenten-Turn ausführt. Zwei werden ausgeliefert: **Control Center (built-in)**, der prozessinterne Harness, der mit den Modellanbietern spricht, und **Claude Code** über `claude -p`. Cursor, Codex, Anthropic, OpenAI und die übrigen sind Anbieter auf dem eingebauten Adapter, keine eigenen CLIs. Siehe [Adapter und Modelle verwalten](/de-DE/handbuch/anleitungen/adapter/).
+**Serverinhaber**: Die Person, die den Server eingerichtet hat. Nur sie legt Arbeitsbereiche an und führt etwas auf dem Rechner des Servers außerhalb einer Sandbox aus; ein Arbeitsbereichsadmin ist nicht der Serverinhaber. Siehe [Der Serverinhaber](/de-DE/handbuch/konzepte/autorisierung/#der-serverinhaber).
 
-**Arbeitsbereich**: Der oberste Isolationsmandant. Fasst Agenten, Repos, Bereiche, Tickets, Gedächtnis und Pipelines zusammen. Die Isolation ist strukturell, nicht bloß Konvention: jeder Arbeitsbereich hat seine eigene SQLite-Datei (`<dataDir>/<workspaceId>/workspace.db`), deshalb kompiliert ein Lesen über Arbeitsbereiche hinweg nicht. Jede Route in der App beginnt mit `/workspaces/:workspaceId`. Siehe die [Routenkarte](/de-DE/handbuch/referenz/routenkarte/).
+**Arbeitsbereichsrolle**: Was ein Mitglied in einem Arbeitsbereich darf: `owner`, `admin`, `member`, `viewer` oder `guest`. Die Mitgliedschaft, nicht ein gekoppeltes Gerät, gewährt den Zugriff. Siehe [Mitglieder verwalten](/de-DE/handbuch/anleitungen/mitglieder-verwalten/).
 
-**Code-Host**: Ein Code-Host, **GitHub**, **GitLab** oder **Bitbucket Cloud**. Der Code-Host ist eine Eigenschaft jedes Repos, beim Registrieren vom Remote `origin` gelesen, und er wählt den API-Adapter und die Zugangsdaten dieses Repos. Ein Arbeitsbereich kann Repos auf allen dreien halten; Oberflächen, die zusammenführen (der Posteingang, die PR-Warteschlange), fragen jeden vertretenen Code-Host ab, führen die Ergebnisse zusammen und isolieren Ausfälle, sodass ein unerreichbarer Code-Host die anderen nie leert. Code-Hosts unterscheiden sich darin, was sie können. Die Tabelle der Fähigkeiten steht in [Einen Code-Host verbinden](/de-DE/handbuch/anleitungen/code-host-verbinden/).
+**Repository-Berechtigung**: Der Zugriff eines Mitglieds auf ein Repository in einem Arbeitsbereich: none, read, review oder write. Owner und Admins haben write; andere Mitglieder beginnen mit none, sodass eine Mitgliedschaft nie Code öffnet, den der Code-Host ihnen nicht zeigen würde. Siehe [Autorisierung](/de-DE/handbuch/konzepte/autorisierung/).
 
-**Repo**: Ein Git-Repository, das in einem Arbeitsbereich registriert ist. **An den Arbeitsbereich gebunden**: derselbe Checkout in zwei Arbeitsbereichen sind zwei unabhängige Zeilen mit zwei IDs; die Identität eines Repos über Arbeitsbereiche hinweg ist der Dateisystempfad, nie die ID. Die Registrierung verlangt einen Git-Arbeitsbaum, dessen Remote `origin` auf einen unterstützten Code-Host zeigt. Jedes Repo trägt diesen **Code-Host** (`github` / `gitlab` / `bitbucket`), der den API-Adapter und die Zugangsdaten dafür wählt.
+**Benutzername**: Der selbst gewählte Name auf dem Server, für @-Erwähnungen. Er ist nicht die Anmeldung bei GitHub oder einem anderen Anbieter.
 
-**Isoliertes Repo**: Ein arbeitsbereichsbezogener Worktree eines registrierten Repos. Copy-on-Write über `rift`, wo dieses Native ausgeliefert wird; `git worktree` unter Windows. Bereitgestellt **je Bereich**: jede Unterhaltung in diesem Bereich teilt einen Checkout, deshalb verändern Agenten die Quelle nie.
+**Verbundene Konten**: Die eigenen Anmeldungen bei GitHub, GitLab, Bitbucket, Linear, Google Calendar und Slack, unter **Einstellungen → Du → Profil**. Sie gehören der Person, nicht einem Arbeitsbereich. Siehe [Code-Host verbinden](/de-DE/handbuch/anleitungen/code-host-verbinden/).
 
-**Bereich**: Ein arbeitsbereichsbezogener Behälter für die Zusammenarbeit, mit menschlichen und Agenten-Teilnehmern, einem gespeicherten `Mode`, einem Bereitstellungsstatus und einem `SpaceKind` (`topic` / `agentPeer` / `system` / `pr` / `slack`), der entscheidet, wie er gruppiert, stummgeschaltet, mit einem Badge versehen und aufgeräumt wird. Ihm gehören die isolierten Worktrees, die seine Unterhaltungen teilen (Copy-on-Write über `rift`; `git worktree` unter Windows).
+## Repositories und Code
 
-**Unterhaltung**: Ein Nachrichtenstrom in einem Bereich, mit eigener ID, eigenem Verlauf und eigenem Kontext der Agenten-Ausführung. Unterhaltungen in einem Bereich sind gleichrangig: es gibt keinen primären und keinen „Haupt“-Strom. Jede öffnet sich als Editor-Tab; der Ungelesen-Zustand eines Bereichs fasst alle zusammen.
+**Code-Host**: Ein Hosting-Dienst für Code: GitHub, GitLab oder Bitbucket Cloud. Der Code-Host jedes Repositorys wird aus dessen `origin`-Remote gelesen, und ein Arbeitsbereich kann Repositories bei allen dreien haben. Siehe [Code-Host verbinden](/de-DE/handbuch/anleitungen/code-host-verbinden/).
 
-**Thread**: Eine Unterhaltung, deren `anchorMessageId` gesetzt ist: verankert an einer Nachricht einer benachbarten Unterhaltung im selben Bereich, mit einem frischen Agentenkontext, den diese Ankernachricht setzt. Eine Ebene tief: Threads verankern sich nie an Threads.
+**Repository**: Ein Git-Checkout, das in einem Arbeitsbereich registriert ist. Sein `origin`-Remote muss auf einen unterstützten Code-Host zeigen; registriert man denselben Checkout in einem zweiten Arbeitsbereich, entsteht ein zweites, unabhängiges Repository. Siehe [Repositories hinzufügen](/de-DE/handbuch/anleitungen/repos-hinzufuegen/).
 
-**Ticket**: Das Aggregat der Arbeitseinheit. Anbieterneutral: standardmäßig `local`, mit Sync-Adaptern für Linear, GitHub Issues, Jira Cloud und ClickUp, obwohl keine Oberfläche in der App eine Sync-Verbindung anlegt. Kann Hierarchie, Verknüpfungen und Delegation. Die Zuweisung an einen Agenten schreibt das Eigentum fest und stößt nichts an; die Zuweisung an ein Team ist die Ausnahme (`TeamRoutingService` startet den Leiter).
+**Isolierter Worktree**: Die Kopie eines Repositorys, in der ein Bereich auf einem eigenen Branch arbeitet. Agenten und Personen bearbeiten die Kopie; der Quell-Checkout wird nie verändert. Siehe [Bereiche](/de-DE/handbuch/anleitungen/bereiche/).
 
-**Pipeline**: Ein Workflow auf einem DAG, der Schritte verkettet (Agenten-Ausführung, Skripte, Bedingungen). Vorlagen definieren ihn; ausgeführt wird er als Läufe.
+**Code-Graph**: Der Index der Symbole eines Repositorys und ihrer Verbindungen, verwendet für die Codesuche, Auswirkungsabfragen und das Gruppieren der Dateien eines Pull Requests für das Review. Siehe [Code-Intelligenz](/de-DE/handbuch/konzepte/code-intelligenz/).
 
-## Wertobjekte
+**Commit-Identität**: Wer in den Commits genannt wird, die über Control Center entstehen. Arbeit, die man selbst startet, wird als man selbst committet und signiert, sofern ein Signaturschlüssel eingerichtet ist; Arbeit, die niemand angefordert hat, etwa ein Zeitplan, wird als Control-Center-Bot committet. Siehe [GitHub-Integration](/de-DE/handbuch/anleitungen/github-integration/).
 
-**AgentRole**: Aufgezählte Rolle (CEO, coder, reviewer, QA, designer, security, devops, PM, general). Bestimmt Persona, Gedächtniszugriff und Hierarchie.
+**Commit-Signaturschlüssel**: Der eigene SSH-Signaturschlüssel, den der Server erstellt und verwahrt, unter **Einstellungen → Du → Commits**. Er signiert nur die eigenen Commits; den öffentlichen Teil fügt man dem eigenen Konto beim Code-Host hinzu. Siehe [GitHub-Integration](/de-DE/handbuch/anleitungen/github-integration/).
 
-**AgentSkills**: Groß- und kleinschreibungsunabhängige Menge von Skill-Kennungen, die beim Start einer Ausführung passenden Kontext in die Prompts schreibt.
+## Bereiche, Unterhaltungen und Dokumente
 
-**Skill-Quelle**: Ein GitHub-Repository, das je Arbeitsbereich als Skill-Katalog registriert ist. Von Konstruktion an unvertrauenswürdig: die Metadaten des Repositorys dienen nur der Anzeige, und jede Installation durchläuft das im Fehlerfall geschlossene Scan-Tor, bevor irgendein Inhalt auf die Platte oder in einen Prompt gelangt. Siehe [Skills installieren und verwalten](/de-DE/handbuch/anleitungen/skills-verwalten/).
+**Bereich**: Ort, an dem Personen und Agenten gemeinsam an einem Thema arbeiten, mit den isolierten Worktrees, die ihre Unterhaltungen teilen. Siehe [Bereiche](/de-DE/handbuch/anleitungen/bereiche/).
 
-**skills-lock.json**: Das Manifest der installierten Skills je Arbeitsbereich: je Skill das Quell-Repository, der Pfad im Repo, der Commit, an den er geheftet ist, und ein zusammengefasster Inhalts-Hash. Installationen, Aktualisierungen und Deinstallationen halten es aktuell; `verify_skills` prüft es gegen die Platte.
+**Seitenleisten-Ordner**: Ein Arbeitsbereichsordner, der Bereiche in der Seitenleiste gruppiert. Er ist privat, bis er geteilt wird, und die Rolle, die er gewährt (Betrachter, Bearbeiter oder Inhaber), gilt für die Bereiche, die darin abgelegt sind. Siehe [Bereiche in Ordnern organisieren](/de-DE/handbuch/anleitungen/bereiche/#bereiche-in-ordnern-ordnen).
 
-**Gateway für Agentenläufe**: Ein Loopback-Endpunkt auf `cc_server`, der die Aktionsrichtlinie in die Sandbox eines Agenten trägt. Jeder GitHub-Push eines Agenten wird dorthin umgeleitet, gegen die Regel **Zu einem Remote pushen** geprüft und mit einem Schreib-Token weitergeleitet, das der Agent nie besitzt; die `Bash`-Befehle von Claude Code werden über einen Hook am selben Endpunkt geprüft. Siehe [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/).
+**Konversation**: Ein Nachrichtenstrom in einem Bereich mit eigenem Verlauf und eigenem Modus. Ein Bereich kann mehrere enthalten, und keine davon ist die Hauptunterhaltung. Siehe [Mit einem Agenten chatten](/de-DE/handbuch/anleitungen/mit-agent-chatten/).
 
-**Modus**: `chat`, `plan`, `review` oder `orchestrate`. Gespeichert **je Bereich**, deshalb kann ein Agent in verschiedenen Bereichen in verschiedenen Modi sein; jede Unterhaltung eines Bereichs teilt ihn. Steuert den System-Prompt, die Schreibregeln der Sandbox und die Zulassungsliste der MCP-Tools. Der Composer bietet nur `chat`, `plan` und `orchestrate`; `chat` heißt „Agent“.
+**Thread**: Eine Unterhaltung, die an einer Nachricht einer anderen Unterhaltung im selben Bereich verankert ist und mit einem frischen Agentenkontext beginnt. Threads verschachteln sich nicht. Siehe [Bereiche](/de-DE/handbuch/anleitungen/bereiche/).
 
-**SandboxBackend**: `microvm` (eine gekapselte VM, das einzige Backend mit Kernel-Grenze, für interaktive Terminals), `native` (Seatbelt unter macOS, bubblewrap unter Linux und WSL2) oder `none`. Einmal beim Start geprüft; `native` **greift bei der Agenten-Ausführung**, wenn es verfügbar ist, und umhüllt die CLI von Claude Code und das Harness-Tool `bash`. Windows hat kein natives Backend, und Linux braucht `bwrap` plus `socat`; auf einem solchen Host starten nur die Läufe des Serverinhabers, ohne Umhüllung, und andere werden abgelehnt. `--sandbox off` lässt alle Agenten der Mitglieder ohne Umhüllung laufen.
+**Modus**: Wie der Agent in einer Unterhaltung arbeitet: **Agent**, **Plan** oder **Orchestrate**, je Unterhaltung festgelegt. Review-Agenten laufen in einem schreibgeschützten Review-Modus. Siehe [Modi](/de-DE/handbuch/konzepte/modi/).
 
-**Rig**: Eine Wegwerfmaschine, die ein Agent in Echtzeit steuert: ein gekapselter Browser oder Linux-Desktop, ein vom Host verwalteter Android-Emulator oder iOS-Simulator, oder ein gekapseltes Terminal. Live beobachtet über eine eigene Spur in voller Auflösung, mit serverseitig erzwungener Übernahme. An eine Unterhaltung gebunden, sodass der Tab des Menschen und die Aufrufe `browser_use` / `computer_use` / `mobile_use` / `ios_use` des Agenten eine Standardmaschine ansprechen. Siehe [Rigs und Kapseln](/de-DE/handbuch/konzepte/rigs/).
+**Dokument**: Eine Markdown-Seite im Bereich **Dokumente** des Arbeitsbereichs, mit Unterseiten, Verlauf und Live-Bearbeitung. Sie ist privat für ihren Ersteller, bis sie geteilt wird, und Agenten sehen nur die Dokumente, die mit ihnen geteilt sind. Siehe [Dokumente](/de-DE/handbuch/anleitungen/dokumente/).
 
-**Kapsel**: Die stärkere Grenze eines Rigs auf einer VM: eine Kernel-Grenze, eine Wegwerf-Overlay-Platte, ein Netz-Tor, das standardmäßig verweigert, und ein Zugangsdaten-Broker. Android- und iOS-Rigs sind Wegwerfmaschinen, nutzen aber vom Host verwaltetes Netz und beanspruchen diese Grenze nicht. Jedes Rig zu steuern nutzt die Schutzregel-Klasse `enclosureControl`.
+**Canvas**: Ein Whiteboard-Dokument zum Zeichnen mit Formen, Pfeilen und Text, geteilt wie jedes andere Dokument. Siehe [Dokumente](/de-DE/handbuch/anleitungen/dokumente/).
 
-**RunCost**: Token- und Kostenaufstellung (Eingabe-Token, Ausgabe-Token, geschätzte Kosten in Mikrodollar) für einen einzelnen Agentenlauf.
+**Folgen, Steuern und Übernehmen**: Folgen zeigt die Ansicht einer anderen Person, bis man wegnavigiert. Steuern leitet einen laufenden Agenten aus der Unterhaltung um. Übernehmen hält den Agenten an einer Turn-Grenze an, damit man seinen Worktree bearbeiten kann, und gibt ihn danach zurück. Siehe [Multiplayer](/de-DE/handbuch/konzepte/multiplayer/).
 
-**WakeReason**: Der Grund, warum ein Agentenlauf existiert. Eine Nachricht einer Person, eine Ticket-Zuweisung oder ein Pipeline-Schritt; oder, bei einem Lauf, den der Server von selbst startet, der Grund seines Weckrufs: ein Zeitplan, eine Überwachung, ein Abschnitt, eine Prüfung oder ein Review eines Ziels, eine Nachricht oder Antwort eines anderen Agenten, abgeschlossene untergeordnete Arbeit, ein zurückgesetztes Nutzungslimit, ein Verbesserungs-Review oder die Wiederherstellung nach einem Neustart.
+## Agenten und Läufe
 
-**Weckruf**: Eine dauerhafte Anfrage, in der Datenbank des Arbeitsbereichs gespeichert, den Lauf eines Agenten in einer Unterhaltung zu starten oder fortzusetzen, mit einem Grund und der Person, in deren Auftrag sie handelt. Jeder Lauf, den der Server startet, ohne dass jemand tippt, beginnt als Weckruf; Weckrufe überstehen einen Neustart.
+**Agent**: Ein KI-Arbeiter in einem Arbeitsbereich, mit Name, Anweisungen, Skills, einem Adapter und einem Modell. Siehe [Das Agentenmodell](/de-DE/handbuch/konzepte/agentenmodell/).
 
-**Ziel**: Arbeit, an der ein Agent in Abschnitten dranbleibt, bis der Server verifiziert, dass „was fertig heißt“ erfüllt ist, oder eine Person das Ziel abschließt. Wird mit `/goal` gestartet; pro Agent gleichzeitig nur eines. Der Agent behauptet, es sei fertig; Prüfungen und ein nur lesendes Review entscheiden.
+**Adapter**: Der Runner, der die Turns eines Agenten ausführt: **Control Center (built-in)**, der Modellanbieter direkt anspricht, oder **Claude Code**. Anbieter wie Anthropic, OpenAI oder Cursor lassen sich an den eingebauten Adapter anschließen. Siehe [Adapter und Modelle verwalten](/de-DE/handbuch/anleitungen/adapter/).
 
-**Zeitplan**: Eine Regel, die einen Agenten zu einer Zeit, in einem Intervall, per Cron oder im eigenen Tempo des Agenten weckt, mit einem Ende, einer Obergrenze für Läufe und einer Kostenobergrenze. Erstellt mit `/loop`, `/schedule`, der Seite Zeitpläne oder dem Tool `wake_me` des Agenten.
+**Kontenpool**: Zwei oder mehr Konten für einen Anbieter oder für Claude Code, zwischen denen ein Lauf rotiert: fest zugewiesen, im Round Robin oder jeweils eines nach dem anderen. Ein Konto mit erschöpftem Kontingent wird übersprungen, bis es zurückgesetzt ist. Siehe [Mit mehreren Konten rotieren](/de-DE/handbuch/anleitungen/adapter/#über-mehrere-konten-rotieren).
 
-**Überwachung**: Eine Regel, die einen Agenten weckt, wenn etwas passiert: Die Prüfungen eines Pull Requests sind abgeschlossen, er bekommt ein Review oder wird gemergt, eine Umgebungsaufgabe endet, ein Ticket wird erledigt oder ein Pipeline-Lauf endet.
+**Skill**: Ein wiederverwendbares Bündel von Anweisungen, das ein Agent bei Bedarf lädt. Ein Skill, der von GitHub installiert wird, ist auf einen Commit festgelegt, und jede Installation durchläuft zuerst einen Scan. Siehe [Skills installieren und verwalten](/de-DE/handbuch/anleitungen/skills-verwalten/).
 
-**Anfrage**: Die Frage eines Agenten an einen anderen, aufgezeichnet, bevor sie zugestellt wird. Der Fragende wird einmal mit der Antwort geweckt oder mit dem Grund, warum es keine gibt.
+**Team**: Eine dauerhafte Gruppe von Agenten mit einem Leiter. Ein Ticket, das einem Team zugewiesen ist, geht an dessen Leiter. Siehe [Ein Team aufbauen](/de-DE/handbuch/anleitungen/agententeam-aufbauen/).
 
-**Verbesserungsvorschlag**: Eine Änderung an Speicher, einer Richtlinie, einer Agentennotiz oder einem Skill, die ein Review nach einem verifizierten Ziel oder bei `/refine` vorschlägt. Sie ändert nichts, bis eine Person sie annimmt; eine Skill-Änderung wird zuerst ausgewertet.
+**Ausführen**: Eine Ausführung eines Agenten vom Prompt bis zu ihrem Ende, mit eigenem Protokoll, eigenen Kosten und eigenem Transkript. Siehe [Lebenszyklus einer Agentenausführung](/de-DE/handbuch/konzepte/ausfuehrungs-lebenszyklus/).
 
-## Ports
+**Weckruf**: Eine dauerhafte Anfrage, einen Lauf eines Agenten zu starten oder fortzusetzen, mit einem Grund und der Person, in deren Auftrag er handelt. Jeder Lauf, den der Server ohne Eingabe einer Person startet, beginnt als Weckruf, und Weckrufe überstehen einen Neustart. Siehe [Zeitpläne und Weckrufe](/de-DE/handbuch/anleitungen/zeitplaene-weckrufe/).
 
-**SandboxPort**: Steuert den Lebenszyklus der Sandbox (probe, launch, events, exec, destroy).
+**Zeitplan**: Eine Regel, die einen Agenten zu einer Zeit, in einem Intervall, per Cron oder im eigenen Tempo des Agenten weckt, mit einem Ende, einer Obergrenze für Läufe und einer Kostenobergrenze. Erstellt mit `/loop`, `/schedule` oder unter **Einstellungen → Arbeitsbereich → Zeitpläne**. Siehe [Zeitpläne und Weckrufe](/de-DE/handbuch/anleitungen/zeitplaene-weckrufe/).
 
-**CredentialBrokerPort**: Stellt begrenzte Zugangsdaten für den Start der Sandbox aus — ein Token für ein einzelnes Repository für die Umgebung eines Agenten, Schreiben nur für den Push-Pfad auf dem Server — und gibt sie beim Aufräumen frei.
+**Überwachung**: Eine Regel, die einen Agenten weckt, wenn etwas passiert: Die Prüfungen eines Pull Requests sind abgeschlossen, er bekommt ein Review oder wird gemergt, eine Umgebungsaufgabe endet, ein Ticket wird erledigt oder ein Pipeline-Lauf endet. Siehe [Zeitpläne und Weckrufe](/de-DE/handbuch/anleitungen/zeitplaene-weckrufe/).
 
-**GitRepoInspectorPort**: Liest Metadaten (Owner, Repo, Branch) aus einem lokalen Git-Repo-Pfad.
+**Ziel**: Arbeit, an der ein Agent dranbleibt, Lauf für Lauf, bis Prüfungen und ein schreibgeschütztes Review bestätigen, dass sie fertig ist, oder bis eine Person sie schließt. Gestartet mit `/goal`. Siehe [Ein Ziel verfolgen](/de-DE/handbuch/anleitungen/ziel-verfolgen/).
 
-**EmbeddingPort**: Erzeugt Text-Embedding-Vektoren mit Einheitsnorm für die semantische Suche.
+**Anfrage**: Die Frage eines Agenten an einen Peer-Agenten, aufgezeichnet, bevor sie zugestellt wird, und unter **Anfragen** im Bereich aufgelistet. Der fragende Agent wird einmal mit der Antwort geweckt oder mit dem Grund, warum es keine gibt. Siehe [Agenten arbeiten zusammen](/de-DE/handbuch/anleitungen/agenten-zusammenarbeit/).
 
-**NotificationPort**: Zeigt native Desktop-Benachrichtigungen und beachtet die Sperre nach Kategorie und Route.
+**Verbesserungsvorschlag**: Eine Änderung an Speicher, einer Richtlinie, einer Agentennotiz oder einem Skill, die ein Review nach einem verifizierten Ziel oder bei `/refine` vorschlägt. Nichts ändert sich, bis eine Person sie annimmt. Siehe [Gedächtnis und Wissen](/de-DE/handbuch/konzepte/gedaechtnis-und-wissen/).
 
-**TicketProviderPort**: Anbieterneutrale Grenze zu einem Ticket-Backend (create, get, list, update, transition, assign).
+**Speicher**: Was ein Arbeitsbereich gelernt hat: Fakten mit ihren Quellen und Richtlinien, denen Agenten folgen. Agenten durchsuchen ihn; geprüft wird er unter **Einstellungen → Arbeitsbereich → Gedächtnis**. Siehe [Speicher verwalten](/de-DE/handbuch/anleitungen/gedaechtnis-verwalten/).
 
-**PipelineEnginePort**: Startet einen Pipeline-Lauf aus einer Vorlage und entkoppelt die Aufrufer von der konkreten Engine.
+**Plan Studio**: Der Editor für einen Plan: seine Schritte als Graph, mit Schätzungen für Kosten, Zeit und Risiko, bearbeitet und freigegeben, bevor etwas läuft. Siehe [Plan Studio](/de-DE/handbuch/anleitungen/plan-studio/).
 
-## Domänendienste
+**Orchestrierung**: Eine große Anfrage, die ein Agent in einen Plan aus Tickets und Rollen zerlegt. Sobald eine Person den Plan freigibt, läuft er als Pipeline. Siehe [Orchestrierung](/de-DE/handbuch/konzepte/orchestrierung/).
 
-**AgentDispatchService**: Startet Agentenläufe: stellt isolierte Repos bereit, baut Prompts, legt Laufprotokolle an und liefert Live-Ereignisströme.
+**Pipeline**: Ein Workflow aus Schritten (Agentenläufe, Skripte, Bedingungen), einmal definiert und von Hand, durch einen Auslöser oder nach einem Zeitplan gestartet. Jeder Start ist ein Lauf. Siehe [Pipelines](/de-DE/handbuch/konzepte/pipelines/).
 
-**TicketWorkflowService**: Reine Domänen-Engine für den Ticket-Lebenszyklus, mit einem Engpass für Mutationen unter optimistischer Nebenläufigkeit und mit Durchsetzung der Arbeitsbereichs-Isolation. Sein Übergangsgraph bindet nur Agenten und Automatisierung; Änderungen aus der Oberfläche, die ein Mensch anstößt, übergeben `force: true` und umgehen ihn. Einen Ticket-Dispatcher für einen Agenten als Empfänger gibt es nicht: `AgentDispatchService` besitzt die Ausführung, und ein Ticket einem Agenten zuzuweisen startet keinen Lauf. Ein Ticket einem Team zuzuweisen ist die Ausnahme (`TeamRoutingService` startet den Leiter).
+## Sicherheit und Maschinen
 
-**PipelineEngine**: Orchestriert die Ausführung eines Laufs: startet Läufe, plant Schritte, speichert den Zustand, behandelt Router, Joins und Continue-on-fail und nimmt laufende Läufe nach einem Neustart wieder auf.
+**Aktionsklasse**: Die Art der Wirkung eines Tool-Aufrufs, etwa das Löschen einer Datei, ein Push, das Öffnen eines Pull Requests oder das Ausführen auf dem Host. Schutzregeln entscheiden je Klasse, ob er erlaubt, nachgefragt oder verweigert wird. Siehe [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/).
 
-**PipelineTriggerDispatcher**: Abonniert Domain-Ereignisse und startet für eingeschaltete Trigger passende Pipeline-Läufe von selbst.
+**Dauerfreigabe**: Was **Für 8 Stunden freigeben** auf einer Freigabekarte hinterlässt: dieselbe enge Aktion (ein Branch, Ordner, Host, Befehl oder Tool) ist ohne Nachfrage erlaubt, bis sie abläuft. Sie lässt sich unter **Einstellungen → Arbeitsbereich → Agent-Berechtigungen** widerrufen. Siehe [Schutzregeln konfigurieren](/de-DE/handbuch/anleitungen/schutzregeln-konfigurieren/).
 
-**MemoryAccessPolicy**: Löst die Gedächtnisrechte der Agentenrolle auf Domänen auf und setzt sie durch.
+**Autonomie-Regler**: Eine Einstellung je Bereich und je Agent: **Nur vorschlagen**, **Mit Genehmigung handeln** oder **Frei handeln**. Sie passt die Schutzregeln für diesen Agenten in diesem Bereich an. Siehe [Bereiche](/de-DE/handbuch/anleitungen/bereiche/).
 
-**HarnessRunAccounting**: Verbucht die Modellaufrufe des eingebauten Harness einmal, bepreist aus dem Katalog models.dev, speichert sie am besitzenden Lauf und rechnet die Ausgaben eines Kindlaufs auf das Budget seines Elternlaufs hoch.
+**Sandbox**: Die Isolation auf Betriebssystemebene um die Befehle eines Agenten: Seatbelt unter macOS, bubblewrap unter Linux und WSL2. Wo der Server keine hat, starten nur Läufe des Serverinhabers. Siehe [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/).
 
-**BudgetEnforcementService**: Rechnet die monatlichen Ausgaben je Agent und eine Sperre vor der Ausführung (`checkInvocationBlock`). Diese Sperre fragen nur die Reconciler der Wiederherstellung ab (`OrphanRunReaper`, `StrandedTicketReconciler`), nie eine gewöhnliche Ausführung durch einen Menschen oder einen Agenten.
+**Gateway für Agentenläufe**: Der Server-Endpunkt, über den die GitHub-Pushes eines Agenten und seine Abrufe der eigenen Repositories laufen. Er prüft jeden Push gegen die Schutzregeln und sendet ihn mit einem Token, das der Agent nie besitzt. Siehe [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/).
 
-**BudgetGovernanceService**: Bewertet die monatlichen Ausgaben je Agent nach jedem Lauf: eine weiche Schwelle schreibt einen Warnvorfall; Erschöpfung schreibt einen harten Vorfall und setzt den Lebenszyklus des Agenten auf `paused`.
+**Rig**: Eine Einwegmaschine, die ein Agent live steuert und die man beobachten oder übernehmen kann: ein Browser, ein Linux-Desktop, ein Android-Emulator, ein iOS-Simulator oder ein gekapseltes Terminal. Siehe [Rigs und Kapseln](/de-DE/handbuch/konzepte/rigs/).
 
-## Ereignisse
+**Kapsel**: Die Grenze eines VM-gestützten Rigs: ein eigener Kernel, eine Wegwerf-Festplatte und ein Netzwerk, das standardmäßig verweigert. Mobile Rigs sind Einwegmaschinen, nutzen aber das Netzwerk des Hosts. Siehe [Rigs und Kapseln](/de-DE/handbuch/konzepte/rigs/).
 
-**DomainEventBus**: Prozessinterner Broadcast-Bus nach Publish/Subscribe für die Kommunikation über Features hinweg. Ereignisse sind typisiert; Abonnenten lesen Ströme `on<T>()`.
-
-**DomainEvent**: Basisschnittstelle. Jedes Ereignis hat `occurredAt`. Zentrale Kategorien: Arbeitsbereich/Agent, PR/Review, Nachrichten, Tickets, Pipeline, Besprechungen/Kalender, Identität, Rigs, Observability.
-
-## Besprechungen und Kalender
-
-**Besprechung**: Eine lokal aufgezeichnete, transkribierte Besprechung. Nimmt Mikrofon und Systemton auf, transkribiert auf dem Gerät mit einem wählbaren ASR-Modell (standardmäßig Parakeet TDT v3; Alternativen sind Parakeet TDT v2, Whisper large-v3-turbo und Whisper base.en), trennt Sprecher und fasst das in Notizen, Aufgaben und Entscheidungen zusammen. Das gewählte ASR-Modell wird beim Start zwangsinstalliert, und die Aufnahme-Funktionen leuchten nach einem Neustart auf. An den Arbeitsbereich gebunden; bleibt auf dem Rechner.
-
-**MeetingSegment**: Ein transkribiertes Audiofenster, mit Sprecher-Markierung (`me`/`them`), einem Diarisierungs-Label und Offsets in Millisekunden.
-
-**MeetingActionItem / MeetingDecision**: Strukturierte Ergebnisse, die die Zusammenfassungs-Pipeline zieht und als eigene Zeilen speichert. Aufgaben können auf ein Ticket verweisen.
-
-**CalendarEvent**: Ein synchronisierter Google-Calendar-Eintrag, gebunden an einen Arbeitsbereich und ein verbundenes Konto. Etwas anderes als eine Besprechung: ein Termin ist eine geplante Verpflichtung, eine Besprechung ist eine aufgezeichnete Sitzung. Eins zu eins verknüpft über die Tabelle `meeting_calendar_links`.
-
-**CalendarAccount**: Ein verbundenes Google-Konto, je Arbeitsbereich, Mitglied und E-Mail (`google:<workspaceId>:<userId>:<email>`). Sein Zugangsdatum liegt serverseitig als Schlüssel `google_*` in `<dataDir>/secrets.json` und erreicht nie einen Client; die Anmeldung im Browser schließt auf dem Server ab. Eine Anmeldung über Connect speichert nur ein Zugangsdaten-Siegel. Ein Flag `authExpiredAt` steuert das Banner **Erneut verbinden**.
-
-## Architekturbegriffe
-
-**Clean Architecture**: Abhängigkeitsregel: Presentation → Application/Providers → Domain ← Infrastructure. Die Domäne importiert keine Infrastruktur.
-
-**Ports und Adapter**: Die Domäne definiert abstrakte Schnittstellen (Ports); die Infrastruktur liefert konkrete Implementierungen (Adapter). Die Kompositionswurzel bindet sie.
-
-**Gemeinsamer Kern**: Entitäten, Wertobjekte, Ports und Dienste unter `core/domain/`, geteilt über 3 oder mehr Features.
-
-**Nach Features**: Der Code ist nach Fachdomäne geordnet (Agenten, Pipelines, Nachrichten), nicht nach technischer Schicht.
-
-## Multiplayer, Identität und Tempo
-
-**Prinzipal**: Ein versiegelter Wert, der Menschen und Agenten zur einen Akteur-Abstraktion macht: `UserPrincipal(userId)` oder `AgentPrincipal(agentId)`. Jede Nachricht, jedes Ticket, jedes Review, jeder Plan und jedes Laufprotokoll wird über einen Prinzipal zugeschrieben.
-
-**Serverinhaber**: Die Person, die den Server eingerichtet hat, beim ersten Start einmal festgehalten; nichts, was übers Netz gesendet wird, ändert sie. Ein Admin oder Eigentümer eines Arbeitsbereichs ist nicht der Serverinhaber. Auf dem eigenen Rechner des Servers läuft außerhalb einer Sandbox nichts, es sei denn, der Serverinhaber hat es gestartet oder diese Art Host-Ausführung genehmigt: Arbeitsbereiche anlegen, die Host-Shell, der eingebettete Code-Editor, Umgebungen, die auf dem Host laufen, und Checkouts, die von außerhalb des Speichers eines Arbeitsbereichs verknüpft werden, gehören allein ihm. Siehe [Der Serverinhaber](/de-DE/handbuch/konzepte/autorisierung/#der-serverinhaber).
-
-**Benutzer**: Eine menschliche Identität, gespeichert in `global.db` und deshalb global über alle Arbeitsbereiche. Nur der Serverinhaber legt einen Arbeitsbereich an und wird sein **Eigentümer**, in derselben Operation eingetragen auf `Workspace.ownerUserId` mit einer Mitgliedszeile der Rolle Eigentümer. Andere treten per Einladung oder SSO bei.
-
-**WorkspaceMember** / **WorkspaceRole**: Eine Mitgliedszeile, die einen Benutzer an einen Arbeitsbereich in einer Rolle bindet (`owner` / `admin` / `member` / `viewer` / `guest`: Eigentümer, Admin, Mitglied, Betrachter, Gast). **Die Mitgliedschaft ist die Zugriffsgrenze, nicht der Kopplungsschlüssel.** Freigaben je Repo halten die Mitgliedschaft innerhalb der Rechte des Code-Hosts.
-
-**ParticipantPresence**: Flüchtiges Gewahrsein für einen Prinzipal (Status, Locus, Cursor, Tippen, Live-Status eines Agenten und laufende Kosten). Nie gespeichert; der Server sammelt es; vor dem Fan-out nach der Repo-Freigabe gefiltert.
-
-**Folgemodus**: Klicke auf den Avatar eines anderen Nutzers, um dessen Ansicht zu folgen, bis du woandershin navigierst. Agenten kann man nicht folgen.
-
-**Autonomieregler**: Ein Regler je Bereich und je Agent, **Nur vorschlagen** / **Mit Genehmigung handeln** / **Frei handeln** (`propose-only` / `act-with-approval` / `act-freely`), umgesetzt als benanntes Profil über dem Speicher der Aktions-Schutzregeln.
-
-**ActionClass**: Eine geschlossene Menge von 14 Wirkungsklassen (`fileDelete`, `gitPush`, `prCreate`, `networkEgress`, `processSpawn`, `enclosureControl`, `hostExecution`, …). Jedes verändernde Werkzeug nennt seine Klassen; die Schutzregel-Engine löst `allow` / `prompt` / `deny` je Geltungsbereich auf (Bereich > Agent > Arbeitsbereich > Modus-Voreinstellung > eingebauter Standard).
-
-**WriteLedger** / **Idempotenzschlüssel**: Jede Mutation trägt einen vom Client erzeugten Idempotenzschlüssel (UUIDv7, je logischer Aktion). Das arbeitsbereichsbezogene Ledger entfernt Dubletten, bevor der Handler läuft; eine Wiederholung liefert das bytegleiche ursprüngliche Ergebnis. Macht Wiederverbinden und mehrere Clients von Konstruktion an sicher.
-
-**Posteingang**: Eine Warteschlange über alle Säulen mit einer strengen Regel: ein Eintrag erscheint nur, wenn er etwas _blockiert_ (einen Agenten, einen Merge, eine Synchronisierung) oder dich ausdrücklich anfordert.
-
-**Plan Studio**: Die interaktive Planungsfläche: bearbeitbare Pläne als typisierter DAG, mit Kosten, Zeit und Risiko je Schritt und teilweiser Freigabe.
-
-**Review-Compute**: Serverseitiges Review-Compute für einen PR (aus dem Graphen abgeleitete Kohorten, typisierte Diagramme, visuelle Diffs, Diffs des API-Vertrags, Gates über mehrere Achsen), ausgeliefert über `review_studio.*` und in den Tab **Review** eingerechnet.
-
-**Review-Bereich**: Der eine tragende Bereich eines PR (Modus `review`, Art `pr`), idempotent angelegt und über eine `ReviewSpaceAssociation` mit dem PR verknüpft. Jeder Reviewer legt Befunde darin ab, und genau das macht sie vergleichbar; sein isolierter Worktree hat den PR an seinem Head ausgecheckt.
-
-**Review-Knoten**: Die strukturierte Einheit eines KI-Review-Befunds: Art (`bug`, `suggestion`, `recommendation`, `question`, `ticket`), Priorität P0–P3, ein Triage-Tripel aus Kategorie, Schwere und Aufwand, ein Anker auf Datei und Zeile, ein optionaler vorgeschlagener Fix und ein Konfidenzwert. Abgelegt mit `add_review_node`; das Verdikt wird aus Knoten gerechnet, nicht aus Prosa.
-
-**Consensus-ready**: Der Status eines Review-Knotens, den nur die Bestätigung eines Peer-Reviewers erreicht. Ein Agent kann den eigenen Befund nicht bestätigen. Die Schaltfläche **Auf GitHub veröffentlichen** auf dem Tab **Review** sendet jeden verbleibenden offenen Befund (`selection: all_open`); das MCP-Tool `publish_review_to_github` bleibt standardmäßig bei nur von einem Peer bestätigten Befunden.
-
-**Review-Stufe**: Richtlinie des Arbeitsbereichs (`light`, `balanced`, `thorough`: Leicht, Ausgewogen, Gründlich), die einstellt, welche Reviewer losgeschickt werden (nur Engineer; +qa+architect; +security+perf) und wo Befunde unter der Schwelle erscheinen. Löscht nie einen Befund.
-
-**Review-Achse**: Eine von fünf Wertungsspuren je Review: `correctness`, `security` und `testGap` aus den Befunden der Reviewer; `visual` und `apiContract` deterministisch. Gegatete Achsen gehen ins Verdikt ein und können es nur strenger machen. Ein Gate `partial` oder `unavailable` hält das Verdikt an, statt es durchzulassen.
-
-**Review-Verdikt**: `ship`, `hold` oder `block`. Jeder Befund P0 mit einer Konfidenz ≥ 0,7 ergibt **Block**; jedes andere P0 oder jedes P1 ergibt **Hold**; sonst **Ship**. Eine gegatete Achse, die fehlschlägt, erzwingt **Block** und lässt sich von Befunden nicht überstimmen.
+**Environment**: Die Definition eines Stacks, den ein Bereich für seinen Worktree starten kann (Dienste, Prozesse, Aufgaben und Tools), auf dem Host oder in einem Rig. Festgelegt unter **Einstellungen → Arbeitsbereich → Environments**. Siehe [Environment-Referenz](/de-DE/handbuch/referenz/environments/).
 
 ## Code-Modus
 
-**Code-Modus**: Das `repl`-Tool, das ein JavaScript-Skript ausführt, das die übrigen Tools des Laufs aufruft und nur zurückgibt, was der Agent braucht. Jeder Lauf hat es, wenn der Server Skripte ausführen kann; es gibt keine Einstellung dafür. **Einstellungen → Arbeitsbereich → Code-Modus** zeigt, ob dieser Server Skripte ausführt, und legt die Grenzwerte fest, unter denen ein Skript läuft. Siehe [Code-Modus](/de-DE/handbuch/konzepte/code-modus/).
+**Code-Modus**: Das `repl`-Tool, das ein JavaScript-Skript ausführt, das die übrigen Tools des Laufs aufruft und nur zurückgibt, was der Agent braucht. Jeder Lauf hat es, wenn der Server Skripte ausführen kann; **Einstellungen → Arbeitsbereich → Code-Modus** legt die Grenzwerte fest. Siehe [Code-Modus](/de-DE/handbuch/konzepte/code-modus/).
 
-**Direktes Tool**: Ein Tool, das ein Lauf beim Namen aufruft, mit seinem Schema in jeder Anfrage, ob mit `repl` oder ohne: die Datei- und Shell-Tools, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` und die eigenen Verben des Modus.
+**Direktes Tool**: Ein Tool, das ein Lauf beim Namen aufruft, mit seinem Schema in jeder Anfrage: die Datei- und Shell-Tools, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` und die eigenen Verben des Modus. Siehe [Code-Modus](/de-DE/handbuch/konzepte/code-modus/).
 
-**Nur-Skript-Tool**: Ein Tool außerhalb der direkten Menge, das ein Lauf mit `repl` nur aus einem Skript aufrufen kann, bis der Server die Skripte des Laufs nicht mehr ausführen kann und es stattdessen beim ersten Gebrauch geladen wird ([Wenn Skripte nicht laufen können](/de-DE/handbuch/konzepte/code-modus/#wenn-skripte-nicht-laufen-können)). Bis dahin erreicht seine Beschreibung das Modell nie, und ein direkter Aufruf wird mit dem Hinweis beantwortet, wie man es aus einem Skript aufruft. Ein Tool, das ein Skript nicht aufrufen darf, ist nie nur aus einem Skript aufrufbar: Es wird beim ersten Gebrauch geladen.
+**Nur-Skript-Tool**: Ein Tool außerhalb des direkten Satzes, das ein Lauf nur aus einem Skript erreicht, sodass seine Beschreibung das Modell nie erreicht. Kann der Server die Skripte des Laufs nicht ausführen, wird es stattdessen beim ersten Gebrauch geladen. Siehe [Code-Modus](/de-DE/handbuch/konzepte/code-modus/).
 
-**Verschachtelter Aufruf**: Ein Tool-Aufruf, den ein Skript macht. Er durchläuft denselben Modus-Filter, dieselben Schutzregeln und dieselbe Genehmigung wie ein direkter Aufruf.
+**Verschachtelter Aufruf**: Ein Tool-Aufruf, den ein Skript macht. Er durchläuft denselben Modus-Filter, dieselben Schutzregeln und dieselbe Genehmigung wie ein direkter Aufruf. Siehe [Code-Modus](/de-DE/handbuch/konzepte/code-modus/).
 
-**Code-Modus-Runner**: `cc_codemode`, das mitgelieferte Programm, das ein Skript in der QuickJS-NG-Engine ausführt, nachdem es sich abgeschirmt hat (seine **Abschirmung**). Ohne es startet der Server nicht, und er führt ein Skript nur aus, wenn es ein Release-Build ist und seine Abschirmung vollständig ist.
+**Code-Modus-Runner**: `cc_codemode`, das mit dem Server gelieferte Programm, das ein Skript ausführt, nachdem es sich abgeschirmt hat. Ohne es startet der Server nicht. Siehe [Code-Modus](/de-DE/handbuch/konzepte/code-modus/).
 
-**Code-Ausführung**: Die Aufzeichnung eines Skripts: sein Quelltext, seine Ausgabe, seine Grenzwerte und jeder Tool-Aufruf, den es gemacht hat, im Arbeitsbereich gespeichert und unter **Observability → Code-Ausführungen** aufgelistet.
+**Code-Ausführung**: Die Aufzeichnung eines Skripts: sein Quelltext, seine Ausgabe, seine Grenzwerte und jeder Tool-Aufruf, den es gemacht hat, unter **Observability → Code-Ausführungen** aufgelistet. Siehe [Observability](/de-DE/handbuch/anleitungen/beobachtbarkeit/).
 
-## Fleet und Evals
+## Pull Requests und Review
 
-**cc_worker**: Ein Headless-Binary in reinem Dart, das die Fleet ausführt. Koppelt sich an einen `cc_server`, meldet die Fähigkeiten seines Hosts, holt befristet zugewiesene Jobs ab, führt sie aus und streamt Prozessereignisse zurück. Hält **keinen dauerhaften Zustand**: ein maßgeblicher Server, N dumme Glieder.
+**Posteingang**: Die Startseite des Arbeitsbereichs: Pull Requests nach ihrem Stand im Review, dazu alles andere, was auf die eigene Mitwirkung wartet. Siehe [Posteingang sichten](/de-DE/handbuch/anleitungen/posteingang-triagieren/).
 
-**JobSpec**: Die typisierte Spezifikation für alles Ausführbare (Agentenlauf, Pipeline-Schritt, Code-Index, Golden-Render, Benchmark, Eval-Batch).
+**Review-Bereich**: Der eine Bereich hinter dem KI-Review eines Pull Requests, ausgecheckt am Head des Pull Requests. Jeder Reviewer legt seine Befunde dort ab. Siehe [KI-Review](/de-DE/handbuch/konzepte/ki-review/#ein-review-bereich-pro-pull-request).
 
-**Eval-Suite**: Eine an den Arbeitsbereich gebundene Definition einer Auswertung (Prompt, Zielagent und Modus, Grader). Fünf Starter werden beim Anlegen eines Arbeitsbereichs gesetzt; **Observability → Qualität** listet sie.
+**Befund**: Ein Problem, das ein KI-Reviewer ablegt (gespeichert als Review-Knoten), mit einer Art, einem Schweregrad, einer Datei und Zeile, einer Konfidenz und optional einer Korrektur. Das Urteil wird aus Befunden berechnet, nicht aus Fließtext. Siehe [KI-Review](/de-DE/handbuch/konzepte/ki-review/#review-knoten-befunde-als-daten-nicht-als-fließtext).
 
-## Bereitstellung und Clients
+**Schweregrad**: Wie viel ein Befund zählt: **Kritisch**, **Hoch**, **Gering**, **Trivial** oder **Info**. Tools nehmen ihn als Priorität von `P0` (Kritisch) bis `P3` (Trivial und Info). Siehe [KI-Review](/de-DE/handbuch/konzepte/ki-review/#das-verdikt).
 
-**Thin-Client-Architektur**: Kein Client öffnet die Datenbank; ein Headless-Prozess `cc_server` besitzt die Daten und liefert sie über WebSocket-RPC. Jeder Client (Desktop, Web, Telefon) zeichnet über diese eine RPC-Verbindung.
+**Konsensfähig**: Ein Befund, den ein anderer Reviewer bestätigt hat. Ein Agent kann seinen eigenen nicht bestätigen. Siehe [KI-Review](/de-DE/handbuch/konzepte/ki-review/#peer-konsens).
 
-**cc_server**: Das Headless-Server-Binary (reines Dart, ohne Flutter-Engine). Besitzt die Drift/SQLite-Datenbank, liefert Repo-RPC über WebSocket und führt die Hintergrunddienste (Pipelines, MCP, Reconciler).
+**Prüftiefe**: Wie gründlich ein Review läuft: `light` (ein Reviewer), `balanced` (der Standard) oder `thorough` (jeder Reviewer, nichts herabgestuft). Sie löscht nie einen Befund. Siehe [KI-Review](/de-DE/handbuch/konzepte/ki-review/#review-stufen).
 
-**ServerConnectionMode**: Wie der Desktop seinen Server erreicht: `local` (startet einen `cc_server` auf diesem Rechner, das ist die Vorgabe) oder `remote` (wählt einen anderswo an). Der Web-Client ist immer `remote`.
+**Review-Achse**: Eine Bewertungsspur eines Reviews: Korrektheit, Sicherheit, Testlücke, Performance, Visuelles oder API-Vertrag. Eine fehlschlagende Achse mit Gate kann das Urteil nur strenger machen. Siehe [KI-Review](/de-DE/handbuch/konzepte/ki-review/#review-achsen-und-gates).
 
-**RemoteRpcClient**: Der transportunabhängige JSON-RPC-Client, mit dem jeder Thin Client mit seinem Server spricht, über WSS, Loopback oder das vermittelte Relay.
+**Urteil**: Das Ergebnis des Reviews: **Ship**, **Hold** oder **Block**. Ein kritischer Befund mit 70 % Konfidenz oder mehr blockiert; jeder andere kritische oder hohe Befund hält zurück. Siehe [KI-Review](/de-DE/handbuch/konzepte/ki-review/#das-verdikt).
 
-**Arbeitsbereich je Aufruf**: Der Server ist zustandslos. Es gibt **keine** Bindung des Arbeitsbereichs an die Sitzung, deshalb teilen mehrere Clients auf einem Server nie einen „aktuellen Arbeitsbereich“. Jedes arbeitsbereichsbezogene `repo/call` und `sub/subscribe` muss `workspace_id` in seinen Argumenten tragen; eine fehlende oder nicht registrierte ID wird abgelehnt, bevor irgendeine Datenbank aufgeht. Der Zugriff hängt danach an Mitgliedschaft und Rolle im Arbeitsbereich, nicht an der Sitzung.
+## Tickets, Besprechungen und Kalender
 
-**cc_remote**: Der schlanke Client fürs Telefon, eine Flutter-Web-PWA, die die Fleet über das vermittelte Relay fernsteuert, mit einer Tool-Richtlinie, die standardmäßig verweigert.
+**Ticket**: Eine Arbeitseinheit, lokal oder mit Linear, GitHub Issues, Jira Cloud oder ClickUp synchronisiert, mit Hierarchie, Verknüpfungen und einem Verantwortlichen, der eine Person, ein Agent oder ein Team sein kann. Siehe [Tickets](/de-DE/handbuch/konzepte/tickets/).
 
-**cc_signaling_server**: Ein zustandsloser WebSocket-Relay-Broker, der Räume hostet, die nur per Einladung offen sind. Ein dummes Relay, das nur Ende-zu-Ende versiegelte Frames weiterleitet, keine App-Daten hält und den Kopplungs-PSK nie sieht.
+**Projekt**: Eine lokale Gruppe von Tickets mit eigener Übersicht und eigenem Fortschritt. Sie wird nicht mit einem Ticketanbieter synchronisiert. Siehe [Projekte](/de-DE/handbuch/anleitungen/projekte/).
 
-**Control Center Connect**: Ein optionaler Dienst, der Anbieter-Anmeldungen (GitHub, Google Calendar, Linear) für Server oder Arbeitsbereiche ausführt, die ihn statt eigener Apps gewählt haben: das von Control Center gehostete, eines, das eine Organisation betreibt (`cc-connect` oder unter `/connect` in `cc_server` eingehängt), oder keines. Es gibt Zugangsdaten-Siegel und GitHub-Tokens für ein einzelnes Repository zurück und sieht nie Repository-Inhalte. Siehe [Control Center Connect](/de-DE/handbuch/referenz/connect/).
+**Besprechung**: Eine Aufnahme, die auf dem eigenen Rechner transkribiert wird, mit unterschiedenen Sprechern und einer Zusammenfassung aus Notizen, Aufgaben und Entscheidungen. Siehe [Besprechungen](/de-DE/handbuch/konzepte/besprechungen/).
 
-**Zugangsdaten-Siegel**: Ein verschlüsseltes Zugangsdatum (`credential_seal`), das nur das Connect öffnen kann, das es erzeugt hat, gebunden an Anbieter, Connect-Adresse, Installations-ID, Arbeitsbereich, Konto, App und Secret-Generation. Der Server speichert das Siegel und die Installations-ID, für die es erzeugt wurde; Access-Tokens bleiben im Arbeitsspeicher. Ein Siegel, dessen Installations-ID nicht mehr passt, wird verworfen, und sein Besitzer meldet sich erneut an.
+**Stimmprofil**: Eine gespeicherte Stimme, die einen Sprecher über Aufnahmen in einem Arbeitsbereich wiedererkennt. Siehe [Besprechungen](/de-DE/handbuch/konzepte/besprechungen/).
 
-**Installations-ID**: Die Identität eines Servers gegenüber einer Connect-Adresse (`install_id`), abgeleitet aus dem Installationsschlüssel in seiner Geheimnisdatei. Connect lässt Server anhand der Installations-ID zu. Das Rotieren des Schlüssels ergibt eine neue und meldet alle von den Connect-Spuren ab.
+**Kalendertermin**: Ein Eintrag, der aus einem verbundenen Google Kalender synchronisiert wird. Eine Besprechung ist eine Aufnahme; ein Termin ist der Termin, zu dem sie gehören kann. Siehe [Kalender](/de-DE/handbuch/konzepte/kalender/).
 
-**Installationsbindung**: Der Eintrag bei Connect (`install_binding`), an welchen einen Server ein Slack-Team gebunden ist. GitHub-Installationen haben keinen: Jeder Server, auf dem sich ein Mitglied anmeldet, kann sie nutzen.
+## Clients und Bereitstellung
 
-**Anmeldespur**: Die Anmeldung im Browser bei einem Anbieter — `github`, `google`, `linear`, `linear_app` oder `slack`. Bei eigenen Apps läuft eine Spur über die eigene App (des Servers oder des Arbeitsbereichs), wenn diese vollständig konfiguriert ist, sonst ist sie nicht verfügbar; mit gewähltem Connect betreibt Connect sie. Keins von beiden fällt auf das andere zurück, und eine teilweise konfigurierte eigene App ist ein Fehler.
+**cc_server**: Der kopflose Server, der die Daten besitzt und Agenten, Pipelines und alles Übrige ausführt. Die Desktop-, Web- und Telefon-Apps zeigen nur an, was er ausliefert. Siehe [Architektur](/de-DE/handbuch/konzepte/architektur/).
+
+**Desktop-App**: Die App für macOS, Windows und Linux. Sie betreibt ihren eigenen Server oder verbindet sich mit einem Server an anderer Stelle. Siehe [Desktop-App](/de-DE/handbuch/anleitungen/desktop-app/).
+
+**Telefon-App**: Der Telefon-Client, der per QR-Code mit dem eigenen Server gekoppelt wird. Er erreicht den Server direkt oder über ein Ende-zu-Ende-verschlüsseltes Relay und kann weniger als die Desktop-App. Siehe [Telefon verwenden](/de-DE/handbuch/anleitungen/telefon-nutzen/).
+
+**Relay**: Der Vermittler, der den Verkehr eines gekoppelten Geräts trägt, wenn es den Server nicht direkt erreichen kann. Er leitet nur versiegelte Frames weiter und kann sie nicht lesen. Siehe [Fernsteuerung](/de-DE/handbuch/konzepte/fernsteuerung/).
+
+**Fleet-Worker**: `cc_worker`, ein Rechner, der Jobs von einem Server übernimmt und sie ausführt. Er hält keine eigenen Daten. Siehe [Einen Fleet-Worker betreiben](/de-DE/handbuch/anleitungen/fleet-worker-betreiben/).
+
+**Control Center Connect**: Ein optionaler Dienst, der Anbieter-Anmeldungen (GitHub, Google, Linear, Slack) für Server ausführt, die keine eigenen Apps registrieren: vom Control Center gehostet, selbst gehostet oder abgeschaltet. Er sieht nie Repository-Inhalte. Siehe [Control Center Connect](/de-DE/handbuch/referenz/connect/).
+
+**Anmeldespur**: Die Anmeldung im Browser bei einem Anbieter: `github`, `google`, `linear`, `linear_app` oder `slack`. Sie läuft über die eigene App oder über Connect, je nachdem, was gewählt ist, und fällt nie auf die andere zurück. Siehe [Control Center Connect](/de-DE/handbuch/referenz/connect/).
+
+**Installations-ID**: Die Identität eines Servers gegenüber einem Connect-Dienst, der Server anhand von ihr zulässt. Das Rotieren des Installationsschlüssels des Servers ändert sie und meldet alle bei Connect ab. Siehe [Control Center Connect](/de-DE/handbuch/referenz/connect/).
+
+**Eval-Suite**: Der Test des Agentenverhaltens eines Arbeitsbereichs: ein Prompt, ein Zielagent und Modus sowie Grader. Fünf Starter gehören zu jedem Arbeitsbereich; **Observability → Qualität** listet sie auf. Siehe [Evals und Qualität](/de-DE/handbuch/konzepte/evals-und-qualitaet/).
 
 ## Siehe auch
 

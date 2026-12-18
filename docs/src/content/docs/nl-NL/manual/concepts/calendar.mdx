@@ -2,7 +2,7 @@
 title: Agenda en planning
 description: Hoe Control Center Google Calendar op de server synchroniseert, hoe de aanmelding in de browser een headless server bereikt en wat je in Google mag wijzigen.
 slug: nl-NL/handleiding/concepten/agenda
-sourceHash: 3c42cdaa11fe6a3b9404ef1705f5be46f4a149d9
+sourceHash: a841a2da50abbfc140f6a6331d5469f1e98d9e0e
 ---
 
 Control Center maakt verbinding met Google Calendar, zodat je dag naast je fleet
@@ -13,139 +13,45 @@ afspraak een opgenomen, samengevatte
 
 ## Wat het in Google verandert
 
-Alleen wat je zelf doet. Je kunt op een uitnodiging reageren, een afspraak boeken (door over het tijdraster
-te slepen, of met de knop **+**), een afspraak verplaatsen of het formaat ervan aanpassen op het rooster, en een afspraak verwijderen. Alleen je eigen afspraken en afspraken die je organiseert, kunnen worden verplaatst: als een gast ze verplaatste, zouden alle anderen op het oude tijdstip blijven staan. Elke wijziging wordt door de server gedaan met
-de aanmelding van je eigen account, in je eigen agenda's; de server weigert een afspraak op het account van een
-ander lid of op een agenda die met je alleen-lezen is gedeeld. Google stuurt e-mails naar gasten, zoals vanuit
-Google Agenda. Het verplaatsen of verwijderen van één exemplaar van een terugkerende afspraak laat de rest van de reeks staan.
+Alleen wat je zelf doet. Je kunt op een uitnodiging reageren, een afspraak boeken, een afspraak op het rooster verplaatsen of het formaat ervan aanpassen, en een afspraak verwijderen. Alleen je eigen afspraken en afspraken die je organiseert, worden verplaatst: de wijziging van een gast zou iedereen anders op het oude tijdstip laten staan. Elke wijziging wordt door de server gedaan met de aanmelding van je eigen account, en de server weigert een afspraak op het account van een ander lid of op een agenda die met je alleen-lezen is gedeeld. Google stuurt e-mails naar de gasten, zoals vanuit Google Agenda.
 
-Elke verbinding, via Connect of via de eigen Google-client van de server, vraagt `calendar.events` (afspraken
-lezen en wijzigen) en `calendar.calendarlist.readonly` (de agenda's van het account zien) plus `openid email`
-aan. De server weigert een aanmelding die met een andere set terugkomt, dus een account dat met de eerdere
-alleen-lezen-scope is verbonden, moet opnieuw worden verbonden.
-
-Afspraken worden gesynchroniseerd naar de eigen database van de werkruimte **op
-de server** (`<dataDir>/<workspaceId>/workspace.db`) en door elke client via RPC
-getoond. Geen enkele client bewaart een Google-referentie.
+Elke aanmelding vraagt `calendar.events` (afspraken lezen en wijzigen), `calendar.calendarlist.readonly` (zien welke agenda's het account heeft) en `openid email` aan. De server weigert een aanmelding die met een andere set terugkomt, dus een account dat met de oudere alleen-lezen-scope is verbonden, moet opnieuw worden verbonden.
 
 ## Accounts per werkruimte
 
-Agenda-accounts horen bij een werkruimte, net als alles in Control Center, en elk
-account is van het lid dat het verbond. Elke
-[werkruimte](/nl-NL/handleiding/concepten/werkruimtes/) verbindt zijn eigen
-Google-accounts, en de afspraken en inloggegevens van de ene werkruimte zijn
-nooit zichtbaar vanuit een andere. Twee leden die hetzelfde Google-adres
-verbinden, krijgen twee accounts. Wissel je van werkruimte, dan wisselen ook de
-agenda's die je ziet.
+Agenda-accounts horen bij één [werkruimte](/nl-NL/handleiding/concepten/werkruimtes/) en bij het lid dat ze heeft verbonden. De afspraken en inloggegevens van de ene werkruimte zijn nooit zichtbaar vanuit een andere, en twee leden die hetzelfde Google-adres verbinden, krijgen twee accounts. Wie van werkruimte wisselt, wisselt ook welke agenda's hij ziet.
 
-Een werkruimte kan **meerdere** Google-accounts verbinden, bijvoorbeeld een
-werkaccount en een privéaccount, en hun afspraken worden in dezelfde weergaven
-samengevoegd.
+Een werkruimte kan **meerdere** Google-accounts verbinden, zoals een werkaccount en een privéaccount, en hun afspraken worden in dezelfde weergaven samengevoegd.
 
 ## Hoe de aanmelding de server bereikt
 
-Verbinden is een aanmelding in de browser, en de server rondt die af. Welke
-client die uitvoert, kiest de servereigenaar:
+Verbinden is een aanmelding in de browser, en de server rondt die af. Welke Google-client dat uitvoert, kiest de eigenaar van de server:
 
-- **De eigen Google-client van de server.** Een client van het type
-  Webapplicatie, geregistreerd met de redirect
-  `<server origin>/oauth/google/callback`. Google stuurt de browser direct terug
-  naar de server, dus de browser moet de server kunnen bereiken
-- **Control Center Connect.** Google stuurt de browser terug naar Connect, dat
-  een code van 8 tekens en een `control-center://`-link toont. De persoon typt de
-  code in de app of volgt de link, en de server claimt de aanmelding daarmee. De
-  server heeft hiervoor geen openbaar adres nodig; zo verbindt een headless
-  server in een privénetwerk agenda's
+- **De eigen Google-client van de server.** Google stuurt de browser rechtstreeks terug naar de server, dus de browser moet de server kunnen bereiken
+- **Control Center Connect.** Google stuurt de browser terug naar Connect, dat een code van 8 tekens en een `control-center://`-link toont. De server claimt de aanmelding met die code, dus heeft geen openbaar adres nodig. Zo verbindt een headless server in een privénetwerk agenda's
 
-Een eigen client heeft altijd voorrang. Een client-id zonder bijbehorend secret
-is een onafgemaakte configuratie en weigert aanmeldingen in plaats van terug te
-vallen op Connect.
+Een werkruimte kan ook een eigen Google-client gebruiken. Inloggegevens verlaten de server nooit: geen enkele client bevat een Google-credential, en elke client leest de afspraken die de server heeft gesynchroniseerd. De server vernieuwt de toegang zelf; wanneer Google een account permanent ongeldig maakt (een ingetrokken of lang verlopen sessie), of de aanmelding is uitgegeven door een client die deze server niet meer gebruikt, toont de agenda een banner **Opnieuw verbinden** in plaats van stilzwijgend te falen.
 
-Inloggegevens verlaten de server nooit. Ze worden weggeschreven naar
-`secrets.json` van de server in zijn gegevensmap, met de sleutel
-`google_google:<workspaceId>:<userId>:<email>`, naast de databases en binnen
-dezelfde vertrouwensgrens van het hostbestandssysteem. Een aanmelding via de
-eigen client bewaart het access- en refreshtoken. Een aanmelding via Connect
-bewaart alleen verzegelde inloggegevens die Connect uitsluitend voor deze server
-opent; het accesstoken blijft in het geheugen. De server vernieuwt de toegang
-automatisch en publiceert `CalendarAuthExpired` wanneer Google een account
-permanent ongeldig maakt (een ingetrokken of lang verlopen sessie); in plaats van
-stil te falen toont hij dan een banner **Opnieuw verbinden**. Een aanmelding die
-deze server niet meer kan gebruiken (uitgegeven door een andere eigen client, of
-verzegeld voor een andere installatie of een andere Connect) wordt gewist zodra
-die weer wordt gelezen en toont dezelfde banner.
-
-Geen enkele build bevat Google-inloggegevens. De client van de server komt uit
-**Instellingen → Server → Single sign-on → Provider-apps** of uit het
-`.env`-bestand van de server (`GOOGLE_OAUTH_CLIENT_ID`,
-`GOOGLE_OAUTH_CLIENT_SECRET`). Er is bewust geen commandoregelflag: een secret op
-een commandoregel is leesbaar via `ps`, en de server weigert te starten wanneer
-het secret in zijn procesomgeving is geëxporteerd.
-
-Zie [Een Google Calendar verbinden](/nl-NL/handleiding/gidsen/agenda-verbinden/)
-als je je eigen Google-project wilt draaien.
+Zie voor het instellen van je eigen Google-client [Een Google Calendar verbinden](/nl-NL/handleiding/gidsen/agenda-verbinden/).
 
 ## Synchronisatie
 
-De server haalt een rollend venster op van de afspraken van elk verbonden account
-— elke agenda van het account, niet alleen de primaire — **elke twee minuten**,
-en verder op verzoek (start, verbinden, handmatig verversen). Dat korte interval
-kost weinig omdat de ronde incrementeel is: elke agenda heeft zijn eigen
-synctoken, zodat een ongewijzigde agenda één vrijwel leeg antwoord kost in plaats
-van het opnieuw ophalen van een venster van zes maanden.
-
-Terugkerende afspraken worden aan de serverkant uitgevouwen, zodat geen enkele
-client ooit een herhalingsregel parseert. Navigeer je naar een maand buiten het
-huidige venster, dan wordt dat bereik pas op dat moment geladen. Verwijderde
-afspraken of afspraken die buiten het bereik zijn geraakt, worden bij de volgende
-synchronisatie opgeruimd.
-
-## Weergaven
-
-| Weergave   | Wat het toont                                         |
-| ---------- | ----------------------------------------------------- |
-| **Maand**  | Een volledig maandrooster (mogelijk gemaakt door het pakket `kalender`) |
-| **Week**   | De afspraken met tijdstip van één week in een tijdraster |
-| **Dag**    | De afspraken met tijdstip van één dag in een tijdraster |
-| **Agenda** | Een doorloopbare lijst met aankomende afspraken |
-
-Open de agenda op `/calendar`; als je een afspraak selecteert, opent de
-detailweergave op `/calendar/:eventId`. De weergave die je kiest, wordt opgeslagen
-in de eigen voorkeuren van die client en volgt je dus niet naar een ander
-apparaat.
+De server haalt de afspraken van elk verbonden account op, uit elke agenda van het account, **elke twee minuten**, en op verzoek wanneer je verbindt of op **Nu synchroniseren** drukt. De synchronisatie is incrementeel, dus een ongewijzigde agenda kost bijna niets. Er wordt een venster van 90 dagen terug en 90 dagen vooruit bewaard; een maand die erbuiten valt, wordt voor je eigen accounts bij Google opgehaald. Terugkerende afspraken worden op de server uitgewerkt.
 
 ## Meldingen voor vergaderingen
 
-Een planner die elke minuut draait, zoekt naar afspraken die binnen een instelbaar voorloopvenster beginnen en stuurt dan een melding **"Vergadering begint zo"** (een `MeetingStartingSoon` [domeingebeurtenis](/nl-NL/handleiding/concepten/domeingebeurtenissen/)). De melding bevat de deelname-URL als die er is, en als je erop klikt, opent de detailweergave van de afspraak. De acties **Deelnemen aan vergadering** en **Deelnemen en opnemen** in de melding in de app en in de melding van het besturingssysteem openen de vergadering zonder eerst de afspraak te openen; een afspraak zonder vergaderlink biedt in plaats daarvan **Vergadering opnemen**. Meldingen worden ontdubbeld aan de hand van `alertedAt` van de afspraak, zodat dezelfde vergadering nooit twee keer meldt; ook een afspraak waarvan het begintijdstip voorbijging terwijl de app dicht was, wordt nooit opnieuw afgespeeld.
-
-Twee beperkingen waar je snel over struikelt. De planner draait **aan de
-clientkant op de desktop** en alleen voor de werkruimte die je op dat moment open
-hebt — een werkruimte waarin je niet zit, geeft geen melding. En de webbuild heeft
-helemaal geen pijplijn voor OS-meldingen, dus daar komt ook niets vandaan.
+De server toont een melding **Vergadering begint zo** wanneer een van je afspraken je ingestelde voorlooptijd binnengaat (5, 10, 15 of 30 minuten, ingesteld in **Instellingen → Jij → Meldingen**). Dat gebeurt voor elke werkruimte, of er nu een client open is of niet, dus de melding bereikt ook je telefoon. Elke afspraak waarschuwt eenmaal, en een vergadering die begon terwijl de server uit stond, geeft nooit een te late melding. Met de acties **Deelnemen aan vergadering** en **Deelnemen en opnemen** in de melding open je de oproep zonder eerst de afspraak te openen; een afspraak zonder oproeplink biedt in plaats daarvan **Vergadering opnemen** aan.
 
 ## Opnemen en koppelen
 
-Vanuit een agenda-afspraak kun je een
-[vergaderopname](/nl-NL/handleiding/concepten/vergaderingen/) starten,
-voorgevuld met de titel van de afspraak. Control Center bewaart een
-een-op-eenkoppeling tussen de opname en de afspraak, zodat de notities van de
-vergadering en de agenda-afspraak met elkaar verbonden blijven zonder dat het ene
-onderdeel van het andere afhankelijk is.
+Vanuit een agenda-afspraak kun je een [vergaderopname](/nl-NL/handleiding/concepten/vergaderingen/) starten, voorgevuld met de titel van de afspraak, en de opname blijft aan de afspraak gekoppeld. Je kunt ook achteraf een bestaande vergadering aan een afspraak koppelen, of een afspraak aan een vergadering. Opnemen vanuit een afspraak kan alleen op de desktop.
 
-**Deelnemen en opnemen** is alleen op de desktop beschikbaar. In de webclient
-meldt de actie dat opnemen niet beschikbaar is — ook al werkt de opnameflow op
-het vergaderingscherm zelf wél in de browser.
-
-:::note[Agenten kunnen je agenda niet lezen]
-Er zijn geen agenda-MCP-tools. Een agent kan geen afspraken opsommen, de details
-van een afspraak lezen, boeken, verplaatsen, verwijderen of namens jou RSVP'en; het `calendar.*`-oppervlak is
-alleen RPC voor menselijke clients.
-:::
+Agents hebben geen agendatools: ze kunnen namens jou geen afspraken weergeven, boeken, verplaatsen, verwijderen of erop reageren.
 
 ## Zie ook
 
 - [Vergaderingen en transcriptie](/nl-NL/handleiding/concepten/vergaderingen/): wat er gebeurt nadat je een opname start
 - [Werkruimtes en isolatie](/nl-NL/handleiding/concepten/werkruimtes/): waarom agenda-accounts per werkruimte gelden
-- [Domeingebeurtenissen](/nl-NL/handleiding/concepten/domeingebeurtenissen/): `MeetingStartingSoon` en `CalendarAuthExpired`
 - [Een Google Calendar verbinden](/nl-NL/handleiding/gidsen/agenda-verbinden/)
 - [Een vergadering opnemen en samenvatten](/nl-NL/handleiding/gidsen/vergadering-opnemen/)
+- [Meldingen configureren](/nl-NL/handleiding/gidsen/meldingen/)

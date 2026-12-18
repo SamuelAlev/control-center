@@ -2,201 +2,127 @@
 title: Skonfiguruj powiadomienia
 description: Włączaj i wyłączaj kategorie, ustaw godziny ciszy i dźwięk oraz wiedz, które powiadomienia docierają do Ciebie i gdzie.
 slug: pl-PL/podrecznik/poradniki/powiadomienia
-sourceHash: b1e5bb3b8a13bbbbd169916ab8e7cd7bdd403c1a
+sourceHash: 49082a4826edafe68a578d95263763aff91823d2
 ---
 
-Ten poradnik pokazuje, jak skonfigurować powiadomienia i czym naprawdę steruje
-każde ustawienie.
+Powiadomienia docierają na trzech powierzchniach:
 
-Powiadomienia docierają dwiema powierzchniami. **Centrum powiadomień** —
-dzwonek na pasku tytułu — czyta trwały kanał na serwerze, prowadzony osobno dla
-każdego obszaru roboczego. **Toasty systemowe** to oddzielna ścieżka dostępna
-tylko na pulpicie, zasilana ramkami przesyłanymi na żywo z serwera.
-
-:::note[Wersja webowa nie pokazuje powiadomień systemowych]
-Potok toastów tworzy wyłącznie bootstrap wersji desktopowej. W `app.usectrl.dev`
-nie ma toastów systemowych, dźwięków powiadomień ani banerów w tle — dzwonek i
-jego historia nadal działają, bo czytają kanał z serwera. Klient mobilny nie ma
-żadnej powierzchni powiadomień.
-:::
+- **Centrum powiadomień**, dzwonek, które przechowuje historię każdego obszaru roboczego na serwerze. Jest w aplikacjach desktopowej i webowej.
+- **Powiadomienia systemowe** z dźwiękiem, z aplikacji desktopowej. Aplikacja webowa pod adresem `app.usectrl.dev` ich nie pokazuje.
+- **Alerty na telefonie**, z aplikacji Remote po ich włączeniu (zob. [Odbieranie alertów na telefonie](#odbieranie-alertów-na-telefonie)).
 
 ## Włączaj i wyłączaj kategorie
 
 1. Przejdź do **Ustawienia → Ty → Powiadomienia**
 2. Zostaw **Włącz powiadomienia** włączone
-3. Przełącz kategorie, których chcesz. Jest ich dokładnie siedemnaście:
+3. W sekcji **Zdarzenia** włącz kategorie, które chcesz otrzymywać:
 
-| Kategoria                 | Wyzwalane, gdy                                                             |
-| ------------------------- | -------------------------------------------------------------------------- |
-| Agent ukończył pracę      | Agent odpowiedział w uruchomieniu, które rozpocząłeś, albo uruchomienie się nie powiodło |
-| Agent czeka na Ciebie     | Agent potrzebuje Twojej zgody, zadał Ci pytanie albo utknął na danych logowania |
-| Opublikowano PR           | Agent opublikował PR                                                       |
-| Scalono PR                | PR został scalony                                                          |
-| Nowe wiadomości           | Ktoś wspomniał o Tobie w przestrzeni                                       |
-| Wzmianka w pull requeście | Odpytywanie powiadomień GitHuba wykryło, że wspomniano Cię w PR            |
-| Prośba o recenzję         | Twoja recenzja została faktycznie zamówiona w PR, który nie jest wersją roboczą |
-| Nieaktualna recenzja      | Do pull requesta, który już zrecenzowałeś, trafiły nowe commity            |
-| Gotowy do scalenia        | Utworzony przez Ciebie pull request stał się możliwy do scalenia albo przestał |
-| Decyzje recenzji          | Recenzent zatwierdził, zażądał zmian albo jego zatwierdzenie zostało odrzucone |
-| Sprawdzenia               | CI zawiodło w utworzonym przez Ciebie pull requeście albo znów zadziałało  |
-| Wątki recenzji            | Ktoś odpowiedział w wątku, w którym uczestniczysz, albo go rozwiązał       |
-| Przypisano zgłoszenie     | Zgłoszenie zostało przypisane                                              |
-| Zmieniono status zgłoszenia | Zgłoszenie zmieniło status                                               |
-| Spotkanie wkrótce się rozpocznie | Spotkanie w kalendarzu wchodzi w okno wyprzedzenia                  |
-| Kalendarz rozłączony      | Wygasł token OAuth połączonego kalendarza                                  |
-| Aktualizacje rigów        | Rig został przejęty, odzyskany albo uległ awarii                           |
+| Grupa | Kategoria | Wysyła powiadomienie, gdy |
+| ------------- | ------------------------- | -------------------------------------------------------------------------- |
+| Agenci | Agent ukończył pracę | Agent odpowiedział w uruchomieniu, które rozpocząłeś, albo uruchomienie się nie powiodło |
+| Agenci | Agent wymaga uwagi | Agent potrzebuje Twojej zgody, odpowiedzi lub działających poświadczeń, albo polityka blokuje działanie |
+| Pull requesty | Opublikowano PR | Agent opublikował PR |
+| Pull requesty | Scalono PR | PR został scalony |
+| Pull requesty | Wzmianka w pull requeście | Wspomniano Cię w PR |
+| Pull requesty | Prośba o recenzję | Poproszono o Twoją recenzję w PR, który nie jest wersją roboczą |
+| Pull requesty | Nieaktualna recenzja | Do pull requesta, który już zrecenzowałeś, trafiły nowe commity |
+| Pull requesty | Gotowy do scalenia | Utworzony przez Ciebie pull request stał się możliwy do scalenia albo przestał nim być |
+| Pull requesty | Decyzje recenzji | Recenzent zatwierdził, zażądał zmian albo jego zatwierdzenie zostało odrzucone |
+| Pull requesty | Sprawdzenia | CI zawiodło w utworzonym przez Ciebie pull requeście albo wróciło do normy |
+| Pull requesty | Wątki recenzji | Ktoś odpowiedział w wątku, w którym uczestniczysz, albo go rozwiązał |
+| Pull requesty | Przypomnienia o pull requestach | Przypomnienie, które ustawiłeś przy pull requeście, nadeszło |
+| Wiadomości | Nowe wiadomości | Ktoś wspomniał o Tobie w przestrzeni |
+| Zgłoszenia | Przypisano zgłoszenie | Zgłoszenie zostało przypisane |
+| Zgłoszenia | Zmieniono status zgłoszenia | Zgłoszenie zmieniło status |
+| Kalendarz | Spotkanie wkrótce się rozpocznie | Spotkanie w kalendarzu mieści się w czasie wyprzedzenia |
+| Kalendarz | Kalendarz rozłączony | Połączone konto kalendarza trzeba połączyć ponownie |
+| Maszyny | Aktualizacje rigów | Rig został przejęty, odzyskany albo uległ awarii |
 
-Wszystko poza tą listą nie może być zgłaszane ani filtrowane — nie ma kategorii
-„wszystko inne”.
+Cel lub harmonogram, który się zakończył, liczy się jako **Agent ukończył pracę**. Cel czekający na Twoją recenzję, propozycja usprawnienia, uruchomienie potoku wstrzymane na limicie kosztów oraz dzienne podsumowanie tego, co czeka na Ciebie, liczą się jako **Agent wymaga uwagi**. Każde trafia do osoby, która uruchomiła cel, harmonogram lub uruchomienie.
 
-Długotrwała praca korzysta z dwóch pierwszych kategorii. Cel, który się zakończył, i harmonogram, który się zakończył, liczą się jako **Agent ukończył pracę**; cel czekający na Twoją recenzję, propozycja usprawnienia, uruchomienie potoku wstrzymane na limicie kosztów oraz dzienne podsumowanie tego, co czeka na Ciebie, liczą się jako **Agent czeka na Ciebie**. Każde trafia do osoby, której dotyczy: do tej, która uruchomiła cel, harmonogram lub uruchomienie.
+Aby wyciszyć powiadomienia o pull requestach z jednego repozytorium, wybierz **Wycisz to repozytorium** przy powiadomieniu w dzwonku. Cofnij to w sekcji **Wyciszone repozytoria** na stronie ustawień.
 
-**Agent czeka na Ciebie** jest wyzwalane, gdy zaczyna się oczekiwanie: przy oczekującej zgodzie (także na uprawnienia wykonywania w
-sandboxie i na użycie narzędzi w Claude Code), przy pytaniu `ask_user` albo gdy
-uruchomienie jest wstrzymane, bo jego dane logowania nie mogą go obsłużyć.
-Powiadomienie otwiera przestrzeń, w której odpowiadasz, i milczy, gdy już na nią
-patrzysz.
+Te preferencje podążają za Tobą na każde urządzenie, na którym się logujesz. Głośność pozostaje ustawieniem danego urządzenia.
 
-Na komputerze te powiadomienia działają inaczej niż pozostałe:
+## Odpowiadanie agentowi z powiadomienia
+
+Na komputerze powiadomienia **Agent wymaga uwagi** działają inaczej niż pozostałe:
 
 - **System traktuje je jako pilne.** W macOS mogą przebić się przez Skupienie,
   które dopuszcza pilne powiadomienia z Control Center.
-- **Na prośbę o zgodę można odpowiedzieć z poziomu powiadomienia.**
-  **Zatwierdź** i **Odmów** wysyłają odpowiedź bez otwierania aplikacji. Serwer
-  sprawdza ją tak samo jak kartę w aplikacji. Aby wyrazić zgodę na pewien czas,
-  otwórz kartę.
-- **Oczekiwanie bez odpowiedzi przypomina o sobie.** Jeśli nikt nie odpowie,
-  powiadomienie wraca jako **Nadal czeka: …** po 3, 10, 25 i 45 minutach od
-  rozpoczęcia oczekiwania. Każde przypomnienie zastępuje poprzednie
-  powiadomienie, zamiast dodawać kolejne. Przypomnienia są pomijane, gdy okno
-  Control Center jest aktywne, bo karta zgody i dzwonek są już przed Tobą.
-- **Znika, gdy oczekiwanie się kończy**, niezależnie od tego, jak udzielono
-  odpowiedzi, więc nigdy nie naciśniesz przycisku przy prośbie, która jest już
-  rozstrzygnięta.
-
-Te preferencje podążają za Twoim użytkownikiem na wszystkie urządzenia, więc
-telefon i laptop pozostają zgodne. Głośność to celowy wyjątek i pozostaje
-ustawieniem danego urządzenia.
+- **Na prośbę o zgodę można odpowiedzieć z poziomu powiadomienia.** **Zatwierdź** i **Odmów** wysyłają odpowiedź bez otwierania aplikacji. Aby wyrazić zgodę na pewien czas, otwórz kartę.
+- **Oczekiwanie bez odpowiedzi przypomina o sobie.** Jeśli nikt nie odpowie, powiadomienie wraca jako **Nadal czeka: …** 3, 10, 25 i 45 minut po rozpoczęciu oczekiwania, zastępując poprzednie. Przypomnienia są pomijane, gdy okno Control Center jest aktywne.
+- **Znika, gdy oczekiwanie się kończy**, niezależnie od tego, jak na nie odpowiedziano.
 
 ## Ustaw godziny ciszy
 
-1. Na tej samej stronie włącz **Quiet hours**
-2. Wpisz godzinę początku i końca w formacie `HH:MM` (domyślne okno to
-   22:00–08:00)
+1. W sekcji **Harmonogram** włącz **Quiet hours**
+2. Wpisz godzinę początku i końca w formacie 24-godzinnym (domyślne okno to 22:00–08:00)
 
-W godzinach ciszy powiadomienia niepilne są odrzucane — nie trafiają do kolejki
-ani nie są odtwarzane później.
+W godzinach ciszy powiadomienia niepilne są odrzucane, a nie kolejkowane na później.
 
-Dwie kategorie są **pilne** i docierają zawsze, omijając godziny ciszy _oraz_
-tryb skupienia: **Spotkanie wkrótce się rozpocznie** i **Opublikowano PR**.
-Alert o spotkaniu, który zobaczysz dopiero po fakcie, jest bezwartościowy — i
-właśnie to jest tego powodem.
-
-## Wybierz dźwięk
-
-1. Przewiń do **Dźwięk powiadomienia**
-2. Wybierz jeden z jedenastu dołączonych dźwięków albo **Brak**
-3. Naciśnij przycisk testu, aby go usłyszeć, a suwakiem ustaw głośność
-
-Dźwięk odtwarza sama aplikacja; powiadomienie systemowe dostarczane jest
-bezgłośnie, więc nie usłyszysz go dwa razy.
+Dwie kategorie są **pilne** i zawsze docierają, omijając godziny ciszy _oraz_ tryb skupienia: **Spotkanie wkrótce się rozpocznie** i **Opublikowano PR**.
 
 ## Ustaw czas wyprzedzenia spotkania
 
-1. Przewiń do **Czas wyprzedzenia alertu**
-2. Wybierz **5**, **10**, **15** lub **30** minut
+W sekcji **Harmonogram** wybierz **Czas wyprzedzenia alertu** z wartości 5, 10, 15 lub 30 minut (domyślnie 5). Tyle wcześniej przed wydarzeniem w kalendarzu uruchamia się **Spotkanie wkrótce się rozpocznie**.
 
-Tyle wcześniej przed wydarzeniem w kalendarzu wyzwalane jest powiadomienie
-**Spotkanie wkrótce się rozpocznie**. Domyślnie jest to 5 minut.
+## Wybierz dźwięk
+
+1. W sekcji **Dźwięk** wybierz **Dźwięk powiadomienia** albo **Brak**
+2. Naciśnij **Test**, aby go usłyszeć, i ustaw **Głośność**
 
 ## Wiedz, kiedy powiadomienie jest wstrzymywane
 
-Powiadomienie jest po cichu odrzucane, gdy spełniony jest którykolwiek z tych
-warunków:
+Powiadomienie systemowe jest odrzucane, gdy spełniony jest którykolwiek z tych warunków:
 
 - Powiadomienia są globalnie wyłączone albo wyłączona jest jego kategoria
-- Jesteś już na trasie, na którą miało Cię zaprowadzić — a w przypadku
-  wiadomości, już w tej przestrzeni
+- Okno Control Center jest aktywne i jesteś już na stronie, którą by otworzyło (w przypadku wiadomości: już w tej przestrzeni)
 - Trwa sesja skupienia z włączoną opcją **Blokuj powiadomienia**, a kategoria
   nie jest pilna
 - Godziny ciszy są aktywne, a kategoria nie jest pilna
 
-Te warunki dotyczą toastów systemowych. Trwały dzwonek i tak zapisuje zdarzenie.
+Dzwonek nadal rejestruje zdarzenie.
 
-Niektóre powiadomienia są **ciche**: serwer je oznacza, aby trafiały do dzwonka bez toastu, dźwięku i głośnego powiadomienia na telefonie. Harmonogram, który się zakończył, i cel, który się zakończył, są ciche. Cel czekający na Twoją recenzję nie jest.
+Niektóre powiadomienia są **ciche**: docierają do dzwonka bez powiadomienia systemowego, dźwięku ani głośnego alertu na telefonie. Harmonogram, który się zakończył, i cel, który się zakończył, są ciche. Cel czekający na Twoją recenzję nie jest.
 
-Dwa kolejne wstrzymania działają wcześniej, na tym, co serwer w ogóle wysyła:
+Serwer decyduje też, kto w ogóle zostanie powiadomiony:
 
 - Wiadomość od innego **człowieka**, w której nie ma wzmianki o Tobie, nigdy nie
   staje się powiadomieniem
 - We współdzielonej przestrzeni odpowiedź agenta powiadamia osobę, która
   rozpoczęła to uruchomienie, a nie każdego członka
-- Przestrzenie agent–agent są wyciszone na pasku bocznym, więc nigdy nie
-  zwiększają plakietki nieprzeczytanych
-
-W obrębie przestrzeni nie ma cichego zakątka: każda rozmowa powiadamia tak samo, łącznie z wątkami. Stan przeczytania jest śledzony dla każdej rozmowy, a przestrzeń jest nieprzeczytana, dopóki nieprzeczytana jest choć jedna z jej rozmów.
+- Uruchomienie rozpoczęte przez harmonogram lub obserwację, które kończy się bez problemów, nic nie wysyła, chyba że kogoś wspomina
 
 ## Czytaj i czyść centrum powiadomień
 
-1. Kliknij dzwonek na pasku tytułu
+Kliknij dzwonek na pasku tytułu. Jego otwarcie **nie** oznacza wszystkiego jako przeczytane: użyj **Oznacz wszystkie jako przeczytane** albo menu przy pojedynczym wpisie (**Oznacz jako przeczytane**, **Oznacz jako nieprzeczytane**, **Usuń**, **Wycisz to repozytorium**). **Wyczyść wszystko** ukrywa wszystko, co jest aktualnie na liście. Stan przeczytania podąża za Tobą na wszystkie urządzenia.
 
-Wyskakujące okienko pokazuje ostatnią aktywność, prowadząc każdy wpis
-bezpośrednim linkiem do tego, czego dotyczy. Jego otwarcie **nie** oznacza
-wszystkiego jako przeczytane — użyj **Oznacz wszystkie jako przeczytane** w
-nagłówku albo oznacz pojedynczy wiersz. Stan przeczytania podąża za Twoim
-użytkownikiem na wszystkie urządzenia.
+Każdy obszar roboczy przechowuje najnowsze 200 powiadomień; starsze znikają niezależnie od stanu przeczytania.
 
-:::note[Wyczyść wszystko to znak wodny, nie usunięcie]
-**Wyczyść wszystko** stawia znak wodny dla danego użytkownika, który ukrywa
-wszystko starsze; wiersze zostają. Osobno każdy obszar roboczy przechowuje
-tylko **200** najnowszych wierszy kanału, przycinanych w miarę napływania
-nowych, a dzwonek subskrybuje najnowsze **50** pozycji, z których wyskakujące
-okienko wymienia maksymalnie **15**. Historia poza tym przepada, niezależnie od
-stanu przeczytania.
-:::
+## Odbieranie alertów na telefonie
+
+Aplikacja Remote na [sparowanym telefonie](/pl-PL/podrecznik/poradniki/parowanie-urzadzenia/) dostarcza alerty nawet wtedy, gdy jest zamknięta, po włączeniu opcji **Powiadomienia w tle**. Zob. [Włączanie powiadomień](/pl-PL/podrecznik/poradniki/uzywaj-telefonu/#włącz-powiadomienia).
 
 ## Rozwiązywanie problemów
 
 ### Brak powiadomień systemowych w systemie macOS
 
-Zgoda jest pytana natywnie przy uruchomieniu aplikacji. Jeśli ją odrzucisz,
-włącz ponownie Control Center w Ustawienia systemowe → Powiadomienia; w
-aplikacji nie ma monitu, który wywołałby tę prośbę ponownie.
+Control Center prosi o zgodę po uruchomieniu aplikacji. Jeśli ją odrzucisz, włącz ją ponownie w Ustawienia systemowe → Powiadomienia.
 
 ### W systemie macOS ciągle przegapiam powiadomienia o zgodach
 
-Domyślnie macOS pokazuje powiadomienia Control Center jako banery, a baner
-znika po kilku sekundach. Aby zostawały na ekranie, dopóki nie zareagujesz,
-ustaw styl powiadomień Control Center na **Stałe** w Ustawienia systemowe →
-Powiadomienia. Prośba o zgodę bez odpowiedzi wraca też jako przypomnienie
-(zobacz [Włączaj i wyłączaj kategorie](#włączaj-i-wyłączaj-kategorie)).
-
-### W wersji webowej nic nie dociera
-
-To oczekiwane — wersja webowa nie ma potoku powiadomień systemowych. Użyj
-dzwonka.
-
-### Plakietka dzwonka pokazuje zero, choć wyraźnie widać nową aktywność
-
-Dopóki po połączeniu nie ustali się strumień znaczników przeczytania, wpisy
-wyświetlają się jako przeczytane, aby plakietka nie mrugała i nie pustoszała.
-Ustabilizuje się, gdy znacznik się wczyta.
+macOS pokazuje powiadomienia Control Center jako banery, które znikają po kilku sekundach. Aby zostawały na ekranie, dopóki nie zareagujesz, ustaw styl alertów Control Center na **Trwałe** w Ustawienia systemowe → Powiadomienia.
 
 ### Uruchomienie agenta się zakończyło, ale nic mnie nie powiadomiło
 
-Sprawdź, czy nie byłeś już w przestrzeni, w której to się stało — aktywna trasa
-wstrzymuje własny toast systemowy. We współdzielonej przestrzeni uruchomienie
-rozpoczęte przez kogoś innego powiadamia tę osobę, a nie Ciebie. Tura, która
-zakończyła się bez odpowiedzi i bez błędu, niczego nie wysyła.
-
-Uruchomienie, które rozpoczął harmonogram lub obserwacja i które kończy się bez problemów, nic nie wysyła, chyba że kogoś wspomina. Zakończony cel lub zakończony harmonogram trafia do dzwonka bez toastu.
+Sprawdź, czy nie byłeś już w przestrzeni, w której to się stało. We współdzielonej przestrzeni uruchomienie rozpoczęte przez kogoś innego powiadamia tę osobę, a nie Ciebie. Tura, która zakończyła się bez odpowiedzi i bez błędu, niczego nie wysyła.
 
 ## Powiązane poradniki
 
 - [Używaj trybu skupienia i pejzaży dźwiękowych](/pl-PL/podrecznik/poradniki/tryb-skupienia/)
 - [Przeglądaj skrzynkę](/pl-PL/podrecznik/poradniki/przeglad-skrzynki/)
 - [Kuratoruj newsfeed](/pl-PL/podrecznik/poradniki/newsfeed/)
-
-## Powiązane koncepcje
-
-- [Zdarzenia domenowe](/pl-PL/podrecznik/koncepcje/zdarzenia-domenowe/)
+- [Trzymaj aplikację w pasku menu](/pl-PL/podrecznik/poradniki/aplikacja-desktopowa/)
+- [Używanie Control Center na telefonie](/pl-PL/podrecznik/poradniki/uzywaj-telefonu/)
+- [Spersonalizuj aplikację](/pl-PL/podrecznik/poradniki/personalizacja/)

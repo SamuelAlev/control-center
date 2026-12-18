@@ -2,169 +2,71 @@
 title: Configura i guardrail
 description: Imposta regole Consenti, Chiedi prima e Nega per le azioni degli agenti, provale con la sonda «E se?» e regola l'autonomia per spazio.
 slug: it-IT/manuale/guide/configura-guardrail
-sourceHash: 813ec225499d4a47a071bf30855e384471dd0a53
+sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
 ---
 
-Questa guida mostra come configurare i guardrail: le regole che stabiliscono se
-l'azione di un agente viene eseguita, richiede prima un'approvazione o viene
-rifiutata.
+I guardrail decidono se un'azione di un agente viene eseguita, se chiede prima un'approvazione o se viene rifiutata. Vengono applicati lato server nel punto in cui lo strumento viene chiamato, mai tramite un'istruzione in un prompt. Scrivere una regola richiede il ruolo `admin`.
 
-I guardrail coprono le quattordici classi di effetto che ogni strumento che modifica
-lo stato dichiara. Vengono applicati lato server nel punto in cui lo strumento
-viene chiamato, mai tramite un'istruzione in un prompt.
-
-## Imposta una decisione per una classe di azione
+## Imposta una decisione per un'azione
 
 1. Vai su **Impostazioni → Spazio di lavoro → Autorizzazioni degli agenti**
 2. Scegli un ambito con il controllo segmentato: **Spazio di lavoro**, **Agente**
    (poi scegli l'agente) o **Spazio** (poi scegli lo spazio)
-3. Sulla riga della classe di azione, scegli **Consenti**, **Chiedi prima** o **Nega**
+3. Sulla riga dell'azione, scegli **Consenti**, **Chiedi prima** o **Nega**
 4. Per eliminare una regola che hai impostato, premi il pulsante di ripristino che
    compare alla fine di quella riga (**Ripristina al valore ereditato**) — la
    decisione torna all'ambito più ampio
 
-Ogni riga mostra l'impostazione dell'azione come tag di stato e un badge per la sua
-provenienza: **Questo ambito**, **Ereditato** o **Predefinito**. La matrice si
-risolve nella modalità Agente (`chat`), quindi **Preimpostazione della modalità**
-non compare mai qui — usa la sonda «E se?» con una modalità di sola lettura
-selezionata per vedere quel livello.
+Ogni riga mostra da dove viene la sua impostazione: **Questo ambito**, **Ereditato** o **Predefinito**. **Eliminare spazi, pipeline ed esecuzioni** e **Modificare pipeline, trigger e pianificazioni** non offrono **Consenti**: una persona risponde per ciascuna. Le azioni e i loro valori predefiniti sono elencati in [Guardrail](/it-IT/manuale/concetti/guardrail/#actionclass-una-tassonomia-chiusa-di-proposito).
 
-Scrivere una regola richiede il ruolo `admin`. Leggere la matrice no.
+Vince l'ambito più ristretto: una regola **Spazio** prevale su una regola **Agente**, che a sua volta prevale su una regola **Spazio di lavoro**, quindi un **Consenti** a livello di spazio di lavoro non sostituisce un **Nega** impostato per uno spazio. Un **Chiedi prima** senza nessuno connesso a rispondere viene negato.
 
 Verifica: imposta **Eseguire il push a un remoto** su **Nega** nell'ambito dello
 spazio di lavoro, poi esegui la sonda «E se?» qui sotto su `git push origin main`.
 Il risultato è `deny` con origine `workspace`.
 
+## Parti da un modello
+
+1. Nella stessa pagina, sotto **Modelli di criteri**, scegli **Rigorosa**, **Bilanciata**
+   o **Permissiva** e premi **Applica**
+2. Modifica le singole righe della matrice come sopra
+
+Un modello scrive regole ordinarie dello spazio di lavoro, sostituendo l'impostazione dello spazio di lavoro per ogni azione che nomina. Ogni modello nega i push verso `main`, `master`, `release/*` e `production`. **Copia i criteri** e **Incolla i criteri** spostano le regole di uno spazio di lavoro su un altro.
+
 ## Verifica e revoca le approvazioni temporanee
 
-Rispondere a una scheda di approvazione con **Approva per 8 ore** scrive un'approvazione temporanea: una regola che lascia passare lo stesso tipo di azione senza chiedere fino alla sua scadenza. Ognuna è elencata in questa pagina, sotto l'azione a cui appartiene.
+Rispondere a una scheda di approvazione con **Approva per 8 ore** scrive un'approvazione temporanea: una regola che lascia passare lo stesso tipo di azione senza chiedere fino alla sua scadenza.
 
 1. Vai su **Impostazioni → Spazio di lavoro → Autorizzazioni degli agenti** e scegli l'ambito. Un'approvazione viene scritta per lo spazio da cui proviene la domanda, quindi scegli **Spazio** e poi quello spazio
-2. Sotto la riga dell'azione leggi la voce: che cosa consente (per esempio, push verso branch che corrispondono a `feature/**`), le parole **Approvazione temporanea**, chi l'ha concessa quando è stata un'altra persona, e quando termina
+2. Sotto la riga dell'azione leggi la voce: che cosa consente (per esempio, push verso branch che corrispondono a `feature/**`), chi l'ha concessa e quando termina
 3. Per terminarla subito, punta la voce e premi **Revoca**. Gli agenti chiedono di nuovo a partire dalla loro azione successiva
 
-La riga mostra sempre l'impostazione propria dell'azione, e una riga sotto conta i casi elencati più sotto che sono comunque consentiti. Le regole condizionali scritte da un modello di policy compaiono nello stesso elenco, e le regole sui comandi in un gruppo **Comandi** dopo l'ultima azione. Nell'ambito dello spazio di lavoro, una nota sotto il riepilogo conta le approvazioni temporanee impostate per singoli spazi o agenti. In uno spazio o un agente, conta quelle dello spazio di lavoro, che valgono anche lì.
-
-Un'approvazione temporanea risparmia soltanto una domanda. Non scavalca mai **Nega**: se imposti un'azione su **Nega** mentre una è in corso, la sua voce riporta **senza effetto mentre è su Nega** finché non termina o non la revochi. Cambiare l'impostazione di un'azione lascia in vigore le sue approvazioni temporanee, e revocarne una lascia l'impostazione.
-
-## Capire come si risolve una decisione
-
-La risoluzione segue l'ordine **prima la specificità, poi la restrittività**:
-
-1. Le regole di **Spazio**, poi quelle di **Agente**, poi quelle di **Spazio di
-   lavoro**. Il primo ambito con una regola corrispondente decide e la
-   risoluzione si ferma
-2. Se nessuna regola corrisponde, si applica la **preimpostazione della
-   modalità** — una modalità di sola lettura (plan, review, orchestrate) rifiuta
-   dodici delle quattordici classi
-3. Se la modalità non ha nulla da dire, si applica il **predefinito integrato**
-
-Dentro un unico ambito, una regola sui comandi si risolve con il prefisso
-corrispondente più lungo e un conflitto ugualmente specifico si risolve nella
-forma **più restrittiva** — nega batte chiedi prima, che batte consenti.
-Un'azione che dichiara più classi le risolve ciascuna in modo indipendente e poi
-le combina nella forma più restrittiva.
-
-:::caution[Consenti non batte Nega]
-Una regola più ristretta vince per specificità e un pareggio si scioglie per
-restrittività — quindi un **Consenti** nell'ambito dello spazio di lavoro non
-sovrascrive un **Nega** da nessuna parte.
-:::
-
-Una decisione **Chiedi prima** fa comparire un'unica richiesta di approvazione
-che copre tutte le classi risolte in `prompt`. **Senza alcun approvatore
-collegato viene negata**, sia per i comandi della shell sia per le chiamate agli
-strumenti dell'harness. È una scelta deliberata: un'esecuzione senza controllo è
-peggio di una rifiutata.
-
-### Classi di azione e predefiniti integrati
-
-| Classe di azione                             | Predefinito integrato |
-| -------------------------------------------- | --------------------- |
-| Eliminare un file                            | Chiedi prima          |
-| Scrivere fuori dal worktree                  | Consenti              |
-| Creare un commit                             | Consenti              |
-| Eseguire il push a un remoto                 | Chiedi prima          |
-| Aprire una pull request                      | Chiedi prima          |
-| Aggiornare o unire una pull request          | Chiedi prima          |
-| Scrivere su un tracker esterno               | Chiedi prima          |
-| Accedere alla rete                           | Consenti              |
-| Leggere un segreto                           | Consenti              |
-| Installare un pacchetto                      | Consenti              |
-| Eseguire un processo                         | Consenti              |
-| Modificare la struttura dello spazio di lavoro | Consenti            |
-| Pilotare un recinto (rig)                    | Consenti              |
-| Eseguire comandi sull'host                   | Chiedi prima          |
-
-La tassonomia è chiusa. Un nuovo strumento distribuito senza dichiarare le
-proprie classi non supera un test a cricchetto in CI, quindi nulla arriva con un
-insieme di effetti silenziosamente vuoto.
+Un'approvazione temporanea non sostituisce mai **Nega**: se imposti un'azione su **Nega** mentre ne è in corso una, la sua voce riporta **senza effetto mentre è su Nega** finché non termina o non la revochi.
 
 ## Prova una regola con la sonda «E se?»
 
-Prima di modificare una regola, controlla come la policy attuale la risolve già.
-
 1. Sulla stessa pagina, scorri fino a **E se?**
-2. Scegli un'**Azione** (una delle quattordici classi)
-3. Se vuoi, compila **Comando** (ad esempio `git push origin main`), **Agente**,
-   **Spazio** e **Modalità**
+2. Scegli un'**Azione**
+3. Se vuoi, compila **Comando (facoltativo)** (per esempio `git push origin main`),
+   **Agente (facoltativo)**, **Spazio (facoltativo)** e **Modalità**
 4. Leggi il risultato: la decisione, il motivo e **Origine:**
 
-La sonda esegue lo stesso motore di risoluzione usato dal percorso di
-applicazione, sulle tue regole attive, quindi la risposta è esatta. Quando decide un'approvazione temporanea, la fonte riporta **Approvazione temporanea** seguita dal suo ambito. Se la risposta ti sorprende, modifica una regola nella matrice qui sopra ed esegui di nuovo la sonda.
+La sonda usa lo stesso risolutore su cui girano gli agenti, quindi la risposta è esatta. Scegli una modalità in sola lettura per vedere il livello **Preimpostazione della modalità**, che la matrice non mostra.
 
 ## Imposta il selettore dell'autonomia di uno spazio
 
-Il selettore è per agente e per spazio e si compone con le regole invece di
-sostituirle.
-
 1. Apri lo spazio
 2. Apri **Gestisci partecipanti** dall'intestazione dello spazio
-3. Sotto **Autonomia**, sulla riga dell'agente, scegli un livello:
+3. Sotto **Autonomia**, sulla riga dell'agente, scegli **Predefinito**, **Solo proposta**,
+   **Agisci con approvazione** o **Agisci liberamente**
 
-| Livello                      | Effetto                                                                                                    |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| **Predefinito**              | Nessuna impostazione per lo spazio — si comporta come **Agisci con approvazione**                          |
-| **Solo proposta**            | Ogni strumento soggetto a controllo viene negato senz'altro, con un messaggio che invita l'agente a proporre l'azione |
-| **Agisci con approvazione**  | Le azioni rischiose incontrano il cancello di approvazione a chiusura predefinita                          |
-| **Agisci liberamente**       | Pre-approva tutto ciò che non si è risolto in un rifiuto netto                                             |
-
-:::caution[Agisci liberamente ingoia ogni richiesta]
-Con **Agisci liberamente** una decisione **Chiedi prima** viene concessa senza
-chiedere nulla a te. Solo un `deny` — da una regola, dalla preimpostazione della
-modalità o da un predefinito integrato — blocca ancora. Ricorri a questa opzione
-quando stai sorvegliando lo spazio, non come impostazione predefinita.
-:::
-
-Il selettore raggiunge solo l'harness integrato. L'adattatore Claude Code esegue
-i propri strumenti fuori da questo cancello.
+**Solo proposta** rifiuta ogni azione soggetta a controllo, e l'agente la propone invece in un messaggio. **Agisci liberamente** salta solo le domande che nessuna regola ha richiesto; una regola **Chiedi prima** continua a chiedere. **Predefinito** si comporta come **Agisci con approvazione**.
 
 ## Sapere dove i guardrail non arrivano
 
-La tabella **Dove vengono applicate le regole** in fondo alla stessa pagina è la
-versione in-app di questo concetto: per ogni classe di effetto indica se ciascun
-esecutore la intercetta al cancello della policy, la lascia alla sandbox o non
-riesce a intercettarla affatto.
-
-- **L'adattatore Claude Code** è controllato solo in parte per le proprie
-  chiamate agli strumenti. Claude Code viene avviato con
-  `--dangerously-skip-permissions`, quindi le sue chiamate di lettura, scrittura
-  e modifica non passano mai dal controllo. I suoi comandi bash lo raggiungono
-  tramite un hook che classifica la riga di comando, e i suoi push passano dal
-  gateway dei push come quelli di qualsiasi agente. Sono controllati anche la
-  superficie degli strumenti MCP su cui richiama e il comando della shell che
-  Control Center genera per avviarlo.
-- **Il verbo di output di una modalità** (`submit_plan`, `propose_orchestration`)
-  è fissato e non può mai essere negato — altrimenti una modalità sarebbe
-  strutturalmente incapace di produrre il suo unico risultato.
-- **Se la sandbox faccia da rete di sicurezza per queste regole dipende
-  dall'host.** Dove `cc_server` trova un backend avvolge la CLI di Claude Code e
-  lo strumento `bash` dell'harness, così anche una regola che non hai scritto
-  poggia su una base del sistema operativo. Su **Windows non ne esiste alcuna** e
-  su Linux o WSL2 senza `bwrap` e `socat` non ne esiste alcuna neanche lì — lì i
-  guardrail e la superficie degli strumenti della modalità costituiscono l'intera
-  applicazione, non una sua seconda linea. Controlla in quale caso ti trovi con
-  [Configura le policy del sandbox](/it-IT/manuale/guide/policy-sandbox/).
+- **Le letture di Claude Code** non passano mai dal guardrail. I suoi comandi di shell, le scritture di file e le chiamate web sì, e i suoi push passano dal gateway dei push come quelli di ogni agente.
+- Il **verbo di output di una modalità** (`submit_plan`, `propose_orchestration`) non viene bloccato da **Solo proposta**, quindi la modalità può comunque consegnare il suo risultato.
+- **Senza sandbox**, queste regole sono l'intero meccanismo di applicazione, non una seconda linea di difesa. Verifica in quale caso ti trovi con [Configura le policy del sandbox](/it-IT/manuale/guide/policy-sandbox/#verifica-se-le-esecuzioni-dei-tuoi-agenti-sono-isolate-nel-sandbox).
 
 ## Guide correlate
 

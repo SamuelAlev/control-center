@@ -2,25 +2,25 @@
 title: 티켓 수명주기
 description: 티켓의 필드, 상태, 전이, 관계와 변경 병목 지점.
 slug: ko-KR/매뉴얼/레퍼런스/티켓-수명주기
-sourceHash: a1a2da0284f1d87384b7f3b498af011e68d52d45
+sourceHash: ab8ff2af70dedde5755b45c9482a8333f175b2fd
 ---
 
 ## 티켓 상태
 
-| 상태         | 저장 문자열    | 설명                                            |
-| ------------ | -------------- | ----------------------------------------------- |
-| `backlog`    | `backlog`      | 접수되었지만 아직 활성 큐로 분류되지 않음       |
-| `open`       | `open`         | 분류되어 작업 준비가 되었지만 시작되지 않음     |
-| `inProgress` | `inProgress`   | 현재 작업 중                                     |
-| `blocked`    | `blocked`      | 시작되었지만 외부 요인으로 차단됨               |
-| `inReview`   | `inReview`     | 작업이 완료되어 리뷰 대기 중                    |
-| `done`       | `done`         | 성공적으로 완료됨(종료 상태)                    |
-| `failed`     | `failed`       | 오류와 함께 종료됨(종료 상태)                   |
-| `cancelled`  | `cancelled`    | 중단됨(종료 상태)                               |
+| 상태         | 표시 이름    | 설명                                            |
+| ------------ | ----------- | ----------------------------------------------- |
+| `backlog`    | 백로그       | 접수되었지만 아직 활성 큐로 분류되지 않음       |
+| `open`       | 할 일        | 분류되어 작업할 준비가 되었지만 아직 시작되지 않음 |
+| `inProgress` | 진행 중 | 현재 작업이 진행되고 있음                     |
+| `blocked`    | 차단됨     | 시작되었지만 외부 요인으로 차단됨               |
+| `inReview`   | 리뷰 중     | 작업이 완료되어 리뷰를 기다리는 중                    |
+| `done`       | 완료        | 성공적으로 완료됨(종료 상태)                    |
+| `failed`     | 실패        | 오류와 함께 종료됨(종료 상태)                   |
+| `cancelled`  | 취소됨      | 중단됨(종료 상태)                               |
 
 상태 값은 camelCase(`inProgress`, `inReview`)로 저장되며 `in_progress`로 저장되는 일은 없습니다. 저장된 값이 null이면 `open`으로 파싱되고, 알 수 없는 값은 강제 변환되지 않고 예외를 던집니다.
 
-`tryParseLoose`는 에이전트가 제공한 별칭을 대소문자와 `-` / `_` / 공백을 무시하고 받아들입니다:
+에이전트 도구는 대소문자와 `-` / `_` / 공백을 무시하고 다음 별칭을 받아들입니다:
 
 | 상태         | 허용되는 별칭                                 |
 | ------------ | --------------------------------------------- |
@@ -34,16 +34,7 @@ sourceHash: a1a2da0284f1d87384b7f3b498af011e68d52d45
 
 ## 상태 전이
 
-```
-backlog ──→ open ──→ inProgress ──→ inReview ──→ done
-                     │    │           │
-                     │    └──→ failed ┘
-                     └──→ blocked ──→ inProgress
-
-Any non-terminal status ──→ cancelled; inReview ──→ failed
-```
-
-**이 그래프는 에이전트와 자동화만 구속합니다.** `TicketWorkflowService.transitionStatus`는 `force`가 false일 때, 즉 MCP 도구와 조정기 경로에서 이를 검사합니다. 이 경로에서 허용되지 않는 전이는 로그에 기록되고 무시됩니다. UI에서 사용자가 일으키는 모든 상태 변경은 `force: true`를 전달해 그래프를 완전히 우회하므로, 사람은 선택기에 나열된 어떤 상태로든(`failed`를 제외한 모든 상태) 티켓을 옮길 수 있으며 종료된 상태를 다시 여는 것도 가능합니다. 에이전트는 `fail_ticket`으로 `failed`를 표시합니다.
+**이 그래프는 에이전트와 자동화만 구속합니다**: 에이전트 도구나 조정기에서 나온 허용되지 않는 전이는 로그에 기록되고 무시됩니다. UI에서 사람은 선택기에 나열된 어떤 상태로든(`failed`를 제외한 모든 상태) 티켓을 옮길 수 있으며, 종료된 상태를 다시 여는 것도 포함됩니다. 에이전트는 `fail_ticket`으로 `failed`를 표시합니다.
 
 상태는 언제나 자기 자신으로 전이될 수 있습니다. 종료 상태에는 나가는 간선이 없습니다.
 
@@ -60,7 +51,7 @@ Any non-terminal status ──→ cancelled; inReview ──→ failed
 
 ## 티켓 우선순위
 
-Linear의 기본 0–4 척도에 따라 정수로 저장됩니다. 알 수 없는 값은 `none`으로 파싱됩니다.
+Linear의 기본 0–4 척도에 따라 정수로 저장됩니다. 알 수 없는 값은 `none`으로 파싱됩니다. `create_ticket` 도구는 정수를 받습니다.
 
 | 우선순위 | 저장되는 값 |
 | -------- | --------- |
@@ -72,39 +63,37 @@ Linear의 기본 0–4 척도에 따라 정수로 저장됩니다. 알 수 없�
 
 ## 티켓 공급자
 
-저장된 값이 알 수 없거나 null이면 `local`로 파싱됩니다.
+워크스페이스의 티켓 공급자이며, **설정 → 워크스페이스 → 통합 → 티켓**에서 설정합니다. 알 수 없거나 null인 저장 값은 `local`로 파싱됩니다.
 
 | 공급자   | 상태                                                   |
 | -------- | ------------------------------------------------------ |
 | `local`  | 전적으로 워크스페이스 데이터베이스에 저장됨. 기본값    |
 | `linear` | 원격이 소유하며 로컬에 미러링됨                        |
+| `jira`   | 출시 예정으로 표시되며 선택할 수 없음              |
+| `clickup` | 출시 예정으로 표시되며 선택할 수 없음              |
 
-동기화 어댑터는 Linear, GitHub Issues, Jira Cloud, ClickUp용으로
-`packages/cc_infra/lib/src/tickets/sync/` 아래에 있습니다. GitHub Issues는 동기화
-어댑터 공급업체(`vendorId: github`)일 뿐이며 `TicketProvider` 값이 아닙니다. 따라서
-가져온 GitHub 이슈는 `originKind: externalSync`와 기본값 `provider: local`로
-저장됩니다. 공급업체 매핑은 `ticket_sync_links`에 있습니다.
+티켓 동기화 어댑터는 Linear, GitHub Issues, Jira Cloud, ClickUp용으로 있습니다. GitHub Issues는 공급자가 아니라 동기화 공급업체일 뿐입니다. 가져온 GitHub 이슈는 `provider: local`과 `originKind: externalSync`로 저장됩니다.
 
 ## 티켓 출처
 
-`createTicket`은 `manual`을 기록합니다. 공급업체에서 가져오면 `externalSync`가 기록됩니다. 위임된
-하위 티켓은 `manual`로 유지됩니다.
-
 | 값             | 의미                                                         |
-| -------------- | ------------------------------------------------------------ |
-| `manual`       | `createTicket`의 기본값(사람, 에이전트, 위임된 행)           |
-| `externalSync` | 공급업체에서 가져올 때 `TicketSyncEngine`이 설정             |
+| ----------------- | ------------------------------------------------------------ |
+| `manual`          | 생성된 모든 티켓의 기본값(사람, 에이전트, 위임 모두)                |
+| `externalSync`    | 공급업체에서 가져올 때 설정됨                                         |
+| `pipelineStep`    | 선언되어 있으며, 아무것도 이를 기록하지 않음                          |
+| `agentDelegation` | 선언되어 있으며, 아무것도 이를 기록하지 않음                          |
+| `recovery`        | 선언되어 있으며, 아무것도 이를 기록하지 않음                          |
 
 ## 티켓 필드
 
-티켓 애그리거트는 하나의 행에 두 가지 관심사를 담습니다. **미러**(공급자, 키, 제목, 설명, 우선순위, 레이블, 상태, 타임스탬프)는 원격 공급자를 위한 캐시이며 새로 고침이 이를 통째로 다시 씁니다. **오버레이**(배정, 위임, 스페이스, 상위 티켓, 프로젝트, 연결된 PR)는 Control Center에만 있으며 새로 고침이 이를 건드리는 일은 없습니다.
+**미러**(공급자, 키, 제목, 설명, 우선순위, 레이블, 상태, 타임스탬프)는 원격 공급자를 위한 캐시이며 새로 고침이 이를 통째로 다시 씁니다. **오버레이**(배정, 위임, 스페이스, 상위 티켓, 프로젝트, 연결된 PR)는 Control Center에만 있으며 새로 고침이 이를 건드리는 일은 없습니다.
 
 | 필드                     | 타입                       | 설명                                                                                       |
 | ------------------------ | -------------------------- | ------------------------------------------------------------------------------------------ |
 | `id`                     | `String`                   | UUID v4                                                                                    |
 | `workspaceId`            | `String`                   | 소유 워크스페이스                                                                          |
 | `provider`               | `TicketProvider`           | 정규 데이터를 소유하는 백엔드(기본값 `local`)                                              |
-| `externalKey`            | `String?`                  | 공급자 고유 키(예: `LIN-123`). 로컬 `createTicket`은 행 `id`가 아닌 *별도의* UUID를 여기에 기록 |
+| `externalKey`            | `String?`                  | 공급자 고유 키(예: `LIN-123`). 로컬 티켓은 행 `id`가 아닌 *별도의* UUID를 여기에 받습니다 |
 | `url`                    | `String?`                  | 원격 공급자의 웹 URL                                                                       |
 | `title`                  | `String`                   | 짧은 요약이며 비어 있을 수 없음                                                            |
 | `description`            | `String?`                  | 더 긴 Markdown 본문                                                                        |
@@ -112,16 +101,16 @@ Linear의 기본 0–4 척도에 따라 정수로 저장됩니다. 알 수 없�
 | `labels`                 | `List<String>`             | 자유 형식 레이블                                                                           |
 | `status`                 | `TicketStatus`             | 정규화된 표준 상태                                                                         |
 | `rawStatus`              | `String?`                  | 원격 공급자의 고유 상태 이름으로, 손실 없는 표시를 위해 보관됨                             |
-| `externalSyncedAt`       | `DateTime?`                | 마지막 다중 공급업체 동기화 시각이며 첫 동기화 전까지는 null. 공급업체별 매핑은 `ticket_sync_links`에 있음 |
-| `parentTicketId`         | `String?`                  | 위임/분해 트리의 상위 티켓                                                                 |
+| `parentTicketId`         | `String?`                  | 위임/분해 트리의 상위 티켓. 상위 티켓을 삭제하면 이 값은 null이 됩니다                     |
 | `projectId`              | `String?`                  | 소유 프로젝트이며 원격으로 푸시되지 않음                                                   |
 | `assignedAgentId`        | `String?`                  | 배정된 주체의 id(메타데이터일 뿐이며, 배정해도 아무것도 디스패치되지 않음)                 |
 | `assigneeType`           | `PrincipalType`            | `assignedAgentId`가 가리키는 주체의 종류 — `user` 또는 `agent`(기본값 `agent`)             |
 | `createdByType`          | `PrincipalType?`           | 티켓을 생성한 주체의 종류(`user` 또는 `agent`)이며, 시스템이 생성한 행에서는 null             |
 | `createdById`            | `String?`                  | 생성한 주체의 id                                                                           |
-| `assignedTeamId`         | `String?`                  | 배정된 팀(메타데이터일 뿐)                                                                 |
+| `assignedTeamId`         | `String?`                  | 배정된 팀. 팀을 배정하면 그 팀의 리더가 깨어납니다                                       |
 | `delegatedByAgentId`     | `String?`                  | 이 티켓을 위임한 에이전트                                                                  |
-| `delegationDepth`        | `int`                      | 위임 체인에서의 깊이이며 루트는 `0`이고, 최대 깊이 상한과 비교해 검사함                    |
+| `delegatedFromConversationId` | `String?`                  | 이 티켓이 정리될 때 위임한 에이전트가 깨어나는 대화                                       |
+| `delegationDepth`        | `int`                      | 위임 체인에서의 깊이입니다. 아무도 위임하지 않은 티켓은 `0`, 루트 위임은 `1`입니다                 |
 | `delegationRootTicketId` | `String?`                  | 위임 체인의 루트이며, 루트 티켓에서는 null                                                 |
 | `spaceId`                | `String?`                  | 티켓이 파생된 대화 또는 위임한 에이전트의 스페이스                                         |
 | `errorMessage`           | `String?`                  | `status`가 `failed`일 때 설정됨                                                            |
@@ -136,7 +125,7 @@ Linear의 기본 0–4 척도에 따라 정수로 저장됩니다. 알 수 없�
 | `updatedAt`              | `DateTime`                 | 마지막 변경(미러 새로 고침 또는 오버레이 변경)                                             |
 | `version`                | `int`                      | 낙관적 동시성 카운터이며 모든 변경마다 증가함                                              |
 | `originKind`             | `TicketOriginKind`         | 티켓이 생성된 방식(기본값 `manual`)                                                        |
-| `collaborators`          | `List<TicketCollaborator>` | 리포지토리가 요청 시 채움                                                                  |
+| `collaborators`          | `List<TicketCollaborator>` | `assignee`, `collaborator` 또는 `reviewer`로 연결된 에이전트와 사람                     |
 
 파생: `isTerminal`, `isRemote`(`provider != local`), `isAssignedToUser`, `displayKey`(`externalKey ?? id` — 따라서 로컬 티켓은 행 `id`가 아니라 생성 시 별도로 부여된 UUID를 표시합니다).
 
@@ -150,48 +139,36 @@ Linear의 기본 0–4 척도에 따라 정수로 저장됩니다. 알 수 없�
 | `relatesTo`   | `relates_to`   | 대칭 관계                       |
 | `duplicateOf` | `duplicate_of` | 소스가 대상의 중복임            |
 
-UI와 `ticket_relation`이 사용하는 어휘는 `TicketRelationKind`이며, 저장된 간선과 해당 주체가 어느 끝점에 있는지를 조합해 파생됩니다:
+UI와 `ticket_relation` 도구는 관계 종류로 말하며, 이는 저장된 간선과 티켓이 위치한 끝에서 파생됩니다:
 
-| 종류           | 파생 근거                                            |
-| -------------- | ---------------------------------------------------- |
-| `blockedBy`    | 주체가 대상인 `blocks` 행                            |
-| `blocking`     | 주체가 소스인 `blocks` 행                            |
-| `relatedTo`    | `relates_to` 행(대칭)                                |
-| `duplicateOf`  | 주체가 소스인 `duplicate_of` 행                      |
-| `duplicatedBy` | 주체가 대상인 `duplicate_of` 행                      |
-| `subIssueOf`   | 주체의 `tickets.parent_ticket_id`                    |
-| `parentOf`     | 상대 티켓의 `tickets.parent_ticket_id`               |
-
-상위 및 하위 이슈 링크는 `ticket_links` 행이 **아니며**, `tickets.parent_ticket_id`에 있습니다.
+| 종류           | 표시 이름      | 파생 기준                                         |
+| -------------- | ------------- | ---------------------------------------------------- |
+| `blockedBy`    | 차단됨         | 주체가 대상인 `blocks` 행                            |
+| `blocking`     | 차단 중        | 주체가 소스인 `blocks` 행                            |
+| `relatedTo`    | 관련됨         | `relates_to` 행(대칭)                                |
+| `duplicateOf`  | 중복 대상      | 주체가 소스인 `duplicate_of` 행                      |
+| `duplicatedBy` | 중복으로 표시됨 | 주체가 대상인 `duplicate_of` 행                      |
+| `subIssueOf`   | 상위           | 주체의 `parentTicketId`                              |
+| `parentOf`     | 하위 이슈      | 상대 티켓의 `parentTicketId`                         |
 
 ## 도메인 이벤트
 
-이 여덟 개 클래스는 `packages/cc_domain/lib/core/domain/events/ticketing_events.dart`에 있습니다. `TicketStarted`, `TicketDelegated`, `TicketCollaboratorAdded`, `ExternalTicketWebhookReceived`는 없습니다.
+| 이벤트                    | 발생 시점                                          | 파이프라인 트리거 |
+| ------------------------- | -------------------------------------------------- | :--------------: |
+| `TicketCreated`           | 티켓이 생성될 때                                   |        ✓         |
+| `TicketAssigned`          | 티켓이 주체 또는 팀에 배정될 때                    |        ✓         |
+| `TicketCompleted`         | 작업이 성공적으로 끝날 때                          |        ✓         |
+| `TicketFailed`            | 작업이 실패할 때                                   |        ✓         |
+| `TicketCancelled`         | 티켓이 취소될 때                                   |        ✓         |
+| `TicketStatusChanged`     | 모든 상태 변경                                     |        ✓         |
+| `TicketReassigned`        | 티켓이 다시 배정될 때                              |        —         |
+| `TicketDetailsUpdated`    | 제목, 설명, 우선순위 또는 레이블이 변경될 때       |        —         |
 
-| 이벤트                    | 발생 시점                                          |
-| ------------------------- | -------------------------------------------------- |
-| `TicketCreated`           | 티켓이 생성될 때                                   |
-| `TicketAssigned`          | 티켓이 주체 또는 팀에 배정될 때                    |
-| `TicketCompleted`         | 작업이 성공적으로 끝날 때                          |
-| `TicketFailed`            | 작업이 실패할 때                                   |
-| `TicketCancelled`         | 티켓이 취소될 때                                   |
-| `TicketStatusChanged`     | 상태가 변경될 때                                   |
-| `TicketReassigned`        | 티켓이 다시 배정될 때                              |
-| `TicketDetailsUpdated`    | 제목, 설명, 우선순위 또는 레이블이 변경될 때       |
-
-`TicketAssigned`는 감사 및 알림 신호이자 파이프라인 트리거입니다. 에이전트에 배정해도 실행은 시작되지 않으며, `assignedAgentId`를 지켜보는 티켓 디스패처는 없습니다. 팀에 배정하는 경우는 예외로, `TeamRoutingService`가 팀 리더를 디스패치합니다. 협업자를 추가하면 행 하나를 기록할 뿐 아무것도 발행하지 않습니다. 공급업체 웹훅은 도메인 이벤트 없이 `TicketSyncEngine`을 통해 적용됩니다.
+협업자를 추가해도 이벤트는 발행되지 않으며, 공급업체 웹훅은 이벤트 없이 적용됩니다.
 
 ## 변경 병목 지점
 
-`TicketWorkflowService`가 모든 변경을 소유합니다.
-
-| 메커니즘               | 세부 사항                                                                                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 단일 병목 지점         | 모든 변경은 `_mutate`를 거치며, 이 메서드는 행을 로드하고 적용 전에 `_assertWorkspace`를 호출합니다                                               |
-| 워크스페이스 격리      | 로드한 행의 `workspaceId`가 호출자의 것과 일치하지 않으면 `_assertWorkspace`가 `WorkspaceMismatchException`을 던집니다                            |
-| 낙관적 동시성          | `_mutate`는 방금 읽은 `version`을 `expectedVersion`으로 설정해 기록하고, `ConcurrencyConflictException`이 발생하면 최신 상태를 다시 읽어 재시도합니다 |
-| 배타적 점유            | `tryCheckout` / `releaseCheckout`이며, 이미 체크아웃된 티켓을 두 번째 에이전트가 차지하려 하면 `CheckoutConflictException`이 발생합니다           |
-| 전이 가드              | `canTransitionTo`이며, `force`가 false일 때만 적용됩니다                                                                                          |
+티켓에 대한 모든 변경은 `TicketWorkflowService`를 거칩니다. 이 서비스는 티켓이 호출자의 워크스페이스에 속하는지 확인하고(아니면 `WorkspaceMismatchException`), 방금 읽은 `version`으로 쓰며, 동시 변경이 있으면 재시도합니다. 전이 그래프는 변경이 강제되지 않은 경우에만 적용합니다.
 
 ## 함께 보기
 

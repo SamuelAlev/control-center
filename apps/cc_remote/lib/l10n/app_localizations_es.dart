@@ -2586,6 +2586,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get permissionHostExecution => 'Ejecutar comandos en el host';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'Cambiar espacios, conversaciones y ejecuciones';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'Eliminar espacios, pipelines y ejecuciones';
+
+  @override
+  String get permissionAutomationChange =>
+      'Cambiar pipelines, disparadores y programaciones';
+
+  @override
+  String get permissionRunStart =>
+      'Iniciar ejecuciones en otros espacios y pipelines';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'Tu sesión de $provider caducó. Vuelve a iniciar sesión.';
   }

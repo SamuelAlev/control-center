@@ -2568,6 +2568,22 @@ class AppLocalizationsSv extends AppLocalizations {
   String get permissionHostExecution => 'Kör kommandon på värden';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'Ändra ytor, konversationer och körningar';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'Ta bort ytor, pipelines och körningar';
+
+  @override
+  String get permissionAutomationChange =>
+      'Ändra pipelines, triggers och scheman';
+
+  @override
+  String get permissionRunStart =>
+      'Starta körningar i andra ytor och pipelines';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'Din inloggning på $provider har gått ut. Logga in igen.';
   }

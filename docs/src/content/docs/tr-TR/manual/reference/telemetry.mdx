@@ -2,7 +2,7 @@
 title: Kullanım analizleri
 description: Kullanım analizleri açıkken Control Center'ın neyi kaydettiği, buna kimin karar verdiği ve neyin asla gönderilmediği.
 slug: tr-TR/kilavuz/referans/kullanim-analizleri
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center, bir [Umami](https://umami.is) örneğine **takma adlı kullanım olayları** gönderebilir. Kullanım analizleri **sunucu operatörü açana kadar kapalıdır**. Ayar sunucuya aittir ve ona bağlı her istemci için geçerlidir: masaüstü uygulaması, web uygulaması, telefon ve sunucunun kendisi.
@@ -19,7 +19,7 @@ Kullanım analizleri, çökme ve hata tanıları için cihaz başına bir ayar o
 | `DO_NOT_TRACK=1` | `cc_server` ortamı | Anahtar ne derse desin sunucunun kendi raporlamasını durdurur. İstemciler anahtarı izlemeye devam eder |
 | Demo sunucusu | Otomatik | Herkese açık demo sunucusu kendi adına hiçbir şey göndermez. Ziyaretçiler anahtarı değiştiremez |
 
-İstemciler ayarı sunucudan okur (`telemetry.config`, ardından `telemetry.watch` ile canlı olarak). Yanıt gelene kadar olaylar bellekteki küçük bir arabellekte bekler. Yanıt hayırsa arabellek atılır. Anahtarı kapatmak, kuyrukta kalan her şeyi atar ve gönderimi her istemcide anında durdurur.
+Bir istemci ayarı sunucudan okuyana kadar olaylar küçük bir bellek içi arabellekte bekler; yanıt hayır ise arabellek atılır. Anahtarı kapatmak kuyrukta bekleyen her şeyi atar ve her istemcide gönderimi hemen durdurur.
 
 ## Asla gönderilmeyenler
 
@@ -91,7 +91,7 @@ Masaüstü uygulaması, web uygulaması ve telefon tarafından, bir kişinin yap
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | Odak modu erken ya da süresi dolduğunda sona erdiğinde |
 | `dictation_started` | | Yazma alanında dikte başladığında |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | Dikte sona erdiğinde. Yalnızca transkriptin uzunluğu kaydedilir |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | Uygulama sunucudan bir pipeline çalıştırmasını istediğinde |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | Uygulama, sunucudan bir pipeline'ı çalıştırmasını istedi |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | Başarısız bir çalıştırma yeniden denendiğinde |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | Bir çalıştırma uygulamadan iptal edildiğinde |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | Çalışan bir adım zorla sonlandırıldığında |
@@ -128,7 +128,7 @@ Hiçbir istemcinin tam olarak bir kez görmediği olgular için `cc_server` tara
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | Bir ajan çalıştırması bittiğinde |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | Bir ajan bir kişiyi beklemek için durduğunda |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | Eylem politikası bir ajanın eylemini reddettiğinde |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Bir pipeline çalıştırması sona erdiğinde. `trigger`; `manual`, çalıştırmayı başlatan olay türü ya da adlandırılmış bir tetikleyicinin yalnızca türüdür (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Bir pipeline çalıştırması sona erdi. `trigger` değeri `manual`, onu başlatan olay türü veya adlandırılmış bir tetikleyicinin yalnızca türüdür (`webhook`) |
 | `pull_request_published` | `workspace_id`, `pr_id` | Bir alandan pull request yayımlandığında |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | Bir ajanın açtığı pull request birleştirildiğinde |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | Bir toplantı kaydı kaydedildiğinde |
@@ -153,11 +153,13 @@ Olaylar, en fazla 200 olay tutan bellek içi bir kuyruktan `<host>/api/send` adr
 
 ## Bir derlemeyi başka bir örneğe yönlendirme
 
-Hedef derleme sırasında sabitlenir:
+Hedef derleme zamanında sabitlenir; bu derleme tanımlarını kullanır:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-Sağlayıcı bağdaştırıcısı `packages/cc_analytics` içinde bulunur. Başka bir analiz hizmetini desteklemek, oraya bir bağdaştırıcı eklemek demektir. İzleme planı ve gizlilik kuralları aynı kalır.
+## Ayrıca bakınız
+
+- [cc_server CLI](/tr-TR/kilavuz/referans/cc-server-cli/#diğer-ortam-değişkenleri): `DO_NOT_TRACK` ve `CC_ANALYTICS_DEBUG`

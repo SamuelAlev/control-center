@@ -2,69 +2,45 @@
 title: Khám phá dữ liệu trong kernel bền vững
 description: Cho một agent trình thông dịch Python hoặc JavaScript giữ nguyên các biến giữa các lần gọi và vẽ biểu đồ ngay vào chat.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/kham-pha-du-lieu-trong-kernel
-sourceHash: 8fcd77019bfae5088223822a12ef91c8a6879c5d
+sourceHash: 1bb64854d4f98456f34326e4483aa33bf718c864
 ---
 
-Hướng dẫn này chỉ cách để một agent nạp một thứ tốn kém đúng một lần rồi hỏi nó vài câu hỏi, thay vì phải trả giá cho việc nạp ở mỗi câu hỏi.
-
-Công cụ `eval` chạy một **trình thông dịch bền vững**. Biến, import và dữ liệu đã nạp vẫn còn nguyên giữa các lần gọi.
-
-## Vì sao không chỉ chạy một script
-
-Một lệnh `python -c` chạy một lần sẽ phải trả giá cho phần thiết lập ở mỗi câu hỏi. Nạp một dataframe tốn vài giây và cả trăm megabyte; còn vẽ biểu đồ từ nó chỉ tốn vài mili giây. Khi mỗi câu hỏi đều phải trả giá cho việc nạp, agent sẽ hỏi ít hơn mức nó nên hỏi — và mỗi câu trả lời quay về dưới dạng văn bản mà nó lại phải phân tích lại.
+Công cụ `eval` chạy một **trình thông dịch bền vững**: biến, import và dữ liệu đã nạp vẫn còn nguyên giữa các lần gọi. Dùng nó khi một agent nên nạp thứ gì đó tốn kém một lần rồi hỏi nhiều câu hỏi về nó.
 
 ## Nạp một lần, rồi hỏi
 
+1. Yêu cầu agent nạp dữ liệu:
+
 > Nạp `data/runs.csv` và cho tôi biết thời lượng p95 theo từng agent.
 
-```python
-import pandas as pd
-runs = pd.read_csv("data/runs.csv")
-len(runs)
-```
+   ```python
+   import pandas as pd
+   runs = pd.read_csv("data/runs.csv")
+   len(runs)
+   ```
 
 Biểu thức cuối cùng được hiển thị theo cách một notebook vẫn làm, nên `len(runs)` cho biết số dòng mà không cần `print`.
 
-Rồi, trong một **lần gọi riêng**:
+2. Hỏi câu tiếp theo. Agent chạy nó trong một lệnh gọi riêng, và `runs` vẫn đang được nạp:
 
-```python
-runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
-```
+   ```python
+   runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
+   ```
 
-`runs` vẫn đang được nạp. Một frame của pandas quay về dưới dạng bảng được kết xuất thay vì một repr.
+   Một frame của pandas trả về được hiển thị dưới dạng bảng.
 
-## Biểu đồ hiện thẳng vào chat
+3. Yêu cầu một biểu đồ:
 
-```python
-import matplotlib.pyplot as plt
-runs.groupby("agent")["duration_ms"].mean().plot.bar()
-```
+   ```python
+   import matplotlib.pyplot as plt
+   runs.groupby("agent")["duration_ms"].mean().plot.bar()
+   ```
 
-Các hình được chụp lại sau khi ô chạy xong và trả về dưới dạng ảnh, rồi bản ghi hội thoại kết xuất chúng. Bạn thấy biểu đồ; agent cũng thấy.
+   Hình được trả về dưới dạng ảnh trong cuộc hội thoại, cả bạn và agent đều thấy.
 
-Hình được đóng lại sau khi chụp. Một hình không được thu gom sẽ còn bị ô *kế tiếp* vẽ lại và gửi lại, nên một phiên năm ô sẽ phát ra biểu đồ đầu tiên năm lần.
+Không có Jupyter và không có bước cài đặt: kernel chạy trên bất kỳ Python 3 nào. Các cú pháp bạn gõ trong notebook cũng hoạt động: `%pip install x` (lần `import` tiếp theo sẽ thấy phiên bản mới), `%cd path`, `!command`, `%%bash` và `%%timeit`.
 
-:::note[Không Jupyter, không pip, không bước cài đặt]
-Trình chạy chỉ là `python3 -u` thuần nói một giao thức dòng trên stdio. Nó tự hiện thực `display()`, việc điều phối gói MIME và việc chụp hình, nên nó chạy trên bất kỳ Python 3 nào — kể cả bên trong một sandbox, nơi việc cài đặt đúng là thứ mà sandbox sinh ra để ngăn chặn.
-:::
-
-## Những cú pháp mà dù sao bạn vẫn gõ
-
-Những cú pháp này được viết lại thành mã thuần thay vì báo lỗi:
-
-| Bạn gõ      | Điều xảy ra                                         |
-| ----------- | --------------------------------------------------- |
-| `%pip install x` | Chạy pip, rồi **xóa bộ nhớ đệm module** để lần `import` kế tiếp nhìn thấy gói đó |
-| `%cd path`  | `os.chdir`                                          |
-| `!command`  | Một tiến trình con có thu thập đầu ra               |
-| `%%bash`    | Phần còn lại của ô như một script shell             |
-| `%%timeit`  | 1000 lần chạy có đo thời gian                       |
-
-Việc xóa bộ nhớ đệm của `%pip` mới là điều quan trọng: cài đặt vào một trình thông dịch đang chạy không có tác dụng gì với một module đã được import từ trước, nên nếu thiếu bước này thì phiên bản bạn vừa cài không phải là phiên bản đang chạy.
-
-## Gọi công cụ từ mã
-
-Một ô không thể gọi công cụ của agent. Để lặp qua công cụ trong mã, agent viết một tập lệnh [`repl`](/vi-VN/so-tay/khai-niem/che-do-code/) thay thế. Một tập lệnh cũng không thể gọi `eval`: agent gọi nó trực tiếp.
+Một ô không thể gọi công cụ của agent. Để lặp qua công cụ trong mã, agent viết một tập lệnh [`repl`](/vi-VN/so-tay/khai-niem/che-do-code/) thay thế.
 
 ## Bắt đầu lại
 
@@ -72,25 +48,25 @@ Một ô không thể gọi công cụ của agent. Để lặp qua công cụ t
 eval(code: "…", reset: true, description: "Start a clean interpreter")
 ```
 
-Vứt bỏ trình thông dịch hiện tại và khởi động một cái sạch. Mọi thứ đã nạp đều mất, và đó chính là mục đích.
+Vứt bỏ trình thông dịch hiện tại và khởi động một cái sạch. Mọi thứ đã nạp đều mất.
 
 ## Kernel chạy ở đâu
 
-Trong **enclosure** của cuộc hội thoại nếu cuộc hội thoại có một cái, còn không thì trên host.
-
-Một trình thông dịch bền vững do một mô hình đang đọc một kho mã không đáng tin điều khiển chính là thứ mà việc thực thi chỉ-trong-enclosure sinh ra để phục vụ: một lệnh `bash` chạy một lần thì ít nhất cũng kết thúc, còn một kernel là một shell biết ghi nhớ.
-
-Nó **không** khởi động một enclosure để làm được điều đó — cùng quy tắc khiến một tab rig không tự khởi động. Nếu bạn muốn kernel nằm trong enclosure, hãy mở shell của cuộc hội thoại trước. Xem [Cho agent một máy để kiểm thử](/vi-VN/so-tay/huong-dan-thuc-hanh/su-dung-rigs/).
+Trong một terminal rig Linux đang chạy của cuộc hội thoại mà không thể push, nếu không thì trong sandbox của lần chạy trên máy chủ. Nó không bao giờ khởi động một rig để đến được đó. Xem [Cho một agent một máy để kiểm thử](/vi-VN/so-tay/huong-dan-thuc-hanh/su-dung-rigs/).
 
 ## Giới hạn
 
-- **Mỗi kernel chạy một ô tại một thời điểm.** Hai ô đua nhau trong một trình thông dịch là hai nửa của hai chương trình đan xen vào nhau trong cùng một namespace.
-- **Đầu ra bị giới hạn.** Một ô nằm trong vòng lặp in sẽ bị cắt ngắn thay vì được phép lấp đầy cửa sổ ngữ cảnh.
-- **Bốn ảnh mỗi ô.** Một vòng lặp vẽ biểu đồ có thể phát ra một hình ở mỗi lần lặp, và mỗi ảnh là một khoản chi phí cố định lớn trong yêu cầu chứa nó.
-- **Kernel chết cùng lượt chạy.** Một kernel còn giữ dataframe sau khi cuộc hội thoại đã kết thúc là một chỗ rò rỉ.
+- Một ô tại một thời điểm cho mỗi kernel.
+- Đầu ra bị giới hạn: một ô trong vòng lặp in giữ phần đầu và phần cuối của nó.
+- Bốn ảnh cho mỗi ô.
+- Kernel kết thúc cùng lần chạy.
 
-## Liên quan
+## Khái niệm liên quan
 
-- [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/) — “nằm trong enclosure” ở đây nghĩa là gì
-- [Cho agent một máy để kiểm thử](/vi-VN/so-tay/huong-dan-thuc-hanh/su-dung-rigs/) — mở enclosure
-- [Công cụ agent tích hợp](/vi-VN/so-tay/tham-chieu/cong-cu-agent/) — các đối số
+- [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/)
+- [Chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/)
+
+## Hướng dẫn liên quan
+
+- [Cho agent một máy để kiểm thử](/vi-VN/so-tay/huong-dan-thuc-hanh/su-dung-rigs/)
+- [Công cụ agent tích hợp](/vi-VN/so-tay/tham-chieu/cong-cu-agent/#eval--trình-thông-dịch-bền-vững): các đối số

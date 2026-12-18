@@ -7,9 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 PipelineDefinition _def(String id, {required bool handsOff}) =>
     PipelineDefinition(
-      templateId: id,
+      pipelineId: id,
       workspaceId: 'ws1',
-      name: 'Template $id',
+      name: 'Pipeline $id',
       steps: [
         PipelineStepDefinition(
           id: 'step',
@@ -21,14 +21,14 @@ PipelineDefinition _def(String id, {required bool handsOff}) =>
 
 PipelineTrigger _trigger(
   String id,
-  String templateId, {
+  String pipelineId, {
   String eventType = 'TicketAssigned',
   bool enabled = true,
   Map<String, dynamic> match = const {},
 }) => PipelineTrigger(
   id: id,
   eventType: eventType,
-  templateId: templateId,
+  pipelineId: pipelineId,
   workspaceId: 'ws1',
   enabled: enabled,
   match: match,
@@ -49,7 +49,7 @@ void main() {
           _trigger('c', 'tpl_c', enabled: false), // disabled
           _trigger('d', 'tpl_d', eventType: 'PrMerged'), // different event
         ],
-        templates: [
+        pipelines: [
           _def('tpl_a', handsOff: true),
           _def('tpl_b', handsOff: false),
           _def('tpl_c', handsOff: true),
@@ -57,7 +57,7 @@ void main() {
       );
 
       expect(preview.willEnqueueCount, 2); // "2 runs would start"
-      expect(preview.enqueuing.map((e) => e.templateId), {'tpl_a', 'tpl_b'});
+      expect(preview.enqueuing.map((e) => e.pipelineId), {'tpl_a', 'tpl_b'});
     },
   );
 
@@ -75,24 +75,24 @@ void main() {
           },
         ),
       ],
-      templates: [_def('cleanup', handsOff: false)],
+      pipelines: [_def('cleanup', handsOff: false)],
     );
     expect(preview.willEnqueueCount, 0);
     expect(preview.items.single.reason, contains('filter'));
   });
 
-  test('reports handoff_supported per template', () {
+  test('reports handoff_supported per pipeline', () {
     final preview = service.preview(
       eventType: 'TicketAssigned',
       payload: const {},
       triggers: [_trigger('a', 'tpl_a'), _trigger('b', 'tpl_b')],
-      templates: [
+      pipelines: [
         _def('tpl_a', handsOff: true),
         _def('tpl_b', handsOff: false),
       ],
     );
-    final byTemplate = {for (final i in preview.items) i.templateId: i};
-    expect(byTemplate['tpl_a']!.handoffSupported, isTrue);
-    expect(byTemplate['tpl_b']!.handoffSupported, isFalse);
+    final byPipeline = {for (final i in preview.items) i.pipelineId: i};
+    expect(byPipeline['tpl_a']!.handoffSupported, isTrue);
+    expect(byPipeline['tpl_b']!.handoffSupported, isFalse);
   });
 }

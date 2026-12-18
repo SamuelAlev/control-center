@@ -69,45 +69,6 @@ List<ConnectChoice<WorkspaceConnectMode>> workspaceConnectChoices(
   ];
 }
 
-/// The facts row: the choice, whether its Connect works, and the
-/// configuration version while a Connect is in use.
-class WorkspaceConnectFacts extends StatelessWidget {
-  /// Creates the facts for [status].
-  const WorkspaceConnectFacts({super.key, required this.status});
-
-  /// What the server reported.
-  final WorkspaceConnectStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final epoch = status.epoch;
-    return SettingsSummary(
-      facts: [
-        SettingsFact(
-          label: l10n.connectFactMode,
-          value: workspaceConnectModeLabel(l10n, status.mode),
-        ),
-        SettingsFact(
-          label: l10n.connectFactHealth,
-          value: switch (status.health) {
-            WorkspaceConnectHealth.off => l10n.connectHealthOff,
-            WorkspaceConnectHealth.ok => l10n.connectHealthOk,
-            WorkspaceConnectHealth.down => l10n.connectHealthDown,
-          },
-          tone: switch (status.health) {
-            WorkspaceConnectHealth.off => null,
-            WorkspaceConnectHealth.ok => CcStatusTone.positive,
-            WorkspaceConnectHealth.down => CcStatusTone.negative,
-          },
-        ),
-        if (epoch != null && status.effectiveMode.usesConnect)
-          SettingsFact(label: l10n.connectFactEpoch, value: '$epoch'),
-      ],
-    );
-  }
-}
-
 /// [status]'s lanes as [ConnectLaneList] rows.
 List<ConnectLaneRow> workspaceConnectLaneRows(
   AppLocalizations l10n,

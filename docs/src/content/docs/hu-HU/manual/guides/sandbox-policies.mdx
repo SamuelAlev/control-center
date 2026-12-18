@@ -2,125 +2,15 @@
 title: Homokozószabályzatok konfigurálása
 description: Mi korlátozza az ügynökfutást, hogyan állapíthatja meg, hogy az operációs rendszer homokozója becsomagolja-e, és hogyan döntik el a műveleti szabályok, mit pusholhat vagy érhet el egy ügynök.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/homokozoszabalyzatok
-sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
+sourceHash: caf1812603510780a43b28215704ee5f91a5d630
 ---
 
-Hogy egy ügynökfutás homokozóba kerül-e, a szerver dönti el, indításkor
-(`--sandbox`). A **Homokozó engedélyezése** kapcsoló és a **Háttér** választó a
-**Beállítások → Szerver → Karbantartás** alatt az eszközén tárolt
-beállítások. A **Homokozó** kártya hosztészlelése azt jelenti, mit tud
-becsomagolni a szerver hosztja.
-
-Két vezérlő ér el egy futást, és ez az útmutató mindkettőt tárgyalja: a
-műveleti szabályok a **Beállítások → Munkaterület → Ügynökjogosultságok** alatt,
-amelyek eldöntik, mit pusholhat, nyithat meg vagy érhet el egy ügynök, és a
-szerver saját `--sandbox` kapcsolója.
-
-## Mi korlátozza az ügynökfutást
-
-Az ügynököt hat dolog köti meg. Az első az operációs rendszer homokozója, és ez
-az, amelyik feltételes — a másik öt minden hoszton tart.
-
-| Határ                            | Mit tesz                                                                                                                                                                                       |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Az operációs rendszer homokozója | Seatbelt macOS-en, bubblewrap Linuxon és WSL2-n. Becsomagolja a Claude Code CLI-t, az ACP-adaptereket és a harness `bash` eszközét. **Windowson és `bwrap` és `socat` nélküli Linuxon nincs**, ahol csak a szerver tulajdonosának futtatásai indulnak el |
-| A saját worktree-je              | Minden beszélgetés kap egy copy-on-write checkoutot. Az eredeti checkout írásmegtagadási útvonalként kerül a futásba, és a homokozó az, ami érvényesíti                                            |
-| Közvetített hitelesítő adatok    | A hitelesítőadat-közvetítő futásonkénti környezetet állít ki, és a lebontáskor visszavonja. A benne lévő GitHub-token olvasni tud, pusholni nem: a push a Control Centeren megy át, amely előbb a push-szabályt kérdezi meg |
-| Műveleti korlátok                | Minden állapotmódosító eszköz deklarálja a hatásosztályait, és a korlátmotor a hívás lefutása előtt feloldja őket. Egy `prompt`, amelyhez nincs csatlakoztatott jóváhagyó, elutasításra kerül   |
-| A környezet megtisztítása        | Az ACP és a harness `bash` eszköze szűrt környezetet kap. A Claude Code a `NoSandboxAdapter`-en keresztül a hoszt környezetét örökli                                                                |
-| A mód eszközfelülete             | Egy csak olvasható mód teljesen eltávolítja a worktree-t módosító eszközöket, és rögzíti a mód saját kimeneti igéjét, hogy így is le tudjon szállítani                                              |
-
-Három dolog gyengébb marad, mint amilyennek látszik:
-
-- Csak a **beépített harness** érvényesíti az eszközkaput, a teljesítési
-  szerződéseket és a szerkezeti módszabályokat. A Claude Code adapter nem. A
-  Claude Code különösen `--dangerously-skip-permissions` kapcsolóval indul,
-  mert egy nem interaktív `claude -p` egyébként örökre blokkolna a saját
-  kérdésénél — így a Claude saját olvasó, író és szerkesztő hívásait a Control Center sem nem látja, sem nem kapuzza, a bash parancsait pedig csak egy hook ellenőrzi, amely a parancssort olvassa. Ahol a homokozó be van
-  kapcsolva, az a határ körülöttük.
-- A harness folyamaton belüli fájleszközei (read, write, edit, apply patch,
-  search, find, search_files) a szerverfolyamaton belül futnak, így egyetlen
-  homokozóprofil sem korlátozza őket. Csak a `bash` eszköz megy át a homokozott
-  parancsfuttatón. Ezeket az eszközöket a saját útvonal-elkülönítésük és a
-  műveleti korlátok szorítják határok közé.
-- Egy háttérrendszer nélküli hoszton csak a szerver tulajdonosának futtatásai
-  indulnak el, és ezeknél az első sor egyáltalán nem érvényes. A többi futtatást
-  visszautasítjuk. A `--sandbox off` melletti futtatásoknál minden tag futtatása
-  az első sor nélkül indul. Mindkét esetben az ACP és a harness `bash` eszköze a
-  környezet megtisztítására és a parancsszabályzatra esik vissza, a Claude Code
-  pedig a `NoSandboxAdapter`-en keresztül a hoszt környezetét örökli. A szerver
-  az indítási naplójában számol be arról, melyik eset áll fenn. Az alábbiakban
-  ellenőrizze a sajátját.
-
-## Annak eldöntése, mit pusholhat egy ügynök
-
-A git push, a GitHub, a jegykezelés és a hálózat számára nincs ügynökönkénti
-kapcsoló. Mindegyik egy műveleti szabály:
-
-| Szabály                                         | Beépített alapértelmezett | Mire vonatkozik                                                         |
-| ----------------------------------------------- | ------------------------- | ----------------------------------------------------------------------- |
-| **Küldés távoli tárolóra**                      | Előbb kérdezzen           | Minden `git push` a GitHubra, bármelyik adapterrel                      |
-| **Pull request megnyitása**                     | Előbb kérdezzen           | A Control Center pull request-eszközei. A `gh pr create` nem működik futás közben                               |
-| **Pull request frissítése vagy egyesítése**     | Előbb kérdezzen           | Az ügynök megjegyzései a pull requestjén, annak címének vagy leírásának szerkesztései és a közzétett átnézések a Control Center eszközein keresztül. A `gh pr comment`, `gh pr edit`, `gh pr review`, `gh pr merge` és `gh pr close` nem működnek futás közben           |
-| **Írás külső követőbe**                         | Előbb kérdezzen           | Jegyírás a Control Center eszközein keresztül és `gh issue`             |
-| **Hálózati hozzáférés**                         | Engedélyezés              | Van-e egyáltalán hálózata a homokozónak, és a harness webes eszközei    |
-
-1. Nyissa meg a **Beállítások → Munkaterület → Ügynökjogosultságok** oldalt
-2. Válassza ki a hatókört — **Munkaterület**, **Ügynök** vagy **Tér** —, és a
-   szabály sorában válassza az **Engedélyezés**, az **Előbb kérdezzen** vagy a
-   **Tiltás** lehetőséget
-
-Az ágakra korlátozott push-szabályok, például egy, amely tiltja a `main`-re
-irányuló pusht, szintén érvényesek: lásd a [Korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/)
-oldalt.
-
-Ellenőrzőpont: kérje meg az ügynököt, hogy pusholjon egy ágat. **Előbb
-kérdezzen** esetén jóváhagyási kérést kap a repóval és a refekkel; **Tiltás**
-esetén a git ezt írja ki:
-`! [remote rejected] <ref> (Control Center policy: …)`.
-
-Hogyan érik el az egyes szabályok a futást:
-
-- **A push** azzal érvényesül, ami a futás birtokában van. A GitHub-tokenje
-  a futás egyetlen repójára szól, és nem tud pusholni: tartalmat olvashat, és ha
-  a felelős tag pusholhat, megjegyzést fűzhet a pull requestekhez. A git-konfigurációja minden
-  GitHub-pusht egy loopback átjáróhoz küld a `cc_server`-en, amely megkérdezi a
-  szabályt, és csak ezután továbbítja a pusht egy írási tokennel, amelyet az
-  ügynök soha nem lát. Az átjáró csak a worktree saját repójába vagy a
-  munkaterülethez kapcsolt GitHub-repóba továbbít. Ez minden adapterre érvényes.
-- **A shellből indított pull requesteket és issue-kat** a parancssor alapján
-  ismeri fel a harness `bash` eszköze és – egy hookon keresztül – a Claude Code
-  `Bash` eszköze. Egy ügynök, amely elrejti a parancsot (szkript, `eval`,
-  közvetlen API-hívás), átjut ezen az ellenőrzésen, a push-átjárón azonban nem.
-- **A jegykezelő kulcsok** soha nem kerülnek a homokozóba. Az ügynökök a
-  Control Center MCP eszközein keresztül írnak jegyeket, amelyek a szabályt
-  kérdezik meg.
-- **A hálózat** egyszer, a futás indulásakor oldódik fel. A **Tiltás**
-  kikapcsolja a homokozó hálózatát; az **Engedélyezés** és az **Előbb
-  kérdezzen** bekapcsolva hagyja, és **Előbb kérdezzen** esetén a harness
-  `web_fetch` és `web_search` eszköze továbbra is minden hívásnál kérdez. Amíg
-  a hálózat be van kapcsolva, a GitHub mindig szerepel a kimenő engedélylistán.
-
-:::note[Honnan származik a futás GitHub-tokenje]
-A tokent a futás számára a munkaterület GitHub Appja, a szerver saját
-alkalmazása vagy a Control Center Connect állítja ki, és arra korlátozódik, amit
-a felelős tag (aki kérte, egyébként a munkaterület tulajdonosa) azon a repón
-megtehet. Soha nem egy tag saját bejelentkezése adódik át egészben, és nincs
-tartaléktoken: ha egyik sem állítható ki, a futás token nélkül indul, és a
-jegyzetei megmondják, miért.
-:::
+Azt, hogy az ügynökfuttatások homokozóban futnak-e, a szerver dönti el indításkor. Azt, hogy egy ügynök mit küldhet fel, nyithat meg vagy érhet el, a **Beállítások → Munkaterület → Ügynökjogosultságok** alatti műveletszabályok döntik el. Az egyes rétegek tartalmáról lásd: [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/).
 
 ## Ellenőrizze, hogy az ügynökfutásai homokozóba vannak-e zárva
 
-Két dolog dönti el, mindkettő a szerveren: hogy a hoszt kínál-e háttérrendszert,
-és hogy a `--sandbox` be van-e kapcsolva. Ebben a sorrendben ellenőrizze őket.
-
 1. Lépjen a **Beállítások → Szerver → Karbantartás** oldalra
-2. Olvassa el a **Homokozó** kártyát. A **Hoszt** adat az a gép, amelyen a
-   `cc_server` fut, nem az, amelyet éppen néz. A **Háttér** mező a **Natív
-   homokozó** (macOS-en Seatbelt, Linuxon és WSL2-n bubblewrap) vagy a **Nincs
-   elszigetelés** értéket sorolja fel. Az **Érvényben** adat ennek az eszköznek
-   a beállítása, nem az a becsomagolás, amelyet a szerver ténylegesen használ.
+2. Olvassa el a **Homokozó** kártyát. A **Hoszt** az a gép, amelyen a `cc_server` fut, nem az, amelyet éppen néz. A felismert háttér **Natív homokozó** (macOS-en Seatbelt, Linuxon és WSL2-n bubblewrap) vagy **Nincs elszigetelés**. A **Homokozó engedélyezése** kapcsoló és a háttérválasztó ennek az eszköznek a beállításai; nem változtatják meg, hogyan futtatja a szerver az ügynököket.
 3. Olvassa el a szerver indítási naplóját. Pontosan az alábbi három sor egyikét
    írja ki:
    - `agent sandbox ON` a háttérrendszer-megjegyzéssel: a futások be vannak
@@ -130,107 +20,52 @@ Két dolog dönti el, mindkettő a szerveren: hogy a hoszt kínál-e háttérren
      felel, becsomagolás nélkül, a többieket pedig visszautasítjuk
    - `agent sandbox DISABLED by --sandbox off`: minden tag futtatása elindul,
      becsomagolás nélkül
-4. Az indításkor kiírt kitettségi sor ugyanezt egy szóban mondja el:
-   `sandbox=native`, `sandbox=off` vagy `sandbox=unavailable`.
 
-A `GET /healthz` nem számol be a homokozó állapotáról, így az ellenőrzés az
-indítási napló.
+Az indításkor kiírt kitettségi sor ugyanezt egy szóban mondja: `sandbox=native`, `sandbox=off` vagy `sandbox=unavailable`.
 
-Homokozó nélküli futtatást csak a szerver tulajdonosa dönthet el. Ha mindenki
-számára szeretné, indítsa a szervert `--sandbox off` kapcsolóval, vagy állítsa be
-a `CC_SERVER_SANDBOX=off` értéket. Ilyenkor minden tag ügynöke homokozó nélkül fut
-ezen a gépen, ezért ez mindenkiről szóló döntés, amelyet indításkor egyszer hoznak
-meg. Az alapértelmezés `on`: ha a gazdagépen van háttérrendszer, minden futtatást
-becsomagol, ha nincs, akkor csak a tulajdonos futtatásait indítja el.
+Csak a szerver tulajdonosa dönthet úgy, hogy homokozó nélkül fut. Ha ezt mindenkinek szeretné, indítsa a szervert `--sandbox off` kapcsolóval, vagy állítsa be a `CC_SERVER_SANDBOX=off` változót. Ilyenkor minden tag ügynöke korlátozás nélkül fut azon a gépen.
 
-Két helyzet soha nem kap natív homokozóbecsomagolást. **Windowson** a natív
-felmérés mindig elérhetetlent jelent, és nincs mit telepíteni, ezért csak a szerver
-tulajdonosának futtatásai indulnak el, hacsak a tulajdonos nem adja meg a
-`--sandbox off` kapcsolót. A `microvm` háttérrendszer különálló (interaktív
-terminálok és állomások), és a saját futtatókörnyezetén a felmérés kapuzza.
-**Linuxon és WSL2-n** a `bwrap` és a `socat` egyaránt kell a `PATH`-ban; nélkülük a
-felmérés elérhetetlent jelent, megnevezi a hiányzó csomagokat, és csak a tulajdonos
-futtatásai indulnak el.
+:::caution[Linux és WSL2]
+Ha a bubblewrap telepítve van, és a homokozó be van kapcsolva, minden ügynökfuttatás leáll, a tulajdonosé is beleértve. Lásd: [Homokozó-háttérrendszerek](/hu-HU/kezikonyv/referencia/homokozo-hatterrendszerek/#linux-bubblewrap).
+:::
 
-Linuxon/WSL2-n, ha a bubblewrap telepítve van, a standard szabályzat
-titkosfájl-globjai nem érvényesíthetők azokra a fájlokra, amelyeket az ügynök
-később hoz létre, ezért minden natív futtatás megbukik a szabályok csendes
-figyelmen kívül hagyása helyett, a tulajdonosé is. Egy pozitív indítási felmérés
-ezért nem jelenti azt, hogy egy Linuxon történő kiosztás el tud indulni: jelenleg
-a Linux-szerver `--sandbox off` kapcsolóval futtat ügynököket, vagy bubblewrap
-nélkül, csak a tulajdonosnak. A `--sandbox off` szándékos, korlátlan kikapcsolás,
-nem biztonsági határ helyettesítője.
+## Annak eldöntése, mit pusholhat egy ügynök
 
-## Tudja, mit tilt már eleve egy mód
-
-A mód térenként tárolódik, és **módkészlet** rétegként táplálja a
-korlátfeloldót. A négy mód közül három csak olvasható, és egy csak olvasható mód
-tizenkét hatásosztályt utasít el eleve:
-
-| Mód                | Worktree  | A készlet által elutasítva                                                                                                                                                                                                                        |
-| ------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Ügynök** (`chat`) | Írható    | Semmi — a beépített alapértelmezések érvényesek                                                                                                                                                                                                     |
-| **Terv**           | Csak olvasható | Fájl törlése, írás a worktree-n kívül, commit, push, PR megnyitása, közzététel vagy összefésülés, írás külső követőbe, csomag telepítése, folyamat futtatása, a munkaterület szerkezetének módosítása, elszigetelt környezet (állomás) indítása vagy irányítása, parancsok futtatása a gazdagépen |
-| **Átnézés**        | Csak olvasható | Ugyanaz a tizenkettő. Nem választható ki a felhasználó által — az üzenetszerkesztő csak az Ügynök, a Terv és az Orchestrálás lehetőséget kínálja                                                                                                     |
-| **Orchestrálás**   | Csak olvasható | Ugyanaz a tizenkettő                                                                                                                                                                                                                                  |
-
-A hálózati hozzáférést és a titkok elérését egy csak olvasható mód szándékosan
-_nem_ utasítja el: épp a kutatás a lényege.
-
-## Jóváhagyás kérése, mielőtt egy művelet lefut
-
-A jóváhagyás korlátdöntés, nem homokozóbeállítás.
+Nincs ügynökönkénti kapcsoló a git push, a GitHub, a jegykezelés vagy a hálózat számára. Mindegyik egy műveletszabály: **Küldés távoli tárolóra**, **Pull request megnyitása**, **Pull request frissítése vagy egyesítése**, **Írás külső követőbe** és **Hálózati hozzáférés**.
 
 1. Lépjen a **Beállítások → Munkaterület → Ügynökjogosultságok** oldalra
-2. Állítsa a műveletosztályt **Előbb kérdezzen** értékre a munkaterület, az
-   ügynök vagy a tér hatókörében
+2. Válassza ki a hatókört — **Munkaterület**, **Ügynök** vagy **Tér** —, és a
+   szabály sorában válassza az **Engedélyezés**, az **Előbb kérdezzen** vagy a
+   **Tiltás** lehetőséget
 
-Egy **Előbb kérdezzen** döntés megszakítja a futást, és megkérdezi Önt.
-Csatlakoztatott jóváhagyó nélkül zárt hibamódban megbukik, és a művelet
-elutasításra kerül. A teljes feloldási sorrendet lásd:
-[Korlátok konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/).
+Ellenőrzőpont: kérje meg az ügynököt, hogy pusholjon egy ágat. **Előbb
+kérdezzen** esetén jóváhagyási kérést kap a repóval és a refekkel; **Tiltás**
+esetén a git ezt írja ki:
+`! [remote rejected] <ref> (Control Center policy: …)`.
+
+A **Hálózati hozzáférés** a futtatás indulásakor olvasódik: a **Tiltás** beállítás kikapcsolja a homokozó hálózatát az adott futtatásra. Minden szabálysablon tiltja a push-t a `main`, a `master`, a `release/*` és a `production` ágra; lásd: [Indulás sablonból](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/#indulás-sablonból).
+
+## Végrehajtható engedélyek áttekintése és visszavonása
+
+macOS-en a homokozó nem futtat programokat az otthoni mappa alatti mappákból, kivéve, ha azok telepített eszköztárak vagy a futtatás saját worktree-jei. Ha egy ügynöknek egy másik mappából kell program, egy kártyát kap, amely megkérdezi, futtathatnak-e az ügynökök onnan programot. Az Ön válasza a munkaterülethez mentődik **Engedélyezve** vagy **Blokkolva** értékként, és a kártya nem jelenik meg újra ahhoz a mappához.
+
+1. Lépjen a **Beállítások → Szerver → Homokozó** részre
+2. Olvassa el a **Végrehajtható engedélyek** részt: minden mappát, azt, hogy engedélyezett vagy letiltott-e, és azt, hogy mikor döntött róla.
+3. Egy döntés visszavonásához nyomja meg a **Visszavonás** gombot, és erősítse meg. A következő alkalommal, amikor egy ügynöknek programra van szüksége abból a mappából, újra megkérdezzük.
+
+Bármely tag, aki megkapja a kártyát, megválaszolhatja, és minden tag látja a listát; a visszavonáshoz az `admin` szerepkör kell. Engedélyt csak a kártya megválaszolásával lehet adni, soha nem ezen az oldalon.
 
 ## Hibaelhárítás
 
 ### Az ügynök nem tud pusholni, és soha nem tiltottam meg
 
-Nézze meg, mit írt ki a git. A `Control Center policy: …` azt jelenti, hogy egy
-szabály elutasította a pusht, vagy egy **Előbb kérdezzen** megválaszolatlan
-maradt. A `… is not linked to this workspace` azt jelenti, hogy a push olyan
-repót céloz, amely sem a worktree sajátja, sem a munkaterülethez kapcsolt. A
-`Control Center has no GitHub credential that can push …` azt jelenti, hogy nem lehetett push-tokent létrehozni: telepítse a GitHub App-ot az adott repóra, vagy csatlakoztassa a GitHubot.
+Olvassa el, amit a git kiírt. A `Control Center policy: …` azt jelenti, hogy egy szabály megtagadta a push-t, vagy egy **Előbb kérdezzen** kérdésre nem érkezett válasz. A `… is not linked to this workspace` azt jelenti, hogy a push olyan tárolót céloz, amely sem a worktree sajátja, sem nincs a munkaterülethez kapcsolva. A `Control Center has no GitHub credential that can push …` azt jelenti, hogy nem lehetett push-tokent létrehozni: telepítse a GitHub Appot az adott tárolóra, vagy jelentkezzen be a GitHubba. A pushhoz a futtatás nevében eljáró személynek a tárolón írási jogosultság is kell.
 
 ### Az ügynökfutást visszautasította a szerver homokozó-hiánya
 
-A futás ezt mutatja: **Az ügynökökhöz homokozó kell ezen a szerveren**, alatta: „Ezen a szerveren nincs homokozó, ezért itt csak a tulajdonosa futtathat ügynököket. A tulajdonos telepítheti a homokozót, vagy mindenki számára kikapcsolhatja a homokozást.” A szerver gépén nincs operációs rendszer szintű homokozó, és a futtatásért felelős személy nem a szerver tulajdonosa, ezért semmi nem indult el. Ütemezés, webhook vagy más automatizálás esetén a felelős személy az, akihez az automatizálás kötve van, nem az, aki éppen nézi.
+A futtatás ezt mutatja: **Az ügynökökhöz homokozó kell ezen a szerveren**. A szerver gépén nincs operációs rendszerszintű homokozó, a futtatásért felelős személy pedig nem a szerver tulajdonosa, ezért semmi nem indult el. Ütemezés, webhook vagy más automatizálás esetén a felelős személy az, akihez az automatizálás kötve van, nem az, aki éppen nézi.
 
-Ezt csak a szerver tulajdonosa változtathatja meg. Linuxon és WSL2-n telepíti a `bubblewrap` és `socat` csomagokat, majd újraindítja a szervert (de előbb olvassa el a fenti Linuxos megjegyzést). Windowson nincs telepíthető háttérrendszer. A másik lehetőség, hogy a szervert `--sandbox off` kapcsolóval indítja újra, ami minden tag ügynökét homokozó nélkül futtatja ezen a gépen.
-
-### A Homokozó kártya nem jelez natív homokozót
-
-Akkor azon a hoszton az ügynökfutások nincsenek Seatbeltbe vagy bubblewrapbe
-csomagolva: csak a szerver tulajdonosának futtatásai indulnak el, és ezeknél a
-fennmaradó határok azok, amijük van. Linuxon és WSL2-n
-telepítse mindkét hiányzó eszközt — `sudo apt-get install bubblewrap socat` —,
-és indítsa újra a szervert; az indítási napló ekkor azt írja majd, hogy a
-homokozó be van kapcsolva. Windowson nincs telepíthető natív háttérrendszer,
-ezért a tulajdonos saját futtatásaira inkább szigorítsa a korlátokat: lásd
-[Korlátok konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/).
-
-### Az ügynök elért egy fájlt a worktree-jén kívül
-
-Hogy melyik eszköz érte el, az dönti el, hogy ez várható-e.
-
-A harness folyamaton belüli fájleszközei (read, write, edit, apply patch,
-search, find, search_files) a szerverfolyamaton belül futnak, így rájuk egyetlen
-homokozóprofil sem érvényes — a határukat a saját útvonal-elkülönítésük és a
-korlátok jelentik. Egy `bash` parancs vagy a Claude Code CLI viszont _be van_
-csomagolva ott, ahol van háttérrendszer, és a regisztrált checkoutjai minden
-módban írásmegtagadás alá esnek a becsomagoláson belül, a symlink-feloldott
-írásmódjukkal együtt (macOS-en a `/tmp` vagy a `/var/folders` felé vezető
-útvonal a `/private` alá oldódik fel, és mindkét írásmód tiltva van).
-A `--sandbox off` melletti futtatásokra, vagy a tulajdonos saját futtatásaira háttérrendszer nélküli hoszton ebből semmi nem érvényes. Bármelyik esetben a
-korlátok eleve elutasíthatják az **Írás a worktree-n kívül** műveletet.
+Ezt csak a szerver tulajdonosa változtathatja meg. Linuxon és WSL2-n telepítse a `bubblewrap` és `socat` csomagokat (`sudo apt-get install bubblewrap socat`), majd indítsa újra a szervert (de előbb olvassa el a fenti Linuxos megjegyzést). Windowson nincs telepíthető háttérrendszer. A másik lehetőség, hogy a szervert `--sandbox off` kapcsolóval indítja újra, ami minden tag ügynökét korlátozás nélkül futtatja azon a gépen.
 
 ## Kapcsolódó útmutatók
 

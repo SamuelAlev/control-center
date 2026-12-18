@@ -1,0 +1,54 @@
+---
+title: Baca Observabilitas
+description: Lihat berapa banyak token yang digunakan agen Anda, berapa biayanya, apa yang sedang berjalan, seberapa baik kinerjanya, dan apa yang dilakukan skripnya.
+slug: id-ID/panduan-pengguna/panduan-praktis/observabilitas
+sourceHash: b961468161b1bf7283db7bbfcc1db20845463d42
+---
+
+Buka **Observabilitas** dari footer bilah sisi. Layar ini menampilkan ruang kerja tempat Anda berada, dibaca dari 2.000 run agen terbaru di server: pada server yang sibuk, run lama dari ruang kerja yang sepi tidak dihitung.
+
+## Penggunaan: berapa banyak, dan seberapa stabil
+
+Bilah di atas menampilkan total token, hari paling sibuk, run tunggal terpanjang, serta rentetan hari aktif saat ini dan terpanjang. **Aktivitas token** adalah kalender setahun terakhir; ubah tampilannya antara **Harian**, **Mingguan**, dan **Kumulatif**.
+
+Di bawah **Rentang waktu**, pilih **7 hari terakhir** atau **30 hari terakhir** untuk **Tren token harian** per model dan pembagian **Penggunaan model**.
+
+## Wawasan: berapa biayanya dan mengapa
+
+1. Pilih rentang: **24 jam terakhir**, **7 hari terakhir**, **30 hari terakhir**, atau **Semua waktu**.
+2. Persempit dengan **Tambah filter** menurut **Agen**, **Model**, **Status**, atau **Peran**.
+
+Total, bagan, dan tabel mengikuti rentang dan filter. [Kelola biaya](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/#observabilitas) menjelaskan total, tabel agen, dan daftar run. Di sampingnya, **Biaya menurut peran** membagi pengeluaran antara agen utama, subagen, dan advisor; **Model token (5 sumbu)** membagi token menjadi input, output, penalaran, pembacaan cache, dan penulisan cache; dan **Menurut model** menampilkan token dan biaya per model.
+
+Di bagian bawah, sinyal frustrasi (teriakan, kata kasar, pengulangan, saling menyalahkan, dan lainnya) dihitung dari pesan orang-orang di seluruh ruang kerja, dengan percakapan yang paling banyak sinyalnya. Sinyal itu dihitung di perangkat Anda dan tidak ada yang dikirim ke mana pun.
+
+## Langsung: apa yang sedang berjalan
+
+- **Agen** mencantumkan setiap agen beserta apa yang sedang dilakukannya. Pilih satu untuk melihat transkrip langsungnya dan **Hentikan agen**. Lihat [Jalankan agen secara paralel](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/#pantau-mereka-berjalan).
+- **Batas terkonfigurasi** membandingkan pemakaian dengan batas yang Anda atur dengan **Tambah batas** (penyedia, jendela 5 jam, harian, atau mingguan, serta token, permintaan, atau biaya). **Jendela pemakaian** menampilkan jendela yang sama tanpa batas.
+- **Pekerja** dan **Job** menampilkan armada. Lihat [Jalankan pekerja armada](/id-ID/panduan-pengguna/panduan-praktis/jalankan-pekerja-fleet/#langkah-4-periksa-panel-fleet).
+
+Batas dan kartu tujuan pada tab ini (**Tetapkan tujuan**, sasaran dengan anggaran token) hanya disimpan di perangkat ini dan tidak menghentikan apa pun. Untuk memberi agen anggaran yang harus mereka patuhi, gunakan [`/goal`](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/) atau batas dalam [Kelola biaya](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/#batasi-run-otonom).
+
+## Kualitas: seberapa baik kinerja agen
+
+- **Evaluasi skill** mencantumkan kampanye skill; lihat [Instal dan kelola skill](/id-ID/panduan-pengguna/panduan-praktis/kelola-skill/).
+- Benchmark menilai run terbaru ruang kerja: run yang selesai lulus dan run yang gagal tidak lulus. Benchmark menampilkan tingkat keberhasilan, galat, pengeluaran, dan **Biaya / tugas**, **Percobaan**, serta **Laporan** dengan tombol **Salin markdown**.
+- Suite evaluasi dicantumkan beserta run terbarunya.
+
+Apa yang diukur oleh kampanye dan suite dijelaskan di [Evaluasi dan kualitas](/id-ID/panduan-pengguna/konsep/evaluasi-dan-kualitas/).
+
+## Eksekusi kode: apa yang dilakukan skrip
+
+**Eksekusi kode**, di kanan atas halaman, mencantumkan setiap skrip [mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/) yang dijalankan agen di ruang kerja, terbaru lebih dulu. Saring dengan **Hasil**. Dari sebuah catatan, **Skrip dalam run ini** dan **Skrip oleh agen ini** mempersempit daftar; **Tampilkan semua** menghapusnya. Apa yang tersimpan dalam sebuah catatan dijelaskan di [Catatan](/id-ID/panduan-pengguna/konsep/mode-kode/#rekam).
+
+## Panduan terkait
+
+- [Kelola biaya](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/)
+- [Diagnosis agen](/id-ID/panduan-pengguna/panduan-praktis/diagnosis-agen/)
+- [Jalankan agen secara paralel](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/)
+
+## Konsep terkait
+
+- [Evaluasi dan kualitas](/id-ID/panduan-pengguna/konsep/evaluasi-dan-kualitas/)
+- [Mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/)

@@ -2,7 +2,7 @@
 title: Nối Slack với không gian làm việc
 description: Tạo app Slack, kết nối nó, liên kết tài khoản của bạn và để một agent trả lời trong một luồng Slack.
 slug: vi-VN/so-tay/huong-dan/cau-chat-dau-tien
-sourceHash: b931620bd7316840e4a326fd7bc9b0573c99e967
+sourceHash: 1c5b6ab67b3b4f00e7028f0b0494daf034476d46
 ---
 
 ## Bạn sẽ xây dựng gì
@@ -12,7 +12,7 @@ sourceHash: b931620bd7316840e4a326fd7bc9b0573c99e967
 - Một app Slack được tạo cho không gian làm việc của bạn, với đúng quyền và sự kiện đã được thiết lập sẵn
 - Một kết nối đang hoạt động giữa Slack và Control Center
 - Tài khoản Slack của riêng bạn được liên kết với người dùng Control Center của bạn
-- Một agent trả lời bạn trong một luồng Slack và một phiếu được tạo từ một lệnh slash
+- Một agent trả lời bạn trong một luồng Slack và một bản nháp phiếu được tạo từ một lệnh slash
 
 Điều kiện tiên quyết:
 
@@ -67,23 +67,15 @@ Control Center xác minh token bot với Slack trước khi lưu bất cứ th�
 
 ## Bước 5: Liên kết tài khoản Slack của riêng bạn
 
-Kết nối giúp bot tiếp cận được; liên kết giúp _bạn_ được nhận diện. Cho đến khi danh tính Slack của bạn được liên kết, bot sẽ không hành động dựa trên tin nhắn của bạn — nó không bao giờ gán một tin nhắn cho người đã cài đặt app.
-
-Việc liên kết mang tính cá nhân, nên nó nằm trên một trang khác với kết nối toàn không gian làm việc.
+Kết nối giúp bot tiếp cận được; liên kết giúp _bạn_ được nhận diện. Cho đến khi danh tính Slack của bạn được liên kết, bot sẽ không hành động dựa trên tin nhắn của bạn.
 
 1. Vào **Cài đặt → Bạn → Hồ sơ** và tìm thẻ **Tài khoản chat đã liên kết**
-2. Nhấp **Liên kết tài khoản Slack của tôi**
-3. Sao chép lệnh mà nó hiển thị, ví dụ `/cc link K7M2QP`
-4. Trong Slack, gửi lệnh đó cho bot trong một tin nhắn trực tiếp (DM)
-5. Bot trả lời "Đã liên kết — bạn là …"
+2. Nhấp **Liên kết tài khoản Slack của tôi**. Hộp thoại hiển thị một mã sáu ký tự, ví dụ `K7M2QP`
+3. Trong Slack, gửi mã đó cho bot trong tin nhắn trực tiếp: chỉ mã thôi
+4. Bot trả lời "Đã nhận. Hãy xác nhận tài khoản Slack này trong Control Center để hoàn tất liên kết." và hộp thoại hiển thị tên Slack của bạn
+5. Nhấp **Xác nhận**. Bot trả lời "Đã liên kết — bạn là … trong Control Center."
 
-Mã này chỉ dùng được một lần và hết hạn sau 15 phút. Nếu email Slack của bạn khớp với một người dùng Control Center đã là thành viên của không gian làm việc này, cầu nối sẽ tự động liên kết bạn ngay lần đầu bạn trò chuyện với nó và bạn có thể bỏ qua bước này.
-
-Nếu bạn nhắc đến bot trước khi làm xong việc này, nó sẽ từ chối và nói lý do. Ba lời từ chối này khác nhau, nên hãy đọc xem bạn gặp lời nào:
-
-- **Người gửi chưa liên kết**: bot chỉ cho bạn cách liên kết. Hãy quay lại bước này.
-- **Đã liên kết, nhưng không phải thành viên của không gian làm việc này**: hãy nhờ quản trị viên mời bạn.
-- **Thành viên với vai trò chỉ đọc** (Người xem hoặc Khách): bot sẽ không bắt đầu công việc thay bạn.
+Mã chỉ dùng được một lần và hết hạn sau 15 phút. Nếu email Slack của bạn khớp với một người dùng Control Center đã là thành viên của không gian làm việc này, cầu nối sẽ tự động liên kết bạn ngay lần đầu bạn trò chuyện với nó và bạn có thể bỏ qua bước này.
 
 ## Bước 6: Đưa một agent vào việc
 
@@ -98,20 +90,20 @@ Cầu nối:
 2. Đánh thức agent tiếp nhận của không gian làm việc (agent CEO nếu có, ngược lại là agent đầu tiên)
 3. Truyền phản hồi của agent trở lại luồng Slack ngay khi nó được viết
 
-Trả lời trong cùng luồng Slack đó để tiếp tục — không cần nhắc đến nữa, vì luồng Slack giờ đã được nối. Hoặc nhắn tin trực tiếp cho bot thay vì dùng kênh; mỗi cuộc trò chuyện DM điều khiển một space Control Center riêng, với tiêu đề và dòng trạng thái "is thinking…" trong khi agent làm việc.
+Trả lời trong cùng luồng Slack để tiếp tục. Không cần nhắc tới bot nữa, vì luồng Slack giờ đã được nối qua cầu nối.
 
-Truyền theo luồng cần API streaming của Slack, mà không phải gói nào cũng có. Nếu app của bạn bị từ chối API đó, cầu nối sẽ ngừng thử trong suốt toàn bộ kết nối và thay vào đó đăng mỗi phản hồi thành một tin nhắn duy nhất, và thẻ Cầu nối chat hiển thị "Luồng trực tiếp đang tắt cho ứng dụng Slack này — phản hồi đến thành một tin nhắn." Mọi thứ khác vẫn hoạt động như cũ.
+Nếu gói Slack của bạn không có phản hồi dạng streaming, mỗi phản hồi sẽ đến như một tin nhắn duy nhất. Mọi thứ khác hoạt động giống nhau.
 
-## Bước 7: Tạo phiếu mà không cần rời Slack
+## Bước 7: Soạn phiếu mà không cần rời Slack
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Bot trả lời bằng khóa phiếu mà nó đã tạo. Phiếu này là một phiếu Control Center cục bộ thông thường, do bạn báo cáo, sẵn sàng được giao cho một agent. `/cc help` liệt kê mọi thứ mà lệnh này có thể làm.
+Bot trả lời rằng nó đã soạn bản nháp phiếu. Quay lại Control Center, vào **Cài đặt → Bạn → Hồ sơ**, tìm **Bản nháp phiếu từ chat** và nhấp **Tạo phiếu**. Phiếu là một phiếu Control Center cục bộ thông thường, do bạn báo cáo, sẵn sàng được giao cho một agent. `/cc help` liệt kê mọi thứ mà lệnh này có thể làm.
 
 ## Tóm tắt
 
-Bạn đã tạo một app Slack từ Control Center, kết nối nó qua một socket gọi ra, liên kết danh tính Slack của mình với người dùng Control Center và điều khiển một agent từ một luồng Slack. Mọi thứ xảy ra trong Slack cũng tồn tại trong Control Center: luồng Slack là một space, phản hồi là một bản ghi, phiếu là một phiếu.
+Bạn đã tạo một app Slack từ Control Center, kết nối nó qua một socket gọi ra, liên kết danh tính Slack của bạn với người dùng Control Center, điều khiển một agent từ một luồng Slack và biến một lệnh slash thành một phiếu. Mọi thứ xảy ra trong Slack cũng tồn tại trong Control Center: luồng Slack là một space, phản hồi là một bản ghi, phiếu là một phiếu.
 
 **Tiếp theo:** [Thiết lập tích hợp Slack](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-slack/) trình bày con đường thủ công, xoay token và xử lý sự cố. Để hiểu mô hình bên dưới, hãy đọc [Cầu chat](/vi-VN/so-tay/khai-niem/cau-chat/).

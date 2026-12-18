@@ -2,144 +2,78 @@
 title: Nagraj i podsumuj spotkanie
 description: Nagraj rozmowę, otrzymaj transkrypt i zamień go na notatki, zadania i decyzje.
 slug: pl-PL/podrecznik/poradniki/nagrywanie-spotkania
-sourceHash: bda635b3cc4e0c247cf5e19c410f640353ffb57d
+sourceHash: 64936700fdfb6687995701015506f640f405e0ba
 ---
 
-Ten poradnik pokazuje, jak nagrać spotkanie i otrzymać opracowanie wygenerowane przez
-AI. Zobacz [Spotkania i transkrypcja](/pl-PL/podrecznik/koncepcje/spotkania/), aby
-poznać zasadę działania.
+Zobacz [Spotkania i transkrypcja](/pl-PL/podrecznik/koncepcje/spotkania/), aby poznać zasadę działania.
 
 ## Zanim zaczniesz
 
-- **Poczekaj na model mowy, a potem zrestartuj serwer.** Zwykły rozruch wymusza w tle
-  instalację wybranego modelu ASR (Parakeet TDT 0.6B v3, wielojęzyczny model domyślny,
-  około 600 MB). Serwer ustala model **raz, przy rozruchu**, więc pierwsze uruchomienie
-  nadal nie ma żadnych operacji nagrywania, dopóki nie zrestartujesz serwera. Bez modelu
-  na dysku nagrywanie kończy się błędem `Could not start recording on the host: …`. Aby
-  wybrać inną kompilację, przejdź do **Ustawienia → Serwer → Modele głosu i spotkań** —
-  to również wymaga restartu.
+- **Poczekaj na model mowy, a potem zrestartuj serwer.** Serwer pobiera wybrany model mowy przy pierwszym rozruchu, ale wczytuje go dopiero przy starcie. Bez niego nagrywanie kończy się błędem `Could not start recording on the host: …`. Aby wybrać inny model, przejdź do **Ustawienia → Serwer → Modele głosu i spotkań**; to także wymaga restartu.
 - Przyznaj uprawnienie do **mikrofonu**, gdy system zapyta o nie przy pierwszym
   nagraniu.
-- W systemie **macOS 14.4+** dźwięk systemowy jest przechwytywany przez przechwytywanie
-  procesów Core Audio — nie trzeba instalować sterownika, ale system pyta drugi raz o
-  uprawnienie do _przechwytywania dźwięku_. To nie jest Nagrywanie ekranu i nigdy nie
-  zapala wskaźnika nagrywania ekranu. Odmowa kończy start błędem `System-audio capture
-  permission denied.` Poniżej macOS 14.4 przechwytywanie dźwięku systemowego nie
-  istnieje.
-- W systemie **Linux** w `PATH` musi znajdować się `parecord` (pulseaudio-utils) albo
-  `pw-record` (pipewire) — przechwytywanie uruchamia jedno z nich na źródle monitora
-  PipeWire/PulseAudio. Bez żadnego z nich start kończy się błędem `No system-audio
-  capture tool found`.
+- W systemie **macOS 14.4+** dźwięk systemowy nie wymaga sterownika, ale system pyta drugi raz o uprawnienie do _przechwytywania dźwięku_. Odmowa kończy start błędem `System-audio capture permission denied.` Poniżej macOS 14.4 przechwytywanie dźwięku systemowego nie istnieje.
+- W systemie **Linux** w `PATH` musi znajdować się `parecord` (pulseaudio-utils) albo `pw-record` (pipewire). Bez któregokolwiek z nich start kończy się błędem `No system-audio capture tool found`.
 
 :::caution[Dokąd trafia dźwięk Twojego spotkania]
-Przechwytywanie, transkrypcja, usuwanie echa i diaryzacja mówców działają na
-urządzeniu, bez żadnego wywołania chmurowego — ale „urządzenie" oznacza **hosta
-cc_server**, a to inna maszyna, gdy serwer działa zdalnie. A końcowe opracowanie to
-zwykłe uruchomienie agenta: potok `meeting_summary` wysyła pełny transkrypt i Twoje
-pobieżne notatki do dowolnego dostawcy modeli, którego używa ten agent. Wskaż temu
-agentowi lokalnego dostawcę, jeśli transkrypt nie może opuścić maszyny.
-
-Ekran nagrywania mówi o tym w trakcie nagrywania, więc decyzja stoi przed Tobą, zanim
-powstanie transkrypt do wysłania.
+Nagrywanie i transkrypcja działają na hoście serwera, ale opracowanie to zwykłe uruchomienie agenta: pełny transkrypt i twoje notatki trafiają do dostawcy modeli, którego używa agent podsumowujący. Jeśli transkrypt nie może opuścić maszyny, wskaż temu agentowi lokalnego dostawcę.
 :::
 
 ## Rozpocznij nagrywanie
 
 1. Otwórz **Spotkania** na pasku bocznym.
-2. Kliknij **Nagraj spotkanie**. HUD nagrywania na żywo otworzy się pod
-   `/meetings/record`.
+2. Kliknij **Nagraj spotkanie**.
 
-Nagrywanie rusza natychmiast i przechwytuje Twój mikrofon oraz wyjściowy dźwięk
-systemowy — czyli pozostałych uczestników. Nie ma pytania o tryb ani wyboru źródła
-dźwięku: tryb osobisty z jednym mikrofonem istnieje w API, ale nie ma dziś interfejsu.
+Nagrywanie zaczyna się od razu i przechwytuje twój mikrofon oraz dźwięk systemowy, w którym słychać pozostałych uczestników.
 
-W przeglądarce ten sam przepływ działa, z jedną różnicą: „dźwięk systemowy" to
-udostępnianie ekranu, które musi zawierać ścieżkę dźwiękową. Udostępnij kartę
-przeglądarki (albo cały ekran) i włącz w oknie wyboru „Udostępnij dźwięk karty" /
-„Udostępnij dźwięk systemu". Safari i Firefox oraz udostępnianie pełnego ekranu w
-systemie macOS często nie potrafią jej dostarczyć.
+W przeglądarce dźwięk systemowy to udostępnianie ekranu, które musi zawierać dźwięk. Udostępnij kartę przeglądarki (albo cały ekran) i włącz dźwięk karty lub systemu w oknie wyboru. Safari, Firefox i udostępnianie pełnego ekranu w systemie macOS często nie potrafią go dostarczyć.
 
-HUD pokazuje miernik poziomu, upływ czasu i transkrypt na żywo, który narasta z jednej
-strony.
+### Pozwól aplikacji zaproponować nagrywanie
+
+Gdy opcja **Automatycznie wykrywaj spotkania** jest włączona (domyślnie w **Ustawienia → Ty → Dźwięk**), strona **Spotkania** w aplikacji desktopowej pokazuje **Wykryto spotkanie**, gdy trwa wydarzenie w połączonym kalendarzu albo działa aplikacja do konferencji, takiej jak Zoom czy Webex. Kliknij **Nagraj spotkanie**, aby zacząć, albo **Odrzuć**. Podczas nagrywania, gdy rozmowa wydaje się zakończona, pyta: "This meeting looks over. Stop recording?".
 
 ## W trakcie spotkania
 
-- **Rób pobieżne notatki** w panelu notatek. Są zapisywane w trakcie pisania i później
-  przekazywane agentowi podsumowującemu, więc zanotuj wszystko, co transkrypt może
-  pominąć.
-- **Wybierz szablon notatek** w wierszu **Aktywny szablon**. Kształtuje on podsumowanie
-  tego spotkania i jest zapisywany razem z nagraniem, więc późniejsze ponowne
-  uruchomienie odtworzy szablon wybrany tutaj.
-- **Wstrzymuj i wznawiaj** za pomocą kontrolki pauzy. W trakcie pauzy transkrypcja się
-  zatrzymuje, a licznik czasu zastyga.
-- Transkrypt napływa z przypisanymi mówcami: Twoje słowa jako **Ty**, wszyscy pozostali
-  w rozmowie jako **Inni** — dopóki diaryzacja nie rozdzieli Innych na `Person 1`,
-  `Person 2`, … którym możesz zmienić nazwę.
+- **Rób pobieżne notatki** w polu **Twoje notatki**. Są one przekazywane agentowi podsumowującemu później, więc zapisuj wszystko, co transkrypt może pominąć.
+- **Wybierz szablon notatek** w wierszu **Szablon**. Kształtuje on podsumowanie tego spotkania, a późniejsze ponowne uruchomienie używa tego samego szablonu.
+- **Wstrzymaj** i **Wznów**. Dźwięk jest ignorowany podczas wstrzymania.
+- **Odepnij** unosi mały pasek narzędzi nagrywania nad innymi oknami (na komputerze). Odpina się też samo, gdy w trakcie nagrywania przełączysz się na inną aplikację. Przytrzymaj jego przycisk zatrzymania, aby zakończyć nagrywanie.
+- Podgląd transkrypcji na żywo oznacza twoje słowa etykietą **Ty**, a wszystkich w rozmowie etykietą **Inni**.
 
-:::note[Bardzo cichy mówca może nie zostać transkrybowany]
-Transkrypcja pomija każde okno dźwięku, które nigdy nie przekroczyło progu ciszy, bez
-dekodowania go w ogóle. Dzięki temu cichy kanał nie spala CPU na halucynowanych tokenach
-niebędących mową, ale oznacza też, że cichy lub odległy mówca może nie dać żadnego
-transkryptu. Sprawdzaj miernik poziomu wcześnie, a nie na końcu.
+:::note[Bardzo cichy mówca może nie zostać przepisany]
+Dźwięk, który nigdy nie przekracza progu ciszy, jest pomijany, więc słaby lub odległy mówca może nie dać żadnej transkrypcji. Jeśli mikrofon milczy, gdy inni mówią, ekran ostrzega, że mikrofon może być wyciszony.
 :::
 
 ## Zatrzymaj i podsumuj
 
 1. Kliknij **Zatrzymaj i podsumuj**.
-2. Control Center przenosi Cię prosto do widoku szczegółów spotkania, oznaczonego jako
-   **Przetwarzanie**: diaryzacja rozdziela kanał zdalny na poszczególnych mówców, a
-   potok `meeting_summary` generuje opracowanie.
-3. Spotkanie przechodzi w stan **Gotowe**, gdy ten potok się zakończy. Nie musisz na
-   niego czekać — widok szczegółów aktualizuje się sam.
+2. Spotkanie się otwiera, oznaczone **Przetwarzanie**, podczas gdy mówcy są rozdzielani i pisane jest podsumowanie.
+3. Zmienia się na **Gotowe** samoczynnie, gdy podsumowanie jest gotowe.
 
 ## Przejrzyj opracowanie
 
-Widok szczegółów spotkania (`/meetings/:meetingId`) ma cztery karty:
+Spotkanie ma karty **Notatki**, **Transkrypt**, **Zadania** i **Decyzje**. Stąd możesz:
 
-| Karta            | Co się w niej znajduje                                                          |
-| ---------------- | ------------------------------------------------------------------------------- |
-| **Notatki**      | Podsumowanie AI i rozszerzone notatki, zbudowane z Twoich pobieżnych notatek i transkryptu |
-| **Transkrypt**   | Pełny transkrypt z przypisanymi mówcami i znacznikami czasu                     |
-| **Zadania**      | Wyciągnięte zadania do zrobienia, każde z opcjonalnym właścicielem              |
-| **Decyzje**      | Decyzje zapisane w trakcie rozmowy                                              |
+- **Zmień nazwy mówców**: zmień `Person 1` na prawdziwe imię, dla jednej wypowiedzi albo całego spotkania. Gdy zostaniesz o to poproszony, zapisz profil głosu, a mówca zostanie automatycznie nazwany w kolejnych spotkaniach.
+- **Odtwórz** nagranie z paska odtwarzania.
+- **Edytuj** tytuł, notatki, zadania i decyzje oraz odhaczaj zadania, gdy je wykonasz.
+- **Utwórz zgłoszenie** na podstawie zadania: tworzy nowe, nieprzypisane zgłoszenie z tytułem zadania i wiąże je z powrotem z tym wierszem. Przypisz je do agenta już z poziomu samego zgłoszenia (zobacz [Deleguj pracę agentom](/pl-PL/podrecznik/poradniki/delegowanie-zgloszen/)).
+- **Powiąż z wydarzeniem**, aby dołączyć spotkanie do wydarzenia w kalendarzu.
+- **Ponów podsumowanie**, aby uzyskać świeży przebieg, na przykład po zmianie nazw mówców.
+- **Eksportuj** spotkanie jako Markdown, do pliku lub do schowka.
 
-Z tego miejsca możesz:
+**Ponów podsumowanie** i zatrzymanie przetwarzanego spotkania są dostępne tylko na komputerze.
 
-- **Zmieniać nazwy mówców**: zmień `Person 1` na prawdziwe imię; zastosuje się to w
-  całym transkrypcie.
-- **Odhaczać zadania**, gdy je wykonasz.
-- **Utwórz zgłoszenie** na podstawie zadania: tworzy nowe, nieprzypisane zgłoszenie z
-  tytułem zadania i wiąże je z powrotem z tym wierszem. Przypisz je do agenta już z
-  poziomu samego zgłoszenia (zobacz [Deleguj pracę agentom](/pl-PL/podrecznik/poradniki/delegowanie-zgloszen/)).
-- **Ponów podsumowanie**, aby uzyskać świeże przejście (na przykład po zmianie nazw
-  mówców). Wykorzystuje ponownie szablon zapisany przy nagrywaniu spotkania. Aktywny
-  szablon wybierzesz w **Ustawienia → Obszar roboczy → Spotkania**.
-
-Edytowanie notatek, tytułu, zadań i decyzji działa wszędzie. **Ponów podsumowanie** i
-anulowanie przetwarzanego spotkania są **dostępne tylko na komputerze** — w
-przeglądarce oba przyciski nic nie robią.
+W aplikacji desktopowej odtwarzanie i wszystkie inne dźwięki aplikacji trafiają na **Urządzenie wyjściowe** wybrane w **Ustawienia → Ty → Audio**.
 
 ## Nagraj bezpośrednio z wydarzenia w kalendarzu
 
-Jeśli [połączyłeś kalendarz](/pl-PL/podrecznik/poradniki/podlaczanie-kalendarza/),
-możesz pominąć ręczne rozpoczęcie. Ta opcja jest **dostępna tylko na komputerze**;
-klient webowy jej odmawia.
+Jeśli [połączyłeś kalendarz](/pl-PL/podrecznik/poradniki/podlaczanie-kalendarza/), możesz pominąć ręczne rozpoczęcie. Ta opcja jest dostępna tylko na komputerze.
 
 1. Otwórz wydarzenie w **Kalendarz**.
 2. Kliknij **Dołącz i nagraj**. Wydarzenie bez linku do połączenia zamiast tego pokazuje **Nagraj spotkanie**.
 
-Control Center otwiera w przeglądarce link do połączenia i rozpoczyna nagrywanie.
-Nagranie jest wypełniane tytułem wydarzenia i powiązane z powrotem z nim, dzięki czemu
-notatki i wpis w kalendarzu pozostają połączone.
-
-Alert **Spotkanie wkrótce się rozpocznie** oferuje te same działania, zarówno w banerze w aplikacji, jak i w powiadomieniu systemowym: **Dołącz do spotkania** otwiera połączenie, a **Dołącz i nagraj** otwiera je i rozpoczyna nagrywanie.
-
-:::note[Usunięcie spotkania nie usuwa jego dźwięku]
-Usunięcie spotkania usuwa jego wiersze, ale nagrane pliki WAV w
-`<dataDir>/meetings/<meetingId>/` pozostają na dysku — nie ma polityki retencji, limitu
-rozmiaru ani przeglądu czyszczącego. Usuń ten katalog samodzielnie, jeśli dźwięk ma
-znaczenie.
-:::
+Control Center otwiera link do rozmowy w przeglądarce, uruchamia nagrywanie i wiąże je z wydarzeniem. Powiadomienie **Spotkanie wkrótce się rozpocznie** oferuje te same akcje: **Dołącz do spotkania** i **Dołącz i nagraj**.
 
 ## Powiązane poradniki
 

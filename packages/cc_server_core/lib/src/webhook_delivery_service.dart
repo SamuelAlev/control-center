@@ -15,7 +15,7 @@ import 'package:uuid/uuid.dart';
 /// armed the trigger.
 typedef WebhookPipelineStarter =
     Future<PipelineRun?> Function({
-      required String templateId,
+      required String pipelineId,
       required String workspaceId,
       String? triggerEventType,
       Map<String, dynamic>? triggerPayload,
@@ -163,7 +163,7 @@ class WebhookDeliveryService {
     final PipelineRun? run;
     try {
       run = await _startRun(
-        templateId: trigger.templateId,
+        pipelineId: trigger.pipelineId,
         workspaceId: trigger.workspaceId,
         triggerEventType: PipelineTrigger.webhookEventType,
         triggerPayload: _buildPayload(trigger, body, eventAction),

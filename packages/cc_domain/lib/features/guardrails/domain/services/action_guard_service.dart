@@ -27,6 +27,10 @@ const kProposeOnlyReason =
 /// under ([ActionGuardService.scriptActionRefusal]).
 const kScriptActionSizeSource = 'code_mode';
 
+/// The `source` of a verdict refusing a control-plane call to a run that acts
+/// for nobody ([ActionGuardService.noPersonRefusal]).
+const kRequesterRequiredSource = 'requester_required';
+
 /// What a gate tells the model when the card it raised came down with
 /// nobody's answer ([ConfirmationRequest.onUnanswered]): the call is not
 /// run, and nobody declined it.
@@ -426,6 +430,10 @@ class ActionGuardService {
     // digests it; the card keeps [actionSummary], and command rules see
     // [command] only.
     String? executed,
+    // The card's own words for this call, asked for only when a card is
+    // about to go up (a tool's `describeForApproval`). Null keeps the copy
+    // written from the effect classes.
+    Future<({String title, String detail})?> Function()? describeCard,
   }) async {
     final audited = toolActionSummary(actionSummary, executed);
     // A script's call the audit could not hold whole does not run, whatever
@@ -447,6 +455,9 @@ class ActionGuardService {
     }
     if (classes.isEmpty && (command == null || command.isEmpty)) {
       return const GuardVerdict.allow();
+    }
+    if (noPersonRefusal(classes, onBehalfOfUserId) case final refusal?) {
+      return GuardVerdict.deny(refusal, source: kRequesterRequiredSource);
     }
     final rules = await _repo.rules(workspaceId);
     final res = _resolver.resolveAction(
@@ -567,8 +578,11 @@ class ActionGuardService {
           );
         }
         var unanswered = false;
+        final described = await describeCard?.call();
         final card = approvalRequest(
           resolution: res,
+          title: described?.title,
+          detail: described?.detail,
           spaceId: spaceId,
           conversationId: conversationId,
           actionSummary: actionSummary,
@@ -582,6 +596,7 @@ class ActionGuardService {
           origin: origin,
           runId: runId,
           onUnanswered: () => unanswered = true,
+          actingUserId: onBehalfOfUserId,
         );
         _tellPersonWait(onPersonWait, true);
         final bool approved;
@@ -758,6 +773,7 @@ class ActionGuardService {
     ScriptCallOrigin? origin,
     String? runId,
     void Function()? onUnanswered,
+    String? actingUserId,
   }) {
     final script = command ?? request.command;
     final copy = ActionApprovalCopy.describe(
@@ -848,8 +864,36 @@ class ActionGuardService {
       origin: origin,
       runId: runId,
       onUnanswered: onUnanswered,
+      actingUserId: actingUserId,
+      answeredByActingPersonOrAdmin: classes.any(
+        ActionClass.controlPlane.contains,
+      ),
     );
   }
+
+  /// Why a call with [classes] is refused to a run that acts for nobody, or
+  /// null when it is not.
+  ///
+  /// An agent changing Control Center itself acts with the authority of the
+  /// person its run acts for ([actingUserId]). A run with none (automation,
+  /// a triggered pipeline, a caller that is no attested run) has no authority
+  /// to borrow, so the call is refused before policy is read or a card
+  /// raised. Every gate asks this first; the tools refuse on their own too.
+  static String? noPersonRefusal(
+    Set<ActionClass> classes,
+    String? actingUserId,
+  ) =>
+      (actingUserId == null || actingUserId.isEmpty) &&
+          classes.any(ActionClass.controlPlane.contains)
+      ? kRequesterRequiredReason
+      : null;
+
+  /// What [noPersonRefusal] answers.
+  static const String kRequesterRequiredReason =
+      'This changes Control Center itself, which an agent does only for the '
+      'person its run acts for. This run acts for nobody (it was started by '
+      'automation), so the change is refused. Ask a person to make it, or '
+      'point them to the page with show_in_app.';
 
   /// The class a standing approval is filed under when the action declares
   /// no effect class: an external MCP server's tool, a request the classifier
@@ -915,6 +959,7 @@ class ActionGuardService {
   static ConfirmationSeverity _severityFor(ActionClass? cls) => switch (cls) {
     ActionClass.fileDelete ||
     ActionClass.gitPush ||
+    ActionClass.controlPlaneDelete ||
     ActionClass.prPublish => ConfirmationSeverity.destructive,
     ActionClass.fileWriteOutsideWorktree ||
     ActionClass.gitCommit ||
@@ -927,6 +972,9 @@ class ActionGuardService {
     ActionClass.workspaceMutation ||
     ActionClass.enclosureControl ||
     ActionClass.hostExecution ||
+    ActionClass.controlPlaneWrite ||
+    ActionClass.automationChange ||
+    ActionClass.runStart ||
     null => ConfirmationSeverity.warning,
   };
 
@@ -945,6 +993,10 @@ class ActionGuardService {
     ActionClass.workspaceMutation ||
     ActionClass.enclosureControl ||
     ActionClass.hostExecution ||
+    ActionClass.controlPlaneWrite ||
+    ActionClass.controlPlaneDelete ||
+    ActionClass.automationChange ||
+    ActionClass.runStart ||
     null => ConfirmationKind.command,
   };
 }

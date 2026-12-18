@@ -2,26 +2,13 @@
 title: Connect-szerver futtatása
 description: Futtassa a saját Control Center Connectjét a cc-connect Docker-image-ből, vagy csatolja a cc_server-be, hogy a szerverei az Ön által regisztrált szolgáltatói alkalmazásokon keresztül jelentkeztessék be az embereket.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/connect-szerver-futtatasa
-sourceHash: 78b553f333bdafdbdf7ff57c9368008e3cc3f989
+sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
 ---
 
-A Control Center Connect futtatja a szolgáltatói bejelentkezéseket (GitHub,
-Google Calendar, Linear, Slack) azoknak a szervereknek, amelyek nem regisztráltak
-saját alkalmazást. Ez az útmutató bemutatja, hogyan futtathat saját Connectet,
-hogy a szolgáltatói alkalmazások, azok titkai és az őket használni jogosult
-szerverek listája mind Önnél maradjanak.
-
-Azt, hogy a Connect mit lát és mit nem, a
-[Connect-referencia](/hu-HU/kezikonyv/referencia/connect/) írja le. Olvassa el
-először, ha azon gondolkodik, hogy futtasson-e egyet.
+A Control Center Connect szolgáltatói bejelentkezéseket futtat (GitHub, Google Calendar, Linear, Slack) azoknak a szervereknek, amelyek nem regisztráltak saját alkalmazást. Futtasson sajátot, ha több szervernek egy közös alkalmazáskészletet kell használnia, amely Önnél marad. Hogy mit láthat és mit nem láthat a Connect, azt a [Connect-referencia](/hu-HU/kezikonyv/referencia/connect/) írja le.
 
 :::note[Lehet, hogy nincs rá szüksége]
-Egyetlen szerver ehelyett saját alkalmazásokat is regisztrálhat: **Beállítások →
-Szerver → Egyszeri bejelentkezés → Szolgáltatói alkalmazások**, ahol a **Saját
-GitHub-alkalmazás létrehozása** egy lépésben beállítja a GitHubot. A szerver saját
-alkalmazásai csak a **Saját alkalmazások használata** alatt érvényesek: Control Center vagy egyéni
-Connect esetén a Connect minden sávot kezel, a munkaterület saját alkalmazása pedig továbbra is érvényes. Akkor futtasson
-Connectet, ha több szervernek kell egy közös alkalmazáskészletet használnia.
+Egy szerver ehelyett saját alkalmazásokat is regisztrálhat: **Beállítások → Szerver → Egyszeri bejelentkezés → Szolgáltatói alkalmazások**, ahol a **Saját GitHub-alkalmazás létrehozása** egy lépésben beállítja a GitHubot.
 :::
 
 ## Előfeltételek
@@ -38,18 +25,11 @@ Connectet, ha több szervernek kell egy közös alkalmazáskészletet használni
 
 ## 1. lépés: A cím kiválasztása
 
-Válassza ki most az URL-t, és tartsa meg. A `CONNECT_PUBLIC_URL` része mindennek,
-amit a Connect tesz: a kérésaláírások, a lepecsételt hitelesítő adatok, a
-szolgáltatói átirányítási URL-ek és minden szerver telepítési azonosítója ehhez
-kötődik. A későbbi módosítás azt jelenti, hogy újra kell regisztrálni az
-átirányításokat, és mindenkinek újra be kell jelentkeznie.
+Most válassza ki az URL-t, és tartsa meg. A szolgáltatói átirányítások, a lepecsételt hitelesítő adatok és az egyes szerverek telepítési azonosítója a `CONNECT_PUBLIC_URL`-hez kötődik, ezért ennek későbbi megváltoztatása azt jelenti, hogy az átirányításokat újra kell regisztrálni, és mindenkinek újra be kell jelentkeznie.
 
 ## 2. lépés: A szolgáltatói alkalmazások regisztrálása
 
-Csak azokat a szolgáltatókat regisztrálja, amelyeket ki szeretne szolgálni. Az a
-szolgáltató, amelynek változói hiányosak, kimarad a Connect konfigurációjából, és
-a szerverek nem elérhetőnek látják. Az alábbi `<base>` az Ön
-`CONNECT_PUBLIC_URL` értéke.
+Csak azokat a szolgáltatókat regisztrálja, amelyeket ki szeretne szolgálni. Az a szolgáltató, amelynek változói hiányosak, kimarad, és a szerverek nem elérhetőnek látják. Az alábbi `<base>` az Ön `CONNECT_PUBLIC_URL` értéke.
 
 | Szolgáltató    | Regisztrálandó                                                                                                                                                                                                                                                       | Megőrzendő                              |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
@@ -58,28 +38,9 @@ a szerverek nem elérhetőnek látják. Az alábbi `<base>` az Ön
 | **Linear**     | Egy OAuth-alkalmazás a `<base>/oauth/linear/callback` és a `<base>/oauth/linear_app/callback` visszahívási URL-ekkel                                                                                                                                                | Csak a kliens-ID                        |
 | **Slack**      | Redirect URL-ek: `<base>/oauth/slack_oidc/callback` és `<base>/oauth/slack/callback`. Event Subscriptions a `<base>/v1/hooks/slack/events` címen (`app_mention`, `message.*`, `assistant_thread_*`, `app_uninstalled`, `tokens_revoked`). Slash commands a `<base>/v1/hooks/slack/commands` címen. Tokenrotáció bekapcsolva | Alkalmazás-ID, kliens-ID, kliens titok, signing secret |
 
-Adja meg a GitHub Appnak ezeket a repójogosultságokat: **Metadata** olvasás,
-**Contents** olvasás és írás, **Pull requests** olvasás és írás, **Issues**
-olvasás és írás, **Checks**, **Actions** és **Commit statuses** olvasás. A
-csapatoktól kért átnézésekhez adja hozzá a szervezeti **Members** olvasását. A
-webhookok kikapcsolva maradhatnak: a szerverek lekérdeznek.
+Adja meg a GitHub Appnak ezeket a repójogosultságokat: **Metadata** olvasás, **Contents** olvasás és írás, **Pull requests** olvasás és írás, **Issues** olvasás és írás, **Checks**, **Actions** és **Commit statuses** olvasás. A csapatoktól kért átnézésekhez adja hozzá a szervezeti **Members** olvasását. A webhookok kikapcsolva maradhatnak: a szerverek lekérdeznek. Az App beállításaiban generáljon privát kulcsot, és a fájlt tartsa titokként, a pecsétkulcshoz hasonlóan.
 
-A Connectnek szüksége van a GitHub App privát kulcsára (**Generate a private key** az
-alkalmazás beállításaiban). Ezzel írja alá az alkalmazás kéréseit, amelyek megkeresik
-azt a telepítést, amely lefedi a repót (ha a repónak nincs ilyen, a tulajdonos
-telepítését), és ezekkel állítja ki az egyetlen repóra szóló telepítési tokent, de
-csak miután a kérdező személy saját bejelentkezése igazolta a hozzáférést ahhoz a
-repóhoz.
-
-A Connectre csatlakozó minden szerver megosztja az alkalmazás botját. Ez bármelyikükért
-olvashat, kommentelhet, címkézhet és reagálhat botként. Pull requestek átnézése botként
-csak azoknak a szervereknek engedélyezett, amelyeket felsorol a
-`CONNECT_GITHUB_REVIEW_BOT_INSTALLS` változóban (vesszővel elválasztott telepítési
-azonosítóik); minden más szerver az átnéző saját tokenjével teszi közzé az
-átnézéseket. Push-t soha nem botként végeznek. Ha a saját szerverének botként kell
-átnéznie, vegye fel a telepítési azonosítóját ide, és indítsa újra. A kulcsfájlt
-titokként kezelje, akárcsak a pecsétkulcsot. A Linearnek nincs szüksége titokra: a
-Connect visszaadja a kódot a szervernek, amely maga fejezi be a cserét.
+A Connectén lévő minden szerver megosztja az App botját. A Connect az összes szerver nevében botként teszi közzé a közzétett AI-átnézéseket (a jóváhagyásokat is beleértve) és az átnézési megjegyzéseket ([a közös bot](/hu-HU/kezikonyv/referencia/connect/#a-közös-bot)). Más, botként végzett átnézési írásokhoz a szerver telepítési azonosítója kell a `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` változóba.
 
 ## 3. lépés: A telepítési azonosítók összegyűjtése
 
@@ -100,12 +61,7 @@ cc_server connect enable --url https://connect.example.com
 cc_server connect status
 ```
 
-A `status` kiírja a telepítési azonosítót. Az 5. lépés elvégzéséig
-`install_blocked` állapotot mutat, ami várható.
-
-A telepítési azonosító Connect-címenként származtatott, így ugyanannak a
-szervernek minden Connecthez, amellyel kommunikál, más azonosítója van. Csak
-akkor változik, ha a tulajdonosa lecseréli a kulcsot.
+A `status` kiírja a telepítési azonosítót. Az 5. lépés elvégzéséig `install_blocked` állapotot mutat, ez várható. Egy szervernek minden Connect-címhez más telepítési azonosítója van.
 
 ## 4. lépés: Pecsétkulcs létrehozása
 
@@ -143,41 +99,18 @@ docker run -d --name cc-connect -p 8790:8790 \
   ghcr.io/samuelalev/cc-connect:latest
 ```
 
-Irányítsa a reverse proxyt a `8790`-es portra, és állítsa be a `CONNECT_TRUST_PROXY`
-értékét a Connect előtt álló proxyk számára, hogy a címenkénti korlát minden kliens
-címét lássa. Az image jogosultság nélküli felhasználóként fut, az állapotát a `/data`
-kötetben tartja, és beépített állapotellenőrzéssel rendelkezik (`cc-connect --healthcheck`, amely a `/healthz` végpontot vizsgálja: a folyamat válaszol). A
-`/readyz` végpont azt is ellenőrzi, hogy az állapot- és kötéstárolói válaszolnak-e, és
-hogy a Redis, ha használják, még `maxmemory-policy noeviction` beállítással fut-e; ide
-irányítsa az orchesztrátor készenléti ellenőrzését.
+Irányítsa a fordított proxyt a `8790` portra, és a `CONNECT_TRUST_PROXY` változóban állítsa be a Connect előtt álló proxyk számát. A proxynak változatlanul kell átengednie az `Origin` és az `Sec-Fetch-Site` fejlécet. Az orchesztrátor készenléti ellenőrzését a `/readyz` végpontra irányítsa. Minden változó a [konfigurációs referenciában](/hu-HU/kezikonyv/referencia/connect/#connect-szerver-konfigurációja) található.
 
-A bejelentkezési hozzájárulási oldal egy űrlapküldésre válaszol, amelyet a Connect csak
-a saját oldaláról fogad el: a `Sec-Fetch-Site`, ha küldik, `same-origin` kell legyen, az
-`Origin`, ha küldik, pedig a `CONNECT_PUBLIC_URL` originje kell legyen; ha egyik sincs
-jelen, a küldést elutasítja. Ezért a proxynak mindkét fejlécet változatlanul kell
-továbbítania, a `CONNECT_PUBLIC_URL` pedig azt a címet kell tartalmazza, amelyet az
-emberek böngészői ténylegesen használnak. Ha a folytatás az oldalon mindig a „Ez a
-hivatkozás lejárt” üzenetet mutatja, és a naplóban `oauth.done_refused` látható
-`origin` vagy `no_origin` okkal, ez a két dolog egyike nincs rendben.
+A Connect nem indul el (`78` kilépési kóddal), ha a konfigurációja nyitott, nem biztonságos vagy félkész, és kiírja, melyik változó a hibás.
 
-A Connect nem indul el (`78`-as kilépési kód), ha a konfigurációja nyitott,
-nem biztonságos vagy félkész, és kiírja, melyik változó a hibás. Megállítja a
-hiányzó engedélylista, a loopbackon kívüli `http`-cím, a hibás formátumú
-pecsétkulcs, vagy ha a `NAME` és a `NAME_FILE` egyszerre van megadva.
-
-Ellenőrzőpont: minden szerveren a Connect kártya ezt mutatja: **Működik**, a
-**Hol fut az egyes bejelentkezés** pedig minden regisztrált szolgáltatónál a
-**Connect** forrást nevezi meg. A `cc_server connect status` kimenete
-`Health: ok`, ugyanazokkal a sávokkal.
+Ellenőrzőpont: minden szerveren a Connect kártyán a **Teszt** gombot nyomja meg, és a „A Connect működik.” üzenetet kell látnia; a **Hol fut az egyes bejelentkezés** mező pedig minden regisztrált szolgáltatónál a **Csatlakozás** forrást nevezi meg. A `cc_server connect status` kimenete `Health      ok`, ugyanazokkal a sávokkal.
 
 ## Connect csatolása a cc_server-be
 
-Egy szerver külön konténer helyett maga is üzemeltetheti a Connectet. A csatolt
-szolgáltatás ugyanaz, amelyet az image futtat.
+Egy szerver a Connectet saját maga is futtathatja, külön konténer helyett.
 
-1. Tegye a `CONNECT_*` változókat a szerver `.env` fájljába, az 5. lépés szerint.
-   A szerver nem indul el, ha valamelyik Connect-titok, a `CONNECT_SENTRY_DSN` is
-   beleértve, a környezetében van exportálva
+1. Tegye a `CONNECT_*` változókat a szerver `.env` fájljába, az 5. lépésben leírtak szerint.
+   A szerver nem indul el, ha valamelyik Connect-titok exportálva van a környezetében
 2. Adja hozzá a `CC_SERVER_CONNECT_HOST=on` beállítást
 3. Indítsa újra a szervert. A naplója ezt írja ki: `embedded Connect at <url>`
 
@@ -198,115 +131,17 @@ A Connect ezután a `<server>/connect` címen érhető el:
   originje, plusz a `/connect`. Proxy mögött adja meg kifejezetten. Az
   útvonalának pontosan `/connect`-nek kell lennie, és HTTPS-nek, hacsak nem
   loopback
-- Csak a `CONNECT_*` változók jutnak el a csatolt szolgáltatáshoz, így az soha
-  nem kölcsönzi a szerver saját szolgáltatói alkalmazásait
 - A `CONNECT_ALLOWED_INSTALLS` továbbra is kötelező, magára az üzemeltető
   szerverre is
-- A hibásan konfigurált csatolás megakadályozza a szerver indulását, ahelyett
-  hogy nyitott brókert szolgálna ki
 - A demószerver soha nem csatolja
 
 Regisztrálja a szolgáltatói átirányításokat a `https://<server>/connect` címre,
 majd irányítsa a szervereket (az üzemeltetőt is) erre az URL-re a 3. lépés
 szerint.
 
-## Konfigurációs referencia
-
-Minden beállítás környezeti változó. Bármely titok származhat egy csatolt
-fájlból is: a `NAME` helyett adja meg a `NAME_FILE` változót. A Connect legfeljebb
-30 másodpercenként újraolvassa a fájlt, és megtartja az utolsó jó értéket. A
-**kettős** jelölésű titkok rotáció közben a `NAME_PREVIOUS` (vagy
-`NAME_PREVIOUS_FILE`) változót is elfogadják.
-
-### Cím és hozzáférés
-
-| Változó                         | Alapértelmezés | Jelentés                                                                                                                         |
-| ------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `CONNECT_PUBLIC_URL`            | kötelező  | A kanonikus nyilvános URL. HTTPS, vagy `http` csak loopbacken. Az útvonal csatolást jelent. Lekérdezés és fragmens nélkül        |
-| `CONNECT_ALLOWED_INSTALLS`      | kötelező  | Vesszővel elválasztott telepítési azonosítók. A `*` csak a `CONNECT_SIGNED_CONFIG_FILE` mellett fogadható el                    |
-| `CONNECT_DENY_INSTALLS`         |           | Telepítési azonosítók, amelyeket akkor is elutasít, ha engedélyezettek                                                           |
-| `CONNECT_GITHUB_ALLOWED_OWNERS` |           | Numerikus GitHub-tulajdonosazonosítók. Ha meg van adva, repótokenek csak az ő repóikhoz állíthatók ki. Nem korlátozza, ki jelentkezhet be: aki használhatja ezt a Connectet, az továbbra is megkapja a saját App-felhasználói tokenjét. Ha csak egy szervezetet szeretne kiszolgálni, tartsa az App-ot annak privátnak                            |
-| `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` |      | Telepítési azonosítók, amelyek botként átnézhetnek pull requesteket. Alapértelmezés szerint üres; a `*` nem fogadható el, és minden azonosítónak engedélyezettnek is kell lennie |
-| `CONNECT_HOST`, `CONNECT_PORT`  | `0.0.0.0`, `8790` | Kötési cím és port                                                                                                       |
-| `CONNECT_TRUST_PROXY`           | `0`       | Megbízható proxyugrások az `X-Forwarded-For` fejlécben (0–8). Csak a címenkénti korlátokhoz, a bejelentkezési oldal hálózati tippjéhez és a naplózott címhez használatos. Proxy mögött a `0` minden kliensnek a proxyt számolja, és a napló erről egyszer üzen                    |
-
-### Szolgáltatói sávok
-
-| Változó                                                                     | Alapértelmezés | Jelentés                                                               |
-| --------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------- |
-| `CONNECT_GITHUB_APP_ID`, `CONNECT_GITHUB_APP_SLUG`, `CONNECT_GITHUB_CLIENT_ID` |         | A GitHub App                                                                |
-| `CONNECT_GITHUB_CLIENT_SECRET`                                              |         | Titok, kettős                                                               |
-| `CONNECT_GITHUB_APP_PRIVATE_KEY` | | Titok. Az App privát kulcsa (PEM) |
-| `CONNECT_GOOGLE_CLIENT_ID`, `CONNECT_GOOGLE_CLIENT_SECRET`                  |         | A Google-kliens. A titok kettős                                             |
-| `CONNECT_LINEAR_CLIENT_ID`                                                  |         | A Linear-alkalmazás. Titok nélkül                                           |
-| `CONNECT_SLACK_APP_ID`, `CONNECT_SLACK_CLIENT_ID`                           |         | A Slack-alkalmazás                                                          |
-| `CONNECT_SLACK_CLIENT_SECRET`, `CONNECT_SLACK_SIGNING_SECRET`               |         | Titkok, kettős                                                              |
-| `CONNECT_KLIPY_APP_KEY`                                                     |         | Klipy GIF-keresési kulcs. Titok, kettős                                     |
-| `CONNECT_KLIPY_MODE`                                                        | `proxy` | A `proxy` a Connectben tartja a kulcsot; a `key` átadja a szervereknek      |
-| `CONNECT_<LANE>_SECRET_GENERATION`                                          | `1`     | GitHub, Google és Slack: az új pecsétekben rögzített generáció              |
-| `CONNECT_<LANE>_MIN_SEAL_GENERATION`                                        | `1`     | GitHub, Google és Slack: a régebbi pecsétek tulajdonosainak újra be kell jelentkezniük |
-| `CONNECT_<LANE>_ACCEPTS_NEW`                                                | `true`  | Minden sáv: a `false` leállítja az új bejelentkezéseket, a meglévők továbbra is frissülnek |
-
-### Pecsétek, állapot és tárolás
-
-| Változó                                                   | Alapértelmezés             | Jelentés                                                                                                   |
-| --------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `CONNECT_SEAL_BACKEND`                                    | `local`                    | `local` vagy `gcp-kms`                                                                                     |
-| `CONNECT_SEAL_KEYS`                                       |                            | Titok, a `local` esetén kötelező. Vesszővel elválasztott `kid:key` bejegyzések, a legújabb elöl; a régebbi bejegyzések továbbra is visszafejtenek |
-| `CONNECT_KMS_KEY`                                         |                            | `projects/…/locations/…/keyRings/…/cryptoKeys/…`, a `gcp-kms` esetén kötelező                              |
-| `CONNECT_STATE`                                           | `memory`                   | `memory` egy példányhoz, `redis` többhöz. Egy tele memóriatároló új bejelentkezéseket és kéréseket utasít el ahelyett, hogy egy élő bejegyzést elfelejtene                                                                   |
-| `CONNECT_REDIS_URL`                                       |                            | Titok. `redis://` vagy `rediss://`. Redis 6.2 vagy újabb, `maxmemory-policy noeviction` beállítással; mindkettőt induláskor ellenőrzi                                                                         |
-| `CONNECT_REDIS_CA_FILE`                                   |                            | CA-csomag a `rediss://` számára                                                                            |
-| `CONNECT_BINDINGS`                                        | `file`                     | Hol élnek a Slack-csapat-kötések: `file` vagy `firestore`                                                  |
-| `CONNECT_DATA_DIR`                                        | `data` (az image-ben `/data`) | A `bindings.json` és a `sightings.txt` helye. Egy Connect zárolja: egy második, ugyanabban a könyvtárban indított példány nem indul el |
-| `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | `(default)` adatbázis      | A `CONNECT_BINDINGS=firestore` beállításhoz. A Connect nem indul el, ha a Firestore nem válaszol                                                                |
-
-### Konfiguráció, naplók és korlátok
-
-| Változó                                 | Alapértelmezés     | Jelentés                                                                                            |
-| --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
-| `CONNECT_SIGNED_CONFIG_FILE`            |                    | Offline aláírt konfiguráció, változatlanul kiszolgálva. A Control Center által üzemeltetett Connect használja |
-| `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Kulcsok, amelyekkel az aláírt konfigurációnak ellenőrizhetőnek kell lennie                          |
-| `CONNECT_CONFIG_EPOCH`                  | `1`                | A saját üzemeltetésű Connect által generált konfiguráció epochja                                    |
-| `CONNECT_LOG_HMAC_KEY`                  | folyamatonként véletlen | Titok. Adja meg, hogy a telepítési azonosítókat helyettesítő címkék újraindítások és példányok között is stabilak maradjanak |
-| `CONNECT_SENTRY_DSN` | | Titok. Egy https Sentry DSN, amelyre a hibasorok és a biztonsági jelzések kerülnek jelentésre: a hibatípus, a veremkeretek, az útvonal és a kérésazonosító, soha nem üzenet, törzs vagy fejléc |
-| `CONNECT_SENTRY_ENVIRONMENT` | `self-hosted` | A Sentry-környezet |
-| `CONNECT_LOG_PUSH_URL` | | Egy `https` cím, amelyre minden naplósor kötegekben szintén elküldésre kerül. Sima `http` csak helyi visszacsatolási címen vagy `.internal` gépnéven |
-| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Titok. Az `Authorization` fejléc, amelyet minden köteggel elküld, például `Basic …` vagy `Bearer …` |
-| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` kötegenként egy tömböt küld, `ndjson` naplósoronként egy sort |
-| `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | A `/v1/version` jelenti                                                                             |
-| `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Kérések telepítésenként                                                                             |
-| `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Kérések címenként (IPv6-címeknél /64-enként)                                                                                   |
-| `CONNECT_RATE_GLOBAL_PER_SECOND`        | `500`              | Kérések a teljes példányra                                                                     |
-| `CONNECT_RATE_SLACK_HOOK_IP_PER_MINUTE` | `600` | Slack-esemény- és parancskézbesítések címenként, a többi kéréstől külön számolva |
-| `CONNECT_RATE_SLACK_HOOK_GLOBAL_PER_SECOND` | `100` | Slack-esemény- és parancskézbesítések a teljes példányra |
-| `CONNECT_RATE_SLACK_TEAM_PER_MINUTE`    | `600`              | Slack-események csapatonként                                                                       |
-| `CONNECT_RATE_KLIPY_PER_MINUTE`         | `120`              | GIF-keresések telepítésenként                                                                       |
-| `CONNECT_RATE_KLIPY_IP_PER_MINUTE` | `240` | GIF-keresések címenként, a szervereken átívelve |
-| `CONNECT_RATE_LOGINS_IP_PER_10_MINUTES` | `60` | Elindított bejelentkezések címenként |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_PER_HOUR` | `30` | GitHub-tokenek GitHub-fiókonként egy szerveren (bejelentkezések, frissítések, repótokenek) |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_CEILING_PER_HOUR` | 4 × a fenti (`120`) | Ugyanaz GitHub-fiókonként, az összes szerveren |
-| `CONNECT_RATE_GITHUB_TOKENS_IP_PER_HOUR` | `600` | GitHub-tokenek címenként |
-| `CONNECT_RATE_GITHUB_EXCHANGE_CEILING_PER_HOUR` | `500` | Új GitHub-bejelentkezések az egész alkalmazásra |
-| `CONNECT_RATE_GITHUB_APP_MINTS_INSTALL_PER_HOUR` | `120` | Bot-tokenek szerverenként |
-| `CONNECT_RATE_GITHUB_APP_MINTS_ACCOUNT_PER_HOUR` | `240` | Bot-tokenek kérő GitHub-fiókonként, a szervereken átívelve |
-| `CONNECT_RATE_GITHUB_APP_CEILING_PER_HOUR` | `3000` | Bot-tokenek az egész alkalmazásra |
-| `CONNECT_RATE_GITHUB_TOKEN_CEILING_PER_HOUR` | `1500` | Frissítések és repótokenek az egész alkalmazásra. Az új bejelentkezéseknek a fenti saját korlátjuk van |
-| `CONNECT_GITHUB_TOKEN_CAP_WARN` | `10` | Élő repótokenek, amelyeket egy GitHub-fiók tarthat, mielőtt a Connect figyelmeztetést naplóz |
-| `CONNECT_RATE_RETIRE_IP_PER_HOUR` | `10` | Visszavont telepítési azonosítók címenként (IPv6-nál /48-anként) |
-
-Ha egy korlátot túllépnek, a válasz `rate_limited`. A szerverek később újrapróbálkoznak, és soha nem jelentkeztetik ki emiatt az embereket.
-
 ## Több példány futtatása
 
-A legtöbb szervezetnek elég egy példány `CONNECT_STATE=memory` beállítással. Egy
-cím mögötti több példányhoz `CONNECT_STATE=redis` és `CONNECT_BINDINGS=firestore` kell,
-hogy az egyik példányon elkezdett bejelentkezés egy másikon is befejeződhessen, és minden
-példány ugyanazokat a Slack-kötéseket, visszavont telepítési azonosítókat és első bejelentkezéseket lássa. Közös
-`CONNECT_DATA_DIR` nem működik: az első Connect zárolja. A telepítésenkénti, címenkénti és
-példányszintű kérési korlátok példányonként érvényesek; a bejelentkezések, a GitHub-tokenek,
-a bot-tokenek, a címenkénti GIF-keresések, a visszavonások és a Slack-csapatok korlátai az
-állapottáron keresztül közösek.
+A legtöbb szervezetnek egyetlen, `CONNECT_STATE=memory` beállítású példány is elég. Egy címen álló több példányhoz `CONNECT_STATE=redis` és `CONNECT_BINDINGS=firestore` kell. Közös `CONNECT_DATA_DIR` nem működik: az első Connect zárolja.
 
 ## Szolgáltatói titok cseréje
 
@@ -323,6 +158,8 @@ Pecsétkulcs cseréjéhez tegyen egy új `cc-connect-config seal-key` bejegyzés
 `CONNECT_SEAL_KEYS` elejére, és tartsa meg a régi bejegyzést, amíg a pecsétjei
 nem frissültek.
 
+A szerver tulajdonosa az alkalmazásban cserélheti a saját szervere telepítési kulcsát; lásd: [A telepítési kulcs cseréje](/hu-HU/kezikonyv/referencia/connect/#a-telepítési-kulcs-cseréje).
+
 ## Alkalmazás módosítása
 
 A szerverek megjegyzik azokat az alkalmazás- és kliensazonosítókat, amelyeket az
@@ -334,25 +171,14 @@ szervertulajdonosoknak, hogy tudják: a felszólítás Öntől származik.
 
 ## Szerver letiltása
 
-Adja hozzá a telepítési azonosítóját a `CONNECT_DENY_INSTALLS` változóhoz, és
-indítsa újra. A tulajdonosa ezt látja: „A Connect letiltotta a szerver telepítési
-azonosítóját. Fordulj a Connect-szervered üzemeltetőjéhez.”, és minden Connectes bejelentkezés leáll rajta.
-
-A szerver a saját régi telepítési azonosítóját is visszavonja, amikor a tulajdonosa lecseréli a kulcsot. Igazolja, hogy az azonosító az övé, egy pecsétjével, amelyet ez a Connect készített hozzá, így csak az a szerver vonhat vissza azonosítót, amely már bejelentkeztetett valakit. A Connect a visszavont azonosítókat véglegesen megőrzi, így a régi kulcs és az ahhoz készült összes pecsét nem működik többé, és felszabadítja a régi azonosítóhoz kötött Slack-munkaterületeket. A már kiadott tokenek maguktól lejárnak: egy személyé legfeljebb 8 órán belül, egy boté 1 órán belül. A Connect legfeljebb 100 000 visszavont azonosítót tart nyilván; ennél többnél a rotáció elutasításra kerül, és a napló hibaszinten ezt jelzi.
+Adja hozzá a telepítési azonosítóját a `CONNECT_DENY_INSTALLS` változóhoz, és indítsa újra. A tulajdonosa ezt látja: „A Connect letiltotta a szerver telepítési azonosítóját. Forduljon a Connect-szerver üzemeltetőjéhez.”, és minden Connectes bejelentkezés leáll rajta. A már kiadott tokenek magától lejárnak: a személyekéi legfeljebb 8 órán belül, a botokéi 1 órán belül.
 
 ## Értesülés a támadásokról
 
-Egyetlen elutasított kérés kevés, ezért a Connect típusonként számolja az elutasításokat. Ha egy típus ismétlődik, `security.refusals` sort ír hibaszinten. Egy letiltott vagy visszavont szerver, amely továbbra is hívja a Connectet, azonnal számít, ahogy a rossz megerősítő kódok miatt véglegesen megszakított bejelentkezés is. A hibás aláírások, az újrajátszott kérések és a kimerült korlátok csak egy kitöréskor számítanak.
-
-A Connect minden befejezett bejelentkezést is figyel:
-
-- `security.install_first_seen`, figyelmeztetés: egy szerver először jelentkeztetett be valakit
-- `security.account_new_install`, hiba: olyan fiók, amely már bejelentkezett az egyik szerveren, bejelentkezett egy másikon. Így néz ki, amikor valakit becsapnak, hogy egy idegen szerverét hagyja jóvá, és így néz ki az is, ha valakinek két szervere van
-
-Az új és az ismert megkülönböztetéséhez a Connect a telepítési azonosítók és a fiókazonosítók kivonatait tartja nyilván a `sightings.txt` fájlban, sosem magukat az azonosítókat.
-
 1. Állítsa be a `CONNECT_SENTRY_DSN` változót, és adjon a Sentry-ben riasztási szabályt az új problémákra. A Sentry azt kapja meg, hogy mi történt és milyen gyakran, sosem a szervert, a címet vagy a fiókot
 2. Állítsa be a `CONNECT_LOG_PUSH_URL` változót, hogy minden naplósor egy saját naplótárolóban maradjon meg, így később utána tudjon nézni, melyik szerver, cím vagy fiók állt a történés mögött. Ezt a tárolót a Connectet üzemeltető fiókon kívül tartsa
+
+A riasztást érdemlő események a [Biztonsági naplóesemények](/hu-HU/kezikonyv/referencia/connect/#biztonsági-naplóesemények) alatt vannak felsorolva.
 
 ## Hibaelhárítás
 
@@ -364,16 +190,21 @@ amikor a tulajdonosa lecseréli a kulcsot; kérje el az újat.
 
 ### Egy szolgáltatóhoz tartozó minden bejelentkezés sikertelen
 
-Lehet, hogy hiányzik az egyik változója, ezért a Connect kihagyta a sávot. Ellenőrizze az
-indítási naplót és a fenti táblázatokat. A GitHubnak mind az öt kell: az
-alkalmazás-ID, a slug, a kliens-ID, a kliens titok és a privát kulcs; a Google-nak a kliens-ID és
-a titok is.
+Lehet, hogy hiányzik az egyik változója, ezért a Connect kihagyta a sávot. Ellenőrizze az indítási naplót. A GitHubhoz mind az öt kell: az alkalmazás-ID, a slug, a kliens-ID, a kliens titok és a privát kulcs; a Google-höz a kliens-ID és a titok is kell.
 
 ### A bejelentkezések átirányítási eltéréssel meghiúsulnak
 
 A szolgáltatónál regisztrált átirányítás nem egyezik pontosan a
 `CONNECT_PUBLIC_URL` értékével. Hasonlítsa össze a sémát, a hosztot, a portot, és
 csatolt Connect esetén a `/connect` útvonalat.
+
+### A hozzájárulási oldalon a folytatás után az „Ez a hivatkozás lejárt” üzenet jelenik meg
+
+Ha a naplóban `oauth.done_refused` bejegyzés látszik `origin` vagy `no_origin` okkal, a proxy eldobja az `Origin` vagy az `Sec-Fetch-Site` fejlécet, vagy a `CONNECT_PUBLIC_URL` nem az a cím, amelyet az emberek böngészői használnak.
+
+### Az AI-átnézések nem hagynak jóvá, a nagyobbakat pedig sikertelennek jelzik
+
+Ha egy személy által nyitott, változatlan pull request **Ship** átnézése megjegyzésként jelenik meg, vagy egy nagy átnézést sikertelennek jelez annak ellenére, hogy a GitHubon megjelenik, frissítse Connectjét a szerver verziójára.
 
 ### Mindenkinek újra be kellett jelentkeznie
 

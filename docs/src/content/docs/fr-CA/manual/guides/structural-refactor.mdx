@@ -2,16 +2,12 @@
 title: Refactoriser le code structurellement
 description: Demandez à un agent de trouver et de réécrire du code par sa forme plutôt que par son texte, puis de réviser le changement avant qu’il n’atterrisse.
 slug: fr-CA/manuel/guides/refactorisation-structurelle
-sourceHash: 8cc7571ce28b592247a814fe3603f4776347d3e4
+sourceHash: cae1e5df3741e4a75eb52a4b8679307fc27cc1af
 ---
 
-Ce guide vous montre comment amener un agent à effectuer un large changement mécanique — un codemod, une migration d’API en bloc, un motif dont vous voulez vous débarrasser — au moyen de la recherche et de la réécriture structurelles, le changement étant préparé pour révision avant que quoi que ce soit ne soit écrit.
+Utilisez cette méthode pour un changement mécanique de grande ampleur : un codemod, une migration d’API en masse, un motif que vous voulez voir disparaître. `ast_grep` fait correspondre du code par sa **forme**. `ast_edit` le réécrit. `resolve` valide ou écarte.
 
-`ast_grep` fait correspondre du code par sa **forme**. `ast_edit` le réécrit. `resolve` valide ou écarte.
-
-## Avant de commencer
-
-Les outils structurels couvrent les langages que le graphe de code analyse : Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB et Ada. Ils ont besoin des grammaires tree-sitter installées, ce qui est toujours le cas dans une version livrée — une grammaire manquante arrête le serveur plutôt que de dégrader la recherche.
+Les outils structurels couvrent les langages que le [graphe de code](/fr-CA/manuel/guides/recherche-de-code/#avant-de-commencer) analyse.
 
 ## Trouver la forme d’abord
 
@@ -25,25 +21,15 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 La sortie donne `file:line` ainsi que la source correspondante pour chaque site.
 
-### Ce que la syntaxe des motifs vous apporte
-
 | Jeton      | Correspond à                                    |
-| ---------- | ----------------------------------------------- |
+| ---------- | ------------------------------------------ |
 | `$NAME`    | N’importe quel nœud unique, capturé             |
 | `$$$NAME`  | Toute suite d’éléments frères — arguments, instructions |
 | `$_`       | N’importe quoi, capturé sans nom                |
 
-Le détail qui compte : **un `$NAME` répété doit capturer le même texte**.
+Un `$NAME` répété doit capturer le même texte ; le motif ci-dessus ne trouve donc **pas** `if (a != null) b.dispose()`. Le code situé dans les chaînes et les commentaires n’est jamais mis en correspondance.
 
-```
-if ($X != null) $X.dispose()
-```
-
-trouve une garde qui dispose ce qu’elle a testé. Il ne trouve **pas** `if (a != null) b.dispose()` — qui est habituellement le bogue que vous cherchiez. Aucune recherche textuelle ne peut exprimer cela.
-
-:::note[Il ne peut pas faire de correspondance à l’intérieur d’une chaîne ou d’un commentaire]
-Le motif est analysé par la même grammaire que le fichier, de sorte que `dispose(x)` écrit dans un commentaire de documentation ou un littéral de chaîne n’est pas un appel et n’est pas mis en correspondance. C’est là toute la raison de recourir à ceci plutôt qu’à `grep`.
-:::
+Si certaines occurrences sont une autre construction de la même forme, limitez `path` au répertoire qui contient celle que vous visez plutôt que de compliquer le motif.
 
 ### Quand le motif ne trouve rien
 
@@ -64,39 +50,21 @@ ast_edit(
 )
 ```
 
-Le résultat est une **proposition** :
-
-```
-(proposed) ast_edit: if ($X != null) $X.dispose() → $X?.dispose()
-12 replacements in 4 files:
-  lib/features/a/x.dart (3)
-  lib/features/b/y.dart (5)
-  …
-Nothing has been written. Call resolve with edit_id "edit_1" and action
-"accept" to apply it, or "discard" to drop it.
-```
-
-Rien n’est encore sur le disque. Lisez la liste, vérifiez quelques-uns des sites signalés par la recherche, puis :
+Le résultat est une **proposition** : le nombre de remplacements, les fichiers et un `edit_id`. Rien n’est encore sur le disque. Lisez la liste, vérifiez quelques-uns des sites signalés par la recherche, puis :
 
 ```
 resolve(edit_id: "edit_1", action: "accept")
 ```
 
-ou
+ou `action: "discard"` pour l’écarter.
 
-```
-resolve(edit_id: "edit_1", action: "discard")
-```
-
-:::caution[La validation est tout ou rien]
-Chaque fichier est comparé au contenu capturé au moment où le changement a été préparé. Si l’un d’eux a bougé — l’agent l’a modifié à la main, un formateur a tourné, une passe de diagnostics l’a réécrit — **l’ensemble** du changement est refusé et écarté. Une réécriture structurelle partiellement appliquée laisse un arbre qui ne compile ni sous l’ancienne forme ni sous la nouvelle.
-
-Relancez l’outil sur les fichiers actuels ; ne réessayez pas avec l’identifiant périmé.
+:::caution[Le commit est tout ou rien]
+Si un fichier a changé depuis la préparation de la modification (une modification à la main, un outil de formatage, une passe de diagnostic), l’**ensemble** du changement est refusé et écarté. Relancez l’outil sur les fichiers actuels ; ne réessayez pas l’identifiant périmé.
 :::
 
 ## Vérifier votre travail avec le compilateur
 
-L’intérêt de procéder structurellement, c’est l’ampleur. Les changements de grande ampleur sont exactement là où une réécriture d’apparence plausible casse un type. Demandez les diagnostics après avoir validé :
+Demandez des diagnostics après la résolution :
 
 ```
 lsp(action: "diagnostics", file: "*")
@@ -104,38 +72,20 @@ lsp(action: "diagnostics", file: "*")
 
 `file: "*"` lance le vérificateur du projet lui-même (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`) plutôt qu’une requête fichier par fichier — la bonne forme de question après un changement qui a touché quarante fichiers.
 
-## Exemple concret : migrer un appel
-
-Supposons que `log(msg, level)` devienne `log(level: level, message: msg)`.
-
-```
-ast_grep(pattern: "log($MSG, $LEVEL)", language: "dart")
-```
-
-Examinez les résultats. Si certains correspondent à un *autre* `log` à deux arguments, restreignez le motif en limitant `path` au répertoire qui contient celui que vous visez, plutôt que de tenter d’exprimer la différence dans le motif.
-
-```
-ast_edit(
-  pattern: "log($MSG, $LEVEL)",
-  rewrite: "log(level: $LEVEL, message: $MSG)",
-  path: "lib/features/telemetry",
-  language: "dart",
-)
-```
-
-Puis `resolve`, puis `lsp(action: "diagnostics", file: "*")`.
-
 ## Quand utiliser autre chose
 
 | Situation                                 | Meilleur outil                          |
-| ----------------------------------------- | --------------------------------------- |
+| ----------------------------------------- | ------------------------------------ |
 | Renommer un symbole                       | `lsp_rename` — il suit les références, pas les formes |
 | Trouver une chaîne, un commentaire ou un nom de fichier | `search` (contenu) / `search_files` (noms) |
 | « Qu’est-ce qui casse si je change ceci ? » | Le [graphe de code](/fr-CA/manuel/guides/recherche-de-code/) |
 | Un langage que les grammaires ne couvrent pas | `search` et `edit`                     |
 
-## Voir aussi
+## Guides connexes
+
+- [Rechercher du code avec le graphe de code](/fr-CA/manuel/guides/recherche-de-code/) — le côté symboles et impact
+
+## Concepts connexes
 
 - [Intelligence du code](/fr-CA/manuel/concepts/intelligence-du-code/) — pourquoi la correspondance structurelle n’est pas une expression régulière avec des étapes en plus
 - [Outils d’agent intégrés](/fr-CA/manuel/reference/outils-agent/) — la liste complète des arguments
-- [Rechercher du code avec le graphe de code](/fr-CA/manuel/guides/recherche-de-code/) — le côté symboles et impact

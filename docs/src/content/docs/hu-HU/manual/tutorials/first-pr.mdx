@@ -2,7 +2,7 @@
 title: Az első pull request átnézése
 description: Nyisson PR-t a munkapadon, olvassa el a diffet, írjon megjegyzést, hagyjon jóvá és fésüljön össze.
 slug: hu-HU/kezikonyv/oktatoanyagok/elso-pr
-sourceHash: 8a87867db559fb398e6581fac38c22ddaaa57795
+sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
 ---
 
 ## Mit ér el
@@ -14,86 +14,60 @@ Az oktatóanyag végére a következőkön lesz túl:
 - Átnézési ítéletet nyújtott be
 - Összefésülte a PR-t
 
-Előfeltételek: teljesített [Az első ügynök indítása](/hu-HU/kezikonyv/oktatoanyagok/elso-ugynok/) oktatóanyag, valamint egy nyitott pull request egy olyan repón, amely regisztrálva van ebben a munkaterületben. Az átnézési lépésekhez olyan PR-t válasszon, amelyet nem Ön nyitott meg — az **Átnézés** gomb a saját PR-jein rejtve van. Az összefésülés a saját szerzőségű PR-en is működik.
+Előfeltételek: elvégzett [Az első ügynök elindítása](/hu-HU/kezikonyv/oktatoanyagok/elso-ugynok/) oktatóanyag, valamint egy nyitott pull request egy olyan repón, amely regisztrálva van ebben a munkaterületben, és amelyet valaki más nyitott meg: a saját pull requestjeinél az **Átnézés** gomb rejtve van. Az összefésüléshez írási jogosultság szükséges a tárolóhoz.
 
 ## 1. lépés: A pull request megnyitása
 
 1. Kattintson az oldalsávban a **Pull requestek** elemre
 2. Keresse meg a PR-jét, és kattintson rá
 
-**Ellenőrzőpont.** A PR egy fülezett munkapadként nyílik meg — Áttekintés, Diff, Verziókezelés, Csevegés, Műveletek —, az **Áttekintés** fülre fókuszálva: a cím és a műveletek, a leírás és a tevékenységidővonal, valamint egy oldalsáv az állapottal, az átnézőkkel, a hozzárendeltekkel, az ellenőrzésekkel és a módosított fájlokkal. Ha ott egy fájlra kattint, az a Diff fülön ugrik elő. A **PR-átnézés** fül addig nem nyílik meg, amíg valaki nem kér MI-átnézést.
-
-:::note[Üres várólista „GitHub csatlakoztatása” felszólítással]
-Ez az állapot azt jelenti, hogy Ön nincs bejelentkezve a GitHubra a _szerveren_ — az Ön kliense soha nem tárol hitelesítő adatot. Kattintson a **Bejelentkezés: GitHub** gombra a **Beállítások → Ön → Profil → Kódtárhely** helyen, majd frissítse a listát.
-:::
+**Ellenőrzési pont.** A PR az **Áttekintés** fülön nyílik meg, a **Diff**, a **Verziókezelés**, a **Csevegés** és a **Műveletek** fülek mellett. A jobb oldali sávon felül az **Átnézés** és az **Összefésülés** látható, alatta a PR állapota, az átnézők, az ellenőrzések és a módosított fájlok.
 
 ## 2. lépés: A diff elolvasása
 
-Nyissa meg a **Diff** fület. A bal oldalon egy összecsukható fájlfa található, a diff fölötti sáv pedig commit-tartomány-választót tartalmaz — szűkítse a diffet egyetlen commitra vagy néhány egymást követő commitra —, valamint a fájlszámot és a futó hozzáadás- és törlésszámot.
+Nyissa meg a **Diff** fület. A `J` és a `K` billentyűvel lépkedhet a fájlok között, a `V` billentyűvel pedig megjelölheti az elolvasott fájlt megtekintettként.
 
-A diff eszköztárában lévő beállításgomb szabályozza a megjelenítést:
-
-- **Osztott** vagy **egységes** nézet
-- **Sorok tördelése**, illetve a hosszú sorok görgetése
-- **Kódbetű ligatúrák**
-
-Jelöljön meg egy fájlt megtekintettként, hogy kövesse a haladását egy nagy diffben. A billentyűzetes navigációt lásd: [Billentyűparancsok](/hu-HU/kezikonyv/referencia/billentyuparancsok/).
+**Ellenőrzési pont.** A megjelölt fájlok halványan megjelennek a bal oldali fájlfában.
 
 ## 3. lépés: Soron belüli megjegyzés írása
 
-1. Vigye az egérmutatót a diff egyik sorára — a margón megjelenik egy kis `+` pirula
-2. Kattintson rá, hogy megjegyzést fűzjön ahhoz a sorhoz, vagy előbb húzza függőlegesen egy tartomány kijelöléséhez
-3. Írja be az észrevételét. A beviteli mező két beküldési lehetőséget kínál:
-   - Az **Átnézés indítása** (vagy a **Hozzáadás az átnézéshez**, ha már folyamatban van egy átnézés) sorba állítja a megjegyzést. A szál a 4. lépésben leadott ítéletig **Függő átnézés** állapotot mutat.
-   - Az **Egyetlen megjegyzés hozzáadása** azonnal közzéteszi a GitHubon. A szál **Közzététel…**, majd **Szinkronizálva** állapotot mutat, és újrapróbálkozást kínál, ha a közzététel meghiúsul.
+1. Vigye az egérmutatót a diff egyik sorára: a margón megjelenik egy kis `+` jel
+2. Kattintson rá, hogy megjegyzést írjon ahhoz a sorhoz
+3. Írja be a visszajelzését, majd kattintson az **Átnézés indítása** gombra
 
-Ebben az oktatóanyagban használja az **Átnézés indítása** lehetőséget, hogy a megjegyzés az ítélettel együtt menjen ki.
+**Ellenőrzési pont.** A szál a **Függő átnézés** feliratot mutatja.
 
 :::caution[A sorba állított megjegyzés még nincs a GitHubon]
-Az **Átnézés indítása** / **Hozzáadás az átnézéshez** helyben tartja a megjegyzést, amíg ítéletet nem ad le. Kizárólag az **Egyetlen megjegyzés hozzáadása** tesz közzé azonnal. Az átnézés _törzse_, amelyet a 4. lépésben ír, külön piszkozat.
+Az **Átnézés indítása** gombbal hozzáadott megjegyzés csak akkor kerül fel, amikor a 4. lépésben beküldi az átnézést.
 :::
 
 ## 4. lépés: Átnézés benyújtása
 
-1. Kattintson az **Átnézés** gombra az Áttekintés műveletsorában — ugyanez a gomb a Diff fül eszköztárában is megtalálható. Saját szerzőségű PR-en, valamint lezárt vagy összefésült PR-en rejtve van.
-2. Írjon összefoglalót a beviteli mezőbe. Az automatikusan piszkozatként mentődik, így bezárhatja az átfedő nézetet, és később visszatérhet.
-3. Válasszon ítéletet:
-   - **Módosítás kérése**
-   - **Megjegyzés**
-   - **Jóváhagyás**
+1. Kattintson a sáv tetején lévő **Átnézés** gombra
+2. Írjon összefoglalót a beviteli mezőbe. Piszkozatként mentődik, így bezárhatja, és később visszatérhet.
+3. Kattintson a **Jóváhagyás** gombra
 
-Az ítélet maga a gomb. A **Jóváhagyás** vagy a **Módosítás kérése** után a gomb címkéje **Jóváhagyva**, illetve **Kért módosítások** lesz. A **Megjegyzés** ítéletnél a gomb címkéje **Átnézés** marad.
-
-**Ellenőrzőpont.** A gomb felirata „Jóváhagyva” vagy „Kért módosítások”, ha e kettő valamelyikét választotta.
+**Ellenőrzési pont.** A gomb most a **Jóváhagyva** feliratot mutatja, a soron belüli megjegyzése pedig az átnézéssel együtt elküldésre került.
 
 ## 5. lépés: Összefésülés
 
-Az **Összefésülés** gomb akkor jelenik meg, amikor a GitHub összefésülhetőnek jelenti a PR-t — nincs a saját jóváhagyásához kötve. A színe a készenlétet jelzi, nem az engedélyt: elsődleges, amikor a szükséges jóváhagyások és ellenőrzések zöldek, másodlagos, amíg egy ellenőrzés még fut, destruktív, amikor egy kért átnéző még nem hagyott jóvá, vagy egy ellenőrzés megbukik.
+1. Kattintson a sáv tetején lévő **Összefésülés** gombra
+2. Válassza a **Squash és összefésülés** lehetőséget
+3. Ha szeretné, szerkessze az előre kitöltött commit címét és leírását
+4. Kattintson a **Pull request összefésülése** gombra
 
-1. Kattintson az **Összefésülés** gombra
-2. Válasszon módszert: **Squash és összefésülés**, **Összefésülési commit létrehozása** vagy **Rebase és összefésülés**
-3. Az első kettőnél szerkessze az előre kitöltött commit címet és üzenetet
-4. Erősítse meg
-
-A nyitott problémák — „Ellenőrzések sikertelenek”, „Néhány átnézés függőben van” — a megerősítés előtt a felugró panelen listázódnak.
+Minden még akadályozó tényező, például az „Ellenőrzések sikertelenek” vagy a „Néhány átnézés függőben van” üzenet, a megerősítés előtt fel van sorolva.
 
 :::caution[Az összefésülés visszafordíthatatlan]
-Az összefésülés commitokat pushol a GitHubra. Soha nem kerül be a Control Center visszavonási veremébe, és innen nem vonható vissza.
+Az összefésülés módosítja a tárolót a GitHubon, és a Control Centerből nem vonható vissza.
 :::
 
-Az összefésülés után egy `PrMerged` domainesemény indul; az analitika és az értesítések fogyasztják. Arról, hogy még ki figyel rá, lásd: [Domainesemények](/hu-HU/kezikonyv/referencia/domainesemenyek/).
+**Ellenőrzési pont.** Megjelenik a „Pull request összefésülve” üzenet, a PR állapota pedig **Összefésülve**.
 
-## Átnézés MI-vel
-
-A Control Center átnéző pipeline-t állíthat egy nyitott PR-re, de csak akkor, ha Ön kéri: a `pr_review` sablonnak kizárólag kézi eseményindítója van.
-
-1. Nyissa meg a túlcsordulásmenüt az Áttekintés műveletsorában, és válassza a **Kérdezze az AI-t** lehetőséget. A Control Center elindítja a futást, és megnyitja a **PR-átnézés** fület, így figyelemmel kísérheti a szakértők munkáját.
-2. Az átnéző ügynökök átnézési csomópontokként rögzítik a megállapításaikat a PR terében; egy utolsó lépés egyetlen jelentéssé konszolidálja őket.
-
-A pipeline szándékosan nem posztol a GitHubra — a konszolidálás után véget ér. A közzététel külön lépés, amelyet Ön tesz meg a **PR-átnézés** fül **Közzététel a GitHubon** gombjával. Lásd: [MI-alapú átnézés használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/mi-atnezes/).
+Ha azt szeretné, hogy ügynökök átnézzék helyette a pull requestet, olvassa el az [AI-alapú átnézés használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/mi-atnezes/) útmutatót.
 
 ## Összefoglalás
 
-Megnyitott egy PR-t a munkapadon, elolvasta a diffet szintaxiskiemeléssel, soron belüli megjegyzést írt hozzá, ítéletet adott le, és összefésülte — anélkül, hogy elhagyta volna az alkalmazást.
+Megnyitott egy PR-t a munkapadon, elolvasta a diffet, soron belüli megjegyzést hagyott rajta, jóváhagyta, majd összefésülte, anélkül, hogy elhagyta volna az alkalmazást.
 
 **Következő:** [Az első pipeline felépítése](/hu-HU/kezikonyv/oktatoanyagok/elso-pipeline/) több lépésből álló munkafolyamatok automatizálásához.

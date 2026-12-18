@@ -2,7 +2,7 @@
 title: تحلیل‌های استفاده
 description: وقتی تحلیل‌های استفاده روشن است Control Center چه چیزی را ثبت می‌کند، چه کسی تصمیم می‌گیرد و چه چیزی هرگز ارسال نمی‌شود.
 slug: fa-IR/راهنمای-کاربر/مرجع/تحلیل-استفاده
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center می‌تواند **رویدادهای استفادهٔ مستعار** را به یک نمونهٔ [Umami](https://umami.is) بفرستد. تحلیل‌های استفاده **تا وقتی گردانندهٔ سرور روشنشان نکند خاموش‌اند**. این تنظیم متعلق به سرور است و برای همهٔ کلاینت‌های متصل به آن اعمال می‌شود: اپ دسکتاپ، اپ وب، تلفن و خود سرور.
@@ -19,7 +19,7 @@ Control Center می‌تواند **رویدادهای استفادهٔ مستع�
 | `DO_NOT_TRACK=1` | محیط `cc_server` | گزارش‌دهی خود سرور را متوقف می‌کند، فارغ از وضعیت کلید. کلاینت‌ها همچنان از کلید پیروی می‌کنند |
 | سرور نمایشی | خودکار | سرور نمایشی عمومی از طرف خودش چیزی نمی‌فرستد. بازدیدکنندگان نمی‌توانند کلید را تغییر دهند |
 
-کلاینت‌ها تنظیم را از سرور می‌خوانند (`telemetry.config` و سپس به‌صورت زنده از طریق `telemetry.watch`). تا پاسخ برسد، رویدادها در یک بافر کوچک در حافظه منتظر می‌مانند. اگر پاسخ منفی باشد، بافر دور ریخته می‌شود. خاموش کردن کلید هر چیزی را که هنوز در صف است دور می‌ریزد و ارسال را بی‌درنگ در همهٔ کلاینت‌ها متوقف می‌کند.
+تا وقتی یک کلاینت تنظیم را از سرور نخوانده باشد، رویدادهای آن در یک بافر کوچک در حافظه منتظر می‌مانند و اگر پاسخ منفی باشد دور ریخته می‌شوند. خاموش‌کردن کلید هر چیزی را که هنوز در صف است دور می‌ریزد و ارسال را در همهٔ کلاینت‌ها بی‌درنگ متوقف می‌کند.
 
 ## چه چیزی هرگز ارسال نمی‌شود
 
@@ -91,7 +91,7 @@ Umami افزون بر این، نشانی IP درخواست را دریافت م
 | `focus_mode_ended` | `elapsed_s`، `planned_minutes`، `completed` | حالت تمرکز تمام شد، زودتر یا وقتی زمانش به سر رسید |
 | `dictation_started` |  | دیکته در کادر نوشتن شروع شد |
 | `dictation_ended` | `outcome` (`completed`، `cancelled`، `failed`)، `duration_s`، `transcript_chars`، `error_kind` | دیکته تمام شد. فقط طول متن رونویسی ثبت می‌شود |
-| `pipeline_run_requested` | `workspace_id`، `template_id`، `trigger`، `dry_run`، `started` | اپ از سرور خواست یک پایپ‌لاین را اجرا کند |
+| `pipeline_run_requested` | `workspace_id`، `pipeline_id`، `trigger`، `dry_run`، `started` | اپ از سرور خواست یک پایپ‌لاین را اجرا کند |
 | `pipeline_run_retried` | `workspace_id`، `pipeline_run_id` | اجرای ناموفقی دوباره امتحان شد |
 | `pipeline_run_cancel_requested` | `workspace_id`، `pipeline_run_id` | اجرایی از داخل اپ لغو شد |
 | `pipeline_step_killed` | `workspace_id`، `step_run_id` | یک مرحلهٔ در حال اجرا به‌اجبار متوقف شد |
@@ -128,7 +128,7 @@ Umami افزون بر این، نشانی IP درخواست را دریافت م
 | `agent_run_completed` | `agent_id`، `workspace_id`، `conversation_id`، `run_id`، `status`، `error_family`، `role`، `adapter`، `model`، `effort`، `task_family`، `subagent`، `pipeline`، `resumed_native_session`، `duration_ms`، `time_to_first_token_ms`، `input_tokens`، `output_tokens`، `thought_tokens`، `cache_read_tokens`، `cache_write_tokens`، `output_rejections`، `cost_usd` | اجرای یک عامل تمام شد |
 | `agent_awaiting_input` | `kind` (`approval`، `question`، `credential`)، `workspace_id`، `agent_id`، `conversation_id` | عاملی برای منتظر ماندن برای یک شخص متوقف شد |
 | `agent_action_blocked` | `workspace_id`، `agent_id`، `space_id`، `source` | سیاست اقدام، اقدامی از یک عامل را رد کرد |
-| `pipeline_run_finished` | `outcome` (`completed`، `failed`، `cancelled`)، `workspace_id`، `pipeline_run_id`، `template_id`، `trigger`، `duration_ms`، `active_ms`، `attempt_count`، `template_version`، `cost_micros`، `tokens`، `dry_run`، `sub_pipeline` | اجرای یک پایپ‌لاین پایان یافت. `trigger` برابر `manual`، نوع رویدادی که آن را شروع کرد، یا فقط نوعِ یک تریگر نام‌دار (`webhook`) است |
+| `pipeline_run_finished` | `outcome` (`completed`، `failed`، `cancelled`)، `workspace_id`، `pipeline_run_id`، `pipeline_id`، `trigger`، `duration_ms`، `active_ms`، `attempt_count`، `pipeline_version`، `cost_micros`، `tokens`، `dry_run`، `sub_pipeline` | اجرای یک پایپ‌لاین پایان یافت. `trigger` برابر `manual`، نوع رویدادی که آن را شروع کرد، یا فقط نوعِ یک تریگر نام‌دار (`webhook`) است |
 | `pull_request_published` | `workspace_id`، `pr_id` | یک pull request از یک فضا منتشر شد |
 | `pull_request_merged` | `workspace_id`، `pr_id`، `agent_id` | یک pull request که عاملی باز کرده بود ادغام شد |
 | `meeting_recorded` | `workspace_id`، `meeting_id`، `transcript_chars` | ضبط یک جلسه ذخیره شد |
@@ -153,11 +153,13 @@ Umami افزون بر این، نشانی IP درخواست را دریافت م
 
 ## فرستادن یک ساخت به نمونه‌ای دیگر
 
-مقصد هنگام ساخت تعیین می‌شود:
+مقصد هنگام ساخت ثابت می‌شود:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-آداپتور ارائه‌دهنده در `packages/cc_analytics` است. پشتیبانی از یک سرویس تحلیل دیگر یعنی افزودن یک آداپتور در همان‌جا. طرح ردیابی و قواعد حریم خصوصی همان می‌مانند.
+## همچنین ببینید
+
+- [رابط خط فرمان cc_server](/fa-IR/راهنمای-کاربر/مرجع/cc-server-cli/#متغیرهای-محیطی-دیگر): `DO_NOT_TRACK` و `CC_ANALYTICS_DEBUG`

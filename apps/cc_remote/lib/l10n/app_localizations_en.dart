@@ -2546,6 +2546,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionHostExecution => 'Run commands on the host';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'Change spaces, conversations and runs';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'Delete spaces, pipelines and runs';
+
+  @override
+  String get permissionAutomationChange =>
+      'Change pipelines, triggers and schedules';
+
+  @override
+  String get permissionRunStart => 'Start runs in other spaces and pipelines';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'Your $provider sign-in has lapsed. Sign in again.';
   }

@@ -2,13 +2,13 @@
 title: Commandes slash
 description: Toutes les commandes que vous pouvez saisir dans le compositeur, ce qu’elles font et où elles s’exécutent.
 slug: fr-FR/manuel/reference/commandes-slash
-sourceHash: 38430a6315b112c92a7806d1c28dff8a0285e363
+sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
 ---
 
 Commandes saisies dans le compositeur d’un espace. Elles se répartissent en trois groupes selon l’endroit où elles prennent effet, et cette différence compte : une commande **locale** ne circule jamais comme message, si bien qu’elle n’apparaît pas dans la transcription et n’atteint aucun agent.
 
 | Où elle s’exécute | Ce que cela signifie                                                                               |
-| ----------------- | -------------------------------------------------------------------------------------------------- |
+| ------------- | ---------------------------------------------------------------------------------- |
 | **Local**         | Traitée dans le client (ou par une opération serveur amorcée par le client). La commande ne circule jamais comme message, donc aucun agent ne la voit. |
 | **Latéral**       | Un seul appel au modèle côté serveur à propos de la conversation. La conversation n’est pas modifiée. |
 | **Lancement**     | Définit un mode ou une directive pour l’exécution que le message démarre.                           |
@@ -19,27 +19,21 @@ Commandes saisies dans le compositeur d’un espace. Elles se répartissent en t
 
 ### `/plan`
 
-**Local → lancement.** Arme le mode plan sur la conversation : un arbre de travail entièrement en lecture seule et une surface d’outils plafonnée à `read`. Le livrable de l’agent est un plan, pas une modification. Un `/plan` seul ne fait que basculer le mode et ne circule jamais comme message ; avec un prompt, c’est le reste de la ligne qui démarre l’exécution.
+**Local → lancement.** Arme le mode plan sur la conversation : un arbre de travail entièrement en lecture seule et une surface d’outils plafonnée à `read`. Un `/plan` seul ne fait que basculer le mode et ne circule jamais comme message ; avec un prompt, c’est le reste de la ligne qui démarre l’exécution.
 
 ### `/goal [flags] <objective>`
 
 **Lancement.** Lance un objectif durable : l’agent travaille sur l’objectif par segments, à travers les redémarrages, jusqu’à ce que le serveur vérifie qu’il est terminé, qu’une personne le clôt ou qu’il atteigne une limite. Voir [Poursuivre un objectif](/fr-FR/manuel/guides/poursuivre-objectif/).
 
-Saisir `/goal` avec du texte ouvre d’abord l’**entretien d’objectif** — une courte passe qui demande des critères de réussite qu’un évaluateur peut trancher sans jugement, les vérifications qui doivent réussir, les limites du périmètre et les conditions d’arrêt, puis propose un vérificateur distinct, des segments neufs et la réponse à ses propres questions. Chaque étape propose *Ignorer et lancer tel quel* : l’entretien est une valeur par défaut, non un passage obligé.
+Saisir `/goal` avec du texte ouvre d’abord l’**entretien d’objectif** — une courte passe qui demande des critères de réussite qu’un évaluateur peut trancher sans jugement, les vérifications qui doivent réussir, les limites du périmètre et les conditions d’arrêt, puis propose un vérificateur distinct, des segments neufs et la réponse à ses propres questions. Chaque étape propose **Ignorer et lancer tel quel**.
 
-Les options peuvent figurer n’importe où dans le message : `--budget <dollars>` (le budget de l’objectif, 50 par défaut), `--max <N>` (un plafond de segments), `--days <N>` (une échéance), `--check "<command>"` (jusqu’à 5), `--checker <agent>`, `--fresh` et `--unattended wait|assume`. Une option inconnue ou répétée est refusée et le brouillon reste dans la zone de saisie. Un nombre au début de l’objectif fait partie de l’objectif. Les sections `## Success criteria`, `## Boundaries`, `## Stop conditions` et `## Checks` deviennent le contrat de l’objectif.
+Les options peuvent figurer n’importe où dans le message : `--budget <dollars>` (le budget de l’objectif, 50 par défaut), `--max <N>` (un plafond de segments), `--days <N>` (une échéance), `--check "<command>"` (jusqu’à 5), `--checker <agent>`, `--fresh` et `--unattended wait|assume` ; [Démarrer un objectif](/fr-FR/manuel/guides/poursuivre-objectif/#démarrer-un-objectif) explique ce que fait chacune. Une option inconnue ou répétée est refusée et le brouillon reste dans la zone de saisie. Les sections `## Success criteria`, `## Boundaries`, `## Stop conditions` et `## Checks` deviennent le contrat de l’objectif.
 
-`/goal pause`, `/goal resume` et `/goal drop` ne sont pas des commandes slash. La pause, la reprise et l’arrêt se trouvent sur la carte de l’objectif dans le panneau **Général** de la conversation, et sur la page de l’objectif (barre latérale → **Objectifs**). La reprise, ainsi que le relèvement du budget, reviennent à la personne qui a lancé l’objectif.
-
-:::note[Pourquoi interrompre, au fond]
-Un objectif autonome est le seul endroit où un brief vague coûte vraiment cher. L’exécution travaille pendant des heures sur un objectif dont personne n’a défini le « terminé », puis annonce une réussite selon ses propres critères. Cinq questions coûtent moins cher qu’une exécution nocturne qui s’est terminée quand bon lui semblait.
-:::
+`/goal pause`, `/goal resume` et `/goal drop` ne sont pas des commandes slash. La pause, la reprise et l’arrêt se trouvent sur la carte de l’objectif dans le panneau **Général** de la conversation, et sur l’onglet de l’objectif.
 
 ### `/loop [every <interval>] [flags] <prompt>`
 
 **Lancement.** Crée une planification qui réveille l’agent avec le prompt maintenant, puis à nouveau : à chaque intervalle (60 secondes au minimum), ou, sans `every`, après un délai que l’agent choisit à chaque fois (1 à 60 minutes). `--max <N>` plafonne les exécutions, `--days <N>` la termine (30 jours par défaut), `--budget <dollars>` plafonne sa dépense. Voir [Planifications et relances](/fr-FR/manuel/guides/planifications-relances/).
-
-`/loop` ne lance plus d’objectif, et un nombre en tête n’est pas un nombre d’exécutions.
 
 ### `/schedule <when> [flags] <prompt>`
 
@@ -47,15 +41,13 @@ Un objectif autonome est le seul endroit où un brief vague coûte vraiment cher
 
 ### `/refine`
 
-**Lancement.** Demande une courte revue en lecture seule du travail de la conversation, qui peut proposer des améliorations de la mémoire, des politiques, des notes d’agent ou des compétences. Les propositions attendent sur la page **Améliorations** jusqu’à ce que quelqu’un les accepte. Au plus une revue par conversation toutes les 20 minutes.
+**Lancement.** Demande une courte revue en lecture seule du travail de la conversation, qui peut proposer des améliorations de la mémoire, des politiques, des notes d’agent ou des compétences. Les propositions attendent sur l’onglet **Améliorations** de [**Paramètres → Espace de travail → Mémoire**](/fr-FR/manuel/guides/gerer-memoire/#décider-des-améliorations) jusqu’à ce que quelqu’un les accepte. Au plus une revue par conversation toutes les 20 minutes.
 
-`/goal`, `/loop`, `/schedule` et `/refine` n’agissent que dans un message que vous tapez vous-même ; depuis un agent, un pipeline ou une relance, le même texte est un message ordinaire. Un `/goal`, `/loop` ou `/schedule` qui ne peut pas être lu conserve votre brouillon, et une ligne au-dessus du texte dans la zone de saisie indique ce qui ne va pas.
+`/goal`, `/loop`, `/schedule` et `/refine` n’agissent que dans un message que vous tapez vous-même, quel que soit l’adaptateur ; depuis un agent, un pipeline ou une relance, le même texte est un message ordinaire. Un `/goal`, `/loop` ou `/schedule` qui ne peut pas être lu conserve votre brouillon, et une ligne au-dessus du texte dans la zone de saisie indique ce qui ne va pas.
 
 ### `/vibe [task]`
 
-**Lancement.** Transforme la session en **directeur** : ses propres outils se réduisent à `read` et à cinq verbes de worker, et des workers en arrière-plan se chargent des modifications. Voir [Diriger des workers en arrière-plan](/fr-FR/manuel/guides/diriger-workers-arriere-plan/).
-
-Les workers ne survivent jamais au mode : le quitter les tue tous.
+**Lancement. Harnais intégré uniquement.** Transforme la session en **directeur** : ses propres outils se réduisent à `read` et à cinq verbes de worker, et des workers en arrière-plan se chargent des modifications. Voir [Diriger des workers en arrière-plan](/fr-FR/manuel/guides/diriger-workers-arriere-plan/).
 
 ---
 
@@ -63,35 +55,29 @@ Les workers ne survivent jamais au mode : le quitter les tue tous.
 
 ### `/compact`
 
-**Local → serveur.** Replie l’historique plus ancien dans un résumé ancré et poursuit sur le contexte compacté. Aucun argument à l’attention du modèle : la commande ne circule jamais comme message, et la passe de compactage n’accepte aucune indication d’orientation.
+**Local → serveur.** Replie l’historique plus ancien dans un résumé ancré et poursuit sur le contexte compacté. Ne prend aucun argument. Pendant qu’un agent travaille encore, la commande est refusée avec « Un agent travaille encore. Compactez lorsque le tour est terminé. »
 
 ### `/shake [target]`
 
 **Local → serveur.** Écarte le contenu lourd **sans** le résumer : aucun appel au modèle, chaque mot est conservé, seul le volume que personne n’allait relire est effacé.
 
 | Cible         | Ce qui est écarté                                   |
-| ------------- | --------------------------------------------------- |
+| ------------- | --------------------------------- |
 | `tool_output` | Les anciens résultats d’outils sans incident (par défaut) |
 | `images`      | Les anciennes captures d’écran, dont le texte est conservé |
 | `all`         | Les deux                                           |
-
-C’est l’échappatoire pour « mon contexte est lourd, mais je ne veux pas de résumé ».
 
 ### `/context [agent]`
 
 **Local.** Ouvre l’explorateur de contexte de l’agent de cette conversation dans un onglet qui lui est propre : chaque segment et chaque partie de sa fenêtre de contexte — prompt système, skills, fichiers de contexte, schémas d’outils, historique et images — avec ce que chacun coûte et le contenu intégral qui se trouve derrière.
 
-L’onglet est indexé sur le couple (espace, agent), donc l’exécuter deux fois refocalise un seul onglet au lieu d’empiler des copies de la même répartition.
-
-Dans un espace comptant **plus d’un agent**, un `/context` seul ouvre la fenêtre que lit l’indicateur d’utilisation du contexte de l’en-tête — l’agent qui a travaillé ici en dernier, celui dont le message se trouve au bas du fil — et l’onglet est étiqueté `Contexte · <name>` pour indiquer à qui il appartient. Nommez-en un autre pour basculer : `/context qa` (le `@` est facultatif). Un nom saisi est résolu exactement, jamais approximativement : deux agents détiennent deux fenêtres différentes, donc une quasi-correspondance qui ouvrirait l’autre serait une réponse d’apparence plausible à une question que vous n’avez pas posée.
-
-Le même explorateur se cache derrière la puce d’utilisation du contexte dans l’en-tête de l’espace, qui suit ce même agent — la commande et la puce ne peuvent jamais diverger sur ce que « le contexte » signifie ici.
+Dans un espace comptant **plus d’un agent**, un `/context` seul ouvre la fenêtre que lit l’indicateur d’utilisation du contexte de l’en-tête — l’agent qui a travaillé ici en dernier, celui dont le message se trouve au bas du fil — et l’onglet est étiqueté `Context · <name>` pour indiquer à qui il appartient. Nommez-en un autre pour basculer : `/context qa` (le `@` est facultatif). Un nom saisi doit correspondre exactement.
 
 ---
 
 ## Poser des questions sur la conversation
 
-Ces commandes consomment un appel au modèle et **ne modifient jamais la conversation**. Le prochain vrai tour de l’agent voit exactement ce qu’il aurait vu de toute façon, ce qui constitue toute la valeur de la question.
+Ces commandes consomment un appel de modèle et **ne modifient jamais la conversation**.
 
 ### `/handoff [focus]`
 
@@ -100,10 +86,6 @@ Ces commandes consomment un appel au modèle et **ne modifient jamais la convers
 ### `/btw <question>`
 
 **Latéral.** Répond à une question sur le travail effectué jusqu’ici sans ajouter la question ni la réponse à la transcription.
-
-:::note[Deux commandes, une seule implémentation]
-Les deux ont la même forme : prendre la conversation telle qu’elle est, lui poser une seule question, ne conserver ni l’une ni l’autre. Implémentées une seule fois, pour qu’elles ne puissent pas dériver vers deux notions différentes du « contexte jusqu’ici ».
-:::
 
 ---
 
@@ -119,7 +101,7 @@ Les deux ont la même forme : prendre la conversation telle qu’elle est, lui 
 
 ### `/dump`
 
-**Local.** Copie la transcription dans le presse-papiers au format markdown, avec les appels d’outils dans des blocs repliables. Le raisonnement est volontairement exclu : une transcription collée dans un rapport de bug est lue par un humain.
+**Local.** Copie la transcription dans le presse-papiers au format markdown, avec les appels d’outils dans des blocs repliables. Le raisonnement est exclu.
 
 ---
 
@@ -131,27 +113,30 @@ Les deux ont la même forme : prendre la conversation telle qu’elle est, lui 
 
 ### `/skill:<name> [args]`
 
-**Lancement.** Applique un skill installé. Les skills vivent sous leur propre préfixe `skill:`, de sorte qu’ils ne partagent aucun espace de noms avec les commandes intégrées — sans cela, un skill nommé `plan` serait définitivement inaccessible.
+**Lancement. Harnais intégré uniquement.** Applique une compétence installée.
 
 ### `/<your-command> [args]`
 
-**Lancement.** Tout fichier markdown situé dans le dépôt sous `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` ou `.opencode/commands`. Un fichier imbriqué `foo/bar.md` est également accessible sous la forme `foo:bar`.
+**Lancement. Harnais intégré uniquement.** Tout fichier markdown situé dans le dépôt sous `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` ou `.opencode/commands`. Un fichier imbriqué `foo/bar.md` est également accessible sous la forme `foo:bar`.
 
-Gabarits : `$1`, `$@`, `$@[start:length]` et `$ARGUMENTS`. Le frontmatter peut définir `description` (autocomplétion du compositeur). `allowed-tools` et `model` sont lus dans le fichier, mais l’invocation d’une commande utilisateur ne fait actuellement que substituer les arguments dans le corps — ils ne changent ni le modèle ni la surface d’outils de l’exécution.
-
-Les skills ne sont atteints que par `/skill:<name>`, si bien qu’une commande écrite par un utilisateur n’entre jamais en collision avec l’un d’eux.
+Modèles : `$1`, `$@`, `$@[start:length]` et `$ARGUMENTS` ; sans marqueur, les arguments sont ajoutés au corps. Le corps de la commande remplace votre message ; le frontmatter, comme `allowed-tools` ou `model`, ne modifie ni le modèle ni la surface d’outils de l’exécution. Les commandes du dépôt n’apparaissent pas dans l’autocomplétion de la zone de saisie.
 
 ---
 
 ## Mots-clés magiques
 
-Ce ne sont pas des commandes. Un mot en minuscules isolé, n’importe où dans un prompt, attache une instruction cachée pour ce tour.
+Ce ne sont pas des commandes. Sur le harnais intégré, un mot en minuscules isolé, n’importe où dans un prompt, attache une instruction cachée pour ce tour.
 
 | Mot           | Effet                                                              |
 | ------------- | ------------------------------------------------------------------ |
 | `ultrathink`  | Effort de raisonnement maximal pour le tour                        |
 | `orchestrate` | Déléguer le travail indépendant en parallèle et vérifier chaque phase |
 
-Le mécanisme de correspondance est volontairement strict sur les frontières. `orchestrate,` correspond ; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` et `orchestrate()` ne correspondent pas, et les blocs de code délimités, les segments en ligne et les sections XML sont masqués au préalable. Sans cela, coller une trace de pile changerait le comportement de l’agent.
+`orchestrate,` correspond ; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` et `orchestrate()` ne correspondent pas, et les mots situés dans les blocs de code délimités, le code en ligne et les sections XML sont ignorés.
 
----
+## Voir aussi
+
+- [Discuter avec un agent](/fr-FR/manuel/guides/discuter-avec-agent/)
+- [Utiliser le mode plan](/fr-FR/manuel/guides/mode-plan/)
+- [Poursuivre un objectif](/fr-FR/manuel/guides/poursuivre-objectif/)
+- [Historique des conversations](/fr-FR/manuel/concepts/historique-des-conversations/)

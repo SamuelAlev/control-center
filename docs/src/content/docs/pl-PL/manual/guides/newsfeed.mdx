@@ -3,20 +3,10 @@ title: Kuratoruj swój newsfeed
 description: Dodawaj kanały RSS/Atom i zarządzaj nimi, czytaj artykuły z blokowaniem treści i wiedz, że Twoje kanały podążają za Tobą w każdym obszarze roboczym.
 dateModified: 2026-09-19
 slug: pl-PL/podrecznik/poradniki/newsfeed
-sourceHash: c1da09f77eb9fd8d38fdc707694d567a7c6a8cd0
+sourceHash: 87b862081b9fe017e565ffb0bd88849540cd475c
 ---
 
-Ten poradnik pokazuje, jak kształtować newsfeed: z jakich źródeł pobiera treści,
-jak czyta się artykuły i co robi blokowanie treści.
-
-:::caution[Newsfeed należy do użytkownika, a nie do obszaru roboczego]
-Kanały i artykuły należą do zalogowanego użytkownika: lista kanałów, stan
-przeczytania i zakładki podążają za Tobą do każdego obszaru roboczego i na każde
-urządzenie, z którego się logujesz, i nie widzi ich żaden inny użytkownik. Kanały
-są przechowywane w globalnej bazie danych serwera, więc adres `/newsfeed` zawiera
-identyfikator obszaru roboczego tylko dlatego, że robi tak każda trasa w
-aplikacji.
-:::
+Twoje kanały, stan przeczytania i zakładki należą wyłącznie do Ciebie: podążają za Tobą do każdego obszaru roboczego i na każde urządzenie, na którym się logujesz, a żaden inny członek ich nie widzi.
 
 ## Czytaj artykuły
 
@@ -26,16 +16,11 @@ aplikacji.
 3. Zawęź listę polem wyszukiwania lub selektorem źródła
 4. Przełączaj między siatką magazynową i gęstą listą przyciskami układu
 
-Otwarcie artykułu oznacza go jako przeczytany. Użyj **Oznacz wszystkie jako
-przeczytane** w nagłówku strony — pojawia się tylko wtedy, gdy coś jest
-nieprzeczytane — aby za jednym razem uporać się z zaległościami, a kontrolki
-zakładki na karcie, aby zapisać artykuł na później.
-
-Wybrany układ jest zachowywany między uruchomieniami.
+Otwarcie artykułu oznacza go jako przeczytany. **Oznacz wszystkie jako przeczytane** w nagłówku strony czyści zaległości; kontrolka zakładki na karcie zapisuje artykuł na później.
 
 ## Dodaj kanał
 
-1. Otwórz **Ustawienia → Ty → Ogólne** (ikona ustawień w nagłówku newsfeeda
+1. Otwórz **Ustawienia → Ty → Newsfeed** (ikona ustawień w nagłówku newsfeeda
    otwiera ją na **Newsfeed**)
 2. W karcie **Kanały** naciśnij **Dodaj kanał**
 3. Wpisz **nazwę** i **adres URL kanału** (RSS lub Atom)
@@ -47,82 +32,37 @@ Punkt kontrolny: kanał pojawia się na liście **Kanały**, a jego artykuły tr
 tam po pierwszym pobraniu. Adres URL, który jest już subskrybowany, zostaje
 odrzucony z komunikatem „Kanał z tym adresem URL już istnieje.”
 
-Przy pierwszym użyciu każdy użytkownik otrzymuje czternaście kanałów: Control
-Center, The Verge, TechCrunch, Hacker News, ByteByteGo, Product Hunt, TLDR AI,
-Import AI, The Pragmatic Engineer, Martin Fowler, Will Larson's Irrational
-Exuberance, The Engineering Manager, Lea Verou i CSS-Tricks.
+Serwer pobiera kanały, więc kanał w sieci prywatnej lub na samym komputerze serwera jest odrzucany. Czternaście kanałów jest dodawanych dla każdego użytkownika przy pierwszym użyciu.
 
 ## Zarządzaj kanałami
 
-Każdy wiersz listy **Kanały** daje trzy elementy sterujące:
-
-| Element sterujący | Działanie                                                           |
-| ----------------- | ------------------------------------------------------------------- |
-| Przełącznik      | Wyłącza kanał. Wyłączony wiersz jest przygaszony i nie jest już pobierany |
-| Ikona odświeżania | Pobiera teraz tylko ten kanał                                      |
-| Ikona kosza      | Usuwa kanał po potwierdzeniu                                        |
-
-**Odśwież wszystko** na górze listy pobiera każdy włączony kanał.
-
-Podtytuł kanału pokazuje jego opis i to, jak dawno temu został pobrany; w
-przypadku kanału, który zawiódł, w tym miejscu pojawia się błąd w kolorze
-ostrzegawczym.
+Każdy wiersz na liście **Kanały** ma przełącznik, który zatrzymuje pobieranie, ikonę odświeżania i ikonę usuwania. **Odśwież wszystko** pobiera każdy włączony kanał; poza tym serwer pobiera je co 30 minut. Kanał, którego ostatnie pobranie się nie powiodło, pokazuje błąd pod swoją nazwą.
 
 Nie ma możliwości edycji — aby zmienić nazwę, adres URL lub agenta użytkownika
 kanału, usuń go i dodaj ponownie.
 
-Pobieranie odbywa się w całości na serwerze: raz na użytkownika przy starcie
-(oraz przy pierwszym użyciu dla kont utworzonych później), a następnie co 30
-minut.
-
 ## Blokuj reklamy i trackery w czytniku
 
-1. W Ustawienia → Ty → Ogólne, w sekcji Newsfeed znajdź **Preferencje czytnika**
+1. W sekcji Ustawienia → Ty → Newsfeed znajdź **Preferencje czytnika**
 2. Zostaw **Otwieraj artykuły w aplikacji** włączone, aby korzystać z
    wbudowanego czytnika, albo wyłącz je, aby przekazać artykuły przeglądarce
    systemowej
 3. Zostaw **Blokuj reklamy, trackery i banery cookie** włączone
 
-Blokowanie jest domyślnie włączone. Wbudowany czytnik działa tylko w systemach
-macOS i Windows: w wersji webowej i w systemie Linux przeglądarka systemowa
-_jest_ czytnikiem i artykuł otwiera się w niej (w wersji webowej w nowej
-karcie). W wersji webowej przełącznik blokowania oraz karty **Filtruj listy** i
-**Zaufane witryny** są widoczne, ale nie można ich zmienić, a każda z nich informuje, że blokowanie treści działa w aplikacji desktopowej. Przy wyłączonym blokowaniu obie karty pozostają widoczne w ten sam sposób i zachęcają do jego włączenia.
+Blokowanie jest domyślnie włączone. Wbudowana przeglądarka istnieje tylko w aplikacji desktopowej na macOS i Windows; w Linuksie i w przeglądarce internetowej artykuł otwiera się w Twojej przeglądarce, bez blokowania.
 
-Czytnik w aplikacji nie formatuje artykułu od nowa. Renderuje stronę wydawcy w
-osadzonym webview i usuwa reklamy, trackery i banery cookie, korzystając z
-zbuforowanych list filtrów.
-
-### Sprawdzaj i aktualizuj listy filtrów
-
-Karta **Filtruj listy** pokazuje, ile reguł ukrywania plików cookie, ukrywania
-reklam i blokowania sieci jest wczytanych, a także jakie parametry śledzące
-usuwa i kiedy listy były ostatnio aktualizowane. Naciśnij **Sprawdź
-aktualizacje**, aby je odświeżyć.
-
-Źródłami są EasyList, i-dont-care-about-cookies, Fanboy Cookiemonster, kilka
-list uBlock Origin i lista parametrów śledzących uBO. Dopóki pobieranie się nie
-powiedzie, karta opisuje listy jako wbudowane domyślne, których nigdy nie
-zaktualizowano — liczniki reguł reklam, plików cookie i sieci pozostają na
-zerze; usuwanie parametrów śledzących nadal korzysta z wbudowanego zestawu
-domyślnego.
+Karta **Filtruj listy** pokazuje, ile reguł jest wczytanych i kiedy listy były ostatnio aktualizowane. Naciśnij **Sprawdź aktualizacje**, aby je odświeżyć.
 
 ### Dodaj witrynę do listy dozwolonych
 
 Niektóre witryny przestają działać przy włączonym blokowaniu.
 
-1. W Ustawienia → Ty → Ogólne, w sekcji Newsfeed przejdź do **Zaufane witryny**
+1. W sekcji Ustawienia → Ty → Newsfeed przejdź do **Zaufane witryny**
 2. Naciśnij **Dodaj zaufaną witrynę** i wpisz domenę
 
 Blokowanie jest tam pomijane.
 
 ## Rozwiązywanie problemów
-
-### Dodany przeze mnie kanał pojawia się w innym obszarze roboczym
-
-To oczekiwane działanie. Newsfeed należy do użytkownika, a nie do obszaru
-roboczego — Twoje kanały podążają za Tobą wszędzie, gdzie jesteś zalogowany.
-Zobacz ostrzeżenie na górze.
 
 ### Wiersz kanału pokazuje błąd zamiast opisu
 

@@ -654,47 +654,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get guardrailProbeSource => 'منبع:';
 
   @override
-  String get guardrailAdapterMatrix => 'کجا قواعد اعمال می‌شوند';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      'مرجع صادقانه: هر اثر واقعاً کجا گرفته می‌شود، به‌ازای هر اجراکنندهٔ عامل. این واقعیت را مستند می‌کند، نه تضمین — اثرهایی که اجراکننده خارج از باند انجام می‌دهد قابل رهگیری نیستند.';
-
-  @override
-  String get guardrailEffectColumn => 'اثر';
-
-  @override
   String get guardrailAdapterHarness => 'هارنس داخلی';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => 'کف سندباکس';
-
-  @override
-  String get guardrailEnforcementPolicyGate => 'دروازهٔ سیاست';
-
-  @override
-  String get guardrailEnforcementSandbox => 'فقط سندباکس';
-
-  @override
-  String get guardrailEnforcementNone => 'غیرقابل اعمال';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp =>
-      'تصمیم مجوز پیش از اجرای اثر بررسی می‌شود و می‌تواند آن را مسدود کند.';
-
-  @override
-  String get guardrailEnforcementSandboxHelp =>
-      'فقط سندباکس محدودش می‌کند؛ قاعدهٔ مجوز مشورت نمی‌شود.';
-
-  @override
-  String get guardrailEnforcementNoneHelp =>
-      'تصمیم فقط مشورتی است — اینجا قابل رهگیری نیست.';
 
   @override
   String get obsStatCost => 'هزینه';
@@ -1803,8 +1766,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get deletePipelineRun => 'حذف اجرای پایپ‌لاین';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return 'این اجرای «⁨$template⁩» حذف شود؟ این کار برگشت‌ناپذیر است.';
+  String deletePipelineRunConfirm(String pipeline) {
+    return 'این اجرای «⁨$pipeline⁩» حذف شود؟ این کار برگشت‌ناپذیر است.';
   }
 
   @override
@@ -1848,9 +1811,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return '$count نماد ایندکس شد';
   }
-
-  @override
-  String get nodeConfigAdvanced => 'پیشرفته';
 
   @override
   String get nodeConfigReducer => 'کاهنده';
@@ -2026,9 +1986,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => 'پایپ‌لاین';
-
-  @override
-  String get activityTargetTemplate => 'قالب';
 
   @override
   String get activityTargetProvider => 'ارائه‌دهنده';
@@ -4263,6 +4220,14 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return 'رشتهٔ شما در ⁨$location⁩ در Pull request ⁨$pullRequest⁩ حل شد.';
+  }
+
+  @override
   String get notificationGroupAgents => 'عامل‌ها';
 
   @override
@@ -4397,9 +4362,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => 'باز کردن در';
-
-  @override
-  String get prMenuEditors => 'ویرایشگرها';
 
   @override
   String get prMenuCopyPrompt => 'به‌عنوان پرامپت';
@@ -5529,19 +5491,22 @@ class AppLocalizationsFa extends AppLocalizations {
   String get notificationSoundChime => 'Chime';
 
   @override
-  String get notificationSoundPop => 'Pop';
+  String get notificationSoundSoftPing => 'پینگ ملایم';
 
   @override
   String get notificationSoundDing => 'Ding';
 
   @override
-  String get notificationSoundWhoosh => 'Whoosh';
+  String get notificationSoundBell => 'زنگ';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros (ملایم)';
+  String get notificationSoundDeskBell => 'زنگ میز';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros (قوی)';
+  String get notificationSoundMessageLanded => 'رسیدن پیام';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5818,17 +5783,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'یک پایپ‌لاین را فعال کنید و اجرای دستی را در ویرایشگرش روشن کنید تا اینجا راه‌اندازی شود.';
 
   @override
-  String get pipelineRunManageTemplates => 'مدیریت پایپ‌لاین‌ها';
-
-  @override
-  String get pipelineRunSettingsTitle => 'اجرای دستی';
-
-  @override
-  String get pipelineRunSettingsAllow => 'اجازهٔ اجرای دستی';
-
-  @override
-  String get pipelineRunSettingsAllowHelp =>
-      'این پایپ‌لاین را در صفحهٔ اجرا نشان بده تا دستی شروع شود.';
+  String get pipelineRunManagePipelines => 'مدیریت پایپ‌لاین‌ها';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => 'همزمانی';
@@ -5903,10 +5858,11 @@ class AppLocalizationsFa extends AppLocalizations {
   String get pipelineInputTypeSelect => 'انتخاب';
 
   @override
-  String get pipelinesEmpty => 'هنوز اجرای پایپ‌لاینی نیست';
+  String get pipelineRunsEmpty => 'هنوز اجرای پایپ‌لاینی نیست';
 
   @override
-  String get pipelinesEmptyHint => 'برای شروع روی «اجرای پایپ‌لاین» کلیک کنید.';
+  String get pipelineRunsEmptyHint =>
+      'برای شروع روی «اجرای پایپ‌لاین» کلیک کنید.';
 
   @override
   String get pipelinesNoSteps => 'هنوز گامی ثبت نشده';
@@ -6213,35 +6169,56 @@ class AppLocalizationsFa extends AppLocalizations {
   String get teamHasLeaderTooltip => 'رهبر دارد';
 
   @override
-  String get pipelineTemplatesNav => 'قالب‌های پایپ‌لاین';
+  String get pipelinesNav => 'پایپ‌لاین‌ها';
 
   @override
-  String get pipelineTemplatesTitle => 'قالب‌های پایپ‌لاین';
+  String get pipelinesTitle => 'پایپ‌لاین‌ها';
 
   @override
-  String get pipelineTemplatesSubtitle =>
+  String get pipelinesSubtitle =>
       'ویرایشگر کشیدن‌ورها کردن برای پایپ‌لاین‌هایی که عامل‌ها را ارکستر می‌کنند.';
 
   @override
-  String get pipelineTemplatesNew => 'قالب جدید';
+  String get pipelinesNew => 'پایپ‌لاین جدید';
 
   @override
-  String get pipelineTemplatesEmpty =>
-      'هنوز قالب پایپ‌لاینی نیست. یکی بسازید تا شروع کنید.';
+  String get pipelinesEmpty => 'هنوز پایپ‌لاینی نیست. یکی بسازید تا شروع کنید.';
 
   @override
-  String get pipelineTemplateBuiltInBadge => 'داخلی';
+  String get pipelineBuiltInBadge => 'داخلی';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => 'قالب حذف شود؟';
+  String get pipelineDuplicate => 'نسخه‌برداری';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return 'قالب پایپ‌لاین ⁨$name⁩ حذف شود؟ این کار برگشت‌ناپذیر است.';
+  String pipelineCopyName(String name) {
+    return '$name (کپی)';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle =>
+  String get pipelineMoreActions => 'کنش‌های بیشتر';
+
+  @override
+  String get pipelineReadOnlyNotice =>
+      'پایپ‌لاین‌های داخلی فقط خواندنی‌اند. برای اعمال تغییر، این یکی را کپی کنید.';
+
+  @override
+  String get pipelineAlwaysOn =>
+      'همیشه روشن است. سایر قابلیت‌ها به این پایپ‌لاین وابسته‌اند.';
+
+  @override
+  String get pipelineTriggerLabel => 'محرّک';
+
+  @override
+  String get pipelineDeleteConfirmTitle => 'پایپ‌لاین حذف شود؟';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return 'پایپ‌لاین ⁨$name⁩ حذف شود؟ این کار برگشت‌ناپذیر است.';
+  }
+
+  @override
+  String get pipelineEditorSubtitle =>
       'انواع گره را از نوار کناری به بوم بکشید، سپس به هم وصل کنید.';
 
   @override
@@ -6294,10 +6271,122 @@ class AppLocalizationsFa extends AppLocalizations {
   String get nodeConfigTitle => 'پیکربندی گره';
 
   @override
-  String get nodeConfigKind => 'نوع';
+  String get nodeConfigLabel => 'برچسب';
 
   @override
-  String get nodeConfigLabel => 'برچسب';
+  String get nodeSectionSubPipeline => 'پایپ‌لاین فرعی';
+
+  @override
+  String get nodeConfigCallPipeline => 'پایپ‌لاین برای اجرا';
+
+  @override
+  String get nodeConfigCallPipelineHint => 'یک پایپ‌لاین انتخاب کنید…';
+
+  @override
+  String get nodeConfigCallPipelineMissing =>
+      'این مرحله به یک پایپ‌لاین برای اجرا نیاز دارد.';
+
+  @override
+  String get nodeConfigCallNoPipeline => 'پایپ‌لاینی انتخاب نشده';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      'پایپ‌لاین فراخوانی‌شده با این مقادیر شروع می‌شود. مقداری بنویسید یا یک نگه‌دار دوقلاب بنویسید تا مقداری از این اجرا فرستاده شود. نگه‌دارِ تنها مقدار را بدون تغییر منتقل می‌کند، پس لیست لیست می‌ماند. این مقادیر بر کلیدهای ورودی با همین نام مقدم‌اند.';
+
+  @override
+  String get nodeConfigCallInputName => 'نام ورودی';
+
+  @override
+  String get nodeConfigCallInputValue => 'مقدار';
+
+  @override
+  String get nodeSectionTask => 'عامل و پرامپت';
+
+  @override
+  String get nodeSectionGoal => 'بودجه و قرارداد';
+
+  @override
+  String get nodeSectionData => 'ورودی‌ها و خروجی';
+
+  @override
+  String get nodeSectionFlow => 'زمان اجرا';
+
+  @override
+  String get nodeSectionFailure => 'مهلت و تلاش مجدد';
+
+  @override
+  String get nodeSectionOutputRules => 'قوانین خروجی';
+
+  @override
+  String get nodeSectionRetention => 'نگهداری';
+
+  @override
+  String get nodeSectionFilter => 'فیلتر';
+
+  @override
+  String get triggerSectionTiming => 'زمان‌بندی';
+
+  @override
+  String get triggerSectionEndpoint => 'اندپوینت';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '$count تنظیم‌شده';
+  }
+
+  @override
+  String get nodeConfigStartWhen => 'شروع وقتی';
+
+  @override
+  String get nodeConfigStartWhenAny => 'هر مرحلهٔ ورودی تمام شود';
+
+  @override
+  String get nodeConfigStartWhenAll => 'همهٔ مراحل ورودی تمام شده باشند';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return 'باز شده توسط $node';
+  }
+
+  @override
+  String get nodeConfigRoomHint => 'یک فضا انتخاب کنید…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      'جایی که عامل‌های این گره کار می‌کنند: فضایی که گره Open conversation برای اجرا باز می‌کند، یا یک فضای موجود.';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      'این گره به یک فضا نیاز دارد. یک گره Open conversation پیش از آن اضافه کنید، یا یک فضای موجود را انتخاب کنید.';
+
+  @override
+  String get nodeSectionNotification => 'اعلان';
+
+  @override
+  String get nodeConfigNotifyTitle => 'عنوان';
+
+  @override
+  String get nodeConfigNotifyTitleHint => 'پایپ‌لاین کامل شد';
+
+  @override
+  String get nodeConfigNotifyMessage => 'پیام';
+
+  @override
+  String get nodeSectionLoop => 'حلقه';
+
+  @override
+  String get nodeConfigLoopList => 'فهرستی که روی آن حلقه زده می‌شود';
+
+  @override
+  String get nodeConfigLoopListHelp =>
+      'کلید حالتی که فهرست را نگه می‌دارد. گره برای هر آیتم یک بار عاملش را اجرا می‌کند.';
+
+  @override
+  String get nodeConfigLoopItem => 'نام آیتم';
+
+  @override
+  String get nodeConfigLoopItemHelp =>
+      'نامی که هر آیتم در پرامپت دارد، به‌صورت نگه‌دار دوقلاب. برای استفاده از item خالی بگذارید.';
 
   @override
   String get nodeConfigAgent => 'عامل';
@@ -6369,6 +6458,93 @@ class AppLocalizationsFa extends AppLocalizations {
   String get nodeConfigOutputKey => 'کلید خروجی';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return 'گام‌های بعدی آن را به‌صورت $reference می‌خوانند.';
+  }
+
+  @override
+  String get variableInsert => 'افزودن متغیر';
+
+  @override
+  String get variableNoMatch => 'هیچ متغیری مطابقت ندارد';
+
+  @override
+  String get variableSourceStep => 'خروجی گام‌ها';
+
+  @override
+  String get variableSourceInput => 'ورودی‌های اجرا';
+
+  @override
+  String get variableSourceTrigger => 'محرک';
+
+  @override
+  String get variableSourceRun => 'هر اجرا';
+
+  @override
+  String get variableSourceLoop => 'این حلقه';
+
+  @override
+  String variableFromStep(String step) {
+    return 'نوشته‌شده توسط گام $step';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return 'ارسال‌شده توسط محرک $trigger';
+  }
+
+  @override
+  String get variableFromTriggerAny => 'ارسال‌شده توسط محرک';
+
+  @override
+  String variableFromInput(String input) {
+    return 'ورودی اجرای $input، برای اجرای دستی پر شده';
+  }
+
+  @override
+  String get variableFromRun => 'برای هر اجرا تنظیم می‌شود';
+
+  @override
+  String get variableFromLoop => 'آیتمی که این حلقه روی آن کار می‌کند';
+
+  @override
+  String get variableMayBeMissing =>
+      'همه اجراها آن را ندارند. در صورت نبود، خالی خوانده می‌شود.';
+
+  @override
+  String get variableUnknown =>
+      'هیچ‌چیز قبل از این گام آن را فراهم نمی‌کند. خالی خوانده می‌شود.';
+
+  @override
+  String get variableUnverified =>
+      'برای این گام فهرست نشده است. خالی خوانده می‌شود، مگر اینکه محرک آن را بفرستد.';
+
+  @override
+  String variableNotUpstream(String step) {
+    return 'گام $step آن را می‌نویسد، اما پیش از این گام اجرا نمی‌شود. آن گام را در بالادست متصل کنید.';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return 'اینجا در دسترس نیست: $names';
+  }
+
+  @override
+  String get variableTypeText => 'متن';
+
+  @override
+  String get variableTypeNumber => 'عدد';
+
+  @override
+  String get variableTypeBoolean => 'درست یا نادرست';
+
+  @override
+  String get variableTypeList => 'فهرست';
+
+  @override
+  String get variableTypeObject => 'شیء';
+
+  @override
   String get nodeConfigPrompt => 'قالب پرامپت';
 
   @override
@@ -6381,9 +6557,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       'با ⁨bash -c⁩ در سندباکس سیستم‌عامل اجرا می‌شود. ⁨GH_TOKEN⁩ و ⁨GITHUB_TOKEN⁩ یک توکن فقط‌خواندنی برای مخزن پیوندشده دارند. نگه‌دارها پیش از اجرا در نقل‌قول گذاشته و جایگزین می‌شوند.';
-
-  @override
-  String get nodeConfigRouteKeys => 'کلیدهای مسیر';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6478,9 +6651,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get syncHealthTitle => 'سلامت همگام‌سازی';
-
-  @override
-  String get syncHealthNoConfigs => 'هنوز اتصال همگام‌سازی نیست';
 
   @override
   String get syncHealthNeverSynced => 'هرگز همگام نشده';
@@ -7192,6 +7362,42 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => 'کسی';
+
+  @override
+  String get prHiddenCommentAbuse =>
+      'این نظر به‌عنوان سوءاستفاده علامت‌گذاری شد.';
+
+  @override
+  String get prHiddenCommentOffTopic =>
+      'این نظر به‌عنوان خارج از موضوع علامت‌گذاری شد.';
+
+  @override
+  String get prHiddenCommentOutdated =>
+      'این نظر به‌عنوان منسوخ علامت‌گذاری شد.';
+
+  @override
+  String get prHiddenCommentResolved =>
+      'این نظر به‌عنوان حل‌شده علامت‌گذاری شد.';
+
+  @override
+  String get prHiddenCommentDuplicate =>
+      'این نظر به‌عنوان تکراری علامت‌گذاری شد.';
+
+  @override
+  String get prHiddenCommentSpam => 'این نظر به‌عنوان هرزنامه علامت‌گذاری شد.';
+
+  @override
+  String get prHiddenCommentLowQuality =>
+      'این نظر به‌عنوان کم‌کیفیت علامت‌گذاری شد.';
+
+  @override
+  String get prHiddenCommentOther => 'این نظر به‌عنوان پنهان علامت‌گذاری شد.';
+
+  @override
+  String get prHiddenCommentShow => 'نمایش نظر';
+
+  @override
+  String get prHiddenCommentHide => 'پنهان کردن نظر';
 
   @override
   String updatedAgo(String age) {
@@ -13485,9 +13691,6 @@ class AppLocalizationsFa extends AppLocalizations {
       'محدودهٔ باریک‌تر بر گسترده‌تر می‌برد. قواعد اینجا روی ارث‌بری اعمال می‌شوند.';
 
   @override
-  String get guardrailSetHere => 'تنظیم در اینجا';
-
-  @override
   String get guardrailClearAllHere => 'پاک کردن همه';
 
   @override
@@ -13655,9 +13858,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => 'حافظهٔ مقیم';
-
-  @override
-  String get installedLabel => 'نصب‌شده';
 
   @override
   String get notInstalledLabel => 'نصب نشده';
@@ -14656,7 +14856,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get backupScheduledExplainer =>
-      'نسخه‌هایی که پایپ‌لاین پشتیبان‌گیری هر فضای کاری ذخیره می‌کند. زمان‌بندی و مدت نگهداری را در قالب پایپ‌لاین تنظیم کنید.';
+      'نسخه‌هایی که پایپ‌لاین پشتیبان‌گیری هر فضای کاری ذخیره می‌کند. زمان‌بندی و مدت نگهداری را در آن پایپ‌لاین تنظیم کنید.';
 
   @override
   String get backupScheduledNone => 'هنوز پشتیبانی وجود ندارد';
@@ -15103,13 +15303,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return 'شروع حل تعارض ممکن نشد: $error';
   }
-
-  @override
-  String get settingsLinks => 'پیوندها';
-
-  @override
-  String get linksSettingsDescription =>
-      'انتخاب کنید پیوندهایی که از بیرون Control Center می‌آیند کجا باز شوند، مثلاً یک pull request که از GitHub باز می‌کنید.';
 
   @override
   String get repoLinkRememberedTitle => 'فضاهای کاری به‌خاطرسپرده‌شده';
@@ -16549,6 +16742,24 @@ class AppLocalizationsFa extends AppLocalizations {
   String get guardrailClassHostExecution => 'اجرای فرمان روی میزبان';
 
   @override
+  String get guardrailClassControlPlaneWrite => 'تغییر فضاها، گفتگوها و اجراها';
+
+  @override
+  String get guardrailClassControlPlaneDelete =>
+      'حذف فضاها، پایپ‌لاین‌ها و اجراها';
+
+  @override
+  String get guardrailClassAutomationChange =>
+      'تغییر پایپ‌لاین‌ها، محرک‌ها و زمان‌بندی‌ها';
+
+  @override
+  String get guardrailClassRunStart =>
+      'شروع اجراها در فضاها و پایپ‌لاین‌های دیگر';
+
+  @override
+  String get guardrailAlwaysAsks => 'همیشه از یک نفر می‌پرسد';
+
+  @override
   String get environmentUrls => 'نشانی‌های URL';
 
   @override
@@ -17163,18 +17374,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get connectFactMode => 'برنامه‌های ورود';
-
-  @override
-  String get connectFactHealth => 'وضعیت';
-
-  @override
-  String get connectFactEpoch => 'نسخهٔ پیکربندی';
-
-  @override
-  String get connectHealthOff => 'استفاده نمی‌شود';
-
-  @override
-  String get connectHealthOk => 'کار می‌کند';
 
   @override
   String get connectHealthDown => 'کار نمی‌کند';
@@ -19273,19 +19472,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'عامل‌ها می‌توانند اسکریپت کوتاهی بنویسند که ابزارهایشان را فراخوانی کند، به جای اینکه یکی‌یکی آن‌ها را فراخوانی کنند.';
 
   @override
-  String get codeModeStatusLabel => 'وضعیت';
-
-  @override
-  String get codeModeFactAvailability => 'در این سرور';
-
-  @override
-  String get codeModeAvailable => 'در دسترس';
-
-  @override
   String get codeModeUnavailable => 'در دسترس نیست';
-
-  @override
-  String get codeModeFactRunner => 'اجراکننده';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -22866,13 +23053,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get reviewFindingReply => 'پاسخ';
 
   @override
-  String get settingsUserGeneral => 'عمومی';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      'فید خبری شما و جایی که پیوندهای بیرون از Control Center باز می‌شوند.';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -23015,4 +23195,308 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settingsSearchClear => 'پاک کردن جستجو';
+
+  @override
+  String get scmMenuPull => 'کشیدن';
+
+  @override
+  String get scmMenuPush => 'پوش';
+
+  @override
+  String get scmMenuFetch => 'Fetch';
+
+  @override
+  String get scmMenuCommitStaged => 'کامیت تغییرات مرحله‌بندی‌شده';
+
+  @override
+  String get scmMenuCommitAll => 'کامیت همهٔ تغییرات';
+
+  @override
+  String get scmMenuUndoLastCommit => 'بازگردانی آخرین کامیت';
+
+  @override
+  String get scmMenuAmend => 'اصلاح کامیت';
+
+  @override
+  String get scmMenuAmendStaged => 'اصلاح با تغییرات مرحله‌بندی‌شده';
+
+  @override
+  String get scmMenuAmendAll => 'اصلاح با همهٔ تغییرات';
+
+  @override
+  String get scmMenuCopyPatch => 'کپی به‌صورت patch';
+
+  @override
+  String get scmMenuPullPush => 'کشیدن، پوش';
+
+  @override
+  String get scmMenuSync => 'همگام‌سازی';
+
+  @override
+  String get scmMenuPullRebase => 'کشیدن (rebase)';
+
+  @override
+  String get scmMenuFetchPrune => 'Fetch (prune)';
+
+  @override
+  String get scmMenuBranch => 'شاخه';
+
+  @override
+  String get scmMenuMerge => 'ادغام…';
+
+  @override
+  String get scmMenuRebase => 'Rebase…';
+
+  @override
+  String get scmMenuCreate => 'ایجاد…';
+
+  @override
+  String get scmMenuRename => 'تغییر نام…';
+
+  @override
+  String get scmMenuDelete => 'حذف…';
+
+  @override
+  String get scmMenuDeleteRemote => 'حذف در راه دور…';
+
+  @override
+  String get scmMenuStash => 'Stash';
+
+  @override
+  String get scmMenuStashUntracked => 'Stash (با فایل‌های ردگیری‌نشده)';
+
+  @override
+  String get scmMenuStashStaged => 'Stash مرحله‌بندی‌شده‌ها';
+
+  @override
+  String get scmMenuStashApplyLatest => 'اعمال آخرین';
+
+  @override
+  String get scmMenuStashApply => 'اعمال…';
+
+  @override
+  String get scmMenuStashPopLatest => 'Pop آخرین';
+
+  @override
+  String get scmMenuStashPop => 'Pop…';
+
+  @override
+  String get scmMenuStashDrop => 'حذف…';
+
+  @override
+  String get scmMenuStashDropAll => 'حذف همه…';
+
+  @override
+  String get scmPickMergeBranch => 'یک شاخه برای ادغام انتخاب کنید';
+
+  @override
+  String get scmPickRebaseBranch => 'یک شاخه برای rebase انتخاب کنید';
+
+  @override
+  String get scmRenameBranchTitle => 'تغییر نام شاخه';
+
+  @override
+  String get scmPickDeleteBranch => 'یک شاخه برای حذف انتخاب کنید';
+
+  @override
+  String get scmPickDeleteRemoteBranch =>
+      'یک شاخهٔ راه دور برای حذف انتخاب کنید';
+
+  @override
+  String get scmCreateTagTitle => 'ایجاد برچسب';
+
+  @override
+  String get scmTagName => 'نام برچسب';
+
+  @override
+  String get scmTagMessage => 'پیام (اختیاری)';
+
+  @override
+  String get scmPickDeleteTag => 'یک برچسب برای حذف انتخاب کنید';
+
+  @override
+  String get scmPickDeleteRemoteTag =>
+      'یک برچسب برای حذف در راه دور انتخاب کنید';
+
+  @override
+  String get scmPickStashApply => 'یک stash برای اعمال انتخاب کنید';
+
+  @override
+  String get scmPickStashPop => 'یک stash برای pop انتخاب کنید';
+
+  @override
+  String get scmPickStashDrop => 'یک stash برای حذف انتخاب کنید';
+
+  @override
+  String get scmNoStashes => 'Stash ای وجود ندارد';
+
+  @override
+  String get scmNothingToPick => 'چیزی برای انتخاب نیست';
+
+  @override
+  String get scmDeleteUnmergedTitle => 'شاخهٔ ادغام‌نشده حذف شود؟';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return 'شاخهٔ ⁨$branch⁩ کامیت‌هایی دارد که در هیچ شاخهٔ دیگری نیستند. حذف آن‌ها را از بین می‌برد.';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => 'شاخه در راه دور حذف شود؟';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return 'شاخهٔ ⁨$branch⁩ برای همه از راه دور حذف می‌شود.';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => 'برچسب در راه دور حذف شود؟';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return 'برچسب ⁨$tag⁩ برای همه از راه دور حذف می‌شود.';
+  }
+
+  @override
+  String get scmDropStashTitle => 'Stash حذف شود؟';
+
+  @override
+  String get scmDropStashBody => 'تغییرات این stash از بین می‌روند.';
+
+  @override
+  String get scmDropAllStashesTitle => 'همهٔ stashها حذف شوند؟';
+
+  @override
+  String get scmDropAllStashesBody =>
+      'تغییرات همهٔ stashهای این چک‌اوت از بین می‌روند.';
+
+  @override
+  String get scmDrop => 'حذف';
+
+  @override
+  String get scmPulled => 'کشیده شد';
+
+  @override
+  String get scmUpToDate => 'از قبل به‌روز است';
+
+  @override
+  String get scmPullFailed => 'کشیدن ناموفق بود';
+
+  @override
+  String get scmFetched => 'Fetch انجام شد';
+
+  @override
+  String get scmCommitUndone => 'آخرین کامیت بازگردانده شد';
+
+  @override
+  String scmMerged(String ref) {
+    return 'ادغام شد: ⁨$ref⁩';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return 'Rebase روی ⁨$ref⁩ انجام شد';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return 'به ⁨$branch⁩ تغییر نام یافت';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return 'شاخهٔ ⁨$branch⁩ حذف شد';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return 'شاخهٔ ⁨$branch⁩ در راه دور حذف شد';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return 'برچسب ⁨$tag⁩ ایجاد شد';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return 'برچسب ⁨$tag⁩ حذف شد';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return 'برچسب ⁨$tag⁩ در راه دور حذف شد';
+  }
+
+  @override
+  String get scmStashed => 'Stash ایجاد شد';
+
+  @override
+  String get scmStashApplied => 'Stash اعمال شد';
+
+  @override
+  String get scmStashDropped => 'Stash حذف شد';
+
+  @override
+  String get scmStashesDropped => 'همهٔ stashها حذف شدند';
+
+  @override
+  String get scmStashConflict =>
+      'با تداخل اعمال شد. تداخل‌ها را در فایل‌ها برطرف کنید. Stash نگه داشته شد.';
+
+  @override
+  String get scmCommitMessageNeeded => 'ابتدا پیام کامیت را وارد کنید';
+
+  @override
+  String get scmNoPatch => 'تغییری برای کپی وجود ندارد';
+
+  @override
+  String get scmActionFailed => 'Git نتوانست این کار را انجام دهد';
+
+  @override
+  String get scmRefusalNoWorktree => 'این فضا چک‌اوتی از مخزن ندارد';
+
+  @override
+  String get scmRefusalDetached => 'ابتدا یک شاخه چک‌اوت کنید';
+
+  @override
+  String get scmRefusalInvalidName => 'این نام معتبر نیست';
+
+  @override
+  String get scmRefusalUnknownRef => 'دیگر وجود ندارد';
+
+  @override
+  String get scmRefusalExists => 'این نام قبلاً استفاده شده';
+
+  @override
+  String get scmRefusalDirty => 'ابتدا تغییرات را کامیت یا کنار بگذارید';
+
+  @override
+  String get scmRefusalConflict =>
+      'تداخل ایجاد می‌شد، بنابراین چیزی تغییر نکرد';
+
+  @override
+  String get scmRefusalNothingToUndo => 'کامیت قبلی‌ای برای بازگشت وجود ندارد';
+
+  @override
+  String get scmRefusalCurrentBranch => 'ابتدا به شاخهٔ دیگری بروید';
+
+  @override
+  String get scmRefusalNotMerged => 'شاخه کامیت‌های ادغام‌نشده دارد';
+
+  @override
+  String get scmRefusalDefaultBranch =>
+      'شاخهٔ پیش‌فرض را اینجا نمی‌توان حذف کرد';
+
+  @override
+  String get scmRefusalStackLayer => 'این شاخه بخشی از پشته است';
+
+  @override
+  String get scmRefusalNothingToStash => 'تغییری برای stash وجود ندارد';
+
+  @override
+  String get scmRefusalSharedStash => 'Stash در این چک‌اوت در دسترس نیست';
+
+  @override
+  String get scmRefusalTooLarge => 'تغییرات برای کپی کردن بیش از حد بزرگ است';
 }

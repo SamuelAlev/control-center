@@ -2,7 +2,7 @@
 title: Control Center Connect referansı
 description: Connect’in neleri gördüğü ve neleri asla görmediği, üç mod, bir çalışma alanının kendi seçimi, kurulum kimliği, mühürlü kimlik bilgileri, yapılandırma güveni ve her ayar, işlem ve durum kodu.
 slug: tr-TR/kilavuz/referans/connect
-sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
+sourceHash: 0d36d409bcb2cc46c600ab1a350ca7c8d82743d2
 ---
 
 Control Center Connect, kendi uygulamalarını kaydetmemiş sunucular için sağlayıcı
@@ -18,7 +18,7 @@ yapılır. Bir çalışma alanı, yöneticisi **Ayarlar → Çalışma alanı �
 **Kendi uygulamalarımı kullan** altında (ya da biri seçilmeden önce) bir hat, sunucunun kendi uygulaması tam olarak yapılandırılmışsa onda çalışır, değilse kullanılamaz. Control Center Connect ya da özel bir Connect ile Connect, sunduğu her hattı çalıştırır: sunucunun kendi uygulamaları kayıtlı kalır ama kullanılmaz; bu, oturum açmalar, sunucu otomasyonu ya da sunucunun bildirdiği durum için geçerlidir. Kendi seçimini yapan bir çalışma alanı, her hattı o seçime göre çalıştırır.
 
 | Hat          | Kendi uygulamanın ihtiyaçları                              | Connect üzerinden                                                                 |
-| ------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| ------------ | ------------------------------------------------ | --------------------------------------------------------- |
 | `github`     | Uygulama id, özel anahtar, istemci id ve istemci gizli anahtarı | Kişiler paylaşılan GitHub App’e oturum açar                                   |
 | `google`     | İstemci id ve istemci gizli anahtarı                       | Kişiler Google Calendar’ı bağlar                                                  |
 | `linear`     | İstemci id                                                 | Kişiler Linear’a oturum açar                                                      |
@@ -32,8 +32,9 @@ asla Connect’e sessizce geri dönmez. **Kendi uygulamalarımı kullan** seçen
 ## Connect’in gördükleri ve asla görmedikleri
 
 | Connect’in gördükleri                                                                       | Connect’in asla görmedikleri                                                             |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Sunucunun kurulum kimliği ve istek imzaları                                                 | Kaynak kodu, depo içerikleri, diff’ler ya da pull request metni                          |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Sunucunun kurulum kimliği ve istek imzaları | Kaynak kodu, depo içerikleri veya diff'ler |
+| Sunucunun botun adına yayımladığı incelemelerin, inceleme yorumlarının ve yanıtlarının metni ve dosya yolları; yalnızca bellekte tutulur, asla saklanmaz ya da günlüğe yazılmaz | Yayımlaması istenmeyen pull request metni |
 | Oturum açma sırasında, oturum açan sağlayıcı hesabı                                         | Biletler, transkriptler ya da bir çalışma alanı veritabanındaki herhangi bir şey         |
 | Bir kimlik bilgisinin hangi çalışma alanına ait olduğu, mührün içinde opak bir kimlik olarak | Sunucunun kendi uygulama sırları: onlar sunucudan hiçbir zaman çıkmaz                  |
 | Tek depoluk bir GitHub token’ının üretildiği depo                                           | Bekleyen yenileme token’ları: yalnızca sunucunun tuttuğu mühürlerin içinde bulunurlar    |
@@ -55,7 +56,7 @@ ikisini eşleştirebilir.
 ## Modlar
 
 | Mod        | Ayar                                          | Davranış                                                                                                   |
-| ---------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| -------- | --------------------------- | -------------------------------------------------------------------------------------------------------- |
 | Ayarsız    | Yeni sunucu                                   | Hiçbir hat Connect kullanmaz. İlk kurulum sunucu sahibinden seçim yapmasını ister                          |
 | `hosted`   | **Control Center’ın uygulamalarını kullan**   | Çevrimdışı imzalanmış bir yapılandırmayla `https://connect.usectrl.dev`. Sunucunun kendi uygulamaları kullanılmaz                                    |
 | `custom`   | **Özel bir Connect sunucusu kullan**          | İlk kullanımda güvenilen, bir HTTPS URL’sindeki (yalnızca loopback’te `http`) bir Connect. Sunucunun kendi uygulamaları kullanılmaz                  |
@@ -64,12 +65,6 @@ ikisini eşleştirebilir.
 Sunucunun ortamındaki ya da `.env` dosyasındaki `CC_CONNECT_URL` seçimi kilitler:
 `hosted`, `off` ya da bir Connect URL’si. Ayarlar bu durumda kilidi gösterir ve onu
 değiştiremez.
-
-Bu derleme hiçbir barındırılan yapılandırma anahtarı içermez; bu yüzden barındırılan
-mod `hosted_unprovisioned` bildirir ve hiçbir hatta hizmet vermez. Kendi
-uygulamalar ve özel bir Connect çalışır.
-
-Barındırılan Connect tek bir konteynerde çalışır. Mühür anahtarı ve paylaşılan GitHub App’in özel anahtarı orada ortam değişkenleridir; GitHub’ın bir App’in özel anahtarı için önerdiği gibi yalnızca imzalayan ya da çözen bir kasadaki anahtarlar değildir. Bu, mevcut kurulumun bilinen bir açığıdır.
 
 Bir sunucu Connect’in yapılandırmasını en fazla 10 dakikada bir okur ve her çağrı
 için en fazla 5 saniye bekler. Connect’e ulaşılamadığında son geçerli yapılandırma
@@ -80,7 +75,7 @@ kullanılmaya devam eder ve Ayarlar onu eskimiş olarak işaretler.
 **Ayarlar → Çalışma alanı → Entegrasyonlar → Control Center Connect**, bir çalışma alanı için sunucunun seçimini geçersiz kılar. Her üye seçimi ve her oturum açmanın nerede çalıştığını görür; yalnızca bir çalışma alanı yöneticisi değiştirebilir.
 
 | Seçim                               | Davranış                                                                                                                                                  |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | **Bu sunucuyla aynı**               | Varsayılan. Çalışma alanı sunucu sahibinin seçtiği her şeyi izler; seçenek bunun ne olduğunu adlandırır                                                    |
 | **Control Center’ın uygulamalarını kullan** | Sunucunun ne kullandığından bağımsız olarak Control Center’ın barındırdığı Connect                                                                |
 | **Kendi uygulamalarımı kullan**     | Yalnızca çalışma alanının kendi uygulamaları: GitHub App’i, Google istemcisi, Linear uygulaması, Klipy anahtarı ve Slack uygulaması. Kendi uygulaması olmayan bir sağlayıcı burada kapalıdır; kısmen yapılandırılmış olan bir kurulum hatasıdır |
@@ -95,7 +90,7 @@ kullanılmaya devam eder ve Ayarlar onu eskimiş olarak işaretler.
 ## Kurulum kimliği
 
 | Öğe                 | Ne olduğu                                                                                                                       |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Kurulum anahtarı    | Sunucunun gizli anahtarlar dosyasında (`connect_install_key`), cihaz eşleştirme anahtarlarından ayrı 32 baytlık bir tohum        |
 | Connect başına anahtar | Tohumdan ve Connect’in adresinden türetilen bir Ed25519 anahtarı. Connect’e giden her istek onunla imzalanır (RFC 9421)      |
 | Kurulum kimliği     | O açık anahtardan türetilen 26 karakter. Ayarlar’da ve `cc_server connect status` tarafından gösterilir                         |
@@ -125,17 +120,12 @@ hesabına, uygulamaya ve gizli anahtar kuşağına bağlıdır.
 Paylaşılan GitHub App’in bir kurulumu her sunucudan kullanılabilir. Connect, hangi
 sunucunun onu kullanabileceğine dair bir kayıt tutmaz.
 
-- **Ayarlar → Çalışma alanı → Entegrasyonlar** içindeki **GitHub uygulamasını yükle**,
-  uygulamanın GitHub’daki kurulum sayfasını açar. Sunucu bağlantıyı, Connect
-  yapılandırmasındaki uygulama adından oluşturur
+- **Ayarlar → Çalışma alanı → Entegrasyonlar** içindeki **GitHub uygulamasını yükle**, uygulamanın GitHub'daki kurulum sayfasını açar
 - Tek depoluk bir belirteç, uygulamanın depo sahibine kurulmuş olmasını ve oturum
   açan kişinin depoya erişimini gerektirir. Bu, o kişinin kendi belirtecidir;
   rolüyle sınırlıdır, asla daha fazlası değildir
 - Bir kuruluş Control Center’ı GitHub’da sınırlandırır: kurulumu kaldırarak,
   depolarını daraltarak ya da kişiyi çıkararak
-- Kurulumlarını listelemek gibi yalnızca kişinin yapabileceği çağrılar için Connect,
-  sunucuya tek depoluk bir token yerine kişinin kendi App kullanıcı token’ını verir.
-  Bir sunucuda oturum açmak, o sunucuya bu token’ı emanet etmek demektir
 - GitHub IP izin listesi uygulayan bir kuruluş, adresleri sabit olmadığı için barındırılan
   Connect’i kullanamaz. Bunun yerine kendi GitHub App’ini kaydeder: kendi sunucularında ya
   da çalıştırdığı bir Connect’te
@@ -153,28 +143,20 @@ GitHub’da aynı botu gösterir: GitHub bu sunucuları birbirinden ayırt edeme
 
 - Her sunucu botun okumasına ve yorum yapmasına izin verebilir: `read`, `review` ve `comment`
   (sorunlarda ve pull request’lerde yorumlar, etiketler, atananlar ve tepkiler)
-- Botun adına bir pull request’i incelemek (`bot`, pull request yazar), yalnızca Connect
-  operatörünün `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` içinde listelediği sunucular için izinlidir.
-  Diğer her sunucuya `needs_requester` yanıtı verilir ve inceleme, hesap verebilir kişinin
-  kendi token’ıyla yayımlanır; GitHub bunu o kişiyle sınırlar: inceleme, kişinin adıyla görünür. Bu, yapay zekâ incelemesi yayımlamayı, inceleme yorumlarını ve
-  inceleyici isteklerini kapsar
+- Her sunucu için Connect, botun adına kendisi yayımlar: karar ile birlikte yayımlanan bir AI incelemesi, satır içi inceleme yorumları, bir inceleme dizisindeki yanıtlar ve bir inceleme yorumundaki 👀 talebi. Önce, incelemeyi isteyen kişinin depoya gönderebildiğini denetler
+- Yayımlanan bir AI incelemesi **Ship** ile onaylar ve kritik bulgusu olan bir **Block** ile değişiklik ister; diğer her şey yorumdur ve bu, botun önceki kararını da geri çeker. Bot, bir ajanın açtığı pull request'i asla onaylamaz. Paylaşılan Connect'te bir onay, push yetkisi olan birinin oturum açtığı herhangi bir sunucudan gelebilir; bu yüzden botu bir dalın zorunlu incelemecileri arasına eklemeyin ya da kendi GitHub uygulamanızı kullanın. Diğer her otomatik onay reddedilir
+- Botun adına yapılan diğer her inceleme yazımı (`bot`, pull request yazar), örneğin bir inceleyici isteği, yalnızca Connect operatörünün `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` içinde listelediği sunucular için izinlidir. Diğer her sunucuya `needs_requester` yanıtı verilir ve değişiklik, hesap verebilir kişinin kendi token'ıyla, kendi adına yapılır
 - Push etmek, dal oluşturmak ve pull request açmak (`write`) paylaşılan bot olarak asla üretilmez.
   Her zaman isteyenin kendi oturum açmasını kullanır
-- Bir pull request’i onaylamak, hangi token ile olursa olsun, asla otomatikleştirilmez
 - Kendi GitHub App’i olan bir sunucu ya da çalışma alanı bunların tümünü, incelemeler dahil,
   bot üzerinde tutar
 
 ### Kuruluş sahipleri ve üyelerin bilmesi gerekenler
 
-- Birinin oturum açtığı bir sunucu, onun App kullanıcı token’ını tutar: token başına en fazla
-  8 saat, bağlantıyı kesene kadar yenilenir. Ulaşabildiği ve paylaşılan App’in kurulu olduğu her
-  depoda onun adına hareket edebilir. Connect bir sunucuyu kalıcı olarak kesebilir (emekli
-  edilmiş ya da reddedilmiş bir kurulum), ama daha önce verilmiş bir token süresi dolana kadar
-  geçerli kalır
+- Birinin oturum açtığı bir sunucu, yalnızca kişinin yapabileceği çağrılar için onun App kullanıcı token'ını tutar: token başına en fazla 8 saat, bağlantıyı kesene kadar yenilenir. Paylaşılan App'in kurulu olduğu ve ulaşabildiği her depoda onun adına hareket edebilir. Connect bir sunucuyu kalıcı olarak kesebilir (emekli edilmiş ya da reddedilmiş bir kurulum), ancak daha önce verilmiş bir token süresi dolana kadar geçerli kalır
 - Paylaşılan GitHub App’i bir kuruluşa kurmak, herhangi bir üyenin oturum açtığı her Control
   Center sunucusu için onay verir; tek bir sunucu için değil
-- Bot, yukarıda belirtildiği gibi paylaşılandır: bir kuruluş GitHub’da hangi sunucunun botu
-  kullandığını ayırt edemez
+- Barındırılan Connect, mühürleme anahtarını ve paylaşılan GitHub uygulamasının özel anahtarını yalnızca imzalayan ya da çözen bir anahtar kasasında değil, ortam değişkenlerinde tutar
 - Kendi sınırını isteyen bir kuruluş kendi GitHub App’ini kaydeder ve kendi Connect’ini çalıştırır
   ([Bir Connect sunucusu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/connect-sunucusu-calistirma/)) ya da App’i kendi
   sunucularında yapılandırır
@@ -182,7 +164,7 @@ GitHub’da aynı botu gösterir: GitHub bu sunucuları birbirinden ayırt edeme
 ## Yapılandırma güveni
 
 | Connect      | Sunucu yapılandırmasına nasıl güvenir                                                                                                         |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | Barındırılan | Derlemeye gömülü anahtarlara karşı bir Ed25519 imzasını doğrular. Gördüğü en yüksek dönemden daha düşük bir dönemi reddeder (`rollback`)       |
 | Özel         | İlk kullanımda GitHub uygulama id’sini ve istemci id’sini, Google ve Linear istemci id’lerini ve Slack uygulama ve istemci id’lerini sabitler. Bir değişiklik, sunucu sahibi **Yeni uygulamalara güven**’e basana kadar Connect oturum açmalarını duraklatır (`pins_changed`) |
 
@@ -191,7 +173,7 @@ GitHub’da aynı botu gösterir: GitHub bu sunucuları birbirinden ayırt edeme
 Sunucunun Connect ayarları yalnızca sunucu sahibine açıktır.
 
 | İşlem                 | Ne yapar                                                                                       |
-| --------------------- | ---------------------------------------------------------------------------------------------- |
+| --------------------- | -------------------------------------------------------------------------------------- |
 | `connect.status`      | Mod, URL, kilit, kurulum kimliği, sağlık, yapılandırma dönemi ve her hattın kaynağı            |
 | `connect.configure`   | `hosted`, `custom` (`url` ile) ya da `off` ayarlar                                             |
 | `connect.test`        | Yapılandırmayı yeniden getirir ve sağlığı bildirir                                             |
@@ -201,7 +183,7 @@ Sunucunun Connect ayarları yalnızca sunucu sahibine açıktır.
 Bir çalışma alanının kendi seçimi kendi işlemlerine sahiptir; her biri çalışma alanını adlandırır:
 
 | İşlem                          | Kim                      | Ne yapar                                                                              |
-| ------------------------------ | ------------------------ | ------------------------------------------------------------------------------------- |
+| ------------------------------ | ------------------ | ----------------------------------------------------------------------------------- |
 | `workspaceConnect.status`      | Herhangi bir üye         | Seçim, neye çözüldüğü, sağlık ve her sağlayıcının kaynağı. Kurulum id’si ve bekleyen sabitlemeler yalnızca yöneticiler için |
 | `workspaceConnect.set`         | Çalışma alanı yöneticisi | `inherit`, `hosted`, `custom` (`url` ile) ya da `own` ayarlar                        |
 | `workspaceConnect.test`        | Çalışma alanı yöneticisi | Çalışma alanının Connect yapılandırmasını yeniden getirir ve sağlığı bildirir          |
@@ -216,34 +198,24 @@ zaman oturum açmış çağırandır.
 1. Sunucu Connect’ten hattı başlatmasını ister ve sağlayıcının yetkilendirme
    URL’sini alır; onu göstermeden önce denetler. GitHub her zaman hesap seçicisini gösterir
 2. Kişi tarayıcıda onaylar. Sağlayıcı Connect’e geri döner
-3. Connect, oturum açmayı başlatan sunucunun kişi olarak neler yapabileceğini ve bunu ne
-   kadar süreyle yapabileceğini gösterir. Connect bu sunucuyu kimin çalıştırdığını bilemez; bu
-   yüzden sayfa, kişiden yalnızca oturum açmayı kendisi başlattıysa devam etmesini ister, bir
-   başkası ona bağlantıyı gönderdiyse kapatmasını ister. Tarayıcı, oturum açmanın başlatıldığı
-   ağdan farklı bir ağdaysa sayfa bunu söyler: bu barındırılan bir sunucu ya da başka bir cihaz
-   için normaldir ve aynı zamanda oltalamanın göründüğü şekildir. **İptal** oturum açmayı
-   sonlandırır: sağlayıcının kodu asla kullanılmaz. Her sayfa bir kez yanıtlanır; Connect’in az
-   önce gösterdiği sayfadan gelmeyen bir yanıt reddedilir
+3. Connect, oturum açmayı başlatan sunucunun kişi olarak neler yapabileceğini ve bunu ne kadar süreyle yapabileceğini gösterir ve kişiden yalnızca oturum açmayı kendisi başlattıysa devam etmesini ister. Tarayıcı, oturum açmanın başlatıldığı ağdan farklı bir ağdaysa bunu da söyler. **İptal**, oturum açmayı sonlandırır: sağlayıcının kodu asla kullanılmaz
 4. **Devam et**’ten sonra Connect 8 karakterlik bir kod ve bir `control-center://oauth-done`
    bağlantısı gösterir. Kodu alan herkes az önce onaylanan erişimi alır; bu yüzden kod yalnızca
    oturum açmanın başlatıldığı yere gitmelidir
 5. Kişi kodu uygulamaya yazar ya da bağlantıyı izler. Sunucu oturum açmayı kodla ve isteğin
    kendine ait kanıtıyla talep eder
 
-Bir oturum açma 10 dakika sonra sona erer. Beş yanlış kod onu sonlandırır. Bu
-uygulamanın başlatmadığı bir bağlantı **Oturum açma burada başlatılmadı** ile
-reddedilir. Connect, bir ağ adresinin başlatabileceği oturum açma sayısını ve GitHub
-token’larının kişi ve sunucu başına, kişi başına sunucular arasında, adres başına ve tüm
-uygulama için ne sıklıkla verilebileceğini sınırlar. Yeni oturum açmaların kendi bütçeleri
-vardır; bu yüzden başkalarının ihtiyaç duyduğu yenilemeleri asla geciktirmezler. Bir sınırı
-aşan bir çağrı `rate_limited` ile reddedilir ve sunucu oturum kapatmadan daha sonra yeniden
-dener. Kişinin sınırını aşan bir oturum açma GitHub’da geri alınır ve reddedilir.
+Bir oturum açma 10 dakika sonra sona erer. Beş yanlış kod onu sonlandırır. Bu uygulamanın başlatmadığı bir bağlantı **Oturum açma burada başlatılmadı** ile reddedilir. Connect'in [sınırlarından](#yapılandırma-günlükler-ve-sınırlar) birini aşan bir çağrı `rate_limited` ile reddedilir ve sunucu, kimseyi oturumunu kapatmadan daha sonra yeniden dener. Kişinin sınırını aşan bir oturum açma GitHub'da geri alınır ve reddedilir.
 
 ## Kurulum anahtarını değiştirme
 
-Connect kartındaki Anahtarı yalnızca sunucu sahibi değiştirebilir; **Ayarlar → Sunucu → Tek oturum açma**
-altındaki **Control Center Connect** kartında **Anahtarı değiştir** ile. Bunun için bir
-komut yoktur. Değiştirme:
+Sunucunun sır dosyası sızmış olabileceğinde bunu değiştirin. Yalnızca sunucu sahibi yapabilir ve yalnızca uygulamada:
+
+1. **Ayarlar → Sunucu → Tek oturum açma** bölümünü açın ve **Control Center Connect** kartında **Anahtarı değiştir** düğmesine basın, ardından onaylayın
+2. **Connect eski anahtarı kaldıramadı** görünürse, Connect'e ulaşılabilir olduğunda bir kez daha deneyin ya da **Yine de yenile** düğmesine basın
+3. Özel bir Connect kullanıyorsanız, izin listesi için operatörüne yeni **Kurulum kimliği** değerini gönderin
+
+Değiştirirken:
 
 - Connect üzerinden çalışan her hatta herkesin oturumunu kapatır. Eski anahtarın
   kullanıldığı her Connect sunucusu için sunucu, oradan tuttuğu GitHub ve Slack oturum
@@ -258,17 +230,13 @@ komut yoktur. Değiştirme:
   Bu sunucunun hiçbir mührünü tutmadığı bir Connect sunucusunun emekli edilecek bir şeyi yoktur
   ve atlanır
 - Ardından sunucuya yeni bir kurulum anahtarı ve yeni bir kurulum kimliği verir
-- Bir Connect sunucusuna ulaşılamazsa ya da eski kimliği emekli etmeyi reddederse, anahtarları
-  değiştirmeden durur ve **Connect eski anahtarı kaldıramadı** mesajını gösterir. **Yine de
-  yenile** anahtarları her durumda değiştirir; bu durumda eski kurulum kimliği, token’ları
-  süresi dolana kadar o Connect’te kullanılabilir kalır; GitHub için en fazla 8 saat
+- Bir Connect sunucusuna ulaşılamadığında ya da eski kimliği emekli etmeyi reddettiğinde, anahtarları değiştirmeden durur. **Yine de yenile** anahtarları her durumda değiştirir; bu durumda eski kurulum kimliği, token'ları süresi dolana kadar o Connect'te kullanılabilir kalır; GitHub için en fazla 8 saat
 - Sunucunun kendi uygulamaları üzerinden yapılan oturum açmalara dokunmaz
-- Yeni kurulum kimliğinin özel bir Connect’in izin listesine eklenmesini gerektirir
 
 ## Durum kodları
 
 | Kod                    | Anlamı                                                                    |
-| ---------------------- | ------------------------------------------------------------------------- |
+| ---------------------- | -------------------------------------------------------------------- |
 | `hosted_unprovisioned` | Bu derlemenin barındırılan yapılandırma anahtarı yok                      |
 | `signature`            | Barındırılan yapılandırma imza denetiminden geçemedi                      |
 | `rollback`             | Connect, sunucunun daha önce gördüğünden daha eski bir yapılandırma sundu |
@@ -277,7 +245,113 @@ komut yoktur. Değiştirme:
 | `pins_changed`         | Özel bir Connect farklı uygulama tanımlayıcıları duyurdu                  |
 | `protocol`             | Connect bu sunucunun anlamadığı bir biçimde yanıt verdi                   |
 
-## İlgili
+## Connect sunucu yapılandırması
+
+Çalıştırdığınız bir Connect ([Bir Connect sunucusunu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/connect-sunucusu-calistirma/)) her ayarı bir ortam değişkeninden alır. Herhangi bir sır, bunun yerine bağlanmış bir dosyadan gelebilir: `NAME` yerine `NAME_FILE` ayarlayın (ikisini birden ayarlamak reddedilir). Connect dosyayı en fazla her 30 saniyede bir yeniden okur ve son iyi değeri korur. **dual** olarak işaretlenmiş sırlar, değiştirme sırasında `NAME_PREVIOUS` (ya da `NAME_PREVIOUS_FILE`) de kabul eder.
+
+Connect, yapılandırması açık, güvensiz ya da yarım kalmış olduğunda başlamayı reddeder (çıkış kodu `78`) ve hangi değişkenin yanlış olduğunu yazdırır. Değişkenleri eksik olan bir sağlayıcı, yapılandırmasının dışında bırakılır ve `provider_unavailable` yanıtı verir.
+
+### Adres ve erişim
+
+| Değişken                        | Varsayılan        | Anlamı                                                                                                                                 |
+| ------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `CONNECT_PUBLIC_URL`            | zorunlu           | Kanonik genel URL. HTTPS ya da yalnızca loopback’te `http`. Bir yol, yerleştirme anlamına gelir. Sorgu ya da parça yok                  |
+| `CONNECT_ALLOWED_INSTALLS`      | gerekli  | Virgülle ayrılmış kurulum kimlikleri. `*` yalnızca imzalı bir yapılandırmayla birlikte kabul edilir                                           |
+| `CONNECT_DENY_INSTALLS`         |                   | İzin verilmiş olsalar bile reddedilen kurulum kimlikleri                                                                               |
+| `CONNECT_GITHUB_ALLOWED_OWNERS` |                   | Sayısal GitHub sahip kimlikleri. Ayarlandığında depo token’ları yalnızca onlara ait depolar için üretilir. Kişilerin oturum açmasını sınırlamaz: bu Connect’i kullanmasına izin verilen biri yine kendi App kullanıcı token’ını alır. Yalnızca tek bir kuruluşa hizmet etmek için App’i yalnızca ona özel tutun                               |
+| `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` |      | Uygulamanın botunun, yayımlanan AI incelemesi, inceleme yorumları ve yanıtlar dışında inceleme yazımı yapmasına izin verilen kurulum kimlikleri. Varsayılan olarak boştur; `*` reddedilir ve her kimliğin ayrıca izin verilmiş olması gerekir |
+| `CONNECT_HOST`, `CONNECT_PORT`  | `0.0.0.0`, `8790` | Bağlanma adresi ve port                                                                                                                |
+| `CONNECT_TRUST_PROXY`           | `0`               | `X-Forwarded-For` içindeki güvenilir proxy atlamaları (0 ile 8 arası). Yalnızca adres başına sınırlar, oturum açma sayfasının ağ ipucu ve günlüğe yazılan adres için kullanılır. Bir proxy arkasında `0`, her istemciyi proxy sayar ve günlük bunu bir kez söyler                 |
+
+### Sağlayıcı hatları
+
+| Değişken                        | Varsayılan        | Anlamı                                                                                                                                 |
+| --------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------- |
+| `CONNECT_GITHUB_APP_ID`, `CONNECT_GITHUB_APP_SLUG`, `CONNECT_GITHUB_CLIENT_ID` |            | GitHub App                                                                          |
+| `CONNECT_GITHUB_CLIENT_SECRET`                                                 |            | Gizli anahtar, çift                                                                 |
+| `CONNECT_GITHUB_APP_PRIVATE_KEY`                                            |         | Gizli anahtar. App’in özel anahtarı (PEM)                                   |
+| `CONNECT_GOOGLE_CLIENT_ID`, `CONNECT_GOOGLE_CLIENT_SECRET`                     |            | Google istemcisi. Gizli anahtar çifttir                                             |
+| `CONNECT_LINEAR_CLIENT_ID`                                                     |            | Linear uygulaması. Gizli anahtar yok                                                |
+| `CONNECT_SLACK_APP_ID`, `CONNECT_SLACK_CLIENT_ID`                              |            | Slack uygulaması                                                                    |
+| `CONNECT_SLACK_CLIENT_SECRET`, `CONNECT_SLACK_SIGNING_SECRET`                  |            | Gizli anahtarlar, çift                                                              |
+| `CONNECT_KLIPY_APP_KEY`                                                        |            | Klipy GIF arama anahtarı. Gizli anahtar, çift                                       |
+| `CONNECT_KLIPY_MODE`                                                           | `proxy`    | `proxy` anahtarı Connect’te tutar; `key` onu sunuculara verir                       |
+| `CONNECT_<LANE>_SECRET_GENERATION`                                             | `1`        | GitHub, Google ve Slack: yeni mühürlere kaydedilen kuşak                            |
+| `CONNECT_<LANE>_MIN_SEAL_GENERATION`                                           | `1`        | GitHub, Google ve Slack: daha eski mühürler yeniden oturum açmalıdır                |
+| `CONNECT_<LANE>_ACCEPTS_NEW`                                                | `true`  | GitHub, Google, Linear ve Slack: `false` yeni oturum açmaları durdururken mevcut olanlar yenilenmeye devam eder |
+
+### Mühürler, durum ve depolama
+
+| Değişken                        | Varsayılan        | Anlamı                                                                                                                                 |
+| --------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `CONNECT_SEAL_BACKEND`                                    | `local`                         | `local` ya da `gcp-kms`                                                                                             |
+| `CONNECT_SEAL_KEYS`                                       |                                 | Gizli anahtar, `local` için zorunlu. En yenisi önce olmak üzere virgülle ayrılmış `kid:key` girdileri; eski girdiler şifre çözmeye devam eder |
+| `CONNECT_KMS_KEY`                                         |                                 | `projects/…/locations/…/keyRings/…/cryptoKeys/…`, `gcp-kms` için zorunlu                                            |
+| `CONNECT_STATE`                                           | `memory`                        | Tek örnek için `memory`, birkaç örnek için `redis`. Dolu bir bellek deposu, canlı bir girdiyi unutmak yerine yeni oturum açmaları ve istekleri reddeder                                                                  |
+| `CONNECT_REDIS_URL`                                       |                                 | Gizli anahtar. `redis://` ya da `rediss://`. Redis 6.2 veya sonrası, `maxmemory-policy noeviction` ile; ikisi de başlangıçta denetlenir                                                                         |
+| `CONNECT_REDIS_CA_FILE`                                   |                                 | `rediss://` için CA paketi                                                                                          |
+| `CONNECT_BINDINGS`                                        | `file`                          | Slack ekibi bağlamalarının durduğu yer: `file` ya da `firestore`                                                 |
+| `CONNECT_DATA_DIR`                                        | `data` (imajda `/data`)         | `bindings.json` ve `sightings.txt` dosyasını tutar. Bir Connect tarafından kilitlenir: aynı dizindeki ikinci bir Connect başlamaz |
+| `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | `(default)` veritabanı          | `CONNECT_BINDINGS=firestore` için. Firestore yanıt vermezse Connect başlamaz                                                                                   |
+
+### Yapılandırma, günlükler ve sınırlar
+
+| Değişken                        | Varsayılan        | Anlamı                                                                                                                                 |
+| --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
+| `CONNECT_SIGNED_CONFIG_FILE`            |                    | Çevrimdışı imzalanmış bir yapılandırma; olduğu gibi sunulur ve her 30 saniyede bir yeniden okunur. Control Center'ın barındırılan Connect'i tarafından kullanılır |
+| `CONNECT_SIGNED_CONFIG`                 |                    | Aynı imzalı yapılandırma satır içinde, başlangıçta bir kez okunur. İkisini birden ayarlamak reddedilir                 |
+| `CONNECT_CONFIG_PUBLIC_KEYS`              |                         | İmzalı yapılandırmanın doğrulanması gereken anahtarlar                                                                   |
+| `CONNECT_CONFIG_EPOCH`                    | `1`                     | Kendi barındırdığınız bir Connect’in ürettiği yapılandırmanın dönemi                                                     |
+| `CONNECT_LOG_HMAC_KEY`                    | süreç başına rastgele   | Gizli anahtar. Kurulum kimliklerinin yerini alan etiketlerin yeniden başlatmalar ve örnekler arasında sabit kalması için ayarlayın |
+| `CONNECT_SENTRY_DSN`                      |                         | Gizli anahtar. Hata satırlarının ve güvenlik sinyallerinin bildirildiği bir https Sentry DSN’i: hata türü, yığın çerçeveleri, rota ve istek kimliği; asla bir ileti, gövde ya da üstbilgi değil |
+| `CONNECT_SENTRY_ENVIRONMENT`              | `self-hosted`           | Sentry ortamı                                                                                                            |
+| `CONNECT_LOG_PUSH_URL` | | Her günlük satırının da toplu hâlde gönderildiği bir `https` adresi. Düz `http` yalnızca yerel döngü adresinde veya bir `.internal` ana makinesinde kullanılabilir |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Gizli anahtar. Her toplu gönderimle giden `Authorization` üstbilgisi, örneğin `Basic …` veya `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` her toplu gönderim için tek bir dizi gönderir, `ndjson` her günlük satırı için bir satır gönderir |
+| `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                         | `/v1/version` tarafından bildirilir                                                                                      |
+| `CONNECT_RATE_INSTALL_PER_MINUTE`         | `600`                   | Kurulum başına istek                                                                                                     |
+| `CONNECT_RATE_IP_PER_MINUTE`              | `300`                   | Adres başına istek (bir IPv6 adresi /64 başına sayılır)                                                                                                       |
+| `CONNECT_RATE_GLOBAL_PER_SECOND`          | `500`                   | Tüm örnek için istek                                                                                                    |
+| `CONNECT_RATE_SLACK_HOOK_IP_PER_MINUTE` | `600` | Adres başına Slack olay ve komut teslimleri, diğer isteklerden ayrı sayılır |
+| `CONNECT_RATE_SLACK_HOOK_GLOBAL_PER_SECOND` | `100` | Tüm örnek için Slack olay ve komut teslimleri |
+| `CONNECT_RATE_SLACK_TEAM_PER_MINUTE`      | `600`                   | Ekip başına Slack olayı                                                                                                  |
+| `CONNECT_RATE_KLIPY_PER_MINUTE`           | `120`                   | Kurulum başına GIF araması                                                                                               |
+| `CONNECT_RATE_KLIPY_IP_PER_MINUTE`      | `240`              | Adres başına GIF araması, sunucular arasında |
+| `CONNECT_RATE_LOGINS_IP_PER_10_MINUTES` | `60`               | Adres başına başlatılan oturum açmalar |
+| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_PER_HOUR` | `30`         | Bir sunucuda GitHub hesabı başına verilen GitHub token’ları (oturum açmalar, yenilemeler, depo token’ları) |
+| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_CEILING_PER_HOUR` | 4 × yukarıdaki (`120`) | Aynı, tüm sunucular genelinde GitHub hesabı başına |
+| `CONNECT_RATE_GITHUB_TOKENS_IP_PER_HOUR` | `600`             | Adres başına verilen GitHub token’ları |
+| `CONNECT_RATE_GITHUB_EXCHANGE_CEILING_PER_HOUR` | `500`      | Tüm uygulama için yeni GitHub oturum açmaları |
+| `CONNECT_RATE_GITHUB_APP_MINTS_INSTALL_PER_HOUR` | `120`     | Sunucu başına bot token’ları |
+| `CONNECT_RATE_GITHUB_APP_MINTS_ACCOUNT_PER_HOUR` | `240`     | Soran GitHub hesabı başına bot token’ları, sunucular arasında |
+| `CONNECT_RATE_GITHUB_APP_CEILING_PER_HOUR` | `3000`          | Tüm uygulama için bot token’ları |
+| `CONNECT_RATE_GITHUB_TOKEN_CEILING_PER_HOUR` | `1500`        | Tüm uygulama için yenilemeler ve depo token’ları. Yeni oturum açmaların kendi sınırı yukarıdadır |
+| `CONNECT_GITHUB_TOKEN_CAP_WARN`         | `10`               | Connect’in uyarı yazmadan önce bir GitHub hesabının tutabileceği canlı depo token’ları |
+| `CONNECT_RATE_RETIRE_IP_PER_HOUR`       | `10`               | Adres başına emekli edilen kurulum kimlikleri (IPv6 için /48 başına) |
+
+Kurulum başına, adres başına ve instance istek sınırları her instance için sayılır; diğerleri durum deposu üzerinden paylaşılır.
+
+### Sağlık uç noktaları
+
+| Yol          | Yanıtladığı                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------- |
+| `/healthz`    | Sürecin yanıt verdiğini gösterir. İmajın sağlık denetimi (`cc-connect --healthcheck`) bunu yoklar              |
+| `/readyz`     | Durum ve bağlama depoları yanıt verir; kullanılıyorsa Redis hâlâ `maxmemory-policy noeviction` çalıştırır |
+| `/v1/version` | Protokol, sürüm ve imaj özeti                                                                |
+
+### Güvenlik günlük olayları
+
+| Olay                          | Düzey | Anlamı                                                                                                      |
+| ------------------------------ | ----- | ---------------------------------------------------------------------------------------------------------- |
+| `security.refusals`            | error | Tekrarlanan bir reddetme türü. Engellenmiş ya da emekli edilmiş ama hâlâ çağrı yapan bir sunucu ya da yanlış onay kodlarıyla tüketilmiş bir oturum açma hemen sayılır; hatalı imzalar, tekrar oynatmalar ve tükenen sınırlar bir patlamadan sonra sayılır |
+| `security.install_first_seen`  | warn  | Bir sunucu birini ilk kez oturum açtırdı                                                             |
+| `security.account_new_install` | error | Bir sunucuda zaten oturum açmış bir hesap başka bir sunucuda da oturum açtı: bir kişinin yabancı bir sunucuyu onaylaması için kandırılması ya da iki sunucusu olan bir kişi |
+| `security.sightings_unrecorded` | warn, error | İlk oturum açma kaydedilemedi (depo başarısız oldu ya da 200.000 özet içeriyor). Oturum açma yine de tamamlandı |
+| `oauth.done_refused`           | warn  | Bir onay sayfası yanıtı reddedildi. `origin` veya `no_origin` nedeni, proxy'nin `Origin` ya da `Sec-Fetch-Site` başlığını düşürdüğü veya `CONNECT_PUBLIC_URL` değerinin tarayıcıların kullandığı adres olmadığı anlamına gelir |
+
+Yeniyi bilinenden ayırt etmek için Connect, kurulum kimliklerinin ve hesap kimliklerinin özetlerini `sightings.txt` dosyasında tutar; kimliklerin kendisini asla tutmaz.
+
+## Ayrıca bakınız
 
 - [Bir Connect sunucusu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/connect-sunucusu-calistirma/)
 - [GitHub App oluşturma](/tr-TR/kilavuz/nasil-yapilir/github-app/)

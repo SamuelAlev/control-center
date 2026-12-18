@@ -2,7 +2,7 @@
 title: Przekieruj porty z terminala
 description: Osiągnij serwer deweloperski uruchomiony w Terminalu (VM) lub w powłoce hosta — ze swojej maszyny, z Przeglądarki (VM), z Androida, w swojej sieci albo pod domeną deweloperską z HTTPS.
 slug: pl-PL/podrecznik/poradniki/porty-vm
-sourceHash: e16a504a8231bef7838099ba3ab2650e7342a31c
+sourceHash: 280bebe3e1fb7d4d1fcb42a9b5fea1d27bf92fb6
 ---
 
 Serwer uruchomiony w terminalu rozmowy jest publikowany tylko dla **tej
@@ -10,9 +10,6 @@ przestrzeni**. Panel portów wykrywa nasłuchy, które aplikacja tam uruchomiła
 mapuje je i podaje adres dla każdego miejsca, z którego możesz chcieć do nich
 dotrzeć. Dwie przestrzenie mogą jednocześnie nasłuchiwać na `5173`; ich mapy
 nigdy się nie mieszają.
-
-Nic tutaj nie otwiera maszyny na świat: każda ścieżka powstaje na żądanie po
-stronie serwera i ginie razem z terminalem albo rigiem.
 
 ## Zobacz, co nasłuchuje
 
@@ -26,10 +23,6 @@ postaci `3000 → 3000`: po lewej port, na którym proces się związał, po pra
 port, na którym odpowiada lokalnie (ta sama liczba, ilekroć był wolny na Twojej
 maszynie). Każdy wiersz mówi też, czy docierają do niego desktopowy `localhost`,
 Przeglądarka (VM) i Android.
-
-Wykrywanie jest zamknięte w izolacji: Terminal (VM) jest odpytywany wewnątrz
-swojego systemu gościa; powłoka hosta jest odpytywana z drzewa procesów PTY tej
-sesji. Inne przestrzenie ani inne procesy na Twoim Macu nie trafiają na listę.
 
 Nowe porty w **tym** terminalu są przekierowywane automatycznie. Wyłącz
 **Automatyczne przekierowywanie portów** w tym samym panelu, jeśli chcesz mieć
@@ -45,36 +38,11 @@ Jeśli dwie przestrzenie udostępniają port gościa `5173`, a Twoja maszyna zaj
 już `127.0.0.1:5173`, druga przestrzeń zachowuje port gościa `5173` i dostaje
 efemeryczny port lokalny. Kopiuj lokalny adres URL używa liczby z prawej strony.
 
-W powłoce hosta proces jest już na Twojej maszynie. Zmapowanie tego samego portu
-lokalnego nic nie zmienia; wybranie **innego** portu lokalnego wiąże proxy
-loopback z tym, który wybrałeś.
-
-`--host` (albo związanie się z `0.0.0.0`) **nie** sprawia, że zamknięta
-Przeglądarka (VM) może dotrzeć do serwera na Macu. System gościa ma własny
-loopback; serwer wkłada tunel do tego systemu gościa, gdy karta Przeglądarki
-jest w **tej samej przestrzeni**.
-
 ## Osiągnij go z Przeglądarki (VM)
 
-Otwórz zamkniętą przeglądarkę w **tej samej rozmowie**. Wpisz
-`localhost:<left-hand port>` — liczbę, na której związał się proces.
-Przemapowanie (`5173 → 3000`) odpowiada też pod liczbą z prawej strony w tej
-przeglądarce, więc Kopiuj lokalny adres URL działa tam tak samo. `browser_use`
-agenta może przejść pod oba. Serwer z przestrzeni A nigdy nie pojawia się jako
-`localhost:5173` w przeglądarce przestrzeni B.
+Otwórz zamkniętą przeglądarkę w **tej samej rozmowie**. Wpisz `localhost:<left-hand port>` — liczbę, na której związał się proces. Przemapowanie (`5173 → 3000`) odpowiada też pod liczbą z prawej strony w tej przeglądarce, więc Kopiuj lokalny adres URL działa tam tak samo. `browser_use` agenta może przejść pod oba.
 
-Używaj `localhost`, a nie adresu IP w sieci LAN i nie `--host`. System gościa ma
-własny loopback; tunel nasłuchuje tam zarówno po IPv4, jak i po IPv6.
-
-Strony otwierające wiele połączeń naraz (dziesiątki zasobów, gniazdo odświeżania
-na żywo) dzielą ten sam tunel. Przeglądarka (VM) multipleksuje je na jedno
-trwałe wywołanie exec, dzięki czemu seria żądań nie oznacza uruchamiania
-osobnego procesu na każde połączenie i nie kończy się przekroczeniem czasu jako
-biała strona.
-
-W obrębie jednej przestrzeni przekierowanie Terminala (VM) wygrywa z powłoką
-hosta na tym samym numerze. Między przestrzeniami nie ma pierwszeństwa — to
-osobne mapy.
+Używaj `localhost`, a nie adresu IP w sieci LAN i nie `--host`. System gościa ma własny loopback, a wiązanie `0.0.0.0` na hoście do niego nie dociera.
 
 ## Osiągnij go z Androida
 
@@ -89,15 +57,7 @@ udostępnienia w sieci LAN.
 
 ## Udostępnij go w swojej sieci
 
-**⋯ → Udostępnij w sieci lokalnej** publikuje port pod
-`<server-ip>:<random port>` — przydatne, gdy chcesz otworzyć stronę na
-telefonie albo gdy serwer działa na innej maszynie.
-
-- Port w sieci LAN jest zawsze przydzielany przez system operacyjny, nigdy nie
-  jest numerem gościa, więc ekspozycja to świadomy, widoczny adres, a nie taki,
-  który da się zgadnąć.
-- Pozostaje prywatny (tylko loopback), dopóki go nie włączysz, a
-  **⋯ → Tylko lokalnie** zdejmuje go z powrotem z sieci.
+**⋯ → Udostępnij w sieci lokalnej** publikuje port pod `<server-ip>:<random port>` — przydatne, gdy chcesz otworzyć stronę na telefonie albo gdy serwer działa na innej maszynie. Port w sieci LAN zawsze przydziela system, nigdy nie jest numerem gościa. **⋯ → Tylko lokalnie** cofa to z sieci.
 
 ## Nadaj mu nazwę — z HTTPS
 
@@ -113,11 +73,6 @@ kontekście (pliki cookie, service workery, wywołania zwrotne OAuth).
 - **Nazwy** domen są na serwerze unikalne; **numery** portów nie. Dwie
   przestrzenie mogą obie używać `5173`, ale nie mogą obie rościć sobie prawa do
   `myapp.test`.
-- Certyfikat pochodzi z lokalnego urzędu certyfikacji utworzonego na Twoim
-  serwerze przy pierwszym użyciu. Jego klucze mieszkają w katalogu danych
-  serwera i nigdy nie trafiają do żadnego systemu gościa; zamknięta przeglądarka
-  ufa dokładnie temu jednemu kluczowi, więc TLS do prawdziwego internetu nadal
-  waliduje się normalnie.
 - Domena rozwiązuje się **tylko wewnątrz Przeglądarki (VM)**. Twoja własna
   przeglądarka na hoście używa zamiast tego `localhost:<port>`.
 - Zwykłe `http://myapp.test` też działa.
@@ -130,28 +85,16 @@ gdy serwer się restartuje — wiersz pokazuje *nie nasłuchuje*, dopóki nie wr
 podczas gdy automatyczne przekierowania znikają razem ze swoim portem. W powłoce
 hosta możesz też ustawić inny port lokalny.
 
-Zmiana przekierowań portów wymaga uprawnienia zapisu do każdego repozytorium, które udostępnia przestrzeń. Z samym dostępem do odczytu nadal widzisz porty, a zamiast **Dodaj port** panel pokazuje: „Zmiana tych portów wymaga dostępu do zapisu do wszystkich repozytoriów w tej przestrzeni.” Zob. [Kto może obserwować, a kto sterować](/pl-PL/podrecznik/poradniki/uzywanie-rigow/#kto-może-obserwować-a-kto-sterować).
+Zmiana przekierowań wymaga uprawnienia zapisu do każdego repozytorium, które udostępnia przestrzeń. Z samym dostępem do odczytu nadal widzisz porty. Zob. [Kto może obserwować, a kto sterować](/pl-PL/podrecznik/poradniki/uzywanie-rigow/#kto-może-obserwować-a-kto-sterować).
 
-Terminal, który ktoś otworzył dla siebie, zachowuje swoje porty tylko dla niego: dla każdego innego jego lista portów i zmiany portów odpowiadają tak, jakby sesja nie istniała, dokładnie jak sama sesja. Terminale udostępnione w przestrzeni podlegają regule przestrzeni opisanej wyżej.
+Terminal, który ktoś otworzył dla siebie, zachowuje swoje porty tylko dla niego. Zarezerwowane porty, limity i zasady domen deweloperskich są w [dokumentacji rigów](/pl-PL/podrecznik/dokumentacja-referencyjna/rigi/#porty-i-domeny-deweloperskie).
 
-## Jak zachowuje izolację
+## Powiązane poradniki
 
-Porty są kluczowane po obszarze roboczym i przestrzeni. Własna mapa portów
-hypervisora jest ustalana przy starcie maszyny, więc Terminal (VM) jedzie dwoma
-wąskimi kanałami kontrolowanymi przez serwer: jednym wcześniej utworzonym pasem
-ruchu przychodzącego do systemu gościa, który odmawia połączenia z każdym
-portem, na którym system gościa faktycznie nie nasłuchuje, oraz tunelami
-odwrotnymi, które serwer trzyma otwarte dla Przeglądarki (VM) i Androida.
-Powłoka hosta nigdy nie skanuje całej maszyny. Żaden nasłuch nie powstaje w
-systemie gościa bez udziału serwera, a wszystko jest demontowane razem z
-terminalem albo rigiem. Projekt opisano w
-[Rigach i izolacjach](/pl-PL/podrecznik/koncepcje/rigi/#porty-bez-dziur);
-dokładne zarezerwowane porty i zasady domen znajdziesz w
-[dokumentacji referencyjnej rigów](/pl-PL/podrecznik/dokumentacja-referencyjna/rigi/#porty-i-domeny-deweloperskie).
+- [Daj agentowi maszynę do testów](/pl-PL/podrecznik/poradniki/uzywanie-rigow/)
+- [Skonfiguruj środowiska](/pl-PL/podrecznik/poradniki/srodowiska/): własne porty stosu i adresy `*.localhost`
 
-## Powiązane
+## Powiązane koncepcje
 
-- [Daj agentowi maszynę do testów](/pl-PL/podrecznik/poradniki/uzywanie-rigow/) —
-  otwieranie, obserwowanie i przejmowanie rigów
-- [Dokumentacja referencyjna rigów](/pl-PL/podrecznik/dokumentacja-referencyjna/rigi/) —
-  zarezerwowane porty, TLD deweloperskie, wartości domyślne
+- [Rigi i obudowy](/pl-PL/podrecznik/koncepcje/rigi/#porty-bez-dziur)
+- [Dokumentacja riga](/pl-PL/podrecznik/dokumentacja-referencyjna/rigi/)

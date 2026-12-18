@@ -11,6 +11,7 @@ import 'package:control_center/features/pipelines/presentation/widgets/pipeline_
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_edge_geometry.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_graph_layout.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_node_metrics.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/pipeline_node_subtitle.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_run_formatting.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_status_visuals.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_step_detail_panel.dart';
@@ -42,7 +43,7 @@ class PipelineCanvas extends ConsumerStatefulWidget {
     this.initialSelectedStepId,
   });
 
-  /// The pipeline template to render.
+  /// The pipeline to render.
   final PipelineDefinition definition;
 
   /// Optional pipeline run ID. When supplied, nodes recolor per step status
@@ -109,7 +110,7 @@ class _PipelineCanvasState extends ConsumerState<PipelineCanvas> {
       _selectedStepId = widget.initialSelectedStepId;
     }
     if (old.runId != widget.runId ||
-        old.definition.templateId != widget.definition.templateId) {
+        old.definition.pipelineId != widget.definition.pipelineId) {
       _graphKey = GlobalKey();
     }
   }
@@ -375,6 +376,7 @@ class _PipelineCanvasState extends ConsumerState<PipelineCanvas> {
               fill: isTrigger ? tokens.bgBrandPrimary : null,
               border: isTrigger ? tokens.borderBrand : null,
               hovered: states.contains(WidgetState.hovered),
+              stacked: isSubPipelineStep(step),
             ),
           ),
         ),

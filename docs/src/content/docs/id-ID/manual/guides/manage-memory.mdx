@@ -1,64 +1,39 @@
 ---
 title: Kelola memori ruang kerja
-description: Tinjau, koreksi, dan pangkas fakta serta kebijakan yang telah ditulis agen ke dalam ruang kerja.
+description: Tinjau, koreksi, dan pangkas fakta serta kebijakan yang ditulis agen ke dalam ruang kerja, dan putuskan perbaikan yang mereka usulkan.
 slug: id-ID/panduan-pengguna/panduan-praktis/kelola-memori
-sourceHash: 881f39402d3ad23b4602b5e575daaec404c71c3b
+sourceHash: b1fa50e5e03eb29c0792dcac0ff7170d361991f3
 ---
 
-Panduan ini menunjukkan cara bekerja dengan penyimpanan pengetahuan sebuah ruang kerja.
+Memori berada di **Pengaturan → Ruang kerja → Memori**, dalam empat tab: **Fakta**, **Kebijakan**, **Perbaikan**, dan **Graf pengetahuan**.
 
-Hal penting yang perlu diketahui sebelum Anda mulai: **UI memori adalah permukaan peninjauan, bukan permukaan penulisan.** Fakta dan kebijakan ditulis oleh agen — melalui `propose_fact` dan `propose_policy`, dengan `supersede_fact` dan `supersede_policy` untuk menggantikannya. `remember` menulis butir tier panas yang dibatasi sesi yang nantinya mungkin diangkat `consolidate_memory` menjadi fakta. Keputusan rapat yang tercatat dipanen ke domain `decisions`; tidak ada pemanenan pada eksekusi agen yang selesai. Yang Anda lakukan di sini adalah membaca apa yang mereka tulis, mengoreksinya, menonaktifkannya, atau menghapusnya.
-
-Memori berada di **Pengaturan → Ruang kerja → Memori** (`/workspaces/<id>/settings/memory`). Ini bukan tujuan di bilah samping tingkat atas.
-
-## Tiga tab
-
-Halaman ini memiliki tepat tiga tab. Fakta dan Kebijakan menampilkan jumlah langsung; graf tidak:
-
-- **Fakta** — setiap fakta di ruang kerja, beserta jumlah fakta yang belum digantikan
-- **Kebijakan** — aturan normatif yang dikelompokkan menurut domain, beserta jumlah kebijakan yang aktif
-- **Graf pengetahuan** — kanvas interaktif berisi domain, topik, fakta, dan kebijakan
-
-Domain bukan sesuatu yang Anda buat. Sebuah domain mulai ada ketika agen menulis fakta atau kebijakan pertama ke dalamnya; tidak ada kontrol pembuatan domain di mana pun dalam UI.
+Anda meninjau dan mengoreksi memori di sini; agenlah yang menulisnya. Tidak ada tombol **Tambah fakta** atau **Tambah kebijakan**. Untuk memasukkan sesuatu ke memori, beri tahu agen.
 
 ## Meninjau dan mengoreksi fakta
 
 1. Buka tab **Fakta**.
-2. Gunakan kotak pencarian untuk mempersempit daftar. Ini filter substring sederhana atas domain, topik, dan konten setiap fakta — tanpa indeks kata kunci, tanpa peringkat.
-3. Gunakan filter cakupan untuk menampilkan semua cakupan, hanya fakta seluruh ruang kerja, atau fakta satu repositori.
-4. Gunakan tombol pengalih urutan untuk mengurutkan berdasarkan kebaruan atau keyakinan.
-5. Klik kontrol edit sebuah fakta.
+2. Persempit daftar dengan kotak pencarian, filter tipe, filter cakupan (semua cakupan, seluruh ruang kerja, atau satu repositori), dan pengurutan **Terbaru** / **Keyakinan**.
+3. Klik sebuah fakta untuk membuka halamannya.
+4. Klik **Edit**, ubah domain, topik, konten, atau keyakinannya, lalu simpan.
 
-Dialog edit memungkinkan Anda mengubah:
-
-- **Domain** — memindahkan fakta antardomain
-- **Topik** — label singkatnya
-- **Konten** — teks pengetahuannya
-- **Keyakinan** — penggeser dengan langkah 5%
-
-Simpan untuk menuliskannya kembali. Tidak ada tombol **Tambah fakta**; dialog hanya terbuka pada baris yang sudah ada.
-
-## Melihat fakta yang digantikan
-
-Tab Fakta memiliki sakelar **Tampilkan yang digantikan**. Fakta yang digantikan disembunyikan secara bawaan dan ditampilkan oleh sakelar itu, dan di sanalah jejak audit berada — penggantian tidak pernah menghapus.
-
-## Menghapus fakta
-
-Gunakan kontrol hapus sebuah fakta lalu konfirmasi. Ini penghapusan sungguhan, bukan penggantian: gunakan untuk fakta yang memang salah dicatat, dan biarkan agen menggantikan fakta yang _kontennya_ sudah berubah.
+**Hapus** pada halaman fakta akan menghapusnya selamanya. Gunakan untuk fakta yang salah dicatat. Saat isi sebuah fakta berubah, agen menggantikannya, dan versi lama tetap berada di bawah filter **Digantikan**.
 
 ## Mengelola kebijakan
 
-Tab **Kebijakan** mengelompokkan kebijakan aktif menurut domain dan memindahkan yang tidak aktif ke bagian di akhir. Untuk setiap kebijakan, Anda dapat:
+Tab **Kebijakan** mengelompokkan kebijakan menurut domain, dengan yang tidak aktif di urutan terakhir. Pada baris sebuah kebijakan, **Nonaktifkan** atau **Aktifkan** kebijakan itu: pilihan yang dapat dibatalkan dan biasanya yang tepat. Hanya kebijakan aktif yang sampai ke prompt agen. Buka sebuah kebijakan untuk mengubah aturan, domain, atau peran yang diperlukan, atau untuk menghapusnya.
 
-- **Mengeditnya**
-- **Menghapusnya**
-- **Menonaktifkan** / **Mengaktifkan** — opsi yang dapat dibalik dan biasanya yang tepat. Hanya kebijakan aktif yang sampai ke prompt agen.
+## Putuskan perbaikan
 
-Seperti halnya fakta, tidak ada kontrol pembuatan.
+Setelah tujuan terverifikasi, atau saat Anda mengetik `/refine`, agen dapat mengusulkan perubahan pada fakta memori, kebijakan, catatan agen, atau skill. Usulan itu menunggu di tab **Perbaikan**.
+
+1. Buka usulan untuk melihat apa yang diubahnya dan bukti di baliknya.
+2. Klik **Terima** atau **Tolak**.
+
+**Kembalikan** membatalkan perubahan yang telah diterima, selama tidak ada yang mengubah targetnya sejak itu. Hanya admin ruang kerja yang dapat memutuskan usulan yang mengubah skill atau kebijakan untuk seluruh ruang kerja. Perubahan skill harus lulus evaluasi terlebih dahulu: klik **Jalankan evaluasi** pada usulan itu. Lihat [Evaluasi sebuah skill](/id-ID/panduan-pengguna/panduan-praktis/kelola-skill/#evaluasi-skill).
 
 ## Menjelajahi graf pengetahuan
 
-Tab **Graf pengetahuan** menampilkan domain, topik, fakta, dan kebijakan sebagai kanvas simpul yang dapat dinavigasi — geser, perbesar, seret simpul. Mengetuk sebuah simpul membuka lembar detailnya, tempat dialog edit yang sama dapat dijangkau. Ini cara tercepat untuk melihat domain mana yang benar-benar terisi.
+Tab **Graf pengetahuan** menampilkan domain, topik, fakta, dan kebijakan sebagai kanvas. Pilih sebuah simpul untuk memeriksanya di panel samping, tempat Anda juga dapat mengaktifkan atau menonaktifkan kebijakan. Ini cara tercepat untuk melihat domain mana yang benar-benar terisi.
 
 ## Mengedit memori kerja agen
 
@@ -66,35 +41,17 @@ Memori kerja adalah buku catatan privat per agen, yang disuntikkan ke prompt-nya
 
 **Pengaturan → Ruang kerja → Agen** → pilih agen → tab **Memori**.
 
-## Pemberian akses
+## Cari di sini dan cari oleh agen
 
-Pemberian akses memori memetakan peran agen ke izin (`none`, `read`, `write`) per domain. Tuliskan dengan operasi `memory_access_grant.*`.
+Kotak pencarian memfilter apa yang sudah dimuat halaman. Agen mencari dengan `search_memory`, yang juga memeringkat berdasarkan makna, sehingga fakta yang tidak dapat Anda temukan di sini mungkin tetap sampai ke agen. Untuk memeriksa apa yang diingat agen, tanyakan kepadanya.
 
-Ada dua hal yang perlu dipahami tentang cara resolusinya:
-
-- **Pembacaan gagal terbuka.** Tanpa baris pemberian akses untuk pasangan (role, domain), izin efektifnya adalah `read`. Satu-satunya penulisan yang melempar galat tanpa `write` adalah `propose_policy`. Penulisan fakta tidak digerbangi pemberian akses.
-- **Pemberian akses dikunci pada peran agen.** Alat proposal menggunakan nilai bawaan `general` jika `agent_role` tidak ada. Pemberian akses yang ditulis untuk peran lain tidak mengikat agen tersebut; pemberian akses `general` mengikatnya.
-
-## Pencarian tidak sama di semua tempat
-
-Ada tiga hal berbeda yang disebut "pencarian memori" dan ketiganya tidak sepakat:
-
-| Di mana | Apa yang dilakukannya |
-| --- | --- |
-| Kotak pencarian tab Fakta | Filter substring atas fakta yang sudah dimuat di klien |
-| Operasi RPC `memory_fact.search` | Hanya pencarian kata kunci FTS5 — klien tipis tidak dapat mengirimkan embedding kueri, sehingga pencarian hybrid tetap internal di host |
-| Alat `search_memory` di sisi agen | `keyword`, `semantic`, atau `hybrid` (bawaan). Hybrid menggabungkan empat suara: leksikal, semantik, temporal, dan graf |
-
-Jadi agen dan halaman Memori tidak akan mengurutkan kueri yang sama dengan cara yang sama. Saat Anda memeriksa apa yang benar-benar dapat diingat agen, tanyakan kepada agen.
-
-## Embedding
-
-Fakta di-embed **pada saat penulisan** dan hanya ketika model embedding di perangkat sudah terpasang. Periksa statusnya di **Pengaturan → Server → Pemeliharaan → Pencarian semantik**. Pasang model tersebut sebelum agen mulai menulis memori jika Anda menginginkan recall semantik.
+Pemeringkatan berdasarkan makna memerlukan model embedding di perangkat. Pasang model itu di **Pengaturan → Server → Pemeliharaan → Pencarian semantik** sebelum agen mulai menulis memori: fakta yang ditulis sebelumnya tidak pernah di-embed.
 
 ## Panduan terkait
 
 - [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
-- [Gunakan server MCP](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/)
+- [Instal dan kelola skill](/id-ID/panduan-pengguna/panduan-praktis/kelola-skill/)
+- [Kejar tujuan](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/)
 
 ## Konsep terkait
 

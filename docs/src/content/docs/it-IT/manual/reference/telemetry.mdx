@@ -2,7 +2,7 @@
 title: Statistiche di utilizzo
 description: Cosa registra Control Center quando le statistiche di utilizzo sono attive, chi decide e cosa non viene mai inviato.
 slug: it-IT/manuale/riferimento/statistiche-di-utilizzo
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center può inviare **eventi di utilizzo pseudonimi** a un'istanza di [Umami](https://umami.is). Le statistiche di utilizzo sono **disattivate finché l'operatore del server non le attiva**. L'impostazione appartiene al server e si applica a ogni client connesso: l'app desktop, l'app web, il telefono e il server stesso.
@@ -19,7 +19,7 @@ Le statistiche di utilizzo sono distinte da **Condividi i rapporti di arresto an
 | `DO_NOT_TRACK=1` | Ambiente di `cc_server` | Interrompe l'invio da parte del server stesso, qualunque sia il valore dell'interruttore. I client continuano a seguire l'interruttore |
 | Server demo | Automatico | Il server demo pubblico non invia nulla di suo. I visitatori non possono modificare l'interruttore |
 
-I client leggono l'impostazione dal server (`telemetry.config`, poi in tempo reale tramite `telemetry.watch`). Finché la risposta non arriva, gli eventi attendono in un piccolo buffer in memoria. Se la risposta è no, il buffer viene scartato. Disattivare l'interruttore scarta tutto ciò che è ancora in coda e interrompe subito l'invio, su ogni client.
+Finché un client non ha letto l'impostazione dal server, i suoi eventi attendono in un piccolo buffer in memoria, scartato se la risposta è no. Disattivare l'interruttore scarta tutto ciò che è ancora in coda e interrompe subito l'invio, su ogni client.
 
 ## Cosa non viene mai inviato
 
@@ -91,7 +91,7 @@ Registrati dall'app desktop, dall'app web e dal telefono per le azioni compiute 
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | La modalità focus è terminata, in anticipo o allo scadere del tempo |
 | `dictation_started` | | È iniziata la dettatura nel compositore |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | La dettatura è terminata. Viene registrata solo la lunghezza della trascrizione |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | L'app ha chiesto al server di eseguire una pipeline |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | L'app ha chiesto al server di eseguire una pipeline |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | È stata ritentata un'esecuzione non riuscita |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | Un'esecuzione è stata annullata dall'app |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | È stato terminato forzatamente un passaggio in esecuzione |
@@ -128,7 +128,7 @@ Registrati da `cc_server` per i fatti che nessun singolo client vede esattamente
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | L'esecuzione di un agente è terminata |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | Un agente si è fermato in attesa di una persona |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | La policy delle azioni ha rifiutato un'azione di un agente |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | L'esecuzione di una pipeline è terminata. `trigger` vale `manual`, il tipo di evento che l'ha avviata oppure solo il tipo di un trigger con nome (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | L'esecuzione di una pipeline è terminata. `trigger` vale `manual`, il tipo di evento che l'ha avviata oppure solo il tipo di un trigger con nome (`webhook`) |
 | `pull_request_published` | `workspace_id`, `pr_id` | È stata pubblicata una pull request da uno spazio |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | È stata unita una pull request aperta da un agente |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | È stata salvata la registrazione di una riunione |
@@ -153,11 +153,13 @@ Gli eventi vengono inviati uno alla volta a `<host>/api/send` da una coda in mem
 
 ## Puntare una build a un'altra istanza
 
-La destinazione è fissata al momento della build:
+La destinazione è fissata al momento della build, con questi define di build:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-L'adattatore del fornitore si trova in `packages/cc_analytics`. Per supportare un altro servizio di statistiche basta aggiungere lì un adattatore. Il piano di tracciamento e le regole sulla privacy restano gli stessi.
+## Vedi anche
+
+- [CLI di cc_server](/it-IT/manuale/riferimento/cc-server-cli/#altre-variabili-dambiente): `DO_NOT_TRACK` e `CC_ANALYTICS_DEBUG`

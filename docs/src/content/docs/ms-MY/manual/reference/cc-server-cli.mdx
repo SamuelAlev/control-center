@@ -2,12 +2,10 @@
 title: CLI cc_server
 description: Setiap flag, pemboleh ubah persekitaran, subperintah dan laluan direktori data bagi pelayan tanpa kepala.
 slug: ms-MY/manual-pengguna/rujukan/cli-cc-server
-sourceHash: ee71514a1721599da299a81b5702bc7cdb372330
+sourceHash: 3dc6f24d4878d50543aa20e3952ed9ca091ebe55
 ---
 
-Setiap flag proses menerima flag CLI atau pemboleh ubah persekitaran; flag diutamakan,
-kemudian persekitaran, kemudian lalai. Kelayakan pembekal ialah pengecualian —
-lihat [Apl pembekal dan Connect](#apl-pembekal-dan-connect).
+Setiap flag proses menerima flag CLI atau pemboleh ubah persekitaran; flag diutamakan, kemudian persekitaran, kemudian fail `.env`, kemudian lalai. Kelayakan pembekal ialah pengecualian — lihat [Apl pembekal dan Connect](#apl-pembekal-dan-connect).
 
 :::caution[Flag yang tidak dikenali diabaikan secara senyap]
 Penghurai argumen ditulis sendiri dan melangkau apa-apa yang tidak dikenali, jadi salah taip (`--tls-key-file`, `--bindany`) tidak menghasilkan ralat — pelayan cuma bermula dengan lalai. Periksa baris log permulaan apabila sesuatu flag kelihatan tidak berkesan. Satu [bendera mod kod](#mod-kod) dengan nilai yang tidak diterimanya adalah berbeza: pelayan enggan bermula.
@@ -15,7 +13,7 @@ Penghurai argumen ditulis sendiri dan melangkau apa-apa yang tidak dikenali, jad
 
 ## Teras
 
-| Flag            | Persekitaran           | Lalai                                            | Maksud                                                                                                         |
+| Flag                     | Persekitaran                    | Lalai                                 | Maksud                                                                                                                      |
 | --------------- | ---------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | `--data-dir`    | `CC_SERVER_DATA_DIR`   | direktori data aplikasi setiap pengguna OS (lihat di bawah) | Pangkalan data, rahsia, model dan media cache                                                        |
 | `--port`        | `CC_SERVER_PORT`       | `9030`                                           | Port TCP (`0` = sementara)                                                                                     |
@@ -26,7 +24,7 @@ Penghurai argumen ditulis sendiri dan melangkau apa-apa yang tidak dikenali, jad
 
 ## Kebolehcapaian dan TLS
 
-| Flag                | Persekitaran                | Lalai                         | Maksud                                                                                                                                                       |
+| Flag                     | Persekitaran                    | Lalai                                 | Maksud                                                                                                                      |
 | ------------------- | --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `--tls-cert`        | `CC_SERVER_TLS_CERT`        | tidak ditetapkan              | Rantai sijil PEM. Menyajikan `wss://` dalam proses apabila ditetapkan bersama kunci                                                                          |
 | `--tls-key`         | `CC_SERVER_TLS_KEY`         | tidak ditetapkan              | Kunci persendirian PEM yang sepadan dengan sijil                                                                                                             |
@@ -98,30 +96,19 @@ Keputusan dibuat sekali dan kekal sehingga pelayan dimulakan semula. Terdapat ti
 
 Bagi automasi, orang yang bertanggungjawab ialah orang yang automasi itu terikat kepadanya. Tanpa pemilik pelayan yang direkodkan, tiada larian dimulakan pada hos `unavailable`. Pada Linux dan WSL2 dengan bubblewrap dipasang, penghantaran natif kini gagal tertutup untuk setiap larian; lihat [Bahagian belakang kotak pasir](/ms-MY/manual-pengguna/rujukan/bahagian-belakang-kotak-pasir/#linux-bubblewrap).
 
-`--sandbox off` ialah pilihan pemilik pelayan untuk semua orang yang menggunakan pelayan: ia menjalankan ejen setiap ahli tanpa kurungan pada mesin ini. Gunakannya pada hos tempat profil kotak pasir itu sendiri berkelakuan salah, atau untuk membenarkan ahli menjalankan ejen pada hos tanpa bahagian belakang. Ia tidak memerlukan bina semula, dan pelayan merekodkan amaran sepanjang hayat proses supaya keadaan itu tidak pernah senyap.
+`--sandbox off` menjalankan ejen setiap ahli tanpa kurungan pada mesin ini. Gunakannya pada hos tempat profil kotak pasir itu sendiri berkelakuan salah, atau untuk membenarkan ahli menjalankan ejen pada hos yang tiada bahagian belakang. Pelayan merekodkan amaran semasa ia berjalan dengan cara ini.
 
 ### `--tool-deferral`
 
-Larian harness terbina menghantar set langsung kecil takrifan alat serta indeks nama sahaja bagi selebihnya, yang memuatkan skemanya pada kali pertama digunakan, atau dipanggil daripada skrip `repl`. Ia mengekalkan set yang sentiasa kelihatan dalam julat tempat model memilih alat dengan andal. Diukur pada pendaftaran yang dibina oleh ujian, alat sembang piawai ejen terbina berjumlah 14 definisi: kira-kira 16.5 KB dengan `repl` (kira-kira 4 KB daripadanya ialah `repl`, yang definisinya tidak boleh melebihi 4,096 bait), kira-kira 13 KB pada pelayan yang tidak boleh menjalankan skrip. Alat yang ditangguhkan kekal boleh dipanggil dengan nama sepanjang masa, dan `search_tools` menemuinya mengikut niat. Lihat [Konteks alat dan caching prompt](/ms-MY/manual-pengguna/konsep/konteks-alat/).
+Larian harness terbina menghantar satu set kecil takrifan alat langsung serta indeks nama sahaja bagi selebihnya. Skema selebihnya dimuatkan pada kali pertama ia digunakan, atau dipanggil daripada skrip `repl`. Alat yang ditangguhkan kekal boleh dipanggil mengikut nama sepanjang masa, dan `search_tools` mencarinya mengikut niat. Lihat [Konteks alat dan caching prompt](/ms-MY/manual-pengguna/konsep/konteks-alat/).
 
-`--tool-deferral off` menghantar takrifan setiap alat yang diterima terlebih dahulu, kecuali bahawa larian dengan `repl` masih memanggil daripada skrip alat yang boleh dipanggil oleh skrip. Ia ialah suis mati bagi model yang mengendalikan permukaan dua peringkat dengan teruk — satu flag dan bukan bina semula. Ia hanya menjejaskan harness terbina; `tools/list` MCP yang dilihat oleh klien luaran ialah katalog yang lengkap, kecuali bagi larian ejen pada pelayan yang boleh menjalankan skrip [mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/).
+`--tool-deferral off` menghantar takrifan setiap alat yang diterima terus di hadapan, kecuali bahawa larian dengan `repl` masih memanggil daripada skrip alat yang boleh dipanggil oleh skrip. Gunakannya untuk model yang mengendalikan permukaan dua peringkat dengan teruk. Ia hanya menjejaskan harness terbina.
 
 ### `--credential-gate`
 
-Larian yang kelayakan pembekalnya hilang atau habis akan **diparkirkan** dan bukan
-digagalkan: pengendali menerima gesaan untuk membetulkannya, dan larian itu bersambung
-semula jika mereka berbuat demikian. Tarikh akhir lalainya ialah 900 saat (15 minit),
-dihadkan kepada 0–3600.
+Larian yang kelayakan pembekalnya hilang atau telah habis akan **diparkirkan** dan bukan digagalkan: pengendali menerima gesaan untuk membetulkannya, dan larian itu disambung semula jika mereka berbuat demikian. Tempoh tamat lalai ialah 900 saat (15 minit), dihadkan kepada 0–3600. Apabila tempoh tamat, larian itu gagal dengan mesej yang sama seperti yang akan diberikan juga.
 
-Tarikh akhir itu sengaja jauh lebih panjang daripada tarikh akhir gesaan kelulusan:
-kelulusan ialah keputusan yang dibuat seseorang dalam beberapa saat, manakala
-membetulkan kelayakan bermakna membuka terminal, mendaftar masuk dan kembali semula.
-Had atas itulah yang menghalang larian tanpa pengawasan — langkah pipeline, pencetus
-cron, webhook — daripada menunggu seseorang yang sedang tidur. Apabila ia tamat,
-larian itu gagal dengan mesej yang sama seperti jika ia digagalkan sejak awal.
-
-`--credential-gate=0` ialah suis mati: tiada apa yang pernah diparkirkan dan kelayakan
-yang buruk menamatkan giliran tepat seperti sebelum pintu ini wujud.
+`--credential-gate=0` menyahdayakan pemarkiran: kelayakan yang buruk menamatkan giliran serta-merta.
 
 ### Mod kod
 
@@ -136,37 +123,34 @@ cc_server: code_mode=unavailable (<reason>) — runs on this host get no repl to
 
 `unavailable` bermakna program tidak dapat mengunci dirinya pada hos ini, contohnya dalam bekas yang profil keselamatannya menolak salah satu langkahnya, atau kerana ia bukan binaan keluaran. Pelayan berjalan seperti biasa, tiada larian mendapat `repl`, dan halaman tetapan mod kod ruang kerja menunjukkan sebabnya.
 
-Pelayan terus menyemak semasa ia berjalan. Apabila program gagal dimulakan atas sebab yang bukan disebabkan skrip, pelayan menjalankan ujian kendiri sekali lagi, paling kerap sekali seminit. Jika itu gagal, pelayan mencetak baris `unavailable` bersama sebabnya dan tidak menjalankan skrip: larian yang bermula sementara itu tidak mendapat `repl`, dan larian yang sudah memilikinya memanggil alatnya secara langsung ([Apabila skrip tidak boleh dijalankan](/ms-MY/manual-pengguna/konsep/mod-kod/#apabila-skrip-tidak-boleh-dijalankan)). Ia terus menyemak, paling kerap sekali seminit, dan apabila ujian kendiri lulus semula, ia mencetak baris `available` dan menjalankan skrip semula. Hanya ujian kendiri yang gagal semasa permulaan memerlukan permulaan semula. Sebab yang ditunjukkan oleh tetapan ruang kerja telah membuang laluan hos; baris log memaparkannya sepenuhnya.
+Jika program kemudian gagal bermula atas sebab yang bukan milik skrip, pelayan menjalankan semula ujian kendiri, paling kerap sekali seminit, dan mencetak baris `unavailable` atau `available` apabila hasilnya berubah; larian sementara itu tidak mendapat `repl` ([Apabila skrip tidak boleh dijalankan](/ms-MY/manual-pengguna/konsep/mod-kod/#apabila-skrip-tidak-boleh-dijalankan)). Hanya ujian kendiri yang gagal semasa mula memerlukan mula semula.
 
-Dua bendera mod kod menghadkan apa yang boleh digunakan oleh skrip. `--code-mode-max-processes` mengehadkan skrip yang berjalan serentak merentasi setiap ruang kerja (lalai dua kali teras pemproses, paling banyak 16; diterima 1–64). Dengan had 2 atau lebih, satu ruang kerja menggunakan paling banyak had tolak satu perempat daripadanya, supaya tiada satu ruang kerja pun boleh mengambil setiap tempat, dan skrip yang menunggu diterima mengikut giliran merentasi ruang kerja. Skrip yang menunggu kelulusan atau jawapan seseorang menyerahkan tempatnya kepada skrip lain dan tidak memulakan panggilan alat sehingga dijawab; sehingga empat kali had skrip menunggu sedemikian dikekalkan, paling banyak tiga perempat daripadanya dari satu ruang kerja, dan setiap satunya masih boleh mengira dalam had masa pemprosesnya sendiri. `--code-mode-max-heap-mb` ialah jumlah memori paling banyak yang boleh digunakan oleh mana-mana satu skrip.
+`--code-mode-max-processes` mengehadkan bilangan skrip yang berjalan serentak merentasi setiap ruang kerja (lalai dua kali teras pemproses, paling banyak 16; diterima 1–64). Dengan had 2 atau lebih, satu ruang kerja menggunakan paling banyak had tolak satu perempat daripadanya. Skrip yang menunggu kelulusan atau jawapan seseorang menyerahkan tempatnya kepada skrip lain; sehingga empat kali had skrip menunggu sedemikian dikekalkan. `--code-mode-max-heap-mb` ialah jumlah memori paling banyak yang boleh digunakan oleh mana-mana satu skrip.
 
 Nilai yang tidak diterima oleh bendera ini (nombor di luar julat, atau bukan nombor) menghentikan pelayan semasa bermula (kod keluar `78`) dengan mesej yang menamakan nilai yang diterima. Ia tidak sekali-kali dibaca sebagai lalai.
 
 ## Subperintah
 
-| Perintah                                      | Apa yang dilakukannya                                                                               |
+| Arahan                                  | Fungsinya                                                                                                                                |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `cc_server`                                   | Menjalankan pelayan sehingga `SIGINT`/`SIGTERM`                                                     |
 | `cc_server pair`                              | Menyediakan peranti dan mencetak id serta kunci penggandingannya. Selamat terhadap direktori data yang sudah disajikan oleh pelayan — pelayan yang berjalan akan mengambil peranti itu tanpa permulaan semula |
 | `cc_server connect <command>`                 | Menunjukkan atau menukar Control Center Connect yang digunakan oleh pelayan ini, tanpa memulakannya |
 | `cc_server update`                            | Menyemak, memuat turun dan mengesahkan keluaran berdiri sendiri yang lebih baharu                   |
-| `cc_server --version`                         | Mencetak versi binaan dan SHA git — identiti yang sama yang dihebahkan oleh `/healthz` dan jabat tangan RPC |
+| `cc_server --version`, `-v`                   | Mencetak versi binaan dan SHA git — identiti yang sama yang dihebahkan oleh `/healthz` dan jabat tangan RPC |
+| `cc_server --help`, `-h`                      | Mencetak penggunaan                                                                                        |
+| `cc_server agent-run`                         | Dalaman: klien yang dimulakan oleh shim larian ejen di dalam kotak pasir larian. Bukan untuk kegunaan terus        |
 
 ### `pair`
 
 | Flag           | Lalai                                                     | Maksud                                                                                                                                                               |
 | -------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--device`     | `web-client`                                              | Id peranti. Platform disimpulkan daripadanya, jadi `--device desktop` menempa baris desktop dan `--device ios`/`android` menempa baris telefon; apa-apa yang lain dianggap web |
+| `--device`     | `web-client`                                              | Id peranti. Platform disimpulkan daripadanya: `desktop` atau `desktop-…` menempa baris desktop, `ios`, `ios-…`, `iphone…`, `android` atau `android-…` menempa baris telefon; apa-apa yang lain dianggap web |
 | `--label`      | nama platform serta nama hos mesin ini                    | Nama paparan dalam senarai peranti                                                                                                                                   |
 | `--host`       | `localhost`, atau `<this-host>` apabila diikat pada mana-mana antara muka | Hos untuk disematkan dalam URL yang dicetak. Tetapkannya kepada IP LAN atau hos terowong yang benar-benar akan didail oleh klien                          |
 | `--client-url` | tidak ditetapkan                                          | Asalan klien **web** yang dihoskan. Menambah pautan dalam yang boleh diimbas dan QR terminal                                                                         |
 
-`pair` juga menerima flag teras `--data-dir`, `--port` dan `--bind`: flag itu
-memilih direktori data untuk ditulis dan membentuk URL pelayan yang dicetak (`ws` pada loopback,
-`wss` apabila `--bind any`). Menjalankan semula `pair` untuk `--device` yang sama
-memutar kuncinya dan menggugurkan sesi aktif peranti itu. Kelayakan yang ditempa di
-sini **tiada tarikh luput**, tidak seperti 30 hari yang ditetapkan oleh penggandingan
-dalam apl.
+`pair` juga menerima flag teras `--data-dir`, `--port` dan `--bind`: flag itu memilih direktori data untuk ditulis dan membentuk URL pelayan yang dicetak (`ws` pada loopback, `wss` apabila `--bind any`). Peranti itu milik pemilik pelayan; pada direktori data baharu, `pair` merekodkan pemilik. Menjalankan semula `pair` untuk `--device` yang sama memutar kuncinya. Kelayakan yang ditempa di sini tamat tempoh selepas 30 hari, sama seperti penggandingan dalam apl.
 
 :::caution[QR `--client-url` bukan QR telefon]
 `pair --client-url` mengisi borang sambungan klien **web** (URL pelayan,
@@ -177,11 +161,10 @@ penuh pelayan serta tarikh luput. Kedua-duanya tidak boleh saling ditukar — li
 
 ### `connect`
 
-Membaca dan menulis tetapan yang sama seperti kad **Control Center Connect** dalam **Tetapan → Pelayan → Daftar masuk tunggal**,
-daripada direktori data. Pelayan yang sedang berjalan mengambil perubahan dalam masa 10 minit atau apabila dimulakan semula.
+Membaca dan menulis tetapan yang sama seperti kad **Control Center Connect** dalam **Tetapan → Pelayan → Daftar masuk tunggal**, daripada direktori data. Pelayan yang sedang berjalan mengambil perubahan pada kali seterusnya ia menggunakan Connect.
 
 | Arahan                                  | Fungsinya                                                                                                                                |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `cc_server connect status`              | Mencetak mod, URL, sama ada `CC_CONNECT_URL` mengunci, id pemasangan, kesihatan dan sumber setiap lorong (`own`, `connect` atau `off`) |
 | `cc_server connect enable`              | Menggunakan Control Center Connect yang dihoskan oleh Control Center                                                                     |
 | `cc_server connect enable --url <url>`  | Menggunakan Connect tersuai di URL itu (HTTPS, atau `http` pada loopback)                                                                |
@@ -201,26 +184,37 @@ Perintah itu menolak secara terus, dengan penjelasan dan bukan ralat, bagi pemas
 yang tidak dimilikinya:
 
 | Persekitaran                   | Dikesan oleh                                | Apa yang dikatakannya                                       |
-| ------------------------------ | ------------------------------------------- | ----------------------------------------------------------- |
+| ----------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
 | Pelayan terbenam desktop       | `CC_EMBEDDED=1` atau `CC_BOOTSTRAP_DEVICE_ID` | Kemas kini apl itu sebaliknya — pemasang menukar keseluruhan pokok |
 | Checkout sumber `dart run`     | laluan skrip berakhir dengan `.dart`        | Kemas kininya dengan git                                    |
 | Docker                         | penanda kontena                             | Tarik imej yang lebih baharu                                |
 
-## Kitaran hayat proses
+## Pembolehubah persekitaran lain
 
-`cc_server` berjalan sehingga `SIGINT` / `SIGTERM`. Satu pemboleh ubah persekitaran
-tambahan mengawalnya, dan ia ditetapkan oleh desktop dan bukan oleh anda:
+Ini tidak mempunyai flag. Lima yang pertama juga boleh datang daripada fail `.env`; yang lain mesti berada dalam persekitaran proses.
 
 | Pemboleh ubah            | Kesan                                                                                                                                        |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CC_EXIT_WITH_PARENT=1`  | Pelayan keluar apabila proses induknya keluar, dikesan oleh induk menutup hujung tulis paip stdinnya. Desktop menetapkannya supaya apl yang ranap tidak pernah meninggalkan pelayan yatim yang memegang direktori data |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CC_SERVER_MANAGED_POLICY` | Laluan ke fail JSON [peraturan dasar tindakan terurus](/ms-MY/manual-pengguna/konsep/guardrail/#tahap-terurus) yang tidak boleh dilonggarkan oleh mana-mana ruang kerja |
+| `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` | Tapak dan akaun Jira yang digunakan oleh penyegerakan tiket |
+| `CLICKUP_API_TOKEN`        | Token peribadi ClickUp yang digunakan oleh penyegerakan tiket |
+| `DO_NOT_TRACK`             | Sebarang nilai selain kosong, `0` atau `false` menghentikan [analitik penggunaan](/ms-MY/manual-pengguna/rujukan/analitik-penggunaan/) pelayan itu sendiri walaupun suis seluruh pelayan dihidupkan. Klien tetap mengikut suis itu |
+| `CC_ANALYTICS_DEBUG=1`     | Membenarkan binaan debug dan profil menghantar analitik penggunaan, untuk ujian |
+| `DART_VM_OPTIONS`          | Tetapkannya kepada `--new_gen_semi_max_size=8` untuk pelayan yang anda mulakan secara manual atau daripada unit perkhidmatan; ia menjimatkan kira-kira 25 MB memori terbiar. Desktop dan imej bekas menetapkannya |
+| `CC_EXIT_WITH_PARENT=1`    | Pelayan keluar apabila proses induknya menutup paip stdinnya. Desktop menetapkannya supaya apl yang ranap tidak pernah meninggalkan pelayan yatim; tetapkannya sendiri hanya apabila anda menyelia `cc_server` sebagai proses anak |
+| `CC_NATIVE_LIB_DIR`        | Tempat mencari pustaka natif, sebagai ganti bundle                                                                                |
+| `CC_MEDIA_TOOLS_DIR`       | Tempat mencari alat media yang dibundel, sebagai ganti `bin/media/`                                                                           |
+| `CC_CODEMODE_RUNNER`       | Laluan ke pelari mod kod, sebagai ganti `bin/codemode/`                                                                                     |
 
-Tetapkannya sendiri hanya jika anda menyelia `cc_server` sebagai proses anak dan
-mahukan jaminan yang sama.
+## Kod keluar
 
-`DO_NOT_TRACK=1` (sebarang nilai selain kosong, `0` atau `false`) menghentikan
-[analitik penggunaan](/ms-MY/manual-pengguna/rujukan/analitik-penggunaan/) pelayan itu sendiri walaupun suis seluruh pelayan
-dihidupkan. Klien masih mengikut suis tersebut.
+| Kod | Maksud |
+| ---- | ---------------------------------------------------------------------------------------------------------- |
+| `0`  | Tamat bersih, atau arahan yang berjaya                                                                |
+| `1`  | Port sudah digunakan (`cc_server` lain, selalunya milik desktop sendiri), `connect` menolak nilai, atau `update` tidak berlaku |
+| `64` | Perintah `connect` yang tidak dikenali |
+| `70` | Apa-apa ralat lain sebelum pelayan sedia, atau perintah yang gagal |
+| `78` | Ditolak: nilai yang pelayan tidak terima, natif yang tiada, rahsia pembekal yang dieksport, atau `CC_CONNECT_URL` atau direktori data yang tidak boleh digunakan |
 
 ## Susun atur direktori data
 
@@ -234,15 +228,26 @@ Pelayan memastikan direktori data kekal peribadi kepada akaunnya sendiri (`0700`
 | Laluan                            | Kandungan                                                                     |
 | --------------------------------- | ------------------------------------------------------------------------------- |
 | `global.db`                       | Daftar ruang kerja, pengguna, peranti berganding, suapan berita dan barisan armada |
+| `server_identity.json`            | Kunci identiti pelayan, di sebalik cap jari yang dipin oleh klien. Kehilangannya menyebabkan setiap klien digandingkan semula |
 | `<workspaceId>/workspace.db`      | Satu pangkalan data bagi setiap ruang kerja — ejen, ruang, tiket, memori |
 | `<workspaceId>/code_index.db` | Graf kod ruang kerja itu. Dibina semula apabila hilang, tidak pernah disandarkan |
+| `<workspaceId>/cache.db`          | Cache boleh buang bagi ruang kerja itu. Tidak pernah disandarkan                           |
+| `<workspaceId>/blobs/`            | Fail dan imej yang dimuat naik                                                       |
 | `pre_upgrade/`, `<workspaceId>/pre_upgrade/` | Dua salinan terbaharu pangkalan data daripada sebelum kemas kini menukar formatnya |
 | `<workspaceId>/chat_credentials/` | Token bot sembang, sebagai JSON biasa, supaya ia bergerak bersama ruang kerja   |
 | `secrets.json`                    | Kunci penggandingan, kunci pemasangan Connect, apl pembekal, log masuk pengguna (dimeterai apabila dicipta melalui Connect), rahsia webhook, SSO (`0600`) |
 | `backups/<timestamp>/`            | Satu snapshot pemasangan — `manifest.json`, `global.db` dan salinan setiap ruang kerja |
+| `backups/workspace-backups/<workspaceId>/<timestamp>/` | Sandaran ruang kerja tunggal                                   |
 | `backups/exports/`                | Eksport satu ruang kerja, `<workspaceId>-<timestamp>.db`                         |
 | `backups/transfer/`               | Kawasan persediaan untuk muat turun dan muat naik sandaran; disapu oleh laluan yang menulisnya |
 | `models/`                         | Model pembenaman, diarisasi dan pertuturan pada peranti                          |
+| `models_dev/`                     | Harga model dan tetingkap konteks yang di-cache                                         |
+| `logs/`                           | Log pelayan bergulir                                                         |
+| `claude-accounts/`                | Log masuk Claude Code, satu direktori bagi setiap satu                                          |
+| `code-server/<workspaceId>/`      | Keadaan editor code-server yang dibenamkan                                        |
+| `_agent_hooks/<workspaceId>/<agent>/` | Cangkuk shell ejen yang ditulis sendiri oleh pemilik pelayan. Lihat [Konfigurasi ejen](/ms-MY/manual-pengguna/rujukan/konfigurasi-ejen/#cangkuk-shell) |
+| `wip_rescues/`                    | Kerja belum dikomit yang ditangkap sebelum worktree perbualan dialih                          |
+| `media_cache/`, `font_cache/`, `filter_lists/` | Cache yang diambil semula oleh pelayan apabila ia tiada                           |
 | `codemode/` | Salinan pembangunan pelari mod kod, dipasang oleh `scripts/natives/build_codemode.sh`; bundel keluaran membawanya dalam `bin/codemode/` |
 | `meetings/<meetingId>/`           | Audio mesyuarat yang disimpan                                                    |
 | `rigs/images/`                    | Imej cakera stesen yang diimport (permukaan desktop QEMU)                        |

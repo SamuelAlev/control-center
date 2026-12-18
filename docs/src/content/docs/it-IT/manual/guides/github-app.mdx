@@ -2,12 +2,10 @@
 title: Crea la GitHub App
 description: Dai al tuo server una propria GitHub App con un clic, installala dove si trovano i tuoi repository e falla usare a tutti nell'organizzazione da qualsiasi server.
 slug: it-IT/manuale/guide/github-app
-sourceHash: e58a9f9ff53eb59fe1059dcd8898c41b284a1e85
+sourceHash: f79fbaf0af091786152b2100affe52c8300a18f7
 ---
 
-Questa guida mostra come dare al tuo server una propria GitHub App. Richiede
-circa due minuti, la esegue solo il proprietario del server e va fatta una sola
-volta per server.
+Lo fa solo il responsabile del server, una volta per server, e richiede circa due minuti.
 
 :::note[Potresti non averne bisogno]
 Con Control Center Connect attivo, le persone accedono a GitHub tramite l'App
@@ -18,26 +16,7 @@ organizzazione. Registra la tua quando hai scelto **Usa le mie app**: l'App del 
 Per accedere in seguito con il tuo account, vedi
 [Configura l'integrazione GitHub](/it-IT/manuale/guide/integrazione-github/).
 
-## Cosa fa l'app
-
-Una sola registrazione risponde a due compiti diversi:
-
-| Compito                 | Cosa risponde                                  | Perché conta                                                                                          |
-| ----------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| **Una persona accede**  | L'id client e il segreto client dell'app       | Ognuno ottiene una propria credenziale GitHub, sul server, su ogni dispositivo                         |
-| **Il server agisce**    | L'id dell'app e la sua chiave privata          | Agenti, pipeline, processi di polling e risposte del bot ricevono token per un repository alla volta  |
-
-Il secondo compito non prende mai in prestito per intero la credenziale di una
-persona. Ogni token emesso dal server copre un solo repository ed è limitato a
-ciò che un membro responsabile può fare lì. Leggere un repository collegato
-richiede solo l'app; qualsiasi scrittura richiede un membro che possa eseguire
-push. L'automazione non approva mai una pull request.
-
-L'App del server vale solo con **Usa le mie app**. Con Connect di Control Center o un Connect
-personalizzato, Connect gestisce GitHub, e l'App del server resta salvata ma inutilizzata finché non
-torni indietro. Uno spazio di lavoro che usa le proprie app ([Dai a uno spazio di lavoro la sua app](#dai-a-uno-spazio-di-lavoro-la-sua-app))
-usa invece la propria App, qualunque sia la modalità del server. Un'app con alcuni campi mancanti è un errore, non un ripiego: gli accessi a GitHub vengono
-rifiutati finché ogni campo non è impostato.
+L'app svolge due compiti: le persone accedono tramite essa, e il server ottiene token da essa per agenti, pipeline e polling, un repository alla volta e mai oltre ciò che un membro responsabile può fare lì. Un'app con alcuni campi mancanti è un errore, non un ripiego: gli accessi GitHub vengono rifiutati finché ogni campo non è impostato.
 
 ## Prerequisiti
 
@@ -62,15 +41,13 @@ rifiutati finché ogni campo non è impostato.
    l'id client e il segreto client, e poi apre la pagina di installazione
    dell'app
 
-Nulla viene copiato a mano, e il codice di conversione va direttamente da GitHub
-al tuo server. Il link funziona una sola volta e scade dopo dieci minuti; se è
-scaduto, fai di nuovo clic su **Crea la mia app GitHub**.
+Il link funziona una sola volta e scade dopo dieci minuti; se è scaduto, fai di nuovo clic su **Crea la mia app GitHub**.
 
 L'app si chiama `Control Center <code>` e chiede esattamente ciò che Control
 Center usa:
 
 | Permesso                                   | Accesso              |
-| ------------------------------------------ | -------------------- |
+| ------------------------------------------ | -------------- |
 | Metadata                                   | Lettura              |
 | Contents                                   | Lettura e scrittura  |
 | Pull requests                              | Lettura e scrittura  |
@@ -101,13 +78,7 @@ lavoro va in **Impostazioni → Spazio di lavoro → Integrazioni**, trova
 **Installa l'app GitHub**. L'elenco mostra ogni account su cui l'app è
 installata e segnala un'installazione sospesa.
 
-## Condividi l'installazione di un'organizzazione
-
-Un'organizzazione installa la GitHub App una sola volta. Dopodiché chiunque al suo interno acceda a GitHub su un server di Control Center può usare l'installazione, qualunque sia quel server: il tuo, quello di un collega o uno proprio. Non c'è nulla da autorizzare per server.
-
-Ogni token che un server ottiene è della persona che ha effettuato l'accesso, limitato a un solo repository e al suo ruolo su di esso, quindi non va mai oltre quanto potrebbe fare su GitHub. Il log di audit di GitHub mostra quella persona, che agisce tramite l'app.
-
-Per impedire a Control Center di raggiungere un'organizzazione, un proprietario dell'organizzazione rimuove l'installazione o ne restringe i repository su GitHub. Rimuovere una persona dall'organizzazione blocca anche il suo accesso.
+Un'organizzazione installa l'app una volta; dopo di che chiunque al suo interno acceda tramite l'app può usare l'installazione, da qualsiasi server. Per impedire a Control Center di raggiungere un'organizzazione, un proprietario dell'organizzazione rimuove l'installazione o restringe i suoi repository su GitHub.
 
 ## Oppure registrala a mano
 
@@ -115,7 +86,7 @@ La scheda **App del fornitore** accetta anche direttamente i valori, per un'app
 che hai registrato tu:
 
 | Gruppo                                 | Campi                                                                                              |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- |
 | **Agire come server**                  | **Id app**, e **Chiave privata** (l'intero `.pem`, righe `BEGIN` ed `END` comprese)                |
 | **Accesso delle persone**              | **Id client** e **Segreto client**. **URL di callback** mostra l'URL da registrare, alla lettera    |
 | **Conversazioni sulle pull request**   | **Login del bot**, risolto quando testi la connessione                                             |
@@ -125,6 +96,8 @@ come lo mostra la scheda, lascia attivo **Expire user authorization tokens** e
 concedi i permessi della tabella qui sopra. Fai clic su **Test**: chiede a
 GitHub su quali account è installata l'app, così «salvato» e «funziona» non si
 confondono.
+
+Per ruotare la chiave privata o il client secret dell'app, generane uno nuovo nella pagina GitHub dell'app, incollalo in **App del fornitore** e fai clic su **Test**.
 
 ## Configurala dal `.env` del server
 
@@ -154,13 +127,7 @@ Uno spazio di lavoro può funzionare con un'app propria invece di quella del ser
 2. Nella scheda **Control Center Connect** sceglie **Usa le mie app** e fa clic su **Applica**. Tutti nello spazio di lavoro accedono di nuovo tramite le app dello spazio di lavoro
 3. La scheda **App GitHub** sotto Hosting del codice ora contiene i campi dell'app: **Id app** e **Chiave privata** sotto **Agisce per questo spazio di lavoro**, **Id client** e **Segreto client** sotto **Accesso delle persone**. Fai clic su **Test** quando sono impostati
 
-I membri accedono allora a quell'app per questo spazio di lavoro. Uno spazio di lavoro con le proprie app non
-ripiega mai sull'app del server né su Connect: finché i suoi campi non sono completi, il suo lavoro su GitHub
-viene rifiutato. Questo vale comunque sia il modo in cui il server fa accedere le persone, Connect incluso.
-La stessa scelta copre Google Calendar, Linear e la ricerca GIF, ciascuno con i propri campi accanto al proprio
-provider nella stessa pagina. Vedi [Assegna a uno spazio di lavoro un'app propria di Linear](/it-IT/manuale/guide/integrazione-linear/#assegna-a-uno-spazio-di-lavoro-unapp-propria-di-linear)
-e [Assegna allo spazio di lavoro un client Google proprio](/it-IT/manuale/guide/collega-calendario/#assegna-allo-spazio-di-lavoro-un-client-google-proprio).
-Le altre scelte di quella scheda, e cosa fa ciascuna, sono in [Scelta per spazio di lavoro](/it-IT/manuale/riferimento/connect/#scelta-per-spazio-di-lavoro).
+I membri accedono allora a quell'app per questo spazio di lavoro. Uno spazio di lavoro con le proprie app non ripiega mai sull'app del server né su Connect: finché i suoi campi non sono completi, il suo lavoro su GitHub viene rifiutato. La stessa scelta copre Google Calendar, Linear e la ricerca GIF, ciascuno con i propri campi accanto al proprio provider nella stessa pagina. Vedi [Assegna a uno spazio di lavoro un'app propria di Linear](/it-IT/manuale/guide/integrazione-linear/#assegna-a-uno-spazio-di-lavoro-unapp-propria-di-linear) e [Scelta per spazio di lavoro](/it-IT/manuale/riferimento/connect/#scelta-per-spazio-di-lavoro).
 
 ## Risoluzione dei problemi
 
@@ -200,4 +167,3 @@ Applications → Installed GitHub Apps** dell'account.
 - [Parla con Control Center da una PR GitHub](/it-IT/manuale/guide/conversazioni-pr-github/)
 - [Collega un host di codice](/it-IT/manuale/guide/collega-host-di-codice/)
 - [Esegui un server Connect](/it-IT/manuale/guide/esegui-server-connect/)
-- [Gestisci le chiavi API](/it-IT/manuale/guide/chiavi-api/)

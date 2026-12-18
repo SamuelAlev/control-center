@@ -112,6 +112,10 @@ class SettingsField extends StatelessWidget {
   /// becomes a ceiling, so a button hugs its label against the edge rather than
   /// sitting at the start of a wider box. Leave it off inside a form, where a
   /// capped field should keep the left edge of the full-width fields around it.
+  ///
+  /// With a [hint] or [error] it is a field rather than a button: the control
+  /// top-aligns in a [controlWidth] column at the row's end and the note sits
+  /// straight under it.
   final bool trailingControl;
 
   @override
@@ -150,7 +154,13 @@ class SettingsField extends StatelessWidget {
   }
 
   Widget _inline(BuildContext context) {
-    final centered = centerControl || trailingControl;
+    final note = _note(context);
+    // An end-pinned control that carries a note is a field (a number, a
+    // zone), taller than a button: it top-aligns like any other field and
+    // keeps the note straight under it, instead of centring against a
+    // description that would push the note a line or two below the control.
+    final trailingNote = trailingControl && note.isNotEmpty;
+    final centered = (centerControl || trailingControl) && !trailingNote;
     final labelBlock = Padding(
       // Nudges the label onto the optical centre line of a 40px control
       // sitting beside it. Centring already puts it there, so the nudge
@@ -163,13 +173,12 @@ class SettingsField extends StatelessWidget {
         badge: badge,
       ),
     );
-    final note = _note(context);
     // A top-aligned control carries its note in its own column, straight
     // under it. Below the row it would sit under the label block instead,
     // which a description makes taller than the control, and the gap made it
     // read as the next field's label. A centred control keeps the note below
     // the row, where it cannot pull the control off the label's centre line.
-    final noteInColumn = !centered && note.isNotEmpty;
+    final noteInColumn = !centered && !trailingControl && note.isNotEmpty;
     final row = Row(
       crossAxisAlignment: centered
           ? CrossAxisAlignment.center
@@ -180,7 +189,19 @@ class SettingsField extends StatelessWidget {
         else
           SizedBox(width: labelWidth, child: labelBlock),
         const SizedBox(width: AppSpacing.lg),
-        if (trailingControl)
+        if (trailingNote)
+          SizedBox(
+            width: controlWidth,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Align(alignment: AlignmentDirectional.centerEnd, child: child),
+                ...note,
+              ],
+            ),
+          )
+        else if (trailingControl)
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: controlWidth!),
             child: child,
@@ -213,7 +234,7 @@ class SettingsField extends StatelessWidget {
       ],
     );
 
-    if (note.isEmpty || noteInColumn) {
+    if (note.isEmpty || noteInColumn || trailingNote) {
       return row;
     }
     final noteBlock = Column(
@@ -228,18 +249,12 @@ class SettingsField extends StatelessWidget {
         row,
         // Lined up with the control: the note belongs to the control, not to
         // the label.
-        if (trailingControl)
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: SizedBox(width: controlWidth, child: noteBlock),
-          )
-        else
-          Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: labelWidth + AppSpacing.lg,
-            ),
-            child: noteBlock,
+        Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: labelWidth + AppSpacing.lg,
           ),
+          child: noteBlock,
+        ),
       ],
     );
   }

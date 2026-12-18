@@ -74,7 +74,7 @@ export 'dao_workspace_repository.dart';
 export 'dao_workspace_role_repository.dart';
 export 'dao_workspace_settings_repository.dart';
 export 'dao_workspace_state_repositories.dart';
+export 'pipeline_repository_impl.dart';
 export 'pipeline_run_repository_impl.dart';
-export 'pipeline_template_repository_impl.dart';
 export 'pipeline_trigger_repository_impl.dart';
 export 'team_repository_impl.dart';

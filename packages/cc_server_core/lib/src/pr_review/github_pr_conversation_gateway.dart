@@ -126,7 +126,7 @@ abstract interface class GitHubPrConversationGateway {
   });
 
   /// Claims an inbound inline review comment with the bot's 👀, bounded by
-  /// [asUserId].
+  /// [asUserId]. Never on a person's own token.
   Future<GitHubReactionClaim> claimReviewComment(
     String owner,
     String repo,
@@ -153,8 +153,9 @@ abstract interface class GitHubPrConversationGateway {
     required String actingUserId,
   });
 
-  /// Replies inside an existing inline review-comment thread with a `bot`
-  /// token bounded by [actingUserId].
+  /// Replies inside an existing inline review-comment thread as the bot,
+  /// bounded by [actingUserId]. Never on a person's own token: a reply the
+  /// bot cannot post throws.
   Future<void> replyInReviewThread(
     String owner,
     String repo, {
@@ -187,6 +188,31 @@ typedef GitHubScopedMint =
       required String actingUserId,
     });
 
+/// Posts a review-thread reply through Connect's bot, bounded by
+/// [actingUserId]. False when the workspace is not on Connect (nothing was
+/// sent); throws `GitHubScopeRefused` when Connect or GitHub refuses.
+typedef GitHubReviewThreadReplyViaConnect =
+    Future<bool> Function(
+      String owner,
+      String repo, {
+      required int prNumber,
+      required int parentCommentId,
+      required String body,
+      required String actingUserId,
+    });
+
+/// Leaves the bot's 👀 on a review comment through Connect's bot, bounded by
+/// [actingUserId]. True when the reaction is new, false when the bot had left
+/// it already, null when the workspace is not on Connect (nothing was sent);
+/// throws `GitHubScopeRefused` when Connect or GitHub refuses.
+typedef GitHubReviewCommentClaimViaConnect =
+    Future<bool?> Function(
+      String owner,
+      String repo, {
+      required int commentId,
+      required String actingUserId,
+    });
+
 /// Production gateway for one workspace, over its bot presence and its
 /// one-repository automation clients.
 ///
@@ -201,7 +227,10 @@ class WorkspaceGitHubPrConversationGateway
   /// `clientForOwner` is the workspace's automation client for an owner,
   /// bounded by `actingUserId` when given; `clientForRepo` its client for one
   /// repository; `linkedRepos` the workspace's linked GitHub repositories;
-  /// `mint` is the workspace's scoped-token broker.
+  /// `mint` is the workspace's scoped-token broker; `replyViaConnect` posts
+  /// a review-thread reply through Connect's bot and answers false on an
+  /// own-App lane; `claimViaConnect` leaves the review-comment claim the
+  /// same way and answers null there.
   WorkspaceGitHubPrConversationGateway({
     required this._presence,
     required this._lane,
@@ -209,6 +238,8 @@ class WorkspaceGitHubPrConversationGateway
     required this._clientForRepo,
     required this._linkedRepos,
     required this._mint,
+    required this._replyViaConnect,
+    required this._claimViaConnect,
     this._reviewLabel = kGithubPrReviewLabel,
     this._onWarning,
   });
@@ -220,6 +251,8 @@ class WorkspaceGitHubPrConversationGateway
   final GitHubApiClient Function(String owner, String repo) _clientForRepo;
   final Future<List<({String owner, String repo})>> Function() _linkedRepos;
   final GitHubScopedMint _mint;
+  final GitHubReviewThreadReplyViaConnect _replyViaConnect;
+  final GitHubReviewCommentClaimViaConnect _claimViaConnect;
   final String _reviewLabel;
   final void Function(String message)? _onWarning;
 
@@ -386,17 +419,33 @@ class WorkspaceGitHubPrConversationGateway
     String repo,
     int commentId, {
     required String asUserId,
-  }) async => _claim(
-    await _clientForOwner(
-      owner,
-      actingUserId: asUserId,
-    ).pr.createReviewCommentReaction(
+  }) async {
+    // As with the reply: on Connect only its own proxy makes this the bot's
+    // reaction on every install; an automation client would leave it on the
+    // asker's own token.
+    final viaConnect = await _claimViaConnect(
       owner,
       repo,
       commentId: commentId,
-      content: 'eyes',
-    ),
-  );
+      actingUserId: asUserId,
+    );
+    if (viaConnect != null) {
+      return viaConnect
+          ? GitHubReactionClaim.claimed
+          : GitHubReactionClaim.alreadyClaimed;
+    }
+    return _claim(
+      await _clientForOwner(
+        owner,
+        actingUserId: asUserId,
+      ).pr.createReviewCommentReaction(
+        owner,
+        repo,
+        commentId: commentId,
+        content: 'eyes',
+      ),
+    );
+  }
 
   @override
   Future<GitHubReactionClaim> claimPullRequest(
@@ -440,6 +489,20 @@ class WorkspaceGitHubPrConversationGateway
     required String body,
     required String actingUserId,
   }) async {
+    // On Connect the shared bot holds review writes only for installs its
+    // operator listed, and an automation client would hand this to the
+    // asker's own token instead. Connect's own proxy posts it as the bot on
+    // every install.
+    if (await _replyViaConnect(
+      owner,
+      repo,
+      prNumber: prNumber,
+      parentCommentId: parentCommentId,
+      body: body,
+      actingUserId: actingUserId,
+    )) {
+      return;
+    }
     await _clientForOwner(
       owner,
       actingUserId: actingUserId,

@@ -8,20 +8,20 @@ extension _PipelineStepExecution on PipelineEngine {
   /// run the engine admits pins one; a run without it is not the engine's to
   /// execute, and null tells the caller to leave it alone.
   Future<PipelineDefinition?> _definitionFor(PipelineRun run) async =>
-      run.templateSnapshot;
+      run.pipelineSnapshot;
 
-  Future<PipelineDefinition> _requireTemplate(
+  Future<PipelineDefinition> _requirePipeline(
     String workspaceId,
-    String templateId,
+    String pipelineId,
   ) async {
-    final def = await templates.getById(workspaceId, templateId);
+    final def = await pipelines.getById(workspaceId, pipelineId);
     if (def == null) {
-      throw PipelineTemplateNotFoundError(
-        'Pipeline template "$templateId" not found for workspace $workspaceId',
+      throw PipelineNotFoundError(
+        'Pipeline "$pipelineId" not found for workspace $workspaceId',
       );
     }
     // Defensive config check: every work-performing step must name a registered
-    // body. Bodies are wired once at startup, so a miss is a template authoring
+    // body. Bodies are wired once at startup, so a miss is a pipeline authoring
     // error, not a runtime condition — warn (don't fail) so it surfaces in logs
     // instead of silently no-op'ing at execution time. Trigger/terminal steps
     // are sentinels handled directly by the scheduler.
@@ -31,7 +31,7 @@ extension _PipelineStepExecution on PipelineEngine {
       }
       if (!bodies.hasBody(step.bodyKey)) {
         CcDomainLog.warning(
-          'PipelineEngine: Template "$templateId" step "${step.id}" references unregistered '
+          'PipelineEngine: Pipeline "$pipelineId" step "${step.id}" references unregistered '
           'body "${step.bodyKey}" — it will not execute.',
         );
       }
@@ -62,7 +62,7 @@ extension _PipelineStepExecution on PipelineEngine {
     }
 
     // A node can declare a condition on the run's own state / trigger payload
-    // (`extras.runWhen`), which is how ONE template varies its shape per run
+    // (`extras.runWhen`), which is how ONE pipeline varies its shape per run
     // instead of forking into near-identical copies. An unmet condition records
     // the step as skipped rather than omitting it, so the timeline distinguishes
     // "deliberately not run" from "missing", and joins downstream resolve
@@ -139,7 +139,7 @@ extension _PipelineStepExecution on PipelineEngine {
     final permit = _StepPermit(_slots);
     final ctx = PipelineContext(
       pipelineRunId: current.id,
-      templateId: current.templateId,
+      pipelineId: current.pipelineId,
       stepId: stepDef.id,
       stepRunId: stepRunId,
       workspaceId: current.workspaceId,

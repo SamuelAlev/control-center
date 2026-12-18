@@ -2,7 +2,7 @@
 title: Multiplayer — Identität, Mitgliedschaft und Präsenz
 description: Wie Control Center Menschen und Agenten als gleichrangige Beteiligte modelliert, was den Zugang zu einem Arbeitsbereich tatsächlich begrenzt und warum Live-Präsenz und gemeinsame Datensätze auf zwei verschiedenen Spuren unterwegs sind.
 slug: de-DE/handbuch/konzepte/multiplayer
-sourceHash: ca65ffa83e366c335a94c03f4cc13ac001ffa31e
+sourceHash: 7ff8da5a03437dc958867a55048a2a572da7ad11
 ---
 
 Control Center funktioniert für eine einzelne Person, das Modell darunter ist aber
@@ -12,32 +12,13 @@ Liste. Sicher und nachvollziehbar wird das durch drei Entscheidungen: **wer
 als Akteur zählt**, **was den Zugang begrenzt** und **welcher Zustand
 dauerhaft geteilt und welcher nur live verteilt wird**.
 
-## Prinzipale: Nutzer und Agenten sind gleichrangige Akteure
+## Menschen und Agenten sind beide Akteure
 
-Alles, was festhält, „wer das getan hat“ — Nachrichten, Tickets, Reviews,
-Pläne, Laufprotokolle, Audit-Einträge — läuft über einen **Prinzipal**, eine
-sealed Union aus `UserPrincipal` und `AgentPrincipal` mit einer kompakten
-Drahtform (`user:<id>` / `agent:<id>`). Die Zuschreibung fasst nie N Menschen
-(oder N Agenten) in einem Stellvertreterkonto zusammen. Ein Review eines
-Agenten und ein Review einer Person bleiben überall unterscheidbar, wo
-sie auftauchen.
+Alles, was festhält, „wer das getan hat“ — Nachrichten, Tickets, Reviews, Pläne, Laufprotokolle, Audit-Einträge — nennt entweder eine Person oder einen Agenten. Die Zuschreibung fasst nie mehrere Menschen oder mehrere Agenten in einem gemeinsamen Konto zusammen, sodass ein Review eines Agenten und ein Review einer Person überall unterscheidbar bleiben, wo sie auftauchen.
 
-Weil der Prinzipal die Einheit der Identität ist, ist er auch die Einheit der
-Begrenzung:
+Grenzen richten sich nach dem Akteur, nicht nach der Verbindung: Die Geräte einer Person teilen sich ein Ratenlimit, und du kannst deine eigenen Änderungen rückgängig machen, aber nicht die eines Teammitglieds.
 
-- **Ratenbegrenzungen gelten pro Prinzipal, nicht pro Sitzung.** Der
-  Überlastschutz für entfernte Werkzeugaufrufe rechnet pro Nutzer, nicht pro
-  Verbindung: Alle Geräte eines Mitglieds zehren von einem gemeinsamen
-  gleitenden Fenster (120 Aufrufe pro Minute, davon dürfen höchstens 30
-  mutieren). Drei offene Geräte verdreifachen also niemandes Kontingent, und
-  ein lautes Mitglied kann die übrigen nicht leer laufen lassen.
-- **Rückgängig gilt pro Prinzipal.** Das Aktionsjournal eines Clients
-  zeichnet nur die Mutationen auf, die _sein_ Prinzipal ausgeführt hat. Deine
-  eigene Ticketbearbeitung nimmst du mit ⌘Z zurück; die eines Teammitglieds
-  nicht — bis du sie siehst, hat die dauerhafte Spur sie schon aufgelöst
-  (siehe unten).
-
-## Die Mitgliedschaft ist die Zugriffsgrenze — nicht der Kopplungsschlüssel
+## Die Mitgliedschaft ist die Zugriffsgrenze, nicht der Kopplungsschlüssel
 
 Zwei getrennte Zugangsdaten beantworten zwei getrennte Fragen. Der
 **Kopplungsschlüssel** (siehe
@@ -47,51 +28,7 @@ berechtigt den Nutzer dieses Geräts, in einem _Arbeitsbereich_ zu handeln.
 Ein gekoppeltes Gerät, dessen Nutzer in einem Arbeitsbereich keine
 Mitgliedschaft hat, kann ihn weder lesen noch verändern.
 
-Die Mitgliedschaft ist eine Zeile pro (Arbeitsbereich, Nutzer), gespeichert
-in **der eigenen Datenbankdatei dieses Arbeitsbereichs**. „Wer ist in diesem
-Arbeitsbereich?“ ist damit ein gewöhnliches, begrenztes Lesen. Die umgekehrte
-Frage, „in welchen Arbeitsbereichen bin ich?“, spannt dagegen zwangsläufig
-mehrere Dateien auf und gehört zu den wenigen erlaubten
-arbeitsbereichsübergreifenden Fan-outs. Genau das führt die
-Arbeitsbereichsauswahl aus, bevor irgendein Arbeitsbereich gewählt ist.
-
-Jede Zeile trägt eine Rolle aus einer fünfstufigen, nach Rang geordneten
-Leiter:
-
-| Rolle    | Darf                                                                                                       |
-| -------- | ---------------------------------------------------------------------------------------------------------- |
-| `owner`  | Volle Kontrolle, einschließlich des Löschens des Arbeitsbereichs; genau eine pro Arbeitsbereich            |
-| `admin`  | Mitglieder, Einladungen, Einstellungen und zerstörende Operationen verwalten                               |
-| `member` | Alltag mit Lesen und Schreiben: Nachrichten, Tickets, Agentenläufe                                         |
-| `viewer` | Nur lesen im ganzen Arbeitsbereich; Ausschlussmuster für Geheimnisse blenden passende Pfade auf Oberflächen aus, die Code zeigen |
-| `guest`  | Dieselbe Nur-Lesen-Untergrenze wie der Betrachter, auf der untersten Stufe der Leiter                      |
-
-Jede Zugriffsentscheidung läuft auf „hat die Rolle des Aufrufers mindestens
-X“ hinaus. Die Untergrenze ergibt sich aus der Art der Operation, sofern sie
-keine ausdrücklich nennt: Ein Lesen braucht `guest`, eine Mutation `member`,
-eine zerstörende Operation `admin`. ACLs pro Objekt jenseits der Freigaben
-pro Repo weiter unten sind bewusst nicht vorgesehen.
-
-**Einladungen** vergeben die Mitgliedschaft, unter Einstellungen →
-Arbeitsbereich → Mitglieder. Ein Admin stellt einen Einmalcode aus (als Link
-oder QR), der standardmäßig nach sieben Tagen abläuft. Der Server speichert
-nur den SHA-256-Hash des Codes, und der Code selbst wird genau einmal
-angezeigt. Beim Einlösen legt der Server den Nutzer an, hält die
-Mitgliedschaft in der Rolle der Einladung fest (nie `owner` — die
-Eigentümerschaft wird ausdrücklich übertragen, nie per Einladung vergeben)
-und übergibt an die Gerätekopplung. Die nach der Kopplung ausgegebenen
-Gerätezugangsdaten sind selbst auf 30 Tage befristet, eine Kopplung ist also
-kein dauerhafter Schlüssel.
-
-**Freigaben pro Repo** liegen unter der Mitgliedschaft. Weil der Server
-vollständige Checkouts hält, darf die Mitgliedschaft im Arbeitsbereich allein
-nie mehr Rechte geben als der Code-Host: Jede Oberfläche, die Code zeigt —
-Dateien, Diffs, PR-Review, Codesuche — prüft die Freigabe des Mitglieds für
-_dieses_ Repo. Freigaben gelten pro (Arbeitsbereich, Nutzer, Repo) und sind
-gestuft `none` → `read` → `review` → `write`. `write` heißt, Agentenläufe
-anzustoßen, die in das Repo schreiben. Fehlt eine Zeile, gilt `none`.
-Eigentümer und Admins halten implizit `write` auf jedem verknüpften Repo und
-tragen gar keine Zeilen.
+Jedes Mitglied hat genau eine Rolle: Eigentümer, Admin, Mitglied, Betrachter oder Gast. Unter der Rolle liegen **Repository-Berechtigungen** (lesen, prüfen, schreiben), denn der Server hält vollständige Checkouts, und die Mitgliedschaft allein darf nie mehr Rechte verschaffen als die Forge selbst. Manche Objekte haben eigene Rollen: Dokumente und Seitenleisten-Ordner werden Personen als Eigentümer, Editor oder Betrachter freigegeben, und ein Bereich öffnet sich nur Mitgliedern, die seine Repositories lesen können. Ein privater Bereich hat einen Eigentümer: Ein Admin des Arbeitsbereichs kann ihn übergeben oder löschen, aber nicht lesen. [Berechtigungen](/de-DE/handbuch/konzepte/autorisierung/) erklärt Rollen und Berechtigungen; [Mitglieder einladen und verwalten](/de-DE/handbuch/anleitungen/mitglieder-verwalten/) ist die Anleitung dazu.
 
 ## Zwei Spuren des gemeinsamen Zustands
 
@@ -101,144 +38,34 @@ entgegengesetzte Weise fehlschlagen.
 
 ### Die flüchtige Präsenzspur
 
-Präsenz — wer online ist, wo die Person gerade ist, was sie tippt, was ein
-Agent gerade tut — ist in dem Moment wertlos, in dem sie veraltet. Wäre sie
-gespeichert, müsste jede neue Verbindung „die Datenbank sagt, Sam bearbeitet
-dieses Ticket“ mit der Wirklichkeit abgleichen. Präsenz wird deshalb **nie in
-die Datenbank geschrieben**. Sie lebt in einem **Präsenz-Hub** im Speicher
-des Servers: Clients veröffentlichen mit `presence.update`, andere
-abonnieren mit `presence.watch`, und Einträge verfallen automatisch nach
-drei verpassten Heartbeats (Heartbeats laufen alle 10 Sekunden; der Hub räumt
-alle 5 auf). Abzugleichen gibt es nichts, nur etwas auslaufen zu lassen.
+Präsenz (wer online ist, wo die Person gerade ist, ob sie tippt) ist in dem Moment wertlos, in dem sie veraltet. Wäre sie gespeichert, müsste jede neue Verbindung „die Datenbank sagt, Sam bearbeitet dieses Ticket“ mit der Wirklichkeit abgleichen. Präsenz wird deshalb **nie in die Datenbank geschrieben**. Sie lebt im Speicher des Servers, und ein Eintrag verfällt, nachdem einige Heartbeats ausgeblieben sind. Abzugleichen gibt es nichts, nur etwas auslaufen zu lassen.
 
-Zwei Eigenschaften halten die Spur verlässlich:
-
-- **Die Identität kommt aus der Sitzung, nie aus Client-Argumenten.** Der
-  Server bildet das authentifizierte Gerät der Verbindung auf eine Nutzer-ID
-  ab. Ein Client kann immer nur die eigene Präsenz aktualisieren, niemand
-  kann also Status oder Locus einer anderen Person vortäuschen. Ein
-  ausdrückliches `offline`-Update (Trennung der Verbindung oder der Schalter
-  „Nicht stören“) entfernt den Eintrag sofort.
-- **Die Liste läuft über den Hub auf dem Server.** Teilnehmende tauschen
-  Präsenz nie direkt aus, jede Person sieht also dieselbe Liste, unabhängig
-  von der Topologie. Agenten haben keinen Client, der Server _setzt_ ihre
-  Einträge deshalb aus dem Live-Zustand der Läufe zusammen — denkt nach,
-  läuft, bei einer Freigabe blockiert, fertig. Ein einzelner repräsentativer
-  Lauf legt Zustand und Locus eines Agenten fest, damit parallele Läufe die
-  Liste nicht hin- und herspringen lassen.
-
-Die Verteilung ist je Konsument gestuft: Desktop und Web liegen auf der vollen
-Stufe (höchstens eine Listenausgabe alle 100 ms), das Smartphone auf einer
-Zusammenfassungsstufe (alle 500 ms), damit Updates im Takt des Cursors die
-PWA nicht überlasten.
-
-Der **Locus** einer Person — wo sie gerade ist, bis hin zum Artefakt — ist
-eine sealed Union: `Space`, `File` (Repo + Pfad + optionale Zeile), `Pr`,
-`Ticket`, `PlanNode`. Nicht jeder Locus hat ein Sprungziel: Eine Route für
-einen Dateibetrachter gibt es nicht, ein `File`-Locus erscheint deshalb als
-Beschriftung und nicht als Ziel. Die Spur trägt außerdem **weiche
-Ansprüche** („Sam bearbeitet dieses Ticket“, „ein Agent hält diesen
-Worktree“): Konflikte werden _sichtbar_, gesperrt wird nichts.
-Unbekannte Locus-Arten werden zu null geparst, ein alter Client stellt also
-einfach nicht dar, was er nicht versteht.
+Die Teilnehmerliste enthält nur Personen. Der Live-Zustand eines Agenten kommt aus seinen Läufen, nicht aus der Präsenz. Ein Client kann nur seine eigene Präsenz aktualisieren, sodass niemand den Status oder Ort eines anderen Teilnehmers fälschen kann. Der Ort wird pro Betrachter gefiltert: Ein Mitglied, das die Repositories eines Bereichs nicht lesen kann, sieht, dass ein Teammitglied online ist, aber nicht, in welchem Bereich oder in welcher Datei es sich befindet.
 
 ### Die dauerhafte gemeinsame Spur
 
-Datensätze, die überdauern müssen — Tickets, das gemeinsame
-Notizen-Dokument des Bereichs, Nachrichten — nehmen den entgegengesetzten
-Weg: autoritativ, geordnet und gespeichert. Gleichzeitige Bearbeitungen
-lösen sich nach **Last-Writer-Wins in der Eingangsreihenfolge des Servers**
-auf, nie nach Uhren der Clients. Die Auflösung ist bewusst feinkörnig:
-Ticketbearbeitungen gelten _pro Spalte_, zwei Personen, die verschiedene
-Felder desselben Tickets bearbeiten, landen also beide, und keine
-überschreibt die andere (Workflow-Übergänge behalten stattdessen die
-optimistische Sperre). Das Notizen-Dokument des Bereichs ist eine Spalte,
-das ganze Dokument ist also LWW, und weiche Ansprüche auf der Präsenzspur
-machen gleichzeitiges Bearbeiten sichtbar, statt es zu sperren. Bewusst kein
-CRDT: Die Beweislast liegt beim CRDT, und LWW nach Eingangsreihenfolge plus
-sichtbare Ansprüche deckt die tatsächlichen Muster der Zusammenarbeit ab.
-
-„Letzter Schreiber“ heißt **Eingangsreihenfolge des Servers**, nie eine Uhr
-auf dem Client. Ein Laptop mit versetzter Uhr kann eine Bearbeitung nicht
-gewinnen, die er verloren hat. Hinter der dauerhaften Spur sitzt der
-**Sync-Feed**: SQLite-Trigger hängen jede Mutation _innerhalb der
-schreibenden Transaktion_ an ein Änderungsprotokoll pro Arbeitsbereich und
-vergeben in derselben Transaktion wie die Mutation selbst eine monotone
-Sequenznummer pro Arbeitsbereich. Ein Dienst auf dem Server liest dieses
-Protokoll fortlaufend in versionierte Delta-Frames in Sequenzreihenfolge
-aus. Clients gehen von vollständigen Snapshots zu Deltas über. Eine Lücke in
-der Sequenz setzt diesen Speicher auf den Snapshot-Modus zurück, statt Frames
-falsch anzuwenden.
+Datensätze, die überdauern müssen (Tickets, das gemeinsame Notizen-Dokument des Bereichs, Nachrichten), nehmen den entgegengesetzten Weg: autoritativ, geordnet und gespeichert. Gleichzeitige Bearbeitungen lösen sich nach **Last-Writer-Wins in der Eingangsreihenfolge des Servers** auf, nie nach Uhren der Clients, sodass ein Laptop mit verstellter Uhr keine Bearbeitung gewinnen kann, die er verloren hat. Ticketbearbeitungen lösen sich pro Feld auf: Zwei Personen, die verschiedene Felder desselben Tickets bearbeiten, landen beide. Bewusst ist es kein CRDT; Last-Writer-Wins nach Eingangsreihenfolge plus sichtbare Präsenz deckt die tatsächlichen Muster der Zusammenarbeit ab.
 
 ## Folgen, lenken, übernehmen, zurückgeben
 
-Die Präsenzspur ist nicht nur eine Liste. Sie treibt die Verben der
-Zusammenarbeit:
+Die Präsenzspur ist nicht nur eine Liste. Sie treibt die Verben der Zusammenarbeit:
 
-- **Folgemodus.** Klicke eine Person an, und dein Client fährt ihren Locus
-  mit und navigiert, wie sie navigiert. Folgen gilt „bis du selbst
-  handelst“: Sobald du aus eigenem Antrieb navigierst, löst sich das Folgen.
-  Ein Banner, das sich schließen lässt, meldet, wenn eine andere Person einen
-  Bereich präsentiert, in dem du gerade bist.
+- **Folgen.** Klicke auf den Avatar einer Person, und dein Client folgt ihrem Standort und navigiert mit, wenn sie navigiert. Das Folgen endet, sobald du selbst navigierst oder den Arbeitsbereich wechselst. Nur Personen lassen sich folgen. Wenn jemand zu präsentieren beginnt, zeigt ein Banner an, wer präsentiert, und bietet **Verlassen** an.
 - **Lenken.** Eine Nachricht an einen laufenden Agenten wird als Lenken eingereiht. Der Agent liest sie erneut, bevor er seinen nächsten Zug aufnimmt, du kannst einen Lauf also mitten in der Arbeit umlenken, ohne ihn abzubrechen. Das Lenken eines Laufs, der für jemand anderen arbeitet, braucht Schreibzugriff auf die Repositories des Bereichs.
-- **Übernehmen.** Die Kontrolle über eine Unterhaltung zu übernehmen
-  pausiert jeden aktiven Lauf an seiner nächsten sauberen Zuggrenze (ein
-  Lauf von Claude Code, der keine sichere Grenze hat, wird gestoppt), hinter einem
-  Git-Snapshot pro Zug. Die Übernahme lässt sich damit zurücknehmen. Eine
-  dauerhafte Markierung blockiert neue Ausführungen in den Bereich und
-  überlebt einen Neustart des Servers. Der Server setzt nie von selbst in
-  eine halb fertige Bearbeitung eines Menschen fort. Ein lebendiger
-  Bearbeiter pro Worktree ist ein weicher Anspruch: Eine zweite Übernahme
-  ist sichtbar und wird abgelehnt, still zusammengeführt wird sie nicht.
-- **Zurückgeben.** Die Kontrolle zurückzugeben stellt eine strukturierte
-  Diff-Zusammenfassung des Worktrees in den Bereich, reiht sie als Lenken
-  für die pausierten Läufe ein, setzt sie fort und löscht die Markierung.
+- **Übernehmen.** Das Übernehmen des Worktrees einer Unterhaltung pausiert jeden aktiven Lauf an seiner nächsten sauberen Zuggrenze (ein Lauf von Claude Code, der keine sichere Grenze hat, wird gestoppt) und blockiert neue Läufe im Bereich, auch über einen Neustart des Servers hinweg. Eine Person hält jeweils eine Übernahme; eine zweite wird abgelehnt.
+- **Zurückgeben.** Die übernehmende Person oder ein Admin des Arbeitsbereichs gibt die Kontrolle zurück. Control Center veröffentlicht eine Zusammenfassung der Änderungen am Worktree, übergibt sie den pausierten Läufen als Steuerungshinweis und setzt diese Läufe fort.
 
-## Der Autonomieregler
+Das dauerhafte Gegenstück zu diesen Eingriffen ist der **Autonomieregler** je Bereich und Agent, den du unter **Teilnehmer verwalten** im Bereichskopf einstellst. Siehe [Der Autonomieregler ist ein Profil, kein paralleles System](/de-DE/handbuch/konzepte/schutzregeln/#der-autonomieregler-ist-ein-profil-kein-zweites-system).
 
-Lenken und Übernehmen sind Eingriffe im Nachhinein. Der **Autonomieregler**
-ist die dauerhafte Einstellung: pro Bereich, pro Agent, gesetzt aus der
-Kopfzeile des Bereichs. Er entscheidet, was geschieht, wenn ein Agent eine
-gegatterte Aktion erreicht.
+## Allein arbeiten
 
-| Stufe                    | Drahtwert         | Wirkung auf einen gegatterten Werkzeugaufruf                                                                  |
-| ------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------- |
-| Nur vorschlagen          | `proposeOnly`     | Wird rundweg abgelehnt, mit einem Grund, den der Agent weitergeben soll — beschreiben kann er die Aktion, ausführen nicht |
-| Mit Genehmigung handeln  | `actWithApproval` | Das im Fehlerfall geschlossene Freigabetor: Eine Bestätigung erscheint bei einem verbundenen Operator, und ohne zuständige Person heißt das Ablehnung |
-| Frei handeln             | `actFreely`       | Vorab freigegeben, außer wo eine harte `deny`-Regel der Schutzregeln greift — eine Deny-Regel gewinnt immer |
-| (nicht gesetzt)          | `null`            | Wie „Mit Genehmigung handeln“: der Standard des Servers                                                       |
-
-Zwei Dinge stehen in beide Richtungen außerhalb des Reglers. Das eigene
-Ausgabe-Verb eines Modus ist fest verankert und lässt sich nie ablehnen, egal
-was der Regler sagt. Der Orchestrierungsmodus konnte einmal strukturell sein
-einziges Lieferergebnis nicht ausgeben, weil eine Voreinstellung die
-Wirkungsklasse abgelehnt hat, die dieses Verb deklariert. Und ein hartes
-`deny` aus den Schutzregeln für Aktionen lässt sich durch `actFreely` nicht
-überstimmen.
-
-:::note[Der Regler gilt nur für den eingebauten Harness]
-Abgefragt wird er vom Freigabe-Callback der Harness-Schleife. Ein Agent auf
-dem Adapter Claude Code führt seine Werkzeugaufrufe im eigenen Prozess aus,
-wo Control Center nichts zu prüfen hat — siehe
-[Das Agentenmodell](/de-DE/handbuch/konzepte/agentenmodell/).
-:::
-
-## Keine Regression im Alleinbetrieb
-
-All das kommt hinzu. Der Ablauf einer einzelnen Person bleibt unverändert:
-Bei einem Menschen und ohne Agenten hat der Präsenz-Hub nichts zu verteilen,
-die Spur gibt also ihren ersten Snapshot aus und liegt danach bei null
-Verkehr still. Die LWW- und Sync-Maschinerie ist derselbe
-Einzel-Schreiber-Pfad wie immer, und der Kopplungsschlüssel bleibt das
-Gerätezugangsdatum, das er immer war. Die Mitgliedschaft ist bereits die
-Zugriffsgrenze. Bei einem Menschen gibt es eine einzelne Eigentümerzeile und
-keine Oberfläche der Anwesenheitsliste.
+Das alles ist additiv. Bei nur einer Person bleibt die Teilnehmerleiste auch dann ausgeblendet, wenn Agenten laufen, und die Kopplung bleibt die Gerätezugangsdaten, die sie immer war. Die Mitgliedschaft bleibt die Zugriffsgrenze: ein einziger Eigentümer.
 
 ## Verwandte Konzepte
 
 - [Arbeitsbereiche und Isolation](/de-DE/handbuch/konzepte/arbeitsbereiche/): die Grenze, die die Mitgliedschaft durchsetzt
+- [Berechtigungen](/de-DE/handbuch/konzepte/autorisierung/): Rollen, Repository-Berechtigungen und Objektfreigaben
 - [Fernsteuerung und Mobil](/de-DE/handbuch/konzepte/fernsteuerung/): Kopplungsschlüssel und Gerätezugangsdaten als die andere Seite der Identität
-- [Das Agentenmodell](/de-DE/handbuch/konzepte/agentenmodell/): die Agentenhälfte der Prinzipal-Union
+- [Das Agentenmodell](/de-DE/handbuch/konzepte/agentenmodell/): die Agentenseite jedes Akteurs
 - [Lebenszyklus der Agenten-Ausführung](/de-DE/handbuch/konzepte/ausfuehrungs-lebenszyklus/): die Läufe, die Lenken und Übernehmen pausieren und fortsetzen
-- [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/): die Richtlinie der Wirkungsklassen, mit der der Autonomieregler zusammenspielt
-- [Domain-Ereignisse](/de-DE/handbuch/konzepte/domain-ereignisse/): der Bus, auf dem Live-Updates fahren
+- [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/): die Richtlinie, mit der der Autonomieregler zusammenspielt

@@ -1,166 +1,67 @@
 ---
 title: Configurar disparadores de pipeline
-description: Conecta una plantilla para que se inicie con un evento de dominio, una programación o un webhook entrante, desde la biblioteca de nodos y el inspector del disparador seleccionado.
+description: Configura un pipeline para que se inicie con un evento de dominio, una programación o un webhook entrante, desde la biblioteca de nodos y el inspector del disparador seleccionado.
 slug: es-MX/manual/guias/disparadores-de-pipeline
-sourceHash: b97903070a8b7975609ae2c287cdc71b20b39db6
+sourceHash: bdc2880e936e24b7f918f66f754b5faaa6ff527c
 ---
 
-Un disparador es lo que inicia un pipeline. Cada uno es un nodo en el lienzo,
-que se arrastra desde la sección **Disparadores** de la biblioteca de nodos. Al
-seleccionar ese nodo se abre su inspector a la derecha: no hay una lista de
-disparadores siempre visible, ni una pestaña de disparadores, ni una pantalla de
-disparadores.
-
-## Abrir el inspector de un disparador
-
-1. Ve a **Ajustes → Espacio de trabajo → Plantillas de pipeline**.
-2. Presiona el lápiz en la fila de la plantilla para abrir el editor.
-3. Selecciona un nodo de disparador en el lienzo. El panel derecho aparece con
-   la configuración de ese disparador. Si no hay nada seleccionado, el panel
-   permanece oculto.
+Un disparador es lo que inicia un pipeline. Cada uno es un nodo en el lienzo, que se suelta desde la sección **Disparadores** de la biblioteca de nodos; su configuración está en el panel que se abre al seleccionarlo.
 
 ## Agregar un disparador
 
-La sección **Disparadores** de la biblioteca de nodos lista cada tipo de inicio
-como su propio nodo: manual, programación, webhook y una tarjeta por cada evento
-de dominio. Busca `merged`, `ticket` o el nombre del tipo (`PrMerged`) y
-arrastra la tarjeta al lienzo. Una plantilla nueva también muestra una tarjeta
-fantasma **Añadir un disparador** en el ancla de entrada: elige de la misma
-lista con búsqueda.
+1. Ve a **Ajustes → Espacio de trabajo → Pipelines** y haz clic en el pipeline para abrir el editor.
+2. En la sección **Disparadores** de la biblioteca de nodos, busca el disparador (`merged`, `ticket`, `schedule`) y arrástralo al lienzo.
+3. Conecta el disparador con el primer paso que debe iniciar.
+4. Selecciona el disparador y activa la opción **Activado**. Un disparador nuevo de programación, webhook o de evento empieza desactivado, para que no se dispare antes de que lo configures.
 
-El disparador se inserta de inmediato. Los disparadores automáticos nuevos
-comienzan desactivados, para que al soltar la tarjeta no se dispare una
-ejecución antes de que lo hayas configurado. Usa el interruptor **Activado** del
-inspector para activarlo, o el icono de papelera para eliminarlo.
+La configuración del disparador se guarda a medida que la cambias. Para quitar un disparador, selecciónalo y presiona **Eliminar** (el icono de papelera).
 
-:::note[Un disparador por tipo de evento]
-`pipeline_triggers` es único por espacio de trabajo, tipo de evento y plantilla.
-Un tipo de evento que ya conectaste desaparece del selector. Todos los
-disparadores de webhook comparten el tipo de evento sintético `webhook`, así que
-una plantilla puede tener como máximo un webhook.
-:::
+- Un pipeline tiene un disparador por tipo de evento y como máximo un webhook.
+- Activar una programación, un webhook o un disparador de evento requiere ser administrador del espacio de trabajo, a menos que cada paso del pipeline solo enrute, espere una aprobación, publique un mensaje o una notificación, o indexe código. Una ejecución que inicie un disparador así actúa en nombre del espacio de trabajo, no de una persona.
+- En un pipeline integrado puedes activar o desactivar sus disparadores, y cambiar una programación o un filtro, pero no añadir ni quitar disparadores.
+
+Cada disparador tiene sus propias conexiones: **Ejecución manual** puede pasar por una condición que **Programación** omite antes de que ambos lleguen al mismo trabajo.
 
 ## Permitir ejecuciones manuales
 
-Suelta **Ejecución manual** (o elígela de la tarjeta fantasma) y activa
-**Activado** en su inspector. Eso es lo que hace que la plantilla aparezca en el
-lanzador de ejecuciones. No es un caso especial: el interruptor escribe una fila
-de disparador normal cuyo tipo de evento es `manual`. Persiste de inmediato; no
-hay nada que guardar.
-
-El mismo interruptor está detrás de **Ejecución manual** en el encabezado del
-editor, donde aparece junto a las entradas declaradas de la plantilla.
+Añade **Ejecución manual** y activa la opción **Activado**. Entonces el pipeline aparece en el lanzador de ejecuciones. Un pipeline nuevo ya tiene uno. Su panel también contiene las **Entradas** del pipeline.
 
 ## Con un evento
 
-Estos eventos inician una ejecución:
+Añade el disparador del evento, como **PR fusionada**, **Ticket asignado** o **Entorno listo**. La [referencia de eventos de dominio](/es-MX/manual/referencia/eventos-de-dominio/) enumera los 24 eventos y las variables que cada uno entrega a la ejecución como `{{key}}`.
 
-| Etiqueta en el selector   | Evento                     |
-| ------------------------- | -------------------------- |
-| PR externa abierta        | `ExternalPrDetected`       |
-| PR publicada              | `PullRequestPublished`     |
-| Estado de la PR cambiado  | `PullRequestStatusChanged` |
-| PR fusionada              | `PrMerged`                 |
-| Mensaje recibido          | `MessageReceived`          |
-| Ticket creado             | `TicketCreated`            |
-| Estado del ticket cambiado | `TicketStatusChanged`     |
-| Ticket asignado           | `TicketAssigned`           |
-| Tarea completada          | `TicketCompleted`          |
-| Tarea fallida             | `TicketFailed`             |
-| Tarea cancelada           | `TicketCancelled`          |
-| Umbral de presupuesto superado | `BudgetThresholdCrossed` |
-| Repositorio añadido       | `RepoAdded`                |
-| Grabación de la reunión detenida | `MeetingRecordingStopped` |
-| Habilidad actualizada     | `SkillUpdated`             |
-| Espacio eliminado         | `SpaceDeleted`             |
-
-`SpaceDeleted` es el evento que escucha el pipeline integrado de limpieza de
-worktrees: lleva el id del espacio eliminado, así que la ejecución recupera
-exactamente los worktrees de ese espacio en lugar de recorrer todo el espacio de
-trabajo.
-
-Para conocer las claves del payload que lleva cada evento, consulta la
-[referencia de eventos de dominio](/es-MX/manual/referencia/eventos-de-dominio/).
-
-### Filtrar un disparador de evento
-
-Selecciona el nodo **Estado de la PR cambiado**. Los chips de estado del
-inspector son el único filtro que la interfaz puede crear. Toca cualquiera de
-`merged`, `closed`, `approved`, `opened`, `reopened`; el disparador solo se
-activará cuando el `status` del evento coincida con uno de ellos. Dejar todos
-los chips sin seleccionar significa que no hay filtro.
-
-No hay un campo de filtro JSON de forma libre. Una clave de filtro que el
-payload del evento no lleve nunca coincidirá, así que no crees una a mano contra
-una clave que no hayas confirmado en la referencia de eventos de dominio.
+Para acotar **Estado de la PR cambiado**, selecciónalo y elige estados en **Solo cuando el estado es**: `merged`, `closed`, `approved`, `opened`, `reopened`. Si no eliges ninguno, se dispara cada cambio de estado. Ningún otro disparador de evento tiene filtro.
 
 ## Con una programación
 
-Selecciona el nodo **Programación** para editar cuándo se activa. Los campos del
-inspector se guardan tal como los dejas:
+Selecciona el nodo **Programación** para editar cuándo se activa. Uno nuevo se ejecuta a diario.
 
 | Campo                                       | Descripción                                                                                                                                                                            |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Programación (cron o every:segundos)**    | Una expresión cron de cinco campos como `0 9 * * 1`, o un intervalo como `every:86400`. Un número sin más se convierte a `every:<n>`.                                                  |
 | **Zona horaria (opcional)**                 | Una zona IANA como `Europe/Paris`. El valor predeterminado es UTC.                                                                                                                     |
 | **Si se pierden ejecuciones**               | Qué hacer con las activaciones perdidas mientras el servidor estaba caído: **Ejecutar una vez** colapsa cada ranura perdida en una sola activación al reiniciar (el valor predeterminado); **Omitir** se reanuda en la siguiente ranura futura. |
 
-La línea de resumen de la tarjeta del lienzo solo detalla el intervalo en la
-forma `every:<seconds>`; una expresión cron se muestra solo como
-"Programación".
-
 ## Mediante un webhook
 
-Al soltar **Webhook** se genera un token aleatorio. Selecciona el nodo para
-copiar la ruta `POST /webhooks/<token>` desde el inspector.
+Añade **Webhook**. El servidor genera un token; selecciona el nodo y copia la **Ruta del webhook**. Los sistemas externos envían un `POST` a `/webhooks/<token>` en el puerto HTTP del servidor.
 
-El token también es el secreto HMAC: la solicitud debe llevar
-`X-Hub-Signature-256: sha256=<hex>`, donde el hex es `HMAC-SHA256(body, token)`.
-Una entrega que no supera la verificación se rechaza, se registra en el log y no
-se puede reenviar. Los duplicados se ignoran por su clave de deduplicación.
+El token también es el secreto HMAC: la solicitud debe llevar `X-Hub-Signature-256: sha256=<hex>`, donde el hex es `HMAC-SHA256(body, token)`. Una entrega que no supera la verificación se rechaza con `401 invalid signature`. Los duplicados se ignoran por su clave de deduplicación. Mantén la ruta en secreto.
 
-:::caution[El token está en la base de datos]
-El inspector muestra la ruta. El token en sí es el segmento de la ruta; también
-se almacena en la fila de `pipeline_triggers`.
-:::
+## Antes de depender de un disparador
 
-Cada inicio es su propio nodo del grafo. Tirar un cable desde **Programación**
-conecta solo la programación; **Ejecución manual** puede tomar una ruta distinta
-(por ejemplo, un nodo de condición) antes de unirse al mismo trabajo. Una
-ejecución entra por el inicio que coincide con su tipo de evento y omite los
-subgrafos que pertenecen a los otros inicios.
-
-## Cómo llega un disparador a una ejecución
-
-Un disparador activado cuyo tipo de evento y filtro coincidan inicia una
-ejecución con el payload del evento como payload del disparador de la ejecución:
-eso es contra lo que se resuelve `{{key}}` en el prompt o el script de un paso.
-Los eventos que llevan una clave natural se deduplican, así que el mismo evento
-disparado dos veces no inicia dos ejecuciones.
-
-Una _plantilla_ desactivada se rechaza aunque su disparador coincida. Ocho de
-las trece plantillas integradas vienen desactivadas, así que sus disparadores
-sembrados no activan nada hasta que actives la plantilla.
+Un _pipeline_ desactivado rechaza todos los inicios, aunque su disparador esté activado. Ocho de los catorce pipelines integrados vienen desactivados, así que activa primero el pipeline en **Ajustes → Espacio de trabajo → Pipelines**.
 
 ## Patrones útiles
 
-- **Filtrar solo la ruta manual**: conecta **Ejecución manual** a través de un
-  nodo de condición, y **Programación** directamente al trabajo. Cada inicio
-  tiene sus propios cables.
-- **Revisar cada PR nueva**: evento **PR publicada** en la plantilla `pr_review`.
-- **Limpiar después de una fusión**: evento **Estado de la PR cambiado**,
-  filtrado a `merged` / `closed` / `approved`. La plantilla integrada
-  `pr_merged_cleanup` ya escucha de esta forma, además de ticket
-  completado/cancelado, `SpaceDeleted` y una programación diaria que se fuerza a
-  activarse en cada resiembra porque es recolección de basura.
-- **Barrido nocturno**: programación `0 2 * * *` con una zona horaria, en una
-  plantilla cuyo primer nodo es un script de bash.
-- **Reaccionar a un sistema externo**: un disparador de webhook, con el sistema
-  que llama firmando el cuerpo de su solicitud como se describió antes.
+- **Revisar de nuevo tras un push**: **Head de la PR cambiado**, o **La revisión quedó obsoleta** para actuar solo cuando una revisión de IA terminada está desactualizada.
+- **Redactar notas de la versión al fusionar**: **Estado de la PR cambiado** filtrado a `merged`, como lo hace el `release_notes` integrado.
+- **Barrido nocturno**: programación `0 2 * * *` con una zona horaria, en un pipeline cuyo primer nodo es un script de bash.
+- **Reaccionar a un sistema externo**: un disparador de webhook, con el sistema que llama firmando el cuerpo de su solicitud como se describió antes.
 
 ## Guías relacionadas
 
-- [Crear una plantilla de pipeline](/es-MX/manual/guias/crear-pipeline/)
+- [Crear un pipeline](/es-MX/manual/guias/crear-pipeline/)
 - [Ejecutar un pipeline manualmente](/es-MX/manual/guias/ejecutar-pipeline/)
 - [Monitorear ejecuciones de pipeline](/es-MX/manual/guias/monitorear-pipelines/)
 - [Referencia de eventos de dominio](/es-MX/manual/referencia/eventos-de-dominio/)
@@ -168,4 +69,3 @@ sembrados no activan nada hasta que actives la plantilla.
 ## Conceptos relacionados
 
 - [Pipelines](/es-MX/manual/conceptos/pipelines/)
-- [Eventos de dominio](/es-MX/manual/conceptos/eventos-de-dominio/)

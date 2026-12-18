@@ -1,100 +1,40 @@
 ---
 title: Configura i trigger delle pipeline
-description: Collega un modello perché parta su un evento di dominio, una pianificazione o un webhook in entrata — dalla libreria nodi e dall'ispettore del trigger selezionato.
+description: Collega una pipeline per avviarla su un evento di dominio, una pianificazione o un webhook in entrata, dalla libreria dei nodi e dall'ispettore del trigger selezionato.
 slug: it-IT/manuale/guide/trigger-pipeline
-sourceHash: b97903070a8b7975609ae2c287cdc71b20b39db6
+sourceHash: bdc2880e936e24b7f918f66f754b5faaa6ff527c
 ---
 
-Un trigger è ciò che avvia una pipeline. Ognuno è un nodo sul canvas, trascinato
-dalla sezione **Trigger** della libreria nodi. Selezionando quel nodo si apre il
-suo ispettore a destra: non esiste alcun elenco di trigger sempre presente,
-nessuna scheda dei trigger e nessuna schermata dei trigger.
-
-## Apri l'ispettore di un trigger
-
-1. Vai in **Impostazioni → Spazio di lavoro → Modelli di pipeline**.
-2. Premi la matita sulla riga del modello per aprire l'editor.
-3. Seleziona un nodo trigger sul canvas. Il pannello di destra compare con le
-   impostazioni di quel trigger. Con nulla selezionato, il pannello è nascosto.
+Un trigger è ciò che avvia una pipeline. Ognuno è un nodo sul canvas, trascinato dalla sezione **Trigger** della libreria nodi; le sue impostazioni si trovano nel pannello che si apre quando lo selezioni.
 
 ## Aggiungi un trigger
 
-La sezione **Trigger** della libreria nodi elenca ogni tipo di avvio come nodo a
-sé: manuale, pianificazione, webhook e una scheda per ogni evento di dominio.
-Cerca `merged`, `ticket` o il nome del tipo (`PrMerged`) e trascina la scheda
-sul canvas. Un nuovo modello mostra anche un riquadro fantasma **Aggiungi un
-trigger** sull'ancora di ingresso: scegli dallo stesso elenco ricercabile.
+1. Vai in **Impostazioni → Spazio di lavoro → Pipelines** e fai clic sulla pipeline per aprire l'editor.
+2. Nella sezione **Trigger** della libreria nodi, cerca il trigger (`merged`, `ticket`, `schedule`) e trascinalo sul canvas.
+3. Collega il trigger al primo passaggio che deve avviare.
+4. Seleziona il trigger e attiva **Attivato**. Un nuovo trigger di pianificazione, webhook o evento parte disattivato, così non può scattare prima che tu l'abbia configurato.
 
-Il trigger viene inserito immediatamente. I nuovi trigger automatici partono
-disabilitati, così un trascinamento non avvia un'esecuzione prima che tu lo
-abbia configurato. Usa l'interruttore **Attivato** dell'ispettore per attivarlo,
-oppure l'icona del cestino per eliminarlo.
+Le impostazioni del trigger vengono salvate man mano che le modifichi. Per rimuovere un trigger, selezionalo e premi **Elimina** (l'icona del cestino).
 
-:::note[Un trigger per tipo di evento]
-`pipeline_triggers` è univoco su spazio di lavoro, tipo di evento e modello. Un
-tipo di evento che hai già collegato scompare dal selettore. Ogni trigger
-webhook condivide il tipo di evento sintetico `webhook`, quindi un modello può
-contenere al massimo un webhook.
-:::
+- Una pipeline contiene un solo trigger per tipo di evento e al massimo un webhook.
+- Attivare una pianificazione, un webhook o un trigger di evento richiede un amministratore dello spazio di lavoro, a meno che ogni passaggio della pipeline si limiti a instradare, attendere un'approvazione, pubblicare un messaggio o una notifica, oppure indicizzare il codice. Un'esecuzione avviata da un trigger del genere agisce per lo spazio di lavoro, non per una persona.
+- Su una pipeline integrata puoi attivare o disattivare i suoi trigger e modificare una pianificazione o un filtro, ma non aggiungere o rimuovere trigger.
+
+Ogni trigger possiede i propri collegamenti: **Esecuzione manuale** può passare attraverso una condizione che **Pianificazione** salta prima che entrambi raggiungano lo stesso lavoro.
 
 ## Consenti le esecuzioni manuali
 
-Trascina **Esecuzione manuale** (oppure scegliila dal riquadro fantasma) e
-attiva l'interruttore **Attivato** nel suo ispettore. È questo che fa comparire
-il modello nella pagina di esecuzione. Non è un caso speciale: l'interruttore
-scrive una normale riga di trigger il cui tipo di evento è `manual`. Viene
-salvata immediatamente; non c'è nulla da salvare.
-
-Lo stesso interruttore è dietro **Esecuzione manuale** nell'intestazione
-dell'editor, dove si trova accanto agli input dichiarati del modello.
+Aggiungi **Esecuzione manuale** e attiva **Attivato**. La pipeline compare poi nel launcher delle esecuzioni. Una nuova pipeline ne ha già uno. Il suo pannello contiene anche gli **Input** della pipeline.
 
 ## Su un evento
 
-Questi eventi avviano un'esecuzione:
+Aggiungi il trigger dell'evento, come **PR unita**, **Ticket assegnato** o **Ambiente pronto**. Il [riferimento agli eventi di dominio](/it-IT/manuale/riferimento/eventi-di-dominio/) elenca tutti i 24 eventi e le variabili che ciascuno passa all'esecuzione come `{{key}}`.
 
-| Etichetta nel selettore    | Evento                     |
-| -------------------------- | -------------------------- |
-| PR esterna aperta          | `ExternalPrDetected`       |
-| PR pubblicata              | `PullRequestPublished`     |
-| Stato della PR cambiato    | `PullRequestStatusChanged` |
-| PR unita                   | `PrMerged`                 |
-| Messaggio ricevuto         | `MessageReceived`          |
-| Ticket creato              | `TicketCreated`            |
-| Stato del ticket modificato| `TicketStatusChanged`      |
-| Ticket assegnato           | `TicketAssigned`           |
-| Attività completata        | `TicketCompleted`          |
-| Attività non riuscita      | `TicketFailed`             |
-| Attività annullata         | `TicketCancelled`          |
-| Soglia di budget superata  | `BudgetThresholdCrossed`   |
-| Repository aggiunto        | `RepoAdded`                |
-| Registrazione della riunione interrotta | `MeetingRecordingStopped` |
-| Competenza aggiornata      | `SkillUpdated`             |
-| Spazio eliminato           | `SpaceDeleted`             |
-
-`SpaceDeleted` è l'evento su cui è in ascolto la pipeline integrata di pulizia
-dei worktree: porta con sé l'id dello spazio eliminato, quindi l'esecuzione
-recupera esattamente i worktree di quello spazio invece di ripulire l'intero
-spazio di lavoro.
-
-Per le chiavi del payload che ogni evento porta con sé, vedi il
-[riferimento agli eventi di dominio](/it-IT/manuale/riferimento/eventi-di-dominio/).
-
-### Filtra un trigger di evento
-
-Seleziona il nodo **Stato della PR cambiato**. Le chip di stato dell'ispettore
-sono l'unico filtro che l'interfaccia può impostare. Tocca una qualsiasi tra
-`merged`, `closed`, `approved`, `opened`, `reopened`; il trigger si attiva solo
-quando lo `status` dell'evento corrisponde a uno di essi. Lasciare tutte le chip
-deselezionate significa nessun filtro.
-
-Non esiste alcun campo filtro JSON libero. Una chiave di filtro che il payload
-dell'evento non contiene non corrisponde mai, quindi non scriverne una a mano su
-una chiave che non hai confermato nel riferimento agli eventi di dominio.
+Per restringere **Stato della PR cambiato**, selezionalo e scegli gli stati in **Solo quando lo stato è**: `merged`, `closed`, `approved`, `opened`, `reopened`. Se non ne scegli nessuno, scatta ogni cambio di stato. Nessun altro trigger di evento ha un filtro.
 
 ## Su una pianificazione
 
-Seleziona il nodo **Pianificazione** per modificare quando si attiva. I campi
-dell'ispettore vengono salvati così come li lasci:
+Seleziona il nodo **Pianificazione** per modificare quando si attiva. Una nuova pianificazione viene eseguita ogni giorno.
 
 | Campo                                | Descrizione                                                                                                                                                                         |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -102,64 +42,26 @@ dell'ispettore vengono salvati così come li lasci:
 | **Fuso orario (opzionale)**          | Una zona IANA come `Europe/Paris`. Il valore predefinito è UTC.                                                                                                                     |
 | **Esecuzioni mancate**               | Cosa fare per le attivazioni perse mentre il server era inattivo: **Esegui una volta** accorpa ogni slot mancato in una sola attivazione al riavvio (l'impostazione predefinita), **Salta** riprende dal prossimo slot futuro. |
 
-La riga di riepilogo del riquadro sul canvas indica l'intervallo solo per la
-forma `every:<seconds>`; un'espressione cron viene mostrata semplicemente come
-"Pianificazione".
-
 ## Tramite un webhook
 
-Trascinando **Webhook** viene generato un token casuale. Seleziona il nodo per
-copiare dall'ispettore il percorso `POST /webhooks/<token>`.
+Aggiungi **Webhook**. Il server genera un token; seleziona il nodo e copia il **Percorso webhook**. I sistemi esterni inviano una richiesta `POST` a `/webhooks/<token>` sulla porta HTTP del server.
 
-Il token è anche il segreto HMAC: la richiesta deve portare
-`X-Hub-Signature-256: sha256=<hex>`, dove l'hex è `HMAC-SHA256(body, token)`. Una
-consegna che non supera la verifica viene rifiutata e registrata nei log e non è
-riproducibile. I duplicati vengono ignorati in base alla loro chiave di
-deduplicazione.
+Il token è anche il segreto HMAC: la richiesta deve portare `X-Hub-Signature-256: sha256=<hex>`, dove l'hex è `HMAC-SHA256(body, token)`. Una consegna che non supera la verifica viene rifiutata con `401 invalid signature`. I duplicati vengono ignorati in base alla loro chiave di deduplicazione. Mantieni segreto il percorso.
 
-:::caution[Il token è nel database]
-L'ispettore mostra il percorso. Il token stesso è il segmento del percorso; è
-anche memorizzato nella riga di `pipeline_triggers`.
-:::
+## Prima di fare affidamento su un trigger
 
-Ogni avvio è un proprio nodo del grafo. Tirare un filo da **Pianificazione**
-collega solo Pianificazione; **Esecuzione manuale** può seguire un percorso
-diverso (per esempio un nodo condizione) prima di unirsi allo stesso lavoro.
-Un'esecuzione entra nell'avvio che corrisponde al suo tipo di evento e salta i
-sottografi che appartengono agli altri avvii.
-
-## Come un trigger raggiunge un'esecuzione
-
-Un trigger abilitato il cui tipo di evento e il cui filtro corrispondono
-entrambi avvia un'esecuzione con il payload dell'evento come payload del trigger
-dell'esecuzione: è rispetto a questo che si risolve `{{key}}` nel prompt o nello
-script di un passaggio. Gli eventi che portano una chiave naturale vengono
-deduplicati, quindi lo stesso evento che si attiva due volte non avvia due
-esecuzioni.
-
-Un _modello_ disabilitato viene rifiutato anche quando il suo trigger
-corrisponde. Otto dei tredici modelli integrati arrivano disabilitati, quindi i
-loro trigger inizializzati si attivano a vuoto finché non attivi il modello.
+Una _pipeline_ disattivata rifiuta ogni avvio, anche quando il suo trigger è attivo. Otto delle quattordici pipeline integrate vengono distribuite disattivate, quindi attiva prima la pipeline in **Impostazioni → Spazio di lavoro → Pipelines**.
 
 ## Schemi utili
 
-- **Condiziona solo il percorso manuale** — collega **Esecuzione manuale**
-  attraverso un nodo condizione e **Pianificazione** direttamente al lavoro.
-  Ogni avvio possiede i propri fili.
-- **Revisiona ogni nuova PR** — evento **PR pubblicata** sul modello `pr_review`.
-- **Pulisci dopo un merge** — evento **Stato della PR cambiato**, filtrato su
-  `merged` / `closed` / `approved`. Il modello integrato `pr_merged_cleanup` è
-  già in ascolto così, oltre a ticket completato/annullato, `SpaceDeleted` e una
-  pianificazione giornaliera che viene forzata ad abilitata a ogni
-  re-inizializzazione perché si tratta di garbage collection.
-- **Scansione notturna** — pianificazione `0 2 * * *` con un fuso orario, su un
-  modello il cui primo nodo è uno script bash.
-- **Reagisci a un sistema esterno** — un trigger webhook, con il sistema
-  chiamante che firma il corpo della richiesta come sopra.
+- **Rivedi di nuovo dopo un push**: **Head della PR modificato**, oppure **Revisione obsoleta** per agire solo quando una revisione AI completata non è più aggiornata.
+- **Bozza delle note di rilascio al merge**: **Stato della PR cambiato** filtrato su `merged`, come fa il `release_notes` integrato.
+- **Scansione notturna**: pianificazione `0 2 * * *` con un fuso orario, su una pipeline il cui primo nodo è uno script bash.
+- **Reagisci a un sistema esterno**: un trigger webhook, con il sistema chiamante che firma il corpo della richiesta come sopra.
 
 ## Guide correlate
 
-- [Crea un modello di pipeline](/it-IT/manuale/guide/crea-pipeline/)
+- [Crea una pipeline](/it-IT/manuale/guide/crea-pipeline/)
 - [Esegui una pipeline manualmente](/it-IT/manuale/guide/esegui-pipeline/)
 - [Monitora le esecuzioni delle pipeline](/it-IT/manuale/guide/monitora-pipeline/)
 - [Riferimento degli eventi di dominio](/it-IT/manuale/riferimento/eventi-di-dominio/)
@@ -167,4 +69,3 @@ loro trigger inizializzati si attivano a vuoto finché non attivi il modello.
 ## Concetti correlati
 
 - [Pipeline e automazione](/it-IT/manuale/concetti/pipeline/)
-- [Eventi di dominio](/it-IT/manuale/concetti/eventi-di-dominio/)

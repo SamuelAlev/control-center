@@ -1,64 +1,39 @@
 ---
 title: Gerenciar a memória do espaço de trabalho
-description: Revise, corrija e pode os fatos e as políticas que os agentes gravaram em um espaço de trabalho.
+description: Revise, corrija e elimine os fatos e políticas que os agentes registraram em um espaço de trabalho, e decida sobre as melhorias que eles propõem.
 slug: pt-BR/manual/guias/gerenciar-memoria
-sourceHash: 881f39402d3ad23b4602b5e575daaec404c71c3b
+sourceHash: b1fa50e5e03eb29c0792dcac0ff7170d361991f3
 ---
 
-Este guia mostra como trabalhar com o armazenamento de conhecimento de um espaço de trabalho.
+A memória fica em **Configurações → Espaço de trabalho → Memória**, em quatro abas: **Fatos**, **Políticas**, **Melhorias** e **Grafo de conhecimento**.
 
-O mais importante a saber antes de começar: **a interface de memória é uma superfície de revisão, não de criação.** Fatos e políticas são gravados pelos agentes — por meio de `propose_fact` e `propose_policy`, com `supersede_fact` e `supersede_policy` para substituí-los. `remember` grava um item de camada quente limitado à sessão que `consolidate_memory` pode mais tarde promover a fato. As decisões de reuniões gravadas são coletadas no domínio `decisions`; não há coleta em execuções de agente concluídas. O que você faz aqui é ler o que eles gravaram, corrigir, desativar ou excluir.
-
-A memória fica em **Configurações → Espaço de trabalho → Memória** (`/workspaces/<id>/settings/memory`). Ela não é um destino de primeiro nível na barra lateral.
-
-## As três abas
-
-A página tem exatamente três abas. Fatos e Políticas mostram uma contagem ao vivo; o grafo não:
-
-- **Fatos** — todos os fatos do espaço de trabalho, com uma contagem dos que não foram substituídos
-- **Políticas** — regras normativas agrupadas por domínio, com uma contagem das ativas
-- **Grafo de conhecimento** — uma tela interativa de domínios, tópicos, fatos e políticas
-
-Domínios não são algo que você cria. Um domínio passa a existir quando um agente grava nele o primeiro fato ou a primeira política; não há nenhum controle de criação de domínio em lugar algum da interface.
+Aqui você revisa e corrige a memória; os agentes são os que a registram. Não há botão **Adicionar fato** nem **Adicionar política**. Para colocar algo na memória, diga a um agente.
 
 ## Revisar e corrigir um fato
 
 1. Abra a aba **Fatos**.
-2. Use a caixa de pesquisa para restringir a lista. É um filtro simples de substring sobre o domínio, o tópico e o conteúdo de cada fato — sem índice de palavras-chave, sem ranking.
-3. Use o filtro de escopo para mostrar todos os escopos, somente fatos de todo o espaço de trabalho ou os fatos de um repositório.
-4. Use o alternador de ordenação para ordenar por recência ou por confiança.
-5. Clique no controle de edição de um fato.
+2. Filtre a lista com a caixa de busca, os filtros de tipo, o filtro de escopo (todos os escopos, em todo o espaço de trabalho ou um repositório) e a ordenação por **Recente** / **Confiança**.
+3. Clique em um fato para abrir a página dele.
+4. Clique em **Editar**, altere o domínio, o tópico, o conteúdo ou a confiança e salve.
 
-A caixa de diálogo de edição permite alterar:
-
-- **Domínio** — mover um fato entre domínios
-- **Tópico** — seu rótulo curto
-- **Conteúdo** — o texto do conhecimento
-- **Confiança** — um controle deslizante em passos de 5%
-
-Salve para gravá-lo de volta. Não existe botão **Adicionar fato**; a caixa de diálogo só abre em uma linha existente.
-
-## Ver fatos substituídos
-
-A aba Fatos tem um interruptor **Mostrar substituídos**. Os fatos substituídos ficam ocultos por padrão e são revelados por esse interruptor, que é onde vive a trilha de auditoria — substituir nunca exclui.
-
-## Excluir um fato
-
-Use o controle de exclusão de um fato e confirme. É uma exclusão real, não uma substituição: use-a para fatos que simplesmente não deveriam ter sido gravados e deixe que os agentes substituam os fatos cujo _conteúdo_ avançou.
+**Excluir** na página do fato o remove definitivamente. Use-o para fatos que não deveriam ter sido registrados. Quando o conteúdo de um fato muda, os agentes o substituem, e a versão antiga continua disponível no filtro **Substituído**.
 
 ## Gerenciar políticas
 
-A aba **Políticas** agrupa as políticas ativas por domínio e rebaixa as inativas para uma seção ao final. Por política, você pode:
+A aba **Políticas** agrupa as políticas por domínio, com as inativas por último. Na linha de uma política, **Desativar** ou **Ativar** a política: a opção reversível, e normalmente a certa. Só as políticas ativas chegam aos prompts dos agentes. Abra uma política para editar a regra, o domínio ou a função exigida, ou para excluí-la.
 
-- **Editar**
-- **Excluir**
-- **Desativar** / **Ativar** — a opção reversível e geralmente a certa. Somente políticas ativas chegam aos prompts dos agentes.
+## Decidir sobre as melhorias
 
-Como nos fatos, não há controle de criação.
+Depois de um objetivo verificado, ou quando você digita `/refine`, um agente pode propor alterações nos fatos da memória, nas políticas, nas notas de agentes ou nas skills. Elas aguardam na aba **Melhorias**.
+
+1. Abra uma proposta para ver o que ela altera e as evidências por trás dela.
+2. Clique em **Aceitar** ou **Rejeitar**.
+
+**Reverter** desfaz uma alteração aceita, desde que ninguém tenha mudado o alvo depois. Somente um administrador do espaço de trabalho pode decidir sobre uma proposta que altera uma skill ou uma política de todo o espaço de trabalho. Uma alteração de skill precisa passar antes por uma avaliação: clique em **Executar avaliação** na proposta. Veja [Avalie uma skill](/pt-BR/manual/guias/gerenciar-skills/#avaliar-uma-skill).
 
 ## Explorar o grafo de conhecimento
 
-A aba **Grafo de conhecimento** dispõe domínios, tópicos, fatos e políticas como uma tela de nós navegável — desloque, aplique zoom e arraste os nós. Tocar em um nó abre seu painel de detalhes, a partir do qual as mesmas caixas de diálogo de edição podem ser acessadas. É a forma mais rápida de ver quais domínios estão de fato povoados.
+A aba **Grafo de conhecimento** dispõe domínios, tópicos, fatos e políticas como uma tela de nós. Selecione um nó para inspecioná-lo no painel lateral, onde você também pode ativar ou desativar uma política. É a forma mais rápida de ver quais domínios estão de fato preenchidos.
 
 ## Editar a memória de trabalho de um agente
 
@@ -66,35 +41,17 @@ A memória de trabalho é um bloco de anotações privado de cada agente, injeta
 
 **Configurações → Espaço de trabalho → Agentes** → selecione o agente → a aba **Memória**.
 
-## Concessões de acesso
+## Pesquisar aqui e pesquisar pelos agentes
 
-As concessões de acesso à memória mapeiam o papel de um agente para uma permissão (`none`, `read`, `write`) por domínio. Grave-as com as operações `memory_access_grant.*`.
+A caixa de busca filtra o que a página já carregou. Os agentes pesquisam com `search_memory`, que também ordena por significado; assim, um fato que você não encontra aqui ainda pode chegar a um agente. Para verificar o que um agente se lembra, pergunte a ele.
 
-Duas coisas a entender sobre como elas são resolvidas:
-
-- **As leituras são fail-open.** Sem linha de concessão para um par (role, domain), a permissão efetiva é `read`. A única gravação que lança erro sem `write` é `propose_policy`. As gravações de fatos não são condicionadas a concessão.
-- **As concessões têm como chave o papel do agente.** As ferramentas de proposição assumem `general` quando `agent_role` está ausente. Uma concessão gravada para outro papel não vincula esses agentes; uma concessão `general` vincula.
-
-## A pesquisa não é a mesma em toda parte
-
-Três coisas diferentes se chamam "pesquisa de memória" e elas não concordam entre si:
-
-| Onde                                            | O que faz                                                                                                                                                |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A caixa de pesquisa da aba Fatos                | Filtro de substring sobre os fatos já carregados no cliente                                                                                              |
-| A operação RPC `memory_fact.search`             | Somente busca por palavra-chave no FTS5 — um cliente leve não consegue enviar um embedding de consulta, então a busca híbrida permanece interna ao host    |
-| A ferramenta `search_memory` do lado do agente  | `keyword`, `semantic` ou `hybrid` (o padrão). A híbrida funde quatro vozes: lexical, semântica, temporal e de grafo                                      |
-
-Então um agente e a página Memória não vão classificar a mesma consulta da mesma forma. Quando você estiver verificando o que um agente consegue de fato recuperar, pergunte ao agente.
-
-## Embeddings
-
-Os fatos recebem embeddings **no momento da gravação**, e somente quando o modelo de embeddings no dispositivo está instalado. Verifique o status dele em **Configurações → Servidor → Manutenção → Busca semântica**. Instale o modelo antes que os agentes comecem a gravar memória se você quiser recuperação semântica.
+A ordenação por significado exige o modelo de embeddings no dispositivo. Instale-o em **Configurações → Servidor → Manutenção → Busca semântica** antes que os agentes comecem a registrar memória: os fatos gravados antes nunca recebem embeddings.
 
 ## Guias relacionados
 
 - [Criar e configurar um agente](/pt-BR/manual/guias/criar-agente/)
-- [Usar o servidor MCP](/pt-BR/manual/guias/servidor-mcp/)
+- [Instalar e gerenciar skills](/pt-BR/manual/guias/gerenciar-skills/)
+- [Perseguir um objetivo](/pt-BR/manual/guias/perseguir-objetivo/)
 
 ## Conceitos relacionados
 

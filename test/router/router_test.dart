@@ -1247,8 +1247,11 @@ void main() {
       expect(splashRoute, '/splash');
     });
 
-    test('settingsGeneralRoute is scoped to you', () {
-      expect(settingsGeneralRoute('w1'), '/workspaces/w1/settings/you/general');
+    test('settingsNewsfeedRoute is scoped to you', () {
+      expect(
+        settingsNewsfeedRoute('w1'),
+        '/workspaces/w1/settings/you/newsfeed',
+      );
     });
 
     test('settingsLabsRoute is scoped to you', () {
@@ -1264,8 +1267,6 @@ void main() {
 
     test('a subject of a merged page is a part of that page, not a path', () {
       final subjects = {
-        settingsNewsfeedRoute('w1'): (settingsGeneralRoute('w1'), 'newsfeed'),
-        settingsLinksRoute('w1'): (settingsGeneralRoute('w1'), 'links'),
         settingsDiagnosticsRoute('w1'): (
           settingsMaintenanceRoute('w1'),
           'diagnostics',

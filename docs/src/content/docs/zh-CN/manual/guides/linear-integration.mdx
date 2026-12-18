@@ -2,10 +2,10 @@
 title: 设置 Linear 集成
 description: 在服务器上存储 Linear API 密钥，让智能体可以调用 Linear，并为新工单选择 Linear 作为工单服务商。
 slug: zh-CN/手册/操作指南/linear-集成
-sourceHash: 659da2b1cb60ad87223fb94f802f79ef5c61598b
+sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
 ---
 
-Control Center 中的 Linear 有两种身份，两者都是浏览器登录：你自己的身份，用于你所做的操作；以及工作区的 Control Center 应用，用于智能体和流水线所做的操作。工单、项目、链接、协作者、委派和分配都基于 Control Center 自己的数据库运行，无需任何外部服务——参见[创建和管理工单](/zh-CN/手册/操作指南/管理工单/)。
+Control Center 中的 Linear 有两种身份，两者都是浏览器登录：你自己的身份，用于你所做的操作；以及工作区的 Control Center 应用，用于智能体和流水线所做的操作。对于保存在 Control Center 自身中的工单，你两者都不需要；参见[创建和管理工单](/zh-CN/手册/操作指南/管理工单/)。
 
 ## 前提条件
 
@@ -17,7 +17,7 @@ Control Center 中的 Linear 有两种身份，两者都是浏览器登录：你
 1. 前往 **设置 → 工作区 → 集成**，找到**工单系统**卡片
 2. 将**工单服务商**设为 **Linear**
 
-此后你创建的工单都会被标记上 `provider: linear`。**本地**会把工单保存在该服务器自己的数据库中，并隐藏 Linear 相关的行：没有任何需要认证的对象。
+此后你创建的工单都是 Linear 工单。**本地**会把工单保存在该服务器自己的数据库中，并隐藏 Linear 相关的行。Jira 和 ClickUp 已列出，但暂不可用。
 
 ## 登录 Linear
 
@@ -40,17 +40,17 @@ Control Center 中的 Linear 有两种身份，两者都是浏览器登录：你
 
 之后这一行会显示“已连接到 _你的 Linear 工作区_”。只有工作区管理员可以连接或断开它。
 
-任何 Linear 凭据都不会放入智能体的沙盒：智能体通过 Control Center 自己的工具写工单，这些工具会先询问**写入外部跟踪器**规则。
+智能体通过 Control Center 自己的工具写工单，这些工具会先询问**写入外部跟踪器**规则。
 
 ## 注册你自己的 Linear 应用
 
-当你选择了**使用我自己的应用**时，就使用你自己的应用。服务器自己的应用只在那种情况下适用：使用 Control Center Connect 或自定义 Connect 时，Connect 会运行每个通道（包括 Linear），服务器的应用和服务 API 密钥会保留但不使用。选择了自有应用的工作区（[见下文](#为一个工作区提供自己的-linear-应用)）改用其自己的应用，无论服务器处于何种模式。
+选择**使用我自己的应用**时，使用你自己的应用；在 Connect 下，服务器的应用和服务 API 密钥仍会保存，但不再使用。
 
 1. 在 [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new) 创建一个 OAuth 应用
 2. 把 **设置 → 服务器 → 单点登录 → 提供商应用 → Linear** 在**回调 URL**下显示的两个回调 URL 原样添加进去：`<server origin>/oauth/linear/callback` 与 `<server origin>/oauth/linear_app/callback`
 3. 把**客户端 ID**粘贴到 Linear 区块中
 
-没有客户端密钥：服务器使用 PKCE 登录。Linear 的刷新令牌在 30 天未使用后会过期，因此服务器每天会为所有超过 20 天的 Linear 登录续期一次。
+没有客户端密钥：服务器使用 PKCE 登录。
 
 同一区块还可以填写一个可选的**服务 API 密钥**。它是服务器自己的 Linear 凭据，供尚未连接 Linear 自动化的工作区用于自动化。请把它保存在**设置**中，或服务器的 `.env` 文件里的 `LINEAR_API_KEY` 中：当 `LINEAR_API_KEY` 被导出到服务器的进程环境中时，服务器会拒绝启动。
 
@@ -65,7 +65,7 @@ Control Center 中的 Linear 有两种身份，两者都是浏览器登录：你
 
 此工作区的应用会响应此工作区中所有 Linear 登录与自动化请求，无论服务器以何种方式让人登录。它绝不会回退到服务器的应用或 Connect：在设置客户端 ID 之前，此工作区的 Linear 处于关闭状态，该行会说明缺少什么。其服务 API 密钥只在这里使用；没有它，同步就需要**连接 Linear 用于自动化**。
 
-**使用我自己的应用**对所有提供商同时生效：GitHub、Google Calendar 和 GIF 搜索也只会在工作区自己的应用上运行，各自在同一页中与其提供商并列设置。切换工作区的登录应用，或更改工作区的客户端 ID，会让此工作区中的所有人从 Linear 退出登录，并断开其自动化连接。他们需通过新应用重新登录。已保存的字段在工作区切换回其他选项时会保留，但只在**使用我自己的应用**下使用。密钥仅可写入：卡片只显示是否已保存密钥。服务器上的其他工作区不受影响。
+切换工作区的登录应用，或更改工作区的客户端 ID，会让该工作区中的所有人从 Linear 退出登录，并断开其自动化。他们需通过新应用重新登录。
 
 ## 故障排查
 
@@ -85,7 +85,6 @@ Control Center 中的 Linear 有两种身份，两者都是浏览器登录：你
 
 - [创建和管理工单](/zh-CN/手册/操作指南/管理工单/)
 - [设置 GitHub 集成](/zh-CN/手册/操作指南/github-集成/)
-- [管理 API 密钥](/zh-CN/手册/操作指南/api-密钥/)
 
 ## 相关概念
 

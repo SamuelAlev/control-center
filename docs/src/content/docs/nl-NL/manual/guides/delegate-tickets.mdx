@@ -2,19 +2,10 @@
 title: Werk delegeren aan agenten
 description: Geef een ticket aan een agent in een gesprek en laat agenten subtaken aan elkaar delegeren, binnen de diepte- en cyclusbewakers.
 slug: nl-NL/handleiding/gidsen/tickets-delegeren
-sourceHash: ad9e6a607552fea8b06f386ab610c48ac9abba6f
+sourceHash: df81a87edbd904bebb84a44bd8d2e4cf9e5ceb45
 ---
 
-Deze gids behandelt hoe je werk van je bord krijgt en bij een agent legt, en wat
-er gebeurt wanneer agenten werk aan elkaar doorgeven.
-
-:::caution[Een ticket aan een agent toewijzen dispatcht niet]
-Er is geen ticketdispatcher voor een toegewezen agent. Toewijzing legt
-eigenaarschap vast en niets meer — er wordt geen ruimte aangemaakt, er verandert
-geen status, er start geen agent. De uitzondering is een ticket dat aan een
-**team** is toegewezen, want dat wekt de teamleider van dat team. Agentwerk voor
-een met naam genoemde toegewezene leeft in gesprekken, dus daar begin je.
-:::
+Een ticket toewijzen aan een agent registreert het eigenaarschap maar start niets. Agentwerk speelt zich af in gesprekken, dus daar start je het.
 
 ## Een ticket aan een agent geven
 
@@ -28,106 +19,31 @@ een met naam genoemde toegewezene leeft in gesprekken, dus daar begin je.
 
 De agent pakt het werk op uit het gesprek. De voortgang streamt naar die ruimte.
 
-## Wat de agent ontvangt
-
-- Je bericht, inclusief de ticketverwijzing die je hebt getagd.
-- De ruimte om in te werken en te rapporteren.
-- Een geïsoleerde worktree uit de gekoppelde repo's van de werkruimte.
-- De **modus** van de ruimte, die bepaalt hoe het tooloppervlak van de run
-  eruitziet.
-
-De modus is een eigenschap van de ruimte, niet van het ticket — een ticket heeft
-geen modus. Dezelfde agent kan dus in de ene ruimte in `chat` zitten en in de
-andere in `plan`. Kies hem uit de vervolgkeuzelijst voor de modus in de composer
-(**Agent**, **Plan** of **Orkestratie**); `review` wordt ingesteld door
-PR-reviewruimtes en is niet selecteerbaar. Zie
-[Modi](/nl-NL/handleiding/concepten/modi/).
-
-## Een gestructureerd resultaat vereisen
-
-Een uitvoercontract wordt op de dispatch opgegeven, niet op het ticket:
-`expected_output_schema` plus `output_contract_mode` (standaard strikt). De
-agent voldoet eraan door `submit_output` aan te roepen, dat de payload tegen het
-schema valideert en een niet-conforme payload afwijst.
-
-Zowel de geaccepteerde uitvoer als eventuele afwijzingen komen in het
-**agent-runlogboek** terecht. De status van het ticket zelf blijft daarbij
-ongemoeid — een mislukt contract laat het ticket niet mislukken.
-
-## Voortgang volgen
-
-- **De ruimte** — live agentactiviteit, de primaire weergave.
-- **Het ticket** — de status ervan, zoals degene die hem verzet die instelt.
-- **Observeerbaarheid → Live** (`/workspaces/<workspace-id>/observability`) —
-  het live-rooster van agenten.
-- **Observeerbaarheid → Overzicht** — het runlogboek, met kosten en duur.
-
-Er is geen dashboardscherm; een kale werkruimte-URL verwijst door naar
-Postvak in.
+Een ticket dat aan een **team** is toegewezen is anders: het wekt de teamleider, die het werk aan een lid overdraagt. Zie [Een team bouwen](/nl-NL/handleiding/gidsen/agententeam-opbouwen/).
 
 ## Agenten aan elkaar laten delegeren
 
-Een agent die op een deelprobleem stuit, delegeert met de MCP-tool
-`delegate_task`. Die maakt een kindticket aan dat aan een andere agent is
-toegewezen en legt — wanneer je `parent_ticket_id` meegeeft — de keten vast,
-zodat de bewakers die kunnen zien.
+Een agent die op een deelprobleem stuit, delegeert met de tool `delegate_task`. Die maakt een kindticket aan dat aan een andere agent is toegewezen, onder `parent_ticket_id` wanneer het werk onder een bestaand ticket hoort. Wanneer het kindticket voltooid, mislukt of geannuleerd wordt, wordt de delegerende agent gewekt in het gesprek waaruit hij delegeerde.
 
-Op het controlepunt van de ticketing lopen altijd twee structurele bewakers,
-nooit via een promptinstructie:
-
-- **Dieptelimiet** — een keten dieper dan 3 sprongen wordt geweigerd.
-- **Cyclusdetectie** — een sprong terug naar een agent die al in de keten zit,
-  wordt geweigerd.
-
-Wanneer je `from_agent_id` meegeeft, lopen er nog twee bewakers (de
-productieopzet levert altijd de resolver-poorten):
-
-- **Autonomieplafond** — het effectieve niveau van de gedelegeerde in de ruimte
-  mag niet hoger zijn dan dat van de delegator.
-- **Budgetenvelop** — delegatie schrijft af op het resterende hard-stopbudget van
-  de delegator en kan niet meer bijmaken. Geen beleid, of een onbeperkt beleid,
-  passeert.
-
-Een weigering is luidruchtig: de tool geeft de reden van de bewaker woordelijk
-terug, zodat de delegerende agent precies ziet waarom. Het veld
-`delegatedByAgentId` legt vast wie heeft gedelegeerd en vormt zo een
-delegatieboom.
-
-:::caution[`delegate_ticket` slaat elke bewaker over]
-De oudere tool `delegate_ticket` is nog steeds geregistreerd en roept
-`createTicket` rechtstreeks aan — geen dieptelimiet, geen cycluscontrole, geen
-autonomieplafond, geen budgetenvelop. Gebruik bij voorkeur `delegate_task`.
-:::
-
-Dit dieptelimiet van 3 voor delegatie is een andere limiet dan het nestinglimiet
-van 2 voor subagents van de ingebouwde harness — het ene begrenst tickets tussen
-agenten, het andere begrenst subagents binnen één run.
+De server weigert een delegatie die dieper gaat dan 3 agents, terugloopt naar een agent die al in de keten zit, de delegaat meer autonomie geeft dan de delegerende agent, of het budget van de delegerende agent overschrijdt. De delegerende agent ziet de reden. Zie [Bewaakte delegatie](/nl-NL/handleiding/concepten/tickets/#bewaakte-delegatie).
 
 ## Meerdere agenten op één ticket zetten
 
-Voeg ze als **medewerkers** toe aan het ticket (rollen: assignee, collaborator,
-reviewer). Dat is een rooster — een registratie van wie erbij betrokken is — en
-verleent op zichzelf niets.
+Voeg ze als **medewerkers** toe aan het ticket. Dat is een rooster van wie erbij betrokken is, en het verleent op zichzelf niets.
 
 Om agenten daadwerkelijk in hetzelfde gesprek te zetten, voeg je ze als
 deelnemers toe vanuit de ruimteheader. Daar kunnen ze elkaar vervolgens
 @-vermelden. Zie [Ruimtes](/nl-NL/handleiding/gidsen/ruimtes/).
 
-## Automatische ticketaanmaak
+## Werk automatisch opsplitsen in subtickets
 
-Geen enkel knooppunt in het pipelinepalet maakt tickets aan, dus een pipeline kan
-werk niet als toegewezen tickets uitwaaieren.
-
-Het pad dat wél bestaat is orkestratie: een voorstel goedkeuren maakt een project
-en een team aan, compileert de DAG van subtickets uit het voorstel naar een
-**pipelinesjabloon** (één `promptAgent`-stap per subticket, niet voor elk een
-`Ticket`-rij) en start die run. Zie
-[Een orkestratie uitvoeren](/nl-NL/handleiding/gidsen/orkestratie-uitvoeren/).
+Een orkestratievoorstel goedkeuren maakt een project en een team aan, en laat de subtickets van het voorstel als pipeline draaien. Zie [Een orkestratie uitvoeren](/nl-NL/handleiding/gidsen/orkestratie-uitvoeren/).
 
 ## Gerelateerde gidsen
 
 - [Tickets maken en beheren](/nl-NL/handleiding/gidsen/tickets-beheren/)
 - [Chatten met een agent](/nl-NL/handleiding/gidsen/chatten-met-agent/)
+- [Agents laten samenwerken](/nl-NL/handleiding/gidsen/agents-laten-samenwerken/)
 - [Een orkestratie uitvoeren](/nl-NL/handleiding/gidsen/orkestratie-uitvoeren/)
 - [Werk organiseren met projecten](/nl-NL/handleiding/gidsen/projecten/)
 - [Ticketlevenscyclus](/nl-NL/handleiding/referentie/ticketlevenscyclus/)
@@ -136,4 +52,3 @@ en een team aan, compileert de DAG van subtickets uit het voorstel naar een
 
 - [Tickets](/nl-NL/handleiding/concepten/tickets/)
 - [Levenscyclus van agent-dispatch](/nl-NL/handleiding/concepten/dispatch-levenscyclus/)
-- [Modi](/nl-NL/handleiding/concepten/modi/)

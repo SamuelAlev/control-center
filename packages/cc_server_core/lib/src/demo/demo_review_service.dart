@@ -11,6 +11,7 @@ import 'package:cc_domain/features/governance/domain/services/artifact_document_
 import 'package:cc_domain/features/governance/domain/value_objects/artifact_block.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/work_product_type.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
@@ -18,9 +19,8 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_defin
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/review_studio_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_axis.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
@@ -46,7 +46,7 @@ class DemoReviewService {
   /// Creates the scripted reviewer.
   DemoReviewService({
     required this._runs,
-    required this._templates,
+    required this._pipelines,
     required this._messaging,
     required this._workProducts,
     required this._reviewSpaces,
@@ -56,7 +56,7 @@ class DemoReviewService {
   });
 
   final PipelineRunRepository _runs;
-  final PipelineTemplateRepository _templates;
+  final PipelineRepository _pipelines;
   final MessagingRepository _messaging;
   final WorkProductRepository _workProducts;
   final ReviewSpaceRepository _reviewSpaces;
@@ -69,7 +69,7 @@ class DemoReviewService {
   static const _uuid = Uuid();
 
   static const _agentId = 'demo-agent-reviewer';
-  static const _templateId = 'pr_review';
+  static const _pipelineId = 'pr_review';
   static const _bugPath = 'evalkit/budget.py';
   static const _bugNeedle = '+ self._ledger.spent';
 
@@ -112,8 +112,8 @@ class DemoReviewService {
       throw const ValidationException('This pull request is not open.');
     }
 
-    final template = await _templates.getById(workspaceId, _templateId);
-    if (template == null) {
+    final pipeline = await _pipelines.getById(workspaceId, _pipelineId);
+    if (pipeline == null) {
       throw const ValidationException(
         'PR review is not available in this workspace yet.',
       );
@@ -131,7 +131,7 @@ class DemoReviewService {
       headSha: detail['head_sha'] as String? ?? '',
       externalId: _externalId(detail, fullName, prNumber),
       level: resolved,
-      template: template,
+      pipeline: pipeline,
       bug: fullName == kDemoRepoFullName && prNumber == kDemoReviewPrNumber,
     );
     // Reserve before the next await so two clicks cannot both insert a run.
@@ -223,7 +223,7 @@ class DemoReviewService {
 
   Future<void> _tick(_Session session) async {
     final id = session.work[session.index];
-    final step = session.template.step(id);
+    final step = session.pipeline.step(id);
     if (step == null) {
       session.index++;
     } else if (step.bodyKey == BuiltInBodyKeys.prReviewFinalize) {
@@ -254,7 +254,7 @@ class DemoReviewService {
 
   Future<void> _opening(_Session session) async {
     final now = DateTime.now();
-    for (final step in session.template.steps) {
+    for (final step in session.pipeline.steps) {
       if (step.kind == StepKind.terminal) {
         continue;
       }
@@ -270,13 +270,13 @@ class DemoReviewService {
       );
       session.stepRunIds[step.id] = stepRunId;
     }
-    final trigger = session.template.steps
+    final trigger = session.pipeline.steps
         .where((step) => step.kind == StepKind.trigger)
         .firstOrNull;
     if (trigger != null) {
       await _complete(session, trigger.id, output: const {'trigger': 'manual'});
     }
-    for (final step in session.template.steps) {
+    for (final step in session.pipeline.steps) {
       if (step.kind == StepKind.terminal || step.kind == StepKind.trigger) {
         continue;
       }
@@ -305,7 +305,7 @@ class DemoReviewService {
       (step) => step.bodyKey == BuiltInBodyKeys.notify,
     );
     final reviewers = [
-      for (final step in session.template.steps)
+      for (final step in session.pipeline.steps)
         if (_isReviewer(step) && _runsAt(step, session.level)) step.id,
     ];
     session.work = [
@@ -573,7 +573,7 @@ class DemoReviewService {
     };
     session.run = PipelineRun(
       id: session.runId,
-      templateId: _templateId,
+      pipelineId: _pipelineId,
       workspaceId: session.workspaceId,
       status: PipelineRunStatus.running,
       state: payload,
@@ -698,7 +698,7 @@ class DemoReviewService {
   PipelineStepDefinition? _stepWith(
     _Session session,
     bool Function(PipelineStepDefinition step) test,
-  ) => session.template.steps.where(test).firstOrNull;
+  ) => session.pipeline.steps.where(test).firstOrNull;
 
   String _externalId(
     Map<String, dynamic> detail,
@@ -910,7 +910,7 @@ class _Session {
     required this.headSha,
     required this.externalId,
     required this.level,
-    required this.template,
+    required this.pipeline,
     required this.bug,
   });
 
@@ -924,7 +924,7 @@ class _Session {
   final String headSha;
   String externalId;
   final ReviewLevel level;
-  final PipelineDefinition template;
+  final PipelineDefinition pipeline;
   final bool bug;
 
   String spaceId = '';

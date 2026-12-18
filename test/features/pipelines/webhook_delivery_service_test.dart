@@ -74,7 +74,7 @@ PipelineTrigger _webhookTrigger({
 }) => PipelineTrigger(
   id: 'trg1',
   eventType: PipelineTrigger.webhookEventType,
-  templateId: 'on_webhook',
+  pipelineId: 'on_webhook',
   workspaceId: 'ws1',
   enabled: true,
   webhookToken: token,
@@ -109,7 +109,7 @@ void main() {
       deliveryRepository: deliveries,
       startRun:
           ({
-            required templateId,
+            required pipelineId,
             required workspaceId,
             triggerEventType,
             triggerPayload,
@@ -123,8 +123,8 @@ void main() {
             }
             started.add(
               armedByUserIds.isEmpty
-                  ? templateId
-                  : '$templateId armed by '
+                  ? pipelineId
+                  : '$pipelineId armed by '
                         '${(armedByUserIds.toList()..sort()).join(', ')}',
             );
             return null;

@@ -1,106 +1,51 @@
 ---
 title: Chat dengan agen
-description: Buat space bersama agen, kirimkan pekerjaan kepadanya, arahkan saat sedang berjalan, lalu hentikan.
+description: Kirim agen pekerjaan di space, arahkan saat berjalan, jawab, dan hentikan.
 slug: id-ID/panduan-pengguna/panduan-praktis/chat-dengan-agen
-sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
+sourceHash: 231e36c7e8a0c7d988ea68ff3c3fd92155517631
 ---
 
-Panduan ini menunjukkan cara bekerja dengan agen di dalam sebuah space.
-
-## Buat space
-
-1. Buka **Ruang** di bilah sisi
-2. Klik tombol **+** di samping judul Ruang
-3. Ketik **nama** — ini wajib. Nama kosong akan ditolak;
-   dialognya tetap terbuka
-4. Secara opsional, tambahkan agen dari ruang kerja
-5. Jika ruang kerja memiliki repo, pemilih repo akan muncul. Awalnya semua repo
-   terpilih; persempit pilihan itu (termasuk dengan membatalkan centang satu repo)
-   ke repo yang worktree-nya perlu disediakan oleh space ini
-6. Konfirmasi
-
-Control Center membuka space tersebut dan mulai menyediakan satu worktree
-copy-on-write per repo terpilih di latar belakang.
+Anda memerlukan space dengan setidaknya satu agen di dalamnya. Lihat [Menggunakan space](/id-ID/panduan-pengguna/panduan-praktis/space/) untuk membuat satu.
 
 ## Kirim pesan pertama
 
 Ketik pesan Anda di composer lalu tekan Enter. Agen akan dikirim dan mulai
 mengalirkan responsnya.
 
-Jika space masih dalam tahap penyediaan, pesan Anda ditahan sementara, bukan
-hilang — composer menyimpannya dan mengirimnya secara otomatis begitu worktree
-sudah siap.
+Jika space masih disiapkan, pesan Anda tampil sebagai kartu di atas composer dan dikirim, sesuai urutannya, setelah space siap, bahkan jika Anda sudah berpindah ke layar lain. Pengiriman yang gagal tetap berada di kartu beserta alasannya.
 
-Saat agen bekerja, Anda melihat gilirannya mengalir masuk: segmen penalaran,
-panggilan alat (pembacaan file, penulisan, perintah shell) dan teks jawaban,
-semuanya di dalam satu pesan giliran agen.
+Untuk draf panjang, tombol perluas atau `Cmd/Ctrl+Shift+E` memberi composer sebagian besar panel. Tempelan yang sangat panjang menjadi lampiran teks; `Cmd/Ctrl+Shift+V` menempelkannya secara inline sebagai gantinya.
+
+Untuk mendikte, tekan tombol mikrofon atau `Cmd/Ctrl+Shift+D`, dan tekan lagi untuk berhenti. Dengan **Tahan untuk bicara** aktif di **Pengaturan → Anda → Audio**, tahan salah satunya lalu lepaskan untuk berhenti. Dikte memerlukan model suara di host server, yang disiapkan di **Pengaturan → Server → Model suara & rapat**.
 
 ## Arahkan agen yang sedang berjalan
 
-Saat agen bekerja, teks percakapan biasa **tidak** mengantrekan giliran baru.
-Teks itu menjadi kartu pengarahan dalam antrean di strip di atas composer dan
-disuntikkan ke run yang sedang berjalan pada batas giliran berikutnya. Tidak ada
-toast — kartunya sendiri adalah umpan baliknya.
+Saat agen bekerja, teks percakapan biasa **tidak** mengantrekan giliran baru. Teks itu menjadi kartu pengarahan dalam antrean di strip di atas composer dan disuntikkan ke run yang sedang berjalan pada batas giliran berikutnya.
 
-Untuk mengarahkan run yang bekerja untuk orang lain, Anda memerlukan akses tulis ke repositori space; tanpa itu pesan ditolak dan tetap berada di composer. Run hanya-baca, seperti tinjauan tujuan, tidak menerima pesan selama berjalan: saat run berakhir, pesan dikirim sebagai pesan biasa, dan setelah tinjauan tujuan, pesan menunggu segmen berikutnya dari tujuan itu.
+Untuk mengarahkan run yang bekerja untuk orang lain, Anda memerlukan akses tulis ke repositori space; tanpa itu pesan ditolak dan tetap berada di composer.
 
-Tiga hal mengubah perilaku itu:
+Hal-hal berikut mengubah perilaku tersebut:
 
 - Pesan yang berisi **@mention** selalu dikirim sebagai pesan, bukan sebagai
   pengarahan
 - Pesan yang diawali **perintah slash** selalu ditangani sebagai perintah
   tersebut
-- Pesan dengan **lampiran** selalu dikirim sebagai pesan — antrean pengarahan
-  hanya menerima teks
-- Jika semua run yang aktif sudah selesai, teks itu diteruskan dan dikirim
-  sebagai pesan biasa
 
-:::note[Pengarahan memerlukan harness bawaan]
-Hanya harness bawaan Control Center yang menyuntikkan di tengah run. Pada adapter
-Claude Code, teks itu tetap diantrekan sebagai kartu pengarahan; saat run
-berakhir, apa pun yang masih dalam antrean diubah menjadi pesan biasa.
-:::
+**Arahkan** pada kartu yang diantrekan mengirimnya ke dalam run sebelum yang lain. Jika tidak ada agen yang sedang berjalan yang dapat menerimanya, tombolnya bertuliskan **Hentikan dan kirim** sebagai gantinya, hanya untuk penulis kartu: tombol ini menghentikan run percakapan dan mengirim kartu sebagai pesan berikutnya.
 
 ## Setujui aksi yang diblokir
 
-Saat agen menemui aksi yang digerbangi pagar pengamannya — perintah destruktif,
-alat dengan hak istimewa — server **memblokir run** dan menerbitkan permintaan
-persetujuan ke setiap klien yang terhubung. Jika percakapan itu sedang Anda buka,
-permintaan tersebut muncul **di dalam chat**, di atas composer, sebagai kartu
-opsi bernomor yang sama seperti yang dipakai untuk `ask_user` (tolak, setujui,
-dan opsional setujui selama delapan jam). Tidak ada opsi lewati: agen yang
-diblokir sedang menunggu keputusan.
+Saat agen mencapai tindakan yang dijaga oleh pagar pengamannya — perintah destruktif, alat dengan hak istimewa — server **memblokir run** dan menerbitkan permintaan persetujuan ke setiap klien yang terhubung. Jika Anda membuka percakapan itu, permintaan tersebut muncul **di chat**, di atas composer: tolak, setujui, atau **Setujui selama 8 jam** untuk berhenti ditanya tentang tindakan serupa di space ini.
 
-Jika Anda sedang berada di bagian lain aplikasi, panel yang selalu tampil di atas
-di dalam shell tetap mencantumkan apa yang menunggu, sehingga Anda dapat membuka
-blokir agen tanpa harus mencari space-nya. Overlay menyembunyikan permintaan
-begitu percakapan space tersebut tampil di layar, jadi Anda tidak pernah menjawab
-permintaan yang sama dua kali.
-
-Run yang Anda mulai menunggu satu jam untuk persetujuan; setelah itu persetujuan dihitung sebagai ditolak. Permintaan yang sama juga muncul di strip perhatian kotak masuk dan di klien ponsel.
+Run yang Anda mulai menunggu satu jam untuk persetujuan; setelah itu persetujuan dihitung sebagai ditolak.
 
 Run yang dimulai server (segmen tujuan, jadwal, atau balasan dari agen lain) menunggu 72 jam secara bawaan, yang diatur oleh admin ruang kerja; setelah itu persetujuan dihitung sebagai ditolak dan pertanyaan sebagai belum dijawab. Lihat [Saat tidak ada yang menjawab](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/#saat-tidak-ada-yang-menjawab).
 
 ## Jawab pertanyaan agen
 
-Agen yang membutuhkan preferensi, persyaratan yang belum ada, atau pilihan yang
-benar-benar bercabang **wajib** memanggil `ask_user`. Menuliskan pertanyaannya
-sebagai pesan chat akan mengakhiri giliran dan Anda harus meminta ulang. Alat ini
-merender kartu bernomor di dalam percakapan — opsi, teks bebas opsional, atau
-keduanya — dan run menunggu jawaban Anda.
+Saat agen membutuhkan preferensi, persyaratan yang belum ada, atau keputusan, ia bertanya dengan kartu bernomor di dalam percakapan (opsi, teks bebas opsional, atau keduanya), dan run menunggu jawaban Anda.
 
-Ketuk satu opsi untuk mengirimkannya (angka di ujungnya berubah menjadi panah
-saat kursor diarahkan). Pilihan ganda dan jawaban yang diketik menggunakan
-**Lanjutkan** (`⌘↵` / `Ctrl↵`). **Lewati** memberi tahu agen agar memilih default
-yang wajar dan tidak bertanya lagi.
-
-Ini mekanisme yang terpisah dari kartu persetujuan di atas: persetujuan adalah
-“bolehkah saya melakukan ini?”, sedangkan pertanyaan adalah “yang mana yang Anda
-maksud?”. Bertanya tersedia pada harness bawaan di setiap mode, termasuk mode
-yang hanya-baca (karena tidak mengubah apa pun), dan sengaja tidak dibungkus
-dalam prompt persetujuan — dialog di depan dialog akan gagal-tertutup saat tidak
-ada penyetuju yang terhubung. Run yang tidak punya percakapan sebagai tempat
-merender memang tidak mendapatkan alat itu.
+Pilihan ganda dan jawaban yang diketik menggunakan **Lanjutkan** (`⌘↵` / `Ctrl↵`). **Lewati** memberi tahu agen agar memilih default yang wajar dan tidak bertanya lagi.
 
 ## Hentikan agen
 
@@ -108,85 +53,41 @@ Selama ada run yang aktif, tombol kirim composer berubah menjadi tombol **stop**
 Kosongkan composer lalu tekan tombol itu — tindakan ini menghentikan setiap agen
 yang berjalan di percakapan tersebut.
 
-Tidak ada kontrol stop di header space dan tidak ada pintasan keyboard untuknya.
-Untuk menghentikan hanya satu run saat ada beberapa yang aktif, buka tab aktivitas
-run tersebut — headernya memuat jeda/lanjutkan dan stop yang bercakupan run itu
-(tombol stop meminta konfirmasi Anda). **Observabilitas → Langsung** mencantumkan
-setiap agen yang berjalan di ruang kerja dengan kontrol yang sama.
+Untuk menghentikan satu run saja saat beberapa run sedang aktif, gunakan tombol henti pada tab aktivitas run tersebut, atau **Observabilitas → Langsung**, yang mencantumkan setiap agen yang sedang berjalan di ruang kerja.
 
-Run yang dihentikan ditandai sebagai berhenti. Kirim pesan baru untuk mengirim
-lagi.
+Menghentikan juga menahan apa yang diantrekan untuk agen itu: kartu pengarahan Anda (**Kirim pesan yang ditahan** mengirimkannya) dan pengingatnya yang menunggu, yang ditampilkan oleh chip wake di header space (**1 ditahan**) dan di bagian **Membangunkan** pada panel Umum, tempat **Lanjutkan semua** membebaskannya. Tujuan yang sedang dikerjakan agen dijeda sampai seseorang melanjutkannya.
 
-Menghentikan juga menahan apa yang diantrekan untuk agen itu: kartu pengarahan Anda (**Kirim pesan yang ditahan** mengirimkannya) dan pengingatnya yang menunggu (**Lanjutkan** di strip di atas kolom penulisan). Tujuan yang sedang dikerjakan agen dijeda sampai seseorang melanjutkannya.
+## Baca apa yang diterbitkan agen
+
+Agen dapat menerbitkan hasilnya sebagai artefak: teks, tabel, bagan, diagram, kode, atau JSON. Artefak itu muncul sebagai kartu di dalam percakapan; **Buka di tab** memberinya seluruh panel. Panel **Artefak** space mencantumkan setiap artefak dari percakapan. Di sana, atau di tab-nya, pilih versi sebelumnya di bawah **Revisi** dan **Pulihkan revisi ini** untuk menjadikannya aktif kembali.
+
+## Sunting pesan yang sudah dikirim
+
+Sunting salah satu pesan Anda sendiri dari tindakan yang muncul saat kursor diarahkan. Saat Anda mengirim teks yang sudah disunting, pilih **Kembalikan ke sana** untuk mengganti pesan, menyembunyikan semua yang setelahnya, dan mengembalikan perubahan file agen ke giliran tersebut (Anda dapat membatalkannya), atau **Kirim sebagai pesan baru** untuk membiarkan percakapan apa adanya. Untuk mencoba arah lain sambil mempertahankan yang lama, gunakan pencabangan; lihat [Cabangkan percakapan](/id-ID/panduan-pengguna/panduan-praktis/cabangkan-percakapan/).
 
 ## Gunakan perintah slash
 
-Ketik `/` di composer untuk melihat daftar perintah. Perintah yang mengubah
-perilaku percakapan:
+Ketik `/` di composer untuk melihat daftar perintah: `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/todo`, dan lainnya, ditambah skill Anda di bawah `/skill:`. Lihat [referensi Perintah slash](/id-ID/panduan-pengguna/referensi/perintah-slash/) untuk masing-masingnya.
 
-| Perintah       | Yang dilakukannya                                                                                                                    |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/plan`        | Mengalihkan percakapan ke mode rencana. `/plan` saja hanya mengaktifkan mode; `/plan <request>` mengaktifkannya sekaligus mengirim sisanya sebagai pesan Anda |
-| `/goal <text>` | Memulai tujuan tahan lama yang terus dikerjakan agen hingga terverifikasi selesai ([Kejar tujuan](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/)) |
-| `/loop <text>` | Membangunkan agen dengan teks itu sewaktu-waktu, dengan interval atau pada iramanya sendiri ([Jadwal dan pengingat](/id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat/)) |
-| `/schedule <when> <text>` | Membangunkan agen nanti, sekali atau sesuai cron |
-| `/refine`      | Meminta tinjauan atas pekerjaan percakapan yang mungkin mengusulkan perbaikan                                                        |
-| `/compact`     | Melipat riwayat lama menjadi ringkasan berjangkar dan melanjutkan pada konteks yang telah dipadatkan                                  |
-| `/todo …`      | Melihat dan mengedit daftar todo percakapan ini yang tersimpan                                                                        |
+## Minta agen mengubah Control Center
 
-Skill muncul di daftar yang sama di bawah namespace `skill:`-nya sendiri,
-sehingga tidak pernah bentrok dengan perintah di atas — skill bernama `plan` atau
-`compact` tetap dapat dijangkau:
+Agen dapat membuat, mengganti nama, membagikan, mengarsipkan, atau menghapus space; membuat, mengganti nama, atau mengarsipkan percakapan serta menetapkan modenya; menghentikan, menjeda, atau melanjutkan run agen lain; menulis, mengaktifkan, memulai, atau menghapus pipeline; serta membuat, menjeda, atau menghapus jadwal. Mintalah dengan kata-kata biasa, misalnya "buat space pribadi untuk refactor billing dengan repo api-server".
 
-| Perintah                    | Yang dijalankannya                                                 |
-| --------------------------- | ------------------------------------------------------------------ |
-| `/skill:<name>`             | Skill yang terinstal di ruang kerja, atau yang dilampirkan ke agen  |
-| `/skill:<repo>:<name>`      | Skill yang disertakan salah satu repo yang di-checkout di space ini |
+- Agen bertindak atas nama Anda: ia hanya dapat melakukan apa yang bisa Anda lakukan di aplikasi.
+- Secara bawaan, setiap perubahan menampilkan kartu persetujuan yang dijawab oleh Anda atau admin ruang kerja. Menghapus sesuatu, dan apa pun yang berjalan tanpa diawasi (menyimpan atau mengaktifkan pipeline, mengaktifkan pemicu, membuat jadwal),
+  selalu meminta persetujuan setiap kali dan tidak menawarkan **Setujui selama 8 jam**.
 
-Skill repo diberi lencana berupa repo asalnya, karena nama saja tidak menunjukkan
-konvensi layanan mana yang dikodekannya dan dua repo bisa sama-sama menyertakan
-`testing`. Anda tidak perlu mengetik prefiksnya untuk menemukan satu skill:
-mengetik nama skill telanjang juga mencocokkan entri yang ber-namespace.
-
-Agen hanya membawa skill repo tempat ia sedang bekerja —
-lihat [Skill bercakupan repo](/id-ID/panduan-pengguna/konsep/model-agen/#skill-dengan-cakupan-repo).
-Composer tidak dibatasi seperti itu: Anda dapat memanggil skill repo mana pun
-dengan menyebut namanya.
-
-`/compact` dan `/todo` dicegat oleh klien dan tidak pernah disimpan sebagai
-pesan — baris `/compact` di transkrip akan memundurkan batas pemadatan berikutnya
-satu giliran. `/plan` membalik mode percakapan yang tersimpan, bukan ikut terkirim
-sebagai teks. Jadi ketiganya bukanlah “pesan yang Anda kirimkan ke agen”; jangan
-berharap melihatnya di riwayat.
-
-## Minta rencana terlebih dahulu
-
-Sebelum perubahan yang kompleks, alihkan percakapan ke mode rencana dengan `/plan`,
-dropdown mode di bilah alat composer, atau Shift+Tab. Agen kemudian meneliti
-secara hanya-baca dan memberikan rencana bertipe yang Anda setujui sebelum
-pekerjaan apa pun dimulai. Lihat
-[Gunakan mode rencana](/id-ID/panduan-pengguna/panduan-praktis/mode-rencana/).
-
-## Jangkau agen tanpa space khusus
-
-Anda tidak perlu satu space untuk setiap agen. Di space mana pun:
-
-```
-@alice can you look at the failing tests in src/auth_test.dart?
-```
-
-Agen yang disebutkan akan ditambahkan ke space itu dan dikirim dengan konteks
-space tersebut. Lihat
-[@-mention agen](/id-ID/panduan-pengguna/panduan-praktis/mention-agen/) untuk cara
-nama dicocokkan.
+Fitur ini hanya bekerja dalam run yang bertindak atas nama seseorang, misalnya run yang Anda mulai atau yang dibangunkan oleh jadwal Anda sendiri. Langkah pipeline yang tidak dimulai secara manual oleh siapa pun, atau run yang dibangunkan agen lain, tidak mengubah apa pun. Untuk setiap alat, lihat [Alat Control Center](/id-ID/panduan-pengguna/referensi/alat-mcp/#alat-control-center); untuk aturan persetujuan, lihat [Kelas tentang Control Center itu sendiri](/id-ID/panduan-pengguna/konsep/pagar-pengaman/#kelas-tentang-control-center-itu-sendiri).
 
 ## Panduan terkait
 
 - [Gunakan space](/id-ID/panduan-pengguna/panduan-praktis/space/)
 - [@-mention agen](/id-ID/panduan-pengguna/panduan-praktis/mention-agen/)
 - [Gunakan mode rencana](/id-ID/panduan-pengguna/panduan-praktis/mode-rencana/)
+- [Cabangkan percakapan](/id-ID/panduan-pengguna/panduan-praktis/cabangkan-percakapan/)
 - [Siapkan integrasi Slack](/id-ID/panduan-pengguna/panduan-praktis/integrasi-slack/) untuk melakukan hal yang sama dari Slack
 
 ## Konsep terkait
 
 - [Mode](/id-ID/panduan-pengguna/konsep/mode/)
+- [Riwayat percakapan](/id-ID/panduan-pengguna/konsep/riwayat-percakapan/)

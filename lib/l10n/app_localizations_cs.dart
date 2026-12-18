@@ -666,47 +666,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get guardrailProbeSource => 'Zdroj:';
 
   @override
-  String get guardrailAdapterMatrix => 'Kde se pravidla vynucují';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      'Upřímný přehled: kde se každý efekt skutečně zachytí, podle runneru agenta. Dokumentuje realitu, ne záruku — efekty, které runner provede mimo pásmo, nelze zachytit.';
-
-  @override
-  String get guardrailEffectColumn => 'Efekt';
-
-  @override
   String get guardrailAdapterHarness => 'Vestavěný harness';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => 'Podlaha sandboxu';
-
-  @override
-  String get guardrailEnforcementPolicyGate => 'Brána politiky';
-
-  @override
-  String get guardrailEnforcementSandbox => 'Jen sandbox';
-
-  @override
-  String get guardrailEnforcementNone => 'Nelze vynutit';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp =>
-      'Rozhodnutí o oprávnění se kontroluje před spuštěním efektu a může ho zablokovat.';
-
-  @override
-  String get guardrailEnforcementSandboxHelp =>
-      'Omezuje ho jen sandbox; pravidlo oprávnění se nekonzultuje.';
-
-  @override
-  String get guardrailEnforcementNoneHelp =>
-      'Rozhodnutí je jen doporučení — tady ho nelze zachytit.';
 
   @override
   String get obsStatCost => 'náklady';
@@ -1834,8 +1797,8 @@ class AppLocalizationsCs extends AppLocalizations {
   String get deletePipelineRun => 'Smazat běh pipeline';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return 'Smazat tento běh „$template“? Tuto akci nelze vrátit zpět.';
+  String deletePipelineRunConfirm(String pipeline) {
+    return 'Smazat tento běh „$pipeline“? Tuto akci nelze vrátit zpět.';
   }
 
   @override
@@ -1879,9 +1842,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return 'Indexováno $count symbolů';
   }
-
-  @override
-  String get nodeConfigAdvanced => 'Pokročilé';
 
   @override
   String get nodeConfigReducer => 'Reducer';
@@ -2056,9 +2016,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => 'pipeline';
-
-  @override
-  String get activityTargetTemplate => 'šablona';
 
   @override
   String get activityTargetProvider => 'poskytovatel';
@@ -4322,6 +4279,14 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return 'Vaše vlákno v $location na pull requestu $pullRequest bylo vyřešeno.';
+  }
+
+  @override
   String get notificationGroupAgents => 'Agenti';
 
   @override
@@ -4457,9 +4422,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => 'Otevřít v';
-
-  @override
-  String get prMenuEditors => 'Editory';
 
   @override
   String get prMenuCopyPrompt => 'Jako prompt';
@@ -5604,19 +5566,22 @@ class AppLocalizationsCs extends AppLocalizations {
   String get notificationSoundChime => 'Chime';
 
   @override
-  String get notificationSoundPop => 'Pop';
+  String get notificationSoundSoftPing => 'Jemný ping';
 
   @override
   String get notificationSoundDing => 'Ding';
 
   @override
-  String get notificationSoundWhoosh => 'Whoosh';
+  String get notificationSoundBell => 'Zvonek';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros (měkký)';
+  String get notificationSoundDeskBell => 'Recepční zvonek';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros (tvrdý)';
+  String get notificationSoundMessageLanded => 'Přišla zpráva';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5899,17 +5864,7 @@ class AppLocalizationsCs extends AppLocalizations {
       'Povolte pipeline a v editoru zapněte ruční spuštění, abyste ji tu mohli spustit.';
 
   @override
-  String get pipelineRunManageTemplates => 'Spravovat pipeline';
-
-  @override
-  String get pipelineRunSettingsTitle => 'Ruční spuštění';
-
-  @override
-  String get pipelineRunSettingsAllow => 'Povolit ruční spuštění';
-
-  @override
-  String get pipelineRunSettingsAllowHelp =>
-      'Zobrazit tuto pipeline na stránce běhů, aby šla spustit ručně.';
+  String get pipelineRunManagePipelines => 'Spravovat pipeline';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => 'Souběh';
@@ -5984,10 +5939,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get pipelineInputTypeSelect => 'Výběr';
 
   @override
-  String get pipelinesEmpty => 'Zatím žádné běhy pipeline';
+  String get pipelineRunsEmpty => 'Zatím žádné běhy pipeline';
 
   @override
-  String get pipelinesEmptyHint =>
+  String get pipelineRunsEmptyHint =>
       'Klikněte na „Spustit pipeline“ a spusťte jeden.';
 
   @override
@@ -6305,35 +6260,57 @@ class AppLocalizationsCs extends AppLocalizations {
   String get teamHasLeaderTooltip => 'Má vedoucího';
 
   @override
-  String get pipelineTemplatesNav => 'Šablony pipeline';
+  String get pipelinesNav => 'Pipelines';
 
   @override
-  String get pipelineTemplatesTitle => 'Šablony pipeline';
+  String get pipelinesTitle => 'Pipelines';
 
   @override
-  String get pipelineTemplatesSubtitle =>
+  String get pipelinesSubtitle =>
       'Editor přetahováním pro pipeline, které orchestrují vaše agenty.';
 
   @override
-  String get pipelineTemplatesNew => 'Nová šablona';
+  String get pipelinesNew => 'Nový pipeline';
 
   @override
-  String get pipelineTemplatesEmpty =>
-      'Zatím žádné šablony pipeline. Vytvořte jednu a začněte.';
+  String get pipelinesEmpty =>
+      'Zatím žádné pipeline. Vytvořte jeden a začněte.';
 
   @override
-  String get pipelineTemplateBuiltInBadge => 'Vestavěná';
+  String get pipelineBuiltInBadge => 'Vestavěná';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => 'Smazat šablonu?';
+  String get pipelineDuplicate => 'Duplikovat';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return 'Smazat šablonu pipeline $name? Tuto akci nelze vrátit zpět.';
+  String pipelineCopyName(String name) {
+    return '$name (kopie)';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle =>
+  String get pipelineMoreActions => 'Další akce';
+
+  @override
+  String get pipelineReadOnlyNotice =>
+      'Vestavěné pipeline jsou jen pro čtení. Chcete-li je upravit, zduplikujte tuto.';
+
+  @override
+  String get pipelineAlwaysOn =>
+      'Vždy zapnuto. Ostatní funkce na této pipeline závisí.';
+
+  @override
+  String get pipelineTriggerLabel => 'Spouštěč';
+
+  @override
+  String get pipelineDeleteConfirmTitle => 'Smazat pipeline?';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return 'Smazat pipeline $name? Tuto akci nelze vrátit zpět.';
+  }
+
+  @override
+  String get pipelineEditorSubtitle =>
       'Přetáhněte typy uzlů z postranního panelu na plátno a propojte je.';
 
   @override
@@ -6387,10 +6364,122 @@ class AppLocalizationsCs extends AppLocalizations {
   String get nodeConfigTitle => 'Konfigurace uzlu';
 
   @override
-  String get nodeConfigKind => 'Druh';
+  String get nodeConfigLabel => 'Popisek';
 
   @override
-  String get nodeConfigLabel => 'Popisek';
+  String get nodeSectionSubPipeline => 'Podpipeline';
+
+  @override
+  String get nodeConfigCallPipeline => 'Pipeline ke spuštění';
+
+  @override
+  String get nodeConfigCallPipelineHint => 'Vyberte pipeline…';
+
+  @override
+  String get nodeConfigCallPipelineMissing =>
+      'Tento krok potřebuje pipeline ke spuštění.';
+
+  @override
+  String get nodeConfigCallNoPipeline => 'Není vybrána žádná pipeline';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      'Počáteční hodnoty, se kterými pipeline začíná. Zadejte hodnotu, nebo zástupný znak ve dvojitých složených závorkách, kterým předáte hodnotu z tohoto běhu. Samotný zástupný znak předá hodnotu beze změny, takže seznam zůstane seznamem. Tyto hodnoty mají přednost před vstupními klíči stejného názvu.';
+
+  @override
+  String get nodeConfigCallInputName => 'Název vstupu';
+
+  @override
+  String get nodeConfigCallInputValue => 'Hodnota';
+
+  @override
+  String get nodeSectionTask => 'Agent a prompt';
+
+  @override
+  String get nodeSectionGoal => 'Rozpočet a zadání';
+
+  @override
+  String get nodeSectionData => 'Vstupy a výstup';
+
+  @override
+  String get nodeSectionFlow => 'Kdy se spouští';
+
+  @override
+  String get nodeSectionFailure => 'Časový limit a opakování';
+
+  @override
+  String get nodeSectionOutputRules => 'Pravidla výstupu';
+
+  @override
+  String get nodeSectionRetention => 'Uchovávání';
+
+  @override
+  String get nodeSectionFilter => 'Filtr';
+
+  @override
+  String get triggerSectionTiming => 'Načasování';
+
+  @override
+  String get triggerSectionEndpoint => 'Endpoint';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '$count nastaveno';
+  }
+
+  @override
+  String get nodeConfigStartWhen => 'Spustit, když';
+
+  @override
+  String get nodeConfigStartWhenAny => 'Dokončí se kterýkoli připojený krok';
+
+  @override
+  String get nodeConfigStartWhenAll => 'Dokončí se všechny připojené kroky';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return 'Otevřeno uzlem $node';
+  }
+
+  @override
+  String get nodeConfigRoomHint => 'Vyberte prostor…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      'Kde pracují agenti tohoto uzlu: prostor, který uzel Open conversation otevře pro běh, nebo existující prostor.';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      'Tento uzel potřebuje prostor. Přidejte před něj uzel Open conversation nebo vyberte existující prostor.';
+
+  @override
+  String get nodeSectionNotification => 'Oznámení';
+
+  @override
+  String get nodeConfigNotifyTitle => 'Název';
+
+  @override
+  String get nodeConfigNotifyTitleHint => 'Pipeline dokončen';
+
+  @override
+  String get nodeConfigNotifyMessage => 'Zpráva';
+
+  @override
+  String get nodeSectionLoop => 'Smyčka';
+
+  @override
+  String get nodeConfigLoopList => 'Seznam k procházení';
+
+  @override
+  String get nodeConfigLoopListHelp =>
+      'Klíč stavu, který obsahuje seznam. Uzel spustí svého agenta jednou pro každou položku.';
+
+  @override
+  String get nodeConfigLoopItem => 'Název položky';
+
+  @override
+  String get nodeConfigLoopItemHelp =>
+      'Jak se každá položka jmenuje v promptu, jako zástupný znak ve dvojitých složených závorkách. Pokud necháte prázdné, použije se item.';
 
   @override
   String get nodeConfigAgent => 'Agent';
@@ -6462,6 +6551,93 @@ class AppLocalizationsCs extends AppLocalizations {
   String get nodeConfigOutputKey => 'Výstupní klíč';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return 'Další kroky ji čtou jako $reference.';
+  }
+
+  @override
+  String get variableInsert => 'Vložit proměnnou';
+
+  @override
+  String get variableNoMatch => 'Žádná proměnná neodpovídá';
+
+  @override
+  String get variableSourceStep => 'Výstupy kroků';
+
+  @override
+  String get variableSourceInput => 'Vstupy běhu';
+
+  @override
+  String get variableSourceTrigger => 'Spouštěč';
+
+  @override
+  String get variableSourceRun => 'Každý běh';
+
+  @override
+  String get variableSourceLoop => 'Tato smyčka';
+
+  @override
+  String variableFromStep(String step) {
+    return 'Zapsal krok $step';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return 'Odeslal spouštěč $trigger';
+  }
+
+  @override
+  String get variableFromTriggerAny => 'Odeslal spouštěč';
+
+  @override
+  String variableFromInput(String input) {
+    return 'Vstup běhu $input, vyplněný pro ruční spuštění';
+  }
+
+  @override
+  String get variableFromRun => 'Nastaveno pro každý běh';
+
+  @override
+  String get variableFromLoop => 'Položka, se kterou smyčka právě pracuje';
+
+  @override
+  String get variableMayBeMissing =>
+      'Ne každý běh ji má. Pokud chybí, čte se jako prázdná.';
+
+  @override
+  String get variableUnknown =>
+      'Žádný krok před tímto ji neposkytuje. Čte se jako prázdná.';
+
+  @override
+  String get variableUnverified =>
+      'Pro tento krok není uvedena. Čte se jako prázdná, pokud ji spouštěč neodešle.';
+
+  @override
+  String variableNotUpstream(String step) {
+    return 'Krok $step ji zapisuje, ale neběží před tímto. Zapojte ten krok dříve v posloupnosti.';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return 'Zde není k dispozici: $names';
+  }
+
+  @override
+  String get variableTypeText => 'Text';
+
+  @override
+  String get variableTypeNumber => 'Číslo';
+
+  @override
+  String get variableTypeBoolean => 'Pravda nebo nepravda';
+
+  @override
+  String get variableTypeList => 'Seznam';
+
+  @override
+  String get variableTypeObject => 'Objekt';
+
+  @override
   String get nodeConfigPrompt => 'Šablona promptu';
 
   @override
@@ -6474,9 +6650,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       'Běží přes bash -c v sandboxu operačního systému. GH_TOKEN a GITHUB_TOKEN obsahují token jen pro čtení k propojenému repozitáři. Zástupné znaky se před spuštěním vloží do uvozovek a nahradí.';
-
-  @override
-  String get nodeConfigRouteKeys => 'Klíče trasy';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6570,9 +6743,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get syncHealthTitle => 'Zdraví synchronizace';
-
-  @override
-  String get syncHealthNoConfigs => 'Zatím žádná připojení synchronizace';
 
   @override
   String get syncHealthNeverSynced => 'Nikdy nesynchronizováno';
@@ -7301,6 +7471,42 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => 'Někdo';
+
+  @override
+  String get prHiddenCommentAbuse =>
+      'Tento komentář byl označen jako zneužití.';
+
+  @override
+  String get prHiddenCommentOffTopic =>
+      'Tento komentář byl označen jako mimo téma.';
+
+  @override
+  String get prHiddenCommentOutdated =>
+      'Tento komentář byl označen jako zastaralý.';
+
+  @override
+  String get prHiddenCommentResolved =>
+      'Tento komentář byl označen jako vyřešený.';
+
+  @override
+  String get prHiddenCommentDuplicate =>
+      'Tento komentář byl označen jako duplicitní.';
+
+  @override
+  String get prHiddenCommentSpam => 'Tento komentář byl označen jako spam.';
+
+  @override
+  String get prHiddenCommentLowQuality =>
+      'Tento komentář byl označen jako nekvalitní.';
+
+  @override
+  String get prHiddenCommentOther => 'Tento komentář byl označen jako skrytý.';
+
+  @override
+  String get prHiddenCommentShow => 'Zobrazit komentář';
+
+  @override
+  String get prHiddenCommentHide => 'Skrýt komentář';
 
   @override
   String updatedAgo(String age) {
@@ -13706,9 +13912,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Užší rozsah vyhraje nad širším. Pravidla nastavená tady platí navíc ke zděděným.';
 
   @override
-  String get guardrailSetHere => 'Nastaveno tady';
-
-  @override
   String get guardrailClearAllHere => 'Vymazat vše';
 
   @override
@@ -13888,9 +14091,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => 'Rezidentní paměť';
-
-  @override
-  String get installedLabel => 'Nainstalováno';
 
   @override
   String get notInstalledLabel => 'Není nainstalováno';
@@ -14908,7 +15108,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get backupScheduledExplainer =>
-      'Kopie ukládané pipeline záloh každého pracovního prostoru. Plán a dobu uchování nastavíte v šabloně pipeline.';
+      'Kopie ukládané pipeline záloh každého pracovního prostoru. Plán a dobu uchování nastavíte v tomto pipeline.';
 
   @override
   String get backupScheduledNone => 'Zatím žádné zálohy';
@@ -15360,13 +15560,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return 'Řešení konfliktů se nepodařilo spustit: $error';
   }
-
-  @override
-  String get settingsLinks => 'Odkazy';
-
-  @override
-  String get linksSettingsDescription =>
-      'Zvolte, kde se otevírají odkazy zvenčí Control Center, například pull request otevřený z GitHubu.';
 
   @override
   String get repoLinkRememberedTitle => 'Zapamatované pracovní prostory';
@@ -16823,6 +17016,25 @@ class AppLocalizationsCs extends AppLocalizations {
   String get guardrailClassHostExecution => 'Spouštět příkazy na hostiteli';
 
   @override
+  String get guardrailClassControlPlaneWrite =>
+      'Změnit prostory, konverzace a běhy';
+
+  @override
+  String get guardrailClassControlPlaneDelete =>
+      'Smazat prostory, pipeline a běhy';
+
+  @override
+  String get guardrailClassAutomationChange =>
+      'Změnit pipeline, spouštěče a rozvrhy';
+
+  @override
+  String get guardrailClassRunStart =>
+      'Spustit běhy v jiných prostorech a pipeline';
+
+  @override
+  String get guardrailAlwaysAsks => 'Vždy se ptá člověka';
+
+  @override
   String get environmentUrls => 'URL adresy';
 
   @override
@@ -17447,18 +17659,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get connectFactMode => 'Přihlašovací aplikace';
-
-  @override
-  String get connectFactHealth => 'Stav';
-
-  @override
-  String get connectFactEpoch => 'Verze konfigurace';
-
-  @override
-  String get connectHealthOff => 'Nepoužívá se';
-
-  @override
-  String get connectHealthOk => 'Funguje';
 
   @override
   String get connectHealthDown => 'Nefunguje';
@@ -19577,19 +19777,7 @@ class AppLocalizationsCs extends AppLocalizations {
       'Agenti mohou napsat krátký skript, který volá jejich nástroje, místo volání jednoho po druhém.';
 
   @override
-  String get codeModeStatusLabel => 'Stav';
-
-  @override
-  String get codeModeFactAvailability => 'Na tomto serveru';
-
-  @override
-  String get codeModeAvailable => 'Dostupné';
-
-  @override
   String get codeModeUnavailable => 'Nedostupné';
-
-  @override
-  String get codeModeFactRunner => 'Runner';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -23200,13 +23388,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get reviewFindingReply => 'Odpovědět';
 
   @override
-  String get settingsUserGeneral => 'Obecné';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      'Vaše zprávy a to, kde se otevírají odkazy z venku aplikace Control Center.';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -23349,4 +23530,309 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get settingsSearchClear => 'Vymazat hledání';
+
+  @override
+  String get scmMenuPull => 'Pull';
+
+  @override
+  String get scmMenuPush => 'Push';
+
+  @override
+  String get scmMenuFetch => 'Fetch';
+
+  @override
+  String get scmMenuCommitStaged => 'Commitnout zařazené';
+
+  @override
+  String get scmMenuCommitAll => 'Commitnout vše';
+
+  @override
+  String get scmMenuUndoLastCommit => 'Vrátit poslední commit';
+
+  @override
+  String get scmMenuAmend => 'Amend';
+
+  @override
+  String get scmMenuAmendStaged => 'Amend se zařazenými změnami';
+
+  @override
+  String get scmMenuAmendAll => 'Amend se všemi změnami';
+
+  @override
+  String get scmMenuCopyPatch => 'Kopírovat jako patch';
+
+  @override
+  String get scmMenuPullPush => 'Pull, push';
+
+  @override
+  String get scmMenuSync => 'Synchronizovat';
+
+  @override
+  String get scmMenuPullRebase => 'Pull (rebase)';
+
+  @override
+  String get scmMenuFetchPrune => 'Fetch (prune)';
+
+  @override
+  String get scmMenuBranch => 'Větev';
+
+  @override
+  String get scmMenuMerge => 'Mergovat…';
+
+  @override
+  String get scmMenuRebase => 'Rebase…';
+
+  @override
+  String get scmMenuCreate => 'Vytvořit…';
+
+  @override
+  String get scmMenuRename => 'Přejmenovat…';
+
+  @override
+  String get scmMenuDelete => 'Smazat…';
+
+  @override
+  String get scmMenuDeleteRemote => 'Smazat na vzdáleném úložišti…';
+
+  @override
+  String get scmMenuStash => 'Stash';
+
+  @override
+  String get scmMenuStashUntracked => 'Stash (včetně nesledovaných)';
+
+  @override
+  String get scmMenuStashStaged => 'Stash zařazených';
+
+  @override
+  String get scmMenuStashApplyLatest => 'Použít poslední';
+
+  @override
+  String get scmMenuStashApply => 'Použít…';
+
+  @override
+  String get scmMenuStashPopLatest => 'Vyjmout poslední';
+
+  @override
+  String get scmMenuStashPop => 'Vyjmout…';
+
+  @override
+  String get scmMenuStashDrop => 'Zahodit…';
+
+  @override
+  String get scmMenuStashDropAll => 'Zahodit vše…';
+
+  @override
+  String get scmPickMergeBranch => 'Vyberte větev k mergování';
+
+  @override
+  String get scmPickRebaseBranch => 'Vyberte větev, na kterou se má rebasovat';
+
+  @override
+  String get scmRenameBranchTitle => 'Přejmenovat větev';
+
+  @override
+  String get scmPickDeleteBranch => 'Vyberte větev ke smazání';
+
+  @override
+  String get scmPickDeleteRemoteBranch => 'Vyberte vzdálenou větev ke smazání';
+
+  @override
+  String get scmCreateTagTitle => 'Vytvořit štítek';
+
+  @override
+  String get scmTagName => 'Název štítku';
+
+  @override
+  String get scmTagMessage => 'Zpráva (volitelné)';
+
+  @override
+  String get scmPickDeleteTag => 'Vyberte štítek ke smazání';
+
+  @override
+  String get scmPickDeleteRemoteTag =>
+      'Vyberte štítek ke smazání na vzdáleném úložišti';
+
+  @override
+  String get scmPickStashApply => 'Vyberte stash k použití';
+
+  @override
+  String get scmPickStashPop => 'Vyberte stash k vyjmutí';
+
+  @override
+  String get scmPickStashDrop => 'Vyberte stash k zahození';
+
+  @override
+  String get scmNoStashes => 'Žádné stashe';
+
+  @override
+  String get scmNothingToPick => 'Není z čeho vybírat';
+
+  @override
+  String get scmDeleteUnmergedTitle => 'Smazat nezmergovanou větev?';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return '⁨$branch⁩ obsahuje commity, které nejsou v žádné jiné větvi. Smazáním o ně přijdete.';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle =>
+      'Smazat větev na vzdáleném úložišti?';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩ bude pro všechny odstraněna z vzdáleného úložiště.';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => 'Smazat štítek na vzdáleném úložišti?';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩ bude pro všechny odstraněn z vzdáleného úložiště.';
+  }
+
+  @override
+  String get scmDropStashTitle => 'Zahodit stash?';
+
+  @override
+  String get scmDropStashBody => 'Změny v tomto stashi budou ztraceny.';
+
+  @override
+  String get scmDropAllStashesTitle => 'Zahodit všechny stashe?';
+
+  @override
+  String get scmDropAllStashesBody =>
+      'Změny ve všech stashích tohoto checkoutu budou ztraceny.';
+
+  @override
+  String get scmDrop => 'Zahodit';
+
+  @override
+  String get scmPulled => 'Staženo';
+
+  @override
+  String get scmUpToDate => 'Už je aktuální';
+
+  @override
+  String get scmPullFailed => 'Pull selhal';
+
+  @override
+  String get scmFetched => 'Fetch dokončen';
+
+  @override
+  String get scmCommitUndone => 'Poslední commit vrácen';
+
+  @override
+  String scmMerged(String ref) {
+    return 'Zmergováno ⁨$ref⁩';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return 'Rebasováno na ⁨$ref⁩';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return 'Přejmenováno na ⁨$branch⁩';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return 'Smazáno ⁨$branch⁩';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return 'Smazáno ⁨$branch⁩ na vzdáleném úložišti';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return 'Vytvořen štítek ⁨$tag⁩';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return 'Smazán štítek ⁨$tag⁩';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return 'Smazán štítek ⁨$tag⁩ na vzdáleném úložišti';
+  }
+
+  @override
+  String get scmStashed => 'Odloženo do stashe';
+
+  @override
+  String get scmStashApplied => 'Stash použit';
+
+  @override
+  String get scmStashDropped => 'Stash zahozen';
+
+  @override
+  String get scmStashesDropped => 'Všechny stashe zahozeny';
+
+  @override
+  String get scmStashConflict =>
+      'Použito s konflikty. Vyřešte je v souborech. Stash byl ponechán.';
+
+  @override
+  String get scmCommitMessageNeeded => 'Nejdřív zadejte zprávu commitu';
+
+  @override
+  String get scmNoPatch => 'Žádné změny ke kopírování';
+
+  @override
+  String get scmActionFailed => 'Git to nedokázal provést';
+
+  @override
+  String get scmRefusalNoWorktree => 'Tento prostor nemá checkout repozitáře';
+
+  @override
+  String get scmRefusalDetached => 'Nejdřív přepněte na větev';
+
+  @override
+  String get scmRefusalInvalidName => 'Tento název není platný';
+
+  @override
+  String get scmRefusalUnknownRef => 'Už neexistuje';
+
+  @override
+  String get scmRefusalExists => 'Tento název je už obsazen';
+
+  @override
+  String get scmRefusalDirty => 'Nejdřív commitněte nebo zahoďte změny';
+
+  @override
+  String get scmRefusalConflict =>
+      'Vedlo by to ke konfliktu, takže nic nebylo změněno';
+
+  @override
+  String get scmRefusalNothingToUndo =>
+      'Není žádný dřívější commit, ke kterému by se dalo vrátit';
+
+  @override
+  String get scmRefusalCurrentBranch => 'Nejdřív přepněte na jinou větev';
+
+  @override
+  String get scmRefusalNotMerged => 'Větev obsahuje nezmergované commity';
+
+  @override
+  String get scmRefusalDefaultBranch => 'Výchozí větev tady nelze smazat';
+
+  @override
+  String get scmRefusalStackLayer => 'Tato větev je součástí stacku';
+
+  @override
+  String get scmRefusalNothingToStash => 'Žádné změny k odložení';
+
+  @override
+  String get scmRefusalSharedStash =>
+      'Stashe nejsou v tomto checkoutu dostupné';
+
+  @override
+  String get scmRefusalTooLarge => 'Změny jsou příliš velké na zkopírování';
 }

@@ -2,22 +2,12 @@
 title: Länka ditt Slack-konto
 description: Bevisa att en Slack-identitet är din så att agenter agerar på dina meddelanden och ditt arbete tillskrivs dig.
 slug: sv-SE/handbok/how-to-guider/lanka-chattkonto
-sourceHash: 792c9160ac1358a3166fae162976811f6f9925b1
+sourceHash: 3256ec4563d9fcbfc9c777b00c157188d614a6cf
 ---
 
-Den här guiden visar hur du länkar din chattidentitet till din Control Center-användare och hur du avlänkar en.
-
-Varje medlem gör det här en gång per chattleverantör. Det är åtskilt från att ansluta appen: anslutningen gör boten nåbar för hela arbetsytan, länken gör _dig_ igenkännbar inuti den.
-
-## Varför länkning krävs
-
-Bryggan vägrar agera för ett chattkonto som den inte kan lösa upp till en medlem i arbetsytan. Det är avsiktligt – utan en länk skulle varje meddelande från Slack behöva tillskrivas den som installerade appen, och revisionsspåret, hastighetsbegränsningarna per principal och ärendenas avsändare skulle alla peka ut fel person.
-
-En olänkad medlem som nämner boten får ett svar i den Slack-tråden som förklarar hur man länkar. Ingenting skickas vidare.
+Varje medlem gör detta en gång per chattleverantör, i varje arbetsyta. Tills ditt Slack-konto är länkat agerar boten inte på dina meddelanden; den berättar i stället hur du länkar. Se [Chattbryggor](/sv-SE/handbok/koncept/chattbryggor/) för varför.
 
 ## Länka med en kod
-
-Länkning kräver båda sidorna: att skicka en kod från Slack bevisar Slack-kontot, och att bekräfta den i Control Center bevisar att kontot är ditt.
 
 1. Gå till **Inställningar → Du → Profil** och hitta kortet **Länkade chattkonton**
 2. Klicka på **Länka mitt Slack-konto** i Slack-blocket. Dialogen visar en engångskod, till exempel:
@@ -33,18 +23,13 @@ K7M2QP
 
 Att stänga dialogen gör inte att ett anspråk går förlorat. En kod som kommer senare väntar på raden **Länka mitt Slack-konto** i det kortet, med samma **Bekräfta** och **Avböj**.
 
-Varför bekräftelsesteget finns: en kod som någon läser över din axel och skickar från ett annat Slack-konto skulle annars få det kontot att agera som du. Bara du kan bekräfta, och bara exakt den profil som skickade koden.
-
 Koden:
 
 - Går bara att använda en gång och upphör att gälla **15 minuter** efter att den har skapats
-- Skapas alltid för _dig_, aldrig för en kollega
-- Fungerar bara i ett direktmeddelande till boten. I en kanal är den bara ett meddelande
+- Fungerar bara i ett direktmeddelande till boten
 - Kan bara hämtas av en fullvärdig medlem i den Slack-arbetsyta där boten är installerad, inte av en gäst eller någon från en annan organisation
-- Ersätter varje kod du redan har, så att trycka på knappen igen ogiltigförklarar den föregående
-- Finns bara i minnet, så en serveromstart ogiltigförklarar utestående koder – tryck på knappen igen
-
-En kod som är okänd, har gått ut, har avböjts eller skapades för en annan arbetsyta misslyckas på exakt samma sätt, utan att gå att skilja åt: "That code is not valid (or has expired)".
+- Ersätter all kod du redan har
+- Slutar fungera när servern startar om; tryck på knappen igen
 
 ## Automatisk länkning via e-post
 
@@ -52,34 +37,17 @@ Om din Slack-profil har en bekräftad e-postadress som matchar den verifierade e
 
 Control Center-sidan räknas som verifierad när enkel inloggning eller SCIM har satt adressen, eller när serverägaren bekräftade den under **Inställningar → Server → Personer**. En adress som du skrev in i din egen profil är inte verifierad, så den länkar ingenting förrän ägaren bekräftar den; använd kodflödet under tiden.
 
-Båda halvorna spelar roll: e-postmatchningen bevisar identitet, men bara medlemskap ger åtkomst, så en främling vars e-postadress råkar finnas på servern länkar till ingenting. Listan över länkade konton visar hur varje länk skapades (”matchad via e-post” eller ”länkad med en kod”).
-
-Automatisk länkning kräver scopet `users:read.email`. Utan det avslöjar Slack inte adressen, och kodflödet är den enda vägen.
-
 ## Se vem som är länkad
 
-Listan är arbetsyteadministration, så den ligger i admin-kortet:
-**Inställningar → Arbetsyta → Integrationer → Chattbryggor → Länkade konton**. Den
-listar varje länkad medlem i arbetsytan, med det Slack-konto var och en motsvarar
-och hur länken skapades.
+Ditt eget läge finns under **Inställningar → Du → Profil**: raden **Länka mitt Slack-konto** visar ”Länkad till _ditt-slack-id_” när du är länkad.
 
-Ditt eget tillstånd finns under **Inställningar → Du → Profil**: raden **Länka mitt Slack-konto** visar
-”Länkad till _ditt-slack-id_” när du är länkad och uppmanar dig att länka när du
-inte är det.
-
-Listan och anspråket är prenumerationer i realtid, eftersom ändringen sker på
-andra sidan: du skickar koden i Slack, så ingen begäran från appen kan bära svaret
-tillbaka.
+Den fullständiga listan finns under **Inställningar → Arbetsyta → Integrationer → Chattbryggor → Länkade konton**, med det Slack-konto var och en medlem motsvarar och om länken skapades ”matchad via e-post” eller ”länkad med en kod”.
 
 ## Avlänka
 
-Klicka på **Avlänka** på en rad i arbetsytans lista.
+Klicka på **Avlänka** på din rad i arbetsytans lista. Vem som helst kan avlänka sig själv; bara en admin kan avlänka en annan medlem.
 
-- Vem som helst kan avlänka sig själv
-- Bara en admin kan avlänka en annan medlem
-- Avlänkning återkallar också en utestående länkkod för den medlemmen
-
-Efter avlänkning kan det Slack-kontot inte längre driva agenter förrän det länkar igen. Befintliga ytor, avskrifter och ärenden behåller sin ursprungliga tillskrivning – avlänkning är inte en återkallning av tidigare arbete.
+Efter avlänkning kan det Slack-kontot inte längre driva agenter förrän det länkas igen. Befintliga ytor, avskrifter och ärenden behåller sin ursprungliga tillskrivning.
 
 ## Felsökning
 

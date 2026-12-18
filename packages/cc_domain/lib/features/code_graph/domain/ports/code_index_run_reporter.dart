@@ -7,7 +7,7 @@ import 'package:cc_domain/features/code_graph/domain/services/code_indexer.dart'
 /// their symbols) and until now it was visible only in the server log. A run
 /// that pins a core for a minute has to be attributable from the UI and the UI
 /// already has exactly one place where long-running work lives: the pipeline
-/// runs table. Every OTHER caller of the indexer — the `index_code` template,
+/// runs table. Every OTHER caller of the indexer — the `index_code` pipeline,
 /// manual or on `RepoAdded` — is already a pipeline run; this port is what lets
 /// the watcher's runs join them without teaching the watcher what a pipeline is.
 ///

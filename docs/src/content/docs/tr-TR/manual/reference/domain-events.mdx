@@ -1,258 +1,107 @@
 ---
 title: Alan olayları
-description: 54 alan olayının, yüklerinin ve bunları tüketen sunucu tarafı abonelerin eksiksiz kataloğu.
+description: Tüm alan olayları, hangilerinin bir pipeline'ı başlatabildiği ve her tetikleyicinin bir çalıştırmaya verdiği değişkenler.
 slug: tr-TR/kilavuz/referans/alan-olaylari
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## Olay veri yolu
+Control Center'da gerçekleşen bir şey (bir çekme isteğinin birleştirilmesi, bir biletin atanması, bir ortamın hazır hale gelmesi) alan olayı olarak yayımlanır. Bunlardan yirmi dördü, bir olay tetikleyicisi üzerinden bir pipeline'ı başlatabilir; başka hiçbiri başlatamaz. Bir çalıştırma, olayın verisini istemlerde, betiklerde ve koşullarda `{{key}}` değişkenleri olarak okur.
 
-`DomainEventBus`, süreç içi çalışan, yayın tabanlı bir yayımla/abone ol veri yoludur. Yayıncılar `publish(event)` çağırır; aboneler tipli bir `on<T>()` akışı tüketir. Her olay `DomainEvent` uygular ve `occurredAt` taşır.
+Bir olayın başlattığı çalıştırma hâlâ sürerken aynı olay, o pipeline'ın ikinci bir çalıştırmasını başlatmaz. **Space silindi**, **Space arşivlendi** ve **Ortam süreci sonlandı** eşleştirilecek bir bilgi taşımaz; bu nedenle her teslimat bir çalıştırma başlatır.
 
-**Veri yolu `cc_server` içinde çalışır.** Her yayıncı ve her canlı abone orada yaşar. Hiçbir istemci bu veri yolunu görmez — sunucu, abone başına çalışma alanı üyeliğine göre süzülen özenle seçilmiş bir alt kümeyi `notifications/*` JSON-RPC çerçeveleri olarak iletir.
+## Tetikleyici olayları
 
-| Ölçüt                                                          | Sayı                                          |
-| -------------------------------------------------------------- | --------------------------------------------- |
-| Somut olay sınıfları                                           | 54                                            |
-| Kaynak dosyalar (`packages/cc_domain/lib/core/domain/events/`) | 14 (artı `domain_event_bus.dart`)             |
-| Doğrudan hiç yayımlanmayan soyut temel sınıflar                | 1 (`TaskLifecycleEvent`, kapalı bir hiyerarşi) |
+Seçici etiketi, düzenleyicinin düğüm kitaplığında gösterdiği addır; olay türü ise tetikleyicide saklanan değerdir.
 
-Aşağıdaki katalogdaki her olay bu tek dizinde yaşar; başka hiçbir yerde bildirilmiş alan olayı yoktur.
+### Çekme istekleri
 
-## Çalışma alanı, ajan ve depo olayları
+| Seçici etiketi | Olay türü | Tetiklendiği durum | Değişkenler | Yerleşik dinleyici |
+| --- | --- | --- | --- | --- |
+| Dış PR açıldı | `ExternalPrDetected` | Kod barındırıcısında, Control Center'dan değil açılan bir çekme isteği | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| PR yayımlandı | `PullRequestPublished` | Control Center'dan ya da bir ajan tarafından açılan bir çekme isteği | `pr_id`, `repo_owner`, `repo_name` | |
+| PR durumu değişti | `PullRequestStatusChanged` | Çekme isteği birleştirildiğinde, kapatıldığında, açıldığında, yeniden açıldığında ya da onaylandığında | `status`; bilindiğinde `pr_id`, `repo_full_name`, `pr_number` | `release_notes` (`merged` ile süzülür) |
+| PR birleştirildi | `PrMerged` | Çekme isteği birleştirildiğinde; kapatıldığında ya da yeniden açıldığında değil | `pr_id`, `agent_id` | |
+| PR ucu değişti | `PrHeadChanged` | Açık bir çekme isteğine yeni commit'ler gönderildiğinde | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| İnceleme eskidi | `ReviewBecameStale` | Yeni commit'ler, çekme isteğini tamamlanmış bir YZ incelemesinin okuduğu commit'in ötesine taşıdığında | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
 
-| Olay                | Yük                                                    | Ne zaman tetiklenir                                     |
-| ------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| `WorkspaceCreated`  | `workspaceId`                                          | Çalışma alanı oluşturulur                               |
-| `AgentRunCompleted` | `agentId`, `runId?`, `workspaceId?`, `conversationId?` | Ajanın süreç akışı sona erdiğinde, son durum yazılmadan önce. Yalnızca PR-konuşma köprüsü ve analitik için tutulur |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | Bir çalıştırmanın son durumu yazıldığında; çalıştırma başına tam bir kez yayımlanır. `endReason`, `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` ya da `serverStopped`'tır. Bir alt ajanın çalıştırması hiçbir şey yayımlamaz |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | Bir hedef sona erdiğinde ya da bir kişinin incelemesini beklemeye başladığında |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | Bir zamanlama ya da izleme sona erdiğinde (bir kez tetiklendi, süresi doldu, çalıştırma ya da maliyet hakkını kullandı, iptal edildi, hedefi sona erdi, kişisi ayrıldı) |
-| `AgentAwaitingInput` | `workspaceId`, `kind`, `summary`, `spaceId?`, `conversationId?`, `agentId?`, `agentName?` | Bir ajan bir insanı beklemeye başlar: bir onay, bir `ask_user` sorusu ya da kimlik bilgisi yüzünden bekletilen bir çalıştırma (`kind` değeri `approval`, `question` veya `credential` olur) |
-| `RepoAdded`         | `repoId`, `path`, `workspaceId`                        | Bir depo kaydedilir; arka planda kod dizinlemeyi tetikler |
-| `SkillUpdated`      | `workspaceId`, `slug`, `origin`, `computedHash`, `scanVerdict?` | Bir beceri kurulur veya güncellenir; tedarik zinciri tarama kararını taşır |
+**PR durumu değişti**, düzenleyicide süzgeci olan tek olay tetikleyicisidir: **Yalnızca durum şu olduğunda** altında bir ya da daha fazla durum seçin.
 
-## PR ve inceleme olayları
+### Biletler
 
-İlk blok, PR'ın kendi yaşam döngüsüdür. İkincisi ise **yazdığınız PR'ların izlenmesidir**: *sizin* açtığınız bir PR hakkındaki sinyaller; her biri `forUserId` taşır; böylece yoklama bunları herkese yayınlamak yerine ilgili kişiye yönlendirebilir.
+| Seçici etiketi | Olay türü | Tetiklendiği durum | Değişkenler | Yerleşik dinleyici |
+| --- | --- | --- | --- | --- |
+| Bilet oluşturuldu | `TicketCreated` | Bu çalışma alanında bir bilet oluşturulduğunda | `ticket_id` | |
+| Bilet durumu değişti | `TicketStatusChanged` | Bir bilet durumlar arasında geçtiğinde | `ticket_id`, `from`, `to` | |
+| Bilet atandı | `TicketAssigned` | Bir bilet bir kişiye, ajana ya da ekibe atandığında | `ticket_id`, `ticket_title`; ayarlandığında `ticket_body`, `ticket_url` | `ticket_to_pr` |
+| Bilet tamamlandı | `TicketCompleted` | Bir bilet başarıyla bittiğinde | `ticket_id` | |
+| Bilet başarısız oldu | `TicketFailed` | Bir ajan çalıştırması başarısız olduğunda ve bilet başarısız olarak işaretlendiğinde | `ticket_id`, `error_message` | |
+| Bilet iptal edildi | `TicketCancelled` | Bir bilet iptal edildiğinde ve devam etmeyeceğinde | `ticket_id` | |
 
-| Olay                       | Yük                                                                      | Ne zaman tetiklenir                                                                                                                 |
-| -------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `PullRequestPublished`     | `prId`, `workspaceId`, `repoOwner`, `repoName`                           | Ajan bir PR açar                                                                                                                    |
-| `PullRequestStatusChanged` | `status`, `workspaceId`, `prId?`, `repoFullName?`, `prNumber?`           | PR birleştirildi/kapatıldı/açıldı/yeniden açıldı/onaylandı                                                                           |
-| `PrMerged`                 | `prId`, `workspaceId`, `agentId`                                         | PR birleştirilir — analitik ve bildirimler için tutulan, yalnızca birleştirmeye özel dar bir sinyal                                    |
-| `PrReviewRequested`        | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | GitHub, sunucu kullanıcısından inceleme ister (bildirim yoklaması, `review_requested`)                                               |
-| `PrMentioned`              | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | Sunucu kullanıcısından bir PR'da söz edilir (bildirim yoklaması, `mention`)                                                          |
-| `ExternalPrMerged`         | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `mergedByLogin?` | Dışarıdan izlenen (ajan dışı) bir PR birleştirildi; GitHub bildirim yoklaması tarafından algılanır; `prMerged` bildirim kategorisine eşlenir |
-| `ExternalPrDetected`       | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `author`, `workspaceId?` | Yoklama ile ajan dışı bir PR bulundu — yalnızca pipeline'a yönelik (`external_pr_welcome` tetikler), bildirim üretmez                 |
-| `PrHeadChanged`            | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `previousHeadSha`, `headSha`, `workspaceId` | PR'ın head SHA'sı değişti — yazar push'ladı                                                        |
-| `ReviewBecameStale`        | `workspaceId`, `spaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `reviewedHeadSha`, `headSha` | Tamamlanmış bir YZ incelemesi, incelediği PR'ı artık tanımlamıyor. Yalnızca değiştirilen commit için bir inceleme varsa tetiklenir; böylece her push'ta bir uyarı değil, bir sinyal olarak kalır |
+### Space'ler ve mesajlar
 
-### Yazdığınız PR'ların izlenmesi
+| Seçici etiketi | Olay türü | Tetiklendiği durum | Değişkenler | Yerleşik dinleyici |
+| --- | --- | --- | --- | --- |
+| Mesaj alındı | `MessageReceived` | Bir space'e yeni bir mesaj geldiğinde | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| Space silindi | `SpaceDeleted` | Bir space silindiğinde | `space_id` | `pr_merged_cleanup` |
+| Space arşivlendi | `SpaceArchived` | Bir space arşivlendiğinde | `space_id` | |
+| Space hazırlığı değişti | `SpaceProvisioningChanged` | Bir space'in worktree'lerinin kurulumu başladığında, tamamlandığında ya da başarısız olduğunda | `space_id`, `status` | |
 
-Altısının tamamı `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle` ve isteğe bağlı bir `forUserId` taşır.
+### Ortamlar
 
-| Olay                      | Ek yük                                                                              | Ne zaman tetiklenir                                                          |
-| ------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `PrMergeReadinessChanged` | `ready`, `reason`                                                                    | Yazdığınız bir PR birleştirilebilir hâle geldi ya da artık değil              |
-| `PrReviewDecisionChanged` | `decision`, `reviewersRemaining`, `approverLogin?`                                   | Bir inceleyici onayladı, değişiklik istedi ya da bir onay geçersiz kılındı    |
-| `PrChecksStatusChanged`   | `failing`, `failingCheckName?`, `failingCheckUrl?`                                   | CI kırmızıya döndü ya da yeniden yeşile döndü                                |
-| `PrCommentMentioned`      | `commentId`, `authorLogin`, `bodyPreview`, `isReviewComment`, `threadId?`, `path?`, `line?` | Biri sizi bir PR yorumunda ya da inceleme yorumunda andı              |
-| `PrThreadReplied`         | `commentId`, `authorLogin`, `bodyPreview`, `threadId?`, `path?`, `line?`             | Katıldığınız bir inceleme konusunda biri yanıtladı                           |
-| `PrThreadResolved`        | `threadId`, `commentId?`, `path?`, `line?`                                           | Katıldığınız bir inceleme konusunu biri çözdü                                |
+| Seçici etiketi | Olay türü | Tetiklendiği durum | Değişkenler | Yerleşik dinleyici |
+| --- | --- | --- | --- | --- |
+| Ortam durumu değişti | `EnvironmentStatusChanged` | Bir space ortamı yeni bir duruma geçtiğinde | `space_id`, `environment_id`, `status` | |
+| Ortam hazır | `EnvironmentReady` | Bir space ortamı başlamış ve kullanılabilir durumda olduğunda | `space_id`, `environment_id`; adresi olduğunda `url` | |
+| Ortam yok edildi | `EnvironmentDestroyed` | Bir space ortamı kaldırıldığında | `space_id`, `environment_id` | |
+| Ortam süreci sonlandı | `EnvironmentProcessExited` | Bir ortam tarafından çalıştırılan bir süreç sona erdiğinde | `space_id`, `environment_id`, `component_id`, `exit_code` | |
 
-### Pull request izlemesi
+### Çalışma alanı
 
-Açık pull request yoklayıcısı, yazarı kim olursa olsun, yokladığı her pull request için yayımlar; ajanların `on:pr_*` izlemeleri için. Üçü de `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `headRef` ve `authorLogin` taşır.
+| Seçici etiketi | Olay türü | Tetiklendiği durum | Değişkenler | Yerleşik dinleyici |
+| --- | --- | --- | --- | --- |
+| Depo eklendi | `RepoAdded` | Bu çalışma alanına bir depo bağlandığında | `repo_id`, `repo_local_path`, `repo_name` (checkout'un klasör adı), `analyze_architecture` (her zaman true) | `index_code` |
+| Beceri güncellendi | `SkillUpdated` | Bir beceri kuruldu ya da güncellendi | `slug`, `origin`, `computed_hash`; taranmışsa `scan_verdict` | `skill_analysis` |
+| Bütçe eşiği aşıldı | `BudgetThresholdCrossed` | Bir çalışma alanının ya da ajanın harcama sınırı aşıldığında | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| Toplantı kaydı durduruldu | `MeetingRecordingStopped` | Bir toplantı kaydı tamamlandığında | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
 
-| Olay | Ek yük | Ne zaman tetiklenir |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | Pull request'in head'indeki her kontrol tamamlandı |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | Pull request bir inceleme ya da yeni yorumlar aldı |
-| `PrWatchClosed` | `merged` | Pull request birleştirildi ya da kapatıldı |
+## Diğer başlatmalar
 
-## Mesajlaşma olayları
+| Başlatma | Değişkenler |
+| --- | --- |
+| Elle çalıştırma | Pipeline'ın tanımlanmış girdileri, kendi anahtarlarıyla. Bir **Depo** girdisi `repo_id`, `repo_local_path` ve `repo_full_name` değerlerini ayarlar; deponun bir forge uzak sunucusu varsa `repo_owner` ve `repo_name` da eklenir |
+| Zamanlama | `trigger_id`, `planned_at` (çalıştırmanın ne zaman planlandığı, ISO 8601) |
+| Webhook | `trigger_id`, `raw_body`; `payload` (gövdesi JSON nesnesiyse çözümlenmiş gövde) ve `eventAction` (gönderen bir ad verdiğinde) |
 
-| Olay                       | Yük                                                                                                                        | Ne zaman tetiklenir                                                                                                                                                                         |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `MessageReceived`          | `spaceId`, `messageId`, `senderName`, `contentPreview`, `isAgentMessage`, `workspaceId?`, `mentions`, `requestedByUserId?`, `senderUserId?` | Yeni mesaj gelir                                                                                                                                          |
-| `SpaceCreated`             | `spaceId`, `workspaceId`                                                                                                    | Alan oluşturulur                                                                                                                                                                            |
-| `SpaceDeleted`             | `spaceId`, `workspaceId`                                                                                                    | Alan silinir                                                                                                                                                                                |
-| `SpaceProvisioningChanged` | `workspaceId`, `spaceId`, `status`, `step?`                                                                                 | Alanın çalışma alanı sağlamaya girer, bir adıma ulaşır (depo klonlama, PR çıkarma, ajan kurma) ya da hazır/başarısız durumuna geçer — sohbet köprüsü bunu görev kartında anlatır          |
+## Her çalıştırmanın değişkenleri
 
-## Biletleme olayları
+| Değişken | Açıklama |
+| --- | --- |
+| `workspace_id` | Pipeline'ın çalıştığı çalışma alanı |
+| `pipeline_run_id` | Bu çalıştırma |
+| `step_id` | Bunu okuyan adım |
+| `requested_by_user_id` | Çalıştırmayı başlatan üye; çalıştırmayı bir olay, bir zamanlama ya da bir webhook başlattıysa bulunmaz |
 
-| Olay                   | Yük                                                                                                                          | Ne zaman tetiklenir                     |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| `TicketCreated`        | `ticketId`, `workspaceId`                                                                                                     | Bilet oluşturulur                       |
-| `TicketAssigned`       | `ticketId`, `ticketTitle`, `ticketBody?`, `ticketUrl?`, `assignedAgentId?`, `assigneeType`, `assignedTeamId?`, `workspaceId`  | Bilet bir sorumluya ya da ekibe atanır  |
-| `TicketCompleted`      | `ticketId`                                                                                                                    | İş biter (nihai)                        |
-| `TicketFailed`         | `ticketId`, `errorMessage`                                                                                                    | Ajan başarısız olur (nihai)             |
-| `TicketCancelled`      | `ticketId`                                                                                                                    | Bilet iptal edilir (nihai)              |
-| `TicketStatusChanged`  | `ticketId`, `workspaceId`, `from`, `to`                                                                                       | Herhangi bir durum değişikliği          |
-| `TicketReassigned`     | `ticketId`, `workspaceId`, `fromAgentId?`, `toAgentId?`                                                                       | Bilet yeniden atanır                    |
-| `TicketDetailsUpdated` | `ticketId`, `workspaceId`                                                                                                     | Başlık, açıklama veya öncelik değişir   |
+Her adım sonucunu ayrıca kendi **Çıktı anahtarı** altına yazar; sonraki adımlar bunu aynı şekilde okur. Düzenleyicideki **Değişken ekle** listesi, bir adımın grafikteki o noktada neyi okuyabileceğini gösterir.
 
-## Görev yaşam döngüsü olayları
+## Diğer olaylar
 
-Birleşik görev yaşam döngüsü akışı — çalıştırma günlüğü kimliğiyle anahtarlanan, gönderilmiş tek bir ajan çalıştırması. Her olay `taskId`, görev başına monoton bir `seq`, `workspaceId?`, `agentId?` ve bir `phase` taşır; aşağıdaki satırlar yalnızca ek alanları listeler.
+Bu olaylar kişileri bilgilendirir, ajanları uyandırır ya da uygulamayı günceller, ancak bir pipeline'ı başlatamaz.
 
-| Olay                        | Yük                           | Ne zaman tetiklenir                                                                               |
-| --------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------- |
-| `TaskDispatched`            | —                             | Görev, yürütülmek üzere bir arka uca teslim edilir                                                 |
-| `TaskRunning`               | —                             | Görev çıktı üretmeye başladı                                                                       |
-| `TaskWaitingLocalDirectory` | `lockedPath`, `holderTaskId?` | Görev park edildi — ihtiyaç duyduğu diskteki yol kilidinin sahibi başka bir görev                  |
-| `TaskProgress`              | `note?`                       | Çalıştırma ortasında ilerleme kontrol noktası                                                      |
-| `TaskMessage`               | `messageType`, `content`      | Akışa verilen mesaj (text/thinking/tool_use/tool_result/error); `progress` aşaması altında bildirilir |
-| `TaskCompleted`             | `summary?`                    | Görev başarıyla tamamlandı                                                                         |
-| `TaskFailed`                | `errorMessage`                | Görev bir hatayla sonuçlandı                                                                       |
-| `TaskCancelled`             | —                             | Görev tamamlanmadan iptal edildi                                                                   |
-
-`TaskPhase` numaralandırmasında ayrıca bir `queued` üyesi vardır, ancak hiçbir şey kuyruğa alınma olayı yayımlamaz — `TaskQueued` diye bir sınıf yoktur. Bir görevin gözlemlenebilir ilk çerçevesi `TaskDispatched`'tır.
-
-## Pipeline olayları
-
-| Olay                   | Yük                                                           | Ne zaman tetiklenir                                                          |
-| ---------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `PipelineRunCompleted` | `workspaceId`, `pipelineRunId`, `templateId`                  | Çalıştırma biter                                                             |
-| `PipelineRunCancelled` | `workspaceId`, `pipelineRunId`, `templateId`                  | Çalıştırma iptal edilir (kullanıcı ya da sistem tarafından) — hata değil, bilinçli bir durdurma |
-| `PipelineRunFailed`    | `workspaceId`, `pipelineRunId`, `templateId`, `errorMessage`  | Çalıştırma başarısız olur                                                    |
-
-Yalnızca nihai geçişler yayımlanır. Ne bir `PipelineRunStarted` ne de adım başına bir olay vardır: bir adımın ilerlemesi istemcilere veri yolu üzerinden değil, çalıştırmanın kendi satırları ve gönderdiği ajanın görev yaşam döngüsü akışı üzerinden ulaşır.
-
-## Gözlemlenebilirlik olayları
-
-| Olay                     | Yük                                                                                                      | Ne zaman tetiklenir        |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `ActivityLogged`         | `id`, `actorType`, `actorId?`, `action`, `entityType`, `entityId?`, `details?`, `workspaceId?`, `runId?`  | Denetim kaydı girdisi oluşturulur |
-| `BudgetThresholdCrossed` | `scopeType`, `scopeId`, `spentMicros`, `budgetMicros`, `isHardStop`                                         | Harcama eşiği aşar         |
-
-## Kimlik ve üyelik olayları
-
-| Olay                         | Yük                             | Ne zaman tetiklenir                                                                                          |
-| ---------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `WorkspaceMemberAdded`       | `workspaceId`, `userId`, `role` | Bir kullanıcı bir çalışma alanına katılır (davet kullanımı ya da yönetici eklemesi)                          |
-| `WorkspaceMemberRemoved`     | `workspaceId`, `userId`         | Bir üye çıkarılır — o kullanıcının çalışma alanına kapsanmış canlı oturumları erişimi hemen yeniden denetlemelidir |
-| `WorkspaceMemberRoleChanged` | `workspaceId`, `userId`, `role` | Bir üyenin rolü değişir                                                                                      |
-
-Üyelik, veri yolundaki kimlik yüzeyinin tamamıdır. Kullanıcı oluşturma ve cihaz iptali gerçekleşir, ancak alan olayı olarak yayımlanmaz — iptal, veri yolundan geçirilmek yerine doğrudan canlı oturumlara karşı uygulanır.
-
-## Takvim ve toplantı olayları
-
-| Olay                      | Yük                                                                                    | Ne zaman tetiklenir                                                                                          |
-| ------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `CalendarAuthExpired`     | `workspaceId`, `accountEmail`                                                          | Bağlı bir hesabın OAuth yenileme belirteci kalıcı olarak geçersiz (bağlantı kesilme olayı başına bir kez yayımlanır) |
-| `MeetingStartingSoon`     | `workspaceId`, `eventId`, `title`, `startTime`, `meetingUrl?`                          | Bir takvim etkinliği ayarlanan ön uyarı aralığı içinde başlıyor                                              |
-| `MeetingRecordingStopped` | `workspaceId`, `meetingId`, `title`, `userNotes`, `transcript`, `summaryInstructions?` | Bir toplantı kaydı tamamlanır ve yerleşik `meeting_summary` pipeline'ını tetikler                            |
-
-## Rig olayları
-
-| Olay                | Yük                                           | Ne zaman tetiklenir                                                                                                                |
-| ------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `RigClosedEvent`    | `workspaceId`, `rigId`, `reason`              | Bir rig ortadan kalktı, kapanma nedeniyle birlikte; tüketiciler yalnızca `backendFailure` üzerine işlem yapar — diğer tüm nedenler ya istenmiştir ya da bir `RigReaped` ile birlikte gelir |
-| `RigControlChanged` | `workspaceId`, `rigId`, `controller?`         | Bir insan bir rig'in özel denetimini aldı ya da geri verdi (bırakıldığında `controller` null — olay kimin bıraktığını kaydetmez)   |
-| `RigReaped`         | `workspaceId`, `rigId`, `reason`, `agentId?`  | Sistem bir makineyi geri aldı: boşta kalma, TTL veya bellek baskısı tahliyesi (`idleTimeout` olarak bildirilir); sürücü ajanla birlikte |
-
-Bir rig'in **açılması** bir olay değildir. Önyükleme tamamlanır ve rig'in satırı hazır durumuna geçer; hiçbir şey yayımlanmaz, dolayısıyla abone olunacak bir `RigOpened` yoktur.
-
-## Hiç olayı olmayan alt alanlar
-
-Dışarıdan olay güdümlü görünen birkaç alt sistem aslında öyle değildir. Burada listelenmelerinin nedeni, yokluklarının bir kanca aramaya başlamadan önce bilinmeye değer bir tasarım kararı olmasıdır:
-
-| Alt alan                     | Durumun bunun yerine nasıl ilerlediği                                                                                  |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Bellek                       | `propose_fact` ve benzerleri yazar ve döner; geri çağırma okur. Bir olgu ya da çakışma üzerine hiçbir şey yayımlanmaz |
-| Orkestrasyon                 | Öneri, onayı ve üretilen pipeline çalıştırması satırlar ve RPC çağrılarıdır                                            |
-| Plan belgeleri               | `submit_plan` bir revizyon yazar; onay bir orkestrasyonu somutlaştırır. İkisi de duyurulmaz                            |
-| Artifaktlar                  | `publish_artifact` / `revise_artifact` doğrudan revizyon yazar                                                         |
-| Onaylar                      | Yükseltme, onay iş akışı hizmetinin içinde ele alınır                                                                  |
-| Bilet eşitleme               | Sağlayıcı koordinatörü yukarıdaki bilet olaylarına abone olur; gelen web kancaları doğrudan uygulanır                  |
-| Takvim yenileme              | Bir eşitleme etkinlikleri upsert eder ve istemci yeniden okur; yenileme yayını yoktur                                  |
-
-## Aboneler
-
-Aşağıdaki her abone, `runCcServer` içinde (ya da onun oluşturduğu bir hizmette) kurulur. İstemci tarafında abone yoktur.
-
-| Abone                               | Tükettiği olaylar                                                                                     |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `WorkspaceSeeder`                   | `WorkspaceCreated`                                                                                     |
-| Başlangıç eval paketi tohumlama (satır içi) | `WorkspaceCreated`                                                                              |
-| Sohbet alanı sağlama (satır içi)    | `SpaceCreated`                                                                                         |
-| `PipelineTriggerDispatcher`         | Her `DomainEvent`; etkinleştirilmiş her tetikleyici kendi türüne göre süzer                             |
-| `SubPipelineResumeListener`         | `PipelineRunCompleted`, `PipelineRunFailed`                                                            |
-| `PipelineCostRollupListener`        | `AgentRunSettled`                                                                                      |
-| `BudgetEvaluationListener`          | `AgentRunSettled`                                                                                      |
-| `MeetingSummaryReconciler`          | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` (yalnızca `meeting_summary` çalıştırmaları) |
-| `PipelineStepResumeListener`        | `AgentRunSettled`                                                                                      |
-| `AgentRunTaskCompleter`             | `AgentRunSettled`                                                                                      |
-| `GoalSupervisor`                    | `AgentRunSettled` — hedefin bir sonraki adımına karar verir                                            |
-| `CheckerDispatchListener`           | `AgentRunSettled` — denetleyiciyi bir uyandırma olarak kuyruğa koyar; hedef bölümlerini ve incelemeleri atlar |
-| `TeamRoutingService`                | `AgentRunSettled`, `TicketAssigned`                                                                    |
-| `WakeQueueService` | `AgentRunSettled` — çalıştırmanın bitmesini bekleyen uyandırmaları iletir |
-| `WakeRuleService` | `AgentRunSettled` (kendi kendine zamanlayan döngüler), `GoalSettled` (bir hedefin zamanlamalarını sonlandırır), `PrWatch*`, `EnvironmentProcessExited`, `EnvironmentReady`, bilet ve pipeline çalıştırması sonları (izlemeler), `WorkspaceMemberRemoved` (o kişinin zamanlamalarını sonlandırır) |
-| `PeerAskService` | `AgentRunSettled` — ajanların birbirine sorduğu soruları çözer ve soranı uyandırır |
-| `LimitParkService` | `AgentRunSettled` ile `usageLimit` — sağlayıcının sıfırlanmasını bekler |
-| `ImprovementReviewService` | `GoalSettled` (doğrulanmış bir hedef) ve `AgentRunSettled` — iyileştirme incelemesini kuyruğa koyar ve sonucunu okur |
-| Pipeline hedef adımı (`goal.pursue`) | `GoalSettled`, `AgentRunSettled`, `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` — adımı sürdürür, orkestrasyonun maliyetini kaydeder ve pipeline çalıştırmasını izler |
-| `OrchestrationRunListener`          | `PipelineRunCancelled`, `PipelineRunFailed`                                                            |
-| `MultiVendorTicketSyncCoordinator`  | `TicketCreated`, `TicketAssigned`, `TicketReassigned`, `TicketStatusChanged`, `TicketDetailsUpdated`   |
-| `WorktreeGcListener`                | `TicketCompleted`, `TicketCancelled`, `SpaceDeleted`, `PrMerged`, `PullRequestStatusChanged`           |
-| `ChatBridgeService`                 | `MessageReceived`, `SpaceProvisioningChanged`                                                          |
-| `ActivityLogPersister`              | `ActivityLogged`                                                                                       |
-| `RigEventListener`                  | `RigControlChanged`, `RigReaped`, `RigClosedEvent` — sürücü ajanın yönlendirme şeridine sade dille bir bildirim enjekte eder |
-| `StaleReviewWatcher`                | `PrHeadChanged` — `ReviewBecameStale`'i yalnızca değiştirilen commit için tamamlanmış bir inceleme varsa yayımlar |
-| `GitHubPrConversationBridge`        | `AgentRunCompleted` — giden PR konuşması yanıtları                                                     |
-| `NotificationFeedRecorder`          | Aşağıdaki yirmi iki bildirim sınıfı olayı                                                              |
-| `RemoteEventForwarder`              | Bu yirmi iki olay artı `TicketReassigned` ve her `TaskLifecycleEvent`'i. Üç üyelik olayı yalnızca çalışma alanı başına üyelik önbelleğini geçersiz kılar; çerçeve olarak iletilmezler |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved` — o kullanıcının bağlı çalışma alanı aboneliklerini düşürür; soket açık kalır |
-
-`TicketAssigned` bir denetim ve bildirim sinyali ile bir pipeline tetikleyicisidir. Bir ajana atama sahipliği kaydeder ve hiçbir çalıştırma başlatmaz — bilet dağıtıcısı yoktur. Bir ekibe atama (`assignedTeamId` ayarlı) istisnadır: `TeamRoutingService` ekip liderini gönderir.
-
-Canlı bildirim balonları aşağıdaki iletişim çerçevelerinden gelir.
-
-## Bildirim eşlemesi
-
-Sunucuda `NotificationFeedRecorder` ve `RemoteEventForwarder` bu olayları `notifications/*` iletişim çerçevelerine dönüştürür (`notification_wire.dart`). İstemcide `RpcNotificationMapper` → `mapNotificationFrame` bir çerçeveyi `AppNotification`'a dönüştürür.
-
-Tam olarak **on yedi** bildirim kategorisi vardır. Birkaç olay birden fazla iletişim yöntemine eşlenir; çünkü çerçeve geçişi (başarısız mı, yoksa kurtarıldı mı) taşırken kategori soruyu ("CI ne yapıyor?") taşır.
-
-| Kategori               | Kaynak olay               | İletişim yöntemi                                                        |
-| ---------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| `newMessage`           | `MessageReceived`         | `notifications/message_received` (sizden bahseder)                      |
-| `agentRunCompleted`    | `MessageReceived`         | `notifications/message_received` (`is_agent_message`, sizden bahsetmez) |
-| `agentAwaitingInput`   | `AgentAwaitingInput`      | `notifications/agent_awaiting_input`                                   |
-| `ticketAssigned`       | `TicketAssigned`          | `notifications/ticket_assigned`                                         |
-| `ticketStatusChanged`  | `TicketStatusChanged`     | `notifications/ticket_status_changed`                                   |
-| `pullRequestPublished` | `PullRequestPublished`    | `notifications/pr_published`                                            |
-| `prMerged`             | `PrMerged`                | `notifications/pr_merged`                                               |
-| `prMerged`             | `ExternalPrMerged`        | `notifications/external_pr_merged`                                      |
-| `prMentioned`          | `PrMentioned`             | `notifications/pr_mentioned`                                            |
-| `prMentioned`          | `PrCommentMentioned`      | `notifications/pr_comment_mentioned`                                    |
-| `reviewRequested`      | `PrReviewRequested`       | `notifications/pr_review_requested`                                     |
-| `reviewStale`          | `ReviewBecameStale`       | `notifications/review_stale`                                            |
-| `prMergeReadiness`     | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked`                  |
-| `prReviewDecision`     | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus`       | `PrChecksStatusChanged`   | `notifications/pr_checks_failed` / `pr_checks_recovered`                |
-| `prThreadActivity`     | `PrThreadReplied`         | `notifications/pr_thread_replied`                                       |
-| `prThreadActivity`     | `PrThreadResolved`        | `notifications/pr_thread_resolved`                                      |
-| `meetingStartsSoon`    | `MeetingStartingSoon`     | `notifications/meeting_starting_soon`                                   |
-| `calendarAuthExpired`  | `CalendarAuthExpired`     | `notifications/calendar_auth_expired`                                   |
-| `rigStatusChanged`     | `RigControlChanged`       | `notifications/rig_control_changed`                                     |
-| `rigStatusChanged`     | `RigReaped`               | `notifications/rig_reaped`                                              |
-| `rigStatusChanged`     | `RigClosedEvent`          | `notifications/rig_closed`                                              |
-
-Rig devralma çerçevesi, direksiyona geçen kişiye geri teslim edilmez; bırakma süzülmez (olay kimin bıraktığını kaydetmez) ve yalnızca `backendFailure` ile kapanma bir `rig_closed` çerçevesi üretir — diğer nedenler ya istenmiştir ya da toplama çerçevesi tarafından zaten kapsanır.
-
-`AgentAwaitingInput`'u, onay ve kimlik bilgisi engeli kayıtlarındaki yeni girdileri izleyen ve her `ask_user` sorusundan `AgentQuestionService` tarafından haberdar edilen `AgentAwaitingInputPublisher` yayımlar. Bir bekleme bir olaydır; bekleme sona erdiğinde hiçbir şey yayımlanmaz.
-
-Beş yazarlık PR kategorisi `forUserId` taşır; böylece çalışma alanındaki herkese değil, yazara ulaşır.
-
-Uzun süren iş için beş çerçeve, her biri ilgili kişiye yönlendirilir (`for_user_id`): `notifications/goal_settled` (`GoalSettled`'dan), `notifications/wake_rule_ended` (`WakeRuleEnded`'den), `notifications/improvement_proposed`, `notifications/pipeline_run_held` (orkestrasyonunun maliyet sınırında tutulan bir pipeline çalıştırması) ve `notifications/waiting_digest` (günde bir kez, bir kişiyi bekleyen şeylerin özeti). Her biri `notification_kind` taşır: `notify`, `agentRunCompleted`'a eşlenir; `question` ve `review` ise `agentAwaitingInput`'a. Bildirim yapan her çerçeve artık `notification_kind` taşır ve `quiet: true` olan bir çerçeve (sona eren bir zamanlama, sona eren bir hedef) bildirim merkezine uyarı, ses ya da yüksek sesli bildirim olmadan gider.
-
-`RemoteEventForwarder` ayrıca `TicketReassigned`'i `notifications/ticket_reassigned` olarak ve her `TaskLifecycleEvent`'i `notifications/task_<phase>` olarak iletir. Hiçbiri bir bildirim kategorisine eşlenmez — bunlar bildirim merkezini değil, canlı arayüzü yürütür. Üyelik olayları çerçeve olarak iletilmez: ileticinin önbelleğini geçersiz kılarlar ve oturum barındırıcıları çıkarılan üyenin çalışma alanı aboneliklerini düşürür.
+| Alan | Olaylar |
+| --- | --- |
+| Ajan çalıştırmaları | `AgentRunSettled` (bir çalıştırmanın son durumu yazıldığında, çalıştırma başına bir kez, bitiş nedeniyle birlikte: `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` veya `serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked` ve görev yaşam döngüsü olayları (`TaskDispatched`, `TaskRunning`, `TaskWaitingLocalDirectory`, `TaskProgress`, `TaskMessage`, `TaskCompleted`, `TaskFailed`, `TaskCancelled`) |
+| Hedefler ve zamanlamalar | `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest` |
+| Çekme istekleri | `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`; sizin açtığınız çekme istekleri için `PrMergeReadinessChanged`, `PrReviewDecisionChanged`, `PrChecksStatusChanged`, `PrCommentMentioned`, `PrThreadReplied`, `PrThreadResolved`; ajanların çekme isteği izlemeleri için `PrWatchChecksSettled`, `PrWatchReviewActivity`, `PrWatchClosed` |
+| Pipeline'lar | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled`, `PipelineRunHeld` (orkestrasyonunun maliyet tavanında beklemeye alındı), `PipelineNotificationRequested` (bir **Bildirim gönder** adımı) |
+| Biletler | `TicketReassigned`, `TicketDetailsUpdated` |
+| Space'ler ve belgeler | `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged` |
+| Çalışma alanı ve üyeler | `WorkspaceCreated`, `WorkspaceRestored`, `ImportedAuthorityAccepted`, `WorkspaceMemberAdded`, `WorkspaceMemberRemoved`, `WorkspaceMemberRoleChanged`, `UserProfileChanged`, `ActivityLogged` |
+| Takvim | `CalendarAuthExpired`, `MeetingStartingSoon` |
+| Rig'ler | `RigControlChanged` (bir kişi denetimi aldı ya da bıraktı), `RigReaped` (sistem boşta ya da süresi dolmuş bir makineyi geri aldı), `RigClosedEvent` (bir rig kapandı) |
 
 ## Ayrıca bakınız
 
-- [Alan olayları](/tr-TR/kilavuz/kavramlar/alan-olaylari/)
-- [Pipeline tetikleyicileri](/tr-TR/kilavuz/nasil-yapilir/pipeline-tetikleyicileri/)
+- [Pipeline tetikleyicileri kurma](/tr-TR/kilavuz/nasil-yapilir/pipeline-tetikleyicileri/)
+- [Pipeline’lar](/tr-TR/kilavuz/kavramlar/pipelinelar/)
+- [Pipeline adımları](/tr-TR/kilavuz/referans/pipeline-adimlari/)
 - [Bildirimler](/tr-TR/kilavuz/nasil-yapilir/bildirimler/)

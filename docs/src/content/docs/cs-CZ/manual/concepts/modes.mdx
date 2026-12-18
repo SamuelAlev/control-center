@@ -2,22 +2,14 @@
 title: Režimy
 description: Proč režim nese konverzaci a ne agent, co každý ze čtyř režimů zaručuje a kde je ta záruka strukturální, ne jen v promptu.
 slug: cs-CZ/prirucka/koncepty/rezimy
-sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
+sourceHash: d22bc646fcc1266dd9a70197341bddf391e0b7a9
 ---
 
 ## Co je režim
 
-Režim je vlastnost **konverzace**, uložená jako jeden sloupec na řádku konverzace. Konverzace prostoru sdílejí jeho worktree, a přesto mohou být v různých režimech: konverzace v režimu Review u pull requestu zůstávají jen pro čtení, zatímco konverzace, která opravuje jejich zjištění, může upravovat, commitovat a pushovat. Vlákno začíná ve stejném režimu jako konverzace, ze které vzniklo, a fork si zachovává režim svého zdroje. Stejný agent proto může být ve stejnou chvíli v různých režimech v různých konverzacích a přepnutí režimu konverzace změní, co se stane v jejím dalším tahu, aniž by se sáhalo na agenta nebo na konverzace vedle ní.
+Režim je vlastnost **konverzace**. Konverzace jednoho prostoru sdílejí jeho worktree, a přesto mohou být v různých režimech: konverzace kontroly pull requestu zůstávají jen pro čtení, zatímco konverzace, která opravuje jejich nálezy, může upravovat, commitovat a pushovat.
 
-Jsou přesně čtyři: `chat`, `review`, `plan`, `orchestrate`. Samotný enum žádnou politiku nenese. Všechno, co režim zaručuje, je deklarované jednou, v **profilu schopností**, a z něj každá vrstva vynucení promítá:
-
-1. **Plocha nástrojů** — které nástroje v tom režimu vůbec existují: maximální úroveň schválení, seznam povolených, seznam zakázaných a sada odmítnutých tříd efektů.
-2. **Povinné výstupní sloveso** — co musí běh zavolat, aby něco doručil.
-3. **Odmítnuté třídy efektů** — co strážce akcí odmítne rovnou.
-4. **Postoj worktree** — jestli se do worktree smí zapisovat. Vynucuje se tím, že se měnící nástroje z plochy úplně sundají, a proto to platí na každém hostiteli. Kde má hostitel sandbox operačního systému, stejný postoj navíc vyřeže pravidla zápisu na souborový systém — režim jen pro čtení připojí worktree jen pro čtení — ale to je druhá kopie záruky, ne ta, která práci dělá.
-5. **Blok systémového promptu** — _generovaná_ preambule schopností odvozená ze skutečného materializovaného seznamu nástrojů, plus ručně psané pokyny.
-
-Každá vrstva vynucení vychází z toho jednoho profilu, takže plocha nástrojů, strážce, postoj worktree a prompt se nemůžou rozejít.
+Jsou přesně čtyři: `chat`, `review`, `plan`, `orchestrate`.
 
 ## Čtyři režimy
 
@@ -25,63 +17,41 @@ Každá vrstva vynucení vychází z toho jednoho profilu, takže plocha nástro
 
 Výchozí režim a jediný bez dalších omezení: plná plocha nástrojů až po úroveň provedení, zapisovatelný worktree, žádné odmítnuté třídy efektů a žádný kontrakt dokončení. Hodí se na implementaci, opravy chyb, otázky ke kódu a cokoli ad hoc.
 
-Pozor na popisek: v composeru se režim ukazuje jako **„Agent“**, ne jako „Chat“.
-
 ### Plan — jen pro čtení, jeden výstup
 
 Režim Plan udělá worktree jen pro čtení a z plochy úplně sundá nástroje pro zápis, takže omezení je ve struktuře, ne v pokynu. Agent čte, hledá a zkoumá a doručí přesně jednu věc: volání `submit_plan` s typovaným grafem závislostí — cíl plus uzly s klíči, názvy, popisy a klíči uzlů, na kterých každý závisí.
 
-Plán se v konverzaci vykreslí jako kompaktní řádek a vedle něj otevře Plan Studio na záložce. Schválení zkompiluje graf do orchetrace, spustí vygenerovanou práci a konverzace, ve které plán vznikl, přepne zpět do režimu agenta.
-
-Když běh v režimu Plan skončí, aniž by kdy zavolal `submit_plan`, smyčka nejdřív vloží pobídku: plán neexistuje, dokud to volání neuspěje. Pobídka výslovně povoluje poctivý odchod „tady plán není potřeba“, protože režim Plan je nastavení konverzace a obyčejná otázka položená uvnitř něj nemá vynutit vymyšlený plán.
-
-:::note[Nesplněný kontrakt není neúspěšný běh]
-Běh, který skončí bez plánu, se pořád zapíše se stavem `completed` — proces skončil čistě. Pravdu nese liveness běhu (`empty`), rodina chyby (`silentRun`) a souhrn, který pojmenuje, co nevzniklo. Viz [Životní cyklus odeslání agenta](/cs-CZ/prirucka/koncepty/zivotni-cyklus-odeslani/).
-:::
-
-Druhá, oddělená cesta ven je `exit_plan_mode`. Je to tvrdá brána schválení, ne výstupní sloveso — agent, který ho zavolá místo `submit_plan`, nic nedodal. První volání otevře trvalé schválení `plan_exit` a vrátí `pending` a konverzace zůstane jen pro čtení; opakovaná volání zůstanou `pending` a druhou bránu neotevřou. Teprve když je schválení udělené, další volání přepne konverzaci na chat. Zamítnutí nechá agenta otevřít novou žádost o upravený plán.
-
-Sám režim Plan opustíš přepnutím rozbalovací nabídky v composeru (nebo Shift+Tab). O `exit_plan_mode` rozhoduje běh agenta nástrojem MCP `decide_approval`. Řádky „schválení agenta“ v Doručené poště jsou něco jiného: potvrzovací výzvy z běžícího agenta, na každý tah zvlášť.
-
 ### Review — jen pro čtení, bez kontraktu
 
-Režim Review je na kontrolu PR. Worktree je jen pro čtení, plocha nástrojů je zastropovaná pod úrovní provedení a platí sestavený seznam povolených nástrojů pro kontrolu, tickety a komunikaci. Prostor otevřený pro pull request začíná se svou trvalou konverzací v režimu review a v režimu review se otevírají i konverzace revizorů. Konverzace, které mění pull request (opravují zjištění, řeší konflikty při sloučení), se otevírají v režimu agenta.
+Režim review slouží ke kontrole PR. Prostor otevřený pro pull request začíná se svou stálou konverzací v režimu review a konverzace recenzentů se v něm otevírají také.
 
-Výstupem agenta jsou strukturovaná zjištění — **uzly kontroly** — a po finalizaci kontroly **verdikt**. Uzel nese druh (`bug`, `suggestion`, `recommendation`, `question` nebo `ticket`), prioritu od P0 (blokuje vydání) po P3 (drobnost), vlastní odhad jistoty, volitelnou kotvu (soubor plus rozsah řádků; poznámky k celému repozitáři žádnou nemají) a stav životního cyklu, který přejde z `open` na `consensusReady`, jakmile ho potvrdí kolega, autor nikdy. Zjištění, kterému chybí priorita nebo jistota, nebo je mimo rozsah, se na hranici čtení zahodí, aby verdikt neznečistilo.
-
-Verdikt je Ship, Hold nebo Block a výsledky po osách ho umějí jen _zpřísnit_: osa s bránou, která selhala, vynutí `block` a osa s bránou, která nedoběhla, vynutí aspoň `hold`. Chybějící důkaz bránu nikdy neobarví na zeleno.
-
-Na rozdíl od Plan a Orchestrate režim Review **nemá kontrakt dokončení**. Zjištění se hromadí přes `add_review_node` a zveřejňuje je `finalize_review` a obě volání smějí legitimně proběhnout nulakrát — agent pipeline v režimu review tam může být proto, aby dokončil ticket.
+Výstupem agenta jsou strukturované nálezy a, když se revize dokončí, verdikt; viz [AI revize](/cs-CZ/prirucka/koncepty/ai-kontrola/).
 
 ### Orchestrate — jen pro čtení, navrhuje tým
 
-Režim Orchestrate udělá z jednoho cíle plán pro celý tým. Stejně jako Plan je jen pro čtení a soubory zapisovat neumí; nad výzkumnou plochou má jediné privilegované sloveso `propose_orchestration`, které vydá strukturovaný návrh: role, strom podřízených ticketů, krok syntézy a rozpočet. Prompt jmenuje jen nástroje na ploše, takže model netráví tahy vyprávěním o najímání nebo práci s tickety, kterou zavolat neumí.
+Režim Orchestrate udělá z jednoho cíle plán pro celý tým. Stejně jako Plan je jen pro čtení a soubory zapisovat neumí; nad výzkumnou plochou má jediné privilegované sloveso `propose_orchestration`, které vydá strukturovaný návrh: role, strom podřízených ticketů, krok syntézy a rozpočet.
 
-Z návrhu se nic nespustí, dokud ho neschválíš. Po schválení deterministický materializátor najme agenty, založí tickety a projekt a spustí vygenerovanou pipeline. Schvalovat smí jen operátor: nástroj MCP na to není, takže agent návrh podat umí a vlastní plán schválit ne. Opakované návrhy, které spustí agent, omezuje dvouminutový cooldown, takže navazující přeplánování se odmítne s pokynem sloučit je. Viz [Orchestace](/cs-CZ/prirucka/koncepty/orchestrace/).
+Nic z návrhu se nespustí, dokud ho neschválíš. Schvalovat může jen provozovatel: agent může plán navrhnout, ale nikdy schválit ten svůj. Viz [Orchestrace](/cs-CZ/prirucka/koncepty/orchestrace/).
 
-## Dvě pravidla, která stojí za to znát
+## Pravidla, která stojí za pozornost
 
-**Vlastní výstupní sloveso režimu se nedá zakázat.** `submit_plan` a `propose_orchestration` jsou připnuté do plochy nástrojů a předschválené přes filtr nástrojů, bránu schválení i strážce akcí, takže volič autonomie na prostoru výstup režimu umlčet neumí. `ask_user` vestavěného harnessu je připnuté ze stejného důvodu: _tím_ se běh dostane k operátorovi, takže brána kolem něj by zablokovala běh, který se potřebuje na něco zeptat. Je na úrovni čtení, takže ho má každý režim jen pro čtení, a je vyňaté z obalu schválení — výzva před výzvou bez připojeného schvalovatele selže uzavřeně a agentovi by upřela samotné zeptání.
+**Vlastní výstupní sloveso režimu se nedá zakázat.**
 
-**Režimy jen pro čtení neodpírají síť ani tajemství.** Třídy efektů, které Review, Plan a Orchestrate odmítají, jsou ty, které mění svět: mazání souborů, zápisy mimo worktree, commity, pushe, založení a zveřejnění PR, zápisy synchronizace dodavatele, instalace balíčků, spouštění procesů, mutace pracovního prostoru a řízení enclosure. Odchozí síť a přístup k tajemstvím schválně zůstávají na výchozích hodnotách — výzkum je celý smysl režimu jen pro čtení.
+**Režimy jen pro čtení neodpírají síť ani tajemství.** Odchozí síť a přístup k tajemstvím zůstávají na výchozím nastavení schválně, protože výzkum je celý smysl režimu jen pro čtení.
 
-**Režim kódu nikdy nerozšiřuje režim.** Nejprve se použije filtr nástrojů režimu a skript `repl` v [režimu kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/) smí volat jen nástroje, které po něm zbyly, a to stejnou bránou jako přímé volání. Připnutá slovesa režimu (jeho výstupní sloveso, `exit_plan_mode`, `ask_user`) a jeho vlastní smyčka (slovesa uzlů revize v režimu review) se volají vždy přímo, takže běh nikdy nemusí psát skript, aby odevzdal svůj výsledek nebo položil otázku. V [režimu vibe](/cs-CZ/prirucka/navody/rizeni-workeru-na-pozadi/) běh řídící si ponechá jen nástroje pro čtení a žádné nástroje dostupné jen ze skriptů, takže jeho skripty dosáhnou jen na ně.
+**Režim kódu nikdy nerozšiřuje režim.** Filtr nástrojů režimu se použije jako první a skript `repl` v [režimu kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/) smí volat jen nástroje, které po něm zbyly, a to stejnou bránou jako přímé volání.
 
 ## Volba a změna režimu
 
-Rozbalovací nabídka režimu v composeru nabízí **tři** možnosti: Agent (chat), Plan a Orchestrate. `review` **nejde vybrat** — nastaví ho systém, u konverzací kontroly PR a v krocích pipeline. Konverzace, kterou otevřeš sám, začíná v režimu Agent.
+Rozbalovací nabídka režimu v composeru nabízí **tři** možnosti: Agent (chat), Plan a Orchestrate. `review` **nejde vybrat** — nastaví ho systém u konverzací kontroly PR a v krocích pipeline. Shift+Tab přepíná mezi Agent a Plan a `/plan` přepne na Plan. Změna režimu platí od dalšího tahu.
 
-Uzel pipeline nastaví režim klíčem `extras['mode']` (`chat`, `review` nebo `plan`). Shoda klíče je přesná: jakékoli jiné znění, včetně `orchestrate`, se potichu ignoruje. U uzlu, který **otevírá prostor**, klíč určí režim trvalé konverzace toho prostoru a každé konverzace, kterou krok téhož běhu v tom prostoru otevře bez vlastního režimu; když uzel režim nejmenuje, je to `review`. U kroku agenta klíč určí režim konverzace, kterou krok otevře, takže jeden prostor může obsahovat konverzaci pro výzkum jen pro čtení vedle konverzace, která může zapisovat. Krok, který otevře konverzaci v prostoru, jenž jeho běh neotevřel (například v prostoru pull requestu), dostane `review`, pokud režim nejmenuje. Krok, který zapisuje do konverzace, kterou neotevřel, režim té konverzace nemění. Opakované spuštění, které znovu použije konverzaci kroku, ji vrátí na režim kroku.
-
-Samotné rozlišení je prosté. Dispečer čte sloupec `mode` konverzace běhu; odeslání bez konverzace — one-shot, volání z CLI, nebo id konverzace z jiného pracovního prostoru, které v databázovém souboru tohoto pracovního prostoru prostě není — se rozliší na `chat`. Změna režimu platí od dalšího tahu.
+Pipeline nastaví režim klíčem `extras['mode']` uzlu (`chat`, `review` nebo `plan`; každá jiná hodnota, včetně `orchestrate`, se ignoruje). Viz [Kroky pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/).
 
 ## Kde záruka skutečně drží
 
-Plochu nástrojů režimu sestavuje a vynucuje **vestavěný harness**. Je to jediný transport, který umí nástroj zneviditelnit, ne ho jen odmítnout, každé volání zabránit dřív, než doběhne, a sledovat kontrakt dokončení.
+Nástrojový povrch režimu sestavuje a vynucuje **vestavěný harness**.
 
-Na transportu Claude Code se režim jiný než chat předává jako `--permission-mode plan`. Claude to dodržuje konvencí; jeho vlastní nástroje pro čtení, zápis a úpravy běží mimo dohled a jeho příkazy shellu kontroluje jen hook, který čte příkazový řádek. Pro ten transport je režim vedení, ne hranice Control Center — viz [Model agentů](/cs-CZ/prirucka/koncepty/model-agentu/).
-
-Seznamy povolených omezují nástroje od úrovně zápisu výš. Úroveň čtení vestavěného harnessu pořád dosáhne na nástroje, které žádný seznam nejmenuje; na Claude Code se nástroj, který seznam povolených vynechá, odmítne, ať ho server má, nebo ne.
+Na transportu Claude Code se režim jiný než chat předává jako `--permission-mode plan`, což Claude dodržuje konvencí. Jeho nástroje shellu, zápisu do souborů a webu sice procházejí pravidly akcí přes hook a jeho čtení omezuje jen sandbox operačního systému, ale Control Center mu nemůže skrýt nástroj ani ho vázat na výstup. Když tomu tak je, odznak vedle rozbalovací nabídky režimu to říká. Viz [Model agentů](/cs-CZ/prirucka/koncepty/model-agentu/).
 
 ## Související koncepty
 

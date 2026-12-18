@@ -1673,16 +1673,16 @@ TicketLink ticketLinkFromWire(Map<String, dynamic> w) => TicketLink(
 /// Maps a [PipelineRun] to the `PipelineRunDto` wire shape (enum `status` as
 /// `.name`, timestamps as ISO-8601, `state`/`triggerPayload` as raw JSON maps).
 ///
-/// [withSnapshot] adds the pinned graph (`template_snapshot`) for the
+/// [withSnapshot] adds the pinned graph (`pipeline_snapshot`) for the
 /// single-run reads the run detail renders; list views leave it out.
 Map<String, dynamic> pipelineRunToWire(
   PipelineRun r, {
   bool withSnapshot = false,
 }) => {
-  if (withSnapshot && r.templateSnapshot != null)
-    'template_snapshot': r.templateSnapshot!.toJson(),
+  if (withSnapshot && r.pipelineSnapshot != null)
+    'pipeline_snapshot': r.pipelineSnapshot!.toJson(),
   'id': r.id,
-  'template_id': r.templateId,
+  'pipeline_id': r.pipelineId,
   'workspace_id': r.workspaceId,
   'status': r.status.name,
   'state': r.state,
@@ -1701,7 +1701,7 @@ Map<String, dynamic> pipelineRunToWire(
   'error_stack_trace': ?r.errorStackTrace,
   'parent_pipeline_run_id': ?r.parentPipelineRunId,
   'parent_step_id': ?r.parentStepId,
-  'template_version': r.templateVersion,
+  'pipeline_version': r.pipelineVersion,
   'total_cost_micros': r.totalCostMicros,
   'total_tokens': r.totalTokens,
   'dry_run': r.dryRun,
@@ -1725,11 +1725,11 @@ Map<String, dynamic> pipelineStepRunToWire(PipelineStepRun s) => {
   'finished_at': ?s.finishedAt?.toIso8601String(),
 };
 
-/// Maps a [PipelineDefinition] to the `PipelineTemplateDto` wire shape. The
+/// Maps a [PipelineDefinition] to the `PipelineDto` wire shape. The
 /// graph (`steps` with nested `triggers`/`config`) and declared `inputs`
 /// serialize as inline maps; enum fields travel as `.name`.
-Map<String, dynamic> pipelineTemplateToWire(PipelineDefinition d) => {
-  'template_id': d.templateId,
+Map<String, dynamic> pipelineToWire(PipelineDefinition d) => {
+  'pipeline_id': d.pipelineId,
   'workspace_id': d.workspaceId,
   'name': d.name,
   'description': ?d.description,
@@ -1762,12 +1762,12 @@ Map<String, dynamic> pipelineTriggerToWire(StepTrigger t) => {
   'routeKey': ?t.routeKey,
 };
 
-/// Reconstructs a [PipelineDefinition] from a `PipelineTemplateDto` wire map
-/// (the inverse of [pipelineTemplateToWire]), used by the
-/// `pipeline_template.upsert` op.
-PipelineDefinition pipelineTemplateFromWire(Map<String, dynamic> w) {
+/// Reconstructs a [PipelineDefinition] from a `PipelineDto` wire map
+/// (the inverse of [pipelineToWire]), used by the
+/// `pipeline.upsert` op.
+PipelineDefinition pipelineFromWire(Map<String, dynamic> w) {
   return PipelineDefinition(
-    templateId: w['template_id'] as String,
+    pipelineId: w['pipeline_id'] as String,
     workspaceId: w['workspace_id'] as String,
     name: w['name'] as String? ?? '',
     description: w['description'] as String?,
@@ -1791,7 +1791,7 @@ PipelineDefinition pipelineTemplateFromWire(Map<String, dynamic> w) {
 PipelineStepDefinition pipelineStepFromWire(Map<String, dynamic> s) {
   return PipelineStepDefinition(
     id: s['id'] as String,
-    // An unknown kind is a malformed template, not a `listen` step: saving it
+    // An unknown kind is a malformed pipeline, not a `listen` step: saving it
     // as one would change what the graph does.
     kind:
         StepKind.values.asNameMap()[s['kind'] as String?] ??
@@ -1826,7 +1826,7 @@ StepTrigger pipelineTriggerFromWire(Map<String, dynamic> t) {
 Map<String, dynamic> pipelineTriggerEntityToWire(PipelineTrigger t) => {
   'id': t.id,
   'event_type': t.eventType,
-  'template_id': t.templateId,
+  'pipeline_id': t.pipelineId,
   'workspace_id': t.workspaceId,
   'enabled': t.enabled,
   'cron_expression': ?t.cronExpression,
@@ -1848,7 +1848,7 @@ PipelineTrigger pipelineTriggerEntityFromWire(Map<String, dynamic> w) {
   return PipelineTrigger(
     id: w['id'] as String,
     eventType: w['event_type'] as String? ?? '',
-    templateId: w['template_id'] as String? ?? '',
+    pipelineId: w['pipeline_id'] as String? ?? '',
     workspaceId: w['workspace_id'] as String? ?? '',
     enabled: w['enabled'] as bool? ?? false,
     cronExpression: w['cron_expression'] as String?,
@@ -1909,7 +1909,7 @@ Map<String, dynamic> orchestrationToWire(Orchestration o) => {
   'status': o.status.toStorageString(),
   'revision': o.revision,
   'approved_revision': ?o.approvedRevision,
-  'pipeline_template_id': ?o.pipelineTemplateId,
+  'pipeline_id': ?o.pipelineId,
   'pipeline_run_id': ?o.pipelineRunId,
   'team_id': ?o.teamId,
   'project_id': ?o.projectId,
@@ -2143,6 +2143,8 @@ Map<String, dynamic> prReviewSubmissionToWire(PrReviewSubmission r) => {
   'state': r.state.name,
   'author': ?(r.author == null ? null : prUserToWire(r.author!)),
   'body': r.body,
+  'body_html': ?r.bodyHtml,
+  'hidden_reason': ?r.hiddenReason?.name,
   'submitted_at': ?r.submittedAt?.toIso8601String(),
   'reactions': [for (final g in r.reactions) reactionGroupToWire(g)],
 };
@@ -2165,6 +2167,8 @@ Map<String, dynamic> prCodeReviewCommentToWire(
 }) => {
   'id': c.id,
   'body': c.body,
+  'body_html': ?c.bodyHtml,
+  'hidden_reason': ?c.hiddenReason?.name,
   'path': c.path,
   'user': ?(c.user == null ? null : prUserToWire(c.user!)),
   'position': ?c.position,
@@ -2187,6 +2191,8 @@ Map<String, dynamic> prCodeReviewCommentToWire(
 Map<String, dynamic> issueCommentToWire(IssueComment c) => {
   'id': c.id,
   'body': c.body,
+  'body_html': ?c.bodyHtml,
+  'hidden_reason': ?c.hiddenReason?.name,
   'user': ?(c.user == null ? null : prUserToWire(c.user!)),
   'created_at': ?c.createdAt?.toIso8601String(),
   'reactions': c.reactions.map(reactionGroupToWire).toList(),

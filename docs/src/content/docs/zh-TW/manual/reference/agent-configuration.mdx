@@ -2,15 +2,15 @@
 title: 代理設定
 description: 代理實體上的每個欄位，以及它使用的各種列舉。
 slug: zh-TW/手冊/參考/代理設定
-sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
+sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
 ---
 
-本參考列出代理實體上的每一個欄位，以及它使用的各種列舉與旗標。若要在應用程式中逐步建立或編輯代理，請見[建立並設定代理](/zh-TW/手冊/操作指南/建立代理/)。
+若要在應用程式中逐步了解如何建立或編輯代理，請見[建立並設定代理](/zh-TW/手冊/操作指南/建立代理/)。
 
 ## 代理實體欄位
 
 | 欄位                    | 類型                   | 必填 | 說明                                                                                                                                                                                                |
-| ----------------------- | ---------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                    | `String`               | 是   | 唯一的代理識別碼                                                                                                                                                                                    |
 | `name`                  | `String`               | 是   | 用於 @提及 的簡短識別碼                                                                                                                                                                             |
 | `title`                 | `String`               | 是   | 人類可讀的角色職稱                                                                                                                                                                                  |
@@ -19,68 +19,85 @@ sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 | `reportsTo`             | `String?`              | 否   | 上層代理的 id                                                                                                                                                                                       |
 | `skills`                | `AgentSkills`          | 是   | 技能識別碼的集合                                                                                                                                                                                    |
 | `persona`               | `String?`              | 否   | 自由文字的行為指示                                                                                                                                                                                  |
-| `systemPrompt`          | `String?`              | 否   | 覆寫預設的系統提示                                                                                                                                                                                  |
-| `adapterId`             | `String?`              | 否   | 推論配接器的 id                                                                                                                                                                                     |
+| `systemPrompt`          | `String?`              | 否       | 額外指示，會以「Agent instructions」區段加入組裝後的提示中。不會取代提示的其餘部分                                                                                                                     |
+| `adapterId`             | `String?`              | 否       | 推論配接器 id：`cc-harness`（Control Center，內建）或 `claude-code`。為 null 時在 `cc-harness` 上執行                                                                                          |
 | `modelId`               | `String?`              | 否   | 該配接器內的模型 id                                                                                                                                                                                 |
-| `strictMode`            | `bool`                 | 否   | 預設 `false`。會寫入該資料列以及代理的 `AGENTS.md`                                                                                                                                                  |
+| `strictMode`            | `bool`                 | 否       | 預設 `false`。顯示為 **嚴格身分檢查**。會寫入該資料列以及代理的 `AGENTS.md`；執行時沒有任何東西會讀取它                                                                                       |
 | `effort`                | `String?`              | 否   | 推論等級 id（例如 `'low'`、`'xhigh'`），取自所選模型的 `thinkingLevels`                                                                                                                             |
-| `contextSize`           | `int?`                 | 否   | 情境視窗的大小上限                                                                                                                                                                                  |
+| `contextSize`           | `int?`                 | 否       | 最大脈絡視窗大小（以權杖計）。內建的 harness 會在此設定視窗上限；對於 Claude Code，視窗由模型 id 決定，而脈絡計量表即以此為基準衡量                                                              |
 | `role`                  | `AgentRole?`           | 否   | 代理角色                                                                                                                                                                                            |
 | `monthlyBudgetMicros`    | `int`                  | 否   | 每月支出上限，以微美元計（預設 `0`，即不限）                                                                                                                                                          |
-| `silenceTimeoutMinutes` | `int?`                 | 否   | 靜默逾時的覆寫值，以分鐘計；必須為 null 或落在 1–240 之間（由建構函式斷言）                                                                                                                         |
+| `silenceTimeoutMinutes` | `int?`                 | 否       | 靜默逾時的覆寫值，以分鐘計；必須為 null 或落在 1–240 之間                                                                                                                                       |
 | `maxConcurrentTasks`    | `int`                  | 否   | 預設 `1`。線上狀態模型所回報的容量數值（執行中與佇列中的計數都會與它比較）                                                                                                                          |
 | `visibility`            | `AgentVisibility`      | 否   | 預設 `workspace`                                                                                                                                                                                    |
-| `lifecycleStatus`       | `AgentLifecycleStatus` | 否   | 治理狀態（預設 `active`）。由預算硬性停止寫入，並顯示在組織圖與線上狀態名冊上。派送仍會接受來自 `paused` 代理的工作                                                                                |
+| `lifecycleStatus`       | `AgentLifecycleStatus` | 否       | 治理狀態（預設 `active`）。由預算硬性停止寫入，並顯示在組織圖與線上狀態名冊上                                                                                                                  |
 | `budgetPolicyId`        | `String?`              | 否   | 共享預算原則的 id；為 null 時直接套用 `monthlyBudgetMicros`                                                                                                                                          |
 | `createdAt`             | `DateTime`             | 是   | 建立時間戳記                                                                                                                                                                                        |
 
-`name` 與 `title` 都必須非空（由建構函式斷言）。`monthlyBudgetMicros` 的預設值
-`0` 代表不限。如要寫入上限，請使用 `agents.upsert`。
+`name` 與 `title` 都必須非空。代理表單中沒有 `monthlyBudgetMicros`、`budgetPolicyId`、`role`、`visibility` 或 `maxConcurrentTasks` 欄位。
 
 ## AgentRole 列舉
 
 | 角色       | 標籤     | 說明                             |
-| ---------- | -------- | -------------------------------- |
-| `ceo`      | CEO      | 協調與委派                       |
-| `coder`    | Coder    | 程式碼實作                       |
-| `reviewer` | Reviewer | PR 審查與分析                    |
+| ---------- | -------- | ------------------------------------ |
+| `ceo`      | CEO      | 策略方向與治理                       |
+| `coder`    | Coder    | 撰寫與審查程式碼                     |
+| `reviewer` | Reviewer | PR 與程式碼審查                      |
 | `qa`       | QA       | 測試與品質保證                   |
-| `designer` | Designer | UI/UX 實作                       |
-| `security` | Security | 安全性審查與稽核                 |
+| `designer` | Designer | UX/UI 設計                           |
+| `security` | Security | 弱點評估                             |
 | `devops`   | DevOps   | 基礎設施與部署                   |
-| `pm`       | PM       | 產品管理                         |
-| `general`  | General  | 彈性、多用途                     |
+| `pm`       | PM       | 需求與優先順序                       |
+| `general`  | General  | 通用型，無特定專長                   |
 
 ## AgentVisibility 列舉
 
-| 取值        | 說明                                       |
-| ----------- | ------------------------------------------ |
+| 取值       | 說明                                                                       |
+| ----------- | ------------------------------------------------------- |
 | `workspace` | 預設值；未知與 null 的已儲存值都會解析為它 |
 | `private`   | 僅對建立它的使用者可見                     |
 
 ## AgentLifecycleStatus 列舉
 
 | 取值       | 說明                                                                       |
-| ---------- | -------------------------------------------------------------------------- |
-| `active`   | 預設值。`isDispatchable` 唯有在此取值下才為 true                            |
-| `paused`   | 由預算硬性停止設定。會顯示在線上狀態名冊上；派送仍會接受工作               |
-| `archived` | 已退役，並從使用中的名冊中隱藏                                              |
+| ---------- | ------------------------------------------------------------------------------------- |
+| `active`   | 預設值。喚醒事件只會送達此狀態的代理                                  |
+| `paused`   | 由預算硬性停止設定。你送出的訊息仍會派送；喚醒會等待，最多 7 天 |
+| `archived` | 已退役，並從使用中的名冊中隱藏。其喚醒會被略過 |
 
 ## 權限
 
-代理不帶任何權限旗標。推送、開啟與發佈 pull request、寫入追蹤器以及網路對外連線都是動作類別（`gitPush`、`prCreate`、`prPublish`、`vendorSyncWrite`、`networkEgress`），由[護欄](/zh-TW/手冊/概念/護欄/)在工作區、代理或空間範圍內解析。執行的 GitHub 權杖一律是唯讀範圍；推送經過代理執行閘道，閘道在轉送前會詢問 `gitPush` 規則。
+代理不帶任何權限旗標。推送、開啟與發佈 pull request、寫入追蹤器以及網路對外連線，都是動作類別（`gitPush`、`prCreate`、`prPublish`、`vendorSyncWrite`、`networkEgress`），由[護欄](/zh-TW/手冊/概念/護欄/)在工作區、代理或空間範圍內解析。
 
 ## AgentSkills
 
-一組不可變、不區分大小寫的技能識別碼。派送時，這些 slug 會以技能連結的形式同步到代理的覆蓋層中；執行環境接著會把已連結技能的 frontmatter 自動載入提示中。
+不可變、且不區分大小寫的技能識別碼集合。
 
 ```
 {'flutter', 'dart', 'rest-api'}
 ```
 
+## 執行環境設定
+
+在內建執行環境上，`.agents/harness.json` 檔案會調整執行的設定。系統會先從執行的工作目錄讀取該檔案，然後才讀取代理自己的資料夾（`agents/<slug>/`）；找到的第一個檔案生效，無法解析的檔案則使用預設值。所有鍵都是選填。
+
+| 鍵 | 值 | 效果 |
+| --- | --- | --- |
+| `streamRules` | `{pattern, reminder}` 的清單 | 當模型的串流輸出符合正規表示式 `pattern` 時，該回合會被放棄，並以加入系統訊息 `reminder` 的方式重新開始。每條規則每次執行最多觸發一次 |
+| `advisor.enabled` | `true` / `false`（預設） | 開啟第二個模型，用來檢閱該次執行的進度 |
+| `advisor.model` | 模型 id | 顧問的模型，必須是該次執行的供應商所提供的模型。預設為該次執行自己的模型 |
+| `advisor.everyTurns` | 至少為 1 的整數（預設 `3`） | 在呼叫工具的回合中，每隔多少回合會詢問顧問 |
+| `advisor.instructions` | 文字 | 加入顧問的指示中 |
+| `compaction.policy` | `current`（預設）、`masking`、`hybrid` | `masking` 會以代理可回讀的控制代碼取代過時的工具結果，且只有在不足夠時才會摘要；`hybrid` 同時遮蔽與摘要 |
+| `compaction.snapshots` | `true` / `false`（預設） | 當模型能讀取圖片時，將舊的歷史記錄摺疊為圖片，而非摘要 |
+| `toolExecution.maxParallel` | 整數（預設 `4`） | 同時執行的工具呼叫數量上限 |
+| `toolExecution.overlapReadOnly` | `true` / `false`（預設） | 在模型仍在串流輸出時，就開始執行唯讀的工具呼叫 |
+
+此檔案中的 `hooks` 區塊會被忽略；掛鉤只會從伺服器的掛鉤資料夾讀取（見下文）。
+
 ## Shell 掛鉤
 
-Shell 掛鉤讓伺服器擁有者能在代理執行的前後執行自己的腳本：工作階段開始時一次、每次工具呼叫之前、每次工具呼叫之後、代理準備結束回合時，以及壓縮之前。掛鉤就是任意程式碼，因此它屬於主機設定。只有伺服器擁有者可以在伺服器的機器上手動設定它們。應用程式中沒有對應的設定，也沒有任何操作會寫入它們。
+Shell 掛鉤讓伺服器擁有者能在代理執行的前後執行自己的腳本：工作階段開始時一次、每次工具呼叫之前、每次工具呼叫之後、代理準備結束回合時，以及壓縮之前。只有伺服器擁有者可以在伺服器的機器上手動設定它們。應用程式中沒有對應的設定，也沒有任何操作會寫入它們。
 
 對於代理，掛鉤位於伺服器資料目錄下該代理自己的資料夾中：
 
@@ -88,7 +105,7 @@ Shell 掛鉤讓伺服器擁有者能在代理執行的前後執行自己的腳�
 <data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
 ```
 
-`<agent slug>` 是該代理在工作區中的資料夾名稱（`agents/<slug>/`）。該資料夾位於每個工作區儲存空間之外，而且每個沙箱都會隱藏資料目錄，因此沒有任何成員、執行或終端機能寫入它。
+`<agent slug>` 是代理在工作區中資料夾的名稱（`agents/<slug>/`）。
 
 `hooks.json` 會把下列五個鍵中的任一個對應到一支腳本，腳本路徑相對於掛鉤資料夾：
 
@@ -105,7 +122,6 @@ Shell 掛鉤讓伺服器擁有者能在代理執行的前後執行自己的腳�
 - 每個掛鉤有 30 秒的時間。`sessionStart`、`preTool` 與 `postTool` 的輸出會被讀取後丟棄。
 - `preTool` 採失效即拒絕。結束代碼非零、逾時，或腳本無法啟動，都會拒絕該工具呼叫。
 - 絕對路徑、不存在的路徑，或離開掛鉤資料夾（連結會先解析）的路徑都會被拒絕，且該次執行的紀錄會說明哪個掛鉤被拒絕以及原因。被拒絕或無法讀取的 `preTool` 掛鉤會拒絕每一次工具呼叫，直到它被修正為止。
-- `.agents/harness.json` 中的 `hooks` 區塊，無論位於存放庫中或代理自己的資料夾中，都會被忽略。存放庫往往是他人的程式碼，而代理的資料夾可能被成員與執行寫入。該次執行的紀錄會說明此區塊已被忽略，以及掛鉤應改從何處讀取。
 
 ### stop 與 preCompact 掛鉤
 
@@ -118,7 +134,7 @@ Shell 掛鉤適用於內建的 harness。在 Claude Code 上，`stop` 與 `preCo
 
 ## AgentLiveState（衍生）
 
-不儲存。共七個值。宣告順序即優先順序（`sortPriority`，由測試固定），也正是名冊排序所依據的順序：
+不儲存。共七個值，依名冊的排序順序列出：
 
 | 狀態        | `sortPriority` | 條件                                                                                                                |
 | ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -130,7 +146,7 @@ Shell 掛鉤適用於內建的 harness。在 Claude Code 上，`stop` 與 `preCo
 | `idle`      | 5              | 該代理先前執行過，且目前沒有進行中的工作                                                                             |
 | `neverRun`  | 6              | 不存在任何執行日誌                                                                                                   |
 
-`queued` 與 `succeeded` **僅存在於單次執行上**。為代理計算名冊狀態的 `deriveAgentLiveState` 永遠不會產生這兩個值——它傳回的是 `neverRun`、`running`、`failed`、`blocked` 或 `idle`。
+`queued` 與 `succeeded` **僅存在於單次執行上**。代理在名冊上的狀態永遠是 `neverRun`、`running`、`failed`、`blocked` 或 `idle`。
 
 ## 另請參閱
 

@@ -2,12 +2,10 @@
 title: Poorten doorsturen vanaf een terminal
 description: Bereik een dev-server die in een Terminal (VM) of een hostshell is gestart — vanaf je eigen machine, vanuit de Browser (VM), vanaf Android, op je netwerk, of onder een dev-domein met HTTPS.
 slug: nl-NL/handleiding/gidsen/vm-poorten
-sourceHash: e16a504a8231bef7838099ba3ab2650e7342a31c
+sourceHash: 280bebe3e1fb7d4d1fcb42a9b5fea1d27bf92fb6
 ---
 
 Een server die je in de terminal van een gesprek start, wordt alleen gepubliceerd voor **die ruimte**. Het poortenpaneel merkt de processen op die deze app daar heeft gestart, brengt ze in kaart en geeft je een adres voor elke plek van waaruit je ze wilt bereiken. Twee ruimtes kunnen allebei op `5173` luisteren; hun poortmappen lopen nooit door elkaar.
-
-Niets hiervan zet de machine open: elk pad wordt door de server aangemaakt, op verzoek, en verdwijnt samen met de terminal of de rig.
 
 ## Zie wat er luistert
 
@@ -21,10 +19,6 @@ als `3000 → 3000`: links de poort waarop het proces zich heeft gebonden, recht
 de poort waarop het lokaal antwoordt (hetzelfde nummer wanneer die vrij was op
 jouw machine). Elke rij vermeldt ook of desktop-`localhost`, de Browser (VM) en
 Android er kunnen komen.
-
-Detectie blijft begrensd: een Terminal (VM) wordt binnen die gast uitgelezen;
-een hostshell wordt uitgelezen vanuit de PTY-procesboom van die sessie. Andere
-ruimtes, en andere processen op je Mac, worden niet vermeld.
 
 Nieuwe poorten in **deze** terminal worden automatisch doorgestuurd. Zet
 **Poorten automatisch doorsturen** uit in hetzelfde paneel als je alleen de
@@ -41,35 +35,11 @@ Als twee ruimtes allebei gastpoort `5173` aanbieden en jouw machine heeft
 krijgt die een tijdelijke lokale poort. URL kopiëren gebruikt het
 rechternummer.
 
-Op een hostshell draait het proces al op jouw machine. Dezelfde lokale poort
-mappen heeft geen effect; kies je een **andere** lokale poort, dan bindt er een
-loopbackproxy aan de poort die je hebt gekozen.
-
-`--host` (of binden op `0.0.0.0`) zorgt er **niet** voor dat een ingesloten
-Browser (VM) een server op de Mac kan bereiken. De gast heeft zijn eigen
-loopback; de server plant een tunnel in die gast zodra het browsertabblad in
-**dezelfde ruimte** staat.
-
 ## Bereik het vanuit de Browser (VM)
 
-Open de ingesloten browser in **hetzelfde gesprek**. Typ
-`localhost:<left-hand port>` — het nummer waarop het proces zich heeft
-gebonden. Een remap (`5173 → 3000`) antwoordt in die browser ook op het
-rechternummer, dus daar werkt URL kopiëren ook. De `browser_use` van een agent
-kan naar beide navigeren. Een server in Ruimte A verschijnt nooit als
-`localhost:5173` in de browser van Ruimte B.
+Open de ingesloten browser in **hetzelfde gesprek**. Typ `localhost:<left-hand port>` — het nummer waarop het proces zich heeft gebonden. Een remap (`5173 → 3000`) antwoordt in die browser ook op het rechternummer, dus daar werkt URL kopiëren ook. De `browser_use` van een agent kan naar beide navigeren.
 
-Gebruik `localhost`, geen LAN-IP en niet `--host`. De gast heeft zijn eigen
-loopback; de tunnel luistert daar zowel op IPv4 als op IPv6.
-
-Pagina's die veel verbindingen tegelijk openen (tientallen assets, een
-live-reloadsocket) delen diezelfde tunnel. De Browser (VM) multiplext ze naar
-één persistente exec, zodat een uitbarsting van requests niet per verbinding
-een nieuw proces start en niet uitloopt op een time-out met een witte pagina.
-
-Binnen één ruimte wint een doorsturing van de Terminal (VM) van een hostshell
-op hetzelfde nummer. Tussen ruimtes is er geen voorrang — het zijn
-afzonderlijke poortmappen.
+Gebruik `localhost`, geen LAN-IP en niet `--host`. De gast heeft zijn eigen loopback, en het binden van `0.0.0.0` op de host bereikt die niet.
 
 ## Bereik het vanaf Android
 
@@ -84,15 +54,7 @@ nog steeds een LAN-deel nodig.
 
 ## Deel het op je netwerk
 
-**⋯ → Delen op lokaal netwerk** publiceert de poort op
-`<server-ip>:<random port>` — handig om de pagina op je telefoon te openen, of
-wanneer de server op een andere machine draait.
-
-- De LAN-poort wordt altijd door het besturingssysteem toegewezen, nooit het
-  nummer van de gast, zodat blootstelling een bewust, zichtbaar adres is in
-  plaats van een adres dat te raden valt.
-- Hij blijft privé (alleen loopback) totdat je hem aanzet, en
-  **⋯ → Alleen lokaal** haalt hem weer van het netwerk.
+**⋯ → Delen op lokaal netwerk** publiceert de poort op `<server-ip>:<random port>` — handig om de pagina op je telefoon te openen, of wanneer de server op een andere machine draait. De LAN-poort wordt altijd door het systeem toegewezen, nooit het nummer van de gast. **⋯ → Alleen lokaal** haalt hem weer van het netwerk af.
 
 ## Geef het een naam — met HTTPS
 
@@ -108,11 +70,6 @@ OAuth-callbacks).
 - Domein**namen** zijn uniek op de server; poort**nummers** niet. Twee ruimtes
   mogen allebei `5173` gebruiken, maar ze kunnen niet allebei `myapp.test`
   opeisen.
-- Het certificaat komt van een lokale autoriteit die op je server wordt
-  aangemaakt zodra die voor het eerst nodig is. De sleutels staan onder de
-  datadirectory van de server en komen nooit in een gast terecht; de ingesloten
-  browser vertrouwt precies die ene sleutel, zodat TLS naar het echte internet
-  nog steeds normaal valideert.
 - Het domein resolvet **alleen binnen de Browser (VM)**. Je eigen browser op de
   host gebruikt in plaats daarvan `localhost:<port>`.
 - Gewoon `http://myapp.test` werkt ook.
@@ -125,27 +82,16 @@ server opnieuw opstart — de rij toont *luistert niet* totdat hij terug is —
 terwijl automatische doorsturingen verdwijnen zodra hun poort dat doet. Op een
 hostshell kun je ook een andere lokale poort instellen.
 
-Het wijzigen van doorsturingen vereist een schrijfrecht op elke repository die de ruimte beschikbaar stelt. Met leestoegang zie je de poorten nog wel; het paneel toont dan "Deze poorten wijzigen vereist schrijftoegang tot elke repository in deze space." in plaats van **Poort toevoegen**. Zie [Wie kan kijken en wie kan aansturen](/nl-NL/handleiding/gidsen/rigs-gebruiken/#wie-kan-kijken-en-wie-kan-aansturen).
+Het wijzigen van doorsturingen vereist een schrijfrecht op elke repository die de ruimte beschikbaar stelt. Met leestoegang zie je de poorten nog wel. Zie [Wie kan kijken en wie kan aansturen](/nl-NL/handleiding/gidsen/rigs-gebruiken/#wie-kan-kijken-en-wie-kan-aansturen).
 
-Een terminal die iemand voor zichzelf heeft geopend, houdt zijn poorten voor die persoon: voor alle anderen beantwoorden de poortenlijst en de wijzigingen daarin alsof de sessie niet bestaat, net als de sessie zelf. Terminals die in een space zijn gedeeld, volgen de spaceregel hierboven.
+Een terminal die iemand voor zichzelf heeft geopend, houdt zijn poorten voor hem. Gereserveerde poorten, limieten en de regels voor dev-domeinen staan in de [rigs-referentie](/nl-NL/handleiding/referentie/rigs/#poorten-en-dev-domeinen).
 
-## Hoe het ingesloten blijft
+## Gerelateerde gidsen
 
-Poorten zijn gekoppeld aan werkruimte en ruimte. De eigen poortmap van de
-hypervisor staat vast zodra een machine opstart, dus een Terminal (VM) rijdt op
-twee smalle kanalen die de server beheert: één vooraf aangemaakte inkomende baan
-naar de gast, die weigert verbinding te maken met een poort waarop de gast niet
-daadwerkelijk luistert, en reverse tunnels die de server openhoudt voor de
-Browser (VM) en Android. Een hostshell scant nooit de hele machine. Er wordt
-nooit een listener in een gast aangemaakt die de server er niet heeft neergezet,
-en alles wordt samen met de terminal of de rig afgebroken. Het ontwerp staat
-uitgelegd in [Rigs en omhullingen](/nl-NL/handleiding/concepten/rigs/#poorten-zonder-gaten);
-de exacte gereserveerde poorten en domeinregels staan in de
-[rigs-referentie](/nl-NL/handleiding/referentie/rigs/#poorten-en-dev-domeinen).
+- [Een agent een testmachine geven](/nl-NL/handleiding/gidsen/rigs-gebruiken/)
+- [Omgevingen instellen](/nl-NL/handleiding/gidsen/omgevingen/): de eigen poorten van een stack en `*.localhost`-URL's
 
-## Gerelateerd
+## Gerelateerde concepten
 
-- [Een agent een testmachine geven](/nl-NL/handleiding/gidsen/rigs-gebruiken/) — rigs openen,
-  bekijken en overnemen
-- [Rigs-referentie](/nl-NL/handleiding/referentie/rigs/) — gereserveerde poorten, dev-TLD's,
-  standaardwaarden
+- [Rigs en omhullingen](/nl-NL/handleiding/concepten/rigs/#poorten-zonder-gaten)
+- [Rigs-referentie](/nl-NL/handleiding/referentie/rigs/)

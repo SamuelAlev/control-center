@@ -2,10 +2,10 @@
 title: Créer et gérer des tickets
 description: Créez des tickets, faites-les progresser dans leur cycle de vie, étiquetez-les, liez-les et consignez qui est responsable de quoi.
 slug: fr-CA/manuel/guides/gerer-tickets
-sourceHash: d6776f22cd569564bfb54efe3b06738519ea2f36
+sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
 ---
 
-Ce guide montre comment créer et gérer des tickets.
+Les tickets sont créés chez le fournisseur de tickets de l’espace de travail : **Local** par défaut, ou Linear (voir [Configurer l’intégration Linear](/fr-CA/manuel/guides/integration-linear/)).
 
 ## Créer un ticket
 
@@ -16,17 +16,12 @@ Ce guide montre comment créer et gérer des tickets.
 3. Remplissez les champs suivants :
    - **Titre** — bref résumé. C’est le seul champ obligatoire.
    - **Description** — du markdown, avec une barre d’outils de mise en forme.
-   - **Statut** — **À faire** (la valeur par défaut) ou **Backlog**. Les états
-     commencés et terminaux sont atteints par le cycle de vie, et non à la
-     création.
+   - **Statut** — **À faire** (par défaut) ou **Backlog**.
    - **Priorité** — aucune, urgente, élevée, moyenne ou basse.
    - **Assigné à** — vous-même ou n’importe quel agent de l’espace de travail.
    - **Projet** — regroupement facultatif.
 4. Appuyez sur **Créer** ou activez d’abord **En créer d’autres** pour garder la
    boîte de dialogue ouverte et enchaîner les saisies.
-
-La boîte de dialogue ne contient aucun sélecteur de fournisseur. Le ticket est
-créé auprès du fournisseur de tickets actif de l’espace de travail.
 
 ### Depuis un agent
 
@@ -35,103 +30,34 @@ Demandez à un agent dans un espace :
 > Créez un ticket pour corriger le problème de délai d’attente de connexion sur
 > les connexions lentes.
 
-Il appelle l’outil MCP `create_ticket`. La priorité de cet outil est un
-**entier**, et non un nom :
-
-```
-create_ticket(
-  workspace_id: "...",
-  title: "Fix login timeout on slow connections",
-  description: "...",
-  priority: 2
-)
-```
-
-| Valeur | Priorité |
-| ------ | -------- |
-| `0`    | Aucune   |
-| `1`    | Urgente  |
-| `2`    | Élevée   |
-| `3`    | Moyenne  |
-| `4`    | Basse    |
-
-Seuls `workspace_id` et `title` sont obligatoires ; `description`, `priority`,
-`assignee` (un id d’agent) et `team_id` sont facultatifs. L’outil est classé
-comme une écriture de synchronisation de fournisseur et demande votre
-approbation avant de s’exécuter.
+Cela appelle l’outil `create_ticket`, qui demande votre approbation avant de s’exécuter.
 
 ## Modifier le statut d’un ticket
 
-Les tickets suivent ce cycle de vie :
+Modifiez-le depuis la ligne **Statut** du volet des propriétés du ticket, le sous-menu **Statut** du menu contextuel d’un ticket, ou la puce **Statut** de la barre flottante après avoir sélectionné plusieurs tickets.
 
-```
-backlog → open → inProgress ⇄ blocked
-                    ↓   ↑
-                 inReview
-                    ↓
-              done / failed   (terminal)
-```
+Vous pouvez déplacer un ticket vers n’importe quel statut proposé par le sélecteur, y compris rouvrir un ticket **Terminé** ou **Cancelled**. Seuls les agents marquent un ticket **Failed**. Les agents sont tenus au cycle de vie décrit dans la [Référence du cycle de vie des tickets](/fr-CA/manuel/reference/cycle-de-vie-des-tickets/).
 
-`done`, `failed` et `cancelled` sont terminaux. `cancelled` est accessible depuis
-n’importe quel statut non terminal. `done` et `failed` sont accessibles depuis
-`inProgress` ou `inReview` ; `open` peut aussi passer directement à `blocked`.
-Le sélecteur de statut de l’interface liste tous les statuts sauf `failed` — les
-agents le définissent avec `fail_ticket`.
-
-Pour le modifier, utilisez l’un des éléments suivants :
-
-- la ligne **Statut** du volet des propriétés du ticket,
-- le sous-menu **Statut** du menu contextuel d’un ticket dans la liste,
-- la puce **Statut** de la barre flottante après avoir sélectionné plusieurs
-  tickets.
-
-:::note[Le graphe du cycle de vie lie les agents, pas vous]
-Tout changement de statut effectué depuis l’interface est appliqué de force, ce
-qui contourne entièrement le graphe — vous pouvez déplacer un ticket vers
-n’importe quel statut listé dans le sélecteur, y compris rouvrir un ticket
-`done`, `failed` ou `cancelled`. Le sélecteur n’offre pas `failed` comme cible.
-Le diagramme ci-dessus régit les agents et l’automatisation : une transition
-illégale tentée par un outil MCP ou un réconciliateur est journalisée et ignorée,
-et non appliquée.
-:::
-
-Les changements de statut émettent des événements de domaine
-(`TicketStatusChanged`, `TicketCompleted` et d’autres) qui peuvent déclencher des
-pipelines. Voir
-[Configurer des déclencheurs de pipeline](/fr-CA/manuel/guides/declencheurs-de-pipeline/).
+Les changements de statut émettent des événements de domaine qui peuvent déclencher des pipelines. Voir [Configurer des déclencheurs de pipeline](/fr-CA/manuel/guides/declencheurs-de-pipeline/).
 
 ## Assigner un ticket
 
 1. Ouvrez le ticket.
-2. Dans le volet des propriétés, définissez **Assigné à** — vous-même, un autre
-   membre de l’espace de travail ou un agent.
+2. Dans le volet des propriétés, définissez **Assigné à** sur vous-même ou sur un agent.
 
-:::caution[Assigner ne lance aucun travail]
-L’attribution consigne la propriété et rien d’autre. Elle ne crée aucun espace,
-ne change aucun statut et ne lance aucun agent — `TicketAssigned` est un pur
-signal de vérification sans répartiteur derrière lui. Pour faire travailler un
-agent, envoyez-lui un message dans un espace (voir
-[Clavarder avec un agent](/fr-CA/manuel/guides/clavarder-avec-agent/)).
-
-Une seule exception : `TicketAssigned` est un type d’événement auquel vous pouvez
-brancher un déclencheur de pipeline, de sorte qu’un modèle de votre cru peut
-réagir à une attribution.
+:::caution[L’assignation ne lance aucun travail]
+L’assignation consigne une responsabilité. Pour qu’un agent se mette au travail, envoyez-lui un message dans un espace (voir [Déléguer du travail aux agents](/fr-CA/manuel/guides/deleguer-tickets/)), ou donnez à un pipeline un déclencheur **Ticket assigné**.
 :::
 
 ## Ajouter des étiquettes
 
-Les étiquettes s’appliquent en lot depuis la liste des tickets, et non depuis un
-ticket individuel — le volet des propriétés n’offre aucun contrôle d’étiquette.
+Les étiquettes s’appliquent depuis la liste des tickets, et non depuis un ticket individuel.
 
 1. Survolez une ligne de la liste des tickets et cochez sa case. Cochez-en
    autant que nécessaire ; une barre flottante apparaît dès que quelque chose
    est sélectionné.
 2. Dans cette barre, ouvrez la puce **Étiquettes**.
-3. Choisissez une étiquette. Elle est ajoutée à chaque ticket sélectionné qui ne
-   la porte pas ; les étiquettes existantes ne sont jamais effacées. **Effacer
-   les étiquettes** les supprime toutes. Le sélecteur liste les étiquettes déjà
-   présentes sur un ticket de l’espace de travail. Les agents peuvent ajouter un
-   nouveau nom avec `update_ticket` ou `tickets.patch`.
+3. Choisissez une étiquette. Elle est ajoutée à chaque ticket sélectionné qui ne la porte pas ; les étiquettes existantes ne sont jamais effacées. **Effacer les étiquettes** les supprime toutes. Le sélecteur liste les étiquettes déjà présentes sur un ticket de l’espace de travail ; un agent peut en ajouter une nouvelle.
 
 ## Lier des tickets
 
@@ -139,49 +65,25 @@ Les relations se trouvent sur la carte **Relations** du ticket, dans le volet
 des propriétés, ou derrière **Lier à** dans le menu contextuel de la liste.
 
 1. Ouvrez le ticket et repérez la carte **Relations**.
-2. Appuyez sur son contrôle d’ajout et choisissez la relation :
-
-| Relation           | Signification                           |
-| ------------------ | --------------------------------------- |
-| **Sous-tâche de…** | Le parent de ce ticket est l’autre      |
-| **Parent de…**     | L’autre ticket est un enfant de celui-ci |
-| **Bloqué par…**    | Ce ticket est bloqué par l’autre        |
-| **Bloque…**        | Ce ticket bloque l’autre                |
-| **Lié à…**         | Symétrique, aucune direction implicite  |
-| **Doublon de…**    | Ce ticket est un doublon de l’autre     |
-
+2. Appuyez sur son bouton d’ajout et choisissez la relation : **Sous-tâche de…**, **Parent de…**, **Bloqué par…**, **Bloque…**, **Lié à…** ou **Doublon de…**.
 3. Choisissez le ticket cible.
 
-**Dupliqué par** apparaît dans la carte, mais pas dans le sélecteur — c’est
-l’inverse de **Doublon de** et il est défini depuis l’autre ticket. Chaque
-relation listée est cliquable pour ouvrir le ticket lié et peut être retirée au
-survol.
+Chaque relation listée ouvre le ticket lié au clic et peut être retirée au survol.
 
-Les relations parent et sous-tâche sont stockées sur le ticket lui-même plutôt
-que sous forme de lignes de lien, de sorte que la suppression d’un parent se
-répercute en cascade sur ses enfants (voir ci-dessous), contrairement aux liens
-de blocage et de relation.
+## Lier une pull request
+
+Sur la carte **Pull requests liées** du volet des propriétés, appuyez sur **Lier une pull request** et choisissez une pull request ouverte.
 
 ## Ajouter des collaborateurs
 
-Les collaborateurs forment un registre sur le ticket — qui est impliqué, et à
-quel titre.
+Les collaborateurs forment un registre sur le ticket : qui est impliqué, et à quel titre. Ils n’accordent l’accès à rien.
 
 1. Ouvrez le ticket.
 2. Appuyez sur le contrôle d’ajout de personne de la carte **Ajouter un
    collaborateur**.
 3. Choisissez un agent.
 
-Les trois rôles sont **assignee**, **collaborator** (le rôle par défaut) et
-**reviewer**. Le sélecteur de l’interface ne liste que les agents de l’espace de
-travail et écrit toujours le rôle par défaut ; les humains peuvent apparaître
-comme lignes, mais ne sont pas proposés dans ce menu. L’outil MCP
-`add_ticket_collaborator` accepte un `role`.
-
-Ajouter un collaborateur écrit une ligne et ne publie aucun événement de
-domaine ; cela n’accorde aucun accès à un espace. Pour faire entrer un agent dans
-une conversation, ajoutez-le plutôt comme participant depuis l’en-tête de
-l’espace — voir [Utiliser les espaces](/fr-CA/manuel/guides/espaces/).
+Pour faire entrer un agent dans une conversation, ajoutez-le plutôt comme participant depuis l’en-tête de l’espace ; voir [Espaces](/fr-CA/manuel/guides/espaces/).
 
 ## Supprimer un ticket
 
@@ -189,11 +91,8 @@ Utilisez **Supprimer le ticket** au bas du volet des propriétés, le menu
 contextuel, ou l’action de suppression de la barre flottante après avoir
 sélectionné plusieurs tickets.
 
-:::caution[La suppression n’est que locale]
-Un ticket provenant d’un outil de suivi externe n’y est pas supprimé — aucun
-fournisseur ne le permet — de sorte qu’il peut réapparaître à la prochaine
-synchronisation. La suppression se répercute aussi en cascade : les
-collaborateurs du ticket et tous les tickets enfants disparaissent avec lui.
+:::caution[La suppression est seulement locale]
+Un ticket provenant d’un outil de suivi externe n’y est pas supprimé, de sorte qu’il peut réapparaître à la prochaine synchronisation. Ses sous-tâches restent, en tant que tickets de premier niveau.
 :::
 
 ## Guides connexes
@@ -206,4 +105,4 @@ collaborateurs du ticket et tous les tickets enfants disparaissent avec lui.
 ## Concepts connexes
 
 - [Tickets](/fr-CA/manuel/concepts/tickets/)
-- [Événements de domaine](/fr-CA/manuel/concepts/evenements-de-domaine/)
+- [Événements de domaine](/fr-CA/manuel/reference/evenements-de-domaine/#tickets)

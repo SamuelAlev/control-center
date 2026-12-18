@@ -1,8 +1,8 @@
 ---
 title: Autorisierung — wer was darf und wie du es nachweist
-description: Der Berechtigungskatalog hinter den Rollen von Control Center, das manipulationserkennbare Audit-Protokoll, in dem jede Autorisierungsentscheidung landet, und die installationsweiten Vorgaben, die ein Betreiber festlegen kann.
+description: Die Rollen, Repository-Freigaben und Freigaben pro Objekt hinter den Zugriffsentscheidungen von Control Center, der Platz des Server-Eigentümers darüber und die Audit-Protokolle, in denen jede Entscheidung landet.
 slug: de-DE/handbuch/konzepte/autorisierung
-sourceHash: 87b5e5f05a3125350b68ff4f941b019de6eb8989
+sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
 ---
 
 Control Center beantwortet zwei Autorisierungsfragen, und die beiden meinen
@@ -11,58 +11,13 @@ Menschen, Rollen und Repositories. **„Darf dieser Agent diese Wirkung
 auslösen?“** betrifft Aktionen, Argumente und den Wirkungsradius — das steht
 unter [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/).
 
-Diese Seite ist die erste Frage, und dazu die Aufzeichnung, die beide
-hinterlassen.
-
-## Ein Entscheidungspunkt
-
-Jede Autorisierungsentscheidung auf Menschenseite läuft durch eine einzige
-Funktion:
-
-```
-can(principal, permission, resource) → allow | deny + why
-```
-
-Eine **Berechtigung** hat die Form `<domain>:<tier>` — `tickets:write`,
-`members:administer`, `repos:read`. Der Katalog ist **abgeleitet**, nicht von
-Hand geschrieben: Er wird aus der Operationsoberfläche selbst berechnet (das
-Namenspräfix der Operation liefert die Domäne, die Mindestrolle, die sie schon
-erzwingt, die Stufe). So tragen alle ~550 Operationen eine Berechtigung, ohne
-dass jemand eine eintippt.
-
-Genau diese Ableitung ist es wert, geschützt zu werden. Eine NEUE Operation
-ist damit von vornherein an eine Berechtigung gebunden — beim von Hand
-annotierten Modell vergisst jemand etwas, und das Vergessene ist das Gate.
-Ein Ratchet-Test hält die resultierende Domänenmenge fest. Eine Operation
-unter einem neuen Präfix hinzuzufügen ist damit eine Namensentscheidung, die
-ein Mensch trifft, und kein Versehen.
-
-Die vier Stufen bilden die eingebauten Rollen genau ab:
-
-| Stufe | Mindestrolle | Beispiel |
-|---|---|---|
-| `read` | Gast | `tickets:read` |
-| `write` | Mitglied | `tickets:write` |
-| `administer` | Admin | `members:administer` |
-| `own` | Eigentümer | `workspace:own` |
+Diese Seite ist die erste Frage, und dazu die Aufzeichnung, die beide hinterlassen. Jede Entscheidung fällt auf dem Server; ein Client blendet nur Steuerelemente aus, die abgelehnt würden.
 
 ## Rollen
 
-Fünf eingebaute Rollen — **Eigentümer, Admin, Mitglied, Betrachter, Gast** —
-sind Voreinstellungen auf diesem Katalog. Die Eigentümerschaft ist ein
-einzelner Platz pro Arbeitsbereich und wird ausdrücklich mit **Besitz
-übertragen** weitergegeben (ein Eigentümer, der geht, lässt sich sonst nicht
-entfernen: die SCIM-Deprovisionierung lehnt jeden Arbeitsbereichs-Eigentümer
-ab — zuerst übertragen).
+Fünf eingebaute Rollen, **Eigentümer, Admin, Mitglied, Betrachter, Gast**, bestimmen, was eine Person in einem Arbeitsbereich tun darf (siehe [Mitglieder verwalten](/de-DE/handbuch/anleitungen/mitglieder-verwalten/#rolle-oder-repository-zugriff-ändern)). Die Eigentümerschaft ist ein einzelner Platz pro Arbeitsbereich und wird ausdrücklich mit **Besitz übertragen** weitergegeben. Die Single-Sign-on-Deprovisionierung lehnt einen Arbeitsbereichs-Eigentümer ab, daher zuerst übertragen.
 
-**Benutzerdefinierte Rollen nehmen nur weg.** Eine benutzerdefinierte Rolle
-nennt eine Basisvorlage (`admin`, `member`, `viewer` oder `guest` — nie
-`owner`) und eine Menge von Berechtigungen, die davon ENTFERNT werden —
-„Admin, kann aber keine Mitglieder verwalten“. Sie kann nie mehr gewähren als
-ihre Basis. Genau deshalb lassen sie sich in einer bestehenden Installation
-einführen: jede bestehende Prüfung bleibt eine verlässliche Obergrenze.
-Mitglieder führen sie als `custom:<id>`, und ein Client, der zu alt ist, um
-diesen Wert zu verstehen, fällt auf Gast zurück, statt zu raten.
+**Benutzerdefinierte Rollen nehmen nur weg.** Eine benutzerdefinierte Rolle nennt eine Basisvorlage (`admin`, `member`, `viewer` oder `guest` — nie `owner`) und eine Menge von Berechtigungen, die davon ENTFERNT werden: „Admin, kann aber keine Mitglieder verwalten“. Sie kann nie mehr gewähren als ihre Basis. Die App hat noch keinen Editor für benutzerdefinierte Rollen: Eine Rolle wird über die Operation `roles.upsert` des Servers angelegt, danach kann die Mitgliederliste sie zuweisen.
 
 Unter den Rollen liegen **Freigaben pro Repo** (`none` / `read` / `review` /
 `write`, siehe [Code ändern braucht den Schreibzugriff](#code-ändern-braucht-den-schreibzugriff)): die Mitgliedschaft im Arbeitsbereich gibt nie stillschweigend mehr
@@ -98,7 +53,15 @@ Einen Bereich, den jemand nicht öffnen kann, wird ihm nirgends angezeigt, auch 
 
 Für eine Unterhaltung, die alle lesen sollen, lege den Bereich ohne Repositorys an oder nur mit Repositorys, die alle lesen können.
 
-Ein [geteilter Ordner in der Seitenleiste](/de-DE/handbuch/anleitungen/bereiche/#einen-ordner-teilen) gibt seine Rolle nur an die darin abgelegten Bereiche weiter und nicht mehr: Er ersetzt die Einladung zu jedem Bereich, nie aber die Repo-Freigabe oder das Lesen über die Forge.
+## Dokumente, Ordner und Bereiche teilen
+
+Manches wird einzeln geteilt, mit einer Rolle an genau diesem Objekt:
+
+- **Dokumente** sind bis zum Teilen nur für ihren Ersteller sichtbar. **Betrachter** liest, **Editor** ändert zusätzlich, **Verantwortlich** teilt und löscht zusätzlich. Ein Dokument kann mit Personen, Agenten, Teams oder allen Mitgliedern des Arbeitsbereichs geteilt werden.
+- **Ordner in der Seitenleiste** sind bis zum Teilen mit Personen oder dem ganzen Arbeitsbereich nur für ihren Ersteller sichtbar, mit denselben drei Rollen. Die Rolle eines Ordners gilt für die darin abgelegten Bereiche (siehe [Einen Ordner teilen](/de-DE/handbuch/anleitungen/bereiche/#einen-ordner-teilen)).
+- **Ein privater Bereich** ist nur für die Personen offen, die darin einen Platz haben. Sein Eigentümer nimmt andere auf und löscht ihn. Ein Admin des Arbeitsbereichs kann ihn übergeben oder löschen, aber nicht lesen.
+
+Freigaben ersetzen nie den Repository-Teil: Ein Bereich mit Repositorys braucht weiterhin die Lesefreigabe des Lesenden und Forge-Lesezugriff auf jedes davon. Wird ein Mitglied entfernt, benennt der Admin, wer die Dokumente übernimmt, die nur dieses Mitglied besaß.
 
 ## Der Serverinhaber
 
@@ -110,7 +73,7 @@ Die Person, die den Server eingerichtet hat, ist sein **Inhaber**. Der Server h�
 - Die Host-Shell im serverseitigen Terminal öffnen. Alle anderen bekommen ein Terminal in der Sandbox, mit den Grenzen eines Agenten, in den Verzeichnissen des Arbeitsbereichs.
 - Den eingebetteten Code-Editor öffnen. Er läuft als eigener Benutzer des Servers, mit seinem Terminal, Aufgaben und Erweiterungen.
 - Einen Pull Request oder den Worktree einer Unterhaltung in einem nativen Editor öffnen. Der Editor startet auf dem Bildschirm des Servers, als Benutzer des Servers.
-- Die Definition einer [Umgebung](/de-DE/handbuch/anleitungen/environments/) speichern oder genehmigen, die auf dem Host etwas ausführt: Platzierung auf dem Host, eine Prüfung, die einen Befehl ausführt, oder eine Bereitstellungs- oder Archivierungsaufgabe.
+- Eine Definition einer [Umgebung](/de-DE/handbuch/referenz/environments/#wer-eine-definition-speichern-kann) speichern oder genehmigen, die auf dem Host etwas ausführt: Platzierung auf dem Host, eine Prüfung, die einen Befehl ausführt, oder eine Bereitstellungs- oder Archivierungsaufgabe.
 - Agenten auf einem Server ausführen, dessen Maschine keine Sandbox hat. Alle anderen Läufe werden dort abgewiesen, außer der Inhaber hat den Server mit `--sandbox off` gestartet; dann laufen die Agenten jedes Mitglieds ohne Einschränkung (siehe [Agenten auf einem Host ohne Sandbox](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/#agenten-auf-einem-host-ohne-sandbox)).
 - Einen Repository-Checkout verknüpfen, der außerhalb des eigenen Speichers des Arbeitsbereichs liegt, einen schon verknüpften vor dieser Regel bestätigen und beim Hinzufügen eines Repositorys die Ordner des Servers durchsuchen (siehe [Repositorys hinzufügen](/de-DE/handbuch/anleitungen/repos-hinzufuegen/)).
 - Jeden laufenden Agentenprozess auf dem Server sehen und stoppen. Alle anderen sehen und stoppen nur laufende Agentenläufe in Arbeitsbereichen, denen sie angehören.
@@ -119,67 +82,28 @@ Die Person, die den Server eingerichtet hat, ist sein **Inhaber**. Der Server h�
   des Servers ausführt oder dessen privates Netzwerk erreicht (siehe
   [Arbeitsbereich-Server](/de-DE/handbuch/anleitungen/mcp-server/#arbeitsbereich-server)).
 - Die E-Mail-Adresse einer Person bestätigen, damit Single Sign-on sie zuordnen kann (siehe [Mit einem OpenID-Connect-Provider verbinden](/de-DE/handbuch/anleitungen/sso-oidc/#wie-anmeldungen-zu-bestehenden-konten-passen)).
-- Installationsweite Einstellungen ändern: SSO, Anbieter-Zugangsdaten, den MCP-Endpunkt und sein Token, die Modellverwaltung, Connect und Sicherungen der ganzen Installation. Diese Operationen deklarieren **Serverautorität** und werden für alle anderen abgelehnt.
-
-Absichtlich gibt es genau eine Betreiberidentität und genau eine Definition davon.
+- Installationsweite Einstellungen ändern: SSO, Anbieter-Zugangsdaten, den MCP-Endpunkt und sein Token, die Modellverwaltung, Connect und Sicherungen der gesamten Installation.
 
 ## Das Audit-Protokoll
 
-Jede Autorisierungsentscheidung — **Zulassen und Ablehnen** — wird an ein
-Audit-Protokoll angehängt, das pro Arbeitsbereich geführt und über Hashes
-verkettet ist.
+Jede Entscheidung der Guardrails, **Zulassen und Ablehnen**, wird an ein Audit-Protokoll je Arbeitsbereich mit Hash-Verkettung angehängt und unter **Audit-Protokoll der Berechtigungen** auf **Einstellungen → Arbeitsbereich → Agent-Berechtigungen** angezeigt. Jeder Eintrag verzeichnet, wer gehandelt hat, für welche Person, die Aktion, die Entscheidung und **die Regel, die entschieden hat**. So beantwortet er die Frage, was ein Agent tatsächlich getan hat und wer es genehmigt hat, und nicht nur, was blockiert wurde.
 
-Ein Protokoll nur mit Ablehnungen beantwortet „Was haben wir blockiert?“,
-aber nicht „Was hat dieser Agent tatsächlich getan, und wer hat es
-autorisiert?“. Mit dieser Frage beginnt eine Vorfallprüfung. Jeder Eintrag
-hält deshalb die ganze Zuschreibungskette fest: den handelnden Prinzipal, den
-Menschen, in dessen Auftrag er gehandelt hat, die Delegation, über die er
-gekommen ist, die Aktion und ihre Argumente (als Digest), die Entscheidung
-und **die Regel, die entschieden hat**.
+Die Einträge sind verkettet: Der Hash jedes Eintrags umfasst den des vorherigen, sodass das Bearbeiten, Löschen oder Umordnen einer Zeile jeden Hash danach bricht. **Kette prüfen** leitet das Ganze neu ab und nennt das erste Glied, das nicht hält.
 
-Die Einträge sind verkettet: der Hash eines Eintrags umfasst den des
-vorherigen. Wer eine Zeile ändert, löscht oder umordnet, bricht damit jeden
-Hash danach. **Kette prüfen** leitet das Ganze neu ab und nennt das erste
-Glied, das nicht hält. Ein Audit-Protokoll, das du nicht prüfen kannst, ist
-ein Protokoll. Eines, das du neu ableiten kannst, ist ein Beweis.
+Das Protokoll wird 180 Tage aufbewahrt. Ältere Einträge werden durch einen Checkpoint ersetzt, der den Hash des zuletzt entfernten Eintrags trägt, sodass das Verbleibende weiterhin prüfbar ist.
 
-Zwei Folgen, die du kennen solltest:
+### Das Audit-Protokoll
 
-- Die Audit-Tabelle ist **von der altersbasierten Bereinigung ausgenommen**.
-  Eine Hash-Kette lässt sich nicht aus der Mitte kürzen. Aufbewahrt wird durch
-  Export und anschließendes Kürzen, und das Kürzen hinterlässt einen
-  Checkpoint mit dem End-Hash des entfernten Abschnitts. Was bleibt, lässt
-  sich so weiterhin bis zum Anfang prüfen.
-- Es steht **neben** der Aktivitätschronologie, nicht darüber. Die Chronologie
-  ist, was Menschen getan haben; hier steht, was autorisiert und abgelehnt
-  wurde. Eine gemeinsame Korrelations-ID liest einen Aufruf über beide.
+**Einstellungen → Server → Audit-Protokoll** beantwortet eine andere Frage: Wer hat was wo geändert, und wie ist es ausgegangen? Es liest zwei Protokolle in einer Tabelle. Der Server-Eigentümer sieht die eigenen Operationen des Servers (Servereinstellungen, SSO, Sicherungen und Ähnliches), erfasst mit den Namen ihrer Argumente, aber nie mit deren Werten. Jeder Arbeitsbereichs-Admin sieht die Aktivität jedes Arbeitsbereichs, den er verwaltet. Filtere nach **Person**, **Arbeitsbereich**, **Ergebnis** (**Erfolgreich**, **Abgelehnt**, **Fehlgeschlagen**) und **Zeit** oder suche; Ablehnungen erscheinen als **Abgelehnt**. Die Seite wird nur dem Server-Eigentümer und Arbeitsbereichs-Admins angezeigt.
 
-Es wird als zeilengetrenntes JSON exportiert und kann an ein SIEM gestreamt
-werden (Splunk, Elastic, Sentinel — ein HTTP-Endpunkt mit einem
-Bearer-Token). Das Streaming ist bewusst Best Effort: Fällt ein SIEM aus,
-darf das einen Tool-Aufruf eines Agenten nie blockieren. Die dauerhafte,
-prüfbare Kopie liegt so oder so auf der Platte.
+## Verwandte Konzepte
 
-## Sitzungen
+- [Guardrails](/de-DE/handbuch/konzepte/schutzregeln/): was ein Agent tun darf und die Regeln hinter jeder Entscheidung
+- [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/): was einen Agentenlauf auf dem Rechner des Servers hält
+- [Arbeitsbereiche](/de-DE/handbuch/konzepte/arbeitsbereiche/): die Grenze, in der jede Rolle und jede Freigabe liegt
 
-Eine Installation kann ein **maximales Sitzungsalter** und ein
-**Inaktivitätszeitlimit** setzen. Beides wird bei der Prüfung der
-Geräteanmeldedaten durchgesetzt, durch die jeder authentifizierte Weg läuft —
-eine Sitzungsgrenze, die ein Client ignorieren könnte, beantwortet einen
-Fragebogen, keinen Angreifer. Eine Installation kann außerdem SSO verlangen.
-Das schaltet die manuelle Kopplung für neue Geräte ab (mit einem
-Aussperrschutz: abgelehnt wird, solange keine funktionierende
-SSO-Verbindung besteht).
+## Verwandte Anleitungen
 
-## Was das nicht ist
-
-- **Keine ACLs pro Objekt.** Es gibt absichtlich keine Berechtigung pro Ticket
-  oder pro Nachricht. Trennung auf Repository-Ebene ist das, wonach Teams
-  tatsächlich fragen, und die gibt es. Freigabe pro Objekt ist eine
-  kombinatorische Oberfläche ohne nachgewiesenen Bedarf hier.
-- **Keine Policy-Engine, die du in einer DSL konfigurierst.** Das Vokabular
-  ist absichtlich geschlossen, damit sich die ganze Richtlinie darstellen,
-  erklären und aufzählen lässt.
-- **Durchgesetzt wird nur auf dem Server.** Prüfungen auf dem Client gibt es
-  nur, damit kein Steuerelement angeboten wird, das abgelehnt würde. Die
-  maßgebliche Entscheidung trifft immer der Server.
+- [Mitglieder verwalten](/de-DE/handbuch/anleitungen/mitglieder-verwalten/): Rollen und Repository-Zugriff
+- [Dokumente und Canvases schreiben](/de-DE/handbuch/anleitungen/dokumente/#ein-dokument-teilen): ein Dokument teilen
+- [Schutzregeln konfigurieren](/de-DE/handbuch/anleitungen/schutzregeln-konfigurieren/)

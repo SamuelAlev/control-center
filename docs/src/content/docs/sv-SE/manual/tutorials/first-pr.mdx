@@ -2,7 +2,7 @@
 title: Granska din första pull request
 description: Öppna en PR i arbetsbänken, läs diffen, kommentera, godkänn och slå ihop.
 slug: sv-SE/handbok/guider/forsta-pr
-sourceHash: 8a87867db559fb398e6581fac38c22ddaaa57795
+sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
 ---
 
 ## Det här bygger du
@@ -14,86 +14,60 @@ I slutet av den här guiden har du:
 - Skickat in ett granskningsutfall
 - Slagit ihop PR:en
 
-Förkunskaper: [Starta din första agent](/sv-SE/handbok/guider/forsta-agent/) genomförd och en öppen pull request på ett repo som är registrerat i den här arbetsytan. För granskningsstegen väljer du en PR som du inte själv har öppnat — knappen **Granskning** är dold på dina egna PR:ar. Sammanslagning fungerar fortfarande på en PR som du har skapat.
+Förkunskaper: [Starta din första agent](/sv-SE/handbok/guider/forsta-agent/) slutförd, och en öppen pull request på ett arkiv som är registrerat i den här arbetsytan och som någon annan har öppnat: knappen **Granskning** är dold på dina egna pull requests. För att slå samman behöver du skrivåtkomst till arkivet.
 
 ## Steg 1: Öppna pull requesten
 
 1. Klicka på **Pull requests** i sidofältet
 2. Hitta din PR och klicka på den
 
-**Kontrollpunkt.** PR:en öppnas som en flikbaserad arbetsbänk — Översikt, Diff, Källkontroll, Chatt, Åtgärder — med fokus på **Översikt**: titeln och åtgärderna, beskrivningen och aktivitetsflödet samt ett sidofält med status, granskare, tilldelade, kontroller och ändrade filer. Om du klickar på en fil där hoppar du till den i fliken Diff. Fliken **PR-granskning** öppnas inte förrän någon begär en AI-granskning.
-
-:::note[Tom kö med uppmaningen ”Anslut GitHub”]
-Det tillståndet betyder att du inte är inloggad på GitHub på _servern_ — din klient har aldrig någon inloggningsuppgift. Klicka på **Logga in på GitHub** under **Inställningar → Du → Profil → Kodvärd** och uppdatera sedan listan.
-:::
+**Kontrollpunkt.** Pull requesten öppnas på fliken **Översikt**, bredvid **Diff**, **Källkontroll**, **Chatt** och **Åtgärder**. Sidopanelen visar **Granskning** och **Slå samman** överst, följt av pull requestens status, granskare, kontroller och ändrade filer.
 
 ## Steg 2: Läs diffen
 
-Öppna fliken **Diff**. Till vänster finns ett filträd som går att fälla ihop, och listen ovanför diffen har en väljare för commit-intervall — begränsa diffen till en enskild commit eller ett spann av dem — plus antalet filer och löpande tillägg och borttagningar.
+Öppna fliken **Diff**. Tryck på `J` och `K` för att flytta mellan filerna och på `V` för att markera filen du har läst som granskad.
 
-Inställningsknappen i diffens verktygsfält styr hur den renderas:
-
-- **Delad** eller **enhetlig** vy
-- **Bryt rader** eller rulla långa rader
-- **Ligaturer i kodteckensnitt**
-
-Markera en fil som visad för att hålla koll på hur långt du har kommit i en stor diff. Tangentbordsnavigering finns i [Tangentbordsgenvägar](/sv-SE/handbok/referens/tangentbordsgenvagar/).
+**Kontrollpunkt.** Filerna du markerade tonas in i filträdet till vänster.
 
 ## Steg 3: Lämna en kommentar i raden
 
-1. Håll muspekaren över en rad i diffen — en liten pillerformad `+`-knapp visas i kanten
-2. Klicka på den för att kommentera raden, eller dra den lodrätt först för att markera ett intervall
-3. Skriv din feedback. Kommentarsfältet erbjuder två sätt att skicka:
-   - **Starta en granskning** (eller **Lägg till i granskning** om en granskning redan pågår) köar kommentaren. Tråden visar **Väntande granskning** tills du skickar in ett utfall i steg 4.
-   - **Lägg till en kommentar** publicerar den till GitHub direkt. Tråden visar **Publicerar…**, sedan **Synkad**, och erbjuder ett nytt försök om publiceringen misslyckas.
+1. Håll muspekaren över en rad i diffen: ett litet `+` visas i kanten
+2. Klicka på det för att kommentera just den raden
+3. Skriv din feedback och klicka på **Starta en granskning**
 
-I den här guiden använder du **Starta en granskning** så att kommentaren går ut tillsammans med utfallet.
+**Kontrollpunkt.** Tråden visar **Väntande granskning**.
 
-:::caution[En köad kommentar finns inte på GitHub än]
-**Starta en granskning** / **Lägg till i granskning** håller kvar kommentaren lokalt tills du skickar in ett utfall. Bara **Lägg till en kommentar** publicerar direkt. Själva _texten_ i granskningen som du skriver i steg 4 är ett separat utkast.
+:::caution[En köad kommentar finns inte på GitHub ännu]
+En kommentar som läggs till med **Starta en granskning** skickas först när du skickar in granskningen i steg 4.
 :::
 
 ## Steg 4: Skicka in en granskning
 
-1. Klicka på **Granskning** på åtgärdsraden i **Översikt** — samma knapp finns också i verktygsfältet på fliken Diff. Den är dold på PR:ar som du själv har skapat och på en stängd eller sammanslagen PR.
-2. Skriv en sammanfattning i kommentarsfältet. Den sparas automatiskt som ett utkast, så du kan stänga överlägget och komma tillbaka.
-3. Välj ett utfall:
-   - **Begär ändringar**
-   - **Kommentar**
-   - **Godkänn**
+1. Klicka på **Granskning** överst i sidopanelen
+2. Skriv en sammanfattning i kommentarsfältet. Den sparas som ett utkast, så du kan stänga den och komma tillbaka.
+3. Klicka på **Godkänn**
 
-Utfallet är knappen. Efter **Godkänn** eller **Begär ändringar** byter knappen etikett till **Godkänd** eller **Ändringar begärda**. Ett utfall av typen **Kommentar** lämnar den märkt **Granskning**.
-
-**Kontrollpunkt.** Knappen visar ”Godkänd” eller ”Ändringar begärda” om du valde något av dessa två.
+**Kontrollpunkt.** Knappen visar nu **Godkänd**, och din kommentar i raden publiceras tillsammans med granskningen.
 
 ## Steg 5: Slå ihop
 
-Knappen **Slå samman** visas närhelst GitHub rapporterar att PR:en kan slås ihop — den är inte beroende av ditt eget godkännande. Färgen visar beredskap snarare än behörighet: primär när nödvändiga godkännanden och kontroller är gröna, sekundär medan en kontroll fortfarande körs, destruktiv när en begärd granskare inte har godkänt eller en kontroll misslyckas.
+1. Klicka på **Slå samman** överst i sidopanelen
+2. Välj **Squasha och slå samman**
+3. Redigera den förifyllda commit-titeln och commit-beskrivningen om du vill
+4. Klicka på **Slå samman pull request**
 
-1. Klicka på **Slå samman**
-2. Välj en metod: **Squasha och slå samman**, **Skapa en merge-commit** eller **Rebasa och slå samman**
-3. För de två första redigerar du den förifyllda commit-titeln och commit-meddelandet
-4. Bekräfta
-
-Eventuella kvarstående problem — ”Kontroller misslyckas”, ”Vissa granskningar väntar” — listas i den utfällbara rutan innan du bekräftar.
+Allt som fortfarande står i vägen, till exempel ”Kontroller misslyckas” eller ”Vissa granskningar väntar”, listas innan du bekräftar.
 
 :::caution[Sammanslagning går inte att ångra]
-Sammanslagning pushar commits till GitHub. Den hamnar aldrig i Control Centers ångra-stack och kan inte ångras härifrån.
+Sammanslagning ändrar arkivet på GitHub och kan inte ångras från Control Center.
 :::
 
-När du har slagit ihop utlöses domänhändelsen `PrMerged`; analys och aviseringar konsumerar den. Se [Domänhändelser](/sv-SE/handbok/referens/domanhandelser/) för vad mer som lyssnar.
+**Kontrollpunkt.** Meddelandet ”Pull request sammanslagen” visas och pull requestens status visar **Sammanslagen**.
 
-## Granska med AI
-
-Control Center kan sätta en granskningspipeline på en öppen PR, men bara när du ber om det: mallen `pr_review` har bara en manuell trigger, inget annat.
-
-1. Öppna överflödesmenyn på åtgärdsraden i **Översikt** och välj **Fråga AI**. Control Center startar körningen och öppnar fliken **PR-granskning**, så att du kan följa specialisternas arbete.
-2. Granskaragenterna registrerar sina fynd som granskningsnoder i PR:ens yta; ett sista steg sammanställer dem till en rapport.
-
-Pipelinen publicerar medvetet ingenting på GitHub — den avslutas efter sammanställningen. Publiceringen är ett separat steg som du tar själv, med knappen **Publicera till GitHub** på fliken **PR-granskning**. Se [Använd AI-driven granskning](/sv-SE/handbok/how-to-guider/ai-granskning/).
+Om du vill att agenter ska granska en pull request åt dig, se [Använd AI-driven granskning](/sv-SE/handbok/how-to-guider/ai-granskning/).
 
 ## Sammanfattning
 
-Du öppnade en PR i arbetsbänken, läste diffen med syntaxmarkering, lämnade en kommentar i raden, skickade in ett utfall och slog ihop — utan att lämna appen.
+Du öppnade en PR i arbetsbänken, läste diffen, lämnade en kommentar i raden, godkände den och slog ihop — utan att lämna appen.
 
 **Nästa:** [Bygg din första pipeline](/sv-SE/handbok/guider/forsta-pipeline/) för att automatisera arbetsflöden i flera steg.

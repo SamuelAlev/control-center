@@ -8,6 +8,8 @@ import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart'
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_config.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_step.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
@@ -20,14 +22,12 @@ import 'package:cc_domain/features/pipelines/domain/entities/step_result.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_trigger.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/goal_pursuit_port.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_budget_gate.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_body_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_engine.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_validator.dart';
 import 'package:cc_domain/features/pipelines/domain/services/step_process_registry.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/goal_pursue_config.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/goal_pursue_step.dart';
 import 'package:test/test.dart';
 
 class _Runs implements PipelineRunRepository {
@@ -127,21 +127,21 @@ class _Runs implements PipelineRunRepository {
 
   @override
   Future<PipelineRun?> activeForDedupKey({
-    required String templateId,
+    required String pipelineId,
     required String workspaceId,
     required String dedupKey,
   }) async => null;
 
   @override
-  Future<int> activeRunCountForTemplate({
+  Future<int> activeRunCountForPipeline({
     required String workspaceId,
-    required String templateId,
+    required String pipelineId,
   }) async => 0;
 
   @override
-  Future<PipelineRun?> nextQueuedRunForTemplate({
+  Future<PipelineRun?> nextQueuedRunForPipeline({
     required String workspaceId,
-    required String templateId,
+    required String pipelineId,
   }) async => null;
 
   @override
@@ -149,7 +149,7 @@ class _Runs implements PipelineRunRepository {
       throw UnsupportedError('${invocation.memberName} not stubbed');
 }
 
-class _Templates implements PipelineTemplateRepository {
+class _Pipelines implements PipelineRepository {
   final Map<String, PipelineDefinition> byId = {};
 
   @override
@@ -315,7 +315,7 @@ PipelineNodeConfig _pursueConfig({Map<String, Object?>? extras}) =>
 /// unless [firstBody] names another body.
 PipelineDefinition _definition({String firstBody = kGoalPursueBodyKey}) =>
     PipelineDefinition(
-      templateId: 'tpl',
+      pipelineId: 'tpl',
       workspaceId: 'ws',
       name: 'Pursue',
       steps: [
@@ -364,7 +364,7 @@ Future<void> _until(bool Function() condition, {String? reason}) async {
 
 void main() {
   late _Runs runs;
-  late _Templates templates;
+  late _Pipelines pipelines;
   late PipelineBodyRegistry bodies;
   late PipelineEngine engine;
   late _Pursuits pursuits;
@@ -373,7 +373,7 @@ void main() {
 
   setUp(() {
     runs = _Runs();
-    templates = _Templates();
+    pipelines = _Pipelines();
     bodies = PipelineBodyRegistry();
     pursuits = _Pursuits();
     gate = _Gate();
@@ -390,7 +390,7 @@ void main() {
       );
     registerGoalPursueBody(
       bodies,
-      templateRepository: templates,
+      pipelineRepository: pipelines,
       agentRepository: _Agents(),
       messagingPort: _Messaging(),
       runRepository: runs,
@@ -398,7 +398,7 @@ void main() {
     );
     engine = PipelineEngine(
       bodies: bodies,
-      templates: templates,
+      pipelines: pipelines,
       repository: runs,
       eventBus: DomainEventBus(),
       stepProcessRegistry: StepProcessRegistry(),
@@ -411,7 +411,7 @@ void main() {
       .firstOrNull;
 
   Future<PipelineRun> startSuspended() async {
-    templates.byId['ws/tpl'] = _definition();
+    pipelines.byId['ws/tpl'] = _definition();
     final run = (await engine.start(
       'tpl',
       workspaceId: 'ws',
@@ -646,7 +646,7 @@ void main() {
     test('the validator refuses a bad goal.pursue step at save time', () {
       final def = _definition();
       final broken = PipelineDefinition(
-        templateId: def.templateId,
+        pipelineId: def.pipelineId,
         workspaceId: def.workspaceId,
         name: def.name,
         steps: [
@@ -693,7 +693,7 @@ void main() {
     test(
       'holds the remaining steps, tells once, and resumes when raised',
       () async {
-        templates.byId['ws/tpl'] = _definition(firstBody: 'spend');
+        pipelines.byId['ws/tpl'] = _definition(firstBody: 'spend');
         // A fresh run held from its first dispatch.
         gate.atCap = true;
         final held = (await engine.start('tpl', workspaceId: 'ws'))!;
@@ -731,7 +731,7 @@ void main() {
         gate.atCap = true;
         return StepResult.ok();
       });
-      templates.byId['ws/tpl'] = _definition(firstBody: 'spend-then-cap');
+      pipelines.byId['ws/tpl'] = _definition(firstBody: 'spend-then-cap');
       final run = (await engine.start('tpl', workspaceId: 'ws'))!;
       await _until(
         () => runs.runs[run.id]!.status == PipelineRunStatus.suspended,

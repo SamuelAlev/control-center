@@ -1,0 +1,67 @@
+---
+title: Zapraszanie i zarządzanie członkami
+description: Zapraszaj osoby do obszaru roboczego, ustawiaj ich rolę i dostęp do repozytoriów, przekazuj własność i usuwaj członków.
+slug: pl-PL/podrecznik/poradniki/zapraszanie-czlonkow
+sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+---
+
+Musisz być administratorem obszaru roboczego, aby korzystać ze wszystkiego na tej stronie oprócz **Profil i tożsamość**. Członkowie znajdują się w **Ustawienia → Obszar roboczy → Członkowie**.
+
+## Zaproś kogoś
+
+1. Otwórz **Ustawienia → Obszar roboczy → Członkowie** i kliknij **Zaproś członka**.
+2. W polu **Rola** wybierz: **Członek**, **Administrator**, **Obserwator** lub **Gość**.
+3. Wybierz, kiedy zaproszenie **Wygasa po**: **1 dzień**, **7 dni** lub **30 dni**.
+4. W sekcji **Dostęp do repozytoriów** zaznacz każde repozytorium do udostępnienia i wybierz **Odczyt**, **Recenzja** lub **Napisz**. Repozytoria, których nie zaznaczysz, pozostają dla nich ukryte.
+5. Kliknij **Utwórz zaproszenie**.
+6. Wyślij **Link zapraszający** lub **Kod jednorazowy** albo pozwól im zeskanować kod QR. Kod jest pokazywany tylko raz.
+
+Osoba otwiera link albo wkleja kod w pole **Kod zaproszenia** podczas łączenia się z Twoim serwerem. To tworzy jej konto i paruje jej urządzenie.
+
+Jeśli okno pokazuje **Zaproszenie wskazuje adres lokalny**, osoby z innych maszyn nie mogą jeszcze dotrzeć do Twojego serwera. Zobacz [Upewnij się, że serwer jest osiągalny](/pl-PL/podrecznik/poradniki/laczenie-ze-zdalnym-serwerem/#upewnij-się-że-serwer-jest-osiągalny).
+
+Zaproszenia pozostają widoczne na liście członków wraz ze swoim statusem. **Cofnij** anuluje otwarte zaproszenie.
+
+## Zmień rolę lub dostęp do repozytoriów
+
+W wierszu członka wybierz nową rolę z menu ról albo kliknij **Dostęp do repozytorium**, aby ustawić jego poziom dla każdego repozytorium.
+
+| Rola     | Może                                                                                                        |
+| --- | --- |
+| **Osoba odpowiedzialna** | Wszystko, łącznie z usunięciem obszaru roboczego. Jedna na obszar roboczy. |
+| **Administrator** | Zarządzanie członkami, zaproszeniami, ustawieniami i operacjami destrukcyjnymi. |
+| **Członek** | Codzienna praca: wiadomości, zgłoszenia, uruchomienia agentów. |
+| **Obserwator**, **Gość** | Tylko odczyt. Pliki wyglądające na sekrety, na przykład `.env`, są przed nimi ukryte. |
+
+Tylko właściciel może zmienić rolę innego administratora. Uprawnienie do repozytorium otwiera kod tylko wtedy, gdy własne konto członka u dostawcy kodu także może czytać to repozytorium. Jeśli nie może, uprawnienie zostaje zapisane z ostrzeżeniem, na przykład „Zapisano. Ich konto GitHub nie może jeszcze czytać tego repozytorium, więc pozostaje dla nich ukryte.” Zobacz [Autoryzacja](/pl-PL/podrecznik/koncepcje/autoryzacja/#kod-podąża-za-hostingiem-kodu).
+
+## Przekaż własność
+
+Właściciel przekazuje obszar roboczy istniejącemu administratorowi: najpierw ustaw mu rolę **Administrator**, potem kliknij **Przenieś własność** w jego wierszu i potwierdź. Ty stajesz się administratorem.
+
+## Usuń członka
+
+Kliknij **Usuń** w jego wierszu i potwierdź. Od razu traci dostęp, wraz ze swoimi uprawnieniami do repozytoriów. W tym obszarze roboczym:
+
+- uruchomienia działające w jego imieniu są zatrzymywane,
+- jego oczekujące wybudzenia są anulowane, a aktywne cele wstrzymane,
+- jego kolejkowane wiadomości sterujące są usuwane.
+
+Jeśli jest jedynym właścicielem jakichkolwiek dokumentów, okno poprosi Cię o wybranie dla nich **Nowy właściciel**; bez tego usunięcie zostanie odrzucone.
+
+Właściciela nie można usunąć (najpierw przekaż własność), a administratora może usunąć tylko właściciel.
+
+## Ustaw swój profil dla tego obszaru roboczego
+
+**Ustawienia → Obszar roboczy → Profil i tożsamość** zawiera Twoją **Nazwę wyświetlaną**, **Adres e-mail**, **Nazwę autora w gicie** i **E-mail autora w gicie** w tym obszarze roboczym. Puste pola używają wartości z Twojego konta. Autor w gicie jest używany dla Twoich commitów tylko wtedy, gdy Twoje logowanie u dostawcy kodu nie podaje zweryfikowanego adresu.
+
+## Powiązane poradniki
+
+- [Sparuj urządzenie](/pl-PL/podrecznik/poradniki/parowanie-urzadzenia/)
+- [Dodaj repozytoria do obszaru roboczego](/pl-PL/podrecznik/poradniki/dodawanie-repozytoriow/)
+- [Twórz dokumenty i płótna](/pl-PL/podrecznik/poradniki/dokumenty/)
+
+## Powiązane koncepcje
+
+- [Autoryzacja](/pl-PL/podrecznik/koncepcje/autoryzacja/)
+- [Praca wieloosobowa](/pl-PL/podrecznik/koncepcje/wieloosobowosc/)

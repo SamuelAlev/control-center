@@ -1,64 +1,39 @@
 ---
 title: Hantera arbetsytans minne
-description: Granska, rätta och rensa fakta och policyer som agenter har skrivit in i en arbetsyta.
+description: Granska, rätta och rensa fakta och policyer som agenter har skrivit i en arbetsyta, och besluta om de förbättringar de föreslår.
 slug: sv-SE/handbok/how-to-guider/hantera-minne
-sourceHash: 881f39402d3ad23b4602b5e575daaec404c71c3b
+sourceHash: b1fa50e5e03eb29c0792dcac0ff7170d361991f3
 ---
 
-Den här guiden visar hur du arbetar med en arbetsytas kunskapslager.
+Minnet finns under **Inställningar → Arbetsyta → Minne**, i fyra flikar: **Fakta**, **Policyer**, **Förbättringar** och **Kunskapsgraf**.
 
-Det viktiga att känna till innan du börjar: **minnesgränssnittet är en yta för granskning, inte för författande.** Fakta och policyer skrivs av agenter — via `propose_fact` och `propose_policy`, med `supersede_fact` och `supersede_policy` för att ersätta dem. `remember` skriver ett sessionsbundet objekt på hot-tier-nivån som `consolidate_memory` senare kan befordra till en fakta. Inspelade mötesbeslut skördas in i domänen `decisions`; det finns ingen skörd för slutförda agentkörningar. Det du gör här är att läsa vad de skrev, rätta det, inaktivera det eller ta bort det.
-
-Minnet finns under **Inställningar → Arbetsyta → Minne** (`/workspaces/<id>/settings/memory`). Det är inte en destination på sidofältets översta nivå.
-
-## De tre flikarna
-
-Sidan har exakt tre flikar. Fakta och Policyer visar en aktuell räknare; grafen gör det inte:
-
-- **Fakta** — varje fakta i arbetsytan, med en räknare över de som inte är ersatta
-- **Policyer** — normativa regler grupperade efter domän, med en räknare över de aktiva
-- **Kunskapsgraf** — en interaktiv nodcanvas över domäner, ämnen, fakta och policyer
-
-Domäner är inget du skapar. En domän uppstår när en agent skriver in den första faktan eller policyn i den; det finns ingen kontroll för att skapa domäner någonstans i gränssnittet.
+Du granskar och rättar minnet här; agenter skriver det. Det finns ingen knapp för **Lägg till fakta** eller **Lägg till policy**. Vill du lägga något i minnet berättar du det för en agent.
 
 ## Granska och rätta en fakta
 
 1. Öppna fliken **Fakta**.
-2. Använd sökrutan för att begränsa listan. Det är ett enkelt delsträngsfilter över varje faktas domän, ämne och innehåll — inget nyckelordsindex, ingen rangordning.
-3. Använd omfångsfiltret för att visa alla omfång, endast arbetsyteövergripande fakta eller en enskild repos fakta.
-4. Använd sorteringsväxlaren för att ordna efter senaste eller tillförlitlighet.
-5. Klicka på en faktas redigeringskontroll.
+2. Begränsa listan med sökrutan, typfiltren, omfångsfiltret (alla omfång, arbetsytevida eller ett repo) och sorteringen **Senaste** / **Tillförlitlighet**.
+3. Klicka på ett faktum för att öppna dess sida.
+4. Klicka på **Redigera**, ändra dess domän, ämne, innehåll eller tillförlitlighet, och spara.
 
-Redigeringsdialogen låter dig ändra:
-
-- **Domän** — flytta en fakta mellan domäner
-- **Ämne** — dess korta etikett
-- **Innehåll** — själva kunskapstexten
-- **Tillförlitlighet** — ett reglage med steg om 5 %
-
-Spara för att skriva tillbaka den. Det finns ingen **Lägg till fakta**-knapp; dialogen öppnas bara på en befintlig rad.
-
-## Se ersatta fakta
-
-Fliken Fakta har en växlare för **Visa ersatta**. Ersatta fakta är dolda som standard och visas av den växlaren, och det är där spårbarheten finns — att ersätta tar aldrig bort något.
-
-## Ta bort en fakta
-
-Använd en faktas borttagningskontroll och bekräfta. Det här är en riktig borttagning, inte en ersättning: använd den för fakta som helt enkelt var fel att registrera, och låt agenterna ersätta fakta vars _innehåll_ har förändrats.
+**Ta bort** på faktasidan tar bort det för gott. Använd det för fakta som registrerades felaktigt. När ett faktums innehåll förändras ersätter agenter det i stället, och den gamla versionen finns kvar under filtret **Ersatt**.
 
 ## Hantera policyer
 
-Fliken **Policyer** grupperar aktiva policyer efter domän och flyttar inaktiva till ett avsnitt i slutet. Per policy kan du:
+Fliken **Policyer** grupperar policyer efter domän, med inaktiva sist. På en policys rad kan du **Inaktivera** eller **Aktivera** den: det reversibla alternativet och oftast det rätta. Endast aktiva policyer når agentprompter. Öppna en policy för att redigera dess regel, domän eller krävda roll, eller för att ta bort den.
 
-- **Redigera** den
-- **Ta bort** den
-- **Inaktivera** / **Aktivera** den — det återställbara alternativet och oftast rätt. Endast aktiva policyer når agentprompter.
+## Besluta om förbättringar
 
-Precis som för fakta finns det ingen kontroll för att skapa.
+Efter ett verifierat mål, eller när du skriver `/refine`, kan en agent föreslå ändringar i minnesfakta, policyer, agentanteckningar eller färdigheter. De väntar på fliken **Förbättringar**.
+
+1. Öppna ett förslag för att se vad det ändrar och underlaget bakom det.
+2. Klicka på **Godkänn** eller **Avvisa**.
+
+**Återställ** ångrar en godkänd ändring, så länge ingen har ändrat målet sedan dess. Endast en arbetsytans admin kan besluta om ett förslag som ändrar en färdighet eller en policy för hela arbetsytan. En färdighetsändring måste först klara en utvärdering: klicka på **Kör utvärdering** på förslaget. Se [Utvärdera en färdighet](/sv-SE/handbok/how-to-guider/hantera-skills/#utvärdera-en-skill).
 
 ## Utforska kunskapsgrafen
 
-Fliken **Kunskapsgraf** lägger ut domäner, ämnen, fakta och policyer som en navigerbar nodcanvas — panorera, zooma, dra noder. Att trycka på en nod öppnar dess detaljpanel, och därifrån nås samma redigeringsdialoger. Det är det snabbaste sättet att se vilka domäner som faktiskt har innehåll.
+Fliken **Kunskapsgraf** lägger ut domäner, ämnen, fakta och policyer som en kanvas. Markera en nod för att granska den i sidopanelen, där du också kan aktivera eller inaktivera en policy. Det är det snabbaste sättet att se vilka domäner som faktiskt har innehåll.
 
 ## Redigera en agents arbetsminne
 
@@ -66,35 +41,17 @@ Arbetsminnet är ett privat kladdblock per agent som injiceras i dess prompt vid
 
 **Inställningar → Arbetsyta → Agenter** → välj agenten → fliken **Minne**.
 
-## Åtkomstbehörigheter
+## Sök här och sök med agenter
 
-Åtkomstbehörigheter för minnet mappar en agents roll till en behörighet (`none`, `read`, `write`) per domän. Skriv dem med operationerna `memory_access_grant.*`.
+Sökrutan filtrerar det som sidan har laddat. Agenter söker med `search_memory`, som också rangordnar efter betydelse, så ett faktum du inte hittar här kan ändå nå en agent. Vill du se vad en agent minns frågar du den.
 
-Två saker att förstå om hur de löses ut:
-
-- **Läsningar är fail-open.** Utan en behörighetsrad för ett `(roll, domän)`-par är den effektiva behörigheten `read`. Den enda skrivning som kastar ett fel utan `write` är `propose_policy`. Faktaskrivningar styrs inte av behörigheter.
-- **Behörigheter är nycklade på agentens roll.** Förslagsverktyg sätter en saknad `agent_role` till `general` som standard. En behörighet skriven för en annan roll binder inte de agenterna; det gör däremot en `general`-behörighet.
-
-## Sökningen är inte densamma överallt
-
-Tre olika saker kallas "minnessökning" och de är inte överens:
-
-| Var                                | Vad den gör                                                                                                     |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Sökrutan på fliken Fakta           | Delsträngsfilter över de fakta som redan är inlästa i klienten                                                  |
-| RPC-op:en `memory_fact.search`     | Endast FTS5-sökning på nyckelord — en tunn klient kan inte skicka med en frågeinbäddning, så hybridsökningen förblir intern i värden |
-| Verktyget `search_memory` på agentsidan | `keyword`, `semantic` eller `hybrid` (standard). Hybrid slår samman fyra röster: lexikal, semantisk, temporal och graf |
-
-En agent och minnessidan kommer alltså inte att rangordna samma fråga på samma sätt. När du kontrollerar vad en agent faktiskt kan återkalla, fråga agenten.
-
-## Inbäddningar
-
-Fakta bäddas in **vid skrivtillfället** och bara när inbäddningsmodellen på enheten är installerad. Kontrollera dess status under **Inställningar → Server → Underhåll → Semantisk sökning**. Installera modellen innan agenterna börjar skriva minne om du vill ha semantisk återkallning.
+Rangordning efter betydelse kräver den inbäddningsmodell som körs på enheten. Installera den under **Inställningar → Server → Underhåll → Semantisk sökning** innan agenter börjar skriva minne: fakta som skrivits tidigare bäddas aldrig in.
 
 ## Relaterade guider
 
 - [Skapa och konfigurera en agent](/sv-SE/handbok/how-to-guider/skapa-agent/)
-- [Använd MCP-servern](/sv-SE/handbok/how-to-guider/mcp-server/)
+- [Installera och hantera skills](/sv-SE/handbok/how-to-guider/hantera-skills/)
+- [Arbeta mot ett mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/)
 
 ## Relaterade koncept
 

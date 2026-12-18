@@ -2,169 +2,58 @@
 title: Monitorear ejecuciones de pipeline
 description: Trabaja con la cola de ejecuciones, lee el grafo y el panel de pasos de una ejecución y recupera un paso que falló o que se quedó atascado.
 slug: es-MX/manual/guias/monitorear-pipelines
-sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
+sourceHash: 5a075274547e61600db20798be85b15659850540
 ---
 
-Esta es la página para todo lo que ocurre después de que una ejecución haya
-arrancado: encontrarla, leer qué hizo cada paso y volver a poner en marcha una
-ejecución fallida. Para iniciar una, consulta
-[Ejecutar un pipeline manualmente](/es-MX/manual/guias/ejecutar-pipeline/).
+Para iniciar una ejecución, consulta [Ejecutar un pipeline manualmente](/es-MX/manual/guias/ejecutar-pipeline/).
 
 ## Localizar una ejecución
 
-1. Haz clic en **Pipelines** en la barra lateral del espacio de trabajo. La
-   pantalla es la cola de ejecuciones del espacio de trabajo: todas las
-   ejecuciones, de la más reciente a la más antigua.
-2. Usa la barra izquierda para filtrar. Hay exactamente tres filtros, cada uno
-   con un recuento en vivo: **Todos**, **Running** y **Failed**.
-3. Recorre la tabla con <kbd>↑</kbd>/<kbd>↓</kbd> (o <kbd>j</kbd>/<kbd>k</kbd>)
-   y presiona <kbd>Enter</kbd> para abrir la ejecución enfocada. Hacer clic en
-   una fila hace lo mismo.
+1. Haz clic en **Pipelines** en la barra lateral del espacio de trabajo. Lista todas las ejecuciones del espacio de trabajo, de la más reciente a la más antigua.
+2. Filtra con **Todo**, **En ejecución** o **Error** en la barra lateral izquierda.
+3. Recorre la tabla con <kbd>↑</kbd>/<kbd>↓</kbd> (o <kbd>j</kbd>/<kbd>k</kbd>) y presiona <kbd>Enter</kbd> para abrir la ejecución enfocada, o haz clic en una fila.
 
-Cada fila muestra un glifo de cómo se inició la ejecución (un play para las
-manuales; un glifo de archivo para una vigilancia del grafo de código; en los
-demás casos, el disparador automático). La información sobre herramientas nombra
-el disparador —**Manual**, **PR publicada**, **Cambio de archivo** y demás— y,
-en una ejecución de vigilancia, qué archivos cambiaron. Después vienen el nombre
-del pipeline, una insignia de estado, la duración activa (o la posición en la
-cola, en una ejecución `queued`) y cuánto tiempo hace que arrancó este intento.
-La duración activa excluye los huecos de parada y reinicio en reposo, así que no
-es el tiempo real transcurrido.
+Pasa el cursor sobre el icono inicial de una fila para ver qué inició la ejecución. Una ejecución en cola muestra su lugar en la cola en lugar de una duración.
 
-No hay filtro para las ejecuciones completadas, suspendidas o canceladas, ni
-filtro por plantilla, ni ventana de tiempo, ni una vista del historial de
-ejecuciones por plantilla. Comparar las ejecuciones de una plantilla implica
-recorrer la cola buscando su nombre.
+## Revisar la ejecución
 
-## Leer el detalle de la ejecución
+En la parte superior de la página de una ejecución se muestran su hora de inicio, la duración activa, el avance de pasos («3 de 7 pasos»), el paso en el que falló y por qué, y los botones **Reintentar** y **Eliminar**. Una vez que una ejecución se ha reintentado, el botón de reloj junto a ellos enumera sus intentos; elige uno para ver la ejecución tal como lo dejó ese intento, y **Último intento** para volver.
 
-La página de una ejecución tiene dos partes apiladas.
+Debajo, el gráfico muestra el estado y la duración de cada paso, y lo que sus agentes han costado hasta ahora. Selecciona un paso para abrir su panel:
 
-**La franja de metadatos** lleva la hora de inicio, la duración activa, el
-progreso de pasos («3 de 7 pasos»), un resumen del fallo que nombra el paso que
-se rompió y por qué, y las acciones **Reintentar** y **Eliminar**. Cuando una
-ejecución se reintentó, el botón del reloj que tiene al lado lista sus intentos,
-del más reciente al más antiguo, cada uno con cómo terminó, cuándo empezó y
-cuánto tiempo estuvo activo. Elige un intento anterior para ver la página como
-la dejó ese intento: cada paso muestra la ejecución que le correspondió durante
-ese intento, un paso que solo empezó a ejecutarse en un intento posterior no se
-dibuja como ejecutado y los costos quedan ocultos. **Último intento** regresa a
-la ejecución tal como está. Los intentos hechos antes de que existiera este
-registro no aparecen en la lista.
+- Un aviso **Error** cuando falló, o **Skipped** con el motivo.
+- **Iniciado**, **Finalizado**, **Duración** y, después de un reintento, **Intentos anteriores**.
+- **Entrada** y **Salida**. En un paso de agente, **Salida** es lo que el agente envió con `submit_output`; en un paso bash, la salida estándar del script.
+- **Actividad del agente**: una tarjeta por cada ejecución de agente, con su estado, su costo y una transcripción en vivo de su razonamiento, sus llamadas a herramientas y sus respuestas.
 
-**El lienzo del grafo** dibuja la plantilla con el estado en vivo y la duración
-de cada nodo. Un nodo cuyo paso despachó agentes también muestra lo que han
-costado hasta ahora, y la cifra se actualiza mientras el paso se ejecuta.
-Seleccionar un nodo abre su panel de paso, que enumera los intentos anteriores
-de un paso reintentado.
-
-### Estados de ejecución y de paso
-
-| Estado        | Significado                                       |
-| ------------- | ------------------------------------------------- |
-| **Pending**   | Creada, aún no iniciada                           |
-| **En cola**   | Admitida pero retenida: el tope de ejecuciones en paralelo de esta plantilla está lleno; todavía no hay filas de pasos |
-| **Running**   | En ejecución                                      |
-| **Suspended** | Esperando algo externo — normal, no está atascada |
-| **Completed** | Terminada correctamente                           |
-| **Failed**    | Terminada con un error                            |
-| **Cancelled** | Detenida por un usuario o por el sistema          |
-
-Los pasos tienen esos estados menos **En cola**, más **Skipped**, para una rama
-que un enrutador no tomó (y sus descendientes, ya inalcanzables).
-
-**Suspended** es donde un paso de agente pasa la mayor parte de su vida: un
-agente despachado o una compuerta de aprobación retiene el paso hasta que llega
-su trabajo. Dos redes de seguridad del motor hacen fallar toda la ejecución en
-lugar de reanudarla: un paso suspendido más de 24 horas (`extras.awaitApproval`
-—el cuerpo `orchestration.awaitApproval`— queda exento; `human.gate` no) y un
-paso no idempotente que estaba en curso cuando se detuvo el servidor.
-
-Un paso **Pursue a goal** también queda exento del respaldo de 24 horas: permanece suspendido mientras su objetivo trabaja, y su página enlaza al objetivo. Una ejecución completa también puede quedar **Suspended** porque su orquestación llegó a su tope de costo; la página de la ejecución muestra entonces lo gastado frente al tope y, para quien pidió la ejecución, **Subir límite**.
-
-## Inspeccionar un paso
-
-Selecciona un nodo del lienzo. El panel de paso muestra, en este orden:
-
-- Un aviso **Error** cuando el paso falló, o un aviso **Omitido** con el motivo
-  cuando se omitió.
-- **Iniciado**, **Finalizado** y la duración.
-- **Rama** — el índice de rama, en las ramas paralelas.
-- **Ver conversación** — salta a la conversación en la que se ejecutó el paso.
-  Las conversaciones de pipeline están ocultas en la barra lateral, así que esta
-  es la única forma de entrar.
-- **Entrada** y **Salida**, como JSON plegable.
-- **Actividad del agente** — una tarjeta por cada ejecución de agente que
-  despachó el paso, con su estado, su resumen, su duración y su costo.
-
-En un paso de agente, la **Salida** es la carga útil estructurada que el agente
-envió con `submit_output`, no su texto. El rastro de razonamiento vive en
-**Actividad del agente** y en la conversación que hay detrás de **Ver
-conversación**.
-
-En un paso bash, la **Salida** es el stdout recortado que el script escribió al
-salir con código 0. Una salida distinta de cero hace fallar el paso, con el
-final de stderr como mensaje de error.
+**Suspended** es normal: un paso de agente o una compuerta de aprobación espera ahí hasta que su trabajo llegue. Un paso suspendido por más de 24 horas hace fallar la ejecución, excepto una aprobación de orquestación o un paso **Pursue a goal**, que enlaza con su objetivo mediante **Abrir objetivo**. Una ejecución retenida en el tope de costo de su orquestación muestra lo que gastó; la persona en cuyo nombre actúa puede presionar **Subir límite**. Consulta [Pasos de pipeline](/es-MX/manual/referencia/pasos-de-pipeline/) para ver todos los estados que puede tomar un paso.
 
 ## Recuperar una ejecución fallida
 
-1. Lee el resumen del fallo en la franja de metadatos; nombra el paso que falló.
-   El aviso **Error** del panel de paso tiene el mensaje.
-2. Revisa la **Entrada** del paso: una clave de estado ausente o mal escrita es
-   la causa más común. Un paso de agente de prompt falla directamente y nombra
-   los marcadores sin resolver; un paso bash los sustituye por cadenas vacías y
-   se ejecuta de todos modos, lo que suele aflorar un paso después.
-3. En un paso de agente, abre **Ver conversación** y lee lo que el agente hizo
-   en realidad.
-4. Presiona **Reintentar** en la franja de metadatos. Los pasos completados y
-   omitidos conservan sus salidas; todo lo demás se elimina y se vuelve a
-   ejecutar, y la ejecución vuelve a Running. El reloj de duración se reinicia
-   para este intento, y el intento que reintentaste sigue en el menú de
-   intentos.
+1. Lee el fallo en la página de la ejecución y el aviso **Error** del paso.
+2. Revisa la **Entrada** del paso: una clave de estado ausente o mal escrita es la causa más común. Un paso de prompt falla y nombra los marcadores sin resolver; un paso bash se ejecuta con ellos vacíos.
+3. En un paso de agente, lee su **Actividad del agente**.
+4. Corrige el pipeline si hace falta y luego presiona **Reintentar**. Los pasos completados y omitidos conservan sus salidas; los demás se vuelven a ejecutar.
 
-Causas comunes que conviene revisar primero:
+**Reintentar** aparece solo en una ejecución fallida o cancelada. Causas comunes:
 
-- **Tiempo de espera agotado** — el paso superó su **Tiempo de espera (ms)**.
-  Recuerda que el campo está en milisegundos.
-- **Error del script** — el comando bash salió con un código distinto de cero, o
-  `bash` no está en el `PATH` del host del servidor.
-- **Validación del esquema** — la carga útil que el agente envió con
-  `submit_output` no satisfizo el esquema de salida del paso.
-- **Marcador sin resolver** — un `{{key}}` al que hacía referencia un paso de
-  agente de prompt nunca se escribió aguas arriba. El error nombra cada clave
-  sin resolver.
-- **Cuerpo no registrado** — un paso cuya clave de cuerpo no está registrada
-  avisa al cargar la plantilla y luego simplemente nunca se ejecuta.
+- **Tiempo de espera agotado**: el paso superó su **Tiempo de espera (ms)**, que está en milisegundos.
+- **Error del script**: el comando bash terminó con un código distinto de cero, o `bash` no está en el `PATH` del servidor.
+- **Validación del esquema**: la salida del agente no coincidió con el **Esquema de salida (JSON)** del paso.
+- **Sin espacio**: un paso de agente no tenía espacio donde trabajar; añade un nodo **Open conversation** antes de él.
 
-:::caution[Reintentar solo funciona en una ejecución fallida o cancelada]
-El botón **Reintentar** solo aparece cuando la ejecución está `failed` o
-`cancelled`. El motor devuelve de inmediato para cualquier otro estado.
-:::
+## Detener una ejecución
 
-## Detener un paso atascado
-
-Selecciona el paso en ejecución y presiona el botón **Detener en ejecución** en
-el encabezado del panel de paso. Esto mata el proceso del paso, marca el paso
-como fallido y, por lo tanto, hace fallar toda la ejecución: cada rama hermana
-abierta se cierra junto con él.
-
-En esta pantalla no hay ningún control para cancelar la ejecución.
-`pipeline.cancel` existe como operación RPC y el motor la implementa, pero nada
-de la interfaz de pipelines la llama; **Detener en ejecución** en un paso, o
-**Eliminar** en la ejecución, son los únicos gestos de parada disponibles.
+No hay botón de cancelar. Selecciona el paso en ejecución y presiona **Detener en ejecución** en su panel: el paso falla, y también la ejecución. **Eliminar** borra la ejecución.
 
 ## Seguir el costo
 
-El costo se reporta por paso, en el nodo del paso en el grafo y en cada tarjeta
-de **Actividad del agente**. La cifra de un paso abarca todos sus intentos. En
-la página de detalle no hay un total de la ejecución ni una columna de costo en
-la cola de ejecuciones, así que comparar el costo de dos ejecuciones implica
-sumar sus pasos.
+Cada paso del gráfico muestra su costo, incluidos los reintentos, y cada tarjeta de **Actividad del agente** muestra el costo de su ejecución. La tabla de ejecuciones no tiene columna de costo.
 
 ## Guías relacionadas
 
 - [Ejecutar un pipeline manualmente](/es-MX/manual/guias/ejecutar-pipeline/)
-- [Crear una plantilla de pipeline](/es-MX/manual/guias/crear-pipeline/)
+- [Crear un pipeline](/es-MX/manual/guias/crear-pipeline/)
 - [Administrar costos](/es-MX/manual/guias/administrar-costos/)
 - [Tipos de pasos de pipeline](/es-MX/manual/referencia/pasos-de-pipeline/)
 

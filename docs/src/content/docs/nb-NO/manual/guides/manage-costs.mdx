@@ -2,41 +2,29 @@
 title: Administrer kostnader
 description: Se hva agentene dine bruker, sett et tak på en autonom kjøring og kutt tokenbruken.
 slug: nb-NO/handbok/slik-gjor-du/administrer-kostnader
-sourceHash: 040176a3840653a57c823ce4ff7e3ed9cf071c07
+sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
 ---
 
-Denne veiledningen viser hvordan du ser hva agentkjøringer koster, og hvordan du setter et tak på en autonom kjøring.
-
-## Hvordan kostnader registreres
-
-Hver agentkjøring skriver en kjørelogg som inneholder inndatatokens, utdatatokens, resonneringstokens, bufferleste og bufferskrevne tokens, en estimert kostnad i mikrodollar (milliondeler av en amerikansk dollar) og kostnaden for eventuelle underagenter den startet.
-
-Prisene kommer fra katalogen til models.dev, som bare brukes til å berike modellisten med pris og kontekstvindu — aldri som kilde til modell-id-er. En modell katalogen ikke kan prise, registrerer **$0**, og kjøringer uten kostnad holdes utenfor **Bruk og kostnad**-sammendraget. En lokal Ollama-modell viser derfor ikke noe forbruk i det hele tatt, selv om tokentallene fortsatt registreres. En fastprisordning (kimi-code, et Claude-abonnement) er likestilt bare når katalogen ikke har en pris for modellen som betjente kjøringen; har den det, estimeres kjøringen likevel etter disse satsene. Under en reservekjede prises kjøringen etter modellen som faktisk betjente den, ikke den som ble forespurt.
+Hver agentkjøring registrerer tokenene sine og en beregnet kostnad. Prisene kommer fra models.dev-katalogen; en modell katalogen ikke kan prise, for eksempel en lokal modell, registrerer **$0**, mens tokentallene fortsatt registreres.
 
 ## Se hva du bruker
 
-### Observabilitet → Innsikt
+### Observabilitet
 
-Du kommer dit fra nederst i sidepanelet → **Observabilitet**. Fanen **Bruk** åpnes først (tokentotaler for hele levetiden); bytt til **Innsikt** — den andre fanen — for den viktigste kostnadsflaten:
+Åpne **Observabilitet** fra bunnen av sidepanelet. Fanen **Bruk** viser tokentotaler og aktivitet over tid. Fanen **Innsikt** er hovedvisningen for kostnad:
 
-- En tidsvelger: siste 24 timer, siste 7 dager, siste 30 dager eller all tid
-- Fasetterte filtre på agent, modell, status og rolle, som brikker du kan lukke
-- En KPI-stripe: totale kjøringer, total kostnad, feilrate, cache-rate, tokens per sekund, gjennomsnittlig latenstid og tid til første token, hver med en endring mot forrige periode (skjult på «All tid»)
-- Diagrammer for aktivitet og kostnad, pluss en **kostnad etter rolle**-oversikt som deler forbruket mellom hovedagenten, underagentene og rådgiveren
-- En tabell per agent sortert etter kostnad, de ti øverste med en vis-alle-bryter. Å trykke på en rad filtrerer alle andre flater til den agenten
-- Den detaljerte kjøreloggen, som fester en transkriptskuff for en valgt kjøring
+- Diagrammer for aktivitet og kostnad, og fordeling av kostnad mellom hovedagenten, underagentene og rådgiveren
+- Agentene med høyest kostnad (de ti øverste, med en bryter for alle). Velg én for å filtrere resten av fanen til den agenten
 
-:::note[«All tid» er ikke all tid]
-Kjøringsstrømmen abonnerer på de 2000 nyeste kjøreloggene på tvers av alle arbeidsområder, og filtrerer deretter til det aktive. På en travel server med flere arbeidsområder faller eldre historikk for et stille arbeidsområde utenfor dette vinduet.
-:::
+De andre fanene, og hvilke kjøringer hubben leser, finnes i [Les om Observabilitet](/nb-NO/handbok/slik-gjor-du/observability/).
 
-### Innstillinger → Server → Modellleverandører
+### Bruk av leverandørabonnement
 
-Kortet **Bruk og kostnad** på denne siden viser de siste sju dagene med observert forbruk som ett dollartall, med en oversikt per leverandør og, når en leverandør oppgir det, hvor lang tid det er til neste kvotevindu nullstilles.
+Bruksbrikken i tittellinjen viser hvor mye av hvert tilkoblet leverandørabonnement du har brukt, eller gjenværende saldo på en forhåndsbetalt konto. Åpne den for å se bruksvinduene for hver konto og når de tilbakestilles. En leverandørs side under **Innstillinger → Server → Modellleverandører** og traypanelet viser det samme.
 
 ### Kjøringene til én enkelt agent
 
-**Innstillinger → Arbeidsområde → Agenter** → velg en agent → **Logger** viser kjøringene dens med status, varighet, start- og fullføringstider, PID og adapter. Denne fanen viser **ikke** kostnad — bruk tabellen per agent i Observabilitet → Innsikt til det.
+**Innstillinger → Arbeidsområde → Agenter** → velg en agent → **Logger** viser kjøringene dens. Denne fanen viser ingen kostnad; bruk tabellen per agent på fanen **Innsikt** til det.
 
 ## Sett et tak på en autonom kjøring
 
@@ -55,47 +43,20 @@ Disse kjøringene har et kostnadstak. En kjøring du starter ved å sende en mel
 | En kjøring en tidsplan eller overvåking starter | 5 dollar; tidsplanen stopper ved sin egen kostnadsgrense (50 dollar med mindre du oppgir `--budget`, eller arbeidsområdets standard) |
 | Gjennomgangen etter et mål, eller `/refine` | 1 dollar |
 
-- En kjøring med tak stopper når det prisede forbruket når taket, i den innebygde harnessen, Claude Code og ACP-agenter. Ved 90 % styrer den innebygde harnessen og Claude Code først agenten til å runde av og legge igjen en ryddig overlevering, slik at den ikke dør midt i en oppgave. En ACP-agent avbrytes ved taket.
-- Målets _gjenværende_ budsjett føres inn i hvert segment, slik at et eksplisitt budsjett aldri overskrides med et helt segment.
-- `--days N` legger til en frist, og `--max N` et tak på antall segmenter. Begge er valgfrie; uten dem er målet begrenset av kostnad og av stoppen ved manglende fremdrift.
+- En kjøring med tak stopper når den prisede kostnaden når taket.
 - Et mål som treffer budsjettet sitt, stopper ved **Budsjett brukt opp** og fortsetter bare med et høyere budsjett, som bare personen som startet det, kan gi.
-- En pipeline-kjøring holdt ved orkestreringens tak venter til den som ba om den, trykker **Øk grensen** på pipeline-kjøringens side. Den nye grensen må være over den gamle og det som er brukt, høyst 1,000 dollar, og et tak fjernes aldri.
-
-Siden taket er priset, når en modell katalogen ikke kan prise, aldri fram til det. En slik kjøring begrenses i stedet av vakten mot gjentakelsesløkker, av målets stopp ved manglende fremdrift og at det gir opp etter tre påfølgende feil, og av deg.
-
-En melding i et område, en @-nevning, eller et pipeline-steg utenfor en orkestrering med tak, har ikke noe eget kostnadstak. Kjøringen avsluttes når modellen stopper, når du stopper den, eller når vakten mot gjentakelsesløkker styrer den.
+- En pipeline-kjøring holdt ved orkestreringens tak venter til den som ba om den, trykker **Øk grensen** på pipeline-kjøringens side.
 
 ## Kutt tokenbruken
 
-### Komprimer en lang samtale
-
-Skriv `/compact` i skrivefeltet til området. Kommandoen fanges opp på klientsiden og havner aldri i transkriptet; serveren folder eldre historikk inn i et forankret sammendrag, og samtalen fortsetter på den komprimerte konteksten.
-
-Komprimering avvises mens en agent er midt i en tur, og når det ikke finnes noe gammelt nok å folde. Det innebygde harnesset komprimerer også av seg selv når historikken nærmer seg modellens kontekstvindu.
-
-### Velg innsatsnivået bevisst
-
-En agents **Resonneringsinnsats** (Innstillinger → Arbeidsområde → Agenter) tilbyr de nivåene den valgte modellen oppgir. Høyere nivåer bruker flere resonneringstokens. Spar de øverste nivåene til arbeid som trenger dem.
-
-### Velg modell per agent
-
-Modell er et felt per agent, så en formaterings- eller prioriteringsagent kan kjøre på en billig modell mens en arkitekturagent kjører på en dyr en. Filtrer tabellen per agent i Observabilitet → Innsikt på modell for å se hvilken kombinasjon som faktisk koster deg penger.
-
-### Se etter kjøringer med uforholdsmessig høye tokentall
-
-Åpne kjøreloggen i Innsikt (de 50 nyeste filtrerte kjøringene) og transkriptskuffen på alt uvanlig. De vanligste årsakene er en for lang systemprompt eller persona, kontekst som burde vært komprimert, og en oppgave som burde vært flere mindre.
-
-## Hva som skjer hvis et budsjett settes utenom normalen
-
-For fullstendighetens skyld: hvis `monthlyBudgetMicros` eller en budsjettpolicy skrives direkte til en agentrad:
-
-- Budsjetter vurderes **etter** at en kjøring er fullført, ikke før utsending. En lytter på kjøringsfullføring sammenligner agentens forbruk så langt i måneden mot taket.
-- Å krysse den myke terskelen (80 % som standard) registrerer en varselhendelse og utløser en `BudgetThresholdCrossed`-hendelse du kan henge en pipeline-utløser på.
-- Å bruke opp budsjettet registrerer en hard hendelse, utløser den samme hendelsen og vipper agentens livssyklusstatus til `paused`.
-- Blokkeringen før utsending finnes, men konsulteres bare av opprydderen for foreldreløse kjøringer og avstemmeren for strandede saker når de planlegger gjenoppretting — en vanlig utsending når den aldri, og ingenting i utsendingsbanen sjekker den pausede statusen. Det eneste synlige signalet er livssyklusmerket i organisasjonskartet.
+- **Komprimer en lang samtale.** Skriv `/compact` for å slå sammen eldre historikk til et sammendrag. Se [Samtalehistorikk](/nb-NO/handbok/konsepter/samtalehistorikk/).
+- **Velg innsatsnivået.** En agents **Resonneringsinnsats** (**Innstillinger → Arbeidsområde → Agenter**) tilbyr nivåene modellen publiserer.
+- **Velg modell per agent.** En triage-agent kan kjøre på en billig modell mens en arkitekturagent kjører på en dyr en.
+- **Se etter kjøringer med uvanlig høye tokentall.** Åpne transkripsjonen til alt uvanlig i kjørelisten under **Innsikt**. Vanlige årsaker er en lang systemprompt eller persona, en samtale som burde vært komprimert, og en oppgave som burde vært delt i flere.
 
 ## Relaterte veiledninger
 
+- [Les om Observabilitet](/nb-NO/handbok/slik-gjor-du/observability/)
 - [Opprett og konfigurer en agent](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
 - [Administrer adaptere og modeller](/nb-NO/handbok/slik-gjor-du/adaptere/)
 - [Diagnostiser en agent](/nb-NO/handbok/slik-gjor-du/diagnostiser-agent/)

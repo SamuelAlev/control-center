@@ -1,4 +1,5 @@
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/shared/widgets/secondary_press_region.dart';
 import 'package:control_center/shared/widgets/window_drag_area.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
@@ -101,6 +102,42 @@ void main() {
     // The pan recognizer never joined the arena, so the button's own tap still
     // resolves despite the press wandering past the drag slop.
     expect(taps, 1);
+  });
+
+  testWidgets('a SecondaryPressRegion takes the right-click and still drags', (
+    tester,
+  ) async {
+    final presses = <Offset>[];
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: WindowDragArea(
+            enableDoubleClickMaximize: true,
+            child: SecondaryPressRegion(
+              onSecondaryPress: presses.add,
+              child: const SizedBox(width: 100, height: 50),
+            ),
+          ),
+        ),
+      ),
+    );
+    const at = Offset(50, 25);
+    await tester.tapAt(
+      at,
+      kind: PointerDeviceKind.mouse,
+      buttons: kSecondaryButton,
+    );
+    await tester.pumpAndSettle();
+    expect(presses, [at]);
+    expect(dragStarts, 0);
+
+    await drag(tester, at);
+    expect(dragStarts, 1);
+    await doubleClick(tester, at);
+    expect(maximizeToggles, 1);
+    expect(presses, [at]);
   });
 
   testWidgets('still drags from a grip handle', (tester) async {

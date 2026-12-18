@@ -14,7 +14,7 @@ PipelineTriggersTableCompanion triggerToCompanion(
   return PipelineTriggersTableCompanion(
     id: Value(t.id),
     eventType: Value(t.eventType),
-    templateId: Value(t.templateId),
+    pipelineId: Value(t.pipelineId),
     workspaceId: Value(t.workspaceId),
     enabled: Value(t.enabled),
     cronExpression: Value(t.cronExpression),
@@ -39,7 +39,7 @@ PipelineTrigger triggerFromRow(
   return PipelineTrigger(
     id: row.id,
     eventType: row.eventType,
-    templateId: row.templateId,
+    pipelineId: row.pipelineId,
     workspaceId: row.workspaceId,
     enabled: row.enabled,
     cronExpression: row.cronExpression,

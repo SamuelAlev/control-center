@@ -2,89 +2,59 @@
 title: Räcken – en policy för varje muterande åtgärd
 description: Varför Control Center leder varje sidoeffekt från en agent genom en enda motor för tillåt/fråga/neka, hur ActionClass-taxonomin medvetet hålls liten och vad autonomireglaget verkligen ändrar.
 slug: sv-SE/handbok/koncept/racken
-sourceHash: bb98b2ca26ae104ab7701d4d381cd5c41d25d32f
+sourceHash: a2ef3ba771a3ecea9a3984566e6e79e5ecae77f6
 ---
 
-Agenter i Control Center kan ta bort filer, pusha grenar, publicera pull
-requests och anropa externa API:er. Var och en av dessa är ett eget _slag_ av
-risk, och länge hade bara en av dem – skalkommandon – en policy. Räckena finns
-för att svara på en och samma fråga för varje muterande åtgärd en agent kan
-utföra, oavsett vilken körare eller vilket verktyg som föreslår den: **är det
-här tillåtet, kräver det ett godkännande, eller nekas det?**
+Agenter i Control Center kan ta bort filer, pusha grenar, publicera pull requests och anropa externa API:er. Räckena svarar på en och samma fråga enhetligt för varje muterande åtgärd en agent kan utföra, oavsett vilken körare eller vilket verktyg som föreslår den: **är det här tillåtet, kräver det ett godkännande, eller nekas det?**
 
 ## En motor, alla kontrollpunkter
 
-Det finns exakt en policymotor. Den tillfrågas vid varje punkt där en åtgärd kan
-lämna systemet: den inbyggda harnessens verktygsregister, MCP-dispatcherns grind
-på serversidan och mutationer i repo-operationer. En regel som skrivs en gång
-gäller därför både den inbyggda körningen och externa agent-CLI:er – det finns
-ingen andra, tystare väg runt den. En regel kan även matcha ett kommandoprefix i stället för en
-åtgärdsklass; båda formerna finns i samma regellager.
+Det finns exakt en policymotor. Den konsulteras överallt där en åtgärd kan lämna systemet: den inbyggda agentens verktyg, verktygen som Control Center erbjuder Claude Code, Claude Codes egna skal-, filskrivnings- och webbverktyg (via en hook), pushgatewayen och åtgärderna människor utför i appen. En regel som skrivs en gång gäller därför för varje adapter, och ett anrop från ett skript i [kodläge](/sv-SE/handbok/koncept/kodlage/#godkännanden-och-frågor) passerar samma grind som ett direkt anrop.
 
-Motorn är dock ingen ersättning för OS-sandlådan, och sandlådan är ingen
-ersättning för motorn. De svarar på olika frågor: räckena avgör om ett anrop som
-Control Center kan se alls får ske, medan sandlådan begränsar var den
-resulterande processen kan nå. `cc_server` tillämpar sandlådan där värden
-erbjuder en backend – men [Windows erbjuder ingen och Linux kräver `bwrap` och `socat`](/sv-SE/handbok/koncept/sandlada-och-sakerhet/). På
-sådana värdar startar bara serverägarens körningar, om inte ägaren har stängt av
-sandlådan för alla med `--sandbox off`. För varje körning som startar utan
-sandlåda är räckena det yttersta verkställighetslagret i stället för en policy
-ovanpå ett golv, vilket är värt att veta när du bestämmer hur tillåtande du vill
-vara.
-
-### Anrop som ett skript gör
-
-[Kodläge](/sv-SE/handbok/koncept/kodlage/)-skript anropar verktyg i kod, många åt gången, men varje anrop är ett separat verktygsanrop till räckesmotorn. Det passerar samma harness-grind eller MCP-dispatcherns grind som ett direkt anrop, med samma regler, samma godkännandefråga och samma granskningspost. Inget det gör godkänns bara för att `repl`-anropet som startade det var godkänt.
-
-Två extra regler gäller för anrop från ett skript, eftersom ett enda skript kan göra hundratals anrop och fånga varje avslag:
-
-- högst 10 av dess anrop når en person för godkännande; senare anrop som skulle kräva en person nekas utan ett kort;
-- när en person nekar ett av dess anrop, nekas resten av dess anrop som kräver godkännande utan att fråga.
-
-Ett kort som tas upp av ett skript säger det och låter dig öppna skriptet. Om skriptet slutar medan kortet är öppet dras kortet tillbaka, och ett svar som kommer efter det registreras som ett avslag och godkänner ingenting.
+Motorn är dock ingen ersättning för OS-sandlådan, och sandlådan är ingen ersättning för motorn. Räckena avgör om ett anrop som Control Center kan se alls får ske, medan sandlådan begränsar var den resulterande processen kan nå. För varje körning som startar [utan sandlåda](/sv-SE/handbok/koncept/sandlada-och-sakerhet/#agenter-på-en-värd-utan-sandlåda) är räckena det yttersta verkställighetslagret, vilket är värt att veta när du bestämmer hur tillåtande du vill vara.
 
 ## ActionClass: en medvetet sluten taxonomi
 
-Varje muterande verktyg deklarerar vilka **ActionClasses** det tillhör, ur en
-sluten uppsättning på fjorton effektklasser. Sex av dem frågar först som
-standard; resten tillåter, och det är en regel som ändrar på det.
+Varje muterande verktyg deklarerar vilka **åtgärdsklasser** det tillhör, ur en sluten uppsättning på arton. Tio av dem frågar först som standard; resten tillåter, och en regel är det som ändrar på det.
 
-| Klass                      | Inbyggd standard | Vad den omfattar                                                  |
-| -------------------------- | ---------------- | ----------------------------------------------------------------- |
-| `fileDelete`               | **Fråga först**  | Ta bort en fil (en raderande skrivning, `rm`)                     |
-| `gitPush`                  | **Fråga först**  | Pusha till en git-remote                                          |
-| `prCreate`                 | **Fråga först**  | Skapa en pull request                                             |
-| `prPublish`                | **Fråga först**  | Publicera en granskning eller slå ihop en PR                      |
-| `vendorSyncWrite`          | **Fråga först**  | Skriva till ett externt ärendesystem (Linear, Jira, GitHub-synk)  |
-| `fileWriteOutsideWorktree` | tillåt           | Skriva en fil utanför den isolerade worktreen                     |
-| `gitCommit`                | tillåt           | Skapa en commit                                                   |
-| `networkEgress`            | tillåt           | Nätverksutgång (hämta från webben, godtycklig HTTP)               |
-| `secretAccess`             | tillåt           | Läsa en hemlighet eller autentiseringsuppgift                     |
-| `packageInstall`           | tillåt           | Installera ett paket (npm, pip, pub, brew)                        |
-| `processSpawn`             | tillåt           | Starta en process (shell och allt som går via shell)              |
-| `workspaceMutation`        | tillåt           | Ändra arbetsytans struktur (repos, ytor, agenter)                 |
-| `enclosureControl`         | tillåt           | Styra en avskild miljö (station): starta en VM, skicka in indata  |
-| `hostExecution`            | **Fråga först**  | Köra ett kommando på serverns värd utanför all sandlåda på en agents begäran: miljöuppgifter, processer, compose-stackar och `eval` när dess kärna körs obegränsad |
+| Åtgärd | Klass | Inbyggd standard | Vad den omfattar |
+| --- | --- | --- | --- |
+| **Ta bort en fil** | `fileDelete` | Fråga först | Ta bort en fil (en raderande skrivning, `rm`) |
+| **Skriv utanför worktree** | `fileWriteOutsideWorktree` | Tillåt | Skriva en fil utanför den isolerade worktreen |
+| **Skapa en commit** | `gitCommit` | Tillåt | Skapa en git-commit |
+| **Pusha till en remote** | `gitPush` | Fråga först | Pusha till en git-remote |
+| **Öppna en pull request** | `prCreate` | Fråga först | Skapa en pull request |
+| **Uppdatera eller slå ihop en pull request** | `prPublish` | Fråga först | Kommentera, redigera, granska eller slå ihop en pull request |
+| **Skriv till ett externt ärendesystem** | `vendorSyncWrite` | Fråga först | Skriva ärenden till Linear, Jira eller GitHub |
+| **Använd nätverket** | `networkEgress` | Tillåt | Om sandlådan har ett nätverk, och webbhämtningar |
+| **Läs en hemlighet** | `secretAccess` | Tillåt | Läsa en hemlighet eller autentiseringsuppgift |
+| **Installera ett paket** | `packageInstall` | Tillåt | Installera ett paket (npm, pip, pub, brew) |
+| **Kör en process** | `processSpawn` | Tillåt | Starta en process (shell och allt som går via shell) |
+| **Ändra arbetsytans struktur** | `workspaceMutation` | Tillåt | Ändra repositories och agenter |
+| **Styr en avskild miljö (station)** | `enclosureControl` | Tillåt | Starta en VM, skicka den indata |
+| **Kör kommandon på värden** | `hostExecution` | Fråga först | Köra ett kommando på serverns värd utanför all sandlåda på en agents begäran: miljöuppgifter, processer, compose-stackar och `eval` när dess kärna körs obegränsad |
+| **Ändra ytor, konversationer och körningar** | `controlPlaneWrite` | Fråga först | Skapa eller ändra en yta eller en konversation, dela en yta, pausa eller stoppa en annan körning, inaktivera en pipeline |
+| **Starta körningar i andra ytor och pipelines** | `runStart` | Fråga först | Väcka en agent i en annan yta, starta eller göra om en pipeline, återuppta en körning |
+| **Ta bort ytor, pipelines och körningar** | `controlPlaneDelete` | Frågar alltid | Ta bort en yta, en pipeline, en trigger, ett schema, en pipelinekörning |
+| **Ändra pipelines, triggers och scheman** | `automationChange` | Frågar alltid | Spara eller aktivera en pipeline, spara eller aktivera en trigger, spara ett schema |
 
-De åtta klasser som tillåter som standard valdes utifrån antagandet att
-sandlådegolvet ligger under dem. Det stämmer där värden erbjuder en backend, och
-det stämmer inte vid `--sandbox off`, inte heller för serverägarens egna körningar
-på Windows eller på en Linux-maskin som saknar `bwrap` och
-`socat` – så om du vill att `fileWriteOutsideWorktree` eller `packageInstall`
-ska gå genom en grind där, är det en regel du själv måste skriva.
+Klasserna som tillåter som standard förutsätter sandlådan under dem. Där en körning saknar sandlåda måste du skriva en regel för att styra **Skriv utanför worktree** eller **Installera ett paket**.
 
-Uppsättningen är sluten med avsikt. Ett nytt muterande verktyg som inte
-deklarerar någon klass faller i spärrtestet, så taxonomin kan bara växa genom
-ett uttryckligt, genomtänkt beslut – "taxonomispridning är döden för den här
-funktionen". Fjorton klasser räcker för att uttrycka de policyer folk faktiskt
-skriver (pusha aldrig utan att fråga, radera aldrig utanför en worktree, tillåt
-alltid läsning) och är få nog för att inställningsgränssnittet ska förbli
-begripligt.
+Uppsättningen är medvetet sluten: ett nytt verktyg som inte deklarerar någon klass misslyckas i ett test, så listan växer bara genom ett medvetet beslut och förblir tillräckligt kort för att läsas på en skärm.
+
+### Klasser som gäller Control Center självt
+
+De fyra sista klasserna omfattar en agent som använder Control Center i stället för din kod (se [Control Center-verktyg](/sv-SE/handbok/referens/mcp-verktyg/#control-center-verktyg)). Ett sådant verktyg agerar som den medlem som körningen agerar för, med den medlemmens rättigheter lästa i det ögonblick anropet görs, och gör det den medlemmens egna klick skulle göra. Klasserna skiljer sig från de övriga på tre sätt:
+
+- **En person måste stå bakom körningen.** Ett anrop som deklarerar en av dem nekas, innan något kort visas, när körningen agerar för ingen: ett pipelinesteg som ingen startade för hand, en körning som en annan agent väckte. En körning som ditt eget schema startade agerar för dig: den frågar dig, och ett kort som ingen besvarar [går ut som nekat](/sv-SE/handbok/how-to-guider/scheman-vackningar/).
+- **Bara den personen eller en arbetsytsadministratör besvarar kortet.** En annan medlem som godkänner det skulle låna ut rättigheter som inte är deras. Kortets text skrivs av servern utifrån det den slog upp (ytans namn, hur många konversationer en borttagning tar bort), aldrig av agenten.
+- **Två av dem kan aldrig tillåtas.** `controlPlaneDelete` och `automationChange` accepterar **Fråga först** eller **Neka** och aldrig **Tillåt**: ingen regel på någon nivå, ingen policymall, inget stående godkännande och ingen autonominivå hoppar över kortet, och kortet erbjuder inget ”kom ihåg detta”.
+
+`controlPlaneWrite` och `runStart` frågar som standard och tar emot en **Tillåt**-regel precis som övriga klasser.
 
 ## Regler och omfångsuppslagning
 
-En regel mappar `(scope, ActionClass | command prefix) → allow | prompt | deny`.
-Omfång ligger inuti varandra, från mest till minst specifikt:
+En regel avbildar `(scope, ActionClass | command prefix) → allow | prompt | deny`. Regler anges under **Inställningar → Arbetsyta → Agentbehörigheter**, där en testkörning visar vilken regel som skulle avgöra en åtgärd (se [Konfigurera räcken](/sv-SE/handbok/how-to-guider/konfigurera-racken/)). Omfång nästlas från mest till minst specifikt:
 
 **yta > agent > arbetsyta > lägesförinställning > inbyggd standard**
 
@@ -103,170 +73,54 @@ Två beslut har hårda garantier:
   kombinerar dem så restriktivt som möjligt; när flera klasser frågar först
   listar en enda bekräftelse dem alla.
 
-Det finns medvetet ingen spärr per tur. Varje verktygsanrop löser upp policyn på
-nytt från grunden, så upprepade frågor för samma åtgärd begränsas av operatörens
-eget stående godkännande i stället för av något som gäller per tur.
+Förinställningen för ett skrivskyddat läge nekar varje klass utom **Använd nätverket** och **Läs en hemlighet**: forskning är själva syftet med ett sådant läge.
 
 ## Regler på argumentnivå
 
-En regel kan begränsa ARGUMENTEN i en åtgärd, inte bara verbet. "Får pusha" och
-"får pusha till `feature/*`" är olika påståenden, och bara det andra är en
-kontroll – en behörighetsgrind som bara auktoriserar verbet ligger bakom de
-flesta publicerade agentincidenter.
-
-En begränsning kan namnge:
-
-- **sökvägar** – globmönster (`repos/**`, `!**/.env`)
-- **refs** – git-refar, med `!` som negering (`['**', '!main']` läses som "vilken
-  gren som helst utom main")
-- **värdar** – nätverksdestinationer, med jokertecken för underdomäner (`*.internal`)
-- **kommandon** – kommandoprefix, matchade på en ordgräns
-- **verktyg** – det exakta verktyg som ett anrop anger, så att ett godkännande kan täcka ett enda verktyg i stället för alla verktyg med samma effekt
-- **tak** – `maxCount` / `maxMicros`, så att "radera upp till 50 filer" går att
-  uttrycka
-
-Tre egenskaper följer av att grammatiken hålls sluten och utan loopar, och alla
-tre är själva poängen: varje regel kan skrivas ut som en mening du kan läsa
-tillbaka, varje avslag kan namnge den begränsning som matchade, och hela policyn
-kan räknas upp – du kan se vad en agent får göra *innan* den kör.
-
-Tre regler som spelar roll:
+En regel kan begränsa en åtgärds argument, inte bara dess verb. ”Får pusha” och ”får pusha till `feature/*`” är olika påståenden, och bara det andra är en kontroll. En begränsning kan namnge sökvägar (`repos/**`, `!**/.env`), git-referenser (`['**', '!main']` läses som ”vilken gren som helst utom main”), värdar (`*.internal`), kommandoprefix, det exakta verktyget eller ett tak (”radera upp till 50 filer”).
 
 - En **begränsad regel är mer specifik** än en obegränsad regel i samma omfång,
   så "neka push till `main`" slår "tillåt push" utan att någon behöver tänka på
   ordningen.
-- En **restriktiv** regel (neka / fråga först) gäller när begäran rör *något*
-  värde som regeln namnger; en **tillåtande** regel (tillåt) gäller bara när
-  begäran ligger *helt och hållet* inom den. Om båda lästes på samma sätt skulle
-  en agent kunna tvätta en förbjuden sökväg genom att lägga en oskyldig bredvid.
-- En regel som namnger en aspekt som begäran inte säger något om tillämpas
-  varken eller hoppas över: den **eskalerar till ett godkännande**. Att tyst
-  hoppa över skulle göra varje regel för skyddade grenar verkningslös mot ett
-  verktyg som inte rapporterar sin ref; att tyst neka skulle avvisa varje push
-  som extraheraren inte kan beskriva. Utan ansluten godkännare omvandlar den
-  befintliga regeln om stängning vid fel eskaleringen till ett avslag.
+- En **restriktiv** regel (neka / fråga först) gäller när begäran rör *något* värde som regeln namnger; en **tillåtande** regel (tillåt) gäller bara när begäran ligger *helt och hållet* inom den, så att en förbjuden sökväg inte kan smita in bredvid en oskyldig.
+- En regel som namnger något som begäran inte säger något om (en grenregel mot ett verktyg som inte rapporterar sin gren) frågar en person i stället för att gissa. Utan en ansluten godkännare är det ett nekande.
 
-## Vad en kommandoregel kan och inte kan fånga
-
-En `commandPrefix`-regel matchar på en ordgräns: `git push` täcker
-`git push origin main` och inte `git pushx`. Den **normaliserar** inte skalet.
-`git  push` (två mellanslag), `cd sub && git push` och
-`GIT_DIR=… git push` är alla olika strängar, och ingen av dem matchar en regel
-om `git push`.
-
-Det är en verklig gräns, och den sägs rakt ut i stället för att slätas över:
-kommandoregler är en bekvämlighet för operatören för att forma en agents vanliga
-beteende, **inte** en gräns mot en fientlig agent. Gränserna är effektklasserna
-(som ett verktyg deklarerar och inte kan skriva om), lägets kommandonät under
-regellagret och OS-sandlådan under båda. En kommandoregel som löses till `allow`
-luckrar aldrig upp någon av dem – kommandonätet körs efteråt och dess `deny` är
-slutgiltigt.
+En kommandoregel matchar på ordgräns (`git push` täcker `git push origin main`, inte `git pushx`) och normaliserar inte skalet: `cd sub && git push` är en annan sträng. Kommandoregler formar vanligt agentbeteende; de är **inte** en gräns mot att en agent döljer vad den kör. Det är effektklasserna, lägets kommandopolicy och OS-sandlådan.
 
 ## Stående godkännanden
 
-Varje godkännandekort som utlöses av en agents åtgärd erbjuder **Godkänn i 8 timmar** när åtgärden har något smalare än sin klass att namnge. När du väljer det skrivs en riktig policyregel, ett stående godkännande, i samma lager som de regler du sätter, med ursprunget `remembered` och ett utgångsdatum:
+Varje godkännandekort som en agents åtgärd utlöser erbjuder **Godkänn i 8 timmar** när åtgärden har något smalare än sin klass att namnge. Väljer du det skrivs en riktig policyregel, ett stående godkännande, i samma lager som de regler du sätter:
 
 - **Avgränsat.** Det skrivs för ytan som frågan kom från. Endast en admins svar kan skrivas för hela arbetsytan.
 - **Smalt.** Det anger en grengrupp (att godkänna en push till `feature/login` ger `feature/**`, inte `main`), en mapp, en värd, det exakta kommandot eller verktyget. En commit är den enda åtgärd som godkänns som klass för den ytan: den har inget smalare att namnge.
 - **Återkallar sig själv.** Det upphör efter åtta timmar och kan återkallas tidigare på sidan Agentbehörigheter.
 
-Ett stående godkännande besparar bara en fråga. Det gäller för en åtgärd som står på ”Fråga först” på sitt eget omfång eller ett bredare, aldrig för ett Neka, oavsett vilket omfång nekandet kommer från. Det lagras bredvid regeln du satt för åtgärden, så att ändring av den regeln lämnar godkännandet kvar och återkallelse av godkännandet lämnar regeln kvar.
+Ett stående godkännande besparar bara en fråga. Det besvarar en ”Fråga först” satt på sitt eget omfång eller ett bredare, aldrig ett Neka, oavsett vilket omfång nekandet kommer från. Att ändra regeln för åtgärden lämnar godkännandet kvar, och att återkalla godkännandet lämnar regeln kvar.
 
 Vissa spärrar frågar på egen hand efter att policyn tillåtit ett anrop: verktygets egna deklarerade godkännande, eller lägets kommandonät. De hoppar över sin fråga bara för ett stående godkännande som namnger just det verktyget eller kommandot. Att sätta åtgärden på ”Tillåt” tystar dem inte.
 
-Tre kort behåller två knappar, eftersom det inte finns något att bära vidare: att låta sandlådan köra program från en mapp (ett godkännande där är redan ett lagrat tillstånd som du kan återkalla), en destruktiv åtgärd som du bekräftar en gång, och en installation av en skill (en ändrad skill ska fråga igen).
-
-## Verkställighetsnivåer
-
-Varje regel har en:
-
-- **rådgivande** – tillåt, men registrera att regeln matchade. Det här är
-  införandevägen: rulla ut en strikt regel i rådgivande läge, läs
-  granskningskedjan i en vecka för att se exakt vad den *skulle* ha blockerat
-  och skärp den sedan. Utan den här nivån slås strikta policyer aldrig på.
-- **mjuk** – neka, men kan åsidosättas av någon med behörigheten att
-  åsidosätta, med en registrerad motivering. Själva åsidosättandet är en
-  granskningsbar händelse.
-- **hård** (standard) – neka. Inget åsidosätter den.
-
 ## Den hanterade nivån
 
-En installationsoperatör kan låsa policy som ingen arbetsytas administratör kan
-lätta på. Hanterade regler ligger på serversidan och slås samman **så
-restriktivt som möjligt** med varje arbetsytas egen kedja – de är inte ett
-omfång i toppen av kedjan, för en hanterad `allow` i toppen skulle låta
-installationen åsidosätta en arbetsytas neka, vilket är motsatsen till vad en
-åtstramning är till för. En hanterad regel kan därför bara strama åt.
-
-Att sätta `CC_SERVER_MANAGED_POLICY` till en JSON-fil går helt före de lagrade
-reglerna, vilket är det som låter en operatör låsa en hållning som inget
-admin-gränssnitt kan ändra – svaret på "kan jag hindra mina utvecklare från att
-stänga av säkerhetskontrollerna?".
+Serverägaren kan fästa regler som ingen arbetsytsadministratör kan mjuka upp, i en JSON-fil som anges av miljövariabeln `CC_SERVER_MANAGED_POLICY`. Hanterade regler slås ihop **mest restriktivt** med varje arbetsytas egna, så de kan bara någonsin skärpas.
 
 ## Autonomireglaget är en profil, inte ett parallellt system
 
-Autonomireglaget per yta är en namngiven profil ovanpå samma regellager, inte en
-andra mekanism. Dess tre inställningar lagras och skickas som `proposeOnly`,
-`actWithApproval` och `actFreely` (formerna med bindestreck är bara UI-text, och
-`autonomy.setForSpace` avvisar allt annat). Lämnas det oanvänt beter det sig som
-`actWithApproval`.
+Reglaget för autonomi per yta och agent samverkar med reglerna efter att de har lösts upp. Det kan inte förvandla en regels **Fråga först** eller **Neka** till ett tyst ja.
 
-Vad var och en gör med ett upplöst beslut:
+- **Bara föreslå** nekar varje grindad åtgärd direkt, på varje adapter. Agenten kan fortfarande resonera och svara; den kan bara inte agera, och dess meddelande säger varför.
+- **Agera med godkännande** (och inget värde satt) är godkännandegrinden som stänger vid fel, som beskrivs ovan.
+- **Agera fritt** hoppar över de frågor ingen regel ställde: ett verktygs eget godkännande, till exempel ett anrop till ett verktyg på en extern MCP-server i en körning av den inbyggda agenten. En **Fråga först** från en regel frågar fortfarande, och en **Neka** blockerar fortfarande.
 
-- **`proposeOnly`** nekar varje grindat verktyg direkt. Agenten kan fortfarande
-  resonera och svara; den kan bara inte agera, och dess meddelande säger varför.
-- **`actWithApproval`** (och oanvänt) är godkännandegrinden som stänger vid fel,
-  som beskrivs ovan.
-- **`actFreely`** förhandsgodkänner allt som inte löstes till ett hårt `deny`.
+Delegering mellan agenter bevakas på samma sätt: en djupgräns på 3, cykeldetektering, ett **autonomitak** (en delegerad kan aldrig agera med mer autonomi än sin delegerare) och en **budgetram** (delegering belastar delegerarens återstående budget och kan inte skapa mer).
 
-Den sista förtjänar att sägas rakt ut i stället för att lindas in: under
-`actFreely` eskaleras inte ett `prompt`-beslut till en godkännare – det tillåts
-och ingen tillfrågas. Bara en uttrycklig `deny`-regel överlever reglaget. Så
-`actFreely` är en medveten gåva av autonomi, inte en bekvämlighetsinställning,
-och regeln om stängning vid fel skyddar precis det fall där den spelar roll
-(`actWithApproval`, standard).
+## Var räcken inte når
 
-Delegering mellan agenter bevakas vid kontrollpunkten `delegate_task` av alla
-fyra vakter: en djupgräns (standard 3), cykeldetektering, ett **autonomitak** (en
-delegerad kan aldrig agera med mer autonomi än sin delegerare – privilegier kan
-inte tvättas genom att skicka arbete till en friare agent) och en **budgetram**
-(delegering debiterar delegerarens återstående budget och kan inte skapa mer).
-Var och en avvisas högt och tydligt, med vaktens skäl återgivet ordagrant till
-agenten.
-
-## Adapternas ärlighetsmatris
-
-Det är inte alla körare som låter Control Center fånga upp varje åtgärd. Externa
-agent-CLI:er kör vissa verktyg internt i den egna processen, där ingen grind kan
-sitta. I stället för att låtsas något annat bär varje adapter en **ärlighetsmatris**:
-per adapter, huruvida Control Center filtrerar verktygsytan, fångar upp
-verktygsanrop, observerar slutförandekontraktet, kan se körarens inbyggda
-verktyg och huruvida verktyg som körs i processen omfattas av en sandlådeprofil.
-
-Två poster är värda att läsa innan du litar på en konfiguration. Den inbyggda
-harnessen deklarerar att dess filverktyg i processen **inte** omfattas av
-sandlådan – verktygsytan och den här policymotorn är den enda filsystemgräns den
-har. Claude Code deklarerar att dess egna verktygsanrop **inte** går att fånga
-upp, eftersom den startas med `--dangerously-skip-permissions`; Control Center ser dess `mcp__*`-anrop och, via en hook, dess `Bash`-kommandorader, medan dess egna läs-, skriv- och redigeringsverktyg körs osedda.
-
-Inställningsskärmen visar den här matrisen, för det enda oförlåtliga
-misslyckandet för ett räckessystem är att påstå en täckning som inte finns.
-
-## Prova policyn innan den biter
-
-Räckena finns under **Inställningar → Arbetsyta → Agentbehörigheter**
-(`/workspaces/<id>/settings/workspace/permissions`). Skärmen har policymatrisen
-där regler skrivs, policymallar, en tänk-om-probe, auktoriseringsgranskningskedjan
-och adapternas ärlighetsmatris.
-
-Proben tar en åtgärdsklass (eller ett kommando) och ett omfång och visar vilken
-regel som avgjorde och varför. Eftersom uppslagningen är ren och deterministisk –
-samma åtgärd, samma omfång, samma beslut – är probens svar det svar agenten
-kommer att få.
+Inte varje körare låter Control Center se varje åtgärd. Claude Code kör sina egna läsverktyg i sin egen process, där ingen grind kan sitta: Control Center ser dess `Bash`-, filskrivnings- och webbanrop via en hook, och verktygen den erbjuder, men aldrig dess läsningar. Den inbyggda agentens filverktyg är inte sandlådade, så verktygsytan och den här motorn är deras enda filsystemsgräns. En adapter som inte själv kan tillämpa ett skrivskyddat läge visar en bricka bredvid lägesväljaren i ytan att så är fallet.
 
 ## Relaterade koncept
 
 - [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/): vad som faktiskt begränsar en agentkörning och hur långt OS-golvet under den här motorn når
+- [Behörighet](/sv-SE/handbok/koncept/auktorisering/): vem som får göra vad, och granskningsloggen där varje beslut hamnar
 - [Kodläge](/sv-SE/handbok/koncept/kodlage/): skript vars varje verktygsanrop passerar den här räckesmotorn
 - [Multiplayer – identitet, medlemskap och närvaro](/sv-SE/handbok/koncept/multiplayer/): ytor, principaler och var autonomireglaget finns
 - [Konfigurera räcken](/sv-SE/handbok/how-to-guider/konfigurera-racken/): att skriva och testa regler i praktiken

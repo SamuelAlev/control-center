@@ -1,0 +1,54 @@
+---
+title: A Megfigyelhetőség áttekintése
+description: Nézze meg, hány tokent használnak az ügynökei, mennyibe kerül ez, mi fut éppen, mennyire jól teljesítenek, és mit csináltak a szkriptjeik.
+slug: hu-HU/kezikonyv/gyakorlati-utmutatok/megfigyelhetoseg
+sourceHash: b961468161b1bf7283db7bbfcc1db20845463d42
+---
+
+Nyissa meg a **Megfigyelhetőség** elemet az oldalsáv láblécéből. Az a munkaterület jelenik meg, amelyben éppen van, a szerver legújabb 2000 ügynökfuttatása alapján: egy forgalmas szerveren a csendes munkaterületek régebbi futtatásai nem számítanak bele.
+
+## Használat: mennyi, és milyen egyenletesen
+
+A fejléc sávja megjeleníti az összes tokent, a legforgalmasabb napot, a leghosszabb egyedi futtatást, valamint az aktív napok jelenlegi és leghosszabb sorozatát. A **Token tevékenység** az elmúlt év naptára; váltson a **Napi**, a **Heti** és a **Kumulatív** nézet között.
+
+Az **Időtartomány** alatt válassza az **Elmúlt 7 nap** vagy az **Elmúlt 30 nap** lehetőséget a modellenkénti **Napi token trend** és a **Modellhasználat** megosztásához.
+
+## Betekintések: mennyibe került és miért
+
+1. Válasszon időtartamot: **Elmúlt 24 óra**, **Elmúlt 7 nap**, **Elmúlt 30 nap** vagy **Teljes időszak**.
+2. Szűkítse a **Szűrő hozzáadása** gombbal az **Ügynök**, a **Modell**, az **Állapot** vagy a **Szerep** szerint.
+
+Az összesítések, a diagramok és a táblázatok a kiválasztott időtartamot és szűrőket követik. A [Költségek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/#megfigyelhetőség) részben az összesítésekről, az ügynöktáblázatról és a futtatási listáról olvashat. Mellettük a **Költség szerep szerint** a költést a fő ügynökök, az al-ügynökök és a tanácsadók között bontja meg, a **Tokenmodell (5 tengely)** a tokeneket bemenetre, kimenetre, érvelésre, gyorsítótár-olvasásra és gyorsítótár-írásra bontja, a **Modell szerint** pedig modellenként mutatja a tokeneket és a költséget.
+
+Az oldal alján a munkaterület embereinek üzeneteiben számolják a frusztrációs jeleket (kiabálás, káromkodás, ismétlés, hibáztatás és mások), a legtöbbet érintő beszélgetésekkel együtt. Ezeket az Ön eszközén számolják ki, és semmi sem kerül továbbításra.
+
+## Élő: mi fut éppen
+
+- Az **Ügynökök** listázza az összes ügynököt és azok aktuális tevékenységét. Válasszon ki egyet az élő átiratához és az **Ügynök kilövése** gombhoz. Lásd: [Ügynökök párhuzamos futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/#nézze-ahogy-futnak).
+- A **Beállított korlátok** a használatot az Ön által a **Korlát hozzáadása** gombbal beállított plafonokhoz hasonlítja (szolgáltató, 5 órás, napi vagy heti időablak, valamint tokenek, kérések vagy költség). A **Használati ablakok** ugyanezeket az időablakokat mutatja plafon nélkül.
+- A **Workerek** és a **Feladatok** a flottát mutatják. Lásd: [Fleet-worker futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/flotta-worker-futtatasa/#4-lépés-a-flottapanel-ellenőrzése).
+
+A korlátok és a célkártya ezen a lapon (**Cél beállítása**, token-keretet tartalmazó cél) csak ezen az eszközön maradnak meg, és nem állítanak meg semmit. Ha az ügynököknek olyan keretet szeretne adni, amelyet be kell tartaniuk, használja a [`/goal`](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/) parancsot, vagy a [Költségek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/#egy-autonóm-futtatás-korlátozása) részben leírt plafonokat.
+
+## Minőség: mennyire jól teljesítenek az ügynökök
+
+- A **Készségértékelés** a készségkampányokat listázza; lásd: [Készségek telepítése és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/keszsegek-kezelese/).
+- A benchmark a munkaterület legutóbbi futtatásait értékeli: a befejezett futtatás sikeres, a meghiúsult sikertelen. Megmutatja a sikerességi arányt, a hibákat, a költést és a **Költség / feladat** értéket, a **Próbák** számát, valamint egy **Jelentést**, amelyből a **Markdown másolása** gombbal másolhat.
+- Az értékelési csomagok a legutóbbi futtatásaikkal együtt vannak felsorolva.
+
+A kampányok és csomagok mérési szempontjait az [Értékelések és minőség](/hu-HU/kezikonyv/fogalmak/kiertekelesek-es-minoseg/) oldalon találja.
+
+## Kódfuttatások: mit csináltak a szkriptek
+
+A **Kódfuttatások** a lap jobb felső sarkában található, és felsorolja az összes [kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/) szkriptet, amelyet az ügynökök a munkaterületen futtattak, a legújabbal kezdve. Szűrjön az **Eredmény** szerint. Egy bejegyzésből a **Szkriptek ebben a futtatásban** és a **Szkriptek ettől az ügynöktől** szűkíti a listát; az **Összes megjelenítése** törli a szűrést. Azt, hogy mit tartalmaz egy bejegyzés, a [Bejegyzés](/hu-HU/kezikonyv/fogalmak/kodmod/#a-felvétel) részben olvashatja.
+
+## Kapcsolódó útmutatók
+
+- [Költségek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
+- [Ügynök diagnosztizálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-diagnosztizalasa/)
+- [Ügynökök párhuzamos futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/)
+
+## Kapcsolódó fogalmak
+
+- [Kiértékelések és minőség](/hu-HU/kezikonyv/fogalmak/kiertekelesek-es-minoseg/)
+- [Kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/)

@@ -1,106 +1,51 @@
 ---
 title: Czatuj z agentem
-description: Utwórz przestrzeń z agentem, zleć mu pracę, steruj nim w trakcie uruchomienia i zatrzymaj go.
+description: Zleć agentowi pracę w przestrzeni, steruj nią w trakcie działania, odpowiadaj mu i zatrzymuj go.
 slug: pl-PL/podrecznik/poradniki/czat-z-agentem
-sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
+sourceHash: 231e36c7e8a0c7d988ea68ff3c3fd92155517631
 ---
 
-W tym poradniku pokazano, jak pracować z agentem w przestrzeni.
-
-## Utwórz przestrzeń
-
-1. W pasku bocznym przejdź do **Przestrzenie**
-2. Kliknij przycisk **+** obok nagłówka Przestrzenie
-3. Wpisz **nazwę** — jest wymagana. Pusta nazwa zostaje odrzucona;
-   okno dialogowe pozostaje otwarte
-4. Opcjonalnie dodaj agentów z obszaru roboczego
-5. Jeśli obszar roboczy ma jakiekolwiek repozytorium, pojawia się selektor
-   repozytoriów. Na początku zaznaczone są wszystkie repozytoria; zawęź wybór
-   (możesz też odznaczyć pojedyncze repozytorium) do tych repozytoriów, dla
-   których ta przestrzeń ma przygotowywać worktree
-6. Potwierdź
-
-Control Center otwiera przestrzeń i w tle zaczyna przygotowywać worktree
-copy-on-write dla każdego zaznaczonego repozytorium.
+Potrzebujesz przestrzeni z co najmniej jednym agentem. Zobacz [Używanie przestrzeni](/pl-PL/podrecznik/poradniki/przestrzenie/), aby ją utworzyć.
 
 ## Wyślij pierwszą wiadomość
 
 Wpisz wiadomość w kompozytorze i naciśnij Enter. Agent zostaje wysłany i zaczyna
 strumieniować odpowiedź.
 
-Jeśli przestrzeń wciąż jest przygotowywana, wiadomość zostaje wstrzymana, a nie
-utracona — kompozytor trzyma ją i wysyła automatycznie, gdy worktree będą gotowe.
+Jeśli przestrzeń jest jeszcze przygotowywana, twoja wiadomość pojawia się jako karta nad kompozytorem i zostaje wysłana po kolei, gdy przestrzeń będzie gotowa, nawet jeśli przejdziesz na inny ekran. Wysyłka, która się nie powiedzie, pozostaje na karcie z przyczyną.
 
-W miarę pracy agenta widzisz strumieniowanie jego tury: segmenty rozumowania,
-wywołania narzędzi (odczyt i zapis plików, polecenia powłoki) oraz tekst
-odpowiedzi — wszystko w jednym komunikacie tury agenta.
+W przypadku długiej wersji roboczej przycisk rozwijania albo `Cmd/Ctrl+Shift+E` daje kompozytorowi większość panelu. Bardzo długa wklejka staje się załącznikiem tekstowym; `Cmd/Ctrl+Shift+V` wkleja ją zamiast tego w treści.
+
+Aby dyktować, naciśnij przycisk mikrofonu lub `Cmd/Ctrl+Shift+D`, a następnie ponownie, aby zatrzymać. Przy włączonej opcji **Przytrzymaj, aby mówić** w **Ustawienia → Ty → Audio** przytrzymaj któryś z nich i puść, aby zatrzymać. Dyktowanie wymaga modelu głosowego na hoście serwera, ustawionego w **Ustawienia → Serwer → Modele głosu i spotkań**.
 
 ## Steruj działającym agentem
 
-Gdy agent pracuje, zwykły tekst rozmowy **nie** trafia do kolejki jako nowa tura.
-Zamienia się w kartę sterowania w kolejce na pasku nad kompozytorem i zostaje
-wstrzyknięty do bieżącego uruchomienia na granicy następnej tury. Nie ma żadnego
-powiadomienia typu toast — informacją zwrotną jest ta karta.
+Gdy agent pracuje, zwykły tekst rozmowy **nie** tworzy nowej tury w kolejce. Staje się kartą sterowania w kolejce na pasku nad kompozytorem i zostaje wstrzyknięty do bieżącego uruchomienia na granicy następnej tury.
 
-Aby sterować uruchomieniem, które pracuje dla kogoś innego, potrzebujesz dostępu do zapisu do repozytoriów przestrzeni; bez niego wiadomość jest odrzucana i zostaje w kompozytorze. Uruchomienie tylko do odczytu, na przykład przegląd celu, nie przyjmuje żadnej wiadomości w czasie pracy: gdy się skończy, wiadomość zostaje wysłana jako zwykła, a po przeglądzie celu czeka na kolejny segment celu.
+Aby sterować uruchomieniem, które działa dla kogoś innego, potrzebujesz dostępu do zapisu do repozytoriów przestrzeni; bez niego wiadomość zostaje odrzucona i pozostaje w kompozytorze.
 
-Trzy rzeczy zmieniają to działanie:
+Te ustawienia zmieniają to zachowanie:
 
 - Wiadomość zawierająca **@wzmiankę** jest zawsze wysyłana jako wiadomość, nigdy
   jako sterowanie
 - Wiadomość rozpoczynająca się od **polecenia slash** jest zawsze obsługiwana jako
   to polecenie
-- Wiadomość z **załącznikiem** jest zawsze wysyłana jako wiadomość — kolejka
-  sterowania przyjmuje tylko tekst
-- Jeśli wszystkie bieżące uruchomienia już się zakończyły, tekst przechodzi dalej
-  i zostaje wysłany jako zwykła wiadomość
 
-:::note[Sterowanie wymaga wbudowanego harnessu]
-Tylko wbudowany harness Control Center wstrzykuje treść w trakcie uruchomienia.
-W adapterze Claude Code tekst nadal trafia do kolejki jako karta sterowania; gdy
-uruchomienie się kończy, wszystko, co wciąż czeka w kolejce, zostaje zamienione na
-zwykłą wiadomość.
-:::
+**Kieruj** na karcie w kolejce wysyła ją do uruchomienia przed pozostałymi. Gdy żaden działający agent nie może jej przyjąć, przycisk zamiast tego brzmi **Zatrzymaj i wyślij**, tylko dla autora karty: zatrzymuje uruchomienia rozmowy i wysyła kartę jako następną wiadomość.
 
 ## Zatwierdź zablokowane działanie
 
-Gdy agent natrafi na działanie, które blokują jego guardraile — destrukcyjne
-polecenie, narzędzie z podwyższonymi uprawnieniami — serwer **blokuje
-uruchomienie** i publikuje prośbę o zatwierdzenie do wszystkich połączonych
-klientów. Jeśli masz otwartą tę rozmowę, prośba pojawia się **na czacie**, nad
-kompozytorem, jako ta sama karta z numerowanymi opcjami, której używa `ask_user`
-(odmów, zatwierdź, a opcjonalnie zatwierdź na osiem godzin). Nie ma opcji
-pominięcia: zablokowany agent czeka na decyzję.
+Gdy agent trafi na działanie, które bramkują jego guardraile — destrukcyjne polecenie, narzędzie z podwyższonymi uprawnieniami — serwer **blokuje uruchomienie** i publikuje prośbę o zatwierdzenie do każdego połączonego klienta. Jeśli masz otwartą tę rozmowę, prośba pojawia się **na czacie**, nad kompozytorem: odmów, zatwierdź albo wybierz **Zatwierdź na 8 godzin**, aby przestać być pytanym o podobne działania w tej przestrzeni.
 
-Jeśli jesteś w innym miejscu aplikacji, panel zawsze na wierzchu w powłoce nadal
-wyświetla listę oczekujących rzeczy, więc możesz odblokować agenta bez szukania
-tej przestrzeni. Nakładka ukrywa prośbę w chwili, gdy rozmowa tej przestrzeni
-pojawi się na ekranie, więc nigdy nie odpowiadasz dwa razy na to samo pytanie.
-
-Uruchomienie, które sam rozpocząłeś, czeka godzinę na zatwierdzenie; potem zatwierdzenie liczy się jako odrzucone. Ta sama prośba pojawia się też na pasku uwagi w skrzynce oraz w kliencie na telefonie.
+Uruchomienie, które rozpocząłeś, czeka godzinę na zatwierdzenie; potem zatwierdzenie liczy się jako odrzucone.
 
 Uruchomienie, które rozpoczął serwer (segment celu, harmonogram, odpowiedź od innego agenta), zamiast tego czeka domyślnie 72 godziny, ustawione przez administratora obszaru roboczego; potem zatwierdzenie liczy się jako odrzucone, a pytanie jako bez odpowiedzi. Zob. [Gdy nikt nie odpowiada](/pl-PL/podrecznik/poradniki/realizuj-cel/#gdy-nikt-nie-odpowiada).
 
 ## Odpowiedz na pytanie agenta
 
-Agent, który potrzebuje preferencji, brakującego wymagania albo prawdziwego
-wyboru między opcjami, **musi** wywołać `ask_user`. Zapisanie pytania jako
-wiadomości na czacie kończy turę i musisz zadać polecenie ponownie. Narzędzie
-renderuje w rozmowie kartę z numerami — opcje, opcjonalny tekst własny albo jedno
-i drugie — a uruchomienie czeka na Twoją odpowiedź.
+Gdy agent potrzebuje preferencji, brakującego wymagania albo decyzji, pyta kartą z numerami w rozmowie (opcje, opcjonalny tekst własny lub oba), a uruchomienie czeka na twoją odpowiedź.
 
-Dotknij pojedynczej opcji, aby ją wysłać (końcowy numer zmienia się po najechaniu
-w strzałkę). Wielokrotny wybór i odpowiedzi wpisywane z klawiatury zatwierdzasz
-przyciskiem **Kontynuuj** (`⌘↵` / `Ctrl↵`). **Pomiń** mówi agentowi, żeby wybrał
-rozsądną wartość domyślną i już nie pytał.
-
-To mechanizm odrębny od karty zatwierdzenia powyżej: zatwierdzenie odpowiada na
-pytanie „czy mogę to zrobić?”, a pytanie — na „co dokładnie miałeś na myśli?”.
-Pytanie jest dostępne w wbudowanym harnessie w każdym trybie, także w trybach
-tylko do odczytu (nic nie zmienia), i celowo nie jest opakowane w monit
-o zatwierdzenie — okno dialogowe przed oknem dialogowym zakończyłoby się
-bezpieczną odmową, gdy nie jest podłączony żaden zatwierdzający. Uruchomienie bez
-rozmowy, w której można coś wyrenderować, po prostu nie otrzymuje tego narzędzia.
+Wielokrotny wybór i odpowiedzi wpisywane z klawiatury zatwierdzasz przyciskiem **Kontynuuj** (`⌘↵` / `Ctrl↵`). **Pomiń** mówi agentowi, żeby wybrał rozsądną wartość domyślną i już nie pytał.
 
 ## Zatrzymaj agenta
 
@@ -108,85 +53,40 @@ Gdy uruchomienia są aktywne, przycisk wysyłania w kompozytorze zmienia się
 w przycisk **Zatrzymaj**. Wyczyść kompozytor i naciśnij go — zatrzymuje to
 każdego agenta działającego w tej rozmowie.
 
-W nagłówku przestrzeni nie ma sterowania zatrzymywaniem ani skrótu klawiszowego
-do tego. Aby zatrzymać tylko jedno uruchomienie, gdy kilka jest aktywnych, otwórz
-kartę aktywności tego uruchomienia — jej nagłówek zawiera pauzę/wznowienie
-i zatrzymanie w zakresie tego uruchomienia (zatrzymanie prosi o potwierdzenie).
-**Obserwowalność → Na żywo** wymienia każdego działającego agenta w obszarze
-roboczym wraz z tym samym sterowaniem.
+Aby zatrzymać tylko jedno uruchomienie, gdy działa ich kilka, użyj przycisku zatrzymania na karcie aktywności tego uruchomienia albo **Obserwowalność → Na żywo**, która wymienia każdego działającego agenta w obszarze roboczym.
 
-Zatrzymane uruchomienie jest oznaczone jako zatrzymane. Wyślij nową wiadomość, aby
-wysłać agenta ponownie.
+Zatrzymanie wstrzymuje też to, co zakolejkowano dla tego agenta: twoje karty sterowania (**Wyślij wstrzymane wiadomości** je wysyła) i jego oczekujące wybudzenia, widoczne jako znacznik wybudzeń w nagłówku przestrzeni (**1 wstrzymane**) oraz w sekcji **Wybudza** panelu Ogólne, gdzie **Wznów wszystkie** je uruchamia. Cel, nad którym agent pracował, wstrzymuje się, dopóki ktoś go nie wznowi.
 
-Zatrzymanie wstrzymuje też to, co zakolejkowano dla tego agenta: twoje karty sterowania (**Wyślij wstrzymane wiadomości** je wysyła) i jego oczekujące wybudzenia (**Wznów** na pasku nad polem wiadomości). Cel, nad którym agent pracował, wstrzymuje się, dopóki ktoś go nie wznowi.
+## Czytanie tego, co publikuje agent
+
+Agent może opublikować swój wynik jako artefakt: tekst, tabele, wykresy, diagramy, kod albo JSON. Pojawia się jako karta w rozmowie; **Otwórz w karcie** zajmuje całe okno. Panel **Artefakty** przestrzeni wypisuje każdy artefakt rozmowy. Tam albo w jego karcie wybierz wcześniejszą wersję w polu **Wersja** i naciśnij **Przywróć tę wersję**, aby znów była bieżąca.
+
+## Edycja wysłanej wiadomości
+
+Edytuj jedną ze swoich wiadomości z akcji po najechaniu kursorem. Gdy wyślesz zmieniony tekst, wybierz **Przywróć do tamtego miejsca**, aby zastąpić wiadomość, ukryć wszystko, co po niej następuje, i cofnąć zmiany plików agenta do tej tury (możesz to cofnąć), albo **Wyślij jako nową wiadomość**, aby zostawić rozmowę bez zmian. Aby spróbować innego kierunku, zachowując stary, rozgałęź rozmowę; zobacz [Rozgałęzianie rozmowy](/pl-PL/podrecznik/poradniki/rozgalezianie-rozmowy/).
 
 ## Używaj poleceń slash
 
-Wpisz `/` w kompozytorze, aby zobaczyć listę poleceń. Te, które zmieniają
-zachowanie rozmowy:
+Wpisz `/` w kompozytorze, aby zobaczyć listę poleceń: `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/todo` i inne, a także twoje umiejętności pod `/skill:`. Opis każdego z nich znajdziesz w [Dokumentacji poleceń slash](/pl-PL/podrecznik/dokumentacja-referencyjna/polecenia-slash/).
 
-| Polecenie      | Co robi                                                                                                                              |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/plan`        | Przełącza rozmowę w tryb planu. Samo `/plan` tylko uzbraja tryb; `/plan <request>` uzbraja go i wysyła resztę jako Twoją wiadomość |
-| `/goal <text>` | Rozpoczyna trwały cel, nad którym agent pracuje, aż zostanie zweryfikowany jako gotowy ([Realizuj cel](/pl-PL/podrecznik/poradniki/realizuj-cel/)) |
-| `/loop <text>` | Wybudza agenta z podanym tekstem od czasu do czasu, co interwał albo we własnym tempie ([Harmonogramy i wybudzenia](/pl-PL/podrecznik/poradniki/harmonogramy-i-wybudzenia/)) |
-| `/schedule <when> <text>` | Wybudza agenta później, raz albo cyklicznie według crona |
-| `/refine`      | Prosi o recenzję pracy w rozmowie, która może zaproponować usprawnienia                                                              |
-| `/compact`     | Składa starszą historię w zakotwiczone podsumowanie i kontynuuje na skompaktowanym kontekście                                        |
-| `/todo …`      | Wyświetla i edytuje trwałą listę zadań tej rozmowy                                                                                   |
+## Poproś agenta o zmianę Control Center
 
-Skille pojawiają się na tej samej liście w swojej własnej przestrzeni nazw
-`skill:`, więc nigdy nie kolidują z powyższymi poleceniami — skill o nazwie `plan`
-lub `compact` pozostaje dostępny:
+Agent może tworzyć, przemianowywać, udostępniać, archiwizować i usuwać przestrzenie; tworzyć, przemianowywać lub archiwizować rozmowy i ustawiać ich tryb; zatrzymywać, wstrzymywać lub wznawiać uruchomienia innych agentów; pisać, włączać, uruchamiać lub usuwać potoki; oraz tworzyć, wstrzymywać lub usuwać harmonogramy. Proś zwykłymi słowami, na przykład „utwórz prywatną przestrzeń do refaktoryzacji rozliczeń z repozytorium api-server”.
 
-| Polecenie                  | Co uruchamia                                                        |
-| -------------------------- | ------------------------------------------------------------------- |
-| `/skill:<name>`            | Skill zainstalowany w obszarze roboczym albo przypisany do agenta     |
-| `/skill:<repo>:<name>`     | Skill dostarczany przez jedno z repozytoriów wyewidencjonowanych w tej przestrzeni |
+- Agent działa jako ty: może zrobić tylko to, co mógłbyś zrobić w aplikacji.
+- Domyślnie każda zmiana pokazuje kartę zatwierdzenia, na którą odpowiada ty albo administrator obszaru roboczego. Usunięcie czegoś oraz wszystko, co działa bez nadzoru (zapisanie lub włączenie potoku, uzbrojenie wyzwalacza, utworzenie harmonogramu), pyta za każdym razem i nie oferuje **Zatwierdź na 8 godzin**.
 
-Skille repozytoriów są oznaczone plakietką repozytorium, z którego pochodzą, bo
-sama nazwa nie mówi, czyje konwencje koduje, a dwa repozytoria mogą każde
-dostarczać `testing`. Nie musisz wpisywać prefiksu, aby go znaleźć: wpisanie samej
-nazwy skilla pasuje również do wpisów z przestrzenią nazw.
-
-Agent dysponuje wyłącznie skillami repozytorium, w którym aktualnie pracuje —
-zob. [Skille w zakresie repozytorium](/pl-PL/podrecznik/koncepcje/model-agentow/#skille-ograniczone-do-repozytorium).
-Kompozytor nie ma takiego ograniczenia: możesz wywołać skill dowolnego
-repozytorium, nazywając go.
-
-`/compact` i `/todo` są przechwytywane przez klienta i nigdy nie są zapisywane
-jako wiadomości — wiersz `/compact` w transkrypcie przesunąłby punkt odcięcia
-następnej kompakcji o jedną turę wstecz. `/plan` przełącza zapisany tryb
-rozmowy, zamiast podróżować jako tekst. Żadne z tej trójki nie jest więc
-„wiadomością wysyłaną agentowi”; nie oczekuj, że zobaczysz je w historii.
-
-## Najpierw poproś o plan
-
-Przed złożoną zmianą przełącz rozmowę w tryb planu za pomocą `/plan`, listy
-trybów na pasku narzędzi kompozytora albo Shift+Tab. Agent prowadzi wtedy badania
-tylko do odczytu i dostarcza typowany plan, który zatwierdzasz, zanim zacznie się
-jakakolwiek praca. Zob.
-[Używaj trybu planu](/pl-PL/podrecznik/poradniki/tryb-planu/).
-
-## Dotrzyj do agenta bez osobnej przestrzeni
-
-Nie potrzebujesz osobnej przestrzeni dla każdego agenta. W dowolnej przestrzeni:
-
-```
-@alice can you look at the failing tests in src/auth_test.dart?
-```
-
-Wspomniany agent zostaje dodany do przestrzeni i wysłany z kontekstem tej
-przestrzeni. Zob. [Wspominanie agentów przez @](/pl-PL/podrecznik/poradniki/wspominanie-agentow/),
-aby dowiedzieć się, jak dopasowywane są nazwy.
+Działa tylko w uruchomieniu, które działa w imieniu osoby, na przykład w takim, które sam rozpocząłeś albo które wybudził twój harmonogram. Krok potoku, którego nikt ręcznie nie uruchomił, albo uruchomienie wybudzone przez innego agenta, niczego nie zmienia. Szczegóły narzędzie po narzędziu znajdziesz w [Narzędzia Control Center](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-mcp/#narzędzia-control-center); zasady zatwierdzania w [Klasy dotyczące samego Control Center](/pl-PL/podrecznik/koncepcje/guardraile/#klasy-dotyczące-samego-control-center).
 
 ## Powiązane poradniki
 
 - [Używaj przestrzeni](/pl-PL/podrecznik/poradniki/przestrzenie/)
 - [Wspominanie agentów przez @](/pl-PL/podrecznik/poradniki/wspominanie-agentow/)
 - [Używaj trybu planu](/pl-PL/podrecznik/poradniki/tryb-planu/)
+- [Rozgałęź rozmowę](/pl-PL/podrecznik/poradniki/rozgalezianie-rozmowy/)
 - [Skonfiguruj integrację Slack](/pl-PL/podrecznik/poradniki/integracja-slack/), aby robić to samo ze Slacka
 
 ## Powiązane koncepcje
 
 - [Tryby](/pl-PL/podrecznik/koncepcje/tryby/)
+- [Historia rozmów](/pl-PL/podrecznik/koncepcje/historia-rozmow/)

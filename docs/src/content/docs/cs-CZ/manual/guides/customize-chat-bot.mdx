@@ -2,10 +2,8 @@
 title: Přizpůsobte chatbota
 description: Přejmenuj bota, přeformuluj, co o sobě říká, nebo mu z Control Center změň slash příkaz.
 slug: cs-CZ/prirucka/navody/prizpusobeni-chatbota
-sourceHash: d6fd1031ca0581cf9f0f7e3183f818ac989d5aa6
+sourceHash: f657cbc7075ae92e07d335f5a2305ef8dbc91a5a
 ---
-
-Tenhle návod ukazuje, jak upravit aplikaci bota u poskytovatele a zůstat přitom v Control Center.
 
 ## Předpoklady
 
@@ -14,31 +12,23 @@ Tenhle návod ukazuje, jak upravit aplikaci bota u poskytovatele a zůstat přit
 - Aplikace, kterou Control Center umí spravovat. U Slacku to znamená, že spojení drží refresh token konfigurace aplikace (`xoxe-…`); když ho nemá, řádek to napíše a zůstane neaktivní
 - Vlastní aplikace Slack pracovního prostoru. Pracovní prostor na sdílené aplikaci Slack od Control Center řádek **Přizpůsobit bota** nemá: název, popis i příkaz sdílené aplikace jsou pro všechny stejné ([Sdílená aplikace, nebo vlastní](/cs-CZ/prirucka/navody/integrace-slack/#sdílená-aplikace-nebo-vlastní))
 
-## Co se dá změnit
-
-| Pole | Význam | Limit |
-| --- | --- | --- |
-| **Název aplikace** | Jak poskytovatel aplikaci uvádí | 1–35 znaků |
-| **Jméno bota (co členové píší za @)** | Co členové píší za `@` | 1–80 znaků |
-| **Krátký popis** | Jeden řádek, který poskytovatel ukazuje | nejvýše 140 znaků |
-| **Co bot říká, že umí** | Text nad DM s botem | nejvýše 300 znaků |
-| **Slash příkaz** | Příkaz, který členové spouštějí, bez lomítka | malá písmena, jen `a–z 0–9 _ -`, oříznuto na 32 znaků |
-| **Přímé zprávy** | Jestli bot nabízí prostředí DM a agenta | Zapnuto nebo vypnuto |
-
-Control Center čtyři textová pole ověří dřív, než zavolá poskytovatele, takže dostaneš „the app name must be between 1 and 35 characters“ místo holého `invalid_manifest` ze serveru, který nevidíš. Příkaz se neodmítne, ale znormalizuje: úvodní lomítko se odstraní, zbytek se převede na malá písmena, všechno mimo `a–z 0–9 _ -` odpadne a prázdný výsledek se nahradí `cc`.
-
 ## Úprava bota
 
 1. Jdi do **Nastavení → Pracovní prostor → Integrace** a sjeď ke kartě **Mosty chatu**
 2. V bloku poskytovatele klikni na **Přizpůsobit bota**
-3. Dialog se otevře na _živých_ hodnotách aplikace, načtených od poskytovatele, takže změna, kterou někdo udělal přímo ve Slacku, je to, z čeho vycházíš
+3. Dialog se otevře s aktuálními hodnotami aplikace, načtenými zpět ze Slacku, takže výchozím bodem je změna, kterou někdo udělal v samotném rozhraní Slacku
 4. Uprav, co potřebuješ, a ulož
 
-Načtení těch živých hodnot na straně Slacku spotřebuje rotaci tokenu. Proto je řádek záměrné kliknutí a stránka to při načtení nedělá sama.
+| Pole                                      | Limit                                                      |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| **Název aplikace**                        | 1–35 znaků                                                 |
+| **Jméno bota (co členové píší za @)**    | 1–80 znaků                                                 |
+| **Krátký popis**                          | nejvýše 140 znaků                                          |
+| **Co bot říká, že umí**                   | nejvýše 300 znaků; zobrazí se nad přímou zprávou s botem   |
+| **Slash příkaz**                          | Malá písmena, jen `a–z 0–9 _ -`, nejvýše 32 znaků; prázdná hodnota přejde na `cc` |
+| **Přímé zprávy**                          | Zapnuto nebo vypnuto                                       |
 
-Zápis položí tvoje změny na aktuální definici aplikace. Cokoli Control Center nemodeluje, zůstane nedotčené: druhý slash příkaz přidaný ve Slacku, krok workflow, nesouvisející nastavení. Scopes a události se slučují, neodebírají.
-
-Po uložení Control Center znovu načte identitu bota, aby jméno v nastavení sedělo se jménem v chatové aplikaci.
+Cokoli, co Control Center neupravuje, například druhý slash příkaz, který jsi přidal ve Slacku, po uložení zůstane. Ikonu bota lze změnit jen v nastavení aplikace ve Slacku samotném.
 
 ## Nová instalace po změně oprávnění
 
@@ -48,37 +38,30 @@ jak bylo. Aby se změna oprávnění projevila, aplikaci znovu nainstaluj. Most 
 té doby běží na předchozím udělení.
 :::
 
-Když uložení změní oprávnění, dialog zůstane otevřený a napíše „Slack změnil oprávnění aplikace. Aplikaci znovu nainstalujte, aby se projevila.“, s tlačítkem **Znovu nainstalovat aplikaci**, které otevře stránku Slacku pro instalaci do týmu. Ve Slacku je to **Install App → Reinstall to Workspace**.
+Když uložení změní oprávnění, dialog zůstane otevřený a napíše „Slack změnil oprávnění aplikace. Aplikaci znovu nainstalujte, aby se projevila.“, s tlačítkem
+**Znovu nainstalovat aplikaci**, které otevře stránku Slacku pro instalaci této aplikace.
 
 ## Přejmenování slash příkazu
 
-Změň **Slash příkaz** a ulož. Most pak píše pokyny tím příkazem, kterým byl naposledy vyvolaný, takže nápověda i pokyny k propojení sledují přejmenování a nejmenují příkaz, který už neexistuje.
-
-Přejmenování nerozbije existující přemostěná vlákna: vlákna se vážou na konverzaci, ne na příkaz.
-
-## Co Control Center nezmění
-
-- **Strukturální nastavení.** Přenos (Socket Mode), povinné scopes a odběry událostí se vynucují, nenabízejí. Aplikace, kterou jde z obrazovky nastavení umlčet, je ticket na podporu, ne funkce
-- **Ikona bota.** Změnit ji umí jen vlastní nastavení aplikace u poskytovatele a dialog to říká
-- **Vlastní migrace funkcí u poskytovatele.** Aplikace, která už běží na starší podobě asistenta Slacku, na ní zůstane; tenhle dialog upravuje popis, aplikaci nemigruje
+Změň **Slash příkaz** a ulož. Nápověda bota následuje přejmenování a stávající propojená vlákna dál fungují.
 
 ## Řešení problémů
 
 ### Řádek Přizpůsobit bota vůbec chybí
 
-Pracovní prostor ještě není připojený. Řádek se objeví, teprve když blok poskytovatele ukazuje živé spojení. Viz [Nastavte integraci Slack](/cs-CZ/prirucka/navody/integrace-slack/).
+Pracovní prostor ještě není připojený, nebo běží na sdílené aplikaci Control Center. Viz [Nastavte integraci Slack](/cs-CZ/prirucka/navody/integrace-slack/).
 
 ### Řádek Přizpůsobit bota je neaktivní
 
-Spojení nemá přihlašovací údaj ke správě aplikace. Podtitul řádku říká „Control Center k úpravě bota potřebuje token konfigurace aplikace. Připojte znovu a jeden přidejte.“ U Slacku na [api.slack.com/apps](https://api.slack.com/apps) vygeneruj pár tokenů konfigurace aplikace a připoj se znovu s vyplněným refresh tokenem. Čeká se to u aplikace postavené ručně nebo vytvořené přes **Vytvořit v Slack**, protože Slack neohlásí, kterou aplikaci vytvořil.
+Podtitul řádku říká „Control Center k úpravě bota potřebuje token konfigurace aplikace. Připojte znovu a jeden přidejte.“ U Slacku na [api.slack.com/apps](https://api.slack.com/apps) vygeneruj pár tokenů konfigurace aplikace a připoj se znovu s vyplněným refresh tokenem. To je očekávané u aplikace postavené ručně nebo vytvořené přes **Vytvořit v Slack**.
 
-### „Control Center neví, kterou aplikaci upravit“
+### „Control Center neví, kterou aplikaci Slack upravit“
 
-Uložené spojení nenese id aplikace, typicky u aplikace připojené ručně, ještě než se id začalo ukládat. Připoj pracovní prostor znovu, nebo aplikaci vytvoř z Control Center.
+Uložené spojení nenese id aplikace. Připoj pracovní prostor znovu, nebo aplikaci vytvoř z Control Center.
 
 ### Nové jméno bota se v chatu neukázalo
 
-Poskytovatelé si metadata aplikace chvíli pamatují. Když je jméno po minutě pořád staré, zkontroluj, jestli tě uložení požádalo o novou instalaci aplikace.
+Slack si podrobnosti aplikace chvíli pamatuje. Když je jméno po minutě pořád staré, zkontroluj, jestli tě uložení požádalo o novou instalaci aplikace.
 
 ## Související návody
 

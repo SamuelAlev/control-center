@@ -2,7 +2,7 @@
 title: Kalendar dan penjadualan
 description: Bagaimana Control Center menyegerakkan Google Calendar pada pelayan, cara log masuk pelayar mencapai pelayan tanpa antara muka dan apa yang boleh diubahnya pada Google.
 slug: ms-MY/manual-pengguna/konsep/kalendar
-sourceHash: 3c42cdaa11fe6a3b9404ef1705f5be46f4a149d9
+sourceHash: a841a2da50abbfc140f6a6331d5469f1e98d9e0e
 ---
 
 Control Center bersambung ke Google Calendar supaya hari anda berada
@@ -14,109 +14,45 @@ diringkaskan.
 
 ## Apa yang diubahnya pada Google
 
-Hanya apa yang anda lakukan sendiri. Anda boleh menjawab jemputan, menempah acara (dengan menyeret pada grid masa,
-atau butang **+**), mengalih atau mengubah saiz acara pada grid, dan memadam acara. Hanya acara anda sendiri dan acara yang anda anjurkan yang boleh dialih: jika seorang tetamu mengalihkannya, semua orang lain kekal pada masa lama. Setiap perubahan dibuat oleh pelayan dengan log masuk akaun anda sendiri, pada
-kalendar anda sendiri, dan pelayan menolak acara pada akaun ahli lain atau pada kalendar yang dikongsi kepada anda
-secara baca sahaja. Google menghantar e-mel kepada tetamu, seperti daripada Google Calendar. Mengalih atau memadam satu kejadian
-acara berulang tidak memadam baki siri itu.
+Hanya apa yang anda lakukan sendiri. Anda boleh menjawab jemputan, menempah acara, mengalih atau mengubah saiz satu acara pada grid dan memadamkannya. Hanya acara anda sendiri dan acara yang anda anjurkan yang boleh dialih: pindaan seorang tetamu akan meninggalkan semua orang lain pada masa lama. Setiap perubahan dibuat oleh pelayan dengan log masuk akaun anda sendiri, dan pelayan menolak acara pada akaun ahli lain atau pada kalendar yang dikongsi kepada anda secara baca sahaja. Google menghantar e-mel kepada tetamu, sama seperti yang dilakukan dari Google Calendar.
 
-Setiap sambungan, melalui Connect atau melalui klien Google pelayan itu sendiri, meminta `calendar.events` (membaca
-dan menukar acara) dan `calendar.calendarlist.readonly` (melihat kalendar yang dimiliki akaun) serta `openid email`.
-Pelayan menolak log masuk yang kembali dengan set skop yang berbeza, maka akaun yang disambungkan dengan skop baca
-sahaja yang terdahulu mesti disambungkan semula.
-
-Acara disegerakkan ke dalam pangkalan data ruang kerja itu sendiri **pada
-pelayan** (`<dataDir>/<workspaceId>/workspace.db`) dan dipaparkan oleh setiap
-klien melalui RPC. Tiada klien memegang kelayakan Google.
+Setiap log masuk meminta `calendar.events` (membaca dan menukar acara), `calendar.calendarlist.readonly` (melihat kalendar yang dimiliki akaun) dan `openid email`. Pelayan menolak log masuk yang kembali dengan set skop yang berbeza, jadi akaun yang disambungkan dengan skop baca sahaja yang terdahulu mesti disambungkan semula.
 
 ## Akaun bagi setiap ruang kerja
 
-Akaun kalendar berlingkup ruang kerja, seperti semua yang lain dalam Control
-Center, dan setiap akaun dimiliki oleh ahli yang menyambungkannya. Setiap
-[ruang kerja](/ms-MY/manual-pengguna/konsep/ruang-kerja/) menyambungkan akaun
-Google sendiri (atau beberapa) dan acara serta kelayakan satu ruang kerja tidak
-pernah kelihatan daripada ruang kerja lain. Dua ahli yang menyambungkan alamat
-Google yang sama akan mendapat dua akaun. Menukar ruang kerja menukar kalendar
-yang anda lihat.
+Akaun kalendar tergolong dalam satu [ruang kerja](/ms-MY/manual-pengguna/konsep/ruang-kerja/) dan kepada ahli yang menyambungkannya. Acara dan kelayakan satu ruang kerja tidak sekali-kali kelihatan daripada ruang kerja lain, dan dua ahli yang menyambungkan alamat Google yang sama akan mendapat dua akaun. Menukar ruang kerja menukar kalendar yang anda lihat.
 
-Satu ruang kerja boleh menyambungkan **beberapa** akaun Google, seperti akaun
-kerja dan akaun peribadi, dan acaranya digabungkan ke dalam paparan yang sama.
+Satu ruang kerja boleh menyambungkan **beberapa** akaun Google, seperti akaun kerja dan akaun peribadi, dan acaranya digabungkan ke dalam paparan yang sama.
 
 ## Bagaimana log masuk sampai ke pelayan
 
-Sambungan ialah log masuk pelayar, dan pelayan yang melengkapkannya. Klien mana yang menjalankan aliran ini ialah pilihan pemilik pelayan:
+Menyambung ialah log masuk pelayar, dan pelayan yang melengkapkannya. Klien Google mana yang menjalankan aliran ini ialah pilihan pemilik pelayan:
 
-- **Klien Google sendiri pelayan.** Klien Web application yang didaftarkan dengan ubah hala `<server origin>/oauth/google/callback`. Google menghantar pelayar anda kembali terus ke pelayan, jadi pelayar mesti boleh mencapai pelayan
-- **Control Center Connect.** Google menghantar pelayar kembali ke Connect, yang memaparkan kod 8 aksara dan pautan `control-center://`. Anda menaip kod itu ke dalam apl, atau mengikut pautan, dan pelayan mengklaim log masuk dengan kod itu. Pelayan tidak memerlukan alamat awam untuk ini, dan inilah cara pelayan tanpa antara muka dalam rangkaian persendirian menyambungkan kalendar
+- **Klien Google sendiri pelayan.** Google menghantar pelayar terus kembali ke pelayan, jadi pelayar mesti boleh mencapai pelayan
+- **Control Center Connect.** Google menghantar pelayar kembali ke Connect, yang memaparkan kod 8 aksara dan pautan `control-center://`. Pelayan menuntut log masuk dengan kod itu, jadi ia tidak memerlukan alamat awam. Inilah cara pelayan tanpa antara muka dalam rangkaian persendirian menyambungkan kalendar
 
-Klien sendiri sentiasa diutamakan. Client id tanpa secret ialah persediaan yang belum siap dan akan menolak log masuk, bukan kembali ke Connect.
+Ruang kerja juga boleh menggunakan klien Google sendiri. Kelayakan tidak sekali-kali meninggalkan pelayan: tiada klien memegang kelayakan Google, dan setiap klien membaca acara yang diselaraskan oleh pelayan. Pelayan menyegarkan akses dengan sendirinya; apabila Google membatalkan akaun secara kekal (sesi yang dibatalkan atau tamat tempoh lama), atau log masuk dikeluarkan oleh klien yang tidak lagi digunakan oleh pelayan ini, kalendar memaparkan sepanduk **Sambung semula** dan bukannya gagal secara senyap.
 
-Kelayakan tidak pernah meninggalkan pelayan. Ia ditulis ke `secrets.json` pelayan dalam direktori datanya, dengan kunci `google_google:<workspaceId>:<userId>:<email>`, di sebelah pangkalan data dan di bawah sempadan amanah sistem fail hos yang sama. Log masuk dengan klien sendiri menyimpan access token dan refresh token. Log masuk melalui Connect hanya menyimpan kelayakan yang dimeterai yang Connect buka untuk pelayan ini sahaja; access token hanya kekal dalam memori. Pelayan menyegarkan akses secara automatik dan, apabila Google membatalkan akaun secara kekal (sesi yang ditarik balik atau telah lama tamat), ia menerbitkan `CalendarAuthExpired` dan memaparkan sepanduk **sambung semula** dan bukannya gagal secara senyap. Log masuk yang tidak dapat digunakan lagi oleh pelayan ini (diterbitkan oleh klien sendiri yang berbeza, atau dimeterai untuk pemasangan atau Connect lain) dibuang semasa bacaan seterusnya dan memaparkan sepanduk yang sama.
-
-Tiada binaan membawa kelayakan Google. Klien pelayan datang daripada **Tetapan → Pelayan → Daftar masuk tunggal → Apl penyedia** atau fail `.env` pelayan (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`). Sengaja tiada bendera baris arahan: secret pada baris arahan boleh dibaca melalui `ps`, dan pelayan enggan bermula apabila secret dieksport dalam persekitaran prosesnya.
-
-Untuk menjalankan projek Google anda sendiri, lihat
-[Sambungkan Google Calendar](/ms-MY/manual-pengguna/panduan-cara/sambungkan-kalendar/).
+Untuk menyediakan klien Google anda sendiri, lihat [Sambungkan Google Calendar](/ms-MY/manual-pengguna/panduan-cara/sambungkan-kalendar/).
 
 ## Penyegerakan
 
-Pelayan menarik tetingkap bergolek bagi acara setiap akaun yang disambungkan —
-setiap kalendar pada akaun itu, bukan hanya kalendar utama — **setiap dua
-minit**, serta atas permintaan (mula, sambung, muat semula manual). Kekerapan
-pendek ini berpatutan kerana sapuan itu bersifat inkremental: setiap kalendar
-membawa token segeraknya sendiri, jadi kalendar yang tidak berubah hanya
-memerlukan satu respons yang hampir kosong daripada mengambil semula tetingkap
-enam bulan.
-
-Acara berulang dikembangkan di sisi pelayan, jadi tiada klien perlu menghuraikan
-peraturan pengulangan. Melayari bulan di luar tetingkap semasa memuatkan julat
-itu secara malas. Acara yang dipadamkan atau berpindah keluar julat diselaraskan
-keluar pada penyegerakan berikutnya.
-
-## Paparan
-
-| Paparan    | Apa yang dipaparkannya                                |
-| ---------- | ----------------------------------------------------- |
-| **Bulan**  | Grid sebulan penuh (dikuasakan oleh pakej `kalender`) |
-| **Minggu** | Acara bermasa selama seminggu dalam grid masa         |
-| **Hari**   | Acara bermasa sehari dalam grid masa                  |
-| **Agenda** | Senarai boleh tatal bagi acara akan datang            |
-
-Buka kalendar pada `/calendar`; memilih acara membuka butirannya pada
-`/calendar/:eventId`. Paparan yang anda pilih disimpan dalam keutamaan klien
-tersebut, jadi ia tidak mengikut anda ke peranti lain.
+Pelayan menarik acara setiap akaun yang disambungkan, daripada setiap kalendar pada akaun itu, **setiap dua minit**, dan atas permintaan apabila anda menyambung atau menekan **Segerak sekarang**. Penyegerakan dibuat secara tambahan, jadi kalendar yang tidak berubah hampir tiada kos. Ia menyimpan tetingkap 90 hari ke belakang dan 90 hari ke hadapan; membuka bulan di luar tetingkap itu mengambil bulan tersebut daripada Google bagi akaun anda sendiri. Acara berulang dikembangkan pada pelayan.
 
 ## Amaran mesyuarat
 
-Penjadual setiap minit mengimbas acara yang bermula dalam tetingkap masa awal yang boleh dikonfigurasikan dan mencetuskan pemberitahuan **"Mesyuarat akan bermula tidak lama lagi"** (satu [acara domain](/ms-MY/manual-pengguna/konsep/acara-domain/) `MeetingStartingSoon`). Pemberitahuan itu membawa URL sertai apabila ada dan mengkliknya membuka butiran acara. Tindakan **Sertai mesyuarat** dan **Sertai dan rakam** pada sepanduk dalam apl dan pada pemberitahuan OS membuka panggilan tanpa membuka acara dahulu; acara tanpa pautan panggilan menawarkan **Rakam mesyuarat** sebagai gantinya. Amaran dinyahduplikasi terhadap `alertedAt` acara, jadi mesyuarat yang sama tidak pernah memberi amaran dua kali, malah merentas permulaan semula dan acara yang masa mulanya berlalu semasa aplikasi ditutup tidak pernah diulang.
-
-Dua had mudah terlepas pandang. Penjadual berjalan **di sisi klien pada
-desktop** dan hanya untuk ruang kerja yang sedang anda buka — ruang kerja yang
-anda tidak berada di dalamnya tidak menimbulkan sebarang amaran. Dan binaan web
-langsung tiada saluran pemberitahuan OS, jadi ia juga tidak menimbulkan amaran.
+Pelayan memaparkan pemberitahuan **Mesyuarat akan bermula tidak lama lagi** apabila salah satu acara anda memasuki masa amaran awal anda (5, 10, 15 atau 30 minit, ditetapkan dalam **Tetapan → Anda → Pemberitahuan**). Ia berjalan untuk setiap ruang kerja, sama ada atau tidak mana-mana klien dibuka, jadi amaran itu juga sampai ke telefon anda. Setiap acara memberi amaran sekali, dan mesyuarat yang bermula ketika pelayan luar talian tidak sekali-kali diberi amaran lewat. Tindakan **Sertai mesyuarat** dan **Sertai dan rakam** pada amaran membuka panggilan tanpa membuka acara dahulu; acara tanpa pautan panggilan menawarkan **Rakam mesyuarat** sebaliknya.
 
 ## Rakam dan pautkan
 
-Daripada acara kalendar anda boleh memulakan
-[rakaman mesyuarat](/ms-MY/manual-pengguna/konsep/mesyuarat/) yang dimulakan
-dengan tajuk acara. Control Center menyimpan pautan satu-ke-satu antara rakaman
-dan acara, jadi nota mesyuarat dan catatan kalendar kekal bersambung tanpa
-mana-mana ciri bergantung pada yang lain.
+Daripada acara kalendar, anda boleh memulakan [rakaman mesyuarat](/ms-MY/manual-pengguna/konsep/mesyuarat/) yang dimulakan dengan tajuk acara, dan rakaman itu kekal dipautkan kepada acara tersebut. Anda juga boleh memautkan mesyuarat sedia ada kepada acara, atau acara kepada mesyuarat, selepas itu. Merakam daripada acara hanya tersedia pada desktop.
 
-**Sertai dan rakam** hanya untuk desktop. Pada klien web, tindakan itu
-melaporkan bahawa rakaman tidak tersedia — walaupun aliran rakaman pada skrin
-mesyuarat itu sendiri sememangnya berfungsi dalam pelayar.
-
-:::note[Ejen tidak boleh membaca kalendar anda]
-Tiada alat MCP kalendar. Ejen tidak boleh menyenaraikan acara, membaca butiran
-acara, menempah, mengalih, memadam atau menjawab jemputan bagi pihak anda; permukaan `calendar.*` ialah RPC
-untuk klien manusia sahaja.
-:::
+Ejen tidak mempunyai alat kalendar: mereka tidak boleh menyenaraikan, menempah, mengalih, memadam atau menjawab acara bagi pihak anda.
 
 ## Lihat juga
 
 - [Mesyuarat dan transkripsi](/ms-MY/manual-pengguna/konsep/mesyuarat/): apa yang berlaku selepas anda memulakan rakaman
 - [Ruang kerja dan pengasingan](/ms-MY/manual-pengguna/konsep/ruang-kerja/): mengapa akaun kalendar adalah bagi setiap ruang kerja
-- [Acara domain](/ms-MY/manual-pengguna/konsep/acara-domain/): `MeetingStartingSoon` dan `CalendarAuthExpired`
 - [Sambungkan Google Calendar](/ms-MY/manual-pengguna/panduan-cara/sambungkan-kalendar/)
 - [Rakam dan ringkaskan mesyuarat](/ms-MY/manual-pengguna/panduan-cara/rakam-mesyuarat/)
+- [Konfigurasikan pemberitahuan](/ms-MY/manual-pengguna/panduan-cara/pemberitahuan/)

@@ -2,13 +2,13 @@
 title: Code-intelligentie
 description: Waarom een agent de compiler, een structurele matcher en een debugger nodig heeft — en wat elk daarvan beantwoordt wat de andere niet kunnen.
 slug: nl-NL/handleiding/concepten/code-intelligentie
-sourceHash: 36b332ff84e0bd8f70d0fe6e8cc1faad3ffca2ed
+sourceHash: bd5832dbc5150e064bd3bda41e4001af913f0d2c
 ---
 
 Control Center geeft een agent vier manieren om code te begrijpen buiten het alleen lezen ervan. Ze beantwoorden echt verschillende vragen, en de reden dat het er vier zijn in plaats van één is dat geen enkel mechanisme ze allemaal beantwoordt.
 
 | Mechanisme            | Beantwoordt                                       | Kosten                                 |
-| --------------------- | ------------------------------------------------- | -------------------------------------- |
+| -------------------- | ------------------------------------------------ | -------------------------------------- |
 | **Codegraph**         | Wat hier staat, en wat ervan afhangt              | Een indexeringsronde; goedkoop om te bevragen |
 | **Taalserver**        | Of dit echt compileert, en wat dit type is        | Een serverproces per project           |
 | **Structureel zoeken**| Waar deze VORM voorkomt                           | Een parse per bestand                  |
@@ -22,17 +22,9 @@ Zonder taalserver komt een agent daar pas achter tijdens het testen — of nooit
 
 De winst zit dus niet echt in de `lsp`-tool. Die zit erin dat `write`, `edit` en `apply_patch` zijn omhuld: na elke schrijfactie gaat het bestand door de taalserver en wordt **nieuw geïntroduceerde** diagnostiek in het resultaat van de tool verwerkt. De agent merkt dat hij de build heeft gebroken op het moment dat hij hem breekt, of hij er nu aan dacht om ernaar te vragen of niet.
 
-### Alleen nieuwe diagnostiek
+Alleen nieuwe diagnoses worden gemeld. Wat de agent al te horen heeft gekregen opnieuw herhalen vult het resultaat met ruis die de agent leert overslaan, en de ene nieuwe fout verdwijnt daarin mee. Een diagnose die alleen een paar regels is opgeschoven, is niet nieuw.
 
-Herhalen wat de agent al te horen heeft gekregen is erger dan niets zeggen: het vult het resultaat met ruis waar de agent overheen leert lezen, en de ene nieuwe fout verdwijnt daarin mee. Een register per run houdt bij wat er is gemeld, met ernst, code en bericht als sleutel — **niet** de positie, zodat een diagnose die alleen vier regels is opgeschoven niet opnieuw als nieuw wordt gemeld.
-
-### Lui, en eerlijk over afwezigheid
-
-Geen enkele server start bij het opstarten. Er start er één bij het eerste verzoek dat hem nodig heeft, wat bijna altijd de eerste bewerking is van een bestand dat hij opeist, en inactieve servers worden opgeruimd. Een host die nooit Dart aanraakt, start nooit een analyzer.
-
-Detectie is een **doorsnede**: er moet een marker in de root van de checkout staan *en* de binary moet te vinden zijn. Alleen een marker zegt “dit project is Python” en niets over of de server is geïnstalleerd; alleen een vindbare binary zegt dat de host een toolchain heeft en niets over deze checkout. Alleen beide samen betekenen dat een query kan slagen, en een tool die wordt aangeboden en altijd faalt is erger dan een die er niet is.
-
-Wat een repository kan beïnvloeden blijft bewust klein. De servers komen uit een ingebouwde tabel, nooit uit een bestand in de checkout, en een binary binnen het project (`node_modules/.bin`) wordt alleen gebruikt wanneer de run in een sandbox draait. Een language server is een programma dat op de machine van de server draait, dus een repository mag er geen noemen.
+Een taalserver start bij het eerste verzoek dat hem nodig heeft, meestal de eerste bewerking van een bestand dat hij claimt, en alleen wanneer de checkout het markerbestand van het project bevat en de binary van de server op de host is geïnstalleerd. Inactieve servers worden gestopt. De servers komen uit een ingebouwde lijst, nooit uit een bestand in de checkout, en een binary binnen het project (`node_modules/.bin`) wordt alleen gebruikt wanneer de run in een sandbox draait: een repository mag niet bepalen welk programma op de machine van de server draait.
 
 ## Waarom structureel zoeken, als grep al bestaat
 
@@ -48,15 +40,7 @@ if ($X != null) $X.dispose()
 
 matcht een controle die opruimt wat hij heeft getest, en matcht niet een controle die iets anders opruimt. Dat is een klasse bugs die je tekstueel helemaal niet kunt uitdrukken.
 
-### Het draait op de tree-sitter die al gelinkt is
-
-Er is geen tweede engine. `cc_natives` laadt tree-sitter en de grammatica's al voor de codegraph, met een cache voor gecompileerde query's en een tabel met talen. De matcher is pure Dart over trees die toch al werden geparseerd. Een tweede structurele engine zou een tweede parser betekenen, een tweede set grammatica's om op elk platform te bouwen en klaar te zetten, en twee antwoorden op “wat is een aanroepexpressie”.
-
-### Een fragment moet ergens wonen
-
-Een grammatica definieert alleen wat een heel *bestand* is. Kaal op het topniveau van Dart geparseerd is `dispose(x)` een volkomen geldige **functiesignatuur** — een declaratie met de naam `dispose` die een parameter `x` aanneemt — zonder dat er ergens een fout is die het verraadt. Een matcher die op die parse is gebouwd, zoekt naar declaraties, vindt geen aanroepen, en meldt “geen resultaten” voor een patroon dat nooit werd gelezen zoals het eruitziet.
-
-Daarom wordt een patroon in een ladder van hulpconstructies geprobeerd — instructie, expressie, klasselid, topniveau — en de eerste die het accepteert wint. Een fragment dat geen enkele context accepteert, wordt gemeld als niet te parsen in plaats van te worden gezocht en stilletjes niet gevonden.
+Een fragment als `dispose(x)` kan op meerdere manieren worden gelezen, dus een patroon wordt geprobeerd als instructie, expressie, klasselid en declaratie op topniveau, en de eerste lezing die parseert wint. Een fragment dat op geen enkele manier parseert, wordt gemeld als niet te parseren in plaats van gezocht en stilletjes niet gevonden.
 
 ## Waarom een herschrijving eerst wordt klaargezet in plaats van meteen geschreven
 
@@ -72,15 +56,7 @@ De lus met printinstructies is: een print toevoegen, het hele ding opnieuw draai
 
 Een gestopt frame beantwoordt in één keer elke vraag over dat moment — elke local, elke aanroeper, en een expressie die in de eigen scope van het frame wordt geëvalueerd. Voor een vastgelopen proces of een fout die één op de tien runs optreedt, is dat het verschil tussen een middag en een minuut.
 
-### Begrensd als een omhulling, en om dezelfde reden
-
-Een debugadapter bezit een **gestopt proces** dat vasthoudt wat dat proces ook vasthoudt — een poort, een lock, een databaseverbinding. Een sessie die niemand aanstuurt is een lek dat langer leeft dan de beurt die hem startte. Daarom is er een harde TTL, precies één sessie per gesprek, en wordt een tweede `launch` geweigerd in plaats van de eerste stil te vervangen: een agent die een tweede start zonder de eerste te beëindigen, is de eerste vrijwel zeker kwijtgeraakt.
-
-### Eén transport, twee protocollen
-
-Het Debug Adapter Protocol deelt de `Content-Length`-framing van het Language Server Protocol en niets daarboven — andere correlatiesleutels, een andere foutvorm, en een derde berichttype (gebeurtenissen) zonder LSP-equivalent. De framing staat op één plek; de protocollen zitten er apart bovenop.
-
-De framing twee keer schrijven zou twee antwoorden betekenen op “een bericht beslaat twee chunks”, “een chunk bevat drie berichten” en “de server schreef een banner naar stdout vóór zijn eerste frame”, en slechts één daarvan zou de oplossing krijgen.
+Een debugsessie houdt een gestopt proces vast en alles wat dat vasthoudt: een poort, een slot, een databaseverbinding. Een sessie die niemand bestuurt, zou de beurt overleven die haar startte, dus elke sessie eindigt na ten hoogste 30 minuten.
 
 ## Gerelateerd
 

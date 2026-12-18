@@ -2,16 +2,10 @@
 title: Cabangkan perbualan
 description: Cuba pendekatan yang berbeza daripada titik yang lebih awal tanpa kehilangan perbualan yang sudah anda ada, kemudian fork atau eksport apa yang anda mahu simpan.
 slug: ms-MY/manual-pengguna/panduan-cara/cabangkan-perbualan
-sourceHash: 2c64e4e499d6095eca7ee38ee3fbe490210ee4ec
+sourceHash: 376708fd513e2fc214383b1e05caece508b55e59
 ---
 
-Panduan ini menunjukkan cara kembali ke titik yang lebih awal dalam sesuatu perbualan dan membawanya ke arah yang lain — sambil mengekalkan laluan yang anda tinggalkan.
-
-## Satu perkara yang perlu diketahui
-
-**Pencabangan tidak menulis apa-apa.** Perbualan ialah pokok mesej dengan penunjuk pada hujungnya, dan kembali ke belakang hanya menggerakkan penunjuk itu. Tiada apa yang dihapuskan, tiada apa yang disembunyikan, dan bertukar kembali hanyalah satu lagi pergerakan penunjuk.
-
-Sebab itulah menyunting prompt dan menjalankannya semula adalah selamat di sini: jawapan yang sedang anda bandingkan masih ada.
+**Pencabangan tidak menulis apa-apa.** Perbualan ialah pokok mesej dengan penunjuk pada hujungnya, dan kembali ke belakang hanya menggerakkan penunjuk itu.
 
 ## Lihat cawangan
 
@@ -19,9 +13,7 @@ Sebab itulah menyunting prompt dan menjalankannya semula adalah selamat di sini:
 /tree
 ```
 
-Penavigasi menyenaraikan setiap mesej, diinden pada setiap fork, dengan laluan semasa ditandakan **Pada cawangan ini**. Perbualan yang tidak pernah bercabang dipaparkan sebagai senarai rata seperti biasa — penavigasi tidak memakan apa-apa kos untuk dilihat selagi tiada apa yang perlu dinavigasi.
-
-Setiap baris menawarkan dua tindakan.
+Navigator menyenaraikan setiap mesej, berinden pada setiap percabangan, dengan laluan semasa ditanda **Pada cawangan ini**.
 
 | Tindakan                        | Kesan                                                     |
 | ------------------------------- | --------------------------------------------------------- |
@@ -35,21 +27,11 @@ Setiap baris menawarkan dua tindakan.
 3. **Teruskan dari sini.**
 4. Taipkan prompt baharu.
 
-Sambungan lama masih ada dalam pokok; `/tree` kini akan menunjukkan dua laluan daripada titik itu, dan anda boleh bertukar antara kedua-duanya dengan bebas.
-
-:::note[Laluan yang anda tinggalkan masih ada]
-Pencabangan tidak menyembunyikan atau menghapuskan apa-apa. `/tree` menyenaraikan setiap laluan, menandakan laluan semasa **Pada cawangan ini**, dan itulah cara anda bertukar.
-:::
-
 ## Fork: bawa ke tempat lain
 
-Fork menyalin laluan itu ke dalam **perbualan baharu** dalam ruang yang sama. Gunakannya apabila kedua-dua arah akan terus mencapah dan anda mahu kedua-duanya bersebelahan dan bukan bertukar antara satu sama lain.
-
-Salinan itu mempunyai id mesej yang baharu. Dua perbualan yang berkongsi baris akan saling menunjukkan mesej kemudian masing-masing, dan itulah tepat-tepat perkara yang sepatutnya dicegah oleh fork.
+Mencabang menyalin laluan itu ke dalam **perbualan baharu** dalam ruang yang sama.
 
 ## Kembalikan berbanding cabang
-
-Kedua-duanya alat yang berbeza dan perbezaan itu penting.
 
 |                     | Kembalikan                                         | Cabang                          |
 | ------------------- | -------------------------------------------------- | ------------------------------- |
@@ -57,26 +39,26 @@ Kedua-duanya alat yang berbeza dan perbezaan itu penting.
 | **worktree**        | Diputar balik kepada snapshot giliran itu           | Tidak disentuh                   |
 | Buat asal           | **Buat asal pengembalian** memulihkan kelompok itu  | Gerakkan penunjuk kembali        |
 
-Kembalikan ialah apa yang anda mahu apabila ejen mengubah *fail* yang anda mahu ambil semula. Cabang ialah apa yang anda mahu apabila perbualan menuju ke arah yang salah tetapi failnya tidak mengapa.
-
-Pengembalian juga menggerakkan hujung cabang, jadi mesej anda yang seterusnya bersambung daripada tempat yang betul dan bukan daripada ekor yang tidak lagi dapat dilihat oleh sesiapa.
+Kembalikan ialah apa yang anda mahu apabila ejen mengubah *fail* yang anda mahu ambil semula. Cabang ialah apa yang anda mahu apabila perbualan menuju ke arah yang salah tetapi failnya tidak mengapa. Kembalikan daripada mesej dengan **Kembalikan ke sini**; menyunting salah satu mesej anda yang dihantar menawarkan laluan yang sama (**Kembalikan ke sana**); lihat [Sembang dengan ejen](/ms-MY/manual-pengguna/panduan-cara/sembang-dengan-ejen/#sunting-mesej-yang-dihantar).
 
 ## Bawa keluar daripada aplikasi
 
 ### `/export`
 
-Menulis **fail HTML yang lengkap dengan sendirinya**: keseluruhan perbualan dengan kad alat yang boleh dikuncupkan yang menunjukkan apa yang diberikan kepada setiap panggilan dan apa yang dikembalikannya. Tiada helaian gaya, tiada skrip, tiada hos imej — ia berfungsi daripada pemacu USB dan ia berfungsi dalam lima tahun.
+Menulis **fail HTML yang lengkap dengan sendirinya**: keseluruhan perbualan dengan kad alat yang boleh dikuncupkan, menunjukkan apa yang diberikan kepada setiap panggilan dan apa yang dikembalikannya.
 
 - **Desktop:** `Documents/ControlCenter/exports/`, dengan cap masa supaya eksport kedua tidak menulis ganti eksport pertama.
 - **Web:** muat turun melalui penyemak imbas.
 
 ### `/dump`
 
-Menyalin transkrip ke papan keratan sebagai markdown, dengan panggilan alat dalam blok yang boleh dikuncupkan. Inilah yang patut ditampal ke dalam isu.
+Menyalin transkrip ke papan keratan sebagai markdown, dengan panggilan alat dalam blok yang boleh dikuncupkan.
 
-Penaakulan sengaja ditinggalkan: ia ialah ruang coretan model, dan laporan pepijat dibaca oleh manusia.
+## Panduan berkaitan
 
-## Berkaitan
+- [Sembang dengan ejen](/ms-MY/manual-pengguna/panduan-cara/sembang-dengan-ejen/)
+- [Perintah slash](/ms-MY/manual-pengguna/rujukan/perintah-slash/): `/tree`, `/export`, `/dump`
 
-- [Sejarah perbualan](/ms-MY/manual-pengguna/konsep/sejarah-perbualan/) — mengapa pokok itu hanyalah pergerakan penunjuk, dan apa sebenarnya yang dipulihkan oleh sambung semula
-- [Perintah slash](/ms-MY/manual-pengguna/rujukan/perintah-slash/) — `/tree`, `/export`, `/dump`
+## Konsep berkaitan
+
+- [Sejarah perbualan](/ms-MY/manual-pengguna/konsep/sejarah-perbualan/): mengapa pokok itu hanyalah pergerakan penunjuk, dan apa sebenarnya yang dipulihkan oleh sambung semula

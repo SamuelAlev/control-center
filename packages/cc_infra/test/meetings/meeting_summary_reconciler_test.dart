@@ -123,7 +123,7 @@ void main() {
       // Pretend an active run is still running for this meeting's dedup key.
       runs.activeForDedupKeyResult = PipelineRun(
         id: 'run-1',
-        templateId: MeetingSummaryReconciler.templateId,
+        pipelineId: MeetingSummaryReconciler.pipelineId,
         workspaceId: 'ws',
         status: PipelineRunStatus.running,
         startedAt: DateTime.utc(2026, 1, 1),
@@ -180,7 +180,7 @@ void main() {
     PipelineRun runWithMeeting({required String meetingId}) {
       return PipelineRun(
         id: 'run-1',
-        templateId: MeetingSummaryReconciler.templateId,
+        pipelineId: MeetingSummaryReconciler.pipelineId,
         workspaceId: 'ws',
         status: PipelineRunStatus.completed,
         startedAt: DateTime.utc(2026, 1, 1),
@@ -197,7 +197,7 @@ void main() {
         PipelineRunCompleted(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          templateId: MeetingSummaryReconciler.templateId,
+          pipelineId: MeetingSummaryReconciler.pipelineId,
           occurredAt: DateTime.utc(2026, 1, 2),
         ),
       );
@@ -216,7 +216,7 @@ void main() {
         PipelineRunFailed(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          templateId: MeetingSummaryReconciler.templateId,
+          pipelineId: MeetingSummaryReconciler.pipelineId,
           errorMessage: 'boom',
           occurredAt: DateTime.utc(2026, 1, 2),
         ),
@@ -235,7 +235,7 @@ void main() {
         PipelineRunCancelled(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          templateId: MeetingSummaryReconciler.templateId,
+          pipelineId: MeetingSummaryReconciler.pipelineId,
           occurredAt: DateTime.utc(2026, 1, 2),
         ),
       );
@@ -244,7 +244,7 @@ void main() {
       expect(meetings.upserted.single.status, MeetingStatus.done);
     });
 
-    test('ignores events for unrelated templates', () async {
+    test('ignores events for unrelated pipelines', () async {
       runs.runs['run-1'] = runWithMeeting(meetingId: 'm1');
       register(meeting(status: MeetingStatus.processing));
       reconciler.start();
@@ -252,7 +252,7 @@ void main() {
         PipelineRunCompleted(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          templateId: 'other_template',
+          pipelineId: 'other_pipeline',
           occurredAt: DateTime.utc(2026, 1, 2),
         ),
       );
@@ -265,7 +265,7 @@ void main() {
       () async {
         runs.runs['run-1'] = PipelineRun(
           id: 'run-1',
-          templateId: MeetingSummaryReconciler.templateId,
+          pipelineId: MeetingSummaryReconciler.pipelineId,
           workspaceId: 'ws',
           status: PipelineRunStatus.completed,
           startedAt: DateTime.utc(2026, 1, 1),
@@ -276,7 +276,7 @@ void main() {
           PipelineRunCompleted(
             workspaceId: 'ws-1',
             pipelineRunId: 'run-1',
-            templateId: MeetingSummaryReconciler.templateId,
+            pipelineId: MeetingSummaryReconciler.pipelineId,
             occurredAt: DateTime.utc(2026, 1, 2),
           ),
         );
@@ -293,7 +293,7 @@ void main() {
         PipelineRunCompleted(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          templateId: MeetingSummaryReconciler.templateId,
+          pipelineId: MeetingSummaryReconciler.pipelineId,
           occurredAt: DateTime.utc(2026, 1, 2),
         ),
       );
@@ -308,7 +308,7 @@ void main() {
         PipelineRunCompleted(
           workspaceId: 'ws-1',
           pipelineRunId: 'unknown',
-          templateId: MeetingSummaryReconciler.templateId,
+          pipelineId: MeetingSummaryReconciler.pipelineId,
           occurredAt: DateTime.utc(2026, 1, 2),
         ),
       );
@@ -340,7 +340,7 @@ void main() {
       // After dispose, publishing a terminal event should not finalize.
       runs.runs['run-1'] = PipelineRun(
         id: 'run-1',
-        templateId: MeetingSummaryReconciler.templateId,
+        pipelineId: MeetingSummaryReconciler.pipelineId,
         workspaceId: 'ws',
         status: PipelineRunStatus.completed,
         startedAt: DateTime.utc(2026, 1, 1),
@@ -351,7 +351,7 @@ void main() {
         PipelineRunCompleted(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          templateId: MeetingSummaryReconciler.templateId,
+          pipelineId: MeetingSummaryReconciler.pipelineId,
           occurredAt: DateTime.utc(2026, 1, 2),
         ),
       );
@@ -402,7 +402,7 @@ class FakePipelineRunRepository implements PipelineRunRepository {
 
   @override
   Future<PipelineRun?> activeForDedupKey({
-    required String templateId,
+    required String pipelineId,
     required String workspaceId,
     required String dedupKey,
   }) async => activeForDedupKeyResult;

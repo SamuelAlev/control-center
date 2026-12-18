@@ -655,47 +655,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guardrailProbeSource => 'Source:';
 
   @override
-  String get guardrailAdapterMatrix => 'Where rules are enforced';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      'Honest reference: where each effect is actually caught, per agent runner. This documents reality, not a guarantee — effects a runner performs out of band can\'t be intercepted.';
-
-  @override
-  String get guardrailEffectColumn => 'Effect';
-
-  @override
   String get guardrailAdapterHarness => 'Built-in harness';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => 'Sandbox floor';
-
-  @override
-  String get guardrailEnforcementPolicyGate => 'Policy gate';
-
-  @override
-  String get guardrailEnforcementSandbox => 'Sandbox only';
-
-  @override
-  String get guardrailEnforcementNone => 'Not enforceable';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp =>
-      'The permission decision is checked before the effect runs and can block it.';
-
-  @override
-  String get guardrailEnforcementSandboxHelp =>
-      'Only the sandbox constrains it; the permission rule isn\'t consulted.';
-
-  @override
-  String get guardrailEnforcementNoneHelp =>
-      'The decision is advisory only — it can\'t be intercepted here.';
 
   @override
   String get obsStatCost => 'cost';
@@ -1804,8 +1767,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deletePipelineRun => 'Delete pipeline run';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return 'Delete this run of \"$template\"? This cannot be undone.';
+  String deletePipelineRunConfirm(String pipeline) {
+    return 'Delete this run of \"$pipeline\"? This cannot be undone.';
   }
 
   @override
@@ -1849,9 +1812,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return '$count symbols indexed';
   }
-
-  @override
-  String get nodeConfigAdvanced => 'Advanced';
 
   @override
   String get nodeConfigReducer => 'Reducer';
@@ -2027,9 +1987,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => 'pipeline';
-
-  @override
-  String get activityTargetTemplate => 'template';
 
   @override
   String get activityTargetProvider => 'provider';
@@ -4263,6 +4220,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return 'Your thread in $location on $pullRequest was resolved.';
+  }
+
+  @override
   String get notificationGroupAgents => 'Agents';
 
   @override
@@ -4397,9 +4362,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => 'Open in';
-
-  @override
-  String get prMenuEditors => 'Editors';
 
   @override
   String get prMenuCopyPrompt => 'As prompt';
@@ -5528,19 +5490,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationSoundChime => 'Chime';
 
   @override
-  String get notificationSoundPop => 'Pop';
+  String get notificationSoundSoftPing => 'Soft ping';
 
   @override
   String get notificationSoundDing => 'Ding';
 
   @override
-  String get notificationSoundWhoosh => 'Whoosh';
+  String get notificationSoundBell => 'Bell';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros (soft)';
+  String get notificationSoundDeskBell => 'Desk bell';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros (hard)';
+  String get notificationSoundMessageLanded => 'Message landed';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5818,17 +5783,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enable a pipeline and turn on manual run in its editor to launch it here.';
 
   @override
-  String get pipelineRunManageTemplates => 'Manage pipelines';
-
-  @override
-  String get pipelineRunSettingsTitle => 'Manual run';
-
-  @override
-  String get pipelineRunSettingsAllow => 'Allow manual run';
-
-  @override
-  String get pipelineRunSettingsAllowHelp =>
-      'Show this pipeline on the run page so it can be started by hand.';
+  String get pipelineRunManagePipelines => 'Manage pipelines';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => 'Concurrency';
@@ -5903,10 +5858,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pipelineInputTypeSelect => 'Select';
 
   @override
-  String get pipelinesEmpty => 'No pipeline runs yet';
+  String get pipelineRunsEmpty => 'No pipeline runs yet';
 
   @override
-  String get pipelinesEmptyHint => 'Click \'Run pipeline\' to start one.';
+  String get pipelineRunsEmptyHint => 'Click \'Run pipeline\' to start one.';
 
   @override
   String get pipelinesNoSteps => 'No steps recorded yet';
@@ -6213,35 +6168,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teamHasLeaderTooltip => 'Has a leader';
 
   @override
-  String get pipelineTemplatesNav => 'Pipeline templates';
+  String get pipelinesNav => 'Pipelines';
 
   @override
-  String get pipelineTemplatesTitle => 'Pipeline templates';
+  String get pipelinesTitle => 'Pipelines';
 
   @override
-  String get pipelineTemplatesSubtitle =>
+  String get pipelinesSubtitle =>
       'Drag-and-drop editor for the pipelines that orchestrate your agents.';
 
   @override
-  String get pipelineTemplatesNew => 'New template';
+  String get pipelinesNew => 'New pipeline';
 
   @override
-  String get pipelineTemplatesEmpty =>
-      'No pipeline templates yet. Create one to get started.';
+  String get pipelinesEmpty => 'No pipelines yet. Create one to get started.';
 
   @override
-  String get pipelineTemplateBuiltInBadge => 'Built-in';
+  String get pipelineBuiltInBadge => 'Built-in';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => 'Delete template?';
+  String get pipelineDuplicate => 'Duplicate';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return 'Delete pipeline template $name? This cannot be undone.';
+  String pipelineCopyName(String name) {
+    return '$name (copy)';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle =>
+  String get pipelineMoreActions => 'More actions';
+
+  @override
+  String get pipelineReadOnlyNotice =>
+      'Built-in pipelines are read-only. Duplicate this one to make changes.';
+
+  @override
+  String get pipelineAlwaysOn =>
+      'Always on. Other features depend on this pipeline.';
+
+  @override
+  String get pipelineTriggerLabel => 'Trigger';
+
+  @override
+  String get pipelineDeleteConfirmTitle => 'Delete pipeline?';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return 'Delete pipeline $name? This cannot be undone.';
+  }
+
+  @override
+  String get pipelineEditorSubtitle =>
       'Drag node types from the sidebar onto the canvas, then wire them together.';
 
   @override
@@ -6294,10 +6270,122 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nodeConfigTitle => 'Node config';
 
   @override
-  String get nodeConfigKind => 'Kind';
+  String get nodeConfigLabel => 'Label';
 
   @override
-  String get nodeConfigLabel => 'Label';
+  String get nodeSectionSubPipeline => 'Sub-pipeline';
+
+  @override
+  String get nodeConfigCallPipeline => 'Pipeline to run';
+
+  @override
+  String get nodeConfigCallPipelineHint => 'Pick a pipeline…';
+
+  @override
+  String get nodeConfigCallPipelineMissing =>
+      'This step needs a pipeline to run.';
+
+  @override
+  String get nodeConfigCallNoPipeline => 'No pipeline picked';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      'What the pipeline starts with. Write a value, or a placeholder in double braces to pass one from this run. A placeholder on its own passes the value unchanged, so a list stays a list. These win over input keys of the same name.';
+
+  @override
+  String get nodeConfigCallInputName => 'Input name';
+
+  @override
+  String get nodeConfigCallInputValue => 'Value';
+
+  @override
+  String get nodeSectionTask => 'Agent and prompt';
+
+  @override
+  String get nodeSectionGoal => 'Budget and contract';
+
+  @override
+  String get nodeSectionData => 'Inputs and output';
+
+  @override
+  String get nodeSectionFlow => 'When it runs';
+
+  @override
+  String get nodeSectionFailure => 'Timeout and retries';
+
+  @override
+  String get nodeSectionOutputRules => 'Output rules';
+
+  @override
+  String get nodeSectionRetention => 'Retention';
+
+  @override
+  String get nodeSectionFilter => 'Filter';
+
+  @override
+  String get triggerSectionTiming => 'Timing';
+
+  @override
+  String get triggerSectionEndpoint => 'Endpoint';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '$count set';
+  }
+
+  @override
+  String get nodeConfigStartWhen => 'Start when';
+
+  @override
+  String get nodeConfigStartWhenAny => 'Any incoming step finishes';
+
+  @override
+  String get nodeConfigStartWhenAll => 'Every incoming step has finished';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return 'Opened by $node';
+  }
+
+  @override
+  String get nodeConfigRoomHint => 'Pick a space…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      'Where this node\'s agents work: the space an Open conversation node opens for the run, or an existing space.';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      'This node needs a space. Add an Open conversation node before it, or pick an existing space.';
+
+  @override
+  String get nodeSectionNotification => 'Notification';
+
+  @override
+  String get nodeConfigNotifyTitle => 'Title';
+
+  @override
+  String get nodeConfigNotifyTitleHint => 'Pipeline complete';
+
+  @override
+  String get nodeConfigNotifyMessage => 'Message';
+
+  @override
+  String get nodeSectionLoop => 'Loop';
+
+  @override
+  String get nodeConfigLoopList => 'List to loop over';
+
+  @override
+  String get nodeConfigLoopListHelp =>
+      'The state key that holds the list. The node runs its agent once per item.';
+
+  @override
+  String get nodeConfigLoopItem => 'Item name';
+
+  @override
+  String get nodeConfigLoopItemHelp =>
+      'What each item is called in the prompt, as a double-brace placeholder. Leave empty to use item.';
 
   @override
   String get nodeConfigAgent => 'Agent';
@@ -6369,6 +6457,93 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nodeConfigOutputKey => 'Output key';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return 'Later steps read it as $reference.';
+  }
+
+  @override
+  String get variableInsert => 'Insert a variable';
+
+  @override
+  String get variableNoMatch => 'No variable matches';
+
+  @override
+  String get variableSourceStep => 'Step outputs';
+
+  @override
+  String get variableSourceInput => 'Run inputs';
+
+  @override
+  String get variableSourceTrigger => 'Trigger';
+
+  @override
+  String get variableSourceRun => 'Every run';
+
+  @override
+  String get variableSourceLoop => 'This loop';
+
+  @override
+  String variableFromStep(String step) {
+    return 'Written by the step $step';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return 'Sent by the trigger $trigger';
+  }
+
+  @override
+  String get variableFromTriggerAny => 'Sent by the trigger';
+
+  @override
+  String variableFromInput(String input) {
+    return 'The run input $input, filled in for a manual run';
+  }
+
+  @override
+  String get variableFromRun => 'Set for every run';
+
+  @override
+  String get variableFromLoop => 'The item this loop is working on';
+
+  @override
+  String get variableMayBeMissing =>
+      'Not every run has it. It reads as empty when missing.';
+
+  @override
+  String get variableUnknown =>
+      'Nothing before this step provides it. It reads as empty.';
+
+  @override
+  String get variableUnverified =>
+      'Not listed for this step. It reads as empty unless the trigger sends it.';
+
+  @override
+  String variableNotUpstream(String step) {
+    return 'The step $step writes it, but does not run before this one. Connect that step upstream.';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return 'Not available here: $names';
+  }
+
+  @override
+  String get variableTypeText => 'Text';
+
+  @override
+  String get variableTypeNumber => 'Number';
+
+  @override
+  String get variableTypeBoolean => 'True or false';
+
+  @override
+  String get variableTypeList => 'List';
+
+  @override
+  String get variableTypeObject => 'Object';
+
+  @override
   String get nodeConfigPrompt => 'Prompt template';
 
   @override
@@ -6381,9 +6556,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       'Runs with bash -c in the OS sandbox. GH_TOKEN and GITHUB_TOKEN hold a read-only token for the linked repository. Placeholders are quoted and substituted before execution.';
-
-  @override
-  String get nodeConfigRouteKeys => 'Route keys';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6477,9 +6649,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncHealthTitle => 'Sync health';
-
-  @override
-  String get syncHealthNoConfigs => 'No sync connections yet';
 
   @override
   String get syncHealthNeverSynced => 'Never synced';
@@ -7197,6 +7366,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => 'Someone';
+
+  @override
+  String get prHiddenCommentAbuse => 'This comment was marked as abuse.';
+
+  @override
+  String get prHiddenCommentOffTopic => 'This comment was marked as off-topic.';
+
+  @override
+  String get prHiddenCommentOutdated => 'This comment was marked as outdated.';
+
+  @override
+  String get prHiddenCommentResolved => 'This comment was marked as resolved.';
+
+  @override
+  String get prHiddenCommentDuplicate =>
+      'This comment was marked as a duplicate.';
+
+  @override
+  String get prHiddenCommentSpam => 'This comment was marked as spam.';
+
+  @override
+  String get prHiddenCommentLowQuality =>
+      'This comment was marked as low quality.';
+
+  @override
+  String get prHiddenCommentOther => 'This comment was marked as hidden.';
+
+  @override
+  String get prHiddenCommentShow => 'Show comment';
+
+  @override
+  String get prHiddenCommentHide => 'Hide comment';
 
   @override
   String updatedAgo(String age) {
@@ -13496,9 +13697,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'A narrower scope wins over a wider one. Rules set here apply on top of what is inherited.';
 
   @override
-  String get guardrailSetHere => 'Set here';
-
-  @override
   String get guardrailClearAllHere => 'Clear all';
 
   @override
@@ -13667,9 +13865,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => 'Resident memory';
-
-  @override
-  String get installedLabel => 'Installed';
 
   @override
   String get notInstalledLabel => 'Not installed';
@@ -14669,7 +14864,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupScheduledExplainer =>
-      'Copies saved by each workspace\'s backup pipeline. Set the schedule and retention in the pipeline\'s template.';
+      'Copies saved by each workspace\'s backup pipeline. Set the schedule and retention in that pipeline.';
 
   @override
   String get backupScheduledNone => 'No backups yet';
@@ -15118,13 +15313,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return 'Couldn\'t start the conflict fix: $error';
   }
-
-  @override
-  String get settingsLinks => 'Links';
-
-  @override
-  String get linksSettingsDescription =>
-      'Choose where links from outside Control Center open, such as a pull request opened from GitHub.';
 
   @override
   String get repoLinkRememberedTitle => 'Remembered workspaces';
@@ -16563,6 +16751,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guardrailClassHostExecution => 'Run commands on the host';
 
   @override
+  String get guardrailClassControlPlaneWrite =>
+      'Change spaces, conversations and runs';
+
+  @override
+  String get guardrailClassControlPlaneDelete =>
+      'Delete spaces, pipelines and runs';
+
+  @override
+  String get guardrailClassAutomationChange =>
+      'Change pipelines, triggers and schedules';
+
+  @override
+  String get guardrailClassRunStart =>
+      'Start runs in other spaces and pipelines';
+
+  @override
+  String get guardrailAlwaysAsks => 'Always asks a person';
+
+  @override
   String get environmentUrls => 'URLs';
 
   @override
@@ -17177,18 +17384,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectFactMode => 'Sign-in apps';
-
-  @override
-  String get connectFactHealth => 'Status';
-
-  @override
-  String get connectFactEpoch => 'Configuration version';
-
-  @override
-  String get connectHealthOff => 'Not in use';
-
-  @override
-  String get connectHealthOk => 'Working';
 
   @override
   String get connectHealthDown => 'Not working';
@@ -19283,19 +19478,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Agents can write a short script that calls their tools instead of calling them one at a time.';
 
   @override
-  String get codeModeStatusLabel => 'Status';
-
-  @override
-  String get codeModeFactAvailability => 'On this server';
-
-  @override
-  String get codeModeAvailable => 'Available';
-
-  @override
   String get codeModeUnavailable => 'Unavailable';
-
-  @override
-  String get codeModeFactRunner => 'Runner';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -22875,13 +23058,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewFindingReply => 'Reply';
 
   @override
-  String get settingsUserGeneral => 'General';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      'Your newsfeed and where links from outside Control Center open.';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -23022,6 +23198,310 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSearchClear => 'Clear search';
+
+  @override
+  String get scmMenuPull => 'Pull';
+
+  @override
+  String get scmMenuPush => 'Push';
+
+  @override
+  String get scmMenuFetch => 'Fetch';
+
+  @override
+  String get scmMenuCommitStaged => 'Commit staged';
+
+  @override
+  String get scmMenuCommitAll => 'Commit all';
+
+  @override
+  String get scmMenuUndoLastCommit => 'Undo last commit';
+
+  @override
+  String get scmMenuAmend => 'Amend';
+
+  @override
+  String get scmMenuAmendStaged => 'Amend staged';
+
+  @override
+  String get scmMenuAmendAll => 'Amend all';
+
+  @override
+  String get scmMenuCopyPatch => 'Copy as patch';
+
+  @override
+  String get scmMenuPullPush => 'Pull, push';
+
+  @override
+  String get scmMenuSync => 'Sync';
+
+  @override
+  String get scmMenuPullRebase => 'Pull (rebase)';
+
+  @override
+  String get scmMenuFetchPrune => 'Fetch (prune)';
+
+  @override
+  String get scmMenuBranch => 'Branch';
+
+  @override
+  String get scmMenuMerge => 'Merge…';
+
+  @override
+  String get scmMenuRebase => 'Rebase…';
+
+  @override
+  String get scmMenuCreate => 'Create…';
+
+  @override
+  String get scmMenuRename => 'Rename…';
+
+  @override
+  String get scmMenuDelete => 'Delete…';
+
+  @override
+  String get scmMenuDeleteRemote => 'Delete remote…';
+
+  @override
+  String get scmMenuStash => 'Stash';
+
+  @override
+  String get scmMenuStashUntracked => 'Stash (include untracked)';
+
+  @override
+  String get scmMenuStashStaged => 'Stash staged';
+
+  @override
+  String get scmMenuStashApplyLatest => 'Apply latest';
+
+  @override
+  String get scmMenuStashApply => 'Apply…';
+
+  @override
+  String get scmMenuStashPopLatest => 'Pop latest';
+
+  @override
+  String get scmMenuStashPop => 'Pop…';
+
+  @override
+  String get scmMenuStashDrop => 'Drop…';
+
+  @override
+  String get scmMenuStashDropAll => 'Drop all…';
+
+  @override
+  String get scmPickMergeBranch => 'Select a branch to merge';
+
+  @override
+  String get scmPickRebaseBranch => 'Select a branch to rebase onto';
+
+  @override
+  String get scmRenameBranchTitle => 'Rename branch';
+
+  @override
+  String get scmPickDeleteBranch => 'Select a branch to delete';
+
+  @override
+  String get scmPickDeleteRemoteBranch => 'Select a remote branch to delete';
+
+  @override
+  String get scmCreateTagTitle => 'Create tag';
+
+  @override
+  String get scmTagName => 'Tag name';
+
+  @override
+  String get scmTagMessage => 'Message (optional)';
+
+  @override
+  String get scmPickDeleteTag => 'Select a tag to delete';
+
+  @override
+  String get scmPickDeleteRemoteTag => 'Select a tag to delete on the remote';
+
+  @override
+  String get scmPickStashApply => 'Select a stash to apply';
+
+  @override
+  String get scmPickStashPop => 'Select a stash to pop';
+
+  @override
+  String get scmPickStashDrop => 'Select a stash to drop';
+
+  @override
+  String get scmNoStashes => 'No stashes';
+
+  @override
+  String get scmNothingToPick => 'Nothing to choose from';
+
+  @override
+  String get scmDeleteUnmergedTitle => 'Delete unmerged branch?';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return '⁨$branch⁩ has commits that are on no other branch. Deleting it loses them.';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => 'Delete branch on the remote?';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩ is removed from the remote for everyone.';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => 'Delete tag on the remote?';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩ is removed from the remote for everyone.';
+  }
+
+  @override
+  String get scmDropStashTitle => 'Drop stash?';
+
+  @override
+  String get scmDropStashBody => 'The changes in this stash are lost.';
+
+  @override
+  String get scmDropAllStashesTitle => 'Drop all stashes?';
+
+  @override
+  String get scmDropAllStashesBody =>
+      'The changes in every stash of this checkout are lost.';
+
+  @override
+  String get scmDrop => 'Drop';
+
+  @override
+  String get scmPulled => 'Pulled';
+
+  @override
+  String get scmUpToDate => 'Already up to date';
+
+  @override
+  String get scmPullFailed => 'Pull failed';
+
+  @override
+  String get scmFetched => 'Fetched';
+
+  @override
+  String get scmCommitUndone => 'Last commit undone';
+
+  @override
+  String scmMerged(String ref) {
+    return 'Merged ⁨$ref⁩';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return 'Rebased onto ⁨$ref⁩';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return 'Renamed to ⁨$branch⁩';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return 'Deleted ⁨$branch⁩';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return 'Deleted ⁨$branch⁩ on the remote';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return 'Created tag ⁨$tag⁩';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return 'Deleted tag ⁨$tag⁩';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return 'Deleted tag ⁨$tag⁩ on the remote';
+  }
+
+  @override
+  String get scmStashed => 'Stashed';
+
+  @override
+  String get scmStashApplied => 'Stash applied';
+
+  @override
+  String get scmStashDropped => 'Stash dropped';
+
+  @override
+  String get scmStashesDropped => 'All stashes dropped';
+
+  @override
+  String get scmStashConflict =>
+      'Applied with conflicts. Resolve them in the files. The stash was kept.';
+
+  @override
+  String get scmCommitMessageNeeded => 'Enter a commit message first';
+
+  @override
+  String get scmNoPatch => 'No changes to copy';
+
+  @override
+  String get scmActionFailed => 'Git could not do that';
+
+  @override
+  String get scmRefusalNoWorktree =>
+      'This space has no checkout of the repository';
+
+  @override
+  String get scmRefusalDetached => 'Check out a branch first';
+
+  @override
+  String get scmRefusalInvalidName => 'That name is not valid';
+
+  @override
+  String get scmRefusalUnknownRef => 'It no longer exists';
+
+  @override
+  String get scmRefusalExists => 'That name is already taken';
+
+  @override
+  String get scmRefusalDirty => 'Commit or discard changes first';
+
+  @override
+  String get scmRefusalConflict => 'It would conflict, so nothing was changed';
+
+  @override
+  String get scmRefusalNothingToUndo =>
+      'There is no earlier commit to go back to';
+
+  @override
+  String get scmRefusalCurrentBranch => 'Switch to another branch first';
+
+  @override
+  String get scmRefusalNotMerged => 'The branch has unmerged commits';
+
+  @override
+  String get scmRefusalDefaultBranch =>
+      'The default branch cannot be deleted here';
+
+  @override
+  String get scmRefusalStackLayer => 'This branch is part of the stack';
+
+  @override
+  String get scmRefusalNothingToStash => 'No changes to stash';
+
+  @override
+  String get scmRefusalSharedStash =>
+      'Stashes are not available in this checkout';
+
+  @override
+  String get scmRefusalTooLarge => 'The changes are too large to copy';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).

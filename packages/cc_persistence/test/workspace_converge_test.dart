@@ -1,7 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cc_persistence/cc_persistence.dart';
+import 'package:cc_persistence/mappers/pipeline_mappers.dart';
+import 'package:cc_persistence/mappers/pipeline_run_mappers.dart';
 import 'package:cc_persistence/src/vector_extension.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -934,6 +937,381 @@ void main() {
       final db = open();
       expect(await db.schemaDifferences(), isEmpty);
       expect(await column(db, 'SELECT COUNT(*) FROM review_drafts'), [0]);
+    });
+  });
+
+  group('from schema 54', () {
+    // `workspace_v54` is the schema of a running install's file. 55 calls a
+    // pipeline template a pipeline: the `pipeline_templates` table is
+    // `pipelines`, and so is every column, stored key, denied permission and
+    // audit entry that named a template.
+    const snapshot =
+        '{"export_schema":1,"template_id":"nightly","workspace_id":"ws",'
+        '"name":"Nightly","steps":[{"id":"call","kind":"listen","body_key":'
+        '"flow.callPipeline","triggers":[],"config":{"extras":'
+        '{"templateId":"release","inputs":{"tag":"{{tag}}"}}}}],"inputs":[],'
+        '"is_enabled":true,"version":3}';
+    const nodes =
+        '[{"stepId":"call","kind":"listen","bodyKey":"flow.callPipeline",'
+        '"config":{"label":"Release","extras":{"templateId":"release"}},'
+        '"x":10,"y":20},{"stepId":"shell","kind":"terminal","bodyKey":'
+        '"bash.script","config":{"script":"echo templateId"},"x":30,"y":40}]';
+
+    void seed54(sqlite3.Database db) {
+      db
+        ..execute(
+          'PRAGMA application_id = ${WorkspaceDatabase.fileApplicationId}',
+        )
+        ..execute(
+          'INSERT INTO workspace_meta (id, workspace_id, install_id, '
+          "created_with_schema_version) VALUES (0, 'ws', 'install-1', 54)",
+        )
+        ..execute(
+          'INSERT INTO pipeline_templates (id, workspace_id, name, '
+          'nodes_json, is_built_in, max_parallel_runs, version) VALUES '
+          "('nightly', 'ws', 'Nightly', ?, 0, 2, 3), "
+          "('release', 'ws', 'Release', '[]', 1, NULL, 1)",
+          [nodes],
+        )
+        ..execute(
+          'INSERT INTO pipeline_triggers (id, event_type, template_id, '
+          'workspace_id, enabled, cron_expression) VALUES '
+          "('t1', 'cron', 'nightly', 'ws', 1, '0 3 * * *'), "
+          "('t2', 'manual', 'release', 'ws', 0, NULL)",
+        )
+        ..execute(
+          'INSERT INTO pipeline_runs (id, template_id, workspace_id, status, '
+          'template_version, dedup_key, started_at) VALUES '
+          "('run-1', 'nightly', 'ws', 'completed', 3, NULL, 1000), "
+          "('run-2', 'nightly', 'ws', 'running', 3, 'night-2', 2000), "
+          "('run-3', 'gone', 'ws', 'failed', 1, NULL, 3000)",
+        )
+        ..execute(
+          'INSERT INTO pipeline_run_snapshots (run_id, '
+          "template_snapshot_json) VALUES ('run-1', ?), ('run-3', '{}')",
+          [snapshot],
+        )
+        ..execute(
+          'INSERT INTO orchestrations (id, workspace_id, proposal_json, '
+          'pipeline_template_id, pipeline_run_id) VALUES '
+          "('o1', 'ws', '{}', 'nightly', 'run-1'), "
+          "('o2', 'ws', '{}', NULL, NULL)",
+        )
+        ..execute(
+          'INSERT INTO workspace_roles (id, workspace_id, name, base_preset, '
+          "denied_permissions) VALUES ('r1', 'ws', 'Operator', 'member', "
+          '\'["pipeline_template:write","pipeline:write","tickets:write"]\'), '
+          "('r2', 'ws', 'Reader', 'viewer', '[\"tickets:read\"]'), "
+          "('r3', 'ws', 'Runner', 'member', "
+          "'[\"pipeline_template:write\"]')",
+        )
+        ..execute(
+          'INSERT INTO user_activity (id, workspace_id, user_id, action, '
+          'target_type, target_id, created_at) VALUES '
+          "('a1', 'ws', 'u1', 'pipeline_template.upsert', "
+          "'pipeline_template', 'nightly', 1000), "
+          "('a2', 'ws', 'u1', 'pipeline_trigger.update', 'pipeline_trigger', "
+          "'t1', 2000), "
+          "('a3', 'ws', 'u1', 'pipeline.start', 'pipeline', 'nightly', 3000)",
+        );
+    }
+
+    Future<List<Map<String, Object?>>> rows(
+      WorkspaceDatabase db,
+      String sql,
+    ) async => [for (final row in await db.customSelect(sql).get()) row.data];
+
+    test('converges to the fresh schema and keeps every pipeline, trigger, '
+        'run and plan under the new names', () async {
+      SchemaFixture.load('workspace_v54').writeTo(file.path, seed: seed54);
+      final snapshots = Directory('${tmp.path}/pre_upgrade');
+
+      final db = open(snapshots: snapshots.path);
+
+      expect(await db.schemaDifferences(), isEmpty);
+      expect(
+        await pragma(db, 'user_version'),
+        WorkspaceDatabase.currentSchemaVersion,
+      );
+      expect(await column(db, 'PRAGMA foreign_key_check'), isEmpty);
+      final report = db.lastConvergeReport!;
+      expect(report.droppedTables, isEmpty);
+      expect(report.droppedRows, isEmpty);
+      expect(
+        await column(
+          db,
+          "SELECT name FROM sqlite_master WHERE name LIKE '%template%'",
+        ),
+        isEmpty,
+      );
+
+      expect(
+        await rows(
+          db,
+          'SELECT id, name, is_built_in, max_parallel_runs, version '
+          'FROM pipelines ORDER BY id',
+        ),
+        [
+          {
+            'id': 'nightly',
+            'name': 'Nightly',
+            'is_built_in': 0,
+            'max_parallel_runs': 2,
+            'version': 3,
+          },
+          {
+            'id': 'release',
+            'name': 'Release',
+            'is_built_in': 1,
+            'max_parallel_runs': null,
+            'version': 1,
+          },
+        ],
+      );
+      expect(
+        await rows(
+          db,
+          'SELECT id, pipeline_id, enabled, cron_expression '
+          'FROM pipeline_triggers ORDER BY id',
+        ),
+        [
+          {
+            'id': 't1',
+            'pipeline_id': 'nightly',
+            'enabled': 1,
+            'cron_expression': '0 3 * * *',
+          },
+          {
+            'id': 't2',
+            'pipeline_id': 'release',
+            'enabled': 0,
+            'cron_expression': null,
+          },
+        ],
+      );
+      // A run keeps the id of a pipeline that has since been deleted.
+      expect(
+        await rows(
+          db,
+          'SELECT id, pipeline_id, pipeline_version, status, dedup_key '
+          'FROM pipeline_runs ORDER BY id',
+        ),
+        [
+          {
+            'id': 'run-1',
+            'pipeline_id': 'nightly',
+            'pipeline_version': 3,
+            'status': 'completed',
+            'dedup_key': null,
+          },
+          {
+            'id': 'run-2',
+            'pipeline_id': 'nightly',
+            'pipeline_version': 3,
+            'status': 'running',
+            'dedup_key': 'night-2',
+          },
+          {
+            'id': 'run-3',
+            'pipeline_id': 'gone',
+            'pipeline_version': 1,
+            'status': 'failed',
+            'dedup_key': null,
+          },
+        ],
+      );
+      expect(
+        await rows(
+          db,
+          'SELECT id, pipeline_id, pipeline_run_id FROM orchestrations '
+          'ORDER BY id',
+        ),
+        [
+          {'id': 'o1', 'pipeline_id': 'nightly', 'pipeline_run_id': 'run-1'},
+          {'id': 'o2', 'pipeline_id': null, 'pipeline_run_id': null},
+        ],
+      );
+
+      // The copy taken before the upgrade is the 54 file.
+      final copy = sqlite3.sqlite3.open(
+        snapshots.listSync().whereType<File>().single.path,
+      );
+      addTearDown(copy.close);
+      expect(
+        copy
+            .select('SELECT id FROM pipeline_templates ORDER BY id')
+            .map((row) => row['id']),
+        ['nightly', 'release'],
+      );
+    });
+
+    test('the stored keys that named a template name a pipeline: a run\'s '
+        'pinned definition and the target of a call step', () async {
+      SchemaFixture.load('workspace_v54').writeTo(file.path, seed: seed54);
+
+      final db = open();
+
+      final pinned =
+          jsonDecode(
+                (await column(
+                      db,
+                      'SELECT pipeline_snapshot_json FROM '
+                      "pipeline_run_snapshots WHERE run_id = 'run-1'",
+                    )).single!
+                    as String,
+              )
+              as Map<String, Object?>;
+      expect(pinned['pipeline_id'], 'nightly');
+      expect(pinned.containsKey('template_id'), isFalse);
+      expect(pinned['version'], 3);
+      expect(((pinned['steps']! as List).single as Map)['config'], {
+        'extras': {
+          'pipelineId': 'release',
+          'inputs': {'tag': '{{tag}}'},
+        },
+      });
+      // A snapshot with no id key is left as it was.
+      expect(
+        await column(
+          db,
+          'SELECT pipeline_snapshot_json FROM pipeline_run_snapshots '
+          "WHERE run_id = 'run-3'",
+        ),
+        ['{}'],
+      );
+
+      final stored =
+          jsonDecode(
+                (await column(
+                      db,
+                      "SELECT nodes_json FROM pipelines WHERE id = 'nightly'",
+                    )).single!
+                    as String,
+              )
+              as List<Object?>;
+      expect((stored.first! as Map)['config'], {
+        'label': 'Release',
+        'extras': {'pipelineId': 'release'},
+      });
+      // Only the key of a step's extras is renamed, never the word in a
+      // script.
+      expect((stored.last! as Map)['config'], {'script': 'echo templateId'});
+
+      // The domain reads them back.
+      final pipeline = await db.pipelineDao.getById('ws', 'nightly');
+      expect(pipeline, isNotNull);
+      expect(pipelineDefinitionFromRow(pipeline!).steps.first.config.extras, {
+        'pipelineId': 'release',
+      });
+      // A pinned definition that does not decode reads back as none, so
+      // only its fields prove the rewrite.
+      final run = pipelineRunFromRowWithSnapshot(
+        (await db.pipelineRunDao.getRun('run-1'))!,
+      );
+      expect(run.pipelineId, 'nightly');
+      expect(run.pipelineSnapshot?.pipelineId, 'nightly');
+      expect(run.pipelineSnapshot?.version, 3);
+      expect(
+        run.pipelineSnapshot?.steps.single.config.extras['pipelineId'],
+        'release',
+      );
+    });
+
+    test('a custom role keeps denying pipeline edits, and the audit trail '
+        'names the ops as they are now called', () async {
+      SchemaFixture.load('workspace_v54').writeTo(file.path, seed: seed54);
+
+      final db = open();
+
+      expect(
+        await column(
+          db,
+          'SELECT denied_permissions FROM workspace_roles ORDER BY id',
+        ),
+        [
+          '["pipeline:write","tickets:write"]',
+          '["tickets:read"]',
+          // Editing and running a pipeline are one permission now: a role
+          // that could run pipelines but not edit them can do neither.
+          '["pipeline:write"]',
+        ],
+      );
+      expect(
+        await rows(
+          db,
+          'SELECT action, target_type, target_id FROM user_activity '
+          'ORDER BY id',
+        ),
+        [
+          {
+            'action': 'pipeline.upsert',
+            'target_type': 'pipeline',
+            'target_id': 'nightly',
+          },
+          {
+            'action': 'pipeline_trigger.update',
+            'target_type': 'pipeline_trigger',
+            'target_id': 't1',
+          },
+          {
+            'action': 'pipeline.start',
+            'target_type': 'pipeline',
+            'target_id': 'nightly',
+          },
+        ],
+      );
+    });
+
+    test('a file converged outside an upgrade (import) gets the same '
+        'renames, and a second converge changes nothing', () async {
+      SchemaFixture.load('workspace_v54').writeTo(file.path, seed: seed54);
+      sqlite3.sqlite3.open(file.path)
+        ..execute(
+          'PRAGMA user_version = ${WorkspaceDatabase.currentSchemaVersion}',
+        )
+        ..close();
+
+      final db = open();
+      // The version matches, so opening converged nothing.
+      expect(db.lastConvergeReport, isNull);
+      await db.customSelect('SELECT 1').get();
+      final report = await db.convergeSchema();
+
+      expect(report.droppedTables, isEmpty);
+      expect(report.droppedRows, isEmpty);
+      expect(await column(db, 'SELECT id FROM pipelines ORDER BY id'), [
+        'nightly',
+        'release',
+      ]);
+      expect(
+        await column(db, 'SELECT pipeline_id FROM pipeline_runs ORDER BY id'),
+        ['nightly', 'nightly', 'gone'],
+      );
+      final before = await rows(
+        db,
+        'SELECT (SELECT group_concat(nodes_json) FROM pipelines) AS nodes, '
+        '(SELECT group_concat(pipeline_snapshot_json) FROM '
+        'pipeline_run_snapshots) AS pinned, '
+        '(SELECT group_concat(denied_permissions) FROM workspace_roles) '
+        'AS denied, (SELECT group_concat(action) FROM user_activity) AS audit',
+      );
+
+      final again = await db.convergeSchema();
+
+      expect(again.droppedTables, isEmpty);
+      expect(again.droppedRows, isEmpty);
+      expect(
+        await rows(
+          db,
+          'SELECT (SELECT group_concat(nodes_json) FROM pipelines) AS nodes, '
+          '(SELECT group_concat(pipeline_snapshot_json) FROM '
+          'pipeline_run_snapshots) AS pinned, '
+          '(SELECT group_concat(denied_permissions) FROM workspace_roles) '
+          'AS denied, (SELECT group_concat(action) FROM user_activity) AS '
+          'audit',
+        ),
+        before,
+      );
     });
   });
 

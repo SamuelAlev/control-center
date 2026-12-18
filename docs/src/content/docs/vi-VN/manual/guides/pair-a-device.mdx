@@ -2,37 +2,20 @@
 title: Ghép nối thiết bị
 description: Ghép nối điện thoại (hoặc trình duyệt hay máy tính thứ hai) với máy chủ Control Center của bạn để theo dõi đội máy từ xa.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi
-sourceHash: cdddda465f2b2cad0ec418e0f03e067f518b2bc1
+sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
 ---
 
-Hướng dẫn này chỉ cho bạn cách ghép nối một chiếc điện thoại với Control Center,
-để bạn có thể đọc tin nhắn và phiếu rồi trả lời từ bất cứ đâu. Cùng quy trình đó
-cũng ghép nối một trình duyệt hoặc ứng dụng máy tính thứ hai. Xem
-[Điều khiển từ xa và di động](/vi-VN/so-tay/khai-niem/dieu-khien-tu-xa/) để biết
-liên kết hoạt động ra sao và mô hình bảo mật của nó.
+Ghép nối một điện thoại, một trình duyệt thứ hai hoặc một ứng dụng máy tính khác với máy chủ của bạn. Xem [Điều khiển từ xa và di động](/vi-VN/so-tay/khai-niem/dieu-khien-tu-xa/) để biết liên kết hoạt động ra sao và mô hình bảo mật của nó.
 
 ## Điều kiện tiên quyết
 
-- Một máy khách máy tính để bàn hoặc máy khách web đã kết nối tới máy chủ của bạn và một không gian làm việc đã được thiết lập. Các thao tác ghép nối yêu cầu máy khách đầy đủ, nên một điện thoại đã ghép nối không bao giờ có thể ghép nối — hay thu hồi — một thiết bị khác.
-- Máy chủ phải truy cập được từ thiết bị bạn đang ghép nối. Trong cùng một mạng thì mọi thứ tự nhiên hoạt động; ở xa hơn thì relay được môi giới sẽ chở lưu lượng. Nếu bảng ghép nối trả lời **Không thể truy cập** thay vì một mã QR hay thông tin xác thực, hãy công bố một đường dẫn trước — tùy chọn bật tunnel tại **Cài đặt → Máy chủ → Kết nối & trạng thái** (**Chia sẻ máy chủ này**), hoặc `--public-url` của máy chủ (xem [Chạy máy chủ không giao diện](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/)).
-- Với điện thoại: không cần cài đặt gì. Mã QR mở ứng dụng web **Remote** (mặc định là [remote.usectrl.dev](https://remote.usectrl.dev/)).
-
-**Tự lưu trữ.** Remote và bộ môi giới relay đều là mã nguồn mở trong kho mã này:
-ứng dụng điện thoại (`apps/cc_remote`, một PWA web Flutter mà bạn có thể triển
-khai lên Cloudflare Pages qua `wrangler.jsonc` của nó, lên image nginx
-`docker/cc_remote`, hoặc lên bất kỳ host tĩnh nào có HTTPS — service worker và
-IndexedDB bị ràng buộc bởi ngữ cảnh bảo mật) và relay
-(`apps/cc_signaling_server`, một binary Dart phi trạng thái duy nhất, không giữ
-dữ liệu ứng dụng nào và không thể giải mã các bản ghi đã mã hóa hay thấy bí mật
-ghép nối). Tuy vậy nó vẫn thấy IP, định danh định tuyến, kích thước và thời điểm
-và có thể bỏ lưu lượng. Xem README của chúng để biết các bước build và
-chạy.
+- Một máy khách máy tính để bàn hoặc máy khách web đã kết nối tới máy chủ của bạn và một không gian làm việc đã được thiết lập. Một điện thoại đã ghép nối không thể ghép nối hay thu hồi thiết bị nào.
+- Máy chủ phải truy cập được từ thiết bị bạn đang ghép nối. Trong cùng một mạng thì mọi thứ tự nhiên hoạt động; ở xa hơn thì relay sẽ chở lưu lượng. Nếu bảng ghép nối trả lời **Không thể truy cập** thay vì mã QR hoặc thông tin xác thực, hãy công bố một đường dẫn trước: **Chia sẻ máy chủ này** tại **Cài đặt → Máy chủ → Kết nối & trạng thái**, hoặc `--public-url` của máy chủ (xem [Chạy máy chủ không giao diện](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/)).
+- Với điện thoại: không cần cài đặt gì. Mã QR mở ứng dụng web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) mặc định, hoặc bản sao của riêng bạn từ ảnh container `cc-remote`).
 
 ## Bước 1: Mở bảng ghép nối
 
-Mở **Cài đặt → Bạn → Thiết bị của bạn**. Mục **Thiết bị của bạn** liệt kê các
-máy khách đã ghép nối với tài khoản của bạn trên máy chủ này. (Chủ sở hữu máy chủ
-thấy mọi thiết bị trên máy chủ; những người khác chỉ thấy thiết bị của chính họ.)
+Mở **Cài đặt → Bạn → Thiết bị của bạn**. Danh sách liệt kê các máy khách đã ghép nối với tài khoản của bạn trên máy chủ này.
 
 ## Bước 2: Ghép nối máy khách mới
 
@@ -41,65 +24,27 @@ Nhấp vào **Ghép nối máy khách mới** ở đầu trang, đặt cho nó m
 hoặc **Điện thoại** — rồi nhấp vào **Ghép nối**.
 
 - Với **điện thoại**, một mã QR hiện ra. Hãy quét nó bằng camera của điện thoại, hoặc sao chép liên kết và mở trong bất kỳ trình duyệt nào. Nó trỏ ứng dụng Remote tới máy chủ của bạn và mang theo thông tin xác thực.
-- Với **trình duyệt** hoặc **máy tính**, hãy sao chép liên kết được hiển thị (hoặc id thiết bị và khóa ghép nối) vào máy khách mới. Mở liên kết trong trình duyệt, hoặc dán vào **Dán liên kết ghép nối** trong ứng dụng máy tính. Khi ghép nối từ ứng dụng máy tính, liên kết được dựng từ URL của chính máy chủ, nên nó chỉ xuất hiện khi máy chủ có URL mà các thiết bị khác truy cập được.
+- Với **trình duyệt** hoặc **máy tính để bàn**, thay vào đó hãy sao chép liên kết được hiển thị (hoặc id thiết bị và khóa ghép nối) vào máy khách mới. Mở liên kết trong trình duyệt, hoặc dán nó vào **Dán liên kết ghép nối** trong ứng dụng máy tính.
 
-Mã QR của điện thoại và liên kết mà `cc_server pair --client-url` in ra trên CLI
-là **những payload khác nhau và không thể thay thế cho nhau**: liên kết CLI điền
-vào hộp thoại kết nối của máy khách web hoặc được dán vào ứng dụng máy tính, còn mã QR này mang bản mô tả kết nối đầy
-đủ và dấu vân tay danh tính của máy chủ cho PWA Remote.
+Điện thoại sẽ hỏi **Kết nối với máy chủ này?** trước khi lưu bất cứ thứ gì. Đối chiếu dấu vân tay của máy chủ với một nguồn đáng tin cậy trước khi bạn xác nhận.
 
-Về phía điện thoại, việc mở một liên kết ghép nối không ghép nối một cách âm
-thầm. Remote hiển thị tên quảng bá của máy chủ và yêu cầu bạn xác nhận trước khi
-lưu bất cứ thứ gì. Hãy đối chiếu dấu vân tay trong mã QR với một nguồn tin cậy:
-việc xác nhận một tên chưa được xác minh hay một mã QR giả mạo không chứng minh
-rằng máy chủ là của bạn. Máy khách ghim danh tính đã ký và từ chối một dấu vân tay
-đã thay đổi ở các lần kết nối tiếp theo.
-
-:::caution[Mã QR được quét là cấp quyền truy cập ngay lập tức]
-Không có bước chờ rồi phê duyệt: một thiết bị đã được cấp thì hoạt động ngay từ
-lúc nó được tạo và cổng kết nối chỉ kiểm tra rằng thông tin xác thực còn hoạt
-động và chưa hết hạn. Hãy đối xử với mã QR và khóa ghép nối như mật khẩu và thu
-hồi bất cứ thứ gì bạn không có ý định trao ra. Cả phiên máy khách trực tiếp lẫn
-qua relay đều cần mã hóa đầu-cuối; không có RPC bản rõ nào.
+:::caution[Mã QR được quét sẽ cấp quyền truy cập ngay lập tức]
+Không có bước phê duyệt: một thiết bị vừa được cấp sẽ hoạt động ngay từ lúc nó được tạo. Hãy đối xử với mã QR và khóa ghép nối như mật khẩu, và thu hồi mọi thứ bạn không có ý định trao ra.
 :::
+
+Để dùng điện thoại từ đây trở đi, xem [Sử dụng Control Center trên điện thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/dung-dien-thoai/).
 
 ## Quản lý thiết bị đã ghép nối
 
-Từ **Cài đặt → Bạn → Thiết bị của bạn**, bạn có thể:
+Từ **Cài đặt → Bạn → Thiết bị của bạn**, bạn có thể **Đổi tên** một thiết bị hoặc **Thu hồi** một thiết bị bạn không còn tin cậy, chẳng hạn một chiếc điện thoại bị mất. Thu hồi sẽ đóng phiên đang hoạt động của thiết bị đó trong vòng vài giây và không thể hoàn tác; hãy ghép nối lại thiết bị để khôi phục nó.
 
-- **Đổi tên** một thiết bị
-- **Thu hồi** một thiết bị bạn không còn tin tưởng. Việc thu hồi hủy thông tin xác thực của nó và ngắt phiên đang hoạt động trong vòng vài giây, nên nó hỏng theo hướng đóng khi kết nối lại
-
-Thu hồi là lựa chọn đúng cho một chiếc điện thoại bị mất hoặc đã thay thế. Xét từ
-phía thiết bị, nó diễn ra tức thì và không thể đảo ngược.
-
-Thông tin xác thực được cấp từ bảng ghép nối này có giới hạn thời gian: chúng hết
-hạn 30 ngày sau khi được phát hành và cổng kết nối đánh trượt chúng theo hướng
-đóng sau đó. Một thông tin xác thực được cấp bằng `cc_server pair` trên dòng lệnh
-hết hạn theo cách tương tự; hãy chạy `pair` lại để cấp một cái mới, và thu hồi nó bằng tay khi chiếc máy mà nó
-phục vụ đã ngừng sử dụng.
-
-## Chuyển không gian làm việc từ điện thoại
-
-Một chiếc điện thoại đã ghép nối có thể chuyển đổi giữa các không gian làm việc
-độc lập với máy tính để bàn. Điện thoại gửi không gian làm việc kèm theo mỗi lời
-gọi và máy chủ kiểm tra tư cách thành viên cùng vai trò của bạn trong không gian
-làm việc đó ở từng lời gọi — nên điện thoại chỉ với tới những không gian làm việc
-mà bạn là thành viên và việc chuyển đổi ở đó không bao giờ làm thay đổi những gì
-máy tính để bàn hiển thị.
-
-Phiên trên điện thoại còn bị giới hạn vào một danh sách cho phép nhỏ gồm các công
-cụ nặng về đọc: nó có thể liệt kê và đọc phiếu, agent, space, tin nhắn và bài
-viết bảng tin, và nó có thể cập nhật hoặc giao một phiếu, gửi một tin nhắn trong
-một space và đánh dấu một bài viết đã đọc hoặc đã lưu. Bất cứ thứ gì nằm ngoài
-tập hợp đó đều bị từ chối trước khi tới bộ điều phối của máy chủ.
+Thông tin xác thực hết hạn 30 ngày sau khi được cấp, dù được tạo ở đây hay bằng `cc_server pair`. Ghép nối lại để cấp một thông tin mới.
 
 ## Hướng dẫn liên quan
 
+- [Dùng Control Center trên điện thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/dung-dien-thoai/)
 - [Chạy máy chủ không giao diện](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/): làm cho máy chủ có thể truy cập được ngay từ đầu
 - [Kết nối máy chủ từ xa](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-tu-xa/): trỏ một máy khách đầy đủ tới đó
-- [Dùng space](/vi-VN/so-tay/huong-dan-thuc-hanh/space/): điều bạn sẽ chủ yếu làm từ điện thoại
-- [Tạo và quản lý phiếu](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-phieu/): phân loại công việc khi đang trên đường
 
 ## Khái niệm liên quan
 

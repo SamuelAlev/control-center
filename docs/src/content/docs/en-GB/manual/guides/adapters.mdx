@@ -2,19 +2,14 @@
 title: Manage adapters and models
 description: Connect model providers, pick the model an agent runs on and check which agent runner CLIs the server host has.
 slug: en-GB/manual/guides/adapters
-sourceHash: a1eaa958e08546cedd2fcc2fc170f1c95ed9a88f
+sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
 ---
 
-This guide shows you how to connect model providers and choose what an agent
-runs on.
-
-Everything here lives on one page: **Settings → Server → Model providers**. The
-sub-sidebar entry reads "Model providers"; the page heading reads "Adapters".
+Everything here lives on one page: **Settings → Server → Model providers**.
 
 ## What an adapter is
 
-An adapter is the _runner_ that executes an agent turn. There are two and the
-list is fixed — you cannot add a third.
+An adapter is the _runner_ that executes an agent turn. There are two:
 
 | Adapter                   | CLI      | Transport                                           |
 | ------------------------- | -------- | --------------------------------------------------- |
@@ -23,18 +18,16 @@ list is fixed — you cannot add a third.
 
 Cursor, Codex, Anthropic, OpenAI and the rest are **providers** on the built-in
 adapter, not separate CLIs. What you _can_ add is another provider — any
-OpenAI- or Anthropic-compatible endpoint. That is the next section.
+OpenAI- or Anthropic-compatible endpoint.
 
 :::note[Detection probes the server, not your machine]
 The **Detected runners** card lists what `cc_server` found on the _server host's_
-`PATH`. On a thin or web client that is a different machine from the one you are
-looking at. Install the CLI on the machine that runs `cc_server`.
+`PATH`. Install the CLI on the machine that runs `cc_server`.
 :::
 
 ## Connect a model provider
 
 The built-in adapter needs at least one connected provider before it can run.
-Fourteen ship in the catalogue.
 
 1. Go to **Settings → Server → Model providers**
 2. Scroll to **Providers & models**
@@ -51,9 +44,9 @@ Checkpoint: the row's badge changes to connected and expanding it lists the
 models that provider serves, each with its price per million tokens and context
 window.
 
-OAuth tokens land in the server's own credential store and are refreshed before
-they expire. Provider credentials are **host-global** — they are shared by every
-workspace on the install, not scoped to one.
+Provider credentials are **host-global**: one connection serves every
+workspace on the install. To replace one, sign out or remove the key on its row
+and connect again.
 
 ### Add a custom provider
 
@@ -65,47 +58,52 @@ Use this for Ollama, LM Studio, vLLM, or a private deployment.
    `http://localhost:11434/v1`)
 3. Add an **API key** if the endpoint needs one, then press **Add provider**
 
-A custom provider appears in the same list, with a delete button its built-in
-siblings do not have.
-
 ## Pick a model for an agent
 
 1. Go to **Settings → Workspace → Agents** and select the agent
 2. On the **Settings** tab, choose the **adapter**
 3. Choose the **model** from the dropdown beside it
 
-For the built-in adapter the dropdown is assembled live from every connected
-provider's own catalogue. A provider with no stored credential contributes zero
-models, which is why an empty dropdown almost always means "nothing connected
-yet" rather than "nothing available".
-
-:::note[models.dev is enrichment, never a source of ids]
-The bundled [models.dev](https://models.dev) catalogue supplies price and context
-window for a model that is already in the live list. It never adds a model id. If
-a model you expect is missing, the provider's endpoint is not returning it.
-:::
-
-Model ids for the built-in adapter are qualified `provider/model` and may carry
-a `|`-separated fallback chain. Under a fallback, cost is priced against the model
-that actually served the turn, not the one you asked for.
+For the built-in adapter the dropdown lists the models of every connected
+provider, so an empty dropdown means nothing is connected yet. Prices and
+context windows come from [models.dev](https://models.dev); a model missing
+there still runs, with an unknown price.
 
 :::note[An agent with no adapter runs on the built-in loop]
-Every workspace seeds six agents — a CEO plus `qa`, `architect`, `engineer`,
-`librarian` and `content-synthesizer` — with no adapter and no model. Dispatch
-falls back to **Control Center (built-in)**; there is no workspace or device
-default runner. The run log records `cc-harness` for those runs, so the
-transcript names what actually ran.
-
-With no model either, the built-in loop asks Anthropic for its default model. An
-agent left entirely unset therefore runs if you have connected an Anthropic
-account, and otherwise fails with `No credential for provider "anthropic"`.
-
-Finishing onboarding's adapter step back-patches **every** agent that is still
-missing an adapter or a model — CEO and specialists, across every workspace that
-exists at that moment — with the pair you picked. Workspaces created later still
-seed all six unset. Set the adapter and model explicitly on every agent you
-intend to use.
+The agents a new workspace seeds have no adapter and no model. They run on
+**Control Center (built-in)** with Anthropic's default model, so they fail with
+`No credential for provider "anthropic"` until you connect Anthropic or set
+their adapter and model. Onboarding sets the runner you pick on every agent
+that exists then; workspaces created later start unset.
 :::
+
+## Rotate across several accounts
+
+Attach more than one account to a runner and Control Center moves to the next
+one when an account runs out of quota or its sign-in fails.
+
+1. Add the accounts. For Claude Code, press **Add account** under **Claude Code
+   accounts** on the Claude Code runner, once per login. For a provider you
+   sign in to in the browser, press **Add another account** on its row
+2. With two or more accounts, a **Rotation** control appears under them, with
+   one row per account. Until you change something every account is used, in
+   the order shown. Untick an account to leave it out, order the rest with
+   **Move up** and **Move down**, and choose:
+
+| Rotation          | Effect                                                                        |
+| ----------------- | ----------------------------------------------------------------------------- |
+| **Pinned**        | Always start on the first account. The others stay as fallback if it fails   |
+| **Round robin**   | Spread runs across the accounts, moving to the next one each dispatch         |
+| **One at a time** | Drain the first account before touching the next                              |
+
+This is the workspace's rotation. To give one agent its own, open the agent in
+**Settings → Workspace → Agents** and use its **Accounts** tab; it inherits the
+workspace's accounts until you change something, and **Reset to the
+workspace's accounts** goes back.
+
+An account that runs out of quota shows **out of quota until** a time and is
+skipped until then. Titles, `/btw` answers and `/goal` interviews use the
+same accounts as the agent that writes them.
 
 ## Personalise titles and summaries
 
@@ -113,13 +111,6 @@ The **Content synthesizer** agent writes the text Control Center generates
 around a conversation: its title, `/btw` answers, `/handoff` documents and the
 `/goal` objective interview. It runs one tool-less completion each time, on its
 own adapter and model, so give it a small, fast model.
-
-When that adapter is an ACP CLI, the completion is a process on the server's
-machine and follows the [sandbox rule](/en-GB/manual/concepts/sandbox-security/#agents-on-a-host-without-a-sandbox):
-inside the sandbox when the server sandboxes agents, and with no sandbox only
-for requests the server owner is accountable for. For anyone else these
-features are skipped: no title is generated, and `/btw` answers "The Content
-synthesizer agent is missing or has no working runner".
 
 Edit its **persona** in **Settings → Workspace → Agents** to change how that
 text reads — title length, language, tone, the examples it follows. The reply
@@ -144,22 +135,25 @@ runner. Control Center creates each account's configuration directory on the
 server and gives you the `claude auth login` command to run there; it never
 signs in for you.
 
-:::caution[Adapter Arguments and Environment variables stay on this device]
-Each adapter row offers an **Arguments** field and an **Environment variables**
-dialog. Those values are stored on your device. The server reads launch argv
-and env from its own settings store. Put provider keys on the server (OAuth or
-the key field on the Model providers page), not in those two fields.
+Under **Compaction** on the same runner, **Auto-compact after** sets the token
+count at which Claude Code compacts a conversation (empty uses Claude Code's
+default). **Compact idle conversations** compacts a long conversation just
+before its prompt cache expires, so coming back to it costs less; each
+compaction uses your plan.
+
+:::caution[Extra arguments and Environment variables stay on this device]
+Each adapter row offers an **Extra arguments** field and an **Environment
+variables** dialog. Those values are stored on your device and never reach the
+server, so runs do not use them. Put provider keys on the Model providers page
+instead.
 :::
 
 ## Restrict which providers a workspace may use
 
-Provider governance is per workspace and is evaluated last-match-wins.
-
 1. In **Providers & models**, flip the **allow** switch on a provider row off
 
-That writes a `deny` statement for that provider in the active workspace and its
-models drop out of the catalogue for that workspace. Turning the switch back on
-removes the statement.
+Its models drop out of the catalogue for the active workspace. Turning the
+switch back on allows it again.
 
 ## Troubleshooting
 
@@ -184,7 +178,6 @@ brand-new model, or one from a custom provider, has no catalogue entry yet.
 ## Related guides
 
 - [Create and configure an agent](/en-GB/manual/guides/create-agent/)
-- [Manage API keys](/en-GB/manual/guides/api-keys/)
 - [Diagnose an agent](/en-GB/manual/guides/agent-diagnostics/)
 - [Manage costs](/en-GB/manual/guides/manage-costs/)
 

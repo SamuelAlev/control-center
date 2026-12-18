@@ -2,197 +2,127 @@
 title: Bildirimleri yapılandırma
 description: Kategorileri açıp kapatın, sessiz saatleri ve bir ses belirleyin; hangi bildirimlerin size nerede ulaştığını öğrenin.
 slug: tr-TR/kilavuz/nasil-yapilir/bildirimler
-sourceHash: b1e5bb3b8a13bbbbd169916ab8e7cd7bdd403c1a
+sourceHash: 49082a4826edafe68a578d95263763aff91823d2
 ---
 
-Bu kılavuz, bildirimleri nasıl yapılandıracağınızı ve her ayarın gerçekte neyi
-denetlediğini gösterir.
+Bildirimler üç yüzeyde ulaşır:
 
-Bildirimler iki yüzeye ulaşır. **Bildirim merkezi** — başlık çubuğundaki zil —
-sunucuda her çalışma alanına özel kalıcı bir akışı okur. **İşletim sistemi
-bildirimleri** ise sunucudan itilen canlı çerçevelerle beslenen, yalnızca
-masaüstüne özel ayrı bir yoldur.
-
-:::note[Web yapımı hiçbir işletim sistemi bildirimi göstermez]
-Toast hattı yalnızca masaüstü başlatıcısı tarafından kurulur. `app.usectrl.dev`
-üzerinde hiç işletim sistemi bildirimi, bildirim sesi ve ortam bildirimi yoktur
-— zil ve geçmişi yine de çalışır, çünkü sunucu akışını okurlar. Telefon
-istemcisinde hiçbir bildirim yüzeyi yoktur.
-:::
+- **Bildirim merkezi**, zil simgesi; her çalışma alanının geçmişini sunucuda tutar. Masaüstü ve web uygulamalarında bulunur.
+- Sesli **sistem bildirimleri**; masaüstü uygulamasından gelir. `app.usectrl.dev` adresindeki web uygulaması bunları göstermez.
+- **Telefon uyarıları**, açtığınızda Remote uygulamasından gelir (bkz. [Telefonunuzda uyarı alın](#telefonunuzda-uyarı-alın)).
 
 ## Kategorileri açma veya kapatma
 
 1. **Ayarlar → Siz → Bildirimler** bölümüne gidin
 2. **Bildirimleri etkinleştir** seçeneğini açık bırakın
-3. İstediğiniz kategorileri açıp kapatın. Tam olarak on yedi kategori vardır:
+3. **Olaylar** altında istediğiniz kategorileri açıp kapatın:
 
-| Kategori                  | Ne zaman tetiklenir                                                        |
-| ------------------------- | -------------------------------------------------------------------------- |
-| Ajan tamamlandı           | Başlattığınız bir çalıştırmada bir ajan yanıt verdi ya da çalıştırma başarısız oldu |
-| Bir ajan sizi bekliyor    | Bir ajanın onayınıza ihtiyacı var, size bir soru sordu ya da bir kimlik bilgisi yüzünden bekletiliyor |
-| PR yayınlandı             | Bir ajan bir PR yayınladı                                                  |
-| PR birleştirildi          | Bir PR birleştirildi                                                       |
-| Yeni mesajlar             | Biri bir alanda sizden bahsetti                                            |
-| Pull request'te bahsedildi | GitHub'ın bildirim anketi bir PR'da sizden bahsedildiğini gördü           |
-| İnceleme istendi          | Taslak olmayan bir PR için incelemeniz gerçekten istendi                   |
-| İnceleme güncel değil     | Zaten incelediğiniz bir pull request'e yeni commit'ler geldi                |
-| Birleştirmeye hazır       | Yazdığınız bir pull request birleştirilebilir hâle geldi ya da artık değil  |
-| İnceleme kararları        | Bir inceleyici onayladı, değişiklik istedi ya da bir onay iptal edildi     |
-| Kontroller                | Yazdığınız bir pull request'te CI başarısız oldu ya da toparlandı          |
-| İnceleme dizileri         | İçinde bulunduğunuz bir dizide biri yanıt yazdı veya diziyi çözümledi      |
-| Bilet atandı              | Bir bilet atandı                                                           |
-| Bilet durumu değişti      | Bir bilet durum değiştirdi                                                 |
-| Toplantı yakında başlıyor | Bir takvim toplantısı ön uyarı pencerenizin içinde                         |
-| Takvim bağlantısı kesildi | Bağlı bir takvimin OAuth token'ının süresi doldu                           |
-| Kabin güncellemeleri      | Bir kabin devralındı, geri alındı veya başarısız oldu                      |
+| Grup | Kategori | Tetiklenme koşulu |
+| ------------- | ------------------------- | -------------------------------------------------------------------------- |
+| Ajanlar | Ajan tamamlandı | Başlattığınız bir çalıştırmada bir ajan yanıt verdi ya da çalıştırma başarısız oldu |
+| Ajanlar | Bir ajan ilginizi bekliyor | Bir ajanın onayınıza, bir yanıta ya da çalışan kimlik bilgilerine ihtiyacı var ya da bir ilke bir eylemi engelledi |
+| Pull request’ler | PR yayınlandı | Bir ajan bir PR yayınladı |
+| Pull request’ler | PR birleştirildi | Bir PR birleştirildi |
+| Pull request’ler | Pull request'te bahsedildi | Bir PR’da sizden bahsedildi |
+| Pull request’ler | İnceleme istendi | Taslak olmayan bir PR için incelemeniz istendi |
+| Pull request’ler | İnceleme güncel değil | Zaten incelediğiniz bir pull request'e yeni commit'ler geldi |
+| Pull request’ler | Birleştirmeye hazır | Yazdığınız bir pull request birleştirilebilir hâle geldi ya da artık değil |
+| Pull request’ler | İnceleme kararları | Bir inceleyici onayladı, değişiklik istedi ya da bir onay iptal edildi |
+| Pull request’ler | Kontroller | Yazdığınız bir pull request'te CI başarısız oldu ya da toparlandı |
+| Pull request’ler | İnceleme dizileri | İçinde bulunduğunuz bir dizide biri yanıt yazdı veya diziyi çözümledi |
+| Pull request’ler | Pull request hatırlatıcıları | Bir pull request için kurduğunuz bir hatırlatıcının zamanı geldi |
+| Mesajlar | Yeni mesajlar | Biri bir alanda sizden bahsetti |
+| Biletler | Bilet atandı | Bir bilet atandı |
+| Biletler | Bilet durumu değişti | Bir biletin durumu değişti |
+| Takvim | Toplantı yakında başlıyor | Bir takvim toplantısı, ön uyarı süreniz içinde |
+| Takvim | Takvim bağlantısı kesildi | Bağlı bir takvim hesabının yeniden bağlanması gerekiyor |
+| Makineler | Kabin güncellemeleri | Bir kabin devralındı, geri alındı veya başarısız oldu |
 
-Bu liste dışındaki hiçbir şey için bildirim gönderilemez veya filtrelenemez —
-“diğer her şey” diye bir kategori yoktur.
+Sona eren bir hedef ya da zamanlama **Ajan tamamlandı** olarak sayılır. İncelemenizi bekleyen bir hedef, bir iyileştirme önerisi, maliyet tavanında tutulan bir pipeline çalıştırması ve sizi bekleyenlerin günlük özeti **Bir ajan ilginizi bekliyor** olarak sayılır. Her biri, hedefi, zamanlamayı ya da çalıştırmayı başlatan kişiye ulaşır.
 
-Uzun süren iş ilk iki kategoriyi kullanır. Sona eren bir hedef ve sona eren bir zamanlama **Ajan tamamlandı** sayılır; incelemenizi bekleyen bir hedef, bir iyileştirme önerisi, maliyet sınırında tutulan bir pipeline çalıştırması ve sizi bekleyen şeylerin günlük özeti ise **Bir ajan sizi bekliyor** sayılır. Her biri ilgili kişiye ulaşır: hedefi, zamanlamayı ya da çalıştırmayı başlatan kişiye.
+Bir depodan gelen pull request bildirimlerini sessize almak için, zil simgesindeki bir bildirimde **Bu depoyu sessize al** seçeneğini seçin. Bunu, ayarlar sayfasındaki **Sessize alınan depolar** bölümünden geri alın.
 
-**Bir ajan sizi bekliyor** bir bekleme başladığında tetiklenir: bekleyen bir
-onay (sandbox çalıştırma izinleri ve Claude Code araç onayları dahil), bir
-`ask_user` sorusu ya da kimlik bilgisi kendisine hizmet veremediği için
-bekletilen bir çalıştırma. Bildirim, yanıt vereceğiniz alanı açar ve o alana
-zaten bakıyorsanız sessiz kalır.
+Bu tercihler, oturum açtığınız her cihazda sizi takip eder. Ses düzeyi cihaz başına kalır.
 
-Masaüstünde bu bildirimler diğerlerinden farklı davranır:
+## Bildirimden bir ajanı yanıtlama
+
+Masaüstünde **Bir ajan ilginizi bekliyor** bildirimleri diğerlerinden farklı davranır:
 
 - **Zamana duyarlıdırlar.** macOS'ta, Control Center'dan gelen zamana duyarlı
   bildirimlere izin veren bir Odak modunu aşabilirler.
-- **Bir onay doğrudan bildirimden yanıtlanabilir.** **Onayla** ve **Reddet**,
-  uygulamayı açmadan yanıtınızı gönderir. Sunucu yanıtı uygulama içindeki kartla
-  aynı şekilde denetler. Bunun yerine bir süreliğine onay vermek için kartı açın.
-- **Yanıtlanmayan bir bekleme size hatırlatılır.** Kimse yanıt vermezse bildirim,
-  bekleme başladıktan 3, 10, 25 ve 45 dakika sonra **Hâlâ bekliyor: …** olarak
-  geri gelir. Her hatırlatma yeni bir bildirim eklemek yerine öncekinin yerini
-  alır. Bir Control Center penceresi odaktayken hatırlatmalar atlanır, çünkü
-  onay kartı ve zil zaten önünüzdedir.
-- **Bekleme sona erdiğinde kaybolur**, nasıl yanıtlanmış olursa olsun; böylece
-  zaten sonuçlanmış bir istekteki düğmeye asla basmazsınız.
-
-Bu tercihler kullanıcınızı cihazlar arasında izler, böylece bir telefon ile bir
-dizüstü uyum içinde kalır. Ses düzeyi bilinçli istisnadır ve cihaz başına kalır.
+- **Bir onay bildirimden yanıtlanabilir.** **Onayla** ve **Reddet**, uygulamayı açmadan yanıtınızı gönderir. Bunun yerine bir süreliğine onay vermek için kartı açın.
+- **Yanıtlanmayan bir bekleme size hatırlatılır.** Kimse yanıt vermezse bildirim, bekleme başladıktan 3, 10, 25 ve 45 dakika sonra **Hâlâ bekliyor: …** olarak geri gelir ve önceki bildirimin yerini alır. Bir Control Center penceresi odaktayken hatırlatmalar atlanır.
+- **Bekleme sona erdiğinde kaybolur**, nasıl yanıtlanmış olursa olsun.
 
 ## Sessiz saatleri ayarlama
 
-1. Aynı sayfada **Quiet hours** seçeneğini açın
-2. Başlangıç ve bitiş saatini `HH:MM` biçiminde yazın (varsayılan aralık
-   22:00–08:00'dır)
+1. **Zamanlama** altında **Sessiz saatler** seçeneğini açın.
+2. Başlangıç ve bitiş saatini 24 saatlik biçimde yazın (varsayılan aralık 22:00–08:00’dır).
 
-Sessiz saatler boyunca acil olmayan bildirimler düşürülür — kuyruğa alınıp
-sonradan yeniden oynatılmaz.
+Sessiz saatler boyunca acil olmayan bildirimler düşürülür; kuyruğa alınmaz ve sonradan yeniden oynatılmaz.
 
-İki kategori **acildir** ve her zaman teslim edilir; sessiz saatleri _ve_ odak
-modunu atlar: **Toplantı yakında başlıyor** ve **PR yayınlandı**. Yalnızca
-sonradan gördüğünüz bir toplantı uyarısı değersizdir, nedenimiz de bu.
-
-## Bir ses seçme
-
-1. **Bildirim sesi** bölümüne ilerleyin
-2. Paketle gelen on bir sesten birini ya da **Yok** seçeneğini seçin
-3. Test düğmesine basarak sesi dinleyin ve kaydırıcıyla ses düzeyini ayarlayın
-
-Sesi uygulamanın kendisi çalar; işletim sistemi bildirimi sessiz teslim edilir,
-böylece onu asla iki kez duymazsınız.
+İki kategori **acildir** ve her zaman teslim edilir; sessiz saatleri _ve_ odak modunu atlar: **Toplantı yakında başlıyor** ve **PR yayınlandı**.
 
 ## Toplantı ön uyarı süresini ayarlama
 
-1. **Uyarı öncesi süre** bölümüne ilerleyin
-2. **5**, **10**, **15** veya **30** dakikadan birini seçin
+**Zamanlama** altında, 5, 10, 15 veya 30 dakikalık bir **Uyarı öncesi süre** seçin (varsayılan 5). Bu, **Toplantı yakında başlıyor** bildiriminin bir takvim etkinliğinden ne kadar önce tetikleneceğidir.
 
-**Toplantı yakında başlıyor** bildirimi, bir takvim etkinliğinden bu kadar önce
-tetiklenir. Varsayılan 5 dakikadır.
+## Bir ses seçme
+
+1. **Ses** altında bir **Bildirim sesi** seçin ya da **Yok**
+2. Duymak için **Test** düğmesine basın ve **Ses düzeyi** ayarını yapın
 
 ## Bir bildirimin ne zaman bastırıldığını bilme
 
-Şu koşullardan herhangi biri doğruysa bildirim sessizce düşürülür:
+Bir sistem bildirimi, şu koşullardan herhangi biri doğruysa düşürülür:
 
 - Bildirimler genel olarak kapalı ya da ilgili kategori kapalı
-- Sizi götüreceği rotada zaten bulunuyorsunuz — ve bir mesaj için, o alanda zaten
-  bulunuyorsunuz
+- Bir Control Center penceresi odaktadır ve zaten bildirimin açacağı sayfadasınız (bir mesaj için, o alandasınız)
 - **Bildirimleri engelle** açıkken bir odak oturumu sürüyor ve kategori acil
   değil
 - Sessiz saatler etkin ve kategori acil değil
 
-Bu denetimler işletim sistemi bildirimleri için geçerlidir. Kalıcı zil yine de
-olayı kaydeder.
+Zil yine de olayı kaydeder.
 
-Bazı bildirimler **sessiz** olur: sunucu bunları işaretler, böylece zile bir uyarı, ses ya da yüksek sesli telefon bildirimi olmadan ulaşırlar. Sona eren bir zamanlama ve sona eren bir hedef sessizdir. İncelemenizi bekleyen bir hedef sessiz değildir.
+Bazı bildirimler **sessizdir**: zile, sistem bildirimi, ses ya da yüksek sesli telefon uyarısı olmadan ulaşırlar. Sona eren bir zamanlama ve sona eren bir hedef sessizdir. İncelemenizi bekleyen bir hedef sessiz değildir.
 
-İki bastırma daha vardır ve daha yukarıda, sunucunun en başta ne gönderdiği
-noktasında işler:
+Sunucu ayrıca kimin hiç bilgilendirileceğine de karar verir:
 
 - Başka bir **insandan** gelip sizden bahsedilmeyen bir mesaj asla bildirime
   dönüşmez
 - Paylaşılan bir alanda bir ajanın yanıtı her üyeye değil, o çalıştırmayı
   başlatan kişiye bildirim gönderir
-- Ajanlar arası alanlar kenar çubuğunda sessize alınmıştır, bu yüzden insan
-  okunmamış rozetini hiç artırmazlar
-
-Bir alanın içinde sessiz bir köşe yoktur: diziler dahil her konuşma eşit şekilde bildirir. Okundu durumu her konuşma için izlenir ve bir alan, konuşmalarından herhangi biri okunmamış olduğu sürece okunmamış sayılır.
+- Bir zamanlamanın ya da izlemenin başlattığı ve sorunsuz biten bir çalıştırma, birinden bahsetmedikçe hiçbir şey göndermez
 
 ## Bildirim merkezini okuma ve temizleme
 
-1. Başlık çubuğundaki zile tıklayın
+Başlık çubuğundaki zil simgesine tıklayın. Açmak her şeyi okundu olarak **işaretlemez**: **Tümünü okundu olarak işaretle** ya da tek bir girdinin menüsünü (**Okundu olarak işaretle**, **Okunmadı olarak işaretle**, **Sil**, **Bu depoyu sessize al**) kullanın. **Tümünü temizle**, şu an listelenen her şeyi gizler. Okunma durumu cihazlar arasında sizi takip eder.
 
-Açılır pencere son etkinliği gösterir ve her girdiyi konusuyla derin bağlantılar.
-Onu açmak her şeyi okundu olarak işaretlemez — üst bilgideki **Tümünü okundu
-olarak işaretle** seçeneğini kullanın ya da tek bir satırı işaretleyin. Okundu
-durumu kullanıcınızı cihazlar arasında izler.
+Her çalışma alanı en yeni 200 bildirimini tutar; daha eskiler, okunma durumundan bağımsız olarak kaybolur.
 
-:::note[Tümünü temizle bir silme değil, bir filigrandır]
-**Tümünü temizle**, daha eski her şeyi gizleyen kullanıcı başına bir filigran
-basar; satırlar yerinde kalır. Ayrıca her çalışma alanı yalnızca en yeni **200**
-akış satırını tutar ve yenileri geldikçe budanır; zil ise en yeni **50** satıra
-abone olur ve açılır pencere bunlardan en fazla **15**'ini listeler. Bunun
-ötesindeki geçmiş, okundu durumundan bağımsız olarak kaybolur.
-:::
+## Telefonunuzda uyarı alın
+
+**Arka plan bildirimleri** seçeneğini açtığınızda, Remote uygulaması [eşlenmiş bir telefonda](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/) uygulama kapalıyken bile uyarı iletir. Bkz. [Bildirimleri açma](/tr-TR/kilavuz/nasil-yapilir/telefonda-kullanim/#bildirimleri-açın).
 
 ## Sorun giderme
 
 ### macOS'ta işletim sistemi bildirimi yok
 
-Uygulama başlatıldığında yetkilendirme yerel olarak istenir. Reddettiyseniz,
-Sistem Ayarları → Bildirimler altında Control Center'ı yeniden etkinleştirin;
-bunu yeniden tetikleyecek uygulama içi bir istem yoktur.
+Control Center, uygulama açıldığında izin ister. Reddettiyseniz, Sistem Ayarları → Bildirimler altından yeniden açın.
 
 ### macOS'ta onay bildirimlerini sürekli kaçırıyorum
 
-macOS, Control Center bildirimlerini varsayılan olarak afiş şeklinde gösterir ve
-bir afiş birkaç saniye sonra kaybolur. Siz bir işlem yapana kadar ekranda
-kalmaları için Sistem Ayarları → Bildirimler altında Control Center'ın uyarı
-stilini **Kalıcı** olarak ayarlayın. Yanıtlanmayan bir onay ayrıca bir
-hatırlatma olarak geri gelir (bkz.
-[Kategorileri açma veya kapatma](#kategorileri-açma-veya-kapatma)).
-
-### Web yapımında hiçbir şey ulaşmıyor
-
-Beklenen bir durum — web yapımında işletim sistemi bildirim hattı yoktur. Zili
-kullanın.
-
-### Zil rozeti sıfır gösteriyor ama açıkça yeni etkinlik var
-
-Bağlandıktan sonra okundu işareti akışı çözümlenene kadar, yanıp sönen ve sonra
-boşalan bir rozetten kaçınmak için girdiler okundu olarak işlenir. İşaret
-yüklendiğinde bu durum oturur.
+macOS, Control Center bildirimlerini afiş olarak gösterir ve bunlar birkaç saniye sonra kaybolur. Siz bir işlem yapana kadar ekranda kalmaları için Sistem Ayarları → Bildirimler altında Control Center’ın uyarı stilini **Kalıcı** olarak ayarlayın.
 
 ### Bir ajanın çalıştırması bitti ama bana hiç bildirim gelmedi
 
-Olayın gerçekleştiği alanda zaten bulunmadığınızı denetleyin — etkin bir rota
-kendi işletim sistemi bildirimini bastırır. Paylaşılan bir alanda başka birinin
-başlattığı çalıştırma size değil, o kişiye bildirim gönderir. Yanıt ve hata
-olmadan biten bir tur hiçbir şey göndermez.
-
-Bir zamanlamanın ya da izlemenin başlattığı, sorunsuz biten bir çalıştırma, birini anmadıkça hiçbir şey göndermez. Tamamlanan bir hedef ya da sona eren bir zamanlama, bildirim uyarısı olmadan zile düşer.
+Olayın gerçekleştiği alanda zaten olup olmadığınızı denetleyin. Paylaşılan bir alanda, başka birinin başlattığı bir çalıştırma size değil, o kişiye bildirim gönderir. Yanıt ve hata olmadan biten bir tur hiçbir şey göndermez.
 
 ## İlgili kılavuzlar
 
 - [Odak modunu ve ses manzaralarını kullanma](/tr-TR/kilavuz/nasil-yapilir/odak-modu/)
 - [Gelen kutunuzu triyaj etme](/tr-TR/kilavuz/nasil-yapilir/gelen-kutusu-triyaji/)
 - [Haber akışınızı düzenleme](/tr-TR/kilavuz/nasil-yapilir/haber-akisi/)
-
-## İlgili kavramlar
-
-- [Alan olayları](/tr-TR/kilavuz/kavramlar/alan-olaylari/)
+- [Uygulamayı menü çubuğunda tutun](/tr-TR/kilavuz/nasil-yapilir/masaustu-uygulamasi/)
+- [Control Center'ı telefonunuzda kullanın](/tr-TR/kilavuz/nasil-yapilir/telefonda-kullanim/)
+- [Uygulamayı kişiselleştirin](/tr-TR/kilavuz/nasil-yapilir/kisisellestirme/)

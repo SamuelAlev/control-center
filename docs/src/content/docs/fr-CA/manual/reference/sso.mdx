@@ -2,22 +2,15 @@
 title: Référence de configuration SSO
 description: Tous les paramètres, points de terminaison, opérations et codes d’erreur de l’ouverture de session unique.
 slug: fr-CA/manuel/reference/sso
-sourceHash: 7b68f50058dc584dfb53d5cc3cf6c01c9f97e3ff
+sourceHash: 87f052a4d084392b09e7971f10720b87efac9561
 ---
 
-Tout ce qui est configurable au sujet de l’ouverture de session unique, au même
-endroit. Les valeurs résident dans les lignes `sso_connections` de `global.db`
-(à l’échelle du serveur par conception) et se modifient par
-**Paramètres → Serveur → Authentification unique** ou par les opérations RPC
-`sso.*`. La ligne enregistrée est la seule source de vérité — il n’existe aucun
-chemin par variable d’environnement `CC_SAML_*` / `CC_OIDC_*` (une connexion
-susceptible d’arriver de deux endroits est une connexion avec laquelle l’écran
-des paramètres peut être en désaccord).
+Tout ce qui peut être configuré pour l’authentification unique. Une connexion SAML et une connexion OIDC s’appliquent à l’ensemble du serveur ; elles se modifient dans **Paramètres → Serveur → Authentification unique** ou avec les opérations RPC `sso.*`. Aucune variable d’environnement ne configure une connexion.
 
 ## Champs de connexion
 
 | Champ                  | S’applique à | Valeur par défaut | Signification                                                                                                                                                    |
-| ---------------------- | ------------ | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------------- | ---------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `enabled`              | les deux     | désactivé         | les ouvertures de session peuvent utiliser cette connexion                                                                                                       |
 | `idpMetadataXml`       | SAML         | —                 | le XML `EntityDescriptor` de l’IdP (requis pour l’activer)                                                                                                        |
 | `spEntityId`           | SAML         | `<origin>/saml`   | notre identifiant d’entité, épinglé lorsque l’origine varie                                                                                                       |
@@ -38,38 +31,31 @@ des paramètres peut être en désaccord).
 
 ## Correspondance des comptes
 
-`SsoProvisioner` résout une connexion dans cet ordre, et jamais par nom d’utilisateur :
+Une connexion se résout en un compte dans cet ordre, jamais par nom d’utilisateur :
 
-1. `(users.sso_issuer, users.sso_subject)` égal à l’émetteur et au sujet de la connexion (NameID SAML / `sub` OIDC).
-2. Un compte dont l’adresse est égale au courriel de la connexion, uniquement lorsque les deux côtés le garantissent : le fournisseur (OIDC `email_verified: true` ; une revendication absente ne constitue pas une garantie, et une assertion SAML signée en constitue toujours une) et le compte (`users.email_verified`). Les adresses sont enregistrées après retrait des espaces et en minuscules, et comparées ainsi ; une adresse vérifiée ne correspond que si exactement un compte la détient comme vérifiée. Deux titulaires ne correspondent à rien (journalisé sans l’adresse), et aucun compte ne peut être vérifié pour une variante de casse d’une adresse qu’un autre compte détient comme vérifiée.
+1. Le compte épinglé à l’émetteur et au sujet de la connexion (NameID SAML, `sub` OIDC).
+2. Un compte dont l’adresse est égale au courriel de la connexion, uniquement lorsque les deux côtés le garantissent : le fournisseur (OIDC `email_verified: true` ; une revendication absente ne constitue pas une garantie, et une assertion SAML signée en constitue toujours une) et le compte (son adresse est vérifiée). Les adresses sont enregistrées après retrait des espaces et en minuscules, et comparées ainsi ; une adresse vérifiée ne correspond que si exactement un compte la détient comme vérifiée. Deux titulaires ne correspondent à rien (journalisé sans l’adresse), et aucun compte ne peut être vérifié pour une variante de casse d’une adresse qu’un autre compte détient comme vérifiée.
 3. Sinon, un nouveau compte lorsque `allowJit` est activé ; un refus lorsqu’il est désactivé.
 
-`users.email_verified` est défini par une connexion SSO ou une poussée SCIM qui transporte l’adresse, ou par le propriétaire du serveur avec `users.vouchEmail` (**Paramètres → Serveur → Personnes → Confirmer le courriel**, audité `user.email_vouched`). La modification du profil du propriétaire garantit sa propre adresse. Toute autre modification de profil, et toute adresse saisie sur une invitation, la laisse non vérifiée, et modifier une adresse efface l’indicateur. Une connexion garantie qui crée un compte prend l’adresse parmi les comptes qui ne l’ont que saisie (audité `user.email_unvouched_cleared`), jamais parmi ceux qui la détiennent comme vérifiée ; dans ce cas, le nouveau compte n’obtient aucune adresse.
+L’adresse d’un compte est vérifiée par une connexion SSO ou une poussée SCIM qui transporte l’adresse, ou par le propriétaire du serveur avec `users.vouchEmail` (**Paramètres → Serveur → Personnes → Confirmer le courriel**, audité `user.email_vouched`). La modification du profil du propriétaire garantit sa propre adresse. Toute autre modification de profil, et toute adresse saisie sur une invitation, la laisse non vérifiée, et modifier une adresse efface l’indicateur. Une connexion garantie qui crée un compte prend l’adresse parmi les comptes qui ne l’ont que saisie (audité `user.email_unvouched_cleared`), jamais parmi ceux qui la détiennent comme vérifiée ; dans ce cas, le nouveau compte n’obtient aucune adresse.
 
-Un compte correspondant déjà épinglé à un autre sujet ou à un autre émetteur refuse la connexion avec `This account is already linked to a different SSO identity`. Un compte désactivé refuse la connexion avec `This account has been deactivated`.
+Un compte correspondant déjà épinglé à un autre sujet ou à un autre émetteur refuse la connexion avec `This account is already linked to a different SSO identity`. Un compte désactivé refuse la connexion avec `This account has been deactivated`. Lorsque `allowJit` est désactivé, une identité inconnue est refusée avec `This identity has no
+account on this server — ask an admin to provision or invite you first`.
 
 ## Configuration du processus
 
-Les connexions SSO ne sont pas amorcées à partir de l’environnement. Il reste un
-paramètre du processus qui choisit où le navigateur ouvre le client web après un
-rappel SSO :
+Un seul indicateur de processus choisit où le navigateur ouvre le client web après un rappel SSO :
 
 | Variable / option                                | Signification                                                                                                                                                   |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `--web-client-url` / `CC_SERVER_WEB_CLIENT_URL`  | URL du client web pour une transmission de justificatif scellé ; non définie, la transmission reste de même origine (utile seulement si le client web y est servi). Pour une ouverture de session `web-popup`, un `client_origin` autorisé provenant de l’onglet initiateur a préséance. |
 
-L’URL de l’émetteur elle-même doit être `https` (`http` n’est accepté que pour
-les émetteurs de bouclage `localhost`, `127.0.0.1` et `::1`). Utilisez un TLS
-fiable pour le rappel de l’IdP et l’hôte du client web : la page qui génère la clé
-du destinataire et son JavaScript livré font partie de la frontière de confiance.
-HTTPS protège cet amorçage ; après l’appairage, les sessions `/rpc` directes comme
-relayées exigent toutes deux le chiffrement Noise et une identité de serveur
-épinglée.
+L’URL de l’émetteur doit être `https` (`http` n’est accepté que pour les émetteurs de bouclage `localhost`, `127.0.0.1` et `::1` seulement). Servez le rappel et le client web sur un TLS de confiance : la page qui reçoit l’identifiant fait partie de la frontière de confiance.
 
 ## Points de terminaison HTTP
 
 | Point de terminaison                             | Authentification    | Objet                                                                                                                                                                                                            |
-| ------------------------------------------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ------------------------------------------------ | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /saml/login?relay=…&handoff_key=…`          | aucune (redirection) | démarrer une ouverture de session amorcée par le SP avec une clé de destinataire X25519 détenue par le client ; `relay=desktop` transmet la main à l’application, `relay=web-popup` envoie un postMessage à l’onglet de connexion en attente (son `client_origin` n’est pris en compte que lorsque la liste d’origines autorisées lui fait confiance) |
 | `POST /saml/acs`                                 | aucune (POST de l’IdP) | vérifie l’assertion et provisionne l’utilisateur ; l’ouverture de session amorcée par le SP scelle le justificatif d’appareil émis avec la clé du destinataire initiateur ; le SAML non sollicité autorisé produit plutôt une réclamation liée au navigateur |
 | `POST /saml/claim`                               | autorisation de navigateur de même origine | échanger une autorisation SAML non sollicitée à usage unique avec son témoin et une nouvelle `handoff_key` ; renvoie un justificatif scellé pour le destinataire, jamais une clé d’appairage en clair |
@@ -77,36 +63,12 @@ relayées exigent toutes deux le chiffrement Noise et une identité de serveur
 | `GET /oidc/login?relay=…&handoff_key=…` / `GET /oidc/callback` | aucune | l’aller-retour OIDC ; l’ouverture de session exige la clé de destinataire détenue par le client ; `relay=desktop` transmet la main à l’application, `relay=web-popup` à l’onglet de connexion en attente (même convention `client_origin`) |
 | `GET /auth/providers`                            | aucune, CORS `*`    | la sonde de l’écran de connexion : les connexions SSO proposées (`id`/`kind`/`label`) + `pairingEnabled`                                                                                                          |
 | `/scim/v2/Users…`                                | Bearer (jeton SCIM) | Users : création, lecture, liste et filtre, PUT, PATCH, DELETE                                                                                                                                                     |
-| `/scim/v2/Groups`                                | Bearer              | en lecture seule ; la poussée de groupes répond 501 par conception                                                                                                                                                |
+| `/scim/v2/Groups`                                | Bearer              | en lecture seule ; une poussée de groupe répond 501                                                                                                                                                             |
 | `/scim/v2/ServiceProviderConfig`                 | Bearer              | document de capacités                                                                                                                                                                                             |
 
-Pour SAML et OIDC amorcés par le SP, l’URL de démarrage de session exige un
-`handoff_key` valide (la clé publique X25519 du client initiateur). Le serveur
-conserve cette clé avec l’ouverture de session en attente et scelle le
-justificatif d’appareil émis au rappel au moyen de X25519 éphémère, HKDF-SHA256
-et AES-256-GCM liés à l’origine du serveur. La transmission au bureau utilise
-`control-center://pair`, la transmission web dans le même onglet utilise un
-fragment d’URL, et `web-popup` envoie un postMessage au `client_origin` autorisé
-s’il est fourni (sinon à l’URL configurée du client web ou à l’origine du rappel).
-L’enveloppe scellée, et non une clé d’appairage en clair, voyage dans ce fragment
-ou ce message contextuel. Le client initiateur conserve la clé privée
-correspondante pour l’ouvrir. Cette enveloppe se distingue de la session Noise
-obligatoire établie après l’appairage.
+Une connexion lancée depuis une application ou un onglet porte la clé publique de ce client (`handoff_key`) ; le serveur scelle le nouvel identifiant d’appareil avec celle-ci, et seul ce client peut l’ouvrir. Le transfert vers le bureau utilise `control-center://pair`, un transfert dans le même onglet web utilise un fragment d’URL, et `web-popup` envoie un message à l’onglet en attente.
 
-Une Response SAML amorcée par l’IdP (lorsque l’option est active) n’a aucun
-destinataire initiateur. À la place, l’ACS dépose un témoin de navigateur de cinq
-minutes, HttpOnly et SameSite=Strict, et présente le choix **Ouvrir le client
-web** / **Ouvrir l’application de bureau**. Cette page génère une nouvelle clé de
-destinataire et publie sa moitié publique et le descripteur de l’autorisation sur
-`POST /saml/claim` depuis la même origine. Claim exige le témoin et l’origine
-correspondants (une frontière CSRF), consomme l’autorisation une fois et ne
-renvoie qu’une enveloppe scellée pour le destinataire. Le fragment web/bureau
-subséquent porte cette enveloppe et le matériel de clé privée du destinataire afin
-que le client de destination puisse l’ouvrir, **et non** un justificatif
-d’appareil en clair. Un autre navigateur ou une autorisation expirée ne peut pas
-l’échanger. L’origine du client web de destination peut accéder au fragment et le
-déchiffrer ; une page de rappel ou une origine de client web compromises peuvent
-voler des justificatifs. Le chiffrement ne rend pas sûr du code servi non fiable.
+Une réponse SAML initiée par le fournisseur d’identité (lorsqu’elle est permise) n’a pas une telle clé. L’ACS définit un cookie de navigateur de cinq minutes et propose **Ouvrir le client web** ou **Ouvrir l’application de bureau** ; cette page réclame l’identifiant une seule fois par `POST /saml/claim`. Un autre navigateur ou une autorisation expirée ne peut pas l’échanger.
 
 ## Opérations RPC
 
@@ -122,14 +84,14 @@ suffit pas ; l’appairage seul ne les accorde jamais.
 | `sso.status`              | indicateurs activé/configuré, présence du jeton SCIM, origine canonique                                                                                       |
 | `sso.testConnection`      | tester une connexion sans passer par l’aller-retour dans le navigateur (SAML : analyse des métadonnées + construction de l’AuthnRequest ; OIDC : découverte de l’émetteur), avec des valeurs à l’écran non enregistrées en option |
 | `sso.spMetadata`          | émettre l’`EntityDescriptor` de SP pour une origine                                                                                                           |
-| `sso.setPairingEnabled`   | autoriser ou interdire l’appairage manuel (codes d’invitation, clés d’appairage) ; refuser de le désactiver tant qu’aucune connexion SSO fonctionnelle n’existe protège contre la perte d’accès au serveur |
-| `sso.sessionPolicy`       | lire l’âge maximal des identifiants d’appareil de l’installation et le délai d’inactivité (en minutes ; `0` = non défini)                                     |
-| `sso.setSessionPolicy`    | définir ces limites ; appliquées à la vérification de l’appareil, sans être communiquées aux clients                                                          |
+| `sso.setPairingEnabled`   | autoriser ou interdire l'appairage manuel (**Autoriser l'appairage manuel (codes d'invitation et clés d'appairage)**) ; refusé tant qu'aucune connexion SSO activée et configurée n'existe           |
+| `sso.sessionPolicy`       | lire l’âge maximal des identifiants d’appareil de l’installation et le délai d’inactivité (en minutes ; `0` = non défini). Aucun écran de réglages ne les définit                                     |
+| `sso.setSessionPolicy`    | définir ces limites ; appliquées à la vérification de l’appareil                                                                                                                |
 | `sso.scimRegenerateToken` | générer et retourner le jeton porteur SCIM (une seule fois)                                                                                                   |
 
 ## Codes d’erreur de validation
 
-Les échecs de `cc_saml_verify_response` portent un code stable :
+Une réponse SAML qui échoue à la vérification porte l’un de ces codes ; le navigateur ne voit qu’une erreur générique :
 
 | Code                   | Signification                                                                    |
 | ---------------------- | -------------------------------------------------------------------------------- |
@@ -144,13 +106,12 @@ Les échecs de `cc_saml_verify_response` portent un code stable :
 | `status`               | le statut rapporté par l’IdP n’était pas Success                                 |
 | `invalid` / `internal` | tout le reste / défaillance de jointure                                          |
 
-## Surfaces de base de données
+## Secrets stockés
 
-- `sso_connections` (global.db) — une ligne par type, PARTAGÉ ENTRE TOUS LES
-  ESPACES DE TRAVAIL PAR CONCEPTION.
-- `users.sso_subject` + `users.sso_issuer` — l’épinglage du sujet du
-  fournisseur, unique par `(issuer, subject)` grâce à un index partiel.
-- `users.email_verified` : indique si l’adresse du compte peut correspondre à une connexion SSO ou à une poussée SCIM (voir [Correspondance des comptes](#correspondance-des-comptes)).
-- `users.deactivated_at` — l’estampille de désactivation SCIM.
-- Le jeton porteur SCIM et le secret client OIDC résident dans le fichier de
-  secrets en 0600, jamais dans la base de données.
+Le jeton porteur SCIM et le secret du client OIDC sont conservés dans le fichier de secrets du serveur, de mode `0600`, jamais dans la base de données, et ne sont jamais renvoyés par RPC.
+
+## Voir aussi
+
+- [Authentification unique](/fr-CA/manuel/concepts/sso/)
+- [Connecter un fournisseur OpenID Connect](/fr-CA/manuel/guides/sso-oidc/)
+- [Provisionner des utilisateurs avec SCIM](/fr-CA/manuel/guides/sso-scim/)

@@ -1,4 +1,5 @@
 import 'package:cc_domain/core/domain/entities/message.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/text_draft_provider.dart';
@@ -12,6 +13,7 @@ import 'package:control_center/features/pr_review/presentation/widgets/anchored_
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_attachment.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_confirmers.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_controls.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/review_finding_github_replies.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_header.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_status_action.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -35,6 +37,7 @@ class ReviewAccordionItem extends ConsumerStatefulWidget {
     required this.fetchFileContent,
     required this.onFix,
     required this.onComment,
+    required this.githubReplies,
     this.prNumber,
     this.alwaysExpanded = false,
     this.sliver = false,
@@ -42,6 +45,10 @@ class ReviewAccordionItem extends ConsumerStatefulWidget {
 
   /// The message containing the review finding.
   final Message message;
+
+  /// What was answered on the pull request to this finding's published
+  /// comment, oldest first. Empty for a finding that was never published.
+  final List<PrCodeReviewComment> githubReplies;
 
   /// Parsed payload describing the finding's kind, priority and anchor.
   final ReviewNodePayload payload;
@@ -295,10 +302,14 @@ class _ReviewAccordionItemState extends ConsumerState<ReviewAccordionItem> {
             const SizedBox(height: AppSpacing.xs),
             ReviewFindingConfirmers(agentIds: payload.confirmedBy),
           ],
-          if (discussion.isNotEmpty) ...[
+          if (discussion.isNotEmpty || widget.githubReplies.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
             _SectionLabel(text: AppLocalizations.of(context).discussion),
             const SizedBox(height: AppSpacing.xs),
+            // The pull request's thread first: it is what the published
+            // comment was answered with, and the in-app notes are about it.
+            if (widget.githubReplies.isNotEmpty)
+              ReviewFindingGitHubReplies(replies: widget.githubReplies),
             for (final reply in discussion) _ThreadReply(message: reply),
           ],
           const SizedBox(height: AppSpacing.md),

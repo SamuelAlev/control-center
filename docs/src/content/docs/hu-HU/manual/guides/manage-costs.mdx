@@ -2,41 +2,29 @@
 title: Költségek kezelése
 description: Nézze meg, mennyit költenek az ügynökei, korlátozza egy autonóm futtatás költését és csökkentse a tokenfelhasználást.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese
-sourceHash: 040176a3840653a57c823ce4ff7e3ed9cf071c07
+sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
 ---
 
-Ez az útmutató megmutatja, hogyan láthatja, mennyibe kerülnek az ügynökfuttatások, és hogyan korlátozhatja egy autonóm futtatás költését.
-
-## Hogyan rögzülnek a költségek
-
-Minden ügynökfuttatás ír egy futtatási naplót, amely hordozza a bemeneti tokenjeit, a kimeneti tokenjeit, a gondolkodási tokenjeit, a gyorsítótárazott olvasási és gyorsítótárazott írási tokenjeit, egy mikrodollárban kifejezett becsült költséget (egy amerikai dollár milliomod része), valamint az általa indított alügynökök költségét.
-
-Az árazás a models.dev katalógusból származik, amelyet kizárólag arra használunk, hogy a modelllistát árral és kontextusablakkal egészítse ki — soha nem modellazonosítók forrásaként. Egy olyan modell, amelyet a katalógus nem tud beárazni, **0 $**-t rögzít, és a nulla költségű futtatások kimaradnak a **Használat és költség** összegzésből. Egy helyi Ollama-modell ezért egyáltalán nem mutat költést, bár a tokenjei továbbra is rögzülnek. Egy átalánydíjas csomag (kimi-code, egy Claude-előfizetés) csak akkor ugyanilyen, ha a katalógusban nincs ár a kiszolgált modellhez; ha van, a futtatás akkor is azokkal az árakkal becsülődik. Tartalékmodell-lánc esetén a futtatás árazása ahhoz a modellhez igazodik, amely ténylegesen kiszolgálta, nem ahhoz, amelyet kértek.
+Minden ügynökfuttatás rögzíti a tokenjeit és a becsült költségét. Az árakat a models.dev katalógusából vesszük; ha a katalógus nem tud árat megadni egy modellhez, például egy helyi modellhez, a költség **0 $**, miközben a tokenszámok továbbra is rögzítésre kerülnek.
 
 ## Nézze meg, mennyit költ
 
-### Megfigyelhetőség → Betekintések
+### Megfigyelhetőség
 
-Az oldalsáv láblécéből érhető el → **Megfigyelhetőség**. A **Használat** lap nyílik meg először (a teljes élettartamra vonatkozó tokenösszegek); váltson a **Betekintések** — a második — lapra a fő költségfelülethez:
+Nyissa meg a **Megfigyelhetőség** menüpontot az oldalsáv láblécéből. A **Használat** lap a tokenek összesített számát és az aktivitást mutatja időben. A **Betekintések** lap a fő költségnézet:
 
-- Időtartomány-választó: az elmúlt 24 óra, az elmúlt 7 nap, az elmúlt 30 nap vagy minden idő
-- Szempont szerinti szűrők ügynökre, modellre, állapotra és szerepkörre, elvethető címkék formájában
-- KPI-sáv: összes futtatás, összköltség, hibaarány, gyorsítótár-arány, másodpercenkénti token, átlagos késleltetés és az első tokenig eltelt idő, mindegyik az előző időszakhoz mért változással (a „Minden idő” nézetben rejtve)
-- Aktivitási és költségdiagramok, valamint egy **Költség szerep szerint** bontás, amely a költést a fő ügynök, annak alügynökei és a tanácsadója között osztja fel
-- Költség szerint rendezett, ügynökönkénti táblázat, az első tíz, összes megjelenítése kapcsolóval. Egy sorra koppintva minden más felület erre az ügynökre szűrődik
-- A részletes futtatási napló, amely a kijelölt futtatáshoz egy átiratfiókot dokkol
+- Aktivitási és költségdiagramok, valamint a költség megoszlása a fő ügynök, annak alügynökei és a tanácsadója között
+- A legnagyobb költségű ügynökök (az első tíz, a többi megjelenítéséhez kapcsolóval). Egy ügynök kiválasztásakor a lap többi része arra az ügynökre szűrődik
 
-:::note[„Minden idő” nem minden idő]
-A futtatási hírfolyam az összes munkaterület 2000 legutóbbi futtatási naplójára iratkozik fel, majd az aktívra szűr. Egy forgalmas, több munkaterületet kiszolgáló szerveren egy csendes munkaterület régebbi előzményei kicsúsznak ebből az ablakból.
-:::
+A többi lapot, és azt, hogy mely futtatásokat olvassa be a központ, a [Megfigyelhetőség olvasása](/hu-HU/kezikonyv/gyakorlati-utmutatok/megfigyelhetoseg/) oldalon találja.
 
-### Beállítások → Szerver → Modellszolgáltatók
+### Szolgáltatói csomag használata
 
-Az ezen az oldalon található **Használat és költség** kártya egyetlen dollárösszegként mutatja az elmúlt hét nap megfigyelt költését, szolgáltatónkénti bontással, és ha egy szolgáltató közzétesz ilyet, a következő kvótaablak visszaállításáig hátralévő idővel.
+A címsorban lévő használati jelvény mutatja, hogy az egyes csatlakoztatott szolgáltatói csomagokból mennyit használt el, vagy az előre fizetett fiókon mennyi egyenleg maradt. Nyissa meg, és láthatja az egyes fiókok használati időszakait és azok visszaállításának idejét. A szolgáltató oldala a **Beállítások → Szerver → Modellszolgáltatók** alatt és a tálcapanel ugyanezt mutatja.
 
 ### Egyetlen ügynök futtatásai
 
-**Beállítások → Munkaterület → Ügynökök** → válasszon ki egy ügynököt → a **Naplók** felsorolja annak futtatásait állapottal, időtartammal, kezdési és befejezési időponttal, PID-del és adapterrel. Ez a lap **nem** mutat költséget — erre a Megfigyelhetőség → Betekintések ügynökönkénti táblázatát használja.
+**Beállítások → Munkaterület → Ügynökök** → válasszon ki egy ügynököt → a **Naplók** felsorolja a futtatásait. Ez a lap nem mutat költséget; ehhez a **Betekintések** lap ügynöktáblázatát használja.
 
 ## Egy autonóm futtatás korlátozása
 
@@ -55,47 +43,20 @@ Ezeknek a futtatásoknak van költési plafonjuk. Az a futtatás, amelyet üzene
 | Egy ütemezés vagy figyelő által indított futtatás | 5 dollár; az ütemezés a saját költési plafonjánál áll meg (50 dollár, hacsak nem adja meg a `--budget` kapcsolót, vagy a munkaterület alapértelmezése) |
 | Egy cél utáni átnézés, vagy a `/refine` | 1 dollár |
 
-- Egy plafonnal korlátozott futtatás leáll, amikor az árazott költése eléri a plafont, a beépített harnessen, a Claude Code-on és az ACP-ügynökökön. A beépített harness és a Claude Code a plafon 90%-ánál először arra tereli az ügynököt, hogy fejezze be és hagyjon tiszta átadást, így nem hal el a feladat közepén. Az ACP-ügynököt a plafonnál megszakítjuk.
-- A cél _fennmaradó_ költségvetését fűzi át minden szegmensbe, így egy explicit költségvetést soha nem lép túl egy teljes szegmenssel.
-- A `--days N` határidőt, a `--max N` pedig szakaszplafont ad. Mindkettő opcionális; nélkülük a célt a költség és az előrehaladás hiányára adott leállás korlátozza.
+- Egy korlátos futtatás leáll, amikor a díjköteles költése eléri a korlátot.
 - A cél, amely eléri a költségkeretét, a **Költségkeret kimerítve** állapotban áll le, és csak magasabb költségkerettel folytatódik, amit csak az adhat meg, aki elindította.
-- Egy orkesztrációs plafonnál visszatartott pipeline-futtatás addig vár, amíg a kérője meg nem nyomja a **Plafon emelése** gombot a pipeline-futtatás oldalán. Az új plafonnak a régi és az elköltött összeg felett kell lennie, legfeljebb 1 000 dollár, és a plafont sosem távolítjuk el.
-
-Mivel a korlát árazott, egy olyan modell, amelyet a katalógus nem tud beárazni, soha nem éri el azt. Az ilyen futtatást ehelyett a végtelen ciklus elleni ismétlésvédelem, a cél előrehaladás hiányára adott leállása, három egymást követő hiba utáni feladása, és ön korlátozza.
-
-Egy térben lévő üzenetnek, egy @-említésnek vagy egy plafonnal korlátozott orkesztráción kívüli pipeline-lépésnek nincs saját költési plafonja. A futtatás akkor ér véget, amikor a modell leáll, amikor ön leállítja, vagy amikor a végtelen ciklus védelme más irányba tereli.
+- Az orkesztrációs plafonnál visszatartott pipeline-futtatás addig vár, amíg a kérője meg nem nyomja a **Plafon emelése** gombot a pipeline-futtatás oldalán.
 
 ## A tokenfelhasználás csökkentése
 
-### Hosszú beszélgetés tömörítése
-
-Írja be a `/compact` parancsot a tér beviteli mezőjébe. A parancsot a kliens oldalán fogják el, és soha nem kerül az átiratba; a szerver a régebbi előzményeket egy horgonyzott összefoglalóba hajtja, és a beszélgetés a tömörített kontextuson folytatódik.
-
-A tömörítés megtagadásra kerül, amikor egy ügynök épp egy kör közepén van, és amikor nincs elég régi anyag az összehajtáshoz. A beépített harness maga is tömörít, ahogy az előzmények megközelítik a modell kontextusablakát.
-
-### Válassza meg tudatosan az erőfeszítés szintjét
-
-Egy ügynök **Gondolkodási erőfeszítés** beállítása (Beállítások → Munkaterület → Ügynökök) mindazokat a szinteket kínálja, amelyeket a kiválasztott modell közzétesz. A magasabb szintek több gondolkodási tokent költenek. A legfelső szinteket tartsa meg azoknak a feladatoknak, amelyeknek szükségük van rájuk.
-
-### Válassza meg a modellt ügynökönként
-
-A modell ügynökönkénti mező, így egy formázó vagy triázsoló ügynök olcsó modellen futhat, míg egy architektúra-ügynök drágán. Szűrje a Megfigyelhetőség → Betekintések ügynökönkénti táblázatát modell szerint, hogy lássa, melyik párosítás kerül valójában pénzbe.
-
-### Keressen kirívó tokenszámú futtatásokat
-
-Nyissa meg a Betekintések futtatási naplóját (a legutóbbi 50 szűrt futtatást), és nyissa meg az átiratfiókot minden szokatlan esetnél. A szokásos okok: egy túl hosszú rendszerprompt vagy persona, az olyan kontextus, amelyet tömöríteni kellett volna, és egy olyan feladat, amelynek több kisebb feladatra kellett volna bomlania.
-
-## Mi történik, ha egy költségvetést sávon kívül állítanak be
-
-A teljesség kedvéért, ha a `monthlyBudgetMicros` vagy egy költségvetési szabályzat közvetlenül egy ügynöksorba íródik:
-
-- A költségvetések kiértékelése egy futtatás befejezése **után** történik, nem az indítás előtt. A futtatás befejezésére feliratkozó figyelő összehasonlítja az ügynök hónap eleje óta tartó költését a felső korlátjával.
-- A lágy küszöb átlépése (alapértelmezés szerint 80%) figyelmeztető incidenst rögzít, és kivált egy `BudgetThresholdCrossed` eseményt, amelyre pipeline-eseményindítót akaszthat.
-- A költségvetés kimerítése kemény incidenst rögzít, ugyanazt az eseményt váltja ki, és az ügynök életciklus-állapotát `paused`-ra billenti.
-- Az indítás előtti blokk létezik, de csak az árva futtatások takarítója és a bennragadt jegyek egyeztetője kérdezi le a helyreállítás ütemezésekor — egy normál indítás soha nem ér el hozzá, és az indítás útvonalán semmi nem ellenőrzi a `paused` állapotot. Az egyetlen látható jelzés a szervezeti ábrán megjelenő életciklus-jelvény.
+- **Hosszú beszélgetés tömörítése.** Írja be a `/compact` parancsot, hogy a régebbi előzményeket összefoglalóba tömörítse. Lásd: [Beszélgetési előzmények](/hu-HU/kezikonyv/fogalmak/beszelgetesi-elozmenyek/).
+- **Válassza ki az erőfeszítési szintet.** Az ügynök **Gondolkodási erőfeszítés** beállítása (**Beállítások → Munkaterület → Ügynökök**) azokat a szinteket kínálja, amelyeket a modellje megad.
+- **Válasszon modellt ügynökönként.** Egy triage-ügynök olcsó modellen futhat, míg egy architektúra-ügynök drága modellen.
+- **Keresse meg a szokatlanul nagy tokenszámú futtatásokat.** Nyissa meg bármely szokatlan futtatás átiratát a **Betekintések** futtatási listájában. Gyakori okok a hosszú rendszerprompt vagy persona, egy olyan beszélgetés, amelyet tömöríteni kellett volna, és egy olyan feladat, amelyet több feladatra kellett volna bontani.
 
 ## Kapcsolódó útmutatók
 
+- [Megfigyelhetőség olvasása](/hu-HU/kezikonyv/gyakorlati-utmutatok/megfigyelhetoseg/)
 - [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
 - [Adapterek és modellek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/)
 - [Ügynök diagnosztizálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-diagnosztizalasa/)

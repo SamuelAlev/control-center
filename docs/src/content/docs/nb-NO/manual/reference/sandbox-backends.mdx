@@ -2,51 +2,42 @@
 title: Sandkasse-backender
 description: Sandkasse-backendene, hvor de brukes, og hvert verdiobjekt som sandkassekjøretiden bruker.
 slug: nb-NO/handbok/referanse/sandkasse-backender
-sourceHash: d444360f4c728b29953c3b0ef715281f950b77ee
+sourceHash: d05acb8cb0acce63980d68d0af4559d76f9cefaf
 ---
 
-:::caution[Hvorvidt en kjøring er sandkasseinnpakket, avhenger av verten]
-`cc_server` avgjør én gang ved oppstart hvordan agenter kjører på denne verten, og avgjørelsen holder til serveren starter på nytt:
+Hvorfor hvert lag finnes, forklares i [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/). Denne siden lister hva hver backend gjør og hvordan serveren velger.
 
-- **Sandkassert** (`native`): sonderingen fant en backend og `--sandbox` er ikke `off`. Begge utsendingssømmene pakkes inn: Claude Code-CLI-en gjennom sandkasseporten, og ACP pluss det innebygde harnessets `bash`-verktøy gjennom sandkassestyringen.
-- **Av** (`off`): serverens eier startet den med `--sandbox off`. Alles agentkjøringer kjører uten begrensninger på denne maskinen, uansett hvem som startet dem.
-- **Utilgjengelig** (`unavailable`): sandkassen er på, men sonderingen fant ingen backend (**alltid på Windows**, og på Linux eller WSL2 uten `bwrap` og `socat`). En kjøring starter bare når personen som står ansvarlig for den, er serverens [eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier): personen som ba om den, eller for automatisering personen den er knyttet til. Andres kjøringer avvises før et legitimasjonstoken utstedes, en lease tas eller en prosess starter. Uten registrert eier starter ingens kjøringer.
+## Oppsett
+
+`cc_server` avgjør én gang ved oppstart hvordan agenter kjører på denne verten, og avgjørelsen holder til serveren starter på nytt.
+
+| Oppsett | Når | Agentkjøringer | Oppstartslinje |
+| --- | --- | --- | --- |
+| `native` | Sonden fant en backend og `--sandbox` er ikke `off` | Hver kjøring pakkes inn: Claude Code-CLI-en og den innebygde agentens `bash`- og verktøyprosesser | `agent sandbox ON` pluss backend-merknaden |
+| `off` | Serverens eier startet den med `--sandbox off` | Hvert medlems kjøringer starter uten innpakning på denne verten | `agent sandbox DISABLED by --sandbox off` |
+| `unavailable` | Sandkassen er på, men sonden fant ingen backend (**alltid på Windows**, og Linux eller WSL2 uten `bwrap` og `socat`) | Bare kjøringer der den ansvarlige personen er serverens [eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier) starter, uten innpakning; alle andres avvises før et legitimasjonsbevis utstedes eller en prosess starter. Uten en registrert eier starter ingens kjøring | `no OS-native agent sandbox on this host` pluss installasjonshinten |
+
+Eksponeringslinjen som skrives ut ved oppstart, bærer den samme avgjørelsen som `sandbox=native`, `sandbox=off` eller `sandbox=unavailable`. `GET /healthz` har ingen sandkassefelt.
 
 En avvist kjøring feiler med koden `sandbox_unavailable`. Appen viser den som **Agenter trenger en sandkasse på denne serveren**: «Denne serveren har ingen sandkasse, så bare eieren kan kjøre agenter her. Eieren kan installere sandkassen eller slå av sandkassing for alle.»
 
-Kjøringer som starter uten sandkasse (under `off`, eller eierens egen kjøring under `unavailable`) kjører direkte på verten. ACP og harnessets `bash`-verktøy starter fortsatt med sanert miljø; Claude Code går gjennom `NoSandboxAdapter` og arver vertens miljø. De gjenstående grensene er kjøringens egen worktree (copy-on-write der `rift` leveres; `git worktree` på Windows), et kodeverttoken som bare kan lese, meglet ved hver oppstart og tilbakekalt ved nedriving, pusher som må gjennom push-regelen i agentkjøringsgatewayen, kommandopolicyen per modus, de enhetlige [tillatelsesreglene for handlinger](/nb-NO/handbok/konsepter/tillatelsesregler/) (fail-closed), miljøsanering på ACP- og harness-`bash`-stiene, og verktøyflaten modusen tillater.
+`--sandbox` / `CC_SERVER_SANDBOX` godtar `on` (standard) eller `off`.
 
-Harnessets prosessinterne filverktøy (read, write, edit, apply patch, search, find, search_files) står utenfor sandkassen på alle verter: de kjører i serverprosessen, så bare `bash` pakkes inn.
-
-Verten er aldri en reserveløsning for en server som sandkasser. Hvis serveren sandkasser agenter men ikke har noen sandkasse å gi en kjøring, avvises verktøyprosessene og `bash`-kommandoene, de startes ikke på verten. Samme holdning avgjør de små prosessene rundt en kjøring: ACP-engangshjelpere (samtaletitler, `/btw`, `/handoff`, `/goal`) og en pull requests golden-tester i Review Studio kjører i sandkassen når serveren sandkasser agenter, uten begrensninger under `off`, og under `unavailable` bare for en forespørsel serverens eier står ansvarlig for; ellers hoppes de over.
-:::
+Verten er aldri en reserveløsning for en sandkasseinnpakket server: hvis den ikke har en sandkasse å gi en kjøring, avvises kjøringens verktøyprosesser og `bash`-kommandoer. Den innebygde agentens filverktøy i prosessen (lese, skrive, redigere, bruke patch, søke, finne, søke i filer) ligger utenfor sandkassen på alle verter.
 
 ## Oversikt over backender
 
 | Backend       | Verdi     | Plattform                                     | Tilgjengelighet                                                                                                                                                                    |
-| ------------- | --------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ----------- | --------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Innelukket VM | `microvm` | macOS, Linux, Windows (microVM-hypervisor)    | Sonderingstyrt på microVM-kjøretiden; gjelder interaktive terminaler — skallet kjører inne i en [stasjon](/nb-NO/handbok/konsepter/stasjoner/), ikke på verten                     |
 | Native        | `native`  | macOS (Seatbelt), Linux og WSL2 (bubblewrap)  | Sonderes ved oppstart; Linux nekter en kjøring som krever skrivenekter på filnavnmønstre, noe bubblewrap ikke kan håndheve                                                           |
-| Ingen         | `none`    | Alle                                          | Standardverdien ved parsing og terminalens standard; agentutsending bruker den under `--sandbox off`, og for eierens egne kjøringer når ingen backend er tilgjengelig                                              |
+| Ingen        | `none`    | Alle                                          | Terminalens standard; agentutsending bruker den under `--sandbox off`, og for eierens egne kjøringer når ingen backend er tilgjengelig |
 
-`SandboxBackend.fromName` returnerer `none` for en lagret verdi som er null eller ukjent.
-
-**`microvm` er den eneste backenden med en kjernegrense** — arbeidslasten
-kjører faktisk ikke på verten. Den er aldri en stille reserveløsning i noen av
-retningene: å be om den eksplisitt på en vert som ikke kan starte en VM, feiler
-høylytt («jeg ba om en VM og fikk laptopen min» er den ene forringelsen
-innelukkingen ikke har råd til), og bare en *uspesifisert standard* faller ned
-til `native`, med en logglinje som sier det. Kjøringens faktiske backend
-rapporteres tilbake til klienten og merkes, så en terminal kan aldri påstå å
-være innelukket mens den kjører på verten. Livssyklus, bilder og utgående
-trafikk for selve VM-en dekkes av
-[stasjonsreferansen](/nb-NO/handbok/referanse/stasjoner/).
-
-**Windows har ingen native sandkasse.** `NativeSandboxAdapter.probe` returnerer `available: false` på alle verter som ikke er macOS eller Linux/WSL2, så en Windows-server er `unavailable`: bare serverens eiers agentkjøringer starter, uten begrensninger, og alle andres avvises. For å la alle medlemmer kjøre agenter der, starter eieren serveren med `--sandbox off`, som kjører alle uten begrensninger. `microvm`-backenden er separat: den er sonderingstyrt på microVM-kjøretiden og gjelder interaktive terminaler og stasjoner, ikke innpakking av `bash` på verten.
+**`microvm` er den eneste backenden med en kjernegrense** — arbeidslasten kjører faktisk ikke på verten. Å be om den eksplisitt på en vert som ikke kan starte en VM, feiler; bare en uspesifisert standard faller ned til `native`, med en logglinje som sier det. Kjøringens faktiske backend merkes, så en terminal aldri kan påstå å være innelukket mens den kjører på verten. Livssyklus, bilder og utgående trafikk for selve VM-en dekkes av [stasjonsreferansen](/nb-NO/handbok/referanse/stasjoner/).
 
 ## Sonderingsresultater
 
-Det er sonderingen som avgjør om håndheving skjer. Den kjøres én gang, ved serveroppstart.
+Proben kjører én gang, ved oppstart av serveren.
 
 | Vert                                   | `available` | Merknad / hint                                                            |
 | -------------------------------------- | ----------- | ------------------------------------------------------------------------- |
@@ -55,52 +46,31 @@ Det er sonderingen som avgjør om håndheving skjer. Den kjøres én gang, ved s
 | Linux eller WSL2 som mangler ett av verktøyene | `false`     | `requiresInstall: true`, med et installasjonstips som navngir de manglende pakkene |
 | Enhver annen plattform                 | `false`     | Native sandkasse tilbys ikke på denne plattformen                         |
 
-Serveren logger resultatet på én oppstartslinje: `agent sandbox ON` pluss merknaden; `no OS-native agent sandbox on this host` pluss hintet, som legger til at bare kjøringer serverens eier står ansvarlig for, starter; eller `agent sandbox DISABLED by --sandbox off`. Eksponeringslinjen som skrives ut ved oppstart, bærer samme avgjørelse som `sandbox=native`, `sandbox=off` eller `sandbox=unavailable`. `GET /healthz` inneholder ikke noe sandkassefelt.
-
-`--sandbox` / `CC_SERVER_SANDBOX` godtar `on` (standard) eller `off`. `on` pakker inn hver kjøring når verten tilbyr en backend, og slipper bare eierens kjøringer igjennom når den ikke gjør det. `off` kjører alle medlemmers agenter uten begrensninger på denne verten; det er eierens valg for alle, ikke en innstilling per kjøring.
-
 ## Den native backenden
 
 ### macOS: Seatbelt
 
-Bruker Apples sandkassemekanisme Seatbelt (det samme systemet som macOS App Sandbox bruker).
+Den genererte profilen er **tillatende som standard** (`(allow default)`) og skjærer ut nekter, fordi en profil som nekter alt som standard, gjør et interaktivt skall ubrukelig. En agent kan fortsatt lese mesteparten av verten; de registrerte utsjekkingene dine beskyttes av eksplisitte skrive- og omdøpingsnekter, ikke av usynlighet.
 
-Den genererte profilen er **tillatende som standard** (`(allow default)`) og skjærer ut nekter, fordi en profil som nekter alt som standard, gjør et interaktivt skall ubrukelig — det er for mange dyld-, XPC- og Mach-kall til å liste opp. Den praktiske konsekvensen er at en agent fortsatt kan lese mesteparten av verten; de registrerte utsjekkingene dine beskyttes av eksplisitte skrive- og omdøpingsnekter, ikke av usynlighet.
-
-- **Filsystemlesing**: nektet for de hemmelige stiene (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/Library/Keychains` og resten av lesenekt-settet)
-- **Filsystemskriving**: nullstilt til nekt, deretter eksplisitte tillatelser for understier, med de obligatoriske nekt-stiene (shell-rc-filer, `.git/hooks`, Claude-konfigurasjon, beskyttede utsjekkinger) blokkert selv inne i en skrivbar rot. `file-write-unlink` nektes på hver nektet sti og dens overordnede, så en omdøping ikke kan omgå en skrivenekt
-- **Prosess**: `process-exec`-nekter for de alltid-farlige binærene, pluss en blokkering av å kjøre noe fra en skrivbar katalog. Kjente installasjonskataloger for verktøykjeder under hjemmekatalogen (corepack, cacher for `npx` og `pnpm dlx`, versjonsbehandlere for node, Playwright-nettlesere, rustup og cargo, Go, fvm og pub-cachen, pyenv, uv og pipx, rbenv, sdkman, mise, asdf og `~/.local/bin`) åpnes igjen under blokkeringen. Delte midlertidige kataloger blokkeres også. I stedet får hver økt en privat `TMPDIR` under `/private/tmp`, der programmer den bygger (en `go test`-binær, en cargo-bygging) kan kjøres. Alltid-farlige nekter brukes etter disse tillatelsene
-- **Nettverk**: begrenset til proxyportene i samme prosess pluss DNS — loopback er ikke tillatt i sin helhet, og TCP-lytting er nektet. Unix-sokler er tillatt bare innenfor øktens private `TMPDIR`, som dekker verktøy som tsx og Chrome som holder en IPC-socket der; SSH-agenten din og andre sokler forblir utilgjengelige. Proxyene håndhever domenetillatelseslisten per økt (se [Utgående nettverkstrafikk](#utgående-nettverkstrafikk))
-- **Konfigurasjon**: profiler genereres ved hver oppstart fra `SandboxSpec`
-- **Serverens egne kommandoer**: ingen direkte barn av en mappe serveren kjører programmer fra (hver `PATH`-oppføring og de vanlige verktøymappene per bruker, som `~/.local/bin`, med versjonsbehandler-lenker som `~/fvm/default` løst opp) kan opprettes, erstattes, slettes eller gis nytt navn, heller ikke den installerte pakken en lenket kommando peker inn i. Se [Serverens kommandomapper](#serverens-kommandomapper)
+- **Filsystemlesing**: nektet for de hemmelige stiene (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/Library/Keychains` og resten av lesenekt-settet), serverens datakatalog og `.env`
+- **Filsystemskriving**: nullstilt til nekt, deretter eksplisitte tillatelser, med de obligatoriske nekt-stiene (shell-rc-filer, `.git/hooks`, Claude-konfigurasjon, beskyttede utsjekkinger, gits globale konfigurasjon) blokkert selv inne i en skrivbar rot. Omdøping og sletting nektes på hver nektet sti og dens overordnede, så en omdøping ikke kan omgå en skrivenekt
+- **Prosess**: de alltid farlige binærene kan ikke kjøres, og ingenting under `$HOME` eller i de delte midlertidige katalogene kjøres, unntatt kjente installasjonskataloger for verktøykjeder (corepack, cacher for npx og `pnpm dlx`, versjonsbehandlere for node, Playwright-nettlesere, rustup og cargo, Go, fvm og pub-cachen, pyenv, uv og pipx, rbenv, sdkman, mise, asdf og `~/.local/bin`), kjørens egne worktrees, mapper godkjent i **Innstillinger → Server → Sandkasse**, og øktens private `TMPDIR` under `/private/tmp`, der programmer den bygger, kan kjøres
+- **Nettverk**: begrenset til øktens proxyporter, serverens egne agentendepunkt og DNS; TCP-lytting er nektet. Unix-sokler er tillatt bare innenfor øktens private `TMPDIR`, slik at SSH-agenten din og andre sokler forblir utilgjengelige
+- **Serverens egne kommandoer**: se [Serverens kommandomapper](#serverens-kommandomapper)
 - **Oppstartsfiler**: hver hjemmesti profilen nekter lesing av, nektes også skriving, og oppstartsfilene til serverbrukerens skall og økter (`.zshenv`, `.zlogin`, `.bash_login`, fish-konfigurasjon, systemd-brukerenheter, autostart-oppføringer og lignende) er skrivenektet i alle moduser
 
-Krav:
-
-- `sandbox-exec` (`/usr/bin/sandbox-exec`), en del av enhver macOS-installasjon — ingen ekstra verktøy kreves
+Krav: `/usr/bin/sandbox-exec`, en del av hver macOS-installasjon.
 
 ### Linux: bubblewrap
 
-Bruker bubblewrap (`bwrap`) til å opprette mount- og PID-navnerom.
-
-- **Filsystem**: oppretter et mount-navnerom der bare de bundne stiene er synlige
-- **Nettverk**: kjører i et ikke-delt nettverksnavnerom; trafikken når vertsproxyene gjennom `socat`-broer over Unix-sokler
+- **Filsystem**: et mount-navnerom der bare de bundne stiene er synlige; serverens datakatalog er en skjult, tom katalog
+- **Nettverk**: et ikke-delt nettverksnavnerom; trafikken når vertsproxyene gjennom `socat`-broer over Unix-sokler
 - **Prosess**: PID-navneromsisolasjon
 - **Serverens egne kommandoer og oppstartsfiler**: de samme beskyttelsene som på macOS, uttrykt som bubblewrap-monteringer. De er ikke verifisert på Linux ennå, og en manglende kommandomappe der kan fortsatt opprettes
 
-Krav:
+Krav: `bubblewrap` og `socat` installert (`sudo apt-get install bubblewrap socat` på Debian/Ubuntu), og kjerne-støtte for navnerom.
 
-- `bubblewrap` og `socat` installert (`sudo apt-get install bubblewrap socat` på Debian/Ubuntu)
-- Støtte for navnerom i kjernen (standard på moderne Linux)
-
-Bubblewrap kan skyggelegge en eksisterende sti, men kan ikke forby en *ny*
-`.env`-, `*.key`- eller `*.pem`-fil inne i en skrivbar bind-montering. Den
-vanlige utsendingspolicyen krever disse filnavnmønster-nektene, så native
-agentutsending **feiler lukket på Linux/WSL2 selv når sonderingen finner
-bubblewrap**. Den kjører ikke med en stille svakere policy. En backend med
-filnavnregler på opprettelsestidspunktet kreves for å gjenopprette native
-utsending på Linux. Å slå av sandkassen er en eksplisitt opt-out uten
-begrensninger, ikke en likeverdig omvei.
+Bubblewrap kan skyggelegge en eksisterende sti, men kan ikke forby en *ny* `.env`-, `*.key`- eller `*.pem`-fil inne i en skrivbar bind-montering. Den vanlige utsendingspolicyen krever disse filnavnmønster-nektene, så native agentutsending **feiler lukket på Linux/WSL2 selv når sonderingen finner bubblewrap**. Den kjører ikke med en stille svakere policy.
 
 I praksis kjører en Linux- eller WSL2-server agenter i dag på en av to måter. Startet med `--sandbox off`, kjører den alles agenter uten begrensninger. Uten bubblewrap eller `socat` installert er den `unavailable` og kjører bare serverens eiers agenter, uten begrensninger. Med begge verktøyene installert og sandkassen på, feiler hver kjøring lukket, eierens også.
 
@@ -120,7 +90,7 @@ Håndhevet og testet på macOS. På Linux er de samme reglene bubblewrap-monteri
 
 ## Backenden `none`
 
-Ingen sandkasse. Prosessen kjører direkte på verten med vertens filsystem-, nettverks- og prosesstilgang. ACP og harnessets `bash`-verktøy får fortsatt miljøsanering og kommandopolicyen; Claude Code gjennom `NoSandboxAdapter` arver vertens miljø. Agentutsending bruker den for hver kjøring under `--sandbox off`, og på en vert uten tilgjengelig backend for serverens eiers egne kjøringer bare; andres kjøringer avvises der. For en terminal er det vertsskallet, som bare serverens eier kan åpne.
+Ingen sandkasse. Prosessen kjører direkte på verten med vertens filsystem-, nettverks- og prosesstilgang. Den innebygde agentens `bash` får fortsatt et saneret miljø og kommandopolicyen; Claude Code arver serverens miljø. Agentutsending bruker den for hver kjøring under `--sandbox off`, og på en vert uten tilgjengelig backend bare for serverens eiers egne kjøringer. For en terminal er det vertsskallet, som bare serverens eier kan åpne.
 
 ## Terminal hostet av serveren
 
@@ -137,30 +107,28 @@ Slik velges backenden for en økt:
 | Et ukjent navn | Avvist | Avvist |
 
 - **Eierprofil.** `$HOME` og øktens arbeidskatalog er skrivbare, nettverket er åpent, og `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh` og `~/Library/Keychains` er lesenektet.
-- **Agentprofil** (`memberTerminalSandboxConfig`). Den samme policyen en agent i det arbeidsområdet kjører under: skriving holder seg i arbeidskatalogen, en privat kjørekatalog, `/tmp` og de delene av `$HOME` en agent kan skrive til; hemmeligheter er lesenektet; nettverket er agentens utgående tillatelsesliste; programmer kjører bare fra arbeidskatalogen og installerte verktøykjeder.
+- **Agentprofil.** Den samme policyen en agent i det arbeidsområdet kjører under: skriving holder seg i arbeidskatalogen, en privat kjørekatalog, `/tmp` og de delene av `$HOME` en agent kan skrive til; hemmeligheter er lesenektet; nettverket er agentens utgående tillatelsesliste; programmer kjører bare fra arbeidskatalogen og installerte verktøykjeder.
 - En terminal åpnes bare innenfor arbeidsområdets egne kataloger. En arbeidskatalog utenfor dem avvises, aldri byttet mot en annen.
 - Bare personen som åpnet en terminal, kan lese fra, skrive til, endre størrelsen på eller lukke den. For alle andre ser id-en ut som ukjent.
-- `microvm` som er bedt om eksplisitt på en vert uten stasjonstjeneste, feiler i stedet for å falle tilbake. En `microvm`-standard på en slik vert går ned til `native` og sier det i loggen.
 
-Kodeverttokenet som bare kan lese, og push-gatewayen gjelder ikke terminaler: de er utsendingssaker. Hvis innpakningen ikke støttes, feiler økten i stedet for å vise et sandkassemerke på en vertsskall-økt.
+Det skrivebeskyttede forge-tokenet og push-gatewayen gjelder ikke for terminaler.
 
 ## Utgående nettverkstrafikk
 
-Når en sandkasse startes, håndheves utgående nettverkstilgang av proxyer i samme prosess, ikke av brannmurregler i kjernen. En kjøring som ikke er sandkassert (hver kjøring under `--sandbox off`, eller eierens kjøring på en vert uten backend), får ingenting av dette: en prosess den starter, når nettverket på samme måte som serverbrukeren ville.
+Når en sandkasse startes, håndheves utgående nettverkstilgang av proxyer inne i `cc_server`, ikke av brannmurregler i kjernen. En kjøring som ikke er sandkassert, får ingenting av dette: en prosess den starter, når nettverket på samme måte som serverbrukeren ville.
 
-- Sandkassekjøretiden kjører en HTTP/HTTPS-proxy og en SOCKS5-proxy på `127.0.0.1` inne i `cc_server`-prosessen, **ett par per begrenset økt** (`http_proxy.dart`, `socks_proxy.dart`). Samtidige kjøringer deler ikke et par.
-- Sandkasseinnpakkede prosesser får proxy-miljøvariabler (`HTTP_PROXY`/`HTTPS_PROXY` → HTTP-proxyen, `ALL_PROXY` → SOCKS-proxyen; `GIT_SSH_COMMAND` ruter git-over-SSH gjennom SOCKS-proxyen). På Linux er nettverksnavnerommet ikke delt, så proxyene er den eneste veien ut; på macOS deler sandkassen vertens loopback og snakker direkte med dem.
+- Hver sandkassert økt får sitt eget HTTP/HTTPS- og SOCKS5-proxypar på `127.0.0.1`, og prosessene får `HTTP_PROXY`, `HTTPS_PROXY` og `ALL_PROXY`; git over SSH går gjennom SOCKS-proxyen. På Linux er proxyene den eneste veien ut; på macOS tillater profilen ingenting annet.
 - Målverten for hver tilkobling matches mot øktens domenetillatelsesliste; alt annet nektes. To jokertegnformer, hver med nøyaktig én `*`: en ledende `*.example.com` matcher et hvilket som helst subdomene (inkludert `a.b.example.com`), men ikke toppdomenet selv; en midtstilt merkelapp som i `bedrock.*.amazonaws.com` matcher nøyaktig én merkelapp (`bedrock.us-east-1.amazonaws.com`, ikke `bedrock.evil.attacker.amazonaws.com`).
-- Tillatelseslisten løses opp per økt fra den kuraterte grunnlinjen (`kBaselineAllowedDomains`: LLM-leverandører, Git-hosting, pakkeregistre), pluss GitHub-domenene (`kGithubDomains`), pluss `SandboxSpec.egressAllowlist`. Utsendingsstien sender aldri ekstra `egressAllowlist`-oppføringer, så i praksis får hver kjøring grunnlinjen pluss GitHub.
-- En fast nekteliste (`kBaselineDeniedDomains`: endepunkter for skymetadata, telemetrimottak) har forrang foran alle tillatelser.
-- `networkEnabled: false` starter fortsatt proxyene per økt, men tillatelseslisten er tom, så hver utgående tilkobling avvises. Utsendingen setter verdien når kjøringen starter, ut fra regelen **Bruk nettverket**: nekt slår av nettverket, tillat og spør først lar det stå på.
+- Tillatelseslisten er en kuratert grunnlinje (LLM-leverandører, git-hosting, pakkeregistre) pluss GitHubs domener. Den kan ikke konfigureres.
+- En fast nekteliste (endepunkter for skymetadata, telemetrimottak) har forrang foran alle tillatelser.
+- Når nettverket er av, starter proxyene fortsatt, men tillater ingenting. Utsending slår det av når regelen **Bruk nettverket** får verdien **Nekt** ved kjørestart; **Tillat** og **Spør først** lar det være på.
 
 ## SandboxSpec
 
 Spesifikasjonen som sendes til `SandboxPort.launch`:
 
-| Felt              | Type                                        | Beskrivelse                                                                                                                                                                                                                                          |
-| ----------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Felt                  | Type      | Beskrivelse                                                                |
+| ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `sessionId`       | `String`                                    | Stabil øktidentifikator (vanligvis område-ID-en)                                                                                                                                                                                                     |
 | `workspaceId`     | `String`                                    | ID-en til arbeidsområdet som eier den                                                                                                                                                                                                                |
 | `agentId`         | `String?`                                   | Agenten som for tiden er bundet til sandkassen, hvis noen                                                                                                                                                                                            |
@@ -172,6 +140,10 @@ Spesifikasjonen som sendes til `SandboxPort.launch`:
 | `protectedPaths`  | `List<String>` (standard `[]`)              | Vertsstier som aldri må være skrivbare inne i sandkassen, i noen modus                                                                                                                                                                                |
 | `runnerStateDirs` | `List<String>` (standard `[]`)              | Vertskataloger der kjøreren holder sin egen tilstand, skrivbare i alle moduser (en `CLAUDE_CONFIG_DIR` administrert av Control Center er den gjeldende)                                                                                              |
 | `execGrantRoots`  | `List<String>` (standard `[]`)              | Katalogtrær godkjent av operatøren som åpner exec-blokkeringen for skrivbare kataloger på macOS igjen. Linux ignorerer dem — bwrap har ingen exec-blokkering for `$HOME` å åpne igjen                                                          |
+| `toolDirs`        | `List<String>` (default `[]`)               | Kataloger med verktøy som serveren skriver for kjøringen (dens git-signerer, dens miljøkommando-shims): kjørbare, aldri skrivbare             |
+| `loopbackPorts`   | `List<int>` (default `[]`)                  | Vertens loopback-porter som sandkassen når uansett nettverksinnstilling: serverens egne agentendepunkt og push-gatewayen                     |
+| `environmentScope` | `String?`                                  | `<workspaceId>/<spaceId>` når rommet har en miljødefinisjon, slik at kjøringens proxy slipper inn dette miljøets vertsnavn             |
+| `superviseProcessGroup` | `bool` (default `false`)              | Kjører hver `exec` i sin egen prosessgruppe, slik at stopp av den stopper alt den startet                                                       |
 
 `protectedPaths` inneholder de opprinnelige registrerte repo-utsjekkingene, løst opp per utsending fra arbeidsområdets repoer. Agenter jobber utelukkende i copy-on-write-worktrees per samtale, så originalene må aldri være skrivbare fra innsiden av sandkassen — på macOS ville Seatbelts generelle skrivetillatelse for `$HOME` ellers ha gjort dem skrivbare via `bash`. De går inn i skrivenekt-settet for hemmeligheter i alle moduser, også `chat`.
 
@@ -179,8 +151,8 @@ Hver lesenekt- og skrivenekt-sti sendes ut i både sin litterale skrivemåte og 
 
 ## SandboxBindMount
 
-| Felt        | Type                      | Beskrivelse                                                                                              |
-| ----------- | ------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Felt                  | Type      | Beskrivelse                                                                |
+| ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
 | `hostPath`  | `String`                  | Absolutt sti på verten                                                                                    |
 | `guestPath` | `String`                  | Sti inne i sandkassen (med den native sandkassen er denne lik `hostPath`; beholdt for symmetri mellom adaptere) |
 | `readOnly`  | `bool` (standard `false`) | Monter skrivebeskyttet når den er sann                                                                    |
@@ -189,7 +161,7 @@ Hver lesenekt- og skrivenekt-sti sendes ut i både sin litterale skrivemåte og 
 
 Returneres av `SandboxPort.launch`:
 
-| Felt        | Type                   | Beskrivelse                                                              |
+| Felt                  | Type      | Beskrivelse                                                                |
 | ----------- | ---------------------- | ------------------------------------------------------------------------ |
 | `sessionId` | `String`               | Øktidentifikator                                                         |
 | `backend`   | `SandboxBackend`       | Hvilken backend som kjører                                               |
@@ -200,7 +172,7 @@ Returneres av `SandboxPort.launch`:
 ### SandboxState
 
 | Tilstand    | Beskrivelse                                          |
-| ----------- | ---------------------------------------------------- |
+| ----------- | ------------------------------------------- |
 | `created`   | Spesifikasjonen er opprettet, men VM-en har ikke startet ennå |
 | `warm`      | Kjører og klar til å utføre kommandoer                |
 | `active`    | Kjører en kommando akkurat nå                         |
@@ -211,7 +183,7 @@ Returneres av `SandboxPort.launch`:
 ## Sandkassehendelser
 
 | Hendelsestype | Beskrivelse                                                  |
-| ------------- | ------------------------------------------------------------ |
+| ----------- | ------------------------------------------------------------ |
 | `stdout`      | Standard utdata fra sandkassen                               |
 | `stderr`      | Standard feilutdata fra sandkassen                           |
 | `exit`        | Sandkasseprosessen avsluttet (har med `exitCode`)            |
@@ -227,6 +199,9 @@ Returneres av `SandboxPort.launch`:
 | `action`              | `String`  | Det nektede verbet (f.eks. `file-read*`, `network-outbound`)               |
 | `target`              | `String`  | Stien eller verten som var mål for den nektede operasjonen                  |
 | `raw`                 | `String?` | Rå logglinje, nyttig for feilsøking                                        |
+| `pid`                 | `int?`    | Prosessen som ble nektet, når den er kjent                                        |
+
+Brudd vises i kjøringens transkript. macOS leser dem fra systemloggen; Linux gjenkjenner «Operation not permitted» og «Permission denied» i en kommandos feilutdata.
 
 ## Se også
 

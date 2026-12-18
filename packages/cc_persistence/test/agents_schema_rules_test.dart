@@ -165,12 +165,12 @@ void main() {
     });
 
     test('a second claim of one cron slot loses', () async {
-      await seedPipelineTemplate(db, 'template');
+      await seedPipeline(db, 'pipeline');
       await db.pipelineTriggerDao.insert(
         PipelineTriggersTableCompanion.insert(
           id: 'trigger',
           eventType: 'schedule',
-          templateId: 'template',
+          pipelineId: 'pipeline',
           workspaceId: 'ws',
         ),
       );
@@ -199,7 +199,7 @@ void main() {
         declaredIndexes('pipeline_runs'),
         containsAll([
           'uq_pipeline_runs_active_dedup',
-          'idx_pipeline_runs_template_status',
+          'idx_pipeline_runs_pipeline_status',
         ]),
       );
     });
@@ -407,36 +407,36 @@ void main() {
     });
 
     test(
-      'a template delete takes its triggers, a re-seed keeps them',
+      'a pipeline delete takes its triggers, a re-seed keeps them',
       () async {
-        await seedPipelineTemplate(db, 'template');
+        await seedPipeline(db, 'pipeline');
         await db.pipelineTriggerDao.insert(
           PipelineTriggersTableCompanion.insert(
             id: 'trigger',
             eventType: 'manual',
-            templateId: 'template',
+            pipelineId: 'pipeline',
             workspaceId: 'ws',
           ),
         );
 
-        await db.pipelineTemplateDao.upsert(
-          PipelineTemplatesTableCompanion.insert(
-            id: 'template',
+        await db.pipelineDao.upsert(
+          PipelinesTableCompanion.insert(
+            id: 'pipeline',
             workspaceId: 'ws',
             name: 'Re-seeded',
           ),
         );
         expect(await count('pipeline_triggers'), 1);
 
-        await db.pipelineTemplateDao.deleteById('ws', 'template');
+        await db.pipelineDao.deleteById('ws', 'pipeline');
         expect(await count('pipeline_triggers'), 0);
       },
     );
 
-    test('a pipeline run outlives its template', () async {
-      await seedPipelineTemplate(db, 'template');
-      await seedPipelineRun(db, 'run', templateId: 'template');
-      await db.pipelineTemplateDao.deleteById('ws', 'template');
+    test('a pipeline run outlives its pipeline', () async {
+      await seedPipeline(db, 'pipeline');
+      await seedPipelineRun(db, 'run', pipelineId: 'pipeline');
+      await db.pipelineDao.deleteById('ws', 'pipeline');
       expect(await count('pipeline_runs'), 1);
     });
 
@@ -474,7 +474,7 @@ void main() {
     test('a status outside the enum is refused', () async {
       await expectLater(
         db.customStatement(
-          'INSERT INTO pipeline_runs (id, template_id, workspace_id, status) '
+          'INSERT INTO pipeline_runs (id, pipeline_id, workspace_id, status) '
           "VALUES ('run', 't', 'ws', 'paused')",
         ),
         throwsA(isA<SqliteException>()),
@@ -485,7 +485,7 @@ void main() {
       await expectLater(
         db.customStatement(
           'INSERT INTO pipeline_runs '
-          '(id, template_id, workspace_id, state_json) '
+          '(id, pipeline_id, workspace_id, state_json) '
           "VALUES ('run', 't', 'ws', 'not json')",
         ),
         throwsA(isA<SqliteException>()),

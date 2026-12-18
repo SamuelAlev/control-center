@@ -1,8 +1,8 @@
 ---
 title: Pipelines y automatización
-description: Por qué los pipelines separan la programación del trabajo, qué inicia realmente una ejecución y cuáles de las plantillas integradas funcionan de entrada.
+description: Por qué los pipelines separan la programación del trabajo, qué los inicia, dónde trabajan sus agentes y qué pipelines integrados están listos para usar de inmediato.
 slug: es-MX/manual/conceptos/pipelines
-sourceHash: 7dbf33c34398c6e55e8d706db7822a8a8d165756
+sourceHash: a575d482a5aab7ed922975f5936c12e1adbaf5ae
 ---
 
 Los pipelines son la mitad determinista de Control Center. Un agente decide qué
@@ -15,193 +15,59 @@ Existen por tres razones: encadenar un proceso repetitivo de varios pasos,
 coordinar varios agentes en secuencia o en paralelo y reaccionar ante algo que
 ocurrió sin que hubiera una persona presente.
 
-## Plantillas y ejecuciones
+## Pipelines y ejecuciones
 
-Una **plantilla** (`PipelineDefinition`) es el DAG declarativo: pasos, entradas
-declaradas y configuración. Vive en la base de datos del propio espacio de
-trabajo. Una **ejecución** (`PipelineRun`) es una instancia en marcha de esa
-plantilla, que conlleva una bolsa de estado mutable, totales de costo y de
-tokens, y el estado de cada paso.
+El grafo (pasos, entradas declaradas y configuración, guardados en el espacio de trabajo) es **un pipeline**. Una **ejecución** es una corrida de él, con su propio estado, costo y estatus por paso. Las ejecuciones sobreviven a un reinicio del servidor y retoman donde se detuvieron.
 
-Una plantilla tiene muchas ejecuciones. Las ejecuciones sobreviven a un
-reinicio: el motor vuelve a cargar las que están en curso y las retoma donde se
-detuvieron.
-
-Dos salvaguardas hacen fallar deliberadamente toda la ejecución en lugar de
-reanudar un paso, porque reanudar sería peor que detenerse:
-
-- Un paso que lleva `suspended` más tiempo que `suspendedStepTimeout` (24 horas
-  de forma predeterminada) está esperando tickets que nunca alcanzarán un estado
-  terminal, así que se marca como fallido para liberar la ejecución. La
-  excepción es `extras['awaitApproval'] == true`, que es la puerta de aprobación
-  parcial `orchestration.awaitApproval`. `human.gate` no queda exento.
-- Un paso declarado como `extras: {'idempotent': false}` que estaba en curso
-  cuando el servidor se detuvo puede que ya haya aplicado su efecto secundario
-  (una copia de seguridad del espacio de trabajo, una limpieza de worktree). Volver a ejecutarlo podría
-  aplicarlo dos veces, así que el motor lo marca como fallido y te deja a ti el
-  reintento.
+Dos salvaguardas hacen fallar una ejecución en lugar de reanudarla, porque reanudar sería peor que detenerse: un paso suspendido por más de 24 horas (una compuerta de aprobación de una orquestación, o un paso que persigue un objetivo, puede esperar más), y un paso marcado como no idempotente, como una copia de seguridad, que se estaba ejecutando cuando el servidor se detuvo. Volver a ejecutarlo podría aplicar su efecto secundario dos veces, así que el reintento es tuyo.
 
 ## El tipo programa, el cuerpo trabaja
 
-Un paso tiene dos partes ortogonales, y mantenerlas separadas es lo que permite
-que el motor siga siendo pequeño.
+Un paso tiene dos partes. Su **tipo** indica _cuándo_ puede ejecutarse en relación con los pasos anteriores: después de que todos se completen, después de que todos terminen en cualquier estado, o como una rama que eligió un router. Su **cuerpo** es el _trabajo_: despachar un agente, ejecutar un script, publicar un comentario. Muchos nodos de la biblioteca comparten un mismo cuerpo con preajustes distintos. Consulta [Pasos de pipeline](/es-MX/manual/referencia/pasos-de-pipeline/) para ver ambos catálogos.
 
-El **tipo** (`StepKind`) le dice al motor _cuándo_ un paso puede ejecutarse en
-relación con los pasos previos; eso es lo único que el planificador necesita
-saber. Hay seis: `trigger`, `listen`, `join`, `router`, `forEach` y `terminal`.
-El **cuerpo** (`bodyKey`) es el _trabajo_ que realiza el paso una vez que se
-programa. Los cuerpos son clausuras registradas por clave al iniciar el
-servidor, así que muchos pasos de tipos distintos pueden compartir un mismo
-cuerpo: varios pasos `listen` que ejecutan `conversation.promptAgent`, por
-ejemplo.
+## Dónde trabajan los agentes
 
-Como la semántica de programación vive en seis tipos, el catálogo de
-comportamientos puede crecer sin que nadie toque el planificador. Consulta
-[Tipos de pasos de pipeline](/es-MX/manual/referencia/pasos-de-pipeline/) para
-ver el catálogo completo de tipos, cuerpos y su configuración.
+Los pasos de agente nunca abren una conversación propia. Un paso **Open conversation** abre un espacio para la ejecución, con los repositorios que clona, y los pasos de agente que siguen se unen a esa sala. Cada paso de agente trabaja en su propia conversación con nombre dentro de ella (los pasos con el mismo nombre comparten una), de modo que un grupo de revisores en paralelo comparte una sola copia de trabajo mientras cada uno conserva un hilo legible. Un paso también puede apuntar a un espacio existente.
 
-Vale la pena conocer dos consecuencias del diseño del registro antes de crear
-una plantilla a mano:
-
-- Un paso cuyo `bodyKey` no está registrado genera una **advertencia al cargar
-  la plantilla** y después nunca se ejecuta. Nada falla de forma ruidosa en
-  tiempo de ejecución. Los pasos `trigger` y `terminal` están exentos de esa
-  advertencia: el paso trigger igualmente ejecuta el cuerpo `pipeline.trigger`,
-  que no hace nada, para que se activen los pasos de escucha posteriores; un
-  paso `terminal` no tiene cuerpo y es un centinela del planificador.
-- Las claves del mapa `extras` de un nodo **se comparan por coincidencia exacta
-  y, en caso contrario, se ignoran en silencio**. Solo `extras['spaceId']`
-  coloca el trabajo de un paso de agente en una conversación existente.
-  `extras['mode']` (`chat` / `plan` / `review`) se lee en el nodo que *abre* la
-  sala (`messaging.createSpace`, `review` de forma predeterminada); un paso de
-  agente posterior no puede volver a definir los permisos de una conversación a
-  la que se unió. Cualquier otra forma de escribir cualquiera de las dos claves
-  se ignora.
+El modo de la sala se aplica a todas las conversaciones de ella, salvo que un paso indique el suyo propio: un paso de investigación puede quedarse en solo lectura junto a un paso que hace commit.
 
 ## Estado y flujo de datos
 
-Los pasos no se llaman entre sí. Leen y escriben en una bolsa de estado
-compartida de la ejecución: un paso lee sus entradas por clave, se ejecuta y
-vuelve a escribir su salida bajo su propio `outputKey`. Un `StateReducer`
-combina las escrituras concurrentes cuando ramas paralelas apuntan a la misma
-clave, y un `TemplateRenderer` sustituye los marcadores `{{...}}` en prompts y
-scripts a partir de ese mismo estado.
+Los pasos no se llaman entre sí. Leen y escriben en una bolsa de estado compartida de la ejecución: un paso lee sus entradas por clave, se ejecuta y vuelve a escribir su salida bajo su propia clave de salida. Cuando ramas paralelas escriben la misma clave, el reductor del paso las combina, y los marcadores `{{...}}` de los prompts y los scripts se rellenan a partir de ese mismo estado.
 
 Por eso un pipeline se puede inspeccionar después de los hechos: la bolsa de
 estado es toda la historia de la ejecución.
 
 ## Qué inicia una ejecución
 
-Las filas de `PipelineTrigger` declaran cuándo se inicia automáticamente una
-plantilla. Hay cuatro tipos:
+Un pipeline arranca a mano (un disparador **Ejecución manual** lo pone en la página de la ejecución), según un horario, con un webhook entrante o con uno de los 24 [eventos de dominio](/es-MX/manual/referencia/eventos-de-dominio/), como una pull request fusionada o un ticket asignado. Cada disparador es su propio nodo de inicio, así que una ejecución manual y una programada pueden seguir caminos distintos hacia el mismo trabajo.
 
-| Disparador       | Inicia una ejecución cuando                                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Evento de dominio** | Se dispara un [evento de dominio](/es-MX/manual/conceptos/eventos-de-dominio/) coincidente, por ejemplo `PullRequestPublished` o `TicketAssigned` |
-| **Programación** | Vence una expresión de cron o de intervalo                                                                                |
-| **Manual**       | La ejecutas a mano; la presencia de un disparador manual habilitado es lo que pone la plantilla en el selector de ejecuciones |
-| **Webhook**      | Un sistema externo hace un POST a `/webhooks/<token>` en el puerto HTTP del servidor                                      |
+Una ejecución iniciada por un horario, un webhook o un evento no tiene a nadie detrás, así que actúa en nombre del espacio de trabajo y no de una persona. Por eso activar un disparador así requiere un administrador del espacio de trabajo, salvo que todos los pasos a los que llega solo enruten, esperen a una persona, publiquen un mensaje o una notificación, o indexen código.
 
-Los disparadores de eventos son un conjunto cerrado: el despachador conoce 16
-tipos de evento y los ofrece en el selector
-(`EventPayloadMapper.knownEventTypes`), y nada más puede iniciar un pipeline.
-Catorce de esos 16 tienen un mapeo de carga útil. Dos —`TicketCreated` y
-`TicketStatusChanged`— no tienen ninguno, así que un disparador sobre cualquiera
-de los dos queda habilitado y nunca se dispara. Consulta
-[Eventos de dominio](/es-MX/manual/conceptos/eventos-de-dominio/) para ver la
-lista completa.
+Los pipelines escriben en GitHub solo desde el servidor: el paso **Post PR comment** publica comentarios, y un paso de agente hace push y abre pull requests a través de la pasarela de su ejecución. El token de GitHub de un paso de script solo lee. Ningún paso fusiona; eso lo hace una persona. En Control Center Connect, una ejecución que nadie inició, como `ticket_to_pr` disparada por **Ticket asignado**, no puede hacer push ni abrir una pull request.
 
-El token del webhook también hace las veces de secreto HMAC: el encabezado
-`X-Hub-Signature-256: sha256=<hex>` de la solicitud se verifica contra
-`HMAC-SHA256(body, token)`, las entregas sin verificar se rechazan y no se
-pueden reproducir, y los duplicados se descartan mediante `dedupe_key`. Como las
-filas de disparadores son únicas por (espacio de trabajo, tipo de evento,
-plantilla), una plantilla puede tener como máximo un disparador de webhook y un
-disparador por cada tipo de evento de dominio.
+## Pipelines integrados
 
-Las plantillas integradas se crean con sus **disparadores manuales y de eventos
-habilitados**; los **disparadores programados se crean deshabilitados**, así que
-un barrido recurrente siempre es opcional.
+Cada espacio de trabajo recibe catorce pipelines integrados. Son de solo lectura: para cambiar uno, duplícalo y edita la copia. Sus disparadores siguen siendo tuyos para activarlos o desactivarlos, reprogramarlos o filtrarlos, y esas decisiones sobreviven a las actualizaciones.
 
-## Las plantillas que se entregan deshabilitadas
+- Siempre activos, no se pueden desactivar: **Revisión de PR** (`pr_review`), **Resumen de reuniones** (`meeting_summary`), **Indexar código del repositorio** (`index_code`), **Limpieza de worktrees obsoletos** (`pr_merged_cleanup`, diaria y cuando se elimina un espacio) y **Análisis de habilidades** (`skill_analysis`).
+- Activado por defecto: **Workspace backup** (`workspace_backup`, semanal).
+- Desactivados hasta que los actives: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` y `pr_digest`.
 
-Se siembran trece plantillas de pipeline en cada espacio de trabajo y **ocho de
-ellas se entregan deshabilitadas**: `external_pr_welcome`, `cross_review`,
-`ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` y
-`pr_digest`.
-
-Esta es la parte que sorprende a la gente. Sus disparadores se crean
-_habilitados_, pero `PipelineEngine.start` rechaza una plantilla deshabilitada y
-devuelve null, así que el disparador se activa hacia la nada y no aparece
-ninguna ejecución. **La plantilla, no el disparador, es el interruptor.**
-Habilítala en Ajustes → Espacio de trabajo → Plantillas de pipeline antes de
-esperar que alguna de esas ocho haga algo.
-
-Volver a sembrar un espacio de trabajo conserva lo que hayas elegido: tu
-configuración de `isEnabled` y tus filas de disparadores existentes se
-mantienen. Hay exactamente una excepción deliberada: la programación diaria
-de `pr_merged_cleanup` se habilita a la fuerza aunque antes estuviera
-desactivada, porque es recolección de basura. Las filas de worktree, las
-particiones del grafo de código y las copias copy-on-write se acumulan sin ella,
-y eso nunca debió ser una decisión del usuario.
-
-Otra asimetría que vale la pena conocer: la plantilla integrada `pr_review`
-deliberadamente ya no publica en GitHub. Publicar una revisión es un paso
-aparte que requiere aprobación del usuario, y un pipeline que publicara
-directamente duplicaría la publicación. `cross_review`, `ticket_to_pr`,
-`pr_triage`, `pre_merge_gate` y `external_pr_welcome` sí siguen publicando un
-comentario en GitHub cuando se ejecutan.
-
-Lo publican desde el servidor, mediante el paso **Post PR comment**
-(`prReview.comment`), nunca desde un script de shell: los pasos de shell de un
-pipeline y los sandbox de sus agentes tienen un token de GitHub que solo puede
-leer. La misma regla condiciona lo demás:
-
-- `external_pr_welcome` publica su saludo como `message` de ese paso.
-- `ticket_to_pr` hace que el agente programador envíe `agent/<ticket_id>` (a
-  través de la pasarela de ejecuciones) y abra el PR en borrador con
-  `open_pull_request`, con el inicio de sesión en GitHub de la persona que
-  inició la ejecución, o como el bot si nadie la inició. Ambos pasan por las
-  reglas del espacio de trabajo **Enviar a un remoto** y **Abrir una pull
-  request**. En Control Center Connect, una ejecución que nadie pidió, como la
-  que dispara `TicketAssigned`, no puede enviar ni abrir el PR: el bot de la app
-  compartida solo lee y comenta.
-- `pre_merge_gate` nunca fusiona. Aprobar en su puerta publica que el PR está
-  listo para que un mantenedor lo fusione; rechazar publica que se piden
-  cambios. Una persona fusiona desde la página del PR.
-
-## Lo que el motor sabe
-
-`PipelineEngine` crea el registro de la ejecución, programa el nodo de inicio
-que corresponde al tipo de evento de la ejecución y luego recorre el DAG: a
-medida que los pasos se completan, evalúa los disparadores posteriores, resuelve
-las bifurcaciones del router, espera en las uniones, aplica políticas de
-reintento y de continuar en caso de fallo, y persiste el estado, el costo y los
-errores en cada paso. Las aristas que salen de otro inicio se ignoran en esa
-ejecución, así que el disparo de una programación no espera una condición que
-solo es manual.
-
-Lo que _no_ sabe es nada sobre tickets, despacho, GitHub ni mensajería. Su única
-costura de extensión es el `PipelineBodyRegistry`. Los cuerpos registrados ahí
-son los que contienen `AgentDispatchPort`, `MessagingPort` y sus similares; por
-eso agregar una capacidad a los pipelines nunca implica cambiar el planificador.
+**El pipeline, no el disparador, es el interruptor.** Los disparadores de los ocho que vienen desactivados ya están habilitados, pero un pipeline desactivado rechaza cada inicio, así que nada se ejecuta hasta que activas el pipeline en **Ajustes → Espacio de trabajo → Pipelines**. Los disparadores programados de esos pipelines también vienen desactivados.
 
 ## Manejo de errores
 
-Un paso que falla registra su mensaje de error y pasa a `failed`. Si el paso
-declara `continueOnFail`, los pasos posteriores continúan y el error se guarda
-en el estado de la ejecución; de lo contrario, la ejecución falla. Un paso con
-una `StepRetryPolicy` se reintenta primero, con retroceso lineal o exponencial,
-antes de que se aplique cualquiera de los dos casos anteriores.
+Un paso que falla registra su mensaje de error y pasa a `failed`. Si el paso declara `continueOnFail`, los pasos posteriores continúan y el error se guarda en el estado de la ejecución; de lo contrario, la ejecución falla. Un paso con una política de reintentos se reintenta primero, con retroceso lineal o exponencial, antes de que se aplique cualquiera de los dos casos anteriores.
 
 ## Ver también
 
-- [Eventos de dominio](/es-MX/manual/conceptos/eventos-de-dominio/): lo que escucha un disparador de eventos
+- [Eventos de dominio](/es-MX/manual/referencia/eventos-de-dominio/): lo que escucha un disparador de eventos
 - [Orquestación](/es-MX/manual/conceptos/orquestacion/): un plan que apruebas, compilado en uno de estos pipelines
 - [Tickets y delegación](/es-MX/manual/conceptos/tickets/): lo que crean y completan los pasos de pipeline
 - [Tipos de pasos de pipeline](/es-MX/manual/referencia/pasos-de-pipeline/): el catálogo completo de tipos, cuerpos y configuración
 - [Crea tu primer pipeline](/es-MX/manual/tutoriales/primer-pipeline/)
-- [Crear una plantilla de pipeline](/es-MX/manual/guias/crear-pipeline/)
+- [Crear un pipeline](/es-MX/manual/guias/crear-pipeline/)
 - [Ejecutar un pipeline manualmente](/es-MX/manual/guias/ejecutar-pipeline/)
 - [Monitorear ejecuciones de pipeline](/es-MX/manual/guias/monitorear-pipelines/)
 - [Configurar disparadores de pipeline](/es-MX/manual/guias/disparadores-de-pipeline/)

@@ -1,256 +1,77 @@
 ---
-title: Cipta templat pipeline
-description: Karang templat aliran kerja DAG dalam editor pipeline — tambah nod, sambungkannya, isytiharkan input dan jadikannya boleh dijalankan.
+title: Cipta pipeline
+description: Tulis aliran kerja DAG dalam editor pipeline — tambah nod, sambungkannya, isytiharkan input dan jadikannya boleh dijalankan.
 slug: ms-MY/manual-pengguna/panduan-cara/cipta-pipeline
-sourceHash: 32939c4211b68f780d4def0de71250daf68f5106
+sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
 ---
 
-Templat pipeline dikarang dalam tetapan ruang kerja. Entri **Pipeline** dalam
-bar sisi ruang kerja ialah _baris gilir larian_, bukan senarai templat — ia
-tiada tindakan “cipta templat”.
+Pipeline ditulis dalam **Tetapan → Ruang kerja → Pipeline**. Untuk maksud setiap nod dan medan, lihat [rujukan langkah pipeline](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/).
 
-Untuk mengetahui maksud setiap jenis langkah, kunci badan dan medan konfigurasi,
-lihat
-[rujukan langkah pipeline](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/).
+## Cipta pipeline
 
-## Cipta templat
+1. Pergi ke **Tetapan → Ruang kerja → Pipeline** dan tekan **Pipeline baharu**.
+   Editor dibuka pada pipeline bernama **Pipeline baharu** yang sudah mempunyai
+   pencetus **Larian manual** yang didayakan.
+2. Tekan **Namakan semula** (pensil di sebelah tajuk) untuk menamakannya.
 
-1. Pergi ke **Tetapan → Ruang kerja → Templat pipeline**
-   (`/workspaces/<workspace-id>/settings/pipelines`).
-2. Tekan **Templat baharu**.
+Untuk menukar pipeline terbina, buka dan tekan **Duplikasi**; pipeline terbina hanya boleh dibaca.
 
-Tiada dialog id. Editor terbuka serta-merta pada rangka kerja yang telah disemai
-bernama **Pipeline baharu**, dengan id yang diperuntukkan secara automatik
-(`pipeline_1`, kemudian `pipeline_2`, …). Klik tajuk dalam pengepala untuk
-menamakannya semula.
+## Tambah dan sambungkan nod
 
-Kanvas tidak kosong: satu nod kemasukan **Trigger**, satu nod ejen prompt
-berlabel **Step** dan satu sentinel terminal yang menamatkan larian. Sentinel
-itu tidak dilukis. Editor menyambung semula terminal tersembunyi itu ke setiap
-titik akhir yang boleh dicapai, jadi kerja yang anda lampirkan selepas **Step**
-tetap berjalan.
+1. Seret entri dari **Pustaka nod** di sebelah kiri ke atas kanvas. Gunakan
+   **Cari nod** untuk menapisnya.
+2. Seret dari port output nod (tepi kanannya) ke nod lain untuk menyambungkannya.
+   Lepaskan pada kanvas kosong sebaliknya untuk memilih jenis nod yang akan dicipta
+   di situ, sudah tersambung.
+3. Untuk memutuskan sambungan, letakkan penunjuk di tengah wayar dan tekan **Buang sambungan**.
 
-## Tambah nod
-
-Bar sisi **Pustaka nod** sentiasa berada di kiri editor. Tapisnya dengan kotak
-**Cari nod** dan seret satu entri ke kanvas — nod itu mendarat di tempat anda
-melepaskannya, tanpa sambungan masuk.
-
-| Nod palet                       | Jenis langkah | Apa yang dilakukannya                                                                   |
-| ------------------------------- | ------------- | --------------------------------------------------------------------------------------- |
-| **Bash script**                 | listen        | Menjalankan skrip shell dengan penggantian `{{state}}`; tiada ejen dihantar             |
-| **Open conversation**           | listen        | Membuka satu-satunya ruang yang kelihatan bagi larian itu dan checkout-nya; nod ejen menyertai bilik ini |
-| **Clone PR branch**             | listen        | Menemui cawangan head PR melalui `gh pr view` dan mengklonnya ke direktori larian       |
-| **Post PR comment**             | listen        | Menyiarkan komen semakan pada PR daripada pelayan: dapatan, atau `message`-nya                  |
-| **Reviewer (prompt)**           | listen        | Menghantar ejen penyemak pakar; menangguhkan sehingga ejen menyerahkan hasilnya         |
-| **Consolidate (join)**          | join          | Menunggu beberapa cabang huluan, kemudian meminta ejen menggabungkan output mereka      |
-| **Custom prompt**               | listen        | Nod dipacu prompt generik yang dialirkan melalui badan `promptAgent`                    |
-| **Post to space**               | listen        | Menghantar mesej ke ruang pemesejan                                                     |
-| **Condition / switch (router)** | router        | Mencabangkan aliran berdasarkan nilai keadaan                                           |
-| **If file exists (router)**     | router        | Mengeluarkan kunci laluan `"true"` apabila sesuatu laluan wujud di bawah klon, jika tidak `"false"` |
-| **Any file exists (OR router)** | router        | Mengeluarkan kunci laluan `"true"` apabila mana-mana laluan yang disenaraikan wujud     |
-| **All conditions (AND router)** | router        | Mengeluarkan kunci laluan `"true"` hanya apabila setiap laluan yang disenaraikan wujud  |
-| **Team dispatch**               | listen        | Menghantar keseluruhan pasukan dan menangguhkan sehingga ia selesai                     |
-| **Approval gate**               | listen        | Berhenti seketika untuk keputusan kelulusan                                              |
-| **For each (map)**              | forEach       | Memaparkan prompt bagi setiap item, kemudian menghantar ejen sekali dengan prompt itu dicantumkan |
-| **Call sub-pipeline**           | listen        | Menjalankan templat lain sebagai langkah bersarang                                      |
-| **Clean up worktrees**          | listen        | Membuang worktree terasing yang lapuk; deterministik, tiada ejen dihantar               |
-
-Pustaka ini mengelompokkan semua ini di bawah **Aliran & logik**, **Semakan
-PR**, **Ejen**, **Pemesejan** dan **Kod**. Tiada kumpulan Demo.
-
-## Sambungkan nod
-
-Setiap nod kerja mempunyai **port output** bulat di tepi kanannya. Seret dari
-port itu ke nod lain untuk menyambungkannya. Pencetus permulaan juga sama:
-setiap satu memiliki portnya sendiri, jadi wayar dari **Jadual** tidak juga
-keluar dari **Larian manual**. Tekan **Tambah langkah** (`+`) tepat selepas satu
-nod untuk menyisipkan satu jenis selepasnya. Tuding titik tengah tepi yang sedia
-ada dan tekan × untuk memutuskan sambungan.
-
-Sambungan juga boleh diedit dari nod yang _menerimanya_:
-
-1. Pilih nod hiliran. Panel konfigurasinya terbuka di sebelah kanan.
-2. Tatal ke **Pencetus dari** dan ketik cip bagi setiap nod huluan yang perlu
-   didengari nod ini. Mengetik cip yang dipilih akan membuang sambungan itu.
-3. Jika nod huluan ialah router, blok **Kunci laluan** muncul di bawah cip
-   dengan satu medan **Kunci laluan dari &lt;node&gt;** bagi setiap tepi router.
-   Masukkan kunci yang dicetuskan oleh tepi itu — `true` atau `false` untuk
-   router fail-wujud, atau nama kes untuk suis.
-
-Setiap nod pencetus ialah titik kemasukan. Satu nod boleh mendengar beberapa
-huluan (fan-in) dan menyuap beberapa hiliran (fan-out), dan graf itu mesti kekal
-asiklik — tiada apa-apa dalam editor menghalang anda daripada menyambung
-kitaran, jadi semak kerja anda.
-
-Sentinel terminal ditapis keluar dari kanvas, jadi ia tidak boleh dipilih.
-Editor menyambung semula sentinel itu ke setiap titik akhir yang boleh dicapai
-setiap kali graf berubah, jadi kerja yang anda lampirkan selepas **Step** yang
-disemai tetap berjalan. Graf kosong (pencetus tanpa pengganti kerja)
-menyenaraikan pencetus itu sendiri supaya satu larian selesai serta-merta.
+Nod ejen (prompt, penghantaran pasukan, untuk setiap, get kelulusan, matlamat) memerlukan bilik. Tambahkan nod **Open conversation** sebelumnya dan sambungkannya; medan **Ruang** mereka kemudian akan terbaca **Dibuka oleh Open conversation**. Anda juga boleh memilih ruang sedia ada dalam medan itu. Pipeline yang nod ejennya tiada bilik tidak boleh disimpan.
 
 ## Konfigurasikan nod
 
-Pilih satu nod untuk membuka panel konfigurasinya. Medan yang muncul bergantung
-pada badan nod itu.
+Pilih nod untuk membuka panelnya di sebelah kanan. Bahagian yang dipaparkan bergantung pada nod itu:
 
-Setiap nod mempunyai **Label**, **Kunci input** (kunci keadaan yang dipisahkan
-koma, dibaca pada masa pelaksanaan) dan, di bawah **Lanjutan**, **Pengurang**,
-**Tamat masa (ms)**, **Percubaan semula**, **Teruskan jika langkah ini gagal**
-dan **Skema output (JSON)**. Nod listen dan join juga boleh menukar **Jenis**-nya
-antara kedua-duanya.
+- **Umum**: **Nama** nod, dipaparkan pada kanvas.
+- **Ejen dan prompt**: **Ejen**, **Templat prompt** dan **Nama
+  perbualan**. Gunakan **Masukkan pembolehubah** untuk menambah `{{key}}` daripada
+  pencetus, input larian atau langkah terdahulu; pembolehubah yang tiada apa di
+  hulu sediakan akan ditandakan.
+- **Input dan output**: **Kunci output** tempat langkah kemudian membaca hasilnya.
+- **Bila ia dijalankan**: **Mula apabila** dan, selepas penghala, **Kunci laluan daripada
+  &lt;router&gt;**: `true` atau `false` bagi penghala fail, nama kes bagi suis. Kedua-dua
+  pilihan **Mula apabila** menunggu setiap langkah masuk. Dengan **Mana-mana langkah
+  masuk tamat**, nod dilangkau jika mana-mana langkah masuk telah dilangkau; dengan
+  **Semua langkah masuk telah tamat**, ia tetap dijalankan.
+- **Tamat masa dan percubaan semula**: **Tamat masa (ms)** dalam milisaat, jadi `900000`
+  ialah 15 minit. **Percubaan semula** dan **Teruskan jika langkah ini gagal**.
+- **Peraturan output**: **Pengurang** dan **Skema output (JSON)**.
 
-### Buka perbualan
+Pada nod **Open conversation**, pilih **Repositori untuk diklon** dan **Nama ruang**. Jika tiada yang dipilih, atau jika semua repo dipilih dan tiada cawangan ditaip, bilik itu tidak checkout apa-apa.
 
-Menambah pemilih **skop repo** (repositori ruang kerja mana yang hendak
-di-checkout; kosong bermaksud tiada), satu **Nama ruang**, dan kotak centang
-**Buka perbualan di dalamnya**. Apabila kotak centang itu dihidupkan, medan
-**Nama perbualan** menamakan strim yang dibuka oleh bilik itu. Nod ejen
-menyertai bilik ini — ia tidak membuka biliknya sendiri.
+Pada penghala, pilih **Modus**: **Fail wujud — mana-mana**, **Fail wujud — semua**, **Perbandingan** atau **Tukar**. Syarat `and` / `or` / `not` yang bersarang memerlukan predikat yang ditulis tangan; lihat [rujukan langkah pipeline](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/#pipelinecondition).
 
-### Ejen prompt
+### Nod skrip bash
 
-Menambah **Ejen** (ejen mana yang hendak dihantar), **Templat prompt**
-(gunakan `{{key}}` untuk merujuk input atau output huluan) dan **Kunci output**.
+- Hanya pentadbir ruang kerja boleh menyimpan pipeline dengan langkah bash.
+- Skrip berjalan dalam sandbox OS hos, dalam direktori yang dikongsi oleh setiap langkah bash dalam larian itu. Hos tanpa sandbox menyebabkan langkah itu gagal. `bash` mesti berada pada `PATH` pelayan.
+- Apabila larian menamakan repositori GitHub yang dipautkan (`repo_full_name`), `gh` dan `git clone` boleh membacanya. Skrip tidak boleh menulis kepada GitHub: beri ulasan dengan nod **Post PR comment**, dan push atau buka pull request daripada nod ejen.
+- Placeholder yang tidak dirungkaikan kepada apa-apa dipaparkan sebagai rentetan kosong; skrip tetap dijalankan.
 
-**Tamat masa (ms)** adalah dalam _milisaat_, bukan saat — `900000` ialah 15
-minit. Memasukkan `900` memberi langkah itu 0.9 saat.
+## Isytiharkan input dan had keserentakan
 
-Modus perbualan yang digunakan oleh nod ejen prompt tiada medan editor pada nod
-ejen. Ia menumpang `extras['mode']` (`chat`, `plan` atau `review`) pada nod
-**Open conversation** yang mencipta bilik itu (lalai `review`). Menetapkannya
-pada langkah ejen diabaikan. Kunci itu dipadankan dengan tepat: sebarang ejaan
-lain diabaikan secara senyap.
+Pilih pencetus **Larian manual**. Panelnya mengandungi:
 
-### Skrip bash
-
-Menambah **Skrip Bash**. Tiada medan direktori kerja atau persekitaran, kerana
-kedua-duanya tidak boleh dikonfigurasi:
-
-- Setiap langkah bash dalam satu larian berkongsi cwd `<cc_root>/pipelines/<runId>/`.
-- Skrip berjalan di dalam sandbox OS hos, seperti arahan ejen. Hos tanpa sandbox (Windows, atau Linux tanpa `bwrap`) menggagalkan langkah itu dan bukannya menjalankannya tanpa kekangan. Direktori data dan fail `.env` pelayan tidak boleh dibaca dari dalam.
-- Git dan `gh` tidak melihat sebarang konfigurasi hos: tiada log masuk tersimpan, credential helper, atau hook global.
-- Apabila pipeline menamakan repo GitHub yang dipautkan kepada ruang kerja (`repo_full_name` dalam keadaan atau payload pencetus), `GH_TOKEN` dan `GITHUB_TOKEN` memegang token yang hanya boleh membaca repo itu, jadi `gh` dan `git clone` terhadapnya berfungsi tanpa penyediaan. Jika tidak, tiada token GitHub langsung.
-- Skrip tidak boleh menulis ke GitHub: `gh pr comment`, `gh pr merge`, `gh pr create` dan `git push` gagal pada token itu. Komen dengan nod **Post PR comment** sebaliknya (tetapkan `extras.message` untuk menghantar teks anda sendiri, dengan placeholder `{{key}}`, dan bukannya dapatan yang digabungkan). Push dan buka pull request daripada nod ejen: `git push`-nya melalui gerbang larian dan ia membuka PR dengan alat `open_pull_request`. Mencantum diserahkan kepada seseorang; tiada nod mencantum.
-- Hanya pentadbir ruang kerja boleh mencipta atau menyunting pipeline dengan langkah bash.
-- Skrip itu dilancarkan sebagai boleh laksana literal `bash`, jadi `bash` mesti ada pada `PATH` hos pelayan.
-
-### Router
-
-Router menilai satu syarat dan memulangkan kunci laluan; enjin hanya memicu tepi
-hiliran yang kunci laluannya sepadan dan menandakan cabang lain sebagai
-dilangkau.
-
-Memilih router menggantikan medan **Kunci output** dengan editor syarat. Pilih
-salah satu daripada empat modusnya:
-
-- **Fail wujud — mana-mana** — mengeluarkan kunci laluan `"true"` apabila
-  mana-mana laluan yang disenaraikan wujud.
-- **Fail wujud — semua** — mengeluarkan kunci laluan `"true"` hanya apabila
-  setiap laluan yang disenaraikan wujud.
-- **Perbandingan** — membandingkan nilai keadaan dengan satu literal.
-- **Suis** — mengeluarkan laluan berdasarkan nilai kunci keadaan, dengan satu
-  kes lalai.
-
-Kemudian tetapkan kunci laluan yang sepadan pada tepi keluar (lihat
-[Sambungkan nod](#sambungkan-nod)).
-
-Kumpulan boolean `and` / `or` / `not` disokong oleh badan itu tetapi tidak boleh
-dikarang daripada borang ini — ia memerlukan pokok predikat yang ditulis dengan
-tangan di bawah `extras.predicate`. Kosa kata penuh predikat dan pengendali ada
-dalam
-[rujukan langkah pipeline](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/).
-
-### Join
-
-Tiada konfigurasi tersendiri: ia menunggu semua langkah huluannya.
-
-### Gerbang kelulusan
-
-Gerbang itu menghantar ejen pelulus ke dalam perbualan tersembunyi dengan prompt
-gerbang dan menangguhkan. Pelulus meminta keputusan anda dalam perbualan itu dan
-menyerahkannya dengan `submit_output` sebagai
-`{ "decision": "approved" | "rejected", "reason": "..." }`. Keputusan itu
-mendarat di bawah kunci output (lalai `approval_decision`), jadi router suis di
-hiliran boleh mencabang berdasarkannya.
-
-Tetapkan **Ejen** kepada pelulus dan **Templat prompt** kepada soalan gerbang.
-Gerbang diselesaikan melalui `submit_output` sebagai
-`{ "decision": "approved" | "rejected", "reason": "..." }`. Nod Reviewer (prompt)
-menyerah dengan cara yang sama.
-
-### Penghantaran pasukan
-
-Menambah **ID pasukan** dan **Modus penghantaran**. Pemilih itu menawarkan tepat
-dua modus:
-
-- `allParallel` — satu tugasan bagi setiap anggota, menangguhkan sehingga semua
-  selesai.
-- `manager` — menghantar pemimpin, yang kemudian mewakilkan.
-
-Sebarang nilai lain yang tersimpan berkelakuan sebagai `allParallel`. Tetapkan
-**Pengurang** kepada `append` untuk mengumpulkan hasil setiap anggota ke dalam
-senarai di bawah kunci output.
-
-### For each dan Call sub-pipeline
-
-**For each** memetakan ke atas kunci keadaan `items` secara lalai
-(`extras.iterableKey` / `extras.itemKey` pada nod). Ia memaparkan promptnya
-sekali bagi setiap item (`{{item}}` secara lalai) dan menghantar ejen **sekali**
-dengan prompt itu dicantumkan. Koleksi kosong selesai serta-merta dengan senarai
-kosong. Ia bukan satu penghantaran selari bagi setiap item.
-
-**Call sub-pipeline** menangguhkan sehingga larian anak mencapai keadaan
-terminal, kemudian menggabungkan keadaan akhir anak di bawah kunci output (lalai
-`subflow_result`). Arahkannya kepada anak dengan `extras.templateId`. Sesuatu
-templat tidak boleh memanggil dirinya sendiri; anak yang gagal atau dibatalkan
-menggagalkan langkah induk, yang kemudian menyuap polisi cuba semula dan
-terus-walaupun-gagal langkah itu.
-
-## Isytiharkan input dan benarkan larian manual
-
-Kedua-duanya berada di sebalik **Larian manual** dalam pengepala editor.
-
-1. Tekan **Larian manual**.
-2. Hidupkan **Benarkan larian manual**. Suis ini kekal serta-merta — ia mencipta
-   (atau memadam) baris pencetus `manual` yang menjadikan templat itu muncul
-   dalam pemilih larian.
-3. Tetapkan **Maksimum larian selari** jika anda mahu had (biarkan kosong untuk
-   tanpa had). Permulaan tambahan menunggu dalam keadaan `queued` sehingga satu
-   slot kosong.
-4. Tekan **Tambah input** bagi setiap medan borang yang perlu dikumpulkan oleh
-   larian manual:
-
-| Medan                          | Keterangan                                                     |
-| ------------------------------ | -------------------------------------------------------------- |
-| **Kunci**                      | Kunci keadaan tempat nilai disimpan; rujuk sebagai `{{key}}`   |
-| **Label**                      | Label paparan (lalai kepada kunci)                             |
-| **Jenis**                      | Teks, Teks berbilang baris, Nombor, Togol, Pilih, Repositori   |
-| **Pilihan (dipisahkan koma)**  | Pilihan dipisahkan koma, untuk Pilih sahaja                    |
-| **Nilai lalai**                | Nilai yang telah diisi terlebih dahulu                         |
-| **Pemegang tempat**            | Teks petunjuk di dalam medan kosong                            |
-| **Teks bantuan**               | Teks bantuan di bawah medan                                    |
-| **Diperlukan**                 | Sama ada borang larian menyekat nilai kosong                   |
-
-Input **Repositori** memaparkan pemilih ke atas repositori ruang kerja dan
-mengisi `repo_id`, `repo_local_path`, `repo_full_name` dan — apabila repositori
-itu mempunyai remote GitHub — `repo_owner` dan `repo_name` ke dalam muatan
-larian.
-
-5. Tekan **Simpan** dalam dialog. Suntingan input dilipat ke dalam draf; ia kekal
-   apabila anda menyimpan templat.
+1. **Input**: tekan **Tambah input** untuk setiap medan yang diminta oleh larian manual.
+   **Jenis** ialah Teks, Teks berbilang baris, Nombor, Togol, Pilih atau Repositori. Input
+   **Repositori** mengisi `repo_id`, `repo_local_path` dan `repo_full_name`, serta
+   `repo_owner` dan `repo_name` bagi remote GitHub.
+2. **Keserentakan**: **Maksimum larian selari**. Biarkan kosong untuk tiada had; larian tambahan menunggu dalam barisan.
 
 ## Simpan dan dayakan
 
-1. Tekan **Simpan** dalam pengepala editor. Pengepala menunjukkan “Perubahan
-   belum disimpan” sehingga anda melakukannya.
-2. Kembali ke **Tetapan → Ruang kerja → Templat pipeline** dan pastikan suis
-   baris templat itu dihidupkan. Enjin menolak untuk memulakan templat yang
-   dilumpuhkan dan templat yang dilumpuhkan tidak pernah muncul dalam pemilih
-   larian.
-3. Untuk memulakannya secara automatik, seret pencetus dari pustaka nod ke
-   kanvas — lihat
-   [Sediakan pencetus pipeline](/ms-MY/manual-pengguna/panduan-cara/pencetus-pipeline/).
+1. Tekan **Simpan**. Pengepala memaparkan **Perubahan belum disimpan** sehingga anda berbuat demikian. Input dan had keserentakan disimpan bersama pipeline; tetapan pencetus disimpan semasa anda menukarnya.
+2. Kembali ke **Tetapan → Ruang kerja → Pipeline**, dan pastikan suis pipeline itu dihidupkan. Pipeline yang dilumpuhkan tidak pernah dijalankan.
+3. Untuk memulakannya secara automatik, tambahkan pencetus; lihat [Sediakan pencetus pipeline](/ms-MY/manual-pengguna/panduan-cara/pencetus-pipeline/).
 
 ## Panduan berkaitan
 

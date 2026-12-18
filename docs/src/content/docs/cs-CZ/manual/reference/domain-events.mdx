@@ -1,258 +1,107 @@
 ---
 title: Doménové události
-description: Úplný katalog 54 doménových událostí, jejich payloadů a serverových odběratelů, kteří je konzumují.
+description: Každá doménová událost, které z nich mohou spustit pipeline, a proměnné, které každý spouštěč předává běhu.
 slug: cs-CZ/prirucka/referencni-prirucka/domenove-udalosti
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## Sběrnice událostí
+Něco, co se děje v Control Center (sloučení pull requestu, přiřazení ticketu, prostředí, které je připravené), se publikuje jako doménová událost. Dvacet čtyři z nich může spustit pipeline přes spouštěč událostí; nic jiného ne. Běh čte data události jako proměnné `{{key}}` v promptech, skriptech a podmínkách.
 
-`DomainEventBus` je broadcastová sběrnice publish/subscribe uvnitř procesu. Publikující volají `publish(event)`, odběratelé konzumují typovaný proud `on<T>()`. Každá událost implementuje `DomainEvent` a nese `occurredAt`.
+Dokud běží běh, který událost spustila, stejná událost znovu nespustí druhý běh té pipeline. **Prostor smazán**, **Prostor archivován** a **Proces prostředí skončil** nenesou nic, podle čeho se dá párovat, takže každé doručení spustí běh.
 
-**Sběrnice běží uvnitř `cc_server`.** Každý publikující i každý živý odběratel žije tam. Žádný klient tuhle sběrnici nevidí. Server předává vybranou podmnožinu jako JSON-RPC rámce `notifications/*`, filtrované pro každého odběratele podle členství v pracovním prostoru.
+## Spouštěcí události
 
-| Míra                                                        | Počet                                       |
-| ----------------------------------------------------------- | ------------------------------------------- |
-| Konkrétní třídy událostí                                    | 54                                          |
-| Zdrojové soubory (`packages/cc_domain/lib/core/domain/events/`) | 14 (plus `domain_event_bus.dart`)       |
-| Abstraktní báze, které se nikdy nepublikují přímo           | 1 (`TaskLifecycleEvent`, sealed hierarchie) |
+Popisek ve výběru je to, co ukazuje knihovna uzlů editoru; typ události je to, co se ukládá na spouštěči.
 
-Každá událost v katalogu níže žije v tom jednom adresáři. Jinde se doménové události nedeklarují.
+### Pull requesty
 
-## Události pracovního prostoru, agenta a repozitáře
+| Popisek ve výběru | Typ události | Spustí se, když | Proměnné | Vestavěný posluchač |
+| --- | --- | --- | --- | --- |
+| Externí PR otevřen | `ExternalPrDetected` | Pull request otevřený na hostiteli kódu, ne z Control Center | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| PR publikován | `PullRequestPublished` | Pull request otevřený z Control Center nebo agentem | `pr_id`, `repo_owner`, `repo_name` | |
+| Změna stavu PR | `PullRequestStatusChanged` | Pull request je sloučen, zavřen, otevřen, znovu otevřen nebo schválen | `status`; `pr_id`, `repo_full_name`, `pr_number`, když jsou známé | `release_notes` (filtrováno na `merged`) |
+| PR sloučen | `PrMerged` | Pull request je sloučen, ne zavřen nebo znovu otevřen | `pr_id`, `agent_id` | |
+| Změnila se hlava PR | `PrHeadChanged` | Nové commity se pushnou do otevřeného pull requestu | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| Revize zastarala | `ReviewBecameStale` | Nové commity posunou pull request za commit, který přečetlo dokončené AI review | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
 
-| Událost             | Payload                                                | Kdy se spustí                                              |
-| ------------------- | ------------------------------------------------------ | ---------------------------------------------------------- |
-| `WorkspaceCreated`  | `workspaceId`                                          | Vytvoří se pracovní prostor                                |
-| `AgentRunCompleted` | `agentId`, `runId?`, `workspaceId?`, `conversationId?` | Proud procesu agenta skončí, dřív než se zapíše konečný stav. Ponecháno jen pro most konverzace pull requestu a analytiku |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | Konečný stav běhu se zapíše; publikuje se přesně jednou za běh. `endReason` je `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` nebo `serverStopped`. Běh subagenta nepublikuje nic |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | Cíl skončí, nebo začne čekat na kontrolu od osoby |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | Plán nebo sledování skončí (spustilo se svůj jeden čas, vypršelo, vyčerpalo své běhy nebo náklady, bylo zrušeno, jeho cíl skončil, nebo jeho osoba odešla) |
-| `AgentAwaitingInput` | `workspaceId`, `kind`, `summary`, `spaceId?`, `conversationId?`, `agentId?`, `agentName?` | Agent začne čekat na člověka: na schválení, na odpověď na otázku `ask_user`, nebo na přihlašovací údaje, kvůli kterým stojí běh (`kind` je `approval`, `question` nebo `credential`) |
-| `RepoAdded`         | `repoId`, `path`, `workspaceId`                        | Zaregistruje se repozitář a spustí se indexace kódu na pozadí |
-| `SkillUpdated`      | `workspaceId`, `slug`, `origin`, `computedHash`, `scanVerdict?` | Nainstaluje se nebo aktualizuje skill a nese verdikt skenu dodavatelského řetězce |
+**Změna stavu PR** je jediný spouštěč událostí s filtrem v editoru: vyberte jeden nebo více stavů pod **Jen když stav je**.
 
-## Události PR a kontroly
+### Tickety
 
-První blok je vlastní životní cyklus PR. Druhý je **sledování vlastních PR**: signály o PR, který *jsi* otevřel. Každý nese `forUserId`, aby je dotazování směrovalo k člověku, kterého se týkají, místo aby je rozesílalo všem.
+| Popisek ve výběru | Typ události | Spustí se, když | Proměnné | Vestavěný posluchač |
+| --- | --- | --- | --- | --- |
+| Ticket vytvořen | `TicketCreated` | Ticket se vytvoří v tomto pracovním prostoru | `ticket_id` | |
+| Změna stavu ticketu | `TicketStatusChanged` | Ticket přechází mezi stavy | `ticket_id`, `from`, `to` | |
+| Ticket přiřazen | `TicketAssigned` | Ticket je přiřazen osobě, agentovi nebo týmu | `ticket_id`, `ticket_title`; `ticket_body`, `ticket_url`, když jsou nastaveny | `ticket_to_pr` |
+| Ticket dokončen | `TicketCompleted` | Ticket se úspěšně dokončí | `ticket_id` | |
+| Úkol selhal | `TicketFailed` | Běh agenta selhal a úkol je označen jako selhaný | `ticket_id`, `error_message` | |
+| Úkol zrušen | `TicketCancelled` | Úkol je zrušen a nebude pokračovat | `ticket_id` | |
 
-| Událost                    | Payload                                                                  | Kdy se spustí                                                                                                                          |
-| -------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `PullRequestPublished`     | `prId`, `workspaceId`, `repoOwner`, `repoName`                           | Agent otevře PR                                                                                                                        |
-| `PullRequestStatusChanged` | `status`, `workspaceId`, `prId?`, `repoFullName?`, `prNumber?`           | PR se sloučí, zavře, otevře, znovu otevře nebo schválí                                                                                 |
-| `PrMerged`                 | `prId`, `workspaceId`, `agentId`                                         | PR se sloučí. Úzký signál jen pro sloučení, ponechaný pro analytiku a oznámení                                                         |
-| `PrReviewRequested`        | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | GitHub žádá o kontrolu uživatele serveru (dotazování na oznámení, `review_requested`)                                                  |
-| `PrMentioned`              | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | Uživatel serveru je zmíněn na PR (dotazování na oznámení, `mention`)                                                                   |
-| `ExternalPrMerged`         | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `mergedByLogin?` | Sloučí se externě sledovaný PR (ne od agenta), zjištěný dotazováním na oznámení GitHubu; mapuje se na kategorii oznámení `prMerged` |
-| `ExternalPrDetected`       | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `author`, `workspaceId?` | PR bez agenta nalezený dotazováním. Jen pro pipeline (pohání `external_pr_welcome`), oznámení nezvedne                                 |
-| `PrHeadChanged`            | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `previousHeadSha`, `headSha`, `workspaceId` | Head SHA pull requestu se posunul. Autor pushnul                                                    |
-| `ReviewBecameStale`        | `workspaceId`, `spaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `reviewedHeadSha`, `headSha` | Hotová AI kontrola už nepopisuje PR, který kontrolovala. Spustí se jen tehdy, když pro nahrazený commit kontrola existuje, takže zůstane signálem, ne pingem na každý push |
+### Prostory a zprávy
 
-### Sledování vlastních PR
+| Popisek ve výběru | Typ události | Spustí se, když | Proměnné | Vestavěný posluchač |
+| --- | --- | --- | --- | --- |
+| Zpráva přijata | `MessageReceived` | Nová zpráva dorazí do prostoru | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| Prostor smazán | `SpaceDeleted` | Prostor je smazán | `space_id` | `pr_merged_cleanup` |
+| Prostor archivován | `SpaceArchived` | Prostor je archivován | `space_id` | |
+| Změnilo se zřízení prostoru | `SpaceProvisioningChanged` | Příprava worktrees prostoru začíná, končí nebo selže | `space_id`, `status` | |
 
-Všech šest nese `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle` a volitelné `forUserId`.
+### Prostředí
 
-| Událost                   | Další payload                                                                  | Kdy se spustí                                                                    |
-| ------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| `PrMergeReadinessChanged` | `ready`, `reason`                                                              | PR, který jsi napsal, se stal sloučitelným, nebo jím být přestal                |
-| `PrReviewDecisionChanged` | `decision`, `reviewersRemaining`, `approverLogin?`                             | Recenzent schválil, požádal o změny, nebo mu schválení někdo zrušil             |
-| `PrChecksStatusChanged`   | `failing`, `failingCheckName?`, `failingCheckUrl?`                             | CI přešlo do červené, nebo se zotavilo                                          |
-| `PrCommentMentioned`      | `commentId`, `authorLogin`, `bodyPreview`, `isReviewComment`, `threadId?`, `path?`, `line?` | Někdo tě zmínil v komentáři k PR nebo v komentáři kontroly         |
-| `PrThreadReplied`         | `commentId`, `authorLogin`, `bodyPreview`, `threadId?`, `path?`, `line?`       | Někdo odpověděl ve vlákně kontroly, ve kterém jsi                                |
-| `PrThreadResolved`        | `threadId`, `commentId?`, `path?`, `line?`                                     | Někdo vyřešil vlákno kontroly, ve kterém jsi                                     |
+| Popisek ve výběru | Typ události | Spustí se, když | Proměnné | Vestavěný posluchač |
+| --- | --- | --- | --- | --- |
+| Změnil se stav prostředí | `EnvironmentStatusChanged` | Prostředí prostoru přejde do nového stavu | `space_id`, `environment_id`, `status` | |
+| Prostředí připraveno | `EnvironmentReady` | Prostředí prostoru se spustilo a lze ho použít | `space_id`, `environment_id`; `url`, pokud má adresu | |
+| Prostředí zrušeno | `EnvironmentDestroyed` | Prostředí prostoru je zrušeno | `space_id`, `environment_id` | |
+| Proces prostředí skončil | `EnvironmentProcessExited` | Proces spuštěný prostředím skončí | `space_id`, `environment_id`, `component_id`, `exit_code` | |
 
-### Sledování pull requestu
+### Pracovní prostor
 
-Publikuje otevřený poller pull requestů pro každý pull request, který prochází, bez ohledu na autora, pro sledování `on:pr_*` agentů. Všechny tři nesou `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `headRef` a `authorLogin`.
+| Popisek ve výběru | Typ události | Spustí se, když | Proměnné | Vestavěný posluchač |
+| --- | --- | --- | --- | --- |
+| Repozitář přidán | `RepoAdded` | Repozitář je propojen s tímto pracovním prostorem | `repo_id`, `repo_local_path`, `repo_name` (název složky checkoutu), `analyze_architecture` (vždy true) | `index_code` |
+| Dovednost aktualizována | `SkillUpdated` | Dovednost je nainstalována nebo aktualizována | `slug`, `origin`, `computed_hash`; `scan_verdict`, když je prohledána | `skill_analysis` |
+| Překročen rozpočtový práh | `BudgetThresholdCrossed` | Je překročen limit útraty pracovního prostoru nebo agenta | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| Nahrávání schůzky zastaveno | `MeetingRecordingStopped` | Nahrávání schůzky skončí | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
 
-| Událost | Další payload | Kdy se spustí |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | Dokončila se každá kontrola na hlavě pull requestu |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | Pull request dostal recenzi nebo nové komentáře |
-| `PrWatchClosed` | `merged` | Pull request byl sloučen nebo zavřen |
+## Další starty
 
-## Události zpráv
+| Start | Proměnné |
+| --- | --- |
+| Ruční spuštění | Deklarované vstupy pipeline pod jejich klíči. Vstup **Repozitář** nastaví `repo_id`, `repo_local_path` a `repo_full_name`, a pokud má repozitář forge remote, také `repo_owner` a `repo_name` |
+| Plán | `trigger_id`, `planned_at` (kdy měl běh proběhnout, ISO 8601) |
+| Webhook | `trigger_id`, `raw_body`; `payload` (tělo dekódované, pokud je to objekt JSON) a `eventAction` (pokud odesílatel uvede akci) |
 
-| Událost                    | Payload                                                                                                                    | Kdy se spustí                                                                                                                                                                                  |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageReceived`          | `spaceId`, `messageId`, `senderName`, `contentPreview`, `isAgentMessage`, `workspaceId?`, `mentions`, `requestedByUserId?`, `senderUserId?` | Přijde nová zpráva                                                                                                                                                              |
-| `SpaceCreated`             | `spaceId`, `workspaceId`                                                                                                   | Vytvoří se prostor                                                                                                                                                                             |
-| `SpaceDeleted`             | `spaceId`, `workspaceId`                                                                                                   | Prostor se smaže                                                                                                                                                                               |
-| `SpaceProvisioningChanged` | `workspaceId`, `spaceId`, `status`, `step?`                                                                                | Pracovní prostor daného prostoru vstoupí do zřizování, dosáhne kroku (klonování repozitáře, checkout PR, nastavení agenta), nebo přepne na ready/failed. Chatový most to vypráví na kartě úkolu |
+## Proměnné, které má každý běh
 
-## Události ticketů
+| Proměnná | Popis |
+| --- | --- |
+| `workspace_id` | Pracovní prostor, ve kterém pipeline běží |
+| `pipeline_run_id` | Tento běh |
+| `step_id` | Krok, který ji čte |
+| `requested_by_user_id` | Člen, který běh spustil; chybí, pokud běh spustila událost, plán nebo webhook |
 
-| Událost                | Payload                                                                                                                      | Kdy se spustí                              |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `TicketCreated`        | `ticketId`, `workspaceId`                                                                                                    | Vytvoří se ticket                          |
-| `TicketAssigned`       | `ticketId`, `ticketTitle`, `ticketBody?`, `ticketUrl?`, `assignedAgentId?`, `assigneeType`, `assignedTeamId?`, `workspaceId` | Ticket se přiřadí principálovi nebo týmu   |
-| `TicketCompleted`      | `ticketId`                                                                                                                   | Práce skončí (konečný stav)                |
-| `TicketFailed`         | `ticketId`, `errorMessage`                                                                                                   | Agent selže (konečný stav)                 |
-| `TicketCancelled`      | `ticketId`                                                                                                                   | Ticket se zruší (konečný stav)             |
-| `TicketStatusChanged`  | `ticketId`, `workspaceId`, `from`, `to`                                                                                      | Jakákoli změna stavu                       |
-| `TicketReassigned`     | `ticketId`, `workspaceId`, `fromAgentId?`, `toAgentId?`                                                                      | Ticket se přeřadí                          |
-| `TicketDetailsUpdated` | `ticketId`, `workspaceId`                                                                                                    | Změní se název, popis nebo priorita        |
+Každý krok také zapisuje svůj výsledek pod svůj **Výstupní klíč**, který pozdější kroky čtou stejným způsobem. Seznam **Vložit proměnnou** v editoru ukazuje, co může krok v daném místě grafu číst.
 
-## Události životního cyklu úkolu
+## Ostatní události
 
-Jednotný proud životního cyklu úkolu: jeden odeslaný běh agenta, klíčovaný id svého run logu. Každá událost nese `taskId`, monotónní `seq` v rámci úkolu, `workspaceId?`, `agentId?` a `phase`. Řádky níže uvádějí jen další pole.
+Tyto události upozorňují lidi, probouzejí agenty nebo aktualizují aplikaci, ale nemohou spustit pipeline.
 
-| Událost                     | Payload                       | Kdy se spustí                                                                                       |
-| --------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------- |
-| `TaskDispatched`            | —                             | Úkol se předá backendu k provedení                                                                  |
-| `TaskRunning`               | —                             | Úkol začne produkovat výstup                                                                        |
-| `TaskWaitingLocalDirectory` | `lockedPath`, `holderTaskId?` | Úkol je odstavený. Jiný úkol drží zámek cesty na disku, který potřebuje                             |
-| `TaskProgress`              | `note?`                       | Kontrolní bod průběhu uprostřed běhu                                                                |
-| `TaskMessage`               | `messageType`, `content`      | Streamovaná zpráva (text/thinking/tool_use/tool_result/error); hlásí se ve fázi `progress`          |
-| `TaskCompleted`             | `summary?`                    | Úkol úspěšně skončí                                                                                 |
-| `TaskFailed`                | `errorMessage`                | Úkol skončí chybou                                                                                  |
-| `TaskCancelled`             | —                             | Úkol se zruší před dokončením                                                                       |
-
-Enum `TaskPhase` má i člen `queued`, ale nic nepublikuje událost ve frontě. Třída `TaskQueued` neexistuje. První pozorovatelný rámec úkolu je `TaskDispatched`.
-
-## Události pipeline
-
-| Událost                | Payload                                       | Kdy se spustí                                                                  |
-| ---------------------- | --------------------------------------------- | ------------------------------------------------------------------------------ |
-| `PipelineRunCompleted` | `workspaceId`, `pipelineRunId`, `templateId`  | Běh skončí                                                                     |
-| `PipelineRunCancelled` | `workspaceId`, `pipelineRunId`, `templateId`  | Běh se zruší (uživatelem nebo systémem). Záměrné zastavení, ne chyba          |
-| `PipelineRunFailed`    | `workspaceId`, `pipelineRunId`, `templateId`, `errorMessage` | Běh selže                                                       |
-
-Publikují se jen konečné přechody. `PipelineRunStarted` neexistuje a neexistuje ani událost na krok. Průběh kroku se ke klientům dostane přes vlastní řádky běhu a přes proud životního cyklu úkolu agenta, kterého krok odeslal, ne přes sběrnici.
-
-## Události observabilty
-
-| Událost                  | Payload                                                                                                  | Kdy se spustí                |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `ActivityLogged`         | `id`, `actorType`, `actorId?`, `action`, `entityType`, `entityId?`, `details?`, `workspaceId?`, `runId?` | Vytvoří se záznam auditní stopy |
-| `BudgetThresholdCrossed` | `scopeType`, `scopeId`, `spentMicros`, `budgetMicros`, `isHardStop`                                        | Útrata překročí práh         |
-
-## Události identity a členství
-
-| Událost                      | Payload                         | Kdy se spustí                                                                                                |
-| ---------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `WorkspaceMemberAdded`       | `workspaceId`, `userId`, `role` | Uživatel vstoupí do pracovního prostoru (uplatnění pozvánky nebo přidání správcem)                          |
-| `WorkspaceMemberRemoved`     | `workspaceId`, `userId`         | Člen se odebere. Živé relace toho uživatele vázané na pracovní prostor musí hned znovu ověřit přístup       |
-| `WorkspaceMemberRoleChanged` | `workspaceId`, `userId`, `role` | Změní se role člena                                                                                          |
-
-Členství je celá identitní plocha na sběrnici. Vytvoření uživatele a odvolání zařízení se dějí, ale jako doménové události se nepublikují. Odvolání se vynucuje přímo proti živým relacím, ne přes sběrnici.
-
-## Události kalendáře a schůzek
-
-| Událost                   | Payload                                                                                | Kdy se spustí                                                                                                  |
-| ------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `CalendarAuthExpired`     | `workspaceId`, `accountEmail`                                                          | Obnovovací token OAuth připojeného účtu je trvale neplatný (publikuje se jednou na epizodu odpojení)          |
-| `MeetingStartingSoon`     | `workspaceId`, `eventId`, `title`, `startTime`, `meetingUrl?`                          | Událost kalendáře začíná uvnitř nastaveného okna předstihu                                                     |
-| `MeetingRecordingStopped` | `workspaceId`, `meetingId`, `title`, `userNotes`, `transcript`, `summaryInstructions?` | Nahrávka schůzky skončí a spustí vestavěnou pipeline `meeting_summary`                                         |
-
-## Události stanic
-
-| Událost             | Payload                                       | Kdy se spustí                                                                                                                       |
-| ------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `RigClosedEvent`    | `workspaceId`, `rigId`, `reason`              | Stanice zmizela a nese důvod zavření. Konzumenti reagují jen na `backendFailure`. Každý jiný důvod je vyžádaný, nebo ho doprovází `RigReaped` |
-| `RigControlChanged` | `workspaceId`, `rigId`, `controller?`         | Člověk převzal výhradní řízení stanice, nebo ho vrátil (`controller` je při uvolnění null. Událost nezaznamenává, kdo pustil)      |
-| `RigReaped`         | `workspaceId`, `rigId`, `reason`, `agentId?`  | Systém stroj vzal zpět: nečinnost, TTL, nebo vyklizení kvůli tlaku na paměť (hlášené jako `idleTimeout`), spolu s řídícím agentem  |
-
-Samotné **otevření** stanice není událost. Boot doběhne a řádek stanice přepne na ready. Nic se nepublikuje, takže neexistuje `RigOpened`, na které by šlo se přihlásit.
-
-## Subdomény zcela bez událostí
-
-Několik subsystémů vypadá zvenku jako řízených událostmi. Nejsou. Jsou tu proto, že jejich absence je rozhodnutí návrhu, které stojí za to znát, než půjdeš hledat hook:
-
-| Subdoména           | Jak se stav hýbe místo toho                                                                                 |
-| ------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Paměť               | `propose_fact` a spol. zapíšou a vrátí se. Vyvolání jen čte. Na fakt ani na konflikt se nic nepublikuje |
-| Orchestrace         | Návrh, jeho schválení a vygenerovaný běh pipeline jsou řádky a volání RPC                                  |
-| Dokumenty plánu     | `submit_plan` zapíše revizi. Schválení zhmotní orchestraci. Ani jedno se neoznamuje                        |
-| Artefakty           | `publish_artifact` / `revise_artifact` zapisují revize přímo                                                |
-| Schválení           | Eskalaci řeší služba workflow schválení                                                                     |
-| Synchronizace ticketů | Koordinátor dodavatele se přihlásí k událostem ticketu výše. Příchozí webhooky se aplikují přímo         |
-| Obnovení kalendáře  | Synchronizace události upsertuje a klient si je znovu přečte. Broadcast obnovení neexistuje                |
-
-## Odběratelé
-
-Každý odběratel níže se konstruuje uvnitř `runCcServer` (nebo ve službě, kterou sestaví). Odběratel na straně klienta neexistuje.
-
-| Odběratel                            | Události, které konzumuje                                                                                   |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `WorkspaceSeeder`                    | `WorkspaceCreated`                                                                                          |
-| Osazení startovní sady evalů (přímo v kódu) | `WorkspaceCreated`                                                                                    |
-| Zřizování chatového prostoru (přímo v kódu) | `SpaceCreated`                                                                                       |
-| `PipelineTriggerDispatcher`          | Každá `DomainEvent`. Každý zapnutý spouštěč filtruje na svůj vlastní typ                                   |
-| `SubPipelineResumeListener`          | `PipelineRunCompleted`, `PipelineRunFailed`                                                                 |
-| `PipelineCostRollupListener`         | `AgentRunSettled`                                                                                           |
-| `BudgetEvaluationListener`           | `AgentRunSettled`                                                                                           |
-| `MeetingSummaryReconciler`           | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` (jen běhy `meeting_summary`)            |
-| `PipelineStepResumeListener`         | `AgentRunSettled`                                                                                           |
-| `AgentRunTaskCompleter`              | `AgentRunSettled`                                                                                           |
-| `GoalSupervisor`                     | `AgentRunSettled` — rozhodne o dalším kroku cíle                                                            |
-| `CheckerDispatchListener`            | `AgentRunSettled` — zařadí ověřovatele jako probuzení; přeskočí segmenty cíle a kontroly                    |
-| `TeamRoutingService`                 | `AgentRunSettled`, `TicketAssigned`                                                                         |
-| `WakeQueueService` | `AgentRunSettled` — doručí probuzení, která čekala na konec běhu |
-| `WakeRuleService` | `AgentRunSettled` (smyčky, které agent řídí sám), `GoalSettled` (ukončí plány cíle), `PrWatch*`, `EnvironmentProcessExited`, `EnvironmentReady`, konce ticketů a běhů pipeline (sledování), `WorkspaceMemberRemoved` (ukončí plány té osoby) |
-| `PeerAskService` | `AgentRunSettled` — uzavírá dotazy, které si agenti kladli navzájem, a probouzí tazatele |
-| `LimitParkService` | `AgentRunSettled` s `usageLimit` — čeká na obnovení u poskytovatele |
-| `ImprovementReviewService` | `GoalSettled` (ověřený cíl) a `AgentRunSettled` — zařadí kontrolu vylepšení a přečte její výsledek |
-| Krok pipeline pro cíl (`goal.pursue`) | `GoalSettled`, `AgentRunSettled`, `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` — obnoví krok, naúčtuje orchestraci a sleduje běh pipeline |
-| `OrchestrationRunListener`           | `PipelineRunCancelled`, `PipelineRunFailed`                                                                 |
-| `MultiVendorTicketSyncCoordinator`   | `TicketCreated`, `TicketAssigned`, `TicketReassigned`, `TicketStatusChanged`, `TicketDetailsUpdated`        |
-| `WorktreeGcListener`                 | `TicketCompleted`, `TicketCancelled`, `SpaceDeleted`, `PrMerged`, `PullRequestStatusChanged`                |
-| `ChatBridgeService`                  | `MessageReceived`, `SpaceProvisioningChanged`                                                               |
-| `ActivityLogPersister`               | `ActivityLogged`                                                                                            |
-| `RigEventListener`                   | `RigControlChanged`, `RigReaped`, `RigClosedEvent`. Vloží srozumitelnou zprávu do kanálu usměrnění řídícího agenta |
-| `StaleReviewWatcher`                 | `PrHeadChanged`. Publikuje `ReviewBecameStale` jen tehdy, když pro nahrazený commit existuje hotová kontrola |
-| `GitHubPrConversationBridge`         | `AgentRunCompleted`. Odchozí odpovědi v konverzaci PR                                                       |
-| `NotificationFeedRecorder`           | Dvaadvacet událostí třídy oznámení níže                                                                     |
-| `RemoteEventForwarder`               | Těch dvaadvacet plus `TicketReassigned` a každá `TaskLifecycleEvent`. Tři události členství jen zneplatní jeho cache členství po pracovních prostorech. Jako rámce se nepřeposílají |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved`. Zahodí připojené odběry pracovního prostoru toho uživatele. Soket zůstane otevřený |
-
-`TicketAssigned` je signál auditu i oznámení a zároveň spouštěč pipeline. Přiřazení agentovi zapíše vlastnictví a nespustí běh. Dispečer ticketů neexistuje. Výjimka je přiřazení týmu (nastavené `assignedTeamId`): `TeamRoutingService` odešle vedoucího týmu.
-
-Živé toasty přicházejí z rámců na drátě níže.
-
-## Mapování oznámení
-
-Na serveru z těchto událostí `NotificationFeedRecorder` a `RemoteEventForwarder` udělají rámce na drátě `notifications/*` (`notification_wire.dart`). Na klientovi z rámce `RpcNotificationMapper` → `mapNotificationFrame` udělá `AppNotification`.
-
-Kategorií oznámení je přesně **sedmnáct**. Několik událostí se mapuje na víc než jednu metodu na drátě, protože rámec nese hranu (selhání, nebo zotavení) a kategorie nese otázku („co dělá CI?“).
-
-| Kategorie              | Zdrojová událost          | Metoda na drátě                                                            |
-| ---------------------- | ------------------------- | -------------------------------------------------------------------------- |
-| `newMessage`           | `MessageReceived`         | `notifications/message_received` (zmiňuje tě)                              |
-| `agentRunCompleted`    | `MessageReceived`         | `notifications/message_received` (`is_agent_message`, bez tvé zmínky)      |
-| `agentAwaitingInput`   | `AgentAwaitingInput`      | `notifications/agent_awaiting_input`                                       |
-| `ticketAssigned`       | `TicketAssigned`          | `notifications/ticket_assigned`                                            |
-| `ticketStatusChanged`  | `TicketStatusChanged`     | `notifications/ticket_status_changed`                                      |
-| `pullRequestPublished` | `PullRequestPublished`    | `notifications/pr_published`                                               |
-| `prMerged`             | `PrMerged`                | `notifications/pr_merged`                                                  |
-| `prMerged`             | `ExternalPrMerged`        | `notifications/external_pr_merged`                                         |
-| `prMentioned`          | `PrMentioned`             | `notifications/pr_mentioned`                                               |
-| `prMentioned`          | `PrCommentMentioned`      | `notifications/pr_comment_mentioned`                                       |
-| `reviewRequested`      | `PrReviewRequested`       | `notifications/pr_review_requested`                                        |
-| `reviewStale`          | `ReviewBecameStale`       | `notifications/review_stale`                                               |
-| `prMergeReadiness`     | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked`                     |
-| `prReviewDecision`     | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus`       | `PrChecksStatusChanged`   | `notifications/pr_checks_failed` / `pr_checks_recovered`                   |
-| `prThreadActivity`     | `PrThreadReplied`         | `notifications/pr_thread_replied`                                          |
-| `prThreadActivity`     | `PrThreadResolved`        | `notifications/pr_thread_resolved`                                         |
-| `meetingStartsSoon`    | `MeetingStartingSoon`     | `notifications/meeting_starting_soon`                                      |
-| `calendarAuthExpired`  | `CalendarAuthExpired`     | `notifications/calendar_auth_expired`                                      |
-| `rigStatusChanged`     | `RigControlChanged`       | `notifications/rig_control_changed`                                        |
-| `rigStatusChanged`     | `RigReaped`               | `notifications/rig_reaped`                                                 |
-| `rigStatusChanged`     | `RigClosedEvent`          | `notifications/rig_closed`                                                 |
-
-Rámec převzetí stanice se nevrací tomu, kdo řízení převzal. Uvolnění se nefiltruje (událost nezaznamenává, kdo pustil) a jen zavření `backendFailure` vyrobí rámec `rig_closed`. Ostatní důvody jsou buď vyžádané, nebo je už pokrývá rámec reap.
-
-`AgentAwaitingInput` publikuje `AgentAwaitingInputPublisher`. Sleduje nové záznamy v registrech schválení a blokací přihlašovacích údajů a o každé otázce `ask_user` mu dá vědět `AgentQuestionService`. Jedno čekání je jedna událost. Když čekání skončí, nepublikuje se nic.
-
-Pět kategorií vlastních PR nese `forUserId`, takže dorazí k autorovi, ne ke všem v pracovním prostoru.
-
-Pět rámců pro dlouhotrvající práci, každý adresovaný osobě, které se týká (`for_user_id`): `notifications/goal_settled` (z `GoalSettled`), `notifications/wake_rule_ended` (z `WakeRuleEnded`), `notifications/improvement_proposed`, `notifications/pipeline_run_held` (běh pipeline podržený na nákladovém stropu své orchestrace) a `notifications/waiting_digest` (jednou denně, co čeká na osobu). Každý nese `notification_kind`: `notify` se mapuje na `agentRunCompleted`, `question` a `review` na `agentAwaitingInput`. Každý rámec s oznámením nyní nese `notification_kind` a rámec s `quiet: true` (plán, který skončil, cíl, který skončil) jde do centra oznámení bez toastu, zvuku nebo hlasitého push.
-
-`RemoteEventForwarder` navíc přeposílá `TicketReassigned` jako `notifications/ticket_reassigned` a každou `TaskLifecycleEvent` jako `notifications/task_<phase>`. Ani jedno se nemapuje na kategorii oznámení. Pohánějí živé rozhraní, ne centrum oznámení. Události členství se jako rámce nepřeposílají: zneplatní cache přeposílače a hostitelé relací zahodí odběry pracovního prostoru odebraného člena.
+| Oblast | Události |
+| --- | --- |
+| Běhy agentů | `AgentRunSettled` (konečný stav běhu je zapsán, jednou pro každý běh, s důvodem ukončení: `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` nebo `serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked` a události životního cyklu úkolů (`TaskDispatched`, `TaskRunning`, `TaskWaitingLocalDirectory`, `TaskProgress`, `TaskMessage`, `TaskCompleted`, `TaskFailed`, `TaskCancelled`) |
+| Cíle a plány | `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest` |
+| Pull requesty | `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`; u pull requestů, které jste vytvořili, `PrMergeReadinessChanged`, `PrReviewDecisionChanged`, `PrChecksStatusChanged`, `PrCommentMentioned`, `PrThreadReplied`, `PrThreadResolved`; u sledování pull requestů agentů `PrWatchChecksSettled`, `PrWatchReviewActivity`, `PrWatchClosed` |
+| Pipeline | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled`, `PipelineRunHeld` (pozastaven na nákladovém stropu své orchestrace), `PipelineNotificationRequested` (krok **Odeslat oznámení**) |
+| Úkoly | `TicketReassigned`, `TicketDetailsUpdated` |
+| Prostory a dokumenty | `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged` |
+| Pracovní prostor a členové | `WorkspaceCreated`, `WorkspaceRestored`, `ImportedAuthorityAccepted`, `WorkspaceMemberAdded`, `WorkspaceMemberRemoved`, `WorkspaceMemberRoleChanged`, `UserProfileChanged`, `ActivityLogged` |
+| Kalendář | `CalendarAuthExpired`, `MeetingStartingSoon` |
+| Rigy | `RigControlChanged` (osoba převzala nebo uvolnila řízení), `RigReaped` (systém uvolnil nečinný nebo vypršelý stroj), `RigClosedEvent` (rig zanikl) |
 
 ## Viz také
 
-- [Doménové události](/cs-CZ/prirucka/koncepty/domenove-udalosti/)
 - [Nastavte spouštěče pipeline](/cs-CZ/prirucka/navody/spoustece-pipeline/)
+- [Pipelines a automatizace](/cs-CZ/prirucka/koncepty/pipelines/)
+- [Kroky pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/)
 - [Nastavte oznámení](/cs-CZ/prirucka/navody/oznameni/)

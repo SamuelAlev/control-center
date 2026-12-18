@@ -2,7 +2,7 @@
 title: Schnellstart
 description: Installiere Control Center, richte einen Agenten ein und sieh zu, wie er an deinem Repo arbeitet.
 slug: de-DE/handbuch/schnellstart
-sourceHash: 37fbb567fbd28ec3a5d85ee2790d86239cca2b4c
+sourceHash: 910aa01b74e06022434e3f964791e0d525846656
 ---
 
 Das ist der kürzeste vollständige Weg von null bis zu einem Agenten, der an deinem eigenen Code arbeitet. Geh ihn der Reihe nach; jeder Schritt hängt vom vorherigen ab.
@@ -13,56 +13,39 @@ Du brauchst Git, ein GitHub-Konto und entweder ein Konto bei einem Modellanbiete
 
 Installiere Control Center wie unter [Installation](/de-DE/handbuch/installation/) beschrieben und öffne es.
 
-Beim ersten Start zeigt der Desktop **Willkommen bei Control Center**. Wähle **In dieser App ausführen**. Control Center startet auf diesem Rechner einen headless `cc_server`, der deine Daten besitzt und die ganze Arbeit erledigt. Du siehst ihn nie; stattdessen öffnet sich der Onboarding-Bildschirm.
+Beim ersten Start zeigt der Desktop **Willkommen bei Control Center**. Wähle **In dieser App ausführen**. Control Center startet auf diesem Rechner seinen eigenen Server; das Panel **Serveraktivität** zeigt den Fortschritt, danach öffnet sich das Onboarding.
 
 :::note[Lieber nichts installieren?]
-Dieselbe App läuft im Browser unter [app.usectrl.dev](https://app.usectrl.dev) mit denselben
-Funktionen. Ein Browser-Tab kann den Server aber nicht selbst hosten, du stellst also
-einen bereit — starte `cc_server` lokal und verbinde dich mit `ws://localhost:9030`, oder
-zeige auf einen Server auf einem anderen Rechner. Dieser Schnellstart nimmt den
-Desktop-Weg, weil dafür kein Server eingerichtet werden muss; den Browser-Weg findest du
-unter [Installation](/de-DE/handbuch/installation/#im-browser-nutzen).
+Dieselbe App läuft im Browser unter [app.usectrl.dev](https://app.usectrl.dev), aber ein Browser-Tab kann den Server nicht selbst hosten, also betreibst du selbst einen. Siehe [Installation](/de-DE/handbuch/installation/#im-browser-nutzen).
 :::
 
 ## Schritt 2: Das Onboarding durchgehen
 
-Das Onboarding geht seine Schritte der Reihe nach durch — vorausspringen geht nicht. Den ersten sieht nur der Server-Eigentümer, und auf einem Desktop mit eigenem Server bist das du.
+Das Onboarding führt seine Schritte der Reihe nach aus. Auf einem Desktop, der seinen eigenen Server betreibt, bist du der Server-Eigentümer und siehst daher alle Schritte:
 
-1. **Anmeldung** (nur Server-Eigentümer): Wähle, wie dieser Server Personen bei GitHub, Google Calendar und Linear anmeldet — **Apps von Control Center verwenden**, **Eigene Apps verwenden** oder **Eigenen Connect-Server verwenden**. Mit eigenen Apps richtet **Meine GitHub-App erstellen** GitHub in einem Schritt ein. Ändern kannst du das später unter **Einstellungen → Server → Single sign-on**.
-2. **Verbinden**: Melde dich bei GitHub an oder füge ein Token für GitLab oder Bitbucket ein. Die Zugangsdaten liegen auf dem Server und sind an dein Konto gebunden.
-3. **Workspace** (nur Server-Eigentümer): Benenne deinen ersten Arbeitsbereich und wähle optional ein Logo. Alle anderen warten auf **Du bist noch in keinem Workspace**, bis der Server-Eigentümer einen für sie anlegt oder ein Admin sie einlädt. Beim Anlegen entstehen sechs Agenten — ein CEO plus `qa`, `architect`, `engineer`, `librarian` und `content-synthesizer` — und die mitgelieferten Pipeline-Vorlagen.
-4. **Sandbox**: hält eine Sandbox-Präferenz fest. Beide Entscheidungen lassen dich weitergehen.
-5. **Adapter**: Wähle den Adapter und das Modell, das Agenten standardmäßig nutzen sollen. Wähle **Control Center (built-in)** und melde dich dann in der Anbieterauswahl, die erscheint, bei einem Modellanbieter an — die Modellliste bleibt leer, bis einer verbunden ist. Mit dem Abschluss dieses Schritts werden Adapter und Modell auch auf den CEO-Agenten des Arbeitsbereichs geschrieben.
-6. **Stimme (optional)**: Installiere ein Sprachmodell auf dem Gerät fürs Diktat, oder überspringe den Schritt.
+1. **Du**: wähle deinen Benutzernamen.
+2. **Anmeldung**: Wähle, wie dieser Server Personen bei GitHub, Google Calendar und Linear anmeldet — **Apps von Control Center verwenden**, **Eigene Apps verwenden** oder **Eigenen Connect-Server verwenden**. Mit eigenen Apps richtet **Meine GitHub-App erstellen** GitHub in einem Schritt ein. Ändern kannst du das später unter **Einstellungen → Server → Single sign-on**.
+3. **Verbinden**: Melde dich bei GitHub an oder füge ein Token für GitLab oder Bitbucket ein.
+4. **Arbeitsbereich**: Benenne deinen ersten Arbeitsbereich und wähle optional ein Logo. Beim Anlegen entstehen sechs Agenten — ein CEO sowie `qa`, `architect`, `engineer`, `librarian` und `content-synthesizer` — und die eingebauten Pipelines.
+5. **Sandbox**: hält eine Sandbox-Präferenz fest. Beide Entscheidungen lassen dich weitergehen.
+6. **Adapter**: Wähle den Adapter und das Modell, das Agenten standardmäßig nutzen sollen. Wähle **Control Center (built-in)** und melde dich dann in der Anbieterauswahl, die erscheint, bei einem Modellanbieter an — die Modellliste bleibt leer, bis einer verbunden ist. Deine Wahl wird bei jedem angelegten Agenten gesetzt.
+7. **Stimme (optional)**: Installiere ein Sprachmodell auf dem Gerät fürs Diktat, oder überspringe den Schritt.
 
 Control Center öffnet danach den Posteingang deines Arbeitsbereichs.
 
 :::note[Was einen Agentenlauf begrenzt]
-Agentenbefehle werden mit der nativen Sandbox des Host-Betriebssystems umhüllt, sobald eine vorhanden ist — Seatbelt unter macOS, bubblewrap unter Linux. Windows hat kein Backend. Auf einem Host ohne Backend starten nur die Läufe des Server-Eigentümers, und sie werden nur durch die anderen Schichten begrenzt: der eigene Worktree der Unterhaltung (`git worktree` unter Windows; Copy-on-Write, wo `rift` mitgeliefert wird), Zugangsdaten, die bei jedem Start vermittelt und beim Aufräumen widerrufen werden, und die Aktions-Schutzregeln. Alle anderen Läufe werden abgelehnt, bis der Server-Eigentümer die Sandbox installiert oder das Sandboxing für alle ausgeschaltet hat. Siehe [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/).
+Agentenbefehle laufen in der Betriebssystem-Sandbox des Hosts, sofern eine verfügbar ist. Jede Unterhaltung arbeitet in ihrer eigenen Kopie deiner Repositories. Siehe [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/) dazu, was jede Plattform unterstützt.
 :::
 
 ## Schritt 3: Ein Repository hinzufügen
 
 Geh zu **Einstellungen → Arbeitsbereich → Repositorys** und klicke auf **Repository hinzufügen**.
 
-Der Dialog durchsucht die Ordner auf dem Rechner, der den Server ausführt, nicht die deines Clients, und er bleibt in den Wurzeln, die dieser Server freigeben soll (standardmäßig das Home-Verzeichnis seines Benutzers). Nur Git-Checkouts bekommen ein Kontrollkästchen. Hake deinen an und registriere ihn.
+Der Dialog durchsucht die Ordner auf dem Rechner, auf dem der Server läuft, beginnend im Home-Verzeichnis seines Benutzers. Markiere deinen Checkout und registriere ihn. Es muss ein Git-Checkout sein, dessen `origin`-Remote auf github.com, gitlab.com oder bitbucket.org zeigt.
 
-Ein Checkout wird nur angenommen, wenn er in einem Git-Arbeitsbaum liegt, ein `origin`-Remote hat und dieses Remote auf eine unterstützte Forge zeigt — github.com, gitlab.com oder bitbucket.org. Alles andere wird mit der Begründung abgelehnt.
+## Schritt 4: Adapter und Modell des Agenten prüfen
 
-Repos sind an den Arbeitsbereich gebunden: Ein Checkout, den du hier registrierst, landet in _diesem_ Arbeitsbereich. Einen eigenen Verknüpfungsschritt gibt es nicht.
-
-## Schritt 4: Einem Agenten Adapter und Modell geben
-
-Geh zu **Einstellungen → Arbeitsbereich → Agenten**. Wähle den Agenten `engineer` in der Liste.
-
-Auf dem Tab **Einstellungen** setzt du:
-
-- **Adapter**: `Control Center (built-in)`
-- **Modell**: wähle eines vom Anbieter, den du im Onboarding verbunden hast
-
-Klicke auf **Änderungen speichern**.
-
-Dieser Schritt ist in der Praxis nicht optional. Der Adapter-Schritt im Onboarding setzt Adapter und Modell auf jedem Agenten, der zu diesem Zeitpunkt schon existierte; ein später angelegter Arbeitsbereich entsteht mit allen sechs ungesetzt. Ein Agent ohne Adapter fällt auf **Control Center (built-in)** mit dem Standardmodell von Anthropic zurück, laufen also nur, wenn du ein Anthropic-Konto verbunden hast — und dann auf einem Modell, das du nicht gewählt hast, falls du eins verbunden hast.
+Gehe zu **Einstellungen → Arbeitsbereich → Agenten** und wähle den Agenten `engineer`. Prüfe auf dem Tab **Einstellungen**, dass **Adapter** und **Modell** zeigen, was du im Onboarding gewählt hast. Agenten in einem Arbeitsbereich, den du später anlegst, starten ohne sie: Setze beide hier und drücke **Änderungen speichern**.
 
 ## Schritt 5: Dem Agenten eine Aufgabe schicken
 
@@ -70,7 +53,7 @@ Dieser Schritt ist in der Praxis nicht optional. Der Adapter-Schritt im Onboardi
 2. Benenne den Bereich, füge den Agenten `engineer` unter **Agenten hinzufügen** hinzu und lege ihn an.
 3. Tippe eine konkrete, kleine Aufgabe zum Repo, das du registriert hast, und drücke Enter.
 
-Control Center stellt für diese Unterhaltung einen Copy-on-Write-Worktree der Repos des Arbeitsbereichs bereit, setzt einen Prompt aus Rolle, Persona und Skills des Agenten sowie dem Kontext des Bereichs zusammen und dispatcht den Lauf. Dein Quell-Checkout wird nie verändert.
+Control Center stellt für diese Unterhaltung eine eigene Kopie der Repos des Arbeitsbereichs bereit und dispatcht den Lauf. Dein Quell-Checkout wird nie verändert.
 
 ## Schritt 6: Bei der Arbeit zusehen
 
@@ -80,7 +63,7 @@ Du solltest der Reihe nach sehen:
 - Reasoning-Abschnitte, Werkzeugaufrufe und Text des Agenten streamen ins Transkript
 - Die Senden-Schaltfläche kommt zurück, wenn der Lauf endet
 
-Öffne dann **Einstellungen → Arbeitsbereich → Agenten**, wähle den Agenten und prüfe den Tab **Protokolle**: eine Laufzeile mit Status, Dauer, Start- und Endzeit und dem Adapter, auf dem er gelaufen ist.
+Öffne dann **Einstellungen → Arbeitsbereich → Agenten**, wähle den Agenten und prüfe den Tab **Protokolle**: eine Laufzeile mit Status, Dauer und dem Adapter, auf dem er gelaufen ist.
 
 Das ist die Schleife. Alles andere in Control Center — Pull-Request-Review, Pipelines, Tickets, Besprechungen, Slack — hängt daran.
 

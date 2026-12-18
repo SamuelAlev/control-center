@@ -1,8 +1,8 @@
 ---
 title: Auktorisering – vem får göra vad, och hur du bevisar det
-description: Behörighetskatalogen bakom Control Centers roller, revisionsspåret som avslöjar manipulation och som varje auktoriseringsbeslut hamnar i, samt de installationsövergripande reglage en operatör kan låsa fast.
+description: De roller, repobehörigheter och delning per objekt som ligger bakom Control Centers åtkomstbeslut, serverägarens plats ovanför dem och granskningsspåren som varje beslut lämnar efter sig.
 slug: sv-SE/handbok/koncept/auktorisering
-sourceHash: 87b5e5f05a3125350b68ff4f941b019de6eb8989
+sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
 ---
 
 Control Center besvarar två auktoriseringsfrågor, och de är verkligen olika.
@@ -11,54 +11,13 @@ roller och repositorier. **”Får den här agenten orsaka den här effekten?”
 handlar om åtgärder, argument och skadeomfång – den frågan besvaras av
 [Räcken](/sv-SE/handbok/koncept/racken/).
 
-Den här sidan handlar om den första frågan, plus den dokumentation båda lämnar
-efter sig.
-
-## En enda beslutspunkt
-
-Varje auktoriseringsbeslut på människosidan avgörs genom en enda funktion:
-
-```
-can(principal, permission, resource) → allow | deny + why
-```
-
-En **behörighet** är `<domain>:<tier>` – `tickets:write`,
-`members:administer`, `repos:read`. Katalogen är **härledd**, inte
-handskriven: den beräknas från själva operationsytan (operationens namnprefix
-ger domänen, den lägsta roll den redan upprätthåller ger nivån), så alla ~550
-operationer har en behörighet utan att någon har skrivit en.
-
-Den härledningen är egenskapen som är värd att skydda. Den innebär att en NY
-operation grindas som standard – felmoden hos en handannoterad modell är att
-någon glömmer, och det man glömmer är grinden. Ett spärrtest låser fast den
-resulterande uppsättningen domäner, så att lägga till en operation under ett
-nytt prefix blir ett namngivningsbeslut som en människa fattar i stället för
-en olyckshändelse.
-
-De fyra nivåerna motsvarar exakt de inbyggda rollerna:
-
-| Nivå | Lägsta roll | Exempel |
-|---|---|---|
-| `read` | gäst | `tickets:read` |
-| `write` | medlem | `tickets:write` |
-| `administer` | admin | `members:administer` |
-| `own` | ägare | `workspace:own` |
+Den här sidan besvarar den första frågan, plus dokumentationen båda lämnar efter sig. Varje beslut fattas på servern; en klient döljer bara kontroller som skulle nekas.
 
 ## Roller
 
-Fem inbyggda roller – **ägare, admin, medlem, visare, gäst** – är förval över
-den katalogen. Ägarskap är en enda plats per arbetsyta och överlämnas
-uttryckligen med **Överför ägarskap** (en ägare som slutar går annars inte att
-ta bort: SCIM-avprovisionering vägrar varje arbetsytaägare – överför först).
+Fem inbyggda roller, **ägare, admin, medlem, visare, gäst**, anger vad en person får göra i en arbetsyta (se [Hantera medlemmar](/sv-SE/handbok/how-to-guider/hantera-medlemmar/#ändra-en-roll-eller-arkivåtkomst)). Ägarskap är en enda plats per arbetsyta och överlämnas uttryckligen med **Överför ägarskap**. SSO-avprovisionering vägrar en arbetsytans ägare, så överför först.
 
-**Anpassade roller är subtraktiva.** En anpassad roll anger ett basförval
-(`admin`, `member`, `viewer` eller `guest` – aldrig `owner`) och en
-uppsättning behörigheter som TAS BORT från den – ”admin, men kan inte hantera
-medlemmar”. Den kan aldrig ge mer än sin bas, vilket är det som gör dem säkra
-att införa i en befintlig installation: varje befintlig kontroll förblir en
-giltig övre gräns. Medlemmar har dem som `custom:<id>`, och en klient som är
-för gammal för att förstå det värdet faller tillbaka på gäst i stället för
-att gissa.
+**Anpassade roller är subtraktiva.** En anpassad roll anger ett basförval (`admin`, `member`, `viewer` eller `guest` – aldrig `owner`) och en uppsättning behörigheter som TAS BORT från den – ”admin, men kan inte hantera medlemmar”. Den kan aldrig ge mer än sin bas. Appen har ännu ingen redigerare för anpassade roller: en roll skapas via serverns operation `roles.upsert`, och medlemslistan kan sedan tilldela den.
 
 Under rollerna ligger **behörigheter per repo** (`none` / `read` / `review` /
 `write`, se [Ändring av kod kräver skrivbehörighet](#ändring-av-kod-kräver-skrivbehörighet)):
@@ -112,7 +71,16 @@ forge-halvan; serverägaren är det.
 För en konversation som alla ska kunna läsa, skapa ytan utan repon, eller bara
 med repon som alla kan läsa.
 
-En [delad mapp i sidofältet](/sv-SE/handbok/how-to-guider/ytor/#dela-en-mapp) ger sin roll vidare till de ytor som ligger i den, och inget mer: den ersätter inbjudan till varje yta, aldrig repo-behörigheten eller läsningen hos forge.
+## Dela dokument, mappar och ytor
+
+Vissa saker delas en i taget, med en roll på just det objektet:
+
+- **Dokument** är privata för sin skapare tills de delas. **Visare** läser,
+  **Redigerare** ändrar också och **Ägare** delar och tar bort också. Ett dokument kan delas med personer, agenter, team eller alla medlemmar i arbetsytan.
+- **Mappar i sidofältet** är privata för sin skapare tills de delas med personer eller hela arbetsytan, med samma tre roller. En mapps roll går vidare till ytorna som ligger i den (se [Dela en mapp](/sv-SE/handbok/how-to-guider/ytor/#dela-en-mapp)).
+- **En privat yta** är öppen endast för de personer som har fått plats i den. Dess ägare tilldelar platser åt andra och tar bort den. En arbetsytans admin kan överlåta eller ta bort den, men kan inte läsa den.
+
+Delning ersätter aldrig repodelen: en yta med repon behöver fortfarande läsarens repobehörighet och kodplattformens läsåtkomst för vart och ett av dem. När en medlem tas bort anger admin vem som tar över de dokument som bara den medlemmen ägde.
 
 ## Serverägaren
 
@@ -133,7 +101,7 @@ serverägaren:
   dess terminal, uppgifter och tillägg.
 - Öppna en pull request eller en konversations worktree i en inbyggd redigerare.
   Redigeraren startar på serverns egen skärm, som serverns användare.
-- Spara eller godkänna en [miljö](/sv-SE/handbok/how-to-guider/miljoer/)-definition som kör
+- Spara eller godkänna en [miljö](/sv-SE/handbok/referens/miljoer/#vem-kan-spara-en-definition)-definition som kör
   något på värden: värdplacering, en kontroll som kör ett kommando, eller en
   provisionerings- eller arkiveringsuppgift.
 - Köra agenter på en server vars maskin saknar sandlåda. Alla andras körningar
@@ -150,65 +118,28 @@ serverägaren:
   eller når dess privata nätverk (se [MCP-servrar för arbetsytan](/sv-SE/handbok/how-to-guider/mcp-server/#mcp-servrar-för-arbetsytan)).
 - Bekräfta en persons e-postadress, så att single sign-on kan matcha den (se
   [Anslut en OpenID Connect-leverantör](/sv-SE/handbok/how-to-guider/sso-oidc/#hur-inloggningar-matchar-befintliga-konton)).
-- Ändra installationsövergripande inställningar: SSO, leverantörsuppgifter,
-  MCP-slutpunkten och dess token, modellhantering, Connect och säkerhetskopior av
-  hela installationen. Dessa operationer deklarerar **serverauktoritet** och nekas
-  för alla andra.
-
-Det finns medvetet en enda operatörsidentitet och en enda definition av den.
+- Ändra inställningar för hela installationen: SSO, leverantörsuppgifter, MCP-slutpunkten och dess token, modellhantering, Connect och säkerhetskopior av hela installationen.
 
 ## Revisionsspåret
 
-Varje auktoriseringsbeslut – **tillåtelse och nekande** – läggs till i ett
-hashkedjat revisionsspår per arbetsyta.
+Varje skyddsregelbeslut, **tillåt och neka**, läggs till i en hashkedjad granskningskedja per arbetsyta, som visas som **Auktoriseringsgranskningskedja** under **Inställningar → Arbetsyta → Agentbehörigheter**. Varje post registrerar vem som agerade, personen den agerade för, åtgärden, beslutet och **regeln som avgjorde**, så den besvarar frågan »vad gjorde agenten faktiskt, och vem godkände det?«, inte bara »vad blockerade vi?».
 
-En logg med bara nekanden svarar på ”vad blockerade vi?” men inte på ”vad
-gjorde agenten egentligen, och vem auktoriserade det?”, vilket är frågan en
-incidentutredning börjar med. Så varje post registrerar hela
-attributionkedjan: den agerande aktören, människan den handlade på uppdrag
-av, den delegering den kom in genom, åtgärden och dess argument (som en
-digest), beslutet och **regeln som avgjorde**.
+Posterna är kedjade: varje posts hash täcker den föregåendes, så att redigering, borttagning eller omordning av en rad bryter varje hash efter den. **Verifiera kedja** räknar om hela kedjan och pekar ut den första länk som inte håller.
 
-Posterna är kedjade: varje posts hash täcker den föregåendes, så att redigera,
-ta bort eller ändra ordningen på en rad bryter varje hash efter den.
-**Verifiera kedja** räknar om hela kedjan och pekar ut den första länk som
-inte håller. En revisionslogg du inte kan kontrollera är en logg; en du kan
-räkna om är bevis.
+Granskningsspåret sparas i 180 dagar. Äldre poster ersätts av en kontrollpunkt som bär den senast borttagna postens hash, så att det som finns kvar fortfarande går att verifiera.
 
-Två konsekvenser värda att känna till:
+### Granskningsloggen
 
-- Revisionstabellen är **undantagen från åldersbaserad gallring**. En
-  hashkedja kan inte kortas av i mitten. Bevarande sker genom export och
-  därefter avkortning, och avkortningen lämnar en kontrollpunkt som bär det
-  borttagna segmentets slutliga hash, så det som finns kvar verifieras
-  fortfarande bakåt till början.
-- Det ligger **bredvid** aktivitetstidslinjen, inte ovanpå den. Tidslinjen är
-  vad människor gjorde; det här är vad som auktoriserades och nekades. En
-  gemensam korrelations-id följer ett och samma anrop i båda.
+**Inställningar → Server → Granskningslogg** besvarar en annan fråga: vem som ändrade vad, var och hur det slutade. Den läser två spår i en och samma tabell. Serverns ägare ser serverns egna åtgärder (serverinställningar, SSO, säkerhetskopior och liknande), registrerade med namnen på deras argument men aldrig deras värden. Varje arbetsytas admin ser aktiviteten i varje arbetsyta de administrerar. Filtrera på **Person**, **Arbetsyta**, **Resultat** (**Lyckades**, **Nekad**, **Misslyckades**) och **Tid**, eller sök; avslag visas som **Nekad**. Sidan visas endast för serverns ägare och arbetsytans admins.
 
-Det exporteras som nyradsavgränsad JSON och kan strömmas till en SIEM (Splunk,
-Elastic, Sentinel – en HTTP-slutpunkt med en bearer-token). Strömningen sker
-med bästa möjliga ansträngning, medvetet: en SIEM som ligger nere får aldrig
-blockera en agents verktygsanrop, och den hållbara, verifierbara kopian finns
-på disk oavsett.
+## Relaterade koncept
 
-## Sessioner
+- [Skyddsregler](/sv-SE/handbok/koncept/racken/): vad en agent får göra och reglerna bakom varje beslut
+- [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/): vad som håller en agentkörning på serverns maskin
+- [Arbetsytor](/sv-SE/handbok/koncept/arbetsytor/): gränsen som alla roller och behörigheter gäller inom
 
-En installation kan ange en **maximal sessionsålder** och en **timeout för
-inaktivitet**. Båda upprätthålls i kontrollen av enhetsuppgifter som varje
-autentiserad väg passerar – en sessionsbindning som en klient kunde strunta i
-svarar på ett frågeformulär, inte mot en angripare. En installation kan också
-kräva SSO, vilket stänger av manuell parkoppling för nya enheter (med en
-utelåsningsspärr: den vägrar så länge ingen fungerande SSO-anslutning finns).
+## Relaterade guider
 
-## Vad det här inte är
-
-- **Inte ACL:er per objekt.** Det finns medvetet ingen behörighet per ärende
-  eller per meddelande. Separering på repositorienivå är vad team faktiskt
-  efterfrågar, och den finns; delning per objekt är en kombinatorisk yta utan
-  påvisad efterfrågan här.
-- **Inte en policymotor du konfigurerar i ett DSL.** Vokabulären är medvetet
-  sluten, så hela policyn kan renderas, förklaras och räknas upp.
-- **Inte upprätthållet någon annanstans än på servern.** Kontroller på
-  klientsidan finns bara för att undvika att erbjuda en kontroll som ändå
-  kommer att nekas. Det auktoritativa beslutet är alltid serverns.
+- [Hantera medlemmar](/sv-SE/handbok/how-to-guider/hantera-medlemmar/): roller och åtkomst till repon
+- [Skriv dokument och canvasar](/sv-SE/handbok/how-to-guider/dokument/#dela-ett-dokument): dela ett dokument
+- [Konfigurera räcken](/sv-SE/handbok/how-to-guider/konfigurera-racken/)

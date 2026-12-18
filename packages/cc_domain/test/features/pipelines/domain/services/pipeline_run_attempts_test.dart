@@ -15,7 +15,7 @@ void main() {
   // 3 more, attempt 3 is running.
   PipelineRun run() => PipelineRun(
     id: 'run-1',
-    templateId: 'pr_review',
+    pipelineId: 'pr_review',
     workspaceId: 'ws-1',
     status: PipelineRunStatus.running,
     startedAt: at(0),
@@ -78,7 +78,7 @@ void main() {
     test('a run with no archive lists only the attempt it is on', () {
       final upgraded = PipelineRun(
         id: 'run-2',
-        templateId: 'pr_review',
+        pipelineId: 'pr_review',
         workspaceId: 'ws-1',
         status: PipelineRunStatus.completed,
         startedAt: at(0),

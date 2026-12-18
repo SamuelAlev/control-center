@@ -12,7 +12,7 @@ abstract interface class SchemaValidatorPort {
 
   /// Validates the schema *document itself* — unknown `type` values, non-map
   /// `properties`, non-list `required`, malformed nested schemas. Used at
-  /// template-save time and when a hand-authored ticket declares an
+  /// pipeline-save time and when a hand-authored ticket declares an
   /// `expectedOutputSchema`, so a malformed contract is rejected loudly
   /// instead of silently validating nothing.
   ///

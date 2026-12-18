@@ -662,47 +662,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get guardrailProbeSource => 'Nguồn:';
 
   @override
-  String get guardrailAdapterMatrix => 'Nơi quy tắc được thực thi';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      'Tài liệu trung thực: mỗi hiệu ứng thực sự bị chặn ở đâu, theo từng agent runner. Đây là mô tả thực tế, không phải đảm bảo — hiệu ứng mà runner thực hiện ngoài luồng thì không chặn được.';
-
-  @override
-  String get guardrailEffectColumn => 'Hiệu ứng';
-
-  @override
   String get guardrailAdapterHarness => 'Harness tích hợp';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => 'Sàn sandbox';
-
-  @override
-  String get guardrailEnforcementPolicyGate => 'Cổng chính sách';
-
-  @override
-  String get guardrailEnforcementSandbox => 'Chỉ sandbox';
-
-  @override
-  String get guardrailEnforcementNone => 'Không thể thực thi';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp =>
-      'Quyết định quyền được kiểm tra trước khi hiệu ứng chạy và có thể chặn.';
-
-  @override
-  String get guardrailEnforcementSandboxHelp =>
-      'Chỉ sandbox ràng buộc; quy tắc quyền không được tham chiếu.';
-
-  @override
-  String get guardrailEnforcementNoneHelp =>
-      'Quyết định chỉ mang tính tư vấn — không chặn được ở đây.';
 
   @override
   String get obsStatCost => 'chi phí';
@@ -1811,8 +1774,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get deletePipelineRun => 'Xóa lần chạy quy trình';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return 'Xóa lần chạy này của \"$template\"? Không thể hoàn tác.';
+  String deletePipelineRunConfirm(String pipeline) {
+    return 'Xóa lần chạy này của \"$pipeline\"? Không thể hoàn tác.';
   }
 
   @override
@@ -1856,9 +1819,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return 'Đã lập chỉ mục $count ký hiệu';
   }
-
-  @override
-  String get nodeConfigAdvanced => 'Nâng cao';
 
   @override
   String get nodeConfigReducer => 'Reducer';
@@ -2033,9 +1993,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => 'quy trình';
-
-  @override
-  String get activityTargetTemplate => 'mẫu';
 
   @override
   String get activityTargetProvider => 'nhà cung cấp';
@@ -4276,6 +4233,14 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return 'Luồng của bạn trong $location thuộc pull request $pullRequest đã được giải quyết.';
+  }
+
+  @override
   String get notificationGroupAgents => 'Agents';
 
   @override
@@ -4410,9 +4375,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => 'Mở bằng';
-
-  @override
-  String get prMenuEditors => 'Trình soạn thảo';
 
   @override
   String get prMenuCopyPrompt => 'Dưới dạng prompt';
@@ -5543,19 +5505,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notificationSoundChime => 'Chime';
 
   @override
-  String get notificationSoundPop => 'Pop';
+  String get notificationSoundSoftPing => 'Ping nhẹ';
 
   @override
   String get notificationSoundDing => 'Ding';
 
   @override
-  String get notificationSoundWhoosh => 'Whoosh';
+  String get notificationSoundBell => 'Chuông';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros (nhẹ)';
+  String get notificationSoundDeskBell => 'Chuông bàn';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros (mạnh)';
+  String get notificationSoundMessageLanded => 'Tin nhắn đến';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5833,17 +5798,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bật một quy trình và bật chạy thủ công trong trình chỉnh sửa để khởi chạy tại đây.';
 
   @override
-  String get pipelineRunManageTemplates => 'Quản lý quy trình';
-
-  @override
-  String get pipelineRunSettingsTitle => 'Chạy thủ công';
-
-  @override
-  String get pipelineRunSettingsAllow => 'Cho phép chạy thủ công';
-
-  @override
-  String get pipelineRunSettingsAllowHelp =>
-      'Hiện quy trình này trên trang chạy để có thể khởi chạy bằng tay.';
+  String get pipelineRunManagePipelines => 'Quản lý quy trình';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => 'Đồng thời';
@@ -5918,10 +5873,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pipelineInputTypeSelect => 'Chọn';
 
   @override
-  String get pipelinesEmpty => 'Chưa có lần chạy quy trình';
+  String get pipelineRunsEmpty => 'Chưa có lần chạy quy trình';
 
   @override
-  String get pipelinesEmptyHint =>
+  String get pipelineRunsEmptyHint =>
       'Nhấp \'Chạy quy trình\' để bắt đầu một lần chạy.';
 
   @override
@@ -6229,35 +6184,57 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teamHasLeaderTooltip => 'Có trưởng nhóm';
 
   @override
-  String get pipelineTemplatesNav => 'Mẫu quy trình';
+  String get pipelinesNav => 'Pipelines';
 
   @override
-  String get pipelineTemplatesTitle => 'Mẫu quy trình';
+  String get pipelinesTitle => 'Pipelines';
 
   @override
-  String get pipelineTemplatesSubtitle =>
+  String get pipelinesSubtitle =>
       'Trình soạn kéo thả cho các quy trình điều phối agent.';
 
   @override
-  String get pipelineTemplatesNew => 'Mẫu mới';
+  String get pipelinesNew => 'Quy trình mới';
 
   @override
-  String get pipelineTemplatesEmpty =>
-      'Chưa có mẫu quy trình. Tạo một mẫu để bắt đầu.';
+  String get pipelinesEmpty =>
+      'Chưa có quy trình. Tạo một quy trình để bắt đầu.';
 
   @override
-  String get pipelineTemplateBuiltInBadge => 'Có sẵn';
+  String get pipelineBuiltInBadge => 'Có sẵn';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => 'Xóa mẫu?';
+  String get pipelineDuplicate => 'Nhân bản';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return 'Xóa mẫu quy trình $name? Không thể hoàn tác.';
+  String pipelineCopyName(String name) {
+    return '$name (bản sao)';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle =>
+  String get pipelineMoreActions => 'Thêm hành động';
+
+  @override
+  String get pipelineReadOnlyNotice =>
+      'Quy trình có sẵn chỉ đọc. Nhân bản quy trình này để thực hiện thay đổi.';
+
+  @override
+  String get pipelineAlwaysOn =>
+      'Luôn bật. Các tính năng khác phụ thuộc vào quy trình này.';
+
+  @override
+  String get pipelineTriggerLabel => 'Kích hoạt';
+
+  @override
+  String get pipelineDeleteConfirmTitle => 'Xóa quy trình?';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return 'Xóa quy trình $name? Không thể hoàn tác.';
+  }
+
+  @override
+  String get pipelineEditorSubtitle =>
       'Kéo các loại nút từ thanh bên vào canvas, rồi nối chúng với nhau.';
 
   @override
@@ -6310,10 +6287,122 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nodeConfigTitle => 'Cấu hình nút';
 
   @override
-  String get nodeConfigKind => 'Loại';
+  String get nodeConfigLabel => 'Nhãn';
 
   @override
-  String get nodeConfigLabel => 'Nhãn';
+  String get nodeSectionSubPipeline => 'Pipeline con';
+
+  @override
+  String get nodeConfigCallPipeline => 'Pipeline để chạy';
+
+  @override
+  String get nodeConfigCallPipelineHint => 'Chọn pipeline…';
+
+  @override
+  String get nodeConfigCallPipelineMissing =>
+      'Bước này cần một pipeline để chạy.';
+
+  @override
+  String get nodeConfigCallNoPipeline => 'Chưa chọn pipeline';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      'Giá trị khởi đầu được truyền cho pipeline được gọi. Nhập một giá trị, hoặc placeholder trong ngoặc nhọn kép để truyền một giá trị từ lần chạy này. Placeholder đứng riêng sẽ truyền giá trị nguyên vẹn, nên danh sách vẫn là danh sách. Các mục này được ưu tiên hơn khóa đầu vào trùng tên.';
+
+  @override
+  String get nodeConfigCallInputName => 'Tên đầu vào';
+
+  @override
+  String get nodeConfigCallInputValue => 'Giá trị';
+
+  @override
+  String get nodeSectionTask => 'Agent và prompt';
+
+  @override
+  String get nodeSectionGoal => 'Ngân sách và hợp đồng';
+
+  @override
+  String get nodeSectionData => 'Đầu vào và đầu ra';
+
+  @override
+  String get nodeSectionFlow => 'Thời điểm chạy';
+
+  @override
+  String get nodeSectionFailure => 'Thời gian chờ và thử lại';
+
+  @override
+  String get nodeSectionOutputRules => 'Quy tắc đầu ra';
+
+  @override
+  String get nodeSectionRetention => 'Lưu giữ';
+
+  @override
+  String get nodeSectionFilter => 'Bộ lọc';
+
+  @override
+  String get triggerSectionTiming => 'Thời gian';
+
+  @override
+  String get triggerSectionEndpoint => 'Endpoint';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '$count đã đặt';
+  }
+
+  @override
+  String get nodeConfigStartWhen => 'Bắt đầu khi';
+
+  @override
+  String get nodeConfigStartWhenAny => 'Bất kỳ bước đầu vào nào hoàn thành';
+
+  @override
+  String get nodeConfigStartWhenAll => 'Mọi bước đầu vào đã hoàn thành';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return 'Được mở bởi $node';
+  }
+
+  @override
+  String get nodeConfigRoomHint => 'Chọn không gian…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      'Nơi các agent của nút này làm việc: không gian mà nút Open conversation mở cho lần chạy, hoặc một không gian có sẵn.';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      'Nút này cần một không gian. Thêm nút Open conversation trước nó, hoặc chọn một không gian có sẵn.';
+
+  @override
+  String get nodeSectionNotification => 'Thông báo';
+
+  @override
+  String get nodeConfigNotifyTitle => 'Tiêu đề';
+
+  @override
+  String get nodeConfigNotifyTitleHint => 'Pipeline đã hoàn thành';
+
+  @override
+  String get nodeConfigNotifyMessage => 'Nội dung';
+
+  @override
+  String get nodeSectionLoop => 'Vòng lặp';
+
+  @override
+  String get nodeConfigLoopList => 'Danh sách để lặp';
+
+  @override
+  String get nodeConfigLoopListHelp =>
+      'Khóa trạng thái chứa danh sách. Nút chạy agent một lần cho mỗi phần tử.';
+
+  @override
+  String get nodeConfigLoopItem => 'Tên phần tử';
+
+  @override
+  String get nodeConfigLoopItemHelp =>
+      'Tên của mỗi phần tử trong prompt, dưới dạng placeholder ngoặc nhọn kép. Để trống để dùng item.';
 
   @override
   String get nodeConfigAgent => 'Agent';
@@ -6385,6 +6474,93 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nodeConfigOutputKey => 'Khóa đầu ra';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return 'Các bước sau đọc giá trị này như $reference.';
+  }
+
+  @override
+  String get variableInsert => 'Chèn biến';
+
+  @override
+  String get variableNoMatch => 'Không có biến nào khớp';
+
+  @override
+  String get variableSourceStep => 'Đầu ra của bước';
+
+  @override
+  String get variableSourceInput => 'Đầu vào của lần chạy';
+
+  @override
+  String get variableSourceTrigger => 'Trình kích hoạt';
+
+  @override
+  String get variableSourceRun => 'Mọi lần chạy';
+
+  @override
+  String get variableSourceLoop => 'Vòng lặp này';
+
+  @override
+  String variableFromStep(String step) {
+    return 'Do bước $step ghi';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return 'Do trình kích hoạt $trigger gửi';
+  }
+
+  @override
+  String get variableFromTriggerAny => 'Do trình kích hoạt gửi';
+
+  @override
+  String variableFromInput(String input) {
+    return 'Đầu vào lần chạy $input, được điền khi chạy thủ công';
+  }
+
+  @override
+  String get variableFromRun => 'Được đặt cho mọi lần chạy';
+
+  @override
+  String get variableFromLoop => 'Mục mà vòng lặp này đang xử lý';
+
+  @override
+  String get variableMayBeMissing =>
+      'Không phải lần chạy nào cũng có. Khi thiếu, giá trị được đọc là rỗng.';
+
+  @override
+  String get variableUnknown =>
+      'Không có bước nào trước đó cung cấp. Giá trị được đọc là rỗng.';
+
+  @override
+  String get variableUnverified =>
+      'Không được liệt kê cho bước này. Giá trị được đọc là rỗng trừ khi trình kích hoạt gửi nó.';
+
+  @override
+  String variableNotUpstream(String step) {
+    return 'Bước $step ghi biến này, nhưng không chạy trước bước này. Hãy nối bước đó lên phía trên.';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return 'Không khả dụng ở đây: $names';
+  }
+
+  @override
+  String get variableTypeText => 'Văn bản';
+
+  @override
+  String get variableTypeNumber => 'Số';
+
+  @override
+  String get variableTypeBoolean => 'Đúng hoặc sai';
+
+  @override
+  String get variableTypeList => 'Danh sách';
+
+  @override
+  String get variableTypeObject => 'Đối tượng';
+
+  @override
   String get nodeConfigPrompt => 'Mẫu prompt';
 
   @override
@@ -6397,9 +6573,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       'Chạy bằng bash -c trong sandbox của hệ điều hành. GH_TOKEN và GITHUB_TOKEN chứa token chỉ đọc cho kho mã đã liên kết. Placeholder được đặt trong dấu nháy và thay thế trước khi thực thi.';
-
-  @override
-  String get nodeConfigRouteKeys => 'Khóa định tuyến';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6493,9 +6666,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get syncHealthTitle => 'Tình trạng đồng bộ';
-
-  @override
-  String get syncHealthNoConfigs => 'Chưa có kết nối đồng bộ';
 
   @override
   String get syncHealthNeverSynced => 'Chưa từng đồng bộ';
@@ -7216,6 +7386,42 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => 'Ai đó';
+
+  @override
+  String get prHiddenCommentAbuse =>
+      'Bình luận này đã được đánh dấu là lạm dụng.';
+
+  @override
+  String get prHiddenCommentOffTopic =>
+      'Bình luận này đã được đánh dấu là lạc đề.';
+
+  @override
+  String get prHiddenCommentOutdated =>
+      'Bình luận này đã được đánh dấu là đã lỗi thời.';
+
+  @override
+  String get prHiddenCommentResolved =>
+      'Bình luận này đã được đánh dấu là đã giải quyết.';
+
+  @override
+  String get prHiddenCommentDuplicate =>
+      'Bình luận này đã được đánh dấu là trùng lặp.';
+
+  @override
+  String get prHiddenCommentSpam => 'Bình luận này đã được đánh dấu là spam.';
+
+  @override
+  String get prHiddenCommentLowQuality =>
+      'Bình luận này đã được đánh dấu là chất lượng thấp.';
+
+  @override
+  String get prHiddenCommentOther => 'Bình luận này đã được đánh dấu là bị ẩn.';
+
+  @override
+  String get prHiddenCommentShow => 'Hiện bình luận';
+
+  @override
+  String get prHiddenCommentHide => 'Ẩn bình luận';
 
   @override
   String updatedAgo(String age) {
@@ -13517,9 +13723,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Phạm vi hẹp hơn được ưu tiên hơn phạm vi rộng. Quy tắc đặt ở đây áp dụng chồng lên phần được kế thừa.';
 
   @override
-  String get guardrailSetHere => 'Đặt tại đây';
-
-  @override
   String get guardrailClearAllHere => 'Xóa tất cả';
 
   @override
@@ -13689,9 +13892,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => 'Bộ nhớ thường trú';
-
-  @override
-  String get installedLabel => 'Đã cài';
 
   @override
   String get notInstalledLabel => 'Chưa cài';
@@ -14691,7 +14891,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get backupScheduledExplainer =>
-      'Các bản sao do pipeline sao lưu của mỗi không gian làm việc lưu lại. Đặt lịch và thời gian lưu giữ trong mẫu pipeline.';
+      'Các bản sao do pipeline sao lưu của mỗi không gian làm việc lưu lại. Đặt lịch và thời gian lưu giữ trong quy trình đó.';
 
   @override
   String get backupScheduledNone => 'Chưa có bản sao lưu';
@@ -15138,13 +15338,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return 'Không thể bắt đầu sửa xung đột: $error';
   }
-
-  @override
-  String get settingsLinks => 'Liên kết';
-
-  @override
-  String get linksSettingsDescription =>
-      'Chọn nơi mở các liên kết từ bên ngoài Control Center, chẳng hạn một pull request được mở từ GitHub.';
 
   @override
   String get repoLinkRememberedTitle => 'Không gian làm việc đã ghi nhớ';
@@ -16588,6 +16781,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get guardrailClassHostExecution => 'Chạy lệnh trên máy chủ';
 
   @override
+  String get guardrailClassControlPlaneWrite =>
+      'Thay đổi không gian, cuộc trò chuyện và lần chạy';
+
+  @override
+  String get guardrailClassControlPlaneDelete =>
+      'Xóa không gian, pipeline và lần chạy';
+
+  @override
+  String get guardrailClassAutomationChange =>
+      'Thay đổi pipeline, trigger và lịch';
+
+  @override
+  String get guardrailClassRunStart =>
+      'Bắt đầu lần chạy trong không gian và pipeline khác';
+
+  @override
+  String get guardrailAlwaysAsks => 'Luôn hỏi một người';
+
+  @override
   String get environmentUrls => 'URL';
 
   @override
@@ -17205,18 +17417,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get connectFactMode => 'Ứng dụng đăng nhập';
-
-  @override
-  String get connectFactHealth => 'Trạng thái';
-
-  @override
-  String get connectFactEpoch => 'Phiên bản cấu hình';
-
-  @override
-  String get connectHealthOff => 'Không dùng';
-
-  @override
-  String get connectHealthOk => 'Đang hoạt động';
 
   @override
   String get connectHealthDown => 'Không hoạt động';
@@ -19318,19 +19518,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Agent có thể viết một tập lệnh ngắn gọi các công cụ của chúng thay vì gọi từng cái một.';
 
   @override
-  String get codeModeStatusLabel => 'Trạng thái';
-
-  @override
-  String get codeModeFactAvailability => 'Trên máy chủ này';
-
-  @override
-  String get codeModeAvailable => 'Khả dụng';
-
-  @override
   String get codeModeUnavailable => 'Không khả dụng';
-
-  @override
-  String get codeModeFactRunner => 'Trình chạy';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -22936,13 +23124,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reviewFindingReply => 'Trả lời';
 
   @override
-  String get settingsUserGeneral => 'Chung';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      'Nguồn tin của bạn và nơi mở các liên kết từ bên ngoài Control Center.';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -23083,4 +23264,307 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsSearchClear => 'Xóa tìm kiếm';
+
+  @override
+  String get scmMenuPull => 'Kéo về';
+
+  @override
+  String get scmMenuPush => 'Đẩy';
+
+  @override
+  String get scmMenuFetch => 'Fetch';
+
+  @override
+  String get scmMenuCommitStaged => 'Commit phần đã stage';
+
+  @override
+  String get scmMenuCommitAll => 'Commit tất cả';
+
+  @override
+  String get scmMenuUndoLastCommit => 'Hoàn tác commit cuối';
+
+  @override
+  String get scmMenuAmend => 'Sửa commit';
+
+  @override
+  String get scmMenuAmendStaged => 'Sửa commit bằng phần đã stage';
+
+  @override
+  String get scmMenuAmendAll => 'Sửa commit bằng tất cả thay đổi';
+
+  @override
+  String get scmMenuCopyPatch => 'Sao chép dưới dạng patch';
+
+  @override
+  String get scmMenuPullPush => 'Kéo về, đẩy';
+
+  @override
+  String get scmMenuSync => 'Đồng bộ';
+
+  @override
+  String get scmMenuPullRebase => 'Kéo về (rebase)';
+
+  @override
+  String get scmMenuFetchPrune => 'Fetch (prune)';
+
+  @override
+  String get scmMenuBranch => 'Nhánh';
+
+  @override
+  String get scmMenuMerge => 'Merge…';
+
+  @override
+  String get scmMenuRebase => 'Rebase…';
+
+  @override
+  String get scmMenuCreate => 'Tạo…';
+
+  @override
+  String get scmMenuRename => 'Đổi tên…';
+
+  @override
+  String get scmMenuDelete => 'Xóa…';
+
+  @override
+  String get scmMenuDeleteRemote => 'Xóa trên remote…';
+
+  @override
+  String get scmMenuStash => 'Stash';
+
+  @override
+  String get scmMenuStashUntracked => 'Stash (gồm untracked)';
+
+  @override
+  String get scmMenuStashStaged => 'Stash phần đã stage';
+
+  @override
+  String get scmMenuStashApplyLatest => 'Áp dụng stash mới nhất';
+
+  @override
+  String get scmMenuStashApply => 'Áp dụng…';
+
+  @override
+  String get scmMenuStashPopLatest => 'Pop stash mới nhất';
+
+  @override
+  String get scmMenuStashPop => 'Pop…';
+
+  @override
+  String get scmMenuStashDrop => 'Xóa stash…';
+
+  @override
+  String get scmMenuStashDropAll => 'Xóa tất cả stash…';
+
+  @override
+  String get scmPickMergeBranch => 'Chọn nhánh để merge';
+
+  @override
+  String get scmPickRebaseBranch => 'Chọn nhánh để rebase lên';
+
+  @override
+  String get scmRenameBranchTitle => 'Đổi tên nhánh';
+
+  @override
+  String get scmPickDeleteBranch => 'Chọn nhánh để xóa';
+
+  @override
+  String get scmPickDeleteRemoteBranch => 'Chọn nhánh từ xa để xóa';
+
+  @override
+  String get scmCreateTagTitle => 'Tạo thẻ';
+
+  @override
+  String get scmTagName => 'Tên thẻ';
+
+  @override
+  String get scmTagMessage => 'Thông điệp (không bắt buộc)';
+
+  @override
+  String get scmPickDeleteTag => 'Chọn thẻ để xóa';
+
+  @override
+  String get scmPickDeleteRemoteTag => 'Chọn thẻ để xóa trên remote';
+
+  @override
+  String get scmPickStashApply => 'Chọn stash để áp dụng';
+
+  @override
+  String get scmPickStashPop => 'Chọn stash để pop';
+
+  @override
+  String get scmPickStashDrop => 'Chọn stash để xóa';
+
+  @override
+  String get scmNoStashes => 'Không có stash';
+
+  @override
+  String get scmNothingToPick => 'Không có gì để chọn';
+
+  @override
+  String get scmDeleteUnmergedTitle => 'Xóa nhánh chưa merge?';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return '⁨$branch⁩ có commit không nằm ở nhánh nào khác. Xóa sẽ làm mất các commit này.';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => 'Xóa nhánh trên remote?';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩ sẽ bị xóa khỏi remote đối với mọi người.';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => 'Xóa thẻ trên remote?';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩ sẽ bị xóa khỏi remote đối với mọi người.';
+  }
+
+  @override
+  String get scmDropStashTitle => 'Xóa stash?';
+
+  @override
+  String get scmDropStashBody => 'Các thay đổi trong stash này sẽ bị mất.';
+
+  @override
+  String get scmDropAllStashesTitle => 'Xóa tất cả stash?';
+
+  @override
+  String get scmDropAllStashesBody =>
+      'Các thay đổi trong mọi stash của bản checkout này sẽ bị mất.';
+
+  @override
+  String get scmDrop => 'Xóa';
+
+  @override
+  String get scmPulled => 'Đã kéo về';
+
+  @override
+  String get scmUpToDate => 'Đã cập nhật';
+
+  @override
+  String get scmPullFailed => 'Kéo về thất bại';
+
+  @override
+  String get scmFetched => 'Đã fetch';
+
+  @override
+  String get scmCommitUndone => 'Đã hoàn tác commit cuối';
+
+  @override
+  String scmMerged(String ref) {
+    return 'Đã merge ⁨$ref⁩';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return 'Đã rebase lên ⁨$ref⁩';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return 'Đã đổi tên thành ⁨$branch⁩';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return 'Đã xóa ⁨$branch⁩';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return 'Đã xóa ⁨$branch⁩ trên remote';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return 'Đã tạo thẻ ⁨$tag⁩';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return 'Đã xóa thẻ ⁨$tag⁩';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return 'Đã xóa thẻ ⁨$tag⁩ trên remote';
+  }
+
+  @override
+  String get scmStashed => 'Đã stash';
+
+  @override
+  String get scmStashApplied => 'Đã áp dụng stash';
+
+  @override
+  String get scmStashDropped => 'Đã xóa stash';
+
+  @override
+  String get scmStashesDropped => 'Đã xóa tất cả stash';
+
+  @override
+  String get scmStashConflict =>
+      'Đã áp dụng nhưng có xung đột. Hãy giải quyết trong các tệp. Stash đã được giữ lại.';
+
+  @override
+  String get scmCommitMessageNeeded => 'Hãy nhập thông điệp commit trước';
+
+  @override
+  String get scmNoPatch => 'Không có thay đổi để sao chép';
+
+  @override
+  String get scmActionFailed => 'Git không thể thực hiện việc đó';
+
+  @override
+  String get scmRefusalNoWorktree =>
+      'Không gian này không có bản checkout của kho mã';
+
+  @override
+  String get scmRefusalDetached => 'Hãy checkout một nhánh trước';
+
+  @override
+  String get scmRefusalInvalidName => 'Tên này không hợp lệ';
+
+  @override
+  String get scmRefusalUnknownRef => 'Mục này không còn tồn tại';
+
+  @override
+  String get scmRefusalExists => 'Tên này đã được dùng';
+
+  @override
+  String get scmRefusalDirty => 'Hãy commit hoặc hủy thay đổi trước';
+
+  @override
+  String get scmRefusalConflict =>
+      'Thao tác sẽ gây xung đột nên không có gì thay đổi';
+
+  @override
+  String get scmRefusalNothingToUndo => 'Không có commit trước đó để quay lại';
+
+  @override
+  String get scmRefusalCurrentBranch => 'Hãy chuyển sang nhánh khác trước';
+
+  @override
+  String get scmRefusalNotMerged => 'Nhánh có commit chưa merge';
+
+  @override
+  String get scmRefusalDefaultBranch => 'Không thể xóa nhánh mặc định tại đây';
+
+  @override
+  String get scmRefusalStackLayer => 'Nhánh này là một phần của stack';
+
+  @override
+  String get scmRefusalNothingToStash => 'Không có thay đổi để stash';
+
+  @override
+  String get scmRefusalSharedStash =>
+      'Stash không khả dụng trong bản checkout này';
+
+  @override
+  String get scmRefusalTooLarge => 'Thay đổi quá lớn để sao chép';
 }

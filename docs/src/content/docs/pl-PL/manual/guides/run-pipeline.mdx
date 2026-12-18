@@ -2,67 +2,31 @@
 title: Uruchom potok ręcznie
 description: Uruchom potok z selektora uruchomień, wypełnij jego dane wejściowe i przejdź do szczegółów uruchomienia.
 slug: pl-PL/podrecznik/poradniki/uruchamianie-potoku
-sourceHash: 0c659063f3bb31367aad6022dfeba7c9c66c2c19
+sourceHash: 8efa41b29c4900824a4b1ca737b13fdf3563a606
 ---
-
-Ten poradnik opisuje ręczne rozpoczęcie uruchomienia. O obserwowaniu uruchomienia,
-odczytywaniu wyników kroków i odzyskiwaniu po błędzie przeczytasz w
-[Monitoruj uruchomienia potoków](/pl-PL/podrecznik/poradniki/monitorowanie-potokow/).
 
 ## Rozpocznij uruchomienie
 
 1. Kliknij **Potoki** na pasku bocznym obszaru roboczego.
-2. Naciśnij **Uruchom potok** w nagłówku. Przechodzisz do selektora uruchomień
-   (`/workspaces/<workspace-id>/pipelines/run`).
-3. Wybierz szablon z lewej szyny. Każda karta pokazuje nazwę szablonu, jego opis
-   oraz informację, czy przyjmuje dane wejściowe.
-4. Wypełnij formularz danych wejściowych po prawej. Pola wymagane blokują przycisk,
-   dopóki nie zostaną wypełnione; szablon bez danych wejściowych informuje o tym
-   wprost.
+2. Naciśnij **Uruchom potok** w nagłówku.
+3. Wybierz potok z lewej szyny. Każda karta pokazuje nazwę potoku, jego opis oraz informację, czy przyjmuje dane wejściowe.
+4. Wypełnij formularz danych wejściowych po prawej. Pola wymagane blokują przycisk, dopóki nie będą miały wartości.
 5. Naciśnij **Uruchom potok**.
 
-Przechodzisz na stronę szczegółów uruchomienia, z aktywną kanwą grafu.
+Przechodzisz na stronę szczegółów uruchomienia, z aktywną kanwą grafu. Aby ją śledzić, zobacz [Monitoruj uruchomienia potoków](/pl-PL/podrecznik/poradniki/monitorowanie-potokow/).
 
 ## Jeśli szyna jest pusta
 
-Selektor uruchomień pokazuje szablon tylko wtedy, gdy spełnione są **oba** warunki:
+Selektor uruchomień pokazuje potok tylko wtedy, gdy spełnione są **oba** warunki:
 
-- Przełącznik szablonu jest włączony w **Ustawienia → Obszar roboczy → Szablony
-  potoków**.
-- Opcja **Zezwól na ręczne uruchamianie** jest włączona w oknie dialogowym
-  **Ręczne uruchamianie** edytora szablonu — to właśnie ten przełącznik tworzy
-  wyzwalacz `manual`, który odczytuje selektor uruchomień.
+- Przełącznik potoku jest włączony w **Ustawienia → Obszar roboczy → Potoki**.
+- Potok ma wyzwalacz **Uruchomienie ręczne** z włączoną opcją **Włączone** w edytorze potoku.
 
-Osiem z trzynastu wbudowanych szablonów jest domyślnie wyłączonych:
-`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`,
-`release_notes`, `dep_audit` i `pr_digest`. Silnik odmawia uruchomienia wyłączonego
-szablonu, więc włącz jego przełącznik, zanim zaczniesz go tu szukać.
-
-Na liście szablonów nie ma akcji **Uruchom** dla pojedynczego szablonu, a w edytorze
-nie ma przycisku uruchamiania — selektor uruchomień to jedyny punkt wejścia do
-ręcznego uruchamiania.
-
-## Wypełnij dane wejściowe repozytorium
-
-Dane wejściowe typu **Repozytorium** wyświetlają selektor repozytoriów
-zarejestrowanych w obszarze roboczym. Wybór jednego z nich wypełnia w ładunku
-uruchomienia `repo_id`, `repo_local_path` i `repo_full_name`, a gdy repozytorium ma
-zdalne GitHub — także `repo_owner` i `repo_name`, dzięki czemu dalsze kroki mogą
-odczytać to, czego potrzebują.
-
-## Obserwuj uruchomienie
-
-Strona szczegółów uruchomienia ma dwie części: pasek metadanych (czas rozpoczęcia, aktywny czas trwania, postęp kroków, baner niepowodzenia oraz **Ponów** i **Usuń**) i kanwę grafu, na której każdy węzeł pokazuje status, czas trwania i koszt. Wybranie węzła otwiera panel szczegółów tego kroku.
-
-[Monitoruj uruchomienia potoków](/pl-PL/podrecznik/poradniki/monitorowanie-potokow/)
-opisuje to wszystko, w tym jak odczytać wstrzymany krok i co zrobić, gdy któryś
-zawiedzie.
-
-Każde uruchomienie rozpoczęte z aplikacji jest rzeczywistym uruchomieniem.
+Osiem z czternastu wbudowanych potoków jest domyślnie wyłączonych: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` i `pr_digest`. Zanim zaczniesz tu szukać, włącz przełącznik potoku.
 
 ## Powiązane poradniki
 
-- [Utwórz szablon potoku](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
+- [Utwórz potok](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
 - [Skonfiguruj wyzwalacze potoków](/pl-PL/podrecznik/poradniki/wyzwalacze-potokow/)
 - [Monitoruj uruchomienia potoków](/pl-PL/podrecznik/poradniki/monitorowanie-potokow/)
 

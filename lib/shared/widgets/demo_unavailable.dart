@@ -43,7 +43,7 @@ enum DemoCapability {
   /// Server administration — backup/export, pairing, membership.
   serverAdmin,
 
-  /// Pipeline execution — start, retry, kill. Template authoring is open;
+  /// Pipeline execution — start, retry, kill. Pipeline authoring is open;
   /// a bash step is refused because it is a shell on this host.
   pipelines,
 

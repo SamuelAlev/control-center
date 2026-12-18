@@ -147,8 +147,16 @@ class PrDiffViewState extends ConsumerState<PrDiffView> {
   /// file and mapping a 1-based HEAD line onto a display row). Files that
   /// are not in the current document fall through to
   /// [PrDiffView.onOpenFileInEditor].
-  Future<void> jumpToPath(String path, {int? line}) async {
-    await _unifiedKey.currentState?.jumpToPath(path, line: line);
+  Future<void> jumpToPath(
+    String path, {
+    int? line,
+    bool oldSide = false,
+  }) async {
+    await _unifiedKey.currentState?.jumpToPath(
+      path,
+      line: line,
+      oldSide: oldSide,
+    );
   }
 
   /// Opens [threadId], focuses it and scrolls it into view — the comment

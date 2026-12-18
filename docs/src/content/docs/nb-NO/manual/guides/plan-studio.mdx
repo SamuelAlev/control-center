@@ -2,186 +2,80 @@
 title: Jobb i Plan Studio
 description: Gjennomgå, rediger, estimer, sammenlign og godkjenn en plan i Plan Studio-redigeringen, og kjør parametriserte playbooks.
 slug: nb-NO/handbok/slik-gjor-du/plan-studio
-sourceHash: 9df96d8f10ca86584f3979b84af5eee250719752
+sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
 ---
 
-Denne veiledningen viser hvordan du jobber med planer i Plan Studio. For hva
-orkestreringer og plandokumenter er, se
-[Orkestrering](/nb-NO/handbok/konsepter/orkestrering/) og
-[Bruk planmodus](/nb-NO/handbok/slik-gjor-du/planmodus/).
+For hva orkestreringer og plandokumenter er, se [Orkestrering](/nb-NO/handbok/konsepter/orkestrering/) og [Bruk planmodus](/nb-NO/handbok/slik-gjor-du/planmodus/).
 
 ## Åpne en plan
 
-En plan hører til samtalen som produserte den, så det er der du vanligvis finner
-den: raden for planen i samtalen har en **Åpne**-handling, og Plan Studio åpnes
-som en redigeringsfane ved siden av samtalen.
+En plan hører til samtalen som produserte den: trykk **Åpne** på planens rad i samtalen, så åpnes Plan Studio som en redigeringsfane ved siden av den.
 
-:::note[Det finnes ingen «Planer»-oppføring i sidepanelet]
-Det er med vilje, ikke en forglemmelse. Navet på
-`/workspaces/<workspace-id>/plans` er bare en rutbar dypelenke, så bokmerk den
-hvis du vil ha en fast liste.
-:::
+For å se alle planer velger du **Planer** i kommandopaletten (⌘K).
 
-Navet viser tre seksjoner:
-
-- **Aktive planer** — orkestreringer, foreslåtte først, med status, antall steg
-  og revisjonsnummer.
-- **Plandokumenter** — planer en enkelt agent sendte inn med `submit_plan` i
-  [planmodus](/nb-NO/handbok/slik-gjor-du/planmodus/), mens de er foreslått eller godkjent.
-- **Playbooks** — lagrede, parametriserte planmaler.
-
-Klikk på et kort for å åpne det i Plan Studio. Ruten er
-`/workspaces/<workspace-id>/plans/<kind>/<plan-id>`, der `kind` er
-`orchestration` eller `document`, så du kan dypelenke til en enkelt plan også.
-
-Hvis du åpnet en **orkestrering**, får du det redigerbare lerretet,
-versjonstidslinjen og godkjenningslinjen. Hvis du åpnet et **plandokument**,
-tegnes den samme grafen skrivebeskyttet — plandokumenter er skrevet av agenter;
-du gjennomgår, estimerer og godkjenner eller avviser dem, og et godkjent dokument
-viser kjøringstilstanden per node i sanntid fra orkestreringen det ble kompilert
-til.
+Et **plandokument** åpnes skrivebeskyttet, med de avklarende spørsmålene agenten stilte og svarene den fikk over grafen. Du gjennomgår, estimerer og godkjenner eller avviser det, og et godkjent dokument viser hvert steg sin sanntidstilstand.
 
 ## Rediger DAG-en
 
-Endringer er mulige på en **orkestrering** så lenge den er `proposed`. Alle
-endringer på lerretet gjøres med tastaturet:
+Du kan redigere en **orkestrering** mens den er foreslått. Lerretet styres med tastaturet:
 
-1. Klikk på lerretet, og flytt markeringen med **piltastene**.
-2. Trykk **n** for å legge til et steg. Det vises markert som «Nytt steg»; gi det
-   nytt navn i inspektøren til høyre.
-3. Trykk **e** på steget som må kjøre først, og klikk deretter på steget som
-   avhenger av det (eller velg det og trykk **Enter**) for å koble til en
-   avhengighet. Trykk **Esc** for å forkaste en ventende kobling.
-4. Trykk **x** for å klippe den nyeste avhengigheten til det valgte steget, eller
-   slå bestemte avhengigheter av og på i avhengighetsredigeringen i inspektøren.
-5. Trykk **Delete** for å fjerne det valgte steget; referanser til det fjernes
-   fra avhengighetene til de gjenværende stegene.
+1. Trykk **n** for å legge til et steg. Det vises markert som «Nytt steg»; gi det nytt navn i inspektøren til høyre.
+2. Trykk **e** på steget som må kjøre først, og klikk deretter på steget som avhenger av det (eller velg det og trykk **Enter**) for å koble til en avhengighet.
+3. Trykk **x** for å klippe den nyeste avhengigheten til det valgte steget, eller slå bestemte avhengigheter av og på i avhengighetsredigeringen i inspektøren.
+4. Trykk **Slett** for å fjerne det valgte steget.
 
-I inspektøren kan du også redigere beskrivelsen, rollen og utdataskjemaet til
-steget. Endringer lagres automatisk som en ny revisjon etter en kort pause; en
-valideringsfeil (vist i godkjenningslinjen) blokkerer lagringen til du retter
-den.
+I inspektøren kan du også redigere beskrivelsen, rollen og utdataskjemaet til steget. Endringer lagres som en ny revisjon etter en kort pause; en valideringsfeil, vist i godkjenningslinjen, blokkerer lagringen til du retter den.
 
-Bare arbeidssteg kan redigeres. Strukturelle noder — forskning, diskusjon og
-syntese — er skrivebeskyttet, og det samme er alle steg der arbeidet allerede
-har kjørt (det merkes «allerede utført», fordi redigering ville forgrene planen).
+Undersøkelses-, diskusjons- og syntesesteg er skrivebeskyttet, og det samme er ethvert steg hvis arbeid allerede har kjørt.
 
-Lagring bruker optimistisk samtidighet mot revisjonen du startet fra. Hvis
-orkestratoren omplanlegger under deg, avvises lagringen med «planen har gått
-videre» i stedet for å bli slått sammen eller overskrevet i stillhet; les den
-gjeldende revisjonen på nytt og gjør endringen om igjen. Omplanlegginger som
-agenter setter i gang, er selv begrenset til én hvert andre minutt, så dette
-skjer sjelden.
-
-:::note
-Lerretet har ingen dra-for-å-flytte: layouten beregnes fra
-avhengighetsstrukturen, så å «flytte» et steg betyr å legge om avhengighetene
-dets.
-:::
+Hvis orkestratoren reviderte planen mens du redigerte, avvises lagringen din med «Planen er gått videre». Åpne gjeldende revisjon på nytt og gjør redigeringen på nytt.
 
 ## Les estimater for kostnad, tid og risiko
 
 Trykk **Estimer** i godkjenningslinjen.
 
-- Hvert steg på lerretet får et merke med et kostnadsintervall og
-  utvalgsstørrelsen bak det, eller «Ingen historikk ennå» når rollen til steget
-  aldri har kjørt. Velg et steg for alle detaljene i inspektøren:
-  kostnadsintervall med utvalgsstørrelse, et varighetsintervall og en
-  sprengningsradius (filer og symboler) utledet fra opphavet til steget — eller
-  «ukjent» når steget ikke har noe opphav.
-- Godkjenningslinjen viser totalen for planen: et samlet kostnadsintervall, et
-  varighetsintervall for den kritiske stien (parallelle grener overlapper, så
-  dette er ikke summen) og budsjettaket når planen angir ett.
-- Hvis bare noen steg har historikk, merkes totalen som **delvis** og dekker
-  bare de estimebare stegene. Hvis den høye enden av estimatet overstiger
-  budsjettaket, blir totalen rød med en advarsel om over budsjett.
+- Hvert steg får et merke med et kostnadsintervall og antall tidligere kjøringer bak det, eller «Ingen historikk ennå» når rollen aldri har kjørt. Velg et steg for varighetsintervallet og sprengningsradiusen (filene og symbolene det berører), eller «ukjent» når steget ikke navngir noen.
 
-Estimatene er ærlige eller fraværende: et steg der rollen ikke har historikk fra
-fullførte kjøringer, rapporterer en utvalgsstørrelse på null uten intervaller i
-det hele tatt og vises som ukjent i stedet for å gjettes. Behandle «Ingen
-historikk ennå» som «ingen vet», ikke som «billig».
-
-Budsjettaket er en visuell sammenligning mot dette estimatet. Ingenting håndhever
-det når planen først kjører — se
-[Administrer kostnader](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/) for kontroller som faktisk
-stopper forbruket.
+Behandle «Ingen historikk ennå» som «ingen vet», ikke «billig». Budsjettet holder kjøringen også når den kjører; se [Orkestrering](/nb-NO/handbok/konsepter/orkestrering/#budsjettet-holder-kjøringen).
 
 ## Sammenlign en revisjon med et tidligere forslag
 
-Hver endring og hver omplanlegging fra orkestratoren legges til i en
-revisjonstidslinje som bare vokser, vist i **Versjoner**-panelet til venstre i
-en orkestreringsplan.
+Hver endring og hver revisjon fra orkestratoren legges til i **Versjoner**-panelet til venstre på en orkestreringsplan.
 
-1. Klikk på en revisjon for å sammenligne den med det gjeldende forslaget. Uten
-   noe valg sammenligner panelet den forrige revisjonen med den gjeldende.
-2. Les diffen i den nedre halvdelen av panelet: steg som er lagt til, fjernet
-   eller endret mellom de to revisjonene.
-3. Hvis planen fortsatt er `proposed`, klikker du på spoleikonet på en revisjon
-   for å gå tilbake til den. Spoling lagrer det forslaget som en **ny** revisjon
-   — ingenting går tapt.
-
-`propose_orchestration` og redigeringen avviser begge endringer når planen ikke
-lenger er `proposed`, så en kjøring som er i gang, plukker ikke opp en
-omplanlegging midt i kjøringen.
+1. Klikk en revisjon for å sammenligne den med gjeldende forslag.
+2. Hvis planen fortsatt er foreslått, klikker du på spoleikonet på en revisjon for å gå tilbake til den.
 
 ## Godkjenn, avvis eller utvid en plan
 
-I appen er en foreslått plan én beslutning, tatt som helhet: **Godkjenn plan**
-eller **Avvis** i godkjenningslinjen. **Godkjenn plan** godkjenner alltid hvert
-steg — det finnes ingen måte å velge ut en delmengde først. Godkjenning er
-blokkert så lenge forslaget har valideringsfeil, som vises ved siden av
-knappene.
-
-Godkjenning er forbeholdt operatøren. Det finnes ikke noe MCP-verktøy for det, så en agent kan foreslå og revidere en plan, men aldri godkjenne en. Å godkjenne en plan, lagre en revisjon, **Godkjenn valgte** og **Fortsett node** krever skrivetilgang til områdets repositorier.
+**Godkjenn plan** i godkjenningslinjen godkjenner alle steg; **Avvis** forkaster planen. Godkjenning, lagring av en revisjon, **Godkjenn valgte** og **Fortsett node** krever skrivetilgang til områdets repositorier.
 
 Når en orkestrering kjører, endres linjen:
 
 - Hvis et steg stoppet for å spørre midt i kjøringen, velger du det og trykker
   **Fortsett node** for å gjenoppta det.
-- Trykk **Godkjenn valgte** for å utvide en _delvis_ godkjenning til det valgte
-  steget pluss alt det avhenger av transitivt (et steg kan aldri godkjennes uten
-  avhengighetene sine). Kontrollen finnes på kjøringslinjen for alle
-  orkestreringer; den gjør ingenting når planen ble godkjent som helhet.
-- Trykk **Avbryt kjøring** for å stoppe hele orkestreringen. Alle med tilgang til området kan.
+- Trykk **Avbryt kjøring** for å stoppe hele orkestreringen.
 
-**Fortsett node** og **Godkjenn valgte** tilhører personen kjøringen handler for (en arbeidsområdeadministrator når den ikke handler for noen).
+**Fortsett node** og **Godkjenn valgte** tilhører personen kjøringen handler for (en arbeidsområdeadministrator når den ikke handler for noen). Et plandokument som kjører, tilbyr bare **Avbryt kjøring**.
 
-Steg utenfor et delvis godkjent sett vises som utsatte og kjører ikke før du
-utvider settet.
-
-:::note[Delvise godkjenninger kan ikke oppstå i appen]
-En delvis godkjenning finnes bare når noe kalte `orchestration.approve` over RPC
-med en eksplisitt `approved_node_keys`-liste. **Godkjenn plan** i appen
-godkjenner alltid hvert steg. Plandokumenter godkjennes som helhet i alle
-tilfeller, så et dokument som kjører, tilbyr bare **Avbryt kjøring**.
-:::
+På telefonen lister **Planer** arbeidsområdets plandokumenter. Der kan du godkjenne en hel plan eller bare stegene du velger (**Godkjenn valgte og kjør**), og godkjenne flere steg senere (**Godkjenn flere steg**).
 
 ## Kjør en playbook med parametere
 
-En playbook er en lagret planmal med typede `{{param}}`-plassholdere i målet,
-stegetitlene, beskrivelsene og promptene. Substitusjonen er bokstavelig — det
-finnes ikke noe uttrykksspråk; hvis du trenger logikk, bruker du en
-[pipeline](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/) i stedet.
+En playbook er en lagret planmal med `{{param}}`-plassholdere i målet, stegtitlene, beskrivelsene og promptene.
 
-1. I **Playbooks**-seksjonen i navet trykker du **Kjør** på playbooken (eller
-   åpner ⌘K-paletten og velger playbooken der).
-2. Fyll inn parameterne. Oppregningsparametere vises som nedtrekkslister; repo-
-   og agentparametere tar en repo- eller agentreferanse; valgfrie parametere
-   faller tilbake til standardverdien.
-3. Velg **ankersaken** planen foreslås mot, og bekreft.
+1. I **Playbooks**-seksjonen i navet trykker du **Kjør** på playbooken (eller velger playbooken i ⌘K-paletten).
+2. Fyll inn parameterne.
+3. Velg **Ankersak** planen foreslås mot, og trykk **Foreslå plan**.
 
-Å kjøre en playbook **foreslår** bare en plan — den instansierte orkestreringen
-åpnes i Plan Studio som `proposed`, og ingenting utføres før du godkjenner den
-der. For å fjerne en playbook trykker du på søppelbøtteikonet på kortet.
+Å kjøre en playbook **foreslår** bare en plan: den åpnes i Plan Studio som foreslått, og ingenting kjører før du godkjenner den.
 
-Agenter oppretter og kjører playbooks med MCP-verktøyene `create_playbook` og
-`run_playbook`; se [MCP-verktøyreferansen](/nb-NO/handbok/referanse/mcp-verktoy/).
+Agenter oppretter og kjører playbooks med MCP-verktøyene `create_playbook` og `run_playbook`; se [MCP-verktøyreferansen](/nb-NO/handbok/referanse/mcp-verktoy/).
 
 ## Relaterte veiledninger
 
 - [Bruk planmodus](/nb-NO/handbok/slik-gjor-du/planmodus/): hvordan en agent lager et plandokument med `submit_plan`
 - [Kjør en orkestrering](/nb-NO/handbok/slik-gjor-du/kjor-orkestrering/): livssyklusen med én godkjenning, sett fra samtalen
-- [Opprett en pipeline-mal](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/): når du trenger logikk en playbook ikke kan uttrykke
+- [Opprett en pipeline](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/): når du trenger logikk en playbook ikke kan uttrykke
 - [Overvåk pipeline-kjøringer](/nb-NO/handbok/slik-gjor-du/overvak-pipelines/): motorens visning av en godkjent plan
 
 ## Relaterte konsepter

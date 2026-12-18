@@ -2,193 +2,87 @@
 title: Trabalhar no Plan Studio
 description: Reveja, edite, estime, compare e aprove um plano no editor do Plan Studio e execute playbooks com parâmetros.
 slug: pt-PT/manual/guias/plan-studio
-sourceHash: 9df96d8f10ca86584f3979b84af5eee250719752
+sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
 ---
 
-Este guia mostra como trabalhar com planos no Plan Studio. Para saber o que são
-orquestrações e documentos de plano, consulte
+Para saber o que são orquestrações e documentos de plano, consulte
 [Orquestração](/pt-PT/manual/conceitos/orquestracao/) e
 [Usar o modo plano](/pt-PT/manual/guias/modo-plano/).
 
 ## Abrir um plano
 
-Um plano pertence à conversa que o produziu, por isso é aí que normalmente o
-encontra: a linha do plano na conversa tem uma ação **Abrir** e o Plan Studio
-abre como separador de editor ao lado da conversa.
+Um plano pertence à conversa que o produziu: prima **Aberto** na linha do plano, na conversa, e o Plan Studio abre como separador de editor ao lado dela.
 
-:::note[Não há nenhuma entrada «Planos» na barra lateral]
-Isso é deliberado, não é um lapso. O hub em
-`/workspaces/<workspace-id>/plans` é apenas uma ligação direta navegável, por
-isso marque-o como favorito se quiser uma lista permanente.
-:::
+Para ver todos os planos, escolha **Planos** na paleta de comandos (⌘K).
 
-O hub lista três secções:
-
-- **Planos ativos** — orquestrações, primeiro as propostas, com o respetivo
-  estado, número de passos e número de revisão.
-- **Documentos de plano** — planos que um único agente submeteu com `submit_plan`
-  no [modo plano](/pt-PT/manual/guias/modo-plano/), enquanto estão propostos ou
-  aprovados.
-- **Playbooks** — modelos de plano guardados e parametrizados.
-
-Clique num cartão para o abrir no Plan Studio. A rota é
-`/workspaces/<workspace-id>/plans/<kind>/<plan-id>`, em que `kind` é
-`orchestration` ou `document`, para que também possa criar uma ligação direta
-para um único plano.
-
-Se abriu uma **orquestração**, obtém a área de desenho editável, a linha temporal
-de versões e a barra de aprovação. Se abriu um **documento de plano**, o mesmo
-grafo é apresentado só de leitura — os documentos de plano são criados por
-agentes; é você que os revê, estima e aprova ou rejeita, e um documento aprovado
-mostra o estado de execução em direto de cada nó da orquestração em que foi
-compilado.
+Um **documento do plano** abre em modo de leitura, com as perguntas de esclarecimento que o agente fez e as respostas obtidas acima do grafo; reveja, estime e aprove ou rejeite o documento, e um documento aprovado mostra o estado em tempo real de cada passo.
 
 ## Editar o DAG
 
-É possível editar uma **orquestração** enquanto esta está `proposed`. Todas as
-edições na área de desenho são feitas com o teclado:
+Pode editar uma **orquestração** enquanto estiver proposta. A área de desenho funciona com o teclado:
 
-1. Clique na área de desenho e, em seguida, mova a seleção com as **teclas de
-   seta**.
-2. Prima **n** para adicionar um passo. Este aparece selecionado como «Novo
-   passo»; mude-lhe o nome no inspetor à direita.
-3. Prima **e** no passo que tem de ser executado primeiro e, em seguida, clique
-   no passo dependente (ou selecione-o e prima **Enter**) para ligar uma
-   dependência. Prima **Esc** para abandonar uma ligação pendente.
-4. Prima **x** para cortar a dependência mais recente do passo selecionado, ou
+1. Prima **n** para adicionar um passo. Este aparece selecionado como «Novo passo»; mude-lhe o nome no inspetor à direita.
+2. Prima **e** no passo que tem de ser executado primeiro e, em seguida, clique
+   no passo dependente (ou selecione-o e prima **Enter**) para ligar uma dependência.
+3. Prima **x** para cortar a dependência mais recente do passo selecionado, ou
    alterne dependências exatas no editor de dependências do inspetor.
-5. Prima **Delete** para remover o passo selecionado; as referências a ele são
-   removidas das dependências dos restantes passos.
+4. Prima **Eliminar** para remover o passo selecionado.
 
-No inspetor também pode editar a descrição, o papel e o esquema de saída do
-passo. As edições são guardadas automaticamente como uma nova revisão após uma
-breve pausa; um erro de validação (mostrado na barra de aprovação) bloqueia a
-gravação até o corrigir.
+No inspetor também pode editar a descrição, o papel e o esquema de saída do passo. As edições são guardadas como uma nova revisão após uma breve pausa; um erro de validação, mostrado na barra de aprovação, bloqueia a gravação até o corrigir.
 
-Só os passos de trabalho são editáveis. Os nós estruturais — investigação,
-discussão e síntese — são só de leitura, tal como qualquer passo cujo trabalho já
-tenha sido executado (está marcado como «já executado», porque editá-lo
-bifurcaria o plano).
+Os passos de investigação, discussão e síntese são só de leitura, tal como qualquer passo cujo trabalho já tenha sido executado.
 
-A gravação usa concorrência otimista sobre a revisão de onde partiu. Se o
-orquestrador replanear por baixo de si, a sua gravação é recusada com «o plano
-avançou», em vez de ser fundida ou substituída em silêncio; volte a ler a revisão
-atual e refaça a sua edição. Os replaneamentos iniciados por agentes estão eles
-próprios limitados a um de cada dois minutos, por isso isto continua a ser raro.
-
-:::note
-A área de desenho não permite arrastar para reposicionar: a disposição é
-calculada a partir da estrutura de dependências, por isso «mover» um passo
-significa religar as suas dependências.
-:::
+Se o orquestrador tiver revisto o plano enquanto editava, a gravação é recusada com «O plano avançou». Reabra a revisão atual e refaça a edição.
 
 ## Ler as estimativas de custo, tempo e risco
 
 Prima **Estimar** na barra de aprovação.
 
-- Cada passo na área de desenho recebe um distintivo com um intervalo de custo e
-  a dimensão da amostra que o sustenta, ou «Ainda sem histórico» quando o papel
-  do passo nunca foi executado. Selecione um passo para ver o detalhe completo no
-  inspetor: intervalo de custo com dimensão da amostra, um intervalo de duração e
-  um raio de impacto (ficheiros e símbolos) derivado da proveniência do passo —
-  ou «desconhecido» quando o passo não tem proveniência.
-- A barra de aprovação mostra o total do plano: um intervalo de custo global, um
-  intervalo de duração para o caminho crítico (os ramos paralelos sobrepõem-se,
-  por isso isto não é a soma) e o teto orçamental quando o plano define um.
-- Se apenas alguns passos tiverem histórico, o total é marcado como **parcial** e
-  abrange apenas os passos estimáveis. Se o limite superior da estimativa exceder
-  o teto orçamental, o total fica vermelho com um aviso de que está acima do
-  orçamento.
+- Cada passo recebe um distintivo com um intervalo de custo e o número de execuções anteriores que o sustentam, ou «Ainda sem histórico» quando o respetivo papel nunca foi executado. Selecione um passo para ver o intervalo de duração e o raio de impacto (os ficheiros e símbolos que toca), ou «desconhecido» quando o passo não indica nenhum.
 
-As estimativas são honestas ou não existem: um passo cujo papel não tem histórico
-de execuções concluídas comunica uma dimensão de amostra de zero, sem quaisquer
-intervalos, e é apresentado como desconhecido em vez de ser adivinhado. Trate
-«Ainda sem histórico» como «ninguém sabe», e não como «barato».
-
-O teto orçamental é uma comparação de apresentação em relação a esta estimativa.
-Nada o impõe depois de o plano estar em execução — consulte
-[Gerir custos](/pt-PT/manual/guias/gerir-custos/) para conhecer os controlos que
-realmente travam os gastos.
+Trate «Ainda sem histórico» como «ninguém sabe», não como «barato». O orçamento também retém a execução depois de ela estar em curso; veja [Orquestração](/pt-PT/manual/conceitos/orquestracao/#o-orçamento-retém-a-execução).
 
 ## Comparar uma revisão com uma proposta anterior
 
-Cada edição e cada replaneamento do orquestrador são acrescentados a uma linha
-temporal de revisões só de acréscimo, mostrada no painel **Versões**, à esquerda
-de um plano de orquestração.
+Cada edição e cada revisão feita pelo orquestrador acrescenta-se ao painel **Versões**, à esquerda de um plano de orquestração.
 
-1. Clique numa revisão para a comparar com a proposta atual. Sem qualquer
-   seleção, o painel compara a revisão anterior com a atual.
-2. Leia as diferenças na metade inferior do painel: passos adicionados,
-   removidos ou alterados entre as duas revisões.
-3. Se o plano ainda estiver `proposed`, clique no ícone de rebobinar numa revisão
-   para voltar a ela. Rebobinar guarda essa proposta como uma revisão **nova** —
-   não se perde nada.
-
-Tanto o `propose_orchestration` como o editor recusam alterações a partir do
-momento em que o plano já não está `proposed`, para que uma execução em curso não
-apanhe um replaneamento a meio da execução.
+1. Clique numa revisão para a comparar com a proposta atual.
+2. Se o plano ainda estiver proposto, clique no ícone de rebobinar numa revisão
+   para voltar a ela.
 
 ## Aprovar, rejeitar ou alargar um plano
 
-Na aplicação, um plano proposto é uma única decisão, tomada por inteiro:
-**Aprovar plano** ou **Rejeitar** na barra de aprovação. **Aprovar plano** aprova
-sempre todos os passos — não há forma de selecionar primeiro um subconjunto. A
-aprovação fica bloqueada enquanto a proposta tiver erros de validação, que são
-mostrados ao lado dos botões.
-
-A aprovação é exclusiva do operador. Não existe nenhuma ferramenta MCP para isso, por isso um agente pode propor e rever um plano, mas nunca aprová-lo. Aprovar um plano, guardar uma revisão, **Aprovar selecionados** e **Continuar nó** exigem acesso de escrita aos repositórios do espaço.
+**Aprovar plano** na barra de aprovação aprova todos os passos; **Rejeitar** descarta o plano. Aprovar, guardar uma revisão, **Aprovar selecionados** e **Continuar nó** exigem acesso de escrita aos repositórios do espaço.
 
 Quando uma orquestração está em execução, a barra muda:
 
 - Se um passo parou para perguntar a meio da execução, selecione-o e prima
   **Continuar nó** para o retomar.
-- Prima **Aprovar selecionados** para alargar uma aprovação _parcial_ ao passo
-  selecionado mais tudo de que este depende transitivamente (um passo nunca pode
-  ser aprovado sem as suas dependências). O controlo está na barra de execução de
-  todas as orquestrações; não faz nada quando o plano foi aprovado por inteiro.
-- Prima **Cancelar execução** para parar toda a orquestração. Qualquer pessoa com acesso ao espaço pode.
+- Prima **Cancelar execução** para parar toda a orquestração.
 
-**Continuar nó** e **Aprovar selecionados** pertencem à pessoa em nome de quem a execução age (um administrador do espaço de trabalho, quando age por ninguém).
+**Continuar nó** e **Aprovar selecionados** pertencem à pessoa em nome de quem a execução age (um administrador do espaço de trabalho, quando age por ninguém). Um documento de plano em execução oferece apenas **Cancelar execução**.
 
-Os passos fora de um conjunto aprovado parcial são apresentados como adiados e
-não são executados enquanto não alargar o conjunto.
-
-:::note[As aprovações parciais não podem ter origem na aplicação]
-Uma aprovação parcial só existe quando algo chamou `orchestration.approve` por
-RPC com uma lista `approved_node_keys` explícita. **Aprovar plano** na aplicação
-aprova sempre todos os passos. Os documentos de plano são sempre aprovados por
-inteiro, por isso um documento em execução só oferece **Cancelar execução**.
-:::
+No telemóvel, **Planos** lista os documentos de plano do espaço de trabalho. Aí pode aprovar um plano inteiro ou apenas os passos que selecionar (**Aprovar selecionados e executar**), e aprovar mais passos depois (**Aprovar passos adicionais**).
 
 ## Executar um playbook com parâmetros
 
-Um playbook é um modelo de plano guardado com marcadores `{{param}}` tipados no
-seu objetivo, títulos de passos, descrições e prompts. A substituição é literal —
-não existe nenhuma linguagem de expressões; se precisar de lógica, use antes um
-[pipeline](/pt-PT/manual/guias/criar-pipeline/).
+Um playbook é um modelo de plano guardado com marcadores `{{param}}` no seu objetivo, nos títulos dos passos, nas descrições e nos prompts.
 
-1. Na secção **Playbooks** do hub, prima **Executar** no playbook (ou abra a
-   paleta ⌘K e escolha aí o playbook).
-2. Preencha os parâmetros. Os parâmetros de enumeração são apresentados como
-   listas pendentes; os parâmetros de repo e de agente recebem uma referência de
-   repo ou de agente; os parâmetros opcionais assumem o respetivo valor
-   predefinido.
-3. Escolha o **ticket de âncora** em relação ao qual o plano é proposto e
-   confirme.
+1. Na secção **Playbooks** do hub, prima **Executar** no playbook (ou escolha o playbook na paleta ⌘K).
+2. Preencha os parâmetros.
+3. Escolha o **Ticket de âncora** em relação ao qual o plano é proposto e, em seguida, prima
+   **Propor plano**.
 
-Executar um playbook apenas **propõe** um plano — a orquestração instanciada abre
-no Plan Studio como `proposed` e nada é executado até que o aprove aí. Para
-remover um playbook, prima o ícone do caixote do lixo no respetivo cartão.
+Executar um playbook apenas **propõe** um plano: abre no Plan Studio como proposto e nada é executado até o aprovar.
 
-Os agentes criam e executam playbooks com as ferramentas MCP `create_playbook` e
-`run_playbook`; consulte a
-[referência das ferramentas MCP](/pt-PT/manual/referencia/ferramentas-mcp/).
+Os agentes criam e executam playbooks com as ferramentas `create_playbook` e `run_playbook`;
+consulte a [referência das ferramentas MCP](/pt-PT/manual/referencia/ferramentas-mcp/).
 
 ## Guias relacionados
 
 - [Usar o modo plano](/pt-PT/manual/guias/modo-plano/): como um agente produz um documento de plano com `submit_plan`
 - [Executar uma orquestração](/pt-PT/manual/guias/executar-orquestracao/): o ciclo de vida de aprovar uma só vez, do lado da conversa
-- [Criar um modelo de pipeline](/pt-PT/manual/guias/criar-pipeline/): quando precisa de lógica que um playbook não consegue expressar
+- [Criar um pipeline](/pt-PT/manual/guias/criar-pipeline/): quando precisa de lógica que um playbook não consegue expressar
 - [Monitorizar execuções de pipeline](/pt-PT/manual/guias/monitorizar-pipelines/): a vista do motor de um plano aprovado
 
 ## Conceitos relacionados

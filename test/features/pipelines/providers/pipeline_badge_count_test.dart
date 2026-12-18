@@ -49,7 +49,7 @@ class _FakeRunRepo implements PipelineRunRepository {
 
 PipelineRun _run(String id, PipelineRunStatus status) => PipelineRun(
   id: id,
-  templateId: 'pr_merged_cleanup',
+  pipelineId: 'pr_merged_cleanup',
   workspaceId: 'ws-1',
   status: status,
   startedAt: DateTime(2026, 1, 1, 12),

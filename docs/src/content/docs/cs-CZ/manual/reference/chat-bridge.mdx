@@ -2,53 +2,49 @@
 title: Chatový most
 description: Poskytovatelé, příkazy, přihlašovací údaje, schopnosti, operace RPC a úložiště chatového mostu.
 slug: cs-CZ/prirucka/referencni-prirucka/chatovy-most
-sourceHash: 0d2a6d4f5890ef44f6a957dbb37621e9801a6dfb
+sourceHash: d72fa1f232e7efe4a5f98b7c4449a1ceac5d5e6c
 ---
 
 ## Poskytovatelé
 
 | Poskytovatel | Wire hodnota | Přenos                     | Druh prostoru |
-| ------------ | ------------ | -------------------------- | ------------- |
-| Slack        | `slack`      | Socket Mode (odchozí WSS)  | `slack`       |
+| -------- | ---------- | ------------------------------------------------------------------------- | ---------- |
+| Slack    | `slack`    | Vlastní aplikace: Socket Mode (odchozí WSS). Sdílená aplikace: dlouhé dotazování na Control Center Connect | `slack`    |
 
-**Jediný poskytovatel je Slack.** `ChatProvider` je výčet s jedinou hodnotou a `cc_server` registruje jeden plugin. Schéma, každé vyhledání i každý unikátní index jsou klíčované podle `provider`, takže identifikátory se mezi poskytovateli nekříží a přidání dalšího je změna jen na serveru.
-
-Jedna aplikace na straně poskytovatele na každý **pracovní prostor × poskytovatel**.
+Slack je jediný poskytovatel. Jedna aplikace na straně poskytovatele připadá na **pracovní prostor × poskytovatel**, a to buď vlastní aplikace pracovního prostoru, nebo sdílená aplikace Control Center.
 
 ## Příkazy chatu
 
 Jméno příkazu patří aplikaci (výchozí je `cc`, tedy `/cc`). Admin ho může přejmenovat; most pak používá to jméno, pod kterým byl naposledy zavolán.
 
 | Příkaz                                | Účinek                                                        |
-| ------------------------------------- | ------------------------------------------------------------- |
+| ------------------------------------- | --------------------------------------------------------------------------------------- |
 | `/cc help` (nebo `/cc` bez slovesa)   | Vypíše, co bot umí                                            |
-| `/cc link <code>`                     | Uplatní jednorázový kód a propojí chatovou identitu odesílatele |
-| `/cc ticket <title>`                  | Založí lokální ticket, který nahlásí propojený člen           |
+| `/cc ticket <title>`                  | Připraví návrh ticketu pro odesílatele; ten ho vytvoří v **Nastavení → Vy → Profil → Návrhy ticketů z chatu** |
 | `/cc ticket <title> \| <description>` | Totéž a všechno za prvním `\|` je popis                       |
 | Neznámé sloveso                       | Nahlásí neznámé sloveso a připojí text nápovědy               |
 
 Jak se dostat k agentovi:
 
 | Gesto                           | Chování                                                                                                                |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `@bot …` v kanálu               | Otevře vlákno Slacku a odpovídající prostor Control Center; agent odpoví ve vláknu Slacku                              |
 | Odpověď v propojeném vláknu Slacku | Pokračuje ve stejném prostoru Control Center — zmínka není potřeba                                                 |
 | Obyčejná zpráva v kanálu        | Ignoruje se (není adresovaná botovi a není v propojeném vláknu Slacku)                                                 |
 | Přímá zpráva botovi             | Jeden prostor Control Center na každou konverzaci v přímé zprávě; nastaví nadpis vlákna Slacku a stav „is thinking…“, dokud agent pracuje |
+| Propojovací kód v přímé zprávě botovi    | Uplatní kód; člen potvrdí profil odesílatele v Control Center                                                 |
 
 ## Pole přihlašovacích údajů (Slack)
 
-Deklaruje je deskriptor poskytovatele. Z něj se generuje dialog připojení a podle něj se kontroluje odeslání.
-
-| Id pole              | Popisek                         | Povinné | Prefix  | Kde leží                                                        |
-| -------------------- | ------------------------------- | ------- | ------- | --------------------------------------------------------------- |
-| `botToken`           | Bot user OAuth token            | Ano     | `xoxb-` | OAuth & Permissions                                             |
-| `appToken`           | App-level token                 | Ano     | `xapp-` | Basic Information → App-Level Tokens, scope `connections:write` |
-| `configRefreshToken` | App configuration refresh token | Ne      | `xoxe`  | App configuration tokens on api.slack.com/apps                  |
+| Id pole              | Popisek v dialogu                      | Povinné | Prefix  | Kde leží                                                        |
+| -------------------- | -------------------------------------- | -------- | ------- | --------------------------------------------------------------- |
+| `botToken`           | **Token bota**                          | Ano      | `xoxb-` | OAuth & Permissions                                             |
+| `appToken`           | **Token na úrovni aplikace**                    | Ano      | `xapp-` | Basic Information → App-Level Tokens, scope `connections:write` |
+| `configRefreshToken` | **Konfigurační token aplikace (volitelný)** | Ne      | `xoxe`  | Konfigurační tokeny aplikace na api.slack.com/apps                  |
 
 `configRefreshToken` je přihlašovací údaj pro správu aplikace: bez něj připojení funguje, ale bota z Control Center nejde vytvořit ani upravit. Při každém použití se otočí a otočená hodnota se uloží hned.
 
-Hodnoty se oříznou, nedeklarované klíče se zahodí a nesoulad prefixu se odmítne stejnou větou na klientovi i na serveru. Povinná pole musí být při každém připojení vyplněná; prázdné volitelné pole nechá uloženou hodnotu, jak byla.
+Hodnoty se oříznou, nedeklarované klíče se zahodí a nesoulad prefixu se odmítne. Povinná pole musí být při každém připojení vyplněná; prázdné volitelné pole nechá uloženou hodnotu, jak byla.
 
 ## Požadavky na aplikaci Slack
 
@@ -76,7 +72,7 @@ message.groups
 message.im
 ```
 
-Strukturální nastavení, které Control Center vynutí, když aplikaci vytváří nebo upravuje: zapnutý Socket Mode, žádná request URL, Messages tab zapnutá a zapisovatelná, bot `always_online`, požadované scopes a události sloučené do toho, co aplikace už má (nikdy se neodečítají), a jeden příkaz s lomítkem s popisem `File a ticket or link your Control Center account` — značka, podle které se v exportovaném manifestu pozná vlastní příkaz Control Center.
+Strukturální nastavení, které Control Center vynutí, když aplikaci vytváří nebo upravuje: zapnutý Socket Mode, žádná request URL, Messages tab zapnutá a zapisovatelná, bot `always_online`, požadované scopes a události sloučené do toho, co aplikace už má (nikdy se neodečítají), a jeden příkaz s lomítkem s popisem `Draft a Control Center ticket`, který označí vlastní příkaz Control Center.
 
 ## Stavy připojení
 
@@ -87,11 +83,9 @@ Strukturální nastavení, které Control Center vynutí, když aplikaci vytvá�
 | Živě             | `connected`    | Přenos běží a přijímá události                                  |
 | Chyba připojení  | `error`        | Uložené, ale selhává; vedle se ukáže vlastní chyba poskytovatele |
 
-Opětovné připojení je exponenciální backoff s jitterem, nanejvýš 30 sekund. Když socket otočí sám poskytovatel, most se připojí znovu hned a backoff přitom nezvyšuje. Odmítnuté přihlašovací údaje (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`, `token_expired`, `invalid_app_id`) nebo chybějící scope jsou konečné: most přestane zkoušet znovu, dokud nepřijdou nové přihlašovací údaje.
+Opětovné připojení je exponenciální backoff s jitterem, nanejvýš 30 sekund. Když socket otočí sám poskytovatel, most se připojí hned, bez eskalace backoffu. Odmítnuté přihlašovací údaje (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`, `token_expired`, `invalid_app_id`) nebo chybějící scope jsou konečné: most přestane zkoušet znovu, dokud nepřijdou nové přihlašovací údaje.
 
 ## Schopnosti poskytovatele (Slack)
-
-Most je napsaný proti nejbohatší ploše a podle chybějící schopnosti ubírá.
 
 | Schopnost                 | Slack  | Účinek, když chybí                                                                             |
 | ------------------------- | ------ | ---------------------------------------------------------------------------------------------- |
@@ -105,33 +99,24 @@ Most je napsaný proti nejbohatší ploše a podle chybějící schopnosti ubír
 | `maxMessageLength`        | 39 000 | Delší odpovědi se zkrátí a odkážou do Control Center                                           |
 | `maxStreamChunkLength`    | 3 800  | Přírůstky se dělí na hranici odstavce, řádku nebo mezery                                        |
 
-Ohlášené streamování ještě není slíbené: to Slacku potřebuje funkci Agents & AI Apps na placeném plánu. Odmítnutí v okamžiku volání (`streaming_not_supported`, `feature_not_enabled`, `paid_only`, …) se pamatuje po celou dobu života spojení a navenek je `streamingAvailable: false`. Karty úkolů Slacku jedou stejným voláním, takže Slack, který odmítne režim zobrazení karty, si stream nechá a o kartu přijde jen jednou, po celou dobu života spojení.
+Streamování ve Slacku potřebuje funkci Agents & AI Apps na placeném plánu. Odmítnutí v okamžiku volání (`streaming_not_supported`, `feature_not_enabled`, `paid_only`, …) se pamatuje po celou dobu života spojení a navenek se ukáže jako `streamingAvailable: false`. Slack, který odmítne karty úkolů, si stream ponechá a přijde jen o kartu, po celou dobu života spojení.
 
-Stream musí taky pojmenovat čtenáře, pro kterého je. Slack v **kanálu** (v přímé zprávě ne) vyžaduje jak příjemce, tak jeho tým, jinak otevření odmítne s `missing_recipient_user_id` / `missing_recipient_team_id`. To je odmítnutí jednoho volání, takže most to zkouší dál a tah mezitím dorazí jako jedna odeslaná odpověď. Příjemce je ten, kdo se ptal, vzatý z příchozí zprávy (jeho tým, ne tým aplikace, takže se kanál Slack Connect rozřeší správně). U tahu, který z chatu nikdo nespustil — práce spuštěná v Control Center na už propojené konverzaci — je to člen, jehož propojení ten most vytvořilo; když si mezitím chatový účet odpojil, ten tah se odešle celý, bez streamování.
+V **kanálu** otevře Slack stream jen pro pojmenovaného příjemce a tým; DM nic z toho nepotřebuje. Příjemcem je ten, kdo se zeptal. U tahu spuštěného v Control Center na už propojené konverzaci je to člen, jehož propojení vytvořilo most; pokud se mezitím odpojil, tah se odešle celý najednou.
 
 ## Karty úkolů
 
-Jedna seskupená karta na tah agenta (`task_display_mode: plan`), s řádkem na každý krok. Každý řádek je `task_update` z `id` + `title` + `status`, plus jednorázové `details`, až je myšlenka hotová. `details` a `output` se stejným id se spojí bez oddělovače, takže `details` se pošlou jednou a `output` se nikdy nestreamuje. Nadpis plánu je požadavek; odpověď je pozdější samostatný přírůstek s kusem `markdown_text`.
+Jedna seskupená karta na tah agenta, s řádkem pro každý krok:
 
 | Část           | Obsah                                                                                                                                                         |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Nadpis plánu   | Na co se ptalo                                                                                                                                                |
-| Řádek přípravy | `Working on it…`, pak `Cloning …`, pak `Starting the agent…` — jeden řádek, nadpis se nahrazuje                                                               |
-| Řádek uvažování | `Thinking…`, přidá se, když agent začne uvažovat; myšlenka jsou `details` tohoto řádku, odeslané jednou, když uvažování skončí                                 |
-| Řádky nástrojů | Jeden na nástroj (`Bash which swift`), jedinečné id, takže stojí vedle sebe                                                                                   |
+| Řádek přípravy | `Working on it…`, pak popis přípravy níže — jeden řádek, nadpis se nahrazuje |
+| Řádek uvažování | `Thinking…`, přidá se, když agent začne uvažovat; krátká myšlenka (až 256 znaků) se přidá, až uvažování skončí |
+| Řádky nástrojů | Jeden na nástroj (`Bash which swift`) |
 | Stav           | Probíhá, dokud řádek běží; hotovo, když začne další řádek nebo tah skončí; chyba u selhání, přerušení a limitu tahů                                            |
 | Výzva k akci   | `View in Control Center` jako koncový řádek, když tah skončí — chybí, dokud práce ještě běží, a chybí, když server nemá dosažitelnou veřejnou URL             |
 
-Co karta nikdy nenese: výstup nástroje, argument mimo ten seznam povolených, ani nic přečteného z databáze. Uvažování v próze jsou jen podrobnosti řádku `Thinking…` (strop 256 znaků), ne tělo zprávy. Karta, která by neřekla nic nového, se neposílá znovu. Zmínka otevře stream hned, aby vlákno Slacku nemlčelo; tah, který pak nevyprodukoval vůbec žádný text, tu samou kartu uzavře krátkou poznámkou, místo aby poslal druhou zprávu. Tah bez textu v prostoru, který stream nikdy neotevřel (žádné karty, nebo streamování už odmítnuté), pořád odešle jednu zprávu s hotovou kartou a poznámkou.
-
-Streamované a odeslané karty jsou jiné payloady:
-
-| Podoba       | Tvar                                                 | Próza                                            |
-| ------------ | ---------------------------------------------------- | ------------------------------------------------ |
-| Streamovaná  | `plan_update` plus kusy `task_update` klíčované `id` | Obyčejný řetězec, strop 256 znaků na kus         |
-| Odeslaná     | Blok `plan`, který obaluje `task_card` klíčované `task_id` | Rich text                                   |
-
-Zacházení se selháním:
+Karta nikdy neobsahuje výstup nástroje. Tah, který nevyprodukoval žádný text, dokončí kartu krátkou poznámkou (běh selhal, byl přerušen, nebo se zastavil na limitu tahů).
 
 | Situace                                      | Chování                                                                                                                     |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -139,11 +124,9 @@ Zacházení se selháním:
 | Poskytovatel odmítne i prózu                 | Stream se zavře a odpověď se odešle celá                                                                                    |
 | Stream se přeruší poté, co část odpovědi dorazila | Stream se zavře a nic se neposílá znovu                                                                                 |
 
-Viz [Chatové mosty](/cs-CZ/prirucka/koncepty/chatove-mosty/), proč se payload dělí právě takhle.
+### Popis přípravy
 
-### Příprava, než existuje tah
-
-Karta se otevře, když je zmínka přijata, před klonováním a před prvním tokenem; tah, který následuje, převezme stejnou kartu a stejný stream. Další hlášení přichází z `SpaceProvisioningChanged` na sběrnici doménových událostí — stejný postup, který čte banner přípravy na desktopu z řádku prostoru.
+Karta se otevře, když je zmínka přijata, ještě před klonováním a před prvním tokenem; následující tah převezme stejnou kartu.
 
 | Stav přípravy               | Hlášení                                                        |
 | --------------------------- | -------------------------------------------------------------- |
@@ -158,123 +141,125 @@ Karta se otevře, když je zmínka přijata, před klonováním a před prvním 
 | `failed`                    | `Workspace setup failed — details are in Control Center.`      |
 | `cancelled`                 | `Workspace setup was stopped — details are in Control Center.` |
 
-Hlášení přípravy potřebuje všechny čtyři podmínky:
-
-| Podmínka                                  |
-| ----------------------------------------- |
-| Poskytovatel vykresluje karty             |
-| Na tomhle spojení je streamování dostupné |
-| V prostoru běží chatový požadavek         |
-| Žádná karta tam už tah nehlásí            |
-
-Požadavek zůstane rozpracovaný, dokud nezačne tah nebo příprava neselže. Událost `ready` bez už otevřené karty znamená prostor, který už připravený je, a zůstane zticha. Příprava, na kterou v chatu nikdo nečeká — konverzace otevřená v aplikaci, nebo přerušená a obnovená při startu — kartu nevyrobí vůbec.
+Popis přípravy se zobrazí jen tehdy, když poskytovatel karty zobrazuje, streamování je na spojení dostupné a na tomto prostoru čeká chatový požadavek. Příprava, na kterou nikdo v chatu nečeká (konverzace otevřená v aplikaci, nebo ta, která zůstala viset a obnovila se při startu), nevytvoří žádnou kartu.
 
 ## Odrazová stránka `/open`
 
-Chatové produkty v odkazu přijmou `http(s)` a nic jiného, takže výzva k akci nemůže pojmenovat schéma desktopu přímo.
-
-| Vlastnost  | Hodnota                                                                                                                                     |
+| Vlastnost | Hodnota                                                                                  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Trasa      | `GET /open/workspaces/<workspaceId>/(spaces\|tickets)/<id>`                                                                                 |
 | Původ      | Odvozený z veřejné URL serveru (`ws` → `http`, `wss` → `https`); loopback se zachová                                                        |
 | Odpověď    | Malá HTML stránka no-store, která přejde na `control-center://workspaces/<workspaceId>/(spaces\|tickets)/<id>` a ukáže ruční tlačítko |
 | Kontrola   | Identifikátory musí odpovídat `[A-Za-z0-9_.-]{1,128}`; cokoli jiného je 404                                                                 |
-| Přístup    | Veřejná a netečná — nečte žádnou databázi, takže neprozradí, jestli záznam existuje; autorizaci udělá aplikace, kterou otevře               |
+| Přístup | Veřejná a netečná — nečte žádnou databázi; autorizaci udělá aplikace, kterou otevře |
 
 ## Pole profilu bota
 
-| Pole               | Limit        | Poznámky                                                                                          |
-| ------------------ | ------------ | ------------------------------------------------------------------------------------------------- |
-| `appName`          | 1–35 znaků   | Výchozí `Control Center · <workspace name>`                                                       |
-| `botDisplayName`   | 1–80 znaků   | Výchozí `control-center`                                                                          |
-| `description`      | ≤ 140 znaků  |                                                                                                   |
-| `agentDescription` | ≤ 300 znaků  | Zobrazí se nad přímou zprávou s botem                                                             |
-| `command`          | ≤ 32 znaků   | Normalizace: úvodní lomítka pryč, malá písmena, `[^a-z0-9_-]` se odstraní, prázdný výsledek spadne na `cc` |
-| `agentEnabled`     | —            | Jestli se vystavuje rozhraní přímých zpráv a agenta                                               |
+| Pole               | Popisek v dialogu                        | Limit       | Poznámky                                                                                          |
+| ------------------ | ---------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------- |
+| `appName`          | **Název aplikace**                             | 1–35 znaků  | Výchozí `Control Center · <workspace name>`                                                       |
+| `botDisplayName`   | **Jméno bota (co členové píší za @)** | 1–80 znaků  | Výchozí `control-center`                                                                          |
+| `description`      | **Krátký popis**                    | ≤ 140 znaků |                                                                                                   |
+| `agentDescription` | **Co bot říká, že umí**          | ≤ 300 znaků | Zobrazí se nad přímou zprávou s botem                                                             |
+| `command`          | **Slash příkaz**                        | ≤ 32 znaků  | Normalizace: úvodní lomítka pryč, malá písmena, `[^a-z0-9_-]` se odstraní, prázdný výsledek spadne na `cc` |
+| `agentEnabled`     | **Přímé zprávy**                      | —           | Zda se vystavuje rozhraní přímých zpráv a agenta                                                        |
 
-Prázdné pole znamená „nech to být“: uložená hodnota zůstane. Limity jsou limity Slacku, nejpřísnější z produktů, které se modelují.
+Prázdné pole znamená „nech to být“, ne „vymaž to“.
 
 ## Kódy propojení
 
 | Vlastnost | Hodnota                                                                                  |
-| --------- | ---------------------------------------------------------------------------------------- |
+| -------- | ---------------------------------------------------------------------------------------- |
 | Délka     | 6 znaků                                                                                  |
 | Abeceda   | `23456789ABCDEFGHJKLMNPQRSTVWXYZ` (bez `0`/`O`, `1`/`I`, `U`)                            |
 | Platnost  | 15 minut                                                                                 |
 | Použití   | Jedno                                                                                    |
+| Uplatněno | Odeslané samotné v přímé zprávě botovi, pak potvrzené nebo odmítnuté v Control Center |
+| Žadatel | Plný člen připojeného pracovního prostoru Slacku (žádní hosté, žádné další organizace) |
 | Úložiště  | V paměti — restart serveru zneplatní ještě neuplatněné kódy                              |
 | Rozsah    | Jeden pracovní prostor a jeden poskytovatel; vystavení nového kódu zneplatní předchozí kód člena |
 
-Uplatnění se páruje bez ohledu na velikost písmen. Neznámý kód, prošlý kód, kód z cizího pracovního prostoru a kód pro špatného poskytovatele selžou schválně stejně.
+Neznámé, prošlé, odmítnuté kódy, kódy z cizího pracovního prostoru a kódy pro jiného poskytovatele selžou se stejnou odpovědí.
 
 ## Způsoby propojení
 
 | Způsob | Wire    | Jak                                                                            |
-| ------ | ------- | ------------------------------------------------------------------------------ |
-| Kód    | `code`  | Člen uplatnil `/cc link <code>`                                                 |
-| E-mail | `email` | Ověřený e-mail poskytovatele se shodoval s uživatelem, který už je členem pracovního prostoru |
+| ------ | ------- | -------------------------------------------------------------------------------------------- |
+| Kód    | `code`  | Člen poslal botovi propojovací kód a potvrdil profil v Control Center |
+| E-mail | `email` | Potvrzený e-mail poskytovatele se shodoval s ověřeným e-mailem uživatele, který je už členem pracovního prostoru |
+
+## Návrhy ticketů
+
+| Vlastnost | Hodnota                                                                                  |
+| -------- | ------------------------------------------------------------- |
+| Vytvořeno | `/cc ticket …`, od propojeného člena s rolí pro zápis |
+| Vidí | Jen člen, který příkaz spustil |
+| Platnost | 24 hodin |
+| Limit | 200 na pracovní prostor; nejstarší se zahodí jako první |
+| Úložiště | V paměti; restart serveru zahodí každý návrh |
+| Stane se | Lokální ticket nahlášený tímto členem, po kliknutí na **Vytvořit ticket** |
 
 ## Operace RPC
 
-Všechny jsou v rozsahu pracovního prostoru. Server je bezstavový, takže každé volání nese vlastní `workspace_id` v argumentech; dispatcher odmítne operaci v rozsahu pracovního prostoru, která ho vynechá, ještě než se otevře jakákoli databáze. Přihlašovací údaje putují jen _dovnitř_ — čtení stavu je nikdy nevrátí.
+Všechny jsou vázané na pracovní prostor. Přihlašovací údaje se posílají pouze _dovnitř_; čtení stavu je nikdy nevrací.
 
 | Operace                 | Druh        | Minimální role                                 | Třídy akcí                      |
-| ----------------------- | ----------- | ---------------------------------------------- | ------------------------------- |
+| ------------------------- | ----------- | ---------------------------------------------- | ------------------------------- |
 | `chat.providers`        | read        | `guest`                                        | —                               |
 | `chat.status`           | read        | `guest`                                        | —                               |
 | `chat.connect`          | mutate      | `admin`                                        | `secretAccess`, `networkEgress` |
 | `chat.disconnect`       | destructive | `admin`                                        | `secretAccess`                  |
 | `chat.listUserLinks`    | read        | `guest`                                        | —                               |
-| `chat.beginUserLink`    | mutate      | `member`                                       | —                               |
+| `chat.beginUserLink`      | mutate      | `viewer`                                       | —                               |
+| `chat.pendingUserLink`    | read        | `viewer`                                       | —                               |
+| `chat.confirmUserLink`    | mutate      | `viewer`                                       | —                               |
+| `chat.declineUserLink`    | mutate      | `viewer`                                       | —                               |
 | `chat.unlinkUser`       | mutate      | `member` pro sebe, `admin` pro kohokoli jiného | —                               |
+| `chat.ticketDrafts`       | read        | `member`                                       | —                               |
+| `chat.confirmTicketDraft` | mutate      | `member`                                       | —                               |
+| `chat.discardTicketDraft` | mutate      | `member`                                       | —                               |
 | `chat.createApp`        | mutate      | `admin`                                        | `secretAccess`, `networkEgress` |
 | `chat.setupLink`        | read        | `admin`                                        | —                               |
 | `chat.botProfile`       | read        | `admin`                                        | `networkEgress`                 |
 | `chat.updateBotProfile` | mutate      | `admin`                                        | `networkEgress`                 |
 
-Čtecí operace dědí podlahu `guest` ze svého druhu; mutace bez výslovné podlahy vyžadují `member`.
+`chat.beginUserLink` vždy vystaví kód pro identitu volajícího a operace s propojením a návrhy působí jen na vlastní kód a návrhy volajícího. `chat.updateBotProfile` vrátí `remaining_step` jen tehdy, když nějaký krok zbývá (typicky nová instalace). Přidání sdílené aplikace Control Center jde přes přihlášení Connectu, ne přes operaci `chat.*`.
 
-`chat.setupLink` složí URL pro vytvoření aplikace u poskytovatele z profilu bota. Nedeklaruje třídu akce, protože nečte žádné tajemství a nikam nevolá — jediné volání udělá prohlížeč uživatele.
+Reaktivní dotazy:
 
-Plochu doplňuje jeden reaktivní dotaz:
-
-| Dotaz                 | Druh  | Vysílá                                                   |
-| --------------------- | ----- | -------------------------------------------------------- |
-| `chat.watchUserLinks` | watch | Seznam, znovu odeslaný, kdykoli se propojení přidá nebo odebere |
-
-Existuje proto, že propojení se děje na _druhé_ straně: člen napíše jednorázový kód botovi, takže žádná odpověď klientovi tu zprávu nést nemůže. Seznam v nastavení i otevřený dialog „Propojit účet `{provider}`“ ho oba sledují a dialog se přepne na potvrzení v okamžiku, kdy dorazí vlastní propojení člena.
-
-`chat.beginUserLink` vždy vystaví kód pro identitu volajícího. `chat.updateBotProfile` vrátí `remaining_step` jen tehdy, když nějaký krok zbývá (typicky nová instalace); když pole chybí, úprava už platí.
-
-`chat.providers` vrátí jednu položku na nabízeného poskytovatele — deskriptor a, když existuje, stav připojení. Všechno, co vykreslí nastavení, pochází z toho payloadu, a proto je přidání poskytovatele změna jen na serveru.
+| Dotaz                       | Minimální role | Vysílá                                                        |
+| --------------------------- | -------- | ------------------------------------------------------------ |
+| `chat.watchUserLinks`       | `guest`  | Seznam, znovu odeslaný, kdykoli se propojení přidá nebo odebere |
+| `chat.watchPendingUserLink` | `viewer` | Čekající kód volajícího, včetně nároku k potvrzení  |
+| `chat.watchTicketDrafts`    | `member` | Návrhy ticketů volajícího                                   |
 
 ## Úložiště
 
 | Co                             | Kde                                                                                                          |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| -------------------------- | ---------------------------------------------------------------- |
 | Přihlašovací údaje spojení     | `<dataDir>/<workspaceId>/chat_credentials/<provider>.json`                                                   |
 | Nedokončené vedené nastavení   | `<dataDir>/<workspaceId>/chat_credentials/<provider>_setup.json`                                             |
 
-Přihlašovací údaje leží vedle databáze pracovního prostoru, ne v ní: smazání pracovního prostoru vezme chatové tokeny s sebou a `workspace.export` nebo záloha kopíruje `workspace.db` — takže pracovní prostor předaný někomu jinému v sobě nenese živé tokeny bota. Zápisy jsou atomické (dočasný soubor a přejmenování) a práva se stáhnou jen na vlastníka.
+Oba se zapisují atomicky a jen pro vlastníka, vedle databáze pracovního prostoru, ne uvnitř ní, takže export nebo záloha databáze neobsahuje živé tokeny bota.
 
 ## Tabulky databáze
 
-Obě žijí v databázi pracovního prostoru, takže čtení napříč pracovními prostory se nezkompiluje.
+Oba jsou uložené v databázi pracovního prostoru.
 
 `chat_space_links` — jedna externí konverzace ↔ jeden prostor Control Center:
 
-| Sloupec                                                | Poznámky                                                                   |
-| ------------------------------------------------------ | -------------------------------------------------------------------------- |
-| `id`                                                   | UUID v4                                                                    |
-| `workspace_id`                                         | Rozsah pracovního prostoru                                                 |
-| `provider`                                             | `ChatProvider.wire`                                                        |
+| Sloupec                                | Poznámky                                        |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `id`                                   | UUID v4                                         |
+| `workspace_id`                         | Rozsah pracovního prostoru                      |
+| `provider`                                             | Hodnota poskytovatele v protokolu                                                              |
 | `external_team_id`                                     | Tým Slacku `T…`, prázdné u poskytovatelů, kteří ten pojem nemají           |
 | `external_channel_id`                                  | Kanál Slacku `C…`, skupina `G…`, přímá zpráva `D…`                         |
 | `external_thread_id`                                   | Kotva vlákna Slacku, nebo null, když je kotvou celá konverzace (přímé zprávy bota) |
 | `cc_space_id`                                          | `REFERENCES spaces(id) ON DELETE CASCADE`                                  |
 | `created_by_user_id`, `created_at`, `last_activity_at` |                                                                            |
 
-Unikátní na `(workspace_id, provider, external_channel_id, external_thread_id)`, s částečným indexem, který totéž vynutí pro prázdná id vlákna (SQLite bere hodnoty NULL jako různé).
+Unikátní na `(provider, external_channel_id, external_thread_id)`, s částečným indexem, který totéž vynutí pro prázdná id vlákna.
 
 `chat_user_links` — jeden externí člen ↔ jeden uživatel Control Center:
 
@@ -282,49 +267,25 @@ Unikátní na `(workspace_id, provider, external_channel_id, external_thread_id)
 | -------------------------------------- | ----------------------------------------------- |
 | `id`                                   | UUID v4                                         |
 | `workspace_id`                         | Rozsah pracovního prostoru                      |
-| `provider`                             | `ChatProvider.wire`                             |
+| `provider`                                             | Hodnota poskytovatele v protokolu                                                              |
 | `external_team_id`, `external_user_id` | Člen Slacku `U…`                                |
 | `user_id`                              | Uživatel Control Center (globální, proto bez cizího klíče) |
 | `method`                               | `code` nebo `email`                             |
 | `linked_at`                            |                                                 |
 
-Unikátní na `(workspace_id, provider, external_team_id, external_user_id)` a na `(workspace_id, provider, user_id)` — přiřazení je v obou směrech jednoznačné, přičemž jeden člověk může být propojený u několika poskytovatelů.
-
-Propojení je určení identity, **ne** udělení přístupu: členství se kontroluje znovu při každé příchozí události, takže propojení člena, který byl mezitím odebrán, skončí odmítnutím.
-
-## Druh prostoru a metadata zprávy
-
-Propojený prostor vznikne s `SpaceKind` poskytovatele (`slack`). Chová se jako obyčejný prostor pro člověka — oznamovaný a řazený do sekcí jako `topic` — a `isExternalChat` je kontrola, kterou projde každé chování (zrcadlení, odznaky, uchovávání).
-
-Každá zpráva, kterou most přinese, nese razítko `metadata['chat']`:
-
-```json
-{
-  "chat": {
-    "provider": "slack",
-    "teamId": "T024BE7LD",
-    "channelId": "C0G9QF9GW",
-    "threadId": "1700000000.000100",
-    "messageId": "1700000000.000200",
-    "userId": "U024BE7LH",
-    "userLabel": "sam"
-  }
-}
-```
-
-Razítko je taky ochrana proti ozvěně: odchozí zrcadlo přeskočí každou zprávu, která ho nese, a právě to zabrání tomu, aby se příchozí chatová zpráva poslala rovnou zpátky.
+Unikátní na `(provider, external_team_id, external_user_id)` a na `(provider, user_id)`: jeden účet chatu na uživatele a jeden uživatel na účet chatu, u každého poskytovatele.
 
 ## Chování předávání
 
 | Chování                                | Detail                                                                                                         |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Co jde ven                             | Jen **text** agenta a stavový řádek karty úkolu. Próza uvažování a výstup nástroje zůstanou v Control Center   |
-| Kadence streamování                    | Při běhu tahu nejvýš jedno odeslání za sekundu; karta a text, který vysvětluje, jedou stejným voláním          |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Co jde ven                             | Jen **text** agenta a samotná karta úkolu. Výstup nástrojů zůstává v Control Center                                       |
+| Kadence streamování                    | Jedno odeslání za sekundu, dokud tah běží                                                                             |
 | Lidské zprávy napsané v Control Center | Zrcadlí se do propojeného vlákna s předponou zobrazovaného jména autora                                        |
-| Prázdné tahy                           | Nahlásí se krátkou poznámkou (běh selhal, byl přerušen, nebo zastavil na limitu tahů), ne tichem               |
+| Ochrana před ozvěnou                   | Zprávy přijaté z chatu jsou označené a nikdy se nezrcadlí zpět ven                                             |
 | Deduplikace                            | Klíčem je vlastní id události poskytovatele; pamatuje se posledních 512                                        |
 | Vstupní agent                          | Nová propojená konverzace probudí agenta CEO pracovního prostoru, jinak jeho prvního agenta, jinak nikoho      |
-| Pojmenování prostoru                   | `#channel · <request>` pro vlákno kanálu Slacku, `Slack DM · <request>` pro přímou zprávu, nadpisy se stropem 48 znaků |
+| Pojmenování prostoru                   | `#channel · <request>` pro vlákno kanálu Slacku, `Slack DM · <request>` pro přímou zprávu; část s požadavkem je omezená na 48 znaků |
 | Izolace selhání                        | Jedna špatná událost most neshodí; spojení dál obsluhuje každou další konverzaci                               |
 
 ## Viz také

@@ -1,162 +1,67 @@
 ---
 title: Sett opp pipeline-utløsere
-description: Koble en mal til å starte på en domenehendelse, en tidsplan eller en innkommende webhook — fra nodebiblioteket og inspektøren til den valgte utløseren.
+description: Koble en pipeline til å starte på en domenehendelse, en tidsplan eller en innkommende webhook – fra nodebiblioteket og inspektøren for den valgte utløseren.
 slug: nb-NO/handbok/slik-gjor-du/pipeline-utlosere
-sourceHash: b97903070a8b7975609ae2c287cdc71b20b39db6
+sourceHash: bdc2880e936e24b7f918f66f754b5faaa6ff527c
 ---
 
-En utløser er det som starter en pipeline. Hver av dem er en node på lerretet,
-dratt inn fra **Utløsere**-delen av nodebiblioteket. Når du velger den noden,
-åpnes inspektøren dens til høyre — det finnes ingen alltid synlig utløserliste,
-ingen utløserfane og ingen utløserskjerm.
-
-## Åpne en utløserinspektør
-
-1. Gå til **Innstillinger → Arbeidsområde → Pipeline-maler**.
-2. Trykk på blyanten på raden til malen for å åpne redigereren.
-3. Velg en utløsernode på lerretet. Panelet til høyre vises med innstillingene
-   til den utløseren. Når ingenting er valgt, er panelet skjult.
+En utløser er det som starter en pipeline. Hver av dem er en node på lerretet, dratt inn fra **Utløsere**-delen av nodebiblioteket. Innstillingene for den ligger i panelet som åpnes når du velger den.
 
 ## Legg til en utløser
 
-**Utløsere**-delen av nodebiblioteket lister opp hver starttype som sin egen
-node: manuell, tidsplan, webhook og ett kort per domenehendelse. Søk etter
-`merged`, `ticket` eller typenavnet (`PrMerged`), og dra kortet over på
-lerretet. En ny mal viser også en spøkelsesflis **Legg til en utløser** ved
-inngangsankeret — velg fra den samme søkbare listen.
+1. Gå til **Innstillinger → Arbeidsområde → Pipelines** og klikk på pipelinen for å åpne redigeringsverktøyet.
+2. I **Utløsere**-delen av nodebiblioteket søker du etter utløseren (`merged`, `ticket`, `schedule`) og drar den over på lerretet.
+3. Koble utløseren til det første steget den skal starte.
+4. Velg utløseren og slå på **På**. En ny tidsplan-, webhook- eller hendelsesutløser starter deaktivert, slik at den ikke kan utløses før du har konfigurert den.
 
-Utløseren settes inn med en gang. Nye automatiske utløsere opprettes deaktivert,
-slik at et slipp ikke starter en kjøring før du har konfigurert den. Bruk
-**På**-bryteren i inspektøren til å slå den på, eller søppelbøtteikonet til å
-slette den.
+Utløserinnstillinger lagres etter hvert som du endrer dem. For å fjerne en utløser velger du den og trykker **Slett** (søppelbøtteikonet).
 
-:::note[Én utløser per hendelsestype]
-`pipeline_triggers` er unik på arbeidsområde, hendelsestype og mal. En
-hendelsestype du allerede har koblet opp, forsvinner fra velgeren. Alle
-webhook-utløsere deler den syntetiske hendelsestypen `webhook`, så en mal kan ha
-høyst én webhook.
-:::
+- En pipeline har én utløser per hendelsestype og høyst én webhook.
+- Å slå på en tidsplan, webhook eller hendelsesutløser krever en arbeidsområdeadministrator, med mindre hvert steg i pipelinen bare ruter, venter på en godkjenning, sender en melding eller et varsel, eller indekserer kode. En kjøring som en slik utløser starter, handler for arbeidsområdet og ikke for en person.
+- På en innebygd pipeline kan du slå utløserne av eller på og endre en tidsplan eller et filter, men ikke legge til eller fjerne utløsere.
+
+Hver utløser eier sine egne forbindelser: **Manuell kjøring** kan gå gjennom en betingelse som **Tidsplan** hopper over, før begge når samme arbeid.
 
 ## Tillat manuell kjøring
 
-Slipp ned **Manuell kjøring** (eller velg den fra spøkelsesflisen) og slå på
-**På** i inspektøren dens. Det er dette som gjør at malen vises i
-kjøringsvelgeren. Det er ikke et spesialtilfelle — bryteren skriver en helt
-vanlig utløserrad med hendelsestypen `manual`. Den lagres umiddelbart; det er
-ingenting å lagre.
-
-Den samme bryteren ligger bak **Manuell kjøring** i toppteksten til
-redigereren, der den står sammen med malens deklarerte inndata.
+Legg til **Manuell kjøring** og slå på **På**. Pipelinen vises da i kjøringsstarteren. En ny pipeline har allerede én. Panelet har også pipelinens **Inndata**.
 
 ## Ved en hendelse
 
-Disse hendelsene starter en kjøring:
+Legg til hendelsens utløser, for eksempel **PR sammenslått**, **Sak tildelt** eller **Miljø klart**. [Referansen for domenehendelser](/nb-NO/handbok/referanse/domenehendelser/) lister alle 24 hendelsene og variablene hver av dem gir til kjøringen som `{{key}}`.
 
-| Etikett i velgeren        | Hendelse                   |
-| ------------------------- | -------------------------- |
-| Ekstern PR åpnet          | `ExternalPrDetected`       |
-| PR publisert              | `PullRequestPublished`     |
-| PR-status endret          | `PullRequestStatusChanged` |
-| PR sammenslått            | `PrMerged`                 |
-| Melding mottatt           | `MessageReceived`          |
-| Sak opprettet             | `TicketCreated`            |
-| Sakstatus endret          | `TicketStatusChanged`      |
-| Sak tildelt               | `TicketAssigned`           |
-| Sak fullført              | `TicketCompleted`          |
-| Sak mislyktes             | `TicketFailed`             |
-| Sak avbrutt               | `TicketCancelled`          |
-| Budsjettgrense krysset    | `BudgetThresholdCrossed`   |
-| Arkiv lagt til            | `RepoAdded`                |
-| Møteopptak stoppet        | `MeetingRecordingStopped`  |
-| Ferdighet oppdatert       | `SkillUpdated`             |
-| Område slettet            | `SpaceDeleted`             |
-
-Det er `SpaceDeleted` den innebygde pipelinen for worktree-opprydding lytter på:
-den bærer id-en til området som ble slettet, slik at kjøringen rydder opp i
-nøyaktig det områdets worktrees i stedet for å gå gjennom hele arbeidsområdet.
-
-For hvilke nyttelastnøkler hver hendelse bærer, se
-[referansen for domenehendelser](/nb-NO/handbok/referanse/domenehendelser/).
-
-### Filtrer en hendelsesutløser
-
-Velg noden **PR-status endret**. Statusbrikkene i inspektøren er det eneste
-filteret du kan angi i brukergrensesnittet. Trykk på en av `merged`, `closed`,
-`approved`, `opened` eller `reopened`; utløseren utløses da bare når hendelsens
-`status` samsvarer med én av dem. Hvis ingen brikke er valgt, betyr det ingen
-filtrering.
-
-Det finnes ikke noe fritekstfelt for JSON-filtre. En filternøkkel som
-hendelsens nyttelast ikke bærer, samsvarer aldri, så ikke skriv inn en slik
-nøkkel for hånd med mindre du har bekreftet den i referansen for
-domenehendelser.
+For å avgrense **PR-status endret** velger du den og velger statuser under **Bare når statusen er**: `merged`, `closed`, `approved`, `opened`, `reopened`. Uten at noen er valgt, utløses hver statusendring. Ingen andre hendelsesutløsere har et filter.
 
 ## Etter en tidsplan
 
-Velg noden **Tidsplan** for å redigere når den utløses. Feltene i inspektøren
-lagres slik du forlater dem:
+Velg noden **Tidsplan** for å redigere når den utløses. En ny kjører daglig.
 
 | Felt                                 | Beskrivelse                                                                                                                                                                          |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Tidsplan (cron eller every:seconds)** | Et cron-uttrykk med fem felt, for eksempel `0 9 * * 1`, eller et intervall som `every:86400`. Et bart tall tvinges til `every:<n>`.                                               |
 | **Tidssone (valgfritt)**             | En IANA-sone som `Europe/Paris`. Standard er UTC.                                                                                                                                    |
 | **Ved tapte kjøringer**              | Hva som skal gjøres med utløsninger som ble tapt mens serveren var nede: **Kjør én gang** slår sammen alle tapte tidsluker til én utløsning ved omstart (standard), **Hopp over** gjenopptar ved neste framtidige tidsluke. |
 
-Oppsummeringslinjen på lerretets flis skriver bare ut intervallet for formen
-`every:<seconds>`; et cron-uttrykk vises bare som «Tidsplan».
-
 ## Via en webhook
 
-Når du slipper ned **Webhook**, opprettes et tilfeldig token. Velg noden for å
-kopiere stien `POST /webhooks/<token>` fra inspektøren.
+Legg til **Webhook**. Serveren oppretter et token. Velg noden og kopier **Webhook-sti**. Eksterne systemer sender en `POST` til `/webhooks/<token>` på serverens HTTP-port.
 
-Tokenet er også HMAC-hemmeligheten: forespørselen må ha
-`X-Hub-Signature-256: sha256=<hex>`, der hex-verdien er `HMAC-SHA256(body, token)`.
-En levering som ikke består verifiseringen, avvises og loggføres og kan ikke
-spilles av på nytt. Duplikater ignoreres via dedupe-nøkkelen sin.
+Tokenet er også HMAC-hemmeligheten: forespørselen må ha `X-Hub-Signature-256: sha256=<hex>`, der hex-verdien er `HMAC-SHA256(body, token)`. En levering som ikke består verifiseringen, avvises med `401 invalid signature`. Duplikater ignoreres etter dedupe-nøkkelen sin. Hold stien hemmelig.
 
-:::caution[Tokenet ligger i databasen]
-Inspektøren viser stien. Selve tokenet er stisegmentet; det lagres også på
-`pipeline_triggers`-raden.
-:::
+## Før du stoler på en utløser
 
-Hver start er sin egen node i grafen. Å trekke en ledning fra **Tidsplan**
-kobler bare til Tidsplan; **Manuell kjøring** kan ta en annen vei (for eksempel
-via en betingelsesnode) før den går inn i det samme arbeidet. En kjøring går inn
-ved den starten som samsvarer med hendelsestypen sin, og hopper over delgrafer
-som tilhører de andre startene.
-
-## Hvordan en utløser når fram til en kjøring
-
-En aktivert utløser der både hendelsestypen og filteret samsvarer, starter en
-kjøring med hendelsens nyttelast som kjøringens utløsernyttelast — det er denne
-`{{key}}` i et stegs prompt eller skript løses mot. Hendelser som bærer en
-naturlig nøkkel, dedupliseres, slik at den samme hendelsen som utløses to
-ganger, ikke starter to kjøringer.
-
-En deaktivert _mal_ avvises selv når utløseren dens samsvarer. Åtte av de
-tretten innebygde malene leveres deaktivert, så utløserne som er sådd inn, fyrer
-av uten at noe tar imot, helt til du slår malen på.
+En deaktivert _pipeline_ avviser alle starter, selv når utløseren er aktivert. Åtte av de fjorten innebygde pipelinene leveres deaktivert, så slå på pipelinen i **Innstillinger → Arbeidsområde → Pipelines** først.
 
 ## Nyttige mønstre
 
-- **Port bare den manuelle veien** — koble **Manuell kjøring** gjennom en
-  betingelsesnode, og **Tidsplan** rett til arbeidet. Hver start eier sine egne
-  ledninger.
-- **Gå gjennom hver nye PR** — hendelsen **PR publisert** på malen `pr_review`.
-- **Rydd opp etter en sammenslåing** — hendelsen **PR-status endret**, filtrert
-  til `merged` / `closed` / `approved`. Den innebygde malen `pr_merged_cleanup`
-  lytter allerede på denne måten, i tillegg til sak fullført/avbrutt,
-  `SpaceDeleted` og en daglig tidsplan som tvinges aktivert ved hver ny såing
-  fordi den er søppelsamling.
-- **Nattlig gjennomkjøring** — tidsplan `0 2 * * *` med en tidssone, på en mal
-  der den første noden er et bash-skript.
-- **Reager på et eksternt system** — en webhook-utløser, der det kallende
-  systemet signerer forespørselsteksten som beskrevet over.
+- **Gjennomgå på nytt etter en push**: **PR-head endret**, eller **Gjennomgang ble utdatert** for å handle bare når en ferdig KI-gjennomgang er utdatert.
+- **Utkast til utgivelsesnotater ved sammenslåing**: **PR-status endret** filtrert til `merged`, slik den innebygde `release_notes` gjør.
+- **Nattlig gjennomkjøring**: tidsplan `0 2 * * *` med en tidssone, på en pipeline der den første noden er et bash-skript.
+- **Reager på et eksternt system**: en webhook-utløser, der det kallende systemet signerer forespørselsteksten som beskrevet over.
 
 ## Relaterte guider
 
-- [Opprett en pipeline-mal](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/)
+- [Opprett en pipeline](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/)
 - [Kjør en pipeline manuelt](/nb-NO/handbok/slik-gjor-du/kjor-pipeline/)
 - [Overvåk pipeline-kjøringer](/nb-NO/handbok/slik-gjor-du/overvak-pipelines/)
 - [Referansen for domenehendelser](/nb-NO/handbok/referanse/domenehendelser/)
@@ -164,4 +69,3 @@ av uten at noe tar imot, helt til du slår malen på.
 ## Relaterte konsepter
 
 - [Pipelines](/nb-NO/handbok/konsepter/pipelines/)
-- [Domenehendelser](/nb-NO/handbok/konsepter/domenehendelser/)

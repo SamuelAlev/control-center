@@ -2,15 +2,15 @@
 title: Agentenkonfiguration
 description: Jedes Feld der Agenten-Entität und die Enums, die sie verwendet.
 slug: de-DE/handbuch/referenz/agentenkonfiguration
-sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
+sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
 ---
 
-Diese Referenz listet jedes Feld der Agenten-Entität auf, dazu die Enums und Flags, die sie verwendet. Wie du einen Agenten in der App anlegst oder bearbeitest, steht Schritt für Schritt unter [Einen Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/).
+Eine Schritt-für-Schritt-Anleitung zum Anlegen oder Bearbeiten eines Agenten in der App findest du unter [Einen Agenten anlegen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/).
 
 ## Felder der Agenten-Entität
 
 | Feld                    | Typ                    | Erforderlich | Beschreibung                                                                                                                                                                                          |
-| ----------------------- | ---------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                    | `String`               | Ja           | Eindeutige Kennung des Agenten                                                                                                                                                                        |
 | `name`                  | `String`               | Ja           | Kurze Kennung für @-Erwähnungen                                                                                                                                                                       |
 | `title`                 | `String`               | Ja           | Lesbare Berufsbezeichnung                                                                                                                                                                             |
@@ -19,69 +19,85 @@ Diese Referenz listet jedes Feld der Agenten-Entität auf, dazu die Enums und Fl
 | `reportsTo`             | `String?`              | Nein         | ID des übergeordneten Agenten                                                                                                                                                                         |
 | `skills`                | `AgentSkills`          | Ja           | Menge von Skill-Kennungen                                                                                                                                                                             |
 | `persona`               | `String?`              | Nein         | Freitext mit Verhaltensanweisungen                                                                                                                                                                    |
-| `systemPrompt`          | `String?`              | Nein         | Überschreibt den Standard-System-Prompt                                                                                                                                                               |
-| `adapterId`             | `String?`              | Nein         | ID des Inferenzadapters                                                                                                                                                                               |
+| `systemPrompt`          | `String?`              | Nein     | Zusätzliche Anweisungen, die dem zusammengesetzten Prompt als Abschnitt „Anweisungen des Agenten“ hinzugefügt werden. Ersetzt nicht den übrigen Prompt |
+| `adapterId`             | `String?`              | Nein     | Id des Inferenz-Adapters: `cc-harness` (Control Center, eingebaut) oder `claude-code`. Null läuft auf `cc-harness` |
 | `modelId`               | `String?`              | Nein         | Modell-ID innerhalb des Adapters                                                                                                                                                                      |
-| `strictMode`            | `bool`                 | Nein         | Standard `false`. Wird in die Zeile und in die `AGENTS.md` des Agenten geschrieben                                                                                                                    |
+| `strictMode`            | `bool`                 | Nein     | Standard `false`. Angezeigt als **Strenge Identitätsprüfung**. Wird in die Zeile und in die `AGENTS.md` des Agenten geschrieben; zur Laufzeit liest sie niemand |
 | `effort`                | `String?`              | Nein         | ID der Denkstufe (z. B. `'low'`, `'xhigh'`), aus den `thinkingLevels` des gewählten Modells                                                                                                           |
-| `contextSize`           | `int?`                 | Nein         | Maximale Größe des Kontextfensters                                                                                                                                                                    |
+| `contextSize`           | `int?`                 | Nein     | Maximale Größe des Kontextfensters in Tokens. Der eingebaute Harness begrenzt sein Fenster hierauf; bei Claude Code bestimmt die Modell-Id das Fenster, und daran misst die Kontextanzeige |
 | `role`                  | `AgentRole?`           | Nein         | Agentenrolle                                                                                                                                                                                          |
 | `monthlyBudgetMicros`    | `int`                  | Nein         | Monatliche Ausgabenobergrenze in Mikrodollar (Standard `0`, unbegrenzt)                                                                                                                                      |
-| `silenceTimeoutMinutes` | `int?`                 | Nein         | Überschreibung des Stille-Timeouts in Minuten; null oder ein Wert von 1–240 (per Assertion im Konstruktor)                                                                                            |
+| `silenceTimeoutMinutes` | `int?`                 | Nein     | Überschreibung des Stille-Timeouts in Minuten; muss null oder ein Wert von 1–240 sein |
 | `maxConcurrentTasks`    | `int`                  | Nein         | Standard `1`. Kapazitätszahl, die das Präsenzmodell meldet (laufende und wartende Anzahlen werden damit verglichen)                                                                            |
 | `visibility`            | `AgentVisibility`      | Nein         | Standard `workspace`                                                                                                                                                                                  |
-| `lifecycleStatus`       | `AgentLifecycleStatus` | Nein         | Governance-Status (Standard `active`). Geschrieben vom harten Budgetstopp, angezeigt im Organigramm und in der Präsenzliste. Die Ausführung nimmt von einem Agenten mit `paused` weiter Arbeit an    |
+| `lifecycleStatus`       | `AgentLifecycleStatus` | Nein     | Governance-Status (Standard `active`). Geschrieben vom harten Budgetstopp und angezeigt im Organigramm und in der Präsenzliste |
 | `budgetPolicyId`        | `String?`              | Nein         | ID einer gemeinsamen Budgetrichtlinie; ist der Wert null, gilt `monthlyBudgetMicros` direkt                                                                                                            |
 | `createdAt`             | `DateTime`             | Ja           | Zeitpunkt der Erstellung                                                                                                                                                                              |
 
-`name` und `title` dürfen nicht leer sein (per Assertion im Konstruktor). Ein
-`monthlyBudgetMicros` von `0` heißt unbegrenzt. Eine Obergrenze schreibst du mit
-`agents.upsert`.
+`name` und `title` müssen beide nicht leer sein. Das Agentenformular hat kein Feld für `monthlyBudgetMicros`, `budgetPolicyId`, `role`, `visibility` oder `maxConcurrentTasks`.
 
 ## Enum AgentRole
 
 | Rolle      | Bezeichnung | Beschreibung                      |
-| ---------- | ----------- | --------------------------------- |
-| `ceo`      | CEO         | Koordination und Delegation       |
-| `coder`    | Coder       | Code umsetzen                     |
-| `reviewer` | Reviewer    | PR-Review und Analyse             |
+| ---------- | -------- | ------------------------------------ |
+| `ceo`      | CEO      | Strategische Ausrichtung und Governance |
+| `coder`    | Coder    | Schreiben und Prüfen von Code |
+| `reviewer` | Reviewer | PR- und Code-Review |
 | `qa`       | QA          | Tests und Qualitätssicherung      |
-| `designer` | Designer    | UI/UX umsetzen                    |
-| `security` | Security    | Sicherheitsreview und Prüfung     |
+| `designer` | Designer | UX/UI-Design |
+| `security` | Security | Bewertung von Schwachstellen |
 | `devops`   | DevOps      | Infrastruktur und Bereitstellung  |
-| `pm`       | PM          | Produktmanagement                 |
-| `general`  | General     | Flexibel, für vielerlei Aufgaben  |
+| `pm`       | PM       | Anforderungen und Priorisierung |
+| `general`  | General  | Allgemein, ohne Spezialisierung |
 
 ## Enum AgentVisibility
 
-| Wert        | Beschreibung                                                        |
-| ----------- | ------------------------------------------------------------------- |
+| Wert       | Beschreibung                                                                                |
+| ----------- | ------------------------------------------------------- |
 | `workspace` | Der Standard; unbekannte und als null gespeicherte Werte werden darauf geparst |
 | `private`   | Privat für die Person, die den Agenten angelegt hat                |
 
 ## Enum AgentLifecycleStatus
 
 | Wert       | Beschreibung                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------- |
-| `active`   | Der Standard. `isDispatchable` ist nur für diesen Wert wahr                                |
-| `paused`   | Gesetzt vom harten Budgetstopp. Sichtbar in der Präsenzliste; die Ausführung nimmt weiter Arbeit an |
-| `archived` | Stillgelegt und aus den aktiven Listen ausgeblendet                                        |
+| ---------- | ------------------------------------------------------------------------------------- |
+| `active`   | Der Standard. Der einzige Status, für den Weckrufe zugestellt werden |
+| `paused`   | Gesetzt vom harten Budgetstopp. Nachrichten, die du sendest, werden weiterhin ausgeführt; Weckrufe warten höchstens 7 Tage |
+| `archived` | Stillgelegt und aus den aktiven Listen ausgeblendet. Seine Weckrufe werden übersprungen |
 
 ## Berechtigungen
 
-Ein Agent trägt keine Berechtigungs-Flags. Pushen, Pull Requests öffnen und veröffentlichen, in einen Tracker schreiben und ausgehender Netzwerkverkehr sind Aktionsklassen (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`), die die [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/) im Geltungsbereich Arbeitsbereich, Agent oder Bereich auflösen. Das GitHub-Token eines Laufs darf immer nur lesen; Pushes laufen durch das Gateway für Agentenläufe, das vor dem Weiterleiten die Regel `gitPush` fragt.
+Ein Agent trägt keine Berechtigungs-Flags. Pushen, Pull Requests öffnen und veröffentlichen, in einen Tracker schreiben und ausgehender Netzwerkverkehr sind Aktionsklassen (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`), die die [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/) im Geltungsbereich Arbeitsbereich, Agent oder Bereich auflösen.
 
 ## AgentSkills
 
-Eine unveränderliche Menge von Skill-Kennungen, ohne Unterscheidung der Groß- und Kleinschreibung. Beim Dispatch werden diese Slugs als Skill-Links im Overlay des Agenten synchronisiert; der Harness lädt danach das Frontmatter der verlinkten Skills automatisch in den Prompt.
+Eine unveränderliche Menge von Skill-Kennungen, ohne Unterscheidung von Groß- und Kleinschreibung.
 
 ```
 {'flutter', 'dart', 'rest-api'}
 ```
 
+## Harness-Einstellungen
+
+Im eingebauten Harness passt eine Datei `.agents/harness.json` den Lauf an. Sie wird zuerst im Arbeitsverzeichnis des Laufs gelesen, dann im eigenen Ordner des Agenten (`agents/<slug>/`). Die erste gefundene Datei gilt, und eine Datei, die sich nicht einlesen lässt, ergibt die Standardwerte. Alle Schlüssel sind optional.
+
+| Schlüssel | Werte | Wirkung |
+| --- | --- | --- |
+| `streamRules` | Liste aus `{pattern, reminder}` | Passt die gestreamte Ausgabe des Modells auf den regulären Ausdruck `pattern`, wird der Zug abgebrochen und mit `reminder` als Systemnachricht neu gestartet. Jede Regel greift höchstens einmal pro Lauf |
+| `advisor.enabled` | `true` / `false` (Standard) | Schaltet ein zweites Modell ein, das den Fortschritt des Laufs prüft |
+| `advisor.model` | Modell-Id | Das Modell des Beraters, eines, das der Anbieter des Laufs bereitstellt. Standard ist das eigene Modell des Laufs |
+| `advisor.everyTurns` | Ganze Zahl, mindestens 1 (Standard `3`) | Wie oft der Berater in Zügen mit Tool-Aufrufen befragt wird |
+| `advisor.instructions` | Text | Wird den Anweisungen des Beraters hinzugefügt |
+| `compaction.policy` | `current` (Standard), `masking`, `hybrid` | `masking` ersetzt veraltete Tool-Ergebnisse durch einen Verweis, den der Agent wieder lesen kann, und fasst nur zusammen, wenn das nicht reicht; `hybrid` maskiert und fasst zusammen |
+| `compaction.snapshots` | `true` / `false` (Standard) | Faltet alte Historie in Bilder statt in eine Zusammenfassung, wenn das Modell Bilder lesen kann |
+| `toolExecution.maxParallel` | Ganze Zahl (Standard `4`) | Höchstens so viele Tool-Aufrufe laufen gleichzeitig |
+| `toolExecution.overlapReadOnly` | `true` / `false` (Standard) | Startet reine Lese-Tool-Aufrufe, während das Modell noch streamt |
+
+Ein `hooks`-Block in dieser Datei wird ignoriert; Hooks werden nur aus dem Hook-Ordner des Servers gelesen (siehe unten).
+
 ## Shell-Hooks
 
-Shell-Hooks lassen den Serverinhaber eigene Skripte um einen Agenten-Lauf ausführen: einmal beim Sitzungsstart, vor jedem Tool-Aufruf, nach jedem Tool-Aufruf, wenn der Agent seinen Zug beenden würde, und vor einer Verdichtung. Ein Hook ist beliebiger Code, daher gehören Hooks zur Host-Konfiguration. Nur der Serverinhaber richtet sie von Hand auf der Maschine des Servers ein. Es gibt keine Einstellung in der App und keine Operation, die sie schreibt.
+Shell-Hooks lassen den Serverinhaber eigene Skripte um einen Agenten-Lauf ausführen: einmal beim Sitzungsstart, vor jedem Tool-Aufruf, nach jedem Tool-Aufruf, wenn der Agent seinen Zug beenden würde, und vor einer Verdichtung. Nur der Serverinhaber richtet sie von Hand auf der Maschine des Servers ein. Es gibt keine Einstellung in der App und keine Operation, die sie schreibt.
 
 Für einen Agenten liegen die Hooks in seinem eigenen Ordner unter dem Datenverzeichnis des Servers:
 
@@ -89,12 +105,12 @@ Für einen Agenten liegen die Hooks in seinem eigenen Ordner unter dem Datenverz
 <data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
 ```
 
-`<agent slug>` ist der Name des Ordners des Agenten im Arbeitsbereich (`agents/<slug>/`). Dieser Ordner liegt außerhalb des Speichers jedes Arbeitsbereichs, und jede Sandbox verbirgt das Datenverzeichnis, daher kann kein Mitglied, kein Lauf und kein Terminal ihn beschreiben.
+`<agent slug>` ist der Name des Ordners des Agenten im Arbeitsbereich (`agents/<slug>/`).
 
 `hooks.json` ordnet jedem von fünf Schlüsseln ein Skript zu, über einen Pfad relativ zum Hook-Ordner:
 
 | Schlüssel      | Wann er läuft                 | Was sein Exit-Code bedeutet                                    |
-| -------------- | ----------------------------- | -------------------------------------------------------------- |
+| -------------- | ------------------------- | -------------------------------------------------------------- |
 | `sessionStart` | Einmal, wenn der Lauf startet | Nichts; der Hook beobachtet nur                                |
 | `preTool`      | Vor jedem Tool-Aufruf         | `0` erlaubt den Aufruf; alles andere verweigert ihn            |
 | `postTool`     | Nach jedem Tool-Aufruf        | Nichts; der Hook beobachtet nur                                |
@@ -106,7 +122,6 @@ Für einen Agenten liegen die Hooks in seinem eigenen Ordner unter dem Datenverz
 - Jeder Hook hat 30 Sekunden. Die Ausgabe von `sessionStart`, `preTool` und `postTool` wird gelesen und verworfen.
 - `preTool` schließt im Fehlerfall: Ein Exit-Code ungleich null, ein Timeout oder ein Skript, das nicht starten kann, verweigert den Tool-Aufruf.
 - Ein Pfad, der absolut ist, fehlt oder den Hook-Ordner verlässt (Links aufgelöst), wird abgelehnt, und das Log des Laufs sagt, welcher Hook warum abgelehnt wurde. Ein abgelehnter oder unlesbarer `preTool`-Hook verweigert jeden Tool-Aufruf, bis er behoben ist.
-- Ein `hooks`-Block in `.agents/harness.json`, egal ob im Repository oder im eigenen Ordner des Agenten, wird ignoriert. Ein Repository ist oft fremder Code, und den Ordner des Agenten können Mitglieder und Läufe beschreiben. Das Log des Laufs sagt, dass der Block ignoriert wurde, und wo Hooks stattdessen gelesen werden.
 
 ### Die stop- und preCompact-Hooks
 
@@ -119,10 +134,10 @@ Shell-Hooks gelten für den eingebauten Harness. Auf Claude Code laufen zusätzl
 
 ## AgentLiveState (abgeleitet)
 
-Nicht gespeichert. Sieben Werte. Die Deklarationsreihenfolge ist die Prioritätsreihenfolge (`sortPriority`, von einem Test festgeschrieben) und damit die Reihenfolge, nach der die Liste sortiert:
+Nicht gespeichert. Sieben Werte, in der Reihenfolge, nach der die Liste sortiert:
 
 | Zustand     | `sortPriority` | Bedingung                                                                                                            |
-| ----------- | -------------- | -------------------------------------------------------------------------------------------------------------------- |
+| ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `running`   | 0              | Mindestens ein Laufprotokoll hat den Status `running`                                                                |
 | `blocked`   | 1              | Die Liveness des jüngsten Laufs ist `blocked`, `stalled` oder `looping`                                              |
 | `failed`    | 2              | Der Status des jüngsten Laufs ist `error`, oder seine Liveness ist `failed` oder `dead`                              |
@@ -131,7 +146,7 @@ Nicht gespeichert. Sieben Werte. Die Deklarationsreihenfolge ist die Prioritäts
 | `idle`      | 5              | Der Agent ist schon gelaufen und hat nichts unterwegs                                                                |
 | `neverRun`  | 6              | Es gibt keine Laufprotokolle                                                                                         |
 
-`queued` und `succeeded` gelten **nur je Lauf**. `deriveAgentLiveState`, das den Listenzustand eines Agenten berechnet, liefert keines von beiden: Zurück kommen `neverRun`, `running`, `failed`, `blocked` oder `idle`.
+`queued` und `succeeded` gelten **nur je Lauf** und werden im Lauf-Baum einer Unterhaltung angezeigt. Der Listenzustand eines Agenten ist immer `neverRun`, `running`, `failed`, `blocked` oder `idle`.
 
 ## Siehe auch
 

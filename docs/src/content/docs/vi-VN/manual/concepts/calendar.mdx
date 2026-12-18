@@ -2,7 +2,7 @@
 title: Lịch và lên lịch
 description: Cách Control Center đồng bộ Google Calendar trên máy chủ, cách đăng nhập qua trình duyệt đến được máy chủ headless và những gì nó có thể thay đổi trên Google.
 slug: vi-VN/so-tay/khai-niem/lich
-sourceHash: 3c42cdaa11fe6a3b9404ef1705f5be46f4a149d9
+sourceHash: a841a2da50abbfc140f6a6331d5469f1e98d9e0e
 ---
 
 Control Center kết nối với Google Calendar để ngày làm việc của bạn nằm cạnh
@@ -13,124 +13,45 @@ lại và tóm tắt.
 
 ## Nó thay đổi những gì trên Google
 
-Chỉ những gì bạn tự làm. Bạn có thể phản hồi lời mời, đặt một sự kiện (kéo qua lưới thời gian hoặc nút **+**) và xóa một sự kiện. Mỗi thay đổi do máy chủ thực hiện bằng đăng nhập của chính tài khoản bạn, trên lịch của bạn, và máy chủ từ chối một sự kiện trên tài khoản của thành viên khác hoặc trên một lịch được chia sẻ chỉ đọc với bạn. Google gửi email cho khách, như khi làm từ Google Calendar. Xóa một lần xuất hiện của sự kiện lặp lại sẽ giữ nguyên phần còn lại của chuỗi. Bạn có thể dời hoặc kéo dài một sự kiện trên lưới; chỉ sự kiện của chính bạn và các sự kiện bạn tổ chức được dời.
+Chỉ những gì bạn tự làm. Bạn có thể trả lời lời mời, đặt một sự kiện, dời hoặc kéo dài một sự kiện trên lưới và xóa một sự kiện. Chỉ các sự kiện của chính bạn và những sự kiện bạn tổ chức mới được dời: thay đổi của khách sẽ khiến mọi người khác vẫn ở giờ cũ. Mỗi thay đổi được máy chủ thực hiện bằng đăng nhập của chính tài khoản bạn, và máy chủ từ chối một sự kiện trên tài khoản của thành viên khác hoặc trên một lịch được chia sẻ chỉ đọc với bạn. Google gửi email cho khách, như khi làm từ Google Calendar.
 
-Mọi kết nối, qua Connect hoặc qua máy khách Google của chính máy chủ, đều yêu cầu `calendar.events` (đọc và thay đổi sự kiện) và `calendar.calendarlist.readonly` (xem các lịch mà tài khoản có) cùng `openid email`. Máy chủ từ chối một đăng nhập trả về với tập phạm vi khác, nên tài khoản đã kết nối với phạm vi chỉ đọc trước đó phải được kết nối lại.
-
-Sự kiện được đồng bộ vào cơ sở dữ liệu riêng của không gian làm việc **trên máy
-chủ** (`<dataDir>/<workspaceId>/workspace.db`) và được mọi máy khách hiển thị
-qua RPC. Không máy khách nào giữ thông tin xác thực Google.
+Mọi đăng nhập đều yêu cầu `calendar.events` (đọc và thay đổi sự kiện), `calendar.calendarlist.readonly` (xem các lịch mà tài khoản có) và `openid email`. Máy chủ từ chối một đăng nhập trả về với tập phạm vi khác, nên tài khoản đã được kết nối với phạm vi chỉ đọc cũ phải được kết nối lại.
 
 ## Tài khoản theo từng không gian làm việc
 
-Tài khoản lịch thuộc phạm vi không gian làm việc, giống mọi thứ khác trong
-Control Center, và mỗi tài khoản thuộc về thành viên đã kết nối nó. Mỗi
-[không gian làm việc](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/) kết nối các
-tài khoản Google riêng của mình, và sự kiện cùng thông tin xác thực của một không
-gian làm việc không bao giờ hiển thị được từ không gian khác. Hai thành viên cùng
-kết nối một địa chỉ Google sẽ có hai tài khoản. Chuyển không gian làm việc là
-chuyển những lịch bạn nhìn thấy.
+Tài khoản lịch thuộc một [không gian làm việc](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/) và thuộc về thành viên đã kết nối chúng. Thông tin và sự kiện của một không gian làm việc không bao giờ hiển thị được từ không gian khác, và hai thành viên cùng kết nối một địa chỉ Google sẽ có hai tài khoản. Chuyển không gian làm việc là chuyển những lịch bạn thấy.
 
-Một không gian làm việc có thể kết nối **nhiều** tài khoản Google, chẳng hạn
-một tài khoản công việc và một tài khoản cá nhân, và sự kiện của chúng được gộp
-vào cùng các chế độ xem.
+Một không gian làm việc có thể kết nối **nhiều** tài khoản Google, chẳng hạn một tài khoản công việc và một tài khoản cá nhân, và các sự kiện của chúng được gộp vào cùng các chế độ xem.
 
 ## Đăng nhập đi tới máy chủ như thế nào
 
-Kết nối là một lần đăng nhập qua trình duyệt, và máy chủ là bên hoàn tất nó. Máy
-khách nào chạy luồng này là lựa chọn của chủ máy chủ:
+Kết nối là một đăng nhập qua trình duyệt, và máy chủ là bên hoàn tất nó. Máy khách Google nào chạy luồng này là lựa chọn của chủ máy chủ:
 
-- **Máy khách Google riêng của máy chủ.** Một máy khách Web application được đăng
-  ký với chuyển hướng `<server origin>/oauth/google/callback`. Google đưa trình
-  duyệt quay thẳng về máy chủ, nên trình duyệt phải truy cập được tới máy chủ
-- **Control Center Connect.** Google đưa trình duyệt quay về Connect, và Connect
-  hiển thị một mã 8 ký tự cùng một liên kết `control-center://`. Bạn gõ mã vào
-  ứng dụng, hoặc nhấp liên kết, và máy chủ nhận đăng nhập bằng mã đó. Máy chủ
-  không cần địa chỉ công khai cho việc này, và đó là cách một máy chủ không giao
-  diện trong mạng riêng kết nối được lịch
+- **Máy khách Google riêng của máy chủ.** Google đưa trình duyệt quay thẳng về máy chủ, nên trình duyệt phải truy cập được tới máy chủ
+- **Control Center Connect.** Google đưa trình duyệt quay về Connect, nơi hiển thị một mã 8 ký tự và một liên kết `control-center://`. Máy chủ nhận đăng nhập bằng mã đó, nên không cần địa chỉ công khai. Đây là cách một máy chủ không giao diện trong mạng riêng kết nối được lịch
 
-Máy khách riêng luôn được ưu tiên hơn. Một client id thiếu secret là một thiết
-lập chưa hoàn tất và sẽ từ chối đăng nhập thay vì quay về Connect.
+Một không gian làm việc cũng có thể dùng máy khách Google riêng. Thông tin xác thực không bao giờ rời khỏi máy chủ: không máy khách nào giữ thông tin xác thực Google, và mọi máy khách đều đọc các sự kiện mà máy chủ đã đồng bộ. Máy chủ tự làm mới quyền truy cập; khi Google vô hiệu hóa vĩnh viễn một tài khoản (phiên bị thu hồi hoặc đã hết hạn lâu), hoặc đăng nhập được cấp bởi một máy khách mà máy chủ này không còn dùng, lịch sẽ hiển thị một biểu ngữ **Kết nối lại** thay vì thất bại âm thầm.
 
-Thông tin xác thực không bao giờ rời khỏi máy chủ. Chúng được ghi vào
-`secrets.json` của máy chủ trong thư mục dữ liệu của nó, với khóa
-`google_google:<workspaceId>:<userId>:<email>`, nằm cạnh các cơ sở dữ liệu và
-trong cùng ranh giới tin cậy của hệ thống tệp máy chủ. Một đăng nhập bằng máy khách
-riêng lưu access token và refresh token. Một đăng nhập qua Connect chỉ lưu một
-thông tin xác thực đã được niêm phong mà Connect mở cho riêng máy chủ này; access
-token chỉ nằm trong bộ nhớ. Máy chủ tự động làm mới quyền truy cập và, khi Google
-vô hiệu hóa vĩnh viễn một tài khoản (phiên bị thu hồi hoặc hết hạn từ lâu), nó
-phát `CalendarAuthExpired` và hiện banner **kết nối lại** thay vì thất bại âm
-thầm. Một đăng nhập mà máy chủ này không còn dùng được (do một máy khách riêng
-khác cấp, hoặc được niêm phong cho một bản cài hay một Connect khác) sẽ bị xóa ở
-lần đọc tiếp theo và hiện cùng banner đó.
-
-Không bản dựng nào mang thông tin xác thực Google. Máy khách của máy chủ đến từ
-**Cài đặt → Máy chủ → Đăng nhập một lần → Ứng dụng nhà cung cấp** hoặc tệp `.env`
-của máy chủ (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`). Cố ý không
-có cờ dòng lệnh: một secret trên dòng lệnh có thể bị đọc qua `ps`, và máy chủ từ
-chối khởi động khi secret được export trong môi trường tiến trình của nó.
-
-Để chạy dự án Google của riêng bạn, xem
-[Kết nối Google Calendar](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-lich/).
+Để thiết lập máy khách Google riêng của bạn, xem [Kết nối Google Calendar](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-lich/).
 
 ## Đồng bộ
 
-Máy chủ kéo một cửa sổ trượt gồm sự kiện của mỗi tài khoản đã kết nối — mọi
-lịch trên tài khoản, không chỉ lịch chính — **hai phút một lần**, cùng với khi
-có yêu cầu (khởi động, kết nối, làm mới thủ công). Nhịp ngắn như vậy vẫn chấp
-nhận được vì lần quét là tăng dần: mỗi lịch mang token đồng bộ riêng, nên một
-lịch không thay đổi chỉ tốn một phản hồi gần như rỗng thay vì tải lại cả cửa sổ sáu tháng.
-
-Sự kiện lặp lại được mở rộng ở phía máy chủ, nên không máy khách nào phải phân
-tích quy tắc lặp. Khi bạn chuyển tới một tháng nằm ngoài cửa sổ hiện tại, khoảng
-đó được tải khi cần. Các sự kiện đã xóa hoặc đã chuyển ra ngoài phạm vi được
-đối chiếu và loại bỏ ở lần đồng bộ kế tiếp.
-
-## Các chế độ xem
-
-| Chế độ xem    | Nội dung hiển thị                                     |
-| ------------- | ----------------------------------------------------- |
-| **Tháng**     | Lưới đầy đủ của một tháng (dùng gói `kalender`)       |
-| **Tuần**      | Các sự kiện có giờ trong một tuần, trên lưới thời gian |
-| **Ngày**      | Các sự kiện có giờ trong một ngày, trên lưới thời gian |
-| **Lịch trình** | Danh sách cuộn được gồm các sự kiện sắp tới          |
-
-Mở lịch tại `/calendar`; chọn một sự kiện sẽ mở trang chi tiết của nó tại
-`/calendar/:eventId`. Chế độ xem bạn chọn được lưu trong tùy chọn riêng của máy
-khách đó, nên nó không đi theo bạn sang thiết bị khác.
+Máy chủ kéo sự kiện của mỗi tài khoản đã kết nối, từ mọi lịch trong tài khoản, **mỗi hai phút**, và theo yêu cầu khi bạn kết nối hoặc nhấn **Đồng bộ ngay**. Việc quét là gia tăng, nên một lịch không đổi gần như không tốn chi phí. Máy chủ giữ một cửa sổ 90 ngày về trước và 90 ngày về sau; mở một tháng nằm ngoài cửa sổ sẽ lấy tháng đó từ Google cho các tài khoản của chính bạn. Các sự kiện lặp lại được mở rộng trên máy chủ.
 
 ## Cảnh báo cuộc họp
 
-Một bộ lập lịch chạy mỗi phút quét các sự kiện bắt đầu trong khoảng báo trước có thể cấu hình và phát thông báo **"cuộc họp sắp bắt đầu"** (một [sự kiện miền](/vi-VN/so-tay/khai-niem/su-kien-mien/) `MeetingStartingSoon`). Thông báo mang theo URL tham gia khi có, và nhấp vào nó sẽ mở trang chi tiết sự kiện. Các hành động **Tham gia cuộc họp** và **Tham gia và ghi** của thông báo, trên banner trong ứng dụng cũng như trên thông báo hệ điều hành, đều mở cuộc gọi mà không cần mở sự kiện trước; sự kiện không có liên kết cuộc gọi thì thay vào đó hiện **Ghi cuộc họp**. Cảnh báo được chống trùng lặp dựa trên `alertedAt` của sự kiện, nên cùng một cuộc họp không bao giờ cảnh báo hai lần, kể cả qua các lần khởi động lại, và một sự kiện có giờ bắt đầu trôi qua khi ứng dụng đang đóng cũng không bao giờ phát lại.
-
-Có hai giới hạn dễ bị bỏ qua. Bộ lập lịch chạy **ở phía máy khách trên máy tính
-để bàn** và chỉ cho không gian làm việc bạn đang mở — một không gian bạn không ở
-trong đó sẽ không phát cảnh báo nào. Và bản web hoàn toàn không có luồng thông
-báo hệ điều hành, nên cũng không phát cảnh báo nào.
+Máy chủ phát một thông báo **Cuộc họp sắp bắt đầu** khi một trong các sự kiện của bạn bước vào thời gian báo trước của bạn (5, 10, 15 hoặc 30 phút, đặt trong **Cài đặt → Bạn → Thông báo**). Nó chạy cho mọi không gian làm việc, dù có máy khách nào đang mở hay không, nên cảnh báo cũng tới điện thoại của bạn. Mỗi sự kiện chỉ báo một lần, và một cuộc họp đã bắt đầu khi máy chủ đang tắt sẽ không bao giờ báo muộn. Các hành động **Tham gia cuộc họp** và **Tham gia và ghi** của cảnh báo mở cuộc gọi mà không cần mở sự kiện trước; một sự kiện không có liên kết cuộc gọi sẽ đề xuất **Ghi cuộc họp** thay thế.
 
 ## Ghi và liên kết
 
-Từ một sự kiện lịch, bạn có thể bắt đầu một
-[bản ghi cuộc họp](/vi-VN/so-tay/khai-niem/cuoc-hop/) được khởi tạo bằng tiêu đề
-của sự kiện. Control Center lưu một liên kết một-một giữa bản ghi và sự kiện,
-nên ghi chú của cuộc họp và mục lịch vẫn gắn với nhau mà không tính năng nào
-phụ thuộc vào tính năng kia.
+Từ một sự kiện lịch, bạn có thể bắt đầu một [bản ghi cuộc họp](/vi-VN/so-tay/khai-niem/cuoc-hop/) được khởi tạo bằng tiêu đề của sự kiện, và bản ghi vẫn được liên kết với sự kiện. Sau đó bạn cũng có thể liên kết một cuộc họp có sẵn với một sự kiện, hoặc một sự kiện với một cuộc họp. Ghi từ một sự kiện chỉ có trên máy tính để bàn.
 
-**Tham gia và ghi** chỉ có trên máy tính để bàn. Trên máy khách web, hành
-động này báo rằng không thể ghi — dù luồng ghi của chính màn hình cuộc họp vẫn
-hoạt động trong trình duyệt.
-
-:::note[Agent không thể đọc lịch của bạn]
-Không có công cụ MCP nào dành cho lịch. Agent không thể liệt kê sự kiện, đọc chi
-tiết một sự kiện, đặt, dời hoặc xóa sự kiện hay RSVP thay bạn; bề mặt `calendar.*` chỉ là RPC dành cho máy
-khách con người.
-:::
+Agent không có công cụ lịch: chúng không thể liệt kê, đặt, dời, xóa hay trả lời sự kiện thay bạn.
 
 ## Xem thêm
 
 - [Cuộc họp và phiên âm](/vi-VN/so-tay/khai-niem/cuoc-hop/): điều gì xảy ra sau khi bạn bắt đầu ghi
 - [Không gian làm việc và cô lập](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/): vì sao tài khoản lịch thuộc từng không gian làm việc
-- [Sự kiện miền](/vi-VN/so-tay/khai-niem/su-kien-mien/): `MeetingStartingSoon` và `CalendarAuthExpired`
 - [Kết nối Google Calendar](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-lich/)
 - [Ghi và tóm tắt một cuộc họp](/vi-VN/so-tay/huong-dan-thuc-hanh/ghi-cuoc-hop/)
+- [Cấu hình thông báo](/vi-VN/so-tay/huong-dan-thuc-hanh/thong-bao/)

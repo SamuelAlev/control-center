@@ -2,23 +2,21 @@
 title: Mapa tras
 description: Každá trasa, kterou Control Center registruje, s její obrazovkou a parametry dotazu.
 slug: cs-CZ/prirucka/referencni-prirucka/mapa-tras
-sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
+sourceHash: 9cffb1bb71f35701d8737c6235ffb84792afc7b6
 ---
 
 ## Shell aplikace
 
-Shell aplikace (`ControlCenterLayout`) obaluje každou trasu uvnitř pracovního prostoru přes `ShellRoute`. **Každá destinace ve shellu má prefix pracovního prostoru — `/workspaces/:workspaceId/…` — a id pracovního prostoru v URL je jediný zdroj pravdy pro aktivní pracovní prostor.** Prefix nemají jen plochy před kontextem: `/splash`, `/onboarding` a holý výběr `/workspaces`, všechny přes celou obrazovku a mimo shell.
+Každá obrazovka aplikace je pod `/workspaces/:workspaceId/…` a id pracovního prostoru v URL je aktivní pracovní prostor. Jen `/splash`, `/onboarding` a holý výběr `/workspaces` nemají prefix; jsou na celou obrazovku, mimo shell.
 
-Brána je hotová, když je připojená aspoň jedna forge **pro přihlášeného uživatele** a existuje aspoň jeden pracovní prostor.
-
-Chybějící přihlašovací údaj a chybějící nastavení se řeší jinak a rozlišuje je `users.onboarding_finished_at` přečtené z vlastního `identity.me` volajícího — nikdy „pracovní prostory existují“, což je špatně v okamžiku, kdy tě někdo pozve do pracovního prostoru, který jsi nezaložil. Bez připojené forge zůstává účet, který úvodní nastavení dokončil, v aplikaci: shell pracovního prostoru ukáže varování s odkazem na Nastavení → Vy → Profil, kde je přihlášení; účet, který ho nedokončil, jde na `/onboarding`. Dokud je příznak pořád neznámý, stráž podrží startovací obrazovku a nehádá, protože z úvodního nastavení se ven nikdy nepřesměrovává.
+Dokud neprojdeš úvodním nastavením, každá trasa tě pošle na `/onboarding`. Potom se propadlé přihlášení k forge zobrazí jako varování v pracovním prostoru.
 
 ## Trasy bez prefixu
 
-| Cesta                      | Obrazovka                                                                                                                                                              |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cesta                          | Obrazovka                                                                                          |
+| -------------------------- | ------------------------------------------------ |
 | `/splash`                  | Startovací obrazovka, která vyhodnotí bránu úvodního nastavení                                                                                                        |
-| `/onboarding`              | Připoj forge, založ pracovní prostor nebo se k němu připoj, sandbox, výchozí adaptér a pak hlas. Krok pracovního prostoru odpadne, když účet už do nějakého patří |
+| `/onboarding` | Úvodní nastavení: **Vy**, **Přihlášení** (jen vlastník serveru), **Připojit**, **Pracovní prostor**, **Sandbox**, **Adaptér**, **Hlas**. Ukážou se jen kroky, které ještě potřebuješ |
 | `/workspaces`              | Seznam a výběr pracovních prostorů                                                                                                                                     |
 | `/workspaces/:workspaceId` | Přesměruje na `/workspaces/:workspaceId/inbox`                                                                                                                         |
 
@@ -27,41 +25,42 @@ Chybějící přihlašovací údaj a chybějící nastavení se řeší jinak a 
 Cesty níže vynechávají prefix `/workspaces/:workspaceId`.
 
 | Cesta                                   | Parametry dotazu                   | Obrazovka                                                                                                                                                                    |
-| --------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `/inbox`                                | —                                  | Sjednocená doručená pošta: PR roztříděné podle životního cyklu revize a práce mimo PR, která operátora blokuje. Cílová trasa po bráně; holé `/workspaces/:workspaceId` sem přesměruje |
 | `/spaces`                               | —                                  | Plocha prostorů, žádný prostor není vybraný                                                                                                                                  |
 | `/spaces/:spaceId`                      | `?m=<messageId>`, `?tab=<key>`     | Jeden prostor; `m` vede přímo na zprávu a při otevření se spotřebuje jednou                                                                                                 |
+| `/documents` | — | Hub dokumentů, **Nedávné** |
+| `/documents/mine` | — | **Moje dokumenty** |
+| `/documents/shared` | — | **Sdíleno se mnou** |
+| `/documents/trash` | — | **Nedávno smazané** |
+| `/documents/:documentId` | — | Jeden dokument nebo plátno |
 | `/tickets`                              | —                                  | Nástěnka ticketů                                                                                                                                                             |
 | `/tickets/:ticketId`                    | —                                  | Ticket v rozložení seznam a detail                                                                                                                                          |
 | `/projects/:projectId`                  | —                                  | Přehled projektu                                                                                                                                                             |
 | `/pull-requests`                        | `?repo=<owner/name>`               | Seznam PR; `repo` v levé liště vybere ten repozitář                                                                                                                          |
 | `/pull-requests/compose`                | `?space=<spaceId>`                 | Sestavení nového pull requestu; `space` určí prostor, jehož izolovaný worktree dodá větev                                                                                   |
-| `/pull-requests/:owner/:repo/:prNumber` | `?tab=<key>`, `?comment=<id>`      | Detail PR s prohlížečem diffu; `comment` je číselné REST id jednoho komentáře                                                                                               |
+| `/pull-requests/:owner/:repo/:prNumber` | `?tab=<key>`, `?comment=<id>`, `?commits=<sha,sha>`, `?forge=<forge>` | Detail PR s prohlížečem diffu; `comment` je číselné REST id jednoho komentáře, `commits` zúží diff na tyto commity, `forge` (`gitlab` nebo `bitbucket`) je nastaven u všeho kromě GitHubu |
 | `/pipelines`                            | —                                  | Seznam běhů pipeline                                                                                                                                                         |
-| `/pipelines/run`                        | `?templateId=<id>`                 | Ruční spouštěč běhu                                                                                                                                                          |
-| `/pipelines/:runId`                     | —                                  | Detail běhu pipeline (časová osa kroků)                                                                                                                                      |
+| `/pipelines/run` | `?pipelineId=<id>` | Ruční spouštěč běhu |
+| `/pipelines/:runId` | `?attempt=<n>` | Detail běhu pipeline; `attempt` otevře dřívější pokus opakovaného běhu (od 1) |
 | `/plans`                                | —                                  | Přehled Plan Studio: aktivní plány, dokumenty plánů, playbooky                                                                                                              |
 | `/plans/:kind/:id`                      | —                                  | Plan Studio pro jeden plán; `kind` je `orchestration` nebo `document`                                                                                                       |
 | `/meetings`                             | —                                  | Seznam schůzek                                                                                                                                                               |
 | `/meetings/record`                      | —                                  | Obrazovka živého nahrávání schůzky                                                                                                                                           |
 | `/meetings/:meetingId`                  | —                                  | Detail schůzky: poznámky, přepis, akční položky, rozhodnutí                                                                                                                 |
 | `/calendar`                             | —                                  | Kalendář: zobrazení měsíce, týdne a agendy                                                                                                                                   |
-| `/calendar/:eventId`                    | —                                  | Detail události kalendáře (sourozenecká trasa; sdílí klíč stránky kalendáře)                                                                                                |
+| `/calendar/:eventId` | — | Detail události kalendáře |
 | `/newsfeed`                             | —                                  | Seznam kanálu novinek                                                                                                                                                        |
 | `/newsfeed/article/:articleId`          | —                                  | Čtečka článku                                                                                                                                                                |
-| `/observability`                        | —                                  | Přehled Observabilita: záložky Využití, Přehledy, Živé a Kvalita nad protokolem běhů pracovního prostoru. Výchozí je záložka Využití                                       |
+| `/observability` | `?tab=<tab>` | Hub Observabilita: záložky Využití, Přehledy, Živé a Kvalita; `tab` je `usage` (výchozí), `insights`, `live` nebo `quality` |
+| `/observability/code-executions` | `?run=<runId>`, `?conversation=<id>`, `?agent=<agentId>`, `?status=<status,status>` | Skripty, které spouštěly běhy pracovního prostoru, nejnovější první; parametry zúží seznam na jeden běh, konverzaci nebo agenta, nebo na některé výsledky |
+| `/observability/code-executions/:executionId` | — | Záznam jednoho spuštění kódu |
 | `/users/:login`                         | —                                  | Profil uživatele GitHub                                                                                                                                                      |
 | `/teams/:organization/:slug`            | —                                  | Profil týmu organizace GitHub                                                                                                                                                |
 | `/api-keys`                             | —                                  | Správa API klíčů. **Žádný vstup z navigace** — dostaneš se sem jen přes URL                                                                                                 |
 | `/settings/…`                           | —                                  | Obrazovky nastavení (níže)                                                                                                                                                   |
 
-Konverzace a vlákna **nemají vlastní trasu** — vlákno je konverzace uvnitř `/spaces/:spaceId`, otevřená jako karta editoru, bez vlastní adresy v URL.
-
-**Trasa `/dashboard` neexistuje** a neexistuje ani obrazovka dashboardu. Analytická plocha je `/observability`, ze zápatí postranního panelu.
-
-**Položka „Plány“ v postranním panelu není.** Plan Studio se otevře jako karta editoru z řádku plánu v konverzaci, která ho vytvořila; `/plans` a `/plans/:kind/:id` jsou hluboké odkazy. Ani stránka cílů neexistuje: cíl se otevře jako karta v prostoru, který ho vlastní.
-
-`/observability` a `/pull-requests/compose` nemají záznam v registru názvů tras ani v registru drobečkové navigace, takže obě v titulku okna ukážou jen holý název aplikace a žádnou drobečkovou navigaci.
+Konverzace, vlákna a cíle nemají vlastní trasu: každá se otevře jako záložka editoru v jejím prostoru (`?tab=`). Plán se také otevře jako záložka; `/plans` a `/plans/:kind/:id` jsou hluboké odkazy. Postranní panel vypisuje **Doručená pošta**, **Tickety**, **Pull requesty**, **Dokumenty**, **Kalendář**, **Schůzky** a **Pipelines**, pak tvé prostory; **Kanál novinek**, **Observabilita** a **Nastavení** jsou v jeho zápatí.
 
 ## Trasy nastavení
 
@@ -71,23 +70,23 @@ Cesty nastavení jsou členěné podle **rozsahu** — `you/`, `workspace/`, `se
 
 ### Vy
 
-| Cesta                         | Obrazovka                                                              |
-| ----------------------------- | ---------------------------------------------------------------------- |
+| Cesta                          | Obrazovka                                                                                          |
+| ----------------------------- | -------------------------------------------------------------------------- |
 | `/settings/you/profile`       | Váš účet na tomto serveru: jméno, uživatelské jméno, obrázek a přihlášení (výchozí obrazovka nastavení) |
 | `/settings/you/profile?section=accounts` | Připojené účty: vaše vlastní přihlášení k hostování kódu, ticketingu, kalendáři a chatu a návrhy ticketů z chatu |
 | `/settings/you/appearance`    | Motiv, jazyk, typografie, motiv editoru |
 | `/settings/you/audio`         | Mikrofon, diktování, zjišťování schůzek a výstup soundscape           |
 | `/settings/you/notifications` | Přepínače podle události, tiché hodiny                                |
 | `/settings/you/commits`       | Kdo je uveden jako autor commitů z práce, kterou spustíte, a váš klíč pro podepisování commitů |
-| `/settings/you/desktop`       | Jen desktopová aplikace: ikona v liště, zavření okna a otevření při přihlášení |
+| `/settings/you/desktop`       | Jen desktopová aplikace: ikona v liště, zavření okna, otevření při přihlášení a kam se otevírají odkazy zvenku Control Center |
 | `/settings/you/devices`       | Spárované telefony a vzdálené ovládání                                |
-| `/settings/you/general`       | Dva díly, každý pod vlastním nadpisem. `?section=newsfeed`: kanály, jak se otevírají články, blokování obsahu. `?section=links`: kam se otevírají odkazy zvenku Control Center |
+| `/settings/you/newsfeed`      | Kanály, jak se otevírají články a blokování obsahu |
 | `/settings/you/labs`          | Funkce, které můžeš vyzkoušet dřív, než budou hotové. Prázdné, když verze žádné nemá |
 
 ### Pracovní prostor
 
-| Cesta                              | Obrazovka                                                                                                |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Cesta                          | Obrazovka                                                                                          |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `/settings/workspace/profile`      | Profil a identita v tomto pracovním prostoru: jméno, e-mail, autor Git |
 | `/settings/workspace/general`      | Název, logo, vyloučení cest k tajemstvím, souběh kontrol, pojmenování větví, nebezpečná zóna |
 | `/settings/workspace/integrations` | Volba Connect, aplikace GitHub a automatizační tokeny, dodavatel ticketů a automatizace, zdraví synchronizace, vlastní aplikace poskytovatelů pracovního prostoru, mosty chatu, GIFy. Každá skupina poskytovatele uvádí váš vlastní účet a odkazuje na Připojené účty |
@@ -95,46 +94,40 @@ Cesty nastavení jsou členěné podle **rozsahu** — `you/`, `workspace/`, `se
 | `/settings/workspace/members`      | Seznam členů a pozvánky                                                                                  |
 | `/settings/workspace/repositories` | Repozitáře zaregistrované v tomto pracovním prostoru                                                     |
 | `/settings/workspace/environments` | Definice prostředí: co mohou prostory spouštět a jaké úlohy spouštějí jejich worktree |
+| `/settings/workspace/environments/:definitionId` | Jedna definice prostředí; `new` otevře neuloženou |
 | `/settings/workspace/agents`       | Zaregistrované identity agentů                                                                           |
 | `/settings/workspace/skills`       | Konfigurace dovedností                                                                                   |
 | `/settings/memory`                 | Paměť pracovního prostoru: fakta, politiky, návrhy na zlepšení (`?tab=improvements`) a graf znalostí |
+| `/settings/memory/facts/:factId` | Jeden fakt |
+| `/settings/memory/policies/:policyId` | Jedna zásada |
 | `/settings/memory/improvements/:proposalId` | Jeden návrh: co se mění, důkazy, vyhodnocení a rozhodnutí |
 | `/settings/workspace/permissions`  | Oprávnění agentů: matice guardrailů a sonda Co kdyby?                                                    |
+| `/settings/workspace/code-mode` | Režim kódu: zda tenhle server spouští skripty a limity, pod kterými skript běží |
 | `/settings/workspace/schedules` | Plány a sledování seskupené podle stavu, s **Nový plán**; poté limity plánů, časové pásmo pro cron plány a přehled a jak dlouho čekají běhy spuštěné serverem na odpověď (správci upravují; členové čtou) |
-| `/settings/workspace/schedules/:ruleId` | Jeden plán: poznámka, podrobnosti, nedávná probuzení a běhy |
-| `/settings/pipelines`              | Šablony pipeline                                                                                         |
-| `/settings/pipelines/:templateId`  | Editor šablony pipeline (plátno s přetahováním)                                                          |
+| `/settings/workspace/schedules/:recordId` | Jeden plán: poznámka, podrobnosti, nedávná probuzení a běhy |
+| `/settings/pipelines` | Pipelines |
+| `/settings/pipelines/:pipelineId` | Editor pipeline (plátno s přetahováním) |
 
 ### Server
 
+Stránky označené *vlastník* se ukazují jen vlastníkovi serveru; *vlastník, správci* se ukazují také správcům pracovního prostoru.
+
 | Cesta                          | Obrazovka                                                                                          |
-| ------------------------------ | -------------------------------------------------------------------------------------------------- |
+| ------------------------------ | ------------------------------------------------------------------------------------- |
 | `/settings/server/connection`  | Připojení a stav                                                                                   |
-| `/settings/server/sso`         | Jednotné přihlášení (SAML, OIDC, provisioning SCIM)                                                |
-| `/settings/server/providers`   | Poskytovatelé modelů a adaptéry                                                                    |
-| `/settings/server/mcp`         | Vestavěné a externí servery MCP                                                                    |
+| `/settings/server/sso` | Jednotné přihlášení (SAML, OIDC, provisioning SCIM). *Vlastník* |
+| `/settings/server/providers` | Poskytovatelé modelů a adaptéry; `?adapter=<id>` otevře jeden runner, například `claude-code` |
+| `/settings/server/mcp` | Vestavěné a externí servery MCP. *Vlastník, správci* |
 | `/settings/server/voice`       | Hlasové a schůzkové modely (ASR, diarizace)                                                        |
 | `/settings/server/rigs`        | Stanice: co na tomhle hostiteli může naběhnout, základní obrazy, vlastní obrazy, běžící stroje   |
 | `/settings/server/sandbox`     | Povolení spustitelných souborů v sandboxu: programy, které agenti smí spouštět ze své pracovní kopie tvých repozitářů |
-| `/settings/server/people`      | Lidé na tomto serveru a to, zda je každá adresa potvrzená (jen vlastník serveru)      |
-| `/settings/server/audit`       | Auditní log: serveru a pracovních prostorů, které spravuješ                           |
+| `/settings/server/people` | Lidé na tomto serveru a to, zda je každá adresa potvrzená. *Vlastník* |
+| `/settings/server/audit` | Auditní log serveru a pracovních prostorů, které spravuješ; `?cursor=` stránkuje zpět. *Vlastník, správci* |
 | `/settings/server/maintenance` | Tři díly, každý pod vlastním nadpisem. `?section=diagnostics`: sandboxing, embedding, logování, hlášení pádů. `?section=backup`: snímky instalace, export, import a smazání po pracovních prostorech. `?section=about`: sestavení a jeho aktualizace |
 
 Stránka s několika díly se otevře u jednoho z nich pomocí `?section=<id>`; bez něj se otevře nahoře. Paleta příkazů uvádí každý díl pod jeho vlastním názvem, takže **Záloha a obnovení** nebo **Kanál novinek** pořád najdou své místo.
 
 Vyhledávací pole nahoře v postranním panelu nastavení (stiskni `/`) najde stránku podle jejího názvu, podle jednoho z jejích dílů nebo podle karty či řádku na ní: když napíšeš název hlasového modelu, vypíše se **Hlasové a schůzkové modely**.
-
-`kSettingsNav` v `lib/features/settings/settings_nav.dart` je pro tenhle seznam jediný zdroj pravdy, včetně dílů každé stránky. `settings_nav_test.dart` hlídá jedinečná id, jedinečné trasy, zploštělé pořadí J/K, tři rozsahy a odkazy na díly. Každou zaregistrovanou `GoRoute` neprochází.
-
-## Konfigurace tras
-
-| Oblast                  | Soubor                                                  |
-| ----------------------- | ------------------------------------------------------- |
-| Router                  | `lib/router/app_router.dart`                            |
-| Stavba tras             | `lib/router/routes.dart`                                |
-| Stráže autentizace      | `lib/router/guards.dart`                                |
-| Brána úvodního nastavení | `lib/features/auth/providers/onboarding_providers.dart` |
-| Navigace nastavení      | `lib/features/settings/settings_nav.dart`               |
 
 ## Viz také
 

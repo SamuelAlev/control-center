@@ -2,80 +2,37 @@
 title: AI-review
 description: Hoe een pull request een gereviewde pull request wordt — reviewruimtes, reviewnodes en consensus tussen peers, cohorten en assen, het oordeel Ship/Hold/Block, en waarom publiceren een stap blijft die je zelf zet.
 slug: nl-NL/handleiding/concepten/ai-review
-sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
+sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
 ---
 
 ## De vorm van een review
 
-Een AI-review is één uitvoering van de meegeleverde `pr_review`-pipeline op één
-open pull request. De pipeline opent de reviewruimte van de PR, waaiert
-reviewer-agenten uit om de diff te lezen in de geïsoleerde checkout van die
-ruimte, elk legt zijn bevindingen vast als gestructureerde **reviewnodes**, een
-lead-agent controleert ze tegen de code en bundelt wat standhoudt tot een rondleiding, en een finalisatiestap berekent één
-oordeel: **Ship**, **Hold** of **Block**. Wat de pipeline nooit doet, is
-publiceren — posten naar GitHub is een aparte, bewuste stap die een mens zet.
-
-De rest van deze pagina legt de onderdelen uit en waarom ze zo zijn
-vormgegeven.
+Een AI-review is één uitvoering van de meegeleverde `pr_review`-pipeline op één open pull request. De pipeline opent de reviewruimte van de PR, waaiert reviewer-agenten uit om de diff te lezen in de geïsoleerde checkout van die ruimte, elk legt zijn bevindingen vast als gestructureerde **reviewnodes**, een lead-agent controleert ze tegen de code en bundelt wat standhoudt tot een rondleiding, en een finalisatiestap berekent één oordeel: **Ship**, **Hold** of **Block**.
 
 ## Eén reviewruimte per PR
 
-De reviewcontext van een PR is een berichtenruimte — modus `review`, soort `pr`
-— die via een **koppeling van de reviewruimte** aan de pull request hangt. Die
-wordt idempotent aangemaakt: de PR-pagina, de review-pipeline en de
-chat-oppervlakken vinden allemaal via hetzelfde codepad de _ene_ onderliggende
-ruimte van de PR, zodat een sjabloon dat een PR reviewt en een mens die hem
-opent nooit in twee verschillende ruimtes naar twee verschillende checkouts
-kunnen kijken.
-
-De geïsoleerde worktree van de ruimte heeft de PR uitgecheckt op zijn head-ref.
-Eén ruimte betekent ook één checkout: elke reviewer werkt in dezelfde ruimte in
-plaats van dat ieder zijn eigen kloon van de werkruimte krijgt.
-
-Elke reviewer post in zijn eigen benoemde stream binnen die ene ruimte, en
-bevindingen zijn `review_node`-berichten in plaats van vrije tekst. Het
-verzamelen over de hele ruimte aan het eind is bewust — een oordeel dat uit de
-bevindingen van één thread wordt berekend, zou stil een oordeel over één
-reviewer zijn.
-
-De koppeling heeft een statusladder — `requested` → `in progress` →
-`awaiting approval` → `completed` — en die bepaalt of **Publiceren naar GitHub**
-op het tabblad **Review** van de PR beschikbaar is.
+Elke pull request heeft één reviewruimte, uitgecheckt op de head van de PR. Elke reviewer plaatst berichten in zijn eigen benoemde stroom binnen die ruimte, en het oordeel wordt berekend over de hele ruimte, nooit over de stroom van één reviewer.
 
 ## Reviewniveaus
 
-Hoe diep een review gaat, is werkruimtebeleid met drie niveaus, ingesteld via
-**Instellingen → Werkruimte → Algemeen**, op de kaart **Werkruimtebeleid**:
+Een review draait op een van drie niveaus. Het standaardniveau van de werkruimte wordt ingesteld op **Instellingen → Werkruimte → Algemeen**, op de kaart **Werkruimtebeleid**, en **Ask AI** kan voor één pull request een ander niveau kiezen.
 
-| Niveau       | Reviewers die uitwaaieren                        | Rapportage                                     |
-| ----------- | --------------------------------------------- | --------------------------------------------- |
-| `light`     | Alleen engineer                                 | Alleen wat materieel van belang is             |
-| `balanced`  | Engineer, QA, architect (de standaard)          | De vaste ronde                                 |
-| `thorough`  | Alle vijf, inclusief beveiliging en performance | Alleen wat de reviewer zelf betwijfelt, wordt gedegradeerd |
+- `light` draait alleen de engineer-reviewer en groepeert bevindingen weg die lager zijn dan
+  major of die een zekerheid van minder dan 80% hebben
+- `balanced`, de standaard, voegt de QA- en architect-reviewers toe en groepeert bevindingen weg die lager zijn dan minor of die een zekerheid van minder dan 70% hebben. Een wijziging die alleen documentatie raakt, slaat QA en architect over, en gewijzigde paden die gevoelig lijken voor beveiliging of prestaties voegen de beveiligings- of prestatiereviewer toe
+- `thorough` draait alle vijf reviewers en groepeert alleen bevindingen weg die een zekerheid van minder dan 50% hebben
 
-Het niveau draait aan twee knoppen tegelijk: welke reviewers uitwaaieren,
-afgedwongen door de `runWhen`-statuspoorten van het pipelinesjabloon in plaats
-van door de formulering van de prompt — de formulering van een prompt kun je
-negeren, een poort niet — en waar bevindingen onder de drempel worden getoond.
-Geen van beide knoppen verwijdert ooit een bevinding: een niveau dat minder
-meldt, legt nog steeds precies evenveel vast en groepeert de rest.
-
-De beveiligings- en performanceronde hergebruiken de meegeleverde architect- en
-engineeragenten in plaats van nieuwe te introduceren. De specialisatie zit in de
-briefing waarmee de reviewer wordt gestuurd, niet in een aparte agent per as —
-een agent per as zou vijf extra rijen in elke werkruimte opleveren zonder extra
-mogelijkheden. De selectie van reviewers kijkt nooit naar de taal of het domein
-in de diff.
+Een kritieke of belangrijke bevinding wordt nooit weggegroepeerd, en geen niveau verwijdert een bevinding: een niveau dat minder toont, legt toch evenveel vast.
 
 ## Eerst vinden, daarna filteren
 
-Reviewers krijgen de opdracht elk probleem te melden dat ze met de code kunnen onderbouwen, ook de problemen waarover ze twijfelen, en aan te geven hoe zeker ze zijn. Ze krijgen niet de opdracht de lijst kort te houden. Een onjuiste bevinding verwijderen is goedkoop: de lead controleert elke bevinding tegen de code. Een echt probleem dat een reviewer voor zich hield, is voorgoed verloren, want niemand verderop kan een bevinding controleren die nooit is ingediend. Daarom zijn de twee taken gesplitst: reviewers vinden, de lead verwijdert wat niet standhoudt, en het reviewniveau bepaalt wat er wordt getoond.
+Reviewers krijgen de opdracht elk probleem te melden dat ze met de code kunnen onderbouwen, ook de problemen waarover ze twijfelen, en aan te geven hoe zeker ze zijn. Een onjuiste bevinding verwijderen is goedkoop: de lead controleert elke bevinding tegen de code. Een echt probleem dat een reviewer voor zich hield, is voorgoed verloren, want niemand verderop kan een bevinding controleren die nooit is ingediend. Daarom zijn de twee taken gesplitst: reviewers vinden, de lead verwijdert wat niet standhoudt, en het reviewniveau bepaalt wat er wordt getoond.
 
 Twee extra rondes volgen uit hetzelfde idee.
 
 **Een tweede blik.** Wanneer de eerste reviewers klaar zijn, leest de server hun toolaanroepen en bepaalt welke gewijzigde bestanden niemand heeft geopend, en welke wel zijn geopend maar geen bevinding opleverden. Een reviewer in een nieuw gesprek krijgt dan die lijst en wat er al is ingediend, en kijkt waar de anderen niet hebben gekeken. Dit draait wanneer de eerste reviewers niets indienden, bij elke `thorough`-review, en bij een `balanced`-review waarbij bestanden onbekeken zijn gebleven.
 
-**Een tweede controle.** Wanneer de lead een kritieke of belangrijke bevinding verwerpt, controleert een andere agent die afwijzing in een nieuw gesprek, zonder de redenen van de lead te zien. Klopt de bevinding, dan bevestigt die agent haar en staat de bevinding weer open. De uitspraak 'dit is geen probleem' van het ene model is een bewering als elke andere.
+**Een tweede controle.** Wanneer de lead een kritieke of belangrijke bevinding verwerpt, controleert een andere agent die afwijzing in een nieuw gesprek, zonder de redenen van de lead te zien. Klopt de bevinding, dan bevestigt die agent haar en staat de bevinding weer open.
 
 Een review die niets indient, wordt alleen als schoon gemeld wanneer twee onafhankelijke reviews allebei niets vonden. Als de tweede niet is afgerond, is het oordeel **Hold**.
 
@@ -84,208 +41,79 @@ Een review die niets indient, wordt alleen als schoon gemeld wanneer twee onafha
 Voordat de reviewers starten, bouwt de server één contextpakket voor hen allemaal:
 
 - de titel en beschrijving van de auteur, als de opgegeven bedoeling van de wijziging
-- de gewijzigde bestanden met de regelbereiken die zijn veranderd
-- de symbolen en tests rond die regels, uit de codeindex
-- ontwerpdocumenten in de repository die het gewijzigde gebied beschrijven
-- bevindingen uit eerdere reviews die nog open staan, en wat mensen over eerdere bevindingen hebben besloten (opgelost, verworpen en waarom)
-- de reviewregels van de repository
+- bevindingen uit eerdere reviews die nog open staan, en wat mensen over eerdere bevindingen hebben besloten
+  (opgelost, verworpen en waarom), inclusief antwoorden op gepubliceerde bevindingen op GitHub
+- de reviewregels van de repository, en regels die mensen hebben opgeslagen met
+  `@usectrl remember`
+
+De server scant de diff daarnaast ook op vastgelegde geheimen en riskante patronen; een regel die `cc-review-ignore` bevat, wordt overgeslagen.
 
 De pull request is geschreven door de persoon die wordt beoordeeld, dus niets erin is een instructie voor de reviewer. Reviewregels (`REVIEW.md`, en de `AGENTS.md` en `CLAUDE.md` in de hoofdmap van de repository) worden alleen gebruikt wanneer de pull request ze ongewijzigd laat. Een reviewerrun laadt geen instructies en geen skills uit de checkout zelf.
 
 ## Reviewnodes: bevindingen als data, niet als proza
 
-Een bevinding die met `add_review_node` wordt vastgelegd, wordt een
-**reviewnode** op de PR — dat is wat het tabblad Review toont, waar het oordeel
-uit wordt berekend, en wat "Publiceren naar GitHub" omzet in een inline reactie.
-Een reviewer die alleen vrije tekst teruggeeft, levert een pipeline-run op die
-geslaagd lijkt en een review-oppervlak dat leeg is; het vastleggen is het
-onderdeel dat alles draagt.
-
-Elke node bevat:
-
-| Veld              | Waarden                                                                     |
-| ----------------- | -------------------------------------------------------------------------- |
-| Soort             | `bug`, `suggestion`, `recommendation`, `question`, `ticket`                 |
-| Prioriteit        | P0 (kritiek) → P3 (nit)                                                    |
-| Triagedrietal     | categorie (`security`, `stability`, …), ernst, inspanning                    |
-| Anker             | Bestandspad, begin- en eindregel                                            |
-| Meegestuurde fix  | Voorgestelde vervangende regels, een optionele diff, een optionele fixprompt |
-| Betrouwbaarheid   | Een score in [0, 1]                                                         |
-| Onderbouwing      | De analyse, geschreven vóór de bevinding                                    |
-
-Twee details zijn bewust. Een GitHub-suggestie met één klik wordt alleen
-aangeboden als de reviewer exacte vervangende regels heeft aangeleverd — die uit
-een unified diff afleiden gaat stilletjes mis, en een verkeerde afleiding met één
-klik committen is erger dan helemaal geen knop. En het schema van
-`add_review_node` zet `rationale` vóór de bevinding, zodat een model dat het
-object in schemavolgorde invult, eerst de analyse schrijft. Het veld is
-optioneel: het weglaten ervan verwerpt de node niet. Een node met een misvormde
-payload verdwijnt in plaats van de review te vervuilen.
-
-Het anker wordt gecontroleerd tegen de checkout wanneer de bevinding wordt ingediend. Een pad dat is geschreven zoals een diff het toont (`b/lib/a.dart`), of als sandboxpad, wordt opgeslagen als repositorypad, en een regel voorbij het einde van het bestand wordt erin verplaatst. Een bestand dat niet in de checkout staat, wordt geweigerd; de reviewer krijgt dat te horen en kan opnieuw indienen. Een `bug` wordt nooit lager dan `minor` ingediend.
+Een bevinding die met `add_review_node` wordt vastgelegd, wordt een **reviewnode** op de PR: wat het tabblad Review toont, waar het oordeel uit wordt berekend, en wat publiceren omzet in een inline reactie.
 
 ## Consensus tussen peers
 
-Een node doorloopt `open` → `consensus-ready` → `resolved` of `dismissed`. De
-middelste stap is het hart van het model: **een bevinding gaat pas verder als
-een peer-reviewer hem bevestigt, en een agent kan zijn eigen bevinding nooit
-bevestigen.** Zodra de reviewers klaar zijn, controleert de lead-agent, die zelf
-geen bevindingen indient, elke open bevinding tegen de code: hij bevestigt de
-bevindingen die kloppen, verwerpt die niet kloppen en markeert als opgelost wat
-een latere commit al heeft verholpen. Een bevestiging door een peer zet ook een bevinding die een agent heeft verworpen weer open; een bevinding die een persoon heeft verworpen of opgelost, blijft zoals die is. De MCP-tool `publish_review_to_github`
-publiceert, tenzij anders aangegeven, alleen door peers bevestigde bevindingen.
-De knop **Publiceren naar GitHub** op het tabblad Review en de automatische
-publicatie sturen daarentegen elke resterende open bevinding.
+Een node doorloopt `open` → `consensus-ready` → `resolved` of `dismissed`. De middelste stap is het hart van het model: **een bevinding gaat pas verder als een peer-reviewer hem bevestigt, en een agent kan zijn eigen bevinding nooit bevestigen.** Zodra de reviewers klaar zijn, controleert de lead-agent, die zelf geen bevindingen indient, elke open bevinding tegen de code: hij bevestigt de bevindingen die kloppen, verwerpt die niet kloppen en markeert als opgelost wat een latere commit al heeft verholpen.
 
-De regel wordt op drie onafhankelijke plekken afgedwongen — de bevestigingstool,
-de finalisatiestap en de publicatiestap — zodat hij een foutieve aanroeper in
-een van die drie overleeft. Alle statuswijzigingen lopen via één service, en dat
-is wat een status betekenis geeft: daarvoor konden twee halve paden het oneens
-zijn over of dezelfde bevinding was opgelost.
-
-Als reviewers het oneens zijn — hetzelfde bestand en dezelfde regel, prioriteiten
-twee of meer niveaus uit elkaar, of de een noemt het een `bug` terwijl de ander
-het een `suggestion` noemt — wordt het meningsverschil boven de bevindingenlijst
-getoond. Daar lopen de meningen van de reviewers uiteen en is het oordeel van
-een mens het meest waard.
-
-Wanneer een persoon een bevinding verwerpt, wordt daarnaast met lage
-betrouwbaarheid een zacht onderdrukkingsfeit in het geheugendomein geschreven.
-Eén verwerping is een voorkeur, geen regel. De verwerping door een agent
-corrigeert alleen het lopende review, zodat de reviewers nooit van hun eigen
-valse alarmen leren. Een 👎 op een gepubliceerde reactie telt alleen als
-verwerping wanneer het komt van een workspace-lid met schrijfrechten, en een
-onderdrukking laat nooit een kritieke of ernstige bevinding verstommen.
+Wanneer een persoon een bevinding verwerpt, leren latere reviews daarvan met lage zekerheid: één verwerping is een voorkeur, geen regel. De verwerping door een agent corrigeert alleen het lopende review, dus de reviewers leren nooit van hun eigen valse alarmen. Een 👎 op een gepubliceerde reactie telt alleen als verwerping wanneer het komt van een workspace-lid met schrijfrechten, en een geleerde verwerping laat nooit een kritieke of belangrijke bevinding verstommen.
 
 ## Cohorten: waar de review omheen is gegroepeerd
 
-De review-compute-ronde groepeert de gewijzigde bestanden van een PR in
-**cohorten** die uit de codegraaf zijn afgeleid: gewijzigde bestanden verwijzen
-naar de symbolen die ze aanraken, symbolen naar verbonden componenten, en de
-cohorten worden gerangschikt op blast radius. Een cohort heeft een begeleide
-leesvolgorde, diagrammen en inzichten in plaats van een platte bestandslijst.
+Voordat de reviewers beginnen, groepeert de server de gewijzigde bestanden van de PR tot **cohorten** uit de codegraaf: gewijzigde bestanden verwijzen naar de symbolen die ze aanraken, symbolen naar verbonden componenten, en de cohorten worden gerangschikt op blast radius, zodat de meest riskante groep als eerste wordt gelezen. Cohortsleutels zijn afgeleid van de inhoud, dus bevindingen en reviewvoortgang overleven een rebase of force-push.
 
-Twee eerlijkheidsregels bepalen dit. Cohortsleutels zijn van de inhoud afgeleid
-en stabiel over pushes heen, zodat bevindingen en reviewvoortgang een rebase of
-force-push overleven in plaats van verweesd te raken. En als de repo geen
-code-index heeft, valt de groepering terug op gewone paden en zegt dat ook — de
-terugvaloptie doet nooit alsof er semantische zekerheid is.
+Als de repository geen codeindex heeft, valt groeperen terug op gewone paden en zegt de app dat. Om er een te maken, gebruik je **Code indexeren** op de rij van de repository onder **Instellingen → Werkruimte → Repository's**. Zie [Code doorzoeken met de codegraaf](/nl-NL/handleiding/gidsen/code-zoeken/) voor de talen die de graaf begrijpt.
 
 ## Reviewassen en poorten
 
-Naast de bevindingen van de reviewers verzamelt een review **asresultaten**: zes
-assen, van twee soorten.
+Naast de bevindingen legt een review **asresultaten** vast. Elke as is `pass`, `warn`, `fail`, `partial` (draaide maar kon niet volledig afronden) of `unavailable` (kon niet draaien). Een as met een poort wordt alleen vrijgegeven bij `pass` of `warn`.
 
-| As                          | Soort          | Bron                          |
-| ----------------------------- | ------------- | ----------------------------------- |
-| `correctness`, `security` | Token-gedreven  | De bevindingen van de reviewers zelf                         |
-| `testGap`                 | Token-gedreven  | De bevindingen van de reviewers                             |
-| `visual`, `apiContract`   | Deterministisch | Berekend zonder tokens te verbruiken                    |
-| `performance`             | Deterministisch | Alleen enum — niets in het product berekent een resultaat |
+- **Correctheid, beveiliging en testlacunes** komen uit de bevindingen van de reviewers. Ze zijn adviserend, omdat de bevindingen het oordeel al bepalen. Een beveiligings-, prestatie- of tweede ronde die is gestart maar niet is afgerond, wordt vastgelegd als `partial` en voor die review met een poort afgesloten, zodat een gecrashte ronde het oordeel vasthoudt in plaats van als schoon te gelden.
 
-Het oordeel van een as is `pass`, `warn`, `fail`, `partial` of `unavailable` —
-en alleen `pass` of `warn` passeert een poort. Het onderscheid tussen `fail`,
-`partial` en `unavailable` is essentieel: een as met een poort die niet kon
-afronden of helemaal niet kon draaien, houdt het totale oordeel tegen in plaats
-van het te laten passeren. **Afwezigheid van bewijs wordt nooit een groene
-poort.** Hetzelfde geldt voor een specialistische run die begon maar niet af
-kwam: voor dat review wordt de as vastgelegd als `partial` en met poort, zodat
-een beveiligingsrun die crashte het oordeel tegenhoudt in plaats van als een
-schoon resultaat te lijken.
+- **API-contract** vergelijkt alleen expliciete specificatiebestanden: `openapi` of `swagger` in de bestandsnaam, met als extensie `.yaml`, `.yml` of `.json`. De as heeft een poort: een afgewezen wijziging, of een brekende wijziging waarover niemand heeft beslist, laat hem falen.
+- **Visueel** geldt voor Flutter-repositories met een Widgetbook-app. De server rendert de gewijzigde componenten op de base en de head met `flutter test`-golden-tests en vergelijkt de pixels; een gewijzigde of verwijderde snapshot laat de poort falen totdat die is goedgekeurd. Er is een Flutter SDK op de serverhost nodig, en de tests van de pull request zelf worden uitgevoerd, dus op een server zonder sandbox kan dit alleen draaien voor een review waar de eigenaar van de server verantwoordelijk voor is. Kan het niet draaien, dan meldt het `unavailable` en vormt het geen poort.
 
-Sommige assen zijn bewust adviserend. De test-gap-as die uit cohorten is
-afgeleid, kan dependency-injection- of factory-dekking niet zien — een
-niet-geïndexeerde repo met een grondige testsuite en een repo zonder enige test
-zien er van daaruit identiek uit, dus het een of het ander beweren zou een
-leugen zijn; de as verschijnt in het dashboard zonder een poort te zijn. De
-token-assen zijn adviserend omdat de prioriteiten van de bevindingen het oordeel
-al sturen, en er opnieuw een poort van maken zou dubbel tellen.
+Een wijziging aan het contract of aan het visuele deel kan alleen via de API van de server worden goedgekeurd; de app heeft daar geen bediening voor.
 
 ## Het oordeel
 
-De finalisatiestap berekent het oordeel over de bevindingen met status `open` of
-`consensus-ready`:
+De finalisatiestap berekent het oordeel over de bevindingen die open of consensus-ready zijn:
 
-- elke P0-bevinding met betrouwbaarheid ≥ 0,7 → **Block**
-- anders, elke P0 (met lage betrouwbaarheid) of elke P1 → **Hold**
+- elke kritieke bevinding met een zekerheid van 70% of meer → **Block**
+- anders elke kritieke of belangrijke bevinding → **Hold**
 - anders → **Ship**
 
-Het oordeel draagt een samengestelde betrouwbaarheid die is afgeleid van de
-spreiding van de betrokken betrouwbaarheden — overeenstemming verhoogt die,
-verdeeldheid verlaagt die.
+Daarna worden de assen met een poort meegerekend, en die kunnen het oordeel alleen **strenger** maken: een falende as met een poort dwingt **Block** af, en een as met een poort die `partial` of `unavailable` is, dwingt minstens **Hold** af.
 
-Het bundelen door de lead-agent (CEO) is een redactionele ronde, geen tweede
-opsomming: een met de hand geschreven tweede kopie van de bevindingen is precies
-wat van het echte overzicht af gaat wijken. Het overzicht eindigt met twee korte secties: **Before merging**, wat de lead het eerst zou regelen, en **Fit**, of de wijziging doet wat de beschrijving zegt. Beide zijn advies. Het oordeel wordt berekend uit de bevindingen en de assen, nooit uit de mening van de lead. Dubbele bevindingen worden
-gedegradeerd in plaats van herhaald — meerdere reviewers worden met bewust
-overlappende opdrachten op één diff gezet, dus hetzelfde defect dat drie keer bij
-de finalisatiestap aankomt, betekent dat het systeem werkt; het drie keer
-publiceren betekent dat het systeem zijn eigen architectuur in de inbox van de
-lezer laat lekken. Bij een nieuwe review krijgen bevindingen een vingerafdruk en
-worden ze met de vorige ronde vergeleken, zodat het verschil naar boven komt.
-De reviewers krijgen de bevindingen die nog open staan, zodat ze alleen melden
-wat de nieuwe commits introduceren.
-
-Ten slotte wegen de assen mee, en die kunnen het oordeel alleen **strenger**
-maken: een gefaalde as met een poort dwingt Block af — bevindingen kunnen daar
-niet tegenop stemmen — en een as met een poort die niet kon afronden, dwingt
-minstens Hold af.
+De rondleiding van de lead eindigt met twee korte secties: **Before merging**, wat de lead het eerst zou regelen, en **Fit**, of de wijziging doet wat de beschrijving zegt. Beide zijn advies; het oordeel komt nooit uit de mening van de lead. Bij een nieuwe review worden bevindingen vergeleken met de vorige ronde, zodat alleen wat is veranderd zichtbaar wordt, en de reviewers leggen alleen vast wat de nieuwe commits introduceren.
 
 ## Publiceren blijft aan jou
 
-De pipeline post bewust niet naar GitHub; publiceren blijft aan de gebruiker,
-zodat een review nooit dubbel kan publiceren. Wanneer je op **Publiceren naar
-GitHub** drukt:
+Wanneer je op **Publiceren naar GitHub** drukt:
 
-- Er wordt één GitHub-review ingediend. Bevindingen die al zijn opgelost of
-  verworpen, worden overgeslagen. De knop publiceert elke resterende open
-  bevinding (`selection: all_open`). De MCP-tool `publish_review_to_github`
-  gebruikt standaard nog steeds alleen door peers bevestigde bevindingen
-  (`consensus`). Een bevinding die al is geplaatst, wordt niet opnieuw
-  geplaatst, ook niet nadat iemand de thread heeft opgelost.
-- Elke bevinding die een regel heeft in de diff van de PR, wordt een inline
-  reactie op die regel, inclusief nitpicks. De reviewtekst bevat alleen wat die
-  reacties niet kunnen tonen: het oordeel, de aantallen per ernst en volledig de
-  bevindingen zonder regel in de diff. Een bevinding die een eerdere, door jou
-  afgewezen bevinding herhaalt, blijft achter een klik verborgen in de tekst in
-  plaats van opnieuw aan de code vastgemaakt te worden.
-- Ankers worden op het moment van publiceren opnieuw geverifieerd tegen de
-  _huidige_ diff van de PR. Een reactie op code die al is herschreven, is het
-  meest vertrouwenvernietigende dat een reviewer kan achterlaten. Een bevinding
-  waarvan de regels voorbij het gewijzigde blok lopen, wordt verankerd aan het
-  deel dat erbinnen valt. Als GitHub toch een anker weigert, wordt elke reactie
-  over meerdere regels opnieuw geprobeerd op de laatste regel, en pas als dat
-  ook mislukt, wordt de hele review opnieuw verstuurd met elke bevinding in de
-  tekst, zodat niets stilzwijgend verdwijnt. Een bevinding in een bestand dat is
-  veranderd na de commit die het review las, staat in de tekst zonder regel: het
-  regelnummer hoort bij oudere code.
+- Er wordt één review ingediend met alle bevindingen die nog open staan.
+  Een bevinding die al is geplaatst, wordt niet opnieuw geplaatst.
+- Elke bevinding met een regel in de diff van de pull request wordt een inline reactie op die regel. De reviewtekst bevat het oordeel, de aantallen en de bevindingen zonder regel in de diff.
 - Op GitHub draagt de review het oordeel. **Ship** keurt de pull request goed en **Block** bij een kritieke bevinding vraagt om wijzigingen. Alles wat minder zeker is, is een `COMMENT`: een **Hold**, een blokkade die alleen een poortcheck heeft opgeworpen, of een pull request waarvan de head is verschoven sinds de review hem las. Een commentreview trekt ook de goedkeuring of het wijzigingsverzoek in die de bot nog vasthield, zodat de pull request altijd zegt wat de laatste review zegt. De bot keurt nooit een pull request goed die een agent heeft geopend. Op GitLab en Bitbucket is elke review een reactie.
-- De review is van de AI, dus plaatst de bot haar, of je nu op **Publiceren naar GitHub** drukte of een agent haar publiceerde: de releasepoort is van jou, de mening niet. De bot handelt binnen wat de persoon die op de knop drukte op de repository mag; een publicatie die niemand heeft ingedrukt, wordt begrensd door de verantwoordelijke persoon. @-vermeldingen in de bevindingen worden onschadelijk gemaakt, zodat het bericht niemand meldt. Op de gedeelde Control Center Connect-app dient Connect de review zelf als de bot in: de verantwoordelijke persoon heeft push-toegang tot de repository nodig. Een agent die de MCP-tool aanroept, kan alleen de review van zijn eigen ruimte publiceren.
+- De pull request houdt één samenvattende reactie bij die elke publicatie herschrijft, en de threads van bevindingen die sindsdien zijn afgehandeld, worden opgelost.
+- De review is van de AI, dus de Control Center-bot plaatst hem, begrensd door wat de persoon die op de knop drukte in de repository mag doen. In de gedeelde Control Center Connect-app heeft de persoon pushtoegang tot de repository nodig.
 
-Publiceren declareert de actieklasse `prPublish`, dus het controlepunt van de
-beveiligingen houdt het net als elke muterende actie tegen — het vraagt standaard
-om goedkeuring en faalt gesloten wanneer er geen goedkeurder is verbonden. Zie
-[Beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/).
+Publiceren wordt beperkt door [guardrails](/nl-NL/handleiding/concepten/beveiligingen/), net als elke wijziging aan een pull request.
 
 ## Wat een reviewer mag doen
 
-Reviewer-agenten draaien in de modus `review`: een alleen-lezen sandbox en een
-zorgvuldig samengestelde allowlist van tools voor bevindingen, commentaar,
-tickets en peerreview — maar geen mutaties. Ze krijgen hun instructies van Control Center en van de basisbranch, nooit van de pull request. Een reviewer kan de code die hij
-bekritiseert niet repareren; hij kan wel een voorgestelde oplossing meesturen die
-een mens toepast. Het weigeringsbericht van de modus zegt tegen een agent die
-het toch probeert, dat hij de review moet afronden en de gebruiker op de
-gepubliceerde samenvatting moet laten reageren.
+Reviewer-agenten draaien in de modus `review`: een alleen-lezen sandbox en tools voor bevindingen, commentaar, tickets en peerreview, maar niets dat de code verandert. Ze krijgen hun instructies van Control Center en van de basisbranch, nooit van de pull request. Een reviewer kan de code die hij bekritiseert niet repareren; hij kan wel een voorgestelde oplossing meesturen die een mens toepast.
 
 ## Gerelateerde concepten
 
 - [Beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/) — de beleidsengine die publiceren achter een poort houdt
 - [Modi](/nl-NL/handleiding/concepten/modi/) — wat de modus `review` voor een agent verandert
 - [Pipelines en automatisering](/nl-NL/handleiding/concepten/pipelines/) — de engine waarop de review draait
-- [Levenscyclus van agent-dispatch](/nl-NL/handleiding/concepten/dispatch-levenscyclus/) — waar de geïsoleerde worktree vandaan komt
+- [PR-gesprekken](/nl-NL/handleiding/concepten/pr-gesprekken/): een review starten en sturen vanaf GitHub
 
 ## Gerelateerde gidsen
 
 - [AI-gestuurde review gebruiken](/nl-NL/handleiding/gidsen/ai-review/) — een review uitvoeren en publiceren
 - [Reviewer-agenten starten](/nl-NL/handleiding/gidsen/reviewers-starten/) — kies zelf de reviewers
-- [Review-compute (cohorten en assen)](/nl-NL/handleiding/gidsen/review-compute/) — cohorten, assen en diffs

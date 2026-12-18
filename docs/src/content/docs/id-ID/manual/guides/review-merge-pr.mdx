@@ -2,96 +2,53 @@
 title: Meninjau dan menggabungkan PR
 description: Buka workbench PR, baca diff, tinggalkan komentar sebaris, kirim tinjauan, dan gabungkan.
 slug: id-ID/panduan-pengguna/panduan-praktis/tinjau-dan-gabungkan-pr
-sourceHash: 82ef6685ad6cd93eff18902346ba77abd8292299
+sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
 ---
-
-Panduan ini menunjukkan cara meninjau dan menggabungkan pull request.
 
 ## Buka workbench PR
 
 1. Buka **Pull requests** di sidebar
 2. Pilih PR dari daftar
 
-Sebuah PR terbuka sebagai workbench bertab, bukan sebagai satu halaman. Lima tab
-terbuka secara default, dalam urutan ini: **Ikhtisar**, **Diff**, **Kontrol
-sumber**, **Chat**, dan **Tindakan** (pemeriksaan CI yang dikelompokkan menurut
-workflow). **Tinjau** — kemajuan pipeline tinjauan, lalu artefak yang
-diterbitkannya beserta panel temuannya — sengaja bukan salah satunya: sebuah PR
-tidak punya tinjauan sampai seseorang memintanya, jadi **Tanya AI** yang
-membukanya. Terminal, editor satu file, code-server tertanam, dan browser dalam
-aplikasi terbuka sesuai permintaan; tab pratinjau deployment disuntikkan otomatis
-saat URL pratinjau terdeteksi pada PR. Tata letak tab Anda diingat per PR.
+Daftar mengelompokkan pull request yang terbuka berdasarkan repositori: pilih satu di rel sebelah kiri, lalu persempit daftar dengan tombol filter dan **Opsi tampilan**.
 
-Code-server tertanam hanya ditawarkan kepada pemilik server, karena ia berjalan di server sebagai pengguna server itu sendiri. Sesinya milik perangkat dan orang yang membukanya, dibuka dengan kepercayaan workspace VS Code aktif (VS Code meminta izin sebelum mempercayai sebuah folder), dan tidak menjalankan tugas apa pun secara otomatis. Semua orang lain tetap menggunakan editor satu file dan tampilan berkas.
+Untuk bertindak pada beberapa pull request sekaligus, centang barisnya (kotak di header kolom repositori akan mencentang semuanya), lalu pilih tindakan di bilah yang muncul: **Tutup**, **Tugaskan ke…** atau **Minta tinjauan…**. Di GitHub, **Buat stack** mengelompokkan dua atau lebih pull request dari satu repositori yang cabang-cabangnya saling berantai, masing-masing didasarkan pada cabang sebelumnya.
 
-Tab Ikhtisar memuat metadata PR (penulis, branch, label, penerima tugas, reaksi,
-commit, status pemeriksaan) dan baris tindakannya: segarkan, **Tinjau**,
-**Gabungkan**, tombol bernama editor Anda (seperti **Buka di VS Code**), dan menu tambahan ⋯.
-
-Tombol editor itu memulai editor native di **layar server** sendiri, sebagai pengguna server dan di luar sandbox mana pun, sehingga hanya ditawarkan kepada [pemilik server](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server). Pada desktop yang menghosting server sendiri, itu berarti orang yang duduk di depan mesin. Hal yang sama berlaku untuk membuka worktree percakapan di editor. Semua orang lain menggunakan tampilan editor bawaan. Bahkan untuk pemilik, PR hanya dapat dibuka dari repositori yang ditautkan ke ruang kerja.
+Anda hanya melihat sebuah pull request jika login forge Anda sendiri dapat membaca repositorinya; lihat [Kode mengikuti forge](/id-ID/panduan-pengguna/konsep/otorisasi/#kode-mengikuti-forge).
 
 ### Buka PR dari tumpukan sebuah space
 
-Bagian **Umum → Pull requests** milik space mengelompokkan PR yang tertaut dan
-yang cocok berdasarkan branch menurut repositori. Saat base branch sebuah PR
-adalah head branch PR sebelumnya, keduanya tampil dalam tumpukan yang dapat
-diciutkan. Headernya menandai PR paling bawah, branch target, dan jumlahnya;
-baris bernomor berjalan dari PR paling bawah (1) menuju puncak tumpukan.
-Nomor-nomor itu menggambarkan urutan dependensi, bukan kesiapan penggabungan.
+Panel **Kontrol sumber** milik space mencantumkan PR yang tertaut dan yang cocok berdasarkan branch di bawah **Pull requests**, dikelompokkan menurut repositori. Saat base branch sebuah PR adalah head branch PR sebelumnya, keduanya tampil dalam tumpukan yang dapat diciutkan, bernomor dari PR paling bawah (1) menuju puncak. **Terbitkan tumpukan** muncul di sana saat setidaknya satu bagian belum memiliki PR.
 
-Setiap baris menampilkan judul, nomor PR, dan statusnya. Arahkan kursor atau
-fokuskan sebuah baris untuk membaca judul lengkap dan nama branch-nya; klik atau
-tekan Enter untuk membuka workbench PR. Fokuskan header tumpukan lalu tekan
-Enter atau Spasi untuk menciutkan atau memperluasnya. PR yang tidak berkaitan
-tetap terpisah, dan tautan branch yang tidak lengkap atau ambigu tidak disajikan
-sebagai tumpukan yang berurutan.
+Untuk membuat tumpukan sendiri, commit bagian saat ini, buka menu cabang di header repositori pada **Kontrol sumber** dan pilih **Mulai bagian berikutnya**. Cabang baru dimulai dari commit terakhir Anda, dan commit berikutnya hanya masuk ke cabang itu. Menu yang sama mencantumkan bagian-bagian di bawah **Tumpukan** untuk berpindah di antara keduanya; commit atau buang perubahan Anda terlebih dahulu. **Terbitkan tumpukan**, di bawah tanda `+` pada **Pull requests**, mendorong semua bagian dan membuka draft pull request untuk setiap bagian yang belum memilikinya, masing-masing didasarkan pada bagian di bawahnya.
 
-Di header PR, lencana tumpukan (ikon lapisan dengan jumlah pull request dalam tumpukan) membuka **Pull request bertumpuk**, pemilih bagian
-tumpukan yang sudah diterbitkan, mulai dari yang paling bawah. Setiap entri
-menampilkan nomor PR, label bagian, dan posisinya; bagian yang sedang
-di-checkout ditandai. Pilih sebuah entri untuk membuka workbench PR-nya.
-**Terbitkan tumpukan** hanya muncul setelah penemuan PR selesai dan setidaknya
-satu bagian belum punya PR. Hal ini juga berlaku pada menu branch. PR yang
-dibuat di luar Control Center juga dihitung sebagai sudah diterbitkan. Tumpukan
-yang terbit sebagian menawarkan kedua tindakan; pekerjaan satu branch tetap
-memakai tindakan buat/lihat PR masing-masing.
+Pada header PR, lencana tumpukan (ikon lapisan dengan jumlah pull request dalam tumpukan) membuka **Pull request bertumpuk**, yaitu pemilih bagian tumpukan yang sudah diterbitkan, dimulai dari yang paling bawah.
 
 ### Commit dan push dari Kontrol sumber
 
-Commit yang Anda buat di panel **Kontrol sumber** adalah milik Anda: Anda adalah penulis dan committer-nya, di bawah alamat yang diverifikasi forge Anda untuk proses masuk Anda. Ketika Anda membuat kunci penandatanganan di bawah **Commit terverifikasi** di **Pengaturan** → **Anda** → **Commit**, server menandatanganinya dengan kunci penandatanganan Anda sendiri sebelum didorong. Push membawa proses masuk Anda sendiri, dipersempit ke repositori itu saja.
+Commit dibuat atas nama Anda, dan ditandatangani jika Anda mengatur kunci penandatanganan di **Pengaturan → Anda → Commit** (lihat [Atur kredit commit dan penandatanganan](/id-ID/panduan-pengguna/panduan-praktis/integrasi-github/#atur-kredit-dan-penandatanganan-commit)).
 
-Server menjalankan Git di mesinnya sendiri, dalam pohon yang dapat diubah agen atau pull request, sehingga ia tidak menjalankan program apa pun yang dapat dipilih repositori:
-
-- Commit melewati hook Git repositori, seperti yang dilakukan `git commit --no-verify`. Hook pre-commit, hook commit-msg, atau hook pre-push tidak dijalankan
-- Credential helper, editor, alat diff eksternal, dan program penandatanganan yang dikonfigurasi repositori diabaikan
-
-Jalankan pemeriksaan Anda sendiri sebelum commit, atau di CI.
+Commit yang dibuat di sini melewati Git hook repositori; jalankan pemeriksaan Anda sendiri atau di CI.
 
 Mengubah kode memerlukan [grant tulis](/id-ID/panduan-pengguna/konsep/otorisasi/#mengubah-kode-membutuhkan-izin-tulis) di repositori: menyimpan atau membatalkan berkas di editor, **Tarik commit PR terbaru**, commit dan push, mempublikasikan branch, dan aksi tumpukan yang membuat, checkout, atau mempublikasikan bagian. Dengan akses baca atau tinjau saja, Anda melihat berkas dan diff, dan aksi-aksi ini menjawab "Anda dapat membaca repositori ini tetapi tidak dapat mengubahnya. Admin ruang kerja dapat memberikan akses tulis."
 
-**Tarik commit PR terbaru** memperbarui worktree tinjauan ke commit terbaru pull request. Ia mengambil dengan proses masuk GitHub Anda sendiri, dan meminta Anda masuk ketika Anda belum punya. Commit atau buang perubahan Anda terlebih dahulu: worktree dengan perubahan yang belum di-commit tidak disinkronkan.
+**Tarik commit PR terbaru** memperbarui worktree tinjauan ke commit terbaru pull request. Commit atau buang perubahan Anda terlebih dahulu: worktree dengan perubahan yang belum di-commit tidak disinkronkan.
+
+### Buka pull request baru
+
+**PR baru** pada daftar pull request, atau **Buat pull request** di bawah tombol `+` pada **Pull requests** di panel **Kontrol sumber** space, membuka formulir. Pilih branch dasar dan branch pembanding, tulis judul dan deskripsi, lalu klik **Buat pull request** atau **Buat sebagai draf**. Dari sebuah space, formulir membandingkan branch space; terbitkan branch terlebih dahulu jika forge belum pernah melihatnya. Kontrol sumber hanya menawarkannya untuk repositori di forge yang branch-nya memiliki perubahan atau commit di depan base-nya dan belum memiliki pull request.
 
 ## Baca diff
 
 Buka tab **Diff** untuk melihat seluruh diff PR sekaligus, dengan pohon file untuk
 melompat antarfail.
 
-- Tombol pengaturan di bilah alat diff mengalihkan tampilan **Terpisah**
-  (berdampingan) dan **Terpadu** serta mengaktifkan atau menonaktifkan pembungkusan
-  baris dan ligatur font kode.
-- Header hunk `@@` digantikan oleh kontrol **Show N lines** / **Show end of file**
-  yang menyambung konteks di sekitarnya saat diklik.
 - Tekan `j` / `k` untuk berpindah antarfail, `c` untuk menciutkan atau memperluas
   file yang difokuskan, `t` untuk mengembalikan sidebar ke pohon file, dan `⌘F`
   untuk mencari di seluruh diff (`Enter` / `Shift+Enter` menelusuri hasil yang
   cocok).
-- Tekan `v` untuk menandai file yang difokuskan sebagai sudah dilihat, dan kursor
-  maju ke file berikutnya. Di GitHub status sudah dilihat disimpan di forge, jadi
-  status itu mengikuti Anda antarklien; GitLab dan Bitbucket tidak punya API
-  semacam itu, jadi di sana status itu hanya diingat di perangkat ini.
-
-Menyeret dengan mouse di area kode memilih teks hingga tepat ke kolomnya dan `⌘C`
-menyalin sumber mentahnya, bukan penanda diff yang dirender.
+- Tekan `v` untuk menandai file yang sedang aktif sebagai sudah dilihat, dan kursor berpindah ke file berikutnya.
+- Di GitHub, perisai menandai file yang Anda miliki melalui `CODEOWNERS` repositori, baik berdasarkan login Anda maupun salah satu tim Anda. Menu filter pohon file mempersempitnya ke **Hanya file tempat saya code owner**.
 
 ## Tinggalkan komentar sebaris
 
@@ -100,95 +57,49 @@ menyalin sumber mentahnya, bukan penanda diff yang dirender.
 2. Tulis masukan Anda dalam Markdown
 3. Kirim
 
-Di GitHub dan GitLab, composer menawarkan dua cara mengirim: **Tambahkan komentar
-tunggal** langsung diposting, dan **Mulai tinjauan** / **Tambahkan ke tinjauan**
-mengantrekan komentar ke tinjauan tertunda yang baru terkirim bersama
-**Setujui**, **Minta perubahan**, atau **Komentar**. Bitbucket tidak punya
-pengelompokan tinjauan tertunda, jadi di sana setiap pengiriman langsung
-diposting. Postingan langsung menampilkan status tertunda sampai forge
-mengonfirmasinya, lalu berubah menjadi **Disinkronkan**. Jika postingan gagal,
-utasnya ditandai dengan error dan menawarkan coba lagi.
+Di GitHub dan GitLab, composer menawarkan dua cara mengirim: **Tambahkan komentar tunggal** langsung diposting, dan **Mulai tinjauan** / **Tambahkan ke tinjauan** mengantrekan komentar ke tinjauan tertunda yang akan dikirim bersama **Setujui**, **Minta perubahan**, atau **Komentar**. Bitbucket tidak memiliki pengelompokan tinjauan tertunda, sehingga di sana setiap pengiriman langsung diposting.
 
-Hanya _isi_ tinjauan yang merupakan draf: isi itu disimpan di sisi server terhadap
-(pemilik, repo, nomor PR) sesaat setelah Anda berhenti mengetik, sehingga bertahan
-melewati muat ulang dan mengikuti Anda antara klien desktop dan web.
+Untuk mengomentari PR secara keseluruhan, gunakan kolom **Tulis komentar…** di bawah linimasa Ikhtisar.
 
 ## Kirim tinjauan
 
-1. Tekan **Tinjau** di baris tindakan Ikhtisar (tombol ini disembunyikan pada PR
-   Anda sendiri dan pada PR yang ditutup atau digabungkan)
-2. Tulis isi tinjauan. Anda dapat melampirkan gambar, menyisipkan emoji atau GIF,
-   dan beralih antara tulis dan pratinjau
+1. Tekan **Tinjau** di rel PR (tombol ini disembunyikan pada PR Anda sendiri dan pada PR yang ditutup atau digabungkan)
+2. Tulis isi tinjauan
 3. Tekan **Minta perubahan**, **Komentar**, atau **Setujui**
 
-Verdiktnya _adalah_ tombolnya — tidak ada pemilih verdikt terpisah. Setelah
-**Setujui** atau **Minta perubahan**, tombol itu berganti label menjadi
-**Disetujui** atau **Perubahan diminta** dan isi drafnya dikosongkan. Verdikt
-**Komentar** membiarkan tombol berlabel **Tinjau**.
+Untuk menyetujui tanpa isi, gunakan **Setujui** pada baris Anda sendiri di bawah **Reviewer**.
 
 :::caution[Mengirim bersifat tidak dapat dibatalkan]
-`pr_review.submitReview` menerbitkan ke forge dan tidak pernah masuk ke tumpukan
-urungkan. Tidak ada "pembatalan pengiriman" dari Control Center.
+Tinjauan yang sudah dikirim diterbitkan ke forge. Tidak ada "pembatalan pengiriman" dari Control Center.
 :::
 
 ## Gabungkan
 
-Tombol **Gabungkan** muncul saat Anda punya akses tulis serta PR terbuka dan bukan
-draf. Warnanya adalah sinyal kesiapan yang berasal dari persetujuan yang diwajibkan
-dan status pemeriksaan (siap / tertunda / diblokir) — hanya sebagai petunjuk.
-Tombol ini tidak pernah dinonaktifkan oleh status tinjauan; proteksi branch milik
-forge sendirilah yang menegakkan aturannya.
+Tombol **Gabungkan** muncul saat Anda memiliki akses tulis dan PR-nya terbuka serta bukan draf. Tombol itu berbunyi **Selesaikan konflik** saat branch berkonflik dengan base-nya, dan **Lewati dan gabungkan** saat PR tidak memenuhi aturan branch-nya; forge yang memutuskan apakah akun Anda boleh melewatinya.
 
 1. Tekan **Gabungkan** untuk membuka flyout penggabungan
 2. Pilih metode penggabungan: **squash**, **commit merge**, atau **rebase**
    (squash adalah default). Bitbucket tidak punya penggabungan rebase yang
    sebenarnya, jadi rebase dipetakan ke strategi fast-forward-nya dan gagal pada
    branch yang divergen
-3. Untuk squash dan commit merge, edit judul dan deskripsi commit yang telah diisi
-   sebelumnya. Rebase tidak menerima keduanya dan menyembunyikan kedua kolom itu
-4. Baca panel peringatan — panel ini menyebut pemeriksaan yang gagal dan tinjauan
-   yang tertunda, tetapi tidak memblokir Anda
+3. Untuk squash dan merge commit, edit judul dan deskripsi commit yang sudah diisi sebelumnya.
+4. Baca peringatan, seperti pemeriksaan yang gagal atau tinjauan yang tertunda. Peringatan itu tidak memblokir Anda.
 5. Tekan tombol gabungkan di flyout untuk mengonfirmasi
 
-Menggabungkan bersifat tidak dapat dibatalkan: ini mendorong commit ke forge, jadi
-ia mendapat langkah konfirmasi alih-alih entri urungkan. Setelah itu cache PR
-dibatalkan, statusnya berubah menjadi **Digabungkan**, dan peristiwa
-`PullRequestStatusChanged` dipicu dengan status `merged`. Peristiwa itu melepaskan
-worktree sementara yang dibuka tombol editor dan memulai dua pipeline bawaan: **Stale
-repository cleanup**, yang menghapus worktree dan folder percakapan PR yang usang,
-serta **Release notes**, yang menyusun draf entri changelog.
+Penggabungan bersifat tidak dapat dibatalkan dan tidak memiliki urungkan.
 
-:::note[Space tinjauan PR tidak diarsipkan secara otomatis]
-Pengarsipan otomatis percakapan space tinjauan terhubung ke peristiwa domain
-`PrMerged` terpisah yang saat ini tidak dipancarkan oleh apa pun di produk, jadi
-space itu tetap seperti Anda tinggalkan setelah penggabungan. Sapuan pembersihan
-harian tetap mengambil kembali worktree-nya; hapus sendiri space-nya jika ingin
-menghilangkannya dari sidebar.
-:::
+Saat branch berkonflik, flyout justru mencantumkan file yang berkonflik, dan **Minta AI memperbaiki konflik** menyerahkannya ke agen di chat PR.
+
+## Menindaklanjuti pemeriksaan yang gagal
+
+**Jalankan ulang** memulai kembali pekerjaan GitHub Actions yang gagal atau dibatalkan dari commit terbaru. Fitur ini memerlukan akses tulis ke repositori dan GitHub App dengan akses baca dan tulis ke Actions. **Perbaiki semua dengan agen** menulis prompt tentang setiap pemeriksaan yang gagal ke composer PR untuk Anda kirim.
 
 ## Serahkan PR kepada agen peninjau
 
-Menu tambahan ⋯ pada tab Ikhtisar memuat **Tanya AI**, yang memulai pipeline
-`pr_review` bawaan untuk PR ini. Menu ini hanya muncul selama PR masih terbuka.
-Lihat [Gunakan tinjauan bertenaga AI](/id-ID/panduan-pengguna/panduan-praktis/tinjauan-ai/)
-untuk mengetahui apa yang dilakukan pipeline dan cara menerbitkan temuannya, serta
-[Komputasi tinjauan](/id-ID/panduan-pengguna/panduan-praktis/komputasi-tinjauan/)
-untuk model kohort dan sumbu yang deterministik.
-
-## Tinjau PR eksternal
-
-Control Center juga mengimpor PR yang dibuka oleh manusia di luar aplikasi. Alur
-tinjauan di atas tetap sama. PR eksternal dideteksi oleh layanan polling PR.
-
-## Pemecahan masalah
-
-### Hook pre-commit saya tidak berjalan
-
-Commit yang dibuat di panel **Kontrol sumber** aplikasi melewati hook Git repositori, seperti yang dilakukan `git commit --no-verify`. Server menjalankan Git di mesinnya sendiri, dalam pohon yang dapat diubah agen dan pull request, sehingga ia tidak pernah menjalankan program yang dipilih repositori. Jalankan pemeriksaan hook itu sendiri, atau andalkan CI.
+**Tanya AI** di menu PR memulai tinjauan AI untuk PR yang terbuka pada tingkat tinjauan yang Anda pilih. Lihat [Gunakan tinjauan bertenaga AI](/id-ID/panduan-pengguna/panduan-praktis/tinjauan-ai/) untuk mengetahui apa yang dilakukan tinjauan dan cara menerbitkan temuannya.
 
 ## Panduan terkait
 
 - [Gunakan tinjauan bertenaga AI](/id-ID/panduan-pengguna/panduan-praktis/tinjauan-ai/)
 - [Kirim agen peninjau](/id-ID/panduan-pengguna/panduan-praktis/kirim-agen-peninjau/)
-- [Komputasi tinjauan (kohort dan sumbu)](/id-ID/panduan-pengguna/panduan-praktis/komputasi-tinjauan/)
 - [Hubungkan host kode](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-host-kode/)

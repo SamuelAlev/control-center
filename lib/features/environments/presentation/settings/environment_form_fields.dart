@@ -62,6 +62,7 @@ class EnvironmentTextField extends StatelessWidget {
     return SettingsField(
       label: label,
       controlWidth: controlWidth,
+      trailingControl: controlWidth != null,
       child: mono
           // RTL carve-out: paths, ids and commands read left to right.
           ? Directionality(textDirection: TextDirection.ltr, child: field)
@@ -102,6 +103,7 @@ class EnvironmentNumberField extends StatelessWidget {
     label: label,
     description: description,
     controlWidth: _numberWidth,
+    trailingControl: true,
     child: CcTextField(
       key: form.key(path),
       hintText: fallback?.toString(),
@@ -198,6 +200,7 @@ class EnvironmentSelectField extends StatelessWidget {
     return SettingsField(
       label: label,
       controlWidth: _selectWidth,
+      trailingControl: true,
       child: CcSelect<String>(
         key: form.key(path),
         semanticLabel: label,

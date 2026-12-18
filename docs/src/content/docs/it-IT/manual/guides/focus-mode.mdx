@@ -3,203 +3,92 @@ title: Usa la modalità focus e i paesaggi sonori
 description: Avvia una sessione di focus a durata prestabilita, con una pillola flottante del conto alla rovescia e le notifiche soppresse, e dai forma al paesaggio sonoro adattivo che suona sotto.
 dateModified: 2026-08-17
 slug: it-IT/manuale/guide/modalita-focus
-sourceHash: ff9c662a34d0f9de367d9b1cbee34e55db6a4d28
+sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
 ---
 
-Questa guida ti mostra come avviare una sessione di focus: un blocco a tempo
-durante il quale Control Center sopprime le notifiche non urgenti e fa fluttuare
-una pillola del conto alla rovescia sopra le tue altre finestre. Copre anche il
-paesaggio sonoro che (per impostazione predefinita) suona sotto — una traccia
-ambientale senza fine che il tuo server sintetizza in tempo reale, modellata
-dall'atmosfera che scegli, dal meteo esterno e dall'ora del giorno.
-
-Una sessione di focus è una funzionalità a livello di shell. Non è legata ad
-alcun pilastro — non cambia il layout, non nasconde la barra laterale e non
-altera una superficie di revisione di PR.
+Una sessione di focus è un blocco a tempo durante il quale Control Center sopprime le notifiche non urgenti e fa fluttuare una pillola con il conto alla rovescia sopra le altre finestre. Un paesaggio sonoro è una traccia ambientale senza fine che il tuo server sintetizza in tempo reale a partire dall'atmosfera che scegli, dal meteo della tua posizione e dall'ora del giorno. Per impostazione predefinita parte con una sessione di focus.
 
 :::note[Solo desktop]
-La pillola flottante e il mini lettore staccabile del paesaggio sonoro sono
-finestre native sorelle, montate solo dal bootstrap desktop. La build web su
-`app.usectrl.dev` non ha né l'una né l'altro, e nemmeno una pipeline di notifiche
-di sistema, quindi lì una sessione di focus non ha nulla da mostrare né da
-sopprimere. Il pannello del paesaggio sonoro e la sua riproduzione funzionano
-ovunque ti connetta a un server.
+La pillola fluttuante e il mini lettore del paesaggio sonoro sono finestre desktop. L'app web non mostra notifiche di sistema, quindi una sessione di focus lì non ha nulla da mostrare né da sopprimere. Il paesaggio sonoro suona anche nell'app web.
 :::
 
 ## Avvia una sessione di focus
 
-1. Fai clic sull'icona di focus a destra della barra del titolo (tooltip **Inizia
-   sessione di focus**)
-2. Nella finestra di dialogo, digita un **Obiettivo** facoltativo — a che cosa
-   stai lavorando
+1. Fai clic su **Inizia sessione di focus** in fondo alla barra laterale
+2. Nella finestra di dialogo, digita un **Obiettivo** facoltativo
 3. Scegli una **Durata**: 25m, 50m, 1h, 1h 30m o 2h. Il valore predefinito è 50m
    e la tua ultima scelta viene ricordata
-4. Premi **Inizia**
+4. Lascia attivo **Blocca notifiche** per silenziare le notifiche non urgenti, oppure disattivalo per tenere solo il timer
+5. Premi **Avvia**
 
-Verifica: il pulsante nella barra del titolo viene sostituito da un chip color
-accento che mostra i minuti rimanenti, la pillola flottante compare sopra le tue
-altre finestre e — con **Avvia con la modalità concentrazione** attivo — il
-paesaggio sonoro inizia a suonare.
+La voce della barra laterale ora mostra i minuti rimanenti, la pillola compare sopra le altre finestre e, con **Avvia con la modalità concentrazione** attivo, il paesaggio sonoro inizia a suonare.
 
-Altri due punti di accesso portano alla stessa sessione:
-
-- **⌘K → Start focus session** apre la stessa finestra di dialogo.
-- **⌘⇧⌥F** avvia subito una sessione con la durata ricordata e senza obiettivo —
-  salta la finestra di dialogo. Premendolo di nuovo, la sessione termina.
+Puoi anche avviare una sessione da ⌘K (**Inizia sessione di focus**), dalla barra dei menu o dal pannello della tray, oppure con **⌘⇧⌥F**, che ne avvia subito una con la durata che ricordi e senza obiettivo.
 
 ## Leggi la pillola flottante
 
-La pillola è una piccola finestra senza cornice che puoi trascinare ovunque.
-Mostra:
+La pillola mostra il tempo rimasto, il tuo obiettivo e una barra di avanzamento, e puoi trascinarla dove vuoi. Passaci sopra il mouse per **Pausa** / **Riprendi** e **Complete**.
 
-- Un punto di presenza dal vivo e il tempo rimanente come `mm:ss`
-- Il tuo obiettivo, oppure «Focus session» quando non ne hai impostato uno
-- Una sottile barra di avanzamento lungo il bordo inferiore
-
-Passaci sopra con il cursore per scoprire due azioni:
-
-- **Pause** / **Resume** — ferma il conto alla rovescia. La pausa è locale alla
-  pillola; la sessione in sé resta attiva.
-- **Complete** — termina la sessione.
-
-La pillola adotta la palette scura qualunque sia il tema usato dalla finestra
-principale, perché fluttua sopra contenuti arbitrari del desktop.
-
-Se chiudi la pillola dalla barra del titolo, la sessione continua a girare. Premi
-il pulsante picture-in-picture accanto al chip di focus (tooltip **Minimizza
-nella barra**) per farla tornare.
+Se chiudi la pillola, la sessione continua a girare. Fai clic sui minuti nella barra laterale e scegli **Minimizza nella barra** per riportarla.
 
 ## Sapere che cosa viene soppresso
 
-Mentre una sessione è attiva con **Blocca notifiche** attivo (l'impostazione
-predefinita), Control Center scarta tutte le notifiche tranne due categorie, che
-vengono sempre consegnate:
-
-- **Riunione in arrivo** — un avviso di riunione che vedi a cose fatte è inutile
-- **PR pubblicata**
-
-Tutto il resto viene soppresso in silenzio per l'intera sessione — nessun suono,
-nessun toast del sistema operativo. Le notifiche soppresse non vengono messe in
-coda per una consegna successiva. Disattiva **Blocca notifiche** nelle
-impostazioni della sessione per mantenere il timer senza silenziare nulla.
-
-## Riproduci un paesaggio sonoro
-
-1. Fai clic sull'icona dell'altoparlante a destra della barra del titolo (tooltip
-   **Paesaggi sonori**) per aprire il pannello
-2. Scegli un'**Atmosfera** — **Concentrazione**, **Ascesa**, **Relax** o
-   **Sonno**
-3. Premi **Riproduci**
-
-Verifica: la scheda **In riproduzione** indica la scena attuale — il meteo alla
-posizione del tuo spazio di lavoro, la temperatura in °C e l'etichetta della
-posizione. Finché mostra «Regolazione dell'atmosfera…», la scena è ancora in fase
-di risoluzione.
-
-La traccia non è un loop. Il tuo server la sintetizza di continuo a partire
-dall'atmosfera, dal meteo in tempo reale alla posizione dello spazio di lavoro e
-dall'ora del giorno. La pioggia suona luminosa e movimentata, un temporale forte
-e a raffiche, la nebbia attutita; la notte è più scura e più riverberante di
-mezzogiorno. L'atmosfera fissa il vocabolario:
-
-| Atmosfera     | Suono                                                                              |
-| ------------- | ---------------------------------------------------------------------------------- |
-| Concentrazione | Un ambiente sonoro delicato e vigile con un impulso basso — pensato per stare sotto il lavoro |
-| Ascesa        | Melodia vivace con un impulso morbido — per quando il lavoro pesa                  |
-| Relax         | Pad più caldi e più consonanti, senza battito                                      |
-| Sonno         | Droni bassi con quasi nessun evento, riverbero profondo                            |
-
-Cambiare atmosfera durante la riproduzione passa la riproduzione alla nuova
-atmosfera senza fermarla.
-
-Al pannello si arriva anche da ⌘K, nella categoria **Focus**, accanto alla
-sessione di focus stessa.
-
-## Dai forma al suono
-
-- **Regolazione** (Concentrazione, Ascesa e Relax) — un pad quadrato con un
-  indicatore trascinabile. In orizzontale si va da **Morbido** a **Energico**
-  (quanto succede), in verticale da **Spaziale** a **Brillante** (quanto è aperto
-  il suono). Tocca due volte il pad per tornare al centro neutro; le frecce
-  spostano l'indicatore. La tua regolazione viene ricordata per atmosfera, e le
-  modifiche si fondono nel mix in corso — il flusso non riparte mai. L'atmosfera
-  Sonno non è regolabile, per scelta.
-- **Volume** — un cursore da 0 a 100%, con 60% come valore predefinito. È
-  separato dal volume di sistema e viene ricordato.
-- **Posizione** — rilevata automaticamente dallo spazio di lavoro. Premi
-  **Aggiorna il meteo** per ricaricare la scena.
-
-## Stacca il mini lettore
-
-Mentre l'audio è in riproduzione, la barra del titolo fa comparire un secondo
-pulsante (tooltip **Stacca il lettore**). Fa fluttuare un piccolo HUD sempre in
-primo piano con riproduci/pausa, il glifo del meteo, il nome della scena e un
-pulsante **Torna all'app** — comodo quando una sessione di focus ti ha portato
-del tutto in un'altra app.
-
-Mettere in pausa dal mini lettore non lo chiude; solo il suo pulsante di chiusura
-(o l'uscita dall'app) lo fa sparire.
-
-## Usali insieme
-
-Le due funzionalità sono accoppiate da un solo interruttore nel pannello del
-paesaggio sonoro: **Avvia con la modalità concentrazione**, attivo per
-impostazione predefinita.
-
-- Avviare una sessione di focus avvia il paesaggio sonoro se non sta già suonando
-  qualcosa.
-- Terminare la sessione — comunque finisca, incluso lo scadere del timer — lo
-  ferma, anche se hai avviato il paesaggio sonoro a mano.
-
-Disattiva l'interruttore per mantenere le due cose indipendenti.
+Mentre una sessione è in corso con **Blocca notifiche** attivo, ogni notifica viene scartata tranne **Riunione in arrivo** e **PR pubblicata**. Le notifiche soppresse non vengono consegnate in seguito. La campanella le registra comunque. Vedi [Configurare le notifiche](/it-IT/manuale/guide/notifiche/).
 
 ## Termina una sessione
 
 Basta una qualsiasi di queste azioni per terminarla:
 
-- Fai clic sul chip di focus nella barra del titolo (tooltip **Modalità focus
-  attiva — tocca per terminare**)
+- Fai clic sui minuti nella barra laterale e scegli **Termina sessione di concentrazione**
 - Premi **Complete** sulla pillola
 - Premi **⌘⇧⌥F**
 - Scegli **Exit focus mode** in ⌘K
-- Lascia scadere il timer — la sessione si completa da sola allo zero
+- Lascia scadere il timer
 
-La pillola si chiude, le notifiche riprendono immediatamente e il paesaggio
-sonoro si ferma.
+Le notifiche riprendono immediatamente e il paesaggio sonoro si ferma.
 
-## Capire che cosa non persiste
+Una sessione dura quanto un'esecuzione dell'app: uscire da Control Center la termina. Vengono ricordate solo la durata e la scelta di **Blocca notifiche**.
 
-Una sessione vive esattamente per un'esecuzione dell'app. Chiudi e riapri Control
-Center e riparti inattivo con il timer azzerato, anche a metà sessione — non
-esiste alcun ripristino dopo un arresto anomalo né alcuna cronologia delle
-sessioni.
+## Riproduci un paesaggio sonoro
 
-Solo due cose sopravvivono: la durata preferita e l'indicatore di blocco delle
-notifiche. L'obiettivo, il tempo trascorso e lo stato aperto della pillola no.
+1. Fai clic su **Paesaggi sonori** in fondo alla barra laterale
+2. Scegli un'**Atmosfera**: **Concentrazione**, **Ascesa**, **Relax** o **Sonno**
+3. Premi **Riproduci**
 
-Anche la riproduzione è altrettanto effimera — il paesaggio sonoro è sempre fermo
-all'avvio. La tua atmosfera, il volume e le regolazioni per atmosfera persistono;
-il flusso in sé non riprende mai da solo.
+**In riproduzione** indica la scena: il meteo, la temperatura e la posizione. La posizione viene dal tuo dispositivo se la consenti, altrimenti dalla posizione di rete del server. Premi **Aggiorna il meteo** per recuperarlo di nuovo.
+
+| Atmosfera     | Suono                                                                              |
+| ----- | --------------------------------------------------------- |
+| Concentrazione | Un ambiente sonoro delicato e vigile con un impulso basso, pensato per stare sotto il lavoro |
+| Ascesa | Melodia vivace con un impulso morbido, per quando il lavoro pesa |
+| Relax         | Pad più caldi e più consonanti, senza battito                                      |
+| Sonno         | Droni bassi con quasi nessun evento, riverbero profondo                            |
+
+Cambiare atmosfera durante la riproduzione cambia il suono senza fermarlo.
+
+## Dai forma al suono
+
+- **Regolazione** (Concentrazione, Ascesa e Relax): trascina l'indicatore. In orizzontale si va da **Morbido** a **Energico**, in verticale da **Spaziale** a **Brillante**. Tocca due volte per ripristinarlo; i tasti freccia spostano l'indicatore. La tua regolazione viene ricordata per ogni atmosfera. Sonno non ha il pad di regolazione.
+- **Volume**: separato dal volume di sistema e ricordato.
+
+## Stacca il mini lettore
+
+Mentre un paesaggio sonoro è in riproduzione, la finestra di dialogo dei paesaggi sonori offre **Stacca il lettore**. Fa fluttuare un piccolo lettore sempre in primo piano con riproduci/pausa, la scena e un pulsante **Torna all'app**. Solo il suo pulsante di chiusura lo rimuove.
+
+## Usali insieme
+
+**Avvia con la modalità concentrazione**, nella finestra dei paesaggi sonori e attivo per impostazione predefinita, collega le due cose: avviare una sessione di focus avvia il paesaggio sonoro se non sta suonando nulla, e terminare la sessione lo ferma, anche se l'hai avviato a mano. Disattivalo per tenerli indipendenti.
+
+Il paesaggio sonoro non riprende mai da solo dopo il riavvio dell'app. Apri la finestra di dialogo e premi **Riproduci**.
 
 ## Risoluzione dei problemi
 
-### Manca il pad di regolazione
+### Non c'è una voce Paesaggi sonori
 
-Sei sull'atmosfera Sonno, che è deliberatamente non regolabile. Passa a
-Concentrazione o Relax per riavere il pad.
-
-### Non suona nulla dopo il riavvio dell'app
-
-È voluto — la riproduzione è sempre ferma all'avvio dell'app. Apri il pannello e
-premi di nuovo **Riproduci**. Se resta comunque silenzioso, controlla il cursore
-del volume del pannello, che è separato dal volume di sistema.
-
-### Il meteo o la temperatura sembrano sbagliati
-
-La scena segue la posizione dello spazio di lavoro attivo. Premi **Aggiorna il
-meteo** nel pannello per ricaricarla.
+Su Linux l'app desktop riproduce l'audio tramite libmpv. Se non è installato, la voce è nascosta.
 
 ## Guide correlate
 
 - [Configura le notifiche](/it-IT/manuale/guide/notifiche/)
+- [Tieni l'app nella barra dei menu](/it-IT/manuale/guide/app-desktop/)
 - [Scorciatoie da tastiera](/it-IT/manuale/riferimento/scorciatoie-da-tastiera/)

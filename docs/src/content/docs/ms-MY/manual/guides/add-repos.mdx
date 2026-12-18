@@ -2,12 +2,10 @@
 title: Tambah repositori ke ruang kerja
 description: Daftarkan checkout Git ke dalam ruang kerja supaya ejen boleh bekerja padanya.
 slug: ms-MY/manual-pengguna/panduan-cara/tambah-repositori
-sourceHash: 03b3fd3816fd0eeace58da71f38cbeaa46844f8b
+sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
 ---
 
-Panduan ini menunjukkan cara mendaftarkan checkout Git ke dalam ruang kerja, mengindeksnya semula dan membuangnya kembali. Menambah repositori daripada folder pelayan memerlukan pemilik pelayan; membuangnya memerlukan admin ruang kerja.
-
-Repositori berskop **ruang kerja**. Tiada daftar global dan tiada langkah memautkan: menambah repositori dan meletakkannya dalam ruang kerja ialah tindakan yang sama. Checkout yang sama yang didaftarkan dalam dua ruang kerja menjadi dua baris bebas dengan dua id yang berbeza — merentas ruang kerja, identiti sesuatu repositori ialah laluan sistem failnya, tidak pernah idnya.
+Menambah repositori daripada folder pelayan memerlukan pemilik pelayan; mengalih keluarnya memerlukan admin ruang kerja. Repo adalah **berskop ruang kerja**: checkout yang sama yang didaftarkan dalam dua ruang kerja menjadi dua repositori bebas.
 
 ## Sebelum anda bermula
 
@@ -19,9 +17,7 @@ Folder hanya boleh didaftarkan jika ketiga-tiga syarat ini dipenuhi:
 
 Apa-apa selain itu ditolak pada masa pendaftaran dengan mesej yang eksplisit: "Folder is not inside a git work tree.", "No `origin` remote configured for this repository." atau "The `origin` remote is not hosted on a supported forge (github.com, gitlab.com, bitbucket.org).". Tiada mod setempat sahaja.
 
-Hos kod dibaca daripada remote dan disimpan pada repositori — anda tidak pernah memilihnya. Sesuatu ruang kerja boleh menyimpan repositori daripada ketiga-tiganya sekali gus, dan setiap satunya dihubungi melalui API-nya sendiri dengan kelayakannya sendiri. Namespace bersarang GitLab dikekalkan, jadi `gitlab.com/group/subgroup/project` didaftarkan sebagai pemilik `group/subgroup`, nama `project`.
-
-Folder itu juga mesti berada pada mesin yang menghoskan `cc_server`, di dalam salah satu direktori `--repo-roots` pelayan tersebut. Senarai benarkan itu lalainya ialah direktori utama pengguna pelayan, dan menyemak imbas melebihi sesuatu root akan ditolak. Menyemak imbas folder pelayan hanya ditawarkan kepada [pemilik pelayan](/ms-MY/manual-pengguna/konsep/kebenaran/#pemilik-pelayan), kerana ia menyenaraikan fail mesin itu sendiri. Orang lain melihat "Pemilik pelayan menambah repositori daripada folder pelayan." di tempat butang **Tambah repositori**, dan pautan kepada repositori yang tiada satu pun ruang kerja mereka miliki memaklumkan bahawa ia tidak dipautkan dalam mana-mana ruang kerja mereka dan supaya meminta pemilik pelayan menambahnya.
+Folder itu juga mesti berada pada mesin yang menghoskan `cc_server`, di dalam salah satu direktori `--repo-roots` pelayan tersebut. Senarai benarkan itu lalainya ialah direktori utama pengguna pelayan, dan menyemak imbas melebihi sesuatu root ditolak. Menyemak imbas folder pelayan hanya ditawarkan kepada [pemilik pelayan](/ms-MY/manual-pengguna/konsep/kebenaran/#pemilik-pelayan), kerana ia menyenaraikan fail mesin itu sendiri. Orang lain melihat "Pemilik pelayan menambah repositori daripada folder pelayan." di tempat butang **Tambah repositori** akan berada.
 
 Tempat checkout itu boleh berada bergantung pada siapa yang memautkannya:
 
@@ -31,68 +27,37 @@ Tempat checkout itu boleh berada bergantung pada siapa yang memautkannya:
 
 `origin` checkout mestilah repositori yang anda pautkan. Folder yang `origin`-nya menamakan repositori lain ditolak dengan "Asal git folder itu ialah repositori yang berbeza."
 
-### Folder yang pelayan tidak akan gunakan lagi
-
-Repositori yang folder-nya berada di luar storan ruang kerja dan tidak dipautkan oleh pemilik pelayan, seperti yang berada dalam ruang kerja yang diimport, menunjukkan "Folder ini berada di luar storan ruang kerja. Sahkan bahawa pelayan ini dibenarkan menggunakannya." di bawah barisnya sehingga pemilik pelayan mengesahkannya. Orang lain melihat "Folder ini berada di luar storan ruang kerja. Hanya pemilik pelayan boleh mengesahkannya." sebagai gantinya.
-
-Pemilik mengesahkannya sekali: **Sahkan** pada baris itu, atau **Sahkan semua** dalam notis di atas senarai apabila beberapa repositori menunggu. Setiap satunya disemak sekali lagi sebagai pemilik, dengan semakan yang sama seperti memautkannya. Sehingga itu ia kekal dalam senarai tetapi tidak dibuka, diperuntukkan atau diindeks: tiada editor, terminal, persekitaran atau checkout ruang yang menggunakannya, dan graf kod melangkaunya. Menambah folder yang sama semula sebagai pemilik pelayan melakukan perkara yang sama seperti mengesahkannya, dan mengekalkan id repositori itu.
-
-Checkout yang telah dialihkan oleh pautan simbolik ke tempat lain dilayan dengan cara yang sama: ia kekal disenaraikan dan tidak digunakan sehingga ia dipautkan semula oleh seseorang yang dibenarkan memautkan folder yang kini ditunjuknya.
-
 Anda juga perlu log masuk ke forge repositori itu, dan akaun forge anda sendiri mesti boleh melihat repositori itu.
 
 ## Daftarkan checkout
 
-Langkah-langkah ini memerlukan anda menjadi pemilik pelayan.
-
-1. Buka **Tetapan → Ruang kerja → Repositori** (`/workspaces/<id>/settings/workspace/repositories`).
-2. Klik **Tambah repositori**.
-
-Dialog itu ialah pelayar boleh navigasi terhadap sistem fail **pelayan**, bukan sistem fail anda. Alirannya sama pada desktop, web dan telefon, kerana pemilih folder asli akan memilih folder pada mesin yang salah.
-
+1. Buka **Tetapan → Ruang kerja → Repositori**.
+2. Klik **Tambah repositori**. Dialog itu menyemak imbas sistem fail **pelayan**, bukan milik anda.
 3. Navigasi dalam root yang dikonfigurasikan pada pelayan. Folder yang merupakan checkout git akan ditandakan.
 4. Tandakan mana-mana bilangan folder. Pilihan itu kekal semasa anda bernavigasi, jadi anda boleh mengumpulkan checkout daripada beberapa folder.
 5. Daftarkan kesemuanya dalam satu kelompok.
 
-Satu pilihan yang gagal tidak pernah menggugurkan seluruh kelompok yang lain — anda menerima id yang dicipta serta ralat mengikut laluan bagi setiap yang ditolak. Mendaftarkan semula laluan yang sudah ada dalam ruang kerja ini akan memulangkan repositori sedia ada dan bukan mencipta pendua.
+Satu pilihan yang gagal tidak sekali-kali menggugurkan baki kumpulan; setiap laluan yang ditolak menunjukkan ralatnya sendiri.
 
-Setiap repositori yang didaftarkan muncul dalam senarai dengan `owner/name`-nya, lencana yang menamakan hos kodnya, dan laluannya pada pelayan. Repositori GitHub juga memaparkan avatar pemiliknya; hos kod lain tiada URL avatar pemilik yang boleh dijangka, jadi ia berpatah balik kepada inisial.
+Mendaftarkan checkout memulakan pengindeksan untuk graf kod. Butang **Indeks kod** pada setiap baris menjalankan semula pengindeks, dengan kemajuan dan kawalan batal sementara ia berjalan. Lihat [Cari kod dengan graf kod](/ms-MY/manual-pengguna/panduan-cara/cari-kod/).
 
-Lencana hos kod itu penting dalam ruang kerja campuran: dua repositori boleh kedua-duanya bernama `acme/web` pada hos kod yang berbeza, dan kelakuannya berbeza — apa yang boleh dilakukan oleh sesuatu semakan, dan ke mana sesuatu pautan menuju.
+Seret pemegang pada baris untuk menyusun semula senarai; setiap senarai repo dalam aplikasi mengikut susunan itu.
 
-## Apa yang berlaku seterusnya
+## Folder yang belum digunakan oleh pelayan
 
-Pendaftaran melancarkan peristiwa `RepoAdded` yang berskop kepada ruang kerja ini, yang memulakan pipeline `index_code` untuk checkout itu. Itulah yang mengisi graf kod, supaya carian dan analisis kesan mempunyai sesuatu untuk dijawab.
-
-Hanya fail yang bahasanya mempunyai tatabahasa yang disertakan akan diindeks (Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB dan Ada). Lihat [Cari kod dengan graf kod](/ms-MY/manual-pengguna/panduan-cara/cari-kod/).
-
-## Indeks semula repositori
-
-Setiap baris membawa butang **Indeks kod**. Klik butang itu untuk menjalankan semula pengindeks bagi checkout tersebut; semasa ia berjalan butang itu menjadi paparan kemajuan yang menunjukkan bilangan fail siap berbanding jumlah, dengan kawalan batal. Apabila selesai, ia bertukar menjadi tanda semak dengan bilangan simbol, atau amaran jika larian itu gagal.
-
-## Susun semula repositori
-
-Seret pemegang pada baris itu. Susunan yang anda tetapkan itulah susunan yang dibaca semula oleh setiap senarai repositori dalam aplikasi.
+Repositori yang folder-nya berada di luar storan ruang kerja dan tidak dipautkan oleh pemilik pelayan, seperti yang berada dalam ruang kerja yang diimport, menunjukkan "Folder ini berada di luar storan ruang kerja. Sahkan bahawa pelayan ini dibenarkan menggunakannya." di bawah barisnya. Sehingga pemilik pelayan mengklik **Sahkan** pada baris itu (atau **Sahkan semua** di atas senarai), ia kekal disenaraikan tetapi tidak dibuka, diperuntukkan atau diindeks. Perkara yang sama berlaku apabila pautan simbolik telah mengalihkan checkout ke tempat lain. Jika anda bukan pemilik, minta mereka.
 
 ## Betulkan pautan GitHub
 
-Ikon pautan pada baris itu membuka editor untuk pemilik dan nama repositori GitHub bagi repositori tersebut.
+Ikon pautan pada baris mengedit nama pemilik GitHub dan nama repositori bagi repo. Anda jarang memerlukannya: pautan mengikut id kekal repositori pada forge, jadi penamaan semula atau pemindahan diikuti secara automatik. Menukar repositori forge yang dirujuk oleh pautan memerlukan admin ruang kerja, disemak terhadap forge dengan log masuk admin itu sendiri.
 
-Anda jarang memerlukannya. Pautan diikat kepada id kekal repositori pada forge, jadi penamaan semula atau pemindahan diikuti secara automatik.
-
-- Menamakan semula repositori dalam Control Center hanya menukar nama paparannya.
-- Menukar repositori forge yang dituju oleh pautan memerlukan admin ruang kerja, dan disemak terhadap forge dengan log masuk admin itu sendiri, sama seperti memautkannya.
-- Repositori yang dipautkan tidak boleh ditukar menjadi repositori setempat sahaja.
-
-Jika laluan itu kemudian menamakan repositori **lain** (yang asal dipadam dan dicipta semula, atau dialihkan dan digantikan oleh yang lain), Control Center berhenti menghantar apa-apa kepadanya: tiada token, tolakan, komen atau permintaan. Itu juga meliputi tindakan peribadi seseorang: semakan, cantuman atau komen yang anda buat pada repositori sedemikian ditolak, pada GitHub, GitLab dan Bitbucket sama sahaja. Baris itu dan PR repositori memaparkan "_repo_ kini menunjuk kepada repositori yang berbeza" sehingga admin ruang kerja mengklik **Pautkan semula**.
+Jika laluan itu kemudian menamakan repositori **lain** (yang asal dipadam dan dicipta semula, atau dialihkan dan digantikan oleh yang lain), Control Center berhenti menghantar apa-apa kepadanya: tiada token, tolakan, komen atau permintaan. Baris itu dan PR repositori memaparkan "_repo_ kini menunjuk kepada repositori yang berbeza" sehingga admin ruang kerja mengklik **Pautkan semula**.
 
 ## Siapa boleh membuka kod
 
 Geran repositori sahaja tidak membuka fail repositori. Untuk membuka fail, diff, carian atau terminal untuknya, ahli memerlukan geran Control Center dan log masuk forge mereka sendiri mesti boleh membaca repositori itu. Admin ruang kerja tidak dikecualikan; pemilik pelayan dikecualikan. Lihat [Kod mengikut forge](/ms-MY/manual-pengguna/konsep/kebenaran/#kod-mengikut-forge).
 
-Apabila anda memberikan repositori kepada seseorang yang akaun forgenya tidak boleh membacanya, geran itu disimpan dan anda melihat amaran, seperti "Disimpan. Akaun GitHub mereka belum dapat membaca repositori ini, jadi ia kekal tersembunyi daripada mereka."
-
-Peraturan yang sama menentukan siapa boleh membuka ruang. Ruang hanya dibuka untuk ahli yang boleh membuka kod setiap repositori yang digunakannya, dan tersembunyi daripada orang lain, bersama hasil carian, log larian, todo, aktiviti dan pemberitahuannya. Ruang tanpa repositori dibuka kepada setiap ahli. Lihat [Ruang mengikut repositorinya](/ms-MY/manual-pengguna/konsep/kebenaran/#ruang-mengikut-repositorinya).
+Peraturan yang sama memutuskan siapa yang boleh membuka ruang yang menggunakan repositori itu. Lihat [Ruang mengikut repositorinya](/ms-MY/manual-pengguna/konsep/kebenaran/#ruang-mengikut-repositorinya). Untuk memberi geran repositori kepada ahli, lihat [Jemput dan urus ahli](/ms-MY/manual-pengguna/panduan-cara/urus-ahli/).
 
 ## Buang repositori
 
@@ -100,21 +65,13 @@ Peraturan yang sama menentukan siapa boleh membuka ruang. Ruang hanya dibuka unt
 2. Klik ikon tong sampah pada baris itu.
 3. Sahkan "Buang repositori dari ruang kerja?"
 
-Dialog itu menyatakan apa yang akan dilakukannya: "_name_ akan dibuang dari ruang kerja ini. Fail setempat pada cakera tidak disentuh."
-
-Membuang repositori memerlukan admin ruang kerja. Ia juga melupakan kelayakan forge yang disimpan untuk repositori itu, seperti token automasi GitLab atau Bitbucket.
-
-Penyingkiran memadamkan baris repositori daripada ruang kerja ini dan mengalirkan pemadaman kepada baris graf kodnya — simbol, tepi, fail dan pusat pemeriksaan indeks — serta setiap geran repositori bagi setiap ahli padanya, pautan ruang–repositorinya dan rekod checkout terasingnya. Checkout yang sama yang didaftarkan dalam ruang kerja lain ialah baris bebas dan tidak terjejas. Worktree pada cakera yang ditunjuk oleh rekod-rekod itu tidak dirobohkan oleh pemadaman ini.
+Checkout pada cakera tidak disentuh. Membuang repositori memerlukan admin ruang kerja. Ia memadam indeks kod repositori, setiap geran ahli padanya dan kelayakan forge yang disimpan untuk repositori itu, seperti token automasi GitLab atau Bitbucket. Checkout yang sama yang didaftarkan dalam ruang kerja lain tidak terjejas.
 
 ## Penyelesaian masalah
 
 ### Saya mempunyai geran tetapi repositori berkata akaun saya tidak dapat membacanya
 
 Akaun forge anda sendiri tidak dapat membaca repositori itu, jadi Control Center menyimpan kodnya daripada anda walaupun ruang kerja memberikannya. Log masuk ke forge dalam **Tetapan → Anda → Profil → Hos kod** jika anda belum berbuat demikian, atau minta pemilik repositori di forge untuk akses. Repositori dibuka sebaik sahaja akaun forge anda boleh membacanya.
-
-### "Folder ini berada di luar storan ruang kerja"
-
-Folder repositori itu berada di luar storan ruang kerja dan pemilik pelayan tidak memautkannya, atau pautan simbolik kini menunjuk ke tempat lain. Ia kekal disenaraikan tetapi tidak digunakan sehingga pemilik pelayan mengesahkannya atau menambah folder itu semula. Jika anda bukan pemilik, minta mereka. Jika anda pemilik, tekan **Sahkan** pada baris atau **Sahkan semua** di atas senarai; lihat [Folder yang pelayan tidak akan gunakan lagi](#folder-yang-pelayan-tidak-akan-gunakan-lagi).
 
 ### "Tiada apa-apa di laluan ini pada pelayan lagi"
 
@@ -131,6 +88,7 @@ Control Center tidak dapat menghubungi forge untuk menyemak bahawa akaun anda bo
 ## Panduan berkaitan
 
 - [Cari kod dengan graf kod](/ms-MY/manual-pengguna/panduan-cara/cari-kod/)
+- [Jemput dan urus ahli](/ms-MY/manual-pengguna/panduan-cara/urus-ahli/)
 - [Jalankan ejen secara selari](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/)
 - [Sediakan integrasi GitHub](/ms-MY/manual-pengguna/panduan-cara/integrasi-github/)
 - [Ruang kerja pertama anda](/ms-MY/manual-pengguna/tutorial/ruang-kerja-pertama/)

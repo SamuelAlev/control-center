@@ -793,6 +793,98 @@ final class GitHubApi {
     return (status: GitHubReviewCommentStatus.failed, commentId: null);
   }
 
+  /// Posts one reply inside an inline review-comment thread with an
+  /// installation token
+  /// (`POST /repos/{owner}/{name}/pulls/{prNumber}/comments/{id}/replies`).
+  ///
+  /// Answers the reply's id, or null when GitHub refused it (no such thread,
+  /// a closed conversation, an invalid body). Throws
+  /// [ConnectErrorCode.rateLimited] on GitHub rate-limit answers.
+  Future<({bool posted, int? commentId})> replyToPullRequestReviewComment({
+    required String installationToken,
+    required String owner,
+    required String name,
+    required int prNumber,
+    required int parentCommentId,
+    required String body,
+  }) async {
+    final UpstreamResponse response;
+    try {
+      response = await _http.send(
+        UpstreamRequest.json(
+          'POST',
+          Uri.https(
+            'api.github.com',
+            '/repos/$owner/$name/pulls/$prNumber/comments/$parentCommentId'
+                '/replies',
+          ),
+          {'body': body},
+          headers: _apiHeaders(installationToken),
+        ),
+      );
+    } on UpstreamUnavailable {
+      throw const ConnectException(ConnectErrorCode.providerUnavailable);
+    }
+    if (response.status == 200 || response.status == 201) {
+      final id = response.jsonObject?['id'];
+      return (posted: true, commentId: id is int ? id : null);
+    }
+    if ((response.status == 403 &&
+            response.headers['x-ratelimit-remaining'] == '0') ||
+        response.status == 429) {
+      throw const ConnectException(ConnectErrorCode.rateLimited);
+    }
+    if (response.status >= 500) {
+      throw const ConnectException(ConnectErrorCode.providerUnavailable);
+    }
+    return (posted: false, commentId: null);
+  }
+
+  /// Leaves the bot's claim reaction on one inline review comment with an
+  /// installation token
+  /// (`POST /repos/{owner}/{name}/pulls/comments/{id}/reactions`).
+  ///
+  /// GitHub answers 201 for a new reaction and 200 for one the bot had left
+  /// already. Throws [ConnectErrorCode.rateLimited] on rate-limit answers.
+  Future<GitHubReviewReactionStatus> reactToPullRequestReviewComment({
+    required String installationToken,
+    required String owner,
+    required String name,
+    required int commentId,
+  }) async {
+    final UpstreamResponse response;
+    try {
+      response = await _http.send(
+        UpstreamRequest.json(
+          'POST',
+          Uri.https(
+            'api.github.com',
+            '/repos/$owner/$name/pulls/comments/$commentId/reactions',
+          ),
+          {'content': connectReviewClaimReaction},
+          headers: _apiHeaders(installationToken),
+        ),
+      );
+    } on UpstreamUnavailable {
+      throw const ConnectException(ConnectErrorCode.providerUnavailable);
+    }
+    if (response.status == 201) {
+      return GitHubReviewReactionStatus.created;
+    }
+    if (response.status == 200) {
+      return GitHubReviewReactionStatus.exists;
+    }
+    if ((response.status == 403 &&
+            response.headers['x-ratelimit-remaining'] == '0') ||
+        response.status == 429) {
+      throw const ConnectException(ConnectErrorCode.rateLimited);
+    }
+    if (response.status >= 500) {
+      throw const ConnectException(ConnectErrorCode.providerUnavailable);
+    }
+    return GitHubReviewReactionStatus.failed;
+  }
+
   /// Submits one pull-request review with an installation token
   /// (`POST /repos/{owner}/{name}/pulls/{prNumber}/reviews`): [body], its
   /// inline [comments] and [event].

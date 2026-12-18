@@ -2,21 +2,15 @@
 title: Tham chiếu cấu hình SSO
 description: Mọi tham số điều chỉnh, endpoint, thao tác và mã lỗi của đăng nhập một lần.
 slug: vi-VN/so-tay/tham-chieu/sso
-sourceHash: 7b68f50058dc584dfb53d5cc3cf6c01c9f97e3ff
+sourceHash: 87f052a4d084392b09e7971f10720b87efac9561
 ---
 
-Mọi thứ có thể cấu hình về đăng nhập một lần, gói gọn trong một trang. Các giá
-trị nằm trong những dòng `sso_connections` của `global.db` (vốn ở phạm vi toàn
-máy chủ theo thiết kế), được chỉnh sửa qua
-**Cài đặt → Máy chủ → Đăng nhập một lần** hoặc các thao tác RPC `sso.*`. Dòng
-đã lưu là nguồn chân lý duy nhất — không có đường dẫn biến môi trường
-`CC_SAML_*` / `CC_OIDC_*` nào (một kết nối có thể đến từ hai nơi chính là kết
-nối mà màn hình cài đặt có thể phản đối).
+Mọi thứ có thể cấu hình về đăng nhập một lần (SSO). Một kết nối SAML và một kết nối OIDC áp dụng cho toàn bộ máy chủ, được chỉnh sửa trong **Cài đặt → Máy chủ → Đăng nhập một lần** hoặc qua các op RPC `sso.*`. Không có biến môi trường nào cấu hình một kết nối.
 
 ## Các trường của kết nối
 
 | Trường                 | Áp dụng cho | Mặc định       | Ý nghĩa                                                                                                                                                |
-| ---------------------- | ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ---------------------- | ---------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `enabled`              | cả hai      | tắt            | các lần đăng nhập có thể dùng kết nối này                                                                                                             |
 | `idpMetadataXml`       | SAML        | —              | XML `EntityDescriptor` của IdP (bắt buộc để bật)                                                                                                      |
 | `spEntityId`           | SAML        | `<origin>/saml` | entity ID của chúng ta, được ghim khi origin thay đổi                                                                                                |
@@ -37,57 +31,39 @@ nối mà màn hình cài đặt có thể phản đối).
 
 ## Khớp tài khoản
 
-`SsoProvisioner` xác định một lần đăng nhập theo thứ tự sau, và không bao giờ theo
-tên người dùng:
+Một lần đăng nhập được gắn với một tài khoản theo thứ tự sau, không bao giờ theo tên người dùng:
 
-1. `(users.sso_issuer, users.sso_subject)` bằng issuer và subject của lần đăng nhập
-   (SAML NameID / OIDC `sub`).
+1. Tài khoản được ghim vào issuer và subject của lần đăng nhập (SAML NameID, OIDC
+   `sub`).
 2. Một tài khoản có địa chỉ bằng email của lần đăng nhập, chỉ khi cả hai phía cùng
    xác nhận nó: nhà cung cấp (OIDC `email_verified: true`; một claim bị thiếu không
    phải là xác nhận; một khẳng định SAML đã ký luôn là xác nhận) và tài khoản
-   (`users.email_verified`). Địa chỉ được lưu sau khi đã cắt khoảng trắng và chuyển
-   thành chữ thường, và được so sánh theo cách đó; một địa chỉ đã xác minh chỉ khớp
-   khi đúng một tài khoản giữ nó ở trạng thái đã xác minh; hai người giữ thì không
+   (địa chỉ của nó đã được xác minh). Địa chỉ được lưu sau khi đã cắt khoảng trắng và
+   chuyển thành chữ thường, và được so sánh theo cách đó; một địa chỉ đã xác minh chỉ
+   khớp khi đúng một tài khoản giữ nó ở trạng thái đã xác minh; hai người giữ thì không
    khớp với ai (được ghi nhật ký mà không kèm địa chỉ), và không tài khoản nào có thể
-   được xác minh cho một biến thể viết hoa/thường của một địa chỉ mà tài khoản khác
-   đã xác minh.
+   được xác minh cho một biến thể viết hoa/thường của một địa chỉ mà tài khoản khác đã
+   xác minh.
 3. Nếu không, một tài khoản mới khi `allowJit` bật; từ chối khi nó tắt.
 
-`users.email_verified` được đặt bởi một lần đăng nhập SSO hoặc một lần đẩy SCIM có
-mang địa chỉ đó, hoặc bởi chủ sở hữu máy chủ qua `users.vouchEmail`
-(**Cài đặt → Máy chủ → Mọi người → Xác nhận email**, được kiểm toán là
-`user.email_vouched`). Việc chủ sở hữu tự sửa hồ sơ của mình sẽ xác nhận địa chỉ của
-chính họ. Mọi lần sửa hồ sơ khác, và mọi địa chỉ được gõ trong một lời mời, đều để
-nó ở trạng thái chưa xác minh, và việc sửa một địa chỉ sẽ xóa cờ này. Một lần đăng
-nhập đã được xác nhận mà tạo tài khoản sẽ lấy địa chỉ từ những tài khoản chỉ gõ nó
-(được kiểm toán là `user.email_unvouched_cleared`), không bao giờ từ một tài khoản
-đang giữ nó ở trạng thái đã xác minh; trong trường hợp đó tài khoản mới không nhận
-địa chỉ nào.
+Địa chỉ của một tài khoản được xác minh bởi một lần đăng nhập SSO hoặc một lần đẩy SCIM có mang địa chỉ đó, hoặc bởi chủ sở hữu máy chủ qua `users.vouchEmail` (**Cài đặt → Máy chủ → Mọi người → Xác nhận email**, được kiểm toán là `user.email_vouched`). Việc chủ sở hữu tự sửa hồ sơ của mình sẽ xác nhận địa chỉ của chính họ. Mọi lần sửa hồ sơ khác, và mọi địa chỉ được gõ trong một lời mời, đều để nó ở trạng thái chưa xác minh, và việc sửa một địa chỉ sẽ xóa cờ này. Một lần đăng nhập đã được xác nhận mà tạo tài khoản sẽ lấy địa chỉ từ những tài khoản chỉ gõ nó (được kiểm toán là `user.email_unvouched_cleared`), không bao giờ từ một tài khoản đang giữ nó ở trạng thái đã xác minh; trong trường hợp đó tài khoản mới không nhận địa chỉ nào.
 
-Một tài khoản đã khớp nhưng đã được ghim với một subject hoặc issuer khác sẽ từ chối
-lần đăng nhập với `This account is already linked to a different SSO identity`. Một
-tài khoản đã bị vô hiệu hóa sẽ từ chối với `This account has been deactivated`.
+Một tài khoản đã khớp nhưng đã được ghim với một subject hoặc issuer khác sẽ từ chối lần đăng nhập với `This account is already linked to a different SSO identity`. Một tài khoản đã bị vô hiệu hóa sẽ từ chối với `This account has been deactivated`. Khi `allowJit` tắt, một danh tính không xác định sẽ bị từ chối với `This identity has no account on this server — ask an admin to provision or invite you first`.
 
 ## Cấu hình tiến trình
 
-Các kết nối SSO không được nạp sẵn từ môi trường. Một cờ tiến trình còn lại chọn
-nơi trình duyệt mở máy khách web sau một callback SSO:
+Một cờ tiến trình chọn nơi trình duyệt mở máy khách web sau một callback SSO:
 
 | Biến / cờ                                        | Ý nghĩa                                                                                                                                                        |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `--web-client-url` / `CC_SERVER_WEB_CLIENT_URL`  | URL máy khách web cho bước chuyển tiếp thông tin xác thực đã niêm phong; để trống thì bước chuyển tiếp vẫn cùng origin (chỉ hữu ích nếu máy khách web được phục vụ tại đó). Với đăng nhập `web-popup`, một `client_origin` được phép từ thẻ khởi tạo sẽ được ưu tiên. |
 
-Bản thân URL issuer phải là `https` (`http` chỉ được chấp nhận cho các issuer
-loopback `localhost`, `127.0.0.1` và `::1`). Hãy dùng TLS tin cậy cho callback của
-IdP và máy chủ của máy khách web: trang tạo khóa người nhận cùng JavaScript mà nó
-phân phối đều là một phần của ranh giới tin cậy. HTTPS bảo vệ bước khởi tạo đó; sau
-khi ghép nối, cả phiên `/rpc` trực tiếp lẫn qua relay đều cần mã hóa Noise và một
-danh tính máy chủ đã ghim.
+URL issuer phải là `https` (`http` chỉ được chấp nhận cho các issuer loopback `localhost`, `127.0.0.1` và `::1`). Hãy phục vụ callback và máy khách web qua TLS đáng tin cậy: trang nhận thông tin xác thực là một phần của ranh giới tin cậy.
 
 ## Các endpoint HTTP
 
 | Endpoint                                         | Xác thực            | Mục đích                                                                                                                                                                                                                                                                       |
-| ------------------------------------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ------------------------------------------------ | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /saml/login?relay=…&handoff_key=…`                        | không (chuyển hướng) | bắt đầu đăng nhập do SP khởi tạo với khóa người nhận X25519 do máy khách giữ; `relay=desktop` chuyển tiếp sang ứng dụng, `relay=web-popup` gửi postMessage tới thẻ kết nối đang chờ (`client_origin` của nó chỉ được tôn trọng khi danh sách origin được phép tin cậy nó) |
 | `POST /saml/acs`                                 | không (IdP POST)    | xác minh khẳng định và cấp phát người dùng; đăng nhập do SP khởi tạo niêm phong thông tin xác thực thiết bị được tạo cho khóa người nhận khởi tạo; SAML không được yêu cầu và được phép thay vào đó tạo ra một quyền gắn với trình duyệt |
 | `POST /saml/claim`                               | quyền của trình duyệt cùng origin | đổi một quyền SAML không được yêu cầu dùng một lần bằng cookie của nó và một `handoff_key` mới; trả về thông tin xác thực được niêm phong cho người nhận, không bao giờ là khóa ghép nối bản rõ |
@@ -95,32 +71,12 @@ danh tính máy chủ đã ghim.
 | `GET /oidc/login?relay=…&handoff_key=…` / `GET /oidc/callback` | không               | vòng khứ hồi OIDC; việc đăng nhập cần khóa người nhận do máy khách giữ; `relay=desktop` chuyển tiếp sang ứng dụng, `relay=web-popup` tới thẻ kết nối đang chờ (cùng quy ước `client_origin`) |
 | `GET /auth/providers`                            | không, CORS `*`     | phép dò của màn hình kết nối: các kết nối SSO được cung cấp (`id`/`kind`/`label`) + `pairingEnabled`                                                                                                                                                                           |
 | `/scim/v2/Users…`                                | Bearer (token SCIM) | Users: tạo/đọc/liệt kê+lọc/PUT/PATCH/DELETE                                                                                                                                                                                                                                    |
-| `/scim/v2/Groups`                                | Bearer              | chỉ đọc; việc đẩy nhóm trả về 501 có chủ đích                                                                                                                                                                                                                                  |
+| `/scim/v2/Groups`                                | Bearer              | chỉ đọc; việc đẩy nhóm trả về 501                                                                                                                                                                             |
 | `/scim/v2/ServiceProviderConfig`                 | Bearer              | tài liệu mô tả năng lực                                                                                                                                                                                                                                                        |
 
-Với SAML và OIDC do SP khởi tạo, URL bắt đầu đăng nhập cần một `handoff_key` hợp lệ
-(khóa công khai X25519 của máy khách khởi tạo). Máy chủ giữ khóa đó cùng phiên đăng
-nhập đang chờ và niêm phong thông tin xác thực thiết bị được tạo tại callback bằng
-X25519 tạm thời, HKDF-SHA256 và AES-256-GCM gắn với origin của máy chủ. Bước chuyển
-tiếp trên desktop dùng `control-center://pair`, bước chuyển tiếp web cùng thẻ dùng
-fragment của URL, và `web-popup` gửi postMessage tới `client_origin` được phép nếu
-được cung cấp (nếu không thì tới URL máy khách web đã cấu hình hoặc origin của
-callback). Phong bì đã niêm phong, chứ không phải một khóa ghép nối bản rõ, đi trong
-fragment hoặc thông điệp popup đó. Máy khách khởi tạo giữ khóa riêng tương ứng để mở
-nó. Phong bì này tách biệt với phiên Noise bắt buộc được thiết lập sau khi ghép nối.
+Một lần đăng nhập bắt đầu từ một ứng dụng hoặc tab mang khóa công khai của máy khách đó (`handoff_key`); máy chủ niêm phong thông tin xác thực thiết bị mới với khóa này, và chỉ máy khách đó mới mở được. Bàn giao sang desktop dùng `control-center://pair`, bàn giao web trong cùng tab dùng một URL fragment, và `web-popup` dùng một thông điệp gửi tới tab đang chờ.
 
-Một Response SAML do IdP khởi tạo (khi được bật) không có người nhận khởi tạo. Thay
-vào đó, ACS đặt một cookie trình duyệt năm phút, HttpOnly, SameSite=Strict và đưa ra
-lựa chọn **Open web client** / **Open desktop app**. Trang đó tạo một khóa người
-nhận mới và gửi nửa công khai cùng mã xử lý quyền của nó tới `POST /saml/claim` từ
-cùng origin. Thao tác claim cần cookie và origin khớp (một ranh giới CSRF), dùng
-quyền một lần rồi chỉ trả về một phong bì được niêm phong cho người nhận. Fragment
-web/desktop tiếp theo chở phong bì đó cùng tài liệu khóa riêng của người nhận để
-máy khách đích mở nó, **không** phải thông tin xác thực thiết bị bản rõ. Một trình
-duyệt khác hoặc một quyền đã hết hạn không thể đổi nó. Origin của máy khách web đích
-có thể truy cập fragment và giải mã nó; một trang callback hoặc origin máy khách web
-bị xâm phạm có thể đánh cắp thông tin xác thực. Mã hóa không làm mã được phục vụ
-không đáng tin cậy trở nên an toàn.
+Một phản hồi SAML do IdP khởi tạo (khi được phép) không có khóa như vậy. ACS đặt một cookie trình duyệt năm phút và đưa ra **Mở máy khách web** hoặc **Mở ứng dụng desktop**; trang đó nhận thông tin xác thực đúng một lần qua `POST /saml/claim`. Một trình duyệt khác hoặc một grant đã hết hạn không thể đổi nó.
 
 ## Các thao tác RPC
 
@@ -130,23 +86,23 @@ không gian làm việc là chưa đủ; chỉ riêng việc ghép nối không 
 chúng.
 
 | Thao tác                  | Mục đích                                                                                                                                                                                     |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `sso.getConfig`           | kết nối đã lưu cho một loại                                                                                                                                                                  |
 | `sso.saveConfig`          | xác thực, lưu trữ và áp dụng trực tiếp                                                                                                                                                       |
 | `sso.status`              | các cờ đã bật/đã cấu hình, sự hiện diện của token SCIM, origin chuẩn                                                                                                                         |
 | `sso.testConnection`      | kiểm thử một kết nối mà không cần vòng khứ hồi qua trình duyệt (SAML: phân tích metadata + dựng AuthnRequest; OIDC: khám phá issuer), có thể dùng các giá trị chưa lưu trên màn hình           |
 | `sso.spMetadata`          | phát ra `EntityDescriptor` SP cho một origin                                                                                                                                                 |
-| `sso.setPairingEnabled`   | cho phép/cấm ghép nối thủ công (mã mời, khóa ghép nối); việc từ chối tắt nó khi chưa có kết nối SSO nào hoạt động giúp phòng ngừa tình trạng khóa tài khoản                                           |
-| `sso.sessionPolicy`       | đọc tuổi thọ tối đa của thông tin xác thực thiết bị và thời gian chờ nhàn rỗi của bản cài đặt (phút; `0` = không đặt)                                                                          |
-| `sso.setSessionPolicy`    | đặt các giới hạn đó; được thực thi ở bước kiểm tra thiết bị, không được công bố cho máy khách                                                                                                 |
+| `sso.setPairingEnabled`   | cho phép hoặc cấm ghép nối thủ công (**Cho phép ghép nối thủ công (mã mời và khóa ghép nối)**); bị từ chối khi chưa có kết nối SSO nào được bật và cấu hình           |
+| `sso.sessionPolicy`       | đọc tuổi thọ tối đa của thông tin xác thực thiết bị và thời gian chờ nhàn rỗi của bản cài đặt (phút; `0` = không đặt). Không màn hình cài đặt nào đặt chúng                                           |
+| `sso.setSessionPolicy`    | đặt các giới hạn đó; được thực thi ở bước kiểm tra thiết bị                                                                                                                |
 | `sso.scimRegenerateToken` | tạo và trả về bearer token SCIM (một lần)                                                                                                                                                    |
 
 ## Mã lỗi xác thực
 
-Các lỗi của `cc_saml_verify_response` mang một mã ổn định:
+Một phản hồi SAML không qua được xác minh sẽ mang một trong các mã sau; trình duyệt chỉ thấy một lỗi chung chung:
 
 | Mã                     | Ý nghĩa                                                                            |
-| ---------------------- | ---------------------------------------------------------------------------------- |
+| ---------------------- | -------------------------------------------------------------------------------- |
 | `signature`            | chữ ký bị thiếu/không đáng tin/bị sửa đổi, hoặc thuật toán/phép biến đổi bị cấm    |
 | `expired`              | nằm ngoài `NotBefore`/`NotOnOrAfter` (vượt quá độ lệch)                            |
 | `audience`             | hạn chế đối tượng không nêu tên chúng ta                                           |
@@ -158,14 +114,12 @@ Các lỗi của `cc_saml_verify_response` mang một mã ổn định:
 | `status`               | trạng thái do IdP báo cáo không phải Success                                       |
 | `invalid` / `internal` | mọi trường hợp khác / lỗi ở đường nối                                              |
 
-## Các bề mặt cơ sở dữ liệu
+## Thông tin bí mật được lưu trữ
 
-- `sso_connections` (global.db) — một dòng cho mỗi loại, XUYÊN KHÔNG GIAN LÀM
-  VIỆC THEO THIẾT KẾ.
-- `users.sso_subject` + `users.sso_issuer` — việc ghim chủ thể của nhà cung
-  cấp, duy nhất theo `(issuer, subject)` nhờ một chỉ mục bộ phận.
-- `users.email_verified`: cho biết địa chỉ của tài khoản có được khớp với một lần đăng
-  nhập SSO hoặc một lần đẩy SCIM hay không (xem [Khớp tài khoản](#khớp-tài-khoản)).
-- `users.deactivated_at` — dấu thời gian vô hiệu hóa của SCIM.
-- Bearer token của SCIM và client secret của OIDC nằm trong tệp secrets 0600,
-  không bao giờ trong cơ sở dữ liệu.
+Bearer token của SCIM và client secret của OIDC nằm trong tệp bí mật `0600` của máy chủ, không bao giờ nằm trong cơ sở dữ liệu, và không bao giờ được trả về qua RPC.
+
+## Xem thêm
+
+- [Đăng nhập một lần](/vi-VN/so-tay/khai-niem/dang-nhap-mot-lan/)
+- [Kết nối nhà cung cấp OpenID Connect](/vi-VN/so-tay/huong-dan-thuc-hanh/sso-oidc/)
+- [Cấp phát người dùng bằng SCIM](/vi-VN/so-tay/huong-dan-thuc-hanh/sso-scim/)

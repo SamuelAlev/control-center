@@ -3,203 +3,95 @@ title: Fokusmodus und Klanglandschaften nutzen
 description: Starte eine zeitgesteuerte Fokus-Sitzung mit schwebender Countdown-Pille und unterdrückten Benachrichtigungen und forme die adaptive Klanglandschaft, die darunter läuft.
 dateModified: 2026-08-17
 slug: de-DE/handbuch/anleitungen/fokusmodus
-sourceHash: ff9c662a34d0f9de367d9b1cbee34e55db6a4d28
+sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
 ---
 
-Diese Anleitung zeigt, wie du eine Fokus-Sitzung startest: einen zeitlich
-begrenzten Block, in dem Control Center nicht dringende Benachrichtigungen
-unterdrückt und eine Countdown-Pille über deine anderen Fenster legt. Sie
-beschreibt auch die Klanglandschaft, die standardmäßig darunter läuft, eine
-endlose Ambient-Spur, die dein Server live synthetisiert, geformt von der
-Stimmung, die du wählst, vom Wetter draußen und von der Tageszeit.
-
-Eine Fokus-Sitzung ist eine Funktion der App-Shell. Sie gehört zu keiner Säule:
-Layout, Seitenleiste und die Review-Fläche eines PR bleiben unverändert.
+Eine Fokus-Sitzung ist ein zeitlich begrenzter Block, in dem Control Center nicht dringende Benachrichtigungen unterdrückt und eine Countdown-Pille über deinen anderen Fenstern schweben lässt. Eine Klanglandschaft ist eine endlose Ambient-Spur, die dein Server live aus der Stimmung, die du wählst, dem Wetter an deinem Standort und der Tageszeit synthetisiert. Standardmäßig beginnt sie mit einer Fokus-Sitzung.
 
 :::note[Nur auf dem Desktop]
-Die schwebende Pille und der abgedockte Mini-Player der Klanglandschaft sind
-native Geschwisterfenster. Eingehängt werden sie nur vom Desktop-Bootstrap. Der
-Web-Build unter `app.usectrl.dev` bringt die schwebende Pille, den Mini-Player
-und die Pipeline für Betriebssystem-Benachrichtigungen nicht mit, deshalb hat
-eine Fokus-Sitzung dort nichts anzuzeigen und nichts zu unterdrücken. Das
-Klanglandschafts-Panel und die Wiedergabe funktionieren überall, wo du dich mit
-einem Server verbindest.
+Die schwebende Pille und der Mini-Player der Klanglandschaft sind Desktop-Fenster, und die Web-App zeigt keine Systembenachrichtigungen. Eine Fokus-Sitzung hat dort daher nichts anzuzeigen oder zu unterdrücken. Die Klanglandschaft spielt auch in der Web-App ab.
 :::
 
 ## Eine Fokus-Sitzung starten
 
-1. Klicke auf das Fokus-Symbol rechts in der Titelleiste (Tooltip **Fokus-Sitzung starten**)
-2. Tippe im Dialog ein optionales **Ziel**, woran du arbeitest
+1. Klicke unten in der Seitenleiste auf **Fokus-Sitzung starten**
+2. Tippe im Dialog ein optionales **Ziel**
 3. Wähle eine **Dauer**: 25m, 50m, 1h, 1h 30m oder 2h. Die Vorgabe ist 50m, und
    die letzte Wahl bleibt gespeichert
-4. Drücke **Starten**
+4. Lass **Benachrichtigungen blockieren** eingeschaltet, um nicht dringende Benachrichtigungen stumm zu schalten, oder schalte es aus, um nur den Timer zu behalten
+5. Drücke **Starten**
 
-Kontrolle: Die Schaltfläche in der Titelleiste wird durch einen Akzent-Chip
-ersetzt, der die verbleibenden Minuten zeigt, die schwebende Pille erscheint
-über deinen anderen Fenstern, und bei eingeschaltetem **Mit Fokusmodus starten**
-beginnt die Klanglandschaft.
+Der Eintrag in der Seitenleiste zeigt jetzt die verbleibenden Minuten, die Pille erscheint über deinen anderen Fenstern, und mit eingeschaltetem **Mit Fokusmodus starten** beginnt die Klanglandschaft zu spielen.
 
-Zwei weitere Einstiege führen zur selben Sitzung:
-
-- **⌘K → Start focus session** öffnet denselben Dialog.
-- **⌘⇧⌥F** startet sofort eine Sitzung mit deiner gemerkten Dauer und ohne
-  Ziel. Der Dialog entfällt. Ein zweites Drücken beendet die Sitzung.
+Du kannst eine Sitzung auch über ⌘K (**Fokus-Sitzung starten**), über die Menüleiste oder das Tray-Panel starten oder mit **⌘⇧⌥F**. Die Tastenkombination startet sofort eine Sitzung mit deiner gemerkten Dauer und ohne Ziel.
 
 ## Die schwebende Pille ablesen
 
-Die Pille ist ein kleines rahmenloses Fenster, das du überallhin ziehen kannst.
-Sie zeigt:
+Die Pille zeigt die verbleibende Zeit, dein Ziel und einen Fortschrittsbalken, und du kannst sie überall hinziehen. Fahre mit dem Mauszeiger darüber für **Pause** / **Fortsetzen** und **Complete**.
 
-- einen mitlaufenden Präsenzpunkt und die Restzeit als `mm:ss`
-- dein Ziel, oder "Focus session", wenn du keins gesetzt hast
-- einen dünnen Fortschrittsbalken an der Unterkante
-
-Fahre mit dem Zeiger darüber, dann erscheinen zwei Aktionen:
-
-- **Pause** / **Resume** stoppt den Countdown. Die Pause gilt nur für die Pille;
-  die Sitzung selbst bleibt aktiv.
-- **Complete** beendet die Sitzung.
-
-Die Pille bleibt auf der dunklen Palette, welches Thema das Hauptfenster auch
-nutzt, weil sie über beliebigem Desktop-Inhalt schwebt.
-
-Schließst du die Pille über die Titelleiste, läuft die Sitzung weiter. Drücke
-die Bild-im-Bild-Schaltfläche neben dem Fokus-Chip (Tooltip **In Leiste
-minimieren**), um sie zurückzuholen.
+Schließt du die Pille, läuft die Sitzung weiter. Klicke auf die Minuten in der Seitenleiste und wähle **In Leiste minimieren**, um sie zurückzuholen.
 
 ## Was unterdrückt wird
 
-Solange eine Sitzung mit eingeschaltetem **Benachrichtigungen blockieren** (die
-Vorgabe) aktiv ist, verwirft Control Center jede Benachrichtigung außer zwei
-Kategorien, die immer zugestellt werden:
-
-- **Meeting beginnt bald** — eine Meeting-Warnung, die du erst hinterher siehst,
-  ist wertlos
-- **PR veröffentlicht**
-
-Alles andere wird für die ganze Sitzung still unterdrückt: kein Ton, kein
-Betriebssystem-Toast. Unterdrückte Benachrichtigungen werden nicht für eine
-spätere Zustellung vorgemerkt. Schalte **Benachrichtigungen blockieren** in den
-Sitzungseinstellungen aus, wenn du nur den Timer willst und nichts stummschalten
-möchtest.
-
-## Eine Klanglandschaft abspielen
-
-1. Klicke auf das Lautsprecher-Symbol rechts in der Titelleiste (Tooltip
-   **Klanglandschaften**), um das Panel zu öffnen
-2. Wähle eine **Stimmung** — **Fokus**, **Aufstieg**, **Entspannung** oder
-   **Schlaf**
-3. Drücke **Wiedergeben**
-
-Kontrolle: Die Karte **Aktuelle Wiedergabe** nennt die aktuelle Szene, das
-Wetter am Standort deines Arbeitsbereichs, die Temperatur in °C und die
-Standortbezeichnung. Solange dort „Klangbild wird abgestimmt…“ steht, wird die
-Szene noch aufgelöst.
-
-Die Spur ist keine Schleife. Dein Server synthetisiert sie fortlaufend aus der
-Stimmung, dem Live-Wetter am Standort des Arbeitsbereichs und der Tageszeit.
-Regen klingt hell und lebhaft, ein Sturm laut und böig, Nebel gedämpft; die
-Nacht ist dunkler und hallender als der Mittag. Die Stimmung legt das
-Vokabular fest:
-
-| Stimmung    | Klang                                                                              |
-| ----------- | ---------------------------------------------------------------------------------- |
-| Fokus       | Sanfte, wache Atmosphäre mit tiefem Puls — gedacht, um unter der Arbeit zu liegen |
-| Aufstieg    | Beschwingte Melodie mit weichem Puls — wenn die Arbeit schwer liegt                |
-| Entspannung | Wärmere, konsonantere Pads, kein Beat                                             |
-| Schlaf      | Tiefe Drones, fast ohne Ereignisse, tiefer Hall                                   |
-
-Wechselst du die Stimmung während der Wiedergabe, geht die Wiedergabe auf die
-neue Stimmung über, ohne zu stoppen.
-
-Das Panel erreichst du auch über ⌘K, in der Kategorie **Focus**, direkt neben
-der Fokus-Sitzung.
-
-## Den Klang formen
-
-- **Abstimmung** (Fokus, Aufstieg und Entspannung) — ein quadratisches Pad mit
-  einem verschiebbaren Puck. Waagerecht geht es von **Sanft** nach **Energisch**
-  (wie viel passiert), senkrecht von **Sphärisch** nach **Hell** (wie offen es
-  klingt). Doppeltippe das Pad, um auf die neutrale Mitte zurückzusetzen;
-  Pfeiltasten rücken den Puck. Deine Abstimmung bleibt je Stimmung gespeichert,
-  und Anpassungen gleiten in den laufenden Mix — der Stream startet nie neu.
-  Die Stimmung Schlaf lässt sich absichtlich nicht abstimmen.
-- **Lautstärke** — ein Regler von 0 bis 100 %, Vorgabe 60 %. Er ist von der
-  Systemlautstärke getrennt und bleibt gespeichert.
-- **Standort** — wird automatisch vom Arbeitsbereich erkannt. Drücke **Wetter
-  aktualisieren**, um die Szene neu zu laden.
-
-## Den Mini-Player abdocken
-
-Solange Audio läuft, wächst in der Titelleiste eine zweite Schaltfläche
-(Tooltip **Player abdocken**). Sie legt ein kleines, immer im Vordergrund
-liegendes HUD mit Wiedergabe und Pause, dem Wettersymbol, dem Szenennamen und
-einer Schaltfläche **Zurück zur App** über den Desktop. Das ist praktisch,
-sobald dich eine Fokus-Sitzung ganz in eine andere App zieht.
-
-Pause aus dem Mini-Player blendet ihn nicht aus; nur seine
-Schließen-Schaltfläche oder das Beenden der App entfernt ihn.
-
-## Beides zusammen nutzen
-
-Ein Schalter im Klanglandschafts-Panel koppelt die beiden Funktionen: **Mit
-Fokusmodus starten**, als Vorgabe an.
-
-- Startest du eine Fokus-Sitzung, startet die Klanglandschaft, sofern noch
-  nichts läuft.
-- Endet die Sitzung, egal wie, auch wenn der Timer abläuft, stoppt das die
-  Klanglandschaft, selbst wenn du sie von Hand gestartet hast.
-
-Schalt den Schalter aus, dann bleiben die beiden unabhängig.
+Während eine Sitzung mit eingeschalteter Option **Benachrichtigungen blockieren** läuft, wird jede Benachrichtigung verworfen, außer **Meeting beginnt bald** und **PR veröffentlicht**. Unterdrückte Benachrichtigungen werden später nicht zugestellt. Die Glocke protokolliert sie trotzdem. Siehe [Benachrichtigungen einrichten](/de-DE/handbuch/anleitungen/benachrichtigungen/).
 
 ## Eine Sitzung beenden
 
 Jedes davon beendet sie:
 
-- Klicke auf den Fokus-Chip in der Titelleiste (Tooltip **Fokus-Modus aktiv —
-  zum Beenden tippen**)
+- Klicke in der Seitenleiste auf die Minuten und wähle **Fokussitzung beenden**
 - Drücke **Complete** auf der Pille
 - Drücke **⌘⇧⌥F**
 - Wähle **Exit focus mode** in ⌘K
-- Lass den Timer auslaufen — bei null schließt die Sitzung von selbst ab
+- Lass den Timer ablaufen
 
-Die Pille schließt sich, Benachrichtigungen kommen sofort wieder, und die
-Klanglandschaft stoppt.
+Benachrichtigungen kommen sofort wieder, und die Klanglandschaft stoppt.
 
-## Was nicht erhalten bleibt
+Eine Sitzung dauert einen App-Lauf: Wenn du Control Center beendest, endet sie. Nur deine Dauer und deine Wahl für **Benachrichtigungen blockieren** werden gespeichert.
 
-Eine Sitzung gilt genau einen App-Lauf lang. Beendest du Control Center und
-öffnest es neu, startest du inaktiv, mit zurückgesetztem Timer, auch mitten in
-der Sitzung. Nach einem Absturz wird nichts wiederhergestellt, und vergangene
-Sitzungen werden nicht gespeichert.
+## Eine Klanglandschaft abspielen
 
-Nur zwei Dinge bleiben erhalten: deine bevorzugte Dauer und der Schalter
-**Benachrichtigungen blockieren**. Ziel, verstrichene Zeit und ob die Pille
-offen war, bleiben nicht erhalten.
+1. Klicke unten in der Seitenleiste auf **Klanglandschaften**
+2. Wähle eine **Stimmung**: **Fokus**, **Aufstieg**, **Entspannung** oder **Schlaf**
+3. Drücke **Wiedergeben**
 
-Die Wiedergabe ist genauso flüchtig. Die Klanglandschaft ist beim Start immer
-gestoppt. Stimmung, Lautstärke und die Abstimmungen je Stimmung bleiben; der
-Stream selbst setzt nie von allein wieder ein.
+**Aktuelle Wiedergabe** nennt die Szene: das Wetter, die Temperatur und den Standort.
+Der Standort kommt von deinem Gerät, wenn du es erlaubst, sonst aus dem Netzwerkstandort des Servers. Drücke **Wetter aktualisieren**, um es erneut abzurufen.
+
+| Stimmung    | Klang                                                                              |
+| ----- | --------------------------------------------------------- |
+| Fokus | Sanfte, wache Atmosphäre mit tiefem Puls, um unter der Arbeit zu liegen |
+| Aufstieg | Beschwingte Melodie mit weichem Puls, wenn die Arbeit schwer liegt |
+| Entspannung | Wärmere, konsonantere Pads, kein Beat                                             |
+| Schlaf      | Tiefe Drones, fast ohne Ereignisse, tiefer Hall                                   |
+
+Wechselst du die Stimmung während der Wiedergabe, ändert sich der Klang, ohne dass sie stoppt.
+
+## Den Klang formen
+
+- **Abstimmung** (Fokus, Aufstieg und Entspannung): Ziehe den Puck. Waagerecht von **Sanft** bis **Energisch**, senkrecht von **Sphärisch** bis **Hell**.
+  Doppeltippen setzt zurück; Pfeiltasten verschieben ihn. Deine Abstimmung wird je Stimmung gemerkt.
+  Die Stimmung Schlaf hat kein Abstimmungs-Pad.
+- **Lautstärke**: von der Systemlautstärke getrennt und gespeichert.
+
+## Den Mini-Player abdocken
+
+Solange eine Klanglandschaft läuft, bietet der Dialog Klanglandschaften **Player abdocken** an. Er schwebt als kleiner Player im Vordergrund mit Wiedergabe und Pause, der Szene und einer Schaltfläche **Zurück zur App**. Nur seine Schließen-Schaltfläche entfernt ihn.
+
+## Beides zusammen nutzen
+
+**Mit Fokusmodus starten** ist im Dialog Klanglandschaften standardmäßig eingeschaltet und verbindet beide miteinander: Eine Fokus-Sitzung startet die Klanglandschaft, wenn nichts läuft, und das Ende der Sitzung stoppt sie, auch wenn du sie von Hand gestartet hast. Schalte es aus, damit beide unabhängig bleiben.
+
+Die Klanglandschaft wird nach einem Neustart der App nie von selbst fortgesetzt. Öffne den Dialog und drücke **Abspielen**.
 
 ## Fehlerbehebung
 
-### Das Abstimmungsfeld fehlt
+### Es gibt keinen Eintrag Klanglandschaften
 
-Du bist auf der Stimmung Schlaf, die sich absichtlich nicht abstimmen lässt.
-Wechsle zu Fokus oder Entspannung, dann ist das Feld wieder da.
-
-### Nach dem Neustart der App spielt nichts
-
-Das ist so gewollt: Die Wiedergabe ist beim Start der App immer gestoppt.
-Öffne das Panel und drücke erneut **Wiedergeben**. Bleibt es still, prüfe den
-Lautstärkeregler im Panel; er ist von der Systemlautstärke getrennt.
-
-### Wetter oder Temperatur stimmen nicht
-
-Die Szene folgt dem Standort des aktiven Arbeitsbereichs. Drücke im Panel
-**Wetter aktualisieren**, um sie neu zu laden.
+Unter Linux spielt die Desktop-App Audio über libmpv ab. Ist es nicht installiert, ist der Eintrag ausgeblendet.
 
 ## Verwandte Anleitungen
 
 - [Benachrichtigungen konfigurieren](/de-DE/handbuch/anleitungen/benachrichtigungen/)
+- [Die App in der Menüleiste behalten](/de-DE/handbuch/anleitungen/desktop-app/)
 - [Tastenkürzel](/de-DE/handbuch/referenz/tastenkuerzel/)

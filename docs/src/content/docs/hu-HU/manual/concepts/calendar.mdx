@@ -2,7 +2,7 @@
 title: Naptár és ütemezés
 description: Hogyan szinkronizálja a Control Center a Google Calendar szolgáltatást a szerveren, hogyan éri el a böngészős bejelentkezés a headless szervert, és mit módosíthat a Google-on.
 slug: hu-HU/kezikonyv/fogalmak/naptar
-sourceHash: 3c42cdaa11fe6a3b9404ef1705f5be46f4a149d9
+sourceHash: a841a2da50abbfc140f6a6331d5469f1e98d9e0e
 ---
 
 A Control Center csatlakozik a Google Calendar szolgáltatáshoz, hogy a napod a
@@ -13,145 +13,45 @@ napirend nézetben jeleníti meg őket, lehetővé teszi események lefoglalás�
 
 ## Mit változtat a Google oldalán
 
-Csak amit te magad teszel. Megválaszolhatod a meghívókat, lefoglalhatsz egy
-eseményt (húzással az időrácson, vagy a **+** gombbal), áthelyezhetsz vagy átméretezhetsz eseményt a rácson, és törölhetsz eseményt. Csak a saját eseményeidet és az általad szervezett eseményeket helyezheted át: ha egy vendég mozgatná, mindenki más a régi időponton maradna.
-Minden változtatást a szerver végez a saját fiókod bejelentkezésével, a saját
-naptáraidon; a szerver visszautasítja a más tag fiókján lévő eseményt, illetve
-a neked csak olvasható módon megosztott naptárat. A Google e-mailben értesíti a
-vendégeket, ahogyan a Google Calendar-ból is tenné. Egy ismétlődő esemény egy
-előfordulásának áthelyezése vagy törlése nem törli a sorozat többi részét.
+Csak amit te magad teszel. Megválaszolhatsz egy meghívót, lefoglalhatsz egy eseményt, áthelyezhetsz vagy átméretezhetsz egyet a rácson, és törölhetsz egyet. Csak a saját eseményeid és az általad szervezett eseményeid mozognak: ha egy vendég mozgatná, mindenki más a régi időponton maradna. Minden változtatást a szerver végez a saját fiókod bejelentkezésével, és a szerver visszautasítja a más tag fiókján lévő eseményt, illetve a neked csak olvasható módon megosztott naptárat. A Google e-mailben értesíti a vendégeket, ahogyan a Google Calendarból is tenné.
 
-Minden csatlakoztatás — akár a Connecten, akár a szerver saját Google-kliensén
-keresztül — a `calendar.events` (események olvasása és módosítása) és a
-`calendar.calendarlist.readonly` (a fiók naptárainak megtekintése) hatókört, valamint
-az `openid email` hatókört kéri. A szerver elutasítja azt a bejelentkezést, amely más
-hatókörkészlettel tér vissza, így a korábbi, csak olvasható hatókörrel csatlakoztatott
-fiókot újra kell csatlakoztatni.
-
-Az események a munkaterület saját adatbázisába szinkronizálódnak **a szerveren**
-(`<dataDir>/<workspaceId>/workspace.db`), és minden kliens RPC-n keresztül
-jeleníti meg őket. Egyetlen kliens sem tárol Google-hitelesítő adatot.
+Minden bejelentkezés kéri a `calendar.events` (események olvasása és módosítása), a `calendar.calendarlist.readonly` (a fiók naptárainak megtekintése) és az `openid email` hatóköröket. A szerver elutasítja azt a bejelentkezést, amely más hatókörkészlettel tér vissza, így a korábbi, csak olvasható hatókörrel csatlakoztatott fiókot újra kell csatlakoztatni.
 
 ## Munkaterületenkénti fiókok
 
-A naptárfiókok munkaterület-hatókörűek, mint a Control Centerben minden más, és
-mindegyik ahhoz a taghoz tartozik, aki csatlakoztatta. Minden
-[munkaterület](/hu-HU/kezikonyv/fogalmak/munkateruletek/) a saját
-Google-fiókjait csatlakoztatja, és az egyik munkaterület eseményei és hitelesítő
-adatai soha nem láthatók egy másikból. Ha két tag ugyanazt a Google-címet
-csatlakoztatja, két fiók jön létre. A munkaterületek
-váltásával az is vált, hogy mely naptárakat látod.
+A naptárfiókok egy [munkaterülethez](/hu-HU/kezikonyv/fogalmak/munkateruletek/) és a csatlakoztató taghoz tartoznak. Egy munkaterület eseményei és hitelesítő adatai soha nem láthatók egy másikból, két tag pedig, aki ugyanazt a Google-címet csatlakoztatja, két fiókot kap. A munkaterületek váltásával az is vált, hogy mely naptárakat látod.
 
-Egy munkaterület **több** Google-fiókot is csatlakoztathat, például egy
-munkahelyi és egy személyes fiókot, és ezek eseményei ugyanazokban a nézetekben
-egyesülnek.
+Egy munkaterület **több** Google-fiókot is csatlakoztathat, például egy munkahelyi és egy személyes fiókot, és ezek eseményei ugyanazokban a nézetekben egyesülnek.
 
 ## Hogyan éri el a bejelentkezés a szervert
 
-A csatlakoztatás böngészős bejelentkezés, és a szerver fejezi be. Hogy melyik
-kliens futtatja, azt a szerver tulajdonosa választja ki:
+A csatlakoztatás böngészős bejelentkezés, és a szerver fejezi be. Hogy melyik Google-kliens futtatja, azt a szerver tulajdonosa választja ki:
 
-- **A szerver saját Google-kliense.** Egy Web application típusú kliens, a
-  `<server origin>/oauth/google/callback` átirányítással regisztrálva. A Google
-  közvetlenül a szerverre küldi vissza a böngészőt, ezért a böngészőnek el kell
-  érnie azt
-- **Control Center Connect.** A Google a Connectre küldi vissza a böngészőt, amely
-  egy 8 karakteres kódot és egy `control-center://` hivatkozást mutat. A
-  felhasználó beírja a kódot az alkalmazásba, vagy megnyitja a hivatkozást, a
-  szerver pedig ezzel veszi át a bejelentkezést. A szervernek ehhez nincs
-  szüksége nyilvános címre; így csatlakoztat naptárakat egy magánhálózaton futó
-  headless szerver
+- **A szerver saját Google-kliense.** A Google közvetlenül a szerverre küldi vissza a böngészőt, ezért a böngészőnek el kell érnie azt
+- **Control Center Connect.** A Google a böngészőt a Connectre küldi vissza, amely egy 8 karakteres kódot és egy `control-center://` hivatkozást mutat. A szerver ezzel a kóddal veszi át a bejelentkezést, így nincs szüksége nyilvános címre. Így csatlakoztat naptárakat egy magánhálózaton futó fejnélküli szerver.
 
-A saját kliens mindig elsőbbséget élvez. A titok nélküli kliensazonosító
-befejezetlen beállítás, és elutasítja a bejelentkezéseket, ahelyett hogy a
-Connectre váltana.
+Egy munkaterület saját Google-klienst is használhat. A hitelesítő adatok soha nem hagyják el a szervert: egyetlen kliens sem tart Google-hitelesítő adatot, minden kliens a szerver által szinkronizált eseményeket olvassa. A szerver magától frissíti a hozzáférést; ha a Google véglegesen érvénytelenít egy fiókot (visszavont vagy régóta lejárt munkamenet), vagy a bejelentkezést egy olyan kliens adta ki, amelyet ez a szerver már nem használ, a naptár az **Újracsatlakozás** sávot jeleníti meg, ahelyett hogy csendben meghiúsulna.
 
-A hitelesítő adatok soha nem hagyják el a szervert. A szerver `secrets.json`
-fájljába íródnak az adatkönyvtárában,
-`google_google:<workspaceId>:<userId>:<email>` kulccsal, az adatbázisok mellett,
-ugyanazon a hoszt-fájlrendszer bizalmi határon belül. A saját klienses
-bejelentkezés a hozzáférési és a frissítő tokenjét tárolja. A Connectes
-bejelentkezés csak egy lepecsételt hitelesítő adatot tárol, amelyet a Connect
-kizárólag ennek a szervernek nyit meg; a hozzáférési token a memóriában marad.
-A szerver automatikusan frissíti a hozzáférést, és amikor a Google véglegesen
-érvénytelenít egy fiókot (visszavont vagy rég lejárt munkamenet), közzéteszi a
-`CalendarAuthExpired` eseményt, és egy **Újracsatlakozás** sávot jelenít meg
-ahelyett, hogy csendben elbukna. Az a bejelentkezés, amelyet ez a szerver már
-nem tud használni (egy másik saját kliens adta ki, vagy más telepítéshez, illetve
-más Connecthez pecsételték), a következő olvasáskor törlődik, és ugyanezt a sávot
-mutatja.
-
-Egyetlen build sem tartalmaz Google-hitelesítő adatot. A szerver kliense a
-**Beállítások → Szerver → Egyszeri bejelentkezés → Szolgáltatói alkalmazások**
-helyről vagy a szerver `.env` fájljából (`GOOGLE_OAUTH_CLIENT_ID`,
-`GOOGLE_OAUTH_CLIENT_SECRET`) származik. Szándékosan nincs parancssori kapcsoló:
-a parancssorban szereplő titok a `ps` segítségével kiolvasható, és a szerver nem
-indul el, ha a titok a folyamata környezetébe van exportálva.
-
-A saját Google-projekt futtatásáról lásd:
-[Google Calendar csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/naptar-csatlakoztatasa/).
+A saját Google-kliens beállításáról lásd: [Google Calendar csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/naptar-csatlakoztatasa/).
 
 ## Szinkronizálás
 
-A szerver minden csatlakoztatott fiók eseményeinek egy gördülő ablakát húzza
-be — a fiók minden naptárát, nem csak az elsődlegest —, **kétpercenként**, igény
-szerint pedig ezen felül (indítás, csatlakoztatás, kézi frissítés). A rövid
-ütem megfizethető, mert a bejárás inkrementális: minden naptár a saját
-szinkrontokenjét hordozza, így egy változatlan naptár egy majdnem üres válaszba
-kerül, nem pedig egy hathónapos ablak újralekérésébe.
-
-Az ismétlődő eseményeket a szerver oldalán fejtjük ki, így egyetlen kliens sem
-dolgoz fel ismétlődési szabályt. Ha az aktuális ablakon kívüli hónapra
-navigálsz, az a tartomány lustán töltődik be. A törölt vagy az ablakon kívülre
-mozgatott eseményeket a következő szinkronizálás eltakarítja.
-
-## Nézetek
-
-| Nézet       | Mit mutat                                              |
-| ----------- | ------------------------------------------------------ |
-| **Hónap**   | Egy teljes hónap rácsban (a `kalender` csomag meghajtásával) |
-| **Hét**     | Egy hét időzített eseményei időrácsban                 |
-| **Nap**     | Egyetlen nap időzített eseményei időrácsban            |
-| **Napirend** | A közelgő események görgethető listája                |
-
-A naptárat a `/calendar` útvonalon nyitod meg; egy esemény kiválasztásával a
-részletei a `/calendar/:eventId` útvonalon nyílnak meg. A választott nézet az
-adott kliens saját beállításaiban tárolódik, így nem követ téged egy másik
-eszközre.
+A szerver minden csatlakoztatott fiók eseményeit, a fiókon lévő összes naptárból, **kétpercenként** húzza le, valamint igény szerint, amikor csatlakoztatsz, vagy megnyomod a **Szinkronizálás most** gombot. A bejárás inkrementális, így egy változatlan naptár szinte semmibe sem kerül. 90 nap visszafelé és 90 nap előre tart nyilván; ha ezen kívül eső hónapot nyitsz meg, az a hónap a Google-től töltődik le a saját fiókjaidhoz. Az ismétlődő eseményeket a szerver bontja ki.
 
 ## Megbeszélés-figyelmeztetések
 
-Egy percenként futó ütemező azokat az eseményeket keresi, amelyek egy konfigurálható előzetes ablakon belül kezdődnek, és egy **„Hamarosan kezdődő megbeszélés”** értesítést vált ki (egy `MeetingStartingSoon` [domaineseményt](/hu-HU/kezikonyv/fogalmak/domainesemenyek/)). Az értesítés tartalmazza a csatlakozási URL-t, ha van ilyen, és rákattintva megnyílik az esemény részletei. Az értesítés **Csatlakozás a megbeszéléshez** és **Csatlakozás és felvétel** műveletei mind az alkalmazáson belüli bannerről, mind az operációs rendszer értesítéséből megnyitják a hívást anélkül, hogy előbb meg kellene nyitni az eseményt; hívási link nélküli esemény esetén helyette a **Megbeszélés felvétele** műveletet kínálja. A figyelmeztetéseket az esemény `alertedAt` mezője alapján deduplikáljuk, így ugyanaz a megbeszélés soha nem figyelmeztet kétszer, még újraindításokon át sem, és egy olyan esemény, amelynek kezdete az alkalmazás zárva tartása alatt múlt el, soha nem játszódik le újra.
-
-Két korlátba könnyű belebonyolódni. Az ütemező **kliensoldalon, az asztali
-alkalmazásban** fut, és csak ahhoz a munkaterülethez, amelyet éppen megnyitva
-tartasz — egy olyan munkaterület, amelyben nem vagy benne, nem vált ki
-figyelmeztetést. A webes buildnek pedig egyáltalán nincs
-operációsrendszer-értesítési csatornája, így az sem vált ki egyet sem.
+A szerver **Hamarosan kezdődő megbeszélés** értesítést küld, amikor az egyik eseményed beér az előkészítési idődbe (5, 10, 15 vagy 30 perc, amelyet a **Beállítások → Ön → Értesítések** helyen állíthatsz be). Minden munkaterületre fut, akár van nyitott kliens, akár nincs, így a riasztás a telefonodhoz is eljut. Minden esemény egyszer riaszt, és az a megbeszélés, amely akkor kezdődött, amikor a szerver le volt állva, soha nem riaszt késve. A riasztás **Csatlakozás a megbeszéléshez** és **Csatlakozás és felvétel** műveletei az eseményt megnyitása nélkül nyitják meg a hívást; hívási link nélküli eseménynél a **Megbeszélés felvétele** műveletet kínálja.
 
 ## Rögzítés és összekapcsolás
 
-Egy naptáreseményből
-[megbeszélés-rögzítést](/hu-HU/kezikonyv/fogalmak/megbeszelesek/) indíthatsz,
-amelyet az esemény címével előtöltünk. A Control Center egy-az-egyhez
-kapcsolatot tárol a felvétel és az esemény között, így a megbeszélés jegyzetei
-és a naptárbejegyzés összekapcsolva maradnak anélkül, hogy bármelyik funkció a
-másiktól függene.
+Egy naptáreseményből [megbeszélés-rögzítést](/hu-HU/kezikonyv/fogalmak/megbeszelesek/) indíthatsz, amelyet az esemény címével előtöltünk, a felvétel pedig az eseményhez kapcsolódva marad. Utólag egy meglévő megbeszélést is hozzárendelhetsz egy eseményhez, vagy egy eseményt egy megbeszéléshez. Eseményből indított felvétel csak asztali alkalmazásban érhető el.
 
-A **Csatlakozás és felvétel** csak asztali gépen érhető el. A webes
-kliensen a művelet azt jelzi, hogy a felvétel nem érhető el — pedig a
-megbeszélések képernyő saját rögzítési folyamata működik a böngészőben.
-
-:::note[Az ügynökök nem olvassák a naptáradat]
-Nincsenek naptárhoz tartozó MCP-eszközök. Egy ügynök nem tud eseményeket
-listázni, egy esemény részleteit elolvasni, a nevedben lefoglalni, áthelyezni, törölni vagy visszajelezni; a
-`calendar.*` felület kizárólag emberi kliensek számára elérhető RPC.
-:::
+Az ügynököknek nincsenek naptár-eszközeik: nem tudnak a nevedben eseményeket listázni, foglalni, mozgatni, törölni vagy azokra válaszolni.
 
 ## Lásd még
 
 - [Megbeszélések és átírás](/hu-HU/kezikonyv/fogalmak/megbeszelesek/): mi történik, miután elindítasz egy felvételt
 - [Munkaterületek és elszigetelés](/hu-HU/kezikonyv/fogalmak/munkateruletek/): miért munkaterületenkéntiek a naptárfiókok
-- [Domainesemények](/hu-HU/kezikonyv/fogalmak/domainesemenyek/): `MeetingStartingSoon` és `CalendarAuthExpired`
 - [Google Calendar csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/naptar-csatlakoztatasa/)
 - [Megbeszélés rögzítése és összefoglalása](/hu-HU/kezikonyv/gyakorlati-utmutatok/megbeszeles-rogzitese/)
+- [Értesítések konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ertesitesek/)

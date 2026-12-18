@@ -2,49 +2,20 @@
 title: Megbeszélések és átírás
 description: Hogyan rögzít, ír át és diarizál a Control Center egy hívást a szerveren, és hol van az az egyetlen lépés, amely elhagyja a gazdagépet.
 slug: hu-HU/kezikonyv/fogalmak/megbeszelesek
-sourceHash: fdfe12492b68e91ffbd528eda3b1c940f5315dd6
+sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
 ---
 
-A Control Center fel tud venni egy hívást, és cserébe rendezett leiratot ad
-vissza — összefoglalót, teendőket és döntéseket —, miközben a beszédfelismerés és
-a beszélőszétválasztás az Ön saját hardverén fut. Képzelje el a Granolát, csak
-saját üzemeltetésben, és bekötve ugyanabba a munkaterületbe, amelyben az
-ügynökei élnek.
-
-:::caution[A felvételhez hangmodell és a szerver újraindítása kell]
-A felvétel és a diktálás akkor indul el, ha egy beszéd- (ASR-) modell már a
-lemezen van, **és** a szervert újraindították. Egy normál indítás a háttérben
-erőltetetten telepíti a kiválasztott modellt (alapértelmezésben a Parakeet
-TDT 0.6B v3-at), a szerver azonban a hangmodell-útvonalakat pontosan egyszer,
-az indítás elején oldja fel — percekkel azelőtt, hogy ez a letöltés
-befejeződhetne. Miután a modell jelzi, hogy telepítve van, indítsa újra a
-`cc_server`-t. Másik buildet a **Beállítások → Szerver → Hang- és
-megbeszélésmodellek** helyen választhat — ehhez is újraindítás kell.
-:::
+A Control Center fel tud venni egy hívást, és rendezett leiratot ad vissza — összefoglalót, teendőket és döntéseket —, úgy, hogy a beszédfelismerés és a beszélőszétválasztás az Ön saját hardverén fut, ugyanabban a munkaterületben, amelyben az ügynökei élnek.
 
 ## Mi a megbeszélés
 
-A **megbeszélés** egy rögzített, átírt munkamenet. _Nem_ ugyanaz, mint egy
-[naptáresemény](/hu-HU/kezikonyv/fogalmak/naptar/): az esemény egy Google-ból
-szinkronizált, ütemezett kötelezettség, a megbeszélés pedig valami, amit
-ténylegesen felvett. A kettő összekapcsolható, hiszen egy eseményből is
-indíthat felvételt, de külön rekordok maradnak.
+A **megbeszélés** egy rögzített, átírt munkamenet. _Nem_ ugyanaz, mint egy [naptáresemény](/hu-HU/kezikonyv/fogalmak/naptar/): az esemény egy Google-ból szinkronizált, ütemezett kötelezettség, a megbeszélés pedig valami, amit ténylegesen felvett. A kettő összekapcsolható, hiszen egy eseményből is indíthat felvételt, vagy utólag hozzárendelhet egyet, de külön rekordok maradnak.
 
-Minden megbeszélés munkaterület-hatókörű, mint a Control Centerben minden más.
-Az egyik munkaterületen rögzített megbeszélések soha nem bukkannak fel egy
-másikban.
+Minden megbeszélés egyetlen munkaterülethez tartozik, és soha nem jelenik meg egy másikban.
 
 ## Hol történik a munka
 
-Az „eszközön” jó megérzés, de rossz főnév. A kliens rögzíti a hangot, és 16 kHz-es
-PCM16-kereteket streamel a **`cc_server`-t futtató gépre**. A többit mindent az a
-gazdagép végez: a csatornánkénti WAV-fájlokat a
-`<dataDir>/meetings/<meetingId>/` alá írja, egy worker-izolátumban átír,
-visszhangot szűr, és utólag diarizál. Önálló asztali telepítésen ez a gazdagép
-ugyanaz a gép. Távoli szerverre mutatva viszont nem — így a „semmi sem hagyja el
-a laptopomat” csak akkor igaz, ha a szerver az Ön laptopja.
-
-Van még egy kivétel, és épp ez a fontos.
+A kliens rögzíti a hangot, és a **`cc_server`-t futtató gépre** továbbítja. Ez a gazdagép tárolja a hangot, átírja, és szétválasztja a beszélőket. Önálló asztali telepítésen ez a gazdagép ugyanaz a gép. Távoli szerverre mutatva viszont nem, így a „semmi sem hagyja el a laptopomat” csak akkor igaz, ha a szerver az Ön laptopja.
 
 :::caution[Az összefoglaló elhagyja a gazdagépet]
 Az átirat és a jegyzetei ahhoz a modellszolgáltatóhoz kerülnek, amelyre az
@@ -54,175 +25,56 @@ elhagynia a gazdagépet, állítsa az összegző ügynököt helyi végpontra (O
 LM Studio vagy egy másik helyi szerver).
 :::
 
-Az összefoglaló előtti minden lépés — rögzítés, átírás, visszhangszűrés,
-diarizálás, hanglenyomat-egyeztetés — hálózati hívás nélkül, a szerveren fut.
+Az összefoglaló előtti minden lépés (rögzítés, átírás, visszhangszűrés, diarizálás, hanglenyomat-egyeztetés) az Ön saját gépein fut: a visszhangszűrés az asztali alkalmazásban, a többi a szerver gazdagépén. Külső szolgáltatást nem hív meg.
 
-## Milyen modelleket szállít
+## A beszédmodell
 
-Az **embedding-, a diarizációs és a beszéd- (ASR-) modellek** az első indításkor
-erőltetetten telepítődnek (demóban kimaradnak), így a beszélőszétválasztás és a
-felvétel a beállítások megnyitása nélkül is elérhető. Az ASR továbbra is
-**választható** — több száz megabájt, és négy build van a választóban. A
-beszédhez az első letöltés után még egy újraindítás kell, mert az átíró a
-letöltés befejeződése előtt feloldja a modelljét.
+Az átíráshoz beszédmodell kell a szerver gazdagépén. A szerver az első indításkor letölti a kiválasztott modellt, alapértelmezés szerint a Parakeet TDT 0.6B v3-at (többnyelvű, körülbelül 600 MB), de a modellt csak induláskor veszi fel, ezért **a felvétel és a diktálás a következő szerverújraindítás után kezd működni**. Másik modellt a **Beállítások → Szerver → Hang- és megbeszélésmodellek** menüpontban választhat; a váltáshoz szintén újraindítás kell.
 
-A választó négy eleme méretben, nyelvi lefedettségben és pontosságban tér el:
-
-- Parakeet TDT 0.6B v3 — többnyelvű, az ajánlott alapértelmezés (~600 MB)
-- Parakeet TDT 0.6B v2 — angol (~480 MB)
-- Whisper large-v3-turbo — többnyelvű (~626 MB)
-- Whisper base.en — csak angol, a kicsi, történelmi alapértelmezés (~198 MB)
-
-A szerver futásidőben kizárólag modelleket tölt le; minden natív könyvtár a
-csomagban érkezik.
+| Modell                                | Méret   |
+| ------------------------------------- | ------- |
+| Parakeet TDT 0.6B v3 (többnyelvű)    | ~600 MB |
+| Parakeet TDT 0.6B v2 (angol)         | ~480 MB |
+| Whisper large-v3-turbo (többnyelvű)  | ~626 MB |
+| Whisper base.en                       | ~198 MB |
 
 ## Hogyan működik a rögzítés
 
-Egy megbeszélés **egyszerre két hangcsatornát** rögzít:
+Egy megbeszélés **egyszerre két hangcsatornát** rögzít: az Ön mikrofonját és a megbeszélés hangkimenetét, amelyet illesztőprogram nélkül rögzítünk (Core Audio tap macOS-en, WASAPI loopback Windows-on, PipeWire vagy PulseAudio monitor Linuxon). Mivel a csatornák külön vannak, az átirat már az elejétől tudja, mely szavak az Önéi (**Ön**), és melyek a többieké (**Mások**).
 
-- **Ön („me”)**: az Ön mikrofonja.
-- **A többiek („them”)**: a megbeszélés hangkimenete, amelyet illesztőprogram
-  nélküli loopback rögzít — macOS-en Core Audio folyamat- és eszköztapok,
-  Windows alatt WASAPI loopback, Linuxon PipeWire / PulseAudio monitor.
+Az Ön saját hangja a hangszórókból is visszajut a mikrofonba. Az asztali alkalmazás a hang elküldése előtt kiszűri ezt a visszhangot, és nem indít felvételt, ha a visszhangszűrője nem tölthető be; a szerver ezután eldobja azokat az átirat-sorokat, amelyek a másik csatornát ismétlik.
 
-Mivel a két csatorna külön rögzül, az átirat már az elejétől beszélőhöz
-rendelt: az Ön szavai a `me`, a hívásban mindenki más a `them` címkét kapja.
-
-Az Ön saját hangja a rendszerkimenetből visszaszivárog a mikrofonba, és enélkül
-kétszer átíródna. Két szűrő akadályozza ezt meg. A jel szintjén az **AEC3 minden
-távoli módú felvételen fut, és kötelező** — ha a natív AEC-könyvtár nem tölthető
-be, a felvétel nem indul el, ahelyett hogy csendben visszhangtól szennyezett
-mikrofont streamelne. (A személyes jelenléti módban nincs távoli végponti
-referencia, amelyhez képest törölni lehetne, így ott az AEC azonosságként engedi
-át a jelet.) Ezen felül minden platformon fut egy gazdagépoldali, szövegszintű
-visszhangszűrő.
-
-Minden operációsrendszer-szintű mikrofonfeldolgozás szándékosan le van tiltva.
-Ha macOS-en bekapcsolja a platform saját visszhangszűrését vagy automatikus
-erősítését, a mikrofon Voice Processing I/O módra vált, ami ebben a buildben
-_mind_ a mikrofont, _mind_ a rendszerhang rögzítését tönkretette.
+A webalkalmazás is rögzít: az Ön mikrofonját és egy megosztott lap vagy képernyő hangját veszi fel. A megosztásnak **kötelezően** tartalmaznia kell a hangot, amelyet a Safari, a Firefox és a macOS teljes képernyős megosztása nem tud biztosítani.
 
 ## Átírás és diarizálás
 
-Felvétel közben a hang **gördülő ablakokban** dekódolódik — rövid záró csendnél
-vagy egy maximális ablakhossznál elvágva —, a felületi száltól függetlenül.
-Minden ablak egy beszélővel címkézett átiratszegmens lesz, ezredmásodperces
-eltolásokkal.
+Felvétel közben a hang rövid ablakokban íródik át, ezért az élő átirat egy-két másodperccel marad el a beszédtől. Az az ablak, amely soha nem lépi túl a csendküszöböt, kimarad, így egy következetesen nagyon halk beszélőből nem lesz átirat.
 
-Azok az ablakok, amelyek soha nem emelkedtek egy RMS-küszöb fölé,
-**dekódolás nélkül** kimaradnak, mert a beszédmodell a csendet hallucinált, nem
-beszédhangú tokenekként jeleníti meg, a dekódolás pedig elpazarolt CPU. Ennek
-gyakorlati következménye: egy tartósan nagyon halk beszélőnek nem lesz átirata.
-Ha valaki üresen jön vissza, előbb a bemeneti szintjét ellenőrizze, mielőtt a
-modellt hibáztatná.
-
-Miután leállítja, a **diarizálás** offline fut a felvételen, és a távoli
-csatornát külön beszélőkre bontja (`Person 1`, `Person 2`, …), akiket
-átnevezhet. A beszélők számát egy klaszterezési küszöb alapján becsüli, nem az
-Ön által beállított darabszámból — így ez küszöbhatás, és egy halk vagy átfedő
-beszélő beleolvadhat a szomszédjába. Az átirat `[mm:ss] SPEAKER: text`
-sorokként jelenik meg.
+A leállítás után a **diarizálás** a másik csatornát egyedi beszélőkre bontja (`Person 1`, `Person 2`, …), akiket átnevezhet. A beszélők számát a rendszer következteti ki, nem Ön állítja be, ezért egy halk vagy átfedő beszélő beleolvadhat a szomszédjába.
 
 ## Hangprofilok
 
-Egy beszélő átnevezése többet tesz, mint hogy megcímkéz egy átiratot. A Control
-Center a beszélő hanglenyomatát **hangprofilként** mentheti, így a jövőbeli
-megbeszéléseken automatikusan felismeri őt. Amikor elnevez egy diarizált
-beszélőt, a program megkérdezi, mentse-e a hanglenyomatot; ha igen, az
-beleolvad az adott névhez tartozó futó centroidba, és az új beszélőket
-koszinusz-hasonlósággal veti össze velük, így ugyanaz a személy a következő
-alkalommal a nevével jelenik meg, anélkül hogy Önnek újra címkéznie kellene.
-
-A hangprofilok munkaterület-hatókörűek, és soha nem lépik át a határt. A
-**Beállítások → Munkaterület → Megbeszélések** helyen kezelheti őket. Egy
-korábban mentett beszélő átnevezése kiveszi a regisztrációból a régi nevet, és
-felajánlja az új beregisztrálását; egy profil törlése eltávolítja a tárolt
-hanglenyomatot, de a korábbi megbeszéléseken már alkalmazott neveket
-érintetlenül hagyja.
+Amikor egy diarizált beszélőnek nevet ad, megkérdezzük, elmentse-e a hanglenyomatát **hangprofilként**, hogy a Control Center a jövőbeli megbeszéléseken névvel ismerje fel. A hangprofilok a munkaterülethez tartoznak; kezelje őket a **Beállítások → Munkaterület → Megbeszélések** menüpontban. Egy profil törlése nem érinti a korábbi megbeszéléseken már alkalmazott neveket.
 
 ## Az összefoglaló pipeline
 
-Amikor egy felvétel leáll, a szerver közzétesz egy `MeetingRecordingStopped`
-[domaineseményt](/hu-HU/kezikonyv/fogalmak/domainesemenyek/). A beépített
-**`meeting_summary`** pipeline-sablont ez az esemény indítja el. A felvevő nem
-vár rá; a megbeszélés egyszerűen végighalad az állapotai életciklusán:
+A felvétel leállításakor lefut a beépített **`meeting_summary`** [pipeline](/hu-HU/kezikonyv/fogalmak/pipeline-ok/). A megbeszélés a **Felvétel** állapotból **Feldolgozás** állapotba, majd **Kész** állapotba lép (vagy **Sikertelen** lesz).
 
-```
-recording → processing → done
-```
+Az összefoglaló ügynök megkapja a címet, az Ön vázlatos jegyzeteit és az átiratot. A munkaterület **megbeszélésjegyzet-sablonja**, amelyet felvételkor választ ki, és amelyet a **Beállítások → Munkaterület → Megbeszélések** menüpontban kezel, meghatározza, mit ír. Visszaadja a javított jegyzeteket, az összefoglalót, a teendőket (mindegyiknél egy opcionális felelőssel) és a döntéseket, amelyek saját fülekre kerülnek. Ha az ügynök nem ad vissza használhatót, az átirat megmarad, így a rekordot soha nem veszíti el.
 
-Az összegző ügynök megkapja a címet, az élőben készített nyers jegyzeteit és az
-átiratot, és **strukturált JSON**-t ad vissza. Hogy mely szakaszokat írja meg,
-azt a munkaterület **aktív megbeszélésjegyzet-sablonja** alakítja (Beállítások →
-Munkaterület → Megbeszélések); az aktív sablon az új és az újrafuttatott
-összefoglalókra érvényes. A pipeline mentési lépései ezután ezt a JSON-t
-különálló sorokba írják:
+Az ügynököknek nincs eszközük a megbeszélések vagy az átiratok olvasásához. A döntések közvetve jutnak el hozzájuk, memóriatényként.
 
-- `enhancedNotes` és `summary` → a megbeszélés jegyzetei
-- minden teendő → egy `MeetingActionItem` sor (tartalom, felelős, opcionális jegylink)
-- minden döntés → egy `MeetingDecision` sor
+## Automatikus felismerés
 
-A teendőket és a döntéseket **soha** nem szabad formátumú markdownból bontja ki,
-hanem kizárólag az ügynök strukturált tömbjeiből. Ha egy futtatás nem ad
-strukturált kimenetet, a mentési lépések kimaradnak, és a nyers átirat marad meg
-tartalékként, így soha nem veszíti el a feljegyzést. A pipeline-ban semmi nem
-jelöli `done` állapotúra a megbeszélést — ezt egyetlen reconciler teszi meg a
-futtatás lezáró eseményéből, így egy testvérlépés hibája nem hagyhat félig
-megírt, de már késznek látszó megbeszélést.
+Asztali gépen a **Megbeszélések** oldal észreveheti a megbeszélést a naptárából vagy egy futó konferenciaalkalmazásból, és felajánlhatja a felvételt. Lásd: [Engedje meg, hogy az alkalmazás felajánlja a felvételt](/hu-HU/kezikonyv/gyakorlati-utmutatok/megbeszeles-rogzitese/#hagyja-hogy-az-alkalmazás-felajánlja-a-felvételt).
 
-:::note[Az ügynökök nem olvashatják a megbeszéléseit]
-Nincsenek megbeszélés- vagy naptár-MCP-eszközök. Az
-[MCP-n](/hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver/) keresztül csatlakozó
-ügynök nem tudja listázni a megbeszéléseket, elolvasni egy átiratot, vagy látni
-a teendőket és a döntéseket — ezek az adatok kizárólag RPC-n keresztül jutnak el
-az emberi kliensekhez. A döntések viszont közvetve eljutnak az ügynökökhöz,
-memóriatényként a `decisions` domainben.
-:::
+## Hol marad a hang
 
-## Hol jelennek meg a megbeszélések
-
-| Felület                          | Mit mutat                                                                      |
-| -------------------------------- | ------------------------------------------------------------------------------ |
-| `/meetings`                      | A megbeszélések listája, teendő- és döntésszámmal                              |
-| `/meetings/record`               | Az élő felvétel HUD-ja: az egyik oldalon a jegyzetei, a másikon a folyamatosan érkező átirat |
-| `/meetings/:meetingId`           | Egy megbeszélés részletei: Jegyzetek, Átirat, Teendők és Döntések fülek        |
-| Beállítások → Munkaterület → Megbeszélések | Jegyzetsablonok és mentett hangprofilok ehhez a munkaterülethez      |
-
-## Platformtámogatás
-
-A rögzítés mindhárom asztali platformon illesztőprogram nélküli (Core Audio
-tapok macOS-en, WASAPI Windows alatt, PipeWire Linuxon).
-
-**A webes kliens is rögzít**, amit az oldal többi, asztali szemléletű része
-elfedhet: a böngésző a `getUserMedia`-mel veszi át a mikrofont, a megbeszélés
-hangját pedig a `getDisplayMedia`-vel (képernyőmegosztás), 16 kHz-es PCM16-ra
-mintavételezi le, és ugyanarra a gazdagépre streamel. Ott három megkötés
-érvényes:
-
-- A megosztott felületnek **feltétlenül** tartalmaznia kell hangsávot. A Safari,
-  a Firefox és a macOS teljes képernyős megosztása nem ad ilyet, és a felvétel
-  nem indul el.
-- Nincs natív AEC3. A böngésző saját visszhangszűrését kéri a program a
-  mikrofonra; a gazdagépoldali szöveges visszhangszűrő továbbra is fut. A HUD
-  egy, a mikrofon PCM-jéből vezérelt bemenetszint-mérőt mutat.
-- Az összefoglaló újrafuttatása és a feldolgozás leállítása csak asztali gépen
-  érhető el.
-
-A naptár **Csatlakozás és felvétel** művelete csak asztali gépen
-érhető el, és a weben ezt egyértelműen jelzi is, pedig a megbeszélések képernyő
-saját rögzítési folyamata ott is működik.
-
-:::caution[Egy megbeszélés törlése hátrahagyja a hangját]
-Egy megbeszélés törlése csak az adatbázissorait távolítja el. A megtartott,
-csatornánkénti hangkönyvtár (`<dataDir>/meetings/<meetingId>/`) soha nem
-törlődik — nincs rá megőrzési szabályzat, méretkorlát vagy GC-takarítás. A
-lemez felszabadítása kézi munka a szerver gazdagépén.
-:::
+A rögzített hang a szerver gazdagépén marad a `<dataDir>/meetings/<meetingId>/` alatt, ez az, amit a megbeszélés lejátszósávja játszik le. Nincs megőrzési korlát; a lemezterület visszanyerése kézi feladat a gazdagépen.
 
 ## Lásd még
 
+- [Megbeszélés rögzítése és összefoglalása](/hu-HU/kezikonyv/gyakorlati-utmutatok/megbeszeles-rogzitese/)
 - [Naptár és ütemezés](/hu-HU/kezikonyv/fogalmak/naptar/): megbeszélés rögzítése egyenesen naptáreseményből
 - [Pipeline-ok és automatizálás](/hu-HU/kezikonyv/fogalmak/pipeline-ok/): a `meeting_summary` mögötti motor
-- [Jegyek és delegálás](/hu-HU/kezikonyv/fogalmak/jegyek/): a megbeszélés teendőinek összekapcsolása jegyekkel
-- [Domainesemények](/hu-HU/kezikonyv/fogalmak/domainesemenyek/): `MeetingRecordingStopped` és `MeetingStartingSoon`
-- [Megbeszélés rögzítése és összefoglalása](/hu-HU/kezikonyv/gyakorlati-utmutatok/megbeszeles-rogzitese/)
+- [Jegyek és delegálás](/hu-HU/kezikonyv/fogalmak/jegyek/): a megbeszélés teendőinek jegyekké alakítása

@@ -2,41 +2,29 @@
 title: Gestionează adaptoarele și modelele
 description: Conectează provideri de modele, alege modelul pe care rulează un agent și verifică ce CLI-uri de runner are mașina gazdă a serverului.
 slug: ro-RO/manual/ghiduri-practice/adaptoare
-sourceHash: a1eaa958e08546cedd2fcc2fc170f1c95ed9a88f
+sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
 ---
 
-Acest ghid îți arată cum să conectezi provideri de modele și cum să alegi pe ce
-rulează un agent.
-
-Tot ce este aici se află pe o singură pagină: **Setări → Server → Provideri de
-modele**. Intrarea din sub-bara laterală scrie „Provideri de modele”; titlul
-paginii scrie „Adaptori”.
+Totul din aceasta se află pe o singură pagină: **Setări → Server → Provideri de modele**.
 
 ## Ce este un adaptor
 
-Un adaptor este _runnerul_ care execută o rundă de agent. Există două, iar lista
-este fixă — nu poți adăuga un al treilea.
+Un adaptor este _runnerul_ care execută o rundă de agent. Există două:
 
 | Adaptor                   | CLI       | Transport                                                     |
-| ------------------------- | --------- | ------------------------------------------------------------- |
+| ------------------------- | -------- | --------------------------------------------------- |
 | Control Center (încorporat) | niciunul | Bucla de agent din proces, vorbește cu providerii prin HTTP    |
 | Claude Code               | `claude`  | `claude -p --output-format stream-json`                       |
 
-Cursor, Codex, Anthropic, OpenAI și restul sunt **provideri** pe adaptorul
-încorporat, nu CLI-uri separate. Ce _poți_ adăuga este un alt provider — orice
-endpoint compatibil OpenAI sau Anthropic. Despre asta este secțiunea următoare.
+Cursor, Codex, Anthropic, OpenAI și restul sunt **provideri** pe adaptorul încorporat, nu CLI-uri separate. Ce _poți_ adăuga este un alt provider: orice endpoint compatibil OpenAI sau Anthropic.
 
-:::note[Detectarea interoghează serverul, nu mașina ta]
-Cardul **Runnere detectate** listează ce a găsit `cc_server` în `PATH`-ul
-_mașinii gazdă a serverului_. Pe un client subțire sau web, aceea este o altă
-mașină decât cea la care te uiți. Instalează CLI-ul pe mașina care rulează
-`cc_server`.
+:::note[Detectarea verifică serverul, nu mașina ta]
+Cardul **Runnere detectate** listează ce a găsit `cc_server` în `PATH`-ul _mașinii gazdă a serverului_. Instalează CLI-ul pe mașina care rulează `cc_server`.
 :::
 
 ## Conectează un provider de model
 
-Adaptorul încorporat are nevoie de cel puțin un provider conectat ca să poată
-rula. Catalogul include paisprezece.
+Adaptorul încorporat are nevoie de cel puțin un provider conectat ca să poată rula.
 
 1. Mergi la **Setări → Server → Provideri de modele**
 2. Derulează până la **Provideri și modele**
@@ -53,10 +41,7 @@ Punct de verificare: insigna rândului trece în starea conectat, iar extinderea
 lui listează modelele pe care le servește providerul, fiecare cu prețul pe milion
 de tokeni și fereastra de context.
 
-Tokenurile OAuth ajung în depozitul propriu de credențiale al serverului și sunt
-reîmprospătate înainte de a expira. Credențialele providerilor sunt **globale la
-nivel de gazdă** — sunt partajate de fiecare spațiu de lucru de pe instalare, nu
-sunt limitate la unul singur.
+Credențialele providerilor sunt **la nivelul gazdei**: o singură conexiune servește fiecare spațiu de lucru din instalare. Pentru a o înlocui, deconectează-te sau șterge cheia de pe rândul ei și conectează-te din nou.
 
 ### Adaugă un provider personalizat
 
@@ -70,57 +55,38 @@ Folosește asta pentru Ollama, LM Studio, vLLM sau o implementare privată.
 3. Adaugă o **cheie API** dacă endpointul are nevoie de una, apoi apasă **Adaugă
    provider**
 
-Un provider personalizat apare în aceeași listă, cu un buton de ștergere pe care
-frații lui încorporați nu îl au.
-
 ## Alege un model pentru un agent
 
 1. Mergi la **Setări → Spațiu de lucru → Agenți** și selectează agentul
 2. În fila **Setări**, alege **adaptorul**
 3. Alege **modelul** din lista derulantă de lângă el
 
-Pentru adaptorul încorporat, lista derulantă este compusă în timp real din
-catalogul propriu al fiecărui provider conectat. Un provider fără nicio
-credențială stocată contribuie cu zero modele, motiv pentru care o listă
-derulantă goală înseamnă aproape întotdeauna „încă nu este conectat nimic”, nu
-„nimic disponibil”.
-
-:::note[models.dev este un plus de informație, niciodată o sursă de id-uri]
-Catalogul [models.dev](https://models.dev) inclus furnizează prețul și fereastra
-de context pentru un model care se află deja în lista live. Nu adaugă niciodată
-un id de model. Dacă un model pe care îl aștepți lipsește, endpointul
-providerului nu îl returnează.
-:::
-
-Id-urile de model pentru adaptorul încorporat sunt calificate `provider/model`
-și pot purta un lanț de rezervă separat cu `|`. În cazul unui lanț de rezervă,
-costul este calculat pentru modelul care a servit efectiv runda, nu pentru cel
-pe care l-ai cerut.
+Pentru adaptorul încorporat, lista derulantă arată modelele fiecărui provider conectat, așa că o listă goală înseamnă că nu este conectat încă nimic. Prețurile și ferestrele de context vin de la [models.dev](https://models.dev); un model care lipsește de acolo rulează în continuare, cu un preț necunoscut.
 
 :::note[Un agent fără adaptor rulează pe bucla încorporată]
-Fiecare spațiu de lucru creează șase agenți — un CEO plus `qa`, `architect`,
-`engineer`, `librarian` și `content-synthesizer` — fără adaptor și fără model.
-Trimiterea revine la **Control Center (încorporat)**; nu există un runner implicit
-nici pentru spațiul de lucru, nici pentru dispozitiv. Jurnalul rulării înregistrează `cc-harness` pentru acele
-rulări, astfel încât transcriptul numește ce a rulat efectiv.
-
-Fără model, bucla încorporată cere de la Anthropic modelul său implicit. Un
-agent lăsat complet neconfigurat rulează așadar dacă ai conectat un cont
-Anthropic și, în caz contrar, eșuează cu `No credential for provider "anthropic"`.
-
-Finalizarea pasului de adaptor din onboarding **modifică retroactiv fiecare**
-agent căruia îi lipsește încă un adaptor sau un model — CEO și specialiști, în
-fiecare spațiu de lucru care există în acel moment — cu perechea pe care ai
-ales-o. Spațiile de lucru create mai târziu tot pornesc cu toți șase
-neconfigurați. Setează explicit adaptorul și modelul pe fiecare agent pe care
-intenționezi să îl folosești.
+Agenții creați de un spațiu de lucru nou nu au adaptor și nu au model. Ei rulează pe **Control Center (built-in)** cu modelul implicit al Anthropic, așa că eșuează cu `No credential for provider "anthropic"` până când conectezi Anthropic sau le setezi adaptorul și modelul. Configurarea inițială setează runnerul pe care îl alegi pe fiecare agent care există atunci; spațiile de lucru create mai târziu pornesc nesetate.
 :::
+
+## Rotație între mai multe conturi
+
+Atașează mai multe conturi la un runner, iar Control Center trece la următorul când un cont rămâne fără cotă sau când autentificarea lui eșuează.
+
+1. Adaugă conturile. Pentru Claude Code, apasă **Adaugă cont** sub **Conturi Claude Code** de pe runnerul Claude Code, o dată pentru fiecare autentificare. Pentru un provider în care te autentifici în browser, apasă **Adaugă alt cont** pe rândul lui
+2. Cu două sau mai multe conturi, apare sub ele un control **Rotație**, cu un rând pentru fiecare cont. Până schimbi ceva, fiecare cont este folosit, în ordinea afișată. Debifează un cont ca să-l lași afară, ordonează restul cu **Mută în sus** și **Mută în jos** și alege:
+
+| Rotație | Efect |
+| ----------------- | ----------------------------------------------------------------------------- |
+| **Fixat** | Pornește mereu de pe primul cont. Celelalte rămân ca rezervă dacă acesta eșuează |
+| **Round robin** | Distribuie rulările între conturi, trecând la următorul la fiecare lansare |
+| **Unul câte unul** | Epuizează primul cont înainte să îl atingi pe următorul |
+
+Aceasta este rotația spațiului de lucru. Ca să îi dai unui agent una proprie, deschide agentul în **Setări → Spațiu de lucru → Agenți** și folosește tab-ul său **Conturi**; el moștenește conturile spațiului de lucru până schimbi ceva, iar **Resetează la conturile spațiului de lucru** revine la ele.
+
+Un cont care rămâne fără cotă afișează **fără cotă până la** o oră și este sărit până atunci. Titlurile, răspunsurile `/btw` și interviurile `/goal` folosesc aceleași conturi ca agentul care le scrie.
 
 ## Personalizează titlurile și rezumatele
 
 Agentul **Content synthesizer** scrie textul pe care Control Center îl generează în jurul unei conversații: titlul, răspunsurile `/btw`, documentele `/handoff` și interviul de obiectiv `/goal`. Rulează câte o singură completare fără unelte de fiecare dată, pe propriul adaptor și model, așa că atribuie-i un model mic și rapid.
-
-Când acel adaptor este un CLI ACP, completarea este un proces de pe mașina serverului și urmează [regula sandbox-ului](/ro-RO/manual/concepte/sandbox-si-securitate/#agenți-pe-o-gazdă-fără-sandbox): în interiorul sandbox-ului când serverul izolează agenții în sandbox, iar fără sandbox doar pentru cererile pentru care proprietarul serverului răspunde. Pentru oricine altcineva, aceste funcții sunt omise: nu se generează niciun titlu, iar `/btw` răspunde „Agentul Content synthesizer lipsește sau nu are un runner funcțional”.
 
 Editează **personajul** lui în **Setări → Spațiu de lucru → Agenți** pentru a schimba felul în care sună textul: lungimea titlurilor, limba, tonul și exemplele pe care le urmează. Formatul de răspuns pe care îl analizează fiecare funcție (un titlu pe un rând, secțiunile obiectivului) este fix și se aplică după personajul tău. Șterge agentul pentru a dezactiva aceste funcții; nu va fi recreat automat.
 
@@ -139,25 +105,18 @@ arată versiunea și calea rezolvate.
 
 Autentificările Claude Code sunt listate la **Conturi Claude Code**, pe runner-ul Claude Code. Control Center creează directorul de configurare al fiecărui cont pe server și îți oferă comanda `claude auth login` de rulat acolo; nu se autentifică niciodată în locul tău.
 
-:::caution[Argumentele adaptorului și variabilele de mediu rămân pe acest dispozitiv]
-Fiecare rând de adaptor oferă un câmp **Argumente** și un dialog **Variabile de
-mediu**. Acele valori sunt stocate pe dispozitivul tău. Serverul citește argv-ul
-de lansare și variabilele de mediu din propriul depozit de setări. Pune cheile
-providerilor pe server (OAuth sau câmpul de cheie din pagina Provideri de
-modele), nu în acele două câmpuri.
+Sub **Compactare** de pe același runner, **Compactează automat după** setează numărul de tokeni la care Claude Code compactează o conversație (gol folosește implicitul Claude Code). **Compactează conversațiile inactive** compactează o conversație lungă chiar înainte ca memoria ei cache de prompt să expire, astfel încât revenirea la ea costă mai puțin; fiecare compactare folosește planul tău.
+
+:::caution[Argumentele extra și variabilele de mediu rămân pe acest dispozitiv]
+Fiecare rând de adaptor oferă un câmp **Argumente extra** și un dialog **Variabile de mediu**. Aceste valori sunt stocate pe dispozitivul tău și nu ajung niciodată la server, așa că rulările nu le folosesc. Pune cheile providerilor în schimb pe pagina Provideri de modele.
 :::
 
 ## Restrânge ce provideri poate folosi un spațiu de lucru
 
-Guvernanța providerilor este per spațiu de lucru și se evaluează după regula
-ultimul-potrivit-câștigă.
-
 1. În **Provideri și modele**, dezactivează comutatorul **Permite** de pe rândul
    unui provider
 
-Asta scrie o instrucțiune `deny` pentru acel provider în spațiul de lucru activ,
-iar modelele lui ies din catalog pentru acel spațiu de lucru. Revenirea
-comutatorului în poziția pornit elimină instrucțiunea.
+Modelele lui ies din catalogul spațiului de lucru activ. Revenirea comutatorului în poziția pornit îl permite din nou.
 
 ## Depanare
 
@@ -186,7 +145,6 @@ catalog.
 ## Ghiduri conexe
 
 - [Creează și configurează un agent](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
-- [Gestionează cheile API](/ro-RO/manual/ghiduri-practice/chei-api/)
 - [Diagnostichează un agent](/ro-RO/manual/ghiduri-practice/diagnosticare-agent/)
 - [Gestionează costurile](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/)
 

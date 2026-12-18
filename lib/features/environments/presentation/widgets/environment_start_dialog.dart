@@ -72,10 +72,25 @@ class _EnvironmentStartFormState extends State<EnvironmentStartForm> {
           emptyEnvironmentOptionValue(option),
   };
 
+  /// The options to ask for now. One its `visibleWhen` hides counts with its
+  /// default for the options below it, as the server will resolve it.
+  List<EnvironmentOption> _visibleFields() {
+    final values = <String, dynamic>{};
+    final visible = <EnvironmentOption>[];
+    for (final option in _fields) {
+      final shown = option.isVisibleFor(values);
+      if (shown) {
+        visible.add(option);
+      }
+      values[option.key] = shown ? _options[option.key] : option.defaultValue;
+    }
+    return visible;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final fields = _fields;
+    final fields = _visibleFields();
     return CcDialog(
       title: l10n.environmentStartTitle,
       onClose: () => Navigator.of(context).pop(),
@@ -125,9 +140,12 @@ class _EnvironmentStartFormState extends State<EnvironmentStartForm> {
           child: Text(l10n.cancel),
         ),
         CcButton(
-          onPressed: () => Navigator.of(
-            context,
-          ).pop((definitionId: _definitionId, options: _options)),
+          onPressed: () => Navigator.of(context).pop((
+            definitionId: _definitionId,
+            options: {
+              for (final option in fields) option.key: _options[option.key],
+            },
+          )),
           child: Text(l10n.startLabel),
         ),
       ],

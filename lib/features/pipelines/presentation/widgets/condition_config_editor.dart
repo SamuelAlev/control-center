@@ -1,4 +1,10 @@
+import 'package:cc_domain/features/pipelines/domain/services/condition_operators.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/node_config_section.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/node_field_label.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/variables/pipeline_variable_scope.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/variables/template_text_controller.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/variables/variable_field.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 
@@ -36,24 +42,17 @@ class ConditionConfigEditor extends StatefulWidget {
 }
 
 class _ConditionConfigEditorState extends State<ConditionConfigEditor> {
-  static const _ops = [
-    'exists',
-    'notExists',
-    'equals',
-    'notEquals',
-    'contains',
-    'gt',
-    'lt',
-  ];
+  static const _ops = kConditionComparisonOps;
 
   late _ConditionMode _mode;
-  late final TextEditingController _pathsCtrl;
-  late final TextEditingController _baseKeyCtrl;
-  late final TextEditingController _leftCtrl;
+  late final TemplateTextController _pathsCtrl;
+  late final TemplateTextController _baseKeyCtrl;
+  late final TemplateTextController _leftCtrl;
   late final TextEditingController _rightCtrl;
-  late final TextEditingController _switchKeyCtrl;
+  late final TemplateTextController _switchKeyCtrl;
   late final TextEditingController _casesCtrl;
   late final TextEditingController _defaultCtrl;
+  String _storedLeft = '';
   String _op = 'exists';
   bool _negate = false;
   bool _recursive = false;
@@ -61,14 +60,22 @@ class _ConditionConfigEditorState extends State<ConditionConfigEditor> {
   @override
   void initState() {
     super.initState();
-    _pathsCtrl = TextEditingController();
-    _baseKeyCtrl = TextEditingController(text: 'repo_local_path');
-    _leftCtrl = TextEditingController();
+    _pathsCtrl = TemplateTextController();
+    _baseKeyCtrl = TemplateTextController(text: 'repo_local_path');
+    _leftCtrl = TemplateTextController();
     _rightCtrl = TextEditingController();
-    _switchKeyCtrl = TextEditingController();
+    _switchKeyCtrl = TemplateTextController();
     _casesCtrl = TextEditingController();
     _defaultCtrl = TextEditingController();
     _hydrate(widget.extras);
+    // These hold a variable's key; the panel shows every variable in
+    // braces, and [_emit] stores the key again. A left value may be either
+    // (a key keeps its type, a template compares as text), so it is stored
+    // as a key only while it is still the key it was loaded as.
+    _storedLeft = _leftCtrl.text;
+    for (final c in [_baseKeyCtrl, _leftCtrl, _switchKeyCtrl]) {
+      c.text = variableAsReference(c.text);
+    }
     for (final c in [
       _pathsCtrl,
       _baseKeyCtrl,
@@ -198,7 +205,7 @@ class _ConditionConfigEditorState extends State<ConditionConfigEditor> {
       ..remove('default');
     final baseKey = _baseKeyCtrl.text.trim().isEmpty
         ? 'repo_local_path'
-        : _baseKeyCtrl.text.trim();
+        : variableAsKey(_baseKeyCtrl.text);
 
     switch (_mode) {
       case _ConditionMode.filesAny:
@@ -225,12 +232,14 @@ class _ConditionConfigEditorState extends State<ConditionConfigEditor> {
       case _ConditionMode.comparison:
         next['predicate'] = <String, dynamic>{
           'type': 'comparison',
-          'left': _leftCtrl.text,
+          'left': _leftCtrl.text == variableAsReference(_storedLeft)
+              ? _storedLeft
+              : _leftCtrl.text,
           'op': _op,
           'right': _rightCtrl.text,
         };
       case _ConditionMode.switchOn:
-        next['switchKey'] = _switchKeyCtrl.text.trim();
+        next['switchKey'] = variableAsKey(_switchKeyCtrl.text);
         next['cases'] = _casesCtrl.text
             .split(',')
             .map((s) => s.trim())
@@ -246,23 +255,13 @@ class _ConditionConfigEditorState extends State<ConditionConfigEditor> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ds = context.designSystem ?? DesignSystemTokens.light();
     final isFiles =
         _mode == _ConditionMode.filesAny || _mode == _ConditionMode.filesAll;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.conditionSectionTitle,
-          style: TextStyle(
-            color: ds.textPrimary,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        _Labeled(
+        NodeFieldLabel(
           label: l10n.conditionMode,
           child: CcSelect<_ConditionMode>(
             options: [
@@ -292,12 +291,12 @@ class _ConditionConfigEditorState extends State<ConditionConfigEditor> {
         ),
         if (isFiles) ...[
           const SizedBox(height: 12),
-          _Labeled(
+          NodeFieldLabel(
             label: l10n.conditionFilePaths,
             description: _mode == _ConditionMode.filesAll
                 ? l10n.conditionFilePathsAllHelp
                 : l10n.conditionFilePathsAnyHelp,
-            child: CcTextArea(
+            child: VariableField.area(
               controller: _pathsCtrl,
               hintText: 'Cargo.toml\npubspec.yaml',
               minLines: 2,
@@ -305,13 +304,13 @@ class _ConditionConfigEditorState extends State<ConditionConfigEditor> {
             ),
           ),
           const SizedBox(height: 12),
-          _Labeled(
+          NodeFieldLabel(
             label: l10n.conditionBaseKey,
             description: l10n.conditionBaseKeyHelp,
-            child: CcTextField(controller: _baseKeyCtrl),
+            child: VariableField(controller: _baseKeyCtrl),
           ),
-          const SizedBox(height: 8),
-          _Check(
+          const SizedBox(height: 12),
+          NodeCheckRow(
             value: _recursive,
             label: l10n.conditionRecursive,
             onChanged: (v) {
@@ -319,8 +318,9 @@ class _ConditionConfigEditorState extends State<ConditionConfigEditor> {
               _emit();
             },
           ),
-          if (_mode == _ConditionMode.filesAny)
-            _Check(
+          if (_mode == _ConditionMode.filesAny) ...[
+            const SizedBox(height: 8),
+            NodeCheckRow(
               value: _negate,
               label: l10n.conditionNegate,
               onChanged: (v) {
@@ -328,15 +328,16 @@ class _ConditionConfigEditorState extends State<ConditionConfigEditor> {
                 _emit();
               },
             ),
+          ],
         ],
         if (_mode == _ConditionMode.comparison) ...[
           const SizedBox(height: 12),
-          _Labeled(
+          NodeFieldLabel(
             label: l10n.conditionLeft,
-            child: CcTextField(controller: _leftCtrl, hintText: '{{score}}'),
+            child: VariableField(controller: _leftCtrl, hintText: '{{score}}'),
           ),
           const SizedBox(height: 12),
-          _Labeled(
+          NodeFieldLabel(
             label: l10n.conditionOperator,
             child: CcSelect<String>(
               options: [
@@ -350,22 +351,22 @@ class _ConditionConfigEditorState extends State<ConditionConfigEditor> {
             ),
           ),
           const SizedBox(height: 12),
-          _Labeled(
+          NodeFieldLabel(
             label: l10n.conditionRight,
             child: CcTextField(controller: _rightCtrl, hintText: '80'),
           ),
         ],
         if (_mode == _ConditionMode.switchOn) ...[
           const SizedBox(height: 12),
-          _Labeled(
+          NodeFieldLabel(
             label: l10n.conditionSwitchKey,
-            child: CcTextField(
+            child: VariableField(
               controller: _switchKeyCtrl,
-              hintText: 'pr_class',
+              hintText: '{{pr_class}}',
             ),
           ),
           const SizedBox(height: 12),
-          _Labeled(
+          NodeFieldLabel(
             label: l10n.conditionCases,
             description: l10n.conditionCasesHelp,
             child: CcTextField(
@@ -374,74 +375,12 @@ class _ConditionConfigEditorState extends State<ConditionConfigEditor> {
             ),
           ),
           const SizedBox(height: 12),
-          _Labeled(
+          NodeFieldLabel(
             label: l10n.conditionDefaultCase,
             child: CcTextField(controller: _defaultCtrl),
           ),
         ],
       ],
-    );
-  }
-}
-
-/// Stacks a field label (and optional help text) above a form control, giving
-/// every field a consistent label/description layout.
-class _Labeled extends StatelessWidget {
-  const _Labeled({required this.label, required this.child, this.description});
-
-  final String label;
-  final Widget child;
-  final String? description;
-
-  @override
-  Widget build(BuildContext context) {
-    final ds = context.designSystem ?? DesignSystemTokens.light();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: TextStyle(color: ds.textPrimary, fontSize: 13)),
-        const SizedBox(height: 6),
-        child,
-        if (description != null) ...[
-          const SizedBox(height: 4),
-          Text(
-            description!,
-            style: TextStyle(color: ds.textTertiary, fontSize: 12),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _Check extends StatelessWidget {
-  const _Check({
-    required this.value,
-    required this.label,
-    required this.onChanged,
-  });
-
-  final bool value;
-  final String label;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final ds = context.designSystem ?? DesignSystemTokens.light();
-    return Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Row(
-        children: [
-          CcCheckbox(value: value, onChanged: onChanged),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(color: ds.textPrimary, fontSize: 13),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

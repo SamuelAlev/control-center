@@ -2,58 +2,22 @@
 title: Usar revisão com IA
 description: Execute o pipeline pr_review numa PR, leia as constatações e o veredicto e publique depois a revisão no GitHub.
 slug: pt-PT/manual/guias/revisao-com-ia
-sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
+sourceHash: ad7d5682a1d9750660e9645961935541a0ece487
 ---
-
-Este guia mostra como pôr agentes revisores a rever uma pull request e como
-publicar o resultado no GitHub.
 
 ## Iniciar uma revisão com IA
 
-1. Abra a PR e vá ao separador **Visão geral**
-2. Abra o menu de overflow ⋯ na linha de ações e escolha **Ask AI**
+1. Abra a PR
+2. Abra o menu da PR na barra de título, depois do caminho de navegação, escolha **Ask AI**
+   e selecione um nível: **Claro**, **Equilibrada** ou **Aprofundada**
 
-O item só aparece enquanto a PR está aberta — é uma ação de pré-merge. O mesmo
-botão é oferecido como **Ask AI** no estado vazio do separador **Revisão**, antes
-de existir qualquer revisão.
+Só uma PR aberta pode ser revista.
 
-O Control Center inicia o pipeline `pr_review` predefinido e abre o separador
-**Revisão** da PR, para que o possa acompanhar. O pipeline:
+O Control Center inicia o pipeline `pr_review` predefinido e abre o separador **Revisão** da PR, para que o possa acompanhar.
 
-1. Abre o espaço de revisão da própria PR, cujo worktree isolado tem a PR em
-   checkout na sua ref de head
-2. Distribui os revisores de acordo com o nível de revisão do espaço de trabalho
-   — três por predefinição (os agentes predefinidos **qa**, **architect** e
-   **engineer**, em paralelo). Não há deteção de linguagem nem de domínio
-3. Faz uma segunda leitura, num fio de conversa chamado **Gap review**, dos ficheiros alterados que os primeiros revisores não abriram. Isto acontece quando não registaram nada, numa revisão `thorough` e numa revisão `balanced` que deixou ficheiros por ler
-4. Faz com que o agente líder (CEO) verifique cada constatação contra o código (confirmando-a, descartando-a ou marcando-a como corrigida)
-5. Faz com que outro agente verifique, num fio de conversa chamado **Second check**, as constatações críticas e graves que o agente líder descartou. Uma constatação que se mantém volta a ficar aberta
-6. Faz com que o agente líder consolide o que restar num percurso guiado
-7. Finaliza: agrupa as constatações em categorias de consenso e calcula o
-   veredicto. Quando a associação atinge `awaiting approval`, **Publicar no
-   GitHub** aparece no separador Revisão
+O nível predefinido do espaço de trabalho define-se em **Definições → Espaço de trabalho → Geral**, no cartão **Política do espaço de trabalho**. Veja [Revisão por IA](/pt-PT/manual/conceitos/revisao-com-ia/) para saber o que cada nível reporta e como o veredicto é calculado.
 
-Uma revisão que não encontra nada demora um pouco mais do que antes: só é reportada como limpa depois de a segunda leitura também não encontrar nada.
-
-A profundidade da revisão é o **nível de revisão** do espaço de trabalho —
-`light` (um revisor), `balanced` (três, a predefinição) ou `thorough` (os cinco,
-acrescentando os especialistas de segurança e desempenho) — definido em
-**Definições → Espaço de trabalho → Geral**, no cartão **Política do espaço de
-trabalho**. Um nível mais leve regista exatamente o mesmo número de constatações;
-apenas relata menos delas em primeiro plano.
-
-Todos os revisores publicam no espaço de revisão único da PR, e é isso que torna
-as suas constatações comparáveis. Consulte
-[Revisão com IA](/pt-PT/manual/conceitos/revisao-com-ia/) para saber como as peças
-se encaixam.
-
-O `pr_review` é fornecido apenas com um disparador manual. Para que seja acionado
-em cada PR publicada, adicione um disparador por si próprio — consulte
-[Despachar agentes revisores](/pt-PT/manual/guias/despachar-revisores/). Também
-pode iniciar uma revisão a partir do próprio GitHub, sem precisar de disparador de
-pipeline: mencione o bot do servidor na PR ou adicione a etiqueta `ai-review` —
-consulte
-[Falar com o Control Center a partir de uma PR do GitHub](/pt-PT/manual/guias/conversas-pr-github/).
+O `pr_review` é fornecido apenas com um disparador manual. Para que seja acionado em cada PR nova, adicione um disparador por si próprio; veja [Despachar agentes revisores](/pt-PT/manual/guias/despachar-revisores/). Também pode iniciar uma revisão a partir do próprio GitHub, sem precisar de disparador de pipeline: mencione o bot do servidor na PR ou adicione a etiqueta `ai-review`; veja [Falar com o Control Center a partir de uma PR do GitHub](/pt-PT/manual/guias/conversas-pr-github/).
 
 Se uma notificação indicar que já está a decorrer uma revisão para esta pull
 request, é porque já existe uma em curso; permaneça no separador **Revisão** ou
@@ -61,110 +25,28 @@ abra **Pipelines** para a encontrar.
 
 ## Ler as constatações
 
-Os revisores registam as constatações como **nós de revisão** no espaço de
-revisão. Cada um transporta:
+O separador **Revisão** mostra o relatório do líder ao lado da lista de constatações, que pode filtrar por tipo e estado. O relatório abre com o veredicto, **Ship**, **Hold** ou **Block**; veja [O veredicto](/pt-PT/manual/conceitos/revisao-com-ia/#o-veredicto) para saber como é calculado.
 
-| Campo           | Descrição                                                     |
-| --------------- | ------------------------------------------------------------- |
-| Tipo            | `bug`, `suggestion`, `recommendation`, `question` ou `ticket`  |
-| Prioridade      | P0 (crítico) → P3 (pormenor)                                  |
-| Categoria       | `security`, `stability`, `data_integrity`, `correctness`, `performance` ou `maintainability` |
-| Ficheiro e linha | Onde a constatação está ancorada                             |
-| Código original | O código a que a constatação se refere                         |
-| Código sugerido | A correção proposta                                            |
-| Confiança       | O grau de confiança do revisor                                 |
-| Estado          | `open` → `consensus-ready` → `resolved` ou `dismissed`         |
+Quando dois revisores avaliam a mesma linha de forma muito diferente, aparece um aviso de discordância entre revisores acima da lista de constatações. Leia esses primeiro: é aí que o seu julgamento vale mais.
 
-Uma constatação só atinge **consensus-ready** quando um revisor _par_ a confirma.
-Um agente não pode confirmar a sua própria constatação, por isso a opinião de um
-único revisor nunca progride sozinha.
+Quando a PR avança depois da revisão, um banner indica **Esta revisão está desatualizada**. **Rever novamente** executa uma nova passagem que regista apenas o que os novos commits introduzem, e o relatório indica o que foi resolvido, acrescentado e continua em aberto desde a última revisão.
 
-O separador **Revisão** apresenta a lista de constatações, filtrável por tipo e
-estado, com um botão de alternância para constatações descartadas, ao lado do
-artefacto publicado pelo agente de consolidação. A vista determinística — coortes,
-o painel multi-eixo, diffs de contrato e visuais — é calculada do lado do servidor,
-mas não tem superfície na aplicação; consulte
-[Computação de revisão](/pt-PT/manual/guias/computacao-de-revisao/) para saber o que
-essa passagem produz.
+## Atuar sobre as constatações
 
-## Verificar o painel de discordâncias
-
-Quando dois revisores ancoram constatações ao mesmo ficheiro e linha mas as
-classificam de forma muito diferente — prioridades com dois ou mais níveis de
-diferença, ou um chama-lhe `bug` enquanto o outro lhe chama `suggestion` —,
-aparece um painel de discordâncias acima da lista de constatações. Leia essas
-primeiro: é onde as opiniões dos revisores divergem e o seu julgamento vale mais.
-
-## Ler o veredicto
-
-Quando o agente líder finaliza, calcula um **veredicto**:
-
-| Veredicto | Significado                                    |
-| --------- | ---------------------------------------------- |
-| **Ship**  | Não foi encontrado nada bloqueante             |
-| **Hold**  | Problemas que devem ser resolvidos antes do merge |
-| **Block** | Problemas críticos que têm de ser corrigidos   |
-
-O veredicto transporta uma pontuação de confiança agregada e contagens de
-constatações por prioridade.
-
-As secções **Before merging** e **Fit** do percurso guiado são os conselhos do agente líder: o que resolveria primeiro e se a alteração faz o que a sua descrição diz. Não alteram o veredicto.
-
-Os eixos de revisão integram-se então nele e só o podem tornar **mais** severo.
-Um eixo com portão que falha força **Block**; um eixo com portão que não conseguiu
-concluir-se (`partial`) ou que não conseguiu sequer ser executado (`unavailable`)
-força, no mínimo, **Hold**. A ausência de provas nunca abre um portão.
+- **Enviar _n_ constatações para o agente** escreve um pedido de correção para as constatações críticas, importantes e menores abertas, ou para as que tiver marcado, numa conversa com o agente no espaço da PR. Leia-a ou altere-a e depois envie-a: o agente corrige as constatações no ramo da PR e faz o push
+- **Comentar _n_ selecionadas** publica as constatações marcadas como comentários em linha, sem veredicto
 
 ## Publicar a revisão no GitHub
-
-A publicação é um passo separado e deliberadamente dependente do utilizador. O
-pipeline `pr_review` mantém a revisão no Control Center; não a publica no GitHub.
 
 1. No separador **Revisão**, aguarde até aparecer **Publicar no GitHub**
 2. Carregue em **Publicar no GitHub**
 
-O Control Center envia **uma** revisão do GitHub. As constatações já resolvidas ou
-descartadas são ignoradas. O botão inclui todas as constatações abertas
-restantes. (A ferramenta MCP `publish_review_to_github` usa por predefinição apenas
-constatações confirmadas por pares.) As que têm uma âncora de ficheiro e linha
-tornam-se comentários em linha; tudo o resto é integrado no corpo do resumo.
-No GitHub, a revisão leva o veredito: **Ship** aprova o pull request,
-**Block** perante um achado crítico pede alterações, e o que fica no meio é um
-comentário. Surge então uma notificação **Publicada**.
-
-A revisão é da IA, por isso é publicada pelo bot Control Center, não por si. O bot age dentro do que pode fazer no repositório, e as @-menções nas constatações ficam neutralizadas para que a publicação não notifique ninguém. Na app partilhada Control Center Connect, a revisão é submetida pelo próprio Connect, o que exige que tenha acesso de envio (push) ao repositório.
-
-Se o GitHub rejeitar uma âncora em linha por a linha não fazer parte do diff, toda
-a revisão é reenviada com cada constatação integrada no corpo, para que nada seja
-descartado em silêncio.
-
-:::caution[A publicação está condicionada por barreiras]
-`pr_review.publishReview` declara a classe de ação `prPublish` e passa pelo ponto
-de estrangulamento das barreiras. Se a decisão resolvida for `prompt` e não
-estiver ligado nenhum aprovador, a publicação é negada — as barreiras falham em
-modo fechado. Defina uma regra explícita em
-Definições → Espaço de trabalho → Permissões dos agentes se quiser que seja
-executada sem supervisão.
-:::
-
-Outros pipelines incorporados publicam diretamente no GitHub: `cross_review`,
-`pr_triage`, `ticket_to_pr` e `pre_merge_gate` terminam cada um num passo de
-comentário, que o servidor publica. Só o `pr_review` retém o resultado para si.
-Nenhum deles faz merge nem aprova.
-
-## Despachar revisores por si próprio
-
-Para controlar que funções revêem a PR e que ficheiros cada uma analisa, use a
-ferramenta MCP `dispatch_reviewers` dentro de um espaço de revisão existente, ou
-adicione nós de revisor a um pipeline. Ambas as vias, com a assinatura exata da
-ferramenta, estão em
-[Despachar agentes revisores](/pt-PT/manual/guias/despachar-revisores/).
+O Control Center envia **uma** revisão com todas as constatações abertas, publicada pelo bot do Control Center. No GitHub, **Ship** aprova a pull request, **Block** perante uma constatação crítica pede alterações, e tudo o que fica entre estes casos é um comentário. Veja [A publicação fica consigo](/pt-PT/manual/conceitos/revisao-com-ia/#a-publicação-continua-nas-tuas-mãos) para os detalhes.
 
 ## Guias relacionados
 
 - [Rever e fazer merge de uma PR](/pt-PT/manual/guias/rever-e-fazer-merge-de-pr/)
 - [Despachar agentes revisores](/pt-PT/manual/guias/despachar-revisores/)
-- [Computação de revisão (coortes e eixos)](/pt-PT/manual/guias/computacao-de-revisao/)
 
 ## Conceitos relacionados
 

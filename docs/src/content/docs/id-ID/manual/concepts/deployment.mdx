@@ -2,294 +2,62 @@
 title: Deployment dan klien
 description: Bagaimana arsitektur thin-client Control Center memisahkan server headless dari klien desktop, web, dan selulernya.
 slug: id-ID/panduan-pengguna/konsep/deployment
-sourceHash: 11de961add7554abea134e7576ae894f3b991c1a
+sourceHash: 3ef90227755aa403f788b44e445e7a61d9eb29bd
 ---
 
-Control Center bukan satu program. Control Center adalah **arsitektur
-thin-client**: server headless yang memiliki data Anda dan sekumpulan klien
-yang menampilkan antarmuka melalui satu koneksi RPC ke server itu. Memahami
-pemisahan ini menjelaskan mengapa sebagian hal berjalan di tempat tertentu dan
-apa yang dapat dan tidak dapat dijangkau setiap klien.
-
-## Server memiliki data
-
-Sebuah proses bernama **`cc_server`** memegang basis data — `global.db` kecil
-untuk status seluruh server plus satu file SQLite per [ruang kerja](/id-ID/panduan-pengguna/konsep/ruang-kerja/),
-yang dibuka secara lazy — dan menjalankan pekerjaan berumur panjang: mesin
-pipeline, reconciler, permukaan alat MCP, dan listener orkestrasi. Semua yang
-perlu bertahan lebih lama dari sebuah jendela, atau yang harus dilihat identik
-oleh dua klien, berada di sana.
-
-Tidak ada klien yang membuka file basis data sendiri. Sebaliknya, setiap klien
-memegang satu **`RemoteRpcClient`** dan mengirim operasi repo serta langganan
-melaluinya. Sesi langsung maupun melalui relay sama-sama memerlukan jabat tangan
-Noise yang ditandatangani: kunci pre-shared perangkat yang dipasangkan
-mengautentikasi pertukaran itu, sementara kunci lalu lintas yang baru
-mengenkripsi setiap sesi. **Sebuah sesi tidak
-terikat pada ruang kerja.** Dispatcher bersifat stateless: setiap panggilan
-berlingkup ruang kerja membawa `workspace_id`-nya sendiri di argumennya dan
-panggilan yang menghilangkannya akan ditolak.
-
-Hal itu disengaja dan itulah yang memungkinkan dua klien di satu server berada
-di ruang kerja berbeda tanpa "ruang kerja saat ini" yang dipegang server untuk
-mereka perselisihkan. Isolasi ditegakkan per panggilan, dalam empat langkah:
-
-1. Operasi mendeklarasikan apakah operasinya berlingkup ruang kerja; jika ya
-   dan tidak ada `workspace_id` yang datang, panggilan ditolak.
-2. Id yang disebutkan harus merupakan ruang kerja yang **terdaftar**, diperiksa
-   sebelum apa pun membuka basis data — jika tidak, id yang tidak dikenal akan
-   mewujudkan `workspace.db` hantu yang kosong pada setiap permintaan. Pencarian
-   yang meleset berarti tidak ditemukan.
-3. `WorkspaceRole` pemanggil harus memenuhi ambang minimum operasi, yang
-   diturunkan dari jenisnya: baca butuh guest, mutasi butuh member, destruktif
-   butuh admin.
-4. Operasi yang mengekspos konten repo juga memerlukan hibah per repo pada
-   tingkat yang dideklarasikannya — `none` / `read` / `review` / `write` — sehingga
-   keanggotaan ruang kerja tidak pernah diam-diam memberi hak istimewa melebihi
-   forge.
-
-Kalimat yang penting: **memegang kunci pairing bukanlah batas akses;
-keanggotaanlah batasnya.**
-
-## Mengapa dipecah seperti ini
-
-Tiga tekanan mendorong ke arah server:
-
-1. **Satu sumber kebenaran.** Desktop dan ponsel, atau laptop dan desktop,
-   harus melihat status fleet yang sama. Jika masing-masing memiliki basis
-   datanya sendiri, keduanya akan menyimpang. Satu server berarti setiap klien
-   membaca data langsung yang sama.
-2. **Web tidak bisa melayani dirinya sendiri.** Peramban tidak dapat
-   menjalankan subproses atau membuka file lokal, jadi build web tidak akan
-   pernah bisa memiliki basis data atau menjalankan agen. Web harus berbicara
-   dengan server yang melakukannya. Alih-alih membangun jalur data kedua yang
-   hanya untuk web, desktop dibawa ke jalur yang sama.
-3. **Operasi headless.** Server yang dapat Anda jalankan di mesin kecil —
-   dapat dijangkau dari ponsel di kereta atau peramban di mana pun — lebih
-   berguna daripada GUI yang harus Anda biarkan terbuka.
-
-Komprominya adalah server kini menjadi dependensi: jika server tidak berjalan,
-tidak ada yang berfungsi. Jawaban bawaan desktop untuk hal itu adalah
-**menjalankan servernya sendiri**.
+Control Center adalah server tanpa antarmuka, `cc_server`, ditambah klien yang merendernya. Tempat server berjalan menentukan di mana data Anda berada, di mana agen dieksekusi, dan siapa yang dapat menjangkaunya. Klien hanya mengubah cara Anda melihatnya.
 
 ## Klien
 
-Lima klien menjangkau server, masing-masing dengan bentuk dan profil
-kepercayaan yang berbeda.
+| Klien | Apa itu | Menjalankan server? |
+| --- | --- | --- |
+| **Aplikasi desktop** (macOS, Windows, Linux) | Aplikasi lengkap | Opsional: ia dapat memulai dan mengawasi satu server di mesin yang sama |
+| **Aplikasi web** ([app.usectrl.dev](https://app.usectrl.dev), atau dihosting sendiri) | Aplikasi yang sama di browser | Tidak: ia selalu terhubung ke server yang Anda jalankan |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/), atau dihosting sendiri) | Aplikasi ponsel, aplikasi web yang dapat dipasang | Tidak |
+| **Klien MCP** | Editor, CLI, dan agen lain yang memakai [alat MCP](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/) milik server | Tidak |
+| **Worker fleet** (`cc_worker`) | Mesin tambahan yang menjalankan pekerjaan yang disewakan server kepadanya | Tidak |
 
-### Aplikasi desktop
+Aplikasi desktop dan web menampilkan layar yang sama. Beberapa hal memerlukan jendela native atau perangkat milik mesin dan tetap hanya di desktop: notifikasi dan suara sistem operasi, pil mode fokus yang mengambang, penemuan server LAN, pembaca artikel di dalam aplikasi (hanya macOS dan Windows), dan fitur rapat tambahan di sekitar perekaman (menjalankan ulang atau membatalkan ringkasan, merekam dari acara kalender). Aplikasi web tetap dapat merekam rapat, dari mikrofon Anda ditambah tab atau layar bersama dengan audio.
 
-Aplikasi desktop Flutter (macOS, Windows, Linux) adalah klien lengkap. Saat
-pertama kali dijalankan, aplikasi ini menanyakan bagaimana ia harus berjalan,
-lalu mengingat pilihannya:
+Aplikasi ponsel dibuat untuk bertindak saat sedang bepergian: kotak masuk dan persetujuan, percakapan dan run, tiket, tinjauan pull request, rencana dan tujuan. Aplikasi ini tidak memiliki terminal, editor, atau rig. Lihat [Gunakan Control Center di ponsel Anda](/id-ID/panduan-pengguna/panduan-praktis/gunakan-ponsel/).
 
-- **Local**: jalankan dan awasi `cc_server` di mesin ini — penyiapan bawaan,
-  mandiri, dan untuk pengguna tunggal. Desktop menjalankan server, yang memiliki
-  basis data di bawah root app-support dan berbicara dengannya melalui loopback.
-- **Remote**: hubungkan ke `cc_server` yang berjalan di tempat lain melalui
-  WebSocket aman. Data berada di server itu; desktop ini murni sebuah perender.
+## Cara menjalankannya
 
-Dalam kedua kasus, klien RPC yang dihasilkan menggantikan penyedia data
-aplikasi, sehingga seluruh UI — setiap layar, setiap fitur — membaca dan menulis
-melalui server. Desktop tidak pernah menyentuh file basis data secara langsung.
+**Di desktop Anda.** Pilih **Jalankan di aplikasi ini** saat peluncuran pertama. Desktop memulai `cc_server`-nya sendiri dan berbicara dengannya melalui loopback. Anda adalah pemilik server, agen berjalan di mesin Anda, dan server berhenti ketika Anda keluar dari aplikasi. Tidak ada yang perlu dikonfigurasi.
 
-### Klien web
+**Di mesin yang tetap menyala.** Jalankan `cc_server` di server, perangkat di rumah, atau VM cloud, sebagai binary atau kontainer, dan hubungkan desktop, browser, dan ponsel ke sana. Pekerjaan terus berjalan saat laptop Anda tertutup, dan sebuah tim dapat berbagi server itu. Agen berjalan di mesin itu, **Tambah repositori** menelusuri foldernya, dan CLI agen eksternal seperti Claude Code harus dipasang di sana. Lihat [Jalankan server tanpa antarmuka](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/).
 
-Build web adalah aplikasi Flutter yang sama yang dikompilasi untuk berjalan di
-peramban, dihosting di [app.usectrl.dev](https://app.usectrl.dev) sehingga tidak
-ada yang perlu diinstal. Peramban tidak dapat menjalankan subproses, jadi klien
-web **selalu** remote: klien ini menghubungi `cc_server` melalui sesi WebSocket
-terenkripsi dan menampilkan antarmuka desktop lengkap. Setelah terhubung, klien
-ini menampilkan layar yang sama untuk fleet yang sama, karena ia memakai kode yang
-sama di atas RPC yang sama.
-Kesenjangannya adalah segelintir tempat yang memerlukan kemampuan native
-yang tidak dimiliki peramban — lapisan kualitas perekaman rapat di bawah adalah
-yang utama dan notifikasi OS adalah yang lain.
+**Keduanya.** Desktop dapat menyimpan daftar server dan berpindah di antaranya langsung, di bawah **Pengaturan → Server → Koneksi & status**.
 
-Inilah sebabnya "tanpa unduhan" dan "tanpa server" adalah klaim yang berbeda.
-Klien web menghilangkan instalasi; klien ini tidak menghilangkan server. Yang
-dihubunginya bisa berupa `cc_server` di laptop yang sama — `ws://localhost:9030`,
-yang tidak memerlukan sertifikat karena peramban menganggap loopback dapat
-dipercaya — atau server di mesin lain, yang harus dapat dijangkau melalui
-`wss://` dengan sertifikat yang dipercaya peramban. `cc_server` menolak
-mengikat alamat non-loopback tanpa TLS, jadi server jarak jauh berarti entah
-sertifikatnya sendiri, proxy terminasi TLS, atau tunnel atau VPN yang
-menyediakannya.
+Orang pertama yang menyiapkan server adalah [pemilik server](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server): orang yang mengelola pengaturan tingkat mesin. Pada mesin tanpa sandbox, hanya run agen milik pemilik yang dimulai, kecuali pemilik mematikan sandboxing untuk semua orang.
 
-Bundle itu sendiri dihosting terpisah dari server yang diajaknya bicara.
-`cc_server` mandiri menyajikan endpoint RPC, permukaan MCP, dan proksinya,
-tetapi **tidak** menyajikan bundle web — jalur file statis ada di server, tetapi
-tidak ada web root yang dikonfigurasi pada binary mandiri, jadi tidak ada yang
-bisa disajikannya di `/`. Image kontainer `cc-webapp` yang diterbitkan adalah
-yang menghosting bundle dan `scripts/build_web.sh` adalah yang membangunnya.
-Server hanya menerima origin peramban pada daftar `--allowed-origins`-nya, yang
-bawaannya `https://app.usectrl.dev`, jadi menghosting sendiri bundle berarti
-menambahkan origin-nya.
+## Menjangkau server
 
-Media (avatar, gambar feed, tangkapan layar PR), unggahan, cadangan, dan
-HTTP/WebSocket editor tertanam melewati terowongan sumber daya terenkripsi, bukan
-rute HTTP publik yang dapat dibaca; jalur bertanda tangan tetap memerlukan
-otorisasi. Frontend editor tepercaya berjalan pada origin aplikasi web itu sendiri.
-Service Worker-nya merutekan permintaan editor melalui sesi terenkripsi yang sudah
-ada ke `cc_server`, yang memiliki berkas dan backend code-server. Peramban
-memerlukan HTTPS atau konteks loopback yang aman untuk Service Worker. Klien native
-memakai fasad loopback yang dibatasi kapabilitas.
+Browser menganggap `localhost` tepercaya, sehingga aplikasi web menjangkau server di mesin yang sama di `ws://localhost:9030` tanpa sertifikat. Server di mesin lain harus dapat dijangkau melalui `wss://` dengan sertifikat yang dipercaya klien: miliknya sendiri, dari reverse proxy, atau dari tunnel atau VPN. `cc_server` menolak mendengarkan di luar loopback tanpa salah satu dari ini. Ponsel yang tidak dapat menjangkau server secara langsung melewati relay yang meneruskan lalu lintas terenkripsi yang tidak dapat dibacanya.
 
-Hanya [pemilik server](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server) yang dapat membuka editor code-server tertanam: editor itu berjalan di server sebagai pengguna server itu sendiri. Sesi dimiliki oleh perangkat dan orang yang membukanya. Editor dibuka dengan kepercayaan ruang kerja VS Code aktif, sehingga VS Code meminta izin sebelum mempercayai sebuah folder, dan dengan tugas otomatis dimatikan. Orang lain tetap memakai editor berkas tunggal bawaan dan tampilan berkas.
-
-### Pendamping ponsel (cc_remote)
-
-Aplikasi **Remote** adalah klien terpisah yang lebih ringan — PWA web Flutter di
-[remote.usectrl.dev](https://remote.usectrl.dev/). Aplikasi ini sengaja
-**bukan** aplikasi lengkapnya. Aplikasi ini terhubung langsung bila memungkinkan
-atau melalui relay dengan perantara; kedua jalur memerlukan enkripsi ujung ke
-ujung. Lalu ia berbicara dengan sebagian besar operasi baca dari permukaan alat:
-membaca tiket, pesan, dan umpan berita; mengirim balasan atau memperbarui tiket.
-
-Ponsel adalah **principal dengan hak istimewa lebih rendah** daripada agen
-lokal. Kebijakan alat yang menolak secara bawaan, kapabilitas sesi yang mengunci
-operasi berhak istimewa (misalnya pairing) dari klien pendamping, pemeriksaan
-peran dan hibah repo per panggilan di atas, serta pembatasan laju mencegah
-pairing yang disetujui (atau bocor) menjadi kontrol jarak jauh penuh. Enkripsi
-transport tidak memberikan izin apa pun. Lihat
-[Kontrol jarak jauh dan seluler](/id-ID/panduan-pengguna/konsep/kontrol-jarak-jauh/) untuk model
-keamanan selengkapnya.
-
-### Klien MCP
-
-Alat eksternal — editor, agen lain, CLI — yang berbicara Model Context Protocol
-terhubung ke permukaan MCP server dan mengonsumsi registri alat bertipe. Ini
-adalah jalur integrasi programatik; ini bukan GUI. Lihat
-[Gunakan server MCP](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/) dan
-[Referensi alat MCP](/id-ID/panduan-pengguna/referensi/alat-mcp/).
-
-### Eksekutor fleet (cc_worker)
-
-Sebuah **`cc_worker`** adalah binary pure-Dart headless yang dipasangkan dengan
-`cc_server`, mendeklarasikan kapabilitas host-nya, dan menarik pekerjaan sewaan
-untuk dieksekusi. Worker ini mengalirkan peristiwa proses kembali melalui RPC
-yang sama dan **tidak menyimpan state permanen**: tidak ada basis data, tidak
-ada autentikasi, tidak ada persetujuan, tidak ada anggaran — semua itu tidak
-pernah meninggalkan `cc_server`. Worker adalah lengan, bukan otak kedua. Satu
-server otoritatif, N lengan bodoh; tidak ada konsensus, tidak ada lalu lintas
-antar-worker.
-
-Eksekusi sewaan tetaplah perpipaan sewa. `agentRun` adalah satu-satunya jenis
-yang menjalankan perintah sungguhan (`CC_JOB_COMMAND`, atau prompt yang digemakan
-jika tidak ada yang diberikan). `pipelineStep`, `codeIndex`, `goldenRender`,
-`benchmark` dan `evalBatch` saat ini melakukan probe dengan `git --version` /
-`rev-parse HEAD` agar jalur streaming teruji tanpa berpura-pura pekerjaan
-tersebut benar-benar berjalan.
-
-Yang diiklankannya adalah sistem operasi, arsitektur CPU, jumlah inti, RAM,
-apakah Flutter SDK dapat dijangkau dan backend sandbox apa saja yang dimiliki
-host (tidak ada di Windows). Worker khusus juga selalu mengiklankan `alwaysOn`
-dan `acceptsParallel`, yang menjadi acuan penempatan oleh penjadwal
-pin → prefer → spill. Tidak ada probe GPU atau ML.
-
-Desktop tunggal tidak menyadari semua ini, karena pengiriman biasa tidak
-melewati fleet sama sekali. Memang _ada_ worker in-process implisit yang
-terdaftar untuk host server, tetapi itu hanyalah titik sambung pendaftaran tanpa
-runner yang terhubung ke dalamnya — pekerjaan yang benar-benar ditempatkan pada
-worker lokal akan gagal alih-alih dieksekusi. Saat ini, hanya `cc_worker`
-sungguhan yang mengeksekusi pekerjaan sewaan.
+Apa pun jalurnya, sesi setiap klien dienkripsi ujung-ke-ujung dengan server. Klien mengautentikasi dengan kredensial perangkat yang didapatnya ketika dipasangkan atau menukarkan undangan, dan mengingat sidik jari identitas server; jika identitas itu kemudian berubah, klien menolak terhubung. Memegang kredensial perangkat bukanlah akses ke workspace: keanggotaanlah yang menentukan. Lihat [Kendali jarak jauh dan ponsel](/id-ID/panduan-pengguna/konsep/kontrol-jarak-jauh/).
 
 ## Apa yang berjalan di mana
 
-| Perihal                                        | Server (`cc_server`)       | Eksekutor fleet (`cc_worker`) | Klien desktop  | Klien web / ponsel               |
-| ---------------------------------------------- | -------------------------- | ----------------------------- | -------------- | -------------------------------- |
-| Basis data (Drift/SQLite)                      | memilikinya                | —                             | —              | —                                |
-| Autentikasi, persetujuan, anggaran, identitas  | memilikinya                | —                             | —              | —                                |
-| Pipeline, reconciler, listener orkestrasi      | menjalankannya             | —                             | —              | —                                |
-| Permukaan alat MCP                             | menyajikannya              | —                             | —              | —                                |
-| Eksekusi agen                                  | menjalankannya (atau menyewakannya) | mengeksekusi pekerjaan sewaan | —              | —                                |
-| Perenderan UI                                  | —                          | —                             | lengkap        | lengkap (web) / sebagian besar baca (ponsel) |
-| Perekaman rapat (mikrofon + audio rapat)       | —                          | —                             | perekaman native | hanya web, melalui audio berbagi layar  |
-| Proses masuk penyedia (GitHub, Google, Linear) | menjalankan dan menyimpannya | —                           | —              | —                                |
+| Perihal | Server (`cc_server`) | Eksekutor fleet (`cc_worker`) | Klien |
+| ---------------------------------------------- | -------------------------- | -------------------------- | -------------------------------------- |
+| Basis data, berkas, dan cadangan | memilikinya | — | — |
+| Orang, peran, persetujuan, dan anggaran | memilikinya | — | — |
+| Agen, pipeline, dan jadwal | menjalankannya | mengeksekusi pekerjaan sewaan | — |
+| Proses masuk penyedia (GitHub, Google, Linear) | menjalankan dan menyimpannya | — | membuka browser |
+| Perekaman rapat (mikrofon dan audio rapat) | mentranskripsi dan meringkas | — | merekam |
 
-Kedua tingkat ini tidak melakukan sandbox dengan cara yang sama. `cc_server`
-membungkus jalan yang dieksekusinya sendiri dalam sandbox OS host di tempat
-backend tersedia — Seatbelt di macOS, bubblewrap di Linux dan WSL2. Di Windows,
-atau tanpa `bwrap` dan `socat`, ia hanya menjalankan run yang dipertanggungjawabkan
-kepada pemilik server dan menolak run milik orang lain, kecuali pemilik memulainya
-dengan `--sandbox off`, yang menjalankan agen setiap anggota tanpa pembatasan.
-**`cc_worker`
-tidak melakukan sandbox sama sekali.** Worker mengiklankan kapabilitas `sandbox`
-agar server dapat menempatkan pekerjaan berdasarkan platform, tetapi tidak ada
-apa pun di dalam worker yang menerapkannya: pekerjaan sewaan dijalankan
-langsung, dibatasi oleh lingkungan sewa dan worktree yang diberikan kepadanya.
-Menyewakan pekerjaan ke luar karena itu memindahkan eksekusi ke luar sandbox
-bahkan pada host yang memilikinya. Lihat
-[Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/)
-untuk apa yang membatasi sebuah jalan di setiap kasus.
-
-Proses masuk penyedia diselesaikan di server, melalui aplikasi miliknya sendiri atau
-melalui [Control Center Connect](/id-ID/panduan-pengguna/referensi/connect/), layanan
-opsional yang menjalankan OAuth penyedia untuk server yang belum memiliki aplikasi
-sendiri. Connect mengembalikan kredensial yang hanya dapat digunakan server ini dan tidak
-pernah melihat isi repositori. Klien hanya membuka peramban dan, untuk proses masuk
-melalui Connect, meneruskan kembali kode yang ditampilkannya.
-
-Perekaman rapat terjadi di klien karena memerlukan mikrofon dan audio rapat —
-server di dalam lemari tidak dapat merekam panggilan Anda. Rekaman itu kemudian
-diringkas oleh pipeline server dan catatannya disimpan di tempat yang dapat
-dibaca setiap klien.
-
-Klien web juga merekam, yang bisa terabaikan oleh bentuk tabel: klien ini
-menangkap mikrofon plus trek audio berbagi layar di peramban dan mengalirkan
-PCM 16 kHz ke server. Klien ini _mewajibkan_ trek audio tersebut, jadi klien ini
-gagal secara eksplisit di tempat peramban tidak menyediakannya. Yang benar-benar
-khusus desktop adalah lapisan kualitas di sekitar perekaman — pembatalan gema
-tingkat sinyal melalui prosesor native, pengukur tingkat masukan dan peringatan
-mikrofon mati, menjalankan ulang ringkasan, membatalkan pemrosesan, dan tindakan
-rekam-dan-tautkan pada kalender.
-
-## Pairing dan kepercayaan
-
-Setiap klien memakai **kunci pre-shared** yang disediakan sekali untuk
-mengautentikasi jabat tangan Noise bertanda tangan miliknya dengan `cc_server`,
-termasuk melalui loopback dan relay:
-
-- Desktop dalam mode lokal membuat kunci baru setiap boot dan menyerahkannya ke
-  server yang dijalankan melalui environment, sehingga tidak ada rahasia yang
-  disimpan di desktop.
-- Klien remote (desktop-remote, web, ponsel) memakai kunci yang dibuat oleh alur
-  pairing server atau perintah `pair`. Klien native memakai keychain OS; klien
-  peramban menyimpan pairing-nya secara lokal.
-
-Klien memeriksa identitas bertanda tangan server terhadap penyematan sidik jari
-yang tersimpan. Pada koneksi pertama, verifikasi sidik jari itu melalui QR
-tepercaya atau saluran tepercaya lain: kontak pertama yang bertanda tangan saja
-tidak dapat mengautentikasi siapa yang memberikan kunci. Jika identitas berubah,
-klien gagal secara tertutup; lakukan pairing ulang melalui saluran tepercaya alih-alih
-mengabaikan ketidakcocokan. RPC teks asli tidak diterima.
-TLS tetap diperlukan untuk origin peramban, bootstrap, dan metadata publik;
-`--insecure` memengaruhi listener luar server, bukan sesi terenkripsi yang
-diwajibkan.
-
-Pencabutan bersifat **langsung**, bukan tertunda. Server mengawasi tabel
-perangkat yang dipasangkan dan memutus sesi apa pun yang terbuka yang
-perangkatnya telah keluar dari kumpulan aktif, dalam hitungan detik — baik pada
-jalur WebSocket langsung maupun jalur relay. Anda tidak perlu menunggu perangkat
-menyambung ulang untuk memutusnya.
-
-Saat kunci datang melalui tautan — di ponsel atau di peramban — kunci itu berada di
-**fragmen URL**, bagian setelah `#` yang tidak dikirim peramban dalam permintaan
-ke host halaman. Namun JavaScript halaman tetap dapat membacanya, jadi percayai
-host itu dan jaga tautannya tetap rahasia. Klien web juga memiliki formulir
-koneksi, tempat Anda menempelkan server dan kunci secara langsung, serta kode
-undangan, yang ditukarkannya dengan kredensial yang dibuat khusus untuk peramban
-itu saja.
+Worker fleet tidak melakukan sandboxing pada pekerjaan yang dijalankannya, dan dispatch agen biasa tidak melewati fleet. Lihat [Jalankan worker fleet](/id-ID/panduan-pengguna/panduan-praktis/jalankan-pekerja-fleet/).
 
 ## Konsep terkait
 
-- [Ruang kerja dan isolasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/): mengapa setiap panggilan RPC membawa id ruang kerjanya sendiri dan bagaimana pemisahan basis data membuat isolasi bersifat struktural
-- [Arsitektur](/id-ID/panduan-pengguna/konsep/arsitektur/): bagaimana basis kode disusun di sekitar server dan klien-kliennya
-- [Kontrol jarak jauh dan seluler](/id-ID/panduan-pengguna/konsep/kontrol-jarak-jauh/): model pemasangan ponsel dan keamanannya
+- [Arsitektur](/id-ID/panduan-pengguna/konsep/arsitektur/): di mana data dan kredensial berada dan apa yang keluar dari server
+- [Ruang kerja dan isolasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/)
+- [Kontrol jarak jauh dan seluler](/id-ID/panduan-pengguna/konsep/kontrol-jarak-jauh/)
 
 ## Panduan terkait
 
-- [Jalankan server headless](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/): mulai `cc_server` dan pasangkan klien
-- [Hubungkan ke server jarak jauh](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-server-jarak-jauh/): arahkan klien desktop atau web ke server di tempat lain
-- [Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/): tambahkan ponsel, peramban kedua, atau desktop lain
-- [Jalankan pekerja fleet](/id-ID/panduan-pengguna/panduan-praktis/jalankan-pekerja-fleet/): tambahkan `cc_worker` yang menarik pekerjaan sewaan
+- [Jalankan server headless](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/)
+- [Hubungkan ke server jarak jauh](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-server-jarak-jauh/)
+- [Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/)
+- [Jalankan pekerja fleet](/id-ID/panduan-pengguna/panduan-praktis/jalankan-pekerja-fleet/)

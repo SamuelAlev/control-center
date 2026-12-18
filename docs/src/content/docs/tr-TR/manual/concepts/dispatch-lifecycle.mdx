@@ -2,153 +2,55 @@
 title: Ajan gönderim yaşam döngüsü
 description: Bir mesajın gelmesiyle bir çalıştırma günlüğünün kapanması arasında olanlar — istem birleştirme, çalışma ağaçları, kimlik, bir çalıştırmayı neyin sınırladığı ve sonucunun dürüstçe nasıl kaydedildiği.
 slug: tr-TR/kilavuz/kavramlar/gonderim-yasam-dongusu
-sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
+sourceHash: 39173002a1890cc2063bac8f2dbc258a6eaab2a3
 ---
 
 ## Gönderim nedir
 
 Bir gönderim, bir ajanın tek bir konuşmada, tek bir adaptör üzerinde yaptığı tek bir çalıştırmadır. Onunla ilgili her şey `cc_server` üzerinde gerçekleşir: istemci bir mesaj gönderir, ardından olayların geri akışını izler. Hiçbir istemcide gönderim yolu yoktur.
 
-Her çalıştırma, ajanın neden uyanık olduğunu söyleyen bir **uyandırma bağlamı** taşır. Bir mesaj göndererek başlattığınız çalıştırma `userMessage`'dır; sunucunun kendiliğinden başlattığı her çalıştırma, çalışma alanının kuyruğunda kalıcı bir **uyandırma** olarak başlar ve uyandırmanın nedenini taşır (bkz. [Zamanlamalar ve uyandırmalar](/tr-TR/kilavuz/nasil-yapilir/zamanlamalar-ve-uyandirmalar/)):
-
-| Uyandırma nedeni | Tetikleyici                                                  |
-| -------------------- | ------- |
-| `userMessage`    | Birisi bir alana mesaj gönderdi                              |
-| `assignment`     | Ajana bir bilet atandı                                       |
-| `pipelineStep`   | Bir pipeline adımı onu gönderdi                              |
-| `childCompleted` | Devredilen ya da alt bir bilet tamamlandı veya bir ekip üyesinin çalıştırması sona erdi |
-| `schedule` | Bir zamanlama ya da döngü tetiklendi |
-| `watch` | Bir izlemenin dinlediği bir şey gerçekleşti (çekme isteği kontrolleri, bir inceleme, bir ortam, bir bilet, bir pipeline çalıştırması) |
-| `goalContinuation` | Bir hedefin bir sonraki bölümü |
-| `goalVerification` | Bir hedefin kontrolleri ya da incelemesi, hedefin henüz tamamlanmadığını gördü |
-| `goalReview` | Bir hedefin tamamlandı iddiasının salt okunur incelemesi |
-| `peerMessage` | Başka bir ajan ona bir mesaj ya da soru gönderdi, ona @ ile seslenildi ya da o, alanın denetleyicisidir |
-| `peerReply`      | Başka bir ajana sorduğu sorunun yanıtı                       |
-| `limitReset` | Durduğu bir sağlayıcı kullanım sınırı sıfırlandı |
-| `improvementReview` | Doğrulanmış bir hedeften sonraki inceleme ya da `/refine` |
-| `recovery` | Bir sunucu yeniden başlatması ya da bir hatanın yarıda kestiği iş |
-
-Bir uyandırma, o konuşmadaki ajanın canlı bir çalıştırmasına, o çalıştırma girdi alıyorsa ve aynı kişi adına hareket ediyorsa iletilir; aksi halde o çalıştırmanın bitmesini bekler ve kendi çalıştırmasını başlatır. Eğik çizgi komutları yalnızca bir kişinin yazdığı mesajda okunur; diğer çalıştırmalarda aynı metin sıradan bir mesajdır.
-
-Uyandırma bağlamı, nedene eşlik eden ID'leri taşır — bilet, alan, mesaj, pipeline çalıştırması — ve bunlar ajanın ortamına ve istemine enjekte edilir.
+Her çalıştırma, ajanın _neden_ uyanık olduğunu söyleyen bir **uyanma bağlamı** taşır.
 
 ## İstem birleştirme
 
-İstem katmanlar hâlinde kurulur; her katman etiketli bir bölümdür:
+İstem, etiketli katmanlar halinde oluşturulur: ajanın kimliği ve çalışma alanı, araç kataloğu, sistem istemi, persona, takım özeti ve beceriler, geçerli mod için sözleşme, neden uyandığı ve kimin onu andığı, geri getirilen bellek ve kendi konuşmasının son geçmişi (aynı alandaki başka hiçbir konuşma asla değil).
 
-- **Kimlik** — ajanın kendi ID'si, adı ve çalışma alanı ID'si; bu UUID'lerin tam olarak çalışma alanına özel araçlara geçirilmesi için açık bir talimatla birlikte. Çalışma alanı ajana özgüdür, bu yüzden her zaman bulunur.
-- **Araç kataloğu ve kaynak protokolleri**, ardından **çalışma alanı düzeni**.
-- Varsa **sistem istemi geçersiz kılması**, ardından **persona** (role göre parametrelenir) ve **ekip brifingi**.
-- **Beceriler** — ajandaki adlar.
-- Geçerli mod için **yürütme sözleşmesi ve yordamı**.
-- **Uyandırma bağlamı** ve **anma bağlamı**: ajanı kimin çağırdığı ve çevresindeki kadro.
-- **Mod bloğu** — modun yetenek profilinden _ve somutlaşmış araç listesinden_ üretilir, böylece bir istem çalıştırmanın gerçekte sahip olmadığı bir aracı asla adlandıramaz.
-- **Bellek bağlamı** — görev için getirilen olgular.
-- **Konuşma bağlamı** — çalıştırmanın ait olduğu konuşmanın son geçmişi (aynı alandaki diğer konuşmalar asla dahil edilmez); ajanın yapılandırılmış bağlam boyutundan bağımsız olarak birebir pencere 50.000 karakterle sınırlanır. Daha eski geçmiş atılıp yok edilmez: ajan onu `get_messages` ile talep üzerine getirir ve anlamsal olarak ilgili eski mesajlar yine de ortaya çıkar.
-
-:::note[Slash komutları ham kullanıcı metninden ayrıştırılır]
-Katmanlı istem bir bağlam bloğuyla başlar, bu yüzden eğik çizgiyle başlamaz. Komutlar kullanıcının mesajından birebir ayrıştırılır ve ardından katmanlı istemin kuyruğundan çıkarılır; böylece her bağlam katmanı korunur.
-:::
-
-Komutlar iki yere dağılmıştır. `/todo` ve `/compact` yazı alanında yakalanır ve kasıtlı olarak hiçbir zaman mesaj olarak kalıcılaştırılmaz ya da ajana gönderilmez — `/compact` kalıcılaştırılsaydı sıkıştırma kesimini bir tur geriye iter ve transkripti kirletirdi. `/plan` her ikisinde de ele alınır: yazı alanı konuşmanın modunu değiştirir; araç yüzeyinin, koruma ön ayarının ve istemin bu turda ve sonraki her turda uyuşmasını sağlayan şey budur. `/goal`, `/loop` ve `/skill:<name>` ise çalıştırmanın kendi içinde ve yalnızca yerleşik harness üzerinde ele alınır — `/goal` ve `/loop` bir maliyet bütçesiyle özerk iş başlatır ve `skill:` önekli bir ad, `SKILL.md` gövdesi turun yönergesi hâline gelen bir beceri olarak aranır. İki sözlüğü ayrı tutan şey ad alanıdır: bir beceriye yalnızca `/skill:<name>` olarak ulaşılır; böylece yerleşik bir komut `plan` ya da `compact` adlı bir beceriyi asla gölgelemez. Tanınmayan bir ad ise düz metin olarak geçip gider.
+Konuşma penceresi, ajanın bağlam boyutu ne olursa olsun 50.000 karakterle sınırlıdır. Canlı bir bağlam penceresinin her katmanını ve maliyetini görmek için konuşmaya `/context` yazın.
 
 ## Çalışma ağacı hazırlığı
 
-Herhangi bir şey çalışmadan önce konuşma kendi çalışma kökünü alır; altında her depo için yalıtılmış, kopyala-üzerine-yaz bir çalışma ağacı bulunur. Varsayılan olarak bu, çalışma alanına bağlı her depodur; bir PR alanı — ya da açık bir seçimle oluşturulmuş bir alan — yalnızca izin listesindekileri hazırlar ve bir PR inceleme konuşması tek deposunu pull request'in head ref'ine sabitlerken diğerleri varsayılan dallarında kalır. Kaynak checkout asla değiştirilmez ve alan silindiğinde konuşma dizininin tamamı geri alınır.
-
-`rift`'in geldiği her yerde **tek** uygulama kopyala-üzerine-yazdır ve paketle gelen yerel ikiliyle desteklenir. Reflink yapamayan bir dosya sistemi — ya da depodan farklı bir birimdeki veri dizini — geri düşmek yerine hazırlığı başarısız kılar. `git worktree`, kopyala-üzerine-yaz arka ucunun derlenemediği Windows'ta kullanılan arka uçtur ve diğer ana makinelerde sessiz bir gerileme değildir. `rift`'in geldiği bir platformda `rift`'in eksik olması bozuk bir kurulumdur — sunucu sessizce geri düşmek yerine önyüklemeyi reddeder, çünkü sessiz bir geri düşüş bozukluğu sonsuza dek daha yavaş bir yolun arkasında saklar.
+Hiçbir şey çalışmadan önce alan, kapsadığı her depo için yalıtılmış bir kopyala-yaz (copy-on-write) çalışma ağacı alır ve her ajan çalıştırması, alanın depolarının bağlı olduğu kendi dizininde çalışır. Bir alanın konuşmaları bu çalışma ağaçlarını paylaşır. Kaynak kopya hiçbir zaman değiştirilmez; çalışma ağaçları alan silindiğinde geri kazanılır.
 
 ## Kimlik ve kimlik bilgileri
 
-Her çalıştırmada, herhangi bir süreç başlatılmadan önce iki kimlik çözülür.
-
-**Git yazarlığı.** İşi kimin başlattığı, commit’lerin kimin olduğuna karar verir; hem `GIT_AUTHOR_*` hem de `GIT_COMMITTER_*` için. Bir kişinin istediği çalıştırma, o kişi adına commit atar ve yalnızca forge’un doğruladığı bir adresi kullanır: GitHub oturum açmasından gelen GitHub noreply adresi ya da GitLab ve Bitbucket’te oturum açmanın bildirdiği e-posta. Kendi belirlediği bir profil ya da çalışma alanı Git e-postası asla kullanılmaz; doğrulanmış bir adres yoksa çalıştırma ajan olarak commit atar ve notları nedenini söyler. Kimsenin istemediği bir çalıştırma (zamanlama ya da webhook) ajan olarak commit atar: GitHub’da çalışma alanının GitHub App’inin botu (`<app>[bot]`, GitHub noreply adresiyle birlikte); GitHub App yoksa ya da GitLab veya Bitbucket’te ise `Control Center <hi@usectrl.dev>`. **Control Center’ı ortak yazar olarak belirt** ayarı (ya da çalışma alanının **Ortak yazar kredisi** ayarı), diğer taraf için bir `Co-Authored-By:` satırı ekler: bir kişinin commit’lerinde Control Center, ajanın commit’lerinde ise çalıştırmanın arkasındaki tetikleyiciyi kuran her kişi. Bir kişinin commit’leri, kendi commit imzalama anahtarını oluşturmuşsa (GitHub ve GitLab) kendi anahtarıyla imzalanır; ajanın commit’leri ve tüm tag’ler asla imzalanmaz. Bir commit başka bir yazar ya da committer’ı adlandırdığında, çalıştırmanın ortak yazar satırlarından birini kaçırdığında ya da başka birini taşıdığında, `Signed-off-by:` taşıdığında veya çalıştırmanın kimliğinin söylediği gibi tam olarak imzalanmadığında push reddedilir. Aynı denetim `stack_publish`’in push ettiği katmanları da kapsar. Claude Code’un kendi commit ve PR atıfları her zaman kapalıdır. Çağıranın ve adaptörün ortam ayarları belirlenen kimliğin yerini alamaz; isteyen bir çalıştırmanın üyesi artık yoksa durur.
-
-**Forge kimliği.** Çalıştırmanın GitHub kimlik bilgisi her zaman yalnızca aracının olur: çalışma alanının GitHub App’inden, sunucunun kendi uygulamasından ya da Control Center Connect’ten çalıştırmanın tek deposu için üretilen bir belirteç. `actingUserId` hesap verebilir kişiyi belirtir (hâlâ üyeyse isteği yapan kişi, değilse çalışma alanı sahibi) ve belirteci o kişinin depoda yapabilecekleriyle sınırlar. Bu asla üyenin bütünüyle devredilmiş kendi oturum açması değildir ve hiçbir yedek yoktur: reddedilen bir üretim, çalıştırmayı belirteçsiz bırakır ve nedenini notlarında belirtir.
-
-**Model sağlayıcısı kimlik bilgileri** sabit bir sırayla çözülür ve sıra önemlidir:
-
-1. adaptör başına bir ortam geçersiz kılması,
-2. çağıranın ortamı,
-3. sunucunun kimlik bilgisi deposu (bir OAuth belirtecinin süresi dolmak üzereyse yenilenir),
-4. süreç ortamı.
-
-Adaptör başına geçersiz kılma ilk sırada geldiği için uygulamada bağlı bir sağlayıcı hesabını sessizce yener. Bir çalıştırma yanlış hesaba faturalandırılıyorsa ilk bakılacak yer bu geçersiz kılmadır. Sağlayıcı kimlik bilgileri ana makine genelindedir — kurulumdaki her çalışma alanı arasında paylaşılır.
-
-Çalıştırmanın GitHub belirteci kimlik bilgisi aracısından gelir: çalışma ağacının deposuyla sınırlı, salt okunur bir belirteç. Bir push, iletmeden önce **Uzak depoya push et** kuralına soran ajan çalıştırma ağ geçidinden geçer ve hiçbir biletleme anahtarı enjekte edilmez. Bkz. [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/).
+Bir kişinin başlattığı iş onundur: çalıştırma, o kişi olarak, forge’unun doğruladığı bir adresi kullanarak commit eder. Kimsenin istemediği bir çalıştırma (bir zamanlama ya da bir webhook) Control Center botu olarak commit eder. Ortak yazar kredisi ve commit imzalama için bkz. [Commit kredisini ve imzalamayı ayarlayın](/tr-TR/kilavuz/nasil-yapilir/github-entegrasyonu/#commit-krediti-ve-imzalamayı-ayarlayın).
 
 ## Başlatma
 
-Çalıştırma, çalışma dizini olarak kendi çalışma ağacıyla ve — Claude Code için — ajanın Control Center'ın araç yüzeyine erişebilmesi amacıyla üretilen bir MCP yapılandırmasıyla başlatılır. ACP ve harness `bash` arındırılmış bir ortam alır; `NoSandboxAdapter` üzerinden çalışan Claude Code ise ana makinenin ortamını devralır.
-
-:::note[İşletim sistemi sandbox'ı bir çalıştırmayı yalnızca ana makinede arka uç olduğunda sarar]
-`cc_server` ana makineyi açılışta bir kez yoklar ve bir arka uç varsa ajan süreçlerini onun içine sarar — macOS'ta Seatbelt, Linux ve WSL2'de bubblewrap. Her iki gönderim dikişi de sarılır, çünkü tek bir tanesini paylaşmazlar: Claude Code CLI sandbox portundan geçer; ACP adaptörleri ve yerleşik harness'ın `bash` aracı sandbox yöneticisinden geçer. Çalıştırmanın korumalı yollarını uygulayan da budur: kayıtlı depo checkout'larınız sandbox içinde her modda yazmaya kapalıdır.
-
-Arka uç olmadığında, çalıştırma yalnızca ondan sorumlu kişi sunucu sahibiyse başlar (isteyen kişi ya da otomasyon için bağlı olduğu kişi) ve o çalıştırma **sandbox içinde değildir**. Başkalarının çalıştırması, çalıştırma günlüğü açıldıktan hemen sonra, bir kimlik bilgisi üretilmeden ya da bir süreç başlamadan reddedilir: "Bu sunucuda sandbox yok, bu yüzden burada ajanları yalnızca sahibi çalıştırabilir." Bu, Windows'ta her zaman böyledir (yerel sarma yok; `microvm`, terminaller ve rig'ler için ayrı, yoklamayla kapılanmış bir yoldur) ve `PATH` üzerinde `bwrap` ile `socat` bulunmayan Linux veya WSL2'de de böyledir. Yalnızca sahibin sunucuyu başlatırken ayarlayabildiği `--sandbox off` ile her üyenin çalıştırmaları sınırlanmadan başlar. Sunucu hangi durumda olduğunu başlangıç günlük satırında belirtir. Bkz. [Sandbox olmayan bir ana makinedeki ajanlar](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/#sandbox-olmayan-bir-ana-makinedeki-ajanlar).
-
-Sandbox açık olsa bile iki boşluk ondan sağ çıkar. Harness'ın süreç içi dosya araçları (read, write, edit, apply patch, search, find, search_files) sunucu süreci içinde çalışır, bu yüzden onları hiçbir profil kısıtlamaz — sınırları, araçların kendi yol hapsinin ve korumaların toplamıdır. Ayrıca Claude Code `--dangerously-skip-permissions` ile başlatılır, yani kendi dosya çağrıları Control Center tarafından kapılanmaz, kabuk komutlarını ise yalnızca komut satırını okuyan bir hook denetler; onların etrafındaki sınır işletim sistemi sandbox'ıdır.
-
-Geri kalan sınırlar her ana makinede geçerlidir, sandbox olsun olmasın: çalıştırmanın kendi çalışma ağacı (`rift`'in geldiği yerde kopyala-üzerine-yaz; Windows'ta `git worktree`), her başlatmada aracılık edilen ve kapatmada iptal edilen salt okunur bir forge belirteci, ajan çalıştırma ağ geçidinde push kuralından geçmesi gereken push'lar, birleşik eylem korumaları (başarısız durumda kapalı — onaylayıcı bağlı değilken `prompt` kararı reddedilir) ve konuşmanın modunun izin verdiği araç yüzeyi. ACP ve harness `bash` ortamı hâlâ arındırır; `NoSandboxAdapter` üzerinden Claude Code ana makinenin ortamını devralır.
-:::
-
-## Akış
-
-Çalıştırma, tipli bir olay dizisini geri akıtır; akış işlemcisi bunları mesaj farkları olarak kalıcılaştırır, transkript segmentlerine katlar ve mesajlaşma olaylarına dönüştürür:
-
-| Olay               | Taşıdığı bilgi                                                                                                    |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `thinking`         | Satır içi gösterilen akıl yürütme çıktısı                                                                        |
-| `text`             | Görünür çıktı                                                                                                    |
-| `toolCall`         | Bir araç çağrısı; ID'si ve yapılandırılmış bağımsız değişkenleriyle                                              |
-| `toolResult`       | Eşleşen sonuç; hata verdiğinde veya kısmi bir akış olduğunda işaretlenir                                         |
-| `usage`            | Bir ölçüm penceresi için token sayıları ve maliyet                                                                |
-| `error`            | Bir hata; adaptör yapılandırılmış bir kod bildirdiyse o kodla birlikte                                           |
-| `sandboxViolation` | İşletim sistemi bir sistem çağrısını reddetti. Yalnızca bir sandbox süreci gerçekten sarıyorsa yayılır — yukarıdaki nota bakın |
-| `debug`            | Çalışma zamanı tanılamaları (başlatma işaretleri, koruma kararları, sözleşme dürtmeleri)                         |
-| `done`             | Çalıştırma bitti                                                                                                 |
+Ana makinenin bir işletim sistemi sandbox’ı olduğunda çalıştırma bunun içine alınır ve kayıtlı depo kopyalarınız her modda içinde yazmaya karşı korunur. Sandbox’ı olmayan yerlerde yalnızca sunucu sahibinin hesap verebileceği çalıştırmalar başlar; başkalarınınkiler “Bu sunucunun sandbox’ı yok; bu nedenle burada ajanları yalnızca sahibi çalıştırabilir.” mesajıyla reddedilir. Bkz. [Sandbox’ı olmayan bir ana makinede ajanlar](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/#sandbox-olmayan-bir-ana-makinedeki-ajanlar).
 
 ## Bir çalıştırmayı ne sınırlar
 
-Kasıtlı olarak **hiçbir yerde tur tavanı yoktur**. Katı bir yineleme sayısı meşru uzun işleri (geçişler, yayılım temizliği) öldürür ve aşağıdaki korumaların daha erken yakaladığı hiçbir şeyi yakalamaz. Bir çalıştırma şu durumlarda biter:
+Hiçbir yerde **tur tavanı yoktur**. Bir çalıştırma şu durumda sona erer:
 
 - **model kendi kendine durduğunda**;
 - **bir insan onu durdurduğunda** ya da konuşmayı devraldığında (bu, yerleşik harness'ı bir sonraki temiz tur sınırında duraklatır — güvenli sınırı olmayan bir Claude Code çalıştırması ise bunun yerine durdurulur);
-- **sessizlik gözcüsü tetiklendiğinde.** Eşik boyunca çıktı olmazsa oturum bir `silentRun` hatasıyla sonlandırılır. Varsayılan 15 dakikadır ve ağırlıklı olarak okuma yapılan modlarda (inceleme ve plan) 10'a düşer; bir ajan bunu 1 ile 240 dakika arasında geçersiz kılabilir. Gözcü, bir alt süreç PID'sini bildirdiğinde kurulur, böylece Claude Code CLI'yı kapsar — hiçbir şey başlatmayan yerleşik harness'ı **kapsamaz**;
+- **sessizlik gözcüsü tetiklendiğinde.** Eşik boyunca çıktı olmazsa oturum bir `silentRun` hatasıyla sonlandırılır. Varsayılan 15 dakikadır ve ağırlıklı olarak okuma yapılan modlarda (inceleme ve plan) 10'a düşer; bir ajan bunu 1 ile 240 dakika arasında geçersiz kılabilir.
 - **bir maliyet sınırı devreye girdiğinde** — hedef bölümlerinde ve incelemelerde, zamanlama ve izleme çalıştırmalarında, iyileştirme incelemesinde ve sınırlı bir orkestrasyon altındaki pipeline çalıştırmalarında.
 
-Kısır döngü koruması bir sonlandırıcı değildir: arka arkaya üç özdeş araç çağrısı olduğunda döngü ajanı yaklaşımını değiştirmeye _yönlendirir_.
-
-:::note[Normal bir turun maliyet sınırı yoktur]
-Bir mesajla başlattığınız çalıştırmanın bütçesi yoktur. Bir hedefin bir bölümü 5 dolar harcayabilir ya da hedef bütçesinden kalan (varsayılan 50 dolar) bundan azsa o kadar; bir hedefin incelemesi 2 dolar; bir zamanlamanın ya da izlemenin başlattığı bir çalıştırma 5 dolar; iyileştirme incelemesi 1 dolar. Yerleşik harness ve Claude Code yüzde 90'da, sert durdurmadan önce ajanı temiz biçimde toparlanmaya yönlendirir; bir ACP ajanı sınırda iptal edilir. Bkz. [Maliyetleri yönetme](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/#özerk-bir-çalıştırmaya-üst-sınır-koyun).
-:::
-
-Bir araya getirildiğinde, yerleşik harness üzerindeki sıradan etkileşimli bir turun tur tavanı, maliyet sınırı ve sessizlik gözcüsü yoktur. Model durduğunda ya da siz durdurduğunuzda biter. Bu bilinçli bir tercihtir — alternatiflerin hepsi meşru uzun işleri öldürür — ama gözetimsiz etkileşimli bir çalıştırmanın modelin kendi muhakemesinden başka hiçbir şeyle sınırlanmadığı anlamına da gelir.
-
-Çalıştırma sırasında, çalışan bir ajana gönderilen mesaj **yönlendirme** olarak kuyruğa alınır ve bir sonraki tur sınırında boşaltılır; böylece bir çalıştırmayı öldürmeden dürtükleyebilirsiniz. Salt okunur bir çalıştırma, örneğin bir hedefin incelemesi, çalışırken hiçbir yönlendirme almaz; başkası adına çalışan bir çalıştırmayı yönlendirmek ise alanın depolarına yazma erişimi gerektirir. Yönlendirme, duraklatma, alt ajanlar ve tamamlama sözleşmesi yerleşik harness'ın özellikleridir; Claude Code'da bunların hiçbiri yoktur.
+İletiyle başlattığınız bir çalıştırmanın maliyet sınırı yoktur. Bir araya getirildiğinde, yerleşik harness üzerindeki sıradan etkileşimli bir turun tur tavanı, maliyet sınırı ve sessizlik gözcüsü yoktur. Model durduğunda ya da siz durdurduğunuzda sona erer. Bkz. [Maliyetleri yönetin](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/#özerk-bir-çalıştırmaya-üst-sınır-koyun).
 
 ## Çalıştırma nasıl kaydedilir
 
-Her gönderim bir `AgentRunLog` yazar: başlangıç ve bitiş zamanı, özet, token sayıları ve tahmini maliyet (alt ajanlardan toplanan maliyet dâhil), adaptör ve model, süreç ID'si ve günlük yolu, konuşma ile ait olduğu bilet veya pipeline çalıştırması; ayrıca gerçeğin çoğunu taşıyan iki sınıflandırma alanı.
-
-- **Durum** kabadır: `pending`, `running`, `completed`, `error`.
-- **Canlılık** daha ince okumadır: `alive`, `productive`, `completed`, `blocked`, `empty`, `looping`, `failed`, `stalled`, `dead`.
-- **Hata ailesi** hataları işe yarar biçimde gruplar: `transientUpstream`, `sandboxInfrastructure`, `budgetExceeded`, `processLost`, `silentRun`, `unknown`.
-
 :::note[`completed` “teslim edildi” anlamına gelmez]
-Bir çalıştırma, modunun gerektirdiği teslimatı üretmeden bittiğinde — `submit_plan`'i hiç çağırmayan bir plan modu çalıştırması, hiç öneri sunmayan bir orkestrasyon çalıştırması — durum `completed` kalır, çünkü süreç temiz biçimde sonlanmıştır. Dürüst sinyal canlılığa (`empty`), hata ailesine (`silentRun`) ve tam olarak neyin üretilmediğini söyleyen bir özete biner. Bu özet korunur: sonlandırma onu modelin son gevezeliğiyle üzerine yazmaz.
-
-Bu bilinçlidir. Durumu ters çevirmek, eksik çıktıyla hiç ilgisi olmayan bilet ve pipeline durum makinelerini hareket ettirirdi. Ayrıca "status: completed" ifadesi tek başına bir çalıştırmanın başarılı olduğu sonucuna varmak için asla yeterli değildir — özeti okuyun.
+Bir çalıştırma, modunun gerektirdiği teslimatı üretmeden bittiğinde — `submit_plan`’ı hiç çağırmamış bir plan modu çalıştırması ya da hiç öneri sunmamış bir orkestrasyon çalıştırması — durum `completed` olarak kalır, çünkü süreç temiz biçimde sonlanmıştır. Dürüst sinyal; canlılık (`empty`), hata ailesi (`silentRun`) ve tam olarak neyin üretilmediğini söyleyen bir özette yer alır.
 :::
 
-Çalıştırma son durumunu yazdıktan sonra sunucu `AgentRunSettled` olayını tam bir kez yayımlar; olay, çalıştırmanın neden bittiğini de taşır (`completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` veya `serverStopped`). Buna çok şey bağlıdır: pipeline maliyet toplaması, çalıştırmayı bekleyen bir pipeline adımının sürdürülmesi, arkasındaki bileti tamamlama, bir orkestrasyonu son duruma eşleme, hedef gözetmeninin devam et ya da dur kararı, bir ajanın başka bir ajana sorduğu sorunun yanıtı, kendi kendine zamanlayan bir döngünün bir sonraki tetiklemesi, kullanım sınırı duraklatması, denetleyici rolü ve çalıştırma sonrası bütçe değerlendirmesi. Sunucu durdurmasının kestiği bir çalıştırma (`serverStopped`) asla başarısızlık sayılmaz; iş yeniden başlatmadan sonra sürdürülür. `AgentRunCompleted` ise daha önce, yalnızca çekme isteği köprüsü ve analitik için yine yayımlanır. Varlık listesi ise olayı değil, son çalıştırma günlüklerini izleyerek ayrıca güncellenir. “Ajan tamamlandı” bildirimi bu listede yer almaz: olay, süreç akışı sona erdiğinde, yanıt yazılmadan önce tetiklenir; bu yüzden bildirim, mesaj kalıcı olarak kaydedildikten sonra yayımlanan turun `MessageReceived` olayıdır.
+Sunucu durması nedeniyle kesilen bir çalıştırma asla bir hata olarak ele alınmaz; iş, yeniden başlatmadan sonra devam eder.
 
 ## Bütçeler, iş bittikten sonra
 
-Bütçe uygulaması bir _tepkidir_, bir kapı değil. Bir çalıştırma tamamlandığında değerlendirici, ajanın ay başından bugüne harcamasını etkin üst sınırıyla karşılaştırır (varsa bağlı bir bütçe politikası, yoksa ajanın kendi aylık rakamı; sıfır sınırsız demektir). Yumuşak eşiğin aşılması bir uyarı olayı kaydeder; bütçenin tükenmesi katı bir olay kaydeder ve ajanın yaşam döngüsü durumunu organizasyon şemasında `paused` olarak değiştirir. Gönderim o ajana gönderdiğiniz işi hâlâ kabul eder, ancak onun uyandırmaları (zamanlamalar, hedef bölümleri, yanıtlar) o duraklatılmışken en fazla 7 gün boyunca beklemeye alınır. Bir `BudgetThresholdCrossed` pipeline tetikleyicisi aynı olaydan takip işi başlatabilir.
-
-## Yeniden deneme soyu
-
-Her çalıştırma günlüğü yeniden deneme soyu taşıyabilir — bir üst çalıştırma ID'si, bir deneme sayacı ve bir devam özeti. Konuşma çalıştırma ağacı, deneme numarasını sıfırdan farklı olduğunda gösterir. Sohbetten bir "yeniden dene" isteği, yepyeni bir çalıştırma günlüğüyle yeni bir gönderimdir.
+Bütçe uygulaması bir _tepkidir_, bir kapı değil. Bir çalıştırma tamamlandığında ajanın ay başından bugüne harcaması aylık üst sınırıyla karşılaştırılır (sıfır sınırsız demektir). Yumuşak eşiğin aşılması bir uyarı kaydeder; bütçenin tükenmesi ajanı organizasyon şemasında duraklatır. Gönderim o ajana gönderdiğiniz işi hâlâ kabul eder, ancak onun uyandırmaları (zamanlamalar, hedef bölümleri, yanıtlar) o duraklatılmışken en fazla 7 gün boyunca beklemeye alınır.
 
 ## İlgili kavramlar
 
@@ -157,5 +59,4 @@ Her çalıştırma günlüğü yeniden deneme soyu taşıyabilir — bir üst ç
 - [Korumalar](/tr-TR/kilavuz/kavramlar/korumalar/): kapılanan her çağrının geçtiği etki sınıfı politikası
 - [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/): yalıtım hikâyesinin tamamı
 - [Çok oyunculu](/tr-TR/kilavuz/kavramlar/cok-oyunculu/): yönlendirme, devralma ve özerklik kadranı
-- [Alan olayları](/tr-TR/kilavuz/kavramlar/alan-olaylari/): `AgentRunSettled` olayının tetikledikleri
 - [Bir hedefi yürütme](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/) ve [Zamanlamalar ve uyandırmalar](/tr-TR/kilavuz/nasil-yapilir/zamanlamalar-ve-uyandirmalar/): sunucunun kendiliğinden başlattığı çalıştırmalar

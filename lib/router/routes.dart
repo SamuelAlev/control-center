@@ -340,18 +340,10 @@ String settingsDesktopAppRoute(String workspaceId) =>
 String settingsRemoteControlRoute(String workspaceId) =>
     '/workspaces/$workspaceId/settings/you/devices';
 
-/// Settings → You → General: the reader's newsfeed (feeds, how articles
-/// open, content blocking) and where links from outside Control Center open.
-String settingsGeneralRoute(String workspaceId) =>
-    '/workspaces/$workspaceId/settings/you/general';
-
-/// [settingsGeneralRoute] opened at its newsfeed settings.
+/// Settings → You → Newsfeed: the reader's feeds, how articles open and
+/// content blocking.
 String settingsNewsfeedRoute(String workspaceId) =>
-    settingsSectionRoute(settingsGeneralRoute(workspaceId), 'newsfeed');
-
-/// [settingsGeneralRoute] opened at its remembered link choices.
-String settingsLinksRoute(String workspaceId) =>
-    settingsSectionRoute(settingsGeneralRoute(workspaceId), 'links');
+    '/workspaces/$workspaceId/settings/you/newsfeed';
 
 /// Settings → You → Labs: features a person can try before they are
 /// finished.
@@ -605,13 +597,13 @@ String pipelineRunRoute(String workspaceId, String runId, {int? attempt}) =>
     '/workspaces/$workspaceId/pipelines/$runId'
     '${attempt == null ? '' : '?attempt=$attempt'}';
 
-/// Pipeline templates settings screen — list and edit pipeline templates.
+/// Pipelines settings screen — list and edit pipelines.
 String settingsPipelinesRoute(String workspaceId) =>
     '/workspaces/$workspaceId/settings/pipelines';
 
-/// Pipeline template editor (drag-and-drop canvas) for a specific template.
-String pipelineTemplateEditorRoute(String workspaceId, String templateId) =>
-    '/workspaces/$workspaceId/settings/pipelines/$templateId';
+/// Pipeline editor (drag-and-drop canvas) for a specific pipeline.
+String pipelineEditorRoute(String workspaceId, String pipelineId) =>
+    '/workspaces/$workspaceId/settings/pipelines/$pipelineId';
 
 /// Plan Studio hub — active plans, plan documents and playbooks.
 String plansRoute(String workspaceId) => '/workspaces/$workspaceId/plans';

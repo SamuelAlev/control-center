@@ -2,32 +2,12 @@
 title: Leagă contul tău Slack
 description: Dovedește că o identitate Slack este a ta, astfel încât agenții să acționeze pe baza mesajelor tale, iar munca ta să ți se atribuie.
 slug: ro-RO/manual/ghiduri-practice/leaga-cont-de-chat
-sourceHash: 792c9160ac1358a3166fae162976811f6f9925b1
+sourceHash: 3256ec4563d9fcbfc9c777b00c157188d614a6cf
 ---
 
-Acest ghid îți arată cum să legi identitatea ta de chat de utilizatorul tău
-Control Center și cum să o dezlegi.
-
-Fiecare membru face asta o dată per provider de chat. Este separat de conectarea
-aplicației: conexiunea face botul accesibil pentru tot spațiul de lucru, iar
-legătura te face pe _tine_ recognoscibil în el.
-
-## De ce este necesară legarea
-
-Puntea refuză să acționeze pentru un cont de chat pe care nu îl poate rezolva la
-un membru al spațiului de lucru. Lucrul este intenționat — fără o legătură,
-fiecare mesaj din Slack ar trebui atribuit celui care a instalat aplicația, iar
-jurnalul de audit, limitele de rată per principal și raportorii de tichete ar
-indica toate persoana greșită.
-
-Un membru nelegat care menționează botul primește un răspuns în acel fir Slack
-care explică cum să facă legarea. Nimic nu este trimis.
+Fiecare membru face asta o dată per furnizor de chat, în fiecare spațiu de lucru. Până când contul tău Slack este legat, botul nu acționează asupra mesajelor tale; îți spune în schimb cum să te legi. Vezi [Punțile de chat](/ro-RO/manual/concepte/punti-de-chat/) pentru motiv.
 
 ## Leagă cu un cod
-
-Legarea are nevoie de ambele părți: trimiterea unui cod din Slack dovedește
-contul Slack, iar confirmarea lui în Control Center dovedește că acel cont este
-al tău.
 
 1. Mergi la **Setări → Tu → Profil** și găsește cardul
    **Conturi de chat legate**
@@ -52,26 +32,14 @@ K7M2QP
 așteaptă pe rândul **Leagă-mi contul Slack** din acel card, cu
 aceleași **Confirmă** și **Refuză**.
 
-De ce pasul de confirmare: un cod citit peste umărul tău și trimis din contul
-Slack al altcuiva ar face altfel ca acel cont să acționeze ca tine. Doar tu poți
-confirma, și doar exact profilul care a trimis codul.
-
 Codul:
 
 - Se folosește o singură dată și expiră **15 minute** după ce este generat
-- Este generat mereu pentru _tine_, niciodată pentru un coleg
-- Funcționează doar într-un mesaj direct către bot. Într-un canal este doar un
-  mesaj
+- Funcționează doar într-un mesaj direct către bot
 - Poate fi revendicat doar de un membru deplin al spațiului de lucru Slack în
   care este instalat botul, nu de un invitat sau de cineva din altă organizație
-- Înlocuiește orice cod pe care îl ai deja, așa că apăsarea din nou a butonului
-  îl invalidează pe cel anterior
-- Există doar în memorie, așa că o repornire a serverului invalidează codurile
-  încă nefolosite — apasă din nou butonul
-
-Un cod necunoscut, expirat, refuzat sau generat pentru un alt spațiu de lucru
-eșuează în același mod indistinguibil: „That code is not valid (or has
-expired).”
+- Înlocuiește orice cod pe care îl deții deja
+- Încetează să mai funcționeze când serverul repornește; apasă din nou butonul
 
 ## Legarea automată după email
 
@@ -79,43 +47,19 @@ Dacă profilul tău Slack conține un email confirmat care corespunde emailului
 verificat al unui utilizator Control Center ce este **deja membru al acestui spațiu de lucru**,
 puntea te leagă prima dată când vorbești cu ea. Nu este nevoie de cod.
 
-Partea Control Center se consideră verificată când adresa a fost setată de autentificarea unică sau de SCIM, ori când proprietarul serverului a confirmat-o în **Setări → Server → Persoane**. O adresă pe care ai introdus-o în propriul profil nu este verificată, așa că nu leagă nimic până când proprietarul o confirmă; între timp folosește fluxul cu cod.
-
-Ambele jumătăți contează: potrivirea emailului dovedește identitatea, dar numai
-apartenența acordă acces, așa că un străin al cărui email se întâmplă să existe
-pe server nu se leagă de nimic. Lista arată cum a fost făcută fiecare legătură
-(„potrivit după email” sau „legat cu un cod”).
-
-Legarea automată are nevoie de scope-ul `users:read.email`. Fără el, Slack nu va
-divulga adresa, iar fluxul cu cod este singura cale.
+Partea Control Center se consideră verificată când adresa a fost setată de autentificarea unică sau de SCIM, ori când proprietarul serverului a confirmat-o în **Setări → Server → Persoane**. O adresă pe care ai introdus-o în propriul profil nu leagă nimic până când proprietarul o confirmă; între timp folosește codul.
 
 ## Vezi cine este legat
 
-Lista ține de administrarea spațiului de lucru, așa că se află în cardul de administrare:
-**Setări → Spațiu de lucru → Integrări → Punți de chat →
-Conturi legate**. Ea enumeră fiecare membru legat din spațiul de lucru, împreună
-cu contul Slack căruia îi corespunde fiecare și cu modul în care a fost făcută
-legătura.
+Starea ta se află în **Setări → Tu → Profil**: rândul **Leagă-mi contul Slack** scrie „Legat de _your-slack-id_” odată ce ești legat.
 
-Starea ta se află în **Setări → Tu → Profil**: rândul **Leagă-mi contul Slack** scrie
-„Legat de _your-slack-id_” odată ce ești legat și îți spune să faci legarea când
-nu ești.
-
-Lista și revendicarea sunt abonări în direct, pentru că schimbarea se produce
-de cealaltă parte: tu trimiți codul în Slack, așa că nicio cerere din aplicație nu poate
-aduce răspunsul înapoi.
+Lista completă se află în **Setări → Spațiu de lucru → Integrări → Punți de chat → Conturi legate**, cu contul Slack la care corespunde fiecare membru și cu faptul că legătura a fost „potrivită după email” sau „legată cu un cod”.
 
 ## Dezlegare
 
-Apasă **Dezleagă** pe un rând din lista spațiului de lucru.
+Apasă **Dezleagă** pe rândul tău din lista spațiului de lucru. Oricine se poate dezlega pe sine; doar un admin poate dezlega alt membru.
 
-- Oricine se poate dezlega singur
-- Numai un administrator poate dezlega un alt membru
-- Dezlegarea revocă și orice cod de legare nefolosit al acelui membru
-
-După dezlegare, acel cont Slack nu mai poate dirija agenți până când nu se leagă
-din nou. Spațiile, transcrierile și tichetele existente își păstrează atribuirea
-originală — dezlegarea nu este o retractare a muncii trecute.
+După dezlegare, acel cont Slack nu mai poate dirija agenți până când nu se leagă din nou. Spațiile, transcrierile și tichetele existente își păstrează atribuirea originală.
 
 ## Depanare
 

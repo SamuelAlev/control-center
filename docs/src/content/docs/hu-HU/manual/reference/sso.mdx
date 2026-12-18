@@ -2,21 +2,15 @@
 title: SSO-konfigurációs referencia
 description: Az egyszeri bejelentkezés minden kapcsolója, végpontja, művelete és hibakódja.
 slug: hu-HU/kezikonyv/referencia/sso
-sourceHash: 7b68f50058dc584dfb53d5cc3cf6c01c9f97e3ff
+sourceHash: 87f052a4d084392b09e7971f10720b87efac9561
 ---
 
-Az egyszeri bejelentkezés minden beállítható eleme egy helyen. Az értékek a
-`global.db` `sso_connections` soraiban élnek (tervezés szerint szerver
-szintűek), és a **Beállítások → Szerver → Egyszeri bejelentkezés** felületen
-vagy az `sso.*` RPC-műveletekkel szerkeszthetők. A mentett sor az egyetlen
-igazságforrás — nincs `CC_SAML_*` / `CC_OIDC_*` környezeti útvonal (egy
-kapcsolat, amely két helyről érkezhetne, olyan, amellyel a beállítások
-képernyő ellentmondhat).
+Az egyszeri bejelentkezés minden beállítható eleme. Egy SAML- és egy OIDC-kapcsolat az egész szerverre vonatkozik; ezek a **Beállítások → Szerver → Egyszeri bejelentkezés** menüpontban vagy a `sso.*` RPC-műveletekkel szerkeszthetők. Egyetlen környezeti változó sem állít be kapcsolatot.
 
 ## Kapcsolat mezői
 
 | Mező                   | Érvényes erre | Alapértelmezés  | Jelentés                                                                                                                                            |
-| ---------------------- | ------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------------- | ---------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `enabled`              | mindkettő     | ki              | a bejelentkezések használhatják ezt a kapcsolatot                                                                                                   |
 | `idpMetadataXml`       | SAML          | —               | az IdP `EntityDescriptor` XML-je (az engedélyezéshez kötelező)                                                                                       |
 | `spEntityId`           | SAML          | `<origin>/saml` | a saját entitásazonosítónk, rögzítve, amikor az origin változik                                                                                      |
@@ -37,38 +31,31 @@ képernyő ellentmondhat).
 
 ## Fiókegyeztetés
 
-Az `SsoProvisioner` a bejelentkezést a következő sorrendben oldja fel, és soha nem felhasználónév alapján:
+A bejelentkezés a következő sorrendben oldódik fel fiókra, soha nem felhasználónév alapján:
 
-1. `(users.sso_issuer, users.sso_subject)` megegyezik a bejelentkezés kibocsátójával és alanyával (SAML NameID / OIDC `sub`).
-2. Olyan fiók, amelynek címe megegyezik a bejelentkezés e-mail-címével, csak akkor, ha mindkét oldal igazolja: a szolgáltató (OIDC `email_verified: true`; a hiányzó claim nem igazolás; az aláírt SAML-állítás mindig igazolás), és a fiók (`users.email_verified`). A címek levágva és kisbetűsre alakítva kerülnek tárolásra, és így is hasonlítjuk őket össze; igazolt cím csak akkor egyezik, ha pontosan egy fiók tartja igazoltnak. Két tulajdonos esetén nincs egyezés (naplóbejegyzés íródik, a cím nélkül), és egy cím kis- és nagybetűs változatához nem lehet igazolt fiókot rendelni, ha egy másik fiók igazoltan tartja a címet.
+1. A fiók, amely a bejelentkezés kibocsátójához és alanyához (SAML NameID, OIDC `sub`) van rögzítve.
+2. Olyan fiók, amelynek címe megegyezik a bejelentkezés e-mail-címével, csak akkor, ha mindkét oldal igazolja: a szolgáltató (OIDC `email_verified: true`; a hiányzó claim nem igazolás; az aláírt SAML-állítás mindig igazolás), és maga a fiók (a címe igazolt). A címek levágva és kisbetűsre alakítva kerülnek tárolásra, és így is hasonlítjuk őket össze; igazolt cím csak akkor egyezik, ha pontosan egy fiók tartja igazoltnak; két tulajdonos esetén nincs egyezés (naplóbejegyzés íródik, a cím nélkül), és egy cím kis- és nagybetűs változatához nem lehet igazolt fiókot rendelni, ha egy másik fiók igazoltan tartja a címet.
 3. Egyébként új fiók, ha az `allowJit` be van kapcsolva; elutasítás, ha ki van kapcsolva.
 
-A `users.email_verified` értékét SSO-bejelentkezés vagy olyan SCIM-push állítja be, amely tartalmazza a címet, vagy a szerver tulajdonosa a `users.vouchEmail` művelettel (**Beállítások → Szerver → Emberek → E-mail megerősítése**, naplózva mint `user.email_vouched`). A tulajdonos saját profilszerkesztése a saját címét igazolja. Bármely más profilszerkesztés, valamint meghívón megadott bármely cím igazolatlan marad, a cím szerkesztése pedig törli a jelzőt. Az igazolt bejelentkezés, amely fiókot hoz létre, a címet csak azoktól a fiókoktól veszi át, amelyek csak beírták (naplózva mint `user.email_unvouched_cleared`), soha nem attól, amely igazoltan tartja; ilyenkor az új fiók nem kap címet.
+Egy fiók címét SSO-bejelentkezés vagy olyan SCIM-push igazolja, amely tartalmazza a címet, vagy a szerver tulajdonosa a `users.vouchEmail` művelettel (**Beállítások → Szerver → Emberek → E-mail megerősítése**, naplózva mint `user.email_vouched`). A tulajdonos saját profilszerkesztése a saját címét igazolja. Bármely más profilszerkesztés, valamint meghívón megadott bármely cím igazolatlan marad, a cím szerkesztése pedig törli a jelzőt. Az igazolt bejelentkezés, amely fiókot hoz létre, a címet csak azoktól a fiókoktól veszi át, amelyek csak beírták (naplózva mint `user.email_unvouched_cleared`), soha nem attól, amely igazoltan tartja; ilyenkor az új fiók nem kap címet.
 
-Ha egy egyeztetett fiók már más alanyhoz vagy kibocsátóhoz van rögzítve, a bejelentkezést ez utasítja el: `This account is already linked to a different SSO identity`. A deaktivált fiók ezzel utasítja el: `This account has been deactivated`.
+Ha egy egyeztetett fiók már más alanyhoz vagy kibocsátóhoz van rögzítve, a bejelentkezést ez utasítja el: `This account is already linked to a different SSO identity`. A deaktivált fiók ezzel utasítja el: `This account has been deactivated`. Ha az `allowJit` ki van kapcsolva, egy ismeretlen identitást ez utasít el: `This identity has no
+account on this server — ask an admin to provision or invite you first`.
 
 ## Folyamatkonfiguráció
 
-Az SSO-kapcsolatok nem a környezetből töltődnek fel. Egy megmaradt
-folyamatkapcsoló azt választja meg, hol nyitja meg a böngésző a webes klienst egy
-SSO-visszahívás után:
+Egyetlen folyamatkapcsoló azt választja meg, hol nyitja meg a böngésző a webes klienst egy SSO-visszahívás után:
 
 | Változó / kapcsoló                               | Jelentés                                                                                                                                    |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `--web-client-url` / `CC_SERVER_WEB_CLIENT_URL` | webeskliens-URL egy lezárt hitelesítőadat-átadáshoz; beállítatlanul az átadás azonos originen marad (csak akkor hasznos, ha a webes klienst ott szolgálják ki). Egy `web-popup` bejelentkezésnél az indító lap egy engedélyezett `client_origin` értéke élvez elsőbbséget. |
 
-Magának a kibocsátó URL-jének `https`-nek kell lennie (`http` csak
-visszacsatolási (loopback) kibocsátókhoz, a `localhost`, `127.0.0.1` és `::1`
-esetében fogadható el). Használjon megbízható TLS-t az IdP-visszahíváshoz és a
-webeskliens-hoszthoz: a címzettkulcsot előállító oldal és az általa kiszolgált
-JavaScript a bizalmi határ része. A HTTPS ezt a bootstrapet védi; párosítás után
-a közvetlen és a relén átvezetett `/rpc`-munkamenetek egyaránt Noise-titkosítást
-és rögzített szerveridentitást igényelnek.
+A kibocsátó URL-jének `https`-nek kell lennie (`http` csak a visszacsatolási kibocsátókhoz fogadható el, kizárólag a `localhost`, `127.0.0.1` és `::1` esetén). Szolgálja ki a visszahívást és a webes klienst megbízható TLS-en keresztül: az oldal, amely a hitelesítő adatot fogadja, a bizalmi határ része.
 
 ## HTTP-végpontok
 
 | Végpont                                          | Hitelesítés         | Cél                                                                                                                                                                                                              |
-| ------------------------------------------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ------------------------------------------------ | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /saml/login?relay=…&handoff_key=…`         | nincs (átirányítás) | SP által indított bejelentkezés indítása egy kliens által birtokolt X25519 címzettkulccsal; a `relay=desktop` átadja az alkalmazásnak, a `relay=web-popup` postMessage-t küld a várakozó csatlakozási lapnak (a `client_origin` értékét csak akkor vesszük figyelembe, ha az origin-engedélylista megbízik benne) |
 | `POST /saml/acs`                                 | nincs (IdP POST)    | az állítás ellenőrzése és a felhasználó provisionálása; az SP által indított bejelentkezés a kiállított eszközhitelesítő adatot az indító címzettkulcshoz zárja le; az engedélyezett kéretlen SAML helyette egy böngészőhöz kötött claimet ad |
 | `POST /saml/claim`                               | azonos originen lévő böngészőgrant | egy egyszer használatos kéretlen SAML-grant beváltása a cookie-jával és egy friss `handoff_key`-jel; a címzettnek lezárt hitelesítő adatot adja vissza, soha nem nyílt szöveges párosítási kulcsot |
@@ -76,36 +63,12 @@ a közvetlen és a relén átvezetett `/rpc`-munkamenetek egyaránt Noise-titkos
 | `GET /oidc/login?relay=…&handoff_key=…` / `GET /oidc/callback` | nincs | az OIDC-körforduló; a bejelentkezéshez a kliens által birtokolt címzettkulcs kell; a `relay=desktop` átadja az alkalmazásnak, a `relay=web-popup` a várakozó csatlakozási lapnak (ugyanaz a `client_origin` konvenció) |
 | `GET /auth/providers`                            | nincs, CORS `*`     | a csatlakozási képernyő próbája: a felkínált SSO-kapcsolatok (`id`/`kind`/`label`) + `pairingEnabled`                                                                                                             |
 | `/scim/v2/Users…`                                | Bearer (SCIM-token) | Users létrehozás/lekérés/lista+szűrés/PUT/PATCH/DELETE                                                                                                                                                            |
-| `/scim/v2/Groups`                                | Bearer              | csak olvasható; a csoportpush tervezés szerint 501-gyel válaszol                                                                                                                                                  |
+| `/scim/v2/Groups`                                | Bearer              | csak olvasható; a csoportpush 501-gyel válaszol                                                                                                                                                                             |
 | `/scim/v2/ServiceProviderConfig`                 | Bearer              | képességdokumentum                                                                                                                                                                                                |
 
-Az SP által indított SAML és OIDC esetében a bejelentkezést indító URL-hez
-érvényes `handoff_key` kell (az indító kliens X25519 nyilvános kulcsa). A szerver
-a függőben lévő bejelentkezéssel együtt megőrzi ezt a kulcsot, és a
-visszahívásnál efemer X25519, HKDF-SHA256 és AES-256-GCM segítségével a
-szerver-originhez kötve lezárja a kiállított eszközhitelesítő adatot. Az asztali
-átadás a `control-center://pair` hivatkozást használja, az ugyanabban a lapban
-történő webes átadás egy URL-fragmentumot, a `web-popup` pedig postMessage-t küld
-az engedélyezett `client_origin` címre, ha meg van adva (egyébként a beállított
-webeskliens-URL-re vagy a visszahívási originre). A lezárt boríték, nem egy nyílt
-szöveges párosítási kulcs utazik abban a fragmentumban vagy popup-üzenetben. Az
-indító kliens megőrzi a hozzá tartozó privát kulcsot a megnyitásához. Ez a
-boríték különbözik a párosítás után létrejövő kötelező Noise-munkamenettől.
+Egy alkalmazásból vagy lapról indított bejelentkezés hordozza annak a kliensnek a nyilvános kulcsát (`handoff_key`); a szerver ehhez zárja le az új eszközhitelesítő adatot, és csak az a kliens tudja megnyitni. Az asztali átadás a `control-center://pair` címet használja, az azonos lapon zajló webes átadás URL-fragmentumot, a `web-popup` pedig üzenetet küld a várakozó lapnak.
 
-Az IdP által indított SAML-válasznak (ha engedélyezett) nincs indító címzettje.
-Helyette az ACS beállít egy öt percig érvényes, HttpOnly, SameSite=Strict
-böngésző-cookie-t, és felkínálja a **Webes kliens megnyitása** / **Asztali
-alkalmazás megnyitása** választást. Ez az oldal friss címzettkulcsot állít elő,
-és ugyanarról az originről elküldi annak nyilvános felét és a grant-kezelőt a
-`POST /saml/claim` végpontra. A beváltáshoz a hozzá tartozó cookie és origin kell
-(egy CSRF-határ), a grantot egyszer használja fel, és csak egy címzettnek lezárt
-borítékot ad vissza. A rákövetkező webes/asztali fragmentum azt a borítékot és a
-címzett privátkulcs-anyagát szállítja, hogy a cél kliens meg tudja nyitni,
-**nem** egy nyílt szöveges eszközhitelesítő adatot. Egy másik böngésző vagy egy
-lejárt grant nem tudja beváltani. A cél webeskliens-origin hozzáfér a
-fragmentumhoz, és vissza tudja fejteni; egy kompromittált visszahívási oldal
-vagy webeskliens-origin el tudja lopni a hitelesítő adatokat. A titkosítás nem
-teszi biztonságossá a nem megbízható, kiszolgált kódot.
+Az IdP által kezdeményezett SAML-válasz (ha engedélyezett) nem tartalmaz ilyen kulcsot. Az ACS öt perces böngészősütit állít be, és a **Webes kliens megnyitása** vagy az **Asztali alkalmazás megnyitása** lehetőséget kínálja; ez az oldal a hitelesítő adatot a `POST /saml/claim` végponton keresztül egyszer igényli be. Másik böngésző vagy lejárt engedély nem tudja beváltani.
 
 ## RPC-műveletek
 
@@ -115,20 +78,20 @@ munkaterület tulajdonlása nem elég; a puszta párosítás soha nem adja meg
 ezeket.
 
 | Művelet                   | Cél                                                                                                                                                        |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `sso.getConfig`           | egy adott fajtához mentett kapcsolat                                                                                                                        |
 | `sso.saveConfig`          | érvényesítés, mentés és élő alkalmazás                                                                                                                      |
 | `sso.status`              | engedélyezett/beállított jelzők, a SCIM-token megléte, a kanonikus origin                                                                                    |
 | `sso.testConnection`      | kapcsolat tesztelése a böngészős körforduló nélkül (SAML: metaadat-feldolgozás + AuthnRequest felépítése; OIDC: kibocsátófelfedezés), opcionális, még nem mentett képernyőértékekkel |
 | `sso.spMetadata`          | az SP `EntityDescriptor` kibocsátása egy originhez                                                                                                          |
-| `sso.setPairingEnabled`   | a kézi párosítás engedélyezése/tiltása (meghívókódok, párosítási kulcsok); a letiltás megtagadása, amíg nem létezik működő SSO-kapcsolat, a kizárás ellen véd |
-| `sso.sessionPolicy`       | a telepítés eszközhitelesítő adatának maximális élettartamának és tétlenségi időtúllépésének beolvasása (percben; `0` = nincs beállítva)                     |
-| `sso.setSessionPolicy`    | e korlátok beállítása; az eszközellenőrzésnél érvényesülnek, a klienseknek nem hirdetjük őket                                                               |
+| `sso.setPairingEnabled`   | engedélyezi vagy tiltja a kézi párosítást (**Kézi párosítás engedélyezése (meghívókódok és párosítási kulcsok)**); megtagadja, amíg nincs engedélyezve és beállítva SSO-kapcsolat           |
+| `sso.sessionPolicy`       | a telepítés eszközhitelesítő adatának maximális élettartamát és tétlenségi időtúllépését olvassa (percben; `0` = nincs beállítva). Beállítási képernyő nem állítja be őket                     |
+| `sso.setSessionPolicy`    | e korlátok beállítása; az eszközellenőrzésnél érvényesülnek                                                                                                                |
 | `sso.scimRegenerateToken` | a SCIM bearer token előállítása + visszaadása (egyszer)                                                                                                     |
 
 ## Érvényesítési hibakódok
 
-A `cc_saml_verify_response` hibái stabil kódot hordoznak:
+Az ellenőrzésen elbukó SAML-válasz az alábbi kódok egyikét hordozza; a böngésző csak általános hibát lát:
 
 | Kód                    | Jelentés                                                                         |
 | ---------------------- | -------------------------------------------------------------------------------- |
@@ -143,13 +106,12 @@ A `cc_saml_verify_response` hibái stabil kódot hordoznak:
 | `status`               | az IdP által jelentett állapot nem Success volt                                  |
 | `invalid` / `internal` | minden más / illesztési hiba                                                     |
 
-## Adatbázis-felületek
+## Tárolt titkok
 
-- `sso_connections` (global.db) — fajtánként egy sor, TERVEZÉS SZERINT
-  MUNKATERÜLETEKEN ÁTNYÚLÓ.
-- `users.sso_subject` + `users.sso_issuer` — a szolgáltatói alany rögzítése,
-  `(issuer, subject)` szerint egyedi, részleges indexszel.
-- `users.email_verified`: hogy a fiók címe egyezhet-e SSO-bejelentkezéssel vagy SCIM-push-sal (lásd: [Fiókegyeztetés](#fiókegyeztetés)).
-- `users.deactivated_at` — a SCIM-deaktiválás bélyegzője.
-- A SCIM bearer token és az OIDC kliens titkos kulcsa a 0600 jogosultságú
-  titkosfájlban él, soha nem az adatbázisban.
+A SCIM bearer-tokent és az OIDC-klienstitkot a szerver `0600`-as titkosfájlja tárolja, soha nem az adatbázis, és soha nem adja vissza RPC-n keresztül.
+
+## Lásd még
+
+- [Egyszeri bejelentkezés](/hu-HU/kezikonyv/fogalmak/egyszeri-bejelentkezes/)
+- [OpenID Connect szolgáltató csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-oidc/)
+- [Felhasználók provisionálása SCIM-mel](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-scim/)

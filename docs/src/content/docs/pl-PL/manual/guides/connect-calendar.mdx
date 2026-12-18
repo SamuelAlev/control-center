@@ -2,14 +2,10 @@
 title: Połącz Google Calendar
 description: Połącz Kalendarz Google z obszarem roboczym, zarządzaj wieloma kontami i połącz ponownie, gdy logowanie wygaśnie.
 slug: pl-PL/podrecznik/poradniki/podlaczanie-kalendarza
-sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
+sourceHash: 47569c6debc3f4a12ce801ec2bc43902178c8850
 ---
 
-Ten poradnik pokazuje, jak połączyć Kalendarz Google z obszarem roboczym. Połączenie
-działa w zakresie obszaru roboczego i członka: synchronizuje Twoje wydarzenia dla
-tego obszaru roboczego do Control Center, gdzie możesz też odpowiadać na zaproszenia
-oraz dodawać, przenosić i usuwać wydarzenia. Pełny obraz
-znajdziesz w sekcji [Kalendarz i planowanie](/pl-PL/podrecznik/koncepcje/kalendarz/).
+Konto kalendarza jest przypisane do obszaru roboczego i członka: synchronizuje Twoje wydarzenia z tego obszaru roboczego do Control Center, gdzie możesz też odpowiadać na zaproszenia oraz dodawać, przenosić i usuwać wydarzenia. Pełny obraz znajdziesz w [Kalendarz i planowanie](/pl-PL/podrecznik/koncepcje/kalendarz/).
 
 ## Wymagania wstępne
 
@@ -34,17 +30,7 @@ Sposób zakończenia zależy od tego, kto prowadzi logowanie:
   Wpisz go w oknie dialogowym albo pozwól przeglądarce otworzyć Control Center
   przez link `control-center://` i pomiń wpisywanie
 
-Twoje wydarzenia zaczynają się synchronizować od razu. Wymianę kończy serwer, a nie
-Twoje urządzenie, i to on przechowuje poświadczenie.
-
-Konto jest połączone **tylko z aktywnym obszarem roboczym** i jest Twoje: dwóch
-członków, którzy połączą ten sam adres Google, dostaje osobne konta. Przełącz
-obszar roboczy, a zobaczysz kalendarze tego obszaru roboczego.
-
-Przepływ łączenia żąda zakresów `calendar.events` oraz `calendar.calendarlist.readonly`
-oraz `openid email`, niezależnie od tego, który klient go prowadzi. Konto połączone
-zanim Control Center mógł zapisywać w Google, ma tylko zakres do odczytu; system prosi
-wtedy o ponowne połączenie, a nowe logowanie przyznaje resztę.
+Twoje wydarzenia zaczynają się synchronizować od razu, a potem co dwie minuty. Powtórz kroki, aby dodać kolejne konto Google; wszystkie konta łączą się w tych samych widokach. Ukryj kalendarz, którego nie chcesz widzieć, w pasku bocznym kalendarza.
 
 ## Dodawanie, przenoszenie, odpowiadanie i usuwanie wydarzeń
 
@@ -54,60 +40,15 @@ wtedy o ponowne połączenie, a nowe logowanie przyznaje resztę.
   miejscem, opisem i kalendarzem, w którym wydarzenie ma zostać dodane. **Zapisz** dodaje
   je w Google i je otwiera. Przycisk **+** w nagłówku kalendarza otwiera tę samą kartę dla
   najbliższego wolnego kwadransa. Naciśnij Escape, aby ją odrzucić
-- **Przesuń wydarzenie:** przeciągnij je na inną godzinę lub dzień albo przeciągnij jego
-  dolną krawędź, aby zmienić godzinę zakończenia. Wydarzenie otwiera się, gdy Google
-  zapisze nowy termin; jeśli Google odmówi, wraca na poprzednie miejsce. Możesz przesuwać
-  własne wydarzenia i te, których jesteś organizatorem; zaproszenie zostaje tam, gdzie
-  umieścił je organizator
+- **Przesuń wydarzenie:** przeciągnij je na inną godzinę lub dzień albo przeciągnij jego dolną krawędź, aby zmienić godzinę zakończenia. Jeśli Google odmówi, wraca na poprzednie miejsce. Możesz przesuwać własne wydarzenia i te, których jesteś organizatorem; zaproszenie zostaje tam, gdzie umieścił je organizator
 - **Odpowiedz na zaproszenie:** otwórz wydarzenie i wybierz **Tak**, **Może** lub **Nie**
-- **Usuń wydarzenie:** otwórz je i kliknij ikonę kosza. Potwierdzenie informuje, kogo to
-  dotyczy: goście dostają informację, że wydarzenie, którego jesteś organizatorem, zostało
-  anulowane, a usunięcie zaproszenia usuwa je tylko z Twojego kalendarza. Usunięcie jednego
-  wystąpienia wydarzenia cyklicznego zostawia resztę serii
+- **Usuń wydarzenie:** otwórz je i kliknij ikonę kosza. Potwierdzenie informuje, kogo to dotyczy: goście dostają informację, że wydarzenie, którego jesteś organizatorem, zostało anulowane, a usunięcie zaproszenia usuwa je tylko z Twojego kalendarza
 
-Goście otrzymują własne e-maile Google z zaproszeniem, aktualizacją lub anulowaniem,
-a przesunięcie jednego wystąpienia wydarzenia cyklicznego zostawia resztę serii.
-Wydarzenia można dodawać tylko w kalendarzach, do których Twoje konto ma prawo zapisu,
-i tylko na własnych kontach: połączony kalendarz innego członka nigdy nie jest proponowany.
-
-## Jak działa synchronizacja
-
-**Serwer** odpowiada za harmonogram: co dwie minuty przegląda połączone konta
-wszystkich obszarów roboczych i zapisuje wydarzenia w bazie danych obszaru roboczego.
-Klienci nigdy nie komunikują się z Google — odczytują to, co zapisał serwer.
-
-Przegląd jest przyrostowy. Pierwsze przejście dla każdego kalendarza pobiera ruchome
-okno (90 dni wstecz, 90 dni w przód) i zapisuje token synchronizacji Google; kolejne
-przejścia przekazują ten token i otrzymują wyłącznie zmiany — właśnie dzięki temu rytm
-co dwie minuty jest opłacalny. Okno jest zakotwiczane od nowa przez pełną
-synchronizację co 24 godziny oraz za każdym razem, gdy Google unieważni token.
-
-Przechowywane jest tylko to okno. Raz dziennie serwer usuwa wydarzenia spoza
-okna, z wyjątkiem wydarzenia, z którym powiązane jest nagrane spotkanie. Gdy
-otwierasz miesiąc spoza okna, serwer pobiera go z Google dla Twoich własnych
-kont, więc starsze i późniejsze miesiące nadal są widoczne; tylko pojawiają
-się z lekkim opóźnieniem.
-
-Poświadczenia są przechowywane po stronie serwera w pliku `secrets.json` w
-katalogu danych serwera, z uprawnieniami tylko dla właściciela (`0600`) — nie w
-magazynie poświadczeń systemu operacyjnego i nigdy na urządzeniu klienta.
-Logowanie przez Connect zapisuje tylko zapieczętowane poświadczenie, które
-Connect może otworzyć wyłącznie dla tego serwera; jego token dostępu zostaje
-w pamięci serwera.
-
-## Połącz wiele kont
-
-Obszar roboczy może połączyć kilka kont Google (na przykład służbowe i prywatne).
-Powtórz krok łączenia dla każdego z nich; ich wydarzenia scalają się w tych samych
-widokach miesiąca, tygodnia i agendy. Każde konto synchronizuje się i odświeża
-niezależnie, a każde można rozłączyć osobno.
+Przesunięcie lub usunięcie jednego wystąpienia wydarzenia cyklicznego zostawia resztę serii. Goście dostają własny e-mail od Google.
 
 ## Połącz ponownie wygasłe konto
 
-Jeśli Google trwale unieważni logowanie konta (unieważniona sesja lub sesja dawno
-wygasła), synchronizacja się zatrzymuje, a Control Center pokazuje w kalendarzu baner
-**Połącz ponownie** oraz powiadomienie na pulpicie. Kliknij **Połącz ponownie**
-i zaloguj się ponownie; baner zniknie po następnej udanej synchronizacji.
+Jeśli Google trwale unieważni logowanie konta (unieważniona sesja albo sesja dawno wygasła), synchronizacja się zatrzymuje, a Control Center pokazuje w kalendarzu baner **Połącz ponownie** oraz powiadomienie **Kalendarz rozłączony**. Kliknij **Połącz ponownie** i zaloguj się ponownie; baner zniknie po następnej udanej synchronizacji.
 
 Ten sam baner pojawia się, gdy ten serwer nie może już użyć logowania: właściciel
 serwera przełączył serwer Connect lub wymienił klucz Connect, zmienił się własny
@@ -121,49 +62,35 @@ na serwerze.
 
 ## Własny klient Google
 
-Uruchom własnego klienta Google, gdy wybrano **Użyj własnych aplikacji**. Klient
-serwera obowiązuje tylko wtedy: przy aplikacjach Control Center albo własnym serwerze
-Connect Connect obsługuje każdą ścieżkę, także Google, a klient serwera pozostaje
-zapisany, ale nieużywany. Aby na ekranie zgody widniała nazwa Twojego projektu, gdy serwer korzysta
-z Connect, przełącz obszar roboczy na własne aplikacje i nadaj mu własnego klienta
-([poniżej](#daj-jednemu-obszarowi-roboczemu-własnego-klienta-google)); działa to niezależnie od trybu serwera.
+Klient serwera obowiązuje tylko wtedy, gdy właściciel serwera wybrał **Użyj własnych aplikacji**. Przy Connect logowanie do Google przeprowadza Connect, a klient serwera pozostaje zapisany, ale nieużywany. Aby na ekranie zgody widniała nazwa twojego projektu, gdy serwer używa Connect, daj jednemu obszarowi roboczemu jego własnego klienta ([poniżej](#daj-jednemu-obszarowi-roboczemu-własnego-klienta-google)).
 
 1. W [konsoli Google Cloud](https://console.cloud.google.com/apis/credentials) włącz **Google Calendar API** i skonfiguruj **ekran zgody OAuth**, dodając zakresy `calendar.events`, `calendar.calendarlist.readonly`, `openid` i `email`. Dopóki aplikacja nie jest zweryfikowana, dodaj siebie jako **użytkownika testowego**.
 2. Utwórz **identyfikator klienta OAuth** o typie aplikacji **Web application**.
 3. Dodaj autoryzowany identyfikator URI przekierowania `<server origin>/oauth/google/callback`. **Ustawienia → Serwer → Logowanie jednokrotne → Aplikacje dostawców → Google** pokazuje dokładny adres pod **Adresy URL wywołania zwrotnego**; skopiuj go dosłownie.
 4. Wklej **Identyfikator klienta** i **Sekret klienta** w tym samym bloku Google albo umieść je w pliku `.env` serwera jako `GOOGLE_OAUTH_CLIENT_ID` i `GOOGLE_OAUTH_CLIENT_SECRET`.
 
-Serwer odmawia startu, gdy `GOOGLE_OAUTH_CLIENT_SECRET` jest wyeksportowany
-w środowisku jego procesu; trzymaj go w pliku `.env` (w Dockerze zamontuj go
-pod `/app/bin/.env`). Sekret nigdy nie opuszcza serwera: żadna odpowiedź RPC
-go nie przenosi. Identyfikator klienta bez sekretu to niedokończona
-konfiguracja, a logowania do Google są odrzucane, dopóki nie zostaną ustawione
-oba.
+Serwer nie uruchomi się, gdy `GOOGLE_OAUTH_CLIENT_SECRET` jest wyeksportowany w środowisku jego procesu; trzymaj go w pliku `.env` (w Dockerze zamontuj go pod `/app/bin/.env`). Identyfikator klienta bez sekretu oznacza niedokończoną konfigurację, a logowania do Google są odrzucane, dopóki nie zostaną ustawione oba.
 
 Zmiana na innego klienta wylogowuje wszystkich z Kalendarza Google: logowanie
 należy do klienta, który je wydał.
 
 ## Daj jednemu obszarowi roboczemu własnego klienta Google
 
-Obszar roboczy może połączyć Kalendarz Google przez własnego klienta zamiast klienta
-serwera. Ustawić go może tylko administrator lub właściciel obszaru roboczego.
+Tylko administrator lub właściciel obszaru roboczego może to skonfigurować.
 
 1. Utwórz klienta Google typu **Web application** tak jak w krokach 1 i 2 powyżej
 2. Przejdź do **Ustawienia → Obszar roboczy → Integracje**. Na karcie **Control Center Connect** wybierz **Użyj własnych aplikacji** i kliknij **Zastosuj**
 3. W sekcji Kalendarz pojawi się karta **Aplikacja Kalendarz Google**. Dodaj do klienta URI przekierowania, który karta pokazuje pod **Adres URL wywołania zwrotnego**, dosłownie
 4. Wklej **Identyfikator klienta** i **Sekret klienta**
 
-Konta kalendarza połączone w tym obszarze roboczym przechodzą wtedy przez tego klienta,
-niezależnie od tego, jak serwer loguje ludzi. Nigdy nie przechodzą na klienta serwera ani
-na Connect: dopóki oba pola nie są wypełnione, Kalendarz Google jest w tym obszarze
-roboczym wyłączony, a karta mówi, czego brakuje. Sekret nigdy nie opuszcza serwera.
+Konta kalendarza połączone w tym obszarze roboczym przechodzą wtedy przez tego klienta, niezależnie od tego, jak serwer loguje ludzi. Dopóki oba pola nie są wypełnione, Kalendarz Google jest w tym obszarze roboczym wyłączony, a karta mówi, czego brakuje.
 
-**Użyj własnych aplikacji** obejmuje od razu wszystkich dostawców: GitHub, Linear i wyszukiwanie GIF działają także wyłącznie na aplikacjach obszaru roboczego. Przełączenie aplikacji logowania obszaru roboczego albo zmiana identyfikatora klienta obszaru roboczego oznacza do ponownego połączenia wszystkie konta Google w tym obszarze roboczym. Zapisane pola pozostają, gdy obszar roboczy wraca do innego wyboru, ale są używane tylko przy **Użyj własnych aplikacji**. Inne obszary robocze na serwerze nie są zmieniane.
+**Użyj własnych aplikacji** obejmuje od razu wszystkich dostawców: GitHub, Linear i wyszukiwanie GIF również działają wyłącznie na aplikacjach obszaru roboczego. Przełączenie aplikacji logowania obszaru roboczego albo zmiana jego identyfikatora klienta oznacza do ponownego połączenia każde konto Google w tym obszarze roboczym. Inne obszary robocze na serwerze nie są zmieniane.
 
 ## Rozwiązywanie problemów
 
 | Objaw                                                        | Prawdopodobna przyczyna                                                                                                                       |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | **Połącz Kalendarz Google** informuje, że logowanie nie jest skonfigurowane | Serwer nie ma ani własnego klienta Google, ani Connect. Właściciel serwera wybiera jedno z nich w **Ustawienia → Serwer → Logowanie jednokrotne** |
 | Google pokazuje `redirect_uri_mismatch`                      | Przekierowanie zarejestrowane w kliencie nie odpowiada dokładnie wartości **Adresy URL wywołania zwrotnego** albo zmienił się publiczny adres URL serwera |
 | `invalid_client` od Google                                    | Identyfikator i sekret pochodzą z różnych klientów albo klient został usunięty                                                                |

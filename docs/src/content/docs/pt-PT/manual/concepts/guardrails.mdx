@@ -2,92 +2,59 @@
 title: Barreiras — uma única política para todas as ações mutáveis
 description: Por que motivo o Control Center encaminha todos os efeitos secundários dos agentes através de um único motor allow/prompt/deny, como a taxonomia de ActionClass se mantém pequena de propósito e o que o dial de autonomia realmente altera.
 slug: pt-PT/manual/conceitos/barreiras
-sourceHash: bb98b2ca26ae104ab7701d4d381cd5c41d25d32f
+sourceHash: a2ef3ba771a3ecea9a3984566e6e79e5ecae77f6
 ---
 
-Os agentes do Control Center podem eliminar ficheiros, fazer push de branches,
-publicar pull requests e chamar APIs externas. Cada uma destas ações é um _tipo_
-de risco diferente e, durante muito tempo, só uma delas — os comandos de shell —
-tinha uma política. As barreiras existem para responder a uma pergunta de forma
-uniforme, para todas as ações mutáveis que um agente pode realizar,
-independentemente do executor ou da ferramenta que a propõe: **isto é permitido,
-precisa de uma aprovação ou é recusado?**
+Os agentes do Control Center podem eliminar ficheiros, fazer push de branches, publicar pull requests e chamar APIs externas. As barreiras respondem a uma pergunta de forma uniforme, para todas as ações mutáveis que um agente pode realizar, independentemente do executor ou da ferramenta que a propõe: **isto é permitido, precisa de uma aprovação ou é recusado?**
 
 ## Um único motor, todos os pontos de estrangulamento
 
-Existe exatamente um motor de políticas. É consultado em todos os pontos em que
-uma ação pode sair do sistema: o registo de ferramentas do harness integrado, o
-portão do despachante MCP do lado do servidor e as mutações de operações de
-repositório. Uma regra escrita uma vez aplica-se, portanto, ao executor
-integrado e às CLIs de agentes externos, sem distinção — não há um segundo
-caminho mais silencioso para lhe escapar. Uma regra também pode corresponder a um prefixo de comando em vez de a uma classe de ação, e as duas formas coexistem no mesmo armazenamento.
+Existe exatamente um motor de políticas. É consultado sempre que uma ação pode sair do sistema: as ferramentas do agente integrado, as ferramentas que o Control Center disponibiliza ao Claude Code, a shell, as escritas de ficheiros e as ferramentas web do próprio Claude Code (através de um hook), o gateway de push e as operações que as pessoas executam na aplicação. Uma regra escrita uma vez aplica-se, portanto, a cada adaptador, e uma chamada a partir de um script do [modo de código](/pt-PT/manual/conceitos/modo-de-codigo/#aprovações-e-perguntas) passa pela mesma barreira que uma chamada direta.
 
-O motor não substitui, no entanto, a sandbox do sistema operativo, e a sandbox
-não o substitui a ele. Respondem a perguntas diferentes: as barreiras decidem se
-uma chamada que o Control Center consegue ver pode sequer acontecer, enquanto a
-sandbox delimita até onde pode chegar o processo resultante. O `cc_server` aplica
-a sandbox onde o anfitrião oferece um backend — mas [no Windows não existe
-nenhum e o Linux precisa de `bwrap` e
-`socat`](/pt-PT/manual/conceitos/sandbox-e-seguranca/). Nesses anfitriões, só
-arrancam as execuções do proprietário do servidor, a menos que o proprietário tenha
-desligado a sandbox para todos com `--sandbox off`. Para qualquer execução que
-arranque sem sandbox, as barreiras são a camada de aplicação mais exterior, e não
-uma política assente sobre um piso, o que vale a pena saber quando decide quão
-permissivo quer ser.
-
-### Chamadas que um script faz
-
-Um script de [modo de código](/pt-PT/manual/conceitos/modo-de-codigo/) chama ferramentas em código, muitas de cada vez, mas cada uma das suas chamadas é uma chamada de ferramenta separada para o motor. Passa pelo mesmo portão do harness ou pelo mesmo portão do despachador MCP que uma chamada direta, com as mesmas regras, o mesmo pedido de aprovação e a mesma entrada de auditoria, e nada do que faz fica aprovado só porque a chamada `repl` que o iniciou foi aprovada.
-
-Duas regras extra aplicam-se às chamadas feitas a partir de um script, porque um só script pode fazer centenas de chamadas e apanhar cada recusa:
-
-- no máximo 10 das suas chamadas chegam a uma pessoa para aprovação; as seguintes que precisariam de uma pessoa são recusadas sem cartão de aprovação;
-- depois de uma pessoa recusar uma das suas chamadas, as restantes chamadas que precisem de aprovação são recusadas sem perguntar.
-
-Um cartão aberto por um script indica-o e permite abrir o script. Se o script terminar enquanto o cartão estiver aberto, o cartão é retirado, e uma resposta que chegue depois disso fica registada como recusa e não aprova nada.
+O motor não substitui a sandbox do sistema operativo, e a sandbox não o substitui a ele. As barreiras decidem se uma chamada que o Control Center consegue ver pode sequer acontecer; a sandbox delimita até onde pode chegar o processo resultante. Para qualquer execução que arranque [sem sandbox](/pt-PT/manual/conceitos/sandbox-e-seguranca/#agentes-num-anfitrião-sem-sandbox), as barreiras são a camada de aplicação mais exterior, o que vale a pena saber quando decide quão permissivo quer ser.
 
 ## ActionClass: uma taxonomia deliberadamente fechada
 
-Cada ferramenta mutável declara a que **ActionClasses** pertence, de um conjunto
-fechado de catorze classes de efeito. Seis delas pedem confirmação logo à partida;
-as restantes permitem, e é uma regra que altera isso.
+Cada ferramenta mutável declara a que **classes de ação** pertence, de um conjunto fechado de dezoito. Dez delas pedem confirmação logo à partida; as restantes permitem, e é uma regra que altera isso.
 
-| Classe                     | Predefinição integrada | O que abrange                                                       |
-| -------------------------- | ---------------------- | ------------------------------------------------------------------- |
-| `fileDelete`               | **prompt**             | Eliminar um ficheiro (uma escrita em forma de eliminação, `rm`)     |
-| `gitPush`                  | **prompt**             | Fazer push para um remoto git                                       |
-| `prCreate`                 | **prompt**             | Criar uma pull request                                              |
-| `prPublish`                | **prompt**             | Publicar uma revisão, fazer merge de uma PR                         |
-| `vendorSyncWrite`          | **prompt**             | Escrever num fornecedor externo de tickets (sincronização com Linear, Jira, GitHub) |
-| `fileWriteOutsideWorktree` | allow                  | Escrever um ficheiro fora da worktree isolada                       |
-| `gitCommit`                | allow                  | Criar um commit git                                                 |
-| `networkEgress`            | allow                  | Saída de rede (web fetch, HTTP arbitrário)                          |
-| `secretAccess`             | allow                  | Ler um segredo ou uma credencial                                    |
-| `packageInstall`           | allow                  | Instalar um pacote (npm, pip, pub, brew)                            |
-| `processSpawn`             | allow                  | Criar um processo (a shell e tudo o que passe por uma shell)        |
-| `workspaceMutation`        | allow                  | Modificar a estrutura do espaço de trabalho (repos, espaços, agentes) |
-| `enclosureControl`         | allow                  | Controlar um recinto (rig): arrancar uma VM, enviar-lhe entrada     |
-| `hostExecution`            | **prompt**             | Executar um comando no host do servidor fora de qualquer sandbox a pedido de um agente: tarefas de ambiente, processos, stacks de compose e `eval` quando o seu kernel corre sem confinamento |
+| Ação | Classe | Predefinição integrada | O que abrange |
+| --- | --- | --- | --- |
+| **Eliminar um ficheiro** | `fileDelete` | Perguntar primeiro | Eliminar um ficheiro (uma escrita em forma de eliminação, `rm`) |
+| **Escrever fora da árvore de trabalho** | `fileWriteOutsideWorktree` | Permitir | Escrever um ficheiro fora da worktree isolada |
+| **Criar um commit** | `gitCommit` | Permitir | Criar um commit git |
+| **Fazer push para um remoto** | `gitPush` | Perguntar primeiro | Fazer push para um remoto git |
+| **Abrir um pull request** | `prCreate` | Perguntar primeiro | Criar uma pull request |
+| **Atualizar ou fazer merge de um pull request** | `prPublish` | Perguntar primeiro | Comentar, editar, rever ou fazer merge de um pull request |
+| **Escrever num rastreador externo** | `vendorSyncWrite` | Perguntar primeiro | Escrever tickets no Linear, Jira ou GitHub |
+| **Aceder à rede** | `networkEgress` | Permitir | Se a sandbox tem rede, e os pedidos web |
+| **Ler um segredo** | `secretAccess` | Permitir | Ler um segredo ou uma credencial |
+| **Instalar um pacote** | `packageInstall` | Permitir | Instalar um pacote (npm, pip, pub, brew) |
+| **Executar um processo** | `processSpawn` | Permitir | Criar um processo (a shell e tudo o que passe por uma shell) |
+| **Alterar a estrutura do espaço de trabalho** | `workspaceMutation` | Permitir | Alterar repositórios e agentes |
+| **Controlar um recinto (rig)** | `enclosureControl` | Permitir | Arrancar uma VM, enviar-lhe entrada |
+| **Executar comandos no host** | `hostExecution` | Perguntar primeiro | Executar um comando no host do servidor fora de qualquer sandbox a pedido de um agente: tarefas de ambiente, processos, stacks de compose e `eval` quando o seu kernel corre sem confinamento |
+| **Alterar espaços, conversas e execuções** | `controlPlaneWrite` | Perguntar primeiro | Criar ou alterar um espaço ou uma conversa, partilhar um espaço, pausar ou parar outra execução, desativar um pipeline |
+| **Iniciar execuções noutros espaços e pipelines** | `runStart` | Perguntar primeiro | Acordar um agente noutro espaço, iniciar ou repetir um pipeline, retomar uma execução |
+| **Eliminar espaços, pipelines e execuções** | `controlPlaneDelete` | Pergunta sempre | Eliminar um espaço, um pipeline, um gatilho, um agendamento, uma execução de pipeline |
+| **Alterar pipelines, gatilhos e agendamentos** | `automationChange` | Pergunta sempre | Guardar ou ativar um pipeline, guardar ou armar um gatilho, guardar um agendamento |
 
-As oito classes com allow por predefinição foram escolhidas partindo do
-pressuposto de que o piso da sandbox se aplica por baixo delas. Aplica-se onde o
-anfitrião oferece um backend, e não se aplica com `--sandbox off`, nem às execuções
-do proprietário no Windows ou numa máquina Linux sem `bwrap` e `socat`. Se quiser
-condicionar `fileWriteOutsideWorktree` ou `packageInstall` nesses casos, tem de
-escrever uma regra.
+As classes permitidas por predefinição assumem a sandbox por baixo delas. Quando uma execução não tem sandbox, controlar **Escrever fora da árvore de trabalho** ou **Instalar um pacote** é uma regra que tem de escrever.
 
-O conjunto é fechado de propósito. Uma nova ferramenta mutável que não declare
-nenhuma classe falha o teste de catraca, pelo que a taxonomia só pode crescer
-através de uma decisão explícita e fundamentada — "a proliferação da taxonomia é
-a morte desta funcionalidade". Catorze classes são suficientes para expressar as
-políticas que as pessoas realmente escrevem (nunca fazer push sem perguntar,
-nunca eliminar fora de uma worktree, permitir sempre leituras) e poucas o
-bastante para que a interface de configurações se mantenha compreensível.
+O conjunto é fechado de propósito: uma nova ferramenta que não declare nenhuma classe falha num teste, por isso a lista só cresce por uma decisão deliberada e mantém-se curta o suficiente para ser lida num só ecrã.
+
+### Classes sobre o próprio Control Center
+
+As últimas quatro classes cobrem um agente a operar o Control Center e não o seu código (ver [ferramentas do Control Center](/pt-PT/manual/referencia/ferramentas-mcp/#ferramentas-do-control-center)). Essa ferramenta atua como o membro em nome do qual a execução atua, com os direitos desse membro lidos no momento da chamada, e faz o que o clique do próprio membro faria. As classes diferem das outras em três aspetos:
+
+- **Tem de haver uma pessoa por trás da execução.** Uma chamada que declare uma destas classes é recusada, antes de qualquer cartão, quando a execução atua por ninguém: um passo de pipeline que ninguém iniciou manualmente, ou uma execução que outro agente acordou. Uma execução iniciada pelo seu próprio agendamento atua por si: pergunta-lhe, e um cartão a que ninguém responde [expira como negado](/pt-PT/manual/guias/programacoes-despertares/).
+- **Só essa pessoa ou um administrador do espaço de trabalho responde ao cartão.** Outro membro que o aprove emprestaria direitos que não são seus. O texto do cartão é escrito pelo servidor a partir do que consultou (o nome do espaço, quantas conversas uma eliminação remove), nunca pelo agente.
+- **Duas delas não podem ser permitidas.** `controlPlaneDelete` e `automationChange` aceitam **Perguntar primeiro** ou **Negar**, e nunca **Permitir**: nenhuma regra em qualquer âmbito, nenhum modelo de postura, nenhuma aprovação permanente e nenhum nível de autonomia contorna o cartão, e o cartão não oferece «lembrar isto».
+
+`controlPlaneWrite` e `runStart` perguntam por predefinição e aceitam uma regra **Permitir** como qualquer outra classe.
 
 ## Regras e resolução de âmbitos
 
-Uma regra mapeia `(scope, ActionClass | command prefix) → allow | prompt | deny`.
-Os âmbitos encaixam do mais específico para o menos específico:
+Uma regra mapeia `(scope, ActionClass | command prefix) → allow | prompt | deny`. As regras definem-se em **Definições → Espaço de trabalho → Permissões dos agentes**, onde uma sonda de simulação mostra qual a regra que decidiria uma ação (ver [Configurar barreiras](/pt-PT/manual/guias/configurar-guardrails/)). Os âmbitos aninham-se do mais específico para o menos específico:
 
 **espaço > agente > espaço de trabalho > predefinição do modo > predefinição integrada**
 
@@ -106,180 +73,56 @@ Duas decisões trazem garantias firmes:
   da forma mais restritiva; quando várias classes pedem confirmação, uma única
   confirmação lista-as todas.
 
-Não existe, deliberadamente, qualquer memorização por turno. Cada chamada de
-ferramenta volta a resolver a política de raiz, pelo que os pedidos de
-confirmação repetidos para a mesma ação ficam limitados pela aprovação temporária própria do operador e não por algo com o âmbito de um turno.
+A predefinição de um modo só de leitura nega todas as classes exceto **Aceder à rede** e **Ler um segredo**: a pesquisa é precisamente para isso.
 
 ## Regras ao nível dos argumentos
 
-Uma regra pode restringir os ARGUMENTOS de uma ação, não apenas o seu verbo.
-"Pode fazer push" e "pode fazer push para `feature/*`" são afirmações diferentes,
-e só a segunda é um controlo — um portão de capacidades que autoriza apenas o
-verbo está na origem da maioria dos incidentes publicados com agentes.
-
-Uma restrição pode indicar:
-
-- **caminhos** — padrões glob (`repos/**`, `!**/.env`)
-- **refs** — refs git, com negação `!` (`['**', '!main']` lê-se como "qualquer
-  branch exceto main")
-- **hosts** — destinos de rede, com carateres universais de subdomínio
-  (`*.internal`)
-- **comandos** — prefixos de comando, comparados num limite de palavra
-- **ferramentas** — a ferramenta exata que uma chamada indica, para que uma aprovação possa abranger uma ferramenta e não todas as que têm o mesmo efeito
-- **limites** — `maxCount` / `maxMicros`, para que "eliminar até 50 ficheiros"
-  seja exprimível
-
-Três propriedades decorrem de manter a gramática fechada e sem ciclos, e as três
-são o objetivo: cada regra é apresentada como uma frase que se pode reler, cada
-recusa consegue indicar a restrição que correspondeu e a política inteira pode
-ser enumerada — consegue ver o que um agente pode fazer *antes* de ele correr.
-
-Três regras que importam:
+Uma regra pode restringir os argumentos de uma ação, não apenas o seu verbo. «Pode fazer push» e «pode fazer push para `feature/*`» são afirmações diferentes, e só a segunda é um controlo. Uma restrição pode indicar caminhos (`repos/**`, `!**/.env`), refs do git (`['**', '!main']` lê-se como «qualquer ramo exceto main»), anfitriões (`*.internal`), prefixos de comando, a ferramenta exata, ou um teto («eliminar até 50 ficheiros»).
 
 - Uma **regra com restrições é mais específica** do que uma sem restrições no
   mesmo âmbito, pelo que "recusar push para `main`" ganha a "permitir push" sem
   que ninguém tenha de pensar na ordenação.
-- Uma regra **restritiva** (deny / prompt) aplica-se quando o pedido toca em
-  *qualquer* valor que ela indique; uma regra **permissiva** (allow) aplica-se
-  apenas quando o pedido está *inteiramente* dentro dela. Ler as duas da mesma
-  forma permitiria que um agente branqueasse um caminho proibido colocando ao
-  lado um caminho inocente.
-- Uma regra que indique uma faceta sobre a qual o pedido nada diz não é aplicada
-  nem ignorada: **escala para uma aprovação**. Ignorá-la em silêncio tornaria
-  todas as regras de branch protegido inertes perante uma ferramenta que não
-  comunica a sua ref; recusar em silêncio recusaria todos os pushes que o
-  extrator não consegue descrever. Sem um aprovador ligado, a regra de falha em
-  modo fechado já existente transforma essa escalada numa recusa.
+- Uma regra **restritiva** (deny / prompt) aplica-se quando o pedido toca em *qualquer* valor que ela indique; uma regra **permissiva** (allow) aplica-se apenas quando o pedido está *inteiramente* dentro dela, para que um caminho proibido não possa entrar ao lado de um inocente.
+- Uma regra que indica algo sobre o qual o pedido nada diz (uma regra de ramo contra uma ferramenta que não comunica o seu ramo) pergunta a uma pessoa em vez de adivinhar. Sem nenhum aprovador ligado, isso é uma negação.
 
-## O que uma regra de comando consegue e não consegue apanhar
-
-Uma regra `commandPrefix` corresponde num limite de palavra: `git push` abrange
-`git push origin main` e não `git pushx`. **Não** normaliza a shell. `git  push`
-(dois espaços), `cd sub && git push` e `GIT_DIR=… git push` são cadeias de
-caracteres todas diferentes e nenhuma delas corresponde a uma regra sobre
-`git push`.
-
-É um limite real e é dito em vez de disfarçado: as regras de comando são uma
-comodidade para o operador moldar o comportamento normal de um agente, **não**
-uma fronteira contra um agente adversário. As fronteiras são as classes de
-efeito (que uma ferramenta declara e não pode reescrever), a rede de comandos do
-modo por baixo do armazenamento de políticas e a sandbox do sistema operativo por
-baixo de ambas. Uma regra de comando que se resolve em `allow` nunca afrouxa
-nenhuma destas — a rede do modo corre depois e o seu `deny` é definitivo.
+Uma regra de comando corresponde no limite de uma palavra (`git push` abrange `git push origin main`, não `git pushx`) e não normaliza a shell: `cd sub && git push` é uma string diferente. As regras de comando moldam o comportamento corrente dos agentes; **não** são um limite contra um agente que oculta o que executa. Os limites são as classes de efeito, a política de comandos do modo e a sandbox do sistema operativo.
 
 ## Aprovações temporárias
 
-Cada cartão de aprovação que a ação de um agente levanta oferece **Aprovar durante 8 horas** quando a ação tem algo mais restrito do que a sua classe para indicar. Escolher esta opção escreve uma regra de política real, uma aprovação temporária, no mesmo armazenamento das regras que define, com proveniência `remembered` e uma expiração:
+Cada cartão de aprovação que a ação de um agente levanta oferece **Aprovar durante 8 horas** quando a ação tem algo mais restrito do que a sua classe para indicar. Escolher esta opção escreve uma regra de política real, uma aprovação temporária, no mesmo armazenamento das regras que define:
 
 - **Com âmbito.** Fica escrita para o espaço de onde veio a pergunta. Só a resposta de um administrador pode ser escrita para todo o espaço de trabalho.
 - **Restrita.** Indica uma família de branches (aprovar um push para `feature/login` abrange `feature/**`, não `main`), uma pasta, um host, o comando exato ou a ferramenta. Um commit é a única ação aprovada como classe, para esse espaço: não há nada mais restrito para indicar.
 - **Autorrevogável.** Termina ao fim de oito horas, e pode ser revogada mais cedo na página de permissões dos agentes.
 
-Uma aprovação temporária só dispensa uma pergunta. Responde a uma decisão Perguntar primeiro definida no seu próprio âmbito ou num mais amplo, e nunca a uma negação, seja qual for o âmbito de onde ela venha. Fica guardada junto da regra que define para a ação, por isso alterar essa regra deixa a aprovação no lugar, e revogar a aprovação deixa a regra.
+Uma aprovação temporária só dispensa uma pergunta. Responde a uma decisão Perguntar primeiro definida no seu próprio âmbito ou num mais amplo, e nunca a uma negação, seja qual for o âmbito de onde ela venha. Alterar a regra para a ação deixa a aprovação no lugar, e revogar a aprovação deixa a regra.
 
 Alguns controlos perguntam por si próprios depois de a política ter permitido uma chamada: a aprovação declarada pela própria ferramenta, ou a rede de comandos de um modo. Só dispensam a pergunta para uma aprovação temporária que indique exatamente essa ferramenta ou esse comando. Pôr a ação em permitir não os silencia.
 
-Três cartões mantêm dois botões, porque não há nada a levar para a frente: deixar o sandbox executar programas a partir de uma pasta (aprová-la já é uma concessão guardada que pode revogar), uma operação destrutiva que confirma uma vez, e a instalação de uma skill (uma skill alterada deve voltar a perguntar).
-
-## Níveis de aplicação
-
-Cada regra tem um:
-
-- **advisory** — allow, mas regista que a regra correspondeu. Este é o caminho de
-  adoção: implemente uma regra estrita em modo **advisory**, leia o registo de
-  auditoria durante uma semana para ver exatamente o que ela *teria* bloqueado e
-  só depois promova-a. Sem este nível, as políticas estritas nunca chegam a ser
-  ativadas.
-- **soft** — deny, anulável por quem detenha a permissão de substituição, com uma
-  justificação registada. A substituição é, ela própria, um evento auditado.
-- **hard** (a predefinição) — deny. Nada a anula.
-
 ## O nível gerido
 
-Um operador da instalação pode fixar políticas que nenhum administrador de espaço
-de trabalho consegue afrouxar. As regras geridas vivem no lado do servidor e são
-combinadas da forma **mais restritiva** com a cadeia de cada espaço de trabalho —
-não são um âmbito à cabeça dessa cadeia, porque um `allow` gerido à cabeça da
-cadeia permitiria que a instalação se sobrepusesse a um deny de um espaço de
-trabalho, precisamente o contrário daquilo para que serve um mecanismo de
-restrição. Uma regra gerida só pode, por isso, apertar.
-
-Definir `CC_SERVER_MANAGED_POLICY` para um ficheiro JSON sobrepõe-se por completo
-às regras armazenadas, e é isso que permite a um operador fixar uma postura que
-nenhuma interface de administração consegue inverter — a resposta a "posso
-impedir os meus programadores de desativarem os controlos de segurança?".
+O proprietário do servidor pode fixar regras que nenhum administrador do espaço de trabalho consegue afrouxar, num ficheiro JSON indicado pela variável de ambiente `CC_SERVER_MANAGED_POLICY`. As regras geridas são combinadas com as de cada espaço de trabalho, prevalecendo **a mais restritiva** em cada caso, por isso só podem apertar.
 
 ## O dial de autonomia é um perfil, não um sistema paralelo
 
-O dial de autonomia por espaço é um perfil com nome sobre este mesmo armazenamento
-de políticas, não um segundo mecanismo. As suas três definições são armazenadas e
-enviadas como `proposeOnly`, `actWithApproval` e `actFreely` (as formas com hífen
-são apenas texto da interface e `autonomy.setForSpace` recusa tudo o resto).
-Deixá-lo por definir comporta-se como `actWithApproval`.
+A autonomia por espaço e por agente compõe-se com as regras depois de estas se resolverem. Não consegue transformar uma regra **Perguntar primeiro** ou **Negar** num sim silencioso.
 
-O que cada uma faz a uma decisão resolvida:
+- **Somente propor** recusa liminarmente todas as ações condicionadas, em todos os adaptadores. O agente continua a poder raciocinar e responder; simplesmente não pode agir e a sua mensagem explica porquê.
+- **Agir com aprovação** (e por definir) é o portão de aprovação em modo fechado descrito acima.
+- **Agir livremente** ignora as perguntas que nenhuma regra fez: a aprovação própria de uma ferramenta, como uma chamada à ferramenta de um servidor MCP externo numa execução do agente integrado. Um **Perguntar primeiro** de uma regra continua a perguntar, e um **Negar** continua a bloquear.
 
-- **`proposeOnly`** recusa liminarmente todas as ferramentas condicionadas. O
-  agente continua a poder raciocinar e responder; simplesmente não pode agir e a
-  sua mensagem explica porquê.
-- **`actWithApproval`** (e por definir) é o portão de aprovação em modo fechado
-  descrito acima.
-- **`actFreely`** pré-aprova tudo o que não tenha sido resolvido para um `deny`
-  de nível **hard**.
+A delegação entre agentes é protegida da mesma forma: um limite de profundidade de 3, deteção de ciclos, um **teto de autonomia** (um delegado nunca atua com mais autonomia do que o seu delegador) e um **envelope orçamental** (a delegação é debitada no orçamento restante do delegador e não pode criar mais).
 
-Esta última merece ser dita sem rodeios, em vez de suavizada: com `actFreely`,
-uma decisão `prompt` **não** é escalada para um aprovador — é permitida e não se
-pergunta a ninguém. Só uma regra `deny` explícita sobrevive ao dial. Assim,
-`actFreely` é uma concessão deliberada de autonomia e não uma definição de
-comodidade, e a regra de falha em modo fechado protege exatamente o caso em que
-isso importa (`actWithApproval`, a predefinição).
+## Onde as barreiras não chegam
 
-A delegação entre agentes é protegida no ponto de estrangulamento `delegate_task`
-pelas quatro barreiras: um limite de profundidade (3 por predefinição), deteção
-de ciclos, um **teto de autonomia** (um delegado nunca pode agir com mais
-autonomia do que o seu delegador — os privilégios não podem ser branqueados
-passando trabalho a um agente mais livre) e um **envelope orçamental** (a
-delegação é debitada no orçamento restante do delegador e não pode criar mais).
-Cada recusa é explícita e o motivo da barreira é devolvido ao agente tal e qual.
-
-## A matriz de honestidade dos adaptadores
-
-Nem todos os executores permitem que o Control Center intercete todas as ações.
-As CLIs de agentes externos executam algumas ferramentas nativamente, no próprio
-processo, onde não pode existir nenhum portão. Em vez de fingir o contrário, cada
-adaptador transporta uma **matriz de honestidade**: por adaptador, se o Control
-Center filtra a superfície de ferramentas, interceta chamadas de ferramentas,
-observa o contrato de conclusão, consegue ver as ferramentas nativas do executor
-e se as ferramentas em processo são abrangidas por um perfil de sandbox.
-
-Vale a pena ler duas entradas antes de confiar numa configuração. O harness
-integrado declara que as suas ferramentas de ficheiros em processo **não** estão
-em sandbox — a superfície de ferramentas e este motor de políticas são a única
-fronteira de sistema de ficheiros de que dispõe. O Claude Code declara que as suas
-próprias chamadas de ferramentas **não** são intercetáveis, porque é lançado com
-`--dangerously-skip-permissions`; o Control Center vê as suas chamadas `mcp__*` e, através de um hook, as suas linhas de comandos `Bash`, enquanto as suas próprias ferramentas de leitura, escrita e edição correm sem serem vistas.
-
-O ecrã de configurações mostra esta matriz, porque a única falha imperdoável num
-sistema de barreiras é reivindicar uma cobertura que não existe.
-
-## Sondar a política antes que ela morda
-
-As barreiras estão em **Configurações → Espaço de trabalho → Permissões dos
-agentes** (`/workspaces/<id>/settings/workspace/permissions`). O ecrã tem a
-matriz de políticas onde as regras são escritas, modelos de política, uma sonda
-«E se?», o registo de auditoria de autorização e a matriz de honestidade dos
-adaptadores.
-
-A sonda recebe uma classe de ação (ou um comando) e um âmbito e mostra qual foi a
-regra que decidiu e porquê. Como a resolução é pura e determinística — mesma ação,
-mesmo âmbito, mesma decisão — a resposta da sonda é a resposta que o agente vai
-receber.
+Nem todos os executores deixam o Control Center ver todas as ações. O Claude Code executa as suas próprias ferramentas de leitura no seu próprio processo, onde nenhuma barreira pode estar: o Control Center vê as suas chamadas `Bash`, de escrita de ficheiros e web através de um hook, e as ferramentas que disponibiliza, mas nunca as suas leituras. As ferramentas de ficheiros do agente integrado não estão em sandbox, pelo que a superfície de ferramentas e este motor são o seu único limite de ficheiros. Quando um adaptador não consegue impor sozinho um modo só de leitura, um distintivo junto ao seletor de modo no espaço indica-o.
 
 ## Conceitos relacionados
 
 - [Sandbox e segurança](/pt-PT/manual/conceitos/sandbox-e-seguranca/): o que
   realmente limita uma execução de agente e até onde chega o piso do sistema
   operativo por baixo deste motor
+- [Autorização](/pt-PT/manual/conceitos/autorizacao/): quem pode fazer o quê, e o registo de auditoria onde aterra cada decisão
 - [Modo de código](/pt-PT/manual/conceitos/modo-de-codigo/): scripts cujas chamadas de ferramentas passam todas por este motor
 - [Multijogador — identidade, pertença e presença](/pt-PT/manual/conceitos/multijogador/):
   espaços, principais e onde vive o dial de autonomia

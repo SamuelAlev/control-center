@@ -1,0 +1,67 @@
+---
+title: Mitglieder einladen und verwalten
+description: Personen zu einem Arbeitsbereich einladen, ihre Rolle und ihren Repository-Zugriff festlegen, den Besitz übertragen und ein Mitglied entfernen.
+slug: de-DE/handbuch/anleitungen/mitglieder-verwalten
+sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+---
+
+Für alles auf dieser Seite außer **Profil und Identität** brauchst du die Rolle eines Arbeitsbereichs-Admins. Mitglieder findest du unter **Einstellungen → Arbeitsbereich → Mitglieder**.
+
+## Jemanden einladen
+
+1. Öffne **Einstellungen → Arbeitsbereich → Mitglieder** und klicke auf **Mitglied einladen**.
+2. Wähle eine **Rolle**: **Mitglied**, **Admin**, **Betrachter** oder **Gast**.
+3. Wähle, wann die Einladung **Läuft ab in** ist: **1 Tag**, **7 Tage** oder **30 Tage**.
+4. Markiere unter **Repository-Zugriff** jedes Repository, das du teilen willst, und wähle **Lesen**, **Review** oder **Schreiben**. Repositories, die du nicht markierst, bleiben für sie verborgen.
+5. Klicke auf **Einladung erstellen**.
+6. Sende den **Einladungslink** oder den **Einmalcode**, oder lass sie den QR-Code scannen. Der Code wird nur einmal angezeigt.
+
+Die Person öffnet den Link oder fügt den Code unter **Einladungscode** ein, wenn sie sich mit deinem Server verbindet. Damit werden ihr Konto angelegt und ihr Gerät gekoppelt.
+
+Wenn der Dialog **Die Einladung verweist auf eine lokale Adresse** anzeigt, können Personen auf anderen Rechnern deinen Server noch nicht erreichen. Siehe [Sicherstellen, dass der Server erreichbar ist](/de-DE/handbuch/anleitungen/remote-server-verbinden/#prüfe-ob-der-server-erreichbar-ist).
+
+Einladungen bleiben mit ihrem Status unter der Mitgliederliste aufgeführt. **Widerrufen** storniert eine offene Einladung.
+
+## Rolle oder Repository-Zugriff ändern
+
+Wähle in der Zeile eines Mitglieds über das Rollenmenü eine neue Rolle, oder klicke auf **Repository-Zugriff**, um seine Stufe je Repository festzulegen.
+
+| Rolle    | Darf                                                                                                       |
+| --- | --- |
+| **Verantwortlich** | Alles, einschließlich Löschen des Arbeitsbereichs. Einer pro Arbeitsbereich. |
+| **Admin** | Mitglieder, Einladungen, Einstellungen und destruktive Vorgänge verwalten. |
+| **Mitglied** | Tägliche Arbeit: Nachrichten, Tickets, Agentenläufe. |
+| **Betrachter**, **Gast** | Nur lesen. Dateien, die nach Geheimnissen aussehen, etwa `.env`, sind vor ihnen verborgen. |
+
+Nur der Verantwortliche kann die Rolle eines anderen Admins ändern. Ein Repository-Zugriff öffnet Code nur, wenn auch das eigene Forge-Konto des Mitglieds das Repository lesen kann. Falls nicht, wird der Zugriff mit einer Warnung gespeichert, etwa „Gespeichert. Ihr GitHub-Konto kann dieses Repository noch nicht lesen, daher bleibt es vor ihnen verborgen.“ Siehe [Autorisierung](/de-DE/handbuch/konzepte/autorisierung/#code-folgt-dem-code-host).
+
+## Besitz übertragen
+
+Der Verantwortliche übergibt den Arbeitsbereich an einen bestehenden Admin: Mache ihn zuerst zum **Admin**, klicke dann in seiner Zeile auf **Besitz übertragen** und bestätige. Du wirst selbst Admin.
+
+## Ein Mitglied entfernen
+
+Klicke in seiner Zeile auf **Entfernen** und bestätige. Es verliert sofort den Zugriff samt seinen Repository-Zugriffen. In diesem Arbeitsbereich gilt außerdem:
+
+- Läufe, die in seinem Auftrag handeln, werden gestoppt,
+- seine anstehenden Wakes werden abgebrochen und seine aktiven Ziele pausiert,
+- seine wartenden Steuerungsnachrichten werden gelöscht.
+
+Ist er der einzige Verantwortliche für Dokumente, fordert dich der Dialog auf, einen **Neuen Eigentümer** für sie auszuwählen; ohne einen wird das Entfernen abgelehnt.
+
+Der Verantwortliche kann nicht entfernt werden (übertrage zuerst den Besitz), und nur der Verantwortliche kann einen Admin entfernen.
+
+## Dein Profil für diesen Arbeitsbereich festlegen
+
+Unter **Einstellungen → Arbeitsbereich → Profil und Identität** stehen dein **Anzeigename**, deine **E-Mail**, dein **Git-Autorname** und deine **Git-Autor-E-Mail** in diesem Arbeitsbereich. Leere Felder verwenden die Werte deines Kontos. Der Git-Autor wird für deine Commits nur verwendet, wenn deine Forge-Anmeldung keine verifizierte Adresse liefert.
+
+## Verwandte Anleitungen
+
+- [Ein Gerät koppeln](/de-DE/handbuch/anleitungen/geraet-koppeln/)
+- [Repos zu einem Arbeitsbereich hinzufügen](/de-DE/handbuch/anleitungen/repos-hinzufuegen/)
+- [Dokumente und Canvases schreiben](/de-DE/handbuch/anleitungen/dokumente/)
+
+## Verwandte Konzepte
+
+- [Berechtigungen](/de-DE/handbuch/konzepte/autorisierung/)
+- [Multiplayer](/de-DE/handbuch/konzepte/multiplayer/)

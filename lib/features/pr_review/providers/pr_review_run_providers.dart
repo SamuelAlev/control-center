@@ -11,8 +11,8 @@ import 'package:control_center/features/pr_review/providers/review_studio_provid
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The template every AI review runs on.
-const String kPrReviewTemplateId = 'pr_review';
+/// The pipeline every AI review runs on.
+const String kPrReviewPipelineId = 'pr_review';
 
 /// Identifies a pull request the way its review is actually findable: by the
 /// repo it is in and its number.
@@ -79,7 +79,7 @@ final prReviewRunProvider = Provider.autoDispose
           const <PipelineRun>[];
       PipelineRun? latest;
       for (final run in runs) {
-        if (run.templateId != kPrReviewTemplateId) {
+        if (run.pipelineId != kPrReviewPipelineId) {
           continue;
         }
         final payload = run.triggerPayload;

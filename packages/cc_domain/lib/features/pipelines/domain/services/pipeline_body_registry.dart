@@ -1,13 +1,13 @@
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart'
     show PipelineStepDefinition;
 import 'package:cc_domain/features/pipelines/domain/entities/step_result.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart'
-    show PipelineTemplateRepository;
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart'
+    show PipelineRepository;
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.dart';
 
 /// Maps `bodyKey` strings to step body closures.
 ///
-/// Templates live in the database (see [PipelineTemplateRepository]); only
+/// Pipelines live in the database (see [PipelineRepository]); only
 /// the executable bodies stay in code, registered here at app startup.
 /// The engine looks up a step's body by [PipelineStepDefinition.bodyKey].
 class PipelineBodyRegistry {

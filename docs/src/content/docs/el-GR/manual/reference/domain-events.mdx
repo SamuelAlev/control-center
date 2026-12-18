@@ -1,265 +1,107 @@
 ---
 title: Γεγονότα τομέα
-description: Πλήρης κατάλογος των 54 γεγονότων τομέα, των φορτίων τους και των συνδρομητών στην πλευρά του διακομιστή που τα καταναλώνουν.
+description: Κάθε συμβάν τομέα, ποια από αυτά μπορούν να ξεκινήσουν ένα pipeline και οι μεταβλητές που παραδίδει κάθε trigger σε μια εκτέλεση.
 slug: el-GR/εγχειρίδιο/αναφορά/γεγονότα-τομέα
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## Δίαυλος γεγονότων
+Κάτι που συμβαίνει στο Control Center (ένα pull request που συγχωνεύεται, ένα εισιτήριο που ανατίθεται, ένα περιβάλλον που γίνεται έτοιμο) δημοσιεύεται ως συμβάν τομέα. Είκοσι τέσσερα από αυτά μπορούν να ξεκινήσουν ένα pipeline μέσω trigger συμβάντος· τίποτα άλλο δεν μπορεί. Μια εκτέλεση διαβάζει τα δεδομένα του συμβάντος ως μεταβλητές `{{key}}` σε prompts, σενάρια και συνθήκες.
 
-Ο `DomainEventBus` είναι ένας ενδοδιεργασιακός δίαυλος δημοσίευσης/συνδρομής με εκπομπή. Οι εκδότες καλούν `publish(event)`· οι συνδρομητές καταναλώνουν μια ροή `on<T>()` με τύπο. Κάθε γεγονός υλοποιεί το `DomainEvent` και φέρει `occurredAt`.
+Όσο μια εκτέλεση που ξεκίνησε ένα συμβάν εξακολουθεί να τρέχει, το ίδιο συμβάν ξανά δεν ξεκινά δεύτερη εκτέλεση εκείνου του pipeline. **Ο χώρος διαγράφηκε**, **Ο χώρος αρχειοθετήθηκε** και **Η διεργασία περιβάλλοντος τερματίστηκε** δεν μεταφέρουν τίποτα για αντιστοίχιση, οπότε κάθε παράδοση ξεκινά μια εκτέλεση.
 
-**Ο δίαυλος εκτελείται μέσα στο `cc_server`.** Κάθε εκδότης και κάθε ενεργός συνδρομητής βρίσκεται εκεί. Κανένας πελάτης δεν βλέπει αυτόν τον δίαυλο — ο διακομιστής προωθεί ένα επιμελημένο υποσύνολο ως πλαίσια JSON-RPC `notifications/*`, φιλτραρισμένα ανά συνδρομητή με βάση την ιδιότητα μέλους στον χώρο εργασίας.
+## Συμβάντα trigger
 
-| Μέτρηση                                                     | Αριθμός                                       |
-| ----------------------------------------------------------- | --------------------------------------------- |
-| Συγκεκριμένες κλάσεις γεγονότων                             | 54                                          |
-| Αρχεία προέλευσης (`packages/cc_domain/lib/core/domain/events/`) | 14 (συν το `domain_event_bus.dart`)           |
-| Αφηρημένες βάσεις που δεν δημοσιεύονται ποτέ απευθείας      | 1 (`TaskLifecycleEvent`, μια σφραγισμένη ιεραρχία) |
+Η ετικέτα του επιλογέα είναι αυτό που δείχνει η βιβλιοθήκη κόμβων του επεξεργαστή· ο τύπος συμβάντος είναι αυτό που αποθηκεύεται στο trigger.
 
-Κάθε γεγονός στον παρακάτω κατάλογο ζει σε εκείνον τον έναν κατάλογο· δεν υπάρχουν γεγονότα τομέα δηλωμένα αλλού.
+### Pull requests
 
-## Γεγονότα χώρου εργασίας, πράκτορα και αποθετηρίου
+| Ετικέτα επιλογέα | Τύπος συμβάντος | Ενεργοποιείται όταν | Μεταβλητές | Ενσωματωμένος ακροατής |
+| --- | --- | --- | --- | --- |
+| Εξωτερικό PR ανοίχτηκε | `ExternalPrDetected` | Ένα pull request άνοιξε στην πλατφόρμα κώδικα, και όχι από το Control Center | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| PR δημοσιεύτηκε | `PullRequestPublished` | Ένα pull request άνοιξε από το Control Center ή από πράκτορα | `pr_id`, `repo_owner`, `repo_name` | |
+| Άλλαξε η κατάσταση του PR | `PullRequestStatusChanged` | Το pull request συγχωνεύεται, κλείνει, ανοίγει, ανοίγει ξανά ή εγκρίνεται | `status`; `pr_id`, `repo_full_name`, `pr_number` όταν είναι γνωστά | `release_notes` (φιλτραρισμένο σε `merged`) |
+| PR συγχωνεύτηκε | `PrMerged` | Το pull request συγχωνεύεται, και όχι κλείνει ή ανοίγει ξανά | `pr_id`, `agent_id` | |
+| Άλλαξε η κεφαλή του PR | `PrHeadChanged` | Νέα commits γίνονται push σε ένα ανοιχτό pull request | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| Η ανασκόπηση έγινε παρωχημένη | `ReviewBecameStale` | Νέα commits μετακινούν το pull request πέρα από το commit που διάβασε μια ολοκληρωμένη αυτόματη ανασκόπηση AI | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
 
-| Γεγονός             | Φορτίο                                                 | Ενεργοποιείται όταν                                     |
-| ------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| `WorkspaceCreated`  | `workspaceId`                                          | Δημιουργείται χώρος εργασίας                            |
-| `AgentRunCompleted` | `agentId`, `runId?`, `workspaceId?`, `conversationId?` | Η ροή διεργασίας του πράκτορα τελειώνει, πριν γραφτεί η τελική κατάσταση. Κρατιέται μόνο για τη γέφυρα της συνομιλίας PR και τα αναλυτικά |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | Γράφεται η τελική κατάσταση μιας εκτέλεσης· δημοσιεύεται ακριβώς μία φορά ανά εκτέλεση. Το `endReason` είναι `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` ή `serverStopped`. Η εκτέλεση ενός υποπράκτορα δεν δημοσιεύει τίποτα |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | Ένας στόχος τελειώνει, ή αρχίζει να περιμένει την ανασκόπηση ενός ατόμου |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | Ένα χρονοδιάγραμμα ή μια παρακολούθηση τελειώνει (ενεργοποιήθηκε η μία φορά της, έληξε, εξάντλησε τις εκτελέσεις ή το κόστος της, ακυρώθηκε, τελείωσε ο στόχος της, έφυγε το άτομό της) |
-| `AgentAwaitingInput` | `workspaceId`, `kind`, `summary`, `spaceId?`, `conversationId?`, `agentId?`, `agentName?` | Ένας πράκτορας αρχίζει να περιμένει έναν άνθρωπο: μια έγκριση, μια ερώτηση `ask_user` ή μια εκτέλεση σταματημένη λόγω διαπιστευτηρίων (το `kind` είναι `approval`, `question` ή `credential`) |
-| `RepoAdded`         | `repoId`, `path`, `workspaceId`                        | Καταχωρίζεται ένα αποθετήριο· ενεργοποιεί ευρετηρίαση κώδικα στο παρασκήνιο |
-| `SkillUpdated`      | `workspaceId`, `slug`, `origin`, `computedHash`, `scanVerdict?` | Μια δεξιότητα εγκαθίσταται ή ενημερώνεται, φέροντας το πόρισμα σάρωσης της αλυσίδας εφοδιασμού της |
+Το **Άλλαξε η κατάσταση του PR** είναι το μόνο trigger συμβάντος με φίλτρο στον επεξεργαστή: επιλέξτε μία ή περισσότερες καταστάσεις κάτω από **Μόνο όταν η κατάσταση είναι**.
 
-## Γεγονότα PR και ανασκόπησης
+### Εισιτήρια
 
-Το πρώτο μπλοκ είναι ο κύκλος ζωής του ίδιου του PR. Το δεύτερο είναι η **παρακολούθηση PR που συντάξατε**: σήματα για ένα PR που ανοίξατε *εσείς*, καθένα από τα οποία φέρει `forUserId`, ώστε ο περιοδικός έλεγχος να τα δρομολογεί στο πρόσωπο που αφορούν αντί να τα εκπέμπει σε όλους.
+| Ετικέτα επιλογέα | Τύπος συμβάντος | Ενεργοποιείται όταν | Μεταβλητές | Ενσωματωμένος ακροατής |
+| --- | --- | --- | --- | --- |
+| Δημιουργήθηκε εισιτήριο | `TicketCreated` | Δημιουργείται ένα εισιτήριο σε αυτόν τον χώρο εργασίας | `ticket_id` | |
+| Άλλαξε η κατάσταση εισιτηρίου | `TicketStatusChanged` | Ένα εισιτήριο μετακινείται ανάμεσα σε καταστάσεις | `ticket_id`, `from`, `to` | |
+| Ανατέθηκε εισιτήριο | `TicketAssigned` | Ένα εισιτήριο ανατίθεται σε άτομο, πράκτορα ή ομάδα | `ticket_id`, `ticket_title`; `ticket_body`, `ticket_url` όταν έχουν οριστεί | `ticket_to_pr` |
+| Ολοκληρώθηκε εισιτήριο | `TicketCompleted` | Ένα εισιτήριο ολοκληρώνεται με επιτυχία | `ticket_id` | |
+| Ticket απέτυχε | `TicketFailed` | Μια εκτέλεση agent απέτυχε και το ticket σημειώνεται ως αποτυχημένο | `ticket_id`, `error_message` | |
+| Ticket ακυρώθηκε | `TicketCancelled` | Ένα ticket ακυρώνεται και δεν θα συνεχιστεί | `ticket_id` | |
 
-| Γεγονός                    | Φορτίο                                                                   | Ενεργοποιείται όταν                                                                                                                 |
-| -------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `PullRequestPublished`     | `prId`, `workspaceId`, `repoOwner`, `repoName`                           | Ο πράκτορας ανοίγει ένα PR                                                                                                          |
-| `PullRequestStatusChanged` | `status`, `workspaceId`, `prId?`, `repoFullName?`, `prNumber?`           | PR συγχωνεύτηκε/έκλεισε/άνοιξε/ξανάνοιξε/εγκρίθηκε                                                                                  |
-| `PrMerged`                 | `prId`, `workspaceId`, `agentId`                                         | Το PR συγχωνεύεται — ένα στενό σήμα μόνο για συγχώνευση, που διατηρείται για αναλυτικά στοιχεία/ειδοποιήσεις                        |
-| `PrReviewRequested`        | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | Το GitHub ζητά την ανασκόπηση του χρήστη του διακομιστή (περιοδικός έλεγχος ειδοποιήσεων, `review_requested`)                        |
-| `PrMentioned`              | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | Ο χρήστης του διακομιστή αναφέρεται σε ένα PR (περιοδικός έλεγχος ειδοποιήσεων, `mention`)                                          |
-| `ExternalPrMerged`         | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `mergedByLogin?` | Ένα εξωτερικά παρακολουθούμενο PR (χωρίς πράκτορα) συγχωνεύτηκε, εντοπισμένο από τον περιοδικό έλεγχο ειδοποιήσεων του GitHub· αντιστοιχίζεται στην κατηγορία ειδοποίησης `prMerged` |
-| `ExternalPrDetected`       | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `author`, `workspaceId?` | PR χωρίς πράκτορα που βρέθηκε μέσω περιοδικού ελέγχου — μόνο για pipeline (τροφοδοτεί το `external_pr_welcome`), δεν εγείρει ειδοποίηση |
-| `PrHeadChanged`            | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `previousHeadSha`, `headSha`, `workspaceId` | Το head SHA του PR μετακινήθηκε — ο συντάκτης έκανε push                                                       |
-| `ReviewBecameStale`        | `workspaceId`, `spaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `reviewedHeadSha`, `headSha` | Μια ολοκληρωμένη ανασκόπηση με AI δεν περιγράφει πλέον το PR που ανασκόπησε. Ενεργοποιείται μόνο όταν υπάρχει ανασκόπηση για την αντικατασταθείσα υποβολή, ώστε να παραμένει σήμα και όχι ειδοποίηση σε κάθε push |
+### Χώροι και μηνύματα
 
-### Η παρακολούθηση PR που συντάξατε
+| Ετικέτα επιλογέα | Τύπος συμβάντος | Ενεργοποιείται όταν | Μεταβλητές | Ενσωματωμένος ακροατής |
+| --- | --- | --- | --- | --- |
+| Ελήφθη μήνυμα | `MessageReceived` | Ένα νέο μήνυμα φτάνει σε έναν χώρο | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| Ο χώρος διαγράφηκε | `SpaceDeleted` | Ένας χώρος διαγράφεται | `space_id` | `pr_merged_cleanup` |
+| Ο χώρος αρχειοθετήθηκε | `SpaceArchived` | Ένας χώρος αρχειοθετείται | `space_id` | |
+| Άλλαξε η παροχή του χώρου | `SpaceProvisioningChanged` | Η ρύθμιση των worktrees ενός χώρου ξεκινά, ολοκληρώνεται ή αποτυγχάνει | `space_id`, `status` | |
 
-Και τα έξι φέρουν `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle` και ένα προαιρετικό `forUserId`.
+### Περιβάλλοντα
 
-| Γεγονός                   | Πρόσθετο φορτίο                                                                      | Ενεργοποιείται όταν                                                              |
-| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `PrMergeReadinessChanged` | `ready`, `reason`                                                                    | Ένα PR που συντάξατε έγινε συγχωνεύσιμο ή έπαψε να είναι                       |
-| `PrReviewDecisionChanged` | `decision`, `reviewersRemaining`, `approverLogin?`                                   | Κάποιος ενέκρινε, ζήτησε αλλαγές ή είδε την έγκρισή του να ακυρώνεται          |
-| `PrChecksStatusChanged`   | `failing`, `failingCheckName?`, `failingCheckUrl?`                                   | Το CI έγινε κόκκινο ή ανέκαμψε                                                 |
-| `PrCommentMentioned`      | `commentId`, `authorLogin`, `bodyPreview`, `isReviewComment`, `threadId?`, `path?`, `line?` | Κάποιος σας ανέφερε σε σχόλιο PR ή σε σχόλιο ανασκόπησης                   |
-| `PrThreadReplied`         | `commentId`, `authorLogin`, `bodyPreview`, `threadId?`, `path?`, `line?`             | Κάποιος απάντησε σε νήμα ανασκόπησης στο οποίο συμμετέχετε                     |
-| `PrThreadResolved`        | `threadId`, `commentId?`, `path?`, `line?`                                           | Κάποιος έκλεισε νήμα ανασκόπησης στο οποίο συμμετέχετε                         |
+| Ετικέτα επιλογέα | Τύπος συμβάντος | Ενεργοποιείται όταν | Μεταβλητές | Ενσωματωμένος ακροατής |
+| --- | --- | --- | --- | --- |
+| Άλλαξε η κατάσταση περιβάλλοντος | `EnvironmentStatusChanged` | Ένα περιβάλλον χώρου μεταβαίνει σε νέα κατάσταση | `space_id`, `environment_id`, `status` | |
+| Το περιβάλλον είναι έτοιμο | `EnvironmentReady` | Ένα περιβάλλον χώρου έχει ξεκινήσει και μπορεί να χρησιμοποιηθεί | `space_id`, `environment_id`; `url` όταν έχει διεύθυνση | |
+| Το περιβάλλον διαγράφηκε | `EnvironmentDestroyed` | Ένα περιβάλλον χώρου αποσυναρμολογείται | `space_id`, `environment_id` | |
+| Η διεργασία περιβάλλοντος τερμάτισε | `EnvironmentProcessExited` | Τερματίζει μια διεργασία που εκτελεί ένα περιβάλλον | `space_id`, `environment_id`, `component_id`, `exit_code` | |
 
-### Η παρακολούθηση pull request
+### Χώρος εργασίας
 
-Δημοσιεύεται από τον ανοιχτό poller pull request για κάθε pull request που ελέγχει, όποιος κι αν το έγραψε, για τις παρακολουθήσεις `on:pr_*` των πρακτόρων. Και τα τρία φέρουν `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `headRef` και `authorLogin`.
+| Ετικέτα επιλογέα | Τύπος συμβάντος | Ενεργοποιείται όταν | Μεταβλητές | Ενσωματωμένος ακροατής |
+| --- | --- | --- | --- | --- |
+| Προστέθηκε αποθετήριο | `RepoAdded` | Ένα αποθετήριο συνδέεται με αυτόν τον χώρο εργασίας | `repo_id`, `repo_local_path`, `repo_name` (το όνομα φακέλου του checkout), `analyze_architecture` (πάντα αληθές) | `index_code` |
+| Το skill ενημερώθηκε | `SkillUpdated` | Ένα skill εγκαθίσταται ή ενημερώνεται | `slug`, `origin`, `computed_hash`; `scan_verdict` όταν σαρώνεται | `skill_analysis` |
+| Υπέρβαση ορίου δαπάνης | `BudgetThresholdCrossed` | Ξεπερνιέται το όριο δαπάνης ενός χώρου εργασίας ή ενός agent | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| Η εγγραφή συνάντησης σταμάτησε | `MeetingRecordingStopped` | Ολοκληρώνεται η εγγραφή μιας συνάντησης | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
 
-| Γεγονός | Πρόσθετο φορτίο | Ενεργοποιείται όταν |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | Τελείωσε κάθε έλεγχος της κεφαλής του pull request |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | Το pull request πήρε ανασκόπηση ή νέα σχόλια |
-| `PrWatchClosed` | `merged` | Το pull request συγχωνεύτηκε ή έκλεισε |
+## Άλλες εκκινήσεις
 
-## Γεγονότα μηνυμάτων
+| Έναρξη | Μεταβλητές |
+| --- | --- |
+| Χειροκίνητη εκτέλεση | Οι δηλωμένες είσοδοι του pipeline, με τα κλειδιά τους. Μια είσοδος **Αποθετήριο** ορίζει τα `repo_id`, `repo_local_path` και `repo_full_name`, καθώς και τα `repo_owner` και `repo_name` όταν το αποθετήριο έχει απομακρυσμένο forge |
+| Χρονοπρογραμματισμός | `trigger_id`, `planned_at` (πότε έπρεπε να εκτελεστεί η εκτέλεση, ISO 8601) |
+| Webhook | `trigger_id`, `raw_body`; `payload` (το σώμα αποκωδικοποιημένο, όταν είναι αντικείμενο JSON) και `eventAction` (όταν ο αποστολέας το ονομάζει) |
 
-| Γεγονός                    | Φορτίο                                                                                                                       | Ενεργοποιείται όταν                                                                                                                                                                            |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageReceived`          | `spaceId`, `messageId`, `senderName`, `contentPreview`, `isAgentMessage`, `workspaceId?`, `mentions`, `requestedByUserId?`, `senderUserId?` | Φτάνει νέο μήνυμα                                                                                                                                                        |
-| `SpaceCreated`             | `spaceId`, `workspaceId`                                                                                                     | Δημιουργείται χώρος                                                                                                                                                                          |
-| `SpaceDeleted`             | `spaceId`, `workspaceId`                                                                                                     | Διαγράφεται χώρος                                                                                                                                                                            |
-| `SpaceProvisioningChanged` | `workspaceId`, `spaceId`, `status`, `step?`                                                                                  | Ο χώρος εργασίας του χώρου εισέρχεται σε παροχή, φτάνει σε ένα βήμα (κλωνοποίηση αποθετηρίου, checkout PR, ρύθμιση πράκτορα) ή μεταπίπτει σε έτοιμο/αποτυχημένο — η γέφυρα συνομιλίας το αφηγείται στην κάρτα εργασίας της |
+## Μεταβλητές που έχει κάθε εκτέλεση
 
-## Γεγονότα εισιτηρίων
+| Μεταβλητή | Περιγραφή |
+| --- | --- |
+| `workspace_id` | Ο χώρος εργασίας στον οποίο εκτελείται το pipeline |
+| `pipeline_run_id` | Αυτή η εκτέλεση |
+| `step_id` | Το βήμα που τη διαβάζει |
+| `requested_by_user_id` | Το μέλος που ξεκίνησε την εκτέλεση· λείπει όταν την ξεκίνησε ένα συμβάν, ένας χρονοπρογραμματισμός ή ένα webhook |
 
-| Γεγονός                | Φορτίο                                                                                                                       | Ενεργοποιείται όταν                            |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `TicketCreated`        | `ticketId`, `workspaceId`                                                                                                    | Δημιουργείται εισιτήριο                    |
-| `TicketAssigned`       | `ticketId`, `ticketTitle`, `ticketBody?`, `ticketUrl?`, `assignedAgentId?`, `assigneeType`, `assignedTeamId?`, `workspaceId` | Το εισιτήριο ανατίθεται σε υποκείμενο ή ομάδα |
-| `TicketCompleted`      | `ticketId`                                                                                                                   | Η εργασία ολοκληρώνεται (τελικό)           |
-| `TicketFailed`         | `ticketId`, `errorMessage`                                                                                                   | Ο πράκτορας αποτυγχάνει (τελικό)           |
-| `TicketCancelled`      | `ticketId`                                                                                                                   | Το εισιτήριο ακυρώνεται (τελικό)           |
-| `TicketStatusChanged`  | `ticketId`, `workspaceId`, `from`, `to`                                                                                      | Οποιαδήποτε αλλαγή κατάστασης              |
-| `TicketReassigned`     | `ticketId`, `workspaceId`, `fromAgentId?`, `toAgentId?`                                                                      | Το εισιτήριο ανατίθεται εκ νέου            |
-| `TicketDetailsUpdated` | `ticketId`, `workspaceId`                                                                                                    | Αλλάζει ο τίτλος, η περιγραφή ή η προτεραιότητα |
+Κάθε βήμα γράφει επίσης το αποτέλεσμά του κάτω από το δικό του **Κλειδί εξόδου**, το οποίο τα επόμενα βήματα διαβάζουν με τον ίδιο τρόπο. Η λίστα **Εισαγωγή μεταβλητής** του επεξεργαστή δείχνει τι μπορεί να διαβάσει ένα βήμα σε εκείνο το σημείο του γραφήματος.
 
-## Γεγονότα κύκλου ζωής εργασίας
+## Άλλα συμβάντα
 
-Η ενοποιημένη ροή κύκλου ζωής εργασιών — μία αποσταλμένη εκτέλεση πράκτορα, κλειδωμένη με το αναγνωριστικό του αρχείου καταγραφής εκτέλεσής της. Κάθε γεγονός φέρει `taskId`, ένα μονοτονικό `seq` ανά εργασία, `workspaceId?`, `agentId?` και μια `phase`· οι παρακάτω γραμμές παραθέτουν μόνο τα πρόσθετα πεδία.
+Αυτά τα συμβάντα ειδοποιούν άτομα, ενεργοποιούν agents ή ενημερώνουν την εφαρμογή, αλλά δεν μπορούν να ξεκινήσουν ένα pipeline.
 
-| Γεγονός                     | Φορτίο                       | Ενεργοποιείται όταν                                                                              |
-| --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `TaskDispatched`            | —                             | Η εργασία παραδίδεται σε ένα backend για εκτέλεση                                                |
-| `TaskRunning`               | —                             | Η εργασία άρχισε να παράγει έξοδο                                                                |
-| `TaskWaitingLocalDirectory` | `lockedPath`, `holderTaskId?` | Η εργασία σταθμεύει — μια άλλη εργασία κατέχει το κλείδωμα διαδρομής στον δίσκο που της χρειάζεται |
-| `TaskProgress`              | `note?`                       | Σημείο ελέγχου προόδου στα μισά της εκτέλεσης                                                    |
-| `TaskMessage`               | `messageType`, `content`      | Μήνυμα σε ροή (text/thinking/tool_use/tool_result/error)· αναφέρεται στη φάση `progress`         |
-| `TaskCompleted`             | `summary?`                    | Η εργασία ολοκληρώθηκε με επιτυχία                                                               |
-| `TaskFailed`                | `errorMessage`                | Η εργασία ολοκληρώθηκε με σφάλμα                                                                 |
-| `TaskCancelled`             | —                             | Η εργασία ακυρώθηκε πριν ολοκληρωθεί                                                             |
-
-Το enum `TaskPhase` έχει επίσης ένα μέλος `queued`, αλλά τίποτα δεν δημοσιεύει γεγονός ουράς — δεν υπάρχει κλάση `TaskQueued`. Το πρώτο παρατηρήσιμο πλαίσιο μιας εργασίας είναι το `TaskDispatched`.
-
-## Γεγονότα pipeline
-
-| Γεγονός                | Φορτίο                                       | Ενεργοποιείται όταν                                                          |
-| ---------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
-| `PipelineRunCompleted` | `workspaceId`, `pipelineRunId`, `templateId`  | Η εκτέλεση ολοκληρώνεται                                                    |
-| `PipelineRunCancelled` | `workspaceId`, `pipelineRunId`, `templateId`  | Η εκτέλεση ακυρώνεται (από τον χρήστη ή το σύστημα) — μια σκόπιμη διακοπή, όχι σφάλμα |
-| `PipelineRunFailed`    | `workspaceId`, `pipelineRunId`, `templateId`, `errorMessage` | Η εκτέλεση αποτυγχάνει                                        |
-
-Δημοσιεύονται μόνο τελικές μεταβάσεις. Δεν υπάρχει `PipelineRunStarted` ούτε γεγονός ανά βήμα: η πρόοδος ενός βήματος φτάνει στους πελάτες μέσα από τις δικές του γραμμές της εκτέλεσης και τη ροή κύκλου ζωής εργασίας όποιου πράκτορα απέστειλε, όχι μέσω του διαύλου.
-
-## Γεγονότα παρατηρησιμότητας
-
-| Γεγονός                  | Φορτίο                                                                                                   | Ενεργοποιείται όταν       |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `ActivityLogged`         | `id`, `actorType`, `actorId?`, `action`, `entityType`, `entityId?`, `details?`, `workspaceId?`, `runId?` | Δημιουργήθηκε καταχώριση στο ίχνος ελέγχου |
-| `BudgetThresholdCrossed` | `scopeType`, `scopeId`, `spentMicros`, `budgetMicros`, `isHardStop`                                        | Η δαπάνη υπερβαίνει το όριο |
-
-## Γεγονότα ταυτότητας και ιδιότητας μέλους
-
-| Γεγονός                      | Φορτίο                          | Ενεργοποιείται όταν                                                                                        |
-| ---------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `WorkspaceMemberAdded`       | `workspaceId`, `userId`, `role` | Ένας χρήστης μπαίνει σε έναν χώρο εργασίας (εξαργύρωση πρόσκλησης ή προσθήκη από διαχειριστή)             |
-| `WorkspaceMemberRemoved`     | `workspaceId`, `userId`         | Ένα μέλος αφαιρείται — οι ζωντανές συνεδρίες αυτού του χρήστη με εύρος τον χώρο εργασίας πρέπει να επανελέγξουν αμέσως την πρόσβαση |
-| `WorkspaceMemberRoleChanged` | `workspaceId`, `userId`, `role` | Ο ρόλος ενός μέλους αλλάζει                                                                               |
-
-Η ιδιότητα μέλους είναι ολόκληρη η επιφάνεια ταυτότητας στον δίαυλο. Η δημιουργία χρήστη και η ανάκληση συσκευής συμβαίνουν, αλλά δεν δημοσιεύονται ως γεγονότα τομέα — η ανάκληση επιβάλλεται απευθείας στις ζωντανές συνεδρίες αντί να δρομολογείται μέσω του διαύλου.
-
-## Γεγονότα ημερολογίου και συσκέψεων
-
-| Γεγονός                   | Φορτίο                                                                                 | Ενεργοποιείται όταν                                                                                          |
-| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `CalendarAuthExpired`     | `workspaceId`, `accountEmail`                                                          | Το OAuth refresh token ενός συνδεδεμένου λογαριασμού είναι μόνιμα άκυρο (δημοσιεύεται μία φορά ανά επεισόδιο αποσύνδεσης) |
-| `MeetingStartingSoon`     | `workspaceId`, `eventId`, `title`, `startTime`, `meetingUrl?`                          | Ένα γεγονός ημερολογίου ξεκινά εντός του διαμορφωμένου χρονικού περιθωρίου                                  |
-| `MeetingRecordingStopped` | `workspaceId`, `meetingId`, `title`, `userNotes`, `transcript`, `summaryInstructions?` | Μια καταγραφή σύσκεψης ολοκληρώνεται και ενεργοποιεί το ενσωματωμένο pipeline `meeting_summary`             |
-
-## Γεγονότα σταθμών
-
-| Γεγονός             | Φορτίο                                       | Ενεργοποιείται όταν                                                                                                                 |
-| ------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `RigClosedEvent`    | `workspaceId`, `rigId`, `reason`              | Ένας σταθμός χάθηκε, με τον λόγο κλεισίματός του· οι καταναλωτές δρουν μόνο στο `backendFailure` — κάθε άλλος λόγος είναι ζητημένος ή συνοδεύεται από ένα `RigReaped` |
-| `RigControlChanged` | `workspaceId`, `rigId`, `controller?`         | Ένας άνθρωπος πήρε αποκλειστικό έλεγχο ενός σταθμού ή τον επέστρεψε (`controller` null κατά την απελευθέρωση — το γεγονός δεν καταγράφει ποιος άφησε) |
-| `RigReaped`         | `workspaceId`, `rigId`, `reason`, `agentId?`  | Το σύστημα ανέκτησε μια μηχανή: αδράνεια, TTL ή αποβολή λόγω πίεσης μνήμης (αναφέρεται ως `idleTimeout`), μαζί με τον πράκτορα που την οδηγούσε |
-
-Το **άνοιγμα** ενός σταθμού δεν είναι γεγονός. Η εκκίνηση ολοκληρώνεται και η γραμμή του σταθμού μεταπίπτει σε έτοιμος· τίποτα δεν δημοσιεύεται, οπότε δεν υπάρχει `RigOpened` για να εγγραφείτε.
-
-## Υποτομείς χωρίς κανένα γεγονός
-
-Αρκετά υποσυστήματα που από έξω φαίνονται καθοδηγούμενα από γεγονότα δεν είναι. Παρατίθενται εδώ επειδή η απουσία τους είναι σχεδιαστική απόφαση που αξίζει να γνωρίζετε πριν αρχίσετε να ψάχνετε για άγκιστρο:
-
-| Υποτομέας         | Πώς κινείται αντ' αυτού η κατάσταση                                                                     |
-| ----------------- | --------------------------------------------------------------------------------------------------------- |
-| Μνήμη             | Τα `propose_fact` και τα συναφή γράφουν και επιστρέφουν· η ανάκληση διαβάζει. Τίποτα δεν δημοσιεύει όταν δημιουργείται ένα γεγονός ή μια σύγκρουση |
-| Ενορχήστρωση      | Η πρόταση, η έγκρισή της και η παραγόμενη εκτέλεση pipeline είναι γραμμές και κλήσεις RPC              |
-| Έγγραφα σχεδίου   | Το `submit_plan` γράφει μια αναθεώρηση· η έγκριση υλοποιεί μια ενορχήστρωση. Κανένα από τα δύο δεν ανακοινώνεται |
-| Τεχνουργήματα     | Τα `publish_artifact` / `revise_artifact` γράφουν αναθεωρήσεις απευθείας                                |
-| Εγκρίσεις         | Η κλιμάκωση χειρίζεται μέσα στην υπηρεσία ροής εγκρίσεων                                                |
-| Συγχρονισμός εισιτηρίων | Ο συντονιστής προμηθευτών εγγράφεται στα παραπάνω γεγονότα εισιτηρίων· τα εισερχόμενα webhooks εφαρμόζονται απευθείας |
-| Ανανέωση ημερολογίου | Ένας συγχρονισμός εισάγει ή ενημερώνει γεγονότα και ο πελάτης ξαναδιαβάζει· δεν υπάρχει εκπομπή ανανέωσης |
-
-## Συνδρομητές
-
-Κάθε συνδρομητής παρακάτω κατασκευάζεται μέσα στο `runCcServer` (ή σε μια υπηρεσία που αυτό χτίζει). Δεν υπάρχει συνδρομητής στην πλευρά του πελάτη.
-
-| Συνδρομητής                         | Γεγονότα που καταναλώνει                                                                             |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `WorkspaceSeeder`                   | `WorkspaceCreated`                                                                                   |
-| Αρχικός εφοδιασμός σουίτας αξιολόγησης (ενσωματωμένος) | `WorkspaceCreated`                                                                   |
-| Παροχή χώρου συνομιλίας (ενσωματωμένη) | `SpaceCreated`                                                                                    |
-| `PipelineTriggerDispatcher`         | Κάθε `DomainEvent`· κάθε ενεργοποιημένος ενεργοποιητής φιλτράρει για τον δικό του τύπο               |
-| `SubPipelineResumeListener`         | `PipelineRunCompleted`, `PipelineRunFailed`                                                          |
-| `PipelineCostRollupListener`        | `AgentRunSettled`                                                                                    |
-| `BudgetEvaluationListener`          | `AgentRunSettled`                                                                                    |
-| `MeetingSummaryReconciler`          | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` (μόνο εκτελέσεις `meeting_summary`) |
-| `PipelineStepResumeListener`        | `AgentRunSettled`                                                                                    |
-| `AgentRunTaskCompleter`             | `AgentRunSettled`                                                                                    |
-| `GoalSupervisor`                    | `AgentRunSettled` — αποφασίζει το επόμενο βήμα του στόχου                                            |
-| `CheckerDispatchListener`           | `AgentRunSettled` — βάζει τον ελεγκτή στην ουρά ως αφύπνιση· παραλείπει τα τμήματα και τις ανασκοπήσεις στόχων |
-| `TeamRoutingService`                | `AgentRunSettled`, `TicketAssigned`                                                                  |
-| `WakeQueueService` | `AgentRunSettled` — παραδίδει τις αφυπνίσεις που περίμεναν να τελειώσει η εκτέλεση |
-| `WakeRuleService` | `AgentRunSettled` (αυτορυθμιζόμενοι βρόχοι), `GoalSettled` (τερματίζει τα χρονοδιαγράμματα ενός στόχου), `PrWatch*`, `EnvironmentProcessExited`, `EnvironmentReady`, τα τέλη εισιτηρίων και εκτελέσεων pipeline (παρακολουθήσεις), `WorkspaceMemberRemoved` (τερματίζει τα χρονοδιαγράμματα αυτού του ατόμου) |
-| `PeerAskService` | `AgentRunSettled` — κλείνει τις ερωτήσεις που έκαναν οι πράκτορες ο ένας στον άλλο και ξυπνά όποιον ρώτησε |
-| `LimitParkService` | `AgentRunSettled` με `usageLimit` — περιμένει την επαναφορά του ορίου του παρόχου |
-| `ImprovementReviewService` | `GoalSettled` (ένας επαληθευμένος στόχος) και `AgentRunSettled` — βάζει στην ουρά την ανασκόπηση βελτίωσης και διαβάζει το αποτέλεσμά της |
-| Βήμα στόχου pipeline (`goal.pursue`) | `GoalSettled`, `AgentRunSettled`, `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` — συνεχίζει το βήμα, χρεώνει την ενορχήστρωση και παρακολουθεί την εκτέλεση pipeline |
-| `OrchestrationRunListener`          | `PipelineRunCancelled`, `PipelineRunFailed`                                                          |
-| `MultiVendorTicketSyncCoordinator`  | `TicketCreated`, `TicketAssigned`, `TicketReassigned`, `TicketStatusChanged`, `TicketDetailsUpdated` |
-| `WorktreeGcListener`                | `TicketCompleted`, `TicketCancelled`, `SpaceDeleted`, `PrMerged`, `PullRequestStatusChanged`         |
-| `ChatBridgeService`                 | `MessageReceived`, `SpaceProvisioningChanged`                                                        |
-| `ActivityLogPersister`              | `ActivityLogged`                                                                                     |
-| `RigEventListener`                  | `RigControlChanged`, `RigReaped`, `RigClosedEvent` — εγχέει μια ειδοποίηση σε απλή γλώσσα στη λωρίδα καθοδήγησης του πράκτορα που οδηγεί |
-| `StaleReviewWatcher`                | `PrHeadChanged` — δημοσιεύει `ReviewBecameStale` μόνο όταν υπάρχει ολοκληρωμένη ανασκόπηση για την αντικατασταθείσα υποβολή |
-| `GitHubPrConversationBridge`        | `AgentRunCompleted` — εξερχόμενες απαντήσεις συνομιλίας PR                                           |
-| `NotificationFeedRecorder`          | Τα είκοσι δύο γεγονότα κλάσης ειδοποιήσεων παρακάτω                                                  |
-| `RemoteEventForwarder`              | Αυτά τα είκοσι δύο συν το `TicketReassigned` και κάθε `TaskLifecycleEvent`. Τα τρία γεγονότα ιδιότητας μέλους ακυρώνουν μόνο την προσωρινή μνήμη ιδιότητας μέλους ανά χώρο εργασίας· δεν προωθούνται ως πλαίσια |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved` — απορρίπτει τις συνδεδεμένες συνδρομές χώρου εργασίας αυτού του χρήστη· η υποδοχή παραμένει ανοιχτή |
-
-Το `TicketAssigned` είναι σήμα ελέγχου και ειδοποίησης και ενεργοποιητής pipeline. Η ανάθεση σε έναν πράκτορα καταγράφει την κυριότητα και δεν ξεκινά καμία εκτέλεση — δεν υπάρχει αποστολέας εισιτηρίων. Η ανάθεση σε ομάδα (όταν έχει οριστεί το `assignedTeamId`) είναι η εξαίρεση: το `TeamRoutingService` αποστέλλει τον ηγέτη της ομάδας.
-
-Τα ζωντανά αναδυόμενα μηνύματα προέρχονται από τα πλαίσια δικτύου παρακάτω.
-
-## Αντιστοίχιση ειδοποιήσεων
-
-Στον διακομιστή, οι `NotificationFeedRecorder` και `RemoteEventForwarder` μετατρέπουν αυτά τα γεγονότα σε πλαίσια δικτύου `notifications/*` (`notification_wire.dart`). Στον πελάτη, ο `RpcNotificationMapper` → `mapNotificationFrame` μετατρέπει ένα πλαίσιο σε `AppNotification`.
-
-Υπάρχουν ακριβώς **δεκαεπτά** κατηγορίες ειδοποιήσεων. Αρκετά γεγονότα αντιστοιχίζονται σε περισσότερες από μία μεθόδους δικτύου, επειδή το πλαίσιο μεταφέρει τη μετάβαση (αποτυχία έναντι ανάκτησης) ενώ η κατηγορία μεταφέρει την ερώτηση («τι κάνει το CI;»).
-
-| Κατηγορία              | Γεγονός προέλευσης        | Μέθοδος δικτύου                                                          |
-| ---------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| `newMessage`           | `MessageReceived`         | `notifications/message_received` (σας αναφέρει)                        |
-| `agentRunCompleted`    | `MessageReceived`         | `notifications/message_received` (`is_agent_message`, χωρίς αναφορά σε εσάς) |
-| `agentAwaitingInput`   | `AgentAwaitingInput`      | `notifications/agent_awaiting_input`                                   |
-| `ticketAssigned`       | `TicketAssigned`          | `notifications/ticket_assigned`                                        |
-| `ticketStatusChanged`  | `TicketStatusChanged`     | `notifications/ticket_status_changed`                                  |
-| `pullRequestPublished` | `PullRequestPublished`    | `notifications/pr_published`                                           |
-| `prMerged`             | `PrMerged`                | `notifications/pr_merged`                                              |
-| `prMerged`             | `ExternalPrMerged`        | `notifications/external_pr_merged`                                     |
-| `prMentioned`          | `PrMentioned`             | `notifications/pr_mentioned`                                           |
-| `prMentioned`          | `PrCommentMentioned`      | `notifications/pr_comment_mentioned`                                   |
-| `reviewRequested`      | `PrReviewRequested`       | `notifications/pr_review_requested`                                    |
-| `reviewStale`          | `ReviewBecameStale`       | `notifications/review_stale`                                           |
-| `prMergeReadiness`     | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked`                 |
-| `prReviewDecision`     | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus`       | `PrChecksStatusChanged`   | `notifications/pr_checks_failed` / `pr_checks_recovered`               |
-| `prThreadActivity`     | `PrThreadReplied`         | `notifications/pr_thread_replied`                                      |
-| `prThreadActivity`     | `PrThreadResolved`        | `notifications/pr_thread_resolved`                                     |
-| `meetingStartsSoon`    | `MeetingStartingSoon`     | `notifications/meeting_starting_soon`                                  |
-| `calendarAuthExpired`  | `CalendarAuthExpired`     | `notifications/calendar_auth_expired`                                  |
-| `rigStatusChanged`     | `RigControlChanged`       | `notifications/rig_control_changed`                                    |
-| `rigStatusChanged`     | `RigReaped`               | `notifications/rig_reaped`                                             |
-| `rigStatusChanged`     | `RigClosedEvent`          | `notifications/rig_closed`                                             |
-
-Το πλαίσιο ανάληψης σταθμού δεν παραδίδεται πίσω σε όποιον πήρε το τιμόνι, μια
-απελευθέρωση είναι χωρίς φίλτρο (το γεγονός δεν καταγράφει ποιος άφησε) και μόνο
-ένα κλείσιμο `backendFailure` παράγει πλαίσιο `rig_closed` — οι άλλοι λόγοι
-είτε είναι ζητημένοι είτε καλύπτονται ήδη από το πλαίσιο περισυλλογής.
-
-Το `AgentAwaitingInput` δημοσιεύεται από το `AgentAwaitingInputPublisher`, το
-οποίο παρακολουθεί τα μητρώα εγκρίσεων και αποκλεισμένων διαπιστευτηρίων για
-νέες καταχωρίσεις και ενημερώνεται για κάθε ερώτηση `ask_user` από το
-`AgentQuestionService`. Μία αναμονή είναι ένα γεγονός· όταν η αναμονή τελειώνει,
-δεν δημοσιεύεται τίποτα.
-
-Οι πέντε κατηγορίες PR που συντάξατε φέρουν `forUserId`, οπότε φτάνουν στον συντάκτη και όχι σε όλους στον χώρο εργασίας.
-
-Πέντε πλαίσια για τη μακροχρόνια εργασία, το καθένα απευθυνόμενο στο άτομο που το αφορά (`for_user_id`): `notifications/goal_settled` (από το `GoalSettled`), `notifications/wake_rule_ended` (από το `WakeRuleEnded`), `notifications/improvement_proposed`, `notifications/pipeline_run_held` (μια εκτέλεση pipeline κρατημένη στο ανώτατο όριο κόστους της ενορχήστρωσής της) και `notifications/waiting_digest` (μία φορά την ημέρα, όσα περιμένουν ένα άτομο). Κάθε ένα φέρει `notification_kind`: το `notify` αντιστοιχεί στο `agentRunCompleted`, τα `question` και `review` στο `agentAwaitingInput`. Κάθε πλαίσιο ειδοποίησης φέρει πλέον `notification_kind`, και ένα πλαίσιο με `quiet: true` (ένα χρονοδιάγραμμα που τελείωσε, ένας στόχος που τελείωσε) πηγαίνει στο κέντρο ειδοποιήσεων χωρίς αναδυόμενο μήνυμα, ήχο ή δυνατή push ειδοποίηση.
-
-Ο `RemoteEventForwarder` προωθεί επιπλέον το `TicketReassigned` ως `notifications/ticket_reassigned` και κάθε `TaskLifecycleEvent` ως `notifications/task_<phase>`. Κανένα από τα δύο δεν αντιστοιχίζεται σε κατηγορία ειδοποίησης — τροφοδοτούν ζωντανή διεπαφή χρήστη, όχι το κέντρο ειδοποιήσεων. Τα γεγονότα ιδιότητας μέλους δεν προωθούνται ως πλαίσια: ακυρώνουν την προσωρινή μνήμη του προωθητή και οι οικοδεσπότες συνεδριών απορρίπτουν τις συνδρομές χώρου εργασίας του μέλους που αφαιρέθηκε.
+| Περιοχή | Συμβάντα |
+| --- | --- |
+| Εκτελέσεις agent | `AgentRunSettled` (γράφεται η τελική κατάσταση μιας εκτέλεσης, μία φορά ανά εκτέλεση, με λόγο τερματισμού: `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` ή `serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, και τα συμβάντα κύκλου ζωής εργασιών (`TaskDispatched`, `TaskRunning`, `TaskWaitingLocalDirectory`, `TaskProgress`, `TaskMessage`, `TaskCompleted`, `TaskFailed`, `TaskCancelled`) |
+| Στόχοι και χρονοπρογραμματισμοί | `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest` |
+| Pull requests | `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`; για pull requests που έχετε δημιουργήσει, `PrMergeReadinessChanged`, `PrReviewDecisionChanged`, `PrChecksStatusChanged`, `PrCommentMentioned`, `PrThreadReplied`, `PrThreadResolved`; για τις παρακολουθήσεις pull requests των agents, `PrWatchChecksSettled`, `PrWatchReviewActivity`, `PrWatchClosed` |
+| Pipelines | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled`, `PipelineRunHeld` (κρατήθηκε στο ανώτατο κόστος της ενορχήστρωσής του), `PipelineNotificationRequested` (ένα βήμα **Αποστολή ειδοποίησης**) |
+| Tickets | `TicketReassigned`, `TicketDetailsUpdated` |
+| Χώροι και έγγραφα | `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged` |
+| Χώρος εργασίας και μέλη | `WorkspaceCreated`, `WorkspaceRestored`, `ImportedAuthorityAccepted`, `WorkspaceMemberAdded`, `WorkspaceMemberRemoved`, `WorkspaceMemberRoleChanged`, `UserProfileChanged`, `ActivityLogged` |
+| Ημερολόγιο | `CalendarAuthExpired`, `MeetingStartingSoon` |
+| Rigs | `RigControlChanged` (ένα άτομο πήρε ή άφησε τον έλεγχο), `RigReaped` (το σύστημα ανέκτησε ένα αδρανές ή ληγμένο μηχάνημα), `RigClosedEvent` (ένα rig έκλεισε) |
 
 ## Δείτε επίσης
 
-- [Γεγονότα τομέα](/el-GR/εγχειρίδιο/έννοιες/γεγονότα-τομέα/)
-- [Ενεργοποιητές pipeline](/el-GR/εγχειρίδιο/οδηγοί-πρακτικής/ενεργοποιητές-pipeline/)
+- [Ρύθμιση ενεργοποιητών pipeline](/el-GR/εγχειρίδιο/οδηγοί-πρακτικής/ενεργοποιητές-pipeline/)
+- [Pipeline και αυτοματισμός](/el-GR/εγχειρίδιο/έννοιες/pipeline/)
+- [Βήματα pipeline](/el-GR/εγχειρίδιο/αναφορά/βήματα-pipeline/)
 - [Ειδοποιήσεις](/el-GR/εγχειρίδιο/οδηγοί-πρακτικής/ειδοποιήσεις/)

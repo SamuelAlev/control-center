@@ -2,7 +2,7 @@
 title: PR-Unterhaltungen
 description: Wie aus einem GitHub-PR-Kommentar ohne Webhook ein Agentenzug wird, was den Autor autorisiert und wem jede Seite der Unterhaltung zugeschrieben wird.
 slug: de-DE/handbuch/konzepte/pr-unterhaltungen
-sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
+sourceHash: 64047750ec5d5a0076726e78095aff5a457bd6a3
 ---
 
 Ein Pull Request ist schon der Ort, an dem das Gespräch über Code stattfindet.
@@ -16,58 +16,22 @@ und Label werden gleich geprüft: anhand des Mitglieds, das ihn geschrieben
 oder es gesetzt hat. Die Antworten kommen auf GitHub zurück, in der Spur, in
 der die Frage gestellt wurde.
 
-Drei Entscheidungen prägen die Funktion, und jede ist dieselbe Entscheidung,
-die die Chat-Brücke für den Chat getroffen hat, hier für eine Forge neu
-formuliert: **in welche Richtung die Verbindung läuft**, **was einen Kommentar
-autorisiert, der von außen ankommt**, und **wem jede Seite zugeschrieben
-wird**.
-
 ## Polling ist der Transport
 
-Der einzige Push-Kanal, den GitHub einer App bietet, ist ein Webhook, und ein
-Webhook braucht eine eingehende URL — genau das, was diese Oberfläche bewusst
-nie verlangt. Die Erkennung ist deshalb ein Durchlauf: Eine Suche mit Alias je
-App-Installation fragt GitHub nach Pull Requests, die `@usectrl` erwähnen, und nach offenen Pull Requests mit dem Review-Label. Pull
-Requests, die schon einen Review-Bereich haben, werden auf ihre
-Kommentar-Threads gelesen, und alles wird anhand der Kommentar-ID gegen den
-letzten Durchlauf abgeglichen. Eine eigene App läuft jede Minute über höchstens
-25 Pull Requests. Über Connect gehen die Aufrufe auf das eigene GitHub-Kontingent
-der Mitglieder, deshalb läuft der Durchlauf alle zwei Minuten über höchstens 10,
-und ein Arbeitsbereich unter 15 % seines Kontingents wird übersprungen, bis es
-sich erholt hat. Connect selbst sieht nie PR-Inhalte.
+GitHub bietet einer App als einzigen Push-Kanal einen Webhook, und ein Webhook braucht eine eingehende URL, genau das, was diese Oberfläche nie verlangt. Also fragt der Server regelmäßig ab: Er sucht bei GitHub nach PRs, die `@usectrl` erwähnen, und nach offenen PRs mit dem Review-Label, liest die Kommentar-Threads von PRs, die bereits einen Review-Bereich haben, und vergleicht Kommentar-IDs mit dem, was er beim letzten Durchlauf gesehen hat. Eine eigene App durchläuft jede Minute höchstens 25 PRs. Über Connect laufen die Aufrufe über das GitHub-Kontingent der Mitglieder selbst, deshalb läuft der Durchlauf alle zwei Minuten über höchstens 10 PRs, und ein Arbeitsbereich unter 15 % seines Kontingents wird übersprungen, bis er sich erholt.
 
-Die Folgen des Entwurfs lohnt es zu benennen:
+Die Folgen:
 
-- **Die Latenz ist ein Durchlaufintervall, kein Ereignis.** Die Bestätigung
-  👀 trifft innerhalb eines Durchlaufs ein. Nichts Dringendes hängt daran.
-- **Genau einmal, je Kommentar.** Kommentar-IDs sind auf ganz GitHub eindeutig;
-  jede wird in dem Moment festgehalten, in dem sie als zulässig gilt, bevor
-  irgendetwas darauf reagiert. Ein Absturz kann die Bearbeitung eines
-  Kommentars verlieren, ihn aber nie doppelt auslösen.
-- **Ausfallzeit wird nachgeholt, nicht erneut abgespielt.** Die Menge der
-  gesehenen IDs bleibt gespeichert, ein Neustart liefert also, was während des
-  Ausfalls ankam. Die eine Ausnahme ist der allererste Durchlauf: ohne
-  Gedächtnis für den Abgleich wird alles Offene still festgehalten — wer
-  zwanzig Pull Requests markiert hat, bevor es diesen Server gab, darf nicht
-  zu zwanzig laufenden Reviews zurückkehren.
+- **Die Latenz ist ein Durchlaufintervall, kein Ereignis.** Die Bestätigung 👀 trifft innerhalb eines Durchlaufs ein.
+
 - **Das Label ist eine Menge, kein Ereignis.** Die Suche meldet die
   _Anwesenheit_ des Labels, ein markierter Pull Request löst also einmal aus,
   für immer. Ein Label nach dem Entfernen wieder zu setzen bleibt für den
   Durchlauf unsichtbar; eine Erwähnung ist der Weg zum erneuten Lauf.
 
-Die Suche läuft einmal je Installationskonto auf dem eigenen Client dieses
-Inhabers, weil ein Token nur die Repos seiner eigenen Installation sieht — ein einziges serverweites Zugangsdatum würde still jeden Pull Request
-unter den übrigen Installationen der App verpassen.
-
 ## Die Mitgliedschaft autorisiert, nicht der Kommentar
 
-Ein PR-Kommentar kommt mit einem Autor an — einer nicht authentifizierten
-externen Identität, bis der Nachweis steht. Der Server löst die unveränderliche
-numerische ID des GitHub-Kontos des Autors auf (nie den Login, der sich
-umbenennen und neu vergeben lässt), und zwar gegen die GitHub-Anmeldungen der
-Mitglieder des Arbeitsbereichs, neu aufgebaut nach einer TTL, weil sich
-Menschen anmelden und eingeladen werden, während der Server läuft. Beim Label
-`ai-review` wird die Person aufgelöst, die es zuletzt gesetzt hat.
+Ein PR-Kommentar kommt mit einem Autor an, einer nicht authentifizierten externen Identität, bis sie nachgewiesen ist. Der Server löst die unveränderliche numerische ID des GitHub-Kontos des Autors auf (nie den Login, der sich umbenennen und neu vergeben lässt) und gleicht sie mit den GitHub-Anmeldungen der Mitglieder des Arbeitsbereichs ab. Beim Label `ai-review` wird die Person aufgelöst, die es zuletzt gesetzt hat.
 
 Drei Prüfungen, in dieser Reihenfolge, und wer an einer scheitert, scheitert
 still — es wird nichts gepostet:
@@ -79,78 +43,34 @@ still — es wird nichts gepostet:
 - **Push-Zugriff.** Antworten nutzen ein Token für genau dieses eine Repository, begrenzt auf den Zugriff dieses Mitglieds darauf. Kann der Server keines ausstellen,
   geht es nicht weiter
 
-Jede Prüfung läuft vor jeder Bestätigung, eine fremde Person bekommt also
-weder eine Reaktion noch eine Antwort. Ein Kommentar wird nie jemandem
-zugeschrieben, der ihn nicht geschrieben hat, und die Worte einer fremden
-Person gelangen nie in einen Arbeitsbereich, den sie nicht sehen kann.
+Jede Prüfung läuft vor jeder Bestätigung, sodass ein Unbekannter weder eine Reaktion noch eine Antwort bekommt.
 
 ### Der Anspruch
 
-Der letzte Schritt vor jeder Arbeit ist eine Reaktion 👀, gesetzt mit der
-eigenen GitHub-Anmeldung des Autors. GitHub antwortet mit `201` auf eine neue
-Reaktion und mit `200` auf eine, die schon existiert, die Reaktion dient also
-zugleich als Sperre: Ist dieselbe Person auf zwei Servern angemeldet, die beide
-das Repository verknüpfen, erledigt nur der die Arbeit, der zuerst reagiert.
-Ein Kommentar, den mehrere Arbeitsbereiche auf einem Server sehen, wird jedem
-angeboten, und derselbe Anspruch entscheidet.
+Der letzte Schritt vor jeder Arbeit ist die 👀-Reaktion des Bots, auf einem Token, das durch den Autor begrenzt ist. GitHub antwortet mit `201` auf eine neue Reaktion und mit `200` auf eine, die schon existiert. Die Reaktion dient deshalb zugleich als Sperre: Wenn zwei Server auf derselben GitHub-App das Repository verknüpfen, erledigt nur der die Arbeit, der zuerst reagiert.
 
 ## Zwei Identitäten, mit Absicht
 
 Jede Seite der Unterhaltung trägt eine andere Identität, und der Unterschied
 ist die Funktion:
 
-- **Auf GitHub ist die Antwort Automatisierung in deinem Namen.** Jede Antwort
-  läuft über ein Token für dieses eine Repository, begrenzt auf den Zugriff des
-  fragenden Mitglieds, und stammt vom Konto `[bot]` der App. Eine Ausnahme gibt
-  es: Auf der gemeinsamen Control Center Connect-App postet der Bot in
-  Review-Threads nur, wenn der Connect-Betreiber die Installation aufgeführt hat.
-  Sonst stammt eine Antwort in einem Review-Thread vom eigenen Konto des fragenden
-  Mitglieds. In beiden Fällen beginnt jede Antwort mit
-  `**Control Center** (for @login):`. Das sagt, wer gefragt hat, und dient
-  zugleich als Schleifensperre. @-Erwähnungen in den Worten des Agenten werden entschärft, sodass eine Antwort nie einen Nutzer oder ein Team benachrichtigt.
-- **Im Bereich gehört die Frage dir.** Die Nachricht wird dem Mitglied
-  zugeschrieben, zu dem der Autor aufgelöst wurde, und der Agentenlauf läuft in
-  dessen Namen: seine Commits gehören dem Mitglied, und der Autonomieregler des
-  Bereichs sowie die Schutzregeln für Aktionen gelten genauso wie bei einer
-  Nachricht, die in der App getippt wurde. Schreibvorgänge an die Forge aus dem
-  Lauf nutzen Tokens für ein einzelnes Repository, begrenzt durch dieses
-  Mitglied, nie seine vollständig weitergereichte Anmeldung.
-
-Review-Befunde auf GitHub zu veröffentlichen bleibt die Entscheidung einer
-Person, getroffen in Control Center. Eine Erwähnung kann ein Review _starten_;
-veröffentlicht wird es nur von einem Menschen.
+- **Auf GitHub ist die Antwort Automatisierung in deinem Namen.** Jede Antwort läuft über ein Token für dieses eine Repository, begrenzt auf den Zugriff des fragenden Mitglieds, und stammt vom Konto `[bot]` der App. Eine Antwort im Unterhaltungsverlauf beginnt mit `**Control Center** (for @login):`, was sagt, wer gefragt hat; eine Antwort innerhalb eines Review-Threads steht unter der Frage und trägt kein Präfix. @-Erwähnungen in den Worten des Agenten werden entschärft, sodass eine Antwort nie einen Nutzer oder ein Team benachrichtigt.
+- **Im Bereich gehört die Frage dir.** Die Nachricht wird dem Mitglied zugeschrieben, auf das der Autor aufgelöst wurde, und der Agentenlauf handelt in dessen Namen: Seine Commits gehören dem Mitglied, und der Autonomieregler des Bereichs sowie die Schutzregeln für Aktionen gelten genauso, wie für eine Nachricht, die in der App getippt wird.
 
 ## Die Schleifensperre
 
-Alles, was ein Bot-Konto verfasst, wird verworfen, bevor irgendein Tor läuft —
-unseres ausdrücklich, und jedes Suffix `[bot]`, damit auch der Review-Bot
-einer anderen App unseren nicht weckt —, und ebenso jeder Kommentar, der mit dem
-Präfix `**Control Center** (for @` beginnt, denn eine Antwort in einem Review-Thread über Connect
-kann vom Konto einer Person stammen. Ohne das kämen die Antworten als neue Kommentare
-an und lösten die Brücke endlos erneut aus.
+Alles, was ein Bot-Konto verfasst, wird verworfen, bevor irgendein Tor läuft: unser eigenes und jedes andere `[bot]`-Konto, damit auch der Review-Bot einer anderen App unseren nicht wecken kann. Ebenso verworfen wird jeder Kommentar, der mit dem Präfix `**Control Center** (for @` beginnt oder eine versteckte Markierung eines veröffentlichten Befunds trägt. Ohne das kämen die Antworten als neue Kommentare an und lösten die Brücke endlos erneut aus.
 
 Nur `@usectrl` startet Arbeit. Der eigene Login der App (`<slug>[bot]`) und ihr bloßer Slug adressieren nichts: GitHub bietet für ein App-Konto keine Autovervollständigung, und ein bloßer Slug kann zu einem menschlichen Benutzer gehören.
 
 ## Was bewusst nicht angeboten wird
 
-- **Kein automatisches Veröffentlichen.** Befunde landen im Review-Bereich; das
-  Veröffentlichen auf GitHub ist eine eigene Handlung eines Menschen
-- **Keine unscharfe Identität.** Der Autor löst auf genau ein Mitglied auf oder
-  wird ignoriert — eine Zuschreibung nach bestem Ermessen gibt es nicht
-- **Keine Genehmigung aus einer Konversation.** Eine Antwort kann kommentieren,
-  aber ein Review `APPROVE` wird abgelehnt, bevor es gesendet wird. Nur ein
-  veröffentlichtes KI-Review, das Ship sagt, genehmigt
-- **Kein Webhook der GitHub App.** Diese Oberfläche registriert nie einen, es
-  gibt also keine eingehende URL, die für PR-Kommentare offenzulegen wäre.
-  Andere Webhooks des Produkts (Pipelines, Ticket-Sync) sind eine eigene,
-  optionale Einrichtung.
-
+- **Keine Genehmigung aus einer Konversation.** Eine Antwort kann kommentieren, aber ein `APPROVE`-Review wird abgelehnt, bevor es gesendet wird. Nur ein veröffentlichtes KI-Review, das Ship sagt, genehmigt
 ## Siehe auch
 
 - [Aus einem GitHub-PR mit Control Center sprechen](/de-DE/handbuch/anleitungen/github-pr-unterhaltungen/):
   die Anleitung zu all dem
-- [Chat-Brücken](/de-DE/handbuch/konzepte/chat-bruecken/): dieselben drei
-  Entscheidungen, für den Chat getroffen
+- [Chat-Brücken](/de-DE/handbuch/konzepte/chat-bruecken/): dasselbe Modell, für den Chat gebaut
 - [Die GitHub App erstellen](/de-DE/handbuch/anleitungen/github-app/): woher die
   Bot-Identität einer eigenen App kommt
 - [Multiplayer — Identität, Mitgliedschaft und Präsenz](/de-DE/handbuch/konzepte/multiplayer/):

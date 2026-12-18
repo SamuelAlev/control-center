@@ -2,232 +2,47 @@
 title: Fjärrstyrning och mobil
 description: Hur telefonen når din server över direkta eller förmedlade end-to-end-krypterade anslutningar, och den skiktade åtkomstmodell som håller den räckvidden snäv.
 slug: sv-SE/handbok/koncept/fjarrstyrning
-sourceHash: cb6a1ecae8bc1c410e872649d26d3cae127003f6
+sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
 ---
 
-Control Center är en skrivbordsapp, men arbetet den håller reda på stannar inte
-när du lämnar skrivbordet. **Fjärrstyrning** parkopplar din telefon med din
-`cc_server` via **[Remote](https://remote.usectrl.dev/)**, kompanjonappen på
-remote.usectrl.dev, så att du kan följa flottan därifrån: läsa meddelanden och
-ärenden, svara en agent och triagea ditt nyhetsflöde över en
-end-to-end-krypterad anslutning. Telefonen och `cc_server` är betrodda
-klartextändpunkter; ett relä bär bara krypterade applikationsposter.
+**Fjärrstyrning** parar din telefon med din `cc_server` via **[Remote](https://remote.usectrl.dev/)**, följeappen på remote.usectrl.dev, så att du kan svara på godkännanden, följa och styra agenter, triagera ärenden och granska pull requests när du är borta från skrivbordet. Vad du kan göra där beskrivs i [Använd Control Center på din telefon](/sv-SE/handbok/how-to-guider/anvand-telefon/). Den här sidan förklarar hur anslutningen fungerar och vad som skyddar den.
 
-Se den som en kompanjon som mest läser, vid sidan av skrivbordsappen. Den är
-inte tänkt att ersätta den fullvärdiga skrivbordsklienten.
+## Så når telefonen servern
 
-:::note[Två olika fjärrklienter]
-Telefonkompanjonen och det fullständiga **webbbygget** (eller ett skrivbord
-riktat mot en fjärrserver) kan ansluta direkt till `cc_server` eller använda ett
-förmedlat WebSocket-relä. Båda vägarna kräver samma krypterade session;
-telefonen exponerar en mindre uppsättning operationer än den fullvärdiga
-klienten. Se [Driftsättning och klienter](/sv-SE/handbok/koncept/driftsattning/)
-för hur klienterna skiljer sig.
-:::
+En parkoppling bär en **anslutningsbeskrivning**: varje väg till servern (LAN, tailnet, publik `wss://`, relä) plus serverns identitetsfingeravtryck. Telefonen provar dem och använder den bästa den kan nå. När ingen går att nå går den via ett **relä**: servern ansluter till ett inbjudningsstyrt rum i en reläbroker, och parkopplade klienter ansluter till det med kortlivade inträdestokens.
 
-## Transport
+Varje session, direkt eller via relä, är ände-till-ände-krypterad mellan telefonen och servern. Reläet vidarebefordrar poster det inte kan avkryptera, men det ser IP-adresser, storlekar och tidsförlopp och kan släppa eller fördröja trafik. Servern och de tjänster den pratar med ser fortfarande ditt innehåll, och kryptering under transport krypterar inte data som lagras på servern.
 
-Telefonen når `cc_server` över en WebSocket: antingen en direkt anslutning
-(loopback, LAN, tailnet eller `wss://`) eller ett inbjudningsskyddat rum hos en
-signalbroker. Båda vägarna kräver en autentiserad, end-to-end-krypterad session;
-brokern vidarebefordrar bara sina krypterade poster. Det finns ingen
-peer-to-peer-datakanal.
-
-## Vad telefonen kan göra
-
-Den parkopplade telefonen når en liten, avsiktligt vald del av serverns yta:
-
-- **Läsa** ärenden, agenter, ytor och deras meddelanden samt ditt nyhetsflöde
-- **Svara**: skicka ett meddelande i en yta, uppdatera eller tilldela ett
-  ärende, markera en artikel som läst eller sparad
-- **Köra en playbook**: instansiera en sparad planmall med dess parametrar.
-  Detta _föreslår_ bara en plan; ingenting körs eller spenderar något förrän en
-  operatör godkänner den i Plan Studio i en fullvärdig klient
-- **Byta arbetsyta**, från telefonens egen väljare
-
-Det är nästan allt. En telefon är en **principal med lägre privilegier** än en
-fullvärdig klient. Den kan inte starta processer, förbruka LLM-budget, pusha
-till GitHub eller skapa arbetsytor. Se
-[åtkomstmodellen](#åtkomstmodellen) för hur detta upprätthålls i praktiken och
-inte bara är avsett.
-
-## Hur länken byggs upp
-
-När telefonen inte når servern direkt använder anslutningen ett **förmedlat
-relä**: servern ansluter till ett inbjudningsskyddat rum hos en `wss://`-broker
-som dess ägare, och parkopplade klienter ansluter med tidsbegränsade
-tillträdestoken. Tre delar samverkar:
-
-| Del                    | Roll                                                                                                                                                                                                                                                                            |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Remote (telefonapp)** | Kompanjonwebbappen, som standard hostad på `remote.usectrl.dev`, eller egenhostad. Laddas i en webbläsare och håller parkopplingsposten i IndexedDB.                                                                                                                           |
-| **Reläbroker**         | Ett tillståndslöst `wss://`-relä (`cc_signaling_server`) som hyser rum för N parter. Det vidarebefordrar krypterade poster utan parkopplingshemligheten eller appens klartext, men ser routing-id:n, IP:n, poststorlekar och timing. |
-| **`cc_server`**        | Rummets ägare. Den besvarar telefonens anrop genom samma dispatcher som alla andra klienter använder.                                                                                                                                                                           |
-
-Ett parkopplingserbjudande bär en **anslutningsbeskrivning** som listar varje
-väg till servern (LAN, tailnet, publik `wss://`, relä) plus dess
-identitetsfingeravtryck. Telefonens uppslagning väljer den bäst nåbara vägen.
-Servern signerar den krypterade handskakningen och klienten fäster dess
-fingeravtryck. Vid första anslutningen kontrollerar du fingeravtrycket mot en
-QR-kod eller en annan betrodd källa: en första signerad identitet ensam bevisar
-inte vilken server du nådde. En ändrad pin avvisas i stället för att tyst
-betros igen. Reläet bär chiffertext när ingen direkt väg finns, men kan
-fortfarande avbryta eller fördröja anslutningen.
-
-## Vad parkopplingsnyttolasten är
-
-Parkoppling skapas i appen och levereras som en djuplänk; se
-[Para en enhet](/sv-SE/handbok/how-to-guider/para-enhet/) för proceduren. Anatomin är
-det som spelar roll här.
+## Parkopplingslänken
 
 ```
 https://<pwa-host>/#<payload>
 ```
 
-Nyttolasten färdas i URL:ens **fragment**, delen efter `#` som webbläsare inte
-skickar i HTTP-begäran till PWA-värden. Den bär allt telefonen behöver för att
-nå servern och bevisa vem den är: anslutningsbeskrivningen (varje väg plus
-identitetsfingeravtrycket), ett nytt enhets-id, en i förväg delad nyckel på
-32 byte och en utgångsstämpel. Telefonen avkodar den, lagrar en parkopplingspost
-lokalt och tar bort fragmentet från URL:en. Webbappens kod kan läsa fragmentet,
-så använd en betrodd appvärd och behandla länken som en hemlighet.
+Nyttolasten färdas i URL:ens **fragment**, delen efter `#` som webbläsare inte skickar till sidans värd. Den bär anslutningsbeskrivningen, ett nytt enhets-id, en parkopplingsnyckel och ett utgångsdatum. Telefonen lagrar parkopplingen på enheten och tar bort fragmentet från adressfältet. Appens egen kod kan läsa fragmentet, så använd en betrodd appvärd och behandla länken som en hemlighet.
 
-Det finns två former av nyttolasten och de är **inte utbytbara**. Telefon-QR:en
-som skapas i parkopplingspanelen i appen är v2-`PairingPayload` ovan, riktad
-mot Remote-PWA-värden. `cc_server pair --client-url` ger en v1-länk
-(`{s, i, k}` – server-URL, enhets-id, nyckel) för **webb**- och
-**skrivbords**klienterna: öppna den i en webbläsare, eller klistra in den i
-**Klistra in en parkopplingslänk** i skrivbordsappen. Dessa är dataformat för parkoppling, inte reservvägar för
-transport: båda klienterna måste stödja det aktuella krypterade
-sessionsprotokollet.
+Det finns två länkformer och de är **inte utbytbara**. Telefon-QR-koden från **Inställningar → Du → Dina enheter** är hela beskrivningen ovan, för Remote-appen. `cc_server pair --client-url` skriver ut en enklare länk (serverns URL, enhets-id och nyckel) för klienterna **webb** och **skrivbord**. Båda autentiseringsuppgifterna går ut efter 30 dagar, och serverövergripande policyer för enhetsålder och inaktivitetstimeout kan avsluta dem tidigare.
 
-De skiljer sig också i livstid, vilket är lätt att få fel:
-
-| Skapad av                             | Autentiseringsuppgiftens giltighet          |
-| ------------------------------------- | ------------------------------------------- |
-| Parkopplingspanelen i appen (`pairing.mint`) | 30 dagar, alltid                      |
-| `cc_server pair` på kommandoraden     | Ingen utgång inkodad; serverns principer gäller fortfarande |
-
-Serverövergripande principer för maximal enhetsålder och tidsgräns vid
-inaktivitet kan avvisa båda autentiseringsuppgifterna tidigare. Inget av
-parkopplingsformaten kringgår dessa principer.
+Vid första användningen ber telefonen dig bekräfta servern, och fäster sedan dess fingeravtryck. En server vars identitet senare ändras nekas; parkoppla om via en betrodd kanal om du verkligen bytt ut den.
 
 ## Åtkomstmodellen
 
-En parkopplad enhet är **autentiserad men ej betrodd**. Flera oberoende grindar
-hindrar en godkänd (eller läckt) parkoppling från att bli full kontroll över
-servern.
+En parkopplad enhet är **autentiserad, inte betrodd**. Flera oberoende kontroller hindrar en parkoppling som läckt från att bli full kontroll över servern:
 
-### 1. Medlemskapet, inte parkopplingen, är gränsen
-
-En giltig parkopplingsnyckel bevisar _vilken enhet_ du är. Vad du får läsa
-eller ändra avgörs av din **arbetsyteroll**, som löses om vid varje enskilt
-anrop, och av behörigheter per repo för allt som exponerar repo-innehåll. En
-enhet med en fullt giltig nyckel men som tillhör en användare som inte är
-medlem i den angivna arbetsytan avvisas med "Not a member of this workspace".
-
-Det lägsta rollkravet härleds från operationens typ om den inte deklarerar ett
-eget: läsning kräver `guest`, ändringar kräver `member`, destruktiva
-operationer kräver `admin`.
-
-### 2. En telefon ligger på en lägre sessionsnivå
-
-Utöver rollkontrollen har en telefonsession lägre kapabilitet än en skrivbords-
-eller webbsession. Operationer som deklareras endast för fullvärdiga klienter
-avvisas för en telefon innan hanteraren körs, oavsett hur privilegierad
-användaren bakom den är: att skapa, lista, byta namn på och återkalla
-enhetsparkopplingar; att läsa och ställa in tunnelanslutning;
-serversäkerhetskopiering och export/import av arbetsytor; processdetektering
-och avlivning; adaptersonder; serverinställningar; SSO-administration;
-flottstyrning; samt att ta över eller lämna tillbaka en körande agent.
-
-### 3. En tillåtelselista för verktyg med neka som standard
-
-För just MCP-verktygsytan (`tools/call`) styr en tillåtelselista med neka som
-standard vilka verktyg telefonen får anropa. Allt som inte står på listan
-avvisas innan det körs. Listan domineras av läsning och observation plus en
-handfull **endast lokala** skrivningar – ett meddelande, en ärendeuppdatering,
-en artikelmarkering – som inte förbrukar någon LLM-budget, inte startar någon
-process och inte rör något externt system.
-
-Nekade är till exempel: konsultera en agent, starta en AI-granskning, döda en
-agent, publicera en granskning till GitHub, anställa eller avskeda agenter,
-skapa en arbetsyta.
-
-### 4. Arbetsyteavgränsning per anrop
-
-Servern har **ingen** "aktuell arbetsyta". Den är tillståndslös till sin
-konstruktion: varje arbetsytebundet anrop måste ange sitt mål `workspace_id` i
-sina argument, och dispatchern avvisar anropet direkt när det saknas eller
-anger en arbetsyta som servern inte har registrerad – innan något öppnar en
-databas. En telefon kan därför aldrig ärva eller glida in i en annan klients
-omfattning, och att ange en främmande arbetsyta hjälper inte heller, eftersom
-medlemskapskontrollen i grind 1 fortfarande gäller. Det här är samma
-[arbetsyteisolering](/sv-SE/handbok/koncept/arbetsytor/) som resten av produkten
-upprätthåller.
-
-### 5. End-to-end-kryptering på direkta och reläade anslutningar
-
-Varje direkt eller reläad klientsession kräver en signerad Noise-handskakning.
-Parkopplingsnyckeln autentiserar den handskakningen; färska efemära nycklar
-härleder trafiknycklarna i stället för att använda parkopplingsnyckeln för att
-försegla varje ram. Servern signerar sin identitet i utbytet och klienten
-kontrollerar sin sparade fingeravtrycks-pin. Det finns ingen klartext- eller
-äldre-klient-reserv. Ett relä-tillträdestoken släpper bara in en klient i ett
-rum; det kan inte dekryptera posterna.
-
-En autentiseringsuppgift som skapats i appen är tidsbegränsad till 30 dagar;
-därefter underkänns den av anslutningsgrinden och telefonen måste parkopplas på
-nytt. Återkallning sker direkt: servern bevakar enhetstabellen och stänger en
-återkallad enhets öppna sessioner inom några sekunder i stället för att vänta
-på nästa anslutning.
-
-### 6. Hastighetsbegränsning per principal
-
-En begränsare med glidande fönster sätter ett tak för fjärrverktygstrafiken vid
-120 anrop i minuten, med en snävare delgräns på 30 i minuten för de muterande
-verben. Budgeten tillhör **principalen, inte sessionen**: dina tre enheter tar
-från samma tilldelning, så en kapad klient kan inte köpa sig mer utrymme genom
-att öppna fler sessioner och en högljudd medlem kan inte svälta ut de andra.
-
-### 7. En broker som inte kan läsa appinnehåll
-
-Reläbrokern hyser kortlivade, inbjudningsskyddade rum och vidarebefordrar
-krypterade poster utan appens klartext eller parkopplingsnycklar. Den ser
-ändå IP-adresser, rums- och peer-id:n, poststorlekar, timing och anslutningens
-livstid, och kan släppa eller fördröja trafik. Den parkopplade klienten och den
-valda `cc_server` är klartextändpunkterna; serveroperatören och tjänster som den
-skickar innehåll till kan se det innehållet. Kryptering under överföring
-krypterar inte serverdata i vila.
+- **Medlemskap är gränsen.** Parkopplingen visar vilken enhet du är. Vad du får läsa eller ändra kommer från din roll i arbetsytan som varje förfrågan anger, kontrolleras vid varje anrop, och från dina förrådsbehörigheter för allt som visar kod. En enhet vars användare inte är medlem nekas med ”Inte medlem i den här arbetsytan”.
+- **En telefon är en lägre nivå.** Åtgärder reserverade för fullständiga klienter nekas för en telefon oavsett användarens roll: hantering av parkopplade enheter, säkerhetskopior och exporter, enkel inloggning, MCP-servrar, miljöer, process- och flottstyrning samt övertagande av en körande agent.
+- **Få MCP-verktyg.** Om telefonen anropar MCP-verktyg erbjuds bara en kort tillåtelselista med ärende-, agent-, yt- och meddelandeverktyg.
+- **Hastighetsgränser per person.** Fjärrtrafik begränsas till 120 anrop per minut, varav 30 ändringar, delat mellan alla en persons enheter.
+- **Omedelbar återkallelse.** Om du återkallar en enhet avslutas dess öppna sessioner inom några sekunder.
 
 ## Liveuppdateringar
 
-När telefonen är parkopplad tar den emot **liveuppdateringar** i form av
-aviseringsramar – nya agentmeddelanden, ärenden som tilldelats dig,
-statusändringar – som speglar skrivbordsappens egna aviseringar. Servern
-kontrollerar arbetsytemedlemskapet innan den vidarebefordrar en händelse till en
-session. Klienten filtrerar sedan dessa redan auktoriserade händelser till
-arbetsytan du tittar på; det visningsfiltret är inte åtkomstgränsen.
-
-## Var den finns
-
-| Yta                                                                                 | Vad den visar                                                                                               |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Inställningar → Du → Dina enheter** (`/workspaces/:workspaceId/settings/you/devices`) | Parkopplade klienter med aktuell status, plus **Parkoppla en ny klient** (webbläsare, skrivbordsapp eller telefon) och återkallning |
-
-Samma panel skapar parkopplingar för en andra webbläsare eller skrivbordsapp,
-inte bara telefoner – flödet är identiskt, bara djuplänken skiljer sig.
-
-::::note
-Fjärrstyrning sker på serversidan och exponeras **inte** över MCP. Telefonen
-talar med serverns egen dispatcher över sin krypterade direkta eller reläade
-anslutning; den är inte en MCP-klient till en extern server.
-::::
+En parkopplad telefon får samma livesuppdateringar som skrivbordet: nya agentmeddelanden, ärenden tilldelade dig, godkännanden som väntar. Servern vidarebefordrar en händelse bara för en arbetsyta där du är medlem. Med bakgrundsaviseringar påslagna får telefonen också notiser när appen är stängd; de bär ingen meddelandetext.
 
 ## Se även
 
+- [Använd Control Center på din telefon](/sv-SE/handbok/how-to-guider/anvand-telefon/)
+- [Para en enhet](/sv-SE/handbok/how-to-guider/para-enhet/)
+- [Driftsättning och klienter](/sv-SE/handbok/koncept/driftsattning/): var telefonen hör hemma bland klienterna
 - [Arbetsytor och isolering](/sv-SE/handbok/koncept/arbetsytor/): arbetsyteavgränsningen per anrop som detta vilar på
 - [Multiplayer – identitet, medlemskap och närvaro](/sv-SE/handbok/koncept/multiplayer/): roller, medlemskap och behörigheter per repo
-- [Driftsättning och klienter](/sv-SE/handbok/koncept/driftsattning/): var fjärrstyrningen hör hemma bland klientnivåerna
-- [Arkitektur](/sv-SE/handbok/koncept/arkitektur/): var fjärrstyrningen hör hemma i stacken
-- [Para en enhet](/sv-SE/handbok/how-to-guider/para-enhet/)

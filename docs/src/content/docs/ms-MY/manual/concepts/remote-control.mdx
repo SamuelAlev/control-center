@@ -2,239 +2,47 @@
 title: Kawalan jauh dan mudah alih
 description: Bagaimana telefon mencapai pelayan anda melalui sambungan tersulit hujung ke hujung, sama ada langsung atau berperantara, serta model akses berlapis yang mengekalkan jangkauan itu sempit.
 slug: ms-MY/manual-pengguna/konsep/kawalan-jauh
-sourceHash: cb6a1ecae8bc1c410e872649d26d3cae127003f6
+sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
 ---
 
-Control Center ialah aplikasi desktop, tetapi kerja yang dijejakinya tidak
-berhenti apabila anda meninggalkan meja. **Kawalan jauh** menggandingkan telefon
-anda dengan `cc_server` anda, menggunakan **[Remote](https://remote.usectrl.dev/)**,
-aplikasi teman di remote.usectrl.dev, supaya anda boleh mengikuti armada dari
-sana: membaca mesej dan tiket, membalas ejen, dan menyusun suapan berita anda
-melalui sambungan tersulit hujung ke hujung. Telefon dan `cc_server` ialah titik
-akhir teks biasa yang dipercayai; geganti hanya membawa rekod aplikasi tersulit.
+**Kawalan jauh** memasangkan telefon anda dengan `cc_server` anda menggunakan **[Remote](https://remote.usectrl.dev/)**, aplikasi pendamping di remote.usectrl.dev, supaya anda boleh meluluskan, mengikuti dan mengemudi ejen, menyaring tiket dan menyemak pull request dari jauh daripada meja anda. Apa yang boleh anda lakukan di sana diterangkan dalam [Gunakan Control Center pada telefon anda](/ms-MY/manual-pengguna/panduan-cara/guna-telefon/). Halaman ini menerangkan cara sambungan berfungsi dan apa yang memastikannya selamat.
 
-Anggaplah ia sebagai teman kepada dek yang kebanyakannya hanya membaca. Ia
-tidak bertujuan menggantikan klien desktop sepenuhnya.
+## Bagaimana telefon sampai ke pelayan
 
-:::note[Dua klien jauh yang berbeza]
-Teman telefon dan **binaan web** penuh (atau desktop yang diarahkan ke pelayan
-jauh) boleh menyambung terus ke `cc_server` atau menggunakan geganti WebSocket
-berperantara. Kedua-dua laluan memerlukan sesi tersulit yang sama; telefon
-mendedahkan lebih sedikit operasi daripada klien lengkap. Lihat
-[Penerapan dan klien](/ms-MY/manual-pengguna/konsep/penerapan/) untuk perbezaan
-antara klien.
-:::
+Penggandingan membawa **deskriptor sambungan**: setiap laluan ke pelayan (LAN, tailnet, `wss://` awam, relay) serta cap jari identiti pelayan. Telefon mencuba semuanya dan menggunakan yang terbaik yang boleh dicapainya. Apabila tiada yang boleh dicapai, ia melalui **relay**: pelayan menyertai bilik berpagar jemputan pada broker relay, dan klien yang digandingkan menyertainya dengan token kemasukan jangka pendek.
 
-## Pengangkutan
+Setiap sesi, sama ada terus atau melalui relay, disulitkan hujung-ke-hujung antara telefon dan pelayan. Relay meneruskan rekod yang tidak dapat dinyahsulitkannya, walaupun ia melihat alamat IP, saiz dan masa, dan boleh menggugurkan atau melambatkan trafik. Pelayan dan perkhidmatan yang dihubunginya masih melihat kandungan anda, dan penyulitan semasa transit tidak menyulitkan data yang disimpan pada pelayan.
 
-Telefon mencapai `cc_server` melalui WebSocket: sama ada sambungan langsung
-(loopback, LAN, tailnet atau `wss://`) atau bilik yang dikawal jemputan pada
-broker isyarat. Kedua-dua laluan memerlukan sesi yang disahkan dan disulitkan
-hujung ke hujung; broker hanya memajukan rekod tersulitnya. Tiada saluran data
-peer-to-peer.
-
-## Apa yang boleh dilakukan oleh telefon
-
-Telefon yang berganding hanya mencapai sebahagian kecil permukaan pelayan yang
-memang disengajakan:
-
-- **Baca** tiket, ejen, ruang dan mesejnya serta suapan berita anda
-- **Balas**: hantar mesej dalam ruang, kemas kini atau tetapkan tiket, tandai
-  artikel sebagai telah dibaca atau disimpan
-- **Jalankan playbook**: buat instans templat pelan yang disimpan berserta
-  parameternya. Ini hanya _mencadangkan_ pelan; tiada apa-apa dilaksanakan atau
-  dibelanjakan sehingga operator meluluskannya dalam Plan Studio pada klien
-  lengkap
-- **Tukar ruang kerja**, daripada pemilih telefon itu sendiri
-
-Itu sudah hampir kesemuanya. Telefon ialah **prinsipal berkeistimewaan lebih
-rendah** daripada klien lengkap. Ia tidak boleh menjalankan proses, membelanjakan
-bajet LLM, melakukan push ke GitHub atau mencipta ruang kerja. Lihat
-[model akses](#model-akses) untuk cara perkara itu dikuatkuasakan, bukan
-sekadar diniatkan.
-
-## Bagaimana pautan dibina
-
-Apabila telefon tidak dapat mencapai pelayan secara langsung, sambungan
-menggunakan **geganti berperantara**: pelayan menyertai satu bilik yang dikawal
-jemputan pada broker `wss://` sebagai pemiliknya dan klien yang berganding
-menyertai dengan token kemasukan yang dibatasi masa. Tiga komponen bekerjasama:
-
-| Komponen               | Peranan                                                                                                                                                                                                                                                                        |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Remote (aplikasi telefon)** | Aplikasi web teman, yang dihoskan secara lalai di `remote.usectrl.dev`, atau dihoskan sendiri. Dimuatkan dalam pelayar, menyimpan rekod penggandingan dalam IndexedDB.                                                                                                 |
-| **Broker geganti**     | Geganti `wss://` tanpa keadaan (`cc_signaling_server`) yang menghoskan bilik N-arah. Ia memajukan rekod tersulit tanpa rahsia penggandingan atau teks biasa aplikasi, tetapi melihat pengecam penghalaan, IP, saiz rekod dan masa. |
-| **`cc_server`**        | Pemilik bilik. Ia menjawab panggilan telefon melalui dispatcher yang sama seperti yang digunakan oleh setiap klien lain.                                                                                                                                                       |
-
-Tawaran penggandingan membawa **deskriptor sambungan** yang menyenaraikan setiap
-laluan ke pelayan (LAN, tailnet, `wss://` awam, geganti) berserta cap jari
-identitinya. Penyelesai telefon memilih laluan terbaik yang boleh dicapai. Pelayan
-menandatangani jabat tangan tersulit itu dan klien menyematkan cap jarinya. Pada
-sambungan pertama, semak cap jari itu terhadap kod QR atau sumber dipercayai lain:
-identiti bertandatangan pertama sahaja tidak membuktikan pelayan mana yang anda
-capai. Sematan yang berubah ditolak dan bukan dipercayai semula secara senyap.
-Geganti membawa teks sifer apabila tiada laluan langsung, tetapi masih boleh
-memutuskan atau melambatkan sambungan.
-
-## Apakah muatan penggandingan
-
-Penggandingan dijana daripada aplikasi dan dihantar sebagai pautan mendalam;
-lihat [Gandingkan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/) untuk prosedurnya. Apa yang penting di sini
-ialah anatominya.
+## Pautan penggandingan
 
 ```
 https://<pwa-host>/#<payload>
 ```
 
-Muatan itu berada dalam **fragment** URL, bahagian selepas `#` yang tidak dihantar
-oleh pelayar dalam permintaan HTTP kepada hos PWA. Ia membawa segala yang
-diperlukan telefon untuk mencapai pelayan dan membuktikan identitinya: deskriptor
-sambungan (setiap laluan berserta cap jari identiti), id peranti yang baru dijana,
-kunci pra-kongsi 32 bait dan cap kedaluwarsa. Telefon menyahkodnya, menyimpan rekod
-penggandingan secara setempat dan membuang fragment itu daripada URL. Kod aplikasi
-web boleh membaca fragment itu, jadi gunakan hos aplikasi yang dipercayai dan
-anggap pautan itu sebagai rahsia.
+Muatan itu berada dalam **fragment** URL, bahagian selepas `#` yang tidak dihantar oleh pelayar kepada hos halaman. Ia membawa deskriptor sambungan, id peranti baharu, kunci penggandingan dan cap kedaluwarsa. Telefon menyimpan penggandingan pada peranti dan membuang fragment itu daripada bar alamat. Kod aplikasi itu sendiri boleh membaca fragment, jadi gunakan hos aplikasi yang dipercayai dan anggap pautan itu sebagai rahsia.
 
-Terdapat dua bentuk muatan dan kedua-duanya **tidak boleh ditukar ganti**. Kod
-QR telefon yang dijana daripada panel penggandingan dalam aplikasi ialah
-`PairingPayload` v2 di atas, yang diarahkan ke hos PWA Remote. `cc_server pair
---client-url` mengeluarkan pautan v1 (`{s, i, k}` — URL pelayan, id peranti,
-kunci) untuk klien **web** dan **desktop**: bukanya dalam pelayar, atau tampalkannya ke dalam
-**Tampal pautan pasangan** pada desktop. Kedua-duanya ialah format data
-penggandingan, bukan sandaran pengangkutan: kedua-dua klien mesti menyokong
-protokol sesi tersulit semasa.
+Terdapat dua bentuk pautan dan ia **tidak boleh ditukar ganti**. QR telefon daripada **Tetapan → Anda → Peranti anda** ialah deskriptor penuh di atas, untuk aplikasi Remote. `cc_server pair --client-url` mencetak pautan yang lebih ringkas (URL pelayan, id peranti dan kunci) untuk klien **web** dan **desktop**. Kedua-dua kelayakan tamat tempoh selepas 30 hari, dan dasar umur peranti dan tamat masa melahu peringkat pelayan boleh menamatkannya lebih awal.
 
-Kedua-duanya juga berbeza dari segi tempoh hayat, yang mudah disalah anggap:
-
-| Dijana oleh                              | Kedaluwarsa kelayakan                        |
-| ---------------------------------------- | -------------------------------------------- |
-| Panel penggandingan dalam aplikasi (`pairing.mint`) | 30 hari, sentiasa                  |
-| `cc_server pair` pada baris perintah     | Tiada kedaluwarsa dikodkan; dasar pelayan tetap terpakai |
-
-Dasar seluruh pelayan bagi umur peranti maksimum dan tamat masa melahu boleh
-menolak mana-mana kelayakan itu lebih awal. Tiada format penggandingan yang
-memintas dasar tersebut.
+Pada penggunaan pertama, telefon meminta anda mengesahkan pelayan, kemudian memasang cap jarinya. Pelayan yang identitinya berubah kemudian ditolak; gandingkan semula melalui saluran yang dipercayai jika anda memang telah menggantinya.
 
 ## Model akses
 
-Peranti yang berganding **disahkan tetapi tidak dipercayai**. Beberapa gerbang
-bebas menghalang penggandingan yang diluluskan (atau terdedah) daripada menjadi
-kawalan penuh ke atas pelayan.
+Peranti yang digandingkan ialah **disahkan, bukan dipercayai**. Beberapa semakan bebas menghalang penggandingan yang bocor daripada menjadi kawalan penuh ke atas pelayan:
 
-### 1. Keahlian, bukan penggandingan, ialah sempadannya
-
-Kunci penggandingan yang sah membuktikan _peranti mana_ anda. Apa yang boleh
-anda baca atau ubah ditentukan oleh **peranan ruang kerja** anda, yang
-diselesaikan semula pada setiap panggilan, dan oleh geran setiap repo bagi
-apa-apa yang mendedahkan kandungan repo. Peranti yang memegang kunci yang
-sempurna sah tetapi dimiliki oleh pengguna yang bukan ahli ruang kerja yang
-dinamakan akan ditolak dengan "Not a member of this workspace".
-
-Tahap minimum peranan diperoleh daripada jenis operasi itu melainkan operasi
-tersebut mengisytiharkan tahapnya sendiri: operasi baca memerlukan `guest`,
-mutasi memerlukan `member`, operasi destruktif memerlukan `admin`.
-
-### 2. Telefon ialah tingkat sesi yang lebih rendah
-
-Selain pemeriksaan peranan, sesi telefon membawa keupayaan yang lebih rendah
-daripada sesi desktop atau web. Operasi yang diisytiharkan khusus klien penuh
-akan ditolak untuk telefon sebelum pengendali dijalankan, tanpa mengira betapa
-tinggi keistimewaan pengguna di sebaliknya: menjana, menyenaraikan, menamakan
-semula dan membatalkan penggandingan peranti; membaca dan menetapkan
-ketersambungan tunnel; sandaran pelayan serta eksport/import ruang kerja;
-pengesanan dan penghentian proses; kuar penyesuai; tetapan pelayan; pentadbir
-SSO; kawalan armada; serta mengambil alih atau memulangkan ejen yang sedang
-berjalan.
-
-### 3. Senarai izin alat yang menolak secara lalai
-
-Khusus untuk permukaan alat MCP (`tools/call`), senarai izin yang menolak secara
-lalai menentukan alat mana yang boleh digunakan oleh telefon. Apa-apa yang tidak
-tersenarai akan ditolak sebelum ia dijalankan. Senarai itu banyak berkisar pada
-baca dan perhati, ditambah segelintir tulisan **tempatan sahaja** — satu mesej,
-kemas kini tiket, penandaan artikel — yang tidak membelanjakan bajet LLM, tidak
-menjalankan proses dan tidak menyentuh sistem luaran.
-
-Antara yang ditolak, misalnya: berunding dengan ejen, memulakan semakan AI,
-menghentikan ejen, menerbitkan semakan ke GitHub, mengupah atau memberhentikan
-ejen, mencipta ruang kerja.
-
-### 4. Pelingkupan ruang kerja bagi setiap panggilan
-
-Pelayan **tidak** menyimpan "ruang kerja semasa". Ia tanpa keadaan secara reka
-bentuk: setiap panggilan yang berlingkup ruang kerja mesti menamakan
-`workspace_id` sasarannya dalam argumennya dan dispatcher menolak panggilan itu
-terus apabila id tersebut tiada atau menamakan ruang kerja yang tidak terdaftar
-pada pelayan — sebelum apa-apa membuka pangkalan data. Oleh itu, telefon tidak
-boleh mewarisi atau terpesong ke lingkup klien lain, dan menamakan ruang kerja
-asing juga tidak membantu, kerana pemeriksaan keahlian dalam gerbang 1 masih
-terpakai. Ini ialah invarian
-[pengasingan ruang kerja](/ms-MY/manual-pengguna/konsep/ruang-kerja/) yang sama
-yang dikuatkuasakan oleh seluruh produk.
-
-### 5. Penyulitan hujung ke hujung pada sambungan langsung dan melalui geganti
-
-Setiap sesi klien, langsung atau melalui geganti, memerlukan jabat tangan Noise
-yang ditandatangani. Kunci penggandingan mengesahkan jabat tangan itu; kunci
-sementara yang baharu menerbitkan kunci trafik, bukannya menggunakan kunci
-penggandingan untuk menyegel setiap bingkai. Pelayan menandatangani identitinya
-dalam pertukaran itu dan klien memeriksa sematan cap jari yang disimpannya. Tiada
-sandaran kepada teks biasa atau klien lama. Token kemasukan geganti hanya membawa
-klien masuk ke dalam bilik; ia tidak boleh menyahsulit rekod.
-
-Kelayakan yang dijana oleh aplikasi dibatasi masa selama 30 hari; selepas itu
-gerbang sambungan akan menolaknya dan telefon mesti mengganding semula.
-Pembatalan berlaku serta-merta: pelayan memantau jadual peranti dan menggugurkan
-sesi terbuka peranti yang dibatalkan dalam beberapa saat, bukan menunggu
-sambungan seterusnya.
-
-### 6. Had kadar bagi setiap prinsipal
-
-Pembatas tetingkap gelongsor mengehadkan trafik alat jauh pada 120 panggilan
-seminit, dengan sub-had yang lebih ketat iaitu 30 seminit untuk kata kerja yang
-mengubah data. Bajet itu milik **prinsipal, bukan sesi**: tiga peranti anda
-mengambil daripada satu peruntukan, jadi klien yang dirampas tidak boleh
-menambah kelonggaran dengan membuka lebih banyak sesi dan seorang ahli yang
-bising tidak boleh merampas peruntukan ahli lain.
-
-### 7. Broker yang tidak boleh membaca kandungan aplikasi
-
-Broker geganti menghoskan bilik sementara yang dikawal jemputan dan memajukan
-rekod tersulit tanpa teks biasa aplikasi atau kunci penggandingan. Namun ia masih
-melihat alamat IP, pengecam bilik dan rakan, saiz rekod, masa serta tempoh hayat
-sambungan, dan boleh menggugurkan atau melambatkan trafik. Klien yang berganding
-dan `cc_server` yang dipilih ialah titik akhir teks biasa; operator pelayan dan
-perkhidmatan yang dihantar kandungan olehnya boleh melihat kandungan itu.
-Penyulitan semasa transit tidak menyulitkan data pelayan semasa disimpan.
+- **Keahlian ialah sempadan.** Penggandingan membuktikan peranti mana anda. Apa yang boleh anda baca atau ubah datang daripada peranan anda dalam ruang kerja yang dinamakan oleh setiap permintaan, disemak pada setiap panggilan, dan daripada geran repositori anda bagi apa-apa yang memaparkan kod. Peranti yang penggunanya bukan ahli ditolak dengan "Bukan ahli ruang kerja ini".
+- **Telefon ialah peringkat lebih rendah.** Operasi yang dikhaskan untuk klien penuh ditolak bagi telefon tanpa mengira peranan penggunanya: menguruskan peranti yang digandingkan, sandaran dan eksport, single sign-on, pelayan MCP, persekitaran, kawalan proses dan armada, dan mengambil alih larian ejen yang sedang berjalan.
+- **Sedikit alat MCP.** Jika telefon memanggil alat MCP, hanya senarai izin ringkas bagi alat tiket, ejen, ruang dan mesej yang ditawarkan.
+- **Had kadar setiap orang.** Trafik jauh dihadkan kepada 120 panggilan seminit, 30 daripadanya perubahan, dikongsi merentasi semua peranti seseorang.
+- **Pembatalan serta-merta.** Membatalkan peranti menggugurkan sesi terbukanya dalam beberapa saat.
 
 ## Kemas kini langsung
 
-Setelah berganding, telefon menerima **kemas kini langsung** sebagai bingkai
-pemberitahuan — mesej ejen baharu, tiket yang ditugaskan kepada anda, perubahan
-status — mencerminkan pemberitahuan desktop itu sendiri. Pelayan memeriksa
-keahlian ruang kerja sebelum memajukan peristiwa kepada sesuatu sesi. Klien
-kemudian menapis peristiwa yang telah dibenarkan itu kepada ruang kerja yang
-sedang anda buka; penapis paparan itu bukan sempadan akses.
-
-## Di mana ia berada
-
-| Permukaan                                                                           | Apa yang ditunjukkan                                                                                        |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Tetapan → Anda → Peranti anda** (`/workspaces/:workspaceId/settings/you/devices`) | Klien yang berganding dengan status langsung, serta **Pasangkan klien baharu** (pelayar web, aplikasi desktop atau telefon) dan batalkan |
-
-Panel yang sama juga menjana penggandingan untuk pelayar atau aplikasi desktop
-kedua, bukan hanya telefon — alirannya sama, hanya pautan mendalamnya berbeza.
-
-::::note
-Kawalan jauh berjalan di sisi pelayan dan **tidak** didedahkan melalui MCP.
-Telefon berkomunikasi dengan dispatcher pelayan itu sendiri melalui sambungan
-langsung atau geganti tersulitnya; ia bukan klien MCP bagi pelayan luaran.
-::::
+Telefon yang digandingkan menerima kemas kini langsung yang sama seperti desktop: mesej ejen baharu, tiket yang ditugaskan kepada anda, kelulusan yang menunggu. Pelayan hanya memajukan peristiwa bagi ruang kerja yang anda ahlinya. Dengan pemberitahuan latar belakang dihidupkan, telefon juga menerima amaran walaupun aplikasi ditutup; amaran itu tidak membawa teks mesej.
 
 ## Lihat juga
 
+- [Gunakan Control Center pada telefon anda](/ms-MY/manual-pengguna/panduan-cara/guna-telefon/)
+- [Gandingkan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/)
+- [Penerapan dan klien](/ms-MY/manual-pengguna/konsep/penerapan/): kedudukan telefon antara tingkat klien
 - [Ruang kerja dan pengasingan](/ms-MY/manual-pengguna/konsep/ruang-kerja/): pelingkupan setiap panggilan yang menjadi tunjangnya
 - [Multipemain — identiti, keahlian dan kehadiran](/ms-MY/manual-pengguna/konsep/multipemain/): peranan, keahlian dan geran repo
-- [Penerapan dan klien](/ms-MY/manual-pengguna/konsep/penerapan/): kedudukan kawalan jauh antara tingkat klien
-- [Seni bina](/ms-MY/manual-pengguna/konsep/seni-bina/): kedudukan kawalan jauh dalam susunan
-- [Gandingkan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/)

@@ -2,67 +2,41 @@
 title: Provisionar utilizadores com SCIM
 description: Deixe o seu IdP criar, atualizar e desprovisionar contas do Control Center automaticamente.
 slug: pt-PT/manual/guias/sso-scim
-sourceHash: 6a1dc7732fbacb9af03673d327e1a996ac5e25c9
+sourceHash: d76ca1137c5c22855af868ac4a394c53dfb512cf
 ---
 
-Use este guia quando quer controlar o ciclo de vida — a saída de um
-colaborador tem de revogar o acesso automaticamente, e não apenas bloquear
-inícios de sessão futuros. O SCIM é o protocolo de envio que os IdPs
-(Okta, Entra ID e outros) usam exatamente para isso.
+Use o SCIM quando a desativação de acessos no seu IdP (Okta, Entra ID e outros) tem de revogar o acesso ao Control Center, e não apenas bloquear inícios de sessão futuros.
 
 ## Pré-requisitos
 
-- O SSO já a funcionar (o [tutorial de SSO](/pt-PT/manual/tutoriais/sso) ou o
-  [guia de OIDC](/pt-PT/manual/guias/sso-oidc)),
-- **um servidor que o IdP consiga alcançar por HTTPS** — as chamadas SCIM
-  partem do IdP, e não do navegador do utilizador. Use o túnel incorporado
-  (Definições → Servidor → Ligação e status → Partilhar este servidor → Cloudflared/ngrok/Tailscale) ou um URL público. Um
-  servidor acessível apenas através do retransmissor WebSocket não consegue
-  receber envios SCIM; o provisionamento JIT continua a funcionar aí, mas este
-  guia não.
+- O SSO já a funcionar (o [tutorial de SSO](/pt-PT/manual/tutoriais/sso/) ou o [guia de OIDC](/pt-PT/manual/guias/sso-oidc/))
+- **Um servidor que o IdP consiga alcançar por HTTPS**: as chamadas SCIM partem do IdP, e não do navegador do utilizador. Use um túnel (**Definições → Servidor → Ligação e status → Partilhar este servidor**) ou um URL público. Um servidor acessível apenas através do retransmissor não consegue receber envios SCIM
 
 ## Passos
 
-1. Abra **Definições → Servidor → Início de sessão único** → o cartão
-   **Provisionamento de utilizadores (SCIM)**. O cartão mostra o endpoint, por
-   exemplo `https://<your-server>/scim/v2/Users`.
-2. Prima **Gerar token** (ou **Regenerar token**, se já existir um) — o token
-   bearer aparece uma única vez numa caixa de diálogo e é copiado para a área
-   de transferência. Guarde-o no seu gestor de palavras-passe; o servidor
-   guarda apenas uma cópia verificável em tempo constante.
+1. Abra **Definições → Servidor → Início de sessão único**, o cartão **Provisionamento de utilizadores (SCIM)**. Mostra o **Endpoint SCIM**, por exemplo `https://<your-server>/scim/v2/Users`.
+2. Prima **Gerar token** (ou **Regenerar token**). O token é mostrado uma única vez e copiado para a área de transferência; regenerar interrompe o antigo de imediato.
 3. Nas definições de provisionamento do seu IdP, ative o SCIM com:
    - **URL de base**: o endpoint acima
    - **Autenticação**: `Authorization: Bearer <token>`
-   - **Id de utilizador**: `userName` (email) ou `externalId` — ambos correspondem
-4. Teste com um utilizador: envie-o a partir do IdP e confirme que aparece (a
-   criação por SCIM regista o `externalId` do fornecedor na conta, que é a
-   forma como os envios SCIM posteriores a encontram), e depois peça a essa
-   pessoa que inicie sessão por SSO antes de o implementar para toda a gente.
+   - **Id de utilizador**: `userName` (e-mail), sem `externalId` se o seu IdP permitir que o omita. Uma conta que o SCIM cria com um `externalId` é recusada no primeiro início de sessão por SSO com «Esta conta já está associada a uma identidade SSO diferente». Se o seu IdP enviar sempre um, desative aí a criação de utilizadores: deixe as contas serem criadas no primeiro início de sessão e use o SCIM para as atualizar e desprovisionar
+4. Teste com um utilizador: envie-o a partir do IdP, confirme que aparece e, em seguida, peça a essa pessoa que inicie sessão por SSO antes de o implementar para toda a gente.
 
 ## O que o desprovisionamento faz
 
-Quando o IdP envia `active: false` (ou `DELETE`), o SCIM recusa primeiro se a
-conta for **proprietária** de um espaço de trabalho (transfira primeiro a
-propriedade). Caso contrário:
-
-1. todas as credenciais dos dispositivos são revogadas primeiro — as sessões
-   ativas terminam em segundos,
-2. todas as pertenças a espaços de trabalho são removidas,
-3. a conta fica marcada como desativada (nunca conseguirá iniciar sessão, diga
-   o IdP o que disser mais tarde, até ser explicitamente reativada).
-
-A própria linha do utilizador sobrevive — a atribuição em tickets, mensagens e
-commits é permanente. A reativação (SCIM `active: true`) restaura o início de
-sessão, mas **não** as pertenças: estas precisam de um novo convite ou da
-política de membro automático no momento do início de sessão.
+Quando o IdP envia `active: false` (ou `DELETE`), o SCIM recusa se a conta for proprietária de um espaço de trabalho (transfira primeiro a propriedade). Caso contrário, revoga todas as credenciais de dispositivo, pelo que as sessões ativas caem em poucos segundos, remove todas as associações a espaços de trabalho e desativa a conta. A reativação (`active: true`) restaura o início de sessão, mas **não** as associações: estas exigem um convite novo ou a política de associação automática no início de sessão.
 
 ## Resolução de problemas
 
-- **Um utilizador provisionado é recusado com "Esta conta já está associada a uma identidade SSO diferente"** — limitação conhecida: uma conta que o SCIM criou com um `externalId` fica ligada a esse id, e o primeiro início de sessão por SSO nela é recusado. Enquanto isto não for corrigido, provisione sem `externalId`, ou deixe o provisionamento JIT criar a conta no primeiro início de sessão e use o SCIM apenas para o desprovisionamento.
-- **401 em todas as chamadas** — o token mudou; regenere-o e atualize o IdP.
-- **O endpoint não está acessível** — o túnel está em baixo, ou o servidor só é
-  acessível através do retransmissor. O SCIM precisa de HTTPS direto; o JIT
-  continua a funcionar de qualquer forma.
-- **Erros de envio de grupos (501)** — intencional: o mapeamento grupo→função
-  acontece no início de sessão a partir dos atributos de grupo SAML/OIDC, e não
-  a partir dos grupos enviados.
+- **401 em todas as chamadas**: o token mudou; regenere-o e atualize o IdP.
+- **O endpoint não está acessível**: o túnel está em baixo, ou o servidor só é acessível através do retransmissor.
+- **Erros de envio de grupos (501)**: o mapeamento grupo→função acontece no início de sessão a partir dos atributos de grupo SAML/OIDC, e não a partir dos grupos enviados.
+
+## Guias relacionados
+
+- [Ligar um fornecedor OpenID Connect](/pt-PT/manual/guias/sso-oidc/)
+
+## Conceitos relacionados
+
+- [Início de sessão único](/pt-PT/manual/conceitos/sso/)
+- [Referência de configuração de SSO](/pt-PT/manual/referencia/sso/)

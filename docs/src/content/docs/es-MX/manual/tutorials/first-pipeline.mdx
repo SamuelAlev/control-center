@@ -1,99 +1,74 @@
 ---
 title: Crea tu primer pipeline
-description: Crea una plantilla de pipeline, configura su paso, permite ejecuciones manuales e inicia una.
+description: Crea un pipeline, dale una sala y un paso de agente, e inicia una ejecución.
 slug: es-MX/manual/tutoriales/primer-pipeline
-sourceHash: 242b89933f53d247be8ed31007e625df4a043d73
+sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
 ---
 
 ## Qué vas a construir
 
 Al terminar este tutorial tendrás:
 
-- Una plantilla de pipeline guardada que despacha un agente con un prompt
-- Las ejecuciones manuales activadas en ella, para poder iniciarla a mano
-- Una ejecución completada, con la entrada y la salida del paso visibles
+- Un pipeline guardado que abre una conversación en uno de tus repositorios y despacha un agente en ella
+- Una ejecución completada, con el trabajo del agente visible paso a paso
 
-Requisitos previos: [Despacha tu primer agente](/es-MX/manual/tutoriales/primer-agente/) completado, de modo que tengas un agente con un adaptador y un modelo.
+Requisitos previos: [Despacha tu primer agente](/es-MX/manual/tutoriales/primer-agente/) completado, de modo que tengas un agente con un adaptador y un modelo, y un repositorio vinculado al espacio de trabajo.
 
-Un pipeline es un DAG de pasos. Las plantillas definen el grafo; las ejecuciones lo ponen en marcha. Para el modelo que hay detrás, lee [Pipelines y automatización](/es-MX/manual/conceptos/pipelines/); para el vocabulario completo de pasos, [Tipos de pasos de pipeline](/es-MX/manual/referencia/pasos-de-pipeline/).
+## Paso 1: Crea un pipeline
 
-## Paso 1: Crear una plantilla
+1. Ve a **Ajustes → Espacio de trabajo → Pipelines**
+2. Haz clic en **Nuevo pipeline**
+3. Presiona **Cambiar nombre** (el lápiz junto al título) y ponle el nombre `code_quality_check`
 
-1. Ve a **Ajustes → Espacio de trabajo → Plantillas de pipeline**
-2. Haz clic en **Nueva plantilla**
+**Comprobación.** El lienzo contiene un disparador **Ejecución manual**. Ya está activado, así que el pipeline puede iniciarse a mano.
 
-El editor se abre en un esqueleto predefinido llamado **Nuevo pipeline** (id `pipeline_N`).
-Haz clic en el título de la cabecera y cámbiale el nombre — para este tutorial,
-`code_quality_check` es un buen nombre. No hay ningún diálogo de id ni campo de
-descripción.
+## Paso 2: Abre una conversación
 
-El lienzo no está vacío. Una plantilla nueva llega ya cableada como **Trigger → Step →
-terminal**, donde «Step» es un nodo de agente de prompt y el terminal es un
-centinela invisible que el editor reconecta a cada sumidero alcanzable.
+Los pasos de agente funcionan en una sala que la ejecución abre primero.
 
-Configuras el Step que ya está ahí.
+1. Arrastra **Open conversation** desde la **Biblioteca de nodos** al lienzo
+2. Arrastra desde el puerto de salida del borde derecho de **Ejecución manual** hasta el nuevo nodo
+3. Selecciona **Open conversation** y, en **Repositorios a clonar**, elige tu repositorio y escribe su rama predeterminada, como `main`, en **Rama (predeterminada)**
 
-## Paso 2: Configurar el paso
+**Comprobación.** Un cable va desde **Ejecución manual** hasta **Open conversation**.
 
-1. Haz clic en el nodo **Step** del lienzo
-2. En el panel **Configuración del nodo** de la derecha, establece:
+## Paso 3: Añade el paso del agente
+
+1. Arrastra **Custom prompt** al lienzo
+2. Arrastra desde el puerto de salida de **Open conversation** hasta él
+3. Selecciona **Custom prompt** y define:
    - **Agente**: tu agente del tutorial anterior
-   - **Plantilla del prompt**: «Revisa el código de la rama actual en busca de problemas de calidad. Enumera lo que encuentres.»
-3. No toques **Disparadores desde**: el nodo ya está cableado para dispararse después de Trigger
+   - **Plantilla del prompt**: «Revisa el código de este repositorio en busca de problemas de calidad. Enumera lo que encuentres.»
 
-## Paso 3: Guardar
+**Comprobación.** El campo **Espacio** del nodo dice **Abierto por Open conversation**.
+
+## Paso 4: Guarda
 
 Presiona **Guardar** en la cabecera del editor.
 
-**Punto de control.** La etiqueta «Cambios sin guardar» desaparece.
-
-## Paso 4: Permitir ejecuciones manuales
-
-1. Haz clic en la tarjeta discontinua **Añadir un disparador** del lienzo (o arrastra **Ejecución manual**
-   desde la sección Disparadores de la biblioteca de nodos) y elige **Ejecución manual**.
-2. Selecciona ese nodo. En el inspector de la derecha, activa **Activado**:
-   «Mostrar en la página de ejecución e iniciar a mano.»
-
-Esto no es opcional y es fácil pasarlo por alto. Una plantilla nueva se crea **sin ninguna fila de disparador**, así que hasta que actives esto la página de ejecución no la listará y no habrá nada que iniciar. El interruptor escribe el disparador de inmediato; no espera a otro guardado.
-
-El mismo interruptor está detrás de **Ejecución manual** en la cabecera del editor, donde aparece junto a las entradas declaradas de la plantilla.
+**Comprobación.** La etiqueta **Cambios sin guardar** desaparece.
 
 ## Paso 5: Ejecutarlo
 
 1. Haz clic en **Pipelines** en la barra lateral
 2. Haz clic en **Ejecutar pipeline** en la cabecera
 3. Elige `code_quality_check` en el riel izquierdo
-4. Haz clic en **Ejecutar pipeline** en el formulario — tu plantilla no declara entradas, así que no hay nada que llenar
+4. Haz clic en **Ejecutar pipeline** en el formulario: tu pipeline no declara entradas, así que no hay nada que llenar
 
 **Punto de control.** Un aviso confirma que la ejecución se inició y Control Center abre el detalle de la ejecución.
 
-El motor crea el registro de la ejecución, completa el disparador, programa el paso, despacha al agente y completa la ejecución cuando termina la rama entrante del terminal.
+## Paso 6: Observa al agente
 
-## Paso 6: Inspeccionar el resultado
+Haz clic en el paso **Custom prompt** del grafo para abrir su panel:
 
-Haz clic en el paso dentro de la ejecución para abrir su panel de detalle:
+- **Actividad del agente** muestra la ejecución del agente, con una transcripción en vivo de lo que lee y escribe
+- **Salida** contiene lo que envió al terminar
 
-- Las marcas de tiempo **Iniciado** y **Finalizado**, y la **Duración**
-- **Entrada**: el estado que se pasó al paso
-- **Salida**: lo que produjo — aquí, la respuesta del agente
-- **Actividad del agente**, con un enlace a la conversación que dirigió el paso
-
-**Punto de control.** El paso figura como completado y su salida contiene la revisión del agente.
-
-## Agregar más pasos
-
-Los nodos se agregan arrastrando una entrada de la biblioteca de nodos de la
-izquierda al lienzo, o presionando **Añadir paso** (`+`) justo después de un nodo.
-Arrastra desde el puerto de salida de un nodo hasta otro para conectarlos, o
-selecciona el nodo nuevo y marca su paso anterior en **Disparadores desde**.
-
-El nodo terminal no se dibuja y no se puede seleccionar. El editor lo reconecta
-a cada sumidero alcanzable, así que un nodo que agregues después del Step
-predefinido sigue ejecutándose.
+**Comprobación.** Cada paso figura como completado y la salida del paso contiene la revisión del agente.
 
 ## Resumen
 
-Creaste una plantilla, configuraste el nodo de agente de prompt con el que se creó, la guardaste, la hiciste ejecutable a mano, iniciaste una ejecución y leíste la entrada y la salida del paso.
+Creaste un pipeline, le diste una sala en tu repositorio, añadiste un paso de agente, lo guardaste, iniciaste una ejecución y observaste trabajar al agente.
 
 Los pipelines pueden crecer mucho más que esto —enrutadores condicionales, ramas paralelas, nodos de unión, despliegue en abanico for-each, compuertas humanas—, pero la forma nunca cambia: pasos en un DAG que pasan estado.
 

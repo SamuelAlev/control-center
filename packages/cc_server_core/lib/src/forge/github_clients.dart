@@ -430,6 +430,121 @@ class GitHubClients {
     return response;
   }
 
+  /// Posts one reply inside the inline review-comment thread of
+  /// [parentCommentId] through Connect's `/v1/github/review_reply` proxy when
+  /// [workspaceId] uses [GitHubLane.connect], so it appears as the App's bot
+  /// on every install, or answers false on own-App lanes, whose bot the
+  /// server holds itself.
+  ///
+  /// There is no other road on Connect: a reply the proxy cannot post is
+  /// never sent on [actingUserId]'s own token, which would put the bot's
+  /// words under their name. Throws [GitHubScopeRefused] when the repo is
+  /// unlinked, [actingUserId] lacks `push` access, the durable repo pin
+  /// fails, Connect refuses the call, or GitHub refuses the reply.
+  Future<bool> replyInReviewThreadViaConnect({
+    required String workspaceId,
+    required String owner,
+    required String repo,
+    required int prNumber,
+    required int parentCommentId,
+    required String body,
+    required String actingUserId,
+  }) async {
+    final bot = await _connectReviewBot(
+      workspaceId,
+      owner,
+      repo,
+      actingUserId: actingUserId,
+    );
+    if (bot == null) {
+      return false;
+    }
+    final GitHubReviewReplyResponse response;
+    try {
+      response = await connect.githubReviewReply(
+        bot.target,
+        GitHubReviewReplyRequest(
+          seal: bot.seal.seal,
+          workspaceId: bot.seal.scope,
+          repoId: bot.facts.id,
+          repoOwner: bot.facts.owner,
+          repoName: bot.facts.name,
+          prNumber: prNumber,
+          parentCommentId: parentCommentId,
+          body: body,
+        ),
+      );
+    } on ConnectException catch (e) {
+      throw await _connectReviewRefusal(e, bot.human, bot.seal.scope, owner);
+    }
+    if (response.updatedSeal.isNotEmpty) {
+      await bot.seals.adopt(bot.human, bot.seal.scope, response.updatedSeal);
+    }
+    if (!response.posted) {
+      throw GitHubScopeRefused(
+        GitHubRefusal.invalidRequest,
+        'GitHub refused the reply in the review thread on '
+        '$owner/$repo#$prNumber.',
+      );
+    }
+    return true;
+  }
+
+  /// Leaves the bot's claim reaction (👀) on the inline review comment
+  /// [commentId] through Connect's `/v1/github/review_reaction` proxy when
+  /// [workspaceId] uses [GitHubLane.connect], so the claim is the App bot's
+  /// on every install. True when the reaction is new, false when the bot had
+  /// left it already, null on own-App lanes (nothing was sent).
+  ///
+  /// As with the reply there is no other road on Connect: the claim is never
+  /// left on [actingUserId]'s own token. Throws [GitHubScopeRefused] when
+  /// the repo is unlinked, [actingUserId] lacks `push` access, the durable
+  /// repo pin fails, Connect refuses the call, or GitHub refuses the reaction.
+  Future<bool?> claimReviewCommentViaConnect({
+    required String workspaceId,
+    required String owner,
+    required String repo,
+    required int commentId,
+    required String actingUserId,
+  }) async {
+    final bot = await _connectReviewBot(
+      workspaceId,
+      owner,
+      repo,
+      actingUserId: actingUserId,
+    );
+    if (bot == null) {
+      return null;
+    }
+    final GitHubReviewReactionResponse response;
+    try {
+      response = await connect.githubReviewReaction(
+        bot.target,
+        GitHubReviewReactionRequest(
+          seal: bot.seal.seal,
+          workspaceId: bot.seal.scope,
+          repoId: bot.facts.id,
+          repoOwner: bot.facts.owner,
+          repoName: bot.facts.name,
+          commentId: commentId,
+        ),
+      );
+    } on ConnectException catch (e) {
+      throw await _connectReviewRefusal(e, bot.human, bot.seal.scope, owner);
+    }
+    if (response.updatedSeal.isNotEmpty) {
+      await bot.seals.adopt(bot.human, bot.seal.scope, response.updatedSeal);
+    }
+    return switch (response.status) {
+      GitHubReviewReactionStatus.created => true,
+      GitHubReviewReactionStatus.exists => false,
+      GitHubReviewReactionStatus.failed => throw GitHubScopeRefused(
+        GitHubRefusal.invalidRequest,
+        'GitHub refused the reaction on a review comment in $owner/$repo.',
+      ),
+    };
+  }
+
   /// What the Connect review proxies need before they are asked: the
   /// accountable human's seal and the pinned facts of a linked repository
   /// that human can push to. Null when [workspaceId] is not on

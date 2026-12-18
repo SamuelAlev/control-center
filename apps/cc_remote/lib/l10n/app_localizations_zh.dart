@@ -2437,6 +2437,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permissionHostExecution => '在主机上运行命令';
 
   @override
+  String get permissionControlPlaneWrite => '更改空间、对话和运行';
+
+  @override
+  String get permissionControlPlaneDelete => '删除空间、流水线和运行';
+
+  @override
+  String get permissionAutomationChange => '更改流水线、触发器和计划';
+
+  @override
+  String get permissionRunStart => '在其他空间和流水线中启动运行';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return '你的 $provider 登录已失效。请重新登录。';
   }
@@ -3927,6 +3939,18 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get permissionHostExecution => '在主機上執行指令';
+
+  @override
+  String get permissionControlPlaneWrite => '更改空間、對話和執行';
+
+  @override
+  String get permissionControlPlaneDelete => '刪除空間、管線和執行';
+
+  @override
+  String get permissionAutomationChange => '更改管線、觸發器和排程';
+
+  @override
+  String get permissionRunStart => '在其他空間和管線中開始執行';
 
   @override
   String credentialsSignInLapsed(String provider) {
@@ -7797,6 +7821,18 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get permissionHostExecution => '在主機上執行指令';
+
+  @override
+  String get permissionControlPlaneWrite => '變更空間、對話和執行';
+
+  @override
+  String get permissionControlPlaneDelete => '刪除空間、管線和執行';
+
+  @override
+  String get permissionAutomationChange => '變更管線、觸發條件和排程';
+
+  @override
+  String get permissionRunStart => '在其他空間和管線中開始執行';
 
   @override
   String credentialsSignInLapsed(String provider) {

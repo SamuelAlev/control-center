@@ -1,8 +1,8 @@
 ---
 title: Arbeidsområder og isolasjon
-description: Hvorfor et arbeidsområde er en hard leietakergrense, hvordan databasedelingen gjør grensen strukturell, og hva som bevisst krysser den.
+description: Hvorfor et arbeidsområde er en hard leietakergrense, hva som ligger inni det, hva som deles på tvers av serveren, og hvordan arbeidsområder opprettes, slettes og flyttes.
 slug: nb-NO/handbok/konsepter/arbeidsomrader
-sourceHash: 63afb5def641eee7fde68bd58c4af67242480e06
+sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
 ---
 
 ## Hva er et arbeidsområde?
@@ -11,140 +11,49 @@ Et arbeidsområde er den øverste isolerte leietakeren i Control Center. Det sam
 
 Et typisk arbeidsområde tilsvarer ett prosjekt eller én kodebase. Du kan ha egne arbeidsområder for «api-service», «frontend-v2» og «infrastructure».
 
-## Data med arbeidsområdeomfang
+## Ett arbeidsområde, én database
 
-Radene til et arbeidsområde ligger i arbeidsområdets egen SQLite-fil, på `<dataDir>/<workspaceId>/workspace.db`. Hvert arbeidsområde får en mappe i stedet for bare en fil, fordi et arbeidsområde samler mer enn én database — worktrees per samtale, agent- og skill-filene, legitimasjon til chatboten — og å gi det en mappe betyr at alt dette lever og slettes sammen.
+Hvert arbeidsområde har sine data i sin egen databasefil på serveren: agenter, repoer, spaces og deres samtaler, saker og prosjekter, minne, pipelines og deres kjøringer, tilstand for pull requests, kjøringslogger, medlemmer, invitasjoner og repotilganger. Mappen på serveren inneholder også det som ikke er databaserader, for eksempel space-worktrees, agent- og skillfiler og legitimasjon for chatboter. Kodeindeksen og en cache med data fra kodeverten ligger ved siden av databasen som egne filer; begge bygges på nytt når de mangler, og de er utelatt fra sikkerhetskopier.
 
-| Enhet                                                 | Omfang                                            |
-| ----------------------------------------------------- | ------------------------------------------------- |
-| Agenter                                               | Tilhører nøyaktig ett arbeidsområde               |
-| Repoer                                               | Registreres i ett arbeidsområde (se nedenfor)     |
-| Områder, samtaler og meldinger                        | Arbeidsområdeomfang                               |
-| Saker, prosjekter, planer, orkestreringer             | Arbeidsområdeomfang                               |
-| Minnefakta, policyer, domener, tilgangstildelinger     | Arbeidsområdeomfang                               |
-| Pipeline-kjøringer, maler, utløsere                   | Arbeidsområdeomfang                               |
-| Pull request-tilstand, gjennomgangsområder, gjennomgangskohorter | Arbeidsområdeomfang                     |
-| Agentkjøringslogger og arbeidsminne                   | Arbeidsområdeomfang                               |
-| Medlemmer, invitasjoner, tildelinger per repo          | Arbeidsområdeomfang                               |
-| Symboler og kanter i kodegrafen                        | Begrenset av `repoId` i arbeidsområdefilen        |
+Fordi grensen er en fil, er isolasjonen strukturell i stedet for et filter noen må huske på. Hver operasjon angir arbeidsområdet den gjelder; det finnes ingen implisitt «gjeldende arbeidsområde» på serveren. En id som tilhører et annet arbeidsområde, avvises, og besvares aldri stille. Agenter i ett arbeidsområde kan ikke sende meldinger til agenter i et annet, lese et annet arbeidsområdes minne eller se dets saker.
 
-De fleste av disse radene har en `workspaceId`-kolonne; atskilte databasefiler håndhever isolasjonen. Se isolasjonsinvarianten nedenfor.
-
-## Repoer har arbeidsområdeomfang; identitet på tvers av arbeidsområder følger stien
-
-Raden til et repo ligger i arbeidsområdets egen databasefil — filen _er_ omfanget, så tabellen har ingen `workspaceId`-kolonne og ingen koblingstabell.
-
-Du legger til et repo i et arbeidsområde i Innstillinger → Arbeidsområde → Arkiv. Å registrere samme checkout i to arbeidsområder oppretter to uavhengige rader med to id-er; identiteten til et repo _på tvers av_ arbeidsområder følger filsystemstien (eller GitHub-eier/navn), aldri id-en.
-
-Registreringen er streng: stien må ligge inne i et git-worktree, den må ha et `origin`-remote, og det remote-et må peke på en støttet kodevert (github.com, gitlab.com eller bitbucket.org). Kodeverten leses fra remote-et og lagres på repoet, så ett arbeidsområde kan inneholde repoer fra alle tre. Alt annet avvises. Mappeleseren du velger fra, viser filsystemet til **serververten**, begrenset til serverens `--repo-roots`-tillatelsesliste (som som standard er hjemmemappen til serverbrukeren).
-
-Å fjerne et repo fra et arbeidsområde sletter raden fullstendig og kaskaderer kodesymbolene, kantene, filene, indekssjekkpunktene og tildelingene per medlem. Checkout-en på disken berøres ikke.
-
-Kodegrafen ligger i samme fil, med `repoId` som nøkkel, fordi ulike arbeidsområder kan ha samme repo på ulike grener med ulik kode.
-
-## Isolasjonsinvarianten
-
-Datalekker på tvers av arbeidsområder behandles som feil. Isolasjonen er **strukturell** og håndheves på flere nivåer:
-
-- **Databaselaget.** Hvert arbeidsområde har sin egen SQLite-fil, utlevert av `WorkspaceDatabaseManager.of(workspaceId)`. En arbeidsområdedatabase deklarerer ikke `users`, `workspaces` eller tabellene til noe annet arbeidsområde, så en lesing på tvers av arbeidsområder er ikke en feil du kan skrive — den kompilerer ikke. Repoer løser opp DAO-en sin per kall i stedet for å cache én, og fordi hver repo-metode tar en påkrevd `workspaceId`, kan arbeidsområdet aldri utledes eller settes til en standardverdi.
-- **Arbeidsområde-id-en er et stisegment.** Fordi id-en blir et mappenavn, må den samsvare med et trygt mønster for ett enkelt segment (alfanumerisk start, deretter alfanumeriske tegn, punktum, understreker og bindestreker; ingen `..`). Id-er er UUID-er overalt i produktet. Alt annet gir en feil i stedet for å bli sanert — det er vernet mot stitraversering, og det feiler høylytt i stedet for å skrive dataene til et arbeidsområde til en sti noen andre har valgt.
-- **Forsvar i dybden.** `workspaceId`-kolonnene er fortsatt der og skrives fortsatt. Overflødige innenfor én fil holder de sync-feed-utløserne, FTS-indeksene og de eksisterende radformene uendret, og de gjør en fil selvbeskrivende når den inspiseres på egen hånd — som er det eksport og import bygger på.
-- **Domenelaget.** Tjenester som muterer entiteter etter id, validerer `entity.workspaceId == workspaceId` på ett enkelt kontrollpunkt før de fortsetter, og kaster `WorkspaceMismatchException` ved avvik — den høylytte feilen for en id som kom fra feil kontekst. Å avvise høylytt betyr noe: en stille no-op skjuler feilen, og å fortsette lekker data.
-- **RPC-laget.** Repo-RPC-dispatchøren er kontrollpunktet. Hver operasjon med arbeidsområdeomfang må ha `workspace_id` i sine egne argumenter — det finnes ingen «gjeldende arbeidsområde» per økt som kan lekke, og en ukjent id avvises som ikke funnet _før_ noe åpner en database, så en dårlig id kan ikke materialisere en spøkelses-`workspace.db`. Operasjoner som virkelig er globale (nyhetsstrømmen, flåkekøen) erklærer seg som uten omfang, som et eksplisitt og gjennomgått valg. MCP-verktøy følger samme regel: ethvert verktøy som berører data med arbeidsområdeomfang, krever `workspace_id`.
-- **Fan-out på tvers av arbeidsområder kan regnes opp.** Å svare på et spørsmål om flere arbeidsområder betyr å åpne flere databaser. Den fan-outen er begrenset til én hjelper, `CrossWorkspaceQueries`, slik at den fullstendige listen over ting som med rette krysser grensen, ligger i kallpunktene til én fil i stedet for å spre seg bak dokumentasjonskommentarer. Disse kallpunktene er: aggregering for hele serveren, avstemmere ved oppstart, opprydding av oppbevaring og GC, sikkerhetskopi, hendelsesrutere — og medlemskapsoppslaget nedenfor.
-- **Tilgang kun via id er ikke nok.** Å slå opp en entitet etter UUID-en dens beviser ikke at den tilhører arbeidsområdet til den som spør. Fildelingen gjør feil fil uoppnåelig; valideringen i domenelaget fanger opp en feil id som kommer inn gjennom en legitim fil.
+Repoer legges til per arbeidsområde. Registrerer du samme checkout i to arbeidsområder, oppstår to uavhengige repoer, hver med sin egen kodeindeks og sine egne tilganger. Se [Legg til repoer i et arbeidsområde](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/).
 
 ## Medlemskap, ikke paringsnøkkelen, gir tilgang
 
-Å holde en enhetslegitimasjon autentiserer en _enhet_. Den autoriserer ikke noe inne i et arbeidsområde. Hver operasjon med arbeidsområdeomfang løser opp medlemskapsrollen til den som spør, og håndhever en nedre grense utledet fra operasjonens art — lesing krever `guest`, en mutasjon krever `member`, en destruktiv operasjon krever `admin` — og operasjoner som viser repoinndhold, sjekker i tillegg tildelingen den som spør har for det repoet. En gyldig paringsnøkkel uten medlemskap får `Not a member of this workspace`.
+Å holde en enhetslegitimasjon autentiserer en _enhet_. Den autoriserer ikke noe inne i et arbeidsområde. Hver operasjon i arbeidsområdet sjekker den som spør om rolle i det arbeidsområdet, og operasjoner som viser kode, sjekker i tillegg tildelingen den som spør har for repoet. En gyldig paringsnøkkel uten medlemskap får `Not a member of this workspace`.
 
-Konsekvensen for isolasjonen er elegant: medlemskapsradene ligger i _arbeidsområdets egen_ fil, så «hvem er i dette arbeidsområdet?» er en helt vanlig lesing med omfang. Det motsatte spørsmålet — «hvilke arbeidsområder er jeg i?» — er per definisjon spredt over flere filer, så det er en av de få godkjente `CrossWorkspaceQueries`-fan-outene, og det er det arbeidsområdevelgeren kjører før noe arbeidsområde er valgt.
+Se [Multiplayer](/nb-NO/handbok/konsepter/flerbruker/) for roller og tilstedeværelse, og [Inviter og administrer medlemmer](/nb-NO/handbok/slik-gjor-du/administrer-medlemmer/) for fremgangsmåten.
 
-Se [Flerbruker og tilstedeværelse](/nb-NO/handbok/konsepter/flerbruker/) for rollestigen og repotildelinger.
+## Hva serveren deler på tvers av arbeidsområder
 
-## Det globale registeret
+Noen få ting er virkelig felles for hele serveren og ligger utenfor alle arbeidsområder:
 
-Ikke alt har arbeidsområdeomfang. En andre database, `<dataDir>/global.db`, inneholder det som virkelig gjelder hele serveren:
+- listen over arbeidsområder, med navn, logo og eier for hvert av dem;
+- personer, deres innstillinger og sammenkoblede enheter: én person er én konto på tvers av alle arbeidsområder;
+- nyhetsstrømmen, som er per person, så en strøm du legger til, følger deg inn i hvert arbeidsområde;
+- flåtekøen som tildeler jobber til arbeiderne;
+- innstillinger for hele installasjonen, som SSO-tilkoblinger og styrte handlingspolicyer, som bare kan stramme inn tillatelsesreglene for et arbeidsområde.
 
-- **arbeidsområderegisteret**, slik at bytteren kan liste opp hvert arbeidsområde uten å åpne én eneste arbeidsområdefil — og slik at navnet, logoen, eieren, den manuelle rekkefølgen og markøren for myk sletting til et arbeidsområde ligger utenfor filen de beskriver;
-- **identitet**: brukere, brukerinnstillinger og parede enheter, fordi ett menneske er én bruker på tvers av alle arbeidsområder, og en paret enhet overlever at et arbeidsområde slettes;
-- **flåkekøen** (arbeidere, jobber, plasseringslogg), der planleggeren matcher hele køen mot hver arbeider ved hvert tikkeslag;
-- **nyhetsstrømmen**, som er per bruker (ikke per arbeidsområde) — legger du til en strøm, følger den deg inn i hvert arbeidsområde;
-- **`workspace_routes`**, indeksen før autentisering som svarer på «hvilket arbeidsområde eier denne nøkkelen?» for inngangspunkter som kommer med ingenting annet enn en hemmelighet eller en ugjennomsiktig id (en invitasjonshash, et webhook-token, en dyp lenke) og ikke noe arbeidsområde. Et bom der gir «ikke funnet»; det finnes bevisst ingen skanning som reserve;
-- **innstillinger og identitet for hele installasjonen**: installasjons-id-en, innstillinger på vertsnivå, SSO-tilkoblinger og styrte handlingspolicyer (en innstramming for hele installasjonen som bare kan stramme inn tillatelsesreglene for arbeidsområdet).
-
-Oppstarten åpner bare denne filen. Arbeidsområdefiler åpnes ikke før de berøres første gang, så oppstartskostnaden holder seg flat uansett hvor mye historikk arbeidsområdene samler, og `quick_check` per fil betales ved første bruk i stedet for underveis fram til banneret som viser at serveren er klar.
-
-En arbeidsområdefil inneholder bare én enkelt rad `workspace_meta` for selvidentifikasjon (id-en, installasjonen som opprettet den, skjemaversjonen den ble opprettet med, og når). Alt beskrivende om et arbeidsområde ligger i registeret.
+Analyse viser ett arbeidsområde om gangen; arbeidsområdevelgeren og -byttet er de eneste stedene som lister flere.
 
 ## Opprette et arbeidsområde
 
-Bare [serverens eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier) kan opprette et arbeidsområde; serveren lager id-en. En administrator eller eier for arbeidsområdet kan ikke opprette et annet. Den som ikke er i noe arbeidsområde ennå, ser **Du er ikke i et arbeidsområde ennå**, som ber dem få serverens eier til å opprette et, eller en administrator for arbeidsområdet til å invitere dem. Skjemaet **Legg til arbeidsområde** forteller alle andre det samme.
+Bare [serverens eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier) kan opprette et arbeidsområde. En administrator eller eier for arbeidsområdet kan ikke opprette et annet. Den som ikke er i noe arbeidsområde ennå, ser **Du er ikke i et arbeidsområde ennå**, som ber dem få serverens eier til å opprette et, eller en administrator for arbeidsområdet til å invitere dem.
 
-Å opprette et arbeidsområde gjør mer enn å sette inn en registerrad. I én operasjon stempler serveren brukeren som oppretter det, som `ownerUserId`, registrerer eierrolle-medlemskapet til den brukeren og publiserer en `WorkspaceCreated`-domenehendelse. Lyttere på den hendelsen forhåndsfyller deretter, idempotent og i bakgrunnen:
+Skaperen blir arbeidsområdets eier. Hvert nytt arbeidsområde blir deretter seedet med:
 
-- en **CEO-agent** pluss fem spesialister — `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer` — der spesialistene rapporterer til CEO-en;
-- de **innebygde pipeline-malene** og utløserne deres (hendelses- og manuelle utløsere er slått på fra start; planlagte er valgfrie, bortsett fra den daglige worktree-GC-oppryddingen);
+- en **CEO-agent** pluss fem spesialister, `qa`, `architect`, `engineer`, `librarian` og `content-synthesizer`, som rapporterer til CEO-en;
+- de **innebygde pipelinene** og deres utløsere;
 - **start-suitene med evals**.
 
-Dette skjer for _hvert_ arbeidsområde, ikke bare det første. De forhåndsopprettede agentene opprettes uten adapter, så de kjører på **Control Center (built-in)** med Anthropics standardmodell (`claude-opus-4-8` hvis du ikke låser fast en annen) til du angir en adapter og modell per agent i Innstillinger → Arbeidsområde → Agenter. Se [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/).
+De seedede agentene har ingen adapter eller modell satt. Velg dem per agent under **Innstillinger → Arbeidsområde → Agenter**. Se [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/).
 
-Skrivingen av eier-medlemskapet betyr mer enn det ser ut som: uten den ville det nyopprettede arbeidsområdet ikke ha noen medlemmer, og hvert kall med arbeidsområdeomfang som oppretteren gjør etterpå, ville bli avvist.
+## Sletting, eksport og flytting
 
-:::note[Agenter kan ikke opprette et arbeidsområde]
-Det finnes ikke noe `create_workspace`-MCP-verktøy. Serverens eier oppretter et arbeidsområde gjennom `workspace.create`, som stempler dem som `owner` og publiserer `WorkspaceCreated`. `workspace.upsert` oppdaterer bare et arbeidsområde som allerede finnes; den oppretter aldri ett, og den endrer aldri eieren til et arbeidsområde, noe bare **Overfør eierskap** gjør.
-:::
+Bare arbeidsområdets **eier** kan slette det. Sletting fjerner arbeidsområdets database og mappe med en gang, og kan ikke angres. Planlagte sikkerhetskopier av arbeidsområdet blir liggende igjen for serverens eier å hente eller fjerne.
 
-## Slette, eksportere, importere
-
-Å slette et arbeidsområde **markerer registerraden og fjerner koblingen til mappen**. Arbeidsområdet forsvinner fra alle lister og oppslag. Registerraden blir stående (mykt slettet), slik at id-en fortsatt er kjent for sikkerhetskopi og vedlikehold, men `workspace.delete` fjerner umiddelbart mappen til det arbeidsområdet — database, worktrees, agentfiler og resten — via `WorkspaceDatabaseManager.dropAndClose`. Bare **eieren** av arbeidsområdet kan slette det.
-
-Fordi ett arbeidsområde er én fil, er det å overlevere et arbeidsområde en filoperasjon og ikke en tabell-for-tabell-dump:
-
-- `workspace.export` er en enkelt `VACUUM INTO` — et konsistent, defragmentert øyeblikksbilde tatt under en lesetransaksjon mens serveren fortsetter å betjene forespørsler.
-- `workspace.import` adopterer en slik fil og erstatter alt mål-arbeidsområdet til enhver tid inneholder. Den innebygde `workspace_meta` lar en import skille «min egen fil, gjenadoptert» fra «en fil fra en annen installasjon» (det siste er tillatt, men loggføres i stedet for å være usynlig).
-- `server.backupNow` tar et øyeblikksbilde av hele installasjonen til en mappe med tidsstempel som speiler den aktive datamappen — `manifest.json`, `global.db` og én `<workspaceId>/workspace.db` per arbeidsområde — så gjenoppretting er å kopiere den tilbake.
-- `server.listBackups` leser den mappen tilbake, nyeste først, med størrelsen og arbeidsområdelisten til hvert øyeblikksbilde. Et øyeblikksbilde der manifestet mangler eller navngir filer som ikke finnes, rapporteres likevel, flagget som ufullstendig — å skjule det er hvordan en operatør begynner å tro at de har en sikkerhetskopi de ikke har.
-
-Sikkerhetskopieringen ligger under **Innstillinger → Server → Vedlikehold**, under **Sikkerhetskopi og gjenoppretting**:
-**Sikkerhetskopier nå** tar et øyeblikksbilde av installasjonen, listen viser hvilke
-øyeblikksbilder som er komplette og lar installasjonseieren slette ett etter
-bekreftelse, og hvert arbeidsområde tilbyr eksport og import. Den innebygde
-pipelinen **Workspace backup** tar bare databasen til det arbeidsområdet på en
-ukentlig plan og sletter sine egne sikkerhetskopier som er eldre enn den
-konfigurerte oppbevaringsalderen. Disse sikkerhetskopiene listes per arbeidsområde
-på samme side, der hver av dem kan gjenopprettes, lastes ned eller slettes. Når et
-arbeidsområde slettes, blir sikkerhetskopiene liggende så installasjonseieren kan hente
-eller fjerne dem, siden planen og oppbevaringen stopper sammen med det. Å gjenopprette et arbeidsområde fra et
-installasjonsøyeblikksbilde er `workspace.import` rettet mot øyeblikksbildets
-`<workspaceId>/workspace.db`; å gjenopprette en hel installasjon er fortsatt en
-tilbakekopiering av øyeblikksbildemappen med serveren stoppet.
-
-Det ingen av dem tar med, er resten av arbeidsområdemappen. Et arbeidsområde samler mer enn én database — innlimte bilder, skill- og agentfiler, chatlegitimasjon, worktrees — og eksport og import flytter **filen**, så alt ved siden av den blir liggende der det er. Det er bevisst for legitimasjon og kan kastes for worktrees; for resten er det en begrensning å kjenne til, ikke en funksjon. [Sikkerhetskopireferansen](/nb-NO/handbok/referanse/sikkerhetskopi/#hva-en-sikkerhetskopi-ikke-inneholder) har hele tabellen.
-
-## Flytte en sikkerhetskopi mellom serveren og enheten din
-
-Hver operasjon ovenfor snakker om stier på **serveren**, noe som bare er et fullstendig svar når serveren er din egen maskin. Fire signerte overføringsruter — [`/backup/workspace`, `/backup/snapshot`, `/backup/stored` og `/backup/restore`](/nb-NO/handbok/referanse/sikkerhetskopi/#overføringsruter) — frakter bytene for alle andre topologier gjennom den autentiserte, krypterte ressurskanalen, på direkte tilkoblinger og over reléet. De offentlige HTTP-rutene betjener ikke lesbare sikkerhetskopibyter, og signerte stier krever fortsatt autorisasjon. På siden er dette en **Last ned**-knapp ved siden av hver eksport, hvert øyeblikksbilde og hver planlagte sikkerhetskopi (du velger hvor den lander), og **Velg en fil og last opp** for å gjenopprette fra en fil som ligger på maskinen du bruker. Opplastingen virker når serveren ikke er din maskin: `workspace.import` trenger at filen allerede ligger på verten, og det er slik den kommer dit.
-
-Tre egenskaper er verdt å kjenne til:
-
-- **En nedlasting lager en fersk kopi, og serveren beholder ingenting av den.** Å laste ned er ikke «hent filen eksportknappen lagde» — den eksporterer på nytt, strømmer den og sletter den. Svaret er `no-store` med `Accept-Ranges: none` av samme grunn: et gjenopptatt intervall ville spleise to forskjellige eksporter til én fil som ser gyldig ut, men ikke er det. En planlagt sikkerhetskopi er unntaket: den finnes allerede, så å laste den ned strømmer den filen og lar den ligge på serveren.
-- **En opplasting strømmes til disk, bufres aldri**, i begge ender, og den mellomlagrede kopien slettes på hver vei ut — også ved avvisning. En arbeidsområdedatabase er ikke et skjermbilde.
-- **Overføring virker over reléet også.** Nedlastinger og opplastinger bruker den samme krypterte ressurskanalen som direkte tilkoblinger; en direkte HTTP-origin kreves ikke.
-
-Kryptering beskytter overføringen underveis, ikke databaseserveren, øyeblikksbildemappen eller en nedlastet kopi i ro. Serveroperatøren kan få tilgang til data som ligger på den verten.
-
-:::note[Hvilke stier tilhører hvem]
-Stiene siden *viser* — mappen for øyeblikksbildet, filen en eksport skrev, kilden en import leser — ligger på maskinen som kjører `cc_server`. Stien en **nedlasting** rapporterer, ligger på maskinen du sitter ved. Den forskjellen er grunnen til at begge finnes: den første er det et vedlikeholdsskript eller en ssh-økt trenger, den andre er det en person som samler en sikkerhetskopi, trenger.
-:::
-
-## Flere arbeidsområder
-
-Du kan kjøre flere arbeidsområder side om side. Hvert av dem fungerer uavhengig: agenter i ett arbeidsområde kan ikke sende meldinger til agenter i et annet, kan ikke lese minnet til et annet arbeidsområde og kan ikke se sakene der. Oppslag av mottakere for agent-til-agent-meldinger er eksakt og krysser aldri et arbeidsområde.
-
-Det finnes ingen dashbord på tvers av arbeidsområder. Analyseflaten på `/workspaces/:workspaceId/observability` abonnerer på en avgrenset global strøm av nylige kjøringer og begrenser den umiddelbart til det aktive arbeidsområdet, så det du ser der, er ett arbeidsområde om gangen. De eneste flatene som virkelig favner flere arbeidsområder og som et menneske berører, er arbeidsområdevelgeren og bytteren.
-
-Én praktisk begrensning er verdt å kjenne til: et arbeidsområde noen bruker, holder seg åpent — det finnes ingen LRU. Når det er flere enn 32 av dem, advarer serveren i stedet for å avvise, fordi hver åpne fil holder en bakgrunnsisolat og en sidecache. Fan-out på tvers av arbeidsområder åpner filer flyktig og lukker dem etterpå hvis ingenting annet har gjort krav på dem.
+Fordi et arbeidsområde er én fil, er flytting en filoperasjon: en administrator eksporterer en konsistent kopi mens serveren fortsetter å kjøre, og serverens eier importerer den til denne installasjonen eller en annen. Sikkerhetskopier, eksporter og importer omfatter bare databasen, ikke resten av arbeidsområdets mappe. Se [Sikkerhetskopiering og gjenoppretting](/nb-NO/handbok/slik-gjor-du/sikkerhetskopier-og-gjenopprett/) og [Hva en sikkerhetskopi ikke inneholder](/nb-NO/handbok/referanse/sikkerhetskopi/#hva-en-sikkerhetskopi-ikke-inneholder).
 
 ## Relaterte konsepter
 

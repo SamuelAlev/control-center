@@ -2,6 +2,8 @@
 /// @docImport 'package:cc_infra/src/network/github_graphql_client.dart';
 library;
 
+import 'package:cc_domain/features/pr_review/domain/entities/pr_comment_hidden_reason.dart';
+
 /// Raw open-pull-request nodes for a single repo, as returned by the batched
 /// GraphQL query. Holds undecoded GraphQL `PullRequest` maps so this network
 /// model stays free of feature-domain types — the pr_review mapper turns the
@@ -63,6 +65,7 @@ class GitHubReviewThread {
     required this.isOutdated,
     required this.commentIds,
     this.resolvedByLogin,
+    this.hiddenComments = const {},
   });
 
   /// GraphQL node id of the thread — the handle the resolve mutations take.
@@ -76,6 +79,9 @@ class GitHubReviewThread {
 
   /// Numeric ids of the thread's comments.
   final List<int> commentIds;
+
+  /// The thread's hidden comments and why each is hidden, by numeric id.
+  final Map<int, PrCommentHiddenReason> hiddenComments;
 
   /// Login of the user who resolved the thread (`resolvedBy.login`), or `null`
   /// when unresolved, deleted, or withheld.
@@ -110,6 +116,7 @@ class GitHubReviewReactionSet {
     required this.databaseId,
     required this.nodeId,
     required this.reactions,
+    this.hiddenReason,
   });
 
   /// The review's REST numeric id — what joins this back to the REST review.
@@ -120,6 +127,9 @@ class GitHubReviewReactionSet {
 
   /// The reactions themselves.
   final List<GitHubReviewReaction> reactions;
+
+  /// Why the review summary is hidden, or null while it is shown.
+  final PrCommentHiddenReason? hiddenReason;
 }
 
 /// A head branch plus its last-commit activity, from

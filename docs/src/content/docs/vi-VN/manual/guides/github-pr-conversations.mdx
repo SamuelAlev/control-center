@@ -2,18 +2,8 @@
 title: Nói chuyện với Control Center từ một PR GitHub
 description: Yêu cầu Control Center đánh giá hoặc đặt câu hỏi ngay từ cuộc hội thoại trong PR, không cần webhook hay URL công khai.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/hoi-thoai-pr-github
-sourceHash: 0f83d861e944d9f637134360a608ad598cc99771
+sourceHash: 4a5a163dfa7817b9093474e3d44152b7e6a53704
 ---
-
-Hướng dẫn này chỉ cách làm việc với Control Center mà không cần rời khỏi GitHub:
-yêu cầu một lượt đánh giá bằng AI ngay từ trang PR, đặt câu hỏi cho bot trong
-một bình luận, và tiếp tục cuộc hội thoại trong các luồng đánh giá của bot.
-
-Câu trả lời đi qua làn GitHub của không gian làm việc: [GitHub App](/vi-VN/so-tay/huong-dan-thuc-hanh/github-app/)
-riêng của máy chủ bạn, hoặc App dùng chung của Control Center qua Connect. Không có
-gì mới được đăng ký, và không có gì phải truy cập được từ internet: máy chủ phát hiện
-những gì đã được nói trên GitHub qua thăm dò định kỳ, nên một chiếc laptop nằm sau NAT
-hành xử y hệt một bản triển khai công khai.
 
 ## Điều kiện tiên quyết
 
@@ -22,38 +12,43 @@ hành xử y hệt một bản triển khai công khai.
   kho mã. Một app riêng cần quyền đọc và ghi **Pull requests** và **Issues**, mà
   **Tạo ứng dụng GitHub của tôi** đã cấp sẵn
 - Kho mã đã được liên kết với một không gian làm việc trong Control Center
-- Bạn đã [đăng nhập GitHub](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-github/) trên máy
-  chủ này, và bạn có thể push lên kho mã
-- Không cần URL webhook, không cần tunnel, không cần callback — không có gì phải
-  cấu hình ở phía mạng
+- Bạn đã [đăng nhập GitHub](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-github/) trên máy chủ này từ **Cài đặt → Bạn → Hồ sơ → Lưu trữ mã**, bạn có vai trò ghi (`member`, `admin` hoặc `owner`) trong không gian làm việc, và bạn có thể push lên kho mã
 
-## Tìm tên bot của bạn
-
-Hãy nhắc đến `@usectrl`, tài khoản GitHub riêng của Control Center. Đây là cách kích
-hoạt duy nhất: nhắc đến tài khoản đăng nhập của chính App sẽ không làm gì cả. Làn GitHub của không gian làm việc vẫn xử lý yêu cầu và đăng câu trả lời.
-Bạn không cần thông tin xác thực của tài khoản `usectrl`.
+Bất kỳ ai khác đều bị bỏ qua âm thầm: không có gì được đăng, và lời của họ không bao giờ bước vào không gian làm việc.
 
 ## Yêu cầu đánh giá từ GitHub
+
+Hãy nhắc đến `@usectrl`, tài khoản GitHub riêng của Control Center. Đây là tên duy nhất hoạt động: nhắc đến tài khoản đăng nhập của chính App sẽ không làm gì cả. Bạn không cần thông tin xác thực của tài khoản `usectrl`.
 
 Có hai cách, cả hai đều khởi động đúng quy trình `pr_review` được gieo tạo mà
 nút **Hỏi AI** khởi động:
 
-- **Thêm nhãn `ai-review`** vào PR. Đây là thứ gần nhất mà GitHub có thể cung
-  cấp cho việc gán bot làm người đánh giá — tài khoản app không thể giữ vị trí
-  người được yêu cầu đánh giá gốc của GitHub. Tài khoản của bạn thả 👀 lên PR và
-  lượt đánh giá bắt đầu trong Control Center; không có bình luận nào được đăng
+- **Thêm nhãn `ai-review`** vào PR. Bot thả 👀 lên PR và lượt đánh giá bắt đầu trong Control Center; không có bình luận nào được đăng
 - **Bình luận `@usectrl review`** (hoặc chỉ `@usectrl`) trong cuộc hội thoại của PR.
   Một 👀 xuất hiện trên bình luận của bạn, rồi một câu trả lời cho biết lượt đánh giá
   đã bắt đầu (hoặc rằng một lượt đang chạy rồi)
 
-Các agent đánh giá làm việc trong không gian đánh giá của PR; hãy đọc và công bố
-các phát hiện như trong [Dùng đánh giá hỗ trợ AI](/vi-VN/so-tay/huong-dan-thuc-hanh/danh-gia-ai/).
-Việc công bố trở lại GitHub vẫn là quyết định bạn đưa ra trong Control Center —
-khởi động một lượt đánh giá từ GitHub không tự nó công bố gì lên GitHub.
+Các agent đánh giá làm việc trong không gian đánh giá của PR; hãy đọc và công bố các phát hiện như trong [Dùng đánh giá hỗ trợ AI](/vi-VN/so-tay/huong-dan-thuc-hanh/danh-gia-ai/).
 
 Nhãn chỉ kích hoạt một lần cho mỗi PR: thêm nhãn chính là yêu cầu, và nó không
 được nạp lại khi bạn gỡ rồi thêm lại. Muốn chạy lại một lượt đánh giá — chẳng hạn
 sau một lần push — hãy nhắc đến bot.
+
+## Gửi một lệnh cho bot
+
+Một lần nhắc kèm theo một trong các từ sau là lệnh chứ không phải câu hỏi:
+
+| Bình luận                       | Tác dụng                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `@usectrl review`               | Bắt đầu một lượt đánh giá, chỉ bao gồm các commit mới khi đã có lượt đánh giá trước        |
+| `@usectrl full review`          | Bắt đầu một lượt đánh giá toàn bộ pull request                                             |
+| `@usectrl remember <rule>`      | Lưu một quy tắc đánh giá cho kho mã; `remember src/api/**: <rule>` giới hạn quy tắc theo một đường dẫn |
+| `@usectrl ignore [reason]`      | Trong luồng thảo luận của một phát hiện: bỏ qua phát hiện, và các lượt đánh giá sau sẽ học từ điều đó. `dismiss` cũng hoạt động |
+| `@usectrl resolve`              | Trong luồng thảo luận của một phát hiện: đánh dấu phát hiện là đã giải quyết               |
+| `@usectrl summary`              | Viết lại bình luận tóm tắt của lượt đánh giá trên PR                                       |
+| `@usectrl fix <what>`           | Yêu cầu agent đề xuất một bản sửa lỗi tối thiểu                                            |
+
+Một 👎 trên một trong các bình luận nội tuyến của lượt đánh giá cũng sẽ bỏ qua phát hiện đó.
 
 ## Đặt một câu hỏi
 
@@ -65,16 +60,10 @@ Bình luận trong cuộc hội thoại của PR:
 
 Những gì diễn ra, theo thứ tự:
 
-1. Một 👀 xuất hiện trên bình luận của bạn, từ tài khoản của chính bạn, để bạn biết
-   bình luận đã được thấy
+1. Bot thả 👀 lên bình luận của bạn, để bạn biết bình luận đã được thấy
 2. Câu hỏi được đăng vào không gian đánh giá của PR **dưới danh nghĩa bạn** —
    cùng cách quy kết như khi bạn tự gõ nó trong Control Center
-3. Một agent trả lời trong space, và câu trả lời được đăng trở lại trên PR. Mọi câu
-   trả lời đều bắt đầu bằng `**Control Center** (for @your-login):`
-
-Một câu hỏi trên PR chưa có lượt đánh giá nào sẽ đánh thức agent CEO của không
-gian làm việc; khi đã có một lượt đánh giá chạy, agent nói sau cùng sẽ trả lời,
-nên những câu hỏi tiếp theo rơi đúng vào người nắm ngữ cảnh.
+3. Một agent trả lời trong space, và câu trả lời được đăng trở lại trên PR, bắt đầu bằng `**Control Center** (for @your-login):`
 
 ## Trả lời tiếp trong một luồng đánh giá
 
@@ -88,62 +77,16 @@ Không cần nhắc đến ai; chính luồng **là** cách gọi tới bot:
 what would the complexity be with the bounded queue instead?
 ```
 
-Nhiều lượt cũng hoạt động như vậy: mỗi câu trả lời là một câu hỏi nữa trong cùng
-cuộc hội thoại, lấy không gian đánh giá làm ngữ cảnh, và câu trả lời quay về
-ngay trong luồng.
+Lệnh vẫn cần lần nhắc.
 
 Một câu hỏi tiếp trên dòng thời gian hội thoại của PR là một bình luận cấp cao
 nhất mới, nên nó vẫn cần một lượt nhắc đến bằng @.
-
-## Bot nói chuyện với ai
-
-Máy chủ phân giải tác giả của một bình luận, hoặc người đã thêm nhãn `ai-review`,
-trước khi làm bất cứ điều gì:
-
-- **Tài khoản GitHub phải đã đăng nhập** trên máy chủ này. Việc khớp dựa trên id tài
-  khoản số của GitHub, không bao giờ dựa trên tên đăng nhập. Đăng nhập từ
-  **Cài đặt → Bạn → Hồ sơ → Lưu trữ mã**
-- **Họ phải là thành viên có vai trò ghi** (`member`, `admin` hoặc `owner`) trong
-  không gian làm việc liên kết kho mã đó
-- **Họ phải có quyền push** lên kho mã trên GitHub. Câu trả lời dùng một token giới
-  hạn theo quyền truy cập của người đó, nên ai chỉ có quyền đọc sẽ không nhận được
-  câu trả lời nào
-
-Bất kỳ ai khác đều bị bỏ qua âm thầm: không có gì được đăng, và lời của họ không bao
-giờ bước vào không gian làm việc. Bình luận từ bot, và chính câu trả lời của Control
-Center, không bao giờ được coi là câu hỏi.
-
-### Hai máy chủ, một PR
-
-Phản ứng 👀 cũng là cách các máy chủ thống nhất với nhau ai sẽ trả lời. Nó được thêm
-bằng đăng nhập của chính tác giả, và GitHub cho máy chủ biết phản ứng đó có mới hay
-không. Nếu bạn đăng nhập trên hai máy chủ cùng liên kết một kho mã, máy chủ nào phản
-ứng trước sẽ trả lời và máy chủ kia im lặng. Điều tương tự cũng đúng với nhãn.
-
-## Điều cần mong đợi
-
-| Hạng mục            | Hành vi                                                                  |
-| ------------------- | ------------------------------------------------------------------------ |
-| Phản hồi xác nhận   | 👀 từ tài khoản của bạn trên bình luận (hoặc trên PR, với nhãn), trong một lượt quét |
-| Câu trả lời         | Được đăng trong làn mà câu hỏi được đặt ra, bắt đầu bằng `**Control Center** (for @your-login):`. Do bot của app đăng. Trên ứng dụng Connect dùng chung, một trả lời trong luồng đánh giá được đăng bằng tài khoản của chính bạn, trừ khi nhà vận hành Connect đã liệt kê cài đặt này |
-| Quy kết trong space | Câu hỏi là của bạn; agent chạy thay mặt bạn, theo núm tự chủ của space    |
-| Đánh giá            | Các phát hiện đáp xuống không gian đánh giá; việc công bố lên GitHub là thủ công |
-
-Một lượt quét chạy mỗi phút trên app riêng và kiểm tra tối đa 25 PR; qua Connect, nó
-chạy hai phút một lần và kiểm tra tối đa 10 PR, vì các lệnh gọi đó dùng chung hạn mức
-GitHub của từng thành viên. Một không gian làm việc có hạn mức GitHub dưới 15% sẽ bị
-bỏ qua cho đến khi hồi phục. Độ trễ là cái giá phải trả để không cần bất kỳ quyền truy
-cập mạng vào nào. Không có gì bị mất khi máy chủ ngoại tuyến — một bình luận đến trong
-lúc ngừng hoạt động sẽ được bắt ở lượt quét kế tiếp.
 
 ## Xử lý sự cố
 
 **Không có gì xảy ra với một bình luận có nhắc đến bot.**
 
-- App đã được **cài đặt** trên tài khoản sở hữu kho mã chưa, và kho mã đã được
-  **liên kết** với một không gian làm việc chưa? Một kho mã chưa liên kết sẽ bị
-  bỏ qua trước khi bất cứ thứ gì được ghi lại, nên liên kết nó sau đó vẫn được
-  xử lý
+- App đã được **cài đặt** trên tài khoản sở hữu kho mã chưa, và kho mã đã được **liên kết** với một không gian làm việc chưa? Liên kết kho mã sau đó vẫn gửi được bình luận
 - Bạn đã đăng nhập GitHub trên máy chủ này chưa, bạn có phải thành viên với vai trò
   ghi không, và có push được lên kho mã không? Máy chủ bỏ qua bất kỳ ai khác mà không
   trả lời
@@ -152,11 +95,7 @@ lúc ngừng hoạt động sẽ được bắt ở lượt quét kế tiếp.
 
 **Nhãn không khởi động một lượt đánh giá.**
 
-Nó chỉ kích hoạt một lần cho mỗi PR, và người đã thêm nhãn phải qua các kiểm tra giống
-như tác giả của một bình luận. Nếu một lượt đánh giá đã chạy, hoặc nhãn được thêm trước
-khi máy chủ từng thấy PR (lượt quét đầu tiên ghi lại phần tồn đọng một cách âm thầm thay
-vì xả ồ ạt), thì hãy nhắc đến bot — `@usectrl review` luôn khởi động một lượt, trừ khi đã
-có một lượt đang chạy.
+Nó chỉ kích hoạt một lần cho mỗi PR, và người đã thêm nhãn phải qua các kiểm tra giống như tác giả của một bình luận. Nếu một lượt đánh giá đã chạy, hoặc nhãn được thêm trước khi máy chủ từng thấy PR, thì hãy nhắc đến bot: `@usectrl review` luôn khởi động một lượt, trừ khi đã có một lượt đang chạy.
 
 **Câu trả lời của bot không bao giờ đến GitHub.**
 
@@ -175,3 +114,7 @@ PR trong Control Center. Một lần đăng thất bại (GitHub sập, quyền 
   liên kết tài khoản GitHub của riêng bạn, thứ mà bot dùng để phân giải bạn
 - [Dùng space](/vi-VN/so-tay/huong-dan-thuc-hanh/space/): căn phòng mà tất cả
   những điều trên đáp xuống
+
+## Khái niệm liên quan
+
+- [Hội thoại PR](/vi-VN/so-tay/khai-niem/hoi-thoai-pr/)

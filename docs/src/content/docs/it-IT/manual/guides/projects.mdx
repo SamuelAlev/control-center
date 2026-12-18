@@ -2,7 +2,7 @@
 title: Organizza il lavoro con i progetti
 description: Raggruppa i ticket in progetti dalla barra laterale, monitora l'avanzamento e archivia un progetto quando è terminato.
 slug: it-IT/manuale/guide/progetti
-sourceHash: 394b9c3be7489ad1a8ad1dd2d5d1156952e7e7d0
+sourceHash: 126dec989df9b961be7f4f9fe3112b75c1e707ec
 ---
 
 Un progetto è un raggruppamento di ticket con l'ambito di uno spazio di lavoro,
@@ -36,13 +36,7 @@ Il selettore del pannello delle proprietà offre anche **Nuovo progetto**, così
 puoi assegnare un ticket a un progetto creato al volo. **Nessun progetto**
 cancella il campo.
 
-Un ticket appartiene al massimo a un progetto.
-
-:::note[Il progetto non è un'azione in blocco]
-La barra mobile che compare quando selezioni più ticket copre stato, priorità,
-assegnatario, etichette ed eliminazione. Non ha alcun chip di progetto, quindi
-assegnare molti ticket significa farlo uno alla volta.
-:::
+Un ticket appartiene al massimo a un progetto. La barra per più ticket selezionati non ha alcuna azione di progetto, quindi assegnali uno alla volta.
 
 Puoi anche partire dal progetto: **Nuovo ticket** nella panoramica del progetto
 crea un ticket e lo assegna a quel progetto.
@@ -52,27 +46,11 @@ crea un ticket e lo assegna a quel progetto.
 Apri un progetto dalla sua riga nella barra laterale oppure vai su
 `/workspaces/<workspace-id>/projects/<project-id>`.
 
-La panoramica mostra il simbolo e il nome del progetto, un badge di stato, la
-descrizione e una barra di avanzamento dei completati sul totale. Sotto, i
-ticket del progetto sono raggruppati per stato.
-
-Non aggrega nient'altro: non esiste alcuna ripartizione per assegnatario né
-alcuna distribuzione per priorità. Per questi dati, filtra invece l'elenco
-principale dei ticket.
+La panoramica mostra una barra di avanzamento completati su totale e i ticket del progetto raggruppati per stato. Per la suddivisione per assegnatario o priorità, filtra invece l'elenco principale dei ticket.
 
 ## Cambiare lo stato di un progetto
 
-I progetti hanno tre stati:
-
-| Stato          | Significato                 |
-| -------------- | --------------------------- |
-| **Attivo**     | Il lavoro è in corso        |
-| **Completato** | Tutto il lavoro è terminato |
-| **Archiviato** | Riferimento storico         |
-
-Usa il menu **⋯** nell'intestazione del progetto. Offre **Modifica progetto**,
-**Segna come completato** / **Segna come attivo**, **Archivia** /
-**Ripristina** e **Elimina progetto**.
+Usa il menu **⋯** nell'intestazione del progetto per **Segna come completato** / **Segna come attivo**, **Archivia** / **Ripristina**, **Modifica progetto** o **Elimina progetto**. Eliminare un progetto mantiene i suoi ticket e li rimuove dal progetto.
 
 L'archiviazione nasconde il progetto dall'elenco della barra laterale e dai
 selettori dei ticket. È reversibile — **Ripristina** riporta il progetto ad
@@ -80,16 +58,9 @@ attivo — ma mentre è archiviato il progetto è raggiungibile solo tramite URL
 
 ## Progetti creati per te
 
-Approvare un'orchestrazione crea un progetto e vi assegna il ticket principale,
-insieme a tutto ciò che hai assegnato a mano. Gli elementi di lavoro generati
-sono passaggi di pipeline, non righe di ticket, quindi non compaiono nella
-bacheca del progetto. È l'unico percorso automatizzato: nessun nodo di pipeline
-crea ticket, quindi una pipeline non può popolare un progetto. Vedi
-[Esegui un'orchestrazione](/it-IT/manuale/guide/esegui-orchestrazione/).
+Approvare un'orchestrazione crea un progetto e vi assegna il ticket principale. I suoi elementi di lavoro generati sono passaggi di pipeline, non ticket, quindi non compaiono nella bacheca del progetto. Vedi [Esegui un'orchestrazione](/it-IT/manuale/guide/esegui-orchestrazione/).
 
-:::note[I progetti sono una superficie per l'operatore]
-Crea, elenca, aggiorna ed elimina i progetti nell'applicazione. Gli agenti non
-dispongono di strumenti per i progetti.
+Gli agenti non hanno strumenti per i progetti; i progetti si gestiscono nell'app.
 
 ## Guide correlate
 

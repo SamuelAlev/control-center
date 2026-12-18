@@ -40,8 +40,8 @@ import 'package:cc_domain/features/messaging/domain/repositories/messaging_repos
 import 'package:cc_domain/features/newsfeed/domain/repositories/newsfeed_repository.dart';
 import 'package:cc_domain/features/notifications/domain/repositories/notification_feed_repository.dart';
 import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigger_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/review_finding_status_port.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/pr_lifecycle_repository.dart';
@@ -412,7 +412,7 @@ RemoteRpcCatalog _catalog(
   meetingRepository: _Meetings(),
   ticketLinkRepository: _TicketLinks(),
   pipelineRunRepository: _PipelineRuns(),
-  pipelineTemplateRepository: _PipelineTemplates(),
+  pipelineRepository: _Pipelines(),
   pipelineTriggerRepository: _PipelineTriggers(),
   teamRepository: _Teams(),
   orchestrationRepository: _Orchestrations(),
@@ -487,7 +487,7 @@ class _TicketLinks with _Unused implements TicketLinkRepository {}
 
 class _PipelineRuns with _Unused implements PipelineRunRepository {}
 
-class _PipelineTemplates with _Unused implements PipelineTemplateRepository {}
+class _Pipelines with _Unused implements PipelineRepository {}
 
 class _PipelineTriggers with _Unused implements PipelineTriggerRepository {}
 

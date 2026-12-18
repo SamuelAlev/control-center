@@ -2,30 +2,22 @@
 title: Gunakan space
 description: Buat space, atur mode percakapan, kelola peserta dan otonomi, buka percakapan dan thread, serta atur space dalam folder.
 slug: id-ID/panduan-pengguna/panduan-praktis/space
-sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
+sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
 ---
 
-Panduan ini menunjukkan cara menggunakan space. **Space** adalah permukaan
-perpesanan di Control Center: sebuah ruangan bercakupan ruang kerja dengan satu
-atau beberapa peserta (Anda dan/atau agen), yang memiliki satu worktree
-copy-on-write untuk setiap repo tempatnya dibuat.
-
-Ruangan berdua dan ruangan banyak agen keduanya hanyalah space, dibedakan hanya
-oleh jumlah pesertanya. Satu-satunya pengecualian adalah space yang dibuka agen
-untuk saling berbicara — lihat [Space antar-agen](#space-antar-agen) di
-bawah.
+Sebuah **space** adalah permukaan perpesanan di Control Center: sebuah ruangan bercakupan ruang kerja dengan satu atau beberapa peserta (Anda dan/atau agen), yang memiliki satu worktree copy-on-write untuk setiap repo tempatnya dibuat.
 
 ## Buat space
 
 1. Buka **Ruang**
 2. Klik tombol **+** di samping judul Ruang
-3. Beri **nama** — ini wajib. Nama kosong akan ditolak;
-   dialognya tetap terbuka
+3. Beri **nama**
 4. Secara opsional, tambahkan agen dari ruang kerja
 5. Jika ruang kerja memiliki repo, pilih repo mana yang worktree-nya disediakan
    oleh space ini. Semua terpilih secara bawaan; membatalkan centang semua repo
    akan membuat space tanpa apa pun yang di-checkout
-6. Konfirmasi
+6. Opsional, pilih **Folder**
+7. Klik **Buat**
 
 Repositori yang Anda pilih juga menentukan siapa yang dapat membuka space.
 Hanya anggota yang memegang izin baca di setiap repositori tersebut, dan yang
@@ -36,90 +28,44 @@ percakapan yang seharusnya dapat dibaca seluruh ruang kerja, batalkan centang
 semua repo, atau pertahankan hanya repo yang dapat dibaca semua orang. Lihat
 [Space mengikuti repositorinya](/id-ID/panduan-pengguna/konsep/otorisasi/#space-mengikuti-repositorinya).
 
-Hanya agen yang menjawab pesan, jadi space tanpa agen tidak memulai apa pun:
-composer memberi tahu hal itu dan menyimpan pesan Anda sampai Anda @-menyebut
-agen, yang lalu menambahkannya ke space dan mengirim. Tidak ada runner default
-di balik space yang kosong.
+Hanya agen yang menjawab pesan, jadi space tanpa agen tidak memulai apa pun: composer memberi tahu hal itu dan menyimpan pesan Anda sampai Anda @-menyebut agen, yang lalu menambahkannya ke space dan mengirim.
 
-Space bercakupan ruang kerja: Anda hanya melihat agen dari ruang kerja saat ini
-dan sebuah space tidak pernah menampilkan data dari ruang kerja lain.
+Setiap repo di-checkout di `repos/<name>/` di dalam space. Skill yang disertakan repo dapat dijangkau dari composer sebagai `/skill:<repo>:<name>`. Lihat [Skill bercakupan repo](/id-ID/panduan-pengguna/konsep/model-agen/#skill-dengan-cakupan-repo).
 
-Setiap repo di-checkout di `repos/<name>/` di dalam space. Repo yang menyertakan
-skill agennya sendiri menyumbangkan skill itu ke agen mana pun yang bekerja di
-dalamnya — satu set repo pada satu waktu, berganti seiring agen berpindah. Dari
-composer Anda dapat menjangkau semuanya dengan `/skill:<repo>:<name>`. Lihat
-[Skill bercakupan repo](/id-ID/panduan-pengguna/konsep/model-agen/#skill-dengan-cakupan-repo).
+### Selama space disiapkan
 
-Permukaannya berada di `/workspaces/<id>/spaces`, dan satu space di
-`/workspaces/<id>/spaces/<spaceId>`.
+Space baru men-checkout repositorinya sebelum agen dapat bekerja di dalamnya. Pesan yang Anda kirim sementara itu menunggu dan dikirim setelah siap. **Lihat log** membuka **Log penyiapan** space, selama penyiapan berjalan atau setelah gagal; **Coba lagi** memulai ulang penyiapan yang gagal atau berhenti.
+
+Space yang dimulai dari sebuah tiket bekerja pada branch yang dinamai oleh **Templat nama branch** ruang kerja, yang diatur admin di **Pengaturan → Ruang kerja → Umum** (bawaan `{type}/{ticket-key}-{slug}`).
 
 ## Atur mode percakapan
 
-Percakapan baru dimulai dalam mode bawaan. Ubah modenya dari **dropdown mode** di
-sisi paling kiri bilah alat composer — bukan dari dialog pembuatan (yang tidak
-memiliki kolom mode) dan bukan dari header space.
-
-| Mode           | Efek                                                                                                            |
-| -------------- | --------------------------------------------------------------------------------------------------------------- |
-| **Agen**       | Akses penuh. Mode bawaan; `chat` secara internal, diberi label "Agen" di dropdown                                |
-| **Rencana**    | Hanya baca dan riset; hasil kerjanya adalah rencana bertipe                                                      |
-| **Orkestrasi** | Baca dan riset plus satu kata kerja `propose_orchestration`; rencana baru berjalan setelah Anda menyetujuinya    |
-
-Shift+Tab mengalihkan antara mode rencana dan mode agen tanpa membuka dropdown.
-
-Mode keempat, **review**, ada tetapi tidak ditawarkan di dropdown — mode itu
-diterapkan secara otomatis pada percakapan tinjauan sebuah pull request.
+Percakapan baru dimulai dalam mode **Agen**. Ubah dari dropdown mode di sisi paling kiri bilah alat composer, atau tekan Shift+Tab untuk beralih antara mode rencana dan agen.
 
 Mode disimpan pada percakapan, sehingga agen yang sama bisa berada dalam mode rencana di satu percakapan dan mode agen di percakapan lain, dalam space yang sama. Dropdown hanya mengubah percakapan yang penyusun pesannya sedang Anda pakai.
 
 :::caution[Perhatikan lencana penegakan]
-Lencana muncul di samping dropdown mode saat agen space tersebut berjalan pada
-adapter yang tidak dapat menegakkan mode yang Anda pilih. Hanya harness bawaan
-Control Center yang memfilter permukaan alat dan menggerbangi setiap panggilan;
-adapter Claude Code dan ACP menerima mode sebagai permintaan yang mungkin
-dipatuhi atau tidak oleh runner-nya. Tidak adanya lencana berarti "tidak ada
-klaim yang dibuat", bukan "terverifikasi aman".
+Lencana muncul di samping dropdown mode saat agen space berjalan pada adapter yang tidak dapat menegakkan mode yang Anda pilih. Hanya harness bawaan Control Center yang memfilter permukaan alat dan menggerbangi setiap panggilan.
 :::
 
 Lihat [Mode](/id-ID/panduan-pengguna/konsep/mode/) untuk model selengkapnya.
 
 ## Kelola peserta dan otonomi per agen
 
-Klik ikon orang di header space untuk membuka **Kelola peserta**. Untuk setiap
-agen yang sudah ada di space, Anda dapat:
-
-- Menghapusnya dari space
-- Mengatur **Otonomi**-nya untuk space ini: **Bawaan**, **Hanya usulkan**,
-  **Bertindak dengan persetujuan**, atau **Bertindak bebas**
+Klik ikon orang di header space untuk membuka **Kelola peserta**. Untuk setiap agen yang sudah ada di space, Anda dapat menghapusnya, atau mengatur **Otonomi**-nya untuk space ini: **Default**, **Hanya usulkan**, **Bertindak dengan persetujuan**, atau **Bertindak bebas**.
 
 Tombol otonomi berlaku per (space, agen), sehingga agen yang Anda percayai di
 satu ruangan dapat dibatasi hanya untuk mengusulkan di ruangan lain.
 
-## Bereaksi terhadap pesan
-
-Arahkan kursor ke sebuah pesan dan klik ikon senyum untuk membuka palet reaksi.
-Paletnya adalah kumpulan tetap berisi enam reaksi: 👍 👎 🎉 ❤️ 👀 ✅. Tidak ada
-pemilih emoji bebas — mengetuk salah satunya akan mengaktifkan atau
-mematikannya untuk Anda dan chip gabungan muncul di bawah pesan.
-
 ## Buka percakapan
 
-Sebuah space menampung beberapa percakapan sekaligus dan semuanya setara — tidak
-ada yang utama. Sebuah space selalu menyimpan setidaknya satu percakapan aktif:
-Anda tidak dapat mengarsipkan percakapan aktif terakhir, dan membuka space yang
-belum memilikinya akan membuat percakapan tetap tanpa judul.
+Satu space menampung beberapa percakapan sekaligus, masing-masing dengan riwayat, sesi agen, dan modenya sendiri, yang semuanya berbagi worktree space. Gunakan satu percakapan untuk menjalankan pekerjaan paralel dengan agen dan worktree yang sama.
 
-Percakapan muncul sebagai tab editor, dan sebagai baris bertingkat di bawah space
-di bilah sisi begitu jumlahnya lebih dari satu. **Percakapan baru** berada di
-menu tab baru editor dan membuat percakapan tanpa judul tanpa permintaan
-pemberian judul — agen Content synthesizer menamainya berdasarkan pesan pertama. Gunakan satu
-percakapan untuk menjalankan pekerjaan paralel dengan agen dan worktree yang
-sama.
+**Percakapan baru** ada di menu tab baru editor dan membuat percakapan tanpa judul; agen Content synthesizer menamainya setelah pesan pertama.
 
-Setiap percakapan menyimpan riwayat pesannya sendiri, sesi agennya sendiri, dan mode-nya sendiri
-sambil berbagi worktree space tersebut. Menutup tab akan
-menyembunyikannya; **Arsipkan percakapan** (baris di bilah sisi atau menu konteks
-tab chat) hanya mengarsipkan percakapan itu.
+Menutup tab percakapan mengarsipkannya, kecuali jika itu percakapan aktif terakhir di space atau agen masih bekerja di dalamnya. Tekan Cmd+Shift+T (Ctrl+Shift+T di Windows dan Linux) untuk membuka kembali tab yang baru saja Anda tutup, atau pilih **Percakapan terarsip** di menu tab baru untuk memulihkan yang lebih lama.
+
+Status baca milik setiap percakapan, dan milik Anda: membaca satu percakapan membiarkan percakapan lain di space tetap belum dibaca, dan anggota lain yang membacanya tidak menghapusnya untuk Anda.
 
 ## Mulai thread
 
@@ -127,24 +73,7 @@ Arahkan kursor ke pesan mana pun dan pilih **Mulai thread**. Tindakan itu membuk
 percakapan yang berjangkar pada pesan tersebut: jangkarnya menyemai konteks agen
 percakapan baru dengan satu baris dan riwayat induknya **tidak** disalin.
 
-Setelah sebuah thread memiliki balasan, pesan yang menjadi pangkalnya
-menumbuhkan baris di bawahnya — wajah orang yang telah berbicara, jumlah
-balasan, dan kapan balasan terakhir masuk. Baris itu adalah jalan masuk kembali:
-mengkliknya akan membuka (atau memfokuskan) tab thread tersebut. Itulah
-satu-satunya jejak yang ditinggalkan sebuah thread di aliran tempatnya
-bercabang, dan itulah alasan baris itu ada.
-
-Tab sebuah thread diberi judul `Thread: <name>` dan membawa glif cabang, sehingga
-dua tab di space yang sama tidak pernah tertukar.
-
-Thread tidak pernah bersarang — menjangkar ke pesan yang sudah berada di dalam
-sebuah thread akan ditolak. Header percakapan menautkan kembali ke pesan jangkar.
-Menghapus pesan jangkar akan menghapus thread tersebut, dan mengarsipkan
-percakapan induk tidak memblokir thread yang sudah ada.
-
-## Status baca
-
-Status baca dimiliki setiap percakapan, dan dimiliki Anda: membaca satu percakapan membiarkan yang lain di space tetap belum dibaca, dan anggota lain yang membacanya tidak menghapusnya untuk Anda. Sebuah percakapan dianggap sudah dibaca setelah Anda mencapai pesan terbarunya. Sebuah space menampilkan titik belum dibaca selama salah satu percakapannya belum dibaca; percakapan yang diarsipkan tidak pernah dihitung. Saat percakapan ditampilkan di bawah space, titik belum dibaca berada pada percakapan yang memiliki pekerjaan yang belum dilihat, bukan pada baris induknya.
+Setelah sebuah thread memiliki balasan, pesan tempat thread itu melekat menampilkan siapa yang telah berbicara, jumlah balasan, dan kapan balasan terakhir masuk. Klik baris itu untuk membuka tab thread. Thread tidak pernah bersarang, dan menghapus pesan jangkar akan menghapus thread.
 
 ## Atur space dalam folder
 
@@ -153,7 +82,7 @@ Folder mengelompokkan space di sidebar sesuai kebutuhan kerja Anda: sebuah proye
 Klik kanan pada folder (atau gunakan kontrol yang muncul saat kursor diarahkan ke folder) untuk:
 
 - **Sematkan folder** agar tetap berada di bagian atas daftar Anda.
-- **Ubah nama folder** atau **Sesuaikan…** untuk memberinya ikon, emoji, atau monogram satu atau dua huruf, dan warna.
+- **Ubah nama folder** atau **Sesuaikan…** untuk memberinya ikon, emoji, atau monogram dari satu hingga tiga huruf, dan warna.
 - **Bagikan…** untuk membukanya bagi orang atau seluruh ruang kerja.
 - **Pindahkan ke atas** / **Pindahkan ke bawah** untuk mengurutkan ulang.
 - **Hapus folder**. Space di dalamnya tetap ada, tanpa folder, kecuali Anda mencentang kotak yang juga menghapus space tersebut.
@@ -176,21 +105,11 @@ Tombol urutan di atas daftar mengurutkan space, di dalam setiap folder dan di ba
 
 ### Biarkan agen mengatur
 
-Minta agen di percakapan mana pun, misalnya "kelompokkan space saya per repositori dan sematkan folder release". Agen memakai `list_space_folders` dan `organize_space_folders` untuk membuat, mengubah ikon dan warna, dan menghapus folder, memasukkan space, serta mengatur pengurutan dan urutan Anda; sidebar ikut diperbarui selama agen bekerja. Agen bertindak dengan hak Anda atas folder, dengan dua batasan sendiri: ia tidak pernah membagikan folder, dan ia tidak bisa membuat pemindahan yang mengubah siapa yang dapat membaca sebuah space. Keputusan tersebut tetap menjadi wewenang Anda.
+Minta agen di percakapan mana pun, misalnya "kelompokkan space saya per repositori dan sematkan folder release", dan bilah sisi diperbarui saat agen bekerja. Agen bertindak dengan hak Anda atas folder, dengan dua batasan sendiri: ia tidak pernah membagikan folder, dan ia tidak dapat membuat pemindahan yang mengubah siapa yang dapat membaca sebuah space. Keputusan itu tetap di tangan Anda.
 
 ## Space antar-agen
 
-Space yang dibuka agen untuk saling berbicara dikelompokkan secara terpisah di
-bilah sisi di bawah **Agen**, tertutup secara bawaan dan ditampilkan dengan warna
-yang diredupkan. Space ini tidak pernah menambah lencana belum dibaca Anda —
-obrolan agen tidak berisik secara desain, bukan karena pengaturan yang harus Anda
-cari.
-
-Jenis sebuah space adalah salah satu dari lima nilai: `topic` (bawaan untuk apa
-pun yang Anda buat), `agentPeer`, `system` (dikelola pipeline), `pr` (dibuat saat
-permukaan PR memerlukan jangkar worktree dan disembunyikan dari bilah sisi sampai
-memiliki pesan), dan `slack` (dibuat oleh jembatan chat untuk thread Slack atau
-DM bot, dan diperlakukan sebagai percakapan manusia biasa).
+Space yang dibuka agen untuk saling berbicara dikelompokkan secara terpisah di bilah sisi di bawah **Agen**, tertutup secara bawaan dan ditampilkan dengan warna yang diredupkan. Space ini tidak pernah menambah lencana belum dibaca Anda.
 
 ## Panduan terkait
 

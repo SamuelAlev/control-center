@@ -2,7 +2,7 @@
 title: Inicia sesión del equipo con SSO
 description: Conecta Okta (SAML) a tu servidor de Control Center y completa un inicio de sesión de principio a fin.
 slug: es-ES/manual/tutoriales/sso
-sourceHash: c2f12a9e11571d40cdfad8797038e018a994f922
+sourceHash: 3f70434479bf7da79cca953cfe45922d41f9b717
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
@@ -17,20 +17,11 @@ Al terminar este tutorial, tendrás:
 - una política de pertenencia a espacios de trabajo que hayas elegido a
   conciencia.
 
-Necesitarás un servidor que administres (el **propietario del servidor** — el
-operador de la instalación) y una aplicación de IdP que puedas configurar.
-Calcula 20 minutos.
+Necesitarás ser el **propietario del servidor** y tener una aplicación de Okta que puedas configurar. Calcula 20 minutos.
 
 ## 1. Abre los ajustes de inicio de sesión único
 
-Inicia sesión en Control Center y ve a
-**Ajustes → Servidor → Inicio de sesión único**. La pantalla alterna entre
-**SAML** y **OpenID Connect**, además de una tarjeta **Aprovisionamiento de
-usuarios (SCIM)**. Quédate en SAML.
-
-Todo lo que hay en esta pantalla es de ámbito de servidor: un solo IdP
-autentica a las personas de todos los espacios de trabajo, así que solo el
-propietario del servidor puede editarlo.
+Inicia sesión en Control Center y ve a **Ajustes → Servidor → Inicio de sesión único**. Quédate en **SAML**.
 
 ## 2. Pega los metadatos del IdP
 
@@ -38,16 +29,7 @@ En Okta, abre la pestaña **Sign On** de tu aplicación y copia el XML de
 metadatos (o descárgalo y pega el contenido del archivo). De vuelta en Control
 Center, pégalo en **XML de metadatos del IdP** y pulsa **Probar conexión**.
 
-El aviso emergente indica el endpoint de inicio de sesión del IdP: prueba de
-que los metadatos se han analizado, el certificado se ha leído y el servidor
-puede construir una solicitud de inicio de sesión contra él (la prueba
-ejercita todo salvo el ciclo de ida y vuelta del navegador). Si falla, el XML
-no era un `EntityDescriptor` completo (la pestaña SAML de Okta lo llama
-«Metadata URL»; abre la URL y copia lo que sirve). El mismo botón en **OpenID
-Connect** comprueba en su lugar el documento de descubrimiento de tu emisor.
-Para detectar también un certificado a punto de caducar y ver si el IdP
-reconoce Control Center, usa el
-[comprobador del paso 6](#6-compruébalo-desde-esta-página).
+La notificación muestra el endpoint de inicio de sesión del IdP. Si falla, el XML no era un `EntityDescriptor` completo: abre la «URL de metadatos» de Okta y copia lo que sirve.
 
 ## 3. Registra Control Center en el IdP
 
@@ -57,71 +39,23 @@ Pulsa **Copiar metadatos SP** y entrégaselo a quien configure el lado de Okta
 - **URL de ACS**: `https://<your-server>/saml/acs`
 - **ID de entidad**: `https://<your-server>/saml`
 
-Las URL se derivan del origen al que llegan los navegadores de tus usuarios.
-Si el servidor se ejecuta detrás de un túnel o un proxy inverso, asegúrate de
-que el origen sea estable
-(Ajustes → Servidor → Conexión y estado → Compartir este servidor muestra la URL pública) — o fija el ID de entidad
-explícitamente en el campo **ID de entidad del SP**.
-
-:::note[¿Detrás de NAT?]
-El inicio de sesión SAML **no** necesita una IP pública ni un dominio: el IdP
-nunca se conecta a tu servidor — el navegador del usuario transporta el ciclo
-de ida y vuelta, así que localhost, la LAN, una VPN, Tailscale o un túnel
-funcionan igual. Dos cosas que conviene tener claras:
-
-- el origen que usa el navegador debe **coincidir** con la URL de ACS / el ID
-  de entidad registrados en el IdP (fija el ID de entidad si los usuarios
-  llegan al servidor bajo más de un origen),
-- **el aprovisionamiento SCIM es la excepción** — el IdP llama directamente a
-  tu servidor, así que necesita un túnel o una URL pública
-  ([aprovisionar usuarios con SCIM](/es-ES/manual/guias/sso-scim)).
-  :::
+Las URL proceden de la dirección a la que acceden los navegadores de tus usuarios. Si la gente accede al servidor con más de una dirección, rellena **ID de entidad del SP** para que el valor siga fijo.
 
 ## 4. Elige qué concede un inicio de sesión
 
-Dos políticas deciden qué hace un primer inicio de sesión:
+Deja activado **Añadir usuarios a cada espacio en el primer inicio de sesión** para un solo equipo. Desactívalo cuando varios equipos o clientes compartan el servidor: cada persona nueva necesitará entonces una invitación al espacio de trabajo. Deja activado **Aprovisionar usuarios desconocidos en el primer inicio de sesión**.
 
-- **Añadir usuarios a cada espacio en el primer inicio de sesión** — déjala
-  activada en un despliegue de un solo equipo, donde SSO equivale a
-  confianza. Desactívala cuando varios equipos o clientes compartan el
-  servidor: cada recién llegado necesita entonces una invitación explícita al
-  espacio de trabajo, que es la opción predeterminada más segura.
-- **Aprovisionar usuarios desconocidos en el primer inicio de sesión** —
-  activada de forma predeterminada; desactívala para rechazar a cualquiera
-  cuya cuenta no exista ya.
-
-Si las personas ya tienen cuentas en este servidor, confirma sus direcciones de correo antes de que nadie inicie sesión con SSO: abre **Ajustes → Servidor → Personas** y usa **Confirmar correo** en cada fila marcada como **Correo no confirmado**. Un inicio de sesión asocia una cuenta existente por correo solo cuando esa dirección está confirmada (o la ha establecido SSO o SCIM). Una dirección que alguien escribió en su propio perfil o en una invitación no se asocia con nada, así que sin este paso esa persona obtiene una segunda cuenta, o se le rechaza cuando el aprovisionamiento de usuarios desconocidos está desactivado. Consulta [Cómo asocian los inicios de sesión las cuentas existentes](/es-ES/manual/guias/sso-oidc/#cómo-asocian-los-inicios-de-sesión-las-cuentas-existentes).
-
-De forma opcional, asigna un atributo que lleve nombres de grupo (el de Okta
-suele ser `groups`) y traduce los grupos a roles con la asignación — por
-ejemplo, `{"platform-leads": "admin"}`. SSO nunca puede conceder el rol de
-propietario.
+Si las personas ya tienen cuentas en este servidor, abre **Ajustes → Servidor → Personas** y usa **Confirmar correo** en cada fila marcada como **Correo no confirmado**, o su primer inicio de sesión con SSO creará una segunda cuenta ([por qué](/es-ES/manual/guias/sso-oidc/#cómo-asocian-los-inicios-de-sesión-las-cuentas-existentes)).
 
 ## 5. Actívalo y haz un inicio de sesión
 
-Activa **Usar SAML para iniciar sesión**, pulsa **Guardar conexión** y abre
-una ventana de navegación privada en
-`https://<your-server>/saml/login`. Inicia sesión en Okta y volverás al
-cliente web — con la sesión iniciada, tu cuenta creada y su pertenencia
-concedida según la política que hayas elegido.
+Activa **Usar SAML para iniciar sesión**, pulsa **Guardar conexión** y abre una ventana de navegación privada en `https://<your-server>/saml/login`. Inicia sesión en Okta y volverás al cliente web, con la sesión iniciada, tu cuenta creada y su pertenencia concedida según la política que hayas elegido.
 
-El mismo punto de entrada aparece en la pantalla de conexión web (**Iniciar
-sesión con SAML**) en cuanto escribes la dirección del servidor — el
-formulario se adapta a lo que ofrece el servidor (OpenID Connect muestra
-**Iniciar sesión con OpenID Connect**). El botón abre el inicio de sesión en
-una **pestaña nueva**; cuando se completa el ciclo de ida y vuelta, la pestaña
-que esperaba recoge la sesión automáticamente. La pantalla de configuración
-del servidor de escritorio hace lo mismo: escribe la URL del servidor,
-aparece un botón **Iniciar sesión con SAML** que abre tu navegador y la
-aplicación inicia sesión cuando se completa el ciclo de ida y vuelta.
+La pantalla de conexión del cliente web y la pantalla de configuración del servidor de escritorio muestran ahora **Iniciar sesión con SAML** cuando escribes la dirección del servidor.
 
 ## 6. Compruébalo desde esta página
 
-Antes de desplegar SSO, o cuando falle un inicio de sesión, comprueba aquí
-las piezas. El comprobador se ejecuta por completo en tu navegador: lee los
-metadatos que pegues en esta pestaña y aplica las mismas reglas que el
-servidor. Si le das la dirección de tu servidor, también le pregunta a ese
-servidor si el inicio de sesión SAML está activado.
+El comprobador se ejecuta por completo en tu navegador: lee los metadatos que pegues en esta pestaña y aplica las mismas reglas que el servidor. Si le das la dirección de tu servidor, también le pregunta a ese servidor si el inicio de sesión con SAML está activado.
 
 Detecta lo que **Probar conexión** en la aplicación no puede ver: un
 certificado de firma a punto de caducar, un IdP que exige solicitudes firmadas
@@ -129,12 +63,8 @@ y, con el inicio de sesión de prueba, si el IdP reconoce Control Center o no.
 
 <SsoCheck kind="saml" />
 
-## Siguientes pasos
+## Resumen
 
-- Da también a tu IdP el control del ciclo de vida:
-  [aprovisionar y desaprovisionar usuarios con SCIM](/es-ES/manual/guias/sso-scim).
-- ¿Tu IdP habla OpenID Connect en lugar de SAML?
-  [Conecta un proveedor OpenID Connect](/es-ES/manual/guias/sso-oidc).
-- ¿Tienes curiosidad por saber qué verifica realmente el ciclo de ida y vuelta
-  del navegador?
-  [Cómo funciona el inicio de sesión único](/es-ES/manual/conceptos/sso).
+Conectaste Okta por SAML, elegiste lo que concede un primer inicio de sesión, realizaste un inicio de sesión que creó una cuenta y comprobaste la conexión desde esta página.
+
+**Siguiente:** [aprovisiona y desaprovisiona usuarios con SCIM](/es-ES/manual/guias/sso-scim/).

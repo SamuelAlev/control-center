@@ -2,61 +2,37 @@
 title: Sestavte tým agentů
 description: Seskup agenty pod vedoucího, aby se přiřazená práce směrovala přes jednoho koordinátora.
 slug: cs-CZ/prirucka/navody/sestaveni-tymu-agentu
-sourceHash: 55add2d16bf90650b7d4cbda7aa78f0fdf1b72e2
+sourceHash: b1fd549227e353419772387053eacfc1083d2d4a
 ---
-
-Založíš tým, dáš mu vedoucího a nasměruješ na něj práci.
 
 Tým je pojmenovaná skupina agentů v jednom pracovním prostoru a jeden z nich je jeho **vedoucí**. Přiřazení ticketu týmu vedoucího probudí. Ten práci rozloží a deleguje členům. Když běh člena skončí, vedoucí se probudí znovu a rozhodne, co dál.
 
-Týmy zakládáš, přejmenováváš a obsazuješ v **Nastavení → Pracovní prostor → Agenti → Týmy**. Práci na tým pošleš dvěma způsoby: agent zavolá `assign_ticket` s `team_id` toho týmu, nebo uzel pipeline **Team dispatch** tým odešle (ticket se při tom nepřiřadí). Výběr, komu ticket přiřadit, nabízí tebe a jednotlivé agenty.
-
 ## Vytvoř tým
 
-1. Otevři **Nastavení → Pracovní prostor → Agenti** (`/settings/workspace/agents`).
+1. Otevři **Nastavení → Pracovní prostor → Agenti**.
 2. V záhlaví stránky klikni na **Týmy**.
 3. Klikni na **Přidat tým**.
 4. Zadej **Název týmu** (třeba „backend“ nebo „review squad“) a volitelný **Popis**, pak klikni na **Vytvořit**.
 
-Tým se vytvoří, vybere a jeho editor se otevře v pravém panelu.
-
 ## Nastav vedoucího
 
-Na tomhle kroku celá funkce stojí. V editoru týmu:
-
-1. Pod **Vedoucí** vyber agenta. Nápověda to říká doslova: „Koordinátor, který přijímá práci přiřazenou týmu a deleguje na nejvhodnějšího člena.“
+1. Pod **Vedoucí** vyber agenta: koordinátor, který přijímá práci přiřazenou týmu a deleguje ji na nejvhodnějšího člena.
 2. Volitelně vyplň **Provozní pokyny**, volný text, který vedoucí dostane s každým směrovaným ticketem.
 
-Když agenta uděláš vedoucím, stane se i členem, pokud jím ještě nebyl. Tým ponechaný na **Bez vedoucího** je nečinný: práce na něj nasměrovaná se neodešle a odebrání aktuálního vedoucího ze seznamu členů ho znovu nechá bez vedoucího.
+Tým ponechaný na **Bez vedoucího** je nečinný: práce na něj nasměrovaná se neodešle a odebrání aktuálního vedoucího ze seznamu členů ho znovu nechá bez vedoucího.
 
 ## Přidej členy
 
-Ve stejném editoru kartou členů přidáš agenty z pracovního prostoru a odebereš je. Členové jsou sestava, mezi kterou vedoucí deleguje.
+Ve stejném editoru použij **Přidat člena** k přidání agentů z pracovního prostoru a **Odebrat z týmu** k jejich odebrání. Řádek agenta **Nadřízený** v tom nehraje žádnou roli.
 
-Tým je vázaný na pracovní prostor: přidat se smí jen agenti z tohoto prostoru.
+## Předání práce týmu
 
-## Dej týmu prostor
+V výběru přiřazeného u ticketu žádná možnost týmu není. Práce se k týmu dostane jedním ze dvou způsobů:
 
-Prostor pro tým se sám nezaloží. Když ho chceš, založ obyčejný prostor v **Prostory** a přidej do něj agenty týmu. `Team` nese název, popis, vedoucího, pokyny a členy. Vazbu na prostor nenese.
+- Agent zavolá `assign_ticket` s `team_id` týmu.
+- Uzel pipeline **Team dispatch** pošle tým s promptem bez ticketu. Jeho režim odeslání je `allParallel` (jeden úkol na člena, čeká se, až dokončí každý běh), nebo `manager` (jen vedoucí, který koordinuje v konverzaci).
 
-## Nadřízenost je něco jiného
-
-Každý agent má také pole **Nadřízený**, nastavené v **Nastavení → Pracovní prostor → Agenti**. Z něj vzniká strom podřízenosti pracovního prostoru. Uvidíš ho tlačítkem **Organizační schéma** na stránce agentů.
-
-Směrování týmu z toho neplyne. Vedoucí vybírá delegáta ze sestavy členů týmu podle skillů a role, ne z řetězce nadřízenosti. Oprávnění k paměti se vážou na roli agenta, ne na řetězec nadřízenosti, a žádný přehled nesčítá podle týmu ani podle hierarchie. Pojistky delegování omezují hloubku a poznají cyklus. Cíl podřízeným být nemusí.
-
-## Co udělá směrovaný ticket
-
-Když ticket nese přiřazení týmu:
-
-1. Vedoucí týmu se odešle s ticketem, provozními pokyny a sestavou členů.
-2. Vedoucí deleguje členům a vyhodnocení zapíše nástrojem `record_team_activity`: `action` (delegováno), `no_action` (nic dalšího k udělání, což zastaví další probouzení) nebo `failed`.
-3. Běh člena týmu, který vedoucí spustil přes `@mention` nebo zprávu, probudí vedoucího znovu, až skončí, v konverzaci, ze které ho vedoucí probudil; omezuje to pojistka pro případ bez akce. Práce, kterou vedoucí předal přes `delegate_task`, ho probudí, až se ticket uzavře, a dotaz, který položil přes `ask_agent`, ho probudí s odpovědí (viz [Agenti spolupracují](/cs-CZ/prirucka/navody/agenti-spolupracuji/)).
-
-Druhý vstup je uzel pipeline **Team dispatch**. Bere id týmu, prompt a režim dispatch:
-
-- `allParallel` – jeden úkol na člena do sdílené skryté konverzace, pozastavení, dokud neskončí každý běh, a výstup každého člena se sebere pod výstupním klíčem uzlu
-- `manager` – odešle se jen vedoucí, který v konverzaci koordinuje
+Tým nemá vlastní prostor. Když ho chceš, založ obyčejný prostor v **Prostory** a přidej do něj agenty týmu.
 
 ## Související návody
 

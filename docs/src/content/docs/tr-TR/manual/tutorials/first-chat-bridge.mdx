@@ -2,7 +2,7 @@
 title: Slack’i çalışma alanınıza bağlayın
 description: Slack uygulamasını oluşturun, bağlayın, hesabınızı bağlayın ve bir ajanın bir Slack dizisinde size yanıt vermesini sağlayın.
 slug: tr-TR/kilavuz/ogreticiler/ilk-sohbet-koprusu
-sourceHash: b931620bd7316840e4a326fd7bc9b0573c99e967
+sourceHash: 1c5b6ab67b3b4f00e7028f0b0494daf034476d46
 ---
 
 ## Neler oluşturacaksınız
@@ -12,7 +12,7 @@ Bu öğreticinin sonunda şunlara sahip olacaksınız:
 - Çalışma alanınız için oluşturulmuş, doğru izinleri ve olayları zaten ayarlanmış bir Slack uygulaması
 - Slack ile Control Center arasında canlı bir bağlantı
 - Control Center kullanıcınıza bağlı kendi Slack hesabınız
-- Size bir Slack dizisinde yanıt veren bir ajan ve bir slash komutuyla açılan bir bilet
+- Bir Slack dizisinde size yanıt veren bir ajan ve bir slash komutundan hazırlanan bir bilet taslağı
 
 Ön koşullar:
 
@@ -67,23 +67,15 @@ Control Center, herhangi bir şeyi saklamadan _önce_ bot token'ını Slack ile 
 
 ## 5. Adım: Kendi Slack hesabınızı bağlayın
 
-Bağlantı botu erişilebilir kılar; hesabınızı bağlamaksa _sizi_ tanınabilir kılar. Slack kimliğiniz bağlanana kadar bot iletileriniz üzerine iş yapmaz — bir iletiyi hiçbir zaman uygulamayı kuran kişiye atfetmez.
-
-Hesap bağlama kişiye özeldir; bu yüzden çalışma alanı genelindeki bağlantıdan farklı bir sayfada yer alır.
+Bağlantı botu erişilebilir kılar; hesabınızı bağlamaksa _sizi_ tanınabilir kılar. Slack kimliğiniz bağlanana kadar bot iletileriniz üzerine iş yapmaz.
 
 1. **Ayarlar → Siz → Profil** bölümüne gidin ve **Bağlı sohbet hesapları** kartını bulun
-2. **Slack hesabımı bağla**'ya tıklayın
-3. Gösterdiği komutu kopyalayın, örneğin `/cc link K7M2QP`
-4. Slack'te bu komutu bota bir DM'de gönderin
-5. Bot “Bağlandı — siz …” diye yanıtlar
+2. **Slack hesabımı bağla**'ya tıklayın. İletişim kutusunda altı karakterli bir kod görünür, örneğin `K7M2QP`
+3. Slack'te bu kodu bota bir DM'de gönderin: yalnızca kodu
+4. Bot “Anladım. Bağlantıyı tamamlamak için bu Slack hesabını Control Center'da onaylayın.” yanıtını verir ve iletişim kutusunda Slack adınız görünür
+5. **Onayla**'ya tıklayın. Bot “Bağlandı — siz … Control Center'da.” diye yanıtlar
 
-Kod tek kullanımlıktır ve 15 dakika sonra süresi dolar. Slack e-postanız, bu çalışma alanının zaten üyesi olan bir Control Center kullanıcısıyla eşleşiyorsa, köprü botla ilk konuştuğunuzda sizi otomatik olarak bağlar ve bu adımı atlayabilirsiniz.
-
-Bu tamamlanmadan botu etiketlerseniz, bot reddeder ve nedenini söyler. Üç ret birbirinden farklıdır; hangisini aldığınızı okuyun:
-
-- **Bağlı olmayan gönderen**: bot size nasıl bağlanacağınızı söyler. Bu adıma dönün.
-- **Bağlı, ama bu çalışma alanının üyesi değil**: bir yöneticiden sizi davet etmesini isteyin.
-- **Salt okunur role sahip üye** (izleyici veya misafir): bot sizin adınıza iş başlatmaz.
+Kod bir kez çalışır ve 15 dakika sonra süresi dolar. Slack e-postanız, bu çalışma alanının zaten üyesi olan bir Control Center kullanıcısıyla eşleşiyorsa, köprü botla ilk konuştuğunuzda sizi otomatik olarak bağlar ve bu adımı atlayabilirsiniz.
 
 ## 6. Adım: Bir ajana bir iş verin
 
@@ -98,20 +90,20 @@ Köprü:
 2. Çalışma alanının ön kapı ajanını uyandırır (CEO ajanı varsa o, yoksa ilk ajan)
 3. Ajanın yanıtını yazıldığı anda Slack dizisine akış halinde aktarır
 
-Devam etmek için aynı Slack dizisinde yanıtlayın — başka etiketleme gerekmez, çünkü Slack dizisi artık köprülenmiştir. Ya da kanal kullanmak yerine bota DM gönderin; her DM konuşması kendi Control Center alanını yürütür ve ajan çalışırken bir başlıkla birlikte bir “düşünüyor…” durum satırı taşır.
+Devam etmek için aynı Slack dizisinde yanıt verin. Slack dizisi artık köprülendiği için başka bir bahsetme gerekmez.
 
-Akış, Slack'in akış API'sini gerektirir ve bunu her plan sunmaz. Uygulamanıza bunun için izin verilmezse, köprü tüm bağlantı boyunca denemeyi bırakır ve her yanıtı tek bir ileti olarak gönderir; Sohbet köprüleri kartı da “Bu Slack uygulamasında canlı akış kapalı — yanıtlar tek ileti olarak gelir.” yazar. Geri kalan her şey aynı şekilde çalışır.
+Slack planınızda akışlı yanıtlar yoksa her yanıt bunun yerine tek bir ileti olarak gelir. Diğer her şey aynı şekilde çalışır.
 
-## 7. Adım: Slack'ten çıkmadan bilet açın
+## 7. Adım: Slack'ten çıkmadan bilet taslağı oluşturun
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Bot, açtığı biletin anahtarıyla yanıtlar. Bilet, sizin bildirdiğiniz, bir ajana atanmaya hazır, sıradan bir yerel Control Center biletidir. `/cc help` komutun yapabildiği her şeyi listeler.
+Bot, bilet taslağını hazırladığını yanıtlar. Control Center'a döndüğünüzde **Ayarlar → Siz → Profil** bölümüne gidin, **Sohbetten bilet taslakları** seçeneğini bulun ve **Bilet oluştur**'a tıklayın. Bilet, sizin bildirdiğiniz, bir ajana atanmaya hazır, sıradan bir yerel Control Center biletidir. `/cc help` komutun yapabildiği her şeyi listeler.
 
 ## Özet
 
-Control Center'dan bir Slack uygulaması oluşturdunuz, onu giden bir soket üzerinden bağladınız, Slack kimliğinizi Control Center kullanıcınıza bağladınız ve bir ajanı bir Slack dizisinden yönettiniz. Slack'te olan her şey Control Center'da da vardır: Slack dizisi bir alan, yanıt bir transkript, bilet bir bilettir.
+Control Center'dan bir Slack uygulaması oluşturdunuz, onu giden bir soket üzerinden bağladınız, Slack kimliğinizi Control Center kullanıcınıza bağladınız, bir ajanı bir Slack dizisinden yönettiniz ve bir slash komutunu bir bilete dönüştürdünüz. Slack'te olan her şey Control Center'da da vardır: Slack dizisi bir alan, yanıt bir transkript, bilet bir bilettir.
 
 **Sonraki:** [Slack entegrasyonunu kurma](/tr-TR/kilavuz/nasil-yapilir/slack-entegrasyonu/) elle yapılan yolu, jetonların rotasyonunu ve sorun gidermeyi kapsar. Altındaki model için [Sohbet köprüleri](/tr-TR/kilavuz/kavramlar/sohbet-kopruleri/) sayfasını okuyun.

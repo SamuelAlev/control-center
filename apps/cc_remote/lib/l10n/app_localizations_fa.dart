@@ -2544,6 +2544,19 @@ class AppLocalizationsFa extends AppLocalizations {
   String get permissionHostExecution => 'اجرای فرمان روی میزبان';
 
   @override
+  String get permissionControlPlaneWrite => 'تغییر فضاها، گفتگوها و اجراها';
+
+  @override
+  String get permissionControlPlaneDelete => 'حذف فضاها، پایپ‌لاین‌ها و اجراها';
+
+  @override
+  String get permissionAutomationChange =>
+      'تغییر پایپ‌لاین‌ها، محرک‌ها و زمان‌بندی‌ها';
+
+  @override
+  String get permissionRunStart => 'شروع اجراها در فضاها و پایپ‌لاین‌های دیگر';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'ورود شما به $provider منقضی شده است. دوباره وارد شوید.';
   }

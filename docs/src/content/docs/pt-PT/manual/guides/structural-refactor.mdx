@@ -2,16 +2,12 @@
 title: Refatorar código de forma estrutural
 description: Faça um agente encontrar e reescrever código pela forma em vez de pelo texto, e reveja a alteração antes de ela ser aplicada.
 slug: pt-PT/manual/guias/refatoracao-estrutural
-sourceHash: 8cc7571ce28b592247a814fe3603f4776347d3e4
+sourceHash: cae1e5df3741e4a75eb52a4b8679307fc27cc1af
 ---
 
-Este guia mostra-lhe como conseguir que um agente faça uma alteração mecânica e ampla — um codemod, uma migração em massa de uma API, um padrão que quer ver desaparecer — usando pesquisa e reescrita estruturais, com a alteração preparada para revisão antes de algo ser escrito.
+Use isto para uma alteração mecânica ampla: um codemod, uma migração de API em massa, um padrão que quer eliminar. O `ast_grep` faz corresponder código pela **forma**. O `ast_edit` reescreve-o. O `resolve` confirma ou descarta.
 
-O `ast_grep` faz corresponder código pela **forma**. O `ast_edit` reescreve-o. O `resolve` confirma ou descarta.
-
-## Antes de começar
-
-As ferramentas estruturais abrangem as linguagens que o grafo de código analisa: Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB e Ada. Precisam de ter as gramáticas do tree-sitter preparadas, o que acontece sempre numa build distribuída — uma gramática em falta impede o servidor, em vez de degradar a pesquisa.
+As ferramentas estruturais cobrem as linguagens que o [grafo de código](/pt-PT/manual/guias/pesquisar-codigo/#antes-de-começar) analisa.
 
 ## Encontrar primeiro a forma
 
@@ -25,25 +21,15 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 A saída é `file:line` mais o código-fonte correspondido em cada local.
 
-### O que a sintaxe do padrão lhe dá
-
 | Token      | Corresponde                                 |
-| ---------- | ------------------------------------------- |
+| ---------- | ------------------------------------------ |
 | `$NAME`    | Qualquer nó único, capturado                |
 | `$$$NAME`  | Qualquer sequência de irmãos — argumentos, instruções |
 | `$_`       | Qualquer coisa, capturada sem nome          |
 
-A que importa: **um `$NAME` repetido tem de capturar o mesmo texto**.
+Um `$NAME` repetido tem de capturar o mesmo texto, pelo que o padrão acima **não** encontra `if (a != null) b.dispose()`. O código dentro de strings e comentários nunca é encontrado.
 
-```
-if ($X != null) $X.dispose()
-```
-
-encontra uma guarda que descarta aquilo que testou. **Não** encontra `if (a != null) b.dispose()` — que é normalmente o erro que estava à procura. Nenhuma pesquisa textual consegue exprimir isso.
-
-:::note[Não corresponde dentro de uma string nem de um comentário]
-O padrão é analisado pela mesma gramática do ficheiro, por isso `dispose(x)` escrito num comentário de documentação ou num literal de string não é uma chamada e não corresponde. É exatamente essa a razão para recorrer a isto em vez do `grep`.
-:::
+Se algumas ocorrências forem uma construção diferente com a mesma forma, restrinja `path` ao diretório que contém a que pretende, em vez de complicar o padrão.
 
 ### Quando o padrão não encontra nada
 
@@ -64,66 +50,27 @@ ast_edit(
 )
 ```
 
-O resultado é uma **proposta**:
-
-```
-(proposed) ast_edit: if ($X != null) $X.dispose() → $X?.dispose()
-12 replacements in 4 files:
-  lib/features/a/x.dart (3)
-  lib/features/b/y.dart (5)
-  …
-Nothing has been written. Call resolve with edit_id "edit_1" and action
-"accept" to apply it, or "discard" to drop it.
-```
-
-Ainda não está nada no disco. Leia a lista, verifique alguns dos locais que a pesquisa reportou e, em seguida:
+O resultado é uma **proposta**: o número de substituições, os ficheiros e um `edit_id`. Ainda não está nada no disco. Leia a lista, verifique alguns dos locais que a pesquisa reportou e, em seguida:
 
 ```
 resolve(edit_id: "edit_1", action: "accept")
 ```
 
-ou
-
-```
-resolve(edit_id: "edit_1", action: "discard")
-```
+ou `action: "discard"` para o descartar.
 
 :::caution[A confirmação é tudo ou nada]
-Cada ficheiro é comparado com o conteúdo capturado quando a alteração foi preparada. Se algum deles tiver mudado — o agente editou-o à mão, um formatador foi executado, uma passagem de diagnósticos reescreveu-o — a alteração **inteira** é recusada e descartada. Uma reescrita estrutural aplicada em parte deixa uma árvore que não compila nem na forma antiga nem na nova.
-
-Volte a executar a ferramenta sobre os ficheiros atuais; não tente novamente o id obsoleto.
+Se algum ficheiro tiver mudado desde que a alteração foi preparada (uma edição manual, um formatador, uma passagem de diagnósticos), a alteração **inteira** é recusada e descartada. Execute de novo a ferramenta contra os ficheiros atuais; não repita o id obsoleto.
 :::
 
 ## Verifique o seu trabalho com o compilador
 
-A razão de fazer isto estruturalmente é que é amplo. As alterações amplas são exatamente onde uma reescrita com bom aspeto quebra um tipo. Peça diagnósticos depois de confirmar:
+Peça diagnósticos depois de resolver:
 
 ```
 lsp(action: "diagnostics", file: "*")
 ```
 
 `file: "*"` executa o próprio verificador do projeto (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`) em vez de uma consulta ficheiro a ficheiro — a forma certa de pergunta depois de uma alteração que tocou em quarenta ficheiros.
-
-## Exemplo prático: migrar uma chamada
-
-Digamos que `log(msg, level)` vai passar a ser `log(level: level, message: msg)`.
-
-```
-ast_grep(pattern: "log($MSG, $LEVEL)", language: "dart")
-```
-
-Observe as ocorrências. Se algumas delas forem um `log` de dois argumentos *diferente*, restrinja o padrão limitando o `path` ao diretório onde está o que pretende, em vez de tentar exprimir a diferença no padrão.
-
-```
-ast_edit(
-  pattern: "log($MSG, $LEVEL)",
-  rewrite: "log(level: $LEVEL, message: $MSG)",
-  path: "lib/features/telemetry",
-  language: "dart",
-)
-```
-
-Depois `resolve`, e a seguir `lsp(action: "diagnostics", file: "*")`.
 
 ## Quando usar outra coisa
 
@@ -134,8 +81,11 @@ Depois `resolve`, e a seguir `lsp(action: "diagnostics", file: "*")`.
 | "O que é que quebra se eu alterar isto?"  | O [grafo de código](/pt-PT/manual/guias/pesquisar-codigo/) |
 | Uma linguagem que as gramáticas não abrangem | `search` mais `edit`              |
 
-## Relacionados
+## Guias relacionados
+
+- [Pesquisar código com o grafo de código](/pt-PT/manual/guias/pesquisar-codigo/) — o lado dos símbolos e do impacto
+
+## Conceitos relacionados
 
 - [Inteligência de código](/pt-PT/manual/conceitos/inteligencia-de-codigo/) — porque é que a correspondência estrutural não é uma expressão regular com passos extra
 - [Ferramentas de agente integradas](/pt-PT/manual/referencia/ferramentas-de-agente/) — a lista completa de argumentos
-- [Pesquisar código com o grafo de código](/pt-PT/manual/guias/pesquisar-codigo/) — o lado dos símbolos e do impacto

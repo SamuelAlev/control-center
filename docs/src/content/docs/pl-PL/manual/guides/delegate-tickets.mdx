@@ -2,20 +2,10 @@
 title: Deleguj pracę agentom
 description: Przekaż zgłoszenie agentowi w rozmowie i pozwól agentom delegować sobie nawzajem podzadania w ramach zabezpieczeń głębokości i cykli.
 slug: pl-PL/podrecznik/poradniki/delegowanie-zgloszen
-sourceHash: ad9e6a607552fea8b06f386ab610c48ac9abba6f
+sourceHash: df81a87edbd904bebb84a44bd8d2e4cf9e5ceb45
 ---
 
-Ten poradnik opisuje, jak zdjąć pracę z własnej głowy i przenieść ją na
-agenta, oraz co się dzieje, gdy agenci przekazują sobie pracę.
-
-:::caution[Przypisanie zgłoszenia agentowi nie powoduje wysłania]
-Nie istnieje dyspozytor zgłoszeń dla agenta będącego osobą przypisaną.
-Przypisanie odnotowuje właściciela i nic więcej — nie tworzy się żadna
-przestrzeń, nie zmienia się żaden status, nie startuje żaden agent. Wyjątkiem
-jest zgłoszenie przypisane do **zespołu**, które budzi lidera tego zespołu.
-Praca agenta dla konkretnej osoby przypisanej żyje w rozmowach, więc tam ją
-rozpoczniesz.
-:::
+Przypisanie zgłoszenia agentowi zapisuje odpowiedzialność, ale niczego nie uruchamia. Praca agentów żyje w rozmowach, więc rozpoczynasz ją w rozmowie.
 
 ## Przekaż zgłoszenie agentowi
 
@@ -29,104 +19,31 @@ rozpoczniesz.
 Agent podejmuje pracę z rozmowy. Jego postęp jest przesyłany strumieniowo do
 tej przestrzeni.
 
-## Co otrzymuje agent
-
-- Twoją wiadomość, wraz z odwołaniem do zgłoszenia, które oznaczyłeś.
-- Przestrzeń, w której ma pracować i raportować.
-- Izolowane drzewo robocze z repozytoriów powiązanych z obszarem roboczym.
-- **Tryb** przestrzeni, który rządzi powierzchnią narzędzi uruchomienia.
-
-Tryb jest właściwością przestrzeni, a nie zgłoszenia — zgłoszenie nie ma
-trybu. Jeden agent może więc być w trybie `chat` w jednej przestrzeni i `plan`
-w innej. Wybierz go z listy trybów w kompozytorze (**Agent**, **Plan** lub
-**Orkiestracja**); `review` ustawiają przestrzenie recenzji PR-ów i nie można
-go wybrać. Zob. [Tryby](/pl-PL/podrecznik/koncepcje/tryby/).
-
-## Wymagaj ustrukturyzowanego wyniku
-
-Kontrakt wynikowy deklaruje się przy wysłaniu, a nie przy zgłoszeniu:
-`expected_output_schema` oraz `output_contract_mode` (domyślnie strict).
-Agent spełnia go, wywołując `submit_output`, które weryfikuje ładunek wobec
-schematu i odrzuca niezgodny.
-
-Zarówno przyjęty wynik, jak i wszelkie odrzucenia trafiają do **dziennika
-uruchomień agenta**. Status samego zgłoszenia pozostaje przy tym nietknięty —
-nieudany kontrakt nie powoduje niepowodzenia zgłoszenia.
-
-## Monitoruj postęp
-
-- **Przestrzeń** — bieżąca aktywność agenta, widok podstawowy.
-- **Zgłoszenie** — jego status, taki, jaki ustawi ten, kto je przenosi.
-- **Obserwowalność → Na żywo** (`/workspaces/<workspace-id>/observability`) —
-  bieżąca lista obecności agentów.
-- **Obserwowalność → Analizy** — dziennik uruchomień z kosztem i czasem
-  trwania.
-
-Nie ma ekranu pulpitu nawigacyjnego; sam adres URL obszaru roboczego
-przekierowuje do skrzynki.
+Zgłoszenie przypisane do **zespołu** działa inaczej: budzi lidera zespołu, który przekazuje pracę członkowi. Zobacz [Budowanie zespołu](/pl-PL/podrecznik/poradniki/budowanie-zespolu-agentow/).
 
 ## Pozwól agentom delegować sobie nawzajem
 
-Agent, który natrafi na podproblem, deleguje go narzędziem MCP `delegate_task`.
-Tworzy ono zgłoszenie potomne przypisane innemu agentowi i — gdy przekażesz
-`parent_ticket_id` — zapisuje łańcuch, żeby zabezpieczenia mogły go zobaczyć.
+Agent, który natrafi na podproblem, deleguje go narzędziem `delegate_task`. Tworzy ono zgłoszenie potomne przypisane innemu agentowi, pod `parent_ticket_id`, gdy praca należy do istniejącego zgłoszenia. Gdy zgłoszenie potomne zostanie ukończone, zakończone niepowodzeniem albo anulowane, agent delegujący zostaje obudzony w rozmowie, z której delegował.
 
-Dwa strukturalne zabezpieczenia działają zawsze w punkcie kontrolnym
-zgłoszeń, nigdy na podstawie instrukcji w prompcie:
-
-- **Pułap głębokości** — łańcuch głębszy niż 3 przeskoki jest odrzucany.
-- **Wykrywanie cykli** — przeskok z powrotem do agenta znajdującego się już
-  w łańcuchu jest odrzucany.
-
-Gdy przekażesz `from_agent_id`, działają dwa kolejne zabezpieczenia (produkcja
-zawsze dostarcza porty resolverów):
-
-- **Pułap autonomii** — efektywny poziom delegowanego w przestrzeni nie może
-  przekraczać poziomu delegującego.
-- **Koperta budżetowa** — delegowanie obciąża pozostały budżet twardego
-  zatrzymania delegującego i nie może tworzyć nowego. Brak polityki albo
-  polityka nieograniczona przechodzi.
-
-Odmowa jest głośna: narzędzie zwraca powód zabezpieczenia dosłownie, więc
-delegujący agent dokładnie widzi, dlaczego. Pole `delegatedByAgentId` zapisuje,
-kto delegował, tworząc drzewo delegacji.
-
-:::caution[`delegate_ticket` pomija każde zabezpieczenie]
-Starsze narzędzie `delegate_ticket` jest nadal zarejestrowane i wywołuje
-`createTicket` bezpośrednio — bez pułapu głębokości, bez sprawdzania cykli,
-bez pułapu autonomii, bez koperty budżetowej. Preferuj `delegate_task`.
-:::
-
-Ten pułap głębokości delegowania wynoszący 3 to inny limit niż limit
-zagnieżdżania subagentów wbudowanego harnessa równy 2 — jeden ogranicza
-zgłoszenia między agentami, drugi ogranicza subagentów w obrębie jednego
-uruchomienia.
+Serwer odmawia delegacji, która sięga głębiej niż trzech agentów, wraca do agenta już znajdującego się w łańcuchu, daje delegatowi więcej autonomii niż delegującemu albo przekracza budżet delegującego. Agent delegujący widzi powód. Zobacz [Delegacja z zabezpieczeniami](/pl-PL/podrecznik/koncepcje/zgloszenia/#delegowanie-z-zabezpieczeniami).
 
 ## Dodaj kilku agentów do jednego zgłoszenia
 
-Dodaj ich jako **współpracowników** zgłoszenia (role: assignee, collaborator,
-reviewer). To wykaz — zapis tego, kto jest zaangażowany — i sam w sobie niczego
-nie przyznaje.
+Dodaj ich jako **współpracowników** zgłoszenia. To wykaz osób zaangażowanych i sam w sobie niczego nie przyznaje.
 
 Aby faktycznie umieścić agentów w tej samej rozmowie, dodaj ich jako
 uczestników z nagłówka przestrzeni. Mogą się tam wtedy wzajemnie wspominać
 przez @. Zob. [Przestrzenie](/pl-PL/podrecznik/poradniki/przestrzenie/).
 
-## Automatyczne tworzenie zgłoszeń
+## Dziel pracę na podzgłoszenia automatycznie
 
-Żaden węzeł w palecie potoku nie tworzy zgłoszeń, więc potok nie może
-rozdzielić pracy jako przypisanych zgłoszeń.
-
-Ścieżka, która faktycznie istnieje, to orkiestracja: zatwierdzenie propozycji
-tworzy projekt i zespół, kompiluje DAG podzgłoszeń propozycji do **szablonu
-potoku** (jeden krok `promptAgent` na podzgłoszenie, a nie wiersz `Ticket`
-dla każdego) i uruchamia ten przebieg. Zob.
-[Uruchom orkiestrację](/pl-PL/podrecznik/poradniki/uruchamianie-orkiestracji/).
+Zatwierdzenie propozycji orkiestracji tworzy projekt i zespół oraz uruchamia podzgłoszenia propozycji jako potok. Zobacz [Uruchom orkiestrację](/pl-PL/podrecznik/poradniki/uruchamianie-orkiestracji/).
 
 ## Powiązane poradniki
 
 - [Twórz i zarządzaj zgłoszeniami](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/)
 - [Czatuj z agentem](/pl-PL/podrecznik/poradniki/czat-z-agentem/)
+- [Agenci współpracują](/pl-PL/podrecznik/poradniki/agenci-wspolpracuja/)
 - [Uruchom orkiestrację](/pl-PL/podrecznik/poradniki/uruchamianie-orkiestracji/)
 - [Organizuj pracę w projektach](/pl-PL/podrecznik/poradniki/projekty/)
 - [Cykl życia zgłoszenia — dokumentacja referencyjna](/pl-PL/podrecznik/dokumentacja-referencyjna/cykl-zycia-zgloszenia/)
@@ -135,4 +52,3 @@ dla każdego) i uruchamia ten przebieg. Zob.
 
 - [Zgłoszenia](/pl-PL/podrecznik/koncepcje/zgloszenia/)
 - [Cykl życia wysyłania agentów](/pl-PL/podrecznik/koncepcje/cykl-zycia-wysylania/)
-- [Tryby](/pl-PL/podrecznik/koncepcje/tryby/)

@@ -1,255 +1,61 @@
 ---
-title: Tạo mẫu quy trình
-description: Soạn một mẫu quy trình DAG trong trình chỉnh sửa quy trình — thêm nút, nối chúng, khai báo đầu vào và làm cho mẫu chạy được.
+title: Tạo quy trình
+description: Soạn một quy trình DAG trong trình soạn quy trình — thêm node, nối chúng, khai báo đầu vào và làm cho nó có thể chạy.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh
-sourceHash: 32939c4211b68f780d4def0de71250daf68f5106
+sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
 ---
 
-Mẫu quy trình được soạn trong cài đặt không gian làm việc. Mục **Pipelines**
-trên thanh điều hướng phụ của không gian làm việc là _hàng đợi lần chạy_, không
-phải danh sách mẫu — nó không có thao tác "tạo mẫu".
+Quy trình được soạn trong **Cài đặt → Không gian làm việc → Pipelines**. Về việc từng node và trường làm gì, xem [tham chiếu các bước quy trình](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/).
 
-Để biết ý nghĩa của từng loại bước, khóa body và trường cấu hình, hãy xem
-[tham chiếu các bước quy trình](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/).
+## Tạo quy trình
 
-## Tạo một mẫu
+1. Đi tới **Cài đặt → Không gian làm việc → Pipelines** và nhấn **Quy trình mới**. Trình soạn mở ra với một quy trình tên **Quy trình mới** đã có sẵn trình kích hoạt **Chạy thủ công** đã bật.
+2. Nhấn **Đổi tên** (biểu tượng bút chì bên cạnh tiêu đề) để đặt tên cho quy trình.
 
-1. Mở **Cài đặt → Không gian làm việc → Mẫu quy trình**
-   (`/workspaces/<workspace-id>/settings/pipelines`).
-2. Nhấn **Mẫu mới**.
+Để thay đổi một quy trình có sẵn, hãy mở nó và nhấn **Nhân bản**; các quy trình có sẵn chỉ đọc.
 
-Không có hộp thoại nhập id. Trình chỉnh sửa mở ra ngay trên một bộ khung được
-gieo sẵn tên là **Quy trình mới**, với id được cấp tự động (`pipeline_1`, rồi
-`pipeline_2`, …). Nhấp vào tiêu đề ở phần đầu để đổi tên nó.
+## Thêm và nối các node
 
-Canvas không trống: một nút đầu vào **Trigger**, một nút agent prompt mang nhãn
-**Step** và một điểm đánh dấu terminal kết thúc lần chạy. Điểm đánh dấu này
-không được vẽ ra. Trình chỉnh sửa nối lại terminal ẩn đó tới mọi nút đích tiếp
-cận được, nên công việc bạn gắn thêm sau **Step** vẫn chạy.
+1. Kéo một mục từ **Thư viện nút** ở bên trái vào canvas. Dùng **Tìm node** để lọc danh sách.
+2. Kéo từ cổng đầu ra của một node (cạnh phải của nó) sang một node khác để nối chúng. Thay vào đó, thả xuống canvas trống để chọn một loại node sẽ được tạo tại đó, đã được nối sẵn.
+3. Để ngắt kết nối, di chuột tới giữa một dây nối và nhấn **Xóa kết nối**.
 
-## Thêm nút
-
-Thanh bên **Thư viện nút** nằm cố định ở bên trái trình chỉnh sửa. Lọc nó bằng
-ô **Tìm node** và kéo một mục vào canvas — nút sẽ nằm đúng nơi bạn thả, không
-có kết nối vào.
-
-| Nút trong bảng chọn             | Loại bước | Tác dụng                                                                                          |
-| ------------------------------- | --------- | ------------------------------------------------------------------------------------------------- |
-| **Bash script**                 | listen    | Chạy một script shell có thay thế `{{state}}`; không điều phối agent nào                          |
-| **Open conversation**           | listen    | Mở không gian hiển thị duy nhất của lần chạy cùng bản checkout của nó; các nút agent tham gia phòng này |
-| **Clone PR branch**             | listen    | Phát hiện nhánh đầu của PR qua `gh pr view` và clone nó vào thư mục lần chạy                     |
-| **Post PR comment**             | listen    | Máy chủ đăng một bình luận đánh giá lên PR: các phát hiện đã tổng hợp, hoặc `message` của nó                     |
-| **Reviewer (prompt)**           | listen    | Điều phối một agent đánh giá chuyên biệt; tạm dừng cho đến khi agent gửi kết quả của nó           |
-| **Consolidate (join)**          | join      | Chờ vài nhánh thượng nguồn, rồi nhờ một agent tổng hợp đầu ra của chúng                           |
-| **Custom prompt**               | listen    | Nút tổng quát chạy bằng prompt, định tuyến qua body `promptAgent`                                 |
-| **Post to space**               | listen    | Gửi một tin nhắn tới một không gian nhắn tin                                                      |
-| **Condition / switch (router)** | router    | Rẽ nhánh luồng theo một giá trị trạng thái                                                        |
-| **If file exists (router)**     | router    | Định tuyến `"true"` khi một đường dẫn tồn tại dưới bản clone, nếu không thì `"false"`             |
-| **Any file exists (OR router)** | router    | Định tuyến `"true"` khi bất kỳ đường dẫn nào được liệt kê tồn tại                                  |
-| **All conditions (AND router)** | router    | Định tuyến `"true"` chỉ khi mọi đường dẫn được liệt kê đều tồn tại                                |
-| **Team dispatch**               | listen    | Điều phối cả một nhóm và tạm dừng cho đến khi nhóm hoàn tất                                       |
-| **Approval gate**               | listen    | Tạm dừng để chờ quyết định phê duyệt                                                              |
-| **For each (map)**              | forEach   | Kết xuất một prompt cho mỗi mục, rồi điều phối agent một lần với các prompt đó được ghép lại      |
-| **Call sub-pipeline**           | listen    | Chạy một mẫu khác như một bước lồng nhau                                                          |
-| **Clean up worktrees**          | listen    | Gỡ các worktree cách ly cũ; tất định, không điều phối agent nào                                   |
-
-Thư viện nhóm chúng dưới **Luồng & logic**, **Đánh giá PR**, **Agents**,
-**Nhắn tin** và **Code**. Không có nhóm Demo.
-
-## Nối các nút với nhau
-
-Mỗi nút công việc có một **cổng đầu ra** hình tròn ở cạnh phải. Kéo từ cổng đó
-sang một nút khác để nối chúng. Các trình kích hoạt khởi đầu cũng vậy: mỗi cái
-sở hữu cổng riêng, nên một dây nối từ **Lịch** sẽ không đồng thời đi ra từ
-**Chạy thủ công**. Nhấn **Thêm bước** (`+`) ngay sau một nút để chèn một loại
-nút vào sau nó. Đưa chuột vào điểm giữa của một cạnh sẵn có và nhấn × để ngắt
-kết nối.
-
-Cũng có thể chỉnh sửa kết nối từ chính nút _nhận_ chúng:
-
-1. Chọn nút hạ nguồn. Bảng cấu hình của nó mở ra ở bên phải.
-2. Cuộn tới **Triggers from** và nhấn vào chip của từng nút thượng nguồn mà nút
-   này cần lắng nghe. Nhấn lại vào một chip đã chọn sẽ gỡ kết nối.
-3. Nếu một nút thượng nguồn là router, một khối **Khóa định tuyến** xuất hiện
-   bên dưới các chip, với một trường **Khóa định tuyến từ &lt;node&gt;** cho mỗi
-   cạnh router. Nhập khóa mà cạnh đó kích hoạt — `true` hoặc `false` cho các
-   router kiểm tra tệp tồn tại, hoặc tên nhánh cho một switch.
-
-Mỗi nút trình kích hoạt là một điểm đầu vào. Một nút có thể lắng nghe nhiều
-thượng nguồn (fan-in) và nuôi nhiều hạ nguồn (fan-out), và đồ thị phải luôn
-không có chu trình — không gì trong trình chỉnh sửa ngăn bạn nối thành một chu
-trình, nên hãy tự kiểm tra.
-
-Điểm đánh dấu terminal bị lọc khỏi canvas nên không thể chọn được. Trình chỉnh
-sửa nối lại nó tới mọi nút đích tiếp cận được mỗi khi đồ thị thay đổi, nên công
-việc bạn gắn thêm sau **Step** được gieo sẵn vẫn chạy. Một đồ thị rỗng (trình
-kích hoạt không có nút công việc kế tiếp) liệt kê chính trình kích hoạt để một
-lần chạy hoàn tất ngay.
+Các node agent (prompt, điều phối nhóm, for each, cổng phê duyệt, mục tiêu) cần một phòng. Thêm một node **Mở cuộc trò chuyện** trước chúng và nối vào; khi đó trường **Space** của chúng sẽ hiển thị **Mở bởi Mở cuộc trò chuyện**. Bạn cũng có thể chọn một space có sẵn trong trường đó. Một quy trình mà node agent không có phòng thì không thể lưu.
 
 ## Cấu hình một nút
 
-Chọn một nút để mở bảng cấu hình của nó. Những trường nào xuất hiện phụ thuộc
-vào body của nút.
+Chọn một node để mở bảng của nó ở bên phải. Các mục hiển thị tùy thuộc vào node:
 
-Mọi nút đều có **Nhãn**, **Khóa đầu vào** (các khóa trạng thái cách nhau bằng
-dấu phẩy, được đọc lúc thực thi) và, trong **Nâng cao**, **Reducer**, **Hết
-thời gian (ms)**, **Số lần thử lại**, **Tiếp tục nếu bước này thất bại** và
-**Lược đồ đầu ra**. Các nút listen và join cũng có thể chuyển **Loại** của
-chúng qua lại giữa hai giá trị đó.
+- **Chung**: **Tên** của node, được hiển thị trên canvas.
+- **Agent và prompt**: **Agent**, **Mẫu prompt** và **Tên hội thoại**. Dùng **Chèn biến** để thêm một `{{key}}` từ trình kích hoạt, đầu vào của lượt chạy hoặc một bước trước đó; một biến mà không có gì phía trên cung cấp sẽ được đánh dấu.
+- **Đầu vào và đầu ra**: **Khóa đầu ra** mà các bước sau sẽ đọc kết quả dưới khóa đó.
+- **Thời điểm chạy**: **Bắt đầu khi** và, sau một router, **Khóa định tuyến từ &lt;router&gt;**: `true` hoặc `false` với các router tệp, hoặc tên case với switch. Cả hai tùy chọn **Bắt đầu khi** đều chờ mọi bước đầu vào. Với **Bất kỳ bước đầu vào nào hoàn thành**, node bị bỏ qua nếu một bước đầu vào đã bị bỏ qua; với **Mọi bước đầu vào đã hoàn thành**, node vẫn chạy.
+- **Thời gian chờ và thử lại**: **Hết thời gian (ms)** tính bằng mili giây, nên `900000` là 15 phút. **Số lần thử lại** và **Tiếp tục nếu bước này thất bại**.
+- **Quy tắc đầu ra**: **Reducer** và **Lược đồ đầu ra (JSON)**.
 
-### Mở hội thoại
+Trên một node **Mở cuộc trò chuyện**, chọn **Kho cần clone** và **Tên không gian**. Nếu không chọn gì, hoặc chọn mọi kho mà không gõ nhánh nào, phòng sẽ không checkout gì cả.
 
-Thêm một bộ chọn **phạm vi repo** (những repo nào của không gian làm việc sẽ
-được checkout; để trống nghĩa là không có), một **Tên không gian** và một hộp
-kiểm **Mở hội thoại trong đó**. Khi hộp kiểm đó được bật, một trường **Tên hội
-thoại** đặt tên cho stream mà phòng khởi đầu. Các nút agent tham gia phòng này
-— chúng không tự mở phòng riêng.
+Trên một router, chọn **Chế độ**: **Tệp tồn tại — bất kỳ**, **Tệp tồn tại — tất cả**, **So sánh** hoặc **Chuyển**. Các điều kiện `and` / `or` / `not` lồng nhau cần một predicate viết tay; xem [tham chiếu các bước quy trình](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/#pipelinecondition).
 
-### Agent prompt
+### Node script bash
 
-Thêm **Agent** (agent nào sẽ được điều phối), **Prompt** (dùng `{{key}}` để
-tham chiếu đầu vào hoặc đầu ra thượng nguồn) và **Khóa đầu ra**.
+- Chỉ quản trị viên không gian làm việc mới có thể lưu một quy trình có bước bash.
+- Script chạy trong sandbox hệ điều hành của máy chủ, trong một thư mục được mọi bước bash của lượt chạy dùng chung. Một máy chủ không có sandbox sẽ làm bước đó thất bại. `bash` phải nằm trên `PATH` của máy chủ.
+- Khi lượt chạy chỉ ra một kho GitHub được liên kết (`repo_full_name`), `gh` và `git clone` có thể đọc nó. Script không thể ghi lên GitHub: hãy bình luận bằng node **Post PR comment**, và push hoặc mở pull request từ một node agent.
+- Các placeholder không resolve ra gì sẽ hiển thị thành chuỗi rỗng; script vẫn chạy.
 
-**Hết thời gian (ms)** tính bằng _mili giây_, không phải giây — `900000` là 15
-phút. Nhập `900` cho bước 0,9 giây.
+## Khai báo đầu vào và giới hạn đồng thời
 
-Chế độ hội thoại mà một nút agent prompt chạy dưới đó không có trường nào trong
-trình chỉnh sửa trên nút agent. Nó nằm trong `extras['mode']` (`chat`, `plan`
-hoặc `review`) trên nút **Open conversation** đã tạo phòng (mặc định `review`).
-Đặt nó trên một bước agent sẽ bị bỏ qua. Khóa này được khớp chính xác: mọi cách
-viết khác đều bị âm thầm bỏ qua.
+Chọn trình kích hoạt **Chạy thủ công**. Bảng của nó chứa:
 
-### Script bash
-
-Thêm **Script bash**. Không có trường thư mục làm việc hay môi trường, vì cả
-hai đều không cấu hình được:
-
-- Mọi bước bash trong một lần chạy dùng chung thư mục làm việc
-  `<cc_root>/pipelines/<runId>/`.
-- Script chạy trong sandbox hệ điều hành của máy chủ, giống các lệnh của agent. Một
-  máy chủ không có sandbox (Windows, hoặc Linux không có `bwrap`) sẽ làm bước thất bại
-  thay vì chạy nó không bị giới hạn. Thư mục dữ liệu và tệp `.env` của máy chủ không
-  đọc được từ bên trong.
-- Git và `gh` không thấy cấu hình nào của máy chủ: không có đăng nhập đã lưu, không có
-  credential helper hay hook toàn cục.
-- Khi pipeline nêu một kho GitHub đã liên kết với không gian làm việc
-  (`repo_full_name` trong trạng thái hoặc payload kích hoạt), `GH_TOKEN` và
-  `GITHUB_TOKEN` giữ một token chỉ đọc được đúng kho đó, nên `gh` và
-  `git clone` vào kho đó hoạt động mà không cần thiết lập. Nếu không thì không có token
-  GitHub nào.
-- Script không thể ghi lên GitHub: `gh pr comment`, `gh pr merge`, `gh pr create` và `git push` đều thất bại với token đó. Hãy bình luận bằng nút **Post PR comment** thay thế (đặt `extras.message` để đăng nội dung riêng của bạn, có thể dùng placeholder `{{key}}`, thay vì các phát hiện đã tổng hợp). Hãy push và mở pull request từ nút agent: `git push` của nó đi qua cổng chạy và nó mở PR bằng công cụ `open_pull_request`. Việc merge do người thực hiện; không nút nào merge.
-- Chỉ quản trị viên không gian làm việc mới tạo hoặc sửa được pipeline có bước bash.
-- Script được khởi chạy như đúng tệp thực thi `bash`, nên `bash` phải có trong
-  `PATH` của máy chủ.
-
-### Router
-
-Router đánh giá một điều kiện và trả về một khóa định tuyến; engine chỉ kích
-hoạt cạnh hạ nguồn có khóa định tuyến khớp và đánh dấu các nhánh khác là bị bỏ
-qua.
-
-Chọn một router sẽ thay trường **Khóa đầu ra** bằng trình chỉnh sửa điều kiện.
-Chọn một trong bốn chế độ của nó:
-
-- **Tệp tồn tại — bất kỳ** — định tuyến `"true"` khi bất kỳ đường dẫn nào được
-  liệt kê tồn tại.
-- **Tệp tồn tại — tất cả** — định tuyến `"true"` chỉ khi mọi đường dẫn được
-  liệt kê đều tồn tại.
-- **So sánh** — so sánh một giá trị trạng thái với một giá trị nguyên văn.
-- **Chuyển** — định tuyến theo giá trị của một khóa trạng thái, kèm một nhánh
-  mặc định.
-
-Sau đó đặt các khóa định tuyến tương ứng trên các cạnh đi ra (xem
-[Nối các nút với nhau](#nối-các-nút-với-nhau)).
-
-Các nhóm boolean `and` / `or` / `not` được body hỗ trợ nhưng không thể tạo từ
-biểu mẫu này — chúng cần một cây vị từ viết tay dưới `extras.predicate`. Toàn
-bộ từ vựng vị từ và toán tử nằm trong
-[tham chiếu các bước quy trình](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/).
-
-### Join
-
-Không có cấu hình riêng: nó chờ tất cả các bước thượng nguồn của mình.
-
-### Cổng phê duyệt
-
-Cổng này điều phối agent phê duyệt vào một hội thoại ẩn với prompt của cổng rồi
-tạm dừng. Agent phê duyệt hỏi xin quyết định của bạn trong hội thoại và gửi nó bằng
-`submit_output` dưới dạng `{ "decision": "approved" | "rejected", "reason": "..." }`.
-Quyết định được ghi vào khóa đầu ra (mặc định `approval_decision`), nên một
-router kiểu switch ở hạ nguồn có thể rẽ nhánh theo nó.
-
-Đặt **Agent** là agent phê duyệt và **Prompt** là câu hỏi của cổng. Cổng được
-giải quyết qua `submit_output` dưới dạng `{ "decision": "approved" | "rejected",
-"reason": "..." }`. Các nút Reviewer (prompt) cũng gửi theo cách tương tự.
-
-### Điều phối nhóm
-
-Thêm **ID nhóm** và **Chế độ điều phối**. Bộ chọn đưa ra đúng hai chế độ:
-
-- `allParallel` — một tác vụ cho mỗi thành viên, tạm dừng cho đến khi tất cả
-  hoàn tất.
-- `manager` — điều phối trưởng nhóm, người này sẽ ủy thác lại.
-
-Mọi giá trị được lưu khác đều hành xử như `allParallel`. Đặt **Reducer** thành
-`append` để gom kết quả của từng thành viên vào một danh sách dưới khóa đầu ra.
-
-### For each và Call sub-pipeline
-
-**For each** mặc định ánh xạ qua khóa trạng thái `items` (`extras.iterableKey` /
-`extras.itemKey` trên nút). Nó kết xuất prompt của mình một lần cho mỗi mục
-(`{{item}}` theo mặc định) và điều phối agent **một lần** với các prompt đó được
-ghép lại. Một tập hợp rỗng hoàn tất ngay với một danh sách rỗng. Đây không phải
-là một lần điều phối song song cho mỗi mục.
-
-**Call sub-pipeline** tạm dừng cho đến khi lần chạy con đạt trạng thái kết thúc,
-rồi hợp nhất trạng thái cuối của con vào dưới khóa đầu ra (mặc định
-`subflow_result`). Trỏ nó tới một mẫu con bằng `extras.templateId`. Một mẫu
-không thể tự gọi chính nó; một mẫu con thất bại hoặc bị hủy sẽ làm bước cha thất
-bại, và điều đó lại nuôi chính sách thử lại cùng continue-on-fail của bước đó.
-
-## Khai báo đầu vào và cho phép chạy thủ công
-
-Cả hai nằm phía sau **Chạy thủ công** trong phần đầu trình chỉnh sửa.
-
-1. Nhấn **Chạy thủ công**.
-2. Bật **Cho phép chạy thủ công**. Công tắc này được lưu ngay lập tức — nó tạo
-   (hoặc xóa) hàng trình kích hoạt `manual` khiến mẫu xuất hiện trong trình
-   chọn lần chạy.
-3. Đặt **Số lần chạy song song tối đa** nếu bạn muốn một mức trần (để trống
-   nghĩa là không giới hạn). Các lần khởi chạy thêm sẽ chờ ở trạng thái `queued`
-   cho đến khi có chỗ trống.
-4. Nhấn **Thêm đầu vào** cho mỗi trường biểu mẫu mà một lần chạy thủ công cần
-   thu thập:
-
-| Trường                | Mô tả                                                                            |
-| --------------------- | -------------------------------------------------------------------------------- |
-| **Khóa**              | Khóa trạng thái mà giá trị được lưu dưới đó; tham chiếu nó bằng `{{key}}`        |
-| **Nhãn**              | Nhãn hiển thị (mặc định là khóa)                                                 |
-| **Loại**              | Văn bản, Văn bản nhiều dòng, Số, Công tắc, Chọn, Repository                      |
-| **Tùy chọn**          | Các lựa chọn cách nhau bằng dấu phẩy, chỉ dành cho Select                        |
-| **Giá trị mặc định**  | Giá trị được điền sẵn                                                            |
-| **Placeholder**       | Văn bản gợi ý bên trong trường trống                                             |
-| **Văn bản trợ giúp**  | Văn bản phụ trợ bên dưới trường                                                   |
-| **Bắt buộc**          | Liệu biểu mẫu chạy có chặn khi giá trị để trống hay không                        |
-
-Một đầu vào **Repository** hiển thị bộ chọn trên các repo của không gian làm
-việc và điền `repo_id`, `repo_local_path`, `repo_full_name` và — khi repo có
-remote GitHub — `repo_owner` cùng `repo_name` vào payload của lần chạy.
-
-5. Nhấn **Lưu** trong hộp thoại. Các chỉnh sửa đầu vào được gộp vào bản nháp;
-   chúng được giữ lại khi bạn lưu mẫu.
+1. **Đầu vào**: nhấn **Thêm đầu vào** cho mỗi trường mà một lượt chạy thủ công yêu cầu. **Loại** là Văn bản, Văn bản nhiều dòng, Số, Bật/tắt, Chọn hoặc Repository. Đầu vào **Repository** điền `repo_id`, `repo_local_path` và `repo_full_name`, cùng với `repo_owner` và `repo_name` đối với một remote GitHub.
+2. **Đồng thời**: **Số lần chạy song song tối đa**. Để trống nếu không giới hạn; các lượt chạy thừa sẽ chờ trong hàng đợi.
 
 ## Lưu và bật
 
-1. Nhấn **Lưu** ở phần đầu trình chỉnh sửa. Phần đầu hiển thị "Thay đổi chưa
-   lưu" cho đến khi bạn lưu.
-2. Quay lại **Cài đặt → Không gian làm việc → Mẫu quy trình** và kiểm tra công
-   tắc trên hàng của mẫu đang bật. Engine từ chối khởi chạy một mẫu bị tắt và
-   một mẫu bị tắt không bao giờ xuất hiện trong trình chọn lần chạy.
-3. Để tự động khởi chạy nó, hãy kéo một trình kích hoạt từ thư viện nút vào
-   canvas — xem
-   [Thiết lập trình kích hoạt quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/trinh-kich-hoat-quy-trinh/).
+1. Nhấn **Lưu**. Tiêu đề hiển thị **Thay đổi chưa lưu** cho đến khi bạn làm vậy. Đầu vào và giới hạn đồng thời được lưu cùng quy trình; cài đặt trình kích hoạt được lưu ngay khi bạn thay đổi.
+2. Quay lại **Cài đặt → Không gian làm việc → Pipelines** và kiểm tra công tắc của quy trình đã bật. Một quy trình bị tắt sẽ không bao giờ chạy.
+3. Để tự động khởi chạy nó, hãy thêm một trình kích hoạt; xem [Thiết lập trình kích hoạt quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/trinh-kich-hoat-quy-trinh/).
 
 ## Hướng dẫn liên quan
 

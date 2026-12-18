@@ -14,11 +14,11 @@ class RemotePipelineEngine {
 
   final RemoteRpcClient _client;
 
-  /// Starts a pipeline run for [templateId] in [workspaceId]; returns the
+  /// Starts a pipeline run for [pipelineId] in [workspaceId]; returns the
   /// created run DTO (or null when the engine declined to start one — e.g. a
   /// dedup-key collision).
   Future<PipelineRunDto?> start(
-    String templateId, {
+    String pipelineId, {
     required String workspaceId,
     String? triggerEventType,
     Map<String, dynamic>? triggerPayload,
@@ -29,7 +29,7 @@ class RemotePipelineEngine {
   }) async {
     final data = await _client.call('pipeline.start', {
       'workspace_id': workspaceId,
-      'template_id': templateId,
+      'pipeline_id': pipelineId,
       'trigger_event_type': ?triggerEventType,
       'trigger_payload': ?triggerPayload,
       'dedup_key': ?dedupKey,

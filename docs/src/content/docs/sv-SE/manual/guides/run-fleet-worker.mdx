@@ -2,31 +2,20 @@
 title: Kör en fleet-worker
 description: Bygg, parkoppla och kör den headless exekveraren cc_worker så att den registrerar sig hos en cc_server och dyker upp i flottpanelen.
 slug: sv-SE/handbok/how-to-guider/kor-fleet-worker
-sourceHash: 1f16518b8e5edc9969f8d92e6f51ddd11eeaddc4
+sourceHash: e3869d6efd4d5c134690a3faeda5a1c733d5bd41
 ---
 
-Kör `cc_worker` på en ledig maskin för att lägga till körkapacitet i flottan.
-Det är en binär i ren Dart – ingen Flutter-motor – som parkopplas med en
-`cc_server`, deklarerar värdens kapabiliteter, skickar heartbeat, hämtar leasade
-jobb, utför dem och strömmar processhändelser tillbaka. Den håller inget
-varaktigt tillstånd: en övervakare startar om den och den registrerar sig på
-nytt.
+Kör `cc_worker` på en reservmaskin för att ge din server ytterligare en maskin att leasa jobb till. Workern behåller inget eget tillstånd: lägg den under en supervisor så registrerar den sig igen efter en omstart.
 
-Du behöver en körande `cc_server` först – se [Kör en headless-server](/sv-SE/handbok/how-to-guider/kor-headless-server/).
-
-En parkopplad worker registrerar sig, skickar heartbeat och väntar på leasade
-jobb. Skicka in arbete med `fleet.submitJob`. Agentdispatch på den här servern
-går inte via flottan; framgångssignalen för den här guiden är att workern dyker
-upp i flottpanelen med en färsk heartbeat. Den worker som körs i samma process
-och registreras vid start har en tom runner-map, så ett jobb som placeras på den
-returnerar `No local runner for job kind …`.
+:::note[Vad en worker kör idag]
+Vanlig agentutskick går inte genom flottan. En worker kör en leasad `agentRun`-jobbs `CC_JOB_COMMAND` som ett skalkommando i en färsk klon av repot och strömmar tillbaka utdata; utan den variabeln ekar den bara prompten. `pipelineStep`-, `codeIndex`- och `goldenRender`-jobb kör bara en `git`-probe, och `benchmark`- och `evalBatch`-jobb misslyckas som ej stödda. En worker sandboxar inte de jobb den kör.
+:::
 
 ## Förutsättningar
 
-- [Dart SDK](https://dart.dev/get-dart). Det här repot låser sin SDK med [fvm](https://fvm.app), så prefixa kommandon med `fvm`.
-- Det här repot utcheckat på worker-maskinen.
-- En nåbar `cc_server` (loopback för utveckling, LAN eller fjärr i produktion).
-- `git` i `PATH` – workern materialiserar repon och kör `git`-sonderingar.
+- En igångsatt `cc_server` som du kan nå från arbetsstationen. Se [Kör en headless-server](/sv-SE/handbok/how-to-guider/kor-headless-server/).
+- [Dart SDK](https://dart.dev/get-dart) genom [fvm](https://fvm.app) och det här repot på arbetsstationen.
+- `git` på `PATH`.
 
 ## Steg 1: Bygg binären
 
@@ -35,137 +24,50 @@ cd apps/cc_worker
 fvm dart build cli
 ```
 
-Det här skapar ett fristående paket på `./build/cli/<os_arch>/bundle/bin/cc_worker`.
+Den körbara filen hamnar i `./build/cli/<os_arch>/bundle/bin/cc_worker`. Bygg den från samma release som servern: en worker med ett annat fleet-protokoll registreras som **Inkompatibel** och avslutas med `Incompatible fleet protocol: worker speaks v… server speaks v…`.
 
 ## Steg 2: Utfärda workerns autentiseringsuppgift
 
-En `cc_server` accepterar bara en worker som uppvisar ett id för parkopplad
-enhet och en i förväg delad nyckel – även en loopback-server. Utfärda dem på
-**server**-maskinen (`pair` kan köras medan servern är uppe; den nya enheten
-plockas upp utan omstart):
+På servermaskinen (servern kan fortsätta köra):
 
 ```bash
 cc_server pair --data-dir <dir> --device my-worker --label "Build box"
 ```
 
-Den skriver ut ett `Device id` och en `Pairing key` – det är vad `--device-id`
-och `--psk` / `--psk-file` / `CC_WORKER_PSK` tar.
+Spara den utskrivna parkopplingsnyckeln i en fil på workermaskinen som bara workerns användare kan läsa.
 
 ## Steg 3: Starta workern
-
-Mot en parkopplad server:
 
 ```bash
 ./build/cli/<os_arch>/bundle/bin/cc_worker \
   --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
 ```
 
-Mot en loopback-server (fortfarande parkopplad – `cc_server` kör alltid
-PSK-handskakningen):
-
-```bash
-fvm dart run cc_worker --server ws://localhost:9030 \
-  --device-id my-worker --psk-file /path/to/worker.psk
-```
-
 | Flagga              | Beskrivning                                                                                       | Standard    |
-| ------------------- | ------------------------------------------------------------------------------------------------- | ----------- |
+| -------------------- | ------------------------------------------------------------------------------------------------ | ----------- |
 | `--server <url>`    | cc_server-URL (`ws://`/`wss://`; `http(s)` och en saknad `/rpc`-sökväg tvingas till rätt form). **Obligatorisk.** | —           |
 | `--name <name>`     | Workerns namn, så som operatören ser det.                                                          | värdnamn    |
 | `--device-id <id>`  | Stabilt id för parkopplad enhet, används också som worker-id.                                      | `cc-worker` |
 | `--psk-file <path>` | Fil vars första icke-tomma rad är parkopplingsnyckeln. Föredras framför `--psk`.                   | —           |
 | `--psk <key>`       | Parkopplingsnyckel på kommandoraden. Synlig i `ps` och skalhistoriken – binären varnar.            | —           |
 | `--max-jobs <n>`    | Hårt tak för hur många jobb den här processen kör samtidigt (positivt heltal).                     | `4`         |
+| `--help`, `-h`       | Skriver ut användningsinformation.                                                              | —           |
 
-Upplösningsordningen för nyckeln är `--psk-file` → `CC_WORKER_PSK` → `--psk`.
-Om du utelämnar alla källor hoppas workerns autentiseringshandskakning över; en
-riktig `cc_server` nekar då sessionen (`auth_denied`) i stället för att
-acceptera en oautentiserad worker. Okända flaggor är ett användningsfel
-(`exit 64`) – till skillnad från `cc_server` använder den här binären
-`package:args` och ignorerar inte felstavningar.
+Nyckeln läses från `--psk-file`, sedan `CC_WORKER_PSK` och sedan `--psk`. Utan en nyckel vägrar servern sessionen. Okända flaggor är ett användningsfel (avslutningskod `64`). `CC_WORKER_CACHE` åsidosätter var repon klonas (standard: `cc_worker_cache` i systemets temporära katalog).
 
-`CC_WORKER_CACHE` åsidosätter cachekatalogen för worktree-materialisering
-(standard: en katalog `cc_worker_cache` under systemets temp-katalog).
+Workern körs tills `SIGINT`/`SIGTERM`. Lägg den under systemd eller launchd så att den kommer tillbaka efter en krasch eller omstart.
 
-Workern registrerar sig med `fleet.registerWorker` och skickar sedan heartbeat
-var 20:e sekund och söker efter leases var 2:a sekund. Den körs tills
-`SIGINT`/`SIGTERM`; lägg den under systemd eller launchd så att den startar om
-och registrerar sig på nytt efter en krasch eller omstart.
+## Steg 4: Kontrollera flottpanelen
 
-:::caution[Det finns inget fönster för protokollkompatibilitet]
-En worker vars fleet-protokollversion skiljer sig från serverns registreras som
-**inkompatibel** och erbjuds aldrig någon lease, och `cc_worker` avbryter själv
-med `Incompatible fleet protocol: worker speaks v… server speaks v… Upgrade
-cc_worker to match the server release`. Bygg workern från samma utgåva som
-servern.
-:::
+Öppna **Observability**, växla till fliken **Live** och rulla till **Workers**. Din worker syns med sin plattform, sina kärnor och en färsk heartbeat. **Jobb** listar jobben som placerats på flottan.
 
-## Steg 4: Verifiera den i flottpanelen
+Från en workers ruta kan du **Töm** den (avsluta pågående jobb, ta inga nya), **Återuppta** den, **Återkalla** dess autentiseringsuppgift eller **Ta bort** den.
 
-Öppna **Observability** i skrivbords- eller webbappen, växla till fliken **Live**
-och rulla längst ner. **Workers** listar varje registrerad worker med plattform,
-kärnor, kapabilitetsnycklar och senaste heartbeat; **Jobb** listar jobben som
-fördelats över dem.
-
-Att din worker dyker upp där med en färsk heartbeat bekräftar att parkopplingen
-och registreringen fungerade.
-
-Från en workers ruta kan du **tömma** den (avsluta pågående jobb, ta inga nya
-leases), **återuppta** en worker som töms, **återkalla** dess
-autentiseringsuppgift eller **ta bort** raden.
-
-Rader för workers och jobb finns i serverns `global.db` – workern själv skriver
-inget till disk utöver materialiseringscachen.
-
-## Vad workern annonserar
-
-Vid registreringen identifierar workern automatiskt sina kapabiliteter och
-schemaläggaren matchar jobb mot dem. Du konfigurerar dem inte för hand:
-
-- **OS och arkitektur** (`macos`/`linux`/`windows`, `arm64`/`x64`) – exakta sonderingar, med reservvägar till `uname -m` / `PROCESSOR_ARCHITECTURE`
-- **Kärnor och RAM** – exakt antal kärnor; RAM degraderar till `0` när det inte går att sondera
-- **`flutter`** – sätts när ett Flutter SDK är nåbart (bart `flutter`, sedan `fvm flutter`); golden-render-jobb kräver det
-- **`sandbox`** – `native-macos` på macOS, `native-linux` på Linux. Det här är en ledtråd för placeringen, inte ett löfte: workern annonserar den backend som plattformen _har_, men den lindar inte in jobben den kör i en sådan. Till skillnad från `cc_server` startar `cc_worker` ett leasat jobb direkt
-- **`always-on` och `parallel`** – en dedikerad `cc_worker` annonserar alltid båda, så den är valbar för eval-batcher och annan tillfällig parallell kapacitet
-
-Identifieringen sker i bästa möjliga mån: allt den inte kan sondera degraderar
-till ett säkert standardvärde i stället för att starten misslyckas.
-
-## Vad workern skulle köra
-
-Lease-protokollet bär sex jobbtyper:
-
-| Typ            | Vad det är                                     |
-| -------------- | ---------------------------------------------- |
-| `agentRun`     | En enskild agentkörning (dispatch)             |
-| `pipelineStep` | En körning av ett pipelinesteg                 |
-| `codeIndex`    | En byggnad av ett repos kodindex               |
-| `goldenRender` | En visuell golden-render av ett gränssnitt (kräver `flutter`) |
-| `benchmark`    | En prestandabenchmark-körning                  |
-| `evalBatch`    | En eval-batch (föredrar `parallel`-kapacitet)  |
-
-Körningen är en riktig implementation med subprocess-strömning, inte en
-komplett inbäddad agentruntime. När en lease bär `repoRemote` gör workern
-`git clone --depth 1` till en cachekatalog som nycklas på remote och SHA, sedan
-`git fetch` och `git checkout`. För `agentRun` kör den kommandot i leasens miljö
-`CC_JOB_COMMAND` i arbetskatalogen och strömmar stdout och stderr tillbaka som
-händelser; utan `CC_JOB_COMMAND` ekar den prompten så att transporten ändå
-prövas från ände till ände. De andra typerna kör små riktiga kommandon
-(`git rev-parse HEAD`, `git --version`) som ärliga sonderingar.
-Autentiseringsuppgifter med jobbomfattning i leasens miljö injiceras i varje
-subprocess och skrivs aldrig till någon logg.
-
-Händelser samlas i batchar och spolas ut var 250:e ms eller var 32:a händelse;
-varje jobb avslutas med en done-händelse och en slutföranderapport. Modellen är
-heartbeat plus leases med kort TTL: om en worker tappar kontakten löper dess
-lease ut och servern plockar upp jobbet för nytt försök. Det finns inget
-varaktigt tillstånd på workern och ingen konsensus eller work-stealing mellan
-workers.
+Workern rapporterar sitt operativsystem, sin arkitektur, sina kärnor, sitt minne, om en Flutter-SDK kan nås och vilken sandbox-backend dess plattform har. Servern placerar jobb efter dessa; du konfigurerar dem inte. Om en worker tappar kontakten går dess lease ut och jobbet försöks på nytt någon annanstans.
 
 ## Relaterade guider
 
 - [Kör en headless-server](/sv-SE/handbok/how-to-guider/kor-headless-server/)
-- [Anslut till en fjärrserver](/sv-SE/handbok/how-to-guider/anslut-fjarrserver/)
 - [Para en enhet](/sv-SE/handbok/how-to-guider/para-enhet/)
 
 ## Relaterade koncept

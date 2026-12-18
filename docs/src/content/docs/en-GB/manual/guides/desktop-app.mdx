@@ -1,0 +1,68 @@
+---
+title: Keep the app in the menu bar
+description: Keep Control Center running in the menu bar or system tray, decide what closing the window does, open it at login and choose where repository links open.
+slug: en-GB/manual/guides/desktop-app
+sourceHash: a2de410868dcc63aa288df135996b1686bc60cde
+---
+
+Everything here is in **Settings → You → Desktop app**, which exists only in the
+desktop app. These settings are stored on this device only; **Remembered
+workspaces** follows you to other devices.
+
+## Show the menu bar or tray icon
+
+1. Go to **Settings → You → Desktop app**
+2. Turn on **Show in the menu bar** (macOS) or **Show in the system tray** (Windows and Linux). It is on by default
+
+The icon reports whether agents are working, whether something needs you, or
+**All quiet**. Click it to open a panel with:
+
+- The workspace switcher and the connection status
+- **Needs you**: open questions and **Approvals** waiting for you
+- **Spaces**, with their live conversations
+- **Usage**: plan usage for each model provider account
+- Start or end a focus session, open **Desktop app settings**, or open Control Center
+
+Everything in the panel opens the main window on the right page. Right-click the
+icon for a menu with what needs you, **Open Control Center**, **Settings…** and
+**Quit Control Center**. On Windows, double-click the icon to open the app.
+
+On GNOME, the icon needs the AppIndicator extension. Without it the page says
+**No system tray found**; install the extension, then restart Control Center.
+
+## Choose what closing the window does
+
+Under **When you close the window**, pick:
+
+- **Keep running**: agents and notifications carry on, and you reopen the window from the Dock, the menu bar or the tray icon. This is the default
+- **Quit**: closing the window quits Control Center, and notifications stop until you open it again
+
+On Windows and Linux, the first time you close the window Control Center asks
+which you want. Keeping it running needs the tray icon on Windows and Linux; with
+the icon off, closing the window quits.
+
+## Open at login
+
+1. Under **Startup**, turn on **Open at login**
+2. Optionally turn on **Start in the background** to open without a window. It needs the tray icon on Windows and Linux, so there is a way to open the window
+
+On macOS, if the page says "Allow Control Center in Login Items to finish
+turning this on", click **Open Login Items** and allow it there.
+
+**Restore device defaults** at the top of the page turns the icon back on, sets
+closing back to **Keep running** and turns **Start in the background** off. It
+leaves **Open at login** as it is.
+
+## Choose where repository links open
+
+When you open a Control Center link to a repository from outside the app, and
+that repository is linked in more than one of your workspaces, Control Center asks which workspace to use. Tick **Remember my
+choice for this repository** to stop it asking. **Remembered workspaces** on the
+same settings page lists those choices; click **Forget** to be asked again.
+
+## Related guides
+
+- [Configure notifications](/en-GB/manual/guides/notifications/)
+- [Use focus mode and soundscapes](/en-GB/manual/guides/focus-mode/)
+- [Manage costs](/en-GB/manual/guides/manage-costs/)
+- [Personalise the app](/en-GB/manual/guides/personalize/)

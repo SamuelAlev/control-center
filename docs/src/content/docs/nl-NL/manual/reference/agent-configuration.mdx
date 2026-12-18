@@ -2,15 +2,15 @@
 title: Agentconfiguratie
 description: Elk veld van de agent-entiteit en de enums die hij gebruikt.
 slug: nl-NL/handleiding/referentie/agentconfiguratie
-sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
+sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
 ---
 
-Deze referentie somt elk veld van de agent-entiteit op, plus de enums en vlaggen die hij gebruikt. Zie [Een agent maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/) voor een stap-voor-stap doorloop van het maken of bewerken van een agent in de app.
+Zie voor een stapsgewijze uitleg over het maken of bewerken van een agent in de app [Een agent maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/).
 
 ## Velden van de agent-entiteit
 
 | Veld                    | Type                   | Vereist | Beschrijving                                                                                                                                                                                        |
-| ----------------------- | ---------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                    | `String`               | Ja      | Unieke identificatie van de agent                                                                                                                                                                   |
 | `name`                  | `String`               | Ja      | Korte identificatie voor @-vermeldingen                                                                                                                                                             |
 | `title`                 | `String`               | Ja      | Voor mensen leesbare functietitel                                                                                                                                                                   |
@@ -19,69 +19,85 @@ Deze referentie somt elk veld van de agent-entiteit op, plus de enums en vlaggen
 | `reportsTo`             | `String?`              | Nee     | Id van de bovenliggende agent                                                                                                                                                                       |
 | `skills`                | `AgentSkills`          | Ja      | Set skill-identificaties                                                                                                                                                                            |
 | `persona`               | `String?`              | Nee     | Vrije tekst met gedragsinstructies                                                                                                                                                                  |
-| `systemPrompt`          | `String?`              | Nee     | Overschrijft de standaard systeemprompt                                                                                                                                                             |
-| `adapterId`             | `String?`              | Nee     | Id van de inferentieadapter                                                                                                                                                                         |
+| `systemPrompt`          | `String?`              | Nee      | Extra instructies, toegevoegd aan de samengestelde prompt als sectie "Agentinstructies". Vervangt niet de rest van de prompt                                                                       |
+| `adapterId`             | `String?`              | Nee      | Inferentie-adapter-id: `cc-harness` (Control Center, built-in) of `claude-code`. Null draait op `cc-harness`                                                                                          |
 | `modelId`               | `String?`              | Nee     | Model-id binnen de adapter                                                                                                                                                                          |
-| `strictMode`            | `bool`                 | Nee     | Standaard `false`. Wordt naar de rij en naar de `AGENTS.md` van de agent geschreven                                                                                                                 |
+| `strictMode`            | `bool`                 | Nee      | Standaard `false`. Weergegeven als **Strikte identiteitscontrole**. Wordt naar de rij en naar de `AGENTS.md` van de agent geschreven; niets leest het tijdens een run                              |
 | `effort`                | `String?`              | Nee     | Id van het redeneerniveau (bijv. `'low'`, `'xhigh'`), afkomstig uit de `thinkingLevels` van het geselecteerde model                                                                                 |
-| `contextSize`           | `int?`                 | Nee     | Maximale grootte van het contextvenster                                                                                                                                                             |
+| `contextSize`           | `int?`                 | Nee      | Maximaal contextvenster, in tokens. De ingebouwde harness begrenst zijn venster hier; voor Claude Code bepaalt de model-id het venster, en dit is waartegen de contextmeter meet                  |
 | `role`                  | `AgentRole?`           | Nee     | Agentrol                                                                                                                                                                                            |
 | `monthlyBudgetMicros`    | `int`                  | Nee     | Maandelijks uitgavenplafond in microdollar (standaard `0`, onbeperkt)                                                                                                                                    |
-| `silenceTimeoutMinutes` | `int?`                 | Nee     | Overschrijving van de stiltetime-out in minuten; moet null zijn of tussen 1–240 liggen (met een assert in de constructor)                                                                          |
+| `silenceTimeoutMinutes` | `int?`                 | Nee      | Overschrijving van de stilte-timeout in minuten; moet null zijn of tussen 1–240 liggen                                                                                                              |
 | `maxConcurrentTasks`    | `int`                  | Nee     | Standaard `1`. Capaciteitsgetal dat het aanwezigheidsmodel rapporteert (lopende en wachtende aantallen worden ermee vergeleken)                                                                     |
 | `visibility`            | `AgentVisibility`      | Nee     | Standaard `workspace`                                                                                                                                                                               |
-| `lifecycleStatus`       | `AgentLifecycleStatus` | Nee     | Governancestatus (standaard `active`). Geschreven door de hard-stop van het budget en weergegeven in het organigram en op de aanwezigheidslijst. Dispatch accepteert nog steeds werk van een agent met `paused` |
+| `lifecycleStatus`       | `AgentLifecycleStatus` | Nee      | Governancestatus (standaard `active`). Geschreven door de budget-hardstop en weergegeven in het organigram en op de aanwezigheidslijst                                                              |
 | `budgetPolicyId`        | `String?`              | Nee     | Id van het gedeelde budgetbeleid; is die null, dan geldt `monthlyBudgetMicros` direct                                                                                                                |
 | `createdAt`             | `DateTime`             | Ja      | Tijdstip van aanmaken                                                                                                                                                                               |
 
-`name` en `title` mogen beide niet leeg zijn (met een assert in de constructor).
-Een standaard `monthlyBudgetMicros` van `0` betekent onbeperkt. Schrijf een
-plafond met `agents.upsert`.
+`name` en `title` moeten beide niet-leeg zijn. Het agentformulier heeft geen veld voor `monthlyBudgetMicros`, `budgetPolicyId`, `role`, `visibility` of `maxConcurrentTasks`.
 
 ## Enum AgentRole
 
 | Rol        | Label    | Beschrijving                      |
-| ---------- | -------- | --------------------------------- |
-| `ceo`      | CEO      | Coördinatie en delegatie          |
-| `coder`    | Coder    | Code implementeren                |
-| `reviewer` | Reviewer | PR-review en analyse              |
+| ---------- | -------- | ------------------------------------ |
+| `ceo`      | CEO      | Strategische richting en governance   |
+| `coder`    | Coder    | Code schrijven en reviewen           |
+| `reviewer` | Reviewer | PR- en codereview                   |
 | `qa`       | QA       | Tests en kwaliteitsborging        |
-| `designer` | Designer | UI/UX implementeren               |
-| `security` | Security | Beveiligingsreview en audit       |
+| `designer` | Designer | UX/UI-ontwerp                         |
+| `security` | Security | Beoordeling van kwetsbaarheden             |
 | `devops`   | DevOps   | Infrastructuur en deployment      |
-| `pm`       | PM       | Productmanagement                 |
-| `general`  | General  | Flexibel, veelzijdig              |
+| `pm`       | PM       | Eisen en prioritering                |
+| `general`  | General  | Algemeen, zonder specialisatie        |
 
 ## Enum AgentVisibility
 
-| Waarde      | Beschrijving                                             |
-| ----------- | -------------------------------------------------------- |
+| Waarde     | Beschrijving                                                                            |
+| ----------- | ------------------------------------------------------- |
 | `workspace` | De standaard; onbekende en als null opgeslagen waarden worden erop geparseerd |
 | `private`   | Privé voor de gebruiker die hem aanmaakt                 |
 
 ## Enum AgentLifecycleStatus
 
 | Waarde     | Beschrijving                                                                            |
-| ---------- | --------------------------------------------------------------------------------------- |
-| `active`   | De standaard. `isDispatchable` is alleen voor deze waarde waar                          |
-| `paused`   | Gezet door de hard-stop van het budget. Getoond op de aanwezigheidslijst; dispatch accepteert nog steeds werk |
-| `archived` | Buiten gebruik gesteld en verborgen uit actieve lijsten                                 |
+| ---------- | ------------------------------------------------------------------------------------- |
+| `active`   | De standaard. De enige status waarvoor wekkers worden afgeleverd                                  |
+| `paused`   | Gezet door de hard-stop van het budget. Berichten die je stuurt, blijven dispatchen; wekbeurten wachten, voor maximaal 7 dagen |
+| `archived` | Buiten gebruik gesteld en verborgen uit actieve lijsten. Zijn wekbeurten worden overgeslagen |
 
 ## Machtigingen
 
-Een agent draagt geen machtigingsvlaggen. Pushen, pull requests openen en publiceren, naar een tracker schrijven en uitgaand netwerkverkeer zijn actieklassen (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`) die de [beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/) bepalen op het bereik werkruimte, agent of ruimte. Het GitHub-token van een run heeft altijd alleen leesrechten; pushes lopen via de agentrun-gateway, die de regel `gitPush` raadpleegt voordat hij ze doorstuurt.
+Een agent draagt geen machtigingsvlaggen. Pushen, pull requests openen en publiceren, naar een tracker schrijven en uitgaand netwerkverkeer zijn actieklassen (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`) die de [beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/) bepalen op het bereik werkruimte, agent of ruimte.
 
 ## AgentSkills
 
-Een onveranderlijke, hoofdletterongevoelige set skill-identificaties. Bij het dispatchen worden die slugs gesynchroniseerd als skill-links in de overlay van de agent; de harness laadt daarna de frontmatter van de gelinkte skills automatisch in de prompt.
+Een onveranderlijke, hoofdletterongevoelige verzameling van skill-identificaties.
 
 ```
 {'flutter', 'dart', 'rest-api'}
 ```
 
+## Harnessinstellingen
+
+Bij de ingebouwde harness stelt een bestand `.agents/harness.json` de run bij. Het wordt eerst gelezen uit de werkmap van de run, daarna uit de eigen map van de agent (`agents/<slug>/`); het eerste gevonden bestand wint, en een bestand dat niet kan worden geparseerd, geeft de standaardwaarden. Alle sleutels zijn optioneel.
+
+| Sleutel | Waarden | Effect |
+| --- | --- | --- |
+| `streamRules` | Lijst van `{pattern, reminder}` | Wanneer de gestreamde uitvoer van het model overeenkomt met de reguliere expressie `pattern`, wordt de beurt afgebroken en opnieuw gestart met `reminder` als systeembericht toegevoegd. Elke regel vuurt hooguit één keer per run |
+| `advisor.enabled` | `true` / `false` (standaard) | Schakelt een tweede model in dat de voortgang van de run beoordeelt |
+| `advisor.model` | Model-id | Het model van de adviseur, een model dat de provider van de run aanbiedt. Standaard het eigen model van de run |
+| `advisor.everyTurns` | Geheel getal, minimaal 1 (standaard `3`) | Hoe vaak, in beurten die tools aanroepen, de adviseur wordt geraadpleegd |
+| `advisor.instructions` | Tekst | Wordt toegevoegd aan de instructies van de adviseur |
+| `compaction.policy` | `current` (standaard), `masking`, `hybrid` | `masking` vervangt verouderde toolresultaten door een handle die de agent kan teruglezen, en vat alleen samen wanneer dat niet genoeg is; `hybrid` maskeert en vat samen |
+| `compaction.snapshots` | `true` / `false` (standaard) | Vouwt oude geschiedenis in afbeeldingen in plaats van in een samenvatting wanneer het model afbeeldingen kan lezen |
+| `toolExecution.maxParallel` | Geheel getal (standaard `4`) | Het grootste aantal toolaanroepen dat tegelijk loopt |
+| `toolExecution.overlapReadOnly` | `true` / `false` (standaard) | Start alleen-lezen toolaanroepen terwijl het model nog streamt |
+
+Een `hooks`-blok in dit bestand wordt genegeerd; hooks worden alleen gelezen uit de hookmap van de server (hieronder).
+
 ## Shell-hooks
 
-Shell-hooks laten de servereigenaar eigen scripts draaien rond een agentrun: één keer bij het starten van de sessie, vóór elke toolaanroep, na elke toolaanroep, wanneer de agent zijn beurt wil beëindigen, en vóór een compactie. Een hook is willekeurige code, dus hooks zijn hostconfiguratie. Alleen de servereigenaar stelt ze in, met de hand, op de machine van de server. Er is geen instelling in de app en geen operatie die ze schrijft.
+Shell-hooks laten de servereigenaar eigen scripts draaien rond een agentrun: één keer bij het starten van de sessie, vóór elke toolaanroep, na elke toolaanroep, wanneer de agent zijn beurt wil beëindigen, en vóór een compactie. Alleen de servereigenaar stelt ze in, met de hand, op de machine van de server. Er is geen instelling in de app en geen operatie die ze schrijft.
 
 Voor een agent staan de hooks in de eigen map onder de datamap van de server:
 
@@ -89,12 +105,12 @@ Voor een agent staan de hooks in de eigen map onder de datamap van de server:
 <data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
 ```
 
-`<agent slug>` is de naam van de map van de agent in de werkruimte (`agents/<slug>/`). Die map staat buiten de opslag van elke werkruimte, en elke sandbox verbergt de datamap, dus geen lid, run of terminal kan hem schrijven.
+`<agent slug>` is de naam van de map van de agent in de werkruimte (`agents/<slug>/`).
 
 `hooks.json` koppelt een van vijf sleutels aan een script, via een pad ten opzichte van de hookmap:
 
 | Sleutel        | Wanneer hij draait             | Wat de exitcode betekent                                       |
-| -------------- | ------------------------------ | -------------------------------------------------------------- |
+| -------------- | ------------------------- | -------------------------------------------------------------- |
 | `sessionStart` | Eén keer, wanneer de run start | Niets; de hook observeert alleen                               |
 | `preTool`      | Vóór elke toolaanroep          | `0` staat de aanroep toe; alles anders weigert hem             |
 | `postTool`     | Na elke toolaanroep            | Niets; de hook observeert alleen                               |
@@ -106,7 +122,6 @@ Voor een agent staan de hooks in de eigen map onder de datamap van de server:
 - Elke hook heeft 30 seconden. De uitvoer van `sessionStart`, `preTool` en `postTool` wordt gelezen en weggegooid.
 - `preTool` faalt gesloten. Een niet-nul exitcode, een time-out of een script dat niet kan starten, weigert de toolaanroep.
 - Een pad dat absoluut is, ontbreekt, of de hookmap verlaat (links worden opgelost), wordt geweigerd, en het logboek van de run zegt welke hook is geweigerd en waarom. Een geweigerde of onleesbare `preTool`-hook weigert elke toolaanroep totdat hij is hersteld.
-- Een `hooks`-blok in `.agents/harness.json`, of het nu in een repository staat of in de eigen map van de agent, wordt genegeerd. Een repository is vaak code van iemand anders, en de map van de agent kan door leden en door runs worden geschreven. Het logboek van de run zegt dat het blok is genegeerd en waar hooks in plaats daarvan worden gelezen.
 
 ### De stop- en preCompact-hooks
 
@@ -119,7 +134,7 @@ Shell-hooks gelden voor de ingebouwde harness. Op Claude Code lopen ook de hooks
 
 ## AgentLiveState (afgeleid)
 
-Niet opgeslagen. Zeven waarden. De declaratievolgorde is de prioriteitsvolgorde (`sortPriority`, vastgepind door een test), en dat is de volgorde waarin de ledenlijst sorteert:
+Niet opgeslagen. Zeven waarden, in de volgorde waarop de ledenlijst sorteert:
 
 | Status      | `sortPriority` | Voorwaarde                                                                                                          |
 | ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -131,7 +146,7 @@ Niet opgeslagen. Zeven waarden. De declaratievolgorde is de prioriteitsvolgorde 
 | `idle`      | 5              | De agent heeft eerder gedraaid en heeft niets onderweg                                                              |
 | `neverRun`  | 6              | Er bestaan geen runlogs                                                                                             |
 
-`queued` en `succeeded` zijn **alleen per run**. `deriveAgentLiveState`, dat de ledenlijststatus van een agent berekent, levert geen van beide op — het retourneert `neverRun`, `running`, `failed`, `blocked` of `idle`.
+`queued` en `succeeded` zijn **alleen per run**, en worden getoond in de runboom van een gesprek. De ledenlijststatus van een agent is altijd `neverRun`, `running`, `failed`, `blocked` of `idle`.
 
 ## Zie ook
 

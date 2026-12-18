@@ -16,8 +16,10 @@ import 'package:control_center/features/messaging/providers/messaging_providers.
 import 'package:control_center/features/pr_review/presentation/review_artifact/pr_review_artifact_tab.dart';
 import 'package:control_center/features/pr_review/presentation/review_artifact/review_findings_filters.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_accordion_list.dart';
+import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_run_providers.dart';
 import 'package:control_center/features/pr_review/providers/review_artifact_providers.dart';
+import 'package:control_center/features/pr_review/providers/review_finding_replies_provider.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
@@ -26,6 +28,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/active_workspace.dart';
+
+const PrRef _prRef = (
+  workspaceId: 'ws-1',
+  repoFullName: 'test/repo',
+  number: 42,
+  forge: null,
+);
 
 PullRequest _pr() => PullRequest(
   id: 1,
@@ -155,12 +164,13 @@ Widget _published(
     // A finding's reply draft is keyed by workspace (a route always carries
     // one in the app).
     activeWorkspaceIdOverride('ws-1'),
+    reviewFindingRepliesProvider.overrideWith((ref, pr) => const {}),
     workspacesProvider.overrideWith(
       (ref) => const Stream<List<Workspace>>.empty(),
     ),
   ],
   child: _host(
-    PrReviewArtifactTab(pr: _pr(), onFixConversation: (_) {}),
+    PrReviewArtifactTab(pr: _pr(), prRef: _prRef, onFixConversation: (_) {}),
     rtl: rtl,
   ),
 );
@@ -200,7 +210,7 @@ void main() {
             (ref) => const Stream<List<Workspace>>.empty(),
           ),
         ],
-        child: _host(PrReviewArtifactTab(pr: _pr(), onFixConversation: (_) {})),
+        child: _host(PrReviewArtifactTab(pr: _pr(), prRef: _prRef, onFixConversation: (_) {})),
       ),
     );
     await tester.pump();
@@ -234,7 +244,7 @@ void main() {
             (ref) => const Stream<List<Workspace>>.empty(),
           ),
         ],
-        child: _host(PrReviewArtifactTab(pr: _pr(), onFixConversation: (_) {})),
+        child: _host(PrReviewArtifactTab(pr: _pr(), prRef: _prRef, onFixConversation: (_) {})),
       ),
     );
     await tester.pump();
@@ -269,7 +279,7 @@ void main() {
             (ref) => const Stream<List<Workspace>>.empty(),
           ),
         ],
-        child: _host(PrReviewArtifactTab(pr: _pr(), onFixConversation: (_) {})),
+        child: _host(PrReviewArtifactTab(pr: _pr(), prRef: _prRef, onFixConversation: (_) {})),
       ),
     );
     await tester.pump();

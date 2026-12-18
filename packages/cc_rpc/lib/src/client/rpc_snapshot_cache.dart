@@ -121,7 +121,7 @@ class RpcSnapshotCache {
       }
       final decoded = jsonDecode(saved);
       if (decoded is! Map ||
-          decoded['version'] != 1 ||
+          decoded['version'] != _storeVersion ||
           decoded['entries'] is! List) {
         return;
       }
@@ -391,7 +391,7 @@ class RpcSnapshotCache {
       // single most expensive thing this cache did, every few hundred ms.
       // The document is byte-identical to the decoded-then-encoded form
       // (same keys, same order), so the full decode reads it too.
-      final payload = StringBuffer('{"version":1,"entries":[');
+      final payload = StringBuffer('{"version":$_storeVersion,"entries":[');
       var first = true;
       for (final entry in _entries.entries) {
         if (!first) {
@@ -422,15 +422,21 @@ const _crossWorkspaceRows = <String, (String, String)>{
   'agent_run_log.watchRecent': ('logs', 'workspace_id'),
 };
 
+/// The version of the store document. A document of another version is
+/// ignored, so raise it whenever a cached frame changes shape under an op
+/// name that stays: version 2 came with the frames of pipeline runs and
+/// triggers naming their pipeline `pipeline_id` instead of `template_id`.
+const _storeVersion = 2;
+
 /// Slices a store document in exactly the shape [RpcSnapshotCache.flush]
-/// writes — `{"version":1,"entries":[{"key":K,"value":V},…]}`, no whitespace —
+/// writes — `{"version":2,"entries":[{"key":K,"value":V},…]}`, no whitespace —
 /// into `(key literal, value JSON)` pairs WITHOUT decoding the values. Null
 /// for any other shape; the caller then falls back to a full decode.
 ///
 /// A purely lexical walk (strings and nesting only), so a value it returns is
 /// well-formed only as far as its brackets go; readers decode defensively.
 List<(String, String)>? _sliceStore(String saved) {
-  const head = '{"version":1,"entries":[';
+  const head = '{"version":$_storeVersion,"entries":[';
   const keyHead = '{"key":';
   const valueHead = ',"value":';
   if (!saved.startsWith(head)) {

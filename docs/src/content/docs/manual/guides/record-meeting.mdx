@@ -3,115 +3,97 @@ title: Record and summarize a meeting
 description: Record a call, get a transcript and turn it into notes, action items and decisions.
 ---
 
-This guide shows you how to record a meeting and get an AI-generated writeup.
 See [Meetings and transcription](/manual/concepts/meetings/) for how it works.
 
 ## Before you start
 
-- **Wait for the speech model, then restart the server.** A normal boot
-  force-installs the selected ASR model (Parakeet TDT 0.6B v3, the multilingual
-  default, about 600 MB) in the background. The server resolves the model
-  **once at boot**, so the first run still has no recording ops until you
-  restart. Without a model on disk, recording fails with `Could not start
-  recording on the host: …`. To pick a different build, go to **Settings →
-  Server → Voice & meeting models** — that also needs a restart.
+- **Wait for the speech model, then restart the server.** The server downloads
+  the selected speech model on first boot but only picks it up at startup.
+  Without it, recording fails with `Could not start recording on the host: …`.
+  To pick a different model, go to **Settings → Server → Voice & meeting
+  models**; that also needs a restart.
 - Grant **microphone** permission when your OS asks on the first record.
-- On **macOS 14.4+**, system audio is captured with Core Audio process taps — no driver to install, but the OS asks a second time for an _audio capture_ permission. That is not Screen Recording and it never lights the screen-recording indicator. Denying it fails the start with `System-audio capture permission denied.` Below macOS 14.4 there is no system-audio capture.
-- On **Linux**, `parecord` (pulseaudio-utils) or `pw-record` (pipewire) must be on the `PATH` — capture spawns one of them against a PipeWire/PulseAudio monitor source. Without either the start fails with `No system-audio capture tool found`.
+- On **macOS 14.4+**, system audio needs no driver, but the OS asks a second time for an _audio capture_ permission. Denying it fails the start with `System-audio capture permission denied.` Below macOS 14.4 there is no system-audio capture.
+- On **Linux**, `parecord` (pulseaudio-utils) or `pw-record` (pipewire) must be on the `PATH`. Without either the start fails with `No system-audio capture tool found`.
 
 :::caution[Where your meeting audio goes]
-Capture, transcription, echo cancellation and speaker diarization all run
-on-device, with no cloud call — but "device" means the **cc_server host**, which
-is a different machine when you run the server remotely. And the final writeup is
-an ordinary agent run: the `meeting_summary` pipeline sends the full transcript
-and your rough notes to whatever model provider that agent uses. Point that agent
-at a local provider if the transcript must not leave the machine.
-
-The recording screen states this while you record, so the decision is in front of
-you before there is a transcript to send.
+Recording and transcription run on the server host, but the writeup is an
+ordinary agent run: the full transcript and your notes go to whatever model
+provider the summarizing agent uses. Point that agent at a local provider if the
+transcript must not leave the machine.
 :::
 
 ## Start a recording
 
 1. Open **Meetings** in the sidebar.
-2. Click **Record meeting**. The live recording HUD opens at `/meetings/record`.
+2. Click **Record meeting**.
 
-Recording starts immediately and captures your microphone plus the system output
-audio — the other participants. There is no mode prompt and no audio-source
-picker: the in-person single-mic mode exists in the API but has no UI today.
+Recording starts immediately and captures your microphone plus the system audio,
+which carries the other participants.
 
-In the browser, the same flow works, with one difference: the "system audio" is a
-screenshare that must include an audio track. Share a browser tab (or your whole
-screen) and enable "Share tab audio" / "Share system audio" in the picker. Safari
-and Firefox and full-screen sharing on macOS, often cannot supply one.
+In the browser, the system audio is a screen share that must include audio.
+Share a browser tab (or your whole screen) and turn on tab or system audio in
+the picker. Safari, Firefox and full-screen sharing on macOS often cannot
+supply it.
 
-The HUD shows a level meter, the elapsed time and a live transcript building up
-on one side.
+### Let the app offer to record
+
+With **Auto-detect meetings** on (the default, in **Settings → You → Audio**),
+the desktop app's **Meetings** page shows **Meeting detected** when an event on
+your connected calendar is happening now or a conferencing app such as Zoom or
+Webex is running. Click **Record meeting** to start, or **Dismiss**. While you
+record, it asks "This meeting looks over. Stop recording?" once the call seems
+to have ended.
 
 ## During the meeting
 
-- **Take rough notes** in the notes pane. They're saved as you type and handed to the summary agent later, so jot down anything the transcript might miss.
-- **Pick the note template** in the **Active template** row. It shapes this meeting's summary and is captured with the recording, so a later re-run reproduces the template you chose here.
-- **Pause and resume** with the pause control. Transcription stops while paused and the timer freezes.
-- The transcript streams in speaker-tagged: your words as **You**, everyone on the call as **Others** — until diarization splits Others into `Person 1`, `Person 2`, … which you can rename.
+- **Take rough notes** in **Your notes**. They're handed to the summary agent later, so jot down anything the transcript might miss.
+- **Pick the note template** in the **Template** row. It shapes this meeting's summary, and a later re-run uses the same template.
+- **Pause** and **Resume**. Audio is ignored while paused.
+- **Pop out** floats a small recording toolbar over your other windows (desktop). It also pops out by itself when you switch to another app mid-recording. Hold its stop button to end the recording.
+- The live transcript tags your words **You** and everyone on the call **Others**.
 
 :::note[A very quiet speaker may not be transcribed]
-Transcription skips any audio window that never rose above a silence threshold,
-without decoding it at all. That keeps a quiet channel from burning CPU on
-hallucinated non-speech tokens, but it also means a faint or distant speaker can
-produce no transcript. Check the level meter early rather than at the end.
+Audio that never rises above a silence threshold is skipped, so a faint or
+distant speaker can produce no transcript. If the mic stays silent while others
+talk, the screen warns that your mic may be muted.
 :::
 
 ## Stop and summarize
 
 1. Click **Stop & summarize**.
-2. Control Center takes you straight to the meeting's detail view, marked **processing**: diarization splits the remote channel into individual speakers and the `meeting_summary` pipeline generates the writeup.
-3. The meeting flips to **done** once that pipeline finishes. You don't have to wait on it — the detail view updates itself.
+2. The meeting opens, marked **Processing**, while speakers are separated and the summary is written.
+3. It changes to **Done** on its own when the summary is ready.
 
 ## Review the writeup
 
-The meeting detail (`/meetings/:meetingId`) has four tabs:
+The meeting has **Notes**, **Transcript**, **Action items** and **Decisions** tabs. From here you can:
 
-| Tab              | What's there                                                                    |
-| ---------------- | ------------------------------------------------------------------------------- |
-| **Notes**        | The AI summary and enhanced notes, built from your rough notes + the transcript |
-| **Transcript**   | The full speaker-tagged transcript with timestamps                              |
-| **Action items** | Extracted to-dos, each with an optional owner                                   |
-| **Decisions**    | Decisions captured during the call                                              |
+- **Rename speakers**: change `Person 1` to a real name, for one line or the whole meeting. Save the voice profile when asked, and the speaker is named automatically in future meetings.
+- **Play** the recording from the playback bar.
+- **Edit** the title, notes, action items and decisions, and check off action items as you complete them.
+- **Create ticket** from an action item: this files a new ticket titled with the action item and links it back to the row. Assign it to an agent from the ticket itself (see [Delegate work to agents](/manual/guides/delegate-tickets/)).
+- **Link to event** to attach the meeting to a calendar event.
+- **Re-run summary** for a fresh pass, for example after renaming speakers.
+- **Export** the meeting as Markdown, to a file or the clipboard.
 
-From here you can:
+**Re-run summary** and stopping a processing meeting are desktop-only.
 
-- **Rename speakers**: change `Person 1` to a real name; it applies across the transcript.
-- **Check off action items** as you complete them.
-- **Create ticket** from an action item: this files a new, unassigned ticket titled with the action item and links it back to the row. Assign it to an agent from the ticket itself (see [Delegate work to agents](/manual/guides/delegate-tickets/)).
-- **Re-run summary** for a fresh pass (for example after renaming speakers). It reuses the template captured when the meeting was recorded. Pick the active template at **Settings → Workspace → Meetings**.
-
-Editing notes, the title, action items and decisions works everywhere.
-**Re-run summary** and cancelling a processing meeting are **desktop-only** — in
-the browser both buttons do nothing.
+In the desktop app, playback and every other app sound go to the **Output
+device** picked in **Settings → You → Audio**.
 
 ## Record straight from a calendar event
 
 If you've [connected a calendar](/manual/guides/connect-calendar/), you can skip
-the manual start. This is **desktop-only**; the web client refuses it.
+the manual start. This is desktop-only.
 
 1. Open the event from **Calendar**.
 2. Click **Join and record**. An event without a call link shows **Record
    meeting** instead.
 
-Control Center opens the call link in your browser and starts the recording.
-The recording is seeded with the event's title and linked back to it, so the
-notes and the calendar entry stay connected.
-
-The **Meeting starting soon** alert offers the same actions, both on the in-app
-banner and on the OS notification: **Join meeting** opens the call, and **Join
-and record** opens it and starts the recording.
-
-:::note[Deleting a meeting does not delete its audio]
-Deleting a meeting removes its rows, but the recorded WAV files under
-`<dataDir>/meetings/<meetingId>/` stay on disk — there is no retention policy,
-size cap, or cleanup sweep. Remove that directory yourself if the audio matters.
-:::
+Control Center opens the call link in your browser, starts the recording and
+links it to the event. The **Meeting starting soon** notification offers the
+same **Join meeting** and **Join and record** actions.
 
 ## Related guides
 

@@ -2,37 +2,20 @@
 title: Sparuj urządzenie
 description: Sparuj telefon (albo drugą przeglądarkę lub komputer) z serwerem Control Center, aby śledzić flotę zdalnie.
 slug: pl-PL/podrecznik/poradniki/parowanie-urzadzenia
-sourceHash: cdddda465f2b2cad0ec418e0f03e067f518b2bc1
+sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
 ---
 
-Ten poradnik pokazuje, jak sparować telefon z Control Center, aby czytać
-wiadomości i zgłoszenia oraz odpowiadać z dowolnego miejsca. Ten sam przepływ
-pozwala sparować drugą przeglądarkę lub aplikację desktopową. Zobacz
-[Zdalne sterowanie i mobile](/pl-PL/podrecznik/koncepcje/zdalne-sterowanie/), aby poznać
-działanie tego połączenia i jego model bezpieczeństwa.
+Sparuj telefon, drugą przeglądarkę lub inną aplikację desktopową z serwerem. Zobacz [Zdalne sterowanie i mobile](/pl-PL/podrecznik/koncepcje/zdalne-sterowanie/), aby poznać działanie połączenia i jego model bezpieczeństwa.
 
 ## Wymagania wstępne
 
-- Klient desktopowy lub webowy połączony z serwerem oraz skonfigurowany obszar roboczy. Operacje parowania wymagają pełnego klienta, więc sparowany telefon nigdy nie może sparować — ani odwołać — innego urządzenia.
-- Serwer osiągalny z urządzenia, które parujesz. W tej samej sieci działa to od razu; z dalszej odległości ruch niesie brokerski przekaźnik. Jeśli panel odpowiada **Nieosiągalny** zamiast kodu QR lub danych logowania, najpierw opublikuj ścieżkę — opcję włączenia tunelu w **Ustawienia → Serwer → Połączenie i status** (**Udostępnij ten serwer**) albo parametr `--public-url` serwera (zobacz [Uruchom serwer headless](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/)).
-- W przypadku telefonu: nic nie trzeba instalować. Kod QR otwiera aplikację webową **Remote** (domyślnie [remote.usectrl.dev](https://remote.usectrl.dev/)).
-
-**Własny hosting.** Aplikacja Remote i brokerski przekaźnik są otwartoźródłowe w
-tym repozytorium: aplikacja na telefon (`apps/cc_remote`, webowa PWA we Flutterze,
-którą możesz wdrożyć na Cloudflare Pages przez jej `wrangler.jsonc`, do obrazu
-nginx `docker/cc_remote` albo na dowolny statyczny host z HTTPS — service workery
-i IndexedDB są ograniczone do bezpiecznego kontekstu) oraz przekaźnik
-(`apps/cc_signaling_server`, pojedyncza bezstanowa binarka Darta, która nie
-przechowuje żadnych danych aplikacji i nie potrafi odszyfrować zaszyfrowanych
-rekordów ani zobaczyć sekretu parowania). Wciąż widzi adresy IP, identyfikatory
-routingu, rozmiary i czasy, i może odrzucać ruch. Kroki budowania i uruchamiania
-znajdziesz w ich plikach README.
+- Klient desktopowy lub webowy połączony z serwerem i skonfigurowany obszar roboczy. Sparowany telefon nie może parować ani cofać urządzeń.
+- Serwer osiągalny z urządzenia, które parujesz. W tej samej sieci działa to od razu; z dalszej odległości ruch przenosi przekaźnik. Jeśli panel zamiast kodu QR lub danych logowania pokazuje **Nieosiągalny**, najpierw opublikuj ścieżkę: **Udostępnij ten serwer** w **Ustawienia → Serwer → Połączenie i status** albo parametr `--public-url` serwera (zob. [Uruchamianie serwera headless](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/)).
+- W przypadku telefonu nic nie trzeba instalować. Kod QR otwiera aplikację webową **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) domyślnie albo Twoją kopię z obrazu `cc-remote`).
 
 ## Krok 1: Otwórz panel parowania
 
-Otwórz **Ustawienia → Ty → Twoje urządzenia**. Sekcja **Twoje urządzenia**
-zawiera listę klientów sparowanych z Twoim kontem na tym serwerze. (Właściciel
-serwera widzi każde urządzenie na serwerze; każdy inny widzi tylko swoje.)
+Otwórz **Ustawienia → Ty → Twoje urządzenia**. Lista zawiera klientów sparowanych z Twoim kontem na tym serwerze.
 
 ## Krok 2: Sparuj nowego klienta
 
@@ -41,64 +24,27 @@ telefon”), wybierz typ — **Przeglądarka internetowa**, **Aplikacja desktopo
 lub **Telefon** — i kliknij **Sparuj**.
 
 - W przypadku **telefonu** pojawia się kod QR. Zeskanuj go aparatem telefonu albo skopiuj link i otwórz go w dowolnej przeglądarce. Wskazuje on aplikacji Remote Twój serwer i zawiera poświadczenie.
-- W przypadku **przeglądarki** lub **komputera** skopiuj zamiast tego pokazany link (albo identyfikator urządzenia i klucz parowania) do nowego klienta. Otwórz link w przeglądarce albo wklej go w **Wklej link parowania** w aplikacji desktopowej. Przy parowaniu z aplikacji desktopowej link powstaje z własnego adresu URL serwera, więc pojawia się tylko wtedy, gdy serwer ma adres osiągalny dla innych urządzeń.
+- W przypadku **przeglądarki** lub **aplikacji desktopowej** skopiuj zamiast tego pokazany link (albo identyfikator urządzenia i klucz parowania) do nowego klienta. Otwórz link w przeglądarce albo wklej go w **Wklej link parowania** w aplikacji desktopowej.
 
-Kod QR telefonu i link, który wypisuje `cc_server pair --client-url` w CLI, to
-**różne ładunki i nie są wymienne**: link z CLI wypełnia okno dialogowe połączenia
-klienta webowego lub można go wkleić w aplikacji desktopowej, a ten kod QR przenosi pełny deskryptor połączenia serwera
-i odcisk tożsamości dla PWA Remote.
+Zanim cokolwiek zapisze, telefon wyświetla pytanie **Połączyć się z tym serwerem?**. Przed potwierdzeniem porównaj odcisk palca serwera z zaufanym źródłem.
 
-Po stronie telefonu otwarcie linku parowania nie paruje po cichu. Remote pokazuje
-ogłaszaną nazwę serwera i prosi o potwierdzenie, zanim cokolwiek zapisze.
-Sprawdź odcisk w kodzie QR na podstawie zaufanego źródła: potwierdzenie
-niezweryfikowanej nazwy albo podrobionego kodu QR nie dowodzi, że serwer należy
-do Ciebie. Klient przypina podpisaną tożsamość i odrzuca zmieniony odcisk przy
-kolejnych połączeniach.
-
-:::caution[Zeskanowany kod QR przyznaje dostęp natychmiast]
-Nie ma etapu oczekiwania i zatwierdzania: utworzone urządzenie jest aktywne od
-chwili powstania, a brama połączenia sprawdza tylko, czy poświadczenie jest
-aktywne i nie wygasło. Traktuj kod QR i klucz parowania jak hasło i odwołuj
-wszystko, czego nie zamierzałeś przekazać. Zarówno połączenia bezpośrednie, jak
-i przez przekaźnik wymagają szyfrowania end-to-end; nie ma tekstu jawnego RPC.
+:::caution[Zeskanowany kod QR przyznaje dostęp od razu]
+Nie ma etapu oczekiwania ani zatwierdzania: utworzone urządzenie jest aktywne od chwili utworzenia. Traktuj kod QR i klucz parowania jak hasło i cofnij wszystko, czego nie chciałeś udostępnić.
 :::
+
+Aby używać telefonu od teraz, zob. [Korzystanie z Control Center na telefonie](/pl-PL/podrecznik/poradniki/uzywaj-telefonu/).
 
 ## Zarządzaj sparowanymi urządzeniami
 
-W **Ustawienia → Ty → Twoje urządzenia** możesz:
+W **Ustawienia → Ty → Twoje urządzenia** możesz **Zmień nazwę** urządzenia albo **Cofnij** dostęp do urządzenia, któremu już nie ufasz, na przykład zgubionego telefonu. Cofnięcie kończy jego bieżącą sesję w ciągu kilku sekund i nie można go cofnąć; aby je przywrócić, sparuj urządzenie ponownie.
 
-- **Zmień nazwę** urządzenia
-- **Cofnij** urządzenie, któremu już nie ufasz. Odwołanie niszczy jego poświadczenie i w ciągu kilku sekund zrywa jego aktywną sesję, więc przy ponownym połączeniu kończy się odmową
-
-Odwołanie to właściwy krok w razie zgubionego lub wymienionego telefonu. Z
-perspektywy urządzenia jest natychmiastowe i nieodwracalne.
-
-Poświadczenia utworzone w tym panelu mają ograniczony czas ważności: wygasają 30
-dni po wydaniu, a po tym czasie brama połączenia je odrzuca. Poświadczenie
-utworzone poleceniem `cc_server pair` w wierszu poleceń wygasa tak samo; uruchom `pair` ponownie, aby wydać nowe — odwołaj je ręcznie, gdy maszyna, dla której było przeznaczone,
-zostanie wycofana.
-
-## Przełączaj obszary robocze z telefonu
-
-Sparowany telefon może przełączać się między obszarami roboczymi niezależnie od
-komputera. Telefon wysyła obszar roboczy przy każdym wywołaniu, a serwer przy
-każdym z nich sprawdza Twoje członkostwo i rolę w tym obszarze roboczym — dzięki
-temu telefon dociera tylko do obszarów roboczych, których jesteś członkiem, a
-przełączanie na nim nigdy nie zmienia tego, co pokazuje komputer.
-
-Sesja telefonu jest dodatkowo ograniczona do niewielkiej listy dozwolonych
-narzędzi nastawionych na odczyt: może wyświetlać i czytać zgłoszenia, agentów,
-przestrzenie, wiadomości i artykuły newsfeedu, a także aktualizować lub przypisywać
-zgłoszenie, wysłać wiadomość w przestrzeni oraz oznaczyć artykuł jako przeczytany
-lub zapisany. Wszystko spoza tego zbioru jest odrzucane, zanim dotrze do
-dyspozytora serwera.
+Poświadczenia wygasają 30 dni po wydaniu, niezależnie od tego, czy zostały utworzone tutaj, czy poleceniem `cc_server pair`. Aby uzyskać nowe, sparuj urządzenie ponownie.
 
 ## Powiązane poradniki
 
+- [Używanie Control Center na telefonie](/pl-PL/podrecznik/poradniki/uzywaj-telefonu/)
 - [Uruchom serwer headless](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/): spraw, by serwer był w ogóle osiągalny
 - [Połącz się ze zdalnym serwerem](/pl-PL/podrecznik/poradniki/laczenie-ze-zdalnym-serwerem/): skieruj na niego pełnego klienta
-- [Używaj przestrzeni](/pl-PL/podrecznik/poradniki/przestrzenie/): to, co najczęściej robisz z telefonu
-- [Twórz i zarządzaj zgłoszeniami](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/): segreguj zgłoszenia w drodze
 
 ## Powiązane koncepcje
 

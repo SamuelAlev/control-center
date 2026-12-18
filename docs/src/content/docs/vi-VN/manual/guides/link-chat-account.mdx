@@ -2,30 +2,12 @@
 title: Liên kết tài khoản Slack của bạn
 description: Chứng minh một danh tính Slack là của bạn để agent hành động dựa trên tin nhắn của bạn và công việc của bạn được ghi nhận cho bạn.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/lien-ket-tai-khoan-chat
-sourceHash: 792c9160ac1358a3166fae162976811f6f9925b1
+sourceHash: 3256ec4563d9fcbfc9c777b00c157188d614a6cf
 ---
 
-Hướng dẫn này chỉ cho bạn cách liên kết danh tính chat của mình với người dùng
-Control Center và cách hủy một liên kết.
-
-Mỗi thành viên thực hiện việc này một lần cho mỗi nhà cung cấp chat. Việc này tách
-biệt với kết nối ứng dụng: kết nối giúp bot tiếp cận được với toàn bộ không gian
-làm việc, còn liên kết giúp _bạn_ được nhận diện bên trong đó.
-
-## Vì sao cần liên kết
-
-Cầu nối từ chối hành động cho một tài khoản chat mà nó không thể quy về một thành
-viên của không gian làm việc. Đó là chủ ý — nếu không có liên kết, mọi tin nhắn từ
-Slack sẽ phải được gán cho bất kỳ ai đã cài đặt ứng dụng, và nhật ký kiểm tra, giới
-hạn tốc độ theo từng chủ thể cùng người báo cáo phiếu đều sẽ ghi sai người.
-
-Một thành viên chưa liên kết mà nhắc đến bot sẽ nhận được câu trả lời ngay trong
-luồng Slack đó, giải thích cách liên kết. Không có gì được điều phối.
+Mọi thành viên thực hiện việc này một lần cho mỗi nhà cung cấp chat, trong mỗi không gian làm việc. Cho đến khi tài khoản Slack của bạn được liên kết, bot sẽ không hành động theo tin nhắn của bạn; thay vào đó nó sẽ hướng dẫn bạn cách liên kết. Xem [Cầu nối chat](/vi-VN/so-tay/khai-niem/cau-chat/) để biết lý do.
 
 ## Liên kết bằng mã
-
-Liên kết cần cả hai phía: gửi mã từ Slack chứng minh tài khoản Slack, còn xác nhận
-trong Control Center chứng minh tài khoản đó là của bạn.
 
 1. Mở **Cài đặt → Bạn → Hồ sơ** và tìm thẻ **Tài khoản chat đã liên kết**
 2. Trong mục Slack, nhấn **Liên kết tài khoản Slack của tôi**. Hộp thoại hiển thị một
@@ -49,24 +31,14 @@ K7M2QP
 **Liên kết tài khoản Slack của tôi** trên thẻ đó, với cùng **Xác nhận**
 và **Từ chối**.
 
-Vì sao có bước xác nhận: một mã bị người khác đọc trộm và gửi từ tài khoản Slack của
-họ sẽ khiến tài khoản đó hành động thay bạn. Chỉ bạn mới xác nhận được, và chỉ đúng
-hồ sơ đã gửi mã.
-
 Mã này:
 
 - Chỉ dùng được một lần và hết hạn **15 phút** sau khi được tạo
-- Luôn được tạo cho _bạn_, không bao giờ cho đồng đội
-- Chỉ dùng được trong tin nhắn trực tiếp với bot. Trong kênh, nó chỉ là một tin nhắn thường
+- Chỉ dùng được trong tin nhắn trực tiếp với bot
 - Chỉ có thể được nhận bởi một thành viên đầy đủ của không gian Slack nơi bot được cài
   đặt, không phải khách hay người từ một tổ chức khác
-- Thay thế mọi mã bạn đang giữ, nên nhấn nút lần nữa sẽ vô hiệu hóa mã trước đó
-- Chỉ tồn tại trong bộ nhớ, nên việc khởi động lại máy chủ sẽ vô hiệu hóa mọi mã
-  còn hiệu lực — hãy nhấn nút lần nữa
-
-Một mã không xác định, đã hết hạn, đã bị từ chối hoặc được tạo cho một không gian làm
-việc khác đều thất bại theo cùng một cách không thể phân biệt: "That code is not valid
-(or has expired)."
+- Thay thế mọi mã bạn đang giữ
+- Ngừng hoạt động khi máy chủ khởi động lại; hãy nhấn nút một lần nữa
 
 ## Liên kết tự động qua email
 
@@ -74,41 +46,19 @@ Nếu hồ sơ Slack của bạn mang một email đã được xác nhận kh�
 một người dùng Control Center **đã là thành viên của không gian làm việc này**, cầu nối
 sẽ liên kết bạn ngay lần đầu bạn trò chuyện với nó. Không cần mã.
 
-Phía Control Center được coi là đã xác minh khi đăng nhập một lần hoặc SCIM đặt địa chỉ đó, hoặc khi chủ sở hữu máy chủ đã xác nhận nó trong **Cài đặt → Máy chủ → Mọi người**. Địa chỉ bạn tự nhập trong hồ sơ của mình không được xác minh, nên nó không liên kết được gì cho đến khi chủ sở hữu xác nhận; trong lúc đó hãy dùng luồng mã.
-
-Cả hai nửa đều quan trọng: việc khớp email chứng minh danh tính, nhưng chỉ tư cách
-thành viên mới cấp quyền truy cập, nên một người lạ có email tình cờ tồn tại trên
-máy chủ sẽ không liên kết được gì. Danh sách thành viên cho thấy mỗi liên kết được
-tạo ra như thế nào ("khớp theo email" hoặc "liên kết bằng mã").
-
-Liên kết tự động cần phạm vi `users:read.email`. Nếu không có nó, Slack sẽ không
-tiết lộ địa chỉ và luồng dùng mã là con đường duy nhất.
+Phía Control Center được coi là đã xác minh khi đăng nhập một lần hoặc SCIM đặt địa chỉ đó, hoặc khi chủ sở hữu máy chủ đã xác nhận nó trong **Cài đặt → Máy chủ → Mọi người**. Địa chỉ bạn nhập trong hồ sơ của riêng mình sẽ không liên kết gì cho đến khi chủ sở hữu xác nhận; trong lúc đó hãy dùng luồng mã.
 
 ## Xem ai đã liên kết
 
-Danh sách thành viên thuộc phần quản trị không gian làm việc, nên nó nằm ở thẻ quản trị: **Cài đặt → Không gian làm việc → Tích hợp → Cầu nối chat → Tài khoản đã liên kết**. Nó liệt kê mọi thành viên đã liên kết trong không gian
-làm việc, cùng tài khoản Slack mà mỗi người ánh xạ tới và cách liên kết được tạo.
+Trạng thái của riêng bạn nằm trong **Cài đặt → Bạn → Hồ sơ**: dòng **Liên kết tài khoản Slack của tôi** hiển thị "Đã liên kết với _your-slack-id_" sau khi bạn đã liên kết.
 
-Trạng thái của riêng bạn nằm trong **Cài đặt → Bạn → Hồ sơ**: dòng **Liên kết tài khoản
-Slack của tôi** hiển thị "Đã liên kết với _your-slack-id_" sau khi bạn đã liên kết
-và nhắc bạn liên kết khi bạn chưa liên kết.
-
-Danh sách thành viên và việc xác nhận đều là đăng ký trực tiếp, vì thay đổi xảy ra ở
-phía bên kia: bạn gửi mã trong Slack, nên không yêu cầu nào từ ứng dụng có thể mang
-câu trả lời trở lại.
+Danh sách đầy đủ nằm trong **Cài đặt → Không gian làm việc → Tích hợp → Cầu nối chat → Tài khoản đã liên kết**, cùng tài khoản Slack mà mỗi thành viên ánh xạ tới, và liên kết được thực hiện bằng "khớp theo email" hay "liên kết bằng mã".
 
 ## Hủy liên kết
 
-Nhấn **Hủy liên kết** trên một hàng trong danh sách thành viên của không gian làm
-việc.
+Nhấn **Hủy liên kết** trên dòng của bạn trong danh sách không gian làm việc. Bất kỳ ai cũng có thể tự hủy liên kết; chỉ quản trị viên mới có thể hủy liên kết thành viên khác.
 
-- Ai cũng có thể tự hủy liên kết của mình
-- Chỉ quản trị viên mới có thể hủy liên kết của thành viên khác
-- Hủy liên kết cũng thu hồi mọi mã liên kết còn hiệu lực của thành viên đó
-
-Sau khi hủy liên kết, tài khoản Slack đó không thể điều khiển agent nữa cho đến khi
-liên kết lại. Các không gian, bản ghi và phiếu hiện có vẫn giữ nguyên nguồn gốc ban
-đầu — hủy liên kết không phải là việc rút lại công việc đã làm.
+Sau khi hủy liên kết, tài khoản Slack đó không thể điều khiển agent nữa cho đến khi liên kết lại. Các không gian, bản ghi và phiếu hiện có vẫn giữ nguyên nguồn gốc ban đầu.
 
 ## Xử lý sự cố
 

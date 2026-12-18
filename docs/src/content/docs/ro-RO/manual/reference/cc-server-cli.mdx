@@ -2,12 +2,10 @@
 title: CLI cc_server
 description: Toate flag-urile, variabilele de mediu, subcomenzile și căile din directorul de date ale serverului headless.
 slug: ro-RO/manual/referinta/cc-server-cli
-sourceHash: ee71514a1721599da299a81b5702bc7cdb372330
+sourceHash: 3dc6f24d4878d50543aa20e3952ed9ca091ebe55
 ---
 
-Fiecare setare a procesului acceptă un flag de linie de comandă sau o variabilă de
-mediu; flagul are prioritate, apoi mediul, apoi valoarea implicită. Credențialele
-providerilor sunt excepția — vezi [Aplicații provider și Connect](#aplicații-provider-și-connect).
+Fiecare flag de proces acceptă un flag de linie de comandă sau o variabilă de mediu; flagul are prioritate, apoi mediul, apoi fișierul `.env`, apoi valoarea implicită. Credențialele providerilor sunt excepția — vezi [Aplicații provider și Connect](#aplicații-provider-și-connect).
 
 :::caution[Flag-urile necunoscute sunt ignorate în tăcere]
 Parserul de argumente este scris manual și sare peste orice nu recunoaște, așa că o greșeală de tastare (`--tls-key-file`, `--bindany`) nu produce nicio eroare — serverul pornește pur și simplu cu valoarea implicită. Verifică liniile din jurnalul de pornire când un flag pare să nu aibă efect. Un [flag al modului cod](#modul-cod) cu o valoare pe care nu o acceptă este diferit: serverul refuză să pornească.
@@ -15,8 +13,8 @@ Parserul de argumente este scris manual și sare peste orice nu recunoaște, aș
 
 ## Elemente de bază
 
-| Flag            | Variabilă              | Implicit                                             | Semnificație                                                                                                   |
-| --------------- | ---------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Flag                     | Variabilă                       | Implicit                              | Semnificație                                                                                                                                |
+| --------------- | ---------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | `--data-dir`    | `CC_SERVER_DATA_DIR`   | directorul de date de aplicație per utilizator al sistemului de operare (vezi mai jos) | Baze de date, secrete, modele și conținut media din cache                                                      |
 | `--port`        | `CC_SERVER_PORT`       | `9030`                                               | Port TCP (`0` = efemer)                                                                                        |
 | `--bind`        | `CC_SERVER_BIND`       | `loopback`                                           | `loopback`, sau `any`/`all`/`0.0.0.0` pentru fiecare interfață (necesită TLS sau `--insecure`)                  |
@@ -26,8 +24,8 @@ Parserul de argumente este scris manual și sare peste orice nu recunoaște, aș
 
 ## Accesibilitate și TLS
 
-| Flag                | Variabilă                   | Implicit                        | Semnificație                                                                                                                                                 |
-| ------------------- | --------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Flag                     | Variabilă                       | Implicit                              | Semnificație                                                                                                                                |
+| ------------------- | --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `--tls-cert`        | `CC_SERVER_TLS_CERT`        | nesetat                         | Lanț de certificate PEM. Servește `wss://` în proces când este setat împreună cu cheia                                                                        |
 | `--tls-key`         | `CC_SERVER_TLS_KEY`         | nesetat                         | Cheie privată PEM corespunzătoare certificatului                                                                                                              |
 | `--insecure`        | `CC_SERVER_INSECURE`        | oprit                           | Permite o legare în clar în afara loopback. Doar în spatele unui proxy care termină TLS, într-o rețea de încredere; ignorat când TLS este configurat             |
@@ -44,7 +42,7 @@ Parserul de argumente este scris manual și sare peste orice nu recunoaște, aș
 ## Indexare și rulare
 
 | Flag                     | Variabilă                       | Implicit                              | Semnificație                                                                                                                                |
-| ------------------------ | ------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| ------------------------ | ------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `--sandbox`              | `CC_SERVER_SANDBOX`             | `on`                                  | `on` înfășoară rulările agenților în sandbox-ul nativ al sistemului de operare al gazdei, iar pe o gazdă fără unul pornesc doar rulările proprietarului serverului. `off` rulează agenții fiecărui membru neizolați pe această gazdă. Vezi mai jos |
 | `--code-index`           | `CC_SERVER_CODE_INDEX`          | `on`                                  | Comutator de oprire forțată, utilizabil în producție, pentru indexarea în fundal a grafului de cod. `off` pornește curat, fără o reconstrucție |
 | `--code-index-defer`     | `CC_SERVER_CODE_INDEX_DEFER`    | `15`                                  | Secunde cât este amânată prima trecere de indexare după bannerul de disponibilitate (limitat la 0–300)                                        |
@@ -112,34 +110,19 @@ proprietar de server înregistrat, nicio rulare nu pornește pe o gazdă `unavai
 și WSL2 cu bubblewrap instalat, dispecerul nativ eșuează închis pentru fiecare rulare în
 prezent; vezi [Backend-uri sandbox](/ro-RO/manual/referinta/backend-uri-sandbox/#linux-bubblewrap).
 
-`--sandbox off` este decizia proprietarului serverului pentru toți cei care folosesc serverul:
-rulează fiecare agent al unui membru neizolat pe această mașină. Folosește-l pe o gazdă în care
-profilul de sandbox se comportă el însuși greșit sau ca să lași membrii să ruleze agenți pe o
-gazdă fără backend. Nu necesită o reconstrucție, iar serverul scrie un avertisment în jurnal pe
-toată durata procesului, astfel încât starea nu este niciodată trecută sub tăcere.
+`--sandbox off` rulează agenții fiecărui membru neizolat pe această mașină. Folosește-l pe o gazdă unde chiar profilul sandbox-ului se comportă greșit, sau ca să lași membrii să ruleze agenți pe o gazdă fără backend. Serverul scrie un avertisment în jurnal cât timp rulează în acest mod.
 
 ### `--tool-deferral`
 
-Rulările harnessului integrat trimit un set direct mic de definiții de instrumente plus un index doar cu numele restului, care își încarcă schemele la prima utilizare sau sunt apelate dintr-un script `repl`. Menține setul mereu vizibil în intervalul în care modelele selectează instrumente în mod fiabil. Măsurat pe registrul pe care îl construiesc testele, instrumentele standard de chat ale agentului integrat ajung la 14 definiții: aproximativ 16,5 KB cu `repl` (dintre care aproximativ 4 KB sunt ale lui `repl`, a cărui definiție nu poate depăși 4.096 de octeți), aproximativ 13 KB pe un server care nu poate rula scripturi. Instrumentele amânate rămân apelabile după nume pe tot parcursul, iar `search_tools` le găsește după intenție. Vezi [Contextul instrumentelor și cache-ul prompturilor](/ro-RO/manual/concepte/contextul-instrumentelor/).
+Rulările cu harness-ul integrat trimit un set direct mic de definiții de unelte plus un index doar cu numele celorlalte, care își încarcă schemele la prima utilizare sau sunt apelate dintr-un script `repl`. Uneltele amânate rămân apelabile după nume pe tot parcursul, iar `search_tools` le găsește după intenție. Vezi [Contextul uneltelor și cache-ul promptului](/ro-RO/manual/concepte/contextul-instrumentelor/).
 
-`--tool-deferral off` trimite definiția fiecărui instrument admis din față, cu excepția faptului că o rulare cu `repl` apelează în continuare din scripturi instrumentele pe care un script le poate apela. Este comutatorul de oprire forțată pentru un model care se descurcă prost cu suprafața pe două niveluri — un flag, în locul unei reconstrucții. Afectează doar harnessul integrat; catalogul pe care îl văd clienții MCP externi prin `tools/list` este cel complet, cu excepția unei rulări de agent pe un server care poate rula scripturi de [mod cod](/ro-RO/manual/concepte/mod-cod/).
+`--tool-deferral off` trimite definiția fiecărei unelte admise din față, cu excepția faptului că o rulare cu `repl` apelează în continuare din scripturi uneltele pe care un script le poate apela. Folosește-l pentru un model care se descurcă prost cu suprafața pe două niveluri. Afectează doar harness-ul integrat.
 
 ### `--credential-gate`
 
-O rulare căreia îi lipsește credențialul de provider sau al cărei credențial este
-epuizat este **pusă în așteptare** în loc să eșueze: operatorul primește o solicitare de
-a-l remedia, iar rularea își reia cursul dacă o face. Termenul limită implicit este de
-900 de secunde (15 minute), limitat la 0–3600.
+O rulare căreia îi lipsește credențialul de provider sau al cărei credențial este epuizat este **pusă în așteptare** în loc să eșueze: operatorul primește o solicitare de a-l remedia, iar rularea își reia cursul dacă o face. Termenul limită implicit este de 900 de secunde (15 minute), limitat la 0–3600. Când expiră, rularea eșuează cu mesajul pe care l-ar fi avut oricum.
 
-Termenul este în mod deliberat mult mai lung decât cel al solicitării de aprobare: o
-aprobare este o decizie pe care cineva o ia în câteva secunde, în timp ce remedierea unui
-credențial înseamnă să deschizi un terminal, să te autentifici și să revii. Plafonul
-este cel care împiedică o rulare nesupravegheată — un pas de pipeline, un declanșator
-cron, un webhook — să aștepte după cineva care doarme. Când expiră, rularea eșuează cu
-mesajul cu care oricum ar fi eșuat.
-
-`--credential-gate=0` este comutatorul de oprire forțată: nimic nu este pus vreodată în
-așteptare, iar un credențial defect încheie turul exact ca înainte de a exista poarta.
+`--credential-gate=0` dezactivează punerea în așteptare: o credențială greșită încheie tura imediat.
 
 ### Modul cod
 
@@ -154,37 +137,34 @@ cc_server: code_mode=unavailable (<reason>) — runs on this host get no repl to
 
 `unavailable` înseamnă că programul nu se poate bloca singur pe această gazdă, de exemplu într-un container al cărui profil de securitate refuză unul dintre pași, sau că programul nu este un build de lansare. Serverul rulează normal, nicio rulare nu primește `repl`, iar setările modului cod ale spațiului de lucru arată motivul.
 
-Serverul continuă să verifice cât timp rulează. Când programul nu pornește dintr-un motiv care nu ține de script, serverul rulează din nou autotestul, cel mult o dată pe minut. Dacă acesta eșuează, serverul scrie linia `unavailable` cu motivul său și nu rulează niciun script: rulările care pornesc între timp nu primesc `repl`, iar o rulare care îl are deja își apelează instrumentele direct ([Când scripturile nu pot rula](/ro-RO/manual/concepte/mod-cod/#când-scripturile-nu-pot-rula)). Continuă să verifice, cel mult o dată pe minut, iar când autotestul trece din nou, scrie linia `available` și rulează din nou scripturi. Doar un autotest care a eșuat la pornire cere o repornire. Motivul pe care îl arată setările spațiului de lucru are căile de pe gazdă eliminate; linia din jurnal le are complete.
+Dacă programul nu mai pornește ulterior dintr-un motiv care nu ține de script, serverul reia autotestul, cel mult o dată pe minut, și afișează linia `unavailable` sau `available` pe măsură ce rezultatul se schimbă; între timp, rulările nu primesc niciun `repl` ([Când scripturile nu pot rula](/ro-RO/manual/concepte/mod-cod/#când-scripturile-nu-pot-rula)). Doar un autotest care a eșuat la pornire necesită repornire.
 
-Cele două flaguri ale modului cod limitează ce pot folosi scripturile. `--code-mode-max-processes` limitează scripturile care rulează simultan în toate spațiile de lucru (implicit de două ori numărul de nuclee de procesor, cel mult 16; acceptat 1–64). Cu o limită de 2 sau mai mult, un spațiu de lucru folosește cel mult limita minus un sfert din ea, ca niciun spațiu de lucru să nu poată lua fiecare loc, iar scripturile în așteptare sunt admise pe rând între spații de lucru. Un script care așteaptă aprobarea sau răspunsul unei persoane își cedează locul altui script și nu pornește niciun apel de instrument până la răspuns; sunt păstrate până la de patru ori limita de scripturi în așteptare de acest fel, cel mult trei sferturi dintre ele dintr-un singur spațiu de lucru, iar fiecare poate continua să calculeze în limita ei de timp de procesor. `--code-mode-max-heap-mb` este cea mai mare memorie pe care o poate folosi un script.
+`--code-mode-max-processes` limitează scripturile care rulează simultan în toate spațiile de lucru (implicit de două ori numărul de nuclee de procesor, cel mult 16; acceptat 1–64). Cu o limită de 2 sau mai mult, un spațiu de lucru folosește cel mult limita minus un sfert din ea. Un script care așteaptă aprobarea sau răspunsul unei persoane își cedează locul altui script; sunt păstrate până la de patru ori limita de scripturi în așteptare de acest fel. `--code-mode-max-heap-mb` este cea mai mare memorie pe care o poate folosi un script.
 
 O valoare pe care aceste opțiuni nu o acceptă (un număr în afara intervalului sau care nu este un număr) oprește serverul la pornire (cod de ieșire `78`) cu un mesaj care numește valorile acceptate. Nu este niciodată citită drept valoarea implicită.
 
 ## Subcomenzi
 
-| Comandă                                       | Ce face                                                                                             |
+| Comandă                         | Ce face                                                                                                          |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `cc_server`                                   | Rulează serverul până la `SIGINT`/`SIGTERM`                                                         |
 | `cc_server pair`                              | Provisionează un dispozitiv și afișează id-ul și cheia lui de asociere. Sigur față de un director de date pe care un server îl servește deja — serverul care rulează preia dispozitivul fără repornire |
 | `cc_server connect <command>`                 | Afișează sau schimbă ce Control Center Connect folosește acest server, fără să-l pornească         |
 | `cc_server update`                            | Verifică, descarcă și validează o versiune autonomă mai nouă                                         |
-| `cc_server --version`                         | Afișează versiunea compilării și SHA-ul git — aceeași identitate pe care o anunță `/healthz` și handshake-ul RPC |
+| `cc_server --version`, `-v` | Afișează versiunea compilării și SHA-ul git — aceeași identitate pe care o anunță `/healthz` și handshake-ul RPC |
+| `cc_server --help`, `-h` | Afișează modul de utilizare |
+| `cc_server agent-run` | Intern: clientul pe care îl pornesc shim-urile unei rulări de agent în sandbox-ul rulării. Nu pentru utilizare directă |
 
 ### `pair`
 
 | Flag           | Implicit                                                    | Semnificație                                                                                                                                                         |
-| -------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--device`     | `web-client`                                                | Id-ul dispozitivului. Platforma este dedusă din el, așa că `--device desktop` emite un rând de desktop, iar `--device ios`/`android` un rând de telefon; orice altceva este tratat ca web |
+| -------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--device` | `web-client` | Id-ul dispozitivului. Platforma este dedusă din el: `desktop` sau `desktop-…` emite un rând de desktop, `ios`, `ios-…`, `iphone…`, `android` sau `android-…` un rând de telefon; orice altceva este tratat ca web |
 | `--label`      | numele platformei plus numele de gazdă al acestei mașini     | Numele afișat în lista de dispozitive                                                                                                                                |
 | `--host`       | `localhost`, sau `<this-host>` când este legat la orice interfață | Gazda de inclus în URL-ul afișat. Setează-o la IP-ul din LAN sau la gazda tunelului pe care un client o va apela efectiv                                            |
 | `--client-url` | nesetat                                                     | Originea clientului **web** găzduit. Adaugă un link profund scanabil și un cod QR de terminal                                                                        |
 
-`pair` acceptă și flag-urile principale `--data-dir`, `--port` și `--bind`: ele
-selectează directorul de date în care se scrie și determină forma URL-ului de server
-afișat (`ws` pe loopback, `wss` cu `--bind any`). Rularea din nou a `pair` pentru
-același `--device` rotește cheia lui și închide sesiunile active ale acelui dispozitiv.
-Un credențial emis aici **nu expiră niciodată**, spre deosebire de cele 30 de zile pe
-care le stabilește o asociere din aplicație.
+`pair` acceptă și flag-urile principale `--data-dir`, `--port` și `--bind`: ele selectează directorul de date în care se scrie și determină forma URL-ului de server afișat (`ws` pe loopback, `wss` cu `--bind any`). Dispozitivul aparține proprietarului serverului; pe un director de date nou, `pair` înregistrează proprietarul. Rularea din nou a `pair` pentru același `--device` rotește cheia lui. Un credențial emis aici expiră după 30 de zile, ca la o asociere din aplicație.
 
 :::caution[Codul QR de la `--client-url` nu este codul QR al telefonului]
 `pair --client-url` completează formularul de conectare al clientului **web** (URL-ul
@@ -196,9 +176,7 @@ de conexiune al serverului plus o expirare. Cele două nu sunt interschimbabile 
 
 ### `connect`
 
-Citește și scrie aceleași setări ca și cardul **Control Center Connect** din
-**Setări → Server → Autentificare unică**, din directorul de date. Un server care
-rulează preia o modificare în cel mult 10 minute sau la repornire.
+Citește și scrie aceleași setări ca și cardul **Control Center Connect** din **Setări → Server → Autentificare unică**, din directorul de date. Un server care rulează preia o modificare la următoarea folosire a Connect.
 
 | Comandă                         | Ce face                                                                                                          |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -223,26 +201,37 @@ Comanda refuză direct, cu o explicație în loc de o eroare, pentru instalăril
 le deține:
 
 | Mediu                                        | Detectat prin                               | Ce spune                                                                 |
-| -------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------ |
+| ----------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
 | Serverul încorporat al aplicației desktop    | `CC_EMBEDDED=1` sau `CC_BOOTSTRAP_DEVICE_ID` | Actualizează în schimb aplicația — programul de instalare înlocuiește întregul arbore |
 | Un checkout de sursă rulat cu `dart run`     | calea scriptului se termină în `.dart`      | Actualizează-l cu git                                                    |
 | Docker                                       | marcajele de container                      | Descarcă o imagine mai nouă                                              |
 
-## Ciclul de viață al procesului
+## Alte variabile de mediu
 
-`cc_server` rulează până la `SIGINT` / `SIGTERM`. O variabilă de mediu suplimentară
-guvernează asta, și este setată de aplicația desktop, nu de tine:
+Acestea nu au flag. Primele cinci pot veni și din fișierul `.env`; restul trebuie să fie în mediul procesului.
 
 | Variabilă                | Efect                                                                                                                                                                                                          |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CC_EXIT_WITH_PARENT=1`  | Serverul se încheie când se încheie procesul său părinte, detectat prin faptul că părintele închide capătul de scriere al conductei sale stdin. Aplicația desktop o setează pentru ca o aplicație blocată să nu lase niciodată un server orfan care ține directorul de date |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CC_SERVER_MANAGED_POLICY` | Calea către un fișier JSON cu [reguli de politică de acțiune gestionate](/ro-RO/manual/concepte/guardrail-uri/#nivelul-administrat) pe care niciun spațiu de lucru nu le poate slăbi |
+| `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` | Site-ul și contul Jira pe care le folosește sincronizarea tichetelor |
+| `CLICKUP_API_TOKEN` | Tokenul personal ClickUp pe care îl folosește sincronizarea tichetelor |
+| `DO_NOT_TRACK` | Orice valoare în afară de gol, `0` sau `false` oprește [analiza de utilizare](/ro-RO/manual/referinta/statistici-de-utilizare/) proprie a serverului, chiar când comutatorul de la nivelul serverului este pornit. Clienții urmează în continuare comutatorul |
+| `CC_ANALYTICS_DEBUG=1` | Permite compilărilor de debug și de profilare să trimită analiză de utilizare, pentru testare |
+| `DART_VM_OPTIONS` | Setați-o la `--new_gen_semi_max_size=8` pentru un server pornit manual sau dintr-o unitate de serviciu; economisește aproximativ 25 MB de memorie în repaus. Desktopul și imaginea de container o setează |
+| `CC_EXIT_WITH_PARENT=1` | Serverul se încheie când procesul său părinte își închide conducta stdin. Desktopul o setează ca o aplicație blocată să nu lase niciodată un server orfan; setați-o singur doar dacă supervizați `cc_server` ca proces copil |
+| `CC_NATIVE_LIB_DIR` | Unde să caute bibliotecile native, în loc de pachet |
+| `CC_MEDIA_TOOLS_DIR` | Unde să caute uneltele media incluse, în loc de `bin/media/` |
+| `CC_CODEMODE_RUNNER` | Calea către executorul modului cod, în loc de `bin/codemode/` |
 
-Seteaz-o singur doar dacă supraveghezi `cc_server` ca proces copil și vrei aceeași
-garanție.
+## Coduri de ieșire
 
-`DO_NOT_TRACK=1` (orice valoare în afară de gol, `0` sau `false`) oprește
-[statisticile de utilizare](/ro-RO/manual/referinta/statistici-de-utilizare/) proprii ale serverului chiar și când comutatorul la nivel de
-server este pornit. Clienții urmează în continuare comutatorul.
+| Cod | Semnificație |
+| ---- | ---------------------------------------------------------------------------------------------------------- |
+| `0` | Oprire curată sau o comandă reușită |
+| `1` | Portul este deja folosit (alt `cc_server`, adesea al desktopului), `connect` a respins o valoare sau `update` nu s-a produs |
+| `64` | O comandă `connect` necunoscută |
+| `70` | Orice altă eroare înainte ca serverul să fie gata, sau o comandă care a eșuat |
+| `78` | Refuzat: o valoare pe care serverul nu o acceptă, o bibliotecă nativă lipsă, un secret de furnizor exportat, un `CC_CONNECT_URL` neutilizabil sau un director de date neutilizabil |
 
 ## Structura directorului de date
 
@@ -257,15 +246,26 @@ Serverul ține directorul de date privat pentru propriul cont (`0700`). Refuză 
 | Cale                              | Conținut                                                                        |
 | --------------------------------- | ------------------------------------------------------------------------------- |
 | `global.db`                       | Registrul spațiilor de lucru, utilizatorii, dispozitivele asociate, fluxul de știri și coada flotei |
+| `server_identity.json` | Cheia de identitate a serverului, în spatele amprentei pe care o fixează clienții. Dacă se pierde, fiecare client se asociază din nou |
 | `<workspaceId>/workspace.db`      | O bază de date per spațiu de lucru — agenți, spații, tichete, memorie |
 | `<workspaceId>/code_index.db` | Graful de cod al acelui spațiu de lucru. Se reconstruiește când lipsește și nu se salvează niciodată ca backup |
+| `<workspaceId>/cache.db` | Cache-uri de unică folosință pentru acel spațiu de lucru. Nu se fac niciodată copii de siguranță |
+| `<workspaceId>/blobs/` | Fișiere și imagini încărcate |
 | `pre_upgrade/`, `<workspaceId>/pre_upgrade/` | Cele mai recente două copii ale unei baze de date de dinaintea unei actualizări care i-a schimbat formatul |
 | `<workspaceId>/chat_credentials/` | Tokenuri de bot de chat, ca JSON simplu, ca să meargă împreună cu spațiul de lucru |
 | `secrets.json`                    | Chei de asociere, cheia de instalare Connect, aplicațiile provider, autentificările oamenilor (sigilate când sunt făcute prin Connect), secretele webhook, SSO (`0600`) |
 | `backups/<timestamp>/`            | Un snapshot de instalare — `manifest.json`, `global.db` și o copie a fiecărui spațiu de lucru |
+| `backups/workspace-backups/<workspaceId>/<timestamp>/` | Copii de siguranță pentru un singur spațiu de lucru |
 | `backups/exports/`                | Exporturi ale unui singur spațiu de lucru, `<workspaceId>-<timestamp>.db`       |
 | `backups/transfer/`               | Zonă de tranzit pentru descărcările și încărcările de backup; curățată de ruta care o scrie |
 | `models/`                         | Modele de embedding, diarizare și voce, rulate pe dispozitiv                   |
+| `models_dev/` | Prețuri și ferestre de context ale modelelor, în cache |
+| `logs/` | Jurnalul serverului, cu rotație |
+| `claude-accounts/` | Autentificările Claude Code, câte un director pentru fiecare |
+| `code-server/<workspaceId>/` | Starea editorului code-server încorporat |
+| `_agent_hooks/<workspaceId>/<agent>/` | Hook-uri de shell ale agentului, pe care proprietarul serverului le scrie manual. Vezi [Configurarea agentului](/ro-RO/manual/referinta/configurarea-agentilor/#hook-uri-de-shell) |
+| `wip_rescues/` | Lucru necomis salvat înainte ca worktree-ul unei conversații să fie șters |
+| `media_cache/`, `font_cache/`, `filter_lists/` | Cache-uri pe care serverul le reface când lipsesc |
 | `codemode/` | O copie de dezvoltare a runner-ului modului cod, instalată de `scripts/natives/build_codemode.sh`; pachetele de lansare o conțin în `bin/codemode/` |
 | `meetings/<meetingId>/`           | Audio de întâlnire păstrat                                                      |
 | `rigs/images/`                    | Imagini de disc de stație importate (suprafața de desktop QEMU)                 |

@@ -259,9 +259,20 @@ class _ProjectMenuState extends ConsumerState<_ProjectMenu> {
       target: CcTappable(
         onPressed: _controller.toggle,
         semanticLabel: l10n.actions,
-        builder: (context, states) => Padding(
-          padding: const EdgeInsets.all(8),
-          child: CcIcon(AppIcons.ellipsis, size: 18, color: t.fgTertiary),
+        borderRadius: AppRadii.brSm,
+        builder: (context, states) => DecoratedBox(
+          decoration: BoxDecoration(
+            color: states.contains(WidgetState.pressed)
+                ? t.hoverStrong
+                : states.contains(WidgetState.hovered) || _controller.isOpen
+                ? t.hover
+                : t.hover.withValues(alpha: 0),
+            borderRadius: AppRadii.brSm,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: CcIcon(AppIcons.ellipsis, size: 18, color: t.fgTertiary),
+          ),
         ),
       ),
       overlayBuilder: (context, _) => ConstrainedBox(

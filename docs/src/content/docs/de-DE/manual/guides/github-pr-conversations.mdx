@@ -2,19 +2,8 @@
 title: Aus einem GitHub-PR mit Control Center sprechen
 description: Bitte Control Center aus der PR-Unterhaltung selbst um ein Review oder eine Frage, ohne Webhook und ohne öffentliche URL.
 slug: de-DE/handbuch/anleitungen/github-pr-unterhaltungen
-sourceHash: 0f83d861e944d9f637134360a608ad598cc99771
+sourceHash: 4a5a163dfa7817b9093474e3d44152b7e6a53704
 ---
-
-Diese Anleitung zeigt, wie du mit Control Center arbeitest, ohne GitHub zu
-verlassen: ein KI-Review von der PR-Seite anfordern, dem Bot in einem Kommentar
-eine Frage stellen und die Unterhaltung in seinen Review-Threads weiterführen.
-
-Antworten kommen über die GitHub-Spur des Arbeitsbereichs: die eigene
-[GitHub App](/de-DE/handbuch/anleitungen/github-app/) deines Servers oder die
-gemeinsame App von Control Center über Connect. Neu registriert wird nichts, und nichts muss aus dem Internet
-erreichbar sein: der Server erfährt durch Polling, was auf GitHub gesagt wurde,
-ein Laptop hinter NAT verhält sich also genau wie eine öffentliche
-Bereitstellung.
 
 ## Voraussetzungen
 
@@ -24,39 +13,43 @@ Bereitstellung.
   **Pull requests** und **Issues** mit Lesen und Schreiben, was **Meine
   GitHub-App erstellen** schon vergibt
 - Das Repository ist in Control Center mit einem Arbeitsbereich verknüpft
-- Du bist auf diesem Server [bei GitHub angemeldet](/de-DE/handbuch/anleitungen/github-integration/)
-  und darfst in das Repository pushen
-- Keine Webhook-URL, kein Tunnel, kein Callback — auf der Netzwerkseite ist
-  nichts zu konfigurieren
+- Du bist auf diesem Server über **Einstellungen → Du → Profil → Code-Hosting** [bei GitHub angemeldet](/de-DE/handbuch/anleitungen/github-integration/), hast im Arbeitsbereich eine Schreibrolle (`member`, `admin` oder `owner`) und darfst in das Repository pushen
 
-## Den Namen deines Bots finden
-
-Erwähne `@usectrl`, das eigene GitHub-Konto von Control Center. Er ist der einzige Auslöser: Die Erwähnung des eigenen Logins der App bewirkt nichts. die GitHub-Spur deines Arbeitsbereichs bearbeitet die Anfrage weiterhin und veröffentlicht die Antworten. Zugangsdaten für das Konto `usectrl` brauchst du nicht.
+Alle anderen werden still ignoriert: Es wird nichts gepostet, und ihre Worte gelangen nie in den Arbeitsbereich.
 
 ## Ein Review von GitHub aus anfordern
+
+Erwähne `@usectrl`, das eigene GitHub-Konto von Control Center. Es ist der einzige Name, der funktioniert: Die Erwähnung des eigenen Logins der App bewirkt nichts. Zugangsdaten für das Konto `usectrl` brauchst du nicht.
 
 Zwei Wege, und beide starten dieselbe mitgelieferte Pipeline `pr_review`, die
 auch die Schaltfläche **Ask AI** startet:
 
-- **Setze das Label `ai-review`** auf dem PR. Das ist das Nächste, was GitHub
-  dazu anbietet, den Bot als Reviewer zuzuweisen: App-Konten können den nativen
-  Platz eines angeforderten Reviewers nicht belegen. Dein Konto reagiert auf den
-  PR mit 👀, und das Review startet in Control Center; es wird kein Kommentar
-  gepostet
+- **Setze das Label `ai-review`** auf dem PR. Der Bot reagiert auf den PR mit 👀, und das Review startet in Control Center; es wird kein Kommentar gepostet
 - **Kommentiere `@usectrl review`** (oder nur `@usectrl`) in der PR-Unterhaltung.
   Auf deinem Kommentar erscheint 👀, dann meldet eine Antwort, dass das Review
   gestartet ist (oder dass bereits eines läuft)
 
-Die Reviewer arbeiten im Review-Bereich des PR; lies und veröffentliche die
-Befunde wie in
-[KI-gestützte Review nutzen](/de-DE/handbuch/anleitungen/ki-review/). Zurück auf
-GitHub zu veröffentlichen bleibt eine Entscheidung, die du in Control Center
-triffst. Ein Review von GitHub aus zu starten veröffentlicht von sich aus nichts
-auf GitHub.
+Die Reviewer arbeiten im Review-Bereich des PR; lies und veröffentliche die Befunde wie in [KI-gestützte Review nutzen](/de-DE/handbuch/anleitungen/ki-review/).
 
 Das Label löst einmal je PR aus: es zu setzen ist die Anfrage, und Entfernen
 mit erneutem Setzen schärft es nicht neu. Um ein Review noch einmal laufen zu
 lassen, etwa nach einem Push, erwähnst du den Bot.
+
+## Dem Bot einen Befehl geben
+
+Eine Erwähnung, gefolgt von einem dieser Wörter, ist ein Befehl und keine Frage:
+
+| Befehl                          | Was er bewirkt                                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `@usectrl review`               | Startet ein Review; gibt es bereits ein früheres Review, umfasst es nur die neuen Commits                |
+| `@usectrl full review`          | Startet ein Review des gesamten Pull Requests                                              |
+| `@usectrl remember <rule>`      | Speichert eine Review-Regel für das Repository; `remember src/api/**: <rule>` beschränkt sie auf einen Pfad |
+| `@usectrl ignore [reason]`      | Im Thread eines Befunds: verwirft den Befund, und spätere Reviews lernen daraus. `dismiss` funktioniert ebenso |
+| `@usectrl resolve`              | Im Thread eines Befunds: markiert den Befund als erledigt                                  |
+| `@usectrl summary`              | Schreibt den Zusammenfassungskommentar des Reviews im PR neu                                |
+| `@usectrl fix <what>`           | Bittet den Agenten, eine minimale Korrektur vorzuschlagen                                   |
+
+Ein 👎 auf einen der Inline-Kommentare des Reviews verwirft ebenfalls diesen Befund.
 
 ## Eine Frage stellen
 
@@ -68,16 +61,10 @@ Kommentiere in der PR-Unterhaltung:
 
 Was dann passiert, der Reihe nach:
 
-1. Auf deinem Kommentar erscheint 👀, von deinem eigenen Konto, damit du
-   siehst, dass der Kommentar angekommen ist
+1. Der Bot reagiert auf deinen Kommentar mit 👀, damit du weißt, dass er gesehen wurde
 2. Die Frage wird im Review-Bereich des PR **als du** gepostet, mit derselben
    Zuschreibung, als hättest du sie in Control Center getippt
-3. Ein Agent antwortet im Bereich, und die Antwort kommt auf dem PR zurück.
-   Jede Antwort beginnt mit `**Control Center** (for @your-login):`
-
-Eine Frage auf einem PR ohne bisheriges Review weckt den CEO-Agenten des
-Arbeitsbereichs; sobald ein Review gelaufen ist, antwortet der Agent, der
-zuletzt gesprochen hat, damit Nachfragen bei dem ankommen, der den Kontext hat.
+3. Ein Agent antwortet im Bereich, und die Antwort wird im PR zurückgepostet, beginnend mit `**Control Center** (for @your-login):`
 
 ## In einem Review-Thread nachfassen
 
@@ -92,64 +79,16 @@ Adressierung:
 what would the complexity be with the bounded queue instead?
 ```
 
-Mehrere Runden funktionieren genauso: jede Antwort ist eine weitere Frage in
-derselben Unterhaltung, mit dem Review-Bereich als Kontext, und die Antwort
-kommt im Thread zurück.
+Befehle brauchen weiterhin die Erwähnung.
 
 Eine Nachfrage auf der Zeitleiste der PR-Unterhaltung ist ein neuer Kommentar
 auf oberster Ebene und braucht deshalb weiterhin eine @-Erwähnung.
-
-## Mit wem der Bot spricht
-
-Der Server löst den Autor eines Kommentars, oder die Person, die das Label
-`ai-review` gesetzt hat, auf, bevor er irgendetwas tut:
-
-- **Das GitHub-Konto muss auf diesem Server angemeldet sein.** Abgeglichen wird
-  die numerische Konto-ID von GitHub, nie der Login. Melde dich unter
-  **Einstellungen → Du → Profil → Code-Hosting** an
-- **Die Person muss Mitglied mit einer Schreibrolle sein** (`member`, `admin`
-  oder `owner`) in dem Arbeitsbereich, der das Repository verknüpft
-- **Die Person muss auf GitHub in das Repository pushen dürfen.** Antworten
-  nutzen ein Token, das auf den Zugriff dieser Person begrenzt ist, wer nur
-  lesen darf, bekommt also keine Antwort
-
-Alle anderen werden still ignoriert: Es wird nichts gepostet, und ihre Worte
-gelangen nie in den Arbeitsbereich. Kommentare von Bots und die eigenen
-Antworten von Control Center werden nie als Fragen behandelt.
-
-### Zwei Server, ein PR
-
-Über das 👀 einigen sich Server auch darauf, wer antwortet. Es wird mit der
-eigenen Anmeldung des Autors gesetzt, und GitHub teilt dem Server mit, ob die
-Reaktion neu ist. Bist du auf zwei Servern von Control Center angemeldet, die
-beide das Repository verknüpfen, antwortet der erste, der reagiert, und der
-andere bleibt still. Dasselbe gilt für das Label.
-
-## Was du erwarten kannst
-
-| Was                      | Verhalten                                                                                                |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- |
-| Bestätigung              | 👀 von deinem Konto auf dem Kommentar (oder beim Label auf dem PR), innerhalb eines Durchlaufs           |
-| Antworten                | Gepostet in der Spur, in der die Frage gestellt wurde, beginnend mit `**Control Center** (for @your-login):`. Verfasst vom Bot der App. Auf der gemeinsamen Connect-App ist eine Antwort innerhalb eines Review-Threads von deinem eigenen Konto verfasst, außer der Connect-Betreiber hat diese Installation eingetragen |
-| Zuschreibung im Bereich  | Die Frage gehört dir; der Agent läuft in deinem Auftrag, unter den Autonomieeinstellungen des Bereichs   |
-| Reviews                  | Befunde landen im Review-Bereich; das Veröffentlichen auf GitHub ist manuell                             |
-
-Bei einer eigenen App läuft jede Minute ein Durchlauf und prüft bis zu 25 Pull
-Requests; über Connect läuft er alle zwei Minuten und prüft bis zu 10, weil sich
-diese Aufrufe das eigene GitHub-Kontingent jedes Mitglieds teilen. Ein
-Arbeitsbereich, dessen GitHub-Kontingent unter 15 % liegt, wird übersprungen, bis
-es sich erholt hat. Die Latenz ist der Preis dafür, dass gar kein eingehender
-Netzzugriff nötig ist. Solange der Server offline ist, geht nichts verloren: ein Kommentar, der während der
-Ausfallzeit ankommt, wird beim nächsten Durchlauf erfasst.
 
 ## Fehlerbehebung
 
 **Bei einem Kommentar, der den Bot erwähnt, passiert nichts.**
 
-- Ist die App auf dem Konto **installiert**, dem das Repo gehört, und das Repo
-  mit einem Arbeitsbereich **verknüpft**? Ein unverknüpftes Repo wird
-  übersprungen, bevor irgendetwas festgehalten wird, das spätere Verknüpfen
-  liefert also trotzdem
+- Ist die App auf dem Konto **installiert**, dem das Repo gehört, und ist das Repo mit einem Arbeitsbereich **verknüpft**? Das spätere Verknüpfen liefert den Kommentar trotzdem aus
 - Bist du auf diesem Server bei GitHub angemeldet, Mitglied mit einer
   Schreibrolle und darfst du in das Repo pushen? Alle anderen ignoriert der
   Server, ohne zu antworten
@@ -159,12 +98,7 @@ Ausfallzeit ankommt, wird beim nächsten Durchlauf erfasst.
 
 **Das Label startet kein Review.**
 
-Es löst einmal je PR aus, und die Person, die es gesetzt hat, durchläuft
-dieselben Prüfungen wie der Autor eines Kommentars. Ist bereits ein Review gelaufen, oder wurde das Label
-gesetzt, bevor der Server den PR je gesehen hat (der erste Durchlauf hält den
-Rückstand still fest, statt ihn loszutreten), erwähne stattdessen den Bot.
-`@usectrl review` startet immer eines, solange nicht bereits ein Review unterwegs
-ist.
+Es löst einmal je PR aus, und die Person, die es hinzugefügt hat, durchläuft dieselben Prüfungen wie der Autor eines Kommentars. Wenn bereits ein Review gelaufen ist oder das Label hinzugefügt wurde, bevor der Server den PR je gesehen hat, erwähne stattdessen den Bot: `@usectrl review` startet immer eines, solange nicht bereits ein Review läuft.
 
 **Die Antwort des Bots ist nie auf GitHub angekommen.**
 
@@ -183,3 +117,7 @@ im Thread noch einmal, wenn es darauf ankommt.
   dein eigenes GitHub-Konto verknüpfen, worüber der Bot dich auflöst
 - [Bereiche nutzen](/de-DE/handbuch/anleitungen/bereiche/): der Raum, in dem all
   das landet
+
+## Verwandte Konzepte
+
+- [PR-Unterhaltungen](/de-DE/handbuch/konzepte/pr-unterhaltungen/)

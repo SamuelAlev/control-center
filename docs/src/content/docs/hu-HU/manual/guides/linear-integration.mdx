@@ -2,15 +2,10 @@
 title: Linear-integráció beállítása
 description: Jelentkezzen be a Linearbe, csatlakoztassa a munkaterület Linear-automatizálását, és válassza a Lineart az új jegyek jegykezelő szolgáltatójának.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/linear-integracio
-sourceHash: 659da2b1cb60ad87223fb94f802f79ef5c61598b
+sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
 ---
 
-A Linearnek két identitása van a Control Centerben, és mindkettő böngészős
-bejelentkezés: az Öné, ahhoz, amit Ön tesz, és a munkaterület Control
-Center-alkalmazása, ahhoz, amit az ügynökök és a pipeline-ok tesznek. A jegyek, a
-projektek, a hivatkozások, a közreműködők, a delegálás és a hozzárendelés mind a
-Control Center saját adatbázisán működik, külső szolgáltatás nélkül — lásd:
-[Jegyek létrehozása és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese/).
+A Linearnek két identitása van a Control Centerben, és mindkettő böngészős bejelentkezés: az Öné, ahhoz, amit Ön tesz, és a munkaterület Control Center-alkalmazása, ahhoz, amit az ügynökök és a pipeline-ok tesznek. A Control Center saját jegyeihez egyikre sincs szükség; lásd: [Jegyek létrehozása és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese/).
 
 ## Előfeltételek
 
@@ -28,9 +23,7 @@ Control Center saját adatbázisán működik, külső szolgáltatás nélkül �
    **Jegykezelés** kártyát
 2. Állítsa a **Jegykezelő szolgáltató** értékét **Linear**-re
 
-Az onnantól létrehozott jegyekre a rendszer ráírja a `provider: linear`
-bejegyzést. A **Helyi** a jegyeket a szerver saját adatbázisában tartja, és
-elrejti a Linear-sorokat: nincs mihez hitelesíteni.
+Az ezután létrehozott jegyek Linear-jegyek lesznek. A **Helyi** a jegyeket a szerver saját adatbázisában tartja, és elrejti a Linear-sorokat. A Jira és a ClickUp szerepel a listán, de még nem érhető el.
 
 ## Bejelentkezés a Linearbe
 
@@ -64,18 +57,11 @@ meg, nem egy személyként.
 A sor ekkor ezt mutatja: „Csatlakoztatva: _az Ön Linear-munkaterülete_”. Csak
 munkaterület-adminisztrátorok csatlakoztathatják vagy választhatják le.
 
-Az ügynök homokozójába nem kerül Linear-hitelesítő adat: az ügynökök a Control
-Center saját eszközein keresztül írnak jegyeket, amelyek előbb az **Írás külső
-követőbe** szabályt kérdezik meg.
+Az ügynökök a Control Center saját eszközein keresztül írnak jegyeket, amelyek előbb az **Írás külső követőbe** szabályt kérdezik meg.
 
 ## Saját Linear-alkalmazás regisztrálása
 
-Saját alkalmazást akkor használjon, ha a **Saját alkalmazások használata**
-lehetőséget választották. A szerver saját alkalmazása csak ebben az esetben érvényes:
-Control Center vagy egyéni Connect esetén a Connect kezeli a Linearot is, a szerver
-alkalmazása és szolgáltatói API-kulcsa pedig mentve marad, de nincs használatban. A
-saját alkalmazásokkal rendelkező munkaterület ([lent](#egy-munkaterület-saját-linear-alkalmazásának-beállítása))
-a saját alkalmazását használja, a szerver módjától függetlenül.
+Ha a **Saját alkalmazások használata** lehetőséget választotta, a saját alkalmazását használja; a Connect alatt a szerver alkalmazása és a szolgáltatói API-kulcs mentve marad, de nincs használatban.
 
 1. Hozzon létre egy OAuth-alkalmazást a
    [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
@@ -87,9 +73,7 @@ a saját alkalmazását használja, a szerver módjától függetlenül.
    `<server origin>/oauth/linear_app/callback`
 3. Illessze be a **Kliens-ID** értékét a Linear-blokkba
 
-Kliens titok nincs: a szerver PKCE-vel jelentkezik be. A Linear frissítő tokenjei
-30 nap használaton kívüli idő után lejárnak, ezért a szerver naponta egyszer
-frissít minden 20 napnál régebbi Linear-bejelentkezést.
+Nincs klienstitok: a szerver PKCE-vel jelentkezik be.
 
 Ugyanez a blokk egy opcionális **Szolgáltatási API-kulcsot** is elfogad. Ez a
 szerver saját Linear-hitelesítő adata az automatizáláshoz azokban a
@@ -114,7 +98,7 @@ kliensazonosító megadva, a Linear ki van kapcsolva ebben a munkaterületen, é
 szolgáltatási API-kulcsa csak itt használatos; kulcs nélkül a szinkronizáláshoz a **Linear csatlakoztatása automatizáláshoz**
 szükséges.
 
-**Saját alkalmazások használata** mindent lefed egyszerre: a GitHub, a Google Calendar és a GIF-keresés is csak a munkaterület saját alkalmazásain fut, mindegyik a szolgáltatója mellett, ugyanazon az oldalon beállítva. A munkaterület alkalmazásai közötti váltás, illetve a munkaterület kliensazonosítójának módosítása kijelentkezteti ebben a munkaterületen mindenkit a Linearból, és leválasztja az automatizálását. Az új alkalmazáson keresztül jelentkeznek be újra. A mentett mezők megmaradnak, ha a munkaterület más választásra vált, de csak a **Saját alkalmazások használata** alatt használják őket. A titkok csak írhatók: a kártya csak azt mutatja, van-e mentett titok. A szerver többi munkaterülete nem érintett.
+A munkaterület bejelentkezési alkalmazásainak váltása, vagy a munkaterület kliensazonosítójának módosítása mindenkit kijelentkeztet ebből a munkaterületből a Linearból, és leválasztja az automatizálását. A tagok újra az új alkalmazáson keresztül jelentkeznek be.
 
 ## Hibaelhárítás
 
@@ -141,7 +125,6 @@ Control Center-szerverhez van csatlakoztatva.
 
 - [Jegyek létrehozása és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese/)
 - [GitHub-integráció beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-integracio/)
-- [API-kulcsok kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/api-kulcsok/)
 
 ## Kapcsolódó fogalmak
 

@@ -2,10 +2,8 @@
 title: Diagnostiquer un agent
 description: Déroulez le journal d’exécution, la sonde d’adaptateur, l’état du serveur et les diagnostics de l’hôte lorsqu’un agent cesse de produire des exécutions.
 slug: fr-FR/manuel/guides/diagnostiquer-agent
-sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
+sourceHash: 44fd765dfcbeaf3e331aea8975346f28d9c3da6a
 ---
-
-Ce guide vous montre comment déterminer pourquoi un agent ne produit pas d’exécutions.
 
 Procédez de haut en bas : d’abord les exécutions de l’agent lui-même, puis son backend, puis le serveur, puis l’hôte.
 
@@ -13,68 +11,45 @@ Procédez de haut en bas : d’abord les exécutions de l’agent lui-même, pu
 
 **Paramètres → Espace de travail → Agents** → sélectionnez l’agent → **Journaux**.
 
-Chaque exécution affiche un badge d’état, une durée (« Running… » tant qu’elle est en cours), ses heures de début et de fin, son PID et l’adaptateur utilisé. **Vue** ouvre le flux d’événements brut de cette exécution. **Arrêter** tue un processus en cours et marque l’exécution « Killed by user » ; **Arrêter l'exécution** dans l’en-tête fait de même pour toutes les exécutions en cours de cet agent dans cet espace de travail. Vous ne voyez et n’arrêtez que les exécutions d’agents en cours dans les espaces de travail auxquels vous appartenez ; le propriétaire du serveur les voit et les arrête toutes.
+**Vue** ouvre le flux brut d’événements de l’exécution. **Arrêter** arrête une exécution en cours, et **Arrêter l'exécution** arrête toutes les exécutions actives de cet agent dans cet espace de travail.
 
 Interprétez ces informations ainsi :
 
-- **Aucune exécution du tout** — le lancement n’a jamais eu lieu. Les mentions dans le composeur sont `@` suivi de caractères de mot (lettres, chiffres, trait de soulignement). La résolution se fait par correspondance exacte ou par préfixe sur le nom de l’agent : `@code-reviewer` est donc analysé comme `code` et peut tout de même réveiller un agent nommé `code-reviewer`. Un nom contenant un espace ne peut pas être mentionné en un seul jeton. Passez ensuite à l’étape 2.
-- **Une exécution qui s’est terminée immédiatement en erreur** — ouvrez **Vue**. Un échec de lancement du backend apparaît ici comme une erreur de processus. « Ce serveur n’a pas de bac à sable : seul son propriétaire peut y lancer des agents. » signifie que la machine du serveur n’a pas de bac à sable du système d’exploitation et que vous n’en êtes pas le propriétaire ; voir [Configurer les politiques de bac à sable](/fr-FR/manuel/guides/politiques-de-bac-a-sable/#mon-exécution-dagent-a-été-refusée---ce-serveur-na-pas-de-bac-à-sable-).
-- **Une exécution bloquée sur « Running… »** — arrêtez-la, puis vérifiez le **Délai de silence (minutes)** de l’agent dans son onglet **Paramètres**. Un délai non défini utilise la valeur par défaut du mode.
-- **Une exécution terminée sans sortie utile** — l’état du journal d’exécution reste `completed` pour une exécution qui s’est terminée sans son livrable déclaré ; le signal fiable est le texte du résumé, et non le badge.
-
-L’onglet Journaux n’affiche aucun coût. Pour les dépenses, utilisez le tableau par agent dans **Observabilité → Aperçu**.
+- **Aucune exécution du tout.** Le message n’a jamais atteint l’agent. Vérifiez que votre message le mentionnait avec `@` et son nom, puis passez à l’étape 2.
+- **Une exécution qui s’est terminée tout de suite par une erreur.** Ouvrez **Vue**. Un backend qui n’a pas pu se lancer apparaît ici comme une erreur de processus. « Ce serveur n’a pas de bac à sable : seul son propriétaire peut y lancer des agents. » signifie que la machine du serveur ne dispose d’aucun bac à sable du système d’exploitation et que vous n’en êtes pas le propriétaire ; voir [Configurer les politiques de bac à sable](/fr-FR/manuel/guides/politiques-de-bac-a-sable/#mon-exécution-dagent-a-été-refusée---ce-serveur-na-pas-de-bac-à-sable-).
+- **Une exécution bloquée sur « Running… ».** Arrêtez-la, puis vérifiez le **Délai de silence (minutes)** de l’agent sous **Avancé** dans son onglet **Paramètres**.
+- **Une exécution terminée sans résultat utile.** Le statut indique seulement que l’exécution s’est terminée ; lisez son résumé pour voir si elle a fait le travail.
 
 ## 2. Vérifier le backend de l’agent
 
-**Paramètres → Serveur → Fournisseurs de modèles** (`/settings/server/providers`).
+**Paramètres → Serveur → Fournisseurs de modèles**.
 
-La liste **Exécuteurs détectés** montre chaque adaptateur avec le résultat de sa sonde — une version installée, « Vérification… » ou « Non trouvé » — ainsi que le chemin résolu et les puces de capacités d’une CLI détectée. Cliquez sur **Actualiser** dans l’en-tête de la page pour relancer la détection.
-
-La sonde s’exécute sur la machine qui héberge `cc_server`, et non sur celle que vous consultez. Si vous êtes sur le client web ou un appareil associé, « Non trouvé » signifie que la CLI est absente de l’hôte du serveur.
+La liste **Exécuteurs détectés** affiche le résultat de la sonde de chaque adaptateur (une version installée, **Vérification…** ou **Non trouvé**) ainsi que son chemin. Cliquez sur **Actualiser** pour relancer la sonde. La sonde s’exécute sur la machine qui héberge le serveur, et non sur celle que vous consultez : « Non trouvé » sur le client web ou un appareil associé signifie que la CLI est absente de l’hôte du serveur.
 
 Deux points à confirmer :
 
-- **L’agent a bien un adaptateur défini.** Un agent dont l’adaptateur est vide est lancé sur **Control Center (built-in)** et le journal d’exécution enregistre `cc-harness`, ce qui permet à la transcription de nommer ce qui a été exécuté. Sans modèle non plus, il demande à Anthropic son modèle par défaut — ce qui échoue avec `No credential for provider "anthropic"` si vous n’avez pas connecté de compte Anthropic. Les spécialistes préchargés sont livrés sans adaptateur.
-- **L’adaptateur intégré a un modèle.** Sa liste de modèles provient en direct des fournisseurs connectés plus bas sur la même page : un fournisseur sans identifiant enregistré ne contribue aucun modèle.
+- **L’agent a un adaptateur.** Un agent sans adaptateur s’exécute sur **Control Center (built-in)**. Sans modèle non plus, il demande à Anthropic son modèle par défaut, ce qui échoue avec `No credential for provider "anthropic"` sauf si vous avez connecté un compte Anthropic.
+- **L’adaptateur intégré a un modèle.** Sa liste de modèles provient en direct des fournisseurs connectés plus bas sur cette même page ; un fournisseur sans identifiant enregistré n’apporte aucun modèle.
 
-Le catalogue d’adaptateurs lui-même est figé — il n’existe aucun moyen d’enregistrer un nouvel adaptateur. Ce que vous pouvez modifier ici, adaptateur par adaptateur, ce sont ses arguments de lancement et ses variables d’environnement. Notez qu’une surcharge d’environnement propre à un adaptateur l’emporte silencieusement sur un compte de fournisseur connecté lors de la résolution des identifiants.
+Les **Arguments supplémentaires** et les **Variables d'environnement** que vous définissez par adaptateur sur cette page restent sur votre appareil et n’atteignent pas les exécutions.
 
 ## 3. Vérifier le serveur
 
-**Paramètres → Serveur → Connexion et état** (`/settings/server/connection`) indique à quel serveur ce client parle et ce qu’il remonte.
+**Paramètres → Serveur → Connexion et état** indique à quel serveur ce client parle et ce qu’il remonte.
 
-Pour un serveur sans interface, `GET /healthz` fournit les mêmes informations sans client. Il est non authentifié et ouvert au CORS par conception :
+Pour un serveur sans interface, `GET /healthz` fournit les mêmes informations sans client, et sans connexion :
 
 ```
 curl http://localhost:9030/healthz
 ```
 
-Il renvoie l’état du serveur, sa durée de fonctionnement en secondes, le nombre de connexions actives, le port d’écoute, la version de build et le SHA git, la version du schéma de l’espace de travail, la version du catalogue RPC, l’id, le nom et l’empreinte d’identité du serveur, si l’écoute est non sécurisée, et un bloc `codeGraph` avec les compteurs `watching` / `indexing` / `pending`. Lorsqu’un cache a vu du trafic, il inclut aussi un bloc `caches` ; un serveur de démonstration ajoute `demo: true`.
-
-Deux choses à savoir lorsqu’une modification « marche dans les tests mais pas dans l’application » :
-
-- L’application de bureau lance en priorité un binaire `cc_server` **précompilé** plutôt que les sources. Une nouvelle opération RPC ou un nouvel outil MCP n’apparaît qu’après la recompilation du binaire, et le journal de démarrage émet un avertissement lorsque le SHA git du processus enfant diffère de celui de l’application.
-- L’application de bureau tue un serveur lancé qui n’a pas affiché sa bannière de disponibilité dans les 20 secondes et bascule sur un écran d’erreur.
-
 ## 4. Vérifier l’hôte
 
-**Paramètres → Serveur → Maintenance** s’ouvre sur **Diagnostics et confidentialité** (`/settings/server/maintenance?section=diagnostics`), la partie de la page propre à l’hôte. Elle contient :
+**Paramètres → Serveur → Maintenance** s’ouvre sur **Diagnostics et confidentialité** :
 
-- **Bac à sable** — l’interrupteur principal, le backend détecté et une indication d’installation. Seul le backend détecté provient du serveur ; voir l’avertissement ci-dessous.
-- **Recherche sémantique** — le cycle de vie du modèle d’embedding local : installé, en cours de téléchargement avec un pourcentage, non installé ou en erreur d’installation. Tant qu’il n’est pas installé, la recherche dans la mémoire et le code reste limitée aux mots-clés.
-- **Comportement du système** — garder l’ordinateur éveillé pendant l’exécution des agents.
-- **Niveau de journalisation** — augmentez-le avant de reproduire une défaillance.
-- **Confidentialité** — si le contenu brut des diffs peut être transmis au modèle de l’agent et si les rapports de plantage sont envoyés.
-
-**Rétablir les valeurs par défaut de l'appareil**, à côté du titre, rétablit ce que cet appareil conserve pour cette partie de la page : le bac à sable activé avec le back-end choisi automatiquement, garder l’ordinateur éveillé activé, la journalisation désactivée. Il laisse les deux interrupteurs de confidentialité tels que vous les avez réglés, et il est désactivé tant que rien ne diffère des valeurs par défaut.
-
-:::caution[Cette section décrit l’hôte ; ses contrôles sont côté client]
-Détection et application concordent : là où le détecteur signale un backend natif, les exécutions d’agents sur cet hôte y sont réellement enveloppées. Mais le détecteur est la seule chose active de cette section. L’interrupteur principal et le sélecteur de backend sont des préférences stockées sur votre appareil, et le serveur n’en lit aucun — son propre interrupteur est `--sandbox` (`on` par défaut, `off` pour s’en désengager).
-
-Un avertissement ici mérite donc d’être traité. Sur un hôte sans backend, c’est la raison pour laquelle quelqu’un d’autre que le propriétaire du serveur ne peut pas lancer d’agents du tout. Pour confirmer l’état du serveur, lisez son journal de démarrage : il affiche `agent sandbox ON` avec la note sur le backend, `no OS-native agent sandbox on this host` avec une indication d’installation, ou `agent sandbox DISABLED by --sandbox off`, et sa ligne d’exposition porte `sandbox=native`, `sandbox=unavailable` ou `sandbox=off`. `GET /healthz` ne contient aucun champ de bac à sable.
-
-Là où il n’y a pas de backend (toujours sous Windows, sous Linux ou WSL2 sans `bwrap` ni `socat`), seules les exécutions dont le propriétaire du serveur répond démarrent, et celles des autres sont refusées. Les exécutions qui démarrent là, et toutes celles sous `--sandbox off`, ne sont **pas** isolées et ce qui les encadre, c’est l’arbre de travail propre à la conversation, son jeton de forge en lecture seule et la passerelle de push, les garde-fous d’action, l’assainissement de l’environnement et la surface d’outils que son mode autorise.
-:::
+- **Bac à sable** : indique si cette machine dispose d’un bac à sable du système d’exploitation, et lequel. Pour vérifier ce que le serveur lui-même applique, voir [Vérifier si vos exécutions d’agent sont isolées](/fr-FR/manuel/guides/politiques-de-bac-a-sable/#vérifier-si-vos-exécutions-dagent-sont-isolées).
+- **Recherche sémantique** : indique si le modèle d’embedding local est installé. Tant qu’il ne l’est pas, la recherche dans la mémoire et le code reste limitée aux mots-clés.
+- **Niveau de journalisation** : augmentez-le avant de reproduire une défaillance.
 
 ## Défaillances courantes
 
@@ -86,23 +61,19 @@ Installez la CLI **sur l’hôte du serveur**, puis cliquez sur **Actualiser** s
 
 Lisez ce que git ou l’agent a affiché. `Control Center policy: …` signifie qu’une règle d’action l’a refusé ou qu’une approbation est restée sans réponse : vérifiez **Pousser vers un dépôt distant** et **Ouvrir une pull request** sous **Paramètres → Espace de travail → Autorisations des agents**. Si git indique que Control Center n’a aucun identifiant GitHub capable de pousser, installez la GitHub App sur ce dépôt ou connectez GitHub.
 
-### La recherche sémantique ne renvoie rien d’utile
-
-Vérifiez **Paramètres → Serveur → Maintenance → Recherche sémantique**. Tant que le modèle d’embedding n’est pas installé, la recherche ne porte que sur les mots-clés. Les lignes écrites avant l’installation du modèle ne sont jamais rétro-remplies : elles restent limitées aux mots-clés même après.
-
 ### Le serveur refuse de démarrer
 
-Les bibliothèques natives sont requises et il n’existe aucun mode dégradé. Une dylib manquante, ou un exécuteur du mode code manquant (`bin/codemode/cc_codemode`), fait refuser le démarrage à `cc_server`, qui nomme le fautif dans l’erreur. Préparez les natives avec `scripts/natives/build_natives.sh` et recompilez le binaire du serveur avec `scripts/build_server.sh`.
+Une bibliothèque native manquante, ou un exécuteur du mode code manquant, fait refuser le démarrage au serveur, qui nomme le fichier manquant. Il n’existe aucun mode dégradé : réinstallez, ou, pour une compilation depuis les sources, préparez les natives avec `scripts/natives/build_natives.sh` puis recompilez avec `scripts/build_server.sh`.
 
 ### Un script a échoué, ou le mode code n’est pas proposé
 
-Pour voir ce qu’a fait un script du [mode code](/fr-FR/manuel/concepts/mode-code/), ouvrez son enregistrement depuis **Ouvrir l'enregistrement** sur sa ligne dans la conversation, ou depuis **Observabilité → Exécutions de code**. L’enregistrement indique en termes simples comment le script s’est terminé (temps épuisé, temps processeur épuisé, limite de mémoire atteinte, erreur levée) et liste chaque appel d’outil effectué, avec l’indication que les garde-fous l’ont autorisé, qu’une personne l’a approuvé ou qu’il a été refusé.
+Pour voir ce qu’a fait un script du [mode code](/fr-FR/manuel/concepts/mode-code/), ouvrez l’enregistrement du script depuis **Ouvrir l'enregistrement** sur sa ligne dans la conversation, ou depuis **Exécutions de code** sur la page **Observabilité**.
 
-Si l’agent ne dispose pas du tout de l’outil `repl`, ouvrez **Paramètres → Espace de travail → Mode code**. Sous **Statut**, **Sur ce serveur** indique **Disponible** ou **Indisponible** ; **Indisponible** signifie que le serveur ne peut pas verrouiller l’exécuteur de scripts sur son hôte, et la page indique la raison. Le journal de démarrage du serveur contient la même ligne (`code_mode=…`). Une exécution sans espace de travail, dont les limites de l’espace de travail n’ont pas pu être lues ou dont le journal n’a pas pu être écrit ne reçoit pas non plus de `repl` et appelle ses outils directement.
+Si l’agent n’a aucun outil `repl`, ouvrez **Paramètres → Espace de travail → Mode code**. Ici, **Indisponible** signifie que le serveur ne peut pas exécuter de scripts sur son hôte, et la page en cite la raison. Le journal de démarrage du serveur contient la même ligne (`code_mode=…`).
 
 ### Une action est refusée silencieusement
 
-Une décision de garde-fou `prompt` sans approbateur connecté est refusée, par conception. Vérifiez les règles de l’espace de travail dans **Paramètres → Espace de travail → Autorisations des agents**.
+Une demande d’approbation sans réponse est comptée comme refusée à l’expiration de son délai d’attente. Vérifiez les règles de l’espace de travail dans **Paramètres → Espace de travail → Autorisations des agents**.
 
 ## Guides connexes
 

@@ -1,6 +1,10 @@
+import 'dart:async';
+
+import 'package:cc_domain/core/domain/value_objects/forge_connection.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_access.dart';
 import 'package:cc_domain/features/service_status/domain/entities/github_service_status.dart';
+import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/forge/providers/forge_providers.dart';
 import 'package:control_center/features/inbox/presentation/widgets/inbox_empty_state.dart';
 import 'package:control_center/features/pr_review/providers/pr_list_providers.dart';
@@ -36,8 +40,13 @@ Widget _wrap({
   String login = 'samuelalev',
   List<GitHubStatusIncident> incidents = const [],
   List<RepoAccessIssue> inaccessible = const [],
+  Future<List<ForgeConnection>>? connections,
 }) => ProviderScope(
   overrides: [
+    // Settled by default: an empty login then means "asked, none found".
+    forgeConnectionsProvider.overrideWith(
+      (ref) => connections ?? Future.value(const <ForgeConnection>[]),
+    ),
     githubStatusProvider.overrideWithValue(
       AsyncValue.data(_status(indicator, incidents: incidents)),
     ),
@@ -208,6 +217,32 @@ void main() {
         findsNothing,
         reason: 'a healthy GitHub is not the culprit, so do not point there',
       );
+    });
+
+    // Right after connecting to a server the identity read is in flight: an
+    // empty login is "not answered yet", not a failed confirmation.
+    testWidgets('shows a spinner while the identity is still being read', (
+      tester,
+    ) async {
+      final pending = Completer<List<ForgeConnection>>();
+      await tester.pumpWidget(
+        _wrap(
+          indicator: GitHubStatusIndicator.none,
+          login: '',
+          connections: pending.future,
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byType(CcSpinner), findsOneWidget);
+      expect(find.text("Couldn't confirm your GitHub account"), findsNothing);
+      expect(find.text("You're all caught up"), findsNothing);
+
+      pending.complete(const []);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CcSpinner), findsNothing);
+      expect(find.text("Couldn't confirm your GitHub account"), findsOneWidget);
     });
 
     // The state the operator actually hit: GitHub degraded AND the login

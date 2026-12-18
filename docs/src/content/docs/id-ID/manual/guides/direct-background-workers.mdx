@@ -2,90 +2,40 @@
 title: Arahkan pekerja latar belakang
 description: Gunakan mode vibe untuk berhenti mengerjakan sendiri pekerjaannya dan mulai mengarahkan beberapa agen yang mengerjakannya secara paralel.
 slug: id-ID/panduan-pengguna/panduan-praktis/arahkan-pekerja-latar-belakang
-sourceHash: a7c6408d7dcb42a172dbfec72a206680229d69b4
+sourceHash: 0210e0414d0240dd3668358daf6e028451a74883
 ---
 
-Panduan ini menunjukkan cara menjalankan sebuah percakapan sebagai **pengarah**, bukan sebagai pekerja: sesi membaca dan memverifikasi, sementara agen-agen latar belakang yang melakukan penyuntingan.
+Dalam mode vibe, agen percakapan menjadi **pengarah**: ia membaca dan memverifikasi, sementara pekerja latar belakang melakukan pengeditan. Mode vibe memerlukan harness bawaan (**Control Center (built-in)**).
 
-## Apa yang berubah saat Anda mengetik `/vibe`
+## Mulai sesi yang diarahkan
 
-Ada dua hal, dan hanya yang pertama yang ditegakkan oleh mekanismenya:
-
-1. **Alat milik sesi itu sendiri turun menjadi hanya-baca**, ditambah lima verb pekerja. Satu-satunya cara sesi memengaruhi repo adalah melalui seorang pekerja, dan satu-satunya cara sesi mengetahui apa yang terjadi adalah dengan membaca berkas yang disentuh pekerja.
-2. **Sesi diberi tahu untuk memverifikasi dengan membaca, bukan dengan mempercayai.** Laporan seorang pekerja adalah klaim tentang apa yang dikerjakannya, bukan bukti bahwa pekerjaan itu berhasil.
-
-Yang pertama adalah yang menanggung beban. Pengarah yang masih bisa menjalankan grep dan menyunting akan mengerjakan sendiri pekerjaan itu saat tertekan, dan itulah mode kegagalan yang ingin dicegah oleh mekanisme ini.
+Ketik `/vibe` dan tugasnya di composer:
 
 ```
 /vibe migrate the auth module to the new session API
 ```
 
-## Pekerja dimulai dalam keadaan kosong
+Pengarah hanya mempertahankan alat hanya-baca dan lima verba pekerja, sehingga satu-satunya cara ia dapat mengubah repositori adalah melalui pekerja. Ia diminta untuk memverifikasi dengan membaca file yang disentuh pekerja, bukan dengan mempercayai laporan pekerja.
 
-Seorang pekerja belum pernah melihat percakapan Anda dan tidak akan pernah. Instruksi adalah seluruh konteksnya.
+## Tulis instruksi yang dapat ditindaklanjuti pekerja
 
-Itulah yang membuat pola ini murah — dua puluh pekerja yang masing-masing memegang riwayat pengarah akan memakan konteks dua puluh kali lipat konteks pengarah — dan itu juga satu hal yang membuat instruksi sulit ditulis. "Sekarang kerjakan yang satu lagi juga" terbaca sebagai perintah yang lengkap bagi pengarah dan tidak berarti apa-apa bagi sesi yang baru.
-
-Instruksi yang baik menyebutkan berkas, perintah, dan definisi selesai:
+Pekerja belum pernah melihat percakapan Anda. Instruksinya adalah seluruh konteksnya, jadi instruksi yang baik menyebutkan file, perintah, dan apa arti selesai:
 
 > Di dalam `lib/features/auth/`, ganti setiap pemanggilan `SessionStore.read(key)` dengan `SessionStore.get(key)`. Metode baru mengembalikan `Future<String?>` sedangkan metode lama mengembalikan `String?`, sehingga pemanggilnya memerlukan `await`. Jalankan `fvm flutter analyze lib/features/auth` setelah selesai dan laporkan galat apa pun yang tidak dapat Anda perbaiki.
 
-## Lima verb
-
-| Verb | Apa fungsinya |
-| ---- | ------------- |
-| `vibe_spawn` | Memulai seorang pekerja berdasarkan sebuah instruksi. **Langsung kembali.** |
-| `vibe_list` | Tingkat, status, waktu berlalu, dan hasil terakhir untuk semua pekerja |
-| `vibe_send` | Giliran lanjutan untuk pekerja yang sudah selesai |
-| `vibe_wait` | Memblokir sampai satu pekerja selesai |
-| `vibe_kill` | Menghentikan satu pekerja |
-
-Peluncuran bersifat asinkron karena desainnya memang begitu. Pengarah yang memblokir pada setiap peluncuran menjalankan pekerja satu per satu, yang merupakan cara lebih lambat untuk melakukan apa yang sudah dikerjakannya sendiri. Gunakan `vibe_wait` hanya saat Anda benar-benar tidak dapat melanjutkan tanpa jawaban tertentu.
-
-## Dua tingkat
-
-| Tingkat | Untuk |
-| ------- | ----- |
-| `fast` | Pekerjaan mekanis dengan spesifikasi yang jelas — penyuntingan, penggantian nama, draf, eksekusi perintah |
-| `good` | Desain, pertimbangan, atau peninjauan atas apa yang dihasilkan pekerja `fast` |
-
-Pola yang umum adalah menyebarkan beberapa pekerja `fast` ke berkas-berkas yang independen, lalu meluncurkan satu pekerja `good` untuk meninjau apa yang mereka kerjakan bersama.
-
-## Memverifikasi
-
-Bagian inilah yang menentukan apakah pola ini berguna sama sekali.
-
-```
-vibe_list
-→ w1 [fast] auth-migrate — done (48s): Edited lib/features/auth/session.dart …
-  w2 [fast] tests — running (12s)
-```
-
-Lalu **bacalah berkas yang disebutkannya**. Pengarah memiliki `read`, `search`, `lsp`, dan `ast_grep`; itulah inti dari mempertahankannya. Pengarah yang menelan laporan itu mentah-mentah hanyalah peringkas optimisme agen-agen lain.
-
-`lsp(action: "diagnostics", file: "*")` setelah satu putaran pekerja biasanya adalah pemeriksaan tunggal yang tercepat.
-
-## Saat pekerja kehilangan jejak
-
-Matikan dan tulis instruksi baru. Instruksi baru yang sudah diperbaiki lebih murah daripada berdebat, dan `vibe_send` hanya berfungsi pada pekerja yang sudah menyelesaikan gilirannya.
-
-```
-vibe_kill(worker_id: "w2")
-vibe_spawn(brief: "…corrected…", label: "tests", tier: "fast")
-```
-
 ## Batasan
 
-- **Delapan pekerja serentak.** Ini plafon pengeluaran, bukan batas teknis: masing-masing adalah sesi model yang utuh, dan pengarah yang menyebarkan dua puluh pekerja sudah berhenti memantau apa yang sedang dilakukan semuanya.
-- **Tidak ada pekerja yang hidup lebih lama daripada modenya.** Saat run berakhir, semuanya dihentikan dan transkrip menyebutkan berapa jumlahnya. Agen latar belakang yang masih menyunting berkas setelah percakapan beralih ke hal lain adalah satu kegagalan yang tidak boleh terjadi di sini.
-- **Di balik layar, pekerja adalah subagen biasa.** Batas kedalaman yang sama, kebijakan pagar pengaman yang sama, anak log run yang sama. Vibe mengubah siapa yang mengemudikannya, bukan apa yang boleh mereka lakukan — jadi prompt persetujuan tetap muncul untuk panggilan tulis dan exec milik pekerja.
+- **Delapan pekerja sekaligus.**
+- **Tidak ada pekerja yang bertahan melampaui run.**
+- **Pekerja mengikuti pagar pengaman run**, sehingga permintaan persetujuan tetap muncul untuk penulisan dan perintah pekerja.
 
-## Kapan tidak menggunakannya
+Mode vibe cocok untuk pekerjaan yang terbagi menjadi instruksi independen. Jika satu langkah memerlukan keluaran langkah sebelumnya, gunakan [pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/) atau [orkestrasi](/id-ID/panduan-pengguna/panduan-praktis/jalankan-orkestrasi/).
 
-Mode vibe ditujukan untuk pekerjaan yang terurai menjadi instruksi-instruksi yang independen. Jika langkah berikutnya bergantung pada keluaran langkah sebelumnya, Anda sedang mendeskripsikan [pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/) atau [orkestrasi](/id-ID/panduan-pengguna/panduan-praktis/jalankan-orkestrasi/), dan keduanya mengungkapkan dependensi dengan benar alih-alih membuat pengarah menyimulasikannya dengan `vibe_wait`.
+## Panduan terkait
 
-## Terkait
+- [Jalankan agen secara paralel](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/): cara lain untuk menyebarkan pekerjaan
+- [Alat agen bawaan](/id-ID/panduan-pengguna/referensi/alat-agen/): verb dan argumennya
 
-- [Jalankan agen secara paralel](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/) — cara-cara lain untuk menyebarkan pekerjaan
-- [Orkestrasi](/id-ID/panduan-pengguna/konsep/orkestrasi/) — saat pekerjaan memiliki bentuk
-- [Alat agen bawaan](/id-ID/panduan-pengguna/referensi/alat-agen/) — verb beserta argumennya
+## Konsep terkait
+
+- [Orkestrasi](/id-ID/panduan-pengguna/konsep/orkestrasi/): saat pekerjaan memiliki bentuk tertentu

@@ -2,15 +2,10 @@
 title: Se connecter à un serveur distant
 description: Pointez l'application de bureau ou le client web vers un cc_server exécuté ailleurs et basculez d'un serveur à l'autre sans redémarrer.
 slug: fr-FR/manuel/guides/connecter-serveur-distant
-sourceHash: 89f3745faa7bf8228d8df77a07a9f3742d4c3df2
+sourceHash: 51d48768dd7bdf6bff72954edd3033c02f4651a9
 ---
 
-Tout client est un moteur de rendu au-dessus d'un `cc_server` qui détient les
-données. L'application de bureau peut en exécuter un en son sein ; l'application
-web sur [app.usectrl.dev](https://app.usectrl.dev) ne le peut pas, car un onglet
-de navigateur ne peut pas héberger de serveur. Dans un cas comme dans l'autre, ce
-guide pointe un client vers un serveur exécuté ailleurs — une petite machine, une
-VM cloud, un serveur de build.
+Connectez l’application de bureau ou l’application web à un `cc_server` qui tourne ailleurs : une petite machine, une VM dans le cloud, un serveur de build.
 
 ## Prérequis
 
@@ -19,27 +14,9 @@ VM cloud, un serveur de build.
 
 ### Vérifier que le serveur est joignable
 
-Un serveur local n'a besoin de rien : `ws://localhost:9030/rpc` fonctionne aussi
-bien depuis le bureau que depuis le navigateur, car les navigateurs considèrent la
-boucle locale comme une origine fiable.
+Un serveur local n’a besoin de rien : `ws://localhost:9030/rpc` fonctionne aussi bien depuis le bureau que depuis le navigateur.
 
-Un serveur sur une autre machine, lui, est différent. `app.usectrl.dev` est servi
-en HTTPS, si bien que le navigateur n'ouvrira une socket `wss://` qu'avec un
-certificat auquel il fait déjà confiance — et `cc_server` refuse d'emblée de se
-lier à une adresse autre que la boucle locale sans TLS. Fournissez-lui l'un des
-éléments suivants :
-
-- un certificat directement, avec `--tls-cert` et `--tls-key`
-- un proxy inverse qui termine le TLS en amont, le serveur étant démarré avec `--insecure` (en clair entre le proxy et le serveur sur l'écouteur externe, sur un réseau de confiance uniquement ; cela ne désactive pas la session client chiffrée obligatoire)
-- un tunnel ou un VPN qui fournit le certificat — Tailscale, cloudflared ou équivalent. **Paramètres → Serveur → Connexion et état** propose l'activation du tunnel intégré sous **Partager ce serveur**.
-
-Deux réglages côté serveur sont faciles à manquer. Derrière un proxy, un NAT ou un
-tunnel, définissez `--public-url` sur l'adresse que les clients doivent réellement
-joindre — par défaut, elle correspond à la liaison locale, si bien que sans ce
-réglage, les clients essaient le mauvais hôte. Et si vous hébergez votre propre
-copie de la version web, ajoutez son origine à `--allowed-origins`, qui ne
-contient par défaut que `https://app.usectrl.dev` ; la boucle locale et les
-clients natifs sont toujours autorisés.
+Un serveur situé sur une autre machine doit être joignable en `wss://` avec un certificat que le navigateur approuve : son propre certificat, un proxy qui termine le TLS ou un tunnel. Derrière un proxy, un NAT ou un tunnel, il faut aussi définir `--public-url` sur l’adresse que vous appelez. Voir [Démarrer le serveur](/fr-FR/manuel/guides/executer-serveur-sans-interface/#démarrer-le-serveur).
 
 ## Connecter l'application de bureau
 
@@ -57,74 +34,31 @@ Sur un poste de bureau qui exécute déjà son propre serveur :
 2. Cliquez sur **Ajouter un serveur**. Saisissez l'URL du serveur (`wss://host:9030/rpc`) et soit un code d'invitation, soit, sous **Utiliser une clé d'appairage**, un identifiant d'appareil et une clé d'appairage. Le bouton suffixe du champ d'URL découvre les instances `cc_server` sur votre réseau local ou votre tailnet.
 3. Cliquez sur **Se connecter**, puis sur **Basculer** dans la ligne du nouveau serveur.
 
-La bascule s'effectue à chaud : l'application se reconstruit autour de la nouvelle
-session sur place, sans redémarrage. Si la connexion échoue, vous restez sur le
-serveur actuel et voyez l'erreur. La ligne du serveur sur lequel vous êtes n'a pas
-d'action **Basculer** ; le serveur local est la première ligne, intitulée
-**Exécuter dans cette application**.
+La bascule s’effectue à chaud : l’application se reconstruit autour de la nouvelle session, sans redémarrage. Si la connexion échoue, vous restez sur le serveur actuel et voyez l’erreur. La première ligne est le serveur local, intitulée **Exécuter dans cette application**.
 
-Une fois la bascule effectuée, le bureau ne détient plus de base de données.
-Chaque écran lit et écrit via le serveur distant par une session WebSocket
-signée et chiffrée de bout en bout ; la même protection s'applique en boucle
-locale et via le relais.
+Le panneau flottant **Activité du serveur** affiche la progression de la connexion et conserve une étape en échec avec ses **Détails techniques**.
 
 ## Connecter le client web
 
-La version web est toujours distante.
-
 1. Ouvrez [app.usectrl.dev](https://app.usectrl.dev), ou votre propre copie de la version web.
 2. Cliquez sur **Se connecter à un serveur** et saisissez l'URL du serveur, plus soit un code d'invitation, soit, sous **Utiliser une clé d'appairage**, un identifiant d'appareil et une clé d'appairage. **Coller un lien d'appairage** accepte à la place un lien d'invitation ou d'appairage.
-3. Cliquez sur **Se connecter**. Le client joint le serveur et affiche la même interface que le bureau.
+3. Cliquez sur **Se connecter**.
 
-Si un lien profond d'appairage figure dans l'URL, la boîte de dialogue de connexion
-s'ouvre avec ses champs préremplis, pour que vous puissiez vérifier le serveur avant
-de cliquer sur **Se connecter**. La
-clé d'appairage voyage dans le **fragment d'URL**, que les navigateurs n'envoient
-jamais au serveur qui héberge la page. Traitez le lien comme un secret et faites
-confiance à la page qui sert le client web : le fragment ne protège pas contre du
-code de page malveillant.
-
-:::note[Médias, éditeurs et sécurité]
-Les médias (avatars, images du fil, captures d'écran de PR), les transferts de
-sauvegarde et le trafic de l'éditeur intégré passent par le tunnel de ressources
-chiffré, et non par des routes HTTP publiques lisibles. L'éditeur de navigateur
-de confiance s'exécute sur l'origine propre à l'application web ; son service
-worker achemine les requêtes par la session chiffrée authentifiée vers le backend
-code-server sur `cc_server`. Hébergez le client web en HTTPS ou sur une boucle
-locale sécurisée pour que les service workers soient disponibles. Les clients
-natifs utilisent une façade en boucle locale à portée de capacités.
-
-Seul le propriétaire du serveur peut ouvrir l'éditeur code-server intégré : il s'exécute sur le serveur, sous l'utilisateur propre au serveur. Une session appartient à l'appareil et à la personne qui l'ont ouverte. Elle s'ouvre avec la confiance dans l'espace de travail de VS Code activée, si bien que VS Code demande avant de faire confiance à un dossier, et avec les tâches automatiques désactivées. Les autres conservent l'éditeur intégré à fichier unique et les vues de fichiers.
-:::
-
-### Ce que le navigateur ne fait pas
-
-Le client web lit et écrit sur le même serveur que le bureau, mais quelques
-surfaces nécessitent une fenêtre native ou les périphériques propres à la machine :
-
-- aucune notification toast du système d'exploitation, aucun son de notification ni rail de bannières d'ambiance (le centre de notifications intégré fonctionne toujours)
-- aucune découverte de serveurs sur le réseau local ou le tailnet dans la boîte de dialogue **Ajouter un serveur**
-- aucun lecteur d'articles intégré — les articles du fil d'actualités s'ouvrent dans un nouvel onglet
-- impossible de relancer un résumé de réunion ni d'en annuler un en cours de traitement
-
-Deux fonctions se comportent différemment plutôt que d'être absentes.
-L'**enregistrement** de réunion fonctionne dans le navigateur, en capturant votre
-microphone ainsi qu'un partage d'écran comportant une piste audio. Le bouton portant le nom de votre éditeur (par exemple **Ouvrir dans VS Code**) demande au serveur de lancer l'éditeur sur
-l'affichage du _serveur_, il n'est donc proposé qu'au propriétaire du serveur, et le bouton se masque face à un hôte sans
-interface où aucun éditeur n'est installé.
+Si un lien d’appairage a ouvert la page, la boîte de dialogue de connexion s’ouvre avec ses champs remplis, pour que vous puissiez vérifier le serveur avant de cliquer sur **Se connecter**. Traitez le lien comme un secret : il contient la clé d’appairage.
 
 ## Résolution des problèmes
 
-- **La connexion expire** : le serveur doit être joignable depuis le client. Vérifiez la liaison (`--bind any`), l'ouverture du port et que `--public-url` désigne l'adresse que le client peut réellement joindre. Sur l'internet ouvert, TLS est obligatoire — une liaison en clair sur une adresse autre que la boucle locale est refusée au démarrage, sauf si le serveur a été démarré avec `--insecure` derrière un proxy.
+- **La connexion expire** : vérifiez la liaison (`--bind any`), que le port est ouvert et que `--public-url` désigne l’adresse que le client peut réellement joindre.
 - **Le navigateur refuse de se connecter alors qu'un client natif fonctionne** : l'origine du navigateur ne figure pas dans la liste `--allowed-origins` du serveur. Par défaut, seule `https://app.usectrl.dev` est autorisée (plus la boucle locale).
-- **L'identité du serveur a changé** : le client rejette une empreinte qui diffère de son épinglure enregistrée. Vérifiez l'identité du serveur hors bande et associez de nouveau par un canal fiable ; n'ignorez pas l'avertissement et ne basculez pas vers un client plus ancien ou en clair.
-- **Clé d'appairage rejetée** : relancez `cc_server pair` sur le serveur pour renouveler la clé de cet appareil, puis saisissez la nouvelle. Un appareil révoqué constate la disparition de son identifiant et échoue en refusant l'accès ; la révocation coupe une session active en quelques secondes.
-- **Mauvais espace de travail** : l'espace de travail fait partie de l'URL (`/workspaces/:workspaceId/…`) et accompagne chaque appel, si bien que changer d'espace de travail dans un client ne modifie que votre propre vue. Vous ne pouvez atteindre que les espaces de travail dont vous êtes membre — tout le reste est refusé par « Not a member of this workspace ». Voir [Espaces de travail et isolation](/fr-FR/manuel/concepts/espaces-de-travail/).
+- **Le port du serveur est déjà utilisé** : un autre `cc_server`, souvent le serveur local d’un bureau, occupe le port. Arrêtez-le ou démarrez le serveur sur un autre `--port`.
+- **L’identité du serveur a changé** : le client rejette une empreinte qui diffère de son épinglure enregistrée. Vérifiez l’identité du serveur hors bande et associez-le de nouveau par un canal de confiance.
+- **Clé d’appairage rejetée** : relancez `cc_server pair` sur le serveur pour renouveler la clé de cet appareil, puis saisissez la nouvelle. Un identifiant révoqué ou expiré cesse de fonctionner immédiatement.
+- **« Pas membre de cet espace de travail »** : vous ne pouvez atteindre que les espaces de travail dont vous êtes membre. Demandez à un administrateur de l’espace de travail de vous inviter. Voir [Espaces de travail et isolation](/fr-FR/manuel/concepts/espaces-de-travail/).
 
 ## Guides connexes
 
 - [Exécuter un serveur sans interface](/fr-FR/manuel/guides/executer-serveur-sans-interface/)
-- [Associer un appareil](/fr-FR/manuel/guides/associer-appareil/) : la voie du relais téléphonique
+- [Associer un appareil](/fr-FR/manuel/guides/associer-appareil/)
 
 ## Concepts connexes
 

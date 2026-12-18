@@ -6,11 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 PipelineRun _run(
   String id, {
   required PipelineRunStatus status,
-  String templateId = 'index_code',
+  String pipelineId = 'index_code',
   String workspaceId = 'ws-1',
 }) => PipelineRun(
   id: id,
-  templateId: templateId,
+  pipelineId: pipelineId,
   workspaceId: workspaceId,
   status: status,
   // Every run of a burst shares one second — `started_at` is stored at second
@@ -19,7 +19,7 @@ PipelineRun _run(
   startedAt: DateTime(2026, 1, 1, 12, 30, 45),
 );
 
-/// A capped template drains its queue oldest-first, but the runs table lists
+/// A capped pipeline drains its queue oldest-first, but the runs table lists
 /// runs newest-first — so the run about to start is the one at the BOTTOM of a
 /// queued block, which reads as last when it is next.
 void main() {
@@ -45,14 +45,14 @@ void main() {
       expect(pipelineQueuePositions(runs), {'queued': 1});
     });
 
-    test('counts each template separately', () {
-      // The cap is per template, so two templates' queues are two queues —
+    test('counts each pipeline separately', () {
+      // The cap is per pipeline, so two pipelines' queues are two queues —
       // each has its own "next".
       final runs = [
         _run('index-2', status: PipelineRunStatus.queued),
-        _run('review-2', status: PipelineRunStatus.queued, templateId: 'pr'),
+        _run('review-2', status: PipelineRunStatus.queued, pipelineId: 'pr'),
         _run('index-1', status: PipelineRunStatus.queued),
-        _run('review-1', status: PipelineRunStatus.queued, templateId: 'pr'),
+        _run('review-1', status: PipelineRunStatus.queued, pipelineId: 'pr'),
       ];
 
       expect(pipelineQueuePositions(runs), {

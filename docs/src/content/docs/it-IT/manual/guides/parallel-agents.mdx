@@ -2,19 +2,15 @@
 title: Esegui agenti in parallelo
 description: Invia più agenti contemporaneamente ed evita che il loro lavoro entri in collisione.
 slug: it-IT/manuale/guide/agenti-in-parallelo
-sourceHash: a14be769d17ca7bcc63fc1c9c22645a1127209a5
+sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
 ---
-
-Questa guida mostra come eseguire più agenti contemporaneamente senza che si sovrascrivano a vicenda.
 
 ## L'unità di isolamento è lo spazio, non l'agente
 
-Quando il lavoro inizia in uno spazio, Control Center predispone un checkout copy-on-write per ogni repo registrato sotto la radice dello spazio stesso, su un branch derivato dal modello di branch dello spazio di lavoro. Ogni agente nello spazio riceve poi la propria directory di lavoro overlay, ma gli overlay **condividono** la directory `repos/` di quello spazio.
+Ogni spazio ottiene un proprio checkout copy-on-write dei suoi repository, sul proprio branch.
 
-Quindi:
-
-- Due agenti in **spazi diversi** lavorano in checkout diversi, su branch diversi. Questo è isolamento reale.
-- Due agenti nello **stesso spazio** lavorano nello stesso checkout, sullo stesso branch. I loro percorsi overlay sono diversi, quindi anche il lock del percorso di invio (che serializza le esecuzioni solo quando richiedono la stessa identica directory di lavoro) non li serializza. Possono scrivere gli stessi file nello stesso momento.
+- Due agenti in **spazi diversi** lavorano in checkout diversi, su branch diversi.
+- Due agenti nello **stesso spazio** lavorano nello stesso checkout, sullo stesso branch. Possono scrivere gli stessi file nello stesso momento.
 
 La regola che ne segue: **uno spazio per ogni attività parallela.**
 
@@ -22,9 +18,6 @@ La regola che ne segue: **uno spazio per ogni attività parallela.**
 
 1. Apri uno spazio con l'agente A e inviagli un'attività.
 2. Apri un secondo spazio con l'agente B e inviagli un'attività diversa.
-3. Entrambi vengono inviati immediatamente, ciascuno nel checkout del proprio spazio sul proprio branch.
-
-Questa è la ricetta da seguire ogni volta che gli agenti dovranno modificare file.
 
 ## Collabora in un unico spazio — più menzioni
 
@@ -38,49 +31,35 @@ Entrambi gli agenti vengono inviati in parallelo e confluiscono nello stesso spa
 
 ## Dirama da una pipeline
 
-Il modello `pr_review` integrato è l'esempio fornito di fan-out: diversi nodi revisori vengono eseguiti contemporaneamente da un unico trigger e un nodo **Consolidate (join)** riunisce i loro rilievi in un unico report. Avvialo dalla schermata delle pipeline e ogni revisore viene inviato in parallelo.
-
-L'editor delle pipeline nasconde la sentinella terminale e la ricollega in modo che attenda ogni sink attivo quando aggiungi o colleghi un passaggio, quindi i rami che disegni tu vengono davvero eseguiti.
+La pipeline `pr_review` integrata è l'esempio fornito di fan-out: diversi nodi revisori vengono eseguiti contemporaneamente da un unico trigger e un nodo **Consolidate (join)** riunisce i loro rilievi in un unico report. Avviala dalla schermata delle pipeline e ogni revisore viene inviato in parallelo. Vedi [Crea una pipeline](/it-IT/manuale/guide/crea-pipeline/) per disegnarne una tua.
 
 :::caution[Assegnare un ticket non invia nulla]
-Assegnare un ticket a un agente registra la proprietà. Non esiste alcuno smistatore di ticket: `TicketAssigned` è un segnale di audit e da esso non parte alcun lavoro. L'unica eccezione è un ticket assegnato a un _team_, che risveglia il leader di quel team.
+Assegnare un ticket a un agente registra la proprietà. L'unica eccezione è un ticket assegnato a un _team_, che risveglia il leader di quel team.
 :::
 
 ## Guardali in azione
 
-**Osservabilità → Dal vivo** (piè di pagina della barra laterale → Osservabilità, poi la scheda Dal vivo) mostra l'elenco degli agenti di questo spazio di lavoro, aggiornato a ogni secondo: stato (in esecuzione / inattivo / in pausa / interrotto), che cosa sta facendo ciascuno, token e costo della sua ultima esecuzione e un comando di terminazione per un processo in esecuzione. Il comando di terminazione interrompe solo le esecuzioni dal vivo degli agenti negli spazi di lavoro di cui fai parte; il proprietario del server può interromperne qualsiasi. Selezionando una riga si aggancia un pannello con la trascrizione dal vivo.
-
-**Impostazioni → Spazio di lavoro → Agenti** mostra lo stesso elenco con un vocabolario di stato diverso, orientato all'attenzione e derivato dalla cronologia di esecuzione di ogni agente — in esecuzione, bloccato, non riuscito, inattivo, nessuna esecuzione — ordinato in modo che tutto ciò che richiede attenzione salga in cima. La scheda **Log** di ogni agente raccoglie la sua cronologia di esecuzione.
-
-Entrambe le superfici hanno come ambito lo spazio di lavoro attivo.
+**Osservabilità → Dal vivo** mostra gli agenti di questo spazio di lavoro mentre vengono eseguiti, con ciò che sta facendo ciascuno, i suoi token e il costo, e un controllo per fermarlo.
 
 ## Gestisci i conflitti
 
-Tra spazi diversi, ogni spazio si trova sul proprio branch, quindi una collisione si manifesta come un normale conflitto di merge Git quando unisci la seconda pull request. Risolvilo come faresti con qualsiasi conflitto di merge.
+Tra spazi diversi, ogni spazio si trova sul proprio branch, quindi una collisione si manifesta come un normale conflitto di merge Git quando unisci la seconda pull request.
 
-All'interno di un unico spazio non ci sono confini di branch né lock: gli agenti scrivono gli stessi file dal vivo e lo sconfitto viene semplicemente sovrascritto. Se ti accorgi di voler far modificare due agenti in uno stesso spazio, suddividi invece il lavoro in due spazi.
+All'interno di un unico spazio non ci sono confini di branch né lock: gli agenti scrivono gli stessi file dal vivo e lo sconfitto viene semplicemente sovrascritto.
 
 Per ridurre le collisioni in entrambi i casi:
 
 - Assegna a ogni agente un ambito distinto: file diversi, moduli diversi.
 - Usa il grafo del codice per verificare che cosa tocca una modifica prima di inviarla. Vedi [Cerca codice con il grafo del codice](/it-IT/manuale/guide/cerca-codice/).
-- Revisiona e unisci prontamente la pull request di ogni agente.
 
-## Considerazioni sulle risorse
-
-Ogni agente in esecuzione comporta:
-
-- Un checkout dello spazio: trascurabile su disco finché copy-on-write è disponibile; su Windows un `git worktree`. Un file system che non può eseguire un reflink fa fallire il provisioning invece di copiare.
-- Un processo sull'host del server
-- I token del modello, che si accumulano per ogni agente
-
-I costi confluiscono in **Osservabilità → Panoramica**. Tieni presente che un normale turno interattivo non ha alcun limite di spesa; vedi [Gestisci i costi](/it-IT/manuale/guide/gestisci-costi/) per i due comandi che invece ne hanno uno.
+Ogni agente in esecuzione spende token di modello propri, e un normale turno interattivo non ha un limite di spesa. Vedi [Gestisci i costi](/it-IT/manuale/guide/gestisci-costi/).
 
 ## Guide correlate
 
 - [Crea e configura un agente](/it-IT/manuale/guide/crea-agente/)
 - [Crea un team di agenti](/it-IT/manuale/guide/crea-team/)
 - [Gestisci i costi](/it-IT/manuale/guide/gestisci-costi/)
+- [Leggi Osservabilità](/it-IT/manuale/guide/osservabilita/)
 - [Aggiungi repo a uno spazio di lavoro](/it-IT/manuale/guide/aggiungi-repo/)
 
 ## Concetti correlati

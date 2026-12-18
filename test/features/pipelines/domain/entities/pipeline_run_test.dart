@@ -16,7 +16,7 @@ void main() {
       bool dryRun = false,
     }) => PipelineRun(
       id: 'run-1',
-      templateId: 'tpl',
+      pipelineId: 'tpl',
       workspaceId: 'ws',
       status: status,
       state: state,
@@ -81,7 +81,7 @@ void main() {
         expect(copy.totalTokens, 500);
         // Immutable fields preserved
         expect(copy.id, 'run-1');
-        expect(copy.templateId, 'tpl');
+        expect(copy.pipelineId, 'tpl');
         expect(copy.dryRun, isFalse);
       },
     );
@@ -111,14 +111,14 @@ void main() {
       expect(run.errorStackTrace, isNull);
       expect(run.parentPipelineRunId, isNull);
       expect(run.parentStepId, isNull);
-      expect(run.templateVersion, 1);
+      expect(run.pipelineVersion, 1);
       expect(run.totalCostMicros, 0);
       expect(run.totalTokens, 0);
       expect(run.dryRun, isFalse);
     });
 
     test(
-      'equality compares id, templateId, workspaceId, status, finishedAt, errorMessage',
+      'equality compares id, pipelineId, workspaceId, status, finishedAt, errorMessage',
       timeout: const Timeout.factor(2),
       () {
         final a = run0();
@@ -139,7 +139,7 @@ void main() {
       () {
         final a = run0(state: {'x': 1}, totalCostMicros: 1000000);
         final b = run0(state: {'y': 2}, totalCostMicros: 2000000);
-        // Equality only checks id, templateId, workspaceId, status, finishedAt, errorMessage
+        // Equality only checks id, pipelineId, workspaceId, status, finishedAt, errorMessage
         expect(a, equals(b));
       },
     );

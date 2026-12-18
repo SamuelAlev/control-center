@@ -2,10 +2,8 @@
 title: Chẩn đoán một agent
 description: Lần theo nhật ký chạy, thăm dò adapter, trạng thái máy chủ và chẩn đoán máy đang chạy khi một agent không còn tạo ra lần chạy nào.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/chan-doan-agent
-sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
+sourceHash: 44fd765dfcbeaf3e331aea8975346f28d9c3da6a
 ---
-
-Hướng dẫn này chỉ cách tìm ra vì sao một agent không tạo ra lần chạy nào.
 
 Hãy làm từ trên xuống: các lần chạy của chính agent trước, rồi đến backend của nó, rồi đến máy chủ, và cuối cùng là máy đang chạy.
 
@@ -13,68 +11,45 @@ Hãy làm từ trên xuống: các lần chạy của chính agent trước, r�
 
 **Cài đặt → Không gian làm việc → Agent** → chọn agent → **Nhật ký**.
 
-Mỗi lần chạy hiển thị nhãn trạng thái, thời lượng ("Running…" khi đang thực hiện), thời điểm bắt đầu và hoàn tất, PID và adapter đã dùng. **Xem** mở luồng sự kiện thô của lần chạy đó. **Dừng** buộc kết thúc một tiến trình đang chạy và đánh dấu lần chạy là "Killed by user"; **Hủy đang chạy** ở phần đầu trang làm điều tương tự với mọi lần chạy đang thực hiện của agent đó trong không gian làm việc này. Bạn chỉ thấy và dừng được các lần chạy agent đang hoạt động trong những không gian làm việc mà bạn là thành viên; chủ sở hữu máy chủ thấy và dừng được tất cả.
+**Xem** mở luồng sự kiện thô của lần chạy. **Dừng** dừng một lần chạy đang chạy, còn **Hủy đang chạy** dừng mọi lần chạy đang hoạt động của agent đó trong không gian làm việc này.
 
 Hãy đọc như sau:
 
-- **Không có lần chạy nào** — việc điều phối đã không xảy ra. Lượt mention trong ô soạn thảo gồm `@` cộng các ký tự từ (chữ cái, chữ số, dấu gạch dưới). Việc phân giải khớp chính xác hoặc khớp tiền tố với tên agent, nên `@code-reviewer` bị phân tích thành `code` và vẫn có thể đánh thức một agent tên `code-reviewer`. Tên có dấu cách không thể được mention như một token duy nhất. Sau đó chuyển sang bước 2.
-- **Một lần chạy kết thúc ngay lập tức với lỗi** — mở **Xem**. Lỗi không khởi chạy được backend hiện ra ở đây dưới dạng lỗi tiến trình. "Máy chủ này không có sandbox, nên chỉ chủ sở hữu của nó mới có thể chạy agent ở đây." có nghĩa là máy của máy chủ không có sandbox của hệ điều hành và bạn không phải chủ sở hữu của nó; xem [Cấu hình chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/chinh-sach-sandbox/#lượt-chạy-agent-của-tôi-bị-từ-chối-với-máy-chủ-này-không-có-sandbox).
-- **Một lần chạy kẹt ở "Running…"** — hãy dừng nó, rồi kiểm tra **Hết hạn im lặng (phút)** của agent trong tab **Cài đặt** của nó. Nếu không đặt hết hạn, hệ thống dùng mặc định theo từng chế độ.
-- **Một lần chạy đã hoàn tất nhưng không có đầu ra hữu ích** — trạng thái trong nhật ký chạy vẫn là `completed` với một lần chạy kết thúc mà không có kết quả giao đã khai báo; tín hiệu đáng tin là phần văn bản tóm tắt, chứ không phải nhãn.
-
-Tab Nhật ký không hiển thị chi phí. Muốn xem chi tiêu, hãy dùng bảng theo từng agent trong **Quan sát → Phân tích**.
+- **Không có lần chạy nào cả.** Tin nhắn không bao giờ tới được agent. Hãy kiểm tra xem tin nhắn của bạn có nhắc tới nó bằng `@` và tên của nó không, rồi chuyển sang bước 2.
+- **Một lần chạy kết thúc ngay lập tức với lỗi.** Mở **Xem**. Backend không khởi chạy được sẽ hiện ở đây dưới dạng lỗi tiến trình. “Máy chủ này không có sandbox, nên chỉ chủ sở hữu của nó mới có thể chạy agent ở đây.” có nghĩa là máy của máy chủ không có sandbox của hệ điều hành và bạn không phải chủ sở hữu của nó; xem [Cấu hình chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/chinh-sach-sandbox/#lượt-chạy-agent-của-tôi-bị-từ-chối-với-máy-chủ-này-không-có-sandbox).
+- **Một lần chạy bị kẹt ở trạng thái đang chạy.** Dừng nó, rồi kiểm tra **Hết hạn im lặng (phút)** của agent dưới **Nâng cao** trong tab **Cài đặt** của nó.
+- **Một lần chạy hoàn tất nhưng không có kết quả hữu ích.** Trạng thái chỉ cho biết lần chạy đã kết thúc; hãy đọc tóm tắt của nó để xem nó có thực hiện công việc hay không.
 
 ## 2. Kiểm tra backend của agent
 
-**Cài đặt → Máy chủ → Nhà cung cấp mô hình** (`/settings/server/providers`).
+**Cài đặt → Máy chủ → Nhà cung cấp mô hình**.
 
-Danh sách **Runner đã phát hiện** hiển thị mọi adapter cùng kết quả thăm dò — một phiên bản đã cài, "Đang kiểm tra…", hoặc "Không tìm thấy" — kèm đường dẫn đã phân giải và các chip khả năng đối với CLI tìm thấy. Nhấn **Làm mới** ở đầu trang để thăm dò lại.
-
-Việc thăm dò chạy trên máy đang lưu trữ `cc_server`, chứ không phải trên máy bạn đang nhìn. Nếu bạn đang dùng máy khách web hoặc thiết bị đã ghép nối, "Không tìm thấy" nghĩa là CLI thiếu trên máy chạy máy chủ.
+Danh sách **Runner đã phát hiện** hiển thị kết quả thăm dò của từng adapter (một phiên bản đã cài, **Đang kiểm tra…** hoặc **Không tìm thấy**) và đường dẫn của nó. Nhấn **Làm mới** để thăm dò lại. Việc thăm dò chạy trên máy đang lưu trữ máy chủ, chứ không phải trên máy bạn đang nhìn: “Không tìm thấy” trên máy khách web hoặc thiết bị đã ghép nối nghĩa là CLI bị thiếu trên máy chủ.
 
 Hai điều cần xác nhận:
 
-- **Agent có được đặt adapter hay chưa.** Một agent có adapter trống sẽ được điều phối tới **Control Center (tích hợp)** và nhật ký chạy ghi lại `cc-harness`, nên bản ghi nêu rõ thứ đã chạy. Nếu cũng không có mô hình, nó hỏi Anthropic lấy mặc định — việc này thất bại với `No credential for provider "anthropic"` trừ khi bạn đã kết nối một tài khoản Anthropic. Các agent chuyên môn được tạo sẵn vốn không có adapter.
-- **Adapter tích hợp có mô hình.** Danh sách mô hình của nó lấy trực tiếp từ các nhà cung cấp được kết nối ở phần dưới của chính trang này, nên một nhà cung cấp không có thông tin xác thực đã lưu sẽ đóng góp 0 mô hình.
+- **Agent có adapter.** Một agent không có adapter chạy trên **Control Center (built-in)**. Nếu cũng không có mô hình, nó sẽ hỏi Anthropic lấy mô hình mặc định, và việc này thất bại với `No credential for provider "anthropic"` trừ khi bạn đã kết nối một tài khoản Anthropic.
+- **Adapter tích hợp sẵn có mô hình.** Danh sách mô hình của nó lấy từ các nhà cung cấp được kết nối ở phần dưới của cùng trang này, nên một nhà cung cấp không có thông tin xác thực sẽ không thêm mô hình nào.
 
-Bản thân danh mục adapter là cố định — không có cách nào đăng ký adapter mới. Điều bạn có thể thay đổi cho từng adapter ở đây là đối số khởi chạy và biến môi trường. Lưu ý rằng phần ghi đè biến môi trường theo từng adapter sẽ âm thầm lấn át tài khoản nhà cung cấp đã kết nối khi thông tin xác thực được phân giải.
+**Tham số thêm** và **Biến môi trường** mà bạn đặt cho từng adapter trên trang này sẽ nằm trên thiết bị của bạn và không tới được các lần chạy.
 
 ## 3. Kiểm tra máy chủ
 
-**Cài đặt → Máy chủ → Kết nối & trạng thái** (`/settings/server/connection`) cho biết máy khách này đang nói chuyện với máy chủ nào và máy chủ báo cáo những gì.
+**Cài đặt → Máy chủ → Kết nối & trạng thái** cho biết máy khách này đang nói chuyện với máy chủ nào và máy chủ báo cáo những gì.
 
-Với máy chủ không giao diện, `GET /healthz` cung cấp thông tin tương tự mà không cần máy khách. Theo thiết kế, endpoint này không yêu cầu xác thực và mở CORS:
+Với máy chủ không giao diện, `GET /healthz` cho ra thông tin tương tự mà không cần máy khách, và không cần đăng nhập:
 
 ```
 curl http://localhost:9030/healthz
 ```
 
-Nó trả về trạng thái của máy chủ, thời gian hoạt động tính bằng giây, số kết nối trực tiếp, cổng đã bind, phiên bản build và git SHA, phiên bản schema không gian làm việc, phiên bản danh mục RPC, id, tên và dấu vân tay danh tính của máy chủ, việc bind có không an toàn hay không, cùng khối `codeGraph` với các số đếm `watching` / `indexing` / `pending`. Khi một bộ nhớ đệm đã có lưu lượng, phản hồi cũng gồm khối `caches`; máy chủ demo thêm `demo: true`.
-
-Hai điều đáng biết khi một thay đổi "chạy được trong kiểm thử nhưng không chạy trong ứng dụng":
-
-- Ứng dụng desktop khởi chạy một binary `cc_server` **dựng sẵn** thay vì bản từ mã nguồn. Một thao tác RPC hay công cụ MCP mới sẽ không xuất hiện cho tới khi binary được xây lại, và nhật ký khởi động ghi cảnh báo khi git SHA của tiến trình con khác với của ứng dụng.
-- Ứng dụng desktop buộc kết thúc một máy chủ con nếu nó không in banner sẵn sàng trong vòng 20 giây và chuyển sang màn hình lỗi.
-
 ## 4. Kiểm tra máy đang chạy
 
-**Cài đặt → Máy chủ → Bảo trì** mở ở **Chẩn đoán & quyền riêng tư** (`/settings/server/maintenance?section=diagnostics`), phần cấp máy đang chạy của trang. Trang này gồm:
+**Cài đặt → Máy chủ → Bảo trì** mở ra ở **Chẩn đoán & quyền riêng tư**:
 
-- **Sandbox** — công tắc tổng, backend đã phát hiện và gợi ý cài đặt. Chỉ backend đã phát hiện là đến từ máy chủ; xem phần chú ý bên dưới.
-- **Tìm kiếm ngữ nghĩa** — vòng đời của mô hình embedding trên thiết bị: đã cài, đang tải xuống kèm tỷ lệ phần trăm, chưa cài, hoặc lỗi cài đặt. Cho tới khi nó được cài, bộ nhớ và tìm kiếm mã vẫn chỉ dùng từ khóa.
-- **Hành vi hệ thống** — giữ máy tính luôn thức trong khi agent chạy.
-- **Mức nhật ký** — hãy nâng mức này trước khi tái hiện một lỗi.
-- **Quyền riêng tư** — liệu nội dung diff thô có được chuyển tiếp tới mô hình của agent hay không và liệu báo cáo sự cố có được gửi đi hay không.
-
-**Khôi phục mặc định của thiết bị** nằm cạnh tiêu đề, đưa lại những gì thiết bị này lưu cho phần này của trang: sandbox bật với backend tự chọn, giữ máy thức bật, ghi nhật ký tắt. Hai công tắc quyền riêng tư giữ nguyên theo cách bạn đã đặt, và nút này bị vô hiệu khi không có gì khác mặc định.
-
-:::caution[Phần này báo cáo về máy đang chạy, còn các điều khiển của nó nằm ở phía máy khách]
-Việc phát hiện và việc thực thi khớp với nhau: ở nơi bộ phát hiện báo có backend gốc, các lần chạy agent trên máy đó thực sự được bao bọc trong backend ấy. Nhưng bộ phát hiện là thứ duy nhất còn sống trong phần này. Công tắc tổng và bộ chọn backend là những tùy chọn được lưu trên thiết bị của bạn và máy chủ không đọc thứ nào trong số đó — công tắc riêng của máy chủ là `--sandbox` (`on` theo mặc định, `off` để từ chối).
-
-Vì vậy một cảnh báo ở đây đáng để xử lý. Trên một máy chủ không có backend, đó chính là lý do khiến người không phải chủ sở hữu máy chủ không chạy được agent nào. Để xác nhận máy chủ đang ở trạng thái nào, hãy đọc nhật ký khởi động của nó: nhật ký in `agent sandbox ON` kèm ghi chú về backend, `no OS-native agent sandbox on this host` kèm gợi ý cài đặt, hoặc `agent sandbox DISABLED by --sandbox off`, và dòng exposure của nó mang `sandbox=native`, `sandbox=unavailable` hoặc `sandbox=off`. `GET /healthz` không chứa trường sandbox nào.
-
-Ở nơi không có backend (Windows luôn vậy, còn Linux hay WSL2 khi thiếu `bwrap` và `socat`), chỉ các lần chạy mà chủ sở hữu máy chủ chịu trách nhiệm mới bắt đầu, và các lần chạy của người khác bị từ chối. Các lần chạy bắt đầu ở đó, cùng mọi lần chạy dưới `--sandbox off`, đều **không** được sandbox, và thứ giới hạn chúng là checkout của chính cuộc hội thoại, token forge chỉ đọc của nó và cổng push, các rào chắn hành động, việc làm sạch môi trường và bề mặt công cụ mà chế độ của nó cho phép.
-:::
+- **Sandbox**: máy chủ có sandbox của hệ điều hành hay không và là backend nào. Để kiểm tra những gì chính máy chủ thực thi, xem [Kiểm tra xem lần chạy agent của bạn có được sandbox hay không](/vi-VN/so-tay/huong-dan-thuc-hanh/chinh-sach-sandbox/#kiểm-tra-xem-các-lượt-chạy-agent-của-bạn-có-được-sandbox-không).
+- **Tìm kiếm ngữ nghĩa**: mô hình embedding trên thiết bị đã được cài hay chưa. Cho tới khi nó được cài, bộ nhớ và tìm kiếm mã chỉ dùng từ khóa.
+- **Mức nhật ký**: hãy nâng mức này trước khi tái hiện một lỗi.
 
 ## Các lỗi thường gặp
 
@@ -86,23 +61,19 @@ Hãy cài CLI **trên máy chạy máy chủ**, rồi nhấn **Làm mới** trê
 
 Hãy đọc những gì git hoặc agent in ra. `Control Center policy: …` nghĩa là một quy tắc hành động đã từ chối hoặc một yêu cầu phê duyệt không được trả lời: hãy kiểm tra **Push lên remote** và **Mở một pull request** trong **Cài đặt → Không gian làm việc → Quyền của agent**. Nếu git báo Control Center không có thông tin xác thực GitHub nào push được, hãy cài GitHub App lên kho mã đó hoặc kết nối GitHub.
 
-### Tìm kiếm ngữ nghĩa không trả về gì hữu ích
-
-Kiểm tra **Cài đặt → Máy chủ → Bảo trì → Tìm kiếm ngữ nghĩa**. Cho tới khi mô hình embedding được cài, tìm kiếm chỉ dùng từ khóa. Các bản ghi được tạo trước khi mô hình được cài sẽ không bao giờ được bù dữ liệu, nên chúng vẫn chỉ dùng từ khóa kể cả sau đó.
-
 ### Máy chủ hoàn toàn không khởi động
 
-Cần có các thư viện native và không có chế độ suy giảm. Một dylib, hoặc trình chạy chế độ code (`bin/codemode/cc_codemode`), bị thiếu khiến `cc_server` từ chối khởi động và nêu tên thành phần đó trong lỗi. Hãy chuẩn bị các thư viện native bằng `scripts/natives/build_natives.sh` rồi xây lại binary máy chủ bằng `scripts/build_server.sh`.
+Thiếu một thư viện native hoặc trình chạy chế độ code khiến máy chủ từ chối khởi động và nêu tên tệp bị thiếu. Không có chế độ suy giảm: hãy cài lại, hoặc với bản build từ mã nguồn hãy chuẩn bị các thư viện native bằng `scripts/natives/build_natives.sh` rồi build lại với `scripts/build_server.sh`.
 
 ### Một tập lệnh bị lỗi, hoặc chế độ code không được cung cấp
 
-Để xem một tập lệnh [chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/) đã làm gì, hãy mở bản ghi của tập lệnh đó từ **Mở bản ghi** trên hàng của nó trong cuộc hội thoại, hoặc từ **Quan sát → Thực thi code**. Bản ghi nói bằng lời thường tập lệnh đã kết thúc ra sao (hết thời gian, dùng hết thời gian xử lý, chạm giới hạn bộ nhớ, ném lỗi), và liệt kê mọi lệnh gọi công cụ nó đã thực hiện, cùng việc rào chắn có cho phép không, người dùng có phê duyệt không hay lệnh gọi bị từ chối.
+Để xem một tập lệnh [chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/) đã làm gì, hãy mở bản ghi của tập lệnh từ **Mở bản ghi** trên hàng của nó trong cuộc trò chuyện, hoặc từ **Thực thi code** trên trang **Quan sát**.
 
-Nếu agent hoàn toàn không có công cụ `repl`, hãy mở **Cài đặt → Không gian làm việc → Chế độ code**. Dưới **Trạng thái**, **Trên máy chủ này** ghi **Khả dụng** hoặc **Không khả dụng**; **Không khả dụng** nghĩa là máy chủ không thể khóa trình chạy tập lệnh trên máy chủ của nó, và trang nêu lý do. Nhật ký khởi động của máy chủ có cùng dòng (`code_mode=…`). Một lần chạy không có không gian làm việc, có giới hạn của không gian làm việc không đọc được hoặc có nhật ký lần chạy không ghi được cũng không nhận `repl`, và gọi các công cụ của nó trực tiếp.
+Nếu agent hoàn toàn không có công cụ `repl`, hãy mở **Cài đặt → Không gian làm việc → Chế độ code**. **Không khả dụng** ở đó nghĩa là máy chủ không thể chạy tập lệnh trên máy chủ của nó, và trang sẽ trích dẫn lý do. Nhật ký khởi động của máy chủ có cùng dòng (`code_mode=…`).
 
 ### Một hành động bị từ chối âm thầm
 
-Một quyết định rào chắn ở mức `prompt` mà không có người phê duyệt nào được kết nối sẽ bị từ chối, theo đúng thiết kế. Hãy kiểm tra các quy tắc của không gian làm việc trong **Cài đặt → Không gian làm việc → Quyền của agent**.
+Một yêu cầu phê duyệt không ai trả lời sẽ được tính là bị từ chối khi thời gian chờ của nó hết. Hãy kiểm tra quy tắc của không gian làm việc trong **Cài đặt → Không gian làm việc → Quyền của agent**.
 
 ## Hướng dẫn liên quan
 

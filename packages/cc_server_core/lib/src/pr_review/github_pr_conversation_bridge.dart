@@ -14,8 +14,11 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/pr_review_state_repositories.dart';
+import 'package:cc_domain/features/pr_review/domain/services/finding_thread_replies.dart'
+    show kReviewBotAttributionLead;
 import 'package:cc_domain/features/pr_review/domain/services/mention_matcher.dart'
     as mention;
+import 'package:cc_infra/cc_infra.dart' show finalAnswerOf;
 import 'package:cc_server_core/src/forge/github_clients.dart' show GitHubLane;
 import 'package:cc_server_core/src/identity/github_login_directory.dart';
 import 'package:cc_server_core/src/pr_review/github_pr_conversation_gateway.dart';
@@ -261,8 +264,12 @@ class _PendingReply {
 /// work and 200 means another server on the same App already does → work. A
 /// label runs the same gate on the labeller.
 ///
-/// Every reply rides the workspace's gateway with a `bot` token bounded by
-/// the asking member and starts with [attributed]'s prefix. Outbound: the
+/// Every reply rides the workspace's gateway as the bot, bounded by the
+/// asking member (on Connect a review-thread claim and reply go through
+/// Connect's own proxies, never the member's token). A timeline reply
+/// starts with [attributed]'s prefix; a reply inside a review thread has
+/// none. A run's answer is its closing text only (`finalAnswerOf`), without
+/// what it said between tool calls. Outbound: the
 /// run-log id keys a pending reply ([PendingPrReplyRepository]); one
 /// post-back attempt, then drop (the answer stays in the space).
 class GitHubPrConversationBridge implements GitHubPrConversationSink {
@@ -286,10 +293,11 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
     this._onWarning,
   });
 
-  /// How every automated reply begins, before the asker's login. In the
-  /// Connect and user-token lanes a reply is authored by the asking person,
-  /// not a `[bot]` account, so this prefix is also the loop guard.
-  static const String attributionLead = '**Control Center** (for @';
+  /// How every automated reply begins, before the asker's login. Replies an
+  /// earlier version posted on an unlisted Connect install are authored by
+  /// the asking person, not a `[bot]` account, so this prefix is also the
+  /// loop guard.
+  static const String attributionLead = kReviewBotAttributionLead;
 
   /// The gateway of one workspace: its bot, its tokens. A reply always
   /// rides the workspace the question arrived in.
@@ -392,9 +400,7 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
     final trimmed = stripped.trim();
     final command = trimmed.toLowerCase();
     final clean = command.replaceFirst(RegExp(r'[.!]+$'), '').trim();
-    if (clean.isEmpty ||
-        clean == 'review' ||
-        clean == 'review this pr') {
+    if (clean.isEmpty || clean == 'review' || clean == 'review this pr') {
       return GitHubBotCommand.review;
     }
     if (clean == 'full review' ||
@@ -1089,7 +1095,9 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
       workspaceId,
       runId,
     );
-    final content = message?.content.trim() ?? '';
+    // Only the turn's closing text: what it said between tool calls is
+    // progress for the space, not an answer for the pull request.
+    final content = message == null ? '' : finalAnswerOf(message);
     if (message == null || content.isEmpty || !_answered(event, message)) {
       // The turn failed or produced nothing — the failure is visible in the
       // space; posting an empty answer on GitHub would be noise.
@@ -1196,8 +1204,9 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
     }
   }
 
-  /// Posts an attributed automated reply bounded by [asker]: inside the
-  /// review thread rooted at [reviewThreadParentId], else on the timeline.
+  /// Posts an automated reply bounded by [asker]: unprefixed inside the
+  /// review thread of [reviewThreadParentId], else [attributed] on the
+  /// timeline. Mentions are inert either way.
   Future<void> _post(
     GitHubPrConversationGateway gateway, {
     required String owner,
@@ -1214,7 +1223,10 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
         repo,
         prNumber: prNumber,
         parentCommentId: reviewThreadParentId,
-        body: text,
+        // Inside a thread the reply sits under the question it answers, so
+        // naming who asked would only repeat it. The bot's account is the
+        // loop guard there.
+        body: mention.neutralizeMentions(body),
         actingUserId: asker.userId,
       );
     } else {

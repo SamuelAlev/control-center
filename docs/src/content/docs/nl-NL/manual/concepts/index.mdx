@@ -2,24 +2,16 @@
 title: Concepten
 description: Hoe Control Center werkt en waarom het zo is gebouwd — de achtergrondlectuur bij de gidsen.
 slug: nl-NL/handleiding/concepten
-sourceHash: 3e23df9ccb32aa3a751179a3ff5a2628b712f1b0
+sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
 ---
 
-Deze pagina's leggen uit **hoe Control Center werkt en waarom**. Ze zijn bedoeld om te
-begrijpen, niet om te doen: geen enkele pagina hier is een procedure die je volgt. Wil je
-een specifieke taak uitvoeren, ga dan naar de
-[how-to-gidsen](/nl-NL/handleiding/gidsen/); wil je iets opzoeken, ga dan naar de
-[referentie](/nl-NL/handleiding/referentie/).
-
-Lees ze in willekeurige volgorde. Ben je nieuw, begin dan bij het kernmodel.
+Deze pagina's leggen uit **hoe Control Center werkt en waarom**. Wil je een specifieke taak uitvoeren, ga dan naar de [how-to-gidsen](/nl-NL/handleiding/gidsen/); wil je iets opzoeken, ga dan naar de [referentie](/nl-NL/handleiding/referentie/).
 
 ## Kernmodel
 
-De vier ideeën waarop al het andere voortbouwt.
-
 - [Werkruimtes en isolatie](/nl-NL/handleiding/concepten/werkruimtes/) — de tenantgrens en waarom die door de databaseopzet wordt afgedwongen in plaats van door querydiscipline
-- [Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/) — waaruit een agent bestaat: identiteit, rol, skills, adapter en model
-- [Levenscyclus van agent-dispatch](/nl-NL/handleiding/concepten/dispatch-levenscyclus/) — wat er gebeurt tussen je bericht en het eerste token van de agent
+- [Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/): wat een agent is, zijn skills en permissies, en wat zijn adapter kan afdwingen
+- [Levenscyclus van agent-dispatch](/nl-NL/handleiding/concepten/dispatch-levenscyclus/): wat er gebeurt van je bericht tot het einde van de run, en hoe de run wordt vastgelegd
 - [Modi](/nl-NL/handleiding/concepten/modi/) — hoe `chat`, `plan`, `review` en `orchestrate` veranderen wat een agent mag doen
 - [Toolcontext en promptcaching](/nl-NL/handleiding/concepten/toolcontext/) — waarom een agent maar een deel van zijn tools ziet, hoe hij bij de rest komt en wat de providercache warm houdt
 - [Codemodus](/nl-NL/handleiding/concepten/codemodus/) — agents die een kort script schrijven dat hun tools aanroept, de limieten waaronder het draait en hoe het script wordt ingesperd en vastgelegd
@@ -32,7 +24,7 @@ Waar een agent aan mag komen en wie dat bepaalt.
 
 - [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/) — wat een agentuitvoering vandaag daadwerkelijk beperkt
 - [Beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/) — één policy-engine voor elke actie die iets wijzigt en hoe een regel wordt bepaald
-- [Autorisatie](/nl-NL/handleiding/concepten/autorisatie/) — rollen, de machtigingscatalogus en het auditlogboek
+- [Autorisatie](/nl-NL/handleiding/concepten/autorisatie/): rollen, repositorytoegangen, delen, de serverbeheerder en het auditlogboek
 - [Rigs en omhullingen](/nl-NL/handleiding/concepten/rigs/) — waarom agents wegwerp-VM's krijgen in plaats van je eigen machine, en waar de grens echt ligt
 
 ## Het werk sturen
@@ -45,7 +37,7 @@ Van intentie naar werk dat gedaan wordt.
 - [AI-review](/nl-NL/handleiding/concepten/ai-review/) — hoe een PR een gereviewde PR wordt: reviewruimtes, consensus tussen peers, assen en het Ship/Hold/Block-oordeel
 - [PR-gesprekken](/nl-NL/handleiding/concepten/pr-gesprekken/) — een GitHub-vermelding of het label `ai-review` beantwoorden vanuit de forge zelf
 - [Geheugen en kennis](/nl-NL/handleiding/concepten/geheugen-en-kennis/) — feiten, beleidsregels en wat een agent mag weten
-- [Evals en kwaliteit](/nl-NL/handleiding/concepten/evals-en-kwaliteit/) — eval-suites en het tabblad Kwaliteit
+- [Evals en kwaliteit](/nl-NL/handleiding/concepten/evals-en-kwaliteit/): eval-suites, skillcampagnes en hoe je hun bewijs leest
 
 ## Mensen en bereik
 
@@ -55,13 +47,12 @@ Samenwerken met andere mensen en de fleet vanaf elders bereiken.
 - [Eenmalige aanmelding](/nl-NL/handleiding/concepten/sso/) — aanmeldingen via SAML en OIDC
 - [Chatbruggen](/nl-NL/handleiding/concepten/chatbruggen/) — waarom de Slack-brug uitgaand verbindt en wat een bericht uit de chat autoriseert
 - [Afstandsbediening en mobiel](/nl-NL/handleiding/concepten/afstandsbediening/) — hoe een telefoon je server bereikt en het beveiligingsmodel eromheen
-- [Vergaderingen en transcriptie](/nl-NL/handleiding/concepten/vergaderingen/) — opnemen op het apparaat, transcriptie en samenvatting
+- [Vergaderingen en transcriptie](/nl-NL/handleiding/concepten/vergaderingen/): opname en transcriptie op je eigen apparaten, en de samenvatting, de enige stap die de host verlaat
 - [Agenda en planning](/nl-NL/handleiding/concepten/agenda/) — synchronisatie met Google Calendar en vergaderwaarschuwingen
 
 ## Onder de motorkap
 
 De vorm van het systeem zelf.
 
-- [Architectuur](/nl-NL/handleiding/concepten/architectuur/) — gelaagdheid, de gedeelde kernel, poorten en adapters
+- [Architectuur](/nl-NL/handleiding/concepten/architectuur/): één server en lichte clients, waar je gegevens en inloggegevens staan en wat de server verlaat
 - [Deployment en clients](/nl-NL/handleiding/concepten/deployment/) — hoe de desktop-, web- en telefoonclients zich tot één server verhouden
-- [Domeingebeurtenissen](/nl-NL/handleiding/concepten/domeingebeurtenissen/) — de bus binnen het proces waarover de features met elkaar praten

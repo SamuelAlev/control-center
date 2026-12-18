@@ -2,12 +2,10 @@
 title: Skapa GitHub-appen
 description: Ge din server en egen GitHub-app med ett klick och installera den där dina repos finns, så att alla i organisationen kan använda den från vilken server som helst.
 slug: sv-SE/handbok/how-to-guider/github-app
-sourceHash: e58a9f9ff53eb59fe1059dcd8898c41b284a1e85
+sourceHash: f79fbaf0af091786152b2100affe52c8300a18f7
 ---
 
-Den här guiden visar hur du ger din server en egen GitHub-app. Det tar ungefär
-två minuter, bara serverägaren gör det, och det behöver bara göras en gång per
-server.
+Bara serverägaren gör detta, en gång per server, och det tar cirka två minuter.
 
 :::note[Du kanske inte behöver det]
 När Control Center Connect är påslaget loggar personer in på GitHub via Control
@@ -19,22 +17,7 @@ Registrera en egen när du har valt **Använd mina egna appar**: serverns egen a
 För att logga in på ditt eget konto efteråt, se
 [Konfigurera GitHub-integration](/sv-SE/handbok/how-to-guider/github-integration/).
 
-## Vad appen gör
-
-En registrering löser två olika uppgifter:
-
-| Uppgift                     | Vad som svarar                                  | Varför det spelar roll                                                                 |
-| --------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **En person loggar in**     | Appens klient-ID och klienthemlighet            | Alla får en egen GitHub-inloggningsuppgift, på servern, på varje enhet                 |
-| **Servern agerar**          | Appens ID och privata nyckel                    | Agenter, pipelines, pollare och botsvar får token för ett repo i taget                 |
-
-Den andra uppgiften lånar aldrig en persons inloggningsuppgift i sin helhet.
-Varje token som servern utfärdar täcker ett repo och är begränsad till vad en
-ansvarig medlem kan göra där. Att läsa ett länkat repo kräver bara appen; allt
-som skriver kräver en medlem som kan pusha. Automatisering godkänner aldrig en
-pull request.
-
-Serverns egen app gäller bara under **Använd mina egna appar**. Med Control Center Connect eller en egen Connect sköter Connect alla spår, GitHub inräknat; serverns app förblir sparad men oanvänd tills du byter tillbaka. En arbetsyta med egna appar ([Ge en arbetsyta en egen app](#ge-en-arbetsyta-en-egen-app)) använder i stället sin egen app, oavsett serverns läge. En app där några av fälten saknas är ett fel, inte en reservväg: GitHub-inloggningar avvisas tills varje fält är ifyllt.
+Appen gör två saker: personer loggar in genom den, och servern får tokens från den till agenter, pipelines och polling, ett repo i taget och aldrig mer än vad en ansvarig medlem kan göra där. En app där några fält saknas är ett fel, inte en reservlösning: GitHub-inloggningar nekas tills varje fält är ifyllt.
 
 ## Förutsättningar
 
@@ -58,15 +41,13 @@ Serverns egen app gäller bara under **Använd mina egna appar**. Med Control Ce
    nyckeln, klient-ID:t och klienthemligheten och sedan öppnar appens
    installationssida
 
-Inget kopieras för hand, och konverteringskoden går direkt från GitHub till din
-server. Länken fungerar en gång och går ut efter tio minuter; om den går ut
-klickar du på **Skapa min GitHub-app** igen.
+Länken fungerar en gång och går ut efter tio minuter; om den går ut klickar du på **Skapa min GitHub-app** igen.
 
 Appen heter `Control Center <code>` och ber om exakt det som Control Center
 använder:
 
 | Behörighet                                 | Åtkomst          |
-| ------------------------------------------ | ---------------- |
+| ------------------------------------------ | -------------- |
 | Metadata                                   | Läsa             |
 | Contents                                   | Läsa och skriva  |
 | Pull requests                              | Läsa och skriva  |
@@ -96,20 +77,7 @@ arbetsytan till **Inställningar → Arbetsyta → Integrationer**, letar upp
 **Installera GitHub-appen**. Listan visar varje konto som appen är installerad på
 och markerar en avstängd installation.
 
-## Dela en organisations installation
-
-En organisation installerar GitHub-appen en gång. Därefter kan alla i den som
-loggar in på GitHub på en Control Center-server använda installationen, oavsett
-vilken server det är: din, en kollegas eller deras egen. Det finns inget att
-auktorisera per server.
-
-Varje token en server får är den inloggade personens egen, begränsad till ett
-repo och till personens roll där, så den når aldrig längre än personen kan på
-GitHub. GitHubs granskningslogg visar den personen, som agerar via appen.
-
-För att stoppa Control Center från att nå en organisation tar en ägare av
-organisationen bort installationen eller begränsar dess repos på GitHub. Att ta
-bort en person från organisationen stoppar också deras åtkomst.
+En organisation installerar appen en gång; därefter kan vem som helst i den som loggar in genom appen använda installationen, från vilken server som helst. För att stoppa Control Center från att nå en organisation tar en ägare av organisationen bort installationen eller begränsar dess repon på GitHub.
 
 ## Registrera den för hand i stället
 
@@ -127,6 +95,8 @@ kortet visar den, låt **Expire user authorization tokens** vara påslaget och
 bevilja behörigheterna i tabellen ovan. Klicka på **Test**: den frågar GitHub
 vilka konton appen är installerad på, så att ”sparad” och ”fungerar” inte
 förväxlas.
+
+För att rotera appens privata nyckel eller klienthemlighet genererar du en ny på appens GitHub-sida, klistrar in den under **Leverantörsappar** och klickar på **Test**.
 
 ## Konfigurera den från serverns `.env`
 
@@ -156,7 +126,7 @@ En arbetsyta kan köra på en egen app i stället för serverns:
 2. På kortet **Control Center Connect** väljer de **Använd mina egna appar** och klickar på **Tillämpa**. Alla i arbetsytan loggar in igen via arbetsytans appar
 3. Kortet **GitHub-app** under Kodvärd innehåller nu appens fält: **App-ID** och **Privat nyckel** under **Agerar för den här arbetsytan**, **Klient-ID** och **Klienthemlighet** under **Logga in personer**. Klicka på **Test** när de är ifyllda
 
-Medlemmarna loggar sedan in på den appen för den här arbetsytan. En arbetsyta med egna appar faller aldrig tillbaka på serverns app eller på Connect: tills fälten är kompletta avvisas dess GitHub-arbete. Samma val gäller Google Calendar, Linear och GIF-sökning, var och en med sina egna fält bredvid sin leverantör på samma sida. Se [Ge en arbetsyta en egen Linear-applikation](/sv-SE/handbok/how-to-guider/linear-integration/#ge-en-arbetsyta-en-egen-linear-applikation) och [Ge en arbetsyta en egen Google-klient](/sv-SE/handbok/how-to-guider/anslut-kalender/#ge-en-arbetsyta-en-egen-google-klient). De övriga valen på kortet, och vad vart och ett gör, finns i [Arbetsytans eget val](/sv-SE/handbok/referens/connect/#arbetsytans-eget-val).
+Medlemmar loggar sedan in på den appen för den här arbetsytan. En arbetsyta med egna appar faller aldrig tillbaka på serverns app eller på Connect: tills fälten är kompletta nekas dess GitHub-arbete. Samma val gäller Google Calendar, Linear och GIF-sökning; se [Ge en arbetsyta en egen Linear-applikation](/sv-SE/handbok/how-to-guider/linear-integration/#ge-en-arbetsyta-en-egen-linear-applikation) och [Arbetsytans eget val](/sv-SE/handbok/referens/connect/#arbetsytans-eget-val).
 
 ## Felsökning
 
@@ -197,4 +167,3 @@ Någon har stängt av installationen på GitHub. Häv avstängningen under konto
 - [Prata med Control Center från en GitHub-PR](/sv-SE/handbok/how-to-guider/github-pr-samtal/)
 - [Anslut en kodvärd](/sv-SE/handbok/how-to-guider/anslut-kodvard/)
 - [Kör en Connect-server](/sv-SE/handbok/how-to-guider/kor-connect-server/)
-- [Hantera API-nycklar](/sv-SE/handbok/how-to-guider/api-nycklar/)

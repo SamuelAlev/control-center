@@ -1,108 +1,52 @@
 ---
 title: Chatta con un agente
-description: Crea uno spazio con un agente, inviagli del lavoro, guidalo durante l'esecuzione e fermalo.
+description: Affida a un agente un lavoro in uno spazio, guidalo durante l'esecuzione, rispondigli e fermalo.
 slug: it-IT/manuale/guide/chatta-con-agente
-sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
+sourceHash: 231e36c7e8a0c7d988ea68ff3c3fd92155517631
 ---
 
-Questa guida mostra come lavorare con un agente in uno spazio.
-
-## Crea uno spazio
-
-1. Vai su **Spazi** nella barra laterale
-2. Fai clic sul pulsante **+** accanto al titolo Spazi
-3. Digita un **nome** — è obbligatorio. Un nome vuoto viene rifiutato; la
-   finestra di dialogo resta aperta
-4. Facoltativamente, aggiungi agenti dallo spazio di lavoro
-5. Se lo spazio di lavoro ha almeno un repo, compare un selettore di repo. Parte
-   con tutti i repo selezionati; restringilo (anche deselezionando un singolo
-   repo) ai repo per cui questo spazio deve creare i worktree
-6. Conferma
-
-Control Center apre lo spazio e avvia in background la creazione di un worktree
-copy-on-write per ogni repo selezionato.
+Ti serve uno spazio con almeno un agente. Vedi [Usa gli spazi](/it-IT/manuale/guide/spazi/) per crearne uno.
 
 ## Invia il primo messaggio
 
 Digita il messaggio nel composer e premi Invio. L'agente viene inviato e inizia a
 trasmettere la sua risposta in streaming.
 
-Se lo spazio è ancora in fase di preparazione, il messaggio viene messo in attesa
-anziché perso: il composer lo trattiene e lo invia automaticamente quando i
-worktree sono pronti.
+Se lo spazio è ancora in preparazione, il tuo messaggio appare come scheda sopra il compositore e viene inviato, nell'ordine, non appena lo spazio è pronto, anche se sei passato a un'altra schermata. Un invio non riuscito resta sulla scheda, con il motivo.
 
-Mentre l'agente lavora, vedi il suo turno arrivare in streaming: segmenti di
-ragionamento, chiamate di strumenti (letture e scritture di file, comandi di
-shell) e testo della risposta, tutto dentro un unico messaggio di turno
-dell'agente.
+Per una bozza lunga, il pulsante di espansione o `Cmd/Ctrl+Shift+E` dà al compositore la maggior parte del riquadro. Un incollaggio molto lungo diventa un allegato di testo; `Cmd/Ctrl+Shift+V` lo incolla invece direttamente nel testo.
+
+Per dettare, premi il pulsante del microfono o `Cmd/Ctrl+Shift+D`, e premilo di nuovo per fermarti. Con **Tieni premuto per parlare** attivo in **Impostazioni → Tu → Audio**, tieni premuto uno dei due e rilascia per fermarti. La dettatura richiede un modello vocale sull'host del server, configurato in **Impostazioni → Server → Modelli vocali e per riunioni**.
 
 ## Guida un agente in esecuzione
 
-Mentre un agente lavora, un semplice testo conversazionale **non** accoda un
-nuovo turno. Diventa una scheda di guida in coda nella striscia sopra il composer
-e viene iniettato nell'esecuzione in corso al confine del turno successivo. Non
-c'è alcun avviso a comparsa: la scheda stessa è il riscontro.
+Mentre un agente lavora, il testo conversazionale semplice **non** accoda un nuovo turno. Diventa una scheda di guida in coda nella striscia sopra il compositore e viene iniettato nell'esecuzione in corso al confine del turno successivo.
 
-Per guidare un'esecuzione che lavora per qualcun altro serve l'accesso in scrittura ai repository dello spazio; senza, il messaggio viene rifiutato e resta nel compositore. Un'esecuzione in sola lettura, come la revisione di un obiettivo, non accetta messaggi mentre è in corso: quando termina, il messaggio viene inviato come uno normale e, dopo la revisione di un obiettivo, attende invece il segmento successivo dell'obiettivo.
+Per guidare un'esecuzione che lavora per qualcun altro ti serve l'accesso in scrittura ai repository dello spazio; senza, il messaggio viene rifiutato e resta nel compositore.
 
-Tre cose cambiano questo comportamento:
+Questi casi modificano quel comportamento:
 
 - Un messaggio che contiene una **@menzione** viene sempre inviato come messaggio,
   mai come guida
 - Un messaggio che inizia con un **comando slash** viene sempre gestito come quel
   comando
-- Un messaggio con un **allegato** viene sempre inviato come messaggio: la coda
-  di guida accetta solo testo
-- Se ogni esecuzione in corso è già terminata, il testo passa oltre e viene
-  inviato come messaggio normale
 
-:::note[La guida richiede l'harness integrato]
-Solo l'harness integrato di Control Center inietta a esecuzione in corso.
-Sull'adattatore Claude Code il testo viene comunque accodato come scheda di
-guida; al termine dell'esecuzione, tutto ciò che è ancora in coda viene
-convertito in un messaggio normale.
-:::
+**Guida** su una scheda in coda la invia all'esecuzione prima delle altre. Quando nessun agente in esecuzione può riceverla, il pulsante mostra invece **Interrompi e invia**, ma solo a chi ha scritto la scheda: ferma le esecuzioni della conversazione e invia la scheda come messaggio successivo.
 
 ## Approva un'azione bloccata
 
-Quando un agente incontra un'azione sottoposta al gate dei suoi guardrail — un
-comando distruttivo, uno strumento privilegiato — il server **blocca
-l'esecuzione** e pubblica una richiesta di approvazione a ogni client connesso.
-Se hai quella conversazione aperta, la richiesta compare **nella chat**, sopra il
-composer, come la stessa scheda a opzioni numerate usata per `ask_user` (nega,
-approva e, facoltativamente, approva per otto ore). Non si può saltare: un agente
-bloccato è in attesa di una decisione.
+Quando un agente incontra un'azione soggetta ai suoi guardrail — un comando distruttivo, uno strumento privilegiato — il server **blocca l'esecuzione** e pubblica una richiesta di approvazione a ogni client connesso. Se hai aperta quella conversazione, la richiesta compare **nella chat**, sopra il compositore: puoi negarla, approvarla oppure scegliere **Approva per 8 ore** per non essere più interpellato su azioni simili in questo spazio.
 
-Se ti trovi altrove nell'app, un pannello sempre in primo piano nella shell
-elenca comunque ciò che è in attesa, così puoi sbloccare l'agente senza andare a
-cercare lo spazio. Il pannello nasconde una richiesta nel momento in cui la
-conversazione di quello spazio è sullo schermo, così non rispondi mai due volte
-allo stesso prompt.
-
-Un'esecuzione che hai avviato attende un'ora un'approvazione; poi l'approvazione conta come negata. La stessa richiesta compare anche nella striscia delle attenzioni della posta in arrivo e sul client del telefono.
+Un'esecuzione che hai avviato attende un'approvazione per un'ora; poi l'approvazione conta come negata.
 
 Un'esecuzione avviata dal server (un segmento di un obiettivo, una pianificazione, una risposta da un altro agente) attende invece 72 ore per impostazione predefinita, un valore impostato da un admin dello spazio di lavoro; poi un'approvazione conta come negata e una domanda come senza risposta. Vedi [Quando nessuno risponde](/it-IT/manuale/guide/persegui-obiettivo/#quando-nessuno-risponde).
 
 ## Rispondi alla domanda di un agente
 
-Un agente che ha bisogno di una preferenza, di un requisito mancante o di un vero
-bivio **deve** chiamare `ask_user`. Scrivere la domanda come messaggio di chat
-termina il turno e devi sollecitare di nuovo. Lo strumento mostra una scheda
-numerata nella conversazione — opzioni, testo libero facoltativo o entrambi — e
-l'esecuzione attende la tua risposta.
+Quando un agente ha bisogno di una preferenza, di un requisito mancante o di una decisione, lo chiede con una scheda numerata nella conversazione (opzioni, testo libero facoltativo, o entrambi) e l'esecuzione attende la tua risposta.
 
-Tocca una singola opzione per inviarla (il numero finale diventa una freccia al
-passaggio del mouse). Le risposte a selezione multipla e quelle digitate usano
-**Continua** (`⌘↵` / `Ctrl↵`). **Salta** dice all'agente di scegliere un valore
-predefinito ragionevole e di non chiedere più.
-
-È un meccanismo separato dalla scheda di approvazione qui sopra: un'approvazione
-è «posso farlo?», una domanda è «quale di questi intendevi?». La possibilità di
-chiedere è disponibile sull'harness integrato in ogni modalità, comprese quelle
-di sola lettura (non muta nulla), e di proposito non è avvolta in un prompt di
-approvazione — una finestra davanti a un'altra finestra fallirebbe chiusa quando
-non è collegato alcun approvatore. Un'esecuzione senza una conversazione in cui
-mostrarlo semplicemente non riceve lo strumento.
+Le risposte a selezione multipla e quelle digitate usano **Continua**
+(`⌘↵` / `Ctrl↵`). **Salta** dice all'agente di scegliere un valore predefinito ragionevole e di non chiedere di nuovo.
 
 ## Ferma un agente
 
@@ -110,87 +54,41 @@ Mentre ci sono esecuzioni in corso, il pulsante di invio del composer diventa il
 pulsante **Ferma agente**. Svuota il composer e premilo: ferma ogni agente in
 esecuzione in quella conversazione.
 
-Non esiste un controllo di arresto nell'intestazione dello spazio né una
-scorciatoia da tastiera per farlo. Per fermare una sola esecuzione quando ce ne
-sono diverse in corso, apri la scheda delle attività di quell'esecuzione: la sua
-intestazione ha pausa/riprendi e arresto limitati all'esecuzione (l'arresto
-chiede conferma). **Osservabilità → Dal vivo** elenca ogni agente in esecuzione
-nello spazio di lavoro con lo stesso controllo.
+Per fermare una sola esecuzione quando ce ne sono più d'una attive, usa lo stop nella scheda attività di quell'esecuzione, oppure **Osservabilità → Dal vivo**, che elenca ogni agente in esecuzione nello spazio di lavoro.
 
-Un'esecuzione fermata viene contrassegnata come arrestata. Invia un nuovo
-messaggio per inviare di nuovo.
+Fermare trattiene anche ciò che è in coda per quell'agente: le tue schede di guida (**Invia i messaggi trattenuti** le invia) e i suoi risvegli in attesa, indicati dal chip dei risvegli nell'intestazione dello spazio (**1 trattenuto**) e nella sezione **Risveglia** del pannello Generale, dove **Riprendi tutti** li rilascia. Un obiettivo su cui l'agente stava lavorando va in pausa finché qualcuno non lo riprende.
 
-Fermare trattiene anche ciò che è in coda per quell'agente: i messaggi di guida che hai messo in coda (**Invia i messaggi trattenuti** li invia) e i suoi risvegli in attesa (**Riprendi** nella striscia sopra il compositore). Un obiettivo su cui l'agente stava lavorando va in pausa finché qualcuno non lo riprende.
+## Leggi ciò che un agente pubblica
+
+Un agente può pubblicare il suo risultato come artefatto: testo, tabelle, grafici, diagrammi, codice o JSON. Compare come scheda nella conversazione; **Apri in una scheda** gli assegna l'intero riquadro. Il pannello **Artefatti** dello spazio elenca ogni artefatto della conversazione. Lì, oppure nella sua scheda, scegli una versione precedente sotto **Revisione** e **Ripristina questa revisione** per renderla di nuovo quella attuale.
+
+## Modifica un messaggio inviato
+
+Modifica uno dei tuoi messaggi dalle azioni al passaggio del mouse. Quando invii il testo modificato, scegli **Torna lì** per sostituire il messaggio, nascondere tutto ciò che viene dopo e riportare le modifiche ai file dell'agente a quel turno (puoi annullarlo), oppure **Invia come nuovo messaggio** per lasciare la conversazione com'è. Per provare un'altra direzione mantenendo la vecchia, invece, usa la ramificazione; vedi [Ramifica una conversazione](/it-IT/manuale/guide/ramifica-conversazione/).
 
 ## Usa i comandi slash
 
-Digita `/` nel composer per vedere l'elenco dei comandi. Quelli che cambiano il
-comportamento della conversazione:
+Digita `/` nel compositore per vedere l'elenco dei comandi: `/plan`, `/goal`, `/loop`,
+`/schedule`, `/compact`, `/todo` e altri, oltre alle tue skill sotto `/skill:`. Vedi il [riferimento dei comandi slash](/it-IT/manuale/riferimento/comandi-slash/) per ciascuno.
 
-| Comando        | Che cosa fa                                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/plan`        | Porta la conversazione in modalità piano. Un `/plan` da solo si limita ad attivare la modalità; `/plan <request>` la attiva e invia il resto come tuo messaggio |
-| `/goal <text>` | Avvia un obiettivo durevole su cui l'agente continua a lavorare finché non è verificato come completato ([Persegui un obiettivo](/it-IT/manuale/guide/persegui-obiettivo/)) |
-| `/loop <text>` | Risveglia l'agente con il testo ogni tanto, a un intervallo o al suo ritmo ([Pianificazioni e risvegli](/it-IT/manuale/guide/pianificazioni-risvegli/)) |
-| `/schedule <when> <text>` | Risveglia l'agente più tardi, una volta o su un cron |
-| `/refine`      | Chiede una revisione del lavoro della conversazione che può proporre miglioramenti                                                    |
-| `/compact`     | Ripiega la cronologia più vecchia in un riepilogo ancorato e prosegue sul contesto compattato                                           |
-| `/todo …`      | Visualizza e modifica l'elenco delle cose da fare persistente di questa conversazione                                                   |
+## Chiedi a un agente di modificare Control Center
 
-Le skill compaiono nello stesso elenco sotto il proprio namespace `skill:`, quindi
-non entrano mai in collisione con i comandi qui sopra — una skill chiamata `plan`
-o `compact` resta raggiungibile:
+Un agente può creare, rinominare, condividere, archiviare o eliminare spazi; creare, rinominare o archiviare conversazioni e impostarne la modalità; fermare, mettere in pausa o riprendere le esecuzioni degli altri agenti; scrivere, abilitare, avviare o eliminare pipeline; e creare, mettere in pausa o eliminare pianificazioni. Chiedilo con parole semplici, per esempio «crea uno spazio privato per il refactoring della fatturazione con il repo api-server».
 
-| Comando                     | Che cosa esegue                                                    |
-| --------------------------- | ------------------------------------------------------------------ |
-| `/skill:<name>`             | Una skill installata nello spazio di lavoro o collegata all'agente   |
-| `/skill:<repo>:<name>`      | Una skill fornita da uno dei repo di cui è stato fatto il checkout in questo spazio |
+- L'agente agisce al posto tuo: può fare solo ciò che potresti fare tu nell'app.
+- Per impostazione predefinita ogni modifica mostra una scheda di approvazione, a cui rispondi tu o un admin dello spazio di lavoro. Eliminare qualcosa, e qualsiasi azione che viene eseguita senza supervisione (salvare o abilitare una pipeline, armare un trigger, creare una pianificazione), chiede ogni volta e non offre **Approva per 8 ore**.
 
-Le skill dei repo sono contrassegnate con il repo da cui provengono, perché il
-solo nome non dice quali convenzioni di quale servizio codifichi e due repo
-possono fornire ciascuno una `testing`. Non devi digitare il prefisso per
-trovarne una: digitando il semplice nome della skill si trovano anche le voci con
-namespace.
-
-Un agente porta sempre e solo le skill del repo in cui sta lavorando — vedi
-[Skill con ambito di repository](/it-IT/manuale/concetti/modello-agenti/#skill-con-ambito-di-repository).
-Il composer non è limitato in quel modo: puoi invocare la skill di qualsiasi repo
-nominandola.
-
-`/compact` e `/todo` vengono intercettati dal client e non vengono mai
-memorizzati come messaggi — una riga `/compact` nella trascrizione sposterebbe
-indietro di un turno il taglio della compattazione successiva. `/plan` cambia la
-modalità memorizzata della conversazione anziché viaggiare come testo. Quindi nessuno
-dei tre è «un messaggio che invii all'agente»; non aspettarti di vederli nella
-cronologia.
-
-## Chiedi prima un piano
-
-Prima di una modifica complessa, porta la conversazione in modalità piano con `/plan`,
-il menu a discesa della modalità sulla barra degli strumenti del composer, oppure
-Shift+Tab. L'agente conduce poi la ricerca in sola lettura e consegna un piano
-tipizzato che approvi prima che inizi qualsiasi lavoro. Vedi
-[Usa la modalità piano](/it-IT/manuale/guide/modalita-piano/).
-
-## Raggiungi un agente senza uno spazio dedicato
-
-Non serve uno spazio per ogni agente. In qualsiasi spazio:
-
-```
-@alice can you look at the failing tests in src/auth_test.dart?
-```
-
-L'agente menzionato viene aggiunto allo spazio e inviato con il contesto di
-quello spazio. Vedi [Menziona gli agenti con @](/it-IT/manuale/guide/menziona-agenti/)
-per come vengono associati i nomi.
+Funziona solo in un'esecuzione che agisce per una persona, per esempio una che hai avviato tu o una che la tua pianificazione ha risvegliato. Un passaggio di pipeline che nessuno ha avviato a mano, oppure un'esecuzione risvegliata da un altro agente, non cambia nulla. Strumento per strumento, vedi [Strumenti di Control Center](/it-IT/manuale/riferimento/strumenti-mcp/#strumenti-di-control-center); per le regole di approvazione, vedi [Classi relative a Control Center stesso](/it-IT/manuale/concetti/guardrail/#classi-che-riguardano-control-center-stesso).
 
 ## Guide correlate
 
 - [Usa gli spazi](/it-IT/manuale/guide/spazi/)
 - [Menziona gli agenti con @](/it-IT/manuale/guide/menziona-agenti/)
 - [Usa la modalità piano](/it-IT/manuale/guide/modalita-piano/)
+- [Ramifica una conversazione](/it-IT/manuale/guide/ramifica-conversazione/)
 - [Configura l'integrazione Slack](/it-IT/manuale/guide/integrazione-slack/) per fare lo stesso da Slack
 
 ## Concetti correlati
 
 - [Modalità](/it-IT/manuale/concetti/modalita/)
+- [Cronologia delle conversazioni](/it-IT/manuale/concetti/cronologia-conversazioni/)

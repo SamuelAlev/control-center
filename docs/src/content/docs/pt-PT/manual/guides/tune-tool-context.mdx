@@ -1,77 +1,50 @@
 ---
 title: Ajustar o contexto de ferramentas de um agente
-description: Inspecione o que uma execução envia de facto, altere que ferramentas são carregadas de antemão e determine se uma má escolha de ferramenta foi uma falha de recuperação ou um problema de prompt.
+description: Inspecione o que uma execução envia de facto, determine se uma escolha de ferramenta pouco acertada foi uma falha de recuperação ou um problema de prompt, e verifique se a cache do prompt está a funcionar.
 slug: pt-PT/manual/guias/ajustar-contexto-de-ferramentas
-sourceHash: 22a4306a97aa8da0332f8e3e20e06ed86119f1d5
+sourceHash: 35071cb461088cb22fa2d65b517cdfa1dd68c5b8
 ---
 
-Este guia aborda o trabalho prático em torno da superfície de ferramentas em dois níveis: ver o que uma execução envia, alterá-la e diagnosticar um agente que recorreu à ferramenta errada. Para saber porque funciona assim, leia [Contexto de ferramentas e cache de prompts](/pt-PT/manual/conceitos/contexto-de-ferramentas).
+Para perceber porque é que um agente vê apenas algumas ferramentas à partida, leia [Contexto de ferramentas e cache de prompts](/pt-PT/manual/conceitos/contexto-de-ferramentas/).
 
 ## Ver o que uma execução envia de facto
 
-Abra uma conversa e toque no indicador de utilização de contexto no cabeçalho da conversa. Este reconstrói a superfície exata que o próximo despacho enviaria, sem executar nada. **Ver mais** (ou o comando `/context`) abre o explorador de contexto completo, onde pode inspecionar cada ferramenta.
+1. Abra uma conversa e selecione o indicador de utilização de contexto no cabeçalho da conversa. Ele reconstrói a superfície que a próxima execução enviaria, sem executar nada.
+2. Selecione **Ver mais** (ou escreva `/context`) para abrir o explorador de contexto.
+3. Leia os segmentos de ferramentas:
+   - **Definições de ferramentas** e **MCP e ferramentas dinâmicas**: o conjunto direto, com o custo real em tokens de cada ferramenta.
+   - **Ferramentas carregadas sob demanda**: o índice diferido. Cada entrada custa apenas o seu nome; abra uma para ver o esquema que *custaria* se a execução a carregasse.
 
-Dois segmentos interessam aqui:
-
-- **Definições de ferramentas** e **MCP e ferramentas dinâmicas** — o conjunto direto, com o custo real em tokens de cada ferramenta.
-- **Ferramentas carregadas a pedido** — o índice diferido. A cada entrada só é cobrado o nome, porque é tudo o que o pedido transporta; abrir uma mostra ainda a descrição e o esquema completos, para que possa ver o que *custaria* se a execução a fosse buscar.
-
-No modo com `repl`, as ferramentas que um script alcança estão indicadas no prompt de sistema e não aparecem em nenhum dos dois segmentos.
-
-Se o segmento diferido estiver vazio, o diferimento está desativado neste servidor. Verifique `--tool-deferral` na [CLI do `cc_server`](/pt-PT/manual/referencia/cc-server-cli).
-
-## Alterar que ferramentas são carregadas de antemão
-
-O conjunto direto é política, não configuração — vive em `ModeToolPolicy` (`packages/cc_domain/lib/features/mcp/domain/value_objects/mode_tool_policy.dart`) e aplica-se a todas as execuções:
-
-- `directTools` — as doze ferramentas que cada execução chama diretamente: `read`, `write`, `edit`, `search`, `find`, `bash` e `read_output`; `ask_user` e `task`; `todo_write`, `search_memory` e `send_message`.
-- `residentDiscovery` — `search_tools` e `list_my_tools`. Não as remova; são a forma como um agente chega a tudo o resto. Uma execução com `repl` recebe `search_tools` quando alguma ferramenta é carregada na primeira utilização, e não recebe `list_my_tools`.
-- `directNamesFor(mode)` — as ferramentas que um determinado [modo](/pt-PT/manual/conceitos/modos/) acrescenta ao seu próprio ciclo: os verbos de revisão no modo de revisão, `submit_plan` no modo de plano e `propose_orchestration` no modo de orquestração.
-
-Duas regras ao editá-lo:
-
-**Adicione uma ferramenta apenas se a maioria das execuções a utilizar.** Cada nome custa o seu esquema em todos os pedidos de todas as execuções, para sempre. Uma ferramenta que é importante quando é usada, mas rara no conjunto, fica fora do conjunto direto — o agente continuará a conseguir alcançá-la, a partir de um script ou carregando-a na primeira utilização.
-
-**Use o nome real da ferramenta.** Um nome direto que não corresponde a nenhuma ferramenta é inerte: sem erro, sem aviso, a ferramenta simplesmente fica fora do conjunto direto. `test/tooling/resident_tool_names_test.dart` deteta isto, mantém o conjunto direto de cada modo em no máximo 20 ferramentas e mantém cada modo em no máximo 40 ferramentas enviadas à partida, que é o objetivo do exercício — acima dessa faixa, a seleção de ferramentas degrada-se de forma mensurável.
-
-Os verbos obrigatórios e fixados de um modo são adicionados automaticamente, pelo que nunca precisa de listar o próprio verbo de saída de um modo.
+Numa execução com `repl`, as ferramentas que um script alcança são nomeadas no prompt de sistema e não aparecem em nenhum dos segmentos. Se **Ferramentas carregadas sob demanda** estiver vazio, o diferimento está desativado neste servidor: verifique `--tool-deferral` na [CLI do `cc_server`](/pt-PT/manual/referencia/cc-server-cli/).
 
 ## Diagnosticar uma má escolha de ferramenta
 
-Quando um agente usou a ferramenta errada ou afirmou que não conseguia fazer algo, determine qual de três coisas aconteceu.
+Quando um agente usou a ferramenta errada ou afirmou que não conseguia fazer algo:
 
-### 1. Procurou?
-
-Cada execução regista as ferramentas diferidas que carregou e o que o desencadeou — uma chamada direta pelo nome ou uma consulta ao `search_tools`. Abra o fluxo de eventos da execução (**Definições → Espaço de trabalho → Agentes** → o agente → **Registos** → **Visualizar**) e procure `[harness] loaded N deferred tool(s)`.
-
-- **Nada registado, e o agente disse que a capacidade não existia** — nunca procurou. Isso é um problema de prompt, não de recuperação: o índice diferido está no seu prompt de sistema com a instrução de não declarar uma capacidade em falta enquanto uma pesquisa não tiver voltado vazia.
-- **Uma pesquisa registada, mas nada carregado** — uma falha de recuperação genuína. Avance para o passo 2.
-- **Ferramentas carregadas, mas usada a errada** — as ferramentas que encontrou são demasiado parecidas. Avance para o passo 3.
-
-### 2. Corrigir uma falha de recuperação
-
-O `search_tools` faz corresponder nomes, descrições e nomes de argumentos. Uma falha significa quase sempre que a descrição não contém as palavras que o agente usou.
-
-Acrescente-as. As descrições são o índice de recuperação, pelo que **deve alongá-las em vez de as encurtar** — escreva o vocabulário que um operador escreveria de facto («atribuir», «passar», «dar a»), e não apenas o substantivo interno. Encurtar uma descrição para poupar tokens custa-lhe tanto o acerto da pesquisa como a precisão da seleção e poupa quase nada em comparação com o esquema.
-
-Se a ferramenta certa existe mas aparece numa posição baixa, é para isso que serve o argumento `limit`; a própria descrição da ferramenta diz ao agente para ampliar uma pesquisa que parece próxima mas falha.
-
-### 3. Corrigir ferramentas parecidas
-
-Se duas ferramentas têm descrições que soariam iguais a alguém que ainda não conhece a diferença, o modelo está a adivinhar. Una-as numa única ferramenta com um argumento discriminador.
-
-O `ticket_relation` e o `ticket_pr_link` seguem este padrão: cada um trata da associação e da desassociação através de um argumento discriminador. Uma escolha feita *dentro* de uma chamada, com o contexto completo do pedido, é mais fiável do que uma escolha feita entre duas descrições parecidas.
-
-Mantenha as ferramentas separadas quando precisam de um controlo de aprovação diferente, de uma auditoria diferente ou de uma renderização diferente — são razões pelas quais uma fusão lhe custaria algo real.
+1. Abra o registo da execução: **Definições → Espaço de trabalho → Agentes**, selecione o agente e, em seguida, **Registos** e **Visualizar** na execução.
+2. Procure `[harness] loaded N deferred tool(s)` e leia o que aconteceu:
+   - **Nada registado, e o agente disse que a capacidade não existia**: nunca procurou. Isso é um problema de prompt, não de recuperação; diga-lhe que procure a ferramenta.
+   - **Uma pesquisa registada, mas nada carregado**: uma falha de recuperação. Avance para o passo 3.
+   - **Ferramentas carregadas, mas usada a errada**: as ferramentas que encontrou são demasiado parecidas. Avance para o passo 4.
+3. Corrija uma falha de recuperação. O `search_tools` faz a correspondência por nomes, descrições e nomes de argumentos, pelo que uma falha quase sempre significa que a descrição não tem as palavras que o agente usou. Para uma ferramenta de um servidor MCP que tenha ligado, acrescente essas palavras à descrição («atribuir», «passar para», «dar a»). Alongue as descrições em vez de as encurtar: elas são o índice de pesquisa.
+4. Corrija ferramentas semelhantes. Se duas ferramentas do seu servidor tiverem descrições que pareçam iguais a quem ainda não conhece a diferença, funda-as numa só ferramenta com um argumento que as distinga. Mantenha-as separadas quando precisarem de aprovações diferentes.
 
 ## Verificar se a cache de prompts está a funcionar
 
-A taxa de acerto da cache aparece em **Observabilidade → Resumo** como **Taxa de cache**. Uma conversa longa e saudável mantém-se alta; se estiver persistentemente baixa, algo está a reescrever o prefixo em todos os turnos.
+1. Abra **Observabilidade → Resumo** e leia **Taxa de cache**. Uma conversa de longa duração deve manter-se elevada.
+2. Se estiver persistentemente baixa, algo reescreve o início do prompt em cada turno. Causas comuns:
+   - **Uma mudança de modelo ou de esforço a meio da conversa.** Ambas alteram o prefixo. Executar subagentes com um esforço mais baixo para poupar dinheiro pode custar mais em partilha de cache perdida do que aquilo que poupa.
+   - **Compactação frequente.** A compactação reescreve o histórico, pelo que o melhor é compactar raramente e em profundidade, em vez de frequentemente e superficialmente.
+   - **Texto que muda no início do prompt**, como um carimbo temporal nas instruções ou regras de um agente.
 
-Causas comuns, por ordem de probabilidade:
+Para verificar se uma mudança de comportamento vem da superfície diferida de ferramentas, reinicie o servidor com `--tool-deferral=off` e compare. Se o comportamento persistir, o diferimento não é a causa.
 
-- **Qualquer coisa não determinística no início do prompt.** Um timestamp, um id de pedido ou um conjunto iterado por ordem variável chega para o provocar.
-- **Uma mudança de modelo ou de esforço a meio da conversa.** Ambas alteram o prefixo. Os subagentes são especialmente fáceis de errar aqui: executar os filhos com um esforço mais baixo para poupar dinheiro pode custar mais em partilha de cache perdida do que aquilo que poupa.
-- **Compactação frequente.** A compactação reescreve o histórico por conceção, pelo que o seu custo é real; a solução é compactar raramente e em profundidade, em vez de frequentemente e superficialmente.
+## Conceitos relacionados
 
-Desativar o diferimento com `--tool-deferral=off` é um teste A/B válido para isolar se uma mudança de comportamento veio da superfície em dois níveis. Com ele desativado, uma execução envia a definição de cada ferramenta admitida, exceto que uma execução com `repl` continua a chamar a partir de scripts as ferramentas que um script pode chamar; por isso, se o comportamento persistir com ele desativado, o diferimento não é a causa.
+- [Contexto de ferramentas e cache de prompts](/pt-PT/manual/conceitos/contexto-de-ferramentas/)
+- [Modo de código](/pt-PT/manual/conceitos/modo-de-codigo/)
+
+## Guias relacionados
+
+- [Usar o servidor MCP](/pt-PT/manual/guias/servidor-mcp/)
+- [Diagnosticar um agente](/pt-PT/manual/guias/diagnosticar-agente/)

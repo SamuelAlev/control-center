@@ -3,196 +3,92 @@ title: Focusmodus en klanklandschappen gebruiken
 description: Start een getimede focussessie met een zwevende aftel-pil en onderdrukte meldingen, en geef vorm aan het adaptieve klanklandschap dat eronder speelt.
 dateModified: 2026-08-17
 slug: nl-NL/handleiding/gidsen/focusmodus
-sourceHash: ff9c662a34d0f9de367d9b1cbee34e55db6a4d28
+sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
 ---
 
-Deze gids laat zien hoe je een focussessie uitvoert: een blok met timer waarin
-Control Center niet-dringende meldingen onderdrukt en een aftel-pil over je
-andere vensters laat zweven. De gids behandelt ook het klanklandschap dat er
-(standaard) onder speelt — een eindeloze ambienttrack die je server live
-synthetiseert, gevormd door de sfeer die je kiest, het weer buiten en het uur van
-de dag.
-
-Een focussessie is een functie op shellniveau. Hij hangt aan geen enkele pijler —
-de sessie verandert de indeling niet, verbergt de zijbalk niet en wijzigt geen
-PR-review-oppervlak.
+Een focussessie is een tijdblok waarin Control Center niet-dringende meldingen onderdrukt en een aftelpil boven je andere vensters laat zweven. Een klanklandschap is een eindeloos ambient-spoor dat je server live synthetiseert op basis van de sfeer die je kiest, het weer waar je bent en het tijdstip van de dag. Standaard begint het met een focussessie.
 
 :::note[Alleen op desktop]
-De zwevende pil en de losgemaakte mini-speler van het klanklandschap zijn native
-vensters naast het hoofdvenster, die alleen de desktopbootstrap aanmaakt. De
-webbuild op `app.usectrl.dev` heeft geen van beide, en ook geen pijplijn voor
-OS-meldingen, dus een focussessie heeft daar niets om te tonen of te onderdrukken.
-Het paneel van het klanklandschap en de weergave ervan werken overal waar je
-verbinding maakt met een server.
+De zwevende pil en de mini-speler van het klanklandschap zijn desktopvensters, en de webapp toont geen systeemmeldingen. Een focussessie heeft daar dus niets om te tonen of te onderdrukken. Het klanklandschap speelt ook in de webapp af.
 :::
 
 ## Een focussessie starten
 
-1. Klik op het focuspictogram rechts in de titelbalk (tooltip **Focussessie
-   starten**)
-2. Typ in het dialoogvenster een optioneel **Doel** — waar je aan werkt
+1. Klik onderaan de zijbalk op **Focussessie starten**
+2. Typ in het dialoogvenster een optioneel **Doel**
 3. Kies een **Duur**: 25m, 50m, 1h, 1h 30m of 2h. De standaardwaarde is 50m en je
    laatste keuze wordt onthouden
-4. Druk op **Starten**
+4. Laat **Meldingen blokkeren** aan om niet-dringende meldingen te dempen, of zet het uit om alleen de timer te houden.
+5. Druk op **Starten**
 
-Controlepunt: de knop in de titelbalk wordt vervangen door een accentchip die de
-resterende minuten toont, de zwevende pil verschijnt over je andere vensters en —
-met **Starten met focusmodus** aan — begint het klanklandschap te spelen.
+De zijbalkregel toont nu de resterende minuten, de pil verschijnt boven je andere vensters en, met **Starten met focusmodus** aan, begint het klanklandschap te spelen.
 
-Twee andere ingangen komen bij dezelfde sessie uit:
-
-- **⌘K → Start focus session** opent hetzelfde dialoogvenster.
-- **⌘⇧⌥F** start onmiddellijk een sessie met je onthouden duur en zonder doel —
-  het dialoogvenster wordt overgeslagen. Nogmaals indrukken beëindigt de sessie.
+Je kunt een sessie ook starten vanuit ⌘K (**Focussessie starten**), vanuit het menu in de menubalk of het trayvenster, of met **⌘⇧⌥F**, dat meteen een sessie start met je onthouden duur en zonder doel.
 
 ## De zwevende pil lezen
 
-De pil is een klein kaderloos venster dat je overal naartoe kunt slepen. Hij
-toont:
+De pil toont de resterende tijd, je doel en een voortgangsbalk, en je kunt hem overal naartoe slepen. Beweeg de muisaanwijzer erover voor **Pauzeren** / **Hervatten** en **Complete**.
 
-- Een live aanwezigheidsstip en de resterende tijd als `mm:ss`
-- Je doel, of "Focus session" als je er geen hebt ingesteld
-- Een dunne voortgangsbalk langs de onderrand
-
-Beweeg eroverheen om twee acties te tonen:
-
-- **Pause** / **Resume** — stopt het aftellen. Pauzeren is lokaal voor de pil; de
-  sessie zelf blijft actief.
-- **Complete** — beëindigt de sessie.
-
-De pil gebruikt altijd het donkere palet, welk thema het hoofdvenster ook
-gebruikt, omdat hij boven willekeurige desktopinhoud zweeft.
-
-Als je de pil sluit vanuit de titelbalk, blijft de sessie doorlopen. Druk op de
-picture-in-picture-knop naast de focuschip (tooltip **Naar balk minimaliseren**)
-om hem terug te halen.
+Als je de pil sluit, blijft de sessie doorlopen. Klik op de minuten in de zijbalk en kies **Naar balk minimaliseren** om hem terug te halen.
 
 ## Weten wat er onderdrukt wordt
 
-Zolang een sessie actief is met **Meldingen blokkeren** aan (de standaard), laat
-Control Center elke melding vallen, behalve twee categorieën die altijd worden
-bezorgd:
-
-- **Vergadering begint zo** — een vergaderingsmelding die je pas achteraf ziet, is
-  waardeloos
-- **PR gepubliceerd**
-
-Al het andere wordt tijdens de hele sessie stil onderdrukt — geen geluid, geen
-OS-toast. Onderdrukte meldingen worden niet in de wachtrij gezet voor latere
-bezorging. Zet **Meldingen blokkeren** uit in de sessie-instellingen om de timer
-te houden zonder iets stil te zetten.
-
-## Een klanklandschap afspelen
-
-1. Klik op het luidsprekerpictogram rechts in de titelbalk (tooltip
-   **Klanklandschappen**) om het paneel te openen
-2. Kies een **Sfeer** — **Focus**, **Stijging**, **Ontspanning** of **Slaap**
-3. Druk op **Afspelen**
-
-Controlepunt: de kaart **Speelt nu af** noemt de huidige scène — het weer op de
-locatie van je werkruimte, de temperatuur in °C en het locatielabel. Zolang er
-"De sfeer wordt afgestemd…" staat, wordt de scène nog bepaald.
-
-De track is geen loop. Je server synthetiseert hem continu op basis van de sfeer,
-het actuele weer op de locatie van de werkruimte en het tijdstip van de dag. Regen
-klinkt helder en druk, een storm luid en winderig, mist gedempt; de nacht is
-donkerder en galmender dan het midden van de dag. De sfeer bepaalt het
-vocabulaire:
-
-| Sfeer       | Geluid                                                                        |
-| ----------- | ----------------------------------------------------------------------------- |
-| Focus       | Rustige, alerte ambiance met een lage puls — bedoeld als achtergrond bij werk |
-| Stijging    | Opgewekte melodie met een zachte puls — voor als werk zwaar voelt             |
-| Ontspanning | Warmere, meer consonante pads, geen beat                                      |
-| Slaap       | Lage drones met bijna geen events, diepe reverb                               |
-
-Wisselen van sfeer tijdens het afspelen draagt de weergave over aan de nieuwe
-sfeer zonder te stoppen.
-
-Het paneel is ook bereikbaar via ⌘K onder de categorie **Focus**, naast de
-focussessie zelf.
-
-## Het geluid vormgeven
-
-- **Afstemming** (Focus, Stijging en Ontspanning) — een vierkant pad met een
-  versleepbare puck. Horizontaal loopt van **Zacht** naar **Energiek** (hoeveel er
-  gebeurt), verticaal van **Ruimtelijk** naar **Helder** (hoe open het klinkt).
-  Dubbeltik op het pad om terug te keren naar het neutrale midden;
-  pijltjestoetsen verschuiven de puck. Je afstemming wordt per sfeer onthouden en
-  aanpassingen glijden in de lopende mix — de stream herstart nooit. De sfeer
-  Slaap is bewust niet af te stemmen.
-- **Volume** — een schuifregelaar van 0 tot 100%, standaard 60%. Hij staat los van
-  het systeemvolume en wordt onthouden.
-- **Locatie** — automatisch gedetecteerd op basis van de werkruimte. Druk op
-  **Weer vernieuwen** om de scène opnieuw op te halen.
-
-## De mini-speler losmaken
-
-Terwijl er audio speelt, krijgt de titelbalk er een tweede knop bij (tooltip
-**Speler losmaken**). Die laat een kleine HUD zweven die altijd bovenop blijft,
-met afspelen/pauzeren, het weerpictogram, de scènenaam en een knop **Terug naar
-app** — handig zodra een focussessie je helemaal in een andere app heeft.
-
-Pauzeren vanuit de mini-speler sluit hem niet; alleen de sluitknop (of de app
-afsluiten) laat hem verdwijnen.
-
-## Ze samen gebruiken
-
-De twee functies zijn aan elkaar gekoppeld via één schakelaar in het paneel van
-het klanklandschap: **Starten met focusmodus**, standaard aan.
-
-- Een focussessie starten start ook het klanklandschap als er nog niets speelt.
-- De sessie beëindigen — hoe die ook eindigt, ook als de timer afloopt — stopt
-  het klanklandschap, zelfs als je het met de hand hebt gestart.
-
-Zet de schakelaar uit om de twee onafhankelijk te houden.
+Terwijl een sessie loopt met **Meldingen blokkeren** aan, vallen alle meldingen weg behalve **Vergadering begint zo** en **PR gepubliceerd**. Onderdrukte meldingen worden later niet alsnog afgeleverd. De bel registreert ze wel. Zie [Meldingen instellen](/nl-NL/handleiding/gidsen/meldingen/).
 
 ## Een sessie beëindigen
 
 Elk van deze acties beëindigt de sessie:
 
-- Klik op de focuschip in de titelbalk (tooltip **Focusmodus actief — tik om te
-  beëindigen**)
+- Klik op de minuten in de zijbalk en kies **Focussessie beëindigen**
 - Druk op **Complete** op de pil
 - Druk op **⌘⇧⌥F**
 - Kies **Exit focus mode** in ⌘K
-- Laat de timer aflopen — bij nul wordt de sessie automatisch voltooid
+- Laat de timer aflopen
 
-De pil sluit, meldingen worden onmiddellijk hervat en het klanklandschap stopt.
+Meldingen worden meteen hervat en het klanklandschap stopt.
 
-## Begrijpen wat niet bewaard blijft
+Een sessie duurt één app-run: als je Control Center afsluit, eindigt ze. Alleen je duur en je keuze voor **Meldingen blokkeren** worden onthouden.
 
-Een sessie leeft precies één app-run. Sluit Control Center af en open het
-opnieuw, dan begin je inactief met een geresette timer, zelfs midden in een
-sessie — er is geen crashherstel en geen sessiegeschiedenis.
+## Een klanklandschap afspelen
 
-Slechts twee dingen blijven bewaard: je voorkeursduur en de vlag voor het
-blokkeren van meldingen. Het doel, de verstreken tijd en de open staat van de pil
-blijven niet bewaard.
+1. Klik onderaan de zijbalk op **Klanklandschappen**
+2. Kies een **Sfeer**: **Focus**, **Stijging**, **Ontspanning** of **Slaap**
+3. Druk op **Afspelen**
 
-De weergave is net zo vergankelijk — het klanklandschap staat bij het opstarten
-altijd uit. Je sfeer, volume en afstemmingen per sfeer blijven bewaard; de stream
-zelf hervat nooit vanzelf.
+**Speelt nu af** benoemt de scène: het weer, de temperatuur en de locatie. De locatie komt van je apparaat als je dat toestaat, anders van de netwerklocatie van de server. Klik op **Weer vernieuwen** om het opnieuw op te halen.
+
+| Sfeer       | Geluid                                                                        |
+| ----- | --------------------------------------------------------- |
+| Focus | Rustige, alerte ambiance met een lage puls, bedoeld als achtergrond bij werk |
+| Stijging | Opgewekte melodie met een zachte puls, voor als werk zwaar voelt |
+| Ontspanning | Warmere, meer consonante pads, geen beat                                      |
+| Slaap       | Lage drones met bijna geen events, diepe reverb                               |
+
+Wisselen van sfeer tijdens het afspelen wijzigt het geluid zonder te stoppen.
+
+## Het geluid vormgeven
+
+- **Afstemming** (Focus, Stijging en Ontspanning): sleep de puck. Horizontaal loopt van **Zacht** naar **Energiek**, verticaal van **Ruimtelijk** naar **Helder**. Dubbeltik om terug te zetten; pijltjestoetsen verschuiven hem. Je afstemming wordt per sfeer onthouden. Slaap heeft geen afstemmingspad.
+- **Volume**: staat los van het systeemvolume en wordt onthouden.
+
+## De mini-speler losmaken
+
+Terwijl een klanklandschap speelt, biedt het dialoogvenster Klanklandschappen **Speler losmaken** aan. Dat laat een klein venster altijd bovenop zweven met afspelen/pauzeren, de scène en een knop **Terug naar app**. Alleen de sluitknop haalt het weg.
+
+## Ze samen gebruiken
+
+**Starten met focusmodus** in het dialoogvenster Klanklandschappen, standaard aan, koppelt de twee: een focussessie starten start het klanklandschap als er niets speelt, en het beëindigen van de sessie stopt het, ook als je het zelf hebt gestart. Zet het uit om ze onafhankelijk te houden.
+
+Het klanklandschap wordt na een herstart van de app nooit vanzelf hervat. Open het dialoogvenster en klik op **Afspelen**.
 
 ## Problemen oplossen
 
-### Het afstemmingspad ontbreekt
+### Er is geen item Klanklandschappen
 
-Je zit in de sfeer Slaap, die bewust niet af te stemmen is. Schakel over naar
-Focus of Ontspanning om het pad terug te krijgen.
-
-### Er speelt niets na het herstarten van de app
-
-Bewust — bij het opstarten van de app staat de weergave altijd uit. Open het
-paneel en druk opnieuw op **Afspelen**. Blijft het stil, controleer dan de
-volumeschuifregelaar van het paneel, die losstaat van het systeemvolume.
-
-### Het weer of de temperatuur lijkt niet te kloppen
-
-De scène volgt de locatie van de actieve werkruimte. Druk in het paneel op
-**Weer vernieuwen** om die opnieuw op te halen.
+Op Linux speelt de desktopapp audio af via libmpv. Zonder die installatie is het item verborgen.
 
 ## Gerelateerde gidsen
 
 - [Meldingen configureren](/nl-NL/handleiding/gidsen/meldingen/)
+- [De app in de menubalk houden](/nl-NL/handleiding/gidsen/desktop-app/)
 - [Sneltoetsen](/nl-NL/handleiding/referentie/sneltoetsen/)

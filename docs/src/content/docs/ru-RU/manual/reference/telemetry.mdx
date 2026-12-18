@@ -2,7 +2,7 @@
 title: Статистика использования
 description: Что Control Center записывает при включённой статистике использования, кто это решает и что никогда не отправляется.
 slug: ru-RU/руководство/справка/статистика-использования
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center может отправлять **псевдонимизированные события использования** в экземпляр [Umami](https://umami.is). Статистика использования **выключена, пока её не включит оператор сервера**. Этот параметр принадлежит серверу и действует для каждого подключённого к нему клиента: приложения для компьютера, веб-приложения, телефона и самого сервера.
@@ -19,7 +19,7 @@ Control Center может отправлять **псевдонимизиров�
 | `DO_NOT_TRACK=1` | Окружение `cc_server` | Отключает собственную отправку данных сервером, что бы ни показывал переключатель. Клиенты по-прежнему следуют переключателю |
 | Демо-сервер | Автоматически | Публичный демо-сервер ничего не отправляет от своего имени. Посетители не могут изменить переключатель |
 
-Клиенты получают значение параметра от сервера (`telemetry.config`, затем в реальном времени через `telemetry.watch`). Пока ответ не пришёл, события ждут в небольшом буфере в памяти. Если ответ отрицательный, буфер отбрасывается. Выключение переключателя отбрасывает всё, что ещё стоит в очереди, и сразу прекращает отправку на каждом клиенте.
+Пока клиент не получил настройку от сервера, его события ждут в небольшом буфере в памяти, который отбрасывается, если ответ — «нет». Выключение переключателя отбрасывает всё, что ещё стоит в очереди, и сразу прекращает отправку на каждом клиенте.
 
 ## Что никогда не отправляется
 
@@ -91,7 +91,7 @@ ID отправляются, но только в виде псевдонимо�
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | Режим фокуса завершён досрочно или по истечении времени |
 | `dictation_started` | | Началась диктовка в поле ввода |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | Диктовка завершена. Записывается только длина расшифровки |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | Приложение попросило сервер запустить конвейер |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | Приложение попросило сервер запустить конвейер |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | Неудачный запуск повторён |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | Запуск отменён из приложения |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | Выполняющийся шаг принудительно остановлен |
@@ -128,7 +128,7 @@ ID отправляются, но только в виде псевдонимо�
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | Запуск агента завершён |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | Агент остановился в ожидании человека |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | Политика действий отклонила действие агента |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Запуск конвейера завершён. `trigger` — это `manual`, тип события, которое его запустило, или только вид именованного триггера (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Запуск конвейера завершён. `trigger` — это `manual`, тип события, которое его запустило, или только вид именованного триггера (`webhook`) |
 | `pull_request_published` | `workspace_id`, `pr_id` | Pull request опубликован из пространства |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | Слит pull request, открытый агентом |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | Запись встречи сохранена |
@@ -153,11 +153,13 @@ ID отправляются, но только в виде псевдонимо�
 
 ## Направить сборку на другой экземпляр
 
-Получатель фиксируется во время сборки:
+Получатель фиксируется во время сборки, с этими определениями сборки:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-Адаптер поставщика находится в `packages/cc_analytics`. Чтобы поддержать другой сервис аналитики, добавьте туда адаптер. План отслеживания и правила конфиденциальности остаются прежними.
+## См. также
+
+- [CLI cc_server](/ru-RU/руководство/справка/cc-server-cli/#другие-переменные-окружения): `DO_NOT_TRACK` и `CC_ANALYTICS_DEBUG`

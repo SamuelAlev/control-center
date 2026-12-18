@@ -2,23 +2,21 @@
 title: Rutekart
 description: Alle ruter Control Center registrerer, med tilhørende skjermbilde og spørringsparametere.
 slug: nb-NO/handbok/referanse/rutekart
-sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
+sourceHash: 9cffb1bb71f35701d8737c6235ffb84792afc7b6
 ---
 
 ## Appskallet
 
-Appskallet (`ControlCenterLayout`) omslutter hver rute inne i et arbeidsområde via en `ShellRoute`. **Hvert mål inne i skallet har prefiks for arbeidsområdet — `/workspaces/:workspaceId/…` — og arbeidsområde-id-en i URL-en er den eneste kilden til sannhet for det aktive arbeidsområdet.** Bare flatene før konteksten er etablert mangler prefiks: `/splash`, `/onboarding` og den bare `/workspaces`-velgeren, alle i fullskjerm og utenfor skallet.
+Hver skjerm i appen ligger under `/workspaces/:workspaceId/…`, og arbeidsområde-id-en i URL-en er det aktive arbeidsområdet. Bare `/splash`, `/onboarding` og den bare `/workspaces`-velgeren har ingen prefiks; de er i fullskjerm, utenfor skallet.
 
-Porten er oppfylt når minst én forge er tilkoblet **for den påloggede brukeren**, og minst ett arbeidsområde finnes.
-
-Manglende påloggingsinformasjon og et manglende oppsett behandles forskjellig, og skillet går ved `users.onboarding_finished_at` lest fra kalleren sin egen `identity.me` — aldri «arbeidsområder finnes», som er feil i det øyeblikket noen blir invitert inn i et arbeidsområde de aldri har opprettet. Når ingen forge er tilkoblet, blir en konto som har fullført onboarding i appen, og arbeidsområdeskallet viser en advarsel med lenke til Innstillinger → Deg → Profil, der pålogging ligger; en konto som ikke har det, går til `/onboarding`. Så lenge flagget fortsatt er ukjent, holder vakten splash-skjermen i stedet for å gjette, fordi den aldri omdirigerer tilbake ut av onboarding.
+Helt til du har fullført introduksjonen én gang, sender hver rute deg til `/onboarding`. Etter det viser en utløpt forge-pålogging en advarsel i arbeidsområdet i stedet.
 
 ## Ruter uten prefiks
 
-| Sti                        | Skjerm                                           |
+| Sti                            | Skjerm                                                                                |
 | -------------------------- | ------------------------------------------------ |
 | `/splash`                  | Oppstartssplash som avgjør onboarding-porten     |
-| `/onboarding`              | Koble til en forge, opprett eller bli med i et arbeidsområde, sandkasse, standardadapter og til slutt tale. Arbeidsområde-steget hoppes over når kontoen allerede tilhører ett |
+| `/onboarding` | Førstegangsoppsett: **Deg**, **Pålogging** (bare servereier), **Koble til**, **Arbeidsområde**, **Sandkasse**, **Adapter**, **Stemme**. Bare stegene du fortsatt trenger, vises |
 | `/workspaces`              | Arbeidsområdeliste og velger                     |
 | `/workspaces/:workspaceId` | Omdirigerer til `/workspaces/:workspaceId/inbox` |
 
@@ -31,37 +29,38 @@ Stiene nedenfor utelater prefikset `/workspaces/:workspaceId`.
 | `/inbox`                                | —                                         | Samlet innboks: PR-er klassifisert etter gjennomgangslivssyklus, pluss arbeid som ikke er PR-er, og som blokkerer operatøren. Landingsruten etter vakten; en bar `/workspaces/:workspaceId` omdirigerer hit |
 | `/spaces`                               | —                                         | Områdeflate uten valgt område                                                                                                                                            |
 | `/spaces/:spaceId`                      | `?m=<messageId>`, `?tab=<key>`            | Ett område; `m` dypelenker til en melding og forbrukes én gang ved åpning                                                                                                 |
+| `/documents` | — | Dokumenthub, **Nylig** |
+| `/documents/mine` | — | **Mine dokumenter** |
+| `/documents/shared` | — | **Delt med meg** |
+| `/documents/trash` | — | **Nylig slettet** |
+| `/documents/:documentId` | — | Ett dokument eller lerret |
 | `/tickets`                              | —                                         | Sakstavle                                                                                                                                                                |
 | `/tickets/:ticketId`                    | —                                         | Sak i mester–detalj-visning                                                                                                                                              |
 | `/projects/:projectId`                  | —                                         | Prosjektoversikt                                                                                                                                                         |
 | `/pull-requests`                        | `?repo=<owner/name>`                      | PR-liste; `repo` velger det repositoriet i venstre kolonne                                                                                                                |
 | `/pull-requests/compose`                | `?space=<spaceId>`                        | Skriv en ny pull request; `space` angir området hvis isolerte worktree leverer grenen                                                                                     |
-| `/pull-requests/:owner/:repo/:prNumber` | `?tab=<key>`, `?comment=<id>`             | PR-detaljer med diff-visning; `comment` er den numeriske REST-id-en til én kommentar                                                                                      |
+| `/pull-requests/:owner/:repo/:prNumber` | `?tab=<key>`, `?comment=<id>`, `?commits=<sha,sha>`, `?forge=<forge>` | PR-detaljer med diff-visning; `comment` er den numeriske REST-id-en til én kommentar, `commits` avgrenser diffen til disse commitene, `forge` (`gitlab` eller `bitbucket`) settes for alt annet enn GitHub |
 | `/pipelines`                            | —                                         | Liste over pipeline-kjøringer                                                                                                                                            |
-| `/pipelines/run`                        | `?templateId=<id>`                        | Oppstarter for manuell kjøring                                                                                                                                           |
-| `/pipelines/:runId`                     | —                                         | Detaljer for pipeline-kjøring (tidslinje for steg)                                                                                                                        |
+| `/pipelines/run`                        | `?pipelineId=<id>`                        | Oppstarter for manuell kjøring                                                                                                                                                      |
+| `/pipelines/:runId`                     | `?attempt=<n>`                            | Detaljer for pipelinekjøringen; `attempt` åpner et tidligere forsøk på en kjøring som ble forsøkt på nytt (1-basert) |
 | `/plans`                                | —                                         | Plan Studio-samlingsside: aktive planer, plandokumenter, playbooks                                                                                                        |
 | `/plans/:kind/:id`                      | —                                         | Plan Studio for én plan; `kind` er `orchestration` eller `document`                                                                                                       |
 | `/meetings`                             | —                                         | Møteliste                                                                                                                                                                |
 | `/meetings/record`                      | —                                         | Skjerm for opptak av møte i sanntid                                                                                                                                      |
 | `/meetings/:meetingId`                  | —                                         | Møtedetaljer: notater, transkript, tiltak, beslutninger                                                                                                                   |
 | `/calendar`                             | —                                         | Kalender: måneds-, ukes- og agendavisning                                                                                                                                 |
-| `/calendar/:eventId`                    | —                                         | Kalenderhendelse i detalj (søsterrute; deler sidenøkkelen for kalender)                                                                                                   |
+| `/calendar/:eventId`                    | —                                         | Kalenderhendelse i detalj |
 | `/newsfeed`                             | —                                         | Nyhetsstrømsliste                                                                                                                                                        |
 | `/newsfeed/article/:articleId`          | —                                         | Artikkelleser                                                                                                                                                            |
-| `/observability`                        | —                                         | Observabilitet-samlingsside: fanene Bruk, Innsikt, Live og Kvalitet over kjøreloggstrømmen for arbeidsområdet. Standard er fanen Bruk                                    |
+| `/observability`                        | `?tab=<tab>`                              | Observabilitet-samlingsside: fanene Bruk, Innsikt, Live og Kvalitet; `tab` er `usage` (standard), `insights`, `live` eller `quality` |
+| `/observability/code-executions` | `?run=<runId>`, `?conversation=<id>`, `?agent=<agentId>`, `?status=<status,status>` | Skript som arbeidsområdets kjøringer kjørte, nyeste først; parameterne begrenser listen til én kjøring, samtale eller agent, eller til noen utfall |
+| `/observability/code-executions/:executionId` | — | Posten for én kodekjøring |
 | `/users/:login`                         | —                                         | GitHub-brukerprofil                                                                                                                                                      |
 | `/teams/:organization/:slug`            | —                                         | Profil for GitHub-organisasjonsteam                                                                                                                                       |
 | `/api-keys`                             | —                                         | Administrasjon av API-nøkler. **Ingen inngangspunkt i navigasjonen** — bare tilgjengelig via URL                                                                          |
 | `/settings/…`                           | —                                         | Innstillingsskjermer (nedenfor)                                                                                                                                          |
 
-Samtaler og tråder har **ingen egen rute** — en tråd er en samtale inne i `/spaces/:spaceId`, åpnet som en editorfane i stedet for å adresseres med URL.
-
-Det finnes **ingen `/dashboard`-rute** og ingen dashboardskjerm. Analyseflaten er `/observability`, som nås fra sidefeltets bunntekst.
-
-Det finnes **ingen «Planer»-oppføring i sidefeltet**. Plan Studio åpnes som en editorfane fra planens rad i samtalen som produserte den; `/plans` og `/plans/:kind/:id` er dypelenker. Det finnes heller ingen «Mål»-side; et mål åpnes som en fane i området som eier det.
-
-`/observability` og `/pull-requests/compose` har ingen oppføring i registrene for rutetitler eller brødsmulesti, så begge viser det bare appnavnet i vinduets tittel og ingen brødsmulesti.
+Samtaler, tråder og mål har ingen egen rute: hver åpnes som en redigeringsfane i sitt område (`?tab=`). En plan åpnes også som en fane; `/plans` og `/plans/:kind/:id` er dyplenker. Sidefeltet lister **Innboks**, **Saker**, **Pull requests**, **Dokumenter**, **Kalender**, **Møter** og **Pipelines**, deretter dine områder; **Nyhetsstrøm**, **Observabilitet** og **Innstillinger** ligger i bunnen.
 
 ## Innstillingsruter
 
@@ -71,7 +70,7 @@ Innstillingsstiene er inndelt i navnerom etter **omfang** — `you/`, `workspace
 
 ### Deg
 
-| Sti                           | Skjerm                                                                     |
+| Sti                            | Skjerm                                                                                |
 | ----------------------------- | -------------------------------------------------------------------------- |
 | `/settings/you/profile`       | Din konto på denne serveren: navn, brukernavn, bilde og pålogging (innstillingenes landingsside) |
 | `/settings/you/profile?section=accounts` | Koblede kontoer: dine egne pålogginger for kodehosting, saker, kalender og chat, og sakutkast fra chat |
@@ -79,14 +78,14 @@ Innstillingsstiene er inndelt i navnerom etter **omfang** — `you/`, `workspace
 | `/settings/you/audio`         | Mikrofon, diktering, møtedeteksjon og lydlandskapsutdata                    |
 | `/settings/you/notifications` | Varsler per hendelse, stille timer                                          |
 | `/settings/you/commits`       | Hvem som krediteres på commits fra arbeid du starter, og signeringsnøkkelen din |
-| `/settings/you/desktop`       | Bare skrivebordsappen: ikonet i systemstatusfeltet, lukking av vinduet og åpning ved innlogging |
+| `/settings/you/desktop`       | Bare skrivebordsappen: ikonet i systemstatusfeltet, lukking av vinduet, åpning ved innlogging og hvor lenker fra utenfor Control Center åpnes |
 | `/settings/you/devices`       | Parede telefoner og fjernkontroll                                           |
-| `/settings/you/general`       | To deler under egne overskrifter. `?section=newsfeed`: strømmer, hvordan artikler åpnes, innholdsblokkering. `?section=links`: hvor lenker utenfra åpnes |
+| `/settings/you/newsfeed`      | Strømmer, hvordan artikler åpnes og innholdsblokkering |
 | `/settings/you/labs`          | Funksjoner du kan prøve før de er ferdige. Tom når versjonen ikke har noen |
 
 ### Arbeidsområde
 
-| Sti                                | Skjerm                                                                                              |
+| Sti                            | Skjerm                                                                                |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `/settings/workspace/profile`      | Profil og identitet i dette arbeidsområdet: navn, e-post, git-forfatter |
 | `/settings/workspace/general`      | Navn, logo, hemmelige glob-mønstre, samtidige gjennomganger, grennavngiving, faresone |
@@ -95,46 +94,40 @@ Innstillingsstiene er inndelt i navnerom etter **omfang** — `you/`, `workspace
 | `/settings/workspace/members`      | Medlemsliste og invitasjoner                                                                 |
 | `/settings/workspace/repositories` | Repoer registrert i dette arbeidsområdet                                                     |
 | `/settings/workspace/environments` | Miljødefinisjoner: hva områder kan starte og hvilke oppgaver worktreene deres kjører |
+| `/settings/workspace/environments/:definitionId` | En miljødefinisjon; `new` åpner en som ikke er lagret |
 | `/settings/workspace/agents`       | Registrerte agentidentiteter                                                                 |
 | `/settings/workspace/skills`       | Konfigurasjon av skills                                                                      |
 | `/settings/memory`                 | Arbeidsområdets minne: fakta, policyer, forbedringsforslag (`?tab=improvements`) og kunnskapsgraf |
+| `/settings/memory/facts/:factId` | Ett faktum |
+| `/settings/memory/policies/:policyId` | Én policy |
 | `/settings/memory/improvements/:proposalId` | Ett forslag: hva som endres, belegg, evaluering og beslutning |
 | `/settings/workspace/permissions`  | Agenttillatelser: regelmatrise og «Hva om?»-probe                                            |
+| `/settings/workspace/code-mode` | Kodemodus: om denne serveren kjører skript, og grensene et skript kjører under |
 | `/settings/workspace/schedules` | Tidsplaner og overvåkinger, gruppert etter status, med **Ny tidsplan**; deretter grenser for tidsplaner, tidssonen for cron-tidsplaner og sammendraget, og hvor lenge serverstartede kjøringer venter på et svar (administratorer redigerer; medlemmer leser) |
-| `/settings/workspace/schedules/:ruleId` | Én tidsplan: notat, detaljer, nylige vekkinger og kjøringer |
-| `/settings/pipelines`              | Pipeline-maler                                                                               |
-| `/settings/pipelines/:templateId`  | Editor for pipeline-maler (lerret med dra og slipp)                                          |
+| `/settings/workspace/schedules/:recordId` | Én tidsplan: notat, detaljer, nylige vekkinger og kjøringer |
+| `/settings/pipelines`              | Pipelines                                                                                  |
+| `/settings/pipelines/:pipelineId`  | Editor for pipelines (lerret med dra og slipp)                                                     |
 
 ### Server
+
+Sider merket *eier* vises bare for serverens eier; *eier, administratorer* vises også for arbeidsområdeadministratorer.
 
 | Sti                            | Skjerm                                                                                |
 | ------------------------------ | ------------------------------------------------------------------------------------- |
 | `/settings/server/connection`  | Tilkobling og status                                                                  |
-| `/settings/server/sso`         | Enkel pålogging (SAML, OIDC, SCIM-provisjonering)                                     |
-| `/settings/server/providers`   | Modellleverandører og adaptere                                                        |
-| `/settings/server/mcp`         | Innebygde og eksterne MCP-servere                                                     |
+| `/settings/server/sso`         | Enkel pålogging (SAML, OIDC, SCIM-provisjonering). *Eier*                               |
+| `/settings/server/providers`   | Modellleverandører og adaptere; `?adapter=<id>` åpner én kjører, for eksempel `claude-code`                              |
+| `/settings/server/mcp`         | Innebygde og eksterne MCP-servere. *Eier, administratorer*                                    |
 | `/settings/server/voice`       | Stemme- og møtemodeller (ASR, diarisering)                                            |
 | `/settings/server/rigs`        | Stasjoner: hva denne verten kan starte, grunnavbilder, egendefinerte avbildninger, kjørende maskiner |
 | `/settings/server/sandbox`     | Sandkasse-tillatelser: programmer agenter kan kjøre fra sin egen arbeidskopi av repoene dine |
-| `/settings/server/people`      | Personer på denne serveren, og om hver adresse er bekreftet (bare serverens eier)       |
-| `/settings/server/audit`       | Revisjonslogg for serveren og for arbeidsområdene du administrerer                       |
+| `/settings/server/people`      | Personer på denne serveren, og om hver adresse er bekreftet. *Eier*                  |
+| `/settings/server/audit`       | Revisjonslogg: serverens, og arbeidsområdene du administrerer; `?cursor=` blar bakover. *Eier, administratorer* |
 | `/settings/server/maintenance` | Tre deler under egne overskrifter. `?section=diagnostics`: sandkasse, embedding, logging, krasjrapportering. `?section=backup`: installasjonssnapshots, eksport per arbeidsområde, import og sletting. `?section=about`: bygget og oppdateringene |
 
 En side som har flere deler åpnes på en av dem med `?section=<id>`; uten den åpnes siden øverst. Kommandopaletten lister hver del under sitt eget navn, så **Sikkerhetskopi og gjenoppretting** eller **Nyhetsstrøm** finner fortsatt plassen sin.
 
 Søkefeltet øverst i innstillingsmenyen (trykk `/`) finner en side etter navnet, etter en av delene, eller etter et kort eller en rad på den: å skrive navnet på en stemmemodell lister **Stemme- og møtemodeller**.
-
-`kSettingsNav` i `lib/features/settings/settings_nav.dart` er den eneste kilden til sannhet for denne listen, inkludert hver sides deler. `settings_nav_test.dart` fester unike id-er, unike ruter, flat J/K-rekkefølge, de tre omfangene og delenes lenker. Den går ikke gjennom alle registrerte `GoRoute`.
-
-## Rutekonfigurasjon
-
-| Ansvar              | Fil                                                     |
-| ------------------- | ------------------------------------------------------- |
-| Ruter               | `lib/router/app_router.dart`                            |
-| Rutebyggere         | `lib/router/routes.dart`                                |
-| Autentiseringsvakter | `lib/router/guards.dart`                               |
-| Onboarding-port     | `lib/features/auth/providers/onboarding_providers.dart` |
-| Innstillingsnavigasjon | `lib/features/settings/settings_nav.dart`            |
 
 ## Se også
 

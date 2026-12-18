@@ -1,69 +1,116 @@
 ---
 title: Pipeline-stegtyper
-description: Referanse for typer av pipeline-steg, kroppsnøkler for steg, konfigurasjonen deres og stegresultater.
+description: Referanse for steptyper i pipelines, nodebiblioteket, stegkroppsnøkler, deres konfigurasjon og stegresultater.
 slug: nb-NO/handbok/referanse/pipeline-steg
-sourceHash: 0d2876bc1ac359f4d2cfe94902bd5f924d19d5d5
+sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
 ---
 
 Et pipeline-steg har to uavhengige akser:
 
 - **Type** (`StepKind`) — hvordan motoren _planlegger_ steget i forhold til utløserne sine.
-- **Kroppsnøkkel** (`BuiltInBodyKeys`) — hvilken registrert kropp-closure som _utfører_ arbeidet til steget.
+- **Kroppsnøkkel** — hvilken registrert kropp _utfører_ arbeidet til steget.
 
 ## Stegtyper
 
-Definert i `packages/cc_domain/lib/features/pipelines/domain/entities/step_kind.dart`.
-
 | Type       | Planleggingssemantikk                                                                                                                                                                                                                    |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `trigger`  | Obligatorisk inngangspunkt — nøyaktig én per mal, alltid den første noden. Gjør ingenting selv; det som starter kjøringen (manuelt / hendelse / tidsplan), spores separat som `PipelineTrigger`-rader. Kroppen er den virkningsløse `pipeline.trigger`. |
-| `listen`   | Utløses når alle kildesteg (i `StepTrigger.sourceStepIds`) er fullført.                                                                                                                                                                  |
-| `join`     | Utløses når alle steg i `waitForStepIds` når en terminaltilstand.                                                                                                                                                                        |
-| `router`   | Betinget forgrening — kroppen returnerer `StepResult.route(key)`, som bare utløser kanten nedstrøms der `routeKey` samsvarer; grener som ikke velges, merkes som hoppet over.                                                             |
-| `forEach`  | Planlegges som `listen` (utløses når alle `sourceStepIds` er fullført). Det er den registrerte kroppen `flow.forEach` som itererer; motoren oppretter ikke ett barnesteg per element.                                                     |
-| `terminal` | Vaktpost i planleggeren uten kropp. Pipeline-kjøringen fullføres når et terminalsteg er ferdig.                                                                                                                                          |
+| ---------- | -------------------- |
+| `trigger`  | En startnode, én per utløser (manuell, tidsplan, webhook eller hendelse). Gjør ikke noe arbeid; kroppen er `pipeline.trigger`, som ikke gjør noe. En kjøring går inn i starten som matcher det som startet den, og ignorerer kantene til de andre. |
+| `listen`   | Kjører når alle innkommende steg er fullført. Hvis et innkommende steg hoppes over, eller en ruter tar en annen gren, hoppes også dette steget over. Redigeringen kaller det **Start når: Ethvert innkommende steg er ferdig**. |
+| `join`     | Kjører når hvert steg den venter på har nådd en sluttilstand, også de som er hoppet over. Redigeringen kaller det **Start når: Alle innkommende steg er ferdige**. |
+| `router`   | Betinget forgrening: kroppen returnerer en rutenøkkel, bare den utgående kanten med den nøkkelen utløses, og de andre grenene hoppes over. |
+| `forEach`  | Planlegges som `listen`. Kroppen `flow.forEach` itererer; motoren oppretter ikke ett steg per element. |
+| `terminal` | Vaktpost i planleggeren uten kropp. Kjøringen fullføres når et terminalsteg nås gjennom en fullført gren. Redigeringen legger den til og kobler den for deg. |
+
+## Nodebibliotek
+
+Oppføringene i redigeringens **Nodebibliotek**, med typen og kroppen hver enkelt legger til. Utløsere ligger i sin egen seksjon, **Utløsere**; se [Sett opp pipeline-utløsere](/nb-NO/handbok/slik-gjor-du/pipeline-utlosere/).
+
+| Palett-id                | Navn                          | Gruppe       | Type     | Kroppsnøkkel |
+| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
+| `bash.script`            | Bash-skript                   | Kode         | listen   | `pipeline.bashScript` |
+| `bash.clonePr`           | Klon PR-gren                  | PR-review    | listen   | `pipeline.bashScript` (forhåndsinnstilt skript: `gh pr view`, deretter `gh repo clone` av hodegrenen) |
+| `messaging.createSpace`  | Åpne samtale                  | Meldinger    | listen   | `messaging.createSpace` |
+| `prReview.comment`       | Post PR-kommentar             | PR-review    | listen   | `prReview.comment` |
+| `prompt.reviewer`        | Gjennomgåer (prompt)          | PR-review    | listen   | `conversation.promptAgent` (forhåndsinnstilling for gjennomgangsprompt) |
+| `prompt.join`            | Konsolider (join)             | Agenter      | join     | `conversation.promptAgent` (forhåndsinnstilling for konsolideringsprompt) |
+| `prompt.custom`          | Egendefinert prompt           | Agenter      | listen   | `conversation.promptAgent` |
+| `goal.pursue`            | Pursue a goal                 | Agenter      | listen   | `goal.pursue` |
+| `messaging.postSpace`    | Post til området              | Meldinger    | listen   | `messaging.postSpace` |
+| `pipeline.notify`        | Send varsel                   | Meldinger    | listen   | `pipeline.notify` |
+| `pipeline.condition`     | Betingelse / bryter (ruter)   | Flyt og logikk | router   | `pipeline.condition` (forhåndsinnstilt bryter) |
+| `condition.fileExists`   | Hvis fil finnes (ruter)       | Flyt og logikk | router   | `pipeline.condition` (ett `fileExists`-predikat) |
+| `condition.anyOf`        | Én av filene finnes (ELLER-ruter) | Flyt og logikk | router   | `pipeline.condition` (`fileExists` over flere stier) |
+| `condition.allOf`        | Alle betingelser (OG-ruter)   | Flyt og logikk | router   | `pipeline.condition` (`and` av `fileExists`-predikater) |
+| `team.dispatch`          | Teamutsending                 | Agenter      | listen   | `team.dispatch` |
+| `human.gate`             | Godkjenningsport              | Flyt og logikk | listen   | `human.gate` |
+| `flow.forEach`           | For hver (map)                | Flyt og logikk | forEach  | `flow.forEach` |
+| `flow.callPipeline`      | Kall under-pipeline           | Flyt og logikk | listen   | `flow.callPipeline` |
+| `repos.cleanup`          | Rydd opp arbeidstrær          | Flyt og logikk | listen   | `repos.cleanup` |
+| `backup.workspace`       | Sikkerhetskopier arbeidsområdet | Flyt og logikk | listen   | `backup.workspace` |
+| `backup.deleteOlderThan` | Slett sikkerhetskopier eldre enn | Flyt og logikk | listen   | `backup.deleteOlderThan` |
+
+De to bash-oppføringene er skjult på en offentlig demoserver. Bare en administrator i arbeidsområdet kan lagre en pipeline med et bash-steg.
 
 ## Stegkropper
 
-Registrerte kropp-closures med nøkkel fra konstantene i `BuiltInBodyKeys` (`packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart`). Det finnes 25, og alle er listet opp nedenfor. Konfigurasjonen leses fra stegets `PipelineNodeConfig` (se nedenfor) hvis ikke annet er nevnt; «tilstandsnøkler» leses fra pipeline-tilstanden / utløsernyttelasten ved kjøring.
-
-Et steg der `bodyKey` ikke er registrert, gir en advarsel ved innlasting av malen og kjører deretter aldri — det får ikke kjøringen til å feile. `trigger`- og `terminal`-steg er unntatt fra den advarselen: triggeren kjører fortsatt den virkningsløse kroppen `pipeline.trigger`; et `terminal`-steg har ingen kropp.
+Det finnes 34 registrerte kropper, alle listet nedenfor. Konfigurasjonen leses fra stegets `PipelineNodeConfig` (se nedenfor) med mindre annet er oppgitt; «tilstandsnøkler» leses fra pipeline-tilstanden eller utløserens nyttelast ved kjøring. Å lagre en pipeline der et steg navngir en uregistrert kropp, mislykkes med `Step "<id>" uses unknown body "<key>".`
 
 ### `pipeline.trigger`
 
-Virkningsløs kropp for den obligatoriske `trigger`-noden — fullføres umiddelbart slik at motoren sprer seg videre til lyttere nedstrøms. Ingen konfigurasjon.
+Kropp uten virkning for en `trigger`-node: fullføres med en gang, slik at motoren sprer seg til den startens lyttere. Ingen konfigurasjon.
 
 ### `pipeline.bashScript`
 
 Shell-steg uten agent (`bash -c`). `{{key}}`-plassholdere i skriptet erstattes fra tilstand + utløsernyttelast med verdier som er escapet for shell.
 
-| Konfigurasjonsfelt | Beskrivelse                                      |
-| ------------------ | ------------------------------------------------ |
+| Konfigurasjonsfelt  | Beskrivelse                                                     |
+| ------------ | ------------------------------------------------ |
 | `script`           | Shell-kommando som skal kjøres (obligatorisk)    |
 | `outputKey`        | Tilstandsnøkkel som mottar trimmet stdout ved avslutningskode 0 |
 
-Kjører i vertens OS-sandkasse med cwd `<cc_root>/pipelines/<pipelineRunId>/` (delt av alle bash-steg i en kjøring); en vert uten sandkasse lar steget feile. Serverens datakatalog og `.env`-fil kan ikke leses, git og `gh` ser ingen vertskonfigurasjon, og `GH_TOKEN` / `GITHUB_TOKEN` inneholder et `read`-token for ett repo bare når `repo_full_name` (tilstand eller utløserens nyttelast) navngir et GitHub-repo som er koblet til arbeidsområdet. Å opprette eller redigere en mal med dette steget krever en administrator i arbeidsområdet. Skriver også `<stepId>_runDir` til tilstanden. En avslutningskode ulik null feiler steget, med halen av stderr.
+Kjører i vertens OS-sandkasse med cwd `<cc_root>/pipelines/<pipelineRunId>/` (delt av alle bash-steg i en kjøring); en vert uten sandkasse lar steget feile. Serverens datakatalog og `.env`-fil kan ikke leses, git og `gh` ser ingen vertskonfigurasjon, og `GH_TOKEN` / `GITHUB_TOKEN` inneholder et `read`-token for ett repo bare når `repo_full_name` (tilstand eller utløserens nyttelast) navngir et GitHub-repo som er koblet til arbeidsområdet. Å opprette eller redigere en pipeline med dette steget krever en administrator i arbeidsområdet. Skriver også `<stepId>_runDir` til tilstanden. En avslutningskode ulik null lar steget feile, med halen av stderr.
+
+### `messaging.createSpace`
+
+Åpner området som kjøringens agentsteg arbeider i, og publiserer dens id under `outputKey` (innebygde og palettet bruker `pipeline_space_id`). Agentsteg blir med i et rom og åpner aldri et, så et agentsteg uten rom mislykkes ved utsending.
+
+| Konfigurasjonsfelt / tillegg | Beskrivelse |
+| ----------------------------- | ----------- |
+| `repoIds`                     | Repositorier å sjekke ut, som `<repoId>` eller `<repoId>@<branch>`; `{{key}}`-plassholdere tillatt. Tom betyr ingen |
+| `extras.allRepos`             | Sjekk ut hvert arbeidsområdets repositorium |
+| `extras.agentIds`             | Agenter rommet åpnes med |
+| `extras.spaceName`            | Navn på rommet (standard: nodens etikett); støtter `{{key}}` |
+| `extras.mode`                 | `chat`, `plan` eller `review` (standard `review`): modusen til rommets faste samtale og til hver strøm et steg åpner der uten å navngi sin egen |
+| `extras.createConversation`   | Åpne også en navngitt samtale (`extras.conversationTitle`), publisert som `pipeline_conversation_id`. Av som standard |
+| `extras.awaitReady`           | Vent på utsjekkingen; skriver deretter `repo_local_path` (ett repo) og `space_repo_paths` |
+| `extras.readyTimeoutMs`       | Hvor lenge det skal ventes på utsjekkingen (standard 180 sekunder) |
+| `extras.pathOutputKey`        | Tilstandsnøkkel for utsjekkingsstien i stedet for `repo_local_path` |
+| `extras.spaceId`           | Gjenbruk et eksisterende område i stedet for å åpne et |
+| `extras.pr`                   | Bruk pull requestens eget område, for pull requesten som utløserens nyttelast navngir |
+| `extras.hidden`               | Hold rommet utenfor sidefeltet |
+
+Redigeringens felt **Arkiv som skal klones** behandler et tomt valg som alle repoer, mens denne kroppen ikke sjekker ut noen med mindre `extras.allRepos` er satt. Å velge alle repoer uten en gren skrevet inn lagrer også et tomt valg.
 
 ### `conversation.promptAgent`
 
-Generisk node for prompt og utsending: renderer prompten, sender agenten ut i en samtale og suspenderer til kjøringen er ferdig. Nyttelasten fra agentens `submit_output` høstes inn i tilstanden under `outputKey`.
+Generisk prompt- og utsendingsnode: gjengir prompten, sender agenten ut i rommet og suspenderer til kjøringen er ferdig. Nyttelasten fra agentens `submit_output` høstes inn i tilstanden under `outputKey`. En prompt-plassholder som løser seg til ingenting, lar steget feile og navngir de manglende nøklene.
 
-| Konfigurasjonsfelt         | Beskrivelse                                                  |
+| Konfigurasjonsfelt  | Beskrivelse                                                     |
 | -------------------------- | ------------------------------------------------------------ |
 | `agentId`                  | Agent-UUID med arbeidsområdeomfang som skal sendes ut (obligatorisk) |
 | `prompt`                   | Instruksjonstekst; støtter `{{key}}`-substitusjon (obligatorisk) |
 | `outputKey`                | Tilstandsnøkkel for den høstede utdataen                     |
 | `outputSchema`             | JSON Schema som utdataen må oppfylle                         |
 | `label`                    | Menneskelesbar etikett som vises på lerretet                 |
-| `extras.spaceId`           | Eksisterende samtale å jobbe i (standard: en skjult en)      |
-| `extras.conversationTitle` | Navngitt strøm inne i det området (valgfritt)                |
-| `extras.mode`              | Leses på noden som *åpner* rommet (`messaging.createSpace`), ikke her. Standard `review`. |
+| `extras.spaceId`           | Rommet: `{{pipeline_space_id}}` for kjøringens eget rom, eller en id for et eksisterende område (påkrevd) |
+| `extras.conversationTitle` | Navngitt strøm inne i det rommet (valgfritt; uten den havner turen i rommets faste samtale) |
+| `extras.mode`              | Modus for strømmen dette steget åpner (`chat`, `plan` eller `review`). Uten den: rommets modus i kjøringens eget rom, ellers `review` |
 
 ### `goal.pursue`
 
-Starter et varig mål (se [Forfølg et mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/)) og er suspendert til målet avsluttes. Redigeringen viser det som **Pursue a goal**. Ikke en av de 25 forhåndsdefinerte stegene over; registrert ved siden av dem.
+Starter et varig mål (se [Forfølg et mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/)) og suspenderer til målet avsluttes. Redigeringen viser det som **Pursue a goal**.
 
-| Konfigurasjonsfelt | Beskrivelse |
+| Konfigurasjonsfelt  | Beskrivelse                                                     |
 | ---------------------- | ----------- |
 | `agentId` | Agenten som forfølger målet (påkrevd) |
 | `prompt` | Målet; støtter `{{key}}`-erstatning (påkrevd) |
@@ -90,19 +137,19 @@ Ruterkropp — leser `config.extras`, evaluerer en betingelse og returnerer `Ste
 
 - **Predikattre** (`extras.predicate`) — et boolsk tre som ruter `"true"` / `"false"`. Hver node er et map med en `type`:
   - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — sann når en av de oppførte stiene finnes på disken; `negate` snur den; `recursive` søker også i underkataloger (og hopper over `.git`, `node_modules`, `build`, `.dart_tool`). Relative stier løses mot `state[baseKey]` (standard `repo_local_path`), ellers mot arbeidsområdekatalogen for kjøringen.
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — operatorene `equals`, `notEquals`, `contains`, `exists`, `notExists`, `gt`, `lt`; leser pipeline-tilstanden, ikke filsystemet.
+  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — operatorene `equals`, `notEquals`, `contains`, `exists`, `notExists`, `empty`, `notEmpty`, `gt`, `lt`; leser pipeline-tilstanden, ikke filsystemet.
   - `{"type": "and" | "or", "of": [<predicate>, ...]}` — boolske grupper.
   - `{"type": "not", "of": <predicate>}` — negasjon.
 - **Switch** (`extras.switchKey`) — `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`; ruter til det første tilfellet tilstandsverdien inneholder uten hensyn til store og små bokstaver, ellers `default`.
 
-Kanter ut av noden har en `routeKey` som må samsvare med nøkkelen som returneres.
+Kanter ut av noden har en `routeKey` som må samsvare med nøkkelen som returneres. Den valgte nøkkelen skrives også til tilstanden som `<stepId>_route`.
 
 ### `prReview.comment`
 
 Legger ut de samlede funnene, eller stegets egen `extras.message`, som en PR-gjennomgangskommentar via GitHub-PR-klienten.
 
 | Nøkkel                  | Leses fra      | Beskrivelse                                                         |
-| ----------------------- | -------------- | ------------------------------------------------------------------- |
+| ------------------------- | --------------- | --------------------------------------------------- |
 | `repo_full_name`        | Triggerpayload | `owner/repo` (obligatorisk)                                         |
 | `pr_number`             | Triggerpayload | PR-nummer, et positivt heltall eller numerisk streng (obligatorisk) |
 | `consolidated_findings` | Tilstand       | Kommentartekst når steget ikke har en `message`                     |
@@ -121,21 +168,34 @@ Returnerer `StepResult.terminal` med `comment_review_id` og `commented_at` i til
 
 ### `messaging.postSpace`
 
-Legger ut en melding i et meldingsområde via `MessagingPort`.
+Poster en melding til et meldingsområde.
 
-| Tilstandsnøkkel | Beskrivelse                                       |
-| --------------- | ------------------------------------------------- |
+| Tilstandsnøkkel | Beskrivelse                   |
+| ----------- | ------------------------------------------------- |
 | `space_id`      | Målområde (obligatorisk)                          |
 | `content`       | Meldingstekst, lest ordrett fra tilstanden (obligatorisk) |
 
 Skriver `posted_space_id` og `posted_at` til tilstanden.
 
+### `pipeline.notify`
+
+Sender et varsel når steget kjører: til personen som startet kjøringen, eller til arbeidsområdet når ingen gjorde det (en hendelse, tidsplan eller webhook startet den). Redigeringen viser det som **Send varsel**, med feltene **Tittel** og **Melding**.
+
+| Konfigurasjonsfelt / tillegg | Beskrivelse |
+| ----------------------- | ----------- |
+| `extras.title`          | Tittel; støtter `{{key}}`. Faller tilbake til `label`, deretter «Pipeline complete» |
+| `extras.body`           | Melding; støtter `{{key}}`. Faller tilbake til `prompt` |
+| `extras.prTab`          | Åpner denne fanen på pull requesten som navngis av `repo_owner` / `repo_name` (eller `repo_full_name`) og `pr_number`, når kjøringen bærer en |
+| `extras.includeSpaceId` | Lenk varselet til `review_space_id` eller `space_id` fra tilstanden |
+
+Skriver `notified`, `title` og `body` til tilstanden. En tørrkjøring sender ingenting.
+
 ### `team.dispatch`
 
 Sender ut et helt team i stedet for en enkelt agent, og suspenderer deretter til medlemmenes kjøringer er ferdige.
 
-| Konfigurasjonsfelt                         | Beskrivelse                                                                                         |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| Konfigurasjonsfelt  | Beskrivelse                                                     |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `teamId`                                   | Team med arbeidsområdeomfang som skal sendes ut (obligatorisk; gjensidig utelukkende med `agentId`)  |
 | `prompt`                                   | Måltekst; støtter `{{key}}`-substitusjon (obligatorisk)                                             |
 | `dispatchMode`                             | `allParallel` (standard — én oppgave per medlem) eller `manager` (send bare ut lederen til å koordinere) |
@@ -144,23 +204,47 @@ Sender ut et helt team i stedet for en enkelt agent, og suspenderer deretter til
 
 ### `human.gate`
 
-Godkjenningsport. Sender godkjenneragenten ut i en samtale (gjennomgangsmodus) med portens prompt og en utdatakontrakt `{decision, reason}`, og suspenderer deretter til godkjenneren sender inn via `submit_output`.
+Godkjenningsport. Sender godkjenneragenten ut i rommet med portens prompt og en utdatakontrakt `{decision, reason}`, og suspenderer deretter til godkjenneren sender inn via `submit_output`.
 
-| Konfigurasjonsfelt          | Beskrivelse                                                                    |
+| Konfigurasjonsfelt  | Beskrivelse                                                     |
 | --------------------------- | ------------------------------------------------------------------------------ |
 | `agentId`                   | Godkjenneragenten (obligatorisk)                                               |
 | `prompt`                    | Portens prompt (valgfritt; en standard brukes når den mangler)                 |
-| `outputKey`                 | Tilstandsnøkkel for den høstede nyttelasten `{decision, reason}`               |
+| `outputKey`                 | Tilstandsnøkkel for den høstede nyttelasten `{decision, reason}` (palettens standard `approval_decision`) |
 | `outputSchema`              | Standard er et godkjenningsskjema (`decision`: `approved` / `rejected`, `reason`) |
 | `label`, `extras.spaceId`  | Som for `conversation.promptAgent`                                             |
 
-Porten løses bare gjennom `submit_output`. `BuiltInBodyKeys.humanGate`, biblioteket over nodetyper og promptteksten til én innebygd mal nevner alle MCP-verktøyene `approve_step` og `reject_step`; **ingen av verktøyene finnes** i noen pakke eller noe register.
+En bryter-ruter nedstrøms kan forgrene på `decision`.
+
+### `flow.forEach`
+
+Map / fan-out over en tilstandssamling: renderer prompten én gang per element, sender deretter ut agenten **én gang** med disse promptene sammenslått (`---`-skilletegn) og suspenderer til den kjøringen er ferdig. En tom samling fullføres umiddelbart med en tom liste. Det er ikke én parallell utsending per element.
+
+| Konfigurasjonsfelt  | Beskrivelse                                                     |
+| -------------------- | --------------------------------------------------------------- |
+| `agentId`            | Agent som skal sendes ut per element (obligatorisk)             |
+| `prompt`             | Prompt per element; støtter `{{key}}`-substitusjon (obligatorisk) |
+| `extras.iterableKey` | Tilstandsnøkkel som holder samlingen (obligatorisk)             |
+| `extras.itemKey`     | Nøkkelen det gjeldende elementet er bundet til i prompten (standard `item`) |
+| `outputKey`          | Tilstandsnøkkel for den høstede utdataen (én utsending, ikke en liste) |
+| `extras.spaceId`     | Som for `conversation.promptAgent`                               |
+
+### `flow.callPipeline`
+
+Kjører en annen pipeline som en barnekjøring. Steget suspenderes til barnet når en terminaltilstand, og deretter flettes barnets endelige tilstand inn under `outputKey`. Et mislykket eller avbrutt barn gjør at steget feiler.
+
+| Konfigurasjonsfelt  | Beskrivelse                                                     |
+| ------------------- | --------------------------------------------------------------- |
+| `extras.pipelineId` | Barnepipelinen som skal kjøres (obligatorisk; en pipeline kan ikke kalle seg selv) |
+| `inputKeys`         | Tilstandsnøkler som kopieres inn i barnets utløsernyttelast     |
+| `extras.inputs`     | Barneinndata som navn → mal; en enkelt `{{key}}` sender verdien uendret. Vinner over `inputKeys` med samme navn |
+| `outputKey`         | Tilstandsnøkkel for barnets sammenflettede sluttilstand (palettstandard `subflow_result`) |
 
 ### `repos.cleanup`
 
 Fjerner foreldede isolerte worktrees; velger modus fra utløsernyttelasten. Respekterer kjøringens `dryRun`-flagg.
 
-| Tilstandsnøkkel               | Beskrivelse                                                                           |
+| Tilstandsnøkkel | Beskrivelse                   |
 | ----------------------------- | ------------------------------------------------------------------------------------- |
 | `ticket_id`                   | Frigir worktreene til den saken                                                       |
 | `repo_full_name` + `pr_number` | Frigir den midlertidige PR-redigerings-worktreen                                     |
@@ -169,43 +253,37 @@ Fjerner foreldede isolerte worktrees; velger modus fra utløsernyttelasten. Resp
 
 `outputKey` (valgfritt) mottar en sammendragsstreng.
 
-### `flow.forEach`
+### `backup.workspace`
 
-Map / fan-out over en tilstandssamling: renderer prompten én gang per element, sender deretter ut agenten **én gang** med disse promptene sammenslått (`---`-skilletegn) og suspenderer til den kjøringen er ferdig. En tom samling fullføres umiddelbart med en tom liste. Det er ikke én parallell utsending per element.
+Sikkerhetskopierer gjeldende arbeidsområde og skriver sikkerhetskopiens sti under `outputKey`. Feiler på en vert uten sikkerhetskopiering av arbeidsområder.
 
-| Konfigurasjonsfelt   | Beskrivelse                                                     |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId`            | Agent som skal sendes ut per element (obligatorisk)             |
-| `prompt`             | Prompt per element; støtter `{{key}}`-substitusjon (obligatorisk) |
-| `extras.iterableKey` | Tilstandsnøkkel som holder samlingen (obligatorisk)             |
-| `extras.itemKey`     | Nøkkelen det gjeldende elementet er bundet til i prompten (standard `item`) |
-| `outputKey`          | Tilstandsnøkkel for den høstede utdataen (én utsending, ikke en liste) |
+### `backup.deleteOlderThan`
 
-### `flow.callPipeline`
-
-Kjører en annen pipeline-mal som et nestet delsteg (delpipelinen kjører som en barnekjøring med `parentPipelineRunId` satt). Steget suspenderer til barnet når en terminaltilstand, og deretter flettes barnets endelige tilstand inn under `outputKey`.
-
-| Konfigurasjonsfelt  | Beskrivelse                                                     |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.templateId` | Barnemalen som skal kjøres (obligatorisk; en pipeline kan ikke kalle seg selv) |
-| `inputKeys`         | Tilstandsnøkler som kopieres inn i barnets utløsernyttelast     |
-| `outputKey`         | Tilstandsnøkkel for barnets sammenflettede sluttilstand         |
+Sletter dette arbeidsområdets sikkerhetskopier som er eldre enn `extras.retentionDays` (et positivt heltall, standard 30) og skriver hva som ble fjernet under `outputKey`. Den rører aldri et annet arbeidsområdes sikkerhetskopier.
 
 ### `code.index`
 
-Bakgrunnsindeksering med tree-sitter: går gjennom et repo, trekker ut symboler/kanter i worker-isolater og leser dem inn i arbeidsområdets kodegraf. Strømmer fremdrift inn i stegets kjøringsrad; støtter tørrkjøring. Tree-sitter og grammatikkene er påkrevde native-biblioteker — en manglende dylib betyr at serveren aldri startet, og en grammatikk som ikke lar seg løse midt i en kjøring, feiler steget i stedet for å hoppe over det.
+Bakgrunnsindeksering med tree-sitter: går gjennom et repo og tar inn symbolene og kantene i arbeidsområdets kodegraf, og strømmer fremdrift inn i steget. En grammatikk som ikke kan lastes, gjør at steget feiler.
 
-| Tilstandsnøkkel   | Beskrivelse                           |
+| Tilstandsnøkkel | Beskrivelse                   |
 | ----------------- | ------------------------------------- |
 | `repo_id`         | Repoet som skal indekseres (obligatorisk) |
 | `repo_local_path` | Lokal sti til checkouten (obligatorisk) |
+
+### `skills.analyze`
+
+Kjører sikkerhetsskanningen av leverandørkjeden for ferdighetene som er installert i arbeidsområdet, og registrerer hver vurdering.
+
+### `meeting.inspect`
+
+Leser hva et møteopptak har etterlatt seg og skriver `meeting_has_audio`, `meeting_can_diarize` og `meeting_voice_profiles` til tilstanden for `meeting_summary`-routerne. Endrer ingenting.
 
 ### `meeting.diarize`
 
 Frakoblet talerdiarisering. Leser møtets beholdte lyd, grupperer den i talere (`Person 1`, `Person 2`, …), merker transkriptsegmentene på nytt og skriver `transcript`-tilstanden på nytt; sender også ut `diarization_spans` for det parallelle steget `meeting.updateTranscript`. Sender transkriptet uendret videre når ingen lyd er beholdt, eller når modellene ikke er installert.
 
 | Tilstandsnøkkel | Beskrivelse                   |
-| --------------- | ----------------------------- |
+| ------------- | ----------------------------- |
 | `meeting_id`    | Møtet som skal diariseres (obligatorisk) |
 
 ### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
@@ -214,6 +292,8 @@ Deterministiske kropper som lagrer møtesammendrag. Hver av dem leser `meeting_i
 
 ### Andre innebygde kropper
 
+Disse brukes av de innebygde pipelinene og de genererte orkestreringene.
+
 | Kroppsnøkkel                       | Beskrivelse                                                                                                                                                                              |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `meeting.identifySpeakers`         | Talergjenkjenning på tvers av møter: matcher diariserte talere mot lagrede stemmeprofiler og bruker treff med høy sikkerhet automatisk. Virkningsløs uten profiler/innbygginger.          |
@@ -221,14 +301,29 @@ Deterministiske kropper som lagrer møtesammendrag. Hver av dem leser `meeting_i
 | `meeting.assemblePlayback`         | Setter sammen møtets miksete avspillingsspor fra beholdte WAV-filer per kanal. Virkningsløs når ingen lyd er beholdt.                                                                    |
 | `orchestration.markPhase`          | Ved slutten av arbeids-DAG-en skriver den feilvaktposter for delsaker uten utdata og setter orkestreringen til `synthesizing`.                                                            |
 | `orchestration.persistDeliverable` | Skriver synteseutdataen til foreldresaken, fullfører den, legger ut leveransen og merker orkestreringen som `completed`.                                                                  |
-| `orchestration.awaitApproval`      | Port for delvis godkjenning: fullføres umiddelbart når stegets nodenøkkel er i orkestreringens godkjente sett, ellers suspenderes den til en senere godkjenning gjenopptar den. Dette er den eneste kroppen som setter `extras.awaitApproval`, noe som fritar den fra tidsavbruddet på 24 timer for suspenderte steg. |
-| `messaging.createSpace`            | Åpner samtalen resten av malen jobber i, publisert under stegets `outputKey` (innebygde bruker `pipeline_space_id`). En tom `repoIds`-liste sjekker ikke ut noe; `extras['allRepos']` sjekker ut alle repoer i arbeidsområdet. `extras['createConversation']` (av som standard) åpner også en navngitt strøm. Et agentsteg **blir med i** et rom og åpner aldri ett, så en fan-out uten denne noden feiler ved utsending — og å koble den inn én gang betyr at hele fan-outen deler én checkout i stedet for at hver av dem klargjør sin egen. |
-| `prReview.finalize`                | Det siste steget i PR-gjennomgangs-malen: sorterer de akkumulerte gjennomgangsnodene i konsensusbøtter og beregner dommen per PR.                                                         |
-| `skills.analyze`                   | Kjører forsyningskjedeskannet for skills over de installerte skillene i et arbeidsområde og registrerer hver dom.                                                                        |
+| `orchestration.awaitApproval`      | Port for delvis godkjenning: fullføres umiddelbart når stegets nodenøkkel er i orkestreringens godkjente sett, ellers suspenderes den til en senere godkjenning gjenopptar den. Unntatt fra tidsavbruddet på 24 timer for suspenderte steg. |
+| `prReview.prepareContext`          | Første steg i PR-gjennomgangen: laster inn `REVIEW.md` og stiregler, avgrenser diffen mot tidligere runder, kjører de statiske diff-reglene og avgjør hvilke spesialiserte gjennomgåere som kjøres.          |
+| `prReview.coverage`                | Lister opp hva de første gjennomgåerne leste og fant, og hvilke endrede filer ingen åpnet, og avgjør om gap-gjennomgangen kjøres.                                                           |
+| `prReview.collectDismissed`        | Lister de kritiske og store funnene som ble avvist i denne runden, og avgjør om den andre kontrollen kjøres.                                                                                  |
+| `prReview.collectFindings`         | Lister alle åpne funn i gjennomgangsområdet for den verifiserende lederen.                                                                                                                     |
+| `prReview.finalize`                | Det siste steget i PR-gjennomgangs-pipelinen: sorterer de akkumulerte gjennomgangsnodene i konsensusbøtter og beregner dommen per PR.                                                         |
+
+## Statuser for kjøringer og steg
+
+| Status         | Betydning                                                                        |
+| ------------- | ------- |
+| **Venter**    | Opprettet, ikke startet ennå                      |
+| **I kø**    | Bare kjøringer: holdes fordi pipelinens **Maks parallelle kjøringer** er full |
+| **Kjører**    | Utføres                                           |
+| **Suspendert** | Venter på en agent, en person, et mål eller en barnekjøring; for en kjøring også holdt ved orkestreringens kostnadstak |
+| **Fullført**  | Fullført uten feil                                |
+| **Mislyktes** | Avsluttet med en feil                             |
+| **Hoppet over**   | Bare steg: en ruter tok en annen gren, et steg oppstrøms ble hoppet over, eller `runWhen` var ikke oppfylt |
+| **Avbrutt** | Stoppet av en person eller av systemet |
 
 ## Stegresultater
 
-En stegkropp returnerer en `StepResult` (`packages/cc_domain/lib/features/pipelines/domain/entities/step_result.dart`). Alle fabrikkene godtar et valgfritt `mutatedState`-map som flettes inn i pipeline-tilstanden, bortsett fra `failed`.
+En stegkropp returnerer en `StepResult`. Alle fabrikkene godtar et valgfritt `mutatedState`-map som flettes inn i pipeline-tilstanden, bortsett fra `failed`.
 
 | Fabrikk                     | Signatur                                                        | Beskrivelse                                                               |
 | --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -243,7 +338,7 @@ En stegkropp returnerer en `StepResult` (`packages/cc_domain/lib/features/pipeli
 
 Atferd for nye forsøk når en nodekropp feiler (`PipelineNodeConfig.retryPolicy`; null deaktiverer nye forsøk).
 
-| Felt             | Type     | Beskrivelse                                                                    |
+| Felt             | Type                    | Beskrivelse                                                                                                                           |
 | ---------------- | -------- | ------------------------------------------------------------------------------ |
 | `maxAttempts`    | `int`    | Totalt antall forsøk inkludert det første (3 = 1 forsøk + 2 nye forsøk); må være ≥ 1 |
 | `backoff`        | `String` | `linear` eller `exponential` (standard)                                        |
@@ -251,7 +346,7 @@ Atferd for nye forsøk når en nodekropp feiler (`PipelineNodeConfig.retryPolicy
 
 ## PipelineNodeConfig
 
-Konfigurasjon per node, som følger med inne i stegdefinisjonen (`packages/cc_domain/lib/features/pipelines/domain/entities/pipeline_node_config.dart`). Både innebygde og egendefinerte noder har denne formen; hver kropp leser bare feltene den bryr seg om.
+Konfigurasjon per node, som følger med inne i stegdefinisjonen. Både innebygde og egendefinerte noder har denne formen; hver kropp leser bare feltene den bryr seg om.
 
 | Felt             | Type                    | Beskrivelse                                                                                                                           |
 | ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -259,7 +354,7 @@ Konfigurasjon per node, som følger med inne i stegdefinisjonen (`packages/cc_do
 | `script`         | `String?`               | Bash-skriptkropp med `{{key}}`-substitusjon                                                                                           |
 | `agentId`        | `String?`               | Agent-UUID med arbeidsområdeomfang som skal sendes ut                                                                                 |
 | `inputKeys`      | `List<String>`          | Tilstandsnøkler denne noden bruker som inndata                                                                                        |
-| `repoIds`        | `List<String>`          | Repoene som `messaging.createSpace`-noden sjekker ut (`<repoId>` eller `<repoId>@<branch>`). Tom = ingen; `extras['allRepos']` = alle repoer i arbeidsområdet. Ignoreres på agentsteg. |
+| `repoIds`        | `List<String>`          | Repoene som `messaging.createSpace`-noden sjekker ut. Å lagre dette på et agentsteg avvises |
 | `outputKey`      | `String?`               | Tilstandsnøkkelen denne nodens utdata skrives under                                                                                   |
 | `label`          | `String?`               | Menneskelesbar etikett som vises på lerretet (standard er steg-ID-en)                                                                 |
 | `outputSchema`   | `Map<String, dynamic>?` | JSON Schema (delmengde) som utdataverdien må oppfylle                                                                                 |
@@ -269,13 +364,20 @@ Konfigurasjon per node, som følger med inne i stegdefinisjonen (`packages/cc_do
 | `timeoutMs`      | `int?`                  | Tidsavbrudd i veggklokketid for nodekroppen i millisekunder; null = ingen tidsavbrudd                                                 |
 | `teamId`         | `String?`               | Team som skal sendes ut (`team.dispatch`-noder); gjensidig utelukkende med `agentId`                                                  |
 | `dispatchMode`   | `String?`               | Teamets utførelsesmodus: `allParallel` eller `manager`                                                                                |
-| `extras`         | `Map<String, dynamic>`  | Fri, kroppsspesifikk konfigurasjon (f.eks. `iterableKey`, `templateId`, betingelsestreer)                                             |
+| `extras`         | `Map<String, dynamic>`  | Fri, kroppsspesifikk konfigurasjon (f.eks. `iterableKey`, `pipelineId`, betingelsestreer)                                             |
 
-Avledede tilgangsfunksjoner: `spaceId` (`extras['spaceId']` — eksisterende samtale å jobbe i), `createsConversation` (`extras['createConversation']`), `conversationTitle` (`extras['conversationTitle']`), `modeName` (`extras['mode']` — `chat` / `review` / `plan`, leses på noden som åpner området) og `runWhen` (`extras['runWhen']` — hopp over noden når den ikke er oppfylt).
+Ekstrafelt som alle kropper støtter:
+
+| Nøkkel | Beskrivelse |
+| ---------------------- | ----------- |
+| `extras.runWhen`       | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`. Steget kjøres bare når nøkkelens verdi er i `in` (`null` i listen samsvarer med en manglende nøkkel); ellers registreres det som hoppet over, med `skippedOutput` skrevet under `outputKey` og `skippedReason` vist på kjøringen |
+| `extras.failedOutput`  | Med `continueOnFail`: teksten som legges igjen under `outputKey` når steget feiler, i stedet for `{failed: true, error: …}` |
+| `extras.idempotent`    | `false` markerer et steg hvis bieffekt ikke må gjentas: hvis serveren stoppet mens det kjørte, feiler kjøringen i stedet for å kjøre det på nytt |
 
 ## Se også
 
 - [Pipelines og automatisering](/nb-NO/handbok/konsepter/pipelines/)
-- [Opprett en pipeline-mal](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/)
+- [Opprett en pipeline](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/)
 - [Sett opp pipeline-utløsere](/nb-NO/handbok/slik-gjor-du/pipeline-utlosere/)
 - [Kjør en pipeline manuelt](/nb-NO/handbok/slik-gjor-du/kjor-pipeline/)
+- [Domenehendelser](/nb-NO/handbok/referanse/domenehendelser/): utløserhendelser og variablene de sender

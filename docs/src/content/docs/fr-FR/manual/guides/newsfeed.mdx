@@ -3,21 +3,10 @@ title: Organiser votre fil d’actualités
 description: Ajoutez et gérez des flux RSS/Atom, lisez des articles avec le blocage de contenu et sachez que vos flux vous suivent dans tous vos espaces de travail.
 dateModified: 2026-09-19
 slug: fr-FR/manuel/guides/fil-actualites
-sourceHash: c1da09f77eb9fd8d38fdc707694d567a7c6a8cd0
+sourceHash: 87b862081b9fe017e565ffb0bd88849540cd475c
 ---
 
-Ce guide vous montre comment façonner le fil d’actualités : les sources qu’il
-interroge, la façon dont les articles sont lus et ce que fait le blocage de
-contenu.
-
-:::caution[Le fil d’actualités est propre à l’utilisateur, et non à l’espace de travail]
-Les flux et les articles appartiennent à l’utilisateur connecté : votre liste de
-flux, votre état de lecture et vos signets vous suivent dans chaque espace de
-travail et sur chaque appareil où vous vous connectez, et aucun autre utilisateur
-ne les voit. Les flux résident dans la base de données globale du serveur ;
-l’URL `/newsfeed` ne porte donc un identifiant d’espace de travail que parce que
-c’est le cas de toutes les routes de l’application.
-:::
+Vos flux, leur état de lecture et vos signets vous appartiennent seuls : ils vous suivent dans chaque espace de travail et sur chaque appareil sur lequel vous vous connectez, et aucun autre membre ne les voit.
 
 ## Lire les articles
 
@@ -28,16 +17,11 @@ c’est le cas de toutes les routes de l’application.
 4. Basculez entre la grille magazine et la liste dense à l’aide des boutons de
    disposition
 
-Ouvrir un article le marque comme lu. Utilisez **Tout marquer comme lu** dans
-l’en-tête de la page — il n’apparaît que tant que quelque chose n’est pas lu —
-pour vider l’arriéré d’un coup, et la commande de signet d’une carte pour en
-enregistrer un pour plus tard.
-
-Le choix de disposition est conservé d’un lancement à l’autre.
+Ouvrir un article le marque comme lu. **Tout marquer comme lu** dans l’en-tête de la page vide l’arriéré, et la commande de signet d’une carte permet d’en enregistrer un pour plus tard.
 
 ## Ajouter un flux
 
-1. Ouvrez **Paramètres → Vous → Général** (l’icône de paramètres dans
+1. Ouvrez **Paramètres → Vous → Fil d'actualités** (l’icône de paramètres dans
    l’en-tête du fil d’actualités l’ouvre sur **Fil d'actualités**)
 2. Sur la carte **Flux**, appuyez sur **Ajouter un flux**
 3. Renseignez un **nom** et l’**URL du flux** (RSS ou Atom)
@@ -50,83 +34,37 @@ Vérification : le flux apparaît dans la liste **Flux** et ses articles arrive
 après la première récupération. Une URL déjà abonnée est refusée avec « Un flux
 avec cette URL existe déjà. »
 
-Quatorze flux sont amorcés pour chaque utilisateur à la première utilisation :
-Control Center, The Verge, TechCrunch, Hacker News, ByteByteGo, Product Hunt,
-TLDR AI, Import AI, The Pragmatic Engineer, Martin Fowler, Irrational Exuberance
-de Will Larson, The Engineering Manager, Lea Verou et CSS-Tricks.
+Le serveur récupère les flux ; un flux situé sur un réseau privé ou sur la machine même du serveur est donc refusé. Quatorze flux sont ajoutés pour chaque utilisateur à la première utilisation.
 
 ## Gérer les flux
 
-Chaque ligne de la liste **Flux** vous offre trois commandes :
-
-| Commande              | Effet                                                                     |
-| --------------------- | ------------------------------------------------------------------------- |
-| Interrupteur          | Désactive le flux. Une ligne désactivée est grisée et n’est plus récupérée |
-| Icône d’actualisation | Récupère ce flux immédiatement                                            |
-| Icône de corbeille    | Supprime le flux, après confirmation                                      |
-
-**Tout actualiser** en haut de la liste récupère tous les flux activés.
-
-Le sous-titre d’un flux affiche sa description et le temps écoulé depuis sa
-dernière récupération ; un flux en échec affiche l’erreur à la place, dans la
-couleur d’avertissement.
+Chaque ligne de la liste **Flux** comporte un interrupteur pour arrêter sa récupération, une icône d’actualisation et une icône de suppression. **Tout actualiser** récupère chaque flux activé ; sinon, le serveur les récupère toutes les 30 minutes. Un flux dont la dernière récupération a échoué affiche l’erreur sous son nom.
 
 Il n’existe aucune fonction d’édition — pour modifier le nom, l’URL ou l’agent
 utilisateur d’un flux, supprimez-le et ajoutez-le à nouveau.
 
-La récupération s’exécute entièrement sur le serveur : une fois par utilisateur
-au démarrage (et à la première utilisation pour les comptes créés plus tard),
-puis toutes les 30 minutes.
-
 ## Bloquer les publicités et les traqueurs dans le lecteur
 
-1. Dans Paramètres → Vous → Général, dans la partie Fil d’actualités, trouvez **Préférences du lecteur**
+1. Dans Paramètres → Vous → Fil d'actualités, trouvez **Préférences du lecteur**
 2. Laissez **Ouvrir les articles dans l’application** activé pour utiliser le
    lecteur intégré, ou désactivez-le pour confier les articles à votre navigateur
    système
 3. Laissez **Bloquer les publicités, traqueurs et bannières de cookies** activé
 
-Le blocage est activé par défaut. Le lecteur intégré n’existe que sur macOS et
-Windows : dans la version web et sous Linux, le navigateur système _est_ le
-lecteur et l’article s’y ouvre (dans un nouvel onglet sur le web). Sur le web,
-l’interrupteur de blocage, la carte **Listes de filtrage** et la carte **Sites de
-confiance** sont affichés mais désactivés, et chacun indique que le blocage du contenu fonctionne dans l’application de bureau. Lorsque le blocage est désactivé, les deux cartes restent visibles de la même façon et invitent à l’activer.
+Le blocage est activé par défaut. Le lecteur intégré n’existe que dans l’application de bureau sur macOS et Windows ; sous Linux et sur le web, un article s’ouvre dans votre navigateur, sans blocage.
 
-Le lecteur intégré à l’application ne remet pas en forme l’article. Il affiche la
-page de l’éditeur dans une vue web intégrée et supprime les publicités, les
-traqueurs et les bannières de cookies à l’aide de listes de filtrage mises en
-cache.
-
-### Vérifier ou mettre à jour les listes de filtrage
-
-La carte **Listes de filtrage** indique combien de règles de masquage de cookies,
-de masquage de publicités et de blocage réseau sont chargées, ainsi que les
-paramètres de suivi qu’elle élimine et la date de la dernière mise à jour des
-listes. Appuyez sur **Vérifier les mises à jour** pour les actualiser.
-
-Les sources sont EasyList, i-dont-care-about-cookies, Fanboy Cookiemonster,
-plusieurs listes uBlock Origin et la liste de paramètres de suivi d’uBO. Tant
-qu’un téléchargement n’a pas réussi, la carte présente les listes comme des
-valeurs par défaut intégrées qui n’ont jamais été mises à jour — les compteurs de
-règles publicitaires, de cookies et de réseau restent à zéro ; la suppression des
-paramètres de suivi utilise toujours un ensemble par défaut intégré.
+La carte **Listes de filtrage** indique combien de règles sont chargées et à quelle date les listes ont été mises à jour pour la dernière fois. Appuyez sur **Vérifier les mises à jour** pour les actualiser.
 
 ### Autoriser un site
 
 Certains sites ne fonctionnent plus lorsque le blocage est actif.
 
-1. Dans Paramètres → Vous → Général, dans la partie Fil d’actualités, allez dans **Sites de confiance**
+1. Dans Paramètres → Vous → Fil d'actualités, allez dans **Sites de confiance**
 2. Appuyez sur **Ajouter un site de confiance** et saisissez le domaine
 
 Le blocage y est ignoré.
 
 ## Dépannage
-
-### Un flux que vous avez ajouté apparaît dans un autre espace de travail
-
-C’est normal. Le fil d’actualités est propre à l’utilisateur, et non à l’espace
-de travail — vos flux vous suivent partout où vous êtes connecté. Voir
-l’avertissement en haut de la page.
 
 ### Une ligne de flux affiche une erreur au lieu d’une description
 

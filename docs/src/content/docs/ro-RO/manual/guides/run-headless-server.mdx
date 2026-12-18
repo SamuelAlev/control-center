@@ -1,29 +1,19 @@
 ---
 title: Rulează un server headless
-description: Rulează binarul headless cc_server sau imaginea lui Docker, asociază un client la el și configurează-l cu întreaga suprafață de flaguri CLI și variabile de mediu.
+description: Rulează binarul headless cc_server sau imaginea lui Docker, asociază un client cu el și fă-l accesibil.
 dateModified: 2026-11-08
 slug: ro-RO/manual/ghiduri-practice/ruleaza-server-headless
-sourceHash: 5245c5eca0aea940ac28a862141a3e2be21c8d2c
+sourceHash: 87ee354770e2e21cd6518e6ec4d50501fee0abdd
 ---
 
-Rulează `cc_server` pe o mașină care rămâne pornită, apoi conectează-te la el de
-pe desktop, dintr-un browser sau de pe telefon. Serverul este un binar nativ scris
-în pur Dart — fără motor Flutter —, așa că rulează headless pe macOS, Linux sau
-Windows. El deține baza de date, rulează agenții și face fiecare apel API extern;
-clienții doar afișează.
+Rulează `cc_server` pe o mașină care rămâne pornită, apoi conectează-te la el de pe desktop, dintr-un browser sau de pe telefon. Serverul rulează headless pe macOS, Linux sau Windows.
 
 ## Rulează în Docker (imagini precompilate)
 
-Fiecare versiune publică un stack auto-găzduit de patru imagini GHCR — backendul,
-cele două clienturi subțiri statice și releul de asociere opțional — plus
-serviciul opțional de autentificare `cc-connect`
-([Rulează un server Connect](/ro-RO/manual/ghiduri-practice/ruleaza-server-connect/))
-și o imagine separată `cc-server-demo` pentru gazda publică de demo. O instalare
-auto-găzduită nu are nevoie de o copie a codului sursă. Fixează un tag de
-versiune (`ghcr.io/samuelalev/<image>:v0.0.1-rc.1`) sau mergi pe `latest`.
+Fiecare versiune publică un stack auto-găzduit de patru imagini GHCR — backendul, cele două clienturi subțiri statice și releul de asociere opțional — plus serviciul opțional de autentificare `cc-connect` ([Rulează un server Connect](/ro-RO/manual/ghiduri-practice/ruleaza-server-connect/)). O instalare auto-găzduită nu are nevoie de o copie a codului sursă. Fixează un tag de versiune (`ghcr.io/samuelalev/<image>:0.0.20`) sau mergi pe `latest`.
 
 | Imagine                                          | Ce este                                            | Publică          |
-| ------------------------------------------------- | -------------------------------------------------- | ---------------- |
+| ------------------------------------------------- | -------------------------------------------- | ---------------- |
 | `ghcr.io/samuelalev/cc-server`                    | Backendul: baza de date, agenții, MCP, webhook-uri | `-p 9030:9030`   |
 | `ghcr.io/samuelalev/cc-webapp`           | Clientul web (nginx static)                        | `-p 8080:8080`  |
 | `ghcr.io/samuelalev/cc-remote`        | PWA-ul companion de pe telefon (nginx static)      | `-p 8081:8080`  |
@@ -55,106 +45,42 @@ volumes:
   cc_data:
 ```
 
-Lucruri pe care merită să le știi înainte de a expune toate acestea dincolo de
-loopback:
+Înainte să expui oricare dintre acestea dincolo de loopback:
 
-- **Imaginea `cc-server` vine cu `CC_SERVER_INSECURE=1`** (trebuie să se lege la
-  `0.0.0.0` ca să primească traficul din porturile publicate). Folosește un proxy
-  invers care termină TLS — Caddy, Traefik, nginx sau un Cloudflare Tunnel —,
-  într-o rețea de încredere, sau montează un certificat și setează
-  `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY` (apoi scoate `CC_SERVER_INSECURE`).
-  Această setare controlează doar listenerul HTTP/WebSocket extern al serverului.
-  Nu dezactivează niciodată sesiunea de client criptată cap la cap obligatorie. TLS
-  protejează în continuare traficul de login/bootstrap, metadatele conexiunii,
-  punctele finale publice și livrarea clientului web. Totul poate fi suprascris cu
-  `docker run -e …` sau cu blocul `environment:` din compose.
-- **`/data` este singura stare.** Bazele de date SQLite, secretele
-  dispozitivelor asociate, modelele descărcate și audio-ul întâlnirilor stau
-  toate în volum — fă-i un backup, iar containerul devine eliminabil.
+- **Imaginea `cc-server` vine cu `CC_SERVER_INSECURE=1`** ca să poată lega `0.0.0.0`. Pune în fața lui un reverse proxy care termină TLS (Caddy, Traefik, nginx sau un Cloudflare Tunnel) sau montează un certificat, setează `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY` și lasă nesetat `CC_SERVER_INSECURE`. Fiecare opțiune are o variabilă de mediu pe care o poți seta cu `docker run -e …` sau `environment:`. Pe o platformă care injectează `PORT` (Render, Fly), imaginea ascultă pe acesta.
+- **`/data` este singura stare.** Fă backup la volum și containerul devine înlocuibil.
 - **Secretele providerilor stau într-un `.env` montat, niciodată în `-e`.**
   Serverul refuză să pornească atunci când `GITHUB_APP_PRIVATE_KEY`,
   `GITHUB_CLIENT_SECRET`, `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY` sau un
   `SLACK_*SECRET*` se află în mediul procesului său. Montează fișierul doar
   pentru citire la `/app/bin/.env` (`-v /secure/cc.env:/app/bin/.env:ro`) sau
   configurează aplicațiile în Setări.
-- **Asociază un client din interiorul imaginii** înainte de prima conexiune,
-  echivalentul în container al [pasului 3](#pasul-3-asociază-un-client-înainte-de-prima-pornire):
+- **Asociază un client din interiorul imaginii** înainte de prima conexiune (vezi [Asociază un client](#asociază-un-client)):
 
   ```bash
   docker run --rm -it -v cc_data:/data \
     --entrypoint /app/bin/cc_server ghcr.io/samuelalev/cc-server:latest pair
   ```
 
-- **Cele două imagini de client sunt gazde nginx statice.** Editoarele de browser
-  integrate folosesc aceeași origine a aplicației și aceeași conexiune criptată,
-  după cum se descrie [mai jos](#resursele-editorului-de-browser). Formularul de
-  conectare al fiecărui client preia URL-ul serverului, ID-ul de dispozitiv și
-  cheia de asociere. Releul de semnalizare are nevoie doar de portul său (`SIGNALING_HOST` /
-  `SIGNALING_PORT` pot fi suprascrise); este fără stare, nu ține chei de asociere
-  și este o **soluție de rezervă** — un telefon folosește loopback, LAN-ul,
-  tailnet-ul sau o cale `wss://` directă atunci când una este accesibilă și trece
-  pe releu doar când niciuna nu este. Sari peste el dacă clienții tăi ajung
-  întotdeauna direct la server. Brokerul vede identificatori de rutare, adrese IP,
-  dimensiuni și temporizare și poate întrerupe trafic; nu poate decripta fluxul de
-  resurse dintre client și server.
+- **Releul de semnalizare este o cale de rezervă.** Un telefon folosește o cale directă (LAN, tailnet sau `wss://`) când aceasta este accesibilă. Sari peste releu dacă clienții tăi ajung mereu direct la server.
 
-Restul acestui ghid construiește serverul din surse; flagurile și comportamentul
-pe care le acoperă sunt aceleași pe care le alimentează variabilele de mediu ale
-imaginii.
+## Construiește din sursă
 
-## Cerințe preliminare
-
-- [SDK-ul Dart](https://dart.dev/get-dart). Acest depozit își fixează SDK-ul cu [fvm](https://fvm.app), așa că pune prefixul `fvm` înaintea fiecărei comenzi.
-- Acest depozit clonat local.
-- Lanțul de unelte native de care are nevoie scriptul de pregătire — Rust/`cargo`, plus `meson`, `ninja`, `pkg-config`, `git` și un compilator C++. Fiecare script de build numește ce nu găsește și cum se instalează.
-- O gazdă accesibilă: loopback pentru uz local sau o adresă LAN/publică cu TLS pentru clienții remote.
-
-## Pasul 1: Pregătește bibliotecile native
-
-Bibliotecile native sunt **obligatorii** — nu există un mod degradat. Compilează-le
-din rădăcina depozitului înainte de orice altceva:
+Ai nevoie de [Dart SDK](https://dart.dev/get-dart) prin [fvm](https://fvm.app), de acest depozit și de toolchain-ul nativ pe care îl cere scriptul de pregătire (Rust/`cargo`, `meson`, `ninja`, `pkg-config`, `git`, CMake și un compilator C++). Din rădăcina depozitului:
 
 ```bash
 scripts/natives/build_natives.sh
+scripts/build_server.sh
 ```
 
-Aceasta compilează `rift`, `fff`, tree-sitter plus gramaticile sale, `aec`, `lame`,
-`ccpty`, `cc_watcher`, `cc_inference` și biblioteca nativă SAML în
-`build/natives/`. Hook-ul de build al `cc_server`
-reemite în bundle tot ce este pregătit acolo, așa că sărirea peste acest pas fie
-eșuează direct buildul, fie — cu portița de scăpare de mai jos — produce un binar
-a cărui verificare prealabilă de la pornire refuză să pornească și numește
-biblioteca lipsă.
+Bibliotecile native sunt necesare: un server construit fără ele refuză să pornească și numește biblioteca lipsă. Folosește `scripts/build_server.sh` în loc de un simplu `dart build cli`, care lasă afară uneltele media de care are nevoie serverul. Executabilul ajunge la `apps/cc_server/build/cli/<os_arch>/bundle/bin/cc_server`; comenzile de mai jos presupun că folderul acela este în `PATH`. Un [arhiv standalone al serverului](/ro-RO/manual/instalare/#server-autonom) pre-construit funcționează la fel.
 
-:::note[Portiță de scăpare doar pentru compilare]
-Crearea unui fișier gol `.cc_natives_allow_missing` în rădăcina depozitului
-transformă eroarea de build pentru bibliotecile native lipsă într-un avertisment.
-Este pentru verificarea sintaxei pe o clonă proaspătă; un server construit astfel
-nu poate porni. Trebuie să fie un **fișier** — runner-ul hook-ului de build nu
-transmite mediul apelantului, așa că o variabilă de mediu este ignorată.
-:::
+## Asociază un client
 
-## Pasul 2: Compilează binarul
+Un director de date proaspăt nu are niciun dispozitiv asociat, așa că generează unul cu subcomanda `pair`. Poate rula înainte de prima pornire sau pe un server care rulează deja:
 
 ```bash
-cd apps/cc_server
-fvm dart build cli
-```
-
-Bundle-ul include `libsqlite3` și bibliotecile native pregătite alături de binar —
-nu e nevoie de SQLite de sistem și nici de motorul Flutter. Executabilul ajunge în
-`./build/cli/<os_arch>/bundle/bin/cc_server`.
-
-## Pasul 3: Asociază un client înainte de prima pornire
-
-Un director de date nou nu are niciun dispozitiv asociat și nicio cheie
-prepartajată, așa că solicitarea cheii de asociere a unui client nu poate fi
-satisfăcută încă. Emite una cu subcomanda `pair`. Ea scrie direct `global.db` și
-`secrets.json`; un server care servește deja acel director de date preia noul
-dispozitiv fără repornire:
-
-```bash
-./build/cli/<os_arch>/bundle/bin/cc_server pair --data-dir ./data --port 9030
+cc_server pair --data-dir ./data --port 9030
 ```
 
 Afișează trei valori pe care să le lipești în formularul de conectare al unui
@@ -167,53 +93,27 @@ Connect a thin client (paste into its connect form):
   Pairing key <a freshly generated key>
 ```
 
-Flaguri utile: `--device` (implicit `web-client`; ID-ul alege și nivelul
-dispozitivului — `desktop`, `ios`, `android`, orice altceva este un client web),
-`--label` (implicit numele platformei plus numele gazdă al acestei mașini),
-`--host` (gazda de afișat în URL, pentru că loopback nu este accesibil de pe altă
-mașină) și `--client-url`. Rularea din nou a lui `pair` rotește cheia acelui
-dispozitiv și elimină sesiunile lui active. Asocierea nu creează niciodată un
-spațiu de lucru. Doar proprietarul serverului poate crea spații de lucru: pe
-clientul proprietarului, onboarding-ul numește și creează primul, iar oricine
-altcineva așteaptă până când proprietarul creează unul pentru el sau un
-administrator al spațiului de lucru îl invită.
-
-Cu `--client-url` afișează și un cod QR care poate fi scanat din terminal și care
-deschide clientul web deja completat:
+Transmite `--host` cu adresa pe care o va apela o altă mașină, pentru că `localhost` nu este accesibil de acolo. Cu `--client-url` afișează și un cod QR scanabil din terminal, care deschide deja clientul web completat:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server pair --data-dir ./data --port 9030 \
+cc_server pair --data-dir ./data --port 9030 \
   --bind any --host 192.168.1.42 --client-url https://app.usectrl.dev
 ```
 
+Dispozitivul aparține proprietarului serverului. Asocierea nu creează niciodată un spațiu de lucru: clientul proprietarului creează primul în timpul onboarding-ului. Acreditarea expiră după 30 de zile; rulează `pair` din nou pentru același `--device` ca să emiți una nouă. Toate opțiunile `pair` sunt în [referința CLI](/ro-RO/manual/referinta/cc-server-cli/#pair).
+
 :::caution[Acest QR nu este QR-ul de telefon]
-`--client-url` construiește un link pentru **clientul web** — URL-ul serverului,
-ID-ul de dispozitiv și cheia în fragmentul URL-ului. Aplicația de telefon
-**Remote** așteaptă un payload diferit (descriptorul complet de conexiune al
-serverului plus o expirare), emis din **Setări → Tu → Dispozitivele tale**
-într-un client care rulează. Cele două nu sunt interschimbabile. Vezi
-[Asociază un dispozitiv](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/).
+`--client-url` construiește un link pentru **clientul web**. Aplicația de telefon **Remote** are nevoie de un QR emis din **Setări → Tu → Dispozitivele tale** într-un client care rulează. Vezi [Asociază un dispozitiv](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/).
 :::
 
-O acreditare emisă de `cc_server pair` expiră după 30 de zile, ca cele emise în aplicație; rulează din nou `pair` pentru același dispozitiv ca să emiți una nouă. Revocă un dispozitiv emis din CLI
-din **Setări → Tu → Dispozitivele tale** când ai terminat cu el.
+Păstrează cheia de asociere secretă. La prima conectare, verifică amprenta serverului față de o sursă de încredere; un client refuză un server a cărui identitate se schimbă mai târziu, așa că asociază-l din nou printr-un canal de încredere dacă înlocuiești serverul.
 
-Cheia de asociere autentifică handshake-ul Noise obligatoriu; fiecare sesiune
-derivă chei de trafic noi și verifică identitatea semnată a serverului. Protejează
-cheia de asociere și obține-o dintr-o sursă de încredere (inclusiv un cod QR de
-încredere), apoi verifică o amprentă nouă a serverului printr-un canal de
-încredere separat sau față de o fixare cunoscută. Nu accepta în tăcere o fixare
-modificată: asociază din nou printr-un canal de încredere dacă înlocuiești
-intenționat identitatea serverului. Doar TLS nu poate stabili acea fixare de
-identitate cap la cap.
+## Pornește serverul
 
-## Pasul 4: Pornește serverul
-
-Pe loopback — valoarea implicită și tot ce ai nevoie pentru un client de pe
-aceeași mașină:
+Pe loopback, singurul lucru de care are nevoie un client de pe aceeași mașină:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server --data-dir ./data --port 9030
+cc_server --data-dir ./data --port 9030
 ```
 
 Ca să ajungi la el de pe altă mașină, leagă-l la toate interfețele. O legare
@@ -221,89 +121,41 @@ non-loopback fără TLS este **refuzată la pornire** (`Refusing to bind non-loo
 address … without TLS`), așa că furnizează un certificat:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server --data-dir ./data --port 9030 \
+cc_server --data-dir ./data --port 9030 \
   --bind any --tls-cert /path/fullchain.pem --tls-key /path/privkey.pem \
   --public-url wss://server.example:9030/rpc
 ```
 
-Sau termină TLS într-un proxy invers, într-o rețea privată de încredere, și
-optează pentru o legare în text simplu în spatele lui:
+Sau termină TLS într-un reverse proxy pe o rețea de încredere și pornește serverul cu `--insecure` în spatele lui:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server --data-dir ./data --port 9030 \
+cc_server --data-dir ./data --port 9030 \
   --bind any --insecure --public-url wss://server.example/rpc
 ```
 
-`--insecure` este ignorat când `--tls-cert` și `--tls-key` sunt ambele setate —
-TLS câștigă întotdeauna. Serverul anunță starea de text simplu a listenerului
-extern ca `insecure: true` în `GET /healthz`. Aceasta nu dezactivează criptarea
-Noise pe `/rpc`, fie că clientul se conectează direct, fie prin releu.
-Actualizează serverul, releul și clienții împreună: clienții vechi de RPC în clar
-sunt respinși, fără variantă de compatibilitate. Cererile publice către rute de
-resurse sensibile (inclusiv transferurile de backup) primesc HTTP `426`, chiar și
-de pe loopback; clienții asociați folosesc în schimb tunelul criptat.
+`--insecure` afectează doar listenerul extern: sesiunile clienților sunt întotdeauna criptate cap-coadă. În spatele unui proxy, NAT sau tunel, setează `--public-url` la adresa la care se conectează clienții; implicit este legarea locală. Pentru un tunel pe care serverul îl gestionează singur, vezi `--tunnel` în [referința CLI](/ro-RO/manual/referinta/cc-server-cli/#accesibilitate-și-tls), sau activează **Partajează acest server** în **Setări → Server → Conexiune și stare**.
 
-Serverul rulează până la `SIGINT`/`SIGTERM`, apoi se oprește curat.
+Serverul rulează până la `SIGINT`/`SIGTERM`. Pune-l sub systemd sau launchd cu `DART_VM_OPTIONS=--new_gen_semi_max_size=8`, care îi ține mic consumul de memorie în repaus.
 
 ### Citește liniile de pornire
 
-Două linii îți arată cum este configurat serverul. Linia de expunere, afișată lângă bannerul de pornire, începe cu `cc_server exposure:` și arată cât de departe poate fi atins serverul (`bind`, `tls`, `relay`, `tunnel`), dacă este înregistrat un proprietar de server (`owner`) și cum rulează agenții pe această mașină (`sandbox`):
+Linia care începe cu `cc_server exposure:` spune cât de departe poate fi atins serverul (`bind`, `tls`, `relay`, `tunnel`), dacă este înregistrat un proprietar de server (`owner`) și cum rulează agenții pe această mașină (`sandbox`):
 
 - `sandbox=native`: fiecare rulare a unui agent este învelită în sandbox-ul sistemului de operare.
 - `sandbox=off`: ai pornit serverul cu `--sandbox off`, deci agenții fiecărui membru rulează fără izolare pe această mașină.
 - `sandbox=unavailable`: gazda nu are un backend de sandbox (Windows sau Linux fără `bwrap` și `socat`), deci pornesc doar rulările agenților pentru care proprietarul serverului răspunde. Celelalte sunt refuzate cu „Acest server nu are sandbox, deci doar proprietarul lui poate rula aici agenți.”
 
-O linie despre sandbox mai devreme în jurnal spune același lucru în cuvinte și, când lipsește un backend, numește ce trebuie instalat. Rularea agenților altora fără sandbox este o alegere pe care proprietarul serverului o face o singură dată, pentru toți, cu `--sandbox off`. Vezi [Configurează politicile de sandbox](/ro-RO/manual/ghiduri-practice/politici-sandbox/#verifică-dacă-rulările-agenților-tăi-sunt-sandboxate).
+Vezi [Configurează politicile de sandbox](/ro-RO/manual/ghiduri-practice/politici-sandbox/#verifică-dacă-rulările-agenților-tăi-sunt-sandboxate).
 
-## Pasul 5: Conectează un client
-
-Îndreaptă un client către URL-ul serverului și cheia de asociere de la pasul 3:
+## Conectează un client
 
 - **Aplicația desktop**: pe ecranul de prima rulare dă clic pe **Conectează-te la un server**, sau adaugă serverul mai târziu din **Setări → Server → Conexiune și stare**. Vezi [Conectează-te la un server remote](/ro-RO/manual/ghiduri-practice/conectare-la-server-remote/).
 - **Client web**: deschide [app.usectrl.dev](https://app.usectrl.dev) (sau propria copie a versiunii web), dă clic pe **Conectează-te la un server** și introdu URL-ul serverului și, la **Folosește o cheie de asociere**, ID-ul de dispozitiv și cheia de asociere.
-- **Telefon**: asociază aplicația **Remote** dintr-un client care rulează — vezi [Asociază un dispozitiv](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/).
+- **Telefon**: asociază aplicația **Remote** dintr-un client care rulează. Vezi [Asociază un dispozitiv](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/).
 
-:::note[cc_server nu servește niciun bundle web]
-Un `cc_server` standalone nu montează niciodată o rădăcină web, așa că `GET /`
-returnează 404. Clientul web este găzduit separat — folosește `app.usectrl.dev`
-sau găzduiește singur versiunea web pe orice gazdă HTTPS statică (imaginea
-`cc-webapp` de mai sus este exact asta). O origine de browser diferită de loopback
-trebuie să fie în `--allowed-origins`, altfel upgrade-ul WebSocket către `/rpc`
-este refuzat; lista implicită este `https://app.usectrl.dev`, iar `localhost` /
-`127.0.0.1` sunt întotdeauna permise.
-:::
+`cc_server` nu servește niciun pachet web (`GET /` returnează 404). Găzduiește singur clientul web pe orice gazdă HTTPS (imaginea `cc-webapp` face asta) și adaugă originea lui la `--allowed-origins`; implicit se permite doar `https://app.usectrl.dev`, plus loopback. Dacă construiești pachetul web manual, în loc de `scripts/build_web.sh`, pregătește după aceea fișierele de resurse ale editorului cu `node tool/stage_resource_assets.mjs build/web`.
 
-### Resursele editorului de browser
-
-Frontendul editorului este cod de aplicație de încredere și rulează pe propria
-origine a aplicației web. Service worker-ul său direcționează traficul HTTP și
-WebSocket prin aceeași sesiune criptată autentificată ca restul clientului.
-`cc_server` decriptează fiecare cerere, o transmite backendului său local
-code-server și criptează răspunsul înapoi către client. Fișierele rămân în
-proprietatea serverului.
-
-Editorul rulează pe server ca utilizatorul propriu al serverului, cu terminalul, sarcinile și extensiile lui, așa că doar [proprietarul serverului](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului) îl poate deschide. O sesiune aparține dispozitivului și persoanei care a deschis-o. Se deschide cu Workspace Trust-ul VS Code pornit, deci VS Code întreabă înainte să aibă încredere într-un folder, și cu sarcinile automate oprite, ca sarcinile unui repository să nu pornească la deschidere. Ceilalți păstrează editorul și vizualizările de fișiere integrate în aplicație; editorul complet nu le este oferit.
-
-Găzduiește clientul web prin HTTPS sau pe o origine loopback securizată, ca
-service worker-ele să poată rula. Build-ul web obișnuit și scripturile de
-publicare includ resursele partajate. Dacă construiești un pachet manual, adaugă
-acele resurse ulterior din rădăcina depozitului:
-
-```bash
-node tool/stage_resource_assets.mjs build/web
-```
-
-Pentru build-ul web de pe telefon, înlocuiește cu `apps/cc_remote/build/web`. Asta
-copiază `cc_resource_bridge.js`, `cc_resource_worker.js` și
-`cc_resource_ws_shim.js` în pachetul aplicației.
-
-Traficul editorului nativ folosește în schimb o fațadă de loopback cu arie de
-capabilitate. Nu expune poarta privată de raportare/comenzi prin loopback a
-extensiei de editor lansate de server printr-un proxy public. Cererile HTTP
-publice sensibile sunt respinse; resursele necesită o sesiune criptată
-autentificată.
-
-## Pasul 6: Alege cum se autentifică oamenii
+## Alege cum se autentifică oamenii
 
 Primul client care se conectează ca proprietar al serverului este întrebat cum
 autentifică acest server oamenii în GitHub, Google Calendar și Linear:
@@ -311,86 +163,28 @@ autentifică acest server oamenii în GitHub, Google Calendar și Linear:
 **Folosește un server Connect propriu**. Din terminal, aceeași alegere este:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server connect status --data-dir ./data
-./build/cli/<os_arch>/bundle/bin/cc_server connect enable --url https://connect.example.com --data-dir ./data
-./build/cli/<os_arch>/bundle/bin/cc_server connect disable --data-dir ./data
+cc_server connect status --data-dir ./data
+cc_server connect enable --url https://connect.example.com --data-dir ./data
+cc_server connect disable --data-dir ./data
 ```
 
-`CC_CONNECT_URL` (`hosted`, `off` sau un URL) în mediul serverului sau în
-`.env` fixează în schimb alegerea. Cu **Folosește aplicațiile mele**,
-înregistrează fiecare provider în **Setări → Server → Autentificare unică →
-Aplicații provider**; **Creează aplicația mea GitHub** configurează GitHub
-într-un singur pas. Secretele providerilor își au locul în fișierul `.env` al
-serverului, niciodată în mediul exportat. Vezi
-[Creează GitHub App](/ro-RO/manual/ghiduri-practice/github-app/) și
-[Control Center Connect](/ro-RO/manual/referinta/connect/).
+`CC_CONNECT_URL` (`hosted`, `off` sau un URL) în mediul serverului sau în `.env` fixează în schimb alegerea. Cu **Folosește aplicațiile mele**, înregistrează fiecare provider în **Setări → Server → Autentificare unică → Aplicații provider**; **Creează aplicația mea GitHub** configurează GitHub într-un singur pas. Vezi [Creează GitHub App](/ro-RO/manual/ghiduri-practice/github-app/) și [Control Center Connect](/ro-RO/manual/referinta/connect/).
 
-Autentificările prin Connect se încheie cu un cod pe care îl afișează browserul,
-așa că serverul nu are nevoie de o adresă publică pentru ele. Autentificările
-prin aplicațiile proprii ale serverului întorc browserul la URL-ul public al
-serverului, așa că setează `--public-url` la o adresă pe care browserele
-oamenilor o pot accesa.
+Autentificările prin Connect nu au nevoie de o adresă publică pentru server. Autentificările prin aplicațiile proprii ale serverului întorc browserul la server, așa că setează `--public-url` la o adresă pe care browserele oamenilor o pot accesa. Un administrator de spațiu de lucru poate suprascrie alegerea pentru un singur spațiu de lucru, în **Setări → Spațiu de lucru → Integrări**.
 
-Aceasta este valoarea implicită a serverului. Un administrator al unui spațiu de lucru poate da spațiului de lucru o altă alegere, din **Setări → Spațiu de lucru → Integrări**. Cu `CC_CONNECT_URL` setat, un spațiu de lucru poate totuși trece pe propriile aplicații, dar nu pe un Connect propriu; vezi [Alegerea pe spațiu de lucru](/ro-RO/manual/referinta/connect/#alegerea-pe-spațiu-de-lucru).
+## Înainte să expui portul
 
-Ca să găzduiești Connect pentru alte servere de pe acesta, setează
-`CC_SERVER_CONNECT_HOST=on`; vezi
-[Rulează un server Connect](/ro-RO/manual/ghiduri-practice/ruleaza-server-connect/#montează-connect-în-cc_server).
+- **MCP are nevoie de tokenul său.** Fiecare cerere către `POST /mcp` sau `GET /sse`, inclusiv cele de pe loopback, trebuie să trimită `Authorization: Bearer <token>`. Proprietarul serverului îl citește și îl rotește în **Setări → Server → Servere MCP**. Vezi [Folosește serverul MCP](/ro-RO/manual/ghiduri-practice/server-mcp/).
+- **`GET /healthz` este public.** Raportează id-ul, numele, amprenta identității și versiunea serverului oricui poate ajunge la port.
 
-## Configurare
-
-Flagurile folosite mai sus sunt cele de care are nevoie o primă configurare. Suprafața completă — 25 de perechi de flaguri și variabile de mediu, cele patru subcomenzi și structura directorului de date — se află în [referința CLI `cc_server`](/ro-RO/manual/referinta/cc-server-cli/).
-
-:::caution[Flagurile necunoscute sunt ignorate în tăcere]
-Parserul de argumente este scris manual și sare peste orice nu recunoaște, așa că
-o greșeală de tastare (`--tls-key-file`, `--bindany`) nu produce nicio eroare —
-serverul pornește pur și simplu cu valoarea implicită. Verifică liniile din
-jurnalul de pornire când un flag pare să nu aibă niciun efect.
-:::
-
-Cele patru de care vei avea cel mai probabil nevoie:
-
-| Flag           | Implicit                             | Semnificație                                                                                     |
-| -------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `--data-dir`   | directorul de date de aplicație per utilizator al sistemului de operare | Bazele de date, secretele, modelele și media din cache                    |
-| `--port`       | `9030`                               | Port TCP (`0` = efemer)                                                                          |
-| `--bind`       | `loopback`                           | `loopback` sau `any` pentru toate interfețele (necesită TLS sau `--insecure`)                    |
-| `--public-url` | derivat din legare                   | URL-ul RPC anunțat clienților asociați. **Setează-l explicit în spatele unui proxy, NAT sau tunel** |
-
-Directorul de date implicit este `~/Library/Application Support/control-center` pe
-macOS, `%APPDATA%\control-center` pe Windows și `$XDG_DATA_HOME/control-center`
-(altfel `~/.local/share/control-center`) în restul cazurilor. Un `.cc_server`
-relativ la directorul de lucru este folosit doar când nu se rezolvă niciun
-director home sau de date de aplicație.
-
-## Ce servește serverul
-
-`cc_server` este întreaga suprafață a produsului, nu un subset: calea de date
-repo-RPC și abonamentele, endpointul de instrumente MCP la `POST /mcp` și
-`GET /sse` pe același port, webhook-urile primite, proxy-urile de media și de
-fonturi, callback-urile de autentificare unică, protocolul de concesionare al
-flotei, preluarea RSS pe partea de server la un interval de 30 de minute și
-căutarea vectorială (extensia `sqlite_vector` este înregistrată ca auto-extensie
-globală de proces, degradând la căutare full-text doar acolo unde extensia nu
-este disponibilă).
-
-Dispatcherul este **fără stare**: nu există nicio legătură de spațiu de lucru per
-sesiune. Fiecare apel limitat la un spațiu de lucru își poartă propriul
-`workspace_id`, iar accesul este decis de apartenența și rolul apelantului în
-spațiul de lucru — nu de deținerea unei chei de asociere.
-
-Două lucruri de știut înainte de a expune portul dincolo de loopback (doar TLS nu
-furnizează criptarea cap la cap a clientului asociat și nu autorizează resurse):
-
-- **MCP are întotdeauna nevoie de token.** Serverul creează tokenul MCP la prima pornire, iar fiecare cerere, inclusiv cele de pe loopback, trebuie să îl trimită ca `Authorization: Bearer <token>`. Nu poate fi dezactivat; proprietarul serverului îl citește și îl rotește în **Setări → Server → Servere MCP**. Cererile venite de pe o pagină web, cele către un `Host` necunoscut sau un `POST` care nu este JSON sunt refuzate înainte să se verifice tokenul. Vezi [Folosește serverul MCP](/ro-RO/manual/ghiduri-practice/server-mcp/).
-- **`GET /healthz` este neautentificat prin proiectare**, cu CORS wildcard, și publică ID-ul, numele, amprenta de identitate și versiunea de build ale serverului. Clienții au nevoie de amprentă ca să fixeze serverul, deci este deliberat — dar înseamnă că orice `cc_server` accesibil dezvăluie atât oricui întreabă.
+Fiecare opțiune, variabilă de mediu și subcomandă se află în [referința CLI `cc_server`](/ro-RO/manual/referinta/cc-server-cli/). Opțiunile necunoscute sunt ignorate în tăcere, așa că verifică liniile de pornire când o opțiune pare fără efect.
 
 ## Ghiduri conexe
 
 - [Conectează-te la un server remote](/ro-RO/manual/ghiduri-practice/conectare-la-server-remote/)
 - [Asociază un dispozitiv](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/)
 - [Rulează un worker din flotă](/ro-RO/manual/ghiduri-practice/ruleaza-worker-din-flota/)
-- [Conectează un Google Calendar](/ro-RO/manual/ghiduri-practice/conecteaza-calendar/)
+- [Backup și restaurare](/ro-RO/manual/ghiduri-practice/backup-si-restaurare/)
 - [Rulează un server Connect](/ro-RO/manual/ghiduri-practice/ruleaza-server-connect/)
 
 ## Concepte conexe

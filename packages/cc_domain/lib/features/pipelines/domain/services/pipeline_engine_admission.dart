@@ -33,7 +33,7 @@ extension _PipelineAdmission on PipelineEngine {
     if (parent.isTerminal) {
       throw const ValidationException('Parent pipeline run has finished');
     }
-    final step = parent.templateSnapshot?.step(parentStepId);
+    final step = parent.pipelineSnapshot?.step(parentStepId);
     if (step == null || step.bodyKey != BuiltInBodyKeys.callFlow) {
       throw const ValidationException(
         'Parent step is not a sub-pipeline (flow.callPipeline) step',
@@ -99,12 +99,12 @@ extension _PipelineAdmission on PipelineEngine {
   /// Builds the run row, persists it and kicks
   /// off the entry step. Shared by the dedup and non-dedup paths of [start].
   ///
-  /// When the template declares `maxParallelRuns` and the cap is full, the row
+  /// When the pipeline declares `maxParallelRuns` and the cap is full, the row
   /// is persisted `queued` instead and neither the event nor the entry step
   /// fire — [_admitNext] does both when a slot frees.
   Future<PipelineRun> _insertAndLaunch({
     required PipelineDefinition definition,
-    required String templateId,
+    required String pipelineId,
     required String workspaceId,
     String? triggerEventType,
     Map<String, dynamic>? triggerPayload,
@@ -115,7 +115,7 @@ extension _PipelineAdmission on PipelineEngine {
   }) async {
     PipelineRun buildRun({required bool queued}) => PipelineRun(
       id: _uuid(),
-      templateId: templateId,
+      pipelineId: pipelineId,
       workspaceId: workspaceId,
       status: queued ? PipelineRunStatus.queued : PipelineRunStatus.pending,
       triggerEventType: triggerEventType,
@@ -130,8 +130,8 @@ extension _PipelineAdmission on PipelineEngine {
       lastResumedAt: queued ? null : DateTime.now(),
       parentPipelineRunId: parentPipelineRunId,
       parentStepId: parentStepId,
-      templateVersion: definition.version,
-      templateSnapshot: definition,
+      pipelineVersion: definition.version,
+      pipelineSnapshot: definition,
       dryRun: dryRun,
     );
 
@@ -150,28 +150,28 @@ extension _PipelineAdmission on PipelineEngine {
         await repository.insertRun(run);
         return (run, false);
       }
-      final active = await repository.activeRunCountForTemplate(
+      final active = await repository.activeRunCountForPipeline(
         workspaceId: workspaceId,
-        templateId: templateId,
+        pipelineId: pipelineId,
       );
       final full = active >= cap;
       final run = buildRun(queued: full);
       await repository.insertRun(run);
       if (full) {
-        _queuedTemplates.add('$workspaceId|$templateId');
+        _queuedPipelines.add('$workspaceId|$pipelineId');
         CcDomainLog.info(
-          'PipelineEngine: Queued run ${run.id} for $templateId — '
+          'PipelineEngine: Queued run ${run.id} for $pipelineId — '
           '$active/$cap slot(s) in use',
         );
       }
       return (run, full);
     }
 
-    // An uncapped template has nothing to serialize on, so it skips the lock
+    // An uncapped pipeline has nothing to serialize on, so it skips the lock
     // rather than funnelling every start of it through one chain.
     final (run, queued) = cap == null
         ? await insertAdmitted()
-        : await _withCapLock(workspaceId, templateId, insertAdmitted);
+        : await _withCapLock(workspaceId, pipelineId, insertAdmitted);
 
     if (queued) {
       return run;
@@ -191,84 +191,84 @@ extension _PipelineAdmission on PipelineEngine {
   }
 
   /// Runs [action] serialized against every other cap decision for
-  /// `(workspaceId, templateId)`. See [_capLocks].
+  /// `(workspaceId, pipelineId)`. See [_capLocks].
   Future<T> _withCapLock<T>(
     String workspaceId,
-    String templateId,
+    String pipelineId,
     Future<T> Function() action,
-  ) => _capLocks.run('$workspaceId|$templateId', action);
+  ) => _capLocks.run('$workspaceId|$pipelineId', action);
 
-  /// Promotes the oldest `queued` run of [templateId] when the template's
+  /// Promotes the oldest `queued` run of [pipelineId] when the pipeline's
   /// `maxParallelRuns` cap has room. Called at every terminal transition, which
   /// is the only moment a slot frees.
   ///
-  /// Free for a template that has never queued anything — see [_queuedTemplates]
+  /// Free for a pipeline that has never queued anything — see [_queuedPipelines]
   /// — and one indexed lookup otherwise.
-  Future<void> _admitNext(String workspaceId, String templateId) async {
-    final key = '$workspaceId|$templateId';
-    if (!_queuedTemplates.contains(key)) {
+  Future<void> _admitNext(String workspaceId, String pipelineId) async {
+    final key = '$workspaceId|$pipelineId';
+    if (!_queuedPipelines.contains(key)) {
       return;
     }
     final PipelineRun? promoted = await _withCapLock(
       workspaceId,
-      templateId,
+      pipelineId,
       () async {
-        final next = await repository.nextQueuedRunForTemplate(
+        final next = await repository.nextQueuedRunForPipeline(
           workspaceId: workspaceId,
-          templateId: templateId,
+          pipelineId: pipelineId,
         );
         if (next == null) {
-          _queuedTemplates.remove(key);
+          _queuedPipelines.remove(key);
           return null;
         }
-        final live = await templates.getById(workspaceId, templateId);
+        final live = await pipelines.getById(workspaceId, pipelineId);
         if (live == null || !live.isEnabled) {
-          // The template was deleted or switched off while these runs waited.
-          // None of them can ever start, and a deleted template will never
+          // The pipeline was deleted or switched off while these runs waited.
+          // None of them can ever start, and a deleted pipeline will never
           // produce the completion that would drain them one at a time — so
           // close out the whole queue here rather than stranding it.
           final reason = live == null
-              ? 'Template $templateId was deleted while this run was queued.'
-              : 'Template $templateId was disabled while this run was queued.';
+              ? 'Pipeline $pipelineId was deleted while this run was queued.'
+              : 'Pipeline $pipelineId was disabled while this run was queued.';
           var pending = next;
           while (true) {
             await _cancelQueuedRun(pending, reason: reason);
-            final more = await repository.nextQueuedRunForTemplate(
+            final more = await repository.nextQueuedRunForPipeline(
               workspaceId: workspaceId,
-              templateId: templateId,
+              pipelineId: pipelineId,
             );
             if (more == null) {
               break;
             }
             pending = more;
           }
-          _queuedTemplates.remove(key);
+          _queuedPipelines.remove(key);
           return null;
         }
-        // The cap is the template's current setting; the graph the run
+        // The cap is the pipeline's current setting; the graph the run
         // executes is the one it was pinned to when it was queued.
-        final definition = next.templateSnapshot;
+        final definition = next.pipelineSnapshot;
         if (definition == null) {
           await _cancelQueuedRun(
             next,
-            reason: 'Run ${next.id} has no pinned template snapshot.',
+            reason: 'Run ${next.id} has no pinned pipeline snapshot.',
           );
           // The next queued run still waits for a slot this one never took.
-          _track(_admitNext(workspaceId, templateId));
+          _track(_admitNext(workspaceId, pipelineId));
           return null;
         }
         final cap = live.maxParallelRuns;
         if (cap != null) {
-          final active = await repository.activeRunCountForTemplate(
+          final active = await repository.activeRunCountForPipeline(
             workspaceId: workspaceId,
-            templateId: templateId,
+            pipelineId: pipelineId,
           );
           if (active >= cap) {
             return null;
           }
         }
         // A queued run is usually one that never started — but it can also be a
-        // re-run that was queued because the template was full, and that one
+        // re-run that was queued because the pipeline was full, and that one
         // owns step rows recording what the previous attempt already finished.
         // Firing its entry step would redo all of it, in a room its completed
         // steps already worked in.
@@ -304,7 +304,7 @@ extension _PipelineAdmission on PipelineEngine {
     );
     if (promoted != null) {
       CcDomainLog.info(
-        'PipelineEngine: Admitted queued run ${promoted.id} for $templateId',
+        'PipelineEngine: Admitted queued run ${promoted.id} for $pipelineId',
       );
     }
   }
@@ -330,7 +330,7 @@ extension _PipelineAdmission on PipelineEngine {
       PipelineRunCancelled(
         workspaceId: run.workspaceId,
         pipelineRunId: run.id,
-        templateId: run.templateId,
+        pipelineId: run.pipelineId,
         occurredAt: DateTime.now(),
       ),
     );

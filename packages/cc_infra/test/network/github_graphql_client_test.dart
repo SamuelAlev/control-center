@@ -1,4 +1,5 @@
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_comment_hidden_reason.dart';
 import 'package:cc_infra/src/network/github_graphql_client.dart';
 import 'package:cc_infra/testing/http_client.dart';
 import 'package:rhttp/rhttp.dart';
@@ -1945,6 +1946,140 @@ void main() {
       expect(askedSizes, [100, 50]);
       expect(nodes, hasLength(1));
       expect(nodes.single['number'], 7);
+    });
+  });
+
+  group('hidden comments', () {
+    test('a thread names its hidden comments and why', () async {
+      final b = build(
+        (r) => _json(r, {
+          'data': {
+            'repository': {
+              'pullRequest': {
+                'reviewThreads': {
+                  'pageInfo': {'hasNextPage': false},
+                  'nodes': [
+                    {
+                      'id': 'PRRT_1',
+                      'isResolved': false,
+                      'isOutdated': false,
+                      'comments': {
+                        'nodes': [
+                          {'databaseId': 101, 'isMinimized': false},
+                          {
+                            'databaseId': 102,
+                            'isMinimized': true,
+                            'minimizedReason': 'off-topic',
+                          },
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        }),
+      );
+      final thread = (await b.client.listReviewThreads(
+        owner: 'acme',
+        repo: 'app',
+        number: 42,
+      )).single;
+      expect(
+        _bodyOf(b.fake.requests.single)['query'],
+        contains('isMinimized minimizedReason'),
+      );
+      expect(thread.commentIds, [101, 102]);
+      expect(thread.hiddenComments, {102: PrCommentHiddenReason.offTopic});
+    });
+
+    test('a hidden review summary carries its reason', () async {
+      final b = build(
+        (r) => _json(r, {
+          'data': {
+            'repository': {
+              'pullRequest': {
+                'reviews': {
+                  'pageInfo': {'hasNextPage': false},
+                  'nodes': [
+                    {
+                      'databaseId': 6230405665,
+                      'id': 'PRR_1',
+                      'isMinimized': true,
+                      'minimizedReason': 'outdated',
+                      'reactions': {'nodes': <Object>[]},
+                    },
+                    {
+                      'databaseId': 7,
+                      'id': 'PRR_2',
+                      'isMinimized': false,
+                      'minimizedReason': null,
+                      'reactions': {'nodes': <Object>[]},
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        }),
+      );
+      final sets = await b.client.listReviewReactions(
+        owner: 'acme',
+        repo: 'app',
+        number: 42,
+      );
+      expect(sets[0].databaseId, 6230405665);
+      expect(sets[0].hiddenReason, PrCommentHiddenReason.outdated);
+      expect(sets[1].hiddenReason, isNull);
+    });
+
+    test('conversation comments page through and keep the hidden', () async {
+      var page = 0;
+      final b = build((r) {
+        page++;
+        return _json(r, {
+          'data': {
+            'repository': {
+              'pullRequest': {
+                'comments': {
+                  'pageInfo': {
+                    'hasNextPage': page == 1,
+                    'endCursor': page == 1 ? 'c1' : null,
+                  },
+                  'nodes': [
+                    if (page == 1) ...[
+                      {'databaseId': 1, 'fullDatabaseId': '1'},
+                      {
+                        // Past 32 bits: only the string form is whole.
+                        'databaseId': null,
+                        'fullDatabaseId': '9000000001',
+                        'isMinimized': true,
+                        'minimizedReason': 'spam',
+                      },
+                    ] else
+                      {
+                        'databaseId': 3,
+                        'isMinimized': true,
+                        'minimizedReason': 'something-new',
+                      },
+                  ],
+                },
+              },
+            },
+          },
+        });
+      });
+      final hidden = await b.client.listHiddenIssueComments(
+        owner: 'acme',
+        repo: 'app',
+        number: 42,
+      );
+      expect(b.fake.requests, hasLength(2));
+      expect(hidden, {
+        9000000001: PrCommentHiddenReason.spam,
+        3: PrCommentHiddenReason.other,
+      });
     });
   });
 

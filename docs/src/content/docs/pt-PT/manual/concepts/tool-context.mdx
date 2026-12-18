@@ -2,7 +2,7 @@
 title: Contexto de ferramentas e cache de prompts
 description: Porque é que um agente vê um conjunto reduzido de ferramentas em vez de todas, como chega às restantes e as regras que mantêm quente a cache de prompts do fornecedor ao longo de uma execução.
 slug: pt-PT/manual/conceitos/contexto-de-ferramentas
-sourceHash: 74ad7fcb903772d007ba9bd7ec85153fcf668335
+sourceHash: d94279a19cbdd2f71c33a70bad8ab148a0c7939d
 ---
 
 Há duas coisas verdadeiras em cada pedido que o harness integrado faz: as
@@ -12,7 +12,7 @@ a isto e porque é que a resposta não é simplesmente «enviar menos ferramenta
 
 ## O problema é a atenção, não os bytes
 
-O Control Center tem cerca de 160 ferramentas próprias. Enviadas na íntegra, as suas definições iriam acompanhar **cada pedido** — um custo que nenhuma compactação consegue tocar, porque as definições das ferramentas viajam numa parte do pedido separada da conversa.
+O Control Center tem cerca de 200 ferramentas próprias. Enviadas na íntegra, as suas definições iriam acompanhar **cada pedido**, um custo que nenhuma compactação consegue tocar.
 
 A fatura dos tokens é a queixa óbvia e, com a cache de prompts, é também a
 menor. O custo real é a **precisão de seleção**. As avaliações publicadas sobre
@@ -23,8 +23,6 @@ a **sobreposição semântica**: quando um catálogo contém várias ferramentas
 descrições soam iguais, o modelo está a escolher entre parecidas em vez de se
 lembrar de uma capacidade.
 
-Com cerca de 160 ferramentas, um agente está bem para lá dessa faixa em todos os turnos — incluindo os muitos turnos em que só precisava de ler um ficheiro.
-
 ## Um pequeno conjunto direto
 
 Uma execução vê, por isso, duas coisas:
@@ -34,128 +32,60 @@ Uma execução vê, por isso, duas coisas:
   projects» ou «Memory and knowledge», que custa algumas centenas de tokens para
   o catálogo inteiro.
 
-Medido no registo que os testes constroem, as ferramentas de chat padrão do agente integrado somam 14 definições de ferramentas e cerca de 16,5 KB com `repl`, dos quais `repl` ocupa cerca de 4 KB (a sua definição não pode exceder 4 096 bytes), e 14 definições e cerca de 13 KB num servidor que não consegue executar scripts. Isto é a medição de uma só superfície, não de todas as instalações. Todas as outras ferramentas são alcançadas a partir de um script ou carregam-se na primeira utilização.
-
-O conjunto direto são as ferramentas que a maioria das execuções usa nos primeiros turnos e as que uma execução nunca deve ter de procurar: `read`, `write`, `edit`, `search`, `find`, `bash` e `read_output`; `ask_user` e `task`; `todo_write`, `search_memory` e `send_message`; e o verbo que o [modo](/pt-PT/manual/conceitos/modos/) atual tem de chamar para entregar o seu resultado. O verbo de saída de um modo é sempre direto — uma execução nunca deve ter de procurar a chamada que produz o seu entregável. Uma ferramenta ganha lugar por ser usada na maioria das execuções, e não por ser importante quando é usada: cada nome do conjunto é uma definição em cada turno de cada execução.
+O conjunto direto são as ferramentas que a maioria das execuções usa nos primeiros turnos e as que uma execução nunca deve ter de procurar: `read`, `write`, `edit`, `search`, `find`, `bash` e `read_output`; `ask_user` e `task`; `todo_write`, `search_memory` e `send_message`; e o verbo que o [modo](/pt-PT/manual/conceitos/modos/) atual tem de chamar para entregar o seu resultado. Uma ferramenta ganha lugar por ser usada na maioria das execuções, e não por ser importante quando é usada: cada nome do conjunto é uma definição em cada turno de cada execução.
 
 ### Os scripts chegam ao resto
 
 Quando o servidor consegue executar scripts, cada execução tem também [`repl`](/pt-PT/manual/conceitos/modo-de-codigo/), em primeiro lugar na lista. A regra para o resto do catálogo é então:
 
-- uma ferramenta que um script pode chamar só é alcançada **a partir de um script**: está no índice de nomes, e um script `repl` chama-a como `tools.<name>(args)` depois de a procurar com `searchTools()` ou `describeTool()`, até o servidor não conseguir executar os scripts da execução e ela passar a ser carregada na primeira utilização ([Quando os scripts não podem correr](/pt-PT/manual/conceitos/modo-de-codigo/#quando-os-scripts-não-podem-correr));
-- uma ferramenta que um script não pode chamar (`eval`, `task`, aprovações, delegação e algumas outras) fica **diferida**: é carregada na primeira utilização, como descrito abaixo;
+- uma ferramenta que um script pode chamar é alcançada **só a partir de um script**: um script `repl` procura-a e chama-a como `tools.<name>(args)`. Se o servidor não conseguir executar os scripts da execução, é carregada na primeira utilização em vez disso ([Quando os scripts não podem correr](/pt-PT/manual/conceitos/modo-de-codigo/#quando-os-scripts-não-podem-correr));
+- uma ferramenta que um script não pode chamar (`eval`, aprovações, delegação e algumas outras) fica **diferida**: é carregada na primeira utilização, como descrito abaixo;
 - `search_tools` é acrescentada quando algo fica diferido.
 
-Uma execução sem `repl` recebe o mesmo conjunto direto, e tudo o resto fica diferido.
+Uma execução sem `repl` recebe o mesmo conjunto direto, e tudo o resto fica diferido. O conjunto direto é o mesmo em ambos os casos, pelo que o agente aprende uma só superfície e o início de cada pedido se mantém idêntico.
 
-O conjunto direto é o mesmo com ou sem `repl`, de propósito. O agente aprende uma só superfície, o início de cada pedido são as mesmas ferramentas pela mesma ordem, e acrescentar `repl` não altera nada em que o agente já se apoiava.
-
-O que poupa: o esquema de uma ferramenta exclusiva de script nunca é enviado ao fornecedor, pelo que as cem e tal ferramentas fora do conjunto direto custam apenas os seus nomes. Um script que precise de dez delas não paga nenhum dos seus esquemas, e os seus resultados intermédios nunca entram no contexto.
-
-O que custa: uma ferramenta fora do conjunto direto precisa de um script para ser chamada, e o script tem de procurar primeiro os argumentos da ferramenta. Para uma chamada rápida isso é um passo extra que uma chamada direta não precisaria. É por isso que as ferramentas que a maioria das execuções chama nos primeiros turnos continuam diretas.
+O esquema de uma ferramenta exclusiva de scripts nunca é enviado ao fornecedor do modelo, pelo que as ferramentas fora do conjunto direto custam apenas os seus nomes, e os resultados intermédios de um script nunca entram no contexto. O custo é que um script tem de procurar uma ferramenta antes da sua primeira chamada, razão pela qual as ferramentas que a maioria das execuções chama nos primeiros turnos continuam diretas.
 
 ### Diferido não significa indisponível
 
-É esta a parte que torna o desenho seguro e não apenas barato. **Uma ferramenta
-diferida pode ser chamada desde o primeiro turno.** Só o seu esquema fica
-retido.
+**Uma ferramenta diferida pode ser chamada desde o primeiro turno.** Só o seu esquema é retido. Se o agente chamar o nome diretamente, o harness carrega o esquema e executa a ferramenta no mesmo passo.
 
-O agente vê o nome no seu prompt. Se chamar esse nome diretamente, o harness
-carrega o esquema e executa a ferramenta no mesmo passo — sem erro, sem ida e
-volta. O modelo não precisa de saber que a ferramenta alguma vez esteve
-«descarregada».
+Quando o agente conhece a tarefa mas não o nome, o `search_tools` recebe uma descrição em linguagem natural («atribuir um ticket a alguém»), ordena toda a superfície da execução e devolve as correspondências *já com os respetivos esquemas carregados*, para que o turno seguinte possa chamar uma delas. Uma correspondência que só é chamável a partir de um script é devolvida com a forma de a chamar a partir de um script. Uma pesquisa que não encontra nada di-lo claramente e sugere outra formulação, porque um agente que lê uma pesquisa vazia como «esta capacidade não existe» vai inventar um substituto em vez de voltar a procurar.
 
-Quando o agente conhece a tarefa mas não o nome, o `search_tools` recebe uma descrição em linguagem natural («atribuir um ticket a alguém»), ordena toda a superfície da execução e devolve as correspondências *já com os respetivos esquemas carregados*, para que o turno imediatamente seguinte possa chamar uma delas. Uma correspondência que só é chamável a partir de um script é devolvida com a forma de a chamar a partir de um script, a menos que os scripts da execução já não consigam correr: nesse caso é carregada como qualquer outra correspondência. Se uma pesquisa não encontrar nada, di-lo claramente e sugere outra formulação ou uma pesquisa mais ampla — deliberadamente, porque um agente que lê uma pesquisa vazia como «esta capacidade não existe» vai inventar um substituto em vez de voltar a procurar.
-
-O `search_tools` existe apenas no harness integrado. Os clientes MCP externos
-têm, em vez dele, o `search_tool_bm25`, que ordena o mesmo índice mas apenas
-descreve as correspondências — esses clientes já receberam todos os esquemas a
-partir do `tools/list`, pelo que não há nada a carregar.
+O `search_tools` existe apenas no harness integrado. Os clientes MCP externos têm o `search_tool_bm25`, que ordena o mesmo índice mas apenas descreve as correspondências.
 
 ### O que a superfície nunca faz
 
-O diferimento e os scripts são aplicados **depois** do filtro de ferramentas do modo, nunca em vez dele. Escondem um esquema; não conseguem revelar uma ferramenta que o modo negou. Uma ferramenta carregada e uma chamada feita por um script continuam a passar pelo pedido de aprovação e pelas [barreiras de ação](/pt-PT/manual/conceitos/barreiras/) exatamente como uma chamada direta passaria, e nenhum dos dois consegue chegar a um nome que não estava, desde o início, na superfície da execução.
+O diferimento e os scripts são aplicados **depois** do filtro de ferramentas do modo, nunca em vez dele. Escondem um esquema; não conseguem revelar uma ferramenta que o modo negou. Uma ferramenta carregada e uma chamada feita por um script continuam a passar pelo pedido de aprovação e pelas [barreiras de ação](/pt-PT/manual/conceitos/barreiras/) exatamente como uma chamada direta passaria.
 
-A superfície MCP que os clientes externos veem **não** é diferida. `tools/list` devolve o catálogo completo, porque os clientes MCP validam os nomes das ferramentas contra a sua própria lista em cache e recusam tudo o que não esteja listado sem nunca perguntar ao servidor, pelo que uma ferramenta «escondida mas chamável» seria simplesmente inalcançável. O diferimento vive no harness, onde carregar uma ferramenta a meio de uma execução é algo que o harness consegue mesmo fazer.
+A superfície MCP que os clientes externos veem **não** é diferida. `tools/list` devolve o catálogo completo, porque os clientes MCP recusam qualquer nome que não conste da sua lista em cache, pelo que uma ferramenta «escondida mas chamável» ficaria inalcançável.
 
-Uma execução de agente que alcança o Control Center através do seu endpoint MCP, enquanto o servidor consegue executar scripts, é a única exceção. O seu `tools/list` contém `repl`, as ferramentas diretas e todas as ferramentas que um script não pode chamar, e chama o resto a partir de scripts. Uma chamada direta a uma dessas é respondida com a forma de a chamar a partir de um script.
+Uma execução de agente que alcança o Control Center através do seu endpoint MCP, enquanto o servidor consegue executar scripts, é a única exceção. O seu `tools/list` contém `repl`, as ferramentas diretas e todas as ferramentas que um script não pode chamar, e chama o resto a partir de scripts. Pede-se ao Claude Code que carregue o `repl` e as ferramentas diretas logo no início, e deixa o resto por trás da sua própria pesquisa de ferramentas.
 
 ### Desligar o diferimento
 
-`--tool-deferral=off` (ou `CC_SERVER_TOOL_DEFERRAL=off`) desliga o diferimento: uma execução sem `repl` recebe todas as ferramentas admitidas por inteiro, e uma execução com `repl` recebe por inteiro as ferramentas que um script não pode chamar, enquanto as restantes ficam exclusivas de script. Consulta a [referência da CLI do `cc_server`](/pt-PT/manual/referencia/cc-server-cli/).
+O proprietário do servidor pode desativar o diferimento com `--tool-deferral=off`; as ferramentas apenas de script continuam apenas de script. Consulte a [referência da CLI do `cc_server`](/pt-PT/manual/referencia/cc-server-cli/).
 
 ## Cache de prompts
 
-As cargas de trabalho dos agentes são desequilibradas: enviam prompts enormes e
-recebem respostas pequenas, turno após turno, sempre com o mesmo prefixo. Os
-fornecedores colocam esse prefixo em cache, e uma leitura de cache custa cerca
-de um décimo de uma nova. A taxa de acerto de cache é, por isso, uma propriedade
-de primeira ordem do harness e não uma otimização — e na Anthropic também
-melhora o débito, porque os tokens em cache não contam para o limite de entrada
-por minuto.
+As cargas de trabalho dos agentes enviam prompts enormes e recebem respostas pequenas, turno após turno, sempre com o mesmo prefixo. Os fornecedores colocam esse prefixo em cache, e uma leitura da cache custa cerca de um décimo de uma nova. Na Anthropic, também melhora o débito, porque os tokens em cache não contam para o limite de entrada por minuto.
 
-A cache funciona por correspondência exata de prefixo, o que dá origem a uma
-regra soberana.
+A cache funciona por correspondência exata de prefixo: qualquer byte que mude invalida a cache a partir desse ponto. Por isso, o harness só alguma vez **acrescenta**: mensagens novas no fim e esquemas de ferramentas recém-carregados *depois* do bloco de ferramentas em cache, em vez de fundidos nele. Carregar uma ferramenta custa, por isso, apenas o seu próprio esquema. Os resultados de ferramentas desatualizados de turnos anteriores só são cortados quando há espaço suficiente para recuperar, pelo que um corte é uma reescrita rara em vez de uma falha de cache contínua.
 
-### Nunca reescrever o que já foi enviado
-
-Qualquer byte que mude invalida a cache a partir desse ponto. Por isso o harness
-só alguma vez **acrescenta**: mensagens novas no fim e esquemas de ferramentas
-recém-ativados *depois* do bloco de ferramentas em cache, em vez de fundidos
-nele. É essa ordem que torna a ativação barata — o prefixo em cache mantém-se
-idêntico e a execução paga apenas pelos esquemas que acabou de carregar.
-
-O ciclo também corta a saída de ferramentas obsoleta de turnos mais antigos para
-recuperar contexto. Espera até haver o suficiente para recuperar que valha a
-pena a reescrita, pelo que um corte é uma reescrita profunda e rara em vez de
-uma falha de cache contínua.
-
-### Onde ficam os pontos de interrupção
-
-Um fornecedor permite um número limitado de marcadores de cache, e o Control
-Center gasta-os deliberadamente:
-
-| Marcador                       | Abrange                         | Duração |
-| ------------------------------ | ------------------------------- | ------- |
-| Última ferramenta **direta**    | O bloco de ferramentas          | 1 hora  |
-| Último bloco de sistema        | Ferramentas + prompt de sistema | 1 hora  |
-| Cauda do turno anterior        | Histórico até ao último pedido  | 5 min   |
-| Cauda do turno atual           | O histórico completo            | 5 min   |
-
-Os dois últimos são um par rotativo, e a razão do par é subtil: uma consulta à
-cache procura para trás um número limitado de blocos algo que um pedido anterior
-guardou. Um único turno que execute muitas ferramentas em paralelo pode emitir
-mais blocos do que essa janela, e nesse momento um marcador de cauda falha
-silenciosamente e o pedido paga o preço completo sem que nada na resposta o
-diga. Marcar o ponto exato onde o pedido anterior parou torna o acerto
-estrutural em vez de uma corrida.
-
-O prefixo de ferramentas e sistema recebe a duração longa porque é constante ao
-longo de toda a execução, é partilhado por todas as execuções e subagentes com a
-mesma forma e porque o relógio começa quando um pedido *inicia* — um turno que
-transmite durante vários minutos já gastou a maior parte de uma janela curta
-antes de o pedido seguinte se formar.
+As ferramentas e o prompt de sistema ficam em cache durante uma hora, uma vez que são constantes ao longo de toda a execução e partilhados por todas as execuções e subagentes da mesma forma. A conversa fica em cache durante minutos, tanto no fim do pedido anterior como no do pedido atual, pelo que um turno que executa muitas ferramentas em paralelo continua a acertar na cache.
 
 ### Os subagentes partilham um prefixo
 
-Subagentes do mesmo tipo produzem prefixos de prompt idênticos byte a byte, pelo
-que devem ler uma única entrada de cache em vez de cada um escrever a sua. Mas
-uma entrada só se torna legível quando o pedido que a escreveu começa a
-responder, pelo que um fan-out lançado de uma só vez tem todos os filhos a pagar
-o preço extra por um prefixo que todos partilham.
-
-O harness deixa arrancar o primeiro filho de uma dada forma e depois liberta os seus irmãos assim que este começa a transmitir. A espera é limitada: um primeiro filho lento custa um acerto de cache, nunca o fan-out em si. Pela mesma razão, todos os subagentes recebem o mesmo conjunto direto de ferramentas independentemente do seu perfil — variá-lo por perfil fragmentaria o prefixo partilhado sem qualquer ganho, já que o perfil já decidiu o que o filho pode chamar.
+Os subagentes do mesmo tipo produzem prefixos de prompt idênticos, pelo que devem ler uma única entrada de cache em vez de cada um escrever a sua. O harness deixa arrancar o primeiro subagente de uma dada forma e só depois liberta os seus irmãos, assim que este começa a transmitir, com uma espera limitada. Cada subagente recebe o mesmo conjunto de ferramentas diretas, independentemente do seu perfil, pelo que o prefixo partilhado não se fragmenta.
 
 ## Vê-lo a funcionar
 
-Ambas as metades são observáveis em vez de presumidas:
-
 - O **explorador de contexto** de uma conversa indica as ferramentas diretas, o índice diferido e quanto cada esquema retido *custaria*, construído a partir do mesmo caminho de código que uma execução real usa.
-- Cada execução regista que ferramentas diferidas carregou e o que o
-  desencadeou, pelo que uma pesquisa que não encontra nada é visível como uma
-  falha de recuperação, em vez de desaparecer num agente que faz silenciosamente
-  algo adjacente.
-- A Observabilidade apresenta a **Taxa de cache** como as leituras de cache
-  sobre todos os tokens de prompt processados, incluindo as escritas de cache —
-  uma execução que não para de reconstruir o seu prefixo obtém uma pontuação
-  baixa, em vez de ser pontuada como uma que nunca precisou de cache.
+- Cada execução regista quais as ferramentas diferidas que carregou e o que o desencadeou, pelo que uma pesquisa que não encontra nada fica visível como uma falha de recuperação.
+- A Observabilidade apresenta a **Taxa de cache** como as leituras de cache sobre todos os tokens de prompt processados, incluindo as escritas de cache, pelo que uma execução que não para de reconstruir o seu prefixo obtém uma pontuação baixa.
+
+## Relacionados
+
+- [Modo de código](/pt-PT/manual/conceitos/modo-de-codigo/)
+- [Ajustar o contexto de ferramentas de um agente](/pt-PT/manual/guias/ajustar-contexto-de-ferramentas/)
+- [Ferramentas de agente integradas](/pt-PT/manual/referencia/ferramentas-de-agente/)

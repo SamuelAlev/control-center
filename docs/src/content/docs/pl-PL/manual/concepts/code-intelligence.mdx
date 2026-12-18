@@ -2,13 +2,13 @@
 title: Inteligencja kodu
 description: Dlaczego agent potrzebuje kompilatora, dopasowywacza strukturalnego i debuggera — oraz na co odpowiada każde z nich, czego nie potrafią pozostałe.
 slug: pl-PL/podrecznik/koncepcje/inteligencja-kodu
-sourceHash: 36b332ff84e0bd8f70d0fe6e8cc1faad3ffca2ed
+sourceHash: bd5832dbc5150e064bd3bda41e4001af913f0d2c
 ---
 
 Control Center daje agentowi cztery sposoby rozumienia kodu poza jego czytaniem. Odpowiadają one na naprawdę różne pytania, a powód, dla którego są cztery, a nie jeden, jest taki, że żaden pojedynczy mechanizm nie odpowiada na wszystkie.
 
 | Mechanizm              | Odpowiada na                                          | Koszty                                  |
-| ---------------------- | ----------------------------------------------------- | --------------------------------------- |
+| -------------------- | ------------------------------------------------ | -------------------------------------- |
 | **Graf kodu**          | Co tu jest i co od tego zależy                        | Przebieg indeksowania; tanie zapytania  |
 | **Serwer językowy**    | Czy to się w ogóle kompiluje i czym jest ten typ      | Proces serwera na projekt               |
 | **Wyszukiwanie strukturalne** | Gdzie występuje ten KSZTAŁT                    | Parsowanie na plik                      |
@@ -22,17 +22,9 @@ Bez serwera językowego agent dowiaduje się o tym na etapie testów — albo ni
 
 Zysk nie polega więc tak naprawdę na narzędziu `lsp`. Polega na tym, że `write`, `edit` i `apply_patch` są opakowane: po każdym zapisie plik przechodzi przez serwer językowy, a **nowo wprowadzone** komunikaty diagnostyczne są dołączane do wyniku narzędzia. Agent dowiaduje się, że zepsuł kompilację, w momencie, w którym ją zepsuł — niezależnie od tego, czy wpadł na to, żeby o to zapytać.
 
-### Tylko nowe komunikaty diagnostyczne
+Zgłaszane są tylko nowe diagnostyki. Powtarzanie tego, co agent już usłyszał, wypełnia wynik szumem, który agent uczy się pomijać wzrokiem, a razem z nim ucieka ten jedyny nowy błąd. Diagnostyka, która jedynie przesunęła się o kilka linii w dół, nie jest nowa.
 
-Powtarzanie tego, co agent już usłyszał, jest gorsze niż milczenie: wypełnia wynik szumem, który agent uczy się pomijać wzrokiem, a razem z nim ucieka ten jedyny nowy błąd. Rejestr prowadzony dla każdego uruchomienia śledzi, co zostało zgłoszone, z kluczem opartym na wadze, kodzie i komunikacie — **nie** na pozycji, więc komunikat, który jedynie przesunął się o cztery linie w dół, nie zostaje ponownie zgłoszony jako nowy.
-
-### Leniwy i uczciwy co do swojej nieobecności
-
-Żaden serwer nie startuje przy uruchomieniu. Serwer startuje przy pierwszym żądaniu, które go potrzebuje — czyli prawie zawsze przy pierwszej edycji pliku, który obsługuje — a bezczynne są zamykane. Host, który nigdy nie dotyka Darta, nigdy nie uruchamia analizatora.
-
-Wykrywanie to **część wspólna**: znacznik korzenia musi istnieć w kopii roboczej *i* plik binarny musi dać się odnaleźć. Sam znacznik mówi „to projekt w Pythonie” i nic o tym, czy serwer jest zainstalowany; sam odnajdywalny plik binarny mówi, że host ma zestaw narzędzi, i nic o tej kopii roboczej. Dopiero oba razem oznaczają, że zapytanie może się udać, a narzędzie oferowane i zawsze zawodzące jest gorsze od nieobecnego.
-
-To, na co może wpływać repozytorium, celowo ograniczono do minimum. Serwery pochodzą z wbudowanej tabeli, a nie z pliku w kopii roboczej, a plik binarny znajdujący się wewnątrz projektu (`node_modules/.bin`) jest używany tylko wtedy, gdy uruchomienie działa w piaskownicy. Serwer językowy to program działający na maszynie serwera, więc repozytorium nie może wskazać, którego użyć.
+Serwer języka uruchamia się przy pierwszym żądaniu, które go potrzebuje, zwykle przy pierwszej edycji pliku, który do niego należy, i tylko wtedy, gdy kopia robocza ma plik znacznikowy projektu, a plik binarny serwera jest zainstalowany na hoście. Bezczynne serwery są zatrzymywane. Serwery pochodzą z wbudowanej listy, nigdy z pliku w kopii roboczej, a plik binarny wewnątrz projektu (`node_modules/.bin`) jest używany tylko wtedy, gdy uruchomienie działa w piaskownicy: repozytorium nie może wskazać programu, który działa na maszynie serwera.
 
 ## Po co wyszukiwanie strukturalne, skoro istnieje grep
 
@@ -48,15 +40,7 @@ if ($X != null) $X.dispose()
 
 pasuje do warunku ochronnego, który zwalnia to, co sprawdził, a nie pasuje do takiego, który zwalnia coś innego. To klasa błędów, której nie da się w ogóle wyrazić tekstowo.
 
-### Korzysta z tree-sittera, który już jest podłączony
-
-Nie ma drugiego silnika. `cc_natives` już ładuje tree-sittera i jego gramatyki na potrzeby grafu kodu, z pamięcią podręczną skompilowanych zapytań i tabelą języków. Dopasowywacz to czysty Dart operujący na drzewach, które i tak były parsowane. Drugi silnik strukturalny oznaczałby drugi parser, drugi zestaw gramatyk do zbudowania i wdrożenia na każdej platformie oraz dwie odpowiedzi na pytanie „czym jest wyrażenie wywołania”.
-
-### Fragment musi mieć gdzie zamieszkać
-
-Gramatyka definiuje tylko to, czym jest cały *plik*. Sparsowany samodzielnie na najwyższym poziomie Darta, `dispose(x)` jest całkowicie poprawną **sygnaturą funkcji** — deklaracją o nazwie `dispose` przyjmującą parametr `x` — i żaden błąd nigdzie tego nie zdradza. Dopasowywacz zbudowany na takim parsowaniu szuka deklaracji, nie znajduje wywołań i zgłasza „brak dopasowań” dla wzorca, który nigdy nie był czytany tak, jak wygląda.
-
-Dlatego wzorzec jest próbowany w drabinie rusztowań — instrukcja, wyrażenie, składowa klasy, najwyższy poziom — i wygrywa pierwsze, które go przyjmie. Fragment, którego nie przyjmuje żaden kontekst, jest zgłaszany jako nieparsowalny, a nie przeszukiwany i po cichu nieznaleziony.
+Fragment taki jak `dispose(x)` może być odczytany na kilka sposobów, więc wzorzec jest próbowany jako instrukcja, wyrażenie, składowa klasy i deklaracja najwyższego poziomu, a wygrywa pierwszy odczyt, który się sparsuje. Fragment, który nie parsuje się żadnym sposobem, jest zgłaszany jako nieparsowalny, a nie przeszukiwany i po cichu nieznaleziony.
 
 ## Dlaczego przepisanie strukturalne najpierw trafia do poczekalni, a nie jest od razu zapisywane
 
@@ -72,15 +56,7 @@ Pętla z instrukcją print wygląda tak: dodaj print, uruchom wszystko jeszcze r
 
 Zatrzymana ramka odpowiada naraz na każde pytanie o ten moment — o każdą zmienną lokalną, każdego wywołującego i o wyrażenie obliczone w zasięgu samej ramki. W przypadku zawieszonego procesu albo błędu, który powtarza się raz na dziesięć uruchomień, to różnica między całym popołudniem a minutą.
 
-### Ograniczona jak wybieg — i z tego samego powodu
-
-Adapter debuggera posiada **zatrzymany proces**, który trzyma wszystko, co trzyma ten proces — port, blokadę, połączenie z bazą danych. Sesja, której nikt nie prowadzi, to wyciek, który przeżywa turę, w której ją rozpoczęto. Dlatego obowiązuje twardy TTL, dokładnie jedna sesja na rozmowę, a drugie `launch` jest odrzucane, zamiast po cichu zastępować pierwsze: agent, który rozpoczyna drugie bez zakończenia pierwszego, prawie na pewno zgubił pierwsze z oczu.
-
-### Jeden transport, dwa protokoły
-
-Debug Adapter Protocol dzieli z Language Server Protocol ramkowanie `Content-Length` i nic ponadto — inne klucze korelacji, inny kształt błędów i trzeci typ komunikatu (zdarzenia), który nie ma odpowiednika w LSP. Ramkowanie mieszka w jednym miejscu, a protokoły leżą na nim osobno.
-
-Napisanie ramkowania dwa razy oznaczałoby dwie odpowiedzi na pytania „komunikat rozciąga się na dwa fragmenty”, „fragment zawiera trzy komunikaty” i „serwer wypisał baner na stdout przed pierwszą ramką”, a poprawkę dostałaby tylko jedna z nich.
+Sesja debugowania trzyma zatrzymany proces i wszystko, co on trzyma: port, blokadę, połączenie z bazą danych. Sesja, której nikt nie prowadzi, przeżyłaby turę, która ją uruchomiła, dlatego każda kończy się najpóźniej po 30 minutach.
 
 ## Zobacz też
 

@@ -2,191 +2,126 @@
 title: Konfigurer varsler
 description: Slå kategorier av eller på, angi Quiet hours og en lyd, og få oversikt over hvilke varsler som når deg hvor.
 slug: nb-NO/handbok/slik-gjor-du/varsler
-sourceHash: b1e5bb3b8a13bbbbd169916ab8e7cd7bdd403c1a
+sourceHash: 49082a4826edafe68a578d95263763aff91823d2
 ---
 
-Denne veiledningen viser hvordan du konfigurerer varsler og hva hver innstilling
-egentlig styrer.
+Varsler kommer på tre flater:
 
-Varsler kommer inn på to flater. **Varslingssentralen** — bjella i tittellinjen —
-leser en varig strøm per arbeidsområde på serveren. **OS-toasts** er en egen vei
-som bare finnes på skrivebordet, og som fylles av levende frames som serveren
-dytter ut.
-
-:::note[Nettbygget viser ingen OS-varsler]
-Toast-pipelinen bygges bare av skrivebords-oppstarten. På `app.usectrl.dev` finnes
-det ingen OS-toasts, ingen varslingslyder og ingen ambient-bannere — bjella og
-historikken dens fungerer fortsatt, fordi de leser strømmen på serveren.
-Telefonklienten har ingen varselflate i det hele tatt.
-:::
+- **Varselsentralen**, klokken, som beholder historikken til hvert arbeidsområde på serveren. Den finnes i skrivebords- og nettappene.
+- **Systemvarsler** med lyd, fra skrivebordsappen. Nettappen på `app.usectrl.dev` viser ingen.
+- **Varsler på telefonen**, fra Remote-appen når du slår dem på (se [Få varsler på telefonen](#få-varsler-på-telefonen)).
 
 ## Slå kategorier av eller på
 
 1. Gå til **Innstillinger → Deg → Varslinger**
 2. La **Slå på varslinger** stå på
-3. Slå av eller på kategoriene du vil ha. Det finnes nøyaktig sytten:
+3. Under **Hendelser** slår du av og på kategoriene du vil ha:
 
-| Kategori                                | Utløses når                                                                              |
-| --------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Agent ferdig                            | En agent svarte i en kjøring du startet, eller kjøringen mislyktes                       |
-| En agent venter på deg                  | En agent trenger godkjenningen din, har stilt deg et spørsmål eller står fast på påloggingsinformasjon |
-| PR publisert                            | En agent publiserte en PR                                                                |
-| PR sammenslått                          | En PR ble slått sammen                                                                   |
-| Nye meldinger                           | Noen nevnte deg i et område                                                              |
-| Nevnt i pull request                    | GitHubs varselavspørring så at du ble nevnt i en PR                                      |
-| Gjennomgang forespurt                   | Gjennomgangen din ble faktisk forespurt på en PR som ikke er et utkast                   |
-| Gjennomgang utdatert                    | Nye commits landet på en pull request du allerede har gjennomgått                        |
-| Klar til sammenslåing                   | En pull request du har skrevet, ble sammenslåbar, eller sluttet å være det                |
-| Gjennomgangsvedtak                      | En reviewer godkjente, ba om endringer, eller fikk en godkjenning avvist                  |
-| Sjekker                                 | CI feilet på en pull request du har skrevet, eller kom seg igjen                          |
-| Gjennomgangstråder                      | Noen svarte i eller løste opp en tråd du er med i                                        |
-| Sak tildelt                             | En sak ble tildelt                                                                       |
-| Saksstatus endret                       | En sak endret status                                                                     |
-| Møte starter snart                      | Et kalendermøte er inne i forvarselvinduet ditt                                          |
-| Kalender koblet fra                     | OAuth-tokenet til en tilkoblet kalender utløp                                            |
-| Oppdateringer for isolert miljø         | Et isolert miljø ble overtatt, tatt tilbake eller feilet                                 |
+| Gruppe | Kategori | Utløses når |
+| ------------- | ------------------------- | -------------------------------------------------------------------------- |
+| Agenter | Agent ferdig | En agent svarte i en kjøring du startet, eller kjøringen mislyktes |
+| Agenter | En agent trenger oppmerksomhet | En agent trenger din godkjenning, et svar eller fungerende legitimasjon, eller policy blokkerer en handling |
+| Pull requests | PR publisert | En agent publiserte en PR |
+| Pull requests | PR sammenslått | En PR ble slått sammen |
+| Pull requests | Nevnt i pull request | Du ble nevnt på en PR |
+| Pull requests | Gjennomgang forespurt | Gjennomgang din ble forespurt på en PR som ikke er et utkast |
+| Pull requests | Gjennomgang utdatert | Nye commits kom inn på en pull request du allerede har gjennomgått |
+| Pull requests | Klar til sammenslåing | En pull request du har skrevet, ble mulig å slå sammen, eller sluttet å være det |
+| Pull requests | Gjennomgangsvedtak | En reviewer godkjente, ba om endringer, eller fikk en godkjenning opphevet |
+| Pull requests | Sjekker | CI feilet på en pull request du har skrevet, eller kom seg igjen |
+| Pull requests | Gjennomgangstråder | Noen svarte i eller løste en tråd du er med i |
+| Pull requests | Påminnelser om pull requests | En påminnelse du satte på en pull request, forfalt |
+| Meldinger | Nye meldinger | Noen nevnte deg i et område |
+| Saker | Sak tildelt | En sak ble tildelt |
+| Saker | Saksstatus endret | En sak endret status |
+| Kalender | Møte starter snart | Et kalendermøte er innenfor forvarselstiden din |
+| Kalender | Kalender frakoblet | En tilkoblet kalenderkonto må kobles til på nytt |
+| Maskiner | Oppdateringer for isolert miljø | Et isolert miljø ble overtatt, tatt tilbake eller feilet |
 
-Alt utenfor denne listen kan det verken varsles om eller filtreres på — det
-finnes ingen «alt annet»-kategori.
+En mål eller tidsplan som er avsluttet, teller som **Agent ferdig**. Et mål som venter på gjennomgangen din, et forbedringsforslag, en pipeline-kjøring som er holdt ved kostnadsgrensen, og det daglige sammendraget av hva som venter på deg, teller som **En agent trenger oppmerksomhet**. Hvert av dem når personen som startet målet, tidsplanen eller kjøringen.
 
-Langvarig arbeid bruker de to første kategoriene. Et mål som ble avsluttet og en tidsplan som ble avsluttet, teller som **Agent ferdig**; et mål som venter på gjennomgangen din, et forbedringsforslag, en pipeline-kjøring som er holdt ved kostnadstaket, og det daglige sammendraget av hva som venter på deg, teller som **En agent venter på deg**. Hver når personen den gjelder: den som startet målet, tidsplanen eller kjøringen.
+For å dempe varsler om pull requests fra ett arkiv, velg **Demp dette arkivet** på et varsel i bjellen. Angre det under **Dempede arkiv** på innstillingssiden.
 
-**En agent venter på deg** utløses når en venting starter: en ventende godkjenning (inkludert sandkasse-tillatelser og verktøygodkjenninger
-i Claude Code), et `ask_user`-spørsmål eller en kjøring som holdes tilbake fordi
-påloggingsinformasjonen dens ikke kan betjene den. Varselet åpner området der du
-svarer, og forblir stille mens du allerede ser på det området.
+Disse innstillingene følger deg til hver enhet du logger inn på. Volumet holdes per enhet.
 
-På skrivebordet oppfører disse varslene seg annerledes enn resten:
+## Svar en agent fra varselet
+
+På skrivebordet oppfører varsler om **En agent trenger oppmerksomhet** seg annerledes enn resten:
 
 - **De er tidssensitive.** På macOS kan de bryte gjennom en Fokus-modus som
   tillater tidssensitive varsler fra Control Center.
-- **En godkjenning kan besvares fra varselet.** **Godkjenn** og **Nekt** sender
-  svaret ditt uten å åpne appen. Serveren kontrollerer det på samme måte som
-  kortet i appen. Vil du heller godkjenne for en periode, åpner du kortet.
-- **En ubesvart venting minner deg på det.** Hvis ingen svarer, kommer varselet
-  tilbake som **Venter fortsatt: …** 3, 10, 25 og 45 minutter etter at
-  ventingen startet. Hver påminnelse erstatter det forrige varselet i stedet for
-  å legge til et nytt. Påminnelser hoppes over mens et Control Center-vindu har
-  fokus, fordi godkjenningskortet og bjellen allerede er foran deg.
-- **Det forsvinner når ventingen er over**, uansett hvordan den ble besvart, så
-  du trykker aldri på en knapp for en forespørsel som allerede er avgjort.
-
-Disse innstillingene følger brukeren din på tvers av enheter, så en telefon og en
-bærbar maskin holder følge. Volumet er det bevisste unntaket og holdes per enhet.
+- **En godkjenning kan besvares fra varselet.** **Godkjenn** og **Nekt** sender svaret ditt uten å åpne appen. Vil du heller godkjenne for en periode, åpner du kortet.
+- **En ubesvart venting minner deg på det.** Hvis ingen svarer, kommer varselet tilbake som **Venter fortsatt: …** 3, 10, 25 og 45 minutter etter at ventingen startet, og erstatter det forrige. Påminnelser hoppes over mens et Control Center-vindu har fokus.
+- **Det forsvinner når ventingen er over**, uansett hvordan den ble besvart.
 
 ## Angi Quiet hours
 
-1. På samme side slår du på **Quiet hours**
-2. Skriv inn et start- og et sluttidspunkt i `HH:MM` (standardvinduet er 22:00–08:00)
+1. Under **Tidsplan**, slå på **Quiet hours**
+2. Skriv inn et start- og et sluttidspunkt i 24-timersformat (standardvinduet er 22:00–08:00)
 
-I løpet av Quiet hours forkastes ikke-hastende varsler — de legges ikke i kø og
-spilles ikke av senere.
+I løpet av Quiet hours forkastes ikke-hastende varsler, de settes ikke i kø for senere.
 
-To kategorier er **hastende** og leveres alltid, og omgår Quiet hours _og_
-fokusmodus: **Møte starter snart** og **PR publisert**. Et møtevarsel du først ser
-i ettertid, er verdiløst — det er grunnen.
-
-## Velg en lyd
-
-1. Rull til **Varslingslyd**
-2. Velg en av de elleve innebygde lydene, eller **Ingen**
-3. Trykk på **Test** for å høre den, og still inn **Volum** med glidebryteren
-
-Appen spiller av lyden selv; OS-varselet leveres stille, så du hører den aldri
-to ganger.
+To kategorier er **hastende** og leveres alltid, og omgår Quiet hours _og_ fokusmodus: **Møte starter snart** og **PR publisert**.
 
 ## Angi forvarselstiden for møter
 
-1. Rull til **Varslingsforvarsel**
-2. Velg **5**, **10**, **15** eller **30** minutter
+Under **Tidsplan** velger du et **Varslingsforvarsel** på 5, 10, 15 eller 30 minutter (standard 5). Det bestemmer hvor langt før en kalenderhendelse **Møte starter snart** utløses.
 
-Så lang tid før en kalenderhendelse varselet **Møte starter snart** utløses.
-Standard er 5 minutter.
+## Velg en lyd
+
+1. Under **Lyd** velger du en **Varslingslyd**, eller **Ingen**
+2. Trykk på **Test** for å høre den, og still inn **Volum**
 
 ## Finn ut når et varsel undertrykkes
 
-Et varsel forkastes i stillhet når ett av disse er sant:
+Et systemvarsel forkastes når ett av disse er sant:
 
 - Varsler er slått av globalt, eller kategorien er slått av
-- Du er allerede på ruten det ville ført deg til — og, for en melding, allerede
-  i det området
+- Et Control Center-vindu har fokus, og du er allerede på siden varselet ville åpnet (for en melding, i det området)
 - En fokusøkt med **Blokker varslinger** på pågår, og kategorien er ikke
   hastende
 - Quiet hours er aktive, og kategorien er ikke hastende
 
-Disse sjekkene gjelder OS-toasts. Den varige bjella registrerer fortsatt
-hendelsen.
+Klokken registrerer fortsatt hendelsen.
 
-Noen varsler er **stille**: serveren merker dem slik at de når klokken uten OS-toast, en lyd eller et høyt telefonvarsel. En tidsplan som ble avsluttet og et mål som ble avsluttet, er stille. Et mål som venter på gjennomgangen din, er ikke det.
+Noen varsler er **stille**: de når klokken uten systemvarsel, lyd eller et høyt telefonvarsel. En tidsplan som er avsluttet, og et mål som er avsluttet, er stille. Et mål som venter på gjennomgangen din, er ikke det.
 
-To flere undertrykkinger ligger lenger oppstrøms, i det serveren i det hele tatt
-sender:
+Serveren avgjør også hvem som får vite noe i det hele tatt:
 
 - En melding fra et annet **menneske** der du ikke nevnes, blir aldri et varsel
 - I et delt område varsler et agentsvar den som startet kjøringen, ikke alle
   medlemmene
-- Områder mellom agenter er dempet i sidestolpen, så de øker aldri badgen for
-  uleste hos et menneske
-
-Innenfor et område finnes det ingen stille krok: hver samtale varsler like mye, tråder inkludert. Lesestatus spores per samtale, og et område er ulest så lenge en av samtalene er det.
+- En kjøring som en tidsplan eller en overvåkning startet, og som avsluttes uten problemer, sender ingenting med mindre den nevner noen
 
 ## Les og tøm varslingssentralen
 
-1. Klikk på bjella i tittellinjen
+Klikk på bjellen i tittellinjen. Å åpne den markerer **ikke** alt som lest. Bruk **Merk alle som lest**, eller menyen på en enkelt oppføring (**Merk som lest**, **Merk som ulest**, **Slett**, **Demp dette arkivet**). **Fjern alle** skjuler alt som er oppført nå. Lesestatus følger deg på tvers av enheter.
 
-Popover-vinduet viser nylig aktivitet og kobler hver oppføring direkte til det den
-gjelder. Å åpne det markerer **ikke** alt som lest — bruk **Merk alle som lest** i
-toppteksten, eller merk en enkelt rad. Lesestatus følger brukeren din på tvers av
-enheter.
+Hvert arbeidsområde beholder de nyeste 200 varslene. Eldre forsvinner uansett lesestatus.
 
-:::note[Fjern alle er et vannmerke, ikke en sletting]
-**Fjern alle** setter et vannmerke per bruker som skjuler alt eldre; radene blir
-liggende. Hvert arbeidsområde beholder i tillegg bare de **200** nyeste radene i
-strømmen, beskjært etter hvert som nye kommer inn, mens bjella abonnerer på de
-**50** nyeste og popover-vinduet viser opptil **15** av dem. Historikk utover det
-er borte, uansett lesestatus.
-:::
+## Få varsler på telefonen
+
+Remote-appen på en [paret telefon](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/) leverer varsler selv når den er lukket, når du slår på **Bakgrunnsvarsler**. Se [Slå på varsler](/nb-NO/handbok/slik-gjor-du/bruk-telefonen/#slå-på-varsler).
 
 ## Feilsøking
 
 ### Ingen OS-varsler på macOS
 
-Tillatelse forespørres nativt når appen starter. Hvis du avslo den, slår du på
-Control Center igjen under Systeminnstillinger → Varsler; det finnes ingen
-forespørsel i appen som kan utløse den på nytt.
+Control Center ber om tillatelse når appen starter. Hvis du avslo, slår du den på igjen under Systeminnstillinger → Varsler.
 
 ### Jeg går stadig glipp av godkjenningsvarsler på macOS
 
-macOS viser varslene fra Control Center som bannere som standard, og et banner
-forsvinner etter noen sekunder. For å beholde dem på skjermen til du handler,
-setter du varslingsstilen for Control Center til **Vedvarende** under
-Systeminnstillinger → Varsler. En ubesvart godkjenning kommer også tilbake som en
-påminnelse (se [Slå kategorier av eller på](#slå-kategorier-av-eller-på)).
-
-### Ingenting kommer inn i nettbygget
-
-Forventet — nettbygget har ingen pipeline for OS-varsler. Bruk bjella.
-
-### Badgen på bjella viser null, men det er tydelig ny aktivitet
-
-Til lesemarkørene er på plass etter tilkobling, vises oppføringene som lest, for å
-unngå en badge som blinker og så tømmes. Det stabiliserer seg så snart merket er
-lastet.
+macOS viser varslene fra Control Center som bannere, som forsvinner etter noen sekunder. For å beholde dem på skjermen til du handler, setter du varslingsstilen for Control Center til **Vedvarende** under Systeminnstillinger → Varsler.
 
 ### En agentkjøring ble ferdig, men ingenting varslet meg
 
-Sjekk at du ikke allerede var i området det skjedde i — en aktiv rute undertrykker
-sin egen OS-toast. I et delt område varsler en kjøring som noen andre startet,
-dem og ikke deg. En tur som endte uten svar og uten feil, sender ingenting.
-
-En kjøring en tidsplan eller overvåking startet, som slutter uten problemer, sender ingenting med mindre den nevner noen. Et fullført mål eller en avsluttet tidsplan går til klokken uten OS-toast.
+Sjekk at du ikke allerede var i området det skjedde i. I et delt område varsler en kjøring som noen andre startet, dem og ikke deg. En tur som endte uten svar og uten feil, sender ingenting.
 
 ## Relaterte veiledninger
 
 - [Bruk fokusmodus og lydlandskap](/nb-NO/handbok/slik-gjor-du/fokusmodus/)
 - [Prioriter innboksen din](/nb-NO/handbok/slik-gjor-du/prioriter-innboks/)
 - [Kurater nyhetsstrømmen din](/nb-NO/handbok/slik-gjor-du/nyhetsstrom/)
-
-## Relaterte konsepter
-
-- [Domenehendelser](/nb-NO/handbok/konsepter/domenehendelser/)
+- [Behold appen i menylinjen](/nb-NO/handbok/slik-gjor-du/skrivebordsapp/)
+- [Bruk Control Center på telefonen](/nb-NO/handbok/slik-gjor-du/bruk-telefonen/)
+- [Tilpass appen](/nb-NO/handbok/slik-gjor-du/tilpass/)

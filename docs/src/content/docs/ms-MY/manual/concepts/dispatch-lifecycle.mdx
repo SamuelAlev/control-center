@@ -2,153 +2,55 @@
 title: Kitaran hayat penghantaran ejen
 description: Apa yang berlaku antara ketibaan mesej dan penutupan log larian — pemasangan prompt, worktree, identiti, apa yang membatasi larian dan bagaimana hasilnya direkodkan secara jujur.
 slug: ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran
-sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
+sourceHash: 39173002a1890cc2063bac8f2dbc258a6eaab2a3
 ---
 
 ## Apakah itu penghantaran
 
 Penghantaran ialah satu larian bagi satu ejen, dalam satu perbualan, pada satu penyesuai. Segala-galanya mengenainya berlaku pada `cc_server`: klien menghantar mesej dan kemudian memerhati peristiwa distrim kembali. Tiada laluan penghantaran dalam mana-mana klien.
 
-Setiap larian membawa **konteks kebangkitan** yang menyatakan _mengapa_ ejen itu bangun. Larian yang anda mulakan dengan menghantar mesej ialah `userMessage`; setiap larian yang dimulakan oleh pelayan sendiri bermula sebagai **panggilan bangun** yang tahan lama dalam baris gilir ruang kerja dan membawa sebab panggilan bangun itu (lihat [Jadual dan panggilan bangun](/ms-MY/manual-pengguna/panduan-cara/jadual-panggilan-bangun/)):
-
-| Sebab kebangkitan | Pencetus                                                     |
-| -------------------- | ------- |
-| `userMessage`     | Seseorang menghantar mesej dalam ruang                      |
-| `assignment`      | Tiket ditugaskan kepada ejen                                 |
-| `pipelineStep`    | Langkah pipeline menghantarnya                               |
-| `childCompleted`  | Tiket yang diwakilkan atau tiket anak selesai, atau larian ahli pasukan tamat |
-| `schedule` | Jadual atau gelung dicetuskan |
-| `watch` | Sesuatu yang didengar oleh pantauan telah berlaku (semakan permintaan tarik, kajian, persekitaran, tiket, atau larian pipeline) |
-| `goalContinuation` | Segmen seterusnya bagi sesuatu matlamat |
-| `goalVerification` | Semakan atau kajian matlamat mendapati ia belum siap lagi |
-| `goalReview` | Kajian baca sahaja terhadap dakwaan sesuatu matlamat bahawa ia telah siap |
-| `peerMessage` | Ejen lain menghantar mesej atau soalan kepadanya, atau ia disebut dengan @, atau ia ialah penyemak ruang itu |
-| `peerReply`       | Jawapan kepada soalan yang ditanyanya kepada ejen lain       |
-| `limitReset` | Had penggunaan penyedia yang ia berhenti padanya telah ditetapkan semula |
-| `improvementReview` | Kajian selepas matlamat yang disahkan, atau `/refine` |
-| `recovery` | Kerja yang diganggu oleh pemulaan semula pelayan atau kegagalan |
-
-Panggilan bangun dihantar ke dalam larian hidup ejen dalam perbualan itu apabila larian itu menerima input dan bertindak untuk orang yang sama; jika tidak, ia menunggu larian itu tamat dan memulakan larian sendiri. Arahan slash hanya dibaca dalam mesej yang ditaip oleh seseorang; dalam mana-mana larian lain, teks yang sama ialah mesej biasa.
-
-Konteks kebangkitan membawa id yang sepadan dengan sebab itu — tiket, ruang, mesej, larian pipeline — dan ia disuntik ke dalam persekitaran dan prompt ejen.
+Setiap larian membawa **konteks kebangkitan** yang menyatakan _mengapa_ ejen itu bangun.
 
 ## Pemasangan prompt
 
-Prompt dibina secara berlapis, setiap satu bahagian berlabel:
+Prompt dibina dalam lapisan berlabel: identiti dan ruang kerja ejen, katalog alat, prompt sistemnya, persona, ringkasan pasukan dan kemahiran, kontrak bagi modus semasa, sebab ia bangun dan siapa yang menyebutnya, memori yang diambil semula, serta sejarah terkini perbualannya sendiri (tidak pernah perbualan lain dalam ruang yang sama).
 
-- **Identiti** — id, nama dan id ruang kerja ejen itu sendiri, dengan arahan jelas untuk menyerahkan UUID tepat itu kepada alat berlingkup ruang kerja. Ruang kerja intrinsik kepada ejen, jadi ia sentiasa hadir.
-- **Katalog alat dan protokol sumber**, kemudian **susun atur ruang kerja**.
-- **Pengatasan prompt sistem**, jika ejen mempunyai satu, kemudian **persona** (berparameter peranan) dan **ringkasan pasukan**.
-- **Kemahiran** — nama-nama pada ejen.
-- **Kontrak dan prosedur pelaksanaan** untuk modus semasa.
-- **Konteks kebangkitan** dan **konteks sebutan**: siapa yang memanggil ejen dan senarai di sekelilingnya.
-- **Blok modus** — dijana daripada profil kebolehan modus _dan senarai alat terwujudnya_, jadi prompt tidak boleh sesekali menamakan alat yang sebenarnya tiada pada larian itu.
-- **Konteks memori** — fakta yang diambil untuk tugasan itu.
-- **Konteks perbualan** — sejarah terkini bagi perbualan larian itu sendiri, bukan perbualan lain dalam ruang yang sama, dihadkan pada 50,000 aksara tetingkap verbatim tanpa mengira saiz konteks yang dikonfigurasikan pada ejen. Sejarah lama tidak dipotong: ejen mengambilnya atas permintaan dengan `get_messages` dan mesej lama yang berkaitan secara semantik masih muncul.
-
-:::note[Perintah slash dihuraikan daripada teks mentah pengguna]
-Prompt berlapis bermula dengan blok konteks, jadi ia tidak bermula dengan slash. Perintah dihuraikan daripada mesej pengguna secara verbatim dan kemudian dikeluarkan daripada hujung prompt berlapis supaya setiap lapisan konteks terpelihara.
-:::
-
-Perintah terbahagi kepada dua tempat. `/todo` dan `/compact` dipintas dalam penggubah mesej dan sengaja tidak pernah disimpan sebagai mesej atau dihantar kepada ejen — menyimpan `/compact` akan menolak potongan pemampatan ke belakang satu pusingan dan mencemarkan transkrip. `/plan` dikendalikan di kedua-dua tempat: penggubah mesej menukar modus perbualan itu, yang menjadikan permukaan alat, praset guardrail dan prompt selaras untuk pusingan ini dan setiap pusingan selepasnya. `/goal`, `/loop` dan `/skill:<name>` dikendalikan di dalam larian itu sendiri dan hanya pada harness terbina — `/goal` dan `/loop` memulakan kerja autonomi dengan belanjawan kos, dan nama berawalan `skill:` dicari sebagai kemahiran yang badan `SKILL.md`-nya menjadi arahan pusingan itu. Ruang nama itulah yang memisahkan dua perbendaharaan kata ini: kemahiran hanya dicapai sebagai `/skill:<name>`, jadi perintah terbina tidak pernah mengatasi kemahiran bernama `plan` atau `compact`. Nama yang tidak dikenali hanya jatuh melalui sebagai teks biasa.
+Tetingkap perbualan dihadkan kepada 50,000 aksara tanpa mengira saiz konteks ejen. Untuk melihat setiap lapisan tetingkap konteks yang hidup dan kosnya, taip `/context` dalam perbualan.
 
 ## Penyediaan worktree
 
-Sebelum apa-apa berjalan, perbualan mendapat akar kerjanya sendiri, dengan worktree salin-semasa-tulis terasing bagi setiap repo di bawahnya. Secara lalai, itu setiap repo yang dipautkan kepada ruang kerja; ruang PR — atau ruang yang dicipta dengan pemilihan eksplisit — menyediakan hanya yang disenaraikan-benar dan perbualan semakan PR memaku satu repo-nya pada ref kepala pull request itu sementara yang lain duduk pada cawangan lalai masing-masing. Checkout sumber tidak pernah diubah dan keseluruhan direktori perbualan diambil semula apabila ruang itu dipadam.
-
-Salin-semasa-tulis ialah **satu-satunya** pelaksanaan di mana sahaja `rift` dihantar, disokong oleh natif yang dibundelkan. Sistem fail yang tidak boleh reflink — atau dir data pada volum berbeza daripada repo — menggagalkan penyediaan itu dan bukannya kembali ke asal. `git worktree` ialah bahagian belakang pada Windows, di mana tiada bahagian belakang salin-semasa-tulis untuk dibina, dan ia bukan degradasi senyap pada hos lain. `rift` yang hilang pada platform yang menghantarnya ialah pemasangan rosak — pelayan enggan boot dan bukannya kembali secara senyap, kerana sandaran senyap menyembunyikan kerosakan itu di sebalik laluan yang lebih perlahan selama-lamanya.
+Sebelum apa-apa berjalan, ruang itu mendapat worktree copy-on-write yang terasing bagi setiap repo yang dilitupinya, dan setiap larian ejen bekerja dalam direktorinya sendiri dengan repo ruang itu dipautkan. Perbualan dalam satu ruang berkongsi worktree tersebut. Checkout sumber tidak pernah disentuh, dan worktree dituntut semula apabila ruang itu dipadamkan.
 
 ## Identiti dan kelayakan
 
-Dua identiti diselesaikan bagi setiap larian, sebelum mana-mana proses dilancarkan.
-
-**Pengarangan Git.** Siapa yang memulakan kerja menentukan komit itu milik siapa, dalam kedua-dua `GIT_AUTHOR_*` dan `GIT_COMMITTER_*`. Larian yang diminta seseorang mengkomit sebagai orang itu, dengan hanya menggunakan alamat yang disahkan forge mereka: alamat noreply GitHub mereka daripada log masuk GitHub, atau pada GitLab dan Bitbucket e-mel yang dilaporkan oleh log masuk mereka di sana. Profil yang ditetapkan sendiri atau e-mel Git ruang kerja tidak pernah digunakan; tanpa alamat yang disahkan, larian itu mengkomit sebagai ejen dan notanya menyatakan sebabnya. Larian yang tiada sesiapa minta (jadual atau webhook) mengkomit sebagai ejen: pada GitHub, bot GitHub App ruang kerja, `<app>[bot]` dengan alamat noreply GitHubnya; tanpa GitHub App, atau pada GitLab atau Bitbucket, `Control Center <hi@usectrl.dev>`. Tetapan **Beri kredit kepada Control Center sebagai pengarang bersama** (atau **Kredit pengarang bersama** ruang kerja) menambah treler `Co-Authored-By:` untuk pihak lain: Control Center pada komit seseorang, dan pada komit ejen setiap orang yang mencetuskan pemicu di sebalik larian itu. Komit seseorang ditandatangani dengan kunci tandatangan komit mereka sendiri apabila mereka telah mencipta satu (GitHub dan GitLab); komit ejen dan semua tag tidak pernah ditandatangani. Push ditolak apabila sesuatu komit menamakan pengarang atau pelaku lain, tidak mempunyai salah satu baris pengarang bersama larian itu atau membawa mana-mana baris lain, membawa `Signed-off-by:`, atau tidak ditandatangani tepat seperti yang dinyatakan identiti larian. Semakan yang sama meliputi lapisan stack yang ditolak oleh `stack_publish`. Baris kredit komit dan PR milik Claude Code sendiri sentiasa dinyahaktifkan. Tetapan persekitaran pemanggil dan penyesuai tidak boleh menggantikan identiti yang telah diselesaikan; larian yang diminta yang ahlinya tidak lagi wujud akan terhenti.
-
-**Identiti forge.** Kelayakan GitHub larian itu sentiasa hanya milik broker: token untuk satu repo larian, dicetak daripada App ruang kerja, App milik pelayan, atau Control Center Connect. `actingUserId` menamakan manusia yang bertanggungjawab (pemohon jika masih ahli, jika tidak pemilik ruang kerja) dan mengehadkan token kepada apa yang boleh dilakukan orang itu pada repo tersebut. Ia tidak pernah log masuk GitHub ahli yang diserahkan sepenuhnya, dan tiada sandaran: apabila token tidak dapat dicetak, larian berjalan tanpa token dan nota larian menerangkan sebabnya.
-
-**Kelayakan penyedia model** diselesaikan dalam susunan tetap dan susunan itu penting:
-
-1. pengatasan persekitaran per-penyesuai,
-2. persekitaran pemanggil,
-3. stor kelayakan pelayan (menyegarkan token OAuth jika hampir tamat tempoh),
-4. persekitaran proses.
-
-Kerana pengatasan per-penyesuai datang dahulu, ia secara senyap mengalahkan akaun penyedia yang disambungkan dalam apl. Jika sesuatu larian dibilkan ke akaun yang salah, pengatasan itu tempat pertama untuk dilihat. Kelayakan penyedia adalah global hos — dikongsi merentas setiap ruang kerja pada pemasangan itu.
-
-Token GitHub larian datang daripada broker kelayakan: token baca sahaja yang berskop repo worktree. Push melalui gerbang larian ejen, yang bertanya kepada peraturan **Push ke remote** sebelum memajukannya, dan tiada kunci penetikan disuntik. Lihat [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/).
+Kerja yang dimulakan oleh seseorang adalah miliknya: larian itu melakukan komit sebagai orang tersebut, menggunakan alamat yang disahkan oleh forge mereka. Larian yang tidak diminta oleh sesiapa (jadual atau webhook) melakukan komit sebagai bot Control Center. Lihat [Tetapkan kredit komit dan penandatanganan](/ms-MY/manual-pengguna/panduan-cara/integrasi-github/#tetapkan-kredit-pengarang-dan-tandatangan-komit) untuk kredit pengarang bersama dan penandatanganan komit.
 
 ## Pelancaran
 
-Larian dilancarkan dengan worktree-nya sebagai direktori kerja dan — untuk Claude Code — konfigurasi MCP yang dijana supaya ejen boleh mencapai permukaan alat Control Center. ACP dan `bash` harness mendapat persekitaran yang disanitasi; Claude Code melalui `NoSandboxAdapter` mewarisi persekitaran hos.
-
-:::note[Kotak pasir OS membalut larian hanya di mana hos mempunyai bahagian belakang]
-`cc_server` menyiasat hos sekali semasa boot dan, apabila bahagian belakang tersedia, membalut proses ejen di dalamnya — Seatbelt pada macOS, bubblewrap pada Linux dan WSL2. Kedua-dua sambungan penghantaran dibalut, kerana ia tidak berkongsi satu: CLI Claude Code melalui port kotak pasir; penyesuai ACP dan alat `bash` harness terbina melalui pengurus kotak pasir. Ia juga yang mengenakan laluan terlindung larian itu: checkout repo berdaftar anda ditolak-tulis di dalam kotak pasir, dalam setiap modus.
-
-Di mana tiada bahagian belakang, larian hanya dimulakan apabila orang yang bertanggungjawab ke atasnya ialah pemilik pelayan (orang yang meminta, atau bagi automasi orang yang ia terikat kepadanya), dan larian itu **tidak** dikotak pasirkan. Larian orang lain ditolak sejurus selepas log larian dibuka, sebelum sebarang kelayakan dicetak atau sebarang proses dimulakan: "Pelayan ini tiada kotak pasir, jadi hanya pemiliknya boleh menjalankan ejen di sini." Itu bermakna Windows sentiasa (tiada balutan natif; `microvm` ialah laluan berasingan yang dipagari kuar untuk terminal dan stesen) dan Linux atau WSL2 tanpa `bwrap` dan `socat` pada `PATH`. Di bawah `--sandbox off`, yang hanya pemilik boleh tetapkan apabila memulakan pelayan, larian setiap ahli bermula tanpa kurungan. Pelayan menamakan keadaan yang ia berada pada baris log permulaannya. Lihat [Ejen pada hos tanpa kotak pasir](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/#ejen-pada-hos-tanpa-kotak-pasir).
-
-Dua jurang kekal dalam kotak pasir walaupun ia dihidupkan. Alat fail dalam proses harness (read, write, edit, apply patch, search, find, search_files) berjalan di dalam proses pelayan, jadi tiada profil mengekangnya — batasnya ialah pembatasan laluan alat itu sendiri serta guardrail. Dan Claude Code dilancarkan dengan `--dangerously-skip-permissions`, jadi panggilan failnya sendiri tidak dipagari oleh Control Center, dan perintah shell-nya hanya oleh hook yang membaca baris perintah; kotak pasir OS ialah sempadan di sekelilingnya.
-
-Batasan selebihnya kekal pada setiap hos, berkotak pasir atau tidak: worktree larian itu sendiri (salin-semasa-tulis di mana `rift` dihantar; `git worktree` pada Windows), token hos kod baca sahaja yang diurus melalui broker bagi setiap pelancaran dan dibatalkan semasa pembongkaran, push yang mesti melepasi peraturan push di gerbang larian ejen, guardrail tindakan bersatu (gagal-tertutup — keputusan `prompt` tanpa pelulus yang bersambung ditolak) dan permukaan alat yang dibenarkan oleh modus perbualan itu. ACP dan `bash` harness masih mensanitasi persekitaran; Claude Code melalui `NoSandboxAdapter` mewarisi persekitaran hos.
-:::
-
-## Penstriman
-
-Larian menstrim jujukan peristiwa bertaip kembali, yang diproses oleh pemproses strim dan disimpan sebagai delta mesej, dilipat menjadi segmen transkrip dan dijadikan peristiwa pemesejan:
-
-| Peristiwa          | Apa yang dibawanya                                                                                               |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `thinking`         | Output penaakulan, dipaparkan secara sebaris                                                                     |
-| `text`             | Output yang kelihatan                                                                                            |
-| `toolCall`         | Satu penggunaan alat, dengan id dan hujah berstrukturnya                                                         |
-| `toolResult`       | Hasil yang sepadan, ditandakan apabila ia ralat atau strim separa                                               |
-| `usage`            | Kiraan token dan kos untuk tetingkap pengukuran                                                                  |
-| `error`            | Ralat, dengan kod berstruktur penyesuai apabila ia melaporkannya                                                 |
-| `sandboxViolation` | OS menafikan panggilan sistem. Hanya dikeluarkan di mana kotak pasir benar-benar membalut proses — lihat nota di atas |
-| `debug`            | Diagnostik masa jalan (penanda pelancaran, keputusan pengawal, teguran kontrak)                                  |
-| `done`             | Larian tamat                                                                                                     |
+Apabila hos mempunyai sandbox OS, larian itu dibungkus di dalamnya, dan checkout repo berdaftar anda dilindungi tulis di dalamnya dalam setiap modus. Apabila ia tidak mempunyai sandbox, hanya larian yang dimiliki oleh pemilik pelayan dibenarkan bermula; yang lain ditolak dengan mesej bahawa pelayan ini tidak mempunyai sandbox, jadi hanya pemiliknya boleh menjalankan ejen di sini. Lihat [Ejen pada hos tanpa sandbox](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/#ejen-pada-hos-tanpa-kotak-pasir).
 
 ## Apa yang membatasi larian
 
-Secara sengaja **tiada siling pusingan di mana-mana**. Kiraan lelaran keras membunuh kerja panjang yang sah (migrasi, pembersihan fan-out) dan tidak menangkap apa-apa yang pengawal di bawah tangkap lebih awal. Larian tamat apabila:
+Tiada **siling pusingan di mana-mana**. Sesuatu larian tamat apabila:
 
 - **model berhenti** dengan sendirinya;
 - **manusia menghentikannya**, atau mengambil alih perbualan (yang menjeda harness terbina pada sempadan pusingan bersih seterusnya — larian Claude Code, yang tiada sempadan selamat, dihentikan sebaliknya);
-- **pengawas senyap tercetus.** Tiada output untuk tempoh ambang dan sesi itu ditamatkan dengan kegagalan `silentRun`. Lalai ialah 15 minit, turun kepada 10 dalam modus yang banyak membaca (semakan dan pelan); ejen boleh mengatasinya antara 1 dan 240 minit. Pengawas itu bersedia apabila proses anak melaporkan PID-nya, jadi ia meliputi CLI Claude Code — **bukan** harness terbina, yang tidak melahirkan apa-apa;
+- **pengawas senyap tercetus.** Tiada output untuk tempoh ambang dan sesi itu ditamatkan dengan kegagalan `silentRun`. Lalai ialah 15 minit, turun kepada 10 dalam modus yang banyak membaca (semakan dan pelan); ejen boleh mengatasinya antara 1 dan 240 minit.
 - **had kos tercetus** — pada segmen matlamat dan kajian, larian jadual dan pantauan, kajian penambahbaikan, dan larian pipeline di bawah orkestrasi yang dihadkan.
 
-Pengawal gelung malapetaka bukan penamat: tiga panggilan alat yang sama berturut-turut dan gelung itu _mengemudi_ ejen untuk menukar pendekatan.
-
-:::note[Pusingan biasa tiada had kos]
-Larian yang anda mulakan dengan mesej tidak membawa bajet. Segmen matlamat boleh membelanjakan 5 dolar, atau baki bajet matlamat (50 dolar secara lalai) jika itu kurang; kajian matlamat 2 dolar; larian yang dimulakan oleh jadual atau pantauan 5 dolar; kajian penambahbaikan 1 dolar. Pada 90%, harness terbina dan Claude Code mengarahkan ejen untuk menamatkan kerja dengan kemas sebelum had keras; ejen ACP dibatalkan pada had. Lihat [Urus kos](/ms-MY/manual-pengguna/panduan-cara/urus-kos/#hadkan-larian-autonomi).
-:::
-
-Secara keseluruhannya, pusingan interaktif biasa pada harness terbina tiada siling pusingan, tiada had kos dan tiada pengawas senyap. Ia tamat apabila model berhenti atau apabila anda menghentikannya. Itu pertukaran yang disengajakan — semua alternatif membunuh kerja panjang yang sah — tetapi ia memang bermakna larian interaktif tanpa pengawasan hanya dibatasi oleh pertimbangan model itu sendiri.
-
-Semasa larian, mesej yang dihantar kepada ejen yang sedang berjalan dibariskan sebagai **pemanduan** dan dialirkan keluar pada sempadan pusingan seterusnya, jadi anda boleh menggesa larian tanpa membunuhnya. Larian baca-sahaja, seperti kajian matlamat, tidak menerima apa-apa semasa ia berjalan, dan menggesa larian yang bekerja untuk orang lain memerlukan akses tulis kepada repositori ruang. Pemanduan, penjedaan, subejen dan kontrak penyiapan ialah ciri harness terbina; Claude Code tiada satu pun daripadanya.
+Sesuatu larian yang anda mulakan dengan mesej tidak mempunyai had kos. Jika digabungkan, pusingan interaktif biasa pada harness terbina tiada siling pusingan, tiada had kos dan tiada pengawas senyap. Ia tamat apabila model berhenti atau apabila anda menghentikannya. Lihat [Urus kos](/ms-MY/manual-pengguna/panduan-cara/urus-kos/#hadkan-larian-autonomi).
 
 ## Bagaimana larian direkodkan
 
-Setiap penghantaran menulis `AgentRunLog`: masa mula dan tamat, ringkasan, kiraan token dan kos anggaran (termasuk kos yang dihimpun daripada subejen), penyesuai dan model, id proses dan laluan log, perbualan serta mana-mana tiket atau larian pipeline yang ia miliki, beserta dua medan pengelasan yang membawa sebahagian besar kebenaran.
-
-- **Status** bersifat kasar: `pending`, `running`, `completed`, `error`.
-- **Keaktifan** ialah bacaan yang lebih halus: `alive`, `productive`, `completed`, `blocked`, `empty`, `looping`, `failed`, `stalled`, `dead`.
-- **Keluarga ralat** mengelaskan kegagalan secara berguna: `transientUpstream`, `sandboxInfrastructure`, `budgetExceeded`, `processLost`, `silentRun`, `unknown`.
-
-:::note[`completed` tidak bermakna "diserahkan"]
-Apabila larian tamat tanpa hasil serahan yang diperlukan oleh modusnya — larian modus pelan yang tidak pernah memanggil `submit_plan`, larian orkestrasi yang tidak pernah mencadangkan — statusnya kekal `completed`, kerana proses itu memang keluar dengan bersih. Isyarat jujurnya terletak pada keaktifan (`empty`), keluarga ralat (`silentRun`) dan ringkasan yang menyatakan dengan tepat apa yang tidak dihasilkan. Ringkasan itu dilindungi: penyempurnaan tidak akan menimpanya dengan celoteh terakhir model.
-
-Ini disengajakan. Menukar status akan menggerakkan mesin keadaan tiket dan pipeline yang tiada kaitan dengan artifak yang hilang itu. Ia juga bermakna "status: completed" sahaja tidak pernah mencukupi untuk menyimpulkan bahawa larian berjaya — bacalah ringkasannya.
+:::note[`completed` tidak bermakna "dihantar"]
+Apabila larian tamat tanpa hasil yang diperlukan oleh modusnya — larian modus pelan yang tidak pernah memanggil `submit_plan`, larian orkestrasi yang tidak pernah mencadangkan — statusnya kekal `completed`, kerana proses itu memang keluar dengan bersih. Isyarat jujurnya terletak pada keaktifan (`empty`), keluarga ralat (`silentRun`) dan ringkasan yang menyatakan dengan tepat apa yang tidak dihasilkan.
 :::
 
-Sebaik sahaja keadaan akhir larian ditulis, pelayan menerbitkan `AgentRunSettled` tepat sekali, dengan sebab larian itu tamat (`completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` atau `serverStopped`), dan banyak perkara bergantung padanya: penghimpunan kos pipeline, menyambung semula langkah pipeline yang menunggu larian itu, menyempurnakan tiket penyokong, memetakan orkestrasi kepada keadaan terminal, keputusan terus-atau-berhenti penyelia matlamat, jawapan kepada soalan yang ditanya oleh ejen lain, giliran seterusnya bagi gelung yang dijadualkan sendiri, jeda had penggunaan, peranan penyemak dan penilaian belanjawan selepas larian. Larian yang diganggu oleh pemberhentian pelayan (`serverStopped`) tidak sekali-kali dianggap sebagai kegagalan; kerja disambung semula selepas pemulaan semula. `AgentRunCompleted` masih diterbitkan, lebih awal, untuk jambatan permintaan tarik dan analitik sahaja. Senarai kehadiran menyusul secara berasingan, dengan memerhati log larian terkini dan bukannya peristiwa itu. Pemberitahuan "ejen selesai" tiada dalam senarai itu: peristiwa tersebut dicetuskan apabila aliran proses tamat, sebelum balasan ditulis, jadi pemberitahuannya ialah `MessageReceived` giliran itu, yang diterbitkan sebaik sahaja mesej disimpan.
+Larian yang dihentikan oleh pelayan tidak sekali-kali dianggap sebagai kegagalan; kerja disambung semula selepas mula semula.
 
 ## Belanjawan, selepas kejadian
 
-Penguatkuasaan belanjawan ialah _reaksi_, bukan gerbang. Apabila larian selesai, penilai membandingkan perbelanjaan bulan semasa ejen dengan siling berkesannya (polisi belanjawan berpaut jika ada, jika tidak angka bulanan ejen itu sendiri; sifar bermakna tanpa had). Melangkaui ambang lembut merekodkan insiden amaran; menghabiskan belanjawan merekodkan insiden keras dan menukar status kitaran hayat ejen kepada `paused` pada carta organisasi. Penghantaran masih menerima kerja yang anda hantar kepada ejen itu, tetapi panggilan bangun untuknya (jadual, segmen matlamat, balasan) menunggu semasa ia dijeda, selama paling lama 7 hari. Pencetus pipeline `BudgetThresholdCrossed` boleh memulakan kerja susulan daripada peristiwa yang sama.
-
-## Salasilah cuba semula
-
-Setiap log larian boleh membawa salasilah cuba semula — id larian induk, pembilang percubaan dan ringkasan sambungan. Pokok larian perbualan memaparkan nombor percubaan apabila ia bukan sifar. "Cuba lagi" daripada sembang ialah penghantaran baharu dengan log larian yang baharu.
+Penguatkuasaan belanjawan ialah _reaksi_, bukan gerbang. Apabila larian selesai, perbelanjaan bulan semasa ejen dibandingkan dengan siling bulanannya (sifar bermakna tanpa had). Melangkaui ambang lembut merekodkan amaran; menghabiskan belanjawan menjeda ejen pada carta organisasi. Penghantaran masih menerima kerja yang anda hantar kepada ejen itu, tetapi panggilan bangun untuknya (jadual, segmen matlamat, balasan) menunggu semasa ia dijeda, selama paling lama 7 hari.
 
 ## Konsep berkaitan
 
@@ -157,5 +59,4 @@ Setiap log larian boleh membawa salasilah cuba semula — id larian induk, pembi
 - [Guardrail](/ms-MY/manual-pengguna/konsep/guardrail/): polisi kelas kesan yang dilalui setiap panggilan berpagar
 - [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/): kisah pengasingan sepenuhnya
 - [Multipemain](/ms-MY/manual-pengguna/konsep/multipemain/): pemanduan, pengambilalihan dan dail autonomi
-- [Acara domain](/ms-MY/manual-pengguna/konsep/acara-domain/): apa yang dicetuskan oleh `AgentRunSettled`
 - [Kejar matlamat](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/) dan [Jadual dan panggilan bangun](/ms-MY/manual-pengguna/panduan-cara/jadual-panggilan-bangun/): larian yang dimulakan oleh pelayan sendiri

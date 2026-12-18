@@ -2,37 +2,17 @@
 title: Alat MCP
 description: Katalog lengkap alat MCP yang didaftarkan `cc_server`, per keluarga.
 slug: id-ID/panduan-pengguna/referensi/alat-mcp
-sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
+sourceHash: 4e47911d75eabba382de36fe0347348d7986bf4e
 ---
 
-`cc_server` menghosting satu registri alat MCP (JSON-RPC 2.0), yang dilayani pada port server utama (bawaan `9030`) di `POST /mcp` dan `GET /sse`, versi protokol `2024-11-05`. Setiap klien menjangkau registri yang sama: desktop, build web, klien MCP eksternal, dan runtime agen bawaan. Server MCP eksternal dijembatani ke dalam registri yang sama di lapisannya sendiri: satu per ruang kerja untuk server yang dikonfigurasi admin-nya, dan satu untuk server milik setiap anggota di ruang kerja itu. Endpoint ini hanya mencantumkan, memanggil, dan mencarinya untuk run agen: server milik ruang kerja tersebut, ditambah server milik anggota yang memulai run itu. Token MCP dan perangkat yang dipasangkan tidak pernah melihatnya (lihat [Server MCP yang digunakan agen Anda](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/#server-mcp-yang-digunakan-agen-anda)).
+`cc_server` menghosting satu registri alat MCP (JSON-RPC 2.0), yang dilayani pada port server utama (bawaan `9030`) di `POST /mcp` dan `GET /sse`, versi protokol `2024-11-05`. Setiap klien menjangkau registri yang sama: klien MCP eksternal, runtime agen bawaan, dan run Claude Code. Server MCP eksternal dijembatani ke dalam registri yang sama di lapisannya sendiri: satu per ruang kerja untuk server yang dikonfigurasi admin-nya, dan satu untuk server milik setiap anggota di ruang kerja itu. Endpoint ini hanya mencantumkan, memanggil, dan mencarinya untuk run agen: server milik ruang kerja tersebut, ditambah server milik anggota yang memulai run itu. Token MCP dan perangkat yang dipasangkan tidak pernah melihatnya (lihat [Server MCP yang digunakan agen Anda](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/#server-mcp-yang-digunakan-agen-anda)).
 
-## Ukuran registri
-
-| Ukuran                                                                    | Jumlah |
-| ------------------------------------------------------------------------- | ------ |
-| Alat yang didaftarkan oleh `cc_server`                                    | 118    |
-| Dari `packages/cc_mcp`                                                    | 116    |
-| Dari `packages/cc_mcp_client` (penemuan alat)                             | 2      |
-| Didaftarkan di registri dasar (`server_mcp_registry.dart`)                | 64     |
-| Didaftarkan pasca-boot saat layanannya menyala (`cc_server_runtime.dart`) | 54     |
-| Dari 64 milik registri dasar, bergantung pada repo graf kode              | 5      |
-| Dari 64 registri dasar, bersyarat pada runner mode kode (`repl`) | 1 |
-
-Kelima alat graf kode hanya didaftarkan ketika host meneruskan repo graf kode ke `buildServerMcpRegistry`, dan `repl` hanya ketika host meneruskan runner mode kode. `cc_server` selalu meneruskan keduanya (ia tidak akan mulai tanpa runner), sehingga seluruh 118 terdaftar di biner yang dikirim; server demo publik tidak mendaftarkan `repl`.
-
-Registri lengkapnya diumumkan di `tools/list` tanpa gerbang penemuan, kecuali untuk run agen yang dapat menjalankan skrip (di bawah). Penyuntingan tiket adalah alat bertipe.
+Server penuh mendaftarkan 184 alat. Lima [alat graf kode](#alat-graf-kode) membutuhkan indeks graf kode, dan `repl` membutuhkan runner mode kode; `cc_server` mulai dengan keduanya.
 
 :::note[Klien eksternal selalu melihat seluruh katalog]
-`tools/list` tidak pernah dipangkas, kecuali server MCP milik anggota, yang hanya dimuatnya untuk run yang dimulai pemiliknya, dan [mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/): `repl` hanya dicantumkan untuk run agen pada server yang dapat menjalankan skrip, dan run itu dicantumkan dengan `repl`, alat langsung (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` dan verba milik modenya, bila registri memilikinya) serta alat yang tidak boleh dipanggil skrip. Run itu memanggil sisanya dari skrip; panggilan langsung ke salah satunya dijawab dengan penjelasan cara memanggilnya dari `repl`. Klien MCP memvalidasi nama alat terhadap salinan cache-nya sendiri atas daftar itu dan menolak apa pun yang tidak terdaftar tanpa bertanya ke server, sehingga alat yang disembunyikan di sana menjadi tidak terjangkau, bukan sekadar diam.
+`tools/list` tidak pernah dipangkas, dengan dua pengecualian. Server MCP milik anggota hanya dicantumkan untuk run yang dimulai pemiliknya. Run agen pada server yang dapat menjalankan skrip [mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/) dicantumkan dengan `repl`, [alat langsung](#langsung-khusus-skrip-atau-dimuat-saat-pertama-kali-dipakai), dan alat yang tidak boleh dipanggil skrip. Run itu memanggil sisanya dari skrip; panggilan langsung ke salah satunya dijawab dengan penjelasan cara memanggilnya dari `repl`. Klien MCP memvalidasi nama terhadap salinan daftar cache-nya sendiri dan menolak nama yang tidak tercantum di sana, sehingga alat yang disembunyikan di daftar itu tidak dapat dijangkau.
 
-**Harness bawaan** berbeda: ia hanya memuat himpunan langsung kecil dari definisi per permintaan dan menjangkau sisanya dari skrip atau memuatnya saat pertama kali dipakai, yang merupakan perilaku di sisi harness dan tidak mengubah registri ini. Lihat [Konteks alat dan cache prompt](/id-ID/panduan-pengguna/konsep/konteks-alat/).
-:::
-
-:::note[Setiap kelas alat terdaftar]
-Sebuah berkas sumber di bawah `packages/cc_mcp/lib/src/tools/` adalah alat yang dapat
-dipanggil agen. `packages/cc_server_core/test/mcp_tool_registration_ratchet_test.dart`
-menggagalkan build jika ada kelas alat baru yang tidak dibangun oleh apa pun.
+**Harness bawaan** hanya mengirim himpunan langsung kecil dari definisi per permintaan dan menjangkau sisanya dari skrip atau memuatnya saat pertama kali dipakai. Itu tidak mengubah registri ini. Lihat [Konteks alat dan cache prompt](/id-ID/panduan-pengguna/konsep/konteks-alat/).
 :::
 
 ## Parameter umum
@@ -43,35 +23,45 @@ menggagalkan build jika ada kelas alat baru yang tidak dibangun oleh apa pun.
 
 ## Penemuan alat
 
-Keduanya berasal dari `cc_mcp_client`, bukan `cc_mcp`, dan keduanya mengonsultasikan penjaga mode sehingga melaporkan apa yang dapat dipanggil pada mode percakapan _saat ini_.
+Keduanya mengonsultasikan penjaga mode, sehingga melaporkan apa yang dapat dipanggil pada mode percakapan _saat ini_.
 
-| Alat               | Deskripsi                                                                                                                        |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| Alat           | Deskripsi                                                                                        |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | `search_tool_bm25` | Telusuri katalog alat berdasarkan kata kunci; mengembalikan alat yang cocok, skema argumennya, dan apakah masing-masing dapat dipanggil saat ini juga |
 | `list_my_tools`    | Tampilkan daftar alat yang dapat dipanggil saat ini dalam percakapan ini, difilter berdasarkan modenya                           |
 
-Alat penemuan ketiga, **`search_tools`**, hanya ada di dalam harness bawaan dan bukan bagian dari registri MCP ini. Alat itu memberi peringkat pada permukaan alat milik run itu sendiri dan, tidak seperti `search_tool_bm25`, **memuat** skema dari apa yang ditemukannya sehingga agen dapat memanggil kecocokan itu pada gilirannya berikutnya. Agen di harness sebaiknya memilihnya; klien MCP memiliki `search_tool_bm25`.
+Alat penemuan ketiga, **`search_tools`**, hanya ada di dalam harness bawaan dan bukan bagian dari registri MCP ini. Berbeda dengan `search_tool_bm25`, alat ini **memuat** skema dari apa yang ditemukannya sehingga agen dapat memanggil kecocokan itu pada gilirannya berikutnya.
 
 ## Mode kode
 
-| Alat | Deskripsi |
+| Alat           | Deskripsi                                                                                        |
 | ------ | ----------- |
 | `repl` | Jalankan skrip JavaScript yang memanggil alat lain milik run sebagai `tools.<id>(args)` dan hanya mengembalikan yang dibutuhkan. Hanya dicantumkan untuk run agen pada server yang dapat menjalankan skrip [mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/). Setiap panggilan bersarang melewati gerbang yang sama dengan `tools/call`. Menerima `code`, `description`, `timeout_ms?`, `max_output_tokens?`        |
 
-Skrip tidak dapat memanggil `repl`, `search_tool_bm25`, `list_my_tools`, atau alat apa pun yang memulai atau mengirim pesan ke run agen lain, menugaskan atau mengomentari tiket, mengirim pesan, membuat, memutuskan, atau mengomentari persetujuan, mengusulkan atau mengubah kebijakan, memasang atau mengubah skill, membuat profil runtime, mengajukan rencana, atau keluar dari mode rencana, menyelesaikan tujuan percakapan, atau mengirim keluaran run pipeline. Alat-alat itu menyatakan `scriptCallable` false dan selalu dipanggil langsung; dalam harness bawaan, satu alat di luar himpunan langsung dimuat saat pertama kali dipakai. `create_ticket` hanya dapat dipanggil dari skrip tanpa `assignee`.
+### Langsung, khusus skrip, atau dimuat saat pertama kali dipakai
+
+Untuk run dengan `repl` (harness bawaan atau endpoint MCP), alat langsung dipanggil dengan namanya, alat yang tidak boleh dipanggil skrip dimuat saat pertama kali dipakai kecuali jika ia langsung, dan setiap alat lain dipanggil dari skrip:
+
+| Grup | Alat |
+| ----- | ----- |
+| Langsung: definisi lengkap di setiap permintaan | `send_message`, `todo_write`, `search_memory`, dan `ask_user` dari registri ini, ditambah `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, dan `task` milik harness. Setiap mode menambahkan verbanya sendiri: `add_review_node`, `confirm_review_node`, `dismiss_review_node`, dan `resolve_review_node` dalam mode tinjauan, `submit_plan` dan `exit_plan_mode` dalam mode rencana, `propose_orchestration` dalam mode orkestrasi |
+| Tidak dapat dipanggil dari skrip | `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill` |
+| Dari skrip saja | Setiap alat lain, termasuk alat dari server MCP yang terhubung |
+
+`create_ticket` hanya dapat dipanggil dari skrip tanpa `assignee`. Setelah server tidak dapat menjalankan skrip run, alat khusus skripnya dimuat saat pertama kali dipakai sebagai gantinya ([Saat skrip tidak dapat berjalan](/id-ID/panduan-pengguna/konsep/mode-kode/#saat-skrip-tidak-dapat-dijalankan)).
 
 ## Alat agen
 
-| Alat          | Deskripsi                                  |
-| ------------- | ------------------------------------------ |
+| Alat           | Deskripsi                                                                                        |
+| ------------- | ----------------------------------------- |
 | `list_agents` | Tampilkan daftar agen yang terdaftar di sebuah ruang kerja |
 
 ## Pesan antar rekan agen dan delegasi
 
 Agen saling berbicara lewat space (tahan lama, terlihat di daftar anggota). `ask_agent` menunggu balasan (`mode: wait`, 600 detik secara default, paling banyak 1.800) atau langsung kembali (`mode: background`); dalam kedua kasus, penanya dibangunkan sekali dengan jawabannya jika jawaban itu tidak kembali langsung. `send_to_agent`, `ask_agent`, `consult_agent`, `request_peer_review` dan `delegate_task` melewati gerbang sisi server yang sama: kedalaman (3), deteksi siklus, amplop anggaran, batas otonomi, dan batas laju per pasangan agen. Identitas pengirim selalu berasal dari run yang memanggil. Lihat [Agen bekerja bersama](/id-ID/panduan-pengguna/panduan-praktis/agen-bekerja-bersama/).
 
-| Alat            | Deskripsi                                                                                       |
-| --------------- | ----------------------------------------------------------------------------------------------- |
+| Alat           | Deskripsi                                                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------- |
 | `send_to_agent` | Kirim pesan satu arah ke agen lain, dialamatkan dengan `to_agent_id` atau `to_agent_name` yang persis; memberi `delivery_status` berupa `woken`, `queued_behind_run` atau `refused` |
 | `ask_agent`     | Ajukan pertanyaan ke agen lain; tunggu balasannya atau lanjutkan dan dibangunkan saat balasan itu tiba |
 | `delegate_task` | Delegasikan tugas ke agen lain sebagai tiket anak yang dilacak                                  |
@@ -83,7 +73,7 @@ Agen saling berbicara lewat space (tahan lama, terlihat di daftar anggota). `ask
 
 Agen memakai ini alih-alih tidur atau melakukan polling. Masing-masing hanya bertindak untuk agen pemanggil di percakapannya sendiri; agen tidak pernah menjadi argumen. Lihat [Jadwal dan pengingat](/id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat/) dan [Kejar tujuan](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/).
 
-| Alat | Deskripsi |
+| Alat           | Deskripsi                                                                                        |
 | ------------- | ----------- |
 | `wake_me` | Atur untuk dibangunkan nanti: pada suatu waktu (`in:20m`, `at:<ISO time>`), pada interval (`every:30m`), pada cron (`cron:0 9 * * 1-5`, dengan `tz`), menurut ritmenya sendiri di dalam loop yang mengatur langkahnya sendiri (`next`, dengan `delay` dari 1 hingga 60 menit), atau saat sesuatu terjadi (`on:pr_checks`, `on:pr_review`, `on:pr_merged`, `on:environment`, `on:ticket:<id>`, `on:pipeline_run:<id>`). Opsional `note`, `max_runs`, `expires_in`, `when_busy` (`skip` atau `queue`) dan `deliver` (`run` atau `notify`) |
 | `list_wakes` | Daftar apa yang sedang menunggu agen dalam percakapan ini: jadwal, pantauan, pengingat yang menunggu, dan pertanyaan yang belum dijawab |
@@ -96,8 +86,8 @@ Agen memakai ini alih-alih tidur atau melakukan polling. Masing-masing hanya ber
 
 Setiap instalasi dan pembaruan melewati gerbang pemindaian fail-closed sebelum konten skill mana pun mencapai disk atau prompt agen.
 
-| Alat                 | Deskripsi                                                                     |
-| -------------------- | ----------------------------------------------------------------------------- |
+| Alat           | Deskripsi                                                                                        |
+| -------------------- | ------------------------------------------------------------------------- |
 | `list_skills`        | Tampilkan daftar slug skill yang tersedia di sebuah ruang kerja               |
 | `create_skill`       | Buat skill baru dari konten markdown                                          |
 | `install_skill`      | Pasang seluruh direktori skill dari repo GitHub pada ref yang dipatok         |
@@ -108,8 +98,8 @@ Setiap instalasi dan pembaruan melewati gerbang pemindaian fail-closed sebelum k
 
 ## Alat rencana, playbook, dan artefak
 
-| Alat               | Deskripsi                                                                                                              |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Alat           | Deskripsi                                                                                        |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | `submit_plan`      | Kontrak keluaran mode rencana: pancarkan `PlanDocument` bertipe yang terbuka di Plan Studio                            |
 | `create_playbook`  | Simpan rencana sebagai templat bernama dan berversi dengan placeholder `{{param}}` bertipe                             |
 | `run_playbook`     | Buat instance playbook dengan nilai parameter, menghasilkan rencana yang disetujui operator                            |
@@ -119,44 +109,147 @@ Setiap instalasi dan pembaruan melewati gerbang pemindaian fail-closed sebelum k
 | `get_artifact`     | Baca satu artefak                                                                                                      |
 | `complete_goal` | Klaim bahwa tujuan aktif agen sudah tercapai, dengan bukti untuk setiap kriteria; server kemudian menjalankan pemeriksaan dan tinjauan |
 
+## Alat dokumen
+
+[Dokumen ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/dokumen/) berupa teks Markdown atau kanvas. Setiap panggilan diperiksa terhadap pembagian dokumen itu sendiri, dengan agen sebagai subjeknya: agen hanya melihat dan mengubah dokumen yang dibagikan kepadanya.
+
+| Alat           | Deskripsi                                                                                        |
+| ----------------- | ----------- |
+| `list_documents` | Daftar dokumen yang boleh dilihat pemanggil, opsional berdasarkan kueri pencarian, jenis, atau induk |
+| `read_document` | Baca metadata, izin, dan isi dokumen (Markdown, atau sumber kanvas dan PNG bila tersedia) |
+| `create_document` | Buat dokumen teks atau kanvas, opsional bersarang di bawah induk atau dibagikan hanya-baca dengan ruang kerja. Agen dan orang yang meminta run menjadi pemilik |
+| `edit_document` | Sunting dokumen dengan penggantian `old_text`/`new_text` yang persis atau isi lengkap, dan/atau judulnya. Memerlukan `base_revision_id` dari `read_document` |
+| `delete_document` | Pindahkan dokumen milik pemanggil ke Baru Dihapus |
+
 ## Alat ruang kerja
 
-| Alat              | Deskripsi                                                                 |
-| ----------------- | ------------------------------------------------------------------------- |
+| Alat           | Deskripsi                                                                                        |
+| ----------------- | ------------------------------------------------------------------------ |
 | `list_workspaces` | Tampilkan daftar semua ruang kerja beserta id dan namanya (global; tanpa `workspace_id`) |
 
 ## Alat repo
 
-| Alat         | Deskripsi                                                                                                                                                 |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Alat           | Deskripsi                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `list_repos` | Tampilkan daftar repo yang terdaftar di sebuah ruang kerja. Agen pemanggil menerima jalur worktree copy-on-write terisolasi milik percakapannya, tidak pernah checkout aslinya |
+| `render_media` | Ubah sebuah gambar, hingga empat bingkai video atau animasi, atau hingga empat halaman PDF dari sebuah berkas, menjadi gambar yang dapat dibaca model |
+
+## Alat pull request dan stack
+
+Alat ini bekerja pada space milik run dan pada cabang yang didorongnya. Pull request dibuka dan diubah atas nama orang yang meminta run tersebut.
+
+| Alat           | Deskripsi                                                                                        |
+| ------------------------- | ----------- |
+| `open_pull_request`       | Buka pull request dari cabang yang didorong run, atau cabang space-nya, ke cabang dasar (`repo`, `head`, `base`, `title`, `body`, `draft`). Mengembalikan nomor dan URL-nya |
+| `update_pull_request`     | Ubah judul dan/atau deskripsi pull request terbuka milik run. Deskripsi menggantikan seluruh deskripsi yang ada saat ini |
+| `comment_on_pull_request` | Beri komentar pada pull request milik run, sebagai bot Control Center |
+| `stack_status`            | Daftar cabang bertumpuk milik space, dari bawah ke atas, dengan cabang saat ini ditandai |
+| `stack_cut`               | Mulai bagian bertumpuk berikutnya: cabang baru di HEAD, atau di leluhur (`at`) agar cabang baru tetap memuat commit di atasnya. Menolak worktree yang kotor |
+| `stack_checkout`          | Checkout cabang yang sudah ada di tumpukan space. Menolak worktree yang kotor |
+| `stack_publish`           | Dorong setiap lapisan dan buka pull request draf untuk setiap lapisan yang belum punya; masing-masing menargetkan cabang di bawahnya (`draft: false` membukanya siap ditinjau) |
 
 ## Alat pesan
 
-| Alat                   | Deskripsi                                                                  |
-| ---------------------- | -------------------------------------------------------------------------- |
+| Alat           | Deskripsi                                                                                        |
+| ---------------------- | --------------------------------------------------------------------------- |
 | `list_spaces`        | Tampilkan daftar space pesan di sebuah ruang kerja                          |
 | `get_messages` | Ambil pesan dari sebuah space                                               |
-| `send_message` | Kirim pesan ke sebuah space sebagai agen pengirim yang bernama              |
+| `send_message` | Kirim pesan ke sebuah space sebagai agen pemanggil. Ditolak untuk space yang tidak dapat dibaca orang yang diwakili run, dan untuk space selain milik run kecuali orang itu boleh memposting di sana |
 | `get_space_notes`    | Baca dokumen serah-terima bersama milik sebuah space                        |
 | `update_space_notes` | Ganti dokumen serah-terima bersama milik sebuah space                       |
 | `todo_write`           | Ganti daftar tugas percakapan ini dalam satu panggilan (berikan daftar lengkapnya) |
+| `ask_user`             | Ajukan pertanyaan kepada orang tersebut di percakapan run dan tunggu jawabannya (`question`, `context`, `options`, `allow_free_text`, `multi_select`). Percakapan dan agen berasal dari run |
 
 ### Folder sidebar
 
 Folder mengelompokkan space di sidebar. Kedua alat bertindak atas nama orang yang memulai run, dan menolak run yang bertindak untuk tepat satu orang tidak. Setiap perubahan tampak di aplikasi orang tersebut saat dibuat.
 
-| Alat | Deskripsi |
-|---|---|
+| Alat           | Deskripsi                                                                                        |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `list_space_folders` | Mendaftar folder orang tersebut beserta space di dalamnya, space tanpa folder, serta pengurutan, sematan, dan urutan miliknya sendiri |
 | `organize_space_folders` | Menerapkan perubahan folder secara berurutan (membuat, mengganti nama dan gaya, menghapus, memasukkan space) dan mengatur pengurutan, folder yang disematkan, dan urutan milik orang tersebut |
 
 `organize_space_folders` berhenti pada operasi pertama yang ditolak dan melaporkan operasi mana saja yang sudah diterapkan. Folder yang dibuatnya bersifat privat bagi orang tersebut. Alat ini tidak pernah membagikan folder dan tidak pernah menghapus space, serta menolak pemindahan yang akan mengubah siapa yang dapat membaca sebuah space: memasukkan space privat ke folder, atau mengeluarkan space dari folder bersama, adalah keputusan orang tersebut di aplikasi.
 
+## Alat Control Center
+
+Dengan alat-alat ini, agen mengoperasikan Control Center itu sendiri: space, percakapan, run di dalamnya, pipeline, dan jadwal. Semuanya mengikuti aturan yang sama:
+
+- **Agen bertindak sebagai orang yang dilayaninya.** Orang itu berasal dari run, bukan dari argumen, dan setiap pemeriksaan yang akan dilalui klik pribadi orang itu berlaku untuk pemanggilan ini. Yang tidak dapat dilihat orang itu dijawab seolah-olah tidak ada.
+- **Run yang tidak bertindak atas nama siapa pun tidak mengubah apa pun.** Langkah pipeline yang tidak dimulai secara manual oleh siapa pun, dan run yang dibangunkan agen lain, ditolak oleh setiap alat di bawah ini yang mengubah sesuatu. Run yang dimulai oleh jadwal seseorang bertindak atas nama orang itu, menanyakannya, dan ditolak jika tidak ada yang menjawab tepat waktu.
+- **Orang ditanya lebih dahulu.** Setiap perubahan menampilkan kartu persetujuan yang teksnya ditulis server dari apa yang dicarinya (nama space, berapa percakapan yang akan dihapus), bukan dari kata-kata agen. Hanya orang yang diwakili run, atau admin ruang kerja, yang dapat menjawabnya. Penghapusan, dan perubahan pada apa yang berjalan tanpa pengawasan, selalu meminta persetujuan; lihat [empat kelas tentang Control Center itu sendiri](/id-ID/panduan-pengguna/konsep/pagar-pengaman/#kelas-tentang-control-center-itu-sendiri).
+
+### Space dan percakapan
+
+| Alat                     | Meminta sebagai      | Deskripsi |
+| ------------------------ | -------------------- | ----------- |
+| `get_space`              | (baca)               | Satu space: namanya, agen dan orang di dalamnya, repositorinya, serta percakapannya beserta modenya |
+| `create_space`           | `controlPlaneWrite`  | Buat space untuk orang tersebut, tempatkan agen yang disebutkan, dan checkout repositori yang disebutkan; `private` menjadikannya milik orang itu saja |
+| `update_space`           | `controlPlaneWrite`  | Ganti nama, arsipkan atau pulihkan space, atur repositorinya, tempatkan atau lepaskan agen. Berhenti pada perubahan pertama yang ditolak dan melaporkan apa yang sudah diterapkan |
+| `share_space`            | `controlPlaneWrite`  | Berikan peran viewer, editor, atau owner pada space kepada orang, agen, atau tim, atau cabut peran itu. Orang tersebut harus diizinkan untuk membagikan space |
+| `delete_space`           | `controlPlaneDelete` | Hapus space beserta percakapan, pesan, dan worktree-nya. Ditolak untuk space milik run dan untuk space yang memiliki run sedang berjalan |
+| `create_conversation`    | `controlPlaneWrite`  | Buat percakapan kosong dengan judul dan mode. Tidak memulai run apa pun |
+| `update_conversation`    | `controlPlaneWrite`  | Ganti nama percakapan, atur modenya, arsipkan atau buka kembali. Percakapan tidak pernah dihapus |
+
+### Run
+
+| Alat                     | Meminta sebagai      | Deskripsi |
+| ------------------------ | -------------------- | ----------- |
+| `list_runs`              | (baca)               | Run yang sedang berjalan di sebuah space: agen, percakapan, waktu mulai |
+| `stop_run`               | `controlPlaneWrite`  | Hentikan run milik agen lain; dicatat sebagai terinterupsi |
+| `pause_run`              | `controlPlaneWrite`  | Jeda run milik agen lain pada batas giliran berikutnya (hanya agen bawaan; hasilnya menyebut kapan run tidak dapat dijeda) |
+| `resume_run`             | `runStart`           | Lanjutkan run yang dijeda, yang kembali menghabiskan biaya |
+| `message_agent_in_space` | `runStart`           | Posting pesan sebagai agen pemanggil dalam sebuah percakapan di space lain, dan bangunkan agen yang ditempatkan di sana. Orang tersebut harus dapat memposting di space itu |
+
+Tidak ada dari ketiga kontrol run yang bertindak pada run yang memanggilnya. `message_agent_in_space` melewati gerbang delegasi yang sama dan batas laju per pasangan seperti [`send_to_agent`](#pesan-antar-rekan-agen-dan-delegasi), dan run yang dimulainya tidak bertindak atas nama siapa pun, sehingga tidak dapat menggunakan alat di bagian ini sendiri.
+
+### Pipeline
+
+| Alat                     | Meminta sebagai      | Deskripsi |
+| ------------------------- | -------------------- | ----------- |
+| `list_pipelines`          | (baca)               | Pipeline dengan ringkasan langkahnya, apakah masing-masing aktif, dan pemicunya beserta status aktifnya |
+| `get_pipeline`            | (baca)               | Definisi lengkap satu pipeline |
+| `validate_pipeline`       | (baca)               | Periksa definisi persis seperti saat disimpan, lalu kembalikan kesalahan dan perubahan langkah terhadap pipeline yang tersimpan, tanpa menulis apa pun |
+| `save_pipeline`           | `automationChange`   | Buat atau ubah pipeline. Kartu menampilkan perubahan langkah. Pipeline baru dimulai dalam keadaan nonaktif, dan penyimpanan tidak pernah mengubah apakah pipeline aktif |
+| `enable_pipeline`         | `automationChange`   | Aktifkan pipeline agar pemicu yang sudah diaktifkan dapat terpicu |
+| `disable_pipeline`        | `controlPlaneWrite`  | Nonaktifkan pipeline |
+| `delete_pipeline`         | `controlPlaneDelete` | Hapus pipeline beserta pemicunya. Ditolak selama salah satu run-nya dalam antrean atau sedang berjalan; run yang sudah selesai tetap ada di riwayat |
+| `save_pipeline_trigger`   | `automationChange`   | Buat atau ubah pemicu. Pemicu selalu disimpan dalam keadaan belum diaktifkan, dan URL webhook tidak pernah dikembalikan kepada agen: orang tersebut menyalinnya dari halaman pemicu |
+| `arm_pipeline_trigger`    | `automationChange`   | Aktifkan pemicu, dengan aturan yang sama seperti saat orang melakukannya sendiri |
+| `disarm_pipeline_trigger` | `controlPlaneWrite`  | Nonaktifkan pemicu |
+| `delete_pipeline_trigger` | `controlPlaneDelete` | Hapus pemicu |
+| `list_pipeline_runs`      | (baca)               | Run terbaru beserta statusnya |
+| `get_pipeline_run`        | (baca)               | Satu run beserta langkahnya dan akhir keluaran setiap langkah |
+| `start_pipeline`          | `runStart`           | Mulai run secara manual, dengan input |
+| `retry_pipeline_run`      | `runStart`           | Coba ulang run |
+| `cancel_pipeline_run`     | `controlPlaneWrite`  | Batalkan run |
+| `delete_pipeline_run`     | `controlPlaneDelete` | Hapus run yang sudah selesai |
+
+Setiap aturan yang dipenuhi oleh penyimpanan atau pengaktifan pribadi berlaku tanpa perubahan: siapa yang boleh mengaktifkan pemicu atas langkah mana, langkah shell hanya untuk admin, dan pipeline bawaan. Run yang dimulai oleh pipeline tidak pernah menyimpan, mengaktifkan, mengaktifkan pemicu, memulai, atau mencoba ulang pipeline yang sama itu, atau pipeline yang memulainya (`self_modifying_automation`). Menghapus pipeline selama salah satu run-nya dalam antrean atau sedang berjalan juga ditolak untuk orang.
+
+### Jadwal
+
+| Alat                     | Meminta sebagai      | Deskripsi |
+| ----------------- | -------------------- | ----------- |
+| `list_schedules`  | (baca)               | Jadwal ruang kerja yang dapat dilihat orang tersebut |
+| `save_schedule`   | `automationChange`   | Buat jadwal yang membangunkan agen dalam sebuah percakapan, atas nama orang tersebut. Jadwal ini membawa setiap batas milik jadwal buatan agen: batas jumlah run atau masa berlaku, paling lama 30 hari, dan batas biaya bawaan |
+| `pause_schedule`  | `controlPlaneWrite`  | Jeda jadwal |
+| `delete_schedule` | `controlPlaneDelete` | Hapus jadwal |
+
+Agen tidak dapat melanjutkan, mengubah, atau menaikkan batas jadwal; itu tetap menjadi hak orang tersebut di [halaman jadwal](/id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat/). `wake_me` tetap menjadi alat untuk percakapan agen itu sendiri.
+
+### Mengarahkan orang ke sebuah halaman
+
+| Alat           | Deskripsi                                                                                        |
+| ------------- | ----------- |
+| `show_in_app` | Ubah sebuah halaman aplikasi (space, percakapan, tiket, run pipeline, atau halaman pengaturan) menjadi tautan yang ditaruh agen dalam balasannya. Jika dipanggil tanpa halaman, ia mencantumkan halaman-halaman dan menandai yang berisi hal yang hanya dapat dilakukan orang |
+
+Tautan dari `show_in_app` dibuka di dalam aplikasi saat diklik. Aplikasi hanya membuka tautan yang cocok dengan daftar halaman ini; jalur dalam aplikasi lainnya dalam sebuah pesan akan diabaikan. Menghubungkan akun, anggota dan peran, aturan izin, kunci provider, server MCP, dan sandbox tidak memiliki alat agen: agen menautkan ke halaman tersebut sebagai gantinya.
+
 ## Alat tinjauan
 
-| Alat                       | Deskripsi                                                                                               |
-| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Alat           | Deskripsi                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `start_ai_review`          | Mulai tinjauan AI untuk sebuah PR: hitung area tinjauan, sebarkan peninjau spesialis ke space PR, susun penelusuran terpandu, dan finalisasi |
 | `add_review_node`          | Tambahkan temuan tinjauan terstruktur (berkas, baris, prioritas P0–P3) ke sebuah space tinjauan          |
 | `confirm_review_node`      | Konfirmasi temuan rekan; penulisnya tidak dapat mengonfirmasi sendiri                                    |
@@ -172,8 +265,8 @@ Folder mengelompokkan space di sidebar. Kedua alat bertindak atas nama orang yan
 
 ## Alat memori
 
-| Alat                    | Deskripsi                                                                                          |
-| ----------------------- | -------------------------------------------------------------------------------------------------- |
+| Alat           | Deskripsi                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
 | `search_memory`         | Telusuri fakta dan kebijakan (kata kunci, semantik, atau hibrida — hibrida adalah bawaannya)        |
 | `propose_fact`          | Simpan fakta markdown pendek di sebuah domain                                                      |
 | `supersede_fact`        | Tandai sebuah fakta digantikan oleh fakta lain                                                     |
@@ -191,8 +284,8 @@ Folder mengelompokkan space di sidebar. Kedua alat bertindak atas nama orang yan
 
 ## Alat tata kelola
 
-| Alat                         | Deskripsi                                                                                              |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Alat           | Deskripsi                                                                                        |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `create_goal`                | Buat tujuan organisasi (tingkat perusahaan, tim, agen, atau tugas)                                      |
 | `list_goals`                 | Tampilkan daftar tujuan beserta tingkat, status, dan progres agregatnya                                 |
 | `update_goal_progress`       | Tetapkan progres sebuah tujuan                                                                          |
@@ -212,10 +305,10 @@ Folder mengelompokkan space di sidebar. Kedua alat bertindak atas nama orang yan
 
 ## Alat graf kode
 
-Didaftarkan hanya saat host menyediakan repo graf kode. Indeksnya mencakup kumpulan grammar yang dikirim (Dart, JS/TS, PHP, Python, Rust, Zig, C/C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, Ada); simbol dalam bahasa lain tidak ada.
+Didaftarkan hanya saat server memiliki indeks graf kode. Indeks mencakup kumpulan grammar yang dikirim (Dart, JS/TS, PHP, Python, Rust, Zig, C/C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, Ada); simbol dalam bahasa lain tidak ada.
 
-| Alat           | Deskripsi                                                                           |
-| -------------- | ----------------------------------------------------------------------------------- |
+| Alat           | Deskripsi                                                                                        |
+| -------------- | ---------------------------------------------------------------------------------- |
 | `search_code`  | Telusuri simbol yang terindeks berdasarkan nama, tanda tangan, dan komentar dokumentasi (hibrida BM25 + semantik) |
 | `code_symbol`  | Cari simbol berdasarkan nama persis; mengembalikan `file:line` dan tanda tangannya  |
 | `code_callers` | Tampilkan daftar simbol yang memanggil atau bergantung pada sebuah simbol (tepi masuk) |
@@ -224,7 +317,7 @@ Didaftarkan hanya saat host menyediakan repo graf kode. Indeksnya mencakup kumpu
 
 ## Alat tiket
 
-| Alat                      | Deskripsi                                                                                                                     |
+| Alat           | Deskripsi                                                                                        |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `create_ticket`           | Buat tiket pada penyedia yang dikonfigurasi                                                                                   |
 | `get_ticket`              | Ambil satu tiket berdasarkan id                                                                                                |
@@ -243,7 +336,7 @@ Didaftarkan hanya saat host menyediakan repo graf kode. Indeksnya mencakup kumpu
 
 ## Alat tim dan pipeline
 
-| Alat                   | Deskripsi                                                                                                                       |
+| Alat           | Deskripsi                                                                                        |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `record_team_activity` | Catat entri aktivitas pemimpin tim terhadap sebuah tiket                                                                        |
 | `preview_trigger`      | Uji kering pipeline mana yang akan dijalankan oleh peristiwa hipotetis, tanpa melakukan commit apa pun                          |
@@ -251,14 +344,14 @@ Didaftarkan hanya saat host menyediakan repo graf kode. Indeksnya mencakup kumpu
 
 ## Alat orkestrasi
 
-| Alat                    | Deskripsi                                                                                                        |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Alat           | Deskripsi                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `propose_orchestration` | Pancarkan rencana orkestrasi multi-agen terstruktur untuk satu persetujuan di muka; memvalidasi dan mengembalikan pelanggaran apa pun |
 
 ## Alat umpan berita
 
-| Alat                | Deskripsi                                                     |
-| ------------------- | ------------------------------------------------------------- |
+| Alat           | Deskripsi                                                                                        |
+| ------------------- | ------------------------------------------------------------ |
 | `list_feeds`        | Tampilkan daftar feed RSS/Atom yang terdaftar                 |
 | `list_articles`     | Tampilkan daftar artikel, dapat difilter berdasarkan feed, belum dibaca, atau disimpan |
 | `get_article`       | Ambil satu artikel                                            |
@@ -266,19 +359,28 @@ Didaftarkan hanya saat host menyediakan repo graf kode. Indeksnya mencakup kumpu
 | `set_article_saved` | Simpan atau batal menyimpan artikel                           |
 | `refresh_feeds`     | Ambil ulang setiap feed yang aktif sekarang                    |
 
+## Alat lingkungan
+
+Alat ini bekerja pada lingkungan space milik run; space dan agen berasal dari run, dan token MCP saja tidak dapat memanggilnya. Alat yang menjalankan sesuatu di host menyatakan `hostExecution`, yang meminta persetujuan secara default dan ditolak dalam mode hanya-baca. Lihat [Agen](/id-ID/panduan-pengguna/referensi/lingkungan/#agen) dalam referensi definisi lingkungan.
+
+| Alat           | Deskripsi                                                                                        |
+| ------------------------ | ----------- |
+| `environment_status`     | Keadaan lingkungan, komponennya, endpoint, dan portnya |
+| `environment_logs`       | Baris terakhir sebuah proses atau layanan, dipagari sebagai data tidak tepercaya |
+| `environment_up`         | Mulai lingkungan, atau gunakan ulang jika sudah berjalan; kembali setelah setiap komponen siap atau satu gagal |
+| `environment_down`       | Hentikan lingkungan |
+| `environment_restart`    | Mulai ulang satu proses atau layanan |
+| `environment_reset`      | Kembalikan data lingkungan ke kondisi awalnya |
+| `environment_destroy`    | Hancurkan lingkungan beserta semua isinya |
+| `environment_exec`       | Jalankan perintah di dalam satu layanan |
+| `environment_run_task`   | Jalankan tugas bernama dari definisi, seperti `test` atau `lint`, dan tunggu hingga selesai |
+| `environment_launch_app` | Build dan buka aplikasi desktop space di layar server |
+| `environment_stop_app`   | Tutup aplikasi desktop space |
+| `app_use`                | Kendalikan jendela aplikasi desktop yang diluncurkan di space, langsung di host. Juga menyatakan `fileWriteOutsideWorktree` dan `fileDelete` |
+
 ## Alat enclosure (rig)
 
-Kendalikan mesin sekali pakai — browser atau desktop Linux yang terkurung, emulator
-Android, atau Simulator iOS — dari dalam sebuah run. Didaftarkan pasca-boot,
-tanpa syarat: apakah sebuah mesin benar-benar dapat boot adalah pertanyaan probe
-yang dijawab alat tersebut per panggilan. Panggilan berulang dalam satu percakapan memakai ulang satu mesin;
-tangkapan layar dikembalikan sebagai konten gambar dengan anggaran satu gambar per hasil, dan
-konten halaman/UI yang diekstrak dipagari sebagai data tidak tepercaya. Keempat alat `*_use` plus
-`rig_close` mendeklarasikan [kelas tindakan](/id-ID/panduan-pengguna/konsep/pagar-pengaman/) `enclosureControl`
-(keempat alat itu juga mendeklarasikan `networkEgress` dan `processSpawn`; `mobile_use` dan
-`ios_use` juga mendeklarasikan `packageInstall`), sehingga mode hanya-baca menolaknya. `rig_list`
-tidak mendeklarasikan apa pun — ia hanya membaca status ruang kerja. Kosakata verba lengkap per permukaan ada di
-[referensi rigs](/id-ID/panduan-pengguna/referensi/rigs/#verb-tindakan).
+Kendalikan mesin sekali pakai (browser atau desktop Linux yang terkurung, emulator Android, atau iOS Simulator) dari dalam run. Apakah sebuah mesin dapat boot dijawab per pemanggilan. Pemanggilan berulang dalam satu percakapan memakai ulang satu mesin yang sama; tangkapan layar dikembalikan sebagai konten gambar dengan anggaran satu gambar per hasil, dan konten halaman atau UI yang diekstrak dipagari sebagai data tidak tepercaya. Keempat alat use ditambah `rig_close` menyatakan [kelas tindakan](/id-ID/panduan-pengguna/konsep/pagar-pengaman/) `enclosureControl` (alat use juga menyatakan `networkEgress` dan `processSpawn`; `mobile_use` dan `ios_use` juga menyatakan `packageInstall`), sehingga mode hanya-baca menolaknya. `rig_list` tidak menyatakan apa pun; ia hanya membaca status ruang kerja. Kosakata verba lengkap per permukaan ada di [referensi rigs](/id-ID/panduan-pengguna/referensi/rigs/#verb-tindakan).
 
 | Alat           | Deskripsi                                                                                        |
 | -------------- | ------------------------------------------------------------------------------------------------ |
@@ -286,23 +388,27 @@ tidak mendeklarasikan apa pun — ia hanya membaca status ruang kerja. Kosakata 
 | `browser_use`  | Kendalikan Chromium, Firefox, atau WebKit headless (`engine`): navigasi, klik, isi, ekstrak (a11y/DOM/konsol), papan klip, tangkapan layar |
 | `mobile_use`   | Kendalikan Android melalui ADB: periksa/masukkan, tangkapan layar, pasang/mulai/hentikan/atur ulang/copot pemasangan aplikasi, deep link, dan perintah perangkat berbentuk argv |
 | `ios_use`      | Kendalikan Simulator iOS melalui WebDriverAgent/CoreSimulator: periksa/masukkan, tangkapan layar, pasang/mulai/hentikan/copot pemasangan aplikasi, deep link, dan proses simulator berbentuk argv |
-| `rig_list`     | Tampilkan daftar rig dari space run ini beserta permukaan, status, ukuran layar, dan pengendalinya |
+| `rig_list`     | Daftar rig di space milik run beserta permukaan, fase, sisa waktu, memori, ukuran tampilan, pengendali, dan port |
+| `rig_open`     | Buka browser, desktop Linux, atau terminal Linux di space milik run, atau gunakan yang sudah ada di sana |
+| `rig_open_device` | Buka emulator Android atau iOS Simulator (juga menyatakan `hostExecution`) |
+| `rig_park`     | Tangguhkan mesin yang sedang berjalan |
+| `rig_resume`   | Bangunkan mesin yang ditangguhkan |
+| `rig_exec`     | Jalankan perintah berbentuk daftar argumen di mesin Linux yang dibuka oleh agen |
+| `rig_files`    | Dorong berkas dari direktori kerja run ke dalam mesin, atau tarik satu berkas keluar |
+| `rig_ports`    | Daftar, tambah, dan hapus port yang diteruskan dari mesin, serta atur domain pengembangan |
+| `rig_record`   | Rekam serangkaian singkat bingkai layar |
 | `rig_close`    | Hancurkan rig dan buang status mesin yang dimilikinya                                            |
+
+Alat manajemen dijelaskan dalam [referensi rigs](/id-ID/panduan-pengguna/referensi/rigs/#alat-pengelolaan). Pembukaan oleh agen tidak pernah menggusur mesin lain: saat anggaran memori penuh, permintaan ditolak dan agen diberi tahu mesin idle mana di space-nya yang dapat ditutup.
 
 Hanya run agen yang dapat memanggil alat-alat ini; pemanggil lain ditolak. Sebuah run hanya menjangkau rig dari space yang diberikan kepadanya: `space_id` berasal dari grant run, tidak pernah dari pemanggilan, dan rig dari space lain, atau dari tanpa space, dijawab sama persis seperti rig yang tidak ada.
 
-`app_use` adalah alat use kelima: alat ini mengendalikan jendela aplikasi desktop yang diluncurkan di space, langsung di host dan bukan di VM, serta juga mendeklarasikan `fileWriteOutsideWorktree` dan `fileDelete`. Alat ini dan alat `environment_*` dijelaskan di [Menyiapkan lingkungan](/id-ID/panduan-pengguna/panduan-praktis/lingkungan/).
-
-## Tidak diekspos melalui MCP
-
-Kalender dan rapat tidak memiliki alat MCP. Agen tidak dapat membaca kalender, rapat, transkrip, item tindakan, atau keputusan Anda. Ringkasan yang menghasilkan item tindakan dan keputusan berjalan sebagai [pipeline `meeting_summary`](/id-ID/panduan-pengguna/konsep/rapat/) bawaan, bukan sebagai alat yang dapat dipanggil agen.
-
 ## Gerbang alat berdasarkan mode
 
-Gerbang ditegakkan dua kali dari satu tabel (`ModeToolPolicy`): sekali di dispatcher MCP untuk adapter Claude Code dan sekali di registri harness bawaan. Panggilan yang diblokir mengembalikan alasannya.
+Setiap mode percakapan memiliki daftar izin. Satu tabel melayani endpoint MCP dan harness bawaan, dan panggilan yang diblokir mengembalikan alasannya.
 
 | Mode          | Permukaan alat                                                                                                                                                                                                                       |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `chat`        | Setiap alat yang terdaftar; tanpa daftar izin                                                                                                                                                                                         |
 | `plan`        | Daftar izin terkurasi. Tanpa penulisan worktree dan tanpa verba tiket `create` / `assign` / `delegate`, tetapi memori, artefak, todo, `submit_plan`, `exit_plan_mode`, dan verba penyelesaian tiket pada tiket yang dikirim diizinkan   |
 | `review`      | Daftar izin terkurasi: partisipasi tinjauan, komunikasi, pengambil konteks hanya-baca, dan seluruh rangkaian verba tiket termasuk `create_ticket` dan `assign_ticket`                                                                  |
@@ -312,15 +418,15 @@ Diizinkan di setiap mode terlepas dari daftar izin:
 
 | Himpunan             | Alat                                                                                                                                                                                                                                                              |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Memori dan artefak   | `search_memory`, `propose_fact`, `propose_policy`, `supersede_fact`, `supersede_policy`, `record_observation`, `update_my_notes`, `get_my_notes`, `list_memory_domains`, `list_policies`, `publish_artifact`, `revise_artifact`, `list_artifacts`, `get_artifact` |
+| Memori, artefak, dan dokumen | `search_memory`, `propose_fact`, `propose_policy`, `supersede_fact`, `supersede_policy`, `record_observation`, `update_my_notes`, `get_my_notes`, `list_memory_domains`, `list_policies`, `publish_artifact`, `revise_artifact`, `list_artifacts`, `get_artifact`, `list_documents`, `read_document`, `create_document`, `edit_document`, `delete_document` |
 | Graf kode            | `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`                                                                                                                                                                                       |
-| Mekanika run         | `search_tool_bm25`, `list_my_tools`, `todo_write`, `todo_read`                                                                                                                                                                                                    |
+| Mekanika run         | `search_tool_bm25`, `list_my_tools`, `todo_write`, `todo_read`, `ask_user`, `repl`, `wake_me`, `list_wakes`, `cancel_wake` |
 
-Berada di daftar izin tidak membuat sebuah alat dapat dipanggil, dan sebaliknya juga berlaku: kemampuan bertanya ke operator adalah alat **harness** (`ask_user`), sehingga sama sekali tidak pernah muncul di katalog MCP ini.
+Mode rencana dan tinjauan juga mengizinkan `environment_status` dan `environment_logs`. `repl` tidak memperluas apa pun: setiap panggilan yang dibuat skrip diperiksa terhadap daftar izin yang sama dengan namanya sendiri.
 
 ## Alat dengan gerbang persetujuan
 
-Sebuah alat dapat mendeklarasikan `requiresApproval`. Dispatcher kemudian membangun `ApprovalPayload` dan menampilkannya melalui `ConfirmationPort` sebelum alat berjalan; `cc_server` menyambungkan port itu, sehingga gerbangnya aktif.
+Alat dapat menyatakan `requiresApproval`: orang tersebut ditanya sebelum alat dijalankan.
 
 Alat terdaftar yang mendeklarasikannya: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
@@ -328,20 +434,19 @@ Secara independen, pagar pengaman tindakan terpadu menerapkan gerbang pada setia
 
 ## Kemampuan tanpa alat di baliknya
 
-Tidak setiap kemampuan dalam produk dapat dijangkau agen. Kemampuan ini tidak punya alat
-sama sekali, sehingga nama yang mungkin pernah Anda lihat dirujuk di tempat lain akan mengembalikan "unknown tool":
+Kemampuan berikut tidak memiliki alat, sehingga nama yang mungkin pernah Anda lihat dirujuk di tempat lain akan mengembalikan "unknown tool":
 
 | Kemampuan                                | Di mana ia berada sebagai gantinya                                                                                                     |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| -------------------------------------- | -------------------------------------------------------------------------------------------- |
 | Merekrut, memberhentikan, atau menyunting agen | UI agen. Tidak ada alat `hire_agent` / `fire_agent` / `update_agent`                                                              |
-| Membuat ruang kerja                      | `workspace.create` melalui RPC, khusus pemilik server, yang menyemai dan menstempel kepemilikan                                                               |
+| Membuat ruang kerja                    | Hanya dari aplikasi, khusus pemilik server                                                   |
 | Proyek (buat / daftar / perbarui / arsipkan) | UI tiket. Proyek adalah permukaan operator — lihat [Proyek](/id-ID/panduan-pengguna/panduan-praktis/proyek/)                        |
-| Mengajukan pertanyaan yang memblokir ke operator | Alat **harness** `ask_user`, bukan MCP. Alat ini merender formulir di dalam percakapan dan memblokir sampai ada jawaban         |
 | Diagnosis per agen                       | Tidak ada. Tidak ada `doctor` — lihat [Diagnosis agen](/id-ID/panduan-pengguna/panduan-praktis/diagnosis-agen/)                        |
-| Kalender dan rapat                       | RPC hanya untuk klien manusia (lihat di atas)                                                                                          |
+| Kalender dan rapat | Hanya aplikasi. Agen tidak dapat membaca kalender, rapat, transkrip, item tindak lanjut, atau keputusan Anda; ringkasan berasal dari [pipeline bawaan `meeting_summary`](/id-ID/panduan-pengguna/konsep/rapat/) |
 
 ## Lihat juga
 
 - [Gunakan Control Center sebagai server MCP](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/)
+- [Alat agen bawaan](/id-ID/panduan-pengguna/referensi/alat-agen/)
 - [Mode](/id-ID/panduan-pengguna/konsep/mode/)
 - [Pagar pengaman](/id-ID/panduan-pengguna/konsep/pagar-pengaman/)

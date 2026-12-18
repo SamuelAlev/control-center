@@ -2,48 +2,20 @@
 title: Reuniões e transcrição
 description: Como o Control Center grava uma chamada, a transcreve e a diariza no servidor e onde acontece o único passo que sai do host.
 slug: pt-PT/manual/conceitos/reunioes
-sourceHash: fdfe12492b68e91ffbd528eda3b1c940f5315dd6
+sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
 ---
 
-O Control Center consegue gravar uma chamada e devolver-lhe um relatório limpo —
-um resumo, tarefas e decisões — com reconhecimento de fala e separação de
-falantes a correr no seu próprio hardware. Pense no Granola, mas autoalojado e
-ligado ao mesmo espaço de trabalho onde vivem os seus agentes.
-
-:::caution[A gravação precisa de um modelo de voz e de reiniciar o servidor]
-A gravação e o ditado só começam depois de um modelo de fala (ASR) estar no
-disco **e** de o servidor ter sido reiniciado. Um arranque normal instala à força
-o modelo selecionado (Parakeet TDT 0.6B v3 por omissão) em segundo plano, mas o
-servidor resolve os caminhos dos modelos de voz exatamente uma vez, perto do
-início do arranque — minutos antes de essa transferência poder terminar. Depois
-de o modelo indicar que está instalado, reinicie o `cc_server`.
-Para escolher outra compilação, use Definições → Servidor → Modelos de voz e
-reunião — isso também exige um reinício.
-:::
+O Control Center consegue gravar uma chamada e devolver-lhe um relatório limpo (um resumo, tarefas e decisões) com reconhecimento de fala e separação de falantes a correr no seu próprio hardware, no mesmo espaço de trabalho onde vivem os seus agentes.
 
 ## O que é uma reunião
 
-Uma **reunião** é uma sessão gravada e transcrita. _Não_ é a mesma coisa que um
-[evento de calendário](/pt-PT/manual/conceitos/calendario/): um evento é um compromisso
-agendado sincronizado a partir do Google, enquanto uma reunião é algo que gravou
-de facto. Os dois podem estar ligados, uma vez que pode iniciar uma gravação a
-partir de um evento, mas continuam a ser registos distintos.
+**Uma reunião** é uma sessão gravada e transcrita. _Não_ é a mesma coisa que um [evento de calendário](/pt-PT/manual/conceitos/calendario/): um evento é um compromisso agendado sincronizado a partir do Google, enquanto uma reunião é algo que gravou de facto. Os dois podem estar ligados, uma vez que pode iniciar uma gravação a partir de um evento ou ligar uma depois, mas continuam a ser registos distintos.
 
-Todas as reuniões têm o âmbito do espaço de trabalho, tal como tudo o resto no
-Control Center. As reuniões gravadas num espaço de trabalho nunca aparecem
-noutro.
+Cada reunião pertence a um só espaço de trabalho e nunca aparece noutro.
 
 ## Onde acontece o trabalho
 
-«No dispositivo» é o instinto certo, mas o substantivo errado. O cliente capta o
-áudio e transmite tramas PCM16 a 16 kHz para a **máquina que executa o
-`cc_server`**. Esse host faz tudo o resto: escreve os WAV por canal em
-`<dataDir>/meetings/<meetingId>/`, transcreve num isolate de worker, filtra o
-eco e faz a diarização a posteriori. Num computador autónomo, esse host é a mesma
-máquina. Apontado a um servidor remoto, já não é — por isso «nada sai do meu
-portátil» só é verdade quando o servidor é o seu portátil.
-
-Há mais uma exceção, e é a importante.
+O cliente capta o áudio e transmite-o para a **máquina que executa o `cc_server`**. Esse host guarda o áudio, transcreve-o e separa os falantes. Num computador autónomo, esse host é a mesma máquina. Apontado a um servidor remoto, já não é, por isso «nada sai do meu portátil» só é verdade quando o servidor é o seu portátil.
 
 :::caution[O resumo sai do host]
 A transcrição e as suas notas são enviadas para o fornecedor de modelos para o
@@ -53,175 +25,56 @@ transcrição não puder sair do host, aponte o agente de resumo para um endpoin
 local (Ollama, LM Studio ou outro servidor local).
 :::
 
-Tudo antes do resumo — captura, transcrição, cancelamento de eco, diarização e
-correspondência de impressões de voz — corre no servidor sem qualquer chamada de
-rede.
+Tudo o que vem antes do resumo (captura, transcrição, cancelamento de eco, diarização e correspondência de impressões de voz) corre nas suas próprias máquinas: o cancelamento de eco na aplicação de desktop e o resto no anfitrião do servidor. Nenhum serviço externo é chamado.
 
-## Que modelos são incluídos
+## O modelo de fala
 
-Os modelos de **embedding, diarização e fala (ASR)** são instalados à força no
-primeiro arranque (ignorado numa demonstração), pelo que a separação de falantes
-e a gravação existem sem visitar as definições. O ASR continua a ser
-**selecionável** — ocupa várias centenas de megabytes e há quatro compilações no
-seletor. A fala ainda precisa de um reinício após essa primeira transferência,
-porque o transcritor resolve o seu modelo antes de a transferência poder
-terminar.
+A transcrição precisa de um modelo de fala no anfitrião do servidor. O servidor transfere o modelo selecionado no primeiro arranque, o Parakeet TDT 0.6B v3 (multilingue, cerca de 600 MB) por predefinição, mas só o carrega no arranque, por isso **a gravação e o ditado começam a funcionar depois do próximo reinício do servidor**. Escolha outro modelo em **Definições → Servidor → Modelos de voz e reunião**; alterá-lo também exige um reinício.
 
-As quatro entradas do seletor, que diferem em tamanho, cobertura de idiomas e
-precisão:
-
-- Parakeet TDT 0.6B v3 — multilingue, a predefinição recomendada (~600 MB)
-- Parakeet TDT 0.6B v2 — inglês (~480 MB)
-- Whisper large-v3-turbo — multilingue (~626 MB)
-- Whisper base.en — apenas inglês, a pequena predefinição histórica (~198 MB)
-
-Os modelos são os únicos artefactos que o servidor obtém em tempo de execução;
-todas as bibliotecas nativas vêm incluídas no pacote.
+| Modelo | Tamanho |
+| ------------------------------------- | ------- |
+| Parakeet TDT 0.6B v3 (multilingue) | ~600 MB |
+| Parakeet TDT 0.6B v2 (inglês) | ~480 MB |
+| Whisper large-v3-turbo (multilingue) | ~626 MB |
+| Whisper base.en | ~198 MB |
 
 ## Como funciona a captura
 
-Uma reunião grava **dois canais de áudio em simultâneo**:
+Uma reunião grava **dois canais de áudio em simultâneo**: o seu microfone e a saída de áudio da reunião, captada sem driver (taps do Core Audio no macOS, loopback WASAPI no Windows, um monitor do PipeWire ou do PulseAudio no Linux). Como os canais são separados, a transcrição sabe desde o início quais as palavras que são suas (**Você**) e quais são as de todos os outros (**Outros**).
 
-- **O utilizador («me»)**: o seu microfone.
-- **Os outros («them»)**: a saída de áudio da reunião, captada por um loopback
-  sem controladores — taps de processo/dispositivo do Core Audio no macOS,
-  loopback WASAPI no Windows e um monitor PipeWire / PulseAudio no Linux.
+A sua própria voz também volta dos altifalantes para o microfone. A aplicação de desktop cancela esse eco antes de enviar o áudio, e recusa começar uma gravação se o seu cancelador de eco não conseguir carregar; o servidor descarta depois as linhas da transcrição que repetem o outro canal.
 
-Como os dois canais são captados separadamente, a transcrição fica atribuída por
-falante desde o início: as suas palavras são marcadas com `me` e todos os que
-estão na chamada são marcados com `them`.
-
-A sua própria voz passa da saída do sistema de volta para o microfone e, de outro
-modo, seria transcrita duas vezes. Dois filtros impedem isso. O **AEC3 ao nível
-do sinal corre em todas as gravações em modo remoto e é obrigatório** — se a
-biblioteca AEC nativa não conseguir carregar, a gravação recusa-se a iniciar em
-vez de transmitir silenciosamente um microfone poluído pelo eco. (O modo
-presencial não tem referência do lado remoto contra a qual cancelar, pelo que aí
-o AEC é uma passagem direta.) Além disso, um filtro de eco ao nível do texto do
-lado do host corre em todas as plataformas.
-
-Todo o processamento de microfone ao nível do sistema operativo está
-deliberadamente desativado. Ativar o cancelamento de eco ou o ganho automático do
-próprio sistema no macOS muda o microfone para Voice Processing I/O, o que nesta
-compilação matava tanto o microfone _como_ o tap de áudio do sistema.
+A aplicação web também grava: capta o seu microfone e o áudio de um separador ou ecrã partilhado. A partilha **tem de** incluir áudio, o que a partilha de ecrã completo do Safari, do Firefox e do macOS não consegue fornecer.
 
 ## Transcrição e diarização
 
-Enquanto grava, o áudio é descodificado em **janelas deslizantes** — cortadas
-numa breve cauda de silêncio ou ao atingir um comprimento máximo de janela —
-fora da thread da interface. Cada janela torna-se um segmento de transcrição
-marcado por falante, com deslocamentos em milissegundos.
+Enquanto grava, o áudio é transcrito em janelas curtas, pelo que a transcrição ao vivo fica atrasada em relação à fala um ou dois segundos. Uma janela que nunca ultrapassa um limiar de silêncio é ignorada, por isso um falante consistentemente muito baixo não produz transcrição nenhuma.
 
-As janelas que nunca ultrapassaram um limite RMS são ignoradas **sem serem sequer
-descodificadas**, porque um modelo de fala interpreta o silêncio como tokens de
-não-fala alucinados e a descodificação desperdiça CPU. A consequência prática: um
-falante consistentemente muito baixo não produz transcrição. Se alguém aparecer
-sem nada, verifique o nível de entrada antes de culpar o modelo.
-
-Depois de parar, a **diarização** corre offline sobre a gravação e divide o canal
-remoto em falantes individuais (`Person 1`, `Person 2`, …) que pode renomear. O
-número de falantes é inferido a partir de um limiar de agrupamento, não de uma
-contagem que defina — por isso é um artefacto do limiar e um falante baixo ou
-sobreposto pode ser fundido com um vizinho. A transcrição é apresentada como
-linhas `[mm:ss] SPEAKER: text`.
+Depois de parar, a **diarização** separa o outro canal em falantes individuais (`Person 1`, `Person 2`, …) que pode renomear. O número de falantes é inferido, não definido, por isso um falante de voz baixa ou sobreposto pode ser fundido com um vizinho.
 
 ## Perfis de voz
 
-Renomear um falante faz mais do que etiquetar uma transcrição. O Control Center
-pode guardar a impressão de voz do falante como um **perfil de voz**, para o
-reconhecer automaticamente em reuniões futuras. Quando dá um nome a um falante
-diarizado, é-lhe perguntado se quer guardar a impressão de voz; se guardar, esta
-é integrada num centroide acumulado para esse nome e comparada com novos falantes
-por semelhança de cosseno, para que a mesma pessoa apareça com o seu nome da
-próxima vez sem ter de a reetiquetar.
-
-Os perfis de voz têm o âmbito do espaço de trabalho e nunca atravessam a
-fronteira. Faça a gestão deles em **Definições → Espaço de trabalho → Reuniões**.
-Renomear um falante que já tinha sido guardado anula o registo do nome antigo e
-oferece-se para registar o novo; eliminar um perfil remove a impressão de voz
-guardada, mas deixa intactos quaisquer nomes já aplicados a reuniões anteriores.
+Quando dá nome a um falante diarizado, é-lhe perguntado se quer guardar a sua impressão de voz como **um perfil de voz**, para que o Control Center o reconheça pelo nome em reuniões futuras. Os perfis de voz pertencem ao espaço de trabalho; gira-os em **Definições → Espaço de trabalho → Reuniões**. Eliminar um perfil deixa intactos os nomes já aplicados a reuniões anteriores.
 
 ## O pipeline de resumo
 
-Quando uma gravação para, o servidor publica um
-`MeetingRecordingStopped` [evento de domínio](/pt-PT/manual/conceitos/eventos-de-dominio/). O modelo de pipeline integrado **`meeting_summary`** é
-acionado por esse evento. O gravador não espera por ele; a reunião limita-se a
-transitar pelo seu ciclo de vida de estados:
+Quando uma gravação para, executa-se o [pipeline](/pt-PT/manual/conceitos/pipelines/) integrado **`meeting_summary`**. A reunião passa de **A gravar** para **A processar** e depois para **Concluído** (ou **Falhou**).
 
-```
-recording → processing → done
-```
+O agente de resumo recebe o título, as suas notas soltas e a transcrição. O **modelo de nota de reunião** do espaço de trabalho, escolhido ao gravar e gerido em **Definições → Espaço de trabalho → Reuniões**, molda o que ele escreve. Devolve notas melhoradas, um resumo, tarefas (cada uma com um responsável opcional) e decisões, que vão para os seus próprios separadores. Se o agente não devolver nada utilizável, a transcrição é mantida, para que nunca perca o registo.
 
-O agente de resumo recebe o título, as suas notas ao vivo aproximadas e a
-transcrição, e devolve **JSON estruturado**. As secções que escreve são
-determinadas pelo **modelo de notas de reunião ativo** do espaço de trabalho
-(Definições → Espaço de trabalho → Reuniões); o modelo ativo aplica-se a resumos
-novos e a resumos reexecutados. Os passos de persistência do pipeline escrevem
-então esse JSON em linhas distintas:
+Os agentes não têm nenhuma ferramenta para ler reuniões ou transcrições. As decisões chegam-lhes indiretamente, como factos de memória.
 
-- `enhancedNotes` e `summary` → as notas da reunião
-- cada tarefa → uma linha `MeetingActionItem` (conteúdo, responsável, ligação opcional a ticket)
-- cada decisão → uma linha `MeetingDecision`
+## Deteção automática
 
-As tarefas e as decisões **nunca** são extraídas de markdown de forma livre,
-apenas dos arrays estruturados do agente. Se uma execução não produzir saída
-estruturada, os passos de persistência são ignorados e a transcrição em bruto é
-mantida como alternativa, para nunca perder o registo. Nada no pipeline marca a
-reunião como `done` — é um único reconciliador que o faz a partir do evento
-terminal da execução, para que a falha de um passo irmão não deixe uma reunião
-meio escrita que já parece terminada.
+No desktop, a página **Reuniões** pode reparar numa reunião do seu calendário ou de uma aplicação de videochamada em execução e oferecer-se para a gravar. Veja [Deixe a aplicação oferecer gravação](/pt-PT/manual/guias/gravar-reuniao/#deixar-a-aplicação-oferecer-a-gravação).
 
-:::note[Os agentes não conseguem ler as suas reuniões]
-Não existem ferramentas MCP de reuniões nem de calendário. Um agente ligado por
-[MCP](/pt-PT/manual/guias/servidor-mcp/) não consegue listar reuniões, ler uma transcrição nem
-ver tarefas e decisões — esses dados chegam aos clientes humanos apenas por RPC.
-As decisões chegam indiretamente aos agentes, como factos de memória no domínio
-`decisions`.
-:::
+## Onde fica o áudio
 
-## Onde aparecem as reuniões
-
-| Superfície                | O que mostra                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------- |
-| `/meetings`            | A lista de reuniões, com contagens de tarefas e decisões                            |
-| `/meetings/record`     | O HUD de gravação em direto: as suas notas de um lado e a transcrição em fluxo do outro |
-| `/meetings/:meetingId` | O detalhe de uma reunião: separadores Notas, Transcrição, Tarefas e Decisões                |
-| Definições → Espaço de trabalho → Reuniões | Modelos de notas e perfis de voz guardados para este espaço de trabalho                  |
-
-## Plataformas suportadas
-
-A captura não precisa de controladores nas três plataformas de computador (taps
-do Core Audio no macOS, WASAPI no Windows e PipeWire no Linux).
-
-**O cliente web também grava**, algo que o enquadramento no computador do resto
-desta página pode esconder: o navegador obtém o microfone através de
-`getUserMedia` e o áudio da reunião através de `getDisplayMedia` (partilha de
-ecrã), reduz a amostragem para PCM16 a 16 kHz e transmite para o mesmo host. Aí
-aplicam-se três ressalvas:
-
-- A superfície partilhada **tem** de transportar uma faixa de áudio. O Safari, o
-  Firefox e a partilha de ecrã inteiro do macOS não fornecem nenhuma, e a
-  gravação recusa-se a iniciar.
-- Não há AEC3 nativo. O cancelamento de eco do próprio navegador é pedido no
-  microfone; o filtro de eco de texto do lado do host continua a correr. O HUD
-  mostra um medidor de nível de entrada alimentado pelo PCM do microfone.
-- Refazer resumo e cancelar o processamento só existem no computador.
-
-A ação **Entrar e gravar** do calendário só existe no computador e indica-o
-claramente na web, mesmo que o próprio fluxo de gravação do ecrã de reuniões
-funcione aí.
-
-:::caution[Eliminar uma reunião deixa o seu áudio para trás]
-Eliminar uma reunião remove apenas as suas linhas da base de dados. O diretório
-de áudio por canal retido `<dataDir>/meetings/<meetingId>/` nunca é limpo — não
-existe política de retenção, limite de tamanho nem varrimento de GC para ele.
-Recuperar esse espaço em disco é uma tarefa manual no host do servidor.
-:::
+O áudio gravado fica no anfitrião do servidor em `<dataDir>/meetings/<meetingId>/`, que é o que a barra de reprodução da reunião reproduz. Não há limite de retenção; libertar esse disco é uma tarefa manual no anfitrião.
 
 ## Ver também
 
+- [Gravar e resumir uma reunião](/pt-PT/manual/guias/gravar-reuniao/)
 - [Calendário e agendamento](/pt-PT/manual/conceitos/calendario/): gravar uma reunião diretamente a partir de um evento de calendário
 - [Pipelines e automatização](/pt-PT/manual/conceitos/pipelines/): o motor por trás de `meeting_summary`
-- [Tickets e delegação](/pt-PT/manual/conceitos/tickets/): ligar as tarefas de uma reunião a tickets
-- [Eventos de domínio](/pt-PT/manual/conceitos/eventos-de-dominio/): `MeetingRecordingStopped` e `MeetingStartingSoon`
-- [Gravar e resumir uma reunião](/pt-PT/manual/guias/gravar-reuniao/)
+- [Tickets e delegação](/pt-PT/manual/conceitos/tickets/): transformar os itens de ação de uma reunião em tickets

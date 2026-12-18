@@ -2,16 +2,10 @@
 title: Nhánh một cuộc hội thoại
 description: Thử một hướng khác từ một điểm trước đó mà không đánh mất hướng bạn đang có, rồi tách nhánh hoặc xuất những gì bạn muốn giữ lại.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/nhanh-hoi-thoai
-sourceHash: 2c64e4e499d6095eca7ee38ee3fbe490210ee4ec
+sourceHash: 376708fd513e2fc214383b1e05caece508b55e59
 ---
 
-Hướng dẫn này chỉ cho bạn cách quay lại một điểm trước đó trong cuộc hội thoại và rẽ nó sang một hướng khác — mà vẫn giữ nguyên đường đi bạn đã rời bỏ.
-
-## Một điều duy nhất đáng biết
-
-**Tạo nhánh không ghi gì cả.** Một cuộc hội thoại là một cây tin nhắn với một con trỏ ở đầu ngọn, và quay lại chỉ là di chuyển con trỏ đó. Không gì bị xóa, không gì bị ẩn, và chuyển ngược lại cũng chỉ là một lần di chuyển con trỏ nữa.
-
-Đó là lý do vì sao việc sửa một prompt rồi chạy lại là an toàn ở đây: câu trả lời mà bạn đang đối chiếu vẫn còn nguyên.
+**Tạo nhánh không ghi gì cả.** Một cuộc hội thoại là một cây tin nhắn với một con trỏ ở đầu ngọn, và quay lại chỉ là di chuyển con trỏ đó.
 
 ## Xem các nhánh
 
@@ -19,9 +13,7 @@ Hướng dẫn này chỉ cho bạn cách quay lại một điểm trước đó
 /tree
 ```
 
-Trình điều hướng liệt kê mọi tin nhắn, thụt lề tại mỗi điểm rẽ, với đường đi hiện tại được đánh dấu **Trên nhánh này**. Một cuộc hội thoại chưa từng tách nhánh vẫn hiển thị như danh sách phẳng vốn có — nhìn vào trình điều hướng chẳng tốn gì cho đến khi có thứ gì đó để điều hướng.
-
-Mỗi dòng có hai hành động.
+Bộ điều hướng liệt kê mọi tin nhắn, thụt lề tại mỗi nhánh rẽ, với đường dẫn hiện tại được đánh dấu **Trên nhánh này**.
 
 | Hành động                       | Tác dụng                                                  |
 | ------------------------------- | --------------------------------------------------------- |
@@ -35,21 +27,11 @@ Mỗi dòng có hai hành động.
 3. **Tiếp tục từ đây.**
 4. Nhập prompt mới.
 
-Phần tiếp nối cũ vẫn còn trong cây; `/tree` giờ sẽ hiển thị hai đường đi từ điểm đó, và bạn có thể chuyển qua lại giữa chúng thoải mái.
-
-:::note[Đường đi bạn rời bỏ vẫn còn đó]
-Tạo nhánh không ẩn hay xóa bất cứ thứ gì. `/tree` liệt kê mọi đường đi, đánh dấu đường hiện tại là **Trên nhánh này**, và chính là cách bạn chuyển đổi.
-:::
-
 ## Tách nhánh: mang nó đi nơi khác
 
-Tách nhánh sao chép đường đi vào một **cuộc hội thoại mới** trong cùng không gian. Dùng cách này khi hai hướng sẽ ngày càng rẽ xa nhau và bạn muốn chúng song song với nhau thay vì phải chuyển qua lại.
-
-Bản sao có các id tin nhắn hoàn toàn mới. Hai cuộc hội thoại dùng chung các hàng sẽ cho thấy những tin nhắn về sau của nhau, đúng điều mà việc tách nhánh sinh ra để ngăn chặn.
+Tách nhánh sao chép đường dẫn vào một **cuộc hội thoại mới** trong cùng space.
 
 ## Hoàn nguyên so với tạo nhánh
-
-Đây là hai công cụ khác nhau và sự khác biệt giữa chúng rất quan trọng.
 
 |                     | Hoàn nguyên                                        | Tạo nhánh                       |
 | ------------------- | -------------------------------------------------- | ------------------------------- |
@@ -57,26 +39,26 @@ Bản sao có các id tin nhắn hoàn toàn mới. Hai cuộc hội thoại dù
 | **worktree**        | Được cuộn lại về ảnh chụp nhanh của lượt đó         | Không bị đụng tới                |
 | Hoàn tác            | **Hoàn tác hoàn nguyên** khôi phục cả lô            | Di chuyển con trỏ ngược lại      |
 
-Hoàn nguyên là thứ bạn cần khi agent đã thay đổi những *tệp* mà bạn muốn lấy lại. Tạo nhánh là thứ bạn cần khi cuộc hội thoại đi sai hướng nhưng các tệp vẫn ổn.
-
-Việc hoàn nguyên cũng di chuyển đầu nhánh, nên tin nhắn tiếp theo của bạn tiếp nối từ đúng chỗ thay vì từ một cái đuôi mà không ai còn nhìn thấy nữa.
+Hoàn nguyên là thứ bạn cần khi agent đã thay đổi các *tệp* mà bạn muốn lấy lại. Tạo nhánh là thứ bạn cần khi cuộc hội thoại đi sai hướng nhưng các tệp vẫn ổn. Hoàn nguyên từ một tin nhắn bằng **Hoàn nguyên về đây**; chỉnh sửa một tin nhắn bạn đã gửi cũng đưa ra cùng đường đi (**Hoàn nguyên về đó**); xem [Trò chuyện với agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chat-voi-agent/#chỉnh-sửa-tin-nhắn-đã-gửi).
 
 ## Mang nó ra khỏi ứng dụng
 
 ### `/export`
 
-Ghi ra một **tệp HTML khép kín**: toàn bộ cuộc hội thoại cùng những thẻ công cụ có thể thu gọn, cho thấy mỗi lời gọi được truyền vào gì và trả về gì. Không cần bảng định kiểu, không cần script, không cần dịch vụ lưu trữ ảnh — nó chạy được từ một chiếc USB và vẫn chạy được sau năm năm nữa.
+Ghi ra một **tệp HTML khép kín**: toàn bộ cuộc hội thoại cùng những thẻ công cụ có thể thu gọn, cho thấy mỗi lời gọi được truyền vào gì và trả về gì.
 
 - **Máy tính để bàn:** `Documents/ControlCenter/exports/`, có gắn dấu thời gian nên lần xuất thứ hai không ghi đè lần đầu.
 - **Web:** một bản tải xuống từ trình duyệt.
 
 ### `/dump`
 
-Sao chép bản tường thuật vào clipboard dưới dạng markdown, với các lời gọi công cụ nằm trong những khối có thể thu gọn. Đây chính là thứ để dán vào một issue.
+Sao chép bản tường thuật vào clipboard dưới dạng markdown, với các lời gọi công cụ nằm trong những khối có thể thu gọn.
 
-Phần lập luận được cố ý bỏ ra ngoài: đó là chỗ nháp của mô hình, còn báo cáo lỗi là thứ do con người đọc.
+## Hướng dẫn liên quan
 
-## Liên quan
+- [Chat với một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chat-voi-agent/)
+- [Lệnh slash](/vi-VN/so-tay/tham-chieu/lenh-slash/): `/tree`, `/export`, `/dump`
 
-- [Lịch sử hội thoại](/vi-VN/so-tay/khai-niem/lich-su-hoi-thoai/) — vì sao cây chỉ là một lần di chuyển con trỏ, và việc khôi phục thực sự lấy lại những gì
-- [Lệnh slash](/vi-VN/so-tay/tham-chieu/lenh-slash/) — `/tree`, `/export`, `/dump`
+## Khái niệm liên quan
+
+- [Lịch sử hội thoại](/vi-VN/so-tay/khai-niem/lich-su-hoi-thoai/): vì sao cây chỉ là một lần di chuyển con trỏ, và việc khôi phục thực sự lấy lại những gì

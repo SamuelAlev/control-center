@@ -1,3 +1,4 @@
+import 'package:cc_domain/features/pr_review/domain/entities/pr_comment_hidden_reason.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/reaction_group.dart';
 
 /// PrInlineSyncState.
@@ -42,6 +43,8 @@ class PrInlineEntry {
     DateTime? createdAt,
     this.serverCommentId,
     this.reactions = const [],
+    this.bodyHtml,
+    this.hiddenReason,
   }) : createdAt = createdAt ?? DateTime.now();
 
   /// Identifier.
@@ -57,6 +60,11 @@ class PrInlineEntry {
   /// Body.
   final String body;
 
+  /// The forge's HTML rendering of [body] for a synced comment, when it
+  /// carries pre-signed attachment URLs (see `PrCodeReviewComment.bodyHtml`).
+  /// Null for a local entry.
+  final String? bodyHtml;
+
   /// When created.
   final DateTime createdAt;
 
@@ -66,6 +74,10 @@ class PrInlineEntry {
   /// Reactions on the synced review comment (empty for local entries).
   final List<ReactionGroup> reactions;
 
+  /// Why the synced comment is hidden on the forge, or null while it is shown
+  /// (always null for a local entry).
+  final PrCommentHiddenReason? hiddenReason;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -73,10 +85,12 @@ class PrInlineEntry {
           runtimeType == other.runtimeType &&
           id == other.id &&
           author == other.author &&
-          body == other.body;
+          body == other.body &&
+          bodyHtml == other.bodyHtml &&
+          hiddenReason == other.hiddenReason;
 
   @override
-  int get hashCode => Object.hash(id, author, body);
+  int get hashCode => Object.hash(id, author, body, bodyHtml, hiddenReason);
 
   @override
   String toString() => 'PrInlineEntry($id, $author)';
@@ -99,6 +113,8 @@ class PrInlineEntry {
       createdAt: createdAt ?? this.createdAt,
       serverCommentId: serverCommentId ?? this.serverCommentId,
       reactions: reactions ?? this.reactions,
+      bodyHtml: bodyHtml,
+      hiddenReason: hiddenReason,
     );
   }
 }

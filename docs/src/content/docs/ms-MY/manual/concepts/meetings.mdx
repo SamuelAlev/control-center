@@ -2,51 +2,20 @@
 title: Mesyuarat dan transkripsi
 description: Bagaimana Control Center merakam panggilan, mentranskrip dan melakukan diarisasi padanya di pelayan, serta di mana satu-satunya langkah yang meninggalkan hos itu berada.
 slug: ms-MY/manual-pengguna/konsep/mesyuarat
-sourceHash: fdfe12492b68e91ffbd528eda3b1c940f5315dd6
+sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
 ---
 
-Control Center boleh merakam panggilan dan mengembalikan kepada anda penulisan
-yang kemas — ringkasan, item tindakan dan keputusan — dengan pengecaman
-pertuturan dan pengasingan penutur berjalan pada perkakasan anda sendiri.
-Bayangkan Granola, tetapi dihoskan sendiri dan bersambung ke ruang kerja yang
-sama tempat ejen anda berada.
-
-:::caution[Rakaman memerlukan model suara dan permulaan semula pelayan]
-Rakaman dan imlak bermula selepas model pertuturan (ASR) berada pada cakera
-**dan** pelayan telah dimulakan semula. But biasa memasang secara paksa model
-yang dipilih (Parakeet TDT 0.6B v3 secara lalai) di latar belakang, tetapi
-pelayan menyelesaikan laluan model suara tepat sekali berhampiran permulaan but
-— beberapa minit sebelum muat turun itu boleh selesai. Selepas model melaporkan
-dirinya dipasang, mulakan semula `cc_server`.
-Untuk memilih binaan yang berbeza, gunakan Tetapan → Pelayan → Model suara &
-mesyuarat — itu juga memerlukan permulaan semula.
-:::
+Control Center boleh merakam panggilan dan mengembalikan kepada anda penulisan yang kemas — ringkasan, item tindakan dan keputusan — dengan pengecaman pertuturan dan pengasingan penutur berjalan pada perkakasan anda sendiri, dalam ruang kerja yang sama tempat ejen anda berada.
 
 ## Apakah itu mesyuarat
 
-Satu **mesyuarat** ialah sesi yang dirakam dan ditranskrip. Ia _bukan_ perkara
-yang sama dengan [acara kalendar](/ms-MY/manual-pengguna/konsep/kalendar/): acara
-ialah komitmen berjadual yang disegerakkan daripada Google, manakala mesyuarat
-ialah sesuatu yang anda benar-benar rakam. Kedua-duanya boleh dipautkan, kerana
-anda boleh memulakan rakaman daripada acara, tetapi ia kekal sebagai rekod yang
-berasingan.
+Satu **mesyuarat** ialah sesi yang dirakam dan ditranskrip. Ia _bukan_ perkara yang sama dengan [acara kalendar](/ms-MY/manual-pengguna/konsep/kalendar/): acara ialah komitmen berjadual yang disegerakkan daripada Google, manakala mesyuarat ialah sesuatu yang anda benar-benar rakam. Kedua-duanya boleh dipautkan, kerana anda boleh memulakan rakaman daripada acara atau memautkannya kemudian, tetapi ia kekal sebagai rekod yang berasingan.
 
-Setiap mesyuarat terikat pada ruang kerja, seperti segala-galanya dalam Control
-Center. Mesyuarat yang dirakam dalam satu ruang kerja tidak pernah muncul dalam
-ruang kerja yang lain.
+Setiap mesyuarat terikat pada satu ruang kerja dan tidak pernah muncul dalam ruang kerja yang lain.
 
 ## Di mana kerja berlaku
 
-"Pada peranti" ialah naluri yang betul tetapi kata nama yang salah. Klien
-menangkap audio dan menstrim bingkai PCM16 16 kHz ke **mesin yang menjalankan
-`cc_server`**. Hos itu melakukan segala-galanya yang lain: ia menulis WAV setiap
-saluran di bawah `<dataDir>/meetings/<meetingId>/`, mentranskrip dalam isolat
-pekerja, menapis gema dan melakukan diarisasi selepas kejadian. Pada desktop
-yang berdiri sendiri, hos itu ialah mesin yang sama. Apabila dihalakan ke
-pelayan jauh, ia bukan — jadi "tiada apa-apa yang meninggalkan komputer riba
-saya" hanya benar apabila pelayan itu ialah komputer riba anda.
-
-Terdapat satu lagi pengecualian dan itulah yang penting.
+Klien menangkap audio dan menstrimkannya ke **mesin yang menjalankan `cc_server`**. Hos itu menyimpan audio, mentranskripsinya dan memisahkan penutur. Pada desktop yang berdiri sendiri, hos itu ialah mesin yang sama. Apabila dihalakan ke pelayan jauh, ia bukan, jadi "tiada apa-apa yang meninggalkan komputer riba saya" hanya benar apabila pelayan itu ialah komputer riba anda.
 
 :::caution[Ringkasan meninggalkan hos]
 Transkrip dan nota anda dihantar kepada penyedia model yang mana ejen peringkas
@@ -56,174 +25,56 @@ meninggalkan hos, halakan ejen peringkas ke titik akhir setempat (Ollama, LM
 Studio, atau pelayan setempat yang lain).
 :::
 
-Segala-galanya sebelum ringkasan — tangkapan, transkripsi, pembatalan gema,
-diarisasi, pemadanan cap suara — berjalan pada pelayan tanpa panggilan
-rangkaian.
+Segala-galanya sebelum ringkasan — tangkapan, transkripsi, pembatalan gema, diarisasi, pemadanan cap suara — berjalan pada mesin anda sendiri: pembatalan gema dalam apl desktop, selebihnya pada hos pelayan. Tiada perkhidmatan luar dipanggil.
 
-## Model yang disertakan
+## Model pertuturan
 
-Model **embedding, diarisasi dan pertuturan (ASR)** dipasang secara paksa pada
-but pertama (dilangkau dalam mod demo), jadi pengasingan penutur dan rakaman
-sudah tersedia tanpa perlu melawat tetapan. ASR masih **boleh dipilih** — saiznya
-beberapa ratus megabait, dan empat binaan disertakan dalam pemilih. Pertuturan
-masih memerlukan satu permulaan semula selepas muat turun pertama itu, kerana
-pentranskrip menyelesaikan modelnya sebelum pengambilan itu boleh selesai.
+Transkripsi memerlukan model pertuturan pada hos pelayan. Pelayan memuat turun model yang dipilih pada boot pertama, Parakeet TDT 0.6B v3 (berbilang bahasa, kira-kira 600 MB) secara lalai, tetapi ia hanya mengambil model itu semasa permulaan, jadi **rakaman dan dikte mula berfungsi selepas pelayan dimulakan semula seterusnya**. Pilih model lain dalam **Tetapan → Pelayan → Model suara & mesyuarat**; menukarnya juga memerlukan permulaan semula.
 
-Empat entri pemilih itu, yang berbeza dari segi saiz, liputan bahasa dan
-ketepatan:
-
-- Parakeet TDT 0.6B v3 — multibahasa, lalai yang disyorkan (~600 MB)
-- Parakeet TDT 0.6B v2 — bahasa Inggeris (~480 MB)
-- Whisper large-v3-turbo — multibahasa (~626 MB)
-- Whisper base.en — bahasa Inggeris sahaja, lalai sejarah yang kecil (~198 MB)
-
-Model ialah satu-satunya artifak yang diambil oleh pelayan pada masa jalan;
-setiap pustaka natif disertakan dalam bundel.
+| Model                                 | Saiz    |
+| ------------------------------------- | ------- |
+| Parakeet TDT 0.6B v3 (berbilang bahasa)   | ~600 MB |
+| Parakeet TDT 0.6B v2 (Bahasa Inggeris)        | ~480 MB |
+| Whisper large-v3-turbo (berbilang bahasa) | ~626 MB |
+| Whisper base.en                       | ~198 MB |
 
 ## Bagaimana tangkapan berfungsi
 
-Satu mesyuarat merakam **dua saluran audio serentak**:
+Mesyuarat merakam **dua saluran audio serentak**: mikrofon anda, dan output audio mesyuarat, ditangkap tanpa pemacu (Core Audio taps pada macOS, WASAPI loopback pada Windows, monitor PipeWire atau PulseAudio pada Linux). Oleh kerana saluran itu berasingan, transkrip tahu dari awal perkataan mana milik anda (**Anda**) dan yang mana milik orang lain (**Lain-lain**).
 
-- **Anda ("me")**: mikrofon anda.
-- **Mereka ("them")**: output audio mesyuarat, ditangkap oleh loopback tanpa
-  pemacu — tap proses/peranti Core Audio pada macOS, loopback WASAPI pada
-  Windows, pemantau PipeWire / PulseAudio pada Linux.
+Suara anda sendiri juga bocor daripada pembesar suara kembali ke mikrofon. Apl desktop membatalkan gema itu sebelum ia menghantar audio, dan enggan memulakan rakaman jika pembatal gemanya tidak dapat dimuatkan; pelayan kemudian menggugurkan baris transkrip yang mengulangi saluran lain.
 
-Kerana kedua-dua saluran ditangkap secara berasingan, transkrip diatribusikan
-kepada penutur sejak awal: perkataan anda ditag `me`, semua orang dalam
-panggilan ditag `them`.
-
-Suara anda sendiri meresap daripada output sistem kembali ke mikrofon dan jika
-tidak akan ditranskrip dua kali. Dua penapis menghalangnya. Pada peringkat
-isyarat, **AEC3 berjalan pada setiap rakaman mod jauh dan wajib ada** — jika
-pustaka AEC natif tidak dapat dimuatkan, rakaman enggan bermula daripada
-menstrim secara senyap mikrofon yang tercemar gema. (Mod bersemuka tiada rujukan
-hujung jauh untuk dibatalkan, jadi AEC di situ bertindak sebagai laluan terus
-identiti.) Di atas itu, penapis gema peringkat teks di sisi hos berjalan pada
-setiap platform.
-
-Semua pemprosesan mikrofon pada peringkat OS dilumpuhkan dengan sengaja.
-Mengaktifkan pembatalan gema atau auto-gain platform itu sendiri pada macOS
-menukar mikrofon kepada Voice Processing I/O, yang dalam binaan ini mematikan
-kedua-dua mikrofon _dan_ tap audio sistem.
+Apl web juga merakam: ia mengambil mikrofon anda dan audio tab atau skrin yang dikongsi. Perkongsian **mesti** merangkumi audio, yang tidak dapat disediakan oleh Safari, Firefox dan perkongsian skrin penuh macOS.
 
 ## Transkripsi dan diarisasi
 
-Semasa anda merakam, audio dinyahkod dalam **tetingkap bergolek** — dipotong
-pada kesenyapan hujung yang pendek, atau pada panjang tetingkap maksimum — di
-luar benang UI. Setiap tetingkap menjadi segmen transkrip bertag penutur dengan
-offset milisaat.
+Semasa anda merakam, audio ditranskrip dalam tetingkap pendek, jadi transkrip langsung ketinggalan daripada pertuturan sebanyak sesaat atau dua. Tetingkap yang tidak pernah melepasi ambang senyap dilangkau, jadi penutur yang sentiasa sangat perlahan tidak menghasilkan sebarang transkrip.
 
-Tetingkap yang tidak pernah melepasi ambang RMS dilangkau **tanpa dinyahkod
-sama sekali**, kerana model pertuturan memaparkan kesenyapan sebagai token bukan
-pertuturan yang dihalusinasi dan penyahkodan itu membazir CPU. Akibat
-praktikalnya: penutur yang sentiasa sangat perlahan tidak menghasilkan transkrip.
-Jika seseorang kembali kosong, semak tahap inputnya sebelum menyalahkan model.
-
-Selepas anda berhenti, **diarisasi** berjalan di luar talian ke atas rakaman dan
-memecahkan saluran jauh kepada penutur individu (`Person 1`, `Person 2`, …) yang
-boleh anda namakan semula. Bilangan penutur disimpulkan daripada ambang
-pengelompokan, bukan daripada kiraan yang anda tetapkan — jadi ia ialah artifak
-ambang dan penutur yang perlahan atau bertindih boleh dicantumkan ke dalam
-jirannya. Transkrip dipaparkan sebagai baris `[mm:ss] SPEAKER: text`.
+Selepas anda berhenti, **diarisasi** memecahkan saluran lain kepada penutur individu (`Person 1`, `Person 2`, …) yang boleh anda namakan semula. Bilangan penutur disimpulkan, bukan ditetapkan, jadi penutur yang perlahan atau bertindih boleh digabungkan dengan jirannya.
 
 ## Profil suara
 
-Menamakan semula penutur melakukan lebih daripada sekadar melabel satu transkrip.
-Control Center boleh menyimpan cap suara penutur sebagai **profil suara**, supaya
-ia mengenali mereka secara automatik dalam mesyuarat akan datang. Apabila anda
-menamakan penutur hasil diarisasi, anda ditanya sama ada mahu menyimpan cap suara
-itu; jika ya, ia dicampurkan ke dalam sentroid yang berjalan untuk nama tersebut
-dan dipadankan dengan penutur baharu melalui keserupaan kosinus, jadi orang yang
-sama muncul dengan namanya pada kali berikutnya tanpa anda melabelnya semula.
-
-Profil suara terikat pada ruang kerja dan tidak pernah melepasi sempadannya.
-Uruskannya di **Tetapan → Ruang kerja → Mesyuarat**. Menamakan semula penutur
-yang pernah disimpan akan menyahdaftar nama lama dan menawarkan untuk mendaftarkan
-nama baharu; memadam profil membuang cap suara yang tersimpan tetapi membiarkan
-mana-mana nama yang sudah digunakan pada mesyuarat lalu tidak terjejas.
+Apabila anda menamakan penutur yang didiarisasi, anda ditanya sama ada hendak menyimpan cap suara mereka sebagai **profil suara**, supaya Control Center mengenali mereka mengikut nama dalam mesyuarat akan datang. Profil suara tergolong pada ruang kerja; urus di **Tetapan → Ruang kerja → Mesyuarat**. Memadam profil membiarkan nama yang sudah digunakan pada mesyuarat lalu kekal utuh.
 
 ## Pipeline ringkasan
 
-Apabila rakaman berhenti, pelayan menerbitkan `MeetingRecordingStopped`
-[acara domain](/ms-MY/manual-pengguna/konsep/acara-domain/). Templat pipeline
-terbina **`meeting_summary`** dicetuskan oleh acara itu. Perakam tidak
-menunggunya; mesyuarat hanya melalui kitaran hayat statusnya:
+Apabila rakaman berhenti, **`meeting_summary`** [pipeline](/ms-MY/manual-pengguna/konsep/pipeline/) terbina dalam berjalan. Mesyuarat bergerak daripada **Merakam** kepada **Memproses** kepada **Selesai** (atau **Gagal**).
 
-```
-recording → processing → done
-```
+Ejen ringkasan menerima tajuk, nota kasar anda dan transkrip. **Templat nota mesyuarat ruang kerja**, dipilih semasa anda merakam dan diurus di **Tetapan → Ruang kerja → Mesyuarat**, membentuk apa yang ditulisnya. Ia memulangkan nota yang dipertingkatkan, ringkasan, item tindakan (setiap satu dengan pemilik pilihan) dan keputusan, yang masuk ke tab masing-masing. Jika ejen tidak memulangkan apa-apa yang boleh digunakan, transkrip dikekalkan, supaya anda tidak pernah kehilangan rekod.
 
-Ejen peringkas menerima tajuk, nota langsung kasar anda dan transkrip, lalu
-mengembalikan **JSON berstruktur**. Bahagian yang ditulisnya dibentuk oleh
-**templat nota mesyuarat aktif** ruang kerja itu (Tetapan → Ruang kerja →
-Mesyuarat); templat aktif terpakai pada ringkasan baharu dan yang dijalankan
-semula. Langkah simpan pipeline kemudian menulis JSON itu ke baris yang
-berasingan:
+Ejen tidak mempunyai alat untuk membaca mesyuarat atau transkrip. Keputusan sampai kepada mereka secara tidak langsung, sebagai fakta memori.
 
-- `enhancedNotes` dan `summary` → nota mesyuarat
-- setiap item tindakan → baris `MeetingActionItem` (kandungan, pemilik, pautan tiket pilihan)
-- setiap keputusan → baris `MeetingDecision`
+## Pengesanan automatik
 
-Item tindakan dan keputusan **tidak pernah** dihuraikan daripada markdown bentuk
-bebas, hanya daripada tatasusunan berstruktur ejen. Jika sesuatu larian tidak
-menghasilkan output berstruktur, langkah simpan dilangkau dan transkrip mentah
-disimpan sebagai sandaran, jadi anda tidak pernah kehilangan rekod itu. Tiada
-apa-apa dalam pipeline menandakan mesyuarat sebagai `done` — satu
-pengrekonsiliasi tunggal melakukannya daripada acara terminal larian itu, jadi
-kegagalan langkah bersebelahan tidak boleh menggantung mesyuarat yang separuh
-tertulis yang sudah kelihatan selesai.
+Pada desktop, halaman **Mesyuarat** boleh mengesan mesyuarat daripada kalendar anda atau apl persidangan yang sedang berjalan, dan menawarkan untuk merakamnya. Lihat [Biarkan apl menawarkan rakaman](/ms-MY/manual-pengguna/panduan-cara/rakam-mesyuarat/#benarkan-apl-menawarkan-rakaman).
 
-:::note[Ejen tidak boleh membaca mesyuarat anda]
-Tiada alat MCP untuk mesyuarat atau kalendar. Ejen yang disambungkan melalui
-[MCP](/ms-MY/manual-pengguna/panduan-cara/pelayan-mcp/) tidak boleh menyenaraikan
-mesyuarat, membaca transkrip, atau melihat item tindakan dan keputusan — data itu
-sampai kepada klien manusia melalui RPC sahaja. Keputusan memang sampai kepada
-ejen secara tidak langsung, sebagai fakta memori dalam domain `decisions`.
-:::
+## Tempat audio disimpan
 
-## Di mana mesyuarat muncul
-
-| Permukaan              | Apa yang dipaparkan                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------------- |
-| `/meetings`            | Senarai mesyuarat, dengan kiraan item tindakan dan keputusan                          |
-| `/meetings/record`     | HUD rakaman langsung: nota anda di satu sisi, transkrip penstriman di sisi yang lain |
-| `/meetings/:meetingId` | Butiran mesyuarat: tab Nota, Transkrip, Item tindakan dan Keputusan                   |
-| Tetapan → Ruang kerja → Mesyuarat | Templat nota dan profil suara tersimpan untuk ruang kerja ini               |
-
-## Sokongan platform
-
-Tangkapan tidak memerlukan pemacu pada ketiga-tiga platform desktop (tap Core
-Audio pada macOS, WASAPI pada Windows, PipeWire pada Linux).
-
-**Klien web turut merakam**, yang mungkin tersembunyi oleh pembingkaian desktop
-sepanjang halaman ini: pelayar mengambil mikrofon anda melalui `getUserMedia`
-dan audio mesyuarat melalui `getDisplayMedia` (kongsi skrin), menurunkan sampel
-kepada PCM16 16 kHz dan menstrim ke hos yang sama. Tiga kaveat terpakai di situ:
-
-- Permukaan yang dikongsi **mesti** membawa trek audio. Safari, Firefox dan
-  perkongsian skrin penuh macOS tidak menghasilkan trek sedemikian dan rakaman
-  enggan bermula.
-- Tiada AEC3 natif. Pembatalan gema pelayar sendiri diminta pada mikrofon;
-  penapis gema teks di sisi hos masih berjalan. HUD menunjukkan meter tahap input
-  yang dipacu oleh PCM mikrofon.
-- Jalankan semula ringkasan dan batal pemprosesan hanya tersedia pada desktop.
-
-Tindakan **Sertai dan rakam** pada kalendar hanya tersedia pada desktop dan
-menyatakannya dengan jelas pada web, walaupun aliran rakaman skrin mesyuarat itu
-sendiri berfungsi di sana.
-
-:::caution[Memadam mesyuarat meninggalkan audionya]
-Memadam mesyuarat hanya membuang baris pangkalan datanya. Direktori audio setiap
-saluran yang dikekalkan `<dataDir>/meetings/<meetingId>/` tidak pernah
-dibersihkan — tiada polisi penyimpanan, had saiz, atau sapuan GC untuknya.
-Menuntut semula cakera itu ialah kerja manual pada hos pelayan.
-:::
+Audio yang dirakam kekal pada hos pelayan di bawah `<dataDir>/meetings/<meetingId>/`, yang dimainkan oleh bar main balik mesyuarat. Tiada had pengekalan; menuntut semula cakera itu ialah kerja manual pada hos.
 
 ## Lihat juga
 
+- [Rakam dan ringkaskan mesyuarat](/ms-MY/manual-pengguna/panduan-cara/rakam-mesyuarat/)
 - [Kalendar dan penjadualan](/ms-MY/manual-pengguna/konsep/kalendar/): rakam mesyuarat terus daripada acara kalendar
 - [Pipeline dan automasi](/ms-MY/manual-pengguna/konsep/pipeline/): enjin di sebalik `meeting_summary`
-- [Tiket dan perwakilan](/ms-MY/manual-pengguna/konsep/tiket/): pautkan item tindakan mesyuarat kepada tiket
-- [Acara domain](/ms-MY/manual-pengguna/konsep/acara-domain/): `MeetingRecordingStopped` dan `MeetingStartingSoon`
-- [Rakam dan ringkaskan mesyuarat](/ms-MY/manual-pengguna/panduan-cara/rakam-mesyuarat/)
+- [Tiket dan perwakilan](/ms-MY/manual-pengguna/konsep/tiket/): tukar item tindakan mesyuarat menjadi tiket

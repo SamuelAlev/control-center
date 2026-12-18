@@ -2,244 +2,47 @@
 title: Afstandsbediening en mobiel
 description: Hoe de telefoon je server bereikt via directe of via een broker bemiddelde end-to-end-versleutelde verbindingen, en het gelaagde toegangsmodel dat dat bereik beperkt houdt.
 slug: nl-NL/handleiding/concepten/afstandsbediening
-sourceHash: cb6a1ecae8bc1c410e872649d26d3cae127003f6
+sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
 ---
 
-Control Center is een desktopapp, maar het werk dat het volgt stopt niet wanneer
-je van je bureau weggaat. **Afstandsbediening** koppelt je telefoon aan je
-`cc_server`, met **[Remote](https://remote.usectrl.dev/)**, de bijbehorende app
-op remote.usectrl.dev, zodat je de fleet vanaf daar kunt volgen: berichten en
-tickets lezen, een agent antwoorden en je nieuwsfeed triëren via een
-end-to-end-versleutelde verbinding. De telefoon en `cc_server` zijn vertrouwde
-plaintext-eindpunten; een relay draagt alleen versleutelde applicatierecords.
+**Afstandsbediening** koppelt je telefoon aan je `cc_server` met **[Remote](https://remote.usectrl.dev/)**, de companion-app op remote.usectrl.dev, zodat je goedkeuringen kunt beantwoorden, agents kunt volgen en sturen, tickets kunt triëren en pull requests kunt reviewen zonder achter je bureau te zitten. Wat je daar kunt doen, staat beschreven in [Control Center op je telefoon gebruiken](/nl-NL/handleiding/gidsen/gebruik-op-telefoon/). Deze pagina legt uit hoe de verbinding werkt en wat haar veilig houdt.
 
-Zie het als een metgezel van het deck die vooral leest. Het is niet bedoeld om
-de volledige desktopclient te vervangen.
+## Hoe de telefoon de server bereikt
 
-:::note[Twee verschillende clients op afstand]
-De telefoonmetgezel en de volledige **webbuild** (of een desktop die naar een
-externe server wijst) kunnen rechtstreeks verbinden met `cc_server` of een via
-een broker bemiddelde WebSocket-relay gebruiken. Beide routes vereisen dezelfde
-versleutelde sessie; de telefoon biedt een kleinere set bewerkingen dan de
-volledige client. Zie
-[Deployment en clients](/nl-NL/handleiding/concepten/deployment/) voor hoe de clients verschillen.
-:::
+Een koppeling bevat een **verbindingsdescriptor**: elk pad naar de server (LAN, tailnet, publieke `wss://`, relay) plus de identiteitsvingerafdruk van de server. De telefoon probeert ze en gebruikt de beste die bereikbaar is. Als geen ervan bereikbaar is, loopt hij via een **relay**: de server treedt toe tot een op uitnodiging afgeschermde kamer op een relaybroker, en gekoppelde clients treden daartoe toe met kortlevende toegangstokens.
 
-## Transport
+Elke sessie, direct of via relay, is end-to-end versleuteld tussen de telefoon en de server. De relay stuurt records door die hij niet kan ontsleutelen, maar hij ziet IP-adressen, groottes en timing en kan verkeer laten vallen of vertragen. De server en de diensten waarmee hij praat, zien nog steeds je inhoud, en versleuteling onderweg versleutelt geen gegevens die op de server zijn opgeslagen.
 
-De telefoon bereikt `cc_server` via een WebSocket: ofwel een directe verbinding
-(loopback, LAN, tailnet of `wss://`), ofwel een ruimte waarvoor een uitnodiging
-nodig is op een signaleringsbroker. Beide routes vereisen een geauthenticeerde,
-end-to-end-versleutelde sessie; de broker stuurt alleen zijn versleutelde
-records door. Er is geen peer-to-peer-datakanaal.
-
-## Wat de telefoon kan doen
-
-De gekoppelde telefoon bereikt een klein, bewust gekozen deel van het oppervlak
-van de server:
-
-- **Lezen**: tickets, agenten, ruimtes en hun berichten, en je nieuwsfeed
-- **Antwoorden**: een bericht in een ruimte sturen, een ticket bijwerken of
-  toewijzen, een artikel als gelezen of bewaard markeren
-- **Een playbook uitvoeren**: een opgeslagen planningssjabloon met zijn
-  parameters instantiëren. Dit _stelt alleen_ een plan voor; er wordt niets
-  uitgevoerd of besteed tot een operator het in Plan Studio op een volledige
-  client goedkeurt
-- **Van werkruimte wisselen**, via de eigen kiezer van de telefoon
-
-Dat is ongeveer alles. Een telefoon is een **principal met minder rechten** dan
-een volledige client. Hij kan geen processen starten, geen LLM-budget besteden,
-niet naar GitHub pushen en geen werkruimtes aanmaken. Zie
-[het toegangsmodel](#het-toegangsmodel) voor hoe dat wordt afgedwongen in plaats
-van alleen bedoeld.
-
-## Hoe de verbinding tot stand komt
-
-Als de telefoon de server niet rechtstreeks kan bereiken, gebruikt de verbinding
-een **relay met een broker**: de server voegt zich als eigenaar bij één ruimte
-waarvoor een uitnodiging nodig is op een `wss://`-broker en gekoppelde clients
-voegen zich met tijdgebonden toegangstokens bij die ruimte. Drie onderdelen komen
-samen:
-
-| Onderdeel                | Rol                                                                                                                                                                                                                                                                             |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Remote (telefoonapp)** | De bijbehorende webapp, standaard gehost op `remote.usectrl.dev`, of zelf gehost. Laadt in een browser en houdt de koppelingsregistratie bij in IndexedDB.                                                                                                                      |
-| **Relay-broker**         | Een stateless `wss://`-relay (`cc_signaling_server`) die N-weg-ruimtes host. Stuurt versleutelde records door zonder het koppelingsgeheim of app-plaintext, maar ziet routerings-id's, IP's, recordgroottes en timing. |
-| **`cc_server`**          | De eigenaar van de ruimte. Beantwoordt de aanroepen van de telefoon via dezelfde dispatcher die elke andere client gebruikt.                                                                                                                                                    |
-
-Een koppelingsaanbod bevat een **verbindingsdescriptor** met elke route naar de
-server (LAN, tailnet, publieke `wss://`, relay) plus de identiteitsvingerafdruk.
-De resolver van de telefoon kiest de best bereikbare route. De server
-ondertekent de versleutelde handshake en de client pint de vingerafdruk vast.
-Controleer bij de eerste verbinding de vingerafdruk aan de hand van een QR-code
-of een andere vertrouwde bron: een eerste ondertekende identiteit alleen bewijst
-niet welke server je hebt bereikt. Een gewijzigde pin wordt geweigerd in plaats
-van stilzwijgend opnieuw vertrouwd. De relay draagt ciphertext wanneer er geen
-directe route bestaat, maar kan de verbinding nog steeds onderbreken of
-vertragen.
-
-## Wat de koppelingspayload is
-
-De koppeling wordt vanuit de app aangemaakt en als deeplink afgeleverd; zie
-[Een apparaat koppelen](/nl-NL/handleiding/gidsen/apparaat-koppelen/) voor de procedure. De anatomie is
-hier wat telt.
+## De koppelingslink
 
 ```
 https://<pwa-host>/#<payload>
 ```
 
-De payload reist mee in het **fragment** van de URL, het deel na `#` dat
-browsers niet meesturen in het HTTP-verzoek aan de PWA-host. Hij bevat alles wat
-de telefoon nodig heeft om de server te bereiken en te bewijzen wie hij is: de
-verbindingsdescriptor (elke route plus de identiteitsvingerafdruk), een nieuw
-aangemaakte apparaat-id, een 32-byte vooraf gedeelde sleutel en een
-vervalstempel. De telefoon decodeert hem, slaat lokaal een
-koppelingsregistratie op en verwijdert het fragment uit de URL. De code van de
-webapp kan het fragment lezen, dus gebruik een vertrouwde app-host en behandel
-de link als een geheim.
+De payload reist mee in het **fragment** van de URL, het deel na `#` dat browsers niet naar de host van de pagina sturen. Het bevat de verbindingsdescriptor, een nieuwe apparaat-id, een koppelingssleutel en een vervaldatum. De telefoon slaat de koppeling op het apparaat op en verwijdert het fragment uit de adresbalk. De eigen code van de app kan het fragment lezen, dus gebruik een vertrouwde app-host en behandel de link als een geheim.
 
-Er zijn twee payloadvormen en ze zijn **niet uitwisselbaar**. De telefoon-QR die
-het koppelingspaneel in de app aanmaakt, is de v2 `PairingPayload` hierboven,
-gericht op de Remote PWA-host. `cc_server pair --client-url` levert een
-v1-link (`{s, i, k}` — server-URL, apparaat-id, sleutel) voor de **web**- en
-**desktop**client: open hem in een browser, of plak hem op de desktop bij
-**Een koppelingslink plakken**. Dit zijn koppelingsgegevensformaten, geen
-transport-fallbacks: beide clients moeten het huidige versleutelde
-sessieprotocol ondersteunen.
+Er zijn twee linkvormen en ze zijn **niet uitwisselbaar**. De QR-code van de telefoon onder **Instellingen → Jij → Je apparaten** is de volledige verbindingsdescriptor hierboven, voor de Remote-app. `cc_server pair --client-url` drukt een eenvoudigere link af (serverurl, apparaat-id en sleutel) voor de **web**- en **desktop**-clients. Beide referenties verlopen na 30 dagen, en beleid voor apparaatleeftijd en inactiviteit op serverniveau kan ze eerder beëindigen.
 
-Ze verschillen ook in levensduur, wat makkelijk mis te gaan is:
-
-| Aangemaakt door                          | Verval van referenties                    |
-| ---------------------------------------- | ----------------------------------------- |
-| Koppelingspaneel in de app (`pairing.mint`) | 30 dagen, altijd                       |
-| `cc_server pair` op de opdrachtregel     | Geen verval gecodeerd; serverbeleid blijft van toepassing |
-
-Serverbreed beleid voor maximale apparaatleeftijd en idle-time-out kan beide
-referenties eerder weigeren. Geen van beide koppelingsformaten omzeilt dat
-beleid.
+Bij het eerste gebruik vraagt de telefoon je de server te bevestigen en legt daarna zijn vingerafdruk vast. Een server wiens identiteit later verandert, wordt geweigerd; koppel opnieuw via een vertrouwd kanaal als je hem echt hebt vervangen.
 
 ## Het toegangsmodel
 
-Een gekoppeld apparaat is **geauthenticeerd maar niet vertrouwd**. Verschillende
-onafhankelijke controles voorkomen dat een goedgekeurde (of gelektte) koppeling
-volledige controle over de server wordt.
+Een gekoppeld apparaat is **geauthenticeerd, niet vertrouwd**. Verschillende onafhankelijke controles voorkomen dat een gelekte koppeling volledige controle over de server wordt:
 
-### 1. Lidmaatschap, niet de koppeling, is de grens
-
-Een geldige koppelingssleutel bewijst _welk apparaat_ je bent. Wat je mag lezen
-of wijzigen, wordt bepaald door je **werkruimterol**, die bij elke afzonderlijke
-aanroep opnieuw wordt bepaald, en door rechten per repo voor alles wat
-repo-inhoud blootstelt. Een apparaat met een volkomen geldige sleutel dat
-toebehoort aan een gebruiker die geen lid is van de genoemde werkruimte, wordt
-geweigerd met "Not a member of this workspace".
-
-De minimumrol volgt uit het soort bewerking, tenzij die zijn eigen rol aangeeft:
-lezen vereist `guest`, mutaties vereisen `member`, destructieve bewerkingen
-vereisen `admin`.
-
-### 2. Een telefoon is een lager sessieniveau
-
-Naast de rolcontrole heeft een telefoonsessie minder mogelijkheden dan een
-desktop- of websessie. Bewerkingen die als alleen-voor-volledige-clients zijn
-aangemerkt, worden voor een telefoon geweigerd voordat de handler draait,
-ongeacht hoe bevoorrecht de gebruiker erachter is: het aanmaken, opvragen,
-hernoemen en intrekken van apparaatkoppelingen; het lezen en instellen van
-tunnelverbindingen; serverback-up en export/import van werkruimtes;
-procesdetectie en het doden van processen; adaptertests; serverinstellingen;
-SSO-beheer; fleet-beheer; en het overnemen of teruggeven van een draaiende
-agent.
-
-### 3. Een allow-list met standaard weigeren
-
-Specifiek voor het MCP-tooloppervlak (`tools/call`) bepaalt een allow-list die
-standaard weigert welke tools de telefoon mag aanroepen. Alles wat niet op de
-lijst staat, wordt geweigerd voordat het draait. De lijst leunt zwaar op lezen
-en observeren, plus een handvol **alleen lokale** schrijfacties — een bericht,
-een ticketupdate, een artikelmarkering — die geen LLM-budget besteden, geen
-proces starten en geen extern systeem aanraken.
-
-Geweigerd is bijvoorbeeld: een agent raadplegen, een AI-review starten, een
-agent doden, een review naar GitHub publiceren, agenten aannemen of ontslaan,
-een werkruimte aanmaken.
-
-### 4. Werkruimtebereik per aanroep
-
-De server heeft **geen** "huidige werkruimte". Hij is bewust stateless: elke
-aanroep met werkruimtebereik moet zijn doel-`workspace_id` in zijn argumenten
-noemen, en de dispatcher weigert de aanroep direct wanneer die ontbreekt of een
-werkruimte noemt die de server niet geregistreerd heeft — voordat er iets een
-database opent. Een telefoon kan dus nooit het bereik van een andere client
-overnemen of daarin afdrijven, en een vreemde werkruimte noemen helpt ook niet,
-want de lidmaatschapscontrole in controle 1 geldt nog steeds. Dit is dezelfde
-[werkruimte-isolatie](/nl-NL/handleiding/concepten/werkruimtes/)-invariant die de rest van het
-product afdwingt.
-
-### 5. End-to-end-encryptie op directe en via relay verlopen verbindingen
-
-Elke directe of via een relay verlopen clientsessie vereist een ondertekende
-Noise-handshake. De koppelingssleutel authenticeert die handshake; verse efemere
-sleutels leiden de verkeerssleutels af in plaats van de koppelingssleutel
-gebruiken om elk frame te verzegelen. De server ondertekent zijn identiteit in
-de uitwisseling en de client controleert zijn opgeslagen
-vingerafdruk-pin. Er is geen plaintext- of oudere-client-fallback. Een
-relay-toegangstoken krijgt een client alleen een ruimte in; het kan de records
-niet ontsleutelen.
-
-Een referentie die de app aanmaakt, is tijdgebonden aan 30 dagen; daarna laat de
-verbindingscontrole hem mislukken en moet de telefoon opnieuw koppelen. Intrekken
-gebeurt live: de server houdt de apparaattabel in de gaten en verbreekt de open
-sessies van een ingetrokken apparaat binnen enkele seconden in plaats van te
-wachten op de volgende verbinding.
-
-### 6. Snelheidsbeperking per principal
-
-Een limiter met een schuivend venster beperkt het verkeer van remote tools tot
-120 aanroepen per minuut, met een strakkere sublimiet van 30 per minuut op de
-muterende werkwoorden. Het budget hoort bij de **principal, niet bij de
-sessie**: drie van je apparaten putten uit één tegoed, dus een gekaapte client
-kan geen extra ruimte kopen door meer sessies te openen en één luidruchtig lid
-kan de anderen niet uithongeren.
-
-### 7. Een broker die geen app-inhoud kan lezen
-
-De relay-broker host tijdelijke, uitnodigingsgebonden ruimtes en stuurt
-versleutelde records door zonder app-plaintext of koppelingssleutels. Hij ziet
-wel IP-adressen, ruimte- en peer-id's, recordgroottes, timing en de levensduur
-van de verbinding, en kan verkeer laten vallen of vertragen. De gekoppelde
-client en de gekozen `cc_server` zijn de plaintext-eindpunten; de
-serveroperator en diensten waarnaar hij inhoud stuurt, kunnen die inhoud zien.
-Versleuteling tijdens transport versleutelt servergegevens in rust niet.
+- **Lidmaatschap is de grens.** De koppeling bewijst welk apparaat je bent. Wat je mag lezen of wijzigen, komt uit je rol in de werkruimte die elk verzoek noemt, bij elke aanroep gecontroleerd, en uit je repositorytoegangen voor alles wat code toont. Een apparaat waarvan de gebruiker geen lid is, wordt geweigerd met „Geen lid van deze werkruimte".
+- **Een telefoon is een lager niveau.** Bewerkingen die voor volledige clients zijn gereserveerd, worden voor een telefoon geweigerd, welke rol de gebruiker ook heeft: beheer van gekoppelde apparaten, back-ups en exports, single sign-on, MCP-servers, omgevingen, proces- en fleetbeheer, en het overnemen van een lopende agent.
+- **Weinig MCP-tools.** Als de telefoon MCP-tools aanroept, wordt alleen een korte toegestane lijst van ticket-, agent-, ruimte- en berichttools aangeboden.
+- **Snelheidslimieten per persoon.** Verkeer via de afstandsbediening is begrensd op 120 aanroepen per minuut, waarvan 30 wijzigingen, gedeeld over alle apparaten van één persoon.
+- **Directe intrekking.** Wanneer je een apparaat intrekt, vallen zijn open sessies binnen enkele seconden weg.
 
 ## Live-updates
 
-Eenmaal gekoppeld ontvangt de telefoon **live-updates** als
-notificatieframes — nieuwe agentberichten, tickets die aan jou zijn toegewezen,
-statuswijzigingen — die de eigen meldingen van de desktop spiegelen. De server
-controleert het werkruimtelidmaatschap voordat hij een gebeurtenis naar een
-sessie doorstuurt. De client filtert die al geautoriseerde gebeurtenissen
-vervolgens tot de werkruimte waarnaar je kijkt; dat weergavefilter is niet de
-toegangsgrens.
-
-## Waar het te vinden is
-
-| Oppervlak                                                                           | Wat het toont                                                                                             |
-| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **Instellingen → Jij → Je apparaten** (`/workspaces/:workspaceId/settings/you/devices`) | Gekoppelde clients met live-status, plus **Een nieuwe client koppelen** (webbrowser, desktopapp of telefoon) en intrekken |
-
-Hetzelfde paneel maakt koppelingen voor een tweede browser of desktopapp, niet
-alleen voor telefoons — de flow is identiek, alleen de deeplink verschilt.
-
-::::note
-Afstandsbediening is server-side en wordt **niet** via MCP beschikbaar gesteld.
-De telefoon praat via zijn versleutelde directe of via een relay verlopen
-verbinding met de eigen dispatcher van de server; hij is geen MCP-client van een
-externe server.
-::::
+Een gekoppelde telefoon ontvangt dezelfde live-updates als de desktop: nieuwe berichten van agenten, tickets die aan jou zijn toegewezen, goedkeuringen die wachten. De server stuurt een gebeurtenis alleen door voor een werkruimte waarvan je lid bent. Met achtergrondmeldingen ingeschakeld ontvangt de telefoon ook meldingen als de app gesloten is; die bevatten geen berichttekst.
 
 ## Zie ook
 
+- [Control Center op je telefoon gebruiken](/nl-NL/handleiding/gidsen/gebruik-op-telefoon/)
+- [Een apparaat koppelen](/nl-NL/handleiding/gidsen/apparaat-koppelen/)
+- [Deployment en clients](/nl-NL/handleiding/concepten/deployment/): waar de telefoon zich bevindt tussen de clients
 - [Werkruimtes en isolatie](/nl-NL/handleiding/concepten/werkruimtes/): het bereik per aanroep waarop dit leunt
 - [Multiplayer — identiteit, lidmaatschap en aanwezigheid](/nl-NL/handleiding/concepten/multiplayer/): rollen, lidmaatschap en reporechten
-- [Deployment en clients](/nl-NL/handleiding/concepten/deployment/): waar afstandsbediening zich bevindt tussen de clientniveaus
-- [Architectuur](/nl-NL/handleiding/concepten/architectuur/): waar afstandsbediening zich bevindt in de stack
-- [Een apparaat koppelen](/nl-NL/handleiding/gidsen/apparaat-koppelen/)

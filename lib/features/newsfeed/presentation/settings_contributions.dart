@@ -10,8 +10,8 @@ import 'package:control_center/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// What `newsfeed` puts into settings: the cards under the Newsfeed heading
-/// of You → General. The newsfeed is per person, so it follows them, not the
+/// What `newsfeed` puts into settings: the cards of
+/// You → Newsfeed. The newsfeed is per person, so it follows them, not the
 /// server: how articles open, content blocking with its filter lists and
 /// trusted sites, and the feed registry.
 const List<SettingsSectionContribution> newsfeedSettingsSections = [
@@ -41,70 +41,58 @@ const List<SettingsSectionContribution> newsfeedSettingsSections = [
   ),
 ];
 
-/// What the settings search finds of the newsfeed cards on You → General.
+/// What the settings search finds of the newsfeed cards on You → Newsfeed.
 /// The feeds the reader adds are RSS or Atom, so those names find them too.
 const List<SettingsSearchEntry> newsfeedSettingsSearchEntries = [
   SettingsSearchEntry(
-    pageId: 'you.general',
-    sectionId: 'newsfeed',
+    pageId: 'you.newsfeed',
     title: _readerLabel,
   ),
   SettingsSearchEntry(
-    pageId: 'you.general',
-    sectionId: 'newsfeed',
+    pageId: 'you.newsfeed',
     title: _openInAppLabel,
     detail: _openInAppLabelDetail,
   ),
   SettingsSearchEntry(
-    pageId: 'you.general',
-    sectionId: 'newsfeed',
+    pageId: 'you.newsfeed',
     title: _blockAdsLabel,
     detail: _blockAdsLabelDetail,
   ),
   SettingsSearchEntry(
-    pageId: 'you.general',
-    sectionId: 'newsfeed',
+    pageId: 'you.newsfeed',
     title: _filterListsLabel,
   ),
   SettingsSearchEntry(
-    pageId: 'you.general',
-    sectionId: 'newsfeed',
+    pageId: 'you.newsfeed',
     title: _trustedSitesLabel,
   ),
   SettingsSearchEntry(
-    pageId: 'you.general',
-    sectionId: 'newsfeed',
+    pageId: 'you.newsfeed',
     title: _addTrustedSiteLabel,
   ),
   SettingsSearchEntry(
-    pageId: 'you.general',
-    sectionId: 'newsfeed',
+    pageId: 'you.newsfeed',
     title: _addFeedLabel,
   ),
   SettingsSearchEntry(
-    pageId: 'you.general',
-    sectionId: 'newsfeed',
+    pageId: 'you.newsfeed',
     title: _refreshAllLabel,
   ),
   SettingsSearchEntry(
-    pageId: 'you.general',
-    sectionId: 'newsfeed',
+    pageId: 'you.newsfeed',
     title: _feedUrlLabel,
   ),
   SettingsSearchEntry(
-    pageId: 'you.general',
-    sectionId: 'newsfeed',
+    pageId: 'you.newsfeed',
     title: _userAgentLabel,
     detail: _userAgentLabelDetail,
   ),
   SettingsSearchEntry.named(
-    pageId: 'you.general',
-    sectionId: 'newsfeed',
+    pageId: 'you.newsfeed',
     name: 'RSS',
   ),
   SettingsSearchEntry.named(
-    pageId: 'you.general',
-    sectionId: 'newsfeed',
+    pageId: 'you.newsfeed',
     name: 'Atom',
   ),
 ];
@@ -113,13 +101,11 @@ const List<SettingsSearchEntry> newsfeedSettingsSearchEntries = [
 /// shows. The filter lists are a count of rules, with nothing to name.
 const List<SettingsSearchSource> newsfeedSettingsSearchSources = [
   SettingsSearchSource(
-    pageId: 'you.general',
-    sectionId: 'newsfeed',
+    pageId: 'you.newsfeed',
     names: _feedNames,
   ),
   SettingsSearchSource(
-    pageId: 'you.general',
-    sectionId: 'newsfeed',
+    pageId: 'you.newsfeed',
     names: _trustedSites,
   ),
 ];

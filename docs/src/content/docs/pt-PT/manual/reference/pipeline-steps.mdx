@@ -1,69 +1,116 @@
 ---
 title: Passos de pipeline
-description: Referência dos tipos de passo de pipeline, das chaves de corpo dos passos, da respetiva configuração e dos resultados dos passos.
+description: Referência dos tipos de passos de pipeline, da biblioteca de nós, das chaves de corpo dos passos, da sua configuração e dos resultados dos passos.
 slug: pt-PT/manual/referencia/passos-de-pipeline
-sourceHash: 0d2876bc1ac359f4d2cfe94902bd5f924d19d5d5
+sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
 ---
 
 Um passo de pipeline tem dois eixos independentes:
 
 - **Tipo** (`StepKind`) — como o motor _agenda_ o passo em relação aos respetivos disparadores.
-- **Chave de corpo** (`BuiltInBodyKeys`) — que closure de corpo registada _executa_ o trabalho do passo.
+- **Chave de corpo** — que corpo registado _executa_ o trabalho do passo.
 
 ## Tipos de passo
 
-Definido em `packages/cc_domain/lib/features/pipelines/domain/entities/step_kind.dart`.
-
 | Tipo       | Semântica de agendamento                                                                                                                                                                                                                 |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `trigger`  | Ponto de entrada obrigatório — exatamente um por modelo, sempre o primeiro nó. Não faz trabalho próprio; o que inicia a execução (manual / evento / agendamento) é registado em separado como linhas `PipelineTrigger`. O seu corpo é o no-op `pipeline.trigger`. |
-| `listen`   | Dispara quando todos os passos de origem (em `StepTrigger.sourceStepIds`) terminam.                                                                                                                                                       |
-| `join`     | Dispara quando todos os passos em `waitForStepIds` atingem o estado terminal.                                                                                                                                                            |
-| `router`   | Ramificação condicional — o corpo devolve `StepResult.route(key)`, que dispara apenas a aresta a jusante cuja `routeKey` corresponde; os ramos não selecionados são marcados como ignorados.                                              |
-| `forEach`  | Agendado como `listen` (dispara quando todos os `sourceStepIds` terminam). É o corpo registado `flow.forEach` que itera; o motor não cria um passo filho por item.                                                                        |
-| `terminal` | Sentinela do agendador sem corpo. A execução do pipeline conclui-se quando um passo terminal termina.                                                                                                                                     |
+| ---------- | -------------------- |
+| `trigger`  | Um nó de início, um por gatilho (manual, agendamento, webhook ou evento). Não faz trabalho; o seu corpo é o `pipeline.trigger` sem operação. Uma execução entra no início que corresponde ao que a iniciou e ignora as ligações dos outros. |
+| `listen`   | Executa-se quando todos os passos de entrada tiverem concluído. Se um passo de entrada for ignorado, ou um router seguir outro ramo, este passo também é ignorado. O editor chama-lhe **Iniciar quando: Qualquer passo de entrada termina**. |
+| `join`     | Executa-se quando todos os passos que espera atingiram um estado terminal, incluindo os ignorados. O editor chama-lhe **Iniciar quando: Todos os passos de entrada terminaram**. |
+| `router`   | Ramificação condicional: o corpo devolve uma chave de rota, e só a aresta de saída com essa chave dispara; os outros ramos são ignorados. |
+| `forEach`  | Agendado como `listen`. O corpo `flow.forEach` é que itera; o motor não cria um passo filho por item. |
+| `terminal` | Sentinela do agendador sem corpo. A execução do pipeline conclui-se quando um passo terminal é alcançado por um ramo concluído. O editor adiciona-o e liga-o por si. |
+
+## Biblioteca de nós
+
+As entradas da **Biblioteca de nós** do editor, com o tipo e o corpo que cada uma acrescenta. Os gatilhos ficam na sua própria secção **Gatilhos**; ver [Configurar gatilhos de pipeline](/pt-PT/manual/guias/disparadores-de-pipeline/).
+
+| Id da paleta             | Nome                          | Grupo        | Tipo     | Chave de corpo |
+| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
+| `bash.script`            | Script bash                   | Código       | listen   | `pipeline.bashScript` |
+| `bash.clonePr`           | Clonar ramo do PR             | Revisão de PR | listen   | `pipeline.bashScript` (predefinição de script: `gh pr view`, depois `gh repo clone` do ramo de origem) |
+| `messaging.createSpace`  | Abrir conversa                | Mensagens    | listen   | `messaging.createSpace` |
+| `prReview.comment`       | Publicar comentário de PR     | Revisão de PR | listen   | `prReview.comment` |
+| `prompt.reviewer`        | Revisor (prompt)              | Revisão de PR | listen   | `conversation.promptAgent` (predefinição de prompt de revisor) |
+| `prompt.join`            | Consolidar (join)             | Agentes      | join     | `conversation.promptAgent` (predefinição de prompt de consolidação) |
+| `prompt.custom`          | Prompt personalizado          | Agentes      | listen   | `conversation.promptAgent` |
+| `goal.pursue`            | Perseguir um objetivo         | Agentes      | listen   | `goal.pursue` |
+| `messaging.postSpace`    | Publicar no espaço            | Mensagens    | listen   | `messaging.postSpace` |
+| `pipeline.notify`        | Enviar notificação            | Mensagens    | listen   | `pipeline.notify` |
+| `pipeline.condition`     | Condição / comutador (router) | Fluxo e lógica | router | `pipeline.condition` (predefinição de comutador) |
+| `condition.fileExists`   | Se o ficheiro existir (router) | Fluxo e lógica | router | `pipeline.condition` (um predicado `fileExists`) |
+| `condition.anyOf`        | Algum ficheiro existe (router OR) | Fluxo e lógica | router | `pipeline.condition` (`fileExists` sobre vários caminhos) |
+| `condition.allOf`        | Todas as condições (router AND) | Fluxo e lógica | router | `pipeline.condition` (`and` de predicados `fileExists`) |
+| `team.dispatch`          | Despacho de equipa            | Agentes      | listen   | `team.dispatch` |
+| `human.gate`             | Portão de aprovação           | Fluxo e lógica | listen | `human.gate` |
+| `flow.forEach`           | Para cada (mapa)              | Fluxo e lógica | forEach | `flow.forEach` |
+| `flow.callPipeline`      | Chamar subpipeline            | Fluxo e lógica | listen | `flow.callPipeline` |
+| `repos.cleanup`          | Limpar árvores de trabalho    | Fluxo e lógica | listen | `repos.cleanup` |
+| `backup.workspace`       | Fazer cópia de segurança do espaço de trabalho | Fluxo e lógica | listen | `backup.workspace` |
+| `backup.deleteOlderThan` | Eliminar cópias de segurança anteriores a | Fluxo e lógica | listen | `backup.deleteOlderThan` |
+
+As duas entradas de bash ficam ocultas num servidor de demonstração público. Apenas um administrador do espaço de trabalho pode guardar um pipeline com um passo bash.
 
 ## Corpos dos passos
 
-Closures de corpo registadas, indexadas pelas constantes em `BuiltInBodyKeys` (`packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart`). São 25, todas listadas abaixo. A configuração é lida a partir do `PipelineNodeConfig` do passo (ver abaixo), salvo indicação em contrário; as «chaves de estado» são lidas do estado do pipeline / da carga útil do disparador no momento da execução.
-
-Um passo cujo `bodyKey` não esteja registado produz um aviso na carga do modelo e depois nunca é executado — não faz falhar a execução. Os passos `trigger` e `terminal` estão isentos desse aviso: o disparador continua a executar o corpo no-op `pipeline.trigger`; um passo `terminal` não tem corpo.
+Existem 34 corpos registados, todos listados abaixo. A configuração é lida da `PipelineNodeConfig` do passo (ver abaixo), salvo indicação em contrário; as «chaves de estado» são lidas do estado do pipeline ou da carga útil do gatilho no momento da execução. Guardar um pipeline cujo passo indique um corpo não registado falha com `Step "<id>" uses unknown body "<key>".`
 
 ### `pipeline.trigger`
 
-Corpo no-op do nó `trigger` obrigatório — conclui-se de imediato para que o motor se distribua em leque pelos ouvintes a jusante. Sem configuração.
+Corpo sem operação de um nó `trigger`: conclui-se de imediato, para que o motor distribua a execução pelos ouvintes desse início. Sem configuração.
 
 ### `pipeline.bashScript`
 
 Passo de shell sem agente (`bash -c`). Os marcadores `{{key}}` no script são substituídos a partir do estado + da carga útil do disparador, com valores escapados para shell.
 
-| Campo de configuração | Descrição                                              |
-| --------------------- | ------------------------------------------------------ |
+| Campo de configuração | Descrição                                                         |
+| ------------ | ------------------------------------------------ |
 | `script`              | Comando de shell a executar (obrigatório)              |
 | `outputKey`           | Chave de estado que recebe o stdout sem espaços em branco na saída com código 0 |
 
-É executado dentro da sandbox do sistema operativo do anfitrião, com o cwd `<cc_root>/pipelines/<pipelineRunId>/` (partilhado por todos os passos bash de uma execução); num anfitrião sem sandbox, o passo falha. O diretório de dados e o ficheiro `.env` do servidor não podem ser lidos, o git e o `gh` não veem nenhuma configuração do anfitrião, e `GH_TOKEN` / `GITHUB_TOKEN` contêm um token `read` de um único repositório apenas quando `repo_full_name` (no estado ou na carga útil do disparador) indica um repositório do GitHub associado ao espaço de trabalho. Criar ou editar um modelo com este passo exige um administrador do espaço de trabalho. Escreve também `<stepId>_runDir` no estado. Uma saída com código diferente de zero faz falhar o passo com a parte final do stderr.
+Executa-se dentro do sandbox do sistema operativo do anfitrião, com o cwd `<cc_root>/pipelines/<pipelineRunId>/` (partilhado por todos os passos bash de uma execução); um anfitrião sem sandbox faz o passo falhar. O diretório de dados e o ficheiro `.env` do servidor não são legíveis, o git e o `gh` não veem nenhuma configuração do anfitrião, e `GH_TOKEN` / `GITHUB_TOKEN` contêm um token `read` de um único repositório apenas quando `repo_full_name` (no estado ou na carga útil do gatilho) indica um repositório do GitHub associado ao espaço de trabalho. Criar ou editar um pipeline com este passo exige um administrador do espaço de trabalho. Também escreve `<stepId>_runDir` no estado. Uma saída com código diferente de zero faz o passo falhar com o fim do stderr.
+
+### `messaging.createSpace`
+
+Abre o espaço em que os passos de agente da execução trabalham e publica o seu id em `outputKey` (os incorporados e a paleta usam `pipeline_space_id`). Os passos de agente juntam-se a uma sala e nunca abrem uma, pelo que um passo de agente sem sala falha no despacho.
+
+| Campo de configuração / extras | Descrição |
+| ----------------------------- | ----------- |
+| `repoIds`                     | Repositórios a obter, como `<repoId>` ou `<repoId>@<branch>`; são permitidos marcadores `{{key}}`. Vazio significa nenhum |
+| `extras.allRepos`             | Obtém todos os repositórios do espaço de trabalho |
+| `extras.agentIds`             | Agentes com que a sala abre |
+| `extras.spaceName`            | Nome da sala (predefinição: o rótulo do nó); aceita `{{key}}` |
+| `extras.mode`                 | `chat`, `plan` ou `review` (predefinição `review`): o modo da conversa permanente da sala e de cada fluxo que um passo abre lá sem indicar o seu próprio |
+| `extras.createConversation`   | Abre também uma conversa com nome (`extras.conversationTitle`), publicada como `pipeline_conversation_id`. Desligado por predefinição |
+| `extras.awaitReady`           | Aguarda a obtenção; depois escreve `repo_local_path` (um repositório) e `space_repo_paths` |
+| `extras.readyTimeoutMs`       | Tempo máximo de espera pela obtenção (predefinição 180 segundos) |
+| `extras.pathOutputKey`        | Chave de estado para o caminho da obtenção, em vez de `repo_local_path` |
+| `extras.spaceId`              | Reutiliza um espaço existente em vez de abrir um |
+| `extras.pr`                   | Usa o espaço do próprio pull request, para o pull request que a carga útil do gatilho indica |
+| `extras.hidden`               | Mantém a sala fora da barra lateral |
+
+O campo **Repositórios a clonar** do editor trata uma seleção vazia como todos os repositórios, enquanto este corpo não obtém nenhum, a menos que `extras.allRepos` esteja definido. Selecionar todos os repositórios, sem ramo escrito, também guarda uma seleção vazia.
 
 ### `conversation.promptAgent`
 
-Nó genérico de prompt e despacho: processa o prompt, despacha o agente para uma conversa e suspende-se até a execução terminar. A carga útil de `submit_output` do agente é recolhida para o estado sob `outputKey`.
+Nó genérico de prompt e despacho: processa o prompt, despacha o agente para a sala e suspende-se até a execução terminar. A carga útil `submit_output` do agente é recolhida para o estado sob `outputKey`. Um marcador de prompt que não resolve para nada faz o passo falhar e indica as chaves em falta.
 
-| Campo de configuração      | Descrição                                                    |
+| Campo de configuração | Descrição                                                         |
 | -------------------------- | ------------------------------------------------------------ |
 | `agentId`                  | UUID do agente com âmbito de espaço de trabalho a despachar (obrigatório) |
 | `prompt`                   | Texto de instrução; suporta substituição `{{key}}` (obrigatório) |
 | `outputKey`                | Chave de estado da saída recolhida                           |
 | `outputSchema`             | JSON Schema que a saída tem de satisfazer                    |
 | `label`                    | Etiqueta apresentada no canvas                               |
-| `extras.spaceId`           | Conversa existente onde trabalhar (predefinição: uma conversa oculta) |
-| `extras.conversationTitle` | Fluxo com nome dentro desse espaço (opcional)                |
-| `extras.mode`              | Lido no nó que *abre* a sala (`messaging.createSpace`), não aqui. Predefinição `review`. |
+| `extras.spaceId`           | A sala: `{{pipeline_space_id}}` para a sala da própria execução, ou um id de espaço existente (obrigatório) |
+| `extras.conversationTitle` | Fluxo com nome dentro dessa sala (opcional; sem ele, o turno chega à conversa permanente da sala) |
+| `extras.mode`              | Modo do fluxo que este passo abre (`chat`, `plan` ou `review`). Sem ele: o modo da sala, se for a sala da própria execução; caso contrário, `review` |
 
 ### `goal.pursue`
 
-Inicia um objetivo durável (veja [Perseguir um objetivo](/pt-PT/manual/guias/perseguir-objetivo/)) e fica suspenso até o objetivo terminar. O editor mostra-o como **Pursue a goal**. Não é um dos 25 passos predefinidos acima; é registado ao lado deles.
+Inicia um objetivo durável (ver [Perseguir um objetivo](/pt-PT/manual/guias/perseguir-objetivo/)) e fica suspenso até o objetivo terminar. O editor mostra-o como **Pursue a goal**.
 
-| Campo de configuração | Descrição |
+| Campo de configuração | Descrição                                                         |
 | ---------------------- | ----------- |
 | `agentId` | O agente que persegue o objetivo (obrigatório) |
 | `prompt` | O objetivo; suporta a substituição `{{key}}` (obrigatório) |
@@ -90,19 +137,19 @@ Corpo de router — lê `config.extras`, avalia uma condição e devolve `StepRe
 
 - **Árvore de predicados** (`extras.predicate`) — uma árvore booleana que encaminha para `"true"` / `"false"`. Cada nó é um mapa com um `type`:
   - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — verdadeiro quando qualquer dos caminhos listados existe no disco; `negate` inverte-o; `recursive` procura também em subdiretórios (ignorando `.git`, `node_modules`, `build`, `.dart_tool`). Os caminhos relativos são resolvidos em relação a `state[baseKey]` (predefinição `repo_local_path`) ou, na sua ausência, ao diretório do espaço de trabalho de cada execução.
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — operadores `equals`, `notEquals`, `contains`, `exists`, `notExists`, `gt`, `lt`; lê o estado do pipeline, não o sistema de ficheiros.
+  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — operadores `equals`, `notEquals`, `contains`, `exists`, `notExists`, `empty`, `notEmpty`, `gt`, `lt`; lê o estado do pipeline, não o sistema de ficheiros.
   - `{"type": "and" | "or", "of": [<predicate>, ...]}` — grupos booleanos.
   - `{"type": "not", "of": <predicate>}` — negação.
 - **Switch** (`extras.switchKey`) — `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`; encaminha para o primeiro caso que o valor de estado contenha sem distinção de maiúsculas e minúsculas ou, caso contrário, para `default`.
 
-As arestas que saem do nó transportam uma `routeKey` que tem de corresponder à chave devolvida.
+As arestas que saem do nó transportam uma `routeKey` que tem de corresponder à chave devolvida. A chave escolhida é também escrita no estado como `<stepId>_route`.
 
 ### `prReview.comment`
 
 Publica as constatações consolidadas, ou o `extras.message` próprio do passo, como um comentário de revisão da PR através do cliente de PR do GitHub.
 
 | Chave                   | Lido de            | Descrição                                                    |
-| ----------------------- | ------------------ | ------------------------------------------------------------ |
+| ------------------------- | --------------- | --------------------------------------------------- |
 | `repo_full_name`        | Payload do gatilho | `owner/repo` (obrigatório)                                   |
 | `pr_number`             | Payload do gatilho | Número da PR — int positivo ou cadeia numérica (obrigatório) |
 | `consolidated_findings` | Estado             | Corpo do comentário quando o passo não tem `message`         |
@@ -121,21 +168,34 @@ Devolve `StepResult.terminal` com `comment_review_id` e `commented_at` no estado
 
 ### `messaging.postSpace`
 
-Publica uma mensagem num espaço de mensagens através de `MessagingPort`.
+Publica uma mensagem num espaço de mensagens.
 
-| Chave de estado | Descrição                                           |
-| --------------- | --------------------------------------------------- |
+| Chave de estado | Descrição                     |
+| ----------- | ------------------------------------------------- |
 | `space_id`      | Espaço de destino (obrigatório)                     |
 | `content`       | Corpo da mensagem, lido literalmente do estado (obrigatório) |
 
 Escreve `posted_space_id` e `posted_at` no estado.
 
+### `pipeline.notify`
+
+Envia uma notificação quando o passo é executado: à pessoa que iniciou a execução, ou ao espaço de trabalho quando ninguém a iniciou (um evento, agendamento ou webhook). O editor mostra-o como **Enviar notificação**, com os campos **Título** e **Mensagem**.
+
+| Campo de configuração / extras | Descrição |
+| ----------------------- | ----------- |
+| `extras.title`          | Título; aceita `{{key}}`. Recorre a `label` e, depois, a «Pipeline concluído» |
+| `extras.body`           | Mensagem; aceita `{{key}}`. Recorre a `prompt` |
+| `extras.prTab`          | Abre este separador do pull request indicado por `repo_owner` / `repo_name` (ou `repo_full_name`) e `pr_number`, quando a execução o transporta |
+| `extras.includeSpaceId` | Liga a notificação a `review_space_id` ou `space_id` do estado |
+
+Escreve `notified`, `title` e `body` no estado. Uma execução simulada não envia nada.
+
 ### `team.dispatch`
 
 Despacha uma equipa inteira em vez de um único agente e depois suspende-se até as execuções dos membros terminarem.
 
-| Campo de configuração                     | Descrição                                                                                           |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Campo de configuração | Descrição                                                         |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `teamId`                                  | Equipa com âmbito de espaço de trabalho a despachar (obrigatório; mutuamente exclusivo com `agentId`) |
 | `prompt`                                  | Texto do objetivo; suporta substituição `{{key}}` (obrigatório)                                     |
 | `dispatchMode`                            | `allParallel` (predefinição — uma tarefa por membro) ou `manager` (despachar apenas o líder para coordenar) |
@@ -144,24 +204,48 @@ Despacha uma equipa inteira em vez de um único agente e depois suspende-se até
 
 ### `human.gate`
 
-Portão de aprovação. Despacha o agente aprovador para uma conversa (modo de revisão) com o prompt do portão e um contrato de saída `{decision, reason}` e depois suspende-se até o aprovador submeter através de `submit_output`.
+Portão de aprovação. Despacha o agente aprovador para a sala com o prompt do portão e um contrato de saída `{decision, reason}`, e depois suspende-se até o aprovador submeter através de `submit_output`.
 
-| Campo de configuração     | Descrição                                                                      |
-| ------------------------- | ------------------------------------------------------------------------------ |
+| Campo de configuração | Descrição                                                         |
+| --------------------------- | ------------------------------------------------------------------------------ |
 | `agentId`                 | O agente aprovador (obrigatório)                                               |
 | `prompt`                  | Prompt do portão (opcional; na sua ausência é usado um predefinido)            |
-| `outputKey`               | Chave de estado da carga útil `{decision, reason}` recolhida                   |
+| `outputKey`                 | Chave de estado da carga útil `{decision, reason}` recolhida (predefinição da paleta `approval_decision`) |
 | `outputSchema`            | Toma por predefinição um esquema de aprovação (`decision`: `approved` / `rejected`, `reason`) |
 | `label`, `extras.spaceId` | Como em `conversation.promptAgent`                                             |
 
-O portão só resolve através de `submit_output`. `BuiltInBodyKeys.humanGate`, a biblioteca de tipos de nó e o texto do prompt de um dos modelos incorporados referem as ferramentas MCP `approve_step` e `reject_step`; **nenhuma das ferramentas existe** em qualquer pacote ou registo.
+Um router de comutador a jusante pode ramificar consoante `decision`.
+
+### `flow.forEach`
+
+Map / fan-out sobre uma coleção de estado: processa o prompt uma vez por item e depois despacha o agente **uma única vez** com esses prompts concatenados (separadores `---`) e suspende-se até essa execução terminar. Uma coleção vazia conclui-se de imediato com uma lista vazia. Não é um despacho paralelo por item.
+
+| Campo de configuração | Descrição                                                         |
+| -------------------- | --------------------------------------------------------------- |
+| `agentId`             | Agente a despachar por item (obrigatório)                         |
+| `prompt`              | Prompt por item; suporta substituição `{{key}}` (obrigatório)     |
+| `extras.iterableKey`  | Chave de estado que contém a coleção (obrigatório)                |
+| `extras.itemKey`      | Chave à qual o item atual é associado no prompt (predefinição `item`) |
+| `outputKey`           | Chave de estado da saída recolhida (um despacho, não uma lista)   |
+| `extras.spaceId` | Como em `conversation.promptAgent` |
+
+### `flow.callPipeline`
+
+Executa outro pipeline como execução filha. O passo suspende-se até à execução filha atingir um estado terminal; depois, o estado final dessa execução é integrado sob `outputKey`. Uma execução filha falhada ou cancelada faz falhar o passo.
+
+| Campo de configuração | Descrição                                                         |
+| ------------------- | --------------------------------------------------------------- |
+| `extras.pipelineId` | Pipeline filho a executar (obrigatório; um pipeline não pode chamar-se a si próprio) |
+| `inputKeys`           | Chaves de estado copiadas para a carga útil do disparador do filho |
+| `extras.inputs` | Entradas filhas como nome → template; um único `{{key}}` passa o valor sem alteração. Prevalece sobre `inputKeys` com o mesmo nome |
+| `outputKey` | Chave de estado do estado final integrado do filho (predefinição da paleta `subflow_result`) |
 
 ### `repos.cleanup`
 
 Remove worktrees isoladas obsoletas; escolhe o modo a partir da carga útil do disparador. Respeita o sinalizador `dryRun` da execução.
 
-| Chave de estado                | Descrição                                                                             |
-| ------------------------------ | ------------------------------------------------------------------------------------- |
+| Chave de estado | Descrição                     |
+| ----------------------------- | ------------------------------------------------------------------------------------- |
 | `ticket_id`                    | Liberta as worktrees desse ticket                                                     |
 | `repo_full_name` + `pr_number` | Liberta a worktree efémera do editor de PR                                            |
 | `space_id`                     | Desmantela as worktrees e a pasta dessa conversa                                      |
@@ -169,43 +253,37 @@ Remove worktrees isoladas obsoletas; escolhe o modo a partir da carga útil do d
 
 `outputKey` (opcional) recebe uma cadeia de resumo.
 
-### `flow.forEach`
+### `backup.workspace`
 
-Map / fan-out sobre uma coleção de estado: processa o prompt uma vez por item e depois despacha o agente **uma única vez** com esses prompts concatenados (separadores `---`) e suspende-se até essa execução terminar. Uma coleção vazia conclui-se de imediato com uma lista vazia. Não é um despacho paralelo por item.
+Faz uma cópia de segurança do espaço de trabalho atual e escreve o caminho da cópia sob `outputKey`. Falha num anfitrião sem cópias de segurança de espaços de trabalho.
 
-| Campo de configuração | Descrição                                                         |
-| --------------------- | ----------------------------------------------------------------- |
-| `agentId`             | Agente a despachar por item (obrigatório)                         |
-| `prompt`              | Prompt por item; suporta substituição `{{key}}` (obrigatório)     |
-| `extras.iterableKey`  | Chave de estado que contém a coleção (obrigatório)                |
-| `extras.itemKey`      | Chave à qual o item atual é associado no prompt (predefinição `item`) |
-| `outputKey`           | Chave de estado da saída recolhida (um despacho, não uma lista)   |
+### `backup.deleteOlderThan`
 
-### `flow.callPipeline`
-
-Executa outro modelo de pipeline como subpasso aninhado (o subpipeline corre como uma execução filha com `parentPipelineRunId` definido). O passo suspende-se até o filho atingir um estado terminal e depois o estado final do filho é integrado sob `outputKey`.
-
-| Campo de configuração | Descrição                                                         |
-| --------------------- | ----------------------------------------------------------------- |
-| `extras.templateId`   | Modelo filho a executar (obrigatório; um pipeline não pode chamar-se a si próprio) |
-| `inputKeys`           | Chaves de estado copiadas para a carga útil do disparador do filho |
-| `outputKey`           | Chave de estado do estado final integrado do filho                |
+Elimina as cópias de segurança deste espaço de trabalho mais antigas do que `extras.retentionDays` (um número inteiro positivo, predefinição 30) e escreve o que removeu sob `outputKey`. Nunca toca nas cópias de segurança de outro espaço de trabalho.
 
 ### `code.index`
 
-Indexação tree-sitter em segundo plano: percorre um repo, extrai símbolos/arestas em isolates de worker e ingere-os no grafo de código do espaço de trabalho. Transmite o progresso para a linha da execução do passo; suporta execução a seco. O tree-sitter e as respetivas gramáticas são nativos obrigatórios — uma dylib em falta significa que o servidor nunca arrancou, e uma gramática que não se resolva a meio da execução faz falhar o passo em vez de o ignorar.
+Indexação tree-sitter em segundo plano: percorre um repositório e ingere os seus símbolos e arestas no grafo de código do espaço de trabalho, transmitindo o progresso para o passo. Uma gramática que não carregue faz falhar o passo.
 
-| Chave de estado   | Descrição                             |
+| Chave de estado | Descrição                     |
 | ----------------- | ------------------------------------- |
 | `repo_id`         | Repo a indexar (obrigatório)          |
 | `repo_local_path` | Caminho local do checkout (obrigatório) |
+
+### `skills.analyze`
+
+Executa a análise de cadeia de abastecimento das skills sobre as skills instaladas no espaço de trabalho e regista cada veredicto.
+
+### `meeting.inspect`
+
+Lê o que a gravação de uma reunião deixou para trás e escreve `meeting_has_audio`, `meeting_can_diarize` e `meeting_voice_profiles` no estado, para os routers de `meeting_summary`. Não altera nada.
 
 ### `meeting.diarize`
 
 Diarização de falantes offline. Lê o áudio retido da reunião, agrupa-o em falantes (`Person 1`, `Person 2`, …), reetiqueta os segmentos da transcrição e reescreve o estado `transcript`; emite também `diarization_spans` para o passo paralelo `meeting.updateTranscript`. Deixa passar a transcrição inalterada quando não foi retido áudio ou os modelos não estão instalados.
 
 | Chave de estado | Descrição                     |
-| --------------- | ----------------------------- |
+| ------------- | ----------------------------- |
 | `meeting_id`    | Reunião a diarizar (obrigatório) |
 
 ### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
@@ -214,6 +292,8 @@ Corpos determinísticos de persistência do resumo da reunião. Cada um lê `mee
 
 ### Outros corpos incorporados
 
+Estes servem os pipelines incorporados e as orquestrações geradas.
+
 | Chave do corpo                     | Descrição                                                                                                                                                                                |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `meeting.identifySpeakers`         | Reconhecimento de falantes entre reuniões: compara os falantes diarizados com perfis de voz guardados e aplica automaticamente as correspondências com confiança. No-op sem perfis/embeddings. |
@@ -221,14 +301,29 @@ Corpos determinísticos de persistência do resumo da reunião. Cada um lê `mee
 | `meeting.assemblePlayback`         | Monta a faixa de reprodução misturada da reunião a partir dos WAV por canal retidos. No-op quando não foi retido áudio.                                                                   |
 | `orchestration.markPhase`          | No fim do DAG de trabalho, escreve sentinelas de falha para sub-tickets sem saída e muda a orquestração para `synthesizing`.                                                              |
 | `orchestration.persistDeliverable` | Escreve a saída da síntese no ticket principal, conclui-o, publica a entrega e marca a orquestração como `completed`.                                                                     |
-| `orchestration.awaitApproval`      | Portão de aprovação parcial: conclui-se de imediato quando a chave do nó do passo está no conjunto aprovado da orquestração; caso contrário, suspende-se até uma aprovação posterior o retomar. É o único corpo que define `extras.awaitApproval`, o que o isenta do tempo limite de 24 horas para passos suspensos. |
-| `messaging.createSpace`            | Abre a conversa em que o resto do modelo trabalha, publicada sob o `outputKey` do passo (os incorporados usam `pipeline_space_id`). Uma lista `repoIds` vazia não faz nenhum checkout; `extras['allRepos']` faz o checkout de todos os repos do espaço de trabalho. `extras['createConversation']` (desativado por predefinição) abre também um fluxo com nome. Um passo de agente JUNTA-SE a uma sala e nunca abre nenhuma, pelo que um fan-out sem este nó falha no despacho — e ligá-lo uma vez significa que todo o fan-out partilha um único checkout em vez de aprovisionar um para cada. |
-| `prReview.finalize`                | O último passo do modelo de revisão de PR: ordena os nós de revisão acumulados em agrupamentos de consenso e calcula o veredicto da PR.                                                  |
-| `skills.analyze`                   | Executa a análise à cadeia de abastecimento das skills instaladas num espaço de trabalho e regista cada veredicto.                                                                        |
+| `orchestration.awaitApproval` | Portão de aprovação parcial: conclui-se de imediato quando a chave do nó do passo está no conjunto aprovado da orquestração; caso contrário, suspende-se até uma aprovação posterior o retomar. Isento do tempo limite de 24 horas para passos suspensos. |
+| `prReview.prepareContext` | Primeiro passo da revisão de PR: carrega o `REVIEW.md` e as regras de caminho, delimita o diff em relação a passagens anteriores, executa as regras estáticas de diff e decide quais os revisores especialistas que correm. |
+| `prReview.coverage` | Lista o que os primeiros revisores leram e encontraram e quais os ficheiros alterados que ninguém abriu, e decide se a revisão de lacunas corre. |
+| `prReview.collectDismissed` | Lista os resultados críticos e importantes dispensados nesta passagem e decide se a segunda verificação corre. |
+| `prReview.collectFindings` | Lista cada resultado aberto no espaço de revisão para o responsável pela verificação. |
+| `prReview.finalize` | O último passo do pipeline de revisão de PR: ordena os nós de revisão acumulados em agrupamentos de consenso e calcula o veredicto da PR. |
+
+## Estados de execuções e passos
+
+| Estado         | Significado                                                                      |
+| ------------- | ------- |
+| **Pending**   | Criada, ainda não iniciada                        |
+| **Na fila** | Apenas execuções: retida porque o máximo de **Execuções paralelas máx.** do pipeline já está atingido |
+| **Running**   | Em execução                                       |
+| **Suspended** | À espera de um agente, de uma pessoa, de um objetivo ou de uma execução filha; numa execução, também retida no limite de custo da orquestração |
+| **Completed** | Terminada com êxito                               |
+| **Failed**    | Terminada com um erro                             |
+| **Skipped** | Apenas passos: um router seguiu outro ramo, um passo anterior foi ignorado ou o `runWhen` não se cumpriu |
+| **Cancelled** | Parada por uma pessoa ou pelo sistema |
 
 ## Resultados dos passos
 
-O corpo de um passo devolve um `StepResult` (`packages/cc_domain/lib/features/pipelines/domain/entities/step_result.dart`). Todos os construtores aceitam um mapa opcional `mutatedState` integrado no estado do pipeline, exceto `failed`.
+O corpo de um passo devolve um `StepResult`. Todos os construtores aceitam um mapa opcional `mutatedState` integrado no estado do pipeline, exceto `failed`.
 
 | Construtor                  | Assinatura                                                      | Descrição                                                                 |
 | --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -243,7 +338,7 @@ O corpo de um passo devolve um `StepResult` (`packages/cc_domain/lib/features/pi
 
 Comportamento de nova tentativa para o corpo de um nó que falha (`PipelineNodeConfig.retryPolicy`; null desativa as novas tentativas).
 
-| Campo            | Tipo     | Descrição                                                                      |
+| Campo            | Tipo                    | Descrição                                                                                                                             |
 | ---------------- | -------- | ------------------------------------------------------------------------------ |
 | `maxAttempts`    | `int`    | Total de tentativas, incluindo a primeira (3 = 1 tentativa + 2 novas tentativas); tem de ser ≥ 1 |
 | `backoff`        | `String` | `linear` ou `exponential` (predefinição)                                        |
@@ -251,7 +346,7 @@ Comportamento de nova tentativa para o corpo de um nó que falha (`PipelineNodeC
 
 ## PipelineNodeConfig
 
-Configuração por nó transportada dentro da definição do passo (`packages/cc_domain/lib/features/pipelines/domain/entities/pipeline_node_config.dart`). Tanto os nós incorporados como os personalizados partilham esta forma; cada corpo lê apenas os campos que lhe interessam.
+Configuração por nó transportada dentro da definição do passo. Tanto os nós incorporados como os personalizados partilham esta forma; cada corpo lê apenas os campos que lhe interessam.
 
 | Campo            | Tipo                    | Descrição                                                                                                                             |
 | ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -259,7 +354,7 @@ Configuração por nó transportada dentro da definição do passo (`packages/cc
 | `script`         | `String?`               | Corpo de script bash com substituição `{{key}}`                                                                                       |
 | `agentId`        | `String?`               | UUID do agente com âmbito de espaço de trabalho a despachar                                                                           |
 | `inputKeys`      | `List<String>`          | Chaves de estado que este nó consome como entrada                                                                                     |
-| `repoIds`        | `List<String>`          | Repos que o nó `messaging.createSpace` faz checkout (`<repoId>` ou `<repoId>@<branch>`). Vazio = nenhum; `extras['allRepos']` = todos os repos do espaço de trabalho. Ignorado nos passos de agente. |
+| `repoIds`        | `List<String>`          | Repos que o nó `messaging.createSpace` faz checkout. Guardá-lo num passo de agente é recusado |
 | `outputKey`      | `String?`               | Chave de estado sob a qual é escrita a saída deste nó                                                                                 |
 | `label`          | `String?`               | Etiqueta apresentada no canvas (predefinição: o ID do passo)                                                                          |
 | `outputSchema`   | `Map<String, dynamic>?` | JSON Schema (subconjunto) que o valor de saída tem de satisfazer                                                                       |
@@ -269,9 +364,15 @@ Configuração por nó transportada dentro da definição do passo (`packages/cc
 | `timeoutMs`      | `int?`                  | Tempo limite em tempo real para o corpo do nó, em milissegundos; null = sem tempo limite                                               |
 | `teamId`         | `String?`               | Equipa a despachar (nós `team.dispatch`); mutuamente exclusivo com `agentId`                                                           |
 | `dispatchMode`   | `String?`               | Modo de execução da equipa: `allParallel` ou `manager`                                                                                 |
-| `extras`         | `Map<String, dynamic>`  | Configuração específica do corpo, de forma livre (por exemplo, `iterableKey`, `templateId`, árvores de condições)                      |
+| `extras`         | `Map<String, dynamic>`  | Configuração específica do corpo, de forma livre (por exemplo, `iterableKey`, `pipelineId`, árvores de condições)                      |
 
-Acessores derivados: `spaceId` (`extras['spaceId']` — conversa existente onde trabalhar), `createsConversation` (`extras['createConversation']`), `conversationTitle` (`extras['conversationTitle']`), `modeName` (`extras['mode']` — `chat` / `review` / `plan`, lido no nó que abre o espaço) e `runWhen` (`extras['runWhen']` — ignora o nó quando não se verifica).
+Extras que todos os corpos respeitam:
+
+| Chave | Descrição |
+| ---------------------- | ----------- |
+| `extras.runWhen`       | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`. O passo só corre quando o valor da chave está em `in` (`null` na lista corresponde a uma chave em falta); caso contrário, fica registado como ignorado, com `skippedOutput` escrito sob `outputKey` e `skippedReason` mostrado na execução |
+| `extras.failedOutput`  | Com `continueOnFail`, o texto deixado sob `outputKey` quando o passo falha, em vez de `{failed: true, error: …}` |
+| `extras.idempotent`    | `false` marca um passo cujo efeito secundário não pode ser repetido: se o servidor parar enquanto ele corria, a execução falha em vez de o voltar a executar |
 
 ## Ver também
 
@@ -279,3 +380,4 @@ Acessores derivados: `spaceId` (`extras['spaceId']` — conversa existente onde 
 - [Criar um pipeline](/pt-PT/manual/guias/criar-pipeline/)
 - [Disparadores de pipeline](/pt-PT/manual/guias/disparadores-de-pipeline/)
 - [Executar um pipeline](/pt-PT/manual/guias/executar-pipeline/)
+- [Eventos de domínio](/pt-PT/manual/referencia/eventos-de-dominio/): os eventos de disparo e as variáveis que enviam

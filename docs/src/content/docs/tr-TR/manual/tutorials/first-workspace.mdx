@@ -2,7 +2,7 @@
 title: İlk çalışma alanınız
 description: Bir çalışma alanı oluşturun, içine bir depo kaydedin ve yalıtım sınırını kendiniz görün.
 slug: tr-TR/kilavuz/ogreticiler/ilk-calisma-alani
-sourceHash: d460acba4d4c2b430d91d55579c849037ff804b1
+sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
 ---
 
 ## Neler oluşturacaksınız
@@ -14,52 +14,35 @@ Bu öğreticinin sonunda şunlara sahip olacaksınız:
 - Altı tohumlanmış ajan; bunlardan birini çalıştırabilecek kadar iyi yapılandırmış olacaksınız
 - Yalıtım sınırını kanıtlayan ikinci, boş bir çalışma alanı
 
-İlk kurulum sizin için zaten bir çalışma alanı oluşturdu. Bu öğretici, sürecin her parçasını görmeniz için bilinçli olarak yeni bir tane oluşturur.
+İlk kurulum sizin için zaten bir çalışma alanı oluşturdu. Bu öğretici, sürecin her parçasını görmeniz için yeni bir tane oluşturur.
 
-Çalışma alanı oluşturmak, sunucuyu kuran kişi olan sunucu sahibini gerektirir. Kendi sunucusunu çalıştıran bir masaüstünde bu sizsiniz. Başkasının sunucusunda **Çalışma alanı ekle** "Çalışma alanlarını yalnızca sunucu sahibi oluşturabilir. Ondan bir tane oluşturmasını isteyin ya da bir çalışma alanı yöneticisinden sizi davet etmesini isteyin." der. Bunlardan birini yapın ve öğreticinin geri kalanını o çalışma alanında izleyin. 2. adımda bir depo kaydetmek bir çalışma alanı yöneticisi gerektirir; 4. adımdaki ikinci çalışma alanı ise yine sunucu sahibini gerektirir.
+Sunucu sahibi olmanız gerekir, yani sunucuyu kuran kişi olmanız: çalışma alanı oluşturabilecek yalnızca onlardır. Kendi sunucusunu çalıştıran bir masaüstünde bu sizsiniz.
 
-Başlamadan önce, şu üç koşulu da karşılayan bir Git checkout'u seçin — kayıt adımı başka hiçbir şeyi kabul etmez:
-
-- bir git çalışma ağacının içindedir
-- bir `origin` uzak deposu vardır
-- bu uzak depo github.com, gitlab.com veya bitbucket.org'a işaret eder
+Başlamadan önce, sunucuyu çalıştıran makinede, `origin` uzak adresi github.com, gitlab.com ya da bitbucket.org'a işaret eden bir Git checkout'u seçin.
 
 ## 1. Adım: Bir çalışma alanı oluşturun
 
 1. Başlık çubuğundaki çalışma alanı çipine tıklayın
 2. **Çalışma alanı ekle…** seçeneğini belirleyin
 3. Projeyi tanımlayan bir ad girin; "api-service" ya da "frontend-v2" gibi
-4. İsteğe bağlı olarak bir logo seçin
-5. **Çalışma alanı ekle**'ye tıklayın
+4. **Çalışma alanı ekle**'ye tıklayın
 
-Control Center yeni çalışma alanına geçer ve onun gelen kutusuna (`/workspaces/<id>/inbox`) iner.
+Control Center yeni çalışma alanına geçer ve onun gelen kutusuna açılır. Çalışma alanı bir CEO ajanı, beş uzman (`qa`, `architect`, `engineer`, `librarian` ve `content-synthesizer`) ve yerleşik pipeline'larla birlikte gelir.
 
-Bunun arkasında, sunucu bir `WorkspaceCreated` olayı yayımlar ve çalışma alanını şunlarla tohumlar:
-
-- personası koordinasyon ve devretme olan bir **CEO ajanı**
-- `qa`, `architect`, `engineer`, `librarian` ve `content-synthesizer` olmak üzere beş uzman — her biri kendi talimatlarına ve becerilerine sahip
-- yerleşik pipeline şablonları ve bunların tetikleyici satırları
-
-Oluşturduğunuz her çalışma alanı, yalnızca ilki değil, bunların tümünü alır.
-
-Doğrulayın: **Ayarlar → Çalışma alanı → Ajanlar** bölümünü açın. Kadroda, her biri içi boş bir durum halkası taşıyan altı ajan vardır.
+Doğrulayın: **Ayarlar → Çalışma alanı → Ajanlar** bölümünü açın. Kadroda, henüz hiçbiri çalışmadığı için her biri içi boş bir durum halkası taşıyan altı ajan vardır.
 
 ## 2. Adım: Bir depo kaydedin
 
 1. **Ayarlar → Çalışma alanı → Depolar** bölümüne gidin
 2. **Depo ekle**'ye tıklayın
-3. Checkout'unuza göz atın. İletişim kutusu, klasörlere istemcinizde değil `cc_server`'ı çalıştıran makinede gezer ve sunucunun açığa çıkardığı köklerin içinde kalır (varsayılan olarak kendi kullanıcısının ev dizini). Bir git checkout'u belirgin bir klasör simgesi ve bir onay kutusu alır; düz bir klasör ikisinden de yoksundur, bu yüzden yalnızca checkout'lar seçilebilir.
-4. Bir veya daha fazla checkout'u işaretleyin ve toplu olarak kaydedin. Seçimler siz gezinirken korunur; böylece birkaç tanesini tek seferde toplayabilirsiniz ve tek bir hatalı seçim geri kalanı asla düşürmez.
+3. Checkout'unuza gidin. İletişim kutusu, istemcinizde değil sunucuyu çalıştıran makinedeki klasörleri gösterir.
+4. Checkout'u seçin ve **Depo ekle**'ye tıklayın
 
-Control Center her checkout'un `origin` uzak deposunu okur, sahibi ve depoyu çözer ve depo satırını **bu çalışma alanının içinde** oluşturur. Onu bağlamak için ikinci bir adım yoktur: kapsamını belirleyen şey kayıttır.
-
-Aynı checkout'u daha sonra başka bir çalışma alanına kaydetmek, kendi kimliğine sahip ikinci, bağımsız bir depo satırı oluşturur. Çalışma alanları arasında bir checkout, kimliğiyle değil her zaman dosya sistemi yoluyla tanımlanır.
-
-Doğrulayın: depo, listede `owner/repo` ve geçerli dalıyla birlikte görünür.
+Doğrulayın: depo, listede `owner/repo` adı ve forge'uyla birlikte görünür.
 
 ## 3. Adım: Bir ajanı çalıştırılabilir yapın
 
-Bu çalışma alanının az önce tohumladığı altı ajanın adaptörü de modeli de yok. Gönderim onları **Control Center (built-in)** üzerinde çalıştırır ve model ayarlanmadığında Anthropic'ten varsayılan modelini ister — yani yalnızca bir Anthropic hesabı bağladıysanız çalışırlar ve bağladıysanız da seçmediğiniz bir model üzerinde çalışırlar. İlk kurulum, seçimini ilk çalışma alanındaki her ajana bir kez işler; sonrasında oluşturduğunuz bir çalışma alanı ise altısını da ayarsız olarak başlatır. Şimdi birini ayarlayın.
+Bu çalışma alanındaki ajanların henüz adaptörü ve modeli yok: ilk kurulum bunları yalnızca ilk çalışma alanınızda ayarladı. Şimdi birini ayarlayın.
 
 1. **Ayarlar → Çalışma alanı → Ajanlar** bölümünü açın
 2. Kadroda `engineer` ajanını seçin
@@ -68,17 +51,15 @@ Bu çalışma alanının az önce tohumladığı altı ajanın adaptörü de mod
 
 Doğrulayın: ajanı yeniden açın; iki alan da seçimlerinizi korur.
 
-Her ajan kendi adaptörünü ve modelini taşır; bu yüzden kullanmayı düşündüğünüz her ajan için bunu tekrarlayın. [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/) formun geri kalanını anlatır.
-
 ## 4. Adım: Yalıtım sınırını görün
 
 Başlık çubuğundaki çipten, tıpkı 1. adımdaki gibi ikinci bir çalışma alanı oluşturun. Ardından ona bakın:
 
 - **Ayarlar → Çalışma alanı → Depolar** boştur. Bir dakika önce kaydettiğiniz depo orada değildir.
-- **Ayarlar → Çalışma alanı → Ajanlar** altı ajan barındırır, ama bunlar farklı satırlardır — 3. adımda ayarladığınız adaptör gitmiştir.
+- **Ayarlar → Çalışma alanı → Ajanlar** altı ajan barındırır, ama bunlar farklı satırlardır — 3. adımda ayarladığınız adaptör burada ayarlı değildir.
 - Alanlar listesi, biletler ve bellek tümüyle boştur.
 
-Hiçbir şey sızmadı, çünkü sızacak bir şey yok: her çalışma alanının satırları o çalışma alanının kendi veritabanı dosyasında yaşar. Çalışma alanları arası bir okuma, filtrelenen bir sorgu değil, çalışacak yeri olmayan bir sorgudur. Bir çalışma alanını silmek, bir dosyanın bağlantısını kaldırmaktır.
+Her çalışma alanı verilerini kendi veritabanında tutar; bu yüzden birinde olan hiçbir şey diğerine ulaşamaz.
 
 Başlık çubuğundaki çiple geri dönün ya da onları yan yana görmek için **Çalışma alanlarını yönet**'i açın.
 

@@ -107,11 +107,11 @@
   "usageAnalyticsManagedOffSubtitle": "As análises de utilização estão desativadas neste servidor. Apenas o operador do servidor pode alterar isto.",
   "onboardingUsageAnalyticsSubtitle": "Envie eventos de utilização pseudonimizados de todos os clientes deste servidor para sabermos que funcionalidades ajudam (apenas em versões de produção). Nunca nomes, conteúdo de mensagens, caminhos de ficheiros ou endereços de e-mail. Pode alterar isto a qualquer momento em Definições → Privacidade.",
   "deletePipelineRun": "Eliminar execução do pipeline",
-  "deletePipelineRunConfirm": "Eliminar esta execução de \"{template}\"? Esta ação não pode ser desfeita.",
+  "deletePipelineRunConfirm": "Eliminar esta execução de \"{pipeline}\"? Esta ação não pode ser desfeita.",
   "@deletePipelineRunConfirm": {
     "description": "Confirmation body when deleting a pipeline run",
     "placeholders": {
-      "template": {
+      "pipeline": {
         "type": "String"
       }
     }
@@ -418,9 +418,9 @@
       }
     }
   },
-  "pipelineTemplateDeleteConfirmTitle": "Eliminar modelo?",
-  "pipelineTemplateDeleteConfirmBody": "Eliminar o modelo de pipeline {name}? Não é possível desfazer.",
-  "@pipelineTemplateDeleteConfirmBody": {
+  "pipelineDeleteConfirmTitle": "Eliminar pipeline?",
+  "pipelineDeleteConfirmBody": "Eliminar o pipeline {name}? Não é possível desfazer.",
+  "@pipelineDeleteConfirmBody": {
     "description": "Confirmation dialog body for deleting a template",
     "placeholders": {
       "name": {
@@ -428,12 +428,11 @@
       }
     }
   },
-  "pipelineTemplateEditorSubtitle": "Arraste tipos de nós da barra lateral até o canvas e ligue-os.",
+  "pipelineEditorSubtitle": "Arraste tipos de nós da barra lateral até o canvas e ligue-os.",
   "unsavedChanges": "Alterações não guardadas",
   "conditionModeFilesAny": "Ficheiro(s) existe(m) — algum",
   "conditionModeFilesAll": "Ficheiros existem — todos",
   "conditionFilePaths": "Caminhos de ficheiro",
-  "syncHealthNoConfigs": "Ainda sem ligações de sincronização",
   "triggerEventPrMerged": "PR fundida",
   "ticketingProvider": "Fornecedor de tickets",
   "connectGitHubAndTicketing": "Ligue um alojamento de código para que o Control Center possa ler os teus pull requests, issues e revisões. Opcionalmente conecta um fornecedor de tickets. As credenciais ficam no teu servidor, nunca nesta máquina.",
@@ -1050,7 +1049,6 @@
   "connectModeOwn": "Usar as minhas próprias apps",
   "connectModeOwnHint": "Registe as apps do GitHub, Google e Linear em Definições → Servidor → Início de sessão único, e ligue a app do Slack de cada espaço de trabalho em Espaço de trabalho → Integrações, onde um espaço de trabalho também pode escolher as próprias apps ou o Connect. «Criar a minha app do GitHub» configura o GitHub num passo.",
   "connectDescription": "De quem são as apps que este servidor usa para o GitHub, o Google Calendar, o Linear, o Slack e a pesquisa de GIF.",
-  "connectHealthOk": "A funcionar",
   "connectHealthDown": "Não está a funcionar",
   "connectTestOk": "O Connect está a funcionar.",
   "onboardingConnectSubtitle": "O Control Center funciona com o GitHub, o Google Calendar, o Linear, o Slack e a pesquisa de GIF através de apps registadas em cada fornecedor. Escolha de quem são as apps que este servidor usa. Pode alterar isto mais tarde em Definições → Servidor → Início de sessão único.",

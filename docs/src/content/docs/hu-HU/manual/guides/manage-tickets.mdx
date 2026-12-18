@@ -2,10 +2,10 @@
 title: Jegyek létrehozása és kezelése
 description: Hozzon létre jegyeket, mozgassa őket az életciklusukon keresztül, lássa el őket címkékkel és hivatkozásokkal, és rögzítse, ki miért felel.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese
-sourceHash: d6776f22cd569564bfb54efe3b06738519ea2f36
+sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
 ---
 
-Ez az útmutató bemutatja, hogyan hozhat létre és kezelhet jegyeket.
+A jegyek a munkaterület jegykezelő szolgáltatójában jönnek létre: alapértelmezés szerint a **Helyi**, vagy a Linear (lásd: [Linear-integráció beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/linear-integracio/)).
 
 ## Jegy létrehozása
 
@@ -16,16 +16,12 @@ Ez az útmutató bemutatja, hogyan hozhat létre és kezelhet jegyeket.
 3. Töltse ki:
    - **Cím** — rövid összefoglaló. Ez az egyetlen kötelező mező.
    - **Leírás** — markdown, formázási eszköztárral.
-   - **Állapot** — **Nyitott** (az alapértelmezett) vagy **Backlog**. Az elindított
-     és a végállapotok az életcikluson keresztül érhetők el, nem létrehozáskor.
+   - **Állapot** — **Teendő** (az alapértelmezett) vagy **Backlog**.
    - **Prioritás** — nincs, sürgős, magas, közepes vagy alacsony.
    - **Hozzárendelt** — Ön vagy a munkaterület bármely ügynöke.
    - **Projekt** — opcionális csoportosítás.
 4. Nyomja meg a **Létrehozás** gombot, vagy előbb kapcsolja be a **Továbbiak létrehozása**
    lehetőséget, hogy a párbeszédablak a gyors rögzítéshez nyitva maradjon.
-
-A párbeszédablakban nincs szolgáltatóválasztó. A jegy a munkaterület aktív
-jegyszolgáltatójánál jön létre.
 
 ### Ügynökkel
 
@@ -33,101 +29,34 @@ Kérjen meg egy ügynököt egy térben:
 
 > Hozz létre egy jegyet a lassú kapcsolatokon fellépő bejelentkezési időtúllépés javítására.
 
-Az ügynök a `create_ticket` MCP-eszközt hívja meg. Ezen az eszközön a prioritás
-**egész szám**, nem név:
-
-```
-create_ticket(
-  workspace_id: "...",
-  title: "Fix login timeout on slow connections",
-  description: "...",
-  priority: 2
-)
-```
-
-| Érték | Prioritás |
-| ----- | --------- |
-| `0`   | Nincs     |
-| `1`   | Sürgős    |
-| `2`   | Magas     |
-| `3`   | Közepes   |
-| `4`   | Alacsony  |
-
-Csak a `workspace_id` és a `title` kötelező; a `description`, a `priority`, az
-`assignee` (egy ügynök azonosítója) és a `team_id` opcionális. Az eszköz
-szállítói szinkronizálási írásműveletnek minősül, és a futtatás előtt kéri a
-jóváhagyását.
+A `create_ticket` eszközt hívja, amely a futtatás előtt jóváhagyást kér.
 
 ## Jegy állapotának frissítése
 
-A jegyek ezt az életciklust követik:
+Módosítsa a jegy tulajdonságsávjában lévő **Állapot** sorában, a jegy jobb klikkes menüjének **Állapot** almenüjében, vagy több jegy kijelölése után a lebegő sávon lévő **Állapot** jelvényen.
 
-```
-backlog → open → inProgress ⇄ blocked
-                    ↓   ↑
-                 inReview
-                    ↓
-              done / failed   (terminal)
-```
+A jegyet bármelyik állapotba áthelyezheti, amelyet a választó felsorol, beleértve a **Kész** vagy **Megszakítva** állapotú jegy újranyitását is. A **Sikertelen** állapotot csak az ügynökök állíthatják be. Az ügynökökre a [Jegyek életciklusa](/hu-HU/kezikonyv/referencia/jegyeletciklus/) hivatkozásban leírt életciklus vonatkozik.
 
-A `done`, a `failed` és a `cancelled` végállapot. A `cancelled` bármely nem
-végállapotú állapotból elérhető. A `done` és a `failed` az `inProgress` vagy az
-`inReview` állapotból érhető el; az `open` közvetlenül is átléphet `blocked`
-állapotba. A felületi állapotválasztó minden állapotot felsorol a `failed`
-kivételével — azt az ügynökök a `fail_ticket` hívással jelölik.
-
-A módosításához használja a következők bármelyikét:
-
-- az **Állapot** sort a jegy tulajdonságsávjában,
-- az **Állapot** alsort a lista valamely jegyének jobb gombos menüjében,
-- az **Állapot** chipet a lebegő sávon, miután több jegyet kijelölt.
-
-:::note[Az életciklus-gráf az ügynököket köti, nem Önt]
-A felületről végrehajtott minden állapotváltozás kikényszerítve megy át, teljesen
-megkerülve a gráfot — a jegyet a választó által felsorolt bármely állapotba
-átmozgathatja, beleértve egy `done`, `failed` vagy `cancelled` jegy újranyitását
-is. A választó nem kínálja a `failed` célállapotot. A fenti diagram az
-ügynököket és az automatizálást szabályozza: az MCP-eszköz vagy egy reconciler
-által megkísérelt szabálytalan átmenet naplózódik és figyelmen kívül marad,
-nem alkalmazódik.
-:::
-
-Az állapotváltozások domaineseményeket (`TicketStatusChanged`, `TicketCompleted`
-és másokat) bocsátanak ki, amelyek pipeline-okat indíthatnak. Lásd:
-[Pipeline-eseményindítók beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-esemenyinditok/).
+Az állapotváltozások olyan domain-eseményeket hoznak létre, amelyek pipeline-okat indíthatnak. Lásd: [Pipeline-eseményindítók beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-esemenyinditok/).
 
 ## Jegy hozzárendelése
 
 1. Nyissa meg a jegyet.
-2. A tulajdonságsávon állítsa be a **Hozzárendelt** mezőt — Önmagát, egy másik
-   munkaterülettagot vagy egy ügynököt.
+2. A tulajdonságsávban állítsa be a **Hozzárendelt** mezőt magára vagy egy ügynökre.
 
-:::caution[A hozzárendelés nem indít el semmilyen munkát]
-A hozzárendelés tulajdonjogot rögzít, és semmi mást. Nem hoz létre teret, nem
-változtat állapotot és nem indít el ügynököt — a `TicketAssigned` tiszta
-auditjelzés, amely mögött nincs diszpécser. Ahhoz, hogy egy ügynök munkába
-kezdjen, üzenjen neki egy térben (lásd:
-[Csevegés ügynökkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel/)).
-
-Az egyetlen kivétel: a `TicketAssigned` olyan eseménytípus, amelyre saját
-pipeline-eseményindítót köthet, így a saját sablonja reagálhat egy
-hozzárendelésre.
+:::caution[A hozzárendelés nem indít el munkát]
+A hozzárendelés a tulajdonjogot rögzíti. Ahhoz, hogy egy ügynök dolgozzon, írjon neki egy térben (lásd: [Munka delegálása ügynököknek](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-delegalasa/)), vagy adjon egy pipeline-nak **Jegy hozzárendelve** eseményindítót.
 :::
 
 ## Címkék hozzáadása
 
-A címkék a jegylistából alkalmazhatók tömegesen, nem egyetlen jegyből — a
-tulajdonságsávon nincs címkézési vezérlő.
+A címkéket a jegylistából alkalmazhatja, nem egyetlen jegyből.
 
 1. Vigye az egeret a jegylista egy sora fölé, és jelölje be a jelölőnégyzetét.
    Jelöljön be annyit, amennyire szüksége van; amint bármi ki van jelölve,
    megjelenik egy lebegő sáv.
 2. Abban a sávban nyissa meg a **Címkék** chipet.
-3. Válasszon egy címkét. Az minden kijelölt jegyhez hozzáadódik, amelyiknél még
-   nincs; a meglévő címkék soha nem törlődnek. A **Címkék törlése** mindegyiket
-   eltávolítja. A választó a munkaterületen már egy jegyen szereplő címkéket
-   sorolja fel. Az ügynökök az `update_ticket` vagy a `tickets.patch` hívással
-   adhatnak új nevet.
+3. Válasszon egy címkét. Az minden kijelölt jegyhez hozzáadódik, amelyiknél még nincs; a meglévő címkék soha nem törlődnek. A **Címkék törlése** mindegyiket eltávolítja. A választó a munkaterületen már egy jegyen szereplő címkéket sorolja fel; egy ügynök új nevet is adhat hozzá.
 
 ## Jegyek összekapcsolása
 
@@ -135,46 +64,24 @@ A kapcsolatok a jegy **Kapcsolatok** kártyáján élnek a tulajdonságsávban, 
 a lista jobb gombos menüjében a **Kapcsolás** mögött.
 
 1. Nyissa meg a jegyet, és keresse meg a **Kapcsolatok** kártyát.
-2. Nyomja meg a hozzáadás vezérlőjét, és válassza ki a kapcsolatot:
-
-| Kapcsolat        | Jelentés                                  |
-| ---------------- | ----------------------------------------- |
-| **Alissue-ja…**  | Ennek a jegynek a szülője a másik         |
-| **Szülője…**     | A másik jegy ennek a jegynek a gyermeke   |
-| **Blokkolja…**   | Ezt a jegyet a másik blokkolja            |
-| **Blokkol…**     | Ez a jegy blokkolja a másikat             |
-| **Kapcsolódik…** | Szimmetrikus, irányt nem feltételez       |
-| **Duplikátuma…** | Ez a jegy a másik duplikátuma             |
-
+2. Nyomja meg a hozzáadás vezérlőjét, és válassza ki a kapcsolatot: **Alissue-ja…**, **Szülője…**, **Blokkolja…**, **Blokkol…**, **Kapcsolódik…** vagy **Duplikátuma…**.
 3. Válassza ki a céljegyet.
 
-A **Duplikálja** szerepel a kártyán, de a választóban nem — ez a **Duplikátuma**
-fordítottja, és a másik jegyből állítódik be. A felsorolt kapcsolatok mindegyike
-kattintható a hivatkozott jegy megnyitásához, és a fölé vitt egérrel
-eltávolítható.
+Minden felsorolt kapcsolat kattintásra megnyitja a kapcsolt jegyet, és egérrámutatással eltávolítható.
 
-A szülő- és alissue-kapcsolatok magán a jegyen tárolódnak, nem kapcsolatsorként,
-ezért egy szülő törlése kaszkádolódik a gyermekeire (lásd lejjebb), a blokkoló és
-a kapcsolódó hivatkozások viszont nem.
+## Pull request összekapcsolása
+
+A tulajdonságsávban lévő **Összekapcsolt pull requestek** kártyán nyomja meg a **Pull request összekapcsolása** gombot, és válasszon egy nyitott pull requestet.
 
 ## Közreműködők hozzáadása
 
-A közreműködők egy névsor a jegyen — ki vesz részt benne, milyen minőségben.
+A közreműködők a jegyen lévő névsort alkotnak: ki vesz részt benne, milyen minőségben. Nem adnak hozzáférést semmihez.
 
 1. Nyissa meg a jegyet.
 2. Nyomja meg a személy-plusz vezérlőt a **Közreműködő hozzáadása** kártyán.
 3. Válasszon egy ügynököt.
 
-A három szerepkör a **hozzárendelt**, a **közreműködő** (az alapértelmezett) és az
-**átnéző**. A felületi választó csak a munkaterület ügynökeit sorolja fel, és
-mindig az alapértelmezett szerepkört írja be; az emberek sorokként
-megjelenhetnek, de abban a menüben nem kínálja fel őket. Az MCP
-`add_ticket_collaborator` eszköze elfogad egy `role` paramétert.
-
-A közreműködő hozzáadása egy sort ír, és nem tesz közzé domaineseményt; nem ad
-térhozzáférést. Ahhoz, hogy egy ügynököt beszélgetésbe vonjon, inkább a tér
-fejlécéből adja hozzá résztvevőként — lásd:
-[Terek](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/).
+Ha ehelyett egy ügynököt szeretne beszélgetésbe vonni, adja hozzá résztvevőként a tér fejlécéből; lásd: [Terek](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/).
 
 ## Jegy törlése
 
@@ -182,9 +89,7 @@ Használja a **Jegy törlése** elemet a tulajdonságsáv alján, a jobb gombos
 menüben vagy a lebegő sáv törlési műveletét, miután több jegyet kijelölt.
 
 :::caution[A törlés csak helyben történik]
-Egy külső követőrendszerből származó jegy ott nem törlődik — egyetlen szolgáltató
-sem támogatja —, így a következő szinkronizáláskor újra megjelenhet. A törlés
-kaszkádolódik is: a jegy közreműködői és a gyermekjegyei vele mennek.
+Egy külső követőrendszerből származó jegy ott nem törlődik, így a következő szinkronizáláskor újra megjelenhet. Részfeladatai felső szintű jegyként megmaradnak.
 :::
 
 ## Kapcsolódó útmutatók
@@ -197,4 +102,4 @@ kaszkádolódik is: a jegy közreműködői és a gyermekjegyei vele mennek.
 ## Kapcsolódó fogalmak
 
 - [Jegyek és delegálás](/hu-HU/kezikonyv/fogalmak/jegyek/)
-- [Domainesemények](/hu-HU/kezikonyv/fogalmak/domainesemenyek/)
+- [Domainesemények](/hu-HU/kezikonyv/referencia/domainesemenyek/#jegyek)

@@ -7,6 +7,7 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_type_visuals.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_connect_port.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_geometry.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/pipeline_node_subtitle.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_quick_insert.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/template_node_title.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/trigger_labels.dart';
@@ -30,7 +31,6 @@ class PipelineEditorNodeTile extends StatefulWidget {
     required this.selected,
     required this.connectSource,
     required this.dropTarget,
-    required this.awaitingConnect,
     required this.eyebrow,
     required this.onSelect,
     required this.onMoveUpdate,
@@ -56,10 +56,6 @@ class PipelineEditorNodeTile extends StatefulWidget {
 
   /// Whether a connect-drag is hovering this tile as a valid target.
   final bool dropTarget;
-
-  /// True while any connect-drag is in flight (shows input ports on
-  /// valid targets).
-  final bool awaitingConnect;
 
   /// Optional eyebrow (`When this happens` / `Do this`).
   final String? eyebrow;
@@ -104,7 +100,7 @@ class _PipelineEditorNodeTileState extends State<PipelineEditorNodeTile> {
     final isTrigger = widget.step.kind == StepKind.trigger;
     final title =
         widget.step.config.label ?? type?.displayName ?? widget.step.id;
-    final subtitle = _subtitle(l10n, type);
+    final subtitle = pipelineNodeSubtitle(context, widget.step, type);
     final glyphColor = isTrigger ? tokens.fgBrandPrimary : tokens.textSecondary;
     // Placeholders stay authored on the editor; draw them as variable badges
     // so `#{{pr_number}}` does not read as a broken template.
@@ -153,6 +149,7 @@ class _PipelineEditorNodeTileState extends State<PipelineEditorNodeTile> {
                       subtitle: subtitle,
                       selected: widget.selected,
                       hovered: _hovered || widget.dropTarget,
+                      stacked: isSubPipelineStep(widget.step),
                       fill: isTrigger ? tokens.bgBrandPrimary : null,
                       border: widget.connectSource
                           ? tokens.accent
@@ -205,9 +202,12 @@ class _PipelineEditorNodeTileState extends State<PipelineEditorNodeTile> {
                   style: pipelineNodeEyebrowStyle(tokens),
                 ),
               ),
-            if (!isTrigger && (widget.dropTarget || widget.awaitingConnect))
+            // Always drawn: a step with no incoming edge still has to show
+            // where a wire lands. Centred on the card's left edge, where
+            // [pipelineEditorInputPortScene] ends the edge.
+            if (!isTrigger)
               Positioned(
-                left: -6,
+                left: -8,
                 top: (kPipelineEditorNodeHeight - 16) / 2,
                 child: PipelineEditorInputPort(emphasized: widget.dropTarget),
               ),
@@ -229,36 +229,6 @@ class _PipelineEditorNodeTileState extends State<PipelineEditorNodeTile> {
         ),
       ),
     );
-  }
-
-  String _subtitle(AppLocalizations l10n, NodeType? type) {
-    final prompt = widget.step.config.prompt?.trim();
-    if (prompt != null && prompt.isNotEmpty) {
-      return _firstLine(prompt);
-    }
-    final script = widget.step.config.script?.trim();
-    if (script != null && script.isNotEmpty) {
-      return _firstLine(script);
-    }
-    final agent = widget.step.config.agentId?.trim();
-    if (agent != null && agent.isNotEmpty) {
-      return agent;
-    }
-    final team = widget.step.config.teamId?.trim();
-    if (team != null && team.isNotEmpty) {
-      return team;
-    }
-    return type?.displayName ?? widget.step.bodyKey;
-  }
-
-  String _firstLine(String text) {
-    for (final line in text.split('\n')) {
-      final t = line.trim();
-      if (t.isNotEmpty) {
-        return t;
-      }
-    }
-    return text;
   }
 }
 
@@ -481,7 +451,7 @@ class _PipelineEditorTriggerTileState extends State<PipelineEditorTriggerTile> {
   }
 }
 
-/// Placeholder at the entry anchor when the template has no start triggers.
+/// Placeholder at the entry anchor when the pipeline has no start triggers.
 class PipelineEditorGhostTriggerTile extends StatelessWidget {
   /// Creates a [PipelineEditorGhostTriggerTile].
   const PipelineEditorGhostTriggerTile({super.key, required this.onAddTrigger});

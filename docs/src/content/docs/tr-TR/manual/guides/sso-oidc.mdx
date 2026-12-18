@@ -2,144 +2,43 @@
 title: Bir OpenID Connect sağlayıcısı bağlama
 description: Herhangi bir OIDC issuer’ını — Pocket ID, Keycloak, Auth0, Zitadel — Control Center oturum açmasına bağlayın.
 slug: tr-TR/kilavuz/nasil-yapilir/sso-oidc
-sourceHash: 7136bc6a64e5a53d8e542a25bdef7e90ec0ced00
+sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Kimlik sağlayıcınız SAML yerine **OpenID Connect** konuşuyorsa bu kılavuzu
-kullanın. OIDC sertifikalı her issuer çalışır — Pocket ID, Keycloak, Auth0,
-Zitadel, Google Workspace ve benzerlerinin tümü aynı adımları izler; yalnızca
-sağlayıcınızın değerleri gösterdiği yer farklıdır.
+Herhangi bir OIDC sertifikalı sağlayıcı çalışır: Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace ve diğerleri aynı adımları izler.
 
 ## Önkoşullar
 
-- istemci oluşturabileceğiniz bir OIDC sağlayıcısı — **client id** ve
-  **issuer URL** değerlerini (`.well-known/openid-configuration` belgesinin
-  yayımlandığı temel adres) ve istemci gizli türdeyse (herkese açık PKCE
-  istemcilerinde secret bulunmaz) **client secret** değerini not edin,
-- yönettiğiniz bir Control Center sunucusu (**sunucu sahibi**).
+- Bir istemci oluşturabileceğiniz bir OIDC sağlayıcısı. **client id** ve **issuer URL** değerlerini not edin (`.well-known/openid-configuration` belgesinin altında yer aldığı temel adres); istemci gizli türdeyse **client secret** değerini de not edin. PKCE kullanan herkese açık bir istemcinin secret’a ihtiyacı yoktur; bazı sağlayıcılar buna “SPA” ya da “native” der
+- Issuer URL’si **https** olmalıdır (`http` yalnızca `localhost`, `127.0.0.1` ya da `::1` için geçerlidir)
+- Siz **sunucu sahibisiniz**
 
 ## Adımlar
 
 1. **Ayarlar → Sunucu → Tek oturum açma** bölümünü açın ve **OpenID
    Connect** seçeneğine geçin.
-2. **Issuer URL**, **Client ID** ve sağlayıcı verdiyse **Client secret
-   (isteğe bağlı)** alanlarını doldurun. Control Center uç noktaları
-   issuer’ın standart discovery belgesinden keşfeder — sağlayıcı başına
-   yapılandırma gerekmez.
-3. Sağlayıcıda, bu istemciye `https://<your-server>/oidc/callback`
-   yönlendirmesini kaydedin.
+2. **Issuer URL** ve **Client ID** alanlarını ve sağlayıcı bir tane verdiyse **Client
+   secret (isteğe bağlı)** alanını doldurun.
+3. Sağlayıcıda, bu istemci için `https://<your-server>/oidc/callback` yönlendirmesini
+   kaydedin ve `openid profile email` kapsamlarına izin verin.
 4. Gruplarınız `groups` dışında bir claim altında yer alıyorsa **Gruplar
    claim** adını ayarlayın; isterseniz grupları rollere eşleyin (SSO sahip
    rolünü asla veremez).
-5. Üyelik politikasını seçin (her çalışma alanına otomatik ekleme ya da
-   çalışma alanı başına davet zorunluluğu), **Oturum açmak için OpenID
-   Connect kullan** seçeneğini açın ve **Bağlantıyı kaydet** düğmesine
-   basın.
-6. **Bağlantıyı dene** düğmesine basın — sunucu issuer’ın discovery
-   belgesini getirir ve uç noktalarını doğrular; yani yeşil bir bildirim,
-   tarayıcı gidiş-dönüşü dışındaki her şeyin çalıştığı anlamına gelir.
-   İstemci kaydını da denetlemek için
-   [aşağıdaki denetleyiciyi](#yapılandırmanızı-bu-sayfadan-denetleyin)
-   kullanın.
-7. Bir oturum açma deneyin: web bağlanma ekranı **OpenID Connect ile
-   oturum aç** gösterir ya da `https://<your-server>/oidc/login` adresini
-   doğrudan açabilirsiniz.
+5. Bu sunucuda insanların zaten hesapları varsa, önce adreslerini doğrulayın: [Oturum açmalar mevcut hesaplarla nasıl eşleşir](#oturum-açmaların-mevcut-hesaplarla-nasıl-eşleştiği).
+6. Üyelik politikasını seçin (**Kullanıcıları ilk girişte her çalışma alanına ekle** ya da her çalışma alanı için ayrı davet zorunlu kılın), **Oturum açmak için OpenID Connect kullan** seçeneğini açın ve **Bağlantıyı kaydet** düğmesine basın.
+7. **Bağlantıyı dene** düğmesine basın. Bu, issuer’ın discovery belgesini ve tarayıcı gidiş-dönüşü dışındaki her şeyi denetler. İstemci kaydını da denetlemek için [aşağıdaki denetleyiciyi](#yapılandırmanızı-bu-sayfadan-denetleyin) kullanın.
+8. Bir oturum açma deneyin: web bağlantı ekranı **OpenID Connect ile oturum aç** seçeneğini gösterir ya da `https://<your-server>/oidc/login` adresini doğrudan açabilirsiniz.
+9. İsteğe bağlı: SSO’yu tek giriş yolu yapmak için **Manuel eşleme** kartındaki **Elle eşleştirmeye izin ver (davet kodları ve eşleştirme anahtarları)** seçeneğini kapatın. Sunucu, canlı bir SSO bağlantısı yokken bunu reddeder.
 
-Claim’ler (e-posta, ad, gruplar) sunucunuz tarafından issuer’ın token uç
-noktasından TLS üzerinden okunur — tarayıcı bunları hiçbir zaman sağlamaz,
-dolayısıyla hiçbir yerel JWT imza doğrulaması devreye girmez. İstemcinin
-`openid profile email` kapsamını istemesine izin verilmelidir; Control
-Center tam olarak bunu ister.
-
-Claim’leri kimlik doğrulayan tek şey bu TLS kanalı olduğundan, issuer URL
-**https** olmalıdır — düz metin bir issuer, yoldaki herhangi bir saldırganın
-toplu olarak kimlik sahtelemesine olanak tanır. `http` yalnızca yerel
-geliştirme için loopback issuer’larda (`localhost`, `127.0.0.1`, `::1`)
-kabul edilir.
-
-:::note[Herkese açık istemci mi, gizli istemci mi?]
-Varsayılan — ve önerilen — biçim, **PKCE** (RFC 7636) ile authorization
-code akışını kullanan **herkese açık istemci**dir: sunucunun elinde
-tuttuğu tek kullanımlık code verifier, secret’ın yerini alır ve token
-alışverişi, onu başlatan yetkilendirme isteğine bağlanır. Sızabilecek bir
-secret yoktur ve çalınan bir authorization code, verifier olmadan işe
-yaramaz. Bazı sağlayıcılar, istemciyi oluştururken bu türe "SPA" ya da
-"native" istemci türü der.
-
-Sağlayıcınız bunun yerine **gizli** bir istemci verdiyse ya istemciyi
-sağlayıcıda herkese açık olarak işaretleyin (PKCE her iki durumda da açık
-kalır) ya da client secret’ı bağlantının **Client secret (isteğe bağlı)**
-alanına yapıştırın. Secret, sunucunun 0600 izinli secrets dosyasında
-saklanır (asla veritabanında değil), token uç noktasına
-`client_secret_post` olarak gönderilir ve RPC üzerinden asla döndürülmez;
-kaydederken alanı boş bırakmak saklanan secret’ı korur. Bir oturum açma
-token alışverişinde başarısız olduğunda sunucu günlüğü sağlayıcının kendi
-hatasını adlandırır (`invalid_client` neredeyse her zaman secret’ın eksik
-ya da yanlış olduğu anlamına gelir).
-:::
-
-:::note[Erişilebilirlik]
-Oturum açmanın kendisi tarayıcı aracılığıyla gerçekleşir: issuer yalnızca
-kullanıcının tarayıcısını `/oidc/callback` adresine geri yönlendirir ve
-sunucunuz token uç noktasına giden yönde bir HTTPS çağrısı yapar —
-issuer’dan gelen bir bağlantıya gerek yoktur; bu nedenle NAT arkasındaki
-bir sunucu, kullanıcıların tarayıcıları ona ulaşabildiği sürece çalışır
-(LAN, VPN, Tailscale veya bir tünel). **SCIM ile sağlama istisnadır**: IdP
-doğrudan sunucunuzu çağırır; bu da bir tünel ya da herkese açık bir URL
-gerektirir — bkz.
-[SCIM ile kullanıcı sağlama](/tr-TR/kilavuz/nasil-yapilir/sso-scim).
-:::
+Kullanıcıların tarayıcılarının sunucuya ulaşabilmesi gerekir; issuer sunucuyu hiçbir zaman çağırmaz. [SCIM sağlama](/tr-TR/kilavuz/nasil-yapilir/sso-scim/) bir istisnadır.
 
 ## Oturum açmaların mevcut hesaplarla nasıl eşleştiği
 
-Bir kimlik sağlayıcısı üzerinden yapılan oturum açma, hesabını şu sırayla bulur:
+Bir oturum açma, mevcut bir hesabı sabitlenmiş SSO kimliğiyle ya da hem sağlayıcının (`email_verified: true`) hem de hesabın onayladığı bir e-posta adresiyle bulur. Birinin kendi profilinde ya da bir davette yazdığı bir adres hiçbir şeyle eşleşmez; bu yüzden önce bunları doğrulayın: **Ayarlar → Sunucu → Kişiler** sayfasını açın ve **E-posta onaylanmadı** olarak işaretlenen her satırda **E-postayı onayla** düğmesini kullanın. Aksi halde bu kişilerin her biri ilk SSO oturum açmasında ikinci bir hesap alır ya da **Bilinmeyen kullanıcıları ilk girişte sağla** kapalıysa reddedilir. Tüm kurallar [SSO başvurusunda](/tr-TR/kilavuz/referans/sso/#hesap-eşleştirme) yer alır.
 
-1. **Sabitlenmiş kimlik.** İlk SSO girişi, sağlayıcının subject'ini (issuer ve
-   `sub`) hesaba sabitler. Bu subject ile yapılan sonraki her giriş o hesaptır.
-2. **Her iki tarafta doğrulanmış e-posta.** Aksi halde oturum açma, bir hesapla
-   e-posta üzerinden yalnızca sağlayıcı `email_verified: true` gönderdiğinde ve
-   hesabın adresi de doğrulanmışsa eşleşir. Bir adres, SSO ya da SCIM ayarladığında
-   veya sunucu sahibi onayladığında doğrulanmış sayılır. Sunucu sahibinin kendi
-   adresi de sayılır.
-
-E-posta adresleri küçük harfle saklanır ve gösterilir; eşleştirme büyük/küçük harfi
-yok sayar. Doğrulanmış bir adres yalnızca tam olarak bir hesap tarafından tutuluyorsa
-bir hesabı tanımlar; aynı doğrulanmış adresi iki hesap tutuyorsa hiçbiriyle eşleşmez.
-
-Birinin kendi profilinde ya da bir davette girdiği adres doğrulanmış değildir ve
-hiçbir şeyle eşleşmez. Bir adresi düzenlemek, biri onu yeniden onaylayana kadar
-doğrulanmış durumunu temizler. Bir oturum açma hiçbir zaman kullanıcı adıyla
-eşleşmez.
-
-Hiçbir şey eşleşmezse, **Bilinmeyen kullanıcıları ilk girişte sağla** açıksa oturum
-açma yeni bir hesap oluşturur, kapalıysa reddedilir.
-
-### Hesabı olan kişiler için SSO'yu açmadan önce
-
-Önce adreslerini onaylayın. **Ayarlar → Sunucu → Kişiler** bölümünü açın; burada her
-hesap, biri onu onaylayana kadar **E-posta onaylanmadı** olarak görünür ve her
-kişinin satırında **E-postayı onayla** düğmesini kullanın. Bu listeyi yalnızca
-sunucu sahibi görür. Bu adım olmadan bu kişilerin her biri ilk SSO girişinde ikinci
-bir hesap alır ya da bilinmeyen kullanıcıları sağlama kapalıysa reddedilir.
-
-Adresleri onaylanmamış olduğu sürece, kişi kendi profilindeki e-posta alanının
-altında "Bu adresi yalnızca siz girdiniz. Tek oturum açma (SSO), sunucu sahibi onaylayana kadar
-bununla eşleşmez." mesajını görür.
-
-### `email_verified` göndermeyen sağlayıcılar
-
-Bazı sağlayıcılar bu talebi hiç göndermez. Microsoft Entra ID varsayılan olarak
-göndermez. Eksik bir talep bir evet anlamına gelmez; bu nedenle böyle bir sağlayıcıyla
-oturum açma yalnızca sabitlenmiş kimlikle eşleşir ve bir kişinin ilk girişi mevcut
-hesabını e-postayla hiçbir zaman bulamaz. Hesabı SCIM ile sağlamak bu ilk OIDC
-girişine yardımcı olmaz. Pratik yollar şunlardır:
-
-- **Bilinmeyen kullanıcıları ilk girişte sağla** seçeneğini açık bırakın ve hesabı
-  ilk girişin oluşturmasına izin verin, ya da
-- sağlayıcıyı `email_verified` gönderecek şekilde yapılandırın, ardından eşleşen
-  adresleri yukarıdaki gibi onaylayın.
+Bazı sağlayıcılar `email_verified` alanını dışarıda bırakır; Microsoft Entra ID varsayılan olarak böyledir. Bu tür bir sağlayıcıda ilk oturum açma, e-posta ile mevcut bir hesabı hiçbir zaman bulamaz. Ya ilk oturum açmanın hesabı oluşturmasına izin verin ya da sağlayıcıyı `email_verified` gönderecek şekilde yapılandırıp adresleri onaylayın.
 
 ## Yapılandırmanızı bu sayfadan denetleyin
 
@@ -156,23 +55,24 @@ istemez.
 
 ## Sorun giderme
 
+### Bir oturum açma token değişiminde başarısız olur
+
+Sunucu günlüğü sağlayıcının hatasını adlandırır. `invalid_client` neredeyse her zaman istemcinin gizli türde olduğu ve secret’ının eksik ya da yanlış olduğu anlamına gelir: bunu **Client secret (isteğe bağlı)** alanına yapıştırın ya da sağlayıcıda istemciyi herkese açık yapın. Kaydederken alanı boş bırakmak, saklanan secret’ı korur.
+
 ### SSO açıldıktan sonra biri ikinci bir hesap aldı
 
-Mevcut hesabının adresi, ilk SSO girişinde doğrulanmamıştı; bu yüzden oturum açma
-onunla eşleşmedi ve yeni bir hesap oluşturdu. Bu, adres profilde ya da bir davette
-yazıldığında ve sunucu sahibi onaylamadığında ya da sağlayıcı `email_verified: true`
-göndermediğinde olur. Sağlayıcının adresi onayladığı yeni bir hesap o adresi alır;
-yalnızca yazılmış adresi olan eski hesap onu kaybeder.
-
-Bir sonraki kişi için bundan kaçınmak üzere, oturum açmadan önce adresleri
-**Ayarlar → Sunucu → Kişiler** bölümünde onaylayın. İki hesabı zaten olan biri için
-yeni hesap SSO kimliğine sabitlenir; bu nedenle bundan sonra girişleri onu kullanır.
+Mevcut hesaplarının adresi doğrulanmamıştı ya da sağlayıcı `email_verified: true` göndermemişti. Yeni hesap SSO kimliklerine sabitlenir; bu nedenle artık oturum açmaları bu hesabı kullanır. Bir sonraki kişi oturum açmadan önce adresleri onaylayın.
 
 ### "Bu hesap zaten farklı bir SSO kimliğine bağlı"
 
-Oturum açma, bir hesabı doğrulanmış e-postasıyla eşleştirdi; ancak o hesap zaten başka
-bir subject'e ya da başka bir issuer'a sabitlenmiş: sağlayıcıdaki farklı bir kullanıcı,
-yeni bir sağlayıcıdaki aynı kişi ya da SCIM'in kendi tanımlayıcısıyla oluşturduğu bir
-hesap. Sabitlenmiş hesap diğer tüm kimlikleri reddeder; böylece sağlayıcıdaki
-yeniden kullanılmış bir adres onu ele geçiremez. Hesabın ilk bağlandığı kimlikle
-oturum açın.
+Oturum açma, bir hesabı doğrulanmış e-postasıyla eşleştirdi; ancak o hesap zaten başka bir subject’e ya da başka bir issuer’a sabitlenmiş: sağlayıcıdaki farklı bir kullanıcı, yeni bir sağlayıcıdaki aynı kişi ya da SCIM’in kendi tanımlayıcısıyla oluşturduğu bir hesap. Hesabın ilk bağlandığı kimlikle oturum açın.
+
+## İlgili kılavuzlar
+
+- [SSO ile ekibinizin oturumunu açın](/tr-TR/kilavuz/ogreticiler/sso/)
+- [SCIM ile kullanıcı sağlama](/tr-TR/kilavuz/nasil-yapilir/sso-scim/)
+
+## İlgili kavramlar
+
+- [Tek oturum açma](/tr-TR/kilavuz/kavramlar/tek-oturum-acma/)
+- [SSO yapılandırma başvurusu](/tr-TR/kilavuz/referans/sso/)

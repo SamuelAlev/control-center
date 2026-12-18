@@ -1,0 +1,70 @@
+---
+title: Inviter et gérer les membres
+description: Inviter des personnes dans un espace de travail, définir leur rôle et leur accès aux dépôts, transférer la propriété et retirer un membre.
+slug: fr-FR/manuel/guides/gerer-membres
+sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+---
+
+Vous devez être administrateur de l’espace de travail pour tout ce qui figure sur cette page, sauf **Profil et identité**. Les membres se trouvent dans **Paramètres → Espace de travail → Membres**.
+
+## Inviter quelqu’un
+
+1. Ouvrez **Paramètres → Espace de travail → Membres** et cliquez sur **Inviter un membre**.
+2. Choisissez un **Rôle** : **Membre**, **Admin**, **Lecteur** ou **Invité**.
+3. Dans **Expire dans**, choisissez la durée de l’invitation : **1 jour**, **7 jours** ou **30 jours**.
+4. Sous **Accès aux dépôts**, cochez chaque dépôt à partager et choisissez
+   **Lecture**, **Revue** ou **Écrire**. Les dépôts que vous laissez décochés restent
+   cachés pour eux.
+5. Cliquez sur **Créer l'invitation**.
+6. Envoyez le **Lien d'invitation** ou le **Code à usage unique**, ou laissez-les
+   scanner le code QR. Le code n’est affiché qu’une seule fois.
+
+La personne ouvre le lien, ou colle le code dans **Code d'invitation** lorsqu’elle se connecte à votre serveur. Cela crée son compte et associe son appareil.
+
+Si la boîte de dialogue affiche **L'invitation pointe vers une adresse locale**, les personnes sur d’autres machines ne peuvent pas encore atteindre votre serveur. Voir [Vérifier que le serveur est accessible](/fr-FR/manuel/guides/connecter-serveur-distant/#vérifier-que-le-serveur-est-joignable).
+
+Les invitations restent listées sous la liste des membres avec leur statut. **Révoquer** annule une invitation encore ouverte.
+
+## Modifier un rôle ou l’accès aux dépôts
+
+Sur la ligne d’un membre, choisissez un nouveau rôle dans le menu des rôles, ou cliquez sur **Accès aux dépôts** pour définir son niveau pour chaque dépôt.
+
+| Rôle     | Peut                                                                                                        |
+| --- | --- |
+| **Responsable** | Tout, y compris la suppression de l’espace de travail. Un seul par espace de travail. |
+| **Admin** | Gérer les membres, les invitations, les paramètres et les opérations destructrices. |
+| **Membre** | Travail quotidien : messages, tickets, exécutions d’agents. |
+| **Lecteur**, **Invité** | Lecture seule. Les fichiers qui ressemblent à des secrets, comme `.env`, leur sont masqués. |
+
+Seul le responsable peut changer le rôle d’un autre administrateur. Une attribution d’accès à un dépôt n’ouvre le code que si le compte de forge du membre peut aussi lire le dépôt. Sinon, l’attribution est enregistrée avec un avertissement, tel que « Enregistré. Leur compte GitHub ne peut pas encore lire ce dépôt, il leur reste donc masqué. » Voir [Autorisation](/fr-FR/manuel/concepts/autorisation/#le-code-suit-la-forge).
+
+## Transférer la propriété
+
+Le responsable transmet l’espace de travail à un administrateur existant : faites-en d’abord un **Admin**, puis cliquez sur **Transférer la propriété** sur sa ligne et confirmez. Vous devenez administrateur.
+
+## Retirer un membre
+
+Cliquez sur **Retirer** sur sa ligne et confirmez. Il perd immédiatement l’accès, ainsi que ses attributions d’accès aux dépôts. Dans cet espace de travail :
+
+- les exécutions agissant pour lui sont arrêtées,
+- ses réveils en attente sont annulés et ses objectifs actifs sont suspendus,
+- ses messages de pilotage en file d’attente sont supprimés.
+
+S’il est le seul responsable de certains documents, la boîte de dialogue vous demande de choisir un **Nouveau propriétaire** pour eux ; sans cela, le retrait est refusé.
+
+Le responsable ne peut pas être retiré (transférez d’abord la propriété), et seul le responsable peut retirer un administrateur.
+
+## Définir votre profil pour cet espace de travail
+
+**Paramètres → Espace de travail → Profil et identité** contient votre **Nom affiché**, votre **E-mail**, votre **Nom d'auteur git** et votre **E-mail d'auteur git** dans cet espace de travail. Les champs vides utilisent les valeurs de votre compte. L’auteur git n’est utilisé pour vos commits que lorsque votre connexion à la forge ne fournit pas d’adresse vérifiée.
+
+## Guides pratiques
+
+- [Associer un appareil](/fr-FR/manuel/guides/associer-appareil/)
+- [Ajouter des dépôts à un espace de travail](/fr-FR/manuel/guides/ajouter-des-depots/)
+- [Rédiger des documents et des canevas](/fr-FR/manuel/guides/documents/)
+
+## Concepts connexes
+
+- [Autorisations](/fr-FR/manuel/concepts/autorisation/)
+- [Multijoueur](/fr-FR/manuel/concepts/multijoueur/)

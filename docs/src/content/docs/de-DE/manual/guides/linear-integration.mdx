@@ -2,15 +2,10 @@
 title: Linear-Integration einrichten
 description: Melde dich bei Linear an, verbinde die Linear-Automatisierung eines Arbeitsbereichs und wähle Linear als Ticketing-Anbieter für neue Tickets.
 slug: de-DE/handbuch/anleitungen/linear-integration
-sourceHash: 659da2b1cb60ad87223fb94f802f79ef5c61598b
+sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
 ---
 
-Linear hat in Control Center zwei Identitäten, und beide sind Anmeldungen im
-Browser: deine, für das, was du tust, und die Control-Center-App des
-Arbeitsbereichs, für das, was Agenten und Pipelines tun. Tickets, Projekte,
-Verknüpfungen, Mitwirkende, Delegation und Zuweisung funktionieren alle über die
-eigene Datenbank von Control Center, ohne dass ein externer Dienst nötig ist —
-siehe [Tickets erstellen und verwalten](/de-DE/handbuch/anleitungen/tickets-verwalten/).
+Linear hat in Control Center zwei Identitäten, und beide sind Anmeldungen im Browser: deine, für das, was du tust, und die Control-Center-App des Arbeitsbereichs, für das, was Agenten und Pipelines tun. Für Tickets, die in Control Center selbst gehalten werden, brauchst du keines von beiden; siehe [Tickets erstellen und verwalten](/de-DE/handbuch/anleitungen/tickets-verwalten/).
 
 ## Voraussetzungen
 
@@ -28,9 +23,7 @@ siehe [Tickets erstellen und verwalten](/de-DE/handbuch/anleitungen/tickets-verw
    **Tickets**
 2. Setze **Ticketing-Anbieter** auf **Linear**
 
-Tickets, die du von da an anlegst, werden mit `provider: linear` gestempelt.
-**Lokal** behält Tickets in der eigenen Datenbank dieses Servers und blendet die
-Linear-Zeilen aus: Es gibt nichts, wogegen sich authentifizieren ließe.
+Tickets, die du von da an anlegst, sind Linear-Tickets. **Lokal** behält Tickets in der eigenen Datenbank dieses Servers und blendet die Linear-Zeilen aus. Jira und ClickUp sind aufgeführt, aber noch nicht verfügbar.
 
 ## Bei Linear anmelden
 
@@ -62,19 +55,11 @@ Control Center statt als eine Person.
 Danach zeigt die Zeile „Verbunden mit _deinem Linear-Workspace_“. Nur
 Administratoren des Arbeitsbereichs können sie verbinden oder trennen.
 
-In die Sandbox eines Agenten werden keine Linear-Zugangsdaten gelegt: Agenten
-schreiben Tickets über die eigenen Werkzeuge von Control Center, die zuerst die
-Regel **In einen externen Tracker schreiben** fragen.
+Agenten schreiben Tickets über die eigenen Werkzeuge von Control Center, die zuerst die Regel **In einen externen Tracker schreiben** fragen.
 
 ## Eine eigene Linear-Anwendung registrieren
 
-Nutze eine eigene Anwendung, wenn du **Eigene Apps verwenden** gewählt hast. Die
-Anwendung des Servers gilt nur dann: Mit Apps von Control Center oder einem
-eigenen Connect-Server läuft Connect jede Spur, Linear eingeschlossen, und die
-Anwendung des Servers sowie sein Service-API-Schlüssel bleiben gespeichert, aber
-ungenutzt. Ein Arbeitsbereich mit eigenen Apps
-([unten](#einem-arbeitsbereich-eine-eigene-linear-anwendung-geben)) nutzt stattdessen
-seine eigene Anwendung, unabhängig vom Modus des Servers.
+Verwende deine eigene Anwendung, wenn du **Eigene Apps verwenden** gewählt hast; unter Connect bleiben die Anwendung des Servers und der Dienst-API-Schlüssel gespeichert, werden aber nicht genutzt.
 
 1. Lege eine OAuth-Anwendung an unter
    [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
@@ -84,9 +69,7 @@ seine eigene Anwendung, unabhängig vom Modus des Servers.
    `<server origin>/oauth/linear_app/callback`
 3. Füge die **Client-ID** in den Linear-Block ein
 
-Ein Client-Secret gibt es nicht: Der Server meldet sich mit PKCE an. Die
-Refresh-Tokens von Linear laufen nach 30 Tagen ohne Nutzung ab, deshalb erneuert
-der Server einmal am Tag jede Linear-Anmeldung, die älter als 20 Tage ist.
+Es gibt kein Client-Geheimnis: Der Server meldet sich mit PKCE an.
 
 Derselbe Block nimmt einen optionalen **Service-API-Schlüssel**. Das ist das
 eigene Linear-Zugangsdatum des Servers für Automatisierung in Arbeitsbereichen,
@@ -114,7 +97,7 @@ aus, und die Karte sagt, was fehlt. Ihr Service-API-Schlüssel wird nur hier
 verwendet; ohne ihn braucht die Synchronisierung **Linear für Automatisierung
 verbinden**.
 
-**Eigene Apps verwenden** gilt für alle Anbieter zugleich: GitHub, Google Calendar und die GIF-Suche laufen dann ebenfalls nur über die Apps des Arbeitsbereichs, jeweils mit eigenen Feldern neben ihrem Anbieter auf derselben Seite. Der Wechsel der Anmeldeanwendungen des Arbeitsbereichs oder eine geänderte Client-ID meldet alle in diesem Arbeitsbereich bei Linear ab und trennt ihre Automatisierung. Sie melden sich über die neue Anwendung erneut an. Die gespeicherten Felder bleiben erhalten, wenn der Arbeitsbereich zu einer anderen Wahl wechselt, werden aber nur unter **Eigene Apps verwenden** genutzt. Geheimnisse sind nur schreibbar: Die Karte zeigt nur, ob eines gespeichert ist. Andere Arbeitsbereiche auf dem Server sind nicht betroffen.
+Wenn du die Anmelde-Apps des Arbeitsbereichs wechselst oder dessen Client-ID änderst, werden alle in diesem Arbeitsbereich bei Linear abgemeldet, und dessen Automatisierung wird getrennt. Sie melden sich über die neue Anwendung wieder an.
 
 ## Fehlersuche
 
@@ -143,7 +126,6 @@ Server von Control Center verbunden.
 
 - [Tickets erstellen und verwalten](/de-DE/handbuch/anleitungen/tickets-verwalten/)
 - [GitHub-Integration einrichten](/de-DE/handbuch/anleitungen/github-integration/)
-- [API-Schlüssel verwalten](/de-DE/handbuch/anleitungen/api-schluessel/)
 
 ## Verwandte Konzepte
 

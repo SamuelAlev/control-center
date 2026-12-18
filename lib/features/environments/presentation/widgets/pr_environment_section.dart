@@ -132,11 +132,6 @@ List<EnvironmentDefinitionRecord> prStartableDefinitions(
 
 class _PrEnvironmentSectionState extends ConsumerState<PrEnvironmentSection>
     with PrEnvironmentStarting {
-  /// Space under the section in the PR rail, so it sits apart from the next
-  /// one like the rail's other sections. Only around a rendered section: an
-  /// absent environment leaves no gap behind.
-  static const _railGap = EdgeInsetsDirectional.only(bottom: AppSpacing.md);
-
   /// Whether [spaceId] has said both what it runs and what it could start.
   bool _answered(String spaceId) {
     final key = (workspaceId: widget.workspaceId, spaceId: spaceId);
@@ -164,34 +159,28 @@ class _PrEnvironmentSectionState extends ConsumerState<PrEnvironmentSection>
     // offered stays up until it answers, rather than the section vanishing
     // and coming back a moment later.
     if (spaceId != null && (startable.isEmpty || _answered(spaceId))) {
-      return Padding(
-        padding: _railGap,
-        child: EnvironmentSection(
-          workspaceId: widget.workspaceId,
-          spaceId: spaceId,
-          onOpenPanel: widget.onOpenPanel,
-        ),
+      return EnvironmentSection(
+        workspaceId: widget.workspaceId,
+        spaceId: spaceId,
+        onOpenPanel: widget.onOpenPanel,
       );
     }
     if (startable.isEmpty) {
       return const SizedBox.shrink();
     }
-    return Padding(
-      padding: _railGap,
-      child: EnvironmentSectionShell(
-        onOpenPanel: widget.onOpenPanel,
-        child: EnvironmentStartPanel(
+    return EnvironmentSectionShell(
+      onOpenPanel: widget.onOpenPanel,
+      child: EnvironmentStartPanel(
+        workspaceId: widget.workspaceId,
+        definitions: startable,
+        onStart: (context, definitionId, options) => startPrEnvironment(
+          context,
           workspaceId: widget.workspaceId,
-          definitions: startable,
-          onStart: (context, definitionId, options) => startPrEnvironment(
-            context,
-            workspaceId: widget.workspaceId,
-            pr: widget.pr,
-            definitionId: definitionId,
-            options: options,
-          ),
-          busy: starting,
+          pr: widget.pr,
+          definitionId: definitionId,
+          options: options,
         ),
+        busy: starting,
       ),
     );
   }

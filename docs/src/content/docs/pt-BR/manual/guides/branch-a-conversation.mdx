@@ -2,16 +2,10 @@
 title: Criar um branch de uma conversa
 description: Experimente uma abordagem diferente a partir de um ponto anterior sem perder a que você já tem e, depois, bifurque ou exporte o que quiser manter.
 slug: pt-BR/manual/guias/branch-de-conversa
-sourceHash: 2c64e4e499d6095eca7ee38ee3fbe490210ee4ec
+sourceHash: 376708fd513e2fc214383b1e05caece508b55e59
 ---
 
-Este guia mostra como voltar a um ponto anterior de uma conversa e levá-la para outro lugar — mantendo o caminho que você deixou.
-
-## A única coisa que vale saber
-
-**Criar um branch não grava nada.** Uma conversa é uma árvore de mensagens com um ponteiro na ponta, e voltar apenas move o ponteiro. Nada é excluído, nada fica oculto, e voltar é só mais um movimento do ponteiro.
-
-É por isso que editar um prompt e executar de novo é seguro aqui: a resposta com que você estava comparando continua lá.
+**Criar um branch não grava nada.** Uma conversa é uma árvore de mensagens com um ponteiro na ponta, e voltar move o ponteiro.
 
 ## Ver os branches
 
@@ -19,9 +13,7 @@ Este guia mostra como voltar a um ponto anterior de uma conversa e levá-la para
 /tree
 ```
 
-O navegador lista cada mensagem, indentada em cada bifurcação, com o caminho atual marcado como **Neste ramo**. Uma conversa que nunca foi bifurcada é exibida como a lista simples de sempre — olhar o navegador não custa nada enquanto não houver algo para navegar.
-
-Cada linha oferece duas ações.
+O navegador lista cada mensagem, com recuo em cada bifurcação, e marca o caminho atual com **Neste ramo**.
 
 | Ação                            | Efeito                                                    |
 | ------------------------------- | --------------------------------------------------------- |
@@ -35,21 +27,11 @@ Cada linha oferece duas ações.
 3. **Continuar a partir daqui.**
 4. Digite o novo prompt.
 
-A continuação antiga continua na árvore; agora o `/tree` mostra dois caminhos a partir desse ponto, e você pode alternar entre eles à vontade.
-
-:::note[O caminho que você deixou continua lá]
-Criar um branch não oculta nem exclui nada. O `/tree` lista cada caminho, marca o atual como **Neste ramo** e é assim que você alterna.
-:::
-
 ## Bifurcar: levar para outro lugar
 
-Bifurcar copia o caminho para uma **nova conversa** no mesmo espaço. Use isso quando as duas direções forem continuar divergindo e você quiser vê-las lado a lado, em vez de ficar alternando.
-
-A cópia tem ids de mensagem novos. Duas conversas que compartilhassem linhas mostrariam as mensagens posteriores uma da outra, que é exatamente o que uma bifurcação deve evitar.
+Bifurcar copia o caminho para uma **nova conversa** no mesmo espaço.
 
 ## Reverter versus criar um branch
-
-São ferramentas diferentes, e a diferença importa.
 
 |                     | Reverter                                           | Branch                          |
 | ------------------- | -------------------------------------------------- | ------------------------------- |
@@ -57,26 +39,26 @@ São ferramentas diferentes, e a diferença importa.
 | O **worktree**      | Revertido para o instantâneo desse turno             | Intocado                        |
 | Desfazer            | **Desfazer reversão** restaura o lote                | Mover o ponteiro de volta        |
 
-Reverter é o que você quer quando o agente alterou *arquivos* que você quer de volta. Criar um branch é o que você quer quando a conversa tomou o rumo errado, mas os arquivos estão bons.
-
-Reverter também move a ponta do branch, de modo que sua próxima mensagem continua do lugar certo, e não de uma cauda que ninguém mais consegue ver.
+Reverter é o que você quer quando o agente alterou *arquivos* que você quer de volta. Criar um branch é o que você quer quando a conversa tomou o rumo errado, mas os arquivos estão bons. Reverta a partir de uma mensagem com **Voltar para aqui**; editar uma das suas mensagens enviadas oferece o mesmo caminho (**Voltar para ali**); veja [Conversar com um agente](/pt-BR/manual/guias/conversar-com-agente/#edite-uma-mensagem-enviada).
 
 ## Tirar do aplicativo
 
 ### `/export`
 
-Grava um **arquivo HTML autocontido**: a conversa inteira, com cards de ferramentas recolhíveis mostrando o que cada chamada recebeu e o que retornou. Sem folha de estilo, sem script, sem host de imagens — funciona a partir de um pendrive e continua funcionando daqui a cinco anos.
+Grava um **arquivo HTML autocontido**: a conversa inteira, com cards de ferramentas recolhíveis mostrando o que cada chamada recebeu e o que retornou.
 
 - **Desktop:** `Documents/ControlCenter/exports/`, com carimbo de data e hora para que uma segunda exportação não sobrescreva a primeira.
 - **Web:** um download do navegador.
 
 ### `/dump`
 
-Copia a transcrição para a área de transferência como markdown, com as chamadas de ferramentas em blocos recolhíveis. É esta que você deve colar em uma issue.
+Copia a transcrição para a área de transferência como markdown, com as chamadas de ferramentas em blocos recolhíveis.
 
-O raciocínio é deixado de fora de propósito: é o espaço de rascunho do modelo, e um relatório de bug é lido por uma pessoa.
+## Guias relacionados
 
-## Relacionados
+- [Conversar com um agente](/pt-BR/manual/guias/conversar-com-agente/)
+- [Comandos slash](/pt-BR/manual/referencia/comandos-slash/): `/tree`, `/export`, `/dump`
 
-- [Histórico de conversa](/pt-BR/manual/conceitos/historico-de-conversa/) — por que a árvore é um movimento de ponteiro, e o que a retomada realmente restaura
-- [Comandos slash](/pt-BR/manual/referencia/comandos-slash/) — `/tree`, `/export`, `/dump`
+## Conceitos relacionados
+
+- [Histórico de conversa](/pt-BR/manual/conceitos/historico-de-conversa/): por que a árvore é um movimento de ponteiro, e o que a retomada realmente restaura

@@ -2,7 +2,7 @@
 title: Jembatani Slack ke ruang kerja Anda
 description: Buat aplikasi Slack, hubungkan aplikasi itu, tautkan akun Anda, dan buat agen menjawab di thread Slack.
 slug: id-ID/panduan-pengguna/tutorial/jembatan-chat-pertama
-sourceHash: b931620bd7316840e4a326fd7bc9b0573c99e967
+sourceHash: 1c5b6ab67b3b4f00e7028f0b0494daf034476d46
 ---
 
 ## Yang akan Anda bangun
@@ -12,7 +12,7 @@ Pada akhir tutorial ini, Anda akan memiliki:
 - Aplikasi Slack yang dibuat untuk ruang kerja Anda, dengan izin dan peristiwa yang sudah diatur dengan benar
 - Koneksi aktif antara Slack dan Control Center
 - Akun Slack Anda sendiri yang tertaut ke pengguna Control Center Anda
-- Agen yang menjawab Anda di thread Slack dan tiket yang dibuat dari perintah slash
+- Agen yang menjawab Anda di thread Slack dan draf tiket yang dibuat dari perintah slash
 
 Prasyarat:
 
@@ -67,23 +67,15 @@ Control Center memverifikasi token bot dengan Slack sebelum menyimpan apa pun, l
 
 ## Langkah 5: Tautkan akun Slack Anda sendiri
 
-Koneksi membuat bot dapat dijangkau; penautan membuat _Anda_ dikenali. Sampai identitas Slack Anda tertaut, bot tidak akan menindaklanjuti pesan Anda — bot tidak pernah mengatribusikan pesan kepada siapa pun yang menginstal aplikasi.
-
-Penautan bersifat personal, jadi letaknya di halaman yang berbeda dari koneksi seluruh ruang kerja.
+Koneksi membuat bot dapat dijangkau; penautan membuat _Anda_ dikenali. Sampai identitas Slack Anda tertaut, bot tidak akan menindaklanjuti pesan Anda.
 
 1. Buka **Pengaturan → Anda → Profil** dan temukan kartu **Akun chat tertaut**
-2. Klik **Hubungkan akun Slack saya**
-3. Salin perintah yang ditampilkan, misalnya `/cc link K7M2QP`
-4. Di Slack, kirim perintah itu ke bot lewat DM
-5. Bot menjawab "Linked — you are …"
+2. Klik **Hubungkan akun Slack saya**. Dialog menampilkan kode enam karakter, misalnya `K7M2QP`
+3. Di Slack, kirim kode itu ke bot dalam pesan langsung: hanya kodenya
+4. Bot membalas “Diterima. Konfirmasi akun Slack ini di Control Center untuk menyelesaikan penautan.” dan dialog menampilkan nama Slack Anda
+5. Klik **Konfirmasi**. Bot menjawab “Tertaut — Anda adalah … di Control Center.”
 
 Kode ini hanya dapat dipakai sekali dan kedaluwarsa dalam 15 menit. Jika email Slack Anda cocok dengan pengguna Control Center yang sudah menjadi anggota ruang kerja ini, jembatan menautkan Anda secara otomatis pada pertama kali Anda berbicara dengannya dan Anda dapat melewati langkah ini.
-
-Jika Anda menyebut bot sebelum ini selesai, bot menolak dan menjelaskan alasannya. Ketiga penolakan itu berbeda, jadi baca yang mana yang Anda terima:
-
-- **Pengirim belum tertaut**: bot memberi tahu cara menautkan. Kembali ke langkah ini.
-- **Tertaut, tetapi bukan anggota ruang kerja ini**: minta admin mengundang Anda.
-- **Anggota dengan peran hanya baca** (viewer atau guest): bot tidak akan memulai pekerjaan atas nama Anda.
 
 ## Langkah 6: Beri agen sesuatu untuk dikerjakan
 
@@ -98,20 +90,20 @@ Jembatan:
 2. Membangunkan agen pintu depan ruang kerja (agen CEO bila ada, jika tidak agen pertama)
 3. Mengalirkan jawaban agen kembali ke thread Slack saat jawaban itu ditulis
 
-Balas di thread Slack yang sama untuk melanjutkan — tidak perlu menyebut lagi, karena thread Slack itu kini sudah dijembatani. Atau kirim DM ke bot alih-alih memakai kanal; setiap percakapan DM menjalankan space Control Center-nya sendiri, dengan judul dan baris status "is thinking…" selama agen bekerja.
+Balas di thread Slack yang sama untuk melanjutkan; tidak perlu menyebut lagi, karena thread Slack sudah dijembatani.
 
-Streaming memerlukan API streaming milik Slack, yang tidak dimiliki setiap paket. Jika aplikasi Anda ditolak, jembatan berhenti mencobanya selama sisa masa hidup koneksi itu dan mengirim setiap balasan sebagai satu pesan, dan kartu Jembatan chat menampilkan "Streaming langsung nonaktif untuk aplikasi Slack ini — balasan tiba sebagai satu pesan." Segala hal lainnya berfungsi sama.
+Jika paket Slack Anda tidak memiliki balasan streaming, setiap balasan tiba sebagai satu pesan. Hal lainnya bekerja sama.
 
-## Langkah 7: Buat tiket tanpa meninggalkan Slack
+## Langkah 7: Buat draf tiket tanpa meninggalkan Slack
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Bot menjawab dengan kunci tiket yang dibuatnya. Tiket itu adalah tiket lokal Control Center biasa, dilaporkan oleh Anda, siap ditugaskan ke agen. `/cc help` mencantumkan semua yang dapat dilakukan perintah itu.
+Bot menjawab bahwa ia telah membuat draf tiket. Kembali di Control Center, buka **Pengaturan → Anda → Profil**, temukan **Draf tiket dari chat**, dan klik **Buat tiket**. Tiket itu adalah tiket lokal Control Center biasa, dilaporkan oleh Anda, siap ditugaskan ke agen. `/cc help` mencantumkan semua yang dapat dilakukan perintah itu.
 
 ## Rekap
 
-Anda membuat aplikasi Slack dari Control Center, menghubungkannya lewat socket keluar, menautkan identitas Slack Anda ke pengguna Control Center Anda, dan mengendalikan agen dari thread Slack. Semua yang terjadi di Slack juga ada di Control Center: thread Slack adalah space, balasannya adalah transkrip, tiketnya adalah tiket.
+Anda membuat aplikasi Slack dari Control Center, menghubungkannya lewat socket keluar, menautkan identitas Slack Anda ke pengguna Control Center Anda, mengendalikan agen dari thread Slack, dan mengubah perintah slash menjadi tiket. Semua yang terjadi di Slack juga ada di Control Center: thread Slack adalah space, balasannya adalah transkrip, tiketnya adalah tiket.
 
 **Berikutnya:** [Siapkan integrasi Slack](/id-ID/panduan-pengguna/panduan-praktis/integrasi-slack/) membahas jalur manual, merotasi token, dan pemecahan masalah. Untuk model di baliknya, baca [Jembatan chat](/id-ID/panduan-pengguna/konsep/jembatan-chat/).

@@ -1,64 +1,39 @@
 ---
 title: Munkaterület-memória kezelése
-description: Tekintse át, javítsa és ritkítsa az ügynökök által egy munkaterületbe írt tényeket és szabályzatokat.
+description: Áttekintheti, javíthatja és ritkíthatja a munkaterületbe írt tényeket és szabályzatokat, és döntsön a javasolt fejlesztésekről.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/memoria-kezelese
-sourceHash: 881f39402d3ad23b4602b5e575daaec404c71c3b
+sourceHash: b1fa50e5e03eb29c0792dcac0ff7170d361991f3
 ---
 
-Ez az útmutató bemutatja, hogyan dolgozhat egy munkaterület tudástárával.
+A memória a **Beállítások → Munkaterület → Memória** menüpontban él, négy lapon: **Tények**, **Szabályzatok**, **Fejlesztések** és **Tudásgráf**.
 
-Fontos, amit még az elején tudnia kell: **a memóriafelület átnézésre való, nem szerkesztésre.** A tényeket és a szabályzatokat ügynökök írják — a `propose_fact` és a `propose_policy` útján, a lecserélésükhöz pedig a `supersede_fact` és a `supersede_policy` áll rendelkezésre. A `remember` egy munkamenethez kötött, forró szintű elemet ír, amelyet a `consolidate_memory` később ténnyé léptethet elő. A rögzített megbeszélés-döntések a `decisions` domainbe gyűlnek; a befejezett ügynökfutásokon nincs ilyen begyűjtés. Az Ön dolga itt annyi, hogy elolvassa, amit írtak, kijavítsa, deaktiválja vagy törölje.
-
-A memória a **Beállítások → Munkaterület → Memória** helyen található (`/workspaces/<id>/settings/memory`). Nem önálló, legfelső szintű célpont az oldalsávban.
-
-## A három fül
-
-Az oldalon pontosan három fül van. A Tények és a Szabályzatok élő darabszámot mutat, a gráf nem:
-
-- **Tények** — a munkaterület minden ténye, valamint azon tények száma, amelyeket nem írtak felül
-- **Szabályzatok** — domain szerint csoportosított normatív szabályok, az aktívak számával
-- **Tudásgráf** — domainek, témák, tények és szabályzatok interaktív vászna
-
-A domaint nem Ön hozza létre. Egy domain akkor jön létre, amikor egy ügynök beírja az első tényt vagy szabályzatot; a felhasználói felületen sehol nincs domain létrehozására szolgáló vezérlő.
+Itt ön ellenőrzi és javítja a memóriát; az ügynökök írják. Nincs **Tény hozzáadása** vagy **Szabályzat hozzáadása** gomb. Ahhoz, hogy valami a memóriába kerüljön, szóljon egy ügynöknek.
 
 ## Tény átnézése és javítása
 
 1. Nyissa meg a **Tények** fület.
-2. A keresőmezővel szűkítse a listát. Ez egyszerű részstringszűrő az egyes tények domainje, témája és tartalma fölött — nincs kulcsszóindex és nincs rangsorolás.
-3. A hatókörszűrővel megjelenítheti az összes hatókört, csak a munkaterület szintű tényeket vagy egy adott tároló tényeit.
-4. A rendezésváltóval frissesség vagy bizonyosság szerint rendezhet.
-5. Kattintson egy tény szerkesztésvezérlőjére.
+2. Szűkítse a listát a keresőmezővel, a típusszűrőkkel, a hatókörszűrővel (minden hatókör, munkaterületszintű vagy egy tároló) és a **Legújabb** / **Bizonyosság** szerinti rendezéssel.
+3. Kattintson egy tényre a részletes oldalának megnyitásához.
+4. Kattintson a **Szerkesztés** gombra, módosítsa a tény domainjét, témáját, tartalmát vagy bizonyosságát, majd mentse.
 
-A szerkesztőpárbeszédablakban a következőket módosíthatja:
-
-- **Tartomány** — a tény áthelyezése domainek között
-- **Téma** — a tény rövid címkéje
-- **Tartalom** — a tudásszöveg
-- **Bizonyosság** — csúszka 5%-os lépésekben
-
-A mentéshez nyomja meg a **Mentés** gombot. Nincs **Tény hozzáadása** gomb; a párbeszédablak csak egy meglévő soron nyílik meg.
-
-## Felülírt tények megtekintése
-
-A Tények fülön van egy **Felülírtak megjelenítése** kapcsoló. A felülírt tények alapértelmezésben rejtve vannak, és ezzel a kapcsolóval jeleníthetők meg; itt él az auditnapló — a felülírás soha nem töröl.
-
-## Tény törlése
-
-Használja egy tény törlésvezérlőjét, és erősítse meg. Ez valódi törlés, nem felülírás: azt használja olyan tényeknél, amelyeket egyszerűen hibás volt rögzíteni, és hagyja, hogy az ügynökök írják felül azokat a tényeket, amelyeknek a _tartalma_ továbbfejlődött.
+A tény oldalán lévő **Törlés** végleg eltávolítja. Akkor használja, ha a tény tévesen került rögzítésre. Ha a tény tartalma megváltozik, az ügynökök ehelyett felülírják, és a régi változat a **Felülírva** szűrő alatt marad.
 
 ## Szabályzatok kezelése
 
-A **Szabályzatok** fül domain szerint csoportosítja az aktív szabályzatokat, az inaktívakat pedig egy záró szakaszba sorolja. Szabályzatonként a következőket teheti:
+A **Szabályzatok** lap domain szerint csoportosítja a szabályzatokat, az inaktívakat a végére téve. A szabályzat sorában a **Deaktiválás** vagy az **Aktiválás** gombbal kapcsolhatja ki vagy be: ez a visszafordítható lehetőség, és általában ez a helyes. Csak az aktív szabályzatok jutnak el az ügynökök promptjaihoz. Nyissa meg a szabályzatot, ha szerkeszteni szeretné a szabályát, domainjét vagy a szükséges szerepkört, vagy ha törölni szeretné.
 
-- **Szerkesztés**
-- **Törlés**
-- **Deaktiválás** / **Aktiválás** — ez a visszafordítható lehetőség, és általában ez a helyes választás. Csak az aktív szabályzatok jutnak el az ügynökök promptjába.
+## Fejlesztésekről való döntés
 
-A tényekhez hasonlóan itt sincs létrehozásvezérlő.
+Egy ellenőrzött cél után, vagy amikor begépeli a `/refine` parancsot, egy ügynök javasolhat változtatásokat a memória tényein, szabályzatain, ügynökjegyzetein vagy készségein. Ezek a **Fejlesztések** lapon várnak.
+
+1. Nyissa meg a javaslatot, és nézze meg, mit módosít, és mi támasztja alá.
+2. Kattintson az **Elfogadás** vagy az **Elutasítás** gombra.
+
+A **Visszavonás** visszavon egy elfogadott változtatást, feltéve, hogy azóta senki nem módosította a célt. Csak egy munkaterület-adminisztrátor dönthet arról a javaslatról, amely a teljes munkaterületre vonatkozó készséget vagy szabályzatot változtat. A készségváltoztatásnak először át kell esnie egy kiértékelésen: kattintson a javaslaton a **Kiértékelés futtatása** gombra. Lásd: [Készség kiértékelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/keszsegek-kezelese/#készség-értékelése).
 
 ## A tudásgráf felfedezése
 
-A **Tudásgráf** fül domaineket, témákat, tényeket és szabályzatokat rendez el bejárható csomópontvászonként — mozgathat, nagyíthat és húzhatja a csomópontokat. Egy csomópont megérintésével megnyílik a részletező panel, ahonnan ugyanazok a szerkesztőpárbeszédablakok érhetők el. Ez a leggyorsabb módja annak, hogy lássa, mely domainek vannak valóban feltöltve.
+A **Tudásgráf** lap a domaineket, témákat, tényeket és szabályzatokat vászonként rendezi el. Egy csomópont kijelölésével az oldalsó panelen vizsgálhatja meg, ahol a szabályzatot be- vagy kikapcsolhatja is. Ez a leggyorsabb módja annak, hogy lássa, mely domainek vannak valóban feltöltve.
 
 ## Ügynök munkamemóriájának szerkesztése
 
@@ -66,35 +41,17 @@ A munkamemória ügynökönként egy privát jegyzetfüzet, amelyet a rendszer a
 
 **Beállítások → Munkaterület → Ügynökök** → válassza ki az ügynököt → a **Memória** fül.
 
-## Hozzáférési engedélyek
+## Keresés itt és keresés az ügynökök által
 
-A memória-hozzáférési engedélyek ügynökszerepeket képeznek le domainenként egy engedélyre (`none`, `read`, `write`). A `memory_access_grant.*` műveletekkel írhatók.
+A keresőmező a betöltött oldal tartalmát szűri. Az ügynökök a `search_memory` eszközzel keresnek, amely jelentés szerint is rangsorol, ezért előfordulhat, hogy az a tény, amelyet itt nem talál, mégis eljut egy ügynökhöz. Ha ellenőrizni szeretné, mit idéz fel egy ügynök, kérdezze meg.
 
-Két dolgot érdemes megérteni a feloldásukkal kapcsolatban:
-
-- **Az olvasás fail-open.** Ha egy (szerep, domain) párhoz nincs engedélysor, a tényleges engedély `read`. Az egyetlen írás, amely `write` nélkül kivételt dob, a `propose_policy`. A tényírásokat nem kapuzza engedély.
-- **Az engedélyek kulcsa az ügynök szerepe.** A javaslattevő eszközök a hiányzó `agent_role` értéket `general`-ra állítják. Egy másik szerephez írt engedély nem köti azokat az ügynököket; egy `general` engedély igen.
-
-## A keresés nem mindenhol ugyanaz
-
-Három különböző dolgot neveznek „memóriakeresésnek”, és ezek nem egyeznek:
-
-| Hol                                 | Mit tesz                                                                                                     |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| A Tények fül keresőmezője           | Részstringszűrő a kliensben már betöltött tények fölött                                                      |
-| A `memory_fact.search` RPC-művelet  | Csak FTS5 kulcsszókeresés — egy vékony kliens nem tud lekérdezési beágyazást küldeni, ezért a hibrid keresés a hoszton belül marad |
-| Az ügynökoldali `search_memory` eszköz | `keyword`, `semantic` vagy `hybrid` (az alapértelmezett). A hibrid négy hangot von össze: lexikális, szemantikus, időbeli és gráf |
-
-Így egy ügynök és a Memória oldal ugyanazt a lekérdezést nem ugyanúgy rangsorolja. Amikor azt ellenőrzi, hogy egy ügynök valójában mire emlékszik, kérdezze meg magát az ügynököt.
-
-## Beágyazások
-
-A tények **íráskor** kapnak beágyazást, és csak akkor, ha az eszközön futó beágyazási modell telepítve van. Az állapotát itt ellenőrizheti: **Beállítások → Szerver → Karbantartás → Szemantikus keresés**. Ha szemantikus előhívást szeretne, a modellt még azelőtt telepítse, hogy az ügynökök elkezdenének memóriát írni.
+A jelentés szerinti rangsoroláshoz az eszközön futó beágyazási modell kell. Telepítse a **Beállítások → Szerver → Karbantartás → Szemantikus keresés** menüpontban, mielőtt az ügynökök elkezdenek memóriát írni: a korábban írt tényekhez soha nem készül beágyazás.
 
 ## Kapcsolódó útmutatók
 
 - [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
-- [Az MCP-szerver használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver/)
+- [Készségek telepítése és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/keszsegek-kezelese/)
+- [Cél követése](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)
 
 ## Kapcsolódó fogalmak
 

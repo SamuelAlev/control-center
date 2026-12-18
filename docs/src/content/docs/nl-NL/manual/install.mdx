@@ -2,56 +2,19 @@
 title: Installeren
 description: Gebruik Control Center in de browser of installeer de desktopapp, stel een agentbackend in en kies waar zijn server draait.
 slug: nl-NL/handleiding/installeren
-sourceHash: e7cc66ce4e16b07ac90236bbeab47c1e97d56845
+sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
 ---
 
-Control Center werkt op twee manieren: als **webapp** op
-[app.usectrl.dev](https://app.usectrl.dev), zonder iets te downloaden, of als **desktopapp**
-die je installeert. Het is dezelfde toepassing met dezelfde functies. Het enige
-verschil is waar de server draait — en de webapp kan er geen voor je draaien.
+Control Center draait op twee manieren: als **webapp** op [app.usectrl.dev](https://app.usectrl.dev), zonder iets te downloaden, of als **desktopapp** die je installeert. Het is dezelfde toepassing. Het verschil is waar de server draait: de desktop kan er een voor je draaien, de webapp kan dat niet.
 
 ## Gebruik het in je browser
 
-[app.usectrl.dev](https://app.usectrl.dev) is deze toepassing, gecompileerd voor de
-browser. Niets te installeren, niets bij te werken. Open het en maak verbinding.
+Open [app.usectrl.dev](https://app.usectrl.dev) en verbind het met een server die je draait:
 
-Wat een browsertabblad niet kan, is _zelf_ de server zijn. Elke client — desktop, web,
-telefoon — is een dunne renderer boven op een headless `cc_server` die de database bezit
-en het werk doet, dus de webapp praat altijd met een server die jij draait. Twee manieren
-om er een te krijgen:
+- **Op je eigen machine**: start `cc_server` en verbind met `ws://localhost:9030`. Er is geen certificaat of tunnel nodig, en je gegevens verlaten je machine nooit.
+- **Op een andere machine**: de server moet bereikbaar zijn via `wss://` met een vertrouwd certificaat. Zie [Een headless server draaien](/nl-NL/handleiding/gidsen/headless-server-draaien/).
 
-**Een server op je eigen machine.** Start `cc_server` lokaal en richt de webapp op
-`ws://localhost:9030`. Browsers beschouwen `localhost` als vertrouwd, dus dit heeft geen
-certificaat en geen tunnel nodig. Het is de snelste manier om de webapp uit te proberen,
-en je gegevens verlaten je machine nooit.
-
-**Een server op een andere machine.** Omdat `app.usectrl.dev` via HTTPS wordt
-aangeboden, moet een niet-lokale server bereikbaar zijn via `wss://` met een certificaat
-dat de browser al vertrouwt. `cc_server` weigert een niet-loopbackadres te binden zonder
-TLS, dus kies een van deze:
-
-- geef hem rechtstreeks een certificaat, met `--tls-cert` en `--tls-key`
-- zet hem achter een reverse proxy die TLS afhandelt en start hem met `--insecure`
-- stel hem beschikbaar via een tunnel of VPN die het certificaat levert — Tailscale,
-  cloudflared of iets vergelijkbaars. **Instellingen → Server → Verbinding en status**
-  heeft de ingebouwde tunneloptie onder **Deze server delen**.
-
-Wanneer de server achter een proxy, NAT of tunnel staat, stel je `--public-url` in op het
-adres dat clients daadwerkelijk moeten aanspreken. De standaardwaarde is de lokale bind,
-dus zonder deze instelling proberen clients de verkeerde host.
-
-:::note[Je eigen kopie van de webclient hosten?]
-`cc_server` accepteert alleen browser-origins die in de `--allowed-origins`-lijst staan,
-die standaard `https://app.usectrl.dev` bevat. Voeg je eigen origin daar toe als je de
-webbuild zelf host. Loopback- en native clients zijn altijd toegestaan, ongeacht die
-lijst.
-:::
-
-Een paar dingen blijven alleen op de desktop, omdat ze een native venster of de audioapparaten van de machine zelf nodig hebben: de zwevende focusmodus-pil, toastmeldingen van het OS (het meldingencentrum in de app werkt overal), ‘deelnemen en opnemen’ vanuit een agenda-afspraak, en het opnieuw uitvoeren van een vergadersamenvatting. Al het andere — ruimtes, agenten, pull-requestreviews, pipelines, tickets, geheugen en het opnemen van vergaderingen zelf — gedraagt zich hetzelfde.
-
-Volg [Verbinden met een externe server](/nl-NL/handleiding/gidsen/externe-server-verbinden/) om de webapp met een
-server te verbinden. Volg [Een headless server draaien](/nl-NL/handleiding/gidsen/headless-server-draaien/) om zelf
-een server te hosten.
+Volg daarna [Verbinden met een externe server](/nl-NL/handleiding/gidsen/externe-server-verbinden/). Enkele functies hebben een native venster nodig en blijven alleen op de desktop beschikbaar; zie [Deployment en clients](/nl-NL/handleiding/concepten/deployment/#de-clients).
 
 ## Systeemvereisten voor de desktop
 
@@ -64,20 +27,7 @@ een server te hosten.
 
 Voor Intel-Macs is er geen voorgebouwde download. [Bouw vanaf de broncode](#bouwen-vanaf-de-broncode) in plaats daarvan.
 
-De datadirectory van de server groeit harder dan de app. Bij de eerste start
-force-installeert `cc_server` de modellen op het apparaat — tekstembeddings (~90 MB),
-sprekerdiarisatie (~35 MB) en het geselecteerde spraakmodel (standaard Parakeet TDT v3,
-~600 MB; Whisper-varianten 198–626 MB) — plus een ingebouwde code-server-build, en elk
-agentgesprek krijgt een copy-on-write-worktree van de repo's waaraan het werkt (op
-Windows een gewone `git worktree`). Spraak is niet optioneel: zonder het ASR-model worden
-vergader- en dicteerbewerkingen niet aangeboden. De eerste download van het spraakmodel
-vraagt nog één herstart voordat opnemen gaat werken.
-
-De desktop laat zijn server naar de application-supportdirectory per gebruiker van het OS
-wijzen. Een `cc_server` die je handmatig start zonder `--data-dir` gebruikt standaard
-`<application data>/control-center` — `~/Library/Application Support/control-center` op
-macOS, `%APPDATA%\control-center` op Windows, `$XDG_DATA_HOME/control-center` (of
-`~/.local/share/control-center`) op Linux.
+De datamap van de server wordt groter dan de app: bij de eerste start downloadt hij de embedding-, spreker- en spraakmodellen op het apparaat (enkele honderden megabytes), en krijgt elk agentgesprek een eigen kopie van de repositories waaraan het werkt. Vergaderingen opnemen en dicteren werkt na de eerstvolgende herstart van de server, zodra het spraakmodel is gedownload.
 
 ## Downloaden
 
@@ -85,9 +35,7 @@ Elk artefact hieronder komt uit [GitHub Releases](https://github.com/SamuelAlev/
 
 ### macOS (Apple Silicon)
 
-Download `Control-Center-<version>-arm64.dmg`, open het en sleep Control Center naar
-Programma's. De build is ondertekend met een Developer ID en door Apple genotariseerd,
-dus hij opent gewoon.
+Download `Control-Center-<version>-arm64.dmg`, open het en sleep Control Center naar Programma's. De build is door Apple ondertekend en genotariseerd, dus hij opent gewoon.
 
 ### Windows (x64, ARM64)
 
@@ -96,89 +44,63 @@ dus hij opent gewoon.
 - `Control-Center-<version>-arm64-setup.exe`: een installatieprogramma per gebruiker.
 - `Control-Center-<version>-windows-arm64.zip`: een draagbare zip.
 
-Windows gebruikt `git worktree` voor de checkouts van ruimtes (geen copy-on-write).
-
 ### Linux (x86_64)
 
 - `Control-Center-<version>-x86_64.AppImage`
 - `Control-Center-<version>-linux-x64.tar.gz`
 
-De AppImage bevat update-informatie, dus [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) of appimaged kan hem ter plaatse naar de nieuwste release tillen en downloadt alleen wat is gewijzigd.
-
-Beide zijn gebouwd op Ubuntu 22.04 en draaien daarop of op alles wat nieuwer is (Debian 12, Fedora 36 en later): ze linken naar glibc 2.35 en de libstdc++ van GCC 12 en halen GTK 3 uit het systeem. De paar bibliotheken die een standaarddesktop mist, reizen erin mee, dus er hoeft niets anders te worden geïnstalleerd. Geluid — het afspelen van vergaderingen, het klanklandschap, rig-audio en meldingsgeluiden — gaat via de libmpv van het systeem (`libmpv1` op Ubuntu 22.04, `libmpv2` op nieuwere Ubuntu en Debian, `mpv-libs` op Fedora); zonder die bibliotheek start de app met die bedieningselementen verborgen.
+Beide draaien op Ubuntu 22.04 of nieuwer (Debian 12, Fedora 36 en later). Geluid (het afspelen van vergaderingen, het klanklandschap, rig-audio en meldingsgeluiden) heeft de libmpv van het systeem nodig (`libmpv1` op Ubuntu 22.04, `libmpv2` op nieuwere Ubuntu en Debian, `mpv-libs` op Fedora); zonder die bibliotheek start de app met die bedieningselementen verborgen.
 
 ### Losstaande server
 
 Elke release bevat ook de headless server apart — `cc_server-<version>-macos-arm64.tar.gz`, `cc_server-<version>-linux-x64.tar.gz`, `cc_server-<version>-windows-x64.zip`, `cc_server-<version>-windows-arm64.zip` — naast de images `cc-server`, `cc-webapp` en `cc-remote` op GHCR. Zie [Een headless server draaien](/nl-NL/handleiding/gidsen/headless-server-draaien/).
 
-Het Linux-archief is gebouwd op Ubuntu 22.04 en de meegeleverde native bibliotheken linken naar glibc 2.35 en de libstdc++ van GCC 12, dus het vereist een host die minstens zo nieuw is (Ubuntu 22.04, Debian 12, Fedora 36 of later). Draai op een oudere distributie in plaats daarvan de `cc-server`-image — een container brengt zijn eigen userland mee, dus alleen de kernel hoeft van jou te zijn.
+Het Linux-archief heeft glibc 2.35 of nieuwer nodig, net als de app. Draai op een oudere distributie in plaats daarvan de `cc-server`-image.
+
+## Eerste start
+
+Bij de eerste start toont de desktop **Welkom bij Control Center**. Met de instellingenknop in de hoek wijzig je de taal en het thema.
+
+- **In deze app uitvoeren**: de desktop start een eigen server op deze machine. Verder hoeft er niets te worden ingesteld. Dit is de opzet die de [snelstart](/nl-NL/handleiding/snelstart/) veronderstelt.
+- **Verbinden met een server**: verbind met een `cc_server` die elders draait, met de URL en een uitnodigingscode of koppelsleutel. Zie [Verbinden met een externe server](/nl-NL/handleiding/gidsen/externe-server-verbinden/).
+- **Een koppelingslink plakken**: plak een uitnodigings- of koppelingslink. Het dialoogvenster toont naar welke server de link leidt en maakt pas verbinding wanneer je op **Verbinden** klikt.
+
+Terwijl de server start, verbinding maakt of zijn modellen downloadt, toont een zwevend paneel **Serveractiviteit** de voortgang. Een stap die mislukt, houdt daar zijn **Technische details**, met **Opnieuw proberen** waar dat kan. Je kunt later servers toevoegen of wisselen onder **Instellingen → Server → Verbinding en status**.
+
+De knop **Help** onderaan de zijbalk opent **Sneltoetsen**, **Wat is er nieuw** (de releasenotes), **Diagnose en privacy**, **GitHub-issue aanmaken** om een probleem te melden, en het versienummer, dat **Over** opent.
+
+## Updates
+
+Op macOS en Windows controleert de app kort na het starten en eens per dag op updates, en onderbreekt ze nooit een vergaderopname. Om nu te controleren gebruik je **Controleren op updates** in **Instellingen → Server → Onderhoud**, onder **Over**; op Linux opent dat de releasepagina, en de AppImage kan zich ter plekke bijwerken met [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). De eerste keer dat je een nieuwe versie opent, toont **Wat is er nieuw** de releasenotes ervan. Een zelfstandige server werkt bij met `cc_server update`; een container door een nieuwere image op te halen.
 
 ## Agentbackend
 
-Control Center dispatcht agenten via **adapters**. Er zijn er twee, de lijst ligt vast en ze worden automatisch gedetecteerd — je kunt er geen derde registreren.
-
-De adapter **Control Center (built-in)** heeft geen externe CLI nodig: de agentloop draait in de server en praat via HTTP met modelaanbieders, dus hij is altijd beschikbaar. Verbind een provider onder **Instellingen → Server → Modelaanbieders**. OpenAI, Codex, Cursor en Kimi Code bieden inloggen via de browser; Anthropic, OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai en Moonshot vragen om een API-sleutel. Codex en Cursor zijn providers op deze runner, geen aparte CLI's. z.ai staat met opzet twee keer in de lijst: **z.ai** is het open platform met betalen naar gebruik, afgerekend op het saldo van je account, terwijl **z.ai GLM Coding Plan** het abonnement is. Het is dezelfde accountsleutel, maar z.ai bedient het abonnement vanaf een andere host — plak je een key van het Coding Plan in de gewone z.ai-tegel, dan komt elk verzoek terug met `429 … "Insufficient balance or no resource package"`, omdat het abonnement geen saldo heeft om te besteden. Een Claude Pro/Max-abonnement is geen Anthropic API-login; bereik dat abonnement via de Claude Code-adapter. Wat je op die pagina _wel_ kunt toevoegen is een **aangepaste provider** — elk OpenAI- of Anthropic-compatibel endpoint (Ollama, LM Studio, vLLM, een private deployment) onder **Aangepaste providers → Provider toevoegen**.
-
-De andere adapter omhult een externe CLI:
-
-- **Claude Code** (`claude`): `npm install -g @anthropic-ai/claude-code`
-
-Detectie doorzoekt de `PATH` van de machine die `cc_server` draait — dezelfde machine wanneer de desktop zijn eigen server draait, anders de externe host. Installeer de Claude Code-CLI daar, niet op de client. Met de knop **Vernieuwen** op die pagina wordt de detectie opnieuw uitgevoerd.
-
-Modellenlijsten worden live geleverd door elke verbonden provider; [models.dev](https://models.dev) levert alleen prijs- en contextvenster-metadata. Zie [Adapters en modellen beheren](/nl-NL/handleiding/gidsen/adapters/).
+Agents draaien via een van twee adapters. **Control Center (built-in)** heeft niets nodig: verbind een modelprovider onder **Instellingen → Server → Modelaanbieders**. **Claude Code** gebruikt de `claude`-CLI, die op de `PATH` van de machine die de server draait moet staan (`npm install -g @anthropic-ai/claude-code`). Zie [Adapters en modellen beheren](/nl-NL/handleiding/gidsen/adapters/).
 
 ## GitHub-authenticatie
 
-Een GitHub-inloggegeven is **van jou en staat op de server**, gekoppeld aan je gebruikers-id — niet in de sleutelhanger van het besturingssysteem van de client. Elk apparaat waarmee je inlogt gebruikt hetzelfde gegeven, en geen ander lid kan het lezen.
-
-GitHub kent alleen aanmelden: **Instellingen → Jij → Profiel → Codehosting** biedt **Inloggen bij GitHub**, en er is geen token om te plakken. De aanmelding loopt via de eigen GitHub App van de server ([De GitHub App maken](/nl-NL/handleiding/gidsen/github-app/)) of via Control Center Connect, afhankelijk van wat de servereigenaar heeft gekozen, tenzij een werkruimtebeheerder voor die werkruimte andere aanmeldapps heeft gekozen in **Instellingen → Werkruimte → Integraties**. Met de eigen app van de server keert de browser vanzelf terug naar de server; via Connect typ je de code van 8 tekens die de browser toont, of laat je de browser Control Center openen. Zie [GitHub-integratie instellen](/nl-NL/handleiding/gidsen/github-integratie/).
-
-De onboarding vraagt om deze verbinding. Daarna meld je je op dezelfde kaart opnieuw aan of verbreek je de verbinding. GitLab en Bitbucket gebruiken dezelfde kaart met een geplakt persoonlijk token; zie [Een codehost verbinden](/nl-NL/handleiding/gidsen/codehost-verbinden/).
-
-## Kies waar de server draait
-
-Control Center is een dunne client boven op een headless `cc_server`-proces dat de database bezit en al het werk doet; [Deployment en clients](/nl-NL/handleiding/concepten/deployment/) legt uit wat die splitsing betekent voor desktop, web en telefoon.
-
-Bij de eerste start toont de desktop **Welkom bij Control Center** en biedt drie manieren om te beginnen. Met de instellingenknop in de hoek wijzig je de taal en het thema.
-
-- **In deze app uitvoeren**: de desktop start en bewaakt een `cc_server` op deze machine en praat er via loopback mee. Niets anders in te stellen. Dit is de opzet die de [snelstart](/nl-NL/handleiding/snelstart/) veronderstelt.
-- **Verbinden met een server**: richt de desktop op een `cc_server` die elders draait, met zijn WebSocket-URL, en meld je daarna aan via eenmalige aanmelding als de server dat aanbiedt, of voer een eenmalige uitnodigingscode in, of een apparaat-id en koppelingssleutel onder **Een koppelingssleutel gebruiken**. Die server bezit de gegevens; deze desktop toont ze alleen.
-- **Een koppelingslink plakken**: plak een uitnodigings- of koppelingslink. Het dialoogvenster toont naar welke server de link leidt en maakt pas verbinding wanneer je op **Verbinden** klikt.
-
-Voeg later servers toe of wissel ertussen onder **Instellingen → Server → Verbinding en status**. Wisselen maakt ter plaatse opnieuw verbinding — geen herstart. Een browser kan geen server draaien, dus de webclient is altijd extern; zie [Verbinden met een externe server](/nl-NL/handleiding/gidsen/externe-server-verbinden/).
-
-Volg [Een headless server draaien](/nl-NL/handleiding/gidsen/headless-server-draaien/) om zelf een server te hosten. Die gids behandelt het bouwen van de binary, het aanmaken van een koppelingssleutel vóór de eerste start en de flags `--data-dir` / `--port` / `--bind`.
+Je GitHub-inlog wordt op de server opgeslagen onder je account, zodat elk apparaat waarmee je inlogt hem gebruikt. De onboarding vraagt ernaar; daarna staat hij onder **Instellingen → Jij → Profiel**, in **Codehosting**. GitLab en Bitbucket werken met een persoonlijk token op dezelfde kaart. Zie [GitHub-integratie instellen](/nl-NL/handleiding/gidsen/github-integratie/) en [Een codehost verbinden](/nl-NL/handleiding/gidsen/codehost-verbinden/).
 
 ## Controleer je installatie
 
-1. **Instellingen → Server → Modelaanbieders** toont beide adapters. ‘Control Center (built-in)’ verschijnt als gevonden met versie `built-in`; Claude Code verschijnt als gevonden als zijn CLI in de `PATH` van de serverhost staat. Druk op **Vernieuwen** als hij ontbreekt.
+1. **Instellingen → Server → Modelaanbieders** toont beide adapters. Claude Code verschijnt als gevonden als zijn CLI in de `PATH` van de serverhost staat. Druk op **Vernieuwen** als hij ontbreekt.
 2. **Instellingen → Werkruimte → Repository's** toont de repo's van deze werkruimte, en **Repository toevoegen** bladert door de mappen van de serverhost.
-3. **Instellingen → Werkruimte → Agenten** toont de zes agenten die je eerste werkruimte heeft geseed. Elke agent heeft een ingestelde **Adapter** en een ingesteld **Model** nodig voordat hij kan draaien.
+3. **Instellingen → Werkruimte → Agenten** toont de zes agenten die je eerste werkruimte heeft geseed, elk met een **Adapter** en een **Model**.
 4. **Instellingen → Server → Onderhoud**, onder **Diagnose en privacy**, rapporteert de sandboxbackends die deze host biedt, de status van het embeddingmodel en de logging.
 
 ## Bouwen vanaf de broncode
 
-Native bibliotheken zijn verplicht en er is geen degraded mode: een ontbrekende bibliotheek is een harde opstartfout, geen langzamer pad. Zet ze als eerste klaar. Elk Flutter- en Dart-commando loopt via `fvm`, omdat de SDK-versie door de repo is vastgezet.
+Elk Flutter- en Dart-commando gaat via [fvm](https://fvm.app). De native bibliotheken zijn vereist; een build zonder die bibliotheken start niet.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
 cd control-center
 scripts/natives/build_natives.sh
 fvm flutter pub get
-fvm flutter pub run build_runner build --delete-conflicting-outputs
+fvm dart run patchwork apply
+fvm dart run build_runner build --delete-conflicting-outputs
 fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-Op macOS vereist veilige opslag (inloggen bij GitHub, Linear en Google) dat de app door een Apple-team is ondertekend — een gratis Apple ID volstaat, en het is een eenmalige instelling die wordt beschreven onder [ondertekening voor lokale ontwikkeling](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Zonder die ondertekening start de app nog steeds; alleen veilige opslag is dan niet beschikbaar. Windows en Linux hebben geen ondertekening nodig.
-
-Zet de natives op dezelfde manier klaar voordat je de headless serverbinary bouwt, en dan:
-
-```bash
-cd apps/cc_server
-fvm dart build cli
-```
-
-De buildhook neemt alles wat al in `build/natives/` staat op in de bundle, dus bouwen vóór het klaarzetten levert een bundle zonder natives op en een server die weigert te starten.
-
-Gebruik voor de webclient `scripts/build_web.sh` (`--target remote` voor de telefoon-PWA). Dat is wat CI draait: een gewone `flutter build web` slaat de build-identity-stempel, de regeneratie van de Web Worker, het deploy-manifest en de asset-budgetcontrole over.
+Op macOS vereist veilige opslag dat de app door een Apple-team is ondertekend; een gratis Apple ID is genoeg, zoals beschreven onder [ondertekening voor lokale ontwikkeling](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Voor de headless server voer je `scripts/build_server.sh` uit nadat je de natives hebt klaargezet. Voor de webclients gebruik je `scripts/build_web.sh` (`--target remote` voor de telefoonapp).

@@ -2,12 +2,10 @@
 title: Bir terminalden port yönlendirme
 description: Bir Terminal (VM) veya ana makine kabuğunda başlatılan bir geliştirme sunucusuna erişin — makinenizden, Tarayıcı (VM) içinden, Android'den, ağınızdan veya HTTPS'li bir geliştirme etki alanı altında.
 slug: tr-TR/kilavuz/nasil-yapilir/port-yonlendirme
-sourceHash: e16a504a8231bef7838099ba3ab2650e7342a31c
+sourceHash: 280bebe3e1fb7d4d1fcb42a9b5fea1d27bf92fb6
 ---
 
 Bir konuşmanın terminalinde başlattığınız sunucu yalnızca **o alan** için yayımlanır. Portlar paneli, bu uygulamanın orada başlattığı dinleyicileri fark eder, onları eşler ve erişmek isteyebileceğiniz her yer için size bir adres verir. İki alan da aynı anda `5173` portunu dinleyebilir; haritaları asla karışmaz.
-
-Buradaki hiçbir şey makineyi dışarı açmaz: her yol, sunucu tarafından istek üzerine oluşturulur ve terminalle ya da rig'le birlikte yok olur.
 
 ## Neyin dinlediğini görün
 
@@ -21,10 +19,6 @@ listeler: solda sürecin bağlandığı port, sağda ise yerelde yanıt verdiği
 (makinenizde boş olduğu sürece aynı numara). Her satır ayrıca ona masaüstündeki
 `localhost` üzerinden, Tarayıcı (VM) içinden ve Android'den erişilip
 erişilemediğini söyler.
-
-Keşif yalıtılmıştır: bir Terminal (VM), o misafirin içinde yoklanır; bir ana
-makine kabuğu ise o oturumun PTY süreç ağacından yoklanır. Diğer alanlar ve
-Mac'inizdeki diğer süreçler listelenmez.
 
 **Bu** terminaldeki yeni portlar otomatik olarak yönlendirilir. Yalnızca kendi
 eklediklerinizi istiyorsanız aynı panelden **Portları otomatik yönlendir**
@@ -41,33 +35,11 @@ hiçbir şey onu göremez.
 korur ve geçici bir yerel port alır. Yerel URL'yi kopyalama sağdaki numarayı
 kullanır.
 
-Bir ana makine kabuğunda süreç zaten makinenizde çalışır. Aynı yerel portu
-eşlemenin hiçbir etkisi olmaz; **farklı** bir yerel port seçtiğinizde ise
-seçtiğiniz porta bir loopback proxy'si bağlanır.
-
-`--host` (ya da `0.0.0.0` adresine bağlanmak), yalıtılmış bir Tarayıcı (VM)
-içinden Mac'teki bir sunucuya erişilmesini **sağlamaz**. Misafirin kendi
-loopback'i vardır; sunucu, Tarayıcı sekmesi **aynı alanda** olduğunda o misafire
-bir tünel yerleştirir.
-
 ## Tarayıcı (VM) içinden erişin
 
-Yalıtılmış tarayıcıyı **aynı konuşmada** açın. `localhost:<left-hand port>` yazın
-— sürecin bağlandığı numara. Bir yeniden eşleme (`5173 → 3000`) o tarayıcıda
-sağdaki numaradan da yanıt verir, böylece Yerel URL'yi kopyalama orada da
-çalışır. Bir ajanın `browser_use` aracı ikisine de gidebilir. A alanındaki bir
-sunucu, B alanının tarayıcısında asla `localhost:5173` olarak görünmez.
+Yalıtılmış tarayıcıyı **aynı konuşmada** açın. `localhost:<left-hand port>` yazın — sürecin bağlandığı numara. Bir yeniden eşleme (`5173 → 3000`) o tarayıcıda sağdaki numaradan da yanıt verir; böylece Yerel URL'yi kopyalama orada da çalışır. Bir ajanın `browser_use` aracı ikisine de gidebilir.
 
-Bir LAN IP'si ya da `--host` değil, `localhost` kullanın. Misafirin kendi
-loopback'i vardır; tünel orada hem IPv4 hem IPv6 üzerinde dinler.
-
-Aynı anda çok sayıda bağlantı açan sayfalar (düzinelerce varlık, bir canlı
-yenileme soketi) aynı tüneli paylaşır. Tarayıcı (VM) bunları tek bir kalıcı
-exec üzerinde çoğullar; böylece bir anda gelen istek patlaması her bağlantı için
-bir süreç doğurmaz ve beyaz sayfa olarak zaman aşımına uğramaz.
-
-Tek bir alan içinde, aynı numarada bir Terminal (VM) yönlendirmesi ana makine
-kabuğunu yener. Alanlar arasında bir öncelik yoktur — haritalar ayrıdır.
+Bir LAN IP'si ya da `--host` değil, `localhost` kullanın. Misafirin kendi loopback'i vardır; ana makinede `0.0.0.0` üzerine bağlanmak ona ulaşmaz.
 
 ## Android'den erişin
 
@@ -82,15 +54,7 @@ yine de bir LAN paylaşımı gerektirir.
 
 ## Ağınızda paylaşın
 
-**⋯ → Yerel ağda paylaş** portu `<server-ip>:<random port>` adresinde
-yayımlar — sayfayı telefonunuzda açmak ya da sunucu başka bir makinede
-çalıştığında kullanışlıdır.
-
-- LAN portu her zaman işletim sistemi tarafından atanır, asla misafirin numarası
-  değildir; böylece açığa çıkarma, tahmin edilebilir bir adres yerine bilinçli
-  ve görünür bir adres olur.
-- Siz açana kadar özel kalır (yalnızca loopback) ve **⋯ → Yalnızca yerel** onu
-  yeniden ağdan çıkarır.
+**⋯ → Yerel ağda paylaş** portu `<server-ip>:<random port>` adresinde yayımlar — sayfayı telefonunuzda açmak ya da sunucu başka bir makinede çalıştığında kullanışlıdır. LAN portunu her zaman sistem atar; misafirin numarası asla kullanılmaz. **⋯ → Yalnızca yerel** seçeneği portu ağdan geri çeker.
 
 ## Ona bir ad verin — HTTPS ile
 
@@ -105,10 +69,6 @@ worker'lar, OAuth geri çağrıları).
   gölgeleyemez.
 - Etki alanı **adları** sunucuda benzersizdir; port **numaraları** değildir. İki
   alan da `5173` kullanabilir, ama ikisi birden `myapp.test` adını sahiplenemez.
-- Sertifika, ilk gerektiğinde sunucunuzda üretilen yerel bir otoriteden gelir.
-  Anahtarları sunucunun veri dizininde yaşar ve hiçbir misafire girmez;
-  yalıtılmış tarayıcı tam olarak o tek anahtara güvenir, böylece gerçek
-  internete giden TLS yine normal şekilde doğrulanır.
 - Etki alanı **yalnızca Tarayıcı (VM) içinde** çözümlenir. Ana makinedeki kendi
   tarayıcınız bunun yerine `localhost:<port>` kullanır.
 - Düz `http://myapp.test` de çalışır.
@@ -122,27 +82,16 @@ sunucunuz yeniden başlarken adresini korur — geri gelene kadar satır
 kalktığında kaybolur. Bir ana makine kabuğunda farklı bir yerel port da
 ayarlayabilirsiniz.
 
-Yönlendirmeleri değiştirmek, alanın sunduğu her depo üzerinde yazma yetkisi gerektirir. Okuma erişimiyle portları hâlâ görürsünüz; panel, **Port ekle** yerine "Bu portları değiştirmek için bu alandaki her depoya yazma erişimi gerekir." mesajını gösterir. Bkz. [Kimler izleyebilir, kimler yönetebilir](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/#kimler-izleyebilir-kimler-yönetebilir).
+Yönlendirmeleri değiştirmek, alanın sunduğu her depo üzerinde yazma yetkisi gerektirir. Okuma erişimiyle portları hâlâ görürsünüz. Bkz. [Kimler izleyebilir, kimler yönetebilir](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/#kimler-izleyebilir-kimler-yönetebilir).
 
-Biri kendisi için açtığı bir terminal, portlarını yalnızca kendisine bırakır: başkaları için port listesi ve port değişiklikleri, oturumun kendisi gibi, sanki oturum yokmuş gibi yanıt verir. Bir alanda paylaşılan terminaller yukarıdaki alan kuralını izler.
+Bir kişinin kendisi için açtığı terminal, portlarını o kişiye bağlı tutar. Ayrılmış portlar, sınırlar ve geliştirme alanı adı kuralları [rigs başvurusunda](/tr-TR/kilavuz/referans/rigler/#portlar-ve-geliştirme-etki-alanları) yer alır.
 
-## Nasıl yalıtılmış kalıyor
+## İlgili kılavuzlar
 
-Portlar çalışma alanına ve alana göre anahtarlanır. Hipervizörün kendi port
-haritası, makine önyüklenirken sabitlenir; bu yüzden bir Terminal (VM),
-sunucunun denetlediği iki dar kanaldan geçer: misafirin gerçekte dinlemediği
-hiçbir porta bağlanmayı reddeden, önceden oluşturulmuş bir gelen hattı ve
-sunucunun Tarayıcı (VM) ile Android için açık tuttuğu ters tüneller. Bir ana
-makine kabuğu tüm makineyi asla taramaz. Bir misafirin içinde, sunucunun oraya
-koymadığı hiçbir dinleyici asla oluşturulmaz ve her şey terminalle ya da rig'le
-birlikte sökülür. Tasarım,
-[Rig'ler ve yalıtılmış ortamlar](/tr-TR/kilavuz/kavramlar/rigler/#deliksiz-portlar)
-sayfasında açıklanır; tam ayrılmış portlar ve etki alanı kuralları
-[rig referansında](/tr-TR/kilavuz/referans/rigler/#portlar-ve-geliştirme-etki-alanları) yer alır.
+- [Bir ajana test için makine verme](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/)
+- [Ortamları kurun](/tr-TR/kilavuz/nasil-yapilir/ortamlar/): bir yığının kendi portları ve `*.localhost` URL'leri
 
-## İlgili
+## İlgili kavramlar
 
-- [Bir ajana test için makine verme](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/) — rig'leri açma,
-  izleme ve devralma
-- [Rig referansı](/tr-TR/kilavuz/referans/rigler/) — ayrılmış portlar, geliştirme TLD'leri,
-  varsayılanlar
+- [Rig'ler ve kapsüller](/tr-TR/kilavuz/kavramlar/rigler/#deliksiz-portlar)
+- [Rig başvurusu](/tr-TR/kilavuz/referans/rigler/)

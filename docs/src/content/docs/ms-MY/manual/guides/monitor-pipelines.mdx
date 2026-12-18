@@ -2,154 +2,58 @@
 title: Pantau larian pipeline
 description: Kendalikan barisan larian, baca graf dan panel langkah sesuatu larian serta pulihkan daripada langkah yang gagal atau tersekat.
 slug: ms-MY/manual-pengguna/panduan-cara/pantau-pipeline
-sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
+sourceHash: 5a075274547e61600db20798be85b15659850540
 ---
 
-Halaman ini merangkumi segala-galanya selepas sesuatu larian bermula: mencarinya,
-membaca apa yang dilakukan setiap langkah dan menjalankan semula larian yang
-gagal. Untuk memulakan satu larian, lihat
-[Jalankan pipeline secara manual](/ms-MY/manual-pengguna/panduan-cara/jalankan-pipeline/).
+Untuk memulakan larian, lihat [Jalankan pipeline secara manual](/ms-MY/manual-pengguna/panduan-cara/jalankan-pipeline/).
 
 ## Cari larian
 
-1. Klik **Pipeline** pada bar sisi ruang kerja. Skrin ini ialah barisan larian
-   ruang kerja — setiap larian, yang terbaharu dahulu.
-2. Gunakan rel kiri untuk menapis. Terdapat tepat tiga penapis, setiap satu
-   dengan kiraan langsung: **Semua**, **Berjalan**, **Gagal**.
-3. Layari jadual dengan <kbd>↑</kbd>/<kbd>↓</kbd> (atau <kbd>j</kbd>/<kbd>k</kbd>)
-   dan tekan <kbd>Enter</kbd> untuk membuka larian yang difokuskan. Mengklik
-   baris melakukan perkara yang sama.
+1. Klik **Pipeline** pada bar sisi ruang kerja. Ia menyenaraikan setiap larian ruang kerja, yang terbaharu dahulu.
+2. Tapis dengan **Semua**, **Berjalan** atau **Gagal** di bar kiri.
+3. Layari jadual dengan <kbd>↑</kbd>/<kbd>↓</kbd> (atau <kbd>j</kbd>/<kbd>k</kbd>) dan tekan <kbd>Enter</kbd> untuk membuka larian yang difokuskan, atau klik baris.
 
-Setiap baris menunjukkan satu glif tentang cara larian bermula (ikon main untuk
-manual; glif fail untuk pemantauan graf kod; jika tidak, pencetus automatik).
-Petunjuk alat menamakan pencetus itu — **Manual**, **PR diterbitkan**,
-**Perubahan fail**, dan sebagainya — dan, bagi larian pemantauan, fail mana yang
-berubah. Kemudian nama pipeline, lencana status, tempoh aktif (atau kedudukan
-dalam barisan bagi larian `queued`) dan berapa lama dahulu percubaan ini bermula.
-Tempoh aktif mengecualikan jurang melahu semasa henti dan mula semula, jadi ia
-bukan jangka masa jam dinding.
+Tuding pada ikon hadapan baris untuk melihat apa yang memulakan larian. Larian yang sedang beratur menunjukkan kedudukannya dalam barisan dan bukannya tempoh.
 
-Tiada penapis untuk larian yang selesai, digantung atau dibatalkan, tiada penapis
-mengikut templat, tiada tetingkap masa dan tiada paparan sejarah larian mengikut
-templat. Membandingkan larian bagi satu templat bermakna mengimbas barisan untuk
-mencari namanya.
+## Baca larian
 
-## Baca butiran larian
+Bahagian atas halaman larian menunjukkan masa mula, tempoh aktif, kemajuan langkah (“3 daripada 7 langkah”), langkah tempat ia gagal dan sebabnya, serta **Cuba semula** dan **Padam**. Selepas larian dicuba semula, butang jam di sebelahnya menyenaraikan percubaannya; pilih satu untuk melihat larian seperti yang ditinggalkan oleh percubaan itu, dan **Percubaan terkini** untuk kembali.
 
-Halaman sesuatu larian mempunyai dua bahagian bertindan.
+Di bawahnya, graf menunjukkan status dan tempoh setiap langkah, serta apa yang telah dibelanjakan oleh ejennya setakat ini. Pilih langkah untuk membuka panelnya:
 
-**Jalur meta** membawa masa mula, tempoh aktif, kemajuan langkah ("3 daripada 7 langkah"), ringkasan kegagalan yang menamakan langkah yang gagal dan sebabnya serta tindakan **Cuba semula** dan **Padam**. Selepas sesuatu larian dicuba semula, butang jam di sebelahnya menyenaraikan percubaannya, yang terbaharu dahulu, setiap satu dengan cara ia berakhir, bila ia bermula dan berapa lama ia aktif. Pilih percubaan terdahulu untuk melihat halaman seperti yang ditinggalkan oleh percubaan itu: setiap langkah menunjukkan larian langkah yang tergolong dalam percubaan itu, langkah yang kali pertama dicapai oleh percubaan kemudian tidak dilukis sebagai telah dijalankan dan kos disembunyikan. **Percubaan terkini** kembali kepada larian seperti sedia ada. Percubaan yang dibuat sebelum rekod ini wujud tidak disenaraikan.
+- Kad **Ralat** apabila ia gagal, atau **Dilangkau** dengan sebabnya.
+- **Dimulakan**, **Selesai**, **Tempoh** dan, selepas cubaan semula, **Percubaan sebelumnya**.
+- **Input** dan **Output**. Bagi langkah ejen, **Output** ialah apa yang ejen hantar dengan `submit_output`; bagi langkah bash, stdout skrip itu.
+- **Aktiviti ejen**: satu kad bagi setiap larian ejen dengan statusnya, kosnya dan transkrip langsung tentang penaakulan, panggilan alatnya dan balasannya.
 
-**Kanvas graf** melukis templat dengan status langsung dan tempoh setiap nod. Nod yang langkahnya menghantar ejen juga menunjukkan kos mereka setakat ini, dan angka itu berubah semasa langkah dijalankan. Memilih satu nod membuka panel langkahnya, yang menyenaraikan percubaan terdahulu langkah yang dicuba semula.
-
-### Status larian dan langkah
-
-| Status          | Maksud                                            |
-| --------------- | ------------------------------------------------- |
-| **Tertunda**    | Dicipta, belum bermula                            |
-| **Dalam barisan** | Diterima tetapi ditahan: had selari maksimum templat ini penuh; belum ada baris langkah |
-| **Berjalan**    | Sedang dilaksanakan                               |
-| **Digantung**   | Menunggu sesuatu yang luaran — normal, bukan tersekat |
-| **Selesai**     | Berakhir dengan jayanya                           |
-| **Gagal**       | Berakhir dengan ralat                             |
-| **Dibatalkan**  | Dihentikan oleh pengguna atau oleh sistem         |
-
-Langkah mempunyai status tersebut kecuali **Dalam barisan**, ditambah
-**Dilangkau**, bagi cawangan yang tidak diambil oleh router (dan keturunannya
-yang kini tidak lagi boleh dicapai).
-
-**Digantung** ialah keadaan tempat langkah ejen menghabiskan sebahagian besar
-hayatnya: ejen yang dihantar atau gerbang kelulusan menahan langkah itu sehingga
-kerjanya selesai. Dua jaring pengaman enjin menggagalkan seluruh larian dan
-bukannya menyambung semula: langkah yang digantung lebih lama daripada 24 jam
-(`extras.awaitApproval` — badan `orchestration.awaitApproval` — dikecualikan;
-`human.gate` tidak) dan langkah tidak idempoten yang berada di pertengahan
-pelaksanaan apabila pelayan berhenti.
-
-Langkah **Pursue a goal** juga dikecualikan daripada had 24 jam: ia kekal digantung semasa matlamatnya berfungsi, dan halaman langkahnya memautkan ke matlamat itu. Keseluruhan larian juga boleh **Digantung** kerana orkestrasinya mencapai had kosnya; halaman larian kemudian menunjukkan jumlah yang telah dibelanjakan daripada had itu dan, kepada pemohon larian, **Naikkan had**.
-
-## Periksa langkah
-
-Pilih satu nod pada kanvas. Panel langkah memaparkan, mengikut urutan:
-
-- Kad **Ralat** apabila langkah gagal, atau kad **Dilangkau** dengan sebabnya
-  apabila ia dilangkau.
-- **Dimulakan**, **Selesai** dan tempoh.
-- **Cawangan** — indeks cawangan, untuk cawangan selari.
-- **Lihat perbualan** — melompat ke perbualan tempat langkah itu dijalankan.
-  Perbualan pipeline disembunyikan daripada bar sisi, jadi ini satu-satunya cara
-  masuk.
-- **Input** dan **Output**, sebagai JSON yang boleh dikembangkan.
-- **Aktiviti ejen** — satu jubin bagi setiap larian ejen yang dihantar oleh
-  langkah itu, dengan status, ringkasan, tempoh dan kosnya.
-
-Bagi langkah ejen, **Output** ialah muatan berstruktur yang dihantar oleh ejen
-dengan `submit_output`, bukan prosanya. Jejak penaakulan terletak dalam
-**Aktiviti ejen** dan dalam perbualan di sebalik **Lihat perbualan**.
-
-Bagi langkah bash, **Output** ialah stdout yang dipangkas yang ditulis oleh skrip
-pada keluar 0. Keluar bukan sifar menggagalkan langkah itu dengan hujung stderr
-sebagai mesej ralat.
+**Digantung** adalah normal: langkah ejen atau pintu kelulusan menunggu di situ sehingga kerjanya selesai. Langkah yang digantung lebih 24 jam menggagalkan larian, kecuali kelulusan orkestrasi atau langkah **Pursue a goal**, yang memautkan kepada matlamatnya dengan **Buka matlamat**. Larian yang ditahan pada had kos orkestrasinya menunjukkan apa yang telah dibelanjakannya; orang yang diwakilinya boleh tekan **Naikkan had**. Lihat [Langkah pipeline](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/) untuk setiap status yang boleh diambil oleh langkah.
 
 ## Pulihkan larian yang gagal
 
-1. Baca ringkasan kegagalan pada jalur meta; ia menamakan langkah yang gagal. Kad
-   **Ralat** pada panel langkah mengandungi mesejnya.
-2. Semak **Input** langkah itu — kunci keadaan yang hilang atau salah ejaan ialah
-   punca yang paling biasa. Langkah prompt-agent gagal terus dan menamakan
-   pemegang tempat yang tidak diselesaikan; langkah bash memaparkannya sebagai
-   rentetan kosong dan tetap berjalan, yang biasanya muncul satu langkah
-   kemudian.
-3. Bagi langkah ejen, buka **Lihat perbualan** dan baca apa yang sebenarnya
-   dilakukan oleh ejen.
-4. Tekan **Cuba semula** pada jalur meta. Langkah yang selesai dan dilangkau
-   mengekalkan outputnya; semua yang lain dipadam dan dilaksanakan semula dan
-   larian kembali kepada berjalan. Jam tempoh bermula semula untuk percubaan ini,
-   dan percubaan yang anda cuba semula kekal dalam menu percubaan.
+1. Baca kegagalan pada halaman larian dan kad **Ralat** langkah itu.
+2. Semak **Input** langkah itu. Kunci keadaan yang salah ejaan atau hilang ialah punca yang paling biasa: langkah prompt gagal dan menamakan pemegang tempat yang tidak diselesaikan, manakala langkah bash berjalan dengannya kosong.
+3. Bagi langkah ejen, baca **Aktiviti ejen** langkah itu.
+4. Betulkan pipeline jika perlu, kemudian tekan **Cuba semula**. Langkah yang telah selesai dan dilangkau mengekalkan outputnya; yang lain berjalan semula.
 
-Punca biasa yang wajar disemak dahulu:
+**Cuba semula** hanya muncul pada larian yang gagal atau dibatalkan. Punca biasa:
 
-- **Tamat masa** — langkah itu melebihi **Tamat masa (ms)**. Ingat, medan itu
-  dalam milisaat.
-- **Ralat skrip** — perintah bash keluar bukan sifar, atau `bash` tiada pada
-  `PATH` hos pelayan.
-- **Pengesahan skema** — muatan `submit_output` ejen tidak memenuhi skema output
-  langkah itu.
-- **Pemegang tempat tidak diselesaikan** — `{{key}}` yang dirujuk oleh langkah
-  prompt-agent tidak pernah ditulis di huluan. Ralat itu menamakan setiap kunci
-  yang tidak diselesaikan.
-- **Badan tidak didaftarkan** — langkah yang kunci badannya tidak didaftarkan
-  memberi amaran semasa templat dimuatkan dan selepas itu tidak pernah
-  dilaksanakan.
+- **Tamat masa**: langkah itu melebihi **Tamat masa (ms)**, yang dalam milisaat.
+- **Ralat skrip**: perintah bash keluar dengan nilai bukan sifar, atau `bash` tiada pada `PATH` pelayan.
+- **Pengesahan skema**: output ejen tidak sepadan dengan **Skema output (JSON)** langkah itu.
+- **Tiada ruang**: langkah ejen tidak mempunyai ruang untuk bekerja; tambah nod **Open conversation** sebelumnya.
 
-:::caution[Cuba semula hanya berfungsi pada larian yang gagal atau dibatalkan]
-Butang **Cuba semula** dipaparkan hanya apabila larian itu `failed` atau
-`cancelled`. Enjin memulangkan serta-merta untuk sebarang status lain.
-:::
+## Hentikan larian
 
-## Hentikan langkah yang tersekat
-
-Pilih langkah yang sedang berjalan dan tekan butang **Henti paksa yang berjalan**
-dalam pengepala panel langkah. Ini mematikan proses langkah itu, menandakan
-langkah itu gagal dan oleh itu menggagalkan seluruh larian — setiap cawangan
-bersaudara yang terbuka ditutup bersamanya.
-
-Tiada kawalan batal larian pada skrin ini. `pipeline.cancel` wujud sebagai operasi
-RPC dan enjin melaksanakannya, tetapi tiada apa-apa dalam UI pipeline
-memanggilnya; **Henti paksa yang berjalan** pada langkah, atau **Padam** pada
-larian, ialah satu-satunya cara menghentikan yang tersedia.
+Tiada butang batal. Pilih langkah yang sedang berjalan dan tekan **Henti paksa yang berjalan** dalam panelnya: langkah itu gagal, dan larian juga. **Padam** mengalih keluar larian.
 
 ## Jejaki kos
 
-Kos dilaporkan mengikut langkah, pada nod langkah dalam graf dan pada setiap
-jubin di bawah **Aktiviti ejen**. Angka sesuatu langkah meliputi semua
-percubaannya. Tiada jumlah larian pada halaman butiran dan tiada lajur kos dalam
-barisan larian, jadi membandingkan kos dua larian bermakna menjumlahkan langkahnya.
+Setiap langkah pada graf menunjukkan kosnya, termasuk cubaan semula, dan setiap kad **Aktiviti ejen** menunjukkan kos larian itu. Jadual larian tidak mempunyai lajur kos.
 
 ## Panduan berkaitan
 
 - [Jalankan pipeline secara manual](/ms-MY/manual-pengguna/panduan-cara/jalankan-pipeline/)
-- [Cipta templat pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/)
+- [Cipta pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/)
 - [Urus kos](/ms-MY/manual-pengguna/panduan-cara/urus-kos/)
 - [Jenis langkah pipeline](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/)
 

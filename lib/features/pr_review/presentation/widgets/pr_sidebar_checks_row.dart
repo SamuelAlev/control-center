@@ -249,6 +249,7 @@ class _PrSidebarChecksRowState extends ConsumerState<PrSidebarChecksRow> {
       label: l10n.checks,
       count: failed.isEmpty ? null : '${failed.length}',
       trailing: headerTrailing,
+      bodyGap: empty ? PrRailTree.sectionGap : PrRailTree.sectionGap - 4,
       child: Padding(
         // Tree rows carry their own 4px inset, as in the Reviewers section.
         padding: empty
@@ -256,13 +257,13 @@ class _PrSidebarChecksRowState extends ConsumerState<PrSidebarChecksRow> {
                 12,
                 4,
                 12,
-                PrRailTree.sectionGap,
+                0,
               )
             : const EdgeInsetsDirectional.fromSTEB(
                 8,
                 0,
                 8,
-                PrRailTree.sectionGap - 4,
+                0,
               ),
         child: body,
       ),

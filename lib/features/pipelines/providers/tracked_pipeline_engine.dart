@@ -18,7 +18,7 @@ class TrackedPipelineEngine implements PipelineEnginePort {
 
   @override
   Future<PipelineRun?> start(
-    String templateId, {
+    String pipelineId, {
     required String workspaceId,
     String? triggerEventType,
     Map<String, dynamic>? triggerPayload,
@@ -29,7 +29,7 @@ class TrackedPipelineEngine implements PipelineEnginePort {
     String? requestedByUserId,
   }) async {
     final run = await _inner.start(
-      templateId,
+      pipelineId,
       workspaceId: workspaceId,
       triggerEventType: triggerEventType,
       triggerPayload: triggerPayload,
@@ -42,7 +42,7 @@ class TrackedPipelineEngine implements PipelineEnginePort {
     _analytics.track(
       AnalyticsEvents.pipelineRunRequested(
         workspaceId: workspaceId,
-        templateId: templateId,
+        pipelineId: pipelineId,
         trigger: AnalyticsEvents.pipelineTriggerKind(triggerEventType),
         dryRun: dryRun,
         started: run != null,

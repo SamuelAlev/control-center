@@ -2,197 +2,80 @@
 title: In Plan Studio arbeiten
 description: Prüfe, bearbeite, schätze, vergleiche und gib einen Plan im Editor von Plan Studio frei und führe parametrisierte Playbooks aus.
 slug: de-DE/handbuch/anleitungen/plan-studio
-sourceHash: 9df96d8f10ca86584f3979b84af5eee250719752
+sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
 ---
 
-Diese Anleitung zeigt dir, wie du mit Plänen in Plan Studio arbeitest. Was
-Orchestrierungen und Plandokumente sind, steht unter
-[Orchestrierung](/de-DE/handbuch/konzepte/orchestrierung/) und
-[Planmodus nutzen](/de-DE/handbuch/anleitungen/planmodus/).
+Was Orchestrierungen und Plandokumente sind, steht unter [Orchestrierung](/de-DE/handbuch/konzepte/orchestrierung/) und [Planmodus nutzen](/de-DE/handbuch/anleitungen/planmodus/).
 
 ## Einen Plan öffnen
 
-Ein Plan gehört zu dem Gespräch, das ihn erzeugt hat, und dort erreichst du
-ihn normalerweise: Die Planzeile im Gespräch hat die Aktion **Öffnen**, und
-Plan Studio öffnet sich als Editor-Tab neben dem Gespräch.
+Ein Plan gehört zu dem Gespräch, das ihn erzeugt hat: Drücke **Offen** an der Zeile des Plans im Gespräch, dann öffnet sich Plan Studio als Editor-Tab daneben.
 
-:::note[Es gibt keinen Seitenleisteneintrag „Pläne“]
-Das ist Absicht. Die Seite unter
-`/workspaces/<workspace-id>/plans` ist nur ein aufrufbarer Direktlink. Setze
-ein Lesezeichen, wenn du eine feste Liste willst.
-:::
+Um alle Pläne zu sehen, wähle **Pläne** in der Befehlspalette (⌘K).
 
-Die Seite listet drei Abschnitte:
-
-- **Aktive Pläne** — Orchestrierungen, vorgeschlagene zuerst, mit Status,
-  Schrittzahl und Revisionsnummer.
-- **Plandokumente** — Pläne, die ein einzelner Agent mit `submit_plan` im
-  [Planmodus](/de-DE/handbuch/anleitungen/planmodus/) eingereicht hat, solange
-  sie vorgeschlagen oder freigegeben sind.
-- **Playbooks** — gespeicherte, parametrisierte Planvorlagen.
-
-Klicke eine Karte, um sie in Plan Studio zu öffnen. Die Route ist
-`/workspaces/<workspace-id>/plans/<kind>/<plan-id>`, wobei `kind`
-`orchestration` oder `document` ist. So verlinkst du auch einen einzelnen Plan
-direkt.
-
-Hast du eine **Orchestrierung** geöffnet, siehst du die bearbeitbare Leinwand,
-die Versionszeitleiste und die Freigabeleiste. Hast du ein **Plandokument**
-geöffnet, erscheint derselbe Graph nur lesend. Plandokumente schreibt der
-Agent; du prüfst sie, schätzt sie und gibst sie frei oder lehnst sie ab. Ein
-freigegebenes Dokument zeigt den aktuellen Laufstatus je Knoten aus der
-Orchestrierung, in die es kompiliert wurde.
+Ein **Plandokument** öffnet sich schreibgeschützt, mit den klärenden Fragen, die der Agent gestellt hat, und den Antworten, die er erhalten hat, über dem Graphen. Du prüfst, schätzt ab und genehmigst oder lehnst es ab. Ein genehmigtes Dokument zeigt den Live-Zustand jedes Schritts.
 
 ## Den DAG bearbeiten
 
-Bearbeitungen sind an einer **Orchestrierung** möglich, solange sie
-`proposed` ist. Alles auf der Leinwand steuerst du über die Tastatur:
+Du kannst eine **Orchestrierung** bearbeiten, solange sie vorgeschlagen ist. Die Leinwand wird über die Tastatur gesteuert:
 
-1. Klicke die Leinwand an und bewege die Auswahl mit den **Pfeiltasten**.
-2. Drücke **n**, um einen Schritt hinzuzufügen. Er erscheint ausgewählt als
-   „Neuer Schritt“; benenne ihn im Knoteninspektor rechts um.
-3. Drücke **e** auf dem Schritt, der zuerst laufen muss, und klicke dann den
-   abhängigen Schritt (oder wähle ihn und drücke **Enter**), um eine
-   Abhängigkeit zu verbinden. **Esc** verwirft eine offene Verbindung.
-4. Drücke **x**, um die neueste Abhängigkeit des gewählten Schritts zu
-   durchtrennen, oder schalte die exakten Abhängigkeiten im
-   Abhängigkeitseditor des Knoteninspektors um.
-5. Drücke **Delete**, um den gewählten Schritt zu entfernen. Verweise auf ihn
-   verschwinden aus den Abhängigkeiten der übrigen Schritte.
+1. Drücke **n**, um einen Schritt hinzuzufügen. Er erscheint ausgewählt als „Neuer Schritt“; benenne ihn im Knoteninspektor rechts um.
+2. Drücke **e** auf dem Schritt, der zuerst laufen muss, und klicke dann den abhängigen Schritt (oder wähle ihn und drücke **Enter**), um eine Abhängigkeit zu verbinden.
+3. Drücke **x**, um die neueste Abhängigkeit des gewählten Schritts zu durchtrennen, oder schalte die exakten Abhängigkeiten im Abhängigkeitseditor des Knoteninspektors um.
+4. Drücke **Löschen**, um den gewählten Schritt zu entfernen.
 
-Im Knoteninspektor bearbeitest du außerdem Beschreibung, Rolle und
-Ausgabeschema des Schritts. Nach einer kurzen Pause speichert sich die
-Bearbeitung automatisch als neue Revision. Ein Validierungsfehler in der
-Freigabeleiste blockiert das Speichern, bis du ihn behebst.
+Im Knoteninspektor bearbeitest du außerdem Beschreibung, Rolle und Ausgabeschema des Schritts. Bearbeitungen speichern sich nach einer kurzen Pause als neue Revision. Ein Validierungsfehler, der in der Freigabeleiste angezeigt wird, blockiert das Speichern, bis du ihn behebst.
 
-Nur Arbeitsschritte sind bearbeitbar. Strukturknoten — Recherche, Diskussion
-und Synthese — sind schreibgeschützt, und ebenso jeder Schritt, dessen Arbeit
-schon gelaufen ist. Er ist mit „Bereits ausgeführt“ markiert, weil eine
-Bearbeitung den Plan ab hier verzweigen würde.
+Recherche-, Diskussions- und Synthese-Schritte sind schreibgeschützt, und das gilt ebenso für jeden Schritt, dessen Arbeit bereits gelaufen ist.
 
-Das Speichern ist optimistisch nebenläufig und gebunden an die Revision, von
-der du ausgegangen bist. Plant der Orchestrator unter dir neu, wird dein
-Speichern mit „the plan moved on“ abgelehnt, statt zusammengeführt oder still
-überschrieben zu werden. Lies die aktuelle Revision neu und wiederhole die
-Bearbeitung. Von Agenten angestoßene Neuplanungen sind selbst auf eine alle
-zwei Minuten begrenzt, deshalb bleibt das selten.
-
-:::note
-Die Leinwand kennt kein Ziehen zum Verschieben: Das Layout entsteht aus der
-Abhängigkeitsstruktur. Einen Schritt verschieben heißt, seine Abhängigkeiten
-neu zu verdrahten.
-:::
+Hat der Orchestrator den Plan überarbeitet, während du bearbeitest, wird dein Speichern mit „The plan moved on“ abgelehnt. Öffne die aktuelle Revision erneut und wiederhole deine Bearbeitung.
 
 ## Kosten, Zeit und Risiko schätzen
 
 Drücke **Schätzen** in der Freigabeleiste.
 
-- Jeder Schritt auf der Leinwand bekommt ein Badge mit einem Kostenbereich und
-  der Stichprobengröße dahinter, oder „Noch kein Verlauf“, wenn die Rolle des
-  Schritts noch nie gelaufen ist. Wähle einen Schritt für das volle Detail im
-  Knoteninspektor: Kostenbereich mit Stichprobengröße, ein Dauerbereich und ein
-  Wirkungsradius (Dateien und Symbole) aus der Herkunft des Schritts — oder
-  „unbekannt“, wenn der Schritt keine Herkunft trägt.
-- Die Freigabeleiste zeigt die Plansumme: einen Gesamtkostenbereich, einen
-  Dauerbereich für den kritischen Pfad (parallele Zweige überlappen sich, das
-  ist also nicht die Summe) und den Kostendeckel, sofern der Plan einen setzt.
-- Haben nur manche Schritte Historie, ist die Summe mit **teilweise** markiert
-  und umfasst nur die schätzbaren Schritte. Liegt das obere Ende der Schätzung
-  über dem Kostendeckel, wird die Summe rot und zeigt die Warnung „über
-  Budget“.
+- Jeder Schritt bekommt ein Badge mit einem Kostenbereich und der Anzahl vergangener Läufe dahinter, oder „Noch kein Verlauf“, wenn seine Rolle noch nie gelaufen ist. Wähle einen Schritt für seinen Dauerbereich und Wirkungsradius (die Dateien und Symbole, die er berührt), oder „unbekannt“, wenn der Schritt keine nennt.
 
-Schätzungen sind ehrlich, oder sie fehlen. Ein Schritt, dessen Rolle keine
-Historie abgeschlossener Läufe hat, meldet eine Stichprobengröße von null und
-gar keine Bereiche. Er erscheint als unbekannt, statt geschätzt zu werden.
-Behandle „Noch kein Verlauf“ als „weiß niemand“, nicht als „günstig“.
-
-Der Kostendeckel ist ein Vergleich nur in der Anzeige, gegen diese Schätzung.
-Sobald der Plan läuft, erzwingt ihn nichts — siehe
-[Kosten verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/) für die
-Steuerungen, die Ausgaben wirklich stoppen.
+Behandle „Noch kein Verlauf“ als „niemand weiß es“, nicht als „günstig“. Das Budget hält den Lauf auch an, sobald er ausgeführt wird; siehe [Orchestrierung](/de-DE/handbuch/konzepte/orchestrierung/#das-budget-hält-den-lauf-an).
 
 ## Eine Revision mit einem früheren Vorschlag vergleichen
 
-Jede Bearbeitung und jede Neuplanung durch den Orchestrator hängt an eine
-Revisionszeitleiste an, die nur wächst. Sie steht im Panel **Versionen** links
-an einem Orchestrierungsplan.
+Jede Bearbeitung und Revision durch den Orchestrator kommt in das Panel **Versionen** links an einem Orchestrierungsplan hinzu.
 
-1. Klicke eine Revision, um sie mit dem aktuellen Vorschlag zu vergleichen.
-   Ohne Auswahl vergleicht das Panel die vorherige Revision mit der aktuellen.
-2. Lies den Diff in der unteren Hälfte des Panels: Schritte, die zwischen den
-   beiden Revisionen hinzugefügt, entfernt oder geändert wurden.
-3. Ist der Plan noch `proposed`, klicke das Zurückspulen-Symbol an einer
-   Revision, um dorthin zurückzugehen. Zurückspulen speichert diesen Vorschlag
-   als **neue** Revision — verloren geht nichts.
-
-`propose_orchestration` und der Editor lehnen Änderungen ab, sobald der Plan
-nicht mehr `proposed` ist. Ein laufender Lauf übernimmt deshalb keine
-Neuplanung mitten in der Ausführung.
+1. Klicke auf eine Revision, um sie mit dem aktuellen Vorschlag zu vergleichen.
+2. Ist der Plan noch proposed, klicke das Zurückspulen-Symbol an einer Revision, um dorthin zurückzugehen.
 
 ## Einen Plan genehmigen, ablehnen oder erweitern
 
-In der App ist ein vorgeschlagener Plan eine einzige Entscheidung, und sie
-gilt für den ganzen Plan: **Plan genehmigen** oder **Ablehnen** in der
-Freigabeleiste. **Plan genehmigen** genehmigt immer jeden Schritt. Eine
-Teilmenge lässt sich vorher nicht wählen. Die Freigabe bleibt gesperrt, solange
-der Vorschlag Validierungsfehler hat. Sie stehen neben den Schaltflächen.
-
-Freigeben ist dem Menschen vorbehalten. Ein MCP-Tool dafür gibt es nicht. Ein Agent kann einen Plan vorschlagen und überarbeiten, freigeben kann er ihn nicht. Das Freigeben eines Plans, das Speichern einer Überarbeitung, **Auswahl genehmigen** und **Knoten fortsetzen** brauchen Schreibzugriff auf die Repositories des Bereichs.
+**Plan genehmigen** in der Freigabeleiste genehmigt jeden Schritt; **Ablehnen** verwirft den Plan. Das Genehmigen, das Speichern einer Revision, **Auswahl genehmigen** und **Knoten fortsetzen** brauchen Schreibzugriff auf die Repositories des Bereichs.
 
 Sobald eine Orchestrierung läuft, ändert sich die Leiste:
 
 - Hat ein Schritt mitten im Lauf angehalten, um nachzufragen, wähle ihn und
   drücke **Knoten fortsetzen**, um ihn wieder aufzunehmen.
-- Drücke **Auswahl genehmigen**, um eine _Teilfreigabe_ auf den gewählten
-  Schritt und alles zu erweitern, wovon er transitiv abhängt (ein Schritt
-  lässt sich nie ohne seine Abhängigkeiten freigeben). Die Steuerung sitzt bei
-  jeder Orchestrierung auf der Ausführungsleiste. War der Plan als Ganzes
-  freigegeben, tut sie nichts.
-- Drücke **Lauf abbrechen**, um die ganze Orchestrierung zu stoppen. Jeder mit Zugriff auf den Bereich kann das.
+- Drücke **Lauf abbrechen**, um die ganze Orchestrierung zu stoppen.
 
-**Knoten fortsetzen** und **Auswahl genehmigen** gehören der Person, für die der Lauf handelt (einem Admin des Arbeitsbereichs, wenn er für niemanden handelt).
+**Knoten fortsetzen** und **Auswahl genehmigen** gehören der Person, für die der Lauf handelt (einem Admin des Arbeitsbereichs, wenn er für niemanden handelt). Ein ausgeführtes Plandokument bietet nur **Lauf abbrechen** an.
 
-Schritte außerhalb einer teilweise freigegebenen Menge erscheinen als
-zurückgestellt und laufen erst, wenn du die Menge erweiterst.
-
-:::note[Teilfreigaben entstehen nicht in der App]
-Eine Teilfreigabe gibt es nur, wenn etwas `orchestration.approve` über RPC mit
-einer ausdrücklichen Liste `approved_node_keys` aufgerufen hat. **Plan
-genehmigen** in der App genehmigt immer jeden Schritt. Plandokumente werden in
-jedem Fall als Ganzes freigegeben, ein laufendes Dokument bietet deshalb nur
-**Lauf abbrechen**.
-:::
+Auf dem Telefon listet **Pläne** die Plandokumente des Arbeitsbereichs auf. Dort kannst du einen ganzen Plan genehmigen oder nur die Schritte, die du auswählst (**Auswahl genehmigen und ausführen**), und später weitere Schritte genehmigen (**Weitere Schritte genehmigen**).
 
 ## Ein Playbook mit Parametern ausführen
 
-Ein Playbook ist eine gespeicherte Planvorlage mit typisierten Platzhaltern
-`{{param}}` im Ziel, in den Schritttiteln, in den Beschreibungen und in den
-Prompts. Die Ersetzung ist wörtlich, eine Ausdruckssprache gibt es nicht.
-Brauchst du Logik, nimm eine
-[Pipeline](/de-DE/handbuch/anleitungen/pipeline-erstellen/).
+Ein Playbook ist eine gespeicherte Planvorlage mit Platzhaltern `{{param}}` im Ziel, in den Schritttiteln, in den Beschreibungen und in den Prompts.
 
-1. Drücke im Abschnitt **Playbooks** der Seite **Ausführen** am Playbook (oder
-   öffne die ⌘K-Befehlspalette und wähle das Playbook dort).
-2. Fülle die Parameter aus. Aufzählungsparameter erscheinen als Dropdowns;
-   Repo- und Agentenparameter nehmen eine Repo- oder Agentenreferenz;
-   optionale Parameter fallen auf ihren Standard zurück.
-3. Wähle das **Anker-Ticket**, gegen das der Plan vorgeschlagen wird, und
-   bestätige dann.
+1. Drücke im Abschnitt **Playbooks** der Seite **Ausführen** am Playbook (oder wähle das Playbook in der ⌘K-Befehlspalette).
+2. Fülle die Parameter aus.
+3. Wähle das **Anker-Ticket**, gegen das der Plan vorgeschlagen wird, und drücke dann **Plan vorschlagen**.
 
-Ein Playbook auszuführen **schlägt** nur einen Plan **vor**. Die instanziierte
-Orchestrierung öffnet sich in Plan Studio als `proposed`, und ausgeführt wird
-nichts, bis du sie dort freigibst. Um ein Playbook zu entfernen, drücke das
-Papierkorb-Symbol auf seiner Karte.
+Ein Playbook auszuführen **schlägt** nur einen Plan vor. Er öffnet sich in Plan Studio als proposed, und nichts läuft, bis du ihn genehmigst.
 
-Agenten legen Playbooks mit den MCP-Tools `create_playbook` und `run_playbook`
-an und führen sie damit aus; siehe
-[MCP-Tools](/de-DE/handbuch/referenz/mcp-tools/).
+Agenten legen Playbooks mit den Tools `create_playbook` und `run_playbook` an und führen sie damit aus; siehe [Referenz der MCP-Tools](/de-DE/handbuch/referenz/mcp-tools/).
 
 ## Verwandte Anleitungen
 
 - [Planmodus nutzen](/de-DE/handbuch/anleitungen/planmodus/): wie ein Agent mit `submit_plan` ein Plandokument erzeugt
 - [Eine Orchestrierung ausführen](/de-DE/handbuch/anleitungen/orchestrierung-ausfuehren/): der Lebenszyklus mit einmaliger Freigabe, von der Gesprächsseite
-- [Eine Pipeline-Vorlage erstellen](/de-DE/handbuch/anleitungen/pipeline-erstellen/): wenn du Logik brauchst, die ein Playbook nicht ausdrücken kann
+- [Eine Pipeline erstellen](/de-DE/handbuch/anleitungen/pipeline-erstellen/): wenn du Logik brauchst, die ein Playbook nicht ausdrücken kann
 - [Pipeline-Läufe überwachen](/de-DE/handbuch/anleitungen/pipelines-ueberwachen/): die Engine-Ansicht eines freigegebenen Plans
 
 ## Verwandte Konzepte

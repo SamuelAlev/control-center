@@ -2,85 +2,61 @@
 title: Skapa och konfigurera en agent
 description: Lägg till en agent i en arbetsyta, ge den en adapter, modell, skills och behörigheter och bekräfta att den körs.
 slug: sv-SE/handbok/how-to-guider/skapa-agent
-sourceHash: 58596a19e502ffa5156e2c256d7b456c8bd8d02b
+sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
 ---
 
-Den här guiden visar hur du lägger till en agent i en arbetsyta och konfigurerar den tills den faktiskt kan köra.
-
-Varje arbetsyta skapas med sex agenter – en CEO plus `qa`, `architect`, `engineer`, `librarian` och `content-synthesizer` – så du har oftast agenter redan innan du har konfigurerat någon. Stegen nedan gäller lika mycket för en medföljande agent som för en ny.
+Varje arbetsyta skapas med sex agenter – en CEO plus `qa`, `architect`, `engineer`, `librarian` och `content-synthesizer` – så du har oftast agenter redan innan du har konfigurerat någon.
 
 ## Innan du börjar
 
-- Du är inne i en arbetsyta. Hela gränssnittet ligger under **Inställningar → Arbetsyta → Agenter** (`/settings/workspace/agents`).
 - Agenten behöver en backend. Antingen ansluter du en leverantör för den inbyggda harnessen under **Inställningar → Server → Modellleverantörer**, eller så installerar du Claude Code CLI på maskinen som kör `cc_server`.
 - Om du vill att agenten ska ha skills installerar du dem först under **Inställningar → Arbetsyta → Färdigheter**. I agentformuläret kan du bara slå på skills som redan finns i arbetsytan.
 
 ## Lägg till agenten
 
 1. Öppna **Inställningar → Arbetsyta → Agenter**.
-2. Klicka på **Ny**.
+2. Klicka på **Ny** bredvid listans filter.
 
-Det finns ingen dialog och ingen rollväljare. En agent med namnet ”Namnlös agent” skapas direkt och markeras i detaljpanelen till höger.
-
-Nu bör du se ”Namnlös agent” i listan till vänster, med fliken **Inställningar** i detaljpanelen öppen och ett fält **Namn** som innehåller ”Namnlös agent”.
+En agent som heter **Namnlös agent** skapas och markeras, med fliken **Inställningar** i dess detaljpanel öppen.
 
 ## Ge den ett namn
 
-- **Namn** – den korta identifieraren som används i @-omnämnanden, till exempel `alice`. Tolkningen av omnämnanden matchar `@` följt av ordtecken, så ett namn med bindestreck, punkt eller mellanslag kan aldrig nämnas.
-- **Titel** – den läsbara etiketten, till exempel ”Seniorutvecklare”.
+- **Namn** – den korta identifieraren som används i @-omnämnanden, till exempel `alice`. Använd ett ord eller understreck: ett omnämnande slutar vid ett bindestreck, en punkt eller ett mellanslag, så ett namn som innehåller ett sådant kan inte nämnas.
 - **Systemprompt** – valfria extra instruktioner som injiceras som avsnittet Agent instructions; de ersätter inte resten av den sammansatta prompten.
+- **Rapporterar till**: en annan agent. Den avgör inte vem en teamledare delegerar till.
 
-Klicka på **Spara ändringar** längst ned i formuläret. Varje fält på den här sidan sparas med den enda knappen.
+Klicka på **Spara ändringar** längst ned i formuläret. För en medföljande agent återställer **Återställ till standard** bredvid den den medföljande titeln, personan, färdigheterna och rapporteringslinjen; ingenting skrivs förrän du sparar.
 
 ## Ge den en adapter och en modell
 
-Listrutan **Adapter** visar de körare som servervärden faktiskt har. Den inbyggda adaptern hittas alltid (den är servern). Claude Code visas bara om dess CLI har upptäckts på den värden:
-
-| Adapter                   | Backend                                       |
-| ------------------------- | --------------------------------------------- |
-| Control Center (built-in) | Den processinterna agentloopen – ingen extern CLI |
-| Claude Code               | `claude -p --output-format stream-json`       |
-
-Bara den inbyggda adaptern upprätthåller lägen, styrning, paus/återupptagning, slutförandekontrakt och subagenter. Claude Code ger dig inget av det. Cursor, Codex och de andra modellleverantörerna kopplas till den inbyggda adaptern, inte som egna körare.
+Rullgardinsmenyn **Adapter** listar de körmiljöer som serverns värd faktiskt har: **Control Center (built-in)** alltid, och **Claude Code** när dess CLI har identifierats på värden. Modellleverantörer som Anthropic, OpenAI eller Cursor kopplas till den inbyggda adaptern, inte som separata körmiljöer.
 
 :::note[En tom adapter betyder den inbyggda loopen]
-En agent vars adapter inte är angiven skickas till **Control Center (built-in)**, loopen inuti servern, så inget behöver installeras på värden. Om inte heller någon modell är angiven frågar den Anthropic efter dennes standard, så en helt oangiven agent körs bara om du har anslutit ett Anthropic-konto. De medföljande specialisterna levereras utan båda; ange båda på varje agent du tänker använda.
+Utan någon angiven modell frågar den också Anthropic efter dess standard, så en helt oangiven agent körs bara om du har anslutit ett Anthropic-konto. De medföljande specialisterna levereras med ingetdera; ange båda på varje agent du tänker använda.
 :::
 
-Listrutan **Modell** styrs av den adapter du valde. För den inbyggda adaptern kommer listan direkt från de leverantörer du har anslutit under **Inställningar → Server → Modellleverantörer**, så en leverantör utan sparad inloggningsuppgift bidrar med noll modeller.
+För den inbyggda adaptern kommer listan direkt från de leverantörer du har anslutit under **Inställningar → Server → Modellleverantörer**, så en leverantör utan sparad inloggningsuppgift bidrar med noll modeller.
 
 ## Lägg till skills
 
-**Färdigheter** är en chipväljare över de skill-paket som är installerade i den här arbetsytan. Tryck på en chip för att slå på eller av den; bockikonen markerar de valda. Om arbetsytan inte har några skills står det ”No skills available. Create skills in Settings → Skills first.” i fältet.
+Under **Färdigheter** trycker du på en bricka för att slå på eller av en färdighet som är installerad i den här arbetsytan.
 
-Du väljer inte ett repos egna skills här. Ett repo som levererar dem (i `.agents/skills/`, `.claude/skills/` eller `.opencode/skills/`) bidrar automatiskt med dem till den agent som arbetar i det repot, och de byts ut när den flyttar till ett annat – se [Reposcopade skills](/sv-SE/handbok/koncept/agentmodell/#reposcopade-skills).
-
-## Ange rapporteringslinje och persona
-
-- **Rapporterar till** – välj en annan agent via namnet. Det här bygger rapporteringsträdet som knappen **Organisationsschema** i sidhuvudet visar. Det är inte den lista som en teamledare använder när den delegerar – den kommer från teamets medlemmar och deras skills.
-- **Persona** – fri text som formar ton och beteende, till exempel: ”Föredrar enkla, läsbara lösningar. Skriver tester för all ny kod.”
+Du väljer inte ett repos egna färdigheter här. Se [Repo-specifika färdigheter](/sv-SE/handbok/koncept/agentmodell/#reposcopade-skills).
 
 ## Finjustera körningen
 
-- **Resonemangsinsats** – alternativen kommer från den valda modellens egna publicerade nivåer: Low / Medium / High, plus Extra High på modeller i OpenAI-stil och Extra High + Max på modeller i Claude-stil. Fältet döljs helt när den valda modellen inte anger några resonemangsnivåer, och det står på modellens egen standard.
-- **Storlek på kontextfönster** – förifylls från modellens kontextfönster varje gång du byter modell, med chips för ett tryck för modellens standard, 200k, 500k och 1M. Ett värde som du skriver in efter att ha valt modellen gäller till nästa modellbyte.
-- **Tystnadstimeout (minuter)** – avsluta en körning efter så här lång tid utan utdata. Lämna tomt för att använda standarden per läge.
+- Under **Avancerat**:
+  - **Tystnadstimeout (minuter)**: avsluta en körning efter så lång tid utan utdata (1 till 240). Lämna tomt för att använda standarden per läge.
 
 ## Bevilja behörigheter
 
-En agent har inga egna behörighetsväxlar. Vad den får pusha, öppna, slå samman eller nå bestäms av åtgärdsreglerna under **Inställningar → Arbetsyta → Agentbehörigheter**, där en regel kan begränsas till den här agenten. Från början frågar en push, en pull request, en granskning eller sammanslagning och en skrivning till ett ärendesystem dig först, var och en, och nätverksåtkomst är tillåten.
-
-Agentens GitHub-token kan alltid bara läsa. En push går genom Control Center, som frågar regeln **Pusha till en remote** innan den skickas vidare. Se [Konfigurera sandlådepolicyer](/sv-SE/handbok/how-to-guider/sandladepolicyer/) för hur varje regel når en körning.
-
-:::note[Regler och OS-sandlådan är separata lager]
-Reglerna avgör vad en agent får göra; OS-sandlådan begränsar var dess processer kan läsa, skriva och ansluta. `cc_server` omsluter agentkörningar i värdens sandlåda där en sådan finns – Windows har ingen inbyggd backend, och Linux och WSL2 behöver `bwrap` och `socat`. Där ingen sådan finns startar bara serverägarens körningar, om inte ägaren har stängt av sandlådan för alla. Se [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/) för alla gränser.
-:::
+En agent har inga egna behörighetsväxlar. Vad den får pusha, öppna, slå samman eller nå bestäms av åtgärdsreglerna under **Inställningar → Arbetsyta → Agentbehörigheter**, där en regel kan begränsas till den här agenten. Se [Konfigurera skyddsräcken](/sv-SE/handbok/how-to-guider/konfigurera-racken/).
 
 ## Verifiera att den körs
 
 1. Öppna **Inställningar → Server → Modellleverantörer** och bekräfta att adaptern du valde rapporterar en installerad version i stället för ”Hittades inte”. Klicka på **Uppdatera** för att söka igen – sökningen körs på maskinen som kör `cc_server`, inte på maskinen du tittar på.
 2. Öppna en yta med agenten och skicka ett meddelande till den, eller @-nämn den i en befintlig yta.
-3. Gå tillbaka till **Inställningar → Arbetsyta → Agenter**, välj agenten och öppna fliken **Loggar**. En körning bör visas med en statusbricka, en varaktighet, en starttid och adaptern den använde. **Visa** öppnar körningens händelseström.
+3. Gå tillbaka till **Inställningar → Arbetsyta → Agenter**, välj agenten och öppna fliken **Loggar**. En körning bör visas med en statusbricka, en varaktighet, en starttid och adaptern den använde.
 
 Om ingen körning visas alls går du igenom [Felsök en agent](/sv-SE/handbok/how-to-guider/felsok-agent/).
 

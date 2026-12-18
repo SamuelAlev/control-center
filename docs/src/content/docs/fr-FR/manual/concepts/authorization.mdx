@@ -1,8 +1,8 @@
 ---
 title: Autorisation — qui peut faire quoi, et comment vous le prouvez
-description: Le catalogue de permissions qui sous-tend les rôles de Control Center, le journal d’audit à l’épreuve des altérations où aboutit chaque décision d’autorisation, et les contrôles à l’échelle de l’installation qu’un opérateur peut imposer.
+description: Les rôles, les autorisations de dépôt et le partage au cas par cas qui sous-tendent les décisions d’accès de Control Center, la place du propriétaire du serveur au-dessus d’eux, et les journaux d’audit où chaque décision est consignée.
 slug: fr-FR/manuel/concepts/autorisation
-sourceHash: 87b5e5f05a3125350b68ff4f941b019de6eb8989
+sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
 ---
 
 Control Center répond à deux questions d’autorisation, et elles sont réellement
@@ -11,58 +11,13 @@ sur les humains, les rôles et les dépôts. **« Cet agent peut-il provoquer c
 effet ? »** porte sur les actions, les arguments et le rayon d’impact — cette
 question-là relève des [Garde-fous](/fr-FR/manuel/concepts/garde-fous/).
 
-Cette page traite la première question, ainsi que la trace que l’une et l’autre
-laissent derrière elles.
-
-## Un seul point de décision
-
-Toute décision d’autorisation côté humain se résout à travers une seule
-fonction :
-
-```
-can(principal, permission, resource) → allow | deny + why
-```
-
-Une **permission** s’écrit `<domain>:<tier>` — `tickets:write`,
-`members:administer`, `repos:read`. Le catalogue est **dérivé**, et non écrit à
-la main : il est calculé à partir de la surface d’opérations elle-même (le
-préfixe du nom de l’opération donne le domaine, le rôle minimal que celle-ci
-applique déjà donne le niveau), si bien que les ~550 opérations portent une
-permission sans que personne n’ait à en saisir une.
-
-Cette dérivation est la propriété qui vaut la peine d’être protégée. Elle
-signifie qu’une opération NOUVELLE est contrôlée par défaut — le mode de
-défaillance d’un modèle annoté à la main, c’est que quelqu’un oublie, et ce
-qu’il oublie est précisément le contrôle. Un test à cliquet fige l’ensemble des
-domaines obtenu, de sorte qu’ajouter une opération sous un nouveau préfixe
-relève d’une décision de nommage prise par un humain plutôt que d’un accident.
-
-Les quatre niveaux correspondent exactement aux rôles intégrés :
-
-| Niveau | Rôle minimal | Exemple |
-|---|---|---|
-| `read` | Invité | `tickets:read` |
-| `write` | Membre | `tickets:write` |
-| `administer` | Admin | `members:administer` |
-| `own` | Propriétaire | `workspace:own` |
+Cette page traite la première question, ainsi que la trace que l’une et l’autre laissent derrière elles. Chaque décision est prise sur le serveur ; un client se contente de masquer les commandes qui seraient refusées.
 
 ## Rôles
 
-Cinq rôles intégrés — **propriétaire, admin, membre, lecteur, invité** — sont
-des préréglages posés au-dessus de ce catalogue. La propriété est un siège
-unique par espace de travail, transmis explicitement via **Transférer la
-propriété** (un propriétaire qui s’en va est sinon impossible à retirer : le
-déprovisionnement SCIM refuse tout propriétaire d’espace de travail — transférez
-d’abord).
+Cinq rôles intégrés, **propriétaire, admin, membre, lecteur, invité**, définissent ce qu’une personne peut faire dans un espace de travail (voir [Gérer les membres](/fr-FR/manuel/guides/gerer-membres/#modifier-un-rôle-ou-laccès-aux-dépôts)). La propriété est un siège unique par espace de travail, transmis explicitement via **Transférer la propriété** ; le déprovisionnement par authentification unique (SSO) refuse tout propriétaire d’espace de travail, transférez donc d’abord.
 
-**Les rôles personnalisés sont soustractifs.** Un rôle personnalisé nomme un
-préréglage de base (`admin`, `member`, `viewer` ou `guest` — jamais `owner`) et
-un ensemble de permissions RETIRÉES de celui-ci — « admin, mais sans la gestion
-des membres ». Il ne peut jamais accorder davantage que sa base, ce qui est
-précisément ce qui les rend sûrs à introduire dans une installation existante :
-chaque contrôle existant reste une borne supérieure valide. Les membres les
-détiennent sous la forme `custom:<id>`, et un client trop ancien pour comprendre
-cette valeur retombe sur invité plutôt que de deviner.
+**Les rôles personnalisés sont soustractifs.** Un rôle personnalisé nomme un préréglage de base (`admin`, `member`, `viewer` ou `guest` — jamais `owner`) et un ensemble de permissions RETIRÉES de celui-ci — « admin, mais sans la gestion des membres ». Il ne peut jamais accorder davantage que sa base. L’application ne propose pas encore d’éditeur de rôles personnalisés : un rôle se crée par l’opération `roles.upsert` du serveur, puis la liste des membres peut lui attribuer ce rôle.
 
 Sous les rôles se trouvent les **attributions par dépôt** (`none` / `read` /
 `review` / `write`, voir [Changer du code exige l’autorisation d’écriture](#changer-du-code-exige-lautorisation-décriture)) : l’appartenance à un espace de travail ne confère jamais
@@ -98,7 +53,15 @@ Un espace qu’une personne ne peut pas ouvrir n’est listé pour elle nulle pa
 
 Pour une conversation que tout le monde doit pouvoir lire, créez l’espace sans dépôt, ou seulement avec des dépôts que tout le monde peut lire.
 
-Un [dossier partagé de la barre latérale](/fr-FR/manuel/guides/espaces/#partager-un-dossier) transmet son rôle aux espaces rangés à l’intérieur, et rien de plus : il tient lieu d’invitation à chaque espace, jamais d’accès au dépôt ni de lecture sur la forge.
+## Partager des documents, des dossiers et des espaces
+
+Certaines choses se partagent une à une, avec un rôle sur cet objet seul :
+
+- Les **Documents** sont privés pour leur créateur jusqu’au partage. **Lecteur** lit, **Éditeur** modifie aussi, **Responsable** partage et supprime aussi. Un document peut être partagé avec des personnes, des agents, des équipes ou tous les membres de l’espace de travail.
+- Les **dossiers de la barre latérale** sont privés pour leur créateur jusqu’à leur partage avec des personnes ou tout l’espace de travail, avec les mêmes trois rôles. Le rôle d’un dossier se transmet aux espaces classés dedans (voir [Partager un dossier](/fr-FR/manuel/guides/espaces/#partager-un-dossier)).
+- Un **espace privé** n’est ouvert qu’aux personnes qui y sont placées. Son propriétaire y ajoute d’autres personnes et le supprime. Un admin d’espace de travail peut le transmettre ou le supprimer, mais ne peut pas le lire.
+
+Le partage ne remplace jamais la partie dépôts : un espace contenant des dépôts a toujours besoin de la concession de lecteur et de la lecture forge sur chacun d’eux. Lorsqu’un membre est retiré, l’admin désigne qui reprend les documents dont il était seul propriétaire.
 
 ## Le propriétaire du serveur
 
@@ -110,73 +73,35 @@ La personne qui a installé le serveur en est le **propriétaire**. Le serveur l
 - Ouvrir le shell de l’hôte dans le terminal hébergé sur le serveur. Les autres obtiennent un terminal en bac à sable, avec les limites d’un agent, dans les dossiers propres à l’espace de travail.
 - Ouvrir l’éditeur de code intégré. Il s’exécute sous l’utilisateur propre au serveur, avec son terminal, ses tâches et ses extensions.
 - Ouvrir une demande de tirage ou l’arbre de travail d’une conversation dans un éditeur natif. L’éditeur démarre sur l’écran du serveur, sous l’utilisateur du serveur.
-- Enregistrer ou approuver une définition d’[environnement](/fr-FR/manuel/guides/environnements/) qui exécute quoi que ce soit sur l’hôte (placement sur l’hôte, vérification qui lance une commande, ou tâche de provisionnement ou d’archivage).
+- Enregistrer ou approuver une définition d’[environnement](/fr-FR/manuel/reference/environnements/#qui-peut-enregistrer-une-définition) qui exécute quoi que ce soit sur l’hôte : placement sur l’hôte, vérification qui lance une commande, ou tâche de provisionnement ou d’archivage.
 - Exécuter des agents sur un serveur dont la machine n’a pas de bac à sable. Les exécutions des autres y sont refusées, sauf si le propriétaire a lancé le serveur avec `--sandbox off`, ce qui exécute les agents de chaque membre sans confinement (voir [Agents sur un hôte sans bac à sable](/fr-FR/manuel/concepts/bac-a-sable-et-securite/#agents-sur-un-hôte-sans-bac-à-sable)).
 - Relier une copie de dépôt située hors du stockage propre à l’espace de travail, confirmer une copie reliée avant cette règle, et parcourir les dossiers du serveur lors de l’ajout d’un dépôt (voir [Ajouter des dépôts](/fr-FR/manuel/guides/ajouter-des-depots/)).
 - Voir et arrêter chaque processus d’agent en cours sur le serveur. Les autres voient et arrêtent seulement les exécutions d’agents en direct dans les espaces de travail auxquels ils appartiennent.
 - Ajouter un serveur MCP propre qui exécute une commande sur la machine du serveur. Les serveurs propres des autres sont joints par URL (voir [Vos propres serveurs](/fr-FR/manuel/guides/serveur-mcp/#vos-propres-serveurs)).
 - Approuver un serveur MCP de l’espace de travail qui exécute une commande sur la machine du serveur ou qui atteint son réseau privé (voir [Serveurs d’espace de travail](/fr-FR/manuel/guides/serveur-mcp/#serveurs-despace-de-travail)).
 - Confirmer l’adresse e-mail d’une personne, pour que l’authentification unique puisse la reconnaître (voir [Connecter un fournisseur OpenID Connect](/fr-FR/manuel/guides/sso-oidc/#comment-les-connexions-correspondent-aux-comptes-existants)).
-- Modifier les réglages à l’échelle de l’installation, comme SSO, les identifiants des fournisseurs, le point de terminaison MCP et son jeton, la gestion des modèles, Connect et les sauvegardes complètes de l’installation. Ces opérations déclarent une **autorité serveur** et sont refusées à tous les autres.
-
-Il existe délibérément une seule identité d’opérateur, et une seule définition de celle-ci. 
+- Modifier les réglages à l’échelle de l’installation, comme SSO, les identifiants des fournisseurs, le point de terminaison MCP et son jeton, la gestion des modèles, Connect et les sauvegardes complètes de l’installation.
 
 ## Le journal d’audit
 
-Chaque décision d’autorisation — **accordée comme refusée** — est ajoutée à un
-journal d’audit chaîné par hachage, propre à chaque espace de travail.
+Chaque décision des garde-fous, **autorisée ou refusée**, est ajoutée à un journal d’audit par espace de travail, chaîné par hachage, affiché sous **Journal d'audit des autorisations** dans **Paramètres → Espace de travail → Autorisations des agents**. Chaque entrée consigne qui a agi, la personne pour laquelle il agissait, l’action, la décision et **la règle qui a décidé**, de sorte qu’elle répond à « qu’a réellement fait cet agent, et qui l’a autorisé ? », et pas seulement à « qu’avons-nous bloqué ? ».
 
-Un journal qui ne consigne que les refus répond à la question « qu’avons-nous
-bloqué ? » mais pas à « qu’a réellement fait cet agent, et qui l’a autorisé ? »,
-qui est la question par laquelle commence un retour d’incident. Chaque entrée
-enregistre donc toute la chaîne d’attribution : le principal agissant, l’humain
-au nom duquel il a agi, la délégation par laquelle il est arrivé, l’action et ses
-arguments (sous forme d’empreinte), la décision, et **la règle qui a décidé**.
+Les entrées sont chaînées : le hachage de chacune couvre celui de la précédente, si bien que modifier, supprimer ou réordonner une ligne rompt tous les hachages qui suivent. **Vérifier la chaîne** recalcule la chaîne entière et nomme le premier maillon qui ne tient pas.
 
-Les entrées sont chaînées : le hachage de chacune couvre celui de la précédente,
-si bien que modifier, supprimer ou réordonner une ligne rompt tous les hachages
-qui suivent. **Vérifier la chaîne** recalcule la chaîne entière et nomme le
-premier maillon qui ne tient pas. Un journal d’audit que vous ne pouvez pas
-contrôler reste un journal ; un journal que vous pouvez recalculer est une
-preuve.
+Le journal est conservé 180 jours. Les entrées plus anciennes sont remplacées par un point de contrôle qui porte le hachage de la dernière entrée retirée, de sorte que ce qui reste se vérifie encore.
 
-Deux conséquences qu’il vaut la peine de connaître :
+### Le journal d’audit
 
-- La table d’audit est **exemptée de la purge fondée sur l’âge**. Une chaîne de
-  hachages ne peut pas être tronquée par le milieu. La rétention procède par
-  export puis troncature, et la troncature laisse un point de contrôle portant
-  le hachage terminal du segment supprimé : ce qui subsiste se vérifie donc
-  toujours depuis le début.
-- Elle se trouve **à côté** de la chronologie d’activité, et non au-dessus. La
-  chronologie montre ce que les gens ont fait ; le journal, ce qui a été
-  autorisé et refusé. Un identifiant de corrélation partagé relie un même appel
-  dans les deux.
+**Paramètres → Serveur → Journal d’audit** répond à une autre question : qui a modifié quoi, où, et comment cela s’est terminé. Il lit deux pistes dans un seul tableau. Le propriétaire du serveur voit les opérations propres au serveur (réglages du serveur, SSO, sauvegardes et autres), consignées avec les noms de leurs arguments mais jamais leurs valeurs. Chaque admin d’espace de travail voit l’activité de chaque espace de travail qu’il administre. Filtrez par **Acteur**, **Espace de travail**, **Résultat** (**Réussi**, **Refusé**, **Failed**) et **Heure**, ou effectuez une recherche ; les refus apparaissent comme **Refusé**. La page n’est affichée qu’au propriétaire du serveur et aux admins d’espace de travail.
 
-Il s’exporte en JSON délimité par des sauts de ligne et peut être diffusé en flux
-vers un SIEM (Splunk, Elastic, Sentinel — un point de terminaison HTTP avec un
-jeton bearer). La diffusion en flux est au mieux par conception : un SIEM
-indisponible ne doit jamais bloquer l’appel d’outil d’un agent, et la copie
-durable et vérifiable se trouve sur le disque dans tous les cas.
+## Concepts connexes
 
-## Sessions
+- [Garde-fous](/fr-FR/manuel/concepts/garde-fous/) : ce qu’un agent peut faire, et les règles derrière chaque décision
+- [Bac à sable et sécurité](/fr-FR/manuel/concepts/bac-a-sable-et-securite/) : ce qui contient une exécution d’agent sur la machine du serveur
+- [Espaces de travail](/fr-FR/manuel/concepts/espaces-de-travail/) : la frontière dans laquelle vit chaque rôle et chaque concession
 
-Une installation peut définir un **âge maximal de session** et un **délai
-d’inactivité**. Les deux sont appliqués lors du contrôle des identifiants
-d’appareil par lequel passe chaque voie authentifiée — une limite de session
-qu’un client peut ignorer s’adresse à un questionnaire, pas à un attaquant. Une
-installation peut aussi exiger SSO, ce qui désactive l’association manuelle de
-nouveaux appareils (avec une garde anti-enfermement : l’exigence est refusée
-tant qu’aucune connexion SSO fonctionnelle n’existe).
+## Guides pratiques
 
-## Ce que ce n’est pas
-
-- **Pas des ACL par objet.** Il n’existe délibérément aucune permission par
-  ticket ni par message. La séparation au niveau des dépôts est ce que les
-  équipes demandent réellement, et elle existe ; le partage par objet est une
-  surface combinatoire dont la demande n’est pas démontrée ici.
-- **Pas un moteur de politique que l’on configure dans un DSL.** Le vocabulaire
-  est fermé à dessein, de sorte que toute la politique peut être rendue,
-  expliquée et énumérée.
-- **Pas appliqué ailleurs qu’au serveur.** Les vérifications côté client
-  n’existent que pour éviter de proposer un contrôle qui sera refusé. La décision
-  faisant autorité est toujours celle du serveur.
+- [Gérer les membres](/fr-FR/manuel/guides/gerer-membres/) : rôles et accès aux dépôts
+- [Rédiger des documents et des canevas](/fr-FR/manuel/guides/documents/#partager-un-document) : partager un document
+- [Configurer les garde-fous](/fr-FR/manuel/guides/configurer-garde-fous/)

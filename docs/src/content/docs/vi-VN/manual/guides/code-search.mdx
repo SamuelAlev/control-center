@@ -2,42 +2,29 @@
 title: Tìm mã bằng đồ thị mã
 description: Lập chỉ mục một kho mã và dùng các công cụ của đồ thị mã để tìm ký hiệu và xem một thay đổi sẽ làm hỏng những gì.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/tim-ma
-sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
+sourceHash: 2034e4f72759883b0c8ef9b82755f9e411a867dc
 ---
 
-Hướng dẫn này chỉ cho bạn cách đưa một kho mã vào đồ thị mã, rồi dùng nó để trả lời câu hỏi mà bạn thực sự có trước một lần tái cấu trúc: cái gì phụ thuộc vào thứ này?
-
-Đồ thị mã là một cơ sở dữ liệu về ký hiệu và cạnh, được dựng bằng cách phân tích cú pháp các bản checkout đã đăng ký của bạn bằng tree-sitter. Các công cụ của nó **hướng tới agent** — bạn tiếp cận chúng bằng cách hỏi một agent.
+Đồ thị mã là một cơ sở dữ liệu gồm các ký hiệu và các cạnh giữa chúng, được xây dựng bằng cách phân tích cú pháp các bản checkout đã đăng ký của bạn. Các công cụ của nó **hướng tới agent**: bạn tiếp cận chúng bằng cách yêu cầu một agent.
 
 ## Trước khi bắt đầu
 
 Đồ thị lập chỉ mục cho Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB và Ada. Các tệp thuộc bất kỳ ngôn ngữ nào khác đều không được phân tích cú pháp, nên chúng không xuất hiện trong `search_code`, `code_symbol`, `code_callers`, `code_callees` hay `code_impact`.
 
-Hai điều nữa định hình những gì được lập chỉ mục:
+Các tệp mà `.gitignore` của bạn loại trừ sẽ không được lập chỉ mục, và Dart được sinh tự động cũng vậy.
 
-- Trong một worktree git, bước liệt kê dựa vào `git ls-files --cached --others --exclude-standard`, nên mọi `.gitignore`, tệp loại trừ lồng nhau, `.git/info/exclude` và tệp loại trừ toàn cục đều được tôn trọng. Đó là thứ giữ `node_modules` và đầu ra bản dựng khỏi đồ thị.
-- Dart được sinh tự động thì luôn bị loại bỏ, bất kể cấu hình. Các tệp sinh tự động thường được commit, nên chỉ git thì không loại trừ chúng, và chúng bị xáo trộn sau mỗi lần chạy sinh mã.
+Để tìm kiếm theo ý nghĩa, hãy cài mô hình embedding trên thiết bị tại **Cài đặt → Máy chủ → Bảo trì → Tìm kiếm ngữ nghĩa** trước khi lập chỉ mục. Nếu không có nó, tìm kiếm chỉ dựa trên từ khóa.
 
 ## Đưa một kho mã vào chỉ mục
 
-Việc đăng ký một bản checkout kích hoạt `RepoAdded`, sự kiện này tự động khởi động quy trình `index_code` cho nó. Xem [Thêm kho mã vào không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/them-kho-ma/).
+Đăng ký một bản checkout sẽ tự động lập chỉ mục nó. Xem [Thêm kho mã vào không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/them-kho-ma/).
 
 Để lập chỉ mục lại bằng tay:
 
 1. Mở **Cài đặt → Không gian làm việc → Kho lưu trữ**.
 2. Nhấn nút **Lập chỉ mục mã** trên dòng của kho mã đó.
-3. Trong lúc chạy, nút hiển thị số tệp đã xong trên tổng số, kèm một nút hủy. Khi chạy xong, nó lắng lại thành một dấu kiểm kèm số lượng ký hiệu.
 
-Đồ thị được phân vùng theo không gian làm việc, kho mã và bản checkout: bản checkout được liên kết là một phân vùng, còn mỗi worktree của space có phân vùng riêng (khóa theo id kho mã cô lập của nó).
-
-Có hai cơ chế điều tiết đáng để biết, vì chúng giải thích một khoảng chờ trông như bị treo:
-
-- Bộ theo dõi tệp chỉ nhận **một** lượt lập chỉ mục tại một thời điểm trên máy chủ — một bản checkout thứ hai phải chờ. Quy trình `index_code` cũng bị giới hạn riêng ở một lượt chạy cho mỗi không gian làm việc, nên hai kho mã trong cùng một không gian làm việc phải xếp hàng; những không gian làm việc khác nhau có thể lập chỉ mục song song. Bản thân trình lập chỉ mục tuần tự hóa hai lượt chạy trên **cùng một** bản checkout, để một lần khởi động quy trình và một lượt quét của bộ theo dõi không thể phân tích cú pháp nó hai lần.
-- Những worktree thuộc **space không hoạt động** (không có tin nhắn nào trong tuần trước) thì không được theo dõi lẫn lập chỉ mục. Các bản checkout được liên kết vẫn được theo dõi. Một quyết định bỏ qua sẽ được kiểm tra lại sau năm phút, nên một space hoạt động trở lại sẽ được đưa vào trở lại.
-
-:::caution[Thiếu một ngữ pháp sẽ chặn máy chủ, chứ không chặn tìm kiếm]
-Tree-sitter và các ngữ pháp của nó là những thành phần native bắt buộc. Nếu thiếu một cái, `cc_server` từ chối khởi động và nêu tên tệp dylib còn thiếu — triệu chứng là một máy chủ không khởi động được, chứ không bao giờ là một tìm kiếm bị suy giảm. Hãy chuẩn bị chúng bằng `scripts/natives/build_natives.sh` rồi dựng lại tệp nhị phân của máy chủ.
-:::
+Bản làm việc (worktree) của mỗi space được lập chỉ mục riêng biệt với bản checkout được liên kết. Máy chủ lập chỉ mục từng bản checkout một trong nền, nên bản thứ hai phải chờ; đó là một hàng đợi, không phải treo máy. Worktree của các space lâu nay không ai dùng sẽ bị bỏ qua cho đến khi space đó hoạt động trở lại.
 
 ## Tìm một ký hiệu
 
@@ -47,9 +34,9 @@ Hãy yêu cầu một agent tìm kiếm. Công cụ là `search_code` và nó c�
 search_code(workspace_id: "...", repo_id: "...", query: "authentication middleware")
 ```
 
-Id kho mã đến từ `list_repos`. Tham số tùy chọn `mode` nhận các giá trị `keyword`, `semantic` hoặc `hybrid` và mặc định là hybrid — BM25 trên tên, chữ ký và chú thích tài liệu, hợp nhất với độ tương đồng vector.
+Id kho mã đến từ `list_repos`. Tham số tùy chọn `mode` nhận các giá trị `keyword`, `semantic` hoặc `hybrid`, và mặc định là hybrid.
 
-Mỗi kết quả mang id, tên, tên đầy đủ, loại, đường dẫn tệp, dòng bắt đầu và dòng kết thúc của ký hiệu, cùng chữ ký của nó khi có. **id** chính là tay nắm mà bạn truyền cho mọi công cụ khác trên trang này.
+Mỗi kết quả mang id, tên, loại, tệp và các dòng của ký hiệu. **id** chính là tay nắm bạn đưa vào mọi công cụ khác trên trang này.
 
 Khi đã biết chính xác tên, hãy tra thẳng nó thay vì tìm kiếm:
 
@@ -70,52 +57,24 @@ code_callees(workspace_id: "...", symbol_id: "...")
 
 ## Kiểm tra một thay đổi sẽ làm hỏng những gì
 
-Đây là công cụ mà cả trang này tồn tại vì nó:
-
 ```
 code_impact(workspace_id: "...", symbol_id: "...", depth: 3)
 ```
 
-Nó tính **bán kính phụ thuộc ngược**: mọi thứ phụ thuộc trực tiếp hoặc gián tiếp vào ký hiệu theo các cạnh `calls`, `extends` và `implements` (import, mixin và tham chiếu generic được lưu trong đồ thị nhưng không được duyệt ở đây). `depth` là số bước nhảy tối đa, trong khoảng từ 1 đến 6, mặc định là 2.
-
-Kết quả gồm ba trường:
-
-- `root` — ký hiệu mà bạn đã hỏi tới
-- `impacted` — tập hợp có thể tiếp cận được, bao gồm cả gốc ở độ sâu 0, mỗi phần tử mang `depth` của nó tính từ gốc
-- `edgeCount` — số cạnh mà lượt duyệt đã đi qua, dưới dạng một con số thay vì chính các cạnh đó
+Nó trả về mọi thứ phụ thuộc trực tiếp hoặc gián tiếp vào ký hiệu qua các lời gọi, kế thừa và triển khai giao diện, kèm khoảng cách của mỗi cái tới ký hiệu. `depth` là số bước nhảy tối đa, từ 1 đến 6, mặc định là 2.
 
 Hãy chạy nó trước khi bạn đổi tên hay thay đổi chữ ký, rồi đưa danh sách bị ảnh hưởng cho agent làm phạm vi hoạt động.
 
-## Kết quả được đối chiếu với bản làm việc của chính bên gọi
-
-Với bên gọi là agent, id space được tự động chèn vào và kết quả được đối chiếu với bản làm việc của **chính space đó**. Một ký hiệu có tệp không còn tồn tại trong cây của bên gọi sẽ bị bỏ qua, và phản hồi mang theo một bộ đếm `staleOmitted` cùng một ghi chú cho biết chỉ mục đã cũ đối với những ký hiệu đó.
-
-Đó là lý do bạn và một agent có thể nhận được những câu trả lời khác nhau cho cùng một truy vấn, và cũng là lý do một agent trong space này có thể nhận câu trả lời khác với một agent trong space khác. Mọi cuộc hội thoại trong một space dùng chung một worktree đó. Việc đối chiếu thất bại theo hướng mở: một câu trả lời cũ vẫn được ưu tiên hơn một câu trả lời rỗng.
-
-Hãy yêu cầu một agent chạy `code_impact` (hoặc `review_studio.blastRadius`) khi bạn muốn biết bán kính ảnh hưởng của một thay đổi. Xem [Tính toán đánh giá](/vi-VN/so-tay/huong-dan-thuc-hanh/tinh-toan-danh-gia/).
-
-## Tìm kiếm ngữ nghĩa cần mô hình embedding
-
-Ký hiệu và dữ kiện được nhúng vector ngay tại thời điểm ghi, và chỉ khi mô hình embedding trên thiết bị đã được cài. Trước đó, `mode: "semantic"` và nửa ngữ nghĩa của chế độ hybrid không có gì để so khớp, và tìm kiếm thực chất chỉ còn theo từ khóa.
-
-Hãy cài mô hình tại **Cài đặt → Máy chủ → Bảo trì → Tìm kiếm ngữ nghĩa** trước khi lập chỉ mục. Ký hiệu nhận một vector khi tệp chứa nó được nạp vào.
-
-Cũng lưu ý rằng mọi lần dựng lại tệp nhị phân của máy chủ đều đưa các dylib ngữ pháp vào lại và thay đổi mtime của chúng, khiến mọi checkpoint của chỉ mục trở nên vô hiệu và buộc một lượt quét lại toàn bộ mỗi bản checkout ở lần chạy kế tiếp. Nó băm lại, nhưng không trích xuất lại những tệp không đổi.
-
-## Đồ thị chứa những gì
-
-**Các loại ký hiệu:** function, method, class, field, enum, constructor, getter, setter, typedef, extension, mixin, variable.
-
-**Các loại cạnh:** calls, imports, extends, implements, mixes in, references.
-
-Chữ ký chuẩn tắc của những công cụ này nằm trong [Công cụ MCP](/vi-VN/so-tay/tham-chieu/cong-cu-mcp/).
+Kết quả của một agent được đối chiếu với bản làm việc của chính space đó, nên ký hiệu nào có tệp đã mất ở đó sẽ bị bỏ qua, và câu trả lời cho biết chỉ mục đã cũ đối với ký hiệu đó. Đó là lý do bạn và một agent, hoặc các agent trong hai space, có thể nhận được các câu trả lời khác nhau cho cùng một truy vấn.
 
 ## Hướng dẫn liên quan
 
 - [Thêm kho mã vào không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/them-kho-ma/)
-- [Tính toán đánh giá (cohort và trục)](/vi-VN/so-tay/huong-dan-thuc-hanh/tinh-toan-danh-gia/)
+- [Tái cấu trúc mã theo cấu trúc](/vi-VN/so-tay/huong-dan-thuc-hanh/tai-cau-truc-ma/)
 - [Dùng máy chủ MCP](/vi-VN/so-tay/huong-dan-thuc-hanh/may-chu-mcp/)
 
 ## Khái niệm liên quan
 
-- [Không gian làm việc và cô lập](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/)
+- [Phân tích mã](/vi-VN/so-tay/khai-niem/tri-tue-ma-nguon/)
+- [Đánh giá bằng AI](/vi-VN/so-tay/khai-niem/danh-gia-ai/): cách một đánh giá xếp hạng các thay đổi theo bán kính ảnh hưởng
+- [Công cụ MCP](/vi-VN/so-tay/tham-chieu/cong-cu-mcp/): chữ ký chuẩn

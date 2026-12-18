@@ -2,10 +2,8 @@
 title: A csevegőbot testreszabása
 description: Nevezze át a botot, fogalmazza át, mit mond magáról, vagy módosítsa a slash-parancsát a Control Centerből.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/csevegobot-testreszabasa
-sourceHash: d6fd1031ca0581cf9f0f7e3183f818ac989d5aa6
+sourceHash: f657cbc7075ae92e07d335f5a2305ef8dbc91a5a
 ---
-
-Ez az útmutató bemutatja, hogyan alakíthatja át a szolgáltató oldali botalkalmazást anélkül, hogy elhagyná a Control Centert.
 
 ## Előfeltételek
 
@@ -14,31 +12,23 @@ Ez az útmutató bemutatja, hogyan alakíthatja át a szolgáltató oldali botal
 - Egy alkalmazás, amelyet a Control Center kezelni tud. A Slacknél ez azt jelenti, hogy a kapcsolat rendelkezik alkalmazáskonfigurációs refresh tokennel (`xoxe-…`); ha nem, a sor ezt jelzi, és letiltva marad
 - A munkaterület saját Slack-alkalmazása. A Control Center megosztott Slack-alkalmazását használó munkaterületen nincs **Bot testreszabása** sor: a megosztott alkalmazás neve, leírása és parancsa mindenkinek ugyanaz ([Megosztott vagy saját alkalmazás](/hu-HU/kezikonyv/gyakorlati-utmutatok/slack-integracio/#megosztott-vagy-saját-alkalmazás))
 
-## Mit módosíthat
-
-| Mező                       | Jelentés                                                                        | Korlát                                                     |
-| -------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| **Alkalmazás neve**        | Hogyan listázza a szolgáltató az alkalmazást                                     | 1–35 karakter                                              |
-| **Bot megjelenített neve** | Amit a tagok a `@` után beírnak                                                  | 1–80 karakter                                              |
-| **Leírás**                 | Egy sor, amelyet a szolgáltató megjelenít                                         | Legfeljebb 140 karakter                                    |
-| **Ügynök leírása**         | A bottal folytatott közvetlen üzenet felett jelenik meg                          | Legfeljebb 300 karakter                                    |
-| **Slash parancs**          | A parancs, amelyet a tagok meghívnak, a perjel nélkül                            | Kisbetűsítve, csak `a–z 0–9 _ -`, 32 karakternél levágva   |
-| **Közvetlen üzenetek**     | Azt szabályozza, hogy a bot biztosítja-e a közvetlen üzenetek és az ügynök élményét | Be vagy ki                                                 |
-
-A Control Center a szolgáltató meghívása előtt ellenőrzi a négy szöveges mezőt, így „the app name must be between 1 and 35 characters” üzenetet kap egy átláthatatlan `invalid_manifest` helyett, amely egy olyan szervertől érkezne, amelyet nem lát. A parancsot nem utasítja el, hanem normalizálja: a vezető perjelet eltávolítja, a többit kisbetűsíti, az `a–z 0–9 _ -` halmazon kívüli karaktereket eldobja, és üres eredmény esetén a `cc` értékre esik vissza.
-
 ## A bot szerkesztése
 
 1. Lépjen a **Beállítások → Munkaterület → Integrációk** oldalra, és görgessen a **Csevegőhidak** kártyához
 2. A szolgáltató blokkján kattintson a **Bot testreszabása** gombra
-3. A párbeszédablak az alkalmazás _aktuális_ értékeivel nyílik meg, amelyeket a szolgáltatótól olvas vissza — így abból indul ki, amit valaki a Slack saját felületén módosított
+3. A párbeszédablak az alkalmazás aktuális értékeivel nyílik meg, amelyeket a Slacktől olvas vissza, így abból indul ki, amit valaki a Slack saját felületén módosított
 4. Szerkessze, amire szüksége van, majd mentse
 
-Ezen aktuális értékek beolvasása tokenrotációt igényel a Slack oldalán, ezért a sor szándékos kattintás, nem pedig valami, amit az oldal betöltéskor magától elvégez.
+| Mező                                      | Korlát                                                     |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| **Alkalmazás neve**                       | 1–35 karakter                                              |
+| **Bot neve (amit a tagok az @ után gépelnek)** | 1–80 karakter                                     |
+| **Rövid leírás**                          | 140 karakternél nem több                                   |
+| **Mit mond a bot, hogy mire képes**       | 300 karakternél nem több; a bottal folytatott DM fölött jelenik meg |
+| **Slash parancs**                         | Kisbetűsítve, csak `a–z 0–9 _ -`, legfeljebb 32 karakter; üres érték esetén `cc` lesz |
+| **Közvetlen üzenetek**                    | Be vagy ki                                                 |
 
-Az írási művelet a módosításait az alkalmazás jelenlegi definíciójára rétegzi. Minden, amit a Control Center nem modellez — egy második, a Slackben hozzáadott slash-parancs, egy workflow-lépés, egy nem kapcsolódó beállítás — érintetlenül megmarad. A hatókörök és az események összefésülődnek, soha nem vonódnak ki.
-
-Mentés után a Control Center újraolvassa a bot identitását, hogy a beállításokban szereplő név megegyezzen a csevegőalkalmazásban látható névvel.
+Minden, amit a Control Center nem szerkeszt, például a Slackben hozzáadott második slash parancs, megmarad a mentés után. A bot ikonját csak a Slack saját alkalmazásbeállításaiban lehet megváltoztatni.
 
 ## Újratelepítés, ha a jogosultságok megváltoznak
 
@@ -49,50 +39,29 @@ engedélyezést úgy hagyja, ahogy volt. Ahhoz, hogy egy jogosultságváltozás
 engedélyezéssel fut tovább.
 :::
 
-Ha egy mentés megváltoztatja a jogosultságokat, a párbeszédablak nyitva marad,
-és ezt írja: „A(z) Slack módosította az alkalmazás jogosultságait. Telepítse újra
-az alkalmazást, hogy érvényesüljenek.”, egy **Alkalmazás újratelepítése** gombbal,
-amely megnyitja a Slack adott alkalmazás csapatbeli telepítésére szolgáló oldalát.
-A Slackben ez a **Install App → Reinstall to Workspace**.
+Ha egy mentés megváltoztatja a jogosultságokat, a párbeszédablak nyitva marad, és ezt írja: „A(z) Slack módosította az alkalmazás jogosultságait. Telepítse újra az alkalmazást, hogy érvényesüljenek.”, egy **Alkalmazás újratelepítése** gombbal, amely megnyitja a Slack adott alkalmazásának telepítési oldalát.
 
 ## A slash-parancs átnevezése
 
-Módosítsa a **Slash parancs** mezőt, majd mentse. A híd ezt követően azzal a paranccsal írja az utasításokat, amellyel utoljára meghívták, így a súgószöveg és az összekapcsolási utasítások követik az átnevezést, ahelyett hogy egy már nem létező parancsot neveznének meg.
-
-Az átnevezés nem töri meg a meglévő, hídon átvezetett szálakat: a szálak a beszélgetéshez vannak rendelve, nem a parancshoz.
-
-## Amit a Control Center nem fog megváltoztatni
-
-- **Szerkezeti beállítások.** A szállítást (Socket Mode), a szükséges hatóköröket és az eseményfeliratkozásokat nem kínáljuk fel, hanem kikényszerítjük. Egy alkalmazás, amelyet egy beállítási képernyőről el lehet hallgattatni, támogatási jegy, nem funkció
-- **A bot ikonja.** Csak a szolgáltató saját alkalmazásbeállításaiban módosítható, és a párbeszédablak ezt is írja
-- **A szolgáltató saját funkcióáttelepítései.** Egy alkalmazás, amely már a Slack régi assistant-formáján van, megtartja azt; ez a párbeszédablak egy leírást szerkeszt, nem telepít át egy alkalmazást
+Módosítsa a **Slash parancs** mezőt, majd mentse. A bot súgószövege követi az átnevezést, a meglévő összekötött szálak pedig tovább működnek.
 
 ## Hibaelhárítás
 
 ### Egyáltalán nincs Bot testreszabása sor
 
-A munkaterület még nincs csatlakoztatva. A sor csak akkor jelenik meg, ha a
-szolgáltató blokkja élő kapcsolatot mutat. Lásd:
-[Slack-integráció beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/slack-integracio/).
+A munkaterület még nincs csatlakoztatva, vagy a megosztott Control Center alkalmazáson fut. Lásd: [Slack-integráció beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/slack-integracio/).
 
 ### A Bot testreszabása sor le van tiltva
 
-A kapcsolat nem rendelkezik alkalmazáskezelési hitelesítő adattal — a sor
-alcíme ezt írja: „A Control Centernek alkalmazáskonfigurációs tokenre van
-szüksége a bot szerkesztéséhez. Csatlakozzon újra, és adjon meg egyet.” A
-Slacknél hozzon létre egy alkalmazáskonfigurációs tokenpárt az
-[api.slack.com/apps](https://api.slack.com/apps) oldalon, és csatlakozzon újra
-kitöltött refresh tokennel. Ez egy kézzel összeállított vagy a **Létrehozás a(z)
-Slack felületen** lehetőséggel létrehozott alkalmazásnál várható, mert a Slack
-soha nem jelenti, melyik alkalmazást hozta létre.
+A sor alcíme ezt írja: „A Control Centernek alkalmazáskonfigurációs tokenre van szüksége a bot szerkesztéséhez. Csatlakozzon újra, és adjon meg egyet.” A Slacknél hozzon létre egy alkalmazáskonfigurációs tokenpárt az [api.slack.com/apps](https://api.slack.com/apps) oldalon, és csatlakozzon újra kitöltött refresh tokennel. Ez egy kézzel összeállított vagy a **Létrehozás a(z) Slack felületen** lehetőséggel létrehozott alkalmazásnál várható.
 
-### „A Control Center nem tudja, melyik alkalmazást szerkessze”
+### „A Control Center nem tudja, melyik Slack-alkalmazást szerkessze”
 
-A tárolt kapcsolat nem hordoz alkalmazásazonosítót — ez jellemzően egy olyan alkalmazás, amelyet kézzel kapcsoltak össze, mielőtt az azonosítót rögzítették volna. Csatlakoztassa újra a munkaterületet, vagy hozza létre az alkalmazást a Control Centerből.
+A tárolt kapcsolat nem tartalmaz alkalmazásazonosítót. Csatlakoztassa újra a munkaterületet, vagy hozza létre az alkalmazást a Control Centerből.
 
 ### A bot új neve nem jelent meg a csevegésben
 
-A szolgáltatók rövid ideig gyorsítótárazzák az alkalmazás metaadatait. Ha a név egy perc után is elavult, ellenőrizze, hogy a mentés kérte-e az alkalmazás újratelepítését.
+A Slack rövid ideig gyorsítótárazza az alkalmazás adatait. Ha a név egy perc után is elavult, ellenőrizze, hogy a mentés kérte-e az alkalmazás újratelepítését.
 
 ## Kapcsolódó útmutatók
 

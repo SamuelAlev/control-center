@@ -2,95 +2,71 @@
 title: Esplora i dati in un kernel persistente
 description: Assegna a un agente un interprete Python o JavaScript che conserva le sue variabili tra una chiamata e l'altra e disegna grafici nella chat.
 slug: it-IT/manuale/guide/esplora-dati-in-kernel
-sourceHash: 8fcd77019bfae5088223822a12ef91c8a6879c5d
+sourceHash: 1bb64854d4f98456f34326e4483aa33bf718c864
 ---
 
-Questa guida mostra come far caricare a un agente qualcosa di costoso una volta sola e poi rivolgergli diverse domande, invece di pagare il caricamento a ogni domanda.
-
-Lo strumento `eval` esegue un **interprete persistente**. Variabili, import e dati caricati sopravvivono tra una chiamata e l'altra.
-
-## Perché non eseguire semplicemente uno script
-
-Un `python -c` one-shot paga il setup a ogni domanda. Caricare un dataframe costa secondi e un centinaio di megabyte; farne un grafico costa millisecondi. Quando ogni domanda costa il caricamento, un agente fa meno domande di quante dovrebbe — e ogni risposta torna come testo che deve poi analizzare di nuovo.
+Lo strumento `eval` esegue un **interprete persistente**: variabili, import e dati caricati sopravvivono tra una chiamata e l'altra. Usalo quando un agente deve caricare una volta sola qualcosa di costoso e poi porre più domande su di esso.
 
 ## Carica una volta, poi interroga
 
+1. Chiedi all'agente di caricare i dati:
+
 > Carica `data/runs.csv` e dimmi la durata p95 per agente.
 
-```python
-import pandas as pd
-runs = pd.read_csv("data/runs.csv")
-len(runs)
-```
+   ```python
+   import pandas as pd
+   runs = pd.read_csv("data/runs.csv")
+   len(runs)
+   ```
 
 L'ultima espressione viene riprodotta come farebbe un notebook, così `len(runs)` riporta il numero di righe senza un `print`.
 
-Poi, in una **chiamata separata**:
+2. Poni la domanda successiva. L'agente la esegue in una chiamata separata, e `runs` è ancora caricato:
 
-```python
-runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
-```
+   ```python
+   runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
+   ```
 
-`runs` è ancora caricato. Un frame pandas torna renderizzato come tabella anziché come repr.
+   Un frame pandas torna renderizzato come tabella.
 
-## I grafici arrivano nella chat
+3. Chiedi un grafico:
 
-```python
-import matplotlib.pyplot as plt
-runs.groupby("agent")["duration_ms"].mean().plot.bar()
-```
+   ```python
+   import matplotlib.pyplot as plt
+   runs.groupby("agent")["duration_ms"].mean().plot.bar()
+   ```
 
-Le figure vengono acquisite dopo la cella e restituite come immagini, che la trascrizione renderizza. Vedi il grafico; lo vede anche l'agente.
+   La figura torna come immagine nella conversazione, che vedono sia tu sia l'agente.
 
-Le figure vengono chiuse dopo l'acquisizione. Una figura non raccolta verrebbe ridisegnata e rinviata anche dalla cella *successiva*, quindi una sessione da cinque celle emetterebbe il primo grafico cinque volte.
+Non ci sono Jupyter né fasi di installazione: il kernel funziona con qualsiasi Python 3. Funzionano anche le istruzioni che scriveresti in un notebook: `%pip install x` (il prossimo `import` vede la nuova versione), `%cd path`, `!command`, `%%bash` e `%%timeit`.
 
-:::note[Niente Jupyter, niente pip, nessun passaggio di installazione]
-Il runner è un semplice `python3 -u` che parla un protocollo a righe su stdio. Implementa da sé `display()`, la dispatch dei bundle MIME e l'acquisizione delle figure, quindi funziona su qualsiasi Python 3 — anche dentro un sandbox dove installare è esattamente ciò che il sandbox esiste per impedire.
-:::
+Una cella non può chiamare gli strumenti dell'agente. Per ciclare sugli strumenti nel codice, l'agente scrive invece uno script [`repl`](/it-IT/manuale/concetti/modalita-codice/).
 
-## Gli idiomi che digiteresti comunque
-
-Vengono riscritti in codice semplice anziché generare un errore:
-
-| Digiti    | Cosa succede                                        |
-| ----------- | --------------------------------------------------- |
-| `%pip install x` | Esegue pip, poi **svuota la cache dei moduli** così il prossimo `import` lo vede |
-| `%cd path`  | `os.chdir`                                          |
-| `!command`  | Un sottoprocesso acquisito                          |
-| `%%bash`    | Il resto della cella come script di shell           |
-| `%%timeit`  | 1000 esecuzioni cronometrate                        |
-
-L'eliminazione della cache di `%pip` è quella che conta: installare in un interprete già avviato non fa nulla per un modulo già importato, quindi senza di essa la versione appena installata non è quella in esecuzione.
-
-## Chiamare strumenti dal codice
-
-Una cella non può chiamare gli strumenti dell'agente. Per ciclare sugli strumenti dal codice, l'agente scrive invece uno script [`repl`](/it-IT/manuale/concetti/modalita-codice/). Anche `eval` non può essere chiamato da uno script: lo chiama direttamente l'agente.
-
-## Ricominciare da capo
+## Ricomincia da capo
 
 ```
 eval(code: "…", reset: true, description: "Start a clean interpreter")
 ```
 
-Scarta l'interprete e ne avvia uno pulito. Tutto ciò che era caricato è perso, che è esattamente il punto.
+Scarta l'interprete e ne avvia uno pulito. Tutto ciò che era caricato è perso.
 
 ## Dove viene eseguito il kernel
 
-Nel **recinto** della conversazione quando ne ha uno, altrimenti sull'host.
-
-Un interprete persistente guidato da un modello che legge un repo non attendibile è esattamente il motivo per cui esiste l'esecuzione confinata al recinto: una chiamata `bash` one-shot almeno finisce, mentre un kernel è una shell che ricorda.
-
-**Non** avvia un recinto per arrivarci — la stessa regola che impedisce a una scheda rig di avviarsi automaticamente. Se vuoi il kernel in un recinto, apri prima la shell della conversazione. Vedi [Assegna a un agente una macchina su cui testare](/it-IT/manuale/guide/usa-rig/).
+In un rig terminale Linux della conversazione in esecuzione che non può fare push, altrimenti nella sandbox dell'esecuzione sul server. Non avvia mai un rig per arrivarci. Vedi [Dare a un agente una macchina su cui fare test](/it-IT/manuale/guide/usa-rig/).
 
 ## Limiti
 
-- **Una cella alla volta per kernel.** Due celle che corrono nello stesso interprete sono due metà di due programmi intrecciate in un unico namespace.
-- **L'output è limitato.** Una cella dentro un ciclo di print viene troncata invece di poter riempire la finestra di contesto.
-- **Quattro immagini per cella.** Un ciclo che disegna grafici può emettere una figura per iterazione, e ogni immagine è un costo fisso elevato nella richiesta che la trasporta.
-- **Il kernel muore con l'esecuzione.** Un kernel che conserva ancora un dataframe dopo la fine della conversazione è una perdita.
+- Una cella alla volta per kernel.
+- L'output è limitato: una cella in un ciclo di stampa conserva l'inizio e la fine.
+- Quattro immagini per cella.
+- Il kernel termina con l'esecuzione.
 
-## Correlati
+## Concetti correlati
 
-- [Sandbox e sicurezza](/it-IT/manuale/concetti/sandbox-e-sicurezza/) — cosa significa «in recinto» qui
-- [Assegna a un agente una macchina su cui testare](/it-IT/manuale/guide/usa-rig/) — aprire il recinto
-- [Strumenti agent integrati](/it-IT/manuale/riferimento/strumenti-agente/) — gli argomenti
+- [Sandbox e sicurezza](/it-IT/manuale/concetti/sandbox-e-sicurezza/)
+- [Modalità codice](/it-IT/manuale/concetti/modalita-codice/)
+
+## Guide correlate
+
+- [Assegna a un agente una macchina su cui testare](/it-IT/manuale/guide/usa-rig/)
+- [Strumenti agent integrati](/it-IT/manuale/riferimento/strumenti-agente/#eval--interpreti-persistenti): gli argomenti

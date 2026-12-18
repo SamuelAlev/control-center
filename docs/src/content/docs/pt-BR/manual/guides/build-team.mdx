@@ -2,61 +2,37 @@
 title: Montar uma equipe de agentes
 description: Agrupe agentes sob um líder para que o trabalho atribuído passe por um único coordenador.
 slug: pt-BR/manual/guias/montar-equipe
-sourceHash: 55add2d16bf90650b7d4cbda7aa78f0fdf1b72e2
+sourceHash: b1fd549227e353419772387053eacfc1083d2d4a
 ---
-
-Este guia mostra como criar uma equipe, definir um líder para ela e direcionar trabalho a ela.
 
 Uma equipe é um grupo nomeado de agentes dentro de um espaço de trabalho, com um agente designado como seu **líder**. Atribuir um ticket à equipe desperta o líder, que decompõe o trabalho e delega aos membros; quando a execução de um membro termina, o líder é despertado de novo para decidir o que vem a seguir.
 
-Crie, renomeie e monte equipes em **Configurações → Espaço de trabalho → Agentes → Teams**. Há duas formas de direcionar trabalho a uma equipe: um agente chama `assign_ticket` com o `team_id` dessa equipe, ou um nó de pipeline **Team dispatch** despacha a equipe (sem atribuir um ticket). O seletor de responsáveis do ticket lista você e os agentes individualmente.
-
 ## Criar uma equipe
 
-1. Abra **Configurações → Espaço de trabalho → Agentes** (`/settings/workspace/agents`).
+1. Abra **Configurações → Espaço de trabalho → Agentes**.
 2. Clique em **Teams** no cabeçalho da página.
 3. Clique em **Add team**.
-4. Informe um **nome** (por exemplo, "backend" ou "review squad") e uma **descrição** opcional e clique em **Criar**.
-
-A equipe é criada e selecionada, e seu editor abre no painel à direita.
+4. Informe um **Nome da equipe** (por exemplo, "backend" ou "review squad") e uma **Descrição** opcional, depois clique em **Criar**.
 
 ## Definir o líder
 
-É deste passo que todo o recurso depende. No editor da equipe:
-
-1. Em **Líder**, escolha um agente. O texto de ajuda descreve exatamente isso: "O coordenador que recebe o trabalho atribuído à equipe e delega ao membro mais adequado."
+1. Em **Líder**, escolha um agente: o coordenador que recebe o trabalho atribuído à equipe e delega ao membro mais adequado.
 2. Opcionalmente, preencha **Instruções operacionais** — texto livre entregue ao líder junto com cada ticket direcionado.
 
-Promover um agente a líder também o torna um membro, caso ainda não fosse. Uma equipe deixada em **Sem líder** é inerte: nada é despachado quando se direciona trabalho a ela, e remover o líder atual da lista de membros deixa a equipe sem líder outra vez.
+Uma equipe deixada em **Sem líder** é inerte: nada é despachado quando o trabalho é direcionado a ela, e remover o líder atual da lista de membros deixa a equipe sem líder de novo.
 
 ## Adicionar membros
 
-No mesmo editor, use o cartão de membros para adicionar agentes do espaço de trabalho e removê-los. Os membros são o quadro de onde o líder escolhe a quem delegar.
+No mesmo editor, use **Adicionar membro** para adicionar agentes do espaço de trabalho e **Remover da equipe** para tirá-los. A linha **Reporta-se a** de um agente não tem papel nisso.
 
-As equipes têm escopo de espaço de trabalho: só podem entrar agentes deste espaço de trabalho.
+## Direcione o trabalho para a equipe
 
-## Dar um espaço à equipe
+O seletor de responsável de ticket não tem opção de equipe. O trabalho chega a uma equipe de duas maneiras:
 
-Não existe um espaço de equipe automático. Se você quiser um, crie um espaço comum em **Espaços** e adicione a ele os agentes da equipe. Um `Team` carrega nome, descrição, líder, instruções e membros — nenhuma associação a espaço.
+- Um agente chama `assign_ticket` com o `team_id` da equipe.
+- Um nó de pipeline **Team dispatch** despacha a equipe com um prompt, sem ticket. O modo de despacho dele é `allParallel` (uma tarefa por membro, aguardando até que cada execução termine) ou `manager` (só o líder, que coordena na conversa).
 
-## As linhas de reporte são outra coisa
-
-Cada agente também tem um campo **Reporta-se a**, definido em **Configurações → Espaço de trabalho → Agentes**. Isso constrói a árvore de reporte do espaço de trabalho, que você pode ver com o botão **Organograma** na página de agentes.
-
-Isso não comanda o roteamento das equipes. O líder escolhe um delegado no quadro de membros da equipe por skills e papel, não pela cadeia de reporte. As concessões de acesso à memória têm como chave o papel do agente, não a cadeia de reporte, e nenhuma superfície de análise agrega por equipe ou hierarquia. As proteções de delegação limitam a profundidade e detectam ciclos, mas nunca exigem que o alvo seja um subordinado.
-
-## O que um ticket direcionado faz
-
-Quando um ticket realmente traz uma atribuição de equipe:
-
-1. O líder da equipe é despachado com o ticket, suas instruções operacionais e o quadro de membros.
-2. O líder delega aos membros e registra sua avaliação com a ferramenta `record_team_activity` — `action` (delegado), `no_action` (não há mais nada a fazer, o que interrompe novos acionamentos) ou `failed`.
-3. Uma execução de membro que o líder iniciou com um `@mention` ou uma mensagem acorda o líder de novo quando termina, na conversa de onde o líder foi acordado, limitada pela guarda de ausência de ação. Um trabalho que o líder repassou com `delegate_task` desperta o líder quando o ticket é concluído, e uma pergunta que ele fez com `ask_agent` o desperta com a resposta (veja [Agentes trabalhando juntos](/pt-BR/manual/guias/agentes-juntos/)).
-
-O nó **Team dispatch** de pipeline é o outro ponto de entrada. Ele recebe um id de equipe, um prompt e um modo de despacho:
-
-- `allParallel` — uma tarefa por membro em uma conversa oculta compartilhada, suspendendo até que todas as execuções terminem, com a saída de cada membro coletada sob a chave de saída do nó
-- `manager` — despacha apenas o líder, que coordena na conversa
+Uma equipe não tem espaço próprio. Se você quiser um, crie um espaço comum em **Espaços** e adicione a ele os agentes da equipe.
 
 ## Guias relacionados
 

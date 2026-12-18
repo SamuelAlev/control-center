@@ -1,8 +1,8 @@
 ---
 title: Potoki i automatyzacja
-description: Po co potoki rozdzielają planowanie od pracy, co właściwie uruchamia potok i które z wbudowanych szablonów działają od razu po instalacji.
+description: Dlaczego potoki oddzielają harmonogramowanie od pracy, co je uruchamia, gdzie działają ich agenci i które wbudowane potoki są dostępne od razu.
 slug: pl-PL/podrecznik/koncepcje/potoki
-sourceHash: 7dbf33c34398c6e55e8d706db7822a8a8d165756
+sourceHash: a575d482a5aab7ed922975f5936c12e1adbaf5ae
 ---
 
 Potoki to deterministyczna połowa Control Center. Agent decyduje, co powiedzieć;
@@ -15,171 +15,59 @@ Istnieją z trzech powodów: aby połączyć w łańcuch powtarzalny wieloetapow
 proces, aby skoordynować kilku agentów po kolei lub równolegle oraz aby
 zareagować na coś, co się wydarzyło, bez obecności człowieka.
 
-## Szablony i uruchomienia
+## Potoki i uruchomienia
 
-**Szablon** (`PipelineDefinition`) to deklaratywny DAG: kroki, zadeklarowane dane
-wejściowe i konfiguracja. Mieszka we własnej bazie danych obszaru roboczego.
-**Uruchomienie** (`PipelineRun`) to jedno wykonanie tego szablonu, niosące zmienny
-worek stanu, sumy kosztów i tokenów oraz status każdego kroku.
+Graf kroków, zadeklarowanych danych wejściowych i konfiguracji, zapisany w obszarze roboczym, to **potok**. Jedno wykonanie potoku, z własnym stanem, kosztem i statusem poszczególnych kroków, to **uruchomienie**. Uruchomienia przetrwają restart serwera i podejmą pracę tam, gdzie się zatrzymały.
 
-Jeden szablon ma wiele uruchomień. Uruchomienia przeżywają restart: silnik
-wczytuje ponownie uruchomienia w toku i podejmuje je od miejsca zatrzymania.
-
-Dwa zabezpieczenia celowo kończą awarią całe uruchomienie zamiast wznawiać krok,
-bo wznowienie byłoby gorsze niż zatrzymanie:
-
-- Krok pozostający w stanie `suspended` dłużej niż `suspendedStepTimeout`
-  (domyślnie 24 godziny) czeka na zgłoszenia, które nigdy nie osiągną stanu
-  końcowego, więc kończy się awarią, aby uwolnić uruchomienie. Wyjątkiem jest
-  `extras['awaitApproval'] == true` — to brama częściowego zatwierdzenia
-  `orchestration.awaitApproval`. `human.gate` nie jest z niego zwolniony.
-- Krok zadeklarowany jako `extras: {'idempotent': false}`, który był w trakcie
-  działania, gdy serwer się zatrzymał, mógł już zastosować swój efekt uboczny
-  (kopia zapasowa obszaru roboczego, czyszczenie worktree). Ponowne uruchomienie mogłoby
-  zastosować go dwa razy, więc silnik kończy go awarią, a ponowienie pozostawia
-  do wykonania ręcznie.
+Dwa zabezpieczenia kończą uruchomienie zamiast je wznawiać, bo wznowienie byłoby gorsze niż zatrzymanie: krok zawieszony na ponad 24 godziny (bramka zatwierdzenia orkiestracji albo krok dążący do celu może czekać dłużej) oraz krok oznaczony jako nieidempotentny, na przykład kopia zapasowa, który działał, gdy serwer się zatrzymał. Ponowne uruchomienie mogłoby zastosować jego skutek uboczny dwukrotnie, więc ponowienie należy do Ciebie.
 
 ## Rodzaj decyduje o harmonogramie, ciało wykonuje pracę
 
-Krok ma dwie ortogonalne części i to ich rozdzielenie pozwala silnikowi pozostać
-małym.
+Krok ma dwie części. Jego **rodzaj** określa, _kiedy_ może się wykonać względem kroków przed nim: po zakończeniu wszystkich, po zakończeniu wszystkich w dowolnym stanie albo jako jedna gałąź wybrana przez router. Jego **część wykonawcza** to _praca_: uruchomienie agenta, wykonanie skryptu, opublikowanie komentarza. Wiele węzłów w bibliotece dzieli jedną część wykonawczą z różnymi ustawieniami wstępnymi. Oba katalogi opisuje [Kroki potoku](/pl-PL/podrecznik/dokumentacja-referencyjna/kroki-potoku/).
 
-**Rodzaj** (`StepKind`) mówi silnikowi, _kiedy_ krok staje się gotowy do
-uruchomienia względem kroków powyżej — to jedyna informacja, jakiej potrzebuje
-scheduler. Jest ich sześć: `trigger`, `listen`, `join`, `router`, `forEach` i
-`terminal`. **Ciało** (`bodyKey`) to _praca_, którą krok wykonuje po zaplanowaniu.
-Ciała to domknięcia rejestrowane pod kluczem przy starcie serwera, więc wiele
-kroków różnych rodzajów może współdzielić jedno ciało: na przykład kilka kroków
-`listen` uruchamiających `conversation.promptAgent`.
+## Gdzie działają agenci
 
-Ponieważ semantyka planowania mieści się w sześciu rodzajach, katalog zachowań
-może rosnąć, a nikt nie musi przy tym ruszać schedulera. Pełny katalog rodzajów,
-ciał i ich konfiguracji znajdziesz w
-[Rodzajach kroków potoku](/pl-PL/podrecznik/dokumentacja-referencyjna/kroki-potoku/).
+Kroki agentów nigdy nie otwierają własnej rozmowy. Krok **Open conversation** otwiera jedną przestrzeń dla uruchomienia, z repozytoriami, które pobiera, a kroki agentów po nim dołączają do tego pokoju. Każdy krok agenta pracuje tam w swojej nazwanej rozmowie (kroki o tej samej nazwie dzielą jedną), więc rozgałęzienie recenzentów współdzieli jeden checkout, a każdy zachowuje czytelny wątek. Krok może też wskazywać istniejącą przestrzeń.
 
-Dwie konsekwencje konstrukcji opartej na rejestrze warto znać, zanim napisze się
-szablon ręcznie:
-
-- Krok, którego `bodyKey` nie został zarejestrowany, generuje **ostrzeżenie przy
-  wczytywaniu szablonu**, a potem nigdy się nie wykonuje. W czasie działania nic
-  nie zgłasza głośno błędu. Kroki `trigger` i `terminal` są z tego ostrzeżenia
-  zwolnione: wyzwalacz nadal uruchamia puste ciało `pipeline.trigger`, aby
-  zadziałały kroki nasłuchujące poniżej; krok `terminal` nie ma ciała i jest
-  wartownikiem schedulera.
-- Klucze w mapie `extras` węzła liczą się **tylko przy dokładnym dopasowaniu, a w
-  innym wypadku są po cichu ignorowane**. Tylko `extras['spaceId']` umieszcza
-  pracę kroku agenta w istniejącej rozmowie. `extras['mode']` (`chat` / `plan` /
-  `review`) jest odczytywany na węźle, który *otwiera* przestrzeń
-  (`messaging.createSpace`, domyślnie `review`) — późniejszy krok agenta nie może
-  zmienić uprawnień rozmowy, do której dołączył. Każda inna pisownia
-  któregokolwiek z tych kluczy jest ignorowana.
+Tryb pokoju obowiązuje każdą rozmowę w nim, chyba że krok ma własny: krok badawczy może pozostać tylko do odczytu obok kroku, który dokonuje commitu.
 
 ## Stan i przepływ danych
 
-Kroki nie wywołują się nawzajem. Czytają ze wspólnego worka stanu uruchomienia i
-do niego zapisują: krok odczytuje swoje dane wejściowe po kluczu, wykonuje się i
-zapisuje wynik z powrotem pod własnym `outputKey`. `StateReducer` scala równoległe
-zapisy, gdy równoległe gałęzie celują w ten sam klucz, a `TemplateRenderer`
-podstawia w promptach i skryptach symbole zastępcze `{{...}}` z tego samego stanu.
+Kroki nie wywołują się nawzajem. Czytają ze wspólnego worka stanu uruchomienia i do niego zapisują: krok odczytuje swoje dane wejściowe po kluczu, wykonuje się i zapisuje wynik z powrotem pod własnym kluczem wyjściowym. Gdy równoległe gałęzie zapisują ten sam klucz, reducer kroku scala te zapisy, a symbole zastępcze `{{...}}` w promptach i skryptach są wypełniane z tego samego stanu.
 
 Dlatego potok można obejrzeć po fakcie — worek stanu to cała historia
 uruchomienia.
 
 ## Co rozpoczyna uruchomienie
 
-Wiersze `PipelineTrigger` deklarują, kiedy szablon uruchamia się automatycznie.
-Są cztery rodzaje:
+Potok uruchamia się ręcznie (wyzwalacz **Uruchomienie ręczne** umieszcza go na stronie uruchomienia), według harmonogramu, po przychodzącym webhooku albo po jednym z 24 [zdarzeń domenowych](/pl-PL/podrecznik/dokumentacja-referencyjna/zdarzenia-domenowe/), takich jak scalony pull request lub przypisane zgłoszenie. Każdy wyzwalacz ma własny węzeł startowy, więc uruchomienie ręczne i zaplanowane mogą wchodzić do tej samej pracy różnymi ścieżkami.
 
-| Wyzwalacz            | Uruchamia potok, gdy                                                                                                              |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **Zdarzenie domenowe** | Zadziała pasujące [zdarzenie domenowe](/pl-PL/podrecznik/koncepcje/zdarzenia-domenowe/) — na przykład `PullRequestPublished` lub `TicketAssigned` |
-| **Harmonogram**      | Nadejdzie termin wyrażenia cron lub przedziału czasowego                                                                         |
-| **Ręczny**           | Uruchamiasz go z ręki; to obecność włączonego wyzwalacza ręcznego sprawia, że szablon pojawia się w selektorze uruchomień        |
-| **Webhook**          | Zewnętrzny system wyśle żądanie POST do `/webhooks/<token>` na porcie HTTP serwera                                               |
+Uruchomienie rozpoczęte przez harmonogram, webhook lub zdarzenie nie ma nikogo za sobą, więc działa w imieniu obszaru roboczego, a nie osoby. Dlatego włączenie takiego wyzwalacza wymaga administratora obszaru roboczego, chyba że każdy osiągalny krok tylko kieruje, czeka na osobę, publikuje wiadomość lub powiadomienie albo indeksuje kod.
 
-Wyzwalacze zdarzeniowe to zbiór zamknięty: dispatcher zna 16 typów zdarzeń i
-oferuje je w selektorze (`EventPayloadMapper.knownEventTypes`), a nic innego nie
-może uruchomić potoku. Czternaście z tych 16 ma mapowanie ładunku. Dwa —
-`TicketCreated` i `TicketStatusChanged` — nie mają go wcale, więc wyzwalacz na
-którymkolwiek z nich pozostaje włączony i nigdy nie zadziała. Pełną listę
-znajdziesz w [Zdarzeniach domenowych](/pl-PL/podrecznik/koncepcje/zdarzenia-domenowe/).
+Potoki zapisują na GitHubie tylko z poziomu serwera: krok **Post PR comment** dodaje komentarz, a krok agenta wypycha zmiany i otwiera pull requesty przez bramkę swojego uruchomienia. Token GitHuba kroku skryptu tylko odczytuje. Żaden krok nie scala; robi to osoba. W Control Center Connect uruchomienie, którego nikt nie rozpoczął, np. `ticket_to_pr` uruchomiony przez **Przypisano zgłoszenie**, nie może wypychać zmian ani otwierać pull requestu.
 
-Token webhooka służy też jako sekret HMAC: nagłówek żądania
-`X-Hub-Signature-256: sha256=<hex>` jest weryfikowany względem
-`HMAC-SHA256(body, token)`, niezweryfikowane dostawy są odrzucane i nie można ich
-odtworzyć, a duplikaty odrzuca `dedupe_key`. Ponieważ wiersze wyzwalaczy są
-unikalne względem (obszar roboczy, typ zdarzenia, szablon), szablon może mieć
-najwyżej jeden wyzwalacz webhooka i po jednym wyzwalaczu na typ zdarzenia
-domenowego.
+## Wbudowane potoki
 
-Wbudowane szablony zasiewają swoje **wyzwalacze ręczne i zdarzeniowe jako
-włączone**; **wyzwalacze harmonogramu są zasiewane jako wyłączone**, więc
-cykliczne przemiatanie nigdy nie włącza się samo.
+Każdy obszar roboczy dostaje czternaście wbudowanych potoków. Są tylko do odczytu: aby coś zmienić, zduplikuj je i edytuj kopię. Ich wyzwalacze pozostają Twoje do włączania lub wyłączania, zmiany harmonogramu albo filtrowania, a te wybory przetrwają aktualizacje.
 
-## Szablony dostarczane jako wyłączone
+- Zawsze włączone, nie można ich wyłączyć: **Przegląd PR** (`pr_review`), **Podsumowanie spotkań** (`meeting_summary`), **Indeksowanie kodu repozytorium** (`index_code`), **Sprzątanie nieaktualnych worktree** (`pr_merged_cleanup`, codziennie i po usunięciu przestrzeni) oraz **Analiza umiejętności** (`skill_analysis`).
+- Domyślnie włączone: **Workspace backup** (`workspace_backup`, co tydzień).
+- Wyłączone, dopóki ich nie włączysz: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` i `pr_digest`.
 
-Do każdego obszaru roboczego zasiewa się trzynaście szablonów potoków, a **osiem z
-nich jest domyślnie wyłączonych**: `external_pr_welcome`, `cross_review`,
-`ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` i
-`pr_digest`.
-
-Właśnie to zaskakuje ludzi. Ich wyzwalacze są zasiewane jako _włączone_, ale
-`PipelineEngine.start` odrzuca wyłączony szablon i zwraca null — więc wyzwalacz
-odpala w pustkę i żadne uruchomienie się nie pojawia. **Przełącznikiem jest
-szablon, nie wyzwalacz.** Włącz go w Ustawienia → Obszar roboczy → Szablony
-potoków, zanim zacznie się oczekiwać, że któreś z tych ośmiu cokolwiek zrobi.
-
-Ponowne zasianie obszaru roboczego zachowuje wcześniejsze wybory: ustawienie
-`isEnabled` i istniejące wiersze wyzwalaczy przetrwają. Jest dokładnie jeden
-celowy wyjątek — dzienny harmonogram `pr_merged_cleanup` jest wymuszony jako
-włączony, nawet jeśli wcześniej był wyłączony, bo pełni rolę odśmiecania. Bez
-niego narastają wiersze worktree, partycje grafu kodu i kopie copy-on-write, a to
-nigdy nie miało być wyborem użytkownika.
-
-Jeszcze jedna asymetria warta poznania: wbudowany `pr_review` celowo nie publikuje
-już na GitHubie. Opublikowanie recenzji to osobny krok wymagający zgody
-użytkownika, a potok, który publikowałby bezpośrednio, publikowałby podwójnie.
-Natomiast `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate` i `external_pr_welcome` nadal wysyłają komentarz
-na GitHuba, gdy się uruchamiają.
-
-Wysyłają go z serwera, przez krok **Post PR comment** (`prReview.comment`), nigdy ze skryptu shell: kroki shell potoku i sandboksy jego agentów zawierają token GitHuba, który tylko odczytuje. Ta sama zasada kształtuje resztę:
-
-- `external_pr_welcome` wysyła swoje powitanie jako `message` tego kroku.
-- `ticket_to_pr` każe agentowi kodującemu wypchnąć `agent/<ticket_id>` (przez bramkę uruchomienia) i otworzyć szkicowy PR za pomocą `open_pull_request`, na logowaniu GitHub osoby, która uruchomiła potok, albo jako bot, gdy nikt tego nie zrobił. Oba podlegają regułom obszaru roboczego **Push do zdalnego repozytorium** i **Otwarcie pull requesta**. W Control Center Connect uruchomienie, o które nikt nie prosił, np. wywołane przez `TicketAssigned`, nie może wypchnąć ani otworzyć PR-a: bot wspólnej aplikacji tylko czyta i komentuje.
-- `pre_merge_gate` nigdy nie scala. Zatwierdzenie na jego bramce zapisuje, że PR jest gotowy do scalenia przez opiekuna; odrzucenie zapisuje, że wymagane są zmiany. Scala osoba ze strony PR-a.
-
-## Co wie silnik
-
-`PipelineEngine` tworzy rekord uruchomienia, planuje węzeł startowy pasujący do
-typu zdarzenia tego uruchomienia, a następnie przechodzi DAG: gdy kroki się
-kończą, ocenia wyzwalacze poniżej, rozwiązuje gałęzie routera, czeka na
-złączenia, stosuje polityki ponawiania i kontynuację po błędzie oraz utrwala
-stan, koszt i błędy przy każdym kroku. Krawędzie wychodzące z innego startu są dla
-tego uruchomienia ignorowane, więc odpalenie z harmonogramu nie czeka na warunek
-dostępny wyłącznie ręcznie.
-
-Czego natomiast _nie_ wie: niczego o zgłoszeniach, wysyłaniu, GitHubie czy
-wiadomościach. Jedynym szwem rozszerzeń jest `PipelineBodyRegistry`. To właśnie
-zarejestrowane tam ciała przechowują `AgentDispatchPort`, `MessagingPort` i im
-pokrewne — dlatego dodanie potokom nowej możliwości nigdy nie oznacza zmiany
-schedulera.
+**Przełącznikiem jest potok, a nie wyzwalacz.** Wyzwalacze ośmiu potoków dostarczanych wyłączonymi są już włączone, ale wyłączony potok odrzuca każde uruchomienie, więc nic nie działa, dopóki nie włączysz potoku w **Ustawienia → Obszar roboczy → Potoki**. Zaplanowane wyzwalacze tych potoków również są dostarczane wyłączone.
 
 ## Obsługa błędów
 
-Krok, który zawiedzie, zapisuje swój komunikat błędu i przechodzi do stanu
-`failed`. Jeśli krok deklaruje `continueOnFail`, kroki poniżej idą dalej, a błąd
-trafia do stanu uruchomienia; w przeciwnym razie całe uruchomienie kończy się
-awarią. Krok z `StepRetryPolicy` jest najpierw ponawiany, z liniowym lub
-wykładniczym opóźnieniem, zanim zadziała którykolwiek z tych mechanizmów.
+Krok, który zawiedzie, zapisuje swój komunikat błędu i przechodzi do stanu `failed`. Jeśli krok deklaruje `continueOnFail`, kroki poniżej idą dalej, a błąd trafia do stanu uruchomienia; w przeciwnym razie uruchomienie kończy się awarią. Krok z polityką ponawiania jest najpierw ponawiany, z liniowym lub wykładniczym opóźnieniem, zanim zadziała którykolwiek z tych mechanizmów.
 
 ## Zobacz też
 
-- [Zdarzenia domenowe](/pl-PL/podrecznik/koncepcje/zdarzenia-domenowe/): na co nasłuchuje wyzwalacz zdarzeniowy
+- [Zdarzenia domenowe](/pl-PL/podrecznik/dokumentacja-referencyjna/zdarzenia-domenowe/): na co nasłuchuje wyzwalacz zdarzeniowy
 - [Orkiestracja](/pl-PL/podrecznik/koncepcje/orkiestracja/): plan, który zatwierdzasz, kompilowany do jednego z tych potoków
 - [Zgłoszenia i delegowanie](/pl-PL/podrecznik/koncepcje/zgloszenia/): co tworzą i kończą kroki potoku
 - [Rodzaje kroków potoku](/pl-PL/podrecznik/dokumentacja-referencyjna/kroki-potoku/): pełny katalog rodzajów, ciał i konfiguracji
 - [Zbuduj pierwszy potok](/pl-PL/podrecznik/samouczki/pierwszy-potok/)
-- [Utwórz szablon potoku](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
+- [Utwórz potok](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
 - [Uruchom potok ręcznie](/pl-PL/podrecznik/poradniki/uruchamianie-potoku/)
 - [Monitoruj uruchomienia potoków](/pl-PL/podrecznik/poradniki/monitorowanie-potokow/)
 - [Skonfiguruj wyzwalacze potoków](/pl-PL/podrecznik/poradniki/wyzwalacze-potokow/)

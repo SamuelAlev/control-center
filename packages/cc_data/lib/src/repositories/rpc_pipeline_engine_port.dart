@@ -23,7 +23,7 @@ class RpcPipelineEnginePort implements PipelineEnginePort {
 
   @override
   Future<PipelineRun?> start(
-    String templateId, {
+    String pipelineId, {
     required String workspaceId,
     String? triggerEventType,
     Map<String, dynamic>? triggerPayload,
@@ -34,7 +34,7 @@ class RpcPipelineEnginePort implements PipelineEnginePort {
     String? requestedByUserId,
   }) async {
     final dto = await _remote.start(
-      templateId,
+      pipelineId,
       workspaceId: workspaceId,
       triggerEventType: triggerEventType,
       triggerPayload: triggerPayload,

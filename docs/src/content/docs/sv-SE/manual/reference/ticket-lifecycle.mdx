@@ -2,25 +2,25 @@
 title: Ärendelivscykel
 description: Ärendefält, statusar, övergångar, relationer och flaskhalsen för mutationer.
 slug: sv-SE/handbok/referens/arendelivscykel
-sourceHash: a1a2da0284f1d87384b7f3b498af011e68d52d45
+sourceHash: ab8ff2af70dedde5755b45c9482a8333f175b2fd
 ---
 
 ## Ärendestatusar
 
-| Status       | Lagringssträng | Beskrivning                                    |
-| ------------ | -------------- | ---------------------------------------------- |
-| `backlog`    | `backlog`      | Fångat, ännu inte triageat in i den aktiva kön |
-| `open`       | `open`         | Triagerat och redo att arbetas med, inte påbörjat |
-| `inProgress` | `inProgress`   | Arbetas aktivt med                             |
-| `blocked`    | `blocked`      | Påbörjat men blockerat av något externt        |
-| `inReview`   | `inReview`     | Arbetet klart, väntar på granskning            |
-| `done`       | `done`         | Slutfört utan fel (terminalt)                  |
-| `failed`     | `failed`       | Slutfört med ett fel (terminalt)               |
-| `cancelled`  | `cancelled`    | Övergivet (terminalt)                          |
+| Status       | Visas som    | Beskrivning                                     |
+| ------------ | ----------- | ----------------------------------------------- |
+| `backlog`    | Backlog     | Fångat, ännu inte triagerat in i den aktiva kön |
+| `open`       | Att göra    | Triagerat och redo att arbetas med, inte påbörjat |
+| `inProgress` | Pågår       | Arbetas aktivt med                             |
+| `blocked`    | Blockerad   | Påbörjat men blockerat av något externt       |
+| `inReview`   | Under granskning | Arbetet klart, väntar på granskning            |
+| `done`       | Klar        | Slutfört utan fel (terminalt)                |
+| `failed`     | Misslyckad  | Slutfört med ett fel (terminalt)               |
+| `cancelled`  | Avbruten    | Övergivet (terminalt)                          |
 
 Statusvärden lagras i camelCase (`inProgress`, `inReview`), aldrig `in_progress`. Ett lagrat nullvärde tolkas som `open`; ett okänt värde kastar ett fel i stället för att tvinga fram ett värde.
 
-`tryParseLoose` tar emot alias som agenter anger och struntar i skiftläge samt `-` / `_` / blanksteg:
+Agentverktyg accepterar dessa alias och ignorerar skiftläge samt `-` / `_` / blanksteg:
 
 | Status       | Accepterade alias                             |
 | ------------ | --------------------------------------------- |
@@ -34,16 +34,7 @@ Statusvärden lagras i camelCase (`inProgress`, `inReview`), aldrig `in_progress
 
 ## Statusövergångar
 
-```
-backlog ──→ open ──→ inProgress ──→ inReview ──→ done
-                     │    │           │
-                     │    └──→ failed ┘
-                     └──→ blocked ──→ inProgress
-
-Any non-terminal status ──→ cancelled; inReview ──→ failed
-```
-
-**Den här grafen binder bara agenter och automatisering.** `TicketWorkflowService.transitionStatus` kontrollerar den när `force` är false – MCP-verktygen och avstämmarna. En otillåten övergång där loggas och ignoreras. Varje användarstyrd statusändring i gränssnittet skickar `force: true` och kringgår grafen helt, så en människa kan flytta ett ärende till vilken status som helst som väljaren listar (alla statusar utom `failed`), inklusive att återöppna ett terminalt sådant. Agenter markerar `failed` med `fail_ticket`.
+**Den här grafen binder bara agenter och automatisering**: en otillåten övergång från ett agentverktyg eller en avstämmare loggas och ignoreras. En person i gränssnittet kan flytta ett ärende till vilken status som helst som väljaren listar (alla statusar utom `failed`), inklusive att återöppna ett terminalt sådant. Agenter markerar `failed` med `fail_ticket`.
 
 En status får alltid övergå till sig själv. Terminala tillstånd har inga utgående kanter.
 
@@ -60,10 +51,10 @@ En status får alltid övergå till sig själv. Terminala tillstånd har inga ut
 
 ## Ärendeprioriteter
 
-Lagras som ett heltal på Linears inbyggda skala 0–4. Ett okänt värde tolkas som `none`.
+Lagras som ett heltal på Linears inbyggda skala 0–4. Ett okänt värde tolkas som `none`. Verktyget `create_ticket` tar emot heltalet.
 
 | Prioritet | Lagras som |
-| --------- | ---------- |
+| -------- | --------- |
 | `none`    | `0`        |
 | `urgent`  | `1`        |
 | `high`    | `2`        |
@@ -72,40 +63,37 @@ Lagras som ett heltal på Linears inbyggda skala 0–4. Ett okänt värde tolkas
 
 ## Ärendeleverantörer
 
-Ett okänt lagrat värde eller null tolkas som `local`.
+Ärendeleverantören för arbetsytan, som ställs in under **Inställningar → Arbetsyta → Integrationer → Ärenden**. Ett okänt eller tomt (null) lagrat värde tolkas som `local`.
 
 | Leverantör | Status                                                     |
-| ---------- | ---------------------------------------------------------- |
+| -------- | ------------------------------------------------------ |
 | `local`    | Lagras helt i arbetsytans databas; standardvärdet          |
 | `linear`   | Fjärrågt, speglas lokalt                                   |
+| `jira`   | Visas som kommande; kan inte väljas              |
+| `clickup` | Visas som kommande; kan inte väljas              |
 
-Synkadaptrar finns under `packages/cc_infra/lib/src/tickets/sync/` för Linear,
-GitHub Issues, Jira Cloud och ClickUp. GitHub Issues är bara en leverantör för
-synkadaptrar (`vendorId: github`) – det är inte ett värde för `TicketProvider`,
-så ett hämtat GitHub-ärende lagras med `originKind: externalSync` och
-standardvärdet `provider: local`. Leverantörsmappningen ligger i
-`ticket_sync_links`.
+Synkadaptrar finns för Linear, GitHub Issues, Jira Cloud och ClickUp. GitHub Issues är bara en synkleverantör, inte en leverantör av ärenden: ett hämtat GitHub-ärende lagras med `provider: local` och `originKind: externalSync`.
 
 ## Ärendets ursprung
 
-`createTicket` skriver `manual`. En hämtning från leverantören skriver
-`externalSync`. Delegerade barn förblir `manual`.
-
 | Värde          | Betydelse                                                    |
-| -------------- | ------------------------------------------------------------ |
-| `manual`       | Standard i `createTicket` (rader för människor, agenter och delegerade ärenden) |
-| `externalSync` | Sätts av `TicketSyncEngine` vid en hämtning från leverantören |
+| ----------------- | ------------------------------------------------------------ |
+| `manual`          | Standard på varje skapat ärende (människa, agent och delegerat) |
+| `externalSync`    | Sätts vid en hämtning från en leverantör                                         |
+| `pipelineStep`    | Deklarerat; ingenting skriver det                                  |
+| `agentDelegation` | Deklarerat; ingenting skriver det                                  |
+| `recovery`        | Deklarerat; ingenting skriver det                                  |
 
 ## Ärendefält
 
-Aggregatet spänner över två angelägenheter på en och samma rad. **Speglingen** (leverantör, nycklar, titel, beskrivning, prioritet, etiketter, statusar, tidsstämplar) är en cache för en fjärrleverantör och skrivs om i sin helhet vid en uppdatering. **Överlägget** (tilldelning, delegering, yta, förälder, projekt, länkade PR:er) finns bara i Control Center och en uppdatering rör det aldrig.
+**Speglingen** (leverantör, nycklar, titel, beskrivning, prioritet, etiketter, statusar, tidsstämplar) är en cache för en fjärrleverantör och skrivs om helt vid en uppdatering. **Överlägget** (tilldelning, delegering, yta, förälder, projekt, länkade PR:er) finns bara i Control Center, och en uppdatering rör det aldrig.
 
 | Fält                     | Typ                        | Beskrivning                                                                                |
 | ------------------------ | -------------------------- | ------------------------------------------------------------------------------------------ |
 | `id`                     | `String`                   | UUID v4                                                                                    |
 | `workspaceId`            | `String`                   | Ägande arbetsyta                                                                           |
 | `provider`               | `TicketProvider`           | Backend som äger den kanoniska datan (standard `local`)                                    |
-| `externalKey`            | `String?`                  | Leverantörens egen nyckel (t.ex. `LIN-123`). Lokala anrop till `createTicket` skriver ett *separat* UUID här, inte radens `id` |
+| `externalKey`            | `String?`                  | Leverantörens egen nyckel (t.ex. `LIN-123`). Ett lokalt ärende får ett *separat* UUID här, inte radens `id` |
 | `url`                    | `String?`                  | Webbadress hos fjärrleverantören                                                           |
 | `title`                  | `String`                   | Kort sammanfattning; får inte vara tom                                                     |
 | `description`            | `String?`                  | Längre brödtext i Markdown                                                                 |
@@ -113,16 +101,16 @@ Aggregatet spänner över två angelägenheter på en och samma rad. **Speglinge
 | `labels`                 | `List<String>`             | Fria etiketter                                                                             |
 | `status`                 | `TicketStatus`             | Kanonisk normaliserad status                                                               |
 | `rawStatus`              | `String?`                  | Fjärrleverantörens eget tillståndsnamn, sparat för förlustfri visning                      |
-| `externalSyncedAt`       | `DateTime?`                | Senaste synkning över flera leverantörer; null till den första. Mappningen per leverantör ligger i `ticket_sync_links` |
-| `parentTicketId`         | `String?`                  | Förälder i delegerings- och nedbrytningsträdet                                             |
+| `parentTicketId`         | `String?`                  | Förälder i delegerings- och nedbrytningsträdet. Att ta bort föräldern sätter detta till null           |
 | `projectId`              | `String?`                  | Ägande projekt; skickas aldrig till en fjärr                                               |
 | `assignedAgentId`        | `String?`                  | Den tilldelade principalens id (endast metadata – en tilldelning skickar inte ut något)    |
 | `assigneeType`           | `PrincipalType`            | Vilken sorts principal `assignedAgentId` pekar ut – `user` eller `agent` (standard `agent`) |
 | `createdByType`          | `PrincipalType?`           | Sorten av principal som skapade ärendet (`user` eller `agent`); null för systemskapade rader |
 | `createdById`            | `String?`                  | Den skapande principalens id                                                               |
-| `assignedTeamId`         | `String?`                  | Tilldelat team (endast metadata)                                                           |
+| `assignedTeamId`         | `String?`                  | Tilldelat team; att tilldela ett väcker teamets ledare                                       |
 | `delegatedByAgentId`     | `String?`                  | Agenten som delegerade det här ärendet                                                     |
-| `delegationDepth`        | `int`                      | Djup i delegeringskedjan; roten är `0`, kontrolleras mot taket för maxdjup                 |
+| `delegatedFromConversationId` | `String?`                  | Konversationen som den delegerande agenten väcks i när ärendet avgörs                     |
+| `delegationDepth`        | `int`                      | Djup i delegeringskedjan; `0` för ett ärende som ingen delegerade, `1` för en rotdelegering |
 | `delegationRootTicketId` | `String?`                  | Roten i delegeringskedjan; null för ett rotärende                                          |
 | `spaceId`                | `String?`                  | Samtalet som ärendet bröts ut ur, eller den delegerande agentens yta                        |
 | `errorMessage`           | `String?`                  | Sätts när `status` är `failed`                                                             |
@@ -137,7 +125,7 @@ Aggregatet spänner över två angelägenheter på en och samma rad. **Speglinge
 | `updatedAt`              | `DateTime`                 | Senaste mutation (speglingen uppdaterad eller överlägget ändrat)                           |
 | `version`                | `int`                      | Räknare för optimistisk samtidighetskontroll, ökas vid varje mutation                      |
 | `originKind`             | `TicketOriginKind`         | Hur ärendet skapades (standard `manual`)                                                   |
-| `collaborators`          | `List<TicketCollaborator>` | Fylls på av repositoryt vid behov                                                          |
+| `collaborators`          | `List<TicketCollaborator>` | Agenter och personer som kopplats som `assignee`, `collaborator` eller `reviewer`                     |
 
 Härlett: `isTerminal`, `isRemote` (`provider != local`), `isAssignedToUser` och `displayKey` (`externalKey ?? id` – lokala ärenden visar alltså det separata UUID:t från skapandet, inte radens `id`).
 
@@ -151,48 +139,36 @@ Lagrade kanter är riktade rader i `ticket_links`:
 | `relatesTo`   | `relates_to`   | Symmetrisk relation             |
 | `duplicateOf` | `duplicate_of` | Källan är en dubblett av målet  |
 
-Vokabulären som gränssnittet och `ticket_relation` talar är `TicketRelationKind`, härledd från en lagrad kant plus vilken ändpunkt subjektet sitter på:
+Gränssnittet och verktyget `ticket_relation` talar i relationstyper, härledda från en lagrad kant plus vilken ände ärendet sitter på:
 
-| Sort           | Härleds från                                        |
-| -------------- | --------------------------------------------------- |
-| `blockedBy`    | En `blocks`-rad där subjektet är målet              |
-| `blocking`     | En `blocks`-rad där subjektet är källan             |
-| `relatedTo`    | En `relates_to`-rad (symmetrisk)                    |
-| `duplicateOf`  | En `duplicate_of`-rad där subjektet är källan       |
-| `duplicatedBy` | En `duplicate_of`-rad där subjektet är målet        |
-| `subIssueOf`   | `tickets.parent_ticket_id` på subjektet             |
-| `parentOf`     | `tickets.parent_ticket_id` på det andra ärendet     |
-
-Länkar mellan förälder och underärende är **inte** rader i `ticket_links` – de ligger i `tickets.parent_ticket_id`.
+| Typ            | Visas som     | Härlett från                                         |
+| -------------- | ------------- | ---------------------------------------------------- |
+| `blockedBy`    | Blockerad av  | En `blocks`-rad där subjektet är målet              |
+| `blocking`     | Blockerar     | En `blocks`-rad där subjektet är källan       |
+| `relatedTo`    | Relaterad     | En `relates_to`-rad (symmetrisk)                    |
+| `duplicateOf`  | Dubblett av   | En `duplicate_of`-rad där subjektet är källan |
+| `duplicatedBy` | Dubblerad av  | En `duplicate_of`-rad där subjektet är målet |
+| `subIssueOf`   | Förälder      | `parentTicketId` på subjektet                      |
+| `parentOf`     | Underärenden  | `parentTicketId` på det andra ärendet                 |
 
 ## Domänhändelser
 
-De här åtta klasserna ligger i `packages/cc_domain/lib/core/domain/events/ticketing_events.dart`. Det finns ingen `TicketStarted`, `TicketDelegated`, `TicketCollaboratorAdded` eller `ExternalTicketWebhookReceived`.
+| Händelse                  | Utlöses när                                        | Pipelineutlösare |
+| ------------------------- | -------------------------------------------------- | :--------------: |
+| `TicketCreated`           | Ett ärende skapas                                  |        ✓         |
+| `TicketAssigned`          | Ett ärende tilldelas en principal eller ett team   |        ✓         |
+| `TicketCompleted`         | Arbetet slutförs utan fel                          |        ✓         |
+| `TicketFailed`            | Arbetet misslyckas                                 |        ✓         |
+| `TicketCancelled`         | Ett ärende avbryts                                 |        ✓         |
+| `TicketStatusChanged`     | Varje statusändring                                |        ✓         |
+| `TicketReassigned`        | Ett ärende tilldelas på nytt                       |        —         |
+| `TicketDetailsUpdated`    | Titel, beskrivning, prioritet eller etiketter ändras |        —         |
 
-| Händelse                  | Utlöses när                                        |
-| ------------------------- | -------------------------------------------------- |
-| `TicketCreated`           | Ett ärende skapas                                  |
-| `TicketAssigned`          | Ett ärende tilldelas en principal eller ett team   |
-| `TicketCompleted`         | Arbetet slutförs utan fel                          |
-| `TicketFailed`            | Arbetet misslyckas                                 |
-| `TicketCancelled`         | Ett ärende avbryts                                 |
-| `TicketStatusChanged`     | Varje statusändring                                |
-| `TicketReassigned`        | Ett ärende tilldelas på nytt                       |
-| `TicketDetailsUpdated`    | Titel, beskrivning, prioritet eller etiketter ändras |
-
-`TicketAssigned` är en revisions- och aviseringssignal och en pipelinetrigger. Tilldelning till en agent startar ingen körning – det finns ingen ärendedispatcher som bevakar `assignedAgentId`. Undantaget är tilldelning till ett team: `TeamRoutingService` skickar ut teamledaren. Att lägga till en medarbetare skriver en rad och publicerar ingenting. En leverantörswebhook tillämpas genom `TicketSyncEngine` utan någon domänhändelse.
+Att lägga till en medarbetare publicerar ingen händelse, och en leverantörswebhook tillämpas utan en.
 
 ## Flaskhalsen för mutationer
 
-`TicketWorkflowService` äger varje mutation.
-
-| Mekanism                    | Detalj                                                                                                                                            |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| En enda flaskhals           | Alla mutationer går genom `_mutate`, som läser in raden och anropar `_assertWorkspace` innan den tillämpar                                        |
-| Arbetsyteisolering          | `_assertWorkspace` kastar `WorkspaceMismatchException` när den inlästa radens `workspaceId` inte matchar anroparens                               |
-| Optimistisk samtidighetskontroll | `_mutate` skriver med `expectedVersion` satt till den `version` den just läste och försöker igen vid `ConcurrencyConflictException` genom att läsa in färskt tillstånd på nytt |
-| Exklusivt anspråk           | `tryCheckout` / `releaseCheckout`; en andra agent som gör anspråk på ett utcheckat ärende får en `CheckoutConflictException`                       |
-| Övergångsspärr              | `canTransitionTo`, tillämpas bara när `force` är false                                                                                            |
+Varje ändring av ett ärende går genom `TicketWorkflowService`. Den kontrollerar att ärendet tillhör anroparens arbetsyta (annars `WorkspaceMismatchException`), skriver med den `version` den just läste och gör om försöket vid en samtidig ändring, och tillämpar övergångsgrafen bara när ändringen inte tvingas.
 
 ## Se även
 

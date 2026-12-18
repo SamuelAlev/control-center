@@ -2,164 +2,70 @@
 title: Konfigurer tillatelsesregler
 description: Sett tillat-, spør først- og nekt-regler for agenthandlinger, test dem med «Hva om?»-proben og juster autonomien per område.
 slug: nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler
-sourceHash: 813ec225499d4a47a071bf30855e384471dd0a53
+sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
 ---
 
-Denne guiden viser deg hvordan du konfigurerer tillatelsesregler: reglene som
-avgjør om en agenthandling kjøres, ber om godkjenning først eller avvises.
+Tillatelsesreglene avgjør om en agents handling kjører, spør om godkjenning først, eller blir avvist. De håndheves på serversiden der verktøyet kalles, aldri av en instruks i en prompt. Å skrive en regel krever `admin`-rollen.
 
-Tillatelsesreglene dekker de fjorten effektklassene som hvert endrende verktøy
-deklarerer. De håndheves på serversiden i det verktøyet kalles, aldri av en
-instruks i en prompt.
-
-## Sett et vedtak for en handlingsklasse
+## Sett en beslutning for en handling
 
 1. Gå til **Innstillinger → Arbeidsområde → Agenttillatelser**
 2. Velg et omfang med den segmenterte kontrollen: **Arbeidsområde**, **Agent**
    (velg deretter agenten) eller **Område** (velg deretter området)
-3. På raden for handlingsklassen velger du **Tillat**, **Spør først** eller
-   **Nekt**
+3. På raden for handlingen velger du **Tillat**, **Spør først** eller **Nekt**
 4. For å fjerne en regel du har satt, trykker du på tilbakestillingsknappen som
    vises til slutt på den raden (**Tilbakestill til arvet**) — vedtaket faller
    tilbake til det bredere omfanget
 
-Hver rad viser handlingens innstilling som en statusmerkelapp og et merke for
-hvor det kommer fra: **Dette omfanget**, **Arvet** eller **Innebygd standard**.
-Matrisen løses på **Agent**-modus (`chat`), så **Modusforhåndsvalg** vises aldri
-her — bruk «Hva om?»-proben med en skrivebeskyttet modus valgt for å se det
-laget.
+Hver rad viser hvor innstillingen kommer fra: **Dette omfanget**, **Arvet** eller **Innebygd standard**. **Slette områder, pipelines og kjøringer** og **Endre pipelines, utløsere og tidsplaner** tilbyr ingen **Tillat**: en person svarer på hver enkelt. Handlingene og deres standarder er listet i [Tillatelsesregler](/nb-NO/handbok/konsepter/tillatelsesregler/#actionclass-en-med-vilje-lukket-taksonomi).
 
-Å skrive en regel krever rollen `admin`. Å lese matrisen gjør det ikke.
+Det smaleste omfanget vinner: en **Område**-regel slår en **Agent**-regel, som slår en **Arbeidsområde**-regel, så en **Tillat** på arbeidsområdet overstyrer ikke en **Nekt** satt for et område. En **Spør først** uten at noen er tilkoblet for å svare, blir avvist.
 
 Kontrollpunkt: sett **Push til en remote** til **Nekt** på
 arbeidsområdeomfanget, og kjør deretter «Hva om?»-proben nedenfor på
 `git push origin main`. Resultatet viser `deny` med kilden `workspace`.
 
+## Start fra en mal
+
+1. På samme side, under **Policymal**, velger du **Streng**, **Balansert**
+   eller **Tillatende** og trykker på **Bruk**
+2. Juster enkeltrader i matrisen som over
+
+En mal skriver vanlige arbeidsområderegler og erstatter arbeidsområdeinnstillingen din for hver handling den nevner. Hver mal nekter push til `main`, `master`, `release/*` og `production`. **Kopier policy** og **Lim inn policy** flytter et arbeidsområdes regler til et annet arbeidsområde.
+
 ## Gjennomgå og trekk tilbake stående godkjenninger
 
-Å svare på et godkjenningskort med **Godkjenn i 8 timer** skriver en stående godkjenning: en regel som slipper samme slags handling gjennom uten å spørre til den opphører. Hver av dem står på denne siden, under handlingen den tilhører.
+Å svare på et godkjenningskort med **Godkjenn i 8 timer** skriver en stående godkjenning: en regel som slipper samme slags handling gjennom uten å spørre til den opphører.
 
 1. Gå til **Innstillinger → Arbeidsområde → Agenttillatelser** og velg omfanget. En godkjenning skrives for området spørsmålet kom fra, så velg **Område** og deretter det området
-2. Under handlingens rad leser du oppføringen: hva den tillater (for eksempel push til grener som matcher `feature/**`), ordene **Stående godkjenning**, hvem som ga den når det var noen andre, og når den opphører
+2. Under handlingens rad leser du oppføringen: hva den tillater (for eksempel push til grener som matcher `feature/**`), hvem som ga den, og når den opphører
 3. For å avslutte den nå peker du på oppføringen og trykker på **Tilbakekall**. Agenter spør igjen fra og med deres neste handling
 
-Raden viser fortsatt handlingens egen innstilling, og en linje under den teller tilfellene nedenfor som tillates uansett. Betingede regler som en mal skrev, vises i samme liste, og kommandoregler i en gruppe **Kommandoer** etter den siste handlingen. På arbeidsområdeomfanget teller en merknad under sammendraget de stående godkjenningene satt for enkeltområder eller agenter. På et område eller en agent teller den arbeidsområdets, som gjelder der også.
-
-En stående godkjenning sparer bare for et spørsmål. Den overstyrer aldri **Nekt**: hvis du setter en handling til **Nekt** mens en fortsatt gjelder, står oppføringen som **uten virkning når Nekt er valgt** til den opphører eller du trekker den tilbake. Å endre en handlings innstilling lar dens stående godkjenninger stå, og å trekke tilbake en av dem lar innstillingen stå.
-
-## Forstå hvordan et vedtak løses
-
-Løsningen er **spesifisitet først, deretter restriktivitet**:
-
-1. **Område**-regler, deretter **agent**, deretter **arbeidsområde**. Det
-   første omfanget med en samsvarende regel bestemmer, og løsningen stopper
-2. Hvis ingen regel samsvarer, gjelder **modusforhåndsvalget** — en
-   skrivebeskyttet modus (plan, gjennomgang, orkestrering) avviser tolv av de
-   fjorten klassene
-3. Hvis modusen ikke har noe å si, gjelder den **innebygde standarden**
-
-Innenfor ett og samme omfang løses en kommandoregel etter det lengste
-samsvarende prefikset, og en like spesifikk konflikt løses **mest restriktivt**
-— nekt slår spør først, som slår tillat. En handling som deklarerer flere
-klasser, løses for hver klasse uavhengig og kombineres deretter mest restriktivt.
-
-:::caution[Tillat slår ikke nekt]
-En smalere regel vinner på spesifisitet, og en uavgjort situasjon avgjøres av
-restriktivitet — så en **Tillat** på arbeidsområdeomfanget overstyrer ikke en
-**Nekt** noe annet sted.
-:::
-
-Et **Spør først**-vedtak viser én godkjenningsprompt som dekker hver klasse som
-ble løst til `prompt`. **Hvis ingen godkjenner er tilkoblet, nektes den**, både
-for shell-kommandoer og harness-verktøykall. Det er med vilje: en kjøring uten
-port er verre enn en avvist kjøring.
-
-### Handlingsklasser og innebygde standarder
-
-| Handlingsklasse              | Innebygd standard |
-| ---------------------------- | ----------------- |
-| Slett en fil                 | Spør først        |
-| Skriv utenfor worktree       | Tillat            |
-| Opprett en commit            | Tillat            |
-| Push til en remote           | Spør først        |
-| Åpne en pull request         | Spør først        |
-| Oppdater eller slå sammen en pull request  | Spør først |
-| Skriv til et eksternt oppfølgingssystem | Spør først |
-| Bruk nettverket              | Tillat            |
-| Les en hemmelighet           | Tillat            |
-| Installer en pakke           | Tillat            |
-| Kjør en prosess              | Tillat            |
-| Endre strukturen på arbeidsområdet | Tillat      |
-| Styre et isolert miljø (stasjon) | Tillat        |
-| Kjør kommandoer på verten        | Spør først    |
-
-Taksonomien er lukket. Et nytt verktøy som leveres uten å deklarere klassene
-sine, feiler en ratchet-test i CI, så ingenting kommer inn med et stille tomt
-effektsett.
+En stående godkjenning overstyrer aldri **Nekt**: hvis du setter en handling til **Nekt** mens en gjelder, står oppføringen som **uten virkning når Nekt er valgt** til den opphører eller du trekker den tilbake.
 
 ## Test en regel med «Hva om?»-proben
 
-Før du endrer en regel, sjekk hvordan gjeldende policy allerede løser den.
-
 1. På samme side ruller du ned til **Hva om?**
-2. Velg en **Handling** (én av de fjorten klassene)
-3. Fyll eventuelt inn **Kommando** (for eksempel `git push origin main`),
-   **Agent**, **Område** og **Modus**
+2. Velg en **Handling**
+3. Fyll eventuelt inn **Kommando (valgfritt)** (for eksempel `git push origin main`),
+   **Agent (valgfritt)**, **Område (valgfritt)** og **Modus**
 4. Les resultatet: vedtaket, årsaken og **Kilde:**
 
-Proben kjører den samme løseren som håndhevelsesbanen bruker, mot dine aktive
-regler, så svaret er nøyaktig. Når en stående godkjenning avgjør, viser kilden **Stående godkjenning** etterfulgt av omfanget. Hvis svaret overrasker deg, endrer du en regel i matrisen ovenfor og kjører proben igjen.
+Testen kjører den samme resolveren som agentene kjører mot, så svaret er nøyaktig. Velg en skrivebeskyttet modus for å se laget **Modusforhåndsvalg**, som matrisen ikke viser.
 
 ## Still inn autonomien for et område
 
-Bryteren gjelder per agent per område, og den virker sammen med reglene i
-stedet for å erstatte dem.
-
 1. Åpne området
 2. Åpne **Administrer deltakere** fra områdeoverskriften
-3. Under **Autonomi** på agentens rad velger du et nivå:
+3. Under **Autonomi** på agentens rad velger du **Standard**, **Bare foreslå**, **Handle med godkjenning** eller **Handle fritt**
 
-| Nivå                  | Effekt                                                                                    |
-| --------------------- | ----------------------------------------------------------------------------------------- |
-| **Standard**          | Ingen innstilling for området — oppfører seg som **Handle med godkjenning**                |
-| **Bare foreslå**      | Hvert portet verktøy nektes blankt, med en melding som ber agenten foreslå handlingen i stedet |
-| **Handle med godkjenning** | Risikofylte handlinger møter godkjenningsporten, som stenger ved feil                |
-| **Handle fritt**      | Forhåndsgodkjenner alt som ikke ble løst til en hard nekt                                  |
-
-:::caution[Handle fritt svelger hver prompt]
-Under **Handle fritt** gis et **Spør først**-vedtak uten å spørre deg.
-Bare en `deny` — fra en regel, fra modusforhåndsvalget eller fra en innebygd
-standard — blokkerer fortsatt. Bruk den når du følger med på området, ikke som
-standard.
-:::
-
-Bryteren når bare det innebygde harnesset. Claude Code-adapteren kjører sine
-egne verktøy utenfor denne porten.
+**Bare foreslå** avviser alle handlinger som er underlagt porten, og agenten foreslår den i en melding i stedet. **Handle fritt** hopper bare over spørsmålene ingen regel ba om; en **Spør først**-regel spør fortsatt. **Standard** oppfører seg som **Handle med godkjenning**.
 
 ## Vit hvor tillatelsesreglene ikke rekker
 
-Tabellen **Hvor regler håndheves** nederst på samme side er app-versjonen av
-dette: per effektklasse sier den om hver kjører fanger den opp ved policyporten,
-overlater den til sandkassen, eller ikke kan avskjære den i det hele tatt.
-
-- **Claude Code-adapteren** er bare delvis portet på sine egne verktøykall.
-  Claude Code startes med `--dangerously-skip-permissions`, så lese-, skrive-
-  og redigeringskallene går aldri gjennom porten. Bash-kommandoene når den
-  gjennom en hook som klassifiserer kommandolinjen, og pushene går gjennom
-  push-gatewayen som for alle agenter. MCP-verktøyflaten den kaller tilbake
-  til, og shell-kommandoen Control Center starter for å kjøre den, er også
-  portet.
-- **En modus' eget utdataverb** (`submit_plan`, `propose_orchestration`) er
-  festet og kan aldri nektes — ellers ville en modus strukturelt sett ikke kunne
-  produsere sin eneste leveranse.
-- **Om sandkassen støtter opp under disse reglene, avhenger av verten.** Der
-  `cc_server` finner en backend, pakker den inn Claude Code-CLI-en og harnessets
-  `bash`-verktøy, så en regel du ikke selv har skrevet, har likevel et OS-gulv
-  under seg. På **Windows finnes det ingen**, og på Linux eller WSL2 uten
-  `bwrap` og `socat` finnes det heller ingen — der er tillatelsesreglene pluss
-  modusens verktøyflate hele håndhevelsen, ikke en ekstra forsvarslinje. Sjekk
-  hvilket tilfelle du er i med
-  [Konfigurer sandkassepolicyer](/nb-NO/handbok/slik-gjor-du/sandkassepolicyer/).
+- **Claude Codes lesinger** går aldri gjennom vakten. Dens shell-kommandoer, filskrivinger og nettkall gjør det, og pushene går gjennom push-gatewayen, på samme måte som for alle agenter.
+- **Modusens eget utdataverb** (`submit_plan`, `propose_orchestration`) blir ikke blokkert av **Bare foreslå**, så modusen kan fortsatt levere.
+- **Uten sandkasse** er disse reglene hele håndhevelsen, ikke en andre linje. Sjekk hvilket tilfelle du er i med [Konfigurer sandkassepolicyer](/nb-NO/handbok/slik-gjor-du/sandkassepolicyer/#sjekk-om-agentkjøringene-dine-er-sandkasset).
 
 ## Relaterte guider
 

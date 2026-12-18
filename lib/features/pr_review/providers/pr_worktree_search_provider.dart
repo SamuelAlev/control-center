@@ -28,35 +28,25 @@ final prWorktreeSearchUiStateProvider =
       ),
     );
 
-/// Identifies a content-search request scoped to ONE conversation worktree
-/// (the PR-head CoW tree), for the PR workbench sidebar's "search in files"
-/// mode.
+/// Identifies a content-search request over ONE conversation worktree (the
+/// PR-head CoW tree): the PR workbench sidebar's "search in the whole repo".
 ///
-/// `wholeRepo` false (default) greps only `pathsKey` (sorted, newline-joined
-/// PR filenames). `wholeRepo` true greps the whole PR-head tree. `pathsKey`
-/// is a string so the family key compares by value (a `List` would refetch
-/// on every rebuild).
+/// The default scope, the lines the diff shows, is searched on the client
+/// from the patches it holds (`searchPrDiff`) and never comes here.
 typedef WorktreeContentSearchArgs = ({
   String workspaceId,
   String spaceId,
   String repoId,
   String query,
   ContentSearchOptions options,
-  bool wholeRepo,
-  String pathsKey,
 });
 
 /// Server-side content search across a single PR space's isolated CoW
 /// worktree, via the `worktree.searchContent` op (`git grep` on the SERVER's
 /// PR-head tree, tracked + untracked so local uncommitted edits match too).
-/// Results are grouped per file — reusing the Explorer's [FileContentMatch]
+/// Results are grouped per file, reusing the Explorer's [FileContentMatch]
 /// wire shape. An empty query yields nothing; a server without the op resolves
 /// to an empty list.
-///
-/// When `wholeRepo` is false, `pathsKey` is sent as the `paths` option so
-/// grep cannot leak into files the PR does not touch. An empty `pathsKey`
-/// in that mode is an empty PR (no RPC — would otherwise grep the whole
-/// tree).
 final prWorktreeSearchProvider = FutureProvider.autoDispose
     .family<List<FileContentMatch>, WorktreeContentSearchArgs>((
       ref,
@@ -66,14 +56,7 @@ final prWorktreeSearchProvider = FutureProvider.autoDispose
       if (query.isEmpty) {
         return const [];
       }
-      if (!args.wholeRepo && args.pathsKey.isEmpty) {
-        return const [];
-      }
       try {
-        final options = Map<String, Object?>.of(args.options.toWire());
-        if (!args.wholeRepo) {
-          options['paths'] = args.pathsKey.split('\n');
-        }
         final data = await ref
             .watch(rpcClientProvider)
             .call('worktree.searchContent', {
@@ -81,7 +64,7 @@ final prWorktreeSearchProvider = FutureProvider.autoDispose
               'space_id': args.spaceId,
               'repo_id': args.repoId,
               'query': query,
-              'options': options,
+              'options': args.options.toWire(),
             });
         return ((data['hits'] as List?) ?? const [])
             .whereType<Map<Object?, Object?>>()

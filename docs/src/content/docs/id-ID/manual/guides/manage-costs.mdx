@@ -2,41 +2,29 @@
 title: Kelola biaya
 description: Lihat berapa pengeluaran agen Anda, batasi run otonom, dan pangkas pemakaian token.
 slug: id-ID/panduan-pengguna/panduan-praktis/kelola-biaya
-sourceHash: 040176a3840653a57c823ce4ff7e3ed9cf071c07
+sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
 ---
 
-Panduan ini menunjukkan cara melihat biaya run agen dan cara membatasi run otonom.
-
-## Bagaimana biaya dicatat
-
-Setiap run agen menulis log run yang memuat token masukan, token keluaran, token penalaran, token pembacaan cache dan token penulisan cache, perkiraan biaya dalam mikrodolar (sepersejuta dolar AS), serta biaya subagen apa pun yang dibangkitkannya.
-
-Harga berasal dari katalog models.dev, yang hanya dipakai untuk memperkaya daftar model dengan harga dan jendela konteks — tidak pernah sebagai sumber id model. Model yang tidak dapat diberi harga oleh katalog mencatat **$0** dan run tanpa biaya dikecualikan dari ringkasan **Pemakaian & biaya**. Model Ollama lokal karena itu tidak menampilkan pengeluaran sama sekali, meskipun jumlah tokennya tetap dicatat. Paket tarif tetap (kimi-code, langganan Claude) berperilaku sama hanya bila katalog tidak punya harga untuk model yang dilayani; jika katalog memilikinya, run tetap diestimasikan pada tarif tersebut. Dalam kondisi rantai fallback, biaya run dihitung berdasarkan model yang benar-benar melayaninya, bukan model yang diminta.
+Setiap run agen mencatat tokennya dan perkiraan biayanya. Harga berasal dari katalog models.dev; model yang tidak dapat diberi harga oleh katalog, seperti model lokal, mencatat **$0** sementara jumlah tokennya tetap dicatat.
 
 ## Lihat pengeluaran Anda
 
-### Observabilitas → Wawasan
+### Observabilitas
 
-Buka dari bagian bawah sidebar → **Observabilitas**. Tab **Penggunaan** terbuka lebih dulu (total token sejak awal); beralihlah ke **Wawasan** — tab kedua — untuk permukaan biaya utamanya:
+Buka **Observabilitas** dari bagian bawah sidebar. Tab **Penggunaan** menampilkan total token dan aktivitas dari waktu ke waktu. Tab **Wawasan** adalah tampilan biaya utama:
 
-- Pemilih rentang waktu: 24 jam terakhir, 7 hari terakhir, 30 hari terakhir, atau seluruh waktu
-- Filter berfaset atas agen, model, status, dan peran, sebagai chip yang dapat ditutup
-- Deret KPI: total run, total biaya, tingkat error, tingkat cache, token per detik, latensi rata-rata, dan waktu ke token pertama, masing-masing dengan perubahan terhadap periode sebelumnya (disembunyikan pada "Semua waktu")
-- Grafik aktivitas dan biaya, plus rincian **biaya menurut peran** yang membagi pengeluaran antara agen utama, subagennya, dan penasihatnya
-- Tabel per agen yang diurutkan menurut biaya, sepuluh teratas dengan tombol tampilkan semua. Menekan sebuah baris memfilter setiap permukaan lain ke agen tersebut
-- Log run yang terperinci, yang membuka laci transkrip untuk run yang dipilih
+- Grafik aktivitas dan biaya, serta pembagian biaya antara agen utama, subagennya, dan penasihatnya
+- Agen dengan biaya tertinggi (sepuluh teratas, dengan sakelar untuk menampilkan semua). Pilih satu untuk memfilter sisa tab ke agen tersebut
 
-:::note["Semua waktu" bukan seluruh waktu]
-Feed run berlangganan ke 2000 log run terbaru di semua ruang kerja, lalu memfilternya ke ruang kerja yang aktif. Pada server multi-ruang kerja yang sibuk, riwayat yang lebih lama untuk ruang kerja yang sepi akan keluar dari jendela tersebut.
-:::
+Tab lainnya, dan run mana yang dibaca hub, ada di [Baca Observabilitas](/id-ID/panduan-pengguna/panduan-praktis/observabilitas/).
 
-### Pengaturan → Server → Penyedia model
+### Penggunaan paket penyedia
 
-Kartu **Pemakaian & biaya** di halaman ini menampilkan pengeluaran teramati tujuh hari terakhir sebagai satu angka dolar, dengan rincian per penyedia dan, bila penyedia mempublikasikannya, waktu hingga jendela kuota berikutnya direset.
+Chip penggunaan di title bar menunjukkan berapa banyak dari setiap paket penyedia yang terhubung telah dipakai, atau saldo yang tersisa pada akun prabayar. Buka chip itu untuk melihat jendela penggunaan setiap akun dan kapan waktunya direset. Halaman penyedia di bawah **Pengaturan → Server → Penyedia model** dan panel tray menampilkan hal yang sama.
 
 ### Run satu agen
 
-**Pengaturan → Ruang kerja → Agen** → pilih agen → **Log** mencantumkan run-nya beserta status, durasi, waktu mulai dan penyelesaian, PID, dan adapter. Tab ini **tidak** menampilkan biaya — gunakan tabel per agen di Observabilitas → Wawasan untuk itu.
+**Pengaturan → Ruang kerja → Agen** → pilih agen → **Log** mencantumkan run-nya. Tab ini tidak menampilkan biaya; gunakan tabel agen pada tab **Wawasan** untuk itu.
 
 ## Batasi run otonom
 
@@ -55,47 +43,20 @@ Run ini punya batas pengeluaran. Run yang Anda mulai dengan mengirim pesan tidak
 | Run yang dimulai jadwal atau pantauan | 5 dolar; jadwal berhenti pada batas biayanya sendiri (50 dolar kecuali Anda meneruskan `--budget`, atau bawaan ruang kerja) |
 | Tinjauan setelah tujuan, atau `/refine` | 1 dolar |
 
-- Run yang diberi batas berhenti ketika pengeluaran yang dihargai mencapai batas itu, pada harness bawaan, Claude Code, dan agen ACP. Pada 90%, harness bawaan dan Claude Code terlebih dahulu mengarahkan agen untuk merampungkan pekerjaan dan meninggalkan serah terima yang bersih, sehingga ia tidak mati di tengah tugas. Agen ACP dibatalkan pada batas itu.
-- Anggaran _tersisa_ tujuan diteruskan ke setiap segmen, sehingga anggaran yang eksplisit tidak pernah dilampaui sebanyak satu segmen penuh.
-- `--days N` menambahkan tenggat waktu dan `--max N` plafon segmen. Keduanya bersifat opsional; tanpanya, tujuan dibatasi oleh biaya dan oleh penghentian karena tidak ada kemajuan.
+- Run yang memiliki batas berhenti saat belanja yang diberi harga mencapai batas tersebut.
 - Tujuan yang mencapai anggarannya berhenti pada **Anggaran habis** dan hanya dilanjutkan dengan anggaran yang lebih tinggi, yang hanya bisa diberikan oleh orang yang memulainya.
-- Run pipeline yang ditahan pada batas orkestrasinya menunggu sampai peminta menekan **Naikkan batas** di halaman run pipeline. Batas baru harus di atas yang lama dan di atas yang sudah dibelanjakan, paling banyak 1.000 dolar, dan batas tidak pernah dihapus.
-
-Karena batasnya berbasis harga, model yang tidak dapat diberi harga oleh katalog tidak akan pernah mencapainya. Run seperti itu justru dibatasi oleh pagar pengulangan doom-loop, penghentian tujuan karena tidak ada kemajuan, menyerahnya tujuan setelah tiga kegagalan berturut-turut, dan Anda.
-
-Pesan di sebuah space, @-mention, atau langkah pipeline di luar orkestrasi yang diberi batas tidak punya batas pengeluaran sendiri. Run berakhir ketika model berhenti, ketika Anda menghentikannya, atau ketika pagar doom-loop mengarahkannya.
+- Run pipeline yang ditahan pada batas orkestrasinya menunggu sampai peminta menekan **Naikkan batas** di halaman run pipeline.
 
 ## Pangkas pemakaian token
 
-### Padatkan percakapan yang panjang
-
-Ketik `/compact` di penyusun pesan space. Perintah ini dicegat di sisi klien dan tidak pernah masuk ke transkrip; server melipat riwayat yang lebih lama menjadi ringkasan berjangkar dan percakapan berlanjut pada konteks yang telah dipadatkan.
-
-Pemadatan ditolak saat agen berada di tengah giliran dan ketika tidak ada apa pun yang cukup lama untuk dilipat. Harness bawaan juga memadatkan sendiri saat riwayat mendekati jendela konteks model.
-
-### Pilih tingkat upaya secara sengaja
-
-**Upaya penalaran** milik agen (Pengaturan → Ruang kerja → Agen) menawarkan tingkat apa pun yang dipublikasikan model terpilih. Tingkat yang lebih tinggi menghabiskan lebih banyak token penalaran. Sisakan tingkat teratas untuk pekerjaan yang membutuhkannya.
-
-### Pilih model per agen
-
-Model adalah bidang per agen, jadi agen pemformatan atau triage dapat berjalan pada model murah sementara agen arsitektur berjalan pada model mahal. Filter tabel per agen di Observabilitas → Wawasan menurut model untuk melihat pasangan mana yang sebenarnya membebani biaya Anda.
-
-### Cari run dengan jumlah token yang tidak proporsional
-
-Buka log run Wawasan (50 run terfilter terbaru) dan laci transkrip pada apa pun yang tidak biasa. Penyebab umumnya adalah prompt sistem atau persona yang terlalu panjang, konteks yang seharusnya sudah dipadatkan, dan tugas yang seharusnya dipecah menjadi beberapa tugas yang lebih kecil.
-
-## Apa yang terjadi jika anggaran disetel di luar jalur normal
-
-Sebagai kelengkapan, jika `monthlyBudgetMicros` atau kebijakan anggaran ditulis langsung ke baris agen:
-
-- Anggaran dievaluasi **setelah** run selesai, bukan sebelum pengiriman. Sebuah listener pada penyelesaian run membandingkan pengeluaran agen sejak awal bulan dengan plafonnya.
-- Melewati ambang lunak (defaultnya 80%) mencatat insiden peringatan dan memicu peristiwa `BudgetThresholdCrossed` yang dapat Anda sandarkan pemicu pipeline padanya.
-- Menghabiskan anggaran mencatat insiden keras, memicu peristiwa yang sama, dan membalik status siklus hidup agen menjadi `paused`.
-- Blok pra-pengiriman itu ada tetapi hanya dikonsultasikan oleh reaper run yatim dan reconciler tiket terdampar saat menjadwalkan pemulihan — pengiriman biasa tidak pernah mencapainya dan tidak ada apa pun di jalur pengiriman yang memeriksa status paused. Satu-satunya sinyal yang terlihat adalah lencana siklus hidup di bagan organisasi.
+- **Padatkan percakapan panjang.** Ketik `/compact` untuk melipat riwayat lama menjadi ringkasan. Lihat [Riwayat percakapan](/id-ID/panduan-pengguna/konsep/riwayat-percakapan/).
+- **Pilih tingkat upaya.** **Upaya penalaran** milik agen (**Pengaturan → Ruang kerja → Agen**) menawarkan tingkat yang dipublikasikan oleh modelnya.
+- **Pilih model per agen.** Agen triase dapat berjalan dengan model yang murah, sementara agen arsitektur berjalan dengan model yang mahal.
+- **Cari run dengan jumlah token yang tidak wajar.** Buka transkrip apa pun yang tidak biasa di daftar run **Wawasan**. Penyebab umumnya adalah system prompt atau persona yang panjang, percakapan yang seharusnya sudah dipadatkan, dan tugas yang seharusnya dipecah menjadi beberapa tugas.
 
 ## Panduan terkait
 
+- [Baca Observabilitas](/id-ID/panduan-pengguna/panduan-praktis/observabilitas/)
 - [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
 - [Kelola adapter dan model](/id-ID/panduan-pengguna/panduan-praktis/adapter/)
 - [Diagnosis agen](/id-ID/panduan-pengguna/panduan-praktis/diagnosis-agen/)

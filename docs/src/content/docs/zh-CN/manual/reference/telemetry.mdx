@@ -2,7 +2,7 @@
 title: 使用情况分析
 description: 开启使用情况分析后 Control Center 会记录什么、由谁决定，以及哪些内容永远不会发送。
 slug: zh-CN/手册/参考/使用情况分析
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center 可以向一个 [Umami](https://umami.is) 实例发送**假名化的使用事件**。使用情况分析**默认关闭，直到服务器运营者将其开启**。该设置属于服务器，对连接到它的每个客户端都生效：桌面应用、Web 应用、手机以及服务器本身。
@@ -19,7 +19,7 @@ Control Center 可以向一个 [Umami](https://umami.is) 实例发送**假名化
 | `DO_NOT_TRACK=1` | `cc_server` 的环境变量 | 无论开关如何，都会停止服务器自身的上报。客户端仍遵循该开关 |
 | 演示服务器 | 自动 | 公共演示服务器不会以自身名义发送任何内容。访客无法更改该开关 |
 
-客户端从服务器读取该设置（先通过 `telemetry.config`，之后通过 `telemetry.watch` 实时获取）。在收到答复之前，事件会在一个小的内存缓冲区中等待。如果答复是否，缓冲区会被丢弃。关闭开关会丢弃所有仍在队列中的内容，并在每个客户端上立即停止发送。
+在客户端从服务器读取到该设置之前，其事件会等待在一个小型内存缓冲区中；若答复为否，则丢弃。关闭开关会丢弃所有仍在队列中的内容，并在每个客户端上立即停止发送。
 
 ## 永远不会发送的内容
 
@@ -91,7 +91,7 @@ ID 会被发送，但只以假名形式出现。每个工作区、空间、会�
 | `focus_mode_ended` | `elapsed_s`、`planned_minutes`、`completed` | 专注模式结束，提前结束或时间用完 |
 | `dictation_started` | | 输入框中的听写开始 |
 | `dictation_ended` | `outcome`（`completed`、`cancelled`、`failed`）、`duration_s`、`transcript_chars`、`error_kind` | 听写结束。只记录转录文本的长度 |
-| `pipeline_run_requested` | `workspace_id`、`template_id`、`trigger`、`dry_run`、`started` | 应用请求服务器运行一条流水线 |
+| `pipeline_run_requested` | `workspace_id`、`pipeline_id`、`trigger`、`dry_run`、`started` | 应用请求服务器运行一条流水线 |
 | `pipeline_run_retried` | `workspace_id`、`pipeline_run_id` | 重试了一次失败的运行 |
 | `pipeline_run_cancel_requested` | `workspace_id`、`pipeline_run_id` | 从应用中取消了一次运行 |
 | `pipeline_step_killed` | `workspace_id`、`step_run_id` | 强制终止了一个正在运行的步骤 |
@@ -128,7 +128,7 @@ ID 会被发送，但只以假名形式出现。每个工作区、空间、会�
 | `agent_run_completed` | `agent_id`、`workspace_id`、`conversation_id`、`run_id`、`status`、`error_family`、`role`、`adapter`、`model`、`effort`、`task_family`、`subagent`、`pipeline`、`resumed_native_session`、`duration_ms`、`time_to_first_token_ms`、`input_tokens`、`output_tokens`、`thought_tokens`、`cache_read_tokens`、`cache_write_tokens`、`output_rejections`、`cost_usd` | 智能体运行结束 |
 | `agent_awaiting_input` | `kind`（`approval`、`question`、`credential`）、`workspace_id`、`agent_id`、`conversation_id` | 智能体停下来等待人工处理 |
 | `agent_action_blocked` | `workspace_id`、`agent_id`、`space_id`、`source` | 操作策略拒绝了智能体的某个操作 |
-| `pipeline_run_finished` | `outcome`（`completed`、`failed`、`cancelled`）、`workspace_id`、`pipeline_run_id`、`template_id`、`trigger`、`duration_ms`、`active_ms`、`attempt_count`、`template_version`、`cost_micros`、`tokens`、`dry_run`、`sub_pipeline` | 一次流水线运行结束。`trigger` 为 `manual`、启动该运行的事件类型，或仅为命名触发器的类别（`webhook`） |
+| `pipeline_run_finished` | `outcome`（`completed`、`failed`、`cancelled`）、`workspace_id`、`pipeline_run_id`、`pipeline_id`、`trigger`、`duration_ms`、`active_ms`、`attempt_count`、`pipeline_version`、`cost_micros`、`tokens`、`dry_run`、`sub_pipeline` | 一次流水线运行结束。`trigger` 为 `manual`、启动该运行的事件类型，或仅为命名触发器的类别（`webhook`） |
 | `pull_request_published` | `workspace_id`、`pr_id` | 从空间发布了一个 Pull request |
 | `pull_request_merged` | `workspace_id`、`pr_id`、`agent_id` | 智能体创建的 Pull request 被合并 |
 | `meeting_recorded` | `workspace_id`、`meeting_id`、`transcript_chars` | 保存了一段会议录制 |
@@ -153,11 +153,13 @@ ID 会被发送，但只以假名形式出现。每个工作区、空间、会�
 
 ## 让构建指向另一个实例
 
-目标地址在构建时确定：
+目标地址在构建时确定，并使用以下构建定义：
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-服务提供方适配器位于 `packages/cc_analytics`。要支持其他分析服务，只需在那里添加一个适配器。追踪方案和隐私规则保持不变。
+## 另请参阅
+
+- [cc_server 命令行](/zh-CN/手册/参考/cc-server-cli/#其他环境变量)：`DO_NOT_TRACK` 和 `CC_ANALYTICS_DEBUG`

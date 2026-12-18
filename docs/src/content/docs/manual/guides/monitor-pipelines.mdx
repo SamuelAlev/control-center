@@ -3,155 +3,81 @@ title: Monitor pipeline runs
 description: Work the runs queue, read a run's graph and step panel and recover from a failed or stuck step.
 ---
 
-This is the page for everything after a run has started: finding it, reading
-what each step did and getting a failed run moving again. To start one, see
-[Run a pipeline manually](/manual/guides/run-pipeline/).
+To start a run, see [Run a pipeline manually](/manual/guides/run-pipeline/).
 
 ## Find a run
 
-1. Click **Pipelines** in the workspace sidebar. The screen is the workspace's
-   run queue — every run, newest first.
-2. Use the left rail to filter. There are exactly three filters, each with a
-   live count: **All**, **Running**, **Failed**.
+1. Click **Pipelines** in the workspace sidebar. It lists every run of the
+   workspace, newest first.
+2. Filter with **All**, **Running** or **Failed** in the left rail.
 3. Walk the table with <kbd>↑</kbd>/<kbd>↓</kbd> (or <kbd>j</kbd>/<kbd>k</kbd>)
-   and press <kbd>Enter</kbd> to open the focused run. Clicking a row does the
-   same.
+   and press <kbd>Enter</kbd> to open the focused run, or click a row.
 
-Each row shows a glyph for how the run started (play for manual; a file glyph
-for a code-graph watch; otherwise the automatic trigger). The tooltip names the
-trigger — **Manual**, **PR published**, **file change**, and so on — and, for
-a watch run, which files changed. Then the pipeline name, a status badge, the
-active duration (or the queue position for a `queued` run) and how long ago
-this attempt started. Active duration excludes idle stop-and-restart gaps, so
-it is not the wall-clock span.
+Hover a row's leading glyph to see what started the run. A queued run shows
+its place in the queue instead of a duration.
 
-There is no filter for completed, suspended or cancelled runs, no per-template
-filter, no time window and no per-template run history view. Comparing runs of
-one template means scanning the queue for its name.
+## Read the run
 
-## Read the run detail
+The top of a run's page shows its start time, active duration, step progress
+("3 of 7 steps"), the step it failed at and why, and **Retry** and **Delete**.
+Once a run has been retried, the clock button beside them lists its attempts;
+pick one to see the run as that attempt left it, and **Latest attempt** to
+come back.
 
-A run's page has two stacked parts.
+Below it, the graph shows each step's status and duration, and what its agents
+have cost so far. Select a step to open its panel:
 
-**The meta strip** carries the start time, active duration, step progress
-("3 of 7 steps"), a failure summary naming the step that broke and why and the
-**Retry** and **Delete** actions. Once a run has been retried, the clock button
-beside them lists its attempts, newest first, each with how it ended, when it
-started and how long it was active. Pick an earlier attempt to see the page as
-that attempt left it: each step shows the try that belonged to it, a step first
-reached by a later attempt is not drawn as run and costs are hidden.
-**Latest attempt** returns to the run as it is. Attempts made before this
-record existed are not listed.
+- An **Error** callout when it failed, or **Skipped** with the reason.
+- **Started**, **Finished**, **Duration** and, after a retry, **Previous
+  attempts**.
+- **Input** and **Output**. For an agent step, **Output** is what the agent
+  submitted with `submit_output`; for a bash step, the script's stdout.
+- **Agent activity**: one card per agent run with its status, cost and a live
+  transcript of its reasoning, tool calls and replies.
 
-**The graph canvas** draws the template with each node's live status and
-duration. A node whose step dispatched agents also shows what they have cost so
-far, and the figure moves while the step runs. Selecting a node opens its step
-panel, which lists a retried step's earlier attempts.
-
-### Run and step statuses
-
-| Status        | Meaning                                           |
-| ------------- | ------------------------------------------------- |
-| **Pending**   | Created, not yet started                          |
-| **Queued**    | Admitted but held: this template's max-parallel cap is full; no step rows yet |
-| **Running**   | Executing                                         |
-| **Suspended** | Waiting on something external — normal, not stuck |
-| **Completed** | Finished successfully                             |
-| **Failed**    | Ended with an error                               |
-| **Cancelled** | Stopped by a user or by the system                |
-
-Steps have those statuses minus **Queued**, plus **Skipped**, for a branch a
-router did not take (and its now-unreachable descendants).
-
-**Suspended** is where an agent step spends most of its life: a dispatched agent
-or an approval gate holds the step until its work lands. Two engine backstops
-fail the whole run rather than resuming: a step suspended longer than 24 hours
-(`extras.awaitApproval` — the `orchestration.awaitApproval` body — is exempt;
-`human.gate` is not) and a non-idempotent step that was mid-flight when the
-server stopped.
-
-A **Pursue a goal** step is exempt from the 24-hour backstop too: it stays
-suspended while its goal works, and its page links to the goal. A whole run can
-also be **Suspended** because its orchestration reached its cost cap; the run
-page then shows what was spent of the cap and, to the run's requester,
-**Raise cap**.
-
-## Inspect a step
-
-Select a node on the canvas. The step panel shows, in order:
-
-- An **Error** callout when the step failed, or a **Skipped** callout with the
-  reason when it was skipped.
-- **Started**, **Finished** and duration.
-- **Branch** — the branch index, for parallel branches.
-- **View conversation** — jumps to the conversation the step ran in. Pipeline
-  conversations are hidden from the sidebar, so this is the only way in.
-- **Input** and **Output**, as collapsible JSON.
-- **Agent activity** — one tile per agent run the step dispatched, with its
-  status, summary, duration and cost.
-
-For an agent step, **Output** is the structured payload the agent submitted with
-`submit_output`, not its prose. The reasoning trace lives in **Agent activity**
-and in the conversation behind **View conversation**.
-
-For a bash step, **Output** is the trimmed stdout the script wrote on exit 0.
-A non-zero exit fails the step with the stderr tail as the error message.
+**Suspended** is normal: an agent step or approval gate waits there until its
+work lands. A step suspended for more than 24 hours fails the run, except an
+orchestration approval or a **Pursue a goal** step, which links to its goal
+with **Open goal**. A run held at its orchestration's cost cap shows what it
+spent; the person it acts for can press **Raise cap**. See
+[Pipeline steps](/manual/reference/pipeline-steps/) for every status a step can
+take.
 
 ## Recover a failed run
 
-1. Read the failure summary on the meta strip; it names the failing step. The
-   step panel's **Error** callout has the message.
-2. Check the step's **Input** — a missing or misspelled state key is the most
-   common cause. A prompt-agent step fails outright and names the unresolved
-   placeholders; a bash step renders them as empty strings and runs anyway,
-   which usually surfaces one step later.
-3. For an agent step, open **View conversation** and read what the agent actually
-   did.
-4. Press **Retry** on the meta strip. Completed and skipped steps keep their
-   outputs; everything else is deleted and re-executed and the run flips back
-   to running. The duration clock restarts for this attempt, and the attempt
-   you retried stays in the attempts menu.
+1. Read the failure on the run's page and the step's **Error** callout.
+2. Check the step's **Input**. A misspelled or missing state key is the most
+   common cause: a prompt step fails and names the unresolved placeholders, a
+   bash step runs with them empty.
+3. For an agent step, read its **Agent activity**.
+4. Fix the pipeline if needed, then press **Retry**. Completed and skipped
+   steps keep their outputs; the rest run again.
 
-Common causes worth checking first:
+**Retry** appears only on a failed or cancelled run. Common causes:
 
-- **Timeout** — the step exceeded its **Timeout (ms)**. Remember the field is
+- **Timeout**: the step exceeded its **Timeout (ms)**, which is in
   milliseconds.
-- **Script error** — the bash command exited non-zero, or `bash` is not on the
-  server host's `PATH`.
-- **Schema validation** — the agent's `submit_output` payload did not satisfy
-  the step's output schema.
-- **Unresolved placeholder** — a `{{key}}` a prompt-agent step referenced was
-  never written upstream. The error names every unresolved key.
-- **Unregistered body** — a step whose body key is not registered warns at
-  template load and then simply never executes.
+- **Script error**: the bash command exited non-zero, or `bash` is not on the
+  server's `PATH`.
+- **Schema validation**: the agent's output did not match the step's
+  **Output schema (JSON)**.
+- **No room**: an agent step had no space to work in; add an **Open
+  conversation** node before it.
 
-:::caution[Retry only works on a failed or cancelled run]
-The **Retry** button is shown only when the run is `failed` or `cancelled`. The
-engine returns immediately for any other status.
-:::
+## Stop a run
 
-## Stop a step that is stuck
-
-Select the running step and press the **Kill running** button in the step
-panel's header. This kills the step's process, marks the step failed and
-therefore fails the whole run — every open sibling branch is closed out with it.
-
-There is no cancel-run control on this screen. `pipeline.cancel` exists as an
-RPC operation and the engine implements it, but nothing in the pipelines UI
-calls it; **Kill running** on a step, or **Delete** on the run, are the only
-stop gestures available.
+There is no cancel button. Select the running step and press **Kill running**
+in its panel: the step fails, and so does the run. **Delete** removes the run.
 
 ## Track cost
 
-Cost is reported per step, on the step's node in the graph and on each tile
-under **Agent activity**. A step's figure covers every attempt of it. There is no run total on the detail page and no
-cost column in the runs queue, so comparing the cost of two runs means adding up
-their steps.
+Each step on the graph shows its cost, retries included, and each **Agent
+activity** card shows its run's cost. The runs table has no cost column.
 
 ## Related guides
 
 - [Run a pipeline manually](/manual/guides/run-pipeline/)
-- [Create a pipeline template](/manual/guides/create-pipeline/)
+- [Create a pipeline](/manual/guides/create-pipeline/)
 - [Manage costs](/manual/guides/manage-costs/)
 - [Pipeline steps reference](/manual/reference/pipeline-steps/)
 

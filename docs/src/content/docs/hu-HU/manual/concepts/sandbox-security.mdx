@@ -2,32 +2,8 @@
 title: Homokozó és biztonság
 description: Mi korlátozza valójában ma az ügynököt a Control Centerben, milyen messzire ér el az operációs rendszer homokozója, és mely határok tartanak egy olyan hoszton, amelynek nincs háttérrendszere.
 slug: hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag
-sourceHash: 7644c97911f685ef5084875fb16f1006f21ea940
+sourceHash: 164a663a9a3d86d3be956c302970fe7e04b67d8e
 ---
-
-:::note[Hová ér el az operációs rendszer homokozója, és hová nem]
-A `cc_server` indításkor felméri a hosztot, és az ügynökparancsok végrehajtását
-az operációs rendszer saját homokozójába csomagolja, amikor van ilyen — macOS-en
-Seatbelt, Linuxon és WSL2-n bubblewrap (utóbbihoz `bwrap` és `socat` kell a
-`PATH`-ban). Ahol nem létezik háttérrendszer — Windowson, vagy egy olyan
-Linux-gépen, amelyről hiányoznak ezek az eszközök —, csak a szerver tulajdonosának
-ügynökfutásai indulnak el, homokozó nélkül, a többieket pedig visszautasítjuk. A
-szerver tulajdonosa ehelyett a `--sandbox off` kapcsolóval is indíthatja a szervert,
-ami minden tag ügynökét homokozó nélkül futtatja ezen a gépen. Az indítási napló
-megmondja, melyik esetben van; lásd: [Ügynökök homokozó nélküli hoszton](#ügynökök-homokozó-nélküli-hoszton).
-
-Két rés fennmarad a homokozó mellett is, és érdemes észben tartani őket:
-
-- A beépített harness **folyamaton belüli fájleszközei** (`read`, `write`,
-  `edit`, `apply_patch`, `search`, `find`, `search_files`) a szerverfolyamaton
-  belül futnak, így csak a `bash` van becsomagolva. Azokat az eszközök saját
-  útvonal-elkülönítése, valamint a műveleti korlátok szorítják határok közé.
-- **A Claude Code `--dangerously-skip-permissions` kapcsolóval indul**, mert egy
-  nem interaktív `claude -p` egyébként örökre blokkolna a saját kérdésénél. A fájlhívásait ezért nem kapuzzák a Control Center korlátai, a shellparancsait pedig csak egy hook, amely a parancssort olvassa —
-  körülöttük az operációs rendszer homokozója a határ.
-  :::
-
-## Miért számít itt az elkülönítés
 
 Az ügynök fájlokat olvas, shellparancsokat futtat és külső API-kat hív Ön
 helyett. A hiba, ami igazán számít, ritkán rosszindulat — az az ügynök, amely
@@ -46,7 +22,7 @@ sem tesz ilyet. Ahol hiányzik, a szerver nem futtat csendben mindenki ügynöke
 
 A szerver indításkor egyszer eldönti, hogyan futnak az ügynökök a gépén, és ezt a döntést az újraindításig megtartja:
 
-- **Homokozóban.** A gazdagépen van háttérrendszer, és a homokozó be van kapcsolva. Minden futtatás be van csomagolva.
+- **Homokozóban.** A gazdagépen van háttérrendszer (Seatbelt macOS-en, bubblewrap Linuxon és WSL2-n), és a homokozó be van kapcsolva. Minden futtatás be van csomagolva.
 - **Kikapcsolva.** A szerver tulajdonosa a `--sandbox off` kapcsolóval indította a szervert. Minden tag ügynöke homokozó nélkül fut ezen a gépen. Ez a tulajdonos döntése mindenki számára, aki a szervert használja, nem egyetlen futtatás beállítása.
 - **Nem elérhető.** A homokozó be van kapcsolva, de a gazdagépen nincs háttérrendszer. Futtatás csak akkor indul, ha az azért felelős személy a szerver [tulajdonosa](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa): aki kérte, vagy ütemezés, webhook vagy más automatizálás esetén az, akihez az kötve van. Mindenki más futtatását azonnal visszautasítjuk, még mielőtt hitelesítő adat készülne vagy folyamat indulna, ezzel az üzenettel: „Ezen a szerveren nincs homokozó, ezért itt csak a tulajdonosa futtathat ügynököket. A tulajdonos telepítheti a homokozót, vagy mindenki számára kikapcsolhatja a homokozást.”
 
@@ -54,47 +30,18 @@ Az ok a gép tulajdonjoga. Egy homokozó nélküli ügynök mindent megtehet, am
 
 Ugyanez a szabály vonatkozik a kisebb dolgokra is, amelyek az Ön helyett indítanak folyamatot:
 
-- **Gyors segédek, amelyek ACP CLI-n át futnak**: beszélgetéscímek, `/btw`, `/handoff` és `/goal`. Ha a szerver homokozza az ügynököket, ezek a homokozón belül, saját munkamenetben futnak. `--sandbox off` mellett homokozó nélkül futnak. Homokozó nélkül csak azoknak a kéréseknek futnak le, amelyekért a szerver tulajdonosa felel; másoknál kimaradnak, így nem készül cím, a mellékkérdés pedig jelenti, hogy a Content synthesizernek nincs működő futtatója. Azokat a segédeket, amelyek nem indítanak eszközt, ez nem érinti.
-- **Egy pull request golden tesztjei** a Review Studio vizuális ellenőrzésében ugyanezt a szabályt követik.
+- **A pull request vizuális ellenőrzése**, amely a pull request saját golden tesztjeit futtatja, a homokozóban fut, `--sandbox off` esetén korlátozás nélkül, és homokozó nélkül csak olyan kérésekre, amelyekért a szerver tulajdonosa felelős.
 - **Eszközfolyamatok és a `bash`** egy futtatásban soha nem esnek vissza a gazdagépre. Ha a szerver úgy van beállítva, hogy homokozza az ügynököket, de a futtatásnak nincs homokozója, azok visszautasításra kerülnek.
 - **A cél ellenőrzései** egyszer használatos homokozóban futnak a beszélgetés worktree-ján, ugyanúgy korlátozva, mint az ügynök saját `bash`-e. Homokozó nélkül nem futnak, és a cél egy személyre vár; a `--sandbox off` beállítás mellett úgy futnak, ahogy az ügynök `bash`-e fut.
-- **A cél átnézése** minden adapteren csak olvasásra fut: csak olvas, a worktree-k csak olvasható csatolásban vannak, nincs `bash`, nincs al-ügynök, nincs web. Az az adapter, amely nem tudja csak olvasásra kényszeríteni a futtatást (egy ACP-ügynök), nem használható átnézőként.
+- **A cél átnézése** csak olvasásra fut: csak olvas, a worktree-k csak olvasható csatolásban vannak, nincs `bash`, nincs al-ügynök, nincs web.
 
 ## Mi korlátozza valójában az ügynököt
 
-Öt dolog köti meg az ügynökfutást minden hoszton, homokozóval vagy anélkül.
-Egyik sem kernelhatár; mindegyik valós. Ahol a hoszt háttérrendszert kínál, az
-operációs rendszer homokozója ezek fölött helyezkedik el, és az alábbi „Mit ad
-hozzá a homokozó, és hol áll meg" szakasz elmondja, ez mit változtat.
+Öt dolog köti meg az ügynökfutást minden hoszton, homokozóval vagy anélkül. Egyik sem kernelhatár; mindegyik valós.
 
-**A saját copy-on-write worktree-je.** Minden beszélgetés előkészíti a saját
-checkoutját minden csatolt repóból, a beépített `rift` natívon keresztül
-copy-on-write módon klónozva, nem bájtról bájtra másolva, így az elkülönítés
-elég olcsó ahhoz, hogy az alapértelmezett legyen. A munkaterülethez hozzáadott
-regisztrált repó nem az a könyvtár, amelyben az ügynök dolgozik — két
-beszélgetés, amely ugyanazt a repót érinti, nem látja a másik módosításait, és
-egyik sem az Ön checkoutját szerkeszti.
+**A saját copy-on-write worktree-je.** Minden beszélgetés saját checkoutot kap minden csatolt repóból (Windowson egy `git worktree`). A munkaterülethez hozzáadott regisztrált repó nem az a könyvtár, amelyben az ügynök dolgozik. Két, ugyanazt a repót érintő beszélgetés nem látja egymás módosításait, és egyik sem az Ön checkoutját szerkeszti.
 
-A szemcsézettséget érdemes pontosan megadni: **a worktree beszélgetésenként
-értendő, nem ügynökönként.** Két ügynök ugyanabban a beszélgetésben külön
-overlay-munkakönyvtárat kap, amelyek _megosztják_ a beszélgetés `repos/`
-könyvtárát — ez épp a lényeg, hiszen egy közös változtatáson dolgoznak —, a
-privát ügynökkönyvtáraik viszont külön maradnak. A copy-on-write az egyetlen
-háttérrendszer mindenhol, ahol a `rift` elérhető: az a fájlrendszer, amely nem
-tud reflinket, vagy a repótól eltérő köteten lévő adatkönyvtár, megbukik az
-előkészítésen ahelyett, hogy visszaesne. Windows a kivétel — ott nincs
-copy-on-write háttérrendszer, így a `git worktree` a háttérrendszer, nem
-csendes visszaesés.
-
-**Útvonal-elkülönítés a beépített harness fájleszközeiben.** A harness `read`,
-`write`, `edit`, `apply_patch`, `search`, `find` és `search_files` eszköze
-minden útvonalat a futás munkakönyvtárához és a megosztott gyökerekhez képest
-old fel — a beszélgetés `repos/` könyvtárához, ahol a worktree-k élnek, valamint
-a tér csatolmánykönyvtárához, amikor létezik —, és mindent elutasít, ami ezen
-kívülre esik. Az abszolút útvonalakat csak akkor fogadja el, ha már eleve azon
-belül voltak. A worktree-n belüli, kifelé mutató symlink szintén feloldásra
-kerül, és elutasításra kerül. Ezért nem tud az ügynök a `~/.ssh` könyvtárba
-`write`-olni akkor sem, ha nincs képben homokozó.
+**Útvonal-elkülönítés a beépített ügynök fájleszközeiben.** Minden útvonalat a futás munkakönyvtárához, a beszélgetés worktree-jeihez és a tér csatolmányaihoz képest old fel, és elutasít mindent, ami kívülre esik, a symlinkeket is beleértve. Ezért nem tud az ügynök `write`-olni a `~/.ssh` könyvtárba akkor sem, ha nincs képben homokozó.
 
 **A mód eszközfelülete.** Egy beszélgetés
 [módja](/hu-HU/kezikonyv/fogalmak/modok/) dönti el, mely eszközök jelennek meg
@@ -112,43 +59,15 @@ jóváhagyó nélküli `prompt` _elutasításra_ oldódik fel — egy kérdés, 
 nem tud válaszolni, soha nem igen. A feloldási modellt lásd a
 [Korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/) oldalon.
 
-**Közvetített hitelesítő adatok és megtisztított környezet.** A hitelesítő adatokat minden indításkor kiállítjuk, és a futás végén visszavonjuk; a futás GitHub-tokenje olvasni tud, pusholni nem — lásd alább „A pushok a Control Centeren mennek át” részt. Az ACP, a harness `bash` és a natív becsomagolás alatti
-Claude Code a folyamat indulása előtt olyan környezetet kap, amelyből
-eltávolították a dinamikus linker és az interpreter injektálási vektorait
-(`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` és
-társaik). A Claude Code a `NoSandboxAdapter`-en keresztül a hoszt környezetét
-örökli.
+**Közvetített hitelesítő adatok és megtisztított környezet.** A hitelesítő adatokat minden indításkor kiállítjuk, és a futás végén visszavonjuk; a futás GitHub-tokenje olvasni tud, pusholni nem (lásd alább „A pushok a Control Centeren mennek át”). A beépített ügynök `bash`-e, valamint a homokozón belüli Claude Code olyan környezettel indul, amelyből eltávolították a dinamikus linker és az interpreter injektálási változóit (`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` és társaik). A homokozó nélküli Claude Code a szerver környezetét örökli.
 
 ### Ahol ezek a határok elvékonyodnak
 
-A harness fájleszközei _a szerverfolyamatban_ futnak, nem gyermekfolyamatban,
-így egyetlen homokozóprofil sem tudná korlátozni őket, még ha csatolnánk is
-ilyet — csak a `bash` megy át a homokozott parancsfuttatón. Az ő elkülönítésük a
-fent leírt útvonal-ellenőrzés, ezért ez az ellenőrzés teherviselő, nem csupán egy
-második védelmi vonal.
+A beépített ügynök fájleszközei a szerverfolyamaton belül futnak, így semmilyen homokozó nem tudja körülvenni őket: csak a `bash` megy át a homokozón. Korlátjuk a fenti útvonal-ellenőrzés.
 
-A `bash` eszköz a másik hely, ahol pontosan kell fogalmazni. Parancsai a mód
-parancsszabályzata alapján értékelődnek ki, majd megtisztított környezettel és a
-worktree-t munkakönyvtárként használva indulnak el. Ahol létezik háttérrendszer,
-az az indítás be van csomagolva, így a homokozó az, ami megakadályozza, hogy egy
-shellparancs a worktree-n kívülre írjon; ahol nincs (minden `--sandbox off` melletti
-futtatás, valamint a tulajdonos saját futtatásai Windowson vagy Linuxon `bwrap` és
-`socat` nélkül), a parancsszabályzat az egyetlen dolog a parancs és a lemez többi
-része között. `chat` módban a szabályzat egy rögzített listát
-tilt keményen (jogosultságnövelés, rendszer- és lemezrombolás, konténer- és
-névtérkitörés), és rákérdez a távoli állapotot módosító műveletekre (`git push`,
-`gh pr create`, csomagközzététel és -telepítés). Ami egyik listán sem szerepel,
-az lefut. A pipeline-okat, a láncokat és az alshelleket elemezzük, és minden
-alparancsot külön értékelünk ki, a legszigorúbb döntés győz.
+Ahol semmilyen háttérrendszer nem veszi körül a `bash`-t (minden `--sandbox off` mellett futó futtatás, valamint a tulajdonos saját futtatásai olyan hoszton, ahol nincs ilyen), a parancsszabályzat az egyetlen, ami a shell-parancs és a lemez többi része közé áll. `chat` módban kemény tiltással zárja ki a jogosultság-emelést, a rendszer- és lemezmegsemmisítést, valamint a konténerből vagy névtérből való kilépést, az előzmények átírásához (`git reset --hard`, `git clean`), csomagtelepítésekhez és közzétételekhez, a `docker run`-hoz, valamint a GitHub CLI kiadás-, tároló-, titok- és munkafolyamat-változtatásaihoz jóváhagyást kér. Ami egyik listán sincs, az lefut. A láncokat, csöveket és alshelleket parancsonként ellenőrzik, és a legszigorúbb válasz nyer.
 
-A Claude Code adapterként az a hely, ahol a homokozón van a legnagyobb súly. A
-Control Center `--dangerously-skip-permissions` kapcsolóval indítja, mert egy nem
-interaktív `claude -p` egyébként örökre blokkolna a saját jóváhagyási kérésénél.
-Olvasási, írási és szerkesztési hívásai a saját folyamatában történnek, és a Control Center soha nem látja őket. A `Bash` hívásai futás előtt egy szerveroldali hookhoz kerülnek, amely besorolja a parancssort és megkérdezi a megfelelő szabályt, a Control Center által kiszolgált `mcp__*` eszközök pedig a szokásos módon haladnak át a kapun. Ahol létezik
-háttérrendszer, azok a láthatatlan hívások is a homokozóba csomagolva mennek
-végbe, így az operációs rendszer a körülöttük lévő határ. Ahol nincs, ott semmi.
-Minden adapter elmondja ezt a saját érvényesítési mátrixában — lásd
-[az adapterek őszinteségi mátrixát](/hu-HU/kezikonyv/fogalmak/korlatok/#az-adapterek-őszinteségi-mátrixa).
+A Claude Code az az eset, ahol a homokozó a legnagyobb súllyal esik latba. `--dangerously-skip-permissions` kapcsolóval indul, mert egy nem interaktív `claude -p` különben örökre megakadna a saját kérdésénél. Mielőtt a `Bash`, a fájlírási és a webes eszközei lefutnának, egy hook megkérdezi a Control Center szabályait; az olvasásait nem látja. Ahol van háttérrendszer, az egész CLI a homokozóban fut; ahol nincs, semmi sem korlátozza, mit olvas.
 
 ## A pushok a Control Centeren mennek át
 
@@ -158,159 +77,47 @@ a hálózatot, azt a [korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/) döntik el
 engedélyezés, előbb kérdezzen vagy tiltás —, és ugyanazok a szabályok
 érvényesek, bármelyik adapter futtatja is az ügynököt.
 
-A push az a művelet, amelynek akkor is tartania kell, ha az ügynök megpróbál
-megkerülni egy szabályt, ezért azzal érvényesítjük, ami az ügynök birtokában
-van, nem azzal, amit futtat. A futás kezdetén nincs forge-tokenje, és a `git`-je soha nem kap egyet. Amikor a `gh` tokent igényel, a Control Center egyetlen GitHub-repóhoz ad tokent, amellyel a futás dolgozik, amelyet a munkaterület GitHub Appja, a szerver saját alkalmazása vagy a Control Center Connect állít ki. Csak olvasni tud: nem pusholhat, nem fűzhet megjegyzést és nem szerkeszthet. A futás git-konfigurációja
-minden GitHub-push URL-t (`https://github.com/`, `git@github.com:`,
-`ssh://git@github.com/`) átír az **ügynökfuttatási átjáróra**, egy loopback
-végpontra a `cc_server`-en. Az átjáró kiolvassa, mely refeket frissíti a push,
-megkérdezi a **Küldés távoli tárolóra** szabályt — így egy ágakra korlátozott
-szabály, például „a `main`-re irányuló push tiltása”, is érvényesül —, és csak
-ezután továbbítja a pusht a GitHubra egy írási tokennel, amelyet erre a célra
-állít ki, és soha nem ad át az ügynöknek. Az elutasított push a git saját
-kimenetében jelenik meg:
+A push az a művelet, amelynek akkor is tartania kell, ha az ügynök megpróbál megkerülni egy szabályt, ezért nem a futtatott, hanem az ügynök birtokában lévő dolog érvényesíti. A futás `git`-jének nincs hitelesítő adata, a `gh` által a saját repójához kapott token csak olvas. Minden GitHub-push az **ügynökfuttatási átjáróra** megy a `cc_server`-en, amely kiolvassa, mely refeket frissíti a push, megkérdezi a **Küldés távoli tárolóra** szabályt (így érvényesül a „push tiltása a `main`-re”), és csak ezután továbbítja a pusht egy olyan tokennel, amelyet az ügynök soha nem lát. Az átjáró kizárólag olyan tárolóhoz továbbít, amely csatolva van ahhoz a munkaterülethez, amelyen a futás nevében eljáró személynek írási joga van. Az elutasított push a git saját kimenetében jelenik meg:
 
 ```text
  ! [remote rejected] main -> main (Control Center policy: …)
 ```
 
-Az átjáró csak a worktree saját repójába vagy a munkaterülethez kapcsolt
-GitHub-repóba továbbít pusht. A fetch-eket is az átjáró intézi GitHubon, GitLabon és Bitbucketen: olyan hitelesítő adattal tölti le a futás repóit, amelyet az átjáró őriz, és amelyet a futás sosem lát. GitLabon és Bitbucketen ez az Ön saját tokenje, ha Ön kérte a futást, a repó automatizálási tokenje pedig, ha senki sem kérte. A fetch senkit sem kérdez meg, és csak a **Hálózati hozzáférés** műveletre állított Tiltás utasítja el.
+A lekérések is átmennek az átjárón, a GitHubon, a GitLabon és a Bitbucketen, olyan hitelesítő adattal, amelyet a futás soha nem lát. A lekérés senkit sem kérdez meg, és csak a **Hálózati hozzáférés** szabály tiltása utasítja el.
 
-A többi shellparancs lazább kapuba ütközik. A harness `bash` eszköze és – egy
-hookon keresztül – a Claude Code `Bash` eszköze minden parancssort besorol, és
-megkérdezi azt a szabályt, amely alá tartozik: a `git commit`, `merge`,
-`rebase`, `cherry-pick`, `revert` és `am` a **Commit létrehozása**; a
-`gh pr create` a **Pull request megnyitása**; a `gh pr merge`, `review`,
-`comment` és `close` az **Pull request frissítése vagy egyesítése**; a
-`gh issue create`, `edit`, `comment` és `close` az **Írás külső követőbe**; a
-csomagtelepítések a **Csomag telepítése**; a `curl` és a `wget` a **Hálózati
-hozzáférés**. A GitHubra írás a shellből kivétel: a `gh pr create`, `gh pr comment`, `gh pr edit`, `gh pr merge` és a `gh issue` írások nem működnek futás közben, mert a token csak olvas, az ügynököt pedig a Control Center eszközeire irányítjuk, amelyek megkérdezik ezeket a szabályokat. Ez a művelet szokásos leírását ismeri fel, és egy ügynök, amely
-el akarja rejteni (`eval`, szkriptfájl, közvetlen API-hívás), képes rá. A
-pushok nem függenek tőle.
+A többi shell-parancs lazább kapuba ütközik. A beépített ügynök `bash`-éből és a Claude Code `Bash`-éből származó parancssorokat besorolja a rendszer, és az illeszkedő szabály ellen ellenőrzi: a `git commit` és társai a **Commit létrehozása**, a csomagtelepítések a **Csomag telepítése**, a `curl` és a `wget` a **Hálózati hozzáférés** szabály alá tartoznak. A `gh pr` és `gh issue` írások nem működnek egy futásban, amelynek a tokenje csak olvas, az ügynököt pedig a Control Center saját eszközeire irányítjuk, amelyek a pull request- és a követőrendszer-szabályokat kérdezik meg. Egy ügynök, amely el akar rejteni egy parancsot (`eval`, szkriptfájl, nyers API-hívás), túljuthat a besorolón. A pushok nem függnek tőle.
 
-Minden GitHub-token, amelyet egy futás kap, kétszeresen korlátozott: egyetlen
-repóra, és arra, amit a felelős tag (aki kérte, egyébként a munkaterület
-tulajdonosa) ott megtehet. Nincs tartalék hitelesítő adat. Ha nem állítható ki
-token, a tokent kérő parancs megmondja, miért.
-
-A homokozóba nem kerül jegykezelő API-kulcs. Az ügynökök a Control Center MCP
-eszközein keresztül írnak jegyeket, amelyek az **Írás külső követőbe**
-szabályt kérdezik meg.
-
-A **Hálózati hozzáférés** szabályt egyszer olvassuk ki, a futás indulásakor. A
-homokozó hálózata vagy be van kapcsolva, vagy ki, így a tiltás kikapcsolja, az
-engedélyezés és az előbb kérdezzen pedig bekapcsolva hagyja; a harness
-`web_fetch` és `web_search` eszköze továbbra is minden hívásnál kérdez. A futás
-hitelesítőadat-fogantyúi a lebontáskor felszabadulnak. A mögöttük álló tokenek
-tagonként és repónként közösek, és körülbelül egy órán belül lejárnak; ha egy tag
-kijelentkezik a GitHubról vagy elhagyja a munkaterületet, a nevében kiállított
-összes token egyszerre megszűnik.
+Jegykezelő API-kulcs nem kerül homokozóba. A **Hálózati hozzáférés** szabályt a rendszer a futás indulásakor egyszer olvassa ki: a tiltás kikapcsolja a homokozó hálózatát, míg az engedélyezés és a „kérdezzen rá először” a hálózatot bekapcsolva hagyja, a beépített ügynök `web_fetch` és `web_search` eszközei pedig továbbra is hívásonként kérdeznek.
 
 ## Olyan repók, amelyeket egy ügynök csak olvashat
 
 Egy ügynökfuttatás csak azoknak a tárolóknak a checkoutját módosíthatja, amelyekre a személynek, akinek nevében eljár, [írási joga](/hu-HU/kezikonyv/fogalmak/jogosultsag/#kódmódosításhoz-írási-jog-kell) van. A munkaterület-adminisztrátorok minden csatolt tárolón rendelkeznek vele. Olyan futtatást, amelyet senki nem kért, például ütemezést vagy másik automatizálást, ugyanaz az azért felelős személy ítél meg, akihez az automatizálási token kötve van.
 
-Olyan térben, amelyben van olyan tároló, amelyet az a személy csak olvashat, az ügynök továbbra is olvashatja és kereshet benne, de a fájljait nem módosíthatja. A fájleszközei ilyenkor ezzel az üzenettel utasítanak el: a `<repo> is read-only for this run` szöveggel kezdődő üzenet, amely szerint a checkout módosításához írási jog kell, amelyet a személy, akinek nevében a futtatás eljár, nem birtokol, és amelyet a munkaterület-adminisztrátor megadhat. Homokozóban a checkout minden folyamat számára csak olvasható, ezért az oda író shell-parancs „Operation not permitted” hibával hiúsul meg. Ide tartozik a `git commit`, valamint az olyan build vagy teszt, amely a checkouton belülre ír. Azok a tárolók, amelyekbe az illető írhat, a szokásos módon működnek, így az adminisztrátorok és mindenki, akinek a tér minden tárolójához írási joga van, nem lát különbséget.
+Olyan térben, amelyben van olyan tároló, amelyet az a személy csak olvashat, az ügynök továbbra is olvashatja és kereshet abban a tárolóban, de a fájljait nem módosíthatja. A fájleszközei a `<repo> is read-only for this run` szöveggel kezdődő üzenettel utasítanak el, homokozóban pedig a checkout minden folyamat számára csak olvasható, ezért az oda író shell-parancs „Operation not permitted” hibával hiúsul meg. Ide tartozik a `git commit`, valamint az olyan build vagy teszt, amely a checkouton belülre ír.
 
 Ez egyszer dől el, a futtatás indulásakor. Az írási jog változása az ügynök következő futtatásán lép életbe, ahogy a futtatás közben a térhez adott tároló is.
 
-Ahol a szerver tulajdonosa kikapcsolta a homokozót, csak az ügynök saját fájleszközeit és a Claude Code írási eszközeit utasítják el, a shell-parancsok pedig továbbra is módosíthatják a checkoutot. Írási jog nélkül egyik esetben sem lehet push-olni, mert minden push ellenőrzésre kerül. Azt, hogy a homokozó platformonként mely folyamatokat korlátozza, a [Homokozó-háttérrendszerek](/hu-HU/kezikonyv/referencia/homokozo-hatterrendszerek/) oldal írja le.
+Ahol a szerver tulajdonosa kikapcsolta a homokozót, csak az ügynök saját fájleszközeit és a Claude Code írási eszközeit utasítják el, a shell-parancsok pedig továbbra is módosíthatják a checkoutot. Írási jog nélkül egyik esetben sem lehet push-olni, mert minden push ellenőrzésre kerül.
 
 ## Mit ad hozzá a homokozó, és hol áll meg
 
-A `SandboxBackend` enum három értéket vesz fel — `native` (macOS-en Seatbelt,
-Linuxon és WSL2-n bubblewrap), `none` és `microvm`. Az ügynökparancsok
-becsomagolása csak az első kettőt használja: a `microvm` az interaktív
-terminálokhoz és állomásokhoz tartozó elszigetelt VM háttérrendszer, nem egy
-`bash`-becsomagolás csendes felminősítése. A natív forma megértése
-elmagyarázza, mit nyer ott, ahol csatolva van, és mit nem adott volna soha.
+Linuxon a `bubblewrap` csatolási névteret épít, így az ügynök valóban csak azt látja, ami bele lett csatolva. macOS-en a Seatbelt-profil az „allow” állapotból indul, és ebből vág ki tiltásokat, mert egy teljesen alapértelmezetten tiltó profil használhatatlanná tenné az interaktív shellt: az ügynök a hoszt nagy részét továbbra is _olvashatja_, a regisztrált checkoutjait pedig nem a láthatatlanság, hanem explicit írási és átnevezési tiltások védik. Mindkettő névtérszintű elkülönítés, nem kernelbiztonsági határ. Ha a munka ezt igényli, használjon [állomást](/hu-HU/kezikonyv/fogalmak/allomasok/).
 
-A `cc_server` indításkor egyszer felméri a hosztot, és ahol egy háttérrendszer
-válaszol, az indítási útvonal mindkét illesztési pontját ellátja, mert az
-átvitelek nem osztoznak egyen. Az első (`SandboxPort`) a Claude Code CLI-t
-csomagolja. A második (`SandboxManager`) az ACP-adaptereket és a beépített
-harness `bash` eszközét csomagolja. Csak az egyik ellátása a többieket
-csomagolatlanul hagyná indulni, ami korábban meg is történt. `--sandbox off` esetén
-mind csomagolatlanul indul; háttérrendszer nélküli hoszton csak a tulajdonos futtatásai
-indulnak el, szintén csomagolatlanul. A szerver az indítási sorában megmondja, melyik esetben van. Az ACP és a harness
-`bash` továbbra is megtisztítja a környezetet; a Claude Code a
-`NoSandboxAdapter`-en keresztül a hoszt környezetét örökli.
+Minden háttérrendszeren:
+
+- A futás a saját munkakönyvtárát látja, a beszélgetés worktree-jeit, az ügynöke konfigurációját (csak olvasható) és a tér csatolmányait (csak olvasható). Egy másik ügynök könyvtára, a szerver adatkönyvtára, adatbázisai és titkai soha nem érhetők el.
+- A regisztrált checkoutjai, a titkos fájlok (`~/.ssh`, `~/.aws`, felhő- és forge-hitelesítő adatok) és a shell indítófájljai nem írhatók.
+- A futás nem adhat hozzá és nem cserélhet ki parancsot a szerver által futtatott programok mappáiban, így a globális telepítések „Operation not permitted” hibával hiúsulnak meg, míg a projekt-helyi telepítések és az `npx`-jellegű futtatások továbbra is működnek. Lásd: [A szerver parancsmappái](/hu-HU/kezikonyv/referencia/homokozo-hatterrendszerek/#a-szerver-parancsmappái).
+- A hálózat csak egy tartománylistára engedélyezett címeket ér el (modellszolgáltatók, git-tárhelyek, csomagregiszterek), és soha nem ér el felhőszolgáltatói metaadat-végpontokat.
+- macOS-en a kezdőmappája alatt semmi sem fut, kivéve a telepített eszközláncokat, a futás saját worktree-jeit és az Ön által jóváhagyott mappákat; a futás által épített programok a saját ideiglenes könyvtárából futnak. Az első alkalommal, amikor az ügynöknek egy másik mappából származó programra van szüksége, kártyát kap; a döntések a [**Beállítások → Szerver → Homokozó**](/hu-HU/kezikonyv/gyakorlati-utmutatok/homokozoszabalyzatok/#végrehajtható-engedélyek-áttekintése-és-visszavonása) alatt vannak felsorolva.
+
+A blokkolt művelet megjelenik a futás átiratában, megnevezve, mit kíséreltek meg és mit blokkoltak. A homokozótól származik, nem egy korlátszabályból.
 
 A szerveren hosztolt terminál csak a szerver [tulajdonosának](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa) nyit hoszt shellt. Mindenki más homokozott terminált kap, az ügynökökre érvényes korlátokkal, a munkaterület saját könyvtáraiban. Egy terminálba csak az írhat be, és azt is csak az olvashatja vagy zárhatja le, aki megnyitotta.
 
-Linuxon a `bubblewrap` mountnévtért épít, így az ügynök valóban csak azt látja,
-amit belecsatoltak. macOS-en a `sandbox-exec` egy Seatbelt-profilt alkalmaz,
-amely **alapértelmezés szerint megengedő** — egy teljesen tiltásra alapuló profil
-használhatatlanná tenné az interaktív shellt, mert a felsorolandó dyld-, XPC- és
-Mach-hívások száma kezelhetetlen. A macOS-profil ezért `(allow default)`-ból
-indul, és tiltásokat vés ki: titkos útvonalak olvasása, írási szabályzat
-visszaállítva tiltásra, felül pedig explicit engedélyek, unlink-blokkolás minden
-tiltott útvonalon és annak ősein, hogy egy átnevezés ne kerülhesse meg az írási
-tiltást, exec-tiltások a mindig veszélyes binárisokra és bármire, amit egy
-írható könyvtárba másoltak, valamint a hálózat a loopback proxy portjaira és a
-DNS-re korlátozva. A felhasználói könyvtáradban található eszköztelepítések (corepack pnpm, node-verziókezelők, Playwright-böngészők, rustup, fvm, uv és hasonlók) a homokozón belül is futtathatók maradnak az exec-tiltásokon belül, így az ügynökök megkerülő megoldások nélkül használhatják őket. A mindig veszélyes binárisokra vonatkozó tiltások továbbra is érvényesek bennük. Minden munkamenet kap egy saját, privát `TMPDIR` könyvtárat is. Ez az egyetlen ideiglenes könyvtár, ahol az ügynök a saját maga által épített programokat futtathatja, vagy Unix-socketeket nyithat.
-
-Két további védelem minden módban érvényes. A homokozó nem adhat hozzá, nem cserélhet le, nem törölhet és nem nevezhet át parancsot azokban a mappákban, ahonnan a szerver programokat indít (minden mappa a `PATH`-on és a szokásos felhasználónkénti eszközmappák), így egy homokozott futtatás nem tud olyan programot elhelyezni, amelyet a szerver később homokozón kívül indít. Globális telepítések és alapértelmezett verzióváltások egy futtatáson belülről ezért „Operation not permitted” hibával hiúsulnak meg, míg a projekten belüli telepítések és az `npx`-stílusú futtatások tovább működnek; globális eszközöket magán a szerveren telepítsen, majd indítsa újra. Amit a homokozó nem olvashat, azt nem is írhatja, a szerver felhasználójának shell- és munkamenet-indítófájljai pedig soha nem írhatók. A részletek és a platformkorlátok itt találhatók: [A szerver parancsmappái](/hu-HU/kezikonyv/referencia/homokozo-hatterrendszerek/#a-szerver-parancsmappái).
-
-A futtatás eszköz-homokozói az adott futtatáshoz tartoznak, és a futtatás végén felszabadulnak. A nyelvi szerverek minden homokozott futtatással újra indulnak. A hibakereső-munkamenet a körök között a végéig megtartja a homokozóját, legfeljebb 30 percig.
-
-A gyakorlati következmény: Linuxon az ügynök fájlrendszer-képe szűkül; macOS-en
-az ügynök még mindig _olvashatja_ a hoszt nagy részét, és a regisztrált
-checkoutjait nem a láthatatlanság védi, hanem explicit írási és átnevezési
-tiltások. Mindkettő névtérszintű elkülönítés, nem kernelbiztonsági határ — a
-háttérrendszerek ezt a saját képességjegyzeteikben maguk is elmondják.
-
-A bind mount készlete az, ahol a keresztügynök-határ meghúzódik. Az overlay
-indítás (Claude Code és ACP) legfeljebb négy útvonalat csatol be, futásonként
-feloldva: az ügynök overlay-munkakönyvtárát írás-olvasásra, az ügynök
-konfigurációs könyvtárát csak olvasásra, a beszélgetés megosztott `repos/`
-könyvtárát írás-olvasásra, amikor létezik, valamint a tér csatolmánykönyvtárát
-csak olvasásra, amikor létezik. Egy testvér-ügynök könyvtára soha nincs
-becsatolva. A harness `bash` becsomagolása szűkebb: csak a futás munkakönyvtárát
-csatolja be. Ez ugyanaz a forma, amelyet a harness folyamaton belüli
-útvonal-ellenőrzése szoftveresen érvényesít, így a kettő egyezik — de csak az
-útvonal-ellenőrzés fedi a harness saját fájleszközeit, amelyek soha nem érnek el
-mountnévtérbe.
-
-A regisztrált checkoutjai ezen felül csatlakoznak az írásmegtagadási halmazhoz,
-minden módban és mindhárom becsomagolt úton (Claude Code, ACP, harness `bash`),
-és minden szabály a szó szerinti és a symlink-feloldott alakjában is kiadásra
-kerül. A második alak nem szépségápolás: a kernel a tiltási szabályt a feloldott
-útvonallal veti össze, és a macOS a feloldást teszi gyakorivá, nem egzotikussá —
-a `/tmp` valójában `/private/tmp`, a `/var/folders/…` valójában
-`/private/var/folders/…` —, így egy rajtuk keresztül elért checkout írható lett
-volna, miközben a profil látszólag tiltotta.
-
-A hálózat homokozó alatt munkamenetenkénti **domain**-engedélylista, amelyet
-folyamaton belüli loopback proxyk érvényesítenek. A kimenő forgalom
-alapértelmezés szerint tiltott: kikapcsolt hálózattal a proxyk elindulnak, de az
-engedélylistájuk üres, így minden kimenő kapcsolat elutasításra kerül.
-Bekapcsolt hálózattal a feloldó egy gondozott alaplistából építi fel az
-engedélylistát — LLM API-szolgáltatók, git-hoszting, csomagregiszterek, a
-modellkatalógus —, plusz a GitHub domainjeiből, és minden kapcsolat célhosztját
-ezzel veti össze. A helyettesítő karakterek működnek (`*.example.com` az
-aldomainekre illeszkedik, nem a csúcstartományra). Egy külön, mindig tiltott
-lista felülírja az engedélylistát, és felhő-metaadatvégpontokat és telemetriai
-célpontokat fed le. Ami _nem_ konfigurálható, az maga a lista: a specifikáció
-hordoz egy `egressAllowlist` mezőt további domainekhez, de az indítási
-útvonalban semmi nem tölti ki, így a gyakorlatban minden futás az alaplistát és
-a GitHubot kapja, semmi többet.
-
-A tiltások macOS-en megfigyelhetők: egy monitor a rendszernaplóból kiszúrja a
-Sandbox-tiltásokat, kiszűri az ismert zajt, deduplikálja az újrapróbálkozási
-viharokat, és mindegyiket `SandboxViolation` eseményként hozza felszínre,
-megnevezve, mit kíséreltek meg és mi lett blokkolva. Linuxon a
-becsomagolási út az stderr-ből elemzi ki az `EPERM`, `Operation not permitted`
-és `Permission denied` szövegeket, és ugyanazt az eseménytípust bocsátja ki —
-nincs rendszernapló-kiszúrás. Ezek a futás saját eseményfolyamán érkeznek, így
-egy megtagadott rendszerhívás az átiratban is megjelenik, nem csak egy naplóban.
-A telemetria csak addig létezik, amíg egy natív homokozó ténylegesen becsomagolja
-a folyamatot — egy háttérrendszer nélküli hoszton nincs mit megfigyelni. A korlátokhoz sem kapcsolódik: egy sértés megtagadott rendszerhívásból származik, soha nem szabálykeresésből.
-
 ## Szkriptek kódmódban
 
-A [kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/) szkriptjei külön esetet képeznek, és egyáltalán nem függnek az ügynök homokozójától. A szkript soha nem a szerveren belül és soha nem az ügynök homokozójában fut. A saját folyamatában fut, a `cc_codemode`-ban, egy a szerverrel együtt szállított programban, amely a szkript beolvasása előtt lezárja magát, és jelenti, mely zárolási lépések léptek életbe. A szerver csak akkor küldi el a szkriptet, ha a zárolás teljes.
+A [kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/#hogyan-vannak-elszigetelve-a-szkriptek) szkriptjei egyáltalán nem függnek az ügynök-homokozótól: mindegyik a saját folyamatában, a `cc_codemode`-ban fut, amely még a szkript beolvasása előtt lezárja magát.
 
 | Hoszt | Amit a futtató saját magára alkalmaz |
 | --- | --- |
@@ -318,31 +125,11 @@ A [kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/) szkriptjei külön esetet képez
 | macOS | Alapértelmezetten tiltó sandbox-profil, amely a folyamatinformációt, a fájlok létezésének ellenőrzését, a rendszer- és hardverinformációkat és a kapcsolódó kernelhívásokat is megtagadja; nincs core dump, nincs fájlírás, és kemény processzoridő-korlát. |
 | Windows | Minden szkripthez új AppContainer, egy job objectben, amely egy folyamatot, 3 GiB memóriát és felhasználói felület nélkül enged; a dinamikus kód, a gyermekfolyamatok és a win32k-hívások le vannak tiltva. **Windowson még nem futtatták.** |
 
-A futtató környezeti változók nélkül indul, a bemenetén és kimenetén kívül nincs nyitott fájlja, és hitelesítő adatai sincsenek. A saját memóriáján kívül csak azt tudja megtenni, hogy megkéri a szervert egy eszköz futtatására, a szerver pedig ezt a hívást ugyanazon a módszűrőn, [korlátokon](/hu-HU/kezikonyv/fogalmak/korlatok/) és jóváhagyásokon keresztül futtatja, mint a közvetlen hívást.
-
-A szerver ezt mind indításkor ellenőrzi: lefuttatja a futtató önellenőrzését, amely alkalmazza a zárolást, megpróbál fájlokat olvasni és létrehozni, hálózati kapcsolatot nyitni és folyamatot indítani (és ezeken túl rendszerenként még többet), és valódi szkripteket futtat alatta. Ha bármi nincs megtagadva, a szerver azon a gépen nem futtat szkripteket: egyetlen futtatás sem kap `repl`-t, a szerver pedig indításkor és a kódmód beállítási oldalán megmondja az okát. A kiadási buildtől eltérő futtatót ugyanígy elutasítják. Gyengébb tartalék nincs.
-
-A futtató azt is jelzi, hol volt a szkriptben minden hívás, így a beszélgetés megmutathatja a szkript szerkezetét. A szerver ezt a pozíciót a szkripthez képest ellenőrzi, és csak megjelenítéshez használja: soha nem dönti el, hogy egy hívás engedélyezett-e, és a korlátok ellenőrzési naplójában nem szerepel.
-
 Amit ez nem fed le: a szkript továbbra is megtehet mindent, amit a futtatás eszközei engedélyeznek, mert az eszközhívásai valódi eszközhívások; macOS-en továbbra is megtudhatja, létezik-e egy folyamatazonosító; és a JavaScript-motor vagy a kernel egy hibáját a zárolás korlátozza, nem pedig kizárja.
 
 ## A megerősítések a korlátokból jönnek, nem a homokozóból
 
-A homokozónak nincs jóváhagyási útja. Elindul, végrehajt, eseményeket bocsát ki
-és lebomlik; nincs benne hely, ahol egy ember válaszolhatna egy kérdésre. Amikor
-egy megerősítést lát egy térben — hagyja jóvá ezt a push-t, hagyja jóvá ezt a
-törlést —, azt a korlátmotor (vagy a harness parancsszabályzata) emelte _azelőtt_,
-hogy a művelet egyáltalán elérte volna a futtatókörnyezetet.
-
-Ez a sorrend szándékos. Egy jóváhagyás, amely a rendszerhívás után történt
-volna, auditbejegyzés lenne, nem kapu. Ezért is él a fail-closed szabály a
-korlátokban: csatlakoztatott jóváhagyó nélkül a döntés még az előtt megszületik,
-hogy bármi elindulna, és ez egy elutasítás.
-
-## Diagnosztika
-
-Az [ügynök diagnosztizálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-diagnosztizalasa/)
-az egyetlen hely, amely elmondja, mi ellenőrizhető kézzel.
+A homokozónak nincs jóváhagyási útja. Amikor egy megerősítést lát egy térben (hagyja jóvá ezt a push-t, hagyja jóvá ezt a törlést), azt a korlátmotor (vagy a parancsszabályzat) emelte _azelőtt_, hogy a művelet egyáltalán elérte volna a futtatókörnyezetet. Ezért elutasítás az is, ha olyan kérdés érkezik, amelyhez nincs csatlakoztatott jóváhagyó: a döntés még azelőtt születik meg, hogy bármi lefutna.
 
 ## Kapcsolódó fogalmak
 
@@ -355,5 +142,5 @@ az egyetlen hely, amely elmondja, mi ellenőrizhető kézzel.
 
 ## Kapcsolódó útmutatók
 
-- [Homokozószabályzatok konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/homokozoszabalyzatok/): műveleti szabályok, push-érvényesítés és fájlrendszer-beállítás
+- [Homokozószabályzatok konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/homokozoszabalyzatok/): ellenőrizze, hogy a futások homokozóban futnak-e, és tekintse át a végrehajtható engedélyeket
 - [Ügynök diagnosztizálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-diagnosztizalasa/): mit fednek le a diagnosztikai ellenőrzések

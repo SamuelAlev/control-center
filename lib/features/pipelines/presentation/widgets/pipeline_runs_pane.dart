@@ -29,7 +29,7 @@ class PipelineRunsPane extends StatefulWidget {
     this.onLoadMore,
     required this.queuePositions,
     required this.focusedRunId,
-    required this.templateNames,
+    required this.pipelineNames,
     required this.onMoveFocus,
     required this.onOpenFocused,
     required this.onOpen,
@@ -51,14 +51,14 @@ class PipelineRunsPane extends StatefulWidget {
   /// [visible] while [hasMore]. Safe to call again while one is loading.
   final VoidCallback? onLoadMore;
 
-  /// Each queued run's place in its template's queue.
+  /// Each queued run's place in its pipeline's queue.
   final Map<String, int> queuePositions;
 
   /// The run under the keyboard cursor.
   final String? focusedRunId;
 
-  /// Template id → display name, for the rows' titles.
-  final Map<String, String> templateNames;
+  /// Pipeline id → display name, for the rows' titles.
+  final Map<String, String> pipelineNames;
 
   /// Moves the keyboard cursor by the given number of rows.
   final ValueChanged<int> onMoveFocus;
@@ -282,7 +282,7 @@ class _PipelineRunsPaneState extends State<PipelineRunsPane> {
                         runs: page,
                         queuePositions: widget.queuePositions,
                         now: DateTime.now(),
-                        titleFor: (run) => widget.templateNames[run.templateId],
+                        titleFor: (run) => widget.pipelineNames[run.pipelineId],
                         focusedRunId: widget.focusedRunId,
                         focusedRowKey: _focusedKey,
                         onOpen: widget.onOpen,

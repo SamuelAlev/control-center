@@ -11,7 +11,7 @@ PipelineTrigger _trigger({
 }) => PipelineTrigger(
   id: 't1',
   eventType: PipelineTrigger.scheduleEventType,
-  templateId: 'daily_standup',
+  pipelineId: 'daily_standup',
   workspaceId: 'ws1',
   enabled: true,
   cronExpression: cron,
@@ -277,7 +277,7 @@ void main() {
       PipelineTrigger(
         id: 't2',
         eventType: 'TicketAssigned',
-        templateId: 'x',
+        pipelineId: 'x',
         workspaceId: 'ws1',
         enabled: true,
       ),

@@ -2,69 +2,45 @@
 title: Teroka data dalam kernel berterusan
 description: Berikan ejen penterjemah Python atau JavaScript yang mengekalkan pemboleh ubahnya antara panggilan dan melukis carta ke dalam sembang.
 slug: ms-MY/manual-pengguna/panduan-cara/teroka-data-dalam-kernel
-sourceHash: 8fcd77019bfae5088223822a12ef91c8a6879c5d
+sourceHash: 1bb64854d4f98456f34326e4483aa33bf718c864
 ---
 
-Panduan ini menunjukkan cara membolehkan ejen memuatkan sesuatu yang mahal sekali sahaja dan kemudian mengajukan beberapa soalan tentangnya, dan bukannya membayar kos muatan itu pada setiap soalan.
-
-Alat `eval` menjalankan **penterjemah berterusan**. Pemboleh ubah, import dan data yang dimuatkan terus kekal antara panggilan.
-
-## Mengapa tidak jalankan skrip sahaja
-
-`python -c` sekali laksana membayar kos persediaan pada setiap soalan. Memuatkan dataframe mengambil masa beberapa saat dan seratus megabait; melukis cartanya mengambil masa beberapa milisaat. Apabila setiap soalan membebankan kos muatan, ejen mengajukan lebih sedikit soalan daripada yang sepatutnya — dan setiap jawapan kembali sebagai teks yang kemudiannya perlu dihuraikan semula.
+Alat `eval` menjalankan **penterjemah berterusan**: pemboleh ubah, import dan data yang dimuatkan kekal antara panggilan. Gunakannya apabila ejen perlu memuatkan sesuatu yang mahal sekali dan kemudian menanyakan beberapa soalan daripadanya.
 
 ## Muat sekali, kemudian tanya
 
+1. Minta ejen memuatkan data:
+
 > Muatkan `data/runs.csv` dan beritahu saya tempoh p95 mengikut ejen.
 
-```python
-import pandas as pd
-runs = pd.read_csv("data/runs.csv")
-len(runs)
-```
+   ```python
+   import pandas as pd
+   runs = pd.read_csv("data/runs.csv")
+   len(runs)
+   ```
 
 Ungkapan terakhir digaungkan seperti cara notebook melakukannya, jadi `len(runs)` melaporkan bilangan baris tanpa `print`.
 
-Kemudian, dalam **panggilan berasingan**:
+2. Tanya soalan seterusnya. Ejen menjalankannya dalam panggilan berasingan, dan `runs` masih dimuatkan:
 
-```python
-runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
-```
+   ```python
+   runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
+   ```
 
-`runs` masih dimuatkan. Bingkai pandas dikembalikan sebagai jadual dan bukan sebagai repr.
+   Bingkai pandas dikembalikan sebagai jadual.
 
-## Carta muncul dalam sembang
+3. Minta carta:
 
-```python
-import matplotlib.pyplot as plt
-runs.groupby("agent")["duration_ms"].mean().plot.bar()
-```
+   ```python
+   import matplotlib.pyplot as plt
+   runs.groupby("agent")["duration_ms"].mean().plot.bar()
+   ```
 
-Rajah ditangkap selepas sel itu dan dikembalikan sebagai imej, yang dipaparkan oleh transkrip. Anda nampak carta itu; ejen pun sama.
+   Angka dikembalikan sebagai imej dalam perbualan, yang anda dan ejen sama-sama lihat.
 
-Rajah ditutup selepas ditangkap. Rajah yang tidak dikumpulkan akan dilukis semula dan dihantar semula oleh sel *seterusnya* juga, jadi sesi lima sel akan mengeluarkan carta pertama sebanyak lima kali.
+Tiada Jupyter dan tiada langkah pemasangan: kernel berfungsi pada mana-mana Python 3. Idiom yang anda taip dalam notebook juga berfungsi: `%pip install x` (`import` seterusnya melihat versi baharu), `%cd path`, `!command`, `%%bash` dan `%%timeit`.
 
-:::note[Tiada Jupyter, tiada pip, tiada langkah pemasangan]
-Pelari itu ialah `python3 -u` biasa yang bertutur dalam protokol baris pada stdio. Ia melaksanakan `display()`, penghantaran bundel MIME dan tangkapan rajah sendiri, jadi ia berfungsi pada mana-mana Python 3 — termasuk di dalam kotak pasir yang pemasangan justeru merupakan perkara yang cuba dihalang oleh kotak pasir itu.
-:::
-
-## Idiom yang memang anda akan taip
-
-Semua ini ditulis semula menjadi kod biasa dan bukan menghasilkan ralat:
-
-| Yang anda taip   | Apa yang berlaku                                    |
-| ---------------- | --------------------------------------------------- |
-| `%pip install x` | Menjalankan pip, kemudian **mengosongkan cache modul** supaya `import` seterusnya melihatnya |
-| `%cd path`       | `os.chdir`                                          |
-| `!command`       | Subproses yang ditangkap                            |
-| `%%bash`         | Selebih sel itu sebagai skrip shell                 |
-| `%%timeit`       | 1000 larian bermasa                                 |
-
-Pengusiran cache `%pip` itulah yang penting: memasang ke dalam penterjemah yang hidup tidak memberi apa-apa kesan kepada modul yang telah pun diimport, jadi tanpa ia, versi yang anda baru pasang bukanlah versi yang sedang berjalan.
-
-## Memanggil alat daripada kod
-
-Sel tidak boleh memanggil alat ejen. Untuk menggelung alat dalam kod, ejen menulis skrip [`repl`](/ms-MY/manual-pengguna/konsep/mod-kod/) sebagai gantinya. Skrip tidak boleh memanggil `eval` juga: ejen memanggilnya secara langsung.
+Sel tidak boleh memanggil alat ejen. Untuk menggelung alat dalam kod, ejen menulis skrip [`repl`](/ms-MY/manual-pengguna/konsep/mod-kod/) sebagai gantinya.
 
 ## Mula semula
 
@@ -72,25 +48,25 @@ Sel tidak boleh memanggil alat ejen. Untuk menggelung alat dalam kod, ejen menul
 eval(code: "…", reset: true, description: "Start a clean interpreter")
 ```
 
-Membuang penterjemah itu dan memulakan yang baharu yang bersih. Semua yang dimuatkan hilang, dan itulah maksudnya.
+Membuang penterjemah itu dan memulakan yang bersih. Semua yang dimuatkan hilang.
 
 ## Di mana kernel berjalan
 
-Dalam **persekitaran terasing** perbualan apabila perbualan itu memilikinya, dan pada hos jika sebaliknya.
-
-Penterjemah berterusan yang dipandu oleh model yang membaca repositori yang tidak dipercayai ialah tepat-tepat tujuan pelaksanaan dalam persekitaran terasing sahaja wujud: panggilan `bash` sekali laksana sekurang-kurangnya tamat, manakala kernel ialah shell yang mengingati.
-
-Ia **tidak** memulakan persekitaran terasing untuk sampai ke sana — peraturan yang sama yang menghalang tab stesen daripada bermula secara automatik. Jika anda mahu kernel itu berada dalam persekitaran terasing, buka shell perbualan itu dahulu. Lihat [Berikan ejen mesin untuk diuji](/ms-MY/manual-pengguna/panduan-cara/gunakan-stesen/).
+Dalam terminal rig Linux yang sedang berjalan bagi perbualan yang tidak boleh push, jika tidak dalam sandbox larian pada pelayan. Ia tidak pernah memulakan rig untuk sampai ke situ. Lihat [Berikan ejen mesin untuk diuji](/ms-MY/manual-pengguna/panduan-cara/gunakan-stesen/).
 
 ## Had
 
-- **Satu sel pada satu masa bagi setiap kernel.** Dua sel yang berlumba dalam satu penterjemah ialah dua separuh daripada dua program yang berselang-seli dalam satu namespace.
-- **Output dihadkan.** Sel yang berada dalam gelung cetak dipotong dan bukan dibiarkan memenuhi tetingkap konteks.
-- **Empat imej bagi setiap sel.** Gelung plot boleh mengeluarkan satu rajah bagi setiap lelaran, dan setiap imej ialah kos tetap yang besar dalam permintaan yang membawanya.
-- **Kernel mati bersama larian.** Kernel yang masih memegang dataframe selepas perbualan tamat ialah kebocoran.
+- Satu sel pada satu masa setiap kernel.
+- Output dihadkan: sel dalam gelung cetak mengekalkan permulaan dan penghujungnya.
+- Empat imej setiap sel.
+- Kernel berakhir bersama larian itu.
 
-## Berkaitan
+## Konsep berkaitan
 
-- [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/) — apa maksud “terasing” di sini
-- [Berikan ejen mesin untuk diuji](/ms-MY/manual-pengguna/panduan-cara/gunakan-stesen/) — membuka persekitaran terasing
-- [Alat ejen terbina](/ms-MY/manual-pengguna/rujukan/alat-ejen/) — argumennya
+- [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/)
+- [Mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/)
+
+## Panduan berkaitan
+
+- [Berikan ejen mesin untuk diuji](/ms-MY/manual-pengguna/panduan-cara/gunakan-stesen/)
+- [Alat ejen terbina](/ms-MY/manual-pengguna/rujukan/alat-ejen/#eval--penterjemah-berterusan): argumennya

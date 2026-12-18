@@ -2,28 +2,24 @@
 title: Tastatursnarveier
 description: Det komplette registeret over tastaturbindinger, etter omfang, med betingelsene for når hver snarvei utløses.
 slug: nb-NO/handbok/referanse/tastatursnarveier
-sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
+sourceHash: 5a45035405e3d06f77de1bc53678888bc5d8d2e6
 ---
 
-Snarveiene kommer fra ett `const`-register, `KeybindingRegistry` i `lib/core/constants/keybindings.dart`. Det inneholder **50 bindinger**. Dialogen **Tastatursnarveier** (trykk `?`, eller åpne den fra Hjelp-menyen) viser de globale snarveiene og snarveiene for gjeldende skjerm. Den er en **skrivebeskyttet referanse**: det finnes ingen grensesnitt for å tilordne på nytt, og ingen fil for egne tastatursnarveier.
+Dialogen **Tastatursnarveier** (trykk `?`, eller åpne den fra hjelpemenyen) viser de globale snarveiene og dem for den gjeldende skjermen. Snarveier kan ikke omdefineres.
 
-`Cmd` nedenfor er den primære kommandomodifikatoren — ⌘ på macOS, Ctrl på Windows og Linux. En binding utløses bare når kommandoen har en registrert behandler på gjeldende skjerm, og `when`-klausulen er oppfylt; `!textInputFocus` betyr at tasten i stedet sendes videre til et tekstfelt som har fokus.
+`Cmd` er den primære kommandotasten: ⌘ på macOS, Ctrl på Windows og Linux. «Ikke skriver i et felt» betyr at tasten går til et fokusert tekstfelt i stedet. Der en skjerm og den globale tabellen binder de samme tastene, vinner skjermens binding.
 
-Det finnes ingen snarvei for navigasjon med tallsiffer. Innboksen, saker, pull requests og resten nås fra sidepanelet eller med ⌘K. Observabilitet har heller ingen snarvei.
+## Global
 
-## Global (19)
+Virker overalt i appen.
 
-Omfanget er `global`, så de er aktive overalt i skallet.
-
-### System
-
-| Snarvei                                     | Handling                                          | Betingelse                                                     |
-| ------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------- |
+| Snarvei                | Handling                        | Betingelse                    |
+| ------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
 | `Cmd/Ctrl + K`                              | Kommandopalett                                    | —                                                              |
 | `Shift + /` (`?`)                           | Jukseark for tastatursnarveier                     | Ikke mens du skriver i et felt                                 |
 | `Cmd/Ctrl + Z`                              | Angre                                             | Ikke mens du skriver i et felt (et felt med fokus beholder sin egen angre-funksjon) |
 | `Cmd/Ctrl + Shift + Z`                      | Gjør om                                           | Ikke mens du skriver i et felt                                 |
-| `Cmd/Ctrl + Shift + T`                      | Bytt tema                                         | —                                                              |
+| `Cmd/Ctrl + Shift + T`                      | Bytt tema                                         | Ikke i et område eller på en pull request, der den gjenåpner en lukket fane |
 | `Cmd/Ctrl + ,`                              | Åpne innstillinger (lander på `/settings/you/profile`) | —                                                       |
 | `Cmd/Ctrl + Shift + Alt + F`                | Slå fokusmodus av/på                              | —                                                              |
 | `Cmd/Ctrl + Shift + W`                      | Slå arbeidsområdebytteren av/på                   | —                                                              |
@@ -31,82 +27,81 @@ Omfanget er `global`, så de er aktive overalt i skallet.
 | `Cmd/Ctrl + [`                              | Forrige arbeidsområde                             | —                                                              |
 | `Cmd/Ctrl + Alt + 1` … `Cmd/Ctrl + Alt + 9` | Bytt til arbeidsområde 1–9                        | —                                                              |
 
-## Pull request-liste (3)
+## Innboks
 
-Omfanget er `/pull-requests`. Alle krever `route == '/pull-requests'` og ingen tekstfelt med fokus, så de utløses ikke mens PR-detaljruten ligger åpen over listen.
-
-| Snarvei | Handling          |
-| ------- | ----------------- |
-| `R`     | Oppdater          |
-| `Enter` | Åpne PR           |
-| `F`     | Åpne filtermeny   |
-
-`Enter` (`pr.list-open`) er deklarert i registeret og vises i dialogen **Tastatursnarveier**, men **listeskjermen registrerer ingen behandler for den**, så den utløses foreløpig ikke. `F` åpner filtermenyen (`pr.list-open-filter`), ikke søket.
-
-## Pull request-detaljer (2)
-
-Omfanget er `/pull-requests/`. Oppdater krever ingen tekstfelt med fokus. Lukk fane har ingen vakt mot tekstinndata (et ⌘-modifisert tastetrykk er aldri ren tekst) og et rute-regex, så den ikke utløses på listen.
-
-| Snarvei        | Handling   | Betingelse                        |
-| -------------- | ---------- | --------------------------------- |
-| `R`            | Oppdater   | Ikke mens du skriver i et felt    |
-| `Cmd/Ctrl + W` | Lukk fane  | På en `/pull-requests/<…>`-plassering |
-
-Fanebytte (`1`/`2`/`3`), vist/sammenfoldet for en fil (`V`/`C`), fillisten (`T`) og søk i diffen (`Cmd/Ctrl + F`) hører til diff-visningens egen behandler — se [Taster i diff-visningen utenfor registeret](#taster-i-diff-visningen-utenfor-registeret).
-
-## Innboks (1)
-
-| Snarvei | Handling        |
-| ------- | --------------- |
+| Snarvei         | Handling                                                       |
+| -------- | ---------------- |
 | `F`     | Åpne filtermeny |
 
-Krever `route == '/inbox'` og ingen tekstfelt med fokus.
+Ikke skriver i et felt.
 
-## GitHub-bruker- og teamprofiler (3)
+## Pull request-liste
 
-Omfanget er `/users/`. `when`-klausulen er et regex mot `/users/<login>` **eller** `/teams/<organization>/<slug>`, pluss ingen tekstfelt med fokus.
+Alle krever selve listen (ikke en pull request åpnet over den) og at ingen tekstfelt har fokus.
 
-| Snarvei        | Handling       |
-| -------------- | -------------- |
+| Snarvei         | Handling                                                       |
+| -------- | ---------------- |
+| `R`            | Oppdater       |
+| `Enter` | Åpne PR           |
+| `F`     | Åpne filtermeny |
+
+`Enter` åpner den fokuserte raden.
+
+## Pull request-detaljer
+
+| Snarvei                | Handling                        | Betingelse                    |
+| ---------------------- | ----------------- | --------------------- |
+| `R`            | Oppdater   | Ikke mens du skriver i et felt    |
+| `Cmd/Ctrl + W`         | Lukk fane         | —                     |
+| `Cmd/Ctrl + Shift + T` | Åpne lukket fane på nytt | —                     |
+| `Cmd/Ctrl + P`         | Gå til fil        | —                     |
+
+Diffen har egne taster: se [Diffvisning](#diffvisning).
+
+## GitHub-bruker- og teamprofiler
+
+På `/users/<login>` og `/teams/<organization>/<slug>`, uten at du skriver i et felt.
+
+| Snarvei         | Handling                                                       |
+| -------------- | ------------ |
 | `R`            | Oppdater       |
 | `/`            | Fokuser søk    |
 | `Cmd/Ctrl + F` | Fokuser søk    |
 
-## Områder (9)
+## Områder
 
-Omfanget er `/spaces`. `when`-klausulene bruker et regex, så de utløses både på områdelisten (`/spaces`) og i et valgt område (`/spaces/<id>`).
+På områdelisten og i et område.
 
 | Snarvei                | Handling                        | Betingelse                    |
-| ---------------------- | ------------------------------- | ----------------------------- |
-| `Enter`                | Send melding                    | —                             |
-| `Cmd/Ctrl + N`         | Nytt område                     | På en `/spaces`-rute          |
+| ---------------------- | ---------------------- | --------------------- |
+| `Enter`                | Send melding           | I meldingsfeltet       |
+| `Cmd/Ctrl + N`         | Nytt område            | —                     |
 | `J`                    | Neste område                    | Ikke mens du skriver i et felt |
 | `K`                    | Forrige område                  | Ikke mens du skriver i et felt |
 | `Cmd/Ctrl + Shift + D` | Diktering med trykk for å snakke | —                            |
-| `Cmd/Ctrl + T`         | Åpne editorfane                 | På en `/spaces`-rute          |
-| `Cmd/Ctrl + W`         | Lukk editorfane                 | På en `/spaces`-rute          |
-| `Cmd/Ctrl + B`         | Slå editor-sidepanelet av/på    | På en `/spaces`-rute          |
-| `Cmd/Ctrl + P`         | Gå til fil                      | På en `/spaces`-rute          |
+| `Cmd/Ctrl + T`         | Åpne editor            | —                     |
+| `Cmd/Ctrl + W`         | Lukk editorfane        | —                     |
+| `Cmd/Ctrl + Shift + T` | Åpne lukket fane på nytt | —                     |
+| `Cmd/Ctrl + B`         | Slå editor-sidepanelet av/på | —                     |
+| `Cmd/Ctrl + P`         | Gå til fil        | —                     |
 
-«Gå til fil» åpner en velger over samtalens filer. Uten inntastet tekst viser den filene du åpnet sist; når du skriver, søker den i alle filene i samtalens worktrær. `Enter` åpner den valgte filen i en ny fane, `Cmd/Ctrl + Enter` eller deleknappen på raden åpner den i et panel til høyre, og `×` på en nylig rad fjerner den fra listen.
+**Åpne lukket fane på nytt** gjenoppretter den sist lukkede fanen i sitt gamle panel og posisjon, opptil 20 tilbake. **Gå til fil** lister filene du åpnet nylig og søker i worktreens filer mens du skriver. `Enter` åpner valget i en ny fane, `Cmd/Ctrl + Enter` i et panel til høyre.
 
-Sending med Enter hører til tekstfeltet i meldingsfeltet; trykk-for-å-snakke hører til mikrofonknappen i meldingsfeltet, som har sin egen behandler for fysisk tastatur. Begge står i registeret slik at dialogen **Tastatursnarveier** kan vise dem.
+## Arbeidsområdevelger
 
-## Arbeidsområdevelger (2)
+På `/workspaces`.
 
-Omfanget er `/workspaces`, aktive bare på selve velgeren.
-
-| Snarvei        | Handling                     |
-| -------------- | ---------------------------- |
+| Snarvei         | Handling                                                       |
+| -------------- | ----------------------- |
 | `Cmd/Ctrl + N` | Nytt arbeidsområde           |
 | `Enter`        | Åpne valgt arbeidsområde     |
 
 `Enter` krever ingen tekstfelt med fokus.
 
-## Innstillinger (6)
+## Innstillinger
 
 | Snarvei        | Handling                   | Skjerm                                   |
-| -------------- | -------------------------- | ---------------------------------------- |
+| -------------- | ---------------------- | ----------------------------------- |
 | `J`            | Neste innstillingsside     | Alle `/settings`-ruter, ikke skriving    |
 | `K`            | Forrige innstillingsside   | Alle `/settings`-ruter, ikke skriving    |
 | `/`            | Søk i innstillinger    | Alle `/settings`-ruter, ikke skriving |
@@ -114,24 +109,24 @@ Omfanget er `/workspaces`, aktive bare på selve velgeren.
 | `Cmd/Ctrl + N` | Legg til arkiv             | Innstillinger → Arbeidsområde → Arkiv    |
 | `R`            | Skann på nytt etter adaptere | Innstillinger → Server → Modellleverandører |
 
-## Nyhetsstrøm (5)
+## Nyhetsstrøm
 
-Omfanget er `/newsfeed`. Alle krever `route == '/newsfeed'` og ingen tekstfelt med fokus.
+På artikkellisten, uten at du skriver i et felt.
 
-| Snarvei | Handling              |
-| ------- | --------------------- |
+| Snarvei         | Handling                                                       |
+| -------- | ---------------- |
 | `J`     | Neste artikkel        |
 | `K`     | Forrige artikkel      |
 | `Enter` | Åpne artikkel         |
 | `S`     | Slå bokmerke av/på    |
 | `R`     | Oppdater alle strømmer |
 
-## Taster i diff-visningen utenfor registeret
+## Diffvisning
 
-PR-diff-visningen håndterer disse selv (`PrDiffKeyboardHandler`). Søk/vist/sammenfold er bare nevnt i registerets kommentarer: ingen behandler i dispatcheren er registrert, så dispatcheren overlater dem til diff-visningen. De vises ikke som egne rader i dialogen **Tastatursnarveier**.
+Diff-visningen håndterer disse selv. De vises ikke i dialogen **Tastatursnarveier**.
 
 | Snarvei         | Handling                                                       |
-| --------------- | -------------------------------------------------------------- |
+| --------------- | ---------------------------------------------------- |
 | `Cmd/Ctrl + F`  | Søk i diffen                                                   |
 | `J` / `K`       | Neste / forrige fil                                            |
 | `V`             | Slå «vist» av/på for filen med fokus                           |
@@ -144,9 +139,20 @@ PR-diff-visningen håndterer disse selv (`PrDiffKeyboardHandler`). Søk/vist/sam
 
 ## Kombinasjoner som nettleseren reserverer
 
-I nettbygget bruker nettleseren noen hurtigtaster før siden ser dem, så de tilhørende bindingene kan aldri utløses der. På skrivebordet fungerer de normalt. Reservert i kombinasjon med den primære kommandomodifikatoren: `T`, `W`, `N` og sifrene `1`–`9`.
+I webappen tar nettleseren `Cmd/Ctrl` med `T`, `W`, `N` eller et siffer `1`–`9`, med eller uten Shift eller Alt, før siden ser det. Dialogen **Tastatursnarveier** merker disse **Reservert i nettleser**. De fungerer normalt i skrivebordsappen.
 
-Det dekker arbeidsområdebytte med `Cmd/Ctrl + Alt + 1`–`9`, `Cmd/Ctrl + N` (nytt område, nytt arbeidsområde, ny agent, legg til arkiv) og `Cmd/Ctrl + T` / `Cmd/Ctrl + W` i områder og PR-detaljer.
+Det dekker arbeidsområdebytte med `Cmd/Ctrl + Alt + 1`–`9`, arbeidsområdevelgeren (`Cmd/Ctrl + Shift + W`), `Cmd/Ctrl + Shift + T`, `Cmd/Ctrl + N` (nytt område, nytt arbeidsområde, ny agent, legg til arkiv) og `Cmd/Ctrl + T` / `Cmd/Ctrl + W` i områder og på pull requests.
+
+## Tilgjengelighet
+
+- **Alle kontroller fra tastaturet.** Tab flytter mellom kontroller; et klikk på en kontroll fokuserer den også, så Tab fortsetter derfra. Faner, segmenterte brytere, radiogrupper og kalenderens minimåned er ett Tab-stopp hver, med piltastene, Home og End inni. Å skrive en bokstav i en meny eller velger hopper til den matchende raden.
+- **Menyer og dialoger.** De tar fokus når de åpnes, holder Tab inne i seg, lukkes med `Escape` og gir fokus tilbake til det som åpnet dem. `Shift + F10` eller menytasten åpner kontekstmenyen på editorfaner, agentrader og sakrader.
+- **Varsler.** `F6` flytter til det nyeste varselet og tilbake; et fokusert varsel stopper nedtellingen.
+- **Skillelinjer og glidere.** En delt skillelinje er et Tab-stopp: piltastene flytter den, `Shift` + piltast flytter den lenger, og Home og End flytter den til hver sin ende. Glidere tar piltastene, Page Up, Page Down, Home og End.
+- **Skjermlesere.** Kontroller kunngjør navn og tilstand, tekstfelt sin etikett, hint og feil, og varsler når de kommer.
+- **Redusert bevegelse.** Med systemets innstilling for redusert bevegelse på, hopper animasjoner som åpning av en editordeling rett på plass.
+- **Tekststørrelse.** Knapper, sidepanelrader og brytere vokser med systemets tekststørrelse.
+- **Sveip tilbake og forover.** I skrivebordsappen beveger et tofinger-sveip på styreflaten seg tilbake og forover gjennom sidene du har besøkt. På macOS følger det systemets innstilling **Sveip mellom sider**.
 
 ## Se også
 

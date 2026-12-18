@@ -2,64 +2,31 @@
 title: Spusťte pipeline ručně
 description: Spusť běh pipeline z výběru pro spuštění, vyplň vstupy a skonči na detailu běhu.
 slug: cs-CZ/prirucka/navody/spusteni-pipeline
-sourceHash: 0c659063f3bb31367aad6022dfeba7c9c66c2c19
+sourceHash: 8efa41b29c4900824a4b1ca737b13fdf3563a606
 ---
-
-Tenhle návod popisuje ruční start běhu. Sledování, čtení výstupu kroku
-a zotavení po selhání je v
-[Sledujte běhy pipeline](/cs-CZ/prirucka/navody/sledovani-pipeline/).
 
 ## Spusť běh
 
 1. Klikni na **Pipelines** v postranním panelu pracovního prostoru.
-2. Stiskni **Spustit pipeline** v záhlaví. Dostaneš se na výběr pro spuštění
-   (`/workspaces/<workspace-id>/pipelines/run`).
-3. Vyber šablonu z levé lišty. Každá karta ukáže název šablony, její
-   popis a jestli bere vstupy.
-4. Vyplň formulář vstupů vpravo. Povinná pole nechají tlačítko zablokované,
-   dokud nemají hodnotu; šablona bez vstupů to sama oznámí.
+2. Stiskni v záhlaví **Spustit pipeline**.
+3. Vyber pipeline z levé lišty. Každá karta ukazuje název pipeline, její popis a to, zda bere vstupy.
+4. Vyplň formulář vstupů vpravo. Povinná pole blokují tlačítko, dokud nemají hodnotu.
 5. Stiskni **Spustit pipeline**.
 
-Dostaneš se na detail běhu, kde je živé plátno grafu.
+Dostaneš se na detail běhu, kde je živé plátno grafu. Jak ho sledovat, viz [Sledování běhů pipeline](/cs-CZ/prirucka/navody/sledovani-pipeline/).
 
 ## Když je lišta prázdná
 
-Výběr pro spuštění ukáže šablonu, jen když platí **obojí**:
+Výběr pro spuštění ukáže pipeline jen tehdy, když platí **obojí**:
 
-- Přepínač šablony je zapnutý v **Nastavení → Pracovní prostor → Šablony pipeline**.
-- **Povolit ruční spuštění** je zapnuté v dialogu **Ruční spuštění** editoru
-  šablony — ten přepínač založí spouštěč `manual`, který výběr pro spuštění čte.
+- Přepínač pipeline je zapnutý v **Nastavení → Pracovní prostor → Pipelines**.
+- Pipeline má spouštěč **Ruční spuštění** s volbou **Zapnuto** v editoru pipeline.
 
-Osm ze třinácti vestavěných šablon se dodává vypnutých: `external_pr_welcome`,
-`cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`,
-`dep_audit` a `pr_digest`. Engine odmítne spustit vypnutou šablonu, takže
-její přepínač zapni dřív, než ji tu budeš hledat.
-
-Na seznamu šablon není u jednotlivé šablony akce **Spustit** a v editoru
-není tlačítko spuštění — jediný ruční vstup je výběr pro spuštění.
-
-## Vyplň vstup typu repozitář
-
-Vstup typu **Repozitář** vykreslí výběr nad registrovanými repozitáři
-pracovního prostoru. Výběrem se do payloadu běhu doplní `repo_id`,
-`repo_local_path`, `repo_full_name` a — když má repozitář remote na GitHubu —
-`repo_owner` a `repo_name`, takže následující kroky si přečtou, co potřebují.
-
-## Sleduj běh
-
-Detail běhu má dvě části: pruh metadat (čas startu, aktivní doba,
-postup kroků, souhrn selhání, **Zopakovat** a **Smazat**) a plátno grafu,
-kde každý uzel ukazuje svůj stav, dobu a náklady. Výběr uzlu otevře
-panel toho kroku.
-
-[Sledujte běhy pipeline](/cs-CZ/prirucka/navody/sledovani-pipeline/) popisuje
-všechno, včetně toho, jak číst pozastavený krok a co dělat, když selže.
-
-Každý běh, který spustíš z aplikace, je skutečný.
+Osm ze čtrnácti vestavěných pipeline se dodává vypnutých: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` a `pr_digest`. Zapni přepínač pipeline dřív, než ji tu začneš hledat.
 
 ## Související návody
 
-- [Vytvořte šablonu pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/)
+- [Vytvořte pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/)
 - [Nastavte spouštěče pipeline](/cs-CZ/prirucka/navody/spoustece-pipeline/)
 - [Sledujte běhy pipeline](/cs-CZ/prirucka/navody/sledovani-pipeline/)
 

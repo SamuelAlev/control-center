@@ -2,24 +2,16 @@
 title: Skonfiguruj integrację Slack
 description: Połącz Slacka z obszarem roboczym Control Center, przez współdzieloną aplikację Control Center albo własną, aby członkowie mogli kierować agentami ze Slacka.
 slug: pl-PL/podrecznik/poradniki/integracja-slack
-sourceHash: 26029e147705d9405e85ccebaca1fdc1ad674c8c
+sourceHash: ff6ddb869f5210e1bde239c220e1f5d5a9c4b411
 ---
 
-Ten poradnik pokazuje, jak połączyć Slacka z obszarem roboczym Control Center: dodając współdzieloną aplikację Control Center albo własną aplikacją, którą Control Center utworzy za Ciebie lub którą zbudujesz samodzielnie.
-
 Aby przejść przez pierwsze uruchomienie z przewodnikiem, zobacz [Połącz Slack z obszarem roboczym](/pl-PL/podrecznik/samouczki/pierwszy-most-czatu/).
-
-:::note[Slack to jedyny dostawca czatu]
-Most jest z konstrukcji neutralny wobec dostawców — to interfejs sterowany
-deskryptorem nad jednym adapterem na dostawcę — ale Slack to jedyny adapter,
-jaki istnieje. Nie ma implementacji dla Discorda, Telegrama, Teamsa ani Matrixa.
-:::
 
 ## Wymagania wstępne
 
 - Rola `owner` lub `admin` w obszarze roboczym Control Center — połączenie aplikacji czatu zmienia ustawienia obszaru roboczego
 - Uprawnienie do tworzenia i instalowania aplikacji w obszarze roboczym Slack
-- Nic nie musi być publicznie osiągalne: własna aplikacja łączy się na zewnątrz przez Socket Mode, a zdarzenia współdzielonej aplikacji docierają do serwera przez długie odpytywanie (long poll) Control Center Connect, więc serwer nie potrzebuje portu przychodzącego, tunelu ani domeny
+- Nic publicznie dostępnego: serwer nie potrzebuje portu przychodzącego, tunelu ani domeny
 
 ## Aplikacja współdzielona czy własna
 
@@ -30,36 +22,33 @@ Obszar roboczy działa naraz dokładnie na jednej z nich.
 | **Współdzielona aplikacja Control Center** | Aplikacje logowania obszaru roboczego działają przez Control Center Connect (wybór serwera w **Ustawienia → Serwer → Logowanie jednokrotne** albo własny wybór obszaru roboczego w **Ustawienia → Obszar roboczy → Integracje**), a Connect obsługuje Slacka | Jedno kliknięcie i logowanie przez Slacka. Bez aplikacji do tworzenia, tokenu do wklejania i niczego do wymiany |
 | **Własna aplikacja**          | Aplikacja Slack w Twoim obszarze roboczym Slack, utworzona jednym z trzech sposobów poniżej             | Własna nazwa bota, opisy i polecenie z ukośnikiem, edytowalne z Control Center       |
 
+Aby przełączyć tryb, rozłącz się i połącz w drugi sposób.
+
 ### Dodaj współdzieloną aplikację Control Center
 
-1. W Control Center przejdź do **Ustawienia → Obszar roboczy → Integracje** i przewiń do karty **Mostki czatu**
+1. Przejdź do **Ustawienia → Obszar roboczy → Integracje** i przewiń do karty **Mostki czatu**
 2. W bloku Slack znajdź wiersz **Dodaj Control Center do Slack** i kliknij **Dodaj do Slack**
 3. Przeglądarka otwiera Slacka. Zaloguj się przez Slacka, wybierz obszar roboczy Slack i zatwierdź instalację
 4. Gdy przeglądarka pokaże kod, wpisz go w oknie dialogowym, które Control Center zostawiło otwarte. Jeśli przeglądarka sama przekaże Cię z powrotem do aplikacji, nie trzeba nic wpisywać
 5. Powiadomienie podaje nazwę obszaru roboczego Slack, do którego dodano aplikację, a blok Slack pokazuje, że połączenie działa na współdzielonej aplikacji Control Center
 
-Tylko administrator obszaru roboczego może dodać aplikację. Wiersz wyjaśnia, dlaczego nie da się zacząć, gdy aplikacje logowania tego obszaru roboczego są własne zamiast Connect, gdy Twój Connect nie ma aplikacji Slack albo gdy ten obszar roboczy ma już połączoną własną aplikację Slack.
+Tylko administrator obszaru roboczego może dodać aplikację, a przy pierwszym połączeniu obszaru roboczego Slacka osoba zatwierdzająca w Slacku musi być administratorem lub właścicielem tego obszaru roboczego Slack. Wiersz wyjaśnia, dlaczego nie da się zacząć, gdy aplikacje logowania tego obszaru roboczego są własne zamiast Connect, gdy Twój Connect nie ma aplikacji Slack albo gdy ten obszar roboczy ma już połączoną własną aplikację Slack.
 
 Czym różni się od własnej aplikacji:
 
-- Slack wysyła zdarzenia współdzielonej aplikacji do Connect. Connect zachowuje tylko odnośnik (zespół, kanał i identyfikator wiadomości) i odrzuca tekst wiadomości; serwer długo odpytuje Connect o odnośniki i każdą wiadomość odczytuje ze Slacka sam. Tekst polecenia z ukośnikiem przechodzi przez Connect, dlatego [`/cc ticket`](#szkice-zgłoszeń-ze-slacka) tworzy tylko szkic
-- Token bota jest zapieczętowany dla tego serwera i odnawiany przez Connect, więc nie ma tokenu do wklejania ani wymiany
-- Nazwa bota, opisy i polecenie z ukośnikiem należą do współdzielonej aplikacji. Wiersz Slack informuje, że połączenie działa na współdzielonej aplikacji, i nie oferuje **Dostosuj bota**
-- Obszar roboczy Slack jest naraz powiązany z jednym serwerem Control Center. Dodanie aplikacji z innego serwera przenosi go tam, a połączenie tego serwera się kończy
-
-Aby przełączyć tryb, rozłącz się i połącz w drugi sposób.
+- Connect zachowuje tylko odnośnik do każdej wiadomości Slacka, a nie jej tekst. Tekst polecenia z ukośnikiem przechodzi przez Connect, dlatego [`/cc ticket`](#szkice-zgłoszeń-ze-slacka) tworzy tylko szkic
+- Nazwa bota, opisy i polecenie z ukośnikiem należą do współdzielonej aplikacji. Nie ma **Dostosuj bota**
+- Obszar roboczy Slacka łączy się z jednym serwerem Control Center naraz. Dodanie aplikacji z drugiego serwera zostaje odrzucone komunikatem „Ten obszar roboczy Slacka jest już połączony z innym serwerem Control Center.” Przed przeniesieniem rozłącz go na pierwszym serwerze
 
 ### Własna aplikacja: trzy sposoby jej uzyskania
 
 | Ścieżka            | Co dostarczasz                        | Co robi Control Center                                                                                                    |
-| ------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| ------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | **Z przewodnikiem** | Token konfiguracji aplikacji (`xoxe-…`) | Tworzy aplikację z właściwymi zakresami, zdarzeniami, Socket Mode i poleceniem z ukośnikiem; przekazuje Ci dwa kroki, dla których Slack nie ma API |
 | **Utwórz w Slack** | Nic                                   | Otwiera Slacka z tą samą konfiguracją wypełnioną wstępnie; wybierasz obszar roboczy i potwierdzasz                    |
 | **Ręcznie**        | Tokeny gotowej aplikacji              | Weryfikuje je i łączy                                                                                                     |
 
-Tylko ścieżka z przewodnikiem pozostawia dodatkowo aplikację _zarządzalną_ z poziomu Control Center, i to ona umożliwia [Dostosuj bota czatu](/pl-PL/podrecznik/poradniki/dostosowanie-bota-czatu/). Aplikację utworzoną przez **Utwórz w Slack** można później awansować do zarządzanej, wklejając token konfiguracji w oknie połączenia.
-
-Zdarzenia Twojej własnej aplikacji nigdy nie przechodzą przez Connect: Socket Mode dostarcza je prosto do tego serwera.
+Tylko ścieżka z przewodnikiem pozostawia aplikację edytowalną z poziomu Control Center ([Dostosuj bota czatu](/pl-PL/podrecznik/poradniki/dostosowanie-bota-czatu/)). Tę możliwość możesz dodać później, łącząc się ponownie z tokenem konfiguracji aplikacji.
 
 ## Opcja A: pozwól Control Center utworzyć aplikację
 
@@ -76,57 +65,25 @@ Token konfiguracji rotuje przy każdym użyciu. Control Center zapisuje zrotowan
 
 ## Opcja B: utwórz ją w Slacku, wypełnioną wstępnie
 
-Ta sama aplikacja, bez tokenu konfiguracji — Slack otwiera własny ekran tworzenia z całym manifestem już wypełnionym.
-
 1. W Control Center przejdź do **Ustawienia → Obszar roboczy → Integracje** i przewiń do karty **Mostki czatu**
 2. W bloku Slack kliknij **Utwórz aplikację za mnie**
 3. Dostosuj nazwę aplikacji, nazwę bota, opisy i polecenie z ukośnikiem — te ustawienia podróżują z linkiem
 4. Kliknij **Utwórz w Slack**. Przeglądarka otworzy stronę tworzenia aplikacji w Slacku z wypełnioną wstępnie konfiguracją
-5. Wybierz obszar roboczy Slack i potwierdź. Zakresy, zdarzenia, Socket Mode i polecenie z ukośnikiem są już poprawne
+5. Wybierz obszar roboczy Slacka i potwierdź
 6. Z powrotem w Control Center wykonaj dwa pozostałe kroki pokazane w oknie:
    - **Basic Information → App-Level Tokens**: wygeneruj token z zakresem `connections:write` (`xapp-…`)
    - **Install App**: zainstaluj aplikację w obszarze roboczym i skopiuj **Bot User OAuth Token** (`xoxb-…`)
 7. Kliknij **Wklej dane uwierzytelniające** i przejdź dalej z sekcją [Połącz](#połącz)
 
-Slack nie zgłasza, którą aplikację utworzył, więc Control Center nie poznaje identyfikatora aplikacji, a linki w kroku 6 prowadzą do Twojej listy aplikacji, a nie bezpośrednio do niej. **Dostosuj bota** wymaga tokenu konfiguracji.
-
 ## Opcja C: zbuduj aplikację samodzielnie
 
-Utwórz aplikację na [api.slack.com/apps](https://api.slack.com/apps), a następnie skonfiguruj ją w poniższy sposób.
+Utwórz aplikację na [api.slack.com/apps](https://api.slack.com/apps) i skonfiguruj ją, ustawiając:
 
-**Socket Mode**: włącz go i pozostaw każdy Request URL pusty. Slack odrzuca manifest, który wymaga jednocześnie Socket Mode i dostarczania przez webhooki.
-
-**Zakresy tokenu bota** (OAuth & Permissions):
-
-```text
-app_mentions:read
-assistant:write
-channels:history
-chat:write
-commands
-groups:history
-im:history
-users:read
-users:read.email
-```
-
-**Subskrypcje zdarzeń** (zdarzenia bota):
-
-```text
-app_home_opened
-app_mention
-message.channels
-message.groups
-message.im
-```
-
-`message.channels` i `message.groups` sprawiają, że _odpowiedź_ w już podłączonym wątku Slacka działa. Bez nich dotrze wyłącznie pierwsza wzmianka.
-
-**Polecenie z ukośnikiem**: `/cc` (każda nazwa działa — most używa tego polecenia, którym został ostatnio wywołany).
-
-**App Home**: włącz kartę **Messages** i pozostaw ją do zapisu, aby członkowie mogli wysyłać botowi wiadomości prywatne.
-
-**Tokeny**: wygeneruj token na poziomie aplikacji z zakresem `connections:write`, następnie zainstaluj aplikację i skopiuj token OAuth użytkownika bota.
+- **Socket Mode** włączony, a każdy adres URL żądania pusty
+- Zakresy tokenu bota i zdarzenia bota wymienione w [Wymagania aplikacji Slack](/pl-PL/podrecznik/dokumentacja-referencyjna/most-czatu/#wymagania-aplikacji-slack). Bez `message.channels` i `message.groups` odpowiedzi w mostkowanym wątku nigdy nie docierają
+- Polecenie z ukośnikiem, domyślnie `/cc` (dowolna nazwa działa)
+- **App Home**: karta Wiadomości włączona i z możliwością zapisu, aby członkowie mogli wysyłać do bota wiadomości prywatne
+- Token na poziomie aplikacji z `connections:write`, a następnie zainstaluj aplikację i skopiuj token OAuth użytkownika bota
 
 ## Połącz
 
@@ -137,44 +94,16 @@ Tak tokeny Twojej własnej aplikacji docierają do Control Center. Współdzielo
 3. Wypełnij pola:
 
 | Pole                                                     | Wartość  | Gdzie to jest w Slacku                                     |
-| -------------------------------------------------------- | -------- | ---------------------------------------------------------- |
-| **Token OAuth użytkownika bota**                         | `xoxb-…` | OAuth & Permissions → Bot User OAuth Token                 |
+| ---------------------------------------------- | -------- | ---------------------------------------------------------- |
+| **Token bota**                                  | `xoxb-…` | OAuth & Permissions → Bot User OAuth Token                 |
 | **Token na poziomie aplikacji**                          | `xapp-…` | Basic Information → App-Level Tokens (`connections:write`) |
-| **Token odświeżania konfiguracji aplikacji** (opcjonalnie) | `xoxe-…` | Para tokenów konfiguracji aplikacji na api.slack.com/apps |
-
-Prefiks każdej wartości jest sprawdzany po obu stronach, zanim cokolwiek
-zostanie wysłane, więc wartość wklejona w niewłaściwe pole zostaje odrzucona
-tym samym zdaniem tak czy inaczej.
+| **Token konfiguracji aplikacji (opcjonalnie)**  | `xoxe-…` | Para tokenów konfiguracji aplikacji na api.slack.com/apps  |
 
 4. Kliknij **Połącz**
 
-Control Center weryfikuje token bota za pomocą `auth.test` Slacka, _zanim_ cokolwiek zapisze, więc literówka zostanie Ci zgłoszona, zamiast stać się socketem, który po cichu nigdy nie działa. Token na poziomie aplikacji można udowodnić tylko przez otwarcie socketu, więc błędny pojawi się chwilę później jako błąd połączenia w tym samym wierszu.
+Control Center sprawdza token bota u Slacka, _zanim_ cokolwiek zapisze, więc literówka zostanie Ci zgłoszona od razu. Błędny token na poziomie aplikacji pojawi się chwilę później jako błąd połączenia w tym samym wierszu.
 
-Bez opcjonalnego tokenu konfiguracji aplikacji połączenie działa dobrze — po prostu nie możesz edytować bota z Control Center.
-
-## Co daje połączenie
-
-- Zapisuje dane uwierzytelniające w katalogu samego obszaru roboczego, obok jego bazy danych, czytelne tylko dla właściciela. Nigdy nie wracają do klienta. W przypadku współdzielonej aplikacji jest to zapieczętowany grant; krótkotrwały token bota, na który jest odnawiany, zostaje w pamięci
-- Zaczyna odbierać wzmianki, odpowiedzi w wątkach Slacka, wiadomości prywatne i polecenia z ukośnikiem: przez jedno połączenie Socket Mode dla własnej aplikacji albo przez jedno długie odpytywanie Connect przez serwer dla współdzielonej aplikacji
-- Ponownie uzbraja każdy wątek Slacka podłączony wcześniej, więc ponowne połączenie kontynuuje istniejące rozmowy, zamiast je porzucać
-- Nie kosztuje nic w obszarach roboczych bez aplikacji czatu: żadnego socketu, żadnych timerów, żadnego ruchu
-
-:::note[Gdzie mieszkają tokeny i dlaczego nie w pęku kluczy]
-Dane uwierzytelniające bota to jeden zwykły plik JSON na dostawcę w
-`<dataDir>/<workspaceId>/chat_credentials/`, zapisywany atomowo i zawężony do
-właściciela. To celowe, nie przeoczenie: usunięcie obszaru roboczego odłącza
-ten katalog, więc tokeny znikają razem z nim, a `workspace.export` i kopie
-zapasowe kopiują `workspace.db` — nie katalog — więc obszar roboczy, który
-przekazujesz komuś innemu, nigdy nie przenosi w sobie aktywnych tokenów bota.
-Wynika z tego, że przywrócenie obszaru roboczego gdzie indziej oznacza ponowne
-połączenie tam Slacka.
-
-Dostęp do mostu daje **członkostwo** w obszarze roboczym, nigdy posiadanie
-tokenu. Konto Slack musi być połączone z użytkownikiem Control Center, który
-jest członkiem z rolą z prawem zapisu. Łączenie, rozłączanie, instalacja
-współdzielonej aplikacji, konfiguracja z przewodnikiem, link konfiguracyjny
-i dostosowywanie bota wymagają uprawnień administratora.
-:::
+Połączenie ponownie aktywuje każdy wątek Slacka, który wcześniej był mostkowany, więc ponowne połączenie kontynuuje istniejące rozmowy.
 
 ## Sprawdź
 
@@ -186,15 +115,7 @@ Wiersz Slack pokazuje znacznik stanu: **Na żywo**, **Łączenie…**, **Błąd 
 
 Każdy członek, który chce korzystać z mostu, łączy potem własne konto — zobacz [Połącz swoje konto Slack](/pl-PL/podrecznik/poradniki/laczenie-konta-czatu/).
 
-## Jak wygląda odpowiedź w Slacku
-
-Nad strumieniowanymi słowami znajduje się jedna zgrupowana karta z wierszem na krok. Konfiguracja to jeden wiersz, którego tytuł przechodzi od `Working on it…` przez `Cloning …` do `Starting the agent…`. Rozumowanie dodaje wiersz `Thinking…`; gdy ten krok się kończy, może pojawić się na nim krótka myśl. Każde narzędzie to osobny wiersz (`Read lib/main.dart`). Odpowiedź przychodzi jako zwykły tekst pod kartą. Karta staje się ukończona, gdy tura się kończy, a błędna, gdy uruchomienie nie powiodło się, zostało przerwane albo osiągnęło limit tur.
-
-Karta zaczyna się w momencie, w którym bot przyjmuje wzmiankę — `Working on it…` — więc wątek Slacka nie milczy, gdy obszar roboczy wciąż się buduje. Twoja pierwsza wzmianka w kanale Slack tworzy rozmowę, która klonuje repozytoria, w których pracuje agent, więc wiersz konfiguracji brzmi wtedy `Cloning acme/widgets…`, potem `Setting up Reviewer…`, potem `Starting the agent…`, a następnie pojawia się wiersz `Thinking…`, gdy agent naprawdę rozumuje. W dużym repozytorium ta pierwsza konfiguracja trochę trwa; karta pozwala poznać, że coś się dzieje, a nie że jesteś ignorowany. Późniejsze wzmianki w tym samym wątku Slacka nadal zaczynają się od `Working on it…`, a potem pomijają kroki klonowania, bo obszar roboczy już istnieje.
-
-Rozumowanie pod postacią ściany tekstu i dane wyjściowe narzędzi nigdy nie opuszczają Control Center — myśl w wierszu `Thinking…` to krótka linia, nie transkrypcja. **View in Control Center** na karcie otwiera pełną rozmowę w aplikacji desktopowej — link prowadzi do Twojego własnego serwera Control Center, który przekazuje przeglądarkę aplikacji.
-
-Jeśli po kliknięciu nic się nie dzieje, serwer, który wysłał wiadomość, jest nieosiągalny z maszyny, na której kliknąłeś (na przykład serwer działający tylko na loopbacku, kliknięty z telefonu), albo Control Center nie działa na tej maszynie. Serwer bez osiągalnego adresu wysyła kartę bez przycisku, a nie taką, która prowadzi donikąd.
+Pierwsza wzmianka na kanale tworzy rozmowę i klonuje repozytoria, w których działa agent, co na dużym repozytorium może chwilę potrwać. Karta nad odpowiedzią pokazuje każdy krok konfiguracji, a **View in Control Center** otwiera rozmowę w aplikacji desktopowej.
 
 ## Szkice zgłoszeń ze Slacka
 
@@ -204,66 +125,51 @@ Każdy połączony członek z rolą z prawem zapisu może zaproponować zgłosze
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Tekst przed `|` to tytuł, tekst po nim to opis. Bot odpowiada, że przygotował szkic zgłoszenia. Nic jeszcze nie powstaje i nie uruchamia się żadna automatyzacja zgłoszeń: szkic czeka na Ciebie w **Ustawienia → Ty → Profil → Szkice zgłoszeń z czatu**, gdzie możesz poprawić tytuł i opis, a następnie kliknąć **Utwórz zgłoszenie** albo **Odrzuć**.
+Tekst przed `|` to tytuł, tekst po nim to opis. Bot odpowiada, że przygotował szkic zgłoszenia. Nic jeszcze nie powstaje: szkic czeka na Ciebie w **Ustawienia → Ty → Profil → Szkice zgłoszeń z czatu**, gdzie możesz poprawić tytuł i opis, a następnie kliknąć **Utwórz zgłoszenie** albo **Odrzuć**.
 
 - Szkic widzi tylko członek, który uruchomił polecenie
-- Pozostawiony szkic jest usuwany po dniu. Szkice żyją w pamięci, więc usuwa je też restart serwera
-- Karta pojawia się tylko wtedy, gdy masz szkice
-
-Tekstu polecenia nie da się ponownie odczytać ze Slacka, a w przypadku współdzielonej aplikacji przeszedł przez Connect. Dopiero utworzenie zgłoszenia w Control Center sprawia, że staje się ono Twoje.
+- Pozostawiony szkic jest usuwany po dniu, a restart serwera usuwa wszystkie szkice
 
 ## Rotacja tokenu
 
-Dotyczy to własnej aplikacji. Współdzielona aplikacja nie ma tokenu do wymiany.
-
-Wklej ponownie nową wartość w oknie połączenia i kliknij **Połącz**. Połączenie zastępuje to, które działało dla tego obszaru roboczego, więc socket jest wybierany ponownie z nowymi danymi uwierzytelniającymi.
-
-Te dwa wymagane tokeny muszą być obecne przy każdym połączeniu. Opcjonalny token konfiguracji aplikacji zachowuje zapisaną wartość, gdy pozostawisz pole puste, więc rotacja tokenu bota nigdy nie kosztuje Cię możliwości edycji aplikacji.
+Dotyczy to Twojej własnej aplikacji. Wklej ponownie nową wartość w oknie połączenia i kliknij **Połącz**. Te dwa wymagane tokeny muszą być obecne przy każdym połączeniu; opcjonalny token konfiguracji aplikacji zachowuje zapisaną wartość, gdy pozostawisz pole puste.
 
 ## Rozłącz
 
-Kliknij **Rozłącz** w wierszu Slack (tylko administratorzy). Połączenie zostaje zamknięte, a dane uwierzytelniające zapomniane. W przypadku współdzielonej aplikacji Control Center dodatkowo odinstalowuje bota z obszaru roboczego Slack i zwalnia jego powiązanie z tym serwerem.
+Kliknij **Rozłącz** w wierszu Slack (tylko administratorzy). Połączenie zostaje zamknięte, a dane uwierzytelniające zapomniane. W przypadku współdzielonej aplikacji Control Center dodatkowo odinstalowuje bota z obszaru roboczego Slack i zwalnia go do połączenia z innym serwerem.
 
-Powiązania przestrzeni i użytkowników celowo przetrwają: ponowne połączenie tej samej aplikacji przywraca każdy podłączony wątek Slacka. To wiersze przypisane do obszaru roboczego, więc usunięcie obszaru roboczego i tak je usuwa.
+Mostkowane wątki i powiązane konta przetrwają: ponowne połączenie tej samej aplikacji przywraca każdy mostkowany wątek Slacka.
 
 ## Rozwiązywanie problemów
 
 ### Wiersz mówi „Błąd połączenia”
 
-Przeczytaj błąd pokazany obok znacznika. Odrzucone dane uwierzytelniające (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) są ostateczne — most przestaje ponawiać i czeka na nowe tokeny, bo bez końca ponawianie unieważnionego tokenu kończy się tylko limitami szybkości. Wklej tokeny ponownie w oknie połączenia.
+Przeczytaj błąd pokazany obok znacznika. Odrzucone dane uwierzytelniające (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) zatrzymują most, dopóki nie wkleisz tokenów ponownie w oknie połączenia.
 
 Błąd `missing_scope` oznacza, że aplikacja jest zainstalowana z mniejszą liczbą zakresów, niż potrzebuje most. Dodaj brakujący zakres, zainstaluj aplikację ponownie w Slacku i połącz się jeszcze raz.
-
-Wszystko przejściowe (zerwany socket, chwilowa awaria Slacka) łączy się ponownie samo, z wykładniczym backoffem ograniczonym do 30 sekund, a rutynowa rotacja socketów po stronie Slacka nie zwiększa tego backoffu.
 
 ### Bot nie odpowiada na wzmiankę
 
 - **Czy bot jest na kanale?** Slack dostarcza wiadomości z kanału tylko aplikacjom, które są członkami. Uruchom `/invite @your-bot-name`
 - **Czy jesteś połączony?** Niepołączony członek dostaje w tym wątku Slacka odpowiedź wyjaśniającą, jak się połączyć. Zobacz [Połącz swoje konto Slack](/pl-PL/podrecznik/poradniki/laczenie-konta-czatu/)
-- **Czy jesteś członkiem obszaru roboczego z rolą z prawem zapisu?** Użytkownikowi `viewer` lub `guest` mówi się, że jego rola jest tylko do odczytu. Most nigdy nie zaczyna pracy w imieniu kogoś, kogo nie potrafi przypisać
-- **Czy obszar roboczy ma jakichkolwiek agentów?** Bez agentów wiadomość zostaje zapisana, ale nie ma kto na nią odpowiedzieć
+- **Czy jesteś członkiem obszaru roboczego z rolą z prawem zapisu?** Użytkownikowi `viewer` lub `guest` mówi się, że jego rola jest tylko do odczytu
+- **Czy obszar roboczy ma jakichkolwiek agentów?** Nowa rozmowa wybudza agenta CEO obszaru roboczego albo jego pierwszego agenta. Bez agentów wiadomość zostaje zapisana, ale nie ma kto na nią odpowiedzieć
 
 ### Odpowiada na kanale, ale ignoruje zwykłe wiadomości
 
-To zamierzone. Poza wiadomością prywatną most działa tylko na wiadomość, która wspomina bota, albo na odpowiedź w wątku Slacka, który już prowadzi. Wszystko inne to rozmowa innych osób.
+To zamierzone. Poza wiadomością prywatną most działa tylko na wiadomość, która wspomina bota, albo na odpowiedź w wątku Slacka, który już prowadzi.
 
 ### Odpowiedzi przychodzą jako jedna duża wiadomość zamiast strumieniowania
 
-Wiersz mówi: „Strumieniowanie na żywo jest wyłączone dla tej aplikacji Slack — odpowiedzi przychodzą jako jedna wiadomość.” Strumieniowe odpowiedzi Slacka wymagają funkcji Agents & AI Apps w płatnym planie; gdy Slack jej odmawia, most przestaje o nią prosić do końca życia tego połączenia i publikuje całe odpowiedzi. Nic nie ginie — pełny transkrypt zawsze znajduje się w Control Center.
-
-Strumieniowanie wymaga też kotwicy w wątku Slacka, więc odpowiedź, która nie ma wątku, w którym mogłaby rosnąć, jest publikowana w całości. Karta zadania i tak się pojawia: przy całej odpowiedzi jedzie w tej samej wiadomości, już ukończona.
-
-### Nad odpowiedzią nie ma karty
-
-Karty zadań Slacka są częścią tej samej nowej powierzchni Agents & AI Apps co strumieniowanie, a Slack odmawia dopiero w momencie wywołania. Gdy tak się stanie, Control Center zachowuje odpowiedź i porzuca kartę do końca życia tego połączenia — odpowiedź bez wiersza stanu jest lepsza niż wiersz stanu bez odpowiedzi.
+Wiersz mówi: „Strumieniowanie na żywo jest wyłączone dla tej aplikacji Slack — odpowiedzi przychodzą jako jedna wiadomość.” Strumieniowe odpowiedzi Slacka wymagają funkcji Agents & AI Apps w płatnym planie; gdy Slack jej odmawia, most publikuje całe odpowiedzi przez resztę życia tego połączenia. Tak samo dzieje się z kartą zadania nad odpowiedzią. Pełny transkrypt zawsze znajduje się w Control Center.
 
 ### „Do edycji bota Control Center potrzebuje tokenu konfiguracji aplikacji”
 
-Wiersz **Dostosuj bota** jest wyłączony, bo połączenie nie ma tokenu konfiguracji aplikacji. (We współdzielonej aplikacji wiersza **Dostosuj bota** w ogóle nie ma: bot należy do współdzielonej aplikacji.) To oczekiwane w przypadku aplikacji zrobionej ręcznie albo przez **Utwórz w Slack** — Slack nigdy nie powiedział Control Center, którą aplikacją jest. Wygeneruj parę tokenów na api.slack.com/apps i połącz się ponownie z wypełnionym tokenem odświeżania.
+Wiersz **Dostosuj bota** jest wyłączony, bo połączenie nie ma tokenu konfiguracji aplikacji. To oczekiwane w przypadku aplikacji zrobionej ręcznie albo przez **Utwórz w Slack**. Wygeneruj parę tokenów na api.slack.com/apps i połącz się ponownie z wypełnionym tokenem.
 
 ### Długa odpowiedź jest ucięta
 
-Slack ogranicza pojedynczą wiadomość do 40 000 znaków, więc most ucina na 39 000 i dopisuje wskaźnik do Control Center — skrócona odpowiedź jest lepsza niż taka, którą Slack odrzuci w całości. Pełny tekst zawsze znajduje się w transkrypcie przestrzeni.
+Slack ogranicza pojedynczą wiadomość do 40 000 znaków, więc most ucina na 39 000 i dopisuje wskaźnik do Control Center. Pełny tekst zawsze znajduje się w transkrypcie przestrzeni.
 
 ## Powiązane poradniki
 

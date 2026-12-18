@@ -2,10 +2,8 @@
 title: Diagnose an agent
 description: Work through the run log, adapter probe, server status and host diagnostics when an agent stops producing runs.
 slug: en-GB/manual/guides/agent-diagnostics
-sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
+sourceHash: 44fd765dfcbeaf3e331aea8975346f28d9c3da6a
 ---
-
-This guide shows you how to find out why an agent is not producing runs.
 
 Work top down: the agent's own runs first, then its backend, then the server, then the host.
 
@@ -13,68 +11,45 @@ Work top down: the agent's own runs first, then its backend, then the server, th
 
 **Settings → Workspace → Agents** → select the agent → **Logs**.
 
-Each run shows a status badge, a duration ("Running…" while in flight), its start and completion times, its PID and the adapter it used. **View** opens that run's raw event stream. **Stop** kills a running process and marks the run "Killed by user"; **Kill running** in the header does the same for every in-flight run of that agent in this workspace. You can see and stop only live agent runs in workspaces you belong to; the server owner sees and stops all of them.
+**View** opens the run's raw event stream. **Stop** stops a running run, and **Kill running** stops every live run of that agent in this workspace.
 
 Read it like this:
 
-- **No runs at all** — the dispatch never happened. Composer mentions are `@` plus word characters (letters, digits, underscore). Resolution is an exact or prefix match on the agent name, so `@code-reviewer` is parsed as `code` and can still wake an agent named `code-reviewer`. A name with a space cannot be mentioned as one token. Then go to step 2.
-- **A run that ended immediately in error** — open **View**. A failure to launch the backend shows up here as a process error. "This server has no sandbox, so only its owner can run agents here." means the server's machine has no OS sandbox and you are not its owner; see [Configure sandbox policies](/en-GB/manual/guides/sandbox-policies/#my-agent-run-was-refused-with-this-server-has-no-sandbox).
-- **A run stuck at "Running…"** — stop it, then check the agent's **Silence timeout (minutes)** in its **Settings** tab. An unset timeout uses the per-mode default.
-- **A completed run with no useful output** — the run log's status stays `completed` for a run that ended without its declared deliverable; the honest signal is the summary text, not the badge.
-
-The Logs tab shows no cost. For spend, use the per-agent table in **Observability → Insights**.
+- **No runs at all.** The message never reached the agent. Check that your message mentioned it with `@` and its name, then go to step 2.
+- **A run that ended at once with an error.** Open **View**. A backend that failed to launch shows up here as a process error. "This server has no sandbox, so only its owner can run agents here." means the server's machine has no OS sandbox and you are not its owner; see [Configure sandbox policies](/en-GB/manual/guides/sandbox-policies/#my-agent-run-was-refused-with-this-server-has-no-sandbox).
+- **A run stuck at running.** Stop it, then check the agent's **Silence timeout (minutes)** under **Advanced** in its **Settings** tab.
+- **A completed run with no useful output.** The status says only that the run ended; read its summary to see whether it did the work.
 
 ## 2. Check the agent's backend
 
-**Settings → Server → Model providers** (`/settings/server/providers`).
+**Settings → Server → Model providers**.
 
-The **Detected runners** list shows every adapter with its probe result — an installed version, "Checking…", or "Not found" — plus the resolved path and the capability chips for a found CLI. Click **Refresh** in the page header to re-probe.
-
-The probe runs on the machine hosting `cc_server`, not on the machine you are looking at. If you are on the web client or a paired device, "Not found" means the CLI is missing on the server host.
+The **Detected runners** list shows each adapter's probe result (an installed version, **Checking…** or **Not found**) and its path. Click **Refresh** to probe again. The probe runs on the machine that hosts the server, not on the machine you are looking at: "Not found" on the web client or a paired device means the CLI is missing on the server host.
 
 Two things to confirm:
 
-- **The agent has an adapter set at all.** An agent with an empty adapter is dispatched to **Control Center (built-in)** and the run log records `cc-harness`, so the transcript names what ran. With no model either, it asks Anthropic for its default — which fails with `No credential for provider "anthropic"` unless you have connected an Anthropic account. The seeded specialists ship with no adapter.
-- **The built-in adapter has a model.** Its model list comes live from the providers connected further down this same page, so a provider with no stored credential contributes zero models.
+- **The agent has an adapter.** An agent with no adapter runs on **Control Center (built-in)**. With no model either, it asks Anthropic for its default, which fails with `No credential for provider "anthropic"` unless you connected an Anthropic account.
+- **The built-in adapter has a model.** Its model list comes from the providers connected further down the same page, so a provider with no credential adds no models.
 
-The adapter catalogue itself is fixed — there is no way to register a new adapter. What you can change per adapter here is its launch arguments and environment variables. Note that a per-adapter environment override silently beats a connected provider account when credentials are resolved.
+The **Extra arguments** and **Environment variables** you can set per adapter on this page stay on your device and do not reach runs.
 
 ## 3. Check the server
 
-**Settings → Server → Connection & status** (`/settings/server/connection`) shows which server this client is talking to and what it reports.
+**Settings → Server → Connection & status** shows which server this client is talking to and what it reports.
 
-For a headless server, `GET /healthz` is the same information without a client. It is unauthenticated and CORS-open by design:
+For a headless server, `GET /healthz` gives the same information without a client, with no sign-in:
 
 ```
 curl http://localhost:9030/healthz
 ```
 
-It returns the server's status, uptime in seconds, live connection count, bound port, build version and git SHA, workspace schema version, RPC catalogue version, server id, name and identity fingerprint, whether the bind is insecure and a `codeGraph` block with `watching` / `indexing` / `pending` counts. When a cache has seen traffic it also includes a `caches` block; a demo server adds `demo: true`.
-
-Two things worth knowing when a change "works in tests but not in the app":
-
-- The desktop launches a **prebuilt** `cc_server` binary in preference to source. A new RPC op or MCP tool does not appear until the binary is rebuilt and boot logs a warning when the child's git SHA differs from the app's.
-- The desktop kills a spawned server that has not printed its ready banner within 20 seconds and drops to an error screen.
-
 ## 4. Check the host
 
-**Settings → Server → Maintenance** opens on **Diagnostics & privacy** (`/settings/server/maintenance?section=diagnostics`), the host-level part of the page. It carries:
+**Settings → Server → Maintenance** opens on **Diagnostics & privacy**:
 
-- **Sandboxing** — the master toggle, the detected backend and an install hint. Only the detected backend comes from the server; see the caution below.
-- **Semantic search** — the on-device embedding model's lifecycle: installed, downloading with a percentage, not installed, or an install error. Until it is installed, memory and code search stay keyword-only.
-- **System behaviour** — keep the computer awake while agents run.
-- **Log level** — raise it before reproducing a failure.
-- **Privacy** — whether raw diff content may be forwarded to the agent's model and whether crash reports are sent.
-
-**Restore device defaults**, beside the heading, puts back what this device stores for this part of the page: sandboxing on with the backend chosen automatically, keep awake on, logging off. It leaves the two privacy switches as you set them, and it is disabled while nothing differs from the defaults.
-
-:::caution[This section reports the host and its controls are client-side]
-Detection and enforcement agree: where the detector reports a native backend, agent runs on that host really are wrapped in it. But the detector is the only live thing in this section. The master toggle and the backend picker are preferences stored on your device and the server reads neither — the server's own switch is `--sandbox` (`on` by default, `off` to opt out).
-
-So a warning here is worth acting on. On a host with no backend it is why someone other than the server owner cannot run agents at all. To confirm which state the server is in, read its startup log: it prints `agent sandbox ON` with the backend note, `no OS-native agent sandbox on this host` with an install hint, or `agent sandbox DISABLED by --sandbox off`, and its exposure line carries `sandbox=native`, `sandbox=unavailable` or `sandbox=off`. `GET /healthz` carries no sandbox field.
-
-Where there is no backend (Windows always, Linux or WSL2 without `bwrap` and `socat`), only runs the server owner is accountable for start, and everyone else's are refused. The runs that start there, and every run under `--sandbox off`, are **not** sandboxed and what bounds them is the conversation's own checkout, its read-only forge token and the push gateway, the action guardrails, environment sanitisation and the tool surface its mode allows.
-:::
+- **Sandboxing**: whether this host has an OS sandbox, and which backend. To check what the server itself enforces, see [Check whether your agent runs are sandboxed](/en-GB/manual/guides/sandbox-policies/#check-whether-your-agent-runs-are-sandboxed).
+- **Semantic search**: whether the on-device embedding model is installed. Until it is, memory and code search are keyword-only.
+- **Log level**: raise it before reproducing a failure.
 
 ## Common failures
 
@@ -86,23 +61,19 @@ Install the CLI **on the server host**, then click **Refresh** on the Model prov
 
 Read what git or the agent printed. `Control Center policy: …` means an action rule denied it or an approval went unanswered: check **Push to a remote** and **Open a pull request** at **Settings → Workspace → Agent permissions**. If git says Control Center has no GitHub credential that can push, install the GitHub App on that repo or connect GitHub.
 
-### Semantic search returns nothing useful
-
-Check **Settings → Server → Maintenance → Semantic search**. Until the embedding model is installed, search is keyword-only. Rows written before the model was installed are never backfilled, so they stay keyword-only even afterwards.
-
 ### The server will not boot at all
 
-Native libraries are required and there is no degraded mode. A missing dylib, or a missing code mode runner (`bin/codemode/cc_codemode`), makes `cc_server` refuse to start and name the offender in the error. Stage the natives with `scripts/natives/build_natives.sh` and rebuild the server binary with `scripts/build_server.sh`.
+A missing native library or code mode runner makes the server refuse to start and name the missing file. There is no degraded mode: reinstall, or for a source build stage the natives with `scripts/natives/build_natives.sh` and rebuild with `scripts/build_server.sh`.
 
 ### A script failed, or code mode is not offered
 
-To see what a [code mode](/en-GB/manual/concepts/code-mode/) script did, open the script's record from **Open record** on its row in the conversation, or from **Observability → Code executions**. The record says how the script ended in plain words (ran out of time, used up its processor time, reached its memory limit, threw an error), and lists every tool call it made with whether the guardrails allowed it, a person approved it or it was denied.
+To see what a [code mode](/en-GB/manual/concepts/code-mode/) script did, open the script's record from **Open record** on its row in the conversation, or from **Code executions** on the **Observability** page.
 
-If the agent has no `repl` tool at all, open **Settings → Workspace → Code mode**. Under **Status**, **On this server** says **Available** or **Unavailable**; **Unavailable** means the server cannot lock the script runner down on its host, and the page quotes the reason. The server's startup log has the same line (`code_mode=…`). A run with no workspace, whose workspace limits could not be read or whose run log could not be written also gets no `repl`, and calls its tools directly.
+If the agent has no `repl` tool at all, open **Settings → Workspace → Code mode**. **Unavailable** there means the server cannot run scripts on its host, and the page quotes the reason. The server's startup log has the same line (`code_mode=…`).
 
 ### An action is silently denied
 
-A `prompt` guardrail decision with no approver connected is denied, by design. Check the workspace's rules under **Settings → Workspace → Agent permissions**.
+An approval request that nobody answers counts as denied when its wait runs out. Check the workspace's rules under **Settings → Workspace → Agent permissions**.
 
 ## Related guides
 

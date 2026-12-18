@@ -2,194 +2,93 @@
 title: Cadangkan dan pulihkan
 description: Ambil snapshot instalasi, pindahkan ruang kerja antar mesin, pulihkan satu ruang kerja atau semuanya, dan simpan salinannya di tempat lain.
 slug: id-ID/panduan-pengguna/panduan-praktis/cadangkan-dan-pulihkan
-sourceHash: 160f1a42f37ed2d333a54383ae79c30253943206
+sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
 ---
 
-Panduan ini membahas lima hal yang sebenarnya dilakukan orang dengan cadangan: membuatnya,
-mengumpulkannya, memindahkan ruang kerja, memulihkannya, dan menyimpan salinannya di luar
-mesin. Untuk bentuk persis setiap artefak dan operasinya, lihat
-[referensi cadangan](/id-ID/panduan-pengguna/referensi/cadangan/).
-
-Semua yang ada di sini berada di **Pengaturan → Server → Pemeliharaan**, di bawah **Cadangan & pemulihan**.
+Semua yang ada di sini berada di **Pengaturan → Server → Pemeliharaan**, di bawah **Cadangan & pemulihan**. Apa yang dimuat setiap artefak, setiap batas, dan setiap penolakan ada di [referensi cadangan](/id-ID/panduan-pengguna/referensi/cadangan/).
 
 ## Prasyarat
 
-- **Klien penuh** — aplikasi desktop atau web. Ponsel yang dipasangkan tidak bisa memicu satu pun dari tindakan ini, memang begitu desainnya.
-- Untuk membuat, menampilkan daftar, mengunduh, atau menghapus **snapshot instalasi**: **pemilik** instalasi.
-- Untuk tindakan per ruang kerja: **admin** ruang kerja itu untuk mengekspornya atau untuk menampilkan daftar dan mengunduh cadangan terjadwalnya, **pemilik** untuk menghapusnya atau untuk menghapus salah satu cadangannya.
-- Untuk **memulihkan** ruang kerja, dari berkas yang diunggah, cadangan terjadwal, atau snapshot: [pemilik server](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server), yang juga harus menjadi pemilik ruang kerja tersebut. Pemulihan membuat server mengadopsi berkas basis data sebagai miliknya sendiri, jadi itu keputusan pemilik server. Semua orang lain melihat "Hanya pemilik server yang dapat memulihkan cadangan. Anda tetap bisa mengunduhnya." sebagai pengganti tindakan pemulihan.
-- Untuk pengunduhan dan pengunggahan: klien penuh yang dipasangkan, baik pada koneksi langsung maupun melalui relay dengan perantara. Kedua jalur membawa byte file melalui terowongan sumber daya terautentikasi dan terenkripsi ujung ke ujung yang sama; relay tidak dapat membacanya.
+- Aplikasi desktop atau web. Ponsel yang dipasangkan tidak dapat melakukan satu pun dari ini.
+- Snapshot instalasi: [pemilik server](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server).
+- Mengekspor ruang kerja dan mendaftar atau mengunduh cadangan terjadwalnya:
+  **admin** ruang kerja itu. Menghapus salah satu cadangannya: **pemilik**.
+- Memulihkan ruang kerja, dari sumber apa pun: pemilik server, yang juga harus memiliki
+  ruang kerja itu.
 
-::::caution[Snapshot instalasi bersifat manual]
-**Cadangkan sekarang** tetap hanya membuat snapshot seluruh instalasi saat diminta. Pipeline bawaan
-**Workspace backup** sebagai gantinya bisa membuat cadangan basis data ruang kerja sekali seminggu
-dan menghapus cadangan ruang kerja itu yang lebih tua dari 30 hari. Pipeline ini tidak menyalin `global.db`,
-ruang kerja lain, atau file di samping basis data. Simpan salinan di luar mesin secara terpisah.
-::::
-
-::::caution[Cadangan tidak dienkripsi saat tersimpan]
-Transfer terenkripsi berakhir di klien Anda dan di `cc_server`. Direktori snapshot,
-ekspor ruang kerja, file yang diunduh, dan basis data server tidak dienkripsi saat
-tersimpan oleh Control Center. Lindungi host server, unduhan Anda, dan salinan di
-luar mesin dengan enkripsi penyimpanan serta kontrol akses Anda sendiri.
-::::
-
-## Apa yang dicakup cadangan
-
-Kedua artefak itu **hanya basis data**:
-
-- **Snapshot instalasi** adalah direktori bertanda waktu: `manifest.json`, `global.db`, dan satu `<workspaceId>/workspace.db` per ruang kerja.
-- **Ekspor ruang kerja** adalah satu file `workspace.db` itu.
-
-Basis data ruang kerja adalah seluruh ruang kerja: percakapannya, log run, tautan repositori, definisi lingkungan, dan anggotanya. Basis data ini tidak memuat rahasia apa pun: token webhook pipeline, rahasia webhook sinkronisasi tiket, proses masuk penyedia, kunci perangkat, dan rahasia pengguna tersimpan di basis data global dan penyimpanan rahasia server. Meski begitu, basis data ini tetap mencatat semua yang pernah dikatakan dan dilakukan ruang kerja, jadi jaga cadangan atau ekspor yang diunduh tetap pribadi, sama seperti ruang kerja itu sendiri. Indeks kode adalah berkas terpisah di samping basis data, `code_index.db`. Tidak ada cadangan yang membawanya; server membangunnya kembali.
-
-Keduanya tidak membawa sisa direktori data: `secrets.json` (kunci pemasangan, kredensial
-penyedia, rahasia webhook, SSO), `blobs/` milik ruang kerja (gambar yang ditempelkan ke pesan), `skills/`,
-`agents/`, `chat_credentials/`, audio rapat yang direkam, atau gambar rig. Sebagiannya bisa
-dibuang dan sebagiannya tidak — 
-[tabel lengkapnya ada di referensi](/id-ID/panduan-pengguna/referensi/cadangan/#apa-yang-tidak-dimuat-cadangan),
-dan menutupinya adalah tujuan [bagian di luar mesin](#menyalin-cadangan-ke-luar-mesin).
+:::caution[Cadangan hanya berisi basis data, tanpa enkripsi]
+Cadangan tidak memiliki `secrets.json` (kunci pemasangan, sign-in penyedia, rahasia webhook, pengaturan SSO) dan tidak ada file di samping basis data, seperti gambar yang ditempel. Tidak ada yang dienkripsi saat disimpan. Simpan salinan yang diunduh sama privatnya dengan ruang kerja, dan lihat [Salin cadangan keluar dari
+mesin](#menyalin-cadangan-ke-luar-mesin) untuk hal lainnya.
+:::
 
 ## Membuat snapshot seluruh instalasi
 
-1. Buka **Pengaturan → Server → Pemeliharaan**, di bawah **Cadangan & pemulihan**.
-2. Di bawah **Snapshot instalasi**, tekan **Cadangkan sekarang**.
-3. Notifikasi menampilkan nama direktori yang ditulis, di host server. Snapshot baru muncul di bagian atas daftar.
+1. Di bawah **Snapshot instalasi**, tekan **Cadangkan sekarang**.
+2. Notifikasi menyebutkan direktori yang ditulis di host server, dan
+   snapshot muncul di bagian atas daftar.
 
-Server tetap berjalan sepanjang proses. Setiap file ditulis dengan `VACUUM INTO`, yang
-konsisten terhadap basis data aktif, jadi tidak ada jendela pemeliharaan dan tidak perlu
-menghentikan agen.
+Server tetap berjalan; tidak perlu menghentikan agen. Snapshot hanya dibuat ketika Anda memintanya. Snapshot yang tercantum **Belum diverifikasi** belum selesai, berasal dari sebelum ada checksum, atau meninggalkan ruang kerja (barisnya kemudian menyatakan **_n_ ruang kerja tidak terekam**). File ruang kerjanya tetap dapat dipulihkan satu per satu.
 
-Setiap baris dalam daftar menampilkan stempel waktu, ukuran di disk, berapa banyak ruang kerja yang terekam, dan apakah snapshot itu **Lengkap** atau **Belum diverifikasi**. Setiap salinan diperiksa setelah ditulis, dan manifest mencatat ukuran serta checksum-nya. Belum diverifikasi berarti server tidak dapat memastikan snapshot itu: manifest-nya hilang atau tidak bisa dibaca, atau sebuah file yang disebutnya tidak ada atau ukurannya berubah. Itu adalah cadangan yang terputus karena crash atau disk penuh, atau cadangan yang dibuat sebelum snapshot mencatat checksum. Baris seperti itu tetap didaftarkan dengan sengaja: snapshot yang tidak Anda lihat adalah snapshot yang Anda kira Anda miliki. Snapshot yang belum diverifikasi tidak bisa memulihkan seluruh instalasi, tetapi file ruang kerja yang dimilikinya masih bisa dipulihkan satu per satu.
+## Jadwalkan cadangan ruang kerja
 
-Sebuah baris juga bisa menyatakan **_n_ ruang kerja tidak terekam**. Itu adalah ruang kerja
-yang terdaftar tetapi belum pernah ditulisi (filenya belum ada), ruang kerja yang basis datanya rusak (salinan yang rusak tidak pernah dibuat), atau ruang kerja yang
-penyalinannya gagal — periksa log server.
-
-Snapshot atau cadangan terjadwal yang ditandai **Salinan baik terakhir** menyimpan salinan baik terbaru dari ruang kerja yang basis datanya kemudian rusak. Pembersihan terjadwal membiarkannya, dan menghapusnya meminta konfirmasi, sampai ruang kerja itu dipulihkan.
-
-## Menjadwalkan cadangan ruang kerja dan retensinya
-
-Buka **Pengaturan → Ruang kerja → Template pipeline** untuk ruang kerja tersebut dan cari
-**Workspace backup**. Jadwalnya yang aktif berjalan setiap Minggu pukul 03:00 UTC:
-**Back up workspace**, diikuti **Delete backups older than** (bawaan 30 hari). Node
-kedua berjalan hanya setelah cadangan berhasil. Anda bisa mengubah jumlah hari retensi
-pada node atau menonaktifkan jadwalnya. Jika server offline pada waktu yang dijadwalkan,
-jadwal itu menyusul sekali saat server kembali, bukan memutar ulang setiap minggu yang
-terlewat.
-
-Cadangan ruang kerja berada di server di bawah
-`backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`. Node retensi
-hanya menghapus cadangan lama untuk ruang kerja ini; node itu tidak pernah menghapus
-snapshot instalasi atau cadangan ruang kerja lain. File-file ini hanya berisi basis
-data. Untuk retensi di luar mesin, unduh atau salinlah secara terpisah.
+Buka **Pengaturan → Ruang kerja → Pipeline** dan temukan **Workspace backup**. Jadwal ini berjalan setiap Minggu pukul 03:00 UTC: **Back up workspace**, lalu **Delete backups older than** (bawaan 30 hari). Ubah retensi pada node tersebut, atau nonaktifkan jadwalnya. Proses yang terlewat akan disusul sekali saat server kembali aktif.
 
 ## Menemukan dan memulihkan cadangan terjadwal
 
-**Cadangan terjadwal** berada di antara **Snapshot instalasi** dan **Data ruang kerja**,
-dengan satu baris per ruang kerja: kapan cadangan terakhirnya berjalan, berapa banyak yang
-disimpan, dan ruang yang dipakainya. Ruang kerja yang pipeline-nya belum menghasilkan apa
-pun menampilkan **Belum ada cadangan**. Jika Anda bukan admin suatu ruang kerja, barisnya
-menyatakan hal itu alih-alih menampilkan daftar cadangannya.
+**Cadangan terjadwal** memiliki satu baris per ruang kerja. Perluas baris itu untuk melihat setiap cadangan, dari yang terbaru, dengan **Pulihkan**, **Unduh**, **Salin jalur**, dan **Hapus**. Saat menghapus, Anda diminta mengetik nama ruang kerja.
 
-Bentangkan sebuah baris untuk melihat setiap cadangan, dari yang terbaru:
-
-- **Pulihkan** mengganti basis data ruang kerja saat ini dengan cadangan ini. Basis data yang digantikan disimpan dalam daftar ini, dengan nama yang diakhiri `-pre-restore`, sehingga Anda bisa kembali. Memerlukan pemilik server, yang juga harus menjadi pemilik ruang kerja.
-- **Unduh** menyimpan file di mesin yang sedang Anda gunakan. Cadangan tetap ada di server.
-- **Salin jalur** menyalin lokasinya di server.
-- **Hapus** menghapus cadangan ini secara permanen, setelah Anda mengetik nama ruang kerja. Memerlukan **pemilik**.
-
-### Cadangan ruang kerja yang dihapus
-
-Menghapus ruang kerja membiarkan cadangan terjadwalnya tetap ada di server, dan karena
-jadwalnya ikut berhenti, retensi juga berhenti: cadangan itu tetap ada sampai seseorang
-menghapusnya. **Pemilik** instalasi melihatnya di daftar yang sama, ditandai
-**Ruang kerja dihapus**, dan dapat mengunduh atau menghapusnya di sana. Tidak ada orang lain
-yang melihat baris tersebut.
-
-Cadangan itu tidak memiliki **Pulihkan**, karena tidak ada ruang kerja untuk tujuan
-pemulihan. Untuk mengembalikannya, unduh cadangan itu, buat ruang kerja (hanya pemilik server yang dapat), lalu unggah
-filenya seperti dijelaskan di
-[Memindahkan ruang kerja ke instalasi lain](#memindahkan-ruang-kerja-ke-instalasi-lain).
+Cadangan dari ruang kerja yang dihapus tetap tersimpan sampai pemilik server menghapusnya; cadangan itu ditandai **Ruang kerja dihapus** dan tidak memiliki **Pulihkan**. Untuk mengembalikannya, unduh cadangan itu, buat ruang kerja, lalu unggah filenya seperti dijelaskan di [Memindahkan ruang kerja ke instalasi lain](#memindahkan-ruang-kerja-ke-instalasi-lain).
 
 ## Menghapus snapshot instalasi
 
-Di bawah **Snapshot instalasi**, bentangkan snapshot, termasuk yang belum diverifikasi,
-dan gunakan **Hapus snapshot** di bagian bahaya. Konfirmasi namanya. Seluruh
-direktori snapshot dihapus secara permanen dari server; unduh dulu jika
-Anda memerlukan salinannya. Pipeline cadangan ruang kerja tidak pernah menghapus
-snapshot ini.
+Perluas snapshot di bawah **Snapshot instalasi** lalu gunakan **Hapus snapshot**. Seluruh direktori akan dihapus dari server; unduh dahulu jika Anda memerlukan salinannya. Snapshot yang ditandai **Salinan baik terakhir** menyimpan satu-satunya salinan baik dari ruang kerja yang rusak, dan menghapusnya memerlukan konfirmasi.
 
 ## Mengumpulkan salinan di mesin Anda sendiri
 
-Path yang ditampilkan halaman ini berada di mesin yang menjalankan `cc_server`. Jika mesin
-itu bukan mesin yang Anda gunakan, gunakan tombol **Unduh**:
+Path di halaman ini berada di mesin yang menjalankan `cc_server`. Untuk memindahkan file ke mesin yang sedang Anda gunakan, tekan **Unduh**:
 
-- Di samping setiap **ruang kerja** di bawah **Data ruang kerja** → **Unduh**, untuk satu file `.db`.
-- Di samping setiap **snapshot** di bawah **Snapshot instalasi** → **Unduh**, untuk seluruh snapshot sebagai `.zip`.
-- Di samping setiap cadangan di bawah **Cadangan terjadwal** → **Unduh**, untuk file `.db` cadangan itu.
+- di samping ruang kerja di bawah **Data ruang kerja**, untuk satu file `.db`,
+- di samping snapshot di bawah **Snapshot instalasi**, untuk file `.zip` dari
+  snapshot,
+- di samping cadangan terjadwal, untuk file `.db`-nya.
 
-Di desktop Anda memilih lokasi file disimpan dan notifikasi menyebutkannya; di web file
-masuk ke unduhan browser. Dengan cara apa pun, ketiganya melaporkan kemajuan dalam satuan
-byte, karena muatan ini bisa mencapai gigabyte.
-
-Unduhan ruang kerja dan snapshot membuat salinan baru pada saat Anda menekan tombol,
-mengalirkannya, lalu menghapus salinan di server setelahnya — unduhan bukan "mengambil
-file yang tadi dibuat tombol ekspor". Cadangan terjadwal adalah pengecualian: Anda
-mendapatkan file yang tersimpan, dan file itu tetap ada di server.
-
-Mengekstrak arsip snapshot mereproduksi tata letak snapshot dengan persis, itulah yang
-membuat pemulihannya sekadar menyalin kembali.
+Di desktop, Anda memilih lokasi file disimpan; di web, file masuk ke unduhan browser.
 
 ## Memindahkan ruang kerja ke instalasi lain
-
-Satu ruang kerja adalah satu file basis data, jadi menyerahkannya adalah operasi file.
 
 1. Di server **sumber**, **Pengaturan → Server → Pemeliharaan → Data ruang kerja**, bentangkan ruang kerja dan tekan **Unduh**.
 2. Di server **tujuan**, buat (atau pilih) ruang kerja yang akan menerimanya.
 3. Bentangkan ruang kerja itu, dan di bawah **Pulihkan dari perangkat ini** tekan **Pilih file lalu unggah**. Pilih `.db` yang Anda unduh.
 
-Langkah 3 adalah pemulihan, sehingga memerlukan pemilik server tujuan, yang juga harus memiliki ruang kerja itu.
-
-Jika kedua server adalah mesin yang sama tempat Anda bekerja, **Simpan di server** di sumber, lalu path file di **File basis data ruang kerja** dan **Impor** di tujuan, melakukan hal yang sama tanpa perjalanan bolak-balik; path itu diselesaikan di host server.
+Jika server adalah mesin yang sedang Anda gunakan, **Simpan di server** di sumber dan **Impor** dengan path file di **File basis data ruang kerja** di tujuan melakukan hal yang sama tanpa perjalanan bolak-balik.
 
 :::caution[Impor menggantikan semuanya]
 Mengimpor menggantikan semua yang saat ini dimiliki ruang kerja tujuan. Basis data yang digantikannya disimpan di bawah **Cadangan terjadwal** dengan nama yang diakhiri `-pre-restore`; pulihkan cadangan itu untuk kembali.
 :::
 
-File dari ruang kerja lain atau dari **instalasi lain** diterima: begitulah Anda menduplikasi ruang kerja, memulihkannya dengan id baru, atau menyerahkannya kepada orang lain. Id pengguna dari instalasi lain tidak akan dikenali di instalasi ini — data ruang kerja itu sendiri tetap utuh, tetapi periksa ulang keanggotaannya setelah mengadopsinya.
+Setelah impor:
 
-File yang dipulihkan tidak bisa memberikan izin apa pun di server ini dengan sendirinya. Izin yang dibawanya di luar keanggotaan biasa dicabut dan didaftarkan di bawah **Ditahan dari salinan yang dipulihkan** di bagian atas halaman: aturan tindakan yang membiarkan agen bertindak tanpa persetujuan atau setelah satu persetujuan, jalur yang boleh dijalankan sandbox, akses repositori di atas baca, peran di atas anggota, dan undangan terbuka ke peran-peran tersebut. **Terima** memberikannya kembali; **Tolak** membuangnya. Persetujuan untuk menjalankan definisi lingkungan di host dihapus, jadi setujui ulang definisi-definisi itu. Siapa pun yang memulihkan mempertahankan atau memperoleh peran pemilik.
-
-Token bot chat, proses masuk penyedia, dan rahasia webhook berada di luar basis data, sehingga instalasi penerima menghubungkan kembali miliknya sendiri. Pemicu webhook dan webhook sinkronisasi tiket datang tanpa rahasianya dan tidak menerima apa pun di server lain sampai Anda menyimpannya lagi di sana, sehingga setiap pemicu mendapat URL baru.
+- Tinjau **Ditahan dari salinan yang dipulihkan** di bagian atas halaman. File yang dipulihkan tidak dapat memberikan izin apa pun di server ini dengan sendirinya: **Terima** memberikan kembali izin yang ditahan, **Tutup** menghapusnya.
+- Setujui lagi definisi lingkungan yang berjalan di host.
+- Periksa ulang keanggotaan: id pengguna dari instalasi lain tidak dikenali di sini.
+- Hubungkan lagi bot obrolan dan penyedia, dan simpan lagi setiap pemicu webhook serta
+  koneksi sinkronisasi tiket. Masing-masing mendapatkan URL baru untuk diberikan kepada pengirim.
 
 ## Memulihkan satu ruang kerja dari snapshot
-
-Anda harus menjadi pemilik server dan pemilik ruang kerja tersebut.
 
 1. Di bawah **Snapshot instalasi**, bentangkan snapshot yang Anda inginkan.
 2. Temukan baris ruang kerja itu dan tekan **Pulihkan**.
 3. Konfirmasi. Semua yang telah dilakukan ruang kerja itu sejak snapshot diambil akan hilang.
 
-Ini operasi yang sama dengan impor, diarahkan ke salinan file ruang kerja itu di dalam
-snapshot — memang sengaja, agar tidak ada mekanisme kedua yang bisa memperlakukan file
-yang sama secara berbeda. Salinan itu diperiksa lebih dulu terhadap checksum yang dicatat snapshot.
-
-Sebuah baris bisa menyatakan **Sudah tidak ada di server ini**, dengan tombol **Pulihkan**
-nonaktif: snapshot memuat ruang kerja yang sudah tidak dimiliki instalasi ini. Pulihkan
-secara manual — buat ruang kerja (hanya pemilik server), lalu di bawah **Data ruang kerja** masukkan
-`<snapshot path>/<old workspace id>/workspace.db` di kolom **File basis data ruang kerja**-nya dan tekan **Impor**. Snapshot yang dibentangkan menampilkan
-**Path di server**-nya sendiri di kolom salin, dan judul barisnya adalah id ruang kerja
-lama, jadi kedua bagian path itu ada di depan Anda.
+Baris yang bertuliskan **Sudah tidak ada di server ini** memiliki **Pulihkan** yang dinonaktifkan. Buat ruang kerja, lalu di bawah **Data ruang kerja** masukkan `<snapshot path>/<old workspace id>/workspace.db` di kolom **File basis data ruang kerja** dan tekan **Impor**. Snapshot yang diperluas menampilkan **Path di server** untuk snapshot itu, dan judul baris adalah id ruang kerja lama.
 
 ## Memulihkan ruang kerja yang rusak
 
-Ruang kerja yang basis datanya gagal pemeriksaan integritas menjadi hanya baca: semua tetap bisa dibaca dan setiap perubahan ditolak. Anggota melihat **Ruang kerja ini hanya baca** di bagian atas ruang kerja, pemilik server melihatnya di bawah **Perlu perhatian Anda** pada halaman ini, dan cadangan terbaru yang memuat salinan baik disimpan sebagai **Salinan baik terakhir**. Pulihkan ruang kerja dari salinan itu, seperti dijelaskan di atas, untuk membuatnya dapat ditulisi lagi. Basis data yang rusak disimpan sebagai cadangan `-pre-restore`.
+Ruang kerja yang basis datanya gagal pemeriksaan integritas menjadi hanya baca, dan anggota melihat **Ruang kerja ini hanya baca**. Pemilik server melihatnya di bawah **Perlu perhatian Anda** pada halaman ini. Pulihkan dari cadangan yang ditandai **Salinan baik terakhir**, seperti dijelaskan di atas, agar ruang kerja dapat ditulis lagi.
 
 ## Memulihkan seluruh instalasi
 
-Tidak ada tombol untuk ini, dan memang seharusnya tidak ada: operasi ini menggantikan
-basis data yang sedang dibuka oleh server yang berjalan.
+Tidak ada tombol untuk ini: operasi ini menggantikan basis data yang sedang dibuka oleh server yang berjalan.
 
 1. **Hentikan `cc_server`.** Jika Anda menjalankan aplikasi desktop dengan server tersematnya, keluar dari aplikasi itu.
 2. Salin isi snapshot ke direktori data. Tata letak snapshot mencerminkan yang aktif, jadi ini salinan biasa:
@@ -210,23 +109,15 @@ basis data yang sedang dibuka oleh server yang berjalan.
 3. Hapus file `-wal` dan `-shm` yang berada di samping basis data yang Anda gantikan. File itu milik file lama, dan file usang di samping basis data yang dipulihkan adalah risiko korupsi.
 4. Jalankan server lagi.
 
-Snapshot tidak memuat `secrets.json`, jadi instalasi yang dipulihkan ke host **baru**
-mempertahankan datanya tetapi tidak kredensialnya: perangkat yang dipasangkan, token
-penyedia, dan pengaturan SSO harus disiapkan ulang, atau dipulihkan dari tempat Anda
-menyimpan file itu. Memulihkan ke host yang sama, tempat `secrets.json` tidak pernah
-hilang, mempertahankan semuanya.
+Pada host **baru**, pulihkan juga `secrets.json` dari tempat Anda menyimpannya; tanpa file ini, perangkat yang dipasangkan, login penyedia, dan pengaturan SSO harus disiapkan ulang.
 
 ## Menyalin cadangan ke luar mesin
 
-Snapshot yang berada di disk yang sama dengan basis data yang disalinnya melindungi Anda
-dari impor yang salah, bukan dari kerusakan disk. Tidak ada apa pun di Control Center yang
-mengirim salinan ke mana pun, jadi bagian ini tanggung jawab Anda.
+Snapshot di disk yang sama dengan basis data melindungi Anda dari impor yang salah, bukan dari kerusakan disk. Tidak ada apa pun di Control Center yang mengirim salinan ke tempat lain.
 
 ### Sinkronkan snapshot
 
-Snapshot tidak berubah setelah ditulis dan dinamai menurut stempel waktu, jadi alat
-sinkronisasi apa pun menanganinya dengan baik. Kecualikan `transfer/`, yaitu ruang kerja
-untuk pengunduhan dan pengunggahan yang sedang berlangsung:
+Snapshot tidak berubah setelah ditulis, jadi alat sinkronisasi apa pun dapat menanganinya. Kecualikan `transfer/`, yaitu ruang kerja untuk unduhan dan unggahan yang sedang berjalan:
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
@@ -247,18 +138,12 @@ restic backup --exclude 'transfer' "$DATA_DIR/backups"
 ingin remote menyimpan snapshot lebih lama daripada host.
 
 :::danger[Jangan pernah menyinkronkan basis data aktif secara langsung]
-Jangan arahkan rsync, `aws s3 sync`, atau agen cadangan tingkat file ke `global.db` atau
-`<workspaceId>/workspace.db` saat server berjalan. Basis data SQLite yang aktif memiliki
-sidecar `-wal`, dan salinan file demi file menangkap keduanya pada saat yang berbeda —
-hasilnya adalah file yang sering kali bisa dibuka tetapi diam-diam kehilangan penulisan
-terbaru, atau tidak bisa dibuka sama sekali. Salin **snapshot**, yang ditulis dalam
-transaksi baca, atau buat snapshot dengan `VACUUM INTO` seperti di bawah.
+Jangan arahkan rsync, `aws s3 sync`, atau agen cadangan tingkat file ke `global.db` atau `<workspaceId>/workspace.db` selagi server berjalan: salinan dapat diam-diam melewatkan penulisan terbaru atau tidak dapat dibuka sama sekali. Salin **snapshot**, atau buat satu dengan `VACUUM INTO` seperti di bawah.
 :::
 
 ### Sertakan yang dilewatkan snapshot
 
-Agar bisa membangun ulang instalasi dan bukan hanya datanya, salin juga file-file ini. Ini
-file biasa, aman disalin saat server berjalan:
+Untuk membangun ulang instalasi dan bukan hanya datanya, salin juga file-file berikut. Ini file biasa, aman disalin selagi server berjalan:
 
 ```bash
 rsync -a \
@@ -273,21 +158,11 @@ rsync -a --relative \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-`secrets.json` bermode `0600` dan memuat setiap kunci pemasangan, kredensial penyedia, dan
-pengaturan SSO di instalasi. Ke mana pun file itu disalin, perlindungannya harus setidaknya
-sekuat host server — terenkripsi saat disimpan, dan bukan bucket yang bisa dibaca orang lain.
-
-Lewati `spaces/` (worktree copy-on-write, disiapkan ulang dari repo Anda), `pr_clones/`
-(cache), `models/` (diunduh ulang), `media_cache/` dan `rigs/` (status mesin, dan
-berukuran besar). Audio rapat yang direkam di bawah `meetings/` layak disertakan jika Anda
-menyimpan rapat.
+`secrets.json` memuat setiap kunci pemasangan, kredensial penyedia, dan pengaturan SSO di instalasi. Simpan dengan perlindungan setidaknya setara dengan host server. Tambahkan `meetings/` jika Anda menyimpan rekaman rapat.
 
 ### Jadwalkan snapshot seluruh instalasi di luar aplikasi
 
-Pipeline bawaan hanya mencadangkan satu ruang kerja. Untuk snapshot **seluruh instalasi**
-tanpa pengawasan, tidak ada subperintah CLI, dan snapshot RPC memerlukan klien penuh yang
-dipasangkan yang merupakan pemilik instalasi. Timer di sisi host bisa memakai `VACUUM INTO`
-terhadap basis data aktif:
+Tidak ada perintah CLI untuk snapshot. Timer di sisi host dapat menggunakan `VACUUM INTO` terhadap basis data aktif:
 
 ```bash
 #!/usr/bin/env bash
@@ -306,18 +181,11 @@ for db in "$DATA_DIR"/*/workspace.db; do
 done
 ```
 
-Jalankan sebagai pengguna yang sama yang memiliki direktori data, dari cron atau timer
-systemd, lalu sinkronkan `DEST` ke luar host setelahnya. `VACUUM INTO` memerlukan SQLite
-3.27 atau yang lebih baru.
-
-Tulis di **luar** `<dataDir>/backups/`. Direktori buatan tangan di sana tidak memiliki
-`manifest.json`, jadi aplikasi akan mendaftarkannya sebagai snapshot yang belum diverifikasi dan
-daftar itu berhenti menjadi catatan jujur tentang apa yang dihasilkan server sendiri.
+Jalankan sebagai pengguna yang memiliki direktori data, dari cron atau timer systemd, lalu sinkronkan `DEST` ke luar host setelahnya. `VACUUM INTO` memerlukan SQLite 3.27 atau yang lebih baru. Tulis di **luar** `<dataDir>/backups/`, atau aplikasi akan mencantumkannya sebagai snapshot yang belum terverifikasi.
 
 ### Pangkas snapshot seluruh instalasi yang lama
 
-Anda bisa menghapus snapshot instalasi satu per satu di aplikasi. Untuk kebijakan retensi
-di sisi host, pisahkan direktori cadangan ruang kerja dari snapshot instalasi:
+Untuk kebijakan retensi di sisi host, lewati direktori yang bukan snapshot instalasi:
 
 ```bash
 find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
@@ -325,51 +193,36 @@ find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
   -mtime +30 -exec rm -rf {} +
 ```
 
-Periksa keluaran dari sekali jalan `-print` sebelum menambahkan `-exec`. Simpan lebih dari
-satu: kegagalan yang Anda lindungi sering kali adalah "cadangan terakhir juga bermasalah".
+Periksa keluaran dari sekali jalan `-print` sebelum menambahkan `-exec`. Simpan lebih dari satu: cadangan terakhir sering kali juga bermasalah.
 
 ## Memeriksa bahwa cadangan itu baik
 
-Cadangan yang belum pernah dipulihkan hanyalah dugaan.
-
-Pemeriksaan murah — file bisa dibuka dan halamannya utuh:
+Pemeriksaan cepat, file dapat dibuka dan halamannya utuh:
 
 ```bash
 sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
 ```
 
-Pemeriksaan sungguhan — adopsi file itu. Buat ruang kerja sementara di instalasi
-non-produksi, impor file ruang kerja ke dalamnya, dan lihat apakah space, tiket, serta
-pesan yang Anda harapkan ada di sana. Itu menjalankan jalur yang sama dengan pemulihan
-sungguhan, termasuk pembangunan ulang FTS, dan hanya pemeriksaan itulah yang memberi tahu
-Anda bahwa cadangan itu bisa dipulihkan dan bukan sekadar bisa dibaca.
-
-Lakukan sekali saat Anda menyiapkan cadangan, dan lagi setiap kali Anda mengubah lokasi
-penyimpanannya.
+Pemeriksaan sesungguhnya: pada instalasi non-produksi, impor file ruang kerja ke dalam ruang kerja sementara dan cari space, tiket, dan pesan yang Anda harapkan. Lakukan ini saat Anda menyiapkan cadangan, dan setiap kali Anda mengubah tempat penyimpanannya.
 
 ## Pemecahan masalah
 
 | Gejala                                                                  | Penyebab dan perbaikan                                                                                                            |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Unduhan atau unggahan gagal setelah koneksi berubah                   | Coba lagi pada koneksi terpasang yang aktif. Jalur langsung dan relay sama-sama mendukung transfer file terenkripsi; keduanya tidak membuka fallback HTTP teks polos                          |
-| "Server menolak. Mengunduh ruang kerja memerlukan peran admin ruang kerja. Memulihkan satu ruang kerja memerlukan pemilik server, yang juga harus memiliki ruang kerja tersebut. Snapshot utuh memerlukan pemilik server."                                                     | Peran. Membuat, menampilkan daftar, atau mengunduh snapshot instalasi memerlukan pemilik server. Mengunduh ruang kerja memerlukan admin; memulihkannya memerlukan pemilik server, yang juga harus memiliki ruang kerja itu |
-| "Transfer file belum disiapkan untuk koneksi ini. Hubungkan ulang ke server untuk mengunduh atau mengunggah cadangan." | Koneksi ini ke server tidak memiliki jalur transfer file, sehingga **Unduh** dan unggah dimatikan. Hubungkan ulang ke server, lalu coba lagi |
-| "Hanya pemilik server yang dapat memulihkan cadangan. Anda tetap bisa mengunduhnya." | Pemulihan mengganti basis data ruang kerja di host server, sehingga hanya pemilik server yang memulihkan. Unduh cadangannya dan minta mereka |
-| "Server ini tidak punya permukaan cadangan."                                      | Host tidak memiliki port cadangan yang terpasang — server demo. Operasinya tidak ada alih-alih ditolak                          |
+| "Server menolak. Mengunduh ruang kerja memerlukan peran admin ruang kerja. Memulihkan satu ruang kerja memerlukan pemilik server, yang juga harus memiliki ruang kerja tersebut. Snapshot utuh memerlukan pemilik server." | Peran Anda tidak cukup; lihat [Prasyarat](#prasyarat) |
+| "Transfer file belum disiapkan untuk koneksi ini. Hubungkan ulang ke server untuk mengunduh atau mengunggah cadangan." | Hubungkan ulang ke server, lalu coba lagi |
+| "Hanya pemilik server yang dapat memulihkan cadangan. Anda tetap bisa mengunduhnya." | Unduh cadangannya dan minta pemilik server untuk memulihkannya |
+| "Server ini tidak memiliki permukaan cadangan." | Server demo: cadangan tidak tersedia |
 | "File lebih besar dari yang diterima server."                             | Unggahan dibatasi 8 GiB. Letakkan file di host server dan masukkan path-nya di **File basis data ruang kerja** sebagai gantinya                 |
-| Pemulihan ditolak dan tidak ada yang diganti | File gagal pemeriksaan, dan pesannya menyebutkan yang mana: bukan basis data ruang kerja, rusak, berbeda dari checksum yang dicatat snapshot-nya, ditulis oleh versi server yang lebih baru, atau webhook dan undangannya sudah milik ruang kerja lain di server ini. Gunakan salinan lain, atau perbarui server terlebih dahulu |
-| Snapshot terdaftar sebagai **Belum diverifikasi** | Snapshot itu tidak pernah selesai, atau dibuat sebelum snapshot mencatat checksum. Buat snapshot baru; sementara itu pulihkan file ruang kerja satu per satu darinya |
-| Snapshot menyatakan ada ruang kerja yang tidak terekam                             | Ruang kerja itu belum pernah ditulisi, rusak, atau penyalinannya gagal. Periksa log server                                  |
-| Ruang kerja menyatakan **Ruang kerja ini hanya baca** | Basis datanya gagal pemeriksaan integritas. Tidak ada yang bisa diubah di dalamnya sampai pemilik server memulihkannya dari cadangan |
-| Webhook berhenti tiba setelah ruang kerja pindah ke server lain | Rahasia webhook tidak ikut berpindah bersama basis data. Simpan ulang setiap pemicu webhook dan koneksi sinkronisasi tiket di server baru, lalu berikan URL baru kepada pengirimnya |
+| Pemulihan ditolak dan tidak ada yang diganti | Pesan menyebutkan pemeriksaan mana yang gagal ([semua pemeriksaan](/id-ID/panduan-pengguna/referensi/cadangan/#validasi-workspaceimport)). Gunakan salinan lain, atau perbarui server terlebih dahulu |
+| Webhook berhenti tiba setelah ruang kerja pindah ke server lain | Simpan ulang setiap pemicu webhook dan koneksi sinkronisasi tiket di server baru, lalu berikan URL baru kepada pengirim |
 | Instalasi yang dipulihkan tidak memiliki kredensial forge atau SSO                       | `secrets.json` tidak ada di dalam snapshot. Pulihkan dari tempat Anda menyimpannya, atau hubungkan kembali penyedianya                     |
-| Ruang kerja yang dipulihkan kehilangan gambar yang ditempelkan                            | Blob berada di samping basis data, bukan di dalamnya. Salin juga `<workspaceId>/blobs/`                                     |
+| Ruang kerja yang dipulihkan kehilangan gambar yang ditempelkan | Salin `<workspaceId>/blobs/` juga |
 
 ## Panduan terkait
 
 - [Jalankan server headless](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/): dari mana direktori data berasal
 - [Hubungkan ke server jarak jauh](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-server-jarak-jauh/): koneksi langsung versus melalui relay
-- [Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/): kredensial perangkat yang dipasangkan yang dipakai transfer terenkripsi beserta permintaan sumber daya bertanda tangannya
 
 ## Konsep dan referensi terkait
 

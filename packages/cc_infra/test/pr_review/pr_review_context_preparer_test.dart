@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cc_domain/core/domain/entities/github_user.dart';
 import 'package:cc_domain/core/domain/entities/isolated_repo.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/review_space_association.dart';
@@ -7,10 +8,12 @@ import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_isolation_backend.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/review_studio_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/services/finding_fingerprint.dart';
+import 'package:cc_domain/features/pr_review/domain/services/finding_thread_replies.dart';
 import 'package:cc_domain/features/pr_review/domain/services/review_guidelines.dart';
+import 'package:cc_domain/features/pr_review/domain/usecases/build_github_review_use_case.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_run_snapshot.dart';
@@ -19,6 +22,7 @@ import 'package:cc_infra/src/network/models/github_check_run.dart';
 import 'package:cc_infra/src/network/models/github_commit.dart';
 import 'package:cc_infra/src/network/models/github_pull_request.dart';
 import 'package:cc_infra/src/network/models/github_pull_request_file.dart';
+import 'package:cc_infra/src/network/models/github_review_comment.dart';
 import 'package:cc_infra/src/pr_review/pr_review_context_preparer.dart';
 import 'package:cc_infra/src/pr_review/repo_review_instructions.dart';
 import 'package:rhttp/rhttp.dart';
@@ -137,6 +141,7 @@ void main() {
     Map<String, String> repoFiles = const {},
     List<Message> messages = const [],
     bool fullReview = false,
+    List<GitHubReviewComment>? reviewComments,
   }) async {
     final tmp = Directory.systemTemp.createTempSync('cc_prep_');
     addTearDown(() => tmp.deleteSync(recursive: true));
@@ -164,6 +169,7 @@ void main() {
             checkRuns: const [],
             filesFail: filesLookupFails,
             pullRequest: pullRequest,
+            reviewComments: reviewComments,
           ),
       messaging: _FakeMessaging(messages),
       reviewSpaces: _FakeReviewSpaces(
@@ -548,6 +554,133 @@ void main() {
     expect(pack, contains('marked fixed'));
     expect(pack, isNot(contains('Still open.')));
   });
+
+  group('replies on the pull request to published findings', () {
+    Message finding(String id, String title, {ReviewNodeStatus? status}) =>
+        Message(
+          id: id,
+          spaceId: 'sp-1',
+          conversationId: 'c1',
+          senderId: 'agent-a',
+          senderType: SenderType.agent,
+          content: '$title\nBody.',
+          messageType: MessageType.reviewNode,
+          createdAt: DateTime.utc(2026, 12),
+          metadata: ReviewNodePayload(
+            kind: ReviewNodeKind.bug,
+            priority: ReviewNodePriority.p1,
+            confidence: 0.8,
+            anchor: const ReviewNodeAnchor(
+              filePath: 'lib/a.dart',
+              lineNumber: 3,
+            ),
+            status: status ?? ReviewNodeStatus.open,
+          ).toMetadata(),
+        );
+    String marker(Message m) {
+      final fp = findingNodeFingerprint(
+        content: m.content,
+        payload: ReviewNodePayload.fromMetadata(m.metadata)!,
+      );
+      return '<!-- cc-review: confidence=0.80 '
+          'fingerprint=${encodeReviewCommentFingerprint(fp)} -->';
+    }
+
+    GitHubReviewComment comment(
+      int id,
+      String body, {
+      required String by,
+      int? replyTo,
+    }) => GitHubReviewComment(
+      id: id,
+      body: body,
+      path: 'lib/a.dart',
+      diffHunk: '',
+      inReplyToId: replyTo,
+      user: GitHubUser.fromJson({'login': by, 'id': id}),
+      createdAt: DateTime.utc(2026, 12, 1, 0, id),
+    );
+
+    test('reach the reviewers and the verifier, quoted, without the '
+        'review\'s own comments', () async {
+      final m = finding('m1', 'Validate the id.');
+      final state = await stateFor(
+        files: [changed('lib/a.dart')],
+        messages: [m],
+        pullRequest: GitHubPullRequest.fromJson({
+          'number': 42,
+          'title': 'Parse ids',
+          'user': {'login': 'dana', 'id': 7},
+        }),
+        reviewComments: [
+          comment(1, 'Validate the id.\n${marker(m)}', by: 'usectrl[bot]'),
+          comment(2, 'The caller validates it.', by: 'dana', replyTo: 1),
+          comment(3, 'Checking.', by: 'usectrl[bot]', replyTo: 1),
+          comment(
+            4,
+            '${kReviewBotAttributionLead}lee): bot answer',
+            by: 'lee',
+            replyTo: 1,
+          ),
+          comment(5, 'Unrelated thread', by: 'lee'),
+          comment(6, 'yes', by: 'dana', replyTo: 5),
+        ],
+      );
+      final replies = state[kReviewFindingRepliesStateKey] as String;
+      expect(replies, contains('finding `m1` (open)'));
+      expect(
+        replies,
+        contains(
+          '@dana (the pull request\'s author): "The caller validates it."',
+        ),
+      );
+      expect(replies, isNot(contains('Checking.')));
+      expect(replies, isNot(contains('bot answer')));
+      expect(replies, isNot(contains('yes')));
+      expect(state['review_context_pack'] as String, contains(replies));
+    });
+
+    test('are told on a full review too, and about the finding that still '
+        'stands', () async {
+      final settled = finding(
+        'old',
+        'Validate the id.',
+        status: ReviewNodeStatus.resolved,
+      );
+      final open = finding('new', 'Validate the id.');
+      final state = await stateFor(
+        files: [changed('lib/a.dart')],
+        messages: [settled, open],
+        fullReview: true,
+        reviewComments: [
+          comment(1, marker(open), by: 'usectrl[bot]'),
+          comment(2, 'Still wrong after the last push.', by: 'lee', replyTo: 1),
+        ],
+      );
+      final replies = state[kReviewFindingRepliesStateKey] as String;
+      expect(replies, contains('finding `new` (open)'));
+      expect(replies, contains('@lee: "Still wrong after the last push."'));
+    });
+
+    test('an unreadable forge or a silent thread leaves the key set', () async {
+      final m = finding('m1', 'Validate the id.');
+      final down = await stateFor(
+        files: [changed('lib/a.dart')],
+        messages: [m],
+      );
+      expect(down[kReviewFindingRepliesStateKey], kNoReviewFindingReplies);
+      final silent = await stateFor(
+        files: [changed('lib/a.dart')],
+        messages: [m],
+        reviewComments: [comment(1, marker(m), by: 'usectrl[bot]')],
+      );
+      expect(silent[kReviewFindingRepliesStateKey], kNoReviewFindingReplies);
+      expect(
+        silent['review_context_pack'] as String,
+        isNot(contains('Replies on the pull request')),
+      );
+    });
+  });
 }
 
 class _FakeMessaging implements MessagingRepository {
@@ -572,7 +705,19 @@ class _FakePrClient implements GitHubPrClient {
     required this.checkRuns,
     this.filesFail = false,
     this.pullRequest,
+    this.reviewComments,
   });
+
+  /// Null → the forge cannot list them.
+  final List<GitHubReviewComment>? reviewComments;
+
+  @override
+  Future<List<GitHubReviewComment>> listPullRequestReviewComments(
+    String owner,
+    String repo,
+    int number, {
+    CancelToken? cancelToken,
+  }) async => reviewComments ?? (throw StateError('forge down'));
 
   final GitHubPullRequest? pullRequest;
 

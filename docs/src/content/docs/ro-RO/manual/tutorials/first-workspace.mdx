@@ -2,7 +2,7 @@
 title: Primul tău spațiu de lucru
 description: Creează un spațiu de lucru, înregistrează un repo în el și vezi singur granița de izolare.
 slug: ro-RO/manual/tutoriale/primul-spatiu-de-lucru
-sourceHash: d460acba4d4c2b430d91d55579c849037ff804b1
+sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
 ---
 
 ## Ce vei construi
@@ -14,52 +14,35 @@ La finalul acestui tutorial vei avea:
 - Șase agenți populați, dintre care unul configurat suficient de bine încât să ruleze
 - Un al doilea spațiu de lucru, gol, care demonstrează granița de izolare
 
-Onboarding-ul ți-a creat deja un spațiu de lucru. Acest tutorial creează deliberat unul nou, ca să vezi fiecare parte a procesului.
+Onboarding-ul ți-a creat deja un spațiu de lucru. Acest tutorial creează unul nou, ca să vezi fiecare parte a procesului.
 
-Crearea unui spațiu de lucru necesită proprietarul serverului, persoana care a configurat serverul. Pe un desktop care rulează propriul server, acesta ești tu. Pe serverul altcuiva, **Adaugă spațiu de lucru** afișează „Doar proprietarul serverului poate crea spații de lucru. Cere-i să creeze unul sau cere unui administrator al spațiului de lucru să te invite.” Fă una dintre acestea și urmează restul tutorialului în acel spațiu de lucru. Înregistrarea unui depozit la pasul 2 necesită un administrator al spațiului de lucru, iar al doilea spațiu de lucru de la pasul 4 necesită din nou proprietarul serverului.
+Trebuie să fii proprietarul serverului, persoana care a configurat serverul: doar ea poate crea spații de lucru. Pe un desktop care rulează propriul server, ești tu.
 
-Înainte de a începe, alege un checkout Git care îndeplinește toate aceste trei condiții — pasul de înregistrare refuză orice altceva:
-
-- se află în interiorul unui worktree git
-- are un remote `origin`
-- acel remote indică spre github.com, gitlab.com sau bitbucket.org
+Înainte să începi, alege un checkout Git de pe mașina care rulează serverul, al cărui remote `origin` indică spre github.com, gitlab.com sau bitbucket.org.
 
 ## Pasul 1: Creează un spațiu de lucru
 
 1. Apasă cipul de spațiu de lucru din bara de titlu
 2. Alege **Adaugă spațiu de lucru…**
 3. Introdu un nume care identifică proiectul, cum ar fi „api-service” sau „frontend-v2”
-4. Opțional, alege o siglă
-5. Apasă **Adaugă spațiu de lucru**
+4. Fă clic pe **Adaugă spațiu de lucru**
 
-Control Center trece la noul spațiu de lucru și ajunge în inbox-ul acestuia (`/workspaces/<id>/inbox`).
+Control Center trece la noul spațiu de lucru și te duce la inbox-ul lui. Spațiul de lucru vine cu un agent CEO, cinci specialiști (`qa`, `architect`, `engineer`, `librarian` și `content-synthesizer`) și pipeline-urile integrate.
 
-În spate, serverul publică un eveniment `WorkspaceCreated` și populează spațiul de lucru cu:
-
-- un **agent CEO**, a cărui personă este coordonarea și delegarea
-- cinci specialiști — `qa`, `architect`, `engineer`, `librarian` și `content-synthesizer` — fiecare cu propriile instrucțiuni și skill-uri
-- șabloanele de pipeline încorporate și rândurile lor de trigger
-
-Fiecare spațiu de lucru pe care îl creezi primește toate acestea, nu doar primul.
-
-Confirmă: deschide **Setări → Spațiu de lucru → Agenți**. Șase agenți sunt în listă, fiecare cu un inel de stare gol.
+Confirmă: deschide **Setări → Spațiu de lucru → Agenți**. Șase agenți sunt în listă, fiecare cu un inel de stare gol, pentru că niciunul nu a rulat încă.
 
 ## Pasul 2: Înregistrează un depozit
 
 1. Mergi la **Setări → Spațiu de lucru → Depozite**
 2. Apasă **Adaugă depozit**
-3. Navighează la checkout-ul tău. Dialogul parcurge folderele de pe mașina care rulează `cc_server` — nu de pe clientul tău — și rămâne în interiorul rădăcinilor expuse de acel server (implicit directorul home al utilizatorului său). Un checkout git primește o pictogramă distinctă de folder și o casetă de selectare; un folder obișnuit nu primește niciuna, așa că pot fi selectate doar checkout-urile.
-4. Bifează unul sau mai multe checkout-uri și înregistrează lotul. Selecțiile se păstrează în timp ce navighezi, așa că poți aduna mai multe într-o singură trecere, iar o alegere greșită nu le elimină niciodată pe celelalte.
+3. Caută checkout-ul tău. Dialogul arată folderele de pe mașina care rulează serverul, nu de pe clientul tău.
+4. Selectează checkout-ul și apasă **Adaugă depozit**
 
-Control Center citește remote-ul `origin` al fiecărui checkout, rezolvă proprietarul și depozitul și creează rândul de depozit **în interiorul acestui spațiu de lucru**. Nu există un al doilea pas de legare: înregistrarea este cea care îi stabilește domeniul de aplicare.
-
-Înregistrarea aceluiași checkout într-un alt spațiu de lucru mai târziu creează un al doilea rând de depozit independent, cu id-ul lui propriu. Între spații de lucru, un checkout este identificat prin calea lui din sistemul de fișiere, niciodată prin id.
-
-Confirmă: depozitul apare în listă cu `owner/repo` al lui și ramura curentă.
+Confirmă: depozitul apare în listă cu numele său `owner/repo` și cu forge-ul său.
 
 ## Pasul 3: Fă un agent să poată rula
 
-Cei șase agenți pe care tocmai i-a populat acest spațiu de lucru nu au nici adaptor, nici model. Trimiterea îi rulează pe **Control Center (built-in)** și, fără niciun model setat, cere Anthropic modelul său implicit — așa că funcționează doar dacă ai conectat un cont Anthropic și, dacă ai, rulează pe un model pe care nu l-ai ales. Onboarding-ul de la prima rulare scrie alegerea sa pe fiecare agent din primul spațiu de lucru, o singură dată; un spațiu de lucru pe care îl creezi după aceea pornește cu toți șase nesetați. Setează unul acum.
+Agenții din acest spațiu de lucru nu au încă niciun adaptor și niciun model: onboarding-ul i-a setat doar în primul tău spațiu de lucru. Setează unul acum.
 
 1. Deschide **Setări → Spațiu de lucru → Agenți**
 2. Selectează `engineer` în listă
@@ -68,17 +51,15 @@ Cei șase agenți pe care tocmai i-a populat acest spațiu de lucru nu au nici a
 
 Confirmă: redeschide agentul și cele două câmpuri păstrează alegerile tale.
 
-Fiecare agent își poartă propriul adaptor și model, așa că repetă acest lucru pentru orice alt agent pe care intenționezi să îl folosești. [Creează și configurează un agent](/ro-RO/manual/ghiduri-practice/creeaza-agent/) acoperă restul formularului.
-
 ## Pasul 4: Vezi granița de izolare
 
 Creează un al doilea spațiu de lucru din cipul din bara de titlu, exact ca la pasul 1. Apoi privește-l:
 
 - **Setări → Spațiu de lucru → Depozite** este gol. Depozitul pe care l-ai înregistrat acum un minut nu este acolo.
-- **Setări → Spațiu de lucru → Agenți** conține șase agenți, dar sunt rânduri diferite — adaptorul pe care l-ai setat la pasul 3 a dispărut.
+- **Setări → Spațiu de lucru → Agenți** conține șase agenți, dar sunt alți agenți: adaptorul pe care l-ai setat la pasul 3 nu este setat aici.
 - Lista de spații, tichetele și memoria sunt toate goale.
 
-Nu s-a scurs nimic, pentru că nu există de unde să se scurgă: rândurile fiecărui spațiu de lucru trăiesc în fișierul de bază de date propriu acelui spațiu. O citire între spații de lucru nu este o interogare care este filtrată, ci o interogare care nu are unde să ruleze. Ștergerea unui spațiu de lucru înseamnă ruperea legăturii cu un fișier.
+Fiecare spațiu de lucru își păstrează datele în propria bază de date, așa că nimic dintr-unul nu poate ajunge la celălalt.
 
 Comută înapoi cu cipul din bara de titlu sau deschide **Gestionează spațiile de lucru** ca să le vezi alături.
 

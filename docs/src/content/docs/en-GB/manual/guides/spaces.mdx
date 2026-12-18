@@ -2,28 +2,24 @@
 title: Use spaces
 description: Create spaces, set a conversation's mode, manage participants and autonomy, open conversations and threads and organise spaces in folders.
 slug: en-GB/manual/guides/spaces
-sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
+sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
 ---
 
-This guide shows you how to use spaces. A **space** is the messaging surface in
-Control Center: a workspace-scoped room with one or more participants (you and/or
-agents), owning a copy-on-write worktree per repo it was created for.
-
-One-to-one and many-agent rooms are both just spaces, distinguished only by how
-many participants they have. The one exception is spaces agents open to talk to
-each other — see [Agent-to-agent spaces](#agent-to-agent-spaces) below.
+A **space** is the messaging surface in Control Center: a workspace-scoped room
+with one or more participants (you and/or agents), owning a copy-on-write
+worktree per repo it was created for.
 
 ## Create a space
 
 1. Navigate to **Spaces**
 2. Click the **+** button beside the Spaces heading
-3. Give it a **name** — required. An empty name is refused; the
-   dialog stays open
+3. Give it a **name**
 4. Optionally add agents from the workspace
 5. When the workspace has any repos, pick which ones this space provisions
    worktrees for. All are selected by default; deselecting every repo creates a
    space with nothing checked out
-6. Confirm
+6. Optionally pick a **Folder**
+7. Click **Create**
 
 The repositories you pick also decide who can open the space. Only members who
 hold a read grant on every one of them, and whose own forge sign-in can read
@@ -35,46 +31,35 @@ read, deselect every repo, or keep only repos everyone can read. See
 
 Only an agent answers a message, so a space with no agent in it starts nothing:
 the composer says so and keeps your message until you @-mention an agent, which
-adds it to the space and sends. There is no default runner behind an empty
-space.
+adds it to the space and sends.
 
-Spaces are workspace-scoped: you only see agents from the current workspace and
-a space never surfaces data from another workspace.
-
-Each repo is checked out at `repos/<name>/` inside the space. A repo that ships
-its own agent skills contributes them to whichever agent is working in it — one
-repo's set at a time, swapping as the agent moves. From the composer you can
-reach any of them with `/skill:<repo>:<name>`. See
+Each repo is checked out at `repos/<name>/` inside the space. Skills a repo
+ships are reachable from the composer as `/skill:<repo>:<name>`. See
 [Repo-scoped skills](/en-GB/manual/concepts/agent-model/#repo-scoped-skills).
 
-The surface lives at `/workspaces/<id>/spaces`, and a single space at
-`/workspaces/<id>/spaces/<spaceId>`.
+### While the space is set up
+
+A new space checks out its repositories before agents can work in it. Messages
+you send meanwhile wait and go out once it is ready. **View logs** opens the
+space's **Setup logs**, while setup runs or after it fails; **Retry** starts a
+failed or stopped setup again.
+
+A space started from a ticket works on a branch named by the workspace's
+**Branch name template**, which an admin sets under **Settings → Workspace →
+General** (default `{type}/{ticket-key}-{slug}`).
 
 ## Set a conversation's mode
 
-A new conversation starts in the default mode. Change it from the **mode dropdown** on
-the far left of the composer toolbar — not from the create dialog (which has no
-mode field) and not from the space header.
-
-| Mode            | Effect                                                                                                |
-| --------------- | ----------------------------------------------------------------------------------------------------- |
-| **Agent**       | Full access. The default; `chat` internally, labelled "Agent" in the dropdown                         |
-| **Plan**        | Read and research only; the deliverable is a typed plan                                               |
-| **Orchestrate** | Read and research plus a single `propose_orchestration` verb; the plan runs only after you approve it |
-
-Shift+Tab toggles between plan and agent mode without opening the dropdown.
-
-A fourth mode, **review**, exists but is not offered in the dropdown — it is
-applied automatically to a pull request's review conversations.
+A new conversation starts in **Agent** mode. Change it from the mode dropdown on
+the far left of the composer toolbar, or press Shift+Tab to toggle between plan
+and agent mode.
 
 The mode is stored on the conversation, so the same agent can be in plan mode in one conversation and agent mode in another, in the same space. The dropdown changes only the conversation whose composer you are in.
 
 :::caution[Watch for the enforcement badge]
 A badge appears beside the mode dropdown when the space's agents run on an
 adapter that cannot enforce the mode you picked. Only the built-in Control Center
-harness filters the tool surface and gates every call; Claude Code and ACP
-adapters receive the mode as a request their runner may or may not honour. No
-badge means "no claim is being made", not "verified safe".
+harness filters the tool surface and gates every call.
 :::
 
 See [Modes](/en-GB/manual/concepts/modes/) for the full model.
@@ -82,38 +67,30 @@ See [Modes](/en-GB/manual/concepts/modes/) for the full model.
 ## Manage participants and per-agent autonomy
 
 Click the people icon in the space header to open **Manage participants**. For
-each agent already in the space you can:
-
-- Remove it from the space
-- Set its **Autonomy** for this space: **Default**, **Propose only**, **Act with
-  approval** or **Act freely**
+each agent already in the space you can remove it, or set its **Autonomy** for
+this space: **Default**, **Propose only**, **Act with approval** or **Act
+freely**.
 
 The autonomy dial is per (space, agent), so an agent you trust in one room can be
 held to propose-only in another.
 
-## React to a message
-
-Hover a message and click the smile icon to open the reaction palette. It is a
-fixed set of six: 👍 👎 🎉 ❤️ 👀 ✅. There is no free emoji picker — tapping one
-toggles it for you and the aggregated chips appear below the message.
-
 ## Open a conversation
 
-A space hosts several conversations at once and they are flat equals — there is
-no primary one. A space always keeps at least one live conversation: you cannot
-archive the last active one, and opening a space that has none yet mints an
-untitled standing conversation.
+A space hosts several conversations at once, each with its own history, agent
+sessions and mode, all sharing the space's worktrees. Use one to run parallel
+work with the same agent and worktree.
 
-Conversations appear as editor tabs, and as nested rows under the space in the
-sidebar once there is more than one. **New conversation** lives in the editor's
-new-tab menu and creates an untitled conversation with no title prompt — the
-Content synthesizer agent names it after the first message. Use one to run parallel work with
-the same agent and worktree.
+**New conversation** lives in the editor's new-tab menu and creates an untitled
+conversation; the Content synthesizer agent names it after the first message.
 
-Each conversation keeps its own message history, agent sessions and mode while sharing
-the space's worktrees. Closing a tab hides it; **Archive
-conversation** (sidebar row or the chat tab's context menu) archives only that
-conversation.
+Closing a conversation's tab archives it, unless it is the space's last active
+conversation or an agent is still working in it. Press Cmd+Shift+T
+(Ctrl+Shift+T on Windows and Linux) to reopen the tab you just closed, or pick
+**Archived conversations** in the new-tab menu to bring back an older one.
+
+Read state belongs to each conversation, and to you: reading one conversation
+leaves the others in the space unread, and another member reading it does not
+clear it for you.
 
 ## Start a thread
 
@@ -121,23 +98,9 @@ Hover any message and choose **Start thread**. That opens a conversation
 anchored to that message: the anchor seeds the new conversation's agent context
 with one line and the parent's history is **not** copied.
 
-Once a thread has replies, the message it hangs off grows a row underneath it —
-the faces of who has spoken, the reply count and when the last reply landed.
-That row is the way back in: clicking it opens (or focuses) the thread's tab. It
-is the only trace a thread leaves in the stream it branched from, which is why
-it is there at all.
-
-A thread's tab is titled `Thread: <name>` and carries the branch glyph, so two
-tabs on the same space are never mistaken for each other.
-
-Threads never nest — anchoring to a message that already sits inside a thread is
-refused. The conversation header links back to the anchor message. Deleting the
-anchor message deletes the thread, and archiving the parent conversation does not
-block its existing threads.
-
-## Read state
-
-Read state belongs to each conversation, and to you: reading one conversation leaves the others in the space unread, and another member reading it does not clear it for you. A conversation is read once you reach its newest message. A space shows the unread dot while any of its conversations is unread; archived conversations never count. When conversations are listed under the space, the dot sits on the conversation that has unseen work rather than on the parent row.
+Once a thread has replies, the message it hangs off shows who has spoken, the
+reply count and when the last reply landed. Click that row to open the thread's
+tab. Threads never nest, and deleting the anchor message deletes the thread.
 
 ## Organise spaces in folders
 
@@ -146,7 +109,8 @@ Folders group spaces in the sidebar by whatever fits your work: a project, a fea
 Right-click a folder (or use the control that appears on hover) to:
 
 - **Pin folder** to keep it at the top of your list.
-- **Rename folder** or **Customise…** to give it an icon, an emoji or a one- or two-letter monogram, and a colour.
+- **Rename folder** or **Customise…** to give it an icon, an emoji or a
+  monogram of one to three letters, and a colour.
 - **Share…** to open it to people or to the whole workspace.
 - **Move up** / **Move down** to reorder it.
 - **Delete folder**. Its spaces stay, unfiled, unless you tick the box that deletes them too.
@@ -169,20 +133,17 @@ The sort button above the list orders spaces, inside each folder and below them,
 
 ### Let an agent organise it
 
-Ask an agent in any conversation, for example "group my spaces by repository and pin the release folder". It uses `list_space_folders` and `organise_space_folders` to create, restyle and delete folders, file spaces and set your sort and order, and the sidebar updates as it works. An agent acts with your rights on folders and with two limits of its own: it never shares a folder, and it cannot make a move that would change who can read a space. Those stay with you.
+Ask an agent in any conversation, for example "group my spaces by repository
+and pin the release folder", and the sidebar updates as it works. An agent
+acts with your rights on folders and with two limits of its own: it never
+shares a folder, and it cannot make a move that would change who can read a
+space. Those stay with you.
 
 ## Agent-to-agent spaces
 
 Spaces that agents open to talk to each other are sectioned separately in the
-sidebar under **Agents**, collapsed by default and rendered muted. They never bump
-your unread badge — agent chatter is quiet by construction, not by a setting
-you have to find.
-
-A space's kind is one of five values: `topic` (the default for anything you
-create), `agentPeer`, `system` (pipeline-managed), `pr` (created when a PR
-surface needs a worktree anchor and hidden from the sidebar until it has
-messages) and `slack` (created by the chat bridge for a Slack thread or bot DM,
-and treated as an ordinary human conversation).
+sidebar under **Agents**, collapsed by default and rendered muted. They never
+raise your unread badge.
 
 ## Related guides
 

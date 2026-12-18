@@ -3,12 +3,16 @@ import 'dart:convert';
 import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_input.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_trigger.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/call_pipeline_fields.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_config_editor.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/node_config_section.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_field_label.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,6 +88,20 @@ Future<void> _pumpEditor(WidgetTester tester, NodeConfigEditor editor) async {
   addTearDown(() => tester.view.resetPhysicalSize());
   await tester.pumpWidget(testWrap(editor));
   await tester.pumpAndSettle();
+  await _openAllSections(tester);
+}
+
+/// Opens every section that starts closed, so a test can reach its fields.
+Future<void> _openAllSections(WidgetTester tester) async {
+  final closed = tester
+      .widgetList<NodeConfigSection>(find.byType(NodeConfigSection))
+      .where((s) => !s.expanded)
+      .map((s) => s.id)
+      .toList();
+  for (final id in closed) {
+    await tester.tap(find.byKey(NodeConfigSection.headerKey(id)));
+    await tester.pumpAndSettle();
+  }
 }
 
 /// Enters text into the field labelled [labelText], using the inner
@@ -129,9 +147,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: _step(),
+          nodeType: null,
           allSteps: _allSteps(_step()),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -145,9 +167,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: _step(),
+          nodeType: null,
           allSteps: _allSteps(_step()),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -162,9 +188,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: _step(),
+          nodeType: null,
           allSteps: _allSteps(_step()),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () => deleted = true,
         ),
@@ -188,15 +218,19 @@ void main() {
         tester,
         NodeConfigEditor(
           step: _step(),
+          nodeType: null,
           allSteps: _allSteps(_step()),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
       );
 
-      expect(find.text('Label'), findsOneWidget);
+      expect(find.text('Name'), findsOneWidget);
     });
 
     testWidgets('shows input keys field', (tester) async {
@@ -204,9 +238,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: _step(),
+          nodeType: null,
           allSteps: _allSteps(_step()),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -215,20 +253,497 @@ void main() {
       expect(find.text('Input keys (comma-separated)'), findsOneWidget);
     });
 
-    testWidgets('shows advanced section with all fields', (tester) async {
+    testWidgets('rare settings start closed and say how many are set', (
+      tester,
+    ) async {
+      final step = PipelineStepDefinition(
+        id: 'step-1',
+        kind: StepKind.listen,
+        bodyKey: 'pipeline.notify',
+        config: const PipelineNodeConfig(
+          timeoutMs: 5000,
+          continueOnFail: true,
+          reducer: 'append',
+        ),
+      );
+      tester.view.physicalSize = Size(
+        400 * tester.view.devicePixelRatio,
+        4000 * tester.view.devicePixelRatio,
+      );
+      addTearDown(() => tester.view.resetPhysicalSize());
+      await tester.pumpWidget(
+        testWrap(
+          NodeConfigEditor(
+            step: step,
+            nodeType: null,
+            allSteps: [step],
+            inputs: const [],
+            workspaceAgents: const [],
+            workspaceRepos: const [],
+            workspaceSpaces: const [],
+            callablePipelines: const [],
+            onChange: (_) {},
+            onDelete: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Everyday sections are open, the rare ones closed.
+      expect(find.text('Name').hitTestable(), findsOneWidget);
+      expect(find.text('Output key').hitTestable(), findsOneWidget);
+      expect(find.text('Timeout (ms)').hitTestable(), findsNothing);
+      expect(find.text('Reducer').hitTestable(), findsNothing);
+      // A closed header still says something inside has a value.
+      expect(find.text('2 set'), findsOneWidget);
+      expect(find.text('1 set'), findsOneWidget);
+
+      await tester.tap(find.byKey(NodeConfigSection.headerKey('failure')));
+      await tester.pumpAndSettle();
+      expect(find.text('Timeout (ms)').hitTestable(), findsOneWidget);
+      expect(find.text('Reducer').hitTestable(), findsNothing);
+    });
+
+    testWidgets('sections lay out and toggle right to left', (tester) async {
+      tester.view.physicalSize = Size(
+        400 * tester.view.devicePixelRatio,
+        4000 * tester.view.devicePixelRatio,
+      );
+      addTearDown(() => tester.view.resetPhysicalSize());
+      await tester.pumpWidget(
+        testWrap(
+          NodeConfigEditor(
+            step: _step(),
+            nodeType: null,
+            allSteps: _allSteps(_step()),
+            inputs: const [],
+            workspaceAgents: const [],
+            workspaceRepos: const [],
+            workspaceSpaces: const [],
+            callablePipelines: const [],
+            onChange: (_) {},
+            onDelete: () {},
+          ),
+          textDirection: TextDirection.rtl,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final header = find.byKey(NodeConfigSection.headerKey('failure'));
+      // The chevron leads, so it sits at the right edge.
+      expect(
+        tester
+            .getCenter(find.descendant(of: header, matching: find.byType(Icon)))
+            .dx,
+        greaterThan(tester.getCenter(header).dx),
+      );
+      await tester.tap(header);
+      await tester.pumpAndSettle();
+      expect(find.text('Timeout (ms)').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('an agent node shows the space it works in', (tester) async {
+      final opener = PipelineStepDefinition(
+        id: 'space',
+        kind: StepKind.listen,
+        bodyKey: 'messaging.createSpace',
+        config: const PipelineNodeConfig(
+          label: 'Open room',
+          outputKey: 'pipeline_space_id',
+        ),
+      );
+      final agent = PipelineStepDefinition(
+        id: 'review',
+        kind: StepKind.listen,
+        bodyKey: 'conversation.promptAgent',
+        config: const PipelineNodeConfig(
+          extras: {'spaceId': '{{pipeline_space_id}}'},
+        ),
+      );
       await _pumpEditor(
         tester,
         NodeConfigEditor(
-          step: _step(),
-          allSteps: _allSteps(_step()),
+          step: agent,
+          nodeType: null,
+          allSteps: [opener, agent],
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
       );
 
-      expect(find.text('Advanced'), findsOneWidget);
+      expect(find.text('Space'), findsOneWidget);
+      expect(find.text('Opened by Open room'), findsOneWidget);
+      expect(find.textContaining('This node needs a space'), findsNothing);
+    });
+
+    testWidgets('an agent node with no space says so, and keeps it unset', (
+      tester,
+    ) async {
+      PipelineStepDefinition? emitted;
+      final agent = PipelineStepDefinition(
+        id: 'review',
+        kind: StepKind.listen,
+        bodyKey: 'conversation.promptAgent',
+        config: const PipelineNodeConfig(),
+      );
+      await _pumpEditor(
+        tester,
+        NodeConfigEditor(
+          step: agent,
+          nodeType: null,
+          allSteps: [agent],
+          inputs: const [],
+          workspaceAgents: const [],
+          workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
+          onChange: (s) => emitted = s,
+          onDelete: () {},
+        ),
+      );
+
+      expect(find.textContaining('This node needs a space'), findsOneWidget);
+      await _enterFTextField(tester, 'Name', 'Reviewer');
+      expect(emitted!.config.spaceId, isNull);
+    });
+
+    testWidgets('editing an agent node keeps the space it had', (tester) async {
+      PipelineStepDefinition? emitted;
+      final agent = PipelineStepDefinition(
+        id: 'review',
+        kind: StepKind.listen,
+        bodyKey: 'conversation.promptAgent',
+        config: const PipelineNodeConfig(extras: {'spaceId': '{{other_room}}'}),
+      );
+      await _pumpEditor(
+        tester,
+        NodeConfigEditor(
+          step: agent,
+          nodeType: null,
+          allSteps: [agent],
+          inputs: const [],
+          workspaceAgents: const [],
+          workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
+          onChange: (s) => emitted = s,
+          onDelete: () {},
+        ),
+      );
+
+      // A reference nothing offers is shown as itself, not hidden.
+      expect(find.text('{{other_room}}'), findsOneWidget);
+      await _enterFTextField(tester, 'Name', 'Reviewer');
+      expect(emitted!.config.spaceId, '{{other_room}}');
+    });
+
+    testWidgets('a sub-pipeline node picks its pipeline and sets its inputs', (
+      tester,
+    ) async {
+      PipelineStepDefinition? emitted;
+      final step = PipelineStepDefinition(
+        id: 'call',
+        kind: StepKind.listen,
+        bodyKey: 'flow.callPipeline',
+        config: const PipelineNodeConfig(
+          extras: {
+            'pipelineId': 'child',
+            'inputs': {'pr_number': '{{pr_number}}', 'extra': 'x'},
+          },
+        ),
+      );
+      await _pumpEditor(
+        tester,
+        NodeConfigEditor(
+          step: step,
+          nodeType: null,
+          allSteps: [step],
+          inputs: const [],
+          workspaceAgents: const [],
+          workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: [
+            PipelineDefinition(
+              pipelineId: 'child',
+              workspaceId: 'ws',
+              name: 'Review one PR',
+              steps: const [],
+              inputs: [
+                PipelineInput(key: 'pr_number'),
+                PipelineInput(key: 'focus'),
+              ],
+            ),
+          ],
+          onChange: (s) => emitted = s,
+          onDelete: () {},
+        ),
+      );
+
+      expect(find.text('Sub-pipeline'), findsOneWidget);
+      expect(find.text('Review one PR'), findsOneWidget);
+      expect(find.text('This step needs a pipeline to run.'), findsNothing);
+      // The declared inputs each have a row; the undeclared one keeps its own.
+      expect(find.text('{{pr_number}}'), findsWidgets);
+      expect(find.text('extra'), findsOneWidget);
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(CallPipelineFields.inputKey('focus')),
+          matching: find.byType(EditableText),
+        ),
+        'Security of {{repo}}',
+      );
+      await tester.pump();
+      expect(emitted!.config.extras['pipelineId'], 'child');
+      expect(emitted!.config.extras['inputs'], {
+        'pr_number': '{{pr_number}}',
+        'focus': 'Security of {{repo}}',
+        'extra': 'x',
+      });
+
+      await tester.tap(find.byIcon(AppIcons.x));
+      await tester.pump();
+      expect(emitted!.config.extras['inputs'], {
+        'pr_number': '{{pr_number}}',
+        'focus': 'Security of {{repo}}',
+      });
+    });
+
+    testWidgets('a sub-pipeline node keeps its inputs when the pipelines '
+        'arrive late or another is picked', (tester) async {
+      PipelineStepDefinition? emitted;
+      final step = PipelineStepDefinition(
+        id: 'call',
+        kind: StepKind.listen,
+        bodyKey: 'flow.callPipeline',
+        config: const PipelineNodeConfig(
+          extras: {
+            'pipelineId': 'child',
+            'inputs': {'pr_number': '{{pr_number}}'},
+          },
+        ),
+      );
+      PipelineDefinition pipeline(String id, String name, String input) =>
+          PipelineDefinition(
+            pipelineId: id,
+            workspaceId: 'ws',
+            name: name,
+            steps: const [],
+            inputs: [PipelineInput(key: input)],
+          );
+      NodeConfigEditor editor(List<PipelineDefinition> pipelines) =>
+          NodeConfigEditor(
+            step: step,
+            nodeType: null,
+            allSteps: [step],
+            inputs: const [],
+            workspaceAgents: const [],
+            workspaceRepos: const [],
+            workspaceSpaces: const [],
+            callablePipelines: pipelines,
+            onChange: (s) => emitted = s,
+            onDelete: () {},
+          );
+      String declared(String name) => tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(CallPipelineFields.inputKey(name)),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text;
+
+      // Before the pipelines load, the set input is a free row.
+      await _pumpEditor(tester, editor(const []));
+      expect(
+        find.byKey(CallPipelineFields.inputKey('pr_number')),
+        findsNothing,
+      );
+      expect(find.text('pr_number'), findsOneWidget);
+
+      await tester.pumpWidget(
+        testWrap(
+          editor([
+            pipeline('child', 'Review one PR', 'pr_number'),
+            pipeline('other', 'Triage', 'ticket'),
+          ]),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(declared('pr_number'), '{{pr_number}}');
+      expect(tester.takeException(), isNull);
+
+      // Picking another pipeline keeps the value, now under its own name.
+      await tester.tap(find.text('Review one PR'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Triage').last);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(emitted!.config.extras['pipelineId'], 'other');
+      expect(emitted!.config.extras['inputs'], {'pr_number': '{{pr_number}}'});
+      expect(declared('ticket'), '');
+    });
+
+    testWidgets('a sub-pipeline node with no pipeline says so', (tester) async {
+      final step = PipelineStepDefinition(
+        id: 'call',
+        kind: StepKind.listen,
+        bodyKey: 'flow.callPipeline',
+        config: const PipelineNodeConfig(extras: {'pipelineId': ''}),
+      );
+      await _pumpEditor(
+        tester,
+        NodeConfigEditor(
+          step: step,
+          nodeType: null,
+          allSteps: [step],
+          inputs: const [],
+          workspaceAgents: const [],
+          workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
+          onChange: (_) {},
+          onDelete: () {},
+        ),
+      );
+      expect(find.text('This step needs a pipeline to run.'), findsOneWidget);
+    });
+
+    testWidgets('a notification node edits its title and message', (
+      tester,
+    ) async {
+      PipelineStepDefinition? emitted;
+      final step = PipelineStepDefinition(
+        id: 'n',
+        kind: StepKind.listen,
+        bodyKey: 'pipeline.notify',
+        config: const PipelineNodeConfig(
+          extras: {'title': 'Pipeline complete', 'body': ''},
+        ),
+      );
+      await _pumpEditor(
+        tester,
+        NodeConfigEditor(
+          step: step,
+          nodeType: null,
+          allSteps: [step],
+          inputs: const [],
+          workspaceAgents: const [],
+          workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
+          onChange: (s) => emitted = s,
+          onDelete: () {},
+        ),
+      );
+
+      expect(find.text('Notification'), findsOneWidget);
+      expect(find.text('Pipeline complete'), findsWidgets);
+      await _enterFTextField(tester, 'Message', 'Review of {{pr_title}} done');
+      expect(emitted!.config.extras['body'], 'Review of {{pr_title}} done');
+      expect(emitted!.config.extras['title'], 'Pipeline complete');
+      await _enterFTextField(tester, 'Title', '');
+      expect(emitted!.config.extras.containsKey('title'), isFalse);
+    });
+
+    testWidgets('a loop node edits its list, item name, agent and prompt', (
+      tester,
+    ) async {
+      PipelineStepDefinition? emitted;
+      final step = PipelineStepDefinition(
+        id: 'n',
+        kind: StepKind.listen,
+        bodyKey: 'flow.forEach',
+        config: const PipelineNodeConfig(
+          extras: {
+            'iterableKey': 'items',
+            'itemKey': 'item',
+            'spaceId': '{{pipeline_space_id}}',
+          },
+        ),
+      );
+      await _pumpEditor(
+        tester,
+        NodeConfigEditor(
+          step: step,
+          nodeType: null,
+          allSteps: [step],
+          inputs: const [],
+          workspaceAgents: const [],
+          workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
+          onChange: (s) => emitted = s,
+          onDelete: () {},
+        ),
+      );
+
+      expect(find.text('Agent'), findsOneWidget);
+      expect(find.text('Prompt template'), findsOneWidget);
+      await _enterFTextField(tester, 'List to loop over', 'files');
+      expect(emitted!.config.extras['iterableKey'], 'files');
+      expect(emitted!.config.extras['itemKey'], 'item');
+      expect(emitted!.config.spaceId, '{{pipeline_space_id}}');
+    });
+
+    testWidgets('gate and team nodes show the prompt they send', (
+      tester,
+    ) async {
+      for (final body in ['human.gate', 'team.dispatch']) {
+        final step = PipelineStepDefinition(
+          id: 'n-$body',
+          kind: StepKind.listen,
+          bodyKey: body,
+          config: const PipelineNodeConfig(),
+        );
+        await _pumpEditor(
+          tester,
+          NodeConfigEditor(
+            step: step,
+            nodeType: null,
+            allSteps: [step],
+            inputs: const [],
+            workspaceAgents: const [],
+            workspaceRepos: const [],
+            workspaceSpaces: const [],
+            callablePipelines: const [],
+            onChange: (_) {},
+            onDelete: () {},
+          ),
+        );
+        expect(find.text('Prompt template'), findsOneWidget, reason: body);
+        expect(find.text('Space'), findsOneWidget, reason: body);
+      }
+    });
+
+    testWidgets('rare settings sit in their own sections with all fields', (
+      tester,
+    ) async {
+      await _pumpEditor(
+        tester,
+        NodeConfigEditor(
+          step: _step(),
+          nodeType: null,
+          allSteps: _allSteps(_step()),
+          inputs: const [],
+          workspaceAgents: const [],
+          workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
+          onChange: (_) {},
+          onDelete: () {},
+        ),
+      );
+
+      expect(find.text('Timeout and retries'), findsOneWidget);
+      expect(find.text('Output rules'), findsOneWidget);
       expect(find.text('Reducer'), findsOneWidget);
       expect(find.text('Timeout (ms)'), findsOneWidget);
       expect(find.text('Retry attempts'), findsOneWidget);
@@ -252,9 +767,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: [agent],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -273,9 +792,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -295,9 +818,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -316,9 +843,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -336,9 +867,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -362,9 +897,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (value) => updated = value,
           onDelete: () {},
         ),
@@ -376,19 +915,11 @@ void main() {
         ),
         matching: find.byType(CcTextField),
       );
-      await _enterFTextField(
-        tester,
-        'Delete backups older than (days)',
-        '0',
-      );
+      await _enterFTextField(tester, 'Delete backups older than (days)', '0');
       expect(tester.widget<CcTextField>(retention).errorText, isNotNull);
       expect(updated!.config.extras['retentionDays'], 30);
 
-      await _enterFTextField(
-        tester,
-        'Delete backups older than (days)',
-        '45',
-      );
+      await _enterFTextField(tester, 'Delete backups older than (days)', '45');
       expect(tester.widget<CcTextField>(retention).errorText, isNull);
       expect(updated!.config.extras['retentionDays'], 45);
     });
@@ -403,15 +934,19 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
       );
 
-      expect(find.text('Kind'), findsOneWidget);
+      expect(find.text('Start when'), findsOneWidget);
     });
 
     testWidgets('join kind shows kind selector', (tester) async {
@@ -420,15 +955,19 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
       );
 
-      expect(find.text('Kind'), findsOneWidget);
+      expect(find.text('Start when'), findsOneWidget);
     });
 
     testWidgets('trigger kind does NOT show kind selector', (tester) async {
@@ -437,15 +976,19 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
       );
 
-      expect(find.text('Kind'), findsNothing);
+      expect(find.text('Start when'), findsNothing);
     });
 
     testWidgets('router kind does NOT show kind selector', (tester) async {
@@ -454,15 +997,19 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
       );
 
-      expect(find.text('Kind'), findsNothing);
+      expect(find.text('Start when'), findsNothing);
     });
 
     testWidgets('terminal kind does NOT show kind selector', (tester) async {
@@ -471,15 +1018,19 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
       );
 
-      expect(find.text('Kind'), findsNothing);
+      expect(find.text('Start when'), findsNothing);
     });
 
     // -----------------------------------------------------------------------
@@ -493,9 +1044,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: current,
+          nodeType: null,
           allSteps: [current, upstream],
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -517,15 +1072,19 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
       );
 
-      await _enterFTextField(tester, 'Label', 'New Label');
+      await _enterFTextField(tester, 'Name', 'New Label');
 
       expect(updated, isNotNull);
       expect(updated!.config.label, 'New Label');
@@ -540,9 +1099,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -565,9 +1128,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -585,9 +1152,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -605,9 +1176,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -627,9 +1202,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -648,9 +1227,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -668,15 +1251,19 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
       );
 
-      await _enterFTextField(tester, 'Label', '   ');
+      await _enterFTextField(tester, 'Name', '   ');
 
       expect(updated!.config.label, isNull);
     });
@@ -692,9 +1279,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -718,9 +1309,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -753,15 +1348,20 @@ void main() {
         tester,
         NodeConfigEditor(
           step: stepWithEdge,
+          nodeType: null,
           allSteps: [router, stepWithEdge],
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
       );
 
-      expect(find.text('Route keys'), findsOneWidget);
+      expect(find.text('When it runs'), findsOneWidget);
+      expect(find.textContaining('Route key from'), findsOneWidget);
     });
 
     testWidgets('route key field label includes upstream step label', (
@@ -785,9 +1385,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: stepWithEdge,
+          nodeType: null,
           allSteps: [router, stepWithEdge],
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -803,15 +1407,19 @@ void main() {
         tester,
         NodeConfigEditor(
           step: current,
+          nodeType: null,
           allSteps: [current, router],
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
       );
 
-      expect(find.text('Route keys'), findsNothing);
+      expect(find.textContaining('Route key from'), findsNothing);
     });
 
     // -----------------------------------------------------------------------
@@ -832,9 +1440,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step1,
+          nodeType: null,
           allSteps: _allSteps(step1),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -845,9 +1457,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step2,
+          nodeType: null,
           allSteps: _allSteps(step2),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -869,9 +1485,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -902,9 +1522,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -923,9 +1547,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -945,9 +1573,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -978,9 +1610,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: [agent1, agent2],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -1003,9 +1639,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -1027,9 +1667,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -1051,9 +1695,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -1075,9 +1723,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -1097,9 +1749,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: _step(),
+          nodeType: null,
           allSteps: _allSteps(_step()),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -1128,9 +1784,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: stepWithEdge,
+          nodeType: null,
           allSteps: [router, stepWithEdge],
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -1161,9 +1821,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: stepWithEdge,
+          nodeType: null,
           allSteps: [router, stepWithEdge],
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -1187,9 +1851,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -1211,9 +1879,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => updated = s,
           onDelete: () {},
         ),
@@ -1230,9 +1902,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -1251,9 +1927,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -1274,9 +1954,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -1295,9 +1979,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -1314,9 +2002,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -1339,9 +2031,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -1367,9 +2063,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: spaceStep,
+          nodeType: null,
           allSteps: _allSteps(spaceStep),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: repos,
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -1381,9 +2081,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: agentStep,
+          nodeType: null,
           allSteps: _allSteps(agentStep),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: repos,
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -1399,9 +2103,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: bashStep,
+          nodeType: null,
           allSteps: _allSteps(bashStep),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: repos,
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -1417,9 +2125,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: _step(bodyKey: 'messaging.createSpace'),
+          nodeType: null,
           allSteps: const [],
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: repos,
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => emitted = s,
           onDelete: () {},
         ),
@@ -1445,9 +2157,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: _step(bodyKey: 'messaging.createSpace'),
+          nodeType: null,
           allSteps: const [],
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: repos,
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => emitted = s,
           onDelete: () {},
         ),
@@ -1472,9 +2188,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: repos,
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => emitted = s,
           onDelete: () {},
         ),
@@ -1506,9 +2226,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: repos,
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => emitted = s,
           onDelete: () {},
         ),
@@ -1539,9 +2263,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: repos,
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -1571,9 +2299,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: spaceStep,
+          nodeType: null,
           allSteps: _allSteps(spaceStep),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -1590,9 +2322,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: agentStep,
+          nodeType: null,
           allSteps: _allSteps(agentStep),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -1609,9 +2345,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => emitted = s,
           onDelete: () {},
         ),
@@ -1649,9 +2389,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => emitted = s,
           onDelete: () {},
         ),
@@ -1672,7 +2416,7 @@ void main() {
 
     testWidgets('the space node names the room it opens', (tester) async {
       // The room's name used to be reachable only by hand-editing extras, so a
-      // template's rooms were all called whatever their node label happened to
+      // pipeline's rooms were all called whatever their node label happened to
       // be — which is also the canvas caption, and the two are not the same
       // thing.
       PipelineStepDefinition? emitted;
@@ -1681,9 +2425,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => emitted = s,
           onDelete: () {},
         ),
@@ -1709,9 +2457,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (s) => emitted = s,
           onDelete: () {},
         ),
@@ -1735,9 +2487,13 @@ void main() {
         tester,
         NodeConfigEditor(
           step: step,
+          nodeType: null,
           allSteps: _allSteps(step),
+          inputs: const [],
           workspaceAgents: const [],
           workspaceRepos: const [],
+          workspaceSpaces: const [],
+          callablePipelines: const [],
           onChange: (_) {},
           onDelete: () {},
         ),
@@ -1759,7 +2515,10 @@ Future<void> _enterRepoBranch(
   final row = find
       .ancestor(of: find.text(repoLabel), matching: find.byType(Row))
       .first;
-  final editable = find.descendant(of: row, matching: find.byType(EditableText));
+  final editable = find.descendant(
+    of: row,
+    matching: find.byType(EditableText),
+  );
   await tester.showKeyboard(editable);
   tester.testTextInput.updateEditingValue(
     TextEditingValue(

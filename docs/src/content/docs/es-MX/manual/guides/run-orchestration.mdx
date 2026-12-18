@@ -2,114 +2,46 @@
 title: Ejecutar una orquestación
 description: Pídele un plan a un orquestador, revísalo y edítalo en Plan Studio, apruébalo una sola vez y deja que un pipeline generado haga el trabajo.
 slug: es-MX/manual/guias/ejecutar-orquestacion
-sourceHash: 551c61fa3c5c540de1e9eabdd94511c8ab324a4b
+sourceHash: 5c79a43b4578f8f39ca71a51b8c12d41f4ce183f
 ---
 
-Esta guía te muestra cómo convertir un objetivo grande en un plan de todo el
-equipo que se ejecuta solo. Consulta
-[Orquestación](/es-MX/manual/conceptos/orquestacion/) para saber cómo funciona.
-
-## Cuándo usar una orquestación
-
-Recurre a una orquestación cuando la petición es más grande que un solo agente y
-todavía no conoces los pasos exactos. Para una sola tarea, envía un mensaje a un
-agente en un [espacio](/es-MX/manual/guias/chatear-con-agente/); para un proceso
-que puedes detallar a mano, crea una
-[plantilla de pipeline](/es-MX/manual/guias/crear-pipeline/).
+Recurre a una orquestación cuando la petición es mayor que un solo agente y todavía no conoces los pasos exactos. Para una sola tarea, envía un mensaje a un agente en un [espacio](/es-MX/manual/guias/chatear-con-agente/); para un proceso que puedas detallar a mano, crea un [pipeline](/es-MX/manual/guias/crear-pipeline/). Para saber cómo funciona la orquestación, consulta [Orquestación](/es-MX/manual/conceptos/orquestacion/).
 
 ## Paso 1: Pide el plan
 
-1. Abre (o crea) un espacio y un **ticket de anclaje**. Toda propuesta requiere
-   uno (`propose_orchestration` toma `ticket_id`); el espacio compartido proviene
-   de ese ticket.
-2. Opcionalmente, cambia el desplegable de modo del compositor a
-   **Orquestación**. Ese modo limita al agente a leer y proponer —memoria, el
-   grafo de código, lecturas de repos y tickets, `propose_orchestration` y las
-   herramientas de playbook—, así que no puede ponerse a escribir código en
-   lugar de planificar.
+1. Abre (o crea) un espacio y un **ticket de anclaje**. Cada propuesta se hace sobre uno, y el espacio compartido proviene de ese ticket.
+2. Opcionalmente, cambia el modo de la conversación a **Orquestar**, para que el agente planifique en lugar de escribir código (consulta [Modos](/es-MX/manual/conceptos/modos/)).
 3. Menciona con @ a tu orquestador (normalmente el agente CEO) y expón el
    objetivo en lenguaje llano:
 
 > @ceo Investiga el panorama competitivo de una grabadora de reuniones
 > offline-first y escribe un documento de posicionamiento de una página.
 
-El orquestador responde con una **tarjeta de propuesta** estructurada en el
-espacio: los roles que necesita, el trabajo desglosado en subtickets, una fase
-opcional de investigación y debate, un paso de síntesis que produce el
-entregable y un presupuesto.
-
-Como la propuesta es un objeto tipado, la aplicación la valida (roles bien
-formados, esquemas de salida declarados, un DAG sin ciclos) antes de que se
-ejecute nada. Una propuesta que no supera la validación no se puede aprobar.
-
 ## Paso 2: Revisa y edita la propuesta
 
-La tarjeta del chat ofrece tres acciones: **Aprobar plan**, **Rechazar** y
-**Abrir**, que abre el plan en Plan Studio como una pestaña de editor. La propia
-tarjeta no se puede editar.
+La tarjeta ofrece **Aprobar plan**, **Rechazar** y **Abrir**.
 
-Para cambiar algo, presiona **Abrir** y trabaja en el inspector de la derecha:
-
-- **Título**, **descripción**, **rol**, **dependencias** y **esquema de salida**
-  de cualquier paso de trabajo. Aquí rol significa cuál de las claves de rol
-  existentes del plan posee el paso: no puedes fijar un rol a un agente con
-  nombre ni editar la lista de contrataciones desde el inspector, y tampoco
-  puedes editar el presupuesto.
-
-Dos cosas son de solo lectura: los nodos estructurales (investigación, debate,
-síntesis) y cualquier nodo cuyo trabajo ya se haya ejecutado. Solo se puede
-editar mientras la orquestación siga en `proposed`.
-
-Presiona **Estimar** en la barra de aprobación para ver rangos de costo,
-duración y radio de impacto antes de comprometerte. Consulta
-[Trabajar en Plan Studio](/es-MX/manual/guias/plan-studio/) para conocer el
-editor completo.
-
-:::note[El presupuesto retiene la ejecución]
-El presupuesto de una propuesta se compara con la _estimación_ de la barra de aprobación: cuando el extremo superior de la estimación lo supera, el total se pone en rojo con un aviso de presupuesto excedido. Mientras el plan se ejecuta, el servidor revisa el gasto antes de cada paso nuevo. Al llegar al presupuesto, la ejecución queda retenida y no empieza nada nuevo; los pasos que ya están corriendo terminan. Quien pidió la ejecución recibe un aviso y presiona **Subir límite** en la página de la ejecución del pipeline para continuar. Consulta [Administrar costos](/es-MX/manual/guias/administrar-costos/).
-:::
+Presiona **Estimación** en la barra de aprobación para ver rangos de costo, duración y radio de impacto antes de comprometerte. Consulta [Trabajar en Plan Studio](/es-MX/manual/guias/plan-studio/) para el editor.
 
 ## Paso 3: Aprueba
 
-Aprueba el plan desde la tarjeta del chat o desde la barra de aprobación de Plan Studio. **Esta es la única decisión que tomas.** Aprobar es exclusivo del operador: no hay ninguna herramienta MCP para ello, así que un agente puede proponer y revisar, pero nunca aprobar su propio plan. Aprobar requiere acceso de escritura a los repositorios del espacio, y la ejecución actúa entonces para la persona que lo aprobó.
-
-A partir de aquí, un materializador determinista (una función pura, sin LLM)
-convierte la propuesta en un [pipeline](/es-MX/manual/conceptos/pipelines/) real y
-crea el andamiaje:
-
-- contrata cualquier rol nuevo (y registra los identificadores de los agentes
-  contratados para que un fallo a mitad de la aprobación pueda reanudarse sin
-  contrataciones duplicadas)
-- agrupa los roles en un **equipo**
-- crea un **proyecto** y archiva el ticket principal en él
-- inicia la **ejecución de pipeline** que lo impulsa todo
-
-El estado pasa a `approved` y después a `executing`.
+Presiona **Aprobar plan** en la tarjeta o en la barra de aprobación de Plan Studio. Aprobar necesita acceso de escritura a los repositorios del espacio, y la ejecución actúa entonces en tu nombre.
 
 ## Paso 4: Observa cómo se ejecuta
 
-Los subtickets se ejecutan como pasos de pipeline; si activaste una ronda de
-debate, cada rol publica primero su postura. El progreso aparece donde ya miras:
+Sigue el progreso en:
 
 - el **ticket principal** sobre el que se ancló la orquestación
-- el **espacio** compartido en el que habla el equipo, donde la fila del plan
-  sigue el estado de cada nodo
-- el detalle de la **ejecución de pipeline**, con su grafo y su costo por paso
-  habituales; consulta [Monitorear ejecuciones de
-  pipeline](/es-MX/manual/guias/monitorear-pipelines/)
-- el **proyecto** en el que se archivó el ticket principal
+- el **espacio** compartido, donde la fila del plan sigue el estado de cada paso
+- la página de **una ejecución de pipeline**, con su grafo y su costo por paso (consulta [Monitorear ejecuciones de pipeline](/es-MX/manual/guias/monitorear-pipelines/))
 
-Cuando los subtickets terminan, el estado pasa a `synthesizing` y el paso de
-síntesis produce el entregable. Ese texto se publica en el espacio compartido y
-el ticket principal se marca como completado; después, `completed`.
+Cuando la ejecución alcanza el presupuesto del plan, queda en espera en lugar de fallar: recibes una notificación y presionas **Subir límite** en la página de la ejecución de pipeline para continuar (consulta [Gestionar costos](/es-MX/manual/guias/administrar-costos/#pon-un-tope-a-una-ejecución-autónoma)).
 
 ## Detenla antes de tiempo
 
-Presiona **Cancelar orquestación** en la tarjeta del chat, o **Cancelar
-ejecución** en la barra de aprobación de Plan Studio. La cancelación desmonta el
-trabajo en curso.
+Presiona **Cancelar orquestación** en la tarjeta, o **Cancelar ejecución** en la barra de aprobación de Plan Studio.
 
-Una orquestación falla cuando falla la materialización, o cuando falla la ejecución del pipeline generado (investigación, debate, síntesis o persistencia: esos pasos no continúan si fallan). Los pasos de **trabajo** generados siempre continúan aunque fallen, así que un subticket fallido no hace fallar la ejecución. Al llegar al presupuesto, la ejecución queda retenida en lugar de fallar, y no hay ningún umbral de «todos los subtickets fallaron».
+Un sub-ticket fallido no hace fallar la ejecución: los pasos de trabajo continúan tras un fallo.
 
 ## Guías relacionadas
 

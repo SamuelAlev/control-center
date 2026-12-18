@@ -34,7 +34,7 @@ class SpaceReposTable extends Table {
   /// Null (the default) means the repo's own default branch, resolved
   /// read-only from `origin/HEAD`. A value pins the checkout to that base —
   /// which is how a pipeline node says "review this against `release/1.2`"
-  /// without opening a second space, and how a template names a branch it
+  /// without opening a second space, and how a pipeline names a branch it
   /// only learns at run time (the entry is rendered before it is stored).
   ///
   /// It is the BASE, not the working branch: the worktree still gets its own

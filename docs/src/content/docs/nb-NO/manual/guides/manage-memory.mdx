@@ -1,64 +1,39 @@
 ---
 title: Administrer minne for arbeidsområdet
-description: Gå gjennom, rett opp og rydd i fakta og policyer som agentene har skrevet inn i et arbeidsområde.
+description: Gjennomgå, korriger og rydd i fakta og policyer agenter har skrevet inn i et arbeidsområde, og avgjør forbedringene de foreslår.
 slug: nb-NO/handbok/slik-gjor-du/administrer-minne
-sourceHash: 881f39402d3ad23b4602b5e575daaec404c71c3b
+sourceHash: b1fa50e5e03eb29c0792dcac0ff7170d361991f3
 ---
 
-Denne veiledningen viser hvordan du jobber med kunnskapslageret til et arbeidsområde.
+Minnet ligger under **Innstillinger → Arbeidsområde → Minne**, i fire faner: **Fakta**, **Policyer**, **Forbedringer** og **Kunnskapsgraf**.
 
-Det viktigste å vite før du begynner: **minnegrensesnittet er en flate for gjennomgang, ikke for forfatterskap.** Fakta og policyer skrives av agenter — gjennom `propose_fact` og `propose_policy`, med `supersede_fact` og `supersede_policy` for å erstatte dem. `remember` skriver et element i hot-laget som er avgrenset til økten, og som `consolidate_memory` senere kan forfremme til et faktum. Registrerte møtebeslutninger høstes inn i domenet `decisions`; det finnes ingen høsting ved fullførte agentkjøringer. Det du gjør her, er å lese det de har skrevet, rette det opp, deaktivere det eller slette det.
-
-Minnet ligger under **Innstillinger → Arbeidsområde → Minne** (`/workspaces/<id>/settings/memory`). Det er ikke et eget mål på toppnivå i sidepanelet.
-
-## De tre fanene
-
-Siden har nøyaktig tre faner. Fakta og Policyer viser en sanntidstelling; grafen gjør det ikke:
-
-- **Fakta** – alle fakta i arbeidsområdet, med en telling av dem som ikke er erstattet
-- **Policyer** – normative regler gruppert etter domene, med en telling av de aktive
-- **Kunnskapsgraf** – et interaktivt lerret med domener, emner, fakta og policyer
-
-Domener er ikke noe du oppretter. Et domene oppstår når en agent skriver det første faktumet eller den første policyen inn i det; det finnes ingen kontroll for å opprette domener noe sted i grensesnittet.
+Du gjennomgår og korrigerer minnet her; agenter skriver det. Det finnes ingen knapp for **Legg til faktum** eller **Legg til policy**. Vil du legge noe i minnet, si det til en agent.
 
 ## Gå gjennom og rett opp et faktum
 
 1. Åpne fanen **Fakta**.
-2. Bruk søkefeltet til å begrense listen. Det er et enkelt delstrengfilter over domenet, emnet og innholdet til hvert faktum — ingen nøkkelordindeks, ingen rangering.
-3. Bruk omfangsfilteret til å vise alle omfang, bare arbeidsområdeomfattende fakta, eller fakta for ett repo.
-4. Bruk sorteringsbryteren til å sortere etter nylighet eller sikkerhet.
-5. Klikk på redigeringskontrollen til et faktum.
+2. Snevre inn listen med søkefeltet, typefiltrene, omfangsfilteret (alle omfang, arbeidsområdebredt eller ett repo) og sorteringen **Nylig** / **Sikkerhet**.
+3. Klikk på et faktum for å åpne siden.
+4. Klikk **Rediger**, endre domene, tema, innhold eller sikkerhet, og lagre.
 
-Redigeringsdialogen lar deg endre:
-
-- **Domene** – flytte et faktum mellom domener
-- **Emne** – den korte etiketten
-- **Innhold** – selve kunnskapsteksten
-- **Sikkerhet** – en glidebryter i trinn på 5 %
-
-Lagre for å skrive det tilbake. Det finnes ingen **Legg til faktum**-knapp; dialogen åpnes bare på en eksisterende rad.
-
-## Se erstattede fakta
-
-Fanen Fakta har en bryter for **Vis erstattede**. Erstattede fakta er skjult som standard og vises med den bryteren, og det er der revisjonssporet ligger — erstatning sletter aldri.
-
-## Slett et faktum
-
-Bruk sletteknappen til et faktum og bekreft. Dette er en ekte sletting, ikke en erstatning: bruk den på fakta som rett og slett var feil å registrere, og la agenter erstatte fakta der _innholdet_ har endret seg.
+**Slett** på faktumets side fjerner det for godt. Bruk den for fakta som ble registrert feilaktig. Når innholdet i et faktum endrer seg, erstatter agenter det i stedet, og den gamle versjonen blir stående under filteret **Erstattet**.
 
 ## Administrer policyer
 
-Fanen **Policyer** grupperer aktive policyer etter domene og flytter inaktive ned i en seksjon til slutt. Per policy kan du:
+Fanen **Policyer** grupperer policyer etter domene, med inaktive sist. På en policys rad velger du **Deaktiver** eller **Aktiver**: det reversible valget, og vanligvis det riktige. Bare aktive policyer når agentprompter. Åpne en policy for å redigere regelen, domenet eller den påkrevde rollen, eller for å slette den.
 
-- **Rediger** den
-- **Slett** den
-- **Deaktiver** / **Aktiver** den — det reversible alternativet, og vanligvis det riktige. Bare aktive policyer når fram til agentpromptene.
+## Avgjør forbedringer
 
-Som for fakta finnes det ingen kontroll for å opprette.
+Etter et verifisert mål, eller når du skriver `/refine`, kan en agent foreslå endringer i minnefakta, policyer, agentnotater eller skills. De venter på fanen **Forbedringer**.
+
+1. Åpne et forslag for å se hva det endrer og bevisene bak det.
+2. Klikk **Godta** eller **Avvis**.
+
+**Rull tilbake** angrer en godtatt endring, så lenge ingen har endret målet siden. Bare en arbeidsområdeadmin kan avgjøre et forslag som endrer en skill eller en policy for hele arbeidsområdet. En endring av en skill må først bestå en evaluering: klikk **Kjør evaluering** på forslaget. Se [Evaluer en skill](/nb-NO/handbok/slik-gjor-du/administrer-skills/#evaluer-en-skill).
 
 ## Utforsk kunnskapsgrafen
 
-Fanen **Kunnskapsgraf** legger ut domener, emner, fakta og policyer som et navigerbart node-lerret — panorer, zoom og dra noder. Når du trykker på en node, åpnes detaljarket, og derfra når du de samme redigeringsdialogene. Det er den raskeste måten å se hvilke domener som faktisk har innhold.
+Fanen **Kunnskapsgraf** legger ut domener, emner, fakta og policyer som et lerret. Velg en node for å undersøke den i sidepanelet, der du også kan slå en policy på eller av. Det er den raskeste måten å se hvilke domener som faktisk har innhold.
 
 ## Rediger arbeidsminnet til en agent
 
@@ -66,35 +41,17 @@ Arbeidsminne er et privat kladdeark per agent, som injiseres i prompten ved utse
 
 **Innstillinger → Arbeidsområde → Agenter** → velg agenten → fanen **Minne**.
 
-## Tilgangstildelinger
+## Søk her og søk av agenter
 
-Tilgangstildelinger for minne kobler rollen til en agent til en tillatelse (`none`, `read`, `write`) per domene. Skriv dem med operasjonene `memory_access_grant.*`.
+Søkefeltet filtrerer det siden har lastet inn. Agenter søker med `search_memory`, som også rangerer etter mening, så et faktum du ikke finner her, kan likevel nå en agent. Vil du sjekke hva en agent husker, spør den.
 
-To ting å forstå om hvordan de løses ut:
-
-- **Lesing er fail-open.** Uten en tilgangstildelingsrad for et (role, domain)-par er den effektive tillatelsen `read`. Den ene skrivingen som kaster unntak uten `write`, er `propose_policy`. Skriving av fakta er ikke styrt av tilgangstildelinger.
-- **Tilgangstildelinger nøkles på rollen til agenten.** Verktøyene som foreslår, setter en manglende `agent_role` til `general`. En tildeling som er skrevet for en annen rolle, binder ikke disse agentene; en `general`-tildeling gjør det.
-
-## Søket er ikke det samme overalt
-
-Tre forskjellige ting kalles «minnesøk», og de er ikke enige:
-
-| Hvor                                       | Hva det gjør                                                                                                          |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| Søkefeltet i fanen Fakta                   | Delstrengfilter over faktaene som allerede er lastet inn i klienten                                                    |
-| RPC-operasjonen `memory_fact.search`       | Kun FTS5-nøkkelordsøk — en tynnklient kan ikke sende med en søkeembedding, så hybridsøk holder seg internt på verten   |
-| Verktøyet `search_memory` på agentsiden    | `keyword`, `semantic` eller `hybrid` (standard). Hybrid slår sammen fire stemmer: leksikalsk, semantisk, temporal og graf |
-
-Så en agent og Minne-siden vil ikke rangere det samme søket likt. Når du sjekker hva en agent faktisk kan gjenkalle, spør agenten.
-
-## Embeddinger
-
-Fakta embeddes **ved skrivetidspunktet**, og bare når embedding-modellen på enheten er installert. Sjekk statusen under **Innstillinger → Server → Vedlikehold → Semantisk søk**. Installer modellen før agentene begynner å skrive minne, hvis du vil ha semantisk gjenkalling.
+Rangering etter mening krever embedding-modellen på enheten. Installer den under **Innstillinger → Server → Vedlikehold → Semantisk søk** før agenter begynner å skrive minne: fakta som ble skrevet tidligere, blir aldri embeddet.
 
 ## Relaterte veiledninger
 
 - [Opprett og konfigurer en agent](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
-- [Bruk MCP-serveren](/nb-NO/handbok/slik-gjor-du/mcp-server/)
+- [Installer og administrer skills](/nb-NO/handbok/slik-gjor-du/administrer-skills/)
+- [Forfølg et mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/)
 
 ## Relaterte konsepter
 

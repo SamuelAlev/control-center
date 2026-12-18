@@ -2,7 +2,7 @@
 title: Accedi con il team tramite SSO
 description: Collega Okta (SAML) al tuo server Control Center ed esegui un accesso dall'inizio alla fine.
 slug: it-IT/manuale/tutorial/sso
-sourceHash: c2f12a9e11571d40cdfad8797038e018a994f922
+sourceHash: 3f70434479bf7da79cca953cfe45922d41f9b717
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
@@ -18,20 +18,11 @@ Al termine di questo tutorial avrai:
 - una policy di appartenenza agli spazi di lavoro che hai scelto
   deliberatamente.
 
-Ti serve un server che amministri (il **proprietario del server** —
-l'operatore dell'installazione) e un'applicazione IdP che puoi configurare.
-Prevedi 20 minuti.
+Ti serve essere **proprietario del server** e avere un'applicazione Okta che puoi configurare. Prevedi 20 minuti.
 
 ## 1. Apri le impostazioni dell'accesso single sign-on
 
-Accedi a Control Center, poi vai in
-**Impostazioni → Server → Accesso single sign-on**. La schermata permette di
-passare da **SAML** a **OpenID Connect**, e c'è anche una scheda
-**Provisioning utenti (SCIM)**. Resta su SAML.
-
-Tutto in questa schermata vale per l'intero server: un solo IdP autentica le
-persone di ogni spazio di lavoro, quindi solo il proprietario del server può
-modificarla.
+Accedi a Control Center, poi vai in **Impostazioni → Server → Accesso single sign-on**. Resta su **SAML**.
 
 ## 2. Incolla i metadati dell'IdP
 
@@ -40,16 +31,7 @@ metadati (oppure scaricalo e incolla il contenuto del file). Di nuovo in
 Control Center, incollalo in **XML dei metadati dell'IdP** e premi
 **Testa connessione**.
 
-Il messaggio a comparsa riporta l'endpoint di accesso dell'IdP — prova che i
-metadati sono stati analizzati, che il certificato è stato letto e che il
-server è in grado di costruire una richiesta di accesso a partire da essi (il
-test verifica tutto tranne il round-trip del browser). Se fallisce, l'XML non
-era un `EntityDescriptor` completo (la scheda SAML di Okta lo chiama
-"Metadata URL"; apri l'URL e copia ciò che restituisce). Lo stesso pulsante
-in **OpenID Connect** verifica invece il documento di discovery del tuo
-issuer. Per individuare anche un certificato in scadenza e vedere se l'IdP
-riconosce Control Center, usa il
-[verificatore del passaggio 6](#6-verifica-da-questa-pagina).
+Il messaggio di notifica riporta l'endpoint di accesso dell'IdP. Se fallisce, l'XML non era un `EntityDescriptor` completo: apri «Metadata URL» di Okta e copia ciò che restituisce.
 
 ## 3. Registra Control Center presso l'IdP
 
@@ -59,77 +41,23 @@ leggi i due valori che ti chiedono):
 - **URL ACS**: `https://<your-server>/saml/acs`
 - **ID entità**: `https://<your-server>/saml`
 
-Gli URL derivano dall'origine che raggiungono i browser dei tuoi utenti.
-Se il server gira dietro un tunnel o un reverse proxy, assicurati che
-l'origine sia stabile
-(Impostazioni → Server → Connessione e stato → Condividi questo server mostra l'URL pubblico) — oppure fissa l'ID entità
-esplicitamente nel campo **ID entità SP**.
-
-:::note[Dietro un NAT?]
-L'accesso SAML **non** richiede un IP pubblico né un dominio: l'IdP non si
-connette mai al tuo server — è il browser dell'utente a trasportare il
-round-trip, quindi localhost, LAN, VPN, Tailscale o un tunnel funzionano
-tutti. Due cose da non confondere:
-
-- l'origine usata dal browser deve **corrispondere** all'URL ACS / all'ID
-  entità registrati presso l'IdP (fissa l'ID entità se gli utenti
-  raggiungono il server da più di un'origine),
-- **il provisioning SCIM è l'eccezione** — l'IdP chiama direttamente il tuo
-  server, quindi serve un tunnel o un URL pubblico
-  ([esegui il provisioning degli utenti con SCIM](/it-IT/manuale/guide/sso-scim)).
-  :::
+Gli URL derivano dall'indirizzo che i browser dei tuoi utenti raggiungono. Se le persone raggiungono il server con più di un indirizzo, compila **ID entità SP** così il valore resta fisso.
 
 ## 4. Scegli cosa concede un accesso
 
-Due policy decidono cosa fa un primo accesso:
+Lascia attiva **Aggiungi gli utenti a ogni workspace al primo accesso** per un singolo team. Disattivala quando più team o clienti condividono il server: ogni nuovo utente avrà quindi bisogno di un invito al workspace. Lascia attiva **Esegui il provisioning degli utenti sconosciuti al primo accesso**.
 
-- **Aggiungi gli utenti a ogni workspace al primo accesso** — lasciala attiva
-  per un deployment con una sola squadra, in cui l'SSO equivale a fiducia.
-  Disattivala quando più squadre o clienti condividono il server: ogni nuovo
-  arrivato ha allora bisogno di un invito esplicito a uno spazio di lavoro,
-  che è l'impostazione predefinita più sicura.
-- **Esegui il provisioning degli utenti sconosciuti al primo accesso** —
-  attiva per impostazione predefinita; disattivala per rifiutare chiunque il
-  cui account non esista già.
-
-Se nel server ci sono già degli account, conferma i loro indirizzi e-mail prima
-che qualcuno acceda con SSO: apri **Impostazioni → Server → Persone** e usa
-**Conferma e-mail** su ogni riga contrassegnata **E-mail non confermata**. Un
-accesso associa un account esistente tramite e-mail solo quando quell'indirizzo
-è confermato (oppure è stato impostato da SSO o SCIM). Un indirizzo inserito
-dalla persona nel proprio profilo o in un invito non corrisponde a nulla, quindi
-senza questo passaggio si ottiene un secondo account, oppure l'accesso viene
-rifiutato quando il provisioning degli utenti sconosciuti è disattivato. Vedi
-[Come gli accessi associano gli account esistenti](/it-IT/manuale/guide/sso-oidc/#come-gli-accessi-associano-gli-account-esistenti).
-
-Se vuoi, mappa un attributo che contiene i nomi dei gruppi (in Okta è
-comunemente `groups`) e traduci i gruppi in ruoli con la mappa — per esempio
-`{"platform-leads": "admin"}`. L'SSO non può mai concedere il ruolo
-proprietario.
+Se le persone hanno già un account su questo server, apri **Impostazioni → Server → Persone** e usa **Conferma e-mail** su ogni riga contrassegnata **E-mail non confermata**, altrimenti il primo accesso SSO crea un secondo account ([perché](/it-IT/manuale/guide/sso-oidc/#come-gli-accessi-associano-gli-account-esistenti)).
 
 ## 5. Attiva la connessione ed esegui un accesso
 
-Attiva **Usa SAML per l’accesso**, premi **Salva connessione**, poi apri una
-finestra di navigazione privata su `https://<your-server>/saml/login`. Accedi
-su Okta e torni al client web — con l'accesso effettuato, il tuo account
-creato e la sua appartenenza concessa in base alla policy che hai scelto.
+Attiva **Usa SAML per l’accesso**, premi **Salva connessione**, poi apri una finestra di navigazione privata su `https://<your-server>/saml/login`. Accedi su Okta e torni al client web, già connesso, con il tuo account creato e l'appartenenza concessa secondo la policy che hai scelto.
 
-Lo stesso punto di ingresso compare nella schermata di connessione web
-(**Accedi con SAML**) appena digiti l'indirizzo del server — il modulo si
-adatta a ciò che offre il server (OpenID Connect mostra **Accedi con OpenID
-Connect**). Il pulsante apre l'accesso in una **nuova scheda**; al termine
-del round-trip, la scheda in attesa riprende la sessione automaticamente. La
-schermata di configurazione del server dell'app desktop fa lo stesso: digita
-l'URL del server, compare un pulsante **Accedi con SAML** che apre il browser
-e l'app effettua l'accesso al termine del round-trip.
+La schermata di connessione web e la schermata di configurazione del server desktop ora mostrano **Accedi con SAML** quando digiti l'indirizzo del server.
 
 ## 6. Verifica da questa pagina
 
-Prima di distribuire l'SSO, o quando un accesso non riesce, controlla qui i
-singoli elementi. Il verificatore viene eseguito interamente nel tuo browser:
-legge i metadati che incolli in questa scheda e applica le stesse regole del
-server. Se gli fornisci l'indirizzo del tuo server, chiede anche a quel
-server se l'accesso SAML è attivo.
+Il verificatore viene eseguito interamente nel tuo browser: legge i metadati che incolli in questa scheda e applica le stesse regole del server. Se gli fornisci l'indirizzo del tuo server, chiede anche a quel server se l'accesso SAML è attivo.
 
 Individua ciò che **Testa connessione** nell'app non può vedere: un
 certificato di firma prossimo alla scadenza, un IdP che pretende richieste
@@ -137,11 +65,8 @@ firmate e, con l'accesso di prova, se l'IdP riconosce Control Center.
 
 <SsoCheck kind="saml" />
 
-## Passaggi successivi
+## Riepilogo
 
-- Affida al tuo IdP anche il controllo del ciclo di vita:
-  [esegui il provisioning e il deprovisioning degli utenti con SCIM](/it-IT/manuale/guide/sso-scim).
-- Il tuo IdP parla OpenID Connect invece di SAML?
-  [Collega un provider OpenID Connect](/it-IT/manuale/guide/sso-oidc).
-- Vuoi sapere cosa verifica davvero il round-trip nel browser?
-  [Come funziona l'accesso singolo](/it-IT/manuale/concetti/sso).
+Hai collegato Okta tramite SAML, scelto cosa concede un primo accesso, effettuato un accesso che ha creato un account e verificato la connessione da questa pagina.
+
+**Avanti:** [esegui il provisioning e il deprovisioning degli utenti con SCIM](/it-IT/manuale/guide/sso-scim/).

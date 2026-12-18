@@ -2,11 +2,8 @@
 title: Bangun tim agen
 description: Kelompokkan agen di bawah seorang pemimpin agar pekerjaan yang ditugaskan diteruskan melalui satu koordinator.
 slug: id-ID/panduan-pengguna/panduan-praktis/bangun-tim-agen
-sourceHash: 55add2d16bf90650b7d4cbda7aa78f0fdf1b72e2
+sourceHash: b1fd549227e353419772387053eacfc1083d2d4a
 ---
-
-Panduan ini menunjukkan cara membuat tim, memberinya seorang pemimpin, dan
-meneruskan pekerjaan ke tim tersebut.
 
 Tim adalah kelompok agen bernama di dalam satu ruang kerja, dengan satu agen
 yang ditetapkan sebagai **pemimpin**nya. Menetapkan tiket ke sebuah tim akan
@@ -14,85 +11,33 @@ membangunkan pemimpin, yang memecah pekerjaan itu lalu mendelegasikannya ke
 anggota; saat run seorang anggota selesai, pemimpin dibangunkan lagi untuk
 memutuskan langkah berikutnya.
 
-Buat, ganti nama, dan isi tim di **Pengaturan → Ruang kerja → Agen → Tim**. Ada
-dua cara meneruskan pekerjaan ke sebuah tim: agen memanggil `assign_ticket`
-dengan `team_id` tim tersebut, atau node pipeline **Team dispatch** mengirim tim
-itu (tanpa menetapkan tiket). Pemilih penerima tugas tiket mencantumkan Anda dan
-masing-masing agen.
-
 ## Membuat tim
 
-1. Buka **Pengaturan → Ruang kerja → Agen** (`/settings/workspace/agents`).
+1. Buka **Pengaturan → Ruang kerja → Agen**.
 2. Klik **Tim** di header halaman.
 3. Klik **Tambah tim**.
-4. Masukkan **nama** (misalnya "backend" atau "review squad") dan **deskripsi**
-   opsional, lalu klik **Buat**.
-
-Tim pun dibuat dan terpilih, dan editornya terbuka di panel kanan.
+4. Masukkan **Nama tim** (misalnya "backend" atau "review squad") dan **Deskripsi** opsional, lalu klik **Buat**.
 
 ## Menetapkan pemimpin
 
-Inilah langkah yang menjadi tumpuan seluruh fitur ini. Di editor tim:
-
-1. Di bawah **Pemimpin**, pilih satu agen. Teks bantuannya menjelaskannya
-   persis: "Koordinator yang menerima pekerjaan yang ditugaskan ke tim dan
-   mendelegasikannya ke anggota yang paling sesuai."
+1. Di bawah **Pemimpin**, pilih satu agen: koordinator yang menerima pekerjaan yang ditugaskan ke tim dan mendelegasikannya ke anggota yang paling sesuai.
 2. Secara opsional, isi **Instruksi operasional** — teks bebas yang diserahkan
    kepada pemimpin bersama setiap tiket yang diteruskan.
 
-Mengangkat seorang agen menjadi pemimpin sekaligus menjadikannya anggota bila
-sebelumnya bukan anggota. Tim yang dibiarkan pada **Tidak ada pemimpin**
-bersifat pasif: tidak ada yang dikirim saat pekerjaan diteruskan ke tim itu, dan
-menghapus pemimpin saat ini dari daftar anggota membuat tim kembali tanpa
-pemimpin.
+Tim yang dibiarkan pada **Tidak ada pemimpin** bersifat pasif: tidak ada yang dikirim saat pekerjaan diarahkan ke tim itu, dan menghapus pemimpin saat ini dari daftar anggota membuat tim kembali tanpa pemimpin.
 
 ## Menambahkan anggota
 
-Di editor yang sama, gunakan kartu anggota untuk menambahkan agen dari ruang
-kerja dan menghapusnya. Anggota adalah daftar yang menjadi cakupan delegasi
-pemimpin.
+Di editor yang sama, gunakan **Tambah anggota** untuk menambahkan agen dari ruang kerja dan **Hapus dari tim** untuk mengeluarkannya. Baris **Melapor ke** milik agen tidak berperan dalam hal ini.
 
-Tim terbatas pada ruang kerja: hanya agen di ruang kerja ini yang dapat
-bergabung.
+## Arahkan pekerjaan ke tim
 
-## Memberi tim sebuah space
+Tidak ada opsi tim di pemilih penerima tiket. Pekerjaan sampai ke tim dengan salah satu dari dua cara:
 
-Tidak ada space tim otomatis. Jika Anda menginginkannya, buat space biasa dari
-**Ruang** dan tambahkan agen-agen tim ke dalamnya. Sebuah `Team` membawa nama,
-deskripsi, pemimpin, instruksi, dan anggota — tanpa kaitan space.
+- Agen memanggil `assign_ticket` dengan `team_id` milik tim.
+- Node **Team dispatch** pada pipeline mengirim tim dengan sebuah prompt, tanpa tiket. Mode dispatch-nya adalah `allParallel` (satu tugas per anggota, menunggu sampai setiap run selesai) atau `manager` (hanya pemimpin, yang mengoordinasikan di dalam percakapan).
 
-## Jalur pelaporan adalah hal terpisah
-
-Setiap agen juga memiliki kolom **Melapor ke**, yang diatur di
-**Pengaturan → Ruang kerja → Agen**. Kolom itu membangun pohon pelaporan ruang
-kerja, yang dapat Anda lihat dengan tombol **Bagan organisasi** di halaman agen.
-
-Kolom itu tidak menggerakkan perutean tim. Pemimpin memilih delegasi dari daftar
-anggota tim berdasarkan skill dan peran, bukan dari rantai pelaporan. Pemberian
-akses memori dikunci pada peran agen, bukan pada rantai pelaporan, dan tidak ada
-permukaan analitik yang mengagregasi berdasarkan tim atau hierarki. Penjaga
-delegasi membatasi kedalaman dan mendeteksi siklus, tetapi tidak pernah
-mengharuskan targetnya menjadi bawahan.
-
-## Apa yang dilakukan tiket yang diteruskan
-
-Saat sebuah tiket memang membawa penetapan tim:
-
-1. Pemimpin tim dikirim bersama tiket, instruksi operasionalnya, dan daftar
-   anggotanya.
-2. Pemimpin mendelegasikan ke anggota dan mencatat evaluasinya dengan alat
-   `record_team_activity` — `action` (didelegasikan), `no_action` (tidak ada lagi
-   yang perlu dilakukan, yang menghentikan pemicuan ulang berikutnya) atau
-   `failed`.
-3. Run anggota yang dimulai pemimpin dengan `@mention` atau pesan akan membangunkan pemimpin lagi saat run itu berakhir, di percakapan tempat pemimpin dibangunkan, dibatasi oleh penjaga tanpa-tindakan. Pekerjaan yang diserahkan pemimpin dengan `delegate_task` membangunkannya saat tiket itu selesai, dan pertanyaan yang diajukannya dengan `ask_agent` membangunkannya dengan balasan (lihat [Agen bekerja bersama](/id-ID/panduan-pengguna/panduan-praktis/agen-bekerja-bersama/)).
-
-Node pipeline **Team dispatch** adalah titik masuk lainnya. Node ini menerima id
-tim, sebuah prompt, dan mode dispatch:
-
-- `allParallel` — satu tugas per anggota ke dalam percakapan tersembunyi
-  bersama, ditangguhkan hingga semua run selesai, dengan keluaran setiap anggota
-  dikumpulkan di bawah kunci keluaran node
-- `manager` — kirim hanya pemimpinnya, yang berkoordinasi di percakapan
+Tim tidak memiliki space sendiri. Jika Anda menginginkannya, buat space biasa dari **Ruang** dan tambahkan agen-agen tim ke dalamnya.
 
 ## Panduan terkait
 

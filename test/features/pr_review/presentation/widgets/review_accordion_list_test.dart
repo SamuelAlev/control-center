@@ -8,14 +8,19 @@ import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_user.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
+import 'package:cc_domain/features/pr_review/domain/services/finding_thread_replies.dart';
+import 'package:cc_domain/features/pr_review/domain/usecases/build_github_review_use_case.dart';
+import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/space_composer_draft_provider.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_accordion_list.dart';
+import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
@@ -26,6 +31,13 @@ import 'package:material_ui/material_ui.dart';
 
 // Helpers
 // -----------------------------------------------------------------------------
+
+const PrRef _prRef = (
+  workspaceId: 'ws',
+  repoFullName: 'test/repo',
+  number: 42,
+  forge: null,
+);
 
 PullRequest _pr() => PullRequest(
   id: 1,
@@ -145,6 +157,7 @@ Widget _buildTestApp(
   Object? error,
   List<Override> overrides = const [],
   Map<String, Agent> agents = const {},
+  List<PrCodeReviewComment> githubComments = const [],
 }) {
   final streamOverride = error != null
       ? Stream<List<Message>>.error(error)
@@ -158,6 +171,9 @@ Widget _buildTestApp(
         (ref) => const Stream<List<Workspace>>.empty(),
       ),
       spaceWideMessagesProvider.overrideWith((ref, spaceId) => streamOverride),
+      prReviewCommentIndexProvider.overrideWith(
+        (ref, pr) => Stream.value(githubComments),
+      ),
       ...overrides,
     ],
     child: MaterialApp(
@@ -184,6 +200,7 @@ ReviewAccordionList _buildWidget({
   return ReviewAccordionList(
     spaceId: spaceId,
     pr: pr ?? _pr(),
+    prRef: _prRef,
     onFixConversation: onFixConversation ?? (_) {},
     controller: controller,
   );
@@ -255,6 +272,64 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(CcCheckbox), findsNWidgets(2));
+  });
+
+  testWidgets('a reply on the pull request shows on the finding it answers, '
+      'and nowhere else', (tester) async {
+    final answered = _makeMessage(id: 'msg-1', content: 'Validate the id');
+    final other = _makeMessage(
+      id: 'msg-2',
+      content: 'Close the stream',
+      lineNumber: 43,
+    );
+    final fingerprint = findingNodeFingerprint(
+      content: answered.content,
+      payload: ReviewNodePayload.fromMetadata(answered.metadata)!,
+    );
+    PrCodeReviewComment comment(int id, String body, {int? replyTo}) =>
+        PrCodeReviewComment(
+          id: id,
+          body: body,
+          user: const PrUser(login: 'dana', avatarUrl: ''),
+          path: 'lib/foo.dart',
+          position: null,
+          createdAt: DateTime(2025, 1, id),
+          inReplyToId: replyTo,
+        );
+    await tester.pumpWidget(
+      _buildTestApp(
+        _buildWidget(),
+        messages: Stream.value([answered, other]),
+        githubComments: [
+          comment(
+            1,
+            'Validate the id\n<!-- cc-review: confidence=0.90 '
+            'fingerprint=${encodeReviewCommentFingerprint(fingerprint)} -->',
+          ),
+          comment(2, 'The caller validates it.', replyTo: 1),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final reply = find.textContaining(
+      'The caller validates it.',
+      findRichText: true,
+    );
+    expect(reply, findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('msg-1')),
+        matching: reply,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('msg-2')),
+        matching: find.text('Discussion'),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('tapping a checkbox ticks the finding in the controller', (

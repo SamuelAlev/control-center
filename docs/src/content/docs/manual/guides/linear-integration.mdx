@@ -5,9 +5,8 @@ description: Sign in to Linear, connect a workspace's Linear automation, and cho
 
 Linear has two identities in Control Center, and both are browser sign-ins:
 yours, for what you do, and the workspace's Control Center app, for what agents
-and pipelines do. Tickets, projects, links, collaborators, delegation and
-assignment all work against Control Center's own database with no external
-service required — see [Create and manage tickets](/manual/guides/manage-tickets/).
+and pipelines do. You need neither for tickets kept in Control Center itself;
+see [Create and manage tickets](/manual/guides/manage-tickets/).
 
 ## Prerequisites
 
@@ -23,9 +22,9 @@ service required — see [Create and manage tickets](/manual/guides/manage-ticke
 1. Go to **Settings → Workspace → Integrations** and find the **Ticketing** card
 2. Set **Ticketing provider** to **Linear**
 
-Tickets you create from then on are stamped `provider: linear`. **Local** keeps
-tickets in this server's own database and hides the Linear rows: there is
-nothing to authenticate to.
+Tickets you create from then on are Linear tickets. **Local** keeps tickets in
+this server's own database and hides the Linear rows. Jira and ClickUp are
+listed but not available yet.
 
 ## Sign in to Linear
 
@@ -58,18 +57,13 @@ comments appear as Control Center rather than as a person.
 The row then reads "Connected to _your Linear workspace_". Only workspace admins
 can connect or disconnect it.
 
-No Linear credential is placed in an agent's sandbox: agents write tickets
-through Control Center's own tools, which ask the **Write to an external
-tracker** rule first.
+Agents write tickets through Control Center's own tools, which ask the **Write
+to an external tracker** rule first.
 
 ## Register your own Linear application
 
-Use your own application when you chose **Use my own apps**. The server's own
-application applies only then: with Control Center's or a custom Connect,
-Connect runs every lane, Linear included, and the server's application and
-service API key stay saved but unused. A workspace on its own apps
-([below](#give-one-workspace-its-own-linear-application)) uses its own
-application instead, whatever the server's mode.
+Use your own application when you chose **Use my own apps**; under Connect, the
+server's application and service API key stay saved but unused.
 
 1. Create an OAuth application at
    [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
@@ -79,9 +73,7 @@ application instead, whatever the server's mode.
    `<server origin>/oauth/linear_app/callback`
 3. Paste the **Client id** into the Linear block
 
-There is no client secret: the server signs in with PKCE. Linear's refresh
-tokens expire after 30 days unused, so the server renews every Linear sign-in
-older than 20 days once a day.
+There is no client secret: the server signs in with PKCE.
 
 The same block takes an optional **Service API key**. It is the server's own
 Linear credential for automation in workspaces that have not connected Linear
@@ -109,14 +101,9 @@ Linear is off in this workspace and the card says what is missing. Its service
 API key is used only here; without one, sync needs **Connect Linear for
 automation**.
 
-**Use my own apps** covers every provider at once: GitHub, Google Calendar and
-GIF search also run only on the workspace's own apps, each set up beside its
-provider on the same page. Switching the workspace's sign-in apps, or changing
-the workspace's client id, signs everyone in this workspace out of Linear and
-disconnects its automation. They sign in again through the new application.
-The saved fields stay when the workspace switches back to another choice, but
-are used only under **Use my own apps**. Secrets are write-only: the card shows
-only whether one is saved. Other workspaces on the server are not affected.
+Switching the workspace's sign-in apps, or changing the workspace's client id,
+signs everyone in this workspace out of Linear and disconnects its automation.
+They sign in again through the new application.
 
 ## Troubleshooting
 
@@ -143,7 +130,6 @@ Control Center server.
 
 - [Create and manage tickets](/manual/guides/manage-tickets/)
 - [Set up GitHub integration](/manual/guides/github-integration/)
-- [Manage API keys](/manual/guides/api-keys/)
 
 ## Related concepts
 

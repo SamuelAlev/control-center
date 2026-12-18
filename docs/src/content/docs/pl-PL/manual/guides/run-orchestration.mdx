@@ -2,109 +2,46 @@
 title: Uruchom orkiestrację
 description: Poproś orkiestratora o plan, przejrzyj i edytuj go w Plan Studio, zatwierdź raz i pozwól wygenerowanemu potokowi wykonać pracę.
 slug: pl-PL/podrecznik/poradniki/uruchamianie-orkiestracji
-sourceHash: 551c61fa3c5c540de1e9eabdd94511c8ab324a4b
+sourceHash: 5c79a43b4578f8f39ca71a51b8c12d41f4ce183f
 ---
 
-Ten poradnik pokazuje, jak zamienić jeden duży cel w plan całego zespołu, który
-wykonuje się sam. Jak to działa, opisuje
-[Orkiestracja](/pl-PL/podrecznik/koncepcje/orkiestracja/).
-
-## Kiedy używać orkiestracji
-
-Po orkiestrację sięgnij wtedy, gdy prośba jest większa niż jeden agent i nie znasz
-jeszcze dokładnych kroków. W przypadku pojedynczego zadania napisz do agenta w
-[przestrzeni](/pl-PL/podrecznik/poradniki/czat-z-agentem/); proces, który umiesz
-rozpisać ręcznie, zbuduj jako
-[szablon potoku](/pl-PL/podrecznik/poradniki/tworzenie-potoku/).
+Po orkiestrację sięgnij wtedy, gdy prośba jest większa niż jeden agent i nie znasz jeszcze dokładnych kroków. W przypadku pojedynczego zadania napisz do agenta w [przestrzeni](/pl-PL/podrecznik/poradniki/czat-z-agentem/); proces, który umiesz rozpisać ręcznie, zbuduj jako [potok](/pl-PL/podrecznik/poradniki/tworzenie-potoku/). Jak działa orkiestracja, opisano w [Orkiestracja](/pl-PL/podrecznik/koncepcje/orkiestracja/).
 
 ## Krok 1: Poproś o plan
 
-1. Otwórz (lub utwórz) przestrzeń i **zakotwiczone zgłoszenie**. Każda propozycja go
-   wymaga (`propose_orchestration` przyjmuje `ticket_id`); wspólna przestrzeń pochodzi
-   z tego zgłoszenia.
-2. Opcjonalnie przełącz listę rozwijaną trybu w kompozytorze na **Orkiestrację**. Ten
-   tryb ogranicza agenta do czytania i proponowania — pamięć, graf kodu, odczyty
-   repozytoriów i zgłoszeń, `propose_orchestration` oraz narzędzia playbooków — więc
-   nie zacznie pisać kodu zamiast planować.
+1. Otwórz (lub utwórz) przestrzeń i **zakotwiczone zgłoszenie**. Każda propozycja jest składana względem jednego takiego zgłoszenia, a wspólna przestrzeń pochodzi z tego zgłoszenia.
+2. Opcjonalnie przełącz tryb rozmowy na **Orkiestruj**, aby agent planował zamiast pisać kod (zobacz [Tryby](/pl-PL/podrecznik/koncepcje/tryby/)).
 3. Wspomnij orkiestratora przez @ (zwykle agenta CEO) i podaj cel prostym językiem:
 
 > @ceo Zbadaj krajobraz konkurencyjny dla rejestratora spotkań działającego w trybie
 > offline i napisz jednostronicowy dokument pozycjonujący.
 
-Orkiestrator odpowiada w przestrzeni ustrukturyzowaną **kartą propozycji**: rolami,
-których potrzebuje, pracą podzieloną na zgłoszenia podrzędne, opcjonalną fazą badania
-i dyskusji, krokiem syntezy tworzącym rezultat oraz budżetem.
-
-Ponieważ propozycja jest typowanym obiektem, aplikacja waliduje ją (poprawnie
-zdefiniowane role, zadeklarowane schematy wyjścia, graf DAG bez cykli), zanim
-cokolwiek zostanie uruchomione. Propozycji, która nie przejdzie walidacji, nie można
-zatwierdzić.
-
 ## Krok 2: Przejrzyj i edytuj propozycję
 
-Karta w rozmowie oferuje trzy akcje: **Zatwierdź plan**, **Odrzuć** i **Otwórz** —
-ta ostatnia otwiera plan w Plan Studio jako kartę edytora. Samej karty nie można
-edytować.
+Karta oferuje **Zatwierdź plan**, **Odrzuć** i **Otwórz**.
 
-Aby cokolwiek zmienić, naciśnij **Otwórz** i pracuj w inspektorze po prawej stronie:
-
-- **Tytuł**, **opis**, **rolę**, **zależności** i **schemat wyjścia** dowolnego kroku
-  pracy. **Rola** oznacza tutaj, który z istniejących kluczy ról w planie jest
-  właścicielem kroku — nie można przypiąć roli do nazwanego agenta ani edytować listy
-  zatrudnień z poziomu inspektora, nie można też edytować budżetu.
-
-Dwie rzeczy są tylko do odczytu: węzły strukturalne (badanie, dyskusja, synteza) oraz
-każdy węzeł, którego praca już się wykonała. Edycja jest możliwa tylko wtedy, gdy
-orkiestracja ma jeszcze status `proposed`.
-
-Zanim zatwierdzisz, naciśnij **Oszacuj** na pasku zatwierdzania, aby poznać zakresy
-kosztu, czasu trwania i zasięgu zmian. Pełny opis edytora znajdziesz w
-[Pracuj w Plan Studio](/pl-PL/podrecznik/poradniki/plan-studio/).
-
-:::note[Budżet wstrzymuje uruchomienie]
-Budżet propozycji jest porównywany z _szacunkiem_ na pasku zatwierdzania: gdy górna granica szacunku go przekracza, suma zmienia kolor na czerwony wraz z ostrzeżeniem o przekroczeniu budżetu. Podczas wykonywania planu serwer sprawdza wydatki przed każdym nowym krokiem. Po osiągnięciu budżetu uruchomienie jest wstrzymywane i nic nowego nie startuje; kroki już działające kończą się. Osoba, która zażądała uruchomienia, dostaje powiadomienie i naciska **Podnieś limit** na stronie uruchomienia potoku, aby kontynuować. Zobacz [Zarządzaj kosztami](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/).
-:::
+Zanim zatwierdzisz, naciśnij **Oszacuj** na pasku zatwierdzania, aby poznać zakresy kosztu, czasu trwania i zasięgu zmian. Opis edytora znajdziesz w [Pracuj w Plan Studio](/pl-PL/podrecznik/poradniki/plan-studio/).
 
 ## Krok 3: Zatwierdź
 
-Zatwierdź plan z karty w rozmowie albo z paska zatwierdzania w Plan Studio. **To jedyna decyzja, jaką podejmujesz.** Zatwierdzanie należy wyłącznie do operatora — nie ma do niego narzędzia MCP, więc agent może proponować i poprawiać plan, ale nigdy nie zatwierdzi własnego. Zatwierdzanie wymaga dostępu do zapisu do repozytoriów przestrzeni, a uruchomienie działa wtedy w imieniu osoby, która je zatwierdziła.
-
-Od tego momentu deterministyczny materializator (czysta funkcja, bez LLM) zamienia
-propozycję w prawdziwy [potok](/pl-PL/podrecznik/koncepcje/potoki/) i tworzy
-rusztowanie:
-
-- zatrudnia nowe role (i zapisuje identyfikatory zatrudnionych agentów, aby awaria w
-  trakcie zatwierdzania mogła zostać wznowiona bez duplikowania zatrudnień)
-- grupuje role w **zespół**
-- tworzy **projekt** i składa pod nim zgłoszenie nadrzędne
-- rozpoczyna **uruchomienie potoku**, które napędza całość
-
-Status przechodzi w `approved`, a następnie w `executing`.
+Naciśnij **Zatwierdź plan** na karcie albo na pasku zatwierdzania w Plan Studio. Zatwierdzenie wymaga dostępu do zapisu w repozytoriach przestrzeni, a uruchomienie działa wtedy w Twoim imieniu.
 
 ## Krok 4: Obserwuj przebieg
 
-Zgłoszenia podrzędne wykonują się jako kroki potoku; jeśli włączyłeś rundę dyskusji,
-każda rola najpierw publikuje stanowisko. Postęp pojawia się tam, gdzie już
-zaglądasz:
+Śledź postęp w:
 
 - **zgłoszenie nadrzędne**, na którym zakotwiczono orkiestrację
-- wspólną **przestrzeń**, w której rozmawia zespół, gdzie wiersz planu śledzi stan
-  każdego węzła
-- szczegóły **uruchomienia potoku** z jego zwykłym grafem i kosztem poszczególnych kroków — zobacz
-  [Monitoruj uruchomienia potoków](/pl-PL/podrecznik/poradniki/monitorowanie-potokow/)
-- **projekt**, pod którym złożono zgłoszenie nadrzędne
+- wspólna **przestrzeń**, w której rozmawia zespół, gdzie wiersz planu śledzi stan każdego kroku
+- strona **uruchomienia potoku** z jego grafem i kosztem poszczególnych kroków (zobacz
+  [Monitoruj uruchomienia potoków](/pl-PL/podrecznik/poradniki/monitorowanie-potokow/))
 
-Gdy zgłoszenia podrzędne zostaną ukończone, status przechodzi w `synthesizing`, a krok
-syntezy tworzy rezultat. Ten tekst zostaje opublikowany we wspólnej przestrzeni, a
-zgłoszenie nadrzędne zostaje oznaczone jako ukończone — następnie status zmienia się w
-`completed`.
+Gdy uruchomienie osiągnie budżet planu, zostaje wstrzymane, a nie oznaczone jako nieudane: dostajesz powiadomienie i naciskasz **Podnieś limit** na stronie uruchomienia potoku, aby kontynuować (zobacz [Zarządzaj kosztami](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/#ustaw-limit-autonomicznego-uruchomienia)).
 
 ## Zatrzymaj ją wcześniej
 
-Naciśnij **Anuluj orkiestrację** na karcie w rozmowie albo **Anuluj uruchomienie** na
-pasku zatwierdzania w Plan Studio. Anulowanie usuwa wykonywaną w danym momencie pracę.
+Naciśnij **Anuluj orkiestrację** na karcie albo **Anuluj uruchomienie** na pasku zatwierdzania w Plan Studio.
 
-Orkiestracja kończy się niepowodzeniem, gdy nie powiedzie się materializacja albo gdy nie powiedzie się uruchomienie wygenerowanego potoku (badanie, dyskusja, synteza lub utrwalenie — te kroki nie kontynuują po błędzie). Wygenerowane kroki **pracy** zawsze kontynuują po błędzie, więc jedno nieudane zgłoszenie podrzędne nie powoduje niepowodzenia uruchomienia. Osiągnięcie budżetu wstrzymuje uruchomienie zamiast je kończyć niepowodzeniem, i nie istnieje próg „wszystkie zgłoszenia podrzędne zawiodły”.
+Jedno nieudane pod-zgłoszenie nie oznacza niepowodzenia uruchomienia: kroki pracy są kontynuowane po błędzie.
 
 ## Powiązane poradniki
 

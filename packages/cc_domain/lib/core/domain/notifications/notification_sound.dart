@@ -17,22 +17,25 @@ enum NotificationSound {
   /// Two-tone ascending chime.
   chime('chime', 'sounds/chime.mp3', standardGroup),
 
-  /// Short filtered noise burst.
-  pop('pop', 'sounds/pop.mp3', standardGroup),
+  /// Softer, longer ping.
+  softPing('soft-ping', 'sounds/soft-ping.mp3', standardGroup),
 
-  /// Longer sustained bell-like tone.
+  /// Single ding.
   ding('ding', 'sounds/ding.mp3', standardGroup),
 
-  /// Swept tone.
-  whoosh('whoosh', 'sounds/whoosh.mp3', standardGroup),
+  /// Bell.
+  bell('bell', 'sounds/bell.mp3', standardGroup),
+
+  /// Counter bell.
+  deskBell('desk-bell', 'sounds/desk-bell.mp3', standardGroup),
+
+  /// Message arrival tone.
+  messageLanded('message-landed', 'sounds/message-landed.mp3', standardGroup),
 
   // ── Schwiizer Tönli ──────────────────────────────────────────────────
 
-  /// Migros jingle (soft).
-  migrosSoft('migros-soft', 'sounds/migros-soft.mp3', swissGroup),
-
-  /// Migros jingle (hard).
-  migrosHard('migros-hard', 'sounds/migros-hard.mp3', swissGroup),
+  /// Migros jingle.
+  migros('migros', 'sounds/migros.mp3', swissGroup),
 
   /// SBB (Schweizerische Bundesbahnen) chime.
   sbb('sbb', 'sounds/sbb.mp3', swissGroup),

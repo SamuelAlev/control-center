@@ -37,7 +37,7 @@ class PipelineEditorCanvas extends ConsumerStatefulWidget {
     required this.onTidy,
   });
 
-  /// Rendered width of every node tile. Seeded templates are pitched on a
+  /// Rendered width of every node tile. Seeded pipelines are pitched on a
   /// 240×120 grid; a layout test pins that those tiles do not overlap.
   static const double nodeWidth = kPipelineEditorNodeWidth;
 
@@ -53,7 +53,7 @@ class PipelineEditorCanvas extends ConsumerStatefulWidget {
   /// Palette used to resolve tile icons.
   final NodeTypeLibrary library;
 
-  /// This template's start triggers, each rendered as its own graph node.
+  /// This pipeline's start triggers, each rendered as its own graph node.
   final List<PipelineTrigger> triggers;
 
   /// The currently selected trigger node id, or null. Mutually exclusive with
@@ -127,6 +127,14 @@ class _PipelineEditorCanvasState extends ConsumerState<PipelineEditorCanvas> {
       if (s.kind != StepKind.terminal) s,
   ];
 
+  bool get _connecting => _connectFrom != null || _insertAt != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncShift();
+  }
+
   @override
   void didUpdateWidget(covariant PipelineEditorCanvas old) {
     super.didUpdateWidget(old);
@@ -137,6 +145,36 @@ class _PipelineEditorCanvasState extends ConsumerState<PipelineEditorCanvas> {
       }
       return (step.x ?? 0) == pos.dx && (step.y ?? 0) == pos.dy;
     });
+    // A graph arriving on an empty canvas, or another pipeline, has no view
+    // to preserve: let it land at the margin.
+    _syncShift(
+      keepView:
+          old.definition.pipelineId == widget.definition.pipelineId &&
+          old.definition.steps.any((s) => s.kind != StepKind.terminal),
+    );
+  }
+
+  /// Rebases [_shift] on the current node positions and pans the viewer by
+  /// the same amount the other way, so nothing moves on screen. The shift
+  /// grows when a node goes above or left of the origin; without the
+  /// counter-pan the dragged node stays put and every other node slides.
+  /// Frozen while a connect wire is in flight.
+  void _syncShift({bool keepView = true}) {
+    if (_connecting) {
+      return;
+    }
+    final next = computePipelineEditorScene(
+      nodes: _renderable,
+      positionOverrides: _dragPositions,
+      viewport: _viewport,
+    ).shift;
+    final delta = next - _shift;
+    _shift = next;
+    if (delta == Offset.zero || !keepView || !_hasCentered) {
+      return;
+    }
+    _transform.value = _transform.value.clone()
+      ..translateByDouble(-delta.dx, -delta.dy, 0, 1);
   }
 
   @override
@@ -150,17 +188,14 @@ class _PipelineEditorCanvasState extends ConsumerState<PipelineEditorCanvas> {
   Widget build(BuildContext context) {
     final renderable = _renderable;
     final insertSlot = _insertSlotTopLeft();
-    final connecting = _connectFrom != null || _insertAt != null;
+    final connecting = _connecting;
     final scene = computePipelineEditorScene(
       nodes: renderable,
       positionOverrides: _dragPositions,
       viewport: _viewport,
       triggerCount: widget.triggers.length,
-      shiftOverride: connecting ? _shift : null,
+      shiftOverride: _shift,
     );
-    if (!connecting) {
-      _shift = scene.shift;
-    }
 
     // The canvas owns the keyboard (arrows, Delete, E): a click on its zoom
     // or tidy buttons leaves focus here, so the next key still edits.
@@ -280,6 +315,7 @@ class _PipelineEditorCanvasState extends ConsumerState<PipelineEditorCanvas> {
       _connectPointerScene = null;
       _connectHoverId = null;
       _insertAt = null;
+      _syncShift();
     });
   }
 
@@ -375,7 +411,10 @@ class _PipelineEditorCanvasState extends ConsumerState<PipelineEditorCanvas> {
       return;
     }
     final current = pipelineEditorNodeOffset(step, _dragPositions);
-    setState(() => _dragPositions[id] = current + delta);
+    setState(() {
+      _dragPositions[id] = current + delta;
+      _syncShift();
+    });
   }
 
   void _onMoveEnd(String id) {
@@ -386,7 +425,10 @@ class _PipelineEditorCanvasState extends ConsumerState<PipelineEditorCanvas> {
     final snapped = snapPipelineEditorOffset(
       pipelineEditorNodeOffset(step, _dragPositions),
     );
-    setState(() => _dragPositions[id] = snapped);
+    setState(() {
+      _dragPositions[id] = snapped;
+      _syncShift();
+    });
     widget.onMoveNode(id, snapped);
   }
 

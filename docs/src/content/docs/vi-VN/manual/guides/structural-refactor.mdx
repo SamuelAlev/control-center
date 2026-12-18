@@ -2,16 +2,12 @@
 title: Tái cấu trúc mã theo cấu trúc
 description: Cho một agent tìm và viết lại mã theo cấu trúc thay vì theo văn bản, rồi xem xét thay đổi trước khi nó được áp dụng.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/tai-cau-truc-ma
-sourceHash: 8cc7571ce28b592247a814fe3603f4776347d3e4
+sourceHash: cae1e5df3741e4a75eb52a4b8679307fc27cc1af
 ---
 
-Hướng dẫn này chỉ cho bạn cách để một agent thực hiện một thay đổi cơ học trên diện rộng — một codemod, một đợt di trú API hàng loạt, một mẫu bạn muốn loại bỏ — bằng tìm kiếm và viết lại theo cấu trúc, với thay đổi được đưa vào vùng chờ để xem xét trước khi bất cứ thứ gì được ghi.
+Dùng mục này cho một thay đổi cơ học diện rộng: một codemod, một lần di chuyển API hàng loạt, hoặc một mẫu bạn muốn loại bỏ. `ast_grep` khớp mã theo **hình dạng**. `ast_edit` viết lại nó. `resolve` áp dụng hoặc hủy bỏ.
 
-`ast_grep` khớp mã theo **cấu trúc**. `ast_edit` viết lại nó. `resolve` áp dụng hoặc hủy bỏ.
-
-## Trước khi bắt đầu
-
-Các công cụ cấu trúc bao phủ những ngôn ngữ mà đồ thị mã phân tích cú pháp: Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB và Ada. Chúng cần các ngữ pháp tree-sitter được chuẩn bị sẵn, và trong một bản dựng phát hành thì chúng luôn có sẵn — một ngữ pháp thiếu sẽ chặn máy chủ chứ không làm suy giảm tìm kiếm.
+Các công cụ cấu trúc bao phủ những ngôn ngữ mà [đồ thị mã](/vi-VN/so-tay/huong-dan-thuc-hanh/tim-ma/#trước-khi-bắt-đầu) phân tích.
 
 ## Tìm cấu trúc trước
 
@@ -25,25 +21,15 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 Kết quả là `file:line` kèm mã nguồn khớp được ở mỗi vị trí.
 
-### Cú pháp mẫu mang lại cho bạn những gì
-
 | Token      | Khớp                                    |
 | ---------- | ------------------------------------------ |
 | `$NAME`    | Một nút bất kỳ, được bắt lại                  |
 | `$$$NAME`  | Một dãy nút anh em bất kỳ — đối số, câu lệnh |
 | `$_`       | Bất cứ thứ gì, bắt lại nhưng không đặt tên            |
 
-Điều quan trọng nhất: **một `$NAME` lặp lại phải bắt đúng cùng một đoạn văn bản**.
+Một `$NAME` lặp lại phải bắt cùng một đoạn văn bản, nên mẫu ở trên **không** tìm được `if (a != null) b.dispose()`. Mã nằm trong chuỗi và chú thích không bao giờ được khớp.
 
-```
-if ($X != null) $X.dispose()
-```
-
-sẽ tìm thấy một câu lệnh bảo vệ giải phóng đúng thứ nó vừa kiểm tra. Nó **không** tìm thấy `if (a != null) b.dispose()` — mà đó thường chính là lỗi bạn đang tìm. Không tìm kiếm văn bản nào diễn đạt được điều đó.
-
-:::note[Nó không thể khớp bên trong một chuỗi hay một chú thích]
-Mẫu được phân tích cú pháp bằng đúng ngữ pháp của tệp, nên `dispose(x)` viết trong một chú thích tài liệu hay một chuỗi literal không phải là một lời gọi và không được khớp. Đó chính là lý do để dùng công cụ này thay cho `grep`.
-:::
+Nếu một số trong đó là một cấu trúc khác có cùng hình dạng, hãy thu hẹp phạm vi `path` vào thư mục chứa cấu trúc bạn muốn, thay vì làm phức tạp mẫu.
 
 ### Khi mẫu không tìm thấy gì
 
@@ -64,66 +50,27 @@ ast_edit(
 )
 ```
 
-Kết quả là một **đề xuất**:
-
-```
-(proposed) ast_edit: if ($X != null) $X.dispose() → $X?.dispose()
-12 replacements in 4 files:
-  lib/features/a/x.dart (3)
-  lib/features/b/y.dart (5)
-  …
-Nothing has been written. Call resolve with edit_id "edit_1" and action
-"accept" to apply it, or "discard" to drop it.
-```
-
-Chưa có gì được ghi lên đĩa. Hãy đọc danh sách, kiểm tra một vài vị trí mà tìm kiếm đã báo, rồi:
+Kết quả là một **đề xuất**: số lượng thay thế, các tệp và một `edit_id`. Chưa có gì được ghi lên đĩa. Hãy đọc danh sách, kiểm tra một vài vị trí mà tìm kiếm đã báo, rồi:
 
 ```
 resolve(edit_id: "edit_1", action: "accept")
 ```
 
-hoặc
+hoặc `action: "discard"` để bỏ nó.
 
-```
-resolve(edit_id: "edit_1", action: "discard")
-```
-
-:::caution[Việc áp dụng là được ăn cả ngã về không]
-Mỗi tệp đều được đối chiếu với nội dung được ghi lại tại thời điểm thay đổi được đưa vào vùng chờ. Nếu bất kỳ tệp nào đã thay đổi — agent sửa tay, một formatter chạy, một lượt chẩn đoán viết lại nó — thì **toàn bộ** thay đổi bị từ chối và hủy bỏ. Một lần viết lại theo cấu trúc được áp dụng dở dang sẽ để lại một cây mã không biên dịch được theo cả cấu trúc cũ lẫn cấu trúc mới.
-
-Hãy chạy lại công cụ trên các tệp hiện tại; đừng thử lại id đã cũ.
+:::caution[Lệnh commit là tất cả hoặc không có gì]
+Nếu bất kỳ tệp nào thay đổi sau khi bản chỉnh sửa được chuẩn bị (một chỉnh sửa tay, một trình định dạng, một lượt kiểm tra chẩn đoán), **toàn bộ** thay đổi sẽ bị từ chối và bỏ đi. Hãy chạy lại công cụ với các tệp hiện tại; đừng thử lại mã id đã cũ.
 :::
 
 ## Kiểm tra kết quả bằng trình biên dịch
 
-Lý do làm việc này theo cấu trúc là vì nó có phạm vi rộng. Những thay đổi rộng chính là nơi một bản viết lại trông có vẻ hợp lý sẽ làm vỡ một kiểu dữ liệu. Hãy yêu cầu chẩn đoán sau khi resolve:
+Yêu cầu chẩn đoán sau khi áp dụng:
 
 ```
 lsp(action: "diagnostics", file: "*")
 ```
 
 `file: "*"` chạy trình kiểm tra của chính dự án (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`) thay vì truy vấn từng tệp — đúng kiểu câu hỏi cần đặt ra sau một thay đổi đụng tới bốn mươi tệp.
-
-## Ví dụ minh họa: di trú một lời gọi
-
-Giả sử `log(msg, level)` đang chuyển thành `log(level: level, message: msg)`.
-
-```
-ast_grep(pattern: "log($MSG, $LEVEL)", language: "dart")
-```
-
-Hãy xem các kết quả khớp. Nếu một số trong đó là một `log` hai đối số *khác*, hãy thu hẹp mẫu bằng cách giới hạn `path` vào thư mục chứa hàm bạn muốn, thay vì cố diễn đạt sự khác biệt đó trong mẫu.
-
-```
-ast_edit(
-  pattern: "log($MSG, $LEVEL)",
-  rewrite: "log(level: $LEVEL, message: $MSG)",
-  path: "lib/features/telemetry",
-  language: "dart",
-)
-```
-
-Sau đó `resolve`, rồi `lsp(action: "diagnostics", file: "*")`.
 
 ## Khi nào nên dùng thứ khác
 
@@ -134,8 +81,11 @@ Sau đó `resolve`, rồi `lsp(action: "diagnostics", file: "*")`.
 | "Thay đổi này sẽ làm hỏng những gì?"           | [Đồ thị mã](/vi-VN/so-tay/huong-dan-thuc-hanh/tim-ma/) |
 | Một ngôn ngữ mà các ngữ pháp không bao phủ      | `search` kèm `edit`                 |
 
-## Liên quan
+## Hướng dẫn liên quan
+
+- [Tìm mã bằng đồ thị mã](/vi-VN/so-tay/huong-dan-thuc-hanh/tim-ma/) — phần ký hiệu và tác động
+
+## Khái niệm liên quan
 
 - [Trí tuệ mã nguồn](/vi-VN/so-tay/khai-niem/tri-tue-ma-nguon/) — vì sao khớp theo cấu trúc không phải là regex thêm vài bước
 - [Công cụ agent tích hợp](/vi-VN/so-tay/tham-chieu/cong-cu-agent/) — danh sách đầy đủ các đối số
-- [Tìm mã bằng đồ thị mã](/vi-VN/so-tay/huong-dan-thuc-hanh/tim-ma/) — phần ký hiệu và tác động

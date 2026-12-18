@@ -2,7 +2,7 @@
 title: Organiser arbeid med prosjekter
 description: Grupper saker i prosjekter fra sidepanelet, følg fremdriften og arkiver et prosjekt når det er ferdig.
 slug: nb-NO/handbok/slik-gjor-du/prosjekter
-sourceHash: 394b9c3be7489ad1a8ad1dd2d5d1156952e7e7d0
+sourceHash: 126dec989df9b961be7f4f9fe3112b75c1e707ec
 ---
 
 Et prosjekt er en gruppering av saker på arbeidsområdenivå mot et felles mål.
@@ -32,13 +32,7 @@ Velgeren i egenskapspanelet tilbyr også **Nytt prosjekt**, slik at du kan
 plassere en sak i et prosjekt du oppretter der og da. **Ingen prosjekt** tømmer
 feltet.
 
-En sak tilhører maksimalt ett prosjekt.
-
-:::note[Prosjekt er ikke en massehandling]
-Den flytende linjen som vises når du velger flere saker, dekker status,
-prioritet, tildelt, etiketter og sletting. Den har ingen prosjektbrikke, så å
-plassere mange saker betyr å gjøre det én om gangen.
-:::
+En sak tilhører høyst ett prosjekt. Linjen for flere valgte saker har ingen prosjekthandling, så legg dem inn én om gangen.
 
 Du kan også starte fra prosjektet: **Ny sak** på prosjektoversikten oppretter en
 sak og plasserer den der.
@@ -48,27 +42,11 @@ sak og plasserer den der.
 Åpne et prosjekt fra raden i sidepanelet, eller gå til
 `/workspaces/<workspace-id>/projects/<project-id>`.
 
-Oversikten viser prosjektets symbol og navn, et statusmerke, beskrivelsen og en
-fremdriftslinje for fullførte av totalt antall. Under det er prosjektets saker
-gruppert etter status.
-
-Den samler ikke noe annet — det finnes ingen oppdeling etter tildelt og ingen
-fordeling etter prioritet. For det kan du i stedet filtrere hovedlisten over
-saker.
+Oversikten viser en fremdriftslinje med ferdige av totalt antall, og prosjektets saker gruppert etter status. For fordeling på tildelt person eller prioritet filtrerer du hovedlisten over saker i stedet.
 
 ## Endre prosjektstatus
 
-Prosjekter har tre tilstander:
-
-| Status        | Betydning            |
-| ------------- | -------------------- |
-| **Aktiv**     | Arbeidet pågår       |
-| **Fullført**  | Alt arbeid er ferdig |
-| **Arkivert**  | Historisk referanse  |
-
-Bruk **⋯**-menyen i prosjektoverskriften. Den tilbyr **Rediger prosjekt**,
-**Merk som fullført** / **Merk som aktiv**, **Arkiver** / **Gjenopprett** og
-**Slett prosjekt**.
+Bruk **⋯**-menyen i prosjektoverskriften for å **Merk som fullført** / **Merk som aktiv**, **Arkiver** / **Gjenopprett**, **Rediger prosjekt** eller **Slett prosjekt**. Sletting av et prosjekt beholder sakene og tar dem ut av prosjektet.
 
 Arkivering skjuler prosjektet fra listen i sidepanelet og fra saksvelgerne.
 Det kan reverseres — **Gjenopprett** setter prosjektet tilbake til aktivt — men
@@ -76,16 +54,9 @@ prosjektet er bare tilgjengelig via URL mens det er arkivert.
 
 ## Prosjekter som opprettes for deg
 
-Å godkjenne en orkestrering oppretter et prosjekt og plasserer den overordnede
-saken i det, sammen med alt du plasserte der manuelt. Genererte arbeidselementer
-er pipeline-steg, ikke saksrader, så de vises ikke på prosjekttavlen. Det er den
-eneste automatiske veien: ingen pipeline-node oppretter saker, så en pipeline kan
-ikke fylle et prosjekt. Se
-[Kjør en orkestrering](/nb-NO/handbok/slik-gjor-du/kjor-orkestrering/).
+Å godkjenne en orkestrering oppretter et prosjekt og plasserer den overordnede saken i det. De genererte arbeidselementene er pipeline-steg, ikke saker, så de vises ikke på prosjekttavlen. Se [Kjør en orkestrering](/nb-NO/handbok/slik-gjor-du/kjor-orkestrering/).
 
-:::note[Prosjekter er en operatørflate]
-Opprett, list opp, oppdater og slett prosjekter i appen. Agenter har ikke
-prosjektverktøy.
+Agenter har ingen prosjektverktøy; prosjekter administreres i appen.
 
 ## Relaterte veiledninger
 

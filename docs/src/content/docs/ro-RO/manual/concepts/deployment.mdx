@@ -2,294 +2,62 @@
 title: Implementare și clienți
 description: Cum separă arhitectura thin-client a Control Center un server headless de clienții săi desktop, web și mobil.
 slug: ro-RO/manual/concepte/implementare
-sourceHash: 11de961add7554abea134e7576ae894f3b991c1a
+sourceHash: 3ef90227755aa403f788b44e445e7a61d9eb29bd
 ---
 
-Control Center nu este un singur program. Este o **arhitectură thin-client**: un
-server headless care deține datele tale și un set de clienți care randează o
-interfață peste o singură conexiune RPC la acesta. Înțelegerea acestei separări
-explică de ce unele lucruri rulează acolo unde rulează și la ce poate, respectiv
-la ce nu poate ajunge fiecare client.
-
-## Serverul deține datele
-
-Un proces numit **`cc_server`** deține bazele de date — un `global.db` mic pentru
-starea la nivel de server plus câte un fișier SQLite per
-[spațiu de lucru](/ro-RO/manual/concepte/spatii-de-lucru/), deschis leneș — și
-rulează munca de durată: motoarele de pipeline, procesele de reconciliere,
-suprafața de instrumente MCP și listenerul de orchestrare. Tot ce trebuie să
-supraviețuiască închiderii unei ferestre sau ce trebuie să arate identic pentru
-doi clienți se află acolo.
-
-Niciun client nu deschide singur un fișier de bază de date. În schimb, fiecare
-client deține un **`RemoteRpcClient`** și emite prin el operațiuni pe repo-uri și
-abonamente. Atât sesiunile directe, cât și cele intermediate necesită un handshake
-Noise semnat: cheia prepartajată a dispozitivului asociat autentifică schimbul,
-iar chei de trafic noi criptează fiecare sesiune. **O sesiune nu
-este legată de un spațiu de lucru.** Dispecerul este fără stare: fiecare apel
-care vizează un spațiu de lucru își transmite propriul `workspace_id` în
-argumente, iar un apel care îl omite este respins.
-
-Acest lucru este intenționat și tocmai de aceea doi clienți de pe același server
-pot lucra în spații de lucru diferite fără un „spațiu de lucru curent" ținut de
-server, despre care să nu fie de acord. Izolarea este impusă în schimb la fiecare
-apel, în patru pași:
-
-1. Operațiunea declară dacă vizează un spațiu de lucru; dacă da și nu a sosit
-   niciun `workspace_id`, apelul este respins.
-2. Identificatorul numit trebuie să fie un spațiu de lucru **înregistrat**,
-   verificat înainte ca ceva să deschidă o bază de date — altfel un id necunoscut
-   ar materializa la fiecare cerere un `workspace.db` fantomă, gol. O ratare
-   înseamnă „negăsit".
-3. `WorkspaceRole` al apelantului trebuie să atingă pragul minim al operațiunii,
-   derivat din tipul acesteia: citirea cere guest, modificarea cere member,
-   distrugerea cere admin.
-4. O operațiune care expune conținut din repo necesită în plus o autorizare per
-   repo, la nivelul pe care îl declară — `none` / `read` / `review` / `write` —
-   astfel încât apartenența la spațiul de lucru să nu acorde niciodată în mod
-   silențios mai multe privilegii decât hostul de cod.
-
-Propoziția care contează: **deținerea unei chei de asociere nu reprezintă granița
-de acces; apartenența o reprezintă.**
-
-## De ce este împărțit astfel
-
-Trei presiuni au împins către un server:
-
-1. **O singură sursă de adevăr.** Un desktop și un telefon, sau un laptop și un
-   desktop, ar trebui să vadă aceeași stare a flotei. Dacă fiecare ar deține
-   propria bază de date, ar diverge. Un singur server înseamnă că fiecare client
-   citește aceleași date live.
-2. **Webul nu se poate descurca singur.** Un browser nu poate lansa un subproces
-   și nu poate deschide un fișier local, așa că o versiune web nu poate deține
-   niciodată baza de date și nu poate rula un agent. Trebuie să comunice cu un
-   server care face asta. În loc să construiască o a doua cale de date, doar
-   pentru web, desktopul a fost adus pe aceeași cale.
-3. **Operare headless.** Un server pe care îl poți rula pe o cutie mică —
-   accesibil de pe un telefon din tren sau dintr-un browser de oriunde — este mai
-   util decât o interfață grafică pe care trebuie să o lași deschisă.
-
-Compromisul este că serverul devine acum o dependență: dacă nu rulează, nimic nu
-funcționează. Răspunsul implicit al desktopului la asta este să **lanseze el
-însuși unul**.
+Control Center este un server fără interfață, `cc_server`, plus clienții care îl afișează. Unde rulează serverul decide unde stau datele tale, unde se execută agenții și cine îl poate atinge. Clienții schimbă doar felul în care îl vezi.
 
 ## Clienții
 
-Cinci clienți ajung la server, fiecare cu o formă și un profil de încredere
-diferite.
+| Client | Ce este | Rulează un server? |
+| --- | --- | --- |
+| **Aplicație desktop** (macOS, Windows, Linux) | Aplicația completă | Opțional: poate porni și supraveghea unul pe aceeași mașină |
+| **Aplicație web** ([app.usectrl.dev](https://app.usectrl.dev), sau găzduită de tine) | Aceeași aplicație, într-un browser | Nu: se conectează întotdeauna la un server pe care îl rulezi tu |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/), sau găzduită de tine) | Aplicația de telefon, o aplicație web instalabilă | Nu |
+| **Clienți MCP** | Editoare, CLI-uri și alți agenți care folosesc [instrumentele MCP](/ro-RO/manual/ghiduri-practice/server-mcp/) ale serverului | Nu |
+| **Executori din flotă** (`cc_worker`) | Mașini suplimentare care execută joburi pe care serverul le concesionează către ele | Nu |
 
-### Aplicația desktop
+Aplicațiile desktop și web arată aceleași ecrane. Câteva lucruri au nevoie de o fereastră nativă sau de dispozitivele proprii ale mașinii și rămân doar pe desktop: notificările pop-up de sistem și sunetele, pastila plutitoare a modului focus, descoperirea serverului din LAN, cititorul de articole din aplicație (doar macOS și Windows) și funcțiile suplimentare pentru întâlniri din jurul capturii (relansarea sau anularea unui rezumat, înregistrarea dintr-un eveniment din calendar). Aplicația web înregistrează totuși întâlniri, din microfonul tău plus o filă sau un ecran partajat, cu sunet.
 
-Aplicația desktop Flutter (macOS, Windows, Linux) este clientul complet. La prima
-pornire întreabă cum ar trebui să ruleze, apoi reține alegerea:
+Aplicația de telefon este făcută pentru acțiuni din mers: inbox-ul și aprobările, conversațiile și rulările, tichetele, revizuirea cererilor de extragere, planurile și obiectivele. Nu are terminale, editoare sau rig-uri. Vezi [Folosește Control Center pe telefon](/ro-RO/manual/ghiduri-practice/foloseste-telefonul/).
 
-- **Local**: lansează și supraveghează un `cc_server` pe această mașină —
-  configurația implicită, autonomă, pentru un singur utilizator. Desktopul
-  pornește serverul, care deține baza de date în rădăcina de suport a aplicației
-  și comunică cu el prin loopback.
-- **Remote**: conectează-te la un `cc_server` care rulează în altă parte printr-un
-  WebSocket securizat. Datele se află pe acel server; acest desktop este pur și
-  simplu un renderer.
+## Moduri de rulare
 
-În ambele cazuri, clientul RPC rezultat înlocuiește furnizorul de date al
-aplicației, astfel încât întreaga interfață — fiecare ecran, fiecare funcție —
-citește și scrie prin server. Desktopul nu atinge niciodată direct fișierul bazei
-de date.
+**Pe desktop.** Alege **Rulează în această aplicație** la prima pornire. Desktopul își pornește propriul `cc_server` și comunică cu el prin loopback. Tu ești proprietarul serverului, agenții rulează pe mașina ta, iar serverul se oprește când închizi aplicația. Nu trebuie configurat nimic.
 
-### Clientul web
+**Pe o mașină care rămâne pornită.** Rulează `cc_server` pe un server, pe un calculator de acasă sau pe o mașină virtuală în cloud, ca binar sau ca container, și conectează desktopuri, browsere și telefoane la el. Lucrul continuă cât timp laptopul este închis, iar o echipă îl poate folosi împreună. Agenții rulează pe mașina aceea, **Adaugă depozit** răsfoiește folderele ei, iar un CLI extern de agent, cum este Claude Code, trebuie instalat acolo. Vezi [Rulează un server fără interfață](/ro-RO/manual/ghiduri-practice/ruleaza-server-headless/).
 
-Versiunea web este aceeași aplicație Flutter compilată pentru a rula într-un
-browser, găzduită la [app.usectrl.dev](https://app.usectrl.dev), așa că nu ai
-nimic de instalat. Un browser nu poate lansa un subproces, așa că clientul web
-este **întotdeauna** remote: apelează un `cc_server` printr-o sesiune WebSocket
-criptată și randează întreaga interfață desktop. Odată conectat, afișează aceleași
-ecrane pentru aceeași flotă, pentru că folosește același cod peste același RPC.
-Lipsurile sunt cele câteva locuri care au nevoie de o capabilitate nativă pe care
-un browser nu o are — stratul de calitate al capturii întâlnirilor, descris mai
-jos, este principalul, iar notificările sistemului de operare sunt altul.
+**Ambele.** Un desktop poate păstra o listă de servere și poate comuta între ele pe loc, sub **Setări → Server → Conexiune și stare**.
 
-De aceea „fără descărcare" și „fără server" sunt afirmații diferite. Clientul web
-elimină instalarea; nu elimină serverul. Ceea ce apelează poate fi un `cc_server`
-pe același laptop — `ws://localhost:9030`, care nu are nevoie de certificat,
-deoarece browserele consideră loopback-ul demn de încredere — sau unul de pe altă
-mașină, care trebuie să fie accesibil prin `wss://` cu un certificat în care
-browserul are încredere. `cc_server` refuză să lege o adresă non-loopback fără
-TLS, așa că un server remote înseamnă fie propriul certificat, fie un proxy care
-termină TLS, fie un tunel sau un VPN care furnizează unul.
+Primul care configurează un server devine [proprietarul serverului](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului): cel care administrează setările la nivel de mașină. Pe o mașină fără sandbox, pornesc doar rulările agentului ale proprietarului, decât dacă proprietarul dezactivează izolarea în sandbox pentru toți.
 
-Pachetul în sine este găzduit separat de serverul cu care comunică. Un `cc_server`
-standalone servește punctul final RPC, suprafața MCP și proxy-urile sale, dar
-**nu** și un pachet web — calea pentru fișiere statice există în server, însă
-nicio rădăcină web nu este configurată pe binarul standalone, așa că nu are ce să
-servească la `/`. Imaginea de container publicată `cc-webapp` este cea care
-găzduiește pachetul, iar `scripts/build_web.sh` este cea care îl construiește. Un
-server acceptă origini de browser doar din lista sa `--allowed-origins`, care
-implicit este `https://app.usectrl.dev`, așa că auto-găzduirea pachetului înseamnă
-adăugarea originii acestuia.
+## Cum ajungi la un server
 
-Conținutul media (avataruri, imagini din flux, capturi de ecran din PR-uri),
-încărcările, backupurile și HTTP/WebSocket-urile editorului integrat trec prin
-tunelul de resurse criptat, nu prin rute HTTP publice care pot fi citite; căile
-semnate necesită în continuare autorizare. Frontendul editorului de încredere
-rulează pe propria origine a aplicației web. Service worker-ul său direcționează
-cererile editorului prin sesiunea criptată existentă către `cc_server`, care
-deține fișierele și backendul code-server. Browserul are nevoie de HTTPS sau de
-un context loopback securizat pentru service worker-e. Clienții nativi folosesc o
-fațadă de loopback cu arie de capabilitate.
+Un browser consideră `localhost` de încredere, așa că aplicația web ajunge la un server de pe aceeași mașină la `ws://localhost:9030`, fără certificat. Un server de pe altă mașină trebuie să fie accesibil prin `wss://`, cu un certificat în care clientul are încredere: propriul certificat, unul de la un proxy invers sau unul de la un tunel sau VPN. `cc_server` refuză să asculte dincolo de loopback fără unul dintre acestea. Un telefon care nu poate ajunge direct la server trece printr-un releu care transmite trafic criptat pe care nu îl poate citi.
 
-Doar [proprietarul serverului](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului) poate deschide editorul code-server încorporat: rulează pe server ca utilizatorul propriu al serverului. O sesiune aparține dispozitivului și persoanei care a deschis-o. Se deschide cu Workspace Trust-ul VS Code pornit, deci VS Code întreabă înainte să aibă încredere într-un folder, și cu sarcinile automate oprite. Ceilalți păstrează editorul integrat cu un singur fișier și vizualizările de fișiere.
-
-### Companionul pentru telefon (cc_remote)
-
-Aplicația **Remote** este un client separat, mai ușor — o PWA Flutter web la
-[remote.usectrl.dev](https://remote.usectrl.dev/). Intenționat, **nu** este
-aplicația completă. Se conectează direct când este posibil sau printr-un releu
-intermediat; ambele căi necesită criptare cap la cap. Vorbește o felie preponderent
-de citire a suprafeței de instrumente: citește tichete, mesaje și fluxul de știri;
-trimite un răspuns sau actualizează un tichet.
-
-Un telefon este un **principal cu privilegii mai reduse** decât un agent local. O
-politică de instrumente cu refuz implicit, o capabilitate de sesiune care scoate
-operațiunile privilegiate (asocierea, de exemplu) din aria unui client companion,
-verificările de rol și de autorizare per repo la fiecare apel, descrise mai sus, și
-limitarea ratei împiedică o asociere aprobată (sau scursă) să devină control remote
-complet. Criptarea transportului nu acordă permisiuni. Vezi
-[Control remote și mobil](/ro-RO/manual/concepte/control-remote/) pentru modelul
-complet de securitate.
-
-### Clienți MCP
-
-Instrumentele externe — editoare, alți agenți, CLI-uri — care vorbesc Model
-Context Protocol se conectează la suprafața MCP a serverului și consumă registrul
-de instrumente tipizate. Aceasta este calea de integrare programatică; nu este o
-interfață grafică. Vezi
-[Folosește serverul MCP](/ro-RO/manual/ghiduri-practice/server-mcp/) și
-[Referința instrumentelor MCP](/ro-RO/manual/referinta/instrumente-mcp/).
-
-### Executorii din flotă (cc_worker)
-
-Un **`cc_worker`** este un binar headless, scris în pur Dart, care se asociază cu
-un `cc_server`, își declară capabilitățile gazdă și trage joburi concesionate
-pentru a le executa. Transmite înapoi evenimente de proces prin același RPC și
-**nu păstrează nicio stare durabilă**: fără bază de date, fără autentificare,
-fără aprobări, fără bugete — acestea nu părăsesc niciodată `cc_server`. Un worker
-este un membru, nu un al doilea creier. Un singur server autoritar, N membre
-simple; nu există consens, nu există trafic între workeri.
-
-Execuția concesionată rămâne totuși un mecanism de concesionare. `agentRun` este
-singurul tip care rulează o comandă reală (`CC_JOB_COMMAND`, sau un prompt ecou,
-dacă nu a fost furnizat niciunul). `pipelineStep`, `codeIndex`, `goldenRender`,
-`benchmark` și `evalBatch` sondează momentan cu `git --version` / `rev-parse HEAD`
-astfel încât calea de streaming este exercitată fără a pretinde că acele joburi au
-rulat.
-
-Ce anunță este sistemul de operare, arhitectura CPU, numărul de nuclee, memoria
-RAM, dacă un SDK Flutter este accesibil și ce backend-uri de sandbox are gazda
-(niciunul pe Windows). Un worker dedicat anunță de asemenea întotdeauna `alwaysOn`
-și `acceptsParallel`, iar pe acestea se bazează planificatorul pin → prefer →
-spill când plasează joburi. Nu există nicio sondă pentru GPU sau ML.
-
-Un desktop folosit în regim solo nu observă nimic din toate acestea, pentru că
-trimiterea obișnuită nu trece deloc prin flotă. _Există_ totuși un worker implicit
-în proces, înregistrat pentru gazda serverului, dar este doar o cusătură de
-înregistrare, fără niciun runner conectat la ea — un job plasat efectiv pe
-workerul local eșuează în loc să se execute. Astăzi, doar un `cc_worker` real
-execută joburi concesionate.
+Oricare ar fi calea, sesiunea fiecărui client este criptată cap-coadă cu serverul. Un client se autentifică cu credențialul de dispozitiv primit când a fost asociat sau când a folosit o invitație și reține amprenta identității serverului; dacă identitatea se schimbă mai târziu, clientul refuză să se conecteze. Deținerea unui credențial de dispozitiv nu înseamnă acces la un spațiu de lucru: contează apartenența. Vezi [Control de la distanță și mobil](/ro-RO/manual/concepte/control-remote/).
 
 ## Ce rulează unde
 
-| Aspect                                                  | Server (`cc_server`)       | Executor din flotă (`cc_worker`) | Client desktop | Client web / telefon                                             |
-| ------------------------------------------------------- | -------------------------- | -------------------------------- | -------------- | ---------------------------------------------------------------- |
-| Baze de date (Drift/SQLite)                             | le deține                  | —                                | —              | —                                                                |
-| Autentificare, aprobări, bugete, identitate             | le deține                  | —                                | —              | —                                                                |
-| Pipeline-uri, procese de reconciliere, listener de orchestrare | le rulează                 | —                                | —              | —                                                                |
-| Suprafața de instrumente MCP                            | o servește                 | —                                | —              | —                                                                |
-| Execuția agenților                                      | o rulează (sau o concesionează) | execută joburi concesionate  | —              | —                                                                |
-| Randarea interfeței                                     | —                          | —                                | completă       | completă (web) / preponderent citire (telefon)                   |
-| Captura întâlnirilor (microfon + audio din întâlnire)   | —                          | —                                | captură nativă | doar web, prin audio de partajare a ecranului                    |
-| Autentificări la provideri (GitHub, Google, Linear)     | le rulează și le stochează | —                                | —              | —                                                                |
+| Aspect | Server (`cc_server`) | Executor din flotă (`cc_worker`) | Clienți |
+| ---------------------------------------------- | -------------------------- | -------------------------- | -------------------------------------- |
+| Baze de date, fișiere și copii de siguranță | le deține | — | — |
+| Persoane, roluri, aprobări și bugete | le deține | — | — |
+| Agenți, pipeline-uri și programări | le rulează | execută joburi concesionate | — |
+| Autentificări la provideri (GitHub, Google, Linear) | le rulează și le stochează | — | deschide browserul |
+| Captura întâlnirilor (microfon și audio al întâlnirii) | transcrie și rezumă | — | înregistrează |
 
-Cele două niveluri nu izolează la fel. `cc_server` înfășoară rulările pe care le
-execută el însuși în sandbox-ul de sistem de operare al gazdei, acolo unde există
-un backend — Seatbelt pe macOS, bubblewrap pe Linux și WSL2. Pe Windows sau fără
-`bwrap` și `socat` pornește doar rulările pentru care proprietarul serverului
-răspunde și le refuză pe ale celorlalți, dacă proprietarul nu l-a pornit cu
-`--sandbox off`, caz în care rulează agenții tuturor membrilor fără izolare.
-**`cc_worker` nu izolează deloc.** Anunță o capabilitate `sandbox` pentru ca serverul să poată
-plasa joburi în funcție de platformă, dar nimic din worker nu aplică vreuna: un
-job concesionat este lansat direct, delimitat de mediul concesiunii și de
-worktree-ul care i-a fost dat. Externalizarea muncii prin concesionare mută astfel
-execuția în afara sandbox-ului, chiar și pe o gazdă care are unul. Vezi
-[Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/) pentru ce
-delimitează o rulare în fiecare caz.
-
-Autentificările la provideri se încheie pe server, prin aplicațiile lui proprii
-sau prin [Control Center Connect](/ro-RO/manual/referinta/connect/), un serviciu
-opțional care rulează OAuth-ul providerului pentru serverele fără aplicații
-proprii. Connect returnează o acreditare pe care doar acest server o poate folosi
-și nu vede niciodată conținutul depozitelor. Clienții doar deschid browserul și,
-pentru o autentificare prin Connect, transmit înapoi codul pe care acesta îl
-afișează.
-
-Captura întâlnirilor are loc pe un client, pentru că are nevoie de un microfon și
-de audio-ul întâlnirii — un server într-un dulap nu poate înregistra apelul tău.
-Înregistrarea este apoi rezumată de pipeline-ul serverului, iar notele sunt
-stocate acolo unde fiecare client le poate citi.
-
-Clientul web înregistrează și el, ceea ce forma tabelului poate ascunde: captează
-microfonul plus o pistă audio de partajare a ecranului în browser și trimite în
-flux PCM la 16 kHz către server. _Cere_ acea pistă audio, așa că eșuează explicit
-acolo unde browserul nu o oferă. Ce este cu adevărat exclusiv pentru desktop este
-stratul de calitate din jurul capturii — anularea ecoului la nivel de semnal prin
-procesorul nativ, indicatorul de nivel al intrării și avertismentul de microfon
-mort, reluarea unui rezumat, anularea procesării și acțiunea de înregistrare și
-legare din calendar.
-
-## Asociere și încredere
-
-Fiecare client folosește o **cheie prepartajată**, provisionată o singură dată,
-pentru a-și autentifica handshake-ul Noise semnat cu `cc_server`, inclusiv prin
-loopback și prin releu:
-
-- Desktopul în modul local generează o cheie nouă la fiecare pornire și o
-  transmite serverului lansat prin variabile de mediu, astfel încât nimic
-  confidențial nu este persistat pe desktop.
-- Clienții remote (desktop remote, web, telefon) folosesc o cheie emisă de fluxul
-  de asociere al serverului sau de comanda `pair`. Clienții nativi folosesc
-  keychain-ul sistemului de operare; clienții de browser își stochează asocierea
-  local.
-
-Clientul verifică identitatea semnată a serverului față de fixarea amprentei
-salvate. La prima conectare, verifică acea amprentă printr-un cod QR de încredere
-sau un alt canal de încredere: un prim contact semnat, singur, nu poate
-autentifica cine a furnizat cheia. Dacă identitatea se schimbă, clientul eșuează
-închis; asociază din nou printr-un canal de încredere, în loc să ignori
-neconcordanța. RPC-ul în clar nu este acceptat. TLS rămâne
-necesar pentru originile de browser, bootstrap și metadatele publice; `--insecure`
-afectează listenerul extern al serverului, nu sesiunea criptată obligatorie.
-
-Revocarea este **live**, nu întârziată. Serverul supraveghează tabelul
-dispozitivelor asociate și închide orice sesiune deschisă al cărei dispozitiv a
-părăsit setul activ, în câteva secunde — atât pe calea directă WebSocket, cât și
-pe calea releului. Nu trebuie să aștepți ca dispozitivul să se reconecteze pentru
-a-l deconecta.
-
-Când cheia ajunge printr-un link — pe telefon sau într-un browser — ea călătorește
-în **fragmentul URL**, partea de după `#` pe care browserele nu o trimit în cererea
-către gazda paginii. JavaScriptul paginii o poate citi totuși, așa că ai încredere
-în acea gazdă și păstrează linkul secret. Clientul web are și un formular de
-conectare, unde lipești direct un server și o cheie, și un cod de invitație, pe
-care îl răscumpără pentru o acreditare emisă doar pentru acel browser.
+O executor din flotă nu izolează în sandbox joburile pe care le rulează, iar lansarea obișnuită a agenților nu trece prin flotă. Vezi [Rulează un executor din flotă](/ro-RO/manual/ghiduri-practice/ruleaza-worker-din-flota/).
 
 ## Concepte conexe
 
-- [Spații de lucru și izolare](/ro-RO/manual/concepte/spatii-de-lucru/): de ce fiecare apel RPC își poartă propriul id de spațiu de lucru și cum separarea bazelor de date face izolarea structurală
-- [Arhitectură](/ro-RO/manual/concepte/arhitectura/): cum este structurată baza de cod în jurul serverului și al clienților săi
-- [Control remote și mobil](/ro-RO/manual/concepte/control-remote/): modelul de asociere a telefonului și de securitate
+- [Arhitectură](/ro-RO/manual/concepte/arhitectura/): unde stau datele și credențialele și ce iese de pe server
+- [Spații de lucru și izolare](/ro-RO/manual/concepte/spatii-de-lucru/)
+- [Control remote și mobil](/ro-RO/manual/concepte/control-remote/)
 
 ## Ghiduri conexe
 
-- [Rulează un server headless](/ro-RO/manual/ghiduri-practice/ruleaza-server-headless/): pornește `cc_server` și asociază un client
-- [Conectează-te la un server remote](/ro-RO/manual/ghiduri-practice/conectare-la-server-remote/): îndreaptă clientul desktop sau web către un server aflat în altă parte
-- [Asociază un dispozitiv](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/): adaugă un telefon, un al doilea browser sau un alt desktop
-- [Rulează un worker din flotă](/ro-RO/manual/ghiduri-practice/ruleaza-worker-din-flota/): adaugă un `cc_worker` care trage joburi concesionate
+- [Rulează un server headless](/ro-RO/manual/ghiduri-practice/ruleaza-server-headless/)
+- [Conectează-te la un server remote](/ro-RO/manual/ghiduri-practice/conectare-la-server-remote/)
+- [Asociază un dispozitiv](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/)
+- [Rulează un worker din flotă](/ro-RO/manual/ghiduri-practice/ruleaza-worker-din-flota/)

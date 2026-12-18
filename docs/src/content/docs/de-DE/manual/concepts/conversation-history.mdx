@@ -2,73 +2,34 @@
 title: Unterhaltungsverlauf
 description: Wie ein Lauf seinen Kontext behält, verdichtet, verzweigt und fortsetzt. Verdichtungsstrategien, der Sitzungsbaum und was „Fortsetzen“ wirklich heißt.
 slug: de-DE/handbuch/konzepte/unterhaltungsverlauf
-sourceHash: 0286acc57acbef978c7556ea86c700cae29d966e
+sourceHash: cbb235899621cc9934cc053d33621d21cb0338c8
 ---
 
-Eine lange Unterhaltung stößt an eine harte Wand: das Kontextfenster des Modells. Alles auf dieser Seite gibt es wegen dieser Wand. Interessant ist, was weggeworfen wird, was bleibt und was sich zurückholen lässt.
+Eine lange Unterhaltung stößt auf eine harte Grenze: das Kontextfenster des Modells.
 
-## Vier Wege, Kontext zurückzugewinnen
-
-Das sind weniger Alternativen als eine Leiter, die günstigste Stufe zuerst.
+## Wege, Kontext zurückzugewinnen
 
 | Mechanismus        | Kosten             | Behält                               | Verliert                              |
-| ------------------ | ------------------ | ------------------------------------ | ------------------------------------- |
+| -------------- | -------------- | ------------------------------------ | --------------------------------- |
 | **Auslassung**     | Nichts             | Jedes Wort der Erzählung             | Ältere, ereignislose Tool-Ergebnisse  |
 | **Bildabwurf**     | Nichts             | Den Text drumherum                   | Alte Screenshots                      |
-| **Snapshots**      | Nichts             | Jedes Wort, als Pixel                | Lesbarkeit für ein Modell ohne Vision |
 | **Zusammenfassung** | Ein Modellaufruf  | Eine Erzählung                       | Die Details, die sie nicht mitnimmt   |
 
-Auslassung und Bildabwurf laufen zuerst, weil sie nichts kosten und dort verlustfrei sind, wo es zählt: Sie werfen Ballast ab, den niemand noch einmal lesen würde.
+Nur eine Zusammenfassung **kostet einen Modellaufruf**, und nur sie **entscheidet für dich**, was wichtig war. Die Komprimierung läuft bei einem Schwellenwert vor der Grenze, nachdem der Anbieter eine Anfrage als zu groß abgelehnt hat, wenn du `/compact` tippst und wenn der Agent sein eigenes Tool `compact` mit einem Schwerpunkt aufruft. Jede Nachricht, die du geschrieben hast, überlebt eine Komprimierung wörtlich, und danach erhält der Agent einen kurzen Block mit dem, was noch offen ist: sein Ziel, Weckrufe, offene Rückfragen und Hintergrundbefehle.
 
-### Warum die Zusammenfassung der letzte Ausweg ist
-
-Nur die Zusammenfassung **kostet einen Modellaufruf**, und nur sie **entscheidet für dich**, was wichtig war. Beides sind echte Kosten. Der Aufruf ist der interessantere, wegen des Zeitpunkts.
-
-Die Verdichtung läuft meist *vor* der Wand, an einer Schwelle. Sie läuft aber auch **reaktiv**, nachdem der Anbieter selbst eine Anfrage als zu groß abgelehnt hat: Die heuristische Schätzung lag unter dem, was der Anbieter tatsächlich gemessen hat. Dann muss ein zusammenfassender Verdichter eine Anfrage stellen, um den Kontext zu verkleinern, und genau diese Anfrage ist die, die gerade übergelaufen ist.
-
-### Snapshots
-
-Die Snapshot-Verdichtung rendert verworfenen Verlauf auf dichte Seiten aus Pixelglyphen und gibt sie als Bilder zurück.
-
-Der Ausgangspunkt ist eine Eigenheit der Abrechnung. Ein Vision-Modell berechnet ein Bild pauschal oder nach Fläche, unabhängig davon, wie viele Zeichen darin stehen. Zwölftausend Zeichen verworfener Unterhaltung kosten so viele Text-Token wie zwölftausend Zeichen. Dieselben Zeichen auf eine Seite gerendert kosten ein Bild.
-
-Dass sie sich lohnt und nicht nur schlau ist, liegt daran, dass sie **keinen Modellaufruf, keinen Schlüssel und kein Netz** braucht. Sie ist die einzige Strategie, die bei der Wiederherstellung nach einem Überlauf immer verfügbar ist.
-
-Die Rekonstruktion hat die Form: Kopf wörtlich, Mitte als Bild, Ende wörtlich. Der Kopf ist die Aufgabe und die Randbedingungen, auf die alles Folgende zurückverweist. Das Ende ist, wo die Arbeit gerade steht. Die Mitte wird am seltensten wieder gelesen und kostet am meisten.
-
-:::note[Sie verschlechtert sich ehrlich]
-Ein Modell ohne Vision kann Seiten aus Pixeln nicht lesen, und Text zu rendern, den niemand ansehen kann, ist keine abgeschwächte Verdichtung, sondern eine gelöschte Unterhaltung. Also entscheidet die Fähigkeit des Lesers, und ein Modell ohne Vision bekommt immer die Zusammenfassung.
-:::
-
-:::caution[Die Seitenform folgt dem API-Preis, nicht den Gewichten]
-Gemini berechnet einen Pauschalpreis je Bild, deshalb kostet jedes weitere Zeichen auf der Seite nichts, und seine Seiten sind die breitesten. OpenAI und Anthropic rechnen nach Fläche, deshalb bringt eine größere Seite nichts. Manche Prozessoren skalieren jenseits einer Schwelle herunter und zerstören dabei stillschweigend Glyphen von 5 Pixeln, deshalb bleiben ihre Seiten darunter. Ein Claude, der über ein Gateway läuft, wird vom Gateway abgerechnet, deshalb folgt die Form der Modell-ID, so wie die Route sie benennt.
-:::
-
-Snapshots werden bei jedem Durchgang aus dem **behaltenen Quelltext** neu gerendert, nie aus den Pixeln des vorigen Durchgangs. Ein Bild von einem Bild zu machen verschlechtert die Glyphen um eine Generation je Verdichtung, bis sie niemand mehr lesen kann.
+Im eingebauten Harness sind zwei weitere Strategien pro Repository oder Agent in `.agents/harness.json` aktivierbar (siehe die [Referenz zur Agentenkonfiguration](/de-DE/handbuch/referenz/agentenkonfiguration/#harness-einstellungen)): **Maskierung**, die veraltete Tool-Ergebnisse durch einen Verweis ersetzt, den der Agent wieder lesen kann, und **Snapshots**, die verworfenen Verlauf als Bilder rendern, die ein Vision-Modell statt einer Zusammenfassung liest. Ein Modell ohne Vision erhält immer die Zusammenfassung. Claude Code komprimiert seine eigenen Sitzungen; die Einstellung findet sich unter **Komprimierung** auf dessen Seite in **Einstellungen → Server → Modellanbieter**.
 
 ## Wovon ein Lauf wirklich ausgeht
 
-Früher startete jeder Harness-Lauf mit leerem Verlauf und baute die Kontinuität aus einem `<context>`-Block im Prompt wieder auf, also aus einer *Zusammenfassung* der Unterhaltung statt aus der Unterhaltung. Daraus folgten drei Dinge:
+Ein Lauf im eingebauten Harness setzt aus seinem gespeicherten Protokoll fort, nicht aus einer Nacherzählung: Das Modell sieht seine eigenen früheren Überlegungen und die tatsächlichen Bytes, die seine Tools zurückgegeben haben.
 
-- **Fortsetzen war ein Nacherzählen.** Das Modell sah weder sein früheres Denken noch die tatsächlichen Bytes, die seine Tools geliefert hatten, nur eine Beschreibung davon.
-- **Zurückspulen starb mit dem Prozess.** Ein `checkpoint` ist ein Index in die Live-Nachrichtenliste, deshalb verlor ein Neustart jedes Label, das das Modell gesetzt hatte.
-- **Erneut versuchen konnte „nichts zu wiederholen“ nicht von „nichts geladen“ unterscheiden.** Nach einem Neustart ist der fehlgeschlagene Zug so oder so aus dem Live-Zustand weg.
-
-Alle drei sind behoben, weil das Transkript gespeichert wird. Es wird an jeder **Zuggrenze** geschrieben und nie mitten im Zug: Einen Verlauf zwischen einem Tool-Aufruf und seinem Ergebnis nimmt kein Anbieter an. Ein Absturz in diesem Moment stellt deshalb den Zug *davor* wieder her, nicht einen halben Zug, der sich nicht erneut abspielen lässt.
-
-Ein fortgesetzter Lauf wird auf seine neuesten Nachrichten gekürzt. Der Schnitt liegt an einer Grenze, die kein verwaistes Tool-Ergebnis ist. Ein Ergebnis, dessen Aufruf weggeschnitten wurde, lehnen Anbieter sofort ab, und ein Transkript, das sich nicht senden lässt, ist schlimmer als ein kurzes.
-
-:::note[Wo es liegt]
-Eine JSON-Datei je Paar aus Unterhaltung und Agent, im eigenen Verzeichnis des Arbeitsbereichs neben seiner Datenbank. Zwei Agenten in einer Unterhaltung halten zwei Verläufe: Sie haben andere Tool-Ergebnisse gesehen und andere System-Prompts bekommen. Sie zusammenzulegen hieße, jedem die Überlegungen des anderen als seine eigenen zu geben.
-:::
+Zwei Agenten in einer Unterhaltung halten zwei Verläufe: Sie haben andere Tool-Ergebnisse gesehen und andere System-Prompts bekommen. Sie zusammenzulegen hieße, jedem die Überlegungen des anderen als seine eigenen zu geben.
 
 ## Der Sitzungsbaum
 
-Jede Nachricht merkt sich, an welche sie anschließt, und jede Unterhaltung nennt ihre aktuelle **Zweigspitze**. Diese eine Entscheidung ist die ganze Funktion.
+Jede Nachricht hält fest, an welche sie anschließt, und jede Unterhaltung nennt ihre aktuelle **Zweigspitze**.
 
-**Verzweigen schreibt nichts.** Es verschiebt den Zeiger. Der Pfad, den du verlassen hast, ist noch da. Zurückwechseln ist also wieder nur eine Zeigerbewegung, keine Wiederherstellung. Einen Prompt zu bearbeiten und neu laufen zu lassen kostet dich nicht mehr die Antwort, gegen die du verglichen hast.
-
-Ohne das muss jedes Zurückgehen Nachrichten verstecken oder löschen. Verstecken ist eine Lüge, die der nächste Leser nicht durchschaut.
+**Verzweigen schreibt nichts.** Es verschiebt den Zeiger. Der Pfad, den du verlassen hast, ist noch da. Zurückwechseln ist also wieder nur eine Zeigerbewegung, keine Wiederherstellung.
 
 ### Zweig und Fork
 
@@ -78,11 +39,9 @@ Ohne das muss jedes Zurückgehen Nachrichten verstecken oder löschen. Verstecke
 | Wohin er geht  | Dieselbe Unterhaltung | Eine neue Unterhaltung  |
 | Kosten         | Nichts              | Eine Kopie des Zweigs       |
 
-Ein Fork kopiert mit **neuen IDs**, statt Zeilen zu teilen. Zwei Unterhaltungen mit gemeinsamen Zeilen würden die späteren Nachrichten der anderen zeigen. Genau das darf ein Fork nicht.
-
 ### Zurückspulen hängt am selben Zeiger
 
-Das Paar `checkpoint` / `rewind` im Lauf markiert eine saubere Zuggrenze und kehrt nach einer Erkundung dorthin zurück, eine Kurzfassung bleibt erhalten. Weil Checkpoints mit dem Transkript gespeichert werden, landet ein Label, das das Modell vor einem Neustart gesetzt hat, weiterhin dort, wo es gesetzt wurde. Ein Checkpoint, dessen Ziel einen Zuschnitt nicht überstanden hat, wird **verworfen**, nicht geklemmt. Zum Label zurückzuspulen und woanders zu landen ist genau der Fehler, den ein Label verhindern soll.
+Das Paar `checkpoint` / `rewind` innerhalb eines Laufs markiert eine saubere Turn-Grenze und kehrt nach einer Erkundung dorthin zurück, wobei ein Digest erhalten bleibt.
 
 ## Verwandt
 

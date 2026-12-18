@@ -1,77 +1,50 @@
 ---
 title: Juster verktøykonteksten til en agent
-description: Se hva en kjøring faktisk sender, endre hvilke verktøy som lastes på forhånd, og finn ut om et dårlig verktøyvalg var et gjenfinningsbom eller et promptproblem.
+description: Inspiser hva en kjøring faktisk sender, finn ut om et dårlig verktøyvalg var en gjenfinningsfeil eller et promptproblem, og sjekk at prompt-cachen fungerer.
 slug: nb-NO/handbok/slik-gjor-du/juster-verktoykontekst
-sourceHash: 22a4306a97aa8da0332f8e3e20e06ed86119f1d5
+sourceHash: 35071cb461088cb22fa2d65b517cdfa1dd68c5b8
 ---
 
-Denne veiledningen dekker det praktiske arbeidet rundt verktøyflaten med to nivåer: å se hva en kjøring sender, å endre det, og å diagnostisere en agent som grep etter feil verktøy. For å forstå hvorfor det fungerer slik, les [Verktøykontekst og promptbuffer](/nb-NO/handbok/konsepter/verktoykontekst).
+For hvorfor en agent bare ser noen verktøy på forhånd, les [Verktøykontekst og prompt-caching](/nb-NO/handbok/konsepter/verktoykontekst/).
 
 ## Se hva en kjøring faktisk sender
 
-Åpne en samtale og trykk på kontekstbruksindikatoren i samtalens topptekst. Den bygger opp den nøyaktige flaten neste utsending ville sende, uten å kjøre noe. **Se mer** (eller kommandoen `/context`) åpner hele kontekstutforskeren, der du kan inspisere hvert verktøy.
+1. Åpne en samtale og velg indikatoren for kontekstbruk i samtalehodet. Den gjenoppbygger overflaten neste kjøring ville sendt, uten å kjøre noe.
+2. Velg **Se mer** (eller skriv `/context`) for å åpne kontekstutforskeren.
+3. Les verktøysegmentene:
+   - **Verktøydefinisjoner** og **MCP- og dynamiske verktøy**: det direkte settet, med den reelle tokenkostnaden til hvert verktøy.
+   - **Verktøy lastet ved behov**: den utsatte indeksen. Hver oppføring koster bare navnet sitt; åpne en for å se skjemaet den *ville* kostet hvis kjøringen lastet den inn.
 
-To segmenter er viktige her:
-
-- **Verktøydefinisjoner** og **MCP- og dynamiske verktøy** — det direkte settet, med den reelle tokenkostnaden til hvert verktøy.
-- **Verktøy lastet ved behov** — den utsatte indeksen. Hver oppføring belastes bare med navnet sitt, fordi et navn er alt forespørselen bærer med seg; å åpne ett viser fortsatt hele beskrivelsen og skjemaet, slik at du kan se hva det *ville* koste hvis kjøringen trakk det inn.
-
-I en kjøring med `repl` nevnes verktøyene et skript når fram til i systemprompten, og de vises i ingen av segmentene.
-
-Hvis det utsatte segmentet er tomt, er utsettelse av for denne serveren. Sjekk `--tool-deferral` i [`cc_server`-CLI-en](/nb-NO/handbok/referanse/cc-server-cli).
-
-## Endre hvilke verktøy som lastes på forhånd
-
-Det direkte settet er policy, ikke konfigurasjon — det ligger i `ModeToolPolicy` (`packages/cc_domain/lib/features/mcp/domain/value_objects/mode_tool_policy.dart`) og gjelder for hver kjøring:
-
-- `directTools` — de tolv verktøyene hver kjøring kaller direkte: `read`, `write`, `edit`, `search`, `find`, `bash` og `read_output`; `ask_user` og `task`; `todo_write`, `search_memory` og `send_message`.
-- `residentDiscovery` — `search_tools` og `list_my_tools`. Ikke fjern disse; det er slik en agent når alt annet. En kjøring med `repl` får `search_tools` når noe verktøy lastes ved første bruk, og ingen `list_my_tools`.
-- `directNamesFor(mode)` — verktøyene en gitt [modus](/nb-NO/handbok/konsepter/moduser/) legger til for sin egen løkke: gjennomgangsverbene i gjennomgangsmodus, `submit_plan` i planmodus og `propose_orchestration` i orkestreringsmodus.
-
-To regler når du redigerer det:
-
-**Legg bare til et verktøy hvis de fleste kjøringer bruker det.** Hvert navn koster skjemaet sitt ved hver forespørsel i hver kjøring, for alltid. Et verktøy som er viktig når det brukes, men sjeldent totalt sett, hører hjemme utenfor det direkte settet — agenten kan fortsatt nå det, fra et skript eller ved å laste det ved første bruk.
-
-**Bruk verktøyets virkelige navn.** Et direkte navn som ikke samsvarer med noe verktøy, er inert: ingen feil, ingen advarsel, verktøyet blir rett og slett værende utenfor det direkte settet. `test/tooling/resident_tool_names_test.dart` fanger opp dette, holder det direkte settet i hver modus til høyst 20 verktøy og holder hver modus til høyst 40 verktøy sendt på forhånd, som er hele poenget — forbi det båndet blir verktøyvalget målbar dårligere.
-
-En modus' påkrevde og festede verb legges til automatisk, så du trenger aldri å føre opp en modus' eget utdataverb.
+I en kjøring med `repl` er verktøyene et skript når frem til, nevnt i systemprompten og vist i ingen av segmentene. Hvis **Verktøy lastet ved behov** er tomt, er utsettelse slått av på denne serveren: sjekk `--tool-deferral` i [`cc_server`-CLI-en](/nb-NO/handbok/referanse/cc-server-cli/).
 
 ## Diagnostiser et dårlig verktøyvalg
 
-Når en agent brukte feil verktøy eller hevdet at den ikke kunne gjøre noe, finn ut hvilken av tre ting som skjedde.
+Når en agent brukte feil verktøy eller hevdet at den ikke kunne gjøre noe:
 
-### 1. Lette den?
-
-Hver kjøring registrerer hvilke utsatte verktøy den lastet, og hva som utløste det — et direkte kall ved navn, eller en `search_tools`-spørring. Åpne hendelsesstrømmen til kjøringen (**Innstillinger → Arbeidsområde → Agenter** → agenten → **Logger** → **Vis**) og se etter `[harness] loaded N deferred tool(s)`.
-
-- **Ingenting logget, og agenten sa at evnen manglet** — den lette aldri. Det er et promptproblem, ikke et gjenfinningsproblem: den utsatte indeksen ligger i systemprompten med en instruks om ikke å erklære en evne som manglende før et søk har kommet tomt tilbake.
-- **Et søk logget, men ingenting lastet** — et ekte gjenfinningsbom. Gå til steg 2.
-- **Verktøy lastet, men feil brukt** — verktøyene den fant, er for like. Gå til steg 3.
-
-### 2. Fiks et gjenfinningsbom
-
-`search_tools` matcher på navn, beskrivelser og argumentnavn. Et bom betyr nesten alltid at beskrivelsen ikke inneholder ordene agenten brukte.
-
-Legg dem til. Beskrivelser er gjenfinningsindeksen, så **forleng dem i stedet for å kutte** — skriv vokabularet en operatør faktisk ville skrevet («tilordne», «overlevere», «gi til»), ikke bare det interne substantivet. Å kutte en beskrivelse for å spare tokens koster deg både søketreffet og valgnøyaktigheten, og sparer nesten ingenting sammenlignet med skjemaet.
-
-Hvis det riktige verktøyet finnes, men rangeres lavt, er det derfor `limit`-argumentet finnes; verktøyets egen beskrivelse ber agenten utvide et søk som ser nært ut, men bommer.
-
-### 3. Fiks verktøy som ligner hverandre
-
-Hvis to verktøy har beskrivelser som ville lest likt for noen som ikke allerede kjenner forskjellen, gjetter modellen. Slå dem sammen til ett verktøy med et diskriminerende argument.
-
-`ticket_relation` og `ticket_pr_link` følger dette mønsteret: hver av dem håndterer kobling og avkobling gjennom et diskriminerende argument. Et valg som tas *inne i* ett kall, med hele konteksten i forespørselen, er mer pålitelig enn et valg som tas mellom to beskrivelser som ligner hverandre.
-
-Hold verktøy adskilt når de trenger forskjellige godkjenningsregler, ulik revisjon eller ulik rendering — det er grunner til at en sammenslåing ville koste deg noe reelt.
+1. Åpne kjøringens logg: **Innstillinger → Arbeidsområde → Agenter**, velg agenten, deretter **Logger** og **Vis** på kjøringen.
+2. Se etter `[harness] loaded N deferred tool(s)`, og les hva som skjedde:
+   - **Ingenting logget, og agenten sa at evnen manglet**: den lette aldri. Det er et promptproblem, ikke et gjenfinningsproblem; be den søke etter verktøyet.
+   - **Et søk logget, men ingenting lastet**: en gjenfinningsfeil. Gå til steg 3.
+   - **Verktøy lastet, men feil brukt**: verktøyene den fant, er for like. Gå til steg 4.
+3. Rett en gjenfinningsfeil. `search_tools` matcher på navn, beskrivelser og argumentnavn, så en feil betyr nesten alltid at beskrivelsen mangler ordene agenten brukte. For et verktøy fra en MCP-server du har koblet til, legg til disse ordene i beskrivelsen («tildel», «overfør», «gi til»). Gjør beskrivelsene lengre i stedet for å kutte dem: de er søkeindeksen.
+4. Rett opp verktøy som ser like ut. Hvis to av serverens verktøy har beskrivelser som leses likt for noen som ikke allerede kjenner forskjellen, slå dem sammen til ett verktøy med et argument som skiller dem. Behold dem separate når de krever ulik godkjenning.
 
 ## Sjekk at promptbufferen virker
 
-Treffprosenten på bufferen vises i **Observabilitet → Innsikt** som **Cache-rate**. En sunn, langvarig samtale ligger høyt; hvis den vedvarende er lav, er det noe som skriver om prefikset hver tur.
+1. Åpne **Observabilitet → Innsikt** og les **Cache-rate**. En lang samtale bør ligge høyt.
+2. Hvis den er vedvarende lav, er det noe som skriver om starten av prompten hver tur. Vanlige årsaker:
+   - **En endring av modell eller resonneringsinnsats midt i samtalen.** Begge endrer prefikset. Å kjøre underagenter med lavere resonneringsinnsats for å spare penger kan koste mer i tapt bufferdeling enn det sparer.
+   - **Hyppig kompaktering.** Kompaktering skriver om historikken, så kompakter sjelden og dypt i stedet for ofte og grunt.
+   - **Tekst som endrer seg tidlig i prompten**, for eksempel et tidsstempel i en agents instruksjoner eller regler.
 
-Vanlige årsaker, i rekkefølge etter sannsynlighet:
+For å sjekke om en endring i atferd kommer fra den utsatte verktøyflaten, start serveren på nytt med `--tool-deferral=off` og sammenlign. Hvis atferden vedvarer, er ikke utsettelse årsaken.
 
-- **Alt ikke-deterministisk tidlig i prompten.** Et tidsstempel, en forespørsels-id eller et sett som itereres i varierende rekkefølge, er nok.
-- **En endring av modell eller resonneringsinnsats midt i samtalen.** Begge endrer prefikset. Underagenter er spesielt lette å gjøre feil her: å kjøre barn med lavere resonneringsinnsats for å spare penger kan koste mer i tapt bufferdeling enn det sparer.
-- **Hyppig kompaktering.** Kompaktering skriver om historikken med vilje, så kostnaden er reell; løsningen er å kompaktere sjelden og dypt i stedet for ofte og grunt.
+## Beslektede konsepter
 
-Å slå av utsettelse med `--tool-deferral=off` er en gyldig A/B-test for å isolere om en atferdsendring kom fra flaten med to nivåer. Med den av sender en kjøring hvert tillatte verktøys definisjon, bortsett fra at en kjøring med `repl` fortsatt kaller verktøyene et skript kan kalle, fra skript. Hvis atferden vedvarer med den av, er ikke utsettelsen årsaken.
+- [Verktøykontekst og prompt-caching](/nb-NO/handbok/konsepter/verktoykontekst/)
+- [Kodemodus](/nb-NO/handbok/konsepter/kodemodus/)
+
+## Relaterte veiledninger
+
+- [Bruk MCP-serveren](/nb-NO/handbok/slik-gjor-du/mcp-server/)
+- [Diagnostiser en agent](/nb-NO/handbok/slik-gjor-du/diagnostiser-agent/)

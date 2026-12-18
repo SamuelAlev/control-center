@@ -54,10 +54,10 @@ void main() {
   }
 
   group('availability', () {
-    testWidgets('available: the status, the runner and the limits show, and '
-        'nothing sets a mode', (tester) async {
+    testWidgets('available: the limits show, with no notice, and nothing '
+        'sets a mode', (tester) async {
       await pump(tester);
-      expect(find.text(l10n.codeModeAvailable), findsOneWidget);
+      expect(find.text(l10n.codeModeUnavailable), findsNothing);
       expect(find.text(l10n.codeModeLimitsDisclosure), findsOneWidget);
       expect(find.text('Hybrid'), findsNothing);
       expect(find.text('Off'), findsNothing);
@@ -90,7 +90,7 @@ void main() {
       );
     });
 
-    testWidgets('a demo server shows the status and no limits', (tester) async {
+    testWidgets('a demo server shows the notice and no limits', (tester) async {
       repo.status_ = codeModeStatus(
         available: false,
         reason: 'a public demo runs no scripts',

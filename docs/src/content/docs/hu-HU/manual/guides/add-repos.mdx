@@ -2,17 +2,10 @@
 title: Repók hozzáadása munkaterülethez
 description: Regisztráljon Git-checkoutokat egy munkaterületbe, hogy az ügynökök dolgozhassanak rajtuk.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa
-sourceHash: 03b3fd3816fd0eeace58da71f38cbeaa46844f8b
+sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
 ---
 
-Ez az útmutató bemutatja, hogyan regisztrálhat egy Git-checkoutot egy
-munkaterületbe, hogyan indexelheti újra, és hogyan távolíthatja el ismét. A repó hozzáadása a szerver mappáiból a szerver tulajdonosának feladata; eltávolításához munkaterület-adminisztrátor kell.
-
-A repók **munkaterülethez kötöttek**. Nincs globális nyilvántartás és nincs
-összekapcsolási lépés: egy repó hozzáadása és munkaterületbe helyezése ugyanaz a
-művelet. Ugyanaz a checkout két munkaterületen regisztrálva két független sorrá
-válik, két különböző azonosítóval — a munkaterületeken átnyúlóan egy repó
-identitása a fájlrendszerbeli útvonala, soha nem az azonosítója.
+A szerver mappáiból történő tároló-hozzáadáshoz a szerver tulajdonosa kell; eltávolításhoz munkaterület-adminisztrátor. A tárolók **munkaterülethez kötöttek**: ugyanaz a munkamásolat két munkaterületen két független tárolóvá válik.
 
 ## Mielőtt elkezdené
 
@@ -28,16 +21,7 @@ inside a git work tree.”, „No `origin` remote configured for this repository
 vagy „The `origin` remote is not hosted on a supported forge (github.com,
 gitlab.com, bitbucket.org).” Nincs csak helyben működő mód.
 
-A kódhosztot a rendszer a remote-ból olvassa ki, és a repón tárolja — soha nem
-Ön választja ki. Egy munkaterület mindhárom kódhoszt repóit tartalmazhatja
-egyszerre, és mindegyikkel a saját API-ján, a saját hitelesítő adatával
-kommunikál. A GitLab beágyazott névterei megmaradnak, így a
-`gitlab.com/group/subgroup/project` tulajdonosként `group/subgroup`, névként
-`project` adatokkal regisztrálódik.
-
-A mappának emellett a `cc_server`-t futtató gépen kell lennie, a szerver egyik
-`--repo-roots` könyvtárán belül. Ez az engedélyezett lista alapértelmezésben a
-szerverfelhasználó kezdőkönyvtára, és a gyökér fölé navigálást elutasítja. A szerver mappáinak böngészését csak a [szerver tulajdonosa](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa) kapja meg, mert a gép saját fájljait listázza. Mindenki más a **Tároló hozzáadása** gomb helyén ezt látja: „A szerver tulajdonosa adja hozzá a tárolókat a szerver mappáiból.” Ha egy olyan repóra mutat a kapcsolat, amelyet egyik munkaterülete sem tartalmaz, ezt látja: a repó nincs összekapcsolva egyik munkaterületén sem, és kérje meg a szerver tulajdonosát, hogy adja hozzá.
+A mappának emellett a `cc_server`-t futtató gépen kell lennie, a szerver egyik `--repo-roots` könyvtárán belül. Ez az engedélyezett lista alapértelmezésben a szerverfelhasználó kezdőkönyvtára, és a gyökér fölé navigálás elutasításra kerül. A szerver mappáinak böngészését csak a [szerver tulajdonosa](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa) kapja meg, mert a gép saját fájljait listázza. Mindenki más a **Tároló hozzáadása** gomb helyén ezt látja: „A szerver tulajdonosa adja hozzá a tárolókat a szerver mappáiból.”
 
 A checkout helye attól függ, ki kapcsolja össze:
 
@@ -47,92 +31,39 @@ A checkout helye attól függ, ki kapcsolja össze:
 
 A checkout `origin`-jének arra a repóra kell mutatnia, amelyet összekapcsol. Egy mappa, amelynek `origin`-je másik repóra mutat, ezzel az üzenettel utasítódik el: „Ennek a mappának az origin-je egy másik tárolóra mutat.”
 
-### A szerver még nem használja ezeket a mappákat
-
-Az olyan repó, amelynek mappája a munkaterület tárhelyén kívül van, és amelyet nem a szerver tulajdonosa kapcsolt össze — például egy importált munkaterületen lévő —, a sora alatt ezt mutatja, amíg a szerver tulajdonosa meg nem erősíti: „Ez a mappa a munkaterület tárhelyén kívül esik. Erősítse meg, hogy ez a szerver használhatja-e.” Más felhasználó ehelyett ezt látja: „Ez a mappa a munkaterület tárhelyén kívül esik. Csak a szerver tulajdonosa erősítheti meg.”
-
-A tulajdonos egyszer erősíti meg: a soron a **Megerősítés** gombbal, vagy több várakozó repó esetén a lista feletti értesítésben az **Összes megerősítése** gombbal. Mindegyiket a tulajdonosként újra ellenőrzik, ugyanazokkal az ellenőrzésekkel, mint az összekapcsolásnál. Addig a repó megmarad a listában, de nem nyílik meg, nem provisionálódik és nem indexelődik: sem szerkesztő, sem terminál, sem környezet vagy téri checkout nem használja, a kódgráf pedig kihagyja. Ha a szerver tulajdonosaként újra hozzáadja ugyanazt a mappát, az ugyanaz, mint a megerősítés, és megtartja a repó azonosítóját.
-
-Az a checkout, amelyet egy szimbolikus link máshová mozgatott, ugyanígy kezelődik: a listában marad, de nem használják, amíg valaki, aki összekapcsolhatja az új célt tartalmazó mappát, újra nem kapcsolja össze.
-
 A repó kódhosztjára is be kell jelentkeznie, és a saját fiókjának láthatnia kell a repót.
 
 ## Egy checkout regisztrálása
 
-A következő lépésekhez a szerver tulajdonosának kell lennie.
-
-1. Nyissa meg a **Beállítások → Munkaterület → Tárolók** oldalt
-   (`/workspaces/<id>/settings/workspace/repositories`).
-2. Kattintson a **Tároló hozzáadása** gombra.
-
-A párbeszédablak a **szerver** fájlrendszerében tallózható böngésző, nem a
-sajátjában. A folyamat ugyanaz asztali gépen, weben és telefonon, mert egy natív
-mappaválasztó a rossz gépen választana mappát.
-
+1. Nyissa meg a **Beállítások → Munkaterület → Tárolók** oldalt.
+2. Kattintson a **Tároló hozzáadása** gombra. A párbeszédablak a **szerver** fájlrendszerét böngészi, nem az Önét.
 3. Navigáljon a szerver beállított gyökerein belül. A git-checkoutokat tartalmazó
    mappák meg vannak jelölve.
 4. Jelöljön be belőlük tetszőleges számút. A kijelölés navigálás közben is
    megmarad, így több mappából is összegyűjtheti a checkoutokat.
 5. Regisztrálja őket egyetlen kötegben.
 
-Egy sikertelen kijelölés soha nem ejti el a köteg többi tagját — megkapja a
-létrehozott azonosítókat, valamint útvonalanként egy hibát mindegyikhez, amelyet
-elutasított. Ha egy ezen a munkaterületen már létező útvonalat regisztrál újra, a
-meglévő repót kapja vissza ahelyett, hogy duplikátum jönne létre.
+Egy sikertelen kiválasztás sem dob el a köteg többi részét; minden elutasított elérési út saját hibaüzenetet mutat.
 
-Minden regisztrált repó megjelenik a listában az `owner/name` értékével, a
-kódhosztját megnevező jelvénnyel és a szerveren lévő útvonalával. A GitHub-repók a
-tulajdonos avatarját is mutatják; a többi kódhoszt tulajdonos-avatar URL-je nem
-kitalálható, ezért azok a kezdőbetűkre esnek vissza.
+A munkamásolat regisztrálása elindítja a kódgráf indexelését. Minden sor **Kód indexelése** gombja újra futtatja az indexelőt; futás közben megjelenik a haladás és egy megszakítás vezérlő. Lásd: [Kódkeresés a kódgráffal](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodkereses/).
 
-A kódhosztjelvény vegyes munkaterületen számít: két repó is lehet `acme/web`
-néven, különböző kódhosztokon, és eltérően viselkednek — más, amit egy átnézés
-megtehet, és más, ahová egy hivatkozás vezet.
+Húzza egy sor fogantyúját a lista átrendezéséhez; az alkalmazás minden tárolólistája ezt a sorrendet követi.
 
-## Mi történik ezután
+## A szerver által még nem használt mappák
 
-A regisztráció egy erre a munkaterületre hatókörözött `RepoAdded` eseményt vált
-ki, ami elindítja az `index_code` pipeline-t ehhez a checkouthez. Ez tölti fel a
-kódgráfot, így a keresésnek és a hatáselemzésnek lesz mire válaszolnia.
-
-Csak azok a fájlok indexelődnek, amelyek nyelvéhez van szállított nyelvtan (Dart,
-JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#,
-Swift, Kotlin, R, Assembly, MATLAB és Ada). Lásd: [Kód keresése a
-kódgráffal](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodkereses/).
-
-## Repó újraindexelése
-
-Minden soron van egy **Kód indexelése** gomb. Kattintson rá az adott checkout
-indexelőjének újrafuttatásához; amíg fut, a gomb folyamatjelzővé alakul, amely az
-elkészült és az összes fájl arányát mutatja, megszakítás vezérlővel. Amikor
-befejeződik, egy pipába rendeződik a szimbólumok számával, vagy
-figyelmeztetéssé, ha a futás sikertelen volt.
-
-## Repók átrendezése
-
-Húzza el egy sor fogantyúját. A beállított sorrend az, amit az alkalmazás minden
-repólistája visszaolvas.
+Az a tároló, amelynek mappája a munkaterület tárhelyén kívül van, és amelyet a szerver tulajdonosa nem kapcsolt össze — például egy importált munkaterületen —, a sora alatt ezt mutatja: „Ez a mappa a munkaterület tárhelyén kívül esik. Erősítse meg, hogy ez a szerver használhatja-e.” Amíg a szerver tulajdonosa a sorában a **Megerősítés** gombra nem kattint (vagy a lista felett az **Összes megerősítése** gombra), addig a lista megmarad, de nem nyitják meg, nem készítik elő és nem indexelik. Ugyanez történik, ha egy szimbolikus link a munkamásolatot máshová mozgatta. Ha nem Ön a tulajdonos, kérje meg őt.
 
 ## A GitHub-hivatkozás javítása
 
-A soron lévő hivatkozásikon megnyit egy szerkesztőt a repó GitHub-tulajdonosához
-és tárolónevéhez.
+A sor linkikonja a repó GitHub-tulajdonosát és a tárolónevet szerkeszti. Ritkán van rá szükség: a link a tároló állandó azonosítóját követi a forge-on, így az átnevezést vagy az átadást automatikusan követi. Azt, hogy a link melyik forge-tárolóra mutat, munkaterület-adminisztrátor módosíthatja, és az adminisztrátor saját bejelentkezésével ellenőrzik a forge-on.
 
-Ritkán van rá szükség. A hivatkozás a repó állandó azonosítójához kötődik a kódhoszton, így az átnevezést vagy az áttelepítést a rendszer automatikusan követi.
-
-- A repó átnevezése a Control Centerben csak a megjelenített nevet változtatja meg.
-- Annak megváltoztatásához, hogy a hivatkozás melyik kódhoszt-repóra mutasson, munkaterület-adminisztrátor kell, és az adminisztrátor saját bejelentkezésével ellenőrzik a kódhoszton, ugyanúgy, mint az összekapcsolásnál.
-- Egy összekapcsolt repó nem alakítható át csak helyi repóvá.
-
-Ha az elérési út később **másik** repóra mutat (az eredeti törölve lett és újra létrehozták, vagy másik repó váltotta fel), a Control Center nem küld neki semmit: sem tokent, push-t, hozzászólást vagy kérést. Ez a személyes műveletekre is vonatkozik: egy ilyen repón tett átnézés, összefésülés vagy hozzászólás elutasításra kerül, a GitHubon, a GitLabon és a Bitbucketen egyaránt. A sor és a repó pull requestjei a „A(z) _repo_ most egy másik tárolóra mutat” üzenetet mutatják, amíg egy munkaterület-adminisztrátor nem nyomja meg az **Újrakapcsolás** gombot.
+Ha az elérési út később **másik** repóra mutat (az eredetit törölték és újra létrehozták, vagy áthelyezték és másik váltotta fel), a Control Center nem küld neki semmit: sem tokent, push-t, hozzászólást vagy kérést, az Ön saját átnézéseit és összefésüléseit is beleértve. A sor és a tároló pull requestjei a „A(z) _repo_ most egy másik tárolóra mutat” üzenetet mutatják, amíg egy munkaterület-adminisztrátor nem kattint az **Újrakapcsolás** gombra.
 
 ## Ki nyithatja meg a kódot
 
 Egy repó-jogosultság önmagában nem nyitja meg a repó fájljait. Fájlok, diffek, keresés vagy terminál megnyitásához a tagnak kell a Control Center-jogosultság, és a saját forge-bejelentkezésének is olvasnia kell tudnia a repót. A munkaterület-adminisztrátorok sincsenek mentesítve; a szerver tulajdonosa igen. Lásd: [A kód a forge-ot követi](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-kód-a-forge-ot-követi).
 
-Ha olyan valakinek ad jogosultságot egy repóhoz, akinek a forge-fiókja nem olvashatja, a jogosultság mentésre kerül, és figyelmeztetést lát, például: „Mentve. A(z) GitHub-fiókjuk még nem olvashatja ezt a tárolót, ezért előttük rejtve marad.”
-
-Ugyanez a szabály dönti el, ki nyithatja meg a teret. Egy tér csak azoknak a tagoknak nyílik meg, akik a benne használt repók mindegyikének kódját megnyithatják, és mindenki másnak rejtve marad, a keresési találatokkal, futási naplókkal, teendőkkel, tevékenységgel és értesítésekkel együtt. Repó nélküli tér minden tag számára nyitott. Lásd: [Terek a repóikat követik](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-terek-a-tárolóikat-követik).
+Ugyanez a szabály dönti el, ki nyithat meg egy olyan teret, amely a tárolót használja. Lásd: [A terek követik a tárolóikat](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-terek-a-tárolóikat-követik). Ha egy tagnak tárolókat szeretne adni, lásd: [Tagok meghívása és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/tagok-kezelese/).
 
 ## Repó eltávolítása
 
@@ -140,27 +71,13 @@ Ugyanez a szabály dönti el, ki nyithatja meg a teret. Egy tér csak azoknak a 
 2. Kattintson a soron lévő kukaikonra.
 3. Erősítse meg: „Eltávolítja a tárolót a munkaterületről?”
 
-A párbeszédablak megmondja, mit tesz: „A(z) _name_ el lesz távolítva ebből a
-munkaterületből. A lemezen lévő helyi fájlokhoz nem nyúl.”
-
-Repó eltávolításához munkaterület-adminisztrátor kell. Ez törli az adott repóhoz tárolt kódhoszt-hitelesítő adatokat is, például a GitLab- vagy Bitbucket-automatizálási tokent.
-
-Az eltávolítás törli a repó sorát ebből a munkaterületből, és kaszkádolva
-eltünteti a kódgráf sorait — szimbólumok, élek, fájlok és indexelési checkpointok
-—, valamint a repón lévő összes tagonkénti repó-jogosultságot, a tér–repó
-kapcsolatait és az elszigetelt checkout rekordjait. Ugyanaz a checkout egy másik
-munkaterületen regisztrálva független sor, és nem érinti semmi. A lemezen lévő
-worktree-k, amelyekre ezek a rekordok mutattak, nem szűnnek meg a törléstől.
+A lemezen lévő munkamásolatot nem érinti. Tároló eltávolításához munkaterület-adminisztrátor kell. Törli a tároló kódindexét, minden tag rá vonatkozó engedélyét, valamint a hozzá tárolt kódhoszt-hitelesítő adatokat, például a GitLab- vagy Bitbucket-automatizálási tokent. Ugyanaz a munkamásolat, amely egy másik munkaterületen van regisztrálva, nem változik.
 
 ## Hibaelhárítás
 
 ### Van jogosultságom, de a repó szerint a fiókom nem olvashatja
 
 A saját kódhoszt-fiókja nem olvashatja a repót, ezért a Control Center a munkaterületi jogosultság ellenére is elzárja előled a kódját. Jelentkezzen be a kódhosztra a **Beállítások → Ön → Profil → Kódtárhely** alatt, ha még nem tette meg, vagy kérjen hozzáférést a repó tulajdonosától a kódhoszton. A repó megnyílik, amint a kódhoszt-fiókja olvashatja.
-
-### „Ez a mappa a munkaterület tárhelyén kívül esik”
-
-A repó mappája a munkaterület tárhelyén kívül van, és a szerver tulajdonosa nem kapcsolta össze, vagy egy szimbolikus link máshová mutat. A repó a listában marad, de nem használják, amíg a szerver tulajdonosa meg nem erősíti, vagy újra nem adja a mappát. Ha Ön nem a tulajdonos, kérje meg őt. Ha Ön az, nyomja meg a **Megerősítés** gombot a soron, vagy az **Összes megerősítése** gombot a lista fölött; lásd: [A szerver még nem használja ezeket a mappákat](#a-szerver-még-nem-használja-ezeket-a-mappákat).
 
 ### „A szerveren már nincs semmi ezen az elérési úton”
 
@@ -177,6 +94,7 @@ A Control Center nem tudta elérni a kódhosztot annak ellenőrzésére, hogy a 
 ## Kapcsolódó útmutatók
 
 - [Kód keresése a kódgráffal](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodkereses/)
+- [Tagok meghívása és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/tagok-kezelese/)
 - [Ügynökök párhuzamos futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/)
 - [GitHub-integráció beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-integracio/)
 - [Az első munkaterületed](/hu-HU/kezikonyv/oktatoanyagok/elso-munkaterulet/)

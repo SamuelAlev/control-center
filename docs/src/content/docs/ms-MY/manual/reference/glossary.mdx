@@ -2,7 +2,7 @@
 title: Glosari
 description: Takrif istilah penting yang digunakan di seluruh Control Center.
 slug: ms-MY/manual-pengguna/rujukan/glosari
-sourceHash: ba09880357171a4fcbb82201798578de3856cbe6
+sourceHash: bd3739564c317365787770080b714b956a0a66b9
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -10,108 +10,87 @@ import StructuredData from "../../../../../components/shared/StructuredData.astr
 export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
-pairs in sync with the prose definitions below (single page, rarely changes). */}
+pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-['Ejen', 'Pekerja AI dengan identiti, peranan, kemahiran dan penyesuai. Tergolong dalam tepat satu ruang kerja. Pelaku utama dalam sistem.'],
-['Penyesuai', 'Pelari yang melaksanakan satu giliran ejen. Dua disertakan: Control Center (terbina) — harness dalam proses yang bercakap dengan penyedia model — dan Claude Code melalui CLI claude. Cursor, Codex dan penyedia model lain menyertai penyesuai terbina, bukan sebagai pelari berasingan.'],
-['Ruang kerja', 'Penyewa pengasingan peringkat teratas. Mengelompokkan ejen, repo, ruang, tiket, memori dan pipeline. Pengasingan bersifat struktur, bukan konvensyen: setiap ruang kerja mempunyai fail SQLite sendiri, jadi bacaan merentas ruang kerja tidak dapat dikompil. Setiap laluan dalam apl diawali dengan /workspaces/:workspaceId.'],
-['Forge', 'Hos kod — GitHub, GitLab atau Bitbucket Cloud. Properti setiap repo, dibaca daripada remote origin semasa pendaftaran. Satu ruang kerja boleh memegang repo pada ketiga-tiganya.'],
-['Repo', 'Repositori Git yang didaftarkan dalam satu ruang kerja. Berskop ruang kerja: checkout yang sama yang didaftarkan dalam dua ruang kerja ialah dua baris dengan dua id, dan identiti repo merentas ruang kerja adalah mengikut laluan sistem fail, tidak pernah mengikut id. Pendaftaran memerlukan pokok kerja git yang remote originnya menunjuk ke forge yang disokong (GitHub, GitLab atau Bitbucket Cloud).'],
-['Repo terasing', 'Worktree berskop ruang kerja bagi repo yang didaftarkan. Copy-on-write melalui rift di mana natif itu disertakan; git worktree pada Windows. Disediakan mengikut ruang supaya setiap perbualan dalam ruang itu berkongsi satu checkout; ejen tidak pernah mengubah sumbernya.'],
-['Ruang', 'Kontena kerjasama berskop ruang kerja dengan peserta manusia dan ejen, Modus yang dikekalkan, status penyediaan dan SpaceKind (topic, agentPeer, system, pr atau slack) yang menentukan cara ia dibahagikan, dibisukan, diberi lencana dan dikutip sampah. Ia memiliki worktree terasing yang dikongsi oleh perbualannya (copy-on-write melalui rift; git worktree pada Windows).'],
-['Perbualan', 'Satu aliran mesej di dalam sesuatu Ruang, dengan id, sejarah dan konteks larian ejen tersendiri. Perbualan dalam satu ruang adalah setara rata — tiada aliran utama atau "main". Setiap satu dibuka sebagai tab editor; status belum dibaca sesuatu ruang diagregatkan merentas kesemuanya.'],
-['Benang', 'Perbualan yang anchorMessageIdnya ditetapkan: bersauh pada satu mesej perbualan bersebelahan dalam Ruang yang sama, dengan konteks ejen baharu yang disemai oleh mesej sauh itu. Satu peringkat dalam — benang tidak pernah bersauh pada benang.'],
-['Tiket', 'Agregat unit kerja. Neutral vendor: local secara lalai, dengan penyesuai penyegerakan untuk Linear, GitHub Issues, Jira Cloud dan ClickUp, walaupun tiada permukaan dalam apl yang mencipta sambungan penyegerakan. Menyokong hierarki, pautan dan perwakilan. Penugasan kepada ejen merekod pemilikan dan tidak menghantar apa-apa; penugasan kepada pasukan ialah pengecualian (TeamRoutingService menghantar ketua).'],
-['Pipeline', 'Aliran kerja berasaskan DAG yang merantai langkah (penghantaran ejen, skrip, bersyarat) bersama. Ditakrifkan oleh templat; dilaksanakan sebagai larian.'],
-['Mesyuarat', 'Sesi mesyuarat yang dirakam dan ditranskripsikan secara setempat. Menangkap mikrofon dan audio sistem, mentranskripsi pada peranti dengan model ASR yang boleh dipilih (Parakeet TDT v3 secara lalai; Parakeet TDT v2, Whisper large-v3-turbo dan Whisper base.en ialah alternatif), memisahkan penutur dan meringkaskan kepada nota, item tindakan dan keputusan. Model ASR yang dipilih dipasang secara paksa semasa but dan operasi rakaman menyala selepas satu permulaan semula. Berskop ruang kerja.'],
-['CalendarEvent', 'Entri Google Calendar yang disegerakkan, berskop pada satu ruang kerja dan akaun bersambung. Berbeza daripada Mesyuarat: acara ialah komitmen berjadual, Mesyuarat ialah sesi yang dirakam.'],
-['CalendarAccount', 'Akaun Google yang bersambung, bagi setiap ruang kerja, ahli dan e-mel. Kelayakannya disimpan di sisi pelayan sebagai kunci google_* dalam fail secrets.json di bawah direktori data dan tidak sekali-kali sampai ke klien; log masuk melalui Connect hanya menyimpan pemeteraian kelayakan (credential seal). Bendera authExpiredAt memacu sepanduk sambung semula.'],
-['AgentRole', 'Peranan tersenarai (CEO, coder, reviewer, QA, designer, security, devops, PM, general). Menentukan persona, akses memori dan hierarki.'],
-['AgentSkills', 'Set pengenal kemahiran yang tidak sensitif huruf besar-kecil yang menyuntik konteks berkaitan ke dalam prompt semasa penghantaran.'],
-['Sumber kemahiran', 'Repositori GitHub yang didaftarkan bagi setiap ruang kerja sebagai katalog kemahiran. Tidak dipercayai secara binaan: metadata repositori itu hanya untuk paparan dan setiap pemasangan melalui pintu imbasan gagal-tertutup sebelum sebarang kandungan sampai ke cakera atau prompt.'],
-['skills-lock.json', 'Manifes kemahiran yang dipasang bagi setiap ruang kerja: bagi setiap satu, repositori sumbernya, laluan dalam repo, commit yang dipinkan padanya dan hash kandungan terkumpul. Pemasangan, kemas kini dan nyahpasang menjaganya terkini; verify_skills menyemaknya terhadap cakera.'],
-['Gerbang larian ejen', 'Titik akhir loopback pada cc_server yang menerapkan polisi tindakan di dalam kotak pasir ejen. Setiap push GitHub yang dibuat ejen dihalakan ke situ, disemak terhadap peraturan Push ke remote dan dimajukan dengan token tulis yang tidak pernah dipegang ejen; perintah Bash Claude Code disemak melalui hook pada titik akhir yang sama.'],
-['Modus', 'chat, plan, review, atau orchestrate. Disimpan mengikut ruang, jadi satu ejen boleh berada dalam modus berbeza dalam ruang berbeza; setiap perbualan dalam satu ruang berkongsinya. Mengawal prompt sistem, peraturan tulis kotak pasir dan senarai izin alat MCP.'],
-['SandboxBackend', 'microvm (VM tertutup — satu-satunya bahagian belakang dengan sempadan kernel, digunakan pada terminal interaktif), native (Seatbelt natif OS pada macOS, bubblewrap pada Linux dan WSL2) atau none. Diprobe sekali semasa but; native membalut penghantaran ejen apabila tersedia. Windows tiada bahagian belakang natif dan Linux memerlukan bwrap serta socat; pada hos sebegitu hanya larian pemilik pelayan dimulakan, tanpa balutan, dan larian orang lain ditolak. --sandbox off menjalankan setiap ahli ejen tanpa balutan.'],
-['Stesen', 'Mesin pakai buang yang dipandu ejen secara masa nyata: penyemak imbas atau desktop Linux tertutup, emulator Android atau Simulator iOS yang diuruskan hos, atau terminal tertutup. Ditonton secara langsung melalui lorong resolusi penuhnya sendiri, dengan pengambilalihan dikuatkuasakan di pihak pelayan. Berskop pada satu perbualan supaya tab manusia dan alat ejen menuju ke satu mesin yang sama.'],
-['Persekitaran terasing', 'Sifat pengasingan yang lebih kuat yang tersedia untuk stesen bersandarkan VM: sempadan kernel, cakera tindanan pakai buang, gerbang rangkaian tolak-secara-lalai dan broker kelayakan. Stesen Android dan iOS boleh dibuang tetapi menggunakan rangkaian yang diuruskan hos, jadi ia tidak menuntut sempadan ini. Memandu mana-mana stesen menggunakan kelas guardrail enclosureControl.'],
-['RunCost', 'Rekod token/kos (token input, token output, anggaran kos dalam mikrodolar) bagi satu larian ejen.'],
-['WakeReason', 'Sebab sesuatu larian ejen wujud. Mesej seseorang, penugasan tiket atau langkah pipeline; atau, bagi larian yang dimulakan oleh pelayan sendiri, sebab panggilan bangunnya: jadual, pantauan, segmen matlamat, semakan atau kajian, mesej atau balasan ejen lain, kerja anak yang selesai, had penggunaan yang telah ditetapkan semula, kajian penambahbaikan, atau pemulihan selepas pemulaan semula.'],
-['Panggilan bangun', 'Permintaan tahan lama, disimpan dalam pangkalan data ruang kerja, untuk memulakan atau meneruskan larian satu ejen dalam satu perbualan, dengan sebab dan orang yang diwakilinya. Setiap larian yang dimulakan pelayan tanpa seseorang menaip bermula sebagai satu; panggilan bangun kekal selepas pemulaan semula.'],
-['Matlamat', 'Kerja yang diteruskan oleh ejen, dalam segmen, sehingga pelayan mengesahkan bahawa maksud siap dipenuhi atau seseorang menutupnya. Dimulakan dengan /goal; satu setiap ejen pada satu masa. Ejen mendakwa ia telah siap; semakan dan kajian baca sahaja memutuskan.'],
-['Jadual', 'Peraturan yang membangunkan ejen pada masa, pada sela, pada cron atau pada kadar ejen sendiri, dengan tarikh tamat, had larian dan had kos. Dibuat dengan /loop, /schedule, halaman Jadual atau alat wake_me ejen.'],
-['Pantauan', 'Peraturan yang membangunkan ejen apabila sesuatu berlaku: semakan permintaan tarik selesai, ia menerima kajian atau digabungkan, tugas persekitaran keluar, tiket selesai atau larian pipeline tamat.'],
-['Soalan', 'Soalan satu ejen kepada ejen lain, direkodkan sebelum ia dihantar. Penanya dibangunkan sekali dengan jawapan, atau dengan sebab tiada jawapan.'],
-['Cadangan penambahbaikan', 'Perubahan kepada memori, polisi, nota ejen atau kemahiran yang dicadangkan oleh kajian selepas matlamat yang disahkan atau pada /refine. Ia tidak mengubah apa-apa sehingga seseorang menerimanya; perubahan kemahiran dinilai dahulu.'],
-['SandboxPort', 'Mengurus kitaran hayat kotak pasir (probe, launch, events, exec, destroy).'],
-['CredentialBrokerPort', 'Menempa kelayakan berskop untuk pelancaran kotak pasir (satu token bagi satu repo untuk persekitaran ejen, tulis hanya untuk laluan push di sebelah pelayan), kemudian melepaskannya apabila dimusnahkan.'],
-['GitRepoInspectorPort', 'Mengekstrak metadata (owner, repo, branch) daripada laluan repo Git setempat.'],
-['EmbeddingPort', 'Menghasilkan vektor embedding teks bernorma unit untuk carian semantik.'],
-['NotificationPort', 'Menunjukkan pemberitahuan desktop natif dengan menghormati gerbang kategori/laluan.'],
-['TicketProviderPort', 'Sempadan neutral vendor ke bahagian belakang penetikan (create, get, list, update, transition, assign).'],
-['PipelineEnginePort', 'Memulakan larian pipeline daripada templat, memisahkan pemanggil daripada enjin konkrit.'],
-['AgentDispatchService', 'Melancarkan larian ejen: menyediakan repo terasing, membina prompt, mencipta log larian, mengembalikan strim acara langsung.'],
-['TicketWorkflowService', 'Enjin kitaran hayat tiket domain tulen dengan titik sesak mutasi konkurensi optimistik dan penguatkuasaan pengasingan ruang kerja. Graf peralihan yang dikuatkuasakannya hanya mengikat ejen dan automasi; perubahan UI yang dipacu pengguna menghantar force true dan memintasnya.'],
-['PipelineEngine', 'Mengorkestra pelaksanaan larian: memulakan larian, menjadualkan langkah, mengekalkan keadaan, mengendalikan router/join/continue-on-fail, menyambung semula larian yang sedang berjalan selepas permulaan semula.'],
-['PipelineTriggerDispatcher', 'Melanggan acara domain dan memulakan secara automatik larian pipeline yang sepadan bagi pencetus yang didayakan.'],
-['MemoryAccessPolicy', 'Menyelesaikan dan menguatkuasakan kebenaran memori peranan ejen pada domain.'],
-['HarnessRunAccounting', 'Mengira panggilan model harness terbina sekali sahaja, dinilai daripada katalog models.dev, mengekalkannya pada larian pemilik dan menggabungkan perbelanjaan larian anak ke dalam bajet induknya.'],
-['BudgetEnforcementService', 'Mengira perbelanjaan bulanan bagi setiap ejen dan sekatan pra-penghantaran (checkInvocationBlock). Sekatan itu hanya dirujuk oleh reconciler pemulihan (OrphanRunReaper, StrandedTicketReconciler), tidak pernah oleh penghantaran biasa.'],
-['BudgetGovernanceService', 'Menilai perbelanjaan bulanan bagi setiap ejen selepas setiap larian: ambang lembut merekodkan insiden amaran; kehabisan merekodkan insiden keras dan menukar kitaran hayat ejen kepada paused.'],
-['DomainEventBus', 'Bas terbit/langgan siaran dalam proses untuk komunikasi merentas ciri. Acara adalah bertipe; pelanggan menggunakan strim mengikut jenis.'],
-['DomainEvent', 'Antara muka asas. Setiap acara mempunyai occurredAt. Kategori utama: ruang kerja/ejen, PR/semakan, pemesejan, penetikan, pipeline, mesyuarat/kalendar, identiti, stesen, kebolehcerapan.'],
-['Clean Architecture', 'Peraturan kebergantungan: Presentation ke Application/Providers ke Domain, dengan Infrastructure menunjuk ke dalam. Domain mempunyai sifar import infrastruktur.'],
-['Port dan penyesuai', 'Domain mentakrifkan antara muka abstrak (port); infrastruktur menyediakan pelaksanaan konkrit (penyesuai). Akar komposisi mengikatnya.'],
-['Kernel dikongsi', 'Entiti, objek nilai, port dan perkhidmatan core/domain/ yang dikongsi merentas 3+ ciri.'],
-['Berteraskan ciri', 'Kod disusun mengikut domain perniagaan (ejen, pipeline, pemesejan) dan bukan mengikut lapisan teknikal.'],
-['Seni bina klien nipis', 'Tiada klien membuka pangkalan data; proses cc_server tanpa kepala memiliki data dan menyajikannya melalui RPC WebSocket. Setiap klien (desktop, web, telefon) ialah pemapar di atas satu sambungan RPC itu.'],
-['cc_server', 'Binari pelayan tanpa kepala (Dart tulen, tiada enjin Flutter). Memiliki pangkalan data Drift/SQLite, menyajikan repo-RPC melalui WebSocket dan menjalankan perkhidmatan latar belakang (pipeline, MCP, reconciler).'],
-['ServerConnectionMode', 'Cara desktop mencapai pelayannya: local (lancarkan cc_server pada mesin ini) atau remote (dail satu di tempat lain). Klien web sentiasa remote.'],
-['RemoteRpcClient', 'Klien JSON-RPC bebas pengangkutan yang digunakan setiap klien nipis untuk bercakap dengan pelayannya, melalui WSS, loopback, atau geganti berperantara.'],
-['Skop ruang kerja per panggilan', 'Pelayan adalah tanpa keadaan: tiada pengikatan ruang kerja bagi setiap sesi, jadi berbilang klien pada satu pelayan tidak pernah berkongsi ruang kerja semasa. Setiap repo/call dan sub/subscribe berskop ruang kerja mesti membawa workspace_id dalam argumennya; id yang hilang atau tidak didaftarkan ditolak sebelum mana-mana pangkalan data dibuka. Akses kemudiannya digerbangi oleh keahlian dan peranan ruang kerja, bukan oleh sesi.'],
-['cc_remote', 'Klien nipis telefon — PWA web Flutter yang mengawal armada dari jauh melalui geganti berperantara dengan polisi alat tolak-secara-lalai.'],
-['cc_signaling_server', 'Broker geganti WebSocket tanpa keadaan yang menghoskan bilik bergerbang jemputan. Geganti bodoh: ia hanya memajukan bingkai tersegel hujung-ke-hujung, tidak memegang data apl dan tidak pernah melihat PSK penggandingan.'],
-['Principal', 'Nilai tersegel yang menyatukan manusia dan ejen sebagai satu abstraksi pelaku. UserPrincipal(userId) atau AgentPrincipal(agentId). Setiap mesej, tiket, semakan, pelan dan log larian diatribusikan melalui Principal.'],
-['Pengguna', 'Identiti manusia, disimpan dalam global.db dan oleh itu global merentas ruang kerja. Hanya pemilik pelayan mencipta ruang kerja dan menjadi pemiliknya, distempel pada Workspace.ownerUserId dengan baris keahlian berperanan pemilik; yang lain menyertai melalui jemputan atau SSO.'],
-['Pemilik pelayan', 'Orang yang menyediakan pelayan itu, direkodkan sekali pada permulaan pertama; tiada apa yang dihantar melalui rangkaian mengubahnya. Admin ruang kerja atau pemilik ruang kerja bukan pemilik pelayan. Tiada apa-apa berjalan pada mesin pelayan sendiri di luar kotak pasir melainkan pemilik pelayan memulakannya atau meluluskan jenis pelaksanaan hos itu: mencipta ruang kerja, shell hos, editor kod terbenam, persekitaran yang berjalan pada hos dan checkout yang dipautkan dari luar storan ruang kerja adalah milik mereka sahaja.'],
-['WorkspaceMember', 'Baris keahlian yang mengikat seorang Pengguna pada sesuatu Ruang kerja pada sesuatu WorkspaceRole. Keahlian — bukan kunci penggandingan — ialah sempadan akses.'],
-['WorkspaceRole', 'Peranan keahlian berperingkat: owner, admin, member, viewer, atau guest. Titik sesak op repo memperoleh lantai peranan minimum bagi setiap jenis op.'],
-['ParticipantPresence', 'Kesedaran fana untuk sesuatu Principal (status, lokus, kursor, menaip, status langsung ejen + kos berjalan). Tidak pernah dikekalkan; berhab pelayan; ditapis geran repo sebelum disebarkan.'],
-['Modus ikut', 'Klik avatar pengguna lain untuk mengikuti ruang paparannya sehingga anda beralih ke tempat lain. Ejen tidak boleh diikuti.'],
-['Dail autonomi', 'Kawalan bagi setiap ruang dan setiap ejen — propose-only / act-with-approval / act-freely — dilaksanakan sebagai profil bernama di atas stor guardrail tindakan.'],
-['cc_worker', 'Binari pelaksana armada Dart tulen tanpa kepala. Berganding dengan cc_server, mengisytiharkan keupayaannya, menarik kerja yang dipajak, melaksanakannya dan menstrim acara kembali. Tidak memegang sebarang keadaan berkekalan.'],
-['JobSpec', 'Spesifikasi bertipe untuk segala yang boleh dilaksanakan (larian ejen, langkah pipeline, indeks kod, render golden, benchmark, kelompok eval): keupayaan diperlukan, keutamaan, bajet, ruang kerja.'],
-['ActionClass', 'Set tertutup 14 kelas kesan (fileDelete, gitPush, prCreate, networkEgress, processSpawn, enclosureControl, hostExecution, …). Setiap alat yang mengubah keadaan mengisytiharkan kelasnya; enjin guardrail menyelesaikan allow / prompt / deny mengikut skop.'],
-['WriteLedger', 'Ledger idempotensi berskop ruang kerja. Setiap mutasi membawa kunci idempotensi bagi setiap tindakan logik; main balik mengembalikan hasil asal yang identik bait demi bait. Menjadikan sambung semula dan berbilang klien selamat secara binaan.'],
-['Kunci idempotensi', 'UUIDv7 yang dijana klien, ditempa bagi setiap tindakan logik (bukan setiap percubaan). Menyahduplikasi percubaan semula merentas sambung semula dan klien.'],
-['Peti masuk "Needs me"', 'Baris gilir merentas tiang dengan peraturan ketat: sesuatu item muncul hanya jika ia menyekat sesuatu (ejen, cantuman, segerak) atau secara eksplisit meminta pengendali.'],
-['Plan Studio', 'Permukaan perancangan interaktif: cadangan orkestrasi atau pelan ejen tunggal yang dipaparkan sebagai DAG bertipe yang boleh disunting, dengan anggaran kos/masa/risiko bagi setiap langkah, versi diff pelan dan kelulusan separa.'],
-['Pengiraan semakan', 'Pengiraan semakan di pihak pelayan untuk sesuatu PR: kohort fail terbitan graf, rajah panduan bertipe, diff visual UI, diff kontrak OpenAPI, peta jejari letupan dan pintu bagi setiap paksi, disajikan melalui review_studio.* dan dilipat ke dalam keputusan tab Semakan.'],
-['Ruang semakan', "Ruang sokongan tunggal sesuatu PR (modus review, jenis pr), dicipta secara idempoten dan dipautkan pada PR oleh ReviewSpaceAssociation. Setiap penyemak memfailkan penemuannya di dalamnya, dan itulah yang menjadikannya boleh dibandingkan; worktree terasingnya mempunyai PR yang di-checkout pada headnya."],
-['Nod semakan', 'Unit berstruktur bagi penemuan semakan AI: jenis (bug, suggestion, recommendation, question, ticket), keutamaan P0-P3, tiga serangkai triaj kategori/keterukan/usaha, sauh fail-dan-baris, cadangan pembaikan pilihan dan skor keyakinan. Difailkan dengan add_review_node; keputusan dikira daripada nod, bukan prosa.'],
-['Sedia konsensus', 'Status nod semakan yang dicapai hanya apabila penyemak rakan sebaya mengesahkan sesuatu penemuan — ejen tidak boleh mengesahkan penemuannya sendiri. Butang terbitkan pada tab Semakan menghantar setiap penemuan terbuka yang tinggal; alat MCP publish_review_to_github masih secara lalai menghantar penemuan yang disahkan rakan sebaya sahaja.'],
-['Tahap semakan', 'Polisi ruang kerja (light, balanced, thorough) yang mengawal penyemak mana yang disebar (jurutera sahaja; +qa+arkitek; +security+perf) dan di mana penemuan bawah ambang dipaparkan. Tidak pernah memadam penemuan.'],
-['Paksi semakan', 'Salah satu daripada lima lorong penilaian bagi setiap semakan: correctness, security dan testGap diambil daripada penemuan penyemak; visual dan apiContract deterministik. Paksi berpintu dilipat ke dalam keputusan dan hanya boleh menjadikannya lebih berat — pintu partial atau unavailable menahan keputusan itu dan bukan meluluskannya.'],
-['Keputusan semakan', 'ship, hold atau block. Mana-mana penemuan P0 dengan keyakinan >= 0.7 menyekat; mana-mana P0 lain atau mana-mana P1 menahan; sebaliknya ship. Paksi gagal berpintu memaksa block dan tidak boleh dikalahkan oleh penemuan.'],
-['SessionRecording', 'Strim acara serta kaset HTTP/LLM dan I/O alat yang ditangkap bagi satu larian, dipasangkan dengan AgentConfigHash.'],
-['Sesi golden', 'SessionRecording yang telah disahkan dan dipinkan bagi setiap ejen atau playbook.'],
-['Control Center Connect', 'Perkhidmatan pilihan yang menjalankan log masuk pembekal (GitHub, Google, Linear) untuk pelayan atau ruang kerja yang memilih perkhidmatan ini dan bukannya apl sendiri. Dihoskan oleh Control Center, dihoskan sendiri, atau dimatikan. Ia memulangkan pemeteraian kelayakan dan token GitHub satu-repo, dan tidak pernah melihat kandungan repo.'],
-['Pemeteraian kelayakan', 'Kelayakan tersulit yang hanya boleh dibuka oleh Connect yang menciptanya, terikat kepada pembekal, alamat Connect, id pemasangan, ruang kerja, akaun, apl dan generasi secret. Pelayan menyimpan pemeteraian; token akses kekal dalam memori.'],
-['Id pemasangan', 'Identiti pelayan terhadap satu alamat Connect, diperoleh daripada kunci pemasangannya. Connect membenarkan pelayan mengikut id pemasangan; memutar kunci menukarnya dan mengeluarkan semua orang daripada lorong Connect.'],
-['Ikatan pemasangan', 'Rekod Connect tentang sesebuah pelayan tempat pasukan Slack terikat. Pemasangan GitHub tiada ikatan sedemikian: mana-mana pelayan tempat ahli log masuk boleh menggunakannya.'],
-['Lorong log masuk', 'Log masuk pelayar bagi satu pembekal: `github`, `google`, `linear`, `linear_app` atau `slack`. Di bawah apl sendiri, lorong berjalan pada apl sendiri apabila apl itu dikonfigurasi sepenuhnya, jika tidak ia tidak tersedia; dengan Connect dipilih, Connect menjalankannya. Kedua-duanya tidak jatuh kembali antara satu sama lain.'],
-['Mod kod', 'Alat repl, yang menjalankan skrip JavaScript yang memanggil alat lain larian itu. Setiap larian mempunyainya apabila pelayan boleh menjalankan skrip; tiada tetapan.'],
-['Alat langsung', 'Alat yang dipanggil oleh larian mengikut nama, dengan skemanya dalam setiap permintaan, sama ada ia mempunyai repl atau tidak: alat fail dan shell, ask_user, task, senarai tugas, carian memori, send_message dan kata kerja modus.'],
-['Alat khusus skrip', 'Alat di luar set langsung yang boleh dipanggil oleh larian dengan repl hanya daripada skrip, sehingga pelayan tidak boleh menjalankan skrip larian itu dan ia dimuatkan pada penggunaan pertama sebaliknya. Sehingga itu perihalannya tidak pernah sampai kepada model.'],
-['Pelari mod kod', 'cc_codemode, program yang dibundel yang menjalankan satu skrip dalam enjin QuickJS-NG selepas mengunci dirinya dengan kawalan sistem operasi. Pelayan tidak akan bermula tanpanya, dan tidak menjalankan sebarang skrip melainkan ia binaan keluaran dan kuncinya lengkap.'],
-['Pelaksanaan kod', 'Rekod satu skrip: sumbernya, outputnya, had dan setiap panggilan alat yang dibuatnya, disimpan dalam ruang kerjanya dan disenaraikan di bawah Kebolehcerapan → Pelaksanaan kod.'],
+["Ruang kerja", "Penyewa peringkat teratas: ejen, repo, ruang, dokumen, tiket, memori dan pipeline hidup dalam pangkalan datanya sendiri, jadi tiada apa dalam satu ruang kerja kelihatan daripada ruang kerja lain. Setiap alamat dalam apl bermula dengan /workspaces/<id>."],
+["Pemilik pelayan", "Orang yang menyediakan pelayan. Hanya mereka yang mencipta ruang kerja dan menjalankan apa-apa pada mesin pelayan di luar sandbox; pentadbir ruang kerja bukan pemilik pelayan."],
+["Peranan ruang kerja", "Apa yang boleh dilakukan oleh ahli dalam ruang kerja: pemilik, pentadbir, ahli, pemerhati atau tetamu. Keahlian, bukan peranti yang dipasangkan, yang memberikan akses."],
+["Geran repositori", "Akses ahli kepada satu repositori dalam ruang kerja: tiada, baca, semak atau tulis. Pemilik dan pentadbir mempunyai tulis; ahli lain bermula dengan tiada, jadi keahlian tidak sekali-kali membuka kod yang forge tidak akan tunjukkan kepada mereka."],
+["Nama pengguna", "Nama yang anda pilih untuk diri sendiri pada pelayan, digunakan untuk @-sebutan. Ia bukan log masuk anda pada GitHub atau mana-mana pembekal lain."],
+["Akaun bersambung", "Log masuk anda sendiri ke GitHub, GitLab, Bitbucket, Linear, Google Calendar dan Slack, di bawah Tetapan → Anda → Profil. Ia milik anda, bukan milik ruang kerja."],
+["Forge", "Hos kod: GitHub, GitLab atau Bitbucket Cloud. Forge setiap repo dibaca daripada remote origin-nya, dan satu ruang kerja boleh memegang repo pada ketiga-tiganya."],
+["Repositori", "Checkout Git yang didaftarkan dalam satu ruang kerja. Remote origin-nya mesti menunjuk ke forge yang disokong; mendaftarkan checkout yang sama dalam ruang kerja kedua mencipta repositori kedua yang berasingan dan bebas."],
+["Pepohon kerja terasing", "Salinan repositori yang digunakan oleh satu ruang, pada cawangannya sendiri. Ejen dan anda menyunting salinan itu; checkout sumber tidak sekali-kali diubah."],
+["Graf kod", "Indeks simbol repositori dan cara ia berhubung, digunakan untuk carian kod, pertanyaan impak dan mengumpulkan fail permintaan tarik untuk semakan."],
+["Identiti commit", "Siapa yang dinamakan oleh commit yang dibuat melalui Control Center. Kerja yang anda mulakan dicommit sebagai anda, ditandatangani jika anda menetapkan kunci tandatangan; kerja yang tiada siapa minta, seperti jadual, dicommit sebagai bot Control Center."],
+["Kunci tandatangan commit", "Kunci tandatangan SSH anda sendiri, dicipta dan disimpan oleh pelayan di bawah Tetapan → Anda → Commit. Ia hanya menandatangani commit anda; anda menambah separuh awamnya pada akaun forge anda."],
+["Ruang", "Tempat orang dan ejen bekerja bersama pada satu topik, dengan pepohon kerja terasing yang dikongsi oleh perbualannya."],
+["Folder bar sisi", "Folder ruang kerja yang mengumpulkan ruang dalam bar sisi. Ia persendirian sehingga dikongsi, dan peranan yang diberikannya (pemerhati, penyunting, pemilik) turun kepada ruang yang difailkan di dalamnya."],
+["Perbualan", "Satu aliran mesej dalam ruang, dengan sejarah dan modnya sendiri. Satu ruang boleh memiliki beberapa, dan tiada yang utama."],
+["Benang", "Perbualan yang dilabuhkan pada satu mesej perbualan lain dalam ruang yang sama, bermula dengan konteks ejen yang baharu. Benang tidak bersarang."],
+["Mod", "Cara ejen dalam perbualan berfungsi: Agent, Plan atau Orchestrate, ditetapkan bagi setiap perbualan. Ejen semakan berjalan dalam mod semakan baca sahaja."],
+["Dokumen", "Halaman Markdown dalam Dokumen ruang kerja, dengan sub-halaman, sejarah dan penyuntingan langsung. Ia persendirian kepada pencipta sehingga dikongsi, dan ejen hanya melihat dokumen yang dikongsi dengan mereka."],
+["Kanvas", "Dokumen papan putih untuk melukis, bentuk, anak panah dan teks, dikongsi seperti mana-mana dokumen lain."],
+["Ikut, arah dan ambil alih", "Ikut menunjukkan pandangan orang lain sehingga anda beralih. Arah mengubah hala ejen yang sedang berjalan daripada perbualan. Ambil alih menghentikan ejen pada sempadan giliran supaya anda boleh menyunting pepohon kerjanya, kemudian serahkan semula."],
+["Ejen", "Pekerja AI dalam satu ruang kerja, dengan nama, arahan, kemahiran, penyesuai dan model."],
+["Penyesuai", "Pelari yang melaksanakan giliran ejen: Control Center (terbina), yang memanggil penyedia model secara langsung, atau Claude Code. Penyedia seperti Anthropic, OpenAI atau Cursor dipasang pada penyesuai terbina."],
+["Kumpulan akaun", "Dua atau lebih akaun untuk satu penyedia atau untuk Claude Code yang berjalan, yang bergilir antara satu sama lain: disemat, round robin atau satu pada satu masa. Akaun yang kehabisan kuota dilangkau sehingga ia ditetapkan semula."],
+["Kemahiran", "Satu bundle arahan boleh guna semula yang dimuatkan oleh ejen apabila diperlukan. Kemahiran yang dipasang daripada GitHub disemat pada satu commit, dan setiap pemasangan melalui imbasan dahulu."],
+["Pasukan", "Kumpulan tetap ejen dengan seorang ketua. Tiket yang ditugaskan kepada pasukan pergi kepada ketuanya."],
+["Larian", "Satu pelaksanaan ejen, daripada prompt hingga penamatannya, dengan log, kos dan transkripnya sendiri."],
+["Panggilan bangun", "Permintaan tahan lama untuk memulakan atau meneruskan larian ejen, dengan sebab dan orang yang diwakilinya. Setiap larian yang dimulakan pelayan tanpa seseorang menaip bermula sebagai panggilan bangun; panggilan bangun kekal selepas pemulaan semula."],
+["Jadual", "Peraturan yang membangunkan ejen pada masa, pada sela, pada cron atau pada kadar ejen sendiri, dengan tarikh tamat, had larian dan had kos. Dibuat dengan /loop, /schedule atau Tetapan → Ruang kerja → Jadual."],
+["Pantauan", "Peraturan yang membangunkan ejen apabila sesuatu berlaku: semakan permintaan tarik selesai, ia menerima kajian atau digabungkan, tugas persekitaran keluar, tiket selesai atau larian pipeline tamat."],
+["Matlamat", "Kerja yang diteruskan oleh ejen, larian demi larian, sehingga semakan dan semakan baca sahaja mengesahkan ia selesai atau seseorang menutupnya. Dimulakan dengan /goal."],
+["Soalan", "Soalan satu ejen kepada ejen rakan sebaya, direkodkan sebelum ia dihantar dan disenaraikan di bawah Soalan dalam ruang. Ejen yang bertanya dibangunkan sekali dengan jawapan, atau dengan sebab tiada jawapan."],
+["Cadangan penambahbaikan", "Perubahan kepada memori, polisi, nota ejen atau kemahiran yang dicadangkan oleh semakan selepas matlamat yang disahkan atau pada /refine. Tiada yang berubah sehingga seseorang menerimanya."],
+["Memori", "Apa yang dipelajari oleh ruang kerja: fakta beserta sumbernya, dan polisi yang diikuti oleh ejen. Ejen mencarinya; anda menyemaknya di bawah Tetapan → Ruang kerja → Memori."],
+["Studio Pelan", "Penyunting untuk satu pelan: langkahnya sebagai graf, dengan anggaran kos, masa dan risiko, disunting dan diluluskan sebelum apa-apa dijalankan."],
+["Orkestrasi", "Permintaan besar yang dipecahkan oleh ejen kepada pelan tiket dan peranan. Apabila seseorang meluluskan pelan itu, ia dijalankan sebagai pipeline."],
+["Pipeline", "Aliran kerja langkah (larian ejen, skrip, syarat) yang ditakrifkan sekali dan dimulakan dengan tangan, pada pencetus atau mengikut jadual. Setiap permulaan ialah satu larian."],
+["Kelas tindakan", "Jenis kesan panggilan alat, seperti memadam fail, menolak, membuka permintaan tarik atau menjalankan pada hos. Pengawal keselamatan memutuskan bagi setiap kelas sama ada untuk membenarkan, bertanya dahulu atau menolak."],
+["Kelulusan berterusan", "Apa yang ditinggalkan oleh Luluskan untuk 8 jam pada kad kelulusan: tindakan sempit yang sama (cawangan, folder, hos, arahan atau alat) dibenarkan tanpa bertanya sehingga tamat tempoh. Anda membatalkannya di Tetapan → Ruang kerja → Kebenaran ejen."],
+["Dail autonomi", "Tetapan bagi setiap ruang dan setiap ejen: Cadang sahaja, Bertindak dengan kelulusan atau Bertindak secara bebas. Ia melaraskan pengawal keselamatan untuk ejen itu dalam ruang tersebut."],
+["Sandbox", "Pengurungan peringkat OS di sekeliling arahan ejen: Seatbelt pada macOS, bubblewrap pada Linux dan WSL2. Apabila pelayan tiada sandbox, hanya larian pemilik pelayan dimulakan."],
+["Get larian ejen", "Titik akhir pelayan yang melalui push GitHub ejen dan pengambilan repositorinya sendiri. Ia menyemak setiap push terhadap pengawal keselamatan anda dan menghantarnya dengan token yang ejen tidak sekali-kali pegang."],
+["Stesen", "Mesin buangan yang dipandu ejen secara langsung, dan anda boleh menonton atau mengambil alih: pelayar, desktop Linux, emulator Android, iOS Simulator atau terminal berkurung."],
+["Persekitaran terasing", "Sempadan stesen yang disokong VM: kernelnya sendiri, cakera buangan dan rangkaian yang menolak secara lalai. Stesen mudah alih boleh dibuang tetapi menggunakan rangkaian hos."],
+["Persekitaran", "Definisi stack bagi ruang kerja yang boleh dimulakan oleh ruang untuk pepohon kerjanya (perkhidmatan, proses, tugas dan alat), pada hos atau dalam stesen. Ditakrifkan di bawah Tetapan → Ruang kerja → Persekitaran."],
+["Mod kod", "Alat repl, yang menjalankan skrip JavaScript yang memanggil alat lain larian itu dan hanya mengembalikan apa yang diperlukan ejen. Setiap larian mempunyainya apabila pelayan boleh menjalankan skrip; Tetapan → Ruang kerja → Mod kod menetapkan had."],
+["Alat langsung", "Alat yang dipanggil oleh larian mengikut nama, dengan skemanya dalam setiap permintaan: alat fail dan shell, ask_user, task, todo_write, search_memory, send_message dan kata kerja modus."],
+["Alat skrip sahaja", "Alat di luar set langsung yang hanya dicapai oleh larian daripada skrip, jadi huraiannya tidak sekali-kali sampai kepada model. Apabila pelayan tidak boleh menjalankan skrip larian itu, ia dimuatkan semasa penggunaan pertama sebaliknya."],
+["Panggilan bersarang", "Panggilan alat yang dibuat oleh skrip. Ia melalui penapis mod, pengawal keselamatan dan kelulusan yang sama seperti panggilan langsung."],
+["Pelari mod kod", "cc_codemode, program yang dibundel dengan pelayan dan menjalankan satu skrip selepas mengunci dirinya. Pelayan tidak akan bermula tanpanya."],
+["Pelaksanaan kod", "Rekod satu skrip: sumbernya, outputnya, had dan setiap panggilan alat yang dibuatnya, disenaraikan di bawah Kebolehcerapan → Pelaksanaan kod."],
+["Peti masuk", "Halaman utama ruang kerja: permintaan tarik mengikut kedudukannya dalam semakan, serta apa-apa lagi yang menunggu anda."],
+["Ruang semakan", "Satu ruang di sebalik semakan AI permintaan tarik, diperiksa pada kepala permintaan tarik. Setiap pengulas memfailkan penemuannya di sana."],
+["Penemuan", "Satu isu yang difailkan oleh pengulas AI (disimpan sebagai nod semakan), dengan jenis, keterukan, fail dan baris, keyakinan dan pilihan pembetulan. Keputusan dikira daripada penemuan, bukan daripada prosa."],
+["Keterukan", "Sejauh mana penemuan itu penting: Critical, Major, Minor, Trivial atau Info. Alat mengambilnya sebagai keutamaan dari P0 (Critical) hingga P3 (Trivial dan Info)."],
+["Sedia konsensus", "Penemuan yang telah disahkan oleh pengulas lain. Ejen tidak boleh mengesahkan penemuannya sendiri."],
+["Tahap semakan", "Sejauh mana semakan dijalankan: ringan (satu pengulas), seimbang (lalai) atau teliti (setiap pengulas, tiada yang diturunkan). Ia tidak sekali-kali memadam penemuan."],
+["Paksi semakan", "Satu lorong pemarkahan bagi semakan: ketepatan, keselamatan, jurang ujian, prestasi, visual atau kontrak API. Paksi berpagar yang gagal hanya boleh menjadikan keputusan lebih teruk."],
+["Keputusan", "Hasil semakan: Ship, Hold atau Block. Penemuan kritikal yang dipegang pada keyakinan 70% atau lebih menyekat; mana-mana penemuan kritikal atau major yang lain menahan."],
+["Tiket", "Satu unit kerja, tempatan atau diselaraskan dengan Linear, GitHub Issues, Jira Cloud atau ClickUp, dengan hierarki, pautan dan penerima tugas yang boleh menjadi orang, ejen atau pasukan."],
+["Projek", "Kumpulan tiket tempatan dengan gambaran keseluruhan dan kemajuannya sendiri. Ia tidak diselaraskan ke vendor tiket."],
+["Mesyuarat", "Rakaman yang ditranskripsikan pada mesin anda, dengan penutur dibezakan dan ringkasan nota, item tindakan dan keputusan."],
+["Profil suara", "Suara yang disimpan yang mengenal pasti penutur merentas rakaman dalam satu ruang kerja."],
+["Acara kalendar", "Entri yang diselaraskan daripada Google Calendar yang disambungkan. Mesyuarat ialah rakaman; acara ialah temu janji yang mungkin dimilikinya."],
+["cc_server", "Pelayan tanpa kepala yang memiliki data dan menjalankan ejen, pipeline dan segala yang lain. Apl desktop, web dan telefon hanya memaparkan apa yang dihidangkannya."],
+["Apl desktop", "Apl untuk macOS, Windows dan Linux. Ia menjalankan pelayannya sendiri atau bersambung ke satu di tempat lain."],
+["Apl telefon", "Klien telefon, dipasangkan dengan pelayan anda melalui kod QR. Ia mencapai pelayan secara terus atau melalui geganti termeterai hujung-ke-hujung, dan boleh melakukan kurang daripada apl desktop."],
+["Geganti", "Broker yang membawa trafik peranti berpasangan apabila ia tidak dapat mencapai pelayan secara langsung. Ia hanya memajukan bingkai termeterai dan tidak boleh membacanya."],
+["Pekerja armada", "cc_worker, mesin yang mengambil kerja daripada pelayan dan menjalankannya. Ia tidak menyimpan data sendiri."],
+["Control Center Connect", "Perkhidmatan pilihan yang menjalankan log masuk pembekal (GitHub, Google, Linear, Slack) untuk pelayan yang tidak mendaftarkan apl mereka sendiri: dihoskan oleh Control Center, dihoskan sendiri, atau dimatikan. Ia tidak sekali-kali melihat kandungan repositori."],
+["Lorong log masuk", "Log masuk pelayar bagi satu pembekal: github, google, linear, linear_app atau slack. Ia berjalan pada apl anda sendiri atau pada Connect, mengikut pilihan, dan tidak sekali-kali jatuh kembali kepada yang lain."],
+["Id pemasangan", "Identiti pelayan terhadap satu Connect, yang membenarkan pelayan mengikut identiti ini. Memutar kunci pemasangan pelayan menukarnya dan mengeluarkan semua orang daripada Connect."],
+["Suite eval", "Ujian tingkah laku ejen bagi ruang kerja: satu gesaan, ejen dan modus sasaran, serta penggred. Lima set permulaan disertakan dengan setiap ruang kerja; Kebolehcerapan → Kualiti menyenaraikannya."],
 ];
 
 <StructuredData
   schema={{
     "@context": "https://schema.org",
     "@type": "DefinedTermSet",
-    name: "Glosari Control Center",
+    name: "Control Center glossary",
     url: glossaryUrl,
     hasDefinedTerm: glossaryTerms.map(([name, description]) => ({
       "@type": "DefinedTerm",
@@ -122,213 +101,167 @@ export const glossaryTerms = [
   }}
 />
 
-## Entiti teras
+## Ruang kerja dan orang
 
-**Ejen**: Pekerja AI dengan identiti, peranan, kemahiran dan penyesuai. Tergolong dalam tepat satu ruang kerja. Pelaku utama dalam sistem.
+**Ruang kerja**: Penyewa peringkat teratas: ejen, repositori, ruang, dokumen, tiket, memori dan pipeline hidup dalam pangkalan datanya sendiri, supaya tiada apa dalam satu ruang kerja kelihatan daripada ruang kerja yang lain. Setiap alamat dalam apl bermula dengan `/workspaces/<id>`. Lihat [Ruang kerja dan pengasingan](/ms-MY/manual-pengguna/konsep/ruang-kerja/).
 
-**Penyesuai**: Pelari yang melaksanakan satu giliran ejen. Dua disertakan: **Control Center (terbina)** — harness dalam proses yang bercakap dengan penyedia model — dan **Claude Code** melalui `claude -p`. Cursor, Codex, Anthropic, OpenAI dan yang lain ialah penyedia pada penyesuai terbina, bukan CLI berasingan. Lihat [Urus penyesuai dan model](/ms-MY/manual-pengguna/panduan-cara/penyesuai/).
+**Pemilik pelayan**: Orang yang menyediakan pelayan. Hanya mereka yang mencipta ruang kerja dan menjalankan apa-apa pada mesin pelayan itu di luar kotak pasir; admin ruang kerja bukan pemilik pelayan. Lihat [Pemilik pelayan](/ms-MY/manual-pengguna/konsep/kebenaran/#pemilik-pelayan).
 
-**Ruang kerja**: Penyewa pengasingan peringkat teratas. Mengelompokkan ejen, repo, ruang, tiket, memori dan pipeline. Pengasingan bersifat struktur, bukan konvensyen: setiap ruang kerja mempunyai fail SQLite sendiri (`<dataDir>/<workspaceId>/workspace.db`), jadi bacaan merentas ruang kerja tidak dapat dikompil. Setiap laluan dalam apl diawali dengan `/workspaces/:workspaceId` — lihat [peta laluan](/ms-MY/manual-pengguna/rujukan/peta-laluan/).
+**Peranan ruang kerja**: Apa yang boleh dilakukan oleh ahli dalam ruang kerja: `owner`, `admin`, `member`, `viewer` atau `guest`. Keahlian, bukan peranti yang dipasangkan, yang memberikan akses. Lihat [Urus ahli](/ms-MY/manual-pengguna/panduan-cara/urus-ahli/).
 
-**Forge**: Hos kod — **GitHub**, **GitLab** atau **Bitbucket Cloud**. Forge ialah properti setiap repo, dibaca daripada remote `origin` semasa pendaftaran, dan ia memilih penyesuai API serta kelayakan repo itu. Satu ruang kerja boleh memegang repo pada ketiga-tiganya; permukaan pengagregatan (peti masuk, baris gilir PR) menyebar merentas setiap forge yang diwakili dan menggabungkan hasilnya, mengasingkan kegagalan supaya forge yang tidak dapat dicapai tidak pernah mengosongkan yang lain. Forge berbeza dari segi apa yang disokongnya — lihat jadual keupayaan dalam [Sambungkan hos kod](/ms-MY/manual-pengguna/panduan-cara/sambungkan-hos-kod/).
+**Geran repositori**: Akses seorang ahli kepada satu repositori dalam ruang kerja: tiada, baca, semak atau tulis. Pemilik dan admin mempunyai tulis; ahli lain bermula tanpa apa-apa, supaya keahlian tidak pernah membuka kod yang forge tidak akan tunjukkan kepada mereka. Lihat [Kebenaran](/ms-MY/manual-pengguna/konsep/kebenaran/).
 
-**Repo**: Repositori Git yang didaftarkan dalam satu ruang kerja. **Berskop ruang kerja** — checkout yang sama yang didaftarkan dalam dua ruang kerja ialah dua baris bebas dengan dua id; identiti repo merentas ruang kerja adalah mengikut laluan sistem fail, tidak pernah mengikut id. Pendaftaran memerlukan pokok kerja git yang remote `origin`nya menunjuk ke forge yang disokong. Setiap repo membawa **forge** itu (`github` / `gitlab` / `bitbucket`), yang memilih penyesuai API dan kelayakan yang digunakan untuknya.
+**Nama pengguna**: Nama yang anda pilih untuk diri sendiri pada pelayan, digunakan untuk @-sebutan. Ia bukan log masuk anda pada GitHub atau mana-mana pembekal lain.
 
-**Repo terasing**: Worktree berskop ruang kerja bagi repo yang didaftarkan. Copy-on-write melalui `rift` di mana natif itu disertakan; `git worktree` pada Windows. Disediakan **mengikut ruang** — setiap perbualan dalam ruang itu berkongsi satu checkout — jadi ejen tidak pernah mengubah sumbernya.
+**Akaun yang disambungkan**: Log masuk anda sendiri ke GitHub, GitLab, Bitbucket, Linear, Google Calendar dan Slack, di bawah **Tetapan → Anda → Profil**. Ia milik anda, bukan milik mana-mana ruang kerja. Lihat [Sambung hos kod](/ms-MY/manual-pengguna/panduan-cara/sambungkan-hos-kod/).
 
-**Ruang**: Kontena kerjasama berskop ruang kerja dengan peserta manusia dan ejen, `Mode` yang dikekalkan, status penyediaan dan `SpaceKind` (`topic` / `agentPeer` / `system` / `pr` / `slack`) yang menentukan cara ia dibahagikan, dibisukan, diberi lencana dan dikutip sampah. Ia memiliki worktree terasing yang dikongsi oleh perbualannya (copy-on-write melalui `rift`; `git worktree` pada Windows).
+## Repositori dan kod
 
-**Perbualan**: Satu aliran mesej di dalam sesuatu Ruang, dengan id, sejarah dan konteks larian ejen tersendiri. Perbualan dalam satu ruang adalah setara rata — tiada aliran utama atau "main". Setiap satu dibuka sebagai tab editor; status belum dibaca sesuatu ruang diagregatkan merentas kesemuanya.
+**Forge**: Hos kod: GitHub, GitLab atau Bitbucket Cloud. Forge setiap repositori dibaca daripada remote `origin`-nya, dan satu ruang kerja boleh memegang repositori pada ketiga-tiga. Lihat [Sambung hos kod](/ms-MY/manual-pengguna/panduan-cara/sambungkan-hos-kod/).
 
-**Benang**: Perbualan yang `anchorMessageId`nya ditetapkan: bersauh pada satu mesej perbualan bersebelahan dalam Ruang yang sama, dengan konteks ejen baharu yang disemai oleh mesej sauh itu. Satu peringkat dalam — benang tidak pernah bersauh pada benang.
+**Repositori**: Checkout Git yang didaftarkan dalam satu ruang kerja. Remote `origin`-nya mesti menunjuk ke forge yang disokong; mendaftarkan checkout yang sama dalam ruang kerja kedua menghasilkan repositori kedua yang bebas. Lihat [Tambah repositori](/ms-MY/manual-pengguna/panduan-cara/tambah-repositori/).
 
-**Tiket**: Agregat unit kerja. Neutral vendor: `local` secara lalai, dengan penyesuai penyegerakan untuk Linear, GitHub Issues, Jira Cloud dan ClickUp — walaupun tiada permukaan dalam apl yang mencipta sambungan penyegerakan. Menyokong hierarki, pautan dan perwakilan. Penugasan kepada ejen merekod pemilikan dan tidak menghantar apa-apa; penugasan kepada pasukan ialah pengecualian (`TeamRoutingService` menghantar ketua).
+**Pepohon kerja terasing**: Salinan repositori yang digunakan oleh sesebuah ruang, pada cawangannya sendiri. Ejen dan anda menyunting salinan itu; checkout sumber tidak pernah diubah. Lihat [Ruang](/ms-MY/manual-pengguna/panduan-cara/ruang/).
 
-**Pipeline**: Aliran kerja berasaskan DAG yang merantai langkah (penghantaran ejen, skrip, bersyarat) bersama. Ditakrifkan oleh templat; dilaksanakan sebagai larian.
+**Graf kod**: Indeks simbol sebuah repositori dan cara ia bersambung, digunakan untuk carian kod, pertanyaan impak dan pengumpulan fail permintaan tarik bagi semakan. Lihat [Kecerdasan kod](/ms-MY/manual-pengguna/konsep/kepintaran-kod/).
 
-## Objek nilai
+**Identiti commit**: Siapa yang dinamakan oleh commit yang dibuat melalui Control Center. Kerja yang anda mulakan di-commit atas nama anda, ditandatangani jika anda menyediakan kunci penandatanganan; kerja yang tiada siapa minta, seperti jadual, di-commit sebagai bot Control Center. Lihat [Integrasi GitHub](/ms-MY/manual-pengguna/panduan-cara/integrasi-github/).
 
-**AgentRole**: Peranan tersenarai (CEO, coder, reviewer, QA, designer, security, devops, PM, general). Menentukan persona, akses memori dan hierarki.
+**Kunci penandatanganan commit**: Kunci penandatanganan SSH anda sendiri, dicipta dan disimpan oleh pelayan di bawah **Tetapan → Anda → Commit**. Ia hanya menandatangani commit anda; anda menambah bahagian awamnya pada akaun forge anda. Lihat [Integrasi GitHub](/ms-MY/manual-pengguna/panduan-cara/integrasi-github/).
 
-**AgentSkills**: Set pengenal kemahiran yang tidak sensitif huruf besar-kecil yang menyuntik konteks berkaitan ke dalam prompt semasa penghantaran.
+## Ruang, perbualan dan dokumen
 
-**Sumber kemahiran**: Repositori GitHub yang didaftarkan bagi setiap ruang kerja sebagai katalog kemahiran. Tidak dipercayai secara binaan: metadata repositori itu hanya untuk paparan dan setiap pemasangan melalui pintu imbasan gagal-tertutup sebelum sebarang kandungan sampai ke cakera atau prompt. Lihat [pasang dan urus kemahiran](/ms-MY/manual-pengguna/panduan-cara/urus-kemahiran/).
+**Ruang**: Tempat orang dan ejen bekerja bersama pada satu topik, dengan pepohon kerja terasing yang dikongsi oleh perbualannya. Lihat [Ruang](/ms-MY/manual-pengguna/panduan-cara/ruang/).
 
-**skills-lock.json**: Manifes kemahiran yang dipasang bagi setiap ruang kerja: bagi setiap satu, repositori sumbernya, laluan dalam repo, commit yang dipinkan padanya dan hash kandungan terkumpul. Pemasangan, kemas kini dan nyahpasang menjaganya terkini; `verify_skills` menyemaknya terhadap cakera.
+**Folder bar sisi**: Folder ruang kerja yang mengumpulkan ruang dalam bar sisi. Ia persendirian sehingga dikongsi, dan peranan yang diberikannya (pemerhati, editor, pemilik) turun kepada ruang yang disimpan di dalamnya. Lihat [Atur ruang dalam folder](/ms-MY/manual-pengguna/panduan-cara/ruang/#susun-ruang-dalam-folder).
 
-**Gerbang larian ejen**: Titik akhir loopback pada `cc_server` yang menerapkan polisi tindakan di dalam kotak pasir ejen. Setiap push GitHub yang dibuat ejen dihalakan ke situ, disemak terhadap peraturan **Push ke remote** dan dimajukan dengan token tulis yang tidak pernah dipegang ejen; perintah `Bash` Claude Code disemak melalui hook pada titik akhir yang sama. Lihat [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/).
+**Perbualan**: Satu aliran mesej dalam satu ruang, dengan sejarah dan modusnya sendiri. Satu ruang boleh memegang beberapa, dan tiada yang utama. Lihat [Berbual dengan ejen](/ms-MY/manual-pengguna/panduan-cara/sembang-dengan-ejen/).
 
-**Modus**: `chat`, `plan`, `review`, atau `orchestrate`. Disimpan **mengikut ruang**, jadi satu ejen boleh berada dalam modus berbeza dalam ruang berbeza; setiap perbualan dalam satu ruang berkongsinya. Mengawal prompt sistem, peraturan tulis kotak pasir dan senarai izin alat MCP. Penggubah hanya menawarkan `chat`, `plan` dan `orchestrate`; `chat` dilabelkan "Ejen".
+**Benang**: Perbualan yang bersauh pada satu mesej perbualan lain dalam ruang yang sama, bermula dengan konteks ejen yang baharu. Benang tidak bersarang. Lihat [Ruang](/ms-MY/manual-pengguna/panduan-cara/ruang/).
 
-**SandboxBackend**: `microvm` (VM tertutup — satu-satunya bahagian belakang dengan sempadan kernel, digunakan pada terminal interaktif), `native` (Seatbelt pada macOS, bubblewrap pada Linux dan WSL2) atau `none`. Diprobe sekali semasa but; `native` **digunakan pada penghantaran ejen** apabila tersedia, membalut CLI Claude Code dan alat `bash` harness. Windows tiada bahagian belakang natif dan Linux memerlukan `bwrap` serta `socat`; pada hos sebegitu hanya larian pemilik pelayan dimulakan, tanpa balutan, dan larian orang lain ditolak. `--sandbox off` menjalankan setiap ahli ejen tanpa balutan.
+**Modus**: Cara ejen dalam satu perbualan bekerja: **Ejen**, **Rancang** atau **Orkestrakan**, ditetapkan bagi setiap perbualan. Ejen semakan berjalan dalam modus semakan baca-sahaja. Lihat [Modus](/ms-MY/manual-pengguna/konsep/modus/).
 
-**Stesen**: Mesin pakai buang yang dipandu ejen secara masa nyata — penyemak imbas atau desktop Linux tertutup, emulator Android atau Simulator iOS yang diuruskan hos, atau terminal tertutup. Ditonton secara langsung melalui lorong resolusi penuhnya sendiri, dengan pengambilalihan dikuatkuasakan di pihak pelayan. Berskop pada satu perbualan supaya tab manusia dan panggilan `browser_use` / `computer_use` / `mobile_use` / `ios_use` ejen menuju ke satu mesin lalai. Lihat [Stesen dan persekitaran terasing](/ms-MY/manual-pengguna/konsep/stesen/).
+**Dokumen**: Halaman Markdown dalam **Dokumen** ruang kerja, dengan sub-halaman, sejarah dan penyuntingan langsung. Ia persendirian kepada pencipta sehingga dikongsi, dan ejen hanya melihat dokumen yang dikongsi dengan mereka. Lihat [Dokumen](/ms-MY/manual-pengguna/panduan-cara/dokumen/).
 
-**Persekitaran terasing**: Sempadan stesen bersandarkan VM yang lebih kuat — sempadan kernel, cakera tindanan pakai buang, gerbang rangkaian tolak-secara-lalai dan broker kelayakan. Stesen Android dan iOS boleh dibuang tetapi menggunakan rangkaian yang diuruskan hos dan tidak menuntut sempadan ini. Memandu mana-mana stesen menggunakan kelas guardrail `enclosureControl`.
+**Kanvas**: Dokumen papan putih untuk melukis, bentuk, anak panah dan teks, dikongsi seperti dokumen lain. Lihat [Dokumen](/ms-MY/manual-pengguna/panduan-cara/dokumen/).
 
-**RunCost**: Rekod token/kos (token input, token output, anggaran kos dalam mikrodolar) bagi satu larian ejen.
+**Ikut, arah dan ambil alih**: Ikut menunjukkan paparan orang lain sehingga anda beralih ke tempat lain. Arah mengubah hala ejen yang sedang berjalan daripada perbualan. Ambil alih menjeda ejen pada sempadan giliran supaya anda boleh menyunting pepohon kerjanya, kemudian menyerahkannya semula. Lihat [Berbilang pengguna](/ms-MY/manual-pengguna/konsep/multipemain/).
 
-**WakeReason**: Sebab sesuatu larian ejen wujud. Mesej seseorang, penugasan tiket atau langkah pipeline; atau, bagi larian yang dimulakan oleh pelayan sendiri, sebab panggilan bangunnya: jadual, pantauan, segmen matlamat, semakan atau kajian, mesej atau balasan ejen lain, kerja anak yang selesai, had penggunaan yang telah ditetapkan semula, kajian penambahbaikan, atau pemulihan selepas pemulaan semula.
+## Ejen dan larian
 
-**Panggilan bangun**: Permintaan tahan lama, disimpan dalam pangkalan data ruang kerja, untuk memulakan atau meneruskan larian satu ejen dalam satu perbualan, dengan sebab dan orang yang diwakilinya. Setiap larian yang dimulakan pelayan tanpa seseorang menaip bermula sebagai satu; panggilan bangun kekal selepas pemulaan semula.
+**Ejen**: Pekerja AI dalam satu ruang kerja, dengan nama, arahan, kemahiran, penyesuai dan model. Lihat [Model ejen](/ms-MY/manual-pengguna/konsep/model-ejen/).
 
-**Matlamat**: Kerja yang diteruskan oleh ejen, dalam segmen, sehingga pelayan mengesahkan bahawa maksud siap dipenuhi atau seseorang menutupnya. Dimulakan dengan `/goal`; satu setiap ejen pada satu masa. Ejen mendakwa ia telah siap; semakan dan kajian baca sahaja memutuskan.
+**Penyesuai**: Pelari yang melaksanakan giliran ejen: **Control Center (built-in)**, yang memanggil penyedia model secara langsung, atau **Claude Code**. Penyedia seperti Anthropic, OpenAI atau Cursor dipasang pada penyesuai terbina. Lihat [Urus penyesuai dan model](/ms-MY/manual-pengguna/panduan-cara/penyesuai/).
 
-**Jadual**: Peraturan yang membangunkan ejen pada masa, pada sela, pada cron atau pada kadar ejen sendiri, dengan tarikh tamat, had larian dan had kos. Dibuat dengan `/loop`, `/schedule`, halaman Jadual atau alat `wake_me` ejen.
+**Kumpulan akaun**: Dua akaun atau lebih untuk satu penyedia atau untuk Claude Code yang berjalan, yang bergilir antara: disemat, pusingan giliran (round robin) atau satu pada satu masa. Akaun yang kehabisan kuota dilangkau sehingga ia ditetapkan semula. Lihat [Gilir merentas beberapa akaun](/ms-MY/manual-pengguna/panduan-cara/penyesuai/#putar-merentas-beberapa-akaun).
 
-**Pantauan**: Peraturan yang membangunkan ejen apabila sesuatu berlaku: semakan permintaan tarik selesai, ia menerima kajian atau digabungkan, tugas persekitaran keluar, tiket selesai atau larian pipeline tamat.
+**Kemahiran**: Pakej arahan boleh guna semula yang dimuatkan oleh ejen apabila ia memerlukannya. Kemahiran yang dipasang daripada GitHub disemat pada satu commit, dan setiap pemasangan melalui imbasan dahulu. Lihat [Pasang dan urus kemahiran](/ms-MY/manual-pengguna/panduan-cara/urus-kemahiran/).
 
-**Soalan**: Soalan satu ejen kepada ejen lain, direkodkan sebelum ia dihantar. Penanya dibangunkan sekali dengan jawapan, atau dengan sebab tiada jawapan.
+**Pasukan**: Kumpulan tetap ejen dengan seorang ketua. Tiket yang diberikan kepada pasukan pergi kepada ketuanya. Lihat [Bina pasukan](/ms-MY/manual-pengguna/panduan-cara/bina-pasukan-ejen/).
 
-**Cadangan penambahbaikan**: Perubahan kepada memori, polisi, nota ejen atau kemahiran yang dicadangkan oleh kajian selepas matlamat yang disahkan atau pada `/refine`. Ia tidak mengubah apa-apa sehingga seseorang menerimanya; perubahan kemahiran dinilai dahulu.
+**Jalankan**: Satu pelaksanaan ejen, dari gesaan hingga akhirnya, dengan log, kos dan transkripnya sendiri. Lihat [Kitaran hayat dispatch ejen](/ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran/).
 
-## Port
+**Panggilan bangun**: Permintaan tahan lama untuk memulakan atau meneruskan larian ejen, dengan sebab dan orang yang diwakilinya. Setiap larian yang dimulakan pelayan tanpa seseorang menaip bermula sebagai panggilan bangun, dan panggilan bangun kekal selepas pemulaan semula. Lihat [Jadual dan panggilan bangun](/ms-MY/manual-pengguna/panduan-cara/jadual-panggilan-bangun/).
 
-**SandboxPort**: Mengurus kitaran hayat kotak pasir (probe, launch, events, exec, destroy).
+**Jadual**: Peraturan yang membangunkan ejen pada masa tertentu, pada sela, pada cron atau pada kadar ejen sendiri, dengan tarikh tamat, had larian dan had kos. Dibuat dengan `/loop`, `/schedule` atau **Tetapan → Ruang kerja → Jadual**. Lihat [Jadual dan panggilan bangun](/ms-MY/manual-pengguna/panduan-cara/jadual-panggilan-bangun/).
 
-**CredentialBrokerPort**: Menempa kelayakan berskop untuk pelancaran kotak pasir — satu token bagi satu repo untuk persekitaran ejen, tulis hanya untuk laluan push di sebelah pelayan — kemudian melepaskannya apabila dimusnahkan.
+**Pantauan**: Peraturan yang membangunkan ejen apabila sesuatu berlaku: semakan permintaan tarik selesai, ia menerima kajian atau digabungkan, tugas persekitaran keluar, tiket selesai atau larian pipeline tamat. Lihat [Jadual dan panggilan bangun](/ms-MY/manual-pengguna/panduan-cara/jadual-panggilan-bangun/).
 
-**GitRepoInspectorPort**: Mengekstrak metadata (owner, repo, branch) daripada laluan repo Git setempat.
+**Matlamat**: Kerja yang ejen teruskan, larian demi larian, sehingga semakan dan kajian baca-sahaja mengesahkan ia selesai atau seseorang menutupnya. Dimulakan dengan `/goal`. Lihat [Kejar matlamat](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/).
 
-**EmbeddingPort**: Menghasilkan vektor embedding teks bernorma unit untuk carian semantik.
+**Soalan**: Soalan satu ejen kepada rakan ejen, direkodkan sebelum ia dihantar dan disenaraikan di bawah **Soalan** dalam ruang. Ejen yang bertanya dibangunkan sekali dengan jawapan, atau dengan sebab tiada jawapan. Lihat [Ejen bekerjasama](/ms-MY/manual-pengguna/panduan-cara/ejen-bekerja-bersama/).
 
-**NotificationPort**: Menunjukkan pemberitahuan desktop natif dengan menghormati gerbang kategori/laluan.
+**Cadangan penambahbaikan**: Perubahan kepada memori, polisi, nota ejen atau kemahiran yang dicadangkan oleh kajian selepas matlamat yang disahkan atau pada `/refine`. Tiada apa yang berubah sehingga seseorang menerimanya. Lihat [Memori dan pengetahuan](/ms-MY/manual-pengguna/konsep/memori-dan-pengetahuan/).
 
-**TicketProviderPort**: Sempadan neutral vendor ke bahagian belakang penetikan (create, get, list, update, transition, assign).
+**Memori**: Apa yang telah dipelajari oleh ruang kerja: fakta beserta sumbernya, dan polisi yang diikuti oleh ejen. Ejen mencarinya; anda menyemaknya di bawah **Tetapan → Ruang kerja → Memori**. Lihat [Urus memori](/ms-MY/manual-pengguna/panduan-cara/urus-memori/).
 
-**PipelineEnginePort**: Memulakan larian pipeline daripada templat, memisahkan pemanggil daripada enjin konkrit.
+**Plan Studio**: Penyunting untuk satu rancangan: langkah-langkahnya sebagai graf, dengan anggaran kos, masa dan risiko, disunting dan diluluskan sebelum apa-apa dijalankan. Lihat [Plan Studio](/ms-MY/manual-pengguna/panduan-cara/plan-studio/).
 
-## Perkhidmatan domain
+**Orkestrasi**: Permintaan besar yang dipecahkan oleh ejen kepada rancangan tiket dan peranan. Apabila seseorang meluluskan rancangan, ia dijalankan sebagai pipeline. Lihat [Orkestrasi](/ms-MY/manual-pengguna/konsep/orkestrasi/).
 
-**AgentDispatchService**: Melancarkan larian ejen: menyediakan repo terasing, membina prompt, mencipta log larian, mengembalikan strim acara langsung.
+**Pipeline**: Aliran kerja langkah-langkah (larian ejen, skrip, syarat) yang ditakrifkan sekali dan dimulakan secara manual, pada pencetus atau mengikut jadual. Setiap permulaan ialah satu larian. Lihat [Pipeline](/ms-MY/manual-pengguna/konsep/pipeline/).
 
-**TicketWorkflowService**: Enjin kitaran hayat tiket domain tulen dengan titik sesak mutasi konkurensi optimistik dan penguatkuasaan pengasingan ruang kerja. Graf peralihannya hanya mengikat ejen dan automasi; perubahan UI yang dipacu pengguna menghantar `force: true` dan memintasnya. Tiada penghantar tiket bagi penerima tugas ejen — `AgentDispatchService` memiliki penghantaran, dan menugaskan tiket kepada ejen tidak memulakan sebarang larian. Menugaskan tiket kepada pasukan ialah pengecualian (`TeamRoutingService` menghantar ketua).
+## Keselamatan dan mesin
 
-**PipelineEngine**: Mengorkestra pelaksanaan larian: memulakan larian, menjadualkan langkah, mengekalkan keadaan, mengendalikan router/join/continue-on-fail, menyambung semula larian yang sedang berjalan selepas permulaan semula.
+**Kelas tindakan**: Jenis kesan yang ada pada panggilan alat, seperti memadam fail, menolak, membuka permintaan tarik atau menjalankan pada hos. Pagar pelindung memutuskan bagi setiap kelas sama ada untuk membenarkan, bertanya dahulu atau menolak. Lihat [Pagar pelindung](/ms-MY/manual-pengguna/konsep/guardrail/).
 
-**PipelineTriggerDispatcher**: Melanggan acara domain dan memulakan secara automatik larian pipeline yang sepadan bagi pencetus yang didayakan.
+**Kelulusan sementara**: Apa yang ditinggalkan oleh **Luluskan selama 8 jam** pada kad kelulusan: tindakan sempit yang sama (cawangan, folder, hos, arahan atau alat) dibenarkan tanpa bertanya sehingga tamat tempoh. Anda membatalkannya di **Tetapan → Ruang kerja → Kebenaran ejen**. Lihat [Konfigurasi pagar pelindung](/ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail/).
 
-**MemoryAccessPolicy**: Menyelesaikan dan menguatkuasakan kebenaran memori peranan ejen pada domain.
+**Dail autonomi**: Tetapan bagi setiap ruang, bagi setiap ejen: **Cadang sahaja**, **Bertindak dengan kelulusan** atau **Bertindak bebas**. Ia melaraskan pagar pelindung bagi ejen itu dalam ruang tersebut. Lihat [Ruang](/ms-MY/manual-pengguna/panduan-cara/ruang/).
 
-**HarnessRunAccounting**: Mengira panggilan model harness terbina sekali sahaja, dinilai daripada katalog models.dev, mengekalkannya pada larian pemilik dan menggabungkan perbelanjaan larian anak ke dalam bajet induknya.
+**Kotak pasir**: Pengurungan peringkat OS di sekeliling arahan ejen: Seatbelt pada macOS, bubblewrap pada Linux dan WSL2. Di mana pelayan tiada, hanya larian pemilik pelayan dimulakan. Lihat [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/).
 
-**BudgetEnforcementService**: Mengira perbelanjaan bulanan bagi setiap ejen dan sekatan pra-penghantaran (`checkInvocationBlock`). Sekatan itu hanya dirujuk oleh reconciler pemulihan (`OrphanRunReaper`, `StrandedTicketReconciler`), tidak pernah oleh penghantaran pengguna atau ejen biasa.
+**Gerbang larian ejen**: Titik akhir pelayan tempat push GitHub ejen dan pengambilan repositori miliknya melalui. Ia menyemak setiap push terhadap pagar pelindung anda dan menghantarnya dengan token yang tidak pernah dipegang oleh ejen. Lihat [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/).
 
-**BudgetGovernanceService**: Menilai perbelanjaan bulanan bagi setiap ejen selepas setiap larian — ambang lembut merekodkan insiden amaran; kehabisan merekodkan insiden keras dan menukar kitaran hayat ejen kepada `paused`.
+**Stesen**: Mesin buangan yang dipandu oleh ejen secara langsung, dan anda boleh menonton atau mengambil alih: penyemak imbas, desktop Linux, emulator Android, iOS Simulator atau terminal terkurung. Lihat [Stesen dan persekitaran terasing](/ms-MY/manual-pengguna/konsep/stesen/).
 
-## Acara
+**Persekitaran terasing**: Sempadan stesen berasaskan VM: kernelnya sendiri, cakera buangan dan rangkaian yang menolak secara lalai. Stesen mudah alih boleh dibuang tetapi menggunakan rangkaian hos. Lihat [Stesen dan persekitaran terasing](/ms-MY/manual-pengguna/konsep/stesen/).
 
-**DomainEventBus**: Bas terbit/langgan siaran dalam proses untuk komunikasi merentas ciri. Acara adalah bertipe; pelanggan menggunakan strim `on<T>()`.
-
-**DomainEvent**: Antara muka asas. Setiap acara mempunyai `occurredAt`. Kategori utama: ruang kerja/ejen, PR/semakan, pemesejan, penetikan, pipeline, mesyuarat/kalendar, identiti, stesen, kebolehcerapan.
-
-## Mesyuarat dan kalendar
-
-**Mesyuarat**: Sesi mesyuarat yang dirakam dan ditranskripsikan secara setempat. Menangkap mikrofon dan audio sistem, mentranskripsi pada peranti dengan model ASR yang boleh dipilih (Parakeet TDT v3 secara lalai; Parakeet TDT v2, Whisper large-v3-turbo dan Whisper base.en ialah alternatif), memisahkan penutur dan meringkaskan kepada nota, item tindakan dan keputusan. Model ASR yang dipilih dipasang secara paksa semasa but dan operasi rakaman menyala selepas satu permulaan semula. Berskop ruang kerja; kekal pada mesin.
-
-**MeetingSegment**: Satu tetingkap audio yang ditranskripsikan, bertanda penutur (`me`/`them`) dengan label pemisahan penutur dan offset milisaat.
-
-**MeetingActionItem / MeetingDecision**: Output berstruktur yang diekstrak oleh pipeline ringkasan dan disimpan sebagai baris berasingan. Item tindakan boleh dipautkan pada tiket.
-
-**CalendarEvent**: Entri Google Calendar yang disegerakkan, berskop pada satu ruang kerja dan akaun bersambung. Berbeza daripada Mesyuarat: acara ialah komitmen berjadual; Mesyuarat ialah sesi yang dirakam. Dipautkan satu-ke-satu melalui jadual `meeting_calendar_links`.
-
-**CalendarAccount**: Akaun Google yang bersambung, bagi setiap ruang kerja, ahli dan e-mel (`google:<workspaceId>:<userId>:<email>`). Kelayakannya disimpan di sisi pelayan sebagai kunci `google_*` dalam `<dataDir>/secrets.json` dan tidak sekali-kali sampai ke klien; log masuk melalui Connect hanya menyimpan pemeteraian kelayakan. Bendera `authExpiredAt` memacu sepanduk sambung semula.
-
-## Istilah seni bina
-
-**Clean Architecture**: Peraturan kebergantungan: Presentation → Application/Providers → Domain ← Infrastructure. Domain mempunyai sifar import infrastruktur.
-
-**Port dan penyesuai**: Domain mentakrifkan antara muka abstrak (port); infrastruktur menyediakan pelaksanaan konkrit (penyesuai). Akar komposisi mengikatnya.
-
-**Kernel dikongsi**: Entiti, objek nilai, port dan perkhidmatan `core/domain/` yang dikongsi merentas 3+ ciri.
-
-**Berteraskan ciri**: Kod disusun mengikut domain perniagaan (ejen, pipeline, pemesejan) dan bukan mengikut lapisan teknikal.
-
-## Multipemain, identiti dan kepantasan
-
-**Principal**: Nilai tersegel yang menyatukan manusia dan ejen sebagai satu abstraksi pelaku — `UserPrincipal(userId)` atau `AgentPrincipal(agentId)`. Setiap mesej, tiket, semakan, pelan dan log larian diatribusikan melalui Principal.
-
-**Pemilik pelayan**: Orang yang menyediakan pelayan itu, direkodkan sekali pada permulaan pertama; tiada apa yang dihantar melalui rangkaian mengubahnya. Admin ruang kerja atau pemilik ruang kerja bukan pemilik pelayan. Tiada apa-apa berjalan pada mesin pelayan sendiri di luar kotak pasir melainkan pemilik pelayan memulakannya atau meluluskan jenis pelaksanaan hos itu: mencipta ruang kerja, shell hos, editor kod terbenam, persekitaran yang berjalan pada hos dan checkout yang dipautkan dari luar storan ruang kerja adalah milik mereka sahaja. Lihat [Pemilik pelayan](/ms-MY/manual-pengguna/konsep/kebenaran/#pemilik-pelayan).
-
-**Pengguna**: Identiti manusia, disimpan dalam `global.db` dan oleh itu global merentas ruang kerja. Hanya pemilik pelayan mencipta ruang kerja, dan menjadi **pemiliknya** — distempel pada `Workspace.ownerUserId` dengan baris keahlian berperanan owner dalam operasi yang sama. Yang lain menyertai melalui jemputan atau SSO.
-
-**WorkspaceMember** / **WorkspaceRole**: Baris keahlian yang mengikat seorang Pengguna pada sesuatu Ruang kerja pada sesuatu peranan (`owner` / `admin` / `member` / `viewer` / `guest`). **Keahlian — bukan kunci penggandingan — ialah sempadan akses.** Geran setiap repo menghalang keahlian daripada memberi keistimewaan melebihi forge.
-
-**ParticipantPresence**: Kesedaran fana untuk sesuatu Principal (status, lokus, kursor, menaip, status langsung ejen dan kos berjalan). Tidak pernah dikekalkan; berhab pelayan; ditapis geran repo sebelum disebarkan.
-
-**Modus ikut**: Klik avatar pengguna lain untuk mengikuti ruang paparannya sehingga anda beralih ke tempat lain. Ejen tidak boleh diikuti.
-
-**Dail autonomi**: Kawalan bagi setiap ruang dan setiap ejen — `propose-only` / `act-with-approval` / `act-freely` — dilaksanakan sebagai profil bernama di atas stor guardrail tindakan.
-
-**ActionClass**: Set tertutup 14 kelas kesan (`fileDelete`, `gitPush`, `prCreate`, `networkEgress`, `processSpawn`, `enclosureControl`, `hostExecution`, …). Setiap alat yang mengubah keadaan mengisytiharkan kelasnya; enjin guardrail menyelesaikan `allow` / `prompt` / `deny` mengikut skop (ruang > ejen > ruang kerja > praset modus > lalai terbina).
-
-**WriteLedger** / **kunci idempotensi**: Setiap mutasi membawa kunci idempotensi yang dijana klien (UUIDv7, bagi setiap tindakan logik). Ledger berskop ruang kerja menyahduplikasi sebelum pengendali berjalan; main balik mengembalikan hasil asal yang identik bait demi bait. Menjadikan sambung semula dan berbilang klien selamat secara binaan.
-
-**Peti masuk "Needs me"**: Baris gilir merentas tiang dengan peraturan ketat — sesuatu item muncul hanya jika ia _menyekat_ sesuatu (ejen, cantuman, segerak) atau secara eksplisit meminta pengendali.
-
-**Plan Studio**: Permukaan perancangan interaktif — pelan DAG bertipe yang boleh disunting dengan kos, masa dan risiko setiap langkah, serta kelulusan separa.
-
-**Pengiraan semakan**: Pengiraan semakan PR di pihak pelayan (kohort terbitan graf, rajah panduan bertipe, diff visual, diff kontrak API, pintu berbilang paksi) yang disajikan melalui `review_studio.*` dan dilipat ke dalam tab Semakan.
-
-**Ruang semakan**: Ruang sokongan tunggal sesuatu PR (modus `review`, jenis `pr`), dicipta secara idempoten dan dipautkan pada PR oleh `ReviewSpaceAssociation`. Setiap penyemak memfailkan penemuan di dalamnya, dan itulah yang menjadikan penemuan mereka boleh dibandingkan; worktree terasingnya mempunyai PR yang di-checkout pada headnya.
-
-**Nod semakan**: Unit berstruktur bagi penemuan semakan AI: jenis (`bug`, `suggestion`, `recommendation`, `question`, `ticket`), keutamaan P0–P3, tiga serangkai triaj kategori/keterukan/usaha, sauh fail-dan-baris, cadangan pembaikan pilihan dan skor keyakinan. Difailkan dengan `add_review_node`; keputusan dikira daripada nod, bukan prosa.
-
-**Sedia konsensus**: Status nod semakan yang dicapai hanya apabila penyemak rakan sebaya mengesahkan sesuatu penemuan — ejen tidak boleh mengesahkan penemuannya sendiri. Butang **Terbitkan ke GitHub** pada tab Semakan menghantar setiap penemuan terbuka yang tinggal (`selection: all_open`); alat MCP `publish_review_to_github` masih secara lalai menghantar penemuan yang disahkan rakan sebaya sahaja.
-
-**Tahap semakan**: Polisi ruang kerja (`light`, `balanced`, `thorough`) yang mengawal penyemak mana yang disebar (jurutera sahaja; +qa+arkitek; +security+perf) dan di mana penemuan bawah ambang dipaparkan. Tidak pernah memadam penemuan.
-
-**Paksi semakan**: Salah satu daripada lima lorong penilaian bagi setiap semakan: `correctness`, `security` dan `testGap` diambil daripada penemuan penyemak; `visual` dan `apiContract` deterministik. Paksi berpintu dilipat ke dalam keputusan dan hanya boleh menjadikannya lebih berat — pintu `partial` atau `unavailable` menahan keputusan itu dan bukan meluluskannya.
-
-**Keputusan semakan**: `ship`, `hold` atau `block`. Mana-mana penemuan P0 dengan keyakinan ≥ 0.7 menyekat; mana-mana P0 lain atau mana-mana P1 menahan; sebaliknya ship. Paksi gagal berpintu memaksa block dan tidak boleh dikalahkan oleh penemuan.
+**Persekitaran**: Definisi ruang kerja bagi satu tindanan yang boleh dimulakan oleh sesebuah ruang untuk pepohon kerjanya (perkhidmatan, proses, tugas dan alat), pada hos atau dalam stesen. Ditakrifkan di bawah **Tetapan → Ruang kerja → Persekitaran**. Lihat [Rujukan persekitaran](/ms-MY/manual-pengguna/rujukan/persekitaran/).
 
 ## Mod kod
 
-**Mod kod**: Alat `repl`, yang menjalankan skrip JavaScript yang memanggil alat lain larian itu dan memulangkan hanya apa yang diperlukan ejen. Setiap larian mempunyainya apabila pelayan boleh menjalankan skrip; tiada tetapan. **Tetapan → Ruang kerja → Mod kod** menunjukkan sama ada pelayan ini menjalankan skrip dan menetapkan had yang dikenakan ke atas skrip. Lihat [Mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/).
+**Mod kod**: Alat `repl`, yang menjalankan skrip JavaScript yang memanggil alat lain bagi larian itu dan memulangkan hanya apa yang diperlukan ejen. Setiap larian mempunyainya apabila pelayan boleh menjalankan skrip; **Tetapan → Ruang kerja → Mod kod** menetapkan had. Lihat [Mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/).
 
-**Alat langsung**: Alat yang dipanggil oleh larian mengikut nama, dengan skemanya dalam setiap permintaan, sama ada ia mempunyai `repl` atau tidak: alat fail dan shell, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` dan kata kerja modus.
+**Alat langsung**: Alat yang dipanggil oleh larian mengikut nama, dengan skemanya dalam setiap permintaan: alat fail dan shell, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` dan kata kerja modus itu sendiri. Lihat [Mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/).
 
-**Alat khusus skrip**: Alat di luar set langsung yang boleh dipanggil oleh larian dengan `repl` hanya daripada skrip, sehingga pelayan tidak boleh menjalankan skrip larian itu dan ia dimuatkan pada penggunaan pertama sebaliknya ([Apabila skrip tidak boleh dijalankan](/ms-MY/manual-pengguna/konsep/mod-kod/#apabila-skrip-tidak-boleh-dijalankan)). Sehingga itu perihalannya tidak pernah sampai kepada model, dan panggilan langsung dibalas dengan penerangan tentang cara memanggilnya daripada skrip. Alat yang tidak boleh dipanggil oleh skrip tidak sekali-kali khusus skrip: ia dimuatkan pada penggunaan pertama.
+**Alat khusus skrip**: Alat di luar set langsung yang hanya dicapai oleh larian daripada skrip, jadi huraian dirinya tidak pernah sampai kepada model. Apabila pelayan tidak dapat menjalankan skrip larian, ia dimuatkan semasa penggunaan pertama. Lihat [Mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/).
 
-**Panggilan bersarang**: Panggilan alat yang dibuat oleh skrip. Ia melalui penapis modus, guardrail dan kelulusan yang sama seperti panggilan langsung.
+**Panggilan bersarang**: Panggilan alat yang dibuat oleh skrip. Ia melalui penapis modus, guardrail dan kelulusan yang sama seperti panggilan langsung. Lihat [Mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/).
 
-**Pelari mod kod**: `cc_codemode`, program yang dibundel bersama pelayan yang menjalankan satu skrip dalam enjin QuickJS-NG selepas mengunci dirinya (**kuncinya**). Pelayan tidak akan bermula tanpanya, dan tidak menjalankan sebarang skrip melainkan ia binaan keluaran dan kuncinya lengkap.
+**Pelari mod kod**: `cc_codemode`, program yang dibundel bersama pelayan dan menjalankan satu skrip selepas mengunci dirinya. Pelayan tidak akan bermula tanpanya. Lihat [Mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/).
 
-**Pelaksanaan kod**: Rekod satu skrip: sumbernya, outputnya, had dan setiap panggilan alat yang dibuatnya, disimpan dalam ruang kerjanya dan disenaraikan di bawah **Kebolehcerapan → Pelaksanaan kod**.
+**Pelaksanaan kod**: Rekod satu skrip: sumbernya, outputnya, had dan setiap panggilan alat yang dibuatnya, disenaraikan di bawah **Kebolehcerapan → Pelaksanaan kod**. Lihat [Kebolehcerapan](/ms-MY/manual-pengguna/panduan-cara/kebolehcerapan/).
 
-## Armada dan eval
+## Permintaan tarik dan semakan
 
-**cc_worker**: Binari pelaksana armada Dart tulen tanpa kepala. Berganding dengan `cc_server`, mengisytiharkan keupayaan hosnya, menarik kerja yang dipajak, melaksanakannya dan menstrim acara proses kembali. Tidak memegang **sebarang keadaan berkekalan** — satu pelayan berwibawa, N anggota badan yang tidak berfikir.
+**Peti masuk**: Halaman pendaratan ruang kerja: permintaan tarik mengikut kedudukannya dalam semakan, serta apa-apa lagi yang menunggu anda. Lihat [Saring peti masuk](/ms-MY/manual-pengguna/panduan-cara/triage-peti-masuk/).
 
-**JobSpec**: Spesifikasi bertipe untuk segala yang boleh dilaksanakan (larian ejen, langkah pipeline, indeks kod, render golden, benchmark, kelompok eval).
+**Ruang semakan**: Satu ruang di sebalik kajian AI bagi sesebuah permintaan tarik, yang diperiksa pada kepala permintaan tarik itu. Setiap pengulas memfailkan dapatannya di sana. Lihat [Semakan AI](/ms-MY/manual-pengguna/konsep/semakan-ai/#satu-ruang-semakan-bagi-setiap-pr).
 
-**Suite eval**: Takrif penilaian berskop ruang kerja (prompt, ejen dan modus sasaran, penggred). Lima set permulaan disemai semasa penciptaan ruang kerja; Kebolehcerapan → Kualiti menyenaraikannya.
+**Dapatan**: Satu isu yang difailkan oleh pengulas AI (disimpan sebagai nod semakan), dengan jenis, keterukan, fail dan baris, keyakinan serta pilihan pembetulan. Keputusan dikira daripada dapatan, bukan daripada prosa. Lihat [Semakan AI](/ms-MY/manual-pengguna/konsep/semakan-ai/#nod-semakan-penemuan-sebagai-data-bukan-prosa).
 
-## Penerapan dan klien
+**Keterukan**: Sejauh mana sesuatu dapatan itu penting: **Kritikal**, **Utama**, **Kecil**, **Remeh** atau **Maklumat**. Alat mengambilnya sebagai keutamaan daripada `P0` (Kritikal) hingga `P3` (Remeh dan Maklumat). Lihat [Semakan AI](/ms-MY/manual-pengguna/konsep/semakan-ai/#keputusan).
 
-**Seni bina klien nipis**: Tiada klien membuka pangkalan data; proses `cc_server` tanpa kepala memiliki data dan menyajikannya melalui RPC WebSocket. Setiap klien (desktop, web, telefon) ialah pemapar di atas satu sambungan RPC itu.
+**Sedia konsensus**: Dapatan yang telah disahkan oleh pengulas lain. Ejen tidak dapat mengesahkan dapatannya sendiri. Lihat [Semakan AI](/ms-MY/manual-pengguna/konsep/semakan-ai/#konsensus-rakan-sebaya).
 
-**cc_server**: Binari pelayan tanpa kepala (Dart tulen, tiada enjin Flutter). Memiliki pangkalan data Drift/SQLite, menyajikan repo-RPC melalui WebSocket dan menjalankan perkhidmatan latar belakang (pipeline, MCP, reconciler).
+**Tahap semakan**: Betapa menyeluruhnya semakan dijalankan: `light` (satu pengulas), `balanced` (lalai) atau `thorough` (setiap pengulas, tiada yang diturunkan taraf). Ia tidak pernah memadam dapatan. Lihat [Semakan AI](/ms-MY/manual-pengguna/konsep/semakan-ai/#tahap-semakan).
 
-**ServerConnectionMode**: Cara desktop mencapai pelayannya — `local` (lancarkan `cc_server` pada mesin ini, lalai) atau `remote` (dail satu di tempat lain). Klien web sentiasa `remote`.
+**Paksi semakan**: Satu lorong pemarkahan bagi semakan: ketepatan, keselamatan, jurang ujian, prestasi, visual atau kontrak API. Paksi berpagar yang gagal hanya boleh menjadikan keputusan lebih serius. Lihat [Semakan AI](/ms-MY/manual-pengguna/konsep/semakan-ai/#paksi-dan-pintu-semakan).
 
-**RemoteRpcClient**: Klien JSON-RPC bebas pengangkutan yang digunakan setiap klien nipis untuk bercakap dengan pelayannya — melalui WSS, loopback, atau geganti berperantara.
+**Keputusan**: Hasil semakan: **Ship**, **Hold** atau **Block**. Dapatan kritikal yang dipegang pada keyakinan 70% atau lebih menyekat; mana-mana dapatan kritikal atau utama yang lain menahan. Lihat [Semakan AI](/ms-MY/manual-pengguna/konsep/semakan-ai/#keputusan).
 
-**Skop ruang kerja per panggilan**: Pelayan adalah tanpa keadaan — **tiada** pengikatan ruang kerja bagi setiap sesi, jadi berbilang klien pada satu pelayan tidak pernah berkongsi "ruang kerja semasa". Setiap `repo/call` dan `sub/subscribe` berskop ruang kerja mesti membawa `workspace_id` dalam argumennya; id yang hilang atau tidak didaftarkan ditolak sebelum mana-mana pangkalan data dibuka. Akses kemudiannya digerbangi oleh keahlian dan peranan ruang kerja, bukan oleh sesi.
+## Tiket, mesyuarat dan kalendar
 
-**cc_remote**: Klien nipis telefon — PWA web Flutter yang mengawal armada dari jauh melalui geganti berperantara dengan polisi alat tolak-secara-lalai.
+**Tiket**: Unit kerja, sama ada tempatan atau disegerakkan dengan Linear, GitHub Issues, Jira Cloud atau ClickUp, dengan hierarki, pautan dan penerima tugas yang boleh menjadi orang, ejen atau pasukan. Lihat [Tiket](/ms-MY/manual-pengguna/konsep/tiket/).
 
-**cc_signaling_server**: Broker geganti WebSocket tanpa keadaan yang menghoskan bilik bergerbang jemputan — geganti bodoh yang hanya memajukan bingkai tersegel hujung-ke-hujung, tidak memegang data apl dan tidak pernah melihat PSK penggandingan.
+**Projek**: Kumpulan tiket tempatan dengan gambaran keseluruhan dan kemajuannya sendiri. Ia tidak disegerakkan kepada vendor tiket. Lihat [Projek](/ms-MY/manual-pengguna/panduan-cara/projek/).
 
-**Control Center Connect**: Perkhidmatan pilihan yang menjalankan log masuk pembekal (GitHub, Google Calendar, Linear) untuk pelayan atau ruang kerja yang memilihnya dan bukannya apl sendiri: versi yang dihoskan oleh Control Center, versi yang dijalankan oleh sebuah organisasi (`cc-connect`, atau dipasang dalam `cc_server` pada `/connect`), atau tiada. Connect memulangkan pemeteraian kelayakan dan token GitHub satu-repo, dan tidak pernah melihat kandungan repo. Lihat [Control Center Connect](/ms-MY/manual-pengguna/rujukan/connect/).
+**Mesyuarat**: Rakaman yang ditranskripsikan pada mesin anda, dengan penutur dibezakan dan ringkasan nota, item tindakan serta keputusan. Lihat [Mesyuarat](/ms-MY/manual-pengguna/konsep/mesyuarat/).
 
-**Pemeteraian kelayakan** (`credential_seal`): Kelayakan tersulit yang hanya boleh dibuka oleh Connect yang menciptanya, terikat kepada pembekal, alamat Connect, id pemasangan, ruang kerja, akaun, apl dan generasi secret. Pelayan menyimpan pemeteraian dan id pemasangan ia dibuat untuknya; token akses kekal dalam memori. Pemeteraian yang id pemasangannya tidak lagi sepadan akan dibuang dan pemiliknya log masuk semula.
+**Profil suara**: Suara tersimpan yang mengenal pasti penutur merentas rakaman dalam satu ruang kerja. Lihat [Mesyuarat](/ms-MY/manual-pengguna/konsep/mesyuarat/).
 
-**Id pemasangan** (`install_id`): Identiti pelayan terhadap satu alamat Connect, diperoleh daripada kunci pemasangan dalam fail rahsianya. Connect membenarkan pelayan mengikut id pemasangan. Memutar kunci menghasilkan id baharu dan mengeluarkan semua orang daripada lorong Connect.
+**Peristiwa kalendar**: Entri yang disegerakkan daripada Google Calendar yang disambungkan. Mesyuarat ialah rakaman; peristiwa ialah temu janji yang mungkin dimilikinya. Lihat [Kalendar](/ms-MY/manual-pengguna/konsep/kalendar/).
 
-**Ikatan pemasangan** (`install_binding`): Rekod Connect tentang sesebuah pelayan tempat pasukan Slack terikat. Pemasangan GitHub tiada ikatan sedemikian: mana-mana pelayan tempat ahli log masuk boleh menggunakannya.
+## Pelanggan dan penempatan
 
-**Lorong log masuk**: Log masuk pelayar bagi satu pembekal — `github`, `google`, `linear`, `linear_app` atau `slack`. Di bawah apl sendiri, sesebuah lorong berjalan pada apl sendiri (pelayan atau ruang kerja) apabila apl itu dikonfigurasi sepenuhnya, jika tidak ia tidak tersedia; dengan Connect dipilih, Connect menjalankannya. Kedua-duanya tidak jatuh kembali antara satu sama lain, dan apl sendiri yang dikonfigurasi separa ialah ralat.
+**cc_server**: Pelayan tanpa antara muka yang memiliki data dan menjalankan ejen, pipeline serta segala-galanya. Apl desktop, web dan telefon hanya memaparkan apa yang dihidangkannya. Lihat [Seni bina](/ms-MY/manual-pengguna/konsep/seni-bina/).
+
+**Apl desktop**: Apl untuk macOS, Windows dan Linux. Ia menjalankan pelayannya sendiri atau bersambung ke pelayan di tempat lain. Lihat [Apl desktop](/ms-MY/manual-pengguna/panduan-cara/apl-desktop/).
+
+**Apl telefon**: Klien telefon, dipasangkan dengan pelayan anda melalui kod QR. Ia mencapai pelayan secara terus atau melalui geganti yang dimeterai hujung-ke-hujung, dan boleh melakukan kurang daripada apl desktop. Lihat [Guna telefon anda](/ms-MY/manual-pengguna/panduan-cara/guna-telefon/).
+
+**Geganti**: Broker yang membawa trafik peranti yang dipasangkan apabila ia tidak dapat mencapai pelayan secara langsung. Ia hanya memajukan bingkai yang dimeterai dan tidak dapat membacanya. Lihat [Kawalan jauh](/ms-MY/manual-pengguna/konsep/kawalan-jauh/).
+
+**Pekerja armada**: `cc_worker`, mesin yang mengambil kerja daripada pelayan dan menjalankannya. Ia tidak menyimpan data sendiri. Lihat [Jalankan pekerja armada](/ms-MY/manual-pengguna/panduan-cara/jalankan-pekerja-armada/).
+
+**Control Center Connect**: Perkhidmatan pilihan yang menjalankan log masuk pembekal (GitHub, Google, Linear, Slack) untuk pelayan yang tidak mendaftarkan apl sendiri: dihoskan oleh Control Center, dihoskan sendiri, atau tidak aktif. Ia tidak pernah melihat kandungan repositori. Lihat [Control Center Connect](/ms-MY/manual-pengguna/rujukan/connect/).
+
+**Lorong log masuk**: Log masuk pelayar bagi satu pembekal: `github`, `google`, `linear`, `linear_app` atau `slack`. Ia berjalan pada apl anda sendiri atau pada Connect, mana-mana yang dipilih, dan tidak pernah beralih kepada yang lain. Lihat [Control Center Connect](/ms-MY/manual-pengguna/rujukan/connect/).
+
+**ID pemasangan**: Identiti pelayan terhadap satu Connect, yang menyenaraikan pelayan dibenarkan mengikut ID ini. Memutar kunci pemasangan pelayan menukarnya dan mengeluarkan semua orang daripada Connect. Lihat [Control Center Connect](/ms-MY/manual-pengguna/rujukan/connect/).
+
+**Set penilaian**: Ujian tingkah laku ejen bagi ruang kerja: satu gesaan, ejen dan modus sasaran, serta penggred. Lima set permulaan datang bersama setiap ruang kerja; **Kebolehcerapan → Kualiti** menyenaraikannya. Lihat [Penilaian dan kualiti](/ms-MY/manual-pengguna/konsep/evals-dan-kualiti/).
 
 ## Lihat juga
 

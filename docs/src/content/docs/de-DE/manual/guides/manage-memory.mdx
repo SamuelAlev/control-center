@@ -1,64 +1,39 @@
 ---
 title: Arbeitsbereichs-Gedächtnis verwalten
-description: Prüfe, korrigiere und lichte die Fakten und Richtlinien, die Agenten in einen Arbeitsbereich geschrieben haben.
+description: Die Fakten und Richtlinien, die Agenten in einen Arbeitsbereich geschrieben haben, prüfen, korrigieren und bereinigen und über die Verbesserungen entscheiden, die sie vorschlagen.
 slug: de-DE/handbuch/anleitungen/gedaechtnis-verwalten
-sourceHash: 881f39402d3ad23b4602b5e575daaec404c71c3b
+sourceHash: b1fa50e5e03eb29c0792dcac0ff7170d361991f3
 ---
 
-Diese Anleitung zeigt, wie du mit dem Wissensspeicher eines Arbeitsbereichs arbeitest.
+Das Gedächtnis befindet sich unter **Einstellungen → Arbeitsbereich → Gedächtnis** in vier Tabs: **Fakten**, **Richtlinien**, **Verbesserungen** und **Wissensgraph**.
 
-Das Wichtigste, bevor du anfängst: **die Gedächtnis-Oberfläche dient dem Prüfen, nicht dem Verfassen.** Fakten und Richtlinien schreiben Agenten — über `propose_fact` und `propose_policy`, mit `supersede_fact` und `supersede_policy` zum Ersetzen. `remember` schreibt einen auf die Sitzung begrenzten Eintrag der heißen Stufe, den `consolidate_memory` später zu einem Fakt befördern kann. Festgehaltene Besprechungsentscheidungen werden in die Domäne `decisions` übernommen; abgeschlossene Agentenläufe lösen keine solche Übernahme aus. Was du hier tust, ist lesen, was sie geschrieben haben, es korrigieren, deaktivieren oder löschen.
-
-Das Gedächtnis liegt unter **Einstellungen → Arbeitsbereich → Gedächtnis** (`/workspaces/<id>/settings/memory`). Es ist kein Eintrag der Seitenleiste auf oberster Ebene.
-
-## Die drei Reiter
-
-Die Seite hat genau drei Reiter. Fakten und Richtlinien zeigen eine aktuelle Anzahl; der Graph nicht:
-
-- **Fakten** — jeder Fakt im Arbeitsbereich, mit der Anzahl derer, die nicht ersetzt sind
-- **Richtlinien** — normative Regeln, nach Domäne gruppiert, mit der Anzahl der aktiven
-- **Wissensgraph** — eine interaktive Fläche aus Domänen, Themen, Fakten und Richtlinien
-
-Domänen legst du nicht selbst an. Eine Domäne entsteht, wenn ein Agent den ersten Fakt oder die erste Richtlinie hineinschreibt; in der Oberfläche gibt es nirgends eine Steuerung zum Anlegen einer Domäne.
+Du prüfst und korrigierst das Gedächtnis hier; geschrieben wird es von Agenten. Es gibt keine Schaltfläche **Fakt hinzufügen** oder **Richtlinie hinzufügen**. Um etwas ins Gedächtnis zu bringen, sag es einem Agenten.
 
 ## Einen Fakt prüfen und korrigieren
 
 1. Öffne den Reiter **Fakten**.
-2. Grenz die Liste über das Suchfeld ein. Es ist ein schlichter Teilstring-Filter über Domäne, Thema und Inhalt jedes Fakts — ohne Schlüsselwortindex und ohne Rangfolge.
-3. Mit dem Bereichsfilter zeigst du **Alle Bereiche**, nur **Gesamter Arbeitsbereich** oder die Fakten eines Repositorys.
-4. Mit dem Sortierumschalter ordnest du nach **Neueste** oder nach **Konfidenz**.
-5. Klicke bei einem Fakt auf **Bearbeiten**.
+2. Grenze die Liste mit dem Suchfeld, den Typfiltern, dem Bereichsfilter (alle Bereiche, arbeitsbereichsweit oder ein Repository) und der Sortierung nach **Neueste** oder **Konfidenz** ein.
+3. Klicke auf einen Fakt, um seine Seite zu öffnen.
+4. Klicke auf **Bearbeiten**, ändere Domäne, Thema, Inhalt oder Konfidenz und speichere.
 
-Im Bearbeitungsdialog änderst du:
-
-- **Domäne** — einen Fakt in eine andere Domäne verschieben
-- **Thema** — seine kurze Bezeichnung
-- **Inhalt** — der Wissenstext
-- **Konfidenz** — ein Schieberegler in Schritten von 5 %
-
-Mit **Speichern** schreibst du ihn zurück. Es gibt keine Schaltfläche **Neuer Fakt**; der Dialog öffnet sich nur bei einer vorhandenen Zeile.
-
-## Ersetzte Fakten anzeigen
-
-Der Reiter Fakten hat den Schalter **Ersetzte anzeigen**. Ersetzte Fakten sind standardmäßig verborgen und erscheinen über diesen Schalter; dort liegt der Prüfpfad — Ersetzen löscht nie.
-
-## Einen Fakt löschen
-
-Klicke bei einem Fakt auf **Löschen** und bestätige. Das ist ein echtes Löschen, kein Ersetzen: nimm es für Fakten, die schlicht falsch waren, und lass Agenten Fakten ersetzen, deren _Inhalt_ sich weiterentwickelt hat.
+**Löschen** auf der Seite des Fakts entfernt ihn endgültig. Nutze das für Fakten, die fälschlich aufgenommen wurden. Ändert sich der Inhalt eines Fakts, ersetzen Agenten ihn stattdessen, und die alte Version bleibt unter dem Filter **Ersetzt** erhalten.
 
 ## Richtlinien verwalten
 
-Der Reiter **Richtlinien** gruppiert aktive Richtlinien nach Domäne und setzt inaktive in einen Abschnitt am Ende. Pro Richtlinie kannst du:
+Der Tab **Richtlinien** gruppiert Richtlinien nach Domäne, inaktive stehen am Ende. In der Zeile einer Richtlinie kannst du sie **Deaktivieren** oder **Aktivieren**: Das ist die umkehrbare Option und meist die richtige. Nur aktive Richtlinien erreichen Agenten-Prompts. Öffne eine Richtlinie, um ihre Regel, Domäne oder erforderliche Rolle zu bearbeiten oder sie zu löschen.
 
-- **Bearbeiten**
-- **Löschen**
-- **Deaktivieren** / **Aktivieren** — die umkehrbare Option und meist die richtige. Nur aktive Richtlinien erreichen die Prompts der Agenten.
+## Über Verbesserungen entscheiden
 
-Wie bei den Fakten gibt es keine Steuerung zum Anlegen.
+Nach einem verifizierten Ziel oder wenn du `/refine` eingibst, kann ein Agent Änderungen an Gedächtnisfakten, Richtlinien, Agentennotizen oder Skills vorschlagen. Sie warten im Tab **Verbesserungen**.
+
+1. Öffne einen Vorschlag, um zu sehen, was er ändert und welche Belege dahinterstehen.
+2. Klicke auf **Akzeptieren** oder **Ablehnen**.
+
+**Zurückrollen** macht eine akzeptierte Änderung rückgängig, solange niemand das Ziel seither verändert hat. Nur ein Arbeitsbereichs-Admin kann über einen Vorschlag entscheiden, der einen Skill oder eine Richtlinie für den ganzen Arbeitsbereich ändert. Eine Skill-Änderung muss zuerst eine Auswertung bestehen: Klicke bei dem Vorschlag auf **Auswertung starten**. Siehe [Einen Skill auswerten](/de-DE/handbuch/anleitungen/skills-verwalten/#einen-skill-evaluieren).
 
 ## Den Wissensgraph erkunden
 
-Der Reiter **Wissensgraph** legt Domänen, Themen, Fakten und Richtlinien als navigierbare Knotenfläche aus — schwenken, zoomen, Knoten ziehen. Ein Antippen eines Knotens öffnet sein Detailblatt, und von dort erreichst du dieselben Bearbeitungsdialoge. So siehst du am schnellsten, welche Domänen tatsächlich belegt sind.
+Der Tab **Wissensgraph** legt Domänen, Themen, Fakten und Richtlinien als Knotenfläche aus. Wähle einen Knoten, um ihn im Seitenpanel zu prüfen; dort kannst du auch eine Richtlinie ein- oder ausschalten. Es ist der schnellste Weg zu sehen, welche Domänen tatsächlich belegt sind.
 
 ## Das Arbeitsgedächtnis eines Agenten bearbeiten
 
@@ -66,35 +41,17 @@ Das Arbeitsgedächtnis ist ein privater Notizblock je Agent und wird bei der Aus
 
 **Einstellungen → Arbeitsbereich → Agenten** → den Agenten auswählen → der Reiter **Gedächtnis**.
 
-## Zugriffs-Grants
+## Hier suchen und von Agenten suchen lassen
 
-Gedächtnis-Grants ordnen der Rolle eines Agenten je Domäne eine Berechtigung zu (`none`, `read`, `write`). Du schreibst sie mit den Operationen `memory_access_grant.*`.
+Das Suchfeld filtert, was die Seite bereits geladen hat. Agenten suchen mit `search_memory`, das auch nach Bedeutung rankt; ein Fakt, den du hier nicht findest, kann deshalb trotzdem einen Agenten erreichen. Um zu prüfen, woran sich ein Agent erinnert, frag ihn.
 
-Zwei Dinge dazu, wie sie aufgelöst werden:
-
-- **Lesezugriffe fallen offen aus.** Gibt es keine Grant-Zeile für ein Paar (role, domain), ist die wirksame Berechtigung `read`. Der einzige Schreibvorgang, der ohne `write` eine Ausnahme wirft, ist `propose_policy`. Schreibvorgänge an Fakten hängen nicht an einem Grant.
-- **Grants hängen an der Rolle des Agenten.** Vorschlagswerkzeuge setzen ein fehlendes `agent_role` standardmäßig auf `general`. Ein Grant für eine andere Rolle bindet diese Agenten nicht; ein Grant für `general` schon.
-
-## Die Suche ist nicht überall dieselbe
-
-Drei verschiedene Dinge heißen „Gedächtnissuche“, und sie meinen nicht dasselbe:
-
-| Wo                                      | Was es tut                                                                                                           |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Das Suchfeld im Reiter Fakten           | Teilstring-Filter über die Fakten, die der Client bereits geladen hat                                               |
-| Die RPC-Operation `memory_fact.search`  | nur Schlüsselwortsuche mit FTS5 — ein dünner Client kann kein Anfrage-Embedding mitschicken, deshalb bleibt die hybride Suche im Host |
-| Das Werkzeug `search_memory` beim Agent | `keyword`, `semantic` oder `hybrid` (die Voreinstellung). Hybrid führt vier Stimmen zusammen: lexikalisch, semantisch, zeitlich und Graph |
-
-Ein Agent und die Seite Gedächtnis bringen dieselbe Anfrage also nicht in dieselbe Reihenfolge. Wenn du prüfst, was ein Agent wirklich abrufen kann, frag den Agenten.
-
-## Einbettungen
-
-Fakten werden **beim Schreiben** eingebettet, und nur dann, wenn das Embedding-Modell auf dem Gerät installiert ist. Den Status prüfst du unter **Einstellungen → Server → Wartung → Semantische Suche**. Installiere das Modell, bevor Agenten Gedächtnis schreiben, wenn du semantischen Abruf willst.
+Ranking nach Bedeutung braucht das Embedding-Modell auf dem Gerät. Installiere es unter **Einstellungen → Server → Wartung → Semantische Suche**, bevor Agenten Gedächtnis schreiben: Fakten, die früher geschrieben wurden, werden nie eingebettet.
 
 ## Verwandte Anleitungen
 
 - [Einen Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
-- [Den MCP-Server nutzen](/de-DE/handbuch/anleitungen/mcp-server/)
+- [Skills installieren und verwalten](/de-DE/handbuch/anleitungen/skills-verwalten/)
+- [Ein Ziel verfolgen](/de-DE/handbuch/anleitungen/ziel-verfolgen/)
 
 ## Verwandte Konzepte
 

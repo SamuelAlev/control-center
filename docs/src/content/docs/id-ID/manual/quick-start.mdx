@@ -2,7 +2,7 @@
 title: Mulai cepat
 description: Instal Control Center, konfigurasikan satu agen, lalu saksikan agen itu bekerja di repo Anda.
 slug: id-ID/panduan-pengguna/mulai-cepat
-sourceHash: 37fbb567fbd28ec3a5d85ee2790d86239cca2b4c
+sourceHash: 910aa01b74e06022434e3f964791e0d525846656
 ---
 
 Inilah jalur lengkap terpendek dari nol hingga agen berjalan pada kode Anda sendiri. Ikuti secara berurutan; setiap langkah bergantung pada langkah sebelumnya.
@@ -13,56 +13,39 @@ Anda memerlukan Git, akun GitHub, dan salah satu dari ini: akun penyedia model (
 
 Instal Control Center seperti dijelaskan di [Instal](/id-ID/panduan-pengguna/instal/), lalu buka.
 
-Saat pertama kali diluncurkan, aplikasi desktop menampilkan **Selamat datang di Control Center**. Pilih **Jalankan di aplikasi ini**. Control Center memunculkan `cc_server` headless di mesin ini, yang memiliki data Anda dan mengerjakan semua pekerjaan. Anda tidak pernah melihatnya; layar onboarding yang terbuka sebagai gantinya.
+Saat pertama kali diluncurkan, aplikasi desktop menampilkan **Selamat datang di Control Center**. Pilih **Jalankan di aplikasi ini**. Control Center memulai servernya sendiri di mesin ini; panel **Aktivitas server** menampilkan kemajuannya, lalu onboarding terbuka.
 
 :::note[Tidak ingin menginstal apa pun?]
-Aplikasi yang sama berjalan di browser di [app.usectrl.dev](https://app.usectrl.dev) dengan
-fitur yang sama. Namun, tab browser tidak dapat menjadi host server, jadi Anda perlu
-menyediakan satu server — jalankan `cc_server` secara lokal dan hubungkan ke
-`ws://localhost:9030`, atau arahkan ke server di mesin lain. Mulai cepat ini menempuh
-jalur desktop karena tidak memerlukan penyiapan server; lihat
-[Instal](/id-ID/panduan-pengguna/instal/#gunakan-di-peramban-anda) untuk jalur browser.
+Aplikasi yang sama berjalan di browser di [app.usectrl.dev](https://app.usectrl.dev), tetapi tab browser tidak dapat menjadi host server, sehingga Anda perlu menjalankannya sendiri. Lihat [Instal](/id-ID/panduan-pengguna/instal/#gunakan-di-peramban-anda).
 :::
 
 ## Langkah 2: Selesaikan onboarding
 
-Onboarding memiliki enam langkah dan dijalankan secara berurutan — tidak ada cara melompatinya. Langkah pertama hanya muncul untuk pemilik server, yang pada desktop yang menjalankan server sendiri adalah Anda.
+Onboarding menjalankan langkahnya secara berurutan. Pada desktop yang menjalankan servernya sendiri, Anda adalah pemilik server, sehingga Anda melihat semuanya:
 
-1. **Proses masuk** (hanya pemilik server): pilih cara server ini memasukkan orang ke GitHub, Google Calendar, dan Linear — **Gunakan aplikasi Control Center**, **Gunakan aplikasi saya sendiri**, atau **Gunakan server Connect kustom**. Dengan aplikasi Anda sendiri, **Buat aplikasi GitHub saya** menyiapkan GitHub hanya dalam satu langkah. Anda dapat mengubahnya nanti di **Pengaturan → Server → Single sign-on**.
-2. **Hubungkan**: masuk ke GitHub, atau tempelkan token GitLab atau Bitbucket. Kredensialnya disimpan di server, terlampir pada akun Anda.
-3. **Ruang kerja** (hanya pemilik server): beri nama ruang kerja pertama Anda dan secara opsional pilih logo. Pengguna lain menunggu di **Anda belum berada di ruang kerja** sampai pemilik membuatkannya atau admin ruang kerja mengundang mereka. Membuatnya akan menyemai enam agen — seorang CEO plus `qa`, `architect`, `engineer`, `librarian`, dan `content-synthesizer` — serta templat pipeline bawaan.
-4. **Sandbox**: mencatat preferensi sandbox. Pilihan mana pun memungkinkan Anda melanjutkan.
-5. **Adapter**: pilih adapter dan model yang seharusnya menjadi default agen. Pilih **Control Center (built-in)**, lalu gunakan pemilih penyedia yang muncul untuk masuk ke penyedia model — daftar model tetap kosong sampai ada penyedia yang terhubung. Menyelesaikan langkah ini juga menempelkan adapter dan model ke agen CEO ruang kerja tersebut.
-6. **Suara (opsional)**: instal model suara di perangkat untuk dikte, atau lewati saja.
+1. **Anda**: pilih nama pengguna Anda.
+2. **Masuk**: pilih cara server ini memasukkan orang ke GitHub, Google Calendar, dan Linear — **Gunakan aplikasi Control Center**, **Gunakan aplikasi saya sendiri**, atau **Gunakan server Connect kustom**. Dengan aplikasi Anda sendiri, **Buat aplikasi GitHub saya** menyiapkan GitHub hanya dalam satu langkah. Anda dapat mengubahnya nanti di **Pengaturan → Server → Single sign-on**.
+3. **Hubungkan**: masuk ke GitHub, atau tempelkan token GitLab atau Bitbucket.
+4. **Ruang kerja**: beri nama ruang kerja pertama Anda dan secara opsional pilih logo. Membuatnya akan menyemai enam agen — seorang CEO plus `qa`, `architect`, `engineer`, `librarian`, dan `content-synthesizer` — serta pipeline bawaan.
+5. **Sandbox**: mencatat preferensi sandbox. Pilihan mana pun memungkinkan Anda melanjutkan.
+6. **Adapter**: pilih adapter dan model yang seharusnya menjadi default agen. Pilih **Control Center (built-in)**, lalu gunakan pemilih penyedia yang muncul untuk masuk ke penyedia model — daftar model tetap kosong sampai ada penyedia yang terhubung. Pilihan Anda diterapkan ke setiap agen yang disemai.
+7. **Suara (opsional)**: instal model suara di perangkat untuk dikte, atau lewati saja.
 
 Control Center kemudian membuka kotak masuk ruang kerja Anda.
 
-:::note[Apa yang membatasi sebuah run agen]
-Perintah agen dibungkus dalam sandbox native OS host bila tersedia — Seatbelt di macOS, bubblewrap di Linux. Windows tidak memiliki backend. Pada host tanpa sandbox, hanya run agen milik pemilik server yang dimulai, dan run tersebut hanya dibatasi oleh lapisan lainnya: worktree milik percakapan itu sendiri (`git worktree` di Windows; copy-on-write di tempat `rift` tersedia), kredensial yang dijembatani per peluncuran dan dicabut saat teardown, serta pagar pengaman tindakan. Run milik orang lain ditolak sampai pemilik memasang sandbox atau mematikan sandboxing untuk semua orang. Lihat [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/).
+:::note[Yang membatasi run agen]
+Perintah agen berjalan di sandbox OS host jika tersedia. Setiap percakapan bekerja di salinannya sendiri dari repositori Anda. Lihat [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/) untuk mengetahui apa yang didukung setiap platform.
 :::
 
 ## Langkah 3: Tambahkan repositori
 
 Buka **Pengaturan → Ruang kerja → Repositori** dan klik **Tambah repositori**.
 
-Dialognya menelusuri folder di mesin yang menjalankan server, bukan di klien Anda, dan dialog itu tetap berada di dalam root yang dikonfigurasi untuk diekspos oleh server tersebut (secara default, direktori home penggunanya). Hanya checkout git yang mendapat kotak centang. Centang milik Anda lalu daftarkan.
+Dialog ini menelusuri folder di mesin yang menjalankan server, mulai dari direktori home pengguna. Centang checkout Anda dan daftarkan. Harus berupa checkout git yang remote `origin`-nya mengarah ke github.com, gitlab.com, atau bitbucket.org.
 
-Sebuah checkout hanya diterima jika berada di dalam work tree git, memiliki remote `origin`, dan remote tersebut menunjuk ke forge yang didukung — github.com, gitlab.com, atau bitbucket.org. Selain itu akan ditolak beserta alasannya.
+## Langkah 4: Periksa adapter dan model agen
 
-Repo bersifat bercakupan ruang kerja: mendaftarkan checkout di sini menempatkannya di ruang kerja _ini_. Tidak ada langkah penautan terpisah.
-
-## Langkah 4: Beri agen adapter dan model
-
-Buka **Pengaturan → Ruang kerja → Agen**. Pilih agen `engineer` di daftar agen.
-
-Pada tab **Pengaturan**, atur:
-
-- **Adapter**: `Control Center (built-in)`
-- **Model**: pilih salah satu dari penyedia yang Anda hubungkan saat onboarding
-
-Tekan **Simpan perubahan**.
-
-Dalam praktiknya, langkah ini bukan opsional. Langkah adapter pada onboarding menetapkan adapter dan model-nya pada setiap agen yang sudah ada saat itu; ruang kerja yang dibuat setelahnya menyemai keenamnya tanpa pengaturan. Agen tanpa adapter kembali ke **Control Center (built-in)** dengan model default Anthropic, sehingga hanya berjalan jika Anda telah menghubungkan akun Anthropic — dan pada model yang tidak Anda pilih jika memang sudah terhubung.
+Buka **Pengaturan → Ruang kerja → Agen** dan pilih agen `engineer`. Di tab **Pengaturan**, pastikan **Adapter** dan **Model** menampilkan pilihan yang Anda buat saat onboarding. Agen di ruang kerja yang Anda buat nanti dimulai tanpa keduanya: atur keduanya di sini, lalu tekan **Simpan perubahan**.
 
 ## Langkah 5: Kirim tugas ke agen
 
@@ -70,7 +53,7 @@ Dalam praktiknya, langkah ini bukan opsional. Langkah adapter pada onboarding me
 2. Beri nama space tersebut, tambahkan agen `engineer` di bawah **Tambah agen**, lalu buat.
 3. Ketik tugas kecil yang konkret terhadap repo yang Anda daftarkan dan tekan Enter.
 
-Control Center menyediakan worktree copy-on-write dari repo ruang kerja untuk percakapan ini, menyusun prompt dari peran, persona, dan skill agen serta konteks space tersebut, lalu mengirimkan run-nya. Checkout sumber Anda tidak pernah tersentuh.
+Control Center memberi percakapan ini salinannya sendiri dari repo ruang kerja dan mengirimkan run-nya. Checkout sumber Anda tidak pernah tersentuh.
 
 ## Langkah 6: Saksikan agen bekerja
 
@@ -80,7 +63,7 @@ Anda akan melihat, secara berurutan:
 - Penalaran agen, panggilan alat, dan teks mengalir ke transkrip
 - Tombol kirim kembali muncul saat run berakhir
 
-Lalu buka **Pengaturan → Ruang kerja → Agen**, pilih agen tersebut, dan periksa tab **Log**: satu baris run, beserta status, durasi, waktu mulai dan selesai, serta adapter yang digunakannya.
+Lalu buka **Pengaturan → Ruang kerja → Agen**, pilih agen tersebut, dan periksa tab **Log**: satu baris run, beserta status, durasi, dan adapter yang digunakannya.
 
 Itulah loop-nya. Semua hal lain di Control Center — tinjauan pull request, pipeline, tiket, rapat, Slack — bergantung padanya.
 

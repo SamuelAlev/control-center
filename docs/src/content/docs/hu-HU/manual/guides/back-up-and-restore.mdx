@@ -2,203 +2,90 @@
 title: Mentés és visszaállítás
 description: Készítsen pillanatképet a telepítésről, mozgasson munkaterületet gépek között, állítson vissza egy vagy az összes munkaterületet, és tartson másolatokat máshol.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/mentes-es-visszaallitas
-sourceHash: 160f1a42f37ed2d333a54383ae79c30253943206
+sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
 ---
 
-Ez az útmutató az öt dolgot járja körül, amit az emberek valójában csinálni szoktak a
-biztonsági mentésekkel: készítenek egyet, összegyűjtik, mozgatnak egy munkaterületet,
-visszatesznek egyet, és a gépen kívül is tartanak másolatokat. Minden egyes
-artefaktum és művelet pontos formáját lásd a
-[mentésreferenciában](/hu-HU/kezikonyv/referencia/mentes/).
-
-Minden itt leírt dolog a **Beállítások → Szerver → Karbantartás**, a **Biztonsági mentés és visszaállítás** részben található.
+Minden itt leírt dolog a **Beállítások → Szerver → Karbantartás** oldalon található, a **Biztonsági mentés és visszaállítás** részben. Az egyes pillanatképek tartalmát, minden korlátot és minden elutasítást a [biztonsági mentési referencia](/hu-HU/kezikonyv/referencia/mentes/) ír le.
 
 ## Előfeltételek
 
-- **Teljes kliens** — az asztali vagy a webes alkalmazás. Egy párosított telefon szándékosan egyiket sem tudja elindítani.
-- **Telepítési pillanatkép** készítéséhez, listázásához, letöltéséhez vagy törléséhez: a telepítés **tulajdonosa**.
-- Munkaterületenkénti műveletekhez: a munkaterület **adminja** az exportáláshoz, illetve az ütemezett mentéseinek listázásához és letöltéséhez, **tulajdonosa** a törléshez, illetve valamelyik mentésének törléséhez.
-- A munkaterület **visszaállítása** egy feltöltött fájlból, ütemezett mentésből vagy pillanatképből: a [szerver tulajdonosa](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa), akinek a munkaterületnek is tulajdonosnak kell lennie. A visszaállítás azt jelenti, hogy a szerver egy adatbázisfájlt a sajátjaként fogad el, ezért ez a szerver tulajdonosának a döntése. Mindenki más a visszaállítási műveletek helyett ezt látja: „Csak a szerver tulajdonosa állíthat vissza biztonsági mentést. A mentéseket továbbra is letöltheti.”
-- Letöltésekhez és feltöltésekhez: egy párosított teljes kliens, akár közvetlen, akár közvetített relés kapcsolaton. Mindkét útvonal ugyanazon a hitelesített, végponttól végpontig titkosított erőforrás-alagúton viszi a fájlbájtokat; a relé nem tudja elolvasni őket.
+- Az asztali vagy a webes alkalmazás. Párosított telefon ezek egyikét sem indíthatja el.
+- Telepítési pillanatképek: a [szerver tulajdonosa](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa).
+- Munkaterület exportálása, valamint az ütemezett biztonsági mentéseinek listázása vagy letöltése: az adott munkaterület **admin** szerepkörű tagja. Egy biztonsági mentés törlése: a munkaterület **tulajdonosa**.
+- Munkaterület visszaállítása bármely forrásból: a szerver tulajdonosa, akinek a munkaterület tulajdonosának is kell lennie.
 
-:::caution[A telepítési pillanatképek manuálisak]
-A **Biztonsági mentés most** továbbra is csak kérésre készít teljes telepítési
-pillanatképet. A beépített **Workspace backup** pipeline ehelyett hetente egyszer
-készíthet biztonsági mentést egy munkaterület adatbázisáról, és eltávolíthatja
-annak a munkaterületnek a 30 napnál régebbi mentéseit. Nem másolja a `global.db`-t,
-a többi munkaterületet, sem az adatbázis melletti fájlokat. A gépen kívüli
-másolatokat külön tárolja.
-::::
-
-::::caution[A biztonsági mentések nyugalmi állapotban nincsenek titkosítva]
-A titkosított átvitel az Ön kliense és a `cc_server` között ér véget. A
-pillanatkép-könyvtárakat, a munkaterület-exportokat, a letöltött fájlokat és a
-szerver adatbázisait a Control Center nem titkosítja nyugalmi állapotban. Védje a
-szervergépet, a letöltéseit és a gépen kívüli másolatokat a saját
-tárolótitkosításával és hozzáférés-szabályozásaival.
-::::
-
-## Mit fed le egy biztonsági mentés
-
-Mindkét artefaktum **kizárólag adatbázis**:
-
-- A **telepítési pillanatkép** egy időbélyeges könyvtár: `manifest.json`, `global.db` és munkaterületenként egy `<workspaceId>/workspace.db`.
-- A **munkaterület-export** maga az az egyetlen `workspace.db` fájl.
-
-A munkaterület adatbázisa maga a teljes munkaterület: a beszélgetései, a futási naplói, a tárolókapcsolatai, a környezeti definíciói és a tagjai. Nem tartalmaz titkokat: a pipeline webhook-tokenek, a jegy-szinkronizálás webhook-titkai, a szolgáltatói bejelentkezések, az eszközkulcsok és a felhasználói titkok a globális adatbázisban és a szerver titkostárolójában élnek. Ettől még ez az összes, amit a munkaterület mondott és tett, ezért a letöltött munkaterület-mentést vagy -exportot ugyanúgy tartsa privátnak, mint magát a munkaterületet. A kódindex külön fájl az adatbázis mellett, a `code_index.db`. Egyik mentés sem viszi magával; a szerver építi újra.
-
-Egyik sem viszi magával az adatkönyvtár többi részét: a `secrets.json`-t (párosítási
-kulcsok, szolgáltatói hitelesítő adatok, webhook-titkok, SSO), egy munkaterület `blobs/` mappáját (az
-üzenetekbe beillesztett képek), a `skills/`, `agents/`, `chat_credentials/` mappákat,
-a rögzített megbeszélés-hanganyagot vagy az állomásképeket. Ezek egy része eldobható,
-más része nem — a
-[teljes táblázat a referenciában van](/hu-HU/kezikonyv/referencia/mentes/#mit-nem-tartalmaz-egy-biztonsági-mentés),
-és ezek lefedéséről szól a [gépen kívüli szakasz](#biztonsági-mentések-másolása-a-gépen-kívülre).
+:::caution[A biztonsági mentések csak adatbázisokat tartalmaznak, titkosítás nélkül]
+A biztonsági mentésben nincs `secrets.json` (párosítási kulcsok, szolgáltatói bejelentkezések, webhook-titkok, SSO-beállítások), és nincs benne az adatbázisok melletti fájlok sem, például a beillesztett képek. Semmi sincs nyugalmi állapotban titkosítva. Tartsa a letöltött példányokat ugyanolyan bizalmasan, mint a munkaterületet, a többit pedig lásd: [Biztonsági mentések másolása a gépen kívülre](#biztonsági-mentések-másolása-a-gépen-kívülre).
+:::
 
 ## Pillanatkép készítése a teljes telepítésről
 
-1. Nyissa meg a **Beállítások → Szerver → Karbantartás** oldalt, a **Biztonsági mentés és visszaállítás** részben.
-2. A **Telepítési pillanatképek** alatt nyomja meg a **Biztonsági mentés most** gombot.
-3. A felugró értesítés megnevezi a kiírt könyvtárat a szervergépen. Az új pillanatkép a lista tetején jelenik meg.
+1. A **Telepítési pillanatképek** alatt nyomja meg a **Biztonsági mentés most** gombot.
+2. A felugró értesítés megnevezi a szervergépen írt könyvtárat, az új pillanatkép pedig a lista tetején jelenik meg.
 
-A szerver végig futva marad. Minden fájl `VACUUM INTO` utasítással íródik, ami egy
-futó adatbázissal szemben is konzisztens, így nincs karbantartási ablak, és nem kell
-leállítani az ügynököket.
+A szerver tovább fut; az ügynököket nem kell leállítani. Pillanatképet csak akkor készítünk, ha kéri. Az a pillanatkép, amely **Nem ellenőrzött** jelzést kap, sosem fejeződött be, az ellenőrző összegek bevezetése előtt készült, vagy kihagyott egy munkaterületet (ekkor a sorában ez áll: **_n_ munkaterület nem került rögzítésre**). Munkaterületi fájljai továbbra is visszaállíthatók egyenként.
 
-A lista minden sora mutatja az időbélyeget, a lemezen elfoglalt méretet, a rögzített munkaterületek számát, valamint azt, hogy a pillanatkép állapota **Teljes** vagy **Nem ellenőrzött**. Minden másolatot az írása után ellenőriz a rendszer, a manifest pedig rögzíti annak méretét és ellenőrzőösszegét. A nem ellenőrzött azt jelenti, hogy a szerver nem tudja jóváhagyni a pillanatképet: a manifestje hiányzik vagy olvashatatlan, vagy egy általa megnevezett fájl hiányzik, illetve megváltozott a mérete. Ez egy összeomlás vagy egy megtelt lemez miatt megszakadt mentés, vagy olyan mentés, amelyet azelőtt készítettek, hogy a pillanatképek rögzítették volna az ellenőrzőösszegeket. Ezek szándékosan szerepelnek a listán: egy pillanatkép, amit nem lát, olyan, amiről azt hiszi, hogy megvan. Egy nem ellenőrzött pillanatkép nem tud visszaállítani egy teljes telepítést, de a benne lévő munkaterület-fájlok egyenként még visszaállíthatók.
+## Munkaterületek biztonsági mentésének ütemezése
 
-Egy sor azt is mondhatja, hogy **_n_ munkaterület nem került rögzítésre**. Az egy
-regisztrált, de soha nem írt munkaterület (még nincs fájlja), egy, amelynek az adatbázisa sérült (sérült másolat soha nem készül), vagy egy olyan, amelynek
-a másolása meghiúsult — nézze meg a szervernaplót.
-
-A **Legutolsó jó másolat** jelöléssel ellátott pillanatkép vagy ütemezett mentés olyan munkaterület legfrissebb jó másolatát őrzi, amelynek adatbázisa azóta megsérült. A rendszeres takarítás nem nyúl hozzá, és a törlése megerősítést kér, amíg a munkaterület vissza nem áll.
-
-## Munkaterület-mentések és megőrzés ütemezése
-
-Nyissa meg a munkaterület **Beállítások → Munkaterület → Pipeline-sablonok** oldalát, és
-keresse meg a **Workspace backup** elemet. Az engedélyezett ütemezése minden vasárnap
-03:00 UTC-kor fut: **Back up workspace**, majd **Delete backups older than**
-(alapértelmezésben 30 nap). A második csomópont csak a sikeres mentés után fut. A
-megőrzési napokat a csomóponton módosíthatja, vagy letilthatja az ütemezést. Ha a
-szerver az ütemezett időpontban offline, az ütemezés visszatérésekor egyszer behozza a
-lemaradást, ahelyett hogy újrajátszaná az összes kihagyott hetet.
-
-A munkaterület-mentések a szerveren a
-`backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db` útvonalon élnek. A
-megőrzési csomópont csak ennek a munkaterületnek a régi mentéseit törli; soha nem törli
-a telepítési pillanatképeket vagy más munkaterületek mentéseit. Ezek a fájlok csak
-adatbázist tartalmaznak. A gépen kívüli megőrzéshez töltse le őket, vagy másolja őket
-önállóan.
+Nyissa meg a **Beállítások → Munkaterület → Pipeline-ok** menüpontot, és keresse meg a **Workspace backup** elemet. Ez minden vasárnap 03:00 UTC-kor fut: **Back up workspace**, majd **Delete backups older than** (alapértelmezésben 30 nap). A megőrzési időt ezen a csomóponton módosíthatja, vagy letilthatja az ütemezést. Ha a szerver offline volt az ütemezett időpontban, a kihagyott futtatás a szerver visszatérésekor egyszer pótlódik.
 
 ## Ütemezett mentés megkeresése és visszaállítása
 
-Az **Ütemezett mentések** a **Telepítési pillanatképek** és a **Munkaterület adatai**
-között található, munkaterületenként egy sorral: mikor futott az utolsó mentése, hányat
-őrzött meg, és mennyi helyet foglalnak. Ha egy munkaterület pipeline-ja még nem készített
-semmit, a sorában a **Még nincs mentés** felirat látható. Ha Ön nem adminja egy
-munkaterületnek, a sora ezt jelzi, és nem listázza a mentéseit.
+Az **Ütemezett mentések** munkaterületenként egy sort tartalmaz. Lenyitva minden mentés látható, a legújabb elöl, a **Visszaállítás**, a **Letöltés**, az **Útvonal másolása** és a **Törlés** gombbal. A törlés előtt be kell gépelnie a munkaterület nevét.
 
-Nyisson le egy sort az egyes mentések megtekintéséhez, a legújabbal kezdve:
-
-- A **Visszaállítás** ezzel a mentéssel cseréli le a munkaterület jelenlegi adatbázisát. A lecserélt adatbázis ebben a listában marad, `-pre-restore` végű névvel, így vissza lehet térni hozzá. Ehhez a szerver tulajdonosa szükséges, akinek a munkaterületnek is tulajdonosnak kell lennie.
-- A **Letöltés** arra a gépre menti a fájlt, amelyet éppen használ. A mentés a szerveren marad.
-- Az **Útvonal másolása** a mentés szerveren lévő helyét másolja ki.
-- A **Törlés** véglegesen eltávolítja ezt a mentést, miután beírta a munkaterület nevét. Ehhez a munkaterület **tulajdonosa** szükséges.
-
-### Törölt munkaterület mentései
-
-Egy munkaterület törlésekor az ütemezett mentései a szerveren maradnak, és mivel az
-ütemezése vele együtt leáll, a megőrzés is leáll: addig maradnak meg, amíg valaki el nem
-távolítja őket. A telepítés **tulajdonosa** ugyanabban a listában látja őket
-**Munkaterület törölve** jelöléssel, és ott letöltheti vagy törölheti őket. Senki más nem
-látja ezeket a sorokat.
-
-Ezeknél nincs **Visszaállítás**, mivel nincs munkaterület, amelybe vissza lehetne állítani
-őket. Egy ilyen mentés visszahozásához töltse le, hozzon létre egy munkaterületet (csak a szerver tulajdonosa teheti meg), és
-töltse fel a fájlt a
-[Munkaterület áthelyezése másik telepítésre](#munkaterület-áthelyezése-másik-telepítésre)
-szakaszban leírtak szerint.
+A törölt munkaterület mentései mindaddig megmaradnak, amíg a szerver tulajdonosa ki nem törli őket. Ezek **Munkaterület törölve** jelölést kapnak, és nincs hozzájuk **Visszaállítás** gomb. Visszahozásukhoz töltse le a mentést, hozzon létre egy munkaterületet, majd töltse fel a fájlt a [Munkaterület áthelyezése másik telepítésre](#munkaterület-áthelyezése-másik-telepítésre) szakaszban leírtak szerint.
 
 ## Telepítési pillanatkép törlése
 
-A **Telepítési pillanatképek** alatt nyissa le a pillanatképet, a nem ellenőrzöttet is, és
-használja a **Pillanatkép törlése** lehetőséget a veszélyzóna szakaszban. Erősítse meg
-a nevét. A teljes pillanatkép-könyvtár véglegesen eltávolítódik a szerverről; előbb
-töltse le, ha szüksége van másolatra. A munkaterület-mentési pipeline soha nem törli
-ezeket a pillanatképeket.
+Nyissa le a pillanatképet a **Telepítési pillanatképek** alatt, és használja a **Pillanatkép törlése** gombot. A teljes könyvtár törlődik a szerverről; ha másolatra van szüksége, előbb töltse le. A **Legutolsó jó másolat** jelölésű pillanatkép egy sérült munkaterület egyetlen jó másolatát tartalmazza, törlése előtt megerősítést kér.
 
 ## Másolat beszerzése a saját gépére
 
-Az oldalon látható útvonalak a `cc_server`-t futtató gépen vannak. Ha ez nem az a gép,
-amely előtt ül, használja a **Letöltés** gombokat:
+Az oldalon látható útvonalak a `cc_server`-t futtató gépen vannak. Ahhoz, hogy a fájl ahhoz a géphez kerüljön, amelyet használ, nyomja meg a **Letöltés** gombot:
 
-- A **Munkaterület adatai** alatt minden **munkaterület** mellett **Letöltés**, egy `.db` fájlhoz.
-- A **Telepítési pillanatképek** alatt minden **pillanatkép** mellett **Letöltés**, a teljes pillanatképhez `.zip` formában.
-- Az **Ütemezett mentések** alatt minden mentés mellett **Letöltés**, az adott mentés `.db` fájljához.
+- A **Munkaterület adatai** alatt, egy munkaterület mellett, egy `.db` fájlhoz,
+- A **Telepítési pillanatképek** alatt, egy pillanatkép mellett, a pillanatkép
+  `.zip` fájljához,
+- Egy ütemezett mentés mellett, annak `.db` fájljához.
 
-Asztali gépen Ön választja ki, hova kerül a fájl, és a felugró értesítés megnevezi; weben
-a böngésző letöltései közé kerül. Mindkét esetben mindhárom bájtban jelenti a folyamatot,
-mert ezek az adatcsomagok elérhetik a gigabájtokat.
-
-A munkaterület- és a pillanatkép-letöltés friss másolatot készít abban a pillanatban,
-amikor megnyomja a gombot, streameli, majd utána törli a szerveren lévő másolatot — a
-letöltés nem arról szól, hogy „hozzuk le a fájlt, amit az exportálás gomb korábban
-készített”. Az ütemezett mentés a kivétel: a tárolt fájlt kapja meg, és az a szerveren
-marad.
-
-Egy pillanatkép-archívum kicsomagolása pontosan a pillanatkép elrendezését állítja elő,
-és éppen ez teszi a visszaállítását egy egyszerű visszamásolássá.
+Asztali gépen Ön választja ki, hová kerül a fájl; weben a böngésző letöltései közé kerül.
 
 ## Munkaterület áthelyezése másik telepítésre
-
-Egy munkaterület egy adatbázisfájl, így az átadása fájlművelet.
 
 1. A **forrás** szerveren a **Beállítások → Szerver → Karbantartás → Munkaterület adatai** alatt nyissa le a munkaterületet, és nyomja meg a **Letöltés** gombot.
 2. A **cél** szerveren hozza létre (vagy válassza ki) azt a munkaterületet, amely fogadni fogja.
 3. Nyissa le azt a munkaterületet, és a **Visszaállítás erről az eszközről** alatt nyomja meg a **Fájl választása és feltöltése** gombot. Válassza ki a letöltött `.db` fájlt.
 
-A 3. lépés visszaállítás, ezért a cél-szerver tulajdonosa szükséges hozzá, akinek a munkaterület tulajdonosának is kell lennie.
-
-Ha mindkét szerver az a gép, amely előtt ül, a forrásszerveren a **Mentés a szerverre** gombbal, majd a célszerveren a **Munkaterület-adatbázisfájl** mezőbe írt fájlútvonallal és az **Importálás** gombbal ugyanezt teszi meg a körút nélkül; ez az útvonal a szervergépen oldódik fel.
+Ha a szerver az a gép, amely előtt ül, a forrásszervernél a **Mentés a szerverre** gombbal, a célszervernél pedig a fájl útvonalával a **Munkaterület-adatbázisfájl** mezőben és az **Importálás** gombbal ugyanezt éri el a körút nélkül.
 
 :::caution[Az importálás mindent lecserél]
 Az importálás lecseréli mindazt, amit a cél-munkaterület jelenleg tartalmaz. A lecserélt adatbázis az **Ütemezett mentések** alatt marad meg, `-pre-restore` végű névvel; ezt állítsa vissza, ha vissza szeretne térni.
 :::
 
-Más munkaterületből vagy **másik telepítésből** származó fájl is elfogadott: így lehet egy munkaterületet duplikálni, új azonosító alatt visszaállítani, vagy valaki máshoz átadni. Egy másik telepítés felhasználói azonosítói itt nem oldódnak fel — a munkaterület saját adatai sértetlenek, de az átvétel után ellenőrizze újra a tagságot.
+Az importálás után:
 
-A visszaállított fájl önmagában semmit nem adhat meg ezen a szerveren. A rendes tagságon túli jogosultságait eltávolítják, és az oldal tetején a **Visszatartva a visszaállított másolatokból** alatt listázzák: olyan művelet-szabályok, amelyek jóváhagyás nélkül vagy jóváhagyás után engedik az ügynököket cselekedni, olyan útvonalak, amelyeken a sandbox futhat, olyan tárolóhozzáférés, amely az olvasásnál többet ad, olyan szerepkörök, amelyek a tagnál magasabbak, és ezekre a szerepkörökre szóló nyitott meghívók. Az **Elfogadás** újra megadja, az **Elutasítás** eldobja. A gépen futó környezetdefiníciók jóváhagyásai törlődnek, ezért ezeket újra jóvá kell hagyni. A visszaállító megtartja a tulajdonosi szerepkört, vagy megkapja azt.
-
-A csevegőbot-tokenek, a szolgáltatói bejelentkezések és a webhook-titkok az adatbázison kívül élnek, így a fogadó telepítés a sajátjait csatlakoztatja újra. A webhook-triggerek és a jegy-szinkronizálás webhookjai titkok nélkül érkeznek meg, és egy másik szerveren semmit nem fogadnak, amíg ott újra el nem mentik őket, ami minden triggernek új URL-t ad.
+- Tekintse át az oldal tetején a **Visszatartva a visszaállított másolatokból** részt. A visszaállított
+  fájl önmagában nem adhat jogosultságot ezen a szerveren: az **Elfogadás** újra megadja a
+  visszatartott jogosultságot, az **Elvetés** eldobja.
+- A gépen futó környezeti definíciókat ismét jóvá kell hagynia.
+- Ellenőrizze újra a tagságokat: a más telepítésből származó felhasználói azonosítók itt nem oldódnak fel.
+- Csatlakoztassa újra a csevegőbotokat és a szolgáltatókat, és mentse újra minden webhook-triggerét és jegy-szinkronizálási kapcsolatát. Mindegyik új URL-t kap, amelyet a küldőnek kell megadni.
 
 ## Egy munkaterület visszaállítása pillanatképből
-
-Önnek a szerver tulajdonosának és a munkaterület tulajdonosának kell lennie.
 
 1. A **Telepítési pillanatképek** alatt nyissa le a kívánt pillanatképet.
 2. Keresse meg a munkaterület sorát, és nyomja meg a **Visszaállítás** gombot.
 3. Erősítse meg. Minden elveszik, amit az a munkaterület a pillanatkép elkészítése óta tett.
 
-Ez ugyanaz a művelet, mint az importálás, csak a pillanatképben lévő másolatára
-irányítva annak a munkaterületnek a fájljának — szándékosan, hogy ne legyen egy második
-mechanizmus, amely ugyanazt a fájlt másképp kezelné. A másolatot először a pillanatkép által rögzített ellenőrzőösszeggel vetik össze.
-
-Egy sor azt mondhatja, hogy **Már nincs ezen a szerveren**, és a **Visszaállítás**
-letiltva van: a pillanatkép olyan munkaterületet tartalmaz, amellyel ez a telepítés már
-nem rendelkezik. Hozza vissza kézzel — hozzon létre egy munkaterületet (csak a szerver tulajdonosa), majd a
-**Munkaterület adatai** alatt írja be a
-`<snapshot path>/<old workspace id>/workspace.db` útvonalat a munkaterület **Munkaterület-adatbázisfájl** mezőjébe, és nyomja meg az **Importálás** gombot. A lenyitott pillanatkép
-egy másolható mezőben mutatja a saját **Útvonal a szerveren** értékét, a sor címe pedig a
-régi munkaterület-azonosító, így az útvonal mindkét fele Ön előtt van.
+Az a sor, amelyen **Már nincs ezen a szerveren** szerepel, a **Visszaállítás** gombbal nem használható. Hozzon létre egy munkaterületet, majd a **Munkaterület adatai** alatt a `<snapshot path>/<old workspace id>/workspace.db` útvonalat írja be annak **Munkaterület-adatbázisfájl** mezőjébe, és nyomja meg az **Importálás** gombot. A lenyitott pillanatkép megmutatja az **Útvonal a szerveren** értékét, a sor címe pedig a régi munkaterület-azonosító.
 
 ## Sérült munkaterület visszaállítása
 
-Az a munkaterület, amelynek adatbázisa nem megy át az integritásellenőrzésen, csak olvashatóvá válik: minden benne lévő adat olvasható marad, minden módosítást elutasít a rendszer. A tagok a munkaterület tetején a **Ez a munkaterület csak olvasható** feliratot látják, a szerver tulajdonosa pedig ezen az oldalon a **Figyelmet igényel** részben látja. A legfrissebb, jó másolatot tartalmazó mentés a **Legutolsó jó másolat** néven marad meg. Állítsa vissza a munkaterületet abból a másolatból, ahogy fentebb leírtuk, hogy ismét írható legyen. A sérült adatbázis `-pre-restore` mentésként marad meg.
+Az olyan munkaterület, amelynek adatbázisa nem megy át az integritásellenőrzésen, csak olvashatóvá válik, a tagok pedig a **Ez a munkaterület csak olvasható** üzenetet látják. A szerver tulajdonosa ezt az oldal **Figyelmet igényel** részében látja. Állítsa vissza a munkaterületet a **Legutolsó jó másolat** jelölésű mentésből, ahogy fentebb leírtuk, hogy ismét írható legyen.
 
 ## Teljes telepítés visszaállítása
 
-Erre nincs gomb, és nem is kell lennie: lecseréli azokat az adatbázisokat, amelyeket a
-futó szerver nyitva tart.
+Erre nincs gomb: lecseréli azokat az adatbázisokat, amelyeket a futó szerver nyitva tart.
 
 1. **Állítsa le a `cc_server`-t.** Ha az asztali alkalmazást a beágyazott szerverével futtatja, lépjen ki az alkalmazásból.
 2. Másolja a pillanatkép tartalmát az adatkönyvtárra. A pillanatkép elrendezése tükrözi az élőét, így ez egy egyszerű másolás:
@@ -219,23 +106,15 @@ futó szerver nyitva tart.
 3. Törölje a kicserélt adatbázisok mellett lévő `-wal` és `-shm` fájlokat. A régi fájlokhoz tartoznak, és egy elavult ilyen fájl egy visszaállított adatbázis mellett adatkorrupciós kockázat.
 4. Indítsa újra a szervert.
 
-A pillanatkép nem tartalmaz `secrets.json`-t, ezért egy **friss** gazdagépre
-visszaállított telepítés megőrzi az adatait, de a hitelesítő adatait nem: a párosított
-eszközöket, a szolgáltatói tokeneket és az SSO-beállításokat újra létre kell hozni, vagy
-vissza kell állítani onnan, ahol azt a fájlt tartotta. Ha ugyanarra a gazdagépre állítja
-vissza, ahol a `secrets.json` sosem veszett el, minden megmarad.
+Egy **friss** gépen a `secrets.json` fájlt is állítsa vissza onnan, ahol tárolta; ennek hiányában a párosított eszközöket, a szolgáltatói bejelentkezéseket és az SSO-beállításokat újra be kell állítani.
 
 ## Biztonsági mentések másolása a gépen kívülre
 
-Egy pillanatkép ugyanazon a lemezen, mint az adatbázis, amit másolt, a rossz importálás
-ellen véd, a lemez ellen nem. A Control Center semmit nem szállít el máshová, így ez a
-rész az Öné.
+Az adatbázissal azonos lemezen lévő pillanatkép a rossz importálás ellen véd, a lemez meghibásodása ellen nem. A Control Center nem szállít másik helyre másolatot.
 
 ### A pillanatképek szinkronizálása
 
-A pillanatképek írás után megváltoztathatatlanok, és időbélyegről kapnak nevet, így
-bármely szinkronizáló eszköz jól kezeli őket. Zárja ki a `transfer/` mappát, amely a
-folyamatban lévő letöltések és feltöltések munkapadja:
+A pillanatképek írás után soha nem változnak, így bármely szinkronizáló eszköz jól kezeli őket. Zárja ki a `transfer/` mappát, amely a folyamatban lévő letöltések és feltöltések munkapadja:
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
@@ -256,19 +135,12 @@ A `--delete` a helyi törléseket tükrözi a távolira. Hagyja el, ha azt szere
 távoli hosszabb ideig őrizze a pillanatképeket, mint a gazdagép.
 
 :::danger[Soha ne szinkronizálja közvetlenül az élő adatbázisokat]
-Ne irányítsa az rsync-et, az `aws s3 sync`-et vagy egy fájlszintű mentőügynököt a
-`global.db`-re vagy a `<workspaceId>/workspace.db`-re, amíg a szerver fut. Egy élő
-SQLite adatbázisnak van egy `-wal` mellékfájlja, és egy fájlonkénti másolás a kettőt
-különböző pillanatokban rögzíti — az eredmény egy fájl, amely gyakran megnyílik, és
-csendben hiányoznak belőle a friss írások, vagy egyáltalán nem nyílik meg. A
-**pillanatképet** másolja, amely olvasási tranzakció alatt íródott, vagy készítsen egyet
-`VACUUM INTO` utasítással az alábbi módon.
+Ne irányítsa az rsync-et, az `aws s3 sync`-et vagy fájlszintű mentőügynököt a `global.db`-re vagy a `<workspaceId>/workspace.db`-re, miközben a szerver fut: a másolat csendben hiányolhat friss írásokat, vagy egyáltalán nem nyílik meg. Másoljon egy **pillanatképet**, vagy készítsen egyet a `VACUUM INTO` utasítással az alábbiak szerint.
 :::
 
 ### Annak belefoglalása, amit egy pillanatkép kihagy
 
-Ahhoz, hogy a telepítést újra fel tudja építeni, ne csak az adatait, ezeket is másolja.
-Ezek közönséges fájlok, a szerver futása közben is biztonságosan másolhatók:
+Ahhoz, hogy ne csak az adatokat, hanem a telepítést is újra fel tudja építeni, ezeket is másolja. Ezek közönséges fájlok, a szerver futása közben is biztonságosan másolhatók:
 
 ```bash
 rsync -a \
@@ -283,22 +155,11 @@ rsync -a --relative \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-A `secrets.json` jogosultsága `0600`, és a telepítés összes párosítási kulcsát,
-szolgáltatói hitelesítő adatát és SSO-beállítását tartalmazza. Bárhová is kerül, legalább
-olyan jól védettnek kell lennie, mint a szervergép — titkosítva tárolva, és nem olyan
-bucketben, amelyet bárki más olvashat.
-
-Hagyja ki a `spaces/` (copy-on-write worktree-k, a repói alapján újra létrehozva), a
-`pr_clones/` (gyorsítótár), a `models/` (újra letöltve), a `media_cache/` és a `rigs/`
-(gépállapot, és nagy) mappákat. A `meetings/` alatti rögzített megbeszélés-hanganyagot
-érdemes belefoglalni, ha vezet megbeszéléseket.
+A `secrets.json` a telepítés összes párosítási kulcsát, szolgáltatói hitelesítő adatát és SSO-beállítását tartalmazza. Legalább olyan védelemmel tárolja, mint a szervergépet. Ha megbeszélés-felvételeket tárol, adja hozzá a `meetings/` mappát.
 
 ### Teljes telepítési pillanatkép ütemezése az alkalmazáson kívül
 
-A beépített pipeline csak egy munkaterületet ment. Egy felügyelet nélküli **teljes
-telepítési** pillanatképhez nincs CLI-alparancs, a pillanatkép-RPC pedig egy párosított
-teljes klienst igényel, amely a telepítés tulajdonosa. Egy gazdagépoldali időzítő a
-`VACUUM INTO` utasítást használhatja az élő adatbázisokon:
+Pillanatképhez nincs CLI-parancs. A gépoldali időzítő az élő adatbázisokon a `VACUUM INTO` utasítást használhatja:
 
 ```bash
 #!/usr/bin/env bash
@@ -317,19 +178,11 @@ for db in "$DATA_DIR"/*/workspace.db; do
 done
 ```
 
-Ugyanazzal a felhasználóval futtassa, aki az adatkönyvtár tulajdonosa, cronból vagy
-systemd időzítőből, majd utána szinkronizálja a `DEST`-et a gazdagépről. A `VACUUM INTO`
-SQLite 3.27-es vagy újabb verziót igényel.
-
-A `<dataDir>/backups/` könyvtáron **kívülre** írja. Egy kézzel készített könyvtárnak ott
-nincs `manifest.json`-ja, így az alkalmazás nem ellenőrzött pillanatképként listázná, és a lista
-megszűnne annak őszinte nyilvántartása lenni, amit maga a szerver készített.
+Annak a felhasználónak a nevében futtassa, aki az adatkönyvtár tulajdonosa, cronból vagy systemd időzítőből, majd utána szinkronizálja a `DEST`-et a gépen kívülre. A `VACUUM INTO` SQLite 3.27-es vagy újabb verziót igényel. Írja **kívülre** a `<dataDir>/backups/` könyvtártól, különben az alkalmazás ellenőrizetlen pillanatképként listázza.
 
 ### A régi teljes telepítési pillanatképek ritkítása
 
-Az alkalmazásban egyenként törölheti a telepítési pillanatképeket. Egy gazdagépoldali
-megőrzési szabályzathoz tartsa külön a munkaterület-mentési könyvtárat a telepítési
-pillanatképektől:
+A gépoldali megőrzési szabályhoz hagyja ki azokat a könyvtárakat, amelyek nem telepítési pillanatképek:
 
 ```bash
 find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
@@ -337,52 +190,36 @@ find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
   -mtime +30 -exec rm -rf {} +
 ```
 
-A `-exec` hozzáadása előtt ellenőrizze egy `-print` futtatás kimenetét. Tartson meg
-többet: a hiba, ami ellen védekezik, gyakran az, hogy „a legutóbbi mentésnek is megvan a
-problémája”.
+A `-exec` hozzáadása előtt ellenőrizze egy `-print` futtatás kimenetét. Tartson meg többet is: az utolsó mentésben gyakran szintén benne van a probléma.
 
 ## Annak ellenőrzése, hogy egy biztonsági mentés jó-e
 
-Egy mentés, amit senki nem állított vissza, csak egy hipotézis.
-
-Olcsó ellenőrzés — a fájl megnyílik, és az oldalai sértetlenek:
+Gyors ellenőrzés: a fájl megnyílik, és az oldalai sértetlenek:
 
 ```bash
 sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
 ```
 
-Valódi ellenőrzés — vegye át. Hozzon létre egy eldobható munkaterületet egy nem éles
-telepítésen, importáljon bele egy munkaterület-fájlt, és nézze meg, hogy ott vannak-e a
-várt terek, jegyek és üzenetek. Ez ugyanazt az utat járja be, mint egy valódi
-visszaállítás, beleértve az FTS újraépítését is, és ez az egyetlen ellenőrzés, amely
-megmondja, hogy a mentés visszaállítható, nem csupán olvasható.
-
-Ezt egyszer tegye meg, amikor beállítja a mentéseket, és újra, amikor megváltoztatja,
-hogy hol tárolódnak.
+Valós ellenőrzés: nem éles telepítésen importáljon egy munkaterületi fájlt egy próbamunkaterületbe, és keresse meg a várt tereket, jegyeket és üzeneteket. Ezt akkor végezze el, amikor beállítja a mentéseket, és valahányszor megváltoztatja a tárolásuk helyét.
 
 ## Hibaelhárítás
 
 | Tünet | Ok és megoldás |
-| --- | --- |
-| A letöltés vagy feltöltés egy kapcsolatváltás után meghiúsul | Próbálja újra az aktív párosított kapcsolaton. A közvetlen és a relés átvitel egyaránt támogatja a titkosított fájlátvitelt; egyik sem kínál nyílt szöveges HTTP-tartalékot |
-| „A szerver elutasította. Munkaterület letöltéséhez a munkaterület adminja szerep kell. Visszaállításához a szerver tulajdonosa kell, akinek a munkaterület tulajdonosának is lennie kell. Egy teljes pillanatkép letöltéséhez a szerver tulajdonosa kell.” | Szerep. Egy telepítési pillanatkép készítéséhez, listázásához vagy letöltéséhez a szerver tulajdonosa kell. Egy munkaterület letöltéséhez admin kell; a visszaállításához a szerver tulajdonosa kell, akinek a munkaterületnek is tulajdonosnak kell lennie |
-| „A fájlátvitel ehhez a kapcsolathoz még nincs beállítva. Csatlakozzon újra a szerverhez a biztonsági mentés letöltéséhez vagy feltöltéséhez.” | Ehhez a szerverkapcsolathoz még nincs fájlátviteli sáv, ezért a **Letöltés** és a feltöltés ki van kapcsolva. Csatlakozzon újra a szerverhez, majd próbálja újra |
-| „Csak a szerver tulajdonosa állíthat vissza biztonsági mentést. A mentéseket továbbra is letöltheti.” | A visszaállítás a szerver gépén lévő munkaterület-adatbázist cseréli le, ezért csak a szerver tulajdonosa állíthat vissza. Töltse le a mentést, és kérje meg a tulajdonost, hogy állítsa vissza |
-| „Ennek a szervernek nincs biztonsági mentési felülete.” | A gazdagépen nincs bekötve mentési port — ez egy demószerver. A műveletek hiányoznak, nem pedig megtagadottak |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| „A szerver elutasította. Munkaterület letöltéséhez a munkaterület adminja szerep kell. Visszaállításához a szerver tulajdonosa kell, akinek a munkaterület tulajdonosának is lennie kell. Egy teljes pillanatkép letöltéséhez a szerver tulajdonosa kell.” | A szerepköre nem elég; lásd: [Előfeltételek](#előfeltételek) |
+| „A fájlátvitel ehhez a kapcsolathoz még nincs beállítva. Csatlakozzon újra a szerverhez a mentés letöltéséhez vagy feltöltéséhez.” | Csatlakozzon újra a szerverhez, majd próbálja újra |
+| „Csak a szerver tulajdonosa állíthat vissza biztonsági mentést. A mentéseket továbbra is letöltheti.” | Töltse le a mentést, és kérje meg a szerver tulajdonosát, hogy állítsa vissza |
+| „Ez a szerver nem rendelkezik mentési felülettel.” | Demószerver: a mentések nem érhetők el |
 | „A fájl nagyobb, mint amit a szerver elfogad.” | A feltöltéseket 8 GiB-re korlátozzuk. Tegye a fájlt a szervergépre, és adja meg az útvonalát a **Munkaterület-adatbázisfájl** mezőben |
-| A visszaállítást elutasítják, és semmi nem cserélődik le | A fájl nem felelt meg egy ellenőrzésnek, és az üzenet megmondja, melyiknek: nem munkaterület-adatbázis, sérült, eltér a pillanatkép által rögzített ellenőrzőösszegtől, a szerver egy újabb verziója írta, vagy a webhookjai vagy meghívói már egy másik munkaterülethez tartoznak ezen a szerveren. Használjon másik másolatot, vagy előbb frissítse a szervert |
-| Egy pillanatkép **Nem ellenőrzött** állapotban szerepel a listán | Nem fejeződött be, vagy azelőtt készült, hogy a pillanatképek rögzítették volna az ellenőrzőösszegeket. Készítsen egy újat; addig egyenként állítsa vissza belőle a munkaterület-fájlokat |
-| Egy pillanatkép szerint munkaterületek nem kerültek rögzítésre | Azokat a munkaterületeket soha nem írták, sérültek, vagy a másolásuk meghiúsult. Nézze meg a szervernaplót |
-| A munkaterületen megjelenik: **Ez a munkaterület csak olvasható** | Az adatbázisa nem ment át egy integritásellenőrzésen. Addig nem módosítható semmi benne, amíg a szerver tulajdonosa vissza nem állítja egy mentésből |
-| A webhookok leállnak, miután a munkaterület másik szerverre került | A webhook-titkok nem utaznak az adatbázissal. Mentse újra minden webhook-triggerét és jegy-szinkronizálási kapcsolatát az új szerveren, majd adja meg a küldőnek az új URL-t |
+| A visszaállítás elutasításra kerül, és semmi nem cserélődik le | Az üzenet megmondja, melyik ellenőrzés hiúsult meg ([összes ellenőrzés](/hu-HU/kezikonyv/referencia/mentes/#a-workspaceimport-érvényesítése)). Használjon másik másolatot, vagy előbb frissítse a szervert |
+| A webhookok leállnak, miután a munkaterület másik szerverre került | Mentse újra minden webhook-triggerét és jegy-szinkronizálási kapcsolatát az új szerveren, majd adja meg a küldőnek az új URL-t |
 | Egy visszaállított telepítésből hiányoznak a forge- és SSO-hitelesítő adatok | A `secrets.json` nincs benne egy pillanatképben sem. Állítsa vissza onnan, ahol tartotta, vagy csatlakoztassa újra a szolgáltatókat |
-| Egy visszaállított munkaterületből hiányoznak a beillesztett képek | A blobok az adatbázis mellett élnek, nem benne. Másolja át a `<workspaceId>/blobs/` mappát is |
+| Egy visszaállított munkaterületből hiányoznak a beillesztett képek | Másolja át a `<workspaceId>/blobs/` mappát is |
 
 ## Kapcsolódó útmutatók
 
 - [Headless szerver futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/): honnan származik az adatkönyvtár
 - [Csatlakozás távoli szerverhez](/hu-HU/kezikonyv/gyakorlati-utmutatok/csatlakozas-tavoli-szerverhez/): közvetlen és relén keresztüli kapcsolatok
-- [Eszköz párosítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/): a párosított eszköz hitelesítő adata, amelyet a titkosított átvitel és annak aláírt erőforráskérései használnak
 
 ## Kapcsolódó fogalmak és referencia
 

@@ -1,77 +1,50 @@
 ---
 title: Bir ajanın araç bağlamını ayarlama
-description: Bir çalıştırmanın gerçekte ne gönderdiğini inceleyin, hangi araçların baştan yüklendiğini değiştirin ve kötü bir araç seçiminin erişim ıskası mı yoksa istem sorunu mu olduğunu belirleyin.
+description: Bir çalıştırmanın gerçekte ne gönderdiğini inceleyin, kötü bir araç seçiminin bir erişim kaçırması mı yoksa bir istem sorunu mu olduğunu belirleyin ve istem önbelleğinin çalıştığını denetleyin.
 slug: tr-TR/kilavuz/nasil-yapilir/arac-baglamini-ayarlama
-sourceHash: 22a4306a97aa8da0332f8e3e20e06ed86119f1d5
+sourceHash: 35071cb461088cb22fa2d65b517cdfa1dd68c5b8
 ---
 
-Bu kılavuz, iki katmanlı araç yüzeyi etrafındaki pratik işleri kapsar: bir çalıştırmanın ne gönderdiğini görmek, bunu değiştirmek ve yanlış araca uzanan bir ajanı tanılamak. Bunun neden böyle çalıştığını okumak için [Araç bağlamı ve istem önbelleği](/tr-TR/kilavuz/kavramlar/arac-baglami) sayfasına bakın.
+Bir ajanın başlangıçta neden yalnızca bazı araçları gördüğünü anlamak için [Araç bağlamı ve istem önbellekleme](/tr-TR/kilavuz/kavramlar/arac-baglami/) sayfasını okuyun.
 
 ## Bir çalıştırmanın gerçekte ne gönderdiğine bakın
 
-Bir konuşma açın ve konuşma başlığındaki bağlam kullanımı göstergesine dokunun. Hiçbir şey çalıştırmadan, bir sonraki gönderimin göndereceği yüzeyin aynısını yeniden oluşturur. **Daha fazlasını gör** (veya `/context` komutu) her aracı inceleyebileceğiniz tam bağlam gezginini açar.
+1. Bir konuşma açın ve konuşma başlığındaki bağlam kullanımı göstergesini seçin. Hiçbir şey çalıştırmadan, bir sonraki çalıştırmanın göndereceği yüzeyi yeniden oluşturur.
+2. Bağlam gezginini açmak için **Daha fazlasını gör**’ü (ya da `/context` yazın) seçin.
+3. Araç bölümlerini okuyun:
+   - **Araç tanımları** ve **MCP ve dinamik araçlar**: her aracın gerçek token maliyetiyle birlikte doğrudan küme.
+   - **İstek üzerine yüklenen araçlar**: ertelenmiş dizin. Her girdinin maliyeti yalnızca adıdır; birini açın ve çalıştırma onu yükleseydi *ne kadar maliyet* çıkaracağını gösteren şemayı görün.
 
-Burada iki segment önemlidir:
-
-- **Araç tanımları** ve **MCP ve dinamik araçlar** — her aracın gerçek token maliyetiyle birlikte doğrudan küme.
-- **İstek üzerine yüklenen araçlar** — ertelenmiş dizin. Her girdi için yalnızca adı ücretlendirilir, çünkü isteğin taşıdığı tek şey bir addır; birini açtığınızda yine tam açıklama ve şema gösterilir, böylece çalıştırma onu içeri çekseydi ne kadar *mal olacağını* görebilirsiniz.
-
-`repl` içeren bir çalıştırmada, bir betiğin ulaştığı araçlar sistem isteminde adlandırılır ve iki bölümün hiçbirinde görünmez.
-
-Ertelenmiş segment boşsa, bu sunucuda istek üzerine yükleme kapalıdır. [`cc_server` CLI](/tr-TR/kilavuz/referans/cc-server-cli) üzerindeki `--tool-deferral` seçeneğine bakın.
-
-## Hangi araçların baştan yüklendiğini değiştirin
-
-Doğrudan küme yapılandırma değil politikadır — `ModeToolPolicy` içinde yaşar (`packages/cc_domain/lib/features/mcp/domain/value_objects/mode_tool_policy.dart`) ve her çalıştırmaya uygulanır:
-
-- `directTools` — her çalıştırmanın doğrudan çağırdığı on iki araç: `read`, `write`, `edit`, `search`, `find`, `bash` ve `read_output`; `ask_user` ve `task`; `todo_write`, `search_memory` ve `send_message`.
-- `residentDiscovery` — `search_tools` ve `list_my_tools`. Bunları kaldırmayın; bir ajanın diğer her şeye ulaşma yolu bunlardır. `repl` içeren bir çalıştırma, bir araç ilk kullanımda yüklendiğinde `search_tools` alır ve `list_my_tools` almaz.
-- `directNamesFor(mode)` — belirli bir [mod](/tr-TR/kilavuz/kavramlar/modlar/) kendi döngüsü için ekleyen araçlar: inceleme modunda inceleme fiilleri, plan modunda `submit_plan` ve orkestrasyon modunda `propose_orchestration`.
-
-Onu düzenlerken iki kural:
-
-**Bir aracı yalnızca çalıştırmaların çoğu onu kullanıyorsa ekleyin.** Her ad, sonsuza dek her çalıştırmanın her isteğinde şemasının bedelini ödetir. Kullanıldığında önemli olan ama genel olarak seyrek görülen bir araç doğrudan kümenin dışında kalmalıdır — ajan onu yine de bir betikten ya da ilk kullanımda yükleyerek ulaşır.
-
-**Aracın gerçek adını kullanın.** Hiçbir araçla eşleşmeyen doğrudan bir ad etkisizdir: hata yok, uyarı yok, araç yalnızca doğrudan kümenin dışında kalır. `test/tooling/resident_tool_names_test.dart` bunu yakalar her modun doğrudan kümesini en fazla 20 araçta tutar ve her modu baştan gönderilen en fazla 40 araçta tutar; asıl amaç da budur — bu bandın ötesinde araç seçimi ölçülebilir biçimde bozulur.
-
-Bir modun zorunlu ve sabitlenmiş fiilleri otomatik olarak eklenir, böylece bir modun kendi çıktı fiilini hiçbir zaman listelemek zorunda kalmazsınız.
+`repl` ile yapılan bir çalışmada, bir betiğin eriştiği araçların adı sistem isteminde geçer ve bu araçlar iki bölümün hiçbirinde görünmez. **İstek üzerine yüklenen araçlar** boşsa, bu sunucuda yükleme kapalıdır: [`cc_server` CLI](/tr-TR/kilavuz/referans/cc-server-cli/) üzerindeki `--tool-deferral` seçeneğine bakın.
 
 ## Hatalı bir araç seçimini tanılayın
 
-Bir ajan yanlış aracı kullandığında ya da bir şeyi yapamadığını söylediğinde, üç şeyden hangisinin olduğunu belirleyin.
+Bir ajan yanlış aracı kullandığında ya da bir şeyi yapamadığını söylediğinde:
 
-### 1. Aradı mı?
-
-Her çalıştırma, yüklediği ertelenmiş araçları ve bunu neyin tetiklediğini kaydeder — ada göre doğrudan bir çağrı ya da bir `search_tools` sorgusu. Çalıştırmanın olay akışını açın (**Ayarlar → Çalışma alanı → Ajanlar** → ajan → **Loglar** → **Görünüm**) ve `[harness] loaded N deferred tool(s)` ifadesini arayın.
-
-- **Hiçbir şey kaydedilmemiş ve ajan yeteneğin eksik olduğunu söylemiş** — hiç aramamıştır. Bu bir erişim değil istem sorunudur: ertelenmiş dizin, bir arama boş dönene kadar bir yeteneğin eksik olduğunu bildirmemesini söyleyen bir yönergeyle birlikte ajanın sistem isteminde bulunur.
-- **Bir arama kaydedilmiş ama hiçbir şey yüklenmemiş** — gerçek bir erişim ıskası. 2. adıma geçin.
-- **Araçlar yüklenmiş ama yanlış olan kullanılmış** — bulduğu araçlar birbirine fazla benziyor. 3. adıma geçin.
-
-### 2. Erişim ıskasını düzeltin
-
-`search_tools` adlara, açıklamalara ve argüman adlarına göre eşleştirir. Bir ıska neredeyse her zaman, açıklamanın ajanın kullandığı sözcükleri içermediği anlamına gelir.
-
-Bu sözcükleri ekleyin. Açıklamalar erişim dizinidir, bu yüzden **kısaltmak yerine uzatın** — yalnızca içsel ismi değil, bir operatörün gerçekte yazacağı sözcükleri (“assign”, “hand off”, “give to”) yazın. Token tasarrufu için bir açıklamayı kısaltmak size hem arama isabetini hem de seçim doğruluğunu kaybettirir ve şemanın yanında neredeyse hiçbir şey kazandırmaz.
-
-Doğru araç varsa ama düşük sırada kalıyorsa, `limit` argümanı tam da bunun içindir; aracın kendi açıklaması, yakın görünen ama ıskalayan bir aramayı genişletmesini söyler.
-
-### 3. Birbirine benzeyen araçları düzeltin
-
-İki aracın açıklamaları, aradaki farkı zaten bilmeyen biri için aynı okunuyorsa, model tahmin yürütüyordur. Bunları ayırt edici bir argümanla tek bir araçta birleştirin.
-
-`ticket_relation` ve `ticket_pr_link` bu kalıbı izler: her biri bağlama ve bağlantıyı çözmeyi ayırt edici bir argüman üzerinden yürütür. İsteğin tüm bağlamıyla, tek bir çağrının *içinde* verilen bir karar, birbirine benzeyen iki açıklama arasında verilen bir karardan daha güvenilirdir.
-
-Farklı onay kapılarına, farklı denetime veya farklı işlemeye ihtiyaç duyduklarında araçları ayrı tutun — bunlar, birleştirmenin size gerçek bir bedel ödeteceği nedenlerdir.
+1. Çalıştırmanın günlüğünü açın: **Ayarlar → Çalışma alanı → Ajanlar** bölümünden ajanı seçin, ardından çalıştırma için **Loglar** ve **Görünüm** seçeneklerine basın.
+2. `[harness] loaded N deferred tool(s)` satırını arayın ve neler olduğunu okuyun:
+   - **Hiçbir şey kaydedilmemiş ve ajan yeteneğin eksik olduğunu söylemiş**: ajan hiç bakmamıştır. Bu bir erişim sorunu değil, bir istem sorunudur; ajana aracı aramasını söyleyin.
+   - **Bir arama kaydedilmiş, ama hiçbir şey yüklenmemiş**: gerçek bir erişim ıskası. 3. adıma geçin.
+   - **Araçlar yüklenmiş, ama yanlış olan kullanılmış**: bulduğu araçlar birbirine fazla benziyor. 4. adıma geçin.
+3. Erişim ıskasını düzeltin. `search_tools` adları, açıklamaları ve argüman adlarını eşleştirir; bu yüzden bir ıska neredeyse her zaman açıklamanın, ajanın kullandığı kelimeleri içermediği anlamına gelir. Bağladığınız bir MCP sunucusunun aracı için bu kelimeleri açıklamasına ekleyin ("ata", "devret", "şuna ver"). Açıklamaları kısaltmak yerine uzatın: arama dizini onlardır.
+4. Birbirine benzeyen araçları düzeltin. Sunucunuzun iki aracının açıklamaları, farkı zaten bilmeyen biri için aynı gibi okunuyorsa, bunları birbirinden ayırt eden bir argümanı olan tek bir araçta birleştirin. Farklı onay gerektirdiklerinde ayrı tutun.
 
 ## İstem önbelleğinin çalıştığını doğrulayın
 
-Önbellek isabet oranı, **Gözlemlenebilirlik → İçgörüler** altında **Önbellek oranı** olarak görünür. Sağlıklı, uzun süren bir konuşma yüksek seyreder; sürekli düşükse, her turda öneki bir şey yeniden yazıyordur.
+1. **Gözlemlenebilirlik → İçgörüler** bölümünü açın ve **Önbellek oranı** değerini okuyun. Uzun süren bir konuşmada bu değer yüksek olmalıdır.
+2. Değer sürekli düşükse, bir şey istemin başını her turda yeniden yazıyordur. Yaygın nedenler:
+   - **Konuşmanın ortasında bir model veya efor değişikliği.** Her ikisi de öneki değiştirir. Para tasarrufu için alt ajanları daha düşük eforda çalıştırmak, kaybedilen önbellek paylaşımı yüzünden tasarruf ettiğinden daha fazlasına mal olabilir.
+   - **Sık sıkıştırma.** Sıkıştırma geçmişi yeniden yazar, bu yüzden sıkıştırmayı sık ve sığ yerine seyrek ve derin yapın.
+   - **İstemin başında değişen metin**, örneğin bir ajanın talimatlarındaki ya da kurallarındaki zaman damgası.
 
-Olasılık sırasına göre yaygın nedenler:
+Ertelemenin davranış değişikliğine yol açıp açmadığını denetlemek için sunucuyu `--tool-deferral=off` ile yeniden başlatın ve karşılaştırın. Davranış sürüyorsa, sorun ertelemeden kaynaklanmıyordur.
 
-- **İstemin başındaki belirlenimsiz her şey.** Bir zaman damgası, bir istek kimliği ya da değişen sırayla yinelenen bir küme bunu yapmaya yeter.
-- **Konuşmanın ortasında bir model veya efor değişikliği.** Her ikisi de öneki değiştirir. Alt ajanlarda bu özellikle kolayca hata yapılır: para tasarrufu için alt süreçleri daha düşük eforda çalıştırmak, kaybedilen önbellek paylaşımı nedeniyle tasarruf ettiğinden daha fazlaya mal olabilir.
-- **Sık sıkıştırma.** Sıkıştırma, tasarımı gereği geçmişi yeniden yazar, dolayısıyla maliyeti gerçektir; çözüm, sık ve sığ yerine seyrek ve derin sıkıştırmaktır.
+## İlgili kavramlar
 
-İstek üzerine yüklemeyi `--tool-deferral=off` ile kapatmak, bir davranış değişikliğinin iki katmanlı yüzeyden gelip gelmediğini yalıtmak için geçerli bir A/B'dir. Kapalıyken bir çalıştırma, kabul edilen her aracın tanımını gönderir; yalnızca `repl` içeren bir çalıştırma, bir betiğin çağırabileceği araçları yine betiklerden çağırır. Bu nedenle kapalıyken davranış sürüyorsa, neden istek üzerine yükleme değildir.
+- [Araç bağlamı ve istem önbellekleme](/tr-TR/kilavuz/kavramlar/arac-baglami/)
+- [Kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/)
+
+## İlgili kılavuzlar
+
+- [MCP sunucusunu kullanma](/tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu/)
+- [Bir ajanı tanılamak](/tr-TR/kilavuz/nasil-yapilir/ajan-tanilama/)

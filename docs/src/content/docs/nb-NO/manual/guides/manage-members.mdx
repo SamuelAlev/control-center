@@ -1,0 +1,69 @@
+---
+title: Inviter og administrer medlemmer
+description: Inviter personer til et arbeidsområde, sett rollen og repotilgangen deres, overfør eierskap og fjern et medlem.
+slug: nb-NO/handbok/slik-gjor-du/administrer-medlemmer
+sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+---
+
+Du må være arbeidsområdeadmin for alt på denne siden unntatt **Profil og identitet**. Medlemmene ligger under **Innstillinger → Arbeidsområde → Medlemmer**.
+
+## Inviter noen
+
+1. Åpne **Innstillinger → Arbeidsområde → Medlemmer** og klikk **Inviter medlem**.
+2. Velg en **Rolle**: **Medlem**, **Admin**, **Leser** eller **Gjest**.
+3. Velg når invitasjonen **Utløper om**: **1 dag**, **7 dager** eller **30 dager**.
+4. Under **Arkivtilgang** krysser du av for hvert repo du vil dele, og velger
+   **Les**, **Gjennomgang** eller **Skriv**. Repoer du ikke krysser av for, forblir
+   skjult for dem.
+5. Klikk **Opprett invitasjon**.
+6. Send **Invitasjonslenke** eller **Engangskode**, eller la dem skanne QR-koden. Koden vises bare én gang.
+
+Personen åpner lenken, eller limer inn koden i **Invitasjonskode** når de kobler seg til serveren din. Da opprettes kontoen deres og enheten parkobles.
+
+Hvis dialogen viser **Invitasjonen peker på en lokal adresse**, kan ikke personer på andre maskiner nå serveren din ennå. Se [Sørg for at serveren kan nås](/nb-NO/handbok/slik-gjor-du/koble-til-ekstern-server/#sørg-for-at-serveren-er-tilgjengelig).
+
+Invitasjoner vises under listen med sin status. **Tilbakekall** kansellerer en åpen invitasjon.
+
+## Endre rolle eller repotilgang
+
+På et medlems rad velger du en ny rolle fra rollemenyen, eller klikker **Arkivtilgang** for å sette nivået per repo.
+
+| Rolle    | Kan                                                                                                                       |
+| --- | --- |
+| **Eier** | Alt, inkludert sletting av arbeidsområdet. Én per arbeidsområde. |
+| **Admin** | Administrerer medlemmer, invitasjoner, innstillinger og destruktive operasjoner. |
+| **Medlem** | Det daglige arbeidet: meldinger, saker, agentkjøringer. |
+| **Leser**, **Gjest** | Kun lesing. Filer som ser ut som hemmeligheter, for eksempel `.env`, skjules for dem. |
+
+Bare eieren kan endre rollen til en annen admin. En repotilgang åpner kode bare hvis medlemmets egen konto på kodeplattformen også kan lese repoet. Hvis ikke, lagres tilgangen med en advarsel, for eksempel «Lagret. Deres GitHub-konto kan ikke lese dette repoet ennå, så det forblir skjult for dem.» Se [Autorisasjon](/nb-NO/handbok/konsepter/autorisasjon/#kode-følger-plattformen).
+
+## Overfør eierskap
+
+Eieren overgir arbeidsområdet til en eksisterende admin: gjør dem først til **Admin**, klikk deretter **Overfør eierskap** på deres rad og bekreft. Du blir admin.
+
+## Fjern et medlem
+
+Klikk **Fjern** på deres rad og bekreft. De mister tilgang umiddelbart, sammen med repotilgangene sine. I dette arbeidsområdet:
+
+- kjøringer som handler på deres vegne, stoppes,
+- deres ventende vekkinger avbrytes, og deres aktive mål settes på pause,
+- deres køede styringsmeldinger slettes.
+
+Hvis de er den eneste eieren av noen dokumenter, ber dialogen deg velge en **Ny eier** for dem; uten en avvises fjerningen.
+
+Eieren kan ikke fjernes (overfør eierskap først), og bare eieren kan fjerne en admin.
+
+## Sett profilen din for dette arbeidsområdet
+
+**Innstillinger → Arbeidsområde → Profil og identitet** inneholder ditt **Visningsnavn**, **E-post**, **Git-forfatternavn** og **Git-forfatter-e-post** i dette arbeidsområdet. Tomme felt bruker kontoens verdier. Git-forfatteren brukes for dine commits bare når innloggingen i kodeplattformen ikke oppgir en verifisert adresse.
+
+## Relaterte veiledninger
+
+- [Koble til en enhet](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/)
+- [Legg til repoer i et arbeidsområde](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/)
+- [Skriv dokumenter og lerreter](/nb-NO/handbok/slik-gjor-du/dokumenter/)
+
+## Beslektede konsepter
+
+- [Autorisering](/nb-NO/handbok/konsepter/autorisasjon/)
+- [Flerbruker](/nb-NO/handbok/konsepter/flerbruker/)

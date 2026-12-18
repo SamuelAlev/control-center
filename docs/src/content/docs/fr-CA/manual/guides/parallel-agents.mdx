@@ -2,19 +2,15 @@
 title: Exécuter des agents en parallèle
 description: Lancez plusieurs agents à la fois et évitez que leur travail entre en collision.
 slug: fr-CA/manuel/guides/agents-en-parallele
-sourceHash: a14be769d17ca7bcc63fc1c9c22645a1127209a5
+sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
 ---
-
-Ce guide vous montre comment exécuter plusieurs agents en même temps sans qu’ils s’écrasent mutuellement le travail.
 
 ## L’unité d’isolation est l’espace, pas l’agent
 
-Quand du travail démarre dans un espace, Control Center provisionne un checkout avec copie sur écriture par dépôt enregistré, sous la racine propre à cet espace, sur une branche dérivée du modèle de nom de branche de l’espace de travail. Chaque agent de l’espace obtient ensuite son propre répertoire de travail superposé — mais les répertoires superposés **partagent** le répertoire `repos/` de cet espace.
+Chaque espace obtient sa propre copie à écriture différée de ses dépôts, sur sa propre branche.
 
-Donc :
-
-- Deux agents dans des **espaces différents** travaillent dans des checkouts différents, sur des branches différentes. C’est une véritable isolation.
-- Deux agents dans le **même espace** travaillent dans le même checkout, sur la même branche. Leurs chemins superposés diffèrent, de sorte que le verrou de chemin de lancement (qui ne sérialise les exécutions que lorsqu’elles demandent le répertoire de travail identique) ne les sérialise pas non plus. Ils peuvent écrire les mêmes fichiers en même temps.
+- Deux agents dans des **espaces différents** travaillent dans des checkouts différents, sur des branches différentes.
+- Deux agents dans le **même espace** travaillent dans le même checkout, sur la même branche. Ils peuvent écrire les mêmes fichiers en même temps.
 
 La règle qui en découle : **un espace par tâche parallèle.**
 
@@ -22,9 +18,6 @@ La règle qui en découle : **un espace par tâche parallèle.**
 
 1. Ouvrez un espace avec l’agent A et envoyez-lui une tâche.
 2. Ouvrez un second espace avec l’agent B et envoyez-lui une tâche différente.
-3. Les deux se lancent immédiatement, chacun dans le checkout de son propre espace, sur sa propre branche.
-
-C’est la recette à utiliser chaque fois que les agents modifieront des fichiers.
 
 ## Travailler ensemble dans un seul espace — plusieurs mentions
 
@@ -38,49 +31,35 @@ Les deux agents se lancent en parallèle et diffusent en continu dans le même e
 
 ## Se déployer en éventail depuis un pipeline
 
-Le modèle `pr_review` intégré est l’exemple livré d’un déploiement en éventail : plusieurs nœuds de révision s’exécutent en parallèle à partir d’un seul déclencheur, et un nœud **Consolidate (join)** réunit leurs constats dans un seul rapport. Lancez-le depuis l’écran des pipelines et chaque relecteur est lancé en parallèle.
-
-L’éditeur de pipeline masque la sentinelle terminale et la recâble pour qu’elle attende chaque puits actif lorsque vous ajoutez ou connectez une étape, de sorte que les branches que vous dessinez vous-même s’exécutent bel et bien.
+Le pipeline `pr_review` intégré est l’exemple livré d’un déploiement en éventail : plusieurs nœuds de révision s’exécutent en parallèle à partir d’un seul déclencheur, et un nœud **Consolidate (join)** réunit leurs constats dans un seul rapport. Lancez-le depuis l’écran des pipelines et chaque relecteur est lancé en parallèle. Voir [Créer un pipeline](/fr-CA/manuel/guides/creer-pipeline/) pour dessiner le vôtre.
 
 :::caution[Assigner un ticket ne lance rien]
-Assigner un ticket à un agent consigne la propriété de ce ticket. Il n’existe aucun répartiteur de tickets — `TicketAssigned` est un signal d’audit et aucun travail ne démarre à partir de lui. La seule exception est un ticket assigné à une _équipe_, ce qui réveille le responsable de cette équipe.
+Assigner un ticket à un agent consigne la propriété de ce ticket. La seule exception est un ticket assigné à une _équipe_, ce qui réveille le responsable de cette équipe.
 :::
 
 ## Regarder les agents s’exécuter
 
-**Observabilité → En direct** (pied de la barre latérale → Observabilité, puis l’onglet En direct) affiche la liste des agents de cet espace de travail, rafraîchie chaque seconde : l’état (En cours / Inactif / En veille / Interrompu), ce que fait chacun, les jetons et le coût de sa dernière exécution, et une commande d’arrêt pour un processus en cours. Cette commande n’arrête que les exécutions d’agents en direct des espaces de travail auxquels vous appartenez ; le propriétaire du serveur peut en arrêter n’importe laquelle. Sélectionner une ligne ouvre un tiroir de transcription en direct.
-
-**Paramètres → Espace de travail → Agents** affiche la même liste avec un vocabulaire d’état différent, qui privilégie ce qui demande attention et qui est dérivé de l’historique d’exécution de chaque agent — En cours, Bloqué, Échoué, Inactif, Aucune exécution — triés de manière à ce que tout ce qui demande attention remonte en tête. L’onglet **Journaux** de chaque agent contient son propre historique d’exécution.
-
-Les deux surfaces sont limitées à l’espace de travail actif.
+**Observabilité → En direct** affiche les agents de cet espace de travail pendant leur exécution, avec ce que chacun fait, ses jetons et son coût, ainsi qu’un contrôle pour l’arrêter.
 
 ## Gérer les conflits
 
-D’un espace à l’autre, chaque espace se trouve sur sa propre branche, de sorte qu’une collision se manifeste comme un conflit de fusion Git ordinaire au moment de fusionner la deuxième demande de tirage. Résolvez-le comme n’importe quel conflit de fusion.
+D’un espace à l’autre, chaque espace se trouve sur sa propre branche, de sorte qu’une collision se manifeste comme un conflit de fusion Git ordinaire au moment de fusionner la deuxième demande de tirage.
 
-À l’intérieur d’un même espace, il n’y a ni frontière de branche ni verrou : les agents écrivent les mêmes fichiers en direct et le perdant est tout simplement écrasé. Si vous en venez à vouloir que deux agents modifient des fichiers dans un même espace, répartissez plutôt le travail entre deux espaces.
+À l’intérieur d’un même espace, il n’y a ni frontière de branche ni verrou : les agents écrivent les mêmes fichiers en direct et le perdant est tout simplement écrasé.
 
 Pour réduire les collisions dans un cas comme dans l’autre :
 
 - Donnez à chaque agent un périmètre distinct — des fichiers différents, des modules différents.
 - Utilisez le graphe de code pour vérifier ce qu’un changement touche avant de lancer l’agent. Voir [Rechercher du code avec le graphe de code](/fr-CA/manuel/guides/recherche-de-code/).
-- Examinez et fusionnez rapidement la demande de tirage de chaque agent.
 
-## Considérations sur les ressources
-
-Chaque agent en cours d’exécution coûte :
-
-- Un checkout d’espace — négligeable sur le disque tant que la copie sur écriture est disponible ; sous Windows, un `git worktree`. Un système de fichiers incapable d’effectuer un reflink fait échouer le provisionnement plutôt que de copier.
-- Un processus sur l’hôte du serveur
-- Des jetons de modèle, qui s’accumulent par agent
-
-Les coûts aboutissent dans **Observabilité → Aperçu**. Notez qu’un tour interactif normal n’a aucun plafond de dépenses ; voir [Gérer les coûts](/fr-CA/manuel/guides/gerer-couts/) pour les deux commandes qui en ont un.
+Chaque agent en exécution consomme ses propres jetons de modèle, et un tour interactif normal n’a aucun plafond de dépenses. Voir [Gérer les coûts](/fr-CA/manuel/guides/gerer-couts/).
 
 ## Guides connexes
 
 - [Créer et configurer un agent](/fr-CA/manuel/guides/creer-agent/)
 - [Constituer une équipe d’agents](/fr-CA/manuel/guides/constituer-equipe/)
 - [Gérer les coûts](/fr-CA/manuel/guides/gerer-couts/)
+- [Lire l’observabilité](/fr-CA/manuel/guides/observabilite/)
 - [Ajouter des dépôts à un espace de travail](/fr-CA/manuel/guides/ajouter-des-depots/)
 
 ## Concepts connexes

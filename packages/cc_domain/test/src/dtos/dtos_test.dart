@@ -969,7 +969,7 @@ void main() {
     test('round-trip + defaults', () {
       final dto = PipelineRunDto.fromJson({
         'id': 'i',
-        'template_id': 't',
+        'pipeline_id': 't',
         'workspace_id': 'w',
         'status': 'running',
         'state': {'k': 1},
@@ -984,7 +984,7 @@ void main() {
         'error_stack_trace': 'est',
         'parent_pipeline_run_id': 'ppr',
         'parent_step_id': 'psi',
-        'template_version': 3,
+        'pipeline_version': 3,
         'total_cost_micros': 4,
         'total_tokens': 5,
         'dry_run': true,
@@ -992,22 +992,22 @@ void main() {
       expect(dto.state, {'k': 1});
       expect(dto.triggerPayload, {'p': 2});
       expect(dto.dryRun, isTrue);
-      expect(dto.templateVersion, 3);
+      expect(dto.pipelineVersion, 3);
       final d = PipelineRunDto.fromJson({
         'id': 'i',
-        'template_id': 't',
+        'pipeline_id': 't',
         'workspace_id': 'w',
         'status': 'r',
         'started_at': 's',
       });
       expect(d.state, isEmpty);
-      expect(d.templateVersion, 1);
+      expect(d.pipelineVersion, 1);
     });
 
     test('constructor default for null state', () {
       final dto = PipelineRunDto(
         id: 'i',
-        templateId: 't',
+        pipelineId: 't',
         workspaceId: 'w',
         status: 'r',
         startedAt: 's',
@@ -1053,10 +1053,10 @@ void main() {
     });
   });
 
-  group('PipelineTemplateDto', () {
+  group('PipelineDto', () {
     test('round-trip + defaults', () {
-      final dto = PipelineTemplateDto.fromJson({
-        'template_id': 't',
+      final dto = PipelineDto.fromJson({
+        'pipeline_id': 't',
         'workspace_id': 'w',
         'name': 'n',
         'description': 'd',
@@ -1074,15 +1074,15 @@ void main() {
       expect(dto.isBuiltIn, isTrue);
       expect(dto.version, 4);
       expect(dto.maxParallelRuns, isNull);
-      final capped = PipelineTemplateDto.fromJson({
-        'template_id': 't',
+      final capped = PipelineDto.fromJson({
+        'pipeline_id': 't',
         'workspace_id': 'w',
         'name': 'n',
         'max_parallel_runs': 2.0,
       });
       expect(capped.maxParallelRuns, 2);
-      final d = PipelineTemplateDto.fromJson({
-        'template_id': 't',
+      final d = PipelineDto.fromJson({
+        'pipeline_id': 't',
         'workspace_id': 'w',
       });
       expect(d.steps, isEmpty);
@@ -1096,7 +1096,7 @@ void main() {
       final dto = PipelineTriggerDto.fromJson({
         'id': 'i',
         'event_type': 'e',
-        'template_id': 't',
+        'pipeline_id': 't',
         'workspace_id': 'w',
         'enabled': true,
         'cron_expression': '* * * * *',
@@ -1114,7 +1114,7 @@ void main() {
       final d = PipelineTriggerDto.fromJson({
         'id': 'i',
         'event_type': 'e',
-        'template_id': 't',
+        'pipeline_id': 't',
         'workspace_id': 'w',
         'created_at': 'c',
       });
@@ -1170,7 +1170,7 @@ void main() {
         'status': 'approved',
         'revision': 2,
         'approved_revision': 1,
-        'pipeline_template_id': 'ptt',
+        'pipeline_id': 'ptt',
         'pipeline_run_id': 'pr',
         'team_id': 't',
         'project_id': 'p',
@@ -1463,6 +1463,38 @@ void main() {
       expect(dto.reactions.first.userReacted, isTrue);
       final d = IssueCommentDto.fromJson({});
       expect(d.body, '');
+    });
+
+    test('body_html rides the comment, inline comment and review DTOs', () {
+      expect(
+        IssueCommentDto.fromJson(
+          IssueCommentDto(id: 1, body: 'b', bodyHtml: '<p>h</p>').toJson(),
+        ).bodyHtml,
+        '<p>h</p>',
+      );
+      expect(
+        PrCodeReviewCommentDto.fromJson(
+          PrCodeReviewCommentDto(
+            id: 1,
+            body: 'b',
+            path: 'p',
+            bodyHtml: '<p>h</p>',
+          ).toJson(),
+        ).bodyHtml,
+        '<p>h</p>',
+      );
+      expect(
+        PrReviewSubmissionDto.fromJson(
+          PrReviewSubmissionDto(state: 'commented', bodyHtml: '<p>h</p>')
+              .toJson(),
+        ).bodyHtml,
+        '<p>h</p>',
+      );
+      // Omitted when absent, so a comment without attachments costs nothing.
+      expect(
+        IssueCommentDto(id: 1, body: 'b').toJson().containsKey('body_html'),
+        isFalse,
+      );
     });
   });
 
@@ -2153,7 +2185,7 @@ void main() {
     test('PipelineRunDto emits nullable fields', () {
       final out = PipelineRunDto.fromJson(const {
         'id': 'r',
-        'template_id': 't',
+        'pipeline_id': 't',
         'workspace_id': 'w',
         'status': 'running',
         'state': {'k': 'v'},
@@ -2168,7 +2200,7 @@ void main() {
         'error_stack_trace': 'st',
         'parent_pipeline_run_id': 'pr',
         'parent_step_id': 'ps',
-        'template_version': 2,
+        'pipeline_version': 2,
         'total_cost_micros': 5,
         'total_tokens': 6,
         'dry_run': true,
@@ -2205,9 +2237,9 @@ void main() {
       expect(out['finished_at'], '2025-01-02T00:00:00.000');
     });
 
-    test('PipelineTemplateDto emits description', () {
-      final out = PipelineTemplateDto.fromJson(const {
-        'template_id': 't',
+    test('PipelineDto emits description', () {
+      final out = PipelineDto.fromJson(const {
+        'pipeline_id': 't',
         'workspace_id': 'w',
         'name': 'n',
         'description': 'desc',
@@ -2226,8 +2258,8 @@ void main() {
       expect(out['is_enabled'], false);
       expect(out['version'], 3);
       expect(out['max_parallel_runs'], isNull);
-      final capped = PipelineTemplateDto.fromJson(const {
-        'template_id': 't',
+      final capped = PipelineDto.fromJson(const {
+        'pipeline_id': 't',
         'workspace_id': 'w',
         'name': 'n',
         'max_parallel_runs': 3,
@@ -2239,7 +2271,7 @@ void main() {
       final out = PipelineTriggerDto.fromJson(const {
         'id': 'tg',
         'event_type': 'e',
-        'template_id': 't',
+        'pipeline_id': 't',
         'workspace_id': 'w',
         'enabled': true,
         'cron_expression': '0 * * * *',
@@ -2297,7 +2329,7 @@ void main() {
         'status': 'approved',
         'revision': 2,
         'approved_revision': 1,
-        'pipeline_template_id': 'pt',
+        'pipeline_id': 'pt',
         'pipeline_run_id': 'pr',
         'team_id': 't',
         'project_id': 'p',
@@ -2312,7 +2344,7 @@ void main() {
       expect(out['parent_ticket_id'], 'pt');
       expect(out['orchestrator_agent_id'], 'oa');
       expect(out['approved_revision'], 1);
-      expect(out['pipeline_template_id'], 'pt');
+      expect(out['pipeline_id'], 'pt');
       expect(out['pipeline_run_id'], 'pr');
       expect(out['team_id'], 't');
       expect(out['project_id'], 'p');

@@ -2,42 +2,29 @@
 title: Gérer les adaptateurs et les modèles
 description: Connectez des fournisseurs de modèles, choisissez le modèle sur lequel un agent s'exécute et vérifiez quelles CLI d'exécuteur se trouvent sur l'hôte du serveur.
 slug: fr-CA/manuel/guides/adaptateurs
-sourceHash: a1eaa958e08546cedd2fcc2fc170f1c95ed9a88f
+sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
 ---
 
-Ce guide vous montre comment connecter des fournisseurs de modèles et choisir
-ce sur quoi un agent s'exécute.
-
-Tout ce qui suit se trouve sur une seule page : **Paramètres → Serveur →
-Fournisseurs de modèles**. L'entrée de la sous-barre latérale indique
-« Fournisseurs de modèles » ; le titre de la page indique « Adaptateurs ».
+Tout ce qui suit se trouve sur une seule page : **Paramètres → Serveur → Fournisseurs de modèles**.
 
 ## Qu'est-ce qu'un adaptateur
 
-Un adaptateur est l'*exécuteur* qui exécute un tour d'agent. Il y en a deux et
-la liste est fixe — vous ne pouvez pas en ajouter un troisième.
+Un adaptateur est l’_exécuteur_ qui exécute un tour d’agent. Il y en a deux :
 
 | Adaptateur                | CLI      | Transport                                                     |
-| ------------------------- | -------- | ------------------------------------------------------------- |
+| ------------------------- | -------- | --------------------------------------------------- |
 | Control Center (built-in) | aucun    | Boucle d'agent en processus, qui parle aux fournisseurs par HTTP |
 | Claude Code               | `claude` | `claude -p --output-format stream-json`                       |
 
-Cursor, Codex, Anthropic, OpenAI et les autres sont des **fournisseurs** de
-l'adaptateur intégré, et non des CLI distinctes. Ce que vous *pouvez* ajouter,
-c'est un autre fournisseur — tout point de terminaison compatible avec OpenAI ou
-Anthropic. C'est l'objet de la section suivante.
+Cursor, Codex, Anthropic, OpenAI et les autres sont des **fournisseurs** de l’adaptateur intégré, et non des CLI distinctes. Ce que vous _pouvez_ ajouter, c’est un autre fournisseur : tout point de terminaison compatible avec OpenAI ou Anthropic.
 
 :::note[La détection sonde le serveur, et non votre machine]
-La carte **Exécuteurs détectés** liste ce que `cc_server` a trouvé dans le
-`PATH` de l'*hôte du serveur*. Sur un client léger ou web, il s'agit d'une
-machine différente de celle que vous regardez. Installez la CLI sur la machine
-qui exécute `cc_server`.
+La carte **Exécuteurs détectés** liste ce que `cc_server` a trouvé dans le `PATH` de l’_hôte du serveur_. Installez la CLI sur la machine qui exécute `cc_server`.
 :::
 
 ## Connecter un fournisseur de modèles
 
-L'adaptateur intégré a besoin d'au moins un fournisseur connecté avant de
-pouvoir s'exécuter. Le catalogue en compte quatorze.
+L’adaptateur intégré a besoin d’au moins un fournisseur connecté avant de pouvoir s’exécuter.
 
 1. Allez dans **Paramètres → Serveur → Fournisseurs de modèles**
 2. Faites défiler jusqu'à **Fournisseurs et modèles**
@@ -54,10 +41,7 @@ Point de contrôle : le badge de la ligne passe à connecté et, en la dépliant
 elle liste les modèles que ce fournisseur sert, chacun avec son prix par million
 de jetons et sa fenêtre de contexte.
 
-Les jetons OAuth atterrissent dans le magasin d'identifiants du serveur lui-même
-et sont rafraîchis avant leur expiration. Les identifiants des fournisseurs sont
-**globaux à l'hôte** — ils sont partagés par chaque espace de travail de
-l'installation, et non réservés à un seul.
+Les identifiants des fournisseurs sont **à l’échelle de l’hôte** : une seule connexion dessert chaque espace de travail de l’installation. Pour en remplacer une, déconnectez-vous ou supprimez la clé sur sa ligne, puis reconnectez-vous.
 
 ### Ajouter un fournisseur personnalisé
 
@@ -72,58 +56,38 @@ privé.
 3. Ajoutez une **clé API** si le point de terminaison en exige une, puis appuyez
    sur **Ajouter un fournisseur**
 
-Un fournisseur personnalisé apparaît dans la même liste, avec un bouton de
-suppression que ses pairs intégrés n'ont pas.
-
 ## Choisir un modèle pour un agent
 
 1. Allez dans **Paramètres → Espace de travail → Agents** et sélectionnez l'agent
 2. Dans l'onglet **Paramètres**, choisissez l'**adaptateur**
 3. Choisissez le **modèle** dans la liste déroulante à côté
 
-Pour l'adaptateur intégré, la liste déroulante est assemblée en direct à partir
-du catalogue de chaque fournisseur connecté. Un fournisseur sans identifiant
-enregistré ne contribue aucun modèle, et c'est pourquoi une liste déroulante vide
-signifie presque toujours « rien de connecté pour l'instant » plutôt que « rien
-de disponible ».
+Pour l’adaptateur intégré, la liste déroulante affiche les modèles de chaque fournisseur connecté ; une liste vide signifie donc qu’aucun fournisseur n’est encore connecté. Les prix et les fenêtres de contexte proviennent de [models.dev](https://models.dev) ; un modèle absent de ce site fonctionne tout de même, avec un prix inconnu.
 
-:::note[models.dev est un enrichissement, jamais une source d'identifiants]
-Le catalogue [models.dev](https://models.dev) fourni donne le prix et la fenêtre
-de contexte d'un modèle qui figure déjà dans la liste en direct. Il n'ajoute
-jamais d'identifiant de modèle. Si un modèle que vous attendez est absent, le
-point de terminaison du fournisseur ne le renvoie pas.
+:::note[Un agent sans adaptateur s’exécute sur la boucle intégrée]
+Les agents qu’amorce un nouvel espace de travail n’ont ni adaptateur ni modèle. Ils s’exécutent sur **Control Center (built-in)** avec le modèle par défaut d’Anthropic, et échouent donc avec `No credential for provider "anthropic"` tant que vous ne connectez pas Anthropic ou ne définissez pas leur adaptateur et leur modèle. L’intégration applique l’exécuteur que vous choisissez à chaque agent existant à ce moment-là ; les espaces de travail créés plus tard commencent sans valeur.
 :::
 
-Les identifiants de modèle de l'adaptateur intégré sont qualifiés
-`provider/model` et peuvent comporter une chaîne de repli séparée par des `|`.
-En cas de repli, le coût est calculé selon le modèle qui a réellement servi le
-tour, et non celui que vous aviez demandé.
+## Alterner entre plusieurs comptes
 
-:::note[Un agent sans adaptateur s'exécute sur la boucle intégrée]
-Chaque espace de travail est amorcé avec six agents — un CEO plus `qa`,
-`architect`, `engineer`, `librarian` et `content-synthesizer` — sans adaptateur ni
-modèle. Le lancement retombe sur **Control Center (built-in)**; il n'existe aucun
-exécuteur par défaut à l'échelle de l'espace de travail ou de l'appareil. Le journal d'exécution consigne `cc-harness` pour ces
-exécutions, de sorte que la transcription nomme ce qui s'est réellement exécuté.
+Associez plus d’un compte à un exécuteur, et Control Center passe au suivant lorsqu’un compte épuise son quota ou que sa connexion échoue.
 
-Sans modèle non plus, la boucle intégrée demande à Anthropic son modèle par
-défaut. Un agent entièrement non configuré s'exécute donc si vous avez connecté
-un compte Anthropic, et échoue autrement avec
-`No credential for provider "anthropic"`.
+1. Ajoutez les comptes. Pour Claude Code, appuyez sur **Ajouter un compte** sous **Comptes Claude Code** dans l’exécuteur Claude Code, une fois par connexion. Pour un fournisseur auquel vous vous connectez dans le navigateur, appuyez sur **Ajouter un autre compte** sur sa ligne
+2. Avec deux comptes ou plus, un contrôle **Rotation** apparaît sous eux, avec une ligne par compte. Tant que vous ne modifiez rien, chaque compte est utilisé, dans l’ordre affiché. Décochez un compte pour l’exclure, ordonnez les autres avec **Monter** et **Descendre**, puis choisissez :
 
-Lorsque vous terminez l'étape Adaptateur de la configuration initiale, la paire
-que vous avez choisie est appliquée rétroactivement à **chaque** agent à qui il
-manque encore un adaptateur ou un modèle — CEO et spécialistes, dans chaque
-espace de travail qui existe à ce moment-là. Les espaces de travail créés plus
-tard amorcent encore les six agents sans configuration. Définissez explicitement
-l'adaptateur et le modèle de chaque agent que vous comptez utiliser.
-:::
+| Rotation | Effet |
+| ----------------- | ----------------------------------------------------------------------------- |
+| **Épinglé** | Toujours commencer par le premier compte. Les autres restent en secours si celui-ci échoue |
+| **Tour à tour** | Répartir les exécutions entre les comptes, en passant au suivant à chaque envoi |
+| **Un par un** | Épuiser le premier compte avant de toucher au suivant |
+
+Il s’agit de la rotation de l’espace de travail. Pour donner à un agent la sienne, ouvrez l’agent dans **Paramètres → Espace de travail → Agents** et utilisez son onglet **Comptes** ; il hérite des comptes de l’espace de travail tant que vous ne modifiez rien, et **Revenir aux comptes de l'espace de travail** rétablit ce comportement.
+
+Un compte qui épuise son quota affiche **épuisé jusqu’à** une heure et il est ignoré jusque-là. Les titres, les réponses `/btw` et les entretiens `/goal` utilisent les mêmes comptes que l’agent qui les rédige.
 
 ## Personnaliser les titres et les résumés
 
 L'agent **Content synthesizer** rédige le texte que Control Center génère autour d'une conversation : son titre, les réponses de `/btw`, les documents `/handoff` et l'entrevue d'objectif de `/goal`. Il exécute à chaque fois une complétion sans outils, sur son propre adaptateur et modèle; donnez-lui donc un petit modèle rapide.
-
-Lorsque cet adaptateur est une CLI ACP, la complétion est un processus sur la machine du serveur et suit la [règle du bac à sable](/fr-CA/manuel/concepts/bac-a-sable-et-securite/#agents-sur-un-hôte-sans-bac-à-sable) : à l'intérieur du bac à sable lorsque le serveur isole les agents, et sans bac à sable uniquement pour les requêtes dont le propriétaire du serveur est responsable. Pour les autres, ces fonctionnalités sont ignorées : aucun titre n'est généré, et `/btw` répond « L'agent Content synthesizer est absent ou n'a pas de runner fonctionnel ».
 
 Modifiez sa **persona** dans **Paramètres → Espace de travail → Agents** pour changer la façon dont ce texte est rédigé : longueur des titres, langue, ton et exemples suivis. Le format de réponse que chaque fonctionnalité analyse (un titre sur une ligne, les sections de l'objectif) est fixe et appliqué après votre persona. Supprimez l'agent pour désactiver ces fonctionnalités; il n'est pas recréé automatiquement.
 
@@ -142,25 +106,18 @@ affiche la version et le chemin résolus.
 
 Les connexions Claude Code sont listées sous **Comptes Claude Code** sur l’exécuteur Claude Code. Control Center crée le répertoire de configuration de chaque compte sur le serveur et vous donne la commande `claude auth login` à exécuter là-bas ; il ne se connecte jamais à votre place.
 
-:::caution[Les arguments d'adaptateur et les variables d'environnement restent sur cet appareil]
-Chaque ligne d'adaptateur offre un champ **Arguments** et une boîte de dialogue
-**Variables d'environnement**. Ces valeurs sont stockées sur votre appareil. Le
-serveur lit l'argv de lancement et l'env depuis son propre magasin de paramètres.
-Placez les clés de fournisseur sur le serveur (OAuth ou le champ de clé sur la
-page Fournisseurs de modèles), et non dans ces deux champs.
+Sous **Compaction** sur le même exécuteur, **Compacter automatiquement après** définit le nombre de jetons à partir duquel Claude Code compacte une conversation (vide utilise la valeur par défaut de Claude Code). **Compacter les conversations inactives** compacte une longue conversation juste avant l’expiration de son cache de prompt, ce qui réduit le coût de sa reprise ; chaque compactage utilise votre forfait.
+
+:::caution[Les arguments supplémentaires et les variables d’environnement restent sur cet appareil]
+Chaque ligne d’adaptateur propose un champ **Arguments supplémentaires** et une boîte de dialogue **Variables d'environnement**. Ces valeurs sont stockées sur votre appareil et ne parviennent jamais au serveur ; les exécutions ne les utilisent donc pas. Placez plutôt les clés de fournisseur sur la page Fournisseurs de modèles.
 :::
 
 ## Restreindre les fournisseurs qu'un espace de travail peut utiliser
 
-La gouvernance des fournisseurs est propre à chaque espace de travail et la
-dernière correspondance l'emporte.
-
 1. Dans **Fournisseurs et modèles**, désactivez l'interrupteur **Autoriser** d'une
    ligne de fournisseur
 
-Cela écrit une instruction `deny` pour ce fournisseur dans l'espace de travail
-actif, et ses modèles disparaissent du catalogue de cet espace de travail.
-Réactiver l'interrupteur supprime l'instruction.
+Ses modèles disparaissent du catalogue de l’espace de travail actif. Réactiver l’interrupteur les rend de nouveau disponibles.
 
 ## Dépannage
 
@@ -189,7 +146,6 @@ personnalisé, n'a pas encore de fiche au catalogue.
 ## Guides connexes
 
 - [Créer et configurer un agent](/fr-CA/manuel/guides/creer-agent/)
-- [Gérer les clés API](/fr-CA/manuel/guides/cles-api/)
 - [Diagnostiquer un agent](/fr-CA/manuel/guides/diagnostiquer-agent/)
 - [Gérer les coûts](/fr-CA/manuel/guides/gerer-couts/)
 

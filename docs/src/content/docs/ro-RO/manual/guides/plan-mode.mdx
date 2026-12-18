@@ -2,11 +2,8 @@
 title: Folosește modul plan
 description: Comută o conversație în modul plan, obține un plan tipizat și aprobă-l pentru a-l transforma în muncă în rulare.
 slug: ro-RO/manual/ghiduri-practice/modul-plan
-sourceHash: 098a1780cc189fb2006674d2193e756335933f98
+sourceHash: 20f1adcc8aa45450ce55172eec6228d5c85ae68a
 ---
-
-Acest ghid îți arată cum să obții un plan structurat de la un agent înainte ca
-acesta să scrie vreun cod.
 
 În modul plan, agentul cercetează doar pentru citire, iar singurul său livrabil
 este un **plan tipizat**: un graf de dependențe de pași pe care îi aprobi, pe care
@@ -24,25 +21,7 @@ Oricare dintre acestea comută modul conversației, iar schimbarea este persista
 - Trimite `/plan`. Un `/plan` simplu doar activează modul; `/plan <request>` îl
   activează și trimite restul ca mesaj al tău
 
-`/plan` nu călătorește niciodată ca text — el setează modul stocat, care este
-autoritatea pe care o citesc deopotrivă suprafața de instrumente, presetarea de
-guardrail-uri și promptul. Așadar, modul se menține pentru acest tur și pentru
-fiecare tur de după el, până când îl schimbi înapoi.
-
-Modul este stocat pe conversație, așa că același agent poate fi în modul plan aici și
-în modul agent într-o altă conversație a aceluiași spațiu.
-
 ## Ce produce agentul
-
-1. Cercetează doar pentru citire — memoria, indexul de cod, fișierele
-2. Apelează `submit_plan` **o singură dată**, cu un `goal` plus `nodes`, fiecare
-   purtând o `key` stabilă, un `title`, o `description` și cheile nodurilor de
-   care `dependsOn` (ceea ce permite ca munca independentă să ruleze în paralel)
-3. Se oprește
-
-Instrumentul validează graful — chei duplicate, dependențe pendinte, cicluri — și
-întoarce încălcări pe care agentul să le corecteze, în loc să accepte un plan
-defect.
 
 Planul apare **în conversație** ca un rând compact care arată obiectivul, starea
 lui și numărul de pași. **Plan Studio** — graful de dependențe, inspectorul per
@@ -50,40 +29,11 @@ nod și estimarea costurilor — se deschide într-o filă alături de conversa�
 apasă **Deschide** pe rând sau pur și simplu așteaptă, pentru că un plan care
 sosește în 30 de secunde cât timp urmărești conversația își deschide singur fila.
 
-:::note[Garanția doar-pentru-citire este structurală, dar numai pe harnessul încorporat]
-Harnessul propriu al Control Center își construiește registrul de instrumente al
-agentului pornind de la specificația de suprafață a modului plan, așa că pur și
-simplu nu există niciun instrument de scriere, de editare sau de comandă de
-apelat — restricția nu este o instrucțiune de prompt din care modelul ar putea să
-se scoată vorbind.
+O rulare care se încheie fără să apeleze `submit_plan` afișează în conversație o linie vizibilă „Ended without submitting a plan (no `submit_plan` call).” și marchează rularea ca având livrabilul neîndeplinit. Starea rulării rămâne _completed_, așa că citește linia, nu insigna de stare.
 
-Adaptorul Claude Code nu primește o asemenea filtrare: modul ajunge la el ca o
-cerere pe care propriul său runner o poate onora sau nu, iar Control Center vede
-mereu doar apelurile lui `mcp__*`. Insigna de aplicare de lângă lista derulantă
-de moduri apare exact atunci când acesta este cazul.
-:::
+## Revizuiește planul
 
-:::note[Agentul îți poate pune întrebări de clarificare]
-Când cererea este ambiguă, un agent în modul plan poate face o pauză și îți poate
-pune până la trei întrebări blocante cu instrumentul `ask_user`. El randează un
-formular în conversație — opțiuni sau text liber — iar rularea se blochează până
-când răspunzi. Instrumentul este de nivel de citire, așa că supraviețuiește
-suprafeței doar-pentru-citire a modului plan și este scutit de învelișul de
-aprobare (un prompt în fața unui prompt eșuează în siguranță atunci când nu este
-conectat niciun aprobator, refuzându-i agentului însuși actul de a întreba).
-
-Are nevoie de un spațiu în care să randeze, așa că o trimitere punctuală fără
-conversație nu îl primește. Dacă pui de la început, în primul tău mesaj,
-amploarea, repo-ul țintă și criteriile de acceptare, este totuși mai rapid decât
-un drum dus-întors.
-:::
-
-Proza nu este un livrabil aici. O rulare care se încheie fără să apeleze
-`submit_plan` afișează în conversație o linie vizibilă „Ended without submitting
-a plan (no `submit_plan` call)." și marchează rularea ca având livrabilul
-neîndeplinit. Starea rulării rămâne în mod deliberat _completed_ — asta ține
-neatinse mașinile de stări ale pipeline-urilor și ale tichetelor — așa că
-citește linia, nu insigna de stare.
+Răspunde direct după plan cât timp acesta așteaptă aprobarea. Răspunsul este luat ca feedback asupra planului, iar agentul care l-a scris trimite unul revizuit.
 
 ## Aprobă planul
 
@@ -93,36 +43,18 @@ aprobarea este dezactivată cât timp graful are o eroare de validare).
 
 Apoi:
 
-1. Control Center compilează planul într-o orchestrare și o materializează —
-   tichetele și rularea. Niciun model nu este implicat în acest pas; el este
-   determinist
-2. Planul se execută ca agentul care l-a scris. Dacă implică pe altcineva este
-   decizia acelui agent la momentul rulării — el poate `delegate_task` un pas
-   către un coleg mai potrivit, în limita plafonului de adâncime al delegării din
-   spațiul de lucru
-3. Obiectivul planului devine **obiectivul conversației**, iar munca rulează **în
-   aceeași conversație**: fiecare pas afișează ce i s-a cerut agentului și
-   transmite în flux turul lui înapoi, așa că îl urmărești (și poți opri un tur)
-   chiar acolo unde ești deja
-4. Rândul obiectivului din panoul lateral **General** al conversației (sub
-   Todo-uri) afișează progresul rulării ca `settled/total` și butonul lui de
+1. Obiectivul planului devine **obiectivul conversației**, iar munca rulează **în aceeași conversație**: fiecare pas afișează ce i s-a cerut agentului și
+   transmite în flux turul lui înapoi, așa că îl urmărești (și poți opri un tur) chiar acolo unde ești deja
+2. Rândul obiectivului din panoul lateral **General** al conversației (sub Todo-uri) afișează progresul rulării ca `settled/total` și butonul lui de
    oprire; Plan Studio arată starea fiecărui nod pe graf și anulează tot de acolo
 
-## Continuă să lucrezi fără să aprobi
+Aprobarea trece și conversația înapoi în modul agent.
 
-Dacă preferi să rămâi în această conversație în loc să aprobi planul, agentul
-poate apela `exit_plan_mode`. Aceasta este singura ieșire permisă: deschide o
-cerere de aprobare durabilă legată de conversație și întoarce `pending` — conversația
-rămâne în modul plan, iar agentul nu trebuie să acționeze. Odată ce cererea este
-aprobată, următorul apel `exit_plan_mode` al agentului comută conversația din modul
-plan în modul agent și îi deblochează instrumentele care modifică starea. O
-respingere îi permite să deschidă o cerere nouă pentru un plan revizuit.
+## Părăsește modul plan fără un plan
 
-Ca să ieși din modul plan, schimbă lista derulantă din zona de compunere (sau Shift+Tab) ori aprobă planul trimis. `exit_plan_mode` deschide o aprobare durabilă, pe care o decide o rulare de agent cu instrumentul MCP `decide_approval`. Suprapunerea de guardrail-uri pentru apelurile de instrumente blocate este o coadă diferită, ținută în memorie, și nu transportă cereri de ieșire din modul plan.
+Schimbă meniul din compozitor înapoi la **Agent**, sau apasă Shift+Tab.
 
-## Modul plan într-un pas de pipeline
-
-Un nod de pipeline `messaging.createSpace` citește modul conversației din câmpul **extra** `mode` al configurației nodului — `extras['mode']: 'plan'`. Cheia se potrivește exact: orice altă scriere, inclusiv `conversationMode` sau `dispatchMode`, este ignorată în tăcere, iar camera revine la valoarea implicită a corpului, care este modul **revizuire**, nu chat. Acest mod este al conversației permanente a camerei și al fiecărei conversații pe care un pas al rulării o deschide acolo, în afară de cazul în care pasul își numește propriul mod cu aceeași cheie `extras['mode']`. Selectorul **Mod de dispatch** din editorul de configurare al nodului (`allParallel` / `manager`) este pentru nodurile de dispatch în echipă. Setează modul conversației cu `extras['mode']` pe un șablon care deschide spațiul, pe pasul care deschide conversația sau pe configurația acelui nod, prin API.
+Ca să rulezi un pas de pipeline în modul plan, setează `extras['mode']` la `plan` pe nod; vezi [Pașii pipeline-ului](/ro-RO/manual/referinta/pasi-pipeline/).
 
 ## Ghiduri conexe
 

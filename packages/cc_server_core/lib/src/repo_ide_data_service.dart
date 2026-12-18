@@ -28,6 +28,7 @@ import 'package:path/path.dart' as p;
 part 'repo_ide_change_gate.dart';
 part 'repo_ide_commit_identity.dart';
 part 'repo_ide_content_search.dart';
+part 'repo_ide_git_actions.dart';
 part 'repo_ide_push.dart';
 part 'repo_ide_refs.dart';
 
@@ -1777,161 +1778,14 @@ class RepoIdeDataService with _WorktreeChangeGate {
     required String spaceId,
     required String repoId,
     String? actingUserId,
-  }) async {
-    final worktree = await _worktreeFor(workspaceId, spaceId, repoId);
-    if (worktree == null) {
-      return null;
-    }
-    final root = p.normalize(worktree.path);
-    // Two fetches in one repository race for the ref locks. Sync fetches
-    // itself, so the background one is not due again for a full interval.
-    await _autoFetches[root];
-    _autoFetchedAt[root] = DateTime.now();
-    const baseEnv = {
-      'GIT_TERMINAL_PROMPT': '0',
-      'GIT_ASKPASS': 'echo',
-      'GIT_CONFIG_NOSYSTEM': '1',
-      // A conflicted rebase must not open an editor; we abort and report.
-      'GIT_EDITOR': 'true',
-    };
-    Future<ProcessResult> git(List<String> args, {Map<String, String>? env}) =>
-        _hostGit(root, args, environment: {...baseEnv, ...?env});
-
-    var branch = worktree.branch.trim();
-    if (branch.isEmpty) {
-      branch =
-          ((await git(['rev-parse', '--abbrev-ref', 'HEAD'])).stdout as String)
-              .trim();
-    }
-    if (branch.isEmpty || branch == 'HEAD') {
-      return {
-        'pulled': false,
-        'pushed': false,
-        'dirty': false,
-        'error': 'the worktree has no branch to sync',
-      };
-    }
-
-    final token = await _githubTokenForRepo(
-      workspaceId,
-      repoId,
-      actingUserId: actingUserId,
-      write: true,
-    );
-    final env = _githubAuthEnv(token);
-    final identity = await _personIdentity(workspaceId, repoId, actingUserId);
-
-    // A missing remote branch (first publish) fails the fetch; the push below
-    // creates it. Any other fetch failure falls through to the push, which
-    // reports the network error if it is real.
-    final fetch = await git([
-      '-c',
-      'credential.helper=',
-      'fetch',
-      'origin',
-      branch,
-    ], env: env);
-    final fetched = fetch.exitCode == 0;
-    var pulled = false;
-    if (fetched) {
-      final behindRes = await git(['rev-list', '--count', 'HEAD..FETCH_HEAD']);
-      final behind = behindRes.exitCode == 0
-          ? int.tryParse((behindRes.stdout as String).trim()) ?? 0
-          : 0;
-      if (behind > 0) {
-        final status = await git(['status', '--porcelain', '-z']);
-        final dirtyNames = status.exitCode == 0
-            ? _porcelainPaths(status.stdout as String)
-            : const <String>{};
-        final dirty = dirtyNames.isNotEmpty;
-        if (await _pullWouldConflict(git, dirtyNames)) {
-          // Leave the worktree untouched. The client asks whether a person
-          // or an agent should resolve it.
-          return {
-            'pulled': false,
-            'pushed': false,
-            'dirty': dirty,
-            'conflict': true,
-          };
-        }
-        if (dirty) {
-          return {'pulled': false, 'pushed': false, 'dirty': true};
-        }
-        // The person who clicked re-commits their local commits onto the
-        // remote's: under their verified identity when a forge vouches for
-        // one (signed with their key before the push), else as Control Center.
-        final rebase = await git([
-          ...CommitResigner.unsignedGitArgs,
-          if (identity != null) ...[
-            '-c',
-            'user.name=${identity.author.name}',
-            '-c',
-            'user.email=${identity.author.email}',
-          ],
-          'rebase',
-          'FETCH_HEAD',
-        ]);
-        if (rebase.exitCode != 0) {
-          await git(['rebase', '--abort']);
-          final err = (rebase.stderr as String).trim();
-          final conflict =
-              err.contains('CONFLICT') || err.contains('could not apply');
-          return {
-            'pulled': false,
-            'pushed': false,
-            'dirty': false,
-            'conflict': conflict,
-            'error': conflict ? null : err,
-          };
-        }
-        pulled = true;
-      }
-    }
-
-    final aheadRes = fetched
-        ? await git(['rev-list', '--count', 'FETCH_HEAD..HEAD'])
-        : null;
-    final ahead = aheadRes == null || aheadRes.exitCode != 0
-        ? (fetched ? 0 : 1)
-        : int.tryParse((aheadRes.stdout as String).trim()) ?? 0;
-    if (fetched && ahead == 0) {
-      return {'pulled': pulled, 'pushed': false, 'dirty': false};
-    }
-    final signError = await _signOutgoing(
-      root,
-      actingUserId,
-      identity,
-      remoteTip: fetched ? 'FETCH_HEAD' : null,
-    );
-    if (signError != null) {
-      return {
-        'pulled': pulled,
-        'pushed': false,
-        'dirty': false,
-        'error': signError,
-      };
-    }
-    final pushRes = await git([
-      '-c',
-      'credential.helper=',
-      'push',
-      '-u',
-      'origin',
-      'HEAD:refs/heads/$branch',
-    ], env: env);
-    if (pushRes.exitCode != 0) {
-      // The pull, when there was one, already landed. Say so separately from
-      // the refusal so a protected branch does not look like a failed fetch.
-      return {
-        'pulled': pulled,
-        'pushed': false,
-        'dirty': false,
-        'pushRefused': true,
-        'error': ?_pushRefusalText(pushRes),
-      };
-    }
-    return {'pulled': pulled, 'pushed': true, 'dirty': false};
-  }
+  }) => _syncOrPull(
+    workspaceId: workspaceId,
+    spaceId: spaceId,
+    repoId: repoId,
+    actingUserId: actingUserId,
+    push: true,
+    merge: false,
+  );
 
   /// Local branches, remote-tracking refs and tags in the conversation
   /// worktree, newest commit first. No network: a fetch belongs on

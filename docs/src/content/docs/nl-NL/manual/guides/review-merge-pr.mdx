@@ -2,99 +2,53 @@
 title: Een PR reviewen en mergen
 description: Open de PR-werkbank, lees de diff, laat inline reacties achter, dien een review in en merge.
 slug: nl-NL/handleiding/gidsen/pr-reviewen-en-mergen
-sourceHash: 82ef6685ad6cd93eff18902346ba77abd8292299
+sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
 ---
-
-Deze gids laat zien hoe je een pull request reviewt en merget.
 
 ## De PR-werkbank openen
 
 1. Ga in de zijbalk naar **Pull requests**
 2. Selecteer een PR in de lijst
 
-Een PR opent als een werkbank met tabbladen, niet als één pagina. Standaard gaan
-er vijf tabbladen open, in deze volgorde: **Overzicht**, **Diff**,
-**Broncodebeheer**, **Chat** en **Acties** (CI-controles gegroepeerd per
-workflow). **Review** — de voortgang van de review-pipeline en daarna het
-artefact dat die publiceert, met de bevindingen ernaast — hoort er bewust niet
-bij: een PR heeft pas een review als iemand erom vraagt, dus **Ask AI** opent het
-tabblad. Een terminal, een editor voor één bestand, een ingebedde code-server en
-een browser in de app openen op verzoek; deployment-previewtabs worden
-automatisch toegevoegd zodra er een preview-URL op de PR wordt gedetecteerd. Je
-tabindeling wordt per PR onthouden.
+De lijst groepeert openstaande pull requests per repository: kies er één in de rail links, en beperk de lijst met de filterknop en **Weergaveopties**.
 
-De ingebedde code-server wordt alleen aangeboden aan de servereigenaar, omdat hij op de server draait als de eigen gebruiker van de server. Een sessie hoort bij het apparaat en de persoon die hem heeft geopend, opent met VS Code's workspace-vertrouwen aan (VS Code vraagt om toestemming voordat het een map vertrouwt) en start geen taak automatisch. Alle anderen houden de editor voor één bestand en de bestandsweergaven.
+Om meerdere pull requests tegelijk te behandelen, vink je hun rijen aan (het vakje in de kolomkop van een repository vinkt ze allemaal aan) en kies je een actie in de balk die verschijnt: **Sluiten**, **Toewijzen aan…** of **Review vragen…**. Op GitHub groepeert **Stack maken** twee of meer pull requests van één repository waarvan de branches op elkaar aansluiten, elk gebaseerd op de vorige.
 
-Het tabblad Overzicht bevat de metadata van de PR (auteur, branch, labels,
-toegewezen personen, reacties, commits, controlestatus) en de actierij:
-vernieuwen, **Review**, **Merge**, een knop met de naam van je editor (zoals **Openen in VS Code**) en een ⋯-overloopmenu.
-
-Die editorknop start een native editor op het **eigen scherm van de server**, als de gebruiker van de server en buiten elke sandbox, dus het wordt alleen aangeboden aan de [serverbeheerder](/nl-NL/handleiding/concepten/autorisatie/#de-serverbeheerder). Op een desktop die zijn eigen server host, is dat de persoon achter het bureau. Hetzelfde geldt voor het openen van de worktree van een gesprek in een editor. Alle anderen gebruiken de ingebouwde editorweergaven. Ook voor de eigenaar opent een pull request alleen vanuit een repository die aan de werkruimte is gekoppeld.
+Je ziet een pull request alleen wanneer je eigen forge-aanmelding de repository ervan kan lezen; zie [Code volgt de forge](/nl-NL/handleiding/concepten/autorisatie/#code-volgt-de-codehost).
 
 ### Een PR openen vanuit de stack van een ruimte
 
-De sectie **Algemeen → Pull requests** van de ruimte groepeert gekoppelde PR's en
-PR's met een overeenkomende branch per repository. Wanneer de basisbranch van een
-PR de head-branch van de vorige PR is, verschijnen ze in een uitklapbare stack.
-De kop ervan vermeldt de onderste PR, de doelbranch en het aantal; genummerde
-rijen lopen vanaf de onderste PR (1) naar de top. De nummers beschrijven de
-afhankelijkheidsorde, niet of de stack klaar is om te mergen.
+Het paneel **Broncodebeheer** van een space toont zijn gekoppelde en op branch overeenkomende PR's onder **Pull requests**, gegroepeerd per repository. Wanneer de basisbranch van een PR de head-branch van de vorige PR is, verschijnen ze in een uitklapbare stack, genummerd vanaf de onderste PR (1) naar de top. **Stapel publiceren** verschijnt daar wanneer ten minste één onderdeel nog geen PR heeft.
 
-Elke rij toont de titel, het PR-nummer en de status. Beweeg de muis over een rij
-of geef er focus aan om de volledige titel en de branchnamen te lezen; klik of
-druk op Enter om de PR-werkbank te openen. Geef focus aan een stackkop en druk op
-Enter of de spatiebalk om die in of uit te klappen. Niet-gerelateerde PR's blijven
-gescheiden, en onvolledige of dubbelzinnige branchkoppelingen worden niet als een
-geordende stack gepresenteerd.
+Om zelf een stapel te bouwen, commit je het huidige deel, open je het branchmenu op de kop van de repository in **Broncodebeheer** en kies je **Volgend deel starten**. De nieuwe branch begint bij je laatste commit, en latere commits komen alleen daarop terecht. Hetzelfde menu toont de delen onder **Stapel** om tussen te wisselen; commit of verwerp eerst je wijzigingen. **Stapel publiceren**, onder de `+` van **Pull requests**, pusht elk deel en opent voor elk deel zonder pull request een concept-pull request, elk gebaseerd op het deel eronder.
 
-In de koptekst van de PR opent het stapelbadge (een lagenpictogram met het aantal pull requests in de stack) **Gestapelde pull requests**, een kiezer met de
-gepubliceerde delen van de stack, met het onderste deel eerst. Elke vermelding
-toont het PR-nummer, de deelnaam en de positie; het uitgecheckte deel is
-gemarkeerd. Selecteer een vermelding om de bijbehorende PR-werkbank te openen.
-**Stapel publiceren** verschijnt alleen als het detecteren van PR's is afgerond
-en minstens één deel nog geen PR heeft. Dit geldt ook voor het branchmenu. PR's
-die buiten Control Center zijn aangemaakt, gelden eveneens als gepubliceerd. Bij
-gedeeltelijk gepubliceerde stacks zijn beide acties beschikbaar; bij werk op één
-branch blijven de afzonderlijke acties voor het aanmaken en bekijken van een PR
-staan.
+In de header van de PR opent de stapelbadge (een lagenpictogram met het aantal pull requests in de stack) **Gestapelde pull requests**, een kiezer van de gepubliceerde onderdelen van de stack, onderste eerst.
 
 ### Commit en push vanuit Broncodebeheer
 
-Een commit die je maakt in het paneel **Broncodebeheer** is van jou: jij bent de auteur en committer, onder het adres dat je forge heeft geverifieerd voor je aanmelding. Wanneer je onder **Geverifieerde commits** in **Instellingen** → **Jij** → **Commits** een ondertekeningssleutel hebt aangemaakt, ondertekent de server hem met je eigen ondertekeningssleutel voordat hij wordt gepusht. Een push draagt je eigen aanmelding, beperkt tot die ene repository.
+Jij bent de auteur van de commits, en ze zijn ondertekend als je een ondertekeningssleutel instelt in **Instellingen → Jij → Commits** (zie [Commit-credit en ondertekening instellen](/nl-NL/handleiding/gidsen/github-integratie/#commit-vermelding-en-ondertekening-instellen)).
 
-De server draait Git op zijn eigen machine, in een boom die een agent of een pull request kan wijzigen, dus hij draait geen van de programma's die een repository kan kiezen:
-
-- Commits slaan de Git-hooks van de repository over, zoals `git commit --no-verify` doet. Een pre-commit-hook, een commit-msg-hook of een pre-push-hook draait niet
-- Credential helpers, editors, externe diff-tools en ondertekenprogramma's die de repository configureert, worden genegeerd
-
-Draai je controles zelf voordat je commit, of in CI.
+Commits die je hier maakt, slaan de Git-hooks van de repository over; voer je controles zelf uit of in CI.
 
 Het wijzigen van de code vereist de [schrijfgrant](/nl-NL/handleiding/concepten/autorisatie/#code-wijzigen-vereist-de-schrijfgrant) op de repository: bestanden opslaan of terugzetten in de editor, **Nieuwste PR-commits ophalen**, committen en pushen, een branch publiceren, en de stackacties die een deel afsnijden, uitchecken of publiceren. Met alleen lees- of reviewtoegang zie je de bestanden en diffs, en antwoorden die acties met "Je kunt deze repository lezen maar niet wijzigen. Een werkruimtebeheerder kan schrijftoegang toekennen."
 
-**Nieuwste PR-commits ophalen** brengt de review-worktree bij naar de nieuwste commits van de pull request. Het haalt op met je eigen GitHub-aanmelding, en vraagt je om in te loggen als je dat niet hebt. Commit of verwijder eerst je wijzigingen: een worktree met niet-gecommitte wijzigingen wordt niet gesynchroniseerd.
+**Nieuwste PR-commits ophalen** brengt de review-worktree bij naar de nieuwste commits van de pull request. Commit of verwijder eerst je wijzigingen: een worktree met niet-gecommitte wijzigingen wordt niet gesynchroniseerd.
+
+### Een nieuwe pull request openen
+
+**Nieuwe PR** in de lijst met pull requests, of **Pull request aanmaken** onder de `+` naast **Pull requests** in het paneel **Broncodebeheer** van een space, opent een formulier. Kies de basis- en vergelijkbranch, schrijf een titel en beschrijving, en klik op **Pull request aanmaken** of **Als concept aanmaken**. Vanuit een space vergelijkt het de branch van de space; publiceer de branch eerst als de forge hem nog niet kent. Broncodebeheer biedt dit alleen aan voor een repository op een forge waarvan de branch wijzigingen of commits voor op zijn basis heeft en nog geen pull request heeft.
 
 ## De diff lezen
 
 Open het tabblad **Diff** om de hele diff van de PR in één keer te zien, met een
 bestandsboom om tussen bestanden te springen.
 
-- De instellingenknop in de diff-werkbalk schakelt tussen de weergave
-  **Gesplitst** (naast elkaar) en **Samengevoegd** en zet regelterugloop en
-  ligaturen van het codelettertype aan of uit.
-- Hunk-headers `@@` zijn vervangen door bedieningselementen **Show N lines** /
-  **Show end of file** die bij een klik de omliggende context invoegen.
 - Druk op `j` / `k` om tussen bestanden te stappen, op `c` om het bestand met
   focus in of uit te klappen, op `t` om de zijbalk terug te zetten op de
   bestandsboom en op `⌘F` om de hele diff te doorzoeken (`Enter` / `Shift+Enter`
   lopen door de treffers).
-- Druk op `v` om het bestand met focus als bekeken te markeren; de cursor gaat
-  naar het volgende bestand. Op GitHub wordt de status 'bekeken' op de forge
-  opgeslagen, dus die volgt je tussen clients; GitLab en Bitbucket hebben zo'n
-  API niet, dus daar wordt die alleen op dit apparaat onthouden.
-
-Als je met de muis sleept in het codegebied, selecteer je tekst tot op de exacte
-kolom, en `⌘C` kopieert de ruwe bron in plaats van de weergegeven
-diffmarkeringen.
+- Druk op `v` om het gefocuste bestand als bekeken te markeren, en de cursor gaat naar het volgende bestand.
+- Op GitHub markeert een schildje de bestanden waarvan je code-eigenaar bent via de `CODEOWNERS` van de repository, op je login of via een van je teams. Het filtermenu van de bestandsboom beperkt het tot **Alleen bestanden waarvan ik code-eigenaar ben**.
 
 ## Inline reacties achterlaten
 
@@ -104,99 +58,49 @@ diffmarkeringen.
 2. Schrijf je feedback in Markdown
 3. Verzend
 
-Op GitHub en GitLab biedt de composer twee verzendopties: **Losse reactie
-toevoegen** plaatst de reactie meteen, en **Review starten** / **Aan review
-toevoegen** zet hem op een openstaande review die pas uitgaat bij **Goedkeuren**,
-**Wijzigingen aanvragen** of **Reactie**. Bitbucket kent geen batchen van
-openstaande reviews, dus daar wordt elke inzending meteen geplaatst. Een directe
-plaatsing toont een wachtende status tot de forge hem bevestigt, en gaat daarna
-naar gesynchroniseerd. Als het plaatsen mislukt, wordt de draad met de fout
-gemarkeerd en kun je het opnieuw proberen.
+Op GitHub en GitLab biedt de composer twee verzendopties: **Losse reactie toevoegen** plaatst de reactie meteen, en **Review starten** / **Aan review toevoegen** zet hem op een openstaande review die pas uitgaat bij **Goedkeuren**, **Wijzigingen aanvragen** of **Reactie**. Bitbucket kent geen batchen van openstaande reviews, dus daar wordt elke inzending meteen geplaatst.
 
-Alleen de _tekst_ van de review is een concept: die wordt een moment nadat je
-stopt met typen server-side opgeslagen op (owner, repo, PR-nummer), dus hij
-overleeft een herlaadbeurt en volgt je tussen de desktop- en webclients.
+Om als geheel op de PR te reageren, gebruik je het veld **Reactie achterlaten…** onder de tijdlijn van Overzicht.
 
 ## Een review indienen
 
-1. Druk op **Review** in de actierij van Overzicht (die is verborgen bij je eigen
-   PR's en bij een gesloten of samengevoegde PR)
-2. Schrijf de tekst van de review. Je kunt een afbeelding toevoegen, een emoji of
-   een GIF invoegen en schakelen tussen schrijven en voorbeeld
+1. Druk op **Review** in de PR-rail (die is verborgen bij je eigen PR's en bij een gesloten of samengevoegde PR)
+2. Schrijf de hoofdtekst van de review
 3. Druk op **Wijzigingen aanvragen**, **Reactie** of **Goedkeuren**
 
-Het oordeel _is_ de knop — er is geen aparte oordeelkiezer. Na **Goedkeuren** of
-**Wijzigingen aanvragen** krijgt de knop het label **Goedgekeurd** of
-**Wijzigingen aangevraagd** en wordt de concepttekst gewist. Bij het oordeel
-**Reactie** blijft de knop **Review** heten.
+Om zonder tekst goed te keuren, gebruik je **Goedkeuren** op je eigen rij onder **Reviewers**.
 
 :::caution[Indienen is onomkeerbaar]
-`pr_review.submitReview` publiceert naar de forge en belandt nooit in de
-ongedaanmaakgeschiedenis. Je kunt een inzending vanuit Control Center niet
-intrekken.
+Een ingediende review wordt naar de forge gepubliceerd. Vanuit Control Center is er geen manier om een inzending in te trekken.
 :::
 
 ## Mergen
 
-De knop **Merge** verschijnt wanneer je schrijfrechten hebt en de PR open en geen
-concept is. De kleur is een gereedheidssignaal dat is afgeleid van verplichte
-goedkeuringen en de controlestatus (gereed / wachtend / geblokkeerd) — het is
-alleen adviserend. De knop wordt nooit uitgeschakeld door de reviewstatus; de
-branchbeveiliging van de forge zelf is wat de regels afdwingt.
+De knop **Merge** verschijnt wanneer je schrijftoegang hebt en de PR open is en geen concept. Hij luidt **Conflicten oplossen** wanneer de branch conflicteert met zijn basis, en **Negeren en samenvoegen** wanneer de PR niet voldoet aan de regels van zijn branch; de forge bepaalt of je account die regels mag negeren.
 
 1. Druk op **Merge** om het mergepaneel te openen
 2. Kies een mergemethode: **squash**, **merge commit** of **rebase** (squash is de
    standaard). Bitbucket heeft geen echte rebase-merge, dus rebase wordt
    toegewezen aan zijn fast-forwardstrategie en mislukt op een uiteengelopen
    branch
-3. Bewerk bij squash en merge commit de vooraf ingevulde titel en beschrijving
-   van de commit. Rebase gebruikt geen van beide en verbergt beide velden
-4. Lees het waarschuwingspaneel — het noemt falende controles en openstaande
-   reviews, maar houdt je niet tegen
+3. Bewerk bij squash en merge commit de vooraf ingevulde titel en beschrijving van de commit.
+4. Lees de waarschuwingen, zoals falende controles of openstaande reviews. Ze houden je niet tegen.
 5. Druk op de mergeknop in het paneel om te bevestigen
 
-Mergen is onomkeerbaar: er worden commits naar de forge gepusht, dus je krijgt
-een bevestigingsstap in plaats van een ongedaanmaakstap. Daarna wordt de cache
-van de PR ongeldig gemaakt, gaat de status naar **Samengevoegd** en wordt een
-`PullRequestStatusChanged`-gebeurtenis gestart met status `merged`. Die
-gebeurtenis geeft de tijdelijke worktree vrij die de editorknop opende en start
-twee meegeleverde pipelines: **Stale repository cleanup**, dat de verouderde
-worktrees en gespreksmappen van de PR opruimt, en **Release notes**, dat een
-changelog-vermelding opstelt.
+Samenvoegen is onomkeerbaar en kan niet ongedaan worden gemaakt.
 
-:::note[De reviewruimte van de PR wordt niet automatisch gearchiveerd]
-Het automatisch archiveren van de gesprekken in de reviewruimte is gekoppeld aan
-een aparte `PrMerged`-domeingebeurtenis die niets in het product op dit moment
-uitzendt, dus de ruimte blijft na een merge zoals je hem achterliet. De
-dagelijkse opruimronde ruimt de worktree nog steeds op; verwijder de ruimte zelf
-als je hem uit de zijbalk wilt hebben.
-:::
+Wanneer de branch conflicteert, toont het zwevende paneel in plaats daarvan de conflicterende bestanden, en **AI de conflicten laten oplossen** geeft ze aan een agent in de chat van de PR.
+
+## Acties op falende controles
+
+**Opnieuw uitvoeren** start een mislukte of geannuleerde GitHub Actions-job van de laatste commit opnieuw; daarvoor heb je schrijftoegang tot de repository nodig en een GitHub-app met lees- en schrijfrechten voor Actions. **Alles oplossen met agent** zet een prompt over elke mislukte controle in het invoerveld van de pull request, zodat jij die kunt versturen.
 
 ## De PR aan reviewer-agenten overdragen
 
-Het ⋯-overloopmenu op het tabblad Overzicht bevat **Ask AI**, dat de meegeleverde
-`pr_review`-pipeline voor deze PR start. Het verschijnt alleen zolang de PR open
-is. Zie [AI-gestuurde review
-gebruiken](/nl-NL/handleiding/gidsen/ai-review/) voor wat de pipeline doet en hoe
-je de bevindingen publiceert, en
-[Review-compute](/nl-NL/handleiding/gidsen/review-compute/) voor het
-deterministische cohorten- en assenmodel.
-
-## Een externe PR reviewen
-
-Control Center importeert ook PR's die mensen buiten de app hebben geopend. De
-reviewflow hierboven is identiek. Externe PR's worden gedetecteerd door de
-PR-pollingdienst.
-
-## Problemen oplossen
-
-### Mijn pre-commit-hook is niet gedraaid
-
-Commits die je maakt in het paneel **Broncodebeheer** van de app slaan de Git-hooks van de repository over, zoals `git commit --no-verify` doet. De server draait Git op zijn eigen machine, in een boom die agents en pull requests kunnen wijzigen, dus hij draait nooit een programma dat de repository kiest. Draai de controles van de hook zelf, of vertrouw op CI.
+**Ask AI** in het menu van de PR start een AI-review van een open PR op het reviewniveau dat je kiest. Zie [AI-review gebruiken](/nl-NL/handleiding/gidsen/ai-review/) voor wat de review doet en hoe je de bevindingen publiceert.
 
 ## Gerelateerde gidsen
 
 - [AI-gestuurde review gebruiken](/nl-NL/handleiding/gidsen/ai-review/)
 - [Reviewer-agenten starten](/nl-NL/handleiding/gidsen/reviewers-starten/)
-- [Review-compute (cohorten en assen)](/nl-NL/handleiding/gidsen/review-compute/)
 - [Een codehost verbinden](/nl-NL/handleiding/gidsen/codehost-verbinden/)

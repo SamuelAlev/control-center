@@ -1,69 +1,116 @@
 ---
 title: Pipeline adımları
-description: Pipeline adım türleri, adım gövdesi anahtarları, bunların yapılandırması ve adım sonuçları için referans.
+description: Pipeline adım türleri, düğüm kitaplığı, adım gövde anahtarları, bunların yapılandırması ve adım sonuçları için başvuru.
 slug: tr-TR/kilavuz/referans/pipeline-adimlari
-sourceHash: 0d2876bc1ac359f4d2cfe94902bd5f924d19d5d5
+sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
 ---
 
 Bir pipeline adımının birbirinden bağımsız iki ekseni vardır:
 
 - **Tür** (`StepKind`) — motorun adımı tetikleyicilerine göre _nasıl zamanladığı_.
-- **Gövde anahtarı** (`BuiltInBodyKeys`) — adımın işini hangi kayıtlı gövde closure’ının _yürüttüğü_.
+- **Gövde anahtarı** — adımın işini hangi kayıtlı gövdenin _yürüttüğü_.
 
 ## Adım türleri
 
-`packages/cc_domain/lib/features/pipelines/domain/entities/step_kind.dart` içinde tanımlıdır.
-
 | Tür        | Zamanlama semantiği                                                                                                                                                                                                                      |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `trigger`  | Zorunlu giriş noktası — şablon başına tam olarak bir tane, her zaman ilk düğüm. Kendi başına hiçbir iş yapmaz; çalıştırmayı neyin başlattığı (elle / olay / zamanlama) ayrıca `PipelineTrigger` satırları olarak izlenir. Gövdesi etkisiz `pipeline.trigger`’dır. |
-| `listen`   | Tüm kaynak adımlar (`StepTrigger.sourceStepIds` içindekiler) tamamlandığında tetiklenir.                                                                                                                                                 |
-| `join`     | `waitForStepIds` içindeki tüm adımlar terminal duruma ulaştığında tetiklenir.                                                                                                                                                            |
-| `router`   | Koşullu dallanma — gövde `StepResult.route(key)` döndürür; bu yalnızca `routeKey`’i eşleşen alt kenarı tetikler, seçilmeyen dallar atlanmış olarak işaretlenir.                                                                          |
-| `forEach`  | `listen` gibi zamanlanır (tüm `sourceStepIds` tamamlandığında tetiklenir). Yinelemeyi yapan, kayıtlı `flow.forEach` gövdesidir; motor her öğe için bir alt adım üretmez.                                                                  |
-| `terminal` | Gövdesi olmayan zamanlayıcı nöbetçisi. Pipeline çalıştırması, bir terminal adım bittiğinde tamamlanır.                                                                                                                                     |
+| ---------- | -------------------- |
+| `trigger`  | Her tetikleyici başına bir başlangıç düğümü (elle, zamanlama, webhook veya olay). Hiçbir iş yapmaz; gövdesi `pipeline.trigger` adlı etkisiz bir işlevdir. Bir çalıştırma, onu başlatana eşleşen başlangıca girer ve diğerlerinin bağlantılarını yok sayar. |
+| `listen`   | Gelen her adım tamamlandığında çalışır. Gelen bir adım atlanırsa ya da bir yönlendirici başka bir dala giderse bu adım da atlanır. Düzenleyici buna **Şu durumda başlat: Gelen herhangi bir adım bittiğinde** der. |
+| `join`     | Beklediği her adım, atlananlar dahil, bir son duruma ulaştığında çalışır. Düzenleyici buna **Şu durumda başlat: Gelen her adım bittiğinde** der. |
+| `router`   | Koşullu dallanma: gövde bir yönlendirme anahtarı döndürür, yalnızca bu anahtara sahip giden kenar tetiklenir ve diğer dallar atlanır. |
+| `forEach`  | `listen` gibi zamanlanır. Yinelemeyi `flow.forEach` gövdesi yapar; motor her öğe için bir adım üretmez. |
+| `terminal` | Gövdesi olmayan zamanlayıcı nöbetçisi. Bir çalıştırma, tamamlanmış bir dal üzerinden bir terminal adıma ulaşıldığında tamamlanır. Düzenleyici bunu sizin için ekler ve bağlar. |
+
+## Düğüm kitaplığı
+
+Düzenleyicinin **Düğüm kitaplığı** bölümündeki girdiler; her birinin eklediği tür ve gövde ile birlikte. Tetikleyiciler kendi **Tetikleyiciler** bölümlerinde yer alır; bkz. [Pipeline tetikleyicilerini ayarlama](/tr-TR/kilavuz/nasil-yapilir/pipeline-tetikleyicileri/).
+
+| Palet kimliği | Ad | Grup | Tür | Gövde anahtarı |
+| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
+| `bash.script`            | Bash betiği                   | Kod          | listen   | `pipeline.bashScript` |
+| `bash.clonePr`           | PR dalını klonla              | PR incelemesi | listen   | `pipeline.bashScript` (hazır betik: önce `gh pr view`, ardından başlık dalının `gh repo clone` komutu) |
+| `messaging.createSpace`  | Konuşma aç                    | Mesajlaşma   | listen   | `messaging.createSpace` |
+| `prReview.comment`       | PR yorumu gönder              | PR incelemesi | listen   | `prReview.comment` |
+| `prompt.reviewer`        | İnceleyici (istem)            | PR incelemesi | listen   | `conversation.promptAgent` (inceleyici istemi hazır ayarı) |
+| `prompt.join`            | Birleştir (join)              | Ajanlar      | join     | `conversation.promptAgent` (birleştirme istemi hazır ayarı) |
+| `prompt.custom`          | Özel istem                    | Ajanlar      | listen   | `conversation.promptAgent` |
+| `goal.pursue`            | Bir hedef için çalış          | Ajanlar      | listen   | `goal.pursue` |
+| `messaging.postSpace`    | Alana gönder                  | Mesajlaşma   | listen   | `messaging.postSpace` |
+| `pipeline.notify`        | Bildirim gönder               | Mesajlaşma   | listen   | `pipeline.notify` |
+| `pipeline.condition`     | Koşul / anahtar (yönlendirici) | Akış ve mantık | router   | `pipeline.condition` (anahtar hazır ayarı) |
+| `condition.fileExists`   | Dosya varsa (yönlendirici)    | Akış ve mantık | router   | `pipeline.condition` (tek bir `fileExists` koşulu) |
+| `condition.anyOf`        | Herhangi bir dosya varsa (VEYA yönlendirici) | Akış ve mantık | router   | `pipeline.condition` (birden çok yol için `fileExists`) |
+| `condition.allOf`        | Tüm koşullar (VE yönlendirici) | Akış ve mantık | router   | `pipeline.condition` (`fileExists` koşullarının `and` ile birleşimi) |
+| `team.dispatch`          | Ekip dağıtımı                 | Ajanlar      | listen   | `team.dispatch` |
+| `human.gate`             | Onay kapısı                   | Akış ve mantık | listen   | `human.gate` |
+| `flow.forEach`           | Her biri için (eşleme)        | Akış ve mantık | forEach  | `flow.forEach` |
+| `flow.callPipeline`      | Alt pipeline'ı çağır          | Akış ve mantık | listen   | `flow.callPipeline` |
+| `repos.cleanup`          | Çalışma ağaçlarını temizle    | Akış ve mantık | listen   | `repos.cleanup` |
+| `backup.workspace`       | Çalışma alanını yedekle       | Akış ve mantık | listen   | `backup.workspace` |
+| `backup.deleteOlderThan` | Belirli bir süreden eski yedekleri sil | Akış ve mantık | listen   | `backup.deleteOlderThan` |
+
+Her iki bash girdisi de herkese açık bir demo sunucusunda gizlidir. Bash adımı içeren bir pipeline yalnızca bir çalışma alanı yöneticisi tarafından kaydedilebilir.
 
 ## Adım gövdeleri
 
-`BuiltInBodyKeys` içindeki sabitlerle anahtarlanan kayıtlı gövde closure’ları (`packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart`). 25 tanedir ve tümü aşağıda listelenmiştir. Aksi belirtilmedikçe yapılandırma, adımın `PipelineNodeConfig` öğesinden okunur (aşağıya bakın); “durum anahtarları” yürütme sırasında pipeline durumundan / tetikleyici yükünden okunur.
-
-`bodyKey`’i kayıtlı olmayan bir adım, şablon yüklenirken bir uyarı üretir ve ardından hiç çalışmaz — çalıştırmayı başarısız kılmaz. `trigger` ve `terminal` adımları bu uyarıdan muaftır: tetikleyici yine de etkisiz `pipeline.trigger` gövdesini çalıştırır; bir `terminal` adımının gövdesi yoktur.
+Kayıtlı 34 gövdenin tamamı aşağıda listelenmiştir. Aksi belirtilmedikçe yapılandırma, adımın `PipelineNodeConfig`'inden (aşağıya bakın) okunur; "durum anahtarları" ise yürütme sırasında pipeline durumundan ya da tetikleyici yükünden okunur. Kayıtlı olmayan bir gövdeyi adıyla anan bir adımı içeren bir pipeline kaydetmek `Step "<id>" uses unknown body "<key>".` hatasıyla başarısız olur.
 
 ### `pipeline.trigger`
 
-Zorunlu `trigger` düğümünün etkisiz gövdesi — hemen tamamlanır, böylece motor alt dinleyicilere dağılır. Yapılandırma yoktur.
+Bir `trigger` düğümünün etkisiz gövdesi: hemen tamamlanır, böylece motor o başlangıcın dinleyicilerine dağılır. Yapılandırma yoktur.
 
 ### `pipeline.bashScript`
 
 Ajansız kabuk adımı (`bash -c`). Betikteki `{{key}}` yer tutucuları, durum + tetikleyici yükünden kabuk için kaçışlanmış değerlerle değiştirilir.
 
-| Yapılandırma alanı | Açıklama                                      |
-| ------------------ | --------------------------------------------- |
+| Yapılandırma alanı  | Açıklama                                                        |
+| ------------ | ------------------------------------------------ |
 | `script`           | Yürütülecek kabuk komutu (zorunlu)            |
 | `outputKey`        | 0 çıkışında kırpılmış stdout’u alan durum anahtarı |
 
-Ana makinenin işletim sistemi sandbox’ı içinde, `cwd` `<cc_root>/pipelines/<pipelineRunId>/` (bir çalıştırmadaki tüm bash adımları tarafından paylaşılır) ile çalışır; sandbox’ı olmayan bir ana makinede adım başarısız olur. Sunucunun veri dizini ve `.env` dosyası okunamaz, git ve `gh` ana makine yapılandırmasını görmez ve `GH_TOKEN` / `GITHUB_TOKEN` yalnızca `repo_full_name` (durum ya da tetikleyici yükü) çalışma alanına bağlı bir GitHub deposunu adlandırdığında tek depoluk bir `read` token’ı taşır. Bu adımı içeren bir şablonu oluşturmak ya da düzenlemek için çalışma alanı yöneticisi gerekir. Ayrıca `<stepId>_runDir` değerini duruma yazar. Sıfırdan farklı çıkış, adımı stderr çıktısının sonuyla başarısız kılar.
+Ana makinenin işletim sistemi sandbox'ı içinde, cwd `<cc_root>/pipelines/<pipelineRunId>/`  ile çalışır (bir çalıştırmadaki tüm bash adımları tarafından paylaşılır); sandbox'ı olmayan bir ana makinede adım başarısız olur. Sunucunun veri dizini ve `.env` dosyası okunamaz, git ve `gh` ana makine yapılandırmasını görmez ve `GH_TOKEN` / `GITHUB_TOKEN` yalnızca `repo_full_name` (durum ya da tetikleyici yükü) çalışma alanına bağlı bir GitHub deposunu adlandırdığında tek depoluk bir `read` token’ı taşır. Bu adımı içeren bir pipeline oluşturmak ya da düzenlemek için çalışma alanı yöneticisi gerekir. Ayrıca `<stepId>_runDir` değerini duruma yazar. Sıfırdan farklı çıkış, adımı stderr çıktısının sonuyla başarısız kılar.
+
+### `messaging.createSpace`
+
+Bir çalıştırmanın ajan adımlarının çalıştığı alanı açar ve kimliğini `outputKey` altında yayımlar (yerleşikler ve palet `pipeline_space_id` kullanır). Ajan adımları bir odaya katılır, asla bir oda açmaz; bu nedenle odası olmayan bir ajan adımı gönderim sırasında başarısız olur.
+
+| Yapılandırma alanı / ekstralar | Açıklama |
+| ----------------------------- | ----------- |
+| `repoIds`                     | Çalışma kopyası alınacak depolar; `<repoId>` ya da `<repoId>@<branch>` biçiminde; `{{key}}` yer tutucularına izin verilir. Boş, hiçbirinin seçilmediği anlamına gelir |
+| `extras.allRepos`             | Çalışma alanındaki her deponun çalışma kopyasını alır |
+| `extras.agentIds`             | Odanın açıldığı ajanlar |
+| `extras.spaceName`            | Oda adı (varsayılan: düğümün etiketi); `{{key}}` destekler |
+| `extras.mode`                 | `chat`, `plan` veya `review` (varsayılan `review`): odanın kalıcı konuşmasının ve adımın orada, kendi adını vermeden açtığı her akışın modu |
+| `extras.createConversation`   | Ayrıca adlandırılmış bir konuşma açar (`extras.conversationTitle`), `pipeline_conversation_id` olarak yayımlanır. Varsayılan olarak kapalıdır |
+| `extras.awaitReady`           | Checkout'un tamamlanmasını bekler; ardından `repo_local_path` (tek depo) ve `space_repo_paths` değerlerini yazar |
+| `extras.readyTimeoutMs`       | Checkout için ne kadar beklenir (varsayılan 180 saniye) |
+| `extras.pathOutputKey`        | `repo_local_path` yerine checkout yolu için durum anahtarı |
+| `extras.spaceId`              | Var olan bir alanı yeniden kullanır, yenisini açmaz |
+| `extras.pr`                   | Tetikleyici yükünün adını verdiği pull request için, pull request'in kendi alanını kullanır |
+| `extras.hidden`               | Odayı kenar çubuğunun dışında tutar |
+
+Düzenleyicideki **Klonlanacak depolar** alanı boş seçimi tüm depolar olarak yorumlar; bu gövde ise `extras.allRepos` ayarlanmadıkça hiçbir depoyu checkout etmez. Dal yazılmadan tüm depolar seçildiğinde de boş bir seçim kaydedilir.
 
 ### `conversation.promptAgent`
 
-Genel istem ve gönderim düğümü: istemi işler, ajanı bir konuşmaya gönderir ve çalıştırma bitene kadar askıya alır. Ajanın `submit_output` yükü, `outputKey` altında duruma toplanır.
+Genel istem ve gönderim düğümü: istemi işler, ajanı odaya gönderir ve çalıştırma bitene kadar askıya alır. Ajanın `submit_output` yükü, `outputKey` altında duruma toplanır. Hiçbir değere çözülmeyen bir istem yer tutucusu adımı başarısız kılar ve eksik anahtarları adlandırır.
 
-| Yapılandırma alanı       | Açıklama                                                  |
-| ------------------------ | --------------------------------------------------------- |
+| Yapılandırma alanı  | Açıklama                                                        |
+| -------------------------- | ------------------------------------------------------------ |
 | `agentId`                | Gönderilecek çalışma alanına özel ajan UUID’si (zorunlu)  |
 | `prompt`                 | Yönerge metni; `{{key}}` yer tutucu değişimini destekler (zorunlu) |
 | `outputKey`              | Toplanan çıktı için durum anahtarı                        |
 | `outputSchema`           | Çıktının karşılaması gereken JSON Schema                  |
 | `label`                  | Tuvalde gösterilen insan okunur etiket                    |
-| `extras.spaceId`         | İçinde çalışılacak mevcut konuşma (varsayılan: gizli bir konuşma) |
-| `extras.conversationTitle` | O alan içindeki adlandırılmış akış (isteğe bağlı)       |
-| `extras.mode`            | Burada değil, odayı *açan* düğümde (`messaging.createSpace`) okunur. Varsayılan `review`. |
+| `extras.spaceId`           | Oda: çalıştırmanın kendi odası için `{{pipeline_space_id}}`, ya da var olan bir alan kimliği (zorunlu) |
+| `extras.conversationTitle` | O oda içindeki adlandırılmış akış (isteğe bağlı; yoksa tur odanın kalıcı konuşmasına düşer) |
+| `extras.mode`              | Bu adımın açtığı akışın modu (`chat`, `plan` veya `review`). Yoksa: çalıştırmanın kendi odasında odanın modu, o da yoksa `review` |
 
 ### `goal.pursue`
 
-Dayanıklı bir hedef başlatır (bkz. [Bir hedefi yürütme](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/)) ve hedef bitene kadar askıya alınır. Düzenleyici bunu **Pursue a goal** olarak gösterir. Yukarıdaki 25 hazır gövdeden biri değildir; onların yanına kaydedilir.
+Dayanıklı bir hedef başlatır (bkz. [Bir hedefi yürütme](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/)) ve hedef bitene kadar askıya alır. Düzenleyici bunu **Pursue a goal** olarak gösterir.
 
-| Yapılandırma alanı | Açıklama |
+| Yapılandırma alanı  | Açıklama                                                        |
 | ---------------------- | ----------- |
 | `agentId` | Hedefi süren ajan (zorunlu) |
 | `prompt` | Amaç; `{{key}}` yerine koymayı destekler (zorunlu) |
@@ -90,19 +137,19 @@ Router gövdesi — `config.extras` okur, bir koşulu değerlendirir ve `StepRes
 
 - **Koşul ağacı** (`extras.predicate`) — `"true"` / `"false"` olarak yönlendiren mantıksal bir ağaç. Her düğüm, bir `type` içeren bir haritadır:
   - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — listelenen yollardan herhangi biri diskte varsa true; `negate` bunu tersine çevirir; `recursive` alt dizinlerde de arar (`.git`, `node_modules`, `build`, `.dart_tool` atlanarak). Göreli yollar `state[baseKey]` (varsayılan `repo_local_path`) değerine göre çözümlenir; yoksa çalıştırma başına çalışma alanı dizinine göre.
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — operatörler: `equals`, `notEquals`, `contains`, `exists`, `notExists`, `gt`, `lt`; dosya sistemini değil, pipeline durumunu okur.
+  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — işleçler: `equals`, `notEquals`, `contains`, `exists`, `notExists`, `empty`, `notEmpty`, `gt`, `lt`; dosya sistemini değil, pipeline durumunu okur.
   - `{"type": "and" | "or", "of": [<predicate>, ...]}` — mantıksal gruplar.
   - `{"type": "not", "of": <predicate>}` — değilleme.
 - **Seçim** (`extras.switchKey`) — `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`; durum değerinin büyük/küçük harf ayrımı gözetmeksizin içerdiği ilk seçeneğe, aksi halde `default`’a yönlendirir.
 
-Düğümden çıkan kenarlar, döndürülen anahtarla eşleşmesi gereken bir `routeKey` taşır.
+Düğümden çıkan kenarlar, döndürülen anahtarla eşleşmesi gereken bir `routeKey` taşır. Seçilen anahtar ayrıca `<stepId>_route` olarak duruma yazılır.
 
 ### `prReview.comment`
 
 Birleştirilmiş bulguları ya da adımın kendi `extras.message`’ını GitHub PR istemcisi üzerinden bir PR inceleme yorumu olarak yayımlar.
 
 | Anahtar                 | Okunduğu yer        | Açıklama                                                              |
-| ----------------------- | ------------------- | --------------------------------------------------------------------- |
+| ------------------------- | --------------- | --------------------------------------------------- |
 | `repo_full_name`        | tetikleyici yükü    | `owner/repo` (zorunlu)                                                |
 | `pr_number`             | tetikleyici yükü    | PR numarası, pozitif bir tam sayı ya da sayısal dize (zorunlu)        |
 | `consolidated_findings` | durum               | Adımın `message`’ı yoksa yorum gövdesi                                |
@@ -121,21 +168,34 @@ Bir `message`, `{{key}}` yer tutucularını şöyle işler:
 
 ### `messaging.postSpace`
 
-`MessagingPort` üzerinden bir mesajlaşma alanına mesaj gönderir.
+Bir mesajlaşma alanına mesaj gönderir.
 
-| Durum anahtarı | Açıklama                                        |
-| -------------- | ----------------------------------------------- |
+| Durum anahtarı | Açıklama                      |
+| ----------- | ------------------------------------------------- |
 | `space_id`     | Hedef alan (zorunlu)                            |
 | `content`      | Mesaj gövdesi, durumdan olduğu gibi okunur (zorunlu) |
 
 Duruma `posted_space_id` ve `posted_at` yazar.
 
+### `pipeline.notify`
+
+Adım çalıştığında bir bildirim gönderir: çalıştırmayı başlatan kişiye ya da kimse başlatmadıysa (olay, zamanlama veya webhook başlatması) çalışma alanına. Düzenleyici bunu **Bildirim gönder** olarak gösterir; **Başlık** ve **Mesaj** alanlarıyla birlikte.
+
+| Yapılandırma alanı / ekstralar | Açıklama |
+| ----------------------- | ----------- |
+| `extras.title`          | Başlık; `{{key}}` destekler. Yoksa `label` değerine, o da yoksa "Pipeline tamamlandı" değerine düşer |
+| `extras.body`           | Mesaj; `{{key}}` destekler. Yoksa `prompt` değerine düşer |
+| `extras.prTab`          | `repo_owner` / `repo_name` (ya da `repo_full_name`) ve `pr_number` ile adı verilen pull request'in bu sekmesini açar; çalıştırma bir tane taşıdığında |
+| `extras.includeSpaceId` | Bildirimi durumdaki `review_space_id` ya da `space_id` ile bağlar |
+
+`notified`, `title` ve `body` değerlerini duruma yazar. Deneme çalıştırması hiçbir şey göndermez.
+
 ### `team.dispatch`
 
 Tek bir ajan yerine bütün bir ekibi gönderir, sonra üyelerin çalıştırmaları bitene kadar askıya alır.
 
-| Yapılandırma alanı                         | Açıklama                                                                                            |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| Yapılandırma alanı  | Açıklama                                                        |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `teamId`                                   | Gönderilecek çalışma alanına özel ekip (zorunlu; `agentId` ile birbirini dışlar)                     |
 | `prompt`                                   | Hedef metni; `{{key}}` yer tutucu değişimini destekler (zorunlu)                                     |
 | `dispatchMode`                             | `allParallel` (varsayılan — üye başına bir görev) veya `manager` (yalnızca lideri eşgüdüm için gönder) |
@@ -144,24 +204,48 @@ Tek bir ajan yerine bütün bir ekibi gönderir, sonra üyelerin çalıştırmal
 
 ### `human.gate`
 
-Onay kapısı. Onaylayan ajanı, kapı istemi ve bir `{decision, reason}` çıktı sözleşmesiyle bir konuşmaya (inceleme modu) gönderir, sonra onaylayan `submit_output` ile gönderene kadar askıya alır.
+Onay kapısı. Onaylayan ajanı, kapı istemi ve bir `{decision, reason}` çıktı sözleşmesiyle odaya gönderir, sonra onaylayan `submit_output` ile gönderene kadar askıya alır.
 
-| Yapılandırma alanı          | Açıklama                                                                       |
+| Yapılandırma alanı  | Açıklama                                                        |
 | --------------------------- | ------------------------------------------------------------------------------ |
 | `agentId`                   | Onaylayan ajan (zorunlu)                                                       |
 | `prompt`                    | Kapı istemi (isteğe bağlı; yoksa bir varsayılan kullanılır)                    |
-| `outputKey`                 | Toplanan `{decision, reason}` yükü için durum anahtarı                          |
+| `outputKey`                 | Toplanan `{decision, reason}` yükü için durum anahtarı (palet varsayılanı `approval_decision`) |
 | `outputSchema`              | Varsayılan olarak bir onay şeması (`decision`: `approved` / `rejected`, `reason`) |
 | `label`, `extras.spaceId`   | `conversation.promptAgent` ile aynı                                            |
 
-Kapı yalnızca `submit_output` üzerinden çözümlenir. `BuiltInBodyKeys.humanGate`, düğüm türü kitaplığı ve bir yerleşik şablonun istem metni, `approve_step` ve `reject_step` MCP araçlarını adlandırır; **bu araçların ikisi de** hiçbir paket veya kayıt defterinde yoktur.
+Aşağı akıştaki bir switch yönlendirici, `decision` üzerinden dallanabilir.
+
+### `flow.forEach`
+
+Bir durum koleksiyonu üzerinde eşleme / dağıtım: istemi her öğe için bir kez işler, sonra ajanı bu istemler birleştirilmiş olarak (`---` ayırıcılarıyla) **bir kez** gönderir ve o çalıştırma bitene kadar askıya alır. Boş bir koleksiyon hemen boş bir listeyle tamamlanır. Bu, öğe başına bir paralel gönderim değildir.
+
+| Yapılandırma alanı  | Açıklama                                                        |
+| -------------------- | --------------------------------------------------------------- |
+| `agentId`            | Öğe başına gönderilecek ajan (zorunlu)                          |
+| `prompt`             | Öğe başına istem; `{{key}}` yer tutucu değişimini destekler (zorunlu) |
+| `extras.iterableKey` | Koleksiyonu tutan durum anahtarı (zorunlu)                      |
+| `extras.itemKey`     | Geçerli öğenin istemde bağlandığı anahtar (varsayılan `item`)   |
+| `outputKey`          | Toplanan çıktı için durum anahtarı (liste değil, tek gönderim)  |
+| `extras.spaceId`     | `conversation.promptAgent` ile aynı                               |
+
+### `flow.callPipeline`
+
+Başka bir pipeline’ı alt çalıştırma olarak çalıştırır. Adım, alt çalıştırma terminal duruma ulaşana kadar askıya alınır; ardından alt çalıştırmanın son durumu `outputKey` altında birleştirilir. Başarısız ya da iptal edilmiş bir alt çalıştırma adımı başarısız kılar.
+
+| Yapılandırma alanı  | Açıklama                                                        |
+| ------------------- | --------------------------------------------------------------- |
+| `extras.pipelineId` | Çalıştırılacak alt pipeline (zorunlu; bir pipeline kendini çağıramaz) |
+| `inputKeys`         | Alt çalıştırmanın tetikleyici yüküne kopyalanan durum anahtarları |
+| `extras.inputs`     | Alt girdiler, ad → şablon olarak; tek başına bir `{{key}}` değeri değiştirmeden geçirir. Aynı adlı `inputKeys` değerine üstün gelir |
+| `outputKey`         | Alt çalıştırmanın birleştirilmiş son durumu için durum anahtarı (palet varsayılanı `subflow_result`) |
 
 ### `repos.cleanup`
 
 Bayat yalıtılmış çalışma ağaçlarını kaldırır; modunu tetikleyici yükünden seçer. Çalıştırmanın `dryRun` bayrağına uyar.
 
-| Durum anahtarı                 | Açıklama                                                                              |
-| ------------------------------ | ------------------------------------------------------------------------------------- |
+| Durum anahtarı | Açıklama                      |
+| ----------------------------- | ------------------------------------------------------------------------------------- |
 | `ticket_id`                    | O biletin çalışma ağaçlarını serbest bırakır                                          |
 | `repo_full_name` + `pr_number` | Geçici PR düzenleyici çalışma ağacını serbest bırakır                                 |
 | `space_id`                     | O konuşmanın çalışma ağaçlarını ve klasörünü yıkar                                    |
@@ -169,43 +253,37 @@ Bayat yalıtılmış çalışma ağaçlarını kaldırır; modunu tetikleyici y�
 
 `outputKey` (isteğe bağlı) bir özet dizesi alır.
 
-### `flow.forEach`
+### `backup.workspace`
 
-Bir durum koleksiyonu üzerinde eşleme / dağıtım: istemi her öğe için bir kez işler, sonra ajanı bu istemler birleştirilmiş olarak (`---` ayırıcılarıyla) **bir kez** gönderir ve o çalıştırma bitene kadar askıya alır. Boş bir koleksiyon hemen boş bir listeyle tamamlanır. Bu, öğe başına bir paralel gönderim değildir.
+Geçerli çalışma alanını yedekler ve yedeğin yolunu `outputKey` altına yazar. Çalışma alanı yedeklemesi olmayan bir ana makinede başarısız olur.
 
-| Yapılandırma alanı   | Açıklama                                                        |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId`            | Öğe başına gönderilecek ajan (zorunlu)                          |
-| `prompt`             | Öğe başına istem; `{{key}}` yer tutucu değişimini destekler (zorunlu) |
-| `extras.iterableKey` | Koleksiyonu tutan durum anahtarı (zorunlu)                      |
-| `extras.itemKey`     | Geçerli öğenin istemde bağlandığı anahtar (varsayılan `item`)   |
-| `outputKey`          | Toplanan çıktı için durum anahtarı (liste değil, tek gönderim)  |
+### `backup.deleteOlderThan`
 
-### `flow.callPipeline`
-
-Başka bir pipeline şablonunu iç içe bir alt adım olarak çalıştırır (alt pipeline, `parentPipelineRunId` ayarlanmış bir alt çalıştırma olarak çalışır). Adım, alt çalıştırma terminal duruma ulaşana kadar askıya alınır, ardından alt çalıştırmanın son durumu `outputKey` altında birleştirilir.
-
-| Yapılandırma alanı  | Açıklama                                                        |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.templateId` | Çalıştırılacak alt şablon (zorunlu; bir pipeline kendini çağıramaz) |
-| `inputKeys`         | Alt çalıştırmanın tetikleyici yüküne kopyalanan durum anahtarları |
-| `outputKey`         | Alt çalıştırmanın birleştirilmiş son durumu için durum anahtarı |
+Bu çalışma alanının, `extras.retentionDays` değerinden (pozitif tam sayı, varsayılan 30) eski yedeklerini siler ve neyi kaldırdığını `outputKey` altına yazar. Başka bir çalışma alanının yedeklerine asla dokunmaz.
 
 ### `code.index`
 
-Arka planda tree-sitter dizinleme: bir depoyu dolaşır, sembolleri/kenarları worker isolate’larında çıkarır ve bunları çalışma alanının kod grafiğine alır. İlerlemeyi adım çalıştırma satırına akıtır; kuru çalıştırmayı destekler. Tree-sitter ve dil bilgileri gerekli yerel bileşenlerdir — eksik bir dylib, sunucunun hiç açılmadığı anlamına gelir ve çalıştırma ortasında çözülemeyen bir dil bilgisi, adımı atlamak yerine başarısız kılar.
+Arka planda tree-sitter indeksleme: bir depoyu gezer, sembollerini ve kenarlarını çalışma alanı kod grafiğine alır ve ilerlemeyi adıma akıtır. Gramer yüklenemezse adım başarısız olur.
 
-| Durum anahtarı    | Açıklama                              |
+| Durum anahtarı | Açıklama                      |
 | ----------------- | ------------------------------------- |
 | `repo_id`         | Dizinlenecek depo (zorunlu)           |
 | `repo_local_path` | Checkout’un yerel yolu (zorunlu)      |
+
+### `skills.analyze`
+
+Çalışma alanına kurulu becerilerin tedarik zinciri taramasını çalıştırır ve her kararı kaydeder.
+
+### `meeting.inspect`
+
+Bir toplantının kaydının geride bıraktıklarını okur ve `meeting_summary` yönlendiricileri için `meeting_has_audio`, `meeting_can_diarize` ve `meeting_voice_profiles` değerlerini duruma yazar. Hiçbir şeyi değiştirmez.
 
 ### `meeting.diarize`
 
 Çevrimdışı konuşmacı diyarizasyonu. Toplantının saklanan sesini okur, konuşmacılara kümelendirir (`Person 1`, `Person 2`, …), transkript bölümlerini yeniden etiketler ve `transcript` durumunu yeniden yazar; ayrıca paralel `meeting.updateTranscript` adımı için `diarization_spans` üretir. Hiç ses saklanmadıysa veya modeller kurulu değilse transkripti değiştirmeden geçirir.
 
 | Durum anahtarı | Açıklama                      |
-| -------------- | ----------------------------- |
+| ------------- | ----------------------------- |
 | `meeting_id`   | Diyarize edilecek toplantı (zorunlu) |
 
 ### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
@@ -214,6 +292,8 @@ Toplantı özetini kalıcı hâle getiren deterministik gövdeler. Her biri, dur
 
 ### Diğer yerleşik gövdeler
 
+Bunlar yerleşik pipeline’lara ve üretilmiş orkestrasyonlara hizmet eder.
+
 | Gövde anahtarı                     | Açıklama                                                                                                                                                                                 |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `meeting.identifySpeakers`         | Toplantılar arası konuşmacı tanıma: diyarize edilmiş konuşmacıları kayıtlı ses profilleriyle eşleştirir ve güvenilir eşleşmeleri otomatik uygular. Profiller/gömlemler yoksa etkisizdir. |
@@ -221,14 +301,29 @@ Toplantı özetini kalıcı hâle getiren deterministik gövdeler. Her biri, dur
 | `meeting.assemblePlayback`         | Toplantının karışık oynatma parçasını, saklanan kanal başına WAV’lerden oluşturur. Hiç ses saklanmadığında etkisizdir.                                                                  |
 | `orchestration.markPhase`          | İş DAG’ının sonunda, çıktısı olmayan alt biletler için başarısızlık nöbetçileri yazar ve orkestrasyonu `synthesizing` durumuna geçirir.                                                   |
 | `orchestration.persistDeliverable` | Sentez çıktısını üst bilete yazar, onu tamamlar, teslimatı yayımlar ve orkestrasyonu `completed` olarak işaretler.                                                                       |
-| `orchestration.awaitApproval`      | Kısmi onay kapısı: adımın düğüm anahtarı orkestrasyonun onaylanmış kümesindeyse hemen tamamlanır; aksi halde sonraki bir onay onu sürdürene kadar askıya alınır. `extras.awaitApproval` ayarını yapan tek gövde budur; bu ayar, onu 24 saatlik askıya alınmış adım zaman aşımından muaf tutar. |
-| `messaging.createSpace`            | Şablonun geri kalanının içinde çalıştığı konuşmayı açar; bu konuşma, adımın `outputKey`’i altında yayımlanır (yerleşikler `pipeline_space_id` kullanır). Boş bir `repoIds` listesi hiçbir şeyi checkout etmez; `extras['allRepos']` tüm çalışma alanı depolarını checkout eder. `extras['createConversation']` (varsayılan olarak kapalı) ayrıca adlandırılmış bir akış açar. Bir ajan adımı bir odaya KATILIR ve asla bir oda açmaz; bu yüzden bu düğüm olmadan yapılan bir dağıtım, gönderim sırasında başarısız olur — ve bunu bir kez bağlamak, her birine bir tane sağlamak yerine tüm dağıtımın tek bir checkout paylaşması anlamına gelir. |
-| `prReview.finalize`                | PR inceleme şablonunun son adımı: biriken inceleme düğümlerini uzlaşma gruplarına ayırır ve PR başına kararı hesaplar.                                                                   |
-| `skills.analyze`                   | Bir çalışma alanında kurulu beceriler üzerinde beceri tedarik zinciri taramasını çalıştırır ve her kararı kaydeder.                                                                      |
+| `orchestration.awaitApproval`      | Kısmi onay kapısı: adımın düğüm anahtarı orkestrasyonun onaylanmış kümesindeyse hemen tamamlanır; aksi halde sonraki bir onay onu sürdürene kadar askıya alınır. 24 saatlik askıya alınmış adım zaman aşımından muaftır. |
+| `prReview.prepareContext`          | PR incelemesinin ilk adımı: `REVIEW.md` ve yol kurallarını yükler, diff'i önceki geçişlere göre kapsamlandırır, statik diff kurallarını çalıştırır ve hangi uzman incelemecilerin çalışacağına karar verir.          |
+| `prReview.coverage`                | İlk incelemecilerin neleri okuduğunu ve bulduğunu, hiç açılmamış değiştirilmiş dosyaları listeler ve boşluk incelemesinin çalışıp çalışmayacağına karar verir.                                                           |
+| `prReview.collectDismissed`        | Bu geçişte reddedilen kritik ve büyük bulguları listeler ve ikinci kontrolün çalışıp çalışmayacağına karar verir.                                                                                  |
+| `prReview.collectFindings`         | Doğrulayan lider için inceleme alanındaki her açık bulguyu listeler.                                                                                                                     |
+| `prReview.finalize`                | PR inceleme pipeline’inin son adımı: biriken inceleme düğümlerini uzlaşma gruplarına ayırır ve PR başına kararı hesaplar.                                                                                                                     |
+
+## Çalıştırma ve adım durumları
+
+| Durum          | Anlamı                                                                            |
+| ------------- | ------- |
+| **Beklemede** | Oluşturuldu, henüz başlamadı                        |
+| **Kuyrukta** | Yalnızca çalıştırmalar: pipeline’ın **Maks. paralel çalıştırma** sınırı dolu olduğu için tutulur |
+| **Çalışıyor** | Yürütülüyor                                         |
+| **Askıda** | Bir ajanı, bir kişiyi, bir hedefi ya da bir alt çalıştırmayı bekler; bir çalıştırma için, orkestrasyonunun maliyet sınırında da tutulur |
+| **Tamamlandı** | Başarıyla bitti                                    |
+| **Başarısız** | Bir hatayla sona erdi                               |
+| **Atlandı** | Yalnızca adımlar: bir yönlendirici başka bir dalı seçti, bir üst adım atlandı ya da `runWhen` karşılanmadı |
+| **İptal edildi** | Bir kişi ya da sistem tarafından durduruldu |
 
 ## Adım sonuçları
 
-Bir adım gövdesi bir `StepResult` döndürür (`packages/cc_domain/lib/features/pipelines/domain/entities/step_result.dart`). `failed` hariç tüm fabrikalar, pipeline durumuna birleştirilen isteğe bağlı bir `mutatedState` haritası kabul eder.
+Bir adım gövdesi bir `StepResult` döndürür. `failed` hariç tüm fabrikalar, pipeline durumuna birleştirilen isteğe bağlı bir `mutatedState` haritası kabul eder.
 
 | Fabrika                     | İmza                                                            | Açıklama                                                                  |
 | --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -243,7 +338,7 @@ Bir adım gövdesi bir `StepResult` döndürür (`packages/cc_domain/lib/feature
 
 Başarısız olan bir düğüm gövdesi için yeniden deneme davranışı (`PipelineNodeConfig.retryPolicy`; null yeniden denemeleri devre dışı bırakır).
 
-| Alan             | Tür      | Açıklama                                                                       |
+| Alan             | Tür                     | Açıklama                                                                                                                                                              |
 | ---------------- | -------- | ------------------------------------------------------------------------------ |
 | `maxAttempts`    | `int`    | İlk deneme dahil toplam deneme sayısı (3 = 1 deneme + 2 yeniden deneme); ≥ 1 olmalıdır |
 | `backoff`        | `String` | `linear` veya `exponential` (varsayılan)                                       |
@@ -251,15 +346,15 @@ Başarısız olan bir düğüm gövdesi için yeniden deneme davranışı (`Pipe
 
 ## PipelineNodeConfig
 
-Adım tanımının içinde taşınan düğüm başına yapılandırma (`packages/cc_domain/lib/features/pipelines/domain/entities/pipeline_node_config.dart`). Hem yerleşik hem de özel düğümler bu biçimi paylaşır; her gövde yalnızca ilgilendiği alanları okur.
+Adım tanımının içinde taşınan düğüm başına yapılandırma. Hem yerleşik hem de özel düğümler bu biçimi paylaşır; her gövde yalnızca ilgilendiği alanları okur.
 
 | Alan             | Tür                     | Açıklama                                                                                                                                                              |
-| ---------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `prompt`         | `String?`               | `{{key}}` yer tutucu değişimli istem şablonu                                                                                                                          |
 | `script`         | `String?`               | `{{key}}` yer tutucu değişimli bash betik gövdesi                                                                                                                     |
 | `agentId`        | `String?`               | Gönderilecek çalışma alanına özel ajan UUID’si                                                                                                                        |
 | `inputKeys`      | `List<String>`          | Bu düğümün girdi olarak tükettiği durum anahtarları                                                                                                                   |
-| `repoIds`        | `List<String>`          | `messaging.createSpace` düğümünün checkout ettiği depolar (`<repoId>` veya `<repoId>@<branch>`). Boş = hiçbiri; `extras['allRepos']` = tüm çalışma alanı depoları. Ajan adımlarında yok sayılır. |
+| `repoIds`        | `List<String>`          | `messaging.createSpace` düğümünün checkout ettiği depolar. Bir ajan adımında kaydedilmesi reddedilir |
 | `outputKey`      | `String?`               | Bu düğümün çıktısının yazıldığı durum anahtarı                                                                                                                        |
 | `label`          | `String?`               | Tuvalde gösterilen insan okunur etiket (varsayılan: adım kimliği)                                                                                                     |
 | `outputSchema`   | `Map<String, dynamic>?` | Çıktı değerinin karşılaması gereken JSON Schema (alt küme)                                                                                                            |
@@ -269,13 +364,20 @@ Adım tanımının içinde taşınan düğüm başına yapılandırma (`packages
 | `timeoutMs`      | `int?`                  | Düğüm gövdesi için milisaniye cinsinden duvar saati zaman aşımı; null = zaman aşımı yok                                                                               |
 | `teamId`         | `String?`               | Gönderilecek ekip (`team.dispatch` düğümleri); `agentId` ile birbirini dışlar                                                                                         |
 | `dispatchMode`   | `String?`               | Ekip yürütme modu: `allParallel` veya `manager`                                                                                                                       |
-| `extras`         | `Map<String, dynamic>`  | Serbest biçimli, gövdeye özgü yapılandırma (örn. `iterableKey`, `templateId`, koşul ağaçları)                                                                          |
+| `extras`         | `Map<String, dynamic>`  | Serbest biçimli, gövdeye özgü yapılandırma (örn. `iterableKey`, `pipelineId`, koşul ağaçları)                                                                          |
 
-Türetilmiş erişimciler: `spaceId` (`extras['spaceId']` — içinde çalışılacak mevcut konuşma), `createsConversation` (`extras['createConversation']`), `conversationTitle` (`extras['conversationTitle']`), `modeName` (`extras['mode']` — `chat` / `review` / `plan`, alanı açan düğümde okunur) ve `runWhen` (`extras['runWhen']` — karşılanmadığında düğümü atlar).
+Her gövdenin dikkate aldığı ekstralar:
+
+| Anahtar                | Açıklama |
+| ---------------------- | ----------- |
+| `extras.runWhen`       | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`. Adım yalnızca anahtarın değeri `in` içindeyse çalışır (listedeki `null`, eksik bir anahtarla eşleşir); aksi halde atlanmış olarak kaydedilir; `skippedOutput` `outputKey` altına yazılır ve `skippedReason` çalıştırmada gösterilir |
+| `extras.failedOutput`  | `continueOnFail` ile birlikte: adım başarısız olduğunda `{failed: true, error: …}` yerine `outputKey` altında bırakılan metin |
+| `extras.idempotent`    | `false`, yan etkisi tekrarlanmaması gereken bir adımı işaretler: adım çalışırken sunucu durduysa, yeniden çalıştırmak yerine çalıştırma başarısız olur |
 
 ## Ayrıca bkz.
 
 - [Pipeline’lar](/tr-TR/kilavuz/kavramlar/pipelinelar/)
-- [Bir pipeline şablonu oluşturun](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/)
+- [Bir pipeline oluşturun](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/)
 - [Pipeline tetikleyicilerini kurun](/tr-TR/kilavuz/nasil-yapilir/pipeline-tetikleyicileri/)
 - [Bir pipeline’ı elle çalıştırın](/tr-TR/kilavuz/nasil-yapilir/pipeline-calistirma/)
+- [Etki alanı olayları](/tr-TR/kilavuz/referans/alan-olaylari/): tetikleyici olayları ve gönderdikleri değişkenler

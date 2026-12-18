@@ -2,22 +2,14 @@
 title: Lägen
 description: Varför ett samtal, inte en agent, bär ett läge; vad vart och ett av de fyra lägena garanterar; och var den garantin är strukturell i stället för att bara stå i prompten.
 slug: sv-SE/handbok/koncept/lagen
-sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
+sourceHash: d22bc646fcc1266dd9a70197341bddf391e0b7a9
 ---
 
 ## Vad ett läge är
 
-Ett läge är en egenskap hos ett **samtal** och lagras som en kolumn på samtalets rad. Samtalen i en yta delar dess worktree men kan ändå vara i olika lägen: granskningssamtalen för en pull request förblir skrivskyddade medan samtalet som åtgärdar deras fynd får redigera, göra commits och pusha. En tråd startar i samma läge som samtalet den hänger på, och en fork behåller läget från sin källa. Samma agent kan därför vara i olika lägen i olika samtal samtidigt, och att växla ett samtals läge ändrar vad som händer på nästa tur utan att röra agenten eller samtalen bredvid.
+Ett läge är en egenskap hos ett **samtal**. Samtalen i en yta delar dess worktree men kan ändå vara i olika lägen: en pull requests granskningssamtal förblir skrivskyddade medan samtalet som åtgärdar deras fynd kan redigera, committa och pusha.
 
-Det finns exakt fyra: `chat`, `review`, `plan`, `orchestrate`. Själva enumen bär ingen policy. Allt ett läge garanterar deklareras en gång, i en **kapacitetsprofil**, som varje upprätthållandelager projicerar från:
-
-1. **Verktygsyta** – vilka verktyg som alls finns i det läget, uttryckt som en högsta godkännandenivå, en tillåtelselista, en neklista och en uppsättning avvisade effektklasser.
-2. **Obligatoriskt utdataverb** – vad körningen måste anropa för att ha levererat något.
-3. **Nekade effektklasser** – vad åtgärdsräckena avvisar rakt av.
-4. **Worktree-läge** – om worktreen får skrivas i. Det upprätthålls genom att de muterande verktygen tas bort från ytan, och det är det som gör att det håller på varje värd. Där värden har en OS-sandlåda formar samma läge dessutom filsystemets skrivregler – ett skrivskyddat läge monterar worktreen skrivskyddad – men det är en andra kopia av garantin, inte den som gör jobbet.
-5. **Systempromptblock** – en _genererad_ kapacitetsinledning härledd från den faktiskt materialiserade verktygslistan, plus handskriven vägledning.
-
-Varje upprätthållandelager projicerar från den enda profilen, så verktygsytan, räckena, worktree-läget och prompten kan inte gå isär.
+Det finns exakt fyra: `chat`, `review`, `plan` och `orchestrate`.
 
 ## De fyra lägena
 
@@ -25,63 +17,41 @@ Varje upprätthållandelager projicerar från den enda profilen, så verktygsyta
 
 Standardläget och det enda läget utan extra begränsningar: hela verktygsytan upp till utförandenivån, en skrivbar worktree, inga nekade effektklasser och inget slutförandekontrakt. Använd det för implementation, buggfixar, frågor om kodbasen och allt ad hoc.
 
-Notera etiketten: i composern visas läget som **"Agent"**, inte "Chatt".
-
 ### Plan – skrivskyddat, en leverans
 
 Planläget gör worktreen skrivskyddad och tar bort skrivverktygen från ytan helt och hållet, så begränsningen är strukturell i stället för påbjuden. Agenten läser, söker och researchar och levererar exakt en sak: ett `submit_plan`-anrop som bär en typad beroendegraf – ett mål plus noder med nycklar, titlar, beskrivningar och de nodnycklar som var och en är beroende av.
 
-Planen visas som en kompakt rad i samtalet och öppnar Plan Studio i en flik bredvid. Att godkänna den kompilerar grafen till en orkestrering, kör det genererade arbetet och ställer tillbaka samtalet där planen skapades till agentläge.
-
-Om en körning i planläge avslutas utan att någonsin anropa `submit_plan`, injicerar loopen först en puff som säger att planen inte finns förrän det anropet lyckas. Puffen tillåter uttryckligen en ärlig utgång av typen "här behövs ingen plan", eftersom planläget är en inställning på samtalet och en enkel fråga som ställs i det inte bör tvinga fram en falsk plan.
-
-:::note[Ett ouppfyllt kontrakt är inte en misslyckad körning]
-En körning som slutar utan sin plan registreras fortfarande med statusen `completed` – processen avslutades rent. Sanningen ligger i körningens livsstatus (`empty`), felfamilj (`silentRun`) och en sammanfattning som namnger det som inte producerades. Se [Livscykel för agentdispatch](/sv-SE/handbok/koncept/livscykel-agentdispatch/).
-:::
-
-Det finns en andra, separat väg ut: `exit_plan_mode`. Det är en hård godkännandegrind, inte ett utdataverb – en agent som anropar det i stället för `submit_plan` har inte levererat något. Det första anropet öppnar ett varaktigt `plan_exit`-godkännande och returnerar `pending`, och samtalet förblir skrivskyddat; upprepade anrop stannar i `pending` i stället för att öppna en andra grind. Först när godkännandet har beviljats växlar ett efterföljande anrop samtalet till chatt. En avvisning låter agenten öppna en ny begäran om en reviderad plan.
-
-För att själv lämna planläget växlar du dropdown-menyn i composern (eller Shift+Tab). `exit_plan_mode` avgörs av en agentkörning med MCP-verktyget `decide_approval`. Rader för "agentgodkännande" i inkorgen är något annat: bekräftelseprompter per tur från en körande agent.
-
 ### Granskning – skrivskyddat, inget kontrakt
 
-Granskningsläget är till för PR-granskning. Det gör worktreen skrivskyddad, kapar verktygsytan nedanför utförandenivån och tillämpar en kurerad tillåtelselista med gransknings-, ärende- och kommunikationsverktyg. En yta som öppnas för en pull request startar med sitt bestående samtal i granskningsläge, och granskarnas samtal öppnas också i granskningsläge. Samtalen som ändrar pull requesten (åtgärdar fynd, löser mergekonflikter) öppnas i chatt.
+Granskningsläget är till för PR-granskning. En yta som öppnas för en pull request startar med sitt stående samtal i granskningsläge, och granskarnas samtal öppnas i det också.
 
-Agentens utdata är strukturerade fynd – **granskningsnoder** – och, när en granskning finaliseras, ett **utfall**. En nod bär en typ (`bug`, `suggestion`, `recommendation`, `question` eller `ticket`), en prioritet från P0 (blockerar release) till P3 (trevligt att ha), en självskattad konfidens, ett valfritt ankare (fil plus ett radintervall; anteckningar som gäller hela repot har inget) och en livscykelstatus som går från `open` till `consensusReady` när en kollega – aldrig författaren – bekräftar den. Ett fynd vars prioritet eller konfidens saknas eller ligger utanför intervallet släpps vid läggränsen i stället för att förorena utfallet.
-
-Utfallet är Ship, Hold eller Block, och det görs bara _mer_ allvarligt av axelresultaten som vävs in i det: en grindad axel som misslyckades tvingar fram `block` och en grindad axel som inte kunde köras tvingar fram minst `hold`. Frånvaro av bevis gör aldrig en grind grön.
-
-Till skillnad från plan- och orkestreringslägena har granskning **inget slutförandekontrakt**. Fynd samlas genom `add_review_node` och publiceras av `finalize_review`, och båda får med rätta anropas noll gånger – en pipelineagent som kör i granskningsläge kan vara där för att slutföra ett ärende i stället.
+Agentens utdata är strukturerade fynd och, när en granskning slutförs, ett omdöme; se [AI-granskning](/sv-SE/handbok/koncept/ai-granskning/).
 
 ### Orkestrering – skrivskyddat, föreslår ett team
 
-Orkestreringsläget förvandlar ett mål till en plan för hela teamet. Precis som planläget är det skrivskyddat och kan inte skriva filer; ovanpå forskningsytan har det ett enda privilegierat verb, `propose_orchestration`, som avger ett strukturerat förslag: roller, ett träd av underärenden, ett syntessteg och en budget. Prompten namnger bara verktygen på ytan, så modellen slösar inte turer på att berätta om anställningar eller ärendearbete som den inte kan anropa.
+Orkestreringsläget förvandlar ett mål till en plan för hela teamet. Precis som planläget är det skrivskyddat och kan inte skriva filer; ovanpå forskningsytan har det ett enda privilegierat verb, `propose_orchestration`, som avger ett strukturerat förslag: roller, ett träd av underärenden, ett syntessteg och en budget.
 
-Inget i förslaget körs förrän du godkänner det. Vid godkännande anställer en deterministisk materialiserare agenterna, skapar ärendena och ett projekt och kör en genererad pipeline. Godkännande är förbehållet operatören: det finns inget MCP-verktyg för det, så en agent kan föreslå men aldrig godkänna sin egen plan. Agentinitierade omförslag begränsas av en nedkylningsperiod på två minuter, så på varandra följande omplaneringar avvisas och uppmanas att slås samman. Se [Orkestrering](/sv-SE/handbok/koncept/orkestrering/).
+Inget i förslaget körs förrän du godkänner det. Att godkänna är förbehållet operatören: en agent kan föreslå men aldrig godkänna sin egen plan. Se [Orkestrering](/sv-SE/handbok/koncept/orkestrering/).
 
-## Två regler värda att känna till
+## Regler som är bra att känna till
 
-**Ett läges eget utdataverb kan aldrig nekas.** `submit_plan` och `propose_orchestration` är låsta i verktygsytan och förhandsgodkända förbi både verktygsfiltret, godkännandegrinden och åtgärdsräckena, så autonomivredet per yta kan inte tysta ett läges leverans. Harnessens `ask_user` är låst av samma skäl: det _är_ sättet en körning når operatören, så att grinda det skulle låsa en körning som behöver fråga något. Det ligger på läsnivå, så varje skrivskyddat läge behåller det, och det är undantaget från godkännandeomslaget – en prompt framför en prompt misslyckas stängt när ingen godkännare är ansluten, vilket skulle neka en agent själva akten att fråga.
+**Ett lägets egna utdataverb kan aldrig nekas.**
 
-**Skrivskyddade lägen nekar inte nätverksåtkomst eller hemligheter.** Effektklasserna som granskning, plan och orkestrering avvisar är de som förändrar världen: filradering, skrivningar utanför worktreen, commits, pushar, skapande och publicering av PR:er, skrivningar vid leverantörssynkronisering, paketinstallationer, processstart, mutation av arbetsytan och styrning av stationer. Utgående nätverkstrafik och åtkomst till hemligheter ligger kvar på sina standardvärden med avsikt – research är hela poängen med ett skrivskyddat läge.
+**Skrivskyddade lägen nekar inte nätverksåtkomst eller hemligheter.** Utgående nätverkstrafik och åtkomst till hemligheter ligger kvar på sina standardvärden med avsikt – forskning är hela poängen med ett skrivskyddat läge.
 
-**Kodläget vidgar aldrig ett läge.** Lägets verktygsfilter tillämpas först, och ett `repl`-skript i [Kodläge](/sv-SE/handbok/koncept/kodlage/) kan bara anropa de verktyg som finns kvar efter det, genom samma grind som ett direkt anrop. Lägets fästa verb (dess utdataverb, `exit_plan_mode`, `ask_user`) och dess egen loop (granskningsnodverben i granskningsläget) anropas alltid direkt, så en körning behöver aldrig skriva ett skript för att leverera sitt resultat eller ställa en fråga. I [vibe-läget](/sv-SE/handbok/how-to-guider/styr-bakgrundsworkers/) behåller den styrande körningen bara läsverktyg och inga verktyg som bara anropas från skript, så dess skript når bara dem.
+**Kodläget vidgar aldrig ett läge.** Lägets verktygsfilter tillämpas först, och ett [kodläge](/sv-SE/handbok/koncept/kodlage/)-skript `repl` kan anropa bara de verktyg som finns kvar efter det, genom samma grind som ett direkt anrop.
 
 ## Att välja och byta läge
 
-Lägesmenyn i composern erbjuder **tre** alternativ: Agent (chatt), Plan och Orkestrera. `review` är **inte valbart av användaren** – det sätts av systemet på en pull requests granskningssamtal och av pipelinesteg. Ett samtal du öppnar själv startar i Agent.
+Lägesmenyn i composern erbjuder **tre** alternativ: Agent (chatt), Plan och Orkestrera. `review` är **inte valbart av användaren** – det sätts av systemet på en pull requests granskningssamtal och av pipelinesteg. Shift+Tab växlar mellan Agent och Plan, och `/plan` byter till Plan. Ett lägesbyte träder i kraft från nästa tur.
 
-En pipelinenod sätter ett läge med nyckeln `extras['mode']` (`chat`, `review` eller `plan`). Nyckeln kräver exakt matchning: varje annan stavning – inklusive `orchestrate` – ignoreras tyst. På noden som **öppnar en yta** anger nyckeln läget för ytans bestående samtal och för varje samtal som ett steg i samma körning öppnar i ytan utan ett eget läge (`review` när noden inte anger något). På ett agentsteg är nyckeln läget för samtalet som steget öppnar, så en yta kan rymma ett skrivskyddat researchsamtal bredvid ett skrivbart. Ett steg som öppnar ett samtal i en yta som dess körning inte öppnade, till exempel en yta för en pull request, får `review` om det inte anger ett läge. Ett steg som skriver i ett samtal det inte öppnade lämnar det samtalets läge orört, och en omkörning som återanvänder ett stegs samtal sätter det tillbaka till stegets läge.
-
-Själva upplösningen är enkel. Dispatcharen läser `mode`-kolumnen på körningens samtal; en dispatch utan samtal – en engångskörning, ett CLI-anrop eller ett samtals-id från en annan arbetsyta, som helt enkelt inte finns i den här arbetsytans databasfil – löses upp till `chat`. Ett lägesbyte gäller från nästa tur.
+En pipeline anger ett läge med nodens nyckel `extras['mode']` (`chat`, `review` eller `plan`; alla andra värden, `orchestrate` inräknat, ignoreras). Se [Pipelinesteg](/sv-SE/handbok/referens/pipeline-steg/).
 
 ## Var garantin faktiskt håller
 
-Ett läges verktygsyta byggs och upprätthålls av den **inbyggda harnessen**. Det är den enda transporten som kan göra ett verktyg osynligt i stället för bara nekat, grinda varje anrop innan det körs och observera ett slutförandekontrakt.
+Ett lägets verktygsyta byggs och tillämpas av den **inbyggda harnessen**.
 
-På transporten Claude Code skickas ett läge som inte är chatt vidare som `--permission-mode plan`. Claude följer det av konvention; dess egna läs-, skriv- och redigeringsverktyg körs osedda och dess shellkommandon kontrolleras bara av en hook som läser kommandoraden. För den transporten är läget vägledning, inte en gräns från Control Center – se [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/).
-
-Tillåtelselistorna begränsar verktyg på skrivnivå och uppåt. Den inbyggda harnessens läsnivå når fortfarande verktyg som ingen lista namnger; på Claude Code nekas ett verktyg som tillåtelselistan utelämnar, oavsett om servern har det eller inte.
+På transporten Claude Code skickas ett läge som inte är chatt som `--permission-mode plan`, vilket Claude följer av konvention. Dess skal-, filskrivnings- och webbverktyg prövar fortfarande handlingsreglerna via en hook, och dess läsningar begränsas bara av OS-sandlådan, men Control Center kan inte dölja ett verktyg för den eller hålla den till en leverans. När så är fallet visar en märkning bredvid lägesmenyn det. Se [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/).
 
 ## Relaterade koncept
 

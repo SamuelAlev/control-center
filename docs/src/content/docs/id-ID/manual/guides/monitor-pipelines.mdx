@@ -2,165 +2,58 @@
 title: Pantau eksekusi pipeline
 description: Tangani antrean eksekusi, baca graf dan panel langkah sebuah eksekusi, serta pulihkan dari langkah yang gagal atau macet.
 slug: id-ID/panduan-pengguna/panduan-praktis/pantau-pipeline
-sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
+sourceHash: 5a075274547e61600db20798be85b15659850540
 ---
 
-Halaman ini membahas semua hal setelah sebuah eksekusi dimulai: menemukannya,
-membaca apa yang dilakukan setiap langkah, dan membuat eksekusi yang gagal
-berjalan lagi. Untuk memulainya, lihat
-[Jalankan pipeline secara manual](/id-ID/panduan-pengguna/panduan-praktis/jalankan-pipeline/).
+Untuk memulai run, lihat [Jalankan pipeline secara manual](/id-ID/panduan-pengguna/panduan-praktis/jalankan-pipeline/).
 
 ## Menemukan eksekusi
 
-1. Klik **Pipeline** di bilah sisi ruang kerja. Layar ini adalah antrean
-   eksekusi ruang kerja — semua eksekusi, terbaru lebih dulu.
-2. Gunakan rel kiri untuk memfilter. Ada tepat tiga filter, masing-masing dengan
-   jumlah langsung: **Semua**, **Berjalan**, **Gagal**.
-3. Telusuri tabel dengan <kbd>↑</kbd>/<kbd>↓</kbd> (atau <kbd>j</kbd>/<kbd>k</kbd>)
-   dan tekan <kbd>Enter</kbd> untuk membuka eksekusi yang sedang difokuskan.
-   Mengklik baris melakukan hal yang sama.
+1. Klik **Pipeline** di bilah sisi ruang kerja. Layar ini memuat setiap run di ruang kerja, terbaru lebih dulu.
+2. Saring dengan **Semua**, **Berjalan**, atau **Gagal** di bilah kiri.
+3. Telusuri tabel dengan <kbd>↑</kbd>/<kbd>↓</kbd> (atau <kbd>j</kbd>/<kbd>k</kbd>) dan tekan <kbd>Enter</kbd> untuk membuka run yang sedang difokuskan, atau klik baris.
 
-Setiap baris menampilkan glif tentang bagaimana eksekusi dimulai (ikon putar untuk
-manual; glif berkas untuk pemantauan graf kode; selain itu pemicu otomatis).
-Keterangan yang muncul saat kursor diarahkan menyebutkan pemicunya — **Manual**,
-**PR dipublikasikan**, **Perubahan file**, dan seterusnya — dan, untuk eksekusi
-pemantauan, berkas mana yang berubah. Lalu nama pipeline, lencana status, durasi
-aktif (atau posisi antrean untuk eksekusi `queued`) dan berapa lama sejak
-percobaan ini dimulai. Durasi aktif tidak menghitung jeda menganggur saat berhenti
-lalu mulai ulang, jadi bukan rentang waktu sebenarnya.
+Arahkan kursor ke ikon di awal baris untuk melihat apa yang memulai run. Run yang antre menampilkan posisinya dalam antrean, bukan durasi.
 
-Tidak ada filter untuk eksekusi yang selesai, ditangguhkan, atau dibatalkan,
-tidak ada filter per templat, tidak ada jendela waktu, dan tidak ada tampilan
-riwayat eksekusi per templat. Membandingkan eksekusi dari satu templat berarti
-menelusuri antrean untuk mencari namanya.
+## Baca run
 
-## Membaca detail eksekusi
+Bagian atas halaman run menampilkan waktu mulai, durasi aktif, kemajuan langkah (“3 dari 7 langkah”), langkah tempat run gagal beserta alasannya, serta **Coba lagi** dan **Hapus**. Setelah run dicoba ulang, tombol jam di sebelahnya mencantumkan percobaannya; pilih salah satu untuk melihat run sebagaimana percobaan itu meninggalkannya, dan **Percobaan terbaru** untuk kembali.
 
-Halaman sebuah eksekusi terdiri atas dua bagian bertumpuk.
+Di bawahnya, grafik menampilkan status dan durasi setiap langkah, serta biaya agennya sejauh ini. Pilih sebuah langkah untuk membuka panelnya:
 
-**Strip meta** memuat waktu mulai, durasi aktif, kemajuan langkah
-("3 dari 7 langkah"), ringkasan kegagalan yang menyebutkan langkah yang gagal
-beserta alasannya, dan tindakan **Coba lagi** serta **Hapus**. Setelah sebuah
-eksekusi dicoba ulang, tombol jam di sebelahnya menampilkan daftar percobaannya,
-yang terbaru di atas, masing-masing dengan cara berakhirnya, waktu mulainya, dan
-lama aktifnya. Pilih percobaan sebelumnya untuk melihat halaman seperti yang
-ditinggalkan percobaan itu: setiap langkah menampilkan eksekusinya pada percobaan
-itu, langkah yang pertama kali dicapai oleh percobaan yang lebih baru tidak
-digambar sebagai sudah berjalan, dan biaya disembunyikan. **Percobaan terbaru**
-kembali ke eksekusi seperti keadaannya sekarang. Percobaan yang dibuat sebelum
-catatan percobaan mulai ada tidak didaftarkan.
+- Kotak **Error** saat langkah gagal, atau **Dilewati** beserta alasannya.
+- **Dimulai**, **Selesai**, **Durasi** dan, setelah percobaan ulang, **Percobaan sebelumnya**.
+- **Input** dan **Output**. Untuk langkah agen, **Output** adalah yang diserahkan agen dengan `submit_output`; untuk langkah bash, stdout skrip.
+- **Aktivitas agen**: satu kartu per run agen dengan statusnya, biayanya, dan transkrip langsung dari penalarannya, panggilan alat, dan balasannya.
 
-**Kanvas graf** menggambar templat dengan status dan durasi langsung setiap node.
-Node yang langkahnya mengirim agen juga menampilkan biaya agen tersebut sejauh ini,
-dan angkanya berubah selama langkah itu berjalan. Memilih sebuah node akan membuka
-panel langkahnya, yang mendaftar percobaan sebelumnya dari langkah yang dicoba ulang.
-
-### Status eksekusi dan langkah
-
-| Status            | Arti                                              |
-| ----------------- | ------------------------------------------------- |
-| **Menunggu**      | Dibuat, belum dimulai                             |
-| **Dalam antrean** | Diterima tetapi ditahan: batas paralel maksimum templat ini penuh; belum ada baris langkah |
-| **Berjalan**      | Sedang dieksekusi                                 |
-| **Ditangguhkan**  | Menunggu sesuatu dari luar — normal, bukan macet  |
-| **Selesai**       | Selesai dengan sukses                             |
-| **Gagal**         | Berakhir dengan galat                             |
-| **Dibatalkan**    | Dihentikan oleh pengguna atau oleh sistem         |
-
-Langkah memiliki status-status itu tanpa **Dalam antrean**, ditambah
-**Dilewati**, untuk cabang yang tidak diambil router (beserta keturunan yang
-karenanya tidak lagi terjangkau).
-
-**Ditangguhkan** adalah tempat sebagian besar umur sebuah langkah agen
-dihabiskan: agen yang dikirim atau gerbang persetujuan menahan langkah itu
-sampai pekerjaannya selesai. Dua jaring pengaman mesin menggagalkan seluruh
-eksekusi alih-alih melanjutkannya: langkah yang ditangguhkan lebih lama daripada
-24 jam (`extras.awaitApproval` — badan `orchestration.awaitApproval` —
-dikecualikan; `human.gate` tidak) dan langkah non-idempoten yang sedang
-berjalan ketika server berhenti.
-
-Langkah **Pursue a goal** juga dikecualikan dari cadangan 24 jam: ia tetap **Ditangguhkan** selama tujuannya bekerja, dan halamannya menautkan ke tujuan itu. Seluruh run juga bisa ditangguhkan karena orkestrasinya mencapai batas biayanya; halaman run lalu menampilkan berapa yang sudah dibelanjakan dari batas itu dan, bagi peminta run, **Naikkan batas**.
-
-## Memeriksa sebuah langkah
-
-Pilih node di kanvas. Panel langkah menampilkan, secara berurutan:
-
-- Kotak **Error** saat langkah gagal, atau kotak **Dilewati** beserta alasannya
-  saat langkah dilewati.
-- **Dimulai**, **Selesai**, dan durasi.
-- **Branch** — indeks cabang, untuk cabang paralel.
-- **Lihat percakapan** — melompat ke percakapan tempat langkah dijalankan.
-  Percakapan pipeline disembunyikan dari bilah sisi, jadi ini satu-satunya cara
-  masuk.
-- **Input** dan **Output**, sebagai JSON yang dapat dilipat.
-- **Aktivitas agen** — satu ubin per eksekusi agen yang dikirim langkah
-  tersebut, dengan status, ringkasan, durasi, dan biayanya.
-
-Untuk langkah agen, **Output** adalah payload terstruktur yang dikirim agen
-melalui `submit_output`, bukan prosanya. Jejak penalaran berada di **Aktivitas
-agen** dan di percakapan yang ada di balik **Lihat percakapan**.
-
-Untuk langkah bash, **Output** adalah stdout yang telah dipangkas dan ditulis
-skrip saat keluar dengan kode 0. Keluar dengan kode bukan nol menggagalkan
-langkah dengan ekor stderr sebagai pesan galatnya.
+**Ditangguhkan** adalah hal yang wajar: langkah agen atau gerbang persetujuan menunggu di sana sampai pekerjaannya selesai. Langkah yang ditangguhkan lebih dari 24 jam membuat run gagal, kecuali persetujuan orkestrasi atau langkah **Pursue a goal**, yang tertaut ke tujuannya melalui **Buka tujuan**. Run yang ditahan pada batas biaya orkestrasinya menampilkan biaya yang sudah dikeluarkan; orang yang diwakilinya dapat menekan **Naikkan batas**. Lihat [Langkah pipeline](/id-ID/panduan-pengguna/referensi/langkah-pipeline/) untuk setiap status yang dapat dimiliki langkah.
 
 ## Memulihkan eksekusi yang gagal
 
-1. Baca ringkasan kegagalan di strip meta; ringkasan itu menyebutkan langkah
-   yang gagal. Kotak **Error** di panel langkah memuat pesannya.
-2. Periksa **Input** langkah — kunci state yang hilang atau salah ejaan adalah
-   penyebab paling umum. Langkah prompt-agent langsung gagal dan menyebutkan
-   placeholder yang belum terselesaikan; langkah bash merendernya sebagai string
-   kosong dan tetap berjalan, yang biasanya baru muncul satu langkah kemudian.
-3. Untuk langkah agen, buka **Lihat percakapan** dan baca apa yang sebenarnya
-   dilakukan agen.
-4. Tekan **Coba lagi** di strip meta. Langkah yang selesai dan dilewati
-   mempertahankan outputnya; semua yang lain dihapus lalu dieksekusi ulang, dan
-   eksekusi kembali berjalan. Penghitung durasi dimulai ulang untuk percobaan ini,
-   dan percobaan yang Anda coba ulang tetap ada di menu percobaan.
+1. Baca kegagalannya di halaman run dan kotak **Error** pada langkah tersebut.
+2. Periksa **Input** langkah. Kunci state yang salah ejaan atau hilang adalah penyebab yang paling umum: langkah prompt gagal dan menyebutkan placeholder yang belum terselesaikan, sedangkan langkah bash berjalan dengan placeholder itu kosong.
+3. Untuk langkah agen, baca **Aktivitas agen**-nya.
+4. Perbaiki pipeline bila perlu, lalu tekan **Coba lagi**. Langkah yang selesai dan yang dilewati mempertahankan output-nya; langkah lainnya dijalankan ulang.
 
-Penyebab umum yang layak diperiksa lebih dahulu:
+**Coba lagi** hanya muncul pada run yang gagal atau dibatalkan. Penyebab umum:
 
-- **Batas waktu** — langkah melewati **Batas waktu (ms)**-nya. Ingat, kolom itu
-  dalam milidetik.
-- **Kesalahan skrip** — perintah bash keluar dengan kode bukan nol, atau `bash`
-  tidak ada di `PATH` host server.
-- **Validasi skema** — payload `submit_output` milik agen tidak memenuhi skema
-  output langkah.
-- **Placeholder yang belum terselesaikan** — `{{key}}` yang dirujuk langkah
-  prompt-agent tidak pernah ditulis di hulu. Pesan galatnya menyebutkan setiap
-  kunci yang belum terselesaikan.
-- **Badan yang tidak terdaftar** — langkah yang kunci badannya tidak terdaftar
-  memberi peringatan saat templat dimuat lalu tidak pernah dieksekusi.
+- **Batas waktu**: langkah melewati **Batas waktu (ms)**-nya, yang satuannya milidetik.
+- **Kesalahan skrip**: perintah bash keluar dengan kode bukan nol, atau `bash` tidak ada di `PATH` server.
+- **Validasi skema**: output agen tidak cocok dengan **Skema output (JSON)** langkah.
+- **Tidak ada ruang**: langkah agen tidak memiliki ruang untuk bekerja; tambahkan node **Open conversation** sebelumnya.
 
-:::caution[Coba lagi hanya berfungsi pada eksekusi yang gagal atau dibatalkan]
-Tombol **Coba lagi** hanya ditampilkan ketika eksekusi berstatus `failed` atau
-`cancelled`. Untuk status lainnya, mesin langsung berhenti.
-:::
+## Hentikan run
 
-## Menghentikan langkah yang macet
-
-Pilih langkah yang sedang berjalan dan tekan tombol **Hentikan yang berjalan**
-di header panel langkah. Ini mematikan proses langkah tersebut, menandai langkah
-gagal sehingga menggagalkan seluruh eksekusi — setiap cabang saudara yang masih
-terbuka ditutup bersamanya.
-
-Tidak ada kontrol pembatalan eksekusi di layar ini. `pipeline.cancel` ada sebagai
-operasi RPC dan mesin mengimplementasikannya, tetapi tidak ada apa pun di UI
-pipeline yang memanggilnya; **Hentikan yang berjalan** pada sebuah langkah, atau
-**Hapus** pada eksekusinya, adalah satu-satunya cara menghentikan yang tersedia.
+Tidak ada tombol batal. Pilih langkah yang sedang berjalan dan tekan **Hentikan yang berjalan** di panelnya: langkah itu gagal, dan run-nya ikut gagal. **Hapus** menghapus run.
 
 ## Melacak biaya
 
-Biaya dilaporkan per langkah, pada node langkah di graf dan pada setiap ubin di
-bawah **Aktivitas agen**. Biaya sebuah langkah mencakup seluruh percobaannya. Tidak
-ada total eksekusi di halaman detail dan tidak ada kolom biaya di antrean eksekusi,
-jadi membandingkan biaya dua eksekusi berarti menjumlahkan langkah-langkahnya.
+Setiap langkah pada grafik menampilkan biayanya, termasuk percobaan ulang, dan setiap kartu **Aktivitas agen** menampilkan biaya run-nya. Tabel run tidak memiliki kolom biaya.
 
 ## Panduan terkait
 
 - [Jalankan pipeline secara manual](/id-ID/panduan-pengguna/panduan-praktis/jalankan-pipeline/)
-- [Buat templat pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/)
+- [Buat pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/)
 - [Kelola biaya](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/)
 - [Referensi jenis langkah pipeline](/id-ID/panduan-pengguna/referensi/langkah-pipeline/)
 

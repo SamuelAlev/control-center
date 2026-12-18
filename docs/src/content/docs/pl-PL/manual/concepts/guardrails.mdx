@@ -2,84 +2,59 @@
 title: Guardraile — jedna polityka dla każdej mutującej akcji
 description: Dlaczego Control Center prowadzi każdy efekt uboczny agenta przez jeden silnik allow/prompt/deny, dlaczego taksonomia ActionClass celowo pozostaje mała i co tak naprawdę zmienia suwak autonomii.
 slug: pl-PL/podrecznik/koncepcje/guardraile
-sourceHash: bb98b2ca26ae104ab7701d4d381cd5c41d25d32f
+sourceHash: a2ef3ba771a3ecea9a3984566e6e79e5ecae77f6
 ---
 
-Agenty w Control Center mogą usuwać pliki, wypychać gałęzie, publikować pull
-requesty i wywoływać zewnętrzne API. Każda z tych akcji to inny _rodzaj_
-ryzyka, a przez długi czas politykę miała tylko jedna z nich — polecenia
-powłoki. Guardraile odpowiadają w jednolity sposób na jedno pytanie, dotyczące
-każdej mutującej akcji, jaką może podjąć agent, niezależnie od tego, który
-runtime lub które narzędzie ją proponuje: **czy jest dozwolona, czy wymaga
-zatwierdzenia, albo czy jest odrzucona?**
+Agenty w Control Center mogą usuwać pliki, wypychać gałęzie, publikować pull requesty i wywoływać zewnętrzne API. Guardraile odpowiadają w jednolity sposób na jedno pytanie, dotyczące każdej mutującej akcji, jaką może podjąć agent, niezależnie od tego, który runtime lub które narzędzie ją proponuje: **czy jest dozwolona, czy wymaga zatwierdzenia, albo czy jest odrzucona?**
 
 ## Jeden silnik, każdy punkt kontrolny
 
-Silnik polityki jest dokładnie jeden. Odpytuje się go w każdym punkcie, w
-którym akcja może opuścić system: w rejestrze narzędzi wbudowanego harnessu,
-w bramie dyspozytora MCP po stronie serwera i przy mutacjach operacji na
-repozytoriach. Reguła zapisana raz obowiązuje więc zarówno wbudowany runtime,
-jak i zewnętrzne CLI agentów — nie ma drugiej, cichszej ścieżki wokół niej.
-Reguła może też dopasować prefiks polecenia zamiast klasy akcji; obie postacie
-znajdują się w tym samym magazynie.
+Istnieje dokładnie jeden silnik reguł. Jest konsultowany wszędzie tam, gdzie akcja może opuścić system: w narzędziach wbudowanego agenta, w narzędziach, które Control Center udostępnia Claude Code, we własnej powłoce Claude Code oraz w narzędziach zapisu plików i sieci (przez hook), w bramie wypychania oraz w operacjach, które ludzie wykonują w aplikacji. Reguła zapisana raz obowiązuje więc każdy adapter, a wywołanie ze skryptu [trybu kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/#zatwierdzenia-i-pytania) przechodzi przez tę samą bramkę co wywołanie bezpośrednie.
 
-Silnik nie zastępuje jednak sandboxa systemu operacyjnego i sandbox nie
-zastępuje jego. Odpowiadają na różne pytania: guardraile decydują, czy
-wywołanie, które Control Center widzi, może w ogóle się wydarzyć, a sandbox
-ogranicza, gdzie może dotrzeć powstały proces. `cc_server` stosuje sandbox
-tam, gdzie host oferuje backend — ale [Windows nie oferuje żadnego, a Linux
-wymaga `bwrap` i `socat`](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/). Na takich hostach
-startują tylko uruchomienia właściciela serwera, chyba że właściciel wyłączył sandbox dla wszystkich opcją `--sandbox off`. Dla każdego uruchomienia, które startuje bez sandboxa, guardraile są najzewnętrzniejszą warstwą egzekwowania, a nie polityką posadowioną na podłodze — warto o tym wiedzieć, decydując, jak liberalne ma być ustawienie.
-
-### Wywołania wykonywane przez skrypt
-
-[Skrypt trybu kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/) wywołuje narzędzia w kodzie, wiele naraz, ale każde jego wywołanie jest osobnym wywołaniem narzędzia dla silnika. Przechodzi przez tę samą bramkę harnessu lub bramkę dispatchera MCP co wywołanie bezpośrednie, z tymi samymi regułami, tym samym oknem zatwierdzenia i tym samym wpisem w audycie, a nic z tego, co robi, nie jest zatwierdzone dlatego, że zatwierdzono wywołanie `repl`, które go uruchomiło.
-
-Dwie dodatkowe reguły dotyczą wywołań ze skryptu, bo jeden skrypt może wykonać setki wywołań i złapać każdą odmowę:
-
-- najwyżej 10 jego wywołań trafia do człowieka po zatwierdzenie; późniejsze, które wymagałyby człowieka, są odrzucane bez karty;
-- gdy człowiek odmówi jednego z jego wywołań, reszta wywołań wymagających zatwierdzenia jest odrzucana bez pytania.
-
-Karta zgłoszona przez skrypt to mówi i pozwala otworzyć skrypt. Jeśli skrypt zakończy się, gdy karta jest otwarta, karta zostaje wycofana, a odpowiedź, która przyjdzie później, zapisuje się jako odmowa i niczego nie zatwierdza.
+Silnik nie zastępuje sandboxa systemu operacyjnego i sandbox nie zastępuje silnika. Guardraile decydują, czy wywołanie, które Control Center widzi, może w ogóle się wydarzyć; sandbox ogranicza, dokąd może dotrzeć powstały proces. Dla każdego uruchomienia, które startuje [bez sandboxa](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/#agenty-na-hoście-bez-sandboxa), guardraile są najbardziej zewnętrzną warstwą egzekwowania, co warto wiedzieć, decydując, jak liberalne ma być ustawienie.
 
 ## ActionClass: celowo zamknięta taksonomia
 
-Każde mutujące narzędzie deklaruje, do których **ActionClasses** należy, ze
-zamkniętego zestawu czternastu klas efektów. Sześć z nich domyślnie daje
-**prompt**; pozostałe dają allow, a zmienia to dopiero reguła.
+Każde mutujące narzędzie deklaruje, do których **klas akcji** należy, z zamkniętego zestawu osiemnastu. Dziesięć z nich domyślnie pyta najpierw; pozostałe domyślnie pozwalają, a zmienia to dopiero reguła.
 
-| Klasa                      | Wbudowana wartość domyślna | Co obejmuje                                                       |
-| -------------------------- | -------------------------- | ----------------------------------------------------------------- |
-| `fileDelete`               | **prompt**                 | Usuwanie pliku (zapis o kształcie usunięcia, `rm`)                |
-| `gitPush`                  | **prompt**                 | Wypychanie do zdalnego repozytorium git                           |
-| `prCreate`                 | **prompt**                 | Tworzenie pull requesta                                           |
-| `prPublish`                | **prompt**                 | Publikowanie recenzji, scalanie PR-a                              |
-| `vendorSyncWrite`          | **prompt**                 | Zapis do zewnętrznego systemu zgłoszeń (synchronizacja Linear, Jira, GitHub) |
-| `fileWriteOutsideWorktree` | allow                      | Zapis pliku poza izolowanym worktree                              |
-| `gitCommit`                | allow                      | Tworzenie commita git                                             |
-| `networkEgress`            | allow                      | Ruch wychodzący do sieci (pobieranie z sieci, dowolne HTTP)       |
-| `secretAccess`             | allow                      | Odczyt sekretu lub danych uwierzytelniających                     |
-| `packageInstall`           | allow                      | Instalowanie pakietu (npm, pip, pub, brew)                        |
-| `processSpawn`             | allow                      | Uruchamianie procesu (powłoka i wszystko, co ją wywołuje)         |
-| `workspaceMutation`        | allow                      | Zmiana struktury obszaru roboczego (repozytoria, przestrzenie, agenty) |
-| `enclosureControl`         | allow                      | Sterowanie rigiem: uruchamianie VM, przesyłanie do niego danych wejściowych |
-| `hostExecution`            | **prompt**                 | Uruchamianie polecenia na hoście serwera poza jakąkolwiek piaskownicą na żądanie agenta: zadania środowiska, procesy, stosy compose oraz `eval`, gdy jego jądro działa bez ograniczeń |
+| Akcja | Klasa | Wbudowana wartość domyślna | Co obejmuje |
+| --- | --- | --- | --- |
+| **Usunięcie pliku** | `fileDelete` | Zapytaj najpierw | Usuwanie pliku (zapis o kształcie usunięcia, `rm`) |
+| **Zapis poza drzewem roboczym** | `fileWriteOutsideWorktree` | Zezwól | Zapis pliku poza izolowanym worktree |
+| **Utworzenie commita** | `gitCommit` | Zezwól | Tworzenie commita git |
+| **Push do zdalnego repozytorium** | `gitPush` | Zapytaj najpierw | Wypychanie do zdalnego repozytorium git |
+| **Otwarcie pull requesta** | `prCreate` | Zapytaj najpierw | Tworzenie pull requesta |
+| **Aktualizacja lub scalenie pull requesta** | `prPublish` | Zapytaj najpierw | Komentowanie, edytowanie, recenzowanie lub scalanie pull requesta |
+| **Zapis do zewnętrznego trackera** | `vendorSyncWrite` | Zapytaj najpierw | Zapis zgłoszeń w Linear, Jira lub GitHub |
+| **Dostęp do sieci** | `networkEgress` | Zezwól | Czy sandbox ma sieć oraz pobieranie stron WWW |
+| **Odczyt sekretu** | `secretAccess` | Zezwól | Odczyt sekretu lub danych uwierzytelniających |
+| **Instalacja pakietu** | `packageInstall` | Zezwól | Instalowanie pakietu (npm, pip, pub, brew) |
+| **Uruchomienie procesu** | `processSpawn` | Zezwól | Uruchamianie procesu (powłoka i wszystko, co ją wywołuje) |
+| **Zmiana struktury obszaru roboczego** | `workspaceMutation` | Zezwól | Zmiana repozytoriów i agentów |
+| **Sterowanie rigiem** | `enclosureControl` | Zezwól | Uruchamianie VM, wysyłanie mu danych wejściowych |
+| **Uruchamiaj polecenia na hoście** | `hostExecution` | Zapytaj najpierw | Uruchamianie polecenia na hoście serwera poza jakąkolwiek piaskownicą na żądanie agenta: zadania środowiska, procesy, stosy compose oraz `eval`, gdy jego jądro działa bez ograniczeń |
+| **Zmiana przestrzeni, rozmów i uruchomień** | `controlPlaneWrite` | Zapytaj najpierw | Tworzenie lub zmienianie przestrzeni albo rozmowy, udostępnianie przestrzeni, wstrzymywanie lub zatrzymywanie innego uruchomienia, wyłączanie pipeline'u |
+| **Uruchamianie w innych przestrzeniach i pipeline'ach** | `runStart` | Zapytaj najpierw | Wybudzanie agenta w innej przestrzeni, uruchamianie lub ponawianie pipeline'u, wznawianie uruchomienia |
+| **Usunięcie przestrzeni, pipeline'ów i uruchomień** | `controlPlaneDelete` | Zawsze pyta | Usuwanie przestrzeni, pipeline'u, wyzwalacza, harmonogramu lub uruchomienia pipeline'u |
+| **Zmiana pipeline'ów, wyzwalaczy i harmonogramów** | `automationChange` | Zawsze pyta | Zapisywanie lub włączanie pipeline'u, zapisywanie lub uzbrajanie wyzwalacza, zapisywanie harmonogramu |
 
-Osiem klas z domyślnym allow wybrano przy założeniu, że pod nimi działa
-podłoga sandboxa. Działa tam, gdzie host oferuje backend, a nie działa przy `--sandbox off` ani dla uruchomień właściciela na Windowsie czy na Linuksie bez `bwrap` i `socat`. Jeśli więc chcesz tam kontrolować `fileWriteOutsideWorktree` albo `packageInstall`, tę regułę musisz napisać sam.
+Klasy domyślnie zezwalające zakładają sandbox pod sobą. Tam, gdzie uruchomienie nie ma sandboxa, bramkowanie **Zapis poza drzewem roboczym** lub **Instalacja pakietu** to reguła, którą musisz napisać.
 
-Zestaw jest zamknięty celowo. Nowe mutujące narzędzie, które nie deklaruje
-żadnej klasy, nie przechodzi testu zapadki, więc taksonomia może rosnąć tylko
-na podstawie wyraźnej, uzasadnionej decyzji — „rozrost taksonomii to śmierć
-tej funkcji”. Czternaście klas wystarcza, by wyrazić polityki, które ludzie
-naprawdę piszą (nigdy nie wypychaj bez pytania, nigdy nie usuwaj poza
-worktree, odczyty zawsze dozwolone), a jest ich dość mało, by interfejs
-ustawień pozostał zrozumiały.
+Zbiór jest zamknięty celowo: nowe narzędzie, które nie deklaruje żadnej klasy, nie przechodzi testu, więc lista rośnie tylko dzięki świadomej decyzji i pozostaje na tyle krótka, by zmieścić się na jednym ekranie.
+
+### Klasy dotyczące samego Control Center
+
+Ostatnie cztery klasy dotyczą agenta obsługującego Control Center, a nie Twojego kodu (zob. [Narzędzia Control Center](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-mcp/#narzędzia-control-center)). Takie narzędzie działa jako członek, w imieniu którego działa uruchomienie, z prawami tego członka odczytanymi w chwili wywołania, i wykonuje to, co zrobiłoby kliknięcie tego członka. Klasy różnią się od pozostałych na trzy sposoby:
+
+- **Za uruchomieniem musi stać osoba.** Wywołanie, które deklaruje jedną z tych klas, jest odrzucane, zanim pojawi się jakakolwiek karta, gdy uruchomienie działa w imieniu nikogo: krok pipeline'u, którego nikt nie uruchomił ręcznie, albo uruchomienie wybudzone przez inny agent. Uruchomienie z Twojego własnego harmonogramu działa w Twoim imieniu: pyta Cię, a karta, na którą nikt nie odpowie, [wygasa jako odrzucona](/pl-PL/podrecznik/poradniki/harmonogramy-i-wybudzenia/).
+- **Kartę zatwierdza tylko ta osoba lub administrator obszaru roboczego.** Zatwierdzenie przez innego członka użyczyłoby uprawnień, które nie są jego. Tekst karty pisze serwer na podstawie tego, co sprawdził (nazwa przestrzeni, ile rozmów usunie usunięcie), a nie agent.
+- **Dwóch z nich nie można zezwolić.** `controlPlaneDelete` i `automationChange` przyjmują **Zapytaj najpierw** lub **Odmów**, nigdy **Zezwól**: żadna reguła na żadnym zakresie, żaden szablon polityki, żadne stałe zatwierdzenie ani poziom autonomii nie pomija karty, a karta nie oferuje opcji „zapamiętaj to”.
+
+`controlPlaneWrite` i `runStart` domyślnie pytają i przyjmują regułę **Zezwól** jak każda inna klasa.
 
 ## Reguły i rozstrzyganie zakresów
 
-Reguła mapuje `(scope, ActionClass | command prefix) → allow | prompt | deny`.
-Zakresy zagnieżdżają się od najbardziej do najmniej szczegółowego:
+Reguła odwzorowuje `(scope, ActionClass | command prefix) → allow | prompt | deny`. Reguły ustawia się w **Ustawienia → Obszar roboczy → Uprawnienia agentów**, gdzie podgląd „co-jeśli” pokazuje, która reguła rozstrzygnęłaby akcję (zob. [Konfigurowanie guardraili](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/)). Zakresy zagnieżdżają się od najbardziej do najmniej szczegółowego:
 
 **przestrzeń > agent > obszar roboczy > preset trybu > wbudowana wartość domyślna**
 
@@ -98,181 +73,54 @@ Dwie decyzje niosą twarde gwarancje:
   najbardziej restrykcyjnie; gdy o zgodę pyta kilka klas, jedno potwierdzenie
   wymienia je wszystkie.
 
-Celowo nie ma tu zapadki na jedną turę. Każde wywołanie narzędzia rozstrzyga
-politykę od zera, więc powtarzanie pytania o tę samą akcję ogranicza wyłącznie
-własne zatwierdzenie czasowe operatora, a nie cokolwiek związanego z
-turą.
+Preset trybu tylko do odczytu odmawia każdej klasy z wyjątkiem **Dostęp do sieci** i **Odczyt sekretu**, bo badania są jego istotą.
 
 ## Reguły na poziomie argumentów
 
-Reguła może ograniczać ARGUMENTY akcji, nie tylko sam jej czasownik. „Może
-wypychać” i „może wypychać do `feature/*`” to różne twierdzenia i tylko drugie
-jest kontrolą — bramka możliwości, która autoryzuje sam czasownik, to kształt
-stojący za większością opisanych incydentów z agentami.
-
-Ograniczenie może wskazywać:
-
-- **ścieżki** — wzorce glob (`repos/**`, `!**/.env`)
-- **refy** — refy git, z negacją `!` (`['**', '!main']` czyta się jako
-  „dowolna gałąź oprócz main”)
-- **hosty** — cele sieciowe, z symbolami wieloznacznymi subdomen
-  (`*.internal`)
-- **polecenia** — prefiksy poleceń, dopasowywane na granicy słowa
-- **narzędzia** — dokładne narzędzie, które nazywa wywołanie, dzięki czemu zatwierdzenie może objąć jedno narzędzie zamiast wszystkich narzędzi o tym samym skutku
-- **pułapy** — `maxCount` / `maxMicros`, dzięki czemu „usuń maksymalnie 50
-  plików” da się wyrazić
-
-Z utrzymania gramatyki zamkniętej i bez pętli wynikają trzy właściwości i
-wszystkie trzy są tu istotą: każda reguła daje się zapisać jako zdanie, które
-można odczytać, każde odrzucenie umie wskazać pasujące ograniczenie, a całą
-politykę można wyliczyć — widzisz, co agent może zrobić, *zanim* ruszy.
-
-Trzy reguły, które mają znaczenie:
+Reguła może ograniczać argumenty akcji, a nie tylko jej czasownik. „Może wypychać” i „może wypychać do `feature/*`” to różne twierdzenia, a kontrolą jest tylko drugie. Ograniczenie może wskazywać ścieżki (`repos/**`, `!**/.env`), referencje git (`['**', '!main']` czytane jako „dowolna gałąź poza main”), hosty (`*.internal`), prefiksy poleceń, dokładne narzędzie albo limit („usuń najwyżej 50 plików”).
 
 - **Ograniczona reguła jest bardziej szczegółowa** niż nieograniczona w tym
   samym zakresie, więc „odmów wypychania do `main`” wygrywa z „zezwól na
   wypychanie”, bez zastanawiania się nad kolejnością.
-- Reguła **restrykcyjna** (deny / prompt) działa, gdy żądanie dotyka
-  *którejkolwiek* wskazanej wartości; **permisywna** (allow) działa tylko
-  wtedy, gdy żądanie mieści się *w całości* w niej. Czytanie obu tak samo
-  pozwoliłoby agentowi wyprać zakazaną ścieżkę, dorzucając obok niej
-  niewinną.
-- Reguła wskazująca aspekt, o którym żądanie nic nie mówi, nie jest ani
-  stosowana, ani pomijana: **eskaluje do zatwierdzenia**. Ciche pominięcie
-  uczyniłoby każdą regułę chronionej gałęzi bezużyteczną wobec narzędzia,
-  które nie raportuje swojego refu; ciche odrzucenie odmawiałoby każdego
-  wypchnięcia, którego ekstraktor nie umie opisać. Bez podłączonego
-  zatwierdzającego istniejąca reguła domyślnego odrzucania zamienia tę
-  eskalację w odmowę.
+- Reguła **restrykcyjna** (deny / prompt) działa, gdy żądanie dotyka *którejkolwiek* wskazanej wartości; reguła **permisywna** (allow) działa tylko wtedy, gdy żądanie mieści się *w całości* w niej. Dzięki temu zakazana ścieżka nie może przemknąć obok niewinnej.
+- Reguła, która wymienia coś, o czym żądanie nic nie mówi (reguła gałęzi wobec narzędzia, które nie podaje swojej gałęzi), pyta osobę zamiast zgadywać. Bez podłączonego zatwierdzającego oznacza to odmowę.
 
-## Co reguła polecenia wychwyci, a czego nie
-
-Reguła `commandPrefix` dopasowuje na granicy słowa: `git push` obejmuje
-`git push origin main`, a nie `git pushx`. **Nie** normalizuje powłoki.
-`git  push` (dwie spacje), `cd sub && git push` i
-`GIT_DIR=… git push` to różne łańcuchy i żaden z nich nie pasuje do reguły
-o `git push`.
-
-To realne ograniczenie i mówimy o nim wprost, zamiast je zakamuflować: reguły
-poleceń to udogodnienie dla operatora do kształtowania zwykłego zachowania
-agenta, a **nie** granica przeciwko agentowi wrogiego. Granicami są klasy
-efektów (które narzędzie deklaruje i nie może zapisać inaczej), siatka poleceń
-trybu pod magazynem polityki oraz sandbox systemu operacyjnego pod obiema.
-Reguła polecenia rozstrzygająca się jako `allow` nigdy nie poluzowuje żadnej
-z nich — siatka trybu działa później, a jej `deny` jest ostateczne.
+Reguła poleceń dopasowuje się na granicy słowa (`git push` obejmuje `git push origin main`, a nie `git pushx`) i nie normalizuje powłoki: `cd sub && git push` to inny ciąg znaków. Reguły poleceń kształtują zwykłe zachowanie agenta; to **nie** jest granica wobec agenta, który ukrywa to, co uruchamia. Granicą są natomiast klasy efektów, polityka poleceń trybu i sandbox systemu operacyjnego.
 
 ## Zatwierdzenia czasowe
 
-Każda karta zatwierdzenia, którą wywołuje akcja agenta, oferuje **Zatwierdź na 8 godzin**, gdy akcja ma coś węższego niż swoja klasa do wskazania. Wybranie tego zapisuje prawdziwą regułę polityki, czyli zatwierdzenie czasowe, w tym samym magazynie co reguły, które ustawiasz, z pochodzeniem `remembered` i terminem wygaśnięcia:
+Każda karta zatwierdzenia, którą podnosi akcja agenta, oferuje **Zatwierdź na 8 godzin**, gdy akcja ma coś węższego niż jej klasa do wskazania. Wybranie tej opcji zapisuje prawdziwą regułę polityki, czyli stałe zatwierdzenie, w tym samym magazynie co reguły, które ustawiasz:
 
 - **Ograniczone zakresem.** Zapis dotyczy przestrzeni, z której wzięło się pytanie. Tylko odpowiedź administratora może zostać zapisana dla całego obszaru roboczego.
 - **Wąskie.** Nazywa rodzinę gałęzi (zatwierdzenie wypchnięcia do `feature/login` obejmuje `feature/**`, a nie `main`), folder, host, dokładne polecenie albo narzędzie. Commit to jedyna akcja zatwierdzana jako klasa, dla tej przestrzeni: nie ma nic węższego do nazwania.
 - **Samoodwołujące się.** Kończy się po ośmiu godzinach, a można je odwołać wcześniej na stronie uprawnień agentów.
 
-Zatwierdzenie czasowe tylko oszczędza pytanie. Odpowiada na pytanie „zapytaj najpierw” ustawione w jego własnym zakresie lub szerszym, nigdy na odmowę, niezależnie od tego, z którego zakresu pochodzi odmowa. Jest przechowywane obok reguły ustawionej dla akcji, więc zmiana tej reguły zostawia zatwierdzenie w mocy, a odwołanie zatwierdzenia zostawia regułę.
+Stałe zatwierdzenie tylko oszczędza pytanie. Odpowiada na „zapytaj najpierw” ustawione w jego własnym zakresie lub szerszym, nigdy na odmowę, niezależnie od tego, z którego zakresu odmowa pochodzi. Zmiana reguły dla akcji zostawia zatwierdzenie w mocy, a odwołanie zatwierdzenia zostawia regułę.
 
 Niektóre bramki pytają samodzielnie, po tym jak polityka zezwoliła na wywołanie: własne zadeklarowane zatwierdzenie narzędzia albo siatka poleceń trybu. Pomijają swoje pytanie tylko w przypadku zatwierdzenia czasowego, które nazywa dokładnie to narzędzie lub polecenie. Ustawienie akcji na Zezwól ich nie wycisza.
 
-Trzy karty zostawiają dwa przyciski, bo nie ma czego przenosić dalej: zezwolenie sandboksowi na uruchamianie programów z folderu (zatwierdzenie to już zapisany przydział, który można cofnąć), operacja destrukcyjna, którą potwierdzasz raz, oraz instalacja skilla (zmieniony skill ma pytać ponownie).
-
-## Poziomy egzekwowania
-
-Każda reguła ma jeden:
-
-- **advisory** — zezwól, ale zapisz, że reguła zadziałała. To ścieżka
-  wdrożenia: wdrażasz rygorystyczną regułę w trybie advisory, przez tydzień
-  czytasz dziennik audytu i widzisz dokładnie, co *byłaby* zablokowała, a
-  potem ją awansujesz. Bez tego poziomu rygorystyczne polityki nigdy się nie
-  włączają.
-- **soft** — odmów, z możliwością nadpisania przez osobę mającą uprawnienie do
-  nadpisania, z zapisanym uzasadnieniem. Samo nadpisanie jest zdarzeniem
-  objętym audytem.
-- **hard** (domyślny) — odmów. Nic tego nie nadpisuje.
-
 ## Warstwa zarządzana
 
-Operator instalacji może przypiąć politykę, której żaden administrator obszaru
-roboczego nie poluzuje. Reguły zarządzane żyją po stronie serwera i są łączone
-**najbardziej restrykcyjnie** z własnym łańcuchem każdego obszaru roboczego —
-nie są zakresem na jego czele, bo zarządzane `allow` na czele łańcucha
-pozwoliłoby instalacji nadpisać odmowę obszaru roboczego, czyli odwrotnie, niż
-ma działać klamra. Reguła zarządzana może więc wyłącznie zaostrzać.
-
-Ustawienie `CC_SERVER_MANAGED_POLICY` na plik JSON ma całkowite pierwszeństwo
-przed zapisanymi regułami, dzięki czemu operator przypina postawę, której
-żaden interfejs administracyjny nie przełączy — odpowiedź na pytanie „czy mogę
-powstrzymać moich programistów przed wyłączaniem kontroli bezpieczeństwa?”.
+Właściciel serwera może przypiąć reguły, których żaden administrator obszaru roboczego nie może złagodzić, w pliku JSON wskazanym przez zmienną środowiskową `CC_SERVER_MANAGED_POLICY`. Zarządzane reguły są scalane **najbardziej restrykcyjnie** z regułami każdego obszaru roboczego, więc mogą jedynie zaostrzać.
 
 ## Suwak autonomii to profil, a nie równoległy system
 
-Suwak autonomii dla przestrzeni to nazwany profil nad tym samym magazynem
-polityki, a nie drugi mechanizm. Jego trzy ustawienia są zapisywane i wysyłane
-jako `proposeOnly`, `actWithApproval` i `actFreely` (w interfejsie to tylko
-teksty „Tylko propozycje”, „Działa po zatwierdzeniu” i „Działa swobodnie”, a
-`autonomy.setForSpace` odrzuca wszystko inne). Stan nieustawiony zachowuje się
-jak `actWithApproval`.
+Suwak autonomii dla każdej przestrzeni i agenta składa się z reguł po ich rozstrzygnięciu. Nie może zamienić reguły **Zapytaj najpierw** ani **Odmów** w ciche tak.
 
-Co każde z nich robi z rozstrzygniętą decyzją:
+- **Tylko propozycje** odrzuca z góry każdą akcję objętą bramką, na każdym adapterze. Agent nadal może rozumować i odpowiadać; po prostu nie może działać, a jego wiadomość mówi dlaczego.
+- **Działa po zatwierdzeniu** (i stan nieustawiony) to bramka zatwierdzeń z domyślnym odrzucaniem, opisana wyżej.
+- **Działa swobodnie** pomija pytania, których żadna reguła nie zadała: własne zatwierdzenie narzędzia, na przykład wywołanie narzędzia zewnętrznego serwera MCP w uruchomieniu wbudowanego agenta. **Zapytaj najpierw** z reguły nadal pyta, a **Odmów** nadal blokuje.
 
-- **`proposeOnly`** odrzuca z góry każde narzędzie objęte bramką. Agent nadal
-  może rozumować i odpowiadać; po prostu nie może działać, a jego komunikat
-  mówi dlaczego.
-- **`actWithApproval`** (i stan nieustawiony) to opisana wyżej brama
-  zatwierdzeń z domyślnym odrzucaniem.
-- **`actFreely`** zatwierdza z góry wszystko, co nie rozstrzygnęło się jako
-  twarde `deny`.
+Delegowanie między agentami chronią te same mechanizmy: limit głębokości wynoszący 3, wykrywanie cykli, **pułap autonomii** (delegat nigdy nie działa z większą autonomią niż jego delegujący) oraz **koperta budżetowa** (delegowanie wydaje pozostały budżet delegującego i nie może wykreować więcej).
 
-To ostatnie zasługuje na powiedzenie wprost, bez łagodzenia: w trybie
-`actFreely` decyzja `prompt` **nie** jest eskalowana do zatwierdzającego —
-zostaje dozwolona i nikt nie jest pytany. Suwak przepuszcza tylko wyraźną
-regułę `deny`. `actFreely` to więc świadome przyznanie autonomii, a nie
-ustawienie dla wygody, a reguła domyślnego odrzucania chroni dokładnie ten
-przypadek, w którym ma to znaczenie (`actWithApproval`, domyślny).
+## Gdzie guardraile nie sięgają
 
-Delegowanie między agentami jest chronione w punkcie kontrolnym
-`delegate_task` przez wszystkie cztery zabezpieczenia: limit głębokości
-(domyślnie 3), wykrywanie cykli, **pułap autonomii** (delegat nigdy nie
-działa z większą autonomią niż jego delegujący — uprawnień nie da się wyprać,
-przekazując pracę swobodniejszemu agentowi) i **koperta budżetowa**
-(delegowanie obciąża pozostały budżet delegującego i nie może wykreować
-kolejnego). Każde odmawia głośno, a powód zabezpieczenia wraca do agenta
-dosłownie.
-
-## Matryca uczciwości adapterów
-
-Nie każdy runtime pozwala Control Center przechwycić każdą akcję. Zewnętrzne
-CLI agentów uruchamiają część narzędzi natywnie, w swoim procesie, gdzie żadna
-bramka nie może stanąć. Zamiast udawać inaczej, każdy adapter niesie **matrycę
-uczciwości**: dla każdego adaptera mówi, czy Control Center filtruje
-powierzchnię narzędzi, przechwytuje wywołania narzędzi, obserwuje kontrakt
-zakończenia, widzi natywne narzędzia runnera i czy narzędzia działające w
-procesie obejmuje profil sandboxa.
-
-Dwa wpisy warto przeczytać, zanim zaufasz konfiguracji. Wbudowany harness
-deklaruje, że jego narzędzia plikowe działające w procesie **nie** są w
-sandboxie — powierzchnia narzędzi i ten silnik polityki to jedyna granica
-systemu plików, jaką ma. Claude Code deklaruje, że jego własne wywołania
-narzędzi **nie** dają się przechwycić, bo uruchamia się z
-`--dangerously-skip-permissions`; Control Center widzi jego wywołania `mcp__*` oraz, przez hook, jego wiersze poleceń `Bash`, a jego własne narzędzia odczytu, zapisu i edycji działają niezauważone.
-
-Ekran ustawień pokazuje tę matrycę, bo jedyna niewybaczalna porażka systemu
-guardrailów to twierdzenie o pokryciu, które nie istnieje.
-
-## Sprawdź politykę, zanim ugryzie
-
-Guardraile znajdują się w **Ustawienia → Obszar roboczy → Uprawnienia
-agentów** (`/workspaces/<id>/settings/workspace/permissions`). Na ekranie jest
-matryca polityki, w której zapisuje się reguły, szablony polityki, sonda „A co
-jeśli?”, dziennik audytu autoryzacji i matryca uczciwości adapterów.
-
-Sonda przyjmuje klasę akcji (albo polecenie) i zakres, a następnie pokazuje,
-która reguła zdecydowała i dlaczego. Rozstrzyganie jest czyste i
-deterministyczne — ta sama akcja i ten sam zakres dają tę samą decyzję — więc
-odpowiedź sondy to odpowiedź, którą dostanie agent.
+Nie każdy runtime pozwala Control Center zobaczyć każdą akcję. Claude Code uruchamia własne narzędzia odczytu we własnym procesie, gdzie żadna bramka nie może stać: Control Center widzi jego wywołania `Bash`, zapisu plików i sieci przez hook oraz udostępniane przez siebie narzędzia, ale nigdy jego odczyty. Narzędzia plikowe wbudowanego agenta nie są objęte sandboxem, więc powierzchnia narzędzi i ten silnik to jedyna granica dostępu do plików. Gdy adapter nie może sam wymusić trybu tylko do odczytu, obok selektora trybu w przestrzeni pojawia się odznaka, która o tym informuje.
 
 ## Powiązane koncepcje
 
 - [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/): co tak naprawdę ogranicza uruchomienie agenta i jak daleko sięga podłoga systemu operacyjnego pod tym silnikiem
+- [Autoryzacja](/pl-PL/podrecznik/koncepcje/autoryzacja/): kto może co robić oraz ślad audytu, w którym ląduje każda decyzja
 - [Tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/): skrypty, których każde wywołanie narzędzia przechodzi przez ten silnik
 - [Wieloosobowość — tożsamość, członkostwo i obecność](/pl-PL/podrecznik/koncepcje/wieloosobowosc/): przestrzenie, podmioty i gdzie mieszka suwak autonomii
 - [Skonfiguruj guardraile](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/): jak w praktyce pisać reguły i je testować

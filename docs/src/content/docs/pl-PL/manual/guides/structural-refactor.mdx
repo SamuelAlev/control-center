@@ -2,16 +2,12 @@
 title: Refaktoryzuj kod strukturalnie
 description: Zleć agentowi znalezienie i przepisanie kodu po kształcie, a nie po tekście, i przejrzyj zmianę, zanim trafi na miejsce.
 slug: pl-PL/podrecznik/poradniki/refaktoryzacja-strukturalna
-sourceHash: 8cc7571ce28b592247a814fe3603f4776347d3e4
+sourceHash: cae1e5df3741e4a75eb52a4b8679307fc27cc1af
 ---
 
-W tym poradniku pokazujemy, jak skłonić agenta do szerokiej, mechanicznej zmiany — codemodu, masowej migracji API, wzorca, którego chcesz się pozbyć — za pomocą wyszukiwania i przepisywania strukturalnego, przy czym zmiana trafia do poczekalni, zanim cokolwiek zostanie zapisane.
+Użyj tego przy szerokiej zmianie mechanicznej: codemodzie, zbiorczej migracji API albo wzorcu, który chcesz usunąć. `ast_grep` dopasowuje kod po **kształcie**. `ast_edit` go przepisuje. `resolve` zatwierdza albo odrzuca.
 
-`ast_grep` dopasowuje kod po **kształcie**. `ast_edit` go przepisuje. `resolve` zatwierdza albo odrzuca.
-
-## Zanim zaczniesz
-
-Narzędzia strukturalne obejmują języki, które parsuje graf kodu: Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB i Ada. Wymagają przygotowanych gramatyk tree-sittera, co w wydanym buildzie zawsze ma miejsce — brakująca gramatyka zatrzymuje serwer, zamiast degradować wyszukiwanie.
+Narzędzia strukturalne obejmują języki, które [graf kodu](/pl-PL/podrecznik/poradniki/wyszukiwanie-kodu/#zanim-zaczniesz) parsuje.
 
 ## Najpierw znajdź kształt
 
@@ -25,25 +21,15 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 Wynik to `file:line` oraz dopasowany kod źródłowy dla każdego miejsca.
 
-### Co daje składnia wzorca
-
 | Token      | Dopasowuje                                  |
-| ---------- | ------------------------------------------- |
+| ---------- | ------------------------------------------ |
 | `$NAME`    | Dowolny pojedynczy węzeł, przechwycony      |
 | `$$$NAME`  | Dowolny ciąg rodzeństwa — argumenty, instrukcje |
 | `$_`       | Cokolwiek, przechwycone bez nazwy           |
 
-Najważniejsze jest to: **powtórzony `$NAME` musi przechwycić ten sam tekst**.
+Powtórzone `$NAME` musi przechwytywać ten sam tekst, więc powyższy wzorzec **nie** znajdzie `if (a != null) b.dispose()`. Kod wewnątrz napisów i komentarzy nigdy nie jest dopasowywany.
 
-```
-if ($X != null) $X.dispose()
-```
-
-znajduje warunek ochronny, który zwalnia to, co sprawdził. Nie znajdzie natomiast `if (a != null) b.dispose()` — a to zwykle właśnie ten błąd, którego szukałeś. Żadne wyszukiwanie tekstowe nie potrafi tego wyrazić.
-
-:::note[Nie dopasuje niczego wewnątrz literału tekstowego ani komentarza]
-Wzorzec jest parsowany przez tę samą gramatykę co plik, więc `dispose(x)` zapisane w komentarzu dokumentacyjnym albo w literale tekstowym nie jest wywołaniem i nie zostaje dopasowane. Właśnie dlatego sięga się po to narzędzie zamiast `grep`.
-:::
+Jeśli niektóre trafienia to inna konstrukcja o tym samym kształcie, zawęź `path` do katalogu, do którego należy ta, o którą Ci chodzi, zamiast komplikować wzorzec.
 
 ### Gdy wzorzec nic nie znajduje
 
@@ -64,39 +50,21 @@ ast_edit(
 )
 ```
 
-Wynikiem jest **propozycja**:
-
-```
-(proposed) ast_edit: if ($X != null) $X.dispose() → $X?.dispose()
-12 replacements in 4 files:
-  lib/features/a/x.dart (3)
-  lib/features/b/y.dart (5)
-  …
-Nothing has been written. Call resolve with edit_id "edit_1" and action
-"accept" to apply it, or "discard" to drop it.
-```
-
-Na dysku nie ma jeszcze nic. Przeczytaj listę, sprawdź kilka miejsc zgłoszonych przez wyszukiwanie, a następnie:
+Wynikiem jest **propozycja**: liczba zamian, pliki i `edit_id`. Na dysku nie ma jeszcze nic. Przeczytaj listę, sprawdź kilka miejsc zgłoszonych przez wyszukiwanie, a następnie:
 
 ```
 resolve(edit_id: "edit_1", action: "accept")
 ```
 
-albo
+albo `action: "discard"`, aby ją odrzucić.
 
-```
-resolve(edit_id: "edit_1", action: "discard")
-```
-
-:::caution[Zatwierdzenie jest typu wszystko albo nic]
-Każdy plik jest porównywany z treścią zapisaną w momencie przygotowania zmiany. Jeśli którykolwiek z nich się zmienił — agent edytował go ręcznie, przebiegł formater, przepisał go przebieg diagnostyki — **cała** zmiana jest odrzucana i porzucana. Częściowo zastosowane przepisanie strukturalne zostawia drzewo, które nie kompiluje się ani w starym kształcie, ani w nowym.
-
-Uruchom narzędzie ponownie na bieżących plikach; nie ponawiaj próby z nieaktualnym identyfikatorem.
+:::caution[Zatwierdzenie jest wszystko albo nic]
+Jeśli jakikolwiek plik zmienił się od przygotowania edycji (ręczna zmiana, formatowanie, przebieg diagnostyki), **cała** zmiana zostaje odrzucona i porzucona. Uruchom narzędzie ponownie na bieżących plikach; nie ponawiaj nieaktualnego id.
 :::
 
 ## Sprawdź swoją pracę kompilatorem
 
-Sens robienia tego strukturalnie polega na tym, że jest to zmiana szeroka. Szerokie zmiany to dokładnie to miejsce, w którym wiarygodnie wyglądające przepisanie psuje typ. Po zatwierdzeniu poproś o diagnostykę:
+Po rozstrzygnięciu poproś o diagnostykę:
 
 ```
 lsp(action: "diagnostics", file: "*")
@@ -104,38 +72,20 @@ lsp(action: "diagnostics", file: "*")
 
 `file: "*"` uruchamia własne narzędzie sprawdzające projektu (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`), a nie zapytanie o pojedynczy plik — to właściwy kształt pytania po zmianie, która dotknęła czterdziestu plików.
 
-## Przykład: migracja wywołania
-
-Załóżmy, że `log(msg, level)` zmienia się w `log(level: level, message: msg)`.
-
-```
-ast_grep(pattern: "log($MSG, $LEVEL)", language: "dart")
-```
-
-Przyjrzyj się trafieniom. Jeśli niektóre z nich to *inny* dwuargumentowy `log`, zawęź wzorzec, ograniczając `path` do katalogu, do którego należy ten właściwy, zamiast próbować wyrazić różnicę w samym wzorcu.
-
-```
-ast_edit(
-  pattern: "log($MSG, $LEVEL)",
-  rewrite: "log(level: $LEVEL, message: $MSG)",
-  path: "lib/features/telemetry",
-  language: "dart",
-)
-```
-
-Potem `resolve`, a następnie `lsp(action: "diagnostics", file: "*")`.
-
 ## Kiedy użyć czegoś innego
 
 | Sytuacja                                          | Lepsze narzędzie                     |
-| ------------------------------------------------- | ------------------------------------ |
+| ----------------------------------------- | ------------------------------------ |
 | Zmiana nazwy symbolu                              | `lsp_rename` — podąża za odwołaniami, a nie za kształtami |
 | Znalezienie łańcucha znaków, komentarza albo nazwy pliku | `search` (zawartość) / `search_files` (nazwy) |
 | „Co się zepsuje, jeśli to zmienię?”               | [Graf kodu](/pl-PL/podrecznik/poradniki/wyszukiwanie-kodu/) |
 | Język, którego gramatyki nie obejmują             | `search` plus `edit`                 |
 
-## Zobacz też
+## Powiązane poradniki
+
+- [Szukaj kodu w grafie kodu](/pl-PL/podrecznik/poradniki/wyszukiwanie-kodu/) — strona symboli i wpływu
+
+## Powiązane koncepcje
 
 - [Inteligencja kodu](/pl-PL/podrecznik/koncepcje/inteligencja-kodu/) — dlaczego dopasowywanie strukturalne to nie wyrażenie regularne z dodatkowymi krokami
 - [Wbudowane narzędzia agentów](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-agentow/) — pełna lista argumentów
-- [Szukaj kodu w grafie kodu](/pl-PL/podrecznik/poradniki/wyszukiwanie-kodu/) — strona symboli i wpływu

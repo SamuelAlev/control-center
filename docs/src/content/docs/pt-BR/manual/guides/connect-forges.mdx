@@ -2,7 +2,7 @@
 title: Conectar um host de código
 description: Conecte GitHub, GitLab ou Bitbucket para que a superfície de PR, o registro de repos e as execuções de agentes funcionem — um único espaço de trabalho pode usar os três.
 slug: pt-BR/manual/guias/conectar-host-de-codigo
-sourceHash: 6860edfcac8086c2cb6e3ab3052b3304f4ff3f29
+sourceHash: 60cabde8c75eea0202ab339b6ab209b8717aadf5
 ---
 
 O Control Center funciona com três hosts de código, chamados de **forges** em todo o app: **GitHub**, **GitLab** e **Bitbucket Cloud**. Nenhum deles é o padrão. Conecte um e tudo funciona; conecte vários e um único espaço de trabalho pode reunir repos de todos eles ao mesmo tempo.
@@ -15,22 +15,9 @@ O forge é uma propriedade de cada **repo**, lida do remote `origin` dele quando
 2. Encontre o cartão **Hospedagem de código**. Todos os forges compatíveis aparecem listados, conectados ou não.
 3. No **GitHub**, pressione **Entrar no GitHub**. No **GitLab** ou no **Bitbucket**, pressione **Adicionar token** e cole um.
 
-**O GitHub só aceita login.** O login passa pelo GitHub App do próprio servidor ou pelo Control Center Connect, o que o proprietário do servidor tiver configurado, ou pelos apps que um administrador do espaço de trabalho escolheu para este espaço de trabalho em **Configurações → Espaço de trabalho → Integrações** (veja [Configurar a integração com o GitHub](/pt-BR/manual/guias/integracao-github/)); não há nenhum token do GitHub para colar. O GitLab e o Bitbucket continuam aceitando um token pessoal.
+O GitHub serve apenas para login; veja [Configurar a integração com o GitHub](/pt-BR/manual/guias/integracao-github/). Cada credencial é sua, fica guardada no servidor e é usada em todo dispositivo em que você fizer login. Um token do GitLab ou do Bitbucket funciona em todos os espaços de trabalho do servidor; seu login no GitHub também, a menos que um espaço de trabalho tenha apps de login próprios, e nesse caso o cartão informa isso.
 
-De qualquer forma, a credencial é **sua e fica no servidor**, indexada pelo seu id de usuário: nenhum token é armazenado na máquina em que você o digitou, todos os dispositivos em que você entra usam a mesma credencial, e nenhum outro membro consegue lê-la. Ela entra em vigor na **próxima solicitação** — não há nada para reiniciar, e desconectar faz com que ela deixe de ser enviada imediatamente.
-
-O cartão indica onde as suas contas são usadas. Um token do GitLab ou do Bitbucket é seu em **todos os espaços de trabalho do servidor**, então você o cola uma vez. Seu login no GitHub também, a menos que um espaço de trabalho tenha os próprios apps de login: esse espaço de trabalho mantém um login próprio no GitHub, e o cartão o informa.
-
-Cada linha mostra o estado **da sua** credencial. Só a sua própria credencial responde por você; nada mais assume esse papel:
-
-| A linha diz                                                        | Significado                                                                                                                                 |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Conectado como octocat`                                           | A sua própria credencial está sendo usada |
-| `Não conectado`                                                    | Você não tem credencial para este forge                                                                                                     |
-| `Seu login no GitHub como octocat expirou. Entre novamente.`       | O seu login expirou ou foi revogado no forge                                                                                                 |
-| `Pausado: o serviço de login deste espaço de trabalho mudou`       | Este espaço de trabalho passou a usar outro serviço de login. Seu login é mantido e volta a funcionar se ele voltar ao anterior, por isso não há botão de entrar |
-| `Não é possível acessar o GitHub agora. Tentando de novo.`         | Uma indisponibilidade temporária. O Control Center continua tentando; você não precisa fazer nada                                           |
-| Uma frase explicando por que o login não está disponível           | Por exemplo `O login com GitHub não está configurado neste espaço de trabalho.` ou `O serviço de login deste espaço de trabalho mudou de identidade. Um admin precisa confirmá-la.` Administradores recebem um botão para a configuração que resolve o problema |
+Uma linha que diz `Paused: this workspace's sign-in service changed` mantém seu login para quando o espaço de trabalho voltar, por isso não oferece botão de login. Quando o login não está disponível de jeito nenhum, a linha diz por quê, e os admins recebem um botão para a configuração que resolve isso.
 
 ### Qual token cada forge quer
 
@@ -41,14 +28,14 @@ Cada linha mostra o estado **da sua** credencial. Só a sua própria credencial 
 
 O Bitbucket autentica com o **e-mail da sua conta como nome de usuário** e o token de API como senha, por isso a caixa de diálogo do Bitbucket pede os dois. Um token de acesso de repositório, projeto ou workspace do Bitbucket não pertence a ninguém, então esta caixa de diálogo o recusa: ele é um [token de automação](#adicionar-um-token-de-automação) em vez disso. O mesmo vale para um token de acesso de projeto ou de grupo do GitLab: o GitLab pergunta de quem é o token antes de salvá-lo, e um token de bot é recusado aqui.
 
-Um token nunca fica preso a um espaço de trabalho: você tem um por forge, e todos os espaços de trabalho deste servidor o usam. **Desconectar** o remove para todos eles.
+Para trocar um token, pressione **Atualizar token** e cole o novo, depois revogue o antigo no provedor. **Desconectar** o remove de todos os espaços de trabalho.
 
 ### Trabalho em segundo plano
 
-O trabalho sem uma pessoa por trás (execuções de agentes, pipelines, consulta periódica de PRs) também precisa de uma credencial, e cada forge resolve isso de um jeito:
+Trabalho sem uma pessoa por trás (consulta de pull requests, comentários de revisão por IA, execuções agendadas e disparadas por webhook) precisa de uma credencial própria:
 
-- **GitHub** — um token para um repositório de cada vez, emitido a partir do GitHub App do servidor ou pelo Connect e limitado ao que um membro responsável pode fazer ali. Nunca é o login de uma pessoa entregue por inteiro, e nenhuma variável de ambiente nem token colado o substitui. Veja [Configurar a integração com o GitHub](/pt-BR/manual/guias/integracao-github/#em-nome-de-quem-a-sua-credencial-fala)
-- **GitLab** e **Bitbucket** — apenas o **token de automação** do repo: um token de acesso de bot que um administrador do espaço de trabalho adiciona para esse repo, ou para todos os repos desse forge no espaço de trabalho. O token próprio do repo prevalece sobre o do espaço de trabalho. A consulta periódica de PRs, os comentários de revisão por IA e os pushes e merge requests que ninguém pediu usam esse token, então no forge aparecem como esse bot, nunca como um membro. Nenhum token pessoal de membro entra no lugar, e não existe token no nível do servidor nem token vindo de variável de ambiente. Sem ele, o trabalho em segundo plano do repo fica pausado, e o aviso de acesso aos repos informa isso.
+- **GitHub** usa o GitHub App do servidor ou do espaço de trabalho, ou o Control Center Connect. Veja [Em nome de quem a sua credencial age](/pt-BR/manual/guias/integracao-github/#em-nome-de-quem-a-sua-credencial-fala).
+- **GitLab** e **Bitbucket** usam apenas o **token de automação** do repo. Sem ele, o trabalho em segundo plano no repo fica pausado, e o aviso de acesso aos repos informa isso. Seu token pessoal nunca faz esse papel.
 
 O trabalho que um membro solicita (um comentário, uma revisão, um merge request de agente aberto para ele) ainda usa o token do próprio membro.
 
@@ -59,29 +46,14 @@ Apenas administradores do espaço de trabalho veem ou alteram tokens de automaç
 - **Para um repo:** abra **Configurações → Espaço de trabalho → Repositórios**. O cartão **Tokens de automação** lista cada repo do GitLab e do Bitbucket com o bot que atua ali, **Usa o token do espaço de trabalho**, ou **Sem token. A automação está pausada aqui.** Pressione **Adicionar token** na linha do repo.
 - **Para todos os repos de um forge:** abra **Configurações → Espaço de trabalho → Integrações**, encontre o cartão **Tokens de automação** e pressione **Adicionar token** na linha do GitLab ou do Bitbucket. Os repos que o token não consegue ler são informados depois que você salva e continuam pausados.
 
-Quando o trabalho em segundo plano já está pausado, administradores também veem **Adicionar token** diretamente no aviso de acesso aos repos. **Atualizar token** substitui um token; o botão de lixeira o remove, e qualquer repo que fique sem token é pausado. Se o forge recusar depois um token armazenado (revogado ou expirado), a linha dele informa isso, e os repos que ele cobria ficam pausados até você substituí-lo.
+O token próprio do repo prevalece sobre o do espaço de trabalho. Quando o trabalho em segundo plano já está pausado, administradores também veem **Adicionar token** diretamente no aviso de acesso aos repos. **Atualizar token** substitui um token; o botão de lixeira o remove, e qualquer repo que fique sem token é pausado. Se o forge recusar depois um token armazenado (revogado ou expirado), a linha dele informa isso, e os repos que ele cobria ficam pausados até você substituí-lo.
 
 | Forge         | Token de automação                                                                                                                                                                        | Onde criá-lo                                                                  |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | **GitLab**    | Um **token de acesso de projeto** ou **de grupo** com `read_api` e `read_repository`; adicione `api` e `write_repository` para comentários, merge requests e pushes                        | O projeto ou grupo → Configurações → Tokens de acesso                         |
 | **Bitbucket** | Um **token de acesso de repositório**, **de projeto** ou **de workspace** com leitura do repositório, mais escrita em pull requests para comentários e pull requests (escrita no repositório para pushes) | O repositório, projeto ou workspace → Configurações → Tokens de acesso        |
 
 No GitLab, o trabalho aparece como o usuário-bot do token; no Bitbucket, aparece com o nome do token de acesso.
-
-### Bitbucket: token de acesso ou token de API
-
-O Bitbucket tem dois tipos de token, e o Control Center os mantém separados:
-
-- Um **token de API** (id.atlassian.com) pertence à sua conta Atlassian e é usado junto com o seu e-mail. É **a sua** credencial e fica em **Hospedagem de código** em **Configurações → Você → Perfil**.
-- Um **token de acesso** (criado nas configurações de um repositório, projeto ou workspace) pertence a esse repositório, projeto ou workspace, não a uma pessoa. É um **token de automação** e fica em **Tokens de automação**.
-
-Cada caixa de diálogo recusa o outro tipo e informa onde ele pertence.
-
-## Você é uma pessoa diferente em cada forge
-
-A mesma pessoa é `octocat` no GitHub e algo completamente diferente no GitLab. O Control Center resolve sua identidade **por forge** e usa a correta para cada repo, e é isso que faz "precisa da minha revisão", "criado por mim" e "você aprovou isto" ficarem corretos em um espaço de trabalho misto.
-
-Se a identidade de um forge não foi resolvida, os repos dele não contribuem com nada para a caixa de entrada, em vez de corresponder a tudo. A caixa de entrada diz isso em vez de afirmar que você está em dia com tudo.
 
 ## Você só vê o que a sua própria conta consegue ver
 
@@ -92,32 +64,32 @@ Uma pull request de um repo só chega até você quando o seu papel no espaço d
 - **3 repositórios estão ocultos porque você não tem acesso a eles neste espaço de trabalho**: peça a um administrador do espaço de trabalho que libere o acesso
 - **Verificando seu acesso a mais 3 repositórios…**: aparece brevemente enquanto o Control Center confirma o que a sua conta consegue ler
 
-O código segue a mesma regra. Para abrir os arquivos, os diffs ou a busca de um repositório, ou um terminal nele, você precisa da concessão dele neste espaço de trabalho, e a sua própria conta no forge precisa conseguir lê-lo; administradores do espaço de trabalho também, só o proprietário do servidor é isento. Quando o forge não pode ser acessado para verificar, você vê "Não foi possível confirmar seu acesso na forja. Tente novamente." (com o nome do forge). Veja [Código segue o forge](/pt-BR/manual/conceitos/autorizacao/#o-código-segue-a-forja).
+O código segue a mesma regra. Para abrir os arquivos, os diffs ou a busca de um repositório, ou um terminal nele, você precisa da concessão dele neste espaço de trabalho, e a sua própria conta no forge precisa conseguir lê-lo; administradores do espaço de trabalho também, só o proprietário do servidor é isento. Espaços de revisão e execuções de pipeline sobre um pull request que você não consegue ver também ficam ocultos para você. Veja [O código segue o forge](/pt-BR/manual/conceitos/autorizacao/#o-código-segue-a-forja).
 
-A mesma regra vale para tudo o que é criado a partir dessas pull requests. Um espaço de revisão, as mensagens dele e as execuções de agentes somem enquanto você não consegue ver a pull request, e um espaço de revisão aberto fecha se você perder o acesso. Execuções de pipeline sobre uma pull request oculta saem da sua lista de execuções. Agentes que trabalham para você também não conseguem ler esses espaços de revisão. A lista de repositórios do espaço de trabalho mostra todos os repos aos quais você tem acesso neste espaço de trabalho, mesmo um que a sua conta no forge ainda não alcança.
+## Espaços de trabalho mistos
 
-Se o forge estiver limitando requisições ou fora do ar, o Control Center continua mostrando o que confirmou por último durante alguns minutos e depois oculta essas pull requests até conseguir verificar de novo.
-
-## Uma caixa de entrada, todos os forges
-
-A caixa de entrada e a fila de PRs se ramificam por todos os forges representados no espaço de trabalho e mesclam os resultados em um único fluxo — uma pull request do GitHub e uma do Bitbucket ficam lado a lado, ordenadas por horário em vez de agrupadas por fornecedor.
-
-As falhas são isoladas. Um forge que está fora do ar ou com limite de taxa atingido não afeta os outros, e os repos dele continuam mostrando o último estado conhecido até que ele se recupere; nunca esvazia a caixa de entrada inteira. Um repo que o servidor não consegue mais alcançar sai da lista, em vez de mostrar pull requests desatualizadas, e o **aviso de acesso aos repos** o indica junto com a solução: instalar o GitHub App na organização, adicionar o repo aos repositórios do App, retomar uma instalação suspensa, pedir que o membro responsável entre de novo ou adicionar um token de automação para um repo do GitLab ou do Bitbucket. Administradores recebem um botão para os passos do GitHub App e para adicionar o token.
+O Control Center sabe quem você é **por forja**, então “precisa da minha revisão” e “criado por mim” estão corretos para cada repo. Uma forja que está fora do ar, com limite de taxa atingido ou não conectada não afeta as outras. Um repo que o servidor não consegue mais alcançar sai da lista, e o **aviso de acesso aos repos** o indica junto com a solução: instalar o GitHub App na organização, adicionar o repo aos repositórios do App, retomar uma instalação suspensa, pedir que o membro responsável entre de novo ou adicionar um token de automação para um repo do GitLab ou do Bitbucket.
 
 ## O que cada forge consegue fazer
 
-Todos os forges dão suporte ao ciclo principal: listar e abrir pull requests, ler diffs, comentar em linha e no nível superior, revisar, fazer merge e fechar. Além disso, eles realmente diferem, e o Control Center oculta o que um forge não consegue fazer em vez de mostrar um controle que falha silenciosamente.
+Todos os forges oferecem suporte ao ciclo principal: listar e abrir pull requests, ler diffs, comentar em linha e no nível superior, revisar, fazer merge e fechar. O GitLab chama um pull request de **merge request**. Além disso, os forges diferem, e o Control Center oculta o que um forge não consegue fazer:
 
 | Capacidade                        | GitHub | GitLab | Bitbucket |
 | --------------------------------- | :----: | :----: | :-------: |
 | Revisões em lote (pendentes)      |   ✓    |   ✓    |     —     |
 | Solicitar alterações              |   ✓    |   ✓    |     ✓     |
+| Solicitar nova revisão            |   ✓    |   —    |     —     |
+| Resolver threads de comentários   |   ✓    |   —    |     —     |
 | Estado "visto" por arquivo sincronizado |   ✓    |   —    |     —     |
 | Reações com emoji                 |   ✓    |   ✓    |     —     |
 | Revisores de equipe / grupo       |   ✓    |   ✓    |     —     |
 | Revisores sugeridos               |   ✓    |   —    |     ✓     |
+| Rascunho / pronto para revisão    |   ✓    |   ✓    |     —     |
+| Rótulos                           |   ✓    |   ✓    |     —     |
 | Resultados de CI em uma PR        |   ✓    |   ✓    |     ✓     |
 | Detalhar as etapas/logs de um job de CI |   ✓    |   ✓    |     —     |
+| Executar CI novamente             |   ✓    |   —    |     —     |
+| Resolver conflitos de merge       |   ✓    |   —    |     —     |
 | Pull requests empilhadas          |   ✓    |   —    |     —     |
 | Modelos de descrição de PR        |   ✓    |   ✓    |     —     |
 | Consulta periódica de notificações |   ✓    |   —    |     —     |
@@ -130,23 +102,15 @@ Quando uma capacidade está ausente, o recurso degrada de forma honesta:
 - As **revisões em lote** no Bitbucket publicam comentário por comentário, então os revisores os veem chegar individualmente em vez de todos de uma vez.
 - A **ausência de ref de head da PR** no Bitbucket significa que fazer checkout de uma pull request busca seu branch de origem pelo nome, o que falha quando esse branch é excluído.
 
-## Vocabulário
-
-O GitLab chama uma pull request de **merge request**. O Control Center diz "pull request" em todo o seu próprio modelo e usa o substantivo de cada forge quando está falando sobre aquele forge.
-
 ## Solução de problemas
-
-### A lista de PRs está vazia e diz que um forge não está conectado
-
-Você não tem credencial para esse forge. Entre no GitHub, ou cole um token do GitLab ou do Bitbucket, em **Configurações → Você → Perfil → Hospedagem de código**. Os repos dos outros forges não são afetados.
-
-### Conectei um forge, mas os repos dele ainda não mostram nada
-
-Verifique o estado da linha e depois os avisos acima da lista de PRs. "Entre no … para ver pull requests de mais … repositórios" significa que a sua conta não está conectada para esses repos; "… ocultos porque sua conta do … não os vê" significa que o forge não está dando acesso a você. No GitHub, o aviso de acesso aos repos informa quando o GitHub App não está instalado na organização do repo ou não o inclui.
 
 ### O trabalho em segundo plano de um repo do GitLab ou do Bitbucket está pausado
 
 O repo não tem um token de automação que consiga lê-lo. Um administrador do espaço de trabalho adiciona um para o repo ou para o espaço de trabalho inteiro; veja [Adicionar um token de automação](#adicionar-um-token-de-automação). O seu próprio token pessoal não o despausa: o trabalho em segundo plano nunca usa o token de um membro.
+
+### Um token do GitLab ou do Bitbucket é aceito, mas as requisições seguintes falham
+
+Salvar verifica a conta por trás do token, não os escopos dele. Confira os escopos e a validade do token no forge. No Bitbucket, informe o e-mail da sua conta Atlassian junto com o token de API.
 
 ### Um repo não registra
 
@@ -163,10 +127,6 @@ O forge não pôde ser acessado para verificar o seu acesso, então o Control Ce
 ### Um repositório diz que agora aponta para outro repositório
 
 O repositório por trás desse caminho mudou: foi excluído e criado de novo, ou movido e substituído. O Control Center não envia nada a ele até que um administrador do espaço de trabalho clique em **Vincular novamente** no aviso ou na linha do repositório. Um simples renomeio ou transferência é seguido automaticamente e nunca mostra isso.
-
-### Tudo para de funcionar por um tempo depois de uso intenso
-
-Esse é o disjuntor de limite de taxa. Um forge que sinaliza seu limite primário faz o cliente falhar as próximas solicitações localmente, sem nenhuma chamada de rede, até que a janela passe — assim uma tempestade de tentativas não pode aprofundar o limite. Falhas transitórias são repetidas com backoff exponencial.
 
 ## Guias relacionados
 

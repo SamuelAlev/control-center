@@ -26,7 +26,7 @@ PipelineStepDefinition _step({
 
 PipelineDefinition _def(List<PipelineStepDefinition> steps) =>
     PipelineDefinition(
-      templateId: 't',
+      pipelineId: 't',
       workspaceId: 'w',
       name: 'T',
       steps: steps,
@@ -36,7 +36,7 @@ PipelineTrigger _row({required String id, required String eventType}) =>
     PipelineTrigger(
       id: id,
       eventType: eventType,
-      templateId: 't',
+      pipelineId: 't',
       workspaceId: 'w',
       enabled: true,
     );

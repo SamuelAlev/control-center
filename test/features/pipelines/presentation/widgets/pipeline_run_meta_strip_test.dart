@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../helpers/test_wrap.dart';
 
 final _definition = PipelineDefinition(
-  templateId: 'pr_review',
+  pipelineId: 'pr_review',
   workspaceId: 'ws-1',
   name: 'PR review',
   steps: [
@@ -38,7 +38,7 @@ PipelineRun _run() {
   final now = DateTime.now();
   return PipelineRun(
     id: 'run-1',
-    templateId: 'pr_review',
+    pipelineId: 'pr_review',
     workspaceId: 'ws-1',
     status: PipelineRunStatus.running,
     startedAt: now.subtract(const Duration(hours: 5)),

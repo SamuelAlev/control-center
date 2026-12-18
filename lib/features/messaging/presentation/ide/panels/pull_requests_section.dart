@@ -39,6 +39,8 @@ class PullRequestsSection extends StatelessWidget {
       label: AppLocalizations.of(context).pullRequests,
       count: pullRequests.isEmpty ? null : '${pullRequests.length}',
       trailing: trailing,
+      // Each repository group already pads 8 under itself.
+      bodyGap: CollapsibleSidebarSection.sectionGap - 8,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

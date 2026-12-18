@@ -2,11 +2,8 @@
 title: Sohbet botunu özelleştirme
 description: Botu yeniden adlandırın, kendini nasıl tanıttığını değiştirin veya slash komutunu Control Center'dan değiştirin.
 slug: tr-TR/kilavuz/nasil-yapilir/sohbet-botunu-ozellestirme
-sourceHash: d6fd1031ca0581cf9f0f7e3183f818ac989d5aa6
+sourceHash: f657cbc7075ae92e07d335f5a2305ef8dbc91a5a
 ---
-
-Bu kılavuz, Control Center'dan çıkmadan sağlayıcı tarafındaki bot uygulamasını
-nasıl yeniden biçimlendireceğinizi gösterir.
 
 ## Önkoşullar
 
@@ -15,42 +12,23 @@ nasıl yeniden biçimlendireceğinizi gösterir.
 - Control Center'ın yönetebileceği bir uygulama. Slack için bu, bağlantının bir uygulama yapılandırma yenileme token'ı (`xoxe-…`) tutması demektir; tutmuyorsa satır bunu söyler ve devre dışı kalır
 - Çalışma alanının kendi Slack uygulaması. Control Center’ın paylaşılan Slack uygulamasını kullanan bir çalışma alanında **Botu özelleştir** satırı yoktur: paylaşılan uygulamanın adı, açıklaması ve komutu herkes için aynıdır ([Paylaşılan uygulama ya da kendi uygulamanız](/tr-TR/kilavuz/nasil-yapilir/slack-entegrasyonu/#paylaşılan-uygulama-ya-da-kendi-uygulamanız))
 
-## Değiştirebilecekleriniz
-
-| Alan | Anlamı | Sınır |
-| --- | --- | --- |
-| **Uygulama adı** | Sağlayıcının uygulamayı nasıl listelediği | 1–35 karakter |
-| **Bot adı (üyelerin @ sonrasında yazdığı ad)** | Üyelerin `@` sonrasında yazdığı ad | 1–80 karakter |
-| **Kısa açıklama** | Sağlayıcının gösterdiği tek satır | 140 karakter veya daha az |
-| **Botun neler yapabileceğini söylediği metin** | Botla bir DM'in üstünde gösterilir | 300 karakter veya daha az |
-| **Slash komutu** | Üyelerin çağırdığı komut, eğik çizgi olmadan | Küçük harfe çevrilir, yalnızca `a–z 0–9 _ -`, 32 karakterde kesilir |
-| **Direkt mesajlar** | Botun DM/ajan deneyimini sunup sunmadığı | Açık veya kapalı |
-
-Control Center, sağlayıcıyı çağırmadan önce dört metin alanını doğrular; böylece
-göremediğiniz bir sunucudan gelen anlaşılmaz bir `invalid_manifest` yerine "the
-app name must be between 1 and 35 characters" mesajını görürsünüz. Komut
-reddedilmez, normalleştirilir: baştaki eğik çizgi kaldırılır, geri kalanı küçük
-harfe çevrilir, `a–z 0–9 _ -` dışındaki her şey atılır ve boş bir sonuç `cc`
-değerine düşer.
-
 ## Botu düzenleme
 
 1. **Ayarlar → Çalışma alanı → Entegrasyonlar** bölümüne gidin ve **Sohbet köprüleri** kartına kaydırın
 2. Sağlayıcı bloğunda **Botu özelleştir**'e tıklayın
-3. İletişim kutusu, uygulamanın sağlayıcıdan geri okunan _canlı_ değerleriyle açılır — yani başlangıç noktanız, birinin Slack'in kendi arayüzünde yaptığı değişikliktir
+3. İletişim kutusu, uygulamanın Slack'ten geri okunan mevcut değerleriyle açılır; yani başlangıç noktanız, birinin Slack'in kendi arayüzünde yaptığı değişikliktir
 4. Gereken değişiklikleri yapın ve kaydedin
 
-Bu canlı değerleri okumak, Slack tarafında bir token rotasyonuna mal olur; bu
-yüzden satır, sayfanın yüklenirken yaptığı bir şey değil, bilinçli bir
-tıklamadır.
+| Alan                                      | Sınır                                                      |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| **Uygulama adı**                          | 1–35 karakter                                              |
+| **Bot adı (üyelerin @ sonrasında yazdığı ad)**  | 1–80 karakter                                        |
+| **Kısa açıklama**                         | 140 karakter veya daha az                                  |
+| **Botun neler yapabileceğini söylediği metin** | 300 karakter veya daha az; botla olan doğrudan mesajın üstünde gösterilir |
+| **Slash komutu**                          | Küçük harfe çevrilir, yalnızca `a–z 0–9 _ -`, en fazla 32 karakter; boş değer `cc`ye döner |
+| **Direkt mesajlar**                       | Açık veya kapalı                                           |
 
-Yazma işlemi, değişikliklerinizi uygulamanın mevcut tanımının üzerine bindirir.
-Control Center'ın modellemediği her şey — Slack'te eklediğiniz ikinci bir slash
-komutu, bir iş akışı adımı, ilgisiz bir ayar — olduğu gibi kalır. Kapsamlar ve
-olaylar birleştirilir, asla çıkarılmaz.
-
-Kaydettikten sonra Control Center botun kimliğini yeniden okur; böylece
-ayarlardaki ad, sohbet uygulamasındaki adla eşleşir.
+Control Center'ın düzenlemediği her şey, örneğin Slack'te eklediğiniz ikinci bir slash komutu, kayıttan sonra korunur. Botun simgesi yalnızca Slack'in kendi uygulama ayarlarında değiştirilebilir.
 
 ## İzinler değiştiğinde yeniden yükleme
 
@@ -60,58 +38,29 @@ izin değişikliğinin etkili olması için uygulamayı yeniden yükleyin. Siz b
 yapana kadar köprü önceki izinle çalışmaya devam eder.
 :::
 
-Bir kayıt izinleri değiştirdiğinde iletişim kutusu açık kalır ve "Slack
-uygulamanın izinlerini değiştirdi. Etkili olması için uygulamayı yeniden yükle."
-mesajını gösterir; yanında da o uygulama için Slack'in takıma yükleme sayfasını
-açan bir **Uygulamayı yeniden yükle** düğmesi bulunur. Slack'te bu,
-**Install App → Reinstall to Workspace** karşılığıdır.
+Bir kayıt izinleri değiştirdiğinde iletişim kutusu açık kalır ve "Slack uygulamanın izinlerini değiştirdi. Etkili olması için uygulamayı yeniden yükle." mesajını gösterir; yanında da o uygulama için Slack'in yükleme sayfasını açan bir **Uygulamayı yeniden yükle** düğmesi bulunur.
 
 ## Slash komutunu yeniden adlandırma
 
-**Slash komutu** alanını değiştirin ve kaydedin. Köprü bundan sonra talimatları,
-en son hangi komutla çağrıldıysa onu kullanarak yazar; böylece yardım metni ve
-bağlantı talimatları, artık var olmayan bir komutu adlandırmak yerine yeniden
-adlandırmayı izler.
-
-Yeniden adlandırma, var olan köprülenmiş dizileri bozmaz: diziler komuta göre
-değil, konuşmaya göre anahtarlanır.
-
-## Control Center'ın değiştirmeyeceği şeyler
-
-- **Yapısal ayarlar.** Taşıma (Socket Mode), gerekli kapsamlar ve olay abonelikleri dayatılır, sunulmaz. Bir ayarlar ekranından sessizliğe ayarlanabilen bir uygulama bir özellik değil, bir destek talebidir
-- **Botun simgesi.** Onu yalnızca sağlayıcının kendi uygulama ayarları değiştirebilir ve iletişim kutusu bunu söyler
-- **Sağlayıcının kendi özellik geçişleri.** Slack'in eski asistan biçiminde olan bir uygulama bu biçimi korur; bu iletişim kutusu bir açıklamayı düzenler, bir uygulamayı taşımaz
+**Slash komutu**'nu değiştirip kaydedin. Botun yardım metni yeni adı izler ve mevcut köprülenmiş konu dizileri çalışmaya devam eder.
 
 ## Sorun giderme
 
 ### Hiç Botu özelleştir satırı yok
 
-Çalışma alanı henüz bağlı değil. Satır, ancak sağlayıcı bloğu canlı bir bağlantı
-gösterdiğinde görünür. Bkz.
-[Slack entegrasyonunu kurma](/tr-TR/kilavuz/nasil-yapilir/slack-entegrasyonu/).
+Çalışma alanı henüz bağlı değil ya da paylaşılan Control Center uygulamasında çalışıyor. Bkz. [Slack entegrasyonunu kurma](/tr-TR/kilavuz/nasil-yapilir/slack-entegrasyonu/).
 
 ### Botu özelleştir satırı devre dışı
 
-Bağlantıda uygulama yönetimi kimlik bilgisi yok — satırın alt başlığı "Control
-Center'ın botu düzenlemesi için bir uygulama yapılandırma jetonu gerekir.
-Yeniden bağlan ve bir jeton ekle." der. Slack için
-[api.slack.com/apps](https://api.slack.com/apps) adresinde bir uygulama
-yapılandırma token çifti oluşturun ve yenileme token'ını doldurarak yeniden
-bağlanın. Elle oluşturulmuş veya **Slack içinde oluştur** yoluyla yapılmış bir
-uygulama için bu beklenen bir durumdur; çünkü Slack hangi uygulamayı
-oluşturduğunu hiçbir zaman bildirmez.
+Satırın alt başlığı şunu söyler: "Control Center botu düzenlemek için bir uygulama yapılandırma jetonuna ihtiyaç duyar. Yeniden bağlanın ve bir tane ekleyin." [api.slack.com/apps](https://api.slack.com/apps) adresinde bir uygulama yapılandırma token çifti oluşturun ve yenileme token'ını doldurarak yeniden bağlanın. Bu, elle oluşturulmuş ya da **Slack içinde oluştur** ile yapılmış bir uygulama için beklenen bir durumdur.
 
-### "Control Center hangi uygulamanın düzenleneceğini bilmiyor"
+### "Control Center hangi Slack uygulamasını düzenleyeceğini bilmiyor"
 
-Saklanan bağlantı hiçbir uygulama kimliği taşımıyor — tipik olarak, bir kimlik
-kaydedilmeden önce elle bağlanmış bir uygulama. Çalışma alanını yeniden bağlayın
-veya uygulamayı Control Center'dan oluşturun.
+Saklanan bağlantı bir uygulama kimliği taşımıyor. Çalışma alanını yeniden bağlayın ya da uygulamayı Control Center'dan oluşturun.
 
 ### Botun yeni adı sohbette görünmedi
 
-Sağlayıcılar uygulama meta verilerini kısa süreliğine önbelleğe alır. Ad bir
-dakika sonra hâlâ eskiyse, kaydetme işleminin sizden uygulamayı yeniden
-yüklemenizi isteyip istemediğini kontrol edin.
+Slack uygulama ayrıntılarını kısa süreliğine önbelleğe alır. Ad bir dakika sonra hâlâ eskiyse, kaydetme işleminin sizden uygulamayı yeniden yüklemenizi isteyip istemediğini kontrol edin.
 
 ## İlgili kılavuzlar
 

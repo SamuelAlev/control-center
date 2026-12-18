@@ -2,93 +2,59 @@
 title: Schutzregeln — eine Richtlinie für jede verändernde Aktion
 description: Warum Control Center jede Nebenwirkung eines Agenten durch eine einzige Policy-Engine für allow, prompt und deny führt, warum die ActionClass-Taxonomie absichtlich klein bleibt und was der Autonomieregler wirklich ändert.
 slug: de-DE/handbuch/konzepte/schutzregeln
-sourceHash: bb98b2ca26ae104ab7701d4d381cd5c41d25d32f
+sourceHash: a2ef3ba771a3ecea9a3984566e6e79e5ecae77f6
 ---
 
-Agenten in Control Center können Dateien löschen, Branches pushen, Pull
-Requests veröffentlichen und externe APIs aufrufen. Jede davon ist eine andere
-_Art_ von Risiko, und lange hatte nur eine eine Richtlinie: die Shell-Befehle.
-Die Schutzregeln beantworten eine Frage einheitlich, für jede verändernde
-Aktion, die ein Agent ausführen kann, egal welche Laufzeit oder welches
-Werkzeug sie vorschlägt: **ist das erlaubt, braucht es eine Freigabe, oder wird
-es abgelehnt?**
+Agenten in Control Center können Dateien löschen, Branches pushen, Pull Requests veröffentlichen und externe APIs aufrufen. Die Schutzregeln beantworten eine Frage einheitlich, für jede verändernde Aktion, die ein Agent ausführen kann, egal welche Laufzeit oder welches Werkzeug sie vorschlägt: **ist das erlaubt, braucht es eine Freigabe, oder wird es abgelehnt?**
 
 ## Eine Engine, jeder Engpass
 
-Es gibt genau eine Policy-Engine. Sie wird an jeder Stelle gefragt, an der
-eine Aktion das System verlassen kann: die Werkzeugregistrierung des
-eingebauten Harness, das serverseitige Tor des MCP-Dispatchers und Mutationen
-der Repo-Operationen. Eine einmal geschriebene Regel gilt deshalb für die
-eingebaute Laufzeit und für externe Agenten-CLIs gleichermaßen — es gibt
-keinen zweiten, stilleren Weg daran vorbei. Eine Regel kann auch einen Befehlspräfix statt einer Aktionsklasse treffen; beide Formen liegen im selben Speicher.
+Es gibt genau eine Engine für die Schutzregeln. Sie wird überall befragt, wo eine Aktion das System verlassen kann: bei den Werkzeugen des eingebauten Agenten, bei den Werkzeugen, die Control Center an Claude Code liefert, bei der eigenen Shell von Claude Code, seinen Datei-Schreib- und Web-Werkzeugen (über einen Hook), beim Push-Gateway und bei den Operationen, die Personen in der App ausführen. Eine einmal geschriebene Regel gilt daher für jeden Adapter, und ein Aufruf aus einem [Code-Modus](/de-DE/handbuch/konzepte/code-modus/#genehmigungen-und-fragen)-Skript durchläuft dasselbe Tor wie ein direkter Aufruf.
 
-Die Engine ersetzt die Betriebssystem-Sandbox nicht, und die Sandbox ersetzt
-sie nicht. Sie beantworten verschiedene Fragen. Die Schutzregeln entscheiden,
-ob ein Aufruf, den Control Center sehen kann, überhaupt stattfinden darf. Die
-Sandbox begrenzt, wohin der entstehende Prozess gelangen darf. `cc_server`
-legt die Sandbox an, wo der Host ein Backend anbietet — [Windows bietet
-keines, und Linux braucht `bwrap` und
-`socat`](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/). Auf diesen Hosts
-starten nur die Läufe des Serverinhabers, außer der Inhaber hat die Sandbox
-mit `--sandbox off` für alle ausgeschaltet. Für jeden Lauf, der ohne Sandbox
-startet, sind die Schutzregeln die äußerste Durchsetzungsschicht, nicht eine
-Richtlinie, die auf einer Untergrenze liegt. Das solltest du wissen, wenn du
-entscheidest, wie großzügig du sein willst.
-
-### Aufrufe aus einem Skript
-
-Ein Skript im [Code-Modus](/de-DE/handbuch/konzepte/code-modus/) ruft Tools im Code auf, viele auf einmal, aber jeder seiner Aufrufe ist ein eigener Tool-Aufruf an die Engine. Er durchläuft dasselbe Gate des Harness oder des MCP-Dispatchers wie ein direkter Aufruf, mit denselben Regeln, derselben Genehmigungsabfrage und demselben Audit-Eintrag. Nichts, was er tut, ist dadurch genehmigt, dass der `repl`-Aufruf, der ihn gestartet hat, genehmigt war.
-
-Für Aufrufe aus einem Skript gelten zwei zusätzliche Regeln, weil ein Skript Hunderte Aufrufe machen und jede Ablehnung im Code abfangen kann:
-
-- höchstens 10 seiner Aufrufe erreichen eine Person zur Genehmigung; spätere, die eine Person bräuchten, werden ohne Karte abgelehnt;
-- sobald eine Person einen seiner Aufrufe ablehnt, werden die übrigen Aufrufe, die eine Genehmigung brauchen, ohne Nachfrage abgelehnt.
-
-Eine Karte, die ein Skript erzeugt, sagt das und lässt dich das Skript öffnen. Endet das Skript, während die Karte offen ist, wird die Karte zurückgezogen, und eine Antwort, die danach eintrifft, wird als Ablehnung erfasst und genehmigt nichts.
+Die Engine ersetzt die Betriebssystem-Sandbox nicht, und die Sandbox ersetzt sie nicht. Die Schutzregeln entscheiden, ob ein Aufruf, den Control Center sehen kann, überhaupt stattfinden darf. Die Sandbox begrenzt, wohin der entstehende Prozess gelangen darf. Für jeden Lauf, der [ohne Sandbox](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/#agenten-auf-einem-host-ohne-sandbox) startet, sind die Schutzregeln die äußerste Durchsetzungsschicht. Das solltest du wissen, wenn du entscheidest, wie großzügig du sein willst.
 
 ## ActionClass: eine bewusst geschlossene Taxonomie
 
-Jedes verändernde Werkzeug deklariert, zu welchen **ActionClasses** es gehört,
-aus einer geschlossenen Menge von vierzehn Effektklassen. Sechs davon fragen
-von Haus aus nach. Der Rest lässt zu, und eine Regel ändert das.
+Jedes verändernde Werkzeug deklariert, zu welchen **Aktionsklassen** es gehört, aus einer geschlossenen Menge von achtzehn. Zehn davon fragen von Haus aus nach. Der Rest lässt zu, und eine Regel ändert das.
 
-| Klasse                     | Eingebauter Standard | Was sie abdeckt                                              |
-| -------------------------- | -------------------- | ------------------------------------------------------------ |
-| `fileDelete`               | **prompt**           | Eine Datei löschen (ein löschendes Schreiben, `rm`)          |
-| `gitPush`                  | **prompt**           | Auf ein Git-Remote pushen                                    |
-| `prCreate`                 | **prompt**           | Einen Pull Request anlegen                                   |
-| `prPublish`                | **prompt**           | Eine Review veröffentlichen, einen PR mergen                 |
-| `vendorSyncWrite`          | **prompt**           | In einen externen Ticket-Anbieter schreiben (Linear, Jira, GitHub-Sync) |
-| `fileWriteOutsideWorktree` | allow                | Eine Datei außerhalb des isolierten Worktrees schreiben      |
-| `gitCommit`                | allow                | Einen Git-Commit erstellen                                   |
-| `networkEgress`            | allow                | Auf das Netzwerk zugreifen (Web-Abruf, beliebiges HTTP)      |
-| `secretAccess`             | allow                | Ein Geheimnis oder Zugangsdaten lesen                        |
-| `packageInstall`           | allow                | Ein Paket installieren (npm, pip, pub, brew)                 |
-| `processSpawn`             | allow                | Einen Prozess starten (Shell und alles, was eine Shell aufruft) |
-| `workspaceMutation`        | allow                | Die Struktur des Arbeitsbereichs ändern (Repos, Bereiche, Agenten) |
-| `enclosureControl`         | allow                | Eine Kapsel (Rig) steuern: eine VM starten, ihr Eingaben schicken |
-| `hostExecution`            | **prompt**           | Einen Befehl auf dem Server-Host außerhalb jeder Sandbox ausführen, auf Anfrage eines Agenten: Umgebungsaufgaben, Prozesse, Compose-Stacks und `eval`, wenn dessen Kernel unbegrenzt läuft |
+| Aktion | Klasse | Eingebauter Standard | Was sie abdeckt |
+| --- | --- | --- | --- |
+| **Eine Datei löschen** | `fileDelete` | Zuerst fragen | Das Löschen einer Datei (ein löschartiges Schreiben, `rm`) |
+| **Außerhalb des Arbeitsbaums schreiben** | `fileWriteOutsideWorktree` | Zulassen | Eine Datei außerhalb des isolierten Arbeitsbaums schreiben |
+| **Einen Commit erstellen** | `gitCommit` | Zulassen | Einen Git-Commit erstellen |
+| **Zu einem Remote pushen** | `gitPush` | Zuerst fragen | Auf ein Git-Remote pushen |
+| **Einen Pull Request öffnen** | `prCreate` | Zuerst fragen | Einen Pull Request anlegen |
+| **Einen Pull Request aktualisieren oder zusammenführen** | `prPublish` | Zuerst fragen | Einen Pull Request kommentieren, bearbeiten, prüfen oder zusammenführen |
+| **In einen externen Tracker schreiben** | `vendorSyncWrite` | Zuerst fragen | Tickets in Linear, Jira oder GitHub schreiben |
+| **Auf das Netzwerk zugreifen** | `networkEgress` | Zulassen | Ob die Sandbox ein Netzwerk hat, und Web-Abrufe |
+| **Ein Geheimnis lesen** | `secretAccess` | Zulassen | Ein Geheimnis oder Zugangsdaten lesen |
+| **Ein Paket installieren** | `packageInstall` | Zulassen | Ein Paket installieren (npm, pip, pub, brew) |
+| **Einen Prozess ausführen** | `processSpawn` | Zulassen | Einen Prozess starten (Shell und alles, was eine Shell aufruft) |
+| **Arbeitsbereichsstruktur ändern** | `workspaceMutation` | Zulassen | Repositories und Agenten ändern |
+| **Eine Kapsel (Rig) steuern** | `enclosureControl` | Zulassen | Eine VM starten und ihr Eingaben schicken |
+| **Befehle auf dem Host ausführen** | `hostExecution` | Zuerst fragen | Einen Befehl auf dem Server-Host außerhalb jeder Sandbox ausführen, auf Anfrage eines Agenten: Umgebungsaufgaben, Prozesse, Compose-Stacks und `eval`, wenn dessen Kernel unbegrenzt läuft |
+| **Bereiche, Unterhaltungen und Läufe ändern** | `controlPlaneWrite` | Zuerst fragen | Einen Bereich oder eine Unterhaltung anlegen oder ändern, einen Bereich teilen, einen anderen Lauf pausieren oder stoppen, eine Pipeline deaktivieren |
+| **Läufe in anderen Bereichen und Pipelines starten** | `runStart` | Zuerst fragen | Einen Agenten in einem anderen Bereich wecken, eine Pipeline starten oder wiederholen, einen Lauf fortsetzen |
+| **Bereiche, Pipelines und Läufe löschen** | `controlPlaneDelete` | Fragt immer | Einen Bereich, eine Pipeline, einen Trigger, einen Zeitplan oder einen Pipeline-Lauf löschen |
+| **Pipelines, Trigger und Zeitpläne ändern** | `automationChange` | Fragt immer | Eine Pipeline speichern oder aktivieren, einen Trigger speichern oder scharf schalten, einen Zeitplan speichern |
 
-Die acht Klassen mit Standard allow wurden unter der Annahme gewählt, dass
-die Sandbox-Untergrenze unter ihnen greift. Das tut sie, wo der Host ein
-Backend anbietet, und das tut sie nicht unter `--sandbox off`, nicht für die
-eigenen Läufe des Inhabers unter Windows oder auf einem Linux-Rechner ohne
-`bwrap` und `socat`. Wenn du `fileWriteOutsideWorktree`
-oder `packageInstall` dort unter eine Regel stellen willst, musst du sie
-selbst schreiben.
+Die Klassen, die standardmäßig zulassen, setzen die Sandbox darunter voraus. Wo ein Lauf keine Sandbox hat, musst du eine Regel schreiben, die **Außerhalb des Arbeitsbaums schreiben** oder **Ein Paket installieren** prüft.
 
-Die Menge ist absichtlich geschlossen. Ein neues veränderndes Werkzeug, das
-keine Klasse deklariert, fällt durch den Ratchet-Test. Die Taxonomie wächst
-deshalb nur durch eine ausdrückliche, begründete Entscheidung — „Wildwuchs in
-der Taxonomie ist der Tod dieses Features.“ Vierzehn Klassen reichen für die
-Richtlinien, die Leute tatsächlich schreiben (nie ohne Nachfrage pushen, nie
-außerhalb eines Worktrees löschen, Lesen immer zulassen), und sie sind wenige
-genug, dass die Einstellungsoberfläche verständlich bleibt.
+Die Menge ist absichtlich geschlossen: Ein neues Werkzeug, das keine Klasse deklariert, fällt in einem Test durch. Die Liste wächst deshalb nur durch eine bewusste Entscheidung und bleibt kurz genug, um sie auf einem Bildschirm zu lesen.
+
+### Klassen zu Control Center selbst
+
+Die letzten vier Klassen betreffen einen Agenten, der Control Center selbst bedient und nicht deinen Code (siehe [Werkzeuge von Control Center](/de-DE/handbuch/referenz/mcp-tools/#control-center-tools)). Ein solches Werkzeug handelt als das Mitglied, für das der Lauf handelt, wobei die Rechte dieses Mitglieds im Moment des Aufrufs gelesen werden, und tut, was der eigene Klick dieses Mitglieds täte. Die Klassen unterscheiden sich von den anderen in drei Punkten:
+
+- **Hinter dem Lauf muss eine Person stehen.** Ein Aufruf, der eine dieser Klassen deklariert, wird abgelehnt, bevor eine Karte erscheint, wenn der Lauf für niemanden handelt: ein Pipeline-Schritt, den niemand von Hand gestartet hat, oder ein Lauf, den ein anderer Agent geweckt hat. Ein Lauf, den dein eigener Zeitplan gestartet hat, handelt für dich: Er fragt dich, und eine Karte, auf die niemand antwortet, [läuft als verweigert ab](/de-DE/handbuch/anleitungen/zeitplaene-weckrufe/).
+- **Nur diese Person oder ein Arbeitsbereich-Admin beantwortet die Karte.** Würde ein anderes Mitglied sie genehmigen, würde es Rechte verleihen, die ihm nicht gehören. Der Text der Karte schreibt der Server aus dem, was er nachgeschlagen hat (der Name des Bereichs, wie viele Unterhaltungen eine Löschung entfernt), nie der Agent.
+- **Zwei davon dürfen nicht zugelassen werden.** `controlPlaneDelete` und `automationChange` akzeptieren **Zuerst fragen** oder **Verweigern** und nie **Zulassen**: keine Regel auf irgendeiner Ebene, keine Haltungsvorlage, keine Dauerfreigabe und keine Autonomiestufe überspringt die Karte, und die Karte bietet kein „Dies merken“ an.
+
+`controlPlaneWrite` und `runStart` fragen standardmäßig nach und nehmen eine Regel **Zulassen** wie jede andere Klasse an.
 
 ## Regeln und die Auflösung der Geltungsbereiche
 
-Eine Regel bildet `(scope, ActionClass | command prefix) → allow | prompt | deny` ab.
-Die Geltungsbereiche schachteln sich vom engsten zum weitesten:
+Eine Regel bildet `(scope, ActionClass | command prefix) → allow | prompt | deny` ab. Regeln legst du unter **Einstellungen → Arbeitsbereich → Agent-Berechtigungen** fest, wo eine Was-wäre-wenn-Prüfung zeigt, welche Regel über eine Aktion entscheiden würde (siehe [Schutzregeln konfigurieren](/de-DE/handbuch/anleitungen/schutzregeln-konfigurieren/)). Geltungsbereiche sind verschachtelt, vom spezifischsten zum allgemeinsten:
 
 **Bereich > Agent > Arbeitsbereich > Modus-Voreinstellung > Standardwert**
 
@@ -107,189 +73,54 @@ Zwei Entscheidungen tragen harte Garantien:
   auf die strengste Weise. Fragen mehrere Klassen nach, listet eine
   Bestätigung sie alle.
 
-Es gibt absichtlich keinen Merker pro Turn. Jeder Werkzeugaufruf löst die
-Richtlinie neu auf. Wiederholtes Nachfragen für dieselbe Aktion begrenzt nur
-die eigene Dauerfreigabe der betreibenden Person, nichts, das an
-den Turn gebunden ist.
+Die Voreinstellung eines schreibgeschützten Modus verweigert jede Klasse außer **Auf das Netzwerk zugreifen** und **Ein Geheimnis lesen**: Recherche ist der Zweck eines solchen Modus.
 
 ## Regeln auf Argumentebene
 
-Eine Regel kann die Argumente einer Aktion einschränken, nicht nur ihr Verb.
-„Darf pushen“ und „darf nach `feature/*` pushen“ sind verschiedene Aussagen,
-und nur die zweite ist eine Kontrolle. Ein Fähigkeitstor, das nur das Verb
-freigibt, ist die Form hinter den meisten veröffentlichten Agenten-Vorfällen.
-
-Eine Einschränkung kann benennen:
-
-- **Pfade** — Glob-Muster (`repos/**`, `!**/.env`)
-- **Refs** — Git-Refs, mit Negation durch `!` (`['**', '!main']` liest sich als
-  „jeder Branch außer main“)
-- **Hosts** — Netzziele, mit Platzhaltern für Subdomains (`*.internal`)
-- **Befehle** — Befehlspräfixe, an einer Wortgrenze
-- **Werkzeuge** — der genaue Werkzeugname, den ein Aufruf nennt, damit eine Freigabe ein einzelnes Werkzeug abdecken kann statt jedes Werkzeugs mit derselben Wirkung
-- **Obergrenzen** — `maxCount` / `maxMicros`, damit „bis zu 50 Dateien löschen“
-  ausdrückbar ist
-
-Drei Eigenschaften folgen daraus, dass die Grammatik geschlossen und
-schleifenfrei bleibt, und alle drei sind der Sinn: Jede Regel lässt sich als
-Satz zurücklesen, jede Ablehnung kann die Bedingung nennen, die gegriffen hat,
-und die ganze Richtlinie lässt sich aufzählen — du siehst, was ein Agent tun
-darf, *bevor* er läuft.
-
-Drei Regeln, auf die es ankommt:
+Eine Regel kann die Argumente einer Aktion einschränken, nicht nur ihr Verb. „Darf pushen“ und „darf nach `feature/*` pushen“ sind verschiedene Aussagen, und nur die zweite ist eine Kontrolle. Eine Einschränkung kann Pfade nennen (`repos/**`, `!**/.env`), Git-Refs (`['**', '!main']` bedeutet „jeder Branch außer main“), Hosts (`*.internal`), Befehlspräfixe, das genaue Werkzeug oder eine Obergrenze („bis zu 50 Dateien löschen“).
 
 - Eine **eingeschränkte Regel ist spezifischer** als eine uneingeschränkte im
   selben Geltungsbereich, also schlägt „Push nach `main` verweigern“ ein
   „Push zulassen“, ohne dass jemand über die Reihenfolge nachdenkt.
-- Eine **restriktive** Regel (deny / prompt) gilt, wenn die Anfrage
-  *irgendeinen* Wert berührt, den sie nennt. Eine **permissive** (allow) gilt
-  nur, wenn die Anfrage *ganz* darin liegt. Beide gleich zu lesen ließe einen
-  Agenten einen verbotenen Pfad einschmuggeln, indem er einen harmlosen
-  daneben packt.
-- Eine Regel, die ein Merkmal nennt, zu dem die Anfrage nichts sagt, wird
-  weder angewendet noch übersprungen: sie **eskaliert zu einer Freigabe**.
-  Still überspringen würde jede Regel für geschützte Branches wirkungslos
-  machen gegen ein Werkzeug, das seinen Ref nicht meldet. Still verweigern
-  würde jeden Push ablehnen, den der Extraktor nicht beschreiben kann. Ohne
-  verbundene freigebende Person macht die bestehende Fail-closed-Regel aus
-  dieser Eskalation eine Ablehnung.
+- Eine **restriktive** Regel (deny / prompt) gilt, wenn die Anfrage *irgendeinen* Wert berührt, den sie nennt. Eine **permissive** (allow) gilt nur, wenn die Anfrage *ganz* darin liegt, damit ein verbotener Pfad nicht neben einem harmlosen mitreisen kann.
+- Eine Regel, die etwas nennt, worüber die Anfrage nichts aussagt (eine Branch-Regel gegen ein Werkzeug, das seinen Branch nicht meldet), fragt eine Person, statt zu raten. Ist kein Genehmiger verbunden, ist das eine Verweigerung.
 
-## Was eine Befehlsregel fängt und was nicht
-
-Eine `commandPrefix`-Regel trifft an einer Wortgrenze: `git push` deckt
-`git push origin main` ab und nicht `git pushx`. Sie normalisiert die Shell
-**nicht**. `git  push` (zwei Leerzeichen), `cd sub && git push` und
-`GIT_DIR=… git push` sind alles verschiedene Zeichenketten, und keine davon
-trifft eine Regel über `git push`.
-
-Das ist eine echte Grenze, und sie wird ausgesprochen, nicht übertüncht.
-Befehlsregeln sind eine Erleichterung für den Betreiber, um gewöhnliches
-Agentenverhalten zu formen, **keine** Grenze gegen ein gegnerisches. Die
-Grenzen sind die Effektklassen (die ein Werkzeug deklariert und nicht
-umformulieren kann), das Befehlsnetz des Modus unter dem Richtlinienspeicher
-und darunter die Betriebssystem-Sandbox. Eine Befehlsregel, die auf `allow`
-auflöst, lockert keine von beiden — das Netz des Modus läuft danach, und sein
-`deny` ist endgültig.
+Eine Befehlsregel greift an einer Wortgrenze (`git push` erfasst `git push origin main`, nicht `git pushx`) und normalisiert die Shell nicht: `cd sub && git push` ist eine andere Zeichenkette. Befehlsregeln prägen das gewöhnliche Verhalten eines Agenten; sie sind **nicht** eine Grenze gegen einen Agenten, der verbirgt, was er ausführt. Diese Grenze bilden die Effektklassen, die Befehlsrichtlinie des Modus und die Betriebssystem-Sandbox.
 
 ## Dauerfreigaben
 
-Jede Freigabekarte, die die Aktion eines Agenten auslöst, bietet **Für 8 Stunden freigeben** an, wenn die Aktion etwas Engeres als ihre Klasse zu benennen hat. Wählst du sie, schreibt das eine echte Richtlinienregel, eine Dauerfreigabe, in denselben Speicher wie die Regeln, die du setzt, mit der Herkunft `remembered` und einem Ablauf:
+Jede Freigabekarte, die die Aktion eines Agenten auslöst, bietet **Für 8 Stunden freigeben** an, wenn die Aktion etwas Engeres als ihre Klasse zu benennen hat. Wählst du sie, schreibt das eine echte Richtlinienregel, eine Dauerfreigabe, in denselben Speicher wie die Regeln, die du setzt:
 
 - **Bereichsbezogen.** Sie wird für den Bereich geschrieben, aus dem die Frage kam. Nur die Antwort eines Admins kann für den ganzen Arbeitsbereich geschrieben werden.
 - **Eng gefasst.** Sie bindet sich an eine Branch-Familie (eine Freigabe für einen Push nach `feature/login` deckt `feature/**` ab, nicht `main`), an einen Ordner, einen Host, den genauen Befehl oder das genaue Werkzeug. Ein Commit ist die einzige Aktion, die als Klasse für diesen Bereich freigegeben wird: Für sie gibt es nichts Engeres zu benennen.
 - **Läuft von selbst ab.** Sie endet nach acht Stunden und lässt sich auf der Seite Agent-Berechtigungen früher widerrufen.
 
-Eine Dauerfreigabe erspart nur eine Nachfrage. Sie beantwortet eine Aktion, die auf „Zuerst fragen“ steht, im eigenen oder einem weiteren Geltungsbereich, und nie eine Verweigerung, gleich aus welchem Geltungsbereich die Verweigerung stammt. Sie wird neben der Regel gespeichert, die du für die Aktion gesetzt hast, sodass das Ändern dieser Regel die Dauerfreigabe unberührt lässt und das Widerrufen der Dauerfreigabe die Regel unberührt lässt.
+Eine Dauerfreigabe erspart nur eine Nachfrage. Sie beantwortet eine Aktion, die auf „Zuerst fragen“ steht, im eigenen oder einem weiteren Geltungsbereich, und nie eine Verweigerung, gleich aus welchem Geltungsbereich die Verweigerung stammt. Ändert man die Regel für die Aktion, bleibt die Dauerfreigabe bestehen, und widerruft man die Dauerfreigabe, bleibt die Regel bestehen.
 
 Manche Kontrollpunkte fragen von sich aus nach, nachdem die Richtlinie einen Aufruf erlaubt hat: die vom Werkzeug selbst deklarierte Freigabe oder das Befehlsnetz eines Modus. Sie verzichten auf ihre Nachfrage nur bei einer Dauerfreigabe, die genau dieses Werkzeug oder diesen Befehl benennt. Die Aktion auf „Zulassen“ zu setzen, bringt sie nicht zum Schweigen.
 
-Drei Karten behalten zwei Schaltflächen, weil es nichts gibt, das sich weitertragen ließe: das Erlauben, dass die Sandbox Programme aus einem Ordner ausführt (die Freigabe ist ohnehin eine gespeicherte Erlaubnis, die du widerrufen kannst), ein zerstörender Vorgang, den du einmal bestätigst, und eine Skill-Installation (ein geänderter Skill soll erneut fragen).
-
-## Durchsetzungsstufen
-
-Jede Regel trägt eine:
-
-- **advisory** — zulassen, aber festhalten, dass die Regel gegriffen hat. Das
-  ist der Weg zur Einführung: eine strenge Regel zuerst im Modus advisory
-  ausrollen, eine Woche das Audit-Protokoll lesen und genau sehen, was sie
-  blockiert *hätte*, und sie dann scharf schalten. Ohne diese Stufe werden
-  strenge Richtlinien nie eingeschaltet.
-- **soft** — verweigern, überschreibbar von jemandem mit der
-  Override-Berechtigung, mit festgehaltener Begründung. Die Überschreibung ist
-  selbst ein geprüfter Vorgang.
-- **hard** (der Standard) — verweigern. Nichts überschreibt das.
-
 ## Die verwaltete Ebene
 
-Wer die Installation betreibt, kann eine Richtlinie festnageln, die kein
-Arbeitsbereichs-Admin lockern kann. Verwaltete Regeln liegen auf dem Server
-und werden **auf die strengste Weise** mit der eigenen Kette jedes
-Arbeitsbereichs zusammengeführt — sie sind kein Geltungsbereich an deren
-Spitze, denn ein verwaltetes `allow` an der Spitze ließe die Installation ein
-deny des Arbeitsbereichs überschreiben, das Gegenteil dessen, wozu eine
-Klammer da ist. Eine verwaltete Regel kann deshalb nur verschärfen.
-
-`CC_SERVER_MANAGED_POLICY` auf eine JSON-Datei zu setzen überstimmt die
-gespeicherten Regeln ganz. Damit kann ein Betreiber eine Haltung festnageln,
-die keine Admin-Oberfläche umlegen kann — die Antwort auf „Kann ich
-verhindern, dass meine Entwickler die Sicherheitskontrollen abschalten?“.
+Der Serverinhaber kann Regeln festlegen, die kein Arbeitsbereich-Admin lockern kann, in einer JSON-Datei, die die Umgebungsvariable `CC_SERVER_MANAGED_POLICY` nennt. Verwaltete Regeln werden **auf die strengste Weise** mit denen jedes Arbeitsbereichs zusammengeführt, deshalb können sie nur verschärfen.
 
 ## Der Autonomieregler ist ein Profil, kein zweites System
 
-Der Autonomieregler pro Bereich ist ein benanntes Profil über demselben
-Richtlinienspeicher, kein zweiter Mechanismus. Seine drei Einstellungen werden
-gespeichert und gesendet als `proposeOnly`, `actWithApproval` und `actFreely`
-(die Formen mit Bindestrich sind nur Prosa der Oberfläche, und
-`autonomy.setForSpace` lehnt alles andere ab). Ungesetzt verhält er sich wie
-`actWithApproval`.
+Der Autonomie-Regler je Bereich und je Agent wirkt mit den Regeln zusammen, nachdem sie aufgelöst sind. Er kann eine Regel mit **Zuerst fragen** oder **Verweigern** nicht in ein stilles Ja verwandeln.
 
-Was jede mit einer aufgelösten Entscheidung macht:
+- **Nur vorschlagen** verweigert jede durch das Tor laufende Aktion sofort, bei jedem Adapter. Der Agent kann weiter nachdenken und antworten. Handeln kann er nicht, und seine Nachricht sagt, warum.
+- **Mit Genehmigung handeln** (und ungesetzt) ist das Fail-closed-Freigabetor von oben.
+- **Frei handeln** überspringt die Fragen, die keine Regel gestellt hat: die eigene Freigabe eines Werkzeugs, etwa der Aufruf des Werkzeugs eines externen MCP-Servers in einem Lauf des eingebauten Agenten. Ein **Zuerst fragen** aus einer Regel fragt weiterhin, und ein **Verweigern** blockiert weiterhin.
 
-- **`proposeOnly`** lehnt jedes durch das Tor laufende Werkzeug sofort ab. Der
-  Agent kann weiter nachdenken und antworten. Handeln kann er nicht, und
-  seine Nachricht sagt, warum.
-- **`actWithApproval`** (und ungesetzt) ist das Fail-closed-Freigabetor von
-  oben.
-- **`actFreely`** gibt im Voraus frei, was nicht auf ein hartes `deny`
-  aufgelöst wurde.
+Die Delegation zwischen Agenten wird genauso bewacht: eine Tiefengrenze von 3, Zykluserkennung, eine **Autonomie-Obergrenze** (ein Delegat handelt nie mit mehr Autonomie als sein Auftraggeber) und ein **Budgetrahmen** (die Delegation verbraucht das verbleibende Budget des Auftraggebers und kann keines hinzuerfinden).
 
-Das letzte verdient eine klare Aussage, ohne es abzumildern: Unter
-`actFreely` wird eine `prompt`-Entscheidung **nicht** an eine freigebende
-Person eskaliert — sie wird zugelassen, und niemand wird gefragt. Nur eine
-ausdrückliche `deny`-Regel übersteht den Regler. `actFreely` ist deshalb eine
-bewusste Autonomievergabe, keine Bequemlichkeitseinstellung, und die
-Fail-closed-Regel schützt genau den Fall, in dem es darauf ankommt
-(`actWithApproval`, der Standard).
+## Wo die Schutzregeln nicht greifen
 
-Die Delegation zwischen Agenten wird am Engpass `delegate_task` von allen
-vier Wächtern bewacht: eine Tiefengrenze (Standard 3), Zykluserkennung, eine
-**Autonomie-Obergrenze** (ein Delegat kann nie mit mehr Autonomie handeln als
-sein Auftraggeber — Privilegien lassen sich nicht waschen, indem die Arbeit
-an einen freieren Agenten geht) und ein **Budgetrahmen** (die Delegation
-belastet das verbleibende Budget des Auftraggebers und kann keines
-hinzuerfinden). Jede wird laut abgelehnt, und der Grund des Wächters geht
-wortgetreu an den Agenten zurück.
-
-## Die Ehrlichkeitsmatrix der Adapter
-
-Nicht jede Laufzeit lässt Control Center jede Aktion abfangen. Externe
-Agenten-CLIs führen manche Werkzeuge nativ aus, prozessintern, wo kein Tor
-sitzen kann. Statt etwas anderes zu behaupten, trägt jeder Adapter eine
-**Ehrlichkeitsmatrix**: je Adapter, ob Control Center die Werkzeugfläche
-filtert, Werkzeugaufrufe abfängt, den Abschlussvertrag beobachtet, die
-nativen Werkzeuge des Runners sehen kann und ob prozessinterne Werkzeuge von
-einem Sandbox-Profil gedeckt sind.
-
-Zwei Einträge solltest du lesen, bevor du einer Konfiguration vertraust. Der
-eingebaute Harness erklärt, dass seine prozessinternen Dateiwerkzeuge
-**nicht** in der Sandbox laufen — die Werkzeugfläche und diese Policy-Engine
-sind seine einzige Dateisystemgrenze. Claude Code erklärt, dass seine eigenen
-Werkzeugaufrufe **nicht** abfangbar sind, weil es mit
-`--dangerously-skip-permissions` gestartet wird. Control Center sieht seine `mcp__*`-Aufrufe und, über einen Hook, seine `Bash`-Befehlszeilen, während seine eigenen Werkzeuge zum Lesen, Schreiben und Bearbeiten ungesehen laufen.
-
-Der Einstellungsbildschirm zeigt diese Matrix, denn der eine unverzeihliche
-Fehler eines Schutzregelsystems ist, Abdeckung zu behaupten, die es nicht
-gibt.
-
-## Die Richtlinie prüfen, bevor sie greift
-
-Die Schutzregeln liegen unter **Einstellungen → Arbeitsbereich →
-Agent-Berechtigungen**
-(`/workspaces/<id>/settings/workspace/permissions`). Der Bildschirm hat die
-Richtlinienmatrix, in der Regeln geschrieben werden, die
-Richtlinienvorlagen, die Prüfung „Was wäre wenn?“, das Audit-Protokoll der
-Berechtigungen und „Wo Regeln durchgesetzt werden“, die Ehrlichkeitsmatrix
-der Adapter.
-
-Die Prüfung nimmt eine Aktionsklasse (oder einen Befehl) und einen
-Geltungsbereich und zeigt, welche Regel entschieden hat und warum. Weil die
-Auflösung rein und bestimmt ist — dieselbe Aktion, derselbe Geltungsbereich,
-dieselbe Entscheidung — ist die Antwort der Prüfung die Antwort, die der
-Agent bekommt.
+Nicht jede Laufzeit lässt Control Center jede Aktion sehen. Claude Code führt seine eigenen Lesewerkzeuge in seinem eigenen Prozess aus, wo kein Tor sitzen kann: Control Center sieht seine `Bash`-, Datei-Schreib- und Web-Aufrufe über einen Hook sowie die Werkzeuge, die es liefert, aber nie seine Lesezugriffe. Die Dateiwerkzeuge des eingebauten Agenten sind nicht in einer Sandbox, daher sind die Werkzeugoberfläche und diese Engine ihre einzige Grenze für das Dateisystem. Kann ein Adapter einen schreibgeschützten Modus nicht selbst durchsetzen, zeigt ein Hinweis neben der Modusauswahl im Bereich das an.
 
 ## Verwandte Konzepte
 
 - [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/): was einen Agentenlauf tatsächlich eingrenzt und wie weit die Betriebssystem-Untergrenze unter dieser Engine reicht
+- [Autorisierung](/de-DE/handbuch/konzepte/autorisierung/): wer was tun darf und das Prüfprotokoll, in dem jede Entscheidung landet
 - [Code-Modus](/de-DE/handbuch/konzepte/code-modus/): Skripte, deren jeder Tool-Aufruf diese Engine durchläuft
 - [Multiplayer — Identität, Mitgliedschaft und Präsenz](/de-DE/handbuch/konzepte/multiplayer/): Bereiche, Prinzipale und wo der Autonomieregler sitzt
 - [Schutzregeln konfigurieren](/de-DE/handbuch/anleitungen/schutzregeln-konfigurieren/): Regeln in der Praxis schreiben und prüfen

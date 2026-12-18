@@ -4,6 +4,7 @@ import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pr_review/presentation/notifiers/pr_diff_scope_notifier.dart';
+import 'package:control_center/features/pr_review/presentation/screens/pull_request_detail/pr_search_worktree_status.dart';
 import 'package:control_center/features/pr_review/presentation/utils/diff_file_tree.dart';
 import 'package:control_center/features/pr_review/presentation/utils/scoped_diff_files.dart';
 import 'package:control_center/features/pr_review/presentation/utils/server_review_threads.dart';
@@ -188,10 +189,8 @@ class _SearchHostState extends ConsumerState<_SearchHost> {
         ),
       );
     }
-    final prFilesAsync = ref.watch(prFileIndexProvider(widget.prRef));
-    final Set<String>? prTouchedPaths = prFilesAsync.hasValue
-        ? {for (final f in prFilesAsync.value!) f.filename}
-        : null;
+    // With their patches: the default scope searches the diff's own lines.
+    final prFiles = ref.watch(prFilesProvider(widget.prRef)).value;
     final spaceAsync = ref.watch(prSpaceProvider(PrSpaceKey.of(widget.pr)));
     return spaceAsync.when(
       loading: () => ColoredBox(
@@ -207,23 +206,31 @@ class _SearchHostState extends ConsumerState<_SearchHost> {
           ),
         ),
       ),
-      data: (spaceId) => PrWorktreeSearchPanel(
-        workspaceId: workspaceId,
-        spaceId: spaceId,
-        repoId: repoId,
-        focusToken: widget.focusToken,
-        onShowFileTree: widget.onShowFileTree,
-        onOpenResult: _openSearchResult,
-        prTouchedPaths: prTouchedPaths,
-      ),
+      data: (spaceId) {
+        final worktreeStatus = prSearchWorktreeStatus(
+          ref,
+          workspaceId: workspaceId,
+          spaceId: spaceId,
+        );
+        return PrWorktreeSearchPanel(
+          workspaceId: workspaceId,
+          spaceId: spaceId,
+          repoId: repoId,
+          focusToken: widget.focusToken,
+          onShowFileTree: widget.onShowFileTree,
+          onOpenResult: _openSearchResult,
+          prFiles: prFiles,
+          worktreeStatus: worktreeStatus,
+        );
+      },
     );
   }
 
   /// In-PR hits scroll the diff; everything else opens a code-server tab.
-  void _openSearchResult(String path, {int? line}) {
+  void _openSearchResult(String path, {int? line, bool removed = false}) {
     final files = ref.read(prFileIndexProvider(widget.prRef)).value;
     if (_isPrTouchedPath(path, files)) {
-      _jumpInDiff(path, line: line);
+      _jumpInDiff(path, line: line, removed: removed);
       return;
     }
     widget.onOpenFileInEditor?.call(path, line: line);
@@ -231,13 +238,18 @@ class _SearchHostState extends ConsumerState<_SearchHost> {
 
   /// Retries across frames so a commit-range scope can widen before the jump.
   /// In-PR files never fall through to the editor.
-  void _jumpInDiff(String path, {int? line, int attempts = 30}) {
+  void _jumpInDiff(
+    String path, {
+    int? line,
+    bool removed = false,
+    int attempts = 30,
+  }) {
     if (!mounted) {
       return;
     }
     final state = widget.diffKey.currentState;
     if (state != null && state.filesIndexOf(path) >= 0) {
-      unawaited(state.jumpToPath(path, line: line));
+      unawaited(state.jumpToPath(path, line: line, oldSide: removed));
       return;
     }
     if (ref.read(prDiffScopeProvider).isScoped) {
@@ -247,7 +259,7 @@ class _SearchHostState extends ConsumerState<_SearchHost> {
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _jumpInDiff(path, line: line, attempts: attempts - 1);
+      _jumpInDiff(path, line: line, removed: removed, attempts: attempts - 1);
     });
   }
 }

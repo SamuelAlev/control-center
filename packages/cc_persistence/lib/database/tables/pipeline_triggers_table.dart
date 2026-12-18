@@ -2,16 +2,16 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.da
     show CronCatchUpPolicy;
 import 'package:cc_persistence/database/tables/checks/column_checks.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_agents.dart';
-import 'package:cc_persistence/database/tables/pipeline_templates_table.dart';
+import 'package:cc_persistence/database/tables/pipelines_table.dart';
 import 'package:drift/drift.dart';
 
 /// Triggers that auto-start pipelines when domain events fire.
 ///
-/// Unique on (template_id, event_type): one trigger per event for a
-/// template. The key also indexes the template foreign key.
+/// Unique on (pipeline_id, event_type): one trigger per event for a
+/// pipeline. The key also indexes the pipeline foreign key.
 @TableIndex(
   name: 'uq_pipeline_triggers',
-  columns: {#templateId, #eventType},
+  columns: {#pipelineId, #eventType},
   unique: true,
 )
 @TableIndex(
@@ -30,10 +30,10 @@ class PipelineTriggersTable extends Table {
   /// Fully-qualified domain event type (e.g. 'ExternalPrDetected').
   TextColumn get eventType => text()();
 
-  /// Pipeline template to start. `CASCADE`: a trigger is part of its
-  /// template's configuration and means nothing without it.
-  TextColumn get templateId => text().references(
-    PipelineTemplatesTable,
+  /// Pipeline to start. `CASCADE`: a trigger is part of its
+  /// pipeline's configuration and means nothing without it.
+  TextColumn get pipelineId => text().references(
+    PipelinesTable,
     #id,
     onDelete: KeyAction.cascade,
   )();

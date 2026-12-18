@@ -83,6 +83,7 @@ class DemoProfile {
     ActionClass.processSpawn,
     ActionClass.enclosureControl,
     ActionClass.hostExecution,
+    ...ActionClass.controlPlane,
   };
 
   /// Prefixes refused wholesale: execution, credentials, identity, the forge,
@@ -417,13 +418,13 @@ class DemoProfile {
     // the only run write, refused here): start/retry/kill are refused below,
     // and the engine, dispatcher,
     // scheduler and webhook handler are unwired, so a saved graph never
-    // starts. Template and trigger writes are the editor. `pipeline.bashScript`
+    // starts. Pipeline and trigger writes are the editor. `pipeline.bashScript`
     // is refused inside upsert (`rejectBashNodes`) — that body is `bash -c`
     // on this host. These three still declare processSpawn for a real host;
     // [executionClassExempt] is why the class net does not also refuse them.
     'pipeline_run.deleteRun',
-    'pipeline_template.deleteById',
-    'pipeline_template.upsert',
+    'pipeline.deleteById',
+    'pipeline.upsert',
     'pipeline_trigger.deleteById',
     'pipeline_trigger.insert',
     'pipeline_trigger.update',
@@ -868,7 +869,7 @@ class DemoProfile {
     'pipeline_run.watchForWorkspace',
     'pipeline_run.watchRun',
     'pipeline_run.watchStepRunsForPipeline',
-    'pipeline_template.watchForWorkspace',
+    'pipeline.watchForWorkspace',
     'pipeline_trigger.watchForWorkspace',
     'plan.watchById',
     'plan.watchForWorkspace',
@@ -945,12 +946,12 @@ class DemoProfile {
   /// can later execute what they save.
   ///
   /// A demo admits them anyway. The engine, trigger dispatcher, scheduler and
-  /// inbound webhook handler are unwired, and `pipeline_template.upsert`
+  /// inbound webhook handler are unwired, and `pipeline.upsert`
   /// refuses `pipeline.bashScript` when the catalog is built with
   /// `rejectBashNodes`. Only [ActionClass.processSpawn] is ignored; any other
   /// forbidden class still refuses the op.
   static const Set<String> executionClassExempt = {
-    'pipeline_template.upsert',
+    'pipeline.upsert',
     'pipeline_trigger.insert',
     'pipeline_trigger.update',
   };

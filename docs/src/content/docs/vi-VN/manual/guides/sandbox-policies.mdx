@@ -2,225 +2,66 @@
 title: Cấu hình chính sách sandbox
 description: Điều gì ràng buộc một lượt chạy agent, làm sao biết sandbox hệ điều hành có đang bọc nó hay không và các quy tắc hành động quyết định agent được push hay truy cập những gì ra sao.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/chinh-sach-sandbox
-sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
+sourceHash: caf1812603510780a43b28215704ee5f91a5d630
 ---
 
-Việc một lượt chạy agent có được sandbox hay không được quyết định trên máy chủ,
-lúc khởi động (`--sandbox`). Nút gạt **Bật sandboxing** và hộp chọn **Backend**
-trong **Cài đặt → Máy chủ → Bảo trì** là những tùy chọn lưu
-trên thiết bị của bạn. Phần dò host của thẻ **Sandbox** cho biết máy chủ có thể
-bọc được những gì.
+Việc các lượt chạy agent có được đặt trong sandbox hay không được quyết định trên máy chủ, khi khởi động. Những gì một agent được phép push, mở hoặc truy cập được quyết định bởi các quy tắc hành động tại **Cài đặt → Không gian làm việc → Quyền của agent**. Mỗi tầng nắm giữ gì được giải thích trong [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/).
 
-Có hai điều khiển tác động tới một lượt chạy và hướng dẫn này bao quát cả hai:
-các quy tắc hành động trong **Cài đặt → Không gian làm việc → Quyền của agent**,
-vốn quyết định agent được push, mở hay truy cập những gì, và cờ `--sandbox` của
-chính máy chủ.
+## Kiểm tra xem các lượt chạy agent của bạn có được sandbox không
 
-## Điều gì ràng buộc một lượt chạy agent
+1. Vào **Cài đặt → Máy chủ → Bảo trì**
+2. Đọc thẻ **Sandbox**. **Host** là máy mà `cc_server` chạy trên đó, không phải máy bạn đang nhìn, và backend mà nó phát hiện được là **Sandbox gốc** (Seatbelt trên macOS, bubblewrap trên Linux và WSL2) hoặc **Không cô lập**. Công tắc **Bật sandboxing** và bộ chọn backend là tùy chọn của thiết bị này; chúng không thay đổi cách máy chủ chạy agent.
+3. Đọc log khởi động của máy chủ. Nó in đúng một trong ba dòng:
+   - `agent sandbox ON` cùng ghi chú backend: các lượt chạy được bọc
+   - `no OS-native agent sandbox on this host` cùng một gợi ý cài đặt nếu có: chỉ các lượt chạy mà chủ sở hữu máy chủ chịu trách nhiệm mới bắt đầu, không được bọc, và lượt chạy của người khác bị từ chối
+   - `agent sandbox DISABLED by --sandbox off`: mọi lượt chạy của thành viên bắt đầu, không được bọc
 
-Sáu thứ ràng buộc một agent. Thứ nhất là sandbox hệ điều hành và đây là thứ có
-điều kiện — năm thứ còn lại đúng trên mọi máy chủ.
+Dòng exposure được in khi khởi động nói điều tương tự bằng một từ:
+`sandbox=native`, `sandbox=off` hoặc `sandbox=unavailable`.
 
-| Ranh giới                 | Nó làm gì                                                                                                                                                                                      |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sandbox hệ điều hành           | Seatbelt trên macOS, bubblewrap trên Linux và WSL2. Bọc CLI Claude Code, các adapter ACP và công cụ `bash` của harness. **Không có trên Windows và trên Linux thiếu `bwrap` và `socat`, nơi chỉ các lượt chạy của chủ sở hữu máy chủ bắt đầu** |
-| Cây làm việc riêng của nó         | Mỗi cuộc hội thoại nhận một bản checkout copy-on-write. Bản checkout gốc được đưa vào lượt chạy như một đường dẫn từ chối ghi và chính sandbox là thứ thực thi điều đó                                            |
-| Thông tin xác thực qua broker     | Broker thông tin xác thực tạo mới một môi trường theo từng lượt chạy rồi thu hồi nó khi lượt chạy kết thúc. Token GitHub trong đó có thể đọc nhưng không thể push: một lần push đi qua Control Center, nơi hỏi quy tắc push trước |
-| Rào chắn hành động        | Mọi công cụ thay đổi trạng thái đều khai báo các lớp hiệu ứng của nó và bộ gác phân giải chúng trước khi lệnh gọi chạy. Một `prompt` không có người phê duyệt nào kết nối sẽ bị từ chối                                                 |
-| Làm sạch môi trường | ACP và công cụ `bash` của harness nhận một môi trường đã lọc. Claude Code qua `NoSandboxAdapter` kế thừa môi trường của máy chủ                                                                  |
-| Bề mặt công cụ của chế độ  | Chế độ chỉ đọc loại bỏ hẳn các công cụ thay đổi cây làm việc và ghim động từ đầu ra của chính chế độ để nó vẫn có thể bàn giao                                                                         |
+Chỉ chủ sở hữu máy chủ mới quyết định chạy mà không có sandbox. Để làm điều đó cho mọi người, hãy khởi động máy chủ với `--sandbox off`, hoặc đặt `CC_SERVER_SANDBOX=off`. Khi đó mọi agent của thành viên chạy không bị giới hạn trên máy đó.
 
-Ba thứ vẫn yếu hơn vẻ ngoài của chúng:
-
-- Chỉ **harness tích hợp** mới thực thi cổng công cụ, các hợp đồng hoàn thành và
-  những quy tắc cấu trúc của chế độ. Adapter Claude Code thì không. Riêng Claude
-  Code được khởi chạy với `--dangerously-skip-permissions`, bởi một `claude -p`
-  phi tương tác nếu không thì sẽ chặn mãi mãi ở prompt của chính nó — nên các lệnh gọi read, write và edit của Claude không được Control Center nhìn thấy cũng không bị đặt cổng, còn các lệnh bash của nó chỉ được một hook đọc dòng lệnh kiểm tra. Ở nơi sandbox bật, nó chính là ranh giới bao quanh
-  những lệnh gọi đó.
-- Các công cụ tệp in-process của harness (read, write, edit, apply patch, search,
-  find, search_files) chạy bên trong tiến trình máy chủ, nên không profile
-  sandbox nào ràng buộc chúng. Chỉ công cụ `bash` đi qua bộ chạy lệnh đã được
-  sandbox. Những công cụ đó bị ràng buộc bởi giới hạn đường dẫn của chính chúng
-  cùng với rào chắn hành động.
-- Trên một máy chủ không có backend, chỉ các lượt chạy mà chủ sở hữu máy chủ chịu trách
-  nhiệm mới bắt đầu, và với những lượt chạy đó hàng đầu tiên hoàn toàn không áp dụng.
-  Lượt chạy của người khác bị từ chối. Dưới `--sandbox off`, mọi lượt chạy của thành viên
-  bắt đầu mà không có hàng đầu tiên. Dù thế nào, ACP và công cụ `bash` của harness vẫn
-  quay về việc làm sạch môi trường cùng chính sách lệnh, và Claude Code kế thừa môi
-  trường của máy chủ qua `NoSandboxAdapter`. Máy chủ nói rõ bạn đang ở trường hợp nào
-  trên log khởi động. Hãy kiểm tra máy của bạn ở bên dưới.
+:::caution[Linux và WSL2]
+Khi bubblewrap đã được cài và sandbox đang bật, mọi lượt chạy agent hiện đều thất bại theo kiểu đóng (fail closed), kể cả của chủ sở hữu. Xem [Backend sandbox](/vi-VN/so-tay/tham-chieu/backend-sandbox/#linux-bubblewrap).
+:::
 
 ## Quyết định agent được push những gì
 
-Không có nút gạt theo từng agent cho git push, GitHub, phiếu hay mạng. Mỗi thứ
-là một quy tắc hành động:
-
-| Quy tắc                               | Mặc định tích hợp | Bao gồm những gì                                                            |
-| ------------------------------------- | ----------------- | --------------------------------------------------------------------------- |
-| **Push lên remote**                   | Hỏi trước         | Mọi `git push` lên GitHub, bất kể adapter nào                               |
-| **Mở một pull request**               | Hỏi trước         | Các công cụ pull request của Control Center. `gh pr create` không hoạt động trong một lượt chạy                                  |
-| **Cập nhật hoặc hợp nhất một pull request** | Hỏi trước         | Bình luận của agent trên pull request của nó, các lần chỉnh sửa tiêu đề hoặc mô tả và các review đã xuất bản, qua công cụ của Control Center. `gh pr comment`, `gh pr edit`, `gh pr review`, `gh pr merge` và `gh pr close` không hoạt động trong một lượt chạy               |
-| **Ghi vào tracker bên ngoài**         | Hỏi trước         | Việc ghi phiếu qua các công cụ của Control Center và `gh issue`             |
-| **Truy cập mạng**                     | Cho phép          | Sandbox có mạng hay không, và các công cụ web của harness                   |
+Không có công tắc theo từng agent cho git push, GitHub, quản lý ticket hay mạng. Mỗi mục là một quy tắc hành động: **Push lên remote**, **Mở một pull request**, **Cập nhật hoặc hợp nhất một pull request**, **Ghi vào tracker bên ngoài** và **Truy cập mạng**.
 
 1. Vào **Cài đặt → Không gian làm việc → Quyền của agent**
 2. Chọn phạm vi — **Không gian làm việc**, **Agent** hoặc **Space** — rồi trên
    hàng của quy tắc, chọn **Cho phép**, **Hỏi trước** hoặc **Từ chối**
 
-Các quy tắc push giới hạn theo nhánh, như một quy tắc từ chối push lên `main`,
-cũng được áp dụng: xem [Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/).
-
 Điểm kiểm tra: yêu cầu agent push một nhánh. Với **Hỏi trước** bạn nhận được một
 yêu cầu phê duyệt nêu kho mã và các ref; với **Từ chối**, git in ra
 `! [remote rejected] <ref> (Control Center policy: …)`.
 
-Mỗi quy tắc tác động tới lượt chạy thế nào:
+**Truy cập mạng** được đọc khi lượt chạy bắt đầu: **Từ chối** tắt mạng của sandbox cho lượt chạy đó. Mọi mẫu chính sách đều từ chối push vào `main`, `master`, `release/*` và `production`; xem [Bắt đầu từ một mẫu](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/#bắt-đầu-từ-một-mẫu).
 
-- **Push** được thực thi bằng thứ lượt chạy nắm giữ. Token GitHub của nó chỉ thuộc
-  một kho mã của lượt chạy và không thể push: nó có thể đọc nội dung và, khi thành viên
-  chịu trách nhiệm có quyền push, bình luận trên pull request. Cấu hình git của nó gửi
-  mọi lần push lên GitHub tới một cổng loopback trên `cc_server`, nơi hỏi quy tắc và chỉ
-  khi đó mới chuyển tiếp lần push bằng một token ghi mà agent không bao giờ thấy. Cổng chỉ chuyển tiếp tới kho mã của
-  chính worktree hoặc tới một kho mã GitHub được liên kết với không gian làm
-  việc. Điều này đúng với mọi adapter.
-- **Pull request và issue từ shell** được nhận ra qua dòng lệnh, trong công cụ
-  `bash` của harness và, qua một hook, trong công cụ `Bash` của Claude Code. Một
-  agent che giấu lệnh (một script, `eval`, một lời gọi API trực tiếp) sẽ lọt qua
-  bước kiểm tra này, nhưng không lọt qua cổng push.
-- **Khóa phiếu** không bao giờ được đặt vào sandbox. Agent ghi phiếu qua các
-  công cụ MCP của Control Center, vốn hỏi quy tắc.
-- **Mạng** được phân giải một lần, khi lượt chạy bắt đầu. **Từ chối** tắt mạng
-  của sandbox; **Cho phép** và **Hỏi trước** giữ nó bật, và với **Hỏi trước**
-  các công cụ `web_fetch` và `web_search` của harness vẫn hỏi ở mỗi lệnh gọi.
-  Khi mạng bật, GitHub luôn nằm trong danh sách cho phép egress.
+## Xem lại và thu hồi các quyền thực thi
 
-:::note[Token GitHub của lượt chạy đến từ đâu]
-Token được cấp cho lượt chạy từ GitHub App của không gian làm việc, App riêng của máy
-chủ, hoặc Control Center Connect, và bị giới hạn trong những gì thành viên chịu trách
-nhiệm (người đã yêu cầu, nếu không thì là chủ không gian làm việc) có thể làm trên kho
-mã đó. Đó không bao giờ là đăng nhập GitHub của một thành viên được chuyển nguyên vẹn,
-và không có token dự phòng nào: khi không cấp được token, lượt chạy bắt đầu mà không có
-token và ghi chú của nó nói rõ lý do.
-:::
+Trên macOS, sandbox không chạy chương trình từ các thư mục nằm dưới thư mục home của bạn trừ khi đó là các toolchain đã cài hoặc các worktree của chính lượt chạy. Khi một agent cần một chương trình từ thư mục khác, bạn sẽ nhận được một thẻ hỏi xem agent có được chạy chương trình từ đó không. Câu trả lời của bạn được lưu cho không gian làm việc, dưới dạng **Cho phép** hoặc **Bị chặn**, và thẻ sẽ không hiện lại cho thư mục đó.
 
-## Kiểm tra xem các lượt chạy agent của bạn có được sandbox không
+1. Vào **Cài đặt → Máy chủ → Sandbox**
+2. Đọc **Quyền chạy chương trình**: từng thư mục, nó được cho phép hay bị chặn,
+   và bạn đã quyết định vào lúc nào
+3. Để hoàn tác một quyết định, nhấn **Thu hồi** và xác nhận. Bạn sẽ được hỏi lại
+   vào lần tới khi một agent cần một chương trình từ thư mục đó
 
-Hai thứ quyết định điều đó, cả hai đều trên máy chủ: máy chủ có cung cấp backend
-hay không và `--sandbox` có bật hay không. Hãy kiểm tra theo đúng thứ tự đó.
-
-1. Vào **Cài đặt → Máy chủ → Bảo trì**
-2. Đọc thẻ **Sandbox**. Mục **Host** là cỗ máy mà `cc_server` chạy trên đó, không
-   phải cỗ máy bạn đang nhìn. Trường **Backend** liệt kê **Sandbox gốc** (Seatbelt
-   trên macOS, bubblewrap trên Linux và WSL2) hoặc **Không cô lập**. Mục **Đang
-   áp dụng** là tùy chọn của thiết bị này, không phải lớp bọc mà máy chủ thực sự dùng.
-3. Đọc log khởi động của máy chủ. Nó in đúng một trong ba dòng:
-   - `agent sandbox ON` cùng ghi chú backend: các lượt chạy được bọc
-   - `no OS-native agent sandbox on this host` cùng một gợi ý cài đặt nếu có: chỉ các lượt chạy mà chủ sở hữu máy chủ chịu trách nhiệm mới bắt đầu, không được bọc, và lượt chạy của người khác bị từ chối
-   - `agent sandbox DISABLED by --sandbox off`: mọi lượt chạy của thành viên bắt đầu, không được bọc
-4. Dòng exposure in ra khi khởi động nói cùng điều đó bằng một từ: `sandbox=native`, `sandbox=off` hoặc `sandbox=unavailable`.
-
-`GET /healthz` không báo cáo trạng thái sandbox, nên log khởi động chính là cách
-kiểm tra.
-
-Chỉ chủ sở hữu máy chủ mới quyết định chạy mà không có sandbox. Để làm điều đó cho mọi
-người, hãy khởi động máy chủ với `--sandbox off`, hoặc đặt `CC_SERVER_SANDBOX=off`. Khi
-đó mọi agent của thành viên chạy không bị giới hạn trên máy đó, nên đây là một quyết định
-về tất cả những ai dùng máy chủ, được đưa ra một lần khi khởi động. Mặc định là `on`: nó
-bọc mọi lượt chạy khi máy chủ có backend và, khi không có, chỉ khởi động các lượt chạy
-của chủ sở hữu.
-
-Hai tình huống không bao giờ được bọc bằng sandbox gốc. Trên **Windows**, phép dò
-native luôn báo không khả dụng và không có gì để cài, nên chỉ các lượt chạy của chủ sở
-hữu máy chủ bắt đầu trừ khi chủ sở hữu truyền `--sandbox off`. Backend `microvm` là riêng
-biệt (terminal tương tác và rig) và được đặt cổng dò theo runtime của chính nó. Trên
-**Linux và WSL2**, cả `bwrap` và `socat` đều phải có trên `PATH`; thiếu chúng thì phép dò
-báo không khả dụng và nêu tên các gói còn thiếu, và chỉ các lượt chạy của chủ sở hữu bắt đầu.
-
-Trên Linux/WSL2 có cài bubblewrap, các mẫu glob tệp bí mật của chính sách chuẩn
-không thể được thực thi với những tệp mà agent tạo về sau, nên mọi lượt chạy native đều
-thất bại thay vì âm thầm bỏ qua các quy tắc, kể cả của chủ sở hữu. Vì vậy một phép dò
-khởi động thành công không có nghĩa là một lần điều phối trên Linux có thể bắt đầu: hiện
-tại một máy chủ Linux chạy agent với `--sandbox off`, hoặc không có bubblewrap riêng cho
-chủ sở hữu. `--sandbox off` là một sự chọn không dùng không giới hạn có chủ đích, không
-phải một ranh giới bảo mật thay thế.
-
-## Biết điều một chế độ vốn đã cấm
-
-Chế độ được lưu theo từng space và được đưa vào bộ giải quyết rào chắn với vai trò
-lớp **preset chế độ**. Ba trong bốn chế độ là chỉ đọc và một chế độ chỉ đọc từ
-chối thẳng mười hai lớp hiệu ứng:
-
-| Chế độ               | Cây làm việc  | Bị preset từ chối                                                                                                                                                            |
-| ------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Agent** (`chat`) | Có thể ghi  | Không gì cả — các mặc định tích hợp được áp dụng                                                                                                                                            |
-| **Kế hoạch**           | Chỉ đọc | Xóa một tệp, ghi bên ngoài cây làm việc, tạo commit, push, mở một PR, xuất bản hoặc merge, ghi vào tracker bên ngoài, cài một gói, chạy một tiến trình, thay đổi cấu trúc không gian làm việc, khởi động hoặc điều khiển một enclosure, chạy lệnh trên host |
-| **Rà soát**         | Chỉ đọc | Cùng mười hai lớp đó. Người dùng không thể tự chọn — trình soạn chỉ đưa ra Agent, Kế hoạch và Điều phối                                                                                         |
-| **Điều phối**    | Chỉ đọc | Cùng mười hai lớp đó                                                                                                                                                                     |
-
-Truy cập mạng và truy cập secret cố tình _không_ bị một chế độ chỉ đọc từ chối:
-nghiên cứu chính là ý nghĩa của một chế độ như vậy.
-
-## Yêu cầu phê duyệt trước khi một hành động chạy
-
-Phê duyệt là một quyết định của rào chắn, không phải một cài đặt sandbox.
-
-1. Vào **Cài đặt → Không gian làm việc → Quyền của agent**
-2. Đặt lớp hành động thành **Hỏi trước** ở phạm vi không gian làm việc, agent hoặc space
-
-Một quyết định **Hỏi trước** ngắt lượt chạy và hỏi bạn. Khi không có người phê
-duyệt nào kết nối, nó đóng khi lỗi và hành động bị từ chối. Xem
-[Cấu hình rào chắn](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/) để biết
-đầy đủ thứ tự phân giải.
+Bất kỳ thành viên nào nhận được thẻ đều có thể trả lời, và mọi thành viên đều thấy danh sách; thu hồi cần vai trò `admin`. Một quyền chỉ được cấp khi trả lời thẻ, không bao giờ từ trang này.
 
 ## Xử lý sự cố
 
 ### Một agent không thể push mà tôi chưa từng từ chối
 
-Hãy đọc những gì git in ra. `Control Center policy: …` nghĩa là một quy tắc đã
-từ chối lần push hoặc một **Hỏi trước** không được trả lời.
-`… is not linked to this workspace` nghĩa là lần push nhắm tới một kho mã không
-phải của chính worktree và cũng không được liên kết với không gian làm việc.
-`Control Center has no GitHub credential that can push …` nghĩa là không thể tạo
-token push nào: hãy cài App lên kho mã đó hoặc đăng nhập vào GitHub.
+Hãy đọc những gì git in ra. `Control Center policy: …` nghĩa là một quy tắc đã từ chối lần push, hoặc một **Hỏi trước** không được trả lời. `… is not linked to this workspace` nghĩa là lần push nhắm tới một kho mã không phải của chính worktree và cũng không được liên kết với không gian làm việc. `Control Center has no GitHub credential that can push …` nghĩa là không thể tạo token push nào: hãy cài App lên kho mã đó hoặc đăng nhập vào GitHub. Một lần push cũng cần quyền ghi (write grant) trên kho mã đối với người mà lượt chạy hành động thay.
 
 ### Lượt chạy agent của tôi bị từ chối với "Máy chủ này không có sandbox"
 
-Lượt chạy hiển thị **Agent cần sandbox trên máy chủ này** kèm "Máy chủ này không có sandbox,
-nên chỉ chủ sở hữu của nó mới có thể chạy agent ở đây. Chủ sở hữu có thể cài đặt sandbox
-hoặc tắt sandboxing cho tất cả mọi người." Máy chủ của máy này không có sandbox của hệ điều
-hành, và người chịu trách nhiệm cho lượt chạy không phải chủ sở hữu máy chủ, nên không có gì
-được khởi động. Với lịch, webhook hay tự động hóa khác, người chịu trách nhiệm là người mà
-tự động hóa được gắn với, chứ không phải bất kỳ ai đang xem nó.
+Lượt chạy hiển thị **Agent cần sandbox trên máy chủ này**. Máy chủ không có sandbox hệ điều hành, và người chịu trách nhiệm cho lượt chạy không phải chủ sở hữu máy chủ, nên không có gì được khởi động. Với lịch, webhook hoặc tự động hóa khác, người chịu trách nhiệm là người mà tự động hóa đó được gắn với, chứ không phải bất kỳ ai đang xem nó.
 
-Chỉ chủ sở hữu máy chủ mới thay đổi được điều này. Trên Linux và WSL2, họ cài `bubblewrap`
-và `socat` rồi khởi động lại máy chủ (nhưng hãy đọc phần ghi chú về Linux ở trên trước).
-Trên Windows không có backend nào để cài. Lựa chọn khác là khởi động lại máy chủ với
-`--sandbox off`, điều này chạy mọi agent của thành viên không bị giới hạn trên máy đó.
-
-### Thẻ Sandbox báo không có sandbox gốc
-
-Thì các lượt chạy agent trên máy chủ đó không được Seatbelt hay bubblewrap bọc: chỉ các
-lượt chạy của chủ sở hữu máy chủ bắt đầu, và những ranh giới còn lại là tất cả những gì họ
-có. Trên Linux và WSL2, hãy cài cả hai công cụ còn thiếu (`sudo apt-get install bubblewrap socat`)
-rồi khởi động lại máy chủ; log khởi động sau đó phải cho biết sandbox đang bật. Trên Windows
-không có backend gốc nào để cài, nên thay vào đó hãy siết chặt rào chắn cho các lượt chạy
-của chính chủ sở hữu: xem
-[Cấu hình rào chắn](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/).
-
-### Một agent với tới được một tệp bên ngoài cây làm việc của nó
-
-Công cụ nào với tới nó sẽ quyết định liệu điều này có nằm trong dự kiến hay không.
-
-Các công cụ tệp in-process của harness (read, write, edit, apply patch, search,
-find, search_files) chạy trong tiến trình máy chủ, nên không profile sandbox nào
-áp dụng cho chúng — ràng buộc của chúng là giới hạn đường dẫn của chính chúng
-cùng với rào chắn. Một lệnh `bash` hoặc CLI Claude Code thì _có_ được bọc ở nơi
-tồn tại backend, và các bản checkout đã đăng ký của bạn nằm trong nhóm từ chối ghi
-bên trong lớp bọc đó ở mọi chế độ, kể cả những cách viết đã phân giải symlink của
-chúng (trên macOS, một đường dẫn đi qua `/tmp` hoặc `/var/folders` được phân giải
-dưới `/private` và cả hai cách viết đều bị từ chối). Dưới `--sandbox off`, hoặc với các
-lượt chạy của chính chủ sở hữu trên một máy chủ không có backend, không điều nào trong số đó
-áp dụng. Dù thế nào, rào chắn vẫn có thể từ chối thẳng **Ghi bên ngoài cây làm việc**.
+Chỉ chủ sở hữu máy chủ mới thay đổi được điều này. Trên Linux và WSL2, họ cài `bubblewrap` và `socat` (`sudo apt-get install bubblewrap socat`) rồi khởi động lại máy chủ (nhưng hãy đọc ghi chú về Linux ở trên trước). Trên Windows không có backend nào để cài. Lựa chọn còn lại là khởi động lại máy chủ với `--sandbox off`, lúc này mọi agent của thành viên chạy không bị giới hạn trên máy đó.
 
 ## Hướng dẫn liên quan
 

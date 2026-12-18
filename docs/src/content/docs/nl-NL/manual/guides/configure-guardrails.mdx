@@ -2,169 +2,74 @@
 title: Beveiligingen configureren
 description: Stel regels voor toestaan, eerst vragen en weigeren in voor agentacties, test ze met de wat-als-probe en stem de autonomie per ruimte af.
 slug: nl-NL/handleiding/gidsen/beveiligingen-configureren
-sourceHash: 813ec225499d4a47a071bf30855e384471dd0a53
+sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
 ---
 
-Deze gids laat je zien hoe je beveiligingen configureert: de regels die bepalen
-of een actie van een agent wordt uitgevoerd, eerst om goedkeuring vraagt of wordt
-geweigerd.
+Beveiligingen bepalen of de actie van een agent wordt uitgevoerd, eerst om goedkeuring vraagt of wordt geweigerd. Ze worden server-side afgedwongen op het moment dat de tool wordt aangeroepen, nooit door een instructie in een prompt. Een regel schrijven vereist de rol `admin`.
 
-Beveiligingen dekken de veertien effectklassen die elke muterende tool
-declareert. Ze worden server-side afgedwongen op het moment dat de tool wordt
-aangeroepen, nooit door een instructie in een prompt.
-
-## Een beslissing instellen voor een actieklasse
+## Stel een beslissing in voor een actie
 
 1. Ga naar **Instellingen → Werkruimte → Agentmachtigingen**
 2. Kies een bereik met de segmentschakelaar: **Werkruimte**, **Agent** (kies
    daarna de agent) of **Ruimte** (kies daarna de ruimte)
-3. Kies op de rij van de actieklasse **Toestaan**, **Eerst vragen** of **Weigeren**
+3. Kies op de rij van de actie **Toestaan**, **Eerst vragen** of **Weigeren**
 4. Wil je een regel die je hebt ingesteld weghalen, druk dan op de resetknop die
    aan het einde van die rij verschijnt (**Terug naar overgenomen waarde**) — de
    beslissing valt dan terug op het bredere bereik
 
-Elke rij toont de instelling van de actie als een statustag en een badge voor de
-herkomst: **Dit bereik**, **Overgenomen** of **Standaardwaarde**. De matrix
-wordt berekend voor de **Agent**-modus (`chat`), dus **Modusvoorinstelling**
-verschijnt hier nooit — gebruik de wat-als-probe met een gekozen alleen-lezen-
-modus om die laag te zien.
+Elke rij toont waar de instelling vandaan komt: **Dit bereik**, **Overgenomen** of **Standaardwaarde**. **Ruimtes, pipelines en runs verwijderen** en **Pipelines, triggers en schema's wijzigen** bieden geen **Toestaan**: een persoon beantwoordt elk van die acties. De acties en hun standaardwaarden staan vermeld in [Beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/#actionclass-een-bewust-gesloten-taxonomie).
 
-Voor het schrijven van een regel is de rol `admin` nodig. De matrix lezen kan
-zonder die rol.
+Het smalste bereik wint: een regel van **Ruimte** verslaat een regel van **Agent**, die op zijn beurt een regel van **Werkruimte** verslaat, dus een **Toestaan** op werkruimteniveau overschrijft geen **Weigeren** dat voor een ruimte is ingesteld. Een **Eerst vragen** waarop niemand verbonden is om te antwoorden, wordt geweigerd.
 
 Controlepunt: zet **Naar een remote pushen** op **Weigeren** op het niveau van de
 werkruimte en voer hieronder de wat-als-probe uit voor `git push origin main`.
 Het resultaat luidt `deny` met bron `workspace`.
 
+## Begin met een sjabloon
+
+1. Kies op dezelfde pagina onder **Beleidssjablonen** **Strikt**, **Gebalanceerd**
+   of **Ruim** en druk op **Toepassen**
+2. Pas afzonderlijke rijen in de matrix aan zoals hierboven
+
+Een sjabloon schrijft gewone werkruimteregels en vervangt je werkruimte-instelling voor elke actie die het noemt. Elk sjabloon weigert pushes naar `main`, `master`, `release/*` en `production`. **Beleid kopiëren** en **Beleid plakken** verplaatsen de regels van een werkruimte naar een andere werkruimte.
+
 ## Doorlopende goedkeuringen bekijken en intrekken
 
-Een goedkeuringskaart beantwoorden met **Goedkeuren voor 8 uur** schrijft een doorlopende goedkeuring: een regel die dezelfde soort actie zonder vraag doorlaat tot ze eindigt. Elke goedkeuring staat op deze pagina, onder de actie waartoe ze behoort.
+Een goedkeuringskaart beantwoorden met **Goedkeuren voor 8 uur** schrijft een doorlopende goedkeuring: een regel die dezelfde soort actie zonder vraag doorlaat tot ze eindigt.
 
 1. Ga naar **Instellingen → Werkruimte → Agentmachtigingen** en kies het bereik. Een goedkeuring wordt geschreven voor de ruimte waaruit de vraag kwam, dus kies **Ruimte** en daarna die ruimte
-2. Lees onder de rij van de actie het item: wat het toestaat (bijvoorbeeld pushes naar branches die overeenkomen met `feature/**`), de woorden **Doorlopende goedkeuring**, wie het heeft gegeven als dat iemand anders was, en wanneer het eindigt
+2. Lees onder de rij van de actie het item: wat het toestaat (bijvoorbeeld pushes
+   naar branches die overeenkomen met `feature/**`), wie het heeft gegeven en wanneer het eindigt
 3. Om het nu te beëindigen, wijs je het item aan en druk je op **Intrekken**. Agenten vragen vanaf hun volgende actie opnieuw
 
-De rij toont nog steeds de eigen instelling van de actie, en een regel eronder telt hoeveel van de hieronder vermelde gevallen toch zijn toegestaan. Voorwaardelijke regels die een sjabloon heeft geschreven, verschijnen in dezelfde lijst, en opdrachtregels in een groep **Opdrachten** na de laatste actie. Op het niveau van de werkruimte telt een notitie onder het overzicht de doorlopende goedkeuringen die voor afzonderlijke ruimten of agents zijn ingesteld. Op het niveau van een ruimte of agent telt die de goedkeuringen van de werkruimte, die daar ook gelden.
-
-Een doorlopende goedkeuring bespaart alleen een vraag. Ze overschrijft nooit **Weigeren**: zet je een actie op **Weigeren** terwijl er een loopt, dan toont het item **niet van kracht bij Weigeren** totdat het eindigt of je het intrekt. Het wijzigen van de instelling van een actie laat de doorlopende goedkeuringen daarvan staan, en het intrekken van een goedkeuring laat de instelling staan.
-
-## Hoe een beslissing wordt bepaald
-
-De bepaling verloopt volgens **eerst specificiteit, dan beperkendheid**:
-
-1. **Ruimte**-regels, dan **agent**, dan **werkruimte**. Het eerste bereik met
-   een overeenkomende regel beslist en de bepaling stopt
-2. Komt geen regel overeen, dan geldt de **modusvoorinstelling** — een
-   alleen-lezen-modus (plan, review, orkestratie) weigert twaalf van de veertien
-   klassen
-3. Heeft de modus niets te zeggen, dan geldt de **standaardwaarde**
-
-Binnen één bereik wordt een opdrachtregel bepaald door de langst overeenkomende
-prefix en wordt een even specifiek conflict bepaald als **het meest beperkend** —
-weigeren wint van eerst vragen, dat wint van toestaan. Een actie die meerdere
-klassen declareert, bepaalt elke klasse afzonderlijk en combineert ze daarna
-volgens de meest beperkende.
-
-:::caution[Toestaan wint niet van weigeren]
-Een smallere regel wint op specificiteit en een gelijkspel wordt beslecht op
-beperkendheid — dus een **Toestaan** op het niveau van de werkruimte
-overschrijft nooit een **Weigeren**, waar dan ook.
-:::
-
-Een beslissing **Eerst vragen** levert één goedkeuringsprompt op voor elke klasse
-die op `prompt` is uitgekomen. **Zonder verbonden goedkeurder wordt de actie
-geweigerd**, voor zowel shell-opdrachten als toolaanroepen van de harness. Dat is
-bewust: een run zonder poortwachter is erger dan een geweigerde run.
-
-### Actieklassen en ingebouwde standaardwaarden
-
-| Actieklasse                          | Standaardwaarde |
-| ------------------------------------ | --------------- |
-| Een bestand verwijderen              | Eerst vragen    |
-| Buiten de worktree schrijven         | Toestaan        |
-| Een commit maken                     | Toestaan        |
-| Naar een remote pushen               | Eerst vragen    |
-| Een pull request openen              | Eerst vragen    |
-| Een pull request bijwerken of samenvoegen | Eerst vragen    |
-| Naar een externe tracker schrijven   | Eerst vragen    |
-| Toegang tot het netwerk              | Toestaan        |
-| Een secret lezen                     | Toestaan        |
-| Een pakket installeren               | Toestaan        |
-| Een proces uitvoeren                 | Toestaan        |
-| Werkruimtestructuur wijzigen         | Toestaan        |
-| Een omhulling (rig) aansturen        | Toestaan        |
-| Opdrachten uitvoeren op de host      | Eerst vragen    |
-
-De taxonomie is gesloten. Een nieuwe tool die wordt uitgebracht zonder zijn
-klassen te declareren, faalt op een ratchet-test in CI, zodat niets aankomt met
-een stilzwijgend lege effectverzameling.
+Een doorlopende goedkeuring bespaart alleen een vraag. Ze overschrijft nooit **Weigeren**: zet je een actie op **Weigeren** terwijl er een loopt, dan toont het item **niet van kracht bij Weigeren** totdat het eindigt of je het intrekt.
 
 ## Een regel testen met de wat-als-probe
 
-Controleer voordat je een regel wijzigt hoe het huidige beleid deze al bepaalt.
-
 1. Scroll op dezelfde pagina naar **Wat als?**
-2. Kies een **Actie** (een van de veertien klassen)
-3. Vul optioneel **Opdracht** in (bijvoorbeeld `git push origin main`),
-   **Agent**, **Ruimte** en **Modus**
+2. Kies een **Actie**
+3. Vul optioneel **Opdracht (optioneel)** in (bijvoorbeeld `git push origin main`),
+   **Agent (optioneel)**, **Ruimte (optioneel)** en **Modus**
 4. Lees het resultaat: de beslissing, de reden en **Bron:**
 
-De probe gebruikt dezelfde resolver als het afdwingingspad, tegen je actuele
-regels, dus het antwoord is exact. Wanneer een doorlopende goedkeuring beslist, staat als bron **Doorlopende goedkeuring** met het bijbehorende bereik erachter. Verrast het antwoord je, wijzig dan een regel in de
-matrix hierboven en probeer het opnieuw.
+De test gebruikt dezelfde resolver als de agents, dus het antwoord is exact. Kies een alleen-lezen modus om de laag **Modusvoorinstelling** te zien, die de matrix niet toont.
 
 ## De autonomieschakelaar van een ruimte instellen
 
-De schakelaar geldt per agent per ruimte en werkt samen met de regels in plaats
-van ze te vervangen.
-
 1. Open de ruimte
 2. Open **Deelnemers beheren** vanuit de ruimtekop
-3. Kies onder **Autonomie** op de rij van de agent een niveau:
+3. Kies onder **Autonomie** op de rij van de agent een van **Standaard**, **Alleen voorstellen**,
+   **Handelen met goedkeuring** of **Vrij handelen**
 
-| Niveau                    | Effect                                                                                                     |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| **Standaard**             | Geen ruimte-instelling — gedraagt zich als **Handelen met goedkeuring**                                    |
-| **Alleen voorstellen**    | Elke tool die langs de poort moet, wordt direct geweigerd, met een bericht waarin de agent wordt gevraagd de actie in plaats daarvan voor te stellen |
-| **Handelen met goedkeuring** | Risicovolle acties stuiten op de fail-closed-goedkeuringspoort                                          |
-| **Vrij handelen**         | Keurt alles vooraf goed wat niet op een harde weigering is uitgekomen                                      |
-
-:::caution[Vrij handelen slikt elke prompt in]
-Onder **Vrij handelen** wordt een beslissing **Eerst vragen** toegekend zonder jou
-te vragen. Alleen een `deny` — uit een regel, uit de modusvoorinstelling of uit
-een ingebouwde standaardwaarde — blokkeert nog. Gebruik het wanneer je de ruimte
-in de gaten houdt, niet als standaardinstelling.
-:::
-
-De schakelaar reikt alleen tot de ingebouwde harness. De Claude Code-adapter
-draait zijn eigen tools buiten deze poort.
+**Alleen voorstellen** weigert elke actie waarvoor een poort geldt, en de agent stelt die in een bericht voor. **Vrij handelen** slaat alleen de vragen over waar geen regel om vroeg; een regel **Eerst vragen** vraagt nog steeds. **Standaard** gedraagt zich als **Handelen met goedkeuring**.
 
 ## Weten waar beveiligingen niet reiken
 
-De tabel **Waar regels worden afgedwongen** onderaan dezelfde pagina is de
-in-app-versie hiervan: per effectklasse geeft die aan of elke runner het bij de
-beleidscontrole onderschept, het aan de sandbox overlaat of het helemaal niet kan
-onderscheppen.
-
-- **De Claude Code-adapter** heeft maar voor een deel van zijn eigen
-  toolaanroepen een poort. Claude Code wordt gestart met
-  `--dangerously-skip-permissions`, dus de aanroepen voor lezen, schrijven en
-  bewerken gaan nooit langs de bewaking. Zijn bash-opdrachten bereiken die via
-  een hook die de opdrachtregel indeelt, en zijn pushes lopen zoals die van elke
-  agent via de push-gateway. Ook het MCP-tooloppervlak waarnaar hij terugbelt en
-  de shell-opdracht die Control Center start om hem te lanceren gaan langs de
-  poort.
+- **De leesacties van Claude Code** gaan nooit door de bewaking. Zijn shellcommando's, bestandsschrijfacties en webaanroepen wel, en zijn pushes lopen via de pushgateway, net als die van elke agent.
 - **Het eigen uitvoerwerkwoord van een modus** (`submit_plan`,
-  `propose_orchestration`) is vastgezet en kan nooit worden geweigerd — anders zou
-  een modus structureel niet in staat zijn zijn enige eindresultaat te produceren.
-- **Of de sandbox deze regels ondersteunt, hangt van de host af.** Waar
-  `cc_server` een backend vindt, omhult het de Claude Code CLI en de
-  `bash`-tool van de harness, zodat een regel die je niet zelf hebt geschreven
-  toch een OS-basis onder zich heeft. Op **Windows is die er niet** en op Linux
-  of WSL2 zonder `bwrap` en `socat` is die er ook niet — daar zijn de
-  beveiligingen plus het tooloppervlak van de modus de hele afdwinging, niet een
-  tweede linie daarvan. Controleer in welk geval je zit met
-  [Sandboxbeleid configureren](/nl-NL/handleiding/gidsen/sandboxbeleid/).
+  `propose_orchestration`) wordt niet geblokkeerd door **Alleen voorstellen**, zodat de modus toch kan leveren.
+- **Zonder sandbox** zijn deze regels de volledige handhaving, niet een tweede linie. Controleer in welk geval je zit met
+  [Sandboxbeleid configureren](/nl-NL/handleiding/gidsen/sandboxbeleid/#controleren-of-je-agentruns-in-een-sandbox-draaien).
 
 ## Gerelateerde gidsen
 

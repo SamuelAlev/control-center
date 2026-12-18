@@ -2,160 +2,74 @@
 title: Cấu hình rào chắn
 description: Đặt quy tắc cho phép, hỏi trước và từ chối cho hành động của agent, kiểm thử chúng bằng công cụ thăm dò Nếu như và tinh chỉnh mức tự chủ theo từng space.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan
-sourceHash: 813ec225499d4a47a071bf30855e384471dd0a53
+sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
 ---
 
-Hướng dẫn này chỉ cho bạn cách cấu hình rào chắn: những quy tắc quyết định một
-hành động của agent được chạy, hỏi phê duyệt trước, hay bị từ chối.
+Rào chắn quyết định một hành động của agent được chạy, hỏi phê duyệt trước, hay bị từ chối. Chúng được thực thi phía máy chủ tại thời điểm công cụ được gọi, chứ không bao giờ bằng một chỉ dẫn trong prompt. Viết một quy tắc cần vai trò `admin`.
 
-Rào chắn bao phủ mười bốn lớp hiệu ứng mà mọi công cụ có thể thay đổi trạng thái
-đều khai báo. Chúng được thực thi phía máy chủ ngay tại thời điểm công cụ được
-gọi, chứ không bao giờ bằng một chỉ dẫn trong prompt.
-
-## Đặt quyết định cho một lớp hành động
+## Đặt quyết định cho một hành động
 
 1. Vào **Cài đặt → Không gian làm việc → Quyền của agent**
 2. Chọn một phạm vi bằng điều khiển phân đoạn: **Không gian làm việc**, **Agent** (rồi chọn
    agent), hoặc **Space** (rồi chọn space)
-3. Trên hàng của lớp hành động, chọn **Cho phép**, **Hỏi trước** hoặc **Từ chối**
+3. Trên hàng của hành động, chọn **Cho phép**, **Hỏi trước** hoặc **Từ chối**
 4. Để bỏ một quy tắc bạn đã đặt, nhấn nút đặt lại xuất hiện ở cuối hàng đó
    (**Xóa về kế thừa**) — quyết định sẽ quay về phạm vi rộng hơn
 
-Mỗi hàng hiển thị thiết lập của hành động dưới dạng thẻ trạng thái và một huy hiệu cho
-biết nó đến từ đâu: **Phạm vi này**, **Kế thừa** hoặc **Mặc định tích hợp**. Ma
-trận này được giải quyết ở chế độ Agent (`chat`), nên **Preset chế độ** không bao
-giờ xuất hiện ở đây — hãy dùng công cụ thăm dò Nếu như với một chế độ chỉ đọc được
-chọn để thấy lớp đó.
+Mỗi hàng hiển thị thiết lập của nó đến từ đâu: **Phạm vi này**, **Kế thừa** hoặc **Mặc định tích hợp**. **Xóa không gian, pipeline và lần chạy** và **Thay đổi pipeline, trigger và lịch** không có **Cho phép**: một người phải trả lời từng mục. Các hành động và mặc định của chúng được liệt kê trong [Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/#actionclass-một-hệ-phân-loại-đóng-có-chủ-đích).
 
-Việc viết một quy tắc cần vai trò `admin`. Việc đọc ma trận thì không.
+Phạm vi hẹp hơn thắng: một quy tắc **Space** thắng một quy tắc **Agent**, quy tắc này lại thắng một quy tắc **Không gian làm việc**, nên một **Cho phép** ở cấp không gian làm việc không ghi đè một **Từ chối** được đặt cho một space. Một **Hỏi trước** mà không có ai kết nối để trả lời sẽ bị từ chối.
 
 Điểm kiểm tra: đặt **Push lên remote** thành **Từ chối** ở phạm vi không gian làm
 việc, rồi chạy công cụ thăm dò Nếu như bên dưới trên `git push origin main`. Kết
 quả đọc là `deny` với nguồn `workspace`.
 
+## Bắt đầu từ một mẫu
+
+1. Ngay trên trang đó, dưới **Mẫu chính sách**, chọn **Nghiêm ngặt**, **Cân bằng**
+   hoặc **Thoáng** rồi nhấn **Áp dụng**
+2. Điều chỉnh từng hàng trong ma trận như trên
+
+Một mẫu ghi các quy tắc không gian làm việc thông thường, thay thế thiết lập không gian làm việc của bạn cho mỗi hành động mà nó nêu tên. Mọi mẫu đều từ chối push vào `main`, `master`, `release/*` và `production`. **Sao chép chính sách** và **Dán chính sách** chuyển các quy tắc của một không gian làm việc sang không gian làm việc khác.
+
 ## Xem lại và thu hồi phê duyệt có thời hạn
 
-Trả lời thẻ phê duyệt bằng **Phê duyệt trong 8 giờ** sẽ ghi một phê duyệt có thời hạn: một quy tắc cho phép cùng loại hành động đi qua mà không hỏi cho đến khi nó kết thúc. Mỗi phê duyệt được liệt kê bên dưới hành động mà nó thuộc về.
+Trả lời thẻ phê duyệt bằng **Phê duyệt trong 8 giờ** sẽ ghi một phê duyệt có thời hạn: một quy tắc cho phép cùng loại hành động đi qua mà không hỏi cho đến khi nó kết thúc.
 
 1. Vào **Cài đặt → Không gian làm việc → Quyền của agent** và chọn phạm vi. Phê duyệt được ghi cho space mà câu hỏi xuất phát từ đó, nên chọn **Space** rồi chọn space đó
-2. Đọc mục hiển thị bên dưới hàng của hành động: nó cho phép gì (ví dụ, push tới các nhánh khớp `feature/**`), cụm từ **Phê duyệt có thời hạn**, ai đã cấp nếu là người khác, và khi nào nó kết thúc
+2. Dưới hàng của hành động, đọc mục đó: nó cho phép gì (ví dụ, push tới các nhánh khớp `feature/**`), ai đã cấp và khi nào nó kết thúc
 3. Để kết thúc ngay, trỏ tới mục đó và nhấn **Thu hồi**. Agent sẽ hỏi lại từ hành động tiếp theo của nó
 
-Hàng vẫn hiển thị thiết lập riêng của hành động, và một dòng bên dưới đếm các trường hợp được liệt kê bên dưới mà vẫn được cho phép. Các quy tắc có điều kiện do một mẫu viết ra xuất hiện trong cùng danh sách, và các quy tắc lệnh nằm trong nhóm **Lệnh** sau hành động cuối cùng. Ở phạm vi không gian làm việc, một ghi chú dưới phần tóm tắt đếm các phê duyệt có thời hạn được đặt cho từng space hoặc agent riêng lẻ. Ở một space hoặc agent, nó đếm các phê duyệt của không gian làm việc, vốn cũng áp dụng ở đó.
-
-Phê duyệt có thời hạn chỉ miễn một câu hỏi. Nó không bao giờ ghi đè **Từ chối**: nếu bạn đặt một hành động thành **Từ chối** khi một phê duyệt có thời hạn cho hành động đó vẫn còn hiệu lực, mục của phê duyệt đó hiển thị **không có hiệu lực khi bị từ chối** cho đến khi nó kết thúc hoặc bạn thu hồi phê duyệt. Đổi thiết lập của một hành động sẽ giữ nguyên các phê duyệt có thời hạn của nó, và thu hồi một phê duyệt sẽ giữ nguyên thiết lập.
-
-## Hiểu cách một quyết định được giải quyết
-
-Việc giải quyết tuân theo **mức cụ thể trước, rồi đến mức hạn chế**:
-
-1. Quy tắc **Space**, rồi **agent**, rồi **không gian làm việc**. Phạm vi đầu tiên
-   có quy tắc khớp sẽ quyết định và việc giải quyết dừng lại
-2. Nếu không quy tắc nào khớp, **preset chế độ** được áp dụng — một chế độ chỉ đọc
-   (plan, review, orchestrate) từ chối mười hai trong mười bốn lớp
-3. Nếu chế độ không có gì để nói, **mặc định tích hợp** được áp dụng
-
-Trong cùng một phạm vi, một quy tắc lệnh được giải quyết theo tiền tố khớp dài
-nhất và một xung đột có cùng mức cụ thể được giải quyết theo hướng **hạn chế nhất**
-— từ chối thắng hỏi trước thắng cho phép. Một hành động khai báo nhiều lớp sẽ giải
-quyết từng lớp độc lập rồi kết hợp chúng theo hướng hạn chế nhất.
-
-:::caution[Cho phép không thắng được từ chối]
-Một quy tắc hẹp hơn thắng nhờ mức cụ thể và khi hòa thì phân định bằng mức hạn chế —
-nên một **Cho phép** ở phạm vi không gian làm việc không ghi đè **Từ chối** ở bất kỳ đâu.
-:::
-
-Một quyết định **Hỏi trước** đưa ra một yêu cầu phê duyệt duy nhất bao trùm mọi lớp
-đã được giải quyết thành `prompt`. **Khi không có người phê duyệt nào được kết nối
-thì nó bị từ chối**, với cả lệnh shell lẫn các lệnh gọi công cụ của harness. Điều
-này là có chủ đích: một lượt chạy không qua cổng còn tệ hơn một lượt chạy bị từ chối.
-
-### Các lớp hành động và mặc định tích hợp
-
-| Lớp hành động                | Mặc định tích hợp |
-| ---------------------------- | ---------------- |
-| Xóa một tệp                  | Hỏi trước        |
-| Ghi bên ngoài cây làm việc   | Cho phép         |
-| Tạo một commit               | Cho phép         |
-| Push lên remote              | Hỏi trước        |
-| Mở một pull request          | Hỏi trước        |
-| Cập nhật hoặc hợp nhất một pull request | Hỏi trước        |
-| Ghi vào tracker bên ngoài    | Hỏi trước        |
-| Truy cập mạng                | Cho phép         |
-| Đọc một secret               | Cho phép         |
-| Cài một gói                  | Cho phép         |
-| Chạy một tiến trình          | Cho phép         |
-| Thay đổi cấu trúc không gian làm việc | Cho phép |
-| Điều khiển một enclosure (rig) | Cho phép       |
-| Chạy lệnh trên máy chủ         | Hỏi trước      |
-
-Danh mục này là đóng. Một công cụ mới được phát hành mà không khai báo các lớp
-của nó sẽ trượt một bài kiểm thử ratchet trong CI, nên không thứ gì xuất hiện với
-một tập hiệu ứng rỗng một cách âm thầm.
+Phê duyệt có thời hạn không bao giờ ghi đè **Từ chối**: nếu bạn đặt một hành động thành **Từ chối** trong khi một phê duyệt như vậy đang chạy, mục của nó hiển thị **không có hiệu lực khi bị từ chối** cho đến khi nó kết thúc hoặc bạn thu hồi nó.
 
 ## Kiểm thử một quy tắc bằng công cụ thăm dò Nếu như
 
-Trước khi thay đổi một quy tắc, hãy kiểm tra xem chính sách hiện tại đã giải quyết
-nó thế nào.
-
 1. Trên cùng trang đó, cuộn tới **Nếu như?**
-2. Chọn một **Hành động** (một trong mười bốn lớp)
-3. Tùy chọn điền **Lệnh** (ví dụ `git push origin main`), **Agent**,
-   **Space** và **Chế độ**
+2. Chọn một **Hành động**
+3. Tùy chọn điền **Lệnh (tùy chọn)** (ví dụ `git push origin main`),
+   **Agent (tùy chọn)**, **Không gian (tùy chọn)** và **Chế độ**
 4. Đọc kết quả: quyết định, lý do và **Nguồn:**
 
-Công cụ thăm dò chạy đúng bộ giải quyết mà đường thực thi dùng, dựa trên các quy
-tắc đang hoạt động của bạn, nên câu trả lời là chính xác. Khi một phê duyệt có thời hạn quyết định, nguồn sẽ hiển thị **Phê duyệt có thời hạn** kèm phạm vi của nó. Nếu câu trả lời khiến bạn bất ngờ, hãy sửa một quy tắc trong ma trận bên trên rồi thăm dò lại.
+Trình thăm dò chạy cùng bộ phân giải mà các agent chạy, nên câu trả lời là chính xác. Chọn một chế độ chỉ đọc để thấy lớp **Preset chế độ**, mà ma trận không hiển thị.
 
 ## Đặt nút tự chủ của một space
 
-Nút này là theo từng agent trên từng space và nó kết hợp với các quy tắc thay vì
-thay thế chúng.
-
 1. Mở space
 2. Mở **Quản lý người tham gia** từ tiêu đề của space
-3. Dưới **Tự chủ** trên hàng của agent, chọn một mức:
+3. Dưới **Tự chủ** trên hàng của agent, chọn **Mặc định**, **Chỉ đề xuất**,
+   **Hành động khi được duyệt** hoặc **Hành động tự do**
 
-| Mức                           | Tác dụng                                                                                            |
-| ----------------------------- | --------------------------------------------------------------------------------------------------- |
-| **Mặc định**                  | Không có cài đặt space — hoạt động như **Hành động khi được duyệt**                                 |
-| **Chỉ đề xuất**               | Mọi công cụ có cổng đều bị từ chối dứt khoát, kèm thông báo bảo agent hãy đề xuất hành động thay vì thực hiện |
-| **Hành động khi được duyệt**  | Các hành động rủi ro chạm cổng phê duyệt đóng khi lỗi                                                |
-| **Hành động tự do**           | Phê duyệt trước mọi thứ không bị giải quyết thành từ chối cứng                                       |
-
-:::caution[Hành động tự do nuốt mọi lời nhắc]
-Dưới **Hành động tự do**, một quyết định **Hỏi trước** được chấp thuận mà không hỏi bạn.
-Chỉ một `deny` — từ một quy tắc, từ preset chế độ, hay từ một mặc định tích hợp —
-mới còn chặn được. Hãy dùng nó khi bạn đang theo dõi space, chứ không phải như một mặc định.
-:::
-
-Nút này chỉ vươn tới harness tích hợp. Adapter Claude Code chạy các công cụ riêng
-của nó bên ngoài cổng này.
+**Chỉ đề xuất** từ chối mọi hành động bị kiểm soát, và agent đề xuất nó trong một tin nhắn thay thế. **Hành động tự do** chỉ bỏ qua các câu hỏi mà không quy tắc nào yêu cầu; một quy tắc **Hỏi trước** vẫn hỏi. **Mặc định** hoạt động như **Hành động khi được duyệt**.
 
 ## Biết nơi rào chắn không vươn tới
 
-Bảng **Nơi quy tắc được thực thi** ở cuối cùng trang đó là phiên bản trong ứng
-dụng của điều này: theo từng lớp hiệu ứng, nó cho biết mỗi trình chạy có bắt được
-nó tại cổng chính sách không, để nó cho sandbox, hay hoàn toàn không thể chặn nó.
-
-- **Adapter Claude Code** chỉ được đặt cổng một phần cho các lệnh gọi công cụ
-  của chính nó. Claude Code được khởi chạy với `--dangerously-skip-permissions`,
-  nên các lệnh gọi read, write và edit của nó không bao giờ đi qua cổng gác. Các
-  lệnh bash của nó tới được cổng gác qua một hook phân loại dòng lệnh, và các lần
-  push của nó đi qua cổng push như của mọi agent. Bề mặt công cụ MCP mà nó gọi
-  ngược vào và lệnh shell mà Control Center khởi tạo để chạy nó cũng được đặt
-  cổng.
+- **Việc đọc của Claude Code** không bao giờ đi qua rào chắn. Các lệnh shell, ghi tệp
+  và lời gọi web của nó thì có, còn các push của nó đi qua cổng push giống như của mọi agent.
 - **Động từ đầu ra của chính một chế độ** (`submit_plan`, `propose_orchestration`)
-  được ghim và không bao giờ có thể bị từ chối — nếu không thì một chế độ sẽ không
-  thể nào tạo ra sản phẩm bàn giao duy nhất của nó.
-- **Việc sandbox có củng cố các quy tắc này hay không phụ thuộc vào máy chạy.**
-  Ở nơi `cc_server` tìm thấy một backend, nó bọc CLI Claude Code và công cụ `bash`
-  của harness, nên một quy tắc bạn không viết vẫn có sàn của hệ điều hành bên dưới
-  nó. Trên **Windows thì không có sàn nào** và trên Linux hay WSL2 không có `bwrap`
-  và `socat` thì cũng không — ở đó, rào chắn cộng với bề mặt công cụ của chế độ là
-  toàn bộ việc thực thi, chứ không phải lớp thứ hai của nó. Hãy kiểm tra xem bạn
-  đang ở trường hợp nào bằng
-  [Cấu hình chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/chinh-sach-sandbox/).
+  không bị **Chỉ đề xuất** chặn, nên chế độ vẫn có thể bàn giao.
+- **Không có sandbox**, các quy tắc này là toàn bộ cơ chế thực thi, không phải lớp thứ hai.
+  Kiểm tra bạn đang ở trường hợp nào bằng
+  [Cấu hình chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/chinh-sach-sandbox/#kiểm-tra-xem-các-lượt-chạy-agent-của-bạn-có-được-sandbox-không).
 
 ## Hướng dẫn liên quan
 

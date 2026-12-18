@@ -2,16 +2,10 @@
 title: Forgren en samtale
 description: Prøv en annen tilnærming fra et tidligere punkt uten å miste den du allerede har, og forgren eller eksporter det du vil beholde.
 slug: nb-NO/handbok/slik-gjor-du/forgren-samtale
-sourceHash: 2c64e4e499d6095eca7ee38ee3fbe490210ee4ec
+sourceHash: 376708fd513e2fc214383b1e05caece508b55e59
 ---
 
-Denne veiledningen viser hvordan du går tilbake til et tidligere punkt i en samtale og tar den et annet sted – samtidig som du beholder stien du forlot.
-
-## Det ene du bør vite
-
-**Forgrening skriver ingenting.** En samtale er et tre av meldinger med en peker ved spissen, og å gå tilbake flytter pekeren. Ingenting slettes, ingenting skjules, og å bytte tilbake er nok en pekerflytting.
-
-Derfor er det trygt å redigere en prompt og kjøre den på nytt her: svaret du sammenlignet mot, ligger fortsatt der.
+**Forgrening skriver ingenting.** En samtale er et tre av meldinger med en peker ved spissen, og å gå tilbake flytter pekeren.
 
 ## Se grenene
 
@@ -19,9 +13,7 @@ Derfor er det trygt å redigere en prompt og kjøre den på nytt her: svaret du 
 /tree
 ```
 
-Navigatoren viser hver melding, innrykket ved hver forgrening, med den gjeldende stien markert som **På denne grenen**. En samtale som aldri er forgrenet, vises som den flate listen den alltid har vært – navigatoren koster ingenting å se på før det er noe å navigere i.
-
-Hver rad tilbyr to handlinger.
+Navigatoren lister opp hver melding, innrykket ved hver forgrening, med gjeldende sti merket **På denne grenen**.
 
 | Handling                        | Virkning                                                  |
 | ------------------------------- | --------------------------------------------------------- |
@@ -35,21 +27,11 @@ Hver rad tilbyr to handlinger.
 3. **Fortsett herfra.**
 4. Skriv den nye prompten.
 
-Den gamle fortsettelsen ligger fortsatt i treet; `/tree` viser nå to stier fra det punktet, og du kan bytte fritt mellom dem.
-
-:::note[Stien du forlot, ligger fortsatt der]
-Forgrening skjuler eller sletter ingenting. `/tree` viser alle stier, markerer den gjeldende som **På denne grenen**, og er måten du bytter på.
-:::
-
 ## Forgrening: ta den et annet sted
 
-Forgrening kopierer stien inn i en **ny samtale** i samme område. Bruk det når de to retningene kommer til å fortsette å gå fra hverandre, og du vil ha dem side om side i stedet for å bytte.
-
-Kopien har ferske meldings-id-er. To samtaler som deler rader, ville vise hverandres senere meldinger, og det er nettopp det en forgrening skal forhindre.
+Forgrening kopierer stien over i en **ny samtale** i samme område.
 
 ## Tilbakestilling kontra gren
-
-De er forskjellige verktøy, og forskjellen betyr noe.
 
 |                     | Tilbakestilling                                    | Gren                           |
 | ------------------- | -------------------------------------------------- | ------------------------------- |
@@ -57,26 +39,26 @@ De er forskjellige verktøy, og forskjellen betyr noe.
 | **Worktreet**       | Rullet tilbake til øyeblikksbildet fra den turen    | Uberørt                         |
 | Angre               | **Angre tilbakestilling** gjenoppretter batchen     | Flytt pekeren tilbake           |
 
-Tilbakestilling er det du vil ha når agenten endret *filer* du vil ha tilbake. Gren er det du vil ha når samtalen gikk feil vei, men filene er i orden.
-
-Tilbakestilling flytter også grenspissen, slik at den neste meldingen din fortsetter fra riktig sted i stedet for fra en hale ingen kan se lenger.
+Tilbakestilling er det du vil ha når agenten endret *filer* du vil ha tilbake. Gren er det du vil ha når samtalen gikk feil vei, men filene er i orden. Tilbakestill fra en melding med **Tilbakestill hit**; å redigere en av meldingene du har sendt, tilbyr samme vei (**Tilbakestill dit**); se [Chat med en agent](/nb-NO/handbok/slik-gjor-du/chat-med-agent/#rediger-en-sendt-melding).
 
 ## Ta den ut av appen
 
 ### `/export`
 
-Skriver en **selvstendig HTML-fil**: hele samtalen med sammenleggbare verktøykort som viser hva hvert kall fikk, og hva det returnerte. Ingen stilark, ingen skript, ingen bildetjener – den fungerer fra en USB-pinne, og den fungerer om fem år.
+Skriver en **selvstendig HTML-fil**: hele samtalen med sammenleggbare verktøykort som viser hva hvert kall fikk, og hva det returnerte.
 
 - **Skrivebord:** `Documents/ControlCenter/exports/`, med tidsstempel slik at en ny eksport ikke overskriver den første.
 - **Web:** en nedlasting i nettleseren.
 
 ### `/dump`
 
-Kopierer transkriptet til utklippstavlen som markdown, med verktøykall i sammenleggbare blokker. Det er denne du limer inn i en sak.
+Kopierer samtaleutskriften til utklippstavlen som markdown, med verktøykall i sammenleggbare blokker.
 
-Resonnering er bevisst utelatt: det er modellens kladdeplass, og en feilrapport leses av et menneske.
+## Relaterte veiledninger
 
-## Relatert
+- [Chat med en agent](/nb-NO/handbok/slik-gjor-du/chat-med-agent/)
+- [Skråstrekkommandoer](/nb-NO/handbok/referanse/skrastrekkommandoer/): `/tree`, `/export`, `/dump`
 
-- [Samtalehistorikk](/nb-NO/handbok/konsepter/samtalehistorikk/) – hvorfor treet er en pekerflytting, og hva gjenopptakelse faktisk gjenoppretter
-- [Skråstrekkommandoer](/nb-NO/handbok/referanse/skrastrekkommandoer/) – `/tree`, `/export`, `/dump`
+## Beslektede konsepter
+
+- [Samtalehistorikk](/nb-NO/handbok/konsepter/samtalehistorikk/): hvorfor treet er en pekerflytting, og hva gjenopptakelse faktisk gjenoppretter

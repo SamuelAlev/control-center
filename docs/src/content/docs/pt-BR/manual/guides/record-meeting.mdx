@@ -2,121 +2,77 @@
 title: Gravar e resumir uma reunião
 description: Grave uma chamada, obtenha uma transcrição e transforme tudo em notas, itens de ação e decisões.
 slug: pt-BR/manual/guias/gravar-reuniao
-sourceHash: bda635b3cc4e0c247cf5e19c410f640353ffb57d
+sourceHash: 64936700fdfb6687995701015506f640f405e0ba
 ---
 
-Este guia mostra como gravar uma reunião e obter um texto final gerado por IA.
 Consulte [Reuniões e transcrição](/pt-BR/manual/conceitos/reunioes/) para entender como isso funciona.
 
 ## Antes de começar
 
-- **Espere o modelo de fala e reinicie o servidor.** Uma inicialização normal
-  instala à força o modelo ASR selecionado (Parakeet TDT 0.6B v3, o padrão
-  multilíngue, cerca de 600 MB) em segundo plano. O servidor resolve o modelo
-  **uma única vez na inicialização**, então a primeira execução continua sem
-  operações de gravação até você reiniciar. Sem um modelo no disco, a gravação
-  falha com `Could not start recording on the host: …`. Para escolher outra
-  compilação, acesse **Configurações → Servidor → Modelos de voz e reunião** —
-  isso também exige reiniciar.
+- **Espere o modelo de fala e reinicie o servidor.** O servidor baixa o modelo de fala selecionado na primeira inicialização, mas só o usa ao iniciar. Sem ele, a gravação falha com `Could not start recording on the host: …`. Para escolher outro modelo, acesse **Configurações → Servidor → Modelos de voz e reunião**; isso também exige reiniciar.
 - Conceda permissão de **microfone** quando o seu sistema operacional pedir, na primeira gravação.
-- No **macOS 14.4+**, o áudio do sistema é capturado com process taps do Core Audio — não há driver para instalar, mas o sistema operacional pede uma segunda permissão, de _captura de áudio_. Essa permissão não é a de Gravação de Tela e nunca acende o indicador de gravação de tela. Negá-la faz o início falhar com `System-audio capture permission denied.` Antes do macOS 14.4 não existe captura de áudio do sistema.
-- No **Linux**, `parecord` (pulseaudio-utils) ou `pw-record` (pipewire) precisam estar no `PATH` — a captura inicia um deles contra uma fonte monitor do PipeWire/PulseAudio. Sem nenhum dos dois, o início falha com `No system-audio capture tool found`.
+- No **macOS 14.4+**, o áudio do sistema não precisa de driver, mas o sistema operacional pede uma segunda vez a permissão de _captura de áudio_. Negá-la faz o início falhar com `System-audio capture permission denied.` Abaixo do macOS 14.4 não existe captura de áudio do sistema.
+- No **Linux**, `parecord` (pulseaudio-utils) ou `pw-record` (pipewire) precisam estar no `PATH`. Sem nenhum dos dois, o início falha com `No system-audio capture tool found`.
 
 :::caution[Para onde vai o áudio da sua reunião]
-Captura, transcrição, cancelamento de eco e diarização de falantes rodam no
-dispositivo, sem nenhuma chamada à nuvem — mas "dispositivo" significa a
-**máquina que executa o cc_server**, que é outra máquina quando você executa o
-servidor remotamente. E o texto final é uma execução de agente comum: o pipeline
-`meeting_summary` envia a transcrição completa e as suas notas brutas ao provedor
-de modelo que aquele agente usar. Aponte esse agente para um provedor local se a
-transcrição não puder sair da máquina.
-
-A tela de gravação informa isso enquanto você grava, para que a decisão esteja
-diante de você antes de existir uma transcrição a enviar.
+A gravação e a transcrição rodam na máquina do servidor, mas o texto final é uma execução de agente comum: a transcrição completa e as suas notas vão para o provedor de modelo que o agente de resumo usa. Aponte esse agente para um provedor local se a transcrição não puder sair da máquina.
 :::
 
 ## Iniciar uma gravação
 
 1. Abra **Reuniões** na barra lateral.
-2. Clique em **Gravar reunião**. O HUD de gravação ao vivo abre em `/meetings/record`.
+2. Clique em **Gravar reunião**.
 
-A gravação começa imediatamente e captura o seu microfone mais o áudio de saída
-do sistema — os outros participantes. Não há prompt de modo nem seletor de fonte
-de áudio: o modo presencial de microfone único existe na API, mas ainda não tem
-interface.
+A gravação começa imediatamente e captura seu microfone mais o áudio do sistema, que traz os outros participantes.
 
-No navegador, o mesmo fluxo funciona, com uma diferença: o "áudio do sistema" é
-um compartilhamento de tela que precisa incluir uma faixa de áudio. Compartilhe
-uma aba do navegador (ou a tela inteira) e ative "Compartilhar áudio da aba" /
-"Compartilhar áudio do sistema" no seletor. Safari, Firefox e o compartilhamento
-de tela inteira no macOS muitas vezes não conseguem fornecer uma.
+No navegador, o áudio do sistema é um compartilhamento de tela que precisa incluir áudio. Compartilhe uma aba do navegador (ou a tela inteira) e ative o áudio da aba ou do sistema no seletor. Safari, Firefox e o compartilhamento de tela inteira no macOS muitas vezes não conseguem fornecer um.
 
-O HUD mostra um medidor de nível, o tempo decorrido e uma transcrição ao vivo
-sendo construída de um lado.
+### Deixe o aplicativo oferecer a gravação
+
+Com **Detectar reuniões automaticamente** ativado (o padrão, em **Configurações → Você → Áudio**), a página **Reuniões** do aplicativo de desktop mostra **Reunião detectada** quando um evento do seu calendário conectado está acontecendo agora ou quando um aplicativo de conferência, como Zoom ou Webex, está em execução. Clique em **Gravar reunião** para iniciar, ou em **Dispensar**. Enquanto você grava, ele pergunta "Esta reunião parece ter terminado. Parar a gravação?" quando a chamada parece ter terminado.
 
 ## Durante a reunião
 
-- **Faça anotações brutas** no painel de notas. Elas são salvas conforme você digita e entregues depois ao agente de resumo, então anote tudo o que a transcrição puder perder.
-- **Escolha o modelo de notas** na linha **Modelo ativo**. Ele molda o resumo desta reunião e é registrado junto com a gravação, de modo que uma reexecução posterior reproduz o modelo que você escolheu aqui.
-- **Pause e retome** com o controle de pausa. A transcrição para enquanto estiver pausada e o cronômetro congela.
-- A transcrição chega marcada por falante: as suas palavras como **Você**, todo mundo na chamada como **Outros** — até a diarização dividir Outros em `Person 1`, `Person 2`, … que você pode renomear.
+- **Faça anotações brutas** em **Suas notas**. Elas são entregues depois ao agente de resumo, então anote tudo o que a transcrição possa perder.
+- **Escolha o modelo de notas** na linha **Modelo**. Ele molda o resumo desta reunião, e uma reexecução posterior usa o mesmo modelo.
+- **Pausar** e **Retomar**. O áudio é ignorado enquanto estiver pausado.
+- **Destacar** abre uma pequena barra de gravação flutuando sobre suas outras janelas (desktop). Ela também se destaca sozinha quando você troca de aplicativo no meio da gravação. Mantenha pressionado o botão de parar para encerrar a gravação.
+- A transcrição ao vivo marca suas palavras como **Você** e todos na chamada como **Outros**.
 
 :::note[Um falante muito baixo pode não ser transcrito]
-A transcrição ignora qualquer janela de áudio que nunca passou de um limite de
-silêncio, sem sequer decodificá-la. Isso evita que um canal silencioso queime CPU
-com tokens de não fala alucinados, mas também significa que um falante fraco ou
-distante pode não produzir transcrição alguma. Confira o medidor de nível no
-começo, e não no final.
+Áudio que nunca ultrapassa um limiar de silêncio é ignorado, então um falante fraco ou distante pode não gerar transcrição. Se o microfone continuar em silêncio enquanto outros falam, a tela avisa que seu microfone pode estar mudo.
 :::
 
 ## Parar e resumir
 
 1. Clique em **Parar e resumir**.
-2. O Control Center leva você direto para a visualização de detalhes da reunião, marcada como **Processando**: a diarização divide o canal remoto em falantes individuais e o pipeline `meeting_summary` gera o texto final.
-3. A reunião passa para **Concluído** assim que esse pipeline termina. Você não precisa esperar por ele — a visualização de detalhes se atualiza sozinha.
+2. A reunião abre, marcada como **Processando**, enquanto os falantes são separados e o resumo é escrito.
+3. Ela muda para **Concluído** sozinha quando o resumo estiver pronto.
 
 ## Revisar o texto final
 
-Os detalhes da reunião (`/meetings/:meetingId`) têm quatro guias:
+A reunião tem as abas **Notas**, **Transcrição**, **Tarefas** e **Decisões**. Daqui você pode:
 
-| Guia             | O que há ali                                                                   |
-| ---------------- | ------------------------------------------------------------------------------- |
-| **Notas**        | O resumo de IA e as notas aprimoradas, construídos a partir das suas anotações brutas + a transcrição |
-| **Transcrição**  | A transcrição completa marcada por falante, com carimbos de data/hora           |
-| **Tarefas**      | Tarefas pendentes extraídas, cada uma com um responsável opcional               |
-| **Decisões**     | Decisões capturadas durante a chamada                                           |
+- **Renomear falantes**: troque `Person 1` por um nome real, para uma linha ou para a reunião inteira. Salve o perfil de voz quando solicitado, e o falante será nomeado automaticamente nas próximas reuniões.
+- **Reproduzir** a gravação pela barra de reprodução.
+- **Editar** o título, as notas, os itens de ação e as decisões, e marcar os itens de ação conforme você os conclui.
+- **Criar ticket** a partir de um item de ação: isso abre um ticket novo com o título do item de ação e o vincula de volta à linha. Atribua-o a um agente pelo próprio ticket (consulte [Delegar trabalho a agentes](/pt-BR/manual/guias/delegar-tickets/)).
+- **Vincular a evento** para anexar a reunião a um evento do calendário.
+- **Refazer resumo** para uma nova passagem, por exemplo depois de renomear falantes.
+- **Exportar** a reunião como Markdown, para um arquivo ou para a área de transferência.
 
-A partir daqui, você pode:
+**Refazer resumo** e a interrupção de uma reunião em processamento são exclusivos do desktop.
 
-- **Renomear falantes**: troque `Person 1` por um nome real; isso vale para toda a transcrição.
-- **Marcar itens de ação** conforme você os conclui.
-- **Criar ticket** a partir de um item de ação: isso abre um ticket novo, sem responsável, com o título do item de ação, e o vincula de volta à linha. Atribua-o a um agente pelo próprio ticket (consulte [Delegar trabalho a agentes](/pt-BR/manual/guias/delegar-tickets/)).
-- **Refazer resumo** para uma nova passada (por exemplo, depois de renomear falantes). Ele reutiliza o modelo registrado quando a reunião foi gravada. Escolha o modelo ativo em **Configurações → Espaço de trabalho → Reuniões**.
-
-Editar as notas, o título, os itens de ação e as decisões funciona em todos os
-lugares. **Refazer resumo** e cancelar uma reunião em processamento são
-**exclusivos do desktop** — no navegador, os dois botões não fazem nada.
+No aplicativo de desktop, a reprodução e todos os outros sons de aplicativos vão para o **Dispositivo de saída** escolhido em **Configurações → Você → Áudio**.
 
 ## Gravar direto de um evento de calendário
 
-Se você já [conectou um calendário](/pt-BR/manual/guias/conectar-calendario/), pode
-dispensar o início manual. Isso é **exclusivo do desktop**; o cliente web recusa.
+Se você já [conectou um calendário](/pt-BR/manual/guias/conectar-calendario/), pode dispensar o início manual. Isso é exclusivo do desktop.
 
 1. Abra o evento em **Calendário**.
 2. Clique em **Entrar e gravar**. Um evento sem link de chamada mostra **Gravar reunião** no lugar.
 
-O Control Center abre o link da chamada de vídeo no seu navegador e inicia a gravação.
-A gravação recebe o título do evento e é vinculada a ele, de modo que as notas e
-o evento do calendário permaneçam conectados.
-
-O alerta **Reunião prestes a começar** oferece as mesmas ações, tanto no banner do aplicativo quanto na notificação do sistema operacional: **Entrar na reunião** abre a chamada, e **Entrar e gravar** abre a chamada e inicia a gravação.
-
-:::note[Excluir uma reunião não exclui o áudio dela]
-Excluir uma reunião remove as linhas dela, mas os arquivos WAV gravados em
-`<dataDir>/meetings/<meetingId>/` permanecem no disco — não há política de
-retenção, limite de tamanho nem varredura de limpeza. Remova esse diretório você
-mesmo se o áudio for importante.
-:::
+O Control Center abre o link da chamada no seu navegador, inicia a gravação e a vincula ao evento. A notificação **Reunião prestes a começar** oferece as mesmas ações **Entrar na reunião** e **Entrar e gravar**.
 
 ## Guias relacionados
 

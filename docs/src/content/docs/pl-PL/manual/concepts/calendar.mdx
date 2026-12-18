@@ -2,7 +2,7 @@
 title: Kalendarz i planowanie
 description: Jak Control Center synchronizuje Kalendarz Google na serwerze, jak logowanie w przeglądarce dociera do serwera headless i co może zmienić w Google.
 slug: pl-PL/podrecznik/koncepcje/kalendarz
-sourceHash: 3c42cdaa11fe6a3b9404ef1705f5be46f4a149d9
+sourceHash: a841a2da50abbfc140f6a6331d5469f1e98d9e0e
 ---
 
 Control Center łączy się z Kalendarzem Google, aby Twój plan dnia był widoczny obok
@@ -13,136 +13,45 @@ przed rozpoczęciem spotkania i zamienia dowolne wydarzenie w nagrane i podsumow
 
 ## Co zmienia w Google
 
-Tylko to, co zrobisz sam. Możesz odpowiedzieć na zaproszenie, dodać wydarzenie
-(przeciągając po siatce czasu albo przyciskiem **+**), przesunąć wydarzenie lub
-zmienić jego długość na siatce i usunąć wydarzenie. Przesuwane są tylko Twoje
-wydarzenia i te, których jesteś organizatorem: zmiana gościa zostawiłaby wszystkich
-pozostałych na starym terminie. Każdą zmianę wykonuje serwer na podstawie logowania
-Twoim własnym kontem, w Twoich kalendarzach, a serwer odrzuca wydarzenie na koncie
-innego członka albo w kalendarzu udostępnionym Ci tylko do odczytu. Google wysyła
-e-maile do gości, tak jak zrobiłby to z Kalendarza Google. Przesunięcie lub usunięcie
-jednego wystąpienia wydarzenia cyklicznego zostawia resztę serii bez zmian.
+Tylko to, co zrobisz sam. Możesz odpowiedzieć na zaproszenie, dodać wydarzenie, przesunąć wydarzenie lub zmienić jego długość na siatce, a także je usunąć. Przesuwane są tylko Twoje wydarzenia i te, których jesteś organizatorem: zmiana gościa zostawiłaby wszystkich pozostałych na starym terminie. Każdą zmianę wykonuje serwer na podstawie logowania Twoim własnym kontem, a serwer odrzuca wydarzenie na koncie innego członka albo w kalendarzu udostępnionym Ci tylko do odczytu. Google wysyła e-maile do gości, tak jak zrobiłby to z Kalendarza Google.
 
-Każde połączenie, przez Connect albo przez własnego klienta Google serwera, żąda
-zakresów `calendar.events` (odczyt i zmiana wydarzeń) oraz
-`calendar.calendarlist.readonly` (sprawdzenie, jakie kalendarze ma konto) plus
-`openid email`. Serwer odrzuca logowanie, które wraca z innym zestawem, więc konto
-połączone wcześniejszym zakresem tylko do odczytu trzeba połączyć ponownie.
-
-Wydarzenia są synchronizowane do własnej bazy danych obszaru roboczego **na serwerze**
-(`<dataDir>/<workspaceId>/workspace.db`) i wyświetlane przez każdego klienta przez
-RPC. Żaden klient nie przechowuje poświadczeń Google.
+Każde logowanie żąda zakresów `calendar.events` (odczyt i zmiana wydarzeń), `calendar.calendarlist.readonly` (sprawdzenie, jakie kalendarze ma konto) oraz `openid email`. Serwer odrzuca logowanie, które wraca z innym zestawem, więc konto połączone starszym zakresem tylko do odczytu trzeba połączyć ponownie.
 
 ## Konta w obrębie obszaru roboczego
 
-Konta kalendarza działają w zakresie obszaru roboczego, podobnie jak wszystko inne w
-Control Center, a każde należy do członka, który je połączył. Każdy
-[obszar roboczy](/pl-PL/podrecznik/koncepcje/obszary-robocze/) łączy własne konta
-Google, a wydarzenia i poświadczenia jednego obszaru roboczego nigdy nie są widoczne
-z innego. Dwóch członków, którzy połączą ten sam adres Google, dostaje dwa konta.
-Przełączenie obszaru roboczego zmienia to, które kalendarze widzisz.
+Konta kalendarza należą do jednego [obszaru roboczego](/pl-PL/podrecznik/koncepcje/obszary-robocze/) oraz do członka, który je połączył. Wydarzenia i poświadczenia jednego obszaru roboczego nigdy nie są widoczne z innego, a dwaj członkowie, którzy połączą ten sam adres Google, dostają dwa konta. Przełączenie obszaru roboczego zmienia to, które kalendarze widzisz.
 
-Obszar roboczy może połączyć **wiele** kont Google, na przykład konto służbowe i
-prywatne, a ich wydarzenia są scalane w tych samych widokach.
+Obszar roboczy może połączyć **wiele** kont Google, na przykład służbowe i prywatne, a ich wydarzenia są scalane w tych samych widokach.
 
 ## Jak logowanie dociera do serwera
 
-Połączenie to logowanie w przeglądarce, a kończy je serwer. To, który klient je
-prowadzi, wybiera właściciel serwera:
+Połączenie to logowanie w przeglądarce, a kończy je serwer. To, który klient Google je prowadzi, wybiera właściciel serwera:
 
-- **Własny klient Google serwera.** Klient typu Web application zarejestrowany
-  z przekierowaniem `<server origin>/oauth/google/callback`. Google odsyła
-  przeglądarkę prosto na serwer, więc przeglądarka musi móc do niego dotrzeć
-- **Control Center Connect.** Google odsyła przeglądarkę do Connect, który
-  pokazuje 8-znakowy kod i link `control-center://`. Osoba wpisuje kod
-  w aplikacji albo otwiera link, a serwer odbiera nim logowanie. Serwer nie
-  potrzebuje do tego publicznego adresu, i właśnie tak serwer headless w sieci
-  prywatnej łączy kalendarze
+- **Własny klient Google serwera.** Google odsyła przeglądarkę prosto na serwer, więc przeglądarka musi móc do niego dotrzeć
+- **Control Center Connect.** Google odsyła przeglądarkę do Connect, który pokazuje 8-znakowy kod i link `control-center://`. Serwer odbiera logowanie tym kodem, więc nie potrzebuje publicznego adresu. Tak headless serwer w sieci prywatnej łączy kalendarze
 
-Własny klient zawsze ma pierwszeństwo. Identyfikator klienta bez sekretu to
-niedokończona konfiguracja i odrzuca logowania, zamiast przejść na Connect.
+Obszar roboczy może też używać własnego klienta Google. Poświadczenia nigdy nie opuszczają serwera: żaden klient nie przechowuje poświadczenia Google, a każdy klient czyta wydarzenia zsynchronizowane przez serwer. Serwer odświeża dostęp sam; gdy Google trwale unieważni konto (cofniętą lub dawno wygasłą sesję) albo logowanie zostało wydane przez klienta, którego ten serwer już nie używa, kalendarz pokazuje baner **Połącz ponownie** zamiast cicho zawodzić.
 
-Poświadczenia nigdy nie opuszczają serwera. Są zapisywane w pliku `secrets.json`
-serwera w jego katalogu danych, pod kluczem `google_google:<workspaceId>:<userId>:<email>`,
-obok baz danych i w tej samej granicy zaufania systemu plików hosta. Logowanie
-przez własnego klienta zapisuje token dostępu i token odświeżania. Logowanie
-przez Connect zapisuje tylko zapieczętowane poświadczenie, które Connect otwiera
-wyłącznie dla tego serwera; token dostępu zostaje w pamięci. Serwer odświeża
-dostęp automatycznie, a gdy Google trwale unieważni konto (unieważniona lub
-dawno wygasła sesja), publikuje `CalendarAuthExpired` i pokazuje baner
-**Połącz ponownie** zamiast po cichu zawodzić. Logowanie, którego ten serwer
-nie może już użyć (wydane przez innego własnego klienta albo zapieczętowane dla
-innej instalacji lub innego Connect), jest czyszczone przy następnym odczycie
-i pokazuje ten sam baner.
-
-Żadna kompilacja nie zawiera poświadczeń Google. Klient serwera pochodzi
-z **Ustawienia → Serwer → Logowanie jednokrotne → Aplikacje dostawców** albo
-z pliku `.env` serwera (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`).
-Celowo nie ma flagi wiersza poleceń: sekret w wierszu poleceń można odczytać
-przez `ps`, a serwer odmawia startu, gdy sekret jest wyeksportowany
-w środowisku jego procesu.
-
-Aby uruchomić własny projekt Google, zobacz
-[Połącz Google Calendar](/pl-PL/podrecznik/poradniki/podlaczanie-kalendarza/).
+Aby skonfigurować własnego klienta Google, zobacz [Połącz Google Calendar](/pl-PL/podrecznik/poradniki/podlaczanie-kalendarza/).
 
 ## Synchronizacja
 
-Serwer pobiera ruchome okno wydarzeń każdego połączonego konta — wszystkie kalendarze
-na koncie, nie tylko główny — **co dwie minuty**, a także na żądanie (start,
-połączenie, ręczne odświeżenie). Tak krótki interwał jest opłacalny, bo przegląd jest
-przyrostowy: każdy kalendarz ma własny token synchronizacji, więc niezmieniony
-kalendarz kosztuje jedną niemal pustą odpowiedź zamiast ponownego pobierania
-sześciomiesięcznego okna.
-
-Wydarzenia cykliczne są rozwijane po stronie serwera, więc żaden klient nie analizuje
-reguły powtarzania. Przejście do miesiąca poza bieżącym oknem leniwie wczytuje ten
-zakres. Usunięte wydarzenia lub te przeniesione poza zakres są uzgadniane przy
-następnej synchronizacji.
-
-## Widoki
-
-| Widok      | Co pokazuje                                            |
-| ---------- | ------------------------------------------------------ |
-| **Miesiąc** | Pełna siatka miesiąca (obsługiwana przez pakiet `kalender`) |
-| **Tydzień** | Wydarzenia z godzinami z całego tygodnia w siatce czasu |
-| **Dzień**  | Wydarzenia z godzinami z jednego dnia w siatce czasu   |
-| **Agenda** | Przewijana lista nadchodzących wydarzeń                |
-
-Otwórz kalendarz pod `/calendar`; wybranie wydarzenia otwiera jego szczegóły pod
-`/calendar/:eventId`. Wybrany widok jest zapisywany we własnych preferencjach tego
-klienta, więc nie przenosi się na inne urządzenie.
+Serwer pobiera wydarzenia każdego połączonego konta, ze wszystkich kalendarzy na koncie, **co dwie minuty**, a na żądanie, gdy łączysz konto albo naciśniesz **Synchronizuj teraz**. Synchronizacja jest przyrostowa, więc niezmieniony kalendarz kosztuje prawie nic. Utrzymuje okno 90 dni wstecz i 90 dni w przód; otwarcie miesiąca spoza niego pobiera ten miesiąc z Google dla Twoich własnych kont. Wydarzenia cykliczne są rozwijane na serwerze.
 
 ## Alerty o spotkaniach
 
-Uruchamiany co minutę harmonogram skanuje wydarzenia rozpoczynające się w konfigurowalnym oknie wyprzedzenia i wywołuje powiadomienie **„Spotkanie wkrótce się rozpocznie”** (`MeetingStartingSoon` — [zdarzenie domenowe](/pl-PL/podrecznik/koncepcje/zdarzenia-domenowe/)). Powiadomienie zawiera adres URL do dołączenia, gdy jest dostępny, a kliknięcie go otwiera szczegóły wydarzenia. Jego przyciski **Dołącz do spotkania** i **Dołącz i nagraj**, zarówno w banerze w aplikacji, jak i w powiadomieniu systemowym, otwierają połączenie bez wcześniejszego otwierania wydarzenia; wydarzenie bez linku do połączenia zamiast tego oferuje **Nagraj spotkanie**. Alerty są deduplikowane na podstawie `alertedAt` wydarzenia, więc to samo spotkanie nigdy nie wywołuje alertu dwa razy, nawet po restarcie, a wydarzenie, którego początek minął, gdy aplikacja była zamknięta, nie zostaje odtworzone.
-
-Dwa ograniczenia łatwo przeoczyć. Harmonogram działa **po stronie klienta na
-komputerze** i tylko dla obszaru roboczego, który masz aktualnie otwarty — obszar
-roboczy, w którym nie jesteś, nie wywołuje alertu. A kompilacja webowa nie ma w ogóle
-potoku powiadomień systemowych, więc również nie wywołuje żadnych alertów.
+Serwer wyświetla powiadomienie **Spotkanie wkrótce się rozpocznie**, gdy jedno z Twoich wydarzeń wchodzi w Twój czas wyprzedzenia (5, 10, 15 lub 30 minut, ustawiany w **Ustawienia → Ty → Powiadomienia**). Działa dla każdego obszaru roboczego, niezależnie od tego, czy klient jest otwarty, więc alert dociera też na Twój telefon. Każde wydarzenie wysyła alert raz, a spotkanie, które rozpoczęło się, gdy serwer był wyłączony, nigdy nie wysyła alertu z opóźnieniem. Akcje alertu **Dołącz do spotkania** i **Dołącz i nagraj** otwierają połączenie bez wcześniejszego otwierania wydarzenia; wydarzenie bez linku do połączenia zamiast tego oferuje **Nagraj spotkanie**.
 
 ## Nagrywanie i powiązanie
 
-Z wydarzenia w kalendarzu możesz rozpocząć [nagranie
-spotkania](/pl-PL/podrecznik/koncepcje/spotkania/) z wstępnie wypełnionym tytułem wydarzenia.
-Control Center przechowuje powiązanie jeden do jednego między nagraniem a wydarzeniem,
-dzięki czemu notatki ze spotkania i wpis w kalendarzu pozostają połączone, a żadna z
-tych funkcji nie zależy od drugiej.
+Z wydarzenia w kalendarzu możesz rozpocząć [nagranie spotkania](/pl-PL/podrecznik/koncepcje/spotkania/) z wstępnie wypełnionym tytułem wydarzenia, a nagranie pozostaje powiązane z wydarzeniem. Możesz też później powiązać istniejące spotkanie z wydarzeniem lub wydarzenie z spotkaniem. Nagrywanie z wydarzenia jest dostępne wyłącznie w aplikacji desktopowej.
 
-**Dołącz i nagraj** jest dostępne tylko na komputerze. W kliencie
-webowym ta akcja zgłasza, że nagrywanie jest niedostępne — mimo że własny przepływ
-nagrywania na ekranie spotkań działa w przeglądarce.
-
-:::note[Agenci nie mogą czytać Twojego kalendarza]
-Nie ma żadnych narzędzi MCP kalendarza. Agent nie może wyświetlić listy wydarzeń,
-odczytać szczegółów wydarzenia, dodać, przesunąć, usunąć ani odpowiedzieć na zaproszenie
-w Twoim imieniu; powierzchnia `calendar.*` to RPC tylko dla klientów ludzkich.
-:::
+Agenci nie mają narzędzi kalendarza: nie mogą w Twoim imieniu wyświetlać, dodawać, przesuwać, usuwać ani odpowiadać na wydarzenia.
 
 ## Zobacz też
 
 - [Spotkania i transkrypcja](/pl-PL/podrecznik/koncepcje/spotkania/): co się dzieje po rozpoczęciu nagrywania
 - [Obszary robocze i izolacja](/pl-PL/podrecznik/koncepcje/obszary-robocze/): dlaczego konta kalendarza są przypisane do obszaru roboczego
-- [Zdarzenia domenowe](/pl-PL/podrecznik/koncepcje/zdarzenia-domenowe/): `MeetingStartingSoon` i `CalendarAuthExpired`
 - [Połącz Google Calendar](/pl-PL/podrecznik/poradniki/podlaczanie-kalendarza/)
 - [Nagraj i podsumuj spotkanie](/pl-PL/podrecznik/poradniki/nagrywanie-spotkania/)
+- [Skonfiguruj powiadomienia](/pl-PL/podrecznik/poradniki/powiadomienia/)

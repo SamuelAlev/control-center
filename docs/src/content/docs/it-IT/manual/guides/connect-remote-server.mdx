@@ -2,14 +2,10 @@
 title: Connettiti a un server remoto
 description: Punta l'app desktop o il client web su un cc_server in esecuzione altrove e passa da un server all'altro senza riavviare.
 slug: it-IT/manuale/guide/connetti-server-remoto
-sourceHash: 89f3745faa7bf8228d8df77a07a9f3742d4c3df2
+sourceHash: 51d48768dd7bdf6bff72954edd3033c02f4651a9
 ---
 
-Ogni client è un renderer sopra un `cc_server` che possiede i dati. Il desktop può
-eseguirne uno al proprio interno; l'app web su [app.usectrl.dev](https://app.usectrl.dev)
-non può, perché una scheda del browser non può ospitare un server. In entrambi i
-casi, questa guida punta un client su un server in esecuzione altrove: una
-macchinetta, una VM nel cloud, un server di build.
+Collega l'app desktop o l'app web a un `cc_server` in esecuzione altrove: un piccolo server, una VM nel cloud, un build server.
 
 ## Prerequisiti
 
@@ -18,26 +14,9 @@ macchinetta, una VM nel cloud, un server di build.
 
 ### Assicurati che il server sia raggiungibile
 
-Un server locale non richiede nulla: `ws://localhost:9030/rpc` funziona sia dal
-desktop sia dal browser, perché i browser considerano il loopback un'origine
-affidabile.
+Un server locale non richiede nulla: `ws://localhost:9030/rpc` funziona sia dal desktop sia dal browser.
 
-Un server su un'altra macchina è diverso. `app.usectrl.dev` è servito in HTTPS,
-quindi il browser apre un socket `wss://` solo con un certificato di cui si fida
-già — e `cc_server` rifiuta comunque di fare il bind di un indirizzo non di
-loopback senza TLS. Dagli una di queste opzioni:
-
-- un certificato diretto, con `--tls-cert` e `--tls-key`
-- un reverse proxy che termina il TLS davanti al server, avviato con `--insecure` (testo in chiaro tra proxy e server sul listener esterno, solo su una rete affidabile; questo non disabilita la sessione client cifrata obbligatoria)
-- un tunnel o una VPN che fornisce il certificato — Tailscale, cloudflared o simili. In **Impostazioni → Server → Connessione e stato** l'opt-in del tunnel integrato si trova sotto **Condividi questo server**.
-
-Due impostazioni lato server sono facili da dimenticare. Dietro un proxy, un NAT
-o un tunnel, imposta `--public-url` sull'indirizzo che i client devono
-effettivamente contattare — il valore predefinito è il bind locale, quindi senza
-di esso i client provano l'host sbagliato. E se ospiti una tua copia della build
-web, aggiungi la sua origine a `--allowed-origins`, che per impostazione
-predefinita contiene solo `https://app.usectrl.dev`; il loopback e i client
-nativi sono sempre consentiti.
+Un server su un'altra macchina deve essere raggiungibile tramite `wss://` con un certificato di cui il browser si fida: un certificato proprio, un proxy che termina il TLS o un tunnel. Dietro un proxy, NAT o tunnel serve anche `--public-url` impostato sull'indirizzo a cui ti connetti. Vedi [Avvia il server](/it-IT/manuale/guide/esegui-server-headless/#avvia-il-server).
 
 ## Connetti l'app desktop
 
@@ -55,71 +34,31 @@ Su un desktop che esegue già un proprio server:
 2. Fai clic su **Aggiungi server**. Inserisci l'URL del server (`wss://host:9030/rpc`) e, in alternativa, un codice di invito oppure, in **Usa una chiave di abbinamento**, un ID dispositivo e una chiave di abbinamento. Il pulsante di suffisso del campo URL rileva le istanze di `cc_server` sulla tua LAN o sul tuo tailnet.
 3. Fai clic su **Connetti**, poi su **Passa** nella riga del nuovo server.
 
-Il passaggio è dal vivo: l'app si ricostruisce attorno alla nuova sessione sul
-posto, senza riavvio. Se la connessione non riesce, resti sul server corrente e
-vedi l'errore. La riga del server su cui ti trovi non ha l'azione **Passa**; il
-server locale è la prima riga, etichettata **Esegui in questa app**.
+Il passaggio è dal vivo: l'app si ricostruisce attorno alla nuova sessione sul posto, senza riavvio. Se la connessione non riesce, resti sul server corrente e vedi l'errore. Il server locale è la prima riga, etichettata **Esegui in questa app**.
 
-Dopo il passaggio, il desktop non possiede alcun database. Ogni schermata legge
-e scrive attraverso il server remoto su una sessione WebSocket firmata e cifrata
-end-to-end; la stessa protezione vale su loopback e tramite il relay.
+Il pannello flottante **Attività del server** mostra l'avanzamento della connessione e conserva lì un passaggio non riuscito con i suoi **Dettagli tecnici**.
 
 ## Connetti il client web
 
-La build web è sempre remota.
-
 1. Apri [app.usectrl.dev](https://app.usectrl.dev) o la tua copia della build web.
 2. Fai clic su **Connetti a un server** e inserisci l'URL del server e, in alternativa, un codice di invito oppure, in **Usa una chiave di abbinamento**, un ID dispositivo e una chiave di abbinamento. **Incolla un link di abbinamento** accetta invece un link di invito o di abbinamento.
-3. Fai clic su **Connetti**. Il client contatta il server e mostra la stessa interfaccia del desktop.
+3. Fai clic su **Connetti**.
 
-Se nell'URL è presente un deep link di abbinamento, la finestra di dialogo di
-connessione si apre con i campi già compilati, così puoi controllare il server prima
-di fare clic su **Connetti**. La chiave di abbinamento viaggia nel **frammento** dell'URL, che i browser non
-inviano mai al server che ospita la pagina. Tratta il link come un segreto e
-fidati della pagina che serve il client web: il frammento non protegge da codice
-di pagina malevolo.
-
-:::note[Media, editor e sicurezza]
-I media (avatar, immagini dei feed, screenshot delle PR), i trasferimenti di backup
-e il traffico dell'editor incorporato usano il tunnel delle risorse cifrato, non
-route HTTP pubbliche leggibili. L'editor del browser attendibile gira
-sull'origine propria dell'app web; il suo service worker porta le richieste
-attraverso la sessione cifrata autenticata verso il backend code-server su
-`cc_server`. Ospita il client web su HTTPS o su un loopback sicuro così che i
-service worker siano disponibili. I client nativi usano una facade loopback con
-ambito di capacità.
-
-Solo il proprietario del server può aprire l'editor code-server incorporato: gira sul server come utente del server stesso. Una sessione appartiene al dispositivo e alla persona che l'hanno aperta. Si apre con la fiducia dello spazio di lavoro di VS Code attiva, così VS Code chiede prima di considerare attendibile una cartella, e con le attività automatiche disattivate. Tutti gli altri mantengono l'editor integrato a file singolo e le viste dei file.
-:::
-
-### Cosa non fa il browser
-
-Il client web legge e scrive sullo stesso server del desktop, ma alcune superfici
-richiedono una finestra nativa o i dispositivi della macchina stessa:
-
-- niente toast di notifica del sistema operativo, suoni di notifica o barra dei banner ambientali (il centro notifiche in-app funziona comunque)
-- nessuna ricerca dei server su LAN o tailnet nella finestra **Aggiungi server**
-- nessun lettore di articoli in-app: gli articoli delle notizie si aprono in una nuova scheda
-- niente nuovo avvio di un riassunto di riunione e niente annullamento di uno in elaborazione
-
-Due funzioni si comportano diversamente anziché mancare del tutto. La
-**registrazione** delle riunioni funziona nel browser e cattura il microfono più
-una condivisione dello schermo che include una traccia audio. Il pulsante con il
-nome del tuo editor (come **Apri in VS Code**) chiede al server di avviare l'editor
-sul display _del server_, quindi è offerto solo al proprietario del server, e il pulsante si nasconde su un host headless senza editor installati.
+Se un link di abbinamento ha aperto la pagina, la finestra di connessione si apre con i campi già compilati, così puoi controllare il server prima di fare clic su **Connetti**. Tratta il link come un segreto: contiene la chiave di abbinamento.
 
 ## Risoluzione dei problemi
 
-- **La connessione va in timeout**: il server deve essere raggiungibile dal client. Controlla il bind (`--bind any`), che la porta sia aperta e che `--public-url` indichi l'indirizzo che il client può effettivamente contattare. Su internet aperto il TLS è obbligatorio: un bind non di loopback in chiaro viene rifiutato all'avvio, a meno che il server non sia stato avviato con `--insecure` dietro un proxy.
+- **La connessione va in timeout**: controlla il bind (`--bind any`), che la porta sia aperta e che `--public-url` indichi l'indirizzo che il client può effettivamente contattare.
 - **Il browser rifiuta di connettersi ma un client nativo funziona**: l'origine del browser non è nell'elenco `--allowed-origins` del server. Il valore predefinito consente solo `https://app.usectrl.dev` (più il loopback).
-- **L'identità del server è cambiata**: il client rifiuta un'impronta diversa dal pin salvato. Verifica l'identità del server fuori banda e riassocia tramite un canale attendibile; non ignorare l'avviso e non passare a un client più vecchio o in chiaro.
-- **Chiave di abbinamento rifiutata**: riesegui `cc_server pair` sul server per ruotare la chiave di quel dispositivo, poi inserisci quella nuova. Un dispositivo revocato non trova più la sua credenziale e fallisce in modo restrittivo; la revoca interrompe una sessione attiva entro pochi secondi.
-- **Spazio di lavoro sbagliato**: lo spazio di lavoro fa parte dell'URL (`/workspaces/:workspaceId/…`) e viaggia con ogni chiamata, quindi cambiare spazio di lavoro in un client modifica solo la tua vista. Puoi raggiungere solo gli spazi di lavoro di cui sei membro: qualsiasi altro viene rifiutato con "Not a member of this workspace". Vedi [Spazi di lavoro e isolamento](/it-IT/manuale/concetti/spazi-di-lavoro/).
+- **La porta del server è già in uso**: un altro `cc_server`, spesso il server locale di un desktop, occupa la porta. Fermalo o avvia il server su un'altra `--port`.
+- **L'identità del server è cambiata**: il client rifiuta un'impronta diversa dal pin salvato. Verifica l'identità del server fuori banda e riassocia tramite un canale attendibile.
+- **Chiave di abbinamento rifiutata**: riesegui `cc_server pair` sul server per ruotare la chiave di quel dispositivo, poi inserisci quella nuova. Una credenziale revocata o scaduta smette subito di funzionare.
+- **«Non sei membro di questo spazio di lavoro»**: puoi raggiungere solo gli spazi di lavoro di cui sei membro. Chiedi a un admin dello spazio di lavoro di invitarti. Vedi [Spazi di lavoro e isolamento](/it-IT/manuale/concetti/spazi-di-lavoro/).
 
 ## Guide correlate
 
 - [Esegui un server headless](/it-IT/manuale/guide/esegui-server-headless/)
-- [Associa un dispositivo](/it-IT/manuale/guide/associa-dispositivo/): il percorso tramite relay per il telefono
+- [Associa un dispositivo](/it-IT/manuale/guide/associa-dispositivo/)
 
 ## Concetti correlati
 

@@ -55,15 +55,24 @@ class ChatAccountStatusLine extends ConsumerWidget {
                   account: e.account ?? '',
                 ),
             ].join(' · '),
-      attention: linked < entries.length,
     );
   }
 }
 
-/// Whether [ChatAccountStatusLine] has anything to say: inside a workspace
-/// that has connected a chat provider, once the reader's links have arrived
-/// (before that "not linked" would be a guess).
-bool watchChatAccountStatusApplies(WidgetRef ref) =>
-    ref.watch(activeWorkspaceIdProvider) != null &&
-    ref.watch(connectedChatProvidersProvider).isNotEmpty &&
-    ref.watch(chatUserLinksProvider).value != null;
+/// Whether [ChatAccountStatusLine] has anything to say: inside a workspace,
+/// once the reader's links have arrived (before that "not linked" would be a
+/// guess), while a chat provider the workspace connected has no account of
+/// the reader's linked to it.
+bool watchChatAccountStatusApplies(WidgetRef ref) {
+  final links = ref.watch(chatUserLinksProvider).value;
+  if (ref.watch(activeWorkspaceIdProvider) == null || links == null) {
+    return false;
+  }
+  final me = ref.watch(currentUserIdProvider);
+  return ref
+      .watch(connectedChatProvidersProvider)
+      .any(
+        (view) =>
+            !links.any((l) => l.provider == view.provider && l.userId == me),
+      );
+}

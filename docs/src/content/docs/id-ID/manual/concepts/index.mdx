@@ -2,24 +2,16 @@
 title: Konsep
 description: Cara kerja Control Center dan mengapa dibangun seperti ini — bacaan latar belakang di balik panduan.
 slug: id-ID/panduan-pengguna/konsep
-sourceHash: 3e23df9ccb32aa3a751179a3ff5a2628b712f1b0
+sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
 ---
 
-Halaman-halaman ini menjelaskan **cara kerja Control Center dan alasannya**. Halaman ini
-untuk memahami, bukan untuk melakukan: tidak ada halaman di sini yang berupa prosedur
-yang harus diikuti. Jika Anda ingin menyelesaikan tugas tertentu, buka
-[panduan praktis](/id-ID/panduan-pengguna/panduan-praktis/); jika Anda ingin mencari
-sesuatu, buka [referensi](/id-ID/panduan-pengguna/referensi/).
-
-Bacalah dalam urutan apa pun. Jika Anda baru, model inti adalah tempat untuk memulai.
+Halaman-halaman ini menjelaskan **cara kerja Control Center dan alasannya**. Jika Anda ingin menyelesaikan tugas tertentu, buka [panduan praktis](/id-ID/panduan-pengguna/panduan-praktis/); jika Anda ingin mencari sesuatu, buka [referensi](/id-ID/panduan-pengguna/referensi/).
 
 ## Model inti
 
-Empat gagasan yang menjadi dasar segala hal lainnya.
-
 - [Ruang kerja dan isolasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/) — batas tenant dan mengapa hal itu ditegakkan oleh tata letak basis data, bukan oleh disiplin kueri
-- [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/) — dari apa agen tersusun: identitas, peran, skill, adapter, dan model
-- [Siklus hidup pengiriman agen](/id-ID/panduan-pengguna/konsep/siklus-hidup-pengiriman/) — apa yang terjadi antara pesan Anda dan token pertama agen
+- [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/): apa itu agen, skill dan izinnya, serta apa yang dapat ditegakkan oleh adapter-nya
+- [Siklus hidup pengiriman agen](/id-ID/panduan-pengguna/konsep/siklus-hidup-pengiriman/): apa yang terjadi dari pesan Anda sampai akhir run, dan bagaimana run itu dicatat
 - [Mode](/id-ID/panduan-pengguna/konsep/mode/) — bagaimana `chat`, `plan`, `review`, dan `orchestrate` mengubah apa yang boleh dilakukan agen
 - [Konteks alat dan cache prompt](/id-ID/panduan-pengguna/konsep/konteks-alat/) — mengapa agen hanya melihat sebagian alatnya, bagaimana ia menjangkau sisanya, dan apa yang menjaga cache penyedia tetap hangat
 - [Mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/) — agen yang menulis skrip pendek untuk memanggil alatnya, batas yang berlaku untuknya, serta bagaimana skrip dibatasi dan direkam
@@ -32,7 +24,7 @@ Apa yang boleh disentuh oleh agen dan siapa yang memutuskan.
 
 - [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/) — apa yang sebenarnya membatasi eksekusi agen saat ini
 - [Pagar pengaman](/id-ID/panduan-pengguna/konsep/pagar-pengaman/) — satu mesin kebijakan untuk setiap tindakan yang mengubah data dan bagaimana sebuah aturan diselesaikan
-- [Otorisasi](/id-ID/panduan-pengguna/konsep/otorisasi/) — peran, katalog izin, dan jejak audit
+- [Otorisasi](/id-ID/panduan-pengguna/konsep/otorisasi/): peran, hak akses repositori, pembagian akses, pemilik server, dan jejak audit
 - [Rigs dan lingkungan terisolasi](/id-ID/panduan-pengguna/konsep/rigs/) — mengapa agen mendapatkan VM sekali pakai alih-alih mesin Anda, dan apa sebenarnya batasnya
 
 ## Mengarahkan pekerjaan
@@ -45,7 +37,7 @@ Mengubah niat menjadi pekerjaan yang benar-benar selesai.
 - [Tinjauan AI](/id-ID/panduan-pengguna/konsep/tinjauan-ai/) — bagaimana sebuah PR menjadi PR yang telah ditinjau: space tinjauan, konsensus sejawat, sumbu, dan vonis Ship/Hold/Block
 - [Percakapan PR](/id-ID/panduan-pengguna/konsep/percakapan-pr/) — menjawab sebutan GitHub atau label `ai-review` langsung dari host kode
 - [Memori dan pengetahuan](/id-ID/panduan-pengguna/konsep/memori-dan-pengetahuan/) — fakta, kebijakan, dan apa yang boleh diketahui agen
-- [Evaluasi dan kualitas](/id-ID/panduan-pengguna/konsep/evaluasi-dan-kualitas/) — suite eval dan tab Kualitas
+- [Evaluasi dan kualitas](/id-ID/panduan-pengguna/konsep/evaluasi-dan-kualitas/): suite eval, kampanye skill, dan cara membaca buktinya
 
 ## Orang dan jangkauan
 
@@ -55,13 +47,12 @@ Bekerja dengan manusia lain dan menjangkau fleet dari tempat lain.
 - [Masuk tunggal](/id-ID/panduan-pengguna/konsep/masuk-tunggal/) — login SAML dan OIDC
 - [Jembatan chat](/id-ID/panduan-pengguna/konsep/jembatan-chat/) — mengapa jembatan Slack menghubungi keluar dan apa yang mengotorisasi pesan dari chat
 - [Kontrol jarak jauh dan seluler](/id-ID/panduan-pengguna/konsep/kontrol-jarak-jauh/) — bagaimana ponsel menjangkau server Anda dan model keamanan di sekitarnya
-- [Rapat dan transkripsi](/id-ID/panduan-pengguna/konsep/rapat/) — perekaman di perangkat, transkripsi, dan peringkasan
+- [Rapat dan transkripsi](/id-ID/panduan-pengguna/konsep/rapat/): perekaman dan transkripsi di mesin Anda sendiri, serta ringkasan, satu-satunya langkah yang keluar dari host
 - [Kalender dan penjadwalan](/id-ID/panduan-pengguna/konsep/kalender/) — sinkronisasi Google Calendar dan peringatan rapat
 
 ## Di balik layar
 
 Bentuk dari sistem itu sendiri.
 
-- [Arsitektur](/id-ID/panduan-pengguna/konsep/arsitektur/) — pelapisan, kernel bersama, port dan adapter
+- [Arsitektur](/id-ID/panduan-pengguna/konsep/arsitektur/): satu server dan klien ringan, tempat data dan kredensial Anda berada, serta apa yang keluar dari server
 - [Deployment dan klien](/id-ID/panduan-pengguna/konsep/deployment/) — bagaimana klien desktop, web, dan ponsel berhubungan dengan satu server
-- [Peristiwa domain](/id-ID/panduan-pengguna/konsep/peristiwa-domain/) — bus dalam proses yang digunakan fitur-fitur untuk berkomunikasi

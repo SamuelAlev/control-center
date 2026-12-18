@@ -2,50 +2,24 @@
 title: Tiket dan delegasi
 description: Mengapa tiket melacak pekerjaan tanpa mengirimkannya, bagaimana delegasi dijaga, dan apa yang dicakup cermin penyedia serta apa yang tidak.
 slug: id-ID/panduan-pengguna/konsep/tiket
-sourceHash: e139984223b114246514863db4a564b44d6d4e6d
+sourceHash: ad969fc4de5312f9018e01dd70ec17987fa23571
 ---
 
-Tiket adalah unit pekerjaan yang dilacak Control Center. Tiket sengaja dibuat
-sebagai artefak yang _bodoh_: sebuah judul, isi, status, pemilik, dan posisi
-dalam sebuah pohon. Tiket bukan objek yang dieksekusi agen — pekerjaan agen
-hidup di percakapan dan keluaran terstruktur sebuah run berada di log run.
+Tiket adalah unit pekerjaan yang dilacak Control Center: sebuah judul, isi, status, pemilik, dan posisi dalam sebuah pohon. Tiket bukan objek yang dieksekusi agen. Pekerjaan agen hidup di percakapan, dan keluaran terstruktur sebuah run berada di log run.
 
 ## Penugasan mencatat kepemilikan; tidak mengirim apa pun
 
-Inilah satu hal terpenting yang harus Anda pahami dengan benar tentang tiket.
+Menugaskan tiket kepada agen menuliskan siapa pemiliknya dan menerbitkan **Tiket ditugaskan** sebagai [peristiwa domain](/id-ID/panduan-pengguna/referensi/peristiwa-domain/#tiket). Itu tidak memulai run apa pun. Jika Anda ingin agen tertentu mengerjakan sebuah tiket, Anda memintanya di percakapan, atau langkah pipeline mengirimkannya, atau agen lain mendelegasikannya kepadanya.
 
-Menetapkan `assignedAgentId` menulis sebuah kolom dan menerbitkan
-[peristiwa domain](/id-ID/panduan-pengguna/konsep/peristiwa-domain/)
-`TicketAssigned`. Peristiwa itu adalah sinyal audit dan notifikasi sekaligus
-pemicu pipeline. **Penugasan kepada agen tidak memulai run apa pun.** Tidak ada
-pengirim tiket yang memantau `assignedAgentId` lalu membangunkan agen tersebut.
-
-Pengecualiannya adalah tim: saat `assignedTeamId` ditetapkan,
-`TeamRoutingService` mengirimkan pemimpin tim beserta protokol operasional dan
-daftar anggotanya.
-
-Jika Anda ingin agen tertentu mengerjakan sebuah tiket, mintalah kepadanya di
-sebuah percakapan, atau sebuah langkah pipeline mengirimkannya, atau agen lain
-mendelegasikan kepadanya. Menugaskan tiket kepada agen lalu menunggu adalah
-satu-satunya hal yang tidak akan pernah menghasilkan pekerjaan.
+Dua hal bereaksi terhadap penugasan. Tiket yang ditugaskan kepada sebuah **tim** membangunkan pemimpin tim dengan daftar anggotanya, sehingga pemimpin dapat menyerahkan pekerjaan kepada anggota. Dan setiap pipeline dengan pemicu **Tiket ditugaskan** akan dimulai.
 
 ## Cermin dan lapisan tambahan
 
-Sebuah tiket bisa sepenuhnya lokal atau didukung pelacak eksternal, dan
-keduanya berada pada satu baris yang sama.
+Sebuah tiket dapat sepenuhnya lokal atau didukung oleh pelacak eksternal seperti Linear, dan keduanya berada dalam satu baris yang sama.
 
-**Cermin** — penyedia, kunci eksternal, URL, judul, deskripsi, prioritas,
-label, status mentah dan ternormalisasi, stempel waktu — adalah cache saat
-tiket bersifat jarak jauh. Di sana, sisi jarak jauh adalah sumber kebenaran dan
-penyegaran menulis ulang cermin sepenuhnya.
+**Cermin** (judul, deskripsi, prioritas, label, status, serta kunci dan URL milik pelacak) menjadi milik pelacak ketika tiket bersifat remote, dan penyegaran menulis ulangnya. **Lapisan tambahan** (penugasan, delegasi, tautan space, induk, proyek, dan pull request tertaut) hanya milik Control Center: pelacak tidak mengetahuinya dan penyegaran tidak pernah menyentuhnya. Pemisahan itulah yang membuat sinkronisasi menjadi aman.
 
-**Lapisan tambahan** — penugasan, delegasi, tautan space, induk, proyek, PR
-tertaut — hanya milik Control Center. Pelacak tidak tahu apa pun tentangnya dan
-penyegaran tidak pernah menyentuhnya.
-
-Pemisahan itulah yang membuat sinkronisasi aman sejak awal: penarikan dari
-penyedia boleh merusak cermin tanpa pernah kehilangan metadata orkestrasi yang
-dilapiskan di atasnya.
+Tiket Control Center adalah yang utama untuk penghapusan: menghapus tiket bersifat **lokal saja**, sehingga tiket yang didukung penyedia yang Anda hapus dapat muncul kembali pada sinkronisasi berikutnya.
 
 ## Graf siklus hidup mengikat agen, bukan Anda
 
@@ -53,117 +27,33 @@ Status berjalan `backlog → open → inProgress → inReview → done`, dengan
 `blocked` sebagai putaran samping dan `failed` / `cancelled` sebagai status
 terminal lainnya.
 
-Graf transisi ditegakkan **hanya pada jalur agen dan otomatisasi** — alat MCP
-dan reconciler. Transisi ilegal di sana dicatat ke log dan diabaikan, sehingga
-agen yang bingung tidak dapat membawa tiket mundur keluar dari status terminal.
-
-Setiap perubahan yang dipicu pengguna di UI meneruskan `force: true` dan
-melewati graf sepenuhnya. Manusia boleh memindahkan tiket ke status mana pun
-yang terdaftar di pemilih — termasuk membuka kembali status terminal. Pemilih
-tidak menawarkan `failed`; agen menetapkannya melalui `fail_ticket`. Graf
-adalah pagar pengaman untuk otomatisasi, bukan aturan tentang bagaimana
-pekerjaan boleh berjalan.
-
-`TicketWorkflowService` memegang setiap mutasi melalui satu titik masuk tunggal
-yang memuat barisnya, memastikan baris itu milik ruang kerja pemanggil, dan
-menulis dengan `version` yang diharapkan sehingga dua penyuntingan bersamaan
-tidak dapat saling menimpa secara diam-diam.
-
-Untuk tabel status lengkap, transisi, daftar kolom, dan jenis relasi, lihat
-[Siklus hidup tiket](/id-ID/panduan-pengguna/referensi/siklus-hidup-tiket/).
-
-## Asal-usul: bagaimana sebuah tiket terbentuk
-
-Setiap tiket memiliki `originKind`. Enum ini punya lima nilai — `manual`,
-`pipelineStep`, `agentDelegation`, `externalSync`, `recovery` — tetapi baru dua
-yang ditulis saat ini: `manual` (nilai default pada `createTicket`, termasuk
-untuk tiket anak yang didelegasikan) dan `externalSync` (mesin sinkronisasi,
-saat penarikan dari penyedia). `TicketWorkflowService.createTicket` tidak
-menerima argumen asal, jadi `pipelineStep`, `agentDelegation`, dan `recovery`
-tidak pernah mengisi sebuah baris.
+Grafik transisi hanya diberlakukan untuk agen dan otomasi, sehingga agen yang bingung tidak dapat memundurkan tiket keluar dari status akhir. Manusia dapat memindahkan tiket ke status mana pun yang tercantum di pemilih, termasuk membuka kembali tiket yang sudah selesai. Grafik ini adalah pagar pengaman bagi otomasi, bukan aturan tentang bagaimana pekerjaan boleh berjalan. Lihat [Siklus hidup tiket](/id-ID/panduan-pengguna/referensi/siklus-hidup-tiket/).
 
 ## Delegasi yang dijaga
 
-Delegasi adalah saat agen membuat pekerjaan untuk agen lain dan di situlah hak
-istimewa bisa bocor, karena itu penjaganya berada di sisi server pada satu
-titik masuk, bukan di dalam instruksi prompt.
+Delegasi adalah saat agen membuat pekerjaan untuk agen lain, dan di situlah hak istimewa dapat bocor, sehingga penjaganya berjalan di server, bukan di dalam instruksi prompt. Setiap serah terima (`delegate_task`, `delegate_ticket`, `ask_agent`) melewati pemeriksaan yang sama sebelum apa pun dibuat:
 
-`delegate_task` melewati `TicketWorkflowService.delegateGuarded`, yang
-menghitung kedalaman dan akar anak dari rantai induknya lalu menjalankan
-keempat pemeriksaan `DelegationGuards`: lompatan yang akan melewati **batas
-kedalaman 3**, lompatan kembali ke agen yang sudah ada di rantai (**deteksi
-siklus**), **batas atas otonomi** (tingkat efektif penerima delegasi di space
-tidak boleh melebihi tingkat pemberi delegasi), dan **kerangka anggaran**
-(delegasi membebankan sisa anggaran hard-stop milik pemberi delegasi dan tidak
-dapat mencetak anggaran baru). Pengkabelan produksi menyediakan kedua port
-resolver. Otonomi dan anggaran dilewati saat `from_agent_id` dihilangkan
-(anggaran tanpa batas / tanpa kebijakan juga lolos). Penolakan dilemparkan
-sebagai `DelegationRefusedException` yang pesannya sampai ke agen pendelegasi
-apa adanya — penolakan yang nyaring, bukan no-op yang senyap.
+- **Kedalaman**: rantai yang lebih dalam dari 3 agen ditolak
+- **Siklus**: serah terima kembali ke agen yang sudah ada dalam rantai, atau ke agen yang sedang menunggu pendelegasi, ditolak
+- **Plafon otonomi**: otonomi delegasi dalam space tidak boleh melebihi otonomi pendelegasi
+- **Amplop anggaran**: delegasi menghabiskan sisa anggaran hard-stop pendelegasi dan tidak dapat menciptakan lebih banyak
 
-`delegate_ticket` adalah kerabat lama yang **tanpa penjagaan**: ia memanggil
-`createTicket` secara langsung dan melewati semua penjaga. Utamakan
-`delegate_task`.
-
-Jangan mengacaukan batas kedalaman delegasi (3, pada rantai `delegate_task`)
-dengan batas penyarangan subagen milik harness bawaan (2). Keduanya adalah
-batas yang berbeda pada mekanisme yang berbeda.
+Penolakan sampai ke agen pendelegasi beserta alasannya. Ketika tiket yang didelegasikan selesai, gagal, atau dibatalkan, agen yang mendelegasikannya dibangunkan dalam percakapan tempat ia mendelegasikan.
 
 ## Hierarki, tautan, dan proyek
 
-Relasi induk dan sub-issue berada di `tickets.parent_ticket_id`, yang dikelola
-oleh `setParent` / `clearParent`. Relasi itu **bukan** baris `ticket_links`,
-jadi apa pun yang membaca relasi sebuah tiket harus menggabungkan kedua sumber.
-
-`ticket_links` menyimpan sisi berarah antara tiket-tiket yang tidak
-berhubungan:
-
-| Jenis tautan  | Arti                                     |
-| ------------- | ---------------------------------------- |
-| `blocks`      | Sumber memblokir target                  |
-| `relatesTo`   | Kedua tiket saling berhubungan (simetris) |
-| `duplicateOf` | Sumber adalah duplikat dari target       |
+Sebuah tiket dapat memiliki induk dan sub-issue, serta dapat memblokir, terkait dengan, atau menduplikasi tiket lain. Menghapus induk membuat sub-issue-nya menjadi tiket tingkat teratas.
 
 **Proyek** adalah pengelompokan tiket dalam cakupan ruang kerja menuju tujuan
 bersama. Proyek hanya milik Control Center dan tidak pernah disinkronkan ke
 penyedia eksternal.
-
-## Kolaborator
-
-Baris `TicketCollaborator` adalah cara lebih dari satu prinsipal dikaitkan ke
-sebuah tiket, dengan peran `assignee`, `collaborator`, atau `reviewer`. Manusia
-dan agen adalah baris yang setara — sebuah `principalId` plus
-`collaboratorType` — tanpa nilai sentinel untuk “pengguna” dan tanpa kunci
-asing ke salah satu tabel.
-
-## Sinkronisasi eksternal
-
-Tiket milik Control Center adalah yang utama. Menghapus tiket bersifat **lokal
-saja**, jadi tiket yang didukung penyedia yang Anda hapus tidak ikut terhapus
-di pelacak dan bisa muncul lagi pada sinkronisasi berikutnya. Kolaborator dan
-tiket anak ikut terhapus berjenjang.
-
-Kredensial adapter diselesaikan per panggilan di server: proses masuk Linear atau GitHub
-milik orang itu untuk apa yang mereka lakukan, dan automasi Linear ruang kerja (atau kunci
-layanan Linear server) atau token GitHub satu-repositori untuk sinkronisasi tiket. Proses
-masuk baru dibaca pada permintaan berikutnya.
-
-## Tiket dan pipeline
-
-Tidak ada node pipeline yang membuat, menyelesaikan, atau membatalkan tiket —
-palet tidak punya langkah semacam itu dan mesinnya tidak memanggil
-`TicketWorkflowService`. Pemicu pipeline tetap dapat menyala pada
-`TicketAssigned`, `TicketCompleted`, `TicketFailed`, atau `TicketCancelled`
-(keempatnya adalah peristiwa tiket yang benar-benar dipetakan
-`EventPayloadMapper`). Tidak ada kolom `pipelineRunId` pada tiket; keterkaitan
-pipeline berada di log run agen.
 
 ## Lihat juga
 
 - [Pipeline dan otomatisasi](/id-ID/panduan-pengguna/konsep/pipeline/): peristiwa tiket dapat memicu sebuah pipeline
 - [Orkestrasi](/id-ID/panduan-pengguna/konsep/orkestrasi/): dari mana DAG sub-tiket berasal
 - [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/): kepada siapa sebuah tiket ditugaskan
-- [Peristiwa domain](/id-ID/panduan-pengguna/konsep/peristiwa-domain/): peristiwa siklus hidup tiket
+- [Peristiwa domain](/id-ID/panduan-pengguna/referensi/peristiwa-domain/#tiket): peristiwa siklus hidup tiket
 - [Siklus hidup tiket](/id-ID/panduan-pengguna/referensi/siklus-hidup-tiket/): status, kolom, transisi, relasi
 - [Buat dan kelola tiket](/id-ID/panduan-pengguna/panduan-praktis/kelola-tiket/)
 - [Delegasikan pekerjaan ke agen](/id-ID/panduan-pengguna/panduan-praktis/delegasikan-tiket/)

@@ -2,10 +2,8 @@
 title: Sesuaikan bot chat
 description: Ubah nama bot, ubah kata-katanya tentang dirinya sendiri, atau ubah perintah slash-nya dari Control Center.
 slug: id-ID/panduan-pengguna/panduan-praktis/sesuaikan-bot-chat
-sourceHash: d6fd1031ca0581cf9f0f7e3183f818ac989d5aa6
+sourceHash: f657cbc7075ae92e07d335f5a2305ef8dbc91a5a
 ---
-
-Panduan ini menunjukkan cara mengubah bentuk aplikasi bot di sisi penyedia tanpa meninggalkan Control Center.
 
 ## Prasyarat
 
@@ -14,31 +12,23 @@ Panduan ini menunjukkan cara mengubah bentuk aplikasi bot di sisi penyedia tanpa
 - Aplikasi yang dapat dikelola Control Center. Untuk Slack, artinya koneksi menyimpan token refresh konfigurasi aplikasi (`xoxe-…`); jika tidak, barisnya menyatakan hal itu dan tetap nonaktif
 - App Slack milik ruang kerja itu sendiri. Ruang kerja yang memakai app Slack bersama Control Center tidak memiliki baris **Sesuaikan bot**: nama, deskripsi, dan perintah slash app bersama sama untuk semua orang ([App bersama atau app Anda](/id-ID/panduan-pengguna/panduan-praktis/integrasi-slack/#app-bersama-atau-app-anda))
 
-## Apa yang dapat Anda ubah
-
-| Bidang | Arti | Batas |
-| --- | --- | --- |
-| **Nama aplikasi** | Cara penyedia mencantumkan aplikasi | 1–35 karakter |
-| **Nama bot (yang diketik anggota setelah @)** | Yang diketik anggota setelah `@` | 1–80 karakter |
-| **Deskripsi singkat** | Satu baris yang ditampilkan penyedia | 140 karakter atau kurang |
-| **Yang dikatakan bot dapat dilakukannya** | Ditampilkan di atas DM dengan bot | 300 karakter atau kurang |
-| **Perintah slash** | Perintah yang dipanggil anggota, tanpa garis miring | Huruf kecil, hanya `a–z 0–9 _ -`, dipotong pada 32 karakter |
-| **Pesan langsung** | Apakah bot menyediakan pengalaman DM/agen | Aktif atau nonaktif |
-
-Control Center memvalidasi keempat bidang teks sebelum memanggil penyedia, jadi Anda mendapatkan "the app name must be between 1 and 35 characters" alih-alih `invalid_manifest` yang tidak transparan dari server yang tidak dapat Anda lihat. Perintahnya tidak ditolak melainkan dinormalisasi: garis miring di awal dihapus, sisanya dijadikan huruf kecil, apa pun di luar `a–z 0–9 _ -` dibuang, dan hasil kosong kembali ke `cc`.
-
 ## Edit bot
 
 1. Buka **Pengaturan → Ruang kerja → Integrasi** dan gulir ke kartu **Jembatan chat**
 2. Pada blok penyedia, klik **Sesuaikan bot**
-3. Dialog terbuka dengan nilai _langsung_ aplikasi, yang dibaca kembali dari penyedia — jadi perubahan yang dilakukan seseorang di antarmuka Slack sendiri adalah titik awalnya
+3. Dialog terbuka dengan nilai aplikasi saat ini, yang dibaca kembali dari Slack, sehingga perubahan yang dilakukan seseorang di antarmuka Slack sendiri adalah titik awal Anda.
 4. Edit yang Anda perlukan lalu simpan
 
-Membaca nilai langsung itu memerlukan rotasi token di sisi Slack; itulah sebabnya baris ini berupa klik yang disengaja, bukan sesuatu yang dilakukan halaman saat dimuat.
+| Bidang                                    | Batas                                                      |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| **Nama aplikasi**                         | 1–35 karakter                                              |
+| **Nama bot (yang diketik anggota setelah @)**  | 1–80 karakter                                         |
+| **Deskripsi singkat**                     | 140 karakter atau kurang                                   |
+| **Yang dikatakan bot dapat dilakukannya** | 300 karakter atau kurang; ditampilkan di atas DM dengan bot |
+| **Perintah slash**                        | Huruf kecil, hanya `a–z 0–9 _ -`, maksimal 32 karakter; nilai kosong kembali ke `cc` |
+| **Pesan langsung**                        | Aktif atau nonaktif                                        |
 
-Penulisan menimpa perubahan Anda ke definisi aplikasi saat ini. Apa pun yang tidak dimodelkan Control Center — perintah slash kedua yang Anda tambahkan di Slack, langkah alur kerja, setelan yang tidak berkaitan — tetap utuh. Scope dan peristiwa digabungkan, tidak pernah dikurangi.
-
-Setelah menyimpan, Control Center membaca ulang identitas bot agar nama di pengaturan cocok dengan nama di aplikasi chat.
+Apa pun yang tidak diedit Control Center, seperti perintah slash kedua yang Anda tambahkan di Slack, tetap ada setelah penyimpanan. Ikon bot hanya dapat diubah di pengaturan aplikasi Slack itu sendiri.
 
 ## Instal ulang saat izin berubah
 
@@ -48,47 +38,29 @@ pada kondisi saat dipasang. Instal ulang aplikasi agar perubahan izin berlaku.
 Jembatan tetap berjalan dengan pemberian izin sebelumnya sampai Anda melakukannya.
 :::
 
-Saat penyimpanan mengubah izin, dialog tetap terbuka dan berkata "Slack mengubah
-izin aplikasi. Instal ulang aplikasi agar berlaku.", dengan tombol **Instal ulang
-aplikasi** yang membuka halaman pemasangan aplikasi itu di tim Slack. Di Slack,
-itu adalah **Install App → Reinstall to Workspace**.
+Saat penyimpanan mengubah izin, dialog tetap terbuka dan menampilkan "Slack mengubah izin aplikasi. Instal ulang aplikasi agar berlaku.", dengan tombol **Instal ulang aplikasi** yang membuka halaman pemasangan Slack untuk aplikasi itu.
 
 ## Ubah nama perintah slash
 
-Ubah **Perintah slash** lalu simpan. Jembatan kemudian menulis instruksi memakai perintah yang terakhir kali dipakai untuk memanggilnya, sehingga teks bantuan dan instruksi tautan mengikuti perubahan nama itu alih-alih menyebut perintah yang sudah tidak ada.
-
-Mengubah nama tidak merusak utas yang sudah dijembatani: utas dikunci berdasarkan percakapan, bukan berdasarkan perintah.
-
-## Apa yang tidak diubah Control Center
-
-- **Setelan struktural.** Transport (Socket Mode), scope yang diperlukan, dan langganan peristiwa ditetapkan, bukan ditawarkan. Aplikasi yang bisa dibungkam dari layar pengaturan adalah tiket dukungan, bukan fitur
-- **Ikon bot.** Hanya pengaturan aplikasi penyedia sendiri yang dapat mengubahnya dan dialog menyatakan hal itu
-- **Migrasi fitur milik penyedia.** Aplikasi yang sudah memakai bentuk asisten lama Slack tetap memakainya; dialog ini mengedit deskripsi, bukan memigrasikan aplikasi
+Ubah **Perintah slash** lalu simpan. Teks bantuan bot mengikuti perubahan nama itu, dan thread yang sudah dijembatani tetap berfungsi.
 
 ## Pemecahan masalah
 
 ### Baris Sesuaikan bot tidak ada sama sekali
 
-Ruang kerja belum terhubung. Baris itu baru muncul setelah blok penyedia
-menampilkan koneksi aktif. Lihat [Siapkan integrasi Slack](/id-ID/panduan-pengguna/panduan-praktis/integrasi-slack/).
+Ruang kerja belum terhubung, atau berjalan di aplikasi Control Center bersama. Lihat [Siapkan integrasi Slack](/id-ID/panduan-pengguna/panduan-praktis/integrasi-slack/).
 
 ### Baris Sesuaikan bot dinonaktifkan
 
-Koneksi tidak memiliki kredensial pengelolaan aplikasi — subjudul barisnya berkata
-"Control Center memerlukan token konfigurasi aplikasi untuk mengedit bot. Hubungkan
-ulang dan sertakan token." Untuk Slack, buat pasangan token konfigurasi aplikasi di
-[api.slack.com/apps](https://api.slack.com/apps) lalu hubungkan ulang dengan token
-refresh yang terisi. Ini wajar untuk aplikasi yang dibuat secara manual atau dibuat
-melalui **Buat di Slack**, karena Slack tidak pernah melaporkan aplikasi mana yang
-dibuatnya.
+Subjudul baris berbunyi "Control Center memerlukan token konfigurasi aplikasi untuk mengedit bot. Hubungkan ulang dan sertakan satu." Buat pasangan token konfigurasi aplikasi di [api.slack.com/apps](https://api.slack.com/apps) lalu hubungkan ulang dengan token refresh yang terisi. Ini wajar untuk aplikasi yang dibuat secara manual atau melalui **Buat di Slack**.
 
-### "Control Center tidak tahu aplikasi mana yang harus diedit"
+### "Control Center tidak tahu aplikasi Slack mana yang harus diedit"
 
-Koneksi yang tersimpan tidak membawa id aplikasi — biasanya aplikasi yang dihubungkan secara manual sebelum id dicatat. Hubungkan ulang ruang kerja, atau buat aplikasinya dari Control Center.
+Koneksi yang tersimpan tidak membawa id aplikasi. Hubungkan ulang ruang kerja, atau buat aplikasi dari Control Center.
 
 ### Nama baru bot belum muncul di chat
 
-Penyedia menyimpan metadata aplikasi di cache sebentar. Jika nama masih basi setelah satu menit, periksa apakah penyimpanan meminta Anda menginstal ulang aplikasi.
+Slack menyimpan detail aplikasi di cache sebentar. Jika nama masih basi setelah satu menit, periksa apakah penyimpanan meminta Anda menginstal ulang aplikasi.
 
 ## Panduan terkait
 

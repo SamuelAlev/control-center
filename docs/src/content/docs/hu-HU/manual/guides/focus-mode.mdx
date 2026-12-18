@@ -3,199 +3,92 @@ title: Fókuszmód és hangtájak használata
 description: Futtasson időzített fókuszmunkamenetet lebegő visszaszámláló pirulával és elnyomott értesítésekkel, és alakítsa a közben szóló adaptív hangtájat.
 dateModified: 2026-08-17
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/fokuszmod
-sourceHash: ff9c662a34d0f9de367d9b1cbee34e55db6a4d28
+sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
 ---
 
-Ez az útmutató bemutatja, hogyan futtathat fókuszmunkamenetet: egy időzített
-szakaszt, amely alatt a Control Center elnyomja a nem sürgős értesítéseket, és
-egy visszaszámláló pirulát lebegtet a többi ablaka fölé. Kitér arra a hangtájra
-is, amely (alapértelmezés szerint) közben szól — egy végtelen ambient számra,
-amelyet a szervere élőben szintetizál, és amelyet a választott hangulat, a kinti
-időjárás és a napszak alakít.
-
-A fókuszmunkamenet az alkalmazáshéj szintjén működő funkció. Nem kötődik
-egyetlen pillérhez sem — nem változtatja meg az elrendezést, nem rejti el az
-oldalsávot, és nem módosítja a PR-átnézés felületét.
+A fókuszmunkamenet időzített szakasz, amely alatt a Control Center elnyomja a nem sürgős értesítéseket, és egy visszaszámláló pirulát lebegtet a többi ablaka fölé. A hangtáj egy végtelen ambient zeneszám, amelyet a szerver élőben szintetizál a kiválasztott hangulat, az Ön helyén uralkodó időjárás és a napszak alapján. Alapértelmezés szerint egy fókuszmunkamenettel indul.
 
 :::note[Csak asztali gépen]
-A lebegő pirula és a hangtáj kiemelt mini lejátszója natív testvér-ablakok,
-amelyeket kizárólag az asztali bootstrap hoz létre. Az `app.usectrl.dev` webes
-build egyikkel sem rendelkezik, és operációs rendszer szintű értesítési
-folyamata sincs, így ott egy fókuszmunkamenetnek nincs mit megjelenítenie vagy
-elnyomnia. A hangtáj panel és annak lejátszása viszont bárhol működik, ahol
-szerverhez csatlakozik.
+A lebegő pirula és a hangtáj mini lejátszója asztali ablakok, a webalkalmazás pedig nem mutat rendszerértesítéseket, így ott egy fókuszmunkamenetnek nincs mit megjelenítenie vagy elnyomnia. A hangtáj a webalkalmazásban is szól.
 :::
 
 ## Fókuszmunkamenet indítása
 
-1. Kattintson a címsáv jobb szélén a fókusz ikonra (tippszöveg: **Fókuszmunkamenet
-   indítása**)
-2. A párbeszédpanelen írjon be egy opcionális **Cél** mezőt — amin éppen dolgozik
+1. Kattintson az oldalsáv alján a **Fókuszmunkamenet indítása** gombra
+2. A párbeszédpanelen írjon be egy opcionális **Cél** mezőt
 3. Válasszon **Időtartam**ot: 25m, 50m, 1h, 1h 30m vagy 2h. Az alapértelmezett az
    50m, és az utolsó választását megjegyzi
-4. Nyomja meg az **Indítás** gombot
+4. Hagyja bekapcsolva az **Értesítések blokkolása** lehetőséget, hogy elnémítsa a nem sürgős értesítéseket, vagy kapcsolja ki, ha csak az időzítőre van szüksége
+5. Nyomja meg az **Indítás** gombot
 
-Ellenőrzőpont: a címsáv gombja helyére egy kiemelőszínű chip kerül, amely a
-hátralévő perceket mutatja, a lebegő pirula megjelenik a többi ablaka fölött, és
-— ha az **Indítás fókuszmóddal** be van kapcsolva — a hangtáj el is kezd szólni.
+Az oldalsáv bejegyzése mostantól a hátralévő perceket mutatja, a lebegő pirula megjelenik a többi ablaka fölött, és ha az **Indítás fókuszmóddal** be van kapcsolva, a hangtáj elkezd szólni.
 
-Két további belépési pont ugyanehhez a munkamenethez vezet:
-
-- A **⌘K → Start focus session** ugyanezt a párbeszédpanelt nyitja meg.
-- A **⌘⇧⌥F** azonnal elindít egy munkamenetet a megjegyzett időtartammal és cél
-  nélkül — átugorja a párbeszédpanelt. Ha újra lenyomja, a munkamenet befejeződik.
+Munkamenetet a ⌘K-ból is indíthat (**Fókuszmunkamenet indítása**), a menüsorból vagy a tálcapanelről, illetve a **⌘⇧⌥F** billentyűkombinációval, amely azonnal indít egyet a megjegyzett időtartammal, cél nélkül.
 
 ## A lebegő pirula áttekintése
 
-A pirula egy kicsi, keret nélküli ablak, amelyet bárhová áthúzhat. A következőket
-mutatja:
+A pirulán látszik a hátralévő idő, a cél és egy folyamatjelző, és bárhová húzhatja. Ha az egeret fölé viszi, megjelenik a **Szünet** / **Folytatás** és a **Complete** gomb.
 
-- Egy élő jelenlétpontot és a hátralévő időt `mm:ss` formátumban
-- A célját, vagy „Focus session” feliratot, ha nem adott meg egyet
-- Egy vékony folyamatjelző sávot az alsó él mentén
-
-Vigye rá az egérmutatót, hogy előtűnjön két művelet:
-
-- **Pause** / **Resume** — leállítja a visszaszámlálást. A szüneteltetés csak a
-  pirulára vonatkozik; maga a munkamenet aktív marad.
-- **Complete** — befejezi a munkamenetet.
-
-A pirula a sötét palettát használja, bármilyen témát is használ a főablak, mert
-tetszőleges asztali tartalom fölött lebeg.
-
-Ha a címsávból bezárja a pirulát, a munkamenet tovább fut. A visszahozásához
-nyomja meg a fókusz chip melletti kép a képben gombot (tippszöveg:
-**Minimalizálás sávra**).
+Ha bezárja a pirulát, a munkamenet tovább fut. A visszahozásához kattintson az oldalsávban a perceknél, és válassza a **Minimalizálás sávra** lehetőséget.
 
 ## Tudja, mi kerül elnyomásra
 
-Amíg egy munkamenet bekapcsolt **Értesítések blokkolása** beállítással aktív
-(ez az alapértelmezés), a Control Center minden értesítést elvet, kivéve két
-kategóriát, amelyek mindig megérkeznek:
-
-- **Hamarosan kezdődő megbeszélés** — egy megbeszélésre figyelmeztetés, amelyet
-  csak utólag lát meg, mit sem ér
-- **PR közzétéve**
-
-Minden más csendben elnyomásra kerül a teljes munkamenet alatt — nincs hang,
-nincs operációs rendszer szintű felugró értesítés. Az elnyomott értesítéseket a
-rendszer nem állítja sorba későbbi kézbesítésre. Ha csak az időzítőt szeretné
-megtartani, és semmit sem akar elnémítani, kapcsolja ki az **Értesítések
-blokkolása** beállítást a munkamenet beállításaiban.
-
-## Hangtáj lejátszása
-
-1. Kattintson a címsáv jobb szélén a hangszóró ikonra (tippszöveg: **Hangtájak**)
-   a panel megnyitásához
-2. Válasszon **Hangulat**ot — **Fókusz**, **Emelkedés**, **Lazítás** vagy **Alvás**
-3. Nyomja meg a **Lejátszás** gombot
-
-Ellenőrzőpont: a **Most szól** kártya megnevezi az aktuális jelenetet — a
-munkaterülete helyszínén uralkodó időjárást, a hőmérsékletet °C-ban és a helyszín
-címkéjét. Amíg az „A hangulat hangolása…” felirat olvasható, a jelenet még éppen
-beáll.
-
-A szám nem egy ismétlődő hurok. A szervere folyamatosan szintetizálja a
-hangulatból, a munkaterület helyszínén mért élő időjárásból és a napszakból. Az
-eső világosnak és mozgalmasnak hat, a vihar hangosnak és szelesnek, a köd
-tompának; az éjszaka sötétebb és visszhangosabb, mint a délelőtt. A hangulat adja
-a szókincset:
-
-| Hangulat  | Hang                                                                                   |
-| --------- | -------------------------------------------------------------------------------------- |
-| Fókusz    | Szelíd, éber ambience mély pulzussal — a munka alá szánva                              |
-| Emelkedés | Könnyed dallam lágy pulzussal — amikor a munka nehéznek tűnik                          |
-| Lazítás   | Melegebb, összecsengőbb padok, ütem nélkül                                             |
-| Alvás     | Mély drone-ok szinte esemény nélkül, mély visszhang                                    |
-
-A hangulat lejátszás közbeni váltása leállás nélkül adja át a lejátszást az új
-hangulatnak.
-
-A panel a ⌘K-ból is elérhető a **Focus** kategóriában, közvetlenül a
-fókuszmunkamenet mellett.
-
-## A hang alakítása
-
-- **Hangolás** (Fókusz, Emelkedés és Lazítás) — négyzet alakú felület egy
-  húzható koronggal. A vízszintes tengely a **Lágy**tól az **Energikus**ig tart
-  (mennyi történik), a függőleges a **Tágas**tól a **Világos**ig (mennyire
-  nyitottan szól). Koppintson duplán a felületre a semleges középpontra való
-  visszaállításhoz; a nyílbillentyűk elmozdítják a korongot. A hangolása
-  hangulatonként megjegyzésre kerül, és a módosítások beleolvadnak a futó mixbe
-  — a stream soha nem indul újra. Az Alvás hangulat szándékosan nem hangolható.
-- **Hangerő** — csúszka 0 és 100% között, alapértéke 60%. Független a
-  rendszerhangerőtől, és megjegyzésre kerül.
-- **Helyszín** — automatikusan felismeri a munkaterületről. Nyomja meg az
-  **Időjárás frissítése** gombot a jelenet újbóli lekéréséhez.
-
-## A mini lejátszó kiemelése
-
-Amíg hang szól, a címsávon megjelenik egy második gomb (tippszöveg: **Lejátszó
-kiemelése**). Ez egy kis, mindig felül lévő HUD-ot lebegtet lejátszás/szünet
-gombbal, az időjárás jelképével, a jelenet nevével és egy **Vissza az
-alkalmazáshoz** gombbal — hasznos, amikor a fókuszmunkamenet miatt teljesen egy
-másik alkalmazásban van.
-
-A mini lejátszóból történő szüneteltetés nem zárja be; csak a bezárás gombja
-(vagy az alkalmazás bezárása) távolítja el.
-
-## Együtt futtatásuk
-
-A két funkciót a hangtáj paneljén egyetlen kapcsoló köti össze: **Indítás
-fókuszmóddal**, amely alapértelmezés szerint be van kapcsolva.
-
-- A fókuszmunkamenet indítása elindítja a hangtájat, ha éppen nem szól semmi.
-- A munkamenet befejezése — bárhogyan is ér véget, beleértve az időzítő
-  lejártát is — leállítja, még akkor is, ha a hangtájat kézzel indította el.
-
-Kapcsolja ki a kapcsolót, ha a kettőt egymástól függetlenül szeretné tartani.
+Míg egy munkamenet fut és az **Értesítések blokkolása** be van kapcsolva, minden értesítés eldobásra kerül, kivéve a **Hamarosan kezdődő megbeszélés** és a **PR közzétéve** értesítéseket. Az elnyomott értesítések később nem érkeznek meg. A csengő továbbra is rögzíti őket. Lásd: [Értesítések beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ertesitesek/).
 
 ## Munkamenet befejezése
 
 Ezek bármelyike befejezi:
 
-- Kattintson a címsávban a fókusz chipre (tippszöveg: **Fókuszmód aktív —
-  koppintson a befejezéshez**)
+- Kattintson az oldalsáv perceire, és válassza a **Fókuszmunkamenet befejezése** lehetőséget
 - Nyomja meg a **Complete** gombot a pirulán
 - Nyomja meg a **⌘⇧⌥F** billentyűkombinációt
 - Válassza az **Exit focus mode** lehetőséget a ⌘K-ban
-- Hagyja lejárni az időzítőt — a munkamenet nullánál automatikusan befejeződik
+- Hagyja lejárni az időzítőt
 
-A pirula bezárul, az értesítések azonnal folytatódnak, a hangtáj pedig leáll.
+Az értesítések azonnal folytatódnak, a hangtáj pedig leáll.
 
-## Amit a rendszer nem őriz meg
+A munkamenet egy alkalmazás-futtatásig tart: a Control Center kilépése befejezi. Csak az időtartam és az **Értesítések blokkolása** beállítás marad meg.
 
-Egy munkamenet pontosan egy alkalmazásfuttatásig él. Ha kilép a Control Centerből,
-majd újra megnyitja, inaktívan, nullázott időzítővel indul — akár a munkamenet
-közepén is —; nincs összeomlás utáni helyreállítás és nincs munkamenet-előzmény.
+## Hangtáj lejátszása
 
-Csak két dolog marad meg: a preferált időtartama és az értesítésblokkolás
-jelzője. A cél, az eltelt idő és a pirula nyitott állapota nem.
+1. Kattintson az oldalsáv alján lévő **Hangtájak** elemre
+2. Válasszon egy **Hangulat**ot: **Fókusz**, **Emelkedés**, **Lazítás** vagy **Alvás**
+3. Nyomja meg a **Lejátszás** gombot
 
-A lejátszás ugyanilyen múlékony — a hangtáj indításkor mindig le van állítva. A
-hangulata, a hangerő és a hangulatonkénti hangolásai megmaradnak; maga a stream
-soha nem indul újra magától.
+A **Most szól** a jelenetet nevezi meg: az időjárást, a hőmérsékletet és a helyet. A helyet az eszközétől kapjuk, ha engedélyezi, egyébként a szerver hálózati helye alapján. Az **Időjárás frissítése** gombbal újra lekérheti.
+
+| Hangulat  | Hang                                                                                   |
+| ----- | --------------------------------------------------------- |
+| Fókusz | Szelíd, éber ambience mély pulzussal, a munka alá szánva |
+| Emelkedés | Könnyed dallam lágy pulzussal, amikor a munka nehéznek tűnik |
+| Lazítás   | Melegebb, összecsengőbb padok, ütem nélkül                                             |
+| Alvás     | Mély drone-ok szinte esemény nélkül, mély visszhang                                    |
+
+A hangulat lejátszás közbeni váltása a hangot megváltoztatja, de nem állítja le.
+
+## A hang alakítása
+
+- **Hangolás** (Fókusz, Emelkedés és Lazítás): húzza a korongot. A vízszintes tengely a **Lágy**tól az **Energikus**ig tart, a függőleges a **Tágas**tól a **Világos**ig. Duplán koppintson a visszaállításhoz; a nyílbillentyűk elmozdítják a korongot. A hangolása hangulatonként megjegyzésre kerül. Az Alvás hangulatnak nincs hangolófelülete.
+- **Hangerő**: a rendszerhangerőtől független, és megjegyzésre kerül.
+
+## A mini lejátszó kiemelése
+
+Amíg a hangtáj szól, a Hangtájak párbeszédpanelen megjelenik a **Lejátszó kiemelése** lehetőség. Ez egy kis, mindig felül lévő lejátszót lebegtet lejátszás/szünet gombbal, a jelenettel és a **Vissza az alkalmazáshoz** gombbal. Csak a bezárás gombja távolítja el.
+
+## Együtt futtatásuk
+
+Az **Indítás fókuszmóddal** beállítás, amely a Hangtájak párbeszédpanelen található és alapértelmezés szerint be van kapcsolva, összekapcsolja a kettőt: fókuszmunkamenet indításakor elindul a hangtáj, ha éppen nincs lejátszás, a munkamenet végén pedig leáll, még akkor is, ha kézzel indította el. Kikapcsolva a kettő független marad.
+
+Az alkalmazás újraindítása után a hangtáj soha nem indul újra magától. Nyissa meg a párbeszédpanelt, és nyomja meg a **Lejátszás** gombot.
 
 ## Hibaelhárítás
 
-### Hiányzik a hangolófelület
+### Nincs Hangtájak-bejegyzés
 
-Az Alvás hangulaton van, amely szándékosan nem hangolható. Váltson Fókuszra vagy
-Lazításra, hogy visszakapja a hangolófelületet.
-
-### Semmi sem szól az alkalmazás újraindítása után
-
-Ez szándékos — a lejátszás az alkalmazás indításakor mindig le van állítva.
-Nyissa meg a panelt, és nyomja meg újra a **Lejátszás** gombot. Ha továbbra is
-néma marad, ellenőrizze a panel hangerő-csúszkáját, amely független a
-rendszerhangerőtől.
-
-### Az időjárás vagy a hőmérséklet hibásnak tűnik
-
-A jelenet az aktív munkaterület helyszínét követi. Nyomja meg a panelen az
-**Időjárás frissítése** gombot az újbóli lekéréséhez.
+Linuxon az asztali alkalmazás a hangot a libmpv-n keresztül játssza le. Ha nincs telepítve, a bejegyzés rejtve marad.
 
 ## Kapcsolódó útmutatók
 
 - [Értesítések konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ertesitesek/)
+- [Az alkalmazás tartása a menüsorban](/hu-HU/kezikonyv/gyakorlati-utmutatok/asztali-alkalmazas/)
 - [Billentyűparancsok](/hu-HU/kezikonyv/referencia/billentyuparancsok/)

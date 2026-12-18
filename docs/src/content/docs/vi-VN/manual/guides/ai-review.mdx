@@ -2,56 +2,22 @@
 title: Dùng đánh giá hỗ trợ AI
 description: Chạy quy trình pr_review trên một PR, đọc các phát hiện và kết luận, rồi xuất bản đánh giá lên GitHub.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/danh-gia-ai
-sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
+sourceHash: ad7d5682a1d9750660e9645961935541a0ece487
 ---
-
-Hướng dẫn này chỉ cho bạn cách để các agent đánh giá xem xét một pull request và
-cách xuất bản kết quả lên GitHub.
 
 ## Bắt đầu một lượt đánh giá AI
 
-1. Mở PR và chuyển đến tab **Tổng quan** của nó
-2. Mở menu tràn ⋯ trong hàng hành động và chọn **Hỏi AI**
+1. Mở PR
+2. Mở menu của PR trên thanh tiêu đề, sau breadcrumb, chọn **Hỏi AI**
+   rồi chọn một mức: **Sáng**, **Cân bằng** hoặc **Kỹ lưỡng**
 
-Mục này chỉ xuất hiện khi PR còn mở — đây là một hành động trước khi merge. Nút
-tương tự cũng có mặt dưới dạng **Hỏi AI** ở trạng thái rỗng của tab **Đánh giá**,
-khi chưa có đánh giá nào.
+Chỉ một PR đang mở mới có thể được đánh giá.
 
-Control Center khởi động quy trình `pr_review` có sẵn và mở tab **Đánh giá** của
-PR để bạn theo dõi. Quy trình này:
+Control Center khởi động pipeline `pr_review` có sẵn và mở tab **Đánh giá** của PR để bạn theo dõi.
 
-1. Mở space đánh giá riêng của PR, nơi worktree cách ly đã có PR được checkout
-   tại head của nó
-2. Triển khai những người đánh giá theo mức đánh giá của không gian làm việc —
-   mặc định là ba (các agent **qa**, **architect** và **engineer** được tạo sẵn,
-   chạy song song). Không có bước phát hiện ngôn ngữ hay lĩnh vực nào
-3. Xem xét lần hai, trong luồng hội thoại có tên **Gap review**, các tệp đã thay đổi mà người đánh giá đầu tiên chưa mở. Bước này chạy khi họ không ghi nhận phát hiện nào, trên lượt đánh giá `thorough`, và trên lượt `balanced` còn tệp chưa đọc
-4. Cho agent chủ trì (CEO) kiểm tra từng phát hiện đối chiếu với mã — xác nhận, bỏ qua hoặc đánh dấu đã sửa
-5. Cho một agent khác kiểm tra, trong luồng hội thoại có tên **Second check**, các phát hiện nghiêm trọng và quan trọng mà agent chủ trì đã bỏ qua. Phát hiện nào đứng vững sẽ được mở lại
-6. Cho agent chủ trì hợp nhất những gì còn lại thành một bản dẫn dắt
-7. Hoàn tất: phân loại các phát hiện vào các nhóm đồng thuận và tính ra kết
-   luận. Khi liên kết đạt `awaiting approval`, **Xuất bản lên GitHub** xuất hiện
-   trên tab Đánh giá
+Mức mặc định của không gian làm việc được đặt tại **Cài đặt → Không gian làm việc → Chung**, trên thẻ **Chính sách không gian làm việc**. Xem [Đánh giá AI](/vi-VN/so-tay/khai-niem/danh-gia-ai/) để biết mỗi mức báo cáo gì và điểm phán quyết được tính ra sao.
 
-Một lượt đánh giá không tìm thấy gì sẽ mất thêm chút thời gian so với trước: nó chỉ được báo là sạch sau khi lượt xem xét lần hai cũng không tìm thấy gì.
-
-Độ sâu của lượt đánh giá là **mức đánh giá** của không gian làm việc — `light`
-(một người đánh giá), `balanced` (ba, mặc định) hoặc `thorough` (cả năm, thêm các
-chuyên gia bảo mật và hiệu năng) — đặt tại **Cài đặt → Không gian làm việc →
-Chung**, trên thẻ **Chính sách không gian làm việc**. Một mức nhẹ hơn vẫn ghi
-nhận đủ ngần ấy phát hiện; chỉ là nó báo ít phát hiện hơn ở vị trí nổi bật.
-
-Mọi người đánh giá đều đăng vào một space đánh giá duy nhất của PR, và chính điều
-đó khiến các phát hiện của họ có thể so sánh được. Xem
-[Đánh giá bằng AI](/vi-VN/so-tay/khai-niem/danh-gia-ai/) để hiểu cách các mảnh
-ghép khớp với nhau.
-
-`pr_review` chỉ đi kèm trình kích hoạt thủ công. Để nó chạy trên mọi PR đã xuất
-bản, hãy tự thêm một trình kích hoạt — xem
-[Điều phối agent đánh giá](/vi-VN/so-tay/huong-dan-thuc-hanh/dieu-phoi-agent-danh-gia/).
-Bạn cũng có thể khởi động một lượt đánh giá ngay từ GitHub, không cần trình kích
-hoạt quy trình: nhắc đến bot của máy chủ trên PR hoặc thêm nhãn `ai-review` — xem
-[Nói chuyện với Control Center từ một PR GitHub](/vi-VN/so-tay/huong-dan-thuc-hanh/hoi-thoai-pr-github/).
+`pr_review` chỉ đi kèm trình kích hoạt thủ công. Để nó chạy trên mọi PR mới, hãy tự thêm một trình kích hoạt; xem [Điều phối agent đánh giá](/vi-VN/so-tay/huong-dan-thuc-hanh/dieu-phoi-agent-danh-gia/). Bạn cũng có thể khởi động một lượt đánh giá ngay từ chính GitHub, không cần trình kích hoạt pipeline: nhắc đến bot của máy chủ trên PR hoặc thêm nhãn `ai-review` — xem [Nói chuyện với Control Center từ một PR GitHub](/vi-VN/so-tay/huong-dan-thuc-hanh/hoi-thoai-pr-github/).
 
 Nếu có thông báo nổi cho biết một đánh giá đang chạy cho pull request này, thì đã
 có một lượt đang tiến hành; hãy ở lại tab **Đánh giá** hoặc mở **Pipelines** để
@@ -59,110 +25,28 @@ tìm nó.
 
 ## Đọc các phát hiện
 
-Người đánh giá ghi lại phát hiện dưới dạng **node đánh giá** trong space đánh
-giá. Mỗi node mang theo:
+Tab **Đánh giá** hiển thị báo cáo của trưởng nhóm bên cạnh danh sách phát hiện, mà bạn có thể lọc theo loại và trạng thái. Báo cáo mở đầu bằng phán quyết, **Ship**, **Hold** hoặc **Block**; xem [Phán quyết](/vi-VN/so-tay/khai-niem/danh-gia-ai/#kết-luận) để biết cách tính nó.
 
-| Trường         | Mô tả                                                         |
-| -------------- | ------------------------------------------------------------- |
-| Loại           | `bug`, `suggestion`, `recommendation`, `question` hoặc `ticket` |
-| Mức ưu tiên    | P0 (nghiêm trọng) → P3 (nhỏ nhặt)                             |
-| Danh mục       | `security`, `stability`, `data_integrity`, `correctness`, `performance` hoặc `maintainability` |
-| Tệp và dòng    | Nơi phát hiện được neo vào                                    |
-| Mã gốc         | Đoạn mã mà phát hiện nói tới                                  |
-| Mã đề xuất     | Bản sửa được đề xuất                                          |
-| Độ tin cậy     | Mức độ tin cậy của người đánh giá                             |
-| Trạng thái     | `open` → `consensus-ready` → `resolved` hoặc `dismissed`      |
+Khi hai người đánh giá đánh giá rất khác nhau cùng một dòng, một thông báo bất đồng giữa những người đánh giá sẽ hiện phía trên danh sách phát hiện. Hãy đọc những mục đó trước: đó là nơi phán đoán của bạn có giá trị nhất.
 
-Một phát hiện chỉ đạt **sẵn sàng đồng thuận** khi một người đánh giá _ngang hàng_
-xác nhận nó. Một agent không thể xác nhận phát hiện của chính mình, nên ý kiến
-của một người đánh giá đơn lẻ không bao giờ tự mình được công nhận.
+Khi pull request tiến xa hơn sau lần đánh giá, một banner sẽ hiện **Review này đã lỗi thời**. **Đánh giá lại** chạy một lượt mới chỉ ghi nhận những gì các commit mới đưa vào, và báo cáo nêu những gì đã được giải quyết, thêm mới và vẫn còn mở kể từ lần đánh giá trước.
 
-Tab **Đánh giá** hiển thị danh sách phát hiện, có thể lọc theo loại và trạng
-thái, kèm một công tắc cho các phát hiện đã bỏ qua, bên cạnh artifact mà agent
-tổng hợp đã xuất bản. Chế độ xem tất định — các cohort, bảng điều khiển đa trục,
-diff hợp đồng và diff hình ảnh — được tính ở phía máy chủ nhưng không có bề mặt
-nào trong ứng dụng; xem
-[Tính toán đánh giá](/vi-VN/so-tay/huong-dan-thuc-hanh/tinh-toan-danh-gia/) để
-biết lượt chạy đó tạo ra những gì.
+## Xử lý các phát hiện
 
-## Kiểm tra bảng bất đồng
-
-Khi hai người đánh giá neo phát hiện vào cùng một tệp và dòng nhưng đánh giá
-chúng rất khác nhau — mức ưu tiên cách nhau từ hai bậc trở lên, hoặc một người
-gọi đó là `bug` còn người kia gọi là `suggestion` — thì một bảng bất đồng xuất
-hiện phía trên danh sách phát hiện. Hãy đọc những mục đó trước: đây là nơi ý kiến
-của những người đánh giá rẽ khác nhau và phán đoán của bạn có giá trị nhất.
-
-## Đọc kết luận
-
-Khi agent chủ trì hoàn tất, nó tính ra một **kết luận**:
-
-| Kết luận  | Ý nghĩa                                      |
-| --------- | -------------------------------------------- |
-| **Ship**  | Không tìm thấy điều gì chặn merge            |
-| **Hold**  | Có vấn đề cần xử lý trước khi merge          |
-| **Block** | Có vấn đề nghiêm trọng buộc phải sửa         |
-
-Kết luận mang theo điểm tin cậy tổng hợp và số lượng phát hiện theo từng mức ưu
-tiên.
-
-Các mục **Before merging** và **Fit** của bản dẫn dắt là lời khuyên của agent chủ trì: điều nó sẽ giải quyết trước, và thay đổi có làm đúng như mô tả hay không. Chúng không thay đổi kết luận.
-
-Sau đó các trục đánh giá được gộp vào kết luận và chúng chỉ có thể khiến nó
-**nghiêm trọng hơn**. Một trục có cổng mà thất bại sẽ buộc **Block**; một trục có
-cổng không thể hoàn tất (`partial`) hoặc hoàn toàn không chạy được
-(`unavailable`) buộc ít nhất là **Hold**. Thiếu bằng chứng không bao giờ mở được
-một cổng.
+- **Gửi _n_ phát hiện cho agent** ghi một yêu cầu sửa cho các phát hiện nghiêm trọng, lớn và nhỏ đang mở, hoặc cho những phát hiện bạn đã đánh dấu, vào một cuộc trò chuyện Agent trong space của PR. Đọc hoặc chỉnh sửa nó, rồi gửi đi: agent sửa các phát hiện trên nhánh PR và push lên
+- **Bình luận _n_ đã chọn** đăng các phát hiện đã đánh dấu dưới dạng bình luận nội tuyến, không kèm phán quyết
 
 ## Xuất bản đánh giá lên GitHub
-
-Xuất bản là một bước riêng, được đặt sau cổng kiểm soát của người dùng một cách
-có chủ đích. Quy trình `pr_review` giữ đánh giá lại trong Control Center; nó
-không đăng lên GitHub.
 
 1. Trên tab **Đánh giá**, chờ cho đến khi **Xuất bản lên GitHub** xuất hiện
 2. Nhấn **Xuất bản lên GitHub**
 
-Control Center gửi **một** đánh giá GitHub duy nhất. Những phát hiện đã được xử lý
-hoặc đã bỏ qua sẽ bị bỏ qua. Nút này bao gồm mọi phát hiện đang mở còn lại. (Công
-cụ MCP `publish_review_to_github` mặc định chỉ dùng các phát hiện đã được xác nhận
-ngang hàng.) Những phát hiện có neo tệp và dòng sẽ trở thành bình luận nội tuyến;
-mọi thứ còn lại được gộp vào phần thân tóm tắt. Trên GitHub, đánh giá mang kết luận:
-**Ship** phê duyệt pull request, **Block** khi có phát hiện nghiêm trọng thì yêu cầu
-thay đổi, còn mọi kết luận khác là một bình luận. Sau đó một thông báo nổi hiện
-**Đã xuất bản**.
-
-Đánh giá là của AI, nên bot đăng nó, không phải bạn. Bot hành động trong phạm vi những gì bạn có thể làm trên kho lưu trữ; các lượt nhắc @ trong phát hiện được vô hiệu hóa để bài đăng không thông báo cho ai. Trên ứng dụng Control Center Connect dùng chung, chính Connect gửi đánh giá, và điều đó cần bạn có quyền push vào kho lưu trữ.
-
-Nếu GitHub từ chối một neo nội tuyến vì dòng đó không thuộc diff, toàn bộ đánh
-giá sẽ được gửi lại với mọi phát hiện được gộp vào phần thân, để không có gì bị
-lặng lẽ bỏ mất.
-
-:::caution[Việc xuất bản phải qua rào chắn]
-`pr_review.publishReview` khai báo lớp hành động `prPublish` và chạy qua điểm
-chặn của rào chắn. Nếu quyết định được phân giải là `prompt` và không có người
-phê duyệt nào được kết nối, việc xuất bản sẽ bị từ chối — rào chắn đóng lại khi
-gặp lỗi. Hãy đặt một quy tắc tường minh tại Cài đặt → Không gian làm việc → Quyền
-của agent nếu bạn muốn nó chạy không cần giám sát.
-:::
-
-Các quy trình tích hợp sẵn khác thì đăng thẳng lên GitHub: `cross_review`,
-`pr_triage`, `ticket_to_pr` và `pre_merge_gate` đều kết thúc bằng một bước bình
-luận, do máy chủ đăng. Chỉ riêng `pr_review` giữ kết quả lại cho bạn. Không cái nào trong số này merge hoặc phê duyệt.
-
-## Tự điều phối người đánh giá
-
-Để kiểm soát vai trò nào đánh giá PR và mỗi vai trò xem những tệp nào, hãy dùng
-công cụ MCP `dispatch_reviewers` bên trong một space đánh giá sẵn có, hoặc thêm
-node đánh giá vào một quy trình. Cả hai cách, kèm chữ ký chính xác của công cụ,
-đều có trong
-[Điều phối agent đánh giá](/vi-VN/so-tay/huong-dan-thuc-hanh/dieu-phoi-agent-danh-gia/).
+Control Center gửi **một** đánh giá duy nhất chứa mọi phát hiện đang mở, được đăng bởi bot của Control Center. Trên GitHub, **Ship** sẽ phê duyệt pull request, **Block** khi có phát hiện nghiêm trọng sẽ yêu cầu thay đổi, và mọi mức ở giữa đều là một bình luận. Xem [Việc công bố vẫn thuộc về bạn](/vi-VN/so-tay/khai-niem/danh-gia-ai/#xuất-bản-vẫn-thuộc-về-bạn) để biết chi tiết.
 
 ## Hướng dẫn liên quan
 
 - [Xem xét và merge một PR](/vi-VN/so-tay/huong-dan-thuc-hanh/xem-xet-va-merge-pr/)
 - [Điều phối agent đánh giá](/vi-VN/so-tay/huong-dan-thuc-hanh/dieu-phoi-agent-danh-gia/)
-- [Tính toán đánh giá (cohort và trục)](/vi-VN/so-tay/huong-dan-thuc-hanh/tinh-toan-danh-gia/)
 
 ## Khái niệm liên quan
 

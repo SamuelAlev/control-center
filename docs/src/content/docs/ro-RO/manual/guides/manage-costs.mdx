@@ -2,41 +2,29 @@
 title: Gestionează costurile
 description: Vezi cât cheltuiesc agenții tăi, plafonează o rulare autonomă și reduce consumul de tokeni.
 slug: ro-RO/manual/ghiduri-practice/gestioneaza-costuri
-sourceHash: 040176a3840653a57c823ce4ff7e3ed9cf071c07
+sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
 ---
 
-Acest ghid îți arată cum să vezi cât costă rulările agenților și cum să plafonezi o rulare autonomă.
-
-## Cum sunt înregistrate costurile
-
-Fiecare rulare de agent scrie un jurnal de rulare care cuprinde tokenii ei de intrare, tokenii de ieșire, tokenii de raționament, tokenii citiți din cache și scriși în cache, un cost estimat în microdolari (milionimi de dolar american) și costul oricărui subagent pe care l-a generat.
-
-Prețurile provin din catalogul models.dev, care este folosit doar pentru a îmbogăți lista de modele cu preț și fereastra de context — niciodată ca sursă de id-uri de model. Un model pe care catalogul nu-l poate prețui înregistrează **0 $**, iar rulările cu cost zero sunt excluse din rezumatul **Utilizare și cost**. Un model Ollama local nu arată, prin urmare, nicio cheltuială, deși numărul lui de tokeni este totuși înregistrat. Un plan cu tarif fix (kimi-code, un abonament Claude) se comportă la fel doar atunci când catalogul nu are un preț pentru modelul servit; dacă are, rularea este oricum estimată la acele tarife. Într-un lanț de rezervă, rularea este evaluată după modelul care a servit-o efectiv, nu după cel cerut.
+Fiecare rulare de agent își înregistrează tokenii și un cost estimat. Prețurile vin din catalogul models.dev; un model pe care catalogul nu îl poate evalua, cum este un model local, înregistrează **0 $**, în timp ce numărul de tokeni este tot înregistrat.
 
 ## Vezi cât cheltuiești
 
-### Observabilitate → Insights
+### Observabilitate
 
-Ajungi acolo din subsolul barei laterale → **Observabilitate**. Se deschide mai întâi fila **Utilizare** (totalurile de tokeni pe toată perioada); comută pe **Insights** — a doua filă — pentru suprafața principală de costuri:
+Deschide **Observabilitate** din subsolul barei laterale. Fila **Utilizare** arată totalurile de tokeni și activitatea în timp. Fila **Insights** este principala vedere a costurilor:
 
-- Un selector de interval de timp: ultimele 24 de ore, ultimele 7 zile, ultimele 30 de zile sau tot timpul
-- Filtre fațetate după agent, model, stare și rol, ca cipuri care pot fi închise
-- O bandă de KPI-uri: rulări totale, cost total, rată de eroare, rată cache, tokeni pe secundă, latență medie și timp până la primul token, fiecare cu o variație față de perioada anterioară (ascunsă la „Tot timpul”)
-- Grafice de activitate și de cost, plus o defalcare **Cost pe rol** care împarte cheltuiala între agentul principal, subagenții lui și consilierul lui
-- Un tabel pe agent sortat după cost, primele zece, cu un comutator de afișare a tuturor. Atingerea unui rând filtrează toate celelalte suprafețe după acel agent
-- Jurnalul de rulare granular, care ancorează un sertar de transcriere pentru o rulare selectată
+- Grafice de activitate și de cost, precum și împărțirea costului între agentul principal, subagenții lui și consilierul lui
+- Agenții cu cel mai mare cost (primii zece, cu un comutator pentru toți). Selectează unul pentru a filtra restul filei după acel agent
 
-:::note[„Tot timpul” nu înseamnă tot timpul]
-Fluxul de rulări se abonează la cele mai recente 2000 de jurnale de rulare din toate spațiile de lucru, apoi filtrează către cel activ. Pe un server aglomerat cu mai multe spații de lucru, istoricul mai vechi al unui spațiu de lucru liniștit iese din acea fereastră.
-:::
+Celelalte file, precum și rulările pe care le citește hub-ul, sunt descrise în [Citește Observabilitatea](/ro-RO/manual/ghiduri-practice/observabilitate/).
 
-### Setări → Server → Provideri de modele
+### Utilizarea planului furnizorului
 
-Cardul **Utilizare și cost** de pe această pagină arată ultimele șapte zile de cheltuieli observate ca o singură cifră în dolari, cu o defalcare pe provideri și, când un provider publică una, timpul până la resetarea următoarei ferestre de cotă.
+Cipul de utilizare din bara de titlu arată cât din fiecare plan de furnizor conectat ai folosit, sau soldul rămas pe un cont prepaid. Deschide-l pentru ferestrele de utilizare ale fiecărui cont și pentru momentul în care se resetează. Pagina unui furnizor din **Setări → Server → Provideri de modele** și panoul din bara de sistem arată același lucru.
 
 ### Rulările unui singur agent
 
-**Setări → Spațiu de lucru → Agenți** → selectează un agent → **Jurnale** listează rulările lui, cu stare, durată, ora de început și de finalizare, PID și adaptor. Această filă **nu** arată costul — folosește în acest scop tabelul pe agent din Observabilitate → Insights.
+**Setări → Spațiu de lucru → Agenți** → selectează un agent → **Jurnale** listează rulările lui. Această filă nu arată costul; pentru asta folosește tabelul pe agent din fila **Insights**.
 
 ## Plafonează o rulare autonomă
 
@@ -55,47 +43,20 @@ Aceste rulări au un plafon de cheltuieli. O rulare pe care o pornești trimiț�
 | O rulare pornită de un program sau de o urmărire | 5 dolari; programul se oprește la propriul plafon de cost (50 de dolari dacă nu transmiți `--budget`, sau implicitul spațiului de lucru) |
 | Revizuirea de după un obiectiv, sau `/refine` | 1 dolar |
 
-- O rulare cu plafon se oprește când cheltuiala ei calculată ajunge la plafon, pe harness-ul încorporat, pe Claude Code și pe agenții ACP. La 90% din plafon, harness-ul încorporat și Claude Code direcționează mai întâi agentul să încheie și să lase o predare curată, ca să nu moară la mijlocul sarcinii. Un agent ACP este anulat la plafon.
-- Bugetul _rămas_ al obiectivului este transmis în fiecare segment, așa că un buget explicit nu este niciodată depășit cu un segment întreg.
-- `--days N` adaugă un termen limită, iar `--max N` un plafon de segmente. Ambele sunt opționale; fără ele, obiectivul este mărginit de cost și de oprirea pentru lipsă de progres.
+- O rulare limitată se oprește când cheltuiala ei evaluată ajunge la plafon.
 - Un obiectiv care atinge bugetul se oprește la **Buget epuizat** și reia doar cu un buget mai mare, pe care îl poate da doar persoana care l-a pornit.
-- O rulare de pipeline oprită la plafonul orchestrării așteaptă până când solicitantul apasă **Mărește plafonul** pe pagina rulării de pipeline. Noul plafon trebuie să fie peste cel vechi și peste ce s-a cheltuit, cel mult 1.000 de dolari, iar un plafon nu se elimină niciodată.
-
-Deoarece plafonul se bazează pe prețuri, un model pe care catalogul nu-l poate prețui nu îl atinge niciodată. O astfel de rulare este mărginită în schimb de gardul împotriva buclei fatale, de oprirea obiectivului pentru lipsă de progres, de renunțarea lui după trei eșecuri consecutive și de tine.
-
-Un mesaj într-un spațiu, o mențiune cu @ sau un pas de pipeline din afara unei orchestrări cu plafon nu are plafon de cost propriu. Rularea se termină când modelul se oprește, când o oprești tu sau când gardul împotriva buclei fatale o direcționează.
+- O rulare de pipeline oprită la plafonul orchestrării așteaptă până când solicitantul apasă **Mărește plafonul** pe pagina rulării de pipeline.
 
 ## Reduce consumul de tokeni
 
-### Compactează o conversație lungă
-
-Scrie `/compact` în composerul spațiului. Comanda este interceptată pe partea clientului și nu ajunge niciodată în transcriere; serverul pliază istoricul mai vechi într-un rezumat ancorat, iar conversația continuă pe contextul compactat.
-
-Compactarea este refuzată cât timp un agent se află la mijlocul unui tur și când nu există nimic suficient de vechi de pliat. Harnessul încorporat compactează și de la sine, pe măsură ce istoricul se apropie de fereastra de context a modelului.
-
-### Alege deliberat nivelul de efort
-
-**Efortul de raționament** al unui agent (Setări → Spațiu de lucru → Agenți) oferă nivelurile pe care le publică modelul selectat. Nivelurile mai înalte consumă mai mulți tokeni de raționament. Rezervă nivelurile de top pentru munca ce are nevoie de ele.
-
-### Alege modelul pentru fiecare agent
-
-Modelul este un câmp per agent, așa că un agent de formatare sau de triaj poate rula pe un model ieftin, în timp ce un agent de arhitectură rulează pe unul scump. Filtrează după model tabelul pe agent din Observabilitate → Insights ca să vezi care combinație te costă efectiv.
-
-### Caută rulările cu un număr disproporționat de tokeni
-
-Deschide jurnalul de rulare din Insights (cele mai recente 50 de rulări filtrate) și sertarul de transcriere pentru orice lucru neobișnuit. Cauzele obișnuite sunt un prompt de sistem sau o personă prea lungă, context care ar fi trebuit compactat și o sarcină care ar fi trebuit să fie mai multe sarcini mai mici.
-
-## Ce se întâmplă dacă un buget este stabilit în afara fluxului
-
-Pentru completitudine, dacă `monthlyBudgetMicros` sau o politică de buget este scrisă direct într-un rând de agent:
-
-- Bugetele sunt evaluate **după** ce o rulare se încheie, nu înainte de trimitere. Un ascultător de la finalizarea rulării compară cheltuiala agentului de la începutul lunii cu plafonul lui.
-- Depășirea pragului soft (80% implicit) înregistrează un incident de avertizare și emite un eveniment `BudgetThresholdCrossed` pe care poți agăța un trigger de pipeline.
-- Epuizarea bugetului înregistrează un incident sever, emite același eveniment și comută starea ciclului de viață al agentului în `paused`.
-- Blocajul de pre-trimitere există, dar este consultat doar de recoltatorul de rulări orfane și de reconciliatorul de tichete blocate când se programează recuperarea — o trimitere normală nu ajunge niciodată la el, iar nimic de pe calea de trimitere nu verifică starea de pauză. Singurul semnal vizibil este insigna ciclului de viață din organigramă.
+- **Compactează o conversație lungă.** Scrie `/compact` ca să strângi istoricul mai vechi într-un rezumat. Vezi [Istoricul conversației](/ro-RO/manual/concepte/istoricul-conversatiilor/).
+- **Alege nivelul de efort.** **Efort de raționament** al unui agent (**Setări → Spațiu de lucru → Agenți**) oferă nivelurile pe care le publică modelul lui.
+- **Alege modelul pentru fiecare agent.** Un agent de triaj poate rula pe un model ieftin, în timp ce un agent de arhitectură rulează pe unul scump.
+- **Caută rulări cu numere de tokeni nepotrivit de mari.** Deschide transcrierea oricărei rulări neobișnuite din lista de rulări din **Insights**. Cauzele frecvente sunt un prompt de sistem sau un persona lung, o conversație care ar fi trebuit compactată și o sarcină care ar fi trebuit să fie mai multe.
 
 ## Ghiduri conexe
 
+- [Citește Observabilitatea](/ro-RO/manual/ghiduri-practice/observabilitate/)
 - [Creează și configurează un agent](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
 - [Gestionează adaptoarele și modelele](/ro-RO/manual/ghiduri-practice/adaptoare/)
 - [Diagnostichează un agent](/ro-RO/manual/ghiduri-practice/diagnosticare-agent/)

@@ -248,6 +248,8 @@ const Set<ActionClass> _readOnlyDeniedClasses = {
   ActionClass.enclosureControl,
   // Running the worktree's code on the host changes the stack under review.
   ActionClass.hostExecution,
+  // Reviewing or planning changes nothing in Control Center either.
+  ...ActionClass.controlPlane,
 };
 
 /// The profile for [mode]. Total — every mode has one.

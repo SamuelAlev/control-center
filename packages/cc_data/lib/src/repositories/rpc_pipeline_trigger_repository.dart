@@ -27,7 +27,7 @@ class RpcPipelineTriggerRepository implements PipelineTriggerConfigRepository {
   static PipelineTrigger _fromDto(PipelineTriggerDto d) => PipelineTrigger(
     id: d.id,
     eventType: d.eventType,
-    templateId: d.templateId,
+    pipelineId: d.pipelineId,
     workspaceId: d.workspaceId,
     enabled: d.enabled,
     cronExpression: d.cronExpression,
@@ -44,7 +44,7 @@ class RpcPipelineTriggerRepository implements PipelineTriggerConfigRepository {
   static PipelineTriggerDto _toDto(PipelineTrigger t) => PipelineTriggerDto(
     id: t.id,
     eventType: t.eventType,
-    templateId: t.templateId,
+    pipelineId: t.pipelineId,
     workspaceId: t.workspaceId,
     enabled: t.enabled,
     cronExpression: t.cronExpression,

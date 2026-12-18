@@ -49,8 +49,8 @@ Names and distinctions used across the domain. This is not a field inventory; en
 
 ## Pipeline Bounded Context
 
-- **PipelineDefinition:** versioned declarative step DAG (a template), not a running job. **PipelineStepDefinition:** node with kind, triggers, dependencies and configuration. **PipelineNodeConfig:** body inputs/outputs, reducer, retry/timeout, agent/script choices; **StepRetryPolicy:** bounded attempts and backoff. **PipelineInput:** declared manual-run form field.
-- **PipelineRun:** persisted, resumable execution of one template with mutable state and cost totals. **PipelineStepRun:** one node execution and attempt/output history within that run.
+- **PipelineDefinition:** versioned declarative step DAG, not a running job. **PipelineStepDefinition:** node with kind, triggers, dependencies and configuration. **PipelineNodeConfig:** body inputs/outputs, reducer, retry/timeout, agent/script choices; **StepRetryPolicy:** bounded attempts and backoff. **PipelineInput:** declared manual-run form field.
+- **PipelineRun:** persisted, resumable execution of one pipeline with mutable state and cost totals. **PipelineStepRun:** one node execution and attempt/output history within that run.
 - **PipelineTrigger:** default-off workspace rule starting a pipeline on a domain event, cron schedule or manual run. **StepTrigger:** edge rule determining when a downstream node fires. **StepResult:** node result, including route, suspend, terminal and failure outcomes.
 - **StepKind:** `trigger`, `listen`, `join`, `router`, `forEach`, `terminal`; step body keys are validated against kind.
 

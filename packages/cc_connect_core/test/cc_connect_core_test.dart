@@ -1076,6 +1076,106 @@ void main() {
       );
     });
 
+    test('GitHubReviewReplyRequest round-trips and validates strictly', () {
+      const req = GitHubReviewReplyRequest(
+        seal: 'seal-1',
+        workspaceId: 'ws1',
+        repoId: 9001,
+        repoOwner: 'acme',
+        repoName: 'api',
+        prNumber: 42,
+        parentCommentId: 7001,
+        body: 'Yes, a schema fits.',
+      );
+      final parsed = GitHubReviewReplyRequest.fromJson(req.toJson());
+      expect(parsed.prNumber, 42);
+      expect(parsed.parentCommentId, 7001);
+      expect(parsed.body, 'Yes, a schema fits.');
+
+      final base = req.toJson();
+      for (final bad in <Map<String, Object?>>[
+        {'body': '  '},
+        {'body': 'x' * (connectMaxReviewBodyLength + 1)},
+        {'parent_comment_id': 0},
+        {'parent_comment_id': '7001'},
+        {'pr_number': -1},
+        {'repo_owner': '..'},
+        {'seal': ''},
+      ]) {
+        expect(
+          () => GitHubReviewReplyRequest.fromJson({...base, ...bad}),
+          throwsFormatException,
+          reason: '$bad',
+        );
+      }
+    });
+
+    test(
+      'GitHubReviewReactionRequest and response round-trip and validate',
+      () {
+        const req = GitHubReviewReactionRequest(
+          seal: 'seal-1',
+          workspaceId: 'ws1',
+          repoId: 9001,
+          repoOwner: 'acme',
+          repoName: 'api',
+          commentId: 7001,
+        );
+        expect(
+          GitHubReviewReactionRequest.fromJson(req.toJson()).commentId,
+          7001,
+        );
+        for (final bad in <Map<String, Object?>>[
+          {'comment_id': 0},
+          {'comment_id': '7001'},
+          {'repo_name': '..'},
+          {'seal': ''},
+        ]) {
+          expect(
+            () =>
+                GitHubReviewReactionRequest.fromJson({...req.toJson(), ...bad}),
+            throwsFormatException,
+            reason: '$bad',
+          );
+        }
+        for (final status in GitHubReviewReactionStatus.values) {
+          final parsed = GitHubReviewReactionResponse.fromJson(
+            GitHubReviewReactionResponse(
+              status: status,
+              updatedSeal: 'seal-2',
+            ).toJson(),
+          );
+          expect(parsed.status, status);
+          expect(parsed.updatedSeal, 'seal-2');
+        }
+        expect(
+          () =>
+              GitHubReviewReactionResponse.fromJson(const {'status': 'maybe'}),
+          throwsFormatException,
+        );
+      },
+    );
+
+    test('GitHubReviewReplyResponse round-trips', () {
+      const resp = GitHubReviewReplyResponse(
+        posted: true,
+        commentId: 123,
+        updatedSeal: 'seal-2',
+      );
+      final parsed = GitHubReviewReplyResponse.fromJson(resp.toJson());
+      expect(parsed.posted, isTrue);
+      expect(parsed.commentId, 123);
+      expect(parsed.updatedSeal, 'seal-2');
+      expect(
+        GitHubReviewReplyResponse.fromJson(const {'posted': false}).commentId,
+        isNull,
+      );
+      expect(
+        () => GitHubReviewReplyResponse.fromJson(const {'comment_id': 1}),
+        throwsFormatException,
+      );
+    });
+
     test('GitHubReviewCommentsResponse round-trips', () {
       const resp = GitHubReviewCommentsResponse(
         results: [

@@ -2,285 +2,62 @@
 title: Drift og klienter
 description: Hvordan tynnklientarkitekturen i Control Center skiller en headless server fra skrivebords-, nett- og mobilklientene.
 slug: nb-NO/handbok/konsepter/drift
-sourceHash: 11de961add7554abea134e7576ae894f3b991c1a
+sourceHash: 3ef90227755aa403f788b44e445e7a61d9eb29bd
 ---
 
-Control Center er ikke ett program. Det er en **tynnklientarkitektur**: en
-headless server som eier dataene dine, og et sett klienter som tegner et
-grensesnitt over én enkelt RPC-tilkobling til den. Å forstå denne delingen
-forklarer hvorfor noe kjører der det gjør, og hva hver klient kan og ikke kan
-nå.
-
-## Serveren eier dataene
-
-En prosess som heter **`cc_server`** holder databasene — en liten `global.db`
-for tilstand på tvers av hele serveren, pluss én SQLite-fil per
-[arbeidsområde](/nb-NO/handbok/konsepter/arbeidsomrader/), åpnet lat — og
-kjører det langvarige arbeidet: pipeline-motorer, avstemmere, MCP-verktøyflaten
-og orkestreringlytteren. Alt som må overleve et vindu, eller som to klienter
-skal se identisk, bor der.
-
-Ingen klient åpner en databasefil selv. I stedet holder hver klient én
-**`RemoteRpcClient`** og utfører repo-operasjoner og abonnementer over den.
-Både direkte og reléerte økter krever et signert Noise-håndtrykk: den
-forhåndsdelt nøkkelen til den parede enheten autentiserer utvekslingen, mens
-ferske trafikknøkler krypterer hver økt. **En økt er ikke bundet til et
-arbeidsområde.** Dispatcheren er tilstandsløs: hvert arbeidsområde-avgrensede
-kall bærer sin egen `workspace_id` i argumentene, og et kall som utelater det,
-avvises.
-
-Det er med vilje, og det er det som lar to klienter på én server sitte i ulike
-arbeidsområder uten et serverlagret «gjeldende arbeidsområde» de kan være
-uenige om. Isolasjon håndheves i stedet per kall, i fire trinn:
-
-1. Operasjonen erklærer om den er arbeidsområde-avgrenset; er den det og ingen
-   `workspace_id` kom med, avvises kallet.
-2. Id-en som angis, må være et **registrert** arbeidsområde, sjekket før noe
-   åpner en database — ellers ville en ukjent id skape en tom
-   spøkelses-`workspace.db` ved hver forespørsel. En id som ikke finnes, er et
-   «ikke funnet».
-3. Kallers `WorkspaceRole` må oppfylle operasjonens minstekrav, utledet fra
-   typen: lesing krever gjest, endring krever medlem, destruktive operasjoner
-   krever admin.
-4. En operasjon som eksponerer repo-innhold, krever i tillegg en tilgang per
-   repo på nivået den erklærer — `none` / `read` / `review` / `write` — slik at
-   arbeidsområdemedlemskap aldri stilltiende gir flere rettigheter enn
-   kodeverten.
-
-Setningen som betyr noe: **å ha en paringsnøkkel er ikke tilgangsgrensen;
-medlemskap er det.**
-
-## Hvorfor dele det slik
-
-Tre press førte mot en server:
-
-1. **Én kilde til sannhet.** En skrivebordsapp og en telefon, eller en bærbar
-   og en stasjonær, bør se samme flåtetilstand. Hvis hver av dem eide sin egen
-   database, ville de gli fra hverandre. Én server gjør at hver klient leser de
-   samme levende dataene.
-2. **Nettet kan ikke betjene seg selv.** En nettleser kan ikke starte en
-   delprosess eller åpne en lokal fil, så et nettbygg kan aldri eie databasen
-   eller kjøre en agent. Det må snakke med en server som gjør det. I stedet for
-   å bygge en andre datasti kun for nettet, ble skrivebordsappen ført inn på
-   den samme stien.
-3. **Headless drift.** En server du kan kjøre på en liten boks — tilgjengelig
-   fra en telefon på toget eller en nettleser hvor som helst — er nyttigere enn
-   et GUI du må la stå åpent.
-
-Avveiningen er at serveren nå er en avhengighet: kjører den ikke, fungerer
-ingenting. Skrivebordsappens standardsvar på det er å **starte en selv**.
+Control Center er en hodeløs server, `cc_server`, pluss klienter som viser den. Hvor serveren kjører, avgjør hvor dataene dine ligger, hvor agenter utføres og hvem som kan nå den. Klientene endrer bare hvordan du ser på den.
 
 ## Klientene
 
-Fem klienter når serveren, hver med en annen form og tillitsprofil.
+| Klient | Hva det er | Kjører en server? |
+| --- | --- | --- |
+| **Skrivebordsapp** (macOS, Windows, Linux) | Hele appen | Valgfritt: den kan starte og overvåke én på samme maskin |
+| **Webapp** ([app.usectrl.dev](https://app.usectrl.dev), eller selvhostet) | Den samme appen i en nettleser | Nei: den kobler alltid til en server du kjører |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/), eller selvhostet) | Telefonappen, en installerbar webapp | Nei |
+| **MCP-klienter** | Editorer, CLI-er og andre agenter som bruker serverens [MCP-verktøy](/nb-NO/handbok/slik-gjor-du/mcp-server/) | Nei |
+| **Flåte-arbeidere** (`cc_worker`) | Ekstra maskiner som utfører jobber serveren leier ut til dem | Nei |
 
-### Skrivebordsappen
+Skrivebords- og webappene viser de samme skjermene. Noen få ting krever et innfødt vindu eller maskinens egne enheter, og forblir bare for skrivebordet: systemvarsler og lyder, den flytende fokusmodus-pillen, LAN-oppdagelse av servere, artikkelleseren i appen (bare macOS og Windows), og møtetilleggene rundt opptak (kjøre et sammendrag på nytt eller avbryte det, og ta opp fra en kalenderhendelse). Webappen tar fortsatt opp møter, fra mikrofonen din pluss en delt fane eller skjerm med lyd.
 
-Flutter-skrivebordsapplikasjonen (macOS, Windows, Linux) er fullklienten. Ved
-første oppstart spør den hvordan den skal kjøre, og husker deretter valget:
+Telefonappen er laget for å handle underveis: innboksen og godkjenninger, samtaler og kjøringer, saker, gjennomgang av pull-requester, planer og mål. Den har ingen terminaler, editorer eller rigger. Se [Bruk Control Center på telefonen](/nb-NO/handbok/slik-gjor-du/bruk-telefonen/).
 
-- **Lokal**: start og overvåk en `cc_server` på denne maskinen —
-  standardoppsettet, selvstendig og for én bruker. Skrivebordsappen starter
-  serveren, som eier databasen under app-support-roten og snakker med den over
-  loopback.
-- **Ekstern**: koble til en `cc_server` som kjører et annet sted, over en sikker
-  WebSocket. Dataene ligger på den serveren; denne skrivebordsappen er bare en
-  gjengiver.
+## Måter å kjøre den på
 
-I begge tilfeller erstatter den resulterende RPC-klienten appens dataleverandør,
-slik at hele brukergrensesnittet — hver skjerm, hver funksjon — leser og skriver
-gjennom serveren. Skrivebordsappen tar aldri på databasefilen direkte.
+**På skrivebordet ditt.** Velg **Kjør i denne appen** ved første oppstart. Skrivebordet starter sin egen `cc_server` og snakker med den over loopback. Du er servereier, agenter kjører på maskinen din, og serveren stopper når du avslutter appen. Ingenting å konfigurere.
 
-### Nettklienten
+**På en maskin som står på.** Kjør `cc_server` på en server, en hjemmeboks eller en sky-VM, som en binærfil eller en container, og koble skrivebord, nettlesere og telefoner til den. Arbeidet fortsetter mens den bærbare er lukket, og et team kan dele den. Agenter kjører på den maskinen, **Legg til arkiv** blar gjennom mappene dens, og en ekstern agent-CLI som Claude Code må være installert der. Se [Kjør en server uten skjerm](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/).
 
-Nettbygget er den samme Flutter-appen kompilert for å kjøre i en nettleser,
-hostet på [app.usectrl.dev](https://app.usectrl.dev), så det er ingenting å
-installere. En nettleser kan ikke starte en delprosess, så nettklienten er
-**alltid** ekstern: den ringer opp en `cc_server` over en kryptert
-WebSocket-økt og tegner hele skrivebordsgrensesnittet. Når den er tilkoblet,
-viser den de samme skjermene mot den samme flåten, fordi den bruker den samme
-koden over den samme RPC-en.
-Hullene er de få stedene som trenger en innebygd egenskap nettleseren ikke har —
-kvalitetslaget for møteopptak nedenfor er det viktigste, og varsler fra
-operativsystemet er et annet.
+**Begge.** Et skrivebord kan beholde en liste over servere og bytte mellom dem på stedet, under **Innstillinger → Server → Tilkobling og status**.
 
-Dette er hvorfor «ingen nedlasting» og «ingen server» er to forskjellige
-påstander. Nettklienten fjerner installasjonen; den fjerner ikke serveren. Det
-den ringer opp, kan være en `cc_server` på den samme bærbare maskinen —
-`ws://localhost:9030`, som ikke trenger sertifikat fordi nettlesere regner
-loopback som pålitelig — eller en på en annen maskin, som må være tilgjengelig
-over `wss://` med et sertifikat nettleseren stoler på. `cc_server` nekter å
-binde en adresse utenfor loopback uten TLS, så en ekstern server betyr enten
-serverens eget sertifikat, en TLS-avsluttende proxy, eller en tunnel eller VPN
-som skaffer ett.
+Den første personen som setter opp en server, er [serverens eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier): den som administrerer innstillingene på maskinnivå. På en maskin uten sandkasse starter bare servereierens agentkjøringer, med mindre eieren slår av sandkassing for alle.
 
-Selve nettpakken hostes separat fra serveren den snakker med. En frittstående
-`cc_server` betjener RPC-endepunktet, MCP-flaten og proksyene sine, men
-**ikke** en nettpakke — den statiske filstien finnes i serveren, men ingen
-webrot er konfigurert på den frittstående binærfilen, så den har ingenting å
-betjene på `/`. Den publiserte containeravbildningen `cc-webapp` er det som
-hoster nettpakken, og `scripts/build_web.sh` er det som bygger den. En server
-godtar bare nettleser-origins som står på `--allowed-origins`-listen, som
-standard er `https://app.usectrl.dev`, så egen hosting av nettpakken betyr å
-legge til dens origin.
+## Å nå en server
 
-Medier (avatarer, bilder i strømmen, PR-skjermbilder), opplastinger,
-sikkerhetskopier og HTTP/WebSockets for den innebygde editoren går gjennom den
-krypterte ressurskanalen, ikke lesbare offentlige HTTP-ruter; signerte stier
-krever fortsatt autorisasjon. Editor-frontenden er klarert og kjører på
-nettappens egen origin. Service Workeren dens ruter editorforespørsler gjennom
-den eksisterende krypterte økten til `cc_server`, som eier filene og
-code-server-backenden. Nettleseren trenger HTTPS eller en sikker
-loopback-kontekst for Service Workere. Native klienter bruker en
-kapabilitetsavgrenset loopback-fasade.
+En nettleser behandler `localhost` som pålitelig, så webappen når en server på samme maskin på `ws://localhost:9030` uten sertifikat. En server på en annen maskin må kunne nås over `wss://` med et sertifikat klienten stoler på: sitt eget, ett fra en reverse proxy, eller ett fra en tunnel eller et VPN. `cc_server` nekter å lytte utover loopback uten ett av disse. En telefon som ikke kan nå serveren direkte, går gjennom et relé som videresender kryptert trafikk det ikke kan lese.
 
-Bare [serverens eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier) kan åpne den innebygde code-server-editoren: den kjører på serveren som serverens egen bruker. En økt tilhører enheten og personen som åpnet den. Den åpnes med VS Codes arbeidsområdetillit på, så VS Code spør før den stoler på en mappe, og med automatiske oppgaver av. Alle andre beholder den innebygde enkeltfilredigeringen og filvisningene.
-
-### Telefonfølgesvenn (cc_remote)
-
-**Remote**-appen er en egen, lettere klient — en Flutter-nett-PWA på
-[remote.usectrl.dev](https://remote.usectrl.dev/). Den er med vilje **ikke**
-hele appen. Den kobler direkte når det er mulig, ellers gjennom et formidlet
-relé; begge veier krever ende-til-ende-kryptering. Den snakker en overveiende
-lesende del av verktøyflaten: les saker, meldinger og nyhetsstrømmen; send et
-svar eller oppdater en sak.
-
-En telefon er en **aktor med lavere privilegier** enn en lokal agent. En
-verktøypolicy med standardavvisning, en øktkapabilitet som stenger privilegerte
-operasjoner (for eksempel parring) ute fra en følgesvennklient, sjekkene av
-rolle og repo-tilgang per kall beskrevet ovenfor, og hastighetsbegrensning
-hindrer at en godkjent (eller lekket) parring blir full fjernstyring.
-Transportkryptering gir ingen rettigheter. Se
-[Fjernstyring og mobil](/nb-NO/handbok/konsepter/fjernstyring/) for hele
-sikkerhetsmodellen.
-
-### MCP-klienter
-
-Eksterne verktøy — editorer, andre agenter, CLI-er — som snakker Model Context
-Protocol, kobler til serverens MCP-flate og bruker det typede
-verktøyregisteret. Dette er den programmerbare integrasjonsveien; det er ikke et
-GUI. Se [Bruk MCP-serveren](/nb-NO/handbok/slik-gjor-du/mcp-server/) og
-[MCP-verktøyreferansen](/nb-NO/handbok/referanse/mcp-verktoy/).
-
-### Flåteutførere (cc_worker)
-
-En **`cc_worker`** er en headless ren Dart-binærfil som pares med en
-`cc_server`, erklærer vertens kapabiliteter og henter leide jobber for
-utførelse. Den strømmer prosesshendelser tilbake over den samme RPC-en og
-holder **ingen varig tilstand**: ingen database, ingen autentisering, ingen
-godkjenninger, ingen budsjetter — de forlater aldri `cc_server`. En worker er
-en lem, ikke en ekstra hjerne. Én autoritativ server, N dumme lemmer; det
-finnes ingen konsensus, ingen trafikk worker til worker.
-
-Leaset utførelse er fortsatt bare lease-infrastruktur. `agentRun` er den eneste
-typen som kjører en ekte kommando (`CC_JOB_COMMAND`, eller en ekkoet prompt
-hvis ingen ble oppgitt). `pipelineStep`, `codeIndex`, `goldenRender`,
-`benchmark` og `evalBatch` utfører foreløpig en sondering med `git --version` /
-`rev-parse HEAD`, slik at strømmestien blir prøvd uten å late som om disse
-jobbene kjørte.
-
-Det den annonserer, er operativsystemet, CPU-arkitektur, antall kjerner, RAM, om
-et Flutter-SDK er tilgjengelig, og hvilke sandkasse-backender verten har (ingen
-på Windows). En dedikert worker annonserer også alltid `alwaysOn` og
-`acceptsParallel`, og det er disse planleggeren legger til grunn når den
-plasserer etter strategien fest → foretrekk → fordel. Det finnes ingen GPU- eller
-ML-sondering.
-
-En enslig skrivebordsinstallasjon merker ingenting av dette, fordi vanlig
-utsending ikke går gjennom flåten i det hele tatt. Det _finnes_ en implisitt
-worker i prosessen, registrert for serververten, men det er en
-registreringssøm uten kjørere koblet til — en jobb som faktisk plasseres på den
-lokale workeren, mislykkes i stedet for å kjøre. I dag er det bare en ekte
-`cc_worker` som utfører leide jobber.
+Uansett vei er hver klients økt ende-til-ende-kryptert med serveren. En klient autentiserer seg med enhetslegitimasjonen den fikk da den ble paret eller innløste en invitasjon, og husker serverens identitetsfingeravtrykk. Endrer den identiteten senere, nekter klienten å koble til. Å ha en enhetslegitimasjon er ikke tilgang til et arbeidsområde: medlemskap er det. Se [Fjernstyring og mobil](/nb-NO/handbok/konsepter/fjernstyring/).
 
 ## Hva kjører hvor
 
-| Ansvarsområde                                  | Server (`cc_server`)       | Flåteutfører (`cc_worker`)   | Skrivebordsklient | Nett-/telefonklient              |
-| ---------------------------------------------- | -------------------------- | ---------------------------- | -------------- | -------------------------------- |
-| Databaser (Drift/SQLite)                       | eier dem                   | —                            | —              | —                                |
-| Autentisering, godkjenninger, budsjetter, identitet | eier dem               | —                            | —              | —                                |
-| Pipelines, avstemmere, orkestreringlytter      | kjører det                 | —                            | —              | —                                |
-| MCP-verktøyflate                               | betjener den               | —                            | —              | —                                |
-| Agentutførelse                                 | kjører det (eller leaser det ut) | utfører leide jobber   | —              | —                                |
-| UI-gjengivelse                                 | —                          | —                            | full           | full (nett) / mest lesing (telefon) |
-| Møteopptak (mikrofon + møtelyd)                | —                          | —                            | innebygd opptak | bare nett, via skjermdelingslyd  |
-| Leverandørpålogginger (GitHub, Google, Linear) | kjører og lagrer dem       | —                            | —              | —                                |
+| Ansvarsområde                                  | Server (`cc_server`)       | Flåtearbeider (`cc_worker`) | Klienter                               |
+| ---------------------------------------------- | -------------------------- | -------------------------- | -------------------------------------- |
+| Databaser, filer og sikkerhetskopier           | eier dem                   | —                          | —                                      |
+| Personer, roller, godkjenninger og budsjetter  | eier dem                   | —                          | —                                      |
+| Agenter, pipelines og tidsplaner               | kjører dem                 | utfører leide jobber       | —                                      |
+| Leverandørpålogginger (GitHub, Google, Linear) | kjører og lagrer dem       | —                          | åpner nettleseren                      |
+| Møteopptak (mikrofon og møtelyd)               | transkriberer og oppsummerer | —                        | tar opp                                |
 
-De to nivåene bruker ikke samme sandkasse. `cc_server` pakker kjøringene den
-utfører selv, inn i vertens OS-sandkasse der en backend finnes — Seatbelt på
-macOS, bubblewrap på Linux og WSL2. På Windows, eller uten `bwrap` og `socat`, starter den bare kjøringene serverens eier står ansvarlig for og avviser alle andres, med mindre eieren startet den med `--sandbox off`, som kjører alle medlemmers agenter uten begrensning. **`cc_worker` bruker ingen sandkasse i
-det hele tatt.** Den annonserer en `sandbox`-kapabilitet, slik at serveren kan
-plassere jobber etter plattform, men ingenting i workeren tar den i bruk: en
-leaset jobb startes direkte, begrenset av miljøet til leasen og worktreet den
-fikk. Å lease ut arbeid flytter derfor utførelsen utenfor sandkassen, selv på
-en vert som har en. Se
-[Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/) for
-hva som begrenser en kjøring i hvert tilfelle.
-
-Leverandørpålogginger fullføres på serveren, via dens egne apper eller via
-[Control Center Connect](/nb-NO/handbok/referanse/connect/), en valgfri tjeneste
-som kjører leverandørens OAuth for servere uten egne apper. Connect gir tilbake
-en legitimasjon som bare denne serveren kan bruke, og ser aldri innholdet i
-repoer. Klienter åpner bare nettleseren og sender, ved en pålogging via Connect,
-tilbake koden den viser.
-
-Møteopptak skjer på en klient, fordi det trenger en mikrofon og møtets lyd — en
-server i et skap kan ikke ta opp samtalen din. Opptaket oppsummeres deretter av
-serverens pipeline, og notatene lagres der hver klient kan lese dem.
-
-Nettklienten tar også opp, noe tabellens form kan skjule: den fanger
-mikrofonen pluss et lydspor for skjermdeling i nettleseren og strømmer 16 kHz
-PCM til serveren. Den _krever_ dette lydsporet, og feiler derfor eksplisitt der
-nettleseren ikke tilbyr ett. Det som virkelig bare finnes på
-skrivebordet, er kvalitetslaget rundt opptaket — ekkoutnulling på signalnivå
-via den innebygde prosessoren, inngangsnivåmåleren og advarselen om død
-mikrofon, å kjøre en oppsummering på nytt, å avbryte behandling og kalenderens
-handling for opptak og kobling.
-
-## Parring og tillit
-
-Hver klient bruker en **forhåndsdelt nøkkel** som legges inn én gang, til å
-autentisere sitt signerte Noise-håndtrykk med `cc_server`, også over loopback og
-reléet:
-
-- Skrivebordsappen i lokal modus genererer en fersk nøkkel ved hver oppstart og
-  gir den til den startede serveren via miljøet, slik at ingenting hemmelig
-  lagres på skrivebordet.
-- Eksterne klienter (ekstern skrivebordsapp, nett, telefon) bruker en nøkkel
-  utstedt av serverens paringsflyt eller `pair`-kommando. Native klienter bruker
-  OS-nøkkelringen; nettleserklienter lagrer paringen sin lokalt.
-
-Klienten kontrollerer serverens signerte identitet mot sin lagrede
-fingeravtrykk-pin. Ved første tilkobling bør du verifisere det fingeravtrykket
-gjennom en klarert QR-kode eller en annen klarert kanal: en signert
-førstekontakt alene kan ikke autentisere hvem som skaffet nøkkelen. Hvis
-identiteten endres, svikter klienten lukket; par på nytt gjennom en klarert
-kanal i stedet for å ignorere avviket. Klartekst-RPC aksepteres ikke. TLS trengs fortsatt for nettleser-origins, oppstart og offentlige
-metadata; `--insecure` påvirker serverens ytre lytter, ikke den påkrevde
-krypterte økten.
-
-Tilbakekalling er **umiddelbar**, ikke utsatt. Serveren overvåker tabellen over
-parede enheter og avslutter enhver åpen økt der enheten har forlatt det aktive
-settet, innen sekunder — både på den direkte WebSocket-stien og på relé-stien.
-Du trenger ikke vente på at enheten kobler til på nytt for å kutte den.
-
-Når nøkkelen kommer via en lenke — på telefonen eller i en nettleser — ligger
-den i **URL-fragmentet**, delen etter `#` som nettlesere ikke sender i
-forespørselen til sideverten. Sidens JavaScript kan likevel lese det, så stol på
-den verten og hold lenken hemmelig. Nettklienten har også et
-tilkoblingsskjema, der du limer inn en server og en nøkkel direkte, og en
-invitasjonskode, som den løser inn mot en legitimasjon utstedt bare for den
-nettleseren.
+En flåtearbeider sandkasser ikke jobbene den kjører, og vanlig agentutsending går ikke gjennom flåten. Se [Kjør en flåtearbeider](/nb-NO/handbok/slik-gjor-du/kjor-fleet-worker/).
 
 ## Relaterte konsepter
 
-- [Arbeidsområder og isolasjon](/nb-NO/handbok/konsepter/arbeidsomrader/): hvorfor hvert RPC-kall bærer sin egen arbeidsområde-id, og hvordan databasedelingen gjør isolasjonen strukturell
-- [Arkitektur](/nb-NO/handbok/konsepter/arkitektur/): hvordan kodebasen er strukturert rundt serveren og klientene
-- [Fjernstyring og mobil](/nb-NO/handbok/konsepter/fjernstyring/): parring av telefon og sikkerhetsmodellen
+- [Arkitektur](/nb-NO/handbok/konsepter/arkitektur/): hvor data og legitimasjonsopplysninger ligger, og hva som forlater serveren
+- [Arbeidsområder og isolasjon](/nb-NO/handbok/konsepter/arbeidsomrader/)
+- [Fjernstyring og mobil](/nb-NO/handbok/konsepter/fjernstyring/)
 
 ## Relaterte veiledninger
 
-- [Kjør en headless server](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/): start `cc_server` og par en klient
-- [Koble til en ekstern server](/nb-NO/handbok/slik-gjor-du/koble-til-ekstern-server/): pek skrivebords- eller nettklienten mot en server et annet sted
-- [Koble til en enhet](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/): legg til en telefon, en ny nettleser eller en annen skrivebordsapp
-- [Kjør en flåteworker](/nb-NO/handbok/slik-gjor-du/kjor-fleet-worker/): legg til en `cc_worker` som henter leide jobber
+- [Kjør en headless server](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/)
+- [Koble til en ekstern server](/nb-NO/handbok/slik-gjor-du/koble-til-ekstern-server/)
+- [Koble til en enhet](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/)
+- [Kjør en flåteworker](/nb-NO/handbok/slik-gjor-du/kjor-fleet-worker/)

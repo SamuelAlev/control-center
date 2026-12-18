@@ -2,7 +2,7 @@
 title: Avaliações e qualidade
 description: Suites de avaliação e campanhas de skills fixadas a revisões, e como interpretar as suas evidências.
 slug: pt-PT/manual/conceitos/avaliacoes-e-qualidade
-sourceHash: b9a6769a12328e128f46d51deb2ac66dd401e00f
+sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
 ---
 
 **Observabilidade → Qualidade** contém tanto suites de avaliação de tarefa única
@@ -18,21 +18,9 @@ modo, uma preparação opcional, uma fixture opcional com um SHA fixado e uma
 lista de avaliadores. Os avaliadores são deterministas em primeiro lugar; um
 juiz com rubrica de LLM cobre o que essas verificações não conseguem expressar.
 
-Cinco suites iniciais são inicializadas quando um espaço de trabalho é criado.
-Abrangem propostas de orquestração, uma revisão que encontra um bug semeado, o
-modo Plano a permanecer só de leitura, o modo Plano a produzir um plano e uma
-ida e volta de um ticket. A inicialização escuta `WorkspaceCreated`
-(publicado por `workspace.create`), ignora um nome que já existe e não
-preenche retroativamente espaços de trabalho mais antigos.
+Cinco suites iniciais são inicializadas quando um espaço de trabalho é criado. Abrangem propostas de orquestração, uma revisão que encontra um bug semeado, o modo Plano a permanecer só de leitura, o modo Plano a produzir um plano e uma ida e volta de um ticket. Os espaços de trabalho mais antigos não são preenchidos retroativamente.
 
-### Onde aparecem
-
-**Observabilidade → Qualidade** (`/workspaces/<id>/observability`) lista cada
-suite do espaço de trabalho.
-
-Crie, liste, edite e elimine suites através de `evals.upsertSuite`,
-`evals.deleteSuite` e `evals.watchSuites`. O separador Qualidade é a lista;
-essas operações são o editor.
+O separador Qualidade lista cada suite com as suas execuções recentes. O servidor não consegue executar uma suite: **Executar** termina com «Não foi possível executar a suite».
 
 ## Campanhas de skills
 
@@ -45,107 +33,30 @@ normal. O [guia de
 skills](/pt-PT/manual/guias/gerir-skills/#avaliar-uma-skill) explica como
 escolher uma comparação e autorizar uma execução com orçamento.
 
-As evidências pertencem a um **hash exato do pacote inteiro**: `SKILL.md`,
-metadados, scripts, referências e recursos. O servidor captura pacotes imutáveis
-já analisados e fixa o conjunto de tarefas, o adaptador, o identificador do
-fornecedor/modelo nativo, o protocolo, os esquemas de ferramentas e o inventário
-de ambiente. As campanhas nativas do Claude fixam também a conta gerida e a
-versão observada da CLI. Editar uma referência invalida as evidências atuais
-mesmo que o `SKILL.md` não tenha mudado. Um alias de modelo registra o que foi pedido, não pesos imutáveis
-do fornecedor.
+As evidências pertencem a um **hash exato do pacote inteiro**: `SKILL.md`, metadados, scripts, referências e recursos. O servidor também fixa o conjunto de tarefas, o adaptador, o fornecedor e o modelo. Editar uma referência invalida as evidências atuais mesmo que o `SKILL.md` não tenha mudado. Um alias de modelo regista o que foi pedido, não pesos imutáveis do fornecedor.
 
-Cada tentativa recebe contexto, home e estado de fixture novos. Os braços
-emparelhados usam a mesma política e as mesmas condições de tarefa, exceto pela
-intervenção de skill declarada. Alvo ausente significa que os metadados e
-ficheiros do candidato não estão disponíveis, e não que todas as instruções ou
-skills de segundo plano foram removidas. Os prompts de tarefa não devem nomear o
-candidato numa comparação de descoberta normal.
+Cada tentativa recebe contexto, home e estado de fixture novos. Os braços emparelhados usam a mesma política e as mesmas condições de tarefa, exceto pela intervenção de skill declarada. Alvo ausente significa que os metadados e ficheiros do candidato não estão disponíveis, e não que todas as instruções ou skills de segundo plano foram removidas.
 
-O servidor detém a autorização, a execução, os orçamentos e a persistência do
-espaço de trabalho. Os clientes escolhem as definições e mostram as evidências. O
-progresso sobrevive a reconexões; o cancelamento mantém resultados parciais, e um
-reinício marca o trabalho inacabado como interrompido em vez de repetir
-silenciosamente chamadas pagas. Estas campanhas não fornecem o contrato separado
-de executor para suites de avaliação arbitrárias.
+O progresso sobrevive às reconexões; o cancelamento mantém os resultados parciais, e um reinício marca o trabalho não concluído como interrompido, em vez de repetir silenciosamente chamadas pagas.
 
 ## Ler as evidências com cautela
 
-- **Os resultados decidem a correção.** Verificadores tipados e independentes
-  verificam artefactos e o comportamento resultante, não a afirmação do agente
-  de que teve sucesso. As respostas esperadas ficam fora do cerco do candidato;
-  o código gerado é avaliado numa cópia contida em separado.
-- **Carregamento e utilidade são coisas distintas.** Disponibilidade,
-  carregamentos de corpo e referências e utilização observada de scripts
-  explicam a execução. Ler um ficheiro não prova que o modelo seguiu as suas
-  instruções; o acesso não observável permanece desconhecido.
-- **Mantenha a linha de base emparelhada.** Uma execução bem-sucedida do
-  candidato, por si só, não estabelece benefício. Inclua tentativas em que uma
-  skill disponível foi ignorada, tentativas falhadas e os respetivos custos; não
-  guarde apenas a melhor repetição.
-- **As repetições não são tarefas novas.** Os relatórios agrupam a incerteza por
-  tarefa. Amostras pequenas, cobertura em falta, deriva de identidade e gasto
-  desconhecido não podem justificar uma recomendação de adoção. Uma campanha
-  concluída pode ainda ser inconclusiva; não conseguir mostrar melhoria não é
-  prova de equivalência ou regressão.
-- **Inspecione regressões individuais.** Ganhos agregados não devem esconder uma
-  tarefa prejudicada ou um efeito secundário não autorizado. Análises de
-  segurança, observações de segurança em tempo de execução e utilidade
-  permanecem separadas; uma execução mais barata não compensa evidências em
-  falta de qualidade ou segurança.
-- **Não agregue resultados incompatíveis.** Outro modelo, harness, política,
-  fixture ou combinação de skills é outra configuração. Mantenha as evidências
-  de transferência e composição guardadas separadas dos casos de desenvolvimento.
+- **Os resultados decidem a correção.** Verificadores independentes verificam artefactos e o comportamento resultante, não a afirmação do agente de que teve sucesso.
+- **Carregamento e utilidade são coisas distintas.** Ler um ficheiro não prova que o modelo seguiu as suas instruções; o acesso não observável permanece desconhecido.
+- **Mantenha a linha de base emparelhada.** Uma execução bem-sucedida do candidato, por si só, não estabelece benefício. Conte as skills ignoradas, as tentativas falhadas e os respetivos custos; não guarde apenas a melhor repetição.
+- **As repetições não são tarefas novas.** Amostras pequenas, cobertura em falta, deriva de identidade e gasto desconhecido não podem justificar a adoção de uma revisão. Uma campanha concluída pode ainda ser inconclusiva; não conseguir mostrar melhoria não é prova de equivalência ou regressão.
+- **Inspecione regressões individuais.** Ganhos agregados não devem esconder uma tarefa prejudicada ou um efeito secundário não autorizado. Uma análise de segurança, a segurança em tempo de execução e a utilidade são evidências separadas.
+- **Não agregue resultados incompatíveis.** Outro modelo, harness, política, fixture ou combinação de skills é outra configuração.
 
-Os nove corpora-piloto redigidos localmente contêm 108 entradas de tarefa entre
-utilidade, encaminhamento/segurança específicos de família e
-transferência/composição guardadas. Escolha uma família que corresponda ao
-propósito da skill. Soluções de referência e saídas sabidamente más testam os
-verificadores; estas fixtures não são uma reprodução de um benchmark público,
-nem evidência de que qualquer skill instalada seja útil. Execuções de fumo da
-implementação com respostas do fornecedor pré-programadas não são medições de
-qualidade de skills em modelos reais.
+Os conjuntos de tarefas incluídos são nove pilotos criados localmente que cobrem utilidade, encaminhamento e segurança de algumas famílias de skills, bem como transferência e composição em casos reservados. Escolha um que corresponda à finalidade da skill. Não são um benchmark público, nem prova de que alguma skill instalada é útil.
 
 ## Limites de execução e de evidências
 
-O **harness integrado** controlado e o adaptador **Claude Code** são suportados.
-O isolamento e credenciais ativas têm de passar antes da execução. Os
-fornecedores integrados exigem suporte de ferramentas, limites de tokens e preços
-documentados; o **Codex OAuth** autentica a própria conta em vez de exigir uma
-chave de API da OpenAI separada. O **Claude Code** usa a conta gerida
-predefinida, um ID de modelo concreto e o seu relatório de custo equivalente à
-API.
-
-O **Claude Code** e o **Codex OAuth** usam um **limite de paragem de utilização**:
-uma chamada em curso pode ultrapassar o orçamento, e depois as chamadas seguintes
-param. Isto não é gasto de subscrição faturado nem um teto de fatura rígido. Os
-fornecedores com chave de API mantêm reservas conservadoras antes da chamada.
-Gasto observado desconhecido interrompe novas chamadas em todos os adaptadores;
-cobertura incompleta permanece parcial ou inconclusiva.
-
-O **Claude** executa o seu ciclo nativo de modelo num diretório privado do
-controlador, com ferramentas integradas e skills de ambiente desativadas. As suas
-únicas ferramentas são a ponte MCP autenticada e pertencente ao servidor para o
-mesmo convidado confinado usado pelo harness integrado. As credenciais permanecem
-fora desse convidado. Uma identidade de CLI ou superfície de ferramentas alterada
-invalida a tentativa em vez de trocar de executor silenciosamente. Avaliação de
-frota e Windows não são suportados. Uma sonda Git bem-sucedida do worker ou um
-eco de prompt não conta como avaliação.
-
-O isolamento no macOS nega a rede do convidado e o acesso ao sistema de ficheiros
-externo, bloqueia o desprendimento de processos, limita CPU/ficheiros/saída e
-limpa descendentes próprios, mas **não impõe uma quota rígida de memória**. O
-Linux exige bubblewrap e aplica um limite de espaço de endereçamento. A validação
-inicial do isolamento exercitou o macOS, não o Linux. O isolamento em falta nunca
-recorre a uma shell do anfitrião. As credenciais do fornecedor ficam no servidor,
-fora das ferramentas do convidado.
-
-As evidências das tentativas são ocultadas e limitadas a 256 KiB; uma exportação
-é limitada a 16 MiB. Exportações grandes mantêm resumos compactos de resultado e
-custo de todas as tentativas admitidas e relatam explicitamente o conteúdo de
-rastreio omitido ou resumido. Nem uma exportação nem um relatório contêm um
-pacote completo de reprodução do código-fonte privado. As verificações de
-segurança sintéticas não estabelecem resistência real à exfiltração, não
-sobrepõem a quarentena nem certificam uma skill como segura.
+- Os adaptadores **harness integrado** e **Claude CLI** são suportados. Os workers da frota e o Windows não.
+- Cada tentativa é executada num convidado confinado, sem rede e sem acesso fora do seu fixture; as credenciais dos fornecedores ficam no servidor. Um anfitrião sem contenção recusa executar em vez de recorrer a uma shell do anfitrião. O macOS **não impõe uma quota rígida de memória**; o Linux exige bubblewrap.
+- O Claude CLI executa com as suas próprias ferramentas e skills de ambiente desativadas, alcançando o convidado apenas através da ponte do Control Center. Uma versão alterada da CLI ou uma superfície de ferramentas alterada invalida a tentativa.
+- A evidência das tentativas é redigida e limitada a 256 KiB; uma exportação é limitada a 16 MiB e não é uma reprodução completa de fontes privadas.
+- As verificações de segurança sintéticas não provam resistência a exfiltração real, não anulam uma quarentena nem certificam uma skill como segura.
 
 ## Conceitos relacionados
 
@@ -156,3 +67,4 @@ sobrepõem a quarentena nem certificam uma skill como segura.
 - [Barreiras](/pt-PT/manual/conceitos/barreiras/): o dial de autonomia
 - [Gerir custos e orçamentos](/pt-PT/manual/guias/gerir-custos/): os gastos registados
   em paralelo com uma execução
+- [Leia a Observabilidade](/pt-PT/manual/guias/observabilidade/): onde fica o separador **Qualidade**

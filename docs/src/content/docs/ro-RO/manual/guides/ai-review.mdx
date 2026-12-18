@@ -2,56 +2,21 @@
 title: Folosește revizuirea bazată pe IA
 description: Rulează pipeline-ul pr_review pe un PR, citește constatările și verdictul, apoi publică revizuirea pe GitHub.
 slug: ro-RO/manual/ghiduri-practice/revizuire-ia
-sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
+sourceHash: ad7d5682a1d9750660e9645961935541a0ece487
 ---
-
-Acest ghid îți arată cum să pui agenți recenzori să revizuiască un pull request și
-cum să publici rezultatul pe GitHub.
 
 ## Pornește o revizuire IA
 
-1. Deschide PR-ul și mergi la tab-ul **Prezentare**
-2. Deschide meniul derulant ⋯ din rândul de acțiuni și alege **Întreabă AI**
+1. Deschide PR-ul
+2. Deschide meniul PR-ului din bara de titlu, după breadcrumb, alege **Întreabă AI** și selectează un nivel: **Luminos**, **Echilibrat** sau **Temeinic**
 
-Elementul apare doar cât timp PR-ul este deschis — este o acțiune dinaintea
-fuziunii. Același buton este oferit ca **Întreabă AI** în starea goală a tab-ului
-**Revizuire**, înainte să existe vreo revizuire.
+Doar un PR deschis poate fi revizuit.
 
-Control Center pornește pipeline-ul predefinit `pr_review` și deschide tab-ul
-**Revizuire** al PR-ului, ca să îl poți urmări. Pipeline-ul:
+Control Center pornește pipeline-ul predefinit `pr_review` și deschide tab-ul **Revizuire** al PR-ului, ca să îl poți urmări.
 
-1. Deschide spațiul de revizuire propriu al PR-ului, al cărui worktree izolat are
-   PR-ul extras la ref-ul său de vârf
-2. Distribuie recenzenții pentru nivelul de revizuire al spațiului de lucru —
-   trei implicit (agenții predefiniți **qa**, **architect** și **engineer**, în
-   paralel). Nu există detectare de limbaj sau domeniu
-3. Ia o a doua privire, într-un fir de conversație numit **Gap review**, asupra fișierelor modificate pe care primii recenzenți nu le-au deschis. Se rulează când aceștia nu au depus nimic, la o revizuire `thorough` și la o revizuire `balanced` care a lăsat fișiere necitite
-4. Pune agentul lider (CEO) să verifice fiecare constatare în raport cu codul (confirmând-o, respingând-o sau marcând-o ca reparată)
-5. Pune alt agent să verifice, într-un fir de conversație numit **Second check**, constatările critice și majore pe care le-a respins agentul lider. O constatare care se susține redevine deschisă
-6. Pune agentul lider să consolideze ce rămâne într-o parcurgere ghidată
-7. Finalizează: sortează constatările în grupe de consens și calculează
-   verdictul. Când asocierea ajunge la `awaiting approval`, **Publică pe GitHub**
-   apare în tab-ul Revizuire
+Nivelul implicit al spațiului de lucru se setează la **Setări → Spațiu de lucru → General**, pe cardul **Politică spațiu de lucru**. Vezi [Revizuirea cu AI](/ro-RO/manual/concepte/revizuire-ia/) pentru ce raportează fiecare nivel și cum se calculează verdictul.
 
-O revizuire care nu găsește nimic durează puțin mai mult decât înainte: este raportată ca fără probleme doar după ce și a doua privire nu găsește nimic.
-
-Cât de profund merge revizuirea este **nivelul de revizuire** al spațiului de
-lucru — `light` (un recenzent), `balanced` (trei, implicit) sau `thorough` (toți
-cinci, adăugând specialiștii de securitate și performanță) — setat în
-**Setări → Spațiu de lucru → General**, pe cardul **Politică spațiu de lucru**.
-Un nivel mai ușor înregistrează exact la fel de multe constatări; raportează mai
-puține dintre ele din start.
-
-Toți recenzenții publică în singurul spațiu de revizuire al PR-ului, ceea ce face
-constatările lor comparabile. Vezi
-[Revizuire IA](/ro-RO/manual/concepte/revizuire-ia/) pentru cum se leagă piesele.
-
-`pr_review` vine doar cu un trigger manual. Ca să pornească la fiecare PR
-publicat, adaugă singur un trigger — vezi
-[Trimite agenți revizori](/ro-RO/manual/ghiduri-practice/trimite-agenti-revizori/). Poți
-porni una și chiar din GitHub, fără trigger de pipeline: menționează botul
-serverului pe PR sau adaugă eticheta `ai-review` — vezi
-[Vorbește cu Control Center dintr-un PR GitHub](/ro-RO/manual/ghiduri-practice/conversatii-pr-github/).
+`pr_review` vine doar cu un trigger manual. Ca să pornească la fiecare PR nou, adaugă singur un trigger; vezi [Trimite agenți revizori](/ro-RO/manual/ghiduri-practice/trimite-agenti-revizori/). Poți porni una și direct din GitHub, fără trigger de pipeline: menționează botul serverului pe PR sau adaugă eticheta `ai-review`, vezi [Vorbește cu Control Center dintr-un PR GitHub](/ro-RO/manual/ghiduri-practice/conversatii-pr-github/).
 
 Dacă o notificare spune că o revizuire rulează deja pentru acest pull request,
 una este deja în curs; rămâi în tab-ul **Revizuire** sau deschide
@@ -59,109 +24,28 @@ una este deja în curs; rămâi în tab-ul **Revizuire** sau deschide
 
 ## Citește constatările
 
-Recenzenții înregistrează constatările ca **noduri de revizuire** în spațiul de
-revizuire. Fiecare conține:
+Tab-ul **Revizuire** arată raportul liderului alături de lista de constatări, pe care o poți filtra după tip și stare. Raportul se deschide cu verdictul, **Ship**, **Hold** sau **Block**; vezi [Verdictul](/ro-RO/manual/concepte/revizuire-ia/#verdictul) pentru cum se calculează.
 
-| Câmp           | Descriere                                                     |
-| -------------- | ------------------------------------------------------------- |
-| Tip            | `bug`, `suggestion`, `recommendation`, `question` sau `ticket` |
-| Prioritate     | P0 (critic) → P3 (minor)                                      |
-| Categorie      | `security`, `stability`, `data_integrity`, `correctness`, `performance` sau `maintainability` |
-| Fișier și linie | Unde este ancorată constatarea                                |
-| Cod original   | Codul la care se referă constatarea                           |
-| Cod sugerat    | Remedierea propusă                                            |
-| Încredere      | Cât de sigur este recenzentul                                 |
-| Stare          | `open` → `consensus-ready` → `resolved` sau `dismissed`       |
+Când doi recenzenți notează foarte diferit aceeași linie, un anunț de dezacord între recenzenți apare deasupra listei de constatări. Citește-le pe acelea mai întâi: acolo judecata ta valorează cel mai mult.
 
-O constatare ajunge la **consensus-ready** doar când un recenzent _coleg_ o
-confirmă. Un agent nu își poate confirma propria constatare, așa că opinia unui
-singur recenzent nu avansează niciodată de una singură.
+Când pull request-ul se mișcă după revizuire, un banner spune **Această revizuire este învechită**. **Revizuiește din nou** rulează o nouă trecere care înregistrează doar ce introduc noile commit-uri, iar raportul spune ce a fost rezolvat, adăugat și rămâne deschis de la ultima revizuire.
 
-Tab-ul **Revizuire** afișează lista de constatări, filtrabilă după tip și stare,
-cu o comutare pentru constatările respinse, lângă artefactul publicat de agentul
-care consolidează. Vederea deterministă — cohorte, tabloul de bord cu mai multe
-axe, diff-urile de contract și vizuale — este calculată pe server, dar nu are
-nicio suprafață în aplicație; vezi
-[Calculul revizuirii](/ro-RO/manual/ghiduri-practice/calculul-revizuirii/) pentru ce produce trecerea.
+## Acționează asupra constatărilor
 
-## Verifică panoul de dezacorduri
-
-Când doi recenzenți ancorează constatări la același fișier și aceeași linie, dar
-le notează foarte diferit — priorități la două sau mai multe niveluri distanță
-sau unul o numește `bug` în timp ce celălalt o numește `suggestion` — un panou de
-dezacorduri apare deasupra listei de constatări. Citește-le pe acelea mai întâi:
-acolo diverg opiniile recenzenților și acolo judecata ta valorează cel mai mult.
-
-## Citește verdictul
-
-Când agentul lider finalizează, calculează un **verdict**:
-
-| Verdict   | Semnificație                                   |
-| --------- | ---------------------------------------------- |
-| **Ship**  | Nu s-a găsit nimic blocant                     |
-| **Hold**  | Probleme care ar trebui rezolvate înainte de fuziune |
-| **Block** | Probleme critice care trebuie reparate         |
-
-Verdictul poartă un scor de încredere agregat și numărători de constatări per
-prioritate.
-
-Secțiunile **Before merging** și **Fit** din parcurgerea ghidată sunt recomandările agentului lider: ce ar rezolva mai întâi și dacă modificarea face ceea ce spune descrierea ei. Ele nu schimbă verdictul.
-
-Axele revizuirii se adaugă apoi la el și îl pot face doar **mai** sever. O axă cu
-poartă care eșuează forțează **Block**; o axă cu poartă care nu a putut fi
-finalizată (`partial`) sau nu a putut rula deloc (`unavailable`) forțează cel
-puțin **Hold**. Absența dovezilor nu trece niciodată o poartă.
+- **Trimite _n_ constatări agentului** scrie o cerere de remediere pentru constatările deschise critice, majore și minore, sau pentru cele bifate, într-o conversație cu agentul din spațiul PR-ului. Citește-o sau modific-o, apoi trimite-o: agentul remediază constatările pe ramura PR-ului și face push
+- **Comentează _n_ selectate** postează constatările bifate ca comentarii inline, fără verdict
 
 ## Publică revizuirea pe GitHub
-
-Publicarea este un pas separat, condiționat în mod deliberat de utilizator.
-Pipeline-ul `pr_review` păstrează revizuirea în Control Center; nu o postează pe
-GitHub.
 
 1. În tab-ul **Revizuire**, așteaptă până când apare **Publică pe GitHub**
 2. Apasă **Publică pe GitHub**
 
-Control Center trimite **o singură** revizuire GitHub. Constatările deja rezolvate
-sau respinse sunt sărite. Butonul include fiecare constatare deschisă rămasă.
-(Instrumentul MCP `publish_review_to_github` folosește implicit doar constatările
-confirmate de colegi.) Cele care poartă o ancoră de fișier și linie devin
-comentarii inline; tot restul se pliază în corpul rezumatului.
-Pe GitHub, revizuirea poartă verdictul: **Ship** aprobă pull request-ul,
-**Block** la o constatare critică cere modificări, iar tot ce se află între ele
-este un comentariu. O notificare afișează apoi **Publicat**.
-
-Revizuirea aparține AI-ului, așa că o postează botul Control Center, nu tu. Botul acționează în limitele a ceea ce poți face tu pe depozit, iar @-mențiunile din constatări sunt neutralizate, astfel încât postarea să nu notifice pe nimeni. Pe aplicația comună Control Center Connect, revizuirea este trimisă de Connect însuși, ceea ce cere să ai acces de push la depozit.
-
-Dacă GitHub respinge o ancoră inline pentru că linia nu face parte din diff,
-întreaga revizuire este retrimisă cu fiecare constatare pliată în corp, astfel
-încât nimic nu este eliminat în tăcere.
-
-:::caution[Publicarea este condiționată de guardrail-uri]
-`pr_review.publishReview` declară clasa de acțiune `prPublish` și trece prin
-punctul de control al guardrail-urilor. Dacă decizia rezolvată este `prompt` și
-nu este conectat niciun aprobator, publicarea este refuzată — guardrail-urile
-eșuează închis. Setează o regulă explicită în
-Setări → Spațiu de lucru → Permisiuni agent dacă vrei să ruleze nesupravegheat.
-:::
-
-Alte pipeline-uri integrate postează direct pe GitHub: `cross_review`,
-`pr_triage`, `ticket_to_pr` și `pre_merge_gate` se termină fiecare cu un pas de
-comentariu, pe care serverul îl postează. Doar `pr_review` își ține rezultatul
-înapoi pentru tine. Niciunul dintre ele nu face merge și nu aprobă.
-
-## Trimite singur recenzenții
-
-Pentru control asupra rolurilor care revizuiesc PR-ul și asupra fișierelor la
-care se uită fiecare, folosește instrumentul MCP `dispatch_reviewers` într-un
-spațiu de revizuire existent sau adaugă noduri de recenzent într-un pipeline.
-Ambele căi, cu semnătura exactă a instrumentului, sunt în
-[Trimite agenți revizori](/ro-RO/manual/ghiduri-practice/trimite-agenti-revizori/).
+Control Center trimite **o singură** revizuire cu fiecare constatare deschisă, postată de botul Control Center. Pe GitHub, **Ship** aprobă pull request-ul, **Block** la o constatare critică cere modificări, iar orice între ele este un comentariu. Vezi [Publicarea rămâne la latitudinea ta](/ro-RO/manual/concepte/revizuire-ia/#publicarea-rămâne-la-tine) pentru detalii.
 
 ## Ghiduri conexe
 
 - [Revizuiește și îmbină un PR](/ro-RO/manual/ghiduri-practice/revizuieste-si-imbina-pr/)
 - [Trimite agenți revizori](/ro-RO/manual/ghiduri-practice/trimite-agenti-revizori/)
-- [Calculul revizuirii (cohorte și axe)](/ro-RO/manual/ghiduri-practice/calculul-revizuirii/)
 
 ## Concepte conexe
 

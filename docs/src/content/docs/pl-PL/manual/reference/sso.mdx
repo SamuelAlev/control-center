@@ -2,21 +2,15 @@
 title: Dokumentacja referencyjna konfiguracji SSO
 description: Każde ustawienie, punkt końcowy, operacja i kod błędu logowania jednokrotnego.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna/sso
-sourceHash: 7b68f50058dc584dfb53d5cc3cf6c01c9f97e3ff
+sourceHash: 87f052a4d084392b09e7971f10720b87efac9561
 ---
 
-Wszystko, co da się skonfigurować w logowaniu jednokrotnym, w jednym miejscu.
-Wartości znajdują się w wierszach `sso_connections` w `global.db` (z założenia
-obejmują cały serwer) i są edytowane przez **Ustawienia → Serwer → Logowanie
-jednokrotne** albo operacje RPC `sso.*`. Zapisany wiersz jest jedynym źródłem
-prawdy — nie istnieje ścieżka zmiennych środowiskowych `CC_SAML_*` /
-`CC_OIDC_*` (połączenie, które mogłoby przyjść z dwóch miejsc, to takie, co do
-którego ekran ustawień może się nie zgadzać).
+Wszystko, co można skonfigurować w logowaniu jednokrotnym (SSO). Jedno połączenie SAML i jedno OIDC obowiązują dla całego serwera; edytuje się je w **Ustawienia → Serwer → Logowanie jednokrotne** albo operacjami RPC `sso.*`. Żadna zmienna środowiskowa nie konfiguruje połączenia.
 
 ## Pola połączenia
 
 | Pole                   | Dotyczy | Domyślnie       | Znaczenie                                                                                                                                              |
-| ---------------------- | ------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ---------------------- | ---------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `enabled`              | oba     | wyłączone       | logowania mogą korzystać z tego połączenia                                                                                                             |
 | `idpMetadataXml`       | SAML    | —               | XML `EntityDescriptor` dostawcy tożsamości (wymagany, aby włączyć)                                                                                     |
 | `spEntityId`           | SAML    | `<origin>/saml` | nasz identyfikator encji, przypinany, gdy origin się zmienia                                                                                           |
@@ -37,37 +31,30 @@ którego ekran ustawień może się nie zgadzać).
 
 ## Dopasowywanie kont
 
-`SsoProvisioner` rozstrzyga logowanie w tej kolejności i nigdy nie robi tego po nazwie użytkownika:
+Logowanie jest rozstrzygane do konta w tej kolejności, nigdy po nazwie użytkownika:
 
-1. `(users.sso_issuer, users.sso_subject)` równa się wystawcy i podmiotowi logowania (SAML NameID / OIDC `sub`).
-2. Konto, którego adres równa się e-mailowi z logowania, tylko wtedy, gdy obie strony za nim ręczą: dostawca (OIDC `email_verified: true`; brak roszczenia nie jest poręczeniem; podpisana asercja SAML zawsze nim jest) i konto (`users.email_verified`). Adresy są zapisywane bez spacji na brzegach i małymi literami i tak też są porównywane. Zweryfikowany adres pasuje tylko wtedy, gdy dokładnie jedno konto trzyma go jako zweryfikowany; dwaj posiadacze oznaczają brak dopasowania (zapisywane w logu bez adresu), a żadne konto nie może zostać zweryfikowane dla wariantu wielkości liter adresu, który inne konto trzyma jako zweryfikowany.
+1. Konto przypięte do wystawcy i podmiotu logowania (SAML NameID, OIDC `sub`).
+2. Konto, którego adres równa się e-mailowi z logowania, tylko wtedy, gdy obie strony za nim ręczą: dostawca (OIDC `email_verified: true`; brak roszczenia nie jest poręczeniem; podpisana asercja SAML zawsze nim jest) i konto (jego adres jest zweryfikowany). Adresy są zapisywane bez spacji na brzegach i małymi literami, i tak też są porównywane. Zweryfikowany adres pasuje tylko wtedy, gdy dokładnie jedno konto trzyma go jako zweryfikowany; dwaj posiadacze nie pasują do niczego (zapisywane w logu bez adresu), a żadne konto nie może zostać zweryfikowane dla wariantu wielkości liter adresu, który inne konto trzyma jako zweryfikowany.
 3. W przeciwnym razie nowe konto, gdy `allowJit` jest włączone; odmowa, gdy jest wyłączone.
 
-`users.email_verified` ustawia logowanie SSO albo push SCIM, który niesie adres, albo właściciel serwera poleceniem `users.vouchEmail` (**Ustawienia → Serwer → Osoby → Potwierdź e-mail**, audytowane jako `user.email_vouched`). Edycja własnego profilu przez właściciela serwera poręcza za jego własny adres. Każda inna edycja profilu oraz każdy adres wpisany w zaproszeniu pozostawiają go niezweryfikowanym, a zmiana adresu zdejmuje flagę. Poręczone logowanie, które tworzy konto, pobiera adres od kont, które go tylko wpisały (audytowane jako `user.email_unvouched_cleared`), nigdy od konta, które trzyma go jako zweryfikowany; w takim przypadku nowe konto nie dostaje adresu.
+Adres konta jest weryfikowany przez logowanie SSO lub push SCIM, który go niesie, albo przez właściciela serwera poleceniem `users.vouchEmail` (**Ustawienia → Serwer → Osoby → Potwierdź e-mail**, audytowane jako `user.email_vouched`). Edycja własnego profilu przez właściciela serwera poręcza za jego własny adres. Każda inna edycja profilu oraz każdy adres wpisany w zaproszeniu pozostawiają go niezweryfikowanym, a zmiana adresu zdejmuje flagę. Poręczone logowanie, które tworzy konto, bierze adres od kont, które go tylko wpisały (audytowane jako `user.email_unvouched_cleared`), nigdy od konta, które trzyma go jako zweryfikowany; w takim przypadku nowe konto nie dostaje adresu.
 
-Dopasowane konto, już przypięte do innego podmiotu lub wystawcy, odrzuca logowanie komunikatem `This account is already linked to a different SSO identity`. Konto dezaktywowane odrzuca logowanie komunikatem `This account has been deactivated`.
+Dopasowane konto, już przypięte do innego podmiotu lub wystawcy, odrzuca logowanie komunikatem `This account is already linked to a different SSO identity`. Konto dezaktywowane odrzuca logowanie komunikatem `This account has been deactivated`. Gdy `allowJit` jest wyłączone, nieznana tożsamość jest odrzucana komunikatem `This identity has no account on this server — ask an admin to provision or invite you first`.
 
 ## Konfiguracja procesu
 
-Połączenia SSO nie są zasiewane ze środowiska. Jedna pozostała flaga procesu
-wybiera, gdzie przeglądarka otwiera klienta webowego po wywołaniu zwrotnym SSO:
+Jedna flaga procesu wybiera, gdzie przeglądarka otwiera klienta webowego po wywołaniu zwrotnym SSO:
 
 | Zmienna / flaga                          | Znaczenie                                                                                                             |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `--web-client-url` / `CC_SERVER_WEB_CLIENT_URL` | adres URL klienta webowego dla zapieczętowanego przekazania poświadczenia; nieustawiona zachowuje przekazanie w obrębie tego samego originu (przydatne tylko wtedy, gdy klient webowy jest tam serwowany). Przy logowaniu `web-popup` pierwszeństwo ma dozwolony `client_origin` z karty inicjującej. |
 
-Sam adres URL wystawcy musi używać protokołu `https` (`http` jest akceptowany
-wyłącznie dla wystawców działających na interfejsie loopback: `localhost`,
-`127.0.0.1` i `::1`). Używaj zaufanego TLS dla wywołania zwrotnego IdP i hosta
-klienta webowego: strona generująca klucz odbiorcy i dostarczany przez nią
-JavaScript są częścią granicy zaufania. HTTPS chroni ten bootstrap; po
-sparowaniu zarówno bezpośrednie, jak i przez przekaźnik sesje `/rpc` wymagają
-szyfrowania Noise i przypiętej tożsamości serwera.
+Adres URL wystawcy musi używać protokołu `https` (`http` jest akceptowany wyłącznie dla wystawców działających na interfejsie loopback: `localhost`, `127.0.0.1` i `::1`). Udostępniaj wywołanie zwrotne i klienta webowego przez zaufany TLS: strona, która przyjmuje poświadczenie, jest częścią granicy zaufania.
 
 ## Punkty końcowe HTTP
 
 | Punkt końcowy                                    | Uwierzytelnianie     | Przeznaczenie                                                                                                                                                                                                        |
-| ------------------------------------------------ | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ------------------------------------------------ | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /saml/login?relay=…&handoff_key=…`         | brak (przekierowanie) | rozpoczyna logowanie inicjowane przez SP z kluczem odbiorcy X25519 trzymanym przez klienta; `relay=desktop` przekazuje sterowanie aplikacji, `relay=web-popup` wysyła wiadomość przez postMessage do oczekującej karty łączenia (jej `client_origin` jest uwzględniany tylko wtedy, gdy lista dozwolonych originów mu ufa) |
 | `POST /saml/acs`                                 | brak (POST od IdP)   | weryfikuje asercję i aprowizuje użytkownika; logowanie inicjowane przez SP zapieczętowuje wygenerowane poświadczenie urządzenia dla klucza odbiorcy, który je rozpoczął; dozwolone niezamówione SAML zwraca zamiast tego roszczenie powiązane z przeglądarką |
 | `POST /saml/claim`                               | grant przeglądarki w tym samym origin | wykorzystuje jednorazowy niezamówiony grant SAML wraz z jego plikiem cookie i świeżym `handoff_key`; zwraca poświadczenie zapieczętowane dla odbiorcy, nigdy jawny klucz parowania |
@@ -75,36 +62,12 @@ szyfrowania Noise i przypiętej tożsamości serwera.
 | `GET /oidc/login?relay=…&handoff_key=…` / `GET /oidc/callback` | brak | runda OIDC; logowanie wymaga klucza odbiorcy trzymanego przez klienta; `relay=desktop` przekazuje sterowanie aplikacji, `relay=web-popup` — oczekującej karcie łączenia (ta sama konwencja `client_origin`) |
 | `GET /auth/providers`                            | brak, CORS `*`       | sonda ekranu łączenia: oferowane połączenia SSO (`id`/`kind`/`label`) + `pairingEnabled`                                                                                                                               |
 | `/scim/v2/Users…`                                | Bearer (token SCIM)  | tworzenie/pobieranie/listowanie z filtrowaniem/PUT/PATCH/DELETE użytkowników                                                                                                                                          |
-| `/scim/v2/Groups`                                | Bearer               | tylko do odczytu; wypychanie grup odpowiada 501 z założenia                                                                                                                                                           |
+| `/scim/v2/Groups`                                | Bearer              | tylko do odczytu; wypychanie grup odpowiada 501                                                                                                                                                                             |
 | `/scim/v2/ServiceProviderConfig`                 | Bearer               | dokument możliwości                                                                                                                                                                                                   |
 
-W przypadku SAML i OIDC inicjowanych przez SP adres URL startu logowania wymaga
-prawidłowego `handoff_key` (klucza publicznego X25519 klienta inicjującego).
-Serwer zachowuje ten klucz wraz z oczekującym logowaniem i przy wywołaniu zwrotnym
-zapieczętowuje wygenerowane poświadczenie urządzenia za pomocą efemerycznego
-X25519, HKDF-SHA256 i AES-256-GCM, powiązanych z originem serwera. Przekazanie na
-pulpit używa `control-center://pair`, przekazanie webowe w tej samej karcie używa
-fragmentu adresu URL, a `web-popup` wysyła postMessage do dozwolonego
-`client_origin`, jeśli został podany (w przeciwnym razie do skonfigurowanego
-adresu URL klienta webowego albo originu wywołania zwrotnego). We fragmencie lub
-komunikacie popup jedzie zapieczętowana koperta, a nie jawny klucz parowania.
-Klient inicjujący zachowuje odpowiadający mu klucz prywatny, aby ją otworzyć. Ta
-koperta różni się od obowiązkowej sesji Noise ustanawianej po sparowaniu.
+Logowanie rozpoczęte z aplikacji lub karty niesie klucz publiczny tego klienta (`handoff_key`); serwer szyfruje dla niego nowe poświadczenie urządzenia i tylko ten klient może je otworzyć. Przekazanie na desktopie używa `control-center://pair`, przekazanie w tej samej karcie webowej — fragmentu adresu URL, a `web-popup` — wiadomości do czekającej karty.
 
-Odpowiedź SAML inicjowana przez IdP (gdy jest włączona) nie ma odbiorcy
-inicjującego. Zamiast tego ACS ustawia pięciominutowy plik cookie przeglądarki
-HttpOnly, SameSite=Strict i przedstawia wybór **Otwórz klienta webowego** /
-**Otwórz aplikację desktopową**. Ta strona generuje świeży klucz odbiorcy i wysyła
-jego publiczną połowę oraz uchwyt grantu do `POST /saml/claim` z tego samego
-originu. Wykorzystanie wymaga pasującego pliku cookie i originu (granica CSRF),
-zużywa grant jednorazowo i zwraca wyłącznie kopertę zapieczętowaną dla odbiorcy.
-Kolejny fragment webowy/desktopowy przenosi tę kopertę i materiał klucza
-prywatnego odbiorcy, aby klient docelowy mógł ją otworzyć, **nie** jawne
-poświadczenie urządzenia. Inna przeglądarka albo wygasły grant nie może jej
-wykorzystać. Origin docelowego klienta webowego może uzyskać dostęp do fragmentu
-i go odszyfrować; przejęta strona wywołania zwrotnego lub origin klienta
-webowego mogą wykraść poświadczenia. Szyfrowanie nie czyni niezaufanego,
-serwowanego kodu bezpiecznym.
+Odpowiedź SAML zainicjowana przez IdP (jeśli dozwolona) nie ma takiego klucza. ACS ustawia pięciominutowe ciasteczko przeglądarki i oferuje **Otwórz klienta webowego** lub **Otwórz aplikację desktopową**; ta strona odbiera poświadczenie jednorazowo przez `POST /saml/claim`. Inna przeglądarka albo wygasły grant nie może go wykorzystać.
 
 ## Operacje RPC
 
@@ -120,14 +83,14 @@ przyznaje.
 | `sso.status`              | flagi włączenia/skonfigurowania, obecność tokenu SCIM, kanoniczny origin                                                                                      |
 | `sso.testConnection`      | testuje połączenie bez pełnej rundy przez przeglądarkę (SAML: parsowanie metadanych + budowa AuthnRequest; OIDC: discovery wystawcy), z opcjonalnymi niezapisanymi wartościami z ekranu |
 | `sso.spMetadata`          | zwraca `EntityDescriptor` SP dla danego originu                                                                                                               |
-| `sso.setPairingEnabled`   | zezwala na ręczne parowanie (kody zaproszeń, klucze parowania) lub zabrania go; odmowa wyłączenia go, dopóki nie istnieje działające połączenie SSO, chroni przed zablokowaniem dostępu |
-| `sso.sessionPolicy`       | odczytuje maksymalny wiek poświadczeń urządzenia i limit bezczynności instalacji (w minutach; `0` = nieustawione)                                             |
-| `sso.setSessionPolicy`    | ustawia te ograniczenia; egzekwowane przy sprawdzaniu poświadczeń urządzenia, nieujawniane klientom                                                           |
+| `sso.setPairingEnabled`   | zezwala lub zabrania ręcznego parowania (**Zezwól na parowanie ręczne (kody zaproszeń i klucze parowania)**); odrzucane, dopóki żadne połączenie SSO nie jest włączone i skonfigurowane           |
+| `sso.sessionPolicy`       | odczytuje maksymalny wiek poświadczenia urządzenia i limit bezczynności instalacji (w minutach; `0` = nieustawione). Żaden ekran ustawień ich nie ustawia                                       |
+| `sso.setSessionPolicy`    | ustawia te ograniczenia; egzekwowane przy sprawdzaniu poświadczeń urządzenia                                                                                                                  |
 | `sso.scimRegenerateToken` | generuje i zwraca token bearer SCIM (jednorazowo)                                                                                                             |
 
 ## Kody błędów walidacji
 
-Awarie `cc_saml_verify_response` niosą stabilny kod:
+Odpowiedź SAML, która nie przechodzi weryfikacji, niesie jeden z tych kodów; przeglądarka widzi tylko ogólny błąd:
 
 | Kod                    | Znaczenie                                                                        |
 | ---------------------- | -------------------------------------------------------------------------------- |
@@ -142,13 +105,12 @@ Awarie `cc_saml_verify_response` niosą stabilny kod:
 | `status`               | status zgłoszony przez IdP nie był Success                                       |
 | `invalid` / `internal` | wszystko inne / awaria na styku                                                  |
 
-## Powierzchnie bazy danych
+## Sekrety przechowywane
 
-- `sso_connections` (global.db) — jeden wiersz na rodzaj, Z ZAŁOŻENIA WSPÓLNY
-  DLA WSZYSTKICH OBSZARÓW ROBOCZYCH.
-- `users.sso_subject` + `users.sso_issuer` — przypięcie podmiotu dostawcy,
-  unikalne dla pary `(issuer, subject)` dzięki indeksowi częściowemu.
-- `users.email_verified`: czy adres konta może dopasować się do logowania SSO lub push SCIM (zob. [Dopasowywanie kont](#dopasowywanie-kont)).
-- `users.deactivated_at` — znacznik dezaktywacji przez SCIM.
-- Token bearer SCIM i sekret klienta OIDC znajdują się w pliku sekretów z
-  uprawnieniami 0600, nigdy w bazie danych.
+Token bearer SCIM i sekret klienta OIDC są przechowywane w pliku sekretów serwera o uprawnieniach `0600`, nigdy w bazie danych, i nigdy nie są zwracane przez RPC.
+
+## Zobacz też
+
+- [Logowanie jednokrotne](/pl-PL/podrecznik/koncepcje/logowanie-jednokrotne/)
+- [Połącz dostawcę OpenID Connect](/pl-PL/podrecznik/poradniki/sso-oidc/)
+- [Provisionuj użytkowników przez SCIM](/pl-PL/podrecznik/poradniki/sso-scim/)

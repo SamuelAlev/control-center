@@ -1,0 +1,54 @@
+---
+title: Ler a Observabilidade
+description: Veja quantos tokens os seus agentes usam, quanto custam, o que está em execução neste momento, como se saem e o que fizeram os respetivos scripts.
+slug: pt-PT/manual/guias/observabilidade
+sourceHash: b961468161b1bf7283db7bbfcc1db20845463d42
+---
+
+Abra a **Observabilidade** no rodapé da barra lateral. Mostra o espaço de trabalho em que está, lido das 2000 execuções de agentes mais recentes no servidor: num servidor movimentado, as execuções mais antigas de um espaço de trabalho pouco ativo não são contadas.
+
+## Utilização: quanto e com que regularidade
+
+A faixa no topo mostra o total de tokens, o dia mais movimentado, a execução individual mais longa, e a sequência atual e a mais longa de dias ativos. **Atividade de tokens** é um calendário do último ano; alterne-o entre **Diário**, **Semanal** e **Acumulado**.
+
+Em **Intervalo de tempo**, escolha **Últimos 7 dias** ou **Últimos 30 dias** para a **Tendência diária de tokens** por modelo e a divisão de **Uso por modelo**.
+
+## Análises: quanto custou e porquê
+
+1. Escolha um intervalo: **Últimas 24 horas**, **Últimos 7 dias**, **Últimos 30 dias** ou **Desde sempre**.
+2. Restrinja-o com **Adicionar filtro** por **Agente**, **Modelo**, **Status** ou **Função**.
+
+Os totais, os gráficos e as tabelas seguem o intervalo e os filtros. [Gerir custos](/pt-PT/manual/guias/gerir-custos/#observabilidade) explica os totais, a tabela de agentes e a lista de execuções. Ao lado destes, **Custo por função** divide a despesa entre agentes principais, subagentes e consultores, **Modelo de tokens (5 eixos)** divide os tokens em entrada, saída, raciocínio, leitura de cache e escrita de cache, e **Por modelo** mostra os tokens e o custo por modelo.
+
+Na parte inferior, os sinais de frustração (gritos, palavrões, repetição, atribuição de culpas e outros) são contados nas mensagens das pessoas em todo o espaço de trabalho, com as conversas que têm mais. São calculados no seu dispositivo e nada é enviado para lado nenhum.
+
+## Em direto: o que está em execução agora
+
+- **Agentes** lista todos os agentes com o que estão a fazer. Selecione um para ver a respetiva transcrição em direto e **Terminar agente**. Consulte [Executar agentes em paralelo](/pt-PT/manual/guias/agentes-em-paralelo/#acompanhar-a-execução).
+- **Limites configurados** compara a utilização com os tetos que definiu com **Adicionar limite** (fornecedor, uma janela de 5 horas, diária ou semanal, e tokens, pedidos ou custo). **Janelas de utilização** mostra as mesmas janelas sem teto.
+- **Trabalhadores** e **Trabalhos** mostram a frota. Consulte [Executar um trabalhador da frota](/pt-PT/manual/guias/executar-worker-da-frota/#passo-4-verificar-o-painel-da-frota).
+
+Os limites e o cartão de objetivo deste separador (**Definir objetivo**, um objetivo com um orçamento de tokens) ficam guardados apenas neste dispositivo e não param nada. Para dar aos agentes um orçamento que respeitem, use [`/goal`](/pt-PT/manual/guias/perseguir-objetivo/) ou os limites em [Gerir custos](/pt-PT/manual/guias/gerir-custos/#limitar-uma-execução-autónoma).
+
+## Qualidade: como se saem os agentes
+
+- **Avaliação de skill** lista as campanhas de skills; consulte [Instalar e gerir skills](/pt-PT/manual/guias/gerir-skills/).
+- O benchmark avalia as execuções recentes do espaço de trabalho: uma execução concluída passa e uma que falhou não passa. Mostra a taxa de sucesso, os erros, a despesa e o **Custo / tarefa**, os **Ensaios**, e um **Relatório** do qual pode **Copiar markdown**.
+- As suites de avaliação são listadas com as respetivas execuções recentes.
+
+O que as campanhas e as suites medem está em [Avaliações e qualidade](/pt-PT/manual/conceitos/avaliacoes-e-qualidade/).
+
+## Execuções de código: o que os scripts fizeram
+
+**Execuções de código**, no canto superior direito da página, lista todos os scripts do [modo de código](/pt-PT/manual/conceitos/modo-de-codigo/) que os agentes executaram no espaço de trabalho, das mais recentes para as mais antigas. Filtre por **Resultado**. A partir de um registo, **Scripts desta execução** e **Scripts deste agente** restringem a lista; **Mostrar tudo** limpa-a. O que um registo contém está em [O registo](/pt-PT/manual/conceitos/modo-de-codigo/#o-registo).
+
+## Guias relacionados
+
+- [Gerir custos](/pt-PT/manual/guias/gerir-custos/)
+- [Diagnosticar um agente](/pt-PT/manual/guias/diagnosticar-agente/)
+- [Executar agentes em paralelo](/pt-PT/manual/guias/agentes-em-paralelo/)
+
+## Conceitos relacionados
+
+- [Avaliações e qualidade](/pt-PT/manual/conceitos/avaliacoes-e-qualidade/)
+- [Modo de código](/pt-PT/manual/conceitos/modo-de-codigo/)

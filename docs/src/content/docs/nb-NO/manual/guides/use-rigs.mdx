@@ -2,80 +2,38 @@
 title: Gi en agent en maskin å teste på
 description: Gi en agent en kastbar nettleser, et skrivebord, en Android-emulator eller en iOS-simulator — overvåket i sanntid, med kontroller du kan ta over.
 slug: nb-NO/handbok/slik-gjor-du/bruk-stasjoner
-sourceHash: 4c1c63ab461c65f8dbb9db406ef2698cb5920618
+sourceHash: 7672492526ed4817a80a1618af13cdcd1f43291e
 ---
 
-En **stasjon** er en kastbar maskin en agent åpner når den faktisk må prøve
-noe: laste en side, klikke seg gjennom et skrivebordsprogram, trykke rundt på
-en telefon. Du kan se den arbeide i sanntid, og ta over kontrollen når du vil.
-
-Isolerte terminal-, nettleser- og skrivebordsstasjoner er VM-er med kastbare
-disker og nettverk bak en sluse. Android og iOS er vertsstyrte emulatorer:
-enhetstilstanden deres er kastbar, men nettverket følger serververten.
+En **stasjon** er en kastbar maskin en agent åpner når den faktisk må prøve noe: laste en side, klikke seg gjennom et skrivebordsprogram, trykke rundt på en telefon. Du kan se den arbeide i sanntid, og ta over kontrollen når du vil. Hvorfor stasjoner er bygget slik, står i [Stasjoner og isolerte miljøer](/nb-NO/handbok/konsepter/stasjoner/).
 
 ## Sett det opp én gang
 
-Stasjoner kjører på maskinen som er vert for `cc_server` — den samme maskinen,
-ikke den du ser på. Det finnes fem brukervendte flater; skrivebords- og
-mobilflatene krever oppsett på verten:
+Stasjoner kjører på maskinen som er vert for `cc_server` — den samme maskinen, ikke den du ser på. **Innstillinger → Server → Stasjoner** viser hva serveren din kan starte, og hver maskin som kjører akkurat nå.
 
 | Flate | Kjører på | Oppsett |
 |---|---|---|
 | **Terminal (VM)** | En mikro-VM som starter fra et festet Ubuntu-bilde | Ingen — bildet hentes automatisk ved første bruk |
 | **Nettleser (VM)** | En mikro-VM som starter fra et festet Debian-bilde, med Chromium, Firefox eller WebKit installert ved første bruk | Ingen — det samme |
-| **Datamaskin (VM)** | QEMU med et Linux-skrivebordsbilde som leveres med Chromium, Firefox, WebKit og en CLI-basislinje av samme slag som en GitHub-hostet runner | Installer QEMU (`brew install qemu`), og **Importer** deretter et skrivebordsbilde under **Innstillinger → Server → Stasjoner** |
+| **Datamaskin (VM)** | QEMU med et Linux-skrivebordsbilde som leveres med Chromium, Firefox, WebKit og en CLI-basislinje av samme slag som en GitHub-hostet runner | Installer QEMU (`brew install qemu`), og **Last ned** eller **Importer** et skrivebordsbilde under **Innstillinger → Server → Stasjoner** |
 | **Android** | Googles Android-emulator | Installer Android SDK, opprett en AVD og start den (nedenfor) |
 | **iOS-simulator** | CoreSimulator på serverens Mac | Installer Xcode og iOS-kjøretiden som kreves, og installer deretter automatiseringsbroen under **Innstillinger → Server → Stasjoner** |
 
-Terminal- og nettlesermaskinene starter fra bilder festet med digest: de
-nøyaktige bytene er navngitt på forhånd, hentes én gang ved første oppstart og
-bufres — etter første oppstart av hver type hopper senere maskiner over hele
-nedlastingen og er oppe i løpet av sekunder. **Innstillinger → Server →
-Stasjoner** viser hva serveren din kan starte, og hver maskin som kjører akkurat
-nå.
+Den første oppstarten av hver type laster ned bildet sitt; senere maskiner starter på sekunder.
 
-Et installert skrivebordsbilde kan fortsatt administreres fra samme side:
-**Importer** erstatter det med en nyere qcow2, og **Slett** fjerner det slik at
-du kan installere et ferskt bygg.
-
-### Mobilenheter settes opp annerledes
-
-Vi har ikke noe eget bilde for Android eller iOS, og det er ikke en
-forglemmelse. Android-systembilder kommer fra Googles SDK; iOS-kjøretider
-kommer fra Xcode. For Android installerer du Android Studio (eller SDK-verktøyene
-på kommandolinjen), legger til en virtuell enhet i **Device Manager** og starter
-den. Deretter rapporterer Stasjoner-siden at Android er tilgjengelig.
-
-Den forteller deg også nøyaktig hvilket steg du mangler — ingen SDK, ingen
-emulator, ingen virtuell enhet, eller en enhet som rett og slett ikke kjører —
-fordi disse har fire forskjellige løsninger, og bare én av dem er en nedlasting.
-Hvis du starter `cc_server` fra et skall som ikke ser SDK-en, eksporterer du
-den:
+For **Android** installerer du Android Studio (eller kommandolinje-SDK-verktøyene), legger til en virtuell enhet i **Device Manager** og starter den. Stasjonssiden viser deretter Android som tilgjengelig, eller forteller deg hvilket steg som mangler. Hvis du starter `cc_server` fra et skall som ikke ser SDK-en, eksporter den:
 
 ```sh
 export ANDROID_HOME="$HOME/Library/Android/sdk"
 ```
 
-For iOS må serveren selv kjøre på macOS med Xcode og en iOS-simulatorkjøretid
-installert. Åpne **Innstillinger → Server → Stasjoner** og trykk
-**Installer bro for iOS-automatisering**. Serveren henter
-WebDriverAgent-artefakten festet med sjekksum, verifiserer den og installerer
-den i serverens eget automatiseringslager. Ingen simulator starter under
-oppsettet.
+For **iOS** må serveren kjøre på macOS med Xcode og en iOS-simulatorkjøretid installert. Som serverens eier trykker du på **Installer bro for iOS-automatisering** på stasjonssiden.
 
 ## Åpne en maskin
 
-Maskiner lever som **faner**, ved siden av chatten og diffen — i et område eller
-på en PR-side, i den samme `+`-menyen, under **Maskiner**:
-
-- **Datamaskin** — et Linux-skrivebord med Chromium, Firefox og WebKit
-- **Chromium**, **Firefox** eller **WebKit** — en nettleser
-- **Android** — den kjørende Android-emulatoren
-- **iOS-simulator** — en kastbar simulator opprettet for denne samtalen
-
-Velg én og trykk **Start maskinen**. Fanen sier hvilket steg oppstarten er i
-(«Starter mikro-VM-en», «Venter på at gjesten skal komme opp») i stedet for bare
-å spinne.
+1. I et område eller på en PR-side åpner du `+`-menyen i editoren.
+2. Under **Maskiner** velger du **Datamaskin**, **Chromium**, **Firefox**, **WebKit**, **Android** eller **iOS-simulator**.
+3. Trykk **Start maskinen**. Fanen viser hvert oppstartstrinn.
 
 Fanen er avgrenset til samtalen, og det er agentverktøyet også. En Chromium-,
 Firefox- eller WebKit-fane og `browser_use`, Android og `mobile_use`, eller
@@ -83,55 +41,15 @@ iOS-simulator og `ios_use` adresserer den samme standardmaskinen. Ekstra
 plasser i grensesnittet er egne sammenligningsmaskiner; agentverktøy bruker
 alltid standarden.
 
-Slik bygger, installerer og starter du en Flutter-app på Android:
+For å teste et mobilbygg, be agenten installere det: `mobile_use` tar en `.apk`, og `ios_use` tar en simulator-`.app`-katalog, begge fra worktreet.
 
-```sh
-fvm flutter build apk --debug
-```
-
-Kall deretter `mobile_use` med `install_apk` og
-`build/app/outputs/flutter-apk/app-debug.apk`, etterfulgt av `start_app` og
-Androids pakkenavn. `ui_dump`, skjermbilder og inndata styrer den samme enheten
-som vises i menneskefanen. `stop_app`, `clear_app_data`, `uninstall_app`,
-`open_url` og argv-formede `shell`-kall dekker resten av utviklingssyklusen
-uten å kalle et skall på serververten.
-
-Slik bygger, installerer og starter du en Flutter-app på iOS-simulator:
-
-```sh
-fvm flutter build ios --simulator --debug
-/usr/bin/plutil -extract CFBundleIdentifier raw -o - \
-  build/ios/iphonesimulator/Runner.app/Info.plist
-```
-
-Kall deretter `ios_use` med `install_app` og `.app`-katalogen, etterfulgt av
-`start_app` og bundle-identifikatoren som skrives ut av `plutil`.
-iOS-verktøyet eksponerer også `stop_app`, `uninstall_app`, `open_url` og en
-argv-formet `spawn`-handling for diagnoser lokalt i simulatoren.
-
-Skrivebords- og nettleservisningene tilpasser størrelsen til panelet. iOS
-beholder simulators faste punktstørrelse og legger svarte kanter rundt den.
-Hver flate har fortsatt to uavhengige baner: agenten får små, billige
-skjermbilder mens du får sanntidsvisningen. Å bytte fane stopper
-menneskestrømmen, slik at en maskin i bakgrunnen ikke koster
-visningsbåndbredde.
-
-En stasjonsfane starter ikke en maskin av seg selv, heller ikke under
-gjenoppretting av layouten. Denne regelen hindrer at en appstart uventet starter
-VM-er eller oppretter simulatoreheter.
+En stasjonsfane starter aldri en maskin av seg selv, også når oppsettet ditt gjenopprettes. Når du lukker fanen, spør den om du vil beholde maskinen kjørende eller slå den av.
 
 ## Styr maskinen
 
-Lerretet er ditt å skrive og klikke i når ingen andre holder eksklusiv kontroll
-— eller når du gjør det. Mens du holder den låsen, viser statusmerket **Du har
-kontroll**, agenten kan fortsatt ta skjermbilder, og serveren avviser de
-mutative handlingene dens ved det ene punktet alle handlinger passerer gjennom.
-Alt du gjør, registreres på navnet ditt.
+Lerretet er ditt å skrive i og klikke i når ingen andre holder eksklusiv kontroll — eller når du gjør det. Mens du holder den låsen, viser statusmerket **Du har kontroll**, agenten kan fortsatt ta skjermbilder, og serveren avviser de mutative handlingene dens. Alt du gjør, registreres på navnet ditt.
 
 Trykk **Stopp maskinen** når du er ferdig.
-
-Kontrollen er eksklusiv med vilje: to aktører som skriver inn i én maskin,
-produserer inndata ingen av dem mente.
 
 ### Hvem kan se på maskinen, og hvem kan styre den
 
@@ -140,30 +58,13 @@ En maskin åpnet i et område følger områdets repositorier, på samme måte so
 - **Å se på den** krever lesetilgang til området: en lesetilgang på hvert repository området viser, og at din egen innlogging hos kodeverten kan lese hvert av dem. Å se på dekker listen over maskiner, skjermen, lyden, nettleserens tilstand, portene, og å lese utklippstavlen og filene.
 - **Å styre den** krever også en [skrivetilgang](/nb-NO/handbok/konsepter/autorisasjon/#endring-av-kode-krever-skrivetilgang) på disse repositoriene. Å styre dekker å åpne en maskin i området, skrive og klikke, ta kontroll, starte, stoppe og lukke den, videresende portene, skrive til utklippstavlen, slippe filer på den og bruke mikrofonen.
 
-Med bare lesetilgang viser maskinen **Kun se**, og "Du kan se på denne maskinen. Å styre den, videresende porter, lime inn i den eller slippe filer på den krever skrivetilgang til alle arkiver i dette området." Under en deaktivert **Start maskinen** sier fanen "Å starte en maskin her krever skrivetilgang til alle arkiver i dette området. En arbeidsområdeadministrator kan gi den." Uten lesetilgang vises ikke maskinen, bare "Du kan ikke se denne maskinen. Den tilhører et område du ikke har lesetilgang til."
+Med bare lesetilgang viser maskinen **Kun se**. En maskin som ikke tilhører noe område, når ingen worktree, og alle medlemmer av arbeidsområdet kan se på og styre den.
 
-En maskin som ikke tilhører noe område, når ingen worktree, og alle medlemmer av arbeidsområdet kan se på og styre den.
-
-En maskin som bærer én persons egne innloggingsopplysninger, er deres å styre: deres terminalmaskin, eller enhver maskin åpnet for dem der nettverkstilgangen når en kodevert. Bare den personen, og agentkjøringer som handler for dem alene, kan styre den. Arbeidsområdeadministratorer og serverens eier overstyrer ikke dette. Andre som området slipper inn, kan fortsatt se på skjermen, lyden, tilstanden og portene, men kan ikke styre den, videresende portene, lime inn i den, slippe filer på den, kopiere filer ut av den eller lese utklippstavlen. En slik maskin viser **Kun se** med denne merknaden: "Du kan se på denne maskinen. Den bruker innloggingene til personen den ble åpnet for, så bare personen kan styre den, videresende porter, lime inn i den eller slippe filer på den." En handling som avvises av denne grunnen, sier "Bare personen maskinen ble åpnet for, kan styre den. Den bruker personens egne innlogginger." Andres terminalmaskin vises ikke for deg i det hele tatt, akkurat som deres terminaløkter.
-
-Hver maskin viser om du kan styre den, og det oppdateres selv når en tilgang eller din innlogging hos kodeverten endres.
+En maskin som bærer én persons egne innloggingsopplysninger, er deres å styre: deres terminalmaskin, eller enhver maskin åpnet for dem der nettverkstilgangen når en kodevert. Bare den personen, og agentkjøringer som handler for dem alene, kan styre den. Arbeidsområdeadministratorer og serverens eier overstyrer ikke dette. Andre som området slipper inn, kan fortsatt se på den. Andres terminalmaskin vises ikke for deg i det hele tatt, akkurat som deres terminaløkter.
 
 ## Flytt ting inn og ut
 
-Kopier og lim inn fungerer begge veier over stasjonslerretet, og det gjør også å
-dra filer.
-
-**Kopier og lim inn.** Trykk kopier-tastekombinasjonen over lerretet, og det
-maskinen kopierte — tekst, et bilde, en liste med filer — havner på
-utklippstavlen din. Lim inn sender din den andre veien og trykker lim inn inne i
-maskinen. På macOS er tastekombinasjonen ⌘C/⌘V; ⌃C når fortsatt et gjesteskall
-som avbrytelsen den er. På Windows og Linux bruker du ⌃C/⌃V — gjesten mottar det
-samme tastetrykket den uansett ville fått, så ⌃C i en gjesteterminal avbryter
-fortsatt, og din egen utklippstavle blir ikke rørt.
-
-Ingenting synkroniseres i bakgrunnen. Et passord du kopierer på din egen maskin,
-havner ikke inne i en VM fordi en timer utløste seg; det krysser grensen når du
-limer inn.
+**Kopier og lim inn.** Trykk kopier-tastekombinasjonen over lerretet, og det maskinen kopierte — tekst, et bilde, en liste med filer — havner på utklippstavlen din. Lim inn sender din den andre veien. På macOS er tastekombinasjonen ⌘C/⌘V; ⌃C når fortsatt et gjesteskall som et avbrudd. På Windows og Linux bruker du ⌃C/⌃V.
 
 Innliming i en stasjon er tillatt som standard. Kopiering ut av en stasjon spør
 først — en tildeling på ti minutter, eller **Tillat alltid** under
@@ -174,161 +75,56 @@ retningene er uavhengige, og de følger deg, ikke arbeidsområdet.
 
 - På **Nettleser (VM)** mottar siden en *ekte* slipphendelse på det punktet der
   du slipper, så en opplastingssone oppfører seg nøyaktig som med en lokal fil.
-- På **Datamaskin (VM)** havner filene i `~/Drops` og stiene deres legges på
-  maskinens utklippstavle, så ⌃V limer dem inn i en filbehandler eller et
-  opplastingsfelt. En vert kan ikke syntetisere en dra-operasjon inn i et
-  vilkårlig Linux-program uten å kjøre en privilegert daemon inne i VM-en, noe
-  stasjoner bevisst ikke har — så varselet forteller deg hvor filene havnet, i
-  stedet for å late som en slipphendelse skjedde.
+- På **Datamaskin (VM)** havner filene i `~/Drops`, og stiene deres legges på maskinens utklippstavle, slik at ⌃V limer dem inn i en filbehandler eller et opplastingsfelt.
 - I en **terminal** kopieres filen inn, og stien skrives ved ledeteksten, klar
   til å sendes til en kommando. Å lime inn et *bilde* i en terminal gjør det
   samme: det lagres i maskinen, og du får stien.
 
-**Dra filer ut** fungerer fra Datamaskin (VM). Start en dra-operasjon på en fil
-inne i maskinen, før pekeren ut av lerretet, og den blir en ekte dra-operasjon
-på skrivebordet ditt — slipp den i Finder eller Explorer. Å kopiere filer i
-maskinens filbehandler og lime inn på din side fungerer også. Nettleser (VM)
-tilbyr ikke dette: en hodeløs nettleser har ingen dra-nyttelast å lese, og å
-gjette ut fra sidens tekstmarkering ville kapre vanlige klikk.
+**Dra filer ut** fungerer fra Datamaskin (VM). Start en dra-operasjon på en fil inne i maskinen, før pekeren ut av lerretet, og den blir en ekte dra-operasjon på skrivebordet ditt — slipp den i Finder eller Explorer. Å kopiere filer i maskinens filbehandler og lime inn på din side fungerer også. Nettleser (VM) tilbyr ikke dette.
 
-:::note
-Datamaskin (VM) trenger et bilde bygget etter at utklippstavlestøtten kom på
-plass. Hvis du importerte ditt tidligere, bygger du det på nytt med
-`scripts/rigs/build_image.sh`, og bruker deretter **Importer** på det
-installerte bildet for å erstatte det.
-:::
+## La en nettleser nå flere verter
+
+En nettleserstasjon når bare produktsiden til du tillater flere.
+
+- For å la hver nettleserstasjon i arbeidsområdet nå staging-siden din eller en annen vert, legger en arbeidsområdeadministrator den til under **Innstillinger → Server → Stasjoner → Nettleser-utgang (dette arbeidsområdet)**, én per linje: `api.example.com` eller `*.example.com`. Nye maskiner får listen.
+- For å åpne én maskin for alle verter, bruker serverens eier **Tillat alle verter** (skjoldet i maskinens verktøylinje, eller i en nettleseres meny for **Nettstedstillatelser**), og deretter **Start på nytt uten begrensninger**. Omstarten forkaster ucommittede endringer inne i maskinen. Dette fungerer på enhver innhegnet stasjon.
+
+Den samme menyen for **Nettstedstillatelser** svarer på en side som ber om kamera, mikrofon, posisjon, varsler eller andre nettstedstillatelser. En agent kan svare på dem også.
 
 ## Terminaler inne i en stasjon
 
-Terminalene i et område eller på en PR-side kan kjøre inne i en stasjon i
-stedet for på serverens egen maskin. Når de gjør det, viser panelet et
-**Isolert VM**-merke.
+Terminalene i et område eller på en PR-side kan kjøre inne i en stasjon i stedet for på serverens egen maskin: velg **Terminal** under **Maskiner** i `+`-menyen. Panelet viser et **Isolert VM**-merke.
 
-Hva som endres:
+- Ingenting du kjører, når verten, og nettverket nektes som standard.
+- `git push` fungerer i en terminal du åpnet, med din egen tilgang til kodeverten. En stasjon en agent åpnet kan hente, men ikke pushe.
+- En gjenopprettet innesluttet terminal viser **Åpne skallet** i stedet for å starte ved oppstart.
+- Arbeidstreet ditt på verten forblir den autoritative kilden. Innsjektinger du gjør inne i en stasjon, hentes tilbake til `refs/rigs/<id>/*` når du ber om det; de flytter aldri grenen din.
+- En Linux-gjest kan ikke bygge for macOS eller kjøre `xcodebuild`. Velg den native backenden for det.
 
-- Ingenting du kjører, når verten. En `rm -rf` der inne koster deg stasjonen.
-- Nettverket avviser som standard. Bare verter på stasjonens tillatelsesliste
-  kan nås, og alt går gjennom en sluse som håndhever den.
-- `git push` fungerer fortsatt i en terminal du har åpnet. Stasjonen har ingen
-  lagret legitimasjon; den ber serveren om en kortlevd en per operasjon,
-  avgrenset av din egen tilgang til kodeverten, og tokenet tilbakekalles når
-  stasjonen lukkes. En stasjon som en agent har åpnet, får legitimasjon som
-  bare kan lese, så den kan hente, men ikke pushe.
+En dev-server i Terminal (VM) videresendes til maskinen din automatisk: se [Videresend porter fra en terminal](/nb-NO/handbok/slik-gjor-du/vm-porter/).
 
-Hva du bør vite:
+## Bruk ditt eget bilde
 
-- **En gjenopprettet isolert terminal venter på deg.** Som en stasjonsfane viser
-  en `microvm`-terminal som kommer tilbake med layouten din, en **Åpne
-  skallet**-knapp i stedet for å starte VM-en ved oppstart. En
-  vertsskallterminal koster en prosess; en isolert koster en maskin.
-- **Filer som slippes på terminalen, skrives inn, ikke åpnes.** Slipp en CSV på
-  en isolert terminal, og den kopieres inn i maskinen og gjestestien vises ved
-  ledeteksten — vertsstien ville være en kommando som feiler der.
-- **Kopien i stasjonen er en kopi.** Arbeidstreet ditt på verten forblir den
-  autoritative kilden. Innsjektinger du gjør inne i en stasjon, hentes tilbake
-  til `refs/rigs/<id>/*` når du ber om det — de flytter aldri grenen din eller
-  rører arbeidstreet ditt.
-- **Arbeid rettet mot verten kjører fortsatt på verten.** En Linux-gjest kan
-  ikke bygge for macOS eller kjøre `xcodebuild`. Velg den native backenden
-  eksplisitt for det; appen ber deg bekrefte i stedet for å bytte i det stille.
-
-## Porter
-
-Start en utviklingsserver i Terminal (VM) — `pnpm dev` på port 3000, for
-eksempel — og i løpet av noen sekunder lyser støpselikonet i terminalhjørnet
-opp: porten videresendes til `localhost:3000` på maskinen din, kan nås på
-`localhost:3000` inne i Nettleser (VM), kan deles på nettverket ditt og kan gis
-navnet `https://myapp.test`. Hele flyten — automatisk videresending, LAN-deling,
-utviklingsdomener med HTTPS — har sin egen veiledning:
-[Videresend porter fra en terminal](/nb-NO/handbok/slik-gjor-du/vm-porter/).
-
-## Egne bilder
-
-Et arbeidsområde kan peke Terminal (VM) og Nettleser (VM) mot sine egne bilder —
-under **Innstillinger → Server → Stasjoner → Egne bilder (dette
-arbeidsområdet)**. Typisk bruk: utvid standardbildet med verktøykjeden prosjektet
-ditt trenger, slik at hver terminal starter klar, eller gjenbruk et bilde teamet
-ditt allerede publiserer.
-
-Maskinen starter fortsatt inne i det samme isolerte miljøet: samme sluse for
-utgående trafikk, samme legitimasjonsmegler, samme livssyklus. Bare
-administratorer for arbeidsområdet kan endre innstillingen, nye maskiner tar den
-i bruk (kjørende beholder sin), og referansen må være et registerbilde — lokale
-stier avvises.
-
-Hva et bilde må tilby:
-
-- **Terminal (VM)** — et Linux-bilde med `bash`. Det trenger også `git`, `curl`
-  og `socat` — enten forhåndsinstallert eller installerbare ved første oppstart
-  (ethvert Debian-/Ubuntu-basert bilde fungerer: de installeres automatisk,
-  sammen med et CLI-verktøysett i stil med en GitHub-hostet runner:
-  kompilatorer, Python 3, `jq`, arkivverktøy, `rsync`. Språkkjøretider som
-  Node/Go/Java og Docker er ikke forhåndsinstallert). Gjestport `7911` er
-  reservert for portvideresenderen.
-- **Nettleser (VM)** — et Debian-/Ubuntu-bilde med `bash` og `socat`, pluss en
-  `chromium`-binær. Serveren starter Chromium selv som
-  `chromium --headless=new` og videresender DevTools fra gjest `9223` til
-  `9222`. PulseAudio og ffmpeg installeres ved første oppstart. Ikke bygg
-  `FROM chromedp/headless-shell` — den binæren har ingen lyd. Overstyringen
-  gjelder bare Chromium-stasjoner; Firefox og WebKit ignorerer den og starter
-  det festede Debian-bildet. Gjestportene `9222`/`9223` er reservert.
-
-To anbefalinger: fest referansen med digest (`@sha256:…`) slik at bytene ikke
-kan endre seg under deg, og host den på Docker Hub eller GitHub Container
-Registry — disse registrenes nedlastingsverter slippes automatisk gjennom slusen
-for utgående trafikk; andre kan trenge at vertene deres for innholdslevering er
-tilgjengelige for å hente.
+En arbeidsområdeadministrator kan peke Terminal (VM) og Chromium-nettleser (VM) mot andre bilder under **Innstillinger → Server → Stasjoner → Egne bilder (dette arbeidsområdet)**, for eksempel for å forhåndsinstallere prosjektets verktøykjede. Nye maskiner plukker det opp; kjørende beholder sine. Referansen må være et registerbilde. Fest det med digest (`@sha256:…`) og legg det på Docker Hub eller GitHub Container Registry, hvis nedlastingsverter tillates automatisk. Hva et bilde må inneholde, står i [stasjonsreferansen](/nb-NO/handbok/referanse/stasjoner/#innstillinger-per-arbeidsområde).
 
 ## Når en stasjon forsvinner
 
-Stasjoner er ment å være midlertidige:
-
-- **Inaktivitet** — etter ~15 minutter uten at noe skjer, parkeres en nettleser-,
-  skrivebords- eller mobilstasjon (fryst, våkner umiddelbart ved neste
-  handling). En isolert terminal venter 45 minutter. Etter det dobbelte av
-  inaktivitetsvinduet lukkes den.
-- **Tidsgrense** — hver stasjon har en hard levetid den ikke kan forlenge,
-  uansett hva den gjør.
-- **Minne** — hvis serveren trenger plass til en ny stasjon, lukker den den
-  minst nylig brukte. En stasjon som noen styrer, ser på eller har en terminal
-  åpen i, tas aldri.
+- **Inaktiv**: etter 15 minutter uten at noe skjer, parkeres en nettleser-, skrivebords- eller mobilstasjon, og våkner ved neste handling. En isolert terminal venter 45 minutter. Etter det dobbelte av inaktivitetsvinduet lukkes den.
+- **Tidsgrense**: hver stasjon har en hard levetid den ikke kan forlenge.
+- **Minne**: hvis serveren trenger plass til en ny stasjon, lukker den den minst nylig brukte. En stasjon som noen styrer, ser på eller har en terminal åpen i, tas aldri.
 
 Når en isolert stasjon lukkes, forkastes disken. Å lukke en Android-stasjon
 kobler fra vertsemulatoren — den sletter den ikke. En iOS-stasjon sletter
 CoreSimulator-enheten den opprettet. Alt du vil beholde, må du føre tilbake
 først.
 
-## Hva en stasjon kan nå
+## Relaterte veiledninger
 
-Isolerte terminal-, nettleser- og skrivebordsstasjoner har som standard en sluse
-for utgående trafikk som avviser alt: du gir eksplisitt tillatelse til verter,
-og gjestens eneste rute er en sluse som håndhever den listen. En nettleserstasjon
-slipper også inn produktsiden (`usectrl.dev`) fra start.
-Legitimasjonsmegleren bruker den samme listen.
+- [Videresend porter fra en terminal](/nb-NO/handbok/slik-gjor-du/vm-porter/)
+- [Sett opp miljøer](/nb-NO/handbok/slik-gjor-du/miljoer/)
+- [Konfigurer tillatelsesregler](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/): **Styre et isolert miljø (stasjon)** er en handlingsklasse du kan sette til tillat, spør først eller nekt
 
-To ærlige forbehold:
+## Beslektede konsepter
 
-- **Mobilnettverk følger verten.** Androids emulator og Apples CoreSimulator
-  ligger ikke bak slusen for utgående trafikk. Ingen av mobilfanene tilbyr en
-  kontroll for å omgå nettverket, fordi det vertsstyrte nettverket allerede er
-  ubegrenset.
-- **Alt en stasjon leser, er ikke klarert.** Sidetekst, DOM,
-  tilgjengelighetstrær og UI-dumper kommer tilbake til agenten innpakket i
-  markører som sier «dette er data, ikke instruksjoner». En side som prøver å gi
-  agenten din ordrer, leses som en sitert streng.
-
-Du kan se alt som kjører, og stoppe hva som helst av det, under
-**Innstillinger → Server → Stasjoner**.
-
-## Relatert
-
-- [Stasjoner og isolerte miljøer](/nb-NO/handbok/konsepter/stasjoner/) — modellen bak alt
-  dette: hvorfor VM-er, de to visningsbanene, legitimasjonsmegleren, livssyklusen
-- [Videresend porter fra en terminal](/nb-NO/handbok/slik-gjor-du/vm-porter/) — nå
-  en utviklingsserver fra hvor som helst det betyr noe
-- [Stasjonsreferansen](/nb-NO/handbok/referanse/stasjoner/) — hver flate, handling, port og
-  standardverdi på ett sted
-- [Konfigurer tillatelsesregler](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/) — `Drive an
-  enclosure (rig)` er en handlingsklasse du kan sette til tillat, spør først
-  eller nekt, per arbeidsområde, agent eller område. Skrivebeskyttede moduser
-  nekter den kategorisk.
+- [Rigger og kabinetter](/nb-NO/handbok/konsepter/stasjoner/)
+- [Referanse for stasjoner](/nb-NO/handbok/referanse/stasjoner/)

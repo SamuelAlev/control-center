@@ -2,19 +2,8 @@
 title: Bir GitHub PR'dan Control Center ile konuşma
 description: Control Center’dan, webhook ya da genel URL olmadan, doğrudan PR konuşmasından bir inceleme veya yanıt isteyin.
 slug: tr-TR/kilavuz/nasil-yapilir/github-pr-konusmalari
-sourceHash: 0f83d861e944d9f637134360a608ad598cc99771
+sourceHash: 4a5a163dfa7817b9093474e3d44152b7e6a53704
 ---
-
-Bu kılavuz, GitHub'dan ayrılmadan Control Center ile nasıl çalışacağınızı
-gösterir: PR sayfasından bir YZ incelemesi isteyin, bir yorumda bota soru sorun
-ve konuşmayı botun inceleme konularında sürdürün.
-
-Yanıtlar çalışma alanının GitHub hattı üzerinden gelir: sunucunuzun kendi
-[GitHub App](/tr-TR/kilavuz/nasil-yapilir/github-app/) uygulaması ya da Connect üzerinden Control
-Center’ın paylaşılan App’i. Yeni hiçbir şey kaydedilmez ve hiçbir şeyin internetten
-erişilebilir olması gerekmez: sunucu, GitHub'da söylenenleri yoklayarak
-keşfeder; böylece NAT arkasındaki bir dizüstü bilgisayar, genel bir dağıtımla
-tamamen aynı davranır.
 
 ## Ön koşullar
 
@@ -24,37 +13,43 @@ tamamen aynı davranır.
   uygulamanın **Pull requests** ve **Issues** için okuma ve yazma iznine ihtiyacı
   vardır; **GitHub uygulamamı oluştur** bunları zaten verir
 - Depo, Control Center'da bir çalışma alanına bağlı
-- Bu sunucuda [GitHub’a oturum açmışsınız](/tr-TR/kilavuz/nasil-yapilir/github-entegrasyonu/) ve depoya
-  push edebiliyorsunuz
-- Webhook URL'si yok, tünel yok, geri çağırma yok — ağ tarafında
-  yapılandırılacak hiçbir şey yok
+- Bu sunucuda **Ayarlar → Siz → Profil → Kod barındırma** bölümünden [GitHub’a oturum açmışsınız](/tr-TR/kilavuz/nasil-yapilir/github-entegrasyonu/), çalışma alanında yazma rolüne sahipsiniz (`member`, `admin` veya `owner`) ve depoya push yapabiliyorsunuz
 
-## Botunuzun adını bulun
-
-Control Center'ın özel GitHub hesabı `@usectrl` adresini anın. Tek tetikleyici budur: uygulamanın kendi girişini anmak hiçbir şey yapmaz. Çalışma alanınızın GitHub hattı isteği işlemeye ve yanıtları yayımlamaya devam eder. `usectrl` hesabının kimlik bilgilerine ihtiyacınız yoktur.
+Başka herkes sessizce yok sayılır: hiçbir şey gönderilmez ve sözleri çalışma alanına asla girmez.
 
 ## GitHub'dan inceleme isteyin
+
+Control Center’ın özel GitHub hesabı `@usectrl` adresini anın. Tek ad budur: uygulamanın kendi girişini anmak hiçbir şey yapmaz. `usectrl` hesabının kimlik bilgilerine ihtiyacınız yoktur.
 
 İki yol var; ikisi de **AI'ya sor** düğmesinin başlattığı aynı hazır gelen
 `pr_review` pipeline'ını başlatır:
 
-- PR'a **`ai-review` etiketini ekleyin**. Bu, GitHub'ın botu inceleyici olarak
-  atamaya sunduğu en yakın şeydir — uygulama hesapları, yerel olarak istenen
-  inceleyici yerini dolduramaz. Hesabınız PR’a 👀 ile tepki verir ve inceleme
-  Control Center'da başlar; hiçbir yorum gönderilmez
+- PR’a **`ai-review` etiketini ekleyin**. Bot PR’a 👀 ile tepki verir ve inceleme Control Center’da başlar; hiçbir yorum gönderilmez
 - PR konuşmasına **`@usectrl review` yazın** (ya da yalnızca `@usectrl`).
   Yorumunuzda bir 👀 görünür, ardından bir yanıt incelemenin başladığını (ya da
   zaten bir incelemenin çalıştığını) söyler
 
-İnceleyiciler PR'ın inceleme alanında çalışır; bulguları
-[YZ destekli inceleme kullanma](/tr-TR/kilavuz/nasil-yapilir/yz-incelemesi/)
-sayfasındaki gibi okuyun ve yayımlayın. GitHub'a geri yayımlamak, Control
-Center'da verdiğiniz bir karar olarak kalır — GitHub'dan bir inceleme başlatmak
-kendi başına GitHub'a hiçbir şey yayımlamaz.
+İnceleyiciler PR’ın inceleme alanında çalışır; bulguları [YZ destekli inceleme kullanma](/tr-TR/kilavuz/nasil-yapilir/yz-incelemesi/) sayfasındaki gibi okuyun ve yayımlayın.
 
 Etiket PR başına bir kez tetiklenir: onu eklemek isteğin kendisidir ve
 kaldırılıp yeniden eklendiğinde yeniden kurulmaz. Bir incelemeyi yeniden
 çalıştırmak için — sözgelimi bir push'un ardından — botu anın.
+
+## Bota komut verin
+
+Bu kelimelerden biriyle gelen bir anma, soru değil komuttur:
+
+| Yorum                           | Ne yapar                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `@usectrl review`               | Bir inceleme başlatır; önceki bir inceleme varsa yalnızca yeni commit’leri kapsar          |
+| `@usectrl full review`          | Pull request’in tamamının incelemesini başlatır                                            |
+| `@usectrl remember <rule>`      | Depo için bir inceleme kuralı kaydeder; `remember src/api/**: <rule>` kuralı bir yolla sınırlar |
+| `@usectrl ignore [reason]`      | Bir bulgunun konu başlığında: bulguyu kapatır ve sonraki incelemeler bundan öğrenir. `dismiss` de çalışır |
+| `@usectrl resolve`              | Bir bulgunun konu başlığında: bulguyu çözüldü olarak işaretler                             |
+| `@usectrl summary`              | İncelemenin PR üzerindeki özet yorumunu yeniden yazar                                      |
+| `@usectrl fix <what>`           | Ajandan en küçük düzeltmeyi önermesini ister                                               |
+
+İncelemenin satır içi yorumlarından birindeki bir 👎 de o bulguyu kapatır.
 
 ## Soru sorun
 
@@ -66,16 +61,10 @@ PR konuşmasına yorum yapın:
 
 Sırasıyla olanlar:
 
-1. Yorumunuzda kendi hesabınızdan bir 👀 görünür, böylece yorumun görüldüğünü
-   anlarsınız
+1. Bot yorumunuza 👀 ile tepki verir, böylece yorumun görüldüğünü anlarsınız
 2. Soru, PR'ın inceleme alanına **siz olarak** gönderilir — Control Center'da
    kendiniz yazmışsınız gibi aynı atıfla
-3. Bir ajan alanda yanıtlar ve yanıt PR’a geri gönderilir. Her yanıt
-   `**Control Center** (for @your-login):` ile başlar
-
-Henüz incelemesi olmayan bir PR'daki soru, çalışma alanının CEO ajanını
-uyandırır; bir inceleme çalıştıktan sonra ise son konuşan ajan yanıtlar,
-böylece takip soruları bağlama sahip olana ulaşır.
+3. Bir ajan alanda yanıt verir ve yanıt PR’a geri gönderilir; yanıt `**Control Center** (for @your-login):` ile başlar
 
 ## Bir inceleme konusunda takip edin
 
@@ -89,61 +78,16 @@ yoktur; **hitap** konunun kendisidir:
 what would the complexity be with the bounded queue instead?
 ```
 
-Çok turlu akış da aynı şekilde işler: her yanıt, inceleme alanını bağlam olarak
-kullanan aynı konuşmadaki bir başka sorudur ve yanıt konuda geri döner.
+Komutlar yine de etiketleme gerektirir.
 
 PR konuşması zaman çizelgesindeki bir takip sorusu, üst düzey yeni bir
 yorumdur, dolayısıyla yine bir @ ile anma gerektirir.
-
-## Bot kiminle konuşur
-
-Sunucu, herhangi bir şey yapmadan önce bir yorumun yazarını ya da `ai-review`
-etiketini ekleyen kişiyi çözümler:
-
-- **GitHub hesabı bu sunucuda oturum açmış olmalıdır.** Eşleştirme, giriş adına
-  göre değil, GitHub’ın sayısal hesap kimliğine göre yapılır. **Ayarlar → Siz →
-  Profil → Kod barındırma** altından oturum açın
-- Depoyu bağlayan çalışma alanında **yazma rolüne sahip bir üye olmalıdır**
-  (`member`, `admin` veya `owner`)
-- GitHub’da depoya **push edebilmelidir**. Yanıtlar o kişinin erişimiyle sınırlı
-  bir token kullanır; bu yüzden yalnızca okuyabilen biri yanıt almaz
-
-Başka herkes sessizce yok sayılır: hiçbir şey gönderilmez ve sözleri çalışma
-alanına asla girmez. Botların yorumları ve Control Center’ın kendi yanıtları asla
-soru olarak ele alınmaz.
-
-### İki sunucu, tek PR
-
-👀 aynı zamanda sunucuların kimin yanıtlayacağı konusunda anlaşma yoludur.
-Tepki yazarın kendi oturum açmasıyla eklenir ve GitHub sunucuya bu tepkinin yeni
-olup olmadığını söyler. Depoyu bağlamış iki Control Center sunucusunda oturum
-açmışsanız, ilk tepki veren yanıtlar, diğeri sessiz kalır. Aynısı etiket için de
-geçerlidir.
-
-## Neler beklemeli
-
-| Şey                      | Davranış                                                                 |
-| ------------------------ | ------------------------------------------------------------------------ |
-| Alındı bildirimi         | Tek bir tarama içinde yorumda (etiket için PR’da) hesabınızdan 👀          |
-| Yanıtlar                 | Sorunun sorulduğu kanalda, `**Control Center** (for @your-login):` ile başlayarak gönderilir. Uygulamanın botu tarafından yazılır. Paylaşılan Connect uygulamasında, bir inceleme dizisi içindeki yanıt, Connect operatörü bu kurulumu listelemediyse hesabınız tarafından yazılır |
-| Alan içi atıf            | Soru size aittir; ajan, alanın özerklik ayarları altında sizin adınıza çalışır |
-| İncelemeler              | Bulgular inceleme alanına düşer; GitHub'a yayımlamak elle yapılır         |
-
-Kendi uygulamada tarama her dakika çalışır ve en fazla 25 pull request’i
-denetler; Connect üzerinden iki dakikada bir çalışır ve en fazla 10’unu denetler,
-çünkü bu çağrılar her üyenin kendi GitHub kotasını paylaşır. GitHub kotası %15’in
-altında olan bir çalışma alanı, kota toparlanana kadar atlanır. Gecikme, hiç
-gelen ağ erişimi gerektirmemenin bedelidir. Sunucu çevrimdışıyken hiçbir şey
-kaybolmaz — kesinti sırasında gelen bir yorum, bir sonraki taramada
-yakalanır.
 
 ## Sorun giderme
 
 **Botu anan bir yorumda hiçbir şey olmuyor.**
 
-- Uygulama, depoya sahip hesapta **kurulu** mu ve depo bir çalışma alanına
-  **bağlı** mı? Bağlı olmayan bir depo, hiçbir şey kaydedilmeden önce atlanır;
-  dolayısıyla sonradan bağlamak yine de teslim eder
+- Uygulama, depoyu barındıran hesapta **kurulu** mu ve depo bir çalışma alanına **bağlı** mı? Depoyu sonradan bağlamak yorumu yine de teslim eder
 - Bu sunucuda GitHub’a oturum açtınız mı, yazma rolüne sahip bir üye misiniz ve
   depoya push edebiliyor musunuz? Sunucu diğer herkesi yanıt vermeden yok sayar
 - Hâlâ hiçbir şey yok mu? Bir şey başarısız olduğunda sunucu günlüğü taramayı
@@ -152,11 +96,7 @@ yakalanır.
 
 **Etiket bir inceleme başlatmıyor.**
 
-PR başına bir kez tetiklenir ve onu ekleyen kişi bir yorum yazarıyla aynı
-denetimlerden geçer. Bir inceleme zaten çalıştıysa ya da etiket,
-sunucu PR'ı hiç görmeden önce eklendiyse (ilk tarama, birikmiş işleri üzerine
-salmak yerine sessizce kaydeder), bunun yerine botu anın — bir inceleme zaten
-yürürlükte değilse `@usectrl review` her zaman bir tane başlatır.
+Her PR için bir kez tetiklenir; etiketi ekleyen kişi, bir yorumun yazarıyla aynı denetimlerden geçer. Bir inceleme zaten çalıştıysa ya da etiket, sunucu PR’ı hiç görmeden önce eklendiyse, bunun yerine botu anın: `@usectrl review` devam eden bir inceleme yoksa her zaman bir tane başlatır.
 
 **Botun yanıtı GitHub'a hiç ulaşmadı.**
 
@@ -174,3 +114,7 @@ yanıt yeniden denenmez; önemliyse konuda tekrar sorun.
   botun sizi çözümlediği kendi GitHub hesabınızı bağlama
 - [Alanları kullanma](/tr-TR/kilavuz/nasil-yapilir/alanlar/): tüm bunların
   düştüğü oda
+
+## İlgili kavramlar
+
+- [PR görüşmeleri](/tr-TR/kilavuz/kavramlar/pr-konusmalari/)

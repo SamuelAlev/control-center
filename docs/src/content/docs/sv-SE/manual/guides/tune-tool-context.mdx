@@ -1,77 +1,50 @@
 ---
 title: Justera en agents verktygskontext
-description: Granska vad en körning faktiskt skickar, ändra vilka verktyg som laddas i förväg och avgör om ett dåligt verktygsval var en hämtningsmiss eller ett promptproblem.
+description: Inspektera vad en körning faktiskt skickar, avgör om ett dåligt verktygsval berodde på en hämtningsmiss eller ett promptproblem, och kontrollera att promptcachen fungerar.
 slug: sv-SE/handbok/how-to-guider/justera-verktygskontext
-sourceHash: 22a4306a97aa8da0332f8e3e20e06ed86119f1d5
+sourceHash: 35071cb461088cb22fa2d65b517cdfa1dd68c5b8
 ---
 
-Den här guiden tar upp det praktiska arbetet kring verktygsytan i två nivåer: att se vad en körning skickar, att ändra det och att diagnostisera en agent som grep efter fel verktyg. Läs [Verktygskontext och promptcache](/sv-SE/handbok/koncept/verktygskontext) om du vill veta varför det fungerar så här.
+För varför en agent bara ser vissa verktyg i förväg, läs [Verktygskontext och promptcaching](/sv-SE/handbok/koncept/verktygskontext/).
 
 ## Se vad en körning faktiskt skickar
 
-Öppna ett samtal och tryck på indikatorn för kontextanvändning i samtalets rubrik. Den bygger upp den exakta yta som nästa dispatch skulle skicka, utan att köra något. **Visa mer** (eller kommandot `/context`) öppnar den fullständiga kontextutforskaren, där du kan granska varje verktyg.
+1. Öppna ett samtal och välj indikatorn för kontextanvändning i samtalsrubriken. Den bygger om ytan som nästa körning skulle skicka, utan att köra något.
+2. Välj **Visa mer** (eller skriv `/context`) för att öppna kontextutforskaren.
+3. Läs verktygssegmenten:
+   - **Verktygsdefinitioner** och **MCP och dynamiska verktyg**: den direkta uppsättningen, med varje verktygs verkliga tokenkostnad.
+   - **Verktyg som läses in vid behov**: det uppskjutna indexet. Varje post kostar bara sitt namn; öppna en för att se schemat den *skulle* kosta om körningen läste in den.
 
-Två segment spelar roll här:
-
-- **Verktygsdefinitioner** och **MCP och dynamiska verktyg** — den direkta uppsättningen, med varje verktygs verkliga tokenkostnad.
-- **Verktyg som läses in vid behov** — det uppskjutna indexet. Varje post kostar bara sitt namn, eftersom ett namn är allt förfrågan bär med sig; att öppna en post visar fortfarande hela beskrivningen och schemat, så du ser vad den *skulle* kosta om körningen läste in den.
-
-I en körning med `repl` nämns de verktyg ett skript når i systemprompten och finns i inget av segmenten.
-
-Om det uppskjutna segmentet är tomt är uppskjutning avstängd för den här servern. Kontrollera `--tool-deferral` i [CLI-referensen för `cc_server`](/sv-SE/handbok/referens/cc-server-cli).
-
-## Ändra vilka verktyg som laddas i förväg
-
-Den direkta uppsättningen är policy, inte konfiguration — den finns i `ModeToolPolicy` (`packages/cc_domain/lib/features/mcp/domain/value_objects/mode_tool_policy.dart`) och gäller för varje körning:
-
-- `directTools` — de tolv verktyg som varje körning anropar direkt: `read`, `write`, `edit`, `search`, `find`, `bash` och `read_output`; `ask_user` och `task`; `todo_write`, `search_memory` och `send_message`.
-- `residentDiscovery` — `search_tools` och `list_my_tools`. Ta inte bort dem; det är så en agent når allt annat. En körning med `repl` får `search_tools` när något läses in vid första användning, och ingen `list_my_tools`.
-- `directNamesFor(mode)` — de verktyg som ett givet [läge](/sv-SE/handbok/koncept/lagen/) lägger till för sin egen loop: granskningsverben i granskningsläge, `submit_plan` i planläge och `propose_orchestration` i orkestreringsläge.
-
-Två regler när du redigerar den:
-
-**Lägg bara till ett verktyg om de flesta körningar använder det.** Varje namn kostar sitt schema vid varje förfrågan i varje körning, för alltid. Ett verktyg som är viktigt när det används men sällsynt i stort hör hemma utanför den direkta uppsättningen — agenten når det ändå, från ett skript eller genom att läsa in det vid första användning.
-
-**Använd verktygets verkliga namn.** Ett direkt namn som inte matchar något verktyg är inert: inget fel, ingen varning, verktyget ligger helt enkelt kvar utanför den direkta uppsättningen. `test/tooling/resident_tool_names_test.dart` fångar detta, håller varje lägets direkta uppsättning till högst 20 verktyg och håller varje läge till högst 40 verktyg skickade i förväg, vilket är hela poängen med övningen — bortom det intervallet försämras verktygsvalet mätbart.
-
-Ett läges obligatoriska och fästa verb läggs till automatiskt, så du behöver aldrig lista ett läges eget utdataverb.
+I en körning med `repl` nämns de verktyg som ett skript når i systemprompten och förekommer i inget av segmenten. Om **Verktyg som läses in vid behov** är tomt är uppskjutning avstängd på den här servern: kontrollera `--tool-deferral` i [CLI-referensen för `cc_server`](/sv-SE/handbok/referens/cc-server-cli/).
 
 ## Diagnostisera ett dåligt verktygsval
 
-När en agent använde fel verktyg eller påstod att den inte kunde göra något, ta reda på vilket av tre saker som hände.
+När en agent använde fel verktyg eller påstod att den inte kunde göra något:
 
-### 1. Tittade den?
-
-Varje körning registrerar vilka uppskjutna verktyg den läste in och vad som utlöste det — ett direkt anrop med namn, eller en `search_tools`-fråga. Öppna körningens händelseström (**Inställningar → Arbetsyta → Agenter** → agenten → **Loggar** → **Visa**) och leta efter `[harness] loaded N deferred tool(s)`.
-
-- **Inget loggat, och agenten sade att förmågan saknades** — den tittade aldrig. Det är ett promptproblem, inte ett hämtningsproblem: det uppskjutna indexet finns i dess systemprompt med en instruktion att inte förklara en förmåga saknad förrän en sökning har kommit tillbaka tom.
-- **En sökning loggad, men inget inläst** — en äkta hämtningsmiss. Gå till steg 2.
-- **Verktyg inlästa, men fel användes** — verktygen den hittade är för lika. Gå till steg 3.
-
-### 2. Åtgärda en hämtningsmiss
-
-`search_tools` matchar namn, beskrivningar och argumentnamn. En miss betyder nästan alltid att beskrivningen inte innehåller orden som agenten använde.
-
-Lägg till dem. Beskrivningar är hämtningsindexet, så **förläng dem i stället för att trimma** — skriv det ordförråd en operatör faktiskt skulle skriva (”assign”, ”hand off”, ”give to”), inte bara det interna substantivet. Att trimma en beskrivning för att spara tokens kostar dig både sökträffen och träffsäkerheten i valet, och sparar nästan ingenting jämfört med schemat.
-
-Om rätt verktyg finns men rangordnas lågt är det vad argumentet `limit` är till för; verktygets egen beskrivning uppmanar agenten att bredda en sökning som verkar nära men missar.
-
-### 3. Åtgärda snarlika verktyg
-
-Om två verktyg har beskrivningar som skulle läsas likadant av någon som inte redan känner till skillnaden gissar modellen. Slå ihop dem till ett verktyg med ett särskiljande argument.
-
-`ticket_relation` och `ticket_pr_link` följer det här mönstret: båda hanterar länkning och avlänkning genom ett särskiljande argument. Ett val som görs *inuti* ett anrop, med förfrågans fulla kontext, är mer tillförlitligt än ett val mellan två snarlika beskrivningar.
-
-Håll verktyg åtskilda när de behöver olika godkännandegrindar, olika granskning eller olika rendering — det är skäl till att en sammanslagning skulle kosta dig något verkligt.
+1. Öppna körningens logg: **Inställningar → Arbetsyta → Agenter**, välj agenten och sedan **Loggar** och **Visa** på körningen.
+2. Leta efter `[harness] loaded N deferred tool(s)` och läs vad som hände:
+   - **Inget loggat, och agenten sa att förmågan saknades**: den tittade aldrig. Det är ett promptproblem, inte ett hämtningsproblem; be den söka efter verktyget.
+   - **En sökning loggad, men inget inläst**: en äkta hämtningsmiss. Gå till steg 3.
+   - **Verktyg inlästa, men fel användes**: verktygen den hittade är för lika. Gå till steg 4.
+3. Åtgärda en hämtningsmiss. `search_tools` matchar på namn, beskrivningar och argumentnamn, så en miss betyder nästan alltid att beskrivningen saknar de ord agenten använde. För ett verktyg från en MCP-server du anslutit, lägg till de orden i dess beskrivning (”tilldela”, ”lämna över”, ”ge till”). Gör beskrivningarna längre i stället för att korta dem: de är sökindexet.
+4. Åtgärda verktyg som liknar varandra. Om två av din servers verktyg har beskrivningar som låter likadana för någon som inte redan känner till skillnaden, slå ihop dem till ett verktyg med ett argument som skiljer dem åt. Behåll dem separata när de behöver olika godkännande.
 
 ## Kontrollera att promptcachen fungerar
 
-Cacheträffrekvensen visas i **Observability → Insikter** som **Cachefrekvens**. Ett friskt långkörande samtal ligger högt; om det är ihållande lågt skriver något om prefixet varje tur.
+1. Öppna **Observability → Insikter** och läs **Cachefrekvens**. Ett långvarigt samtal bör ligga högt.
+2. Om den är ihållande låg skriver något om promptens början vid varje tur. Vanliga orsaker:
+   - **Ett byte av modell eller effort under samtalet.** Båda ändrar prefixet. Att köra subagenter på lägre effort för att spara pengar kan kosta mer i förlorad cache-delning än det sparar.
+   - **Tät komprimering.** Komprimering skriver om historiken, så komprimera sällan och djupt i stället för ofta och grunt.
+   - **Text som ändras tidigt i prompten**, till exempel en tidsstämpel i en agents instruktioner eller regler.
 
-Vanliga orsaker, i sannolikhetsordning:
+För att kontrollera om ett beteendebyte kommer från den uppskjutna verktygsytan, starta om servern med `--tool-deferral=off` och jämför. Om beteendet kvarstår är uppskjutning inte orsaken.
 
-- **Vad som helst icke-deterministiskt tidigt i prompten.** En tidsstämpel, ett request-id eller en mängd som itereras i varierande ordning räcker.
-- **Ett byte av modell eller effort under samtalet.** Båda ändrar prefixet. Subagenter är särskilt lätta att få fel här: att köra barn på lägre effort för att spara pengar kan kosta mer i förlorad cache-delning än det sparar.
-- **Tät komprimering.** Komprimering skriver om historiken av design, så dess kostnad är verklig; lösningen är att komprimera sällan och djupt i stället för ofta och grunt.
+## Relaterade koncept
 
-Att stänga av uppskjutningen med `--tool-deferral=off` är ett giltigt A/B-test för att isolera om en beteendeändring kom från ytan i två nivåer. Med den avstängd skickar en körning varje tillåtet verktygs definition, förutom att en körning med `repl` fortfarande anropar från skript de verktyg ett skript får anropa, så om beteendet kvarstår med den avstängd är uppskjutningen inte orsaken.
+- [Verktygskontext och promptcachning](/sv-SE/handbok/koncept/verktygskontext/)
+- [Kodläge](/sv-SE/handbok/koncept/kodlage/)
+
+## Relaterade guider
+
+- [Använd MCP-servern](/sv-SE/handbok/how-to-guider/mcp-server/)
+- [Felsök en agent](/sv-SE/handbok/how-to-guider/felsok-agent/)

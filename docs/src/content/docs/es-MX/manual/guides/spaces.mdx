@@ -2,30 +2,22 @@
 title: Usar espacios
 description: Crea espacios, define el modo de una conversación, gestiona a los participantes y la autonomía, abre conversaciones e hilos y organiza los espacios en carpetas.
 slug: es-MX/manual/guias/espacios
-sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
+sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
 ---
 
-Esta guía muestra cómo usar los espacios. Un **espacio** es la superficie de
-mensajería de Control Center: una sala con alcance de espacio de trabajo y uno o
-varios participantes (tú y/o agentes) que posee un worktree copy-on-write por
-cada repo para el que se creó.
-
-Las salas de uno a uno y las de varios agentes no son más que espacios, y solo
-se distinguen por cuántos participantes tienen. La única excepción son los
-espacios que los agentes abren para hablar entre ellos; consulta
-[Espacios entre agentes](#espacios-entre-agentes) más abajo.
+Un **espacio** es la superficie de mensajería de Control Center: una sala con alcance de espacio de trabajo y uno o varios participantes (tú y/o agentes) que posee un worktree copy-on-write por cada repo para el que se creó.
 
 ## Crear un espacio
 
 1. Ve a **Espacios**
 2. Haz clic en el botón **+** junto al encabezado Espacios
-3. Ponle un **nombre**: es obligatorio. Un nombre vacío se rechaza; el
-   cuadro de diálogo permanece abierto
+3. Asígnale un **nombre**
 4. De manera opcional, agrega agentes del espacio de trabajo
 5. Si el espacio de trabajo tiene algún repo, elige para cuáles aprovisiona
    este espacio worktrees. Todos vienen seleccionados de forma predeterminada;
    deseleccionar todos los repos crea un espacio sin ningún checkout
-6. Confirma
+6. Opcionalmente elige una **Carpeta**
+7. Haz clic en **Crear**
 
 Los repos que elijas también deciden quién puede abrir el espacio. Solo los
 miembros que tengan una concesión de lectura sobre todos ellos, y cuyo propio
@@ -36,89 +28,44 @@ miembros. Para una conversación que todo el espacio de trabajo debe poder leer,
 deselecciona todos los repos o deja solo los repos que todos pueden leer. Consulta
 [Los espacios siguen a sus repositorios](/es-MX/manual/conceptos/autorizacion/#los-espacios-siguen-a-sus-repositorios).
 
-Solo un agente responde a un mensaje, así que un espacio sin agentes no inicia nada: el campo de mensaje lo indica y conserva tu mensaje hasta que menciones a un agente con @, lo que lo agrega al espacio y envía el mensaje. Detrás de un espacio vacío no hay ningún ejecutor predeterminado.
+Solo un agente responde a un mensaje, así que un espacio sin agentes no inicia nada: el campo de mensaje lo indica y conserva tu mensaje hasta que menciones a un agente con @, lo que lo agrega al espacio y envía el mensaje.
 
-Los espacios tienen alcance de espacio de trabajo: solo ves agentes del espacio
-de trabajo actual, y un espacio nunca muestra datos de otro espacio de trabajo.
+Cada repo tiene su checkout en `repos/<name>/` dentro del espacio. Las skills que incluye un repo se pueden usar desde el compositor como `/skill:<repo>:<name>`. Consulta [Skills con alcance de repositorio](/es-MX/manual/conceptos/modelo-de-agentes/#skills-con-alcance-de-repositorio).
 
-Cada repo tiene su checkout en `repos/<name>/` dentro del espacio. Un repo que
-incluye sus propias skills de agente las aporta al agente que esté trabajando en
-él: el conjunto de un repo a la vez, que se intercambia a medida que el agente se
-mueve. Desde el compositor puedes llegar a cualquiera de ellas con
-`/skill:<repo>:<name>`. Consulta
-[Skills con alcance de repositorio](/es-MX/manual/conceptos/modelo-de-agentes/#skills-con-alcance-de-repositorio).
+### Mientras el espacio se configura
 
-La superficie vive en `/workspaces/<id>/spaces`, y un espacio individual en
-`/workspaces/<id>/spaces/<spaceId>`.
+Un espacio nuevo extrae sus repositorios antes de que los agentes puedan trabajar en él. Los mensajes que envías mientras tanto esperan y se envían cuando está listo. **Ver registros** abre los **Registros de configuración** del espacio, mientras la configuración se ejecuta o después de que falle; **Reintentar** inicia de nuevo una configuración fallida o detenida.
+
+Un espacio iniciado desde un ticket trabaja en una rama con el nombre que define la **Plantilla de nombre de rama** del espacio de trabajo, que un administrador configura en **Ajustes → Espacio de trabajo → General** (predeterminado `{type}/{ticket-key}-{slug}`).
 
 ## Definir el modo de una conversación
 
-Una conversación nueva empieza en el modo predeterminado. Cámbialo desde el
-**desplegable de modo** que está en el extremo izquierdo de la barra de
-herramientas del compositor, no desde el cuadro de diálogo de creación (que no
-tiene campo de modo) ni desde el encabezado del espacio.
-
-| Modo            | Efecto                                                                                                     |
-| --------------- | ---------------------------------------------------------------------------------------------------------- |
-| **Agente**      | Acceso total. Es el predeterminado; `chat` de forma interna, etiquetado «Agente» en el desplegable        |
-| **Plan**        | Solo lectura e investigación; el entregable es un plan tipado                                              |
-| **Orquestación** | Lectura e investigación más un único verbo `propose_orchestration`; el plan solo se ejecuta después de que lo apruebas |
-
-Shift+Tab alterna entre el modo plan y el modo agente sin abrir el desplegable.
-
-Existe un cuarto modo, **review**, pero no se ofrece en el desplegable: se aplica
-automáticamente a las conversaciones de revisión de una pull request.
+Una conversación nueva empieza en modo **Agente**. Cámbialo desde el desplegable de modo que está en el extremo izquierdo de la barra de herramientas del compositor, o presiona Shift+Tab para alternar entre el modo plan y el modo agente.
 
 El modo se guarda en la conversación, así que el mismo agente puede estar en modo plan en una conversación y en modo agente en otra, dentro del mismo espacio. El desplegable cambia solo la conversación en cuyo compositor estás escribiendo.
 
 :::caution[Ojo con la insignia de aplicación]
-Aparece una insignia junto al desplegable de modo cuando los agentes del espacio
-se ejecutan en un adaptador que no puede aplicar el modo que elegiste. Solo el
-arnés integrado de Control Center filtra la superficie de herramientas y pone una
-puerta a cada llamada; los adaptadores de Claude Code y ACP reciben el modo como
-una solicitud que su ejecutor puede respetar o no. Que no haya insignia significa
-«no se afirma nada», no «verificado como seguro».
+Aparece una insignia junto al desplegable de modo cuando los agentes del espacio se ejecutan en un adaptador que no puede aplicar el modo que elegiste. Solo el arnés integrado de Control Center filtra la superficie de herramientas y pone una puerta a cada llamada.
 :::
 
 Consulta [Modos](/es-MX/manual/conceptos/modos/) para ver el modelo completo.
 
 ## Gestionar participantes y la autonomía de cada agente
 
-Haz clic en el icono de personas del encabezado del espacio para abrir
-**Gestionar participantes**. Para cada agente que ya esté en el espacio puedes:
-
-- Quitarlo del espacio
-- Definir su **Autonomía** para este espacio: **Predeterminado**, **Solo
-  proponer**, **Actuar con aprobación** o **Actuar libremente**
+Haz clic en el icono de personas del encabezado del espacio para abrir **Gestionar participantes**. Para cada agente que ya esté en el espacio puedes quitarlo, o definir su **Autonomía** para este espacio: **Predeterminada**, **Solo proponer**, **Actuar con aprobación** o **Actuar libremente**.
 
 El dial de autonomía es por combinación (espacio, agente), así que un agente en
 el que confías en una sala puede quedar limitado a solo proponer en otra.
 
-## Reaccionar a un mensaje
-
-Pasa el cursor sobre un mensaje y haz clic en el icono de sonrisa para abrir la
-paleta de reacciones. Es un conjunto fijo de seis: 👍 👎 🎉 ❤️ 👀 ✅. No hay
-ningún selector libre de emojis: al tocar una, se activa o desactiva por ti y los
-chips agregados aparecen debajo del mensaje.
-
 ## Abrir una conversación
 
-Un espacio aloja varias conversaciones a la vez y todas son iguales, sin
-jerarquía: no hay ninguna principal. Un espacio siempre mantiene al menos una
-conversación activa: no puedes archivar la última que quede activa, y abrir un
-espacio que aún no tenga ninguna crea una conversación permanente sin título.
+Un espacio aloja varias conversaciones a la vez, cada una con su propio historial, sesiones de agente y modo, todas compartiendo los worktrees del espacio. Úsala para ejecutar trabajo en paralelo con el mismo agente y el mismo worktree.
 
-Las conversaciones aparecen como pestañas del editor y, cuando hay más de una,
-como filas anidadas bajo el espacio en la barra lateral. **Nueva conversación**
-está en el menú de nueva pestaña del editor y crea una conversación sin título y
-sin ningún aviso para ponerlo: el agente Content synthesizer la nombra a partir del primer
-mensaje. Usa una para ejecutar trabajo en paralelo con el mismo agente y el mismo
-worktree.
+**Nueva conversación** está en el menú de nueva pestaña del editor y crea una conversación sin título; el agente Content synthesizer la nombra a partir del primer mensaje.
 
-Cada conversación conserva su propio historial de mensajes y sus sesiones de
-agente y su modo, a la vez que comparte los worktrees del espacio. Cerrar una
-pestaña la oculta; **Archivar conversación** (en la fila de la barra lateral o en
-el menú contextual de la pestaña de chat) archiva solo esa conversación.
+Cerrar la pestaña de una conversación la archiva, a menos que sea la última conversación activa del espacio o que un agente siga trabajando en ella. Presiona Cmd+Shift+T (Ctrl+Shift+T en Windows y Linux) para reabrir la pestaña que acabas de cerrar, o elige **Conversaciones archivadas** en el menú de nueva pestaña para recuperar una más antigua.
+
+El estado de lectura pertenece a cada conversación y a ti: leer una conversación deja las demás del espacio sin leer, y que otro miembro la lea no la quita de tus no leídos.
 
 ## Iniciar un hilo
 
@@ -126,23 +73,7 @@ Pasa el cursor sobre cualquier mensaje y elige **Iniciar hilo**. Se abre una
 conversación anclada a ese mensaje: el ancla siembra el contexto del agente de la
 conversación nueva con una sola línea, y el historial del padre **no** se copia.
 
-Cuando un hilo ya tiene respuestas, el mensaje del que cuelga muestra una fila
-justo debajo: las caras de quienes han hablado, el número de respuestas y cuándo
-llegó la última. Esa fila es la forma de volver a entrar: al hacer clic en ella se
-abre (o se enfoca) la pestaña del hilo. Es el único rastro que deja un hilo en el
-flujo del que se bifurcó, y por eso está ahí.
-
-La pestaña de un hilo se titula `Thread: <name>` y lleva el glifo de bifurcación,
-así que dos pestañas del mismo espacio nunca se confunden entre sí.
-
-Los hilos nunca se anidan: se rechaza anclar a un mensaje que ya está dentro de
-un hilo. El encabezado de la conversación enlaza de vuelta al mensaje ancla.
-Eliminar el mensaje ancla elimina el hilo, y archivar la conversación padre no
-bloquea los hilos que ya tenga.
-
-## Estado de lectura
-
-El estado de lectura pertenece a cada conversación, y a ti: leer una conversación deja las demás del espacio como no leídas, y que otro miembro la lea no la limpia para ti. Una conversación se considera leída cuando llegas a su mensaje más reciente. Un espacio muestra el punto de no leído mientras alguna de sus conversaciones esté no leída; las conversaciones archivadas nunca cuentan. Cuando las conversaciones se listan bajo el espacio, el punto de no leído se sitúa en la conversación que tiene trabajo sin ver, en lugar de en la fila padre.
+Cuando un hilo tiene respuestas, el mensaje del que cuelga muestra quién ha hablado, el número de respuestas y cuándo llegó la última. Haz clic en esa fila para abrir la pestaña del hilo. Los hilos nunca se anidan, y al eliminar el mensaje ancla se elimina el hilo.
 
 ## Organizar los espacios en carpetas
 
@@ -151,7 +82,7 @@ Las carpetas agrupan los espacios en la barra lateral según lo que le sirva a t
 Haz clic derecho en una carpeta (o usa el control que aparece al pasar el cursor) para:
 
 - **Fijar carpeta** y mantenerla arriba de tu lista.
-- **Cambiar nombre de la carpeta** o **Personalizar…** para darle un icono (un emoji o una o dos letras como monograma) y un color.
+- **Cambiar nombre de la carpeta** o **Personalizar…** para darle un icono, un emoji o un monograma de una a tres letras, y un color.
 - **Compartir…** para abrirla a personas o a todo el espacio de trabajo.
 - **Mover arriba** / **Mover abajo** para reordenarla.
 - **Eliminar carpeta**. Sus espacios se quedan, sin carpeta, a menos que marques la casilla que también los borra.
@@ -174,22 +105,11 @@ El botón de orden sobre la lista ordena los espacios, dentro de cada carpeta y 
 
 ### Dejar que un agente lo organice
 
-Pídele a un agente en cualquier conversación, por ejemplo: «agrupa mis espacios por repositorio y fija la carpeta de release». Usa `list_space_folders` y `organize_space_folders` para crear, cambiar el icono y el color, y eliminar carpetas, colocar espacios y definir tu orden, y la barra lateral se actualiza mientras trabaja. Un agente actúa con tus derechos sobre las carpetas y tiene dos límites propios: nunca comparte una carpeta y no puede hacer un movimiento que cambie quién puede leer un espacio. Estas decisiones siguen siendo tuyas.
+Pídele a un agente en cualquier conversación, por ejemplo: «agrupa mis espacios por repositorio y fija la carpeta de release», y la barra lateral se actualiza mientras trabaja. Un agente actúa con tus derechos sobre las carpetas y tiene dos límites propios: nunca comparte una carpeta y no puede hacer un movimiento que cambie quién puede leer un espacio. Estas decisiones siguen siendo tuyas.
 
 ## Espacios entre agentes
 
-Los espacios que los agentes abren para hablar entre ellos se agrupan por
-separado en la barra lateral, bajo **Agentes**, aparecen contraídos de forma
-predeterminada y se muestran atenuados. Nunca aumentan tu insignia de no leídos:
-la cháchara de los agentes es silenciosa por construcción, no por un ajuste que
-tengas que buscar.
-
-El tipo de un espacio es uno de estos cinco valores: `topic` (el predeterminado
-para todo lo que crees), `agentPeer`, `system` (gestionado por pipelines), `pr`
-(se crea cuando una superficie de PR necesita un ancla de worktree, y permanece
-oculto en la barra lateral hasta que tiene mensajes) y `slack` (lo crea el puente
-de chat para un hilo de Slack o un mensaje directo del bot, y se trata como una
-conversación humana corriente).
+Los espacios que los agentes abren para hablar entre ellos se agrupan por separado en la barra lateral, bajo **Agentes**, aparecen contraídos de forma predeterminada y se muestran atenuados. Nunca aumentan tu insignia de no leídos.
 
 ## Guías relacionadas
 

@@ -1,8 +1,8 @@
 ---
 title: Autorização — quem pode fazer o quê, e como você comprova isso
-description: O catálogo de permissões por trás dos papéis do Control Center, o registro de auditoria à prova de adulteração em que toda decisão de autorização cai, e os controles de toda a instalação que um operador pode fixar.
+description: Os papéis, as concessões de repositório e o compartilhamento por objeto por trás das decisões de acesso do Control Center, o lugar do proprietário do servidor acima deles e as trilhas de auditoria onde cada decisão é registrada.
 slug: pt-BR/manual/conceitos/autorizacao
-sourceHash: 87b5e5f05a3125350b68ff4f941b019de6eb8989
+sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
 ---
 
 O Control Center responde a duas perguntas de autorização, e elas são
@@ -11,57 +11,13 @@ pessoas, papéis e repositórios. **"Este agente pode causar este efeito?"** é
 sobre ações, argumentos e raio de impacto — essa fica com as
 [Barreiras](/pt-BR/manual/conceitos/barreiras/).
 
-Esta página trata da primeira pergunta, além do registro que as duas deixam
-para trás.
-
-## Um único ponto de decisão
-
-Toda decisão de autorização do lado humano passa por uma única função:
-
-```
-can(principal, permission, resource) → allow | deny + why
-```
-
-Uma **permissão** é `<domain>:<tier>` — `tickets:write`,
-`members:administer`, `repos:read`. O catálogo é **derivado**, não escrito à
-mão: ele é calculado a partir da própria superfície de operações (o prefixo do
-nome da op dá o domínio, o papel mínimo que ela já aplica dá o nível), de modo
-que todas as ~550 operações carregam uma permissão sem que ninguém precise
-digitar nenhuma.
-
-Essa derivação é a propriedade que vale a pena proteger. Ela significa que uma
-operação NOVA já vem protegida por padrão — o modo de falha de um modelo
-anotado à mão é que alguém esquece, e o que essa pessoa esquece é justamente o
-controle. Um teste de catraca fixa o conjunto de domínios resultante, de modo
-que adicionar uma operação sob um novo prefixo é uma decisão de nomenclatura
-que uma pessoa toma, e não um acidente.
-
-Os quatro níveis correspondem exatamente aos papéis integrados:
-
-| Nível | Papel mínimo | Exemplo |
-|---|---|---|
-| `read` | convidado | `tickets:read` |
-| `write` | membro | `tickets:write` |
-| `administer` | admin | `members:administer` |
-| `own` | proprietário | `workspace:own` |
+Esta página trata da primeira pergunta, além do registro que as duas deixam para trás. Toda decisão é tomada no servidor; um cliente apenas oculta controles que seriam recusados.
 
 ## Papéis
 
-Cinco papéis integrados — **proprietário, admin, membro, observador,
-convidado** — são predefinições sobre esse catálogo. A propriedade é um
-assento único por espaço de trabalho, transferido explicitamente com
-**Transferir a propriedade** (um proprietário que sai é, de outro modo,
-impossível de remover: o desprovisionamento via SCIM recusa qualquer
-proprietário de espaço de trabalho — transfira primeiro).
+Cinco papéis integrados — **proprietário, admin, membro, observador, convidado** — definem o que uma pessoa pode fazer em um espaço de trabalho (veja [Gerenciar membros](/pt-BR/manual/guias/gerenciar-membros/#alterar-uma-função-ou-o-acesso-aos-repositórios)). A propriedade é um assento único por espaço de trabalho, transferido explicitamente com **Transferir a propriedade**; o desprovisionamento por login único (SSO) recusa um proprietário de espaço de trabalho, então transfira primeiro.
 
-**Papéis personalizados são subtrativos.** Um papel personalizado nomeia uma
-predefinição base (`admin`, `member`, `viewer` ou `guest` — nunca `owner`) e um
-conjunto de permissões REMOVIDAS dela — "admin, mas não pode gerenciar
-membros". Ele nunca pode conceder mais do que a sua base, e é isso que os
-torna seguros de introduzir em uma instalação existente: toda verificação
-existente continua sendo um limite superior válido. Os membros os detêm como
-`custom:<id>`, e um cliente velho demais para entender esse valor recorre a
-convidado em vez de adivinhar.
+**Papéis personalizados são subtrativos.** Um papel personalizado nomeia uma predefinição base (`admin`, `member`, `viewer` ou `guest` — nunca `owner`) e um conjunto de permissões REMOVIDAS dela — “admin, mas não pode gerenciar membros”. Ele nunca pode conceder mais do que a sua base. O app ainda não tem um editor de papéis personalizados: um papel é criado pela operação `roles.upsert` do servidor, e a lista de membros pode então atribuí-lo.
 
 Abaixo dos papéis ficam as **concessões por repositório** (`none` / `read` /
 `review` / `write`, veja [Alterar código exige a concessão de escrita](#alterar-código-exige-a-concessão-de-escrita)): a participação em um espaço de trabalho nunca dá, em
@@ -116,7 +72,15 @@ estão isentos da parte da forja; o proprietário do servidor está.
 Para uma conversa que todos devem poder ler, crie o espaço sem repositórios ou
 apenas com repositórios que todos possam ler.
 
-Uma [pasta compartilhada da barra lateral](/pt-BR/manual/guias/espacos/#compartilhar-uma-pasta) repassa o seu papel aos espaços nela, e nada além disso: ela substitui ser convidado para cada espaço, nunca a permissão do repositório nem a leitura na forge.
+## Compartilhar documentos, pastas e espaços
+
+Algumas coisas são compartilhadas uma por vez, com um papel naquele objeto:
+
+- **Documentos** são privados para quem os criou até serem compartilhados. **Observador** lê, **Editor** também altera, **Responsável** também compartilha e exclui. Um documento pode ser compartilhado com pessoas, agentes, equipes ou com todos os membros do espaço de trabalho.
+- **Pastas da barra lateral** são privadas para quem as criou até serem compartilhadas com pessoas ou com todo o espaço de trabalho, com os mesmos três papéis. O papel de uma pasta é repassado aos espaços arquivados nela (veja [Compartilhar uma pasta](/pt-BR/manual/guias/espacos/#compartilhar-uma-pasta)).
+- **Um espaço privado** fica aberto apenas para as pessoas que participam dele. Seu proprietário adiciona outros participantes e o exclui. Um admin do espaço de trabalho pode transferi-lo ou excluí-lo, mas não pode lê-lo.
+
+O compartilhamento nunca substitui a metade dos repositórios: um espaço com repositórios ainda precisa da concessão de leitor e do acesso de leitura na forja em cada um deles. Quando um membro é removido, o admin define quem assume os documentos que só ele possuía.
 
 ## O proprietário do servidor
 
@@ -139,9 +103,7 @@ Concretamente, só o proprietário do servidor pode:
   servidor, com o terminal, as tarefas e as extensões dele.
 - Abrir uma pull request ou o worktree de uma conversa em um editor nativo. O
   editor inicia na tela do servidor, como o usuário do servidor.
-- Salvar ou aprovar uma definição de [ambiente](/pt-BR/manual/guias/ambientes/)
-  que execute qualquer coisa no host: posicionamento no host, uma verificação
-  que roda um comando, ou uma tarefa de provisionamento ou de arquivamento.
+- Salvar ou aprovar uma definição de [ambiente](/pt-BR/manual/referencia/ambientes/#quem-pode-salvar-uma-definição) que execute qualquer coisa no host: posicionamento no host, uma verificação que roda um comando, ou uma tarefa de provisionamento ou de arquivamento.
 - Executar agentes em um servidor cuja máquina não tem sandbox. As execuções de
   todos os demais são recusadas ali, a menos que o proprietário tenha iniciado o
   servidor com `--sandbox off`, o que executa os agentes de todos os membros sem
@@ -159,67 +121,28 @@ Concretamente, só o proprietário do servidor pode:
 - Confirmar o endereço de e-mail de uma pessoa, para que o single sign-on consiga
   correspondê-lo (veja
   [Conectar um provedor OpenID Connect](/pt-BR/manual/guias/sso-oidc/#como-os-logins-correspondem-a-contas-existentes)).
-- Alterar configurações de toda a instalação: SSO, credenciais de provedores, o
-  endpoint MCP e o token dele, gerenciamento de modelos, o Connect e backups da
-  instalação inteira. Essas operações declaram **autoridade de servidor** e são
-  recusadas para todos os demais.
-
-Existe, de propósito, uma única identidade de operador e uma única definição dela.
+- Alterar configurações de toda a instalação: SSO, credenciais de provedores, o endpoint MCP e o token dele, gerenciamento de modelos, o Connect e backups da instalação inteira.
 
 ## O registro de auditoria
 
-Toda decisão de autorização — **permitida e recusada** — é anexada a um
-registro de auditoria encadeado por hash, próprio de cada espaço de trabalho.
+Toda decisão do guardrail, **permitida e recusada**, é acrescentada a um registro de auditoria por espaço de trabalho, encadeado por hash, exibido como **Registo de auditoria das autorizações** em **Configurações → Espaço de trabalho → Permissões dos agentes**. Cada entrada registra quem agiu, a pessoa em nome de quem agiu, a ação, a decisão e **a regra que decidiu**, então ela responde à pergunta “o que este agente realmente fez, e quem o autorizou?”, e não apenas “o que bloqueamos?”.
 
-Um log que registra apenas recusas responde a "o que nós bloqueamos?", mas não
-a "o que este agente de fato fez, e quem autorizou isso?", que é a pergunta por
-onde começa uma análise de incidente. Por isso cada entrada registra a cadeia
-de atribuição completa: o principal que agiu, a pessoa em nome de quem ele
-agiu, a delegação pela qual ele chegou, a ação e seus argumentos (como um
-digest), a decisão, e **a regra que decidiu**.
+As entradas são encadeadas: o hash de cada uma cobre o da anterior, de modo que editar, excluir ou reordenar qualquer linha quebra todos os hashes seguintes. **Verificar a cadeia** recalcula o conjunto inteiro e aponta o primeiro elo que não se sustenta.
 
-As entradas são encadeadas: o hash de cada uma cobre o da anterior, de modo que
-editar, excluir ou reordenar qualquer linha quebra todos os hashes seguintes.
-**Verificar a cadeia** recalcula o conjunto inteiro e aponta o primeiro elo que
-não se sustenta. Um registro de auditoria que você não consegue conferir é um
-log; um que você consegue recalcular é evidência.
+O registro é mantido por 180 dias. Entradas mais antigas são substituídas por um checkpoint que carrega o hash da última entrada removida, então o que resta continua verificável.
 
-Duas consequências que vale a pena conhecer:
+### O log de auditoria
 
-- A tabela de auditoria é **isenta do expurgo por idade**. Uma cadeia de hashes
-  não pode ser cortada pelo meio. A retenção funciona por exportar e depois
-  truncar, e o truncamento deixa um checkpoint que carrega o hash terminal do
-  segmento removido, de modo que o que sobrevive ainda pode ser verificado
-  desde o início.
-- Ele fica **ao lado** da linha do tempo de atividades, e não sobre ela. A
-  linha do tempo é o que as pessoas fizeram; este é o que foi autorizado e
-  recusado. Um id de correlação compartilhado lê uma mesma chamada nos dois.
+**Configurações → Servidor → Log de auditoria** responde a outra pergunta: quem mudou o quê, onde e com que resultado. Ele lê dois registros em uma única tabela. O proprietário do servidor vê as operações do próprio servidor (configurações do servidor, SSO, backups e similares), registradas com os nomes dos argumentos, mas nunca com os valores. Cada admin de espaço de trabalho vê a atividade de todos os espaços de trabalho que administra. Filtre por **Ator**, **Espaço de trabalho**, **Resultado** (**Concluído**, **Negado**, **Falhou**) e **Hora**, ou pesquise; recusas aparecem como **Negado**. A página é exibida somente para o proprietário do servidor e para os admins de espaço de trabalho.
 
-Ele é exportado como JSON delimitado por quebras de linha e pode ser
-transmitido para um SIEM (Splunk, Elastic, Sentinel — um endpoint HTTP com um
-token bearer). A transmissão é de melhor esforço por projeto: um SIEM fora do
-ar nunca deve bloquear a chamada de ferramenta de um agente, e a cópia durável
-e verificável está em disco de qualquer forma.
+## Conceitos relacionados
 
-## Sessões
+- [Guardrails](/pt-BR/manual/conceitos/barreiras/): o que um agente pode fazer e as regras por trás de cada decisão
+- [Sandbox e segurança](/pt-BR/manual/conceitos/sandbox-e-seguranca/): o que sustenta uma execução de agente na máquina do servidor
+- [Espaços de trabalho](/pt-BR/manual/conceitos/espacos-de-trabalho/): o limite em que vivem todos os papéis e concessões
 
-Uma instalação pode definir uma **idade máxima de sessão** e um **timeout de
-inatividade**. Ambos são aplicados na verificação de credencial de dispositivo
-pela qual passa cada via autenticada — um limite de sessão que o cliente pode
-ignorar responde a um questionário, não a um atacante. Uma instalação também
-pode exigir SSO, o que desativa o emparelhamento manual de novos dispositivos
-(com uma proteção contra bloqueio: a exigência é recusada enquanto não existir
-nenhuma conexão de SSO funcional).
+## Guias relacionados
 
-## O que isto não é
-
-- **Não são ACLs por objeto.** Não existe, de propósito, permissão por ticket
-  ou por mensagem. A separação no nível de repositório é o que as equipes de
-  fato pedem, e ela existe; o compartilhamento por objeto é uma superfície
-  combinatória sem demanda demonstrada aqui.
-- **Não é um motor de políticas que você configura em uma DSL.** O vocabulário
-  é fechado de propósito, de modo que toda a política pode ser renderizada,
-  explicada e enumerada.
-- **Não é aplicado em nenhum lugar além do servidor.** As verificações do lado
-  do cliente existem apenas para evitar oferecer um controle que será recusado.
-  A decisão que vale é sempre a do servidor.
+- [Gerenciar membros](/pt-BR/manual/guias/gerenciar-membros/): papéis e acesso a repositórios
+- [Escrever documentos e canvas](/pt-BR/manual/guias/documentos/#compartilhar-um-documento): compartilhar um documento
+- [Configurar guardrails](/pt-BR/manual/guias/configurar-guardrails/)

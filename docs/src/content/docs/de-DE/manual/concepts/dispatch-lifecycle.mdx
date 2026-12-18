@@ -2,153 +2,55 @@
 title: Lebenszyklus der Agenten-Ausführung
 description: Was zwischen einer eintreffenden Nachricht und dem Schließen eines Laufprotokolls passiert, von Prompt-Aufbau und Worktrees über Identität bis zu den Grenzen eines Laufs und der ehrlichen Aufzeichnung seines Ergebnisses.
 slug: de-DE/handbuch/konzepte/ausfuehrungs-lebenszyklus
-sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
+sourceHash: 39173002a1890cc2063bac8f2dbc258a6eaab2a3
 ---
 
 ## Was eine Ausführung ist
 
 Eine Ausführung ist ein Lauf eines Agenten, in einer Unterhaltung, auf einem Adapter. Alles daran passiert auf `cc_server`: Der Client schickt eine Nachricht und beobachtet danach den Ereignisstrom. In keinem Client gibt es einen Ausführungspfad.
 
-Jeder Lauf trägt einen **Aufwachkontext**, der sagt, _warum_ der Agent aufgewacht ist. Ein Lauf, den du durch das Senden einer Nachricht startest, ist `userMessage`; jeder Lauf, den der Server von selbst startet, beginnt als dauerhafter **Weckruf** in der Warteschlange des Arbeitsbereichs und trägt den Grund des Weckrufs (siehe [Zeitpläne und Weckrufe](/de-DE/handbuch/anleitungen/zeitplaene-weckrufe/)):
-
-| Aufwachgrund     | Auslöser                                                         |
-| -------------------- | ------- |
-| `userMessage`    | Jemand hat in einem Bereich eine Nachricht geschickt                          |
-| `assignment`     | Ein Ticket wurde dem Agenten zugewiesen                          |
-| `pipelineStep`   | Ein Pipeline-Schritt hat ihn ausgeführt                          |
-| `childCompleted` | Ein delegiertes oder untergeordnetes Ticket ist fertig oder der Lauf eines Teammitglieds ist beendet |
-| `schedule` | Ein Zeitplan oder eine Schleife wurde ausgelöst |
-| `watch` | Etwas, auf das eine Überwachung lauscht, ist eingetreten (Pull-Request-Prüfungen, ein Review, eine Umgebung, ein Ticket, ein Pipeline-Lauf) |
-| `goalContinuation` | Der nächste Abschnitt eines Ziels |
-| `goalVerification` | Die Prüfungen oder das Review eines Ziels haben ergeben, dass es noch nicht fertig ist |
-| `goalReview` | Das schreibgeschützte Review der Behauptung eines Ziels, dass es fertig ist |
-| `peerMessage` | Ein anderer Agent hat ihm eine Nachricht oder eine Frage geschickt, es wurde @-erwähnt, oder es ist der Checker des Bereichs |
-| `peerReply`      | Die Antwort auf eine Frage, die er an einen anderen Agenten gestellt hat |
-| `limitReset` | Ein Nutzungslimit des Anbieters, bei dem er angehalten hat, wurde zurückgesetzt |
-| `improvementReview` | Das Review nach einem verifizierten Ziel oder `/refine` |
-| `recovery` | Arbeit, die ein Serverneustart oder ein Fehler unterbrochen hat |
-
-Ein Weckruf wird in einen laufenden Lauf des Agenten in dieser Unterhaltung zugestellt, wenn der Lauf Eingaben annimmt und im Auftrag derselben Person handelt; andernfalls wartet er, bis dieser Lauf endet, und startet seinen eigenen. Slash-Befehle werden nur in einer Nachricht gelesen, die eine Person getippt hat; in jedem anderen Lauf ist derselbe Text eine gewöhnliche Nachricht.
-
-Der Aufwachkontext trägt die IDs zum Grund, also Ticket, Bereich, Nachricht und Pipeline-Lauf, und sie werden in die Umgebung und den Prompt des Agenten geschrieben.
+Jeder Lauf trägt einen **Aufwachkontext**, der sagt, _warum_ der Agent wach ist.
 
 ## Prompt-Aufbau
 
-Der Prompt entsteht in Schichten. Jede Schicht ist ein beschrifteter Abschnitt:
+Der Prompt wird in beschrifteten Schichten aufgebaut: Identität und Arbeitsbereich des Agenten, der Tool-Katalog, sein System-Prompt, Persona, Team-Briefing und Skills, der Vertrag für den aktuellen Modus, warum er aufgewacht ist und wer ihn erwähnt hat, abgerufener Speicher und der jüngste Verlauf der eigenen Unterhaltung (nie eine andere Unterhaltung im selben Bereich).
 
-- **Identität**: die eigene ID des Agenten, sein Name und die ID des Arbeitsbereichs, mit der ausdrücklichen Anweisung, genau diese UUIDs an arbeitsbereichsbezogene Tools zu übergeben. Der Arbeitsbereich gehört zum Agenten und ist deshalb immer vorhanden.
-- **Werkzeugkatalog und Ressourcenprotokolle**, danach das **Layout des Arbeitsbereichs**.
-- **Überschreibung des System-Prompts**, falls der Agent eine hat, dann die **Persona** (nach Rolle parametrisiert) und das **Team-Briefing**.
-- **Skills**: die Namen am Agenten.
-- **Ausführungskontrakt und Verfahren** für den aktuellen Modus.
-- **Aufwachkontext** und **Erwähnungskontext**: wer den Agenten gerufen hat und wer sonst noch dabei ist.
-- **Modusblock**: erzeugt aus dem Fähigkeitsprofil des Modus *und der tatsächlich bereitgestellten Werkzeugliste*, damit ein Prompt nie ein Werkzeug nennt, das der Lauf nicht hat.
-- **Gedächtniskontext**: Fakten, die zur Aufgabe geholt wurden.
-- **Unterhaltungskontext**: der jüngere Verlauf der Unterhaltung des Laufs, niemals einer anderen Unterhaltung im selben Bereich, gedeckelt bei 50.000 Zeichen wörtlichem Fenster, unabhängig von der konfigurierten Kontextgröße des Agenten. Älterer Verlauf wird nicht abgeschnitten. Der Agent holt ihn bei Bedarf mit `get_messages`, und semantisch passende ältere Nachrichten tauchen weiter auf.
-
-:::note[Slash-Befehle werden aus dem rohen Nachrichtentext gelesen]
-Der geschichtete Prompt beginnt mit einem Kontextblock und deshalb nicht mit einem Schrägstrich. Befehle werden wörtlich aus der Nachricht gelesen und danach aus dem Ende des geschichteten Prompts herausgeschnitten, damit jede Kontextschicht erhalten bleibt.
-:::
-
-Die Befehle sitzen an zwei Stellen. `/todo` und `/compact` fängt das Eingabefeld ab. Sie werden bewusst nie als Nachrichten gespeichert und nie an den Agenten geschickt. Würde `/compact` gespeichert, rückte der Kompaktierungsschnitt um einen Turn nach hinten und das Transkript wäre verunreinigt. `/plan` wird an beiden Stellen behandelt: Das Eingabefeld schaltet den Modus der Unterhaltung um. Genau das bringt Werkzeugoberfläche, Vorgabe der Schutzregeln und Prompt für diesen Turn und jeden folgenden in Einklang. `/goal`, `/loop` und `/skill:<name>` laufen im Lauf selbst und nur auf dem eingebauten Harness. `/goal` und `/loop` starten autonome Arbeit mit einem Kostenbudget, und ein Name mit dem Präfix `skill:` wird als Skill nachgeschlagen, dessen Rumpf aus `SKILL.md` zur Anweisung dieses Turns wird. Der Namensraum hält die beiden Vokabulare auseinander: Ein Skill wird nur als `/skill:<name>` erreicht, sodass ein eingebauter Befehl nie einen Skill namens `plan` oder `compact` verdeckt. Ein unbekannter Name bleibt einfach Klartext.
+Das Unterhaltungsfenster ist auf 50.000 Zeichen begrenzt, unabhängig von der Kontextgröße des Agenten. Um jede Schicht eines laufenden Kontextfensters und ihre Kosten zu sehen, tippe `/context` in die Unterhaltung.
 
 ## Worktree-Bereitstellung
 
-Bevor irgendetwas läuft, bekommt die Unterhaltung eine eigene Arbeitswurzel und darunter pro Repo einen isolierten Copy-on-Write-Worktree. Standardmäßig sind das alle Repos, die mit dem Arbeitsbereich verknüpft sind. Ein PR-Bereich, oder ein Bereich, der mit einer ausdrücklichen Auswahl angelegt wurde, stellt nur die freigegebenen bereit. Eine PR-Review-Unterhaltung pinnt ihr einziges Repo auf den Head-Ref des Pull Requests, die übrigen bleiben auf ihrem Standardbranch. Der Quell-Checkout wird nie verändert, und das Verzeichnis der Unterhaltung wird freigegeben, wenn der Bereich gelöscht wird.
-
-Copy-on-Write ist überall, wo `rift` mitgeliefert wird, die **einzige** Umsetzung, getragen von der mitgelieferten nativen Bibliothek. Ein Dateisystem ohne Reflink, oder ein Datenverzeichnis auf einem anderen Volume als das Repo, lässt die Bereitstellung scheitern, statt auf einen Ersatz auszuweichen. `git worktree` ist das Backend unter Windows, wo es kein Copy-on-Write-Backend zu bauen gibt, und auf anderen Hosts ist es keine stille Abstufung. Fehlt `rift` auf einer Plattform, die es mitliefert, ist die Installation defekt. Der Server verweigert den Start, statt leise auszuweichen, weil ein stiller Ersatz den Defekt für immer hinter einem langsameren Pfad versteckt.
+Bevor etwas läuft, erhält der Bereich pro Repository, das er umfasst, einen isolierten Copy-on-Write-Worktree, und jeder Agentenlauf arbeitet in seinem eigenen Verzeichnis, in das die Repositories des Bereichs eingebunden sind. Unterhaltungen eines Bereichs teilen sich diese Worktrees. Der Quell-Checkout wird nie angerührt, und die Worktrees werden zurückgeholt, wenn der Bereich gelöscht wird.
 
 ## Identität und Zugangsdaten
 
-Pro Lauf werden zwei Identitäten aufgelöst, bevor irgendein Prozess startet.
-
-**Git-Autorenschaft.** Wer die Arbeit angestoßen hat, entscheidet, wessen Commits sie sind, sowohl in `GIT_AUTHOR_*` als auch in `GIT_COMMITTER_*`. Ein Lauf, den eine Person angefragt hat, committet als diese Person, und zwar nur mit einer Adresse, die ihre Forge verifiziert hat: ihrer GitHub-Noreply-Adresse aus der GitHub-Anmeldung oder auf GitLab und Bitbucket der E-Mail, die ihre dortige Anmeldung meldet. Ein selbst gesetztes Profil oder die Git-E-Mail des Arbeitsbereichs wird nie verwendet; ohne verifizierte Adresse committet der Lauf als Agent, und seine Hinweise sagen warum. Ein nicht angefragter Lauf (Zeitplan oder Webhook) committet durchgehend als Agent: auf GitHub als Bot der GitHub-App des Arbeitsbereichs, `<app>[bot]` mit dessen Noreply-Adresse; ohne GitHub-App oder auf GitLab bzw. Bitbucket als `Control Center <hi@usectrl.dev>`. Die Einstellung **Control Center als Co-Autor nennen** (oder die **Co-Autor-Nennung** des Workspaces) fügt einen `Co-Authored-By:`-Trailer für die andere Partei hinzu: Control Center bei Commits einer Person und bei Agenten-Commits jede Person, die den Auslöser hinter dem Lauf eingerichtet hat. Commits einer Person werden mit ihrem eigenen Signaturschlüssel signiert, wenn sie einen angelegt hat (GitHub und GitLab); Agenten-Commits und alle Tags werden nie signiert. Ein Push wird abgelehnt, wenn ein Commit einen anderen Autor oder Committer nennt, eine Co-Autor-Zeile des Laufs fehlt oder eine andere trägt, `Signed-off-by:` enthält oder nicht genau so signiert ist, wie es die Identität des Laufs verlangt. Dieselbe Prüfung gilt für die Stack-Ebenen, die `stack_publish` pusht. Die eigenen Commit- und PR-Zuschreibungen von Claude Code sind immer deaktiviert. Einstellungen der Aufrufer- und Adapterumgebung können die aufgelöste Identität nicht ersetzen; ein angefragter Lauf, dessen Mitglied nicht mehr existiert, stoppt.
-
-**Forge-Identität.** Die GitHub-Zugangsdaten des Laufs sind immer nur die des Brokers: ein Token für das eine Repository des Laufs, ausgestellt über die GitHub App des Arbeitsbereichs, die eigene App des Servers oder Control Center Connect. `actingUserId` benennt die verantwortliche Person (die anfragende, solange sie noch Mitglied ist, sonst den Besitzer des Arbeitsbereichs) und begrenzt das Token auf das, was diese Person im Repository darf. Es ist nie die vollständig weitergereichte Anmeldung des Mitglieds, und es gibt keinen Fallback: Wird die Ausstellung abgelehnt, bleibt der Lauf ohne Token und nennt den Grund in seinen Notizen.
-
-**Zugangsdaten des Modellanbieters** lösen sich in fester Reihenfolge auf, und die Reihenfolge zählt:
-
-1. eine Umgebungsüberschreibung pro Adapter,
-2. die Umgebung des Aufrufers,
-3. der Zugangsdatenspeicher des Servers (ein OAuth-Token wird aufgefrischt, wenn es bald abläuft),
-4. die Prozessumgebung.
-
-Weil die Überschreibung pro Adapter zuerst kommt, überstimmt sie stillschweigend ein Anbieterkonto, das in der App verbunden ist. Belastet ein Lauf das falsche Konto, sieh zuerst dort nach. Die Zugangsdaten der Anbieter gelten für den ganzen Host und sind über alle Arbeitsbereiche der Installation geteilt.
-
-Das GitHub-Token des Laufs kommt vom Zugangsdaten-Broker: ein auf das Repo des Worktrees begrenztes Token, das nur lesen darf. Ein Push läuft durch das Gateway für Agentenläufe, das vor dem Weiterleiten die Regel **Zu einem Remote pushen** fragt, und ein Ticketing-Schlüssel wird nicht injiziert. Siehe [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/).
+Arbeit, die eine Person angestoßen hat, gehört ihr: Der Lauf committet als diese Person, mit einer Adresse, die ihre Forge verifiziert hat. Ein Lauf, den niemand angefordert hat (ein Zeitplan oder ein Webhook), committet als der Control-Center-Bot. Siehe [Commit-Anrechnung und Signierung einrichten](/de-DE/handbuch/anleitungen/github-integration/#commit-nennung-und-signatur-einrichten) für Mitautor-Anrechnung und Commit-Signierung.
 
 ## Start
 
-Der Lauf startet mit seinem Worktree als Arbeitsverzeichnis und, bei Claude Code, mit einer erzeugten MCP-Konfiguration, damit der Agent die Werkzeugoberfläche von Control Center erreicht. ACP und das `bash` des Harness bekommen eine bereinigte Umgebung. Claude Code über `NoSandboxAdapter` erbt die Umgebung des Hosts.
-
-:::note[Die Betriebssystem-Sandbox umschließt einen Lauf nur, wo der Host ein Backend hat]
-`cc_server` prüft den Host einmal beim Start und umschließt die Agentenprozesse, sobald ein Backend da ist: Seatbelt unter macOS, bubblewrap unter Linux und WSL2. Beide Nahtstellen der Ausführung werden umschlossen, denn sie teilen sich keine. Die Claude-Code-CLI geht durch den Sandbox-Port. ACP-Adapter und das Werkzeug `bash` des eingebauten Harness gehen durch den Sandbox-Manager. Derselbe Mechanismus setzt die geschützten Pfade des Laufs: Deine registrierten Repo-Checkouts sind in der Sandbox in jedem Modus schreibgesperrt.
-
-Ohne Backend startet ein Lauf nur, wenn die Person, für die er verantwortlich ist, der Serverinhaber ist (die Person, die ihn angefragt hat, oder bei Automatisierungen die Person, an die sie gebunden ist), und dieser Lauf läuft **nicht** in einer Sandbox. Der Lauf jeder anderen Person wird abgelehnt, direkt nachdem sein Laufprotokoll geöffnet wurde, bevor Zugangsdaten ausgestellt oder ein Prozess gestartet wird: „Dieser Server hat keine Sandbox, daher kann hier nur der Serverinhaber Agenten ausführen.“ Das betrifft Windows immer (keine native Umhüllung; `microvm` ist ein eigener Pfad für Terminals und Rigs, der nur nach einer Prüfung freigeschaltet wird) und Linux oder WSL2 ohne `bwrap` und `socat` auf dem `PATH`. Unter `--sandbox off`, das nur der Serverinhaber beim Start des Servers setzen kann, laufen die Läufe aller Mitglieder ohne Sandbox. In der Startprotokollzeile nennt der Server, in welchem Zustand er ist. Siehe [Agenten auf einem Host ohne Sandbox](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/#agenten-auf-einem-host-ohne-sandbox).
-
-Zwei Lücken bleiben, auch wo die Sandbox an ist. Die prozessinternen Dateiwerkzeuge des Harness (read, write, edit, apply patch, search, find, search_files) laufen im Serverprozess, also begrenzt sie kein Profil. Ihre Grenze sind die eigene Pfadbeschränkung der Werkzeuge und die Schutzregeln. Claude Code startet mit `--dangerously-skip-permissions`, seine eigenen Dateiaufrufe laufen also nicht durch Control Center und seine Shell-Befehle nur durch einen Hook, der die Befehlszeile liest. Die Grenze darum ist die Betriebssystem-Sandbox.
-
-Die übrigen Grenzen gelten auf jedem Host, mit Sandbox und ohne: der eigene Worktree des Laufs (Copy-on-Write, wo `rift` mitgeliefert wird; `git worktree` unter Windows), ein Forge-Token, das nur lesen darf, bei jedem Start vermittelt und beim Aufräumen widerrufen, Pushes, die am Gateway für Agentenläufe die Push-Regel passieren, die einheitlichen Aktions-Schutzregeln (fail-closed: eine `prompt`-Entscheidung ohne verbundene zuständige Person wird abgelehnt) und die Werkzeugoberfläche, die der Modus der Unterhaltung zulässt. ACP und das `bash` des Harness bereinigen die Umgebung weiterhin. Claude Code über `NoSandboxAdapter` erbt die Umgebung des Hosts.
-:::
-
-## Ereignisstrom
-
-Der Lauf schickt eine typisierte Ereignisfolge zurück. Der Stream-Prozessor speichert sie als Nachrichtendeltas, faltet sie in Transkriptsegmente und macht daraus Nachrichtenereignisse:
-
-| Ereignis           | Was es trägt                                                                                                     |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `thinking`         | Reasoning-Ausgabe, direkt im Verlauf dargestellt                                                                 |
-| `text`             | Sichtbare Ausgabe                                                                                                |
-| `toolCall`         | Ein Werkzeugaufruf, mit seiner ID und strukturierten Argumenten                                                  |
-| `toolResult`       | Das passende Ergebnis, markiert, wenn es fehlgeschlagen ist oder nur ein Teilstrom ist                           |
-| `usage`            | Tokenzahlen und Kosten für ein Messfenster                                                                       |
-| `error`            | Ein Fehler, mit dem strukturierten Code des Adapters, wenn er einen gemeldet hat                                 |
-| `sandboxViolation` | Das Betriebssystem hat einen Syscall abgelehnt. Wird nur ausgegeben, wo eine Sandbox den Prozess wirklich umschließt. Siehe die Notiz oben |
-| `debug`            | Laufzeitdiagnosen (Startmarken, Schutzentscheidungen, Anstöße an den Kontrakt)                                   |
-| `done`             | Der Lauf ist fertig                                                                                              |
+Hat der Host eine Sandbox auf Betriebssystemebene, wird der Lauf darin ausgeführt, und deine registrierten Repository-Checkouts sind darin in jedem Modus schreibgeschützt. Hat er keine, starten nur Läufe, für die der Server-Eigentümer verantwortlich ist; die jeder anderen Person werden mit „Dieser Server hat keine Sandbox, daher kann hier nur sein Eigentümer Agenten ausführen.“ abgelehnt. Siehe [Agenten auf einem Host ohne Sandbox](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/#agenten-auf-einem-host-ohne-sandbox).
 
 ## Was einen Lauf begrenzt
 
-Es gibt bewusst **nirgends eine Obergrenze für Turns**. Eine feste Iterationszahl bricht legitime lange Arbeit ab (Migrationen, Aufräumen nach einem Fan-out) und fängt nichts, was die Schutzmechanismen darunter nicht schon früher fangen. Ein Lauf endet, wenn:
+Es gibt **nirgends eine Obergrenze für Turns**. Ein Lauf endet, wenn:
 
 - **das Modell von sich aus stoppt**;
 - **ein Mensch ihn stoppt** oder die Unterhaltung übernimmt (das pausiert den eingebauten Harness an der nächsten sauberen Turn-Grenze; ein Claude-Code-Lauf ohne sichere Grenze wird stattdessen gestoppt);
-- **der Stille-Watchdog auslöst.** Bleibt die Ausgabe über die Schwelle aus, endet die Sitzung mit einem Fehler `silentRun`. Vorgabe sind 15 Minuten, in den überwiegend lesenden Modi (Review und Plan) 10. Ein Agent darf den Wert zwischen 1 und 240 Minuten setzen. Der Watchdog wird scharf, sobald ein Kindprozess seine PID meldet. Er deckt damit die Claude-Code-CLI ab, **nicht** den eingebauten Harness, der nichts startet;
+- **der Stille-Watchdog auslöst.** Bleibt die Ausgabe über die Schwelle aus, endet die Sitzung mit einem Fehler `silentRun`. Vorgabe sind 15 Minuten, in den überwiegend lesenden Modi (Review und Plan) 10. Ein Agent darf den Wert zwischen 1 und 240 Minuten setzen.
 - **eine Kostenobergrenze greift** — bei Abschnitten eines Ziels und Reviews, bei Zeitplan- und Überwachungsläufen, beim Verbesserungs-Review und bei Pipeline-Läufen unter einer begrenzten Orchestrierung.
 
-Der Schutz vor Endlosschleifen beendet den Lauf nicht: drei gleiche Werkzeugaufrufe hintereinander, und die Schleife *steuert* den Agenten auf einen anderen Ansatz.
-
-:::note[Ein normaler Turn hat keine Kostenobergrenze]
-Ein Lauf, den du mit einer Nachricht startest, hat kein Budget. Ein Abschnitt eines Ziels darf 5 Dollar ausgeben oder den Rest des Ziel-Budgets (standardmäßig 50 Dollar), falls das weniger ist; ein Review eines Ziels 2 Dollar; ein Lauf, den ein Zeitplan oder eine Überwachung gestartet hat, 5 Dollar; das Verbesserungs-Review 1 Dollar. Bei 90 % steuern der eingebaute Harness und Claude Code den Agenten dazu, sauber abzuschließen, bevor der harte Stopp greift; ein ACP-Agent wird bei der Obergrenze abgebrochen. Siehe [Kosten verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/#einen-autonomen-lauf-begrenzen).
-:::
-
-Ein gewöhnlicher interaktiver Turn auf dem eingebauten Harness hat damit keine Turn-Obergrenze, keine Kostenobergrenze und keinen Stille-Watchdog. Er endet, wenn das Modell stoppt oder wenn du ihn stoppst. Das ist eine bewusste Abwägung, denn die Alternativen brechen legitime lange Arbeit ab. Ein unbeaufsichtigter interaktiver Lauf ist dadurch nur durch das eigene Urteil des Modells begrenzt.
-
-Mitten im Lauf landet eine Nachricht an einen laufenden Agenten als **Steuerung** in der Warteschlange und wird an der nächsten Turn-Grenze abgearbeitet. So kannst du einen Lauf nachsteuern, ohne ihn abzubrechen. Ein rein lesender Lauf, etwa das Review eines Ziels, nimmt währenddessen keine Steuerung an, und das Steuern eines Laufs, der für jemand anderen arbeitet, braucht Schreibzugriff auf die Repositories des Bereichs. Steuerung, Pausieren, Subagenten und der Abschlusskontrakt gehören zum eingebauten Harness. Claude Code hat nichts davon.
+Ein Lauf, den du mit einer Nachricht startest, hat keine Kostenobergrenze. Zusammengenommen hat ein gewöhnlicher interaktiver Turn im eingebauten Harness keine Turn-Obergrenze, keine Kostenobergrenze und keinen Stille-Watchdog. Er endet, wenn das Modell aufhört oder wenn du ihn stoppst. Siehe [Kosten verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/#einen-autonomen-lauf-begrenzen).
 
 ## Wie ein Lauf protokolliert wird
 
-Jede Ausführung schreibt ein `AgentRunLog`: Start- und Endzeit, Zusammenfassung, Tokenzahlen und geschätzte Kosten (einschließlich der aus Subagenten aufsummierten Kosten), Adapter und Modell, Prozess-ID und Logpfad, die Unterhaltung und jedes Ticket oder jeden Pipeline-Lauf, zu dem sie gehört, dazu zwei Klassifikationsfelder, in denen das meiste steckt.
-
-- **Status** ist grob: `pending`, `running`, `completed`, `error`.
-- **Lebendigkeit** ist die feinere Lesart: `alive`, `productive`, `completed`, `blocked`, `empty`, `looping`, `failed`, `stalled`, `dead`.
-- **Fehlerfamilie** fasst Ausfälle sinnvoll zusammen: `transientUpstream`, `sandboxInfrastructure`, `budgetExceeded`, `processLost`, `silentRun`, `unknown`.
-
 :::note[`completed` heißt nicht „abgeliefert“]
-Endet ein Lauf ohne das Ergebnis, das sein Modus verlangt, bleibt der Status `completed`, weil der Prozess sauber beendet wurde. Das gilt für einen Planmodus-Lauf, der nie `submit_plan` aufgerufen hat, und für einen Orchestrierungslauf, der nie einen Vorschlag gemacht hat. Das ehrliche Signal steht in der Lebendigkeit (`empty`), der Fehlerfamilie (`silentRun`) und einer Zusammenfassung, die genau sagt, was nicht entstanden ist. Diese Zusammenfassung ist geschützt: Die Finalisierung überschreibt sie nicht mit dem letzten Geplapper des Modells.
-
-Das ist Absicht. Den Status umzulegen würde Zustandsmaschinen von Tickets und Pipelines bewegen, die mit dem fehlenden Artefakt nichts zu tun haben. „status: completed“ allein reicht nie, um einen gelungenen Lauf zu schließen. Lies die Zusammenfassung.
+Endet ein Lauf ohne das Ergebnis, das sein Modus verlangt — ein Planmodus-Lauf, der nie `submit_plan` aufgerufen hat, ein Orchestrierungslauf, der nie einen Vorschlag gemacht hat —, bleibt der Status `completed`, weil der Prozess sauber beendet wurde. Das ehrliche Signal steht in der Lebendigkeit (`empty`), der Fehlerfamilie (`silentRun`) und in einer Zusammenfassung, die genau sagt, was nicht entstanden ist.
 :::
 
-Sobald der endgültige Zustand des Laufs geschrieben ist, veröffentlicht der Server `AgentRunSettled` genau einmal, mit dem Grund, warum der Lauf endete (`completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` oder `serverStopped`), und daran hängt einiges: die Kostenaufsummierung der Pipeline, das Fortsetzen eines Pipeline-Schritts, der auf den Lauf gewartet hat, das Abschließen des zugehörigen Tickets, das Abbilden einer Orchestrierung auf einen Endzustand, die Entscheidung des Zielwächters weiterzumachen oder zu stoppen, die Antwort auf eine Frage, die ein anderer Agent gestellt hat, die nächste Auslösung einer selbstgesteuerten Schleife, die Pause am Nutzungslimit, die Prüferrolle und die Budgetauswertung nach dem Lauf. Ein Lauf, den ein Serverstopp unterbrochen hat (`serverStopped`), gilt nie als Fehler; die Arbeit wird nach dem Neustart fortgesetzt. `AgentRunCompleted` wird weiterhin früher veröffentlicht, nur für die Pull-Request-Brücke und die Analyse. Die Präsenzliste folgt getrennt: Sie beobachtet die jüngsten Laufprotokolle, nicht das Ereignis. Die Benachrichtigung „Agent abgeschlossen“ gehört nicht dazu: Das Ereignis feuert, wenn der Prozess-Stream endet, also bevor die Antwort geschrieben ist. Die Benachrichtigung ist deshalb das `MessageReceived` des Turns, veröffentlicht, sobald die Nachricht gespeichert ist.
+Ein Lauf, den ein Serverstopp unterbrochen hat, gilt nie als Fehler; die Arbeit wird nach dem Neustart fortgesetzt.
 
 ## Budgets im Nachhinein
 
-Die Durchsetzung des Budgets ist eine *Reaktion*, kein vorgelagertes Tor. Wenn ein Lauf endet, vergleicht die Auswertung die Ausgaben des Agenten seit Monatsbeginn mit seiner wirksamen Obergrenze (eine verknüpfte Budgetrichtlinie, falls vorhanden, sonst die eigene Monatszahl des Agenten; null heißt unbegrenzt). Beim Überschreiten der weichen Schwelle entsteht ein Warnvorfall. Ist das Budget aufgebraucht, entsteht ein harter Vorfall, und der Lebenszyklusstatus des Agenten im Organigramm wechselt auf `paused`. Die Ausführung nimmt Arbeit, die du diesem Agenten schickst, weiter an, aber Weckrufe für ihn (Zeitpläne, Abschnitte von Zielen, Antworten) warten, solange er pausiert ist, höchstens 7 Tage. Ein Pipeline-Trigger `BudgetThresholdCrossed` kann aus demselben Ereignis Folgearbeit starten.
-
-## Wiederholungsherkunft
-
-Jedes Laufprotokoll kann eine Wiederholungsherkunft tragen: die ID des Elternlaufs, einen Versuchszähler und eine Fortsetzungszusammenfassung. Der Laufbaum der Unterhaltung zeigt die Versuchsnummer, sobald sie ungleich null ist. Ein „Erneut versuchen“ aus dem Chat ist eine neue Ausführung mit einem frischen Laufprotokoll.
+Die Durchsetzung des Budgets ist eine _Reaktion_, kein vorgelagertes Tor. Wenn ein Lauf endet, vergleicht die Auswertung die Ausgaben des Agenten seit Monatsbeginn mit seiner monatlichen Obergrenze (null heißt unbegrenzt). Beim Überschreiten der weichen Schwelle wird eine Warnung festgehalten. Ist das Budget aufgebraucht, wird der Agent im Organigramm pausiert. Die Ausführung nimmt Arbeit, die du diesem Agenten schickst, weiter an, aber Weckrufe für ihn (Zeitpläne, Abschnitte von Zielen, Antworten) warten, solange er pausiert ist, höchstens 7 Tage.
 
 ## Verwandte Konzepte
 
@@ -157,5 +59,4 @@ Jedes Laufprotokoll kann eine Wiederholungsherkunft tragen: die ID des Elternlau
 - [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/): die Effektklassen-Richtlinie, die jeder gegatete Aufruf durchläuft
 - [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/): die Isolierung im Ganzen
 - [Multiplayer](/de-DE/handbuch/konzepte/multiplayer/): Steuerung, Übernahme und der Autonomieregler
-- [Domain-Ereignisse](/de-DE/handbuch/konzepte/domain-ereignisse/): was `AgentRunSettled` auslöst
 - [Ein Ziel verfolgen](/de-DE/handbuch/anleitungen/ziel-verfolgen/) und [Zeitpläne und Weckrufe](/de-DE/handbuch/anleitungen/zeitplaene-weckrufe/): vom Server selbst gestartete Läufe

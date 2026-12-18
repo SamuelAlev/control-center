@@ -539,6 +539,7 @@ class AgentRunGateway {
             runId: grant.runId,
             runLogId: grant.runLogId,
             readOnly: grant.readOnly,
+            actingUserId: grant.actingUserId,
           );
   }
 

@@ -1,3 +1,4 @@
+import 'package:cc_domain/features/pr_review/domain/entities/pr_comment_hidden_reason.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_user.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/reaction_group.dart';
 
@@ -23,6 +24,8 @@ class PrCodeReviewComment {
     this.isResolved = false,
     this.isFileLevel = false,
     this.isOutdated = false,
+    this.bodyHtml,
+    this.hiddenReason,
   });
 
   /// Identifier.
@@ -34,6 +37,11 @@ class PrCodeReviewComment {
 
   /// Body.
   final String body;
+
+  /// The forge's own HTML rendering of [body], kept only when it carries
+  /// pre-signed attachment URLs: a private repository's `user-attachments`
+  /// image is fetchable through no other form. Null otherwise.
+  final String? bodyHtml;
 
   /// User who authored the comment.
   final PrUser? user;
@@ -87,6 +95,10 @@ class PrCodeReviewComment {
   /// because a later commit modified or removed the code).
   final bool isOutdated;
 
+  /// Why the comment is hidden on the forge, or null while it is shown. A
+  /// hidden comment folds to one line the reader can open.
+  final PrCommentHiddenReason? hiddenReason;
+
   /// Anchor line for the comment in the current diff, or null when outdated.
   /// Never falls back to [originalLine] — an outdated comment's superseded
   /// line number may match unrelated code in the updated diff.
@@ -110,6 +122,7 @@ class PrCodeReviewComment {
     bool? isResolved,
     bool? isOutdated,
     String? diffHunk,
+    PrCommentHiddenReason? hiddenReason,
   }) => PrCodeReviewComment(
     id: id,
     body: body,
@@ -129,6 +142,8 @@ class PrCodeReviewComment {
     isResolved: isResolved ?? this.isResolved,
     isFileLevel: isFileLevel,
     isOutdated: isOutdated ?? this.isOutdated,
+    bodyHtml: bodyHtml,
+    hiddenReason: hiddenReason ?? this.hiddenReason,
   );
 
   /// Equality comparison.

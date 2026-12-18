@@ -17,6 +17,7 @@ import 'package:cc_domain/features/rigs/domain/value_objects/computer_action.dar
 import 'package:cc_domain/features/rigs/domain/value_objects/enclosure_backend.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_action.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_action_result.dart';
+import 'package:cc_domain/features/rigs/domain/value_objects/rig_budget.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_capabilities.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_clipboard.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_display.dart';
@@ -650,6 +651,7 @@ void main() {
           lastActivityAt: DateTime.now(),
         );
         await service.open(
+          budget: RigBudgetPolicy.evictIdle,
           workspaceId: 'ws1',
           spec: RigSpec(surface: RigSurface.computer, conversationId: 'c1'),
           openedBy: const UserPrincipal('u1'),
@@ -694,6 +696,7 @@ void main() {
         lastActivityAt: DateTime.now(),
       );
       await service.open(
+        budget: RigBudgetPolicy.evictIdle,
         workspaceId: 'ws1',
         spec: RigSpec(surface: RigSurface.computer, conversationId: 'c1'),
         openedBy: const UserPrincipal('u1'),
@@ -1331,11 +1334,13 @@ void main() {
       seed(id: 'second', conversationId: 'c1', slotId: 's2');
 
       final primary = await service.open(
+        budget: RigBudgetPolicy.evictIdle,
         workspaceId: 'ws1',
         spec: RigSpec(surface: RigSurface.computer, conversationId: 'c1'),
         openedBy: const UserPrincipal('u1'),
       );
       final second = await service.open(
+        budget: RigBudgetPolicy.evictIdle,
         workspaceId: 'ws1',
         spec: RigSpec(
           surface: RigSurface.computer,
@@ -1359,6 +1364,7 @@ void main() {
       // default one, and joining it would put two drivers on one machine.
       seed(id: 'primary', conversationId: 'c1');
       final opened = await service.open(
+        budget: RigBudgetPolicy.evictIdle,
         workspaceId: 'ws1',
         spec: RigSpec(
           surface: RigSurface.computer,
@@ -1491,6 +1497,7 @@ void main() {
         reapInterval: const Duration(hours: 1),
       );
       final rig = await service.open(
+        budget: RigBudgetPolicy.evictIdle,
         workspaceId: 'ws1',
         spec: RigSpec(surface: RigSurface.computer),
         openedBy: const UserPrincipal('u1'),
@@ -1526,6 +1533,7 @@ void main() {
         reapInterval: const Duration(hours: 1),
       );
       final rig = await service.open(
+        budget: RigBudgetPolicy.evictIdle,
         workspaceId: 'ws1',
         spec: RigSpec(surface: RigSurface.computer),
         openedBy: const UserPrincipal('u1'),
@@ -1729,6 +1737,7 @@ void main() {
 
       await expectLater(
         service.open(
+          budget: RigBudgetPolicy.evictIdle,
           workspaceId: 'ws1',
           spec: RigSpec(surface: RigSurface.computer),
           openedBy: const UserPrincipal('u1'),
@@ -1740,6 +1749,7 @@ void main() {
 
       await sub.cancel();
       await service.open(
+        budget: RigBudgetPolicy.evictIdle,
         workspaceId: 'ws1',
         spec: RigSpec(surface: RigSurface.computer),
         openedBy: const UserPrincipal('u1'),
@@ -1771,6 +1781,7 @@ void main() {
         for (final conversation in const ['c1', 'c2'])
           service
               .open(
+                budget: RigBudgetPolicy.evictIdle,
                 workspaceId: 'ws1',
                 spec: RigSpec(
                   surface: RigSurface.computer,
@@ -1810,6 +1821,7 @@ void main() {
           reapInterval: const Duration(hours: 1),
         );
         final rig = await service.open(
+          budget: RigBudgetPolicy.evictIdle,
           workspaceId: 'ws1',
           spec: RigSpec(surface: RigSurface.mobile),
           openedBy: const UserPrincipal('u1'),
@@ -1834,6 +1846,7 @@ void main() {
         reapInterval: const Duration(hours: 1),
       );
       final rig = await service.open(
+        budget: RigBudgetPolicy.evictIdle,
         workspaceId: 'ws1',
         spec: RigSpec(surface: RigSurface.computer),
         openedBy: const UserPrincipal('u1'),
@@ -1880,6 +1893,7 @@ void main() {
         addTearDown(local.disposeAll);
 
         await local.open(
+          budget: RigBudgetPolicy.evictIdle,
           workspaceId: 'ws1',
           spec: RigSpec(
             surface: RigSurface.browser,
@@ -1907,6 +1921,7 @@ void main() {
       addTearDown(local.disposeAll);
 
       await local.open(
+        budget: RigBudgetPolicy.evictIdle,
         workspaceId: 'ws1',
         spec: RigSpec.exec(conversationId: 'c1'),
         openedBy: const UserPrincipal('u1'),
@@ -1944,6 +1959,7 @@ void main() {
         );
         final rig = await awaitReady(
           await service.open(
+            budget: RigBudgetPolicy.evictIdle,
             workspaceId: 'ws1',
             spec: RigSpec.exec(conversationId: 'c1'),
             openedBy: const UserPrincipal('u1'),
@@ -1985,6 +2001,7 @@ void main() {
         );
         await expectLater(
           service.open(
+            budget: RigBudgetPolicy.evictIdle,
             workspaceId: 'ws1',
             spec: RigSpec(
               surface: RigSurface.computer,
@@ -1999,6 +2016,7 @@ void main() {
         );
         await expectLater(
           service.open(
+            budget: RigBudgetPolicy.evictIdle,
             workspaceId: 'ws1',
             spec: RigSpec.exec(
               conversationId: 'c2',
@@ -2598,6 +2616,7 @@ void main() {
         host = hostOver(service);
         final instance = await startEnvironment();
         await service.open(
+          budget: RigBudgetPolicy.evictIdle,
           workspaceId: 'ws1',
           spec: RigSpec.exec(conversationId: 'space-2', memoryMb: 4096),
           openedBy: const UserPrincipal('u1'),
@@ -2610,6 +2629,7 @@ void main() {
       final instance = await startEnvironment();
       expect(service.execRigFor('ws1', 'space-1'), isNull);
       final terminal = await service.open(
+        budget: RigBudgetPolicy.evictIdle,
         workspaceId: 'ws1',
         spec: RigSpec.exec(conversationId: 'space-1'),
         openedBy: const UserPrincipal('u1'),
@@ -2714,6 +2734,7 @@ void main() {
     test('open() refuses the surface: nothing boots', () async {
       await expectLater(
         service.open(
+          budget: RigBudgetPolicy.evictIdle,
           workspaceId: 'ws1',
           spec: RigSpec(surface: RigSurface.window),
           openedBy: const UserPrincipal('u1'),
@@ -2920,6 +2941,7 @@ void main() {
       // was neither counted nor closed to make room.
       await expectLater(
         service.open(
+          budget: RigBudgetPolicy.evictIdle,
           workspaceId: 'ws1',
           spec: RigSpec(surface: RigSurface.computer, memoryMb: 1024),
           openedBy: const UserPrincipal('u1'),
@@ -2993,5 +3015,185 @@ void main() {
         expect(backendIn(await service.probe()).available, isTrue);
       });
     });
+  });
+
+  group('agent opens and machine verbs', () {
+    test('an agent open refuses a full budget and evicts nothing', () async {
+      service = RigService(
+        repository: repository,
+        qemu: _FakeQemu(),
+        smolvm: _FakeSmolvm(),
+        images: RigImageStore(dataDir: '/nonexistent-rig-root'),
+        // Exactly one computer rig's worth.
+        maxResidentMb: 4096,
+        reapInterval: const Duration(hours: 1),
+      );
+      seed(id: 'idle');
+      Object? refusal;
+      try {
+        await service.open(
+          workspaceId: 'ws1',
+          spec: RigSpec(surface: RigSurface.computer, conversationId: 'c2'),
+          openedBy: const AgentPrincipal('a1'),
+          budget: RigBudgetPolicy.refuse,
+        );
+      } on RigBudgetFullException catch (e) {
+        refusal = e;
+      }
+      final full = refusal! as RigBudgetFullException;
+      expect(full.wantedMb, 4096);
+      expect(full.budgetMb, 4096);
+      expect([for (final r in full.idleRigs) r.id], ['idle']);
+      expect(
+        repository.rigs['idle']!.status.phase.isTerminal,
+        isFalse,
+        reason: 'A model asking for a machine never closes another.',
+      );
+
+      await service.open(
+        budget: RigBudgetPolicy.evictIdle,
+        workspaceId: 'ws1',
+        spec: RigSpec(surface: RigSurface.computer, conversationId: 'c2'),
+        openedBy: const UserPrincipal('u1'),
+      );
+      expect(
+        repository.rigs['idle']!.status.phase.isTerminal,
+        isTrue,
+        reason: 'A person opening one still evicts the idle rig.',
+      );
+    });
+
+    test(
+      'exec refuses what is not an agent machine of the workspace',
+      () async {
+        seed(id: 'desk');
+        seed(id: 'web', surface: RigSurface.browser);
+        seed(id: 'theirs', workspaceId: 'ws2', exec: true);
+        const actor = AgentPrincipal('a1');
+        Future<String?> refusalOf(String rigId, List<String> argv) async =>
+            (await service.exec(
+              workspaceId: 'ws1',
+              rigId: rigId,
+              argv: argv,
+              actor: actor,
+            )).refusal;
+
+        expect(await refusalOf('desk', const []), contains('argv'));
+        expect(await refusalOf('theirs', const ['ls']), contains('not open'));
+        expect(await refusalOf('web', const ['ls']), contains('Linux machine'));
+        // A desktop an agent opened runs programs once it has a machine.
+        expect(await refusalOf('desk', const ['ls']), contains('not running'));
+      },
+    );
+
+    test("a person's write-scope terminal never runs a model's program", () {
+      Rig terminal(Principal createdBy) => Rig(
+        id: 'pats-term',
+        workspaceId: 'ws1',
+        surface: RigSurface.computer,
+        backend: EnclosureBackend.smolvm,
+        status: const RigReady(),
+        spec: RigSpec.exec(
+          conversationId: 'c1',
+          forgeTokenScope: ForgeTokenScope.write,
+          openedByUserId: 'pat',
+        ),
+        createdBy: createdBy,
+        createdAt: DateTime.now(),
+        lastActivityAt: DateTime.now(),
+      );
+      expect(
+        RigService.admitsExec(terminal(const UserPrincipal('pat'))),
+        isFalse,
+      );
+      expect(
+        RigService.admitsExec(terminal(const AgentPrincipal('a1'))),
+        isFalse,
+        reason: 'The write helper alone keeps a model out.',
+      );
+    });
+
+    test('a person holding control stops exec and park', () async {
+      final held = Rig(
+        id: 'held',
+        workspaceId: 'ws1',
+        surface: RigSurface.computer,
+        backend: EnclosureBackend.qemuHvf,
+        status: const RigReady(),
+        spec: RigSpec(surface: RigSurface.computer, conversationId: 'c1'),
+        createdBy: const AgentPrincipal('a1'),
+        controller: const UserPrincipal('pat'),
+        createdAt: DateTime.now(),
+        lastActivityAt: DateTime.now(),
+      );
+      repository.rigs[held.id] = held;
+      service.debugRegister(held);
+      const actor = AgentPrincipal('a1');
+      final exec = await service.exec(
+        workspaceId: 'ws1',
+        rigId: 'held',
+        argv: const ['ls'],
+        actor: actor,
+      );
+      expect(exec.refusal, contains('control'));
+      final park = await service.park(
+        workspaceId: 'ws1',
+        rigId: 'held',
+        actor: actor,
+      );
+      expect(park.refusal, contains('control'));
+    });
+
+    test(
+      'park and resume refuse another workspace and machineless rigs',
+      () async {
+        seed(id: 'theirs', workspaceId: 'ws2');
+        seed(id: 'desk');
+        const actor = AgentPrincipal('a1');
+        expect(
+          (await service.park(
+            workspaceId: 'ws1',
+            rigId: 'theirs',
+            actor: actor,
+          )).refusal,
+          contains('not open'),
+        );
+        expect(
+          (await service.resume(
+            workspaceId: 'ws1',
+            rigId: 'theirs',
+            actor: actor,
+          )).refusal,
+          contains('not open'),
+        );
+        expect(
+          (await service.park(
+            workspaceId: 'ws1',
+            rigId: 'desk',
+            actor: actor,
+          )).refusal,
+          contains('no machine'),
+        );
+        final resumed = await service.resume(
+          workspaceId: 'ws1',
+          rigId: 'desk',
+          actor: actor,
+        );
+        expect(resumed.rig?.id, 'desk', reason: 'Nothing parked: already up.');
+      },
+    );
+
+    test(
+      "an environment's stopped machine resumes with its environment",
+      () async {
+        seed(id: 'env', status: const RigParked(RigParkKind.stopped));
+        final outcome = await service.resume(
+          workspaceId: 'ws1',
+          rigId: 'env',
+          actor: const AgentPrincipal('a1'),
+        );
+        expect(outcome.refusal, contains('environment'));
+      },
+    );
   });
 }

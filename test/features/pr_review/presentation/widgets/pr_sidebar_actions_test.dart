@@ -192,19 +192,19 @@ void main() {
       expect(find.byType(PrSkeletonBar), findsNothing);
     });
 
-    testWidgets('an open PR shows merge then review to a writer', (
+    testWidgets('an open PR shows review then merge to a writer', (
       tester,
     ) async {
       await _pump(tester, _pr(), overrides: _overrides());
       expect(_mergeLabel(tester), 'Merge');
       expect(_reviewLabel(tester), 'Review');
-      // In the rail the actions stack as full-width rows; merge leads.
+      // In the rail the actions stack as full-width rows; review leads.
       final mergeRect = tester.getRect(find.byType(MergeFlyoutButton));
       final reviewRect = tester.getRect(find.byType(ReviewOverlayButton));
-      expect(mergeRect.top, lessThan(reviewRect.top));
+      expect(reviewRect.top, lessThan(mergeRect.top));
       expect(mergeRect.left, reviewRect.left);
       expect(mergeRect.width, reviewRect.width);
-      // Mergeable: merge is the one primary; review stays neutral.
+      // Mergeable and not yet reviewed: both actions are filled.
       final merge = tester.widget<CcButton>(
         find.descendant(
           of: find.byType(MergeFlyoutButton),
@@ -218,11 +218,11 @@ void main() {
         ),
       );
       expect(merge.variant, CcButtonVariant.primary);
-      expect(review.variant, CcButtonVariant.secondary);
+      expect(review.variant, CcButtonVariant.primary);
       expect(find.bySemanticsLabel('Pull request actions'), findsOneWidget);
     });
 
-    testWidgets('under the title the actions sit in a row, merge first', (
+    testWidgets('under the title the actions sit in a row, review first', (
       tester,
     ) async {
       // Wider than any rail: the page-wide slot under the title.
@@ -230,7 +230,7 @@ void main() {
       final merge = tester.getRect(find.byType(MergeFlyoutButton));
       final review = tester.getRect(find.byType(ReviewOverlayButton));
       expect(merge.top, review.top);
-      expect(merge.left, lessThan(review.left));
+      expect(review.left, lessThan(merge.left));
     });
 
     testWidgets('a read-only viewer gets review only', (tester) async {
@@ -247,6 +247,11 @@ void main() {
       await _pump(tester, _pr(author: 'sam'), overrides: _overrides());
       expect(find.byType(ReviewOverlayButton), findsNothing);
       expect(_mergeLabel(tester), 'Merge');
+      // Their own mergeable pull request: merge is the filled action.
+      expect(
+        tester.widget<CcButton>(find.byType(CcButton)).variant,
+        CcButtonVariant.primary,
+      );
     });
 
     testWidgets('the author without write access gets nothing, no gap', (
@@ -308,7 +313,7 @@ void main() {
   });
 
   group('labels follow the state', () {
-    testWidgets('rules not met turn merge into a neutral bypass', (
+    testWidgets('rules not met turn merge into a danger bypass', (
       tester,
     ) async {
       await _pump(
@@ -323,7 +328,7 @@ void main() {
           matching: find.byType(CcButton),
         ),
       );
-      expect(merge.variant, CcButtonVariant.secondary);
+      expect(merge.variant, CcButtonVariant.destructive);
     });
 
     testWidgets('conflicts the forge can fix read Resolve conflicts', (
@@ -392,15 +397,15 @@ void main() {
       expect(_reviewLabel(tester), 'Requested changes');
       // Two lines rather than a squeeze.
       expect(
-        tester.getTopLeft(find.byType(ReviewOverlayButton)).dy,
-        greaterThan(tester.getTopLeft(find.byType(MergeFlyoutButton)).dy),
+        tester.getTopLeft(find.byType(MergeFlyoutButton)).dy,
+        greaterThan(tester.getTopLeft(find.byType(ReviewOverlayButton)).dy),
       );
     });
 
     testWidgets('RTL mirrors the row and opens both flyouts on screen', (
       tester,
     ) async {
-      // Under the title, merge leads from the right under RTL.
+      // Under the title, review leads from the right under RTL.
       await _pump(
         tester,
         _pr(),
@@ -409,8 +414,8 @@ void main() {
         textDirection: TextDirection.rtl,
       );
       expect(
-        tester.getTopRight(find.byType(MergeFlyoutButton)).dx,
-        greaterThan(tester.getTopRight(find.byType(ReviewOverlayButton)).dx),
+        tester.getTopRight(find.byType(ReviewOverlayButton)).dx,
+        greaterThan(tester.getTopRight(find.byType(MergeFlyoutButton)).dx),
       );
 
       // In the rail the stacked rows start their labels on the right.
@@ -447,7 +452,7 @@ void main() {
       expect(heading.right, lessThanOrEqualTo(1200));
     });
 
-    testWidgets('Tab reaches merge then review', (tester) async {
+    testWidgets('Tab reaches review then merge', (tester) async {
       await _pump(tester, _pr(), overrides: _overrides());
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
@@ -463,10 +468,10 @@ void main() {
                 .isNotEmpty;
       }
 
-      expect(focusedIn(find.byType(MergeFlyoutButton)), isTrue);
+      expect(focusedIn(find.byType(ReviewOverlayButton)), isTrue);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
-      expect(focusedIn(find.byType(ReviewOverlayButton)), isTrue);
+      expect(focusedIn(find.byType(MergeFlyoutButton)), isTrue);
     });
 
     testWidgets('the review panel says how many files are viewed', (

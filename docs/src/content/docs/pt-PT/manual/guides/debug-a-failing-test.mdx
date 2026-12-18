@@ -2,27 +2,20 @@
 title: Depurar um teste com falha com um agente
 description: Faça com que um agente defina um ponto de interrupção, inicie o programa sob o depurador e leia um frame de pilha real em vez de acrescentar instruções de impressão.
 slug: pt-PT/manual/guias/depurar-teste-com-falha
-sourceHash: 21948bc5ed504ad4cac22cbe6fb75ff116c45940
+sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
 ---
 
-Este guia mostra-lhe como fazer com que um agente use um depurador numa falha que as instruções de impressão não conseguem explicar.
-
-A ferramenta `debug` conduz uma sessão real do Debug Adapter Protocol. Um frame parado responde a todas as perguntas sobre aquele momento de uma só vez — cada variável local, cada chamador e uma expressão avaliada no próprio âmbito do frame — enquanto uma instrução de impressão responde apenas à pergunta que pensou em fazer antes de executar.
+A ferramenta `debug` conduz uma sessão real do Debug Adapter Protocol. Um frame parado mostra cada variável local e cada chamador, e permite ao agente avaliar uma expressão no próprio âmbito do frame, enquanto uma instrução de impressão responde apenas à pergunta que pensou em fazer antes de executar.
 
 ## Antes de começar
 
-A ferramenta permanece à superfície para que o agente possa perguntar porque é que nada é utilizável, em vez de adivinhar. Um adaptador só consegue realmente arrancar quando **ambas** as condições seguintes se verificam:
-
-- um marcador de projeto no checkout, e
-- o binário do adaptador a resolver.
-
-Peça ao agente para verificar:
+Um adaptador só arranca quando o checkout tem o marcador do projeto **e** o binário do adaptador se resolve. Peça ao agente que verifique:
 
 ```
 debug(op: "adapters")
 ```
 
-Responde com o que encontrou, ou explica que um adaptador precisa das duas metades.
+Responde com o que encontrou, ou indica qual das metades está em falta.
 
 | Linguagem       | Adaptador                    | Marcador                                         | Instalação                         |
 | --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
@@ -31,15 +24,11 @@ Responde com o que encontrou, ou explica que um adaptador precisa das duas metad
 | Rust / C / C++  | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Vem com o LLVM                     |
 | Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-:::note[O Python escolhe o interpretador do projeto quando a execução está em sandbox]
-Numa execução em sandbox, o `debugpy` é procurado em `.venv/bin` ou `venv/bin` antes do `$PATH`. Um python do `$PATH` é um ambiente diferente, e anexar a partir do errado falha de uma forma que se lê como código avariado, e não como o interpretador errado. Numa execução sem sandbox usa apenas o `$PATH`, pelo que um repositório não pode escolher o interpretador que corre na máquina do servidor.
-:::
+Numa execução em sandbox, o `debugpy` é procurado em `.venv/bin` ou `venv/bin` do projeto antes de `$PATH`; sem sandbox, apenas em `$PATH`.
 
 ## Defina primeiro o ponto de interrupção e só depois inicie
 
-A ordem é importante e a ferramenta impõe-a: os pontos de interrupção podem ser definidos **antes** de existir uma sessão, porque é essa a sequência que o protocolo exige.
-
-Peça ao agente algo como:
+Os pontos de interrupção podem ser definidos **antes** de existir uma sessão. Peça ao agente algo como:
 
 > A função `compute` em `bin/main.dart` devolve o valor errado. Defina um ponto de interrupção na linha que atribui `product`, inicie-o sob o depurador e diga-me o que são realmente `a` e `b`.
 
@@ -80,23 +69,13 @@ debug(op: "variables", reference: 12)
   product (int) = 42
 ```
 
-Um objeto com filhos indica `[expand: reference N]` — mas só quando há genuinamente algo por trás dele, pelo que uma expansão que o agente não consegue usar nunca é oferecida.
-
-Para algo que não seja visível como variável local:
+Um objeto com filhos indica `[expand: reference N]`. Para tudo o que não esteja visível como local:
 
 ```
 debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
 ```
 
-## Avançar passo a passo
-
-| O que pretende                 | Operação    |
-| ------------------------------ | ----------- |
-| Executar até à próxima paragem | `continue`  |
-| Linha seguinte, mesmo frame    | `step_over` |
-| Entrar na chamada              | `step_in`   |
-| Sair para o chamador           | `step_out`  |
-| Parar um programa em execução  | `pause`     |
+Para avançar, o agente usa `continue`, `step_over`, `step_in`, `step_out` ou `pause`.
 
 ## Anexar a algo que já está em execução
 
@@ -106,7 +85,7 @@ Para um processo encravado, em vez de um que está a iniciar:
 debug(op: "attach", port: 5858)
 ```
 
-A porta tem de ser uma das portas encaminhadas da própria execução. Qualquer outra porta é recusada antes de algo arrancar, para que um agente não consiga anexar-se a um processo que pertence a outra pessoa na máquina do servidor.
+A porta tem de ser uma das portas encaminhadas da própria execução; qualquer outra porta é recusada.
 
 ## Terminar
 
@@ -114,18 +93,15 @@ A porta tem de ser uma das portas encaminhadas da própria execução. Qualquer 
 debug(op: "terminate")
 ```
 
-Termine sempre a sessão. Um adaptador de depuração é dono de um **processo parado** que detém tudo o que esse processo detém — uma porta, um bloqueio, uma ligação a uma base de dados.
+Termine sempre a sessão: um processo parado mantém o que tiver, como uma porta, um bloqueio ou uma ligação a uma base de dados. Uma sessão termina por si ao fim de 30 minutos ou quando o servidor para, e há uma por conversa: um segundo `launch` é recusado até a primeira terminar.
 
-:::note[Não consegue fugir de si]
-Cada sessão tem um TTL rígido de 30 minutos que não consegue prolongar, existe exatamente uma por conversa e tudo é desmontado quando o servidor para. Numa execução em sandbox, a sessão mantém a sua sandbox entre turnos durante, no máximo, esse tempo. Um segundo `launch` é recusado em vez de substituir o primeiro: um agente que inicia um sem terminar o outro quase de certeza perdeu o rasto do primeiro.
-:::
+A saída tem limites: 50 filhos por âmbito, 400 caracteres por valor e 30 frames da pilha.
 
-## Saída limitada
+## Conceitos relacionados
 
-Uma expansão de `variables` sobre um grafo de objetos profundo é, por natureza, ilimitada — um único widget do Flutter alcança toda a árvore de elementos. Os filhos por âmbito estão limitados a 50, os valores a 400 caracteres e os frames de pilha a 30. Um resultado de ferramenta que enche a janela de contexto é uma ferramenta que acaba com a execução que estava a ajudar.
+- [Inteligência de código](/pt-PT/manual/conceitos/inteligencia-de-codigo/)
 
-## Relacionados
+## Guias relacionados
 
-- [Inteligência de código](/pt-PT/manual/conceitos/inteligencia-de-codigo/) — porque é que um depurador, um compilador e um comparador estrutural respondem a perguntas diferentes
-- [Ferramentas de agente integradas](/pt-PT/manual/referencia/ferramentas-de-agente/) — todas as operações de `debug` e os respetivos argumentos
-- [Diagnosticar um agente](/pt-PT/manual/guias/diagnosticar-agente/) — quando o problema é o agente e não o código
+- [Diagnosticar um agente](/pt-PT/manual/guias/diagnosticar-agente/)
+- [Ferramentas de agente integradas](/pt-PT/manual/referencia/ferramentas-de-agente/#debug--conduzir-um-depurador): todas as operações de `debug` e os respetivos argumentos

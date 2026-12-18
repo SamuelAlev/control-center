@@ -2,7 +2,7 @@
 title: Avvio rapido
 description: Installa Control Center, configura un agente e guardalo lavorare sul tuo repo.
 slug: it-IT/manuale/avvio-rapido
-sourceHash: 37fbb567fbd28ec3a5d85ee2790d86239cca2b4c
+sourceHash: 910aa01b74e06022434e3f964791e0d525846656
 ---
 
 Questo è il percorso completo più breve per passare da zero a un agente che lavora sul tuo codice. Seguilo nell'ordine; ogni passaggio dipende dal precedente.
@@ -13,60 +13,39 @@ Ti servono Git, un account GitHub e, a tua scelta, un account presso un fornitor
 
 Installa Control Center come descritto in [Installazione](/it-IT/manuale/installazione/), quindi aprilo.
 
-Al primo avvio l'app desktop mostra **Benvenuto in Control Center**. Scegli **Esegui in questa app**. Control Center avvia un `cc_server` headless su questa macchina, che possiede i tuoi dati e fa tutto il lavoro. Non lo vedi mai; al suo posto si apre la schermata di onboarding.
+Al primo avvio l'app desktop mostra **Benvenuto in Control Center**. Scegli **Esegui in questa app**. Control Center avvia un proprio server su questa macchina; il pannello **Attività del server** mostra l'avanzamento, poi si apre l'onboarding.
 
 :::note[Preferisci non installare nulla?]
-La stessa app gira nel browser su [app.usectrl.dev](https://app.usectrl.dev) con le
-stesse funzionalità. Una scheda del browser, però, non può ospitare il server: devi
-fornirne uno tu — esegui `cc_server` in locale e connettiti a `ws://localhost:9030`,
-oppure puntalo a un server su un'altra macchina. Questo avvio rapido segue la via
-dell'app desktop perché non richiede alcuna configurazione del server; per la via del
-browser vedi [Installazione](/it-IT/manuale/installazione/#usalo-nel-browser).
+La stessa app gira nel browser su [app.usectrl.dev](https://app.usectrl.dev), ma una scheda del browser non può ospitare il server, quindi ne esegui uno tu. Vedi [Installazione](/it-IT/manuale/installazione/#usalo-nel-browser).
 :::
 
 ## Passaggio 2: completa l'onboarding
 
-L'onboarding esegue i suoi passaggi nell'ordine indicato: non puoi saltarne nessuno. Il primo compare solo al proprietario del server, che su un desktop che esegue il proprio server sei tu.
+L'onboarding esegue i suoi passaggi in ordine. Su un desktop che esegue un proprio server sei il proprietario del server, quindi li vedi tutti:
 
-1. **Accesso** (solo proprietario del server): scegli come questo server fa accedere le persone a GitHub, Google Calendar e Linear — **Usa le app di Control Center**, **Usa le mie app** oppure **Usa un server Connect personalizzato**. Con le tue app, **Crea la mia app GitHub** configura GitHub in un solo passaggio. Puoi cambiare questa scelta in seguito in **Impostazioni → Server → Accesso single sign-on**.
-2. **Connetti**: accedi a GitHub, oppure incolla un token GitLab o Bitbucket. La credenziale è memorizzata sul server e associata al tuo account.
-3. **Spazio di lavoro** (solo proprietario del server): dai un nome al tuo primo spazio di lavoro e, facoltativamente, scegli un logo. Tutti gli altri restano in attesa di **Non fai ancora parte di uno spazio di lavoro** finché il proprietario non ne crea uno per loro o un amministratore dello spazio di lavoro non li invita. Crearlo genera sei agenti — un CEO più `qa`, `architect`, `engineer`, `librarian` e `content-synthesizer` — e i modelli di pipeline integrati.
-4. **Sandbox**: registra una preferenza di sandboxing. In entrambi i casi puoi continuare.
-5. **Adattatore**: scegli l'adattatore e il modello predefiniti per gli agenti. Seleziona **Control Center (built-in)**, poi usa il selettore di fornitori che compare per accedere a un fornitore di modelli — l'elenco dei modelli resta vuoto finché non ne colleghi uno. Completare questo passaggio applica l'adattatore e il modello anche all'agente CEO dello spazio di lavoro.
-6. **Voce (opzionale)**: installa un modello vocale sul dispositivo per la dettatura, oppure salta questo passaggio.
+1. **Tu**: scegli il tuo nome utente.
+2. **Accesso**: scegli come questo server fa accedere le persone a GitHub, Google Calendar e Linear — **Usa le app di Control Center**, **Usa le mie app** oppure **Usa un server Connect personalizzato**. Con le tue app, **Crea la mia app GitHub** configura GitHub in un solo passaggio. Puoi cambiare questa scelta in seguito in **Impostazioni → Server → Accesso single sign-on**.
+3. **Connetti**: accedi a GitHub, oppure incolla un token GitLab o Bitbucket.
+4. **Spazio di lavoro**: dai un nome al tuo primo spazio di lavoro e, facoltativamente, scegli un logo. Crearlo genera sei agenti — un CEO più `qa`, `architect`, `engineer`, `librarian` e `content-synthesizer` — e le pipeline integrate.
+5. **Sandbox**: registra una preferenza di sandboxing. In entrambi i casi puoi continuare.
+6. **Adattatore**: scegli l'adattatore e il modello predefiniti per gli agenti. Seleziona **Control Center (built-in)**, poi usa il selettore di fornitori che compare per accedere a un fornitore di modelli — l'elenco dei modelli resta vuoto finché non ne colleghi uno. La tua scelta viene impostata su ogni agente creato.
+7. **Voce (opzionale)**: installa un modello vocale sul dispositivo per la dettatura, oppure salta questo passaggio.
 
 Control Center apre quindi la posta in arrivo del tuo spazio di lavoro.
 
-:::note[Cosa delimita l'esecuzione di un agente]
-I comandi di un agente vengono racchiusi nella sandbox nativa del sistema operativo
-dell'host, quando ne esiste una — Seatbelt su macOS, bubblewrap su Linux. Windows non
-ha alcun backend. Su un host senza sandbox partono solo le esecuzioni dell'agente del proprietario del server, e queste sono delimitate solo dagli altri livelli: il worktree proprio della conversazione (`git worktree` su Windows;
-copy-on-write dove è disponibile `rift`), le credenziali intermediarie a ogni avvio e
-revocate allo smontaggio, e i guardrail delle azioni. Le esecuzioni di tutti gli altri vengono rifiutate finché il proprietario non installa la sandbox o non la disattiva per tutti. Vedi [Sandbox e sicurezza](/it-IT/manuale/concetti/sandbox-e-sicurezza/).
+:::note[Cosa limita un'esecuzione dell'agente]
+I comandi degli agenti girano nella sandbox del sistema operativo dell'host, dove disponibile. Ogni conversazione lavora sulla propria copia dei tuoi repository. Vedi [Sandbox e sicurezza](/it-IT/manuale/concetti/sandbox-e-sicurezza/) per ciò che supporta ogni piattaforma.
 :::
 
 ## Passaggio 3: aggiungi un repository
 
 Vai su **Impostazioni → Spazio di lavoro → Repository** e fai clic su **Aggiungi repository**.
 
-La finestra di dialogo esplora le cartelle della macchina che esegue il server, non quelle del tuo client, e resta all'interno delle radici che quel server è configurato a esporre (la home del suo utente per impostazione predefinita). Solo i checkout git hanno una casella di controllo. Spunta il tuo e registralo.
+La finestra di dialogo sfoglia le cartelle della macchina che esegue il server, partendo dalla home directory del suo utente. Seleziona il tuo checkout e registralo. Deve essere un checkout git il cui remote `origin` punta a github.com, gitlab.com o bitbucket.org.
 
-Un checkout è accettato solo se si trova dentro un work tree git, ha un remote `origin` e quel remote punta a un forge supportato — github.com, gitlab.com o bitbucket.org. Qualsiasi altro caso viene rifiutato, con la motivazione.
+## Passaggio 4: verifica l'adattatore e il modello dell'agente
 
-I repo hanno come ambito lo spazio di lavoro: registrare un checkout qui lo inserisce in _questo_ spazio di lavoro. Non esiste un passaggio di collegamento separato.
-
-## Passaggio 4: assegna a un agente un adattatore e un modello
-
-Vai su **Impostazioni → Spazio di lavoro → Agenti**. Seleziona l'agente `engineer` nell'elenco.
-
-Nella scheda **Impostazioni**, imposta:
-
-- **Adattatore**: `Control Center (built-in)`
-- **Modello**: scegline uno dal fornitore che hai collegato durante l'onboarding
-
-Fai clic su **Salva modifiche**.
-
-In pratica questo passaggio non è facoltativo. Il passaggio dell'adattatore nell'onboarding imposta adattatore e modello su ogni agente esistente in quel momento; uno spazio di lavoro creato più tardi ne genera sei senza impostazioni. Gli agenti senza adattatore ripiegano su **Control Center (built-in)** con il modello predefinito di Anthropic, quindi si eseguono solo se hai collegato un account Anthropic — e su un modello che non hai scelto, se lo hai fatto.
+Vai in **Impostazioni → Spazio di lavoro → Agenti** e seleziona l'agente `engineer`. Nella scheda **Impostazioni**, verifica che **Adattatore** e **Modello** mostrino ciò che hai scelto in onboarding. Gli agenti di uno spazio di lavoro che crei in seguito partono senza di essi: impostali entrambi qui e premi **Salva modifiche**.
 
 ## Passaggio 5: invia un compito all'agente
 
@@ -74,7 +53,7 @@ In pratica questo passaggio non è facoltativo. Il passaggio dell'adattatore nel
 2. Dai un nome allo spazio, aggiungi l'agente `engineer` sotto **Aggiungi agenti** e crealo.
 3. Scrivi un compito concreto e piccolo sul repo che hai registrato e premi Invio.
 
-Control Center prepara un worktree copy-on-write dei repo dello spazio di lavoro per questa conversazione, compone un prompt dal ruolo, dalla persona e dalle skill dell'agente e dal contesto dello spazio, e invia l'esecuzione. Il tuo checkout di origine non viene mai toccato.
+Control Center prepara una propria copia dei repo dello spazio di lavoro per questa conversazione e invia l'esecuzione. Il tuo checkout di origine non viene mai toccato.
 
 ## Passaggio 6: guardalo lavorare
 
@@ -84,7 +63,7 @@ Dovresti vedere, nell'ordine:
 - Il ragionamento, le chiamate agli strumenti e il testo dell'agente che scorrono nel transcript
 - Il pulsante di invio che ricompare quando l'esecuzione termina
 
-Poi apri **Impostazioni → Spazio di lavoro → Agenti**, seleziona l'agente e controlla la scheda **Log**: una riga di esecuzione, con stato, durata, ora di avvio e di completamento e l'adattatore su cui è stata eseguita.
+Poi apri **Impostazioni → Spazio di lavoro → Agenti**, seleziona l'agente e controlla la scheda **Log**: una riga di esecuzione, con stato, durata e l'adattatore su cui è stata eseguita.
 
 Questo è il ciclo. Tutto il resto di Control Center — revisione delle pull request, pipeline, ticket, riunioni, Slack — si fonda su di esso.
 

@@ -1,8 +1,8 @@
 ---
 title: Pipeline e automazione
-description: Perché le pipeline separano la pianificazione dal lavoro, che cosa ne avvia davvero una e quali modelli integrati sono attivi fin da subito.
+description: Perché le pipeline separano la pianificazione dal lavoro, cosa ne avvia una, dove lavorano i loro agenti e quali pipeline integrate sono attive subito.
 slug: it-IT/manuale/concetti/pipeline
-sourceHash: 7dbf33c34398c6e55e8d706db7822a8a8d165756
+sourceHash: a575d482a5aab7ed922975f5936c12e1adbaf5ae
 ---
 
 Le pipeline sono la metà deterministica di Control Center. Un agente decide che
@@ -16,173 +16,61 @@ Esistono per tre motivi: concatenare un processo ripetitivo in più passaggi,
 coordinare diversi agenti in sequenza o in parallelo e reagire a qualcosa che è
 accaduto senza che ci fosse una persona.
 
-## Modelli ed esecuzioni
+## Pipeline ed esecuzioni
 
-Un **modello** (`PipelineDefinition`) è il DAG dichiarativo: passaggi, input
-dichiarati e configurazione. Vive nel database dello spazio di lavoro stesso.
-Un'**esecuzione** (`PipelineRun`) è una singola esecuzione di quel modello e
-porta con sé un contenitore di stato modificabile, i totali di costo e token e
-lo stato di ogni passaggio.
+Il grafo è **una pipeline**: passaggi, input dichiarati e configurazione, memorizzati nello spazio di lavoro. Un'**esecuzione** è una sua istanza, con il proprio stato, costo e stato per passaggio. Le esecuzioni sopravvivono a un riavvio del server e riprendono da dove si erano fermate.
 
-Un modello ha molte esecuzioni. Le esecuzioni sopravvivono a un riavvio: il
-motore ricarica le esecuzioni in corso e le riprende da dove si erano fermate.
-
-Due meccanismi di salvaguardia fanno deliberatamente fallire l'intera esecuzione
-anziché riprendere un passaggio, perché riprendere sarebbe peggio che fermarsi:
-
-- Un passaggio rimasto `suspended` più a lungo di `suspendedStepTimeout` (24 ore
-  per impostazione predefinita) sta aspettando ticket che non raggiungeranno mai
-  uno stato terminale, quindi viene fatto fallire per liberare l'esecuzione.
-  L'eccezione è `extras['awaitApproval'] == true`, ovvero il gate di approvazione
-  parziale `orchestration.awaitApproval`. `human.gate` non è esente.
-- Un passaggio dichiarato `extras: {'idempotent': false}` che era in corso
-  quando il server si è fermato potrebbe aver già applicato il proprio effetto
-  collaterale (un backup dello spazio di lavoro, la pulizia di un worktree). Rieseguirlo
-  potrebbe applicarlo due volte, quindi il motore lo fa fallire e lascia a te il
-  retry.
+Due salvaguardie fanno fallire un'esecuzione invece di riprenderla, perché riprenderla sarebbe peggio che fermarsi: un passaggio sospeso per più di 24 ore (un gate di approvazione di un'orchestrazione, o un passaggio che persegue un obiettivo, può attendere di più), e un passaggio contrassegnato come non idempotente, come un backup, che era in esecuzione quando il server si è fermato. Rieseguirlo potrebbe applicare due volte il suo effetto collaterale, quindi il nuovo tentativo spetta a te.
 
 ## Il tipo pianifica, il corpo lavora
 
-Un passaggio ha due parti ortogonali, e tenerle separate è ciò che permette al
-motore di restare piccolo.
+Un passaggio ha due parti. Il suo **tipo** indica _quando_ può essere eseguito rispetto ai passaggi precedenti: dopo che tutti sono stati completati, dopo che tutti sono terminati in un qualsiasi stato, oppure come un ramo scelto da un router. Il suo **corpo** è il _lavoro_: avviare un agente, eseguire uno script, pubblicare un commento. Molti nodi della libreria condividono un unico corpo con preset diversi. Vedi [Passaggi della pipeline](/it-IT/manuale/riferimento/passaggi-pipeline/) per entrambi i cataloghi.
 
-Il **tipo** (`StepKind`) dice al motore _quando_ un passaggio diventa eseguibile
-rispetto ai passaggi a monte: è l'unica cosa che lo scheduler deve sapere. Ce ne
-sono sei: `trigger`, `listen`, `join`, `router`, `forEach` e `terminal`. Il
-**corpo** (`bodyKey`) è il _lavoro_ che il passaggio svolge una volta
-pianificato. I corpi sono closure registrate per chiave all'avvio del server,
-quindi molti passaggi di tipi diversi possono condividere un unico corpo: diversi
-passaggi `listen` che eseguono tutti `conversation.promptAgent`, per esempio.
+## Dove lavorano gli agenti
 
-Poiché la semantica di pianificazione risiede in sei tipi, il catalogo dei
-comportamenti può crescere senza che nessuno tocchi lo scheduler. Vedi
-[Passaggi delle pipeline](/it-IT/manuale/riferimento/passaggi-pipeline/) per il
-catalogo completo di tipi, corpi e relativa configurazione.
+I passaggi dell'agente non aprono mai una conversazione propria. Un passaggio **Open conversation** apre uno spazio per l'esecuzione, con i repository di cui fa il checkout, e i passaggi dell'agente successivi entrano in quella stanza. Ogni passaggio dell'agente lavora lì in una propria conversazione con nome (i passaggi con lo stesso nome ne condividono una), così un fan-out di revisori condivide un unico checkout mentre ciascuno mantiene un thread leggibile. Un passaggio può anche puntare a uno spazio esistente.
 
-Vale la pena conoscere due conseguenze di questo design basato su registry prima
-di scrivere un modello a mano:
-
-- Un passaggio il cui `bodyKey` non è registrato produce un **avviso al
-  caricamento del modello** e poi non viene mai eseguito. A runtime non fallisce
-  nulla in modo evidente. I passaggi `trigger` e `terminal` sono esenti da
-  questo avviso: il trigger esegue comunque il corpo no-op `pipeline.trigger`
-  così i listener a valle si attivano; un passaggio `terminal` non ha corpo ed è
-  una sentinella dello scheduler.
-- Le chiavi nella mappa `extras` di un nodo sono a **corrispondenza esatta e in
-  caso contrario vengono ignorate in silenzio**. Solo `extras['spaceId']` colloca
-  il lavoro di un passaggio agente in una conversazione esistente.
-  `extras['mode']` (`chat` / `plan` / `review`) viene letto sul nodo che *apre*
-  la stanza (`messaging.createSpace`, predefinito `review`): un passaggio agente
-  successivo non può riassegnare i permessi di una conversazione a cui si è
-  unito. Qualsiasi altra grafia dell'una o dell'altra chiave viene ignorata.
+La modalità della stanza si applica a ogni conversazione al suo interno, a meno che un passaggio non ne indichi una propria: un passaggio di ricerca può restare in sola lettura accanto a un passaggio che esegue commit.
 
 ## Stato e flusso di dati
 
-I passaggi non si chiamano tra loro. Leggono e scrivono su un contenitore di
-stato condiviso dell'esecuzione: un passaggio legge i propri input per chiave,
-viene eseguito e riscrive il proprio output sotto il suo `outputKey`. Un
-`StateReducer` unisce le scritture concorrenti quando rami paralleli puntano alla
-stessa chiave, e un `TemplateRenderer` sostituisce i segnaposto `{{...}}` nei
-prompt e negli script attingendo dallo stesso stato.
+I passaggi non si chiamano tra loro. Leggono e scrivono su un contenitore di stato condiviso dell'esecuzione: un passaggio legge i propri input per chiave, viene eseguito e riscrive il proprio output sotto la propria chiave di output. Quando rami paralleli scrivono la stessa chiave, il reducer del passaggio li unisce, e i segnaposto `{{...}}` nei prompt e negli script vengono riempiti da questo stesso stato.
 
 Ecco perché una pipeline è ispezionabile a posteriori: il contenitore di stato
 racconta tutta la storia dell'esecuzione.
 
 ## Che cosa avvia un'esecuzione
 
-Le righe `PipelineTrigger` dichiarano quando un modello si avvia
-automaticamente. Esistono quattro tipi:
+Una pipeline si avvia a mano (un trigger **Esecuzione manuale** la mette nella pagina dell'esecuzione), su una pianificazione, su un webhook in ingresso, oppure su uno dei 24 [eventi di dominio](/it-IT/manuale/riferimento/eventi-di-dominio/), come una PR unita o un ticket assegnato. Ogni trigger è un nodo di avvio a sé, quindi un'esecuzione manuale e una pianificata possono seguire percorsi diversi verso lo stesso lavoro.
 
-| Trigger          | Avvia un'esecuzione quando                                                                                                |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Evento di dominio** | Si attiva un [evento di dominio](/it-IT/manuale/concetti/eventi-di-dominio/) corrispondente — per esempio `PullRequestPublished` o `TicketAssigned` |
-| **Pianificazione**    | Un'espressione cron/interval giunge a scadenza                                                                          |
-| **Manuale**           | La esegui a mano; la presenza di un trigger manuale abilitato è ciò che inserisce il modello nel selettore di esecuzione |
-| **Webhook**           | Un sistema esterno invia una POST a `/webhooks/<token>` sulla porta HTTP del server                                     |
+Un'esecuzione avviata da una pianificazione, un webhook o un evento non ha nessuno dietro di sé, quindi agisce per lo spazio di lavoro e non per una persona. Per questo attivare un trigger del genere richiede un amministratore dello spazio di lavoro, a meno che ogni passaggio che raggiunge non si limiti a instradare, ad attendere una persona, a pubblicare un messaggio o una notifica, oppure a indicizzare il codice.
 
-I trigger di evento sono un insieme chiuso: il dispatcher conosce 16 tipi di
-evento e li propone nel selettore (`EventPayloadMapper.knownEventTypes`), e
-nient'altro può avviare una pipeline. Quattordici di questi 16 hanno una
-mappatura del payload. Due — `TicketCreated` e `TicketStatusChanged` — non ne
-hanno, quindi un trigger su uno dei due resta abilitato e non si attiva mai.
-Vedi [Eventi di dominio](/it-IT/manuale/concetti/eventi-di-dominio/) per
-l'elenco completo.
+Le pipeline scrivono su GitHub solo dal server: il passaggio **Post PR comment** commenta, e un passaggio dell'agente esegue push e apre pull request attraverso il gateway della propria esecuzione. Il token GitHub di un passaggio script può solo leggere. Nessun passaggio unisce; lo fa una persona. Su Control Center Connect, un'esecuzione che nessuno ha avviato, come `ticket_to_pr` attivato da **Ticket assegnato**, non può eseguire push né aprire una pull request.
 
-Il token del webhook funge anche da segreto HMAC: l'header
-`X-Hub-Signature-256: sha256=<hex>` della richiesta viene verificato rispetto a
-`HMAC-SHA256(body, token)`, le consegne non verificate vengono rifiutate e non
-possono essere riprodotte, e i duplicati vengono scartati da `dedupe_key`.
-Poiché le righe dei trigger sono univoche su (spazio di lavoro, tipo di evento,
-modello), un modello può avere al massimo un trigger webhook e un trigger per
-tipo di evento di dominio.
+## Pipeline integrate
 
-I modelli integrati inizializzano i propri **trigger manuali e di evento come
-abilitati**; i **trigger pianificati come disabilitati**, quindi una scansione
-ricorrente è sempre opt-in.
+Ogni spazio di lavoro riceve quattordici pipeline integrate. Sono di sola lettura: per modificarne una, duplicala e modifica la copia. Puoi attivare o disattivare i loro trigger, ripianificarli o filtrarli, e queste scelte sopravvivono agli aggiornamenti.
 
-## I modelli che arrivano disabilitati
+- Sempre attive, non disattivabili: **Revisione PR** (`pr_review`), **Riepilogo riunione** (`meeting_summary`), **Indicizzazione del codice del repository** (`index_code`), **Pulizia dei worktree obsoleti** (`pr_merged_cleanup`, ogni giorno e quando uno spazio viene eliminato) e **Analisi delle skill** (`skill_analysis`).
+- Attiva per impostazione predefinita: **Workspace backup** (`workspace_backup`, settimanale).
+- Disattivate finché non le attivi: `external_pr_welcome`, `cross_review`,
+  `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`
+  e `pr_digest`.
 
-Tredici modelli di pipeline vengono inizializzati in ogni spazio di lavoro e
-**otto di essi arrivano disabilitati**: `external_pr_welcome`, `cross_review`,
-`ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` e
-`pr_digest`.
-
-Questa è la parte che sorprende. I loro trigger vengono inizializzati come
-_abilitati_, ma `PipelineEngine.start` rifiuta un modello disabilitato e
-restituisce null: così il trigger si attiva a vuoto e non compare alcuna
-esecuzione. **L'interruttore è il modello, non il trigger.** Abilitalo in
-Impostazioni → Spazio di lavoro → Modelli di pipeline prima di aspettarti che uno
-di quegli otto faccia qualcosa.
-
-Re-inizializzare uno spazio di lavoro conserva le tue scelte: l'impostazione
-`isEnabled` e le righe dei trigger esistenti sopravvivono. C'è esattamente una
-deroga deliberata: la pianificazione giornaliera di `pr_merged_cleanup` viene
-forzata ad abilitata anche se in precedenza era disattivata, perché si tratta di
-garbage collection. Senza di essa, le righe dei worktree, le partizioni del grafo
-del codice e le copie copy-on-write si accumulano, e non è mai stato pensato come
-una scelta dell'utente.
-
-Un'altra asimmetria da conoscere: il modello integrato `pr_review` di proposito non pubblica più su GitHub. La pubblicazione di una revisione è un passaggio separato, soggetto al controllo dell'utente, e una pipeline che pubblicasse direttamente lo farebbe due volte. `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate` e `external_pr_welcome`, invece, pubblicano ancora un commento su GitHub quando vengono eseguiti.
-
-Pubblicano dal server, tramite il passaggio **Post PR comment** (`prReview.comment`), mai da uno script di shell: i passaggi di shell di una pipeline e le sandbox degli agenti contengono un token GitHub che può solo leggere. La stessa regola vale per il resto:
-
-- `external_pr_welcome` pubblica il suo saluto come `message` di quel passaggio.
-- `ticket_to_pr` fa sì che l'agente sviluppatore esegua il push di `agent/<ticket_id>` (tramite il gateway dell'esecuzione) e apra la PR in bozza con `open_pull_request`, con l'accesso GitHub della persona che ha avviato l'esecuzione, oppure come bot se nessuno l'ha avviata. Entrambi rispettano le regole **Eseguire il push a un remoto** e **Aprire una pull request** dello spazio di lavoro. Su Control Center Connect, un'esecuzione che nessuno ha richiesto, come quella avviata da `TicketAssigned`, non può fare push né aprire la PR: il bot dell'app condivisa può solo leggere e commentare.
-- `pre_merge_gate` non esegue mai il merge. Approvando al proprio gate pubblica che la PR è pronta per essere unita da un manutentore; rifiutando pubblica che sono richieste modifiche. Il merge lo fa una persona dalla pagina della PR.
-
-## Che cosa sa il motore
-
-`PipelineEngine` crea il record dell'esecuzione, pianifica il nodo di avvio
-corrispondente al tipo di evento dell'esecuzione e poi percorre il DAG: man mano
-che i passaggi si completano, valuta i trigger a valle, risolve i rami del
-router, attende i join, applica le policy di retry e il continue-on-fail e
-persiste stato, costo ed errori a ogni passaggio. Gli archi che partono da un
-altro avvio vengono ignorati per quell'esecuzione, quindi un'attivazione
-pianificata non attende una condizione solo manuale.
-
-Ciò che _non_ sa è qualsiasi cosa riguardante i ticket, l'invio, GitHub o la
-messaggistica. Il suo unico punto di estensione è `PipelineBodyRegistry`. I corpi
-registrati lì sono ciò che contiene `AgentDispatchPort`, `MessagingPort` e i loro
-fratelli: ecco perché aggiungere una capacità alle pipeline non significa mai
-modificare lo scheduler.
+**La pipeline, non il trigger, è l'interruttore.** I trigger delle otto che sono disattivate per impostazione sono già abilitati, ma una pipeline disattivata rifiuta ogni avvio, quindi non parte nulla finché non attivi la pipeline in **Impostazioni → Spazio di lavoro → Pipeline**. Anche i trigger pianificati di quelle pipeline sono disattivati per impostazione.
 
 ## Gestione degli errori
 
-Un passaggio che fallisce registra il proprio messaggio di errore e passa a
-`failed`. Se il passaggio dichiara `continueOnFail`, i passaggi a valle
-proseguono e l'errore viene archiviato nello stato dell'esecuzione; altrimenti
-l'esecuzione fallisce. Un passaggio con una `StepRetryPolicy` viene ritentato per
-prima, con backoff lineare o esponenziale, prima che si applichi l'una o l'altra
-di queste regole.
+Un passaggio che fallisce registra il proprio messaggio di errore e passa a `failed`. Se il passaggio dichiara `continueOnFail`, i passaggi a valle proseguono e l'errore viene archiviato nello stato dell'esecuzione; altrimenti l'esecuzione fallisce. Un passaggio con una policy di retry viene ritentato per primo, con backoff lineare o esponenziale, prima che si applichi l'una o l'altra di queste regole.
 
 ## Vedi anche
 
-- [Eventi di dominio](/it-IT/manuale/concetti/eventi-di-dominio/): che cosa ascolta un trigger di evento
+- [Eventi di dominio](/it-IT/manuale/riferimento/eventi-di-dominio/): che cosa ascolta un trigger di evento
 - [Orchestrazione](/it-IT/manuale/concetti/orchestrazione/): un piano che approvi, compilato in una di queste pipeline
 - [Ticket e delega](/it-IT/manuale/concetti/ticket/): che cosa creano e completano i passaggi delle pipeline
 - [Passaggi delle pipeline](/it-IT/manuale/riferimento/passaggi-pipeline/): il catalogo completo di tipi, corpi e configurazione
 - [Crea la tua prima pipeline](/it-IT/manuale/tutorial/prima-pipeline/)
-- [Crea un modello di pipeline](/it-IT/manuale/guide/crea-pipeline/)
+- [Crea una pipeline](/it-IT/manuale/guide/crea-pipeline/)
 - [Esegui una pipeline manualmente](/it-IT/manuale/guide/esegui-pipeline/)
 - [Monitora le esecuzioni delle pipeline](/it-IT/manuale/guide/monitora-pipeline/)
 - [Configura i trigger delle pipeline](/it-IT/manuale/guide/trigger-pipeline/)

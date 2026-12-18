@@ -2,41 +2,29 @@
 title: Hantera adapters och modeller
 description: Anslut modellleverantörer, välj vilken modell en agent körs på och se vilka CLI-verktyg för agentkörare som finns på servervärden.
 slug: sv-SE/handbok/how-to-guider/adapters
-sourceHash: a1eaa958e08546cedd2fcc2fc170f1c95ed9a88f
+sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
 ---
 
-Den här guiden visar hur du ansluter modellleverantörer och väljer vad en agent
-körs på.
-
-Allt här finns på en och samma sida: **Inställningar → Server →
-Modellleverantörer**. Posten i undersidomenyn heter "Modellleverantörer"; sidans
-rubrik lyder "Adaptrar".
+Allt här finns på en och samma sida: **Inställningar → Server → Modellleverantörer**.
 
 ## Vad en adapter är
 
-En adapter är den _körare_ som utför en agenttur. Det finns två och listan är
-fast — du kan inte lägga till en tredje.
+En adapter är den _körare_ som utför en agenttur. Det finns två:
 
 | Adapter                   | CLI      | Transport                                           |
 | ------------------------- | -------- | --------------------------------------------------- |
 | Control Center (inbyggd)  | ingen    | Agentloop i processen, pratar med leverantörer över HTTP |
 | Claude Code               | `claude` | `claude -p --output-format stream-json`             |
 
-Cursor, Codex, Anthropic, OpenAI och alla de andra är **leverantörer** på den
-inbyggda adaptern, inte separata CLI:n. Det du _kan_ lägga till är en till
-leverantör — vilken OpenAI- eller Anthropic-kompatibel endpoint som helst. Det
-är nästa avsnitt.
+Cursor, Codex, Anthropic, OpenAI och alla de andra är **leverantörer** på den inbyggda adaptern, inte separata CLI:n. Det du _kan_ lägga till är en till leverantör — vilken OpenAI- eller Anthropic-kompatibel endpoint som helst.
 
 :::note[Detekteringen söker av servern, inte din maskin]
-Kortet **Upptäckta körare** listar vad `cc_server` hittade på _servervärdens_
-`PATH`. På en tunn klient eller webbklient är det en annan maskin än den du
-tittar på. Installera CLI:t på den maskin som kör `cc_server`.
+Kortet **Upptäckta körare** listar vad `cc_server` hittade på _servervärdens_ `PATH`. Installera CLI:t på den maskin som kör `cc_server`.
 :::
 
 ## Anslut en modellleverantör
 
 Den inbyggda adaptern behöver minst en ansluten leverantör innan den kan köra.
-Fjorton levereras i katalogen.
 
 1. Gå till **Inställningar → Server → Modellleverantörer**
 2. Bläddra till **Leverantörer och modeller**
@@ -53,9 +41,7 @@ Kontrollpunkt: radens etikett ändras till ansluten och när du fäller ut den
 listar den modellerna som leverantören tillhandahåller, var och en med sitt pris
 per miljon tokens och sitt kontextfönster.
 
-OAuth-tokens hamnar i serverns egen lagring av inloggningsuppgifter och förnyas
-innan de går ut. Leverantörernas inloggningsuppgifter är **globala per värd** —
-de delas av varje arbetsyta i installationen och är inte knutna till en.
+Leverantörsuppgifter är **värdglobala**: en anslutning betjänar varje arbetsyta i installationen. För att byta ut en, logga ut eller ta bort nyckeln på dess rad och anslut igen.
 
 ### Lägg till en egen leverantör
 
@@ -69,49 +55,34 @@ Använd det här för Ollama, LM Studio, vLLM eller en privat driftsättning.
 3. Lägg till en **API-nyckel** om endpointen behöver en, och tryck sedan på
    **Lägg till leverantör**
 
-En egen leverantör visas i samma lista, med en borttagningsknapp som dess
-inbyggda syskon inte har.
-
 ## Välj en modell för en agent
 
 1. Gå till **Inställningar → Arbetsyta → Agenter** och välj agenten
 2. På fliken **Inställningar**, välj **adaptern**
 3. Välj **modellen** i listrutan bredvid
 
-För den inbyggda adaptern byggs listrutan i realtid från varje ansluten
-leverantörs egen katalog. En leverantör utan lagrade inloggningsuppgifter bidrar
-med noll modeller, och det är därför en tom listruta nästan alltid betyder
-"inget anslutet ännu" snarare än "inget tillgängligt".
-
-:::note[models.dev är berikning, aldrig en källa till id:n]
-Den medföljande katalogen [models.dev](https://models.dev) bidrar med pris och
-kontextfönster för en modell som redan finns i den aktuella listan. Den lägger
-aldrig till ett modell-id. Om en modell du förväntar dig saknas är det
-leverantörens endpoint som inte returnerar den.
-:::
-
-Modell-id:n för den inbyggda adaptern är kvalificerade `provider/model` och kan
-bära en fallback-kedja separerad med `|`. Vid en fallback prissätts kostnaden mot
-den modell som faktiskt betjänade turen, inte den du bad om.
+För den inbyggda adaptern listar rullgardinsmenyn modellerna för varje ansluten leverantör, så en tom rullgardinsmeny betyder att ingenting är anslutet ännu. Priser och kontextfönster kommer från [models.dev](https://models.dev); en modell som saknas där körs ändå, med okänt pris.
 
 :::note[En agent utan adapter körs på den inbyggda loopen]
-Varje arbetsyta seedar sex agenter — en CEO plus `qa`, `architect`, `engineer`,
-`librarian` och `content-synthesizer` — utan adapter och utan modell. Dispatchen
-faller tillbaka på **Control Center (inbyggd)**; det finns ingen standardkörare
-på arbetsytenivå eller enhetsnivå. Körningsloggen registrerar `cc-harness` för de
-körningarna, så transkriptet namnger vad som faktiskt kördes.
-
-Om inte heller en modell är satt frågar den inbyggda loopen Anthropic efter dess
-standardmodell. En agent som lämnas helt oinställd körs därför om du har anslutit
-ett Anthropic-konto, och misslyckas annars med
-`No credential for provider "anthropic"`.
-
-När du slutför onboardingens adaptersteg uppdateras i efterhand **varje** agent
-som fortfarande saknar adapter eller modell — CEO och specialister, i varje
-arbetsyta som finns i det ögonblicket — med det par du valde. Arbetsytor som
-skapas senare seedar fortfarande alla sex oinställda. Ange adapter och modell
-uttryckligen på varje agent du tänker använda.
+De agenter som en ny arbetsyta förses med har ingen adapter och ingen modell. De körs på **Control Center (built-in)** med Anthropics standardmodell, så de misslyckas med `No credential for provider "anthropic"` tills du ansluter Anthropic eller anger deras adapter och modell. Introduktionen anger den körare du väljer på varje agent som finns då; arbetsytor som skapas senare startar utan värde.
 :::
+
+## Rotera mellan flera konton
+
+Koppla fler än ett konto till en körare så går Control Center vidare till nästa när ett konto tar slut på kvot eller när dess inloggning misslyckas.
+
+1. Lägg till kontona. För Claude Code trycker du på **Lägg till konto** under **Claude Code-konton** på Claude Code-köraren, en gång per inloggning. För en leverantör du loggar in på i webbläsaren trycker du på **Lägg till ett annat konto** på dess rad
+2. Med två eller fler konton visas en kontroll för **Rotation** under dem, med en rad per konto. Tills du ändrar något används varje konto, i den ordning som visas. Avmarkera ett konto för att utelämna det, ordna de övriga med **Flytta upp** och **Flytta ned**, och välj:
+
+| Rotation          | Effekt                                                                        |
+| ----------------- | ----------------------------------------------------------------------------- |
+| **Fäst**          | Startar alltid på det första kontot. De övriga finns kvar som reserv om det misslyckas   |
+| **Round robin**   | Sprider körningar över kontona och går vidare till nästa vid varje utskick              |
+| **En i taget**    | Töm det första kontot innan nästa används                                              |
+
+Detta är arbetsytans rotation. För att ge en agent en egen öppnar du agenten under **Inställningar → Arbetsyta → Agenter** och använder dess flik **Konton**; den ärver arbetsytans konton tills du ändrar något, och **Återställ till arbetsytans konton** går tillbaka.
+
+Ett konto som tar slut på kvot visar **Ur kvot till** med en tid och hoppas över till dess. Titlar, `/btw`-svar och `/goal`-intervjuer använder samma konton som agenten som skriver dem.
 
 ## Anpassa titlar och sammanfattningar
 
@@ -119,12 +90,6 @@ Agenten **Content synthesizer** skriver texten som Control Center genererar
 kring en konversation: dess titel, `/btw`-svar, `/handoff`-dokument och
 intervjun för `/goal`-målet. Den kör ett verktygsfritt slutförande varje gång,
 på sin egen adapter och modell, så ge den en liten och snabb modell.
-
-När den adaptern är en ACP-CLI är slutförandet en process på serverns maskin
-och följer [sandlåderegeln](/sv-SE/handbok/koncept/sandlada-och-sakerhet/#agenter-på-en-värd-utan-sandlåda):
-inuti sandlådan när servern sandlåder agenter, och utan sandlåda bara för
-förfrågningar som serverägaren svarar för. För alla andra hoppas dessa funktioner
-över: ingen titel genereras, och `/btw` svarar "Content synthesizer-agenten saknas eller har ingen fungerande runner".
 
 Redigera dess **persona** i **Inställningar → Arbetsyta → Agenter** för att
 ändra hur texten låter: titellängd, språk, ton, exemplen den följer. Svarsformatet
@@ -146,25 +111,18 @@ upplösta versionen och sökvägen.
 
 Claude Code-inloggningar listas under **Claude Code-konton** på Claude Code-adaptern. Control Center skapar varje kontos konfigurationsmapp på servern och ger dig kommandot `claude auth login` att köra där; den loggar aldrig in åt dig.
 
-:::caution[Adaptrars argument och miljövariabler stannar på den här enheten]
-Varje adapterrad har ett fält för **extra argument** och en dialogruta för
-**miljövariabler**. De värdena lagras på din enhet. Servern läser start-argv och
-miljövariabler från sin egen inställningslagring. Lägg leverantörsnycklarna på
-servern (OAuth eller nyckelfältet på sidan Modellleverantörer), inte i de två
-fälten.
+Under **Komprimering** på samma körare anger **Komprimera automatiskt efter** antalet tokens vid vilket Claude Code komprimerar en konversation (tomt används Claude Codes standard). **Komprimera inaktiva konversationer** komprimerar en lång konversation strax innan dess promptcache går ut, så det kostar mindre att återuppta den; varje komprimering använder din plan.
+
+:::caution[Extra argument och miljövariabler stannar på den här enheten]
+Varje adapterrad har ett fält för **Extra argument** och en dialogruta för **Miljövariabler**. De värdena lagras på din enhet och når aldrig servern, så körningar använder dem inte. Lägg leverantörsnycklar på sidan Modellleverantörer i stället.
 :::
 
 ## Begränsa vilka leverantörer en arbetsyta får använda
 
-Leverantörsstyrningen är per arbetsyta och utvärderas enligt principen att den
-sista matchningen vinner.
-
 1. I **Leverantörer och modeller**, slå av **Tillåt**-reglaget på en
    leverantörsrad
 
-Det skriver ett `deny`-uttryck för den leverantören i den aktiva arbetsytan och
-dess modeller faller bort ur katalogen för den arbetsytan. Slår du på reglaget
-igen tas uttrycket bort.
+Dess modeller faller bort ur katalogen för den aktiva arbetsytan. Slår du på reglaget igen tillåts den igen.
 
 ## Felsökning
 
@@ -191,7 +149,6 @@ helt ny modell, eller en från en egen leverantör, har ingen post i katalogen
 ## Relaterade guider
 
 - [Skapa och konfigurera en agent](/sv-SE/handbok/how-to-guider/skapa-agent/)
-- [Hantera API-nycklar](/sv-SE/handbok/how-to-guider/api-nycklar/)
 - [Felsök en agent](/sv-SE/handbok/how-to-guider/felsok-agent/)
 - [Hantera kostnader](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
 

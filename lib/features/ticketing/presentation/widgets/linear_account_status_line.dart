@@ -40,17 +40,22 @@ class LinearAccountStatusLine extends ConsumerWidget {
               status: status,
               account: connection?.account ?? '',
             ),
-      attention: status != ForgeConnectionStatus.connected,
     );
   }
 }
 
 /// Whether [LinearAccountStatusLine] has anything to say: inside a workspace
 /// that keeps its tickets in Linear, once the reader's sign-ins have arrived
-/// (before the first answer "not connected" would be a guess).
+/// (before the first answer "not connected" would be a guess), while their
+/// Linear account is missing or stopped working.
 bool watchLinearAccountStatusApplies(WidgetRef ref) {
   final workspaceId = ref.watch(activeWorkspaceIdProvider);
-  return workspaceId != null &&
-      ref.watch(activeTicketProviderProvider) == TicketProvider.linear &&
-      ref.watch(oauthConnectionsProvider(workspaceId)).value != null;
+  if (workspaceId == null ||
+      ref.watch(activeTicketProviderProvider) != TicketProvider.linear) {
+    return false;
+  }
+  final connections = ref.watch(oauthConnectionsProvider(workspaceId)).value;
+  return connections != null &&
+      connections[ConnectOAuthLane.linear]?.status !=
+          ForgeConnectionStatus.connected;
 }

@@ -54,11 +54,7 @@ class PrHeaderSection extends ConsumerWidget {
       bodyHtml: pr.bodyHtml,
       repoFullName: pr.repoFullName,
       pending: descriptionPending,
-      onAttachmentLoadFailed: () {
-        ref
-            .read(prDetailPollingProvider(prRef).notifier)
-            .invalidateAttachments();
-      },
+      onAttachmentLoadFailed: () => refreshPrAttachments(ref, prRef),
       onTaskCheckboxChanged: ref.watch(prCanEditProvider(prRef))
           ? (index, _) {
               final l10n = AppLocalizations.of(context);

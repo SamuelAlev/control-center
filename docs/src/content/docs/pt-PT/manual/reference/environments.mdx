@@ -1,0 +1,613 @@
+---
+title: Definição de ambiente
+description: Cada campo de uma definição de ambiente, os tipos de componentes, os disparadores de tarefas, os marcadores e variáveis, os comandos dos agentes, o contrato de estado das ferramentas, os códigos de saída e os limites.
+slug: pt-PT/manual/referencia/ambientes
+sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+---
+
+O JSON que um administrador escreve em **Definições → Espaço de trabalho → Ambientes**, no separador **JSON** ou num ficheiro de repositório ligado. Para escrever e iniciar um, siga [Configurar ambientes](/pt-PT/manual/guias/ambientes/).
+
+A gravação verifica uma definição de forma rigorosa. Um campo desconhecido, um valor do tipo errado ou uma opção escrita de forma errada é recusado, com o seu caminho e o nome válido mais próximo, como `repos.app.requird: Unknown field. Did you mean "required"?`. Um `$schema` de topo é permitido.
+
+## Campos de nível superior
+
+| Campo | Tipo | Predefinição | Significado |
+| --- | --- | --- | --- |
+| `contract` | number | obrigatório | Sempre `1` |
+| `name` | string | obrigatório | Nome de apresentação |
+| `repos` | object | obrigatório | [Funções](#funções), pelo menos uma |
+| `components` | list | obrigatório | [Componentes](#componentes), por ordem de arranque |
+| `naming` | object | | [Nomenclatura](#nomenclatura) |
+| `routing` | object | `{"mode": "router"}` | [Encaminhamento](#encaminhamento) |
+| `options` | list | | [Opções de arranque](#opções-de-arranque) |
+| `env` | object | | Variáveis para tarefas, processos, aplicações e terminais de espaço. Veja [Variáveis](#variáveis) para os nomes que não pode definir |
+| `seedFiles` | list | | Caminhos relativos copiados do seu checkout registado para cada nova worktree, normalmente ficheiros ignorados pelo git, como `.env`. Nunca são copiados para um fork |
+| `checks` | list | | [Verificações do anfitrião](#verificações-do-anfitrião) |
+| `placement` | `host` ou `rig` | `host` | Onde a stack é executada. Veja [Colocação em rig](#colocação-em-rig) |
+| `policy` | object | | [Política](#política) |
+
+## Funções
+
+`repos` associa um nome de função (letras minúsculas, dígitos e `_`, começando por uma letra) a um repositório do espaço de trabalho.
+
+| Campo | Tipo | Predefinição | Significado |
+| --- | --- | --- | --- |
+| `repoId` | string | obrigatório | O repositório do espaço de trabalho. Um ficheiro de repositório ligado omite-o; o espaço de trabalho associa cada função em **Substituições do workspace** |
+| `anchor` | bool | `false` | Um espaço que tenha esta função pode iniciar o ambiente. Uma definição com algo para iniciar precisa de pelo menos uma âncora. Se duas definições corresponderem a um espaço, quem iniciar um escolhe |
+| `required` | bool | `false` | A stack não pode ser executada sem este repositório |
+| `whenMissing` | `addToSpace`, `useSource` ou `skip` | `addToSpace` para uma função obrigatória, caso contrário `skip` | O que acontece quando o espaço não tem a função. `addToSpace` adiciona o repositório no seu ramo predefinido. `useSource` usa o seu checkout registado (trate-o como só de leitura; recusado com colocação em rig ou `forkPrs: "rig"`). `skip` deixa-o não definido |
+
+Um comando é executado na primeira função declarada em `repos`, a menos que o seu `cwd` indique outra. Quando essa primeira função pode estar em falta num espaço (não é `required` nem a única âncora), cada componente tem de indicar a sua função. Um componente cuja função é opcional e está em falta no espaço fica de fora: não arranca e não tem `{port.*}` nem `{url.*}`, pelo que outro componente que os lê falha o arranque.
+
+## Nomenclatura
+
+| Campo | Tipo | Predefinição | Significado |
+| --- | --- | --- | --- |
+| `template` | string | `{branch}` | O nome do ambiente. Num espaço de PR, o nome é `pr-<n>` |
+| `project` | string | o nome da definição | Etiqueta de projeto nos URL do encaminhador. Letras minúsculas, dígitos e hífenes |
+| `maxLength` | number | `31` | Nome mais longo, de 1 a 63. Nomes mais longos são encurtados com um hash |
+| `pool` | object | | Um conjunto fixo de nomes, para URL que regista antecipadamente, como redirecionamentos OAuth: `{"names": "cc{n}", "size": 8}`. `names` tem de conter `{n}`, `size` é pelo menos 1 |
+
+## Encaminhamento
+
+| Campo | Tipo | Predefinição | Significado |
+| --- | --- | --- | --- |
+| `mode` | `router` ou `tool` | `router` | `router`: o encaminhador do Control Center serve URL `*.localhost`. `tool`: o proxy da própria ferramenta serve os seus nomes de anfitrião, lidos do seu estado |
+| `domain` | string | | Obrigatório com `tool`. Tem de terminar em `.test`, `.localhost` ou `.internal`. Um URL reportado fora dele é descartado |
+| `upstream` | string | | Só `tool`. `host:port` de loopback do proxy da ferramenta |
+| `tls` | bool | `false` | Só `tool`. Indica se `upstream` fala TLS |
+| `caFile` | string | | Só `tool`. CA que verifica `upstream`, na pasta pessoal |
+
+O Control Center nunca deduz os nomes de anfitrião de uma ferramenta e nunca edita `/etc/hosts`.
+
+## Opções de arranque
+
+Cada opção torna-se um campo em **Iniciar**.
+
+| Campo | Tipo | Predefinição | Significado |
+| --- | --- | --- | --- |
+| `key` | string | obrigatório | Letras minúsculas, dígitos e `_`, até 32 caracteres |
+| `type` | `bool`, `enum`, `multi` ou `string` | `string` | `enum` escolhe um dos `values`, `multi` vários |
+| `label` | string | a chave | O que o formulário mostra |
+| `values` | list | | Obrigatório para `enum` e `multi`, recusado nos restantes |
+| `default` | any | | A predefinição |
+| `agentDefault` | any | | A predefinição para um arranque por um agente |
+| `visibleWhen` | condition | | Mostra a opção apenas enquanto se verificar uma condição sobre uma opção declarada acima dela, como `opt.mode == desktop`. Uma opção oculta assume a sua predefinição, seja qual for o valor enviado ou guardado |
+
+Um valor `multi` é lido como uma lista separada por vírgulas.
+
+## Verificações do anfitrião
+
+Linhas que indicam se o anfitrião está pronto, mostradas com a definição e antes de **Iniciar**. Cada uma tem exatamente um entre `command` e `file`. Um comando é executado no anfitrião, no checkout da primeira função, durante até 30 segundos, e pode ler `{home}`, `{repo.<role>}` e `{source.<role>}` (ambos apontam para o checkout). Uma verificação que executa um comando faz com que a definição [seja executada no anfitrião](#quem-pode-guardar-uma-definição).
+
+| Campo                       | Tipo            | Significado                                                        |
+| --- | --- | --- |
+| `id` | string | Obrigatório, único |
+| `label` | string | O que mostrar; predefine para o id |
+| `command` | command | Passa ao sair com 0, ou quando `expectOutput` corresponde |
+| `expectOutput` | string | Uma expressão regular sobre o stdout. Só com `command` |
+| `file` | string | Passa quando este ficheiro existe |
+| `hint` | string | O que fazer quando falha |
+| `fix` | string | Um comando oferecido para copiar |
+
+## Política
+
+| Campo | Tipo | Predefinição | Significado |
+| --- | --- | --- | --- |
+| `autoCreate` | `off`, `prSpaces` ou `allSpaces` | `off` | Quando os ambientes arrancam por conta própria |
+| `followPrHead` | bool | `true` | Sincroniza e atualiza um ambiente de PR quando a cabeça do PR se move |
+| `idleStopMinutes` | number | `240` | Para depois deste tempo inativo. `0` desliga a paragem por inatividade |
+| `maxRunning` | number | `6` | Ambientes em execução desta definição. No limite, **Iniciar** oferece parar o menos usado recentemente. `0` significa sem limite |
+| `forkPrs` | `rig`, `approval` ou `deny` | ver [Pull requests de forks](#pull-requests-de-fork) | Como é executado o espaço de um PR de fork |
+| `rigTtlHours` | number | `24` | Duração da VM na colocação em rig, de 1 a 720 |
+
+## Componentes
+
+Uma lista ordenada. Cada componente aguarda que o anterior esteja pronto, a menos que `after` indique outros, e a paragem é executada por ordem inversa.
+
+| Tipo | Quem executa | Para que serve |
+| --- | --- | --- |
+| `compose` | Driver compose do Control Center | Qualquer ficheiro compose. Um por ambiente |
+| `cli` | Sua ferramenta. O Control Center chama verbos mapeados e lê JSON | Uma ferramenta dona do próprio ciclo de vida, domínios e dados |
+| `process` | O Control Center, numa sessão de terminal supervisionada | Servidores de desenvolvimento e workers |
+| `task` | O Control Center, uma vez por gatilho | Instalações, migrações, testes |
+| `app` | O Control Center, quando alguém clica em **Abrir app** | Uma aplicação de ambiente de trabalho |
+
+### Campos que todos os tipos aceitam
+
+| Campo                       | Tipo            | Significado                                                        |
+| --- | --- | --- |
+| `kind` | string | Obrigatório |
+| `id` | string | Obrigatório, único. Letras minúsculas, dígitos, `_` e `-`, começando por uma letra, até 48 caracteres |
+| `label` | string | O que mostrar |
+| `enabledWhen` | condition | Deixa o componente de fora, a menos que a condição se verifique |
+| `after` | list | Componentes a aguardar em vez do anterior: componentes anteriores que arrancam com a stack. Não se aplica a `app` |
+| `cwd` | object | `{"role": "e2e", "path": "packages/ui"}`. Ambos opcionais. `path` fica dentro da worktree |
+| `env` | object | Variáveis para este componente. Substituem o `env` da definição |
+
+`process`, `task` e `app` aceitam também `port` (um nome de porta, como `"web"`) ou `ports` (uma lista). O Control Center escolhe os números. `compose` e `cli` recusam ambos: as portas de compose vêm do ficheiro compose, e uma ferramenta reporta as suas próprias.
+
+### `compose`
+
+| Campo | Tipo | Predefinição | Significado |
+| --- | --- | --- | --- |
+| `file` | string | detetado | O ficheiro compose, relativo ao repositório |
+| `services` | list | todos os serviços | Serviços a executar |
+| `build` | bool | `true` | Compila as imagens ao arrancar e ao atualizar |
+| `healthchecks` | object | | Nome do serviço para argv, como `{"postgres": ["pg_isready", "-U", "postgres"]}`. Permite que um serviço sem verificação de saúde própria bloqueie o componente seguinte. Sem ela, um contentor em execução conta como pronto |
+| `http` | list | detetados | Serviços cujas portas são HTTP |
+| `timeout` | number | `300` | Segundos a aguardar que fique pronto |
+
+Cada arranque e atualização executa `up` com `--remove-orphans`, para que um serviço removido do ficheiro pare e liberte a sua porta. As portas de compose ficam ligadas apenas a `127.0.0.1`.
+
+### `cli`
+
+| Campo | Tipo | Predefinição | Significado |
+| --- | --- | --- | --- |
+| `verbs` | object | obrigatório | Verbo para o comando. `create`, `status` e `destroy` são obrigatórios. Também `start`, `stop`, `reset`, `list`, `logs`, `exec` |
+| `statusMap` | object | | Como ler o JSON `status` da própria ferramenta. Sem ele, `status` tem de imprimir o [contrato nativo](#contrato-de-estado) |
+| `keepsDataOnStop` | bool | `true` | `false` desliga a paragem por inatividade e acrescenta um aviso de perda de dados a **Parar** |
+| `readyTimeout` | number | `600` | Segundos a consultar `status` até ficar pronto |
+| `timeouts` | object | | Segundos por verbo, como `{"create": 900}` |
+| `interactive` | list | | Verbos, de entre `create`, `start` e `reset`, que podem pedir dados num terminal. Ver [Códigos de saída](#códigos-de-saída) |
+| `agentPassthrough` | object | | Comandos da ferramenta que os agentes podem executar. Ver [Passagem para agentes](#passagem-direta-para-agentes) |
+
+Comportamento dos verbos:
+
+- O Control Center escolhe `create` ou `start` a partir do estado que lê: `missing` leva a `create`, e `stopped` e `failed` levam a `start`.
+- Um `destroy` que falha remove ainda assim o ambiente quando `status` reporta depois `missing`.
+- Com `list`, um ambiente que a ferramenta perdeu é marcado como desaparecido quando o seu nome não aparece em `list` e `status` indica `missing`. Uma saída que não possa ser lida como lista não altera nada.
+- `logs` recebe `{service}`, `{tail}` e `{follow}`. `exec` recebe `{service}` e `{command}`. `{service}` tem de ser uma palavra que não começa por `-`, e um dos serviços que a ferramenta reportou da última vez, quando reportou algum.
+
+`statusMap` lê o JSON da ferramenta com ponteiros JSON, em que `*` corresponde a cada item:
+
+| Campo | Significado |
+| --- | --- |
+| `state` | Obrigatório. Regras ordenadas, a primeira que corresponder ganha: `{"when": <condition>, "state": "ready", "message": "…"}`. Uma regra sem `when` corresponde sempre |
+| `detail` | Texto com substituições `{/pointer}` |
+| `warnings` | `{"when": <condition>, "message": "…"}` |
+| `endpoints` | `{"role", "label", "url" or "hostPort" (pointers), "primary"}` |
+| `services` | Ponteiro para os nomes dos serviços |
+| `list` | Ponteiro para os nomes na saída de `list` |
+| `missingErrorCodes` | Códigos de erro que significam que o ambiente não existe |
+
+Uma condição é `{"path": "/p", "equals": value}`, ou `{"any": "/p", "where": {…}}` ou `{"none": "/p", "where": {…}}`.
+
+### `process`
+
+| Campo | Tipo | Predefinição | Significado |
+| --- | --- | --- | --- |
+| `command` ou `script` | command | obrigatório | O que executar |
+| `endpoint` | object | | `{"role": "web", "label": "…", "primary": true}`. Precisa de uma porta declarada. Dá ao processo um URL e torna `{url.<role>}` disponível. Um primário por ambiente |
+| `ready` | object | | `http` (um URL completo), `tcp` (`host:port`) ou `logMatch` (uma expressão regular), mais `expectBelow` (código HTTP abaixo do qual conta como ativo, de 200 a 600, predefinido 500) e `timeout` (segundos, predefinido 120). Sem ele, iniciado conta como pronto |
+| `restart` | `on-failure`, `always` ou `never` | `on-failure` | `on-failure` reinicia com recuo e desiste após falhas repetidas |
+| `restartOn` | list | | Globs. Uma sincronização que altere um caminho correspondente reinicia o processo |
+
+Um processo com porta também recebe `PORT` e `HOST=127.0.0.1`. Cada processo é um separador de terminal; fechar o separador não o para.
+
+### `task`
+
+| Campo | Tipo | Predefinição | Significado |
+| --- | --- | --- | --- |
+| `command` ou `script` | command | obrigatório | O que executar |
+| `when` | list | obrigatório | [Disparadores](#disparadores-de-tarefas) |
+| `onChange` | list | | Globs para o disparador `change` |
+| `timeout` | number | `300`, ou `120` com `archive` | Segundos |
+
+### `app`
+
+| Campo | Tipo | Predefinição | Significado |
+| --- | --- | --- | --- |
+| `command` ou `script` | command | obrigatório | O binário a lançar. Lance-o diretamente: `open -a` deixa a árvore de processos e a aplicação aparece como falhada |
+| `prepare` | string | | Uma tarefa a executar antes de cada lançamento, como uma compilação |
+| `isolate` | `home` | | Uma pasta pessoal privada através de `HOME`, `XDG_*` e `CFFIXED_USER_HOME`, para que cópias de dois espaços possam correr lado a lado. Aplica-se apenas ao processo lançado. `NSUserDefaults` não é isolado |
+| `input` | `background` ou `foreground` | `background` | Como chega a entrada dos agentes: enviada para o processo, ou ativando a janela e tomando o cursor |
+
+Uma aplicação só arranca em **Abrir app** (ou `environment_launch_app`). `enabledWhen` aplica-se à aplicação e à sua tarefa `prepare`. Conta como em execução enquanto algum processo do seu grupo de processos estiver a correr. Se tudo terminar em cerca de 5 segundos após um lançamento, aparece como falhada com as últimas linhas de registo; depois disso, uma saída limpa aparece como fechada e uma falha mostra as últimas linhas de registo, e nenhuma delas a reinicia. Um reinício do servidor fecha-a, e a paragem por inatividade não lhe toca.
+
+As aplicações funcionam em macOS e Linux, não em Windows. No macOS, o servidor precisa de **Gravação do ecrã** e **Acessibilidade**, e o anfitrião precisa de uma sessão gráfica.
+
+## Disparadores de tarefas
+
+| Gatilho | Quando executa |
+| --- | --- |
+| `provision` | Quando a worktree da função é criada, em qualquer espaço, com ou sem ambiente |
+| `create` | Uma vez por ambiente, e de novo após uma redefinição |
+| `start` | Em cada início |
+| `change` | Após uma sincronização, quando um caminho alterado corresponde a `onChange` |
+| `manual` | Sob demanda: **Executar**, `cc-env run <id>` ou `environment_run_task` |
+| `archive` | Imediatamente antes de a worktree da função ser destruída |
+
+`provision` e `archive` seguem a worktree, não o ambiente:
+
+| | `provision` | `archive` |
+| --- | --- | --- |
+| Em caso de falha | O provisionamento falha e o worktree é destruído | Registado, nunca bloqueia a exclusão |
+| Tempo limite padrão | 5 minutos | 2 minutos |
+| Recebe | `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_REPO_NAME` | O mesmo |
+
+- Não podem usar `{name}`, `{port.*}`, `{url.*}`, `{opt.*}` ou `enabledWhen`, e não recebem o `env` da definição.
+- Apenas uma definição pode ter tarefas `provision` e `archive` para um repositório.
+- Uma tarefa é executada para a worktree da função do seu `cwd`.
+- Um **Executar teste** define `CC_SCRIPT_TEST=1`. Uma nova tentativa começa de uma worktree limpa.
+- Tornam a definição [executada no anfitrião](#quem-pode-guardar-uma-definição), qualquer que seja a sua colocação.
+
+Uma tarefa sem nada a fazer num arranque mostra **Inativo** e não aparece entre os passos desse arranque.
+
+## Comandos
+
+| Forma | Executa |
+| --- | --- |
+| `["pnpm", "dev", "--port", "{port.web}"]` | argv, sem shell |
+| `{ "if": "<condition>", "args": [...] }` dentro de uma lista argv | Esses argumentos apenas quando a condição se verifica |
+| `"pnpm install && pnpm dev"` ou `{ "shell": "…" }` | `bash -lc` |
+| `"script": ["line 1", "line 2"]` (em vez de `command`) | `bash -lc`, uma linha a seguir à outra |
+
+Os marcadores expandem-se apenas em argv. Um marcador dentro de texto de shell, ou dentro de texto de script inline (`sh -c`, `python -c`, `node -e` e semelhantes), é recusado: leia antes a variável `CC_ENV_*`. Um marcador desconhecido num componente que participa interrompe o arranque antes de qualquer execução.
+
+Uma condição é `opt.seed`, `!opt.seed`, `repo.web`, `opt.mode == desktop` ou `opt.mode != desktop`. Um valor em falta é falso. Nos verbos de `cli`, `interactive` é verdadeiro enquanto o verbo corre num terminal, e `service` e `follow` são os valores que `logs` recebe.
+
+## Marcadores
+
+| Marcador | Valor |
+| --- | --- |
+| `{name}` | O nome do ambiente |
+| `{id}` | O id do ambiente |
+| `{branch}` | O ramo |
+| `{stateDir}` | A pasta de estado do ambiente |
+| `{home}` | A pasta pessoal do utilizador do servidor |
+| `{repo.<role>}` | A worktree da função, ou o seu checkout com `useSource` |
+| `{source.<role>}` | O checkout registado da função |
+| `{port.<key>}` | Uma porta declarada |
+| `{port.<service>.<port>}` | A porta do anfitrião de um serviço compose, como `{port.postgres.5432}` |
+| `{url.<role>}` | O URL de um endpoint de processo |
+| `{opt.<key>}` | Uma opção de arranque |
+
+## Variáveis
+
+Cada comando e cada terminal de espaço recebe:
+
+| Variável | Valor |
+| --- | --- |
+| `CC_ENV_NAME`, `CC_ENV_ID`, `CC_ENV_BRANCH`, `CC_ENV_STATE_DIR`, `CC_ENV_HOME` | Igual aos marcadores |
+| `CC_ENV_URL` | O URL do endpoint principal |
+| `CC_ENV_PORT_<KEY>` | Cada porta, como `CC_ENV_PORT_WEB` ou `CC_ENV_PORT_POSTGRES_5432` |
+| `CC_ENV_URL_<ROLE>` | Cada URL de endpoint |
+| `CC_ENV_OPT_<KEY>` | Cada opção |
+| `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>` | A worktree e o checkout de cada função |
+| `CC_WORKSPACE_PATH`, `CC_ROOT_PATH` | A worktree e o checkout do próprio comando |
+| `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_SPACE_REPOS` | O espaço. `CC_SPACE_REPOS` é JSON |
+| `CC_PR_NUMBER`, `CC_PR_REPO`, `CC_PR_HEAD_SHA`, `CC_PR_IS_FORK` | Em espaços de PR |
+| `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE` | Com um componente compose, para que `docker compose exec` numa tarefa chegue ao projeto certo |
+| `CC_ENV_INTERACTIVE=1` | Enquanto um verbo corre num terminal |
+| `CC_ENV_TEST=1`, `CC_SCRIPT_TEST=1` | Durante **Executar teste** |
+
+As chaves ficam em maiúsculas, e tudo o que não seja letra ou dígito passa a `_`. Em `env` não pode definir `PATH`, `HOME`, nenhum nome `CC_*`, nem uma variável que mude o código que um processo carrega (`LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` e semelhantes). `NODE_OPTIONS` é permitido quando define apenas `--max-old-space-size` ou `--max-semi-space-size`.
+
+## Portas e URLs
+
+- As portas do anfitrião vão de 42000 a 49999, em blocos de 32 por espaço, e mantêm-se iguais durante a vida do ambiente.
+- Os endpoints HTTP recebem um URL no encaminhador do servidor, que escuta numa única porta de loopback: `http://<endpoint>--<name>--<project>.localhost:<router port>`, como `http://web--fix-login--shop.localhost:7355`. No Browser (VM), `https://web--fix-login--shop.localhost/` chega à mesma rota.
+- O rótulo completo fica dentro de 63 caracteres; nomes longos são encurtados com um hash.
+- Os dois endpoints não partilham nenhum domínio pai, pelo que um cookie não pode abranger ambos.
+- Os agentes em sandbox acedem às suas portas diretamente e aos nomes de anfitrião do seu ambiente através do proxy da execução.
+
+## Colocação em rig
+
+`"placement": "rig"` executa os componentes `compose` e `task` numa microVM dedicada. Uma definição com componentes `process`, `cli` ou `app` é recusada. O ficheiro compose é executado sem alterações, sem socket Docker do anfitrião e sem credenciais do operador. A árvore de trabalho é montada em tempo real.
+
+| Limite | Valor |
+| --- | --- |
+| Arquitetura | Convidados arm64 em Apple Silicon; imagens apenas amd64 não são executadas |
+| Registos | O acesso à rede está limitado aos registos de que as imagens da stack precisam. Uma imagem fora dos registos públicos conhecidos é recusada antes de a VM arrancar; um repositório privado num registo público falha ao fazer o pull |
+| Imagens base | Um Dockerfile que indica a sua imagem base através de uma variável não pode ser planeado |
+| Disco | 16 GiB para cada imagem e volume, não ajustável |
+| Memória, vCPU | 4096 MB, 4 |
+| Duração | `policy.rigTtlHours`, 24 horas por predefinição |
+| Primeiro arranque | Transfere todas as imagens; um rig parado mantém o seu disco |
+
+## Pull requests de fork
+
+| `policy.forkPrs` | Efeito | Predefinido para |
+| --- | --- | --- |
+| `rig` | O ficheiro compose é executado numa VM, sem perguntar | Definições só com componentes `compose` e `task` |
+| `approval` | Cada arranque precisa de um administrador do espaço de trabalho. Uma aprovação cobre um único commit principal; se o commit principal do fork mudar, o ambiente para | Todas as outras definições |
+| `deny` | Recusado | Nenhuma |
+
+- Os `seedFiles` nunca são copiados para um fork. Um ficheiro compose que monte um deles reporta o ficheiro em falta pelo nome.
+- Tarefas `provision` e `archive` são ignoradas, a menos que a política seja `rig`, caso em que são executadas na VM.
+- No posicionamento no anfitrião, o ficheiro compose de um fork é recusado quando ultrapassa os seus contentores: `privileged`, namespaces do anfitrião ou de `container:`, uma montagem do socket Docker, `devices`, `volumes_from`, montagens (binds), contextos de compilação ou ficheiros `env_file` fora das árvores de trabalho do espaço, `build.ssh`, segredos e configurações vindos de um ficheiro, volumes e redes externos, capacidades extra, `security_opt` diferente de `no-new-privileges`, `include` remoto e qualquer chave que não esteja na lista de permissões. Noutros espaços, estes casos geram apenas avisos.
+
+## Quem pode guardar uma definição
+
+Uma definição **corre no host** quando tem posicionamento no host, uma verificação que executa um comando, ou uma tarefa `provision` ou `archive`.
+
+| Ação | Quem |
+| --- | --- |
+| Guardar ou aprovar uma definição que corre no host, incluindo uma nova versão de um ficheiro ligado | O [proprietário do servidor](/pt-PT/manual/conceitos/autorizacao/#o-proprietário-do-servidor) |
+| Guardar ou aprovar uma definição que corre inteiramente num rig | Um administrador do espaço de trabalho |
+| Iniciar, parar, reiniciar, repor ou destruir um ambiente, ou abrir os seus terminais de processo | Membros com acesso de escrita a todos os repositórios que o espaço expõe |
+| Acompanhar um ambiente | Membros com acesso de leitura ao espaço |
+
+Uma definição que corre no host só é executada depois de o proprietário atual do servidor a ter guardado ou aprovado. Uma definição que um proprietário anterior guardou aguarda aprovação.
+
+Um ficheiro de repositório ligado é lido apenas a partir do ramo predefinido. Uma versão mais recente mostra **Atualização disponível** e não altera nada até ser aprovada.
+
+## Agentes
+
+Uma execução num espaço com uma definição elegível recebe `cc-env` no seu `PATH`. O espaço vem da execução.
+
+| Comando | Ferramenta | Faz |
+| --- | --- | --- |
+| `cc-env status` | `environment_status` | Estado, pontos de acesso e componentes |
+| `cc-env up` | `environment_up` | Iniciar |
+| `cc-env down` | `environment_down` | Parar |
+| `cc-env reset` | `environment_reset` | Repor dados |
+| `cc-env destroy` | `environment_destroy` | Destruir |
+| `cc-env restart <process>` | `environment_restart` | Reiniciar um processo ou serviço |
+| `cc-env logs <name>` | `environment_logs` | Ler registos |
+| `cc-env exec <service> -- <cmd>` | `environment_exec` | Executar um comando num serviço |
+| `cc-env run <task> -- <args>` | `environment_run_task` | Executar uma tarefa |
+| | `environment_launch_app` | Iniciar uma aplicação |
+| | `environment_stop_app` | Parar uma aplicação |
+
+Todos os comandos, exceto `status` e `logs`, declaram **Executar comandos no host** (`hostExecution`), que pede confirmação por predefinição e é negado nos modos só de leitura. Os comandos up, down, reset, destroy e restart declaram também **Controlar um recinto (rig)** (`enclosureControl`). O `cc-env` e o shim `docker` não estão disponíveis no Windows.
+
+### O shim `docker`
+
+Com um componente compose, `docker compose` chega apenas ao projeto compose deste ambiente no anfitrião, com estes subcomandos e opções. Qualquer outra coisa sai com o código 5 e a mensagem "not available in Control Center agent runs".
+
+| Subcomando | Opções |
+| --- | --- |
+| `ps` | `-a`, `--all`, `-q`, `--quiet`, `--services`, `--no-trunc`, `--format`, `--status` |
+| `logs` | `-n`, `--tail`, `-t`, `--timestamps`, `--no-color`, `--no-log-prefix`, `--since`, `--until` |
+| `exec` | `-T`, `--no-tty`, `--no-TTY` (sempre sem TTY) |
+| `port` | `--protocol`, `--index` |
+| `restart` | `-t`, `--timeout`, `--no-deps` |
+| `top` | nenhuma |
+
+Nenhum sinalizador pode vir antes do subcomando, e cada opção é indicada separadamente.
+
+### Passagem direta para agentes
+
+Um bloco `agentPassthrough` num componente `cli` permite aos agentes executar a ferramenta diretamente. Cada comando é executado no host e tem **Executar comandos no host**.
+
+```jsonc
+"agentPassthrough": {
+  "binary": "acme",
+  "allow": [
+    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
+    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
+    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
+      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] }
+  ]
+}
+```
+
+| Campo | Significado |
+| --- | --- |
+| `binary` | Um nome de comando simples |
+| `allow[].argv` | Os argumentos iniciais a corresponder. `a\|b` corresponde a qualquer um dos dois |
+| `allow[].maps` | A operação cuja política se aplica (`status`, `up`, `logs` …) |
+| `allow[].positionalName` | Índice do argumento forçado para o nome deste ambiente do espaço |
+| `allow[].nameFilter` | Filtra a saída JSON para este ambiente |
+| `allow[].pathFlags` | Sinalizadores cujos valores têm de resolver dentro das árvores de trabalho da execução |
+| `allow[].denyFlags` | Sinalizadores recusados |
+
+Um comando que não corresponde a nenhuma regra sai com o código 5.
+
+## Contrato de estado
+
+Um componente `cli` sem `statusMap` espera `cc-env/1`. `status` imprime um objeto JSON na saída padrão:
+
+```json
+{
+  "state": "ready",
+  "detail": "migrations applied, HTTP 200",
+  "endpoints": [
+    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
+    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
+  ],
+  "services": ["server", "postgres"],
+  "needsRecreate": false,
+  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
+}
+```
+
+- `state` é `ready`, `starting`, `stopped`, `failed`, `missing` ou `degraded`. Reporte `missing` com código 0: um `status` que falhe conta como `failed`.
+- Só `state` é necessário. Os campos desconhecidos são ignorados. Uma saída que não possa ser analisada aparece como degradada, com o texto bruto como detalhe.
+- Uma URL precisa ser de loopback, `*.localhost` ou estar sob `routing.domain`; caso contrário, é descartada.
+- `needsRecreate: true` mostra **Recriar**, que descarta dados. O Control Center nunca age sozinho com base nisso.
+- `list` imprime um array JSON de nomes, ou de objetos com um `name`.
+
+### Códigos de saída
+
+Estes aplicam-se a todos os verbos e tarefas.
+
+| Código | Significado |
+| --- | --- |
+| 0 | OK |
+| 3 | É preciso uma resposta num terminal, como a palavra-passe do `sudo`. Um verbo em `interactive` volta a ser executado num separador de terminal **Configuração do ambiente** para a pessoa que premiu **Iniciar**, com `CC_ENV_INTERACTIVE=1`, e o arranque continua quando termina com código 0 (o terminal desiste ao fim de 20 minutos). Caso contrário, **Executar no terminal** abre um terminal do espaço com o `command` da ferramenta escrito mas não executado. O Control Center nunca executa `sudo` nem responde a um pedido |
+| 4 | Início de sessão necessário. O `command` da ferramenta indica como |
+| 5 | Algo de que depende não está disponível, como um runtime de contentores que não está em execução |
+| Outro | Falha |
+
+Os códigos 3, 4 e 5 não são falhas: o ambiente mostra **Ação necessária** e o arranque seguinte retoma onde aquele parou. Um arranque feito por um agente, ou um arranque automático, nunca abre um terminal.
+
+### Linhas de progresso
+
+O progresso vai para stderr como JSON delimitado por quebras de linha:
+
+```json
+{"type":"step","id":"images","label":"Pull images","state":"running"}
+{"type":"log","stream":"stdout","line":"postgres Pulled"}
+{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
+{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
+{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
+```
+
+| Tipo | Efeito |
+| --- | --- |
+| `step` | Mostrado sob a linha do componente. `state` é `pending`, `running` (o predefinido), `done` ou `failed`. Um passo com o mesmo `id` (uma string ou um número, ou o mesmo `label` quando não há id) substitui o anterior; sem ids, cada novo passo termina o anterior. Quando o comando termina, um passo em execução termina da forma como o comando terminou |
+| `log` | Uma linha de saída simples |
+| `note` | Vai para a saída da execução. `"level": "warn"` também fica no ambiente como aviso |
+| `error` | Como última linha, um erro estruturado com `command` disponível para copiar e as últimas 12 linhas de saída. Sem um, mostram-se as últimas 20 linhas de stderr |
+
+Tudo o que não for JSON é saída de registo simples.
+
+## Exemplos
+
+### Aplicação compose
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Shop",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "naming": { "project": "shop" },
+  "seedFiles": [".env"],
+  "components": [
+    { "kind": "compose", "id": "stack",
+      "services": ["postgres", "web"],
+      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
+    { "kind": "task", "id": "migrate", "when": ["create", "change"],
+      "onChange": ["db/migrations/**"],
+      "command": "docker compose exec -T web bin/migrate" },
+    { "kind": "task", "id": "test", "when": ["manual"],
+      "command": "docker compose exec -T web bin/test" }
+  ]
+}
+```
+
+### CLI personalizada
+
+Uma ferramenta `acme` fictícia que gere os seus próprios contentores, domínios e TLS. O Control Center fornece `{name}` e aprende tudo o resto a partir de `status`.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Acme",
+  "repos": {
+    "server": { "repoId": "<server>", "anchor": true, "required": true },
+    "web": { "repoId": "<web>", "anchor": true }
+  },
+  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
+               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
+  "components": [
+    { "kind": "cli", "id": "acme",
+      "verbs": {
+        "create":  ["acme", "env", "create", "{name}",
+                    { "if": "!interactive", "args": ["--json"] },
+                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
+        "start":   ["acme", "env", "start", "{name}"],
+        "stop":    ["acme", "env", "stop", "{name}"],
+        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
+        "reset":   ["acme", "env", "reset-db", "{name}"],
+        "status":  ["acme", "env", "status", "{name}", "--json"],
+        "list":    ["acme", "env", "ls", "--json"],
+        "logs":    ["acme", "env", "logs", "{name}",
+                    { "if": "service", "args": ["{service}"] },
+                    "--tail", "{tail}",
+                    { "if": "follow", "args": ["--follow"] }],
+        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
+      },
+      "interactive": ["create"],
+      "keepsDataOnStop": false,
+      "statusMap": {
+        "state": [
+          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
+          { "when": { "none": "/status/containers", "where": { "state": "running" } },
+            "state": "stopped" },
+          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
+          { "state": "starting" }
+        ],
+        "detail": "phase: {/status/phase}",
+        "warnings": [
+          { "when": { "path": "/status/dnsWorking", "equals": false },
+            "message": "Not resolvable on this host" }
+        ],
+        "endpoints": [
+          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
+          { "role": "db", "hostPort": "/ports/db" }
+        ],
+        "services": "/status/containers/*/service",
+        "list": "/*/slug",
+        "missingErrorCodes": ["env.not-found"]
+      } }
+  ]
+}
+```
+
+### Monorepo pnpm
+
+Processos e tarefas, sem contentores. A aplicação web encontra a API através de `{url.api}`.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Monorepo",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "naming": { "project": "mono" },
+  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
+  "components": [
+    { "kind": "task", "id": "install", "when": ["provision", "change"],
+      "onChange": ["pnpm-lock.yaml"],
+      "command": ["pnpm", "install", "--frozen-lockfile"] },
+    { "kind": "process", "id": "api", "label": "API", "port": "api",
+      "cwd": { "path": "apps/api" },
+      "command": ["pnpm", "dev"],
+      "endpoint": { "role": "api" },
+      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
+      "restartOn": ["pnpm-lock.yaml"] },
+    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
+      "cwd": { "path": "apps/api" },
+      "command": ["pnpm", "db:seed"] },
+    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
+      "cwd": { "path": "apps/web" },
+      "env": { "API_URL": "{url.api}" },
+      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
+      "endpoint": { "role": "web", "primary": true },
+      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
+    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
+  ]
+}
+```
+
+### Aplicação para computador
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Studio",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "components": [
+    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
+    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
+      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
+      "isolate": "home" }
+  ]
+}
+```
+
+### Apenas tarefas da árvore de trabalho
+
+Um repositório sem stack não precisa de uma função de âncora.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Web",
+  "repos": { "app": { "repoId": "<id>" } },
+  "components": [
+    { "kind": "task", "id": "setup", "when": ["provision"],
+      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
+  ]
+}
+```
+
+## Ver também
+
+- [Configurar ambientes](/pt-PT/manual/guias/ambientes/)
+- [Referência de rigs](/pt-PT/manual/referencia/rigs/)
+- [Autorização](/pt-PT/manual/conceitos/autorizacao/)
+- [Configurar guardrails](/pt-PT/manual/guias/configurar-guardrails/)

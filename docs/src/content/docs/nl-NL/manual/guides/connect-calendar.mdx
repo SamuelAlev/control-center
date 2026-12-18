@@ -2,14 +2,10 @@
 title: Een Google Calendar verbinden
 description: Verbind Google Calendar met een werkruimte, beheer meerdere accounts en verbind opnieuw wanneer een aanmelding verloopt.
 slug: nl-NL/handleiding/gidsen/agenda-verbinden
-sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
+sourceHash: 47569c6debc3f4a12ce801ec2bc43902178c8850
 ---
 
-Deze gids laat zien hoe je Google Calendar met een werkruimte verbindt. De
-koppeling geldt per werkruimte en per lid: jouw afspraken voor die werkruimte
-worden naar Control Center gesynchroniseerd, waar je ook op uitnodigingen kunt reageren, afspraken kunt boeken, verplaatsen en verwijderen. Zie
-[Agenda en planning](/nl-NL/handleiding/concepten/agenda/) voor het volledige
-beeld.
+Een agendaaccount is per werkruimte en per lid: het synchroniseert je afspraken voor die werkruimte naar Control Center, waar je ook op uitnodigingen kunt reageren, afspraken kunt boeken, verplaatsen en verwijderen. Zie [Agenda en planning](/nl-NL/handleiding/concepten/agenda/) voor het volledige beeld.
 
 ## Vereisten
 
@@ -34,17 +30,7 @@ Hoe het afloopt, hangt af van wie de aanmelding uitvoert:
   die in het dialoogvenster, of laat de browser Control Center openen via de
   `control-center://`-link en sla het typen over
 
-Je afspraken worden meteen gesynchroniseerd. De server, niet je apparaat, rondt
-de uitwisseling af en bewaart de inloggegevens.
-
-Het account wordt **alleen aan de actieve werkruimte** gekoppeld, en het is van
-jou: twee leden die hetzelfde Google-adres verbinden, krijgen aparte accounts.
-Wissel je van werkruimte, dan zie je in plaats daarvan de agenda's van die
-werkruimte.
-
-De verbindingsflow vraagt `calendar.events` en `calendar.calendarlist.readonly` plus `openid email` aan,
-welke client hem ook uitvoert. Een account dat is verbonden voordat Control Center naar Google kon schrijven,
-heeft alleen de alleen-lezen-scope; het vraagt je opnieuw te verbinden, en de nieuwe aanmelding geeft de rest.
+Je afspraken beginnen meteen te synchroniseren, en daarna elke twee minuten. Herhaal de stappen om nog een Google-account toe te voegen; alle accounts worden samengevoegd in dezelfde weergaven. Verberg een agenda die je niet wilt zien in de agendazijbalk.
 
 ## Afspraken boeken, verplaatsen, beantwoorden en verwijderen
 
@@ -53,58 +39,15 @@ heeft alleen de alleen-lezen-scope; het vraagt je opnieuw te verbinden, en de ni
   gasten, een Google Meet-link, locatie, beschrijving en in welke agenda je boekt. **Opslaan** boekt hem bij Google
   en opent de afspraak. De knop **+** in de agendakop opent dezelfde kaart voor het volgende vrije kwartier. Druk
   op Escape om hem te laten vallen
-- **Een afspraak verplaatsen:** sleep hem naar een ander tijdstip of een andere dag, of sleep de onderrand om het eindtijdstip te wijzigen. Hij verschijnt op het nieuwe tijdstip zodra Google dat heeft geaccepteerd; als Google weigert, gaat hij terug naar de oude plek. Alleen je eigen afspraken en afspraken die je organiseert, kunnen worden verplaatst; een uitnodiging blijft staan waar de organisator hem heeft gezet
+- **Een afspraak verplaatsen:** sleep hem naar een ander tijdstip of een andere dag, of sleep de onderrand om het eindtijdstip te wijzigen. Als Google weigert, gaat hij terug naar de oude plek. Alleen je eigen afspraken en afspraken die je organiseert kunnen worden verplaatst; een uitnodiging blijft staan waar de organisator hem heeft gezet
 - **Op een uitnodiging reageren:** open de afspraak en kies **Ja**, **Misschien** of **Nee**
-- **Een afspraak verwijderen:** open hem en klik op het prullenbakpictogram. De bevestiging laat zien wie er geraakt
-  wordt: gasten krijgen bericht dat een afspraak die jij organiseert is geannuleerd, terwijl het verwijderen van een
-  uitnodiging hem alleen uit jouw agenda haalt. Het verwijderen van één exemplaar van een terugkerende afspraak laat
-  de rest van de reeks staan
+- **Een afspraak verwijderen:** open hem en klik op het prullenbakpictogram. De bevestiging laat zien wie er geraakt wordt: gasten krijgen bericht dat een afspraak die je organiseert is geannuleerd, terwijl het verwijderen van een uitnodiging hem alleen uit je agenda haalt.
 
-Gasten krijgen de eigen e-mail van Google met de uitnodiging, wijziging of annulering. Het verplaatsen van één exemplaar van een terugkerende afspraak laat de rest van de reeks staan. Je kunt alleen boeken in
-agenda's waar je account schrijfrechten op heeft, en alleen met je eigen accounts: de verbonden agenda van een ander
-lid wordt nooit aangeboden.
-
-## Hoe synchronisatie werkt
-
-De **server** beheert het schema: elke twee minuten loopt hij alle verbonden
-accounts van elke werkruimte na en schrijft de afspraken naar de database van die
-werkruimte. Clients praten nooit met Google — ze lezen wat de server heeft
-geschreven.
-
-De ronde is incrementeel. De eerste doorgang per agenda haalt een rollend venster
-op (90 dagen terug, 90 dagen vooruit) en legt het synctoken van Google vast;
-latere doorgangen bieden dat token aan en ontvangen alleen wat is gewijzigd, en
-dat is wat een ritme van twee minuten betaalbaar maakt. Het venster wordt elke
-24 uur opnieuw verankerd met een volledige synchronisatie, en ook wanneer Google
-het token ongeldig maakt.
-
-Alleen dat venster wordt opgeslagen. Eens per dag verwijdert de server
-afspraken buiten dat venster, behalve een afspraak waaraan een opgenomen
-vergadering is gekoppeld. Wanneer je een maand buiten het venster opent, haalt
-de server die bij Google op voor je eigen accounts, dus oudere en latere
-maanden blijven zichtbaar; ze verschijnen alleen na even.
-
-Inloggegevens staan aan de serverkant in `secrets.json` in de gegevensmap van de
-server, weggeschreven met alleen rechten voor de eigenaar (`0600`) — niet in de
-sleutelhanger van het besturingssysteem en nooit op een clientapparaat. Een
-aanmelding via Connect bewaart alleen verzegelde inloggegevens die Connect
-uitsluitend voor deze server kan openen; het accesstoken blijft in het geheugen
-van de server.
-
-## Meerdere accounts verbinden
-
-Een werkruimte kan meerdere Google-accounts verbinden (bijvoorbeeld werk en
-privé). Herhaal de verbindingsstap voor elk account; hun afspraken komen samen in
-dezelfde weergaven maand / week / agenda. Elk account synchroniseert en vernieuwt
-zelfstandig, en elk kan afzonderlijk worden losgekoppeld.
+Het verplaatsen of verwijderen van één exemplaar van een terugkerende afspraak laat de rest van de reeks staan. Gasten ontvangen de eigen e-mail van Google.
 
 ## Een verlopen account opnieuw verbinden
 
-Als Google de aanmelding van een account permanent ongeldig maakt (een
-ingetrokken of lang verlopen sessie), stopt de synchronisatie en toont Control
-Center een banner **Opnieuw verbinden** in de agenda, plus een melding op de
-desktop. Klik op **Opnieuw verbinden** en meld je opnieuw aan; de banner
-verdwijnt bij de volgende geslaagde synchronisatie.
+Als Google de aanmelding van een account permanent ongeldig maakt (een ingetrokken of lang verlopen sessie), stopt de synchronisatie en toont Control Center een banner **Opnieuw verbinden** in de agenda, plus een melding **Agenda losgekoppeld**. Klik op **Opnieuw verbinden** en meld je opnieuw aan; de banner verdwijnt bij de volgende geslaagde synchronisatie.
 
 Dezelfde banner verschijnt wanneer deze server de aanmelding niet meer kan
 gebruiken: de servereigenaar is van Connect-server gewisseld of heeft de
@@ -119,42 +62,30 @@ server gewist.
 
 ## Je eigen Google-client meenemen
 
-Draai je eigen Google-client alleen als je **Mijn eigen apps gebruiken** hebt gekozen. De client van de server
-geldt alleen in dat geval: met de Connect van Control Center of een eigen Connect voert Connect elke route uit,
-Google inbegrepen, en blijft de client van de server opgeslagen maar ongebruikt. Om het toestemmingsscherm de naam
-van je project te laten tonen terwijl de server Connect gebruikt, zet je de werkruimte op eigen apps en geef je haar een eigen client
-([hieronder](#geef-één-werkruimte-een-eigen-google-client)); dit geldt ongeacht de modus van de server.
+De eigen client van de server geldt alleen wanneer de serverbeheerder **Mijn eigen apps gebruiken** heeft gekozen. Met Connect voert Connect de Google-aanmelding uit en blijft de client van de server opgeslagen maar ongebruikt. Om het toestemmingsscherm de naam van je project te laten tonen terwijl de server Connect gebruikt, geef je één werkruimte een eigen client ([hieronder](#geef-één-werkruimte-een-eigen-google-client)).
 
 1. Schakel in de [Google Cloud Console](https://console.cloud.google.com/apis/credentials) de **Google Calendar API** in en configureer het **OAuth-toestemmingsscherm**, waarbij je de scopes `calendar.events`, `calendar.calendarlist.readonly`, `openid` en `email` toevoegt. Zolang de app niet is geverifieerd, voeg je jezelf toe als **testgebruiker**.2. Maak een **OAuth-client-ID** aan van het applicatietype **Webapplicatie**.
 2. Maak een **OAuth-client-ID** aan van het toepassingstype **Webapplicatie**.
 3. Voeg de geautoriseerde redirect-URI `<server origin>/oauth/google/callback` toe. **Instellingen → Server → Single sign-on → Provider-apps → Google** toont de exacte URL onder **Callback-URL’s**; kopieer die letterlijk.
 4. Plak de **Client-id** en het **Client-secret** in datzelfde Google-blok, of zet ze in het `.env`-bestand van de server als `GOOGLE_OAUTH_CLIENT_ID` en `GOOGLE_OAUTH_CLIENT_SECRET`.
 
-De server weigert te starten wanneer `GOOGLE_OAUTH_CLIENT_SECRET` in zijn
-procesomgeving is geëxporteerd; bewaar het in het `.env`-bestand (koppel het in
-Docker aan `/app/bin/.env`). Het secret verlaat de server nooit: geen enkel
-RPC-antwoord bevat het. Een client-id zonder bijbehorend secret is een
-onafgemaakte configuratie, en Google-aanmeldingen worden geweigerd tot beide
-zijn ingesteld.
+De server weigert te starten wanneer `GOOGLE_OAUTH_CLIENT_SECRET` in zijn procesomgeving is geëxporteerd; bewaar het in het `.env`-bestand (koppel het in Docker aan `/app/bin/.env`). Een client-id zonder bijbehorend secret is een onafgemaakte configuratie, en Google-aanmeldingen worden geweigerd tot beide zijn ingesteld.
 
 Overstappen op een andere client meldt iedereen af bij Google Calendar: een
 aanmelding hoort bij de client die hem heeft uitgegeven.
 
 ## Geef één werkruimte een eigen Google-client
 
-Een werkruimte kan Google Agenda verbinden via een eigen client in plaats van die van de server. Alleen een beheerder
-of eigenaar van de werkruimte kan dit instellen.
+Alleen een werkruimtebeheerder of eigenaar kan dit instellen.
 
 1. Maak een Google-client van het type **Webapplicatie** aan zoals in stap 1 en 2 hierboven
 2. Ga naar **Instellingen → Werkruimte → Integraties**. Kies op de kaart **Control Center Connect** **Mijn eigen apps gebruiken** en klik op **Toepassen**
 3. Onder Agenda verschijnt de kaart **Google Agenda-app**. Voeg de redirect-URI die de kaart onder **Callback-URL** toont toe aan de client, precies zoals die er staat
 4. Plak de **Client-id** en het **Client-secret**
 
-Agenda-accounts die in deze werkruimte worden verbonden, lopen via die client, ongeacht hoe de server mensen aanmeldt.
-Er wordt nooit teruggevallen op de client van de server of op Connect: zolang beide velden niet zijn ingevuld, staat
-Google Agenda uit in deze werkruimte en de kaart zegt wat er ontbreekt. Het secret verlaat de server nooit.
+Agenda-accounts die in deze werkruimte worden verbonden, lopen daarna via die client, ongeacht hoe de server mensen aanmeldt. Tot beide velden zijn ingevuld, staat Google Agenda uit in deze werkruimte en zegt de kaart wat er ontbreekt.
 
-**Mijn eigen apps gebruiken** dekt alle providers tegelijk: GitHub, Linear en GIF-zoeken draaien ook alleen op de eigen apps van de werkruimte. Het wisselen van de aanmeldapps van de werkruimte, of het wijzigen van het client-id van de werkruimte, markeert elk Google-account in deze werkruimte voor opnieuw verbinden. De opgeslagen velden blijven staan wanneer de werkruimte terugschakelt naar een andere keuze, maar worden alleen gebruikt onder **Mijn eigen apps gebruiken**. Andere werkruimten op de server worden niet beïnvloed.
+**Mijn eigen apps gebruiken** dekt alle providers tegelijk: GitHub, Linear en GIF-zoeken draaien ook alleen op de eigen apps van de werkruimte. Het wisselen van de aanmeldapps van de werkruimte, of het wijzigen van het client-id van de werkruimte, markeert elk Google-account in deze werkruimte voor opnieuw verbinden. Andere werkruimten op de server worden niet beïnvloed.
 
 ## Problemen oplossen
 

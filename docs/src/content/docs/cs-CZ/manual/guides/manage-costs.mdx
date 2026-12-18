@@ -2,41 +2,29 @@
 title: Spravujte náklady
 description: Podívej se, kolik tvoji agenti utrácí, zastropuj autonomní běh a omez spotřebu tokenů.
 slug: cs-CZ/prirucka/navody/sprava-nakladu
-sourceHash: 040176a3840653a57c823ce4ff7e3ed9cf071c07
+sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
 ---
 
-Tenhle návod ukazuje, jak zjistit, kolik stojí běhy agentů, a jak autonomní běh zastropovat.
-
-## Jak se náklady zaznamenávají
-
-Každý běh agenta zapíše záznam běhu se vstupními tokeny, výstupními tokeny, tokeny uvažování, tokeny čtení z cache a tokeny zápisu do cache, odhadovanou cenou v mikrodolarech (milióntinách amerického dolaru) a cenou podagentů, které spustil.
-
-Ceny bere z katalogu models.dev, který slouží jen k obohacení seznamu modelů o cenu a kontextové okno — nikdy jako zdroj id modelů. Model, který katalog neocení, zapíše **$0** a běhy s nulovou cenou se ze souhrnu **Využití a náklady** vyřadí. Lokální model Ollama proto neukáže žádnou útratu, počty tokenů se ale pořád zaznamenají. Paušální tarif (kimi-code, předplatné Claude) se chová stejně jen tehdy, když katalog pro obsloužený model cenu nemá; když ji má, běh se přesto odhadne podle těch sazeb. Při řetězci záloh se běh ocení podle modelu, který ho skutečně obsloužil, ne podle toho, o který jsi požádal.
+Každý běh agenta zaznamená své tokeny a odhadované náklady. Ceny pocházejí z katalogu models.dev; model, jehož cenu katalog neumí určit, například lokální model, zaznamená **$0**, ale jeho počty tokenů se zaznamenají dál.
 
 ## Kolik utrácíš
 
-### Observabilita → Přehledy
+### Observabilita
 
-Dostaneš se tam ze zápatí postranního panelu → **Observabilita**. Nejdřív se otevře záložka **Využití** (celkové součty tokenů); na hlavní plochu nákladů přepni na **Přehledy**, druhou záložku:
+V zápatí postranního panelu otevři stránku **Observabilita**. Záložka **Využití** ukazuje součty tokenů a aktivitu v čase. Záložka **Přehledy** je hlavní přehled nákladů:
 
-- Výběr období: Posledních 24 hodin, Posledních 7 dní, Posledních 30 dní nebo Celá doba
-- Fasetové filtry podle agenta, modelu, stavu a role, jako zavíratelné čipy
-- Pás KPI: celkem běhů, celkové náklady, míra chyb, míra cache, tokeny za sekundu, průměrná latence a čas k prvnímu tokenu, každý se změnou proti předchozímu období (na „Celá doba“ se skrývá)
-- Grafy aktivity a nákladů a rozpis **Náklady podle role**, který dělí útratu mezi hlavního agenta, jeho podagenty a poradce
-- Tabulka podle agentů seřazená podle nákladů, prvních deset a přepínač pro zobrazení všech. Klepnutí na řádek přefiltruje všechny ostatní plochy na toho agenta
-- Podrobný záznam běhů, který u vybraného běhu připne zásuvku s přepisem
+- Grafy aktivity a nákladů a rozdělení nákladů mezi hlavního agenta, jeho podagenty a poradce
+- Agenti s nejvyššími náklady (prvních deset, s přepínačem pro všechny). Vyber jednoho a zbytek záložky se přefiltruje na tohoto agenta
 
-:::note[„Celá doba“ není celá doba]
-Kanál běhů odebírá 2000 nejnovějších záznamů běhu napříč všemi pracovními prostory a pak je filtruje na aktivní. Na vytíženém serveru s víc pracovními prostory z toho okna vypadne starší historie tichého pracovního prostoru.
-:::
+Ostatní záložky a to, které běhy přehled čte, jsou popsané v [Čtěte Observability](/cs-CZ/prirucka/navody/observabilita/).
 
-### Nastavení → Server → Poskytovatelé modelů
+### Využití tarifu poskytovatele
 
-Karta **Využití a náklady** na téhle stránce ukáže posledních sedm dní pozorované útraty jako jedno číslo v dolarech, s rozpisem podle poskytovatele a, když poskytovatel čas obnovení zveřejňuje, i s dobou do dalšího okna kvóty.
+Čip využití v liště nadpisu ukazuje, kolik z každého připojeného tarifu poskytovatele jsi spotřeboval, nebo zůstatek na předplaceném účtu. Otevři ho a uvidíš okna využití každého účtu a kdy se resetují. Stránka poskytovatele v **Nastavení → Server → Poskytovatelé modelů** a panel v liště ukazují totéž.
 
 ### Běhy jednoho agenta
 
-**Nastavení → Pracovní prostor → Agenti** → vyber agenta → **Protokoly** vypíše jeho běhy se stavem, dobou trvání, časy začátku a dokončení, PID a adaptérem. Tahle záložka náklady **neukazuje** — na to slouží tabulka podle agentů v Observabilita → Přehledy.
+**Nastavení → Pracovní prostor → Agenti** → vyber agenta → **Protokoly** vypíše jeho běhy. Tahle záložka náklady neukazuje; k tomu slouží tabulka podle agentů na záložce **Přehledy**.
 
 ## Zastropuj autonomní běh
 
@@ -55,47 +43,20 @@ Tyto běhy mají limit nákladů. Běh, který spustíte odesláním zprávy, ho
 | Běh, který spustí plán nebo sledování | 5 dolarů; plán se zastaví na vlastním limitu nákladů (50 dolarů, pokud nepředáte `--budget`, nebo výchozí hodnota pracovního prostoru) |
 | Posouzení po cíli, nebo `/refine` | 1 dolar |
 
-- Běh s limitem se zastaví, když oceněná útrata dosáhne limitu, u vestavěného harnessu, Claude Code i agentů ACP. Při 90 % vestavěný harness a Claude Code nejdřív nasměrují agenta, ať práci uzavře a nechá čisté předání, aby neskončil uprostřed úkolu. Agent ACP se při limitu zruší.
-- Do každého segmentu se předá _zbývající_ rozpočet cíle, takže výslovný rozpočet celý segment nikdy nepřestřelí.
-- `--days N` přidá termín a `--max N` strop segmentů. Obojí je volitelné; bez nich cíl ohraničují náklady a jeho zastavení při nedostatku pokroku.
+- Běh s limitem se zastaví, jakmile jeho zpoplatněné výdaje dosáhnou limitu.
 - Cíl, který narazí na rozpočet, se zastaví se stavem **Rozpočet vyčerpán** a obnoví se jen s vyšším rozpočtem, který může dát jen osoba, jež cíl spustila.
-- Běh pipeline držený na limitu své orchestrace čeká, dokud jeho žadatel nestiskne na stránce běhu pipeline **Zvýšit limit**. Nový limit musí být nad starým a nad tím, co se utratilo, nejvýše 1 000 dolarů, a limit se nikdy neodstraní.
-
-Protože se strop počítá z ceny, model, který katalog neocení, na něj nikdy nedosáhne. Takový běh místo toho ohraničuje ochrana před zacyklením, zastavení cíle pro nedostatek pokroku a jeho vzdání se po třech selháních za sebou, a ty.
-
-Zpráva v prostoru, zmínka přes @ ani krok pipeline mimo orchestraci s limitem nemají vlastní strop nákladů. Běh skončí, když se model zastaví, když ho zastavíš, nebo když ho ochrana před zacyklením nasměruje.
+- Běh pipeline držený na limitu své orchestrace čeká, dokud jeho žadatel na stránce běhu pipeline nestiskne **Zvýšit limit**.
 
 ## Omez spotřebu tokenů
 
-### Zkompaktuj dlouhou konverzaci
-
-Napiš `/compact` do composeru prostoru. Příkaz zachytí klient a do přepisu se nikdy nedostane; server složí starší historii do ukotveného souhrnu a konverzace pokračuje na zkompaktovaném kontextu.
-
-Kompakce se odmítne, když je agent uprostřed tahu a když není nic dost starého na složení. Vestavěný harness kompakci spouští i sám, jak se historie blíží kontextovému oknu modelu.
-
-### Úroveň úsilí vol záměrně
-
-**Úsilí uvažování** agenta (Nastavení → Pracovní prostor → Agenti) nabízí ty úrovně, které vybraný model publikuje. Vyšší úrovně spotřebují víc tokenů uvažování. Nejvyšší si nech pro práci, která je potřebuje.
-
-### Model vol pro každého agenta
-
-Model je pole každého agenta, takže agent na formátování nebo třídění může běžet na levném modelu a agent na architekturu na drahém. V tabulce podle agentů v Observabilita → Přehledy filtruj podle modelu a uvidíš, která dvojice tě opravdu stojí.
-
-### Hledej běhy s neúměrnými počty tokenů
-
-Otevři záznam běhů v Přehledech (50 nejnovějších filtrovaných běhů) a zásuvku s přepisem u čehokoli neobvyklého. Obvyklé příčiny jsou příliš dlouhý systémový prompt nebo persona, kontext, který se měl zkompaktovat, a úkol, který měl být několik menších.
-
-## Co se stane, když se rozpočet nastaví mimo běžnou cestu
-
-Pro úplnost: když se `monthlyBudgetMicros` nebo politika rozpočtu zapíše přímo do řádku agenta:
-
-- Rozpočty se vyhodnocují **až po** dokončení běhu, ne před odesláním. Posluchač dokončení běhu porovná útratu agenta od začátku měsíce s jeho stropem.
-- Překročení měkkého prahu (výchozí je 80 %) zapíše varovný incident a publikuje událost `BudgetThresholdCrossed`, na kterou můžeš pověsit spouštěč pipeline.
-- Vyčerpání rozpočtu zapíše tvrdý incident, publikuje stejnou událost a přepne stav životního cyklu agenta na `paused`.
-- Blok před odesláním existuje, ale při plánování obnovy na něj sahá jen reaper osiřelých běhů a reconciler uvízlých ticketů — běžné odeslání k němu nikdy nedojde a nic na cestě odeslání stav paused nekontroluje. Jediný viditelný signál je odznak životního cyklu v organizačním schématu.
+- **Zkrať dlouhou konverzaci.** Napiš `/compact`, aby se starší historie sbalila do shrnutí. Viz [Historie konverzace](/cs-CZ/prirucka/koncepty/historie-konverzaci/).
+- **Vyber úroveň úsilí.** U agenta nabízí **Úsilí uvažování** (**Nastavení → Pracovní prostor → Agenti**) úrovně, které jeho model uvádí.
+- **Vyber model pro každého agenta.** Agent pro třídění může běžet na levném modelu, zatímco architektonický agent běží na drahém.
+- **Hledej běhy s neobvykle vysokými počty tokenů.** Otevři přepis každého neobvyklého běhu v seznamu běhů na záložce **Přehledy**. Mezi časté příčiny patří dlouhý systémový prompt nebo persona, konverzace, která měla být zkrácena, a úkol, který měl být rozdělen na více úkolů.
 
 ## Související návody
 
+- [Čtěte Observability](/cs-CZ/prirucka/navody/observabilita/)
 - [Vytvořte a nakonfigurujte agenta](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
 - [Spravujte adaptéry a modely](/cs-CZ/prirucka/navody/adaptery/)
 - [Diagnostikujte agenta](/cs-CZ/prirucka/navody/diagnostika-agenta/)

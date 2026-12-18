@@ -19,12 +19,12 @@ void main() {
     );
 
     test(
-      'constructor requires non-empty templateId, workspaceId, name',
+      'constructor requires non-empty pipelineId, workspaceId, name',
       timeout: const Timeout.factor(2),
       () {
         expect(
           () => PipelineDefinition(
-            templateId: '',
+            pipelineId: '',
             workspaceId: 'w',
             name: 'n',
             steps: [],
@@ -33,7 +33,7 @@ void main() {
         );
         expect(
           () => PipelineDefinition(
-            templateId: 't',
+            pipelineId: 't',
             workspaceId: '',
             name: 'n',
             steps: [],
@@ -42,7 +42,7 @@ void main() {
         );
         expect(
           () => PipelineDefinition(
-            templateId: 't',
+            pipelineId: 't',
             workspaceId: 'w',
             name: '',
             steps: [],
@@ -59,7 +59,7 @@ void main() {
         final s1 = step('a', StepKind.listen);
         final s2 = step('b', StepKind.listen);
         final def = PipelineDefinition(
-          templateId: 't',
+          pipelineId: 't',
           workspaceId: 'w',
           name: 'T',
           steps: [s1, s2],
@@ -77,7 +77,7 @@ void main() {
         final trigger = step('trigger', StepKind.trigger);
         final listen = step('listen', StepKind.listen);
         final def = PipelineDefinition(
-          templateId: 't',
+          pipelineId: 't',
           workspaceId: 'w',
           name: 'T',
           steps: [trigger, listen],
@@ -91,7 +91,7 @@ void main() {
       timeout: const Timeout.factor(2),
       () {
         final def = PipelineDefinition(
-          templateId: 't',
+          pipelineId: 't',
           workspaceId: 'w',
           name: 'T',
           steps: [step('a', StepKind.listen)],
@@ -128,7 +128,7 @@ void main() {
         );
 
         final def = PipelineDefinition(
-          templateId: 't',
+          pipelineId: 't',
           workspaceId: 'w',
           name: 'T',
           steps: [trigger, l1, l2, l3],
@@ -144,13 +144,13 @@ void main() {
       timeout: const Timeout.factor(2),
       () {
         final def = PipelineDefinition(
-          templateId: 't',
+          pipelineId: 't',
           workspaceId: 'w',
           name: 'T',
           steps: [],
         );
         final copy = def.copyWith(name: 'New', isEnabled: false, version: 5);
-        expect(copy.templateId, 't');
+        expect(copy.pipelineId, 't');
         expect(copy.workspaceId, 'w');
         expect(copy.name, 'New');
         expect(copy.isEnabled, isFalse);
@@ -162,17 +162,17 @@ void main() {
     );
 
     test(
-      'equality compares templateId, workspaceId, name, steps, inputs, flags',
+      'equality compares pipelineId, workspaceId, name, steps, inputs, flags',
       timeout: const Timeout.factor(2),
       () {
         final a = PipelineDefinition(
-          templateId: 't',
+          pipelineId: 't',
           workspaceId: 'w',
           name: 'T',
           steps: [],
         );
         final b = PipelineDefinition(
-          templateId: 't',
+          pipelineId: 't',
           workspaceId: 'w',
           name: 'T',
           steps: [],
@@ -191,14 +191,14 @@ void main() {
       () {
         final input = PipelineInput(key: 'k');
         final a = PipelineDefinition(
-          templateId: 't',
+          pipelineId: 't',
           workspaceId: 'w',
           name: 'T',
           steps: [],
           inputs: [input],
         );
         final b = PipelineDefinition(
-          templateId: 't',
+          pipelineId: 't',
           workspaceId: 'w',
           name: 'T',
           steps: [],
@@ -213,13 +213,13 @@ void main() {
       timeout: const Timeout.factor(2),
       () {
         final a = PipelineDefinition(
-          templateId: 't',
+          pipelineId: 't',
           workspaceId: 'w',
           name: 'T',
           steps: [step('x', StepKind.listen)],
         );
         final b = PipelineDefinition(
-          templateId: 't',
+          pipelineId: 't',
           workspaceId: 'w',
           name: 'T',
           steps: [step('y', StepKind.listen)],

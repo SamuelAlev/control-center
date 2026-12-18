@@ -61,17 +61,59 @@ enum ActionClass {
   /// tools. Prompts by default because the code that runs is the worktree's,
   /// which the agent can edit: allowing it would turn `processSpawn` inside a
   /// sandbox into `processSpawn` as the operator.
-  hostExecution('hostExecution', ActionDecisionDefault.prompt);
+  hostExecution('hostExecution', ActionDecisionDefault.prompt),
+
+  /// Creating or changing a part of Control Center itself at an agent's
+  /// request: a space, a conversation, who sits in a space, a paused
+  /// schedule. Undone in the same place it was done. Prompts by default; a
+  /// workspace may allow it by rule.
+  controlPlaneWrite('controlPlaneWrite', ActionDecisionDefault.prompt),
+
+  /// Deleting a part of Control Center: a space with its history, a pipeline,
+  /// a run. Never allowed by a rule or a standing approval
+  /// ([personAnswersEveryTime]): a person answers each one.
+  controlPlaneDelete('controlPlaneDelete', ActionDecisionDefault.prompt),
+
+  /// Changing what runs later without anyone asking: a pipeline, a trigger,
+  /// somebody else's schedule, another agent's definition. One approval here
+  /// acts many times, so it is never allowed by a rule or a standing approval
+  /// ([personAnswersEveryTime]).
+  automationChange('automationChange', ActionDecisionDefault.prompt),
+
+  /// Starting a run that spends for somebody else's work: a pipeline run, a
+  /// conversation with an agent in another space, a retry or a resume.
+  /// Prompts by default; a workspace may allow it by rule.
+  runStart('runStart', ActionDecisionDefault.prompt);
 
   const ActionClass(this.wire, this.defaultDecisionHint);
 
   /// Stable wire/storage string.
   final String wire;
 
-  /// The conservative built-in default when no rule matches (§2). SIX classes
+  /// The conservative built-in default when no rule matches (§2). TEN classes
   /// prompt out of the box (`fileDelete`, `gitPush`, `prCreate`, `prPublish`,
-  /// `vendorSyncWrite`, `hostExecution`); the rest allow (the sandbox floor still applies).
+  /// `vendorSyncWrite`, `hostExecution` and the four [controlPlane] classes);
+  /// the rest allow (the sandbox floor still applies).
   final ActionDecisionDefault defaultDecisionHint;
+
+  /// The classes of an agent changing Control Center itself. A call that
+  /// declares one acts with the authority of the person its run acts for, is
+  /// refused to a run that acts for nobody, and its approval card is answered
+  /// only by that person or a workspace admin.
+  static const Set<ActionClass> controlPlane = {
+    controlPlaneWrite,
+    controlPlaneDelete,
+    automationChange,
+    runStart,
+  };
+
+  /// The classes no rule, autonomy profile or standing approval may allow:
+  /// the most a workspace can say is `prompt`, so a person answers every
+  /// call and none ever happens unattended.
+  static const Set<ActionClass> personAnswersEveryTime = {
+    controlPlaneDelete,
+    automationChange,
+  };
 
   /// Parses an [ActionClass] from its [wire] string, or null if unknown.
   static ActionClass? fromWire(String value) {

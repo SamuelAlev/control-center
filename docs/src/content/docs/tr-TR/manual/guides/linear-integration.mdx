@@ -2,15 +2,10 @@
 title: Linear entegrasyonunu kurma
 description: Linear’a oturum açın, bir çalışma alanının Linear otomasyonunu bağlayın ve yeni biletler için bilet sağlayıcısı olarak Linear’ı seçin.
 slug: tr-TR/kilavuz/nasil-yapilir/linear-entegrasyonu
-sourceHash: 659da2b1cb60ad87223fb94f802f79ef5c61598b
+sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
 ---
 
-Linear’ın Control Center’da iki kimliği vardır ve ikisi de tarayıcıda oturum
-açmadır: yaptıklarınız için sizinki, ajanların ve pipeline’ların yaptıkları için
-ise çalışma alanının Control Center uygulaması. Biletler, projeler, bağlantılar,
-ortak çalışanlar, devretme ve atama hiçbir harici hizmet gerektirmeden Control
-Center’ın kendi veritabanında çalışır — bkz. [Bilet oluşturma ve
-yönetme](/tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme/).
+Linear’ın Control Center’da iki kimliği vardır ve ikisi de tarayıcı oturum açmasıdır: yaptıklarınız için sizinki, ajanların ve pipeline’ların yaptıkları için ise çalışma alanının Control Center uygulaması. Control Center’ın kendi içinde tutulan biletler için ikisine de ihtiyacınız yoktur; bkz. [Bilet oluşturma ve yönetme](/tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme/).
 
 ## Önkoşullar
 
@@ -27,9 +22,7 @@ yönetme](/tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme/).
    bulun
 2. **Bilet sağlayıcısı** değerini **Linear** olarak ayarlayın
 
-Bundan sonra oluşturduğunuz biletler `provider: linear` olarak işaretlenir.
-**Yerel**, biletleri bu sunucunun kendi veritabanında tutar ve Linear satırlarını
-gizler: kimlik doğrulanacak bir şey yoktur.
+Bundan sonra oluşturduğunuz biletler Linear biletleri olur. **Yerel**, biletleri bu sunucunun kendi veritabanında tutar ve Linear satırlarını gizler. Jira ve ClickUp listelenir, ancak henüz kullanılamaz.
 
 ## Linear’a oturum açma
 
@@ -60,14 +53,11 @@ olarak görünür.
 Satır bundan sonra "_Linear çalışma alanınız_ ile bağlı" yazar. Onu yalnızca
 çalışma alanı yöneticileri bağlayabilir ya da bağlantısını kesebilir.
 
-Bir ajanın sandbox’ına hiçbir Linear kimlik bilgisi konmaz: ajanlar biletleri,
-önce **Harici takip sistemine yaz** kuralına soran Control Center’ın kendi
-araçlarıyla yazar.
+Ajanlar biletleri, önce **Harici takip sistemine yaz** kuralını soran Control Center’ın kendi araçlarıyla yazar.
 
 ## Kendi Linear uygulamanızı kaydetme
 
-**Kendi uygulamalarımı kullan** seçeneğini seçtiyseniz kendi uygulamanızı
-kullanın. Sunucunun kendi uygulaması yalnızca o durumda kullanılır: Control Center Connect ya da özel bir Connect ile Connect tüm hatları çalıştırır, Linear dahil; sunucunun uygulaması ve servis API anahtarı kayıtlı kalır ama kullanılmaz. Kendi uygulamalarını kullanan bir çalışma alanı ([aşağıda](#bir-çalışma-alanına-kendi-linear-uygulamasını-verme)) sunucunun modu ne olursa olsun kendi uygulamasını kullanır.
+**Kendi uygulamalarımı kullan** seçeneğini belirlediğinizde kendi uygulamanızı kullanın; Connect altında sunucunun uygulaması ve servis API anahtarı kayıtlı kalır, ancak kullanılmaz.
 
 1. [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
    adresinde bir OAuth uygulaması oluşturun
@@ -77,9 +67,7 @@ kullanın. Sunucunun kendi uygulaması yalnızca o durumda kullanılır: Control
    `<server origin>/oauth/linear_app/callback`
 3. **İstemci id** değerini Linear bloğuna yapıştırın
 
-İstemci gizli anahtarı yoktur: sunucu PKCE ile oturum açar. Linear’ın yenileme
-token’ları 30 gün kullanılmazsa sona erer; bu yüzden sunucu 20 günden eski her
-Linear oturum açmasını günde bir kez yeniler.
+İstemci sırrı yoktur: sunucu PKCE ile oturum açar.
 
 Aynı blok isteğe bağlı bir **Hizmet API anahtarı** alır. Bu, Linear otomasyonunu
 bağlamamış çalışma alanlarında otomasyon için sunucunun kendi Linear kimlik
@@ -98,7 +86,7 @@ Bir çalışma alanı, Linear’a sunucunun uygulaması yerine kendi uygulaması
 
 Çalışma alanının uygulaması, sunucunun insanları nasıl oturum açtırdığından bağımsız olarak bu çalışma alanındaki her Linear oturum açmasını ve otomasyon isteğini yanıtlar. Sunucunun uygulamasına ya da Connect’e asla geri dönmez: bir istemci id’si ayarlanana kadar Linear bu çalışma alanında kapalıdır ve kart neyin eksik olduğunu söyler. Hizmet API anahtarı yalnızca burada kullanılır; anahtar yoksa senkronizasyon için **Otomasyon için Linear’ı bağla** gerekir.
 
-**Kendi uygulamalarımı kullan** tüm sağlayıcıları aynı anda kapsar: GitHub, Google Calendar ve GIF araması da yalnızca çalışma alanının kendi uygulamaları üzerinde çalışır; her biri kendi alanlarıyla, sağlayıcısının yanında aynı sayfada yer alır. Çalışma alanının oturum açma uygulamalarını ya da istemci id’sini değiştirmek, bu çalışma alanındaki herkesin Linear oturumunu kapatır ve otomasyonlarının bağlantısını keser. Yeni uygulama üzerinden yeniden oturum açarlar. Kayıtlı alanlar, çalışma alanı başka bir seçeneğe döndüğünde korunur; ancak yalnızca **Kendi uygulamalarımı kullan** altında kullanılır. Gizli anahtarlar yalnızca yazılabilir: kart yalnızca birinin kaydedilip kaydedilmediğini gösterir. Sunucudaki diğer çalışma alanları etkilenmez.
+Çalışma alanının oturum açma uygulamalarını değiştirmek ya da çalışma alanının istemci kimliğini değiştirmek, bu çalışma alanındaki herkesi Linear’dan çıkarır ve otomasyonunun bağlantısını keser. Herkes yeni uygulama üzerinden yeniden oturum açar.
 
 ## Sorun giderme
 
@@ -122,7 +110,6 @@ Center sunucusuna bağlı.
 
 - [Bilet oluşturma ve yönetme](/tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme/)
 - [GitHub entegrasyonunu kurma](/tr-TR/kilavuz/nasil-yapilir/github-entegrasyonu/)
-- [API anahtarlarını yönetme](/tr-TR/kilavuz/nasil-yapilir/api-anahtarlari/)
 
 ## İlgili kavramlar
 

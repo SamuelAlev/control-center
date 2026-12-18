@@ -2,7 +2,7 @@
 title: Introducere
 description: Control Center este cabina de comandă pentru dezvoltarea software cu mai mulți agenți.
 slug: ro-RO/manual
-sourceHash: 23a8e4fad783961ca840345b87b52d56fa793945
+sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
 ---
 
 import { LinkButton, LinkCard } from '@astrojs/starlight/components';
@@ -16,40 +16,30 @@ Control Center îți dă controlul asupra unei flote de agenți IA de programare
 
 ## Ce poți face
 
-- **Trimite mesaje agenților**: spațiile sunt modul principal de a dirija flota. Menționează un agent cu @ și acesta este trimis într-un worktree copy-on-write al său, astfel încât mai mulți pot programa și revizui în paralel fără să atingă checkout-ul tău
+- **Trimite mesaje agenților**: spațiile sunt modul principal de a dirija flota. Menționează un agent cu @ și acesta lucrează în propria copie a depozitelor tale, astfel încât mai mulți pot programa și revizui în paralel fără să atingă checkout-ul tău
 - **Orchestrează cererile mari**: dă orchestratorului un obiectiv, aprobă o singură dată planul întregii echipe pe care îl propune, iar un [pipeline](/ro-RO/manual/concepte/pipeline-uri/) generat îl rulează
 - **Revizuiește și îmbină PR-uri** cu un vizualizator de diff integrat, comentarii inline și revizuire bazată pe IA
-- **Oferă agenților mașini de unică folosință**: o [stație](/ro-RO/manual/ghiduri-practice/foloseste-statii/) este un VM de unică folosință — un browser, un desktop, un telefon sau un terminal închis — pe care agentul îl conduce în timp ce tu urmărești în direct și poți prelua controlul; serverele de dezvoltare din interior sunt redirecționate către `localhost`, browserul agentului și `https://myapp.test`
+- **Oferă agenților mașini de unică folosință**: o [stație](/ro-RO/manual/ghiduri-practice/foloseste-statii/) este o mașină virtuală de unică folosință (un browser, un desktop, un telefon sau un terminal izolat) pe care agentul o conduce în timp ce tu urmărești în direct și poți prelua controlul
 - **Automatizează fluxurile de lucru** cu pipeline-uri bazate pe DAG, declanșate de evenimente sau de programări
 - **Gestionează cunoștințele** cu memorie, fapte și politici la nivel de spațiu de lucru
 - **Urmărește munca** cu tichete, proiecte și delegare, independent de furnizor
-- **Înregistrează întâlniri** cu captură, transcriere și diarizare pe dispozitiv, apoi rezumate în note, acțiuni și decizii
+- **Înregistrează întâlniri** cu captură, transcriere și diarizare pe propriile mașini, apoi rezumate în note, acțiuni și decizii
 - **Vezi-ți ziua** cu sincronizare Google Calendar, RSVP, alerte de întâlnire și înregistrare cu legare
-- **Urmărește flota de pe telefon**: asociază un dispozitiv cu serverul tău și citește mesaje, răspunde și triază tichete. Telefonul alege cea mai bună cale pe care o poate atinge — loopback, LAN, tailnet sau TLS — și revine la un releu când este nevoie. Atât conexiunile directe, cât și cele prin releu folosesc criptarea cap la cap; releul retransmite trafic pe care nu îl poate decripta
+- **Acționează de pe telefon**: [asociază-l](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/) cu serverul tău pentru a răspunde la aprobări, a urmări și a dirija conversațiile, a sorta tichetele și a revizui PR-urile, cu notificări când ceva are nevoie de tine.
 - **Condu agenții din Slack**: conectează un spațiu de lucru la o aplicație de chat și menționează botul, răspunde într-un fir Slack sau deschide un tichet cu o comandă slash — printr-o conexiune către exterior, astfel încât nu este nevoie de niciun punct final public
-- **Integrează** cu GitHub, Linear, Slack, Google Calendar și peste 100 de instrumente MCP
+- **Integrează** cu GitHub, GitLab, Bitbucket, Linear, Slack și Google Calendar și ajunge la uneltele proprii Control Center din alți agenți prin MCP
 
 ## Nu trebuie să-l instalezi
 
-Aceeași aplicație rulează în browserul tău la
-[app.usectrl.dev](https://app.usectrl.dev), cu aceleași funcții.
-
-Fiecare client — desktop, web și telefon — este un renderer subțire peste un server headless
-care îți deține datele și face munca. Desktopul poate porni acel server pentru tine; o filă
-de browser nu poate, așa că aplicația web se conectează la unul pe care îl rulezi tu. Acel
-server poate sta pe propria ta mașină (`ws://localhost:9030`, care nu are nevoie de certificat)
-sau pe un host remote accesibil prin TLS, un VPN sau un tunel.
-
-Vezi [Instalare](/ro-RO/manual/instalare/#folosește-o-în-browser) pentru ruta din browser și
-[Implementare și clienți](/ro-RO/manual/concepte/implementare/) pentru modul în care se leagă cele trei clienturi între ele.
+Aceeași aplicație rulează în browserul tău la [app.usectrl.dev](https://app.usectrl.dev). Fiecare client este un randator subțire peste un server care deține datele tale și face lucrul: desktopul poate rula acel server pentru tine, în timp ce aplicația web se conectează la unul pe care îl rulezi tu. Vezi [Instalare](/ro-RO/manual/instalare/#folosește-o-în-browser) și [Implementare și clienți](/ro-RO/manual/concepte/implementare/).
 
 ## Pașii următori
 
 <div className="docs-pathways not-content">
   <LinkCard title="Instalare" href="/ro-RO/manual/instalare/" description="Descărcări, cerințe de sistem și unde rulează serverul." />
-  <LinkCard title="Pornire rapidă" href="/ro-RO/manual/pornire-rapida/" description="Cea mai scurtă cale completă până la un agent care lucrează pe repo-ul tău." />
+  <LinkCard title="Pornire rapidă" href="/ro-RO/manual/pornire-rapida/" description="Cel mai scurt drum complet până la un agent care lucrează pe depozitul tău." />
   <LinkCard title="Tutoriale" href="/ro-RO/manual/tutoriale/" description="Lecții mai lungi, în ordine, începând cu primul tău spațiu de lucru." />
-  <LinkCard title="Ghiduri practice" href="/ro-RO/manual/ghiduri-practice/" description="Rețete pentru câte o sarcină: adaugă repo-uri, configurează guardrail-urile sau asociază-ți telefonul." />
-  <LinkCard title="Concepte" href="/ro-RO/manual/concepte/" description="De ce funcționează produsul așa cum funcționează, începând cu implementarea și clienții." />
-  <LinkCard title="Referință" href="/ro-RO/manual/referinta/" description="Tabele complete pentru rute, instrumente MCP, scurtături de tastatură și evenimente de domeniu." />
+  <LinkCard title="Ghiduri" href="/ro-RO/manual/ghiduri-practice/" description="Rețete pentru câte o sarcină pe rând: adaugă depozite, configurează guardrail-uri sau asociază telefonul." />
+  <LinkCard title="Concepte" href="/ro-RO/manual/concepte/" description="De ce produsul funcționează așa cum funcționează, începând cu implementarea și clienții." />
+  <LinkCard title="Referință" href="/ro-RO/manual/referinta/" description="Tabele complete pentru rute, instrumente MCP, scurtături de tastatură și comanda serverului." />
 </div>

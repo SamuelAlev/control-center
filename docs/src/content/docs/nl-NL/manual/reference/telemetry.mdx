@@ -2,7 +2,7 @@
 title: Gebruiksstatistieken
 description: Wat Control Center vastlegt als gebruiksstatistieken aan staan, wie dat bepaalt en wat nooit wordt verzonden.
 slug: nl-NL/handleiding/referentie/gebruiksstatistieken
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center kan **gepseudonimiseerde gebruiksgebeurtenissen** naar een [Umami](https://umami.is)-instantie sturen. Gebruiksstatistieken staan **uit totdat de serverbeheerder ze aanzet**. De instelling hoort bij de server en geldt voor elke client die ermee verbonden is: de desktopapp, de webapp, de telefoon en de server zelf.
@@ -19,7 +19,7 @@ Gebruiksstatistieken staan los van **Crashrapporten delen**, een instelling per 
 | `DO_NOT_TRACK=1` | Omgeving van `cc_server` | Stopt de rapportage van de server zelf, wat de schakelaar ook zegt. Clients volgen de schakelaar nog steeds |
 | Demoserver | Automatisch | De openbare demoserver verzendt zelf niets. Bezoekers kunnen de schakelaar niet wijzigen |
 
-Clients lezen de instelling van de server (`telemetry.config`, daarna live via `telemetry.watch`). Totdat het antwoord binnen is, wachten gebeurtenissen in een kleine buffer in het geheugen. Is het antwoord nee, dan wordt de buffer weggegooid. Zet je de schakelaar uit, dan wordt alles wat nog in de wachtrij staat weggegooid en stopt het verzenden direct, op elke client.
+Totdat een client de instelling van de server heeft gelezen, wachten zijn gebeurtenissen in een kleine buffer in het geheugen, die wordt weggegooid als het antwoord nee is. Zet je de schakelaar uit, dan wordt alles wat nog in de wachtrij staat weggegooid en stopt het verzenden direct, op elke client.
 
 ## Wat nooit wordt verzonden
 
@@ -91,7 +91,7 @@ Vastgelegd door de desktopapp, de webapp en de telefoon voor dingen die iemand d
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | De focusmodus is beëindigd, voortijdig of toen de tijd om was |
 | `dictation_started` | | Dicteren in het invoerveld is gestart |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | Het dicteren is beëindigd. Alleen de lengte van de transcriptie wordt vastgelegd |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | De app heeft de server gevraagd een pipeline uit te voeren |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | De app heeft de server gevraagd een pipeline uit te voeren |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | Een mislukte run is opnieuw geprobeerd |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | Een run is vanuit de app geannuleerd |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | Een lopende stap is geforceerd beëindigd |
@@ -128,7 +128,7 @@ Vastgelegd door `cc_server` voor feiten die geen enkele client precies één kee
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | De run van een agent is afgelopen |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | Een agent is gestopt om op iemand te wachten |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | Het actiebeleid heeft een actie van een agent geweigerd |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Een pipelinerun is beëindigd. `trigger` is `manual`, het type gebeurtenis dat de run startte, of alleen de soort van een benoemde trigger (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Een pipelinerun is beëindigd. `trigger` is `manual`, het type gebeurtenis dat hem startte, of alleen de soort van een benoemde trigger (`webhook`) |
 | `pull_request_published` | `workspace_id`, `pr_id` | Er is een pull request vanuit een ruimte gepubliceerd |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | Een pull request die een agent heeft geopend, is gemerged |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | Een opname van een vergadering is opgeslagen |
@@ -153,11 +153,13 @@ Gebeurtenissen worden één voor één naar `<host>/api/send` verzonden vanuit e
 
 ## Een build naar een andere instantie laten wijzen
 
-De bestemming ligt vast bij het builden:
+De bestemming ligt vast bij het builden, met deze build-defines:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-De adapter voor de leverancier staat in `packages/cc_analytics`. Ondersteuning voor een andere statistiekendienst betekent daar een adapter toevoegen. Het trackingplan en de privacyregels blijven hetzelfde.
+## Zie ook
+
+- [cc_server CLI](/nl-NL/handleiding/referentie/cc-server-cli/#andere-omgevingsvariabelen): `DO_NOT_TRACK` en `CC_ANALYTICS_DEBUG`

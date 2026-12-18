@@ -1,261 +1,61 @@
 ---
-title: Skapa en pipelinemall
-description: Författa en DAG-arbetsflödesmall i pipelineredigeraren — lägg till noder, koppla ihop dem, deklarera indata och gör den körbar.
+title: Skapa en pipeline
+description: Skriv ett DAG-arbetsflöde i pipelineredigeraren – lägg till noder, koppla ihop dem, deklarera indata och gör det körbart.
 slug: sv-SE/handbok/how-to-guider/skapa-pipeline
-sourceHash: 32939c4211b68f780d4def0de71250daf68f5106
+sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
 ---
 
-Pipelinemallar skapas i arbetsytans inställningar. Posten **Pipelines** i
-arbetsytans sidofält är _körningskön_, inte mallistan — den har ingen åtgärd för
-att skapa en mall.
+Pipelines skrivs under **Inställningar → Arbetsyta → Pipelines**. Vad varje nod och fält gör framgår av [referensen för pipelinesteg](/sv-SE/handbok/referens/pipeline-steg/).
 
-Vad varje stegtyp, body-nyckel och konfigurationsfält betyder står i
-[Pipeline-stegtyper](/sv-SE/handbok/referens/pipeline-steg/).
+## Skapa en pipeline
 
-## Skapa en mall
+1. Gå till **Inställningar → Arbetsyta → Pipelines** och tryck på **Ny pipeline**. Editorn öppnas på en pipeline med namnet **Ny pipeline** som redan har en aktiverad trigger **Manuell körning**.
+2. Tryck på **Byt namn** (pennan bredvid titeln) för att ge den ett namn.
 
-1. Gå till **Inställningar → Arbetsyta → Pipelinemallar**
-   (`/workspaces/<workspace-id>/settings/pipelines`).
-2. Tryck på **Ny mall**.
+Om du vill ändra en inbyggd pipeline öppnar du den och trycker på **Duplicera**; inbyggda pipelines är skrivskyddade.
 
-Det finns ingen id-dialog. Redigeraren öppnas direkt med ett förberett skelett
-som heter **Ny pipeline**, med ett automatiskt tilldelat id (`pipeline_1`,
-sedan `pipeline_2`, …). Klicka på titeln i sidhuvudet för att byta namn på den.
+## Lägg till och koppla noder
 
-Duken är inte tom: en ingångsnod **Trigger**, en prompt-agentnod med etiketten
-**Step** och en slutmarkör som avslutar körningen. Slutmarkören ritas inte.
-Redigeraren kopplar om den dolda terminalen till varje nåbar sänka, så arbete
-du hänger på efter **Step** körs ändå.
+1. Dra en post från **Nodbibliotek** till vänster till duken. Använd **Sök noder** för att filtrera den.
+2. Dra från en nods utgående port (dess högra kant) till en annan nod för att koppla ihop dem. Släpp på tom duk i stället för att välja en nodtyp som skapas där, redan kopplad.
+3. Om du vill koppla bort, håll muspekaren över mitten av en tråd och tryck på **Ta bort anslutning**.
 
-## Lägg till noder
-
-Sidofältet **Nodbibliotek** ligger permanent till vänster i redigeraren. Filtrera
-det med rutan **Sök noder** och dra en post till duken — noden landar där du
-släpper den, utan någon inkommande anslutning.
-
-| Palettnod                      | Stegtyp | Vad den gör                                                                                    |
-| ------------------------------ | ------- | ---------------------------------------------------------------------------------------------- |
-| **Bash script**                | listen  | Kör ett shell-skript med `{{state}}`-ersättning; ingen agent skickas ut                        |
-| **Open conversation**          | listen  | Öppnar körningens enda synliga yta och dess utcheckning; agentnoder ansluter till rummet       |
-| **Clone PR branch**            | listen  | Hittar PR:ens head-gren via `gh pr view` och klonar den till körningskatalogen                 |
-| **Post PR comment**            | listen  | Publicerar en granskningskommentar på PR:en från servern: fynden, eller dess `message`         |
-| **Reviewer (prompt)**          | listen  | Skickar ut en specialiserad granskningsagent; pausar tills agenten lämnar in sitt resultat     |
-| **Consolidate (join)**         | join    | Väntar på flera uppströms grenar och ber sedan en agent sammanställa deras utdata              |
-| **Custom prompt**              | listen  | Generisk promptstyrd nod som dirigeras via bodyn `promptAgent`                                 |
-| **Post to space**              | listen  | Skickar ett meddelande till en meddelandeyta                                                   |
-| **Condition / switch (router)** | router | Grenar flödet utifrån ett tillståndsvärde                                                      |
-| **If file exists (router)**    | router  | Ruttar `"true"` när en sökväg finns under klonen, annars `"false"`                             |
-| **Any file exists (OR router)** | router | Ruttar `"true"` när någon av de angivna sökvägarna finns                                       |
-| **All conditions (AND router)** | router | Ruttar `"true"` endast när alla angivna sökvägar finns                                         |
-| **Team dispatch**              | listen  | Skickar ut ett helt team och pausar tills det är klart                                         |
-| **Approval gate**              | listen  | Pausar för ett godkännandebeslut                                                               |
-| **For each (map)**             | forEach | Renderar en prompt per post och skickar sedan ut agenten en gång med dessa prompter sammanslagna |
-| **Call sub-pipeline**          | listen  | Kör en annan mall som ett nästlat steg                                                         |
-| **Clean up worktrees**         | listen  | Tar bort föråldrade isolerade worktrees; deterministisk, ingen agent skickas ut                |
-
-Biblioteket grupperar dem under **Flöde och logik**, **PR-granskning**,
-**Agenter**, **Meddelanden** och **Kod**. Det finns ingen grupp som heter Demo.
-
-## Koppla ihop noder
-
-Varje arbetsnod har en rund **utport** på sin högra kant. Dra från den porten
-till en annan nod för att koppla ihop dem. Starttriggrar fungerar likadant: var
-och en har sin egen port, så en kabel från **Schema** utgår inte också från
-**Manuell körning**. Tryck på **Lägg till steg** (`+`) strax efter en nod för
-att infoga en typ efter den. Håll muspekaren över mittpunkten på en befintlig
-kant och tryck på × för att koppla från.
-
-Anslutningar redigeras också från noden som _tar emot_ dem:
-
-1. Markera den nedströms noden. Dess konfigurationspanel öppnas till höger.
-2. Rulla till **Triggrar från** och tryck på chipet för varje uppströmsnod som
-   den här ska lyssna på. Att trycka på ett valt chip tar bort anslutningen.
-3. Om en uppströmsnod är en router visas ett block **Ruttnycklar** under chipen
-   med ett fält **Ruttnyckel från &lt;nod&gt;** per routerkant. Ange nyckeln som
-   den kanten utlöses av — `true` eller `false` för filen-finns-routerna, eller
-   namnet på fallet för en växel.
-
-Varje triggernod är en ingångspunkt. En nod kan lyssna på flera uppströmsnoder
-(fan-in) och mata flera nedströmsnoder (fan-out), och grafen måste förbli
-acyklisk — inget i redigeraren hindrar dig från att koppla ihop en cykel, så
-kontrollera ditt arbete.
-
-Slutmarkören filtreras bort från duken och kan därför inte markeras. Redigeraren
-kopplar om den till varje nåbar sänka varje gång grafen ändras, så arbete du
-hänger på efter den förberedda **Step** körs ändå. En tom graf (en trigger utan
-efterföljande arbetssteg) listar triggern själv, så att en körning slutförs
-direkt.
+Agentnoder (prompter, teamutskick, for each, godkännandegrind, mål) behöver ett rum. Lägg till en nod **Öppna samtal** före dem och koppla in den; deras fält **Yta** visar då **Öppnad av Öppna samtal**. Du kan i stället välja en befintlig yta i fältet. En pipeline vars agentnod saknar ett rum kan inte sparas.
 
 ## Konfigurera en nod
 
-Markera en nod för att öppna dess konfigurationspanel. Vilka fält som visas
-beror på nodens body.
+Markera en nod för att öppna dess panel till höger. Vilka avsnitt som visas beror på noden:
 
-Varje nod har **Etikett**, **Indatanycklar (kommaseparerade)** (tillståndsnycklar
-som läses vid körningstillfället) och, under **Avancerat**, **Reducerare**,
-**Timeout (ms)**, **Antal omförsök**, **Fortsätt om det här steget misslyckas**
-och **Utdataschema (JSON)**. Noder av typen listen och join kan också växla sin
-**Typ** mellan de två.
+- **Allmänt**: nodens **Namn**, som visas på duken.
+- **Agent och prompt**: **Agent**, **Promptmall** och **Samtalsnamn**. Använd **Infoga en variabel** för att lägga till en `{{key}}` från utlösaren, körningens indata eller ett tidigare steg; en variabel som ingen uppströms tillhandahåller markeras.
+- **Indata och utdata**: **Utdatanyckeln** som senare steg läser resultatet under.
+- **När den körs**: **Starta när** och, efter en router, **Ruttnyckel från &lt;router&gt;**: `true` eller `false` för filrouterna, fallets namn för en switch. Båda alternativen under **Starta när** väntar på varje inkommande steg. Med **Något inkommande steg avslutas** hoppas noden över om ett inkommande steg hoppades över; med **Alla inkommande steg har avslutats** körs den ändå.
+- **Timeout och omförsök**: **Timeout (ms)** anges i millisekunder, så `900000` är 15 minuter. **Antal omförsök** och **Fortsätt om det här steget misslyckas**.
+- **Utdataregler**: **Reducerare** och **Utdataschema (JSON)**.
 
-### Open conversation
+På en nod **Öppna samtal** väljer du **Arkiv att klona** och **Ytnamn**. Om inget är valt, eller om alla arkiv är valda och ingen gren har skrivits in, checkar rummet inte ut något.
 
-Lägger till en väljare för **Arkiv att klona** (vilka arkiv i arbetsytan som ska
-checkas ut; tomt betyder inga), ett **Ytnamn** och en kryssruta **Öppna ett
-samtal i den**. När kryssrutan är på namnger fältet **Samtalsnamn** den ström som
-rummet öppnas med. Agentnoder ansluter till det här rummet — de öppnar inget
-eget.
+På en router väljer du ett **Läge**: **Fil(er) finns – någon**, **Filer finns – alla**, **Jämförelse** eller **Byt**. Kapslade `and`- / `or`- / `not`-villkor kräver ett handskrivet predikat; se [referensen för pipelinesteg](/sv-SE/handbok/referens/pipeline-steg/#pipelinecondition).
 
-### Prompt-agent
+### Bash-skriptnoder
 
-Lägger till **Agent** (vilken agent som ska skickas ut), **Promptmall** (använd
-`{{key}}` för att referera till indata eller utdata från uppströmsnoder) och
-**Utdatanyckel**.
+- Bara en administratör i arbetsytan kan spara en pipeline med ett bash-steg.
+- Skriptet körs i värdens OS-sandbox, i en katalog som delas av alla bash-steg i körningen. En värd utan sandbox låter steget misslyckas. `bash` måste finnas i serverns `PATH`.
+- När körningen anger ett kopplat GitHub-repo (`repo_full_name`) kan `gh` och `git clone` läsa det. Ett skript kan inte skriva till GitHub: kommentera med en nod **Post PR comment**, och pusha eller öppna pull requests från en agentnod.
+- Platshållare som inte matchar något renderas som tomma strängar; skriptet körs ändå.
 
-**Timeout (ms)** anges i _millisekunder_, inte sekunder — `900000` är 15 minuter.
-Om du anger `900` får steget 0,9 sekunder.
+## Deklarera indata och en samtidighetsgräns
 
-Det samtalsläge som en prompt-agentnod körs i har inget fält i redigeraren på
-agentnoden. Det följer med `extras['mode']` (`chat`, `plan` eller `review`) på
-noden **Open conversation** som skapade rummet (standard `review`). Om du anger
-det på ett agentsteg ignoreras det. Nyckeln matchas exakt: varje annan stavning
-ignoreras tyst.
+Välj triggern **Manuell körning**. Dess panel innehåller:
 
-### Bash script
-
-Lägger till **Bash-skript**. Det finns inga fält för arbetskatalog eller miljö,
-eftersom inget av dem går att konfigurera:
-
-- Varje bash-steg i en körning delar cwd `<cc_root>/pipelines/<runId>/`.
-- Skriptet körs i värdens OS-sandlåda, precis som en agents kommandon. En värd
-  utan sandlåda (Windows, eller Linux utan `bwrap`) låter steget misslyckas i
-  stället för att köra det obegränsat. Serverns datakatalog och `.env`-fil går
-  inte att läsa inifrån.
-- Git och `gh` ser ingen värdkonfiguration: ingen sparad inloggning, ingen
-  credential helper och inga globala hooks.
-- När pipelinen namnger ett GitHub-repo som är länkat till arbetsytan
-  (`repo_full_name` i tillståndet eller i utlösarens nyttolast) innehåller
-  `GH_TOKEN` och `GITHUB_TOKEN` en token som bara kan läsa just det repot, så `gh`
-  och `git clone` mot det fungerar utan konfiguration. Annars finns ingen
-  GitHub-token.
-- Ett skript kan inte skriva till GitHub: `gh pr comment`, `gh pr merge`,
-  `gh pr create` och `git push` misslyckas med den tokenen. Kommentera i stället med
-  en nod **Post PR comment** (sätt `extras.message` för att publicera din egen text,
-  med `{{key}}`-platshållare, i stället för de sammanställda fynden). Pusha och öppna
-  pull requests från en agentnod: dess `git push` går via körgatewayen, och den
-  öppnar PR:en med verktyget `open_pull_request`. Att slå ihop lämnas åt en person;
-  ingen nod slår ihop.
-- Bara en administratör i arbetsytan kan skapa eller redigera en pipeline med ett
-  bash-steg.
-- Skriptet startas som den bokstavliga körbara filen `bash`, så `bash` måste
-  finnas i `PATH` på servervärden.
-
-### Router
-
-En router utvärderar ett villkor och returnerar en ruttnyckel; motorn utlöser
-bara den nedströms kant vars ruttnyckel matchar och markerar de andra grenarna
-som överhoppade.
-
-När du markerar en router ersätts fältet **Utdatanyckel** av villkorsredigeraren.
-Välj ett av dess fyra lägen:
-
-- **Fil(er) finns – någon** — ruttar `"true"` när någon av de angivna
-  sökvägarna finns.
-- **Filer finns – alla** — ruttar `"true"` endast när alla angivna sökvägar
-  finns.
-- **Jämförelse** — jämför ett tillståndsvärde mot en literal.
-- **Växel** — ruttar utifrån värdet på en tillståndsnyckel, med ett standardfall.
-
-Ställ sedan in matchande ruttnycklar på de utgående kanterna (se
-[Koppla ihop noder](#koppla-ihop-noder)).
-
-Booleska grupper av typen `and` / `or` / `not` stöds av bodyn men kan inte
-skapas i det här formuläret — de kräver ett handskrivet predikatträd under
-`extras.predicate`. Hela ordförrådet för predikat och operatorer finns i
-[Pipeline-stegtyper](/sv-SE/handbok/referens/pipeline-steg/).
-
-### Join
-
-Ingen egen konfiguration: den väntar på alla sina uppströmssteg.
-
-### Approval gate
-
-Grinden skickar ut godkännaragenten i ett dolt samtal med grindens prompt och
-pausar. Godkännaren hämtar in ditt beslut i samtalet och lämnar in det med
-`submit_output` som `{ "decision": "approved" | "rejected", "reason": "..." }`.
-Beslutet hamnar under utdatanyckeln (standard `approval_decision`), så en
-växelrouter nedströms kan förgrena utifrån det.
-
-Ställ in **Agent** på godkännaren och **Promptmall** på grindens fråga. Grinden
-löses upp genom `submit_output` som `{ "decision": "approved" | "rejected",
-"reason": "..." }`. Noder av typen **Reviewer (prompt)** lämnar in på samma sätt.
-
-### Team dispatch
-
-Lägger till **Team-ID** och **Utskicksläge**. Väljaren erbjuder exakt två lägen:
-
-- `allParallel` — en uppgift per medlem, pausar tills alla är klara.
-- `manager` — skickar ut ledaren, som delegerar.
-
-Varje annat sparat värde beter sig som `allParallel`. Ställ in **Reducerare** på
-`append` för att samla varje medlems resultat i en lista under utdatanyckeln.
-
-### For each och Call sub-pipeline
-
-**For each** mappar som standard över tillståndsnyckeln `items`
-(`extras.iterableKey` / `extras.itemKey` på noden). Den renderar sin prompt en
-gång per post (`{{item}}` som standard) och skickar ut agenten **en gång** med
-dessa prompter sammanslagna. En tom samling slutförs direkt med en tom lista. Det
-är inte en parallell utskickning per post.
-
-**Call sub-pipeline** pausar tills barnkörningen når ett terminaltillstånd och
-slår sedan samman barnets sluttillstånd under utdatanyckeln (standard
-`subflow_result`). Peka ut ett barn med `extras.templateId`. En mall kan inte
-anropa sig själv; en misslyckad eller avbruten barnkörning får föräldrasteget att
-misslyckas, vilket sedan matar stegets policy för omförsök och fortsätt vid
-misslyckande.
-
-## Deklarera indata och tillåt manuella körningar
-
-Båda ligger bakom **Manuell körning** i redigerarens sidhuvud.
-
-1. Tryck på **Manuell körning**.
-2. Slå på **Tillåt manuell körning**. Den här växeln sparas direkt — den skapar
-   (eller tar bort) triggerraden `manual` som gör att mallen visas på
-   körningssidan.
-3. Ange **Max parallella körningar** om du vill ha ett tak (lämna tomt för
-   obegränsat). Extra starter väntar i tillståndet `queued` tills en plats blir
-   ledig.
-4. Tryck på **Lägg till indata** för varje formulärfält som en manuell körning
-   ska samla in:
-
-| Fält                          | Beskrivning                                                   |
-| ----------------------------- | ------------------------------------------------------------- |
-| **Nyckel**                    | Tillståndsnyckel som värdet lagras under; referera till den som `{{key}}` |
-| **Etikett**                   | Visningsetikett (standard är nyckeln)                         |
-| **Typ**                       | Text, Flerradig text, Nummer, Växel, Välj, Arkiv              |
-| **Alternativ (kommaseparerade)** | Kommaseparerade val, endast för Välj                       |
-| **Standardvärde**             | Förifyllt värde                                               |
-| **Platshållare**              | Hjälptext inuti det tomma fältet                              |
-| **Hjälptext**                 | Hjälptext under fältet                                        |
-| **Obligatorisk**              | Om körningsformuläret blockeras av ett tomt värde             |
-
-En indata av typen **Arkiv** visar en väljare över arbetsytans arkiv och fyller i
-`repo_id`, `repo_local_path`, `repo_full_name` och — när arkivet har en
-GitHub-remote — `repo_owner` och `repo_name` i körningens nyttolast.
-
-5. Tryck på **Spara** i dialogen. Ändringar av indata förs in i utkastet; de
-   sparas när du sparar mallen.
+1. **Indata**: tryck på **Lägg till indata** för varje fält som en manuell körning frågar efter. **Typ** är Text, Flerradig text, Tal, Växel, Välj eller Arkiv. En indata av typen **Arkiv** fyller i `repo_id`, `repo_local_path` och `repo_full_name`, samt `repo_owner` och `repo_name` för en GitHub-fjärr.
+2. **Samtidighet**: **Max parallella körningar**. Lämna tomt för ingen gräns; extra körningar väntar i en kö.
 
 ## Spara och aktivera
 
-1. Tryck på **Spara** i redigerarens sidhuvud. Fram till dess visar sidhuvudet
-   "Osparade ändringar".
-2. Gå tillbaka till **Inställningar → Arbetsyta → Pipelinemallar** och
-   kontrollera att radens växel för mallen är på. Motorn vägrar starta en
-   inaktiverad mall, och en inaktiverad mall visas aldrig på körningssidan.
-3. Om du vill starta den automatiskt drar du en trigger från nodbiblioteket till
-   duken — se
-   [Ställ in pipelinetriggers](/sv-SE/handbok/how-to-guider/pipelinetriggers/).
+1. Tryck på **Spara**. Rubriken visar **Osparade ändringar** tills du gör det. Indata och samtidighetsgränsen sparas med pipelinen; triggerinställningar sparas när du ändrar dem.
+2. Gå tillbaka till **Inställningar → Arbetsyta → Pipelines** och kontrollera att pipelinens växel är på. En inaktiverad pipeline körs aldrig.
+3. Om du vill starta den automatiskt lägger du till en trigger; se [Ställ in pipelinetriggers](/sv-SE/handbok/how-to-guider/pipelinetriggers/).
 
 ## Relaterade guider
 

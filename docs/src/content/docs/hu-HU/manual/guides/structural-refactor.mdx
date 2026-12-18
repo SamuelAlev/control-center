@@ -2,16 +2,12 @@
 title: Kód strukturális refaktorálása
 description: Kérjen meg egy ügynököt, hogy szöveg helyett alak szerint találja meg és írja át a kódot, és nézze át a változást, mielőtt az bekerül.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/strukturalis-refaktoralas
-sourceHash: 8cc7571ce28b592247a814fe3603f4776347d3e4
+sourceHash: cae1e5df3741e4a75eb52a4b8679307fc27cc1af
 ---
 
-Ez az útmutató megmutatja, hogyan vegyen rá egy ügynököt egy széles körű, mechanikus változtatásra — egy codemod, egy tömeges API-migráció vagy egy minta, amelyet el akar tüntetni — strukturális kereséssel és átírással, úgy, hogy a változás a kiírás előtt átnézésre előkészítve várjon.
+Ezt széles körű mechanikus változtatáshoz használja: kódmigrációhoz, tömeges API-migrációhoz vagy olyan mintához, amelyet el szeretne tüntetni. Az `ast_grep` a kódot **alak** szerint illeszti. Az `ast_edit` átírja. A `resolve` véglegesíti vagy elveti.
 
-Az `ast_grep` **alak** szerint illeszti a kódot. Az `ast_edit` átírja. A `resolve` véglegesíti vagy elveti.
-
-## Mielőtt elkezdi
-
-A strukturális eszközök azokat a nyelveket fedik le, amelyeket a kódgráf feldolgoz: Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB és Ada. Szükségük van az előkészített tree-sitter nyelvtanokra, amelyek egy kiszállított buildben mindig rendelkezésre állnak — egy hiányzó nyelvtan leállítja a szervert, nem pedig lerontja a keresést.
+A szerkezeti eszközök a [kódgráf](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodkereses/#mielőtt-elkezdi) által elemzett nyelveket fedik le.
 
 ## Először keresse meg az alakot
 
@@ -25,25 +21,15 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 A kimenet `file:line`, valamint minden helyhez az illeszkedő forrás.
 
-### Mit nyújt a mintaszintaxis
-
 | Token      | Illeszkedés                                  |
-| ---------- | -------------------------------------------- |
+| ---------- | ------------------------------------------ |
 | `$NAME`    | Bármely egyetlen csomópont, elkapva          |
 | `$$$NAME`  | Testvérek bármely sorozata — argumentumok, utasítások |
 | `$_`       | Bármi, név nélkül elkapva                    |
 
-Amelyik igazán számít: **egy ismételt `$NAME`-nek ugyanazt a szöveget kell elkapnia**.
+Az ismétlődő `$NAME` ugyanazt a szöveget kell rögzítse, így a fenti minta **nem** találja meg az `if (a != null) b.dispose()` kifejezést. A karakterláncokon és megjegyzéseken belüli kód soha nem illeszkedik.
 
-```
-if ($X != null) $X.dispose()
-```
-
-olyan őrfeltételre illeszkedik, amely azt szabadítja fel, amit vizsgált. **Nem** illeszkedik viszont az `if (a != null) b.dispose()` esetre — ami általában pont az a hiba, amelyet keresett. Ezt egyetlen szöveges keresés sem tudja kifejezni.
-
-:::note[Nem illeszkedik sztring vagy megjegyzés belsejére]
-A mintát ugyanaz a nyelvtan dolgozza fel, mint a fájlt, így a dokumentációs megjegyzésbe vagy sztringliterálba írt `dispose(x)` nem hívás, és nem illeszkedik rá. Pontosan ez az oka, hogy ezt érdemes a `grep` helyett választani.
-:::
+Ha néhány találat ugyanannak az alaknak egy másik konstrukciója, szűkítse a `path` értékét arra a könyvtárra, amelyik a keresett példányt tartalmazza, ahelyett hogy bonyolítaná a mintát.
 
 ### Amikor a minta nem talál semmit
 
@@ -64,66 +50,27 @@ ast_edit(
 )
 ```
 
-Az eredmény egy **javaslat**:
-
-```
-(proposed) ast_edit: if ($X != null) $X.dispose() → $X?.dispose()
-12 replacements in 4 files:
-  lib/features/a/x.dart (3)
-  lib/features/b/y.dart (5)
-  …
-Nothing has been written. Call resolve with edit_id "edit_1" and action
-"accept" to apply it, or "discard" to drop it.
-```
-
-Még semmi sincs a lemezen. Olvassa el a listát, ellenőrizzen néhány helyet, amelyet a keresés jelentett, majd:
+Az eredmény egy **javaslat**: a cserék száma, a fájlok és egy `edit_id`. A lemezen még semmi sincs. Olvassa el a listát, ellenőrizzen néhány helyet, amelyet a keresés jelentett, majd:
 
 ```
 resolve(edit_id: "edit_1", action: "accept")
 ```
 
-vagy
+vagy az `action: "discard"` értékkel elvetheti.
 
-```
-resolve(edit_id: "edit_1", action: "discard")
-```
-
-:::caution[A véglegesítés mindent-vagy-semmit]
-Minden fájlt ahhoz a tartalomhoz hasonlítanak, amelyet a változás előkészítésekor rögzítettek. Ha bármelyik megváltozott — az ügynök kézzel szerkesztette, egy formázó lefutott, egy diagnosztikai menet átírta —, a **teljes** változást visszautasítja és elveti. Egy részben alkalmazott strukturális átírás olyan fát hagy maga után, amely sem a régi, sem az új alak szerint nem fordul le.
-
-Futtassa újra az eszközt a jelenlegi fájlokon; ne próbálkozzon újra az elavult azonosítóval.
+:::caution[A véglegesítés mindent vagy semmit]
+Ha bármelyik fájl változott a szerkesztés előkészítése óta (kézi szerkesztés, formázó, diagnosztikai futtatás), a **teljes** változtatást a rendszer elutasítja és eldobja. Futtassa újra az eszközt az aktuális fájlokon; ne próbálja újra az elavult azonosítót.
 :::
 
 ## Ellenőrizze a munkáját a fordítóval
 
-Azért érdemes strukturálisan eljárni, mert a változás széles hatókörű. Pont a széles körű változások azok, ahol egy hihetőnek tűnő átírás eltöri a típust. A véglegesítés után kérjen diagnosztikát:
+Véglegesítés után kérjen diagnosztikát:
 
 ```
 lsp(action: "diagnostics", file: "*")
 ```
 
 A `file: "*"` a projekt saját ellenőrzőjét futtatja (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`) fájlonkénti lekérdezés helyett — ez a helyes kérdésforma egy negyven fájlt érintő változás után.
-
-## Kidolgozott példa: hívás migrálása
-
-Tegyük fel, hogy a `log(msg, level)` helyébe a `log(level: level, message: msg)` lép.
-
-```
-ast_grep(pattern: "log($MSG, $LEVEL)", language: "dart")
-```
-
-Nézze meg a találatokat. Ha közülük néhány egy *másik* kétargumentumos `log`, szűkítse a mintát úgy, hogy a `path` értékét arra a könyvtárra korlátozza, amelyik a keresett példányt tartalmazza, ahelyett hogy a különbséget magában a mintában próbálná kifejezni.
-
-```
-ast_edit(
-  pattern: "log($MSG, $LEVEL)",
-  rewrite: "log(level: $LEVEL, message: $MSG)",
-  path: "lib/features/telemetry",
-  language: "dart",
-)
-```
-
-Ezután `resolve`, majd `lsp(action: "diagnostics", file: "*")`.
 
 ## Mikor használjon mást
 
@@ -134,8 +81,11 @@ Ezután `resolve`, majd `lsp(action: "diagnostics", file: "*")`.
 | „Mi törik el, ha ezt megváltoztatom?”     | A [kódgráf](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodkereses/) |
 | Olyan nyelv, amelyet a nyelvtanok nem fednek le | `search` plusz `edit`          |
 
-## Kapcsolódó
+## Kapcsolódó útmutatók
+
+- [Kód keresése a kódgráffal](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodkereses/) — a szimbólumok és a hatás oldala
+
+## Kapcsolódó fogalmak
 
 - [Kódintelligencia](/hu-HU/kezikonyv/fogalmak/kodintelligencia/) — miért nem egy plusz lépésekkel felcicomázott regex a strukturális illesztés
 - [Beépített ügynökeszközök](/hu-HU/kezikonyv/referencia/ugynokeszkozok/) — a teljes argumentumlista
-- [Kód keresése a kódgráffal](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodkereses/) — a szimbólumok és a hatás oldala

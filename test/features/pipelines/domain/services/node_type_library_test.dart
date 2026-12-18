@@ -303,12 +303,12 @@ void main() {
       expect(fe.defaultConfig.reducer, 'append');
     });
 
-    test('flow.callPipeline has listen kind and templateId extras', () {
+    test('flow.callPipeline has listen kind and pipelineId extras', () {
       final lib = defaultNodeTypeLibrary();
       final call = lib.byId('flow.callPipeline')!;
       expect(call.defaultKind, StepKind.listen);
       expect(call.defaultConfig.outputKey, 'subflow_result');
-      expect(call.defaultConfig.extras.containsKey('templateId'), isTrue);
+      expect(call.defaultConfig.extras.containsKey('pipelineId'), isTrue);
     });
   });
 }

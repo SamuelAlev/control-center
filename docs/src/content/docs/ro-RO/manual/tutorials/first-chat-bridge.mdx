@@ -2,7 +2,7 @@
 title: Conectează Slack la spațiul tău de lucru
 description: Creează aplicația Slack, conecteaz-o, leagă-ți contul și fă un agent să răspundă într-un fir Slack.
 slug: ro-RO/manual/tutoriale/prima-punte-de-chat
-sourceHash: b931620bd7316840e4a326fd7bc9b0573c99e967
+sourceHash: 1c5b6ab67b3b4f00e7028f0b0494daf034476d46
 ---
 
 ## Ce vei construi
@@ -12,7 +12,7 @@ La finalul acestui tutorial vei avea:
 - O aplicație Slack creată pentru spațiul tău de lucru, cu permisiunile și evenimentele potrivite deja configurate
 - O conexiune activă între Slack și Control Center
 - Contul tău Slack legat de utilizatorul tău Control Center
-- Un agent care îți răspunde într-un fir Slack și un tichet înregistrat dintr-o comandă slash
+- Un agent care îți răspunde într-un fir Slack și o ciornă de tichet dintr-o comandă slash
 
 Cerințe preliminare:
 
@@ -67,23 +67,15 @@ Control Center verifică tokenul de bot cu Slack înainte de a stoca ceva, apoi 
 
 ## Pasul 5: Leagă-ți propriul cont Slack
 
-Conexiunea face botul accesibil; legarea te face pe _tine_ recognoscibil. Până când identitatea ta Slack este legată, botul nu va acționa pe baza mesajelor tale — nu atribuie niciodată un mesaj celui care a instalat aplicația.
-
-Legarea este personală, așa că se află pe altă pagină decât conexiunea la nivel de spațiu de lucru.
+Conexiunea face botul accesibil; legarea te face pe _tine_ recognoscibil. Până când identitatea ta Slack este legată, botul nu va acționa pe baza mesajelor tale.
 
 1. Mergi la **Setări → Tu → Profil** și găsește cardul **Conturi de chat legate**
-2. Apasă **Leagă-mi contul Slack**
-3. Copiază comanda pe care o afișează, de exemplu `/cc link K7M2QP`
-4. În Slack, trimite acea comandă botului într-un DM
-5. Botul răspunde „Legat — ești …”
+2. Apasă pe **Leagă-mi contul Slack**. Dialogul afișează un cod de șase caractere, de exemplu `K7M2QP`
+3. În Slack, trimite acest cod botului într-un mesaj direct: doar codul
+4. Botul răspunde „Am înțeles. Confirmă acest cont Slack în Control Center ca să finalizezi legarea.” iar dialogul afișează numele tău Slack
+5. Apasă pe **Confirmă**. Botul răspunde „Legat — ești … în Control Center.”
 
-Codul se folosește o singură dată și expiră în 15 minute. Dacă emailul tău Slack corespunde unui utilizator Control Center care este deja membru al acestui spațiu de lucru, puntea te leagă automat prima dată când vorbești cu ea, iar tu poți sări peste acest pas.
-
-Dacă menționezi botul înainte de a face asta, acesta refuză și explică de ce. Cele trei refuzuri sunt distincte, așa că citește care ți s-a aplicat:
-
-- **Expeditor nelegat**: botul îți spune cum să faci legarea. Reia acest pas.
-- **Legat, dar nu ești membru al acestui spațiu de lucru**: cere unui admin să te invite.
-- **Membru cu rol doar-citire** (vizualizator sau invitat): botul nu va începe munca în numele tău.
+Codul funcționează o singură dată și expiră în 15 minute. Dacă emailul tău Slack corespunde unui utilizator Control Center care este deja membru al acestui spațiu de lucru, puntea te leagă automat prima dată când vorbești cu ea, iar tu poți sări peste acest pas.
 
 ## Pasul 6: Pune un agent la treabă
 
@@ -98,20 +90,20 @@ Puntea:
 2. Trezește agentul de prim contact al spațiului de lucru (agentul CEO, când există unul, altfel primul agent)
 3. Transmite în flux răspunsul agentului înapoi în firul Slack, pe măsură ce este scris
 
-Răspunde în același fir Slack pentru a continua — nu mai sunt necesare alte mențiuni, pentru că firul Slack are acum o punte. Sau scrie-i botului în DM în loc să folosești un canal; fiecare conversație DM își conduce propriul spațiu Control Center, cu un titlu și o linie de stare „is thinking…” cât timp lucrează agentul.
+Răspunde în același fir Slack ca să continui — nu mai sunt necesare menționări, pentru că firul Slack este acum legat.
 
-Streamingul are nevoie de API-ul de streaming al Slack, pe care nu îl are orice plan. Dacă aplicației tale i se refuză, puntea nu mai încearcă pentru întreaga conexiune și postează fiecare răspuns ca un singur mesaj, iar cardul Punți de chat afișează „Streamingul live este oprit pentru această aplicație Slack — răspunsurile sosesc ca un singur mesaj.” Tot restul funcționează la fel.
+Dacă planul tău Slack nu are răspunsuri în flux, fiecare răspuns sosește ca un singur mesaj. Restul funcționează la fel.
 
-## Pasul 7: Înregistrează un tichet fără să părăsești Slack
+## Pasul 7: Creează o ciornă de tichet fără să părăsești Slack
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Botul răspunde cu cheia tichetului pe care l-a înregistrat. Tichetul este un tichet Control Center local obișnuit, raportat de tine, gata să fie atribuit unui agent. `/cc help` listează tot ce poate face comanda.
+Botul răspunde că a pregătit ciorna tichetului. Înapoi în Control Center, mergi la **Setări → Tu → Profil**, găsește **Ciorne de tichete din chat** și apasă pe **Creează tichet**. Tichetul este un tichet Control Center local obișnuit, raportat de tine, gata să fie atribuit unui agent. `/cc help` listează tot ce poate face comanda.
 
 ## Recapitulare
 
-Ai creat o aplicație Slack din Control Center, ai conectat-o printr-un socket spre exterior, ai legat identitatea ta Slack de utilizatorul tău Control Center și ai dirijat un agent dintr-un fir Slack. Tot ce s-a întâmplat în Slack există și în Control Center: firul Slack este un spațiu, răspunsul este un transcript, tichetul este un tichet.
+Ai creat o aplicație Slack din Control Center, ai conectat-o printr-un socket spre exterior, ai legat identitatea ta Slack de utilizatorul tău Control Center, ai dirijat un agent dintr-un fir Slack și ai transformat o comandă slash într-un tichet. Tot ce s-a întâmplat în Slack există și în Control Center: firul Slack este un spațiu, răspunsul este un transcript, tichetul este un tichet.
 
 **În continuare:** [Configurează integrarea Slack](/ro-RO/manual/ghiduri-practice/integrare-slack/) acoperă calea manuală, rotirea tokenurilor și depanarea. Pentru modelul din spate, citește [Punți de chat](/ro-RO/manual/concepte/punti-de-chat/).

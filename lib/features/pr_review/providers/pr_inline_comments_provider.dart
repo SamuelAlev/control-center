@@ -9,6 +9,7 @@ import 'package:control_center/features/pr_review/providers/pr_filter_providers.
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 
 /// State for inline PR review comments grouped by file path.
 class PrInlineCommentsState {
@@ -89,6 +90,9 @@ class PrInlineCommentsController extends Notifier<PrInlineCommentsState> {
 
   PrPostingContext? _context;
 
+  /// Held while a thread here has not reached the forge (see [_holdUnsent]).
+  KeepAliveLink? _unsent;
+
   /// The viewer's login on this PR's forge, kept current by `build`.
   /// Lower-cased (the connection map folds case), so it identifies the viewer
   /// but is not what gets displayed.
@@ -107,6 +111,9 @@ class PrInlineCommentsController extends Notifier<PrInlineCommentsState> {
     // switch.
     final repo = ref.watch(prRepoRowProvider(pr));
     final repository = ref.watch(prRepositoryProvider(pr));
+    // A rebuild starts from no threads, and has already closed the link.
+    _unsent = null;
+    listenSelf((_, next) => _holdUnsent(next));
     // Rebuild (which resets the local threads) only when a head SHA first
     // becomes available — not on every detail snapshot: the detail stream
     // emits each title/body/label edit, and a rebuild per emission would
@@ -161,6 +168,26 @@ class PrInlineCommentsController extends Notifier<PrInlineCommentsState> {
     });
 
     return PrInlineCommentsState();
+  }
+
+  /// Keeps the controller past its pull request's page for exactly as long as
+  /// it holds a comment the forge does not have: written and queued, being
+  /// posted, or failed. Leaving the page must not lose that, and a post in
+  /// flight still has its result to record.
+  ///
+  /// With nothing unsent the controller goes with its last listener, and so
+  /// does the PR detail subscription it follows. Kept unconditionally, that
+  /// subscription stayed open for every pull request ever visited.
+  void _holdUnsent(PrInlineCommentsState next) {
+    final unsent = next.threads.any(
+      (thread) => thread.syncState != PrInlineSyncState.synced,
+    );
+    if (unsent) {
+      _unsent ??= ref.keepAlive();
+    } else {
+      _unsent?.close();
+      _unsent = null;
+    }
   }
 
   /// All inline threads in the current state.
@@ -354,6 +381,23 @@ class PrInlineCommentsController extends Notifier<PrInlineCommentsState> {
     if (ctx == null) {
       throw StateError('No pull request is connected to post a review to.');
     }
+    // Held until the forge answers: a review with no queued comment (a bare
+    // approval from the title bar) leaves nothing unsent to keep this
+    // controller, and it still records the outcome below.
+    final submitting = ref.keepAlive();
+    try {
+      await _submitQueued(ctx, queued, event: event, body: body);
+    } finally {
+      submitting.close();
+    }
+  }
+
+  Future<void> _submitQueued(
+    PrPostingContext ctx,
+    List<PrInlineThread> queued, {
+    required String event,
+    required String? body,
+  }) async {
     try {
       await ctx.repository.submitReview(
         prNumber: ctx.prNumber,
@@ -668,9 +712,10 @@ class PrInlineCommentsController extends Notifier<PrInlineCommentsState> {
 }
 
 /// Provider for the inline comments controller, scoped by PR identity.
-final prInlineCommentsControllerProvider =
-    NotifierProvider.family<
-      PrInlineCommentsController,
-      PrInlineCommentsState,
-      PrRef
-    >(PrInlineCommentsController.new);
+///
+/// Auto-disposed, and kept alive by the controller itself while it holds an
+/// unsent comment (see [PrInlineCommentsController._holdUnsent]).
+final prInlineCommentsControllerProvider = NotifierProvider.family
+    .autoDispose<PrInlineCommentsController, PrInlineCommentsState, PrRef>(
+      PrInlineCommentsController.new,
+    );

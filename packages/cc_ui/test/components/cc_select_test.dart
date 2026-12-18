@@ -182,6 +182,47 @@ void main() {
       expect(find.text('Cherry'), findsNothing);
     });
 
+    testWidgets('closeOnSelect: false keeps the panel open across picks', (
+      tester,
+    ) async {
+      String? value;
+      await tester.pumpWidget(
+        ccTestApp(
+          StatefulBuilder(
+            builder: (context, setState) => Center(
+              child: CcSelect<String>(
+                options: _options,
+                value: value,
+                hintText: 'Pick fruit',
+                closeOnSelect: false,
+                onChanged: (v) => setState(() => value = v),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Pick fruit'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Banana'));
+      await tester.pumpAndSettle();
+
+      expect(value, 'b');
+      // Still open: the row and the trigger both show the pick.
+      expect(find.text('Cherry'), findsOneWidget);
+      expect(find.text('Banana'), findsNWidgets(2));
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(value, 'c');
+      expect(find.text('Apple'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('Apple'), findsNothing);
+    });
+
     testWidgets('trigger border reverts to resting after closing', (
       tester,
     ) async {

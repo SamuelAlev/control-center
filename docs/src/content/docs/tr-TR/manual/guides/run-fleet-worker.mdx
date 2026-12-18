@@ -2,32 +2,20 @@
 title: Bir filo worker’ı çalıştırma
 description: cc_worker headless yürütücüsünü derleyin, eşleştirin ve çalıştırın; böylece bir cc_server’a kaydolur ve filo panelinde görünür.
 slug: tr-TR/kilavuz/nasil-yapilir/filo-workeri-calistirma
-sourceHash: 1f16518b8e5edc9969f8d92e6f51ddd11eeaddc4
+sourceHash: e3869d6efd4d5c134690a3faeda5a1c733d5bd41
 ---
 
-Yedek bir makinede `cc_worker` çalıştırarak filonuza yürütme kapasitesi ekleyin.
-Flutter motoru içermeyen saf bir Dart ikili dosyasıdır: bir `cc_server` ile
-eşleşir, ana makinenin yeteneklerini bildirir, heartbeat gönderir, kiralanmış
-işleri çeker, bunları yürütür ve süreç olaylarını geri akıtır. Kalıcı durum
-tutmaz: bir gözetleyici onu yeniden başlatır ve yeniden kaydolur.
+Sunucunuza işleri kiralayabileceği başka bir makine vermek için yedek bir makinede `cc_worker` çalıştırın. Worker’ın kendine ait bir durumu yoktur: onu bir süpervizörün altına koyun; yeniden başlatmadan sonra yeniden kaydolur.
 
-Önce çalışan bir `cc_server`’a ihtiyacınız var — bkz.
-[Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/).
-
-Eşleştirilmiş bir worker kaydolur, heartbeat gönderir ve kiralanmış işleri
-bekler. İş göndermek için `fleet.submitJob` kullanın. Bu sunucudaki ajan
-gönderimi filo üzerinden yönlendirilmez; bu kılavuzun başarı sinyali, worker’ın
-filo panelinde taze bir heartbeat ile görünmesidir. Açılışta kaydedilen süreç
-içi worker’ın runner haritası boştur, bu yüzden ona bırakılan bir iş
-`No local runner for
-job kind …` döndürür.
+:::note[Bir worker bugün ne çalıştırır?]
+Olağan ajan dağıtımı filodan geçmez. Bir worker, kiralanmış bir `agentRun` işinin `CC_JOB_COMMAND` değerini depodan alınan yeni bir klonda bir kabuk komutu olarak çalıştırır ve çıktısını geri akıtır; bu değişken olmadan yalnızca istemi yankılar. `pipelineStep`, `codeIndex` ve `goldenRender` işleri yalnızca bir `git` yoklaması çalıştırır; `benchmark` ve `evalBatch` işleri desteklenmediği için başarısız olur. Worker, çalıştırdığı işleri bir sandbox içinde çalıştırmaz.
+:::
 
 ## Önkoşullar
 
-- [Dart SDK](https://dart.dev/get-dart). Bu depo SDK’sını [fvm](https://fvm.app) ile sabitler, bu yüzden komutların başına `fvm` ekleyin.
-- Bu deponun worker makinesinde checkout edilmiş olması.
-- Erişilebilir bir `cc_server` (geliştirme için loopback, üretim için LAN ya da uzak).
-- `PATH` üzerinde `git` — worker depoları materyalize eder ve `git` yoklamaları çalıştırır.
+- Worker makinesinden erişebildiğiniz çalışan bir `cc_server`. Bkz. [Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/).
+- Worker makinesinde [fvm](https://fvm.app) üzerinden [Dart SDK](https://dart.dev/get-dart) ve bu depo.
+- `PATH` üzerinde `git`.
 
 ## 1. Adım: İkili dosyayı derleme
 
@@ -36,136 +24,50 @@ cd apps/cc_worker
 fvm dart build cli
 ```
 
-Bu, `./build/cli/<os_arch>/bundle/bin/cc_worker` konumunda kendi kendine yeten
-bir paket üretir.
+Çalıştırılabilir dosya `./build/cli/<os_arch>/bundle/bin/cc_worker` konumuna düşer. Sunucuyla aynı sürümden derleyin: farklı bir fleet protokolüne sahip bir worker **Uyumsuz** olarak kaydedilir ve `Incompatible fleet protocol: worker speaks v… server speaks v…` mesajıyla çıkar.
 
 ## 2. Adım: Worker’ın kimlik bilgisini üretme
 
-Bir `cc_server`, yalnızca eşleştirilmiş cihaz kimliği ve ön paylaşımlı anahtar
-sunan bir worker’ı kabul eder — buna loopback bir sunucu da dahildir. Bunları
-**sunucu** makinesinde üretin (`pair`, sunucu çalışırken çalıştırılabilir; yeni
-cihaz yeniden başlatma olmadan alınır):
+Sunucu makinesinde (sunucu çalışmaya devam edebilir):
 
 ```bash
 cc_server pair --data-dir <dir> --device my-worker --label "Build box"
 ```
 
-Bir `Device id` ve bir `Pairing key` yazdırır — `--device-id` ile `--psk` /
-`--psk-file` / `CC_WORKER_PSK` seçeneklerinin aldığı değerler bunlardır.
+Yazdırılan eşleştirme anahtarını worker makinesinde, yalnızca worker’ın kullanıcısının okuyabildiği bir dosyaya kaydedin.
 
 ## 3. Adım: Worker’ı başlatma
-
-Eşleştirilmiş bir sunucuya karşı:
 
 ```bash
 ./build/cli/<os_arch>/bundle/bin/cc_worker \
   --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
 ```
 
-Loopback bir sunucuya karşı (yine eşleştirilmiş — `cc_server` her zaman PSK el
-sıkışmasını çalıştırır):
-
-```bash
-fvm dart run cc_worker --server ws://localhost:9030 \
-  --device-id my-worker --psk-file /path/to/worker.psk
-```
-
 | Bayrak              | Açıklama                                                                                              | Varsayılan      |
-| ------------------- | ----------------------------------------------------------------------------------------------------- | --------------- |
+| -------------------- | ------------------------------------------------------------------------------------------------ | ----------- |
 | `--server <url>`    | cc_server URL’si (`ws://`/`wss://`; `http(s)` ve eksik bir `/rpc` yolu otomatik dönüştürülür). **Zorunlu.** | —          |
 | `--name <name>`     | Operatöre görünen worker adı.                                                                          | ana makine adı  |
 | `--device-id <id>`  | Sabit eşleştirilmiş cihaz kimliği; worker kimliği olarak da kullanılır.                                | `cc-worker`     |
 | `--psk-file <path>` | İlk boş olmayan satırı eşleme anahtarı olan dosya. `--psk` yerine tercih edilir.                       | —               |
 | `--psk <key>`       | Komut satırında eşleme anahtarı. `ps` ve kabuk geçmişinde görünür — ikili dosya uyarır.                | —               |
 | `--max-jobs <n>`    | Bu sürecin eşzamanlı yürüttüğü işler için katı üst sınır (pozitif tam sayı).                           | `4`             |
+| `--help`, `-h`       | Kullanım bilgisini yazdırır.                                                                                    | —           |
 
-Anahtar için çözümleme sırası `--psk-file` → `CC_WORKER_PSK` → `--psk`
-şeklindedir. Her kaynak atlanırsa worker’ın kimlik doğrulama el sıkışması da
-atlanır; gerçek bir `cc_server` bu durumda kimliği doğrulanmamış bir worker’ı
-kabul etmek yerine oturumu reddeder (`auth_denied`). Bilinmeyen bayraklar bir
-kullanım hatasıdır (`exit 64`) — `cc_server`’ın aksine bu ikili dosya
-`package:args` kullanır ve yazım hatalarını yok saymaz.
+Anahtar önce `--psk-file`, sonra `CC_WORKER_PSK`, sonra `--psk` değerinden okunur. Anahtar yoksa sunucu oturumu reddeder. Bilinmeyen bayraklar bir kullanım hatasıdır (çıkış kodu `64`). `CC_WORKER_CACHE`, depoların nereye klonlanacağını geçersiz kılar (varsayılan: sistemin geçici dizinindeki `cc_worker_cache`).
 
-`CC_WORKER_CACHE`, worktree materyalizasyon önbelleği dizinini geçersiz kılar
-(varsayılan: sistem geçici dizini altındaki bir `cc_worker_cache` dizini).
+Worker, `SIGINT`/`SIGTERM` gelene kadar çalışır. Bir çökmeden ya da yeniden başlatmadan sonra geri dönmesi için onu systemd ya da launchd altına koyun.
 
-Worker, `fleet.registerWorker` ile kaydolur; ardından her 20 saniyede bir
-heartbeat gönderir ve her 2 saniyede bir kiralama için yoklama yapar. `SIGINT`/
-`SIGTERM` gelene kadar çalışır; bir çökmeden ya da yeniden başlatmadan sonra
-yeniden başlayıp kaydolması için onu systemd ya da launchd altına koyun.
+## Adım 4: Filo panelini kontrol edin
 
-:::caution[Protokol uyumluluğu için bir pencere yok]
-Filo protokol sürümü sunucununkinden farklı olan bir worker **uyumsuz** olarak
-kaydedilir, ona asla bir kiralama sunulmaz ve `cc_worker`’ın kendisi şu hatayla
-sonlanır: `Incompatible fleet protocol: worker speaks v… server speaks v… Upgrade cc_worker
-to match the server release`. Worker’ı sunucuyla aynı sürümden derleyin.
-:::
+**Gözlemlenebilirlik**’i açın, **Canlı** sekmesine geçin ve **İşçiler** bölümüne kaydırın. Worker’ınız platformu, çekirdekleri ve güncel bir heartbeat ile görünür. **İşler**, filoya yerleştirilmiş işleri listeler.
 
-## 4. Adım: Filo panelinde doğrulama
+Bir worker’ın kutucuğundan onu **Boşalt** (mevcut işleri bitirir, yeni iş almaz), **Sürdür**, kimlik bilgisini **İptal et** ya da onu **Kaldır** seçebilirsiniz.
 
-Masaüstü ya da web uygulamasında **Gözlemlenebilirlik**’i açın, **Canlı**
-sekmesine geçin ve aşağı kaydırın. **İşçiler**, kayıtlı her worker’ı platformu,
-çekirdekleri, yetenek anahtarları ve son heartbeat’i ile listeler; **İşler** ise
-aralarında dağıtılan işleri listeler.
-
-Worker’ınızın orada yakın tarihli bir heartbeat ile görünmesi, eşleştirme ve
-kaydın çalıştığının doğrulamasıdır.
-
-Bir worker’ın kutucuğundan onu **boşaltabilir** (mevcut işleri bitirir, yeni
-kiralama almaz), boşaltılan bir worker’ı **sürdürebilir**, kimlik bilgisini
-**iptal edebilir** ya da satırı **kaldırabilirsiniz**.
-
-Worker ve iş satırları sunucunun `global.db` dosyasında yaşar — worker’ın
-kendisi materyalizasyon önbelleğinin ötesinde diske hiçbir şey yazmaz.
-
-## Worker’ın duyurdukları
-
-Kayıt sırasında worker yeteneklerini otomatik algılar ve zamanlayıcı işleri
-bunlarla eşleştirir. Bunları elle yapılandırmazsınız:
-
-- **İşletim sistemi ve mimari** (`macos`/`linux`/`windows`, `arm64`/`x64`) — kesin yoklamalar, `uname -m` / `PROCESSOR_ARCHITECTURE` geri dönüşleriyle
-- **Çekirdekler ve RAM** — kesin çekirdek sayısı; RAM yoklanamadığında `0` değerine düşer
-- **`flutter`** — erişilebilir bir Flutter SDK olduğunda ayarlanır (yalın `flutter`, sonra `fvm flutter`); golden render işleri bunu gerektirir
-- **`sandbox`** — macOS’te `native-macos`, Linux’ta `native-linux`. Bu bir yerleştirme ipucudur, bir vaat değil: worker, platformunun _sahip olduğu_ arka ucu duyurur, ama çalıştırdığı işleri onun içine sarmaz. `cc_server`’ın aksine `cc_worker`, kiralanmış bir işi doğrudan başlatır
-- **`always-on` ve `parallel`** — adanmış bir `cc_worker` her ikisini de her zaman duyurur, böylece eval partileri ve diğer tek kullanımlık paralel kapasite için uygundur
-
-Algılama elinden gelenin en iyisidir: yoklayamadığı her şey, başlatmayı
-başarısız kılmak yerine güvenli bir varsayılana düşer.
-
-## Worker’ın yürüteceği işler
-
-Kiralama protokolü altı iş türü taşır:
-
-| Tür            | Ne olduğu                                      |
-| -------------- | ---------------------------------------------- |
-| `agentRun`     | Tek bir ajan çalıştırması (gönderim)           |
-| `pipelineStep` | Bir pipeline adımı yürütmesi                   |
-| `codeIndex`    | Bir depo kod dizini derlemesi                  |
-| `goldenRender` | Bir arayüz görsel golden render’ı (`flutter` gerektirir) |
-| `benchmark`    | Bir performans kıyaslama çalıştırması          |
-| `evalBatch`    | Bir eval partisi (`parallel` kapasitesini tercih eder) |
-
-Yürütme, tam bir gömülü ajan çalışma zamanı değil, gerçek bir alt süreç akıtma
-uygulamasıdır. Bir kiralama `repoRemote` taşıdığında worker, uzak adres ve SHA
-ile anahtarlanmış bir önbellek dizinine `git clone --depth 1` yapar, ardından
-`git fetch` ve `git checkout` çalıştırır. `agentRun` için çalışma dizininde,
-kiralama ortamının `CC_JOB_COMMAND` değerindeki komutu çalıştırır ve stdout ile
-stderr’i olay olarak geri akıtır; `CC_JOB_COMMAND` yoksa, taşıma katmanı yine de
-uçtan uca denenmiş olsun diye istemi geri yansıtır. Diğer türler, dürüst
-yoklamalar olarak küçük gerçek komutlar (`git rev-parse HEAD`, `git --version`)
-çalıştırır. Kiralama ortamındaki işe özel kimlik bilgileri her alt sürece
-enjekte edilir ve hiçbir zaman bir günlüğe yazılmaz.
-
-Olaylar toplanır ve her 250 ms’de bir ya da her 32 olayda bir boşaltılır; her iş
-bir done olayı ve bir tamamlanma raporuyla biter. Model, heartbeat’ler artı kısa
-TTL’li kiralamalardır: bir worker bağlantıyı kaybederse kiralaması sona erer ve
-sunucu işi yeniden deneme için geri toplar. Worker’da kalıcı durum yoktur ve
-worker’lar arasında uzlaşma ya da iş çalma yoktur.
+Worker, işletim sistemini, mimariyi, çekirdekleri, belleği, bir Flutter SDK’sının erişilebilir olup olmadığını ve platformunun hangi sandbox arka ucuna sahip olduğunu bildirir. Sunucu işleri bunlara göre yerleştirir; bunları siz yapılandırmazsınız. Bir worker bağlantıyı kaybederse kiralaması sona erer ve iş başka yerde yeniden denenir.
 
 ## İlgili kılavuzlar
 
 - [Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/)
-- [Uzak bir sunucuya bağlanma](/tr-TR/kilavuz/nasil-yapilir/uzak-sunucuya-baglanma/)
 - [Bir cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/)
 
 ## İlgili kavramlar

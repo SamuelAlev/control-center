@@ -2,19 +2,15 @@
 title: Ügynökök párhuzamos futtatása
 description: Indítson egyszerre több ügynököt, és akadályozza meg, hogy a munkájuk ütközzön.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok
-sourceHash: a14be769d17ca7bcc63fc1c9c22645a1127209a5
+sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
 ---
-
-Ez az útmutató bemutatja, hogyan futtathat egyszerre több ügynököt anélkül, hogy felülírnák egymás munkáját.
 
 ## Az elszigetelés egysége a tér, nem az ügynök
 
-Amikor egy térben munka indul, a Control Center regisztrált repónként egy copy-on-write checkoutot hoz létre a tér saját gyökere alatt, a munkaterület ágsablonjából származtatott ágon. A tér minden ügynöke ezután saját overlay-munkakönyvtárat kap — az overlayek azonban **megosztják** a tér `repos/` könyvtárát.
+Minden tér a saját ágán lévő, copy-on-write munkapéldányt kap a tárolóiból.
 
-Tehát:
-
-- Két ügynök **különböző térben** különböző checkoutokban, különböző ágakon dolgozik. Ez valódi elszigetelés.
-- Két ügynök ugyanabban a **térben** ugyanabban a checkoutban, ugyanazon az ágon dolgozik. Az overlayek útvonalai eltérnek, így az indítási útvonalzár (amely csak akkor sorosítja a futtatásokat, amikor azonos munkakönyvtárat kérnek) sem sorosítja őket. Egyszerre írhatják ugyanazokat a fájlokat.
+- Két ügynök **különböző térben** különböző checkoutokban, különböző ágakon dolgozik.
+- Két ügynök ugyanabban a **térben** ugyanabban a checkoutban, ugyanazon az ágon dolgozik. Egyszerre írhatják ugyanazokat a fájlokat.
 
 Ebből az a szabály következik: **egy párhuzamos feladathoz egy tér.**
 
@@ -22,9 +18,6 @@ Ebből az a szabály következik: **egy párhuzamos feladathoz egy tér.**
 
 1. Nyisson egy teret az A ügynökkel, és küldjön neki egy feladatot.
 2. Nyisson egy második teret a B ügynökkel, és küldjön neki egy másik feladatot.
-3. Mindkettő azonnal elindul, mindegyik a saját terének checkoutjában, a saját ágán.
-
-Ezt a receptet használja, amikor az ügynökök fájlokat fognak szerkeszteni.
 
 ## Közös munka egy térben — több említés
 
@@ -38,49 +31,35 @@ Mindkét ügynök párhuzamosan indul, és ugyanabba a térbe streamel, feladó 
 
 ## Szétágazás pipeline-ból
 
-A beépített `pr_review` sablon a szétágazás szállított példája: több átnéző csomópont fut egyidejűleg egyetlen triggerből, és egy **Consolidate (join)** csomópont egyetlen jelentésbe vonja össze a megállapításaikat. Futtassa a pipeline-ok képernyőjéről, és minden átnéző párhuzamosan indul el.
-
-A pipeline-szerkesztő elrejti a terminális őrszemet, és úgy köti át, hogy minden élő nyelőre várjon, amikor hozzáad vagy összeköt egy lépést, így a saját maga által rajzolt ágak is lefutnak.
+A beépített `pr_review` pipeline a szétágazás szállított példája: több átnéző csomópont fut egyidejűleg egyetlen triggerből, és egy **Consolidate (join)** csomópont egyetlen jelentésbe vonja össze a megállapításaikat. Futtassa a pipeline-ok képernyőjéről, és minden átnéző párhuzamosan indul el. Saját pipeline megrajzolásához lásd: [Pipeline létrehozása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/).
 
 :::caution[Egy jegy hozzárendelése semmit nem indít el]
-Ha egy jegyet egy ügynökhöz rendel, az a tulajdonjogot rögzíti. Nincs jegykiosztó — a `TicketAssigned` auditjelzés, és nem indul belőle munka. Az egyetlen kivétel a _csapathoz_ rendelt jegy, amely felébreszti a csapat vezetőjét.
+Egy jegy ügynökhöz rendelése a tulajdonjogot rögzíti. Az egyetlen kivétel a _csapathoz_ rendelt jegy, amely felébreszti a csapat vezetőjét.
 :::
 
 ## Nézze, ahogy futnak
 
-A **Megfigyelhetőség → Élő** (oldalsáv lábléce → Megfigyelhetőség, majd az Élő lap) a munkaterület ügynöknévsorát mutatja, másodpercenként frissülve: állapot (fut / tétlen / parkolva / megszakítva), hogy éppen mit tesz az egyes ügynök, a legutóbbi futtatásához tartozó tokenek és költség, valamint egy leállításvezérlő egy futó folyamathoz. A leállításvezérlő csak azokban a munkaterületekben futó élő ügynökfuttatásokat állítja le, amelyeknek Ön tagja; a szerver tulajdonosa bármelyiket leállíthatja. Egy sor kijelölése dokkolja az élő átiratfiókot.
-
-A **Beállítások → Munkaterület → Ügynökök** ugyanezt a névsort mutatja egy másik, figyelemközpontú állapotszókészlettel, amely az egyes ügynökök futtatási előzményeiből származik — fut, blokkolva, sikertelen, tétlen, még nem futott —, úgy rendezve, hogy minden figyelmet igénylő elem a tetejére kerüljön. Minden ügynök **Naplók** lapja a saját futtatási előzményeit tartalmazza.
-
-Mindkét felület az aktív munkaterületre korlátozódik.
+A **Megfigyelhetőség → Élő** lapon látható a munkaterület ügynökeinek élő állapota, az, hogy mindegyik éppen mit csinál, a tokenek és a költségek, valamint egy gomb a leállításukhoz.
 
 ## Konfliktusok kezelése
 
-A tereken át nézve minden tér a saját ágán van, így az ütközés közönséges Git merge-konfliktusként jelenik meg, amikor egyesíti a második pull requestet. Ugyanúgy oldja fel, ahogy bármely más merge-konfliktust feloldaná.
+A tereken át nézve minden tér a saját ágán van, így az ütközés közönséges Git merge-konfliktusként jelenik meg, amikor összefésüli a második pull requestet.
 
-Egy térben belül nincs ághatár és nincs zár: az ügynökök élőben ugyanazokat a fájlokat írják, és a vesztes egyszerűen felülíródik. Ha azon kapja magát, hogy két ügynök szerkesszen egy térben, ossza inkább két térre a munkát.
+Egy térben belül nincs ághatár és nincs zár: az ügynökök élőben ugyanazokat a fájlokat írják, és a vesztes egyszerűen felülíródik.
 
 Az ütközések csökkentésére mindkét esetben:
 
 - Adjon minden ügynöknek külön hatókört — más fájlokat, más modulokat.
 - A kódgráf segítségével ellenőrizze, mit érint egy módosítás, mielőtt elindítja. Lásd: [Kód keresése a kódgráffal](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodkereses/).
-- Nézze át és egyesítse haladéktalanul minden ügynök pull requestjét.
 
-## Erőforrás-megfontolások
-
-Minden futó ügynök a következőkkel jár:
-
-- Egy tér checkoutja — elhanyagolható lemezterületen, amíg a copy-on-write elérhető; Windowson egy `git worktree`. Az a fájlrendszer, amely nem tud reflinket, a létrehozást hiúsítja meg a másolás helyett.
-- Egy folyamat a szerver hosztján
-- Modelltokenek, amelyek ügynökönként halmozódnak
-
-A költségek a **Megfigyelhetőség → Betekintések** alatt jelennek meg. Vegye figyelembe, hogy egy szokásos interaktív körnek nincs költési korlátja; arról a két parancsról, amelyeknek van, a [Költségek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/) oldalon olvashat.
+Minden futó ügynök a saját modelltokenjeit használja el, és egy szokásos interaktív körnek nincs költési korlátja. Lásd: [Költségek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/).
 
 ## Kapcsolódó útmutatók
 
 - [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
 - [Ügynökcsapat felépítése](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynokcsapat-felepitese/)
 - [Költségek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
+- [Megfigyelhetőség olvasása](/hu-HU/kezikonyv/gyakorlati-utmutatok/megfigyelhetoseg/)
 - [Repók hozzáadása munkaterülethez](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/)
 
 ## Kapcsolódó fogalmak

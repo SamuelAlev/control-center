@@ -2,13 +2,10 @@
 title: Kết nối Google Calendar
 description: Kết nối Google Calendar với một không gian làm việc, quản lý nhiều tài khoản và kết nối lại khi đăng nhập hết hạn.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-lich
-sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
+sourceHash: 47569c6debc3f4a12ce801ec2bc43902178c8850
 ---
 
-Hướng dẫn này chỉ cho bạn cách kết nối Google Calendar với một không gian làm
-việc. Việc này diễn ra theo từng không gian làm việc và theo từng thành viên: nó đồng
-bộ sự kiện của bạn cho không gian làm việc đó vào Control Center, nơi bạn cũng có thể trả lời lời mời, tạo, dời và xóa sự kiện. Xem
-[Lịch và lên lịch](/vi-VN/so-tay/khai-niem/lich/) để có bức tranh đầy đủ.
+Tài khoản lịch được gắn theo từng không gian làm việc và theo từng thành viên: nó đồng bộ các sự kiện của bạn cho không gian làm việc đó vào Control Center, nơi bạn cũng có thể trả lời lời mời, đặt lịch, dời và xóa sự kiện. Xem [Lịch và lên lịch](/vi-VN/so-tay/khai-niem/lich/) để có bức tranh đầy đủ.
 
 ## Điều kiện tiên quyết
 
@@ -32,64 +29,20 @@ Cách hoàn tất phụ thuộc vào bên chạy đăng nhập:
   đó vào hộp thoại, hoặc để trình duyệt mở Control Center qua liên kết `control-center://`
   và bỏ qua việc gõ mã
 
-Các sự kiện của bạn bắt đầu được đồng bộ ngay. Máy chủ, chứ không phải thiết bị của
-bạn, hoàn tất trao đổi này và giữ thông tin xác thực.
-
-Tài khoản chỉ được kết nối **với không gian làm việc đang hoạt động**, và nó thuộc về
-bạn: hai thành viên cùng kết nối một địa chỉ Google sẽ có hai tài khoản tách biệt. Chuyển
-không gian làm việc, bạn sẽ thấy lịch của không gian làm việc đó thay vào.
-
-Luồng kết nối yêu cầu `calendar.events` và `calendar.calendarlist.readonly` cùng `openid email`, bất kể máy khách nào chạy nó. Một tài khoản đã kết nối trước khi Control Center có thể ghi lên Google chỉ có phạm vi chỉ đọc; nó sẽ yêu cầu bạn kết nối lại, và đăng nhập mới sẽ cấp phần còn lại.
+Các sự kiện của bạn bắt đầu đồng bộ ngay lập tức, và sau đó cứ mỗi hai phút một lần. Lặp lại các bước để thêm một tài khoản Google khác; mọi tài khoản đều gộp vào cùng các chế độ xem. Ẩn một lịch mà bạn không muốn xem trong thanh bên của lịch.
 
 ## Tạo, dời, trả lời và xóa sự kiện
 
 - **Tạo sự kiện:** trong chế độ xem tuần hoặc ngày, kéo qua lưới thời gian để vẽ khoảng thời gian (trong chế độ xem tháng, kéo qua các ngày để tạo sự kiện cả ngày). Một thẻ mở bên cạnh với tiêu đề, giờ, khách mời, liên kết Google Meet, địa điểm, mô tả và lịch để tạo sự kiện. **Lưu** sẽ tạo sự kiện trên Google và mở nó. Nút **+** trong tiêu đề lịch mở cùng thẻ đó cho mốc 15 phút trống tiếp theo. Nhấn Escape để bỏ
-- **Dời sự kiện:** kéo sự kiện sang giờ hoặc ngày khác, hoặc kéo mép dưới để đổi giờ kết thúc. Sự kiện sẽ mở ra khi Google nhận giờ mới; nếu Google từ chối, sự kiện trở về vị trí cũ. Bạn chỉ dời được sự kiện của chính mình và các sự kiện bạn tổ chức; lời mời ở nguyên chỗ người tổ chức đặt
+- **Dời sự kiện:** kéo nó sang giờ hoặc ngày khác, hoặc kéo mép dưới để đổi giờ kết thúc. Nếu Google từ chối, sự kiện trở về vị trí cũ. Bạn có thể dời các sự kiện của chính mình và những sự kiện bạn tổ chức; một lời mời vẫn ở đúng chỗ người tổ chức đã đặt nó
 - **Trả lời lời mời:** mở sự kiện và chọn **Có**, **Có thể** hoặc **Không**
-- **Xóa sự kiện:** mở sự kiện và nhấp biểu tượng thùng rác. Xác nhận cho biết ai bị ảnh hưởng: khách được thông báo rằng một sự kiện bạn tổ chức đã bị hủy, còn xóa một lời mời chỉ gỡ nó khỏi lịch của bạn. Xóa một lần xuất hiện của sự kiện lặp lại sẽ giữ nguyên phần còn lại của chuỗi
+- **Xóa sự kiện:** mở nó và nhấp biểu tượng thùng rác. Hộp xác nhận cho biết ai bị ảnh hưởng: khách được thông báo rằng một sự kiện bạn tổ chức đã bị hủy, còn xóa một lời mời chỉ gỡ nó khỏi lịch của bạn
 
-Khách nhận được thư mời, cập nhật hoặc hủy của chính Google. Bạn chỉ có thể tạo sự kiện trên các lịch mà tài khoản của bạn được phép ghi, và chỉ bằng tài khoản của chính bạn: lịch đã kết nối của thành viên khác không bao giờ được đề xuất. Việc dời một lần xuất hiện của sự kiện lặp lại cũng giữ nguyên phần còn lại của chuỗi.
-
-## Đồng bộ diễn ra thế nào
-
-**Máy chủ** nắm lịch quét: nó quét tài khoản đã kết nối của mọi không gian làm
-việc hai phút một lần và ghi sự kiện vào cơ sở dữ liệu của không gian làm việc.
-Máy khách không bao giờ nói chuyện với Google — chúng đọc những gì máy chủ đã
-ghi.
-
-Lần quét là tăng dần. Lần chạy đầu tiên cho mỗi lịch tải một cửa sổ trượt
-(90 ngày về trước, 90 ngày tới) và ghi lại token đồng bộ của Google; các lần sau
-trình token đó ra và chỉ nhận những gì đã thay đổi, nhờ vậy nhịp hai phút mới
-chấp nhận được. Cửa sổ được neo lại bằng một lần đồng bộ đầy đủ mỗi 24 giờ và
-mỗi khi Google vô hiệu hóa token.
-
-Chỉ cửa sổ đó được lưu trữ. Mỗi ngày một lần, máy chủ xóa các sự kiện nằm ngoài
-cửa sổ, trừ sự kiện đã được liên kết với một cuộc họp được ghi lại. Khi bạn mở
-một tháng nằm ngoài cửa sổ, máy chủ sẽ tải tháng đó từ Google cho các tài khoản
-của chính bạn, nên các tháng trước và sau vẫn hiển thị; chỉ là cần một lúc để
-chúng xuất hiện.
-
-Thông tin xác thực nằm ở phía máy chủ trong `secrets.json` dưới thư mục dữ liệu của
-máy chủ, được ghi với quyền chỉ chủ sở hữu (`0600`) — không nằm trong keychain của hệ
-điều hành và không bao giờ nằm trên thiết bị máy khách. Một đăng nhập qua Connect chỉ
-lưu một niêm phong thông tin xác thực mà Connect mở được cho riêng máy chủ này; access
-token của nó chỉ nằm trong bộ nhớ của máy chủ.
-
-## Kết nối nhiều tài khoản
-
-Một không gian làm việc có thể kết nối nhiều tài khoản Google (chẳng hạn tài
-khoản công việc và tài khoản cá nhân). Lặp lại bước kết nối cho từng tài khoản;
-sự kiện của chúng được gộp vào cùng các chế độ xem tháng / tuần / lịch trình.
-Mỗi tài khoản đồng bộ và làm mới độc lập, và mỗi tài khoản có thể được ngắt kết
-nối riêng.
+Dời hoặc xóa một lần xuất hiện của sự kiện lặp lại sẽ giữ nguyên phần còn lại của chuỗi. Khách nhận email của chính Google.
 
 ## Kết nối lại một tài khoản đã hết hạn
 
-Nếu Google vô hiệu hóa vĩnh viễn đăng nhập của một tài khoản (phiên bị thu hồi hoặc
-hết hạn từ lâu), quá trình đồng bộ dừng lại và Control Center hiện banner
-**Kết nối lại** trên lịch, kèm một thông báo trên máy tính để bàn. Nhấp
-**Kết nối lại** và đăng nhập lần nữa; banner sẽ biến mất ở lần đồng bộ thành
-công kế tiếp.
+Nếu Google vô hiệu hóa vĩnh viễn đăng nhập của một tài khoản (phiên bị thu hồi hoặc đã hết hạn từ lâu), quá trình đồng bộ dừng lại và Control Center hiện banner **Kết nối lại** trên lịch, cùng một thông báo **Lịch đã ngắt kết nối**. Nhấp **Kết nối lại** và đăng nhập lần nữa; banner sẽ biến mất ở lần đồng bộ thành công kế tiếp.
 
 Banner tương tự cũng xuất hiện khi máy chủ này không còn dùng được đăng nhập: chủ máy
 chủ đã đổi máy chủ Connect hoặc xoay khóa Connect, máy khách Google riêng của máy chủ
@@ -102,39 +55,35 @@ Từ thanh bên của lịch (hoặc **Cài đặt → Bạn → Hồ sơ**), nh
 
 ## Tự mang theo client Google của bạn
 
-Chạy client Google riêng khi bạn chọn **Dùng ứng dụng của riêng tôi**. Client của máy chủ chỉ áp dụng khi đó: với Control Center Connect hoặc Connect tùy chỉnh, Connect chạy mọi làn, kể cả Google, và client của máy chủ vẫn được lưu nhưng không dùng. Để màn hình đồng ý hiển thị tên dự án của bạn trong khi máy chủ dùng Connect, hãy đặt không gian làm việc vào ứng dụng riêng của nó và cấp cho nó một client riêng ([bên dưới](#cấp-cho-một-không-gian-làm-việc-client-google-riêng)); điều này áp dụng bất kể chế độ của máy chủ.
+Client của chính máy chủ chỉ áp dụng khi chủ sở hữu máy chủ chọn **Dùng ứng dụng của riêng tôi**. Với Connect, Connect chạy đăng nhập Google và client của máy chủ vẫn được lưu nhưng không dùng. Để màn hình đồng ý hiển thị tên dự án của bạn trong khi máy chủ dùng Connect, hãy cấp cho một không gian làm việc client riêng của nó ([bên dưới](#cấp-cho-một-không-gian-làm-việc-client-google-riêng)).
 
 1. Trong [Google Cloud Console](https://console.cloud.google.com/apis/credentials), bật **Google Calendar API** và cấu hình **OAuth consent screen**, thêm các phạm vi `calendar.events`, `calendar.calendarlist.readonly`, `openid` và `email`. Khi app chưa được xác minh, hãy thêm chính bạn làm **test user**.
 2. Tạo một **OAuth client ID** với loại ứng dụng **Web application**.
 3. Thêm URI chuyển hướng được phép `<server origin>/oauth/google/callback`. **Cài đặt → Máy chủ → Đăng nhập một lần → Ứng dụng nhà cung cấp → Google** hiển thị URL chính xác dưới **URL callback**; hãy sao chép nguyên văn.
 4. Dán **Client id** và **Client secret** vào cùng khối Google đó, hoặc đặt chúng trong tệp `.env` của máy chủ dưới dạng `GOOGLE_OAUTH_CLIENT_ID` và `GOOGLE_OAUTH_CLIENT_SECRET`.
 
-Máy chủ từ chối khởi động khi `GOOGLE_OAUTH_CLIENT_SECRET` được export trong môi trường
-tiến trình của nó; hãy giữ nó trong tệp `.env` (trong Docker, gắn nó tại `/app/bin/.env`).
-Secret không bao giờ rời khỏi máy chủ: không có phản hồi RPC nào mang nó theo. Một
-client id thiếu secret là một thiết lập chưa hoàn tất, và đăng nhập Google bị từ chối cho
-đến khi cả hai được đặt.
+Máy chủ từ chối khởi động khi `GOOGLE_OAUTH_CLIENT_SECRET` được export trong môi trường tiến trình của nó; hãy giữ nó trong tệp `.env` (trong Docker, gắn nó tại `/app/bin/.env`). Một client id không có secret là thiết lập chưa hoàn tất, và đăng nhập Google bị từ chối cho đến khi cả hai được đặt.
 
 Đổi sang một client khác sẽ đăng xuất mọi người khỏi Google Calendar: một đăng nhập thuộc
 về client đã cấp nó.
 
 ## Cấp cho một không gian làm việc client Google riêng
 
-Một không gian làm việc có thể kết nối Google Calendar qua một client riêng thay vì client của máy chủ. Chỉ quản trị viên hoặc chủ sở hữu của không gian làm việc mới có thể thiết lập.
+Chỉ quản trị viên hoặc chủ sở hữu không gian làm việc mới có thể thiết lập điều này.
 
 1. Tạo client Google loại **Web application** như ở bước 1 và 2 phía trên
 2. Vào **Cài đặt → Không gian làm việc → Tích hợp**. Trên thẻ **Control Center Connect**, chọn **Dùng ứng dụng của riêng tôi** và nhấn **Áp dụng**
 3. Dưới **Lịch**, thẻ **ứng dụng Google Calendar** xuất hiện. Thêm URI chuyển hướng mà thẻ hiển thị dưới **URL callback** vào client, nguyên văn
 4. Dán **Id client** và **Bí mật client**
 
-Các tài khoản lịch được kết nối trong không gian làm việc này khi đó đi qua client đó, bất kể máy chủ đăng nhập người dùng bằng cách nào. Nó không bao giờ rơi về client của máy chủ hay Connect: cho đến khi cả hai trường được đặt, Google Calendar tắt trong không gian làm việc này và thẻ sẽ cho biết còn thiếu gì. Bí mật không bao giờ rời khỏi máy chủ.
+Các tài khoản lịch được kết nối trong không gian làm việc này sẽ đi qua client đó, bất kể máy chủ đăng nhập người dùng bằng cách nào. Cho đến khi cả hai trường được đặt, Google Calendar tắt trong không gian làm việc này và thẻ sẽ cho biết còn thiếu gì.
 
-**Dùng ứng dụng của riêng tôi** áp dụng cho mọi nhà cung cấp cùng lúc: GitHub, Linear và tìm GIF cũng chỉ chạy trên ứng dụng riêng của không gian làm việc. Đổi ứng dụng đăng nhập của không gian làm việc, hoặc đổi id client của không gian làm việc, sẽ đánh dấu mọi tài khoản Google trong không gian làm việc này để kết nối lại. Các trường đã lưu được giữ lại khi không gian làm việc chuyển sang lựa chọn khác, nhưng chỉ được dùng dưới **Dùng ứng dụng của riêng tôi**. Các không gian làm việc khác trên máy chủ không bị ảnh hưởng.
+**Dùng ứng dụng của riêng tôi** áp dụng cho mọi nhà cung cấp cùng lúc: GitHub, Linear và tìm GIF cũng chỉ chạy trên ứng dụng riêng của không gian làm việc. Đổi ứng dụng đăng nhập của không gian làm việc, hoặc đổi client id của nó, sẽ đánh dấu mọi tài khoản Google trong không gian làm việc này để kết nối lại. Các không gian làm việc khác trên máy chủ không bị ảnh hưởng.
 
 ## Xử lý sự cố
 
 | Triệu chứng | Nguyên nhân có thể |
-| --- | --- |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | **Kết nối Google Calendar** báo đăng nhập chưa được thiết lập | Máy chủ không có máy khách Google riêng cũng không có Connect. Chủ máy chủ chọn một trong hai trong **Cài đặt → Máy chủ → Đăng nhập một lần** |
 | Google hiển thị `redirect_uri_mismatch` | Chuyển hướng đăng ký trên client không khớp chính xác với giá trị **URL callback**, hoặc URL công khai của máy chủ đã thay đổi |
 | `invalid_client` từ Google | Id và secret đến từ hai client khác nhau, hoặc client đã bị xóa |

@@ -28,9 +28,10 @@ String yourAccountEntry(
 /// profile (You → Profile).
 ///
 /// The workspace page holds what the workspace decides; a person's sign-ins
-/// are theirs and are managed on their profile. This line is the bridge:
-/// it answers "am I connected here?" where the workspace setup sits, without
-/// putting the controls back on a page whose changes affect everyone.
+/// are theirs and are managed on their profile. This line is the bridge, and
+/// it shows only while the reader has something to fix there (nothing
+/// connected, or a grant that stopped working): a working account says
+/// nothing on a page that is not about it.
 ///
 /// The whole line is the link. It says so with its hover wash and cursor,
 /// not a chevron, like every settings row that opens elsewhere.
@@ -40,7 +41,6 @@ class YourAccountLine extends StatelessWidget {
     super.key,
     required this.workspaceId,
     required this.status,
-    this.attention = false,
   });
 
   /// The workspace settings were opened from, which the destination keeps.
@@ -49,10 +49,6 @@ class YourAccountLine extends StatelessWidget {
   /// The reader's account(s) for this group, already localized: entries
   /// built with [yourAccountEntry], or a sentence saying there are none.
   final String status;
-
-  /// Whether the reader has something to fix (nothing connected, or a grant
-  /// that stopped working). Tints the glyph; [status] says what in words.
-  final bool attention;
 
   @override
   Widget build(BuildContext context) {
@@ -79,11 +75,7 @@ class YourAccountLine extends StatelessWidget {
         child: ExcludeSemantics(
           child: Row(
             children: [
-              Icon(
-                AppIcons.userRound,
-                size: 14,
-                color: attention ? t.fgWarningPrimary : t.fgTertiary,
-              ),
+              Icon(AppIcons.userRound, size: 14, color: t.fgWarningPrimary),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text.rich(

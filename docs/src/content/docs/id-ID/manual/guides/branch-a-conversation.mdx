@@ -2,16 +2,10 @@
 title: Cabangkan percakapan
 description: Coba pendekatan lain dari titik yang lebih awal tanpa kehilangan yang sudah Anda punya, lalu fork atau ekspor apa yang ingin Anda simpan.
 slug: id-ID/panduan-pengguna/panduan-praktis/cabangkan-percakapan
-sourceHash: 2c64e4e499d6095eca7ee38ee3fbe490210ee4ec
+sourceHash: 376708fd513e2fc214383b1e05caece508b55e59
 ---
 
-Panduan ini menunjukkan cara kembali ke titik yang lebih awal dalam sebuah percakapan dan membawanya ke arah lain — sambil tetap menyimpan jalur yang Anda tinggalkan.
-
-## Satu hal yang perlu diketahui
-
-**Pencabangan tidak menulis apa pun.** Percakapan adalah pohon pesan dengan penunjuk di ujungnya, dan kembali ke belakang berarti menggerakkan penunjuk itu. Tidak ada yang dihapus, tidak ada yang disembunyikan, dan beralih kembali hanyalah menggerakkan penunjuk sekali lagi.
-
-Itulah sebabnya menyunting prompt dan menjalankannya ulang aman di sini: jawaban yang sedang Anda bandingkan masih ada.
+**Pencabangan tidak menulis apa pun.** Percakapan adalah pohon pesan dengan penunjuk di ujungnya, dan kembali ke belakang memindahkan penunjuk itu.
 
 ## Lihat cabangnya
 
@@ -19,12 +13,10 @@ Itulah sebabnya menyunting prompt dan menjalankannya ulang aman di sini: jawaban
 /tree
 ```
 
-Penjelajah mencantumkan setiap pesan, menjorok pada setiap percabangan, dengan jalur saat ini ditandai **Di cabang ini**. Percakapan yang tidak pernah bercabang ditampilkan sebagai daftar datar seperti biasanya — melihat penjelajah ini tidak memakan biaya apa pun sampai ada sesuatu yang perlu dinavigasi.
-
-Setiap baris menawarkan dua tindakan.
+Navigator mencantumkan setiap pesan, menjorok di setiap percabangan, dengan jalur saat ini ditandai **Di cabang ini**.
 
 | Tindakan                         | Efek                                                      |
-| -------------------------------- | --------------------------------------------------------- |
+| ------------------------------- | --------------------------------------------------------- |
 | **Lanjutkan dari sini**          | Menggerakkan penunjuk. Pesan Anda berikutnya dilanjutkan dari pesan itu. |
 | **Cabangkan ke percakapan baru** | Menyalin jalur hingga pesan itu ke percakapan baru.        |
 
@@ -35,48 +27,38 @@ Setiap baris menawarkan dua tindakan.
 3. **Lanjutkan dari sini.**
 4. Ketik prompt baru.
 
-Lanjutan yang lama masih ada di pohon; `/tree` sekarang akan menampilkan dua jalur dari titik itu, dan Anda dapat bebas beralih di antara keduanya.
-
-:::note[Jalur yang Anda tinggalkan masih ada]
-Pencabangan tidak menyembunyikan atau menghapus apa pun. `/tree` mencantumkan setiap jalur, menandai jalur saat ini **Di cabang ini**, dan di situlah Anda beralih.
-:::
-
 ## Fork: bawa ke arah lain
 
-Fork menyalin jalur ke **percakapan baru** di space yang sama. Gunakan ini ketika kedua arah akan terus menyimpang dan Anda ingin keduanya berdampingan alih-alih beralih.
-
-Salinan itu memiliki id pesan yang baru. Dua percakapan yang berbagi baris akan saling memperlihatkan pesan berikutnya, dan itulah tepatnya yang ingin dicegah oleh fork.
+Percabangan menyalin jalur ke dalam **percakapan baru** di space yang sama.
 
 ## Pengembalian versus pencabangan
 
-Keduanya alat yang berbeda dan perbedaannya penting.
-
 |                      | Kembalikan                                        | Cabang                          |
-| -------------------- | ------------------------------------------------- | ------------------------------- |
+| ------------------- | -------------------------------------------------- | ------------------------------- |
 | Pesan-pesan setelahnya | Disembunyikan dari transkrip                      | Masih terlihat di `/tree`       |
 | **Worktree**-nya     | Dikembalikan ke snapshot giliran itu              | Tidak disentuh                  |
 | Batalkan             | **Batalkan pengembalian** memulihkan batch tersebut | Gerakkan penunjuk kembali      |
 
-Pengembalian adalah yang Anda inginkan ketika agen mengubah *file* yang ingin Anda pulihkan. Pencabangan adalah yang Anda inginkan ketika percakapan menempuh arah yang salah tetapi file-nya baik-baik saja.
-
-Mengembalikan juga menggerakkan ujung cabang, sehingga pesan Anda berikutnya dilanjutkan dari tempat yang benar, bukan dari ekor yang sudah tidak dapat dilihat siapa pun.
+Pengembalian adalah yang Anda inginkan ketika agen mengubah *file* yang ingin Anda pulihkan. Pencabangan adalah yang Anda inginkan ketika percakapan menempuh arah yang salah tetapi file-nya baik-baik saja. Kembalikan dari pesan dengan **Kembalikan ke sini**; menyunting salah satu pesan yang Anda kirim menawarkan jalur yang sama (**Kembalikan ke sana**); lihat [Chat dengan agen](/id-ID/panduan-pengguna/panduan-praktis/chat-dengan-agen/#sunting-pesan-yang-sudah-dikirim).
 
 ## Bawa keluar dari aplikasi
 
 ### `/export`
 
-Menulis **file HTML mandiri**: seluruh percakapan dengan kartu alat yang dapat dilipat yang menunjukkan apa yang diberikan ke setiap panggilan dan apa yang dikembalikannya. Tanpa stylesheet, tanpa skrip, tanpa host gambar — file ini berfungsi dari stik USB dan tetap berfungsi lima tahun lagi.
+Menulis **file HTML mandiri**: seluruh percakapan dengan kartu alat yang dapat dilipat yang menunjukkan apa yang diberikan ke setiap panggilan dan apa yang dikembalikannya.
 
 - **Desktop:** `Documents/ControlCenter/exports/`, diberi stempel waktu sehingga ekspor kedua tidak menimpa yang pertama.
 - **Web:** unduhan browser.
 
 ### `/dump`
 
-Menyalin transkrip ke papan klip sebagai markdown, dengan panggilan alat dalam blok yang dapat dilipat. Inilah yang sebaiknya Anda tempelkan ke issue.
+Menyalin transkrip ke papan klip sebagai markdown, dengan panggilan alat dalam blok yang dapat dilipat.
 
-Penalaran sengaja tidak disertakan: itu adalah ruang coretan model, dan laporan bug dibaca oleh manusia.
+## Panduan terkait
 
-## Terkait
+- [Chat dengan agen](/id-ID/panduan-pengguna/panduan-praktis/chat-dengan-agen/)
+- [Perintah slash](/id-ID/panduan-pengguna/referensi/perintah-slash/): `/tree`, `/export`, `/dump`
 
-- [Riwayat percakapan](/id-ID/panduan-pengguna/konsep/riwayat-percakapan/) — mengapa pohonnya hanyalah perpindahan penunjuk, dan apa yang sebenarnya dipulihkan saat melanjutkan
-- [Perintah slash](/id-ID/panduan-pengguna/referensi/perintah-slash/) — `/tree`, `/export`, `/dump`
+## Konsep terkait
+
+- [Riwayat percakapan](/id-ID/panduan-pengguna/konsep/riwayat-percakapan/): mengapa pohonnya hanyalah perpindahan penunjuk, dan apa yang sebenarnya dipulihkan saat melanjutkan

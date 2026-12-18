@@ -1,8 +1,8 @@
 ---
 title: Pipelines en automatisering
-description: Waarom pipelines planning en werk scheiden, wat een run daadwerkelijk start en welke van de ingebouwde sjablonen er direct werken.
+description: Waarom pipelines planning scheiden van werk, wat ze starten, waar hun agenten werken en welke ingebouwde pipelines standaard al actief zijn.
 slug: nl-NL/handleiding/concepten/pipelines
-sourceHash: 7dbf33c34398c6e55e8d706db7822a8a8d165756
+sourceHash: a575d482a5aab7ed922975f5936c12e1adbaf5ae
 ---
 
 Pipelines zijn de deterministische helft van Control Center. Een agent beslist wat
@@ -16,174 +16,59 @@ Ze bestaan om drie redenen: om een repetitief proces met meerdere stappen aan
 elkaar te rijgen, om meerdere agents na elkaar of parallel te coördineren en om te
 reageren op iets dat gebeurde zonder dat er een mens aanwezig was.
 
-## Sjablonen en runs
+## Pipelines en runs
 
-Een **sjabloon** (`PipelineDefinition`) is de declaratieve DAG: stappen,
-gedeclareerde invoer en configuratie. Het staat in de eigen database van de
-werkruimte. Een **run** (`PipelineRun`) is één uitvoering van dat sjabloon, met een
-muteerbare statusverzameling, kosten- en tokentotalen en de status per stap.
+Een **pipeline** is de graaf: stappen, gedeclareerde invoer en configuratie, opgeslagen in de werkruimte. Een **run** is één uitvoering ervan, met eigen status, kosten en status per stap. Runs overleven een herstart van de server en pikken op waar ze gestopt waren.
 
-Eén sjabloon heeft veel runs. Runs overleven een herstart: de engine laadt lopende
-runs opnieuw en pakt ze op waar ze gebleven waren.
-
-Twee vangnetten laten de hele run bewust mislukken in plaats van een stap te
-hervatten, omdat hervatten erger zou zijn dan stoppen:
-
-- Een stap die langer dan `suspendedStepTimeout` (standaard 24 uur) op `suspended`
-  staat, wacht op tickets die nooit een eindtoestand bereiken, en wordt daarom op
-  mislukt gezet om de run vrij te maken. De uitzondering is `extras['awaitApproval'] ==
-  true` — dat is de poort voor gedeeltelijke goedkeuring
-  `orchestration.awaitApproval`. `human.gate` valt niet onder de uitzondering.
-- Een stap die is gedeclareerd als `extras: {'idempotent': false}` en nog liep toen
-  de server stopte, heeft zijn neveneffect misschien al toegepast (een back-up van de
-  werkruimte, een worktree-opruiming). Opnieuw uitvoeren zou het dubbel kunnen toepassen, dus
-  zet de engine de stap op mislukt en laat hij de herkansing aan jou over.
+Twee vangnetten laten een run mislukken in plaats van hem te hervatten, omdat hervatten erger zou zijn dan stoppen: een stap die langer dan 24 uur is opgeschort (een goedkeuringspoort van een orkestratie, of een stap die een doel nastreeft, mag langer wachten), en een stap die als niet-idempotent is gemarkeerd, zoals een back-up, die liep toen de server stopte. Die opnieuw uitvoeren zou het neveneffect twee keer kunnen toepassen, dus de nieuwe poging is aan jou.
 
 ## Het kind bepaalt de planning, de body doet het werk
 
-Een stap heeft twee orthogonale delen, en juist doordat die gescheiden blijven, kan
-de engine klein blijven.
+Een stap heeft twee delen. Zijn **kind** bepaalt _wanneer_ hij mag draaien ten opzichte van de stappen ervoor: nadat ze allemaal zijn voltooid, nadat ze allemaal in elke status zijn afgerond, of als één tak die een router heeft gekozen. Zijn **body** is het _werk_: een agent aansturen, een script uitvoeren, een opmerking plaatsen. Veel nodes in de bibliotheek delen één body met verschillende presets. Zie [Pipelinestappen](/nl-NL/handleiding/referentie/pipeline-stappen/) voor beide catalogi.
 
-Het **kind** (`StepKind`) vertelt de engine _wanneer_ een stap uitvoerbaar wordt ten
-opzichte van zijn voorgaande stappen — dat is het enige wat de scheduler hoeft te
-weten. Er zijn er zes: `trigger`, `listen`, `join`, `router`, `forEach` en
-`terminal`. De **body** (`bodyKey`) is het _werk_ dat de stap uitvoert zodra hij is
-ingepland. Bodies zijn closures die bij het starten van de server op sleutel worden
-geregistreerd, zodat veel stappen van verschillende kinds één body kunnen delen:
-bijvoorbeeld meerdere `listen`-stappen die allemaal `conversation.promptAgent`
-uitvoeren.
+## Waar agenten werken
 
-Omdat de planningssemantiek in zes kinds zit, kan de catalogus met gedragingen
-groeien zonder dat iemand de scheduler aanraakt. Zie
-[Pipeline-stapsoorten](/nl-NL/handleiding/referentie/pipeline-stappen/) voor de
-volledige catalogus van kinds, bodies en hun configuratie.
+Agentstappen openen nooit een eigen gesprek. Een stap **Open conversation** opent één ruimte voor de run, met de repositories die hij uitcheckt, en de agentstappen daarna voegen zich bij die ruimte. Elke agentstap werkt in zijn eigen benoemde gesprek daar (stappen met dezelfde naam delen er één), zodat een fan-out van reviewers één checkout deelt terwijl elk een leesbare draad houdt. Een stap kan ook naar een bestaande ruimte verwijzen.
 
-Twee gevolgen van het registerontwerp zijn de moeite waard om te kennen voordat je
-met de hand een sjabloon schrijft:
-
-- Een stap waarvan de `bodyKey` niet is geregistreerd, geeft een **waarschuwing bij
-  het laden van het sjabloon** en wordt daarna nooit uitgevoerd. Tijdens runtime
-  mislukt er niets luidruchtig. `trigger`- en `terminal`-stappen vallen niet onder
-  die waarschuwing: de trigger voert nog steeds de no-op-body `pipeline.trigger`
-  uit, zodat luisteraars stroomafwaarts worden geactiveerd; een `terminal`-stap
-  heeft geen body en is een sentinel voor de scheduler.
-- Sleutels in de `extras`-map van een node moeten **exact overeenkomen en worden
-  anders stil genegeerd**. Alleen `extras['spaceId']` plaatst het werk van een
-  agentstap in een bestaand gesprek. `extras['mode']` (`chat` / `plan` / `review`)
-  wordt gelezen op de node die de ruimte *opent* (`messaging.createSpace`,
-  standaard `review`) — een latere agentstap kan de rechten van een gesprek waaraan
-  hij is toegetreden niet opnieuw instellen. Elke andere spelling van een van beide
-  sleutels wordt genegeerd.
+De modus van de ruimte geldt voor elk gesprek erin, tenzij een stap er een eigen modus aan geeft: een onderzoeksstap kan alleen-lezen blijven naast een stap die commit.
 
 ## Status en gegevensstroom
 
-Stappen roepen elkaar niet aan. Ze lezen van en schrijven naar een gedeelde
-statusverzameling op de run: een stap leest zijn invoer op sleutel, voert uit en
-schrijft zijn uitvoer terug onder zijn eigen `outputKey`. Een `StateReducer` voegt
-gelijktijdige schrijfacties samen wanneer parallelle takken dezelfde sleutel raken,
-en een `TemplateRenderer` vervangt `{{...}}`-placeholders in prompts en scripts door
-waarden uit diezelfde status.
+Stappen roepen elkaar niet aan. Ze lezen van en schrijven naar een gedeelde statusverzameling op de run: een stap leest zijn invoer op sleutel, voert uit en schrijft zijn uitvoer terug onder zijn eigen uitvoersleutel. Wanneer parallelle takken dezelfde sleutel raken, voegt de reducer van de stap de schrijfacties samen, en worden `{{...}}`-placeholders in prompts en scripts gevuld uit diezelfde status.
 
 Daarom kun je een pipeline achteraf inspecteren — de statusverzameling vertelt het
 hele verhaal van de run.
 
 ## Wat een run start
 
-Rijen in `PipelineTrigger` verklaren wanneer een sjabloon automatisch start. Er zijn
-vier soorten:
+Een pipeline start met de hand (een trigger **Handmatige uitvoering** zet hem op de runpagina), volgens een schema, bij een inkomende webhook, of bij een van de 24 [domeingebeurtenissen](/nl-NL/handleiding/referentie/domeingebeurtenissen/), zoals een samengevoegde pull request of een toegewezen ticket. Elke trigger is een eigen startnode, zodat een handmatige run en een geplande run verschillende paden naar hetzelfde werk kunnen nemen.
 
-| Trigger          | Start een run wanneer                                                                                                              |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| **Domeingebeurtenis** | Een overeenkomende [domeingebeurtenis](/nl-NL/handleiding/concepten/domeingebeurtenissen/) treedt op — bijvoorbeeld `PullRequestPublished` of `TicketAssigned` |
-| **Schema**       | Een cron- of intervaluitdrukking is aan de beurt                                                                                   |
-| **Handmatig**    | Je voert de pipeline met de hand uit; doordat er een ingeschakelde handmatige trigger is, verschijnt het sjabloon in de runkiezer |
-| **Webhook**      | Een extern systeem doet een POST naar `/webhooks/<token>` op de HTTP-poort van de server                                           |
+Een run die door een schema, webhook of gebeurtenis is gestart, heeft niemand achter zich, dus hij handelt namens de werkruimte en niet namens een persoon. Daarom heeft het inschakelen van zo'n trigger een werkruimtebeheerder nodig, tenzij elke stap die hij bereikt alleen routeert, wacht op een persoon, een bericht of melding plaatst, of code indexeert.
 
-Gebeurtenistriggers vormen een gesloten verzameling: de dispatcher kent 16
-gebeurtenistypen en biedt ze aan in de kiezer (`EventPayloadMapper.knownEventTypes`)
-en niets anders kan een pipeline starten. Veertien van die 16 hebben een
-payload-mapping. Twee ervan — `TicketCreated` en `TicketStatusChanged` — hebben er
-geen, dus een trigger op een van beide staat ingeschakeld en gaat nooit af. Zie
-[Domeingebeurtenissen](/nl-NL/handleiding/concepten/domeingebeurtenissen/) voor de
-volledige lijst.
+Pipelines schrijven alleen vanaf de server naar GitHub: de stap **Post PR comment** plaatst opmerkingen, en een agentstap pusht en opent pull requests via de gateway van zijn run. Het GitHub-token van een scriptstap kan alleen lezen. Geen stap voegt samen; dat doet een persoon. Op Control Center Connect kan een run die niemand heeft gestart, zoals `ticket_to_pr` die wordt geactiveerd door **Ticket toegewezen**, niet pushen of een pull request openen.
 
-Het webhooktoken doet tegelijk dienst als het HMAC-geheim: de header
-`X-Hub-Signature-256: sha256=<hex>` van het verzoek wordt geverifieerd tegen
-`HMAC-SHA256(body, token)`, niet-geverifieerde leveringen worden geweigerd en
-kunnen niet opnieuw worden afgespeeld, en duplicaten worden weggegooid op
-`dedupe_key`. Omdat triggerrijen uniek zijn op (werkruimte, gebeurtenistype,
-sjabloon), kan een sjabloon hooguit één webhooktrigger en één trigger per type
-domeingebeurtenis bevatten.
+## Ingebouwde pipelines
 
-De ingebouwde sjablonen worden gezaaid met hun **handmatige en gebeurtenistriggers
-ingeschakeld** en hun **schematriggers uitgeschakeld**, dus een terugkerende sweep
-zet je altijd zelf aan.
+Elke werkruimte krijgt veertien ingebouwde pipelines. Ze zijn alleen-lezen: wil je er één wijzigen, dupliceer hem en bewerk de kopie. Hun triggers blijven van jou om aan of uit te zetten, opnieuw in te plannen of te filteren, en die keuzes blijven bewaard bij updates.
 
-## De sjablonen die uitgeschakeld worden geleverd
+- Altijd aan, kan niet worden uitgezet: **PR-review** (`pr_review`), **Vergadersamenvatting** (`meeting_summary`), **Repositorycode indexeren** (`index_code`), **Opruimen van verouderde worktrees** (`pr_merged_cleanup`, dagelijks en wanneer een ruimte wordt verwijderd) en **Skillanalyse** (`skill_analysis`).
+- Standaard aan: **Workspace backup** (`workspace_backup`, wekelijks).
+- Uit tot je ze aanzet: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` en `pr_digest`.
 
-In elke werkruimte worden dertien pipeline-sjablonen gezaaid, en **acht daarvan
-worden uitgeschakeld geleverd**: `external_pr_welcome`, `cross_review`,
-`ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` en
-`pr_digest`.
-
-Dit is het deel dat mensen verrast. Hun triggers worden _ingeschakeld_ gezaaid,
-maar `PipelineEngine.start` weigert een uitgeschakeld sjabloon en geeft null terug —
-dus de trigger gaat af in het niets en er verschijnt geen run. **Het sjabloon is de
-schakelaar, niet de trigger.** Zet het aan bij Instellingen → Werkruimte →
-Pipelinesjablonen voordat je van die acht ook maar iets verwacht.
-
-Het opnieuw zaaien van een werkruimte behoudt wat je hebt gekozen: je
-`isEnabled`-instelling en je bestaande triggerrijen blijven bestaan. Er is precies
-één bewuste uitzondering — het dagelijkse schema van `pr_merged_cleanup` wordt
-geforceerd ingeschakeld, zelfs als het eerder uit stond, omdat het
-garbagecollection is. Zonder dat schema stapelen worktree-rijen, partities van de
-codegraaf en copy-on-write-kopieën zich op, en dat was nooit bedoeld als keuze voor
-de gebruiker.
-
-Nog een asymmetrie die je moet kennen: de ingebouwde `pr_review` plaatst bewust
-niet langer berichten op GitHub. Een review publiceren is een aparte stap waarvoor
-de gebruiker goedkeuring moet geven, en een pipeline die rechtstreeks zou plaatsen,
-zou dubbel publiceren. `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate` en `external_pr_welcome` plaatsen bij
-het draaien nog wel rechtstreeks een opmerking op GitHub.
-
-Ze plaatsen die vanaf de server, via de stap **Post PR comment** (`prReview.comment`), nooit vanuit een shellscript: de shellstappen van een pipeline en de sandboxes van zijn agents bevatten een GitHub-token dat alleen kan lezen. Dezelfde regel bepaalt de rest:
-
-- `external_pr_welcome` plaatst zijn begroeting als de `message` van die stap.
-- `ticket_to_pr` laat de codeeragent `agent/<ticket_id>` pushen (via de run-gateway) en de concept-PR openen met `open_pull_request`, met de GitHub-aanmelding van de persoon die de run startte, of als de bot wanneer niemand dat deed. Beide raken de regels **Naar een remote pushen** en **Een pull request openen** van de werkruimte. Op Control Center Connect kan een run die niemand heeft aangevraagd, zoals een run die door `TicketAssigned` wordt getriggerd, niet pushen of de PR openen: de bot van de gedeelde App leest en plaatst alleen opmerkingen.
-- `pre_merge_gate` voegt nooit samen. Goedkeuren bij zijn poort plaatst dat de PR klaar is om door een beheerder te worden samengevoegd; afwijzen plaatst dat er wijzigingen worden gevraagd. Een persoon voegt samen vanaf de PR-pagina.
-
-## Wat de engine weet
-
-`PipelineEngine` maakt het runrecord aan, plant het startknooppunt in dat bij het
-gebeurtenistype van de run hoort, en loopt daarna de DAG door: naarmate stappen klaar
-zijn, evalueert hij triggers stroomafwaarts, lost hij routertakken op, wacht hij op
-joins, past hij herkansingsbeleid en doorgaan-bij-mislukken toe, en legt hij status,
-kosten en fouten bij elke stap vast. Randen die vanaf een andere start vertrekken,
-worden voor die run genegeerd, dus een schema-afvuring wacht niet op een voorwaarde
-die alleen voor handmatige runs geldt.
-
-Wat hij _niet_ weet, is iets over ticketing, dispatch, GitHub of messaging. De enige
-uitbreidingsnaad is de `PipelineBodyRegistry`. De bodies die daar zijn
-geregistreerd, bevatten `AgentDispatchPort`, `MessagingPort` en hun soortgenoten —
-daarom betekent een nieuwe mogelijkheid aan pipelines toevoegen nooit dat je de
-scheduler moet aanpassen.
+**De pipeline, niet de trigger, is de schakelaar.** De triggers van de acht die uit staan, zijn al ingeschakeld, maar een uitgeschakelde pipeline weigert elke start, dus er draait niets totdat je de pipeline aanzet onder **Instellingen → Werkruimte → Pipelines**. Geplande triggers op die pipelines staan eveneens uit.
 
 ## Foutafhandeling
 
-Een mislukkende stap legt zijn foutmelding vast en gaat naar `failed`. Als de stap
-`continueOnFail` declareert, gaan de stappen stroomafwaarts verder en wordt de fout
-in de runstatus bewaard; anders mislukt de run. Een stap met een `StepRetryPolicy`
-wordt eerst opnieuw geprobeerd, met lineaire of exponentiële backoff, voordat een
-van beide van toepassing is.
+Een mislukkende stap legt zijn foutmelding vast en gaat naar `failed`. Als de stap `continueOnFail` declareert, gaan de stappen stroomafwaarts verder en wordt de fout in de runstatus bewaard; anders mislukt de run. Een stap met een retrybeleid wordt eerst opnieuw geprobeerd, met lineaire of exponentiële backoff, voordat één van beide van toepassing wordt.
 
 ## Zie ook
 
-- [Domeingebeurtenissen](/nl-NL/handleiding/concepten/domeingebeurtenissen/): waar een gebeurtenistrigger naar luistert
+- [Domeingebeurtenissen](/nl-NL/handleiding/referentie/domeingebeurtenissen/): waar een gebeurtenistrigger naar luistert
 - [Orkestratie](/nl-NL/handleiding/concepten/orkestratie/): een plan dat je goedkeurt en dat wordt samengesteld tot een van deze pipelines
 - [Tickets en delegatie](/nl-NL/handleiding/concepten/tickets/): wat pipeline-stappen aanmaken en afronden
 - [Pipeline-stapsoorten](/nl-NL/handleiding/referentie/pipeline-stappen/): de volledige catalogus van kinds, bodies en configuratie
 - [Je eerste pipeline bouwen](/nl-NL/handleiding/zelfstudies/eerste-pipeline/)
-- [Een pipeline-sjabloon maken](/nl-NL/handleiding/gidsen/pipeline-maken/)
+- [Een pipeline maken](/nl-NL/handleiding/gidsen/pipeline-maken/)
 - [Een pipeline handmatig uitvoeren](/nl-NL/handleiding/gidsen/pipeline-uitvoeren/)
 - [Pipeline-runs monitoren](/nl-NL/handleiding/gidsen/pipelines-monitoren/)
 - [Pipeline-triggers instellen](/nl-NL/handleiding/gidsen/pipeline-triggers/)

@@ -2,293 +2,62 @@
 title: Penerapan dan klien
 description: Bagaimana seni bina klien nipis Control Center memisahkan pelayan tanpa kepala daripada klien desktop, web dan mudah alihnya.
 slug: ms-MY/manual-pengguna/konsep/penerapan
-sourceHash: 11de961add7554abea134e7576ae894f3b991c1a
+sourceHash: 3ef90227755aa403f788b44e445e7a61d9eb29bd
 ---
 
-Control Center bukan satu program tunggal. Ia ialah **seni bina klien nipis**:
-sebuah pelayan tanpa kepala yang memiliki data anda dan sekumpulan klien yang
-memaparkan antara muka melalui satu sambungan RPC kepadanya. Memahami
-pemisahan ini menjelaskan mengapa sesetengah perkara berjalan di tempatnya dan
-apa yang boleh dan tidak boleh dicapai oleh setiap klien.
-
-## Pelayan memiliki data
-
-Satu proses yang dipanggil **`cc_server`** memegang pangkalan data — `global.db`
-yang kecil untuk keadaan seluruh pelayan serta satu fail SQLite bagi setiap
-[ruang kerja](/ms-MY/manual-pengguna/konsep/ruang-kerja/), dibuka secara malas —
-dan menjalankan kerja jangka panjang: enjin pipeline, reconciler, permukaan
-alat MCP dan pendengar orkestrasi. Segala yang perlu hidup lebih lama daripada
-tetingkap, atau yang patut dilihat secara serupa oleh dua klien, tinggal di situ.
-
-Tiada klien membuka sendiri fail pangkalan data. Sebaliknya, setiap klien
-memegang satu **`RemoteRpcClient`** dan mengeluarkan operasi repo serta
-langganan melaluinya. Sesi langsung dan sesi melalui geganti sama-sama memerlukan
-jabat tangan Noise yang ditandatangani: kunci pra-kongsi peranti berpasangan
-mengesahkan pertukaran itu, manakala kunci trafik yang baharu menyulitkan setiap
-sesi. **Sesi tidak terikat pada ruang kerja.** Penghantar
-itu tanpa keadaan: setiap panggilan berlingkup ruang kerja membawa
-`workspace_id` sendiri dalam argumennya, dan panggilan yang terlepas satu akan
-ditolak.
-
-Itu memang disengajakan, dan itulah yang membolehkan dua klien pada satu pelayan
-berada dalam ruang kerja yang berbeza tanpa "ruang kerja semasa" yang dipegang
-pelayan untuk mereka perselisihkan. Sebaliknya, pengasingan dikuatkuasakan bagi
-setiap panggilan, dalam empat langkah:
-
-1. Operasi mengisytiharkan sama ada ia berlingkup ruang kerja; jika ya dan tiada
-   `workspace_id` diterima, panggilan itu ditolak.
-2. Id yang dinamakan mesti ruang kerja yang **berdaftar**, diperiksa sebelum
-   apa-apa membuka pangkalan data — jika tidak, id yang tidak dikenali akan
-   mewujudkan `workspace.db` hantu yang kosong pada setiap permintaan. Kegagalan
-   padan bermakna tidak dijumpai.
-3. `WorkspaceRole` pemanggil mesti memenuhi paras minimum operasi, yang
-   diterbitkan daripada jenisnya: baca memerlukan guest, mutasi memerlukan
-   member, pemusnahan memerlukan admin.
-4. Operasi yang mendedahkan kandungan repo turut memerlukan kebenaran per repo
-   pada tahap yang diisytiharkannya — `none` / `read` / `review` / `write` —
-   supaya keahlian ruang kerja tidak pernah secara senyap memberi keistimewaan
-   melebihi hos kod.
-
-Ayat yang penting: **memegang kunci pasangan bukanlah sempadan akses; keahlianlah
-sempadan itu.**
-
-## Mengapa dipecahkan begini
-
-Tiga tekanan mendorong ke arah pelayan:
-
-1. **Satu sumber kebenaran.** Desktop dan telefon, atau komputer riba dan
-   desktop, sepatutnya melihat keadaan armada yang sama. Jika setiap satu
-   memiliki pangkalan datanya sendiri, kedua-duanya akan terpesong. Satu pelayan
-   tunggal bermakna setiap klien membaca data langsung yang sama.
-2. **Web tidak boleh melayan dirinya sendiri.** Penyemak imbas tidak boleh
-   melahirkan subproses atau membuka fail setempat, jadi binaan web tidak akan
-   sekali-kali dapat memiliki pangkalan data atau menjalankan ejen. Ia mesti
-   bercakap dengan pelayan yang boleh berbuat demikian. Daripada membina laluan
-   data kedua yang khusus untuk web, desktop dibawa ke laluan yang sama.
-3. **Operasi tanpa kepala.** Pelayan yang boleh anda jalankan pada kotak kecil —
-   dapat dicapai daripada telefon dalam kereta api atau penyemak imbas di
-   mana-mana — lebih berguna daripada GUI yang mesti anda biarkan terbuka.
-
-Kos timbal baliknya ialah pelayan kini menjadi kebergantungan: jika ia tidak
-berjalan, tiada apa yang berfungsi. Jawapan lalai desktop untuk itu ialah
-**melahirkan satu sendiri**.
+Control Center ialah pelayan tanpa kepala, `cc_server`, ditambah klien yang memaparkannya. Di mana pelayan berjalan menentukan di mana data anda berada, di mana ejen dilaksanakan dan siapa yang boleh mencapainya. Klien hanya mengubah cara anda melihatnya.
 
 ## Klien
 
-Lima klien mencapai pelayan, masing-masing dengan bentuk dan profil kepercayaan
-yang berbeza.
+| Klien | Apakah itunya | Menjalankan pelayan? |
+| --- | --- | --- |
+| **Apl desktop** (macOS, Windows, Linux) | Apl penuh | Secara pilihan: ia boleh memulakan dan menyelia satu pelayan pada mesin yang sama |
+| **Apl web** ([app.usectrl.dev](https://app.usectrl.dev), atau dihoskan sendiri) | Apl yang sama dalam pelayar | Tidak: ia sentiasa menyambung ke pelayan yang anda jalankan |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/), atau dihoskan sendiri) | Apl telefon, apl web yang boleh dipasang | Tidak |
+| **Klien MCP** | Editor, CLI dan ejen lain yang menggunakan [alat MCP](/ms-MY/manual-pengguna/panduan-cara/pelayan-mcp/) pelayan | Tidak |
+| **Pekerja armada** (`cc_worker`) | Mesin tambahan yang melaksanakan kerja yang dipajak oleh pelayan kepada mereka | Tidak |
 
-### Apl desktop
+Apl desktop dan web memaparkan skrin yang sama. Beberapa perkara memerlukan tetingkap asli atau peranti mesin itu sendiri dan kekal khusus desktop: pemberitahuan OS dan bunyi, pil mod fokus terapung, penemuan pelayan LAN, pembaca artikel dalam apl (macOS dan Windows sahaja), serta sambilan mesyuarat di sekitar rakaman (menjalankan semula atau membatalkan ringkasan, merakam daripada acara kalendar). Apl web masih boleh merakam mesyuarat, daripada mikrofon anda serta tab atau skrin yang dikongsi dengan audio.
 
-Aplikasi desktop Flutter (macOS, Windows, Linux) ialah klien penuh. Pada
-pelancaran pertama ia bertanya bagaimana ia patut berjalan, kemudian mengingati
-pilihan itu:
+Apl telefon dibina untuk bertindak semasa bergerak: peti masuk dan kelulusan, perbualan dan larian, tiket, semakan permintaan tarik, pelan dan matlamat. Ia tidak mempunyai terminal, editor atau rig. Lihat [Gunakan Control Center pada telefon anda](/ms-MY/manual-pengguna/panduan-cara/guna-telefon/).
 
-- **Setempat**: lahirkan dan awasi `cc_server` pada mesin ini — penyiapan lalai,
-  serba lengkap dan pengguna tunggal. Desktop melancarkan pelayan itu, yang
-  memiliki pangkalan data di bawah akar sokongan apl dan bercakap dengannya
-  melalui loopback.
-- **Jauh**: sambung ke `cc_server` yang berjalan di tempat lain melalui
-  WebSocket yang selamat. Data tinggal pada pelayan itu; desktop ini semata-mata
-  pemapar.
+## Cara menjalankannya
 
-Dalam kedua-dua kes, klien RPC yang terhasil menggantikan pembekal data apl,
-jadi keseluruhan UI — setiap skrin, setiap ciri — membaca dan menulis melalui
-pelayan. Desktop tidak pernah menyentuh fail pangkalan data secara langsung.
+**Pada desktop anda.** Pilih **Jalankan dalam apl ini** semasa pelancaran pertama. Desktop memulakan `cc_server`-nya sendiri dan bercakap dengannya melalui loopback. Anda ialah pemilik pelayan, ejen berjalan pada mesin anda, dan pelayan berhenti apabila anda keluar daripada apl. Tiada apa yang perlu dikonfigurasi.
 
-### Klien web
+**Pada mesin yang kekal hidup.** Jalankan `cc_server` pada pelayan, kotak rumah atau VM awan, sebagai binari atau bekas, dan sambungkan desktop, pelayar serta telefon kepadanya. Kerja diteruskan semasa komputer riba anda ditutup, dan satu pasukan boleh berkongsinya. Ejen berjalan pada mesin itu, **Tambah repositori** menyemak imbas folder-folinya, dan CLI ejen luaran seperti Claude Code mesti dipasang di sana. Lihat [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/).
 
-Binaan web ialah apl Flutter yang sama, dikompil untuk berjalan dalam penyemak
-imbas dan dihoskan di [app.usectrl.dev](https://app.usectrl.dev), jadi tiada apa
-yang perlu dipasang. Penyemak imbas tidak boleh melahirkan subproses, jadi klien
-web **sentiasa** jauh: ia mendail `cc_server` melalui sesi WebSocket tersulit dan
-memaparkan antara muka desktop yang penuh. Sebaik sahaja bersambung, ia
-menunjukkan skrin yang sama terhadap armada yang sama, kerana ia menggunakan kod
-yang sama melalui RPC yang sama.
-Jurangnya ialah segelintir tempat yang memerlukan keupayaan natif yang
-tiada pada penyemak imbas — lapisan kualiti rakaman mesyuarat di bawah ialah
-yang utama, dan pemberitahuan OS ialah satu lagi.
+**Kedua-duanya.** Desktop boleh menyimpan senarai pelayan dan bertukar antara mereka di tempat, di bawah **Tetapan → Pelayan → Sambungan & status**.
 
-Inilah sebabnya "tiada muat turun" dan "tiada pelayan" ialah dua dakwaan yang
-berbeza. Klien web menghapuskan pemasangan; ia tidak menghapuskan pelayan. Apa
-yang didailnya boleh jadi `cc_server` pada komputer riba yang sama —
-`ws://localhost:9030`, yang tidak memerlukan sijil kerana penyemak imbas
-menganggap loopback sebagai boleh dipercayai — atau satu pada mesin lain, yang
-mesti dapat dicapai melalui `wss://` dengan sijil yang dipercayai oleh penyemak
-imbas. `cc_server` enggan mengikat alamat bukan loopback tanpa TLS, jadi pelayan
-jauh bermakna sama ada sijilnya sendiri, proksi penamat TLS, atau terowong atau
-VPN yang membekalkannya.
+Orang pertama yang menyediakan pelayan ialah [pemilik pelayan](/ms-MY/manual-pengguna/konsep/kebenaran/#pemilik-pelayan): orang yang menguruskan tetapan peringkat mesin. Pada mesin tanpa sandbox, hanya larian ejen pemilik yang bermula, melainkan pemilik mematikan sandbox untuk semua orang.
 
-Bundel itu sendiri dihoskan secara berasingan daripada pelayan yang
-dihubunginya. `cc_server` berdiri sendiri menyajikan titik akhir RPC, permukaan
-MCP dan proksinya, tetapi **bukan** bundel web — laluan fail statik wujud dalam
-pelayan itu, tetapi tiada akar web dikonfigurasikan pada binari berdiri sendiri,
-jadi ia tiada apa-apa untuk disajikan pada `/`. Imej kontena `cc-webapp` yang
-diterbitkan ialah yang menghoskan bundel itu, dan `scripts/build_web.sh` ialah
-yang membinanya. Pelayan hanya menerima asalan penyemak imbas yang tersenarai
-dalam `--allowed-origins`, yang lalai kepada `https://app.usectrl.dev`, jadi
-menghoskan bundel itu sendiri bermakna menambah asalannya.
+## Mencapai pelayan
 
-Media (avatar, imej suapan, tangkapan skrin PR), muat naik, sandaran dan
-HTTP/WebSocket editor terbenam melalui terowong sumber yang tersulit, bukan laluan
-HTTP awam yang boleh dibaca; laluan bertandatangan masih memerlukan kebenaran.
-Bahagian hadapan editor yang dipercayai berjalan pada asalan aplikasi web itu
-sendiri. Service Worker-nya menyalurkan permintaan editor melalui sesi tersulit yang
-sudah ada ke `cc_server`, yang memiliki fail dan backend code-server. Penyemak imbas
-memerlukan HTTPS atau konteks loopback yang selamat untuk Service Worker. Klien
-natif menggunakan fasad loopback yang dihadkan oleh keupayaan.
+Pelayar menganggap `localhost` sebagai dipercayai, jadi apl web mencapai pelayan pada mesin yang sama di `ws://localhost:9030` tanpa sijil. Pelayan pada mesin lain mesti boleh dicapai melalui `wss://` dengan sijil yang dipercayai oleh klien: miliknya sendiri, satu daripada proksi terbalik, atau satu daripada terowong atau VPN. `cc_server` enggan mendengar melangkaui loopback tanpa salah satu daripada ini. Telefon yang tidak dapat mencapai pelayan secara langsung melalui geganti yang memajukan trafik tersulit yang tidak dapat dibacanya.
 
-Hanya [pemilik pelayan](/ms-MY/manual-pengguna/konsep/kebenaran/#pemilik-pelayan) boleh membuka editor code-server terbenam: ia berjalan pada pelayan sebagai pengguna pelayan itu sendiri. Sesi tergolong kepada peranti dan orang yang membukanya. Ia dibuka dengan kepercayaan ruang kerja VS Code dihidupkan, jadi VS Code bertanya sebelum mempercayai folder, dan dengan tugas automatik dimatikan. Orang lain kekal dengan editor fail tunggal terbina dan paparan fail.
-
-### Pendamping telefon (cc_remote)
-
-Aplikasi **Remote** ialah klien berasingan yang lebih ringan — PWA web Flutter di
-[remote.usectrl.dev](https://remote.usectrl.dev/). Ia sengaja **bukan** apl
-penuh. Ia menyambung terus apabila boleh atau melalui geganti berperantara;
-kedua-dua laluan memerlukan penyulitan hujung ke hujung. Ia menuturkan hirisan
-permukaan alat yang sebahagian besarnya baca: baca tiket, mesej dan suapan berita;
-hantar balasan atau kemas kini tiket.
-
-Telefon ialah **prinsipal berkeistimewaan lebih rendah** daripada ejen setempat.
-Dasar alat yang menolak secara lalai, keupayaan sesi yang mengunci operasi
-berkeistimewaan (penggandingan, misalnya) keluar daripada klien pendamping,
-pemeriksaan peranan dan kebenaran repo bagi setiap panggilan di atas, serta
-pengehadan kadar menghalang penggandingan yang diluluskan (atau bocor) daripada
-menjadi kawalan jauh penuh. Penyulitan pengangkutan tidak memberi sebarang
-kebenaran. Lihat
-[Kawalan jauh dan mudah alih](/ms-MY/manual-pengguna/konsep/kawalan-jauh/)
-untuk model keselamatan yang penuh.
-
-### Klien MCP
-
-Alat luaran — editor, ejen lain, CLI — yang menuturkan Model Context Protocol
-menyambung ke permukaan MCP pelayan dan menggunakan daftar alat bertaip. Ini
-ialah laluan integrasi berprogram; ia bukan GUI. Lihat
-[Gunakan pelayan MCP](/ms-MY/manual-pengguna/panduan-cara/pelayan-mcp/) dan
-[Rujukan alat MCP](/ms-MY/manual-pengguna/rujukan/alat-mcp/).
-
-### Pelaksana armada (cc_worker)
-
-**`cc_worker`** ialah binari Dart tulen tanpa kepala yang mengganding dengan
-`cc_server`, mengisytiharkan keupayaan hosnya dan menarik tugas pajakan untuk
-dilaksanakan. Ia menstrim acara proses kembali melalui RPC yang sama dan tidak
-memegang **sebarang keadaan berkekalan**: tiada pangkalan data, tiada
-pengesahan, tiada kelulusan, tiada bajet — semuanya tidak pernah meninggalkan
-`cc_server`. Pekerja ialah anggota badan, bukan otak kedua. Satu pelayan
-berwibawa, N anggota badan yang bodoh; tiada konsensus, tiada trafik pekerja ke
-pekerja.
-
-Pelaksanaan berpajak masih hanyalah saluran paip pajakan. `agentRun` ialah
-satu-satunya jenis yang menjalankan arahan sebenar (`CC_JOB_COMMAND`, atau gesaan
-yang digaungkan jika tiada yang dibekalkan). `pipelineStep`, `codeIndex`,
-`goldenRender`, `benchmark` dan `evalBatch` kini menyiasat dengan
-`git --version` / `rev-parse HEAD` supaya laluan penstriman dapat diuji tanpa
-berpura-pura tugas itu benar-benar berjalan.
-
-Yang dihebahkannya ialah sistem pengendalian, seni bina CPU, bilangan teras,
-RAM, sama ada SDK Flutter dapat dicapai dan bahagian belakang kotak pasir yang
-ada pada hos (tiada pada Windows). Pekerja khusus juga sentiasa menghebahkan
-`alwaysOn` dan `acceptsParallel`, dan itulah asas penempatan oleh penjadual
-pin → prefer → spill. Tiada penyiasatan GPU atau ML.
-
-Desktop tunggal tidak menyedari semua ini, kerana penghantaran biasa tidak
-melalui armada sama sekali. _Wujud_ pekerja tersirat dalam proses yang
-didaftarkan untuk hos pelayan, tetapi ia hanyalah titik sambungan pendaftaran
-tanpa pelaksana yang dipasang padanya — tugas yang benar-benar diletakkan pada
-pekerja setempat akan gagal dan bukannya dilaksanakan. Hari ini, hanya
-`cc_worker` sebenar yang melaksanakan tugas pajakan.
+Apa pun laluannya, setiap sesi klien dienkripsi hujung-ke-hujung dengan pelayan. Klien mengesahkan diri dengan kredensial peranti yang diterimanya semasa ia dipasangkan atau menebus jemputan, dan mengingati cap jari identiti pelayan; jika identiti itu berubah kemudian, klien enggan menyambung. Memegang kredensial peranti bukanlah akses kepada ruang kerja: keahlian itulah yang menentukannya. Lihat [Kawalan jauh dan mudah alih](/ms-MY/manual-pengguna/konsep/kawalan-jauh/).
 
 ## Apa yang berjalan di mana
 
-| Perkara                                        | Pelayan (`cc_server`)      | Pelaksana armada (`cc_worker`) | Klien desktop  | Klien web / telefon              |
-| ---------------------------------------------- | -------------------------- | ------------------------------ | -------------- | -------------------------------- |
-| Pangkalan data (Drift/SQLite)                  | memilikinya                | —                              | —              | —                                |
-| Pengesahan, kelulusan, bajet, identiti         | memilikinya                | —                              | —              | —                                |
-| Pipeline, reconciler, pendengar orkestrasi     | menjalankannya             | —                              | —              | —                                |
-| Permukaan alat MCP                             | menyajikannya              | —                              | —              | —                                |
-| Pelaksanaan ejen                               | menjalankannya (atau memajakkannya keluar) | melaksanakan tugas pajakan | —     | —                                |
-| Pemaparan UI                                   | —                          | —                              | penuh          | penuh (web) / banyak membaca (telefon) |
-| Rakaman mesyuarat (mik + audio mesyuarat)      | —                          | —                              | rakaman natif  | web sahaja, melalui audio kongsi skrin |
-| Log masuk pembekal (GitHub, Google, Linear)    | menjalankan dan menyimpannya | —                              | —              | —                                |
+| Perkara | Pelayan (`cc_server`) | Pekerja armada (`cc_worker`) | Klien |
+| ---------------------------------------------- | -------------------------- | -------------------------- | -------------------------------------- |
+| Pangkalan data, fail dan sandaran | memilikinya | — | — |
+| Orang, peranan, kelulusan dan bajet | memilikinya | — | — |
+| Ejen, saluran paip dan jadual | menjalankannya | melaksanakan kerja yang dipajak | — |
+| Log masuk pembekal (GitHub, Google, Linear) | menjalankan dan menyimpannya | — | buka pelayar |
+| Rakaman mesyuarat (mikrofon dan audio mesyuarat) | mentranskripsi dan meringkaskan | — | merakam |
 
-Kedua-dua lapisan tidak mengasingkan dengan cara yang sama. `cc_server` membalut
-larian yang dilaksanakannya sendiri dalam kotak pasir OS hos di mana ada bahagian
-belakangnya — Seatbelt pada macOS, bubblewrap pada Linux dan WSL2. Pada Windows, atau
-tanpa `bwrap` dan `socat`, ia hanya memulakan larian yang pemilik pelayan
-bertanggungjawab ke atasnya dan menolak larian orang lain, melainkan pemilik
-memulakannya dengan `--sandbox off`, yang menjalankan ejen setiap ahli tanpa
-sekatan. **`cc_worker`
-tidak mengasingkan sama sekali.** Ia menghebahkan keupayaan `sandbox` supaya
-pelayan boleh menempatkan tugas mengikut platform, tetapi tiada apa-apa dalam
-pekerja itu yang menerapkannya: tugas pajakan dilahirkan secara langsung,
-terbatas pada persekitaran pajakan dan worktree yang diberikan kepadanya. Oleh
-itu, memajakkan kerja keluar memindahkan pelaksanaan ke luar kotak pasir
-walaupun pada hos yang memilikinya. Lihat
-[Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/)
-untuk apa yang mengehadkan sesuatu larian dalam setiap kes.
-
-Log masuk pembekal diselesaikan pada pelayan, melalui apl sendirinya atau melalui [Control Center Connect](/ms-MY/manual-pengguna/rujukan/connect/), perkhidmatan pilihan yang menjalankan OAuth pembekal untuk pelayan yang tiada apl sendiri. Connect memulangkan kelayakan yang hanya boleh digunakan oleh pelayan ini dan tidak pernah melihat kandungan repo. Klien hanya membuka pelayar dan, untuk log masuk melalui Connect, menghantar balik kod yang ditunjukkannya.
-
-Rakaman mesyuarat berlaku pada klien kerana ia memerlukan mikrofon dan audio
-mesyuarat itu — pelayan di dalam almari tidak boleh merakam panggilan anda.
-Rakaman itu kemudiannya diringkaskan oleh pipeline pelayan, dan nota disimpan di
-tempat yang boleh dibaca oleh setiap klien.
-
-Klien web juga merakam, sesuatu yang bentuk jadual itu boleh mengaburkan: ia
-menangkap mikrofon serta trek audio kongsi skrin dalam penyemak imbas dan
-menstrim PCM 16 kHz ke pelayan. Ia _memerlukan_ trek audio itu, jadi ia gagal
-secara nyata di tempat penyemak imbas tidak membekalkannya. Yang benar-benar
-khusus desktop ialah lapisan kualiti di sekeliling rakaman — pembatalan gema
-pada peringkat isyarat melalui pemproses natif, meter aras input dan amaran
-mikrofon mati, menjalankan semula ringkasan, membatalkan pemprosesan dan
-tindakan rakam-dan-paut kalendar.
-
-## Penggandingan dan kepercayaan
-
-Setiap klien menggunakan **kunci pra-kongsi** yang diperuntukkan sekali untuk
-mengesahkan jabat tangan Noise bertandatangan miliknya dengan `cc_server`,
-termasuk melalui loopback dan geganti:
-
-- Desktop dalam modus setempat menjana kunci baharu pada setiap but dan
-  menyerahkannya kepada pelayan yang dilahirkan melalui persekitaran, jadi tiada
-  apa-apa yang rahsia disimpan secara kekal pada desktop.
-- Klien jauh (desktop jauh, web, telefon) menggunakan kunci yang ditempa oleh
-  aliran penggandingan pelayan atau perintah `pair`. Klien natif menggunakan rantai
-  kunci OS; klien penyemak imbas menyimpan penggandingan mereka secara setempat.
-
-Klien memeriksa identiti bertandatangan pelayan terhadap sematan cap jari yang
-disimpannya. Pada sambungan pertama, sahkan cap jari itu melalui kod QR yang
-dipercayai atau saluran dipercayai yang lain: sentuhan pertama yang bertandatangan
-sahaja tidak dapat mengesahkan siapa yang membekalkan kunci itu. Jika identiti
-berubah, klien gagal secara tertutup; gandingkan semula melalui saluran dipercayai
-daripada mengabaikan ketidakpadanan itu. RPC teks biasa tidak diterima.
-TLS masih diperlukan untuk asalan penyemak imbas, butstrap dan
-metadata awam; `--insecure` menjejaskan pendengar luar pelayan, bukan sesi tersulit
-yang diwajibkan.
-
-Penarikan balik adalah **langsung**, bukan malas. Pelayan memantau jadual peranti
-berpasangannya dan menggugurkan mana-mana sesi terbuka yang perantinya telah
-keluar daripada set aktif, dalam beberapa saat — pada laluan WebSocket langsung
-dan laluan geganti sama-sama. Anda tidak perlu menunggu peranti itu menyambung
-semula untuk memutuskan aksesnya.
-
-Apabila kunci tiba melalui pautan — pada telefon atau dalam penyemak imbas — ia
-menunggang dalam **serpihan URL**, bahagian selepas `#` yang tidak dihantar oleh
-penyemak imbas dalam permintaan kepada hos halaman itu. Namun JavaScript halaman
-itu masih boleh membacanya, jadi percayai hos itu dan simpan pautan itu sebagai
-rahsia. Klien web juga mempunyai borang sambungan, tempat anda menampal pelayan dan
-kunci secara langsung, dan kod jemputan, yang ditebusnya untuk kelayakan yang
-ditempa khusus untuk penyemak imbas itu sahaja.
+Pekerja armada tidak mengurung kerja yang dijalankannya dalam sandbox, dan dispatch ejen biasa tidak melalui armada. Lihat [Jalankan pekerja armada](/ms-MY/manual-pengguna/panduan-cara/jalankan-pekerja-armada/).
 
 ## Konsep berkaitan
 
-- [Ruang kerja dan pengasingan](/ms-MY/manual-pengguna/konsep/ruang-kerja/): mengapa setiap panggilan RPC membawa id ruang kerjanya sendiri dan bagaimana pemisahan pangkalan data menjadikan pengasingan bersifat struktur
-- [Seni bina](/ms-MY/manual-pengguna/konsep/seni-bina/): bagaimana pangkalan kod distrukturkan di sekeliling pelayan dan kliennya
-- [Kawalan jauh dan mudah alih](/ms-MY/manual-pengguna/konsep/kawalan-jauh/): model penggandingan telefon dan keselamatan
+- [Seni bina](/ms-MY/manual-pengguna/konsep/seni-bina/): di mana data dan kredensial berada dan apa yang keluar dari pelayan
+- [Ruang kerja dan pengasingan](/ms-MY/manual-pengguna/konsep/ruang-kerja/)
+- [Kawalan jauh dan mudah alih](/ms-MY/manual-pengguna/konsep/kawalan-jauh/)
 
 ## Panduan berkaitan
 
-- [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/): mulakan `cc_server` dan gandingkan klien
-- [Sambung ke pelayan jauh](/ms-MY/manual-pengguna/panduan-cara/sambung-ke-pelayan-jauh/): halakan klien desktop atau web ke pelayan di tempat lain
-- [Gandingkan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/): tambah telefon, penyemak imbas kedua, atau desktop lain
-- [Jalankan pekerja armada](/ms-MY/manual-pengguna/panduan-cara/jalankan-pekerja-armada/): tambah `cc_worker` yang menarik tugas pajakan
+- [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/)
+- [Sambung ke pelayan jauh](/ms-MY/manual-pengguna/panduan-cara/sambung-ke-pelayan-jauh/)
+- [Gandingkan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/)
+- [Jalankan pekerja armada](/ms-MY/manual-pengguna/panduan-cara/jalankan-pekerja-armada/)

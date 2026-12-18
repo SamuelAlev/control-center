@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:cc_domain/core/domain/entities/message.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_domain/src/errors/app_exceptions.dart';
 import 'package:cc_host/cc_host.dart';
@@ -34,8 +34,8 @@ void main() {
       "VALUES ('demo-agent-reviewer', 'Ravi', 'Reviewer', '', ?, '')",
       [workspaceId],
     );
-    final templates = PipelineTemplateRepositoryImpl(dbs);
-    final review = builtInTemplateSeeds(
+    final pipelines = PipelineRepositoryImpl(dbs);
+    final review = builtInPipelineSeeds(
       workspaceId: workspaceId,
       agentIds: const BuiltInAgentIds(
         qa: 'qa',
@@ -44,8 +44,8 @@ void main() {
         librarian: 'librarian',
         ceo: 'ceo',
       ),
-    ).firstWhere((definition) => definition.templateId == 'pr_review');
-    await templates.upsert(review);
+    ).firstWhere((definition) => definition.pipelineId == 'pr_review');
+    await pipelines.upsert(review);
     await _cachePr(
       dbs,
       workspaceId,
@@ -93,7 +93,7 @@ void main() {
     );
     service = DemoReviewService(
       runs: PipelineRunRepositoryImpl(dbs, global.workspaceRouteDao),
-      templates: templates,
+      pipelines: pipelines,
       messaging: DaoMessagingRepository(dbs),
       workProducts: DaoWorkProductRepository(dbs),
       reviewSpaces: DaoReviewSpaceRepository(dbs),

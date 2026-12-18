@@ -1,0 +1,71 @@
+---
+title: Rédiger des documents et des canvas
+description: Créez des documents Markdown et des tableaux canvas, imbriquez-les et partagez-les, restaurez une version antérieure et confiez-en un à un agent.
+slug: fr-FR/manuel/guides/documents
+sourceHash: 151255c6ed91ea75cad46d711e4b469d757e61ec
+---
+
+**Documents** dans la barre latérale regroupe les documents texte de l’espace de travail et les tableaux canvas. Un document reste privé tant que vous ne le partagez pas, et un administrateur de l’espace de travail ne peut pas non plus l’ouvrir. Les documents sont disponibles dans les applications de bureau et web.
+
+## Créer un document
+
+1. Ouvrez **Documents** dans la barre latérale.
+2. Cliquez sur **Nouveau**, puis choisissez **Nouveau document** ou **Nouveau canvas**.
+3. Cliquez sur le titre pour le renommer, et sur l’icône à côté pour choisir une icône ou un emoji.
+
+Les modifications sont enregistrées au fur et à mesure de la saisie. Si quelqu’un d’autre modifie le même document au même moment, vous choisissez entre **Garder ma version** et **Charger la dernière version**.
+
+Les onglets du centre sont **Récent**, **Mes documents** et **Partagés avec moi**. La recherche porte sur les titres et le texte. **Pin to Documents** dans le menu `…` d’un document le garde en haut du centre pour vous ; **Favorite** l’ajoute à vos favoris.
+
+## Rédiger un document texte
+
+- Basculez entre **Modifier**, **Diviser** et **Aperçu** dans la barre d’outils.
+- Tapez `/` pour obtenir des titres, des listes, des listes de contrôle, des blocs de code, des citations, des encadrés, des tableaux et des séparateurs.
+- Ajoutez une image avec **Insert image**, en déposant un fichier dans l’éditeur ou, dans l’application de bureau, en le collant.
+
+## Dessiner sur un canvas
+
+Un canvas est un tableau blanc avec des formes, des flèches, des lignes, du texte, du dessin à main levée et des images. Sélectionnez des éléments pour les styliser, les aligner, les grouper, les verrouiller ou les lier.
+
+Pour exporter un tableau, ouvrez le menu `…` → **Télécharger** et choisissez **Export PNG (.png)**, **Export SVG (.svg)**, **Export PDF (.pdf)** ou **Download Markdraw (.markdraw)**. Un document texte se télécharge au format Markdown.
+
+## Organiser les pages
+
+- **Add page** sous le titre d’un document, ou **Add document page** dans son menu `…`, crée une sous-page. Les pages peuvent être imbriquées sur 16 niveaux au maximum.
+- **Move to** place un document sous un autre, ou le remet à **My documents (top level)**. **Remove from parent document** fait cette dernière opération en une seule étape.
+- **Dupliquer** copie un document.
+
+Une sous-page peut être ouverte et modifiée par toute personne pouvant ouvrir et modifier son parent. Le partage et la suppression restent du ressort de ses propres responsables.
+
+## Restaurer une version antérieure
+
+1. Ouvrez le menu `…` → **Show document history**.
+2. Sélectionnez une révision pour la prévisualiser, avec son auteur.
+3. Cliquez sur **Restore revision**. L’ancien contenu revient sous forme de nouvelle révision, donc rien n’est perdu. Vous avez besoin d’un accès en modification.
+
+## Partager un document
+
+1. Cliquez sur **Partager** sur le document.
+2. Choisissez une personne, un agent ou une équipe, sélectionnez **Lecteur**, **Éditeur** ou **Responsable**, puis ajoutez-les. Une équipe peut avoir le rôle de lecteur ou d’éditeur, mais pas de responsable.
+3. Pour l’ouvrir à tout le monde, activez **Workspace members** et choisissez lecture ou modification. Les agents de l’espace de travail sont inclus.
+
+Seul un responsable partage, déplace ou supprime un document, et le dernier responsable ne peut pas être retiré. **Copier le lien** copie un lien qui ouvre le document pour toute personne ayant accès. Pour ce que permet chaque rôle, voir [Partage de documents, dossiers et espaces](/fr-FR/manuel/concepts/autorisation/#partager-des-documents-des-dossiers-et-des-espaces).
+
+## Supprimer et restaurer un document
+
+**Supprimer** dans le menu `…` déplace un document vers **Supprimés récemment**, accessible depuis le menu du centre (**View recently deleted documents**). Ses responsables peuvent le **Restaurer** depuis là, ou le **Supprimer définitivement**, ce qui efface aussi son historique et ne peut pas être annulé. Une sous-page restaurée dont le parent n’existe plus revient au niveau racine.
+
+## Donner un document à un agent
+
+Tapez `@` dans le compositeur et choisissez un document pour le joindre à votre message. L’agent en reçoit le texte ; un canvas lui est transmis sous forme d’image si son modèle lit les images, et sinon comme sa source.
+
+Les agents peuvent aussi lister, lire, créer, modifier et supprimer eux-mêmes des documents, mais uniquement ceux qui sont partagés avec eux. Un document créé par un agent lui appartient, ainsi qu’à la personne qui a lancé l’exécution. Voir [Outils de document](/fr-FR/manuel/reference/outils-mcp/#outils-de-documents).
+
+## Guides pratiques
+
+- [Utiliser les espaces](/fr-FR/manuel/guides/espaces/)
+- [Discuter avec un agent](/fr-FR/manuel/guides/discuter-avec-agent/)
+
+## Concepts connexes
+
+- [Autorisations](/fr-FR/manuel/concepts/autorisation/)

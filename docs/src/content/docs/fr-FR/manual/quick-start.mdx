@@ -2,7 +2,7 @@
 title: Démarrage rapide
 description: Installez Control Center, configurez un agent et regardez-le travailler sur votre dépôt.
 slug: fr-FR/manuel/demarrage-rapide
-sourceHash: 37fbb567fbd28ec3a5d85ee2790d86239cca2b4c
+sourceHash: 910aa01b74e06022434e3f964791e0d525846656
 ---
 
 Voici le chemin complet le plus court pour passer de rien à un agent qui travaille sur votre propre code. Suivez-le dans l'ordre ; chaque étape dépend de la précédente.
@@ -13,51 +13,39 @@ Il vous faut Git, un compte GitHub et, au choix, un compte auprès d'un fourniss
 
 Installez Control Center comme décrit dans [Installer](/fr-FR/manuel/installer/), puis ouvrez-le.
 
-Au premier lancement, l'application de bureau affiche **Bienvenue dans Control Center**. Choisissez **Exécuter dans cette application**. Control Center lance un `cc_server` sans interface sur cette machine, qui détient vos données et fait tout le travail. Vous ne le voyez jamais ; l'écran de configuration initiale s'ouvre à la place.
+Au premier lancement, le bureau affiche **Bienvenue dans Control Center**. Choisissez **Exécuter dans cette application**. Control Center démarre son propre serveur sur cette machine ; le panneau **Activité du serveur** affiche sa progression, puis la configuration initiale s’ouvre.
 
-:::note[Vous préférez ne rien installer ?]
-La même application s'exécute dans le navigateur sur [app.usectrl.dev](https://app.usectrl.dev) avec les mêmes fonctionnalités. Un onglet de navigateur ne peut toutefois pas héberger le serveur : c'est donc à vous d'en fournir un — exécutez `cc_server` en local et connectez-vous à `ws://localhost:9030`, ou pointez-le vers un serveur sur une autre machine. Ce démarrage rapide emprunte la voie de l'application de bureau, car elle ne demande aucune configuration de serveur ; voir [Installer](/fr-FR/manuel/installer/#lutiliser-dans-votre-navigateur) pour la voie du navigateur.
+:::note[Vous préférez ne rien installer ?]
+La même application fonctionne dans le navigateur sur [app.usectrl.dev](https://app.usectrl.dev), mais un onglet de navigateur ne peut pas héberger le serveur : il vous faut donc en exécuter un vous-même. Voir [Installer](/fr-FR/manuel/installer/#lutiliser-dans-votre-navigateur).
 :::
 
 ## Étape 2 : Parcourir la configuration initiale
 
-Les étapes de la configuration initiale s'enchaînent dans l'ordre — impossible de sauter des étapes. La première n'apparaît que pour le propriétaire du serveur, c'est-à-dire vous sur un ordinateur de bureau qui exécute son propre serveur.
+L’assistant de configuration exécute ses étapes dans l’ordre. Sur un bureau qui exécute son propre serveur, vous êtes le propriétaire du serveur, donc vous les voyez toutes :
 
-1. **Connexion** (propriétaire du serveur uniquement) : choisissez comment ce serveur connecte les personnes à GitHub, Google Calendar et Linear — **Utiliser les applications de Control Center**, **Utiliser mes propres applications** ou **Utiliser un serveur Connect personnalisé**. Avec vos propres applications, **Créer mon application GitHub** configure GitHub en une seule étape. Vous pourrez modifier ce choix plus tard dans **Paramètres → Serveur → Authentification unique**.
-2. **Connexion** : connectez-vous à GitHub, ou collez un jeton GitLab ou Bitbucket. L'identifiant est stocké sur le serveur et rattaché à votre compte.
-3. **Espace de travail** (propriétaire du serveur uniquement) : nommez votre premier espace de travail et choisissez éventuellement un logo. Les autres personnes attendent sur **Vous ne faites pas encore partie d’un espace de travail** jusqu’à ce que le propriétaire en crée un pour elles ou qu’un administrateur d’espace de travail les invite. Sa création amorce six agents — un CEO, plus `qa`, `architect`, `engineer`, `librarian` et `content-synthesizer` — ainsi que les modèles de pipeline intégrés.
-4. **Bac à sable** : enregistre une préférence en matière de bac à sable. Quel que soit votre choix, vous pouvez continuer.
-5. **Adaptateur** : choisissez l'adaptateur et le modèle par défaut des agents. Sélectionnez **Control Center (built-in)**, puis utilisez le sélecteur de fournisseur qui apparaît pour vous connecter à un fournisseur de modèles — la liste des modèles reste vide tant qu'aucun n'est connecté. Terminer cette étape applique aussi l'adaptateur et le modèle à l'agent CEO de l'espace de travail.
-6. **Voix (facultatif)** : installez un modèle vocal sur l'appareil pour la dictée, ou passez cette étape.
+1. **Vous** : choisissez votre nom d’utilisateur.
+2. **Connexion** : choisissez comment ce serveur connecte les personnes à GitHub, Google Calendar et Linear — **Utiliser les applications de Control Center**, **Utiliser mes propres applications** ou **Utiliser un serveur Connect personnalisé**. Avec vos propres applications, **Créer mon application GitHub** configure GitHub en une seule étape. Vous pourrez modifier ce choix plus tard dans **Paramètres → Serveur → Authentification unique**.
+3. **Se connecter** : connectez-vous à GitHub, ou collez un jeton GitLab ou Bitbucket.
+4. **Espace de travail** : nommez votre premier espace de travail et choisissez éventuellement un logo. La création amorce six agents — un CEO plus `qa`, `architect`, `engineer`, `librarian` et `content-synthesizer` — ainsi que les pipelines intégrés.
+5. **Bac à sable** : enregistre une préférence en matière de bac à sable. Quel que soit votre choix, vous pouvez continuer.
+6. **Adaptateur** : choisissez l’adaptateur et le modèle que les agents utiliseront par défaut. Sélectionnez **Control Center (built-in)**, puis utilisez le sélecteur de fournisseur qui apparaît pour vous connecter à un fournisseur de modèles — la liste des modèles reste vide tant qu’aucun n’est connecté. Votre choix est appliqué à chaque agent amorcé.
+7. **Voix (facultatif)** : installez un modèle vocal sur l’appareil pour la dictée, ou passez cette étape.
 
 Control Center ouvre ensuite la boîte de réception de votre espace de travail.
 
-:::note[Ce qui borne une exécution d'agent]
-Les commandes d'un agent sont encapsulées dans le bac à sable natif du système d'exploitation de l'hôte lorsqu'il en existe un — Seatbelt sous macOS, bubblewrap sous Linux. Windows n'offre aucun backend. Sur un hôte qui n'en a pas, seules les exécutions de l'agent du propriétaire du serveur démarrent, et elles ne sont bornées que par les autres couches : l'arbre de travail propre à la conversation (`git worktree` sous Windows ; copie sur écriture là où `rift` est livré), les identifiants intermédiés à chaque lancement et révoqués au démontage, et les garde-fous d'action. Voir [Bac à sable et sécurité](/fr-FR/manuel/concepts/bac-a-sable-et-securite/).
+:::note[Ce qui limite une exécution d’agent]
+Les commandes des agents s’exécutent dans le bac à sable du système de l’hôte lorsqu’il en existe un. Chaque conversation travaille dans sa propre copie de vos dépôts. Voir [Bac à sable et sécurité](/fr-FR/manuel/concepts/bac-a-sable-et-securite/) pour ce que chaque plateforme prend en charge.
 :::
 
 ## Étape 3 : Ajouter un dépôt
 
 Ouvrez **Paramètres → Espace de travail → Dépôts** et cliquez sur **Ajouter un dépôt**.
 
-La boîte de dialogue parcourt les dossiers de la machine qui exécute le serveur, et non ceux de votre client, et elle reste dans les racines que ce serveur est configuré à exposer (le répertoire personnel de son utilisateur par défaut). Seuls les checkouts git disposent d'une case à cocher. Cochez le vôtre et enregistrez-le.
+Le dialogue parcourt les dossiers de la machine qui exécute le serveur, en partant du répertoire personnel de son utilisateur. Cochez votre checkout et enregistrez-le. Il doit s’agir d’un checkout git dont la télécommande `origin` pointe vers github.com, gitlab.com ou bitbucket.org.
 
-Un checkout n'est accepté que s'il se trouve dans un arbre de travail git, s'il possède un dépôt distant `origin` et que celui-ci pointe vers une forge prise en charge — github.com, gitlab.com ou bitbucket.org. Tout autre cas est refusé, avec le motif.
+## Étape 4 : Vérifier l’adaptateur et le modèle de l’agent
 
-Les dépôts appartiennent à un espace de travail : enregistrer un checkout ici l'ajoute à _cet_ espace de travail. Il n'y a pas d'étape de liaison distincte.
-
-## Étape 4 : Donner à un agent un adaptateur et un modèle
-
-Ouvrez **Paramètres → Espace de travail → Agents**. Sélectionnez l'agent `engineer` dans l'effectif.
-
-Dans l'onglet **Paramètres**, définissez :
-
-- **Adaptateur** : `Control Center (built-in)`
-- **Modèle** : choisissez-en un chez le fournisseur que vous avez connecté pendant la configuration initiale
-
-Appuyez sur **Enregistrer les modifications**.
-
-Cette étape n'est pas facultative en pratique. L'étape d'adaptateur de la configuration initiale définit son adaptateur et son modèle sur chaque agent existant à ce moment-là ; un espace de travail créé plus tard amorce les six sans l'un ni l'autre. Un agent qui n'en a pas se rabat sur **Control Center (built-in)** avec le modèle par défaut d'Anthropic : ils ne s'exécutent donc que si vous avez connecté un compte Anthropic — et sur un modèle que vous n'avez pas choisi si c'est le cas.
+Allez dans **Paramètres → Espace de travail → Agents** et sélectionnez l’agent `engineer`. Dans l’onglet **Paramètres**, vérifiez que **Adaptateur** et **Modèle** affichent ce que vous avez choisi pendant la configuration. Les agents d’un espace de travail que vous créerez plus tard démarrent sans eux : définissez-les ici et appuyez sur **Enregistrer les modifications**.
 
 ## Étape 5 : Envoyer une tâche à l'agent
 
@@ -65,7 +53,7 @@ Cette étape n'est pas facultative en pratique. L'étape d'adaptateur de la conf
 2. Nommez l'espace, ajoutez l'agent `engineer` sous **Ajouter des agents**, puis créez-le.
 3. Saisissez une tâche concrète et courte sur le dépôt que vous avez enregistré, puis appuyez sur Entrée.
 
-Control Center provisionne pour cette conversation un arbre de travail en copie sur écriture des dépôts de l'espace de travail, assemble un prompt à partir du rôle, de la persona, des skills de l'agent et du contexte de l'espace, puis lance l'exécution. Votre checkout source n'est jamais modifié.
+Control Center crée pour cette conversation sa propre copie des dépôts de l’espace de travail et lance l’exécution. Votre checkout source n’est jamais modifié.
 
 ## Étape 6 : Regarder l'agent travailler
 
@@ -75,7 +63,7 @@ Vous devriez voir, dans l'ordre :
 - Le raisonnement, les appels d'outils et le texte de l'agent qui s'affichent en continu dans la transcription
 - Le bouton d'envoi qui réapparaît à la fin de l'exécution
 
-Ouvrez ensuite **Paramètres → Espace de travail → Agents**, sélectionnez l'agent et consultez l'onglet **Journaux** : une ligne d'exécution, avec son statut, sa durée, ses heures de début et de fin et l'adaptateur utilisé.
+Ouvrez ensuite **Paramètres → Espace de travail → Agents**, sélectionnez l’agent et consultez l’onglet **Journaux** : une ligne d’exécution, avec son statut, sa durée, ses heures de début et de fin et l’adaptateur utilisé.
 
 Voilà la boucle. Tout le reste dans Control Center — la revue de demandes de tirage, les pipelines, les tickets, les réunions, Slack — en découle.
 

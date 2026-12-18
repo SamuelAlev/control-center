@@ -2,95 +2,71 @@
 title: Eksploruj dane w trwałym kernelu
 description: Daj agentowi interpreter Pythona lub JavaScriptu, który zachowuje zmienne między wywołaniami i rysuje wykresy w czacie.
 slug: pl-PL/podrecznik/poradniki/eksploracja-danych-w-kernelu
-sourceHash: 8fcd77019bfae5088223822a12ef91c8a6879c5d
+sourceHash: 1bb64854d4f98456f34326e4483aa33bf718c864
 ---
 
-Ten poradnik pokazuje, jak sprawić, by agent wczytał coś kosztownego raz, a potem zadał temu kilka pytań, zamiast płacić za wczytanie przy każdym pytaniu.
-
-Narzędzie `eval` uruchamia **trwały interpreter**. Zmienne, importy i wczytane dane przetrwają między wywołaniami.
-
-## Dlaczego nie po prostu uruchomić skryptu
-
-Jednorazowe `python -c` płaci za przygotowanie przy każdym pytaniu. Wczytanie ramki danych kosztuje sekundy i sto megabajtów, a narysowanie jej wykresu — milisekundy. Gdy każde pytanie kosztuje tyle, co wczytanie, agent zadaje mniej pytań, niż powinien — a każda odpowiedź wraca jako tekst, który musi potem parsować od nowa.
+Narzędzie `eval` uruchamia **trwały interpreter**: zmienne, importy i wczytane dane przetrwają między wywołaniami. Użyj go, gdy agent ma wczytać coś kosztownego raz, a potem zadać temu kilka pytań.
 
 ## Wczytaj raz, a potem pytaj
 
+1. Poproś agenta o wczytanie danych:
+
 > Wczytaj `data/runs.csv` i podaj mi czas trwania p95 według agenta.
 
-```python
-import pandas as pd
-runs = pd.read_csv("data/runs.csv")
-len(runs)
-```
+   ```python
+   import pandas as pd
+   runs = pd.read_csv("data/runs.csv")
+   len(runs)
+   ```
 
 Ostatnie wyrażenie jest zwracane tak, jak robi to notatnik, więc `len(runs)` podaje liczbę wierszy bez `print`.
 
-Potem, w **osobnym wywołaniu**:
+2. Zadaj kolejne pytanie. Agent wykonuje je w osobnym wywołaniu, a `runs` jest nadal wczytane:
 
-```python
-runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
-```
+   ```python
+   runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
+   ```
 
-`runs` wciąż jest wczytane. Ramka pandas wraca wyrenderowana jako tabela, a nie jako `repr`.
+   Ramka pandas wraca wyrenderowana jako tabela.
 
-## Wykresy trafiają do czatu
+3. Poproś o wykres:
 
-```python
-import matplotlib.pyplot as plt
-runs.groupby("agent")["duration_ms"].mean().plot.bar()
-```
+   ```python
+   import matplotlib.pyplot as plt
+   runs.groupby("agent")["duration_ms"].mean().plot.bar()
+   ```
 
-Wykresy są przechwytywane po wykonaniu komórki i zwracane jako obrazy, które renderuje transkrypt. Wykres widzisz Ty — widzi go też agent.
+   Figura wraca jako obraz w rozmowie, który widzisz zarówno Ty, jak i agent.
 
-Wykresy są zamykane po przechwyceniu. Nieodebrany wykres zostałby narysowany i wysłany ponownie także przez *następną* komórkę, więc pięciokomórkowa sesja emitowałaby pierwszy wykres pięć razy.
+Nie ma Jupytera ani kroku instalacji: jądro działa na każdym Pythonie 3. Działają też idiomy, które wpisałbyś w notatniku: `%pip install x` (kolejny `import` widzi nową wersję), `%cd path`, `!command`, `%%bash` i `%%timeit`.
 
-:::note[Bez Jupytera, bez pip, bez kroku instalacji]
-Moduł uruchamiający to zwykły `python3 -u` mówiący protokołem liniowym po stdio. Sam implementuje `display()`, wysyłkę pakietów MIME i przechwytywanie wykresów, więc działa na każdym Pythonie 3 — także wewnątrz sandboxa, w którym instalowanie jest dokładnie tym, czemu sandbox ma zapobiegać.
-:::
+Komórka nie może wywoływać narzędzi agenta. Aby w kodzie przejść po narzędziach w pętli, agent pisze zamiast tego skrypt [`repl`](/pl-PL/podrecznik/koncepcje/tryb-kodu/).
 
-## Idiomy, które i tak wpiszesz
-
-Są one przepisywane na zwykły kod, zamiast kończyć się błędem:
-
-| Co wpiszesz | Co się dzieje                                        |
-| ----------- | --------------------------------------------------- |
-| `%pip install x` | Uruchamia pip, a następnie **czyści pamięć podręczną modułów**, aby kolejny `import` już go widział |
-| `%cd path`  | `os.chdir`                                          |
-| `!command`  | Przechwycony podproces                              |
-| `%%bash`    | Reszta komórki jako skrypt powłoki                  |
-| `%%timeit`  | 1000 pomierzonych uruchomień                        |
-
-To właśnie usunięcie z pamięci podręcznej przy `%pip` ma znaczenie: instalacja w działającym interpreterze nic nie daje modułowi, który został już zaimportowany, więc bez tego wersja, którą właśnie zainstalowano, nie jest tą działającą.
-
-## Wywoływanie narzędzi z kodu
-
-Komórka nie może wywoływać narzędzi agenta. Aby w kodzie przejść po narzędziach w pętli, agent pisze zamiast tego skrypt [`repl`](/pl-PL/podrecznik/koncepcje/tryb-kodu/). Skrypt też nie może wywołać `eval`: agent wywołuje je bezpośrednio.
-
-## Zaczynanie od nowa
+## Zacznij od nowa
 
 ```
 eval(code: "…", reset: true, description: "Start a clean interpreter")
 ```
 
-Odrzuca interpreter i uruchamia czysty. Wszystko, co zostało wczytane, przepada — i właśnie o to chodzi.
+Odrzuca interpreter i uruchamia czysty. Wszystko, co zostało wczytane, przepada.
 
 ## Gdzie działa kernel
 
-W **odizolowanym środowisku** rozmowy, gdy rozmowa je ma; w przeciwnym razie na hoście.
-
-Trwały interpreter sterowany przez model czytający niezaufane repozytorium to dokładnie ten przypadek, dla którego istnieje wykonywanie wyłącznie w odizolowanym środowisku: jednorazowe wywołanie `bash` przynajmniej się kończy, a kernel to powłoka, która pamięta.
-
-**Nie** uruchamia przy tym odizolowanego środowiska — ta sama zasada, która powstrzymuje kartę riga przed automatycznym startem. Jeśli chcesz, aby kernel działał w odizolowanym środowisku, najpierw otwórz powłokę rozmowy. Zobacz [Daj agentowi maszynę do testów](/pl-PL/podrecznik/poradniki/uzywanie-rigow/).
+W działającym riggu z terminalem Linux w tej rozmowie, który nie może robić push, a w przeciwnym razie w piaskownicy uruchomienia na serwerze. Nigdy nie uruchamia riga, aby tam dotrzeć. Zobacz [Daj agentowi maszynę do testów](/pl-PL/podrecznik/poradniki/uzywanie-rigow/).
 
 ## Ograniczenia
 
-- **Jedna komórka naraz na kernel.** Dwie komórki ścigające się w jednym interpreterze to dwie połówki dwóch programów przeplatane w jednej przestrzeni nazw.
-- **Wynik jest ograniczany.** Komórka w pętli `print` zostaje obcięta, zamiast wypełnić okno kontekstu.
-- **Cztery obrazy na komórkę.** Pętla rysująca może emitować wykres przy każdej iteracji, a każdy obraz to duży stały koszt w żądaniu, które go niesie.
-- **Kernel ginie razem z uruchomieniem.** Kernel wciąż trzymający ramkę danych po zakończeniu rozmowy to wyciek.
+- Jedna komórka naraz na jądro.
+- Wyjście jest ograniczone: komórka w pętli wypisującej zachowuje swój początek i koniec.
+- Cztery obrazy na komórkę.
+- Jądro kończy się wraz z przebiegiem.
 
-## Powiązane
+## Powiązane koncepcje
 
-- [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/) — co oznacza tu „odizolowany”
-- [Daj agentowi maszynę do testów](/pl-PL/podrecznik/poradniki/uzywanie-rigow/) — otwieranie odizolowanego środowiska
-- [Wbudowane narzędzia agentów](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-agentow/) — argumenty
+- [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/)
+- [Tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/)
+
+## Powiązane poradniki
+
+- [Daj agentowi maszynę do testów](/pl-PL/podrecznik/poradniki/uzywanie-rigow/)
+- [Wbudowane narzędzia agentów](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-agentow/#eval--trwałe-interpretery): argumenty

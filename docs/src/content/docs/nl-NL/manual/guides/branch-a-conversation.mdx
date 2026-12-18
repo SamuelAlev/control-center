@@ -2,16 +2,10 @@
 title: Een gesprek vertakken
 description: Probeer een andere aanpak vanaf een eerder punt zonder te verliezen wat je al hebt, en tak daarna af of exporteer wat je wilt bewaren.
 slug: nl-NL/handleiding/gidsen/gesprek-vertakken
-sourceHash: 2c64e4e499d6095eca7ee38ee3fbe490210ee4ec
+sourceHash: 376708fd513e2fc214383b1e05caece508b55e59
 ---
 
-Deze gids laat zien hoe je teruggaat naar een eerder punt in een gesprek en het een andere kant op stuurt — terwijl je het pad behoudt dat je verliet.
-
-## Het enige dat je echt moet weten
-
-**Vertakken schrijft niets.** Een gesprek is een boom van berichten met een pointer aan de punt, en teruggaan verplaatst die pointer. Niets wordt verwijderd, niets wordt verborgen, en terugschakelen is weer een pointerverplaatsing.
-
-Daarom is een prompt bewerken en opnieuw uitvoeren hier veilig: het antwoord waarmee je vergeleek staat er nog.
+**Vertakken schrijft niets.** Een gesprek is een boom van berichten met een pointer aan de punt, en teruggaan verplaatst die pointer.
 
 ## De takken bekijken
 
@@ -19,12 +13,10 @@ Daarom is een prompt bewerken en opnieuw uitvoeren hier veilig: het antwoord waa
 /tree
 ```
 
-De navigator toont elk bericht, ingesprongen bij elke aftakking, met het huidige pad gemarkeerd als **Op deze tak**. Een gesprek dat nooit is afgetakt, wordt weergegeven als de platte lijst die het altijd al was — de navigator kost niets om naar te kijken tot er iets te navigeren valt.
-
-Elke rij biedt twee acties.
+De navigator toont elk bericht, ingesprongen bij elke splitsing, met het huidige pad gemarkeerd als **Op deze tak**.
 
 | Actie                            | Effect                                                     |
-| -------------------------------- | ---------------------------------------------------------- |
+| ------------------------------- | --------------------------------------------------------- |
 | **Vanaf hier verdergaan**        | Verplaatst de pointer. Je volgende bericht gaat verder vanaf dat bericht. |
 | **Aftakken naar een nieuw gesprek** | Kopieert het pad tot en met dat bericht naar een nieuw gesprek. |
 
@@ -35,21 +27,11 @@ Elke rij biedt twee acties.
 3. **Vanaf hier verdergaan.**
 4. Typ de nieuwe prompt.
 
-Het oude vervolg staat nog in de boom; `/tree` toont nu twee paden vanaf dat punt, en je kunt vrij tussen beide schakelen.
-
-:::note[Het pad dat je verliet staat er nog]
-Vertakken verbergt of verwijdert niets. `/tree` toont elk pad, markeert het huidige als **Op deze tak**, en is hoe je schakelt.
-:::
-
 ## Aftakken: het ergens anders heen brengen
 
-Aftakken kopieert het pad naar een **nieuw gesprek** in dezelfde ruimte. Gebruik het wanneer de twee richtingen steeds verder uit elkaar lopen en je ze liever naast elkaar hebt dan dat je schakelt.
-
-De kopie krijgt nieuwe bericht-id's. Twee gesprekken die rijen delen, zouden elkaars latere berichten tonen — precies wat een aftakking hoort te voorkomen.
+Vertakken kopieert het pad naar een **nieuw gesprek** in dezelfde ruimte.
 
 ## Terugzetten versus vertakken
-
-Het zijn verschillende tools en dat verschil is belangrijk.
 
 |                     | Terugzetten                                        | Vertakken                       |
 | ------------------- | -------------------------------------------------- | ------------------------------- |
@@ -57,26 +39,26 @@ Het zijn verschillende tools en dat verschil is belangrijk.
 | De **worktree**     | Teruggedraaid naar de momentopname van die beurt    | Ongewijzigd                      |
 | Ongedaan maken      | **Terugzetten ongedaan maken** herstelt de batch    | De pointer terugzetten           |
 
-Terugzetten wil je wanneer de agent *bestanden* heeft gewijzigd die je terug wilt. Vertakken wil je wanneer het gesprek de verkeerde kant op ging, maar de bestanden in orde zijn.
-
-Terugzetten verplaatst ook de punt van de tak, zodat je volgende bericht op de juiste plek verdergaat en niet vanaf een staart die niemand meer kan zien.
+Terugzetten wil je wanneer de agent *bestanden* heeft gewijzigd die je terug wilt. Vertakken wil je wanneer het gesprek de verkeerde kant op ging, maar de bestanden in orde zijn. Zet terug vanuit een bericht met **Terug naar hier**; het bewerken van een van je verzonden berichten biedt hetzelfde pad (**Terug naar daar**); zie [Chatten met een agent](/nl-NL/handleiding/gidsen/chatten-met-agent/#bewerk-een-verzonden-bericht).
 
 ## Haal het uit de app
 
 ### `/export`
 
-Schrijft een **op zichzelf staand HTML-bestand**: het hele gesprek met uitklapbare toolkaarten die laten zien wat elke aanroep meekreeg en wat die terugstuurde. Geen stylesheet, geen script, geen imagehost — het werkt vanaf een USB-stick en het werkt nog over vijf jaar.
+Schrijft een **op zichzelf staand HTML-bestand**: het hele gesprek met uitklapbare toolkaarten die laten zien wat elke aanroep meekreeg en wat die terugstuurde.
 
 - **Desktop-app:** `Documents/ControlCenter/exports/`, met tijdstempel zodat een tweede export de eerste niet overschrijft.
 - **Webbrowser:** een download in de browser.
 
 ### `/dump`
 
-Kopieert het transcript naar het klembord als markdown, met toolaanroepen in uitklapbare blokken. Deze gebruik je om in een issue te plakken.
+Kopieert het transcript naar het klembord als markdown, met toolaanroepen in uitklapbare blokken.
 
-Redenering wordt bewust weggelaten: het is de kladruimte van het model, en een bugrapport wordt door een mens gelezen.
+## Gerelateerde gidsen
 
-## Gerelateerd
+- [Chatten met een agent](/nl-NL/handleiding/gidsen/chatten-met-agent/)
+- [Slash-commando’s](/nl-NL/handleiding/referentie/slash-commandos/): `/tree`, `/export`, `/dump`
 
-- [Gespreksgeschiedenis](/nl-NL/handleiding/concepten/gespreksgeschiedenis/) — waarom de boom een pointerverplaatsing is, en wat hervatten echt herstelt
-- [Slash-commando’s](/nl-NL/handleiding/referentie/slash-commandos/) — `/tree`, `/export`, `/dump`
+## Gerelateerde concepten
+
+- [Gespreksgeschiedenis](/nl-NL/handleiding/concepten/gespreksgeschiedenis/): waarom de boom een pointerverplaatsing is, en wat hervatten echt herstelt

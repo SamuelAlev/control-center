@@ -27,9 +27,11 @@ import 'package:cc_domain/features/rigs/domain/value_objects/enclosure_backend.d
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_action.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_action_result.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_browser_state.dart';
+import 'package:cc_domain/features/rigs/domain/value_objects/rig_budget.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_capabilities.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_clipboard.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_display.dart';
+import 'package:cc_domain/features/rigs/domain/value_objects/rig_exec.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_file_transfer.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_slot_key.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_spec.dart';
@@ -52,6 +54,7 @@ import 'package:cc_infra/src/rigs/rig_action_audit.dart';
 import 'package:cc_infra/src/rigs/rig_dev_tls.dart';
 import 'package:cc_infra/src/rigs/rig_drivers.dart';
 import 'package:cc_infra/src/rigs/rig_file_transfer.dart';
+import 'package:cc_infra/src/rigs/rig_guest_exec.dart';
 import 'package:cc_infra/src/rigs/rig_image_store.dart';
 import 'package:cc_infra/src/rigs/rig_machine.dart';
 import 'package:cc_infra/src/rigs/rig_port_service.dart';
@@ -273,11 +276,30 @@ class RigService implements RigPort, RigPortsPort {
     );
   }
 
-  /// Cached host-managed-device probes.
+  /// The cached Android probe and when it was taken.
   ///
-  /// Probe calls sit on user-facing open/settings paths. Cache them until a
-  /// setup action or host-side image change explicitly invalidates the host.
+  /// Probe calls sit on user-facing open/settings paths, so a burst of them
+  /// shares one answer. It expires after [_androidProbeTtl] because nothing
+  /// tells the server when a device is attached or an emulator is started:
+  /// clients offer the mobile surface only while this probe says it is
+  /// available, so an answer kept for the server's whole life would hide a
+  /// phone plugged in after the first look.
   RigBackendCapabilities? _androidProbe;
+  final Stopwatch _androidProbeAge = Stopwatch();
+  static const Duration _androidProbeTtl = Duration(seconds: 10);
+
+  Future<RigBackendCapabilities> _cachedAndroidProbe() async {
+    final cached = _androidProbe;
+    if (cached != null && _androidProbeAge.elapsed < _androidProbeTtl) {
+      return cached;
+    }
+    final fresh = await _probeAndroid();
+    _androidProbe = fresh;
+    _androidProbeAge
+      ..reset()
+      ..start();
+    return fresh;
+  }
 
   @override
   Future<RigCapabilities> probe() async {
@@ -285,7 +307,7 @@ class RigService implements RigPort, RigPortsPort {
     final backends = <RigBackendCapabilities>[
       await _smolvm.probe(),
       await _qemu.probe(),
-      _androidProbe ??= await _probeAndroid(),
+      await _cachedAndroidProbe(),
       if (ios != null) await ios.probe(),
       if (_hostWindows != null) await _probeHostWindows(_hostWindows),
     ];
@@ -408,6 +430,7 @@ class RigService implements RigPort, RigPortsPort {
     required String workspaceId,
     required RigSpec spec,
     required Principal openedBy,
+    required RigBudgetPolicy budget,
   }) async {
     if (_disposed) {
       throw StateError('The rig service is shutting down.');
@@ -455,13 +478,13 @@ class RigService implements RigPort, RigPortsPort {
     // for two.
     final key = RigSlotKey.of(workspaceId, spec);
     if (key == null) {
-      return _open(workspaceId, spec, openedBy);
+      return _open(workspaceId, spec, openedBy, budget);
     }
     final inFlight = _opening[key];
     if (inFlight != null) {
       return inFlight;
     }
-    final pending = _open(workspaceId, spec, openedBy);
+    final pending = _open(workspaceId, spec, openedBy, budget);
     _opening[key] = pending;
     try {
       return await pending;
@@ -505,12 +528,13 @@ class RigService implements RigPort, RigPortsPort {
     String workspaceId,
     RigSpec spec,
     Principal openedBy,
+    RigBudgetPolicy budget,
   ) async {
     // Check AND reserve under one lock, then hold the reservation across the
     // awaits below so a concurrent open cannot read a total that does not yet
     // include this machine. `_register` hands the accounting over to `_live`
     // before this returns.
-    await _reserveResident(spec.memoryMb);
+    await _reserveResident(spec.memoryMb, budget);
     try {
       return await _register(workspaceId, spec, openedBy);
     } finally {
@@ -661,6 +685,177 @@ class RigService implements RigPort, RigPortsPort {
       durationMs: elapsed.inMilliseconds,
     );
     return result;
+  }
+
+  /// Whether a model may run a program in [rig] with [exec]: a Linux
+  /// machine an agent opened (an exec terminal or a desktop) whose forge
+  /// token is [ForgeTokenScope.read]. A person's terminal keeps its write
+  /// helper to the shell it was opened for, the same rule [admitsKernel]
+  /// applies to a kernel; a browser, a device or an app window has no shell
+  /// to run in.
+  static bool admitsExec(Rig rig) =>
+      rig.createdBy.isAgent &&
+      rig.spec.forgeTokenScope == ForgeTokenScope.read &&
+      (rig.spec.isExec || rig.surface == RigSurface.computer);
+
+  @override
+  Future<RigExecResult> exec({
+    required String workspaceId,
+    required String rigId,
+    required List<String> argv,
+    required Principal actor,
+    Duration timeout = kRigExecDefaultTimeout,
+  }) async {
+    final argvError = rigExecArgvError(argv);
+    if (argvError != null) {
+      return RigExecResult.refused(argvError);
+    }
+    final live = _live[rigId];
+    if (live == null || live.rig.workspaceId != workspaceId) {
+      return RigExecResult.refused('Rig $rigId is not open in this workspace.');
+    }
+    if (!admitsExec(live.rig)) {
+      return const RigExecResult.refused(
+        'Programs run only in a Linux machine an agent opened (a terminal or '
+        'a desktop opened with rig_open). A person\'s terminal, a browser, a '
+        'device and an app window do not run them.',
+      );
+    }
+    if (!live.rig.admitsInput(actor)) {
+      return RigExecResult.refused(
+        _heldBy(live.rig.controller!, screenshots: false).text,
+      );
+    }
+    final machine = live.machine;
+    if (machine == null || !live.rig.status.phase.holdsMachine) {
+      return RigExecResult.refused(
+        'This rig is not running yet: '
+        '${live.rig.status.detail ?? live.rig.status.phase.wire}.',
+      );
+    }
+    final transport = _transportFor(machine);
+    if (transport == null) {
+      return const RigExecResult.refused(
+        'This rig\'s guest cannot be reached from the server right now.',
+      );
+    }
+    await _wakeMachine(live);
+    await _touch(live);
+    final bounded = timeout > kRigExecMaxTimeout ? kRigExecMaxTimeout : timeout;
+    final started = DateTime.now();
+    final result = await runGuestArgv(transport, argv, timeout: bounded);
+    await _logRaw(
+      live: live,
+      verb: 'exec',
+      args: {'argv': argv},
+      summary: 'Ran ${argv.first}',
+      actor: actor,
+      resultText: result.isRefused
+          ? result.refusal!
+          : result.timedOut
+          ? 'killed at ${bounded.inSeconds}s'
+          : 'exit ${result.exitCode}',
+      isError: result.isRefused || result.timedOut || result.exitCode != 0,
+      durationMs: DateTime.now().difference(started).inMilliseconds,
+    );
+    return result;
+  }
+
+  @override
+  Future<RigParkOutcome> park({
+    required String workspaceId,
+    required String rigId,
+    required Principal actor,
+  }) async {
+    final live = _live[rigId];
+    if (live == null || live.rig.workspaceId != workspaceId) {
+      return RigParkOutcome.refused(
+        'Rig $rigId is not open in this workspace.',
+      );
+    }
+    final rig = live.rig;
+    if (!rig.admitsInput(actor)) {
+      return RigParkOutcome.refused(
+        _heldBy(rig.controller!, screenshots: false).text,
+      );
+    }
+    final machine = live.machine;
+    if (machine == null || rig.surface == RigSurface.environment) {
+      return const RigParkOutcome.refused(
+        'This rig has no machine of its own to park: an app window, a device '
+        'and an environment\'s machine are run by what they belong to.',
+      );
+    }
+    if (machine.parked) {
+      return RigParkOutcome.done(rig);
+    }
+    if (rig.status is! RigReady) {
+      return RigParkOutcome.refused(
+        'This rig is not running: ${rig.status.detail ?? rig.status.phase.wire}.',
+      );
+    }
+    if (live.isInUse) {
+      return const RigParkOutcome.refused(
+        'Someone is using this rig (a terminal, a kernel or a viewer is '
+        'attached), so it keeps running.',
+      );
+    }
+    await _parkMachine(machine);
+    await _updateStatus(live, const RigParked(RigParkKind.idle));
+    // Parking is the last thing done with it: the reaper's close clock runs
+    // from here.
+    await _touch(live);
+    await _logRaw(
+      live: live,
+      verb: 'park',
+      args: const {},
+      summary: 'Parked',
+      actor: actor,
+      resultText: 'parked',
+      isError: false,
+      durationMs: 0,
+    );
+    return RigParkOutcome.done(live.rig);
+  }
+
+  @override
+  Future<RigParkOutcome> resume({
+    required String workspaceId,
+    required String rigId,
+    required Principal actor,
+  }) async {
+    final live = _live[rigId];
+    if (live == null || live.rig.workspaceId != workspaceId) {
+      return RigParkOutcome.refused(
+        'Rig $rigId is not open in this workspace.',
+      );
+    }
+    final status = live.rig.status;
+    if (status is RigParked && status.kind == RigParkKind.stopped) {
+      return const RigParkOutcome.refused(
+        'This machine was stopped with its environment; starting the '
+        'environment brings it back.',
+      );
+    }
+    final machine = live.machine;
+    if (machine == null || !machine.parked) {
+      return RigParkOutcome.done(live.rig);
+    }
+    // Waking changes nothing in the guest, so a person holding control does
+    // not stop it: looking at a rig wakes it the same way.
+    await _wakeMachine(live);
+    await _touch(live);
+    await _logRaw(
+      live: live,
+      verb: 'resume',
+      args: const {},
+      summary: 'Resumed',
+      actor: actor,
+      resultText: 'running',
+      isError: false,
+      durationMs: 0,
+    );
+    return RigParkOutcome.done(live.rig);
   }
 
   // Clipboard and file lanes: same chokepoint as [act] via [_admit]; the log
@@ -1574,6 +1769,10 @@ class RigService implements RigPort, RigPortsPort {
   @override
   Stream<Map<String, dynamic>> watchPorts(String workspaceId, String rigId) =>
       _ports.watch(workspaceId, rigId).map((s) => s.toWire());
+
+  @override
+  Map<String, dynamic>? portsOf(String workspaceId, String rigId) =>
+      _ports.snapshotFor(workspaceId, rigId)?.toWire();
 
   @override
   Stream<Map<String, dynamic>> watchTerminalPorts(

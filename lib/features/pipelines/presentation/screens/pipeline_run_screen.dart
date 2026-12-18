@@ -1,8 +1,8 @@
 import 'package:cc_domain/core/domain/entities/repo.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart'
+    show pipelineManualRunDedupKey;
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_input.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart'
-    show pipelineManualRunDedupKey;
 import 'package:cc_ui/cc_ui.dart';
 import 'package:collection/collection.dart';
 import 'package:control_center/di/demo_providers.dart';
@@ -22,24 +22,24 @@ import 'package:go_router/go_router.dart';
 /// dynamic form from the selected pipeline's declared [PipelineInput]s and
 /// starts a run with the submitted values as the trigger payload.
 class PipelineRunScreen extends ConsumerStatefulWidget {
-  /// Creates a [PipelineRunScreen]. [initialTemplateId] pre-selects a pipeline.
-  const PipelineRunScreen({super.key, this.initialTemplateId});
+  /// Creates a [PipelineRunScreen]. [initialPipelineId] pre-selects a pipeline.
+  const PipelineRunScreen({super.key, this.initialPipelineId});
 
-  /// Template to pre-select when the screen first builds. Optional.
-  final String? initialTemplateId;
+  /// Pipeline to pre-select when the screen first builds. Optional.
+  final String? initialPipelineId;
 
   @override
   ConsumerState<PipelineRunScreen> createState() => _PipelineRunScreenState();
 }
 
 class _PipelineRunScreenState extends ConsumerState<PipelineRunScreen> {
-  String? _selectedTemplateId;
+  String? _selectedPipelineId;
   bool _running = false;
 
   @override
   void initState() {
     super.initState();
-    _selectedTemplateId = widget.initialTemplateId;
+    _selectedPipelineId = widget.initialPipelineId;
   }
 
   @override
@@ -88,7 +88,7 @@ class _PipelineRunScreenState extends ConsumerState<PipelineRunScreen> {
           }
           final selected =
               pipelines.firstWhereOrNull(
-                (p) => p.templateId == _selectedTemplateId,
+                (p) => p.pipelineId == _selectedPipelineId,
               ) ??
               pipelines.first;
           return Row(
@@ -104,11 +104,11 @@ class _PipelineRunScreenState extends ConsumerState<PipelineRunScreen> {
                     final p = pipelines[index];
                     return _PipelineTile(
                       name: p.name,
-                      description: p.description ?? p.templateId,
+                      description: p.description ?? p.pipelineId,
                       inputCount: p.inputs.length,
-                      selected: p.templateId == selected.templateId,
+                      selected: p.pipelineId == selected.pipelineId,
                       onTap: () =>
-                          setState(() => _selectedTemplateId = p.templateId),
+                          setState(() => _selectedPipelineId = p.pipelineId),
                     );
                   },
                 ),
@@ -117,10 +117,10 @@ class _PipelineRunScreenState extends ConsumerState<PipelineRunScreen> {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                  // Keyed by template so controllers reset when the selection
+                  // Keyed by pipeline so controllers reset when the selection
                   // changes.
                   child: _RunForm(
-                    key: ValueKey(selected.templateId),
+                    key: ValueKey(selected.pipelineId),
                     name: selected.name,
                     description: selected.description,
                     inputs: selected.inputs,
@@ -128,7 +128,7 @@ class _PipelineRunScreenState extends ConsumerState<PipelineRunScreen> {
                     running: _running,
                     onRun: (values) => _run(
                       workspaceId: workspaceId,
-                      templateId: selected.templateId,
+                      pipelineId: selected.pipelineId,
                       name: selected.name,
                       values: values,
                     ),
@@ -144,7 +144,7 @@ class _PipelineRunScreenState extends ConsumerState<PipelineRunScreen> {
 
   Future<void> _run({
     required String workspaceId,
-    required String templateId,
+    required String pipelineId,
     required String name,
     required Map<String, Object?> values,
   }) async {
@@ -154,11 +154,11 @@ class _PipelineRunScreenState extends ConsumerState<PipelineRunScreen> {
     try {
       final engine = ref.read(pipelineEngineProvider);
       final run = await engine.start(
-        templateId,
+        pipelineId,
         workspaceId: workspaceId,
         triggerEventType: PipelineTrigger.manualEventType,
         triggerPayload: {...values, 'workspace_id': workspaceId},
-        dedupKey: pipelineManualRunDedupKey(templateId, values),
+        dedupKey: pipelineManualRunDedupKey(pipelineId, values),
       );
       if (!mounted) {
         return;
@@ -607,7 +607,7 @@ class _EmptyState extends StatelessWidget {
             size: CcButtonSize.sm,
             variant: CcButtonVariant.secondary,
             icon: AppIcons.settings,
-            child: Text(l10n.pipelineRunManageTemplates),
+            child: Text(l10n.pipelineRunManagePipelines),
           ),
         ],
       ),

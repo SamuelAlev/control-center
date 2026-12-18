@@ -87,7 +87,7 @@ class CcServer {
   Timer? _newsfeedRefreshTimer;
 
   /// The database work boot starts without awaiting it (the newsfeed sweep,
-  /// workspace seeding, the template reconcile): drained on [shutdown]
+  /// workspace seeding, the pipeline reconcile): drained on [shutdown]
   /// before the databases close.
   _BootWork? _bootWork;
 

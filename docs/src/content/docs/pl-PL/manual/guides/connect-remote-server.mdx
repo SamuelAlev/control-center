@@ -2,10 +2,10 @@
 title: Połącz się ze zdalnym serwerem
 description: Skieruj aplikację desktopową lub klienta webowego na serwer cc_server działający gdzie indziej i przełączaj się między serwerami bez ponownego uruchamiania.
 slug: pl-PL/podrecznik/poradniki/laczenie-ze-zdalnym-serwerem
-sourceHash: 89f3745faa7bf8228d8df77a07a9f3742d4c3df2
+sourceHash: 51d48768dd7bdf6bff72954edd3033c02f4651a9
 ---
 
-Każdy klient to renderer działający nad serwerem `cc_server`, do którego należą dane. Aplikacja desktopowa może uruchomić taki serwer u siebie; aplikacja webowa pod [app.usectrl.dev](https://app.usectrl.dev) nie może, bo karta przeglądarki nie może hostować serwera. Tak czy inaczej, ten poradnik kieruje klienta na serwer działający gdzie indziej — mały komputer, maszynę wirtualną w chmurze albo serwer budowania.
+Wskaż aplikacji desktopowej lub aplikacji webowej `cc_server` działający gdzie indziej: małą maszynę, wirtualną maszynę w chmurze albo serwer buildów.
 
 ## Wymagania wstępne
 
@@ -14,24 +14,9 @@ Każdy klient to renderer działający nad serwerem `cc_server`, do którego nal
 
 ### Upewnij się, że serwer jest osiągalny
 
-Lokalny serwer nie wymaga niczego: `ws://localhost:9030/rpc` działa zarówno z
-aplikacji desktopowej, jak i z przeglądarki, bo przeglądarki traktują loopback jako
-zaufane źródło.
+Lokalny serwer nie wymaga niczego: `ws://localhost:9030/rpc` działa zarówno z aplikacji desktopowej, jak i z przeglądarki.
 
-Serwer na innej maszynie to inna sytuacja. `app.usectrl.dev` jest serwowany przez HTTPS,
-więc przeglądarka otworzy gniazdo `wss://` tylko z certyfikatem, któremu już
-ufa — a `cc_server` i tak odmawia powiązania adresu innego niż loopback bez TLS
-na samym początku. Zapewnij mu jedno z poniższych:
-
-- certyfikat bezpośrednio, przez `--tls-cert` i `--tls-key`
-- zakończenie TLS w odwrotnym proxy przed serwerem, przy serwerze uruchomionym z `--insecure` (tekst jawny między proxy a serwerem na zewnętrznym nasłuchu, wyłącznie w zaufanej sieci; nie wyłącza to obowiązkowej szyfrowanej sesji klienta)
-- tunel lub VPN, który dostarcza certyfikat — Tailscale, cloudflared lub podobny. **Ustawienia → Serwer → Połączenie i status** zawierają wbudowane włączanie tunelu w sekcji **Udostępnij ten serwer**.
-
-Dwa ustawienia po stronie serwera łatwo przeoczyć. Za proxy, NAT lub tunelem
-ustaw `--public-url` na adres, z którym klienci mają się faktycznie łączyć — domyślnie
-wskazuje lokalne powiązanie, więc bez tego klienci próbują użyć niewłaściwego hosta.
-A jeśli hostujesz własną kopię builda webowego, dodaj jego origin do `--allowed-origins`,
-które domyślnie obejmuje wyłącznie `https://app.usectrl.dev`; loopback i klienci natywni są zawsze dozwoleni.
+Serwer na innej maszynie musi być osiągalny przez `wss://` z certyfikatem, któremu przeglądarka ufa: własnym certyfikatem, proxy kończącym TLS albo tunelem. Za proxy, NAT lub tunelem potrzebuje też ustawienia `--public-url` z adresem, pod który się łączysz. Zobacz [Uruchom serwer](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/#uruchom-serwer).
 
 ## Połącz aplikację desktopową
 
@@ -49,67 +34,31 @@ W aplikacji desktopowej, która już uruchamia własny serwer:
 2. Kliknij **Dodaj serwer**. Wprowadź adres URL serwera (`wss://host:9030/rpc`) oraz albo kod zaproszenia, albo, w sekcji **Użyj klucza parowania**, identyfikator urządzenia i klucz parowania. Przycisk przyrostka w polu adresu URL wykrywa instancje `cc_server` w Twojej sieci LAN lub tailnecie.
 3. Kliknij **Połącz**, a następnie **Przełącz** w wierszu nowego serwera.
 
-Przełączanie działa na żywo: aplikacja przebudowuje się wokół nowej sesji w miejscu,
-bez ponownego uruchamiania. Jeśli połączenie się nie powiedzie, pozostajesz na bieżącym
-serwerze i widzisz błąd. Wiersz serwera, na którym jesteś, nie ma akcji **Przełącz**;
-lokalny serwer to pierwszy wiersz, oznaczony **Uruchom w tej aplikacji**.
+Przełączanie działa na żywo: aplikacja przebudowuje się wokół nowej sesji w miejscu, bez ponownego uruchamiania. Jeśli połączenie się nie powiedzie, pozostajesz na bieżącym serwerze i widzisz błąd. Lokalny serwer to pierwszy wiersz, oznaczony **Uruchom w tej aplikacji**.
 
-Po przełączeniu aplikacja desktopowa nie posiada własnej bazy danych. Każdy ekran
-czyta i zapisuje przez zdalny serwer za pośrednictwem podpisanej sesji WebSocket
-szyfrowanej end-to-end; ta sama ochrona dotyczy loopbacku i przekaźnika.
+Pływający panel **Aktywność serwera** pokazuje postęp połączenia i zachowuje nieudany krok wraz z jego **Szczegółami technicznymi**.
 
 ## Połącz klienta webowego
 
-Build webowy jest zawsze zdalny.
-
 1. Otwórz [app.usectrl.dev](https://app.usectrl.dev) lub własną kopię builda webowego.
 2. Kliknij **Połącz z serwerem** i wprowadź adres URL serwera oraz albo kod zaproszenia, albo, w sekcji **Użyj klucza parowania**, identyfikator urządzenia i klucz parowania. **Wklej link parowania** przyjmuje zamiast tego link zaproszenia lub parowania.
-3. Kliknij **Połącz**. Klient łączy się z serwerem i renderuje ten sam interfejs co aplikacja desktopowa.
+3. Kliknij **Połącz**.
 
-Jeśli w adresie URL znajduje się bezpośredni link do parowania, okno dialogowe
-połączenia otwiera się z wypełnionymi polami, więc możesz sprawdzić serwer przed
-kliknięciem **Połącz**. Klucz parowania jedzie we **fragmencie** adresu URL, którego przeglądarki
-nigdy nie wysyłają do serwera hostującego stronę. Traktuj link jak sekret i ufaj stronie
-serwującej klienta webowego: fragment nie chroni przed złośliwym kodem strony.
-
-:::note[Media, edytory i bezpieczeństwo]
-Media (awatary, obrazy z newsfeedu, zrzuty ekranu z PR), transfery kopii zapasowych oraz
-ruch wbudowanego edytora korzystają z szyfrowanego tunelu zasobów, a nie z czytelnych
-publicznych tras HTTP. Zaufany edytor w przeglądarce działa w origin samej aplikacji
-webowej; jego Service Worker przekazuje żądania przez uwierzytelnioną szyfrowaną sesję do
-zaplecza code-server na `cc_server`. Hostuj klienta webowego przez HTTPS lub bezpieczny
-loopback, aby Service Workery były dostępne. Klienci natywni korzystają z fasady
-loopback o ograniczonym zakresie uprawnień.
-
-Tylko właściciel serwera może otworzyć wbudowany edytor code-server: działa on na serwerze jako własny użytkownik serwera. Sesja należy do urządzenia i osoby, która ją otworzyła. Uruchamia się z włączonym zaufaniem do obszaru roboczego VS Code, więc VS Code pyta przed zaufaniem folderowi, i z wyłączonymi automatycznymi zadaniami. Wszyscy pozostali zachowują wbudowany edytor pojedynczych plików i widoki plików.
-:::
-
-### Czego przeglądarka nie robi
-
-Klient webowy czyta i zapisuje na tym samym serwerze co aplikacja desktopowa, ale kilka
-powierzchni wymaga natywnego okna lub urządzeń samej maszyny:
-
-- brak systemowych powiadomień typu toast, dźwięków powiadomień i pasa banerów w tle (centrum powiadomień w aplikacji nadal działa)
-- brak wykrywania serwerów w sieci LAN lub tailnecie w oknie **Dodaj serwer**
-- brak czytnika artykułów w aplikacji — artykuły z newsfeedu otwierają się w nowej karcie
-- brak ponownego uruchamiania podsumowania spotkania i brak anulowania tego, które jest przetwarzane
-
-Dwie funkcje zachowują się inaczej, zamiast być nieobecne. **Nagrywanie** spotkania działa
-w przeglądarce: przechwytuje mikrofon oraz udostępniony ekran zawierający ścieżkę audio.
-Przycisk nazwany od twojego edytora (na przykład **Otwórz w VS Code**) prosi serwer o uruchomienie edytora na ekranie _serwera_, więc jest oferowany tylko właścicielowi serwera, a przycisk ukrywa się na hoście headless bez zainstalowanych edytorów.
+Jeśli link do parowania otworzył stronę, okno dialogowe połączenia otwiera się z wypełnionymi polami, więc możesz sprawdzić serwer przed kliknięciem **Połącz**. Traktuj link jak sekret: zawiera klucz parowania.
 
 ## Rozwiązywanie problemów
 
-- **Przekroczono limit czasu połączenia**: serwer musi być osiągalny z klienta. Sprawdź powiązanie (`--bind any`), czy port jest otwarty i czy `--public-url` wskazuje adres, z którym klient faktycznie może się połączyć. W otwartym internecie TLS jest obowiązkowy — powiązanie adresu innego niż loopback bez szyfrowania jest odrzucane przy starcie, chyba że serwer uruchomiono z `--insecure` za proxy.
+- **Przekroczono limit czasu połączenia**: sprawdź powiązanie (`--bind any`), czy port jest otwarty i czy `--public-url` wskazuje adres, z którym klient faktycznie może się połączyć.
 - **Przeglądarka odmawia połączenia, ale klient natywny działa**: origin przeglądarki nie znajduje się na liście `--allowed-origins` serwera. Domyślnie dozwolony jest wyłącznie `https://app.usectrl.dev` (plus loopback).
-- **Tożsamość serwera się zmieniła**: klient odrzuca odcisk inny niż zapisane przypięcie. Zweryfikuj tożsamość serwera poza kanałem i sparuj ponownie przez zaufany kanał; nie ignoruj ostrzeżenia i nie przełączaj się na starszego klienta ani na tekst jawny.
-- **Klucz parowania odrzucony**: uruchom ponownie `cc_server pair` na serwerze, aby wymienić klucz tego urządzenia, a następnie wprowadź nowy. Odwołane urządzenie stwierdza brak poświadczenia i odmawia połączenia; odwołanie zrywa aktywną sesję w kilka sekund.
-- **Nie ten obszar roboczy**: obszar roboczy jest częścią adresu URL (`/workspaces/:workspaceId/…`) i towarzyszy każdemu wywołaniu, więc przełączenie obszaru roboczego w jednym kliencie zmienia tylko Twój własny widok. Możesz sięgnąć wyłącznie do obszarów roboczych, których jesteś członkiem — wszystko inne jest odrzucane komunikatem "Not a member of this workspace". Zobacz [Obszary robocze i izolacja](/pl-PL/podrecznik/koncepcje/obszary-robocze/).
+- **Port serwera jest już zajęty**: port trzyma inny `cc_server`, często lokalny serwer samej aplikacji desktopowej. Zatrzymaj go albo uruchom serwer na innym `--port`.
+- **Tożsamość serwera się zmieniła**: klient odrzuca odcisk inny niż zapisane przypięcie. Zweryfikuj tożsamość serwera poza kanałem i sparuj ponownie przez zaufany kanał.
+- **Klucz parowania odrzucony**: uruchom ponownie `cc_server pair` na serwerze, aby wymienić klucz tego urządzenia, a następnie wprowadź nowy. Odwołane lub wygasłe poświadczenie przestaje działać od razu.
+- **„Nie jest członkiem tego obszaru roboczego”**: możesz połączyć się tylko z obszarami roboczymi, których jesteś członkiem. Poproś administratora obszaru roboczego o zaproszenie. Zobacz [Obszary robocze i izolacja](/pl-PL/podrecznik/koncepcje/obszary-robocze/).
 
 ## Powiązane poradniki
 
 - [Uruchom serwer headless](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/)
-- [Sparuj urządzenie](/pl-PL/podrecznik/poradniki/parowanie-urzadzenia/): ścieżka przekazywania przez telefon
+- [Sparuj urządzenie](/pl-PL/podrecznik/poradniki/parowanie-urzadzenia/)
 
 ## Powiązane koncepcje
 

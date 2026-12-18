@@ -2,7 +2,7 @@
 title: Calendário e agendamento
 description: Como o Control Center sincroniza o Google Calendar no servidor, como o início de sessão no navegador chega a um servidor headless e o que pode alterar na Google.
 slug: pt-PT/manual/conceitos/calendario
-sourceHash: 3c42cdaa11fe6a3b9404ef1705f5be46f4a149d9
+sourceHash: a841a2da50abbfc140f6a6331d5469f1e98d9e0e
 ---
 
 O Control Center liga-se ao Google Calendar para que o seu dia fique ao lado da
@@ -13,144 +13,45 @@ avisa-o antes de uma reunião começar e transforma qualquer evento numa
 
 ## O que altera no Google
 
-Apenas o que faz por si próprio. Pode responder a um convite, criar um evento
-(arrastando pela grelha horária ou com o botão **+**), mover ou esticar um evento na
-grelha e eliminar um evento. Só se movem os seus próprios eventos e os que organiza:
-uma alteração de um convidado deixaria todos os outros na hora antiga. Cada alteração
-é feita pelo servidor com o início de sessão da sua própria conta, nos seus próprios
-calendários, e o servidor recusa um evento na conta de outro membro ou num calendário
-partilhado consigo só de leitura. A Google envia os e-mails aos convidados, tal como
-faria a partir do Google Calendar. Mover ou eliminar uma ocorrência de um evento
-recorrente deixa o resto da série intacto.
+Apenas o que faz por si próprio. Pode responder a um convite, marcar um evento, mover ou esticar um evento na grelha e eliminar um. Só se movem os seus próprios eventos e os que organiza: uma alteração de um convidado deixaria todos os outros na hora antiga. Cada alteração é feita pelo servidor com o início de sessão da sua própria conta, e o servidor recusa um evento na conta de outro membro ou num calendário partilhado consigo apenas para leitura. A Google envia os e-mails aos convidados, tal como o faria a partir do Google Calendar.
 
-Todas as ligações, através do Connect ou do cliente Google do próprio servidor, pedem
-`calendar.events` (ler e alterar eventos) e `calendar.calendarlist.readonly` (ver que
-calendários tem a conta), além de `openid email`. O servidor recusa um início de sessão
-que regresse com um conjunto diferente, por isso uma conta ligada com o âmbito anterior
-só de leitura tem de ser novamente ligada.
-
-Os eventos são sincronizados para a base de dados do próprio espaço de trabalho
-**no servidor** (`<dataDir>/<workspaceId>/workspace.db`) e apresentados por
-todos os clientes através de RPC. Nenhum cliente detém credenciais da Google.
+Cada início de sessão pede `calendar.events` (ler e alterar eventos), `calendar.calendarlist.readonly` (ver os calendários que a conta tem) e `openid email`. O servidor recusa um início de sessão que devolva um conjunto diferente, por isso uma conta ligada com o âmbito anterior, só de leitura, tem de ser novamente ligada.
 
 ## Contas por espaço de trabalho
 
-As contas de calendário têm o âmbito do espaço de trabalho, como tudo o resto no
-Control Center, e cada uma pertence ao membro que a ligou. Cada
-[espaço de trabalho](/pt-PT/manual/conceitos/espacos-de-trabalho/) liga as suas
-próprias contas Google e os eventos e credenciais de um espaço de trabalho nunca
-são visíveis a partir de outro. Dois membros que liguem o mesmo endereço Google
-ficam com duas contas. Mudar de espaço de trabalho muda os calendários que vê.
+As contas de calendário pertencem a um [espaço de trabalho](/pt-PT/manual/conceitos/espacos-de-trabalho/) e ao membro que as ligou. Os eventos e as credenciais de um espaço de trabalho nunca são visíveis a partir de outro, e dois membros que liguem o mesmo endereço Google ficam com duas contas. Mudar de espaço de trabalho muda os calendários que vê.
 
-Um espaço de trabalho pode ligar **várias** contas Google, como uma conta de
-trabalho e uma pessoal, e os seus eventos são combinados nas mesmas vistas.
+Um espaço de trabalho pode ligar **várias** contas Google, como uma conta de trabalho e uma pessoal, e os respetivos eventos são combinados nas mesmas vistas.
 
 ## Como o início de sessão chega ao servidor
 
-Ligar é um início de sessão no navegador, e quem o conclui é o servidor. O
-cliente que o executa é uma escolha do proprietário do servidor:
+Ligar é um início de sessão no navegador, e quem o conclui é o servidor. O cliente Google que o executa é uma escolha do proprietário do servidor:
 
-- **O cliente Google do próprio servidor.** Um cliente do tipo Aplicação Web
-  registado com o redirecionamento `<server origin>/oauth/google/callback`. A
-  Google envia o navegador diretamente de volta ao servidor, pelo que o
-  navegador tem de o conseguir alcançar
-- **Control Center Connect.** A Google envia o navegador de volta ao Connect,
-  que mostra um código de 8 caracteres e uma ligação `control-center://`. A
-  pessoa escreve o código na aplicação, ou segue a ligação, e o servidor
-  reclama o início de sessão com ele. O servidor não precisa de endereço
-  público para isso, e é assim que um servidor headless numa rede privada liga
-  calendários
+- **O cliente Google do próprio servidor.** A Google envia o navegador diretamente de volta ao servidor, pelo que o navegador tem de o conseguir alcançar
+- **Control Center Connect.** A Google envia o navegador de volta para o Connect, que mostra um código de 8 caracteres e uma ligação `control-center://`. O servidor reclama o início de sessão com esse código, por isso não precisa de endereço público. É assim que um servidor sem interface numa rede privada liga calendários
 
-Um cliente próprio tem sempre precedência. Um ID de cliente sem o respetivo
-segredo é uma configuração incompleta e recusa inícios de sessão em vez de
-recorrer ao Connect.
+Um espaço de trabalho também pode usar um cliente Google próprio. As credenciais nunca saem do servidor: nenhum cliente tem uma credencial Google, e cada cliente lê os eventos que o servidor sincronizou. O servidor renova o acesso por si próprio; quando a Google invalida de forma permanente uma conta (uma sessão revogada ou há muito expirada), ou quando o início de sessão foi emitido por um cliente que este servidor já não usa, o calendário mostra um banner **Voltar a ligar** em vez de falhar em silêncio.
 
-As credenciais nunca saem do servidor. São escritas no `secrets.json` do
-servidor, no respetivo diretório de dados, com a chave
-`google_google:<workspaceId>:<userId>:<email>`, juntamente com as bases de
-dados e sob a mesma fronteira de confiança do sistema de ficheiros do
-anfitrião. Um início de sessão com o cliente próprio guarda os tokens de acesso
-e de renovação. Um início de sessão através do Connect guarda apenas uma
-credencial selada que o Connect abre só para este servidor; o token de acesso
-fica na memória. O servidor renova o acesso automaticamente e, quando a Google
-invalida uma conta em definitivo (uma sessão revogada ou expirada há muito
-tempo), publica `CalendarAuthExpired` e mostra um banner **Voltar a ligar** em
-vez de falhar em silêncio. Um início de sessão que este servidor já não
-consegue usar (emitido por outro cliente próprio, ou selado para outra
-instalação ou outro Connect) é apagado da próxima vez que é lido e mostra o
-mesmo banner.
-
-Nenhuma compilação inclui credenciais da Google. O cliente do servidor vem de
-**Definições → Servidor → Início de sessão único → Aplicações do fornecedor**
-ou do ficheiro `.env` do servidor (`GOOGLE_OAUTH_CLIENT_ID`,
-`GOOGLE_OAUTH_CLIENT_SECRET`). Deliberadamente, não existe nenhuma flag de
-linha de comandos: um segredo numa linha de comandos pode ser lido através de
-`ps`, e o servidor recusa-se a arrancar quando o segredo é exportado no
-ambiente do processo.
-
-Para executar o seu próprio projeto Google, consulte
-[Ligar um Google Calendar](/pt-PT/manual/guias/ligar-calendario/).
+Para configurar o seu próprio cliente Google, consulte [Ligar um Google Calendar](/pt-PT/manual/guias/ligar-calendario/).
 
 ## Sincronização
 
-O servidor recolhe uma janela móvel dos eventos de cada conta ligada — todos os
-calendários da conta, não apenas o principal — **a cada dois minutos**, e ainda
-a pedido (arranque, ligação, atualização manual). A cadência curta é suportável
-porque a recolha é incremental: cada calendário tem o seu próprio token de
-sincronização, pelo que um calendário sem alterações custa uma resposta quase
-vazia em vez de voltar a obter uma janela de seis meses.
-
-Os eventos recorrentes são expandidos do lado do servidor, pelo que nenhum
-cliente chega a analisar uma regra de recorrência. Navegar para um mês fora da
-janela atual carrega esse intervalo de forma diferida. Os eventos eliminados ou
-movidos para fora do intervalo são removidos por reconciliação na sincronização
-seguinte.
-
-## Vistas
-
-| Vista      | O que mostra                                                  |
-| ---------- | ------------------------------------------------------------- |
-| **Mês**    | Uma grelha do mês completo (suportada pelo pacote `kalender`) |
-| **Semana** | Os eventos com hora de uma semana numa grelha temporal        |
-| **Dia**    | Os eventos com hora de um único dia numa grelha temporal      |
-| **Agenda** | Uma lista deslizável dos próximos eventos                     |
-
-Abra o calendário em `/calendar`; selecionar um evento abre o respetivo detalhe
-em `/calendar/:eventId`. A vista que escolher fica guardada nas preferências do
-próprio cliente, pelo que não o acompanha para outro dispositivo.
+O servidor puxa os eventos de cada conta ligada, de todos os calendários da conta, **a cada dois minutos**, e sob pedido quando liga uma conta ou carrega em **Sincronizar agora**. A sincronização é incremental, pelo que um calendário sem alterações custa quase nada. Mantém uma janela de 90 dias para trás e 90 dias para a frente; abrir um mês fora dela vai buscar esse mês à Google para as suas próprias contas. Os eventos recorrentes são expandidos no servidor.
 
 ## Alertas de reuniões
 
-Um agendador a cada minuto procura eventos que comecem dentro de uma janela de antecedência configurável e emite uma notificação **"Reunião prestes a começar"** (um `MeetingStartingSoon` [evento de domínio](/pt-PT/manual/conceitos/eventos-de-dominio/)). A notificação inclui o URL de entrada na reunião quando existe e clicar nele abre o detalhe do evento. As ações **Entrar na reunião** e **Entrar e gravar** da notificação, tanto no banner da aplicação como na notificação do sistema operativo, abrem a chamada sem abrir primeiro o evento; um evento sem ligação de chamada oferece **Gravar reunião** em vez disso. Os alertas são desduplicados com base no `alertedAt` do evento, pelo que a mesma reunião nunca gera dois alertas, mesmo entre reinícios, e um evento cujo início passou com a aplicação fechada nunca é repetido.
-
-Há dois limites em que é fácil tropeçar. O agendador é executado **no cliente,
-no computador** e apenas para o espaço de trabalho que tem aberto no momento —
-um espaço de trabalho em que não esteja não gera nenhum alerta. E a versão web
-não tem de todo um pipeline de notificações do sistema operativo, pelo que
-também não gera nenhum.
+O servidor apresenta uma notificação **Reunião prestes a começar** quando um dos seus eventos entra no seu tempo de antecedência (5, 10, 15 ou 30 minutos, definido em **Definições → Você → Notificações**). Funciona para todos os espaços de trabalho, esteja ou não um cliente aberto, pelo que o alerta também chega ao seu telemóvel. Cada evento alerta uma vez, e uma reunião que começou enquanto o servidor estava em baixo nunca alerta com atraso. As ações **Entrar na reunião** e **Entrar e gravar** do alerta abrem a chamada sem abrir primeiro o evento; um evento sem ligação de chamada oferece **Gravar reunião** em alternativa.
 
 ## Gravar e associar
 
-A partir de um evento de calendário pode iniciar uma
-[gravação de reunião](/pt-PT/manual/conceitos/reunioes/) pré-preenchida com o
-título do evento. O Control Center guarda uma associação um para um entre a
-gravação e o evento, para que as notas da reunião e a entrada do calendário se
-mantenham ligadas sem que nenhuma das funcionalidades dependa da outra.
+A partir de um evento de calendário pode iniciar uma [gravação de reunião](/pt-PT/manual/conceitos/reunioes/) pré-preenchida com o título do evento, e a gravação fica ligada ao evento. Também pode, depois, ligar uma reunião existente a um evento, ou um evento a uma reunião. Gravar a partir de um evento só está disponível no computador.
 
-**Entrar e gravar** só existe no computador. No cliente web, a ação indica que
-a gravação não está disponível — mesmo que o próprio fluxo de gravação do ecrã
-de reuniões funcione no navegador.
-
-:::note[Os agentes não conseguem ler o seu calendário]
-Não existem ferramentas MCP de calendário. Um agente não consegue listar
-eventos, ler os detalhes de um evento, criar, mover, eliminar nem responder a um convite em seu nome; a
-superfície `calendar.*` é RPC, apenas para clientes humanos.
-:::
+Os agentes não têm ferramentas de calendário: não podem listar, marcar, mover, eliminar nem responder a eventos em seu nome.
 
 ## Ver também
 
 - [Reuniões e transcrição](/pt-PT/manual/conceitos/reunioes/): o que acontece depois de iniciar uma gravação
 - [Espaços de trabalho e isolamento](/pt-PT/manual/conceitos/espacos-de-trabalho/): porque é que as contas de calendário são por espaço de trabalho
-- [Eventos de domínio](/pt-PT/manual/conceitos/eventos-de-dominio/): `MeetingStartingSoon` e `CalendarAuthExpired`
 - [Ligar um Google Calendar](/pt-PT/manual/guias/ligar-calendario/)
 - [Gravar e resumir uma reunião](/pt-PT/manual/guias/gravar-reuniao/)
+- [Configurar notificações](/pt-PT/manual/guias/notificacoes/)

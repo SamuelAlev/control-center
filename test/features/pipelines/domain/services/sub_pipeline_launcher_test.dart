@@ -13,7 +13,7 @@ class FakePipelineEnginePort implements PipelineEnginePort {
   final Future<PipelineRun?> result;
 
   // --- recorded call parameters ---
-  String? capturedTemplateId;
+  String? capturedPipelineId;
   String? capturedWorkspaceId;
   Map<String, dynamic>? capturedTriggerPayload;
   String? capturedParentPipelineRunId;
@@ -22,7 +22,7 @@ class FakePipelineEnginePort implements PipelineEnginePort {
 
   @override
   Future<PipelineRun?> start(
-    String templateId, {
+    String pipelineId, {
     required String workspaceId,
     String? triggerEventType,
     Map<String, dynamic>? triggerPayload,
@@ -32,7 +32,7 @@ class FakePipelineEnginePort implements PipelineEnginePort {
     bool dryRun = false,
     String? requestedByUserId,
   }) async {
-    capturedTemplateId = templateId;
+    capturedPipelineId = pipelineId;
     capturedWorkspaceId = workspaceId;
     capturedTriggerPayload = triggerPayload;
     capturedParentPipelineRunId = parentPipelineRunId;
@@ -55,10 +55,10 @@ class FakePipelineEnginePort implements PipelineEnginePort {
 }
 
 /// Helper to create a minimal [PipelineRun] for test fakes.
-PipelineRun _fakeRun({String id = 'run-fake', String templateId = 'tpl-fake'}) {
+PipelineRun _fakeRun({String id = 'run-fake', String pipelineId = 'tpl-fake'}) {
   return PipelineRun(
     id: id,
-    templateId: templateId,
+    pipelineId: pipelineId,
     workspaceId: 'ws-fake',
     status: PipelineRunStatus.pending,
     startedAt: DateTime(2025, 1, 1),
@@ -145,7 +145,7 @@ void main() {
         expect(result, isNull);
       });
 
-      test('forwards templateId as first positional argument', () async {
+      test('forwards pipelineId as first positional argument', () async {
         final fake = FakePipelineEnginePort();
         final launcher = SubPipelineLauncher()..engine = fake;
 
@@ -156,7 +156,7 @@ void main() {
           parentStepId: 'step-a',
         );
 
-        expect(fake.capturedTemplateId, 'tpl-42');
+        expect(fake.capturedPipelineId, 'tpl-42');
       });
 
       test('forwards workspaceId', () async {
@@ -274,7 +274,7 @@ void main() {
           dryRun: true,
         );
 
-        expect(fake.capturedTemplateId, 'tpl-complete');
+        expect(fake.capturedPipelineId, 'tpl-complete');
         expect(fake.capturedWorkspaceId, 'ws-complete');
         expect(fake.capturedTriggerPayload, payload);
         expect(fake.capturedParentPipelineRunId, 'parent-complete');

@@ -2,19 +2,10 @@
 title: Ủy thác công việc cho agent
 description: Giao một phiếu cho agent trong một cuộc hội thoại và để các agent ủy thác bài toán con cho nhau dưới các rào cản về độ sâu và chu trình.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/uy-thac-phieu
-sourceHash: ad9e6a607552fea8b06f386ab610c48ac9abba6f
+sourceHash: df81a87edbd904bebb84a44bd8d2e4cf9e5ceb45
 ---
 
-Hướng dẫn này trình bày cách đưa công việc ra khỏi tay bạn và giao cho một
-agent, cùng những gì xảy ra khi các agent chuyền việc cho nhau.
-
-:::caution[Gán phiếu cho một agent không điều phối gì cả]
-Không có bộ điều phối phiếu nào cho một agent được gán. Việc gán chỉ ghi nhận
-quyền sở hữu và không hơn gì — không space nào được tạo, không trạng thái nào
-thay đổi, không agent nào khởi chạy. Ngoại lệ là một phiếu được gán cho một
-**đội**, việc này đánh thức trưởng đội đó. Công việc của agent cho một người
-được gán cụ thể nằm trong các cuộc hội thoại, nên đó là nơi bạn bắt đầu nó.
-:::
+Gán một phiếu cho một agent chỉ ghi nhận quyền sở hữu, không khởi động gì cả. Công việc của agent nằm trong các cuộc hội thoại, nên đó là nơi bạn bắt đầu nó.
 
 ## Giao một phiếu cho agent
 
@@ -30,102 +21,31 @@ thay đổi, không agent nào khởi chạy. Ngoại lệ là một phiếu đ�
 Agent nhận công việc từ cuộc hội thoại. Tiến độ của nó được truyền trực tiếp vào
 space đó.
 
-## Agent nhận được gì
-
-- Tin nhắn của bạn, kèm theo tham chiếu phiếu mà bạn đã gắn thẻ.
-- Space để làm việc và báo cáo.
-- Một worktree cách ly lấy từ các kho mã đã liên kết của không gian làm việc.
-- **Chế độ** của space, thứ chi phối bề mặt công cụ của lượt chạy.
-
-Chế độ là thuộc tính của space, không phải của phiếu — một phiếu không có chế
-độ. Vì vậy một agent có thể ở `chat` trong space này và `plan` trong space khác.
-Chọn nó từ hộp chọn chế độ của trình soạn (**Agent**, **Kế hoạch** hoặc **Điều
-phối**); `review` do các space xem xét PR đặt và không cho người dùng chọn. Xem
-[Chế độ](/vi-VN/so-tay/khai-niem/che-do/).
-
-## Yêu cầu một kết quả có cấu trúc
-
-Một hợp đồng đầu ra được khai báo trên lượt điều phối, không phải trên phiếu:
-`expected_output_schema` cộng với `output_contract_mode` (mặc định là nghiêm
-ngặt). Agent đáp ứng nó bằng cách gọi `submit_output`, công cụ này kiểm tra dữ
-liệu gửi lên theo schema và từ chối dữ liệu không khớp.
-
-Cả đầu ra được chấp nhận lẫn mọi lời từ chối đều được ghi vào **nhật ký chạy của
-agent**. Trạng thái của chính phiếu không bị đụng tới — một hợp đồng thất bại
-không làm phiếu thất bại.
-
-## Theo dõi tiến độ
-
-- **Space** — hoạt động trực tiếp của agent, góc nhìn chính.
-- **Phiếu** — trạng thái của nó, do bất kỳ ai di chuyển phiếu đặt ra.
-- **Quan sát → Trực tiếp** (`/workspaces/<workspace-id>/observability`) — danh
-  sách agent trực tiếp.
-- **Quan sát → Phân tích** — nhật ký chạy, kèm chi phí và thời lượng.
-
-Không có màn hình bảng điều khiển; một URL không gian làm việc trần sẽ chuyển
-hướng tới Hộp thư.
+Một phiếu được gán cho một **nhóm** thì khác: nó đánh thức trưởng nhóm, người sẽ giao công việc cho một thành viên. Xem [Xây dựng một nhóm](/vi-VN/so-tay/huong-dan-thuc-hanh/xay-dung-doi-agent/).
 
 ## Để các agent ủy thác cho nhau
 
-Một agent gặp phải một bài toán con sẽ ủy thác bằng công cụ MCP `delegate_task`.
-Nó tạo một phiếu con được gán cho một agent khác và — khi bạn truyền
-`parent_ticket_id` — ghi lại chuỗi để các rào cản nhìn thấy được nó.
+Khi một agent gặp một bài toán con, nó ủy thác bằng công cụ `delegate_task`. Công cụ này tạo một phiếu con được gán cho một agent khác, nằm dưới `parent_ticket_id` khi công việc thuộc về một phiếu đã có. Khi phiếu con hoàn thành, thất bại hoặc bị hủy, agent ủy thác sẽ được đánh thức trong cuộc hội thoại mà nó đã ủy thác từ đó.
 
-Hai rào cản mang tính cấu trúc luôn chạy tại điểm nghẽn của việc tạo phiếu, không
-bao giờ dựa vào chỉ dẫn trong prompt:
-
-- **Giới hạn độ sâu** — một chuỗi sâu hơn 3 bước nhảy sẽ bị từ chối.
-- **Phát hiện chu trình** — một bước nhảy quay lại một agent đã có trong chuỗi sẽ
-  bị từ chối.
-
-Khi bạn truyền `from_agent_id`, hai rào cản nữa sẽ chạy (môi trường production
-luôn cung cấp các cổng resolver):
-
-- **Mức trần tự chủ** — cấp hiệu lực của bên được ủy thác trong space không được
-  vượt quá cấp của bên ủy thác.
-- **Hạn mức ngân sách** — việc ủy thác tính vào ngân sách dừng cứng còn lại của
-  bên ủy thác và không thể tạo thêm. Không có chính sách, hoặc một chính sách
-  không giới hạn, đều được chấp nhận.
-
-Một lời từ chối rất rõ ràng: công cụ trả lại lý do của rào cản nguyên văn, nên
-agent đang ủy thác thấy chính xác vì sao. Trường `delegatedByAgentId` ghi lại ai
-đã ủy thác, tạo thành một cây ủy thác.
-
-:::caution[`delegate_ticket` bỏ qua mọi rào cản]
-Công cụ `delegate_ticket` cũ hơn vẫn được đăng ký và gọi thẳng `createTicket` —
-không có giới hạn độ sâu, không kiểm tra chu trình, không mức trần tự chủ, không
-hạn mức ngân sách. Hãy ưu tiên `delegate_task`.
-:::
-
-Giới hạn độ sâu ủy thác bằng 3 này là một giới hạn khác với giới hạn lồng
-subagent bằng 2 của harness tích hợp — một cái chặn các phiếu giữa các agent, cái
-kia chặn các subagent bên trong một lượt chạy.
+Máy chủ từ chối một ủy thác đi sâu hơn 3 agent, quay lại một agent đã có trong chuỗi, cấp cho bên được ủy thác nhiều quyền tự chủ hơn bên ủy thác, hoặc vượt quá ngân sách của bên ủy thác. Agent ủy thác sẽ thấy lý do. Xem [Ủy thác có rào chắn](/vi-VN/so-tay/khai-niem/phieu/#ủy-thác-có-canh-chừng).
 
 ## Đưa nhiều agent vào cùng một phiếu
 
-Thêm họ làm **cộng tác viên** trên phiếu (các vai trò: người được gán, cộng tác
-viên, người đánh giá). Đó chỉ là một danh sách — một bản ghi những ai có liên
-quan — và tự nó không cấp quyền gì.
+Thêm họ làm **cộng tác viên** trên phiếu. Đó là một danh sách những ai có liên quan và tự nó không cấp quyền gì.
 
 Để thực sự đưa các agent vào cùng một cuộc hội thoại, hãy thêm họ làm người tham
 gia từ thanh tiêu đề của space. Sau đó họ có thể @-mention lẫn nhau ở đó. Xem
 [Space](/vi-VN/so-tay/huong-dan-thuc-hanh/space/).
 
-## Tạo phiếu tự động
+## Chia công việc thành các phiếu con tự động
 
-Không có nút nào trong bảng chọn quy trình tạo phiếu, nên một quy trình không
-thể chia công việc thành các phiếu được gán.
-
-Con đường thực sự tồn tại là điều phối: phê duyệt một đề xuất sẽ tạo một dự án và
-một đội, biên dịch DAG phiếu con của đề xuất thành một **mẫu quy trình** (mỗi
-phiếu con một bước `promptAgent`, chứ không phải mỗi phiếu một hàng `Ticket`) rồi
-khởi chạy lượt chạy đó. Xem
-[Chạy một điều phối](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-dieu-phoi/).
+Phê duyệt một đề xuất điều phối sẽ tạo một dự án và một nhóm, rồi chạy các phiếu con của đề xuất như một pipeline. Xem [Chạy một điều phối](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-dieu-phoi/).
 
 ## Hướng dẫn liên quan
 
 - [Tạo và quản lý phiếu](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-phieu/)
 - [Chat với một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chat-voi-agent/)
+- [Các agent phối hợp](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-phoi-hop/)
 - [Chạy một điều phối](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-dieu-phoi/)
 - [Tổ chức công việc bằng dự án](/vi-VN/so-tay/huong-dan-thuc-hanh/du-an/)
 - [Vòng đời phiếu](/vi-VN/so-tay/tham-chieu/vong-doi-phieu/)
@@ -134,4 +54,3 @@ khởi chạy lượt chạy đó. Xem
 
 - [Phiếu](/vi-VN/so-tay/khai-niem/phieu/)
 - [Vòng đời điều phối agent](/vi-VN/so-tay/khai-niem/vong-doi-dieu-phoi-agent/)
-- [Chế độ](/vi-VN/so-tay/khai-niem/che-do/)

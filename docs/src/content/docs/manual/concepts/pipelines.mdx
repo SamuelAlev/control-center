@@ -1,6 +1,6 @@
 ---
 title: Pipelines and automation
-description: Why pipelines separate scheduling from work, what actually starts one and which of the built-in templates are live out of the box.
+description: Why pipelines separate scheduling from work, what starts one, where their agents work and which built-in pipelines are live out of the box.
 ---
 
 Pipelines are the deterministic half of Control Center. An agent decides what to
@@ -13,175 +13,107 @@ They exist for three reasons: to chain a repetitive multi-step process, to
 coordinate several agents in sequence or in parallel and to react to something
 that happened without a human being there.
 
-## Templates and runs
+## Pipelines and runs
 
-A **template** (`PipelineDefinition`) is the declarative DAG: steps, declared
-inputs and configuration. It lives in the workspace's own database. A **run**
-(`PipelineRun`) is one execution of that template, carrying a mutable state bag,
-cost and token totals and per-step status.
+A **pipeline** is the graph: steps, declared inputs and configuration, stored
+in the workspace. A **run** is one execution of it, with its own state, cost
+and per-step status. Runs survive a server restart and pick up where they
+stopped.
 
-One template has many runs. Runs survive a restart: the engine reloads
-in-flight runs and picks them up where they stopped.
-
-Two backstops deliberately fail the whole run rather than resume a step, because
-resuming would be worse than stopping:
-
-- A step that has been `suspended` longer than `suspendedStepTimeout` (24 hours
-  by default) is waiting on tickets that will never reach a terminal state, so
-  it is failed to free the run. The exemption is `extras['awaitApproval'] ==
-  true` — that is the `orchestration.awaitApproval` partial-approval gate.
-  `human.gate` is not exempt.
-- A step declared `extras: {'idempotent': false}` that was mid-flight when the
-  server stopped may already have applied its side effect (a workspace backup,
-  a worktree cleanup). Re-running it could double-apply, so the engine fails it
-  and leaves the retry to you.
+Two backstops fail a run rather than resume it, because resuming would be
+worse than stopping: a step suspended for more than 24 hours (an approval gate
+of an orchestration, or a step pursuing a goal, may wait longer), and a step
+marked non-idempotent, such as a backup, that was running when the server
+stopped. Re-running it could apply its side effect twice, so the retry is
+yours.
 
 ## Kind schedules, body works
 
-A step has two orthogonal parts and keeping them apart is what lets the engine
-stay small.
+A step has two parts. Its **kind** tells the engine _when_ it may run relative
+to the steps before it: after all of them completed, after all of them
+finished in any state, or as one branch a router picked. Its **body** is the
+_work_: dispatch an agent, run a script, post a comment. Many nodes in the
+library share one body with different presets. See
+[Pipeline steps](/manual/reference/pipeline-steps/) for both catalogs.
 
-The **kind** (`StepKind`) tells the engine _when_ a step becomes runnable
-relative to its upstream steps — that is the only thing the scheduler needs to
-know. There are six: `trigger`, `listen`, `join`, `router`, `forEach` and
-`terminal`. The **body** (`bodyKey`) is the _work_ the step performs once it is
-scheduled. Bodies are closures registered by key at server startup, so many
-steps of different kinds can share one body: several `listen` steps all running
-`conversation.promptAgent`, for instance.
+## Where agents work
 
-Because scheduling semantics live in six kinds, the catalog of behaviours can
-grow without anyone touching the scheduler. See
-[Pipeline steps](/manual/reference/pipeline-steps/) for the complete catalog of
-kinds, bodies and their configuration.
+Agent steps never open a conversation of their own. An **Open conversation**
+step opens one space for the run, with the repositories it checks out, and the
+agent steps after it join that room. Each agent step works in its own named
+conversation there (steps given the same name share one), so a fan-out of reviewers shares one checkout while each
+keeps a readable thread. A step can also point at an existing space instead.
 
-Two consequences of the registry design are worth knowing before you author a
-template by hand:
-
-- A step whose `bodyKey` is not registered produces a **warning at template
-  load** and then never executes. Nothing fails loudly at runtime. `trigger`
-  and `terminal` steps are exempt from that warning: the trigger still runs the
-  no-op `pipeline.trigger` body so downstream listeners fire; a `terminal` step
-  has no body and is a scheduler sentinel.
-- Keys in a node's `extras` map are **exact-match and silently ignored
-  otherwise**. Only `extras['spaceId']` puts an agent step's work in an existing
-  conversation. `extras['mode']` (`chat` / `plan` / `review`) is read on the
-  node that *opens* the room (`messaging.createSpace`, default `review`) — a
-  later agent step cannot re-permission a conversation it joined. Any other
-  spelling of either key is ignored.
+The room's mode applies to every conversation in it unless a step names its
+own: a research step can stay read-only beside a step that commits.
 
 ## State and data flow
 
 Steps do not call each other. They read from and write to a shared state bag on
 the run: a step reads its inputs by key, executes and writes its output back
-under its own `outputKey`. A `StateReducer` merges concurrent writes when
-parallel branches target the same key and a `TemplateRenderer` substitutes
-`{{...}}` placeholders in prompts and scripts from that same state.
+under its own output key. When parallel branches write the same key, the step's
+reducer merges them, and `{{...}}` placeholders in prompts and scripts are
+filled from that same state.
 
 This is why a pipeline is inspectable after the fact — the state bag is the
 whole story of the run.
 
 ## What starts a run
 
-`PipelineTrigger` rows declare when a template auto-starts. There are four
-kinds:
+A pipeline starts by hand (a **Manual run** trigger puts it on the run page),
+on a schedule, on an inbound webhook, or on one of 24
+[domain events](/manual/reference/domain-events/) such as a merged pull request
+or an assigned ticket. Each trigger is its own start node, so a manual run and
+a scheduled one can take different paths into the same work.
 
-| Trigger          | Starts a run when                                                                                                         |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Domain event** | A matching [domain event](/manual/concepts/domain-events/) fires — for example `PullRequestPublished` or `TicketAssigned` |
-| **Schedule**     | A cron/interval expression comes due                                                                                      |
-| **Manual**       | You run it by hand; the presence of an enabled manual trigger is what puts the template in the run picker                 |
-| **Webhook**      | An external system POSTs to `/webhooks/<token>` on the server's HTTP port                                                 |
+A run started by a schedule, webhook or event has nobody behind it, so it acts
+for the workspace rather than for a person. That is why switching on such a
+trigger needs a workspace admin, unless every step it reaches only routes,
+waits for a person, posts a message or notification, or indexes code.
 
-Event triggers are a closed set: 16 event types are known to the dispatcher and
-offered in the picker (`EventPayloadMapper.knownEventTypes`) and nothing else
-can start a pipeline. Fourteen of those 16 have a payload mapping. Two —
-`TicketCreated` and `TicketStatusChanged` — have none, so a trigger on either
-sits enabled and never fires. See
-[Domain events](/manual/concepts/domain-events/) for the full list.
+Pipelines write to GitHub only from the server: the **Post PR comment** step
+comments, and an agent step pushes and opens pull requests through its run's
+gateway. A script step's GitHub token only reads. No step merges; a person
+does. On Control Center Connect, a run nobody started, such as `ticket_to_pr`
+fired by **Ticket assigned**, cannot push or open a pull request.
 
-The webhook token doubles as the HMAC secret: the request's
-`X-Hub-Signature-256: sha256=<hex>` header is verified against
-`HMAC-SHA256(body, token)`, unverified deliveries are rejected and not
-replayable and duplicates are dropped by `dedupe_key`. Because trigger rows are
-unique on (workspace, event type, template), a template can hold at most one
-webhook trigger and one trigger per domain event type.
+## Built-in pipelines
 
-The built-in templates seed their **manual and event triggers enabled**;
-**scheduled triggers seed disabled**, so a recurring sweep is always opt-in.
+Every workspace gets fourteen built-in pipelines. They are read-only: to change
+one, duplicate it and edit the copy. Their triggers stay yours to switch on or
+off, reschedule or filter, and those choices survive updates.
 
-## The templates that ship disabled
+- Always on, cannot be switched off: **PR review** (`pr_review`), **Meeting
+  summarization** (`meeting_summary`), **Index repository code**
+  (`index_code`), **Stale worktree cleanup** (`pr_merged_cleanup`, daily and
+  when a space is deleted) and **Skill analysis** (`skill_analysis`).
+- On by default: **Workspace backup** (`workspace_backup`, weekly).
+- Off until you switch them on: `external_pr_welcome`, `cross_review`,
+  `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`
+  and `pr_digest`.
 
-Thirteen pipeline templates are seeded into every workspace and **eight of them
-ship disabled**: `external_pr_welcome`, `cross_review`, `ticket_to_pr`,
-`pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` and `pr_digest`.
-
-This is the part that surprises people. Their triggers are seeded _enabled_, but
-`PipelineEngine.start` refuses a disabled template and returns null — so the
-trigger fires into nothing and no run appears. **The template, not the trigger,
-is the switch.** Enable it at Settings → Workspace → Pipeline templates before expecting
-any of those eight to do anything.
-
-Re-seeding a workspace preserves whatever you chose: your `isEnabled` setting
-and your existing trigger rows survive. There is exactly one deliberate
-exception — `pr_merged_cleanup`'s daily schedule is force-enabled even if it was
-previously off, because it is garbage collection. Worktree rows, code-graph
-partitions and copy-on-write copies accumulate without it and that was never
-meant to be a user choice.
-
-One more asymmetry worth knowing: the `pr_review` built-in deliberately no
-longer posts to GitHub. Publishing a review is a separate, user-gated step and
-a pipeline that posted directly would double-publish. `cross_review`,
-`ticket_to_pr`, `pr_triage`, `pre_merge_gate` and `external_pr_welcome` do
-still post a comment to GitHub when they run.
-
-They post it from the server, through the **Post PR comment** step
-(`prReview.comment`), never from a shell script: a pipeline's shell steps and
-its agents' sandboxes hold a GitHub token that only reads. The same rule
-shapes the rest:
-
-- `external_pr_welcome` posts its greeting as that step's `message`.
-- `ticket_to_pr` has the coder agent push `agent/<ticket_id>` (through the run
-  gateway) and open the draft PR with `open_pull_request`, on the GitHub
-  sign-in of the person who started the run, or as the bot when nobody did.
-  Both meet the workspace's **Push to a remote** and **Open a pull request**
-  rules. On Control Center Connect a run nobody requested, such as one fired by
-  `TicketAssigned`, cannot push or open the PR: the shared App's bot only reads
-  and comments.
-- `pre_merge_gate` never merges. Approving at its gate posts that the PR is
-  ready for a maintainer to merge; rejecting posts that changes are requested.
-  A person merges from the PR page.
-
-## What the engine knows
-
-`PipelineEngine` creates the run record, schedules the start node that matches
-the run's event type, and then walks the DAG: as steps complete it evaluates
-downstream triggers, resolves router branches, waits on joins, applies retry
-policies and continue-on-fail, and persists state, cost and errors at every
-step. Edges that leave another start are ignored for that run, so a schedule
-fire does not wait on a manual-only condition.
-
-What it does _not_ know is anything about ticketing, dispatch, GitHub, or
-messaging. Its only extension seam is the `PipelineBodyRegistry`. The bodies
-registered there are what hold `AgentDispatchPort`, `MessagingPort` and their
-siblings — which is why adding a capability to pipelines never means changing
-the scheduler.
+**The pipeline, not the trigger, is the switch.** The triggers of the eight
+that ship off are already enabled, but a disabled pipeline refuses every start,
+so nothing runs until you turn the pipeline on in
+**Settings → Workspace → Pipelines**. Scheduled triggers on those pipelines ship
+off as well.
 
 ## Error handling
 
 A failing step records its error message and moves to `failed`. If the step
 declares `continueOnFail`, downstream steps proceed and the error is stashed in
-the run state; otherwise the run fails. A step with a `StepRetryPolicy` is
+the run state; otherwise the run fails. A step with a retry policy is
 retried first, with linear or exponential backoff, before either of those
 applies.
 
 ## See also
 
-- [Domain events](/manual/concepts/domain-events/): what an event trigger listens to
+- [Domain events](/manual/reference/domain-events/): what an event trigger listens to
 - [Orchestration](/manual/concepts/orchestration/): a plan you approve, compiled into one of these pipelines
 - [Tickets and delegation](/manual/concepts/tickets/): what pipeline steps create and complete
 - [Pipeline steps](/manual/reference/pipeline-steps/): the complete catalog of kinds, bodies and config
 - [Build your first pipeline](/manual/tutorials/first-pipeline/)
-- [Create a pipeline template](/manual/guides/create-pipeline/)
+- [Create a pipeline](/manual/guides/create-pipeline/)
 - [Run a pipeline manually](/manual/guides/run-pipeline/)
 - [Monitor pipeline runs](/manual/guides/monitor-pipelines/)
 - [Set up pipeline triggers](/manual/guides/pipeline-triggers/)

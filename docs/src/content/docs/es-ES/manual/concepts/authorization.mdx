@@ -1,8 +1,8 @@
 ---
 title: "Autorización: quién puede hacer qué y cómo lo demuestras"
-description: "El catálogo de permisos que sustenta los roles de Control Center, el registro de auditoría a prueba de manipulaciones en el que acaba cada decisión de autorización y los controles de toda la instalación que un operador puede fijar."
+description: Los roles, los permisos sobre repositorios y el uso compartido por objeto que sustentan las decisiones de acceso de Control Center, el lugar del propietario del servidor por encima de ellos, y los registros de auditoría donde queda constancia de cada decisión.
 slug: es-ES/manual/conceptos/autorizacion
-sourceHash: 87b5e5f05a3125350b68ff4f941b019de6eb8989
+sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
 ---
 
 Control Center responde a dos preguntas de autorización, y son realmente
@@ -11,57 +11,13 @@ personas, roles y repositorios. **«¿Puede este agente provocar este efecto?»*
 tiene que ver con acciones, argumentos y radio de impacto; esa está en
 [Barandillas](/es-ES/manual/conceptos/barandillas/).
 
-Esta página trata de la primera pregunta, además del registro que ambas dejan
-atrás.
-
-## Un único punto de decisión
-
-Toda decisión de autorización del lado humano se resuelve mediante una única
-función:
-
-```
-can(principal, permission, resource) → allow | deny + why
-```
-
-Un **permiso** es `<domain>:<tier>`: `tickets:write`, `members:administer`,
-`repos:read`. El catálogo es **derivado**, no está escrito a mano: se calcula
-a partir de la propia superficie de operaciones (el prefijo del nombre de la
-operación da el dominio y el rol mínimo que ya exige da el nivel), de modo que
-las ~550 operaciones llevan un permiso sin que nadie tenga que escribir ninguno.
-
-Esa derivación es la propiedad que merece la pena proteger. Significa que una
-operación NUEVA queda restringida de forma predeterminada; el modo de fallo de
-un modelo anotado a mano es que alguien se olvide, y lo que se olvida es
-precisamente la restricción. Un test de trinquete fija el conjunto de dominios
-resultante, de modo que añadir una operación bajo un prefijo nuevo es una
-decisión de nomenclatura que toma una persona, y no un accidente.
-
-Los cuatro niveles se corresponden exactamente con los roles integrados:
-
-| Nivel | Rol mínimo | Ejemplo |
-|---|---|---|
-| `read` | Invitado | `tickets:read` |
-| `write` | Miembro | `tickets:write` |
-| `administer` | Admin | `members:administer` |
-| `own` | Propietario | `workspace:own` |
+Esta página trata de la primera pregunta, además del registro que ambas dejan atrás. Cada decisión se toma en el servidor; un cliente solo oculta los controles que serían rechazados.
 
 ## Roles
 
-Cinco roles integrados —**Propietario, Admin, Miembro, Observador,
-Invitado**— son ajustes preestablecidos sobre ese catálogo. La propiedad es un
-único puesto por espacio de trabajo, que se cede de forma explícita con
-**Transferir la propiedad** (si no, un propietario que se marche no se puede
-eliminar: el desaprovisionamiento SCIM rechaza a cualquier propietario de
-espacio de trabajo; transfiere la propiedad primero).
+Cinco roles integrados, **Propietario, Administrador, Miembro, Observador, Invitado**, definen qué puede hacer una persona en un espacio de trabajo (consulta [Gestionar miembros](/es-ES/manual/guias/gestionar-miembros/#cambiar-un-rol-o-el-acceso-a-repositorios)). La propiedad es un único puesto por espacio de trabajo, que se cede de forma explícita con **Transferir la propiedad**; el desaprovisionamiento por inicio de sesión único rechaza a un propietario de espacio de trabajo, así que transfiérela antes.
 
-**Los roles personalizados son sustractivos.** Un rol personalizado nombra un
-ajuste preestablecido base (`admin`, `member`, `viewer` o `guest` — nunca
-`owner`) y un conjunto de permisos QUE SE ELIMINAN de él: «admin, pero no
-puede gestionar miembros». Nunca puede conceder más que su base, y eso es lo
-que los hace seguros de introducir en una instalación existente: toda
-comprobación existente sigue siendo un límite superior válido. Los miembros
-los ostentan como `custom:<id>`, y un cliente demasiado antiguo para entender
-ese valor recurre a invitado en lugar de adivinar.
+**Los roles personalizados son sustractivos.** Un rol personalizado nombra un ajuste preestablecido base (`admin`, `member`, `viewer` o `guest`, nunca `owner`) y un conjunto de permisos QUE SE ELIMINAN de él: «admin, pero no puede gestionar miembros». Nunca puede conceder más que su base. La aplicación todavía no tiene un editor para roles personalizados: un rol se crea mediante la operación `roles.upsert` del servidor, y después la lista de miembros puede asignarlo.
 
 Por debajo de los roles están las **concesiones por repositorio** (`none` /
 `read` / `review` / `write`, véase [Cambiar código necesita la concesión de escritura](#cambiar-código-necesita-la-concesión-de-escritura)): la pertenencia a un espacio de trabajo nunca
@@ -98,7 +54,15 @@ Un espacio que alguien no puede abrir no aparece para esa persona en ningún sit
 
 Para una conversación que todos deben poder leer, crea el espacio sin repositorios, o solo con repositorios que todos puedan leer.
 
-Una [carpeta compartida de la barra lateral](/es-ES/manual/guias/espacios/#compartir-una-carpeta) transmite su rol a los espacios que contiene, y nada más: sustituye a haber sido invitado a cada espacio, nunca al permiso del repositorio ni a la lectura en la forja.
+## Compartir documentos, carpetas y espacios
+
+Algunas cosas se comparten una a una, con un rol sobre ese único objeto:
+
+- **Documentos** son privados para quien los creó hasta que se comparten. **Observador** lee, **Editor** además modifica, **Responsable** además comparte y elimina. Un documento puede compartirse con personas, agentes, equipos o con todos los miembros del espacio de trabajo.
+- Las **carpetas de la barra lateral** son privadas para quien las creó hasta que se comparten con personas o con todo el espacio de trabajo, con los mismos tres roles. El rol de una carpeta se transmite a los espacios que contiene (consulta [Compartir una carpeta](/es-ES/manual/guias/espacios/#compartir-una-carpeta)).
+- **Un espacio privado** solo está abierto a las personas con un puesto en él. Su propietario asigna puestos a otras personas y lo elimina. Un admin del espacio de trabajo puede cederlo o eliminarlo, pero no puede leerlo.
+
+Compartir nunca sustituye a la mitad de repositorio: un espacio con repositorios sigue necesitando el permiso concedido al lector y el acceso de lectura en la forja para cada uno de ellos. Cuando se elimina a un miembro, el admin indica quién se hace cargo de los documentos que solo él poseía.
 
 ## El propietario del servidor
 
@@ -110,71 +74,35 @@ La persona que configuró el servidor es su **propietario**. El servidor la regi
 - Abrir el shell del host en el terminal alojado en el servidor. Los demás obtienen un terminal en sandbox, con los límites de un agente, dentro de los directorios propios del espacio de trabajo.
 - Abrir el editor de código integrado. Se ejecuta como el usuario del servidor, con su terminal, sus tareas y sus extensiones.
 - Abrir una pull request o el worktree de una conversación en un editor nativo. El editor se inicia en la pantalla del servidor, como el usuario del servidor.
-- Guardar o aprobar una definición de [entorno](/es-ES/manual/guias/entornos/) que ejecute algo en el host: colocación en el host, una comprobación que ejecuta un comando, o una tarea de aprovisionamiento o de archivado.
+- Guardar o aprobar una definición de [entorno](/es-ES/manual/referencia/entornos/#quién-puede-guardar-una-definición) que ejecute algo en el host: colocación en el host, una comprobación que ejecuta un comando, o una tarea de aprovisionamiento o de archivado.
 - Ejecutar agentes en un servidor cuya máquina no tiene sandbox. Las ejecuciones de los demás se rechazan allí, salvo que el propietario haya iniciado el servidor con `--sandbox off`, que ejecuta sin confinar los agentes de todos los miembros (consulta [Agentes en un host sin sandbox](/es-ES/manual/conceptos/entorno-aislado-y-seguridad/#agentes-en-un-host-sin-entorno-aislado)).
 - Vincular una copia de un repositorio que está fuera del almacenamiento propio del espacio de trabajo, confirmar uno vinculado antes de esa regla y explorar las carpetas del servidor al añadir un repositorio (consulta [Añadir repositorios](/es-ES/manual/guias/anadir-repos/)).
 - Ver y detener todos los procesos de agentes en ejecución del servidor. Los demás ven y detienen solo las ejecuciones de agentes en vivo de los espacios de trabajo a los que pertenecen.
 - Añadir un servidor MCP propio que ejecute un comando en la máquina del servidor. Los servidores propios de los demás se usan por URL (consulta [Tus propios servidores](/es-ES/manual/guias/servidor-mcp/#tus-propios-servidores)).
 - Aprobar un servidor MCP del espacio de trabajo que ejecute un comando en la máquina del servidor o que llegue a su red privada (consulta [Servidores del espacio de trabajo](/es-ES/manual/guias/servidor-mcp/#servidores-del-espacio-de-trabajo)).
 - Confirmar la dirección de correo de una persona, para que el inicio de sesión único pueda asociarla (consulta [Conectar un proveedor OpenID Connect](/es-ES/manual/guias/sso-oidc/#cómo-asocian-los-inicios-de-sesión-las-cuentas-existentes)).
-- Cambiar los ajustes de toda la instalación: SSO, credenciales de proveedores, el endpoint de MCP y su token, la gestión de modelos, Connect y las copias de seguridad de toda la instalación. Estas operaciones declaran **autoridad del servidor** y se rechazan para todos los demás.
-
-Deliberadamente hay una única identidad de operador y una única definición de ella.
+- Cambiar los ajustes de toda la instalación: SSO, credenciales de proveedores, el endpoint de MCP y su token, la gestión de modelos, Connect y las copias de seguridad de toda la instalación.
 
 ## El registro de auditoría
 
-Toda decisión de autorización —**permitir y denegar**— se añade a un registro
-de auditoría por espacio de trabajo encadenado por hash.
+Cada decisión de las salvaguardas, **permitir y denegar**, se añade a un registro de auditoría por espacio de trabajo encadenado con hashes, que se muestra como **Registro de auditoría de autorizaciones** en **Ajustes → Espacio de trabajo → Permisos de agentes**. Cada entrada registra quién actuó, en nombre de quién lo hizo, la acción, la decisión y **la regla que la determinó**, así que responde a «¿qué hizo realmente este agente y quién lo autorizó?», y no solo a «¿qué bloqueamos?».
 
-Un registro que solo recoge las denegaciones responde a «¿qué bloqueamos?»,
-pero no a «¿qué hizo realmente este agente y quién lo autorizó?», que es la
-pregunta por la que empieza una revisión de incidentes. Por eso cada entrada
-registra toda la cadena de atribución: el principal que actúa, la persona en
-cuyo nombre actuó, la delegación a través de la cual llegó, la acción y sus
-argumentos (como resumen), la decisión y **la regla que la determinó**.
+Las entradas están encadenadas: el hash de cada una cubre el de la anterior, así que editar, eliminar o reordenar cualquier fila rompe todos los hashes posteriores. **Verificar la cadena** vuelve a derivar todo el conjunto y señala el primer eslabón que no se sostiene.
 
-Las entradas están encadenadas: el hash de cada una cubre el de la anterior,
-de modo que editar, eliminar o reordenar cualquier fila rompe todos los hash
-posteriores. **Verificar la cadena** vuelve a derivar todo el conjunto y señala
-el primer eslabón que falla. Un registro de auditoría que no puedes comprobar
-es un simple registro; uno que puedes volver a derivar es una prueba.
+El registro se conserva durante 180 días. Las entradas más antiguas se sustituyen por un punto de control que lleva el hash de la última entrada eliminada, así que lo que queda sigue verificándose.
 
-Dos consecuencias que conviene conocer:
+### El registro de auditoría
 
-- La tabla de auditoría está **exenta de la purga por antigüedad**. Una cadena
-  de hash no se puede recortar por el medio. La retención consiste en exportar
-  y luego truncar, y el truncado deja un punto de control que lleva el hash
-  terminal del segmento eliminado, de modo que lo que sobrevive sigue
-  verificándose hasta el principio.
-- Está **junto a** la cronología de actividad, no encima de ella. La cronología
-  es lo que hizo la gente; esto es lo que se autorizó y se rechazó. Un id de
-  correlación compartido permite leer una misma llamada en ambas.
+**Ajustes → Servidor → Registro de auditoría** responde a otra pregunta: quién cambió qué, dónde y cómo terminó. Lee dos registros en una sola tabla. El propietario del servidor ve las operaciones propias del servidor (ajustes del servidor, SSO, copias de seguridad y similares), registradas con los nombres de sus argumentos pero nunca con sus valores. Cada admin de espacio de trabajo ve la actividad de todos los espacios de trabajo que administra. Filtra por **Actor**, **Espacio de trabajo**, **Resultado** (**Completado**, **Denegado**, **Failed**) y **Hora**, o busca; los rechazos aparecen como **Denegado**. La página solo se muestra al propietario del servidor y a los admin de espacio de trabajo.
 
-Se exporta como JSON delimitado por saltos de línea y puede transmitirse a un
-SIEM (Splunk, Elastic, Sentinel — un endpoint HTTP con un token de portador).
-La transmisión es de mejor esfuerzo por diseño: que un SIEM esté caído nunca
-debe bloquear la llamada a una herramienta de un agente, y la copia duradera y
-verificable está en disco en cualquier caso.
+## Conceptos relacionados
 
-## Sesiones
+- [Salvaguardas](/es-ES/manual/conceptos/barandillas/): qué puede hacer un agente y las reglas detrás de cada decisión
+- [Sandbox y seguridad](/es-ES/manual/conceptos/entorno-aislado-y-seguridad/): qué sostiene una ejecución de agente en la máquina del servidor
+- [Espacios de trabajo](/es-ES/manual/conceptos/espacios-de-trabajo/): el límite en el que vive cada rol y permiso
 
-Una instalación puede establecer una **antigüedad máxima de sesión** y un
-**tiempo de espera por inactividad**. Ambos se aplican en la comprobación de
-credenciales del dispositivo por la que pasan todos los canales autenticados;
-un límite de sesión que un cliente pudiera ignorar responde a un cuestionario,
-no a un atacante. Una instalación también puede exigir SSO, lo que desactiva
-el emparejamiento manual de dispositivos nuevos (con una protección contra
-bloqueos: se niega mientras no exista ninguna conexión SSO funcional).
+## Guías relacionadas
 
-## Qué no es esto
-
-- **No son ACL por objeto.** Deliberadamente, no existe ningún permiso por
-  ticket ni por mensaje. La separación a nivel de repositorio es lo que de
-  verdad piden los equipos y ya existe; el uso compartido por objeto es una
-  superficie combinatoria sin demanda demostrada aquí.
-- **No es un motor de políticas que configures en un DSL.** El vocabulario es
-  cerrado a propósito, de modo que toda la política se puede representar,
-  explicar y enumerar.
-- **No se aplica en ningún lugar salvo en el servidor.** Las comprobaciones en
-  el cliente solo existen para no ofrecer un control que se va a rechazar. La
-  decisión autoritativa es siempre la del servidor.
+- [Gestionar miembros](/es-ES/manual/guias/gestionar-miembros/): roles y acceso a repositorios
+- [Escribir documentos y lienzos](/es-ES/manual/guias/documentos/#compartir-un-documento): compartir un documento
+- [Configurar barandillas](/es-ES/manual/guias/configurar-barandillas/)

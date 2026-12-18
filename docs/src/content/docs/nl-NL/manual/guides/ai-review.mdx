@@ -2,57 +2,21 @@
 title: AI-gestuurde review gebruiken
 description: Voer de pr_review-pipeline uit op een PR, lees de bevindingen en het oordeel en publiceer de review vervolgens naar GitHub.
 slug: nl-NL/handleiding/gidsen/ai-review
-sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
+sourceHash: ad7d5682a1d9750660e9645961935541a0ece487
 ---
-
-Deze gids laat zien hoe je reviewer-agenten een pull request laat reviewen en hoe
-je het resultaat naar GitHub publiceert.
 
 ## Een AI-review starten
 
-1. Open de PR en ga naar het tabblad **Overzicht**
-2. Open het ⋯-overloopmenu in de actierij en kies **Ask AI**
+1. Open de PR
+2. Open het menu van de PR in de titelbalk, na het broodkruimelpad, kies **Ask AI** en kies een niveau: **Licht**, **Gebalanceerd** of **Grondig**
 
-Het item verschijnt alleen zolang de PR open is — het is een actie vóór de
-merge. Dezelfde knop wordt als **Ask AI** aangeboden in de lege weergave van het
-tabblad **Review**, voordat er een review bestaat.
+Alleen een open PR kan worden gereviewd.
 
-Control Center start de meegeleverde `pr_review`-pipeline en opent het tabblad
-**Review** van de PR zodat je kunt meekijken. De pipeline:
+Control Center start de meegeleverde `pr_review`-pipeline en opent het tabblad **Review** van de PR zodat je kunt meekijken. De pipeline:
 
-1. Opent de eigen reviewruimte van de PR, waarvan de geïsoleerde worktree de PR
-   heeft uitgecheckt op zijn head-ref
-2. Waaiert reviewer-agenten uit voor het reviewniveau van de werkruimte — standaard
-   drie (de meegeleverde **qa**-, **architect**- en **engineer**-agenten,
-   parallel). Er is geen taal- of domeindetectie
-3. Neemt een tweede blik, in de thread **Gap review**, op de gewijzigde bestanden die de eerste reviewers niet openden. Dit gebeurt wanneer zij niets indienden, bij een `thorough`-review en bij een `balanced`-review dat bestanden onbekeken liet
-4. Laat de lead-agent (CEO) elke bevinding aan de code toetsen (bevestigen, verwerpen of als opgelost markeren)
-5. Laat een andere agent, in de thread **Second check**, de kritieke en belangrijke bevindingen controleren die de lead heeft verworpen. Een bevinding die standhoudt, staat weer open
-6. Laat de lead-agent wat overblijft tot een rondleiding bundelen
-7. Finaliseert: sorteert de bevindingen in consensusgroepen en berekent het
-   oordeel. Wanneer de koppeling `awaiting approval` bereikt, verschijnt
-   **Publiceren naar GitHub** op het tabblad Review
+Het standaardniveau van de werkruimte stel je in bij **Instellingen → Werkruimte → Algemeen**, op de kaart **Werkruimtebeleid**. Zie [AI-review](/nl-NL/handleiding/concepten/ai-review/) voor wat elk niveau rapporteert en hoe het oordeel wordt berekend.
 
-Een review die niets vindt, duurt iets langer dan voorheen: die wordt pas als schoon gemeld als ook de tweede blik niets vindt.
-
-Hoe diep de review gaat, is het **reviewniveau** van de werkruimte — `light`
-(één reviewer), `balanced` (drie, de standaard) of `thorough` (alle vijf,
-inclusief de specialisten beveiliging en performance) — ingesteld via
-**Instellingen → Werkruimte → Algemeen**, op de kaart **Werkruimtebeleid**. Een
-lichter niveau legt precies evenveel bevindingen vast; het toont er minder
-vooraan.
-
-Alle reviewers posten in de ene reviewruimte van de PR, en dat is wat hun
-bevindingen vergelijkbaar maakt. Zie
-[AI-review](/nl-NL/handleiding/concepten/ai-review/) voor hoe de onderdelen
-samenhangen.
-
-`pr_review` wordt alleen met een handmatige trigger geleverd. Wil je dat de
-pipeline bij elke gepubliceerde PR afgaat, voeg dan zelf een trigger toe — zie
-[Reviewer-agenten starten](/nl-NL/handleiding/gidsen/reviewers-starten/). Je kunt
-er ook een starten vanuit GitHub zelf, zonder pipelinetrigger: vermeld de bot van
-de server in de PR of voeg het label `ai-review` toe — zie
-[Met Control Center praten vanuit een GitHub-PR](/nl-NL/handleiding/gidsen/github-pr-gesprekken/).
+`pr_review` wordt alleen met een handmatige trigger geleverd. Wil je dat de pipeline bij elke nieuwe PR afgaat, voeg dan zelf een trigger toe; zie [Reviewer-agenten starten](/nl-NL/handleiding/gidsen/reviewers-starten/). Je kunt er ook een starten vanuit GitHub zelf, zonder pipelinetrigger: vermeld de bot van de server in de PR of voeg het label `ai-review` toe; zie [Met Control Center praten vanuit een GitHub-PR](/nl-NL/handleiding/gidsen/github-pr-gesprekken/).
 
 Als een melding zegt dat er al een review draait voor deze pull request, dan is
 er al een onderweg; blijf op het tabblad **Review** of open **Pipelines** om hem
@@ -60,109 +24,28 @@ te vinden.
 
 ## De bevindingen lezen
 
-Reviewers leggen bevindingen vast als **reviewnodes** in de reviewruimte. Elke
-node bevat:
+Het tabblad **Review** toont het rapport van de leider naast de lijst met bevindingen, die je kunt filteren op soort en status. Het rapport opent met het oordeel, **Ship**, **Hold** of **Block**; zie [Het oordeel](/nl-NL/handleiding/concepten/ai-review/#het-oordeel) voor hoe het wordt berekend.
 
-| Veld              | Beschrijving                                                    |
-| ----------------- | --------------------------------------------------------------- |
-| Soort             | `bug`, `suggestion`, `recommendation`, `question` of `ticket`   |
-| Prioriteit        | P0 (kritiek) → P3 (nit)                                         |
-| Categorie         | `security`, `stability`, `data_integrity`, `correctness`, `performance` of `maintainability` |
-| Bestand en regel  | Waar de bevinding verankerd is                                  |
-| Oorspronkelijke code | De code waarop de bevinding betrekking heeft                 |
-| Voorgestelde code | De voorgestelde oplossing                                       |
-| Betrouwbaarheid   | Hoe zeker de reviewer is                                        |
-| Status            | `open` → `consensus-ready` → `resolved` of `dismissed`          |
+Wanneer twee reviewers dezelfde regel heel verschillend beoordelen, verschijnt er boven de lijst met bevindingen een melding over meningsverschil tussen reviewers. Lees die eerst: daar is jouw oordeel het meest waard.
 
-Een bevinding bereikt pas **consensus-ready** als een _peer_-reviewer hem
-bevestigt. Een agent kan zijn eigen bevinding niet bevestigen, dus de mening van
-één reviewer gaat nooit op eigen kracht verder.
+Als de pull request na de review verder gaat, toont een banner **Deze review is verouderd**. **Opnieuw reviewen** start een nieuwe ronde die alleen bevindingen meeneemt die de nieuwe commits introduceren, en het rapport zegt wat er sinds de vorige review is opgelost, toegevoegd en nog open is.
 
-Het tabblad **Review** toont de bevindingenlijst, filterbaar op soort en status,
-met een schakelaar voor verworpen bevindingen, naast het artefact dat de
-bundelende agent heeft gepubliceerd. De deterministische weergave — cohorten, het
-dashboard met meerdere assen, contract- en visuele diffs — wordt server-side
-berekend maar heeft geen oppervlak in de app; zie
-[Review-compute (cohorten en assen)](/nl-NL/handleiding/gidsen/review-compute/)
-voor wat de ronde oplevert.
+## Handel naar de bevindingen
 
-## Het paneel met meningsverschillen bekijken
-
-Wanneer twee reviewers bevindingen aan hetzelfde bestand en dezelfde regel
-verankeren maar ze heel verschillend beoordelen — prioriteiten twee of meer
-niveaus uit elkaar, of de een noemt het een `bug` terwijl de ander het een
-`suggestion` noemt — verschijnt er een paneel met meningsverschillen boven de
-bevindingenlijst. Lees die eerst: daar lopen de meningen van de reviewers uiteen
-en is jouw oordeel het meest waard.
-
-## Het oordeel lezen
-
-Wanneer de lead-agent finaliseert, berekent die een **oordeel**:
-
-| Oordeel   | Betekenis                                        |
-| --------- | ------------------------------------------------ |
-| **Ship**  | Niets blokkerends gevonden                       |
-| **Hold**  | Problemen die vóór de merge moeten worden aangepakt |
-| **Block** | Kritieke problemen die moeten worden opgelost    |
-
-Het oordeel draagt een samengestelde betrouwbaarheidsscore en aantallen
-bevindingen per prioriteit.
-
-De secties **Before merging** en **Fit** van de rondleiding zijn het advies van de lead: wat die het eerst zou regelen, en of de wijziging doet wat de beschrijving zegt. Ze veranderen het oordeel niet.
-
-De reviewassen wegen daarna mee en kunnen het oordeel alleen **strenger** maken.
-Een as met een poort die faalt, dwingt **Block** af; een as met een poort die
-niet kon afronden (`partial`) of helemaal niet kon draaien (`unavailable`) dwingt
-minstens **Hold** af. Afwezigheid van bewijs opent nooit een poort.
+- **Stuur _n_ bevindingen naar agent** schrijft een verzoek om een oplossing voor de open kritieke, belangrijke en kleine bevindingen, of voor de bevindingen die je hebt aangevinkt, in een agentgesprek in de space van de PR. Lees of wijzig het en stuur het daarna: de agent lost de bevindingen op de PR-branch op en pusht
+- **Reageer op _n_ geselecteerde** plaatst de aangevinkte bevindingen als inline-opmerkingen, zonder oordeel.
 
 ## De review naar GitHub publiceren
-
-Publiceren is een aparte stap die bewust door de gebruiker wordt geactiveerd. De
-`pr_review`-pipeline houdt de review in Control Center; er wordt niets naar
-GitHub gepost.
 
 1. Wacht op het tabblad **Review** totdat **Publiceren naar GitHub** verschijnt
 2. Druk op **Publiceren naar GitHub**
 
-Control Center verstuurt **één** GitHub-review. Bevindingen die al zijn opgelost
-of verworpen, worden overgeslagen. De knop neemt elke resterende open bevinding
-mee. (De MCP-tool `publish_review_to_github` gebruikt standaard alleen door
-peers bevestigde bevindingen.) Bevindingen met een anker naar een bestand en
-regel worden inline reacties; al het overige komt in de samenvattingstekst
-terecht. Op GitHub draagt de review het oordeel: **Ship** keurt de pull request goed, **Block** bij een kritieke bevinding vraagt om wijzigingen, en alles daartussen is een reactie. Een melding luidt dan **Gepubliceerd**.
-
-De review is van de AI, dus wordt ze geplaatst door het Control Center-botaccount, niet door jou. De bot handelt binnen wat jij op de repository mag; @-vermeldingen in de bevindingen worden onschadelijk gemaakt, zodat het bericht niemand meldt. Op de gedeelde Control Center Connect-app wordt de review door Connect zelf ingediend; daarvoor heb je push-toegang tot de repository nodig.
-
-Als GitHub een inline anker weigert omdat de regel geen deel uitmaakt van de
-diff, wordt de hele review opnieuw verstuurd met elke bevinding in de tekst
-opgenomen, zodat niets stilzwijgend verdwijnt.
-
-:::caution[Publiceren is achter een beveiligingspoort geplaatst]
-`pr_review.publishReview` declareert de actieklasse `prPublish` en loopt door het
-controlepunt van de beveiligingen. Als de uitgerekende beslissing `prompt` is en
-er is geen goedkeurder verbonden, wordt het publiceren geweigerd — beveiligingen
-falen gesloten. Stel een expliciete regel in bij
-Instellingen → Werkruimte → Agentmachtigingen als je wilt dat het zonder toezicht
-draait.
-:::
-
-Andere ingebouwde pipelines posten wél rechtstreeks naar GitHub: `cross_review`,
-`pr_triage`, `ticket_to_pr` en `pre_merge_gate` eindigen elk in een
-commentaarstap, die de server plaatst. Alleen `pr_review` houdt zijn uitvoer voor jou achter. Geen van hen voegt samen of keurt goed.
-
-## Zelf reviewers starten
-
-Wil je zelf bepalen welke rollen de PR reviewen en naar welke bestanden elk van
-hen kijkt, gebruik dan de MCP-tool `dispatch_reviewers` in een bestaande
-reviewruimte, of voeg reviewernodes toe aan een pipeline. Beide manieren, met de
-exacte signatuur van de tool, staan in
-[Reviewer-agenten starten](/nl-NL/handleiding/gidsen/reviewers-starten/).
+Control Center stuurt **één** review met elke open bevinding, geplaatst door de Control Center-bot. Op GitHub keurt **Ship** de pull request goed, en **Block** bij een kritieke bevinding vraagt om wijzigingen; alles daartussen is een opmerking. Zie [Publiceren blijft bij jou](/nl-NL/handleiding/concepten/ai-review/#publiceren-blijft-aan-jou) voor de details.
 
 ## Gerelateerde gidsen
 
 - [Een PR reviewen en mergen](/nl-NL/handleiding/gidsen/pr-reviewen-en-mergen/)
 - [Reviewer-agenten starten](/nl-NL/handleiding/gidsen/reviewers-starten/)
-- [Review-compute (cohorten en assen)](/nl-NL/handleiding/gidsen/review-compute/)
 
 ## Gerelateerde concepten
 

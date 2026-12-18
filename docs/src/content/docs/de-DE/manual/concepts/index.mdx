@@ -2,24 +2,16 @@
 title: Konzepte
 description: Wie Control Center funktioniert und warum es so gebaut ist — die Hintergrundlektüre zu den Anleitungen.
 slug: de-DE/handbuch/konzepte
-sourceHash: 3e23df9ccb32aa3a751179a3ff5a2628b712f1b0
+sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
 ---
 
-Diese Seiten erklären, **wie Control Center funktioniert und warum**. Sie sind zum
-Verstehen da, nicht zum Tun: Keine Seite hier ist ein Ablauf, dem du folgen sollst.
-Wenn du eine konkrete Aufgabe erledigen willst, geh zu den
-[Anleitungen](/de-DE/handbuch/anleitungen/); wenn du etwas nachschlagen willst, geh zur
-[Referenz](/de-DE/handbuch/referenz/).
-
-Lies sie in beliebiger Reihenfolge. Wenn du neu bist, fang beim Kernmodell an.
+Diese Seiten erklären **wie Control Center funktioniert und warum**. Wenn du eine konkrete Aufgabe erledigen willst, geh zu den [Anleitungen](/de-DE/handbuch/anleitungen/); wenn du etwas nachschlagen willst, geh zur [Referenz](/de-DE/handbuch/referenz/).
 
 ## Kernmodell
 
-Die vier Ideen, auf denen alles andere aufbaut.
-
 - [Arbeitsbereiche und Isolation](/de-DE/handbuch/konzepte/arbeitsbereiche/) — die Mandantengrenze und warum das Datenbanklayout sie durchsetzt, nicht die Sorgfalt der Abfragen
-- [Das Agentenmodell](/de-DE/handbuch/konzepte/agentenmodell/) — woraus ein Agent besteht: Identität, Rolle, Skills, Adapter und Modell
-- [Lebenszyklus der Agenten-Ausführung](/de-DE/handbuch/konzepte/ausfuehrungs-lebenszyklus/) — was zwischen deiner Nachricht und dem ersten Token des Agenten passiert
+- [Das Agentenmodell](/de-DE/handbuch/konzepte/agentenmodell/): was ein Agent ist, seine Skills und Berechtigungen und was sein Adapter durchsetzen kann
+- [Lebenszyklus der Agenten-Ausführung](/de-DE/handbuch/konzepte/ausfuehrungs-lebenszyklus/): was von deiner Nachricht bis zum Ende der Ausführung passiert und wie diese festgehalten wird
 - [Modi](/de-DE/handbuch/konzepte/modi/) — wie `chat`, `plan`, `review` und `orchestrate` festlegen, was ein Agent tun darf
 - [Tool-Kontext und Prompt-Caching](/de-DE/handbuch/konzepte/tool-kontext/) — warum ein Agent nur einen Teil seiner Tools sieht, wie er an den Rest kommt und was den Prompt-Cache des Anbieters warm hält
 - [Code-Modus](/de-DE/handbuch/konzepte/code-modus/) — Agenten, die ein kurzes Skript schreiben, das ihre Tools aufruft, die Grenzwerte, unter denen es läuft, und wie das Skript eingegrenzt und aufgezeichnet wird
@@ -32,7 +24,7 @@ Worauf ein Agent zugreifen darf und wer das entscheidet.
 
 - [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/) — was einen Agentenlauf heute tatsächlich eingrenzt
 - [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/) — eine Policy-Engine für jede verändernde Aktion und wie eine Regel aufgelöst wird
-- [Autorisierung](/de-DE/handbuch/konzepte/autorisierung/) — Rollen, der Berechtigungskatalog und das Audit-Protokoll
+- [Autorisierung](/de-DE/handbuch/konzepte/autorisierung/): Rollen, Repository-Berechtigungen, Freigaben, der Server-Eigentümer und das Audit-Protokoll
 - [Rigs und Kapseln](/de-DE/handbuch/konzepte/rigs/) — warum Agenten Wegwerf-VMs bekommen statt deiner Maschine und wo die Grenze tatsächlich liegt
 
 ## Arbeit steuern
@@ -45,7 +37,7 @@ Aus einer Absicht wird Arbeit, die erledigt wird.
 - [KI-Review](/de-DE/handbuch/konzepte/ki-review/) — wie aus einem PR ein geprüfter wird: Review-Bereiche, Peer-Konsens, Achsen und das Urteil Ship/Hold/Block
 - [PR-Unterhaltungen](/de-DE/handbuch/konzepte/pr-unterhaltungen/) — eine GitHub-Erwähnung oder das Label `ai-review` direkt aus der Forge beantworten
 - [Gedächtnis und Wissen](/de-DE/handbuch/konzepte/gedaechtnis-und-wissen/) — Fakten, Richtlinien und was ein Agent wissen darf
-- [Evals und Qualität](/de-DE/handbuch/konzepte/evals-und-qualitaet/) — Eval-Suites und der Tab Qualität
+- [Evals und Qualität](/de-DE/handbuch/konzepte/evals-und-qualitaet/): Eval-Suites, Skill-Kampagnen und wie du ihre Belege liest
 
 ## Menschen und Reichweite
 
@@ -55,13 +47,12 @@ Mit anderen Menschen arbeiten und die Flotte von anderswo erreichen.
 - [Single Sign-on](/de-DE/handbuch/konzepte/sso/) — Anmeldungen über SAML und OIDC
 - [Chat-Brücken](/de-DE/handbuch/konzepte/chat-bruecken/) — warum die Slack-Brücke nach außen wählt und was eine Nachricht aus dem Chat berechtigt
 - [Fernsteuerung und Mobil](/de-DE/handbuch/konzepte/fernsteuerung/) — wie ein Smartphone deinen Server erreicht und welches Sicherheitsmodell diesen Weg umgibt
-- [Besprechungen und Transkription](/de-DE/handbuch/konzepte/besprechungen/) — Aufnahme auf dem Gerät, Transkription und Zusammenfassung
+- [Besprechungen und Transkription](/de-DE/handbuch/konzepte/besprechungen/): Aufnahme und Transkription auf deinen eigenen Rechnern sowie die Zusammenfassung, der einzige Schritt, der den Host verlässt
 - [Kalender und Terminplanung](/de-DE/handbuch/konzepte/kalender/) — Synchronisierung mit Google Calendar und Besprechungshinweise
 
 ## Unter der Haube
 
 Die Form des Systems selbst.
 
-- [Architektur](/de-DE/handbuch/konzepte/architektur/) — Schichtung, der gemeinsame Kernel, Ports und Adapter
+- [Architektur](/de-DE/handbuch/konzepte/architektur/): ein Server und schlanke Clients, wo deine Daten und Zugangsdaten liegen und was den Server verlässt
 - [Bereitstellung und Clients](/de-DE/handbuch/konzepte/bereitstellung/) — wie Desktop-, Web- und Smartphone-Clients zu einem Server stehen
-- [Domain-Ereignisse](/de-DE/handbuch/konzepte/domain-ereignisse/) — der prozessinterne Bus, über den die Features miteinander sprechen

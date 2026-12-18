@@ -1,261 +1,107 @@
 ---
 title: ڈومین ایونٹس
-description: تمام 54 ڈومین ایونٹس، اُن کے پیلوڈز اور اُنہیں استعمال کرنے والے سرور سائیڈ سبسکرائبرز کی مکمل کیٹلاگ۔
+description: ہر ڈومین ایونٹ، کون سے ایونٹ پائپ لائن شروع کر سکتے ہیں، اور ہر ٹریگر کسی رن کو جو متغیرات دیتا ہے۔
 slug: ur-PK/ہدایت-نامہ/حوالہ/ڈومین-ایونٹس
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## ایونٹ بس
+Control Center میں جو کچھ ہوتا ہے (پُل ریکوئسٹ کا merge ہونا، ٹکٹ کا تفویض ہونا، ماحول کا تیار ہونا) ایک ڈومین ایونٹ کے طور پر شائع ہوتا ہے۔ ان میں سے چوبیس ایونٹ ٹریگر کے ذریعے پائپ لائن شروع کر سکتے ہیں؛ باقی کوئی نہیں کر سکتا۔ ایک رن ایونٹ کا ڈیٹا prompts، scripts اور conditions میں `{{key}}` متغیرات کے طور پر پڑھتا ہے۔
 
-`DomainEventBus` ایک ان پروسیس براڈکاسٹ پبلش/سبسکرائب بس ہے۔ پبلشرز `publish(event)` کال کرتے ہیں؛ سبسکرائبرز ایک ٹائپ شدہ `on<T>()` اسٹریم استعمال کرتے ہیں۔ ہر ایونٹ `DomainEvent` کو نافذ کرتا ہے اور `occurredAt` ساتھ رکھتا ہے۔
+جب تک وہ رن جو کوئی ایونٹ شروع کرتا ہے ابھی چل رہا ہو، وہی ایونٹ اس پائپ لائن کا دوسرا رن شروع نہیں کرتا۔ **اسپیس حذف ہو گئی**، **اسپیس آرکائیو ہو گئی** اور **ماحول کا پراسیس ختم ہو گیا** کے پاس ملانے کے لیے کچھ نہیں ہوتا، اس لیے ہر ڈیلیوری ایک رن شروع کرتی ہے۔
 
-**بس `cc_server` کے اندر چلتی ہے۔** ہر پبلشر اور ہر زندہ سبسکرائبر وہیں رہتا ہے۔ کوئی کلائنٹ اس بس کو نہیں دیکھتا — سرور ایک چُنا ہوا ذیلی مجموعہ `notifications/*` JSON-RPC فریمز کے طور پر آگے بھیجتا ہے، جو فی سبسکرائبر ورک اسپیس رکنیت کے مطابق فلٹر ہوتا ہے۔
+## ٹریگر ایونٹس
 
-| پیمانہ                                                     | تعداد                                       |
-| ----------------------------------------------------------- | --------------------------------------------- |
-| ٹھوس ایونٹ کلاسز                                            | 54                                          |
-| سورس فائلیں (`packages/cc_domain/lib/core/domain/events/`)  | 14 (نیز `domain_event_bus.dart`)            |
-| ایبسٹریکٹ بیسز جو کبھی براہِ راست شائع نہیں ہوتے            | 1 (`TaskLifecycleEvent`، ایک سیلڈ درجہ بندی) |
+انتخاب کنندہ کا لیبل وہ ہے جو ایڈیٹر کی نوڈ لائبریری دکھاتی ہے؛ ایونٹ کی قسم وہ ہے جو ٹریگر پر محفوظ ہوتی ہے۔
 
-نیچے کی کیٹلاگ کا ہر ایونٹ اسی ایک ڈائریکٹری میں رہتا ہے؛ کہیں اور کوئی ڈومین ایونٹ اعلان شدہ نہیں ہے۔
+### پُل ریکوئسٹس
 
-## ورک اسپیس، ایجنٹ اور ریپو ایونٹس
+| انتخاب کنندہ کا لیبل | ایونٹ کی قسم | کب چلتا ہے | متغیرات | بلٹ ان لسنر |
+| --- | --- | --- | --- | --- |
+| بیرونی PR کھلا | `ExternalPrDetected` | کوڈ ہوسٹ پر ایک pull request کھلتی ہے، Control Center سے نہیں | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| PR شائع ہوا | `PullRequestPublished` | Control Center سے یا کسی ایجنٹ کے ذریعے کھولی گئی pull request | `pr_id`, `repo_owner`, `repo_name` | |
+| PR اسٹیٹس بدلا | `PullRequestStatusChanged` | pull request merge ہوتی ہے، بند ہوتی ہے، کھلتی ہے، دوبارہ کھلتی ہے یا منظور ہوتی ہے | `status`؛ `pr_id`، `repo_full_name`، `pr_number` جب معلوم ہوں | `release_notes` (`merged` تک محدود) |
+| PR merge ہوا | `PrMerged` | pull request merge ہوتی ہے، بند یا دوبارہ کھولی نہیں جاتی | `pr_id`, `agent_id` | |
+| PR کا head بدلا | `PrHeadChanged` | کھلی pull request میں نئے commits push ہوتے ہیں | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| ریویو باسی ہو گیا | `ReviewBecameStale` | نئے commits pull request کو اس commit سے آگے لے جاتے ہیں جسے ایک مکمل AI ریویو نے پڑھا تھا | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
 
-| ایونٹ               | پیلوڈ                                                  | کب جاری ہوتا ہے                                          |
-| ------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| `WorkspaceCreated`  | `workspaceId`                                          | ورک اسپیس بنتا ہے                                        |
-| `AgentRunCompleted` | `agentId`, `runId?`, `workspaceId?`, `conversationId?` | ایجنٹ کا پروسیس اسٹریم ختم ہوتا ہے، حتمی حالت لکھے جانے سے پہلے۔ صرف PR گفتگو کے برج اور analytics کے لیے رکھا گیا |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | رن کی حتمی حالت لکھی جاتی ہے؛ ہر رن کے لیے ایک بار شائع ہوتا ہے۔ `endReason` ہوتا ہے `completed`، `error`، `stoppedByUser`، `budget`، `silence`، `usageLimit` یا `serverStopped`۔ کسی سب ایجنٹ کا رن کچھ شائع نہیں کرتا |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | ہدف ختم ہوتا ہے، یا کسی شخص کے ریویو کا انتظار شروع کرتا ہے |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | شیڈول یا واچ ختم ہوتا ہے (اپنی ایک بار کی باری پوری کی، میعاد ختم ہوئی، اپنے رن یا لاگت استعمال کر لی، منسوخ ہوا، اس کا ہدف ختم ہو گیا، یا اس کا شخص چلا گیا) |
-| `AgentAwaitingInput` | `workspaceId`, `kind`, `summary`, `spaceId?`, `conversationId?`, `agentId?`, `agentName?` | کوئی ایجنٹ کسی انسان کا انتظار شروع کرتا ہے: کوئی منظوری، کوئی `ask_user` سوال یا اسناد کی وجہ سے رکا ہوا رن (`kind` کی قدر `approval`، `question` یا `credential` ہوتی ہے) |
-| `RepoAdded`         | `repoId`, `path`, `workspaceId`                        | ایک ریپو رجسٹر ہوتا ہے؛ پس منظر میں کوڈ انڈیکسنگ شروع کرتا ہے |
-| `SkillUpdated`      | `workspaceId`, `slug`, `origin`, `computedHash`, `scanVerdict?` | کوئی مہارت انسٹال یا تازہ ہوتی ہے اور اپنا سپلائی چین اسکین فیصلہ ساتھ لاتی ہے |
+**PR اسٹیٹس بدلا** وہ واحد ایونٹ ٹریگر ہے جس کا ایڈیٹر میں فلٹر ہے: **صرف جب اسٹیٹس ہو** کے تحت ایک یا زیادہ اسٹیٹس چنیں۔
 
-## PR اور ریویو ایونٹس
+### ٹکٹس
 
-پہلا بلاک خود PR کا لائف سائیکل ہے۔ دوسرا **خود لکھے PR کی نگرانی** ہے: ایسے سگنلز جو *آپ* کے کھولے ہوئے PR کے بارے میں ہیں، اور اِن میں سے ہر ایک `forUserId` ساتھ رکھتا ہے تاکہ پول اُنہیں سب کو نشر کرنے کے بجائے اُس شخص تک پہنچا سکے جس سے وہ تعلق رکھتے ہیں۔
+| انتخاب کنندہ کا لیبل | ایونٹ کی قسم | کب چلتا ہے | متغیرات | بلٹ ان لسنر |
+| --- | --- | --- | --- | --- |
+| ٹکٹ بنایا گیا | `TicketCreated` | اس ورک اسپیس میں ایک ٹکٹ بنتا ہے | `ticket_id` | |
+| ٹکٹ کا اسٹیٹس بدلا | `TicketStatusChanged` | ایک ٹکٹ اسٹیٹسز کے درمیان منتقل ہوتا ہے | `ticket_id`, `from`, `to` | |
+| ٹکٹ تفویض ہوا | `TicketAssigned` | ایک ٹکٹ کسی شخص، ایجنٹ یا ٹیم کو تفویض ہوتا ہے | `ticket_id`, `ticket_title`؛ `ticket_body`, `ticket_url` جب مقرر ہوں | `ticket_to_pr` |
+| ٹکٹ مکمل ہوا | `TicketCompleted` | ایک ٹکٹ کامیابی سے ختم ہوتا ہے | `ticket_id` | |
+| ٹکٹ ناکام ہوا | `TicketFailed` | ایجنٹ کا ایک رن ناکام ہوا اور ٹکٹ ناکام کے طور پر نشان زد ہوتا ہے | `ticket_id`, `error_message` | |
+| ٹکٹ منسوخ ہوا | `TicketCancelled` | ایک ٹکٹ منسوخ ہوتا ہے اور جاری نہیں رہتا | `ticket_id` | |
 
-| ایونٹ                      | پیلوڈ                                                                  | کب جاری ہوتا ہے                                                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `PullRequestPublished`     | `prId`, `workspaceId`, `repoOwner`, `repoName`                           | ایجنٹ ایک PR کھولتا ہے                                                                                                                |
-| `PullRequestStatusChanged` | `status`, `workspaceId`, `prId?`, `repoFullName?`, `prNumber?`           | PR مرج/بند/کھلا/دوبارہ کھلا/منظور                                                                                                      |
-| `PrMerged`                 | `prId`, `workspaceId`, `agentId`                                         | PR مرج ہوتا ہے — ایک تنگ، صرف مرج کا سگنل جو اینالیٹکس/اطلاعات کے لیے رکھا گیا ہے                                                       |
-| `PrReviewRequested`        | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | GitHub سرور صارف سے ریویو مانگتا ہے (اطلاعات پول، `review_requested`)                                                                   |
-| `PrMentioned`              | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | کسی PR پر سرور صارف کا ذکر ہوتا ہے (اطلاعات پول، `mention`)                                                                              |
-| `ExternalPrMerged`         | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `mergedByLogin?` | باہر سے نگرانی شدہ (غیر ایجنٹ) PR مرج ہوا، جس کا پتہ GitHub اطلاعات پول نے لگایا؛ `prMerged` اطلاع کی قسم پر میپ ہوتا ہے              |
-| `ExternalPrDetected`       | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `author`, `workspaceId?` | پولنگ سے ملا غیر ایجنٹ PR — صرف پائپ لائن (جو `external_pr_welcome` چلاتا ہے)، کوئی اطلاع نہیں اٹھاتا                                    |
-| `PrHeadChanged`            | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `previousHeadSha`, `headSha`, `workspaceId` | PR کا head SHA آگے بڑھا — مصنف نے پش کیا                                                          |
-| `ReviewBecameStale`        | `workspaceId`, `spaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `reviewedHeadSha`, `headSha` | کوئی مکمل شدہ AI ریویو اب اُس PR کی وضاحت نہیں کرتا جس کا اُس نے ریویو کیا تھا۔ صرف اُس وقت جاری ہوتا ہے جب بے دخل کیے گئے کمٹ کے لیے کوئی ریویو موجود ہو، اس لیے یہ فی پش پنگ کے بجائے ایک سگنل رہتا ہے |
+### اسپیسز اور پیغامات
 
-### خود لکھے PR کی نگرانی
+| انتخاب کنندہ کا لیبل | ایونٹ کی قسم | کب چلتا ہے | متغیرات | بلٹ ان لسنر |
+| --- | --- | --- | --- | --- |
+| پیغام موصول ہوا | `MessageReceived` | ایک اسپیس میں نیا پیغام آتا ہے | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| اسپیس حذف ہو گئی | `SpaceDeleted` | ایک اسپیس حذف ہوتی ہے | `space_id` | `pr_merged_cleanup` |
+| اسپیس آرکائیو ہو گئی | `SpaceArchived` | ایک اسپیس آرکائیو ہوتی ہے | `space_id` | |
+| اسپیس کی provisioning بدلی | `SpaceProvisioningChanged` | اسپیس کے worktrees کا سیٹ اپ شروع ہوتا ہے، ختم ہوتا ہے یا ناکام ہوتا ہے | `space_id`, `status` | |
 
-اِن تمام چھ میں `workspaceId`، `repoOwner`، `repoName`، `prNumber`، `prTitle` اور ایک اختیاری `forUserId` ہوتا ہے۔
+### ماحول
 
-| ایونٹ                     | اضافی پیلوڈ                                                                          | کب جاری ہوتا ہے                                                                    |
-| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `PrMergeReadinessChanged` | `ready`, `reason`                                                                    | آپ کا لکھا PR مرج کے قابل ہو گیا، یا ہونا بند ہو گیا                             |
-| `PrReviewDecisionChanged` | `decision`, `reviewersRemaining`, `approverLogin?`                                   | کسی ریویوور نے منظوری دی، تبدیلیاں مانگیں، یا اُس کی منظوری برطرف ہوئی             |
-| `PrChecksStatusChanged`   | `failing`, `failingCheckName?`, `failingCheckUrl?`                                   | CI سرخ ہو گیا، یا بحال ہو گیا                                                     |
-| `PrCommentMentioned`      | `commentId`, `authorLogin`, `bodyPreview`, `isReviewComment`, `threadId?`, `path?`, `line?` | کسی نے PR کمنٹ یا ریویو کمنٹ میں آپ کا ذکر کیا                                |
-| `PrThreadReplied`         | `commentId`, `authorLogin`, `bodyPreview`, `threadId?`, `path?`, `line?`             | کسی نے اُس ریویو تھریڈ میں جواب دیا جس میں آپ شامل ہیں                            |
-| `PrThreadResolved`        | `threadId`, `commentId?`, `path?`, `line?`                                           | کسی نے اُس ریویو تھریڈ کو حل کیا جس میں آپ شامل ہیں                              |
+| انتخاب کنندہ کا لیبل | ایونٹ کی قسم | کب چلتا ہے | متغیرات | بلٹ ان لسنر |
+| --- | --- | --- | --- | --- |
+| ماحول کا اسٹیٹس بدلا | `EnvironmentStatusChanged` | اسپیس کا ماحول نئے اسٹیٹس پر جاتا ہے | `space_id`, `environment_id`, `status` | |
+| ماحول تیار ہوا | `EnvironmentReady` | اسپیس کا ماحول شروع ہو گیا ہے اور استعمال ہو سکتا ہے | `space_id`, `environment_id`؛ `url` جب اس کا پتہ ہو | |
+| ماحول ختم کیا گیا | `EnvironmentDestroyed` | اسپیس کا ماحول سمیٹ دیا جاتا ہے | `space_id`, `environment_id` | |
+| ماحول کا پراسیس ختم ہو گیا | `EnvironmentProcessExited` | ماحول کا چلایا ہوا ایک پراسیس ختم ہوتا ہے | `space_id`, `environment_id`, `component_id`, `exit_code` | |
 
-### pull request کی نگرانی
+### ورک اسپیس
 
-یہ ہر اُس pull request کے لیے شائع ہوتا ہے جسے کھلا pull request پولر پول کرتا ہے، چاہے مصنف کوئی بھی ہو، ایجنٹس کی `on:pr_*` نگرانیوں کے لیے۔ تینوں میں `workspaceId`، `repoOwner`، `repoName`، `prNumber`، `prTitle`، `headRef` اور `authorLogin` ہوتے ہیں۔
+| انتخاب کنندہ کا لیبل | ایونٹ کی قسم | کب چلتا ہے | متغیرات | بلٹ ان لسنر |
+| --- | --- | --- | --- | --- |
+| ریپوزٹری شامل ہوئی | `RepoAdded` | ایک ریپوزٹری اس ورک اسپیس سے جوڑی جاتی ہے | `repo_id`, `repo_local_path`, `repo_name` (checkout کا فولڈر نام), `analyze_architecture` (ہمیشہ true) | `index_code` |
+| اسکل اپ ڈیٹ ہوئی | `SkillUpdated` | ایک اسکل انسٹال یا اپ ڈیٹ ہوتی ہے | `slug`, `origin`, `computed_hash`؛ اسکین ہونے پر `scan_verdict` | `skill_analysis` |
+| بجٹ کی حد عبور ہوئی | `BudgetThresholdCrossed` | ورک اسپیس یا ایجنٹ کی خرچ کی حد عبور ہوتی ہے | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| میٹنگ ریکارڈنگ رُک گئی | `MeetingRecordingStopped` | میٹنگ ریکارڈنگ ختم ہوتی ہے | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
 
-| ایونٹ | اضافی پیلوڈ | کب جاری ہوتا ہے |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | pull request کے ہیڈ کی ہر جانچ ختم ہو گئی |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | pull request کو ریویو یا نئے تبصرے ملے |
-| `PrWatchClosed` | `merged` | pull request ضم ہو گئی یا بند ہو گئی |
+## دیگر آغاز
 
-## میسجنگ ایونٹس
+| آغاز | متغیرات |
+| --- | --- |
+| دستی رن | پائپ لائن کے اعلان کردہ ان پٹس، اپنی کلیدوں کے تحت۔ **ریپوزٹری** ان پٹ `repo_id`، `repo_local_path` اور `repo_full_name` مقرر کرتا ہے، اور جب ریپو کا forge remote ہو تو `repo_owner` اور `repo_name` بھی |
+| شیڈول | `trigger_id`, `planned_at` (جب رن واجب تھا، ISO 8601) |
+| ویب ہک | `trigger_id`, `raw_body`؛ `payload` (body decode شدہ، جب وہ JSON object ہو) اور `eventAction` (جب بھیجنے والا نام دے) |
 
-| ایونٹ                      | پیلوڈ                                                                                                                    | کب جاری ہوتا ہے                                                                                                                                                                              |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageReceived`          | `spaceId`, `messageId`, `senderName`, `contentPreview`, `isAgentMessage`, `workspaceId?`, `mentions`, `requestedByUserId?`, `senderUserId?` | نیا پیغام آتا ہے                                                                                                                                                            |
-| `SpaceCreated`             | `spaceId`, `workspaceId`                                                                                                   | اسپیس بنتی ہے                                                                                                                                                                                |
-| `SpaceDeleted`             | `spaceId`, `workspaceId`                                                                                                   | اسپیس حذف ہو جاتی ہے                                                                                                                                                                          |
-| `SpaceProvisioningChanged` | `workspaceId`, `spaceId`, `status`, `step?`                                                                                | اسپیس کا ورک اسپیس پروویژننگ میں داخل ہوتا ہے، کسی قدم تک پہنچتا ہے (ریپو کلون کرنا، PR چیک آؤٹ کرنا، ایجنٹ سیٹ اپ کرنا)، یا تیار/ناکام پر پلٹ جاتا ہے — چیٹ برج اسے اُس کے ٹاسک کارڈ پر بیان کرتا ہے |
+## ہر رن کے متغیرات
 
-## ٹکٹنگ ایونٹس
+| متغیر | تفصیل |
+| --- | --- |
+| `workspace_id` | وہ ورک اسپیس جس میں پائپ لائن چلتی ہے |
+| `pipeline_run_id` | یہ رن |
+| `step_id` | وہ مرحلہ جو اسے پڑھتا ہے |
+| `requested_by_user_id` | وہ رکن جس نے رن شروع کیا؛ جب کوئی ایونٹ، شیڈول یا ویب ہک اسے شروع کرے تو غائب ہوتا ہے |
 
-| ایونٹ                  | پیلوڈ                                                                                                                      | کب جاری ہوتا ہے                          |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `TicketCreated`        | `ticketId`, `workspaceId`                                                                                                    | ٹکٹ بنتا ہے                              |
-| `TicketAssigned`       | `ticketId`, `ticketTitle`, `ticketBody?`, `ticketUrl?`, `assignedAgentId?`, `assigneeType`, `assignedTeamId?`, `workspaceId` | ٹکٹ کسی پرنسپل یا ٹیم کو تفویض             |
-| `TicketCompleted`      | `ticketId`                                                                                                                   | کام مکمل ہوتا ہے (حتمی)                   |
-| `TicketFailed`         | `ticketId`, `errorMessage`                                                                                                   | ایجنٹ ناکام ہوتا ہے (حتمی)                |
-| `TicketCancelled`      | `ticketId`                                                                                                                   | ٹکٹ منسوخ (حتمی)                          |
-| `TicketStatusChanged`  | `ticketId`, `workspaceId`, `from`, `to`                                                                                      | کوئی بھی اسٹیٹس تبدیلی                    |
-| `TicketReassigned`     | `ticketId`, `workspaceId`, `fromAgentId?`, `toAgentId?`                                                                      | ٹکٹ دوبارہ تفویض                          |
-| `TicketDetailsUpdated` | `ticketId`, `workspaceId`                                                                                                    | عنوان، تفصیل یا ترجیح بدلتی ہے            |
+ہر مرحلہ اپنا نتیجہ اپنی **آؤٹ پٹ کلید** کے تحت بھی لکھتا ہے، جسے بعد کے مرحلے اسی طرح پڑھتے ہیں۔ ایڈیٹر کی **متغیر داخل کریں** فہرست دکھاتی ہے کہ گراف میں اس مقام پر مرحلہ کیا پڑھ سکتا ہے۔
 
-## ٹاسک لائف سائیکل ایونٹس
+## دیگر ایونٹس
 
-یکجا ٹاسک لائف سائیکل اسٹریم — ایک ڈسپیچ شدہ ایجنٹ رن، جس کی کلید اُس کا رن لاگ id ہے۔ ہر ایونٹ `taskId`، فی ٹاسک ایک مونوٹونک `seq`، `workspaceId?`، `agentId?` اور ایک `phase` ساتھ رکھتا ہے؛ نیچے کی قطاریں صرف اضافی فیلڈز بتاتی ہیں۔
+یہ ایونٹس لوگوں کو مطلع کرتے ہیں، ایجنٹوں کو جگاتے ہیں یا ایپ کو اپ ڈیٹ کرتے ہیں، لیکن پائپ لائن شروع نہیں کر سکتے۔
 
-| ایونٹ                       | پیلوڈ                       | کب جاری ہوتا ہے                                                                                   |
-| --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `TaskDispatched`            | —                             | ٹاسک عمل درآمد کے لیے کسی بیک اینڈ کے حوالے                                                         |
-| `TaskRunning`               | —                             | ٹاسک نے آؤٹ پٹ دینا شروع کیا                                                                        |
-| `TaskWaitingLocalDirectory` | `lockedPath`, `holderTaskId?` | ٹاسک پارک — ڈسک پر موجود اُس پاتھ لاک کا مالک کوئی اور ٹاسک ہے جس کی اُسے ضرورت ہے                   |
-| `TaskProgress`              | `note?`                       | رن کے دوران پیش رفت کا چیک پوائنٹ                                                                   |
-| `TaskMessage`               | `messageType`, `content`      | اسٹریم شدہ پیغام (text/thinking/tool_use/tool_result/error)؛ `progress` فیز کے تحت رپورٹ ہوتا ہے    |
-| `TaskCompleted`             | `summary?`                    | ٹاسک کامیابی سے مکمل                                                                                |
-| `TaskFailed`                | `errorMessage`                | ٹاسک ایرر کے ساتھ مکمل                                                                              |
-| `TaskCancelled`             | —                             | ٹاسک تکمیل سے پہلے منسوخ                                                                            |
-
-`TaskPhase` enum میں `queued` رکن بھی ہے، مگر کوئی چیز قطار میں رکھے جانے کا ایونٹ شائع نہیں کرتی — کوئی `TaskQueued` کلاس نہیں ہے۔ کسی ٹاسک کا پہلا قابلِ مشاہدہ فریم `TaskDispatched` ہے۔
-
-## پائپ لائن ایونٹس
-
-| ایونٹ                  | پیلوڈ                                       | کب جاری ہوتا ہے                                                              |
-| ---------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
-| `PipelineRunCompleted` | `workspaceId`, `pipelineRunId`, `templateId`  | رن مکمل ہوتا ہے                                                              |
-| `PipelineRunCancelled` | `workspaceId`, `pipelineRunId`, `templateId`  | رن منسوخ (صارف یا نظام کی طرف سے) — ایک سوچا سمجھا توقف، ایرر نہیں            |
-| `PipelineRunFailed`    | `workspaceId`, `pipelineRunId`, `templateId`, `errorMessage` | رن ناکام ہوتا ہے                                            |
-
-صرف حتمی تبدیلیاں شائع ہوتی ہیں۔ نہ کوئی `PipelineRunStarted` ہے اور نہ فی قدم کوئی ایونٹ: کسی قدم کی پیش رفت کلائنٹس تک رن کی اپنی قطاروں اور جس ایجنٹ کو اُس نے ڈسپیچ کیا اُس کے ٹاسک لائف سائیکل اسٹریم کے ذریعے پہنچتی ہے، بس کے ذریعے نہیں۔
-
-## آبزرویبیلٹی ایونٹس
-
-| ایونٹ                    | پیلوڈ                                                                                                  | کب جاری ہوتا ہے            |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `ActivityLogged`         | `id`, `actorType`, `actorId?`, `action`, `entityType`, `entityId?`, `details?`, `workspaceId?`, `runId?` | آڈٹ ٹریل کا اندراج بنتا ہے |
-| `BudgetThresholdCrossed` | `scopeType`, `scopeId`, `spentMicros`, `budgetMicros`, `isHardStop`                                        | خرچ حد سے بڑھ جاتا ہے      |
-
-## شناخت اور رکنیت کے ایونٹس
-
-| ایونٹ                        | پیلوڈ                         | کب جاری ہوتا ہے                                                                                            |
-| ---------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `WorkspaceMemberAdded`       | `workspaceId`, `userId`, `role` | کوئی صارف ورک اسپیس میں شامل ہوتا ہے (دعوت کا استعمال یا ایڈمن کا اضافہ)                                   |
-| `WorkspaceMemberRemoved`     | `workspaceId`, `userId`         | کوئی رکن ہٹایا جاتا ہے — اُس صارف کے ورک اسپیس تک محدود زندہ سیشنز کو فوراً رسائی دوبارہ جانچنی ہوتی ہے    |
-| `WorkspaceMemberRoleChanged` | `workspaceId`, `userId`, `role` | کسی رکن کا کردار بدلتا ہے                                                                                  |
-
-بس پر شناخت کی پوری سطح رکنیت ہی ہے۔ صارف کی تخلیق اور ڈیوائس کی منسوخی ہوتی ہے، مگر وہ ڈومین ایونٹس کے طور پر شائع نہیں ہوتیں — منسوخی بس سے گزارنے کے بجائے براہِ راست زندہ سیشنز پر نافذ کی جاتی ہے۔
-
-## کیلنڈر اور میٹنگ ایونٹس
-
-| ایونٹ                     | پیلوڈ                                                                                | کب جاری ہوتا ہے                                                                                              |
-| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `CalendarAuthExpired`     | `workspaceId`, `accountEmail`                                                          | کسی منسلک اکاؤنٹ کا OAuth ریفریش ٹوکن مستقل طور پر ناجائز ہو جاتا ہے (فی منقطع ہونے کے واقعے ایک بار شائع ہوتا ہے) |
-| `MeetingStartingSoon`     | `workspaceId`, `eventId`, `title`, `startTime`, `meetingUrl?`                          | کوئی کیلنڈر ایونٹ کنفیگر شدہ لیڈ ونڈو کے اندر شروع ہو رہا ہے                                                 |
-| `MeetingRecordingStopped` | `workspaceId`, `meetingId`, `title`, `userNotes`, `transcript`, `summaryInstructions?` | کوئی میٹنگ ریکارڈنگ مکمل ہوتی ہے اور بلٹ اِن `meeting_summary` پائپ لائن شروع کرتی ہے                        |
-
-## رگ ایونٹس
-
-| ایونٹ               | پیلوڈ                                       | کب جاری ہوتا ہے                                                                                                                    |
-| ------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `RigClosedEvent`    | `workspaceId`, `rigId`, `reason`              | ایک رگ ختم ہو گئی، اپنی بندش کی وجہ کے ساتھ؛ صارفین صرف `backendFailure` پر عمل کرتے ہیں — باقی ہر وجہ یا تو درخواست کی گئی ہوتی ہے یا اُس کے ساتھ کوئی `RigReaped` بھی ہوتا ہے |
-| `RigControlChanged` | `workspaceId`, `rigId`, `controller?`         | کسی انسان نے ایک رگ پر خصوصی کنٹرول لیا یا واپس دے دیا (چھوڑتے وقت `controller` null — ایونٹ یہ ریکارڈ نہیں کرتا کہ کس نے چھوڑا)   |
-| `RigReaped`         | `workspaceId`, `rigId`, `reason`, `agentId?`  | نظام نے مشین واپس لے لی: بیکاری، TTL، یا میموری کے دباؤ پر انخلا (جو `idleTimeout` کے طور پر رپورٹ ہوتا ہے)، چلانے والے ایجنٹ کے ساتھ |
-
-رگ کا **کھلنا** کوئی ایونٹ نہیں ہے۔ بوٹ مکمل ہوتا ہے اور رگ کی قطار تیار پر پلٹ جاتی ہے؛ کچھ شائع نہیں ہوتا، اس لیے سبسکرائب کرنے کے لیے کوئی `RigOpened` نہیں ہے۔
-
-## وہ ذیلی ڈومینز جن میں بالکل کوئی ایونٹ نہیں
-
-کئی ذیلی نظام جو باہر سے ایونٹ پر مبنی دکھائی دیتے ہیں، دراصل نہیں ہیں۔ وہ یہاں اس لیے درج ہیں کیونکہ اُن کی عدم موجودگی ایک ڈیزائن کا فیصلہ ہے، جو کسی ہک کی تلاش میں نکلنے سے پہلے جاننے کے قابل ہے:
-
-| ذیلی ڈومین           | اس کے بجائے حالت کیسے آگے بڑھتی ہے                                                                      |
-| ------------------- | --------------------------------------------------------------------------------------------------------- |
-| میموری              | `propose_fact` اور اُس کے ساتھی لکھ کر واپس آتے ہیں؛ recall پڑھتا ہے۔ کسی فیکٹ یا تنازع پر کچھ شائع نہیں ہوتا |
-| آرکیسٹریشن          | پروپوزل، اُس کی منظوری اور پیدا شدہ پائپ لائن رن قطاریں اور RPC کالیں ہیں                                |
-| پلان دستاویزات      | `submit_plan` ایک ریویژن لکھتا ہے؛ منظوری ایک آرکیسٹریشن مواد بناتی ہے۔ کسی کا بھی اعلان نہیں ہوتا        |
-| آرٹی فیکٹس          | `publish_artifact` / `revise_artifact` سیدھا ریویژنز لکھتے ہیں                                          |
-| منظوریاں            | ایسکلیشن منظوری ورک فلو سروس کے اندر نمٹایا جاتا ہے                                                      |
-| ٹکٹ سنک             | وینڈر کوآرڈینیٹر اوپر بیان کردہ ٹکٹ ایونٹس کو سبسکرائب کرتا ہے؛ آنے والے ویب ہکس سیدھا لاگو کیے جاتے ہیں   |
-| کیلنڈر ریفریش       | ایک سنک ایونٹس اپسرٹ کرتا ہے اور کلائنٹ دوبارہ پڑھتا ہے؛ کوئی ریفریش براڈکاسٹ نہیں ہے                    |
-
-## سبسکرائبرز
-
-نیچے کا ہر سبسکرائبر `runCcServer` کے اندر (یا اُس کی بنائی ہوئی کسی سروس میں) بنایا جاتا ہے۔ کوئی کلائنٹ سائیڈ سبسکرائبر نہیں ہے۔
-
-| سبسکرائبر                          | جو ایونٹس استعمال کرتا ہے                                                                            |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `WorkspaceSeeder`                   | `WorkspaceCreated`                                                                                   |
-| اسٹارٹر ایوال سوٹ کی بیجائی (ان لائن) | `WorkspaceCreated`                                                                                   |
-| چیٹ اسپیس پروویژننگ (ان لائن)        | `SpaceCreated`                                                                                       |
-| `PipelineTriggerDispatcher`         | ہر `DomainEvent`؛ ہر فعال ٹرگر اپنی قسم کے لیے فلٹر کرتا ہے                                          |
-| `SubPipelineResumeListener`         | `PipelineRunCompleted`, `PipelineRunFailed`                                                          |
-| `PipelineCostRollupListener`        | `AgentRunSettled`                                                                                    |
-| `BudgetEvaluationListener`          | `AgentRunSettled`                                                                                    |
-| `MeetingSummaryReconciler`          | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` (صرف `meeting_summary` رنز)      |
-| `PipelineStepResumeListener`        | `AgentRunSettled`                                                                                    |
-| `AgentRunTaskCompleter`             | `AgentRunSettled`                                                                                    |
-| `GoalSupervisor`                    | `AgentRunSettled` — ہدف کا اگلا قدم طے کرتا ہے                                                       |
-| `CheckerDispatchListener`           | `AgentRunSettled` — چیکر کو بیداری کے طور پر قطار میں لگاتا ہے؛ ہدف کے سیگمنٹس اور ریویوز چھوڑ دیتا ہے |
-| `TeamRoutingService`                | `AgentRunSettled`, `TicketAssigned`                                                                  |
-| `WakeQueueService` | `AgentRunSettled` — ان بیداریوں کو پہنچاتا ہے جو رن کے ختم ہونے کا انتظار کر رہی تھیں |
-| `WakeRuleService` | `AgentRunSettled` (خود مختار لوپس)، `GoalSettled` (ہدف کے شیڈولز ختم کرتا ہے)، `PrWatch*`، `EnvironmentProcessExited`، `EnvironmentReady`، ٹکٹ اور پائپ لائن رن کا اختتام (نگرانیاں)، `WorkspaceMemberRemoved` (اس شخص کے شیڈولز ختم کرتا ہے) |
-| `PeerAskService` | `AgentRunSettled` — ایجنٹس کے ایک دوسرے سے پوچھے گئے سوالات طے کرتا ہے اور پوچھنے والے کو بیدار کرتا ہے |
-| `LimitParkService` | `usageLimit` کے ساتھ `AgentRunSettled` — فراہم کنندہ کی ری سیٹ کا انتظار کرتا ہے |
-| `ImprovementReviewService` | `GoalSettled` (تصدیق شدہ ہدف) اور `AgentRunSettled` — بہتری کا ریویو قطار میں لگاتا ہے اور اس کا نتیجہ پڑھتا ہے |
-| پائپ لائن ہدف کا قدم (`goal.pursue`) | `GoalSettled`، `AgentRunSettled`، `PipelineRunCompleted`، `PipelineRunFailed`، `PipelineRunCancelled` — قدم کو دوبارہ شروع کرتا ہے، آرکیسٹریشن کو لاگت دیتا ہے اور پائپ لائن رن کو فالو کرتا ہے |
-| `OrchestrationRunListener`          | `PipelineRunCancelled`, `PipelineRunFailed`                                                          |
-| `MultiVendorTicketSyncCoordinator`  | `TicketCreated`, `TicketAssigned`, `TicketReassigned`, `TicketStatusChanged`, `TicketDetailsUpdated` |
-| `WorktreeGcListener`                | `TicketCompleted`, `TicketCancelled`, `SpaceDeleted`, `PrMerged`, `PullRequestStatusChanged`         |
-| `ChatBridgeService`                 | `MessageReceived`, `SpaceProvisioningChanged`                                                        |
-| `ActivityLogPersister`              | `ActivityLogged`                                                                                     |
-| `RigEventListener`                  | `RigControlChanged`, `RigReaped`, `RigClosedEvent` — چلانے والے ایجنٹ کے اسٹیئرنگ لین پر ایک سادہ زبان میں نوٹس داخل کرتا ہے |
-| `StaleReviewWatcher`                | `PrHeadChanged` — `ReviewBecameStale` صرف اُس وقت شائع کرتا ہے جب بے دخل کیے گئے کمٹ کے لیے کوئی مکمل شدہ ریویو موجود ہو |
-| `GitHubPrConversationBridge`        | `AgentRunCompleted` — باہر جانے والے PR گفتگو کے جوابات                                              |
-| `NotificationFeedRecorder`          | نیچے دیے گئے بائیس اطلاع کلاس ایونٹس                                                                   |
-| `RemoteEventForwarder`              | وہی بائیس نیز `TicketReassigned` اور ہر `TaskLifecycleEvent`۔ تینوں رکنیت ایونٹس صرف اُس کا فی ورک اسپیس رکنیت کیشے باطل کرتے ہیں؛ وہ فریمز کے طور پر آگے نہیں بھیجے جاتے |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved` — اُس صارف کی منسلک ورک اسپیس سبسکرپشنز گرا دیتا ہے؛ ساکٹ کھلا رہتا ہے      |
-
-`TicketAssigned` ایک آڈٹ اور اطلاع کا سگنل اور ایک پائپ لائن ٹرگر ہے۔ کسی ایجنٹ کو تفویض ملکیت ریکارڈ کرتی ہے اور کوئی رن شروع نہیں کرتی — کوئی ٹکٹ ڈسپیچر نہیں ہے۔ کسی ٹیم کو تفویض (`assignedTeamId` سیٹ) استثناء ہے: `TeamRoutingService` ٹیم لیڈر کو ڈسپیچ کرتی ہے۔
-
-زندہ ٹوسٹس نیچے دیے گئے وائر فریمز سے آتے ہیں۔
-
-## اطلاع کی میپنگ
-
-سرور پر `NotificationFeedRecorder` اور `RemoteEventForwarder` اِن ایونٹس کو `notifications/*` وائر فریمز (`notification_wire.dart`) میں بدلتے ہیں۔ کلائنٹ پر `RpcNotificationMapper` → `mapNotificationFrame` ایک فریم کو `AppNotification` میں بدلتا ہے۔
-
-ٹھیک **سترہ** اطلاع کی اقسام ہیں۔ کئی ایونٹس ایک سے زیادہ وائر میتھڈ پر میپ ہوتے ہیں، کیونکہ فریم کنارہ لے کر چلتا ہے (ناکام بمقابلہ بحال) جبکہ قسم سوال لے کر چلتی ہے ("CI کیا کر رہا ہے؟")۔
-
-| قسم                   | ماخذ ایونٹ                | وائر میتھڈ                                                              |
-| ---------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| `newMessage`           | `MessageReceived`         | `notifications/message_received` (آپ کا ذکر کرتا ہے)                   |
-| `agentRunCompleted`    | `MessageReceived`         | `notifications/message_received` (`is_agent_message`، آپ کا ذکر نہیں)  |
-| `agentAwaitingInput`   | `AgentAwaitingInput`      | `notifications/agent_awaiting_input`                                   |
-| `ticketAssigned`       | `TicketAssigned`          | `notifications/ticket_assigned`                                        |
-| `ticketStatusChanged`  | `TicketStatusChanged`     | `notifications/ticket_status_changed`                                  |
-| `pullRequestPublished` | `PullRequestPublished`    | `notifications/pr_published`                                           |
-| `prMerged`             | `PrMerged`                | `notifications/pr_merged`                                              |
-| `prMerged`             | `ExternalPrMerged`        | `notifications/external_pr_merged`                                     |
-| `prMentioned`          | `PrMentioned`             | `notifications/pr_mentioned`                                           |
-| `prMentioned`          | `PrCommentMentioned`      | `notifications/pr_comment_mentioned`                                   |
-| `reviewRequested`      | `PrReviewRequested`       | `notifications/pr_review_requested`                                    |
-| `reviewStale`          | `ReviewBecameStale`       | `notifications/review_stale`                                           |
-| `prMergeReadiness`     | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked`                 |
-| `prReviewDecision`     | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus`       | `PrChecksStatusChanged`   | `notifications/pr_checks_failed` / `pr_checks_recovered`               |
-| `prThreadActivity`     | `PrThreadReplied`         | `notifications/pr_thread_replied`                                      |
-| `prThreadActivity`     | `PrThreadResolved`        | `notifications/pr_thread_resolved`                                     |
-| `meetingStartsSoon`    | `MeetingStartingSoon`     | `notifications/meeting_starting_soon`                                  |
-| `calendarAuthExpired`  | `CalendarAuthExpired`     | `notifications/calendar_auth_expired`                                  |
-| `rigStatusChanged`     | `RigControlChanged`       | `notifications/rig_control_changed`                                    |
-| `rigStatusChanged`     | `RigReaped`               | `notifications/rig_reaped`                                             |
-| `rigStatusChanged`     | `RigClosedEvent`          | `notifications/rig_closed`                                             |
-
-رگ ٹیک اوور کا فریم اُسے واپس نہیں بھیجا جاتا جس نے کنٹرول لیا، چھوڑنے کا فریم
-بغیر فلٹر ہوتا ہے (ایونٹ یہ ریکارڈ نہیں کرتا کہ کس نے چھوڑا)، اور صرف
-`backendFailure` بندش ہی `rig_closed` فریم پیدا کرتی ہے — باقی وجوہات یا تو
-درخواست کی گئی ہوتی ہیں یا ریپ فریم پہلے ہی اُنہیں ڈھانپ چکا ہوتا ہے۔
-
-`AgentAwaitingInput` کو `AgentAwaitingInputPublisher` شائع کرتا ہے، جو منظوریوں اور اسناد کی رکاوٹوں کی رجسٹریوں میں نئے اندراجات پر نظر رکھتا ہے، اور ہر `ask_user` سوال کی خبر اُسے `AgentQuestionService` دیتا ہے۔ ایک انتظار ایک ایونٹ ہے؛ انتظار ختم ہونے پر کچھ شائع نہیں ہوتا۔
-
-خود لکھے PR کی پانچ اقسام `forUserId` ساتھ رکھتی ہیں، اس لیے وہ ورک اسپیس میں سب کے بجائے مصنف تک پہنچتی ہیں۔
-
-طویل المدت کام کے لیے پانچ فریم، ہر ایک اس شخص کو بھیجا جاتا ہے جس سے وہ متعلق ہے (`for_user_id`): `notifications/goal_settled` (`GoalSettled` سے)، `notifications/wake_rule_ended` (`WakeRuleEnded` سے)، `notifications/improvement_proposed`، `notifications/pipeline_run_held` (وہ پائپ لائن رن جو اس کی آرکیسٹریشن کی لاگت کی حد پر روکا گیا) اور `notifications/waiting_digest` (دن میں ایک بار، جو کسی شخص کے انتظار میں ہے)۔ ہر ایک `notification_kind` رکھتا ہے: `notify` کا نقشہ `agentRunCompleted` ہے، اور `question` اور `review` کا `agentAwaitingInput`۔ اب ہر اطلاعی فریم `notification_kind` رکھتا ہے، اور `quiet: true` والا فریم (ختم ہونے والا شیڈول، ختم ہونے والا ہدف) بغیر ٹوسٹ، آواز یا تیز پش کے نوٹیفکیشن سینٹر تک جاتا ہے۔
-
-`RemoteEventForwarder` مزید `TicketReassigned` کو `notifications/ticket_reassigned` کے طور پر اور ہر `TaskLifecycleEvent` کو `notifications/task_<phase>` کے طور پر آگے بھیجتا ہے۔ اِن میں سے کوئی بھی اطلاع کی قسم پر میپ نہیں ہوتا — وہ لائیو UI چلاتے ہیں، اطلاعات کا مرکز نہیں۔ رکنیت ایونٹس فریمز کے طور پر آگے نہیں بھیجے جاتے: وہ فارورڈر کا کیشے باطل کرتے ہیں، اور سیشن ہوسٹس ہٹائے گئے رکن کی ورک اسپیس سبسکرپشنز گرا دیتے ہیں۔
+| شعبہ | ایونٹس |
+| --- | --- |
+| ایجنٹ رنز | `AgentRunSettled` (رن کی حتمی حالت ایک بار، ایک اختتامی وجہ کے ساتھ لکھی جاتی ہے: `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` یا `serverStopped`)، `AgentRunCompleted`، `AgentAwaitingInput`، `AgentInputResolved`، `AgentActionBlocked`، اور task lifecycle ایونٹس (`TaskDispatched`, `TaskRunning`, `TaskWaitingLocalDirectory`, `TaskProgress`, `TaskMessage`, `TaskCompleted`, `TaskFailed`, `TaskCancelled`) |
+| اہداف اور شیڈول | `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest` |
+| پُل ریکوئسٹس | `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`؛ آپ کی لکھی ہوئی pull requests کے لیے `PrMergeReadinessChanged`, `PrReviewDecisionChanged`, `PrChecksStatusChanged`, `PrCommentMentioned`, `PrThreadReplied`, `PrThreadResolved`؛ ایجنٹوں کی pull request watches کے لیے `PrWatchChecksSettled`, `PrWatchReviewActivity`, `PrWatchClosed` |
+| پائپ لائنز | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled`, `PipelineRunHeld` (اپنی orchestration کی لاگت کی حد پر روکا گیا)، `PipelineNotificationRequested` (ایک **اطلاع بھیجیں** مرحلہ) |
+| ٹکٹس | `TicketReassigned`, `TicketDetailsUpdated` |
+| اسپیسز اور دستاویزات | `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged` |
+| ورک اسپیس اور اراکین | `WorkspaceCreated`, `WorkspaceRestored`, `ImportedAuthorityAccepted`, `WorkspaceMemberAdded`, `WorkspaceMemberRemoved`, `WorkspaceMemberRoleChanged`, `UserProfileChanged`, `ActivityLogged` |
+| کیلنڈر | `CalendarAuthExpired`, `MeetingStartingSoon` |
+| رِگز | `RigControlChanged` (کسی شخص نے کنٹرول لیا یا چھوڑا)، `RigReaped` (سسٹم نے بے کار یا ختم شدہ مشین واپس لی)، `RigClosedEvent` (ایک رِگ چلا گیا) |
 
 ## مزید دیکھیں
 
-- [ڈومین ایونٹس](/ur-PK/ہدایت-نامہ/تصورات/ڈومین-ایونٹس/)
-- [پائپ لائن ٹریگرز](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/پائپ-لائن-ٹریگرز/)
+- [پائپ لائن ٹرگرز سیٹ کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/پائپ-لائن-ٹریگرز/)
+- [پائپ لائنز](/ur-PK/ہدایت-نامہ/تصورات/پائپ-لائنز/)
+- [پائپ لائن مراحل](/ur-PK/ہدایت-نامہ/حوالہ/پائپ-لائن-قدم/)
 - [اطلاعات](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/اطلاعات/)

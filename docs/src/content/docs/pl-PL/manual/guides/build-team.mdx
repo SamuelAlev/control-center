@@ -2,61 +2,37 @@
 title: Zbuduj zespół agentów
 description: Grupuj agentów pod liderem, aby przydzielona praca przechodziła przez jednego koordynatora.
 slug: pl-PL/podrecznik/poradniki/budowanie-zespolu-agentow
-sourceHash: 55add2d16bf90650b7d4cbda7aa78f0fdf1b72e2
+sourceHash: b1fd549227e353419772387053eacfc1083d2d4a
 ---
-
-Ten poradnik pokazuje, jak utworzyć zespół, wyznaczyć mu lidera i kierować do niego pracę.
 
 Zespół to nazwana grupa agentów w obrębie jednego obszaru roboczego, w której jeden agent jest wyznaczony jako jej **lider**. Przypisanie zgłoszenia do zespołu budzi lidera, który rozbija pracę na części i deleguje ją członkom; gdy uruchomienie członka się kończy, lider jest budzony ponownie, aby zdecydować, co dalej.
 
-Twórz, zmieniaj nazwy i obsadzaj zespoły w **Ustawienia → Obszar roboczy → Agenci → Zespoły**. Pracę kierujesz do zespołu na jeden z dwóch sposobów: agent wywołuje `assign_ticket` z `team_id` tego zespołu albo węzeł potoku **Team dispatch** wysyła zespół (bez przypisywania zgłoszenia). Selektor osoby przypisanej do zgłoszenia wymienia ciebie i poszczególnych agentów.
-
 ## Utwórz zespół
 
-1. Otwórz **Ustawienia → Obszar roboczy → Agenci** (`/settings/workspace/agents`).
+1. Otwórz **Ustawienia → Obszar roboczy → Agenci**.
 2. Kliknij **Zespoły** w nagłówku strony.
 3. Kliknij **Dodaj zespół**.
-4. Wpisz **nazwę zespołu** (na przykład „backend” lub „review squad”) i opcjonalny **opis**, a następnie kliknij **Utwórz**.
-
-Zespół zostaje utworzony i wybrany, a jego edytor otwiera się w prawym panelu.
+4. Wpisz w polu **Nazwa zespołu** (na przykład „backend” lub „review squad”) i opcjonalnie w polu **Opis**, a następnie kliknij **Utwórz**.
 
 ## Wyznacz lidera
 
-To krok, od którego zależy cała funkcja. W edytorze zespołu:
-
-1. W polu **Lider** wybierz agenta. Tekst pomocy opisuje go dokładnie: „Koordynator, który otrzymuje pracę przypisaną do zespołu i deleguje ją najbardziej odpowiedniemu członkowi.”
+1. W polu **Lider** wybierz agenta: koordynatora, który otrzymuje pracę przypisaną do zespołu i deleguje ją najbardziej odpowiedniemu członkowi.
 2. Opcjonalnie wypełnij **Instrukcje operacyjne** — dowolny tekst przekazywany liderowi z każdym skierowanym zgłoszeniem.
 
-Awansowanie agenta na lidera czyni go też członkiem, jeśli jeszcze nim nie był. Zespół pozostawiony na **Brak lidera** jest bezwładny: gdy praca jest do niego kierowana, nic nie zostaje wysłane, a usunięcie obecnego lidera z listy członków ponownie zostawia zespół bez lidera.
+Zespół pozostawiony na **Brak lidera** jest bezwładny: gdy praca jest do niego kierowana, nic nie zostaje wysłane, a usunięcie obecnego lidera z listy członków ponownie zostawia zespół bez lidera.
 
 ## Dodaj członków
 
-W tym samym edytorze użyj karty członków, aby dodawać agentów z obszaru roboczego i ich usuwać. Członkowie to skład, po którym lider deleguje zadania.
+W tym samym edytorze użyj **Dodaj członka**, aby dodać agentów z obszaru roboczego, i **Usuń z zespołu**, aby ich usunąć. Pole **Raportuje do** agenta nie ma w tym żadnej roli.
 
-Zespoły mają zasięg obszaru roboczego: dołączyć mogą tylko agenci z tego obszaru roboczego.
+## Kierowanie pracy do zespołu
 
-## Przydziel zespołowi przestrzeń
+Selektor osoby przypisanej do zgłoszenia nie ma opcji zespołu. Praca trafia do zespołu na jeden z dwóch sposobów:
 
-Automatyczna przestrzeń zespołu nie istnieje. Jeśli chcesz ją mieć, utwórz zwykłą przestrzeń w **Przestrzenie** i dodaj do niej agentów zespołu. `Team` niesie nazwę, opis, lidera, instrukcje i członków — bez powiązania z przestrzenią.
+- Agent wywołuje `assign_ticket` z `team_id` zespołu.
+- Węzeł potoku **Team dispatch** wysyła zespołowi zadanie z promptem, bez zgłoszenia. Jego tryb wysyłania to `allParallel` (jedno zadanie dla każdego członka, z czekaniem, aż zakończy się każde uruchomienie) albo `manager` (tylko lider, który koordynuje w rozmowie).
 
-## Ścieżki raportowania to osobna kwestia
-
-Każdy agent ma też pole **Raportuje do**, ustawiane w **Ustawienia → Obszar roboczy → Agenci**. Buduje ono drzewo raportowania obszaru roboczego, które zobaczysz po kliknięciu przycisku **Schemat organizacyjny** na stronie agentów.
-
-Nie steruje ono kierowaniem do zespołów. Lider wybiera osobę do delegowania ze składu członków zespołu na podstawie umiejętności i roli, a nie z łańcucha raportowania. Uprawnienia dostępu do pamięci są przypisane do roli agenta, a nie do łańcucha raportowania, i żaden widok analityczny nie agreguje danych według zespołu ani hierarchii. Zabezpieczenia delegowania ograniczają głębokość i wykrywają cykle, ale nigdy nie wymagają, aby cel był podwładnym.
-
-## Co się dzieje ze skierowanym zgłoszeniem
-
-Gdy zgłoszenie faktycznie niesie przypisanie do zespołu:
-
-1. Lider zespołu jest wysyłany ze zgłoszeniem, swoimi instrukcjami operacyjnymi i składem członków.
-2. Lider deleguje zadania członkom i zapisuje swoją ocenę narzędziem `record_team_activity` — `action` (zdelegowano), `no_action` (nie ma nic więcej do zrobienia, co zatrzymuje kolejne ponowne wyzwolenia) lub `failed`.
-3. Uruchomienie członka, które lider rozpoczął przez `@mention` lub wiadomością, budzi lidera ponownie po zakończeniu, w rozmowie, z której lider go wybudził, ograniczone strażnikiem braku działania. Praca, którą lider przekazał przez `delegate_task`, budzi go, gdy zgłoszenie się rozstrzygnie, a pytanie, które zadał przez `ask_agent`, budzi go z odpowiedzią (zob. [Agenci współpracują](/pl-PL/podrecznik/poradniki/agenci-wspolpracuja/)).
-
-Węzeł potoku **Team dispatch** to drugi punkt wejścia. Przyjmuje identyfikator zespołu, prompt i tryb wysyłania:
-
-- `allParallel` — jedno zadanie na członka do wspólnej ukrytej rozmowy, zawieszając do ukończenia każdego uruchomienia, przy czym dane wyjściowe każdego członka są zbierane pod kluczem wyjściowym węzła
-- `manager` — wysyła tylko lidera, który koordynuje w rozmowie
+Zespół nie ma własnej przestrzeni. Jeśli chcesz ją mieć, utwórz zwykłą przestrzeń w **Przestrzenie** i dodaj do niej agentów zespołu.
 
 ## Powiązane poradniki
 

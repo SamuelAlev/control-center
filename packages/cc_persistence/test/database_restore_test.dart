@@ -250,7 +250,7 @@ void main() {
       await seed('other');
       await sql(
         'other',
-        'INSERT INTO pipeline_runs (id, template_id, workspace_id) '
+        'INSERT INTO pipeline_runs (id, pipeline_id, workspace_id) '
             "VALUES ('run-1', 'tpl', 'other')",
       );
       await global.workspaceRouteDao.put(

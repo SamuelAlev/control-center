@@ -170,9 +170,8 @@ class BackendRow extends StatelessWidget {
       title: backend.label,
       icon: backend.available ? AppIcons.circleCheck : AppIcons.monitor,
       tone: backend.available ? CcStatusTone.positive : CcStatusTone.neutral,
-      statusLabel: backend.available
-          ? l10n.rigBackendAvailable
-          : l10n.rigBackendUnavailable,
+      // The check glyph says available; only the absence gets a word.
+      statusLabel: backend.available ? null : l10n.rigBackendUnavailable,
       subtitle: backend.note,
       meta: [
         if (backend.version != null) SettingsMetaFact(value: backend.version!),

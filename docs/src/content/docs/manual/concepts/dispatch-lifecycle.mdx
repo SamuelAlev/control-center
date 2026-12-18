@@ -7,146 +7,48 @@ description: What happens between a message arriving and a run log closing — p
 
 A dispatch is one run of one agent, in one conversation, on one adapter. Everything about it happens on `cc_server`: the client sends a message and then watches events stream back. There is no dispatch path in any client.
 
-Every run carries a **wake context** that says _why_ the agent is awake. A run you start by sending a message is `userMessage`; every run the server starts on its own begins as a durable **wake** in the workspace's queue and carries the wake's reason (see [Schedules and wakes](/manual/guides/schedules-and-wakes/)):
-
-| Wake reason          | Trigger |
-| -------------------- | ------- |
-| `userMessage`        | Somebody sent a message in a space |
-| `assignment`         | A ticket was assigned to the agent |
-| `pipelineStep`       | A pipeline step dispatched it |
-| `childCompleted`     | A delegated or child ticket finished, or a team member's run ended |
-| `schedule`           | A schedule or loop fired |
-| `watch`              | Something a watch listens for happened (pull request checks, a review, an environment, a ticket, a pipeline run) |
-| `goalContinuation`   | A goal's next segment |
-| `goalVerification`   | A goal's checks or review found it not done yet |
-| `goalReview`         | The read-only review of a goal's claim that it is done |
-| `peerMessage`        | Another agent sent it a message or a question, or it was @-mentioned, or it is the space's checker |
-| `peerReply`          | The answer to a question it asked another agent |
-| `limitReset`         | A provider usage limit it stopped at has reset |
-| `improvementReview`  | The review after a verified goal, or `/refine` |
-| `recovery`           | Work a server restart or a failure interrupted |
-
-A wake is delivered into a live run of the agent in that conversation when the run takes input and acts for the same person; otherwise it waits for that run to end and starts its own. Slash commands are read only in a message a person typed; in any other run the same text is an ordinary message.
-
-The wake context carries the ids that go with the reason — ticket, space, message, pipeline run — and they are injected into the agent's environment and prompt.
+Every run carries a **wake context** that says _why_ the agent is awake.
 
 ## Prompt assembly
 
-The prompt is built in layers, each one a labelled section:
+The prompt is built in labelled layers: the agent's identity and workspace, the tool catalogue, its system prompt, persona, team brief and skills, the contract for the current mode, why it woke and who mentioned it, retrieved memory, and the recent history of its own conversation (never another conversation in the same space).
 
-- **Identity** — the agent's own id, name and workspace id, with an explicit instruction to pass those exact UUIDs to workspace-scoped tools. The workspace is intrinsic to the agent, so it is always present.
-- **Tool catalogue and resource protocols**, then the **workspace layout**.
-- **System prompt override**, if the agent has one, then **persona** (parameterized by role) and the **team brief**.
-- **Skills** — the names on the agent.
-- **Execution contract and procedure** for the current mode.
-- **Wake context** and **mention context**: who summoned the agent and the roster around it.
-- **Mode block** — generated from the mode's capability profile _and its materialized tool list_, so a prompt can never name a tool the run does not actually have.
-- **Memory context** — facts retrieved for the task.
-- **Conversation context** — recent history of the run's own conversation, never another conversation in the same space, capped at 50,000 characters of verbatim window regardless of the agent's configured context size. Older history is not truncated away: the agent retrieves it on demand with `get_messages` and semantically relevant older messages still surface.
-
-:::note[Slash commands are parsed from the raw user text]
-The layered prompt starts with a context block, so it does not begin with a slash. Commands are parsed from the user's message verbatim and then spliced out of the tail of the layered prompt so every context layer survives.
-:::
-
-Commands are split across two places. `/todo` and `/compact` are intercepted in the composer and deliberately never persisted as messages or sent to the agent — persisting `/compact` would push the compaction cut back a turn and pollute the transcript. `/plan` is handled in both: the composer flips the conversation's mode, which is what makes the tool surface, guard preset and prompt agree for this turn and every turn after it. `/goal`, `/loop` and `/skill:<name>` are handled inside the run itself and only on the built-in harness — `/goal` and `/loop` start autonomous work with a cost budget, and a `skill:`-prefixed name is looked up as a skill whose `SKILL.md` body becomes the turn's directive. The namespace keeps the two vocabularies apart: a skill is reached only as `/skill:<name>`, so a builtin never shadows a skill called `plan` or `compact`. An unrecognized name simply falls through as plain text.
+The conversation window is capped at 50,000 characters whatever the agent's context size. To see every layer of a live context window and what it costs, type `/context` in the conversation.
 
 ## Worktree provisioning
 
-Before anything runs, the conversation gets its own working root, with an isolated copy-on-write worktree per repo underneath it. By default that is every repo linked to the workspace; a PR space — or a space created with an explicit selection — provisions only the allow-listed ones and a PR-review conversation pins its one repo to the pull request's head ref while the others sit on their default branch. The source checkout is never mutated and the whole conversation directory is reclaimed when the space is deleted.
-
-Copy-on-write is the **only** implementation wherever `rift` ships, backed by the bundled native. A filesystem that cannot reflink — or a data dir on a different volume from the repo — fails the provision rather than falling back. `git worktree` is the backend on Windows, where there is no copy-on-write backend to build, and it is not a silent degradation on other hosts. A missing `rift` on a platform that ships it is a broken install — the server refuses to boot rather than quietly falling back, because a silent fallback hides the breakage behind a slower path forever.
+Before anything runs, the space gets an isolated copy-on-write worktree per repo it covers, and each agent run works in its own directory with the space's repos linked in. Conversations of one space share those worktrees. The source checkout is never touched, and the worktrees are reclaimed when the space is deleted.
 
 ## Identity and credentials
 
-Two identities are resolved per run, before any process launches.
-
-**Git authorship.** Who started the work decides whose commits they are, in both `GIT_AUTHOR_*` and `GIT_COMMITTER_*`. A run a person asked for commits as that person, using only an address their forge verified: their GitHub noreply address from their GitHub sign-in, or on GitLab and Bitbucket the email their sign-in there reports. A self-set profile or workspace Git email is never used; without a verified address the run commits as the agent and its notes say why. A run nobody requested (a schedule or webhook) commits as the agent: on GitHub the bot of the workspace's GitHub App, `<app>[bot]` with its GitHub noreply address; with no GitHub App, or on GitLab or Bitbucket, `Control Center <hi@usectrl.dev>`. The **Credit Control Center as co-author** setting (or the workspace's **Co-author credit**) adds a `Co-Authored-By:` trailer for the other party: Control Center on a person's commits, and on the agent's commits each person who armed the trigger behind the run. A person's commits are signed with their own commit signing key when they created one (GitHub and GitLab); the agent's commits and all tags are never signed. A push is refused when a commit names another author or committer, misses one of the run's co-author lines or carries any other, carries `Signed-off-by:`, or is not signed exactly as the run's identity says. The same check covers the stack layers `stack_publish` pushes. Claude Code's own commit and PR bylines are always disabled. Caller and adapter environment settings cannot replace the resolved identity; a requested run whose member no longer exists stops.
-
-**Forge identity.** The run's GitHub credential is only ever the broker's: a token for the run's one repository, minted from the workspace's GitHub App, the server's own app or Control Center Connect. `actingUserId` names the accountable human (the requester while still a member, else the workspace owner) and clamps the token to what that person can do on the repository. It is never the member's own sign-in handed over whole, and there is no fallback: a refused mint leaves the run without a token and says why in its notes.
-
-**Model provider credentials** resolve in a fixed order and the order matters:
-
-1. a per-adapter environment override,
-2. the caller's environment,
-3. the server's credential store (refreshing an OAuth token if it is near expiry),
-4. the process environment.
-
-Because the per-adapter override comes first, it silently beats a provider account connected in the app. If a run is billing to the wrong account, that override is the first place to look. Provider credentials are host-global — shared across every workspace on the install.
-
-The run's GitHub token comes from the credential broker: a read-only, repo-scoped token for the worktree's repo. A push goes through the agent run gateway, which asks the **Push to a remote** rule before forwarding it, and no ticketing key is injected. See [Sandbox and security](/manual/concepts/sandbox-security/).
+Work a person started is theirs: the run commits as that person, using an address their forge verified. A run nobody requested (a schedule or a webhook) commits as the Control Center bot. See [Set up commit credit and signing](/manual/guides/github-integration/#set-up-commit-credit-and-signing) for co-author credit and commit signing.
 
 ## Launch
 
-The run is spawned with its worktree as the working directory and — for Claude Code — a generated MCP config so the agent can reach Control Center's tool surface. ACP and harness `bash` get a sanitized environment; Claude Code through `NoSandboxAdapter` inherits the host environment.
-
-:::note[The OS sandbox wraps a run only where the host has a backend]
-`cc_server` probes the host once at boot and, when a backend is available, wraps agent processes in it — Seatbelt on macOS, bubblewrap on Linux and WSL2. Both dispatch seams are wrapped, because they do not share one: the Claude Code CLI goes through the sandbox port; ACP adapters and the built-in harness's `bash` tool go through the sandbox manager. It is also what applies the run's protected paths: your registered repo checkouts are deny-write inside the sandbox, in every mode.
-
-Where there is no backend, a run starts only when the person accountable for it is the server owner (the person who asked, or for automation the person it is bound to), and that run is **not** sandboxed. Anyone else's run is refused right after its run log opens, before a credential is minted or a process starts: "This server has no sandbox, so only its owner can run agents here." That means Windows always (no native wrap; `microvm` is a separate, probe-gated path for terminals and rigs) and Linux or WSL2 without `bwrap` and `socat` on the `PATH`. Under `--sandbox off`, which only the owner can set when starting the server, every member's runs start unconfined. The server names which state it is in on its startup log line. See [Agents on a host without a sandbox](/manual/concepts/sandbox-security/#agents-on-a-host-without-a-sandbox).
-
-Two gaps survive the sandbox even where it is on. The harness's in-process file tools (read, write, edit, apply patch, search, find, search_files) run inside the server process, so no profile constrains them — their bound is the tools' own path confinement plus the guardrails. And Claude Code is launched with `--dangerously-skip-permissions`, so its own file calls are not gated by Control Center and its shell commands only by a hook that reads the command line; the OS sandbox is the boundary around them.
-
-The remaining bounds hold on every host, sandbox or not: the run's own worktree (copy-on-write where `rift` ships; `git worktree` on Windows), a read-only forge token brokered per launch and revoked at teardown, pushes that pass the push rule at the agent run gateway, the unified action guardrails (fail-closed — a `prompt` decision with no approver connected is denied) and the tool surface the conversation's mode allows. ACP and harness `bash` still sanitize the environment; Claude Code through `NoSandboxAdapter` inherits the host environment.
-:::
-
-## Streaming
-
-The run streams a typed event sequence back, which the stream processor persists as message deltas, folds into transcript segments and turns into messaging events:
-
-| Event              | What it carries                                                                                                  |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `thinking`         | Reasoning output, rendered inline                                                                                |
-| `text`             | Visible output                                                                                                   |
-| `toolCall`         | A tool invocation, with its id and structured arguments                                                          |
-| `toolResult`       | The matching result, flagged when it errored or is a partial stream                                              |
-| `usage`            | Token counts and cost for a measurement window                                                                   |
-| `error`            | An error, with the adapter's structured code when it reported one                                                |
-| `sandboxViolation` | The OS denied a syscall. Only ever emitted where a sandbox is actually wrapping the process — see the note above |
-| `debug`            | Runtime diagnostics (launch markers, guard decisions, contract nudges)                                           |
-| `done`             | The run finished                                                                                                 |
+Where the host has an OS sandbox, the run is wrapped in it, and your registered repo checkouts are write-protected inside it in every mode. Where it has none, only runs the server owner is accountable for start; anyone else's is refused with "This server has no sandbox, so only its owner can run agents here." See [Agents on a host without a sandbox](/manual/concepts/sandbox-security/#agents-on-a-host-without-a-sandbox).
 
 ## What bounds a run
 
-There is deliberately **no turn ceiling anywhere**. A hard iteration count kills legitimate long work (migrations, fan-out cleanup) and catches nothing the guards below catch earlier. A run ends when:
+There is **no turn ceiling anywhere**. A run ends when:
 
 - **the model stops** on its own;
 - **a human stops it**, or takes over the conversation (which pauses the built-in harness at its next clean turn boundary — a Claude Code run, which has no safe boundary, is stopped instead);
-- **the silence watchdog fires.** No output for the threshold and the session is terminated with a `silentRun` failure. The default is 15 minutes, dropping to 10 in the read-mostly modes (review and plan); an agent may override it between 1 and 240 minutes. The watchdog is armed when a child process reports its PID, so it covers the Claude Code CLI — **not** the built-in harness, which spawns nothing;
+- **the silence watchdog fires.** No output for the threshold and the session is terminated with a `silentRun` failure. The default is 15 minutes, dropping to 10 in the read-mostly modes (review and plan); an agent may override it between 1 and 240 minutes.
 - **a cost cap bites** — on goal segments and reviews, schedule and watch runs, the improvement review, and pipeline runs under a capped orchestration.
 
-The doom-loop guard is not a terminator: three identical tool calls in a row and the loop _steers_ the agent to change approach.
-
-:::note[A normal turn has no cost cap]
-A run you start with a message passes no budget. A goal's segment may spend 5 dollars, or what is left of the goal's budget (50 dollars by default) if that is less; a goal's review 2 dollars; a run a schedule or watch started 5 dollars; the improvement review 1 dollar. At 90% the built-in harness and Claude Code steer the agent to wrap up cleanly before the hard stop; an ACP agent is cancelled at the cap. See [Manage costs](/manual/guides/manage-costs/#cap-an-autonomous-run).
-:::
-
-Put together, an ordinary interactive turn on the built-in harness has no turn ceiling, no cost cap and no silence watchdog. It ends when the model stops or when you stop it. That is a deliberate trade — the alternatives all kill legitimate long work — but it does mean an unattended interactive run is bounded by nothing but the model's own judgement.
-
-Mid-run, a message sent to a running agent is queued as **steering** and drained at the next turn boundary, so you can nudge a run without killing it. A read-only run, such as a goal's review, takes none while it runs, and steering a run that works for someone else needs write access to the space's repositories. Steering, pausing, subagents and the completion contract are built-in-harness features; Claude Code has none of them.
+A run you start with a message has no cost cap. Put together, an ordinary interactive turn on the built-in harness has no turn ceiling, no cost cap and no silence watchdog. It ends when the model stops or when you stop it. See [Manage costs](/manual/guides/manage-costs/#cap-an-autonomous-run).
 
 ## How a run is recorded
 
-Every dispatch writes an `AgentRunLog`: start and end time, summary, token counts and estimated cost (including cost rolled up from subagents), adapter and model, process id and log path, the conversation and any ticket or pipeline run it belongs to, plus two classification fields that carry most of the truth.
-
-- **Status** is coarse: `pending`, `running`, `completed`, `error`.
-- **Liveness** is the finer read: `alive`, `productive`, `completed`, `blocked`, `empty`, `looping`, `failed`, `stalled`, `dead`.
-- **Error family** groups failures usefully: `transientUpstream`, `sandboxInfrastructure`, `budgetExceeded`, `processLost`, `silentRun`, `unknown`.
-
 :::note[`completed` does not mean "delivered"]
-When a run ends without the deliverable its mode required — a plan-mode run that never called `submit_plan`, an orchestrate run that never proposed — the status stays `completed`, because the process did exit cleanly. The honest signal rides on liveness (`empty`), error family (`silentRun`) and a summary saying exactly what was not produced. That summary is protected: finalization will not overwrite it with the model's last chatter.
-
-This is deliberate. Flipping the status would move ticket and pipeline state machines that have nothing to do with the missing artifact. It also means "status: completed" alone is never enough to conclude a run succeeded — read the summary.
+When a run ends without the deliverable its mode required — a plan-mode run that never called `submit_plan`, an orchestrate run that never proposed — the status stays `completed`, because the process did exit cleanly. The honest signal rides on liveness (`empty`), error family (`silentRun`) and a summary saying exactly what was not produced.
 :::
 
-Once the run's final state is written, the server publishes `AgentRunSettled` exactly once, with why the run ended (`completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` or `serverStopped`), and a lot hangs off it: pipeline cost roll-up, resuming a pipeline step that was waiting on the run, completing the backing ticket, mapping an orchestration to a terminal state, the goal supervisor's continue-or-stop decision, the answer to a question another agent asked, a self-paced loop's next fire, the usage-limit pause, the checker role and the post-run budget evaluation. A run a server stop interrupted (`serverStopped`) is never treated as a failure; the work resumes after the restart. `AgentRunCompleted` is still published, earlier, for the pull request bridge and analytics only. The presence roster follows separately, by watching the recent run logs rather than the event. The "agent finished" notification is not on that list: the event fires when the process stream ends, before the reply is written, so the notification is the turn's `MessageReceived`, published once the message is persisted.
+A run a server stop interrupted is never treated as a failure; the work resumes after the restart.
 
 ## Budgets, after the fact
 
-Budget enforcement is a _reaction_, not a gate. When a run completes, the evaluator compares the agent's month-to-date spend against its effective ceiling (a linked budget policy if there is one, otherwise the agent's own monthly figure; zero means unlimited). Crossing the soft threshold records a warning incident; exhausting the budget records a hard incident and flips the agent's lifecycle status to `paused` on the org chart. Dispatch still accepts work you send that agent, but wakes for it (schedules, goal segments, replies) wait while it is paused, for at most 7 days. A `BudgetThresholdCrossed` pipeline trigger can start follow-up work from the same event.
-
-## Retry lineage
-
-Every run log can carry retry lineage — a parent run id, an attempt counter and a continuation summary. The conversation run tree renders the attempt number when it is non-zero. A "try again" from chat is a new dispatch with a fresh run log.
+Budget enforcement is a _reaction_, not a gate. When a run completes, the agent's month-to-date spend is compared against its monthly ceiling (zero means unlimited). Crossing the soft threshold records a warning; exhausting the budget pauses the agent on the org chart. Dispatch still accepts work you send that agent, but wakes for it (schedules, goal segments, replies) wait while it is paused, for at most 7 days.
 
 ## Related concepts
 
@@ -155,5 +57,4 @@ Every run log can carry retry lineage — a parent run id, an attempt counter an
 - [Guardrails](/manual/concepts/guardrails/): the effect-class policy every gated call passes
 - [Sandbox and security](/manual/concepts/sandbox-security/): the isolation story in full
 - [Multiplayer](/manual/concepts/multiplayer/): steering, take-over and the autonomy dial
-- [Domain events](/manual/concepts/domain-events/): what `AgentRunSettled` sets off
 - [Pursue a goal](/manual/guides/pursue-a-goal/) and [Schedules and wakes](/manual/guides/schedules-and-wakes/): runs the server starts on its own

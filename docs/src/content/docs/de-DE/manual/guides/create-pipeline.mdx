@@ -1,278 +1,62 @@
 ---
-title: Eine Pipeline-Vorlage erstellen
-description: Lege im Pipeline-Editor eine DAG-Vorlage an. Füge Knoten hinzu, verbinde sie, deklariere Eingaben und mach sie ausführbar.
+title: Pipeline erstellen
+description: Einen DAG-Workflow im Pipeline-Editor anlegen — Knoten hinzufügen, verbinden, Eingaben deklarieren und ihn lauffähig machen.
 slug: de-DE/handbuch/anleitungen/pipeline-erstellen
-sourceHash: 32939c4211b68f780d4def0de71250daf68f5106
+sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
 ---
 
-Pipeline-Vorlagen entstehen in den Einstellungen des Arbeitsbereichs. Der Eintrag
-**Pipelines** in der Seitenleiste des Arbeitsbereichs ist die _Warteschlange der
-Läufe_. Die Vorlagenliste liegt woanders, und diese Ansicht hat keine Aktion
-„Vorlage erstellen“.
+Pipelines erstellst du unter **Einstellungen → Arbeitsbereich → Pipelines**. Was jeder Knoten und jedes Feld bewirkt, steht in der [Referenz der Pipeline-Schritte](/de-DE/handbuch/referenz/pipeline-schritte/).
 
-Was jede Schrittart, jeder Body-Schlüssel und jedes Konfigurationsfeld bedeutet,
-steht in den
-[Pipeline-Schrittarten](/de-DE/handbuch/referenz/pipeline-schritte/).
+## Eine Pipeline erstellen
 
-## Vorlage anlegen
+1. Gehe zu **Einstellungen → Arbeitsbereich → Pipelines** und drücke auf **Neue Pipeline**.
+   Der Editor öffnet sich mit einer Pipeline namens **Neue Pipeline**, die bereits einen aktivierten Auslöser **Manueller Lauf** hat.
+2. Drücke auf **Umbenennen** (der Stift neben dem Titel), um ihr einen Namen zu geben.
 
-1. Geh zu **Einstellungen → Arbeitsbereich → Pipeline-Vorlagen**
-   (`/workspaces/<workspace-id>/settings/pipelines`).
-2. Drücke **Neue Vorlage**.
+Um eine eingebaute Pipeline zu ändern, öffne sie und drücke auf **Duplizieren**; eingebaute Pipelines sind schreibgeschützt.
 
-Einen Dialog für die ID gibt es nicht. Der Editor öffnet sich sofort auf einem
-angelegten Gerüst namens **Neue Pipeline**, mit einer automatisch vergebenen ID
-(`pipeline_1`, dann `pipeline_2`, …). Klicke auf den Titel in der Kopfzeile, um
-ihn umzubenennen.
+## Knoten hinzufügen und verbinden
 
-Die Zeichenfläche ist nicht leer: ein Eingangsknoten **Trigger**, ein
-Prompt-Agenten-Knoten mit der Bezeichnung **Step** und eine Endmarke, die den
-Lauf abschließt. Die Endmarke wird nicht gezeichnet. Der Editor hängt dieses
-versteckte Ende an jede erreichbare Senke, sodass Arbeit, die du hinter
-**Step** anhängst, trotzdem läuft.
+1. Ziehe einen Eintrag aus der **Knotenbibliothek** links auf die Zeichenfläche. Verwende **Knoten suchen**, um sie zu filtern.
+2. Ziehe vom Ausgabeport eines Knotens (seiner rechten Kante) auf einen anderen Knoten, um beide zu verbinden. Lässt du ihn stattdessen auf der leeren Zeichenfläche los, wählst du einen Knotentyp, der dort bereits verbunden angelegt wird.
+3. Zum Trennen fährst du mit dem Mauszeiger über die Mitte einer Verbindung und drückst auf **Verbindung entfernen**.
 
-## Knoten hinzufügen
-
-Die Seitenleiste **Knotenbibliothek** sitzt fest links im Editor. Filtere sie
-über das Feld **Knoten suchen** und ziehe einen Eintrag auf die Zeichenfläche.
-Der Knoten landet dort, wo du ihn loslässt, ohne eingehende Verbindung.
-
-| Palettenknoten                  | Schrittart | Wirkung                                                                                      |
-| ------------------------------- | ---------- | -------------------------------------------------------------------------------------------- |
-| **Bash script**                 | listen     | Führt ein Shell-Skript mit Ersetzung von `{{state}}` aus; es wird kein Agent losgeschickt   |
-| **Open conversation**           | listen     | Öffnet den einen sichtbaren Bereich des Laufs und seinen Checkout; Agentenknoten betreten diesen Bereich |
-| **Clone PR branch**             | listen     | Ermittelt den Head-Branch des PR über `gh pr view` und klont ihn ins Laufverzeichnis        |
-| **Post PR comment**             | listen  | Schreibt vom Server aus einen Review-Kommentar an den PR: die Befunde oder seine `message`                    |
-| **Reviewer (prompt)**           | listen  | Schickt einen spezialisierten Reviewer-Agenten los; hält an, bis der Agent sein Ergebnis einreicht            |
-| **Consolidate (join)**          | join    | Wartet auf mehrere vorgelagerte Zweige und bittet dann einen Agenten, ihre Ausgaben zusammenzuführen          |
-| **Custom prompt**               | listen  | Allgemeiner, promptgesteuerter Knoten über den Body `promptAgent`                                             |
-| **Post to space**               | listen  | Sendet eine Nachricht an einen Bereich                                                                        |
-| **Condition / switch (router)** | router  | Verzweigt den Ablauf nach einem Zustandswert                                                                  |
-| **If file exists (router)**     | router  | Routet `"true"`, wenn ein Pfad unter dem Klon existiert, sonst `"false"`                                      |
-| **Any file exists (OR router)** | router  | Routet `"true"`, wenn irgendein aufgeführter Pfad existiert                                                   |
-| **All conditions (AND router)** | router  | Routet `"true"` nur, wenn jeder aufgeführte Pfad existiert                                                    |
-| **Team dispatch**               | listen  | Schickt ein ganzes Team los und hält an, bis es fertig ist                                                    |
-| **Approval gate**               | listen  | Hält für eine Freigabeentscheidung an                                                                         |
-| **For each (map)**              | forEach | Rendert einen Prompt je Eintrag und schickt den Agenten dann einmal los, mit diesen Prompts aneinandergereiht |
-| **Call sub-pipeline**           | listen  | Führt eine andere Vorlage als verschachtelten Schritt aus                                                     |
-| **Clean up worktrees**          | listen  | Entfernt veraltete isolierte Worktrees; deterministisch, es wird kein Agent losgeschickt                      |
-
-Die Bibliothek gruppiert sie unter **Ablauf und Logik**, **PR-Review**,
-**Agenten**, **Nachrichten** und **Code**. Eine Gruppe Demo gibt es nicht.
-
-## Knoten verbinden
-
-Jeder Arbeitsknoten hat an der rechten Kante einen runden **Ausgabeport**. Ziehe
-von diesem Port auf einen anderen Knoten, um sie zu verbinden. Startauslöser
-funktionieren genauso: jeder hat seinen eigenen Port, sodass eine Leitung von
-**Zeitplan** nicht zugleich von **Manueller Lauf** ausgeht. Drücke **Schritt
-hinzufügen** (`+`) direkt hinter einem Knoten, um danach einen Typ einzufügen.
-Fahre den Mittelpunkt einer bestehenden Kante an und drücke ×, um sie zu
-trennen.
-
-Verbindungen bearbeitest du auch am Knoten, der sie _empfängt_:
-
-1. Wähle den nachgelagerten Knoten. Sein Konfigurationspanel öffnet sich rechts.
-2. Scrolle zu **Auslöser von** und tippe den Chip jedes vorgelagerten Knotens
-   an, auf den dieser hören soll. Ein Tipp auf einen ausgewählten Chip entfernt
-   die Verbindung.
-3. Ist ein vorgelagerter Knoten ein Router, erscheint unter den Chips ein Block
-   **Routing-Schlüssel** mit einem Feld **Routing-Schlüssel von &lt;Knoten&gt;**
-   je Router-Kante. Trag den Schlüssel ein, auf den diese Kante feuert: `true`
-   oder `false` bei den Datei-existiert-Routern, oder den Fallnamen bei einer
-   **Verzweigung**.
-
-Jeder Auslöserknoten ist ein Einstiegspunkt. Ein Knoten darf auf mehrere
-Vorgänger hören (fan-in) und mehrere Nachfolger speisen (fan-out), und der
-Graph muss azyklisch bleiben. Der Editor hindert dich nicht daran, einen Zyklus
-zu verdrahten, also prüfe deine Arbeit.
-
-Die Endmarke ist aus der Zeichenfläche herausgefiltert und lässt sich nicht
-auswählen. Der Editor verdrahtet sie bei jeder Änderung des Graphen neu auf
-jede erreichbare Senke, sodass Arbeit hinter dem angelegten **Step** trotzdem
-läuft. Ein leerer Graph (Auslöser ohne nachfolgende Arbeit) führt den Auslöser
-selbst auf, damit ein Lauf sofort endet.
+Agenten-Knoten (Prompts, Team-Dispatch, For each, Freigabe-Gate, Ziele) brauchen einen Raum. Füge davor einen Knoten **Open conversation** hinzu und verbinde ihn; ihr Feld **Bereich** zeigt dann **Geöffnet von Open conversation** an. Stattdessen kannst du in diesem Feld einen bestehenden Bereich wählen. Eine Pipeline, deren Agenten-Knoten keinen Raum hat, lässt sich nicht speichern.
 
 ## Einen Knoten konfigurieren
 
-Wähle einen Knoten, um sein Konfigurationspanel zu öffnen. Welche Felder
-erscheinen, hängt vom Body des Knotens ab.
+Wähle einen Knoten, um sein Panel rechts zu öffnen. Welche Abschnitte angezeigt werden, hängt vom Knoten ab:
 
-Jeder Knoten hat **Bezeichnung**, **Eingabeschlüssel (kommagetrennt)**
-(Zustandsschlüssel, die zur Ausführung gelesen werden) und unter **Erweitert**
-die Felder **Reduzierer**, **Zeitlimit (ms)**, **Wiederholungsversuche**,
-**Fortfahren, wenn dieser Schritt fehlschlägt** und **Ausgabeschema (JSON)**.
-Knoten der Arten listen und join können ihre **Art** zwischen den beiden
-umschalten.
+- **Allgemein**: der **Name** des Knotens, der auf der Zeichenfläche angezeigt wird.
+- **Agent und Prompt**: **Agent**, **Prompt-Vorlage** und **Name der Unterhaltung**. Verwende **Variable einfügen**, um ein `{{key}}` aus dem Auslöser, den Eingaben des Laufs oder einem früheren Schritt hinzuzufügen; eine Variable, die nichts davor liefert, wird markiert.
+- **Eingaben und Ausgabe**: der **Ausgabeschlüssel**, unter dem spätere Schritte das Ergebnis lesen.
+- **Startbedingungen**: **Starten, wenn** und nach einem Router **Routenschlüssel aus &lt;router&gt;**: `true` oder `false` bei den Datei-Routern, bei einem Switch der Fallname. Beide Optionen von **Starten, wenn** warten auf jeden eingehenden Schritt. Mit **Ein eingehender Schritt endet** wird der Knoten übersprungen, wenn ein eingehender Schritt übersprungen wurde; mit **Alle eingehenden Schritte sind beendet** läuft er trotzdem.
+- **Zeitlimit und Wiederholungen**: **Zeitlimit (ms)** ist in Millisekunden angegeben, `900000` sind also 15 Minuten. **Wiederholungsversuche** und **Fortfahren, wenn dieser Schritt fehlschlägt**.
+- **Ausgaberegeln**: **Reduzierer** und **Ausgabeschema (JSON)**.
 
-### Open conversation
+Wähle bei einem Knoten **Open conversation** die **Zu klonende Repositories** und den **Name des Raums**. Ist keines ausgewählt, oder sind alle Repos ausgewählt und kein Branch eingetragen, checkt der Raum nichts aus.
 
-Ergänzt eine Auswahl **Zu klonende Repositories** (welche Repos des
-Arbeitsbereichs ausgecheckt werden; leer heißt keines), ein Feld **Name des
-Raums** und das Kontrollkästchen **Darin eine Unterhaltung öffnen**. Ist das
-Kontrollkästchen aktiv, benennt **Name der Unterhaltung** den Verlauf, mit dem
-der Bereich sich öffnet. Agentenknoten betreten diesen Bereich und öffnen
-keinen eigenen.
+Wähle bei einem Router einen **Modus**: **Datei(en) vorhanden — beliebige**, **Dateien vorhanden — alle**, **Vergleich** oder **Wechseln**. Verschachtelte `and`- / `or`- / `not`-Bedingungen brauchen ein handgeschriebenes Prädikat; siehe die [Referenz der Pipeline-Schritte](/de-DE/handbuch/referenz/pipeline-schritte/#pipelinecondition).
 
-### Prompt-Agent
+### Bash-Skript-Knoten
 
-Ergänzt **Agent** (welcher Agent losgeschickt wird), **Prompt-Vorlage** (mit
-`{{key}}` verweist du auf Eingaben oder Ausgaben vorgelagerter Knoten) und
-**Ausgabeschlüssel**.
+- Nur ein Administrator des Arbeitsbereichs kann eine Pipeline mit einem Bash-Schritt speichern.
+- Das Skript läuft in der OS-Sandbox des Hosts, in einem Verzeichnis, das alle Bash-Schritte des Laufs gemeinsam nutzen. Ein Host ohne Sandbox lässt den Schritt fehlschlagen. `bash` muss im `PATH` des Servers liegen.
+- Nennt der Lauf ein verknüpftes GitHub-Repository (`repo_full_name`), können `gh` und `git clone` es lesen. Ein Skript kann nicht nach GitHub schreiben. Kommentiere dafür mit einem Knoten **Post PR comment** und pushe oder öffne Pull Requests von einem Agenten-Knoten aus.
+- Platzhalter, die nichts auflösen, werden als leere Zeichenketten dargestellt; das Skript läuft trotzdem.
 
-**Zeitlimit (ms)** ist in _Millisekunden_, nicht in Sekunden. `900000` sind
-15 Minuten. `900` gibt dem Schritt 0,9 Sekunden.
+## Eingaben deklarieren und eine Parallelitätsgrenze setzen
 
-Der Unterhaltungsmodus, in dem ein Prompt-Agenten-Knoten läuft, hat am
-Agentenknoten kein Feld im Editor. Er steckt in `extras['mode']` (`chat`,
-`plan` oder `review`) am Knoten **Open conversation**, der den Bereich angelegt
-hat (Vorgabe `review`). Am Agentenschritt gesetzt, wird er ignoriert. Der
-Schlüssel wird exakt verglichen: jede andere Schreibweise wird still ignoriert.
+Wähle den Auslöser **Manueller Lauf**. Sein Panel enthält:
 
-### Bash script
-
-Ergänzt **Bash-Skript**. Felder für das Arbeitsverzeichnis oder die Umgebung
-gibt es nicht, weil beides fest ist:
-
-- Jeder Bash-Schritt eines Laufs teilt sich das cwd `<cc_root>/pipelines/<runId>/`.
-- Das Skript läuft in der OS-Sandbox des Hosts, wie die Befehle eines Agenten. Auf
-  einem Host ohne Sandbox (Windows oder Linux ohne `bwrap`) schlägt der Schritt fehl,
-  statt uneingeschränkt zu laufen. Das Datenverzeichnis und die `.env`-Datei des
-  Servers sind von innen nicht lesbar.
-- Git und `gh` sehen keine Konfiguration des Hosts: keine gespeicherte Anmeldung,
-  keinen Credential-Helper und keine globalen Hooks.
-- Nennt die Pipeline ein mit dem Arbeitsbereich verknüpftes GitHub-Repo
-  (`repo_full_name` im Zustand oder in der Nutzlast des Triggers), enthalten
-  `GH_TOKEN` und `GITHUB_TOKEN` ein Token, das nur dieses eine Repo lesen kann,
-  deshalb funktionieren `gh` und `git clone` dagegen ohne weitere Einrichtung.
-  Andernfalls gibt es kein GitHub-Token.
-- Ein Skript kann nicht nach GitHub schreiben: `gh pr comment`, `gh pr merge`,
-  `gh pr create` und `git push` scheitern mit diesem Token. Kommentiere stattdessen
-  mit einem Knoten **Post PR comment** (setze `extras.message`, um deinen eigenen
-  Text mit `{{key}}`-Platzhaltern zu posten, statt der zusammengeführten Befunde).
-  Push und Pull Requests kommen aus einem Agentenknoten: Sein `git push` läuft über
-  das Run-Gateway, und den PR öffnet er mit dem Werkzeug `open_pull_request`.
-  Gemergt wird von einer Person; kein Knoten führt einen Merge aus.
-- Nur ein Administrator des Arbeitsbereichs kann eine Pipeline mit einem
-  Bash-Schritt anlegen oder bearbeiten.
-- Das Skript wird als das ausführbare Programm `bash` gestartet, deshalb muss `bash` auf
-  dem `PATH` des Server-Hosts liegen.
-
-### Router
-
-Ein Router wertet eine Bedingung aus und liefert einen Routing-Schlüssel. Die
-Engine feuert nur die nachgelagerte Kante, deren Routing-Schlüssel passt, und
-markiert die anderen Zweige als übersprungen.
-
-Wählst du einen Router, ersetzt der Bedingungseditor das Feld
-**Ausgabeschlüssel**. Nimm einen der vier Modi:
-
-- **Datei(en) vorhanden — beliebige** — routet `"true"`, wenn irgendein
-  aufgeführter Pfad existiert.
-- **Dateien vorhanden — alle** — routet `"true"` nur, wenn jeder aufgeführte
-  Pfad existiert.
-- **Vergleich** — vergleicht einen Zustandswert mit einem Literal.
-- **Verzweigung** — routet nach dem Wert eines Zustandsschlüssels, mit einem
-  Standardfall.
-
-Setze danach die passenden Routing-Schlüssel an den ausgehenden Kanten (siehe
-[Knoten verbinden](#knoten-verbinden)).
-
-Boolesche Gruppen `and` / `or` / `not` unterstützt der Body, aus diesem
-Formular lassen sie sich aber nicht anlegen. Dafür brauchst du einen von Hand
-geschriebenen Prädikatbaum unter `extras.predicate`. Das vollständige
-Vokabular der Prädikate und Operatoren steht in den
-[Pipeline-Schrittarten](/de-DE/handbuch/referenz/pipeline-schritte/).
-
-### Join
-
-Keine eigene Konfiguration: er wartet auf alle seine vorgelagerten Schritte.
-
-### Approval gate
-
-Das Tor schickt den Genehmiger-Agenten mit dem Prompt des Tors in eine
-versteckte Unterhaltung und hält an. Der Genehmiger holt deine Entscheidung in
-der Unterhaltung ein und reicht sie mit `submit_output` als
-`{ "decision": "approved" | "rejected", "reason": "..." }` ein. Die
-Entscheidung landet unter dem Ausgabeschlüssel (Vorgabe `approval_decision`),
-sodass ein nachgelagerter Router im Modus Verzweigung darauf verzweigen kann.
-
-Setze **Agent** auf den Genehmiger und **Prompt-Vorlage** auf die Frage des
-Tors. Das Tor löst sich über `submit_output` als `{ "decision": "approved" | "rejected",
-"reason": "..." }` auf. Knoten **Reviewer (prompt)** reichen auf demselben Weg
-ein.
-
-### Team dispatch
-
-Ergänzt **Team-ID** und **Verteilungsmodus**. Die Auswahl bietet genau zwei
-Modi:
-
-- `allParallel` — eine Aufgabe je Mitglied, hält an, bis alle fertig sind.
-- `manager` — schickt die Leitung los, die delegiert.
-
-Jeder andere gespeicherte Wert verhält sich wie `allParallel`. Setze
-**Reduzierer** auf `append`, um das Ergebnis jedes Mitglieds als Liste unter
-dem Ausgabeschlüssel zu sammeln.
-
-### For each und Call sub-pipeline
-
-**For each** bildet standardmäßig über den Zustandsschlüssel `items` ab
-(`extras.iterableKey` / `extras.itemKey` am Knoten). Es rendert seinen Prompt
-einmal je Eintrag (`{{item}}` als Vorgabe) und schickt den Agenten **einmal**
-los, mit diesen Prompts aneinandergereiht. Eine leere Sammlung endet sofort mit
-einer leeren Liste. Es ist kein paralleler Versand je Eintrag.
-
-**Call sub-pipeline** hält an, bis der Kindlauf einen Endzustand erreicht, und
-legt dann den Endzustand des Kindes unter dem Ausgabeschlüssel ab (Vorgabe
-`subflow_result`). Zeige mit `extras.templateId` auf ein Kind. Eine Vorlage
-kann sich nicht selbst aufrufen. Ein fehlgeschlagener oder abgebrochener
-Kindlauf lässt den Elternschritt fehlschlagen, und der folgt dann der
-Wiederholungs- und Fortsetzen-Regel dieses Schritts.
-
-## Eingaben deklarieren und manuelle Läufe zulassen
-
-Beides liegt hinter **Manuelle Ausführung** in der Kopfzeile des Editors.
-
-1. Drücke **Manuelle Ausführung**.
-2. Schalte **Manuelle Ausführung zulassen** ein. Dieser Schalter speichert
-   sofort: er legt die Trigger-Zeile `manual` an oder löscht sie, und genau
-   dadurch erscheint die Vorlage auf der Ausführungsseite.
-3. Setze **Max. parallele Läufe**, wenn du eine Obergrenze willst (leer lassen
-   heißt unbegrenzt). Weitere Starts warten im Zustand `queued`, bis ein Platz
-   frei wird.
-4. Drücke **Eingabe hinzufügen** für jedes Formularfeld, das ein manueller Lauf
-   abfragen soll:
-
-| Feld                              | Beschreibung                                                         |
-| --------------------------------- | -------------------------------------------------------------------- |
-| **Schlüssel**                     | Zustandsschlüssel, unter dem der Wert liegt; verweise darauf mit `{{key}}` |
-| **Bezeichnung**                   | Anzeigetext (Vorgabe ist der Schlüssel)                              |
-| **Typ**                           | Text, Mehrzeiliger Text, Zahl, Schalter, Auswahl, Repository         |
-| **Optionen (durch Kommas getrennt)** | Kommagetrennte Auswahlmöglichkeiten, nur bei Auswahl             |
-| **Standardwert**                  | Vorausgefüllter Wert                                                 |
-| **Platzhalter**                   | Hinweistext im leeren Feld                                           |
-| **Hilfetext**                     | Hilfetext unter dem Feld                                             |
-| **Erforderlich**                  | Ob das Formular des Laufs bei einem leeren Wert blockiert            |
-
-Eine Eingabe **Repository** zeigt eine Auswahl über die Repos des
-Arbeitsbereichs und schreibt `repo_id`, `repo_local_path`, `repo_full_name`
-und, wenn das Repo ein GitHub-Remote hat, `repo_owner` und `repo_name` in die
-Nutzlast des Laufs.
-
-5. Drücke **Speichern** im Dialog. Änderungen an den Eingaben gehen in den
-   Entwurf ein und bleiben erhalten, wenn du die Vorlage speicherst.
+1. **Eingaben**: Drücke für jedes Feld, das ein manueller Lauf abfragt, auf **Eingabe hinzufügen**. **Typ** ist Text, Mehrzeiliger Text, Zahl, Umschalter, Auswahl oder Repository. Eine **Repository**-Eingabe füllt `repo_id`, `repo_local_path` und `repo_full_name` sowie `repo_owner` und `repo_name` bei einem GitHub-Remote.
+2. **Parallelität**: **Max. parallele Läufe**. Lass es leer, dann gibt es kein Limit; zusätzliche Läufe warten in einer Warteschlange.
 
 ## Speichern und aktivieren
 
-1. Drücke **Speichern** in der Kopfzeile des Editors. Bis dahin zeigt die
-   Kopfzeile „Nicht gespeicherte Änderungen“.
-2. Geh zurück zu **Einstellungen → Arbeitsbereich → Pipeline-Vorlagen** und
-   prüfe, dass der Schalter in der Zeile der Vorlage an ist. Die Engine startet
-   eine deaktivierte Vorlage nicht, und eine deaktivierte Vorlage erscheint nie
-   auf der Ausführungsseite.
-3. Damit sie automatisch startet, ziehe einen Auslöser aus der Knotenbibliothek
-   auf die Zeichenfläche. Siehe
-   [Pipeline-Trigger einrichten](/de-DE/handbuch/anleitungen/pipeline-trigger/).
+1. Drücke auf **Speichern**. Die Kopfzeile zeigt **Nicht gespeicherte Änderungen**, bis du das tust. Eingaben und die Parallelitätsgrenze werden mit der Pipeline gespeichert; Einstellungen des Auslösers speicherst du, sobald du sie änderst.
+2. Geh zurück zu **Einstellungen → Arbeitsbereich → Pipelines** und prüfe, dass der Schalter der Pipeline an ist. Eine deaktivierte Pipeline läuft nie.
+3. Damit sie automatisch startet, füge einen Auslöser hinzu; siehe [Pipeline-Trigger einrichten](/de-DE/handbuch/anleitungen/pipeline-trigger/).
 
 ## Verwandte Anleitungen
 

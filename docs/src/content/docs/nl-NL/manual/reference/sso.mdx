@@ -2,21 +2,15 @@
 title: Referentie voor de SSO-configuratie
 description: Elke instelknop, elk endpoint, elke bewerking en elke foutcode van eenmalige aanmelding.
 slug: nl-NL/handleiding/referentie/sso
-sourceHash: 7b68f50058dc584dfb53d5cc3cf6c01c9f97e3ff
+sourceHash: 87f052a4d084392b09e7971f10720b87efac9561
 ---
 
-Alles wat instelbaar is aan eenmalige aanmelding, op één plek. De waarden
-staan in de rijen van `sso_connections` in `global.db` (bewust serverbreed) en
-bewerk je via **Instellingen → Server → Single sign-on** of de
-`sso.*`-RPC-bewerkingen. De opgeslagen rij is de enige bron van waarheid — er
-is geen omgevingspad met `CC_SAML_*` / `CC_OIDC_*` (een verbinding die uit
-twee plekken kan komen, is er een waar het instellingenscherm het mee oneens
-kan zijn).
+Alles wat je aan single sign-on kunt instellen. Eén SAML- en één OIDC-verbinding gelden voor de hele server, en je bewerkt ze in **Instellingen → Server → Single sign-on** of met de `sso.*`-RPC-ops. Geen omgevingsvariabele configureert een verbinding.
 
 ## Velden van een verbinding
 
 | Veld                   | Geldt voor | Standaard       | Betekenis                                                                                                                                                                                    |
-| ---------------------- | ---------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------------- | ---------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `enabled`              | beide      | uit             | aanmeldingen mogen deze verbinding gebruiken                                                                                                                                                 |
 | `idpMetadataXml`       | SAML       | —               | de `EntityDescriptor`-XML van de IdP (vereist om in te schakelen)                                                                                                                            |
 | `spEntityId`           | SAML       | `<origin>/saml` | ons entiteits-id, vastgepind wanneer de origin varieert                                                                                                                                      |
@@ -37,37 +31,30 @@ kan zijn).
 
 ## Accountkoppeling
 
-`SsoProvisioner` zoekt een login op in deze volgorde en nooit op gebruikersnaam:
+Een login wordt in deze volgorde aan een account gekoppeld, nooit op gebruikersnaam:
 
-1. `(users.sso_issuer, users.sso_subject)` gelijk aan de issuer en het subject van de login (SAML NameID / OIDC `sub`).
-2. Een account waarvan het adres gelijk is aan het e-mailadres van de login, maar alleen wanneer beide kanten dat bevestigen: de provider (OIDC `email_verified: true`; een ontbrekende claim is geen bevestiging; een ondertekende SAML-assertie is dat altijd) en het account (`users.email_verified`). Adressen worden opgeslagen zonder witruimte aan de randen en in kleine letters, en zo vergeleken; een geverifieerd adres komt alleen overeen wanneer precies één account het geverifieerd heeft. Twee houders komen met niets overeen (gelogd zonder het adres), en geen account kan worden geverifieerd voor een andere schrijfwijze (hoofdletters) van een adres dat een ander account geverifieerd heeft.
+1. Het account dat is vastgemaakt aan de issuer en het subject van de login (SAML NameID, OIDC `sub`).
+2. Een account waarvan het adres gelijk is aan het e-mailadres van de login, maar alleen wanneer beide kanten dat bevestigen: de provider (OIDC `email_verified: true`; een ontbrekende claim is geen bevestiging; een ondertekende SAML-assertie is dat altijd) en het account (zijn adres is geverifieerd). Adressen worden opgeslagen zonder witruimte aan de randen en in kleine letters, en zo vergeleken; een geverifieerd adres komt alleen overeen wanneer precies één account het geverifieerd heeft. Twee houders komen met niets overeen (gelogd zonder het adres), en geen account kan worden geverifieerd voor een hoofdlettervariant van een adres dat een ander account geverifieerd heeft.
 3. Anders een nieuw account wanneer `allowJit` aan staat; een weigering wanneer het uit staat.
 
-`users.email_verified` wordt ingesteld door een SSO-login of een SCIM-push die het adres meestuurt, of door de servereigenaar met `users.vouchEmail` (**Instellingen → Server → Personen → E-mail bevestigen**, geauditeerd als `user.email_vouched`). De profielbewerking van de eigenaar zelf bevestigt zijn eigen adres. Elke andere profielbewerking, en elk adres dat bij een uitnodiging is ingetypt, laat het ongeverifieerd, en het bewerken van een adres wist de vlag. Een bevestigde login die een account aanmaakt, neemt het adres over van accounts die het alleen hebben ingetypt (geauditeerd als `user.email_unvouched_cleared`), nooit van een account dat het geverifieerd heeft; in dat geval krijgt het nieuwe account geen adres.
+Het adres van een account wordt geverifieerd door een SSO-login of een SCIM-push die het adres meestuurt, of door de servereigenaar met `users.vouchEmail` (**Instellingen → Server → Personen → E-mail bevestigen**, geauditeerd als `user.email_vouched`). De profielbewerking van de eigenaar zelf bevestigt zijn eigen adres. Elke andere profielbewerking, en elk adres dat bij een uitnodiging is ingetypt, laat het ongeverifieerd, en het bewerken van een adres wist de vlag. Een bevestigde login die een account aanmaakt, neemt het adres over van accounts die het alleen hebben ingetypt (geauditeerd als `user.email_unvouched_cleared`), nooit van een account dat het geverifieerd heeft; in dat geval krijgt het nieuwe account geen adres.
 
-Een gekoppeld account dat al is vastgemaakt aan een ander subject of een andere issuer, weigert de login met `This account is already linked to a different SSO identity`. Een gedeactiveerd account weigert met `This account has been deactivated`.
+Een gevonden account dat al aan een ander subject of een andere issuer is gekoppeld, weigert de login met `This account is already linked to a different SSO identity`. Een gedeactiveerd account weigert met `This account has been deactivated`. Met `allowJit` uit wordt een onbekende identiteit geweigerd met `This identity has no account on this server — ask an admin to provision or invite you first`.
 
 ## Procesconfiguratie
 
-SSO-verbindingen worden niet vanuit de omgeving gevuld. Eén resterende
-procesflag kiest waar de browser de webclient opent na een SSO-callback:
+Eén procesvlag bepaalt waar de browser de webclient opent na een SSO-callback:
 
 | Variabele / flag                                | Betekenis                                                                                                                                                                     |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `--web-client-url` / `CC_SERVER_WEB_CLIENT_URL` | webclient-URL voor een verzegelde overdracht van inloggegevens; zonder waarde blijft de overdracht op dezelfde origin (alleen nuttig als de webclient daar wordt geserveerd). Voor een `web-popup`-aanmelding krijgt een toegestane `client_origin` van het startende tabblad voorrang. |
 
-De issuer-URL zelf moet `https` zijn (`http` wordt alleen geaccepteerd voor
-loopback-issuers `localhost`, `127.0.0.1` en `::1`). Gebruik vertrouwd TLS voor
-de IdP-callback en de webclient-host: de pagina die de ontvangersleutel
-genereert en de JavaScript die hij levert, maken deel uit van de
-vertrouwensgrens. HTTPS beschermt die bootstrap; na het koppelen vereisen zowel
-rechtstreekse als via een relay verlopen `/rpc`-sessies Noise-versleuteling en
-een vastgepinde serveridentiteit.
+De issuer-URL moet `https` zijn (`http` wordt alleen geaccepteerd voor loopback-issuers `localhost`, `127.0.0.1` en `::1`). Serveer de callback en de webclient via vertrouwd TLS: de pagina die de inloggegevens ontvangt, maakt deel uit van de vertrouwensgrens.
 
 ## HTTP-endpoints
 
 | Endpoint                                         | Auth                | Doel                                                                                                                                                                                                                                                                                        |
-| ------------------------------------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ------------------------------------------------ | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /saml/login?relay=…&handoff_key=…`         | geen (redirect)     | start een door de SP geïnitieerde aanmelding met een door de client vastgehouden X25519-ontvangersleutel; `relay=desktop` draagt over aan de app, `relay=web-popup` stuurt een postMessage naar het wachtende verbindingstabblad (zijn `client_origin` wordt alleen gehonoreerd wanneer de lijst met toegestane origins die vertrouwt) |
 | `POST /saml/acs`                                 | geen (IdP-POST)     | verifieert de assertion en provisioneert de gebruiker; een door de SP geïnitieerde aanmelding verzegelt het aangemaakte apparaatgegeven voor de startende ontvangersleutel; toegestane ongevraagde SAML levert in plaats daarvan een aan de browser gebonden claim |
 | `POST /saml/claim`                               | browser-grant op dezelfde origin | lost een eenmalige ongevraagde SAML-grant in met zijn cookie en een verse `handoff_key`; retourneert een voor de ontvanger verzegeld inloggegeven, nooit een plaintext koppelingssleutel |
@@ -75,36 +62,12 @@ een vastgepinde serveridentiteit.
 | `GET /oidc/login?relay=…&handoff_key=…` / `GET /oidc/callback` | geen | de OIDC-roundtrip; de aanmelding vereist de door de client vastgehouden ontvangersleutel; `relay=desktop` draagt over aan de app, `relay=web-popup` aan het wachtende verbindingstabblad (dezelfde `client_origin`-conventie) |
 | `GET /auth/providers`                            | geen, CORS `*`      | de probe van het verbindingsscherm: aangeboden SSO-verbindingen (`id`/`kind`/`label`) + `pairingEnabled`                                                                                                                                                                                    |
 | `/scim/v2/Users…`                                | Bearer (SCIM-token) | Users: aanmaken, ophalen, list+filter, PUT, PATCH en DELETE                                                                                                                                                                                                                                 |
-| `/scim/v2/Groups`                                | Bearer              | alleen-lezen; een groep-push antwoordt bewust met 501                                                                                                                                                                                                                                       |
+| `/scim/v2/Groups`                                | Bearer              | alleen-lezen; een groep-push antwoordt met 501                                                                                                                                                                             |
 | `/scim/v2/ServiceProviderConfig`                 | Bearer              | capaciteitsdocument                                                                                                                                                                                                                                                                         |
 
-Voor door de SP geïnitieerde SAML en OIDC vereist de login-start-URL een geldige
-`handoff_key` (de X25519-publiekssleutel van de startende client). De server
-bewaart die sleutel bij de openstaande aanmelding en verzegelt het aangemaakte
-apparaatgegeven bij de callback met efemere X25519, HKDF-SHA256 en AES-256-GCM,
-gebonden aan de serverorigin. De overdracht naar de desktop gebruikt
-`control-center://pair`, de weboverdracht in hetzelfde tabblad gebruikt een
-URL-fragment, en `web-popup` stuurt een postMessage naar de toegestane
-`client_origin` indien opgegeven (anders de geconfigureerde webclient-URL of de
-callback-origin). De verzegelde envelop, niet een plaintext koppelingssleutel,
-reist mee in dat fragment of popupbericht. De startende client bewaart de
-bijbehorende privésleutel om hem te openen. Deze envelop verschilt van de
-verplichte Noise-sessie die na het koppelen tot stand komt.
+Een login die start vanuit een app of tabblad draagt de publieke sleutel van die client (`handoff_key`) mee; de server versleutelt het nieuwe apparaatinloggegeven daarmee, en alleen die client kan het openen. Desktop-handoff gebruikt `control-center://pair`, een handoff binnen hetzelfde tabblad een URL-fragment, en `web-popup` een bericht naar het wachtende tabblad.
 
-Een door de IdP geïnitieerde SAML-Respons (indien ingeschakeld) heeft geen
-startende ontvanger. In plaats daarvan zet de ACS een vijf minuten durende,
-HttpOnly, SameSite=Strict browsercookie en toont hij de keuze **Webclient
-openen** / **Desktopapp openen**. Die pagina genereert een verse ontvangersleutel
-en stuurt zijn publieke helft en de grant-handle naar `POST /saml/claim` vanaf
-dezelfde origin. Het innen vereist de bijbehorende cookie en origin (een
-CSRF-grens), verbruikt de grant één keer en retourneert alleen een voor de
-ontvanger verzegelde envelop. Het daaropvolgende web-/desktopfragment draagt die
-envelop en het privésleutelmateriaal van de ontvanger, zodat de doelclient hem
-kan openen, **niet** een plaintext apparaatgegeven. Een andere browser of een
-verlopen grant kan hem niet innen. De webclient-origin van het doel kan het
-fragment benaderen en ontsleutelen; een gecompromitteerde callbackpagina of
-webclient-origin kan inloggegevens stelen. Versleuteling maakt niet-vertrouwde,
-geserveerde code niet veilig.
+Een IdP-geïnitieerd SAML-antwoord (wanneer toegestaan) heeft geen zo’n sleutel. De ACS zet een browsercookie van vijf minuten en biedt **Webclient openen** of **Desktopapp openen** aan; die pagina claimt de inloggegevens eenmalig via `POST /saml/claim`. Een andere browser of een verlopen toekenning kan ze niet inwisselen.
 
 ## RPC-bewerkingen
 
@@ -114,23 +77,23 @@ Alle `sso.*`-bewerkingen zijn servergebonden en voorbehouden aan de
 genoeg; koppelen alleen verleent ze nooit.
 
 | Bewerking                 | Doel                                                                                                                                                                                         |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `sso.getConfig`           | de opgeslagen verbinding voor een soort                                                                                                                                                      |
 | `sso.saveConfig`          | valideren, opslaan en direct toepassen                                                                                                                                                       |
 | `sso.status`              | de flags enabled/configured, of er een SCIM-token is, en de canonieke origin                                                                                                                 |
 | `sso.testConnection`      | test een verbinding zonder de browserroundtrip (SAML: metadata parsen + AuthnRequest opbouwen; OIDC: issuer-detectie), met optionele, nog niet opgeslagen waarden van het scherm             |
 | `sso.spMetadata`          | levert de SP-`EntityDescriptor` voor een origin op                                                                                                                                           |
-| `sso.setPairingEnabled`   | handmatig koppelen toestaan of verbieden (uitnodigingscodes, koppelingssleutels); weigeren om het uit te schakelen zolang er geen werkende SSO-verbinding is, beschermt tegen buitensluiting |
-| `sso.sessionPolicy`       | leest de maximale leeftijd van apparaatinloggegevens en de time-out bij inactiviteit van de installatie (in minuten; `0` = niet ingesteld)                                                   |
-| `sso.setSessionPolicy`    | stelt die grenzen in; ze worden gehandhaafd bij de apparaatcontrole en niet aan clients bekendgemaakt                                                                                        |
+| `sso.setPairingEnabled`   | handmatige koppeling toestaan of verbieden (**Handmatige koppeling toestaan (uitnodigingscodes en koppelingssleutels)**); geweigerd zolang er geen SSO-verbinding is ingeschakeld en geconfigureerd           |
+| `sso.sessionPolicy` | leest de maximale leeftijd van apparaatinloggegevens en de inactiviteitstime-out van de installatie (in minuten; `0` = niet ingesteld). Geen instellingenscherm stelt ze in |
+| `sso.setSessionPolicy`    | stelt die grenzen in; ze worden afgedwongen bij de apparaatcontrole                                                                                                                |
 | `sso.scimRegenerateToken` | genereert het SCIM-bearer-token en geeft het één keer terug                                                                                                                                  |
 
 ## Validatiefoutcodes
 
-Fouten van `cc_saml_verify_response` dragen een stabiele code:
+Een SAML-antwoord dat de verificatie niet doorstaat, draagt een van deze codes; de browser ziet alleen een algemene fout:
 
 | Code                   | Betekenis                                                                                                  |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| ---------------------- | -------------------------------------------------------------------------------- |
 | `signature`            | ontbrekende, niet-vertrouwde of gemanipuleerde handtekening, of een niet-toegestaan algoritme of transform |
 | `expired`              | buiten `NotBefore`/`NotOnOrAfter` (voorbij de klokafwijking)                                               |
 | `audience`             | de audience-restrictie vermeldt ons niet                                                                   |
@@ -142,13 +105,12 @@ Fouten van `cc_saml_verify_response` dragen een stabiele code:
 | `status`               | de door de IdP gerapporteerde status was niet Success                                                      |
 | `invalid` / `internal` | alle andere gevallen / seam-fout                                                                           |
 
-## Databaseoppervlakken
+## Opgeslagen geheimen
 
-- `sso_connections` (global.db) — één rij per soort, BEWUST
-  WERKRUIMTEOVERSCHRIJDEND.
-- `users.sso_subject` + `users.sso_issuer` — de vastzetting van het
-  providersubject, uniek per `(issuer, subject)` via een partiële index.
-- `users.email_verified`: of het adres van het account mag overeenkomen met een SSO-login of een SCIM-push (zie [Accountkoppeling](#accountkoppeling)).
-- `users.deactivated_at` — de SCIM-deactiveringsstempel.
-- Het SCIM-bearer-token en het clientsecret van OIDC staan in het
-  secrets-bestand met modus 0600, nooit in de database.
+Het SCIM-bearertoken en het OIDC-clientgeheim staan in het `0600`-geheimenbestand van de server, nooit in de database, en worden nooit via RPC teruggegeven.
+
+## Zie ook
+
+- [Single sign-on](/nl-NL/handleiding/concepten/sso/)
+- [Een OpenID Connect-provider verbinden](/nl-NL/handleiding/gidsen/sso-oidc/)
+- [Gebruikers provisioneren met SCIM](/nl-NL/handleiding/gidsen/sso-scim/)

@@ -2,37 +2,20 @@
 title: Asociază un dispozitiv
 description: Asociază-ți telefonul (sau un al doilea browser ori desktop) cu serverul tău Control Center ca să poți urmări flota de la distanță.
 slug: ro-RO/manual/ghiduri-practice/asociaza-dispozitiv
-sourceHash: cdddda465f2b2cad0ec418e0f03e067f518b2bc1
+sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
 ---
 
-Acest ghid îți arată cum să asociezi un telefon cu Control Center, ca să poți citi
-mesaje și tichete și să răspunzi de oriunde. Același flux asociază și un al doilea
-browser sau o aplicație desktop. Vezi
-[Control remote și mobil](/ro-RO/manual/concepte/control-remote/) pentru cum funcționează
-legătura și modelul ei de securitate.
+Asociază un telefon, un al doilea browser sau o altă aplicație desktop cu serverul tău. Vezi [Control remote și mobil](/ro-RO/manual/concepte/control-remote/) pentru cum funcționează legătura și modelul ei de securitate.
 
 ## Cerințe prealabile
 
-- Un client desktop sau web conectat la serverul tău și un spațiu de lucru configurat. Operațiunile de asociere necesită un client complet, așa că un telefon asociat nu poate asocia — și nici nu poate revoca — un alt dispozitiv.
-- Serverul accesibil de pe dispozitivul pe care îl asociezi. În aceeași rețea funcționează direct; de mai departe, traficul trece prin releul intermediat. Dacă panoul răspunde **Inaccesibil** în loc de un cod QR sau de credențiale, publică mai întâi o cale — activarea tunelului din **Setări → Server → Conexiune și stare** (**Partajează acest server**), sau `--public-url` al serverului (vezi [Rulează un server headless](/ro-RO/manual/ghiduri-practice/ruleaza-server-headless/)).
-- Pentru un telefon: nimic de instalat. Codul QR deschide aplicația web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) implicit).
-
-**Auto-găzduire.** Remote și brokerul de releu sunt open source în acest repo:
-aplicația de telefon (`apps/cc_remote`, o PWA web Flutter pe care o poți
-implementa pe Cloudflare Pages prin `wrangler.jsonc`, pe imaginea nginx
-`docker/cc_remote` sau pe orice gazdă statică cu HTTPS — service worker-ele și
-IndexedDB sunt condiționate de un context securizat) și releul
-(`apps/cc_signaling_server`, un singur binar Dart fără stare, care nu deține date
-ale aplicației și nu poate decripta înregistrări criptate sau vedea secretul de
-asociere). Totuși vede IP-uri, identificatori de rutare, dimensiuni și temporizare
-și poate elimina trafic. Vezi README-urile lor pentru pașii de compilare și rulare.
+- Un client desktop sau web conectat la serverul tău și un spațiu de lucru configurat. Un telefon asociat nu poate asocia sau revoca dispozitive.
+- Serverul accesibil de pe dispozitivul pe care îl asociezi. În aceeași rețea, asta funcționează direct; de mai departe, traficul trece prin releu. Dacă panoul răspunde **Inaccesibil** în loc de un cod QR sau de credențiale, publică mai întâi o cale: **Partajează acest server** la **Setări → Server → Conexiune și stare** sau `--public-url` al serverului (vezi [Rulează un server headless](/ro-RO/manual/ghiduri-practice/ruleaza-server-headless/)).
+- Pentru un telefon: nimic de instalat. Codul QR deschide aplicația web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) implicit sau propria ta copie din imaginea `cc-remote`).
 
 ## Pasul 1: Deschide panoul de asociere
 
-Deschide **Setări → Tu → Dispozitivele tale**. Secțiunea **Dispozitivele tale**
-listează clienții asociați contului tău pe acest server. (Proprietarul serverului
-vede fiecare dispozitiv de pe server; toți ceilalți își văd doar propriile
-dispozitive.)
+Deschide **Setări → Tu → Dispozitivele tale**. Aceasta listează clienții asociați contului tău pe acest server.
 
 ## Pasul 2: Asociază un client nou
 
@@ -41,65 +24,27 @@ Apasă **Asociază un client nou** în antetul paginii, dă-i o etichetă (de ex
 **Telefon** — și apasă **Asociază**.
 
 - Pentru un **telefon**, apare un cod QR. Scanează-l cu camera telefonului sau copiază linkul și deschide-l în orice browser. Acesta îndreaptă aplicația Remote spre serverul tău și transportă credențialul.
-- Pentru un **browser** sau un **desktop**, copiază în noul client linkul afișat (sau id-ul dispozitivului și cheia de asociere). Deschide linkul într-un browser sau lipește-l în **Lipește un link de asociere** în aplicația desktop. Când asociezi din desktop, linkul este construit din URL-ul propriu al serverului, așa că apare doar dacă serverul are unul accesibil altor dispozitive.
+- Pentru un **browser** sau un **desktop**, copiază în noul client linkul afișat (sau id-ul dispozitivului și cheia de asociere). Deschide linkul într-un browser sau lipește-l în **Lipește un link de asociere** în aplicația desktop.
 
-Codul QR pentru telefon și linkul pe care `cc_server pair --client-url` îl afișează
-în CLI sunt **payload-uri diferite și nu sunt interschimbabile**: linkul din CLI
-completează dialogul de conectare al clientului web sau se lipește în aplicația desktop, în timp ce acest cod QR
-transportă descriptorul complet de conexiune al serverului și amprenta de
-identitate pentru PWA-ul Remote.
-
-Pe partea de telefon, deschiderea unui link de asociere nu asociază în silențiu.
-Remote afișează numele anunțat al serverului și îți cere confirmarea înainte de a
-stoca ceva. Verifică amprenta din codul QR față de o sursă de încredere:
-confirmarea unui nume neverificat sau a unui QR falsificat nu demonstrează că
-serverul este al tău. Clientul fixează identitatea semnată și respinge o amprentă
-modificată la conexiunile ulterioare.
+Telefonul întreabă **Te conectezi la acest server?** înainte să stocheze ceva. Verifică amprenta serverului față de o sursă de încredere înainte să confirmi.
 
 :::caution[Un cod QR scanat acordă acces imediat]
-Nu există un pas de tip în așteptare-apoi-aprobare: un dispozitiv emis este activ
-din momentul creării, iar poarta de conectare verifică doar că credențialul este
-activ și neexpirat. Tratează codul QR și cheia de asociere ca pe o parolă și
-revocă tot ce nu ai vrut să oferi. Atât sesiunile de client directe, cât și cele
-prin releu necesită criptare cap la cap; nu există RPC în clar.
+Nu există un pas de aprobare: un dispozitiv emis este activ din momentul creării lui. Tratează codul QR și cheia de asociere ca pe o parolă și revocă tot ce nu ai vrut să oferi.
 :::
+
+Ca să folosești de acum telefonul de aici, vezi [Folosește Control Center pe telefon](/ro-RO/manual/ghiduri-practice/foloseste-telefonul/).
 
 ## Gestionează dispozitivele asociate
 
-Din **Setări → Tu → Dispozitivele tale** poți:
+Din **Setări → Tu → Dispozitivele tale** poți folosi **Redenumește** pentru un dispozitiv sau **Revocă** pentru unul în care nu mai ai încredere, cum ar fi un telefon pierdut. Revocarea închide sesiunea activă în câteva secunde și nu poate fi anulată; asociază din nou dispozitivul ca să-l restabilești.
 
-- **Redenumește** un dispozitiv
-- **Revocă** un dispozitiv în care nu mai ai încredere. Revocarea îi distruge credențialul și îi închide sesiunea activă în câteva secunde, așa că eșuează închis la reconectare
-
-Revocarea este alegerea corectă pentru un telefon pierdut sau înlocuit. Este
-imediată și ireversibilă din perspectiva dispozitivului.
-
-Credențialele emise din acest panou sunt limitate în timp: expiră 30 de zile după
-emitere, iar după aceea poarta de conectare le respinge închis. Un credențial emis
-cu `cc_server pair` în linia de comandă expiră în același fel; rulează din nou `pair` ca să emiți unul nou și revocă-l manual când
-mașina pentru care a fost emis este scoasă din uz.
-
-## Schimbă spațiile de lucru de pe telefon
-
-Un telefon asociat poate schimba spațiile de lucru independent de desktop.
-Telefonul trimite spațiul de lucru la fiecare apel, iar serverul îți verifică
-apartenența și rolul în acel spațiu la fiecare apel — astfel, telefonul ajunge
-doar la spațiile de lucru din care faci parte, iar schimbarea de acolo nu
-modifică niciodată ce afișează desktopul.
-
-O sesiune de telefon este restricționată suplimentar la o listă mică de
-permisiuni, cu instrumente orientate spre citire: poate lista și citi tichete,
-agenți, spații, mesaje și articole din flux și poate actualiza sau asigna un
-tichet, trimite un mesaj într-un spațiu și marca un articol ca citit sau salvat.
-Orice iese din acest set este refuzat înainte de a ajunge la dispatcherul
-serverului.
+Credențialele expiră la 30 de zile după ce sunt emise, fie că sunt create aici, fie cu `cc_server pair`. Asociază din nou ca să emiți unul nou.
 
 ## Ghiduri conexe
 
+- [Folosește Control Center pe telefon](/ro-RO/manual/ghiduri-practice/foloseste-telefonul/)
 - [Rulează un server headless](/ro-RO/manual/ghiduri-practice/ruleaza-server-headless/): fă mai întâi serverul accesibil
 - [Conectează-te la un server remote](/ro-RO/manual/ghiduri-practice/conectare-la-server-remote/): îndreaptă un client complet spre el
-- [Folosește spațiile](/ro-RO/manual/ghiduri-practice/spatii/): ce vei face în mare parte de pe telefon
-- [Creează și gestionează tichete](/ro-RO/manual/ghiduri-practice/gestioneaza-tichete/): triază din deplasare
 
 ## Concepte conexe
 

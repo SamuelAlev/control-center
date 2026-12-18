@@ -2,42 +2,29 @@
 title: Cari kode dengan graf kode
 description: Indekskan repo dan gunakan alat graf kode untuk menemukan simbol serta melihat apa yang akan rusak akibat suatu perubahan.
 slug: id-ID/panduan-pengguna/panduan-praktis/cari-kode
-sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
+sourceHash: 2034e4f72759883b0c8ef9b82755f9e411a867dc
 ---
 
-Panduan ini menunjukkan cara memasukkan repo ke dalam graf kode, lalu memakainya untuk menjawab pertanyaan yang sebenarnya Anda hadapi sebelum refaktor: apa yang bergantung pada ini?
-
-Graf kode adalah basis data simbol dan tepi yang dibangun dengan menguraikan checkout terdaftar Anda memakai tree-sitter. Alat-alatnya **berorientasi agen** — Anda mengaksesnya dengan meminta agen.
+Graf kode adalah basis data simbol dan tepi di antaranya, dibangun dengan mengurai checkout yang terdaftar. Alat-alatnya **berorientasi agen**: Anda mengaksesnya dengan meminta agen.
 
 ## Sebelum memulai
 
 Graf mengindeks Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, dan Ada. File dalam bahasa lain tidak diuraikan, sehingga tidak muncul di `search_code`, `code_symbol`, `code_callers`, `code_callees`, atau `code_impact`.
 
-Ada dua hal lain yang menentukan apa yang diindeks:
+Berkas yang dikecualikan oleh `.gitignore` Anda tidak diindeks, begitu pula Dart yang dihasilkan.
 
-- Di dalam work tree git, enumerasi diserahkan kepada `git ls-files --cached --others --exclude-standard`, sehingga setiap `.gitignore`, file pengabaian bertingkat, `.git/info/exclude`, dan file pengecualian global dipatuhi. Itulah yang menjaga `node_modules` dan hasil build tetap di luar graf.
-- Dart hasil generasi tetap dibuang. File hasil generasi biasanya di-commit, sehingga git saja tidak akan mengecualikannya dan file-file itu terus berubah pada setiap kali pembuatan kode berjalan.
+Untuk pencarian berdasarkan makna, pasang model embedding di perangkat di **Pengaturan → Server → Pemeliharaan → Pencarian semantik** sebelum Anda mengindeks. Tanpa model ini, pencarian hanya berbasis kata kunci.
 
 ## Indekskan repo
 
-Mendaftarkan checkout memicu `RepoAdded`, yang secara otomatis menjalankan pipeline `index_code` untuknya. Lihat [Tambahkan repo ke ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/).
+Mendaftarkan checkout akan mengindeksnya secara otomatis. Lihat [Tambahkan repo ke ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/).
 
 Untuk mengindeks ulang secara manual:
 
 1. Buka **Pengaturan → Ruang kerja → Repositori**.
 2. Klik tombol **Indekskan kode** pada baris repo tersebut.
-3. Selama proses berjalan, tombol itu menampilkan jumlah file yang selesai dari totalnya, beserta kontrol pembatalan. Setelah selesai, tombol itu berubah menjadi tanda centang dengan jumlah simbol.
 
-Graf dipartisi berdasarkan ruang kerja, repo, dan checkout: checkout yang ditautkan menjadi satu partisi, dan setiap worktree space memiliki partisinya sendiri (dikunci berdasarkan id repo terisolasi miliknya).
-
-Ada dua pembatas yang perlu Anda ketahui, karena keduanya menjelaskan penantian yang tampak seperti hang:
-
-- Pemantau file hanya mengizinkan **satu** proses indeks pada satu waktu di host — checkout kedua harus menunggu. Pipeline `index_code` juga dibatasi secara terpisah pada satu eksekusi per ruang kerja, sehingga dua repo di ruang kerja yang sama akan mengantre; ruang kerja yang berbeda dapat mengindeks secara paralel. Pengindeks itu sendiri menyerialkan dua eksekusi pada checkout yang **sama**, agar permulaan pipeline dan sapuan pemantau tidak dapat menguraikannya dua kali.
-- Worktree milik **space dorman** (tidak ada pesan selama sepekan terakhir) tidak dipantau maupun diindeks. Checkout yang ditautkan tetap dipantau. Keputusan untuk melewatinya diperiksa ulang setelah lima menit, sehingga space yang kembali aktif akan ditangani lagi.
-
-:::caution[Grammar yang hilang menghentikan server, bukan pencarian]
-Tree-sitter dan grammar-nya adalah komponen native yang wajib ada. Jika salah satunya hilang, `cc_server` menolak untuk boot dan menyebutkan dylib yang hilang — gejalanya adalah server yang tidak mau menyala, bukan pencarian yang menurun. Siapkan keduanya dengan `scripts/natives/build_natives.sh` dan bangun ulang biner server.
-:::
+Worktree setiap space diindeks terpisah dari checkout yang ditautkan. Server mengindeks satu checkout dalam satu waktu di latar belakang, sehingga checkout kedua menunggu; itu antrean, bukan macet. Worktree dari space yang tidak digunakan belakangan ini dilewati sampai space itu aktif kembali.
 
 ## Temukan simbol
 
@@ -47,9 +34,9 @@ Minta agen untuk mencari. Alatnya adalah `search_code` dan alat itu memerlukan r
 search_code(workspace_id: "...", repo_id: "...", query: "authentication middleware")
 ```
 
-Id repo berasal dari `list_repos`. Argumen opsional `mode` bernilai `keyword`, `semantic`, atau `hybrid` dan bawaannya adalah hybrid — BM25 atas nama, signature, dan komentar dokumentasi, yang digabungkan dengan kemiripan vektor.
+Id repo berasal dari `list_repos`. Argumen `mode` opsional bernilai `keyword`, `semantic`, atau `hybrid`, dan bawaannya adalah hybrid.
 
-Setiap hasil membawa id simbol, nama, nama kualifikasi, jenis, path file, baris awal dan akhir, serta signature-nya bila ada. **id** itulah pegangan yang Anda berikan ke setiap alat lain di halaman ini.
+Setiap hasil memuat id simbol, nama, jenis, file, dan barisnya. **id** adalah pegangan yang Anda berikan ke setiap alat lain di halaman ini.
 
 Jika Anda sudah tahu nama persisnya, cari langsung dengan cara ini:
 
@@ -70,52 +57,24 @@ code_callees(workspace_id: "...", symbol_id: "...")
 
 ## Periksa apa yang akan rusak akibat perubahan
 
-Inilah alat yang menjadi alasan seluruh halaman ini ada:
-
 ```
 code_impact(workspace_id: "...", symbol_id: "...", depth: 3)
 ```
 
-Alat ini menghitung radius dependensi **terbalik**: semua hal yang secara langsung maupun transitif bergantung pada simbol itu melalui tepi `calls`, `extends`, dan `implements` (impor, mix-in, dan referensi generik disimpan di graf tetapi tidak ditelusuri di sini). `depth` adalah jumlah lompatan maksimum, antara 1 dan 6, dengan bawaan 2.
-
-Hasilnya terdiri atas tiga field:
-
-- `root` — simbol yang Anda tanyakan
-- `impacted` — himpunan yang dapat dijangkau, termasuk root pada kedalaman 0, masing-masing membawa `depth`-nya dari root
-- `edgeCount` — berapa banyak tepi yang dilintasi penelusuran, sebagai hitungan dan bukan tepinya sendiri
+Alat ini mengembalikan semua yang secara langsung maupun transitif bergantung pada simbol melalui pemanggilan, pewarisan, dan implementasi antarmuka, masing-masing dengan jaraknya dari simbol. `depth` adalah jumlah lompatan maksimum, antara 1 dan 6, dengan bawaan 2.
 
 Jalankan alat ini sebelum Anda mengganti nama atau mengubah signature, dan berikan daftar impacted kepada agen sebagai cakupan kerjanya.
 
-## Hasil diperiksa terhadap salinan kerja milik pemanggil
-
-Untuk pemanggil berupa agen, id space disuntikkan secara otomatis dan hasilnya diverifikasi terhadap salinan kerja milik **space tersebut**. Simbol yang filenya sudah tidak ada lagi di pohon pemanggil akan dihilangkan, dan responsnya membawa hitungan `staleOmitted` beserta catatan bahwa indeks sudah usang untuk simbol-simbol itu.
-
-Inilah sebabnya Anda dan agen bisa mendapat jawaban berbeda untuk kueri yang sama, dan sebabnya agen di satu space bisa mendapat jawaban berbeda dari agen di space lain. Setiap percakapan dalam satu space berbagi worktree yang sama itu. Verifikasi bersifat fail-open: jawaban yang usang lebih dipilih daripada jawaban kosong.
-
-Minta agen menjalankan `code_impact` (atau `review_studio.blastRadius`) saat Anda ingin mengetahui radius dampak suatu perubahan. Lihat [Komputasi tinjauan](/id-ID/panduan-pengguna/panduan-praktis/komputasi-tinjauan/).
-
-## Pencarian semantik memerlukan model embedding
-
-Simbol dan fakta di-embed pada saat penulisan, dan hanya jika model embedding di perangkat sudah terpasang. Sebelum itu, `mode: "semantic"` dan bagian semantik dari hybrid tidak punya apa pun untuk dicocokkan, sehingga pencarian praktis hanya berbasis kata kunci.
-
-Pasang modelnya di **Pengaturan → Server → Pemeliharaan → Pencarian semantik** sebelum Anda mengindeks. Simbol memperoleh vektor saat filenya dicerna.
-
-Perhatikan juga bahwa pembangunan ulang biner server akan menyiapkan ulang dylib grammar dan mengubah mtime-nya, yang membatalkan setiap checkpoint indeks dan memaksa satu penelusuran ulang penuh atas setiap checkout pada eksekusi berikutnya. File akan di-hash ulang, tetapi file yang tidak berubah tidak diekstrak ulang.
-
-## Apa yang ada di graf
-
-**Jenis simbol:** function, method, class, field, enum, constructor, getter, setter, typedef, extension, mixin, variable.
-
-**Jenis tepi:** calls, imports, extends, implements, mixes in, references.
-
-Signature kanonis untuk alat-alat ini ada di [Alat MCP](/id-ID/panduan-pengguna/referensi/alat-mcp/).
+Hasil agen diperiksa terhadap salinan kerja milik space-nya sendiri, sehingga simbol yang filenya sudah tidak ada di sana dibiarkan keluar dan jawabannya menyebutkan bahwa indeksnya usang untuk simbol tersebut. Itulah sebabnya Anda dan agen, atau agen di dua space, dapat menerima jawaban berbeda untuk kueri yang sama.
 
 ## Panduan terkait
 
 - [Tambahkan repo ke ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/)
-- [Komputasi tinjauan (kohort dan sumbu)](/id-ID/panduan-pengguna/panduan-praktis/komputasi-tinjauan/)
+- [Refaktor kode secara struktural](/id-ID/panduan-pengguna/panduan-praktis/refaktor-struktural/)
 - [Gunakan server MCP](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/)
 
 ## Konsep terkait
 
-- [Ruang kerja dan isolasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/)
+- [Kecerdasan kode](/id-ID/panduan-pengguna/konsep/kecerdasan-kode/)
+- [Tinjauan AI](/id-ID/panduan-pengguna/konsep/tinjauan-ai/): bagaimana tinjauan memeringkat perubahan berdasarkan radius dampaknya
+- [Alat MCP](/id-ID/panduan-pengguna/referensi/alat-mcp/): tanda tangan kanonis

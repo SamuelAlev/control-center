@@ -2,22 +2,22 @@
 title: Orchestráció
 description: Hogyan lesz egy „nagy kérésből” az egész csapatot mozgósító terv, amelyet egyszer hagy jóvá, majd egy generált pipeline hajtja végre.
 slug: hu-HU/kezikonyv/fogalmak/orchestracio
-sourceHash: db1bbceaba025b64539588004eebb65d944d5933
+sourceHash: fb0b635e241ad091875891e91ce564c6dbb271b2
 ---
 
-Egyetlen ügynök egyetlen dologban jó. Vannak azonban ennél nagyobb kérések: „kutassa fel az X piacát, és írjon pozicionálási dokumentumot”, „szállítsa le ezt a funkciót elejétől a végéig”, „vizsgálja át ezt a modult, és javítsa, amit talál”. Az **orchestráció** az, ahogy a Control Center ezeket kezeli: egy orchestrátor (rendszerint az Ön CEO-ügynöke) egy egész csapatot érintő tervet javasol, amelyet **egyszer** hagy jóvá, és amelyből egy determinisztikus materializáló olyan pipeline-t készít, amely elvégzi a munkát.
+Egyetlen ügynök egy dologban jó. Vannak azonban ennél nagyobb kérések: „kutassa fel az X piacát, és írjon pozicionálási dokumentumot”, „szállítsa le ezt a funkciót elejétől a végéig”, „vizsgálja át ezt a modult, és javítsa, amit talál”. Az **orchestráció** az, ahogy a Control Center ezeket kezeli: egy orchestrátor (rendszerint az Ön CEO-ügynöke) egy egész csapatot érintő tervet javasol, amelyet **egyszer** hagy jóvá, a szerver pedig pipeline-ná alakítja, amely elvégzi a munkát.
 
 A munka elvégzésének két meglévő módja közé ékelődik:
 
 | Amikor ezt szeretné…                                  | Használja                                                  |
-| ----------------------------------------------------- | ---------------------------------------------------------- |
+| ------------------------------------------------- | --------------------------------------------------------- |
 | Egy feladatot adna át egyetlen ügynöknek             | Egy [üzenetet egy térben](/hu-HU/kezikonyv/fogalmak/ugynokinditas-eletciklusa/) |
-| Kézzel kódolná azt a folyamatot, amelyet már ismer    | Egy [pipeline-sablont](/hu-HU/kezikonyv/fogalmak/pipeline-ok/) |
+| Kézzel kódol egy már ismert folyamatot | Egy [pipeline](/hu-HU/kezikonyv/fogalmak/pipeline-ok/) |
 | Megmondaná a célt, és a csapatra bízná a tervet       | **Egy orchestrációt**                                      |
 
 ## A javaslat felépítése
 
-Amikor megad egy célt az orchestrátornak, az egy strukturált **`OrchestrationProposal`**-t ad vissza: egy típusos tervet, amelyet az alkalmazás validálni és végrehajtani tud, nem szabad szöveges leírást. Egy javaslat a következőket tartalmazza:
+Amikor célt ad az orchestrátornak, az egy strukturált tervet ad vissza, amelyet az alkalmazás a futtatás előtt validálni tud, nem kötetlen szöveget. Egy javaslat a következőket tartalmazza:
 
 - **Cél**: a magas szintű kérése, újrafogalmazva.
 - **Szerepek**: kik végzik a munkát. Minden szerep vagy egy Ön által kiválasztott **meglévő ügynök**, vagy egy **új felvétel**, amelyet az orchestráció a jóváhagyáskor hoz létre.
@@ -27,74 +27,21 @@ Amikor megad egy célt az orchestrátornak, az egy strukturált **`Orchestration
 - **Összegzés**: a záró lépés, amely előállítja a szállítandót.
 - **Költségvetés**: egy megadott költségplafon.
 
-:::caution[A költségvetés megtartja a futtatást, nem öli meg]
-A javaslat költségplafonját a rendszer a terv becsült összértékéhez hasonlítja, és a jóváhagyási sávban jelzi a keret túllépését _még a jóváhagyás előtt_. A futtatás megkezdése után a szerver minden új lépés előtt ellenőrzi az addig elköltött összeget: a plafonnál a pipeline-futtatás visszatartva lesz (`suspended`, ok: `orchestration_budget`), és semmi új nem indul, míg a már futó lépések befejeződnek. Akit a futtatás kért, értesítést kap, és a pipeline-futtatás oldalán a **Plafon emelése** gombbal folytathatja (ha senki nem kérte, a munkaterület adminisztrátora). Az emelésnek a régi plafon és az elköltött összeg fölött kell lennie, legfeljebb 1 000 dollár lehet, és a plafont soha nem lehet eltávolítani. A futtatás által követett célok ráterhelődnek, átnézéseikkel együtt. Az ügynökönkénti és munkaterületenkénti költségvetési szabályzatok külön mechanizmust alkotnak.
-:::
+Az orchestráció mindig egy **szülőjegyre** horgonyozva nyílik meg, és egyetlen beszélgetési **téren** osztozik, így a teljes erőfeszítés egyetlen munkaelemig visszakövethető, a csapat pedig egy szobában beszél.
 
-## Hol nézheti át
+## Az ügynökök terveznek, egy személy hagyja jóvá
 
-Két felület mutatja ugyanazt az orchestrációt.
-
-A **javaslatkártya** abban a beszélgetésben él, amely a tervet létrehozta. Egyetlen üzenet, amely az egész életcikluson át újrarenderelődik — javasolt, végrehajtás, befejezve —, rajta a jóváhagyás és a megszakítás műveletével.
-
-A **Plan Studio** maga a szerkesztő: DAG-vászon, csomópontvizsgáló, revízió- és diff-fiók, valamint a becslést hordozó jóváhagyási sáv. Közvetlenül abból a kártyából nyílik meg szerkesztőfülként. Az oldalsávban szándékosan nincs „Tervek” elem; a `/plans` és a `/plans/:kind/:id` megosztási célú mélyhivatkozásként létezik.
-
-A jóváhagyás **kizárólag operátori művelet**. Erre nincs MCP-eszköz: egy ügynök javasolhat (`propose_orchestration`), tervet nyújthat be (`submit_plan`) vagy playbookot példányosíthat (`run_playbook`), de jóváhagyni csak ember tud. Az ügynök által kezdeményezett revíziókat emellett egy kétperces várakozási idő is korlátozza, így az újraütemező ciklus összeolvad, ahelyett hogy elárasztaná a hírfolyamát.
-
-A jóváhagyás előtt annyit módosíthat, amennyit a csomópontvizsgáló felfed: átcímezheti vagy átírhatja az aljegyet, megváltoztathatja, melyik **szerep** birtokolja, átkötözheti a függőségeit, szerkesztheti a kimeneti sémáját, vagy egyenesen törölheti a csomópontot. A strukturális csomópontok (kutatás, megbeszélés, összegzés) és a már végrehajtott csomópontok csak olvashatók. A szerkesztőből nem rendelhet egy szerepet konkrét, névvel ellátott ügynökhöz, és a költségvetést sem szerkesztheti.
-
-Ha két szerkesztő dolgozik egy terven, azt optimalista párhuzamosság-kezelés oldja fel, nem összefésülés. Minden szerkesztés magával hozza a `base_revision` értéket, amelyre készült; az elavult revízióra épülő szerkesztést a rendszer „a terv közben továbbhaladt” üzenettel utasítja el, ahelyett hogy csendben felülírná valaki másét. A visszatekerés sem törlés — a régebbi javaslatot új revízióként fűzi hozzá, így a revíziók idővonala csak növekszik.
-
-## Őszinte becslések — vagy egy sem
-
-A jóváhagyási sávon látható becslés szerepenként a valós, befejezett futások előzményeiből épül fel, interkvartilis (p25–p75) sávként. A költségösszegek az egyes becsülhető csomópontokat **összegzik**; az időtartam a DAG-on át vezető **kritikus út**, nem pedig az összeg (a párhuzamos ágak átfedésben vannak).
-
-Az a csomópont, amelynek szerepéhez **nincs befejezett futási előzmény**, `sampleSize: 0` értéket és null tartományokat jelent. Ez pontosan így is jelenik meg — ismeretlenként —, soha nem kitalált pontértékként, mert egy megbízhatatlan becslés rosszabb, mint a becslés hiánya. Ha egyes csomópontoknak van előzményük, másoknak nincs, az összesítés részlegesnek jelölődik. A hatósugár csak akkor jelenik meg, ha egy csomópont `symbol` vagy `file` származási hivatkozásokat deklarált; az ilyenekkel nem rendelkező csomópont „ismeretlen” marad, ahelyett hogy a szövegből következtetne.
+A javaslat kártyaként jelenik meg abban a beszélgetésben, amely létrehozta, és szerkesztéshez a [Tervstúdióban](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/) nyílik meg. Egy ügynök javasolhat és módosíthat tervet, de jóváhagyni csak személy tud: erre nincs ügynökeszköz. A jóváhagyott terv többé nem változik.
 
 ## Egy jóváhagyás, majd determinisztikus végrehajtás
 
-Ez a lényegi gondolat: **az ügynök tervez, egy determinisztikus függvény hajt végre.** Amikor jóváhagyja, az `OrchestrationMaterializer`, egy LLM és I/O nélküli tiszta függvény, valódi [pipeline-ná](/hu-HU/kezikonyv/fogalmak/pipeline-ok/) alakítja a javaslatot. Ugyanabból a javaslatból és ugyanazokból a feloldott szerepekből mindig ugyanazt a DAG-ot állítja elő. Ez azért fontos, mert a generált pipeline mindent örököl, amit a motor már ingyen nyújt: felfüggesztés és folytatás újraindítások között, összeomlás utáni helyreállítás, futásonkénti költség- és token-összesítések, valamint a futásrészletek felülete.
+Az ügynök tervez; egy determinisztikus függvény végrehajtja. A jóváhagyás a javaslatot valódi [pipeline](/hu-HU/kezikonyv/fogalmak/pipeline-ok/)-ná alakítja, modell bevonása nélkül. Ugyanaz a javaslat mindig ugyanazt a pipeline-t hozza létre, ez pedig mindazt megkapja, amit minden pipeline-futás: túléli az újraindításokat, lépésenként összesíti a költségeket, és megjelenik a futás oldalán.
 
-A jóváhagyás emellett létrehozza a munkához szükséges állványzatot:
+A jóváhagyás új szerepköröket is felvesz, a szerepköröket egy **csapat** alá rendezi, a szülőjegyet egy **projekt** alá iktatja, és elindítja a pipeline-futást. A futás annak a személynek a nevében jár el, aki jóváhagyta.
 
-- **felveszi** az újként megjelölt szerepeket (és rögzíti a felvett ügynökök azonosítóit, hogy egy jóváhagyás közbeni összeomlás ismétlődő felvételek nélkül folytatódhasson)
-- egy **csapat**, amely a szerepeket csoportosítja
-- egy **projekt**, amely a szülőjegyet iktatja
-- a **pipeline-sablon + futtatás**, amely mindezt vezérli
+## A költségkeret visszatartja a futást
 
-## Az életciklus
-
-```
-proposed → approved → executing → synthesizing → completed
-                  ↘                 ↘              failed
-                   ↘                 ↘            cancelled
-```
-
-| Állapot        | Jelentés                                                                         |
-| -------------- | -------------------------------------------------------------------------------- |
-| `proposed`     | A terv készen áll, és az egyszeri, előzetes jóváhagyására vár                     |
-| `approved`     | Jóváhagyta; a materializálás folyamatban van (felvételek, csapat, projekt, pipeline) |
-| `executing`    | A generált pipeline fut: aljegyek, megbeszélés, munka                            |
-| `synthesizing` | Az aljegyek elkészültek; az összegzés lépése állítja elő a szállítandót          |
-| `completed`    | Kész: a szülőjegy befejezettként van megjelölve, a szállítandó pedig a közös térben jelenik meg |
-| `failed`       | A materializálás sikertelen, vagy a generált pipeline futtatása bukott meg       |
-| `cancelled`    | Ön megszakította                                                                 |
-
-Egy monoton **revíziószám** követi a javaslatot, ahogy az orchestrátor módosítja, amíg az még `proposed` állapotban van; az alkalmazás rögzíti, melyik revíziót hagyta jóvá. A `propose_orchestration` elutasítja a további revíziókat, amint az állapot már nem `proposed`.
-
-Az orchestráció mindig egy **szülőjegyre** horgonyozva nyílik meg, és egyetlen beszélgetési **téren** osztozik, így a teljes erőfeszítés egyetlen munkaelemig visszakövethető, a csapat pedig egy szobában beszél.
-
-## Mi történik, amikor befejeződik
-
-Egy életben tartott figyelő kíséri a generált pipeline-t, és annak végállapotát visszavezeti az orchestrációra és a szülőjegyre, így a befejezés és a hiba ott jelenik meg, ahol egyébként is nézi a dolgokat. Az orchestráció funkciónak nincs szüksége saját végrehajtómotorra.
-
-Az orchestrációt bármikor megszakíthatja; a megszakítás lebontja a folyamatban lévő munkát.
-
-::::note
-Az orchestráció a [pipeline-okra](/hu-HU/kezikonyv/fogalmak/pipeline-ok/) és
-a [jegyekre](/hu-HU/kezikonyv/fogalmak/jegyek/) épül. Tervezési és jóváhagyási réteg
-ezek fölött, nem külön futókörnyezet.
-::::
+A jóváhagyás előtt a jóváhagyási sáv összeveti a terv becslését a költségkeretével, és megjelöli azt a tervet, amely túllépheti azt. Futás közben a szerver minden új lépés előtt ellenőrzi a kiadást. A költségkeretnél a futás visszatartódik: semmi új nem indul, a már futó lépések viszont befejeződnek. A futást kérő személyt értesítjük, és a pipeline-futás oldalán a **Plafon emelése** gombbal folytathatja. A futás által követett célok ugyanabba a költségkeretbe számítanak bele.
 
 ## Lásd még
 

@@ -1,0 +1,67 @@
+---
+title: Tagok meghívása és kezelése
+description: Tagok meghívása a munkaterületre, szerepük és tárolóhozzáférésük beállítása, a tulajdonjog átadása és a tagok eltávolítása.
+slug: hu-HU/kezikonyv/gyakorlati-utmutatok/tagok-kezelese
+sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+---
+
+Ezen az oldalon a **Profil és identitás** kivételével mindenhez munkaterület-adminisztrátornak kell lennie. A tagok a **Beállítások → Munkaterület → Tagok** menüpontban érhetők el.
+
+## Meghívás küldése
+
+1. Nyissa meg a **Beállítások → Munkaterület → Tagok** menüpontot, és kattintson a **Tag meghívása** gombra.
+2. Válassza ki a **Szerep** értéket: **Tag**, **Admin**, **Megtekintő** vagy **Vendég**.
+3. Válassza ki a meghívó **Lejár** értékét: **1 nap**, **7 nap** vagy **30 nap**.
+4. A **Tároló-hozzáférés** alatt jelölje be a megosztani kívánt tárolókat, és válassza ki ezek egyikét: **Olvasás**, **Átnézés** vagy **Írás**. A be nem jelölt tárolók számukra rejtve maradnak.
+5. Kattintson a **Meghívó létrehozása** gombra.
+6. Küldje el a **Meghívóhivatkozást** vagy az **Egyszeri kódot**, vagy hagyja, hogy beolvassák a QR-kódot. A kód csak egyszer jelenik meg.
+
+Az illető megnyitja a hivatkozást, vagy beilleszti a kódot a **Meghívókód** mezőbe, amikor csatlakozik a szerveréhez. Ezzel létrejön a fiókja, és párosul az eszköze.
+
+Ha a párbeszédablak ezt írja: **A meghívó helyi címre mutat**, a más gépeken lévő emberek még nem érik el a szerverét. Lásd: [Győződjön meg róla, hogy a szerver elérhető](/hu-HU/kezikonyv/gyakorlati-utmutatok/csatlakozas-tavoli-szerverhez/#győződjön-meg-arról-hogy-a-szerver-elérhető).
+
+A meghívók az állapotukkal együtt a névsor alatt maradnak. A **Visszavonás** gombbal egy nyitott meghívót lehet megszakítani.
+
+## Szerep vagy tárolóhozzáférés módosítása
+
+A tag sorában válasszon új szerepet a szerepmenüből, vagy kattintson a **Tároló-hozzáférés** gombra, és állítsa be a szintjét tárolónként.
+
+| Szerep   | Mit tehet                                                                                                   |
+| --- | --- |
+| **Tulajdonos** | Minden, beleértve a munkaterület törlését is. Munkaterületenként egy van. |
+| **Admin** | A tagok, a meghívók, a beállítások és a visszafordíthatatlan műveletek kezelése. |
+| **Tag** | Napi munka: üzenetek, jegyek, ügynökfuttatások. |
+| **Megtekintő**, **Vendég** | Csak olvasás. Az olyan fájlok, amelyek titkoknak látszanak, például a `.env`, számukra rejtve maradnak. |
+
+Csak a tulajdonos módosíthatja másik adminisztrátor szerepét. A tárolóhozzáférés csak akkor nyitja meg a kódot, ha a tag saját kódtárhely-fiókja is olvashatja a tárolót. Ha nem olvashatja, a hozzáférés mentésre kerül egy figyelmeztetéssel, például: „Mentve. A GitHub-fiókjuk még nem olvashatja ezt a tárolót, ezért számukra rejtve marad.” Lásd: [Jogosultságkezelés](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-kód-a-forge-ot-követi).
+
+## Tulajdonjog átadása
+
+A tulajdonos átadja a munkaterületet egy meglévő adminisztrátornak: először állítsa be neki az **Admin** szerepet, majd kattintson a sorában a **Tulajdonjog átadása** gombra, és erősítse meg. Ön adminisztrátor lesz.
+
+## Tag eltávolítása
+
+Kattintson a sorukban lévő **Eltávolítás** gombra, és erősítse meg. Azonnal elveszítik a hozzáférésüket, a tárolóhozzáféréseikkel együtt. Ebben a munkaterületen:
+
+- a nevükben végrehajtott futtatások leállnak,
+- a függőben lévő ébresztéseik törlődnek, aktív céljaik pedig szüneteltetésre kerülnek,
+- a sorban álló irányítóüzeneteik törlődnek.
+
+Ha valamely dokumentum egyetlen tulajdonosa ők, a párbeszédablak megkéri, hogy válasszon számukra utódot az **Új tulajdonos** mezőben; enélkül az eltávolítás megtagadásra kerül.
+
+A tulajdonost nem lehet eltávolítani (előbb adja át a tulajdonjogot), és csak a tulajdonos távolíthat el adminisztrátort.
+
+## Profil beállítása ehhez a munkaterülethez
+
+A **Beállítások → Munkaterület → Profil és identitás** tartalmazza a munkaterületen a **Megjelenített név**, az **E-mail**, a **Git szerző neve** és a **Git szerző e-mailje** mezőit. Az üres mezőkben a fiókja értékei szerepelnek. A Git-szerző adatait csak akkor használjuk a commitjaihoz, ha a kódtárhely-bejelentkezése nem szolgáltat ellenőrzött címet.
+
+## Kapcsolódó útmutatók
+
+- [Eszköz párosítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/)
+- [Repók hozzáadása munkaterülethez](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/)
+- [Dokumentumok és vászonok írása](/hu-HU/kezikonyv/gyakorlati-utmutatok/dokumentumok/)
+
+## Kapcsolódó fogalmak
+
+- [Jogosultságkezelés](/hu-HU/kezikonyv/fogalmak/jogosultsag/)
+- [Többfelhasználós működés](/hu-HU/kezikonyv/fogalmak/tobbszereplos-mod/)

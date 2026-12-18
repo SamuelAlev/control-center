@@ -654,47 +654,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get guardrailProbeSource => 'מקור:';
 
   @override
-  String get guardrailAdapterMatrix => 'היכן הכללים נאכפים';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      'מסמך כן: היכן כל השפעה נתפסת בפועל, לפי מריץ הסוכן. זה מתעד את המציאות, לא הבטחה — השפעות שמריץ מבצע מחוץ לערוץ אינן ניתנות ליירוט.';
-
-  @override
-  String get guardrailEffectColumn => 'השפעה';
-
-  @override
   String get guardrailAdapterHarness => 'מנגנון הרצה מובנה';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => 'רצפת ארגז החול';
-
-  @override
-  String get guardrailEnforcementPolicyGate => 'שער מדיניות';
-
-  @override
-  String get guardrailEnforcementSandbox => 'ארגז חול בלבד';
-
-  @override
-  String get guardrailEnforcementNone => 'לא ניתן לאכיפה';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp =>
-      'החלטת ההרשאה נבדקת לפני שההשפעה רצה ויכולה לחסום אותה.';
-
-  @override
-  String get guardrailEnforcementSandboxHelp =>
-      'רק ארגז החול מגביל אותה; כלל ההרשאה אינו נבדק.';
-
-  @override
-  String get guardrailEnforcementNoneHelp =>
-      'ההחלטה מייעצת בלבד — לא ניתן ליירט אותה כאן.';
 
   @override
   String get obsStatCost => 'עלות';
@@ -1806,8 +1769,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get deletePipelineRun => 'מחק הרצת צינור עבודה';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return 'למחוק הרצה זו של \"$template\"? לא ניתן לבטל פעולה זו.';
+  String deletePipelineRunConfirm(String pipeline) {
+    return 'למחוק הרצה זו של \"$pipeline\"? לא ניתן לבטל פעולה זו.';
   }
 
   @override
@@ -1851,9 +1814,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return '$count סמלים נוספו לאינדקס';
   }
-
-  @override
-  String get nodeConfigAdvanced => 'מתקדם';
 
   @override
   String get nodeConfigReducer => 'Reducer';
@@ -2026,9 +1986,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => 'פייפליין';
-
-  @override
-  String get activityTargetTemplate => 'תבנית';
 
   @override
   String get activityTargetProvider => 'ספק';
@@ -4261,6 +4218,14 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return 'השרשור שלך ב־⁨$location⁩ בבקשת המשיכה ⁨$pullRequest⁩ נפתר.';
+  }
+
+  @override
   String get notificationGroupAgents => 'סוכנים';
 
   @override
@@ -4396,9 +4361,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => 'פתח ב-';
-
-  @override
-  String get prMenuEditors => 'עורכים';
 
   @override
   String get prMenuCopyPrompt => 'כהנחיה';
@@ -5532,19 +5494,22 @@ class AppLocalizationsHe extends AppLocalizations {
   String get notificationSoundChime => 'צ\'יים';
 
   @override
-  String get notificationSoundPop => 'פופ';
+  String get notificationSoundSoftPing => 'פינג עדין';
 
   @override
   String get notificationSoundDing => 'דינג';
 
   @override
-  String get notificationSoundWhoosh => 'ווש';
+  String get notificationSoundBell => 'פעמון';
 
   @override
-  String get notificationSoundMigrosSoft => 'מיגרוס (רך)';
+  String get notificationSoundDeskBell => 'פעמון שולחן';
 
   @override
-  String get notificationSoundMigrosHard => 'מיגרוס (חזק)';
+  String get notificationSoundMessageLanded => 'הודעה הגיעה';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5822,17 +5787,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'הפעילו פייפליין והדליקו הרצה ידנית בעורך שלו כדי להריץ אותו כאן.';
 
   @override
-  String get pipelineRunManageTemplates => 'ניהול פייפליינים';
-
-  @override
-  String get pipelineRunSettingsTitle => 'הרצה ידנית';
-
-  @override
-  String get pipelineRunSettingsAllow => 'התרת הרצה ידנית';
-
-  @override
-  String get pipelineRunSettingsAllowHelp =>
-      'הצגת הפייפליין הזה בדף ההרצה כדי שאפשר יהיה להתחיל אותו ידנית.';
+  String get pipelineRunManagePipelines => 'ניהול פייפליינים';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => 'מקביליות';
@@ -5907,10 +5862,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get pipelineInputTypeSelect => 'בחירה';
 
   @override
-  String get pipelinesEmpty => 'אין עדיין הרצות פייפליין';
+  String get pipelineRunsEmpty => 'אין עדיין הרצות פייפליין';
 
   @override
-  String get pipelinesEmptyHint => 'לחצו על \'הרצת פייפליין\' כדי להתחיל.';
+  String get pipelineRunsEmptyHint => 'לחצו על \'הרצת פייפליין\' כדי להתחיל.';
 
   @override
   String get pipelinesNoSteps => 'טרם נרשמו שלבים';
@@ -6227,35 +6182,56 @@ class AppLocalizationsHe extends AppLocalizations {
   String get teamHasLeaderTooltip => 'יש מוביל';
 
   @override
-  String get pipelineTemplatesNav => 'תבניות פייפליין';
+  String get pipelinesNav => 'פייפליינים';
 
   @override
-  String get pipelineTemplatesTitle => 'תבניות פייפליין';
+  String get pipelinesTitle => 'פייפליינים';
 
   @override
-  String get pipelineTemplatesSubtitle =>
+  String get pipelinesSubtitle =>
       'עורך גרירה ושחרור לפייפליינים שמתזמרים את הסוכנים שלכם.';
 
   @override
-  String get pipelineTemplatesNew => 'תבנית חדשה';
+  String get pipelinesNew => 'פייפליין חדש';
 
   @override
-  String get pipelineTemplatesEmpty =>
-      'אין עדיין תבניות פייפליין. צרו אחת כדי להתחיל.';
+  String get pipelinesEmpty => 'אין עדיין פייפליינים. צרו אחד כדי להתחיל.';
 
   @override
-  String get pipelineTemplateBuiltInBadge => 'מובנה';
+  String get pipelineBuiltInBadge => 'מובנה';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => 'למחוק את התבנית?';
+  String get pipelineDuplicate => 'שכפול';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return 'למחוק את תבנית הפייפליין $name? לא ניתן לבטל פעולה זו.';
+  String pipelineCopyName(String name) {
+    return '$name (עותק)';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle =>
+  String get pipelineMoreActions => 'פעולות נוספות';
+
+  @override
+  String get pipelineReadOnlyNotice =>
+      'צינורות מובנים הם לקריאה בלבד. שכפל את זה כדי לבצע שינויים.';
+
+  @override
+  String get pipelineAlwaysOn =>
+      'פעיל תמיד. תכונות אחרות תלויות בפייפליין הזה.';
+
+  @override
+  String get pipelineTriggerLabel => 'טריגר';
+
+  @override
+  String get pipelineDeleteConfirmTitle => 'למחוק את הפייפליין?';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return 'למחוק את הפייפליין $name? לא ניתן לבטל פעולה זו.';
+  }
+
+  @override
+  String get pipelineEditorSubtitle =>
       'גררו סוגי צמתים מסרגל הצד אל הקנבס, ואז חברו אותם זה לזה.';
 
   @override
@@ -6307,10 +6283,121 @@ class AppLocalizationsHe extends AppLocalizations {
   String get nodeConfigTitle => 'הגדרות צומת';
 
   @override
-  String get nodeConfigKind => 'סוג';
+  String get nodeConfigLabel => 'תווית';
 
   @override
-  String get nodeConfigLabel => 'תווית';
+  String get nodeSectionSubPipeline => 'פייפליין משני';
+
+  @override
+  String get nodeConfigCallPipeline => 'פייפליין להפעלה';
+
+  @override
+  String get nodeConfigCallPipelineHint => 'בחרו פייפליין…';
+
+  @override
+  String get nodeConfigCallPipelineMissing => 'השלב הזה צריך פייפליין להפעלה.';
+
+  @override
+  String get nodeConfigCallNoPipeline => 'לא נבחר פייפליין';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      'הערכים שבהם מתחיל הפייפליין שמופעל. כתבו ערך, או מציין מקום בסוגריים מסולסלים כפולים כדי להעביר ערך מהריצה הזו. מציין מקום לבדו מעביר את הערך ללא שינוי, כך שרשימה נשארת רשימה. אלה גוברים על מפתחות קלט בעלי אותו שם.';
+
+  @override
+  String get nodeConfigCallInputName => 'שם קלט';
+
+  @override
+  String get nodeConfigCallInputValue => 'ערך';
+
+  @override
+  String get nodeSectionTask => 'סוכן והנחיה';
+
+  @override
+  String get nodeSectionGoal => 'תקציב וחוזה';
+
+  @override
+  String get nodeSectionData => 'קלט ופלט';
+
+  @override
+  String get nodeSectionFlow => 'מתי הוא פועל';
+
+  @override
+  String get nodeSectionFailure => 'זמן קצוב וניסיונות חוזרים';
+
+  @override
+  String get nodeSectionOutputRules => 'כללי פלט';
+
+  @override
+  String get nodeSectionRetention => 'שמירה';
+
+  @override
+  String get nodeSectionFilter => 'סינון';
+
+  @override
+  String get triggerSectionTiming => 'תזמון';
+
+  @override
+  String get triggerSectionEndpoint => 'נקודת קצה';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '$count מוגדרים';
+  }
+
+  @override
+  String get nodeConfigStartWhen => 'התחלה כאשר';
+
+  @override
+  String get nodeConfigStartWhenAny => 'מסתיים שלב נכנס כלשהו';
+
+  @override
+  String get nodeConfigStartWhenAll => 'הסתיימו כל השלבים הנכנסים';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return 'נפתח על ידי $node';
+  }
+
+  @override
+  String get nodeConfigRoomHint => 'בחרו מרחב…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      'כאן עובדים הסוכנים של הצומת הזה: המרחב שצומת מסוג Open conversation פותח לריצה, או מרחב קיים.';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      'הצומת הזה דורש מרחב. הוסיפו לפניו צומת מסוג Open conversation, או בחרו מרחב קיים.';
+
+  @override
+  String get nodeSectionNotification => 'התראה';
+
+  @override
+  String get nodeConfigNotifyTitle => 'כותרת';
+
+  @override
+  String get nodeConfigNotifyTitleHint => 'הצנרת הושלמה';
+
+  @override
+  String get nodeConfigNotifyMessage => 'הודעה';
+
+  @override
+  String get nodeSectionLoop => 'לולאה';
+
+  @override
+  String get nodeConfigLoopList => 'רשימה לעבור עליה בלולאה';
+
+  @override
+  String get nodeConfigLoopListHelp =>
+      'מפתח המצב שמחזיק את הרשימה. הצומת מריץ את הסוכן פעם אחת לכל פריט.';
+
+  @override
+  String get nodeConfigLoopItem => 'שם הפריט';
+
+  @override
+  String get nodeConfigLoopItemHelp =>
+      'איך כל פריט נקרא בהנחיה, כמציין מקום בסוגריים מסולסלים כפולים. השאירו ריק כדי להשתמש ב-item.';
 
   @override
   String get nodeConfigAgent => 'סוכן';
@@ -6382,6 +6469,93 @@ class AppLocalizationsHe extends AppLocalizations {
   String get nodeConfigOutputKey => 'מפתח פלט';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return 'שלבים מאוחרים יותר קוראים אותו כ-$reference.';
+  }
+
+  @override
+  String get variableInsert => 'הוספת משתנה';
+
+  @override
+  String get variableNoMatch => 'אין משתנה תואם';
+
+  @override
+  String get variableSourceStep => 'פלטים של שלבים';
+
+  @override
+  String get variableSourceInput => 'קלט להרצה';
+
+  @override
+  String get variableSourceTrigger => 'טריגר';
+
+  @override
+  String get variableSourceRun => 'כל הרצה';
+
+  @override
+  String get variableSourceLoop => 'לולאה זו';
+
+  @override
+  String variableFromStep(String step) {
+    return 'נכתב על ידי השלב $step';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return 'נשלח על ידי הטריגר $trigger';
+  }
+
+  @override
+  String get variableFromTriggerAny => 'נשלח על ידי הטריגר';
+
+  @override
+  String variableFromInput(String input) {
+    return 'קלט ההרצה $input, מולא להרצה ידנית';
+  }
+
+  @override
+  String get variableFromRun => 'מוגדר לכל הרצה';
+
+  @override
+  String get variableFromLoop => 'הפריט שהלולאה הזו עובדת עליו';
+
+  @override
+  String get variableMayBeMissing =>
+      'לא לכל הרצה יש אותו. כשהוא חסר, הוא נקרא כריק.';
+
+  @override
+  String get variableUnknown =>
+      'שום דבר לפני השלב הזה אינו מספק אותו. הוא נקרא כריק.';
+
+  @override
+  String get variableUnverified =>
+      'לא מופיע עבור שלב זה. הוא נקרא כריק, אלא אם הטריגר שולח אותו.';
+
+  @override
+  String variableNotUpstream(String step) {
+    return 'השלב $step כותב אותו, אבל אינו פועל לפני השלב הזה. חברו את השלב ההוא במעלה הזרם.';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return 'לא זמין כאן: $names';
+  }
+
+  @override
+  String get variableTypeText => 'טקסט';
+
+  @override
+  String get variableTypeNumber => 'מספר';
+
+  @override
+  String get variableTypeBoolean => 'אמת או שקר';
+
+  @override
+  String get variableTypeList => 'רשימה';
+
+  @override
+  String get variableTypeObject => 'אובייקט';
+
+  @override
   String get nodeConfigPrompt => 'תבנית הנחיה';
 
   @override
@@ -6394,9 +6568,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       'רץ עם ⁨bash -c⁩ בארגז החול של מערכת ההפעלה. ⁨GH_TOKEN⁩ ו־⁨GITHUB_TOKEN⁩ מכילים אסימון לקריאה בלבד למאגר המקושר. מצייני מקום מוקפים במירכאות ומוחלפים לפני הביצוע.';
-
-  @override
-  String get nodeConfigRouteKeys => 'מפתחות ניתוב';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6489,9 +6660,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get syncHealthTitle => 'תקינות הסנכרון';
-
-  @override
-  String get syncHealthNoConfigs => 'אין עדיין חיבורי סנכרון';
 
   @override
   String get syncHealthNeverSynced => 'לא סונכרן מעולם';
@@ -7208,6 +7376,36 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => 'מישהו';
+
+  @override
+  String get prHiddenCommentAbuse => 'תגובה זו סומנה כהתעללות.';
+
+  @override
+  String get prHiddenCommentOffTopic => 'תגובה זו סומנה כלא רלוונטית.';
+
+  @override
+  String get prHiddenCommentOutdated => 'תגובה זו סומנה כמיושנת.';
+
+  @override
+  String get prHiddenCommentResolved => 'תגובה זו סומנה כפתורה.';
+
+  @override
+  String get prHiddenCommentDuplicate => 'תגובה זו סומנה ככפולה.';
+
+  @override
+  String get prHiddenCommentSpam => 'תגובה זו סומנה כספאם.';
+
+  @override
+  String get prHiddenCommentLowQuality => 'תגובה זו סומנה כאיכות נמוכה.';
+
+  @override
+  String get prHiddenCommentOther => 'תגובה זו סומנה כמוסתרת.';
+
+  @override
+  String get prHiddenCommentShow => 'הצג תגובה';
+
+  @override
+  String get prHiddenCommentHide => 'הסתר תגובה';
 
   @override
   String updatedAgo(String age) {
@@ -13549,9 +13747,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'טווח צר גובר על טווח רחב. כללים שנקבעים כאן חלים בנוסף למה שמתקבל בירושה.';
 
   @override
-  String get guardrailSetHere => 'הוגדר כאן';
-
-  @override
   String get guardrailClearAllHere => 'ניקוי הכול';
 
   @override
@@ -13727,9 +13922,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => 'זיכרון תושב';
-
-  @override
-  String get installedLabel => 'מותקן';
 
   @override
   String get notInstalledLabel => 'לא מותקן';
@@ -14740,7 +14932,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get backupScheduledExplainer =>
-      'עותקים שנשמרים על ידי צינור הגיבוי של כל סביבת עבודה. הגדירו את התזמון ואת משך השמירה בתבנית הצינור.';
+      'עותקים שנשמרים על ידי צינור הגיבוי של כל סביבת עבודה. הגדירו את התזמון ואת משך השמירה בצינור הזה.';
 
   @override
   String get backupScheduledNone => 'אין עדיין גיבויים';
@@ -15187,13 +15379,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return 'לא ניתן להתחיל את פתרון ההתנגשויות: $error';
   }
-
-  @override
-  String get settingsLinks => 'קישורים';
-
-  @override
-  String get linksSettingsDescription =>
-      'בחירה היכן ייפתחו קישורים שמגיעים מחוץ ל-Control Center, למשל בקשת משיכה שנפתחה מ-GitHub.';
 
   @override
   String get repoLinkRememberedTitle => 'סביבות עבודה שנשמרו';
@@ -16621,6 +16806,22 @@ class AppLocalizationsHe extends AppLocalizations {
   String get guardrailClassHostExecution => 'הרצת פקודות במארח';
 
   @override
+  String get guardrailClassControlPlaneWrite => 'שינוי מרחבים, שיחות והרצות';
+
+  @override
+  String get guardrailClassControlPlaneDelete => 'מחיקת מרחבים, צינורות והרצות';
+
+  @override
+  String get guardrailClassAutomationChange =>
+      'שינוי צינורות, טריגרים ותזמונים';
+
+  @override
+  String get guardrailClassRunStart => 'הפעלת הרצות במרחבים ובצינורות אחרים';
+
+  @override
+  String get guardrailAlwaysAsks => 'תמיד שואל אדם';
+
+  @override
   String get environmentUrls => 'כתובות URL';
 
   @override
@@ -17241,18 +17442,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get connectFactMode => 'אפליקציות כניסה';
-
-  @override
-  String get connectFactHealth => 'מצב';
-
-  @override
-  String get connectFactEpoch => 'גרסת התצורה';
-
-  @override
-  String get connectHealthOff => 'לא בשימוש';
-
-  @override
-  String get connectHealthOk => 'פועל';
 
   @override
   String get connectHealthDown => 'לא פועל';
@@ -19335,19 +19524,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'סוכנים יכולים לכתוב סקריפט קצר שקורא לכלים שלהם, במקום לקרוא להם אחד אחד.';
 
   @override
-  String get codeModeStatusLabel => 'סטטוס';
-
-  @override
-  String get codeModeFactAvailability => 'בשרת הזה';
-
-  @override
-  String get codeModeAvailable => 'זמין';
-
-  @override
   String get codeModeUnavailable => 'לא זמין';
-
-  @override
-  String get codeModeFactRunner => 'מפעיל';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -22920,13 +23097,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get reviewFindingReply => 'השב';
 
   @override
-  String get settingsUserGeneral => 'כללי';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      'פיד החדשות שלך והמקום שבו נפתחים קישורים מחוץ ל-Control Center.';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -23066,4 +23236,304 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settingsSearchClear => 'ניקוי החיפוש';
+
+  @override
+  String get scmMenuPull => 'משיכה';
+
+  @override
+  String get scmMenuPush => 'דחיפה';
+
+  @override
+  String get scmMenuFetch => 'Fetch';
+
+  @override
+  String get scmMenuCommitStaged => 'קומיט של השינויים ב-staging';
+
+  @override
+  String get scmMenuCommitAll => 'קומיט של כל השינויים';
+
+  @override
+  String get scmMenuUndoLastCommit => 'ביטול הקומיט האחרון';
+
+  @override
+  String get scmMenuAmend => 'תיקון הקומיט האחרון';
+
+  @override
+  String get scmMenuAmendStaged => 'תיקון הקומיט עם השינויים ב-staging';
+
+  @override
+  String get scmMenuAmendAll => 'תיקון הקומיט עם כל השינויים';
+
+  @override
+  String get scmMenuCopyPatch => 'העתקה כ-patch';
+
+  @override
+  String get scmMenuPullPush => 'משיכה ודחיפה';
+
+  @override
+  String get scmMenuSync => 'סנכרון';
+
+  @override
+  String get scmMenuPullRebase => 'משיכה (rebase)';
+
+  @override
+  String get scmMenuFetchPrune => 'Fetch (prune)';
+
+  @override
+  String get scmMenuBranch => 'ענף';
+
+  @override
+  String get scmMenuMerge => 'מיזוג…';
+
+  @override
+  String get scmMenuRebase => 'Rebase…';
+
+  @override
+  String get scmMenuCreate => 'יצירה…';
+
+  @override
+  String get scmMenuRename => 'שינוי שם…';
+
+  @override
+  String get scmMenuDelete => 'מחיקה…';
+
+  @override
+  String get scmMenuDeleteRemote => 'מחיקה מהמרוחק…';
+
+  @override
+  String get scmMenuStash => 'Stash';
+
+  @override
+  String get scmMenuStashUntracked => 'Stash (כולל קבצים שאינם במעקב)';
+
+  @override
+  String get scmMenuStashStaged => 'Stash של השינויים ב-staging';
+
+  @override
+  String get scmMenuStashApplyLatest => 'החלת ה-stash האחרון';
+
+  @override
+  String get scmMenuStashApply => 'החלה…';
+
+  @override
+  String get scmMenuStashPopLatest => 'Pop של ה-stash האחרון';
+
+  @override
+  String get scmMenuStashPop => 'Pop…';
+
+  @override
+  String get scmMenuStashDrop => 'מחיקה…';
+
+  @override
+  String get scmMenuStashDropAll => 'מחיקת כל ה-stash…';
+
+  @override
+  String get scmPickMergeBranch => 'בחירת ענף למיזוג';
+
+  @override
+  String get scmPickRebaseBranch => 'בחירת ענף לביצוע rebase עליו';
+
+  @override
+  String get scmRenameBranchTitle => 'שינוי שם לענף';
+
+  @override
+  String get scmPickDeleteBranch => 'בחירת ענף למחיקה';
+
+  @override
+  String get scmPickDeleteRemoteBranch => 'בחירת ענף מרוחק למחיקה';
+
+  @override
+  String get scmCreateTagTitle => 'יצירת תגית';
+
+  @override
+  String get scmTagName => 'שם התגית';
+
+  @override
+  String get scmTagMessage => 'הודעה (לא חובה)';
+
+  @override
+  String get scmPickDeleteTag => 'בחירת תגית למחיקה';
+
+  @override
+  String get scmPickDeleteRemoteTag => 'בחירת תגית למחיקה מהמרוחק';
+
+  @override
+  String get scmPickStashApply => 'בחירת stash להחלה';
+
+  @override
+  String get scmPickStashPop => 'בחירת stash ל-pop';
+
+  @override
+  String get scmPickStashDrop => 'בחירת stash למחיקה';
+
+  @override
+  String get scmNoStashes => 'אין stash';
+
+  @override
+  String get scmNothingToPick => 'אין מה לבחור';
+
+  @override
+  String get scmDeleteUnmergedTitle => 'למחוק ענף שלא מוזג?';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return 'ל-⁨$branch⁩ יש קומיטים שאינם נמצאים באף ענף אחר. מחיקתו תאבד אותם.';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => 'למחוק את הענף מהמרוחק?';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩ יוסר מהמרוחק עבור כולם.';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => 'למחוק את התגית מהמרוחק?';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩ יוסר מהמרוחק עבור כולם.';
+  }
+
+  @override
+  String get scmDropStashTitle => 'למחוק את ה-stash?';
+
+  @override
+  String get scmDropStashBody => 'השינויים שב-stash הזה יאבדו.';
+
+  @override
+  String get scmDropAllStashesTitle => 'למחוק את כל ה-stash?';
+
+  @override
+  String get scmDropAllStashesBody =>
+      'השינויים בכל ה-stash של עותק העבודה הזה יאבדו.';
+
+  @override
+  String get scmDrop => 'מחיקה';
+
+  @override
+  String get scmPulled => 'בוצעה משיכה';
+
+  @override
+  String get scmUpToDate => 'כבר מעודכן';
+
+  @override
+  String get scmPullFailed => 'המשיכה נכשלה';
+
+  @override
+  String get scmFetched => 'בוצע fetch';
+
+  @override
+  String get scmCommitUndone => 'הקומיט האחרון בוטל';
+
+  @override
+  String scmMerged(String ref) {
+    return 'מוזג ⁨$ref⁩';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return 'בוצע rebase על ⁨$ref⁩';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return 'שם הענף שונה ל-⁨$branch⁩';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return '⁨$branch⁩ נמחק';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return '⁨$branch⁩ נמחק מהמרוחק';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return 'התגית ⁨$tag⁩ נוצרה';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return 'התגית ⁨$tag⁩ נמחקה';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return 'התגית ⁨$tag⁩ נמחקה מהמרוחק';
+  }
+
+  @override
+  String get scmStashed => 'בוצע stash';
+
+  @override
+  String get scmStashApplied => 'ה-stash הוחל';
+
+  @override
+  String get scmStashDropped => 'ה-stash נמחק';
+
+  @override
+  String get scmStashesDropped => 'כל ה-stash נמחקו';
+
+  @override
+  String get scmStashConflict =>
+      'הוחל עם התנגשויות. יש לפתור אותן בקבצים. ה-stash נשמר.';
+
+  @override
+  String get scmCommitMessageNeeded => 'יש להזין הודעת קומיט תחילה';
+
+  @override
+  String get scmNoPatch => 'אין שינויים להעתקה';
+
+  @override
+  String get scmActionFailed => 'Git לא הצליח לבצע את הפעולה';
+
+  @override
+  String get scmRefusalNoWorktree => 'למרחב הזה אין עותק עבודה של המאגר';
+
+  @override
+  String get scmRefusalDetached => 'יש לעבור לענף תחילה';
+
+  @override
+  String get scmRefusalInvalidName => 'השם הזה אינו חוקי';
+
+  @override
+  String get scmRefusalUnknownRef => 'הוא כבר לא קיים';
+
+  @override
+  String get scmRefusalExists => 'השם הזה כבר בשימוש';
+
+  @override
+  String get scmRefusalDirty => 'יש לבצע קומיט או לבטל שינויים תחילה';
+
+  @override
+  String get scmRefusalConflict => 'זה יגרום להתנגשות, ולכן לא שונה דבר';
+
+  @override
+  String get scmRefusalNothingToUndo => 'אין קומיט קודם שאפשר לחזור אליו';
+
+  @override
+  String get scmRefusalCurrentBranch => 'יש לעבור לענף אחר תחילה';
+
+  @override
+  String get scmRefusalNotMerged => 'לענף יש קומיטים שלא מוזגו';
+
+  @override
+  String get scmRefusalDefaultBranch => 'לא ניתן למחוק את הענף הראשי כאן';
+
+  @override
+  String get scmRefusalStackLayer => 'הענף הזה הוא חלק מהערימה';
+
+  @override
+  String get scmRefusalNothingToStash => 'אין שינויים לשמירה ב-stash';
+
+  @override
+  String get scmRefusalSharedStash => 'stash אינו זמין בעותק העבודה הזה';
+
+  @override
+  String get scmRefusalTooLarge => 'השינויים גדולים מדי להעתקה';
 }

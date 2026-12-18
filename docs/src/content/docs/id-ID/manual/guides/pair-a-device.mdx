@@ -2,37 +2,20 @@
 title: Pasangkan perangkat
 description: Pasangkan ponsel Anda (atau peramban atau desktop kedua) dengan server Control Center Anda agar Anda dapat mengikuti fleet dari jarak jauh.
 slug: id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat
-sourceHash: cdddda465f2b2cad0ec418e0f03e067f518b2bc1
+sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
 ---
 
-Panduan ini menunjukkan cara memasangkan ponsel dengan Control Center, sehingga
-Anda dapat membaca pesan dan tiket serta membalas dari mana saja. Alur yang sama
-juga memasangkan peramban atau aplikasi desktop kedua. Lihat
-[Kontrol jarak jauh dan seluler](/id-ID/panduan-pengguna/konsep/kontrol-jarak-jauh/) untuk cara tautan ini
-bekerja dan model keamanannya.
+Pasangkan ponsel, peramban kedua, atau aplikasi desktop lain dengan server Anda. Lihat [Kontrol jarak jauh dan seluler](/id-ID/panduan-pengguna/konsep/kontrol-jarak-jauh/) untuk cara kerja tautan ini dan model keamanannya.
 
 ## Prasyarat
 
-- Klien desktop atau web yang terhubung ke server Anda dan ruang kerja yang sudah disiapkan. Operasi pemasangan memerlukan klien lengkap, jadi ponsel yang sudah dipasangkan tidak akan pernah dapat memasangkan — atau mencabut — perangkat lain.
-- Server dapat dijangkau dari perangkat yang Anda pasangkan. Pada jaringan yang sama ini langsung berfungsi; dari jarak yang lebih jauh, relay dengan perantara yang membawa lalu lintasnya. Jika panel menjawab **Tidak dapat dijangkau**, bukan menampilkan QR atau kredensial, publikasikan jalur terlebih dahulu — opsi ikut-serta tunnel di **Pengaturan → Server → Koneksi & status** (**Bagikan server ini**), atau `--public-url` milik server (lihat [Jalankan server headless](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/)).
-- Untuk ponsel: tidak ada yang perlu diinstal. QR membuka aplikasi web **Remote** (secara bawaan [remote.usectrl.dev](https://remote.usectrl.dev/)).
-
-**Menghosting sendiri.** Remote dan broker relay bersifat open source di repo
-ini: aplikasi ponsel (`apps/cc_remote`, PWA web Flutter yang dapat Anda deploy ke
-Cloudflare Pages melalui `wrangler.jsonc`-nya, ke image nginx `docker/cc_remote`,
-atau ke host statis mana pun dengan HTTPS — service worker dan IndexedDB
-dibatasi oleh konteks aman) dan relay (`apps/cc_signaling_server`, biner Dart
-stateless tunggal yang tidak menyimpan data aplikasi apa pun dan tidak dapat
-mendekripsi catatan terenkripsi atau melihat rahasia pemasangan). Namun ia tetap
-melihat IP, pengenal perutean, ukuran, dan waktu, serta dapat membuang lalu
-lintas. Lihat README masing-masing untuk langkah build dan menjalankannya.
+- Klien desktop atau web yang terhubung ke server Anda dan ruang kerja yang sudah disiapkan. Ponsel yang sudah dipasangkan tidak dapat memasangkan atau mencabut perangkat.
+- Server dapat dijangkau dari perangkat yang Anda pasangkan. Pada jaringan yang sama ini langsung berfungsi; dari jarak yang lebih jauh, relay membawa lalu lintasnya. Jika panel menjawab **Tidak dapat dijangkau**, bukan QR atau kredensial, publikasikan jalur terlebih dahulu: **Bagikan server ini** di **Pengaturan → Server → Koneksi & status**, atau `--public-url` milik server (lihat [Jalankan server headless](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/)).
+- Untuk ponsel: tidak ada yang perlu diinstal. QR membuka aplikasi web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) secara bawaan, atau salinan Anda sendiri dari image `cc-remote`).
 
 ## Langkah 1: Buka panel pemasangan
 
-Buka **Pengaturan → Anda → Perangkat Anda**. Bagian **Perangkat Anda**
-mencantumkan klien yang dipasangkan ke akun Anda di server ini. (Pemilik server
-melihat setiap perangkat di server; semua orang lain hanya melihat perangkatnya
-sendiri.)
+Buka **Pengaturan → Anda → Perangkat Anda**. Daftar ini mencantumkan klien yang dipasangkan ke akun Anda di server ini.
 
 ## Langkah 2: Pasangkan klien baru
 
@@ -41,66 +24,27 @@ saya"), pilih jenisnya — **Peramban web**, **Aplikasi desktop**, atau
 **Ponsel** — lalu klik **Pasangkan**.
 
 - Untuk **ponsel**, kode QR akan muncul. Pindai dengan kamera ponsel, atau salin tautannya dan buka di peramban mana pun. Tautan ini mengarahkan aplikasi Remote ke server Anda dan membawa kredensialnya.
-- Untuk **peramban** atau **desktop**, salin tautan yang ditampilkan (atau id perangkat dan kunci pemasangan) ke klien baru. Buka tautan itu di peramban, atau tempelkan ke **Tempel tautan pairing** di aplikasi desktop. Jika dipasangkan dari desktop, tautan dibuat dari URL server itu sendiri, sehingga hanya muncul jika server memiliki URL yang dapat dijangkau perangkat lain.
+- Untuk **peramban** atau **desktop**, salin tautan yang ditampilkan (atau id perangkat dan kunci pemasangan) ke klien baru sebagai gantinya. Buka tautan di peramban, atau tempelkan ke **Tempel tautan pairing** di aplikasi desktop.
 
-QR ponsel dan tautan yang dicetak `cc_server pair --client-url` di CLI adalah
-**muatan yang berbeda dan tidak dapat dipertukarkan**: tautan CLI mengisi
-dialog koneksi klien web atau ditempelkan ke aplikasi desktop, sedangkan QR ini membawa deskriptor koneksi lengkap
-server dan sidik jari identitas untuk PWA Remote.
-
-Di sisi ponsel, membuka tautan pemasangan tidak memasangkan secara diam-diam.
-Remote menampilkan nama yang diumumkan server dan meminta Anda mengonfirmasi
-sebelum menyimpan apa pun. Periksa sidik jari di QR terhadap sumber tepercaya:
-mengonfirmasi nama yang belum terverifikasi atau QR palsu tidak membuktikan bahwa
-server itu milik Anda. Klien menyematkan identitas bertanda tangan dan menolak
-sidik jari yang berubah pada koneksi berikutnya.
+Ponsel meminta **Hubungkan ke server ini?** sebelum menyimpan apa pun. Periksa sidik jari server dengan sumber tepercaya sebelum Anda mengonfirmasi.
 
 :::caution[QR yang dipindai langsung memberikan akses]
-Tidak ada langkah menunggu-lalu-menyetujui: perangkat yang dibuat langsung aktif
-sejak saat dibuat dan gerbang koneksi hanya memeriksa bahwa kredensialnya aktif
-dan belum kedaluwarsa. Perlakukan QR dan kunci pemasangan seperti kata sandi,
-lalu cabut apa pun yang tidak ingin Anda berikan. Sesi klien langsung maupun
-melalui relay sama-sama memerlukan enkripsi ujung ke ujung; tidak ada RPC teks polos.
+Tidak ada langkah persetujuan: perangkat yang dibuat aktif sejak saat dibuat. Perlakukan QR dan kunci pemasangan seperti kata sandi, dan cabut apa pun yang tidak ingin Anda berikan.
 :::
+
+Untuk menggunakan ponsel dari sini seterusnya, lihat [Gunakan Control Center di ponsel Anda](/id-ID/panduan-pengguna/panduan-praktis/gunakan-ponsel/).
 
 ## Kelola perangkat yang dipasangkan
 
-Dari **Pengaturan → Anda → Perangkat Anda**, Anda dapat:
+Dari **Pengaturan → Anda → Perangkat Anda** Anda dapat **Ganti nama** perangkat atau **Cabut** perangkat yang tidak lagi Anda percaya, misalnya ponsel yang hilang. Mencabut akan menghentikan sesi aktifnya dalam hitungan detik dan tidak dapat dibatalkan; pasangkan perangkat itu lagi untuk memulihkannya.
 
-- **Ganti nama** perangkat
-- **Cabut** perangkat yang tidak lagi Anda percayai. Pencabutan menghancurkan kredensialnya dan memutus sesi aktifnya dalam hitungan detik, sehingga perangkat gagal secara tertutup saat menyambung kembali
-
-Mencabut adalah langkah yang tepat untuk ponsel yang hilang atau diganti. Dari
-sudut pandang perangkat, tindakan ini langsung berlaku dan tidak dapat
-dibatalkan.
-
-Kredensial yang dibuat dari panel ini dibatasi waktu: kredensial kedaluwarsa 30
-hari setelah diterbitkan dan gerbang koneksi menolaknya secara tertutup setelah
-itu. Kredensial yang dibuat dengan `cc_server pair` di baris perintah juga kedaluwarsa dengan cara yang sama; jalankan `pair` lagi
-untuk menerbitkan yang baru, dan cabut secara manual saat mesin yang
-dituju sudah tidak digunakan lagi.
-
-## Beralih ruang kerja dari ponsel
-
-Ponsel yang dipasangkan dapat beralih antar-ruang kerja secara independen dari
-desktop. Ponsel mengirimkan ruang kerja pada setiap panggilan dan server
-memeriksa keanggotaan serta peran Anda di ruang kerja tersebut pada setiap
-panggilan — sehingga ponsel hanya menjangkau ruang kerja yang Anda ikuti dan
-beralih di sana tidak pernah mengubah apa yang ditampilkan desktop.
-
-Sesi ponsel juga dibatasi pada daftar izin kecil berisi alat yang banyak
-membaca: ponsel dapat menampilkan daftar dan membaca tiket, agen, space, pesan,
-dan artikel umpan berita, serta dapat memperbarui atau menetapkan tiket,
-mengirim pesan di sebuah space, dan menandai artikel sebagai sudah dibaca atau
-disimpan. Apa pun di luar kumpulan itu ditolak sebelum mencapai dispatcher
-server.
+Kredensial kedaluwarsa 30 hari setelah diterbitkan, baik dibuat di sini maupun dengan `cc_server pair`. Pasangkan lagi untuk menerbitkan yang baru.
 
 ## Panduan terkait
 
+- [Gunakan Control Center di ponsel Anda](/id-ID/panduan-pengguna/panduan-praktis/gunakan-ponsel/)
 - [Jalankan server headless](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/): agar server dapat dijangkau sejak awal
 - [Hubungkan ke server jarak jauh](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-server-jarak-jauh/): arahkan klien lengkap ke server tersebut
-- [Gunakan space](/id-ID/panduan-pengguna/panduan-praktis/space/): hal yang paling sering Anda lakukan dari ponsel
-- [Buat dan kelola tiket](/id-ID/panduan-pengguna/panduan-praktis/kelola-tiket/): pilah tiket saat dalam perjalanan
 
 ## Konsep terkait
 

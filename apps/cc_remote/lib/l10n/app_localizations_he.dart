@@ -2537,6 +2537,18 @@ class AppLocalizationsHe extends AppLocalizations {
   String get permissionHostExecution => 'הרצת פקודות במארח';
 
   @override
+  String get permissionControlPlaneWrite => 'שינוי מרחבים, שיחות והרצות';
+
+  @override
+  String get permissionControlPlaneDelete => 'מחיקת מרחבים, צינורות והרצות';
+
+  @override
+  String get permissionAutomationChange => 'שינוי צינורות, טריגרים ותזמונים';
+
+  @override
+  String get permissionRunStart => 'הפעלת הרצות במרחבים ובצינורות אחרים';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'תוקף הכניסה שלכם ל-$provider פג. היכנסו שוב.';
   }

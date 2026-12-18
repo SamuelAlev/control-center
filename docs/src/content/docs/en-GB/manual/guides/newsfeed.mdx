@@ -3,18 +3,12 @@ title: Curate your newsfeed
 description: Add and manage RSS/Atom feeds, read articles with content blocking and know that your feeds follow you across every workspace.
 dateModified: 2026-09-19
 slug: en-GB/manual/guides/newsfeed
-sourceHash: c1da09f77eb9fd8d38fdc707694d567a7c6a8cd0
+sourceHash: 87b862081b9fe017e565ffb0bd88849540cd475c
 ---
 
-This guide shows you how to shape the newsfeed: which sources it pulls, how
-articles are read and what content blocking does.
-
-:::caution[The newsfeed is per-user, not workspace-scoped]
-Feeds and articles belong to the signed-in user: your feed list, read state and
-bookmarks follow you into every workspace and to every device you sign in from,
-and no other user sees them. Feeds live in the server's global database, so the
-`/newsfeed` URL carries a workspace id only because every in-app route does.
-:::
+Your feeds, read state and bookmarks are yours alone: they follow you into
+every workspace and onto every device you sign in from, and no other member
+sees them.
 
 ## Read articles
 
@@ -23,15 +17,12 @@ and no other user sees them. Feeds live in the server's global database, so the
 3. Narrow the list with the search box or the source picker
 4. Toggle between the magazine grid and the dense list with the layout buttons
 
-Opening an article marks it read. Use **Mark all as read** in the page header —
-it appears only while something is unread — to clear the backlog in one go and
-the bookmark control on a card to save one for later.
-
-The layout choice persists across launches.
+Opening an article marks it read. **Mark all as read** in the page header clears
+the backlog; the bookmark control on a card saves one for later.
 
 ## Add a feed
 
-1. Open **Settings → You → General** (the settings icon in the newsfeed header
+1. Open **Settings → You → Newsfeed** (the settings icon in the newsfeed header
    opens it at **Newsfeed**)
 2. On the **Feeds** card, press **Add feed**
 3. Fill in a **name** and the **feed URL** (RSS or Atom)
@@ -43,75 +34,43 @@ Checkpoint: the feed appears in the **Feeds** list and its articles land after t
 first fetch. A URL that is already subscribed is refused with "A feed with this
 URL already exists."
 
-Fourteen feeds are seeded for every user on first use: Control Center, The Verge,
-TechCrunch, Hacker News, ByteByteGo, Product Hunt, TLDR AI, Import AI, The
-Pragmatic Engineer, Martin Fowler, Will Larson's Irrational Exuberance, The
-Engineering Manager, Lea Verou and CSS-Tricks.
+The server fetches feeds, so a feed on a private network or on the server's own
+machine is refused. Fourteen feeds are seeded for every user on first use.
 
 ## Manage feeds
 
-Each row in the **Feeds** list gives you three controls:
-
-| Control      | Effect                                                              |
-| ------------ | ------------------------------------------------------------------- |
-| Switch       | Disable the feed. A disabled row is dimmed and is no longer fetched |
-| Refresh icon | Fetch this one feed now                                             |
-| Bin icon     | Delete the feed, after a confirmation                               |
-
-**Refresh all** at the top of the list fetches every enabled feed.
-
-A feed's subtitle shows its description and how long ago it was fetched; a feed
-that failed shows the error in its place, in warning colour.
+Each row in the **Feeds** list has a switch to stop fetching it, a refresh icon
+and a delete icon. **Refresh all** fetches every enabled feed; otherwise the
+server fetches them every 30 minutes. A feed whose last fetch failed shows the
+error under its name.
 
 There is no edit affordance — to change a feed's name, URL or user agent, delete
 it and add it again.
 
-Fetching runs entirely on the server: once per user at boot (and on first use
-for accounts created later), then every 30 minutes.
-
 ## Block ads and trackers in the reader
 
-1. In Settings → You → General, under Newsfeed, find **Reader preferences**
+1. In Settings → You → Newsfeed, find **Reader preferences**
 2. Leave **Open articles in app** on to use the built-in reader, or turn it off to
    hand articles to your system browser
 3. Leave **Block ads, trackers & cookie banners** on
 
-Blocking is on by default. The embedded reader is macOS and Windows only: on
-the web build and on Linux the system browser _is_ the reader and an article
-opens there (a new tab on web). On web the blocking toggle, **Filter lists**
-card and **Trusted sites** card are shown but cannot be changed, and each says that content blocking works in the desktop app. With blocking turned off, the two cards stay in view the same way and say to turn it on.
+Blocking is on by default. The built-in reader exists only in the desktop app on
+macOS and Windows; on Linux and on the web an article opens in your browser,
+without blocking.
 
-The in-app reader does not reformat the article. It renders the publisher's page
-in an embedded webview and suppresses ads, trackers and cookie banners using
-cached filter lists.
-
-### Check or update the filter lists
-
-The **Filter lists** card shows how many cookie-hiding, ad-hiding and
-network-block rules are loaded, plus the tracking parameters it strips and when
-the lists were last updated. Press **Check for updates** to refresh them.
-
-Sources are EasyList, i-dont-care-about-cookies, Fanboy Cookiemonster, several
-uBlock Origin lists and uBO's tracking-parameter list. Until a download succeeds
-the card labels the lists as bundled defaults that were never updated — ad,
-cookie and network rule counts stay at zero; tracking-parameter stripping still
-uses a built-in default set.
+The **Filter lists** card shows how many rules are loaded and when the lists
+were last updated. Press **Check for updates** to refresh them.
 
 ### Allowlist a site
 
 Some sites break under blocking.
 
-1. In Settings → You → General, under Newsfeed, go to **Trusted sites**
+1. In Settings → You → Newsfeed, go to **Trusted sites**
 2. Press **Add trusted site** and enter the domain
 
 Blocking is skipped there.
 
 ## Troubleshooting
-
-### A feed I added shows up in another workspace
-
-Expected. The newsfeed is per-user, not per-workspace — your feeds follow you
-everywhere you are signed in. See the caution at the top.
 
 ### A feed row shows an error instead of a description
 

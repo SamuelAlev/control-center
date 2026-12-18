@@ -2,22 +2,11 @@
 title: Odešlete review agenty
 description: Odešli specializované review agenty na PR z obrazovky PR, nástrojem MCP nebo krokem pipeline.
 slug: cs-CZ/prirucka/navody/odeslani-review-agentu
-sourceHash: def87f6cdf6e7c0060f5a8435dc46e8ace44eca0
+sourceHash: 6c91cc02cbb13f138088dd223e597e70355c2db5
 ---
 
-Tenhle návod ukazuje, jak odeslat review agenty na kontrolu pull requestu.
-
-## Z obrazovky PR
-
-1. Otevři PR a přejdi na jeho záložku **Přehled**
-2. Otevři rozbalovací nabídku ⋯ a zvol **Zeptat se AI**
-
-Tím se spustí předpřipravená pipeline `pr_review`. Otevře prostor kontroly
-daného PR a odešle recenzenty podle úrovně kontroly pracovního prostoru, ve
-výchozím stavu tři (předpřipravené agenty **qa**, **architect** a
-**engineer**). Pak vedoucí agent jejich výstupy složí. Role na téhle cestě
-nevybíráš. Když chceš určit, které role poběží a na které soubory se každá
-podívá, použij níže nástroj MCP nebo krok pipeline.
+**Zeptat se AI** v nabídce PR spustí recenzenty, které vybere úroveň revize; viz
+[Použijte revizi s AI](/cs-CZ/prirucka/navody/ai-kontrola/). Chceš-li vybrat role a soubory, které každá čte, použij nástroj MCP nebo krok pipeline níže.
 
 ## Přes nástroj MCP `dispatch_reviewers`
 
@@ -34,21 +23,13 @@ dispatch_reviewers(
 )
 ```
 
-`space_id`, `workspace_id` a `reviewers` jsou povinné. Každá specifikace
-recenzenta bere `role`, volitelný glob souborů `scope` a `prompt_override`,
-který nahradí výchozí zadání. Volitelná `concurrency` (1–8) omezí počet
-paralelních odeslání. Když ji vynecháš, platí nastavení `review_concurrency`
-pracovního prostoru (výchozí 3, v Nastavení → Pracovní prostor → Obecné).
+`space_id`, `workspace_id` a `reviewers` jsou povinné. Každá specifikace recenzenta bere `role`, volitelný glob souborů `scope` a `prompt_override`, který nahradí výchozí zadání. Volitelná `concurrency` (1–8) omezí počet paralelních odeslání; když ji vynecháš, platí nastavení **Souběh kontrol** pracovního prostoru (výchozí 3, nastavuje se v **Nastavení → Pracovní prostor → Obecné**).
 
-Nástroj se vrátí hned, se seznamy `dispatched` a `unmatched`. Každý odeslaný
-recenzent se do prostoru přidá jako účastník, ohlásí se systémovou zprávou a
-odešle se se svým zadáním. Zjištění se v tom prostoru objeví jako zprávy
-`review_node`.
+Každá role připadne agentovi pracovního prostoru, jehož dovednosti, název nebo jméno nejlépe sedí, přičemž dovednosti se počítají nejvíc. Role, na kterou žádný agent nesedí, se vrátí v seznamu `unmatched` nástroje místo toho, aby se odeslala.
 
 ## Z kroku pipeline
 
-Otevři **Nastavení → Pracovní prostor → Šablony pipeline**, otevři šablonu a
-pak:
+Otevři **Nastavení → Pracovní prostor → Pipelines**, otevři pipeline a pak:
 
 1. Z knihovny uzlů přidej uzel **Reviewer (prompt)**
 2. Vyber agenta, kterého odešleš, a napiš prompt recenzenta. Pro výstupy
@@ -57,80 +38,28 @@ pak:
 3. Nastav výstupní klíč (výchozí `reviewer_findings`), aby navazující kroky
    mohly zjištění číst
 
-Krok agenta odešle a pozastaví se, dokud ten běh neskončí. Engine pak uloží
-payload `submit_output` daného běhu do stavu pipeline pod výstupní klíč uzlu.
-(Popis v knihovně uzlů pořád říká, že krok čeká na volání `complete_task`. Ten
-nástroj neexistuje, ten text ignoruj.)
-
-Rozvětvení uděláš tak, že několik uzlů recenzentů napojíš na stejný předchozí
-krok a jejich výstupy složíš uzlem **Consolidate (join)**.
-
-Editor znovu napojí skrytý terminál na každý dosažitelný konec, takže uzel
-přidaný za předpřipravený **Step** pořád doběhne. Uzly rozvětvení napojené na
-stejný předchozí krok běží paralelně.
+Rozvětvení uděláš tím, že několik uzlů recenzentů napojíš na stejný předchozí krok; běží paralelně. Jejich výstupy sloučíš uzlem **Consolidate (join)**.
 
 ## Automatické odeslání u nového PR
 
 Aby se pipeline kontroly spouštěla sama:
 
-1. Otevři šablonu v **Nastavení → Pracovní prostor → Šablony pipeline**
-2. Ze sekce **Spouštěče** v knihovně uzlů přetáhni na plátno **PR zveřejněn**
-   nebo **Otevřen externí PR** (nebo ho vyber ze zástupné dlaždice **Přidat
-   spouštěč**)
-3. Vyber nový uzel, v jeho inspektoru zapni **Zapnuto** a pak zapni i šablonu
+1. Otevři pipeline v **Nastavení → Pracovní prostor → Pipelines**
+2. Ze sekce Spouštěče v knihovně uzlů přetáhni na plátno **Otevřen externí PR**
+   nebo **PR zveřejněn** (nebo ho vyber ze zástupné dlaždice **Přidat spouštěč**)
+3. Vyber nový uzel, v jeho inspektoru zapni **Zapnuto** a pak
+   zapni i pipeline
 
-Rozhodují tu dvě události a nejsou zaměnitelné:
+Ty dva spouštěče nejsou zaměnitelné:
 
-| Událost                | Kdy se spustí                                                                                                        | Klíče payloadu                                                                 |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `PullRequestPublished` | PR se otevře **přes Control Center**, na ploše pro sestavení PR, nebo ho otevře agent voláním `pr_lifecycle.publish` | `pr_id`, `workspace_id`, `repo_owner`, `repo_name`                             |
-| `ExternalPrDetected`   | Služba dotazování PR najde PR otevřený přímo na GitHubu                                                              | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
+| Spouštěč               | Spustí se, když                                                                           | Klíče payloadu                                                                 |
+| ---------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **Otevřen externí PR** | Služba dotazování PR zjistí nový otevřený pull request na propojeném repozitáři                        | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
+| **PR zveřejněn** | PR se otevře **přes Control Center**, na ploše pro sestavení PR, nebo ho otevře agent | `pr_id`, `workspace_id`, `repo_owner`, `repo_name`                             |
 
-PR otevřený na github.com událost `PullRequestPublished` nikdy nevyvolá, takže
-šablona napojená jen na ni ho neuvidí. `PullRequestPublished` navíc nenese
-`pr_number`. Krok, jehož skript nebo prompt sahá na `{{pr_number}}`, musí
-dostat data z `ExternalPrDetected`, nebo z ručního běhu, který hodnotu dodá.
+**PR zveřejněn** nemá `repo_full_name` ani `pr_number`, takže výchozí pipeline `pr_review` a každý krok, jehož prompt používá `{{pr_number}}`, potřebuje **Otevřen externí PR**, nebo ruční spuštění, které je doplní.
 
-Kontrolní bod: po zapnutí otevři **Pipelines** a ověř, že se u dalšího
-odpovídajícího PR objeví běh. Šablona ponechaná vypnutá nechá spouštěč
-vystřelit do prázdna. Engine vypnutou šablonu odmítne a vrátí se, aniž by běh
-spustil.
-
-## Jak se role páruje s agentem
-
-`dispatch_reviewers` ohodnotí každého agenta v pracovním prostoru proti
-každému požadovanému popisku role, bez rozlišení velikosti písmen:
-
-| Shoda                                | Skóre |
-| ------------------------------------ | ----- |
-| Skill obsahující popisek role        | +3    |
-| Titul obsahující popisek role        | +2    |
-| Jméno agenta obsahující popisek role | +1    |
-
-Skóre se sčítají a vyhrává nejvyšší součet. Při shodě to je první nalezený
-kandidát. Když žádný kandidát nezíská víc než nulu, specifikace se vrátí v
-seznamu `unmatched` a neodešle se. Role, kterou nikdo neodpovídá, se nahlásí a
-tiše se nepřeskočí.
-
-## Prostor kontroly
-
-PR má právě **jeden** prostor kontroly, ne jeden na každého recenzenta. Vzniká
-idempotentně voláním `pr.ensureSpace`, s PR je svázaný přes
-`ReviewSpaceAssociation` a připraví se na head ref daného PR. Každý odeslaný
-recenzent se do toho prostoru přidá a zapíše tam zjištění `review_node`. Díky
-tomu jdou zjištění porovnat a vedoucí agent mezi nimi dojde ke shodě.
-
-## Sleduj odeslání
-
-Každý odeslaný recenzent dostane vlastní `AgentRunLog`. Průběh sleduj tady:
-
-- V **prostoru kontroly**, kam zjištění přicházejí živě
-- Na záložce **Kontrola** daného PR, která ukazuje lištu stavu kontroly a
-  verdikt
-- V **Observabilita → Živé** (`/workspaces/:id/observability`): seznam agentů
-  se stavem každého běhu, průběžně běžícím časem, zásuvkou s přepisem a
-  ovládáním **Ukončit agenta**. Klávesová zkratka na to není. Dostaneš se tam
-  z patičky postranního panelu.
+Kontrola: po zapnutí otevři **Pipelines** a ověř, že se u další odpovídající PR objeví běh.
 
 ## Související návody
 

@@ -53,7 +53,37 @@ class McpToolBridge extends HarnessTool {
     this.hiddenScopeParams = const {},
     this.runLogId,
     this.mcpServers = McpServerGrant.none,
+    this.actingUserId,
+    this.runScope,
   });
+
+  /// The run's own scope, for describing a call on an approval card before
+  /// the call runs ([describeApproval]): the gate asks outside [execute], so
+  /// no tool context is at hand. Null outside a run; the card then keeps the
+  /// generic copy.
+  final McpCallScope? runScope;
+
+  @override
+  Future<({String title, String detail})?> describeApproval(
+    Map<String, dynamic> args,
+  ) async {
+    final scope = runScope;
+    if (scope == null) {
+      return null;
+    }
+    final payload = await mcpTool.describeForApproval(
+      _withScope(args, scope),
+      scope,
+    );
+    return payload == null
+        ? null
+        : (title: payload.title, detail: payload.detail);
+  }
+
+  /// The member the run acts for, carried in the attested scope so a tool
+  /// that changes Control Center itself acts with that person's authority.
+  /// Null for a run nobody is accountable for.
+  final String? actingUserId;
 
   /// The wrapped Control Center MCP tool.
   final McpTool mcpTool;
@@ -164,6 +194,7 @@ class McpToolBridge extends HarnessTool {
       attested: true,
       mcpServers: mcpServers,
       runLogId: runLogId,
+      actingUserId: actingUserId,
     );
     final missingScope = scope.firstMissing(mcpTool.requiredScopeKeys);
     if (missingScope != null) {

@@ -2,11 +2,11 @@
 title: Rigs
 description: Chaque surface, backend, verbe d’action, état de cycle de vie, port, valeur par défaut et contrat d’un rig — le catalogue factuel complet.
 slug: fr-FR/manuel/reference/rigs
-sourceHash: cd28747fa0c00558983cb4c8603e6a09a0c2f74a
+sourceHash: 8e336346711f6eeccbf187e8ddafdca50ee890be
 ---
 
-Des faits uniquement. Pour le modèle qui les sous-tend, consultez [Rigs et
-enceintes](/fr-FR/manuel/concepts/rigs/) ; pour ouvrir une machine, suivez [le
+Pour le modèle qui les sous-tend, consultez [Rigs et
+enceintes](/fr-FR/manuel/concepts/rigs/) ; pour ouvrir une machine, suivez [le
 guide](/fr-FR/manuel/guides/utiliser-rigs/).
 
 ## Surfaces et backends
@@ -21,10 +21,7 @@ guide](/fr-FR/manuel/guides/utiliser-rigs/).
 | Fenêtre d’application | Les fenêtres d’une application de bureau lancée depuis un environnement, via le système | Fenêtre de l’hôte | `host-window` | **Non** — l’application s’exécute sur l’hôte avec les accès de l’utilisateur du serveur |
 | Environnement | La pile compose et les tâches d’un [environnement](/fr-FR/manuel/guides/environnements/) en placement `rig` | microVM | `smolvm` | Oui |
 
-Le terminal et la surface `computer_use` partagent la valeur de surface
-`computer` ; le terminal se distingue par son marqueur d’image exec et n’est
-jamais réutilisé comme bureau pilotable (et inversement). Une conversation
-réutilise une seule machine terminal.
+Une conversation réutilise une seule machine terminal. Un rig de fenêtre d’application s’ouvre sur une application en cours d’exécution, sans étape de démarrage, et le fait de le fermer laisse l’application en cours d’exécution.
 
 ## Moteurs de navigateur
 
@@ -34,29 +31,14 @@ réutilise une seule machine terminal.
 | Firefox | `firefox` | WebDriver BiDi | Images fixes par interrogation (BiDi n’a pas de screencast), plafonnées à 6 fps | JPEG |
 | WebKit | `webkit` | W3C WebDriver (classique) | Images fixes par interrogation, transcodées par le ffmpeg de l’hôte | PNG |
 
-Un rig exécute **un seul** moteur pendant toute sa vie. Une conversation peut
-contenir un rig **par moteur**, ce qui rend possible une comparaison côte à
-côte : ouvrir « Firefox (VM) » à côté de « Chromium (VM) », c’est deux
-machines, et fermer l’une laisse l’autre en marche.
+Un rig exécute **un seul** moteur pendant toute sa durée de vie. Une conversation peut détenir un rig **par moteur** ; en fermer un laisse les autres en cours d’exécution. Passez `engine` à `rig_open` ou à l’outil `browser_use`. Un nom inconnu est refusé plutôt que remplacé par une valeur par défaut.
 
-Passez `engine` à `rig.open` ou à l’outil `browser_use`. Un nom inconnu est
-refusé plutôt que remplacé par la valeur par défaut — demander un navigateur
-et en obtenir silencieusement un autre répond à une question de compatibilité
-par une mauvaise réponse.
+Limites propres à chaque moteur :
 
-Limites propres à chaque moteur, énoncées plutôt que contournées :
-
-- **Firefox** n’a pas de rechargement contournant le cache (il rejette
-  d’emblée `ignoreCache` de BiDi), si bien qu’un rechargement forcé est un
+- **Firefox** n’a pas de rechargement contournant le cache, si bien qu’un rechargement forcé est un
   rechargement normal.
-- **WebKit** n’a pas non plus de rechargement contournant le cache, ni de
-  flux de console (la sortie est capturée en interceptant `console.*` après
-  chaque navigation, si bien que tout ce qui est journalisé pendant le
-  chargement est manqué — chaque extraction de console le dit), et a besoin
-  de `ffmpeg` sur l’hôte pour sa vue en direct.
-- **Ni l’un ni l’autre** n’expose d’arbre d’accessibilité de la plateforme via
-  son protocole, si bien que `extract (a11y)` renvoie une approximation
-  dérivée du DOM, étiquetée comme telle.
+- **WebKit** n’a pas non plus de rechargement contournant le cache, ne capte pas la sortie de console journalisée avant la fin du chargement d’une page (chaque extraction de console le signale), et a besoin de `ffmpeg` sur l’hôte pour sa vue en direct.
+- **Ni l’un ni l’autre** n’expose d’arbre d’accessibilité de la plateforme, si bien que `extract (a11y)` renvoie une approximation dérivée du DOM, étiquetée comme telle.
 - **Ni l’un ni l’autre** ne peut recevoir un vrai dépôt de fichiers ; un champ
   de fichier peut toujours être pointé vers des chemins à l’intérieur de la
   machine.
@@ -65,56 +47,27 @@ Limites propres à chaque moteur, énoncées plutôt que contournées :
 
 | Surface | Image | Récupération |
 | --- | --- | --- |
-| Terminal | `ubuntu:24.04`, épinglée par empreinte | Automatiquement au premier démarrage, via le réseau filtré de la machine elle-même |
-| Navigateur (Chromium, Firefox, WebKit) | `debian:trixie-slim`, épinglée par empreinte, plus les paquets propres au moteur | Automatiquement au premier démarrage, puis mise en cache comme pack préchauffé |
-| Ordinateur | Une image de bureau qcow2 avec Chromium, Firefox, WebKit et le même socle d’outils CLI de type runner hébergé par GitHub que celui préchauffé par le terminal | **Importer** sous Paramètres → Serveur → Rigs (téléchargements épinglés par somme de contrôle lorsqu’ils sont publiés) |
+| Terminal | `ubuntu:26.04`, épinglée par empreinte | Automatiquement au premier démarrage, via le réseau filtré de la machine elle-même |
+| Navigateur (Chromium, Firefox, WebKit) | `debian:trixie-slim`, épinglée par empreinte, plus les paquets propres au moteur (`chromium`, `firefox-esr` ou `webkit2gtk-driver`) | Automatiquement au premier démarrage, puis mise en cache comme pack préchauffé |
+| Ordinateur | Une image de bureau qcow2 avec XFCE, Chromium, Firefox, WebKit et le même socle d’outils CLI de type runner hébergé par GitHub que celui préchauffé par le terminal | **Télécharger** ou **Importer** sous Paramètres → Serveur → Rigs (téléchargements épinglés par somme de contrôle lorsqu’ils sont publiés) |
 | Android | Les images système de Google | Via le SDK Android |
-| iOS | Un runtime Xcode Simulator et un WebDriverAgent épinglé par somme de contrôle | Runtime via Xcode ; pont d’automatisation depuis Paramètres → Serveur → Rigs |
+| iOS | Un runtime Xcode Simulator et un WebDriverAgent épinglé par somme de contrôle | Runtime via Xcode ; pont d’automatisation depuis Paramètres → Serveur → Rigs (propriétaire du serveur) |
 
-Après le premier démarrage de chaque type de microVM, le serveur met en cache
-une copie pré-extraite dans le répertoire de données et démarre toutes les
-machines suivantes à partir d’elle — y compris des images préchauffées dont
-les paquets sont déjà installés. Le terminal préchauffe un socle d’outils CLI
-de type runner hébergé par GitHub (`git`, `gcc`, `python3`, `jq`, `rsync`,
-les outils d’archivage et le reste du socle apt ; ni Docker ni les caches
-d’outils par langage). Le qcow2 Ordinateur intègre ces mêmes noms d’outils
-CLI au moment de la construction de l’image, aux côtés de XFCE et des trois
-navigateurs. Chaque navigateur préchauffe son moteur. Les trois moteurs
-partagent une base Debian mais ne partagent jamais un pack : le cache est
-indexé sur l’image, le moteur **et** une révision audio
-(`audio-v1-<engine>`), car une machine préchauffée pour un moteur — ou avant
-que PulseAudio et ffmpeg ne fassent partie de la charge de travail — ne
-contient rien de l’autre. Le pack du terminal est indexé sur une révision
-d’outillage (`tools-v1`) pour la même raison : un pack préchauffé avant que le
-compilateur ne fasse partie de l’image ne doit pas servir une machine censée
-en avoir un.
+Après le premier démarrage de chaque type de microVM, le serveur met en cache une copie pré-extraite, avec les paquets déjà installés, sous le répertoire de données, et démarre ensuite chaque machine suivante à partir de celle-ci. Le terminal préchauffe un jeu d’outils CLI de type runner hébergé par GitHub (`git`, `gcc`, `python3`, `jq`, `rsync`, les outils d’archivage et le reste du socle apt ; ni Docker ni les caches de langages). Chaque navigateur préchauffe son moteur et accède aux archives Debian (`deb.debian.org`, `security.debian.org`, `cloudfront.debian.net`) pendant son installation. Chaque moteur a son propre pack.
 
-Il n’existe aucune image d’automatisation préconstruite qui vaille la peine
-d’être reprise — le `chromedp/headless-shell` de Chromium compile ALSA et
-PulseAudio hors du binaire, il ne peut donc jamais émettre de son ; la seule
-image Firefox maintenue fait 33× la taille de la base Debian et ne fournit
-toujours pas `socat` ; il n’existe aucune image WebKit maintenue. Chaque
-moteur s’installe donc au premier démarrage (`chromium`, `firefox-esr` ou
-`webkit2gtk-driver`) et atteint les archives Debian (`deb.debian.org`,
-`security.debian.org`, `cloudfront.debian.net`) pour ce faire. Chromium est
-le binaire de la distribution, lancé sous la forme `chromium --headless=new`.
+Une image de bureau importée doit avoir été construite par `scripts/rigs/build_image.sh` assez récemment pour prendre en charge le presse-papiers ; une image plus ancienne répond aux demandes de presse-papiers et de fichiers par une erreur qui demande de la reconstruire.
 
-### Images personnalisées par espace de travail
+### Paramètres par espace de travail
 
-| Clé de réglage | Remplace |
-| --- | --- |
-| `rigs.smolvm.execImage` | L’image du Terminal (VM) |
-| `rigs.smolvm.browserImage` | L’image du Navigateur Chromium (VM) |
+Défini par un administrateur de l’espace de travail sous Paramètres → Serveur → Rigs. Les nouvelles machines prennent en compte une modification ; celles en cours d’exécution conservent la configuration avec laquelle elles ont démarré.
 
-Écrite via le magasin de réglages d’espace de travail réservé aux
-administrateurs (Paramètres → Serveur → Rigs → Images personnalisées (cet
-espace de travail)). La valeur doit être une référence de registre — les
-chemins locaux, les archives et les chaînes ressemblant à des options sont
-refusés, à la saisie comme au démarrage. Une valeur stockée invalide est
-ignorée avec un message explicite, et l’image par défaut démarre à la place.
-Le registre de l’image elle-même (ainsi que les CDN d’objets associés connus
-pour Docker Hub, GHCR, Quay, GitLab et GCR) est admis par la porte de sortie
-réseau pour le tirage.
+| Clé du réglage | Section | Valeur |
+| --- | --- | --- |
+| `rigs.smolvm.execImage` | Images personnalisées (cet espace de travail) | L’image du Terminal (VM) |
+| `rigs.smolvm.browserImage` | Images personnalisées (cet espace de travail) | L’image du Navigateur Chromium (VM) |
+| `rigs.browser.egressHosts` | Sortie réseau du navigateur (cet espace de travail) | Jusqu’à 100 hôtes supplémentaires que le navigateur peut joindre : un hôte exact (`api.example.com`) ou un joker de sous-domaine (`*.example.com`) |
+
+La valeur doit être une référence de registre : les chemins locaux, les archives et les chaînes ressemblant à des options sont refusés, à la saisie comme au démarrage. Une valeur stockée invalide est ignorée, et l’image par défaut démarre à la place. Le registre de l’image elle-même (ainsi que les CDN d’objets associés connus pour Docker Hub, GHCR, Quay, GitLab et GCR) est admis par la porte de sortie réseau pour le tirage. Les entrées de sortie réseau invalides sont écartées.
 
 **Contrat de l’image Terminal** — `bash` présent ; `git`, `curl`, `socat`
 préinstallés *ou* une base apt Debian/Ubuntu (l’enceinte installe ces trois
@@ -122,26 +75,7 @@ outils plus un socle d’outils CLI de type runner hébergé par GitHub au premi
 démarrage : compilateurs, Python 3, `jq`, outils d’archivage, `rsync`. Les
 caches d’outils par langage et Docker ne sont pas installés).
 
-**Contrat de l’image Navigateur** — une base apt Debian/Ubuntu (ou les
-paquets déjà installés) avec `bash` et `socat`, plus un binaire `chromium` que
-le serveur lance lui-même sous la forme `chromium --headless=new`, avec
-DevTools sur la boucle locale de l’invité `9223`, relayé vers le port invité
-`9222`. PulseAudio et ffmpeg sont installés au premier démarrage pour la voie
-audio. Ne construisez pas `FROM chromedp/headless-shell` : le `headless.gn`
-amont compile ALSA et PulseAudio hors du binaire, celui-ci ne peut donc pas
-émettre de son. La surcharge ne s’applique **qu’aux rigs Chromium** — la
-commande de charge de travail qu’elle démarre est celle de Chromium, et la
-confier à Firefox ou WebKit lancerait un binaire absent. Un rig Firefox ou
-WebKit l’ignore avec un message explicite et démarre son image épinglée.
-
-**Ports d’automatisation** — chaque machine navigateur transfère exactement un
-port de boucle locale de l’hôte vers le port invité `9222`. Derrière ce port :
-les DevTools de Chromium et l’agent distant de Firefox se trouvent sur la
-boucle locale de l’invité `9223`, avec un relais `socat` devant (tous deux se
-lient à la boucle locale sans condition) ; le pilote de WebKit accepte un
-`--host` et se lie lui-même à la carte réseau de l’invité. Firefox valide en
-outre l’en-tête `Host` par rapport à son propre port, si bien que le client
-envoie l’autorité côté invité plutôt que celle qu’il a contactée.
+**Contrat de l’image Navigateur** — une base apt Debian/Ubuntu (ou les paquets déjà installés) avec `bash` et `socat`, plus un binaire `chromium` que le serveur lance lui-même sous la forme `chromium --headless=new`, avec DevTools sur la boucle locale de l’invité `9223`, relayé vers le port invité `9222`. PulseAudio et ffmpeg sont installés au premier démarrage pour la voie audio. Ne construisez pas `FROM chromedp/headless-shell` : ce binaire ne peut pas émettre de son. La surcharge s’applique **uniquement aux rigs Chromium** ; un rig Firefox ou WebKit l’ignore et démarre son image épinglée.
 
 ## Verbes d’action
 
@@ -163,111 +97,88 @@ celui-ci ; chaque capture d’écran indique la taille de l’écran. Les
 combinaisons de touches utilisent la notation X11 (`ctrl+s`, `alt+Tab`,
 `Return`).
 
-`clipboard_read` prend une `selection` : `clipboard` (ce que remplit ctrl+C,
-la valeur par défaut), `primary` (la sélection pour copie X11) ou `xdnd` (un
-glisser en cours). Un résultat vide est une réponse normale pour les trois.
-`clipboard_write` ne prend que `text` — les images et les fichiers passent par
-la voie des fichiers, car les arguments d’une action sont conservés dans le
-journal d’audit et les octets d’image n’y ont rien à faire. Le contenu du
-presse-papiers revient encadré comme donnée non fiable.
+`clipboard_read` prend une `selection` : `clipboard` (ce que remplit ctrl+C, la valeur par défaut), `primary` (la sélection pour copie X11) ou `xdnd` (un glisser en cours). Un résultat vide est une réponse normale pour les trois. `clipboard_write` ne prend que `text` ; les images et les fichiers passent par la voie des fichiers. Le contenu du presse-papiers revient encadré comme donnée non fiable.
 
 ### `browser_use`
 
-`navigate` (http/https uniquement), `reload` (`hard` facultatif),
-`stop_loading`, `click` (sélecteur ou coordonnée), `fill`, `type`, `key` (noms
-de touches DOM), `scroll`, `mouse_move`, `drag`, `left_mouse_down`,
-`left_mouse_up`, `extract`○ (`a11y` | `dom` | `console`), `screenshot`○
-(`full_page` facultatif), `set_viewport` (min 320×240), `history`, `wait_for`○
-(sélecteur, 0,1–30 s), `clipboard_read`○, `clipboard_write`.
+`navigate` (http/https uniquement), `reload` (`hard` facultatif), `stop_loading`, `click` (sélecteur ou coordonnée), `fill`, `type`, `key` (noms de touches DOM), `scroll`, `mouse_move`, `drag`, `left_mouse_down`, `left_mouse_up`, `extract`○ (`a11y` | `dom` | `console`), `screenshot`○ (`full_page` facultatif), `set_viewport` (min 320×240), `history`, `wait_for`○ (sélecteur, 0,1–30 s), `clipboard_read`○, `clipboard_write`, `evaluate` (exécute un script de 12 KiB au maximum dans la page et renvoie sa valeur), `tabs` (liste, ou bascule vers un onglet avec `tab_id`), `network` (les requêtes récentes de la page : méthode, URL, type et statut, jamais les en-têtes ni les corps ; `limit` de 1 à 200, 50 par défaut), `cookies_clear`, `permission_respond` (`request_id`, `allow` : répond à la demande d’autorisation d’un site).
 
-Le contenu de page extrait revient encadré comme donnée non fiable.
+Le contenu de page extrait revient encadré comme donnée non fiable. Le moteur Firefox commence l’enregistrement au premier appel `network`, et WebKit liste les requêtes sans méthode ni statut.
 
-Le navigateur n’a qu’un seul presse-papiers, donc `clipboard_read` ne prend
-pas de `selection`. Les deux verbes de presse-papiers exigent un **contexte
-sécurisé** : une page servie en `http://` simple n’a aucune API de
-presse-papiers, et le verbe le signale plutôt que de rapporter un
-presse-papiers vide — utilisez `type` dans ce cas, qui insère au niveau du
-curseur sans passer par un presse-papiers.
+Les deux verbes du presse-papiers exigent un **contexte sécurisé** : une page servie en `http://` simple n’a pas d’API de presse-papiers, et le verbe le signale. Utilisez `type` dans ce cas.
+
+Un site peut demander la caméra, le micro, les notifications, la position, le stockage persistant, la lecture du presse-papiers, la capture d’écran ou MIDI. La demande attend dans le menu **Autorisations du site** du navigateur jusqu’à ce qu’une personne ou `permission_respond` y réponde ; la réponse dure pendant toute la vie du rig.
 
 ### `mobile_use`
 
-`tap`, `swipe` (50–5000 ms), `type`, `key` (alias `back`, `home`, `recents`,
-`enter`, `delete`, `backspace`, `tab`, `escape`, `search`, `menu`,
-`volume_up`, `volume_down`, `power`, ou tout `KEYCODE_*`), `screenshot`○,
-`ui_dump`○, `install_apk` (limité à l’arbre de travail du rig et au répertoire
-de données du serveur), `start_app`, `stop_app`, `clear_app_data`,
-`uninstall_app`, `open_url`, et `shell`. `shell` prend une liste d’arguments
-et s’exécute dans Android, jamais via un shell de l’hôte ; il couvre des
-diagnostics de développeur tels que `logcat`, `dumpsys` et `pm grant`.
+`tap`, `swipe` (50–5000 ms), `type`, `key` (alias `back`, `home`, `recents`, `enter`, `delete`, `backspace`, `tab`, `escape`, `search`, `menu`, `volume_up`, `volume_down`, `power`, ou tout `KEYCODE_*`), `rotate` (`clockwise` ou `counterclockwise`), `screenshot`○ (`full_resolution` facultatif), `ui_dump`○, `install_apk` (limité à l’arbre de travail du rig et au répertoire de données du serveur), `start_app`, `stop_app`, `clear_app_data`, `uninstall_app`, `open_url`, et `shell`. `shell` prend une liste d’arguments et s’exécute dans Android, jamais via un shell de l’hôte ; il couvre des diagnostics de développeur tels que `logcat`, `dumpsys` et `pm grant`.
 
 `mobile_use` n’a pas de verbes de presse-papiers. Depuis Android 10, seule
 l’application au premier plan peut lire le presse-papiers.
 
 ### `ios_use`
 
-`tap`, `swipe` (50–5000 ms), `type`, `key` (`enter`, `backspace`, `tab`,
-`escape`, les touches fléchées ou un caractère imprimable ; modificateurs
-facultatifs `command`, `control`, `option` et `shift`), `home`, `lock`,
-`unlock`, `screenshot`○, `ui_dump`○, `install_app` (un répertoire `.app` de
-simulateur limité à l’arbre de travail du rig ou au répertoire de données du
-serveur), `start_app`, `stop_app`, `uninstall_app`, `open_url`, et `spawn`.
-`spawn` prend des arguments et s’exécute dans le simulateur via `simctl` ; il
-n’invoque jamais un shell de l’hôte.
+`tap`, `swipe` (50–5000 ms), `type`, `key` (`enter`, `backspace`, `tab`, `escape`, les touches fléchées ou un caractère imprimable ; modificateurs facultatifs `command`, `control`, `option` et `shift`), `home`, `lock`, `unlock`, `rotate` (`clockwise` ou `counterclockwise`), `screenshot`○ (`full_resolution` facultatif), `ui_dump`○, `install_app` (un répertoire `.app` de simulateur limité à l’arbre de travail du rig ou au répertoire de données du serveur), `start_app`, `stop_app`, `uninstall_app`, `open_url`, et `spawn`. `spawn` prend des arguments et s’exécute dans le simulateur via `simctl` ; il n’invoque jamais un shell de l’hôte.
 
-Les coordonnées sont des **points** d’écran iOS, et non des pixels de capture
-d’écran. Le flux en direct conserve la taille fixe du simulateur et l’affiche
-avec des bandes plutôt que de redimensionner l’appareil. Le transfert de texte
-par presse-papiers de l’hôte vers le simulateur et du simulateur vers l’hôte
-applique la même politique d’autorisation par utilisateur et par sens que les
-autres rigs ; les fichiers et les images ne sont pas acceptés par la voie du
-presse-papiers iOS.
+Les coordonnées sont des **points** d’écran iOS, et non des pixels de capture d’écran. Le flux en direct conserve la taille fixe du simulateur et l’affiche avec des bandes. Le transfert de texte par presse-papiers dans les deux sens utilise la même autorisation par utilisateur et par sens que les autres rigs ; les fichiers et les images ne sont pas acceptés.
 
-Chaque rig crée un appareil CoreSimulator et une session WebDriverAgent qui
-lui appartiennent. Sa fermeture arrête WebDriverAgent, éteint et supprime cet
-appareil, et retire son entrée du registre. Les rigs iOS ne s’exécutent que
-sur un serveur macOS doté de Xcode, d’un runtime iOS installé et du pont
-d’automatisation épinglé. Ils n’exposent ni audio, ni microphone, ni dépôt de
-fichiers, ni shell de l’hôte, ni garantie de réseau confiné.
+Chaque rig crée un appareil CoreSimulator et une session WebDriverAgent qui lui appartiennent ; le fermer arrête WebDriverAgent et supprime cet appareil. Les rigs iOS ne s’exécutent que sur un serveur macOS doté de Xcode, d’un runtime iOS installé et du pont d’automatisation épinglé. Ils n’exposent aucune garantie d’audio, de micro, de dépôt de fichiers, de shell de l’hôte ni de réseau cloisonné.
+
+### `app_use`
+
+Les fenêtres d’une application de bureau lancée depuis l’[environnement](/fr-FR/manuel/reference/environnements/#app) de l’espace : `list_windows`○, `read_ui`○ (l’arbre d’accessibilité de la fenêtre), `select_window` (`window_id` issu de `list_windows`), et chaque verbe de `computer_use` sauf `set_display`, `clipboard_read` et `clipboard_write`. La capture et la saisie n’atteignent que l’arbre de processus de cet environnement, et les fenêtres restent sur un écran. Fonctionne sous macOS et Linux.
 
 ### Outils de gestion
 
 | Outil | Description |
 | --- | --- |
-| `rig_list` | Liste les rigs de l’espace de l’exécution avec leur surface, leur état, leur affichage et leur contrôleur |
+| `rig_list` | Liste les rigs de l’espace de l’exécution avec leur surface, leur phase et son détail, le temps restant, la mémoire, l’affichage, qui les a ouverts, qui les contrôle et leurs ports |
+| `rig_open` | Ouvre un navigateur, un bureau Linux ou un terminal Linux dans l’espace de l’exécution, ou réutilise celui qui y est déjà. Un terminal reçoit une copie du répertoire de travail de l’exécution |
+| `rig_open_device` | Ouvre un émulateur Android ou un simulateur iOS dans l’espace de l’exécution |
+| `rig_park` | Suspend une machine en cours d’exécution que l’exécution peut piloter ; sa mémoire reste réservée |
+| `rig_resume`   | Réveiller une machine suspendue |
+| `rig_exec` | Exécute une commande (une liste d’arguments, jamais une chaîne de shell) dans une machine Linux qu’un agent a ouverte ; renvoie le code de sortie et jusqu’à 64 KiB de chaque flux |
+| `rig_files` | Transfère des fichiers du répertoire de travail de l’exécution vers une machine, ou en extrait un. Un fichier extrait atterrit dans `rig-files/` du répertoire de travail et n’écrase jamais rien |
+| `rig_ports` | Liste les ports redirigés d’une machine, ajoute ou supprime une redirection, définit le domaine de développement d’un port |
+| `rig_record` | Capture une courte série d’images de l’écran d’une machine |
 | `rig_close` | Détruit un rig et abandonne son disque |
 
-Ces outils, comme les quatre outils d’usage, sont réservés aux exécutions d’agents ; tout autre appelant est refusé. Une exécution n’atteint que les rigs de l’espace pour lequel elle a reçu son autorisation : `space_id` vient de l’autorisation de l’exécution, jamais de l’appel. Un rig d’un autre espace, ou d’aucun espace, répond exactement comme un rig absent.
+Un agent n’ouvre une machine qu’avec `rig_open` ou `rig_open_device` ; `mobile_use` et `ios_use` le signalent lorsque l’espace n’a aucun appareil. Lorsque le budget mémoire est plein, l’ouverture d’un agent est refusée avec la liste des machines inactives de son propre espace qu’il pourrait fermer (`rig_budget_full`) ; il n’évince jamais une machine comme le fait l’ouverture par une personne. Mettre en veille ne libère pas de budget ; fermer, oui.
+
+Ces outils, comme les outils d’usage, sont réservés aux exécutions d’agents ; tout autre appelant est refusé. Une exécution n’atteint que les rigs de l’espace pour lequel elle a reçu son autorisation : `space_id` vient de l’autorisation de l’exécution, jamais de l’appel. Un rig d’un autre espace, ou d’aucun espace, répond exactement comme un rig absent.
 
 ## Cycle de vie
 
 | Phase | Signification |
 | --- | --- |
-| `provisioning` | Démarrage ; le détail d’état reprend l’étape en cours telle quelle |
+| `provisioning` | Démarrage ; le détail d’état reprend l’étape en cours telle quelle |
 | `ready` | Joignable et acceptant des actions |
-| `parked` | Mis en veille : vCPU arrêtés, RAM toujours résidente ; l’action suivante le réveille |
+| `parked` | Mis en veille pour inactivité, ou mis en veille par l’arrêt d’un environnement : vCPU arrêtés, RAM toujours résidente ; l’action suivante le réveille |
 | `closing` | Arrêt en cours |
-| `closed` | Disparu ; la ligne subsiste pour la piste d’audit |
-| `failed` | Mort ou jamais démarré ; distinguable pour que l’interface puisse proposer un nouvel essai |
+| `closed` | Disparu ; la ligne est conservée 30 jours pour la piste d’audit |
+| `failed` | Mort ou jamais démarré ; distinguable pour que l’interface puisse proposer un nouvel essai |
 
 | Motif de fermeture | Déclenché quand |
 | --- | --- |
 | `requested` | Une personne ou un agent l’a demandé |
-| `idleTimeout` | Inactif au-delà de 2× la fenêtre d’inactivité, ou évincé pour libérer de la mémoire |
+| `idleTimeout` | Inactif au-delà de 2× la fenêtre d’inactivité |
+| `memoryPressure` | Évincé comme machine la moins récemment utilisée pour faire de la place sous le budget mémoire |
 | `ttlExpired` | La durée de vie maximale a expiré |
-| `conversationEnded` | La conversation propriétaire s’est terminée |
+| `conversationEnded` | L’espace qui la possédait a disparu |
 | `workspaceGone` | L’espace de travail a été supprimé ou l’appartenance a été perdue |
 | `serverShutdown` | Le serveur s’arrête |
 | `backendFailure` | L’hyperviseur est tombé sous lui |
 
 ## Valeurs par défaut et plafonds
 
-| Valeur | Terminal | Navigateur | Ordinateur | Mobile |
-| --- | --- | --- | --- | --- |
-| Mémoire | 512 Mo | 2048 Mo (Chromium) ; 2560 Mo (Firefox, WebKit) | 4096 Mo | 4096 Mo |
-| vCPU | 2 | 2 | 4 | 4 |
-| TTL maximal | 8 h | 2 h | 2 h | 2 h |
-| Fenêtre d’inactivité | 45 min | 15 min | 15 min | 15 min |
-| Affichage au démarrage | — | 1280×800 | 1280×800 | 1080×1920 |
+| Valeur | Terminal | Navigateur | Ordinateur | Mobile | Environnement |
+| --- | --- | --- | --- | --- | --- |
+| Mémoire | 512 Mo | 2048 Mo (Chromium) ; 2560 Mo (Firefox, WebKit) | 4096 Mo | 4096 Mo | 4096 Mo |
+| vCPU | 2 | 2 | 4 | 4 | 4 |
+| TTL maximal | 8 h | 2 h | 2 h | 2 h | `policy.rigTtlHours`, 24 h |
+| Fenêtre d’inactivité | 45 min | 15 min | 15 min | 15 min | Aucune (le TTL maximal y met fin) |
+| Affichage au démarrage | — | 1280×800 | 1280×800 | 1080×1920 | — |
+| Disque | — | — | — | — | 16 GiB |
 
 - Les images fixes de la voie de l’agent sont plafonnées à **1280×800** ; la
   voie humaine négocie jusqu’à **2560×1600**.
@@ -275,7 +186,7 @@ Ces outils, comme les quatre outils d’usage, sont réservés aux exécutions d
   **12 Go**, compté en mégaoctets résidents (une VM en veille conserve sa
   RAM). L’éviction suit la règle du moins récemment utilisé et ne prend jamais
   une machine que quelqu’un pilote, regarde ou dans laquelle un terminal est
-  ouvert.
+  ouvert. Les rigs de fenêtre d’application ne sont pas comptés.
 - Un terminal ouvert ou une voie d’observation active empêche la mise en
   veille et la récupération pour inactivité du rig ; le TTL maximal s’applique
   toujours.
@@ -289,7 +200,7 @@ Ces outils, comme les quatre outils d’usage, sont réservés aux exécutions d
 | `80`, `443` | Boucle locale de l’invité navigateur | Les voies HTTP/HTTPS des domaines de développement |
 
 - La découverte interroge côté serveur les ports TCP en écoute de l’invité
-  terminal toutes les ~4 s.
+  terminal toutes les ~4 s. Un shell de l’hôte est interrogé à partir de son propre arbre de processus.
 - Au plus **16** ports sont transférés automatiquement par rig ; au-delà, ils
   sont listés dans le journal sans être transférés.
 - Le transfert côté hôte se lie à la boucle locale, en préférant le numéro de
@@ -297,7 +208,7 @@ Ces outils, comme les quatre outils d’usage, sont réservés aux exécutions d
   LAN attribué par le système.
 - Les domaines de développement doivent correspondre à `name.test` ou
   `name.localhost` (en minuscules, étiquette de 63 caractères au maximum). Un
-  domaine correspond à un port.
+  domaine correspond à un port, et les noms sont uniques sur le serveur.
 - Le HTTPS des domaines de développement utilise une autorité de certification
   locale au serveur (EC P-256, sous `<dataDir>/rigs/tls/`, clés en 0600 et
   jamais dans un invité) avec un certificat feuille générique pour `*.test` /
@@ -309,14 +220,17 @@ Ces outils, comme les quatre outils d’usage, sont réservés aux exécutions d
 | Surface | Liste d’autorisation par défaut |
 | --- | --- |
 | Terminal | Le socle développeur du bac à sable (forges, registres de paquets, fournisseurs de modèles) + les miroirs apt d’Ubuntu + l’hôte de forge de l’arbre de travail lui-même |
-| Navigateur | `usectrl.dev` (le site du produit) — plus les archives Debian au premier démarrage de chaque moteur, pendant qu’il installe ses paquets. La page d’accueil est un document `file://` local et n’a besoin d’aucune sortie réseau |
-| Ordinateur | Vide — tout refuser — jusqu’à ce qu’un appelant accorde des hôtes |
+| Navigateur | `usectrl.dev` (le site du produit) et les hôtes `rigs.browser.egressHosts` de l’espace de travail — plus les archives Debian au premier démarrage de chaque moteur, pendant qu’il installe ses paquets. La page d’accueil est un document `file://` local et n’a besoin d’aucune sortie réseau |
+| Ordinateur | Vide — tout refuser |
+| Environnement | Les registres des images de la pile |
 | Mobile | Non appliquée (réseau géré par l’émulateur) |
 
 Chaque microVM reçoit en outre les hôtes de registre de son image, pour le
 tirage uniquement. L’ensemble d’hôtes autorisés du courtier d’identifiants est
 dérivé de la même liste d’autorisation : aucun jeton n’est émis pour un hôte
 que l’invité ne peut pas atteindre.
+
+**Redémarrer sans restriction** (propriétaire du serveur uniquement, sur un rig à sortie réseau appliquée) remplace la machine par une machine qui peut atteindre chaque hôte, en supprimant le travail non validé qu’elle contient. Elle reste sans restriction jusqu’à sa fermeture.
 
 ## Presse-papiers et transfert de fichiers
 
@@ -338,19 +252,7 @@ de travail.
 | Fichiers | `POST /rig/files/<rigId>` | Jusqu’à 64 fichiers, ≤256 Mo chacun et ≤512 Mo par dépôt, avec un point de dépôt optionnel en pixels de l’invité |
 | Fichiers | `GET /rig/files/<rigId>?p=<base64url path>` | Les octets d’un fichier, en sortie |
 
-- **HTTP, pas RPC.** La socket RPC ferme la connexion sur une trame entrante
-  de plus de 256 Ko — une protection anti-DoS adaptée aux commandes JSON et
-  fatale pour une capture d’écran collée. Les octets empruntent le même genre
-  de route que celle déjà utilisée par les trames des rigs et l’audio des
-  réunions.
-- **L’authentification** repose sur la cible signée
-  `rig-files:<workspaceId>/<rigId>` plus l’appartenance à l’espace de travail —
-  une cible à part, afin qu’une URL émise pour *regarder* une machine ne
-  puisse pas aussi y écrire des fichiers. Pour un rig ouvert dans un espace,
-  lire le presse-papiers ou un fichier exige aussi un accès en lecture à cet
-  espace, et écrire dans le presse-papiers ou déposer des fichiers exige une
-  autorisation d’écriture sur ses dépôts. Sur un rig qui porte les connexions propres d’une personne, les deux voies, lecture comprise, lui sont seules réservées. Voir [Qui peut regarder et qui peut
-  piloter](/fr-FR/manuel/guides/utiliser-rigs/#qui-peut-regarder-et-qui-peut-piloter).
+- **L’authentification** repose sur une cible signée propre (`rig-files:<workspaceId>/<rigId>`) plus l’appartenance à l’espace de travail, si bien qu’une URL émise pour *regarder* une machine ne peut pas aussi y écrire des fichiers. Pour un rig ouvert dans un espace, lire le presse-papiers ou un fichier exige aussi un accès en lecture à cet espace, et écrire dans le presse-papiers ou déposer des fichiers exige une autorisation d’écriture sur ses dépôts. Sur un rig qui porte les connexions propres d’une personne, les deux voies, lecture comprise, lui sont seules réservées. Voir [Qui peut regarder et qui peut piloter](/fr-FR/manuel/guides/utiliser-rigs/#qui-peut-regarder-et-qui-peut-piloter).
 - **La prise de contrôle s’applique.** L’écriture dans le presse-papiers et le
   dépôt de fichiers sont des actions modificatrices et sont refusées tant que
   quelqu’un d’autre détient le contrôle ; la lecture du presse-papiers et
@@ -361,35 +263,25 @@ de travail.
   serveur choisit le répertoire ; un appelant ne peut pas le nommer. Les
   fichiers existants ne sont jamais écrasés — un nom en collision arrive sous
   la forme `2-name.ext`.
-- **Ce que l’on annonce à l’invité :** une page de navigateur reçoit un vrai
-  événement de dépôt au point demandé (`Input.dispatchDragEvent`) ; un bureau
-  reçoit les fichiers et leurs URI dans son presse-papiers, car aucun hôte ne
-  peut synthétiser un glisser XDND vers une boîte à outils arbitraire sans un
-  démon privilégié dans l’invité. La réponse indique laquelle des deux
-  possibilités s’est produite.
-- **Le glisser vers l’extérieur** ne concerne que le bureau et lit la
-  `XdndSelection` de l’invité pendant qu’un glisser est en cours. Une charge
-  utile identique à ce que l’invité détenait déjà au début de l’appui est
-  traitée comme une sélection obsolète d’un glisser terminé, et non comme une
-  nouvelle — X n’a pas d’étape « le glisser est terminé ».
-- **Exigences relatives à l’image :** l’image de bureau doit être en
-  protocole 2 ou ultérieur (construite après l’arrivée de la prise en charge
-  du presse-papiers). Une image plus ancienne répond 404 et l’application
-  invite à la reconstruire plutôt que de signaler une machine en panne.
-- **Le journal d’audit consigne la forme, jamais le contenu** : les lignes
-  `clipboard_read`, `clipboard_write`, `drop_files` et `read_file` portent des
-  compteurs, des tailles et des chemins. Un presse-papiers est l’endroit où
-  des identifiants vivent quelques secondes à la fois, et rien de tout cela
-  n’est écrit.
+- **Ce que l’on annonce à l’invité :** une page de navigateur reçoit un vrai événement de dépôt au point demandé ; un bureau reçoit les fichiers et leurs URI dans son presse-papiers. La réponse indique laquelle des deux possibilités s’est produite.
+- **Le glisser vers l’extérieur** est réservé aux bureaux et lit la sélection de glisser de l’invité pendant qu’un glisser est en cours.
+- **Le journal d’audit consigne la forme, jamais le contenu** : les lignes `clipboard_read`, `clipboard_write`, `drop_files` et `read_file` portent des compteurs, des tailles et des chemins.
 
 ## Garde-fous, événements, stockage
 
-- Les outils de rig déclarent la classe d’actions **`enclosureControl`** (plus
-  `networkEgress` et `processSpawn` sur les outils d’utilisation ;
-  `mobile_use` et `ios_use` déclarent aussi `packageInstall`). `rig_close`
-  déclare `enclosureControl` ; `rig_list` n’en déclare aucune. Autorisée par
-  défaut ; les modes en lecture seule la refusent catégoriquement ; le curseur
-  d’autonomie par espace peut la ramener à « demander d’abord ».
+Les outils de rig déclarent ces [classes d’action](/fr-FR/manuel/concepts/garde-fous/). **Piloter une enceinte (rig)** (`enclosureControl`) est autorisé par défaut (le modèle de politique **Équilibrée** demande d’abord) et refusé dans les modes en lecture seule ; **Exécuter des commandes sur l'hôte** (`hostExecution`) demande d’abord par défaut.
+
+| Outil | Classes d’action |
+| --- | --- |
+| `computer_use`, `browser_use`, `rig_open` | `enclosureControl`, `networkEgress`, `processSpawn` |
+| `mobile_use`, `ios_use` | `enclosureControl`, `networkEgress`, `processSpawn`, `packageInstall` |
+| `app_use` | `enclosureControl`, `networkEgress`, `processSpawn`, `fileWriteOutsideWorktree`, `fileDelete` |
+| `rig_open_device` | `enclosureControl`, `networkEgress`, `processSpawn`, `hostExecution` |
+| `rig_exec` | `enclosureControl`, `processSpawn`, `packageInstall`, `networkEgress` |
+| `rig_ports` | `enclosureControl`, `networkEgress` |
+| `rig_park`, `rig_resume`, `rig_files`, `rig_record`, `rig_close` | `enclosureControl` |
+| `rig_list` | aucune |
+
 - Événements de domaine : `RigClosedEvent` (avec son motif de fermeture),
   `RigControlChanged` (prise de contrôle / restitution), `RigReaped` (éviction
   pour inactivité, TTL ou mémoire, avec l’agent pilote). L’ouverture d’un rig
@@ -405,3 +297,10 @@ de travail.
   domaines de développement), `rigs/run/` (surcouches et amorces QEMU).
 - Routes : la vue en direct est un onglet dans un espace ou une page de PR ;
   `/settings/server/rigs` est l’écran de réglages des Rigs.
+
+## Voir aussi
+
+- [Rigs et enceintes](/fr-FR/manuel/concepts/rigs/)
+- [Donner une machine de test à un agent](/fr-FR/manuel/guides/utiliser-rigs/)
+- [Transférer des ports depuis un terminal](/fr-FR/manuel/guides/ports-vm/)
+- [Définition d’environnement](/fr-FR/manuel/reference/environnements/)

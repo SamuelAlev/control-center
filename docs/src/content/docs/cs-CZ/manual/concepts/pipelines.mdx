@@ -1,8 +1,8 @@
 ---
 title: Pipelines a automatizace
-description: Proč pipeline oddělují plánování od práce, co běh skutečně spustí a které vestavěné šablony jsou po vybalení zapnuté.
+description: Proč pipeline oddělují plánování od práce, co je spouští, kde pracují jejich agenti a které vestavěné pipeline jsou hned po instalaci aktivní.
 slug: cs-CZ/prirucka/koncepty/pipelines
-sourceHash: 7dbf33c34398c6e55e8d706db7822a8a8d165756
+sourceHash: a575d482a5aab7ed922975f5936c12e1adbaf5ae
 ---
 
 Pipeline tvoří deterministickou polovinu Control Center. Agent rozhoduje, co
@@ -15,168 +15,58 @@ Jsou tu ze tří důvodů: zřetězit opakovaný vícekrokový postup, sladit n�
 agentů za sebou nebo paralelně a reagovat na něco, co se stalo, i když u toho
 nikdo není.
 
-## Šablony a běhy
+## Pipeline a běhy
 
-**Šablona** (`PipelineDefinition`) je deklarativní DAG: kroky, deklarované
-vstupy a konfigurace. Leží ve vlastní databázi pracovního prostoru. **Běh**
-(`PipelineRun`) je jedno provedení té šablony. Nese proměnlivý společný stav,
-součty nákladů a tokenů a stav každého kroku.
+Graf kroků, deklarovaných vstupů a konfigurace uložený v pracovním prostoru je **pipeline**. **Běh** je jedno jeho provedení se svým vlastním stavem, náklady a stavem každého kroku. Běhy přežijí restart serveru a navážou tam, kde skončily.
 
-Jedna šablona má mnoho běhů. Běhy přežijí restart: engine rozjeté běhy znovu
-načte a naváže tam, kde se zastavily.
-
-Dvě pojistky nechají spadnout celý běh, místo aby krok obnovily. Obnovení by
-bylo horší než zastavení:
-
-- Krok, který je `suspended` déle než `suspendedStepTimeout` (výchozí 24 hodin),
-  čeká na tickety, které se nikdy nedostanou do koncového stavu, a proto spadne,
-  aby se běh uvolnil. Výjimkou je `extras['awaitApproval'] == true`. To je
-  brána částečného schválení `orchestration.awaitApproval`. `human.gate` výjimku
-  nemá.
-- Krok s `extras: {'idempotent': false}`, který běžel, když se server zastavil,
-  už mohl uplatnit vedlejší účinek (záloha pracovního prostoru, úklid worktree). Druhé
-  spuštění by ho mohlo uplatnit znovu, takže ho engine nechá spadnout a
-  opakování nechá na tobě.
+Dvě pojistky běh spíš označí jako neúspěšný, než aby ho obnovily, protože obnovení by bylo horší než zastavení: krok pozastavený déle než 24 hodin (schvalovací brána orchestrace nebo krok, který sleduje cíl, může čekat déle) a krok označený jako neidempotentní, třeba záloha, který běžel, když se server zastavil. Opětovné spuštění by mohlo jeho vedlejší účinek provést dvakrát, takže o novém pokusu rozhodneš ty.
 
 ## Druh plánuje, tělo pracuje
 
-Krok má dvě na sobě nezávislé části. Právě to drží engine malý.
+Krok má dvě části. Jeho **Druh** říká _kdy_ se může spustit vzhledem ke krokům před ním: až když všechny dokončily, až když všechny skončily v jakémkoli stavu, nebo jako jediná větev, kterou vybere router. Jeho **Tělo** je _práce_: zadat agentovi úkol, spustit skript, zveřejnit komentář. Mnoho uzlů v knihovně sdílí jedno tělo s různými předvolbami. Oba katalogy najdeš v [Kroky pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/).
 
-**Druh** (`StepKind`) říká enginu, _kdy_ se krok vůči svým předchůdcům stane
-spustitelným. To je jediné, co plánovač potřebuje vědět. Druhů je šest:
-`trigger`, `listen`, `join`, `router`, `forEach` a `terminal`. **Tělo**
-(`bodyKey`) je _práce_, kterou krok udělá, jakmile je naplánovaný. Těla jsou
-uzávěry registrované podle klíče při startu serveru, takže mnoho kroků různých
-druhů sdílí jedno tělo: několik kroků `listen` spouští totéž
-`conversation.promptAgent`.
+## Kde agenti pracují
 
-Sémantika plánování žije v šesti druzích, takže katalog chování roste, aniž by
-někdo sahal na plánovač. Úplný katalog druhů, těl a jejich konfigurace je na
-stránce [Typy kroků pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/).
+Kroky agenta nikdy neotevírají vlastní konverzaci. Krok **Open conversation** otevře pro běh jeden prostor s repozitáři, které vytáhne, a agentské kroky za ním se do této místnosti připojí. Každý agentský krok tam pracuje ve své pojmenované konverzaci (kroky se stejným názvem sdílejí jednu), takže rozvětvení na recenzenty sdílí jednu kopii kódu, zatímco každý má čitelné vlákno. Krok může místo toho odkazovat i na existující prostor.
 
-Než šablonu napíšeš ručně, z registru plynou dvě věci:
-
-- Krok, jehož `bodyKey` není registrovaný, při **načtení šablony varuje** a pak
-  se nikdy nespustí. Za běhu nic hlasitě neselže. Kroky `trigger` a `terminal`
-  tohle varování nemají: krok `trigger` pořád spustí prázdné tělo
-  `pipeline.trigger`, aby se navazující posluchači rozběhli; krok `terminal`
-  tělo nemá a je zarážka plánovače.
-- Klíče v mapě `extras` uzlu **platí jen při přesné shodě, jinak se tiše
-  ignorují**. Jen `extras['spaceId']` vloží práci kroku agenta do existující
-  konverzace. `extras['mode']` (`chat` / `plan` / `review`) se čte na uzlu,
-  který prostor *otevírá* (`messaging.createSpace`, výchozí `review`). Pozdější
-  krok agenta nemůže konverzaci, do které vstoupil, znovu nastavit oprávnění.
-  Jakékoli jiné hláskování obou klíčů se ignoruje.
+Režim místnosti platí pro každou konverzaci v ní, pokud krok neuvede vlastní: výzkumný krok může zůstat jen pro čtení vedle kroku, který commituje.
 
 ## Stav a tok dat
 
-Kroky se navzájem nevolají. Čtou ze společného stavu na běhu a zapisují do něj:
-krok si podle klíče přečte vstupy, provede se a výstup zapíše zpět pod vlastní
-`outputKey`. `StateReducer` sloučí souběžné zápisy, když paralelní větve míří
-na stejný klíč, a `TemplateRenderer` z téhož stavu dosazuje zástupné symboly
-`{{...}}` v promptech a skriptech.
+Kroky se navzájem nevolají. Čtou ze společného stavu na běhu a zapisují do něj: krok si podle klíče přečte vstupy, provede se a výstup zapíše zpět pod vlastním klíčem výstupu. Když paralelní větve zapisují na stejný klíč, reducer kroku je sloučí a zástupné symboly `{{...}}` v promptech a skriptech se doplní z téhož stavu.
 
 Proto se pipeline dá zpětně prohlédnout. Společný stav je celý příběh běhu.
 
 ## Co spouští běh
 
-Řádky `PipelineTrigger` říkají, kdy se šablona spustí sama. Druhy jsou čtyři:
+Pipeline se spouští ručně (spouštěč **Ruční spuštění** ji umístí na stránku běhu), podle plánu, přes příchozí webhook, nebo při jedné z 24 [doménových událostí](/cs-CZ/prirucka/referencni-prirucka/domenove-udalosti/), například sloučeného pull requestu nebo přiřazeného ticketu. Každý spouštěč je vlastní startovní uzel, takže ruční a naplánovaný běh mohou do stejné práce vést různými cestami.
 
-| Spouštěč | Běh se spustí, když |
-| --- | --- |
-| **Doménová událost** | Vyletí odpovídající [doménová událost](/cs-CZ/prirucka/koncepty/domenove-udalosti/), třeba `PullRequestPublished` nebo `TicketAssigned` |
-| **Plán** | Nastane výraz cronu nebo intervalu |
-| **Ručně** | Spustíš ho sám. Zapnutý ruční spouštěč je to, co šablonu zařadí do výběru pro spuštění |
-| **Webhook** | Externí systém pošle POST na `/webhooks/<token>` na HTTP portu serveru |
+Běh spuštěný plánem, webhookem nebo událostí nikoho za sebou nemá, takže jedná za pracovní prostor, ne za člověka. Proto zapnutí takového spouštěče vyžaduje správce pracovního prostoru, pokud každý krok, kam vede, jen směruje, čeká na člověka, zveřejňuje zprávu nebo oznámení, nebo indexuje kód.
 
-Spouštěče událostí jsou uzavřená množina: dispečer zná 16 typů událostí a
-nabízí je ve výběru (`EventPayloadMapper.knownEventTypes`). Nic jiného pipeline
-nespustí. Čtrnáct z těch 16 má mapování payloadu. Dva — `TicketCreated` a
-`TicketStatusChanged` — nemají žádné, takže spouštěč na kterémkoli z nich
-zůstane zapnutý a nikdy nevyletí. Úplný seznam je na stránce
-[Doménové události](/cs-CZ/prirucka/koncepty/domenove-udalosti/).
+Pipeline zapisují na GitHub jen ze serveru: krok **Post PR comment** komentuje a agentský krok pushuje a otevírá pull requesty přes bránu svého běhu. Token GitHubu kroku se skriptem jen čte. Žádný krok nic nesloučí; sloučí člověk. V Control Center Connect nemůže běh, který nikdo nespustil, například `ticket_to_pr` spuštěný událostí **Ticket přiřazen**, pushovat ani otevírat pull request.
 
-Token webhooku je zároveň tajemství HMAC: hlavička požadavku
-`X-Hub-Signature-256: sha256=<hex>` se ověřuje proti
-`HMAC-SHA256(body, token)`, neověřená doručení se odmítnou a nejdou zopakovat
-a duplicity zahazuje `dedupe_key`. Řádky spouštěčů jsou jedinečné na (pracovní
-prostor, typ události, šablona), takže šablona může mít nejvýš jeden spouštěč
-webhooku a jeden spouštěč na každý typ doménové události.
+## Vestavěné pipeline
 
-Vestavěné šablony zakládají **ruční a událostní spouštěče zapnuté**.
-**Plánované spouštěče se zakládají vypnuté**, takže opakovaný průchod si vždy
-zapínáš sám.
+Každý pracovní prostor dostane čtrnáct vestavěných pipeline. Jsou jen pro čtení: chceš-li některou změnit, zduplikuj ji a uprav kopii. Jejich spouštěče zůstávají tvoje k zapnutí nebo vypnutí, přeplánování či filtrování a tyto volby přežijí aktualizace.
 
-## Šablony, které se dodávají vypnuté
+- Vždy zapnuté, vypnout nejde: **Kontrola PR** (`pr_review`), **Shrnutí schůzky** (`meeting_summary`), **Indexace kódu repozitáře** (`index_code`), **Úklid zastaralých worktree** (`pr_merged_cleanup`, denně a když se prostor smaže) a **Analýza dovedností** (`skill_analysis`).
+- Ve výchozím stavu zapnuté: **Workspace backup** (`workspace_backup`, týdně).
+- Vypnuté, dokud je nezapneš: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` a `pr_digest`.
 
-Do každého pracovního prostoru se založí třináct šablon pipeline a **osm z nich
-se dodává vypnutých**: `external_pr_welcome`, `cross_review`, `ticket_to_pr`,
-`pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` a `pr_digest`.
-
-Tohle lidi překvapí. Jejich spouštěče se zakládají _zapnuté_, ale
-`PipelineEngine.start` vypnutou šablonu odmítne a vrátí null, takže spouštěč
-vystřelí do prázdna a žádný běh se neobjeví. **Přepínač je šablona, ne
-spouštěč.** Zapni ji v Nastavení → Pracovní prostor → Šablony pipeline, než
-budeš čekat, že některá z těch osmi něco udělá.
-
-Když se pracovní prostor zakládá znovu, zůstane, co jsi zvolil: nastavení
-`isEnabled` i existující řádky spouštěčů přežijí. Jediná záměrná výjimka: denní
-plán `pr_merged_cleanup` se zapne natvrdo i tehdy, když byl předtím vypnutý,
-protože je to úklid. Bez něj se hromadí řádky worktree, oddíly grafu kódu a
-kopie copy-on-write. To nikdy nemělo být volba uživatele.
-
-Ještě jedna asymetrie: vestavěná `pr_review` už na GitHub záměrně nic neposílá.
-Zveřejnění revize je samostatný krok, který musíš pustit ty, a pipeline, která
-by psala přímo, by revizi zveřejnila dvakrát. `cross_review`, `ticket_to_pr`,
-`pr_triage`, `pre_merge_gate` a `external_pr_welcome` komentář na GitHub pořád
-posílají, když běží.
-
-Posílají ho ze serveru přes krok **Post PR comment** (`prReview.comment`), nikdy
-ze shell skriptu: shellové kroky pipeline a sandboxy jejích agentů drží token
-GitHubu, který jen čte. Stejné pravidlo určuje zbytek:
-
-- `external_pr_welcome` posílá svůj pozdrav jako `message` tohoto kroku.
-- `ticket_to_pr` nechá kódovacího agenta pushnout `agent/<ticket_id>` (přes bránu
-  běhů) a otevřít koncept PR nástrojem `open_pull_request`, s GitHub přihlášením
-  člověka, který běh spustil, nebo jako bot, když ho nikdo nespustil. Obojí naráží
-  na pravidla pracovního prostoru **Odeslat na remote** a **Otevřít pull request**.
-  Na Control Center Connect nemůže běh, který nikdo nežádal, třeba ten spuštěný
-  událostí `TicketAssigned`, pushnout ani otevřít PR: sdílený bot aplikace jen čte
-  a komentuje.
-- `pre_merge_gate` nikdy nesloučí. Schválení na své bráně zapíše, že PR je
-  připraven ke sloučení správcem; zamítnutí zapíše, že se žádají změny. Sloučí
-  člověk ze stránky PR.
-
-## Co engine ví
-
-`PipelineEngine` založí záznam běhu, naplánuje počáteční uzel, který odpovídá
-typu události běhu, a pak projde DAG. Jak se kroky dokončují, vyhodnocuje
-navazující spouštěče, vybírá větve `router`, čeká na `join`, uplatňuje politiky
-opakování a pokračování při chybě a po každém kroku ukládá stav, náklady a
-chyby. Hrany, které vycházejí z jiného startu, se pro tento běh ignorují, takže
-spuštění podle plánu nečeká na podmínku, která platí jen pro ruční start.
-
-Tickety, odeslání, GitHub ani zprávy _nezná_. Rozšiřuje se jedině přes
-`PipelineBodyRegistry`. Těla zaregistrovaná tam drží `AgentDispatchPort`,
-`MessagingPort` a jim podobné porty. Proto nová schopnost pipeline nikdy
-neznamená zásah do plánovače.
+**Přepínačem je pipeline, ne spouštěč.** Spouštěče osmi pipeline, které se dodávají vypnuté, jsou už zapnuté, ale vypnutá pipeline odmítne každý start, takže nic neběží, dokud pipeline nezapneš v **Nastavení → Pracovní prostor → Pipeline**. Naplánované spouštěče na těchto pipeline se taky dodávají vypnuté.
 
 ## Zpracování chyb
 
-Krok, který selže, zapíše chybovou zprávu a přejde do `failed`. Když krok
-deklaruje `continueOnFail`, navazující kroky pokračují a chyba se odloží do
-stavu běhu. Jinak spadne celý běh. Krok s `StepRetryPolicy` se nejdřív
-zopakuje, s lineární nebo exponenciální prodlevou, a teprve potom nastane jedno
-z toho.
+Krok, který selže, zapíše chybovou zprávu a přejde do `failed`. Když krok deklaruje `continueOnFail`, navazující kroky pokračují a chyba se odloží do stavu běhu. Jinak spadne celý běh. Krok s politikou opakování se nejdřív zopakuje, s lineární nebo exponenciální prodlevou, a teprve potom se použije jedno z toho.
 
 ## Viz také
 
-- [Doménové události](/cs-CZ/prirucka/koncepty/domenove-udalosti/): na co spouštěč události poslouchá
+- [Doménové události](/cs-CZ/prirucka/referencni-prirucka/domenove-udalosti/): na co spouštěč události poslouchá
 - [Orchestrace](/cs-CZ/prirucka/koncepty/orchestrace/): plán, který schválíš a který se zkompiluje do jedné z těchto pipeline
 - [Tickety a delegování](/cs-CZ/prirucka/koncepty/tickety/): co kroky pipeline zakládají a dokončují
 - [Typy kroků pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/): úplný katalog druhů, těl a konfigurace
 - [Vytvořte první pipeline](/cs-CZ/prirucka/tutorialy/prvni-pipeline/)
-- [Vytvořte šablonu pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/)
+- [Vytvořte pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/)
 - [Spusťte pipeline ručně](/cs-CZ/prirucka/navody/spusteni-pipeline/)
 - [Sledujte běhy pipeline](/cs-CZ/prirucka/navody/sledovani-pipeline/)
 - [Nastavte spouštěče pipeline](/cs-CZ/prirucka/navody/spoustece-pipeline/)

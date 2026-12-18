@@ -2,146 +2,58 @@
 title: Pipeline-runs monitoren
 description: Werk de wachtrij met runs af, lees de grafiek en het stappenpaneel van een run en herstel een mislukte of vastgelopen stap.
 slug: nl-NL/handleiding/gidsen/pipelines-monitoren
-sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
+sourceHash: 5a075274547e61600db20798be85b15659850540
 ---
 
-Deze pagina gaat over alles wat er na de start van een run gebeurt: hem vinden,
-lezen wat elke stap heeft gedaan en een mislukte run weer op gang krijgen. Zie
-[Een pipeline handmatig uitvoeren](/nl-NL/handleiding/gidsen/pipeline-uitvoeren/)
-om er een te starten.
+Om een run te starten, zie [Een pipeline handmatig starten](/nl-NL/handleiding/gidsen/pipeline-uitvoeren/).
 
 ## Een run vinden
 
-1. Klik in de zijbalk van de werkruimte op **Pipelines**. Het scherm is de
-   runwachtrij van de werkruimte — elke run, de nieuwste eerst.
-2. Gebruik de linkerbalk om te filteren. Er zijn precies drie filters, elk met
-   een live teller: **Alle**, **Running**, **Failed**.
-3. Loop de tabel door met <kbd>↑</kbd>/<kbd>↓</kbd> (of <kbd>j</kbd>/<kbd>k</kbd>)
-   en druk op <kbd>Enter</kbd> om de gefocuste run te openen. Op een rij klikken
-   doet hetzelfde.
+1. Klik in de zijbalk van de werkruimte op **Pipelines**. Het toont elke run van de werkruimte, de nieuwste eerst.
+2. Filter met **Alles**, **Actief** of **Mislukt** in de linkerkolom.
+3. Loop door de tabel met <kbd>↑</kbd>/<kbd>↓</kbd> (of <kbd>j</kbd>/<kbd>k</kbd>) en druk op <kbd>Enter</kbd> om de gefocuste run te openen, of klik op een rij.
 
-Elke rij toont een symbool voor hoe de run is gestart (play bij handmatig; een
-bestandssymbool bij een codegraaf-watcher; anders de automatische trigger). De
-tooltip noemt de trigger — **Handmatig**, **PR gepubliceerd**,
-**Bestandswijziging**, enzovoort — en bij een watcher-run welke bestanden er zijn
-gewijzigd. Dan de naam van de pipeline, een statusbadge, de actieve duur (of de
-positie in de wachtrij bij een `queued`-run) en hoe lang geleden deze poging is
-gestart. De actieve duur laat de inactieve gaten tussen stoppen en herstarten
-buiten beschouwing, dus het is niet de verstreken kloktijd.
+Houd de muis boven het eerste icoon van een rij om te zien wat de run heeft gestart. Een run in de wachtrij toont zijn plaats in de wachtrij in plaats van een duur.
 
-Er is geen filter voor afgeronde, opgeschorte of geannuleerde runs, geen filter
-per sjabloon, geen tijdvenster en geen uitvoeringsgeschiedenis per sjabloon. Runs
-van één sjabloon vergelijken betekent de wachtrij afspeuren naar de naam ervan.
+## De run bekijken
 
-## De details van een run lezen
+Bovenaan de pagina van een run staan de starttijd, de actieve duur, de voortgang van de stappen ("3 of 7 steps"), de stap waarin hij is mislukt en waarom, en **Opnieuw proberen** en **Verwijderen**. Zodra een run opnieuw is geprobeerd, toont de klokknop ernaast zijn pogingen; kies er een om de run te zien zoals die poging hem achterliet, en **Laatste poging** om terug te keren.
 
-De pagina van een run heeft twee delen onder elkaar.
+Daaronder toont de grafiek de status en duur van elke stap, en wat zijn agents tot nu toe hebben gekost. Selecteer een stap om het paneel ervan te openen:
 
-**De metastrook** bevat de starttijd, de actieve duur, de stapvoortgang ("3 van 7 stappen"), een foutsamenvatting die de stap noemt die is stukgelopen en waarom, en de acties **Opnieuw proberen** en **Verwijderen**. Zodra een run opnieuw is geprobeerd, toont de klokknop ernaast de pogingen, de nieuwste eerst, elk met hoe het afliep, wanneer het begon en hoe lang het actief was. Kies een eerdere poging om de pagina te zien zoals die poging hem achterliet: elke stap toont de uitvoering die bij die poging hoorde, een stap die pas door een latere poging is bereikt, wordt niet als uitgevoerd getekend, en kosten worden verborgen. **Laatste poging** keert terug naar de run zoals hij nu is. Pogingen die zijn gedaan voordat dit record bestond, worden niet getoond.
+- Een melding **Fout** wanneer hij is mislukt, of **Skipped** met de reden.
+- **Gestart**, **Voltooid**, **Duur** en, na een nieuwe poging, **Vorige pogingen**.
+- **Invoer** en **Uitvoer**. Bij een agentstap is de **Uitvoer** wat de agent heeft ingediend met `submit_output`; bij een bash-stap is het de stdout van het script.
+- **Agentactiviteit**: één kaart per agentrun, met zijn status, kosten en een live transcript van zijn redenering, toolaanroepen en antwoorden.
 
-**Het grafiekcanvas** tekent het sjabloon met de actuele status en duur van elke node. Een node waarvan de stap agenten heeft aangestuurd, toont ook wat die tot nu toe hebben gekost, en het bedrag verandert terwijl de stap loopt. Als je een node selecteert, opent het stappenpaneel, dat de eerdere pogingen van een opnieuw geprobeerde stap toont.
-
-### Statussen van runs en stappen
-
-| Status          | Betekenis                                          |
-| --------------- | -------------------------------------------------- |
-| **Pending**     | Aangemaakt, nog niet gestart                       |
-| **In wachtrij** | Toegelaten maar vastgehouden: de limiet voor het maximaal aantal parallelle runs van dit sjabloon is vol; nog geen rijen per stap |
-| **Running**     | Wordt uitgevoerd                                   |
-| **Suspended**   | Wacht op iets externs — normaal, niet vastgelopen  |
-| **Completed**   | Succesvol afgerond                                 |
-| **Failed**      | Beëindigd met een fout                             |
-| **Cancelled**   | Gestopt door een gebruiker of door het systeem     |
-
-Stappen hebben die statussen zonder **In wachtrij**, plus **Skipped**, voor een
-tak die een router niet heeft genomen (en de nu onbereikbare afstammelingen
-daarvan).
-
-**Suspended** is de status waarin een agentstap het grootste deel van zijn leven
-doorbrengt: een gedispatchte agent of een goedkeuringspoort houdt de stap vast
-tot zijn werk binnenkomt. Twee vangnetten van de engine laten de hele run
-mislukken in plaats van hem te hervatten: een stap die langer dan 24 uur
-suspended is (`extras.awaitApproval` — de body `orchestration.awaitApproval` —
-is uitgezonderd; `human.gate` niet) en een niet-idempotente stap die nog liep
-toen de server stopte.
-
-Ook een stap **Pursue a goal** valt buiten het vangnet van 24 uur: hij blijft suspended zolang zijn doel werkt, en zijn pagina linkt naar het doel. Een hele run kan ook **Suspended** zijn omdat zijn orkestratie de kostenlimiet heeft bereikt; de pagina van de run toont dan wat van de limiet is uitgegeven en, voor de aanvrager van de run, **Limiet verhogen**.
-
-## Een stap inspecteren
-
-Selecteer een node op het canvas. Het stappenpaneel toont, in deze volgorde:
-
-- Een melding **Fout** wanneer de stap is mislukt, of een melding
-  **Overgeslagen** met de reden wanneer hij is overgeslagen.
-- **Gestart**, **Voltooid** en de duur.
-- **Tak** — de takindex, bij parallelle takken.
-- **Gesprek tonen** — springt naar het gesprek waarin de stap heeft gelopen.
-  Pipelinegesprekken zijn verborgen in de zijbalk, dus dit is de enige manier om
-  erin te komen.
-- **Invoer** en **Uitvoer**, als inklapbare JSON.
-- **Agentactiviteit** — één tegel per agentrun die de stap heeft gedispatcht, met
-  de status, samenvatting, duur en kosten.
-
-Bij een agentstap is **Uitvoer** de gestructureerde payload die de agent met
-`submit_output` heeft ingediend, niet zijn proza. Het redeneerspoor staat in
-**Agentactiviteit** en in het gesprek achter **Gesprek tonen**.
-
-Bij een bash-stap is **Uitvoer** de getrimde stdout die het script bij exit 0
-heeft geschreven. Een exitcode die niet nul is, laat de stap mislukken met de
-staart van stderr als foutmelding.
+**Suspended** is normaal: een agentstap of goedkeuringspoort wacht daar tot zijn werk is afgerond. Een stap die langer dan 24 uur is opgeschort, laat de run mislukken, behalve een orkestratiegoedkeuring of een stap **Pursue a goal**, die via **Doel openen** naar zijn doel verwijst. Een run die is vastgehouden bij het kostenplafond van zijn orkestratie, toont wat hij heeft uitgegeven; de persoon namens wie hij handelt, kan op **Limiet verhogen** drukken. Zie [Pipelinestappen](/nl-NL/handleiding/referentie/pipeline-stappen/) voor elke status die een stap kan aannemen.
 
 ## Een mislukte run herstellen
 
-1. Lees de foutsamenvatting op de metastrook; die noemt de stap die is mislukt.
-   De melding **Fout** in het stappenpaneel bevat het bericht.
-2. Controleer de **Invoer** van de stap — een ontbrekende of verkeerd gespelde
-   statussleutel is de meest voorkomende oorzaak. Een prompt-agentstap mislukt
-   meteen en noemt de onopgeloste placeholders; een bash-stap zet ze om in lege
-   strings en loopt toch door, wat zich meestal een stap later openbaart.
-3. Open bij een agentstap **Gesprek tonen** en lees wat de agent daadwerkelijk
-   heeft gedaan.
-4. Druk op de metastrook op **Opnieuw proberen**. Stappen met de status **Completed** of **Skipped** behouden hun uitvoer; al het andere wordt verwijderd en opnieuw uitgevoerd en de run springt terug naar Running. De duurklok begint opnieuw voor deze poging, en de poging die je opnieuw hebt geprobeerd, blijft in het pogingenmenu staan.
+1. Lees de fout op de pagina van de run en de melding **Fout** bij de stap.
+2. Controleer de **Invoer** van de stap. Een verkeerd gespelde of ontbrekende statussleutel is de meest voorkomende oorzaak: een prompt-stap mislukt en noemt de onopgeloste placeholders, een bash-stap draait met lege waarden.
+3. Lees bij een agentstap de **Agentactiviteit**.
+4. Repareer de pipeline indien nodig en druk daarna op **Opnieuw proberen**. Voltooide en overgeslagen stappen behouden hun uitvoer; de rest draait opnieuw.
 
-Veelvoorkomende oorzaken die je eerst moet controleren:
+**Opnieuw proberen** verschijnt alleen bij een mislukte of geannuleerde run. Veelvoorkomende oorzaken:
 
-- **Time-out** — de stap heeft zijn **Time-out (ms)** overschreden. Onthoud dat
-  het veld in milliseconden rekent.
-- **Scriptfout** — het bash-commando is afgesloten met een exitcode die niet nul
-  is, of `bash` staat niet in de `PATH` van de serverhost.
-- **Schemavalidatie** — de `submit_output`-payload van de agent voldeed niet aan
-  het uitvoerschema van de stap.
-- **Onopgeloste placeholder** — een `{{key}}` waarnaar een prompt-agentstap
-  verwees, is nooit stroomopwaarts geschreven. De fout noemt elke onopgeloste
-  sleutel.
-- **Niet-geregistreerde body** — een stap waarvan de bodysleutel niet is
-  geregistreerd, waarschuwt bij het laden van het sjabloon en wordt daarna
-  simpelweg nooit uitgevoerd.
+- **Time-out**: de stap heeft zijn **Time-out (ms)** overschreden, die in milliseconden is uitgedrukt.
+- **Scriptfout**: het bash-commando is afgesloten met een exitcode die niet nul is, of `bash` staat niet in de `PATH` van de serverhost.
+- **Schemavalidatie**: de uitvoer van de agent voldeed niet aan het **Uitvoerschema (JSON)** van de stap.
+- **Geen ruimte**: een agentstap had geen ruimte om in te werken; voeg er vóór een **Open conversation**-knoop een toe.
 
-:::caution[Opnieuw proberen werkt alleen bij een mislukte of geannuleerde run]
-De knop **Opnieuw proberen** verschijnt alleen wanneer de run `failed` of
-`cancelled` is. Voor elke andere status keert de engine onmiddellijk terug.
-:::
+## Een run stoppen
 
-## Een vastgelopen stap stoppen
-
-Selecteer de lopende stap en druk op de knop **Actieve stoppen** in de kop van
-het stappenpaneel. Dat beëindigt het proces van de stap, markeert de stap als
-mislukt en laat daarmee de hele run mislukken — elke open zustertak wordt mee
-afgesloten.
-
-Er is op dit scherm geen bediening om een run te annuleren. `pipeline.cancel`
-bestaat als RPC-operatie en de engine implementeert hem, maar niets in de
-pipeline-interface roept hem aan; **Actieve stoppen** op een stap, of
-**Verwijderen** op de run, zijn de enige manieren om iets te stoppen.
+Er is geen annuleerknop. Selecteer de lopende stap en druk in het paneel ervan op **Actieve stoppen**: de stap mislukt, en de run ook. **Verwijderen** verwijdert de run.
 
 ## Kosten volgen
 
-Kosten worden per stap gerapporteerd, op de node van de stap in de grafiek en op elke tegel onder **Agentactiviteit**. Het bedrag van een stap omvat alle pogingen daarvan. Er is geen totaal per run op de detailpagina en geen kostenkolom in de runwachtrij, dus de kosten van twee runs vergelijken betekent hun stappen bij elkaar optellen.
+Elke stap in de grafiek toont zijn kosten, inclusief nieuwe pogingen, en elke kaart **Agentactiviteit** toont de kosten van de run ervan. De tabel met runs heeft geen kostenkolom.
 
 ## Gerelateerde gidsen
 
 - [Een pipeline handmatig uitvoeren](/nl-NL/handleiding/gidsen/pipeline-uitvoeren/)
-- [Een pipeline-sjabloon maken](/nl-NL/handleiding/gidsen/pipeline-maken/)
+- [Een pipeline maken](/nl-NL/handleiding/gidsen/pipeline-maken/)
 - [Kosten beheren](/nl-NL/handleiding/gidsen/kosten-beheren/)
 - [Pipeline-stapsoorten](/nl-NL/handleiding/referentie/pipeline-stappen/)
 

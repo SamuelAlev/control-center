@@ -7,11 +7,11 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_statu
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_history.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_persistence/database/cross_workspace_queries.dart';
-import 'package:cc_persistence/database/daos/pipeline_dao.dart';
+import 'package:cc_persistence/database/daos/pipeline_run_dao.dart';
 import 'package:cc_persistence/database/daos/workspace_route_dao.dart';
 import 'package:cc_persistence/database/tables/workspace_routes_table.dart';
 import 'package:cc_persistence/database/workspace_database_manager.dart';
-import 'package:cc_persistence/mappers/pipeline_mappers.dart';
+import 'package:cc_persistence/mappers/pipeline_run_mappers.dart';
 import 'package:cc_persistence/src/log/cc_persistence_log.dart';
 
 /// Drift-backed implementation of [PipelineRunRepository].
@@ -33,7 +33,7 @@ class PipelineRunRepositoryImpl
   final WorkspaceRouteDao _routes;
   final CrossWorkspaceQueries _cross;
 
-  PipelineDao _dao(String workspaceId) => _dbs.of(workspaceId).pipelineDao;
+  PipelineRunDao _dao(String workspaceId) => _dbs.of(workspaceId).pipelineRunDao;
 
   /// Recently resolved `runId -> workspaceId` read routes, newest last.
   /// Writes bypass this cache: import can replace a workspace and invalidate
@@ -77,13 +77,13 @@ class PipelineRunRepositoryImpl
     }
   }
 
-  /// Resolves [runId] to its [PipelineDao], or null for read-only lookups.
-  Future<PipelineDao?> _daoForRun(String runId) async {
+  /// Resolves [runId] to its [PipelineRunDao], or null for read-only lookups.
+  Future<PipelineRunDao?> _daoForRun(String runId) async {
     final workspaceId = await _workspaceOf(runId);
     return workspaceId == null ? null : _dao(workspaceId);
   }
 
-  Future<PipelineDao> _daoForMutation(String runId) async {
+  Future<PipelineRunDao> _daoForMutation(String runId) async {
     // A cached read route can outlive a workspace import (which drops every
     // global route). Mutations must verify the authoritative route, not write
     // to a stale workspace file and report success.
@@ -103,7 +103,7 @@ class PipelineRunRepositoryImpl
   Future<void> insertRun(PipelineRun run) async {
     await _dao(run.workspaceId).insertRun(
       pipelineRunToCompanion(run),
-      templateSnapshotJson: pipelineRunSnapshotJson(run),
+      pipelineSnapshotJson: pipelineRunSnapshotJson(run),
     );
     // Route written after the row, so it never points at a run that does not
     // exist yet.
@@ -156,7 +156,7 @@ class PipelineRunRepositoryImpl
     // One statement, never read-then-write: a fan-out's agents all complete at
     // once and two rollups reading the same pre-increment total would each
     // write it back plus their own share, losing one. See
-    // [PipelineDao.incrementRunCost].
+    // [PipelineRunDao.incrementRunCost].
     await dao.incrementRunCost(runId, micros, tokens);
   }
 
@@ -172,7 +172,7 @@ class PipelineRunRepositoryImpl
   Future<List<PipelineRun>> nonTerminalRuns() async {
     final perWorkspace = await _cross.fanOut(
       (db) async => [
-        for (final row in await db.pipelineDao.nonTerminalRuns())
+        for (final row in await db.pipelineRunDao.nonTerminalRuns())
           ?_decodeForRecovery(row),
       ],
       onError: (workspaceId, error) => CcPersistenceLog.warning(
@@ -199,46 +199,46 @@ class PipelineRunRepositoryImpl
 
   @override
   Future<PipelineRun?> activeForDedupKey({
-    required String templateId,
+    required String pipelineId,
     required String workspaceId,
     required String dedupKey,
   }) async {
     final row = await _dao(
       workspaceId,
-    ).findActiveByDedupKey(templateId, workspaceId, dedupKey);
+    ).findActiveByDedupKey(pipelineId, workspaceId, dedupKey);
     return row != null ? pipelineRunFromRowWithSnapshot(row) : null;
   }
 
   @override
-  Future<int> activeRunCountForTemplate({
+  Future<int> activeRunCountForPipeline({
     required String workspaceId,
-    required String templateId,
-  }) => _dao(workspaceId).countActiveForTemplate(workspaceId, templateId);
+    required String pipelineId,
+  }) => _dao(workspaceId).countActiveForPipeline(workspaceId, pipelineId);
 
   @override
-  Future<PipelineRun?> nextQueuedRunForTemplate({
+  Future<PipelineRun?> nextQueuedRunForPipeline({
     required String workspaceId,
-    required String templateId,
+    required String pipelineId,
   }) async {
     final row = await _dao(
       workspaceId,
-    ).findOldestQueuedForTemplate(workspaceId, templateId);
+    ).findOldestQueuedForPipeline(workspaceId, pipelineId);
     return row != null ? pipelineRunFromRowWithSnapshot(row) : null;
   }
 
   /// CROSS-WORKSPACE BY DESIGN: the operator's all-workspace pipeline view.
   /// Every workspace-scoped surface uses [watchForWorkspace] instead.
   ///
-  /// List rows, bounded: the newest [PipelineDao.listLimit] runs of each
+  /// List rows, bounded: the newest [PipelineRunDao.listLimit] runs of each
   /// workspace, merged and trimmed back to that many, with only the scope
-  /// keys of `state` and no template snapshot (see
-  /// [PipelineDao.listStateKeys]).
+  /// keys of `state` and no pipeline snapshot (see
+  /// [PipelineRunDao.listStateKeys]).
   @override
   Stream<List<PipelineRun>> watchAll() {
     return _cross
         .mergeStreams(
-          (db) => db.pipelineDao.watchAll(),
-          limit: PipelineDao.listLimit,
+          (db) => db.pipelineRunDao.watchAll(),
+          limit: PipelineRunDao.listLimit,
           // Concatenation does not preserve the per-workspace ordering, so the
           // merged list is re-sorted into one newest-first sequence.
           //
@@ -256,8 +256,8 @@ class PipelineRunRepositoryImpl
         .map((rows) => [for (final row in rows) pipelineRunFromRow(row)]);
   }
 
-  /// List rows, bounded to the newest [PipelineDao.listLimit]: only the
-  /// scope keys of `state` and no template snapshot. [getRun] / [watchRun]
+  /// List rows, bounded to the newest [PipelineRunDao.listLimit]: only the
+  /// scope keys of `state` and no pipeline snapshot. [getRun] / [watchRun]
   /// carry the whole run.
   @override
   Stream<List<PipelineRun>> watchForWorkspace(String workspaceId) {
@@ -268,7 +268,7 @@ class PipelineRunRepositoryImpl
 
   @override
   Stream<List<PipelineRunScopeCount>> watchScopeCounts(String workspaceId) {
-    const keys = PipelineDao.listStateKeys;
+    const keys = PipelineRunDao.listStateKeys;
     Map<String, Object?> scope(List<String?> values) => {
       for (final (i, key) in keys.indexed) key: ?values[i],
     };

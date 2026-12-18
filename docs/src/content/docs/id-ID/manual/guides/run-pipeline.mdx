@@ -2,68 +2,31 @@
 title: Jalankan pipeline secara manual
 description: Mulai eksekusi pipeline dari peluncur, isi inputnya, lalu masuk ke halaman detail eksekusi.
 slug: id-ID/panduan-pengguna/panduan-praktis/jalankan-pipeline
-sourceHash: 0c659063f3bb31367aad6022dfeba7c9c66c2c19
+sourceHash: 8efa41b29c4900824a4b1ca737b13fdf3563a606
 ---
-
-Panduan ini membahas cara memulai eksekusi secara manual. Untuk memantau
-eksekusi, membaca keluaran langkah, dan memulihkan diri setelah kegagalan, lihat
-[Pantau eksekusi pipeline](/id-ID/panduan-pengguna/panduan-praktis/pantau-pipeline/).
 
 ## Memulai eksekusi
 
 1. Klik **Pipeline** di bilah sisi ruang kerja.
-2. Tekan **Jalankan pipeline** di header. Anda masuk ke peluncur
-   (`/workspaces/<workspace-id>/pipelines/run`).
-3. Pilih templat dari bilah kiri. Setiap kartu menampilkan nama templat,
-   deskripsinya, dan apakah templat itu menerima input.
-4. Isi formulir input di sebelah kanan. Kolom wajib memblokir tombolnya sampai
-   terisi; templat tanpa input akan mengatakan demikian.
+2. Tekan **Jalankan pipeline** di header.
+3. Pilih pipeline dari bilah kiri. Setiap kartu menampilkan nama pipeline, deskripsinya, dan apakah pipeline itu menerima input.
+4. Isi formulir input di sebelah kanan. Kolom wajib memblokir tombol sampai terisi.
 5. Tekan **Jalankan pipeline**.
 
-Anda masuk ke halaman detail eksekusi, dengan kanvas graf yang aktif.
+Anda masuk ke halaman detail eksekusi, dengan kanvas graf yang aktif. Untuk memantaunya, lihat [Pantau eksekusi pipeline](/id-ID/panduan-pengguna/panduan-praktis/pantau-pipeline/).
 
 ## Jika bilah kiri kosong
 
-Peluncur hanya menampilkan templat bila **keduanya** benar:
+Peluncur hanya menampilkan pipeline bila **kedua** kondisi berikut benar:
 
-- Sakelar templat menyala di **Pengaturan → Ruang kerja → Template pipeline**.
-- **Izinkan eksekusi manual** menyala di dialog **Eksekusi manual** pada editor
-  templat — sakelar itulah yang membuat pemicu `manual` yang dibaca peluncur.
+- Sakelar pipeline menyala di **Pengaturan → Ruang kerja → Pipeline**.
+- Pipeline memiliki pemicu **Run manual** dengan **Aktif** menyala di editor pipeline.
 
-Delapan dari tiga belas templat bawaan dikirim dalam keadaan nonaktif:
-`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`,
-`pre_merge_gate`, `release_notes`, `dep_audit`, dan `pr_digest`. Mesin menolak
-memulai templat yang nonaktif, jadi nyalakan sakelarnya sebelum mencarinya di
-sini.
-
-Tidak ada tindakan **Jalankan** per templat di daftar templat dan tidak ada
-tombol eksekusi di dalam editor — peluncur adalah satu-satunya titik masuk
-manual.
-
-## Mengisi input repositori
-
-Input bertipe **Repositori** menampilkan pemilih atas repo yang terdaftar di
-ruang kerja. Memilih salah satunya mengisi `repo_id`, `repo_local_path`,
-`repo_full_name`, dan — saat repo punya remote GitHub — `repo_owner` serta
-`repo_name` ke dalam payload eksekusi, sehingga langkah di hilir dapat membaca
-nilai mana pun yang dibutuhkannya.
-
-## Mengamati eksekusinya
-
-Halaman detail eksekusi terdiri atas dua bagian: strip meta (waktu mulai, durasi
-aktif, kemajuan langkah, banner kegagalan, **Coba lagi** dan **Hapus**) dan kanvas
-graf, tempat setiap node menampilkan status, durasi, dan biayanya. Memilih sebuah
-node akan membuka panel detail langkah tersebut.
-
-[Pantau eksekusi pipeline](/id-ID/panduan-pengguna/panduan-praktis/pantau-pipeline/)
-membahas semua itu, termasuk cara membaca langkah yang ditangguhkan dan apa yang
-harus dilakukan saat langkah itu gagal.
-
-Setiap eksekusi yang Anda mulai dari aplikasi adalah eksekusi nyata.
+Delapan dari empat belas pipeline bawaan dikirim dalam keadaan nonaktif: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, dan `pr_digest`. Nyalakan sakelar pipeline sebelum mencarinya di sini.
 
 ## Panduan terkait
 
-- [Buat templat pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/)
+- [Buat pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/)
 - [Siapkan pemicu pipeline](/id-ID/panduan-pengguna/panduan-praktis/pemicu-pipeline/)
 - [Pantau eksekusi pipeline](/id-ID/panduan-pengguna/panduan-praktis/pantau-pipeline/)
 

@@ -2,13 +2,13 @@
 title: Kod zekâsı
 description: Bir ajanın neden derleyiciye, yapısal bir eşleştiriciye ve bir hata ayıklayıcıya ihtiyaç duyduğu — ve her birinin diğerlerinin veremeyeceği hangi yanıtları verdiği.
 slug: tr-TR/kilavuz/kavramlar/kod-zekasi
-sourceHash: 36b332ff84e0bd8f70d0fe6e8cc1faad3ffca2ed
+sourceHash: bd5832dbc5150e064bd3bda41e4001af913f0d2c
 ---
 
 Control Center, bir ajana kodu okumanın ötesinde anlaması için dört yol sunar. Bu yollar gerçekten farklı soruları yanıtlar ve bir tane değil de dört tane olmasının nedeni, tek bir mekanizmanın hepsini yanıtlayamamasıdır.
 
 | Mekanizma             | Yanıtladığı soru                                     | Maliyeti                              |
-| --------------------- | ---------------------------------------------------- | ------------------------------------- |
+| -------------------- | ------------------------------------------------ | -------------------------------------- |
 | **Kod grafiği**       | Burada ne var ve ne ona bağlı                         | Bir dizin oluşturma geçişi; sorgulaması ucuz |
 | **Dil sunucusu**      | Bu gerçekten derleniyor mu ve bu tür nedir            | Proje başına bir sunucu süreci        |
 | **Yapısal arama**     | Bu ŞEKİL nerede geçiyor                               | Dosya başına bir ayrıştırma           |
@@ -22,17 +22,9 @@ Bir dil sunucusu olmadan bir ajan bunu test aşamasında öğrenir — ya da hi�
 
 Yani asıl kazanç `lsp` aracı değildir. Asıl kazanç, `write`, `edit` ve `apply_patch` araçlarının sarmalanmasıdır: her yazma işleminden sonra dosya dil sunucusundan geçirilir ve **yeni ortaya çıkan** tanılama iletileri araç sonucuna katılır. Ajan derlemeyi bozduğunu, bozduğu anda öğrenir; bunu sormayı düşünüp düşünmediğinden bağımsız olarak.
 
-### Yalnızca yeni tanılama iletileri
+Yalnızca yeni tanılamalar bildirilir. Ajana zaten söylenenleri yinelemek, ajanın göz gezdirmeyi öğrendiği gürültüyle sonucu doldurur ve tek yeni hata da onunla birlikte kaybolur. Yalnızca birkaç satır aşağı kaymış bir tanılama yeni değildir.
 
-Ajanın kendisine zaten söylenenleri tekrarlamak, hiçbir şey söylememekten kötüdür: ajanın göz gezdirmeyi öğrendiği gürültüyle sonucu doldurur ve tek yeni hata da onunla birlikte gözden kaybolur. Çalıştırma başına bir defter, bildirilenleri izler; bu izleme önem derecesi, kod ve ileti üzerinden yapılır — konum üzerinden **değil** — böylece yalnızca dört satır aşağı kaymış bir tanılama ileti yeni olarak yeniden bildirilmez.
-
-### Tembel ve yokluğu konusunda dürüst
-
-Açılışta hiçbir sunucu başlamaz. Bir sunucu, ona ihtiyaç duyan ilk istekle başlar — bu neredeyse her zaman, sahiplendiği bir dosyaya yapılan ilk düzenlemedir — ve boşta kalanlar temizlenir. Dart'a hiç dokunmayan bir ana makine hiçbir çözümleyici başlatmaz.
-
-Algılama bir **kesişimdir**: hem checkout'ta bir kök belirtecinin bulunması *hem de* ikili dosyanın çözümlenebilmesi gerekir. Tek başına bir belirteç "bu proje Python" der ve sunucunun kurulu olup olmadığı hakkında hiçbir şey söylemez; tek başına çözümlenebilen bir ikili dosya, ana makinede bir araç zinciri olduğunu söyler ve bu checkout hakkında hiçbir şey söylemez. Ancak ikisi birlikte olduğunda bir sorgu başarılı olabilir; sunulan ve her zaman başarısız olan bir araç ise hiç bulunmayan bir araçtan daha kötüdür.
-
-Bir deponun neyi etkileyebileceği bilinçli olarak küçük tutulur. Sunucular yerleşik bir tablodan gelir, asla checkout'taki bir dosyadan değil; ve projenin içindeki bir ikili dosya (`node_modules/.bin`) yalnızca çalıştırma sandbox içindeyse kullanılır. Bir dil sunucusu sunucunun makinesinde çalışan bir programdır; bu yüzden bir depo birini adlandırma hakkına sahip değildir.
+Bir dil sunucusu, ona ihtiyaç duyan ilk istekte başlar; bu genellikle, sahiplendiği bir dosyadaki ilk düzenlemedir. Bu yalnızca depo kopyasında projenin işaret dosyası varsa ve sunucunun ikili dosyası ana makineye kuruluysa gerçekleşir. Boşta kalan sunucular durdurulur. Sunucular yerleşik bir listeden gelir, depo kopyasındaki bir dosyadan asla; proje içindeki bir ikili dosya (`node_modules/.bin`) ise yalnızca çalıştırma sandbox içindeyse kullanılır: bir depo, sunucu makinesinde çalışacak bir programı adlandırma yetkisine sahip değildir.
 
 ## grep varken neden yapısal arama
 
@@ -48,15 +40,7 @@ if ($X != null) $X.dispose()
 
 test ettiği şeyi dispose eden bir koruma koşuluyla eşleşir, başka bir şeyi dispose edenle ise eşleşmez. Bu, metinsel olarak hiçbir şekilde ifade edemeyeceğiniz bir hata sınıfıdır.
 
-### Zaten bağlı olan tree-sitter üzerinde çalışır
-
-İkinci bir motor yok. `cc_natives`, kod grafiği için tree-sitter'ı ve gramerlerini zaten yükler; yanında bir derlenmiş sorgu önbelleği ve bir dil tablosu vardır. Eşleştirici, zaten ayrıştırılmakta olan ağaçlar üzerinde saf Dart'tır. İkinci bir yapısal motor; ikinci bir ayrıştırıcı, her platformda derlenip hazırlanması gereken ikinci bir gramer kümesi ve "çağrı ifadesi nedir" sorusuna iki farklı yanıt anlamına gelirdi.
-
-### Bir parçanın yaşayacak bir yeri olmalı
-
-Bir gramer yalnızca bütün bir *dosyanın* ne olduğunu tanımlar. Dart'ın üst düzeyinde çıplak olarak ayrıştırıldığında `dispose(x)`, tamamen geçerli bir **işlev imzasıdır** — `dispose` adında, `x` parametresi alan bir bildirim — ve bunu ele verecek hiçbir hata yoktur. Bu ayrıştırma üzerine kurulmuş bir eşleştirici bildirimleri arar, hiçbir çağrı bulamaz ve hiçbir zaman göründüğü gibi okunmayan bir desen için "eşleşme yok" bildirir.
-
-Bu yüzden bir desen bir iskele merdiveninde denenir — deyim, ifade, sınıf üyesi, üst düzey — ve onu kabul eden ilk bağlam kazanır. Hiçbir bağlamın kabul etmediği bir parça, aranıp sessizce bulunamaz yerine ayrıştırılamaz olarak bildirilir.
+`dispose(x)` gibi bir parça birkaç biçimde okunabileceğinden, bir desen deyim, ifade, sınıf üyesi ve üst düzey bildirim olarak denenir; ayrıştırılan ilk okuma kazanır. Hiçbir biçimde ayrıştırılamayan bir parça, aranıp sessizce bulunamamak yerine ayrıştırılamaz olarak bildirilir.
 
 ## Bir yeniden yazma neden yazmak yerine sahnelenir
 
@@ -72,15 +56,7 @@ Print deyimi döngüsü şudur: bir print ekle, her şeyi baştan çalıştır, 
 
 Durdurulmuş bir çerçeve, o ana ilişkin her soruyu bir anda yanıtlar — her yerel değişkeni, her çağıranı ve çerçevenin kendi kapsamında değerlendirilen bir ifadeyi. Takılıp kalmış bir süreç ya da on çalıştırmada bir yinelenen bir hata için bu, bir öğleden sonra ile bir dakika arasındaki farktır.
 
-### Bir muhafaza gibi ve aynı nedenle sınırlandırılmış
-
-Bir hata ayıklama adaptörü, o sürecin elinde ne varsa — bir port, bir kilit, bir veritabanı bağlantısı — tutan bir **durdurulmuş sürece** sahiptir. Kimsenin sürmediği bir oturum, onu başlatan turdan daha uzun yaşayan bir sızıntıdır. Bu yüzden katı bir TTL vardır, konuşma başına tam olarak bir oturum vardır ve ikinci bir `launch`, ilkini sessizce değiştirmek yerine reddedilir: ilkini sonlandırmadan ikincisini başlatan bir ajan, neredeyse kesinlikle ilkinin izini kaybetmiştir.
-
-### Tek taşıma, iki protokol
-
-Debug Adapter Protocol, Language Server Protocol'ün `Content-Length` çerçevelemesini paylaşır; onun üstündeki hiçbir şeyi paylaşmaz — farklı bağıntı anahtarları, farklı bir hata biçimi ve LSP'de karşılığı olmayan üçüncü bir ileti türü (olaylar). Çerçeveleme tek bir yerde yaşar; protokoller onun üzerinde ayrı ayrı durur.
-
-Çerçevelemeyi iki kez yazmak; "bir ileti iki parçaya yayılıyor", "bir parça üç ileti barındırıyor" ve "sunucu ilk çerçevesinden önce stdout'a bir banner yazdı" sorularına iki yanıt anlamına gelirdi ve düzeltmeyi bunlardan yalnızca biri alırdı.
+Bir hata ayıklama oturumu, durdurulmuş bir süreci ve onun tuttuğu her şeyi tutar: bir bağlantı noktası, bir kilit, bir veritabanı bağlantısı. Kimsenin yönetmediği bir oturum, onu başlatan turdan uzun yaşardı; bu nedenle her biri en fazla 30 dakika sonra sona erer.
 
 ## İlgili
 

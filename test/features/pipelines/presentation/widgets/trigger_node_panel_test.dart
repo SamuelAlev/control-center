@@ -15,7 +15,7 @@ import '../../../../helpers/test_wrap.dart';
 PipelineTrigger _trigger({
   required String id,
   required String eventType,
-  String templateId = 'tmpl-1',
+  String pipelineId = 'tmpl-1',
   String workspaceId = 'ws-1',
   bool enabled = true,
   String? cronExpression,
@@ -27,7 +27,7 @@ PipelineTrigger _trigger({
   return PipelineTrigger(
     id: id,
     eventType: eventType,
-    templateId: templateId,
+    pipelineId: pipelineId,
     workspaceId: workspaceId,
     enabled: enabled,
     cronExpression: cronExpression,
@@ -131,7 +131,7 @@ Future<void> _setupPanel(
   required List<PipelineTrigger> triggers,
   required String triggerId,
   String workspaceId = 'ws-1',
-  String templateId = 'tmpl-1',
+  String pipelineId = 'tmpl-1',
   _FakeTriggerRepo? repo,
   VoidCallback? onDelete,
 }) async {
@@ -153,9 +153,11 @@ Future<void> _setupPanel(
       child: testWrap(
         TriggerNodePanel(
           workspaceId: workspaceId,
-          templateId: templateId,
+          pipelineId: pipelineId,
           triggerId: triggerId,
           onDelete: onDelete ?? () {},
+          runSettings: ({required showInputs}) =>
+              Text(showInputs ? 'run settings + inputs' : 'run settings'),
         ),
       ),
     ),
@@ -201,6 +203,7 @@ void main() {
       expect(find.text('Add trigger'), findsNothing);
       expect(find.text('Automatic triggers'), findsNothing);
       expect(find.text('External PR opened'), findsNothing);
+      expect(find.text('run settings + inputs'), findsOneWidget);
     });
 
     testWidgets('lets a schedule trigger change its expression', (
@@ -225,9 +228,12 @@ void main() {
       );
 
       expect(find.text('Schedule'), findsOneWidget);
+      expect(find.text('Timing'), findsOneWidget);
       expect(find.text('Schedule (cron or every:seconds)'), findsOneWidget);
       expect(find.text('Timezone (optional)'), findsOneWidget);
       expect(find.text('On missed runs'), findsOneWidget);
+      // Only the manual trigger collects inputs.
+      expect(find.text('run settings'), findsOneWidget);
 
       final fields = find.byType(CcTextField);
       expect(fields, findsNWidgets(2));
@@ -279,6 +285,7 @@ void main() {
       );
 
       expect(find.text('Webhook'), findsOneWidget);
+      expect(find.text('Endpoint'), findsOneWidget);
       expect(find.text('Webhook path'), findsOneWidget);
       expect(find.text('/webhooks/abc123'), findsOneWidget);
       expect(find.byIcon(AppIcons.copy), findsOneWidget);

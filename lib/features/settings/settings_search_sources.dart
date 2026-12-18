@@ -30,7 +30,7 @@ const List<SettingsSearchSource> settingsOwnSearchSources = [
   ),
   SettingsSearchSource(pageId: 'workspace.members', names: _memberNames),
   SettingsSearchSource(pageId: 'workspace.skills', names: _skillNames),
-  SettingsSearchSource(pageId: 'workspace.pipelines', names: _templateNames),
+  SettingsSearchSource(pageId: 'workspace.pipelines', names: _pipelineNames),
 ];
 
 // The servers this client has paired with, by the name each row shows and
@@ -162,15 +162,15 @@ Iterable<String> _skillNames(Ref ref) sync* {
   }
 }
 
-// The active workspace's pipeline templates.
-Iterable<String> _templateNames(Ref ref) sync* {
+// The active workspace's pipelines.
+Iterable<String> _pipelineNames(Ref ref) sync* {
   final workspaceId = ref.watch(activeWorkspaceIdProvider);
   if (workspaceId == null) {
     return;
   }
-  final templates =
-      ref.watch(pipelineTemplatesProvider(workspaceId)).value ?? const [];
-  for (final template in templates) {
-    yield template.name;
+  final pipelines =
+      ref.watch(pipelinesProvider(workspaceId)).value ?? const [];
+  for (final pipeline in pipelines) {
+    yield pipeline.name;
   }
 }

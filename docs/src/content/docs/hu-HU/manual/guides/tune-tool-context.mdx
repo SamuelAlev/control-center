@@ -1,77 +1,50 @@
 ---
 title: Ügynök eszközkontextusának hangolása
-description: Nézze meg, mit küld valójában egy futás, változtassa meg, mely eszközök töltődnek be előre, és derítse ki, hogy egy rossz eszközválasztás visszakeresési kihagyás vagy promptprobléma volt-e.
+description: Vizsgálja meg, mit küld pontosan egy futtatás, derítse ki, hogy a gyenge eszközválasztás visszakeresési hiba volt-e vagy prompt-probléma, és ellenőrizze, hogy a prompt-gyorsítótár működik-e.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/eszkozkontextus-hangolasa
-sourceHash: 22a4306a97aa8da0332f8e3e20e06ed86119f1d5
+sourceHash: 35071cb461088cb22fa2d65b517cdfa1dd68c5b8
 ---
 
-Ez az útmutató a kétszintű eszközfelület körüli gyakorlati munkát járja körül: hogyan látható, mit küld egy futás, hogyan változtatható meg, és hogyan diagnosztizálható egy ügynök, amely rossz eszközhöz nyúlt. Hogy miért működik így, arról az [Eszközkontextus és promptgyorsítótár](/hu-HU/kezikonyv/fogalmak/eszkozkontextus) oldalon olvashat.
+Hogy miért lát egy ügynök előre csak néhány eszközt, lásd: [Eszközkontextus és prompt-gyorsítótárazás](/hu-HU/kezikonyv/fogalmak/eszkozkontextus/).
 
 ## Nézze meg, mit küld valójában egy futás
 
-Nyisson meg egy beszélgetést, és koppintson a beszélgetés fejlécében lévő kontextushasználat-jelzőre. Ez pontosan azt a felületet építi újra, amelyet a következő indítás elküldene, anélkül hogy bármit futtatna. A **Több megjelenítése** (vagy a `/context` parancs) megnyitja a teljes kontextusfelfedezőt, ahol az egyes eszközöket is megvizsgálhatja.
+1. Nyisson meg egy beszélgetést, és kattintson a beszélgetés fejlécében lévő kontextushasználat-jelzőre. Az újraépíti azt a felületet, amelyet a következő futtatás küldene, anélkül hogy bármit futtatna.
+2. Kattintson a **Több megjelenítése** gombra (vagy írja be a `/context` parancsot) a kontextusböngésző megnyitásához.
+3. Olvassa el az eszközszegmenseket:
+   - **Eszközdefiníciók** és **MCP- és dinamikus eszközök**: a közvetlen készlet, az egyes eszközök valódi tokenköltségével.
+   - **Igény szerint betöltött eszközök**: a halasztott index. Minden bejegyzés csak a nevével számít; nyissa meg egyet, és lássa, mennyibe *kerülne* a séma, ha a futtatás betöltené.
 
-Itt két szegmens számít:
-
-- **Eszközdefiníciók** és **MCP- és dinamikus eszközök** — a közvetlen készlet, az egyes eszközök valódi tokenköltségével.
-- **Igény szerint betöltött eszközök** — a halasztott index. Minden bejegyzésnél csak a név kerül felszámításra, mert a kérésben csak a név utazik; egy elem megnyitása azonban a teljes leírást és sémát mutatja, így láthatja, mennyibe *kerülne*, ha a futás behúzná.
-
-A `repl`-es futtatásban a szkriptek által elért eszközök a rendszerpromptban vannak megnevezve, és egyik szegmensben sem jelennek meg.
-
-Ha a halasztott szegmens üres, a halasztás ki van kapcsolva ennél a szervernél. Ellenőrizze a `--tool-deferral` kapcsolót a [`cc_server` CLI](/hu-HU/kezikonyv/referencia/cc-server-cli) oldalon.
-
-## Változtassa meg, mely eszközök töltődnek be előre
-
-A közvetlen készlet szabályzat, nem konfiguráció — a `ModeToolPolicy`-ban él (`packages/cc_domain/lib/features/mcp/domain/value_objects/mode_tool_policy.dart`), és minden futásra érvényes:
-
-- `directTools` — az a tizenkét eszköz, amelyet minden futtatás közvetlenül hív: `read`, `write`, `edit`, `search`, `find`, `bash` és `read_output`; `ask_user` és `task`; `todo_write`, `search_memory` és `send_message`.
-- `residentDiscovery` — a `search_tools` és a `list_my_tools`. Ne távolítsa el őket; ezeken keresztül ér el az ügynök minden mást. Egy `repl`-es futtatás akkor kapja meg a `search_tools`-t, ha bármelyik eszköz első használatkor töltődik be, a `list_my_tools` nélkül.
-- `directNamesFor(mode)` — az eszközök, amelyeket egy adott [módhoz](/hu-HU/kezikonyv/fogalmak/modok/) a saját ciklusához ad: az átnézési igék átnézés módban, a `submit_plan` tervmódban, a `propose_orchestration` pedig orchestrálás módban.
-
-Két szabály a szerkesztésekor:
-
-**Csak akkor vegyen fel egy eszközt, ha a futások többsége használja.** Minden név a sémájával együtt minden futás minden kérésében fizetendő, a végtelenségig. Egy eszköz, amely használatkor fontos, de összességében ritka, a közvetlen készleten kívülre való — az ügynök így is eléri, szkriptből vagy első használatkor való betöltéssel.
-
-**Az eszköz valódi nevét használja.** Egy közvetlen név, amely egyetlen eszközzel sem egyezik, hatástalan: nincs hiba, nincs figyelmeztetés, az eszköz egyszerűen a közvetlen készleten kívül marad. A `test/tooling/resident_tool_names_test.dart` ezt elkapja, a módonkénti közvetlen készletet legfeljebb 20 eszközre korlátozza, és módonként legfeljebb 40 előre elküldött eszközt enged meg, ami épp a gyakorlat lényege — azon a sávon túl az eszközválasztás mérhetően romlik.
-
-Egy mód kötelező és beékelt igéit a rendszer automatikusan hozzáadja, így soha nem kell felsorolnia egy mód saját kimeneti igéjét.
+Egy `repl`-es futtatásban a szkript által elért eszközöket a rendszerprompt nevezi meg, és egyik szegmensben sem jelennek meg. Ha az **Igény szerint betöltött eszközök** üres, a halasztás ki van kapcsolva ezen a szerveren: ellenőrizze a `--tool-deferral` kapcsolót a [`cc_server` CLI](/hu-HU/kezikonyv/referencia/cc-server-cli/) oldalon.
 
 ## Egy rossz eszközválasztás diagnosztizálása
 
-Amikor egy ügynök rossz eszközt használt, vagy azt állította, hogy nem tud megtenni valamit, derítse ki, hogy a három eset közül melyik történt meg.
+Ha egy ügynök rossz eszközt használt, vagy azt állította, hogy valamire nem képes:
 
-### 1. Odanézett?
-
-Minden futás rögzíti, mely halasztott eszközöket töltötte be, és hogy mi váltotta ki a betöltést — egy közvetlen hívás név szerint, vagy egy `search_tools` lekérdezés. Nyissa meg a futás eseményfolyamát (**Beállítások → Munkaterület → Ügynökök** → az ügynök → **Naplók** → **Nézet**), és keresse a `[harness] loaded N deferred tool(s)` sort.
-
-- **Semmi nincs naplózva, és az ügynök azt mondta, hogy hiányzik a képesség** — nem is nézett utána. Ez promptprobléma, nem visszakeresési hiba: a halasztott index a rendszerpromptjában van, azzal az utasítással, hogy ne jelentse ki egy képesség hiányát, amíg egy keresés üresen nem tér vissza.
-- **Naplózódott egy keresés, de semmi nem töltődött be** — valódi visszakeresési kihagyás. Ugorjon a 2. lépésre.
-- **Betöltődtek az eszközök, de rosszat használt** — a megtalált eszközök túlságosan hasonlók. Ugorjon a 3. lépésre.
-
-### 2. Javítsa a visszakeresési kihagyást
-
-A `search_tools` a nevekre, a leírásokra és az argumentumnevekre illeszt. Egy kihagyás szinte mindig azt jelenti, hogy a leírás nem tartalmazza azokat a szavakat, amelyeket az ügynök használt.
-
-Adja hozzá őket. A leírások a visszakeresési index, ezért **hosszabbítsa meg őket, ne rövidítse** — írja bele azt a szókincset, amelyet egy kezelő valóban begépelne („hozzárendel”, „átad”, „odaad”), ne csak a belső főnevet. Egy leírás megkurtítása a tokenek megtakarítása érdekében egyszerre kerül a keresési találatba és a kiválasztás pontosságába, a sémához képest pedig szinte semmit nem takarít meg.
-
-Ha a megfelelő eszköz létezik, de alacsonyan rangsorol, erre való a `limit` argumentum; az eszköz saját leírása arra utasítja az ügynököt, hogy szélesítse ki a közelinek tűnő, de célt tévesztő keresést.
-
-### 3. Javítsa a hasonmás eszközöket
-
-Ha két eszköz leírása ugyanúgy hangzana valakinek, aki még nem ismeri a köztük lévő különbséget, a modell csak találgat. Vonja össze őket egyetlen eszközzé egy megkülönböztető argumentummal.
-
-A `ticket_relation` és a `ticket_pr_link` ezt a mintát követi: mindkettő egy megkülönböztető argumentumon keresztül kezeli az összekapcsolást és a szétválasztást. Az *egyetlen híváson belül*, a kérés teljes kontextusával meghozott döntés megbízhatóbb, mint a két hasonmás leírás közötti választás.
-
-Tartsa külön azokat az eszközöket, amelyek eltérő jóváhagyási kapuzást, eltérő auditálást vagy eltérő megjelenítést igényelnek — ezek olyan okok, amelyek miatt egy összevonás valódi veszteséget okozna.
+1. Nyissa meg a futtatás naplóját: **Beállítások → Munkaterület → Ügynökök**, válassza ki az ügynököt, majd a futtatásnál a **Naplók**, majd a **Nézet** gombra kattintson.
+2. Keresse a `[harness] loaded N deferred tool(s)` üzenetet, és olvassa el, mi történt:
+   - **Semmi nincs naplózva, és az ügynök azt mondta, hogy hiányzik a képesség**: nem is nézett utána. Ez promptprobléma, nem visszakeresési hiba: mondja meg neki, hogy keressen rá az eszközre.
+   - **Naplózódott egy keresés, de semmi nem töltődött be**: valódi visszakeresési hiba. Lépjen a 3. lépésre.
+   - **Betöltődtek az eszközök, de rosszat használt**: a megtalált eszközök túlságosan hasonlóak. Lépjen a 4. lépésre.
+3. Javítsa a visszakeresési hibát. A `search_tools` a nevek, leírások és argumentumnevek alapján keres, így a hiba szinte mindig azt jelenti, hogy a leírásból hiányoznak azok a szavak, amelyeket az ügynök használt. Egy csatlakoztatott MCP-szerver eszközénél adja hozzá ezeket a szavakat a leírásához („hozzárendel”, „átad”, „neki adja”). Inkább bővítse a leírásokat, mint rövidítse, mert ezek a keresési index.
+4. Javítsa a hasonló eszközöket. Ha a szerver két eszközének leírása úgy hat valakire, aki nem ismeri a különbséget, egyesítse őket egy eszközzé egy argumentummal, amely megkülönbözteti őket. Tartsa őket külön, ha eltérő jóváhagyást igényelnek.
 
 ## Ellenőrizze, hogy működik-e a promptgyorsítótár
 
-A gyorsítótár találati aránya a **Megfigyelhetőség → Betekintések** alatt **Gyorsítótár-arány** néven jelenik meg. Egy egészséges, hosszan futó beszélgetés értéke magas; ha tartósan alacsony, valami minden körben újraírja a prefixumot.
+1. Nyissa meg a **Megfigyelhetőség → Betekintések** oldalt, és olvassa el a **Gyorsítótár-arány** mutatót. Egy hosszan futó beszélgetésnél ennek magasnak kell lennie.
+2. Ha tartósan alacsony, valami minden fordulóban újraírja a prompt elejét. Gyakori okok:
+   - **Modell- vagy erőfeszítésváltás a beszélgetés közben.** Mindkettő megváltoztatja a prefixumot. Az alügynökök alacsonyabb erőfeszítéssel futtatása a pénz megtakarítása érdekében többe kerülhet az elveszett gyorsítótár-megosztás miatt, mint amennyit megtakarít.
+   - **Gyakori tömörítés.** A tömörítés újraírja az előzményeket, ezért ritkán és mélyen tömörítsen, ne gyakran és sekélyen.
+   - **Olyan szöveg, amely a prompt elején korán változik**, például egy időbélyeg az ügynök utasításaiban vagy szabályaiban.
 
-A gyakori okok, valószínűség szerinti sorrendben:
+Annak ellenőrzésére, hogy egy viselkedésváltozás a halasztott eszközfelületből ered-e, indítsa újra a szervert a `--tool-deferral=off` kapcsolóval, és hasonlítsa össze. Ha a viselkedés fennmarad, a halasztás nem az ok.
 
-- **Bármi nem determinisztikus dolog a prompt elején.** Egy időbélyeg, egy kérésazonosító vagy egy változó sorrendben bejárt halmaz is elég hozzá.
-- **Modell- vagy erőfeszítésváltás a beszélgetés közben.** Mindkettő megváltoztatja a prefixumot. Az alügynököknél ezt különösen könnyű elrontani: ha a gyermekeket alacsonyabb erőfeszítéssel futtatja a pénz megtakarítása érdekében, az az elveszett gyorsítótár-megosztás miatt többbe kerülhet, mint amennyit megtakarít.
-- **Gyakori tömörítés.** A tömörítés tervezésénél fogva újraírja az előzményeket, így a költsége valódi; a megoldás az, hogy ritkán és mélyen tömörítsen, ne gyakran és sekélyen.
+## Kapcsolódó fogalmak
 
-A halasztás kikapcsolása a `--tool-deferral=off` kapcsolóval érvényes A/B-vizsgálat annak elkülönítésére, hogy egy viselkedésváltozás a kétszintű felülettől ered-e. Kikapcsolt állapotban a futás minden megengedett eszköz definícióját elküldi, azzal a különbséggel, hogy a `repl`-es futtatás továbbra is szkriptből hívja azokat az eszközöket, amelyeket a szkript hívhat, így ha a viselkedés kikapcsolt állapotban is fennmarad, a halasztás nem az oka.
+- [Eszközkontextus és promptgyorsítótárazás](/hu-HU/kezikonyv/fogalmak/eszkozkontextus/)
+- [Kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/)
+
+## Kapcsolódó útmutatók
+
+- [Az MCP-szerver használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver/)
+- [Ügynök diagnosztizálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-diagnosztizalasa/)

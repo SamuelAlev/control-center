@@ -2,12 +2,10 @@
 title: Bir çalışma alanına depo ekleme
 description: Ajanların üzerinde çalışabilmesi için Git checkout’larını bir çalışma alanına kaydedin.
 slug: tr-TR/kilavuz/nasil-yapilir/depo-ekleme
-sourceHash: 03b3fd3816fd0eeace58da71f38cbeaa46844f8b
+sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
 ---
 
-Bu kılavuz, bir Git checkout’unu bir çalışma alanına nasıl kaydedeceğinizi, nasıl yeniden indeksleyeceğinizi ve nasıl kaldıracağınızı gösterir. Sunucunun klasörlerinden bir depo eklemek sunucu sahibi gerektirir; birini kaldırmak ise bir çalışma alanı yöneticisi gerektirir.
-
-Depolar **çalışma alanı kapsamlıdır**. Küresel bir kayıt defteri ve ayrı bir bağlama adımı yoktur: bir depo eklemek ile onu bir çalışma alanına koymak aynı eylemdir. İki çalışma alanına kaydedilen aynı checkout, iki farklı kimliğe sahip iki bağımsız satır haline gelir — çalışma alanları arasında bir deponun kimliği dosya sistemi yoludur, hiçbir zaman kimliği değil.
+Sunucunun klasörlerinden depo eklemek sunucu sahibi gerektirir; birini kaldırmak ise bir çalışma alanı yöneticisi gerektirir. Depolar **çalışma alanına özgüdür**: iki çalışma alanına kaydedilen aynı checkout, iki bağımsız depo olur.
 
 ## Başlamadan önce
 
@@ -19,9 +17,7 @@ Bir klasör ancak şu üç koşulun tümü sağlandığında kaydedilebilir:
 
 Bunların dışındaki her şey, kayıt sırasında açık bir mesajla reddedilir: “Folder is not inside a git work tree.”, “No `origin` remote configured for this repository.” veya “The `origin` remote is not hosted on a supported forge (github.com, gitlab.com, bitbucket.org).”. Yalnızca yerelde çalışan bir mod yoktur.
 
-Kod barındırıcı uzak depodan okunur ve depoda saklanır — onu asla siz seçmezsiniz. Bir çalışma alanı üçünün de depolarını aynı anda barındırabilir ve her biriyle kendi API’si ve kendi kimlik bilgisi üzerinden konuşulur. GitLab’ın iç içe ad alanları korunur; bu nedenle `gitlab.com/group/subgroup/project`, sahibi `group/subgroup`, adı `project` olacak şekilde kaydedilir.
-
-Klasör ayrıca `cc_server`’ı barındıran makinede, o sunucunun `--repo-roots` dizinlerinden birinin içinde bulunmalıdır. Bu izin listesi varsayılan olarak sunucu kullanıcısının ev dizinidir ve bir kökün üstüne çıkan gezinme reddedilir. Sunucunun klasörlerinde gezinme yalnızca [sunucu sahibine](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi) sunulur, çünkü makinenin kendi dosyalarını listeler. Başkaları, **Depo ekle** düğmesinin olacağı yerde “Depoları sunucu sahibi, sunucunun klasörlerinden ekler.” mesajını görür; hiçbir çalışma alanınızda bulunmayan bir depoya bağlantı ise bu deponun çalışma alanlarınızın hiçbirinde bağlı olmadığını ve sunucu sahibinden eklemesini istemeniz gerektiğini söyler.
+Klasör ayrıca `cc_server`'ı barındıran makinede, o sunucunun `--repo-roots` dizinlerinden birinin içinde bulunmalıdır. Bu izin listesi varsayılan olarak sunucu kullanıcısının ev dizinidir ve bir kökün üstüne çıkan gezinme reddedilir. Sunucunun klasörlerinde gezinme yalnızca [sunucu sahibine](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi) sunulur, çünkü makinenin kendi dosyalarını listeler. Başkaları, **Depo ekle** düğmesinin olacağı yerde “Depoları sunucu sahibi, sunucunun klasörlerinden ekler.” mesajını görür.
 
 Checkout’un nerede yaşayabileceği, onu kimin bağladığına bağlıdır:
 
@@ -31,68 +27,37 @@ Checkout’un nerede yaşayabileceği, onu kimin bağladığına bağlıdır:
 
 Checkout’un `origin`’i, bağladığınız depo olmalıdır. `origin`’i başka bir depoyu adlandıran bir klasör “Bu klasörün origin’i farklı bir depo.” mesajıyla reddedilir.
 
-### Sunucunun henüz kullanmadığı klasörler
-
-Klasörü çalışma alanının depolama alanının dışında olan ve sunucu sahibinin bağlamadığı bir depo — örneğin içe aktarılmış bir çalışma alanındakiler — sahibi onaylayana kadar satırının altında “Bu klasör çalışma alanının depolama alanının dışında. Bu sunucunun onu kullanmasına izin verdiğinizi onaylayın.” mesajını gösterir. Başkaları bunun yerine “Bu klasör çalışma alanının depolama alanının dışında. Yalnızca sunucu sahibi bunu onaylayabilir.” mesajını görür.
-
-Sahip bunu bir kez onaylar: satırdaki **Onayla** ya da birkaç depo beklediğinde listenin üstündeki bildirimdeki **Tümünü onayla**. Her biri sahip olarak yeniden denetlenir; bağlarken yapılan aynı denetimler. Bu arada depo listede kalır ama açılmaz, sağlanmaz ya da indekslenmez: hiçbir düzenleyici, terminal, ortam ya da alan checkout’u onu kullanmaz ve kod grafiği onu atlar. Aynı klasörü sunucu sahibi olarak yeniden eklemek, onu onaylamakla aynı şeyi yapar ve deponun kimliğini korur.
-
-Bir sembolik bağlantının başka bir yere taşıdığı checkout da aynı şekilde ele alınır: listede ve kullanılmadan kalır; ta ki bağlantının artık işaret ettiği klasörü bağlamaya izni olan biri onu yeniden bağlayana kadar.
-
 Ayrıca depo forge’unda oturum açmış olmanız ve kendi hesabınızın depoyu görebilmesi gerekir.
 
 ## Bir checkout kaydetme
 
-Bu adımlar için sunucu sahibi olmanız gerekir.
-
-1. **Ayarlar → Çalışma alanı → Depolar** sayfasını açın (`/workspaces/<id>/settings/workspace/repositories`).
-2. **Depo ekle**’ye tıklayın.
-
-İletişim kutusu, sizin dosya sisteminizde değil **sunucunun** dosya sisteminde gezinebilen bir tarayıcıdır. Akış masaüstünde, web’de ve telefonda aynıdır; çünkü yerel bir klasör seçici, klasörü yanlış makinede seçerdi.
-
+1. **Ayarlar → Çalışma alanı → Depolar** sayfasını açın.
+2. **Depo ekle**'ye tıklayın. İletişim kutusu, sizin değil **sunucunun** dosya sistemine gözatar.
 3. Sunucunun yapılandırılmış kökleri içinde gezinin. Git checkout’u olan klasörler işaretlenir.
 4. İstediğiniz kadarını işaretleyin. Seçim, siz gezinirken korunur; böylece birkaç klasörden checkout toplayabilirsiniz.
 5. Hepsini tek bir toplu işlemde kaydedin.
 
-Başarısız olan tek bir seçim, partinin geri kalanını asla düşürmez — oluşturulan kimlikleri, reddedilen her yol için de yol başına bir hatayı alırsınız. Bu çalışma alanında zaten bulunan bir yolu yeniden kaydetmek, kopya üretmek yerine mevcut depoyu döndürür.
+Tek bir başarısız seçim, toplu işlemin geri kalanını asla düşürmez; reddedilen her yol kendi hatasını gösterir.
 
-Kaydedilen her depo, listede `owner/name` değeriyle, kod barındırıcısını adıyla belirten bir rozetle ve sunucudaki yoluyla görünür. GitHub depoları ayrıca sahibin avatarını gösterir; diğer kod barındırıcılarının tahmin edilebilir bir sahip avatarı URL’si yoktur, bu yüzden baş harflere düşerler.
+Bir checkout kaydetmek, onu kod grafiği için indekslemeye başlar. Her satırdaki **Kodu indeksle** düğmesi indeksleyiciyi yeniden çalıştırır; çalışırken ilerleme ve iptal denetimi gösterilir. Bkz. [Kod grafiğiyle kod arama](/tr-TR/kilavuz/nasil-yapilir/kod-arama/).
 
-Kod barındırıcı rozeti karma bir çalışma alanında önemlidir: iki depo, farklı kod barındırıcılarında `acme/web` adını taşıyor olabilir ve farklı davranırlar — bir incelemenin neler yapabileceği ve bir bağlantının nereye gittiği buna bağlıdır.
+Listeyi yeniden sıralamak için bir satırın tutamacını sürükleyin; uygulamadaki her depo listesi bu sırayı izler.
 
-## Bundan sonra ne olur
+## Sunucunun henüz kullanmadığı klasörler
 
-Kayıt, bu çalışma alanına kapsamlı bir `RepoAdded` olayı tetikler ve bu olay o checkout için `index_code` pipeline’ını başlatır. Kod grafiğini dolduran şey budur, böylece aramanın ve etki analizinin yanıtlayacak bir şeyi olur.
-
-Yalnızca dili için hazır bir grameri bulunan dosyalar indekslenir (Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB ve Ada). Bkz. [Kod grafiğiyle kod arama](/tr-TR/kilavuz/nasil-yapilir/kod-arama/).
-
-## Bir depoyu yeniden indeksleme
-
-Her satırda bir **Kodu indeksle** düğmesi bulunur. Ona tıklayarak o checkout için indeksleyiciyi yeniden çalıştırın; çalışma sırasında düğme, tamamlanan dosyaları toplam üzerinden gösteren bir ilerleme göstergesine dönüşür ve yanına bir iptal denetimi gelir. İş bittiğinde ise sembol sayısını gösteren bir onay işaretine ya da çalıştırma başarısız olduysa bir uyarıya yerleşir.
-
-## Depoları yeniden sıralama
-
-Bir satırdaki tutamacı sürükleyin. Belirlediğiniz sıra, uygulamadaki her depo listesinin geri okuduğu sıradır.
+Klasörü çalışma alanının depolama alanının dışında olan ve sunucu sahibinin bağlamadığı bir depo — örneğin içe aktarılmış bir çalışma alanındakiler — satırının altında “Bu klasör çalışma alanının depolama alanının dışında. Bu sunucunun onu kullanmasına izin verdiğinizi onaylayın.” mesajını gösterir. Sunucu sahibi satırdaki **Onayla** düğmesine (ya da listenin üstündeki **Tümünü onayla** düğmesine) tıklayana kadar depo listede kalır, ama açılmaz, hazırlanmaz ve indekslenmez. Bir sembolik bağlantı checkout'u başka bir yere taşıdığında da aynısı olur. Sahibi değilseniz, ona sorun.
 
 ## GitHub bağlantısını düzeltme
 
-Bir satırdaki bağlantı simgesi, deponun GitHub sahibini ve depo adını düzenlemek için bir düzenleyici açar.
+Bir satırdaki bağlantı simgesi, deponun GitHub sahibini ve depo adını düzenler. Nadiren gerekir: bir bağlantı, deponun forge üzerindeki kalıcı kimliğini izler; bu yüzden bir yeniden adlandırma ya da devir otomatik olarak izlenir. Bir bağlantının hangi forge deposuna işaret ettiğini değiştirmek bir çalışma alanı yöneticisi gerektirir ve bu, forge'a karşı yöneticinin kendi oturum açmasıyla denetlenir.
 
-Buna nadiren ihtiyacınız olur. Bir bağlantı, deponun forge’daki kalıcı kimliğine bağlıdır; bu yüzden yeniden adlandırma ya da devir kendiliğinden izlenir.
-
-- Control Center’da bir depoyu yeniden adlandırmak yalnızca görünen adını değiştirir.
-- Bir bağlantının işaret ettiği forge deposunu değiştirmek bir çalışma alanı yöneticisi gerektirir ve bağlarken olduğu gibi, yöneticinin kendi oturum açmasıyla forge’da denetlenir.
-- Bağlı bir depo yerel-only bir depoya dönüştürülemez.
-
-Yol daha sonra **farklı** bir depoyu adlandırırsa (özgün depo silinip yeniden oluşturulduysa ya da başka biriyle taşınıp değiştirildiyse), Control Center ona hiçbir şey göndermeyi bırakır: token, push, yorum ya da istek yok. Bu, kişinin kendi eylemlerini de kapsar: böyle bir depoda yaptığınız bir inceleme, birleştirme ya da yorum GitHub, GitLab ve Bitbucket’ta reddedilir. Satır ve deponun pull request’leri, bir çalışma alanı yöneticisi **Yeniden bağla**’ya tıklayana kadar “_repo_ artık farklı bir depoyu gösteriyor” yazar.
+Yol daha sonra **farklı** bir depoyu adlandırırsa (özgün depo silinip yeniden oluşturulduysa ya da başka biriyle taşınıp değiştirildiyse), Control Center ona hiçbir şey göndermeyi bırakır: token, push, yorum ya da istek yok; bu, kendi incelemeleriniz ve birleştirmeleriniz dahil. Satır ve deponun pull request'leri, bir çalışma alanı yöneticisi **Yeniden bağla**'ya tıklayana kadar "_repo_ artık farklı bir depoyu gösteriyor" yazar.
 
 ## Kodu kimin açabileceği
 
 Tek başına depo izni, bir deponun dosyalarını açmaz. Dosyaları, diff’leri, aramayı ya da onun için bir terminali açmak için üyenin Control Center izni olmalı ve kendi forge oturum açmasının depoyu okuyabilmesi gerekir. Çalışma alanı yöneticileri muaf değildir; sunucu sahibi muaftır. Bkz. [Kod forge’u izler](/tr-TR/kilavuz/kavramlar/yetkilendirme/#kod-kod-barındırıcısını-izler).
 
-Bir depo iznini, forge hesabı o depoyu okuyamayan birine verdiğinizde izin kaydedilir ve “Kaydedildi. GitHub hesapları bu depoyu henüz okuyamıyor, bu yüzden depo onlardan gizli kalır.” gibi bir uyarı görürsünüz.
-
-Aynı kural bir alanın açılıp açılamayacağını da belirler. Bir alan yalnızca kullandığı her deponun kodunu açabilen üyeler için açılır ve diğerlerinden, arama sonuçları, çalıştırma günlükleri, yapılacaklar, etkinlik ve bildirimleriyle birlikte gizlenir. Hiç deposu olmayan bir alan her üyeye açıktır. Bkz. [Alanlar depolarını izler](/tr-TR/kilavuz/kavramlar/yetkilendirme/#alanlar-depolarını-izler).
+Aynı kural, depoyu kullanan bir alanı kimin açabileceğini de belirler. Bkz. [Alanlar depolarını izler](/tr-TR/kilavuz/kavramlar/yetkilendirme/#alanlar-depolarını-izler). Bir üyeye depo vermek için bkz. [Üyeleri davet etme ve yönetme](/tr-TR/kilavuz/nasil-yapilir/uyeleri-yonetme/).
 
 ## Bir depoyu kaldırma
 
@@ -100,21 +65,13 @@ Aynı kural bir alanın açılıp açılamayacağını da belirler. Bir alan yal
 2. Satırdaki çöp kutusu simgesine tıklayın.
 3. “Depo çalışma alanından kaldırılsın mı?” onayını verin.
 
-İletişim kutusu ne yaptığını söyler: “_ad_ bu çalışma alanından kaldırılacak. Diskteki yerel dosyalara dokunulmaz.”
-
-Bir depoyu kaldırmak bir çalışma alanı yöneticisi gerektirir. Ayrıca o depo için saklanan forge kimlik bilgilerini, örneğin bir GitLab ya da Bitbucket otomasyon token’ını da unutur.
-
-Kaldırma işlemi, depo satırını bu çalışma alanından siler ve ona bağlı kod grafiği satırlarını — semboller, kenarlar, dosyalar ve indeks kontrol noktaları — ayrıca üzerindeki her üye için verilmiş depo izinlerini, alan-depo bağlantılarını ve yalıtılmış checkout kayıtlarını zincirleme olarak temizler. Aynı checkout başka bir çalışma alanına kaydedilmişse bağımsız bir satırdır ve etkilenmez. Bu kayıtların işaret ettiği diskteki çalışma ağaçları silme işlemiyle ortadan kaldırılmaz.
+Diskteki checkout'a dokunulmaz. Bir depoyu kaldırmak bir çalışma alanı yöneticisi gerektirir. Deponun kod dizinini, her üyenin üzerindeki iznini ve onun için saklanan forge kimlik bilgilerini, örneğin bir GitLab ya da Bitbucket otomasyon token'ını siler. Başka bir çalışma alanına kaydedilen aynı checkout etkilenmez.
 
 ## Sorun giderme
 
 ### Bir iznim var ama depo hesabımın okuyamadığını söylüyor
 
 Kendi forge hesabınız depoyu okuyamadığı için Control Center, çalışma alanı ona izin vermiş olsa bile kodunu sizden saklar. Henüz yapmadıysanız **Ayarlar → Siz → Profil → Kod barındırma** altında forge’da oturum açın ya da deponun sahibinden forge’da erişim isteyin. Forge hesabınız depoyu okuyabildiği anda depo açılır.
-
-### “Bu klasör çalışma alanının depolama alanının dışında”
-
-Deponun klasörü çalışma alanının depolama alanının dışında ve sunucu sahibi onu bağlamadı ya da bir sembolik bağlantı şimdi onu başka bir yere yönlendiriyor olabilir. Sunucu sahibi onaylayana ya da klasörü yeniden ekleyene kadar listede kalır ama kullanılmaz. Sahip değilseniz ona sorun. Sahipseniz satırdaki **Onayla**’ya ya da listenin üstündeki **Tümünü onayla**’ya basın; bkz. [Sunucunun henüz kullanmadığı klasörler](#sunucunun-henüz-kullanmadığı-klasörler).
 
 ### “Sunucuda bu yolda artık hiçbir şey yok”
 
@@ -131,6 +88,7 @@ Control Center, hesabınızın depoyu okuyabildiğini denetlemek için forge’a
 ## İlgili kılavuzlar
 
 - [Kod grafiğiyle kod arama](/tr-TR/kilavuz/nasil-yapilir/kod-arama/)
+- [Üyeleri davet etme ve yönetme](/tr-TR/kilavuz/nasil-yapilir/uyeleri-yonetme/)
 - [Ajanları paralel çalıştırma](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/)
 - [GitHub entegrasyonunu kurma](/tr-TR/kilavuz/nasil-yapilir/github-entegrasyonu/)
 - [İlk çalışma alanınız](/tr-TR/kilavuz/ogreticiler/ilk-calisma-alani/)

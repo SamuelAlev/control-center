@@ -1,47 +1,61 @@
 ---
 title: Ingebouwde agenttools
-description: Het tooloppervlak dat de ingebouwde harness een agent geeft — taalserver, structureel zoeken, debugger, kernels en workerbesturing — met elke bewerking en zijn argumenten.
+description: De tools die de ingebouwde harness de agent zelf geeft (bestanden, shell, web, taalserver, structureel zoeken, debugger, kernels, scripts, vragen en workerbeheer) met elke bewerking en zijn argumenten.
 slug: nl-NL/handleiding/referentie/agenttools
-sourceHash: e99183fd4b257a60f94444101e1d39a7d6c77249
+sourceHash: b3cc1cf5d6f4329332b3bf539b36e3422edde156
 ---
 
-Dit zijn de **aan de server gebonden** tools die de ingebouwde agentruntime rechtstreeks registreert — taalserver, structureel zoeken, debugger, kernels, codemodus-scripts, vragen en workerbesturing — in tegenstelling tot de [MCP-tools](/nl-NL/handleiding/referentie/mcp-tools/) die hij erin overbrugt en de generieke bestands-, zoek- en shelltools van de harnessruntime. Ze staan niet in het MCP-register: een externe MCP-client ziet ze niet, omdat elke tool gebonden is aan een levende resource aan de serverkant — een taalserverproces, een debugadapter, een interpreter — die bij één run hoort.
+Dit zijn de tools die de ingebouwde agentruntime zelf registreert, in tegenstelling tot de [MCP-tools](/nl-NL/handleiding/referentie/mcp-tools/) die hij erin overbrugt. Ze staan niet in het MCP-register: een externe MCP-client ziet ze niet, omdat elke tool gebonden is aan de bestanden, processen en context van één run.
 
-Elke tool hier wordt alleen geregistreerd wanneer de onderliggende resource voor de run is aangesloten — een taalserver- of debugsupervisor, een tree-sitter-parser, een factory voor kernels, een vraagpoort, een roster van vibewerkers. Detectie van een taalserver of debugadapter voor *deze checkout* is een aparte, latere controle (`status` / `adapters`): die tools blijven in het aanbod staan zodat de agent kan vragen waarom er niets bruikbaar is, in plaats van te gokken.
+Een tool die een ondersteunende resource nodig heeft (een taalserver, een tree-sitter-parser, een debugadapter, een kernel, een vraagkanaal, een roster van vibewerkers) wordt alleen geregistreerd wanneer de run die heeft. Of een taalserver of debugadapter bij *deze checkout* past, wordt later gecontroleerd, op het moment van de aanroep (`status` / `adapters`), zodat de agent kan vragen waarom er niets bruikbaar is in plaats van te gokken.
 
-## Goedkeuringsniveaus
+## Alle tools
 
-Elke tool verklaart een niveau, en dat niveau bepaalt **welke oppervlakken hem te zien krijgen** — niet alleen of hij om goedkeuring vraagt. De planmodus en alleen-lezen subagenten zijn beperkt tot `read`, dus een tool van het niveau `write` of `exec` ontbreekt volledig in hun schema.
+De niveau bepaalt **welke oppervlakken een tool zien**, niet alleen of er om toestemming wordt gevraagd. Alleen-lezenmodi laten tools van het niveau `exec` weg, laten `write`, `edit` en `apply_patch` op naam weg, en laten een andere tool van het niveau `write` alleen toe wanneer de toegestane lijst van de modus die noemt.
 
-| Niveau  | Betekenis                      | Tools hier                                       |
-| ------- | ------------------------------ | ------------------------------------------------ |
-| `read`  | Geen neveneffecten             | `lsp`, `ast_grep`, `ask_user`, `repl`, de vijf `vibe_*` |
-| `write` | Wijzigt bestanden              | `lsp_rename`, `ast_edit`, `resolve`               |
-| `exec`  | Start of bestuurt een proces   | `debug`, `eval`                                   |
+Als de server scripts kan draaien, roept een run zijn directe tools op naam aan en bereikt hij de rest vanuit een [`repl`](#repl--een-script-draaien-dat-je-tools-aanroept)-script; een tool die een script niet mag aanroepen, wordt pas bij eerste gebruik geladen. Zonder `repl` wordt alles buiten de directe set bij eerste gebruik geladen. Zie [Toolcontext en promptcaching](/nl-NL/handleiding/concepten/toolcontext/) voor de reden.
 
-## Direct, alleen vanuit een script of geladen bij eerste gebruik
+| Tool | Niveau | Argumenten | Met `repl` |
+| ---- | ---- | --------- | ----------- |
+| `read` | `read` | `path`, `offset`, `limit`, `sel` (een regelbereik, zoals `50-200`) | Direct |
+| `write` | `write` | `path`, `content` | Direct |
+| `edit` | `write` | `path`, `old_text`, `new_text`, `replace_all`, of een batch in `edits`; alles of niets | Direct |
+| `apply_patch` | `write` | `edits[]`: `path`, `file_hash` (uit de kop van `read`), `start_line`, `end_line`, `replacement` | Alleen via script |
+| `search` | `read` | `pattern` (reguliere expressie), `path`, `glob` | Direct |
+| `find` | `read` | `pattern` (glob), `path`; nieuwste eerst | Direct |
+| `search_files` | `read` | `query` (vage bestandsnaam), `limit` | Alleen via script |
+| `bash` | `exec` | `command`, `timeout`, `cwd`, en [op de achtergrond](#bash-op-de-achtergrond) `run_in_background`, `timeout_seconds`, `notify` | Direct |
+| `bash_output`, `bash_kill` | `exec` | `handle` | Alleen via script |
+| `read_output` | `read` | `handle`, `offset`, `limit`: leest een toolresultaat dat te groot is om volledig te tonen | Direct |
+| `web_fetch` | `exec` | `url`; volgt het netwerkbeleid van de run | Alleen via script |
+| `web_search` | `exec` | `query`; volgt het netwerkbeleid van de run | Alleen via script |
+| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort`: start een subagent | Direct |
+| `checkpoint` | `read` | `label`: markeert het gesprek zodat `rewind` ernaar kan terugkeren | Bij eerste gebruik |
+| `rewind` | `read` | `checkpoint`: verwijdert de beurten sinds dat punt, en behoudt een samenvatting | Bij eerste gebruik |
+| [`compact`](#compact--ruimte-vrijmaken-in-het-contextvenster) | `read` | `focus` | Bij eerste gebruik |
+| `search_tools` | `read` | `query`, `limit`: zoekt tools en laadt de treffers | Direct, wanneer er iets bij eerste gebruik wordt geladen |
+| [`repl`](#repl--een-script-draaien-dat-je-tools-aanroept) | `read` | `code`, `description`, `timeout_ms`, `max_output_tokens` | Direct (ontbreekt zonder scripts) |
+| [`ask_user`](#ask_user--een-mens-een-vraag-stellen) | `read` | `question`, `context`, `options[]`, `allow_free_text`, `multi_select` | Direct |
+| [`lsp`](#lsp--querys-op-de-taalserver) | `read` | `action`, `file`, `line`, `symbol`, `query` | Alleen via script |
+| [`lsp_rename`](#lsp_rename--hernoemen-in-het-hele-project) | `write` | `file`, `line`, `symbol`, `new_name` | Alleen via script |
+| [`ast_grep`](#ast_grep--structureel-zoeken) | `read` | `pattern`, `path`, `language`, `max_results` | Alleen via script |
+| [`ast_edit`](#ast_edit--structurele-herschrijving-klaargezet) | `write` | `pattern`, `rewrite`, `path`, `language` | Alleen via script |
+| [`resolve`](#resolve--een-klaargezette-wijziging-doorvoeren-of-weggooien) | `write` | `edit_id`, `action` | Alleen via script |
+| [`debug`](#debug--een-debugger-aansturen) | `exec` | `op` en de argumenten daarvan | Alleen via script |
+| [`eval`](#eval--persistente-interpreters) | `exec` | `code`, `description`, `language`, `reset` | Bij eerste gebruik |
+| [`vibe_*`](#vibe_--achtergrondworkers-sturen) | `read` | Zie hieronder | Direct, alleen in vibe-modus |
 
-Wanneer de server scripts kan draaien, roept een run een paar tools direct aan en bereikt de rest vanuit een [`repl`](#repl--een-script-draaien-dat-je-tools-aanroept)-script; zie [Codemodus](/nl-NL/handleiding/concepten/codemodus/#welke-tools-de-agent-direct-aanroept) voor de volledige regel. Voor de tools op deze pagina:
-
-| Tool | Met `repl` | Zonder `repl` |
-| ---- | ----------- | -------------- |
-| `repl` | Direct | Niet aanwezig |
-| `ask_user` | Direct | Direct |
-| `lsp`, `lsp_rename`, `ast_grep`, `ast_edit`, `resolve`, `debug` | Alleen vanuit een script | Geladen bij eerste gebruik |
-| `eval` | Geladen bij eerste gebruik (een script kan hem niet aanroepen) | Geladen bij eerste gebruik |
-| `vibe_*` | Direct in vibe-modus, nooit vanuit een script | Direct in vibe-modus |
-
-Een tool die is gemarkeerd als “Alleen vanuit een script” wordt in plaats daarvan bij eerste gebruik geladen zodra de server de scripts van de run niet kan draaien ([Wanneer scripts niet kunnen draaien](/nl-NL/handleiding/concepten/codemodus/#wanneer-scripts-niet-kunnen-draaien)).
+De tools van de modus van een gesprek worden aan de directe set toegevoegd; [MCP-tools](/nl-NL/handleiding/referentie/mcp-tools/#direct-alleen-via-script-of-bij-eerste-gebruik-geladen) somt ze op. Een tool die als «Alleen via script» is gemarkeerd, wordt in plaats daarvan bij eerste gebruik geladen zodra de server de scripts van de run niet kan draaien ([Wanneer scripts niet kunnen draaien](/nl-NL/handleiding/concepten/codemodus/#wanneer-scripts-niet-kunnen-draaien)). De webtools en `bash` volgen het netwerkbeleid van de run: bij een geweigerd netwerk ontbreken ze.
 
 ---
 
 ## `lsp` — query's op de taalserver
 
-Wordt geregistreerd wanneer de run een taalserver-supervisor en een werkmap heeft. Of een server werkelijk kan antwoorden, wordt op het moment van de aanroep bepaald, als een **doorsnede**: er moet een marker in de root staan *en* de binary van de server moet te vinden zijn. Alleen een van beide betekent dat er geen server start — dat meldt `status` — in plaats van een stilzwijgende gok.
+Of een server kan antwoorden, wordt op het moment van de aanroep bepaald: er moet een marker in de root staan *en* de binary van de server moet te vinden zijn. Alleen een van beide betekent dat er geen server start, en `status` meldt dat.
 
 Servers komen alleen uit de ingebouwde tabel; een `lsp.json` in de repository wordt niet gelezen. In een gesandboxde run krijgt elke run zijn eigen taalserversessie, dus servers starten bij elke run opnieuw. Projectlokale binaries (`node_modules/.bin`) worden alleen gebruikt wanneer de run gesandboxed is, en de projectroot wordt nooit hoger opgelost dan de werkmap van de run.
 
-Posities worden aangeduid met `line` plus een substring van `symbol`, nooit met een kolom. Een model dat om een kolom wordt gevraagd, gokt, en een verkeerde gok komt uit op een ander symbool op dezelfde regel — een antwoord dat er goed uitziet maar ergens anders over gaat. Het weglaten van `symbol` bij een navigatieactie is een fout, geen gok op de eerste kolom.
+Posities worden aangesproken via `line` plus een `symbol`-deelstring, nooit via een kolom. Het weglaten van `symbol` bij een navigatieactie is een fout.
 
 | Actie             | Argumenten                       | Retourneert                                |
 | ----------------- | -------------------------------- | ------------------------------------------ |
@@ -58,16 +72,14 @@ Posities worden aangeduid met `line` plus een substring van `symbol`, nooit met 
 
 ### Diagnostiek bij het schrijven
 
-De winst zit niet in de tool. `write`, `edit` en `apply_patch` zijn **omhuld**: na de schrijfactie wordt het bestand gesynchroniseerd en via de taalserver opgeslagen, en alleen **nieuw geïntroduceerde** diagnostiek wordt in het resultaat van de tool verwerkt. Een agent merkt dat hij de build heeft gebroken op het moment dat hij hem breekt, zonder eraan te hoeven denken om ernaar te vragen.
-
-Al gemelde diagnostiek wordt onderdrukt door een register per run, met ernst, code en bericht als sleutel — de positie is bewust uitgesloten, zodat een diagnose die alleen vier regels is opgeschoven niet opnieuw als nieuw wordt gemeld.
+Wanneer de run een taalserver heeft, synchroniseren `write`, `edit` en `apply_patch` het bestand daarmee en voegen ze aan hun resultaat alleen **nieuw geïntroduceerde** diagnostiek toe. Een diagnostiek die alleen is verschoven, wordt niet opnieuw gemeld.
 
 ## `lsp_rename` — hernoemen in het hele project
 
-Een aparte tool van het niveau `write`, om precies één reden: het niveau bepaalt de zichtbaarheid. Hernoemen onderbrengen in `lsp` zou een alleen-lezen verkenner ofwel de mogelijkheid geven de repo te herschrijven, ofwel elke `hover` achter een goedkeuringsprompt zetten.
+Een afzonderlijke tool van het niveau `write`, zodat alleen-lezenoppervlakken `lsp` behouden zonder een herschrijving van de hele repo erbij te krijgen.
 
-| Argument   | Betekenis                                  |
-| ---------- | ------------------------------------------ |
+| Argument          | Betekenis                                |
+| -------- | ------------------------------------------ |
 | `file`     | Waar het symbool staat                     |
 | `line`     | Regel, 1-geïndexeerd                       |
 | `symbol`   | Substring die het op die regel identificeert |
@@ -77,9 +89,7 @@ Een aparte tool van het niveau `write`, om precies één reden: het niveau bepaa
 
 ## `ast_grep` — structureel zoeken
 
-Vindt code op **vorm** in plaats van op tekst. `$NAME` matcht elk knooppunt, `$$$NAME` matcht een reeks broers en zussen, en `$_` is een jokerteken dat niets vastlegt.
-
-De eigenschap die het een matcher maakt in plaats van een regex met extra stappen: een metavariabele die in één patroon wordt herhaald, moet dezelfde tekst vastleggen.
+Vindt code op **vorm** in plaats van op tekst. `$NAME` matcht elk knooppunt, `$$$NAME` matcht een reeks broers en zussen, en `$_` is een jokerteken dat niets vastlegt. Een metavariabele die binnen één patroon wordt herhaald, moet dezelfde tekst vastleggen.
 
 ```
 ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
@@ -87,20 +97,14 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 matcht een guard die opruimt wat hij heeft getest, en matcht **niet** een guard die iets anders opruimt.
 
-| Argument      | Betekenis                                                   |
+| Argument          | Betekenis                                |
 | ------------- | ----------------------------------------------------------- |
 | `pattern`     | Een codefragment met metavariabelen                         |
 | `path`        | Bestand of map om in te zoeken; standaard de hele werkruimte |
 | `language`    | Een meegeleverd grammatica-id (`dart`, `python`, `rust`, `c`, …). Wordt afgeleid wanneer `path` naar een bestand wijst |
 | `max_results` | Standaard 50                                                |
 
-:::note[Het patroon wordt geparseerd met dezelfde grammatica als het bestand]
-Dus `dispose(x)` matcht de aanroep hoe die ook is gespatieerd, afgebroken of over regels verdeeld — en matcht nooit dezelfde tekens binnen een letterlijke tekenreeks of commentaar.
-:::
-
-:::caution[Een fragment wordt in een hulpconstructie geparseerd, niet kaal]
-`dispose(x)`, geparseerd op het topniveau van Dart, is een geldige *functiesignatuur*. De patrooncompiler probeert een ladder van contexten (statement, expressie, klasselid, declaratie) en gebruikt de eerste die het fragment accepteert. Een patroon dat geen enkele context accepteert, wordt gemeld als onparseerbaar in plaats van te worden gezocht en stilletjes niet gevonden.
-:::
+Het patroon wordt geparseerd met dezelfde grammatica als het bestand, dus het matcht ongeacht hoe de code is opgemaakt of omwikkeld, en nooit binnen een string of commentaar. Een patroon dat geen enkele context (statement, expressie, klaslid, declaratie) accepteert, wordt als niet te parseren gemeld.
 
 ## `ast_edit` — structurele herschrijving, klaargezet
 
@@ -111,8 +115,8 @@ ast_edit(pattern: "dispose($X)", rewrite: "$X.dispose()", language: "dart")
 → (proposed) 12 replacements in 4 files … call resolve with edit_id "edit_1"
 ```
 
-| Argument   | Betekenis                                         |
-| ---------- | ------------------------------------------------- |
+| Argument          | Betekenis                                |
+| ---------- | --------------------------------------------------- |
 | `pattern`  | Wat moet matchen                                  |
 | `rewrite`  | Wat daarvoor in de plaats komt, met `$NAME` ingevuld |
 | `path`     | Bereik; standaard de hele werkruimte              |
@@ -120,20 +124,20 @@ ast_edit(pattern: "dispose($X)", rewrite: "$X.dispose()", language: "dart")
 
 ## `resolve` — een klaargezette wijziging doorvoeren of weggooien
 
-| Argument  | Betekenis                        |
+| Argument          | Betekenis                                |
 | --------- | -------------------------------- |
 | `edit_id` | Uit het resultaat van `(proposed)` |
 | `action`  | `accept` of `discard`            |
 
-Elk bestand wordt vergeleken met de inhoud die op het moment van klaarzetten is vastgelegd, en **elke** afwijking weigert de hele wijziging. Een gedeeltelijk toegepaste structurele herschrijving laat een boomstructuur achter die onder noch de oude noch de nieuwe vorm compileert.
+Elk bestand wordt vergeleken met zijn inhoud op het moment van klaarzetten, en **elke** afwijking weigert de hele wijziging.
 
 ---
 
 ## `debug` — een debugger aansturen
 
-Wordt geregistreerd wanneer de run een debug-sessiesupervisor, een werkmap en een gespreks-id heeft. Of een adapter werkelijk kan starten, wordt op het moment van de aanroep bepaald, met dezelfde doorsnede-regel als bij de taalserver (marker *en* binary). Niveau `exec`; niet parallelveilig (een sessie is toestand over meerdere aanroepen, dus een `continue` die `stack` inhaalt, zou een frame lezen dat al is opgeschoven).
+Wordt geregistreerd wanneer de run een debug-sessiesupervisor, een werkmap en een gesprek heeft. Of een adapter werkelijk kan starten, wordt op het moment van de aanroep gecontroleerd, met dezelfde regel als bij de taalserver (marker *en* binary). Niet parallelveilig.
 
-Eén sessie per gesprek, met een harde TTL (30 minuten). Een tweede `launch` wordt geweigerd in plaats van de eerste stil te vervangen. In een gesandboxde run behoudt de sessie zijn sandbox over de beurten heen tot ze eindigt, dus hooguit die 30 minuten.
+Eén sessie per gesprek, die na hooguit 30 minuten eindigt. Een tweede `launch` wordt geweigerd in plaats van de eerste te vervangen. In een gesandboxde run behoudt de sessie zijn sandbox over de beurten heen tot ze eindigt.
 
 | Bewerking     | Argumenten                    | Opmerkingen                                    |
 | ------------- | ----------------------------- | ---------------------------------------------- |
@@ -156,21 +160,21 @@ Eén sessie per gesprek, met een harde TTL (30 minuten). Een tweede `launch` wor
 ### Adapters
 
 | Id        | Commando                     | Markers in de root                              |
-| --------- | ---------------------------- | ----------------------------------------------- |
+| --------- | -------------------------- | ----------------------------------------------- |
 | `dart`    | `dart debug_adapter`         | `pubspec.yaml`                                  |
 | `debugpy` | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` |
 | `lldb`    | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                  |
 | `delve`   | `dlv dap`                    | `go.mod`                                        |
 
-`debugpy` verkiest in een gesandboxde run een projectlokale `.venv/bin` of `venv/bin` boven `$PATH`: een python uit `$PATH` is een andere omgeving, en verbinden vanuit de verkeerde mislukt op een manier die leest als kapotte code. Zonder sandbox gebruikt het alleen `$PATH`, zodat een repository niet kan kiezen welke interpreter op de host draait.
+`debugpy` verkiest in een gesandboxde run een projectlokale `.venv/bin` of `venv/bin` boven `$PATH`. Zonder sandbox gebruikt het alleen `$PATH`, zodat een repository niet kan kiezen welke interpreter op de host draait.
 
 ---
 
 ## `repl` — een script draaien dat je tools aanroept
 
-Aanwezig op elke run wanneer de server scripts kan draaien ([Wanneer een run `repl` heeft](/nl-NL/handleiding/concepten/codemodus/#wanneer-een-run-repl-heeft)). Het script is gewoon JavaScript, de body van een async-functie, en draait in een nieuwe, afgesloten interpreter in een eigen proces: geen toegang tot bestandssysteem, netwerk, processen of modules. `repl` zelf hoort bij het `read`-niveau en bewaakt zichzelf, omdat elke toolaanroep die het script doet afzonderlijk wordt gecontroleerd. Ook op het MCP-eindpunt, voor agentruns op een server die scripts kan draaien.
+Aanwezig op elke run wanneer de server scripts kan draaien ([Wanneer een run `repl` heeft](/nl-NL/handleiding/concepten/codemodus/#wanneer-een-run-repl-heeft)), en op het MCP-eindpunt voor agentruns op zo'n server. Het script is gewoon JavaScript, de body van een async-functie, en draait in een nieuwe, afgesloten interpreter in een eigen proces. Elke toolaanroep die het script doet, wordt afzonderlijk gecontroleerd.
 
-| Argument | Betekenis |
+| Argument          | Betekenis                                |
 | ------------------- | --------------------------------------------------------------------------------------------- |
 | `code` | Het script. Maximaal 256 KiB |
 | `description` | Verplicht. Een kort label voor de regel in het transcript |
@@ -186,31 +190,49 @@ return results
   .filter(Boolean);
 ```
 
-De beschrijving van `repl` zegt de agent: „Een tool die geen van je directe tools is, heeft in dit verzoek geen definitie. Zoek hem op met `describeTool(name)` of `searchTools(query)` voordat je hem voor het eerst aanroept, tenzij de exacte aanroepvorm al eerder in dit gesprek aan je is getoond.”
-
-`describeTool(name)` geeft de beschrijving van een tool, zijn declaratie, zijn invoer- en uitvoerschema's en zijn resultaatnotitie, wanneer die er is: wat een script ontvangt van een voltooide aanroep, in de eigen woorden van de tool. De `repl`-beschrijving somt de notities op van de directe tools die een script mag aanroepen. Een resultaat dat JSON-tekst is, komt geparseerd aan, tenzij het meer dan 131.072 waarden bevat: dan komt het als tekst aan, en het script parseert het met `JSON.parse`. De tekst van een resultaat van een tool van een externe MCP-server wordt afgekapt bij 262.144 tekens, en afgekapte tekst is geen geldige JSON meer.
+### Wat een script heeft
 
 - `tools.<name>(args)` roept een tool aan via hetzelfde filter, dezelfde beveiligingen en goedkeuring als een directe aanroep, en wordt afgewezen met een fout wanneer die wordt geweigerd of mislukt. Aanroepen die alleen lezen, kunnen tegelijk lopen; aanroepen die iets wijzigen, lopen één voor één, in de volgorde waarin het script ze deed. Terwijl een van zijn aanroepen op een persoon wacht, start het script geen andere aanroep.
-- `ALL_TOOLS`, `searchTools(query, { limit, namespace })`, `describeTool(name)` en `describeNamespace(name)` vinden tools, ook die van verbonden MCP-servers. Een tool buiten de directe set die een script mag aanroepen, is alleen vanuit een script aanroepbaar; een directe aanroep ervan geeft terug hoe je die vanuit `repl` aanroept. Zodra de server de scripts van de run niet kan draaien, wordt zo'n tool in plaats daarvan bij eerste gebruik geladen.
-- Opzoekingen zijn begrensd: een zoekopdracht van hooguit 1.024 tekens, een naam of namespace van hooguit 256, `limit` van 0 tot 50, en per script hooguit 200 opzoekingen die samen 2 seconden serverstijd kosten, terwijl alle scripts van één werkruimte samen 2 seconden opzoektijd delen, die met een kwart seconde per seconde terugkomt; bij overschrijding van een van beide worden verdere opzoekingen afgewezen. In een zeer grote catalogus delen de beschrijvingen in `ALL_TOOLS` gelijkelijk ongeveer een miljoen tekens, en een afgekapte beschrijving eindigt op `…`; `describeTool` geeft altijd de volledige beschrijving terug. Een type dat te groot is om te tonen, staat als `unknown /* too large to show */`, en een onbekende naam wordt beantwoord met de dichtstbijzijnde namen.
-- Tools zijn gegroepeerd in namespaces: `builtin` (de eigen tools van de harness), `control-center` (de tools van Control Center) en één per verbonden MCP-server, genoemd naar de server. Een server met de naam `builtin`, `control-center` of `script`, of waarvan de naam begint met `external-`, in welke combinatie van hoofdletters ook en met of zonder spaties eromheen, wordt getoond als `external-` gevolgd door zijn naam, en geen enkele tool staat ooit in `script`.
+- `ALL_TOOLS`, `searchTools(query, { limit, namespace })`, `describeTool(name)` en `describeNamespace(name)` vinden tools, ook die van verbonden MCP-servers. `describeTool` geeft de beschrijving van een tool, de invoer- en uitvoerschema's en wat een script ervan ontvangt. Een onbekende naam wordt beantwoord met de dichtstbijzijnde namen.
+- Namespaces: `builtin` (de eigen tools van de harness), `control-center` (de tools van Control Center), één per verbonden MCP-server, genoemd naar die server, en `script` voor de eigen functies van het script. Een server met de naam `builtin`, `control-center` of `script`, of waarvan de naam begint met `external-`, wordt getoond als `external-` gevolgd door zijn naam.
+- Een resultaat dat JSON-tekst is, komt geparseerd aan, tenzij het meer dan 131.072 waarden bevat: dan komt het als tekst aan. De tekst van een resultaat van een tool van een externe MCP-server wordt afgekapt bij 262.144 tekens.
 - Alleen wat het script teruggeeft, of doorgeeft aan `text()`, `image()` of `console.*`, komt terug bij de agent. Uitvoer die over het budget gaat, behoudt het begin en het einde, en `read_output` leest de rest.
-- `store(key, value)` / `load(key)` bewaren JSON-waarden voor latere scripts van dezelfde conversatie en agent, en worden alleen opgeslagen wanneer het script klaar is. De scripts van een subagent hebben geen store.
-- `await tools.ask_user(...)` stelt een vraag; het antwoord wordt ook aan het resultaat toegevoegd. `sleep(ms)`, `setTimeout`, `limits()` en `models.embed` / `rank` / `classify` (embeddings op het apparaat) zijn ook beschikbaar.
-- `describeTool(name)` en `searchTools(query)` geven ook antwoord voor de eigen functies van het script, die geen tools zijn: `text`, `image`, `store`, `load`, `sleep`, `setTimeout`, `clearTimeout`, `limits`, `exit` en `models.*`, onder de naamruimte `script`.
-- Niet aanroepbaar vanuit een script: `repl`, `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools` en de `vibe_*`-tools.
-- Een script leest het verleden van de eigen run: `history({start, role, tool, limit})` bladert door het transcript van het gesprek (maximaal 50 rijen per aanroep; geef de `next_start` van de vorige pagina mee als `start`), `outputs()` somt de toolresultaten op die voor dit gesprek en deze agent zijn opgeslagen, en `loadOutput(handle)` leest 16.384 tekens van er één. `storedKeys()` somt de opgeslagen sleutels op met hun groottes. `keep(value, label)` slaat een grote waarde op als uitvoer die een later script of `read_output` kan lezen; dat gebeurt pas wanneer het script klaar is (1 MiB per waarde, 64 waarden en 16 MiB per run). `limits().returnBudgetChars` zegt hoeveel van het uitvoerbudget nog over is. Een alleen-lezen run (een doelreview) kan lezen, maar niet opslaan of bewaren. Op Claude Code en ACP werkt `history()`, maar `outputs()`, `loadOutput()` en `keep()` weigeren, omdat Control Center geen toolresultaten van die runs bewaart.
+- `store(key, value)` / `load(key)` bewaren JSON-waarden voor latere scripts van dezelfde conversatie en agent, en worden alleen opgeslagen wanneer het script klaar is; `storedKeys()` somt ze op. De scripts van een subagent hebben geen store.
+- `history({start, role, tool, limit})` bladert door het transcript van het gesprek (maximaal 50 rijen per aanroep; geef de `next_start` van de vorige pagina mee als `start`). `outputs()` somt de toolresultaten op die voor dit gesprek en deze agent zijn opgeslagen, en `loadOutput(handle)` leest 16.384 tekens van er één. `keep(value, label)` slaat een grote waarde op als uitvoer die een later script of `read_output` kan lezen; dat gebeurt pas wanneer het script klaar is (1 MiB per waarde, 64 waarden en 16 MiB per run). Een alleen-lezen run (een doelreview) kan lezen, maar niet opslaan of bewaren. Op Claude Code werkt `history()`, maar `outputs()`, `loadOutput()` en `keep()` weigeren.
+- `await tools.ask_user(...)` stelt een vraag. `sleep(ms)`, `setTimeout`, `clearTimeout`, `exit`, `limits()` (met `returnBudgetChars`, het resterende uitvoerbudget) en `models.embed` / `rank` / `classify` (embeddings op het apparaat) zijn ook beschikbaar.
+- Niet aanroepbaar vanuit een script: `repl`, `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, de `vibe_*`-werkwoorden en de MCP-tools die onder [niet aanroepbaar vanuit een script](/nl-NL/handleiding/referentie/mcp-tools/#direct-alleen-via-script-of-bij-eerste-gebruik-geladen) staan. `bash` weigert `run_in_background` vanuit een script, en `create_ticket` weigert `assignee`.
 - Een fout door een time-out, een uitvoeroverloop of de aanroeplimiet zegt hoe je hem oplost.
 
-Eén run draait op een moment maar één script. De limieten en wat er bij elk gebeurt, staan op de pagina [codemodus](/nl-NL/handleiding/concepten/codemodus/#limieten); elk script wordt vastgelegd onder **Observeerbaarheid → Codeuitvoeringen**.
+Eén run draait op een moment maar één script. Elk script wordt vastgelegd onder **Observeerbaarheid → Codeuitvoeringen**.
+
+### Limieten
+
+Een beheerder van de werkruimte past zes limieten aan in **Instellingen → Werkruimte → Codemodus** (**Limieten aanpassen**). `timeout_ms` en `max_output_tokens` kunnen ze voor één script alleen verlagen.
+
+| Limiet | Standaard | Bereik | Wanneer het op is |
+| --- | --- | --- | --- |
+| Tijd per script | 5 min | 1 s tot 25 min | Het script wordt gestopt en de agent krijgt te horen dat de tijd op is. |
+| Processortijd | 30 s | 1 s tot 2 min | Het script wordt gestopt. |
+| Geheugen | 256 MiB | 16 MiB tot 1 GiB | Het script wordt gestopt. De serverbeheerder kan voor de hele server een lager plafond instellen. |
+| Toolaanroepen per script | 500 | 1 tot 5.000 | Verdere aanroepen worden geweigerd en het script krijgt te horen waarom. |
+| Aanroepen tegelijk | 8 | 1 tot 32 | Aanroepen die alleen lezen en boven die limiet uitkomen, wachten op hun beurt. Aanroepen die iets wijzigen, lopen altijd één voor één. |
+| Uitvoer die de agent leest | 10.000 tokens | 100 tot 50.000 | De uitvoer wordt ingekort tot het begin en het einde, en de agent kan de rest op verzoek lezen. |
+
+Tijd die gaat zitten wachten op een persoon, bij een goedkeuring of een vraag, telt niet mee voor de tijdslimiet.
+
+Vaste limieten: de bron van een script is maximaal 256 KiB, de argumenten van één toolaanroep 1 MiB en 16.384 waarden, een commando dat een script doorgeeft aan een ingebouwde tool die het uitvoert 16 KiB, één resultaat dat aan het script wordt overhandigd 4 MiB, een opgeslagen waarde 256 KiB, en alles wat één gesprek en agent samen opslaan 1 MiB. Maximaal vier afbeeldingen bereiken het model. Eén script kan maximaal 10 keer om goedkeuring vragen en maximaal 10 vragen stellen.
+
+Opzoeken: een `searchTools`-query van maximaal 1.024 tekens, een naam van een tool of namespace van maximaal 256, maximaal 50 resultaten, en maximaal 200 opzoekingen die samen 2 seconden van de tijd van de server kosten per script; daarna worden verdere opzoekingen geweigerd. Alle scripts van één werkruimte delen 2 seconden opzoektijd, die elke seconde voor een kwart seconde wordt teruggegeven.
+
+De servereigenaar begrenst hoeveel scripts tegelijk draaien en hoeveel geheugen er één mag gebruiken; zie de [`cc_server`-CLI](/nl-NL/handleiding/referentie/cc-server-cli/#codemodus).
 
 ---
 
 ## `eval` — persistente interpreters
 
-Een Python- of JavaScript-cel waarvan variabelen, imports en geladen data tussen aanroepen behouden blijven. Niveau `exec`; niet parallelveilig. Niet aanroepbaar vanuit een `repl`-script, en een cel kan de tools van de run niet aanroepen: wil je tools vanuit code aanroepen, gebruik dan [`repl`](#repl--een-script-draaien-dat-je-tools-aanroept).
+Een Python- of JavaScript-cel waarvan variabelen, imports en geladen data tussen aanroepen behouden blijven. Niet parallelveilig. Niet aanroepbaar vanuit een `repl`-script, en een cel kan de tools van de run niet aanroepen.
 
-| Argument      | Betekenis                                        |
+| Argument          | Betekenis                                |
 | ------------- | ------------------------------------------------ |
 | `code`        | De cel                                           |
 | `description` | Vereist. 5–10 woorden voor het transcriptlabel   |
@@ -218,22 +240,20 @@ Een Python- of JavaScript-cel waarvan variabelen, imports en geladen data tussen
 | `reset`       | Gooi de interpreter weg en start eerst schoon    |
 
 - De laatste expressie wordt weergegeven zoals een notebook dat doet.
-- `display()` werkt, een pandas-frame wordt als tabel weergegeven, en een matplotlib-figuur komt terug als een **afbeelding die het transcript weergeeft**.
-- De IPython-idiomen die mensen reflexmatig typen — `%pip`, `%cd`, `!cmd`, `%%bash`, `%%timeit` — worden herschreven naar gewone code. `%pip` leegt ook `sys.modules`, zodat de volgende `import` ziet wat er net is geïnstalleerd.
-- Een cel die meer uitvoer afdrukt dan zijn uitvoerbudget, behoudt de eerste driekwart en het laatste kwart, met één regel die zegt hoeveel tekens en afbeeldingen zijn weggelaten.
+- `display()` werkt, een pandas-frame wordt als tabel weergegeven, en een matplotlib-figuur komt terug als een afbeelding die het transcript toont. Maximaal vier afbeeldingen per cel.
+- `%pip`, `%cd`, `!cmd`, `%%bash` en `%%timeit` worden omgeschreven naar gewone code. Na `%pip` ziet de volgende `import` wat er net is geïnstalleerd.
+- Een cel die meer uitvoer afdrukt dan zijn uitvoerbudget, behoudt de eerste driekwart en het laatste kwart, met één regel die zegt hoeveel er is weggelaten.
 - Wanneer de interpreter zonder verzoek is gestopt, wordt de volgende cel één keer verteld dat zijn eerdere variabelen weg zijn.
 
-:::note[Waar de kernel draait]
-In de omhulling van het gesprek als die er is, anders in de OS-sandbox van de run op de host. Met de sandbox uit of niet beschikbaar draait hij zonder inperking en vraagt `eval` om goedkeuring voor hostuitvoering. Hij start geen omhulling op om daar te komen, dezelfde regel die voorkomt dat een rigtab automatisch start.
-:::
+De kernel draait in een draaiende Linux-terminalrig van het gesprek waarvan het token niet kan pushen; anders draait hij in de sandbox van de run op de server. Met de sandbox uit of niet beschikbaar draait hij zonder inperking en vraagt `eval` om goedkeuring voor hostuitvoering. Hij start zelf nooit een rig.
 
 ---
 
 ## `bash` op de achtergrond
 
-`bash` met `run_in_background: true` start het commando en keert meteen terug met een handle (`b1`, `b2`, …) in plaats van te wachten. De agent blijft werken, of beëindigt zijn beurt en wordt gewekt wanneer het commando stopt.
+`bash` met `run_in_background: true` start het commando en keert meteen terug met een handle (`b1`, `b2`, …). De agent blijft werken, of beëindigt zijn beurt en wordt gewekt wanneer het commando stopt.
 
-| Argument | Betekenis |
+| Argument          | Betekenis                                |
 | ------------------- | ------- |
 | `run_in_background` | `true` om te starten en meteen terug te keren |
 | `timeout_seconds` | Seconden voordat het commando wordt gestopt: standaard 600, maximaal 3.600 |
@@ -242,36 +262,36 @@ In de omhulling van het gesprek als die er is, anders in de OS-sandbox van de ru
 - Er draaien hoogstens 4 achtergrondcommando's tegelijk in één run. Elk wordt gestopt bij zijn time-out en wanneer de run eindigt, samen met elk proces dat het startte.
 - Wanneer een commando stopt, krijgt de agent een melding met de exitcode, de laatste 2.000 tekens uitvoer en een `read_output`-handle voor de rest.
 - Een agent wiens enige overgebleven werk een achtergrondcommando is, wacht zonder het model aan te roepen, en de stilte-watchdog van de run pauzeert terwijl hij wacht.
-- `bash_output(handle)` leest de staat en recente uitvoer van een commando; `bash_kill(handle)` stopt het. Beide zeggen wanneer het resultaat al is afgeleverd.
+- `bash_output(handle)` leest de staat en recente uitvoer van een commando; `bash_kill(handle)` stopt het.
 - Een script kan geen achtergrondcommando starten. Claude Code heeft zijn eigen achtergrond-Bash; Control Center houdt die run maximaal 10 minuten open na de beurt die een taak aan het draaien liet.
 
 ## `compact` — ruimte vrijmaken in het contextvenster
 
-Compacteert de oudere context van het gesprek vóór de volgende modelaanroep, met behoud van wat `focus` noemt (maximaal 1.000 tekens). De nieuwste beurten blijven letterlijk staan. De budgetregel per beurt van de agent toont het contextgebruik bij 70, 80 en 90%, en de tool is het waard om na ongeveer 70% aan te roepen voordat een lange nieuwe fase van werk begint. De `preCompact`-hook van de servereigenaar kan aan de focus toevoegen ([Shell-hooks](/nl-NL/handleiding/referentie/agentconfiguratie/#shell-hooks)). Na een compactie voegt de server een blok "Still in flight" toe: het doel, de wachtende wekbeurten, open vragen, achtergrondcommando's, de checklist en de opgeslagen sleutels, elk met de aanroep die het herstelt.
+Compacteert de oudere context van het gesprek vóór de volgende modelaanroep, met behoud van wat `focus` noemt (maximaal 1.000 tekens). De nieuwste beurten blijven letterlijk staan. De budgetregel per beurt van de agent toont het contextgebruik bij 70, 80 en 90%. De `preCompact`-hook van de servereigenaar kan aan de focus toevoegen ([Shell-hooks](/nl-NL/handleiding/referentie/agentconfiguratie/#shell-hooks)). Na een compactie voegt de server een blok "Still in flight" toe: het doel, de wachtende wekbeurten, open vragen, achtergrondcommando's, de checklist en de opgeslagen sleutels, elk met de aanroep die het herstelt.
 
 ---
 
 ## `ask_user` — een mens een vraag stellen
 
-Niveau `read`. De **enige** manier waarop een run de operator iets vraagt. Hij toont een genummerde kaart in het gesprek en blokkeert tot iemand antwoordt, overslaat, of de vraag een time-out krijgt. Schrijf de vraag nooit als chatbericht — dat beëindigt de beurt.
+De **enige** manier waarop een run de operator iets vraagt. Hij toont een genummerde kaart in het gesprek en blokkeert tot iemand antwoordt, overslaat, of de vraag een time-out krijgt.
 
 | Argument          | Betekenis                                |
-| ----------------- | ---------------------------------------- |
+| -------------- | ------------------------------------------ |
 | `question`        | Wat je wilt vragen                       |
 | `context`         | Optioneel: waarom je het vraagt en wat er van het antwoord afhangt |
 | `options[]`       | Keuzes, elk `{label, description?}`      |
 | `allow_free_text` | Of een getypt antwoord wordt geaccepteerd |
 | `multi_select`    | Of meerdere opties mogen worden gekozen  |
 
-Overslaan is succes: ga verder op een uitgesproken aanname en vraag het niet nog eens. Een time-out is een fout met dezelfde instructie. Toestemmingsprompts ("mag ik dit doen?") zijn een aparte poort en verschijnen als dezelfde kaart in het gesprek.
+Overslaan is succes: de agent gaat verder op een uitgesproken aanname en vraagt het niet nog eens. Een time-out is een fout met dezelfde instructie. Toestemmingsprompts verschijnen als dezelfde kaart.
 
-Wordt alleen geregistreerd wanneer zowel een vraagpoort als een doelruimte bestaat. Zonder aangesloten mens **mislukt** de aanroep in plaats van voor altijd te blokkeren — dezelfde fail-closed-houding die een `prompt` van een beveiliging aanneemt wanneer er geen goedkeurder is verbonden.
+Wordt alleen geregistreerd wanneer de run een vraagkanaal heeft en een ruimte en gesprek om in te vragen. Zonder aangesloten persoon **mislukt** de aanroep in plaats van voor altijd te blokkeren.
 
 ---
 
 ## `vibe_*` — achtergrondworkers sturen
 
-Wordt alleen geregistreerd zolang de [vibe-modus](/nl-NL/handleiding/gidsen/achtergrondworkers-sturen/) aanstaat. Alle vijf zijn van het niveau `read`: de poort hoort op de tools van de worker, waar de bewerking werkelijk plaatsvindt.
+Wordt alleen geregistreerd zolang de [vibe-modus](/nl-NL/handleiding/gidsen/achtergrondworkers-sturen/) aanstaat. Alle vijf zijn van het niveau `read`: de poort hoort op de tools van de worker, waar de bewerking plaatsvindt.
 
 | Tool         | Argumenten                               | Opmerkingen                                 |
 | ------------ | ---------------------------------------- | ------------------------------------------- |
@@ -282,3 +302,10 @@ Wordt alleen geregistreerd zolang de [vibe-modus](/nl-NL/handleiding/gidsen/acht
 | `vibe_list`  | —                                        | Niveau, status, verstreken tijd en laatste resultaat |
 
 `tier` is `fast` (mechanisch werk met een duidelijke specificatie) of `good` (ontwerp, beoordeling, of het reviewen van de output van een `fast`-worker).
+
+## Zie ook
+
+- [MCP-tools](/nl-NL/handleiding/referentie/mcp-tools/)
+- [Codemodus](/nl-NL/handleiding/concepten/codemodus/)
+- [Toolcontext en prompt-caching](/nl-NL/handleiding/concepten/toolcontext/)
+- [`cc_server` CLI](/nl-NL/handleiding/referentie/cc-server-cli/)

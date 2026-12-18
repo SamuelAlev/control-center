@@ -2,82 +2,38 @@
 title: Tesztgép adása egy ügynöknek
 description: Adjon az ügynöknek egy eldobható böngészőt, asztali környezetet, Android-emulátort vagy iOS-szimulátort — élőben figyelhető, és bármikor átveheti a vezérlést.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/allomasok-hasznalata
-sourceHash: 4c1c63ab461c65f8dbb9db406ef2698cb5920618
+sourceHash: 7672492526ed4817a80a1618af13cdcd1f43291e
 ---
 
-Az **állomás** egy eldobható gép, amelyet az ügynök akkor nyit meg, amikor
-tényleg ki kell próbálnia valamit: be kell töltenie egy oldalt, végig kell
-kattintania egy asztali alkalmazást, körbe kell tapogatnia egy telefont. Valós
-időben figyelheti, ahogy dolgozik, és bármikor átveheti a vezérlést.
-
-Az elszigetelt terminál-, böngésző- és asztali állomások eldobható lemezzel és
-szabályozott hálózattal rendelkező VM-ek. Az Android és az iOS gazdagép által
-kezelt emulátorok: az eszköz állapota eldobható, a hálózatuk viszont a szerver
-gazdagépét követi.
+Az **állomás** egy eldobható gép, amelyet az ügynök akkor nyit meg, amikor tényleg ki kell próbálnia valamit: be kell töltenie egy oldalt, végig kell kattintania egy asztali alkalmazást, körbe kell tapogatnia egy telefont. Valós időben figyelheti, ahogy dolgozik, és bármikor átveheti a vezérlést. Az, hogy az állomások miért így épülnek fel, a [Állomások és burkolatok](/hu-HU/kezikonyv/fogalmak/allomasok/) oldalon olvasható.
 
 ## Egyszeri beállítás
 
-Az állomások a `cc_server`-t futtató gépen futnak — ugyanazon a gépen, nem azon,
-amelyet éppen néz. Öt felhasználói felület létezik; az asztali és a mobil
-felületek gazdagépoldali beállítást igényelnek:
+Az állomások a `cc_server`-t futtató gépen futnak — ugyanazon a gépen, nem azon, amelyet éppen néz. A **Beállítások → Szerver → Állomások** mutatja, mit tud elindítani a kiszolgálója, és mely gépek futnak éppen.
 
 | Felület | Ezen fut | Beállítás |
 |---|---|---|
 | **Terminál (VM)** | Egy microVM, amely egy rögzített Ubuntu-képről indul | Nincs — a képet az első használatkor automatikusan letölti |
 | **Böngésző (VM)** | Egy microVM, amely egy rögzített Debian-képről indul, és az első használatkor telepíti a Chromiumot, a Firefoxot vagy a WebKitet | Nincs — ugyanaz |
-| **Számítógép (VM)** | QEMU egy Linuxos asztali képpel, amely Chromiumot, Firefoxot, WebKitet és egy GitHub által üzemeltetett runnerhez hasonló parancssori alapeszközkészletet tartalmaz | Telepítse a QEMU-t (`brew install qemu`), majd az **Importálás** paranccsal töltsön be egy asztali képet a **Beállítások → Szerver → Állomások** alatt |
+| **Számítógép (VM)** | QEMU egy Linuxos asztali képpel, amely Chromiumot, Firefoxot, WebKitet és egy GitHub által üzemeltetett runnerhez hasonló parancssori alapeszközkészletet tartalmaz | Telepítse a QEMU-t (`brew install qemu`), majd a **Letöltés** vagy az **Importálás** paranccsal töltsön be egy asztali képet a **Beállítások → Szerver → Állomások** alatt |
 | **Android** | A Google Android-emulátora | Telepítse az Android SDK-t, hozzon létre egy AVD-t, és indítsa el (lásd alább) |
 | **iOS-szimulátor** | CoreSimulator a szerver Mac gépén | Telepítse az Xcode-ot és a kért iOS-futtatókörnyezetet, majd telepítse az automatizálási hidat a **Beállítások → Szerver → Állomások** alatt |
 
-A terminál- és böngészőgépek digesttel rögzített képekből indulnak: a pontos
-bájtok előre meg vannak nevezve, az első indításkor egyszer töltődnek le, és
-gyorsítótárba kerülnek — miután mindegyik fajtából egyszer elindult egy gép, a
-későbbiek teljesen kihagyják a letöltést, és másodpercek alatt elindulnak. A
-**Beállítások → Szerver → Állomások** megmutatja, mit tud a szervere indítani,
-és minden gépet, amely éppen fut.
+Az egyes típusok első indításakor letöltődik a képük; a későbbi gépek másodpercek alatt elindulnak.
 
-Egy telepített asztali kép ugyanerről az oldalról kezelhető: az **Importálás**
-lecseréli egy újabb qcow2-re, a **Törlés** pedig eltávolítja, így friss buildet
-telepíthet.
-
-### A mobileszközök beállítása más
-
-Az Androidhoz és az iOS-hez nincs saját képünk, és ez nem kihagyás. Az Android
-rendszerképei a Google SDK-jából származnak; az iOS-futtatókörnyezetek az
-Xcode-ból. Androidhoz telepítse az Android Studiót (vagy a parancssori
-SDK-eszközöket), adjon hozzá egy virtuális eszközt a **Device Manager** alatt,
-és indítsa el. Az Állomások oldal ezután az Androidot elérhetőként jelenti.
-
-Azt is pontosan megmondja, melyik lépés hiányzik — nincs SDK, nincs emulátor,
-nincs virtuális eszköz, vagy az eszköz egyszerűen nem fut —, mert ezeknek négy
-különböző javítása van, és közülük csak az egyik letöltés. Ha a `cc_server`-t
-olyan shellből indítja, amely nem látja az SDK-t, exportálja:
+Az **Android** esetében telepítse az Android Studiót (vagy a parancssori SDK-eszközöket), adjon hozzá egy virtuális eszközt a **Device Manager** felületen, és indítsa el. Az Állomások oldal ekkor jelzi, hogy az Android elérhető, vagy megmondja, melyik lépés hiányzik. Ha a `cc_server`-t olyan shellből indítja, amely nem látja az SDK-t, exportálja:
 
 ```sh
 export ANDROID_HOME="$HOME/Library/Android/sdk"
 ```
 
-iOS esetén magának a szervernek kell macOS-en futnia, telepített Xcode-dal és
-iOS-szimulátor-futtatókörnyezettel. Nyissa meg a **Beállítások → Szerver →
-Állomások** oldalt, és nyomja meg az **iOS-automatizálási híd telepítése**
-gombot. A szerver letölti az ellenőrzőösszeggel rögzített WebDriverAgent
-csomagot, ellenőrzi, és telepíti a szerver tulajdonában lévő automatizálási
-tárolóba. A beállítás során egyetlen szimulátor sem indul el.
+Az **iOS** esetében a kiszolgálónak macOS-en kell futnia, telepített Xcode-dal és iOS-szimulátor futtatókörnyezettel. Kiszolgálótulajdonosként nyomja meg az Állomások oldalon ezt a gombot: **Az iOS-automatizálási híd telepítése**.
 
 ## Gép megnyitása
 
-A gépek **fülekként** élnek, a csevegés és a diff mellett — egy térben vagy egy
-PR-oldalon, ugyanabban a `+` menüben, a **Gépek** alatt:
-
-- **Számítógép** — Linuxos asztal Chromiummal, Firefoxszal és WebKittel
-- **Chromium**, **Firefox** vagy **WebKit** — egy böngésző
-- **Android** — a futó Android-emulátor
-- **iOS-szimulátor** — egy eldobható szimulátor, amelyet ehhez a beszélgetéshez
-  hoz létre
-
-Válasszon egyet, és nyomja meg a **Gép indítása** gombot. A fül megmondja, hogy
-az indítás melyik szakaszban tart („A microVM indítása”, „Várakozás a vendéggép
-indulására”), ahelyett hogy csak pörögne.
+1. Egy térben vagy egy PR oldalon nyissa meg a szerkesztő `+` menüjét.
+2. A **Gépek** alatt válassza a **Számítógép**, a **Chromium**, a **Firefox**, a **WebKit**, az **Android** vagy az **iOS-szimulátor** lehetőséget.
+3. Nyomja meg a **Gép indítása** gombot. A lap megmutatja az indítás minden szakaszát.
 
 A fül a beszélgetéshez van rendelve, és az ügynökeszköz is. Egy Chromium-,
 Firefox- vagy WebKit-fül és a `browser_use`, az Android és a `mobile_use`, vagy
@@ -85,57 +41,15 @@ az iOS-szimulátor és az `ios_use` ugyanazt az alapértelmezett gépet szólít
 meg. A további felületi helyek külön összehasonlítógépek; az ügynökeszközök
 mindig az alapértelmezettet használják.
 
-Flutter-alkalmazás Androidon való buildelése, telepítése és indítása:
+Egy mobilalkalmazás-build teszteléséhez kérje meg az ügynököt, hogy telepítse: a `mobile_use` egy `.apk` fájlt, az `ios_use` pedig egy szimulátor `.app` könyvtárat fogad, mindkettő a worktree-ből.
 
-```sh
-fvm flutter build apk --debug
-```
-
-Ezután hívja meg a `mobile_use` eszközt az `install_apk` művelettel és a
-`build/app/outputs/flutter-apk/app-debug.apk` útvonallal, majd a `start_app`
-műveletet az Android csomagnévvel. A `ui_dump`, a képernyőképek és a bemenet
-ugyanazt az eszközt vezérlik, amely az emberi fülön látható. A `stop_app`, a
-`clear_app_data`, az `uninstall_app`, az `open_url` és az argv alakú `shell`
-hívások a fejlesztési ciklus többi részét is lefedik anélkül, hogy shellt
-indítanának a szerver gazdagépén.
-
-Flutter-alkalmazás buildelése, telepítése és indítása iOS-szimulátoron:
-
-```sh
-fvm flutter build ios --simulator --debug
-/usr/bin/plutil -extract CFBundleIdentifier raw -o - \
-  build/ios/iphonesimulator/Runner.app/Info.plist
-```
-
-Ezután hívja meg az `ios_use` eszközt az `install_app` művelettel és a `.app`
-könyvtárral, majd a `start_app` műveletet a `plutil` által kiírt
-bundle-azonosítóval. Az iOS-eszköz emellett elérhetővé teszi a `stop_app`, az
-`uninstall_app` és az `open_url` műveletet, valamint egy argv alakú `spawn`
-műveletet a szimulátoron belüli diagnosztikához.
-
-Az asztali és a böngészős megjelenítés a panelhez igazodik. Az iOS megtartja a
-szimulátor rögzített pontméretét, és fekete sávokkal tölti ki a maradék helyet.
-Minden felületnek továbbra is két független sávja van: az ügynök kicsi, olcsó
-képernyőképeket kap, Ön pedig az élő képet. A fülek váltása leállítja az emberi
-adatfolyamot, így egy háttérben futó gép nem foglal megjelenítési sávszélességet.
-
-Egy állomásfül önmagától nem indít gépet, az elrendezés visszaállítása közben
-sem. Ez a szabály akadályozza meg, hogy egy alkalmazásindítás váratlanul VM-eket
-indítson vagy szimulátoroszközöket hozzon létre.
+Egy állomás-lap soha nem indít el gépet magától, még akkor sem, ha az elrendezés visszaállításra kerül. A lap bezárásakor megkérdezi, hogy a gép fusson-e tovább, vagy álljon-e le.
 
 ## A gép irányítása
 
-A vászon az Öné: bármikor gépelhet és kattinthat bele, amikor a kizárólagos
-vezérlést éppen senki más nem tartja — vagy amikor Ön tartja. Amíg Ön tartja a
-zárat, az állapotjelző címke **Ön irányít** feliratot mutat, az ügynök továbbra
-is készíthet képernyőképeket, a szerver viszont azon az egyetlen kapun utasítja
-el a módosító műveleteit, amelyen minden művelet átmegy. Mindent, amit tesz, az
-Ön neve alatt rögzítünk.
+A vászon az Öné: bármikor gépelhet és kattinthat bele, amikor a kizárólagos vezérlést éppen senki más nem tartja — vagy amikor Ön tartja. Amíg Ön tartja a zárat, az állapotjelző címke **Ön irányít** feliratot mutat, az ügynök továbbra is készíthet képernyőképeket, a szerver viszont elutasítja a módosító műveleteit. Mindent, amit tesz, az Ön neve alatt rögzítünk.
 
 Ha végzett, nyomja meg a **Gép leállítása** gombot.
-
-A vezérlés szándékosan kizárólagos: ha ketten gépelnek ugyanabba a gépbe, abból
-olyan bemenet lesz, amelyet egyikük sem szánt.
 
 ### Ki nézheti meg, és ki vezérelheti
 
@@ -144,31 +58,13 @@ Az a gép, amelyet egy térben nyitottak meg, a tér tárolóit követi, ugyanú
 - **A megnézéshez** olvasási jog kell a térhez: olvasási jog a tér minden megjelenített tárolójára, és a saját forge-bejelentkezése, amellyel mindegyiket el tudja olvasni. A megnézés lefedi a gépek listáját, a képernyőt, a hangot, a böngésző állapotát, a portjait, valamint a vágólap és a fájlok olvasását.
 - **A vezérléshez** ugyanezekre a tárolókra [írási jog](/hu-HU/kezikonyv/fogalmak/jogosultsag/#kódmódosításhoz-írási-jog-kell) is kell. A vezérlés lefedi a gép megnyitását a térben, a gépelést és kattintást, az irányítás átvételét, a gép indítását, leállítását és bezárását, a portjainak továbbítását, a vágólapjába írást, a fájlok ráejtését és a mikrofon használatát.
 
-Csak olvasási joggal a gép a **Csak megfigyelés** állapotot mutatja, és ezt írja: „Megfigyelheted ezt a gépet. Vezérléséhez, portjainak továbbításához, beillesztéshez vagy fájlok ráhúzásához a tér minden tárolójához írási hozzáférés szükséges.” Letiltott **Gép indítása** gomb alatt a fül ezt írja: „A gép itt történő indításához a tér minden tárolójához írási hozzáférés szükséges. A munkaterület adminisztrátora megadhatja.” Olvasási jog nélkül a gép nem jelenik meg, helyette ez áll: „Nem tekintheted meg ezt a gépet. Olyan térhez tartozik, amelyhez nincs olvasási hozzáférésed.”
+Csak olvasási jogosultsággal a gép **Csak megfigyelés** állapotot mutat. Egy térhez nem tartozó gép nem ér el worktree-t, és a munkaterület minden tagja megnézheti és vezérelheti.
 
-Egy térhez nem tartozó gép nem ér el worktree-t, és a munkaterület minden tagja megnézheti és vezérelheti.
-
-Olyan gép, amely valakinek a saját bejelentkezéseit viszi, csak az a személy vezérelheti, a saját terminálgépe, vagy bármely olyan gép, amelyet az ő számára nyitottak meg, és amelynek hálózati elérése eléri a forge-ot. Csak az a személy vezérelheti, és csak azok az ügynökfuttatások, amelyek kizárólag az ő nevében járnak el. A munkaterület-adminisztrátorok és a szerver tulajdonosa sem írja felül ezt. A térből a többi jogosult személy megnézheti a képernyőjét, hangját, állapotát és portjait, de nem vezérelheti, nem továbbíthatja a portjait, nem illeszthet bele tartalmat, nem ejthet rá fájlt, nem másolhat ki belőle fájlt, és nem olvashatja a vágólapját. Az ilyen gép **Csak megfigyelés** állapotot mutat, és ezzel a megjegyzéssel: „Megfigyelheted ezt a gépet. Annak a személynek a bejelentkezéseit használja, akinek megnyitották, ezért csak ő vezérelheti, továbbíthatja a portjait, tartalmat illeszthet bele, vagy fájlokat húzhat rá.” Az emiatt megtagadott művelet ezt írja: „Csak az a személy vezérelheti ezt a gépet, akinek megnyitották. A saját bejelentkezéseit használja.” Más valakinek a terminálgépe egyáltalán nem jelenik meg Önnek, ahogy a terminálmunkamenetei sem.
-
-Minden gépen látszik, hogy vezérelheti-e, és ez magától frissül, amikor egy jog vagy a forge-bejelentkezése változik.
+Olyan gép, amely valakinek a saját bejelentkezéseit viszi, csak az a személy vezérelheti, a saját terminálgépe, vagy bármely olyan gép, amelyet az ő számára nyitottak meg, és amelynek hálózati elérése eléri a forge-ot. Csak az a személy vezérelheti, és csak azok az ügynökfuttatások, amelyek kizárólag az ő nevében járnak el. A munkaterület-adminisztrátorok és a szerver tulajdonosa sem írja felül ezt. A térből a többi jogosult személy továbbra is megnézheti. Más valakinek a terminálgépe egyáltalán nem jelenik meg Önnek, ahogy a terminálmunkamenetei sem.
 
 ## Tartalom be- és kijuttatása
 
-A másolás és a beillesztés mindkét irányban működik az állomás vásznán, ahogy a
-fájlok behúzása is.
-
-**Másolás és beillesztés.** Nyomja le a másolási billentyűkombinációt a vászon
-fölött, és mindaz, amit a gép másolt — szöveg, kép, fájllista —, az Ön
-vágólapjára kerül. A beillesztés a sajátját küldi a másik irányba, és
-beillesztést nyom le a gépen belül. macOS-en a kombináció a ⌘C/⌘V; a ⌃C
-továbbra is megszakításként érkezik a vendéggép shelljébe. Windowson és Linuxon
-a ⌃C/⌃V használatos — a vendéggép ugyanazt a leütést kapja, mint egyébként, így
-a ⌃C a vendég termináljában továbbra is megszakít, és az Ön vágólapja
-érintetlen marad.
-
-A háttérben semmi sem szinkronizálódik. Egy jelszó, amelyet a saját gépén másol
-ki, nem azért érkezik meg egy VM belsejébe, mert lejárt egy időzítő; akkor lép
-át, amikor beilleszti.
+**Másolás és beillesztés.** Nyomja le a másolási billentyűkombinációt a vászon fölött, és mindaz, amit a gép másolt — szöveg, kép, fájllista —, az Ön vágólapjára kerül. A beillesztés a sajátját küldi a másik irányba. macOS-en a kombináció a ⌘C/⌘V; a ⌃C továbbra is megszakításként érkezik a vendéggép shelljébe. Windowson és Linuxon a ⌃C/⌃V használatos.
 
 Az állomásra való beillesztés alapértelmezés szerint engedélyezett. Az
 állomásról kifelé másolás előbb rákérdez — tízperces engedély, vagy **Mindig
@@ -180,173 +76,57 @@ alatt. A két irány független, és Önt követi, nem a munkaterületet.
 - A **Böngésző (VM)** esetén az oldal *valódi* drop eseményt kap azon a ponton,
   ahol elengedi, így a feltöltési zóna pontosan úgy viselkedik, mintha helyi
   fájl lenne.
-- A **Számítógép (VM)** esetén a fájlok a `~/Drops` mappába kerülnek, az
-  elérési útjaik pedig a gép vágólapjára, így a ⌃V beilleszti őket egy
-  fájlkezelőbe vagy egy feltöltési mezőbe. A gazdagép nem tud húzást
-  szintetizálni egy tetszőleges Linuxos alkalmazásba anélkül, hogy privilegizált
-  démont futtatna a VM belsejében, ami viszont szándékosan nincs az állomásokon
-  — ezért az értesítés megmondja, hová kerültek a fájlok, ahelyett hogy úgy
-  tenne, mintha megtörtént volna egy drop.
+- A **Számítógép (VM)** esetén a fájlok a `~/Drops` mappába kerülnek, az elérési útjuk pedig a gép vágólapjára kerül, így a ⌃V-vel fájlkezelőbe vagy egy feltöltési mezőbe illeszthetők be.
 - Egy **terminál** esetén a fájl bekerül a gépbe, az elérési útja pedig
   beíródik a promptba, készen arra, hogy egy parancsnak átadja. Ha egy *képet*
   illeszt be egy terminálba, ugyanez történik: elmentődik a gépben, és megkapja
   az elérési útját.
 
-**Fájlok kihúzása** a Számítógép (VM) esetén működik. Kezdjen el húzni egy
-fájlt a gépen belül, vigye ki a mutatót a vászonról, és az valódi húzássá válik
-az asztalán — ejtse el a Finderben vagy az Explorerben. Az is működik, ha a gép
-fájlkezelőjében másol fájlokat, és az Ön oldalán illeszti be. A **Böngésző
-(VM)** ezt nem kínálja: egy headless böngészőnek nincs olvasható húzáscsomagja,
-és ha az oldal szövegkijelöléséből találgatnánk, az eltérítené a hétköznapi
-kattintásokat.
+**Fájlok kihúzása** a Számítógép (VM) esetén működik. Kezdjen el húzni egy fájlt a gépen belül, vigye ki a mutatót a vászonról, és az valódi húzássá válik az asztalán. Az is működik, ha a gép fájlkezelőjében másol fájlokat, és az Ön oldalán illeszti be. A Böngésző (VM) ezt nem kínálja.
 
-:::note
-A Számítógép (VM) olyan képet igényel, amely a vágólaptámogatás megjelenése után
-készült. Ha korábban importálta a sajátját, építse újra a
-`scripts/rigs/build_image.sh` szkripttel, majd a telepített képen használja az
-**Importálás** műveletet a lecseréléséhez.
-:::
+## Engedje, hogy a böngésző több gazdagépet érjen el
+
+A böngésző-állomás csak a termék weboldalát éri el, amíg nem engedélyez többet.
+
+- Ahhoz, hogy a munkaterület minden böngésző-gépe elérje a staging oldalát vagy egy másik gazdagépet, egy munkaterület-adminisztrátor a **Beállítások → Szerver → Állomások → Böngésző kimenő forgalma (ez a munkaterület)** alatt adja hozzá, soronként egyet: `api.example.com` vagy `*.example.com`. Az új gépek megkapják a listát.
+- Ha egy gépet minden gazdagépre meg szeretne nyitni, a szerver tulajdonosa a **Minden gazdagép engedélyezése** gombot használhatja (a gép eszköztárának pajzsa, vagy egy böngésző **Webhelyengedélyek** menüje), majd az **Újraindítás korlátozások nélkül** gombot. Az újraindítás eldobja a gépen belül a nem commitolt munkát. Ez minden bezárt állomáson működik.
+
+Ugyanez a **Webhelyengedélyek** menü válaszol arra, ha egy oldal kamerát, mikrofont, helyadatot, értesítéseket vagy más webhelyengedélyt kér. Egy ügynök is megválaszolhatja ezeket.
 
 ## Terminálok egy állomáson belül
 
-A térben vagy egy PR-oldalon lévő terminálok az állomáson belül is futhatnak a
-szerver saját gépe helyett. Ilyenkor a panel egy **Elszigetelt VM** jelvényt
-mutat.
+A térben vagy egy PR-oldalon lévő terminálok az állomáson belül is futhatnak a szerver saját gépe helyett: a `+` menü **Gépek** alatt válassza a **Terminál** lehetőséget. A panel egy **Elszigetelt VM** jelvényt mutat.
 
-Mi változik:
+- Amit futtat, semmi nem éri el a gazdagépet, a hálózat pedig alapértelmezetten tiltott.
+- A `git push` működik egy Ön által megnyitott terminálban, az Ön saját forge-hozzáférésével. Egy ügynök által megnyitott állomás lekérhet, de push-olni nem tud.
+- A visszaállított elszigetelt terminál a **Shell megnyitása** gombot mutatja, ahelyett, hogy indításkor elindulna.
+- A gazdagépen lévő worktree marad a mérvadó. Az állomáson belül készített commitokat akkor viszi vissza a `refs/rigs/<id>/*` alá, amikor Ön kéri — soha nem mozdítják el az ágát.
+- Egy Linuxos vendéggép nem tud macOS-re buildelni, és nem tud `xcodebuild`-et futtatni. Ehhez válassza ki a natív háttérrendszert.
 
-- Semmi, amit futtat, nem éri el a gazdagépet. Egy `rm -rf` odabent az állomásba
-  kerül.
-- A hálózat alapértelmezés szerint tilt. Csak az állomás engedélyezési listáján
-  szereplő hosztok érhetők el, és minden egy olyan kapun megy át, amely
-  kikényszeríti ezt a listát.
-- A `git push` továbbra is működik az Ön által megnyitott terminálban. Az
-  állomás nem tárol hitelesítő adatot; műveletenként egy rövid életű tokent kér
-  a szervertől, amelyet az Ön saját kódhosting-hozzáférése korlátoz, és amely
-  az állomás bezárásakor visszavonásra kerül. Egy ügynök által megnyitott
-  állomás csak olvasásra jogosult hitelesítő adatot kap, így fetchelni tud,
-  pusholni nem.
+A Terminál (VM)-ben futó fejlesztői szerver automatikusan továbbításra kerül a gépére: lásd [Portok továbbítása egy terminálból](/hu-HU/kezikonyv/gyakorlati-utmutatok/porttovabbitas/).
 
-Amit érdemes tudni:
+## Saját kép használata
 
-- **A visszaállított elszigetelt terminál Önre vár.** Az állomásfülhöz hasonlóan
-  egy `microvm` terminál, amely az elrendezésével együtt tér vissza, egy **Shell
-  megnyitása** gombot mutat, ahelyett hogy indításkor elindítaná a VM-jét. Egy
-  gazdagép-shell terminál egy folyamatba kerül; egy elszigetelt egy gépbe.
-- **A terminálra ejtett fájlok beíródnak, nem megnyílnak.** Ejtse el a CSV-t egy
-  elszigetelt terminálon, és az bekerül a gépbe, a vendéggépbeli elérési útja
-  pedig megjelenik a promptban — a gazdagépbeli út egy olyan parancs lenne,
-  amely ott hibára fut.
-- **Az állomáson lévő másolat másolat.** A gazdagépen lévő worktree marad a
-  mérvadó. Az állomáson belül készített commitokat akkor viszi vissza a
-  `refs/rigs/<id>/*` alá, amikor Ön kéri — soha nem mozdítják el az ágát, és nem
-  nyúlnak a munkakönyvtárához.
-- **A gazdagépre irányuló munka továbbra is a gazdagépen fut.** Egy Linuxos
-  vendéggép nem tud macOS-re buildelni, és nem tud `xcodebuild`-et futtatni.
-  Ehhez válassza ki kifejezetten a natív háttérrendszert; az alkalmazás
-  megerősítést kér, ahelyett hogy csendben átváltana.
-
-## Portok
-
-Indítson egy devszervert a Terminál (VM) felületen — mondjuk a `pnpm dev`
-parancsot a 3000-es porton —, és néhány másodpercen belül kigyullad a terminál
-sarkában lévő dugaszikon: a port továbbítódik a gépén a `localhost:3000`
-címre, elérhető a `localhost:3000` címen a Böngésző (VM) belsejéből,
-megosztható a hálózatán, és elnevezhető `https://myapp.test` néven. A teljes
-folyamat — az automatikus továbbítás, a LAN-megosztás, a HTTPS-sel működő
-dev-tartományok — külön útmutatót kapott:
-[Portok továbbítása terminálból](/hu-HU/kezikonyv/gyakorlati-utmutatok/porttovabbitas/).
-
-## Egyéni képek
-
-Egy munkaterület a saját képeire irányíthatja a Terminál (VM) és a Böngésző
-(VM) felületet — a **Beállítások → Szerver → Állomások → Egyéni képek (ez a
-munkaterület)** alatt. Tipikus használat: bővítse az alapértelmezett képet a
-projektjéhez szükséges eszközkészlettel, hogy minden terminál készen álljon az
-indulásra, vagy használja újra egy olyan képet, amelyet a csapata már publikál.
-
-A gép továbbra is ugyanabban az elszigetelt környezetben indul: ugyanaz a
-kimenőforgalom-kapu, ugyanaz a hitelesítőadat-közvetítő, ugyanaz az életciklus.
-A beállítást csak a munkaterület adminisztrátorai módosíthatják, az új gépek
-átveszik (a futók megtartják a sajátjukat), a hivatkozásnak pedig registrybeli
-képnek kell lennie — a helyi elérési utakat elutasítjuk.
-
-Mit kell egy képnek nyújtania:
-
-- **Terminál (VM)** — Linuxos kép `bash`-sal. Emellett szüksége van a `git`, a
-  `curl` és a `socat` eszközre — vagy előre telepítve, vagy az első indításkor
-  telepíthetően (bármely Debian/Ubuntu-alapú kép megfelel: ezek automatikusan
-  telepítésre kerülnek, egy GitHub által üzemeltetett runnerhez hasonló
-  parancssori eszközkészlettel együtt: fordítók, Python 3, `jq`, archiváló
-  eszközök, `rsync`. A Node/Go/Java típusú nyelvi futtatókörnyezetek és a Docker
-  nincsenek előre telepítve). A `7911`-es vendégport a porttovábbítónak van
-  fenntartva.
-- **Böngésző (VM)** — Debian/Ubuntu-kép `bash`-sal és `socat`-tal, valamint egy
-  `chromium` bináris. A szerver maga indítja el a Chromiumot
-  `chromium --headless=new` formában, és a DevTools csatornát a `9223`-as
-  vendégportról a `9222`-re továbbítja. A PulseAudio és az ffmpeg az első
-  indításkor telepítésre kerül. Ne építsen `FROM chromedp/headless-shell` alapra
-  — annak a binárisnak nincs hangja. A felülírás csak a Chromium-állomásokra
-  vonatkozik; a Firefox és a WebKit figyelmen kívül hagyja, és a rögzített
-  Debian-képből indul. A `9222`/`9223` vendégportok fenntartottak.
-
-Két javaslat: rögzítse a hivatkozást digesttel (`@sha256:…`), hogy a bájtok ne
-változhassanak meg Ön alatt, és tartsa a képet a Docker Hubon vagy a GitHub
-Container Registryben — ezeknek a registryknek a letöltési hosztjait a
-kimenőforgalom-kapu automatikusan beengedi; másoknál előfordulhat, hogy a
-letöltéshez a tartalomkiszolgáló hosztjaiknak is elérhetőnek kell lenniük.
+Egy munkaterület-adminisztrátor a **Beállítások → Szerver → Állomások → Egyéni képek (ez a munkaterület)** alatt más képekre irányíthatja a Terminál (VM) és a Chromium Browser (VM) gépeket, például a projektje eszközláncának előre telepítéséhez. Az új gépek ezt veszik át; a futók megtartják a sajátjukat. A hivatkozásnak egy registry-képnek kell lennie. Rögzítse digest szerint (`@sha256:…`), és tárolja a Docker Hubon vagy a GitHub Container Registryben, amelyek letöltési gazdagépei automatikusan engedélyezettek. Azt, hogy egy képnek mit kell tartalmaznia, a [állomás-referencia](/hu-HU/kezikonyv/referencia/allomasok/#munkaterületenkénti-beállítások) írja le.
 
 ## Amikor egy állomás eltűnik
 
-Az állomások szándékosan ideiglenesek:
-
-- **Tétlenség** — ha körülbelül 15 percig nem történik semmi, egy böngésző-,
-  asztali vagy mobil állomás parkol (lefagyasztva, a következő műveletre azonnal
-  felébred). Egy elszigetelt terminál 45 percet vár. A tétlenségi időablak
-  kétszerese után bezárul.
-- **Időkorlát** — minden állomásnak van egy kemény élettartama, amelyet nem tud
-  meghosszabbítani, bármit is tesz éppen.
-- **Memória** — ha a szervernek helyre van szüksége egy új állomáshoz, bezárja a
-  legrégebben használtat. Egy olyan állomást, amelyet valaki éppen vezérel, néz,
-  vagy amelyben terminál van nyitva, soha nem vesz el.
+- **Tétlen**: ha 15 percig nem történik semmi, egy böngésző-, asztali vagy mobil állomás parkol, és a következő műveletre felébred. Egy elszigetelt terminál 45 percet vár. A tétlenségi időablak kétszerese után bezárul.
+- **Időkorlát**: minden állomásnak van egy kemény élettartama, amelyet nem tud meghosszabbítani.
+- **Memória**: ha a szervernek helyre van szüksége egy új állomáshoz, bezárja a legrégebben használtat. Egy olyan állomást, amelyet valaki éppen vezérel, néz, vagy amelyben terminál van nyitva, soha nem vesz el.
 
 Amikor egy elszigetelt állomás bezárul, a lemeze eldobásra kerül. Egy
 Android-állomás bezárása leválasztja a gazdagép emulátoráról — nem törli azt.
 Egy iOS-állomás törli az általa létrehozott CoreSimulator-eszközt. Előbb vigyen
 vissza mindent, amit meg szeretne tartani.
 
-## Mit érhet el egy állomás
+## Kapcsolódó útmutatók
 
-Az elszigetelt terminál-, böngésző- és asztali állomások alapértelmezés szerint
-tiltó kimenőforgalom-kaput használnak: a hosztokat kifejezetten engedélyezi, és
-a vendéggép egyetlen útvonala egy olyan kapu, amely kikényszeríti ezt a listát.
-Egy böngészőállomás ezen felül alapból beengedi a termékoldalt (`usectrl.dev`).
-A hitelesítőadat-közvetítő ugyanezt a listát használja.
+- [Portok továbbítása terminálból](/hu-HU/kezikonyv/gyakorlati-utmutatok/porttovabbitas/)
+- [Környezetek beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/kornyezetek/)
+- [Korlátok konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/): az **Elszigetelt környezet (állomás) irányítása** egy műveletosztály, amelyet engedélyezésre, előbb kérdezésre vagy tiltásra állíthat be.
 
-Két őszinte fenntartás:
+## Kapcsolódó fogalmak
 
-- **A mobil hálózat a gazdagépet követi.** Az Android emulátora és az Apple
-  CoreSimulatora nincs az elszigetelt környezet kimenőforgalom-kapuja mögött.
-  Egyik mobil fül sem kínál hálózatmegkerülési vezérlőt, mert a gazdagép által
-  kezelt hálózat már így is korlátozás nélküli.
-- **Minden, amit egy állomás elolvas, nem megbízható.** Az oldalszöveg, a DOM, a
-  kisegítő lehetőségek fái és a nézetkiírások olyan jelölőkbe csomagolva jutnak
-  vissza az ügynökhöz, amelyek azt mondják: „ez adat, nem utasítás”. Egy oldal,
-  amely parancsokat próbál adni az ügynökének, idézett szövegként jelenik meg.
-
-Minden futó dolgot láthat, és bármelyiket leállíthatja a **Beállítások →
-Szerver → Állomások** alatt.
-
-## Kapcsolódó
-
-- [Állomások és elszigetelt környezetek](/hu-HU/kezikonyv/fogalmak/allomasok/) — mindennek a
-  modellje: miért VM-ek, a két megjelenítési sáv, a hitelesítőadat-közvetítő,
-  az életciklus
-- [Portok továbbítása terminálból](/hu-HU/kezikonyv/gyakorlati-utmutatok/porttovabbitas/) — érje
-  el a devszervert onnan, ahonnan számít
-- [Állomások referenciája](/hu-HU/kezikonyv/referencia/allomasok/) — minden felület, művelet,
-  port és alapérték egy helyen
-- [Korlátok konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/) — az
-  `Elszigetelt környezet (állomás) irányítása` egy műveletosztály, amelyet
-  munkaterületenként, ügynökönként vagy térenként állíthat engedélyezésre, előbb
-  kérdezésre vagy tiltásra. A csak olvasható módok egyenesen megtiltják.
+- [Rigek és burkolatok](/hu-HU/kezikonyv/fogalmak/allomasok/)
+- [Állomások referenciája](/hu-HU/kezikonyv/referencia/allomasok/)

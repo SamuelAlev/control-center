@@ -2,22 +2,12 @@
 title: Passerelles de clavardage
 description: Pourquoi l’intégration Slack se connecte vers l’extérieur plutôt que d’écouter, ce qui autorise réellement un message qui arrive du clavardage et comment une seule passerelle dessert n’importe quel produit de clavardage.
 slug: fr-CA/manuel/concepts/passerelles-de-clavardage
-sourceHash: ee6f53efdb43f53c70c6e267108813985fb39a91
+sourceHash: ee1de391177a565d77906c8c1a84363f7b167f3c
 ---
 
-Une passerelle de clavardage fait d’un produit de clavardage externe — Slack
-aujourd’hui — un moyen de premier ordre d’entrer dans un espace de travail
-Control Center. Mentionnez le robot et un agent s’éveille ; répondez dans le
-fil Slack et la conversation se poursuit ; tapez une commande slash et un
-ticket est créé. En dessous, les mêmes espaces, transcriptions, tickets et
-attributions que ceux qu’utilise l’application de bureau. Le clavardage est une
-_surface_ sur l’espace de travail, et non une copie de celui-ci.
+Une passerelle de clavardage fait d'un produit de clavardage externe — Slack aujourd'hui — un moyen de premier ordre d'entrer dans un espace de travail Control Center. Mentionnez le robot et un agent s'éveille ; répondez dans le fil Slack et la conversation se poursuit ; tapez une commande slash et un ticket est rédigé. En dessous, les mêmes espaces, transcriptions, tickets et attributions que ceux qu'utilise l'application de bureau. Le clavardage est une _surface_ sur l'espace de travail, et non une copie de celui-ci.
 
-**Slack est le seul fournisseur livré.** Il n’existe aucune implémentation de
-Discord, Telegram, Teams ou Matrix nulle part dans le produit. La
-fonctionnalité est écrite sans égard au fournisseur, à dessein — ajouter un
-deuxième produit, c’est une valeur d’énumération, un adaptateur et un greffon —
-mais aujourd’hui, « clavardage » veut dire Slack.
+Slack est le seul produit de clavardage pris en charge aujourd'hui.
 
 Deux surfaces la couvrent, et elles appartiennent à des personnes différentes.
 Relier un espace de travail à Slack et personnaliser le robot sont des actions
@@ -26,45 +16,20 @@ Espace de travail → Intégrations. Lier votre propre compte de clavardage à v
 identité Control Center est une action de **membre** sur la carte **Comptes de
 messagerie liés** dans Paramètres → Vous → Profil.
 
-Trois décisions façonnent toute la fonctionnalité : **dans quelle direction la
-connexion s’établit**, **ce qui autorise un message qui arrive de l’extérieur**
-et **où le savoir propre au produit a le droit de vivre**.
-
 ## Sortante par conception
 
-La passerelle n’écoute jamais le fournisseur. Slack est joint par **Socket
-Mode** : le serveur demande à Slack une URL de socket et établit la connexion
-vers l’extérieur, puis reçoit les mentions, les messages privés et les
-commandes slash par cette connexion.
+La passerelle n'écoute jamais Slack, de sorte que le serveur n'a besoin d'aucune adresse publique. Elle joint Slack de l'une de deux façons :
 
-C’est exactement là l’intérêt. Un ordinateur portatif derrière un NAT, un
-serveur domestique sans domaine, une machine qui passe d’un réseau à l’autre —
-tous peuvent faire tourner la passerelle sans port entrant, sans tunnel, sans
-certificat TLS et sans URL publique à permuter quand elle change. Il n’y a
-aucun point de terminaison webhook à protéger, parce qu’il n’y a aucun point de
-terminaison webhook. Lorsque Control Center compose la définition de
-l’application, il impose Socket Mode et retire toute URL de requête, car une
-application configurée pour les deux serait une application qui fonctionne à
-moitié.
+- **Votre propre application Slack** utilise Socket Mode : le serveur se connecte à Slack et reçoit les mentions, les messages privés et les commandes slash sur cette connexion.
+- **L'application Control Center partagée** envoie ses événements à Control Center Connect, qui ne conserve qu'une référence à chaque message. Le serveur interroge Connect en attente longue et lit lui-même le message depuis Slack.
 
-Le prix à payer est une connexion à maintenir en vie, et c’est la tâche du
-serveur : la reconnexion est une temporisation exponentielle avec gigue
-plafonnée à 30 secondes, une rotation de socket amorcée par le fournisseur se
-reconnecte sans faire grimper cette temporisation, et un _identifiant rejeté_
-est définitif — réessayer indéfiniment un jeton révoqué ne rapporterait qu’une
-limite de débit, alors la passerelle s’arrête et attend de nouveaux jetons tout
-en rapportant l’erreur du fournisseur telle quelle dans les paramètres.
+Dans les deux cas, un portable derrière un NAT ou un serveur domestique sans domaine peut faire fonctionner la passerelle sans port entrant, sans tunnel ni certificat. Un espace de travail sans application de clavardage ne coûte rien : ni socket, ni minuterie, ni trafic.
 
-Un espace de travail sans application de clavardage ne coûte rien du tout :
-aucun socket, aucune minuterie, aucun trafic. Et le tout démarre _après_ la
-bannière de disponibilité du serveur, parce qu’une application de clavardage
-lente à répondre ne doit jamais retarder le démarrage.
+Lorsqu'une connexion tombe, le serveur se reconnecte de lui-même. Un identifiant rejeté est différent : la passerelle s'arrête et attend de nouveaux jetons, et les paramètres affichent l'erreur propre à Slack.
 
 ## L’appartenance autorise, et non la possession du jeton
 
-La personne qui a installé l’application n’est pas celle qui envoie le message.
-Chaque événement entrant est donc résolu en un **principal** avant que quoi que
-ce soit ne se produise, et il échoue en mode fermé avec une explication :
+La personne qui a installé l’application n’est pas celle qui envoie le message. Chaque événement entrant est donc résolu en un utilisateur de Control Center avant que quoi que ce soit ne se produise, et il échoue en mode fermé avec une explication :
 
 - **Un compte de clavardage non lié** apprend comment le lier, dans le fil
   Slack où il a écrit.
@@ -80,210 +45,45 @@ Voir
 [Multijoueur — identité, appartenance et présence](/fr-CA/manuel/concepts/multijoueur/)
 pour le modèle d’appartenance sur lequel cela s’appuie.
 
-Lier est une résolution d’identité, **pas** un octroi d’accès. L’appartenance
-est revérifiée à chaque événement, de sorte qu’une liaison appartenant à
-quelqu’un qui a été retiré depuis aboutit à un refus plutôt qu’à ses anciens
-privilèges. Deux voies établissent une liaison : un code à usage unique de
-courte durée que le membre tape dans le clavardage, ou une correspondance
-automatique sur le courriel _vérifié_ du fournisseur — et la voie du courriel
-exige encore que l’utilisateur correspondant soit déjà membre, de sorte qu’un
-inconnu dont l’adresse se trouve par hasard sur le serveur ne se lie à rien.
+Lier est une résolution d’identité, **pas** un octroi d’accès. L’appartenance est revérifiée à chaque événement, de sorte qu’une liaison appartenant à quelqu’un qui a été retiré depuis aboutit à un refus plutôt qu’à ses anciens privilèges. Deux voies établissent une liaison. Un membre envoie un code à usage unique au robot dans un message direct, puis confirme dans Control Center que le profil Slack qui l’a envoyé lui appartient. Ou bien le pont fait correspondre le courriel confirmé du profil Slack au courriel vérifié d’un utilisateur qui est déjà membre de l’espace de travail.
 
-Les codes sont volontairement gardés en mémoire, avec une durée de vie de
-15 minutes. En conserver un créerait une ligne durable en forme d’identifiant
-pour quelque chose censé s’évaporer, et qu’un redémarrage du serveur invalide
-tous les codes en circulation est le comportement correct, pas une régression —
-le membre appuie de nouveau sur « Lier mon compte Slack ».
+## Les commandes produisent un brouillon, les personnes le créent
 
-Un refus est répondu **dans le fil Slack qu’a ouvert le message**, comme une
-vraie réponse. Une réponse en fil marque d’un badge le message auquel elle
-répond, touche la seule personne qui en a besoin et garde malgré tout « vous
-n’êtes pas lié » hors du canal lui-même. Publier un message est aussi la seule
-capacité que tous les fournisseurs possèdent, donc l’explication ne dépend
-jamais d’une fonctionnalité que l’application pourrait ne pas avoir.
+Le texte d’une commande slash ne peut pas être relu plus tard depuis Slack, et sur l’application partagée il passe par Connect. Donc `/cc ticket` produit seulement un brouillon : celui-ci attend dans les réglages de l’expéditeur jusqu’à ce qu’il le crée là, et ce n’est qu’alors qu’il devient un ticket signalé par lui.
 
 ## Provenance et le problème de l’écho
 
-Une passerelle qui reflète dans les deux sens bouclera si rien ne distingue les
-deux directions. Chaque message que la passerelle fait entrer est estampillé de
-`metadata['chat']` — fournisseur, équipe, conversation, fil, message et
-expéditeur. Le miroir sortant saute tout message qui porte cette estampille.
+Un pont qui fait miroir dans les deux sens bouclerait si rien ne distinguait les deux directions. Chaque message que le pont fait entrer est marqué comme venant du clavardage, et le miroir sortant ignore les messages marqués. Un message humain tapé dans Control Center est relayé vers le fil lié, précédé du nom de son auteur, tandis qu’un message venu _du_ clavardage s’arrête là où il est entré.
 
-Cette règle unique est ce qui rend la mise en miroir bidirectionnelle sûre : un
-message humain tapé dans Control Center est relayé vers le fil lié (précédé du
-nom de l’auteur), tandis qu’un message venu _du_ clavardage s’arrête là où il
-est entré.
-
-Ce qui traverse vers l’extérieur est volontairement étroit. La **réponse** de
-l’agent est relayée comme du texte de clavardage ordinaire. Une courte réflexion
-peut apparaître sur la ligne `Thinking…` de la carte. La sortie des outils est
-un mur de diffs et reste dans Control Center, qui est aussi l’endroit vers
-lequel pointe une réponse tronquée.
+Ce qui traverse vers l’extérieur est volontairement étroit. La **réponse** de l’agent est relayée comme du texte de clavardage ordinaire. La sortie des outils reste dans Control Center, qui est aussi l’endroit vers lequel pointe une réponse tronquée.
 
 ## Une carte rend compte du travail ; le texte reste le message
 
-Là où le fournisseur les affiche, un tour porte **une carte de tâche**,
-modifiée sur place aussi longtemps que le tour dure et posée au-dessus de la
-réponse qu’elle explique.
+Là où Slack les affiche, un tour porte **une carte de tâche**, modifiée sur place pendant que le tour s’exécute et placée au-dessus de la réponse. Elle s’ouvre dès qu’une mention est acceptée (`Working on it…`), signale la préparation dans les mêmes termes que le bureau (`Cloning acme/widgets…`, `Starting the agent…`), ajoute une ligne `Thinking…` et une ligne par outil, et se termine par un lien **View in Control Center** vers la conversation. Une première mention dans un canal clone les dépôts avec lesquels l’agent travaille, ce qui peut prendre plusieurs minutes ; la carte indique alors que le travail se poursuit.
 
-La carte est un plan regroupé, pas un paragraphe écrasé. Slack concatène
-`details` et `output` sur la même tâche, donc les détails d’une ligne sont
-envoyés une fois (la réflexion sur `Thinking…`) et `output` n’est jamais diffusé
-en continu. La préparation est une ligne dont le titre est remplacé (`Working on
-it…`, `Cloning …`). Le raisonnement ajoute une ligne `Thinking…`. Chaque outil a
-sa propre ligne (`Read lib/main.dart`). La réponse est du texte ordinaire sous
-la carte — la vue de plan de Slack la lit dans un ajout markdown ultérieur, et
-non dans un segment mélangé aux tâches. Rien d’autre : aucune sortie d’outil, et
-seulement un argument d’outil tiré d’une courte liste d’autorisation, parce que
-les arguments d’un outil inconnu peuvent être tout le corps d’un fichier et
-qu’une ligne, c’est une ligne.
-
-La carte couvre aussi l’attente _avant_ le tour. Une première mention crée la
-conversation, et sa création clone chaque dépôt dans lequel l’agent travaillera
-— ce qui, sur un vrai dépôt, représente des minutes pendant lesquelles on n’a
-encore rien demandé à l’agent et où le fil donne l’impression que le robot a
-ignoré la demande. La carte s’ouvre donc au moment où la mention est acceptée
-(`Working on it…`), puis cette ligne de préparation se met à jour avec les
-mêmes mots que ceux qu’affiche l’application de bureau — `Cloning
-acme/widgets…`, `Setting up Reviewer…`, `Starting the agent…` —, puis une ligne
-`Thinking…` dès que l’agent commence à raisonner, puis une ligne par outil. Une
-carte, un message, de « je vous ai entendu » jusqu’à la réponse en texte
-ordinaire en dessous. La préparation n’est signalée que là où quelqu’un dans le
-clavardage l’attend : une conversation en cours de préparation dans
-l’application, ou une conversation abandonnée reprise au démarrage du serveur,
-est préparée sans aucune carte.
-
-Elle porte la seule chose que le clavardage ne peut pas donner au lecteur : un
-lien **View in Control Center** vers la conversation derrière la réponse. Les
-produits de clavardage n’acceptent que `http(s)` dans un lien et rien d’autre,
-alors le bouton pointe vers une petite page que ce serveur sert, qui redirige le
-navigateur vers le lien `control-center://` de l’application de bureau. Cette
-page ne lit rien et ne résout rien — les identifiants dans son URL sont repris
-dans un lien profond et nulle part ailleurs —, et un serveur sans URL publique
-joignable produit simplement une carte sans bouton plutôt qu’une carte brisée.
-
-Les cartes sont une capacité comme une autre. Un fournisseur qui n’en a pas se
-comporte exactement comme avant, en texte seul, et un fournisseur qui en refuse
-une au moment de l’appel garde son flux : la réponse l’emporte toujours sur la
-carte qui la décrit. Quand le streaming est complètement désactivé, la carte
-terminée voyage plutôt dans l’unique message publié. Un ticket créé reçoit le
-même traitement — la confirmation de `/cc ticket` est une carte terminée dont la
-raison d’être est le lien vers le ticket qui vient d’être créé.
+Les produits de clavardage n’acceptent que les liens `http(s)`, donc **View in Control Center** pointe vers une petite page de votre serveur qui transmet le navigateur à l’application de bureau. Un serveur sans URL publique joignable envoie la carte sans le bouton.
 
 ## Les capacités se négocient, puis se retiennent
 
-Les produits de clavardage diffèrent par ce qu’ils peuvent afficher, alors la
-passerelle est écrite contre la surface la plus riche — une réponse qui grandit
-en direct dans un fil, un état transitoire « is thinking… », un fil titré, une
-réponse éphémère à une commande slash — et se dégrade une capacité à la fois. Un
-fournisseur qui n’en a aucune fonctionne quand même ; les réponses arrivent
-simplement en un seul message.
-
-Annoncer une capacité n’est pas la promettre. Les réponses en streaming de Slack
-exigent une fonctionnalité d’un forfait payant, et Slack ne refuse qu’au moment
-de l’appel. Un refus marqué comme définitif est mémorisé pour **toute la durée
-de vie de la connexion** : la passerelle cesse de demander et publie des
-réponses entières à partir de ce moment, et les paramètres le disent clairement,
-parce que « mes réponses n’arrivent plus en streaming » devrait pouvoir se
-répondre sans lire un journal. Les cartes de tâche sont abandonnées de la même
-façon si Slack en refuse une.
-
-Chaque limite appartient au fournisseur plutôt qu’au relais : le plafond de
-messages, le plafond de segments de flux et le fait qu’un flux ait besoin ou non
-d’une ancre de fil sont tous déclarés par l’adaptateur, et une longue réponse
-est scindée à une frontière de paragraphe, de ligne ou de mot, jamais au milieu
-d’un mot.
+Le pont est écrit pour la surface la plus riche (une réponse diffusée dans un fil, un statut « est en train de réfléchir », des cartes de tâche) et abandonne chaque capacité que Slack refuse. Les réponses en flux et les cartes de tâche de Slack exigent sa fonctionnalité Agents et applications IA, offerte dans un forfait payant. Lorsque Slack en refuse une, le pont cesse de la demander pour la durée de cette connexion, et les réglages le disent clairement. Sans diffusion, une réponse arrive en un seul message. La réponse prime toujours sur la carte qui la décrit.
 
 ## Une passerelle, un adaptateur par produit
 
-Tout ce qui a la forme d’un produit vit derrière un port. Le noyau générique
-connaît le markdown, les conversations de clavardage, les fils de clavardage et
-les membres ; il ne sait rien des enveloppes Slack, de `mrkdwn` ni des gateway
-intents. Trois pièces font que cela fonctionne :
-
-- **L’adaptateur** normalise un produit : son transport, ses appels d’API, son
-  codec de texte et les particularités de ses enveloppes. Ceux de Slack sont
-  instructifs — une mention de canal arrive deux fois (comme `app_mention` _et_
-  comme `message`) et la plupart des sous-types de message sont du décor plutôt
-  que de nouvelles requêtes. Les deux sont résolus dans l’adaptateur, de sorte
-  que le noyau n’apprend jamais que Slack livre en double.
-- **Le descripteur** est la forme publique du fournisseur : quels identifiants
-  il exige, quels sont leurs formats, quelles URL aident un utilisateur à les
-  trouver, ce qu’il peut faire et si son application peut être créée ou modifiée
-  d’ici. La carte des paramètres, la boîte de dialogue de connexion et la
-  validation des arguments sont toutes _générées_ à partir de lui — le client
-  renvoie un fournisseur plus une table indexée par identifiant de champ.
-- **Le greffon** est la composition côté serveur : comment des identifiants
-  deviennent une connexion vérifiée, comment un adaptateur est construit et
-  comment l’application côté fournisseur est gérée.
-
-Ajouter un produit, c’est donc une valeur d’énumération, un adaptateur et un
-greffon. Aucune nouvelle opération RPC, aucun changement de schéma, aucun
-changement de client — et le client reste honnête, parce qu’un champ dont il n’a
-jamais entendu parler s’affiche quand même avec le libellé que le serveur a
-fourni.
-
-Deux détails empêchent l’abstraction de fuir vers le haut. Les étapes de gestion
-de l’application pour lesquelles un fournisseur n’a pas d’API (générer un jeton,
-installer l’application, réinstaller après un changement de permissions) sont
-renvoyées comme des **étapes nommées avec leurs propres liens**, de sorte que
-l’écran de fin de configuration les affiche sans savoir de quel fournisseur il
-s’agit. Et chaque instruction que la passerelle écrit nomme le fournisseur et la
-commande que l’application utilise réellement, de sorte qu’une commande
-renommée ou un deuxième fournisseur se lit correctement sans nouvelle chaîne.
-
-:::caution[Réinstaller après un changement de permissions]
-Modifier le nom, la description ou l’icône du robot prend effet immédiatement. Un
-changement de **permissions** exige une réinstallation : Slack applique le
-nouveau manifeste mais conserve l’autorisation telle qu’elle a été installée. La
-modification renvoie une étape restante avec un lien vers la page « Reinstall to
-Workspace » de Slack.
-:::
+Tout ce qui est propre au produit (transport, appels d’API, mise en forme du texte, identifiants requis par un fournisseur et la manière dont la boîte de dialogue de connexion les demande) se trouve derrière un adaptateur par fournisseur. La carte des réglages et la boîte de dialogue de connexion sont générées à partir de ce que le serveur décrit ; un second produit de clavardage n’exigerait donc aucune modification côté client.
 
 ## Où vivent les identifiants
 
-Les jetons de clavardage d’un espace de travail se trouvent dans le **répertoire
-propre** de cet espace de travail, **à côté de sa base de données** — sous forme
-de JSON simple à l’emplacement
-`<dataDir>/<workspaceId>/chat_credentials/<provider>.json`, pas dans la base de
-données et délibérément pas dans le trousseau du système d’exploitation. Deux
-conséquences sont faciles à perdre de vue plus tard : supprimer un espace de
-travail dissocie le répertoire et ses jetons partent avec lui, et exporter ou
-sauvegarder un espace de travail copie `workspace.db`, de sorte qu’un espace de
-travail remis à quelqu’un d’autre ne transporte pas de jetons de robot actifs à
-l’intérieur. Le fichier hérite de la frontière de confiance du système de
-fichiers de l’hôte du serveur — tout ce qui a un accès en lecture au répertoire
-de données peut lire un jeton de robot, ce qui est la même frontière derrière
-laquelle se trouvent les bases de données.
-
-Un fichier par fournisseur, écrit de façon atomique et réservé au propriétaire :
-une application révoquée est supprimée en dissociant un seul fichier, et un
-fichier corrompu coûte un fournisseur plutôt que tous. Les identifiants entrent
-au moment de l’opération de connexion et ne ressortent jamais — les lectures
-d’état ne répondent qu’avec les métadonnées de la connexion.
-
-## Ce qui n’est délibérément pas offert
-
-- **Paramètres structurels de l’application.** Le transport, les portées et les
-  abonnements aux événements sont imposés, pas exposés. Une application qu’on
-  peut configurer jusqu’au silence depuis un écran de paramètres est un ticket
-  de soutien, pas une fonctionnalité.
-- **Conversation et commandes slash.** La surface Slack, ce sont les messages,
-  les réponses en fil et les commandes slash.
-- **Une deuxième source de vérité.** Le clavardage n’est pas un endroit où le
-  travail est stocké. Le fil Slack est un espace, la réponse est une
-  transcription, le ticket est un ticket — tous dans l’espace de travail,
-  joignables depuis chaque client.
+Les jetons de clavardage d’un espace de travail se trouvent dans le répertoire de cet espace sur le serveur, à côté de sa base de données, sous la forme d’un fichier réservé au propriétaire pour chaque fournisseur. La suppression d’un espace de travail emporte ses jetons, et une exportation ou une sauvegarde de la base de données de l’espace ne contient pas de jetons de robot actifs. Restaurer un espace de travail ailleurs signifie reconnecter Slack à cet endroit. Les identifiants entrent uniquement par l’opération de connexion et ne ressortent jamais vers un client.
 
 ## Voir aussi
 
 - [Multijoueur — identité, appartenance et présence](/fr-CA/manuel/concepts/multijoueur/) : les principaux et les rôles par lesquels la passerelle résout l’identité
 - [Espaces de travail et isolation](/fr-CA/manuel/concepts/espaces-de-travail/) : pourquoi les liaisons et les identifiants sont propres à chaque espace de travail
 - [Le modèle d’agent](/fr-CA/manuel/concepts/modele-agent/) : ce qui s’éveille quand une mention arrive
-- [Tickets et délégation](/fr-CA/manuel/concepts/tickets/) : ce que `/cc ticket` crée
+- [Tickets et délégation](/fr-CA/manuel/concepts/tickets/) : ce que `/cc ticket` crée en brouillon
 - [Architecture](/fr-CA/manuel/concepts/architecture/) : où se situe la passerelle entre le serveur et les clients
 - [Relier Slack à votre espace de travail](/fr-CA/manuel/tutoriels/premiere-passerelle-de-clavardage/)
 - [Configurer l’intégration Slack](/fr-CA/manuel/guides/integration-slack/)
 - [Lier votre compte Slack](/fr-CA/manuel/guides/lier-compte-clavardage/)
 - [Personnaliser le robot de clavardage](/fr-CA/manuel/guides/personnaliser-robot-de-clavardage/)
-- [Conversations de PR](/fr-CA/manuel/concepts/conversations-de-pr/) : les trois mêmes décisions, prises pour une forge
+- [Conversations de PR](/fr-CA/manuel/concepts/conversations-de-pr/) : les mêmes questions, posées pour une forge

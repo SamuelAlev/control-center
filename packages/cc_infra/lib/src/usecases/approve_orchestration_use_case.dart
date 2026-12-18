@@ -5,7 +5,7 @@ import 'package:cc_domain/features/orchestration/domain/repositories/orchestrati
 import 'package:cc_domain/features/orchestration/domain/services/orchestration_materializer.dart';
 import 'package:cc_domain/features/orchestration/domain/usecases/save_orchestration_revision_use_case.dart'
     show StaleRevisionException;
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_engine.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_validator.dart';
 import 'package:cc_domain/features/teams/domain/entities/team.dart';
@@ -18,7 +18,7 @@ import 'package:cc_infra/src/usecases/hire_agent_use_case.dart';
 import 'package:uuid/uuid.dart';
 
 /// Deterministically materializes an approved [Orchestration]: ensures hires,
-/// creates the team + project, generates the pipeline template and starts the
+/// creates the team + project, generates the pipeline and starts the
 /// run. Every phase is idempotent (guarded by ids already stored on the row) so
 /// a crash mid-approval resumes without duplicates. NO LLM anywhere.
 class ApproveOrchestrationUseCase {
@@ -29,7 +29,7 @@ class ApproveOrchestrationUseCase {
     required this._teams,
     required this._projects,
     required this._ticketWorkflow,
-    required this._templates,
+    required this._pipelines,
     required this._engine,
     this._materializer = const OrchestrationMaterializer(),
   });
@@ -39,7 +39,7 @@ class ApproveOrchestrationUseCase {
   final TeamRepository _teams;
   final ProjectService _projects;
   final TicketWorkflowService _ticketWorkflow;
-  final PipelineTemplateRepository _templates;
+  final PipelineRepository _pipelines;
   final PipelineEngine _engine;
   final OrchestrationMaterializer _materializer;
 
@@ -285,9 +285,9 @@ class ApproveOrchestrationUseCase {
       );
     }
 
-    // 4. Pipeline template (idempotent on pipelineTemplateId).
-    final templateId = o.pipelineTemplateId ?? 'orchestration_${o.id}';
-    if (o.pipelineTemplateId == null) {
+    // 4. Pipeline (idempotent on pipelineId).
+    final pipelineId = o.pipelineId ?? 'orchestration_${o.id}';
+    if (o.pipelineId == null) {
       final definition = _materializer.buildDefinition(
         o,
         roleAgents: roleAgents,
@@ -296,7 +296,7 @@ class ApproveOrchestrationUseCase {
         projectId: projectId,
       );
       try {
-        await _templates.upsert(definition);
+        await _pipelines.upsert(definition);
       } on PipelineValidationException catch (e) {
         await _fail(workspaceId, o, 'Generated pipeline is invalid: $e');
         rethrow;
@@ -304,7 +304,7 @@ class ApproveOrchestrationUseCase {
       o = await _write(
         o,
         (c) => c.copyWith(
-          pipelineTemplateId: templateId,
+          pipelineId: pipelineId,
           updatedAt: DateTime.now(),
         ),
       );
@@ -313,7 +313,7 @@ class ApproveOrchestrationUseCase {
     // 5. Start the run (idempotent on pipelineRunId; dedupKey prevents stampede).
     if (o.pipelineRunId == null) {
       final run = await _engine.start(
-        templateId,
+        pipelineId,
         workspaceId: workspaceId,
         triggerEventType: 'orchestration.approved',
         requestedByUserId: approvedByUserId,

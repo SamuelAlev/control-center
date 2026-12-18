@@ -1,0 +1,67 @@
+---
+title: Undang dan kelola anggota
+description: Undang orang ke ruang kerja, atur peran dan akses repositori mereka, serahkan kepemilikan, dan hapus anggota.
+slug: id-ID/panduan-pengguna/panduan-praktis/kelola-anggota
+sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+---
+
+Anda harus menjadi admin ruang kerja untuk semua hal di halaman ini kecuali **Profil & identitas**. Anggota berada di **Pengaturan → Ruang kerja → Anggota**.
+
+## Undang seseorang
+
+1. Buka **Pengaturan → Ruang kerja → Anggota** dan klik **Undang anggota**.
+2. Pilih **Peran**: **Anggota**, **Admin**, **Penampil**, atau **Tamu**.
+3. Pilih kapan undangan **Kedaluwarsa dalam**: **1 hari**, **7 hari**, atau **30 hari**.
+4. Di bawah **Akses repositori**, centang setiap repositori yang akan dibagikan dan pilih **Baca**, **Tinjau**, atau **Tulis**. Repositori yang tidak dicentang tetap tersembunyi dari mereka.
+5. Klik **Buat undangan**.
+6. Kirim **Tautan undangan** atau **Kode sekali pakai**, atau biarkan mereka memindai kode QR. Kode hanya ditampilkan sekali.
+
+Orang tersebut membuka tautan, atau menempelkan kode ke **Kode undangan** saat mereka terhubung ke server Anda. Itu membuat akun mereka dan memasangkan perangkat mereka.
+
+Jika dialog menampilkan **Undangan mengarah ke alamat lokal**, orang di mesin lain belum dapat menjangkau server Anda. Lihat [Pastikan server dapat dijangkau](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-server-jarak-jauh/#pastikan-server-dapat-dijangkau).
+
+Undangan tetap tercantum di bawah daftar anggota beserta statusnya. **Cabut** membatalkan undangan yang masih terbuka.
+
+## Ubah peran atau akses repositori
+
+Pada baris anggota, pilih peran baru dari menu peran, atau klik **Akses repo** untuk mengatur tingkat aksesnya per repositori.
+
+| Peran     | Boleh                                                                                                        |
+| --- | --- |
+| **Pemilik** | Semuanya, termasuk menghapus ruang kerja. Satu per ruang kerja. |
+| **Admin** | Mengelola anggota, undangan, pengaturan, dan operasi yang bersifat merusak. |
+| **Anggota** | Pekerjaan sehari-hari: pesan, tiket, run agen. |
+| **Penampil**, **Tamu** | Hanya baca. File yang tampak seperti rahasia, seperti `.env`, disembunyikan dari mereka. |
+
+Hanya pemilik yang dapat mengubah peran admin lain. Akses repositori hanya membuka kode jika akun forge anggota itu sendiri juga dapat membaca repositori tersebut. Jika tidak bisa, akses disimpan dengan peringatan, misalnya "Tersimpan. Akun GitHub mereka belum dapat membaca repositori ini, sehingga repositori tetap tersembunyi dari mereka." Lihat [Otorisasi](/id-ID/panduan-pengguna/konsep/otorisasi/#kode-mengikuti-forge).
+
+## Alihkan kepemilikan
+
+Pemilik menyerahkan ruang kerja kepada admin yang sudah ada: jadikan mereka **Admin** terlebih dahulu, lalu klik **Alihkan kepemilikan** pada baris mereka dan konfirmasi. Anda menjadi admin.
+
+## Hapus anggota
+
+Klik **Hapus** pada baris mereka dan konfirmasi. Mereka langsung kehilangan akses, beserta akses repositori mereka. Di ruang kerja ini:
+
+- run yang bertindak atas nama mereka dihentikan,
+- wake mereka yang tertunda dibatalkan dan goal aktif mereka dijeda,
+- pesan pengarah yang masih mengantre dari mereka dihapus.
+
+Jika mereka adalah satu-satunya pemilik dokumen mana pun, dialog meminta Anda memilih **Pemilik baru** untuk mereka; tanpa itu, penghapusan ditolak.
+
+Pemilik tidak dapat dihapus (alihkan kepemilikan terlebih dahulu), dan hanya pemilik yang dapat menghapus admin.
+
+## Atur profil Anda untuk ruang kerja ini
+
+**Pengaturan → Ruang kerja → Profil & identitas** memuat **Nama tampilan**, **Email**, **Nama penulis Git**, dan **Email penulis Git** Anda di ruang kerja ini. Kolom yang kosong menggunakan nilai dari akun Anda. Penulis Git hanya dipakai untuk commit Anda saat sign-in forge Anda tidak menyediakan alamat yang terverifikasi.
+
+## Panduan terkait
+
+- [Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/)
+- [Tambahkan repo ke ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/)
+- [Tulis dokumen dan kanvas](/id-ID/panduan-pengguna/panduan-praktis/dokumen/)
+
+## Konsep terkait
+
+- [Otorisasi](/id-ID/panduan-pengguna/konsep/otorisasi/)
+- [Multiplayer](/id-ID/panduan-pengguna/konsep/multiplayer/)

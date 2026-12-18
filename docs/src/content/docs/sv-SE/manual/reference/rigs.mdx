@@ -2,12 +2,10 @@
 title: Stationer
 description: Varje stationsyta, backend, åtgärdsverb, livscykeltillstånd, port, standardvärde och kontrakt – den fullständiga faktakatalogen.
 slug: sv-SE/handbok/referens/stationer
-sourceHash: cd28747fa0c00558983cb4c8603e6a09a0c2f74a
+sourceHash: 8e336346711f6eeccbf187e8ddafdca50ee890be
 ---
 
-Bara fakta. För modellen bakom dem, läs [Stationer och avskilda
-miljöer](/sv-SE/handbok/koncept/stationer/); för att öppna en maskin, följ
-[guiden](/sv-SE/handbok/how-to-guider/anvand-stationer/).
+För modellen bakom dessa fakta, läs [Stationer och avskilda miljöer](/sv-SE/handbok/koncept/stationer/); för att öppna en maskin, följ [guiden](/sv-SE/handbok/how-to-guider/anvand-stationer/).
 
 ## Ytor och backends
 
@@ -21,9 +19,7 @@ miljöer](/sv-SE/handbok/koncept/stationer/); för att öppna en maskin, följ
 | Appfönster | Fönstren i en skrivbordsapp som startats från en miljö, via operativsystemet | Värdfönster | `host-window` | **Nej** — appen körs på värden med serveranvändarens åtkomst |
 | Miljö | Compose-stacken och uppgifterna i en [miljö](/sv-SE/handbok/how-to-guider/miljoer/) med `rig`-placering | microVM | `smolvm` | Ja |
 
-Terminalen och `computer_use`-ytan delar ytvärdet `computer`; terminalen känns
-igen på sin exec-avbildningsmarkör och återanvänds aldrig som ett styrbart
-skrivbord (eller tvärtom). Ett samtal återanvänder en terminalmaskin.
+Ett samtal återanvänder en terminalmaskin. En appfönsterstation öppnas på en körande app utan startsteg, och när den stängs fortsätter appen att köra.
 
 ## Webbläsarmotorer
 
@@ -33,26 +29,13 @@ skrivbord (eller tvärtom). Ett samtal återanvänder en terminalmaskin.
 | Firefox | `firefox` | WebDriver BiDi | Pollade stillbilder (BiDi har ingen screencast), högst 6 fps | JPEG |
 | WebKit | `webkit` | W3C WebDriver (klassisk) | Pollade stillbilder, omkodade av värdens ffmpeg | PNG |
 
-En station kör **en** motor under hela sin livstid. Ett samtal kan hålla en
-station **per motor**, och det är vad som gör en jämförelse sida vid sida
-möjlig: att öppna ”Firefox (VM)” bredvid ”Chromium (VM)” är två maskiner, och
-att stänga den ena lämnar den andra igång.
+En station kör **en** motor under hela sin livstid. Ett samtal kan ha en station **per motor**; när en stängs fortsätter de andra att köra. Skicka `engine` till `rig_open` eller till verktyget `browser_use`. Ett okänt namn nekas i stället för att väljas som standard.
 
-Skicka `engine` till `rig.open` eller till verktyget `browser_use`. Ett okänt
-namn avvisas i stället för att ersättas med standard – att be om en webbläsare
-och tyst få en annan besvarar en kompatibilitetsfråga med fel svar.
+Motorspecifika begränsningar:
 
-Motorspecifika gränser, redovisade i stället för att kringgås:
-
-- **Firefox** har ingen omladdning som förbigår cachen (den avvisar BiDis
-  `ignoreCache` rakt av), så en hård omladdning är en vanlig omladdning.
-- **WebKit** har inte heller någon omladdning som förbigår cachen, ingen
-  konsolström (utdata fångas genom att haka i `console.*` efter varje
-  navigering, så allt som loggas under inläsningen missas – varje konsolutdrag
-  säger det), och behöver `ffmpeg` på värden för sin livevy.
-- **Ingen av dem** exponerar ett plattformstillgänglighetsträd över sitt
-  protokoll, så `extract (a11y)` returnerar en DOM-härledd approximation, märkt
-  som just det.
+- **Firefox** har ingen omladdning som förbigår cachen, så en hård omladdning är en vanlig omladdning.
+- **WebKit** har inte heller någon omladdning som förbigår cachen, missar konsolutdata som loggas innan en sida har lästs in klart (varje konsolutdrag säger det), och behöver `ffmpeg` på värden för sin livevy.
+- **Ingen av dem** exponerar ett plattformstillgänglighetsträd, så `extract (a11y)` returnerar en DOM-härledd approximation, märkt som just det.
 - **Ingen av dem** kan ta emot ett riktigt filsläpp; ett filuppladdningsfält kan
   fortfarande riktas mot sökvägar inuti maskinen.
 
@@ -60,51 +43,27 @@ Motorspecifika gränser, redovisade i stället för att kringgås:
 
 | Yta | Avbildning | Hämtas |
 | --- | --- | --- |
-| Terminal | `ubuntu:24.04`, digest-pinnad | Automatiskt vid första starten, via maskinens eget grindade nätverk |
-| Webbläsare (Chromium, Firefox, WebKit) | `debian:trixie-slim`, digest-pinnad, plus motorns egna paket | Automatiskt vid första starten, cachas sedan som ett förvärmt paket |
-| Dator | En qcow2-skrivbordsavbildning med Chromium, Firefox, WebKit och samma CLI-baslinje för GitHub-hostade runners som terminalen värmer | **Importera** under Inställningar → Server → Stationer (nedladdningar pinnade med kontrollsumma där sådana publicerats) |
+| Terminal | `ubuntu:26.04`, digest-pinnad | Automatiskt vid första starten, via maskinens eget grindade nätverk |
+| Webbläsare (Chromium, Firefox, WebKit) | `debian:trixie-slim`, digest-pinnad, plus motorns egna paket (`chromium`, `firefox-esr` eller `webkit2gtk-driver`) | Automatiskt vid första starten, cachas sedan som ett förvärmt paket |
+| Dator | En qcow2-skrivbordsavbildning med XFCE, Chromium, Firefox, WebKit och samma CLI-baslinje för GitHub-hostade runners som terminalen värmer | **Hämta** eller **Importera** under Inställningar → Server → Stationer (nedladdningar pinnade med kontrollsumma där sådana publicerats) |
 | Android | Googles systemavbildningar | Via Android SDK |
-| iOS | En körtid för Xcode-simulatorn plus kontrollsummepinnad WebDriverAgent | Körtid via Xcode; automatiseringsbrygga från Inställningar → Server → Stationer |
+| iOS | En körtid för Xcode-simulatorn plus kontrollsummepinnad WebDriverAgent | Körtid via Xcode; automatiseringsbrygga från Inställningar → Server → Stationer (serverägare) |
 
-Efter den första starten av varje microVM-slag cachar servern en redan uppackad
-kopia under datakatalogen och startar varje senare maskin från den – inklusive
-förvärmda avbildningar med paketen redan installerade. Terminalen värmer en
-CLI-verktygsuppsättning av samma slag som en GitHub-hostad runner (`git`,
-`gcc`, `python3`, `jq`, `rsync`, arkivverktyg och resten av apt-baslinjen; inte
-Docker eller språkverktygscachar). Dator-qcow2:n bakar in samma CLI-namn vid
-avbildningens byggtiden, bredvid XFCE och de tre webbläsarna. Varje webbläsare
-värmer sin motor. Alla tre motorerna delar en Debian-bas men delar aldrig ett
-paket: cachen är nycklad på avbildningen, motorn **och** en ljudrevision
-(`audio-v1-<engine>`), eftersom en maskin som värmts för en motor – eller innan
-PulseAudio och ffmpeg ingick i arbetslasten – inte har någon av de andra i sig.
-Terminalpaketet är nycklat på en verktygsuppsättningsrevision (`tools-v1`) av
-samma skäl: ett paket som värmts innan kompilatorn ingick i avbildningen får
-inte betjäna en maskin som ska ha en.
+Efter den första starten av varje microVM-typ cachar servern en förextraherad kopia, med paketen redan installerade, under datakatalogen och startar varje senare maskin från den. Terminalen värmer en CLI-verktygsuppsättning i GitHub-hostade runners stil (`git`, `gcc`, `python3`, `jq`, `rsync`, arkivverktyg och resten av apt-baslinjen; inte Docker eller språkverktygscacher). Varje webbläsare värmer sin motor och når Debian-arkiven (`deb.debian.org`, `security.debian.org`, `cloudfront.debian.net`) medan den installerar. Varje motor har sitt eget paket.
 
-Det finns ingen färdigbakad automatiseringsavbildning värd att använda –
-Chromiums `chromedp/headless-shell` kompilerar bort både ALSA och PulseAudio,
-så den kan aldrig avge ljud; den enda underhållna Firefox-avbildningen är 33×
-storleken på Debian-basen och levereras ändå utan `socat`; det finns ingen
-underhållen WebKit-avbildning alls. Så varje motor installeras vid första
-starten (`chromium`, `firefox-esr` eller `webkit2gtk-driver`) och når
-Debian-arkiven (`deb.debian.org`, `security.debian.org`,
-`cloudfront.debian.net`) under tiden. Chromium är distributionsbinären som
-startas som `chromium --headless=new`.
+En importerad skrivbordsavbildning måste byggas med `scripts/rigs/build_image.sh` tillräckligt nyligen för att stödja urklippet; en äldre svarar på urklipps- och filförfrågningar med ett fel som säger att den ska byggas om.
 
-### Egna avbildningar per arbetsyta
+### Inställningar per arbetsyta
 
-| Inställningsnyckel | Åsidosätter |
-| --- | --- |
-| `rigs.smolvm.execImage` | Terminalavbildningen (VM) |
-| `rigs.smolvm.browserImage` | Chromium-webbläsaravbildningen (VM) |
+Sätts av en arbetsytadministratör under Inställningar → Server → Stationer. Nya maskiner plockar upp en ändring; körande maskiner behåller vad de startade med.
 
-Skrivs via det admin-grindade inställningslagret för arbetsytan (Inställningar
-→ Server → Stationer → Egna avbildningar (den här arbetsytan)). Värdet måste
-vara en registerreferens – lokala sökvägar, arkivfiler och flaggliknande
-strängar avvisas, både i fältet och igen vid start. Ett ogiltigt sparat värde
-ignoreras högljutt och standardvärdet startar i stället. Avbildningens eget
-register (plus kända blob-CDN-följeslagare för Docker Hub, GHCR, Quay, GitLab
-och GCR) släpps in genom utgångsgrinden för hämtningen.
+| Inställningsnyckel | Avsnitt | Värde |
+| --- | --- | --- |
+| `rigs.smolvm.execImage` | Egna avbildningar (den här arbetsytan) | Terminalavbildningen (VM) |
+| `rigs.smolvm.browserImage` | Egna avbildningar (den här arbetsytan) | Chromium-webbläsaravbildningen (VM) |
+| `rigs.browser.egressHosts` | Webbläsarens utgående trafik (den här arbetsytan) | Upp till 100 extra värdar som webbläsaren får nå: en exakt värd (`api.example.com`) eller ett underdomänjokertecken (`*.example.com`) |
+
+En avbildning måste vara en registerreferens: lokala sökvägar, arkiv och flaggliknande strängar avvisas, både i fältet och igen vid start. Ett ogiltigt sparat värde ignoreras och standardavbildningen startar i stället. Avbildningens eget register (plus kända blob-CDN-följeslagare för Docker Hub, GHCR, Quay, GitLab och GCR) släpps in genom utgångsgrinden för hämtningen. Ogiltiga utgångsposter tas bort.
 
 **Terminalavbildningens kontrakt** – `bash` finns; `git`, `curl`, `socat`
 förinstallerade *eller* en Debian/Ubuntu apt-bas (den avskilda miljön
@@ -112,25 +71,7 @@ installerar de tre plus en CLI-verktygsuppsättning av samma slag som en
 GitHub-hostad runner vid första starten: kompilatorer, Python 3, `jq`,
 arkivverktyg, `rsync`. Språkverktygscachar och Docker installeras inte).
 
-**Webbläsaravbildningens kontrakt** – en Debian/Ubuntu apt-bas (eller paketen
-redan installerade) med `bash` och `socat`, plus en `chromium`-binär som
-servern startar själv som `chromium --headless=new` med DevTools på gästens
-loopback `9223`, vidarebefordrad till gästporten `9222`. PulseAudio och ffmpeg
-installeras vid första starten för ljudkanalen. Bygg inte `FROM
-chromedp/headless-shell`: upstream `headless.gn` kompilerar bort både ALSA och
-PulseAudio, så den binären kan inte avge ljud. Åsidosättningen gäller **endast
-Chromium-stationer** – arbetslastkommandot den startar är Chromiums, och att ge
-det till Firefox eller WebKit skulle starta en binär som inte finns där. En
-Firefox- eller WebKit-station ignorerar den högljutt och startar sin pinnade
-avbildning.
-
-**Automatiseringsportar** – varje webbläsarmaskin vidarebefordrar exakt en
-loopback-port på värden till gästen `9222`. Bakom den: Chromiums DevTools och
-Firefox fjärragent ligger på gästens loopback `9223` med ett `socat`-relä
-framför (båda binder loopback ovillkorligt); WebKits drivrutin tar en `--host`
-och binder gästens nätverkskort själv. Firefox validerar dessutom `Host`-huvudet
-mot sin egen port, så klienten skickar gästsidans auktoritet i stället för den
-den ringde upp.
+**Webbläsaravbildningens kontrakt** – en Debian/Ubuntu apt-bas (eller paketen redan installerade) med `bash` och `socat`, plus en `chromium`-binär som servern startar själv som `chromium --headless=new` med DevTools på gästens loopback `9223`, vidarebefordrad till gästporten `9222`. PulseAudio och ffmpeg installeras vid första starten för ljudkanalen. Bygg inte `FROM chromedp/headless-shell`: den binären kan inte avge ljud. Åsidosättningen gäller **endast Chromium-stationer**; en Firefox- eller WebKit-station ignorerar den och startar sin pinnade avbildning.
 
 ## Åtgärdsverb
 
@@ -150,114 +91,92 @@ Koordinater är gästpixlar i gästens aktuella läge; varje skärmbild anger
 skärmstorleken. Tangentkombinationer använder X11-stavning (`ctrl+s`,
 `alt+Tab`, `Return`).
 
-`clipboard_read` tar en `selection`: `clipboard` (det ctrl+C fyller,
-standarden), `primary` (X11 markera-för-att-kopiera) eller `xdnd` (en pågående
-dragning). Ett tomt resultat är ett normalt svar för alla tre. `clipboard_write`
-tar bara `text` – bilder och filer färdas på filkanalen, eftersom en åtgärds
-argument sparas i granskningsloggen och bildbyte har inget där att göra.
-Urklippsinnehåll kommer tillbaka inhägnat som opålitliga data.
+`clipboard_read` tar en `selection`: `clipboard` (det ctrl+C fyller, standarden), `primary` (X11 markera-för-att-kopiera) eller `xdnd` (en pågående dragning). Ett tomt resultat är ett normalt svar för alla tre. `clipboard_write` tar bara `text`; bilder och filer färdas på filkanalen. Urklippsinnehåll kommer tillbaka inhägnat som opålitliga data.
 
 ### `browser_use`
 
-`navigate` (endast http/https), `reload` (`hard` valfritt), `stop_loading`,
-`click` (väljare eller koordinat), `fill`, `type`, `key` (DOM-tangentnamn),
-`scroll`, `mouse_move`, `drag`, `left_mouse_down`, `left_mouse_up`,
-`extract`○ (`a11y` | `dom` | `console`), `screenshot`○ (`full_page`
-valfritt), `set_viewport` (min 320×240), `history`, `wait_for`○ (väljare,
-0,1–30 s), `clipboard_read`○, `clipboard_write`.
+`navigate` (endast http/https), `reload` (`hard` valfritt), `stop_loading`, `click` (väljare eller koordinat), `fill`, `type`, `key` (DOM-tangentnamn), `scroll`, `mouse_move`, `drag`, `left_mouse_down`, `left_mouse_up`, `extract`○ (`a11y` | `dom` | `console`), `screenshot`○ (`full_page` valfritt), `set_viewport` (min 320×240), `history`, `wait_for`○ (väljare, 0,1–30 s), `clipboard_read`○, `clipboard_write`, `evaluate` (kör ett skript på upp till 12 KiB i sidan och returnerar dess värde), `tabs` (listar, eller byter med `tab_id`), `network` (sidans senaste förfrågningar: metod, URL, typ och status, aldrig rubriker eller innehåll; `limit` 1–200, standard 50), `cookies_clear`, `permission_respond` (`request_id`, `allow`: svarar på en webbplats behörighetsförfrågan).
 
-Extraherat sidinnehåll kommer tillbaka inhägnat som opålitliga data.
+Extraherat sidinnehåll returneras inhägnat som opålitliga data. Firefox-motorn börjar spela in vid det första `network`-anropet, och WebKit listar förfrågningar utan metod eller status.
 
-Webbläsaren har exakt ett urklipp, så `clipboard_read` tar ingen `selection`.
-Båda urklippsverben behöver en **säker kontext**: en sida som serveras över
-vanlig `http://` har inget urklipps-API alls, och verbet säger det i stället för
-att rapportera ett tomt – använd `type` där, som infogar vid insättningspunkten
-utan att gå via ett urklipp.
+Båda urklippsverben kräver en **säker kontext**: en sida som serveras över vanlig `http://` har inget urklipps-API, och verbet säger det. Använd `type` där i stället.
+
+En webbplats kan begära kamera, mikrofon, aviseringar, plats, beständig lagring, läsning av urklipp, skärmdelning eller MIDI. Förfrågan väntar i webbläsarens meny **Webbplatsbehörigheter** tills en person eller `permission_respond` svarar; svaret gäller under hela stationens livstid.
 
 ### `mobile_use`
 
-`tap`, `swipe` (50–5000 ms), `type`, `key` (alias `back`, `home`,
-`recents`, `enter`, `delete`, `backspace`, `tab`, `escape`, `search`,
-`menu`, `volume_up`, `volume_down`, `power`, eller valfritt `KEYCODE_*`),
-`screenshot`○, `ui_dump`○, `install_apk`
-(begränsad till stationens worktree och serverns datakatalog), `start_app`,
-`stop_app`, `clear_app_data`, `uninstall_app`, `open_url`, och `shell`.
-`shell` tar en argv-lista och körs inuti Android, aldrig via ett skal på
-värden; det täcker utvecklardiagnostik som `logcat`, `dumpsys` och `pm grant`.
+`tap`, `swipe` (50–5000 ms), `type`, `key` (alias `back`, `home`, `recents`, `enter`, `delete`, `backspace`, `tab`, `escape`, `search`, `menu`, `volume_up`, `volume_down`, `power`, eller valfritt `KEYCODE_*`), `rotate` (`clockwise` eller `counterclockwise`), `screenshot`○ (`full_resolution` valfritt), `ui_dump`○, `install_apk` (begränsad till stationens worktree och serverns datakatalog), `start_app`, `stop_app`, `clear_app_data`, `uninstall_app`, `open_url` och `shell`. `shell` tar en argv-lista och körs inuti Android, aldrig via ett skal på värden; det täcker utvecklardiagnostik som `logcat`, `dumpsys` och `pm grant`.
 
 `mobile_use` har inga urklippsverb. Sedan Android 10 får bara den fokuserade
 appen läsa urklippet.
 
 ### `ios_use`
 
-`tap`, `swipe` (50–5000 ms), `type`, `key` (`enter`, `backspace`, `tab`,
-`escape`, piltangenter eller ett skrivbart tecken; valfria modifierare
-`command`, `control`, `option` och `shift`), `home`, `lock`, `unlock`,
-`screenshot`○, `ui_dump`○, `install_app` (en `.app`-katalog för simulatorn
-begränsad till stationens worktree eller serverns datakatalog), `start_app`,
-`stop_app`, `uninstall_app`, `open_url`, och `spawn`. `spawn` tar argv och kör
-inuti simulatorn via `simctl`; den anropar aldrig ett skal på värden.
+`tap`, `swipe` (50–5000 ms), `type`, `key` (`enter`, `backspace`, `tab`, `escape`, piltangenter eller ett skrivbart tecken; valfria modifierare `command`, `control`, `option` och `shift`), `home`, `lock`, `unlock`, `rotate` (`clockwise` eller `counterclockwise`), `screenshot`○ (`full_resolution` valfritt), `ui_dump`○, `install_app` (en `.app`-katalog för simulatorn begränsad till stationens worktree eller serverns datakatalog), `start_app`, `stop_app`, `uninstall_app`, `open_url` och `spawn`. `spawn` tar argv och kör inuti simulatorn via `simctl`; den anropar aldrig ett skal på värden.
 
-Koordinater är iOS-skärmens **punkter**, inte skärmbildspixlar. Liveströmmen
-behåller simulatorns fasta storlek och förser den med svarta kanter i stället
-för att ändra enhetens storlek. Texturklippsöverföring från värd till simulator
-och från simulator till värd använder samma behörighetspolicy per användare och
-per riktning som andra stationer; filer och bilder tas inte emot av iOS
-urklippskanal.
+Koordinater är iOS-skärmens **punkter**, inte skärmbildspixlar. Liveströmmen behåller simulatorns fasta storlek och förser den med svarta kanter. Textöverföring av urklipp i båda riktningarna använder samma behörighet per användare och riktning som andra stationer; filer och bilder tas inte emot.
 
-Varje station skapar en egen CoreSimulator-enhet och WebDriverAgent-session.
-Att stänga den stoppar WebDriverAgent, stänger av och raderar enheten och tar
-bort dess registerpost. iOS-stationer körs bara på en macOS-server med Xcode,
-en installerad iOS-körtid och den pinnade automatiseringsbryggan. De exponerar
-ingen garanti för ljud, mikrofon, filsläpp, skal på värden eller avskilt
-nätverk.
+Varje station skapar en egen CoreSimulator-enhet och WebDriverAgent-session, och att stänga den stoppar WebDriverAgent och raderar enheten. iOS-stationer körs bara på en macOS-server med Xcode, en installerad iOS-körtid och den pinnade automatiseringsbryggan. De exponerar ingen garanti för ljud, mikrofon, filsläpp, skal på värden eller avskilt nätverk.
+
+### `app_use`
+
+Fönstren i ett skrivbordsprogram som startats från ytans [miljö](/sv-SE/handbok/referens/miljoer/#app): `list_windows`○, `read_ui`○ (fönstrets tillgänglighetsträd), `select_window` (`window_id` från `list_windows`) och varje `computer_use`-verb utom `set_display`, `clipboard_read` och `clipboard_write`. Inspelning och indata når bara den miljöns processträd, och fönster stannar på en skärm. Fungerar på macOS och Linux.
 
 ### Hanteringsverktyg
 
 | Verktyg | Beskrivning |
 | --- | --- |
-| `rig_list` | Listar stationerna i körningens yta med yta, status, skärm och kontrollinnehavare |
+| `rig_list` | Listar ytans stationer med yta, fas och dess detalj, kvarvarande tid, minne, skärm, vem som öppnade den, vem som styr den och dess portar |
+| `rig_open` | Öppnar en webbläsare, ett Linux-skrivbord eller en Linux-terminal i körningens yta, eller återanvänder den som finns där. En terminal får en kopia av körningens arbetskatalog |
+| `rig_open_device` | Öppnar en Android-emulator eller en iOS-simulator i körningens yta |
+| `rig_park` | Pausar en körande maskin som körningen kan styra; dess minne förblir reserverat |
+| `rig_resume`   | Väcker en parkerad maskin |
+| `rig_exec` | Kör ett kommando (en argumentlista, aldrig en skalsträng) i en Linux-maskin som en agent öppnade; returnerar exitkoden och upp till 64 KiB av varje ström |
+| `rig_files` | Skickar filer från körningens arbetskatalog till en maskin, eller hämtar ut en fil. En hämtad fil hamnar i `rig-files/` i arbetskatalogen och skriver aldrig över |
+| `rig_ports` | Listar en maskins vidarebefordrade portar, lägger till eller tar bort en vidarebefordran och anger en portens dev-domän |
+| `rig_record` | Spelar in en kort serie bildrutor av en maskins skärm |
 | `rig_close` | Förstör en station och kastar dess disk |
 
-Dessa verktyg, precis som de fyra användningsverktygen, är bara för agentkörningar; alla andra anropare nekas. En körning når bara stationerna i den yta den leasades för: `space_id` kommer från körningens behörighet, aldrig från anropet. En station i en annan yta, eller i ingen yta, svarar exakt som en saknad.
+En agent öppnar en maskin bara med `rig_open` eller `rig_open_device`; `mobile_use` och `ios_use` säger det när ytan saknar en enhet. När minnesbudgeten är full nekas en agents öppning med de inaktiva maskinerna i den egna ytan som den kan stänga (`rig_budget_full`); den vräker aldrig en maskin på det sätt som en persons öppning gör. Parkering frigör inte budget; stängning gör.
+
+Dessa verktyg är, precis som användningsverktygen, bara för agentkörningar; alla andra anropare nekas. En körning når bara stationerna i den yta den leasades för: `space_id` kommer från körningens behörighet, aldrig från anropet. En station i en annan yta, eller i ingen yta, svarar exakt som en saknad.
 
 ## Livscykel
 
 | Fas | Betydelse |
 | --- | --- |
-| `provisioning` | Startar; statusdetaljen återger det aktuella steget ordagrant |
+| `provisioning` | Startar; statusdetaljen bär det aktuella steget |
 | `ready` | Nåbar och tar emot åtgärder |
-| `parked` | Parkerad i inaktivitet: vCPU:er stoppade, RAM kvar i minnet; nästa åtgärd väcker den |
+| `parked` | Parkerad i inaktivitet, eller parkerad av ett stopp av miljön: vCPU:er stoppade, RAM kvar i minnet; nästa åtgärd väcker den |
 | `closing` | Stänger av |
-| `closed` | Borta; raden finns kvar för granskningsspåret |
+| `closed` | Borta; raden behålls i 30 dagar för granskningsspåret |
 | `failed` | Dog eller kom aldrig upp; särskiljbar så att gränssnittet kan erbjuda ett nytt försök |
 
 | Stängningsorsak | Utlöses när |
 | --- | --- |
 | `requested` | En person eller agent begärde det |
-| `idleTimeout` | Inaktiv förbi 2× inaktivitetsfönstret, eller vräkt av minnesskäl |
+| `idleTimeout` | Inaktiv förbi 2× inaktivitetsfönstret |
+| `memoryPressure` | Vräkt som den minst nyligen använda maskinen för att få plats under minnesbudgeten |
 | `ttlExpired` | Den hårda livstiden tog slut |
-| `conversationEnded` | Ägarsamtalet avslutades |
+| `conversationEnded` | Ytan som ägde den försvann |
 | `workspaceGone` | Arbetsytan raderades eller medlemskapet förlorades |
 | `serverShutdown` | Servern stoppas |
 | `backendFailure` | Hypervisorn under den dog |
 
 ## Standardvärden och tak
 
-| Värde | Terminal | Webbläsare | Dator | Mobil |
-| --- | --- | --- | --- | --- |
-| Minne | 512 MB | 2048 MB (Chromium); 2560 MB (Firefox, WebKit) | 4096 MB | 4096 MB |
-| vCPU:er | 2 | 2 | 4 | 4 |
-| Hård TTL | 8 h | 2 h | 2 h | 2 h |
-| Inaktivitetsfönster | 45 min | 15 min | 15 min | 15 min |
-| Startskärm | — | 1280×800 | 1280×800 | 1080×1920 |
+| Värde | Terminal | Webbläsare | Dator | Mobil | Miljö |
+| --- | --- | --- | --- | --- | --- |
+| Minne | 512 MB | 2048 MB (Chromium); 2560 MB (Firefox, WebKit) | 4096 MB | 4096 MB | 4096 MB |
+| vCPU:er | 2 | 2 | 4 | 4 | 4 |
+| Hård TTL | 8 h | 2 h | 2 h | 2 h | `policy.rigTtlHours`, 24 h |
+| Inaktivitetsfönster | 45 min | 15 min | 15 min | 15 min | Ingen (TTL avslutar den) |
+| Startskärm | — | 1280×800 | 1280×800 | 1080×1920 | — |
+| Disk | — | — | — | — | 16 GiB |
 
 - Agentkanalens stillbilder har en övre gräns på **1280×800**; den mänskliga
   kanalen förhandlar upp till **2560×1600**.
-- Värdens residentminnesbudget för alla stationer är som standard **12 GB**,
-  räknat i residenta megabyte (en parkerad VM håller fortfarande sitt RAM).
-  Vräkning sker enligt minst nyligen använd och tar aldrig en maskin som någon
-  kör, tittar på eller har en terminal öppen i.
+- Värdens residentminnesbudget för alla stationer är som standard **12 GB**, räknat i residenta megabyte (en parkerad VM håller fortfarande sitt RAM). Vräkning sker enligt minst nyligen använd och tar aldrig en maskin som någon kör, tittar på eller har en terminal öppen i. Appfönsterstationer räknas inte.
 - En öppen terminal eller tittarkanal håller stationen kvar mot parkering och
   inaktivitetsupprensning; den hårda TTL:en gäller fortfarande.
 
@@ -269,15 +188,13 @@ Dessa verktyg, precis som de fyra användningsverktygen, är bara för agentkör
 | `9222`, `9223` | Webbläsargästen | Automatiseringsreläet och ändpunkten (WebKit binder `9222` direkt och använder inget relä) |
 | `80`, `443` | Webbläsargästens loopback | Dev-domänens HTTP/HTTPS-kanaler |
 
-- Upptäckt pollar terminalgästens lyssnande TCP-portar ungefär var 4:e s, på
-  serversidan.
+- Upptäckt pollar terminalgästens lyssnande TCP-portar ungefär var 4:e s, på serversidan. Ett värdskal pollas från sitt eget processträd.
 - Högst **16** portar vidarebefordras automatiskt per station; fler listas i
   loggen, men vidarebefordras inte.
 - Vidarebefordran på värdsidan binder loopback och föredrar gästens eget
   portnummer; **Dela på det lokala nätverket** lägger till en LAN-port som
   operativsystemet tilldelar.
-- Dev-domäner måste matcha `name.test` eller `name.localhost` (gemener, etikett
-  på högst 63 tecken). En domän mappas till en port.
+- Dev-domäner måste matcha `name.test` eller `name.localhost` (gemener, etikett på högst 63 tecken). En domän mappas till en port, och namnen är unika på servern.
 - HTTPS för dev-domänen använder en serverlokal CA (EC P-256, under
   `<dataDir>/rigs/tls/`, nycklar 0600 och aldrig i en gäst) med ett
   lövcertifikat med jokertecken för `*.test` / `*.localhost`. Ingen `openssl` på
@@ -288,14 +205,17 @@ Dessa verktyg, precis som de fyra användningsverktygen, är bara för agentkör
 | Yta | Standardtillåtelselista |
 | --- | --- |
 | Terminal | Sandlådans utvecklarbaslinje (kodvärdar, paketregister, modellleverantörer) + Ubuntus apt-speglar + worktreens egen kodvärd |
-| Webbläsare | `usectrl.dev` (produktsajten) – plus Debian-arkiven vid varje motors första start, medan den installerar sina paket. Startsidan är ett lokalt `file://`-dokument och behöver ingen utgående trafik |
-| Dator | Tom – neka allt – tills en anropare beviljar värdar |
+| Webbläsare | `usectrl.dev` (produktsajten) och arbetsytans `rigs.browser.egressHosts` – plus Debian-arkiven vid varje motors första start, medan den installerar sina paket. Startsidan är ett lokalt `file://`-dokument och behöver ingen utgående trafik |
+| Dator | Tom – nekar allt |
+| Miljö | Registren för stackens avbildningar |
 | Mobil | Framtvingas inte (emulatorstyrt nätverk) |
 
 Varje microVM får dessutom sin avbildnings registervärdar, bara för hämtningen.
 Uppsättningen tillåtna värdar för brokern för autentiseringsuppgifter härleds
 från samma tillåtelselista: ingen token skapas för en värd som gästen inte kan
 nå.
+
+**Starta om utan begränsningar** (endast serverägaren, på en station med tvingad utgående trafik) ersätter maskinen med en som kan nå varje värd och kasserar ej sparat arbete inuti den. Den förblir utan begränsningar tills den stängs.
 
 ## Urklipp och filöverföring
 
@@ -316,16 +236,7 @@ arbetsyteinställning.
 | Filer | `POST /rig/files/<rigId>` | Upp till 64 filer, ≤256 MB var och ≤512 MB per släpp, med en valfri släpppunkt i gästpixlar |
 | Filer | `GET /rig/files/<rigId>?p=<base64url path>` | En fils byte, tillbaka ut |
 
-- **HTTP, inte RPC.** RPC-socketen stänger en anslutning vid en inkommande ram
-  över 256 KB – ett DoS-skydd som är rätt för JSON-kommandon och ödesdigert för
-  en inklistrad skärmbild. Byte färdas på samma slags rutt som stationens
-  bildrutor och mötesljud redan gör.
-- **Autentisering** är det signerade målet `rig-files:<workspaceId>/<rigId>`
-  plus arbetsytemedlemskap – ett eget mål, så en URL som skapats för att *titta*
-  på en maskin kan inte samtidigt skriva filer till den. För en rigg som öppnats i
-  en yta krävs för att läsa urklipp eller en fil också läsbehörighet till ytan, och
-  för att skriva urklipp eller släppa filer en skrivbehörighet på dess repon. På en rigg som bär en persons egna inloggningar är båda spåren, även läsningen, bara den personens; se
-  [Vem kan titta och vem kan styra](/sv-SE/handbok/how-to-guider/anvand-stationer/#vem-kan-titta-och-vem-kan-styra).
+- **Autentisering** är ett signerat mål för sig självt (`rig-files:<workspaceId>/<rigId>`) plus arbetsytemedlemskap, så att en URL skapad för att *titta* på en maskin inte också kan skriva filer till den. För en station som öppnats i en yta krävs läsbehörighet till ytan för att läsa urklipp eller en fil, och skrivbehörighet till dess repon för att skriva urklipp eller släppa filer. På en station som bär en persons egna inloggningar är båda spåren, även läsningen, enbart den personens. Se [Vem kan titta och vem kan styra](/sv-SE/handbok/how-to-guider/anvand-stationer/#vem-kan-titta-och-vem-kan-styra).
 - **Övertagande gäller.** Att skriva urklippet och släppa filer är muterande och
   nekas medan någon annan håller kontrollen; att läsa urklippet och läsa ut en
   fil är observation och nekas inte.
@@ -334,32 +245,25 @@ arbetsyteinställning.
   ändring), `/tmp/cc-drops` (webbläsaren). Servern väljer katalogen; en anropare
   kan inte namnge den. Befintliga filer skrivs aldrig över – ett namn som
   krockar landar som `2-name.ext`.
-- **Vad gästen får veta:** en webbläsarsida får en riktig släpphändelse vid den
-  begärda punkten (`Input.dispatchDragEvent`); ett skrivbord får filerna plus
-  deras URI:er i sitt urklipp, eftersom ingen värd kan syntetisera en
-  XDND-dragning in i ett godtyckligt toolkit utan en privilegierad daemon i
-  gästen. Svaret anger vilket av de två som hände.
-- **Att dra ut** fungerar bara på skrivbordet och läser gästens `XdndSelection`
-  medan en dragning pågår. En nyttolast som är identisk med den gästen redan
-  höll när tryckningen började behandlas som en inaktuell markering från en
-  avslutad dragning, inte en ny – X har inget steg för ”dragningen är över”.
-- **Avbildningskrav:** skrivbordsavbildningen måste vara protokoll 2 eller
-  senare (byggd efter att urklippsstödet landade). En äldre avbildning svarar 404
-  och appen säger att den ska byggas om i stället för att rapportera en trasig
-  maskin.
-- **Granskningsloggen registrerar formen, aldrig innehållet**:
-  `clipboard_read`, `clipboard_write`, `drop_files` och `read_file`-rader bär
-  antal, storlekar och sökvägar. Ett urklipp är där autentiseringsuppgifter
-  lever i några sekunder i taget, och inget av det skrivs ned.
+- **Vad gästen får veta:** en webbläsarsida får en riktig släpphändelse vid den begärda punkten; ett skrivbord får filerna plus deras URI:er i sitt urklipp. Svaret anger vilket av de två som hände.
+- **Dra ut** gäller endast skrivbord och läser gästens drag-markering medan en dragning pågår.
+- **Granskningsloggen registrerar formen, aldrig innehållet**: `clipboard_read`, `clipboard_write`, `drop_files` och `read_file`-rader bär antal, storlekar och sökvägar.
 
 ## Räcken, händelser, lagring
 
-- Stationsverktygen deklarerar åtgärdsklassen **`enclosureControl`** (plus
-  `networkEgress` och `processSpawn` på användningsverktygen; `mobile_use` och
-  `ios_use` deklarerar också `packageInstall`). `rig_close` deklarerar
-  `enclosureControl`; `rig_list` deklarerar ingen. Tillåtet som standard;
-  skrivskyddade lägen nekar det rakt av; autonomivredet per yta kan degradera
-  det till att fråga först.
+Stationsverktygen deklarerar dessa [åtgärdsklasser](/sv-SE/handbok/koncept/racken/). **Styr en avskild miljö (station)** (`enclosureControl`) är tillåten som standard (mallen **Balanserad** frågar först) och nekas i skrivskyddade lägen; **Kör kommandon på värden** (`hostExecution`) frågar först som standard.
+
+| Verktyg | Åtgärdsklasser |
+| --- | --- |
+| `computer_use`, `browser_use`, `rig_open` | `enclosureControl`, `networkEgress`, `processSpawn` |
+| `mobile_use`, `ios_use` | `enclosureControl`, `networkEgress`, `processSpawn`, `packageInstall` |
+| `app_use` | `enclosureControl`, `networkEgress`, `processSpawn`, `fileWriteOutsideWorktree`, `fileDelete` |
+| `rig_open_device` | `enclosureControl`, `networkEgress`, `processSpawn`, `hostExecution` |
+| `rig_exec` | `enclosureControl`, `processSpawn`, `packageInstall`, `networkEgress` |
+| `rig_ports` | `enclosureControl`, `networkEgress` |
+| `rig_park`, `rig_resume`, `rig_files`, `rig_record`, `rig_close` | `enclosureControl` |
+| `rig_list` | ingen |
+
 - Domänhändelser: `RigClosedEvent` (med sin stängningsorsak),
   `RigControlChanged` (övertagande / återlämning), `RigReaped` (inaktivitet, TTL
   eller minnesvräkning, med den körande agenten). Att öppna en station är inte
@@ -374,3 +278,10 @@ arbetsyteinställning.
   seeds).
 - Rutter: livevyn är en flik i en yta eller en PR-sida;
   `/settings/server/rigs` är inställningsskärmen Stationer.
+
+## Se även
+
+- [Riggar och inneslutningar](/sv-SE/handbok/koncept/stationer/)
+- [Ge en agent en maskin att testa på](/sv-SE/handbok/how-to-guider/anvand-stationer/)
+- [Vidarebefordra portar från en terminal](/sv-SE/handbok/how-to-guider/vm-portar/)
+- [Miljödefinition](/sv-SE/handbok/referens/miljoer/)

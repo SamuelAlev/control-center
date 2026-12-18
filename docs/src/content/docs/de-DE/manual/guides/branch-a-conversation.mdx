@@ -2,16 +2,10 @@
 title: Eine Unterhaltung verzweigen
 description: Probiere von einem früheren Punkt einen anderen Weg, ohne den bisherigen zu verlieren, und nimm per Fork oder Export mit, was du behalten willst.
 slug: de-DE/handbuch/anleitungen/unterhaltung-verzweigen
-sourceHash: 2c64e4e499d6095eca7ee38ee3fbe490210ee4ec
+sourceHash: 376708fd513e2fc214383b1e05caece508b55e59
 ---
 
-Diese Anleitung zeigt, wie du zu einem früheren Punkt einer Unterhaltung zurückgehst und sie von dort woanders hinführst, den Pfad aber behältst, den du verlassen hast.
-
-## Das eine, das zählt
-
-**Verzweigen schreibt nichts.** Eine Unterhaltung ist ein Baum aus Nachrichten mit einem Zeiger an der Spitze, und Zurückgehen verschiebt den Zeiger. Nichts wird gelöscht, nichts wird versteckt, und Zurückwechseln ist wieder nur eine Zeigerbewegung.
-
-Genau deshalb ist es hier ungefährlich, einen Prompt zu bearbeiten und neu laufen zu lassen: Die Antwort, gegen die du verglichen hast, ist noch da.
+**Verzweigen schreibt nichts.** Eine Unterhaltung ist ein Baum aus Nachrichten mit einem Zeiger an der Spitze, und Zurückgehen verschiebt den Zeiger.
 
 ## Die Zweige ansehen
 
@@ -19,12 +13,10 @@ Genau deshalb ist es hier ungefährlich, einen Prompt zu bearbeiten und neu lauf
 /tree
 ```
 
-Der Navigator listet jede Nachricht, an jedem Fork eingerückt, und markiert den aktuellen Pfad mit **Auf diesem Zweig**. Eine Unterhaltung ohne Fork erscheint als die flache Liste, die sie immer war. Anzusehen kostet der Navigator nichts, bis es etwas zu navigieren gibt.
-
-Jede Zeile bietet zwei Aktionen.
+Der Navigator listet jede Nachricht auf, bei jeder Verzweigung eingerückt, wobei der aktuelle Pfad mit **Auf diesem Zweig** markiert ist.
 
 | Aktion                           | Wirkung                                                                  |
-| -------------------------------- | ------------------------------------------------------------------------ |
+| ------------------------------- | --------------------------------------------------------- |
 | **Von hier fortsetzen**          | Verschiebt den Zeiger. Deine nächste Nachricht setzt an dieser Nachricht fort. |
 | **In neue Unterhaltung abzweigen** | Kopiert den Pfad bis zu dieser Nachricht in eine neue Unterhaltung.   |
 
@@ -35,48 +27,38 @@ Jede Zeile bietet zwei Aktionen.
 3. **Von hier fortsetzen.**
 4. Tippe den neuen Prompt.
 
-Die alte Fortsetzung bleibt im Baum. `/tree` zeigt von diesem Punkt jetzt zwei Pfade, und du wechselst frei zwischen ihnen.
-
-:::note[Der Pfad, den du verlassen hast, ist noch da]
-Verzweigen versteckt nichts und löscht nichts. `/tree` listet jeden Pfad, markiert den aktuellen mit **Auf diesem Zweig**, und darüber wechselst du.
-:::
-
 ## Fork: woanders hin mitnehmen
 
-Ein Fork kopiert den Pfad in eine **neue Unterhaltung** im selben Bereich. Nimm ihn, wenn die beiden Richtungen weiter auseinanderlaufen und du sie nebeneinander haben willst, statt zu wechseln.
-
-Die Kopie hat **neue Nachrichten-IDs**. Zwei Unterhaltungen mit gemeinsamen Zeilen würden die späteren Nachrichten der anderen zeigen. Genau das darf ein Fork nicht.
+Beim Verzweigen wird der Pfad in eine **neue Konversation** im selben Bereich kopiert.
 
 ## Zurücksetzen gegen Zweig
 
-Das sind verschiedene Werkzeuge, und der Unterschied zählt.
-
 |                            | Zurücksetzen                                                    | Zweig                            |
-| -------------------------- | --------------------------------------------------------------- | -------------------------------- |
+| ------------------- | -------------------------------------------------- | ------------------------------- |
 | Die späteren Nachrichten   | Im Transkript ausgeblendet                                      | Weiter in `/tree` sichtbar       |
 | Der **Worktree**           | Auf den Snapshot dieses Zugs zurückgesetzt                      | Unberührt                        |
 | Rückgängig                 | **Zurücksetzen rückgängig machen** stellt den Stapel wieder her | Den Zeiger zurückschieben        |
 
-Zurücksetzen nimmst du, wenn der Agent *Dateien* geändert hat, die du zurückhaben willst. Den Zweig nimmst du, wenn die Unterhaltung falsch gelaufen ist, die Dateien aber in Ordnung sind.
-
-Zurücksetzen verschiebt auch die Zweigspitze, damit deine nächste Nachricht an der richtigen Stelle ansetzt und nicht an einem Ende, das niemand mehr sieht.
+Zurücksetzen nimmst du, wenn der Agent *Dateien* geändert hat, die du zurückhaben willst. Den Zweig nimmst du, wenn die Unterhaltung falsch gelaufen ist, die Dateien aber in Ordnung sind. Mit **Hierher zurücksetzen** an einer Nachricht setzt du zurück; das Bearbeiten einer gesendeten Nachricht bietet denselben Weg an (**Dorthin zurücksetzen**). Siehe [Mit einem Agenten chatten](/de-DE/handbuch/anleitungen/mit-agent-chatten/#eine-gesendete-nachricht-bearbeiten).
 
 ## Aus der App holen
 
 ### `/export`
 
-Schreibt eine **eigenständige HTML-Datei**: die ganze Unterhaltung mit einklappbaren Tool-Karten, die zeigen, was jeder Aufruf bekommen hat und was er zurückgegeben hat. Kein Stylesheet, kein Skript, kein Bildhost. Sie funktioniert von einem USB-Stick, und sie funktioniert in fünf Jahren.
+Schreibt eine **eigenständige HTML-Datei**: die ganze Unterhaltung mit einklappbaren Tool-Karten, die zeigen, was jeder Aufruf bekommen hat und was er zurückgegeben hat.
 
 - **Desktop:** `Documents/ControlCenter/exports/`, mit Zeitstempel, damit ein zweiter Export den ersten nicht überschreibt.
 - **Web:** ein Download im Browser.
 
 ### `/dump`
 
-Kopiert das Transkript als Markdown in die Zwischenablage, mit Tool-Aufrufen in einklappbaren Blöcken. Das nimmst du zum Einfügen in ein Issue.
+Kopiert das Transkript als Markdown in die Zwischenablage, mit Tool-Aufrufen in einklappbaren Blöcken.
 
-Das Denken bleibt absichtlich draußen: Es ist das Schmierpapier des Modells, und einen Fehlerbericht liest ein Mensch.
+## Verwandte Anleitungen
 
-## Verwandt
+- [Mit einem Agenten chatten](/de-DE/handbuch/anleitungen/mit-agent-chatten/)
+- [Slash-Befehle](/de-DE/handbuch/referenz/slash-befehle/): `/tree`, `/export`, `/dump`
 
-- [Unterhaltungsverlauf](/de-DE/handbuch/konzepte/unterhaltungsverlauf/) – warum der Baum eine Zeigerbewegung ist und was „Fortsetzen“ wirklich wiederherstellt
-- [Slash-Befehle](/de-DE/handbuch/referenz/slash-befehle/) – `/tree`, `/export`, `/dump`
+## Verwandte Konzepte
+
+- [Unterhaltungsverlauf](/de-DE/handbuch/konzepte/unterhaltungsverlauf/): warum der Baum eine Zeigerbewegung ist und was „Fortsetzen“ wirklich wiederherstellt

@@ -2,18 +2,16 @@
 title: Contextul instrumentelor și cache-ul prompturilor
 description: De ce unui agent i se arată un set mic de instrumente, nu toate, cum ajunge la restul și regulile care țin cache-ul de prompturi al providerului cald de-a lungul unei rulări.
 slug: ro-RO/manual/concepte/contextul-instrumentelor
-sourceHash: 74ad7fcb903772d007ba9bd7ec85153fcf668335
+sourceHash: d94279a19cbdd2f71c33a70bad8ab148a0c7939d
 ---
 
 Două lucruri sunt adevărate pentru fiecare cerere pe care o face harness-ul integrat: definițiile de instrumente sunt cel mai mare cost fix din ea și aproape niciuna dintre ele nu va fi folosită. Această pagină explică ce face Control Center în privința asta și de ce răspunsul nu este pur și simplu „trimite mai puține instrumente”.
 
 ## Problema este atenția, nu octeții
 
-Control Center are aproximativ 160 de instrumente proprii. Trimise integral, definițiile lor ar călători pe **fiecare cerere** — un cost pe care nicio compactare nu îl poate atinge, pentru că definițiile de instrumente călătoresc într-o parte separată a cererii față de conversație.
+Control Center are aproximativ 200 de instrumente proprii. Trimise integral, definițiile lor ar călători pe **fiecare cerere**, un cost pe care nicio compactare nu îl poate atinge.
 
 Factura de tokeni este nemulțumirea evidentă și, odată cu cache-ul de prompturi, este și cea mai mică. Costul real este **acuratețea selecției**. Evaluările publicate privind apelarea instrumentelor confirmă că modelele aleg instrumentul potrivit în mod fiabil până la aproximativ 30–50 de instrumente în context, iar dincolo de acest prag se înrăutățesc progresiv. Cauza numită nu este numărul de tokeni, ci **suprapunerea semantică**: odată ce un catalog conține mai multe instrumente ale căror descrieri se citesc la fel, modelul alege între instrumente care seamănă, în loc să-și amintească o capacitate.
-
-La aproximativ 160 de instrumente, un agent este cu mult peste acest interval la fiecare tură, inclusiv în numeroasele ture în care avea nevoie doar să citească un fișier.
 
 ## Un set direct mic
 
@@ -22,85 +20,60 @@ O rulare vede, așadar, două lucruri:
 - un **set direct** de aproximativ cincisprezece instrumente, trimise cu scheme complete la fiecare cerere;
 - un **index de nume** cu tot restul, grupat sub titluri precum „Tichete și proiecte” sau „Memorie și cunoștințe”, care costă câteva sute de tokeni pentru întregul catalog.
 
-Măsurat pe registrul pe care îl construiesc testele, instrumentele standard de chat ale agentului integrat ajung la 14 definiții de instrumente și aproximativ 16,5 KB cu `repl`, dintre care aproximativ 4 KB sunt ale lui `repl` (definiția lui nu poate depăși 4.096 de octeți), și la 14 definiții și aproximativ 13 KB pe un server care nu poate rula scripturi. Aceasta este o măsurătoare a unei singure suprafețe, nu a fiecărei instalări. Fiecare alt instrument este apelat dintr-un script sau se încarcă la prima utilizare.
-
-Setul direct este format din instrumentele pe care le folosesc majoritatea rulărilor în primele lor ture și din cele pe care o rulare nu trebuie niciodată să le caute: `read`, `write`, `edit`, `search`, `find`, `bash` și `read_output`; `ask_user` și `task`; `todo_write`, `search_memory` și `send_message`; și orice verb pe care [modul](/ro-RO/manual/concepte/moduri/) curent trebuie să îl apeleze pentru a-și livra rezultatul. Verbul de ieșire propriu al unui mod este întotdeauna direct — o rulare nu trebuie niciodată să caute apelul care îi produce livrabilul. Un instrument câștigă un loc prin faptul că este folosit în majoritatea rulărilor, nu prin faptul că este important atunci când este folosit: fiecare nume din set este o definiție în fiecare tură a fiecărei rulări.
+Setul direct este format din instrumentele pe care le folosesc majoritatea rulărilor în primele lor ture și din cele pe care o rulare nu trebuie niciodată să le caute: `read`, `write`, `edit`, `search`, `find`, `bash` și `read_output`; `ask_user` și `task`; `todo_write`, `search_memory` și `send_message`; și orice verb pe care [modul](/ro-RO/manual/concepte/moduri/) curent trebuie să îl apeleze pentru a-și livra rezultatul. Un instrument câștigă un loc prin faptul că este folosit în majoritatea rulărilor, nu prin faptul că este important atunci când este folosit: fiecare nume din set este o definiție în fiecare tură a fiecărei rulări.
 
 ### Scripturile ajung la rest
 
 Când serverul poate rula scripturi, fiecare rulare are și [`repl`](/ro-RO/manual/concepte/mod-cod/), primul în listă. Regula pentru restul catalogului este atunci următoarea:
 
-- un instrument pe care un script îl poate apela este accesibil **doar dintr-un script**: apare în indexul de nume, iar un script `repl` îl apelează ca `tools.<name>(args)` după ce îl caută cu `searchTools()` sau `describeTool()`, până când serverul nu poate rula scripturile rulării și atunci se încarcă la prima utilizare în schimb ([Când scripturile nu pot rula](/ro-RO/manual/concepte/mod-cod/#când-scripturile-nu-pot-rula));
-- un instrument pe care un script nu îl poate apela (`eval`, `task`, aprobările, delegarea și câteva altele) este **amânat**: se încarcă la prima utilizare, așa cum este descris mai jos;
+- un instrument pe care un script îl poate apela este accesibil **doar dintr-un script**: un script `repl` îl caută și îl apelează ca `tools.<name>(args)`. Dacă serverul nu poate rula scripturile rulării, se încarcă la prima utilizare în schimb ([Când scripturile nu pot rula](/ro-RO/manual/concepte/mod-cod/#când-scripturile-nu-pot-rula));
+- un instrument pe care un script nu îl poate apela (`eval`, aprobările, delegarea și câteva altele) este **amânat**: se încarcă la prima utilizare, așa cum este descris mai jos;
 - `search_tools` este adăugat când ceva este amânat.
 
-O rulare fără `repl` primește același set direct, iar tot restul este amânat.
+O rulare fără `repl` primește același set direct, iar tot restul este amânat. Setul direct este același în ambele cazuri, așa că agentul învață o singură suprafață, iar începutul fiecărei cereri rămâne identic.
 
-Setul direct este același cu sau fără `repl`, intenționat. Agentul învață o singură suprafață, începutul fiecărei cereri conține aceleași instrumente în aceeași ordine, iar adăugarea lui `repl` nu schimbă nimic de care agentul se baza deja.
-
-Ce economisește: schema unui instrument disponibil doar din script nu este trimisă niciodată furnizorului, deci cele vreo sută de instrumente din afara setului direct costă doar numele lor. Un script care are nevoie de zece dintre ele nu plătește pentru niciuna dintre schemele lor, iar rezultatele sale intermediare nu intră niciodată în context.
-
-Ce costă: un instrument din afara setului direct necesită un script pentru a fi apelat, iar scriptul trebuie să caute mai întâi argumentele instrumentului. Pentru un apel rapid, acesta este un pas în plus pe care un apel direct nu l-ar avea nevoie. De aceea instrumentele pe care le apelează majoritatea rulărilor în primele lor ture rămân directe.
+Schema unui instrument doar-script nu este trimisă niciodată furnizorului, așa că instrumentele din afara setului direct costă doar numele lor, iar rezultatele intermediare ale unui script nu intră niciodată în context. Prețul este că un script trebuie să caute un instrument înainte de primul apel, de aceea instrumentele pe care le apelează majoritatea rulărilor în primele ture rămân directe.
 
 ### Amânat nu înseamnă indisponibil
 
-Aceasta este partea care face proiectarea sigură, nu doar ieftină. **Un instrument amânat poate fi apelat din prima tură.** Doar schema îi este reținută.
+**Un instrument amânat poate fi apelat din prima tură.** Doar schema sa este reținută. Dacă agentul apelează numele direct, harness-ul încarcă schema și rulează instrumentul în același pas.
 
-Agentul vede numele în promptul său. Dacă apelează direct acel nume, harness-ul încarcă schema și rulează instrumentul în același pas — fără eroare, fără dus-întors. Modelul nu trebuie să știe că instrumentul a fost vreodată „descărcat”.
+Când agentul știe sarcina, dar nu știe numele, `search_tools` primește o descriere în limbaj natural („atribuie un tichet cuiva”), clasează întreaga suprafață a rulării și returnează potrivirile *cu schemele lor deja încărcate*, astfel încât următoarea tură să poată apela una dintre ele. O potrivire care poate fi apelată doar dintr-un script este returnată cu modul în care se apelează dintr-un script. Dacă o căutare nu găsește nimic, spune asta direct și sugerează o formulare diferită sau o căutare mai largă, în mod deliberat, pentru că un agent care citește o căutare goală drept „această capacitate nu există” va inventa un substitut în loc să caute din nou.
 
-Când agentul știe sarcina, dar nu știe numele, `search_tools` preia o descriere în limbaj natural („atribuie un tichet cuiva”), clasează întreaga suprafață a rulării și returnează potrivirile *cu schemele lor deja încărcate*, astfel încât chiar următoarea tură să poată apela una dintre ele. O potrivire care poate fi apelată doar dintr-un script este returnată cu modul în care poate fi apelată dintr-un script, decât dacă scripturile rulării nu mai pot rula: atunci se încarcă ca orice altă potrivire. Dacă o căutare nu găsește nimic, spune asta direct și sugerează o formulare diferită sau o căutare mai largă — în mod deliberat, pentru că un agent care citește o căutare goală drept „această capacitate nu există” va inventa un substitut în loc să caute din nou.
-
-`search_tools` există doar în harness-ul integrat. Clienții MCP externi au în schimb `search_tool_bm25`, care clasează același index, dar doar descrie potrivirile — acei clienți au primit deja fiecare schemă din `tools/list`, așa că nu este nimic de încărcat.
+`search_tools` există doar în harness-ul integrat. Clienții MCP externi au `search_tool_bm25`, care clasează același index, dar doar descrie potrivirile.
 
 ### Ce nu face niciodată suprafața
 
-Amânarea și scripturile se aplică **după** filtrul de instrumente al modului, niciodată în locul lui. Ele ascund o schemă; nu pot dezvălui un instrument pe care modul l-a refuzat. Un instrument încărcat și un apel făcut de un script trec în continuare prin solicitarea de aprobare și prin [guardrail-urile de acțiune](/ro-RO/manual/concepte/guardrail-uri/) exact ca un apel direct, iar niciunul nu poate ajunge la un nume care nu era de la început pe suprafața rulării.
+Amânarea și scripturile se aplică **după** filtrul de instrumente al modului, niciodată în locul lui. Ele ascund o schemă; nu pot dezvălui un instrument pe care modul l-a refuzat. Un instrument încărcat și un apel făcut de un script trec în continuare prin solicitarea de aprobare și prin [guardrail-urile de acțiune](/ro-RO/manual/concepte/guardrail-uri/) exact ca un apel direct.
 
-Suprafața MCP pe care o văd clienții externi **nu** este amânată. `tools/list` returnează catalogul complet, deoarece clienții MCP validează numele instrumentelor față de propria listă din cache și refuză orice nu apare în ea fără să întrebe vreodată serverul, astfel încât un instrument „ascuns, dar apelabil” ar fi pur și simplu inaccesibil. Amânarea trăiește în harness, unde încărcarea unui instrument la mijlocul rulării este ceva ce harness-ul poate face cu adevărat.
+Suprafața MCP pe care o văd clienții externi **nu** este amânată. `tools/list` returnează catalogul complet, deoarece clienții MCP refuză orice nume care nu apare în lista lor din cache, astfel încât un instrument „ascuns, dar apelabil” ar fi pur și simplu inaccesibil.
 
-O rulare de agent care ajunge la Control Center prin endpoint-ul său MCP, cât timp serverul poate rula scripturi, este singura excepție. `tools/list` ei conține `repl`, instrumentele directe și fiecare instrument pe care un script nu îl poate apela, iar restul le apelează din scripturi. Un apel direct către unul dintre acestea primește ca răspuns cum poate fi făcut dintr-un script.
+O rulare de agent care ajunge la Control Center prin endpoint-ul său MCP, cât timp serverul poate rula scripturi, este singura excepție. `tools/list` ei conține `repl`, instrumentele directe și fiecare instrument pe care un script nu îl poate apela, iar restul le apelează din scripturi. Claude Code este rugat să încarce `repl` și instrumentele directe de la început și lasă restul în urma propriei căutări de instrumente.
 
 ### Dezactivarea amânării
 
-`--tool-deferral=off` (sau `CC_SERVER_TOOL_DEFERRAL=off`) oprește amânarea: o rulare fără `repl` primește fiecare instrument admis complet, iar o rulare cu `repl` primește complet instrumentele pe care un script nu le poate apela, în timp ce restul rămân disponibile doar din script. Vezi [referința CLI `cc_server`](/ro-RO/manual/referinta/cc-server-cli/).
+Proprietarul serverului poate dezactiva amânarea cu `--tool-deferral=off`; instrumentele care există doar pentru scripturi rămân doar pentru scripturi. Vezi [referința CLI `cc_server`](/ro-RO/manual/referinta/cc-server-cli/).
 
 ## Cache-ul prompturilor
 
-Sarcinile agenților sunt dezechilibrate: trimit prompturi uriașe și primesc răspunsuri mici, tură după tură, de fiecare dată cu același prefix. Providerii memorează acel prefix în cache, iar o citire din cache costă cam o zecime dintr-una proaspătă. Rata de potrivire în cache este, așadar, o proprietate de primă clasă a harness-ului, nu o optimizare — iar pe Anthropic aduce în plus și debit, pentru că tokenii din cache nu se scad din limita de intrare pe minut.
+Sarcinile agenților trimit prompturi uriașe și primesc răspunsuri mici, tură după tură, de fiecare dată cu același prefix. Providerii memorează acel prefix în cache, iar o citire din cache costă cam o zecime dintr-una proaspătă. Pe Anthropic aduce în plus și debit, pentru că tokenii din cache nu se scad din limita de intrare pe minut.
 
-Memorarea în cache se bazează pe o potrivire exactă a prefixului, ceea ce duce la o singură regulă care guvernează totul.
+Memorarea în cache funcționează pe potrivire exactă a prefixului: orice octet care se schimbă invalidează cache-ul din acel punct încolo. Așa că harness-ul doar **adaugă la final**: mesajele noi la sfârșit, iar schemele de instrumente nou încărcate *după* blocul de instrumente memorat în cache, nu contopite în el. Încărcarea unui instrument costă, așadar, doar propria schemă. Ieșirea învechită a instrumentelor din turele anterioare este tăiată doar când există suficient de recuperat, astfel încât o tăiere este o rescriere rară, nu o ratare continuă a cache-ului.
 
-### Nu rescrie niciodată ce a fost deja trimis
-
-Orice octet care se schimbă invalidează cache-ul din acel punct înainte. Așa că harness-ul doar **adaugă la final**: mesajele noi la sfârșit, iar schemele de instrumente nou activate *după* blocul de instrumente memorat în cache, nu contopite în el. Această ordonare este motivul pentru care activarea este ieftină — prefixul din cache rămâne identic, iar rularea plătește doar schemele pe care tocmai le-a încărcat.
-
-Bucla elimină, de asemenea, ieșirile învechite ale instrumentelor din turele mai vechi pentru a recupera context. Așteaptă până când este suficient de recuperat pentru ca rescrierea să merite, așa că o eliminare este o rescriere profundă rară, nu o ratare continuă a cache-ului.
-
-### Unde se plasează punctele de întrerupere
-
-Un provider permite un număr limitat de marcaje de cache, iar Control Center le folosește cu intenție:
-
-| Marcaj                       | Acoperă                            | Durată de viață |
-| ---------------------------- | ---------------------------------- | --------------- |
-| Ultimul instrument **direct**   | Blocul de instrumente           | 1 oră           |
-| Ultimul bloc de sistem       | Instrumente + prompt de sistem     | 1 oră           |
-| Coada turei precedente       | Istoricul până la ultima cerere    | 5 min           |
-| Coada turei curente          | Istoricul complet                  | 5 min           |
-
-Ultimele două formează o pereche glisantă, iar motivul pentru care există perechea este subtil: o căutare în cache merge înapoi un număr limitat de blocuri pentru ceva ce o cerere anterioară a stocat. O singură tură care rulează multe instrumente în paralel poate emite mai multe blocuri decât acea fereastră, moment în care un marcaj de coadă ratează în tăcere, iar cererea plătește prețul întreg fără ca răspunsul să spună ceva. Marcarea locului exact unde s-a oprit cererea precedentă face potrivirea structurală, în loc să fie o cursă.
-
-Prefixul de instrumente și sistem primește durata lungă de viață pentru că este constant pe toată rularea, este partajat de fiecare rulare și subagent cu aceeași formă și pentru că ceasul pornește când o cerere *începe* — o tură care transmite în flux timp de câteva minute a consumat deja cea mai mare parte a unei ferestre scurte înainte să se formeze cererea următoare.
+Instrumentele și promptul de sistem sunt memorate în cache o oră, deoarece sunt constante pe toată durata rulării și sunt partajate de fiecare rulare și subagent de aceeași formă. Conversația este memorată în cache câteva minute, atât la sfârșitul cererii anterioare, cât și la cel al cererii curente, astfel încât o tură care rulează multe instrumente în paralel tot lovește cache-ul.
 
 ### Subagenții împart un singur prefix
 
-Subagenții de același tip produc prefixe de prompt identice octet cu octet, așa că ar trebui să citească o singură intrare de cache în loc să scrie fiecare a sa. Dar o intrare devine citibilă abia când cererea care a scris-o începe să răspundă, așa că un fan-out lansat dintr-o dată face ca fiecare copil să plătească suprataxa pentru un prefix pe care îl împart toți.
-
-Harness-ul lasă primul copil de o anumită formă să pornească, apoi îi eliberează pe frații lui imediat ce începe să transmită în flux. Așteptarea este limitată: un prim copil lent costă o potrivire în cache, niciodată fan-out-ul în sine. Din același motiv, fiecare subagent primește același set direct de instrumente indiferent de profilul său — varierea lui pe profil ar fragmenta prefixul partajat fără niciun câștig, întrucât profilul a decis deja ce poate apela copilul.
+Subagenții de același tip produc prefixe de prompt identice, așa că ar trebui să citească o singură intrare din cache, în loc ca fiecare să o scrie pe a lui. Harness-ul îl lasă pe primul copil de o anumită formă să pornească, apoi eliberează frații imediat ce începe să transmită în flux, cu o așteptare limitată. Fiecare subagent primește același set direct de instrumente, indiferent de profilul său, astfel încât prefixul comun nu se fragmentează.
 
 ## Cum se vede că funcționează
 
-Ambele jumătăți sunt observabile, nu presupuse:
-
 - **Exploratorul de context** al unei conversații raportează instrumentele directe, indexul amânat și cât *ar* costa fiecare schemă reținută, construite pe aceeași cale de cod pe care o folosește o rulare reală.
-- Fiecare rulare consemnează ce instrumente amânate a încărcat și ce a declanșat asta, așa că o căutare care nu găsește nimic este vizibilă ca o ratare de recuperare, în loc să dispară într-un agent care face în tăcere ceva apropiat.
-- Observabilitate raportează **Rată cache** ca citiri din cache raportate la toți tokenii de prompt procesați, inclusiv scrierile în cache — o rulare care își reconstruiește mereu prefixul obține un scor mic, în loc să aibă unul ca o rulare care nu a avut niciodată nevoie de cache.
+- Fiecare rulare consemnează ce instrumente amânate a încărcat și ce a declanșat asta, astfel încât o căutare care nu găsește nimic este vizibilă ca o ratare de recuperare.
+- Observabilitatea raportează **Rată cache** ca citiri din cache raportate la toți tokenii de prompt procesați, inclusiv scrierile în cache, astfel încât o rulare care își reconstruiește mereu prefixul obține un scor mic.
+
+## Vezi și
+
+- [Mod de cod](/ro-RO/manual/concepte/mod-cod/)
+- [Ajustează contextul de instrumente al unui agent](/ro-RO/manual/ghiduri-practice/ajusteaza-contextul-instrumentelor/)
+- [Instrumente integrate ale agentului](/ro-RO/manual/referinta/instrumente-agent/)

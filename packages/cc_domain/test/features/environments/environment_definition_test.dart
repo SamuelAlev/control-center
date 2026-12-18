@@ -1389,6 +1389,64 @@ void main() {
       );
     });
 
+    test('visibleWhen reads an option declared above', () {
+      List<String> options(List<Map<String, dynamic>> list) =>
+          allPaths({..._minimal(), 'options': list});
+      const mode = {
+        'key': 'mode',
+        'type': 'enum',
+        'values': ['web', 'desktop'],
+      };
+      Map<String, dynamic> seed(String visibleWhen) => {
+        'key': 'seed',
+        'type': 'bool',
+        'visibleWhen': visibleWhen,
+      };
+
+      expect(options([mode, seed('opt.mode == desktop')]), isEmpty);
+      expect(options([mode, seed('!opt.mode')]), isEmpty);
+      for (final refused in [
+        [mode, seed('opt.nope == desktop')],
+        [mode, seed('repo.app')],
+        [mode, seed('opt.seed')],
+        [seed('opt.mode == desktop'), mode],
+      ]) {
+        expect(options(refused), [
+          'options[${refused.indexOf(mode) == 0 ? 1 : 0}].visibleWhen',
+        ]);
+      }
+      expect(
+        shapePaths({
+          ..._minimal(),
+          'options': [mode, seed('')],
+        }),
+        ['options[1].visibleWhen'],
+      );
+    });
+
+    test('an option applies while its visibleWhen holds, and round-trips', () {
+      final option = EnvironmentDefinition.fromJson({
+        ..._minimal(),
+        'options': [
+          {
+            'key': 'mode',
+            'type': 'enum',
+            'values': ['web', 'desktop'],
+          },
+          {'key': 'seed', 'type': 'bool', 'visibleWhen': 'opt.mode == desktop'},
+        ],
+      }).options.last;
+
+      expect(option.toJson()['visibleWhen'], 'opt.mode == desktop');
+      expect(option.isVisibleFor({'mode': 'desktop'}), isTrue);
+      expect(option.isVisibleFor({'mode': 'web'}), isFalse);
+      expect(option.isVisibleFor({}), isFalse);
+      expect(
+        EnvironmentOption(key: 'plain', type: 'bool').isVisibleFor({}),
+        isTrue,
+      );
+    });
+
     test('routing.domain is checked in every mode, the tool fields only fit '
         'tool mode', () {
       expect(

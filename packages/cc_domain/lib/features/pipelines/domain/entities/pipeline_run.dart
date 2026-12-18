@@ -7,14 +7,14 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status
 /// terminal transition can clear it while a status-only copy leaves it intact.
 const Object _kUnset = Object();
 
-/// A single execution of a pipeline template.
+/// A single execution of a pipeline.
 ///
 /// Persisted across app restarts so the engine can resume in-flight runs.
 class PipelineRun {
   /// Creates a [PipelineRun].
   PipelineRun({
     required this.id,
-    required this.templateId,
+    required this.pipelineId,
     required this.workspaceId,
     required this.status,
     Map<String, dynamic>? state,
@@ -32,8 +32,8 @@ class PipelineRun {
     this.errorStackTrace,
     this.parentPipelineRunId,
     this.parentStepId,
-    this.templateVersion = 1,
-    this.templateSnapshot,
+    this.pipelineVersion = 1,
+    this.pipelineSnapshot,
     this.totalCostMicros = 0,
     this.totalTokens = 0,
     this.dryRun = false,
@@ -44,8 +44,8 @@ class PipelineRun {
   /// Unique run identifier (UUID v4).
   final String id;
 
-  /// Which template this run is an instance of.
-  final String templateId;
+  /// Which pipeline this run is an instance of.
+  final String pipelineId;
 
   /// Workspace this run belongs to.
   final String workspaceId;
@@ -143,18 +143,18 @@ class PipelineRun {
   /// Parent run's calling step id (paired with [parentPipelineRunId]).
   final String? parentStepId;
 
-  /// Template version this run was pinned to at start.
-  final int templateVersion;
+  /// Pipeline version this run was pinned to at start.
+  final int pipelineVersion;
 
-  /// The graph this run executes: the template as it was when the run started
-  /// (version [templateVersion]).
+  /// The graph this run executes: the pipeline as it was when the run started
+  /// (version [pipelineVersion]).
   ///
   /// The engine resumes, retries and admits a run against this snapshot, and
-  /// the run detail renders it, so editing the template mid-run neither
+  /// the run detail renders it, so editing the pipeline mid-run neither
   /// changes what an in-flight run does nor what its history shows. Null for
-  /// runs that predate snapshots (they fall back to the live template) and in
+  /// runs that predate snapshots (they fall back to the live pipeline) and in
   /// list views, which don't carry the graph.
-  final PipelineDefinition? templateSnapshot;
+  final PipelineDefinition? pipelineSnapshot;
 
   /// Aggregated agent cost for this run, in micro-dollars.
   final int totalCostMicros;
@@ -229,7 +229,7 @@ class PipelineRun {
   }) {
     return PipelineRun(
       id: id,
-      templateId: templateId,
+      pipelineId: pipelineId,
       workspaceId: workspaceId,
       status: status ?? this.status,
       state: state ?? Map<String, dynamic>.from(_state),
@@ -255,8 +255,8 @@ class PipelineRun {
           : errorStackTrace as String?,
       parentPipelineRunId: parentPipelineRunId,
       parentStepId: parentStepId,
-      templateVersion: templateVersion,
-      templateSnapshot: templateSnapshot,
+      pipelineVersion: pipelineVersion,
+      pipelineSnapshot: pipelineSnapshot,
       totalCostMicros: totalCostMicros ?? this.totalCostMicros,
       totalTokens: totalTokens ?? this.totalTokens,
       dryRun: dryRun,
@@ -271,7 +271,7 @@ class PipelineRun {
       other is PipelineRun &&
           runtimeType == other.runtimeType &&
           id == other.id &&
-          templateId == other.templateId &&
+          pipelineId == other.pipelineId &&
           workspaceId == other.workspaceId &&
           status == other.status &&
           attemptStartedAt == other.attemptStartedAt &&
@@ -284,7 +284,7 @@ class PipelineRun {
   @override
   int get hashCode => Object.hash(
     id,
-    templateId,
+    pipelineId,
     workspaceId,
     status,
     attemptStartedAt,

@@ -2,19 +2,15 @@
 title: Agenten parallel ausführen
 description: Schick mehrere Agenten gleichzeitig los und halte ihre Arbeit auseinander.
 slug: de-DE/handbuch/anleitungen/parallele-agenten
-sourceHash: a14be769d17ca7bcc63fc1c9c22645a1127209a5
+sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
 ---
-
-Diese Anleitung zeigt dir, wie du mehrere Agenten gleichzeitig laufen lässt, ohne dass sie einander überschreiben.
 
 ## Die Einheit der Isolation ist der Bereich, nicht der Agent
 
-Wenn Arbeit in einem Bereich startet, stellt Control Center unter der eigenen Wurzel dieses Bereichs je registriertem Repo einen Copy-on-Write-Checkout bereit, auf einem Branch, der aus der Vorlage für Branch-Namen des Arbeitsbereichs abgeleitet ist. Jeder Agent im Bereich bekommt danach ein eigenes Overlay-Arbeitsverzeichnis — die Overlays **teilen** sich aber das Verzeichnis `repos/` dieses Bereichs.
+Jeder Bereich bekommt seinen eigenen Copy-on-Write-Checkout seiner Repositories, auf einem eigenen Branch.
 
-Das heißt:
-
-- Zwei Agenten in **verschiedenen Bereichen** arbeiten in verschiedenen Checkouts, auf verschiedenen Branches. Das ist echte Isolation.
-- Zwei Agenten im **selben Bereich** arbeiten im selben Checkout, auf demselben Branch. Ihre Overlay-Pfade unterscheiden sich, deshalb serialisiert die Sperre auf dem Dispatch-Pfad (sie serialisiert Läufe nur, wenn sie dasselbe Arbeitsverzeichnis anfordern) sie ebenfalls nicht. Sie können dieselben Dateien gleichzeitig schreiben.
+- Zwei Agenten in **verschiedenen Bereichen** arbeiten in verschiedenen Checkouts, auf verschiedenen Branches.
+- Zwei Agenten im **selben Bereich** arbeiten im selben Checkout, auf demselben Branch. Sie können dieselben Dateien gleichzeitig schreiben.
 
 Die Regel, die daraus folgt: **ein Bereich je paralleler Aufgabe.**
 
@@ -22,9 +18,6 @@ Die Regel, die daraus folgt: **ein Bereich je paralleler Aufgabe.**
 
 1. Öffne einen Bereich mit Agent A und schick ihm eine Aufgabe.
 2. Öffne einen zweiten Bereich mit Agent B und schick ihm eine andere Aufgabe.
-3. Beide werden sofort losgeschickt, jeder im eigenen Checkout seines Bereichs auf seinem eigenen Branch.
-
-Dieses Rezept nimmst du, sobald die Agenten Dateien bearbeiten.
 
 ## In einem Bereich zusammenarbeiten — mehrere Erwähnungen
 
@@ -38,49 +31,35 @@ Beide Agenten werden parallel losgeschickt und streamen in denselben Bereich, mi
 
 ## Aus einer Pipeline auffächern
 
-Die eingebaute Vorlage `pr_review` ist das mitgelieferte Beispiel eines Fan-outs: Mehrere Reviewer-Knoten laufen gleichzeitig von einem Auslöser, und ein Knoten **Consolidate (join)** faltet ihre Befunde zu einem Bericht. Startest du sie vom Bildschirm **Pipelines**, wird jeder Reviewer parallel losgeschickt.
-
-Der Pipeline-Editor blendet die Endmarke aus und verdrahtet sie neu, sodass sie auf jede erreichbare Senke wartet, wenn du einen Schritt hinzufügst oder verbindest. Zweige, die du selbst zeichnest, laufen deshalb wirklich.
+Die eingebaute Pipeline `pr_review` ist das mitgelieferte Beispiel eines Fan-outs: Mehrere Reviewer-Knoten laufen gleichzeitig von einem Auslöser, und ein Knoten **Consolidate (join)** faltet ihre Befunde zu einem Bericht. Startest du sie vom Bildschirm Pipelines, wird jeder Reviewer parallel losgeschickt. Wie du eine eigene zeichnest, steht unter [Eine Pipeline erstellen](/de-DE/handbuch/anleitungen/pipeline-erstellen/).
 
 :::caution[Ein Ticket zuzuweisen schickt nichts los]
-Ein Ticket einem Agenten zuzuweisen hält die Zuständigkeit fest. Es gibt keinen Ticket-Dispatcher — `TicketAssigned` ist ein Audit-Signal, und daraus startet keine Arbeit. Die eine Ausnahme ist ein Ticket, das einem _Team_ zugewiesen ist; das weckt den Teamleiter dieses Teams.
+Ein Ticket einem Agenten zuzuweisen hält die Zuständigkeit fest. Die eine Ausnahme ist ein Ticket, das einem _Team_ zugewiesen ist; das weckt den Teamleiter dieses Teams.
 :::
 
 ## Die Läufe beobachten
 
-**Observability → Live** (Fußzeile der Seitenleiste → Observability, dann der Tab **Live**) zeigt die Agentenliste dieses Arbeitsbereichs und frischt sie jede Sekunde auf: Status (Läuft / Inaktiv / Geparkt / Abgebrochen), was jeder gerade tut, Token und Kosten seines letzten Laufs und eine Steuerung zum Beenden eines laufenden Prozesses. Die Steuerung stoppt nur laufende Agentenläufe in Arbeitsbereichen, denen du angehörst; der Serverinhaber kann jeden beenden. Wählst du eine Zeile, dockt eine Schublade mit dem Live-Transkript an.
-
-**Einstellungen → Arbeitsbereich → Agenten** zeigt dieselbe Liste mit einem anderen Statusvokabular aus der Laufhistorie jedes Agenten, das Aufmerksamkeit zuerst nimmt — Läuft, Blockiert, Fehlgeschlagen, Inaktiv, Noch keine Ausführungen — sortiert, sodass alles, was Aufmerksamkeit braucht, nach oben steigt. Der Tab **Protokolle** jedes Agenten hält seine eigene Laufhistorie.
-
-Beide Oberflächen gelten nur für den aktiven Arbeitsbereich.
+**Observability → Live** zeigt die Agenten dieses Arbeitsbereichs, während sie laufen, mit dem, was jeder gerade tut, seinen Tokens und Kosten sowie einer Steuerung zum Anhalten.
 
 ## Konflikte behandeln
 
-Über mehrere Bereiche hinweg liegt jeder Bereich auf seinem eigenen Branch, ein Zusammenstoß erscheint also als gewöhnlicher Git-Merge-Konflikt, wenn du den zweiten Pull Request mergst. Löse ihn so, wie du jeden Merge-Konflikt lösen würdest.
+Über mehrere Bereiche hinweg liegt jeder Bereich auf seinem eigenen Branch, ein Zusammenstoß erscheint also als gewöhnlicher Git-Merge-Konflikt, wenn du den zweiten Pull Request mergst.
 
-Innerhalb eines Bereichs gibt es keine Branch-Grenze und keine Sperre: Die Agenten schreiben dieselben Dateien live, und der Verlierer wird einfach überschrieben. Willst du zwei Agenten in einem Bereich bearbeiten lassen, teile die Arbeit auf zwei Bereiche auf.
+Innerhalb eines Bereichs gibt es keine Branch-Grenze und keine Sperre: Die Agenten schreiben dieselben Dateien live, und der Verlierer wird einfach überschrieben.
 
 Kollisionen reduzierst du in beiden Fällen so:
 
 - Gib jedem Agenten einen eigenen Umfang — andere Dateien, andere Module.
 - Nutze den Code-Graph, um vor dem Losschicken zu prüfen, was eine Änderung berührt. Siehe [Code mit dem Code-Graph suchen](/de-DE/handbuch/anleitungen/code-suche/).
-- Prüfe den Pull Request jedes Agenten zeitnah und merge ihn.
 
-## Ressourcen
-
-Jeder laufende Agent kostet:
-
-- Einen Checkout des Bereichs — auf der Platte vernachlässigbar, solange Copy-on-Write verfügbar ist; unter Windows ein `git worktree`. Ein Dateisystem ohne Reflink lässt die Bereitstellung scheitern, statt zu kopieren.
-- Einen Prozess auf dem Server-Host
-- Modell-Token, die sich je Agent aufsummieren
-
-Die Kosten stehen unter **Observability → Übersicht**. Ein normaler interaktiver Zug hat keine Kostenobergrenze; die zwei Befehle, die eine haben, stehen in [Kosten verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/).
+Jeder laufende Agent verbraucht eigene Modell-Tokens, und ein normaler interaktiver Zug hat keine Kostenobergrenze. Siehe [Kosten verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/).
 
 ## Verwandte Anleitungen
 
 - [Einen Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
 - [Ein Agententeam aufbauen](/de-DE/handbuch/anleitungen/agententeam-aufbauen/)
 - [Kosten verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/)
+- [Observability lesen](/de-DE/handbuch/anleitungen/beobachtbarkeit/)
 - [Repos zu einem Arbeitsbereich hinzufügen](/de-DE/handbuch/anleitungen/repos-hinzufuegen/)
 
 ## Verwandte Konzepte

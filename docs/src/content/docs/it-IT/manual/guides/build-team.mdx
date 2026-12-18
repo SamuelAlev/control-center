@@ -2,61 +2,37 @@
 title: Crea un team di agenti
 description: Raggruppa gli agenti sotto un responsabile, così il lavoro assegnato passa da un unico coordinatore.
 slug: it-IT/manuale/guide/crea-team
-sourceHash: 55add2d16bf90650b7d4cbda7aa78f0fdf1b72e2
+sourceHash: b1fd549227e353419772387053eacfc1083d2d4a
 ---
-
-Questa guida mostra come creare un team, assegnargli un responsabile e instradargli il lavoro.
 
 Un team è un gruppo di agenti con un nome all'interno di uno spazio di lavoro, in cui un agente è designato come **responsabile**. Assegnare un ticket al team risveglia il responsabile, che scompone il lavoro e lo delega ai membri; al termine dell'esecuzione di un membro il responsabile viene risvegliato di nuovo per decidere cosa fare dopo.
 
-Puoi creare, rinominare e aggiungere membri ai team in **Impostazioni → Spazio di lavoro → Agenti → Team**. Per instradare il lavoro verso un team hai due modi: un agente chiama `assign_ticket` con il `team_id` di quel team, oppure un nodo **Team dispatch** di una pipeline invia il team (senza assegnare un ticket). Il selettore degli assegnatari dei ticket elenca te e i singoli agenti.
-
 ## Crea un team
 
-1. Apri **Impostazioni → Spazio di lavoro → Agenti** (`/settings/workspace/agents`).
+1. Apri **Impostazioni → Spazio di lavoro → Agenti**.
 2. Fai clic su **Team** nell'intestazione della pagina.
 3. Fai clic su **Add team**.
-4. Inserisci un **nome** (per esempio «backend» o «review squad») e una **descrizione** facoltativa, poi fai clic su **Crea**.
-
-Il team viene creato e selezionato, e il suo editor si apre nel pannello a destra.
+4. Inserisci un **Nome del team** (per esempio «backend» o «review squad») e una **Descrizione** facoltativa, poi fai clic su **Crea**.
 
 ## Imposta il responsabile
 
-Questo è il passaggio da cui dipende l'intera funzionalità. Nell'editor del team:
-
-1. In **Responsabile**, scegli un agente. Il testo di aiuto lo descrive esattamente così: «Il coordinatore che riceve il lavoro assegnato al team e lo delega al membro più adatto.»
+1. In **Responsabile**, scegli un agente: il coordinatore che riceve il lavoro assegnato al team e lo delega al membro più adatto.
 2. Se vuoi, compila **Istruzioni operative**: testo libero consegnato al responsabile con ogni ticket instradato.
 
-Promuovere un agente a responsabile lo rende anche un membro, se non lo era già. Un team lasciato su **Nessun responsabile** è inerte: quando gli si instrada del lavoro non viene inviato nulla, e rimuovere il responsabile attuale dall'elenco dei membri lascia di nuovo il team senza responsabile.
+Un team lasciato su **Nessun responsabile** è inerte: quando gli viene instradato del lavoro non viene inviato nulla, e rimuovere il responsabile attuale dall'elenco dei membri lascia di nuovo il team senza responsabile.
 
 ## Aggiungi membri
 
-Nello stesso editor, usa la scheda dei membri per aggiungere agenti dello spazio di lavoro e per rimuoverli. I membri sono l'elenco su cui il responsabile distribuisce le deleghe.
+Nello stesso editor, usa **Aggiungi membro** per aggiungere agenti dello spazio di lavoro e **Rimuovi dal team** per toglierli. La riga **Riferisce a** di un agente non ha alcun ruolo in questo.
 
-I team hanno come ambito lo spazio di lavoro: possono aderirvi solo gli agenti di questo spazio.
+## Instrada il lavoro al team
 
-## Assegna uno spazio al team
+Nel selettore dell'assegnatario dei ticket non c'è un'opzione per il team. Il lavoro raggiunge un team in uno di due modi:
 
-Non esiste uno spazio automatico per il team. Se ne vuoi uno, crea uno spazio normale da **Spazi** e aggiungivi gli agenti del team. Un `Team` porta con sé nome, descrizione, responsabile, istruzioni e membri: nessuna associazione a uno spazio.
+- Un agente chiama `assign_ticket` con il `team_id` del team.
+- Un nodo **Team dispatch** di una pipeline invia il team con un prompt, senza ticket. La sua modalità di invio è `allParallel` (un'attività per membro, in attesa del completamento di ogni esecuzione) oppure `manager` (solo il responsabile, che coordina nella conversazione).
 
-## Le linee di riporto sono una cosa a parte
-
-Ogni agente ha anche un campo **Riferisce a**, impostato in **Impostazioni → Spazio di lavoro → Agenti**. Da lì si costruisce l'albero di riporto dello spazio di lavoro, che puoi vedere con il pulsante **Organigramma** nella pagina degli agenti.
-
-Non guida l'instradamento dei team. Il responsabile sceglie a chi delegare dall'elenco dei membri del team in base a skill e ruolo, non dalla catena di riporto. Le concessioni di accesso alla memoria dipendono dal ruolo di un agente, non dalla catena di riporto, e nessuna superficie di analisi aggrega per team o gerarchia. Le salvaguardie della delega limitano la profondità e rilevano i cicli, ma non richiedono mai che il destinatario sia un subordinato.
-
-## Che cosa fa un ticket instradato
-
-Quando un ticket porta davvero l'assegnazione a un team:
-
-1. Il responsabile del team viene inviato con il ticket, le sue istruzioni operative e l'elenco dei membri.
-2. Il responsabile delega ai membri e registra la sua valutazione con lo strumento `record_team_activity` — `action` (delegato), `no_action` (niente più da fare, il che interrompe ulteriori riattivazioni) o `failed`.
-3. Un'esecuzione di un membro avviata dal leader con un `@mention` o un messaggio riattiva il leader quando termina, nella conversazione da cui il leader l'ha riattivata, entro il limite della guardia di assenza di azione. Il lavoro che il leader ha passato con `delegate_task` lo riattiva quando il ticket si chiude, e una domanda che ha posto con `ask_agent` lo riattiva con la risposta (vedi [Agenti che lavorano insieme](/it-IT/manuale/guide/agenti-insieme/)).
-
-Il nodo **Team dispatch** di una pipeline è l'altro punto di ingresso. Richiede un ID del team, un prompt e una modalità di invio:
-
-- `allParallel` — un'attività per membro in una conversazione condivisa e nascosta, che resta sospesa finché non termina ogni esecuzione, con l'output di ciascun membro raccolto sotto la chiave di output del nodo
-- `manager` — invia solo il responsabile, che coordina nella conversazione
+Un team non ha uno spazio proprio. Se ne vuoi uno, crea uno spazio normale da **Spazi** e aggiungi a questo gli agenti del team.
 
 ## Guide correlate
 

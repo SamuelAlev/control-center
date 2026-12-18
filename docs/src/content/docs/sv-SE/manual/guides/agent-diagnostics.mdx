@@ -2,10 +2,8 @@
 title: Felsök en agent
 description: Arbeta dig igenom körningsloggen, adapterproben, serverns status och värddiagnostiken när en agent slutar producera körningar.
 slug: sv-SE/handbok/how-to-guider/felsok-agent
-sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
+sourceHash: 44fd765dfcbeaf3e331aea8975346f28d9c3da6a
 ---
-
-Den här guiden visar hur du tar reda på varför en agent inte producerar några körningar.
 
 Arbeta uppifrån och ned: agentens egna körningar först, sedan dess backend, sedan servern och till sist värden.
 
@@ -13,68 +11,45 @@ Arbeta uppifrån och ned: agentens egna körningar först, sedan dess backend, s
 
 **Inställningar → Arbetsyta → Agenter** → välj agenten → **Loggar**.
 
-Varje körning visar ett statusmärke, en varaktighet ("Running…" medan den pågår), dess start- och sluttider, dess PID och adaptern den använde. **Visa** öppnar körningens råa händelseström. **Stoppa** dödar en körande process och markerar körningen "Killed by user"; **Avsluta körning** i sidhuvudet gör samma sak för varje pågående körning av den agenten i den här arbetsytan. Du kan se och stoppa bara pågående agentkörningar i arbetsytor du är medlem i; serverägaren ser och stoppar alla.
+**Visa** öppnar körningens råa händelseström. **Stoppa** stoppar en pågående körning, och **Avsluta körning** stoppar varje levande körning av den agenten i den här arbetsytan.
 
 Läs den så här:
 
-- **Inga körningar alls** — dispatchningen skedde aldrig. Omnämnanden i skrivfältet är `@` plus ordtecken (bokstäver, siffror, understreck). Uppslagningen är en exakt eller prefixmatchning mot agentnamnet, så `@code-reviewer` tolkas som `code` och kan ändå väcka en agent med namnet `code-reviewer`. Ett namn med ett mellanslag kan inte nämnas som en enda token. Gå sedan vidare till steg 2.
-- **En körning som slutade omedelbart med fel** — öppna **Visa**. Ett misslyckande med att starta backenden visas här som ett processfel. ”Den här servern har ingen sandlåda, så bara dess ägare kan köra agenter här.” betyder att serverns maskin saknar en OS-sandlåda och att du inte är dess ägare; se [Konfigurera sandlådepolicyer](/sv-SE/handbok/how-to-guider/sandladepolicyer/#min-agentkörning-nekades-med-den-här-servern-har-ingen-sandlåda).
-- **En körning som fastnat på "Running…"** — stoppa den och kontrollera sedan agentens **Tystnadstimeout (minuter)** på fliken **Inställningar**. En timeout som inte är angiven använder standardvärdet per läge.
-- **En slutförd körning utan användbara utdata** — körningsloggens status står kvar som `completed` för en körning som avslutades utan sin deklarerade leverans; den ärliga signalen är sammanfattningstexten, inte märket.
-
-Fliken Loggar visar ingen kostnad. För utgifter, använd tabellen per agent i **Observability → Insikter**.
+- **Inga körningar alls.** Meddelandet nådde aldrig agenten. Kontrollera att ditt meddelande nämnde den med `@` och dess namn, gå sedan vidare till steg 2.
+- **En körning som avslutades direkt med ett fel.** Öppna **Visa**. Ett misslyckande med att starta backenden visas här som ett processfel. ”Den här servern har ingen sandlåda, så bara dess ägare kan köra agenter här.” betyder att serverns maskin saknar en OS-sandlåda och att du inte är dess ägare; se [Konfigurera sandlådepolicyer](/sv-SE/handbok/how-to-guider/sandladepolicyer/#min-agentkörning-nekades-med-den-här-servern-har-ingen-sandlåda).
+- **En körning som fastnat på running.** Stoppa den och kontrollera sedan agentens **Tystnadstimeout (minuter)** under **Avancerat** på fliken **Inställningar**.
+- **En slutförd körning utan användbar utdata.** Statusen säger bara att körningen avslutades; läs dess sammanfattning för att se om den utförde arbetet.
 
 ## 2. Kontrollera agentens backend
 
-**Inställningar → Server → Modellleverantörer** (`/settings/server/providers`).
+**Inställningar → Server → Modellleverantörer**.
 
-Listan **Upptäckta körare** visar varje adapter med dess probe-resultat — en installerad version, "Kontrollerar…" eller "Hittades inte" — plus den upplösta sökvägen och kapacitetstaggarna för en hittad CLI. Klicka på **Uppdatera** i sidhuvudet för att köra proben igen.
-
-Proben körs på maskinen som kör `cc_server`, inte på maskinen du tittar på. Om du är på webbklienten eller en parkopplad enhet betyder "Hittades inte" att CLI:t saknas på servervärden.
+Listan **Upptäckta körare** visar varje adapters resultat av proben (en installerad version, **Kontrollerar…** eller **Hittades inte**) och dess sökväg. Klicka på **Uppdatera** för att köra proben igen. Proben körs på maskinen som är värd för servern, inte på maskinen du tittar på: "Hittades inte" i webbklienten eller på en parkopplad enhet betyder att CLI:t saknas på servervärden.
 
 Två saker att bekräfta:
 
-- **Att agenten över huvud taget har en adapter angiven.** En agent med tom adapter skickas till **Control Center (inbyggd)** och körningsloggen registrerar `cc-harness`, så transkriptet namnger vad som kördes. Har den inte heller någon modell frågar den Anthropic efter sin standardmodell — vilket misslyckas med `No credential for provider "anthropic"` om du inte har anslutit ett Anthropic-konto. De seedade specialisterna levereras utan adapter.
-- **Att den inbyggda adaptern har en modell.** Dess modellista kommer live från leverantörerna som ansluts längre ned på samma sida, så en leverantör utan lagrade inloggningsuppgifter bidrar med noll modeller.
+- **Agenten har en adapter.** En agent utan adapter körs på **Control Center (built-in)**. Har den ingen modell heller frågar den Anthropic efter sin standardmodell, vilket misslyckas med `No credential for provider "anthropic"` om du inte har anslutit ett Anthropic-konto.
+- **Den inbyggda adaptern har en modell.** Dess modellista kommer från leverantörerna som ansluts längre ned på samma sida, så en leverantör utan inloggningsuppgifter lägger till inga modeller.
 
-Själva adapterkatalogen är fast — det finns inget sätt att registrera en ny adapter. Det du kan ändra per adapter här är dess startargument och miljövariabler. Observera att en överstyrning av miljön per adapter tyst slår ett anslutet leverantörskonto när inloggningsuppgifter löses upp.
+**Extra argument** och **Miljövariabler** som du kan ange per adapter på den här sidan stannar på din enhet och når aldrig körningar.
 
 ## 3. Kontrollera servern
 
-**Inställningar → Server → Anslutning och status** (`/settings/server/connection`) visar vilken server klienten pratar med och vad den rapporterar.
+**Inställningar → Server → Anslutning och status** visar vilken server den här klienten pratar med och vad den rapporterar.
 
-För en headless-server är `GET /healthz` samma information utan en klient. Den är oautentiserad och CORS-öppen med avsikt:
+För en headless-server ger `GET /healthz` samma information utan en klient, utan inloggning:
 
 ```
 curl http://localhost:9030/healthz
 ```
 
-Den returnerar serverns status, drifttid i sekunder, antalet aktiva anslutningar, bunden port, byggversion och git-SHA, arbetsytans schemaversion, RPC-katalogversion, server-id, namn och identitetsfingeravtryck, huruvida bindningen är osäker samt ett `codeGraph`-block med antalen `watching` / `indexing` / `pending`. När en cache har sett trafik innehåller den även ett `caches`-block; en demoserver lägger till `demo: true`.
-
-Två saker värda att känna till när en ändring "fungerar i tester men inte i appen":
-
-- Skrivbordsappen startar en **förbyggd** `cc_server`-binär i stället för källkoden. En ny RPC-op eller ett MCP-verktyg dyker inte upp förrän binären har byggts om, och startloggen varnar när barnets git-SHA skiljer sig från appens.
-- Skrivbordsappen dödar en startad server som inte har skrivit ut sin redo-banner inom 20 sekunder och hamnar på en felskärm.
-
 ## 4. Kontrollera värden
 
-**Inställningar → Server → Underhåll** öppnas på **Diagnostik och integritet** (`/settings/server/maintenance?section=diagnostics`), som är värdnivådelen av sidan. Den innehåller:
+**Inställningar → Server → Underhåll** öppnas på **Diagnostik och integritet**:
 
-- **Sandlåda** — huvudväxeln, den upptäckta backenden och ett installationstips. Endast den upptäckta backenden kommer från servern; se varningen nedan.
-- **Semantisk sökning** — inbäddningsmodellen på enheten och dess livscykel: installerad, laddar ned med en procentandel, inte installerad eller ett installationsfel. Tills den är installerad förblir minnes- och kodsökning enbart nyckelordsbaserad.
-- **Systembeteende** — håll datorn vaken medan agenter körs.
-- **Loggnivå** — höj den innan du återskapar ett fel.
-- **Integritet** — huruvida rå diff-innehåll får vidarebefordras till agentens modell och huruvida kraschrapporter skickas.
-
-**Återställ enhetens standardvärden**, bredvid rubriken, återställer det som den här enheten sparar för den här delen av sidan: sandlådan på med backend vald automatiskt, förhindra viloläge på och loggningen av. Den lämnar de två integritetsväxlarna som du har ställt in, och den är inaktiverad medan inget skiljer sig från standardvärdena.
-
-:::caution[Det här avsnittet rapporterar värden, men reglagen finns på klientsidan]
-Detektion och verkställighet stämmer överens: där detektorn rapporterar en nativ backend är agentkörningar på den värden verkligen inpackade i den. Men detektorn är det enda levande i det här avsnittet. Huvudväxeln och backendväljaren är inställningar som lagras på din enhet, och servern läser ingen av dem — serverns egen växel är `--sandbox` (`on` som standard, `off` för att avstå).
-
-Så en varning här är värd att agera på. På en värd utan backend är det varför någon annan än serverägaren inte alls kan köra agenter. För att bekräfta vilket läge servern är i, läs dess startlogg: den skriver ut `agent sandbox ON` med backendanteckningen, `no OS-native agent sandbox on this host` med ett installationstips eller `agent sandbox DISABLED by --sandbox off`, och dess exponeringsrad innehåller `sandbox=native`, `sandbox=unavailable` eller `sandbox=off`. `GET /healthz` innehåller inget sandlådefält.
-
-Där det inte finns någon backend (Windows alltid, Linux eller WSL2 utan `bwrap` och `socat`) startar bara körningar som serverägaren är ansvarig för, och alla andras nekas. De körningar som startar där, och varje körning under `--sandbox off`, är **inte** sandlådade, och det som begränsar dem är samtalets egen checkout, dess kodvärdstoken som bara kan läsa och pushgatewayen, räckena för åtgärder, miljösaneringen och den verktygsyta som dess läge tillåter.
-:::
+- **Sandlåda**: om den här värden har en OS-sandlåda och vilken backend den är. Om du vill kontrollera vad servern själv tillämpar, se [Kontrollera om dina agentkörningar är i sandlåda](/sv-SE/handbok/how-to-guider/sandladepolicyer/#kontrollera-om-dina-agentkörningar-är-sandlådade).
+- **Semantisk sökning**: om den enhetslokala inbäddningsmodellen är installerad. Tills dess är minnes- och kodsökning endast nyckelordsbaserad.
+- **Loggnivå**: höj den innan du återskapar ett fel.
 
 ## Vanliga fel
 
@@ -86,23 +61,19 @@ Installera CLI:t **på servervärden** och klicka sedan på **Uppdatera** på si
 
 Läs vad git eller agenten skrev ut. `Control Center policy: …` betyder att en åtgärdsregel nekade det eller att ett godkännande blev obesvarat: kontrollera **Pusha till en remote** och **Öppna en pull request** under **Inställningar → Arbetsyta → Agentbehörigheter**. Om git säger att Control Center saknar en GitHub-inloggningsuppgift som kan pusha, installera GitHub-appen på det repot eller anslut GitHub.
 
-### Semantisk sökning ger inget användbart
-
-Kontrollera **Inställningar → Server → Underhåll → Semantisk sökning**. Tills inbäddningsmodellen är installerad är sökningen enbart nyckelordsbaserad. Rader som skrivits innan modellen installerades efterfylls aldrig, så de förblir enbart nyckelordsbaserade även efteråt.
-
 ### Servern startar inte alls
 
-Nativa bibliotek krävs och det finns inget degraderat läge. En saknad dylib, eller en saknad körare för kodläget (`bin/codemode/cc_codemode`), gör att `cc_server` vägrar starta och namnger förövaren i felet. Lägg de nativa biblioteken på plats med `scripts/natives/build_natives.sh` och bygg om serverbinären med `scripts/build_server.sh`.
+Ett saknat nativt bibliotek eller en saknad körare för kodläget gör att servern vägrar starta och namnger den saknade filen. Det finns inget degraderat läge: installera om, eller för en källkodsbygge, förbered de nativa biblioteken med `scripts/natives/build_natives.sh` och bygg om med `scripts/build_server.sh`.
 
 ### Ett skript misslyckades, eller kodläget erbjuds inte
 
-För att se vad ett skript i [Kodläge](/sv-SE/handbok/koncept/kodlage/) gjorde, öppna skriptets post från **Öppna post** på dess rad i konversationen, eller från **Observability → Kodkörningar**. Posten säger hur skriptet slutade med vanliga ord (tog slut på tid, förbrukade sin processortid, nådde sin minnesgräns, kastade ett fel) och listar varje verktygsanrop det gjorde, med om räckena tillät det, en person godkände det eller det nekades.
+För att se vad ett [kodläge](/sv-SE/handbok/koncept/kodlage/)-skript gjorde, öppna skriptets post från **Öppna post** på dess rad i konversationen, eller från **Kodkörningar** på sidan **Observability**.
 
-Om agenten inte alls har något `repl`-verktyg, öppna **Inställningar → Arbetsyta → Kodläge**. Under **Status** visar **På den här servern** om den är **Tillgänglig** eller **Otillgänglig**; **Otillgänglig** betyder att servern inte kan låsa ner skriptköraren på sin värd, och sidan citerar skälet. Serverns startlogg har samma rad (`code_mode=…`). En körning utan arbetsyta, vars arbetsytegränser inte kunde läsas eller vars körlogg inte kunde skrivas, får heller ingen `repl` och anropar sina verktyg direkt.
+Om agenten inte alls har något `repl`-verktyg, öppna **Inställningar → Arbetsyta → Kodläge**. **Otillgänglig** där betyder att servern inte kan köra skript på sin värd, och sidan citerar skälet. Serverns startlogg har samma rad (`code_mode=…`).
 
 ### En åtgärd nekas tyst
 
-Ett `prompt`-beslut i ett räcke utan ansluten godkännare nekas, med avsikt. Kontrollera arbetsytans regler under **Inställningar → Arbetsyta → Agentbehörigheter**.
+En godkännandebegäran som ingen besvarar räknas som nekad när dess väntetid tar slut. Kontrollera arbetsytans regler under **Inställningar → Arbetsyta → Agentbehörigheter**.
 
 ## Relaterade guider
 

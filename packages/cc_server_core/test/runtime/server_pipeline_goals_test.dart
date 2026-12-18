@@ -21,6 +21,7 @@ import 'package:cc_domain/features/messaging/domain/repositories/messaging_repos
 import 'package:cc_domain/features/orchestration/domain/entities/orchestration.dart';
 import 'package:cc_domain/features/orchestration/domain/entities/orchestration_proposal.dart';
 import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
@@ -32,7 +33,6 @@ import 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.d
     show kPipelineRequestedByKey;
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_engine.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/goal_pursue_config.dart';
 import 'package:cc_infra/cc_infra.dart'
     show GoalSupervisor, WakeQueueService, kImprovementGoalField;
 import 'package:cc_persistence/cc_persistence.dart';
@@ -259,7 +259,7 @@ PipelineRun _run({
   PipelineRunStatus status = PipelineRunStatus.running,
 }) => PipelineRun(
   id: 'run-1',
-  templateId: 'tpl',
+  pipelineId: 'tpl',
   workspaceId: _ws,
   status: status,
   triggerPayload: const {kPipelineRequestedByKey: 'user-1'},
@@ -600,7 +600,7 @@ void main() {
           PipelineRunCancelled(
             workspaceId: _other,
             pipelineRunId: 'run-1',
-            templateId: 'tpl',
+            pipelineId: 'tpl',
             occurredAt: _t0,
           ),
         );
@@ -641,13 +641,13 @@ void main() {
         PipelineRunCancelled(
           workspaceId: _ws,
           pipelineRunId: 'run-1',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           occurredAt: _t0,
         ),
         PipelineRunFailed(
           workspaceId: _ws,
           pipelineRunId: 'run-1',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           errorMessage: 'a step failed',
           occurredAt: _t0,
         ),
@@ -744,7 +744,7 @@ void main() {
         PipelineRunCancelled(
           workspaceId: _ws,
           pipelineRunId: 'run-1',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           occurredAt: _t0,
         ),
       );

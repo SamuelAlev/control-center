@@ -2,7 +2,7 @@
 title: İlk ajanınızı gönderin
 description: Bir ajan oluşturun, ona bir alan ve bir görev verin ve çalıştırmanın akışını izleyin.
 slug: tr-TR/kilavuz/ogreticiler/ilk-ajan
-sourceHash: 626b1415789c11d385e7a32cac000ea3e8ca7278
+sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
 ---
 
 ## Neler oluşturacaksınız
@@ -11,25 +11,20 @@ Bu öğreticinin sonunda şunlara sahip olacaksınız:
 
 - Kendi oluşturup yapılandırdığınız bir ajan
 - Sizinle o ajanın konuştuğu bir alan
-- Yalıtılmış bir çalışma ağacında commit edilmiş işler ve ajanın çalıştırma günlüğünde bir satır içeren, tamamlanmış bir çalıştırma
+- Yalıtılmış bir çalışma ağacında ajanın işinin bulunduğu ve ajanın çalıştırma günlüğünde bir satırı olan tek bir tamamlanmış çalıştırma
 
 Ön koşullar: Bu çalışma alanında kayıtlı bir depo ve bağlı en az bir model sağlayıcı bulunması için [İlk çalışma alanınız](/tr-TR/kilavuz/ogreticiler/ilk-calisma-alani/) tamamlanmış olmalı.
 
 ## 1. Adım: Bir ajan oluşturun
 
 1. **Ayarlar → Çalışma alanı → Ajanlar**'a gidin
-2. **Yeni**'a tıklayın. Hemen “Adsız ajan” adlı bir ajan oluşturulur ve ajan listesinde seçili gelir — oluşturma iletişim kutusu yoktur ve onaylamanız gereken bir şey yoktur. Yapılandırmayı yerinde yaparsınız.
+2. **Yeni**'ye tıklayın. Ajan listesinde “Adsız ajan” adlı bir ajan oluşturulup seçilir; onu yerinde yapılandırırsınız.
 3. **Ayarlar** sekmesinde şunları doldurun:
    - **Ad**: `alice` gibi kısa ve akılda kalıcı bir şey. `@` işaretinden sonra yazdığınız ad budur.
    - **Başlık**: ne yaptığı, ör. "Arka uç geliştiricisi"
-   - **Adaptör**: `Control Center (built-in)`. Bunu bilinçli olarak seçin — çalışırken yönlendirilebilen ve bir tur sınırında duraklatılabilen tek şey yerleşik harness'tır ve sunucu ana makinesinde kurulu bir CLI gerektirmez.
+- **Adaptör**: `Control Center (built-in)`
    - **Model**: bağlı sağlayıcının sunduğu listeden seçin
-   - **Beceriler**: uygun olanları ekleyin, ör. `testing` veya `architecture`
 4. **Değişiklikleri kaydet**'e basın
-
-:::note[Adaptörü olmayan bir ajan yerleşik döngüde çalışır]
-Adaptör alanı boş bırakıldığında gönderim **Control Center (built-in)** seçeneğine geri döner — sunucunun içindeki ajan döngüsü, dolayısıyla ana makineye kurulacak bir şey yoktur. Yine de bir modele ihtiyaç duyar: hiçbiri ayarlanmadıysa Anthropic'ten varsayılanını ister; bu, bir Anthropic hesabı bağladıysanız çalışır, aksi halde `No credential for provider "anthropic"` hatasıyla başarısız olur. Yine de ikisini de açıkça ayarlayın, yoksa seçmediğiniz bir modelde çalışıyor olursunuz.
-:::
 
 **Kontrol noktası.** Ajan listesi satırı, ajanınızın adını ve içi boş bir durum halkasını gösterir.
 
@@ -38,57 +33,33 @@ Adaptör alanı boş bırakıldığında gönderim **Control Center (built-in)**
 1. Kenar çubuğunda **Alanlar** bölümünü bulun ve **+** düğmesine tıklayın
 2. Alana bir ad verin
 3. **Ajan ekle** altında, az önce oluşturduğunuz ajanı seçin
-4. Çalışma alanında herhangi bir depo varsa, bu alanın hangileri üzerinde çalışacağını seçin
+4. **Dahil edilecek repolar** altında, kaydettiğiniz repoyu seçili bırakın
 5. **Oluştur**'a tıklayın
 
-Alan açılır. Control Center arka planda bu konuşma için seçilen depoların copy-on-write çalışma ağacını kendi dalı üzerinde hazırlar. Kaynak checkout'unuz asla değiştirilmez.
+Alan açılır. Control Center bu alan için deponun bir kopyasını kendi dalı üzerinde hazırlar. Kaynak checkout'unuz asla değiştirilmez.
 
 ## 3. Adım: Bir görev gönderin
 
-Kaydettiğiniz depoya karşı somut ve küçük bir görev yazın. Kontrol edilebilir bir sonucu olan bir şey en iyi sonucu verir — bir test ekleyin, bir lint hatasını düzeltin, bir simgeyi yeniden adlandırın.
+Kaydettiğiniz depoya karşı somut ve küçük bir görev yazın. Kontrol edilebilir bir sonucu olan bir şey en iyi sonucu verir: bir test ekleyin, bir lint hatasını düzeltin, bir simgeyi yeniden adlandırın.
 
-Enter'a basın. Kimseyi `@` ile anmanız gerekmez: alanda tek bir ajan varsa düz bir mesaj onu uyandırır. Birkaç ajanın bulunduğu bir alanda `@name` birini seçer.
+Enter'a basın. Alanda tek bir ajan olduğunda düz bir mesaj onu uyandırır; onu `@` ile anmanız gerekmez.
 
-Control Center istemi ajanın talimatlarından, personasından, becerilerinden ve alanın bağlamından derler, ardından çalıştırmayı gönderir.
-
-**Kontrol noktası.** Yazı alanının gönder düğmesi bir durdur düğmesine dönüşür — bu konuşmada bir ajan çalışıyor — ve metin gelmeye başlar.
+**Kontrol noktası.** Yazı alanının gönder düğmesi bir durdur düğmesine dönüşür ve ajanın yanıtı gelmeye başlar.
 
 ## 4. Adım: Çalışmasını izleyin
 
-Konuşma, çalıştırmayı gerçekleşirken işler:
+Konuşma, çalıştırmayı gerçek zamanlı gösterir: ajanın akıl yürütmesini, her araç çağrısını (dosya okuma ve yazmalar, aramalar, kabuk komutları) sonucuyla birlikte ve ajanın özetini.
 
-- **Akıl yürütme**, ajan düşünürken satır içinde gösterilir
-- **Araç çağrıları**: dosya okuma ve yazmaları, aramalar, shell komutları; her biri sonucuyla birlikte
-- **Metin**: özetler, açıklamalar ve size yönelik sorular
-
-Ajan bir şey sorarsa konuşmada yanıtlayın; kaldığı yerden devam eder.
-
-Bir çalıştırmanın kendi metrikleri ile duraklatma, sürdürme ve durdurma denetimleri için çalışan ajanı alanın Genel panelindeki **Ajanlar** bölümünde bulun ve **Etkinliği aç**'ı seçin.
-
-Etkinlik bölmesinde durum rozeti **Çalışıyor**, çalıştırma bittiğinde ise **Başarılı** yazar. Takılan veya döngüye giren bir çalıştırma **Engellendi**; hata veren bir çalıştırma **Başarısız** yazar. Ajan kaydında liste halkası ilk çalıştırmadan önce içi boş, ajan yeniden boşta kaldığındaysa doludur.
-
-Çalıştırmayı sınırlayan şeyler şunlardır: kendi copy-on-write çalışma ağacı, başlatılırken onun için aracılık edilen ve kapatılırken iptal edilen kimlik bilgileri, arındırılmış bir ortam, modunun izin verdiği araç yüzeyi ve eylem korumaları. Bir dalı push etmek veya bir pull request açmak gibi etkiler ayrıca kapılanır — bkz. [Korumalar](/tr-TR/kilavuz/kavramlar/korumalar/).
+Ajan size bir şey sorarsa konuşmada yanıtlayın; kaldığı yerden devam eder.
 
 ## 5. Adım: Sonucu kontrol edin
 
 1. **Ayarlar → Çalışma alanı → Ajanlar**'ı açın ve ajanınızı seçin
 2. **Loglar** sekmesini açın
 
-**Kontrol noktası.** Durumunu, süresini, başlangıç ve bitiş zamanlarını ve çalıştığı adaptörü gösteren tek bir çalıştırma satırı.
+**Kontrol noktası.** Durumunu, süresini, başlangıç ve bitiş zamanlarını ve çalıştığı adaptörü gösteren tek bir çalıştırma satırı. Kadrodaki durum halkası artık dolu.
 
-Ajanın değişiklikleri konuşmanın dalında, kendi çalışma ağacında commit edilir. Çalıştırmayı siz istediğiniz için commit’ler sizindir: yazar ve committer sizsiniz, forge’un doğruladığı adresle (GitHub oturum açmanızdan gelen GitHub noreply adresiniz) ve bu özelliği kapatmadıysanız bir `Co-Authored-By:` satırı Control Center’ı krediler. Forge’a oturum açmadıysanız commit’ler bunun yerine Control Center botunun olur ve çalıştırmanın notları bunu söyler.
-
-## Pull request alma
-
-Hiçbir şey kendiliğinden bir pull request açmaz. Bir tane istiyorsanız aynı konuşmada isteyin:
-
-> Bu dalı push edin ve varsayılan dala karşı bir pull request açın.
-
-Push etme (`gitPush`) ve PR oluşturma (`prCreate`) varsayılan olarak onayınızı istemeye ayarlıdır, bu yüzden her birinden önce bir onay bekleyin. İstem gösterildiğinde bağlı bir onaylayıcı yoksa eylem izin verilmek yerine reddedilir — korumalar başarısız durumda kapalıdır.
-
-PR, ajanın adı altında değil, çalıştırmanın kullandığı token'ın ait olduğu GitHub kimliği altında açılır — kişisel bir token kaydettiyseniz bu kimlik sizsinizdir. Ajanın yazarlığı commit'lerde görünür.
-
-İsterseniz kendiniz de açabilirsiniz: alanın **Kaynak denetimi** panelinde, konuşmanın dalını oluşturma ekranına taşıyan bir **Pull request oluştur** düğmesi bulunur; **Pull request'ler → Yeni PR** ise aynı ekranı boş olarak açar. Bir sonraki öğretici buradan devam eder.
+Bu işi bir pull request olarak istediğinizde, aynı konuşmada ajandan bir tane açmasını isteyin. Ajan, göndermeden önce ve pull request'i açmadan önce tekrar onayınızı ister.
 
 ## Özet
 

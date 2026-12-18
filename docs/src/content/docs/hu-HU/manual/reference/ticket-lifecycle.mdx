@@ -2,25 +2,25 @@
 title: Jegyéletciklus
 description: A jegy mezői, állapotai, átmenetei, kapcsolatai és a módosítások szűk keresztmetszete.
 slug: hu-HU/kezikonyv/referencia/jegyeletciklus
-sourceHash: a1a2da0284f1d87384b7f3b498af011e68d52d45
+sourceHash: ab8ff2af70dedde5755b45c9482a8333f175b2fd
 ---
 
 ## Jegyállapotok
 
-| Állapot      | Tárolt érték   | Leírás                                                 |
-| ------------ | -------------- | ------------------------------------------------------ |
-| `backlog`    | `backlog`      | Rögzítve, de még nincs az aktív sorba beosztályozva    |
-| `open`       | `open`         | Beosztályozva és munkára kész, de még nem kezdődött el |
-| `inProgress` | `inProgress`   | Aktívan dolgoznak rajta                                |
-| `blocked`    | `blocked`      | Elkezdődött, de valami külső dolog blokkolja           |
-| `inReview`   | `inReview`     | A munka kész, átnézésre vár                            |
-| `done`       | `done`         | Sikeresen befejeződött (végállapot)                    |
-| `failed`     | `failed`       | Hibával fejeződött be (végállapot)                     |
-| `cancelled`  | `cancelled`    | Elhagyva (végállapot)                                  |
+| Állapot | Megjelenítve mint | Leírás |
+| ------------ | ----------- | ----------------------------------------------- |
+| `backlog`    | Backlog     | Rögzítve, de még nincs az aktív sorba beosztályozva |
+| `open`       | Teendő       | Beosztályozva és munkára kész, de még nem kezdődött el     |
+| `inProgress` | Folyamatban | Aktívan dolgoznak rajta                           |
+| `blocked`    | Blokkolva     | Elkezdődött, de külső okból blokkolva van       |
+| `inReview`   | Átnézés alatt | A munka kész, átnézésre vár                      |
+| `done`       | Kész        | Sikeresen befejeződött (végállapot)                |
+| `failed`     | Sikertelen      | Hibával fejeződött be (végállapot)               |
+| `cancelled`  | Megszakítva   | Elhagyva (végállapot)                            |
 
 Az állapotértékek camelCase formában tárolódnak (`inProgress`, `inReview`), soha nem `in_progress` alakban. A null tárolt érték `open` értékként értelmeződik; egy ismeretlen érték kivételt dob a kényszerített átalakítás helyett.
 
-A `tryParseLoose` elfogadja az ügynök által megadott álneveket, figyelmen kívül hagyva a kis- és nagybetűket, valamint a `-` / `_` / szóköz karaktereket:
+Az ügynökeszközök ezeket az álneveket fogadják el, figyelmen kívül hagyva a kis- és nagybetűket, valamint a `-` / `_` / szóköz karaktereket:
 
 | Állapot      | Elfogadott álnevek                            |
 | ------------ | --------------------------------------------- |
@@ -34,16 +34,7 @@ A `tryParseLoose` elfogadja az ügynök által megadott álneveket, figyelmen k�
 
 ## Állapotátmenetek
 
-```
-backlog ──→ open ──→ inProgress ──→ inReview ──→ done
-                     │    │           │
-                     │    └──→ failed ┘
-                     └──→ blocked ──→ inProgress
-
-Any non-terminal status ──→ cancelled; inReview ──→ failed
-```
-
-**Ez a gráf csak az ügynököket és az automatizálást köti.** A `TicketWorkflowService.transitionStatus` akkor ellenőrzi, amikor a `force` értéke false — az MCP-eszközök és a reconcilerek esetében. Egy szabálytalan átmenet ott naplózódik és figyelmen kívül marad. A felületen minden felhasználó által kezdeményezett állapotváltozás `force: true` értéket ad át, és teljesen megkerüli a gráfot, így egy ember a jegyet a választó által felsorolt bármely állapotba átmozgathatja (a `failed` kivételével mindegyikbe), beleértve egy végállapot újranyitását is. Az ügynökök a `fail_ticket` hívással jelölik `failed` állapotúnak a jegyet.
+**Ez a gráf csak az ügynököket és az automatizálást köti**: a szabálytalan átmenetet, amelyet egy ügynök-eszköz vagy egy reconciler kezdeményez, a rendszer naplózza és figyelmen kívül hagyja. A felületen egy személy a jegyet a választó által felsorolt bármely állapotba átmozgathatja (a `failed` kivételével mindegyikbe), beleértve egy végállapot újranyitását is. Az ügynökök a `fail_ticket` hívással jelölik `failed` állapotúnak a jegyet.
 
 Egy állapot mindig átléphet önmagába. A végállapotokból nem vezet ki él.
 
@@ -60,10 +51,10 @@ Egy állapot mindig átléphet önmagába. A végállapotokból nem vezet ki él
 
 ## Jegyprioritások
 
-Egész számként tárolódik a Linear natív 0–4 skáláján. Egy ismeretlen érték `none` értékként értelmeződik.
+Egész számként tárolódik a Linear natív 0–4-es skáláján. Egy ismeretlen érték `none` értékként értelmeződik. A `create_ticket` eszköz az egész számot várja.
 
 | Prioritás | Tárolt érték |
-| --------- | ------------ |
+| -------- | --------- |
 | `none`    | `0`          |
 | `urgent`  | `1`          |
 | `high`    | `2`          |
@@ -72,44 +63,37 @@ Egész számként tárolódik a Linear natív 0–4 skáláján. Egy ismeretlen 
 
 ## Jegyszolgáltatók
 
-Egy ismeretlen vagy null tárolt érték `local` értékként értelmeződik.
+A munkaterület jegykezelő szolgáltatója, amelyet a **Beállítások → Munkaterület → Integrációk → Jegykezelés** menüpontban állít be. Egy ismeretlen vagy null tárolt érték `local` értékként értelmeződik.
 
 | Szolgáltató | Állapot                                                  |
-| ----------- | -------------------------------------------------------- |
+| -------- | ------------------------------------------------------ |
 | `local`     | Teljes egészében a munkaterület adatbázisában tárolódik; ez az alapértelmezett |
 | `linear`    | Távoli tulajdonban van, helyben tükrözve                 |
+| `jira`   | Hamarosan érkezik; nem lehet kiválasztani              |
+| `clickup` | Hamarosan érkezik; nem lehet kiválasztani              |
 
-A szinkronizáló adapterek a `packages/cc_infra/lib/src/tickets/sync/` alatt élnek, a
-Linear, a GitHub Issues, a Jira Cloud és a ClickUp számára. A GitHub Issues csak
-szinkronizálóadapter-szállító (`vendorId: github`) — nem `TicketProvider`-érték,
-ezért egy behúzott GitHub issue `originKind: externalSync` és alapértelmezett
-`provider: local` értékkel tárolódik. A szállítóleképezés a `ticket_sync_links`
-táblán él.
+A jegyszinkronizáló adapterek a Linearhez, a GitHub Issues-hoz, a Jira Cloudhoz és a ClickUp-hoz léteznek. A GitHub Issues csak szinkronizálási szállító, nem szolgáltató: egy behúzott GitHub-issue `provider: local` és `originKind: externalSync` értékkel tárolódik.
 
 ## Jegy eredete
 
-A `createTicket` a `manual` értéket írja. Egy szállítói behúzás az `externalSync`
-értéket írja. A delegált gyermekek `manual` értéken maradnak.
-
 | Érték          | Jelentés                                                     |
-| -------------- | ------------------------------------------------------------ |
-| `manual`       | Alapértelmezett a `createTicket` esetében (emberi, ügynök- és delegált sorok) |
-| `externalSync` | A `TicketSyncEngine` állítja be szállítói behúzáskor          |
+| ----------------- | ------------------------------------------------------------ |
+| `manual`          | Alapértelmezett minden létrehozott jegyen (emberi, ügynök- és delegált) |
+| `externalSync`    | Szállítói behúzáskor állítja be                              |
+| `pipelineStep`    | Deklarált; semmi sem írja                                  |
+| `agentDelegation` | Deklarált; semmi sem írja                                  |
+| `recovery`        | Deklarált; semmi sem írja                                  |
 
 ## Jegy mezői
 
-Az aggregátum két szempontot fog át egyetlen soron. A **tükör** (szolgáltató,
-kulcsok, cím, leírás, prioritás, címkék, állapotok, időbélyegek) egy távoli
-szolgáltató gyorsítótára, amelyet egy frissítés teljes egészében újraír. A
-**fedvény** (hozzárendelés, delegálás, tér, szülő, projekt, kapcsolt PR-ek) csak
-a Control Centerben létezik, és egy frissítés soha nem nyúl hozzá.
+A **tükör** (szolgáltató, kulcsok, cím, leírás, prioritás, címkék, állapotok, időbélyegek) egy távoli szolgáltató gyorsítótára, amelyet egy frissítés teljes egészében újraír. A **fedvény** (hozzárendelés, delegálás, tér, szülő, projekt, kapcsolt PR-ek) csak a Control Centerben létezik, és egy frissítés soha nem nyúl hozzá.
 
 | Mező                     | Típus                      | Leírás                                                                                     |
 | ------------------------ | -------------------------- | ------------------------------------------------------------------------------------------ |
 | `id`                     | `String`                   | UUID v4                                                                                    |
 | `workspaceId`            | `String`                   | A tulajdonló munkaterület                                                                  |
 | `provider`               | `TicketProvider`           | A kanonikus adatokat birtokló háttérrendszer (alapértelmezés: `local`)                     |
-| `externalKey`            | `String?`                  | A szolgáltató natív kulcsa (pl. `LIN-123`). A helyi `createTicket` egy *külön* UUID-t ír ide, nem a sor `id` értékét |
+| `externalKey`            | `String?`                  | A szolgáltató natív kulcsa (pl. `LIN-123`). A helyi jegy egy *külön* UUID-t kap itt, nem a sor `id` értékét |
 | `url`                    | `String?`                  | Webes URL a távoli szolgáltatónál                                                          |
 | `title`                  | `String`                   | Rövid összefoglaló; nem lehet üres                                                        |
 | `description`            | `String?`                  | Hosszabb Markdown-törzs                                                                    |
@@ -117,16 +101,16 @@ a Control Centerben létezik, és egy frissítés soha nem nyúl hozzá.
 | `labels`                 | `List<String>`             | Szabad formátumú címkék                                                                    |
 | `status`                 | `TicketStatus`             | Kanonikus, normalizált állapot                                                             |
 | `rawStatus`              | `String?`                  | A távoli szolgáltató natív állapotneve, a veszteségmentes megjelenítés érdekében megtartva  |
-| `externalSyncedAt`       | `DateTime?`                | Az utolsó több szállítós szinkronizálás; az első előtt null. A szállítónkénti leképezés a `ticket_sync_links` táblán él |
-| `parentTicketId`         | `String?`                  | A szülő a delegálási / bontási fában                                                       |
+| `parentTicketId`         | `String?`                  | A szülő a delegálási / bontási fában. A szülő törlése ezt null értékre állítja                           |
 | `projectId`              | `String?`                  | A tulajdonló projekt; soha nem kerül fel távoli rendszerre                                 |
 | `assignedAgentId`        | `String?`                  | A hozzárendelt principal azonosítója (csak metaadat — a hozzárendelés semmit nem indít el) |
 | `assigneeType`           | `PrincipalType`            | Megadja, milyen fajta principalra mutat az `assignedAgentId` — `user` vagy `agent` (alapértelmezés: `agent`) |
 | `createdByType`          | `PrincipalType?`           | A jegyet létrehozó principal fajtája (`user` vagy `agent`); rendszer által létrehozott soroknál null     |
 | `createdById`            | `String?`                  | A létrehozó principal azonosítója                                                          |
-| `assignedTeamId`         | `String?`                  | A hozzárendelt csapat (csak metaadat)                                                      |
+| `assignedTeamId`         | `String?`                  | A hozzárendelt csapat; egy csapat hozzárendelése felébreszti a csapat vezetőjét                          |
 | `delegatedByAgentId`     | `String?`                  | Az ügynök, amely delegálta ezt a jegyet                                                    |
-| `delegationDepth`        | `int`                      | Mélység a delegálási láncban; a gyökér `0`, a rendszer a maximális mélység korlátjához ellenőrzi |
+| `delegatedFromConversationId` | `String?`                  | Az a beszélgetés, amelyben a delegáló ügynök felébred, amikor ez a jegy lezárul                     |
+| `delegationDepth`        | `int`                      | Mélység a delegálási láncban; `0` egy senki által nem delegált jegynél, `1` egy gyökér-delegálásnál |
 | `delegationRootTicketId` | `String?`                  | A delegálási lánc gyökere; gyökérjegynél null                                              |
 | `spaceId`                | `String?`                  | Az a beszélgetés, amelyből a jegy kivált, vagy a delegáló ügynök tere                      |
 | `errorMessage`           | `String?`                  | Akkor kerül beállításra, amikor a `status` értéke `failed`                                 |
@@ -141,7 +125,7 @@ a Control Centerben létezik, és egy frissítés soha nem nyúl hozzá.
 | `updatedAt`              | `DateTime`                 | Az utolsó módosítás (tükörfrissítés vagy fedvényváltozás)                                  |
 | `version`                | `int`                      | Optimalista párhuzamossági számláló, minden módosításkor növekszik                         |
 | `originKind`             | `TicketOriginKind`         | A jegy létrejöttének módja (alapértelmezés: `manual`)                                      |
-| `collaborators`          | `List<TicketCollaborator>` | A repository igény szerint tölti fel                                                       |
+| `collaborators`          | `List<TicketCollaborator>` | Ügynökök és személyek, akik `assignee`, `collaborator` vagy `reviewer` szerepben kapcsolódnak                |
 
 Származtatott: `isTerminal`, `isRemote` (`provider != local`), `isAssignedToUser` és `displayKey` (`externalKey ?? id` — a helyi jegyek ezért a létrehozáskor kapott külön UUID-t jelenítik meg, nem a sor `id` értékét).
 
@@ -155,48 +139,36 @@ A tárolt élek irányított sorok a `ticket_links` táblában:
 | `relatesTo`   | `relates_to`   | Szimmetrikus kapcsolat          |
 | `duplicateOf` | `duplicate_of` | A forrás a cél duplikátuma      |
 
-Az a szókészlet, amelyet a felület és a `ticket_relation` használ, a `TicketRelationKind`, amely egy tárolt élből és abból származik, hogy az alany melyik végponton ül:
+A felület és a `ticket_relation` eszköz kapcsolattípusokban beszél, amelyeket a tárolt élből és abból származtatnak, hogy a jegy melyik végén áll:
 
-| Fajta          | Származtatás                                         |
-| -------------- | ---------------------------------------------------- |
-| `blockedBy`    | Egy `blocks` sor, ahol az alany a cél                |
-| `blocking`     | Egy `blocks` sor, ahol az alany a forrás             |
-| `relatedTo`    | Egy `relates_to` sor (szimmetrikus)                  |
-| `duplicateOf`  | Egy `duplicate_of` sor, ahol az alany a forrás       |
-| `duplicatedBy` | Egy `duplicate_of` sor, ahol az alany a cél          |
-| `subIssueOf`   | A `tickets.parent_ticket_id` az alanyon              |
-| `parentOf`     | A `tickets.parent_ticket_id` a másik jegyen          |
-
-A szülő- és gyermekjegy-kapcsolatok **nem** `ticket_links` sorok — a `tickets.parent_ticket_id` mezőn élnek.
+| Típus | Megjelenítve mint | Származtatva ebből |
+| -------------- | ------------- | ---------------------------------------------------- |
+| `blockedBy`    | Blokkolva ezek által | Egy `blocks` sor, ahol az alany a cél       |
+| `blocking`     | Blokkol      | Egy `blocks` sor, ahol az alany a forrás       |
+| `relatedTo`    | Kapcsolódik       | Egy `relates_to` sor (szimmetrikus)                       |
+| `duplicateOf`  | Ennek a duplikátuma  | Egy `duplicate_of` sor, ahol az alany a forrás       |
+| `duplicatedBy` | Duplikálva ezek által | Egy `duplicate_of` sor, ahol az alany a cél          |
+| `subIssueOf`   | Szülő        | A `parentTicketId` az alanyon                      |
+| `parentOf`     | Alfeladatok    | A `parentTicketId` a másik jegyen                 |
 
 ## Domainesemények
 
-Ez a nyolc osztály a `packages/cc_domain/lib/core/domain/events/ticketing_events.dart` fájlban él. Nincs `TicketStarted`, `TicketDelegated`, `TicketCollaboratorAdded` vagy `ExternalTicketWebhookReceived`.
+| Esemény                   | Kiváltódik, amikor                                  | Pipeline-indító |
+| ------------------------- | -------------------------------------------------- | :--------------: |
+| `TicketCreated`           | Létrejön egy jegy                                  |        ✓         |
+| `TicketAssigned`          | Egy jegyet principalhoz vagy csapathoz rendelnek          |        ✓         |
+| `TicketCompleted`         | A munka sikeresen befejeződik                       |        ✓         |
+| `TicketFailed`            | A munka meghiúsul                                  |        ✓         |
+| `TicketCancelled`         | Egy jegyet megszakítanak                            |        ✓         |
+| `TicketStatusChanged`     | Bármely állapotváltozás                             |        ✓         |
+| `TicketReassigned`        | Egy jegyet újra hozzárendelnek                      |        —         |
+| `TicketDetailsUpdated`    | A cím, a leírás, a prioritás vagy a címkék megváltoznak |        —         |
 
-| Esemény                   | Kiváltódik, amikor                                  |
-| ------------------------- | --------------------------------------------------- |
-| `TicketCreated`           | Létrejön egy jegy                                   |
-| `TicketAssigned`          | Egy jegyet principalhoz vagy csapathoz rendelnek    |
-| `TicketCompleted`         | A munka sikeresen befejeződik                       |
-| `TicketFailed`            | A munka meghiúsul                                   |
-| `TicketCancelled`         | Egy jegyet megszakítanak                            |
-| `TicketStatusChanged`     | Bármely állapotváltozás                             |
-| `TicketReassigned`        | Egy jegyet újra hozzárendelnek                      |
-| `TicketDetailsUpdated`    | A cím, a leírás, a prioritás vagy a címkék megváltoznak |
-
-A `TicketAssigned` audit- és értesítési jelzés, valamint pipeline-eseményindító. Az ügynökhöz rendelés nem indít futtatást — nincs olyan jegykiosztó, amely az `assignedAgentId` mezőt figyelné. A csapathoz rendelés a kivétel: a `TeamRoutingService` kiosztja a csapatvezetőt. Egy közreműködő hozzáadása kiír egy sort, és semmit nem tesz közzé. Egy szállítói webhook a `TicketSyncEngine`-en keresztül, domainesemény nélkül érvényesül.
+Munkatárs hozzáadása nem tesz közzé eseményt, a szállítói webhook pedig esemény nélkül kerül alkalmazásra.
 
 ## Módosítási szűk keresztmetszet
 
-A `TicketWorkflowService` birtokol minden módosítást.
-
-| Mechanizmus             | Részletek                                                                                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Egyetlen szűk keresztmetszet | Minden módosítás a `_mutate` metóduson halad át, amely betölti a sort, és alkalmazás előtt meghívja az `_assertWorkspace` metódust                 |
-| Munkaterület-elszigetelés | Az `_assertWorkspace` `WorkspaceMismatchException` kivételt dob, amikor a betöltött sor `workspaceId` értéke nem egyezik a hívóéval                |
-| Optimalista párhuzamosság | A `_mutate` úgy ír, hogy az `expectedVersion` értéke az éppen beolvasott `version` legyen, és `ConcurrencyConflictException` esetén a friss állapot újraolvasásával próbálkozik újra |
-| Kizárólagos lefoglalás  | `tryCheckout` / `releaseCheckout`; egy második ügynök, amely egy már kivett jegyet próbál kivenni, `CheckoutConflictException` kivételt kap          |
-| Átmenet-őr              | `canTransitionTo`, csak akkor érvényesül, amikor a `force` értéke false                                                                           |
+Egy jegy minden változása a `TicketWorkflowService` szolgáltatáson keresztül történik. Ellenőrzi, hogy a jegy a hívó munkaterületéhez tartozik-e (egyébként `WorkspaceMismatchException`), az éppen beolvasott `version` értékkel ír, és egyidejű változás esetén újrapróbálkozik, az átmeneti gráfot pedig csak akkor alkalmazza, ha a változtatást nem kényszerítik.
 
 ## Lásd még
 

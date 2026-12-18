@@ -20,6 +20,10 @@ String permissionClassLabel(AppLocalizations l, ActionClass action) =>
       ActionClass.workspaceMutation => l.permissionWorkspaceMutation,
       ActionClass.enclosureControl => l.permissionEnclosureControl,
       ActionClass.hostExecution => l.permissionHostExecution,
+      ActionClass.controlPlaneWrite => l.permissionControlPlaneWrite,
+      ActionClass.controlPlaneDelete => l.permissionControlPlaneDelete,
+      ActionClass.automationChange => l.permissionAutomationChange,
+      ActionClass.runStart => l.permissionRunStart,
     };
 
 String permissionDecisionLabel(AppLocalizations l, ActionDecision decision) =>

@@ -161,6 +161,10 @@ void main() {
       final row = tester.getRect(find.byType(_TrailingField));
       final note = tester.getTopLeft(find.text('Rotates on save'));
       expect(note.dx, equals(row.right - 200));
+      // Straight under it, not below the whole row.
+      final control = tester.getRect(find.byKey(const Key('control')));
+      expect(control.right, equals(row.right));
+      expect(note.dy - control.bottom, equals(AppSpacing.xs));
     });
 
     testWidgets('a capped control without the flag stays by the label', (

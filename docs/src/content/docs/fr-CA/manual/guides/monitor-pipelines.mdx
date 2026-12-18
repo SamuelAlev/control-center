@@ -2,175 +2,58 @@
 title: Surveiller les exécutions de pipeline
 description: Traitez la file d’attente des exécutions, lisez le graphe et le panneau d’étape d’une exécution et repartez d’une étape échouée ou bloquée.
 slug: fr-CA/manuel/guides/surveiller-pipelines
-sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
+sourceHash: 5a075274547e61600db20798be85b15659850540
 ---
 
-Cette page couvre tout ce qui vient après le démarrage d’une exécution : la
-trouver, lire ce que chaque étape a fait et remettre en marche une exécution
-échouée. Pour en lancer une, voir
-[Exécuter un pipeline manuellement](/fr-CA/manuel/guides/executer-pipeline/).
+Pour démarrer une exécution, voir [Exécuter un pipeline manuellement](/fr-CA/manuel/guides/executer-pipeline/).
 
 ## Trouver une exécution
 
-1. Cliquez sur **Pipelines** dans la barre latérale de l’espace de travail.
-   L’écran affiché est la file d’attente des exécutions de l’espace de travail —
-   toutes les exécutions, de la plus récente à la plus ancienne.
-2. Utilisez la barre latérale gauche pour filtrer. Il y a exactement trois
-   filtres, chacun avec un compteur en direct : **Tous**, **Running**,
-   **Failed**.
-3. Parcourez le tableau avec <kbd>↑</kbd>/<kbd>↓</kbd> (ou
-   <kbd>j</kbd>/<kbd>k</kbd>) et appuyez sur <kbd>Enter</kbd> pour ouvrir
-   l’exécution ciblée. Cliquer sur une ligne fait la même chose.
+1. Cliquez sur **Pipelines** dans la barre latérale de l’espace de travail. Elle affiche toutes les exécutions de l’espace de travail, de la plus récente à la plus ancienne.
+2. Filtrez avec **Tout**, **Running** ou **Failed** dans la colonne de gauche.
+3. Parcourez le tableau avec <kbd>↑</kbd>/<kbd>↓</kbd> (ou <kbd>j</kbd>/<kbd>k</kbd>) et appuyez sur <kbd>Enter</kbd> pour ouvrir l’exécution ciblée, ou cliquez sur une ligne.
 
-Chaque ligne affiche une icône indiquant comment l’exécution a démarré (un
-triangle de lecture pour un lancement manuel; une icône de fichier pour une
-surveillance du graphe de code; sinon le déclencheur automatique). L’infobulle
-nomme le déclencheur — **Manuel**, **PR publiée**, **Modification de fichier**,
-etc. — et, pour une exécution de surveillance, les fichiers modifiés. Viennent
-ensuite le nom du pipeline, un badge d’état, la durée active (ou la position
-dans la file d’attente pour une exécution `queued`) et depuis combien de temps
-cette tentative a commencé. La durée active exclut les pauses entre un arrêt et
-un redémarrage; ce n’est donc pas le temps réel écoulé.
+Survolez l’icône au début d’une ligne pour voir ce qui a lancé l’exécution. Une exécution en file d’attente affiche sa place dans la file au lieu d’une durée.
 
-Il n’existe aucun filtre pour les exécutions terminées, suspendues ou annulées,
-aucun filtre par modèle, aucune fenêtre temporelle et aucune vue d’historique
-des exécutions par modèle. Pour comparer les exécutions d’un même modèle, il
-faut parcourir la file d’attente à la recherche de son nom.
+## Consulter l’exécution
 
-## Lire le détail d’une exécution
+Le haut de la page d’une exécution affiche son heure de début, sa durée active, la progression des étapes (« 3 sur 7 étapes »), l’étape où elle a échoué et la raison, ainsi que **Réessayer** et **Supprimer**. Une fois qu’une exécution a été relancée, le bouton en forme d’horloge à côté liste ses tentatives ; choisissez-en une pour voir l’exécution telle que cette tentative l’a laissée, et **Dernière tentative** pour revenir.
 
-La page d’une exécution comporte deux parties superposées.
+Plus bas, le graphe affiche le statut et la durée de chaque étape, ainsi que le coût de ses agents jusqu’à présent. Sélectionnez une étape pour ouvrir son panneau :
 
-**Le bandeau de métadonnées** porte l’heure de départ, la durée active, la
-progression des étapes (« 3 sur 7 étapes »), un résumé d’échec nommant l’étape
-qui a échoué et la raison, ainsi que les actions **Réessayer** et **Supprimer**.
-Une fois qu’une exécution a été réessayée, le bouton horloge à côté d’elles
-liste ses tentatives, de la plus récente à la plus ancienne, chacune avec son
-issue, l’heure de son départ et sa durée active. Choisissez une tentative
-antérieure pour voir la page telle que cette tentative l’a laissée : chaque
-étape affiche l’essai qui lui correspondait pendant cette tentative, une étape
-atteinte pour la première fois par une tentative ultérieure n’est pas dessinée
-comme exécutée, et les coûts sont masqués. **Dernière tentative** revient à
-l’exécution telle qu’elle est. Les tentatives faites avant la création de cet
-enregistrement ne sont pas listées.
+- Un encadré **Erreur** lorsque l’étape a échoué, ou **Skipped** avec la raison.
+- **Démarré**, **Terminé**, **Durée** et, après une nouvelle tentative, **Tentatives précédentes**.
+- **Entrée** et **Sortie**. Pour une étape d’agent, **Sortie** est ce que l’agent a soumis avec `submit_output` ; pour une étape bash, la sortie standard du script.
+- **Activité de l’agent** : une carte par exécution d’agent, avec son statut, son coût et une transcription en direct de son raisonnement, de ses appels d’outils et de ses réponses.
 
-**Le canevas du graphe** dessine le modèle avec le statut en direct et la durée
-de chaque nœud. Un nœud dont l’étape a lancé des agents affiche aussi leur coût
-jusqu’ici, et le chiffre se met à jour pendant que l’étape s’exécute.
-Sélectionner un nœud ouvre son panneau d’étape, qui liste les tentatives
-antérieures d’une étape réessayée.
-
-### Statuts des exécutions et des étapes
-
-| Statut                  | Signification                                     |
-| ----------------------- | ------------------------------------------------- |
-| **Pending**             | Créée, pas encore démarrée                        |
-| **En file d’attente**   | Admise mais retenue : le plafond d’exécutions parallèles de ce modèle est atteint; aucune ligne d’étape encore |
-| **Running**             | En cours d’exécution                              |
-| **Suspended**           | En attente d’un élément externe — normal, pas bloquée |
-| **Completed**           | Terminée avec succès                              |
-| **Failed**              | Terminée par une erreur                           |
-| **Cancelled**           | Arrêtée par un utilisateur ou par le système      |
-
-Les étapes ont ces statuts, moins **En file d’attente**, plus **Skipped**, pour
-une branche qu’un routeur n’a pas empruntée (et ses descendants désormais
-inaccessibles).
-
-**Suspended** est le statut dans lequel une étape d’agent passe la majeure
-partie de sa vie : un agent lancé ou une porte d’approbation retient l’étape
-jusqu’à ce que son travail aboutisse. Deux filets de sécurité du moteur font
-échouer toute l’exécution plutôt que de la reprendre : une étape suspendue
-depuis plus de 24 heures (`extras.awaitApproval` — le corps
-`orchestration.awaitApproval` — est exempté; `human.gate` ne l’est pas) et une
-étape non idempotente qui était en cours d’exécution quand le serveur s’est
-arrêté.
-
-Une étape **Pursue a goal** est aussi exemptée du filet de sécurité de 24 heures : elle reste suspendue pendant que son objectif travaille, et sa page renvoie vers l’objectif. Une exécution entière peut aussi être **Suspended** parce que son orchestration a atteint son plafond de coût ; la page de l’exécution affiche alors ce qui a été dépensé sur le plafond et, pour le demandeur de l’exécution, **Relever le plafond**.
-
-## Inspecter une étape
-
-Sélectionnez un nœud sur le canevas. Le panneau d’étape affiche, dans l’ordre :
-
-- Un encadré **Erreur** lorsque l’étape a échoué, ou un encadré **Ignoré** avec
-  la raison lorsqu’elle a été ignorée.
-- **Démarré**, **Terminé** et la durée.
-- **Branche** — l’index de branche, pour les branches parallèles.
-- **Voir la conversation** — saute à la conversation dans laquelle l’étape s’est
-  exécutée. Les conversations de pipeline sont masquées dans la barre latérale;
-  c’est donc le seul moyen d’y accéder.
-- **Entrée** et **Sortie**, en JSON repliable.
-- **Activité de l’agent** — une tuile par exécution d’agent lancée par l’étape,
-  avec son statut, son résumé, sa durée et son coût.
-
-Pour une étape d’agent, **Sortie** est la charge utile structurée que l’agent a
-soumise avec `submit_output`, et non sa prose. La trace de raisonnement se trouve
-dans **Activité de l’agent** et dans la conversation derrière
-**Voir la conversation**.
-
-Pour une étape bash, **Sortie** est le stdout tronqué que le script a écrit à la
-sortie 0. Une sortie avec un code non nul fait échouer l’étape, avec la fin de
-stderr comme message d’erreur.
+**Suspended** est normal : une étape d’agent ou une porte d’approbation attend là jusqu’à ce que son travail aboutisse. Une étape suspendue depuis plus de 24 heures fait échouer l’exécution, sauf une approbation d’orchestration ou une étape **Pursue a goal**, qui renvoie à son objectif par **Ouvrir l'objectif**. Une exécution retenue au plafond de coûts de son orchestration affiche ce qu’elle a dépensé ; la personne pour laquelle elle agit peut appuyer sur **Relever le plafond**. Consultez [Étapes de pipeline](/fr-CA/manuel/reference/etapes-de-pipeline/) pour chaque statut qu’une étape peut prendre.
 
 ## Récupérer une exécution échouée
 
-1. Lisez le résumé d’échec du bandeau de métadonnées; il nomme l’étape qui a
-   échoué. L’encadré **Erreur** du panneau d’étape contient le message.
-2. Vérifiez l’**Entrée** de l’étape — une clé d’état manquante ou mal
-   orthographiée est la cause la plus fréquente. Une étape d’agent à prompt
-   échoue d’emblée et nomme les espaces réservés non résolus; une étape bash les
-   remplace par des chaînes vides et s’exécute quand même, ce qui se manifeste
-   généralement une étape plus loin.
-3. Pour une étape d’agent, ouvrez **Voir la conversation** et lisez ce que
-   l’agent a réellement fait.
-4. Appuyez sur **Réessayer** dans le bandeau de métadonnées. Les étapes
-   **Completed** et **Skipped** conservent leurs sorties; tout le reste est supprimé et
-   réexécuté, et l’exécution repasse à **Running**. Le compteur de durée repart pour
-   cette tentative, et la tentative que vous avez réessayée reste dans le menu
-   des tentatives.
+1. Lisez l’échec sur la page de l’exécution et l’encadré **Erreur** de l’étape.
+2. Vérifiez l’**Entrée** de l’étape. Une clé d’état mal orthographiée ou manquante est la cause la plus fréquente : une étape à prompt échoue et nomme les espaces réservés non résolus, tandis qu’une étape bash s’exécute avec eux vides.
+3. Pour une étape d’agent, consultez son **Activité de l’agent**.
+4. Corrigez le pipeline au besoin, puis appuyez sur **Réessayer**. Les étapes terminées et ignorées conservent leurs sorties ; les autres s’exécutent à nouveau.
 
-Causes fréquentes à vérifier en premier :
+**Réessayer** n’apparaît que sur une exécution échouée ou annulée. Causes courantes :
 
-- **Délai d’expiration** — l’étape a dépassé son **Délai d’expiration (ms)**.
-  Rappelez-vous que le champ est en millisecondes.
-- **Erreur de script** — la commande bash s’est terminée avec un code non nul,
-  ou `bash` ne se trouve pas dans le `PATH` de l’hôte du serveur.
-- **Validation de schéma** — la charge utile `submit_output` de l’agent ne
-  satisfaisait pas le schéma de sortie de l’étape.
-- **Espace réservé non résolu** — un `{{key}}` référencé par une étape d’agent à
-  prompt n’a jamais été écrit en amont. L’erreur nomme chaque clé non résolue.
-- **Corps non enregistré** — une étape dont la clé de corps n’est pas enregistrée
-  avertit au chargement du modèle, puis ne s’exécute tout simplement jamais.
+- **Délai d’expiration** : l’étape a dépassé son **Délai d’expiration (ms)**, exprimé en millisecondes.
+- **Erreur de script** : la commande bash s’est terminée avec un code non nul, ou `bash` ne se trouve pas dans le `PATH` du serveur.
+- **Validation de schéma** : la sortie de l’agent ne correspondait pas au **Schéma de sortie (JSON)** de l’étape.
+- **Pas de place** : une étape d’agent n’avait aucun espace où travailler ; ajoutez un nœud **Open conversation** avant elle.
 
-:::caution[Réessayer ne fonctionne que sur une exécution échouée ou annulée]
-Le bouton **Réessayer** n’apparaît que lorsque l’exécution est `failed` ou
-`cancelled`. Le moteur retourne immédiatement pour tout autre statut.
-:::
+## Arrêter une exécution
 
-## Arrêter une étape bloquée
-
-Sélectionnez l’étape en cours d’exécution et appuyez sur le bouton
-**Arrêter l’exécution** dans l’en-tête du panneau d’étape. Cela tue le processus
-de l’étape, marque l’étape comme **Failed** et fait donc échouer toute
-l’exécution — chaque branche sœur ouverte est fermée avec elle.
-
-Il n’existe aucun contrôle d’annulation d’exécution sur cet écran.
-`pipeline.cancel` existe comme opération RPC et le moteur l’implémente, mais rien
-dans l’interface des pipelines ne l’appelle; **Arrêter l’exécution** sur une
-étape, ou **Supprimer** sur l’exécution, sont les seuls gestes d’arrêt
-disponibles.
+Il n’y a aucun bouton d’annulation. Sélectionnez l’étape en cours d’exécution et appuyez sur **Arrêter l'exécution** dans son panneau : l’étape échoue, et l’exécution aussi. **Supprimer** retire l’exécution.
 
 ## Suivre les coûts
 
-Le coût est indiqué par étape, sur le nœud de l’étape dans le graphe et sur
-chaque tuile sous **Activité de l’agent**. Le chiffre d’une étape couvre toutes
-ses tentatives. Il n’y a pas de total d’exécution sur la page de détail ni de
-colonne de coût dans la file d’attente des exécutions; comparer le coût de deux
-exécutions revient donc à additionner leurs étapes.
+Chaque étape du graphe affiche son coût, nouvelles tentatives comprises, et chaque carte **Activité de l’agent** affiche le coût de son exécution. Le tableau des exécutions n’a pas de colonne de coût.
 
 ## Guides connexes
 
 - [Exécuter un pipeline manuellement](/fr-CA/manuel/guides/executer-pipeline/)
-- [Créer un modèle de pipeline](/fr-CA/manuel/guides/creer-pipeline/)
+- [Créer un pipeline](/fr-CA/manuel/guides/creer-pipeline/)
 - [Gérer les coûts](/fr-CA/manuel/guides/gerer-couts/)
 - [Types d’étapes de pipeline](/fr-CA/manuel/reference/etapes-de-pipeline/)
 

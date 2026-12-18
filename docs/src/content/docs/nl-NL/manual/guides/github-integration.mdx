@@ -2,7 +2,7 @@
 title: GitHub-integratie instellen
 description: Meld je aan bij GitHub zodat het PR-oppervlak, reporegistratie en agentruns werken.
 slug: nl-NL/handleiding/gidsen/github-integratie
-sourceHash: 91d84087032851980fe1171c96b80e5d4dec668f
+sourceHash: 265d42fe990c85b0b684b153516e29bcc51a1532
 ---
 
 Deze gids behandelt de GitHub-specifieke delen van de installatie. GitHub is een
@@ -18,14 +18,6 @@ gebruikt.
   App (zie [De GitHub App maken](/nl-NL/handleiding/gidsen/github-app/)), ofwel
   via Control Center Connect, gekozen door de servereigenaar in **Instellingen →
   Server → Single sign-on**
-
-:::note[Inloggegevens staan op de server, aan jou gekoppeld]
-Er wordt niets opgeslagen op de machine waarop je typt. Je GitHub-aanmelding
-wordt vastgehouden door je `cc_server`, gekoppeld aan je gebruikers-id, en elk
-apparaat waarmee je je aanmeldt gebruikt die: desktop, web en telefoon. Een ander
-lid van dezelfde server kan hem niet gebruiken, en zich aanmelden doet ieder voor
-zich.
-:::
 
 ## Inloggen bij GitHub
 
@@ -60,74 +52,53 @@ Control Center volgt GitHubs eigen onderscheid tussen handelen **als persoon** e
 
 | Wat er gebeurt                                                               | Zichtbaar op GitHub als                             |
 | ---------------------------------------------------------------------------- | --------------------------------------------------- |
-| Alles wat je zelf doet: reageren, reviewen, goedkeuren, mergen, reviewers aanvragen | **Jij**. GitHub markeert een reactie in het gesprek als gemaakt met de Control Center-app; een review en de inline reacties daarvan dragen geen zodanige markering |
-| AI-review, antwoorden en reacties van agenten in PR-gesprekken, labels, pipeline- en botwerk | **De Control Center-bot**. Op de gedeelde Connect-app is een review alleen van de bot voor een installatie die de Connect-beheerder heeft opgenomen; anders wordt hij getoond als de verantwoordelijke persoon |
+| Alles wat je zelf doet: reageren, reviewen, goedkeuren, mergen, reviewers aanvragen | **Jij** |
+| AI-review, antwoorden en reacties van agenten in PR-gesprekken, labels, pipeline- en botwerk | **De Control Center-bot**. Botantwoorden die namens iemand handelen beginnen met **Control Center (for @login)** |
 | Een pull request die een agent voor jou opent, zijn wijzigingen aan de titel of beschrijving van die pull request, zijn pushes en zijn commits   | **Jij**. Control Center wordt als mede-auteur vermeld wanneer co-auteurvermelding aan staat |
 | Werk waar niemand om heeft gevraagd (schema's, webhooks)                     | **De Control Center-bot**, ook als auteur van zijn commits. Op Control Center Connect pusht of opent hij nooit een pull request |
 
 - **Alles wat jij doet** draait op **jouw** aanmelding en niets anders. Ben je niet aangemeld, dan vraagt de app je aan te melden. Geen ander inloggegeven springt voor je in
-- **Botwerk** krijgt een token voor één repository tegelijk, beperkt tot wat een verantwoordelijk lid daar mag doen: het lid dat het vroeg, anders de eigenaar van de werkruimte. Een lid dat niet mag pushen, beperkt het token tot lezen. Botantwoorden die namens iemand handelen beginnen met **Control Center (for @login)**
-- **Agenten openen pull requests via Control Center**, nooit vanuit hun sandbox, dus de pull request is van jou en de regels van GitHub zelf beletten je hem goed te keuren. Control Center weigert ook een goedkeuring van de persoon die de agent erom vroeg en van de auteur van de pull request. Bij een geplande of webhook-run gaat dat om elke beheerder die de trigger heeft ingeschakeld of de pipeline heeft bewerkt terwijl die actief was. Iemand anders moet reviewen. Als Control Center niet kan bevestigen wie de pull request heeft geopend, of welk account op de forge van jou is, weigert het en vraagt het je het opnieuw te proberen
-- **Agenten reageren ook via Control Center.** Het GitHub-token dat een run van een agent krijgt, kan alleen lezen. Wanneer een agent reageert op de pull request waaraan hij werkt, plaatst Control Center de reactie als de bot, beginnend met **Control Center (for @login)** wanneer iemand de run heeft gevraagd. Een agent kan alleen reageren op een pull request in dezelfde repository (geen fork) waarvan de laatste commit door de agent is gepusht of die de huidige commit van de branch van de ruimte is. @-vermeldingen in de reactie van een agent melden niemand. Een agent kan ook de titel of beschrijving van zijn eigen pull request wijzigen zolang die open is. Die wijziging gebeurt op dezelfde manier als waarop de pull request is geopend (onder jouw naam, wanneer je om de run hebt gevraagd) en vraagt standaard eerst om goedkeuring. De beschrijving van een pull request behoudt haar @-vermeldingen, zowel wanneer de agent de pull request opent als wanneer hij de beschrijving bewerkt, zodat de genoemde personen een melding krijgen
-- **Op Control Center Connect pusht en opent de bot nooit pull requests.** Pushen, een branch maken of een pull request openen vereist daar een persoon die erom heeft gevraagd, en draait onder de aanmelding van die persoon. Een geplande of webhook-run die probeert te pushen, stopt met een melding die dat zegt. Wil je dat onbemande runs kunnen pushen, geef de werkruimte dan een eigen GitHub App onder **Instellingen**
-- **Wat de Connect-bot kan.** Met de gedeelde Connect-app plaatst de bot reacties, labels en reacties. Hij plaatst een review (een AI-review, reviewopmerkingen, reviewerverzoeken) alleen wanneer de Connect-beheerder de installatie van deze server heeft opgenomen. Anders gaat de review uit onder de eigen aanmelding van de verantwoordelijke persoon en verschijnt hij onder zijn naam. De bot opent, bewerkt, sluit of hernoemt nooit een pull request, verwerpt geen review van een ander, en bewerkt of verwijdert geen reactie; daarvoor is een persoon nodig die erom heeft gevraagd, met zijn eigen aanmelding. Connect koppelt de installatie van je organisatie niet aan één Control Center-server: elke server waar een lid dat naar een repository kan pushen zich via Connect heeft aangemeld, kan het reactietoken van de bot voor die repository krijgen.
-- **Een server of werkruimte met een eigen GitHub-app** houdt de bot voor alles hierboven, ook de reviews.
+- **Botwerk** krijgt een token voor één repository tegelijk, beperkt tot wat een verantwoordelijk lid daar mag doen: het lid dat het vroeg, anders de eigenaar van de werkruimte. Een lid dat niet mag pushen, beperkt het token tot lezen.
+- **Een pull request die een agent voor je heeft geopend, is van jou**, dus noch jij noch de persoon die erom vroeg kan het goedkeuren. Iemand anders moet het reviewen
 - **Alleen een gepubliceerde AI-review keurt** een pull request goed: de bot keurt goed wanneer de review Ship zegt, en nooit een pull request dat een agent heeft geopend. Geen enkele andere automatisering keurt goed
-
-Wanneer je een repo koppelt, controleert Control Center of je account hem kan zien, en waarschuwt het als de GitHub-app niet is geïnstalleerd op de organisatie van de repo of de repo niet bevat, met een link om dat op te lossen. Koppelen en ontkoppelen vereist een werkruimtebeheerder, en een checkout buiten de eigen opslag van de werkruimte kan alleen de serverbeheerder koppelen; zie [Repos toevoegen aan een werkruimte](/nl-NL/handleiding/gidsen/repos-toevoegen/).
-
-De koppeling volgt het permanente GitHub-id van de repository, dus een hernoeming of overdracht vraagt niets van jou. Als het pad later een andere repository aanduidt, stuurt Control Center er niets meer naartoe en toont het een melding totdat een werkruimtebeheerder op **Opnieuw koppelen** klikt.
+- **Op de gedeelde Connect-app** plaatst de bot reacties, zet hij labels en reageert hij met emoji, maar plaatst hij alleen reviews voor installaties die de Connect-beheerder heeft opgenomen, en pusht of opent hij nooit een pull request. Wil je dat onbeheerde runs kunnen pushen, geef de werkruimte dan een eigen GitHub-app. Zie [De gedeelde bot](/nl-NL/handleiding/referentie/connect/#de-gedeelde-bot)
 
 Code van een repository openen (bestanden, diffs, zoeken, een terminal) vereist zowel de grant in de werkruimte als een GitHub-aanmelding van jou die hem kan lezen. Werkruimtebeheerders volgen dezelfde regel; alleen de serverbeheerder is vrijgesteld.
 
-## Wat de integratie je oplevert
-
-| Functie                    | Hoe                                                                                                            |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| PR-lijst en -detail        | De GitHub REST API, vanaf de server, op je eigen aanmelding                                                    |
-| Check-runs                 | De GitHub Checks API                                                                                           |
-| Review publiceren          | Een door de gebruiker gestarte stap die je review namens jou op de PR plaatst                                   |
-| Reporegistratie            | Een checkout wordt geaccepteerd als zijn `origin`-remote naar github.com wijst, of naar gitlab.com / bitbucket.org |
-| GitHub-toegang voor agenten | Binnen een run haalt `git fetch` de repositories waar de run mee werkt op via Control Center, met een token met alleen leesrechten dat de run nooit bezit. `gh` leest ze via een token met alleen leesrechten dat Control Center uitgeeft wanneer erom wordt gevraagd en intrekt zodra de run eindigt. Pushes, pull requests, wijzigingen daaraan en opmerkingen lopen via Control Center |
-| Meldingspings              | Een poll aan de serverkant van je GitHub-meldingspostvak levert "Vermeld in een pull request" en "Review aangevraagd" op |
-| Gebruikersprofielen        | Profielkaarten bij hover en PR-filtering per auteur                                                            |
-
-Sommige paden gebruiken de GraphQL API in plaats van REST waar dat goedkoper is:
-branchactiviteit voor de picker bij het opstellen van een PR en de actuele
-reviewstatus die bepaalt of een melding "Review aangevraagd" nog openstaat.
+Control Center pollt ook je GitHub-meldingen, zodat een vermelding in een pull request of een reviewverzoek je als ping bereikt.
 
 ## Houd GitHub-storingen in de gaten
 
-De titelbalk toont een statuschip wanneer een provider in de problemen zit, voor
-GitHub, Claude, OpenAI en Kimi. **Hij blijft verborgen zolang alles gezond is**:
-aanwezigheid meldt een storing, niet het uitblijven ervan.
-
-Klik op de chip om een flyout te openen met de status van elke provider en een
-knop om te vernieuwen. De statussen vernieuwen vanzelf elke twee minuten.
+De titelbalk toont een statuschip wanneer GitHub, Claude, OpenAI of Kimi storingen melden op hun statuspagina's; het is verborgen zolang alles gezond is. Klik erop om de status van elke provider te zien.
 
 ## Weet hoe agenten op GitHub handelen
 
-- Een agent die in een GitHub-worktree werkt, krijgt een token voor die ene repository. Het kan alleen de code, issues en pull requests lezen. Reacties lopen via Control Center, zoals hierboven beschreven. Een push loopt via Control Center, dat de regel **Naar een remote pushen** raadpleegt en hem daarna doorstuurt met een schrijftoken dat de agent nooit in handen heeft. Zie
-  [Sandboxbeleid configureren](/nl-NL/handleiding/gidsen/sandboxbeleid/)
-- Werk dat je zelf start, wordt als jezelf gecommit. Wanneer je een agent om iets vraagt, of in de IDE commit, ben jij de auteur en committer, onder een adres dat je forge heeft geverifieerd: je GitHub-noreply-adres uit je GitHub-aanmelding, of op GitLab en Bitbucket het e-mailadres dat je aanmelding daar meldt. Je Git-identiteit van de werkruimte wordt alleen gebruikt voor een commit die je met de hand maakt in een repository waar geen forge een adres van jou bevestigt. Als je niet bij die forge bent aangemeld, zijn de commits van een agent in plaats daarvan van de bot, en zeggen de notities van de run dat zo.
-- Werk waar niemand om heeft gevraagd, wordt als de bot gecommit. Een geplande of webhook-run commit als de GitHub App van de werkruimte (`<app>[bot]`, met zijn GitHub-noreply-adres), of als `Control Center <hi@usectrl.dev>` wanneer er geen GitHub App is of de repo op GitLab of Bitbucket staat
-- **Control Center als co-auteur vermelden** (**Instellingen** → **Jij** → **Commits**) voegt een `Co-Authored-By:`-trailer toe voor de andere partij: Control Center bij je eigen commits, en bij de commits van de bot elke persoon die de trigger achter de run heeft ingeschakeld. Hij staat aan tenzij je hem uitzet. Een werkruimtebeheerder kan dat voor iedereen bepalen met **Co-auteurvermelding** onder **Instellingen** → **Werkruimte** → **Algemeen**; je eigen keuze wordt dan wel opgeslagen, maar geldt niet in die werkruimte. De eigen auteursvermelding van Claude Code is altijd uitgeschakeld
-- Je commits kunnen worden ondertekend. Kies onder **Geverifieerde commits** in **Instellingen** → **Jij** → **Commits** **Ondertekeningssleutel aanmaken** en voeg het publieke deel toe aan je GitHub- of GitLab-account als ondertekeningssleutel; vanaf dan worden de commits van runs die je vraagt, en de commits die je in de IDE maakt, als geverifieerd getoond. Het private deel blijft op je server, dus wie die server beheert, kan commits als jou ondertekenen zolang de sleutel op je account staat, en op GitHub blijft een commit die al als geverifieerd wordt getoond, geverifieerd nadat je de sleutel verwijdert. Bitbucket kent geen sleutel die alleen voor ondertekening dient: voeg de sleutel daar niet toe, en commits op Bitbucket worden niet ondertekend. Commits van de bot worden nooit ondertekend
-- Commits die je maakt in het paneel **Broncodebeheer** van de IDE slaan de Git-hooks van de repository over, zoals `git commit --no-verify` doet, en de Git van de server negeert credential helpers, editors, externe diff-tools en ondertekenaars die de repository instelt: hij draait Git op zijn eigen machine, in een worktree die een agent of een pull request kan wijzigen. Zie [Committen en pushen vanuit Broncodebeheer](/nl-NL/handleiding/gidsen/pr-reviewen-en-mergen/#commit-en-push-vanuit-broncodebeheer)
-- Elke commit die een agent pusht, wordt eerst gecontroleerd, ook de lagen die `stack_publish` voor een stack pusht. Een push die iemand anders noemt, een vermelding laat vallen of leent, een sign-off toevoegt, of niet ondertekend is zoals je instellingen dat vragen, wordt geweigerd. Commits die je zelf vanuit de IDE pusht, zijn van jou en worden niet op deze manier gecontroleerd
-- Een terminal die je op een rig opent, krijgt je eigen aanmelding, beperkt tot
-  die ene repository, dus pushes daar zijn van jou
+- Een agent die in een GitHub-worktree werkt, krijgt een token voor die ene repository. Het kan alleen de code, issues en pull requests lezen. Pushes, pull requests en reacties lopen via Control Center, dat de regel **Naar een remote pushen** raadpleegt voordat er wordt gepusht. Zie [Sandboxbeleid configureren](/nl-NL/handleiding/gidsen/sandboxbeleid/)
+- Een agent kan alleen op zijn eigen open pull request reageren en de titel of beschrijving ervan wijzigen. @-vermeldingen in zijn reacties informeren niemand
 - Als er geen token kan worden uitgegeven (niemand die verantwoordelijk is, is
   aangemeld, de app is niet geïnstalleerd bij de eigenaar, of de installatie is
   opgeschort), vermeldt het commando dat erom vroeg waarom. Er zijn
   geen reserve-inloggegevens
 
+## Commit-vermelding en ondertekening instellen
+
+Werk dat je start, vanuit een chat, een pipeline die je draait of de editor, wordt gecommit als jij, onder het e-mailadres dat GitHub voor je aanmelding heeft geverifieerd. Geplande en webhook-runs committen als de bot en worden nooit ondertekend. Totdat je in een werkruimte bij een forge bent aangemeld, committen je runs daar als de bot.
+
+1. Ga naar **Instellingen → Jij → Commits**
+2. Laat **Control Center als co-auteur vermelden** aan staan, of zet het uit. Een werkruimtebeheerder kan dit voor iedereen bepalen met **Co-auteurvermelding** in **Instellingen → Werkruimte → Algemeen**
+3. Om GitHub je commits als geverifieerd te laten tonen, kies je **Ondertekeningssleutel aanmaken** onder **Geverifieerde commits**, kopieer je de publieke sleutel en voeg je die toe op GitHub onder **Settings → SSH and GPG keys → New SSH key** met **Key type** ingesteld op **Signing Key**. Op GitLab voeg je die toe onder **Preferences → SSH Keys** met **Usage type** ingesteld op **Signing**. Voeg hem niet toe aan Bitbucket, waar een SSH-sleutel ook een aanmelding is
+
+:::caution
+De privésleutel blijft op de server, dus wie de server beheert, kan commits als jou ondertekenen zolang de sleutel op je forge-account staat. **Sleutel verwijderen** stopt het ondertekenen meteen.
+:::
+
+Control Center weigert een push van een agent waarvan de commits iemand anders noemen of niet ondertekend zijn zoals je instellingen voorschrijven. De naam en het e-mailadres die worden gebruikt waar geen forge voor je instaat, worden per werkruimte ingesteld; zie [Je profiel voor deze werkruimte instellen](/nl-NL/handleiding/gidsen/leden-beheren/#je-profiel-instellen-voor-deze-werkruimte). Commits die in het paneel **Broncodebeheer** worden gemaakt, slaan de Git-hooks van de repository over; zie [Committen en pushen vanuit Broncodebeheer](/nl-NL/handleiding/gidsen/pr-reviewen-en-mergen/#commit-en-push-vanuit-broncodebeheer).
+
+## Het profiel van een persoon of team openen
+
+Klik in de app op de avatar of naam van een GitHub-gebruiker om zijn profiel te openen (`/users/<login>`). Dat toont wie hij is, zijn organisaties, een jaar aan bijdragen en elke pull request van hem in de repo's van deze werkruimte, open, gemerged of gesloten, met zoeken. Een team dat als reviewer is gevraagd, opent een teamprofiel (`/teams/<org>/<team>`) met zijn leden en hun pull requests. Als je met de muis op een naam staat, verschijnt een korte kaart. **Vernieuwen** laadt de pagina opnieuw van GitHub. Het opdrachtpalet toont de leden van je organisatie onder **Organization members**.
+
 ## Problemen oplossen
-
-### De PR-lijst is leeg en zegt dat GitHub niet is verbonden
-
-Je bent op deze server niet bij GitHub aangemeld. Klik op **Inloggen bij GitHub**
-onder **Instellingen → Jij → Profiel → Codehosting**. Repos op andere forges blijven onaangetast.
 
 ### De rij GitHub zegt dat aanmelden op deze server niet is ingesteld
 
@@ -155,38 +126,15 @@ De servereigenaar heeft de Connect-sleutel van de server vervangen of is van
 Connect-server gewisseld, of de gegevensmap is op een andere machine hersteld.
 Aanmeldingen via Connect zijn gebonden aan de server die ze heeft gemaakt.
 
-### Een repo toevoegen wordt geweigerd
-
-Registratie vereist alle drie: het pad ligt binnen een git-worktree, er is een
-`origin`-remote, en die remote wijst naar een ondersteunde forge (github.com,
-gitlab.com of bitbucket.org). De `origin` moet de repository zijn die je koppelt, en een map buiten de eigen opslag van de werkruimte kan alleen de serverbeheerder koppelen. Zie [Repos toevoegen aan een werkruimte](/nl-NL/handleiding/gidsen/repos-toevoegen/).
-
-### Ik heb een grant, maar de repository zegt dat mijn account hem niet kan lezen
-
-Je GitHub-account kan die repository niet lezen, dus de code blijft voor jou gesloten, ook met een grant in de werkruimte. Meld je aan bij GitHub onder **Codehosting**, of vraag toegang tot de repository aan op GitHub.
-
-### "Je GitHub-toegang kon niet worden bevestigd"
-
-GitHub kon niet worden bereikt om je toegang te controleren, dus Control Center weigerde in plaats van te gokken. Probeer het over een ogenblik opnieuw.
-
 ### Reviews op Connect verschijnen onder mijn naam, niet onder die van de bot
 
 Met de gedeelde Connect-app plaatst de bot reviews alleen voor installaties die de Connect-beheerder heeft opgenomen. Overal anders gaat de review uit onder de eigen aanmelding van de verantwoordelijke persoon. Wil je dat de bot reviews plaatst, geef de werkruimte dan een eigen GitHub-app.
-
-### Alles stopt een tijdje met werken na zwaar gebruik
-
-Dat is de circuit breaker voor de limiet. GitHub meldt zijn primaire limiet met
-een `403` met daarin `x-ratelimit-remaining: 0` en een resettijd; zodra de client
-die ziet, laat hij verdere aanvragen lokaal mislukken zonder netwerkoproep tot het
-venster is verstreken, zodat een storm van herhaalpogingen de limiet niet kan
-verzwaren. Tijdelijke fouten worden tot drie keer opnieuw geprobeerd met
-exponentiële backoff, met respect voor `retry-after`.
 
 ## Gerelateerde gidsen
 
 - [De GitHub App maken](/nl-NL/handleiding/gidsen/github-app/)
 - [Een codehost verbinden](/nl-NL/handleiding/gidsen/codehost-verbinden/)
-- [API-sleutels beheren](/nl-NL/handleiding/gidsen/api-sleutels/)
 - [Repos toevoegen aan een werkruimte](/nl-NL/handleiding/gidsen/repos-toevoegen/)
 - [Een PR reviewen en mergen](/nl-NL/handleiding/gidsen/pr-reviewen-en-mergen/)
 - [Met Control Center praten vanuit een GitHub-PR](/nl-NL/handleiding/gidsen/github-pr-gesprekken/)
+- [Leden uitnodigen en beheren](/nl-NL/handleiding/gidsen/leden-beheren/)

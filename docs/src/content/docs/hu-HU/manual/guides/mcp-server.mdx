@@ -1,25 +1,18 @@
 ---
 title: Az MCP-szerver használata
-description: Irányítson egy külső MCP-klienst a Control Center eszközszerverére, küldje el a bearer tokenjét, és ismerje, mit tesz elérhetővé a felület.
+description: Irányítson egy külső MCP-klienst a Control Center eszközszerverére, küldje el a bearer-tokenjét, és adja az ügynökei kezébe más MCP-szerverek eszközeit.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver
-sourceHash: eb032b11d779e012f558c7244ea52d9eafb04a4b
+sourceHash: 08b563a4103a7cb452769af2cdf0515f7aba1fdd
 ---
 
-Ez az útmutató megmutatja, hogyan csatlakoztasson egy külső MCP-klienst — a
-Claude Code-ot, egy szerkesztőt, az MCP Inspectort — a Control Center saját
-eszközszerveréhez.
-
-A Control Center **110** eszközt regisztrál, és ezeket a Model Context
-Protocolon keresztül, `2024-11-05` protokollverzióval szolgálja ki. Egész
-eszközcsaládok hiányoznak, amelyekre pedig számítana: nincsenek megbeszélés-
-vagy naptáreszközök, és projekteszközök sincsenek.
+Ez az útmutató megmutatja, hogyan csatlakoztathat egy külső MCP-klienst (Claude Code, egy szerkesztő, az MCP Inspector) a Control Center saját eszközszerveréhez, és hogyan csatlakoztathat más MCP-szervereket, amelyek eszközeit az ügynökei megkapják.
 
 ## A végpont megkeresése
 
 Az MCP-felület a fő `cc_server` figyelőt használja. Nincs külön MCP-port.
 
 | Végpont | Metódus  | Cél                                                       |
-| ------- | -------- | --------------------------------------------------------- |
+| -------- | -------- | -------------------------------------------------------- |
 | `/mcp`  | `POST`   | Streamable HTTP átvitel — ezen beszél a kliens            |
 | `/mcp`  | `DELETE` | Munkamenet befejezése                                     |
 | `/sse`  | `GET`    | Szerver által küldött értesítési folyam                   |
@@ -31,35 +24,22 @@ Egy alapértelmezett helyi telepítés tehát a `http://127.0.0.1:9030/mcp` cím
 2. Olvassa le az **MCP-szerver** kártyát — mutatja, hogy fut vagy leállt, és
    hogy melyik porton figyel
 
-A felület friss telepítésen alapértelmezés szerint be van kapcsolva. Csak a szerver
-tulajdonosa látja a kártya tokenjét, és csak ő indíthatja vagy állíthatja le a
-végpontot. Az **Indítás az alkalmazás indításakor** szabályozza, hogy visszatér-e
-újraindítás után; az **Indítás** / **Leállítás** munkamenet-vezérlők, amelyek nem
-változtatják meg ezt a beállítást.
+A felület alapértelmezés szerint be van kapcsolva. Csak a szerver tulajdonosa látja a tokent, és csak ő indíthatja vagy állíthatja le a végpontot.
 
-A szerver alapértelmezés szerint loopbackre köt, így a végpont csak arról a
-gépről érhető el, amelyen a `cc_server` fut, kivéve, ha `--bind any`
-kapcsolóval indította.
+A szerver alapértelmezés szerint loopbackhez kötődik, így a végpont csak arról a gépről érhető el, amelyen a `cc_server` fut, kivéve, ha `--bind any` kapcsolóval indította. Ekkor a tokent a másik gépről küldje el, és a szervert nyilvános gazdanevén címezze meg.
 
 ## Token beszerzése
 
-Minden kérésnek szüksége van a szerver MCP-tokenjére, bárhonnan is érkezik, a
-loopbacket is beleértve. A szerver az első indításkor hozza létre. Nincs mód a
-kikapcsolására, és nincs mód a törlésére.
+Minden kéréshez szükség van a szerver MCP-tokenjére, bárhonnan érkezik is, a loopbacket is beleértve. A szerver az első indításkor hozza létre, és nem kapcsolható ki.
 
 1. A **Beállítások → Szerver → MCP-szerverek** oldalon keresse meg a **Hitelesítési
    token** sort
 2. Nyomja meg a **Token megjelenítése** gombot, és másolja ki
-3. A cseréhez nyomja meg a **Token cseréje** gombot. A szerver azonnal az új tokenre
-   vált, és minden, a régit használó kliens elutasításra kerül, amíg meg nem kapja az
-   újat
+3. A cseréhez nyomja meg a **Token cseréje** gombot. Minden kliens, amely még a régit használja, elutasításra kerül, amíg meg nem kapja az újat
 
 ## Kliens csatlakoztatása
 
-Irányítsa a klienst a Streamable HTTP végpontra, és minden kérésnél küldje el a
-tokent `Authorization: Bearer <token>` formában, a `GET /sse` kéréseket is beleértve.
-Másképp nem küldhető el: az URL-be írt token nem elfogadott. A konfiguráció pontos
-formája a kliensének a dolga.
+Irányítsa a klienst a Streamable HTTP végpontra, és minden kérésben küldje el a tokent `Authorization: Bearer <token>` formában, a `GET /sse` kéréseket is beleértve. Az URL-ben megadott token nem elfogadott.
 
 ```json
 {
@@ -73,44 +53,26 @@ formája a kliensének a dolga.
 }
 ```
 
-### Claude Code
-
-A Claude Code ezt nem veszi át egy projekt `.mcp.json` fájljából — a
-projekthatókörű MCP-szervereket egy jóváhagyási kérés mögé zárja, amelyet egy
-nem interaktív `claude -p` soha nem válaszol meg. Adja át a konfigurációt
-explicit módon:
+Nem interaktív Claude Code-futtatáshoz adja meg explicit módon a konfigurációt:
 
 ```bash
 claude --mcp-config /path/to/mcp.json --strict-mcp-config
 ```
 
-A `--strict-mcp-config` hatására a Claude csak azt a fájlt használja, így
-ugyanaz a szerver nem kerül fel a projektből is, és nem regisztrálódik kétszer.
+Ellenőrzőpont: kérje meg a klienst, hogy listázza az eszközeit. A Control Center jegyekhez, terekhez, memóriához, kódgráfhoz és átnézéshez tartozó eszközeinek kell megjelenniük.
 
-Ellenőrzőpont: kérje meg a klienst, hogy listázza az eszközeit. `mcp__*`
-bejegyzéseket kell látnia, amelyek a jegyeket, a tereket, a memóriát, a
-kódgráfot és az átnézést fedik le.
-
-## Mit utasít el a végpont
-
-A token minden eszközt megnyit a szerveren, ezért a végpont a webes oldal által
-küldhető kéréseket is elutasítja, még mielőtt a tokent megvizsgálná:
+A végpont a token vizsgálata előtt elutasít mindent, amit egy weboldal küldhetett:
 
 | Kérés | Válasz |
-| --- | --- |
+| ----------------------------------------------------------------------- | ------ |
 | `Origin` fejléc, amely nem ezen a gépen lévő oldal (`http://localhost`, `http://127.0.0.1` vagy `http://[::1]`, bármely porttal) | `403`, „Keresztoldali kérések nem fogadhatók el” |
 | `Host` fejléc, amely sem ennek a figyelőnek a loopback-címe és portja, sem a szerver nyilvános hosztneve | `403`, „Ismeretlen hoszt” |
 | `POST`, amelynek törzse nem `application/json` | `415` |
 | Nincs token, vagy hibás | `401` |
 
-A hoszton túli kiszolgáláshoz indítsa a szervert `--bind any` kapcsolóval, és a
-másik gépről küldje a tokent, a szervert pedig a nyilvános hosztnevén címezve.
-
 ## Minden hívás munkaterülethez kötése
 
-Minden eszköz, amely munkaterület-hatókörű adatot érint, megköveteli a
-`workspace_id` mezőt, és a nélküle érkező hívást elutasítja a rendszer, nem
-pedig valamely „aktuális” munkaterületre oldja fel:
+Minden olyan eszköz, amely munkaterület-hatókörű adatot érint, megköveteli a `workspace_id` mezőt; a nélküle érkező hívást elutasítják:
 
 ```json
 {
@@ -120,50 +82,32 @@ pedig valamely „aktuális” munkaterületre oldja fel:
 }
 ```
 
-Az azonosító az, amely a böngészője vagy az alkalmazás URL-jében szerepel:
-`/workspaces/<workspace_id>/…`. Az egyetlen kivételt azok az eszközök
-jelentik, amelyek valóban munkaterületeken átnyúlóak, például a
-`list_workspaces` és a hírfolyam-eszközök — a hírfolyam felhasználónkénti, és
-az ügynöknek nincs saját felhasználója, így ezek az eszközök a szerver
-tulajdonosának hírfolyamain működnek.
-
-A repóhoz kötött eszközök ezenfelül ellenőrzik, hogy a repó hozzá van-e
-kapcsolva ehhez a munkaterülethez.
+Az azonosító a böngészőben vagy az alkalmazás URL-jében látható: `/workspaces/<workspace_id>/…`. Az egyetlen kivételt a munkaterületeken átnyúló eszközök jelentik, például a `list_workspaces` és a hírfolyam-eszközök, amelyek a szerver tulajdonosának hírfolyamain működnek. A tárolóhatókörű eszközök azt is ellenőrzik, hogy a tároló hozzá van-e kapcsolva ehhez a munkaterülethez.
 
 ## Ismerje, mit fog elutasítani a felület
 
-- **Módkapuzás.** A hívás feloldása kiszolgálóoldalon, a hívó ügynök terének
-  módja szerint történik. Egy csak olvasható módban lévő ügynök nem érhet el egy
-  íróeszközt a `space_id` elhagyásával — a módot a rendszer az aktív futásából
-  keresi ki helyette.
-- **Műveleti korlátok.** Az állapotmódosító eszközök deklarálják a
-  hatásosztályaikat, és ugyanazon a szabályzaton mennek át, amelyet a termék
-  többi része használ. Lásd:
-  [Korlátok konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/).
-- **Megerősítés.** Egyes destruktív eszközök megerősítési adatcsomagot állítanak
-  össze, amelyet jóvá kell hagyni, mielőtt a hívás továbbhalad.
+- **Módkapuzás.** A beszélgetést megnevező hívást az adott beszélgetés [módjával](/hu-HU/kezikonyv/fogalmak/modok/) ellenőrzi a rendszer. Egy ügynök nem léphet ki a módjából azzal, hogy elhagyja a beszélgetést: a módot az aktív futtatásából keresi ki a rendszer.
+- **Védőkorlátok és megerősítés.** A módosító eszközök ugyanazon a [műveleti szabályzaton](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/) mennek keresztül, mint a termék többi része, és némelyik a futtatás előtt emberi jóváhagyást kér.
+- **Eszközjóváhagyás.** A szerver tulajdonosa az ugyanezen az oldalon lévő **Eszközjóváhagyás** alatt választja ki, hogy a Control Center saját eszközeinek mely hívásai futnak le kérdés nélkül, akár ezen a végponton keresztül, akár az ügynökei által: **Mindig kérdezzen**, **Írások automatikus jóváhagyása** vagy **Minden automatikus jóváhagyása**. Az olvasások mindig engedélyezettek. A futtatáson belüli MCP-szerverek az adott futtatás műveleti szabályzatát követik.
 
-A teljes katalógust a `tools/list` hirdeti meg, felfedezési kapuzás nélkül — egy
-külső MCP-kliens megtagadja egy olyan eszköz hívását, amely nem szerepel a
-gyorsítótárazott listájában, így az eszközök elrejtése inkább elrontja őket,
-mintsem rendbe tenné.
+A `tools/list` közli a teljes katalógust. Lásd: [MCP-eszközök](/hu-HU/kezikonyv/referencia/mcp-eszkozok/).
 
 ## Az ügynökök által használt MCP-szerverek
 
-Ez az útmutató a Control Center saját végpontjáról szól. A másik irány azok az MCP-szerverek, amelyekhez a Control Center csatlakozik, és amelyeket átad az általa futtatott ügynököknek. Ezeket két szinten állíthatja be a **Beállítások → Szerver → MCP-szerverek** menüpontban: az egész munkaterületre, vagy saját magának. Mindkét esetben a Control Center magához a szerverhez csatlakozik, és eszközeit átadja a futtatásnak, így a beépített harness és a Claude Code ugyanazokat az eszközöket és ugyanazokat a jóváhagyási kéréseket kapja. A Claude Code-futtatás a `control-center` szerver alatt látja őket, `mcp__control-center__mcp__<server>__<tool>` alakban.
+A másik irány azok az MCP-szerverek, amelyekhez a Control Center csatlakozik, és amelyeket átad az általa futtatott ügynököknek. Ezeket két szinten állíthatja be a **Beállítások → Szerver → MCP-szerverek** menüpontban: az egész munkaterületre, vagy saját magának. Mindkét esetben a Control Center magához a szerverhez csatlakozik, és eszközeit átadja a futtatásnak, így a beépített harness és a Claude Code ugyanazokat az eszközöket és ugyanazokat a jóváhagyási kéréseket kapja. Az eszközök `mcp__<name>__<tool>` alakban jelennek meg.
 
 ### Munkaterületi szerverek
 
 A munkaterület adminisztrátorai ezeket a **Munkaterület MCP-szerverei** alatt adják hozzá. A munkaterület minden ügynökfuttatása megkapja az eszközeiket, a más munkaterületeken futó futtatások viszont nem.
 
 1. Válassza a **Szerver hozzáadása** lehetőséget, és adjon neki rövid nevet: betűk, számjegyek, `-` és
-   `_`, legfeljebb 24 karakter. Az eszközök `mcp__<name>__<tool>` alakban jelennek meg.
-2. Válassza ki, hogyan érje el:
-   - **Parancs (stdio):** egy végrehajtható fájl és az argumentumai, valamint a szükséges környezeti változók.
-   - **URL (HTTP vagy SSE):** a végpont, valamint a szükséges fejlécek, például `Authorization: Bearer …`.
+   `_`, legfeljebb 24 karakter.
+2. Válassza ki az **Átvitelt**:
+   - **Parancs:** egy végrehajtható fájl és annak argumentumai, valamint a szükséges környezeti változók.
+   - **HTTP** vagy **SSE:** az URL, valamint a szükséges fejlécek, például `Authorization: Bearer …`.
 3. Mentés. Ellenőrzőpont: a szerver **Csatlakoztatva** állapotot mutat, az eszközök számával együtt.
 
-A környezeti változók és a fejlécek értékei a szerver titkos fájljában tárolódnak, és nem jelennek meg újra. Az érték módosításához cserélje ki; eltávolításához törölje a nevet.
+A környezeti változók és a fejlécek értékei titkosként tárolódnak, és nem jelennek meg újra. Az érték módosításához cserélje ki; eltávolításához törölje a nevet.
 
 A parancs a szerver gépén, a szerver saját felhasználójaként fut, ezért nem indul el, amíg a szerver tulajdonosa jóvá nem hagyja. Addig **Jóváhagyásra vár** állapotot mutat. Az URL-szerver azonnal működik, de a tulajdonos jóváhagyásáig csak nyilvános címeket érhet el; a jóváhagyás a `localhost` címet és a privát hálózatokat is engedélyezi. Ha a szerver tulajdonosa menti a szervert, az jóváhagyásnak számít. Ha valaki más megváltoztatja, hogyan indul a szerver, vagy hová csatlakozik, újra jóváhagyás szükséges. A szerver be- vagy kikapcsolása megtartja a jóváhagyást.
 
@@ -171,12 +115,11 @@ A parancs a szerver gépén, a szerver saját felhasználójaként fut, ezért n
 
 Minden tag a sajátját a **Saját MCP-szerverei** alatt adja hozzá, ugyanazzal az űrlappal. Ezek csak Önnek szólnak ebben a munkaterületen: más tagok nem látják őket, és az a szerver, amelyhez bejelentkezik, az Ön nevében működik.
 
-- Csak az Ön által ebben a munkaterületen indított futtatások kapják meg az eszközeiket. Ez egyaránt vonatkozik a beépített harness-futtatásokra és a Claude Code-futtatásokra.
-- Egy másik tag futtatása, az olyan automatizálás, amelyet senki nem indított, és az Ön futtatásai más munkaterületeken egyiket sem kapják meg. Ott az eszközök nem jelennek meg, nem hívhatók, és nem bukkannak fel az eszközkeresésben.
+- Csak az Ön által ebben a munkaterületen indított futtatások kapják meg az eszközeiket, a beépített harness-futtatások és a Claude Code-futtatások egyaránt. Egy másik tag futtatása, az olyan automatizálás, amelyet senki sem indított, és az Ön futtatásai más munkaterületeken egyikét sem kapják meg.
 - Az Ön szervere ugyanazt a nevet viselheti, mint egy munkaterületi szerver. Az Ön futtatásaiban az Ön szervere kerül használatra.
 - Az Ön saját szervere URL-en keresztül érhető el, és csak nyilvános címeket érhet el. Csak a szerver tulajdonosa adhat hozzá olyan saját szervert, amely parancsot futtat.
 
-Sem a saját, sem a munkaterületi szerverek nem jutnak el az MCP-tokenhez vagy a párosított eszközökhöz, és erőforrásaik és promptjaik sem adódnak tovább.
+Sem a saját, sem a munkaterületi szerverek nem jutnak el az MCP-tokenhez vagy a párosított eszközökhöz.
 
 ### Bejelentkezés egy szerverbe
 
@@ -186,7 +129,7 @@ URL-lel elérhető szerver, amely bejelentkezést kér, a **Felhatalmazás szük
 2. Hagyja jóvá a kérést ott. A böngésző visszatér a Control Centerbe, és megjelenít egy kódot.
 3. Írja be a kódot az alkalmazásba. Ellenőrzőpont: a szerver a **Csatlakoztatva** állapotot mutatja.
 
-A bejelentkezés azzal a szerverrel együtt tárolódik, amelyhez készült. Munkaterületi szerverbe való bejelentkezéshez munkaterület-adminisztrátor szükséges, és a munkaterület minden futtatása ezután a bejelentkezett fiók nevében működik. Saját szerverbe való bejelentkezés csak az Ön futtatásait érinti. A szerver eltávolítása eltávolítja a bejelentkezését is.
+Munkaterületi szerverbe való bejelentkezéshez munkaterület-adminisztrátor szükséges, és a munkaterület minden futtatása ezután a bejelentkezett fiók nevében működik. Saját szerverbe való bejelentkezés csak az Ön futtatásait érinti. A szerver eltávolítása eltávolítja a bejelentkezését is.
 
 ## Hibaelhárítás
 
@@ -197,37 +140,13 @@ A bejelentkezés azzal a szerverrel együtt tárolódik, amelyhez készült. Mun
 - A Claude Code esetében ellenőrizze, hogy átadta-e a `--mcp-config` és a
   `--strict-mcp-config` kapcsolót
 
-### 401 Nincs hitelesítve
-
-A kérés nem tartalmazott tokent, vagy régit tartalmazott. Másolja ki az aktuális tokent a
-**Hitelesítési token** sorból, és küldje el `Authorization: Bearer <token>` formában. Az
-URL-ben lévő token figyelmen kívül marad.
-
-### 403 egy olyan klienstől, amely korábban működött
-
-A kérés webes oldaltól érkező `Origin` fejlécet vagy olyan `Host` fejlécet tartalmazott,
-amelyre a szerver nem válaszol. Hívja a végpontot kliensből, ne böngészőoldalról, a
-szerver loopback-címén vagy nyilvános hosztnevén.
-
-### 415 Nem támogatott médiatípus
-
-Küldje a `POST /mcp` törzseket `application/json` típusban.
-
-### Egy eszközhívás a következő hibával hiúsul meg: „Missing or invalid argument: workspace_id”
-
-Adja hozzá a `workspace_id` mezőt. Nincs implicit munkaterület.
-
-### Egy eszközhívást ismeretlenként utasít el a rendszer
-
-Az [MCP-eszközök](/hu-HU/kezikonyv/referencia/mcp-eszkozok/) oldal listázza a
-katalógust. Pontosan úgy hívja meg a nevet, ahogy ott szerepel.
-
 ## Kapcsolódó útmutatók
 
-- [MCP-eszközök](/hu-HU/kezikonyv/referencia/mcp-eszkozok/)
 - [Korlátok konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/)
 - [Headless szerver futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/)
+- [MCP-eszközök](/hu-HU/kezikonyv/referencia/mcp-eszkozok/)
 
 ## Kapcsolódó fogalmak
 
 - [Architektúra](/hu-HU/kezikonyv/fogalmak/architektura/)
+- [Eszközkontextus és promptgyorsítótárazás](/hu-HU/kezikonyv/fogalmak/eszkozkontextus/)

@@ -1,8 +1,8 @@
 ---
 title: Ruang kerja dan isolasi
-description: Mengapa ruang kerja merupakan batas penyewa yang keras, bagaimana pemisahan basis data membuat batas itu bersifat struktural, dan apa yang sengaja melintasinya.
+description: Mengapa ruang kerja menjadi batas penyewa yang keras, apa saja yang ada di dalamnya, apa yang dibagi di seluruh server, dan cara ruang kerja dibuat, dihapus, serta dipindahkan.
 slug: id-ID/panduan-pengguna/konsep/ruang-kerja
-sourceHash: 63afb5def641eee7fde68bd58c4af67242480e06
+sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
 ---
 
 ## Apa itu ruang kerja?
@@ -11,128 +11,52 @@ Ruang kerja adalah penyewa isolasi tingkat teratas di Control Center. Ruang kerj
 
 Ruang kerja pada umumnya memetakan ke satu proyek atau satu basis kode. Anda mungkin memiliki ruang kerja terpisah untuk "api-service", "frontend-v2" dan "infrastructure".
 
-## Data bercakupan ruang kerja
+## Satu ruang kerja, satu basis data
 
-Baris-baris milik sebuah ruang kerja berada di berkas SQLite ruang kerja itu sendiri, di `<dataDir>/<workspaceId>/workspace.db`. Setiap ruang kerja mendapat sebuah direktori dan bukan sekadar berkas, karena ruang kerja mengakumulasi lebih dari sekadar basis data — worktree per percakapan, berkas agen dan skill, kredensial bot chat — dan memberinya sebuah folder berarti semua itu hidup dan terhapus bersama-sama.
+Setiap ruang kerja menyimpan datanya dalam file basis datanya sendiri di server: agen, repositori, space dan percakapannya, tiket dan proyek, memori, pipeline beserta run-nya, status pull request, log run, anggota, undangan, dan pemberian akses repositori. Foldernya di server juga menyimpan apa yang bukan baris basis data, seperti worktree space, file agen dan skill, serta kredensial bot chat. Indeks kode dan cache data forge berada di samping basis data sebagai file terpisah; keduanya dibangun ulang jika tidak ada dan tidak disertakan dalam cadangan.
 
-| Entitas                                             | Cakupan                                             |
-| --------------------------------------------------- | --------------------------------------------------- |
-| Agen                                                | Tergolong tepat pada satu ruang kerja               |
-| Repositori                                          | Terdaftar ke dalam satu ruang kerja (lihat di bawah) |
-| Space, percakapan, dan pesan                        | Bercakupan ruang kerja                              |
-| Tiket, proyek, rencana, orkestrasi                  | Bercakupan ruang kerja                              |
-| Fakta memori, kebijakan, domain, pemberian akses    | Bercakupan ruang kerja                              |
-| Eksekusi pipeline, templat, pemicu                  | Bercakupan ruang kerja                              |
-| Status pull request, space tinjauan, kohort tinjauan | Bercakupan ruang kerja                             |
-| Log run agen dan memori kerja                       | Bercakupan ruang kerja                              |
-| Anggota, undangan, pemberian izin per repo          | Bercakupan ruang kerja                              |
-| Simbol dan edge graf kode                           | Bercakupan menurut `repoId` di dalam berkas ruang kerja |
+Karena batas itu berupa file, isolasi bersifat struktural, bukan filter yang harus diingat seseorang. Setiap operasi menyebutkan ruang kerja yang ditujunya; tidak ada "ruang kerja saat ini" yang implisit di server. ID yang milik ruang kerja lain ditolak, tidak pernah dijawab diam-diam. Agen di satu ruang kerja tidak dapat mengirim pesan ke agen di ruang kerja lain, membaca memori ruang kerja lain, atau melihat tiketnya.
 
-Sebagian besar baris ini membawa kolom `workspaceId`; berkas basis data yang terpisah menegakkan isolasi. Lihat invarian isolasi di bawah.
-
-## Repo bercakupan ruang kerja; identitas lintas ruang kerja berdasarkan jalur
-
-Baris repo berada di berkas basis data ruang kerjanya sendiri — berkas itulah cakupannya, jadi tabelnya tidak memiliki kolom `workspaceId` maupun tabel join.
-
-Anda menambahkan repo ke sebuah ruang kerja di Pengaturan → Ruang kerja → Repositori. Mendaftarkan checkout yang sama ke dua ruang kerja akan membuat dua baris independen dengan dua id; identitas repo _lintas_ ruang kerja ditentukan oleh jalur sistem berkas (atau owner/name GitHub), tidak pernah oleh id.
-
-Pendaftarannya ketat: jalurnya harus berada di dalam work tree git, harus memiliki remote `origin`, dan remote itu harus menunjuk ke forge yang didukung (github.com, gitlab.com, atau bitbucket.org). Forge-nya dibaca dari remote dan disimpan pada repo, sehingga satu ruang kerja dapat memuat repo dari ketiganya. Apa pun selain itu ditolak. Penjelajah folder tempat Anda memilih akan mendaftar sistem berkas **host server**, dibatasi pada daftar izin `--repo-roots` milik server (yang secara default adalah direktori home pengguna server).
-
-Menghapus sebuah repositori dari ruang kerja akan menghapus barisnya sekaligus dan menggugurkan simbol kode, edge, berkas, checkpoint indeks, serta pemberian izin per anggota miliknya. Checkout di disk tidak tersentuh.
-
-Graf kode berada di berkas yang sama, dikunci berdasarkan `repoId`, karena ruang kerja yang berbeda dapat memiliki repositori yang sama pada cabang berbeda dengan kode yang berbeda.
-
-## Invarian isolasi
-
-Kebocoran data lintas ruang kerja diperlakukan sebagai bug. Isolasi bersifat **struktural**, ditegakkan pada beberapa lapisan:
-
-- **Lapisan basis data.** Setiap ruang kerja memiliki berkas SQLite sendiri, yang dibagikan oleh `WorkspaceDatabaseManager.of(workspaceId)`. Basis data sebuah ruang kerja tidak mendeklarasikan tabel `users`, `workspaces`, atau tabel ruang kerja lain mana pun, sehingga pembacaan lintas ruang kerja bukanlah bug yang bisa Anda tulis — kode itu tidak dapat dikompilasi. Repositori me-resolve DAO-nya per pemanggilan alih-alih menyimpannya di cache, dan karena setiap metode repositori menerima `workspaceId` yang wajib, ruang kerja tidak akan pernah bisa disimpulkan atau memakai nilai default.
-- **Id ruang kerja adalah segmen jalur.** Karena id-nya menjadi nama direktori, id tersebut harus cocok dengan pola satu segmen yang aman (diawali alfanumerik, lalu alfanumerik, titik, garis bawah, tanda hubung; tanpa `..`). Di seluruh produk, id-nya berupa UUID. Apa pun selain itu akan melempar pengecualian alih-alih disanitasi — itulah pengaman path traversal dan ia gagal dengan berisik alih-alih menuliskan data sebuah ruang kerja ke jalur yang dipilih orang lain.
-- **Pertahanan berlapis.** Kolom `workspaceId` tetap ada dan tetap ditulis. Redundan di dalam satu berkas, kolom itu menjaga trigger sync-feed, indeks FTS, dan bentuk baris yang ada tetap tidak berubah, sekaligus membuat berkas dapat menjelaskan dirinya sendiri saat diperiksa secara mandiri — dan itulah yang menjadi andalan ekspor dan impor.
-- **Lapisan domain.** Layanan yang memutasi entitas berdasarkan id memvalidasi `entity.workspaceId == workspaceId` di satu titik pengunci sebelum melanjutkan dan melempar `WorkspaceMismatchException` saat tidak cocok — kegagalan yang berisik untuk id yang datang dari konteks yang salah. Menolak dengan berisik itu penting: no-op yang senyap menyembunyikan bug, sedangkan melanjutkan berarti membocorkan data.
-- **Lapisan RPC.** Dispatcher repo-RPC adalah titik penguncinya. Setiap op bercakupan ruang kerja harus membawa `workspace_id` di argumennya sendiri — tidak ada "ruang kerja saat ini" per sesi yang bisa bocor, dan id yang tidak dikenal ditolak sebagai not-found _sebelum_ apa pun membuka basis data, sehingga id yang buruk tidak dapat mewujudkan `workspace.db` hantu. Op yang benar-benar global (newsfeed, antrean fleet) mendeklarasikan dirinya tanpa cakupan sebagai keputusan eksplisit yang telah ditinjau. Alat MCP mengikuti aturan yang sama: alat apa pun yang menyentuh data bercakupan ruang kerja mewajibkan `workspace_id`.
-- **Fan-out lintas ruang kerja dapat dienumerasi.** Menjawab pertanyaan tentang beberapa ruang kerja berarti membuka beberapa basis data. Fan-out itu dibatasi pada satu helper, `CrossWorkspaceQueries`, sehingga daftar lengkap hal-hal yang sah melintasi batas tersebut berada di titik pemanggilan satu berkas alih-alih menyebar di balik komentar dokumentasi. Titik pemanggilan itu adalah: agregasi seluruh server, rekonsiliator saat mulai, sapuan retensi dan GC, cadangan, router peristiwa — dan pencarian keanggotaan di bawah.
-- **Akses hanya dengan id tidak cukup.** Mencari entitas berdasarkan UUID-nya tidak membuktikan bahwa entitas itu milik ruang kerja pemanggil. Pemisahan berkas membuat berkas yang salah tidak terjangkau; validasi lapisan domain menangkap id yang salah yang datang melalui berkas yang sah.
+Repositori ditambahkan per ruang kerja. Mendaftarkan checkout yang sama di dua ruang kerja membuat dua repositori independen, masing-masing dengan indeks kodenya dan pemberian aksesnya sendiri. Lihat [Tambahkan repo ke ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/).
 
 ## Keanggotaan, bukan kunci pemasangan, yang memberikan akses
 
-Memegang kredensial perangkat mengautentikasi sebuah _perangkat_. Itu tidak memberi wewenang apa pun di dalam sebuah ruang kerja. Setiap op bercakupan ruang kerja me-resolve peran keanggotaan pemanggil dan menegakkan batas bawah yang diturunkan dari jenis op-nya — pembacaan membutuhkan `guest`, mutasi membutuhkan `member`, operasi destruktif membutuhkan `admin` — dan op yang menampilkan konten repo juga memeriksa pemberian izin per repo milik pemanggil. Kunci pemasangan yang sah tanpa keanggotaan akan mendapat `Not a member of this workspace`.
+Memegang kredensial perangkat mengautentikasi sebuah _perangkat_. Itu tidak memberi wewenang apa pun di dalam sebuah ruang kerja. Setiap op ruang kerja memeriksa peran pemanggil di ruang kerja tersebut, dan op yang menampilkan kode juga memeriksa pemberian akses repositori pemanggil. Kunci pemasangan yang sah tanpa keanggotaan akan mendapat `Not a member of this workspace`.
 
-Konsekuensinya bagi isolasi rapi: baris keanggotaan berada di berkas _milik ruang kerja itu sendiri_, sehingga "siapa saja yang ada di ruang kerja ini?" adalah pembacaan bercakupan yang biasa. Pertanyaan kebalikannya — "saya berada di ruang kerja mana saja?" — menurut definisinya tersebar di banyak berkas, jadi ia termasuk sedikit fan-out `CrossWorkspaceQueries` yang disahkan, dan itulah yang dijalankan pemilih ruang kerja sebelum ruang kerja mana pun dipilih.
+Lihat [Multipemain](/id-ID/panduan-pengguna/konsep/multiplayer/) untuk peran dan kehadiran, dan [Undang dan kelola anggota](/id-ID/panduan-pengguna/panduan-praktis/kelola-anggota/) untuk panduannya.
 
-Lihat [Multiplayer](/id-ID/panduan-pengguna/konsep/multiplayer/) untuk tangga peran dan pemberian izin repo.
+## Yang dibagi server di seluruh ruang kerja
 
-## Registri global
+Beberapa hal benar-benar berlaku untuk seluruh server dan berada di luar setiap ruang kerja:
 
-Tidak semua hal bercakupan ruang kerja. Basis data kedua, `<dataDir>/global.db`, memuat hal-hal yang benar-benar berskala server:
+- daftar ruang kerja, dengan nama, logo, dan pemiliknya masing-masing;
+- orang, preferensi mereka, dan perangkat yang dipasangkan: satu orang adalah satu akun
+  di seluruh ruang kerja;
+- newsfeed, yang bersifat per orang, sehingga feed yang Anda tambahkan mengikuti Anda ke
+  setiap ruang kerja;
+- antrean fleet yang menyewakan job ke worker;
+- pengaturan berskala pemasangan seperti koneksi SSO dan kebijakan tindakan terkelola,
+  yang hanya dapat memperketat pagar pengaman ruang kerja.
 
-- **registri ruang kerja**, agar pengalih dapat mendaftar setiap ruang kerja tanpa membuka satu pun berkas ruang kerja — dan agar nama, logo, pemilik, urutan manual, serta penanda hapus lunak sebuah ruang kerja berada di luar berkas yang mereka gambarkan;
-- **identitas**: pengguna, preferensi pengguna, dan perangkat yang dipasangkan, karena satu orang adalah satu pengguna di setiap ruang kerja dan perangkat yang dipasangkan tetap bertahan saat sebuah ruang kerja dihapus;
-- **antrean fleet** (worker, pekerjaan, log penempatan), yang penjadwalnya mencocokkan seluruh antrean dengan setiap worker pada tiap tick;
-- **newsfeed**, yang bersifat per pengguna (bukan per ruang kerja) — menambahkan feed akan mengikuti Anda ke setiap ruang kerja;
-- **`workspace_routes`**, indeks pra-autentikasi yang menjawab "ruang kerja mana yang memiliki kunci ini?" untuk titik masuk yang datang hanya bermodal rahasia atau id buram (hash undangan, token webhook, deep link) dan tanpa ruang kerja. Tidak ditemukan di sana berarti not-found; memang sengaja tidak ada pemindaian cadangan;
-- **pengaturan dan identitas berskala pemasangan**: id pemasangan, pengaturan tingkat host, koneksi SSO, dan kebijakan tindakan terkelola (pengunci berskala pemasangan yang hanya dapat memperketat pagar pengaman ruang kerja).
-
-Saat boot, hanya berkas ini yang dibuka. Berkas ruang kerja dibuka secara lazy pada sentuhan pertama, sehingga biaya startup tetap datar tak peduli berapa banyak riwayat yang diakumulasi ruang kerja, dan `quick_check` per berkas dibayar pada pemakaian pertama, bukan di jalur menuju banner siap.
-
-Berkas ruang kerja hanya memuat `workspace_meta` satu baris untuk identifikasi diri (id-nya, pemasangan yang membuatnya, versi skema saat dibuat, dan kapan). Segala hal deskriptif tentang sebuah ruang kerja berada di registri.
+Analitik menampilkan satu ruang kerja dalam satu waktu; pemilih dan pengalih ruang kerja adalah satu-satunya tempat yang mencantumkan beberapa ruang kerja.
 
 ## Membuat ruang kerja
 
-Hanya [pemilik server](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server) yang dapat membuat ruang kerja; server yang menerbitkan id-nya. Admin atau owner ruang kerja tidak dapat membuat ruang kerja lain. Seseorang yang belum berada di ruang kerja mana pun melihat **Anda belum berada di ruang kerja**, yang meminta mereka agar pemilik server membuatnya atau admin ruang kerja mengundang mereka, dan form **Tambah ruang kerja** menyampaikan hal yang sama kepada siapa pun selain mereka.
+Hanya [pemilik server](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server) yang dapat membuat ruang kerja. Admin atau owner ruang kerja tidak dapat membuat ruang kerja lain. Seseorang yang belum berada di ruang kerja mana pun melihat **Anda belum berada di ruang kerja**, yang meminta mereka agar pemilik server membuatnya atau admin ruang kerja mengundang mereka.
 
-Membuat ruang kerja melakukan lebih dari sekadar menyisipkan baris registri. Dalam satu operasi, server menstempel pengguna pembuat sebagai `ownerUserId`, mencatat keanggotaan peran owner pengguna itu, dan menerbitkan peristiwa domain `WorkspaceCreated`. Pendengar peristiwa itu kemudian menanam, secara idempoten dan di latar belakang:
+Pembuat menjadi owner ruang kerja tersebut. Setiap ruang kerja baru kemudian diisi dengan:
 
-- seorang **agen CEO** plus lima spesialis — `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer` — dengan para spesialis melapor kepada CEO;
-- **templat pipeline bawaan** beserta pemicunya (pemicu peristiwa dan manual langsung aktif sejak awal; yang terjadwal bersifat opt-in kecuali sapuan GC worktree harian);
+- **agen CEO** ditambah lima spesialis, `qa`, `architect`, `engineer`, `librarian` dan `content-synthesizer`, yang melapor kepada CEO;
+- **pipeline bawaan** dan pemicunya;
 - **suite eval pemula**.
 
-Ini terjadi pada _setiap_ ruang kerja, bukan hanya yang pertama. Agen hasil seeding dibuat tanpa adapter, sehingga mereka berjalan di **Control Center (built-in)** dengan model default Anthropic (`claude-opus-4-8` kecuali Anda mematok model lain) sampai Anda menetapkan adapter dan model per agen di Pengaturan → Ruang kerja → Agen. Lihat [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/).
+Agen yang diisi otomatis di ruang kerja baru tidak memiliki adapter atau model yang ditetapkan. Pilih keduanya per agen di **Pengaturan → Ruang kerja → Agen**. Lihat [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/).
 
-Penulisan keanggotaan owner lebih penting daripada kelihatannya: tanpanya, ruang kerja yang baru dibuat tidak akan punya anggota dan setiap panggilan bercakupan ruang kerja yang dilakukan pembuatnya berikutnya akan ditolak.
+## Menghapus, mengekspor, dan memindahkan
 
-:::note[Agen tidak dapat membuat ruang kerja]
-Tidak ada alat MCP `create_workspace`. Pemilik server membuat ruang kerja melalui `workspace.create`, yang menstempelnya sebagai `owner` dan menerbitkan `WorkspaceCreated`. `workspace.upsert` hanya memperbarui ruang kerja yang sudah ada; ia tidak pernah membuat satu pun, dan tidak pernah mengubah owner ruang kerja, yang hanya dapat dilakukan oleh **Alihkan kepemilikan**.
-:::
+Hanya **pemilik** ruang kerja yang dapat menghapusnya. Penghapusan langsung menghapus basis data dan folder ruang kerja sekaligus, dan tidak dapat dibatalkan. Cadangan terjadwal dari ruang kerja tetap tersisa agar pemilik server dapat mengambil atau menghapusnya.
 
-## Menghapus, mengekspor, mengimpor
-
-Menghapus ruang kerja **menandai baris registri dan memutus tautan direktorinya**. Ruang kerja itu hilang dari setiap daftar dan pencarian. Baris registrinya tetap ada (terhapus lunak) agar id-nya masih diketahui oleh pencadangan dan pemeliharaan, tetapi `workspace.delete` segera membuang direktori ruang kerja tersebut — basis data, worktree, berkas agen, dan sisanya — melalui `WorkspaceDatabaseManager.dropAndClose`. Hanya **owner** ruang kerja yang dapat menghapusnya.
-
-Karena satu ruang kerja adalah satu berkas, memindahkan ruang kerja adalah operasi berkas dan bukan pembuangan tabel demi tabel:
-
-- `workspace.export` adalah satu `VACUUM INTO` — snapshot yang konsisten dan terdefragmentasi, diambil di dalam transaksi baca sementara server terus melayani.
-- `workspace.import` mengadopsi berkas semacam itu, menggantikan apa pun yang saat ini dipegang ruang kerja tujuan. `workspace_meta` yang tertanam memungkinkan sebuah impor membedakan "berkas saya sendiri, diadopsi kembali" dari "berkas dari pemasangan lain" (yang terakhir diizinkan, tetapi dicatat, bukan dibiarkan tak terlihat).
-- `server.backupNow` membuat snapshot seluruh pemasangan ke dalam direktori bertanda waktu yang mencerminkan data dir aktif — `manifest.json`, `global.db`, dan satu `<workspaceId>/workspace.db` per ruang kerja — sehingga pemulihannya adalah menyalinnya kembali.
-- `server.listBackups` membaca kembali direktori itu, dari yang terbaru, beserta ukuran dan daftar ruang kerja tiap snapshot. Snapshot yang manifest-nya hilang atau menyebut berkas yang tidak ada tetap dilaporkan, ditandai tidak lengkap — menyembunyikannya justru membuat operator percaya memiliki cadangan yang sebenarnya tidak ada.
-
-Operasi pencadangan berada di bawah **Pengaturan → Server → Pemeliharaan**, bagian **Cadangan & pemulihan**: **Cadangkan sekarang** mengambil snapshot pemasangan, daftarnya menunjukkan snapshot mana yang lengkap dan memungkinkan pemilik pemasangan menghapusnya setelah konfirmasi, dan setiap ruang kerja menawarkan ekspor dan impor. Pipeline bawaan **Workspace backup** hanya mengambil basis data ruang kerja itu dengan jadwal mingguan dan menghapus cadangannya sendiri yang lebih tua dari usia retensi yang dikonfigurasi. Cadangan itu ditampilkan per ruang kerja di halaman yang sama, tempat masing-masing dapat dipulihkan, diunduh, atau dihapus. Menghapus ruang kerja meninggalkan cadangannya agar pemilik pemasangan dapat mengambil atau menghapusnya, karena jadwal dan retensinya ikut berhenti bersamanya. Memulihkan sebuah ruang kerja dari snapshot pemasangan berarti `workspace.import` yang diarahkan ke `<workspaceId>/workspace.db` milik snapshot; memulihkan seluruh pemasangan tetap berupa penyalinan kembali direktori snapshot dengan server dihentikan.
-
-Yang tidak dibawa oleh satu pun dari operasi itu adalah sisa direktori ruang kerja. Ruang kerja mengakumulasi lebih dari sekadar basis data — gambar yang ditempel, berkas skill dan agen, kredensial chat, worktree — dan ekspor serta impor memindahkan **berkas** itu, sehingga semua yang ada di sampingnya tetap di tempatnya. Itu memang disengaja untuk kredensial dan dapat dibuang untuk worktree; untuk sisanya, ini adalah batasan yang perlu diketahui, bukan sebuah fitur. [Referensi cadangan](/id-ID/panduan-pengguna/referensi/cadangan/#apa-yang-tidak-dimuat-cadangan) memuat tabel lengkapnya.
-
-## Memindahkan cadangan antara server dan perangkat Anda
-
-Setiap op di atas berbicara dalam jalur di **server**, yang merupakan jawaban utuh hanya jika server itu adalah mesin Anda sendiri. Empat rute transfer bertanda tangan — [`/backup/workspace`, `/backup/snapshot`, `/backup/stored` dan `/backup/restore`](/id-ID/panduan-pengguna/referensi/cadangan/#rute-transfer) — membawa byte untuk semua topologi lainnya melalui terowongan sumber daya terautentikasi dan terenkripsi, baik pada koneksi langsung maupun melalui relay. Rute HTTP publik tidak menyajikan byte cadangan yang dapat dibaca, dan jalur bertanda tangan tetap memerlukan otorisasi. Di halaman, ini berupa tombol **Unduh** di samping setiap ekspor, setiap snapshot, dan setiap cadangan terjadwal (Anda memilih tempat penyimpanannya), dan **Pilih file lalu unggah** untuk memulihkan dari berkas yang berada di mesin yang Anda pakai. Unggahan berfungsi saat server bukan mesin Anda: `workspace.import` memerlukan berkasnya sudah ada di host, dan begitulah cara berkas itu sampai ke sana.
-
-Ada tiga sifat yang perlu diketahui:
-
-- **Unduhan membuat salinan baru dan server tidak menyimpan satu pun.** Mengunduh bukan berarti "mengambil berkas yang dibuat tombol ekspor" — ia mengekspor ulang, menyalurkan hasilnya, lalu menghapusnya. Responsnya `no-store` dengan `Accept-Ranges: none` karena alasan yang sama: rentang yang dilanjutkan akan menyambung dua ekspor berbeda menjadi satu berkas yang terlihat valid padahal tidak. Cadangan terjadwal adalah pengecualian: cadangan itu sudah ada, jadi mengunduhnya menyalurkan berkas itu dan membiarkannya tetap di server.
-- **Unggahan disalurkan ke disk, tidak pernah ditampung di memori**, di kedua ujungnya, dan salinan yang di-staging dihapus pada setiap jalur keluar — termasuk saat ditolak. Basis data ruang kerja bukanlah tangkapan layar.
-- **Transfer juga bekerja melalui relay.** Unduhan dan unggahan memakai terowongan sumber daya terenkripsi yang sama seperti koneksi langsung; origin HTTP langsung tidak diperlukan.
-
-Enkripsi melindungi transfer saat transit, bukan basis data sisi server, direktori snapshot, atau salinan yang diunduh saat tersimpan. Operator server dapat mengakses data yang tersimpan di host itu.
-
-:::note[Jalur mana milik siapa]
-Jalur yang *ditampilkan* halaman — direktori snapshot, berkas yang ditulis sebuah ekspor, sumber yang dibaca sebuah impor — berada di mesin yang menjalankan `cc_server`. Jalur yang dilaporkan sebuah **unduhan** berada di mesin tempat Anda duduk. Perbedaan itulah alasan keduanya ada: yang pertama adalah yang dibutuhkan skrip pemeliharaan atau sesi ssh, yang kedua adalah yang dibutuhkan orang yang mengumpulkan cadangan.
-:::
-
-## Beberapa ruang kerja
-
-Anda dapat menjalankan beberapa ruang kerja secara berdampingan. Masing-masing beroperasi secara independen: agen di satu ruang kerja tidak dapat mengirim pesan ke agen di ruang kerja lain, tidak dapat membaca memori ruang kerja lain, dan tidak dapat melihat tiketnya. Resolusi penerima untuk perpesanan antar-agen bersifat persis dan tidak pernah melintasi ruang kerja.
-
-Tidak ada dasbor lintas ruang kerja. Permukaan analitik di `/workspaces/:workspaceId/observability` berlangganan feed global terbatas berisi run terbaru lalu langsung mempersempitnya ke ruang kerja aktif, sehingga yang Anda lihat di sana adalah satu ruang kerja pada satu waktu. Satu-satunya permukaan yang benar-benar multi-ruang kerja yang disentuh seseorang adalah pemilih ruang kerja dan pengalihnya.
-
-Satu batasan praktis yang perlu diketahui: ruang kerja yang sedang digunakan seseorang tetap terbuka — tidak ada LRU. Setelah melewati 32 ruang kerja seperti itu, server memberi peringatan alih-alih menolak, karena setiap berkas yang terbuka menahan isolate latar belakang dan cache halaman. Fan-out lintas ruang kerja membuka berkas secara sementara lalu menutupnya kembali jika tidak ada hal lain yang mengklaimnya.
+Karena ruang kerja berupa satu file, memindahkannya adalah operasi file: seorang admin mengekspor salinan yang konsisten sementara server tetap berjalan, dan pemilik server mengimpornya ke instalasi ini atau instalasi lain. Cadangan, ekspor, dan impor hanya membawa basis data, bukan sisa folder ruang kerja. Lihat [Cadangkan dan pulihkan](/id-ID/panduan-pengguna/panduan-praktis/cadangkan-dan-pulihkan/) dan [Apa yang tidak termasuk dalam cadangan](/id-ID/panduan-pengguna/referensi/cadangan/#apa-yang-tidak-dimuat-cadangan).
 
 ## Konsep terkait
 

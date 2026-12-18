@@ -15,7 +15,7 @@ void main() {
     PipelineRun runningAt(DateTime resumedAt, {int activeMs = 0}) =>
         PipelineRun(
           id: 'r1',
-          templateId: 'tpl',
+          pipelineId: 'tpl',
           workspaceId: 'ws',
           status: PipelineRunStatus.running,
           startedAt: t0,
@@ -94,7 +94,7 @@ void main() {
     test('a non-running run reports only its accumulated activeMs', () {
       final run = PipelineRun(
         id: 'r1',
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: 'ws',
         status: PipelineRunStatus.suspended,
         startedAt: t0,

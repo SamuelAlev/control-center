@@ -1,7 +1,7 @@
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/goal_pursue_config.dart';
 
 /// One entry in the editor sidebar — represents a kind of node the user
 /// can drag onto the canvas.
@@ -11,7 +11,7 @@ import 'package:cc_domain/features/pipelines/domain/templates/goal_pursue_config
 ///
 /// An agent step JOINS a room and never opens one, so a node dropped on the
 /// canvas without this fails at dispatch. Wired by default it runs as soon as
-/// the template has a space node, and the whole fan-out shares one checkout
+/// the pipeline has a space node, and the whole fan-out shares one checkout
 /// instead of provisioning one apiece.
 const String _runRoomRef = '{{$kPipelineSpaceStateKey}}';
 
@@ -401,14 +401,14 @@ NodeTypeLibrary defaultNodeTypeLibrary() {
       id: 'flow.callPipeline',
       displayName: 'Call sub-pipeline',
       description:
-          'Runs another pipeline template as a nested step and merges its '
-          'final state back under the output key. Set extras.templateId.',
+          'Runs another pipeline as one step, with the inputs you give it, '
+          'and stores its final state under the output key.',
       defaultKind: StepKind.listen,
       defaultBodyKey: BuiltInBodyKeys.callFlow,
       defaultConfig: PipelineNodeConfig(
         label: 'Call sub-pipeline',
         outputKey: 'subflow_result',
-        extras: {'templateId': ''},
+        extras: {'pipelineId': ''},
       ),
     ),
     NodeType(

@@ -244,6 +244,61 @@ class BrowserRigDriver implements RigDriver {
     );
   }
 
+  Future<RigActionResult> _evaluate(String script) async {
+    final result = await client.evaluate(script);
+    final where = sanitizeGuestUrl(await client.currentUrl());
+    final error = result.error;
+    if (error != null) {
+      // What the page threw is the page's text: fenced like its content.
+      return RigActionResult.error(
+        'The script did not finish.\n\n'
+        '${wrapUntrustedRigContent(error, source: 'browser script error — $where')}',
+      );
+    }
+    final json = result.json;
+    if (json == null) {
+      return RigActionResult.ok('The script ran and returned no value.');
+    }
+    final note = result.truncated
+        ? 'The result is ${result.length} characters of JSON; only the first '
+              '$kBrowserEvaluateMaxResultChars came back.\n\n'
+        : '';
+    return RigActionResult.ok(
+      note + wrapUntrustedRigContent(json, source: 'browser script — $where'),
+    );
+  }
+
+  Future<RigActionResult> _tabs(String? switchTo) async {
+    if (switchTo != null) {
+      if (!await client.switchTab(switchTo)) {
+        return RigActionResult.error(
+          'No tab "$switchTo". List the tabs (tabs with no tab_id) to see '
+          'their ids.',
+        );
+      }
+      final url = await client.currentUrl();
+      _publishUrl(url);
+      return RigActionResult.ok(
+        'Switched to tab $switchTo: ${sanitizeGuestUrl(url)}.',
+      );
+    }
+    final tabs = await client.tabs();
+    if (tabs.isEmpty) {
+      return RigActionResult.ok('The browser reports no tabs.');
+    }
+    String line(BrowserTab t) =>
+        '${t.current ? '* ' : '  '}${t.id}'
+        '${t.title.isEmpty ? '' : ' | ${t.title}'}'
+        '${t.url.isEmpty ? '' : ' | ${sanitizeGuestUrl(t.url)}'}';
+    final lines = [for (final t in tabs) line(t)];
+    // Titles are written by the pages.
+    return RigActionResult.ok(
+      'The tab marked * is the one being driven. Switch with tabs and a '
+      'tab_id.\n\n'
+      '${wrapUntrustedRigContent(lines.join('\n'), source: 'browser tabs')}',
+    );
+  }
+
   void _bindNavigationTracking() {
     // One normalised lane for all three engines. The per-protocol reduction
     // (which CDP frame is the main one, which BiDi context is ours, WebKit's
@@ -603,6 +658,41 @@ class BrowserRigDriver implements RigDriver {
 
         case BrowserPermissionRespond():
           return await _respondPermission(action);
+
+        case BrowserEvaluate(:final script):
+          return await _evaluate(script);
+
+        case BrowserTabs(:final switchTo):
+          return await _tabs(switchTo);
+
+        case BrowserNetwork(:final limit):
+          final log = await client.network(limit);
+          final caveat = log.caveat == null ? '' : '${log.caveat}\n\n';
+          if (log.entries.isEmpty) {
+            return RigActionResult.ok('${caveat}No requests recorded yet.');
+          }
+          return RigActionResult.ok(
+            caveat +
+                wrapUntrustedRigContent(
+                  log.entries.map((e) => e.line).join('\n'),
+                  source:
+                      'browser network — '
+                      '${sanitizeGuestUrl(await client.currentUrl())}',
+                ),
+          );
+
+        case BrowserCookiesClear():
+          final cleared = await client.clearSiteData();
+          final parts = [
+            if (cleared.cookies != null) '${cleared.cookies} cookies',
+            for (final e in cleared.storage.entries) '${e.value} ${e.key}',
+          ];
+          final caveat = cleared.caveat == null ? '' : ' ${cleared.caveat}';
+          return RigActionResult.ok(
+            'Cleared ${sanitizeGuestUrl(cleared.origin)}: '
+            '${parts.isEmpty ? 'nothing was stored' : parts.join(', ')}.'
+            '$caveat',
+          );
       }
     } on Object catch (e) {
       return rigDriverFailure(action.verb, e);

@@ -1,100 +1,74 @@
 ---
 title: Az első pipeline felépítése
-description: Hozzon létre egy pipeline-sablont, konfigurálja annak lépését, engedélyezze a kézi futtatásokat, és indítson el egyet.
+description: Hozzon létre egy pipeline-t, adjon neki egy teret és egy ügynök-lépést, majd indítson egy futtatást.
 slug: hu-HU/kezikonyv/oktatoanyagok/elso-pipeline
-sourceHash: 242b89933f53d247be8ed31007e625df4a043d73
+sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
 ---
 
 ## Mit fog felépíteni
 
 Az oktatóanyag végére a következőkkel rendelkezik:
 
-- Egy mentett pipeline-sablon, amely egy prompttal indít el egy ügynököt
-- A kézi futtatások engedélyezve rajta, így kézzel is elindítható
-- Egy befejezett futtatás, amelyben a lépés bemenete és kimenete látható
+- Egy mentett pipeline, amely beszélgetést nyit az egyik tárolóján, és ügynököt indít bele
+- Egy befejezett futtatás, amelyben az ügynök munkája lépésenként látható
 
-Előfeltétel: [Az első ügynök elindítása](/hu-HU/kezikonyv/oktatoanyagok/elso-ugynok/) elvégzése, így már rendelkezik egy ügynökkel, adapterrel és modellel.
+Előfeltétel: a [Az első ügynök elindítása](/hu-HU/kezikonyv/oktatoanyagok/elso-ugynok/) oktatóanyag elvégzése, így már rendelkezik egy ügynökkel, adapterrel és modellel, valamint a munkaterülethez csatolt tárolóval.
 
-A pipeline lépésekből álló DAG. A sablonok határozzák meg a gráfot, a futtatások a végrehajtások. A mögötte lévő modellről a [Pipeline-ok és automatizálás](/hu-HU/kezikonyv/fogalmak/pipeline-ok/) oldalon olvashat, a lépések teljes szótáráért pedig lásd a [Pipeline-lépésfajták](/hu-HU/kezikonyv/referencia/pipeline-lepesek/) oldalt.
+## 1. lépés: Pipeline létrehozása
 
-## 1. lépés: Sablon létrehozása
+1. Nyissa meg a **Beállítások → Munkaterület → Pipeline-ok** pontot
+2. Kattintson az **Új pipeline** gombra
+3. Nyomja meg az **Átnevezés** gombot (a cím melletti ceruza) és nevezze el `code_quality_check`-nek
 
-1. Nyissa meg a **Beállítások → Munkaterület → Pipeline-sablonok** pontot
-2. Kattintson az **Új sablon** elemre
+**Ellenőrzési pont.** A vásznon egy **Kézi futtatás** indító látható. Ez már engedélyezve van, így a pipeline kézzel is elindítható.
 
-A szerkesztő egy **Új pipeline** nevű, előre feltöltött vázon nyílik meg (azonosító: `pipeline_N`).
-Kattintson a fejlécben a címre, és nevezze át — ehhez az oktatóanyaghoz
-a `code_quality_check` jó név. Nincs azonosító-párbeszédablak, és nincs
-leírásmező sem.
+## 2. lépés: Beszélgetés megnyitása
 
-A vászon nem üres. Az új sablon eleve be van kötve **Trigger → Step →
-terminál** alakban, ahol a „Step” egy prompt-agent csomópont, a terminál pedig
-egy láthatatlan őrszem, amelyet a szerkesztő minden elérhető nyelőhöz átköt.
+Az ügynök-lépések olyan térben dolgoznak, amelyet a futtatás először megnyit.
 
-Ön a már meglévő Step csomópontot konfigurálja.
+1. Húzza az **Open conversation** elemet a **Csomópontkönyvtár** panelről a vászonra
+2. Húzzon a **Kézi futtatás** jobb szélén lévő kimeneti portjától az új csomópontra
+3. Válassza ki az **Open conversation** csomópontot, majd a **Klónozandó tárolók** alatt válassza ki a tárolóját, a **Ág (alapértelmezett)** mezőbe pedig írja be az alapértelmezett ágat, például `main`-t.
 
-## 2. lépés: A lépés konfigurálása
+**Ellenőrzési pont.** Vezeték fut a **Kézi futtatás** és az **Open conversation** között.
 
-1. Kattintson a vászon **Step** csomópontjára
-2. A jobb oldali **Csomópont beállítása** panelen állítsa be:
+## 3. lépés: Ügynök-lépés hozzáadása
+
+1. Húzza a **Custom prompt** elemet a vászonra
+2. Húzzon az **Open conversation** kimeneti portjától rá
+3. Válassza ki a **Custom prompt** elemet, és állítsa be a következőt:
    - **Ügynök**: az előző oktatóanyagban létrehozott ügynök
-   - **Prompt sablon**: „Vizsgálja át az aktuális ág kódját minőségi problémák szempontjából. Sorolja fel, amit talál.”
-3. A **Triggers from** beállítást hagyja érintetlenül — a csomópont már be van kötve, hogy a Trigger után süljön el
+   - **Prompt sablon**: „Vizsgálja át ennek a tárolónak a kódját minőségi problémák szempontjából. Sorolja fel, amit talál.”
 
-## 3. lépés: Mentés
+**Ellenőrzési pont.** A csomópont **Tér** mezőjében ez áll: **Open conversation nyitotta meg**.
+
+## 4. lépés: Mentés
 
 Nyomja meg a **Mentés** gombot a szerkesztő fejlécében.
 
-**Ellenőrzési pont.** A „Mentetlen módosítások” felirat eltűnik.
-
-## 4. lépés: Kézi futtatások engedélyezése
-
-1. Kattintson a vászon szaggatott **Trigger hozzáadása** csempéjére (vagy húzza a **Kézi futtatás**
-   elemet a csomópontkönyvtár Triggerek szakaszából), és válassza a **Kézi futtatás** lehetőséget.
-2. Jelölje ki ezt a csomópontot. A jobb oldali vizsgálóban kapcsolja be az **Engedélyezve** beállítást —
-   „Megjelenítés a futtatási oldalon, és kézi indítás.”
-
-Ez nem elhagyható, és könnyű kihagyni. Az új sablon **egyetlen trigger-sorral sem** jön létre, így amíg ezt be nem kapcsolja, a futtatási oldal nem listázza, és nincs mit elindítani. A kapcsoló azonnal kiírja a triggert; nem vár egy újabb mentésre.
-
-Ugyanez a kapcsoló található a **Kézi futtatás** mögött a szerkesztő fejlécében, ahol a sablon deklarált bemenetei mellett kap helyet.
+**Ellenőrzési pont.** A **Mentetlen módosítások** felirat eltűnik.
 
 ## 5. lépés: Futtassa le
 
 1. Kattintson az oldalsáv **Pipeline-ok** elemére
 2. Nyomja meg a **Pipeline futtatása** gombot a fejlécben
 3. Válassza a `code_quality_check` elemet a bal oldali sávban
-4. Nyomja meg a **Pipeline futtatása** gombot az űrlapon — a sablon nem deklarál bemenetet, így nincs mit kitölteni
+4. Nyomja meg a **Pipeline futtatása** gombot az űrlapon — a pipeline nem deklarál bemenetet, így nincs mit kitölteni
 
 **Ellenőrzési pont.** Egy felugró értesítés igazolja, hogy a futtatás elindult, és a Control Center megnyitja a futtatás részletező oldalát.
 
-A motor létrehozza a futtatás rekordját, végrehajtja a triggert, ütemezi a lépést, kiosztja az ügynököt, és befejezi a futtatást, amikor a terminál bejövő ága lefut.
+## 6. lépés: Az ügynök figyelése
 
-## 6. lépés: Az eredmény megvizsgálása
+Kattintson a gráfon a **Custom prompt** lépésre a lépéspaneljének megnyitásához:
 
-Kattintson a futtatásban a lépésre a lépéspaneljének megnyitásához:
+- **Ügynöktevékenység** az ügynök futtatását mutatja, élő átirattal arról, mit olvas és ír
+- **Kimenet** tartalmazza, amit a befejezés után benyújtott
 
-- **Elindítva** és **Befejezve** időbélyegek, valamint **Időtartam**
-- **Bemenet**: a lépésbe átadott állapot
-- **Kimenet**: amit előállított — itt az ügynök válasza
-- **Ügynöktevékenység**, hivatkozással arra a beszélgetésre, amelyet a lépés vezetett
-
-**Ellenőrzési pont.** A lépés befejezettként jelenik meg, kimenete pedig az ügynök átnézését tartalmazza.
-
-## További lépések hozzáadása
-
-A csomópontokat úgy adhatja hozzá, hogy a bal oldali csomópontkönyvtárból egy
-elemet a vászonra húz, vagy hogy egy csomópont után megnyomja a **Lépés
-hozzáadása** (`+`) gombot. A csomópontok összekötéséhez húzzon az egyik
-csomópont kimeneti portjáról a másikra, vagy jelölje ki az új csomópontot, és a
-**Triggers from** alatt pipálja ki a felsőbb lépését.
-
-A terminálcsomópont nincs kirajzolva, és nem jelölhető ki. A szerkesztő minden
-elérhető nyelőhöz átkötözi, így az alapból létrehozott Step után hozzáadott
-csomópont is lefut.
+**Ellenőrzési pont.** Minden lépés befejezettként jelenik meg, a kimenetük pedig az ügynök átnézését tartalmazza.
 
 ## Összefoglaló
 
-Létrehozott egy sablont, beállította a hozzá előre létrehozott prompt-agent csomópontot, mentette, kézzel futtathatóvá tette, elindított egy futtatást, és elolvasta a lépés bemenetét és kimenetét.
+Létrehozott egy pipeline-t, adott neki egy teret a tárolóján, hozzáadott egy ügynök-lépést, elmentette, elindított egy futtatást, és figyelte, ahogy az ügynök dolgozik.
 
 A pipeline-ok ennél jóval nagyobbak is lehetnek — feltételes routerek, párhuzamos ágak, join-csomópontok, for-each szétosztás, emberi jóváhagyási kapuk —, de a szerkezet soha nem változik: lépések egy DAG-ban, állapotot adva tovább.
 

@@ -2,188 +2,88 @@
 title: Back-uppen en herstellen
 description: Maak een momentopname van de installatie, verplaats een werkruimte tussen machines, herstel één werkruimte of allemaal, en bewaar kopieën ergens anders.
 slug: nl-NL/handleiding/gidsen/back-uppen-en-herstellen
-sourceHash: 160f1a42f37ed2d333a54383ae79c30253943206
+sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
 ---
 
-Deze handleiding behandelt de vijf dingen die mensen daadwerkelijk met back-ups doen:
-er een maken, hem ophalen, een werkruimte verplaatsen, er een terugzetten en kopieën
-buiten de machine bewaren. Voor de exacte vorm van elk artefact en elke handeling, zie de
-[back-upreferentie](/nl-NL/handleiding/referentie/backup/).
-
-Alles hier staat onder **Instellingen → Server → Onderhoud**, onder **Back-up en herstel**.
+Alles hier staat op **Instellingen → Server → Onderhoud**, onder **Back-up en herstel**. Wat elk artefact bevat, elke limiet en elke weigering staat in de [back-upreferentie](/nl-NL/handleiding/referentie/backup/).
 
 ## Vereisten
 
-- Een **volledige client** — de desktop- of webapp. Een gekoppelde telefoon kan dit allemaal niet starten, en dat is bewust.
-- Voor het maken, opvragen, downloaden of verwijderen van een **momentopname van de installatie**: de **eigenaar** van de installatie.
-- Voor acties per werkruimte: **beheerder** van die werkruimte om te exporteren of om de geplande back-ups te bekijken en te downloaden, **eigenaar** om hem te verwijderen of om een van de back-ups te verwijderen.
-- Om een werkruimte te **herstellen**, uit een geüpload bestand, een geplande back-up of een momentopname: de [serverbeheerder](/nl-NL/handleiding/concepten/autorisatie/#de-serverbeheerder), die ook de eigenaar van die werkruimte moet zijn. Een herstel laat de server een databasebestand als zijn eigen overnemen, dus dat is een beslissing van de serverbeheerder. Alle anderen zien “Alleen de serverbeheerder kan back-ups herstellen. Je kunt ze nog wel downloaden.” in plaats van de herstelacties.
-- Voor downloads en uploads: een gekoppelde volledige client, op een rechtstreekse of een via een relay bemiddelde verbinding. Beide routes dragen de bestandsbytes door dezelfde geauthenticeerde, end-to-end-versleutelde brontunnel; de relay kan ze niet lezen.
+- De desktop- of webapp. Een gekoppelde telefoon kan dit allemaal niet starten.
+- Installatiesnapshots: de [serverbeheerder](/nl-NL/handleiding/concepten/autorisatie/#de-serverbeheerder).
+- Een werkruimte exporteren en de geplande back-ups ervan weergeven of downloaden: **beheerder** van die werkruimte. Een van de back-ups verwijderen: **eigenaar**.
+- Een werkruimte terugzetten, uit welke bron ook: de serverbeheerder, die ook eigenaar van die werkruimte moet zijn.
 
-:::caution[Momentopnamen van de installatie zijn handmatig]
-**Nu back-uppen** maakt nog steeds alleen op verzoek een momentopname van de hele
-installatie. De ingebouwde pipeline **Workspace backup** kan in plaats daarvan wekelijks
-een back-up van de werkruimtedatabase maken en de back-ups van die werkruimte verwijderen
-die ouder zijn dan 30 dagen. Hij kopieert `global.db`, andere werkruimtes of bestanden
-naast de database niet mee. Bewaar kopieën buiten de machine apart.
-::::
-
-::::caution[Back-ups zijn niet versleuteld in rust]
-De versleutelde overdracht eindigt bij je client en `cc_server`.
-Momentopnamemappen, werkruimte-exports, gedownloade bestanden en de databases van
-de server worden door Control Center niet in rust versleuteld. Bescherm de
-serverhost, je downloads en kopieën buiten de machine met je eigen
-opslagversleuteling en toegangscontroles.
-::::
-
-## Wat een back-up omvat
-
-Beide artefacten zijn **alleen databases**:
-
-- Een **momentopname van de installatie** is een map met tijdstempel: `manifest.json`, `global.db` en per werkruimte één `<workspaceId>/workspace.db`.
-- Een **werkruimte-export** is dat ene bestand `workspace.db`.
-
-Een werkruimte-database is de hele werkruimte: haar gesprekken, runlogboeken, repokoppelingen, omgevingsdefinities en leden. Ze bevat geen geheimen: pipeline-webhooktokens, webhookgeheimen van de ticketsynchronisatie, aanmeldingen bij aanbieders, apparaatsleutels en gebruikersgeheimen staan in de globale database en in de geheimenopslag van de server. Ze is wel alles wat de werkruimte heeft gezegd en gedaan, dus bewaar een gedownloade back-up of export even privé als de werkruimte zelf. Het codeindex is een apart bestand naast de database, `code_index.db`. Geen enkele back-up bevat het; de server bouwt het opnieuw op.
-
-Geen van beide bevat de rest van de gegevensmap: `secrets.json` (koppelingssleutels,
-inloggegevens van aanbieders, webhookgeheimen, SSO), de `blobs/` van een werkruimte (afbeeldingen die in
-berichten zijn geplakt), `skills/`, `agents/`, `chat_credentials/`, opgenomen
-vergaderaudio of rig-afbeeldingen. Sommige daarvan kun je missen, andere niet — de
-[volledige tabel staat in de referentie](/nl-NL/handleiding/referentie/backup/#wat-een-back-up-niet-bevat),
-en dat afdekken is waar de [sectie buiten de machine](#back-ups-buiten-de-machine-kopiëren) voor dient.
+:::caution[Back-ups bevatten alleen databases, niet versleuteld]
+Een back-up heeft geen `secrets.json` (koppelingssleutels, aanmeldingen bij providers, webhookgeheimen, SSO-instellingen) en geen van de bestanden naast de databases, zoals geplakte afbeeldingen. Niets is versleuteld in rust. Bewaar gedownloade kopieën even privé als de werkruimte, en zie [Back-ups buiten de machine kopiëren](#back-ups-buiten-de-machine-kopiëren) voor de rest.
+:::
 
 ## Een momentopname van de hele installatie maken
 
-1. Open **Instellingen → Server → Onderhoud**, onder **Back-up en herstel**.
-2. Druk onder **Momentopnamen van de installatie** op **Nu back-uppen**.
-3. De melding noemt de map die is weggeschreven, op de serverhost. De nieuwe momentopname staat bovenaan de lijst.
+1. Druk onder **Momentopnamen van de installatie** op **Nu back-uppen**.
+2. De melding noemt de map die op de serverhost is geschreven, en de momentopname verschijnt bovenaan de lijst.
 
-De server blijft de hele tijd draaien. Elk bestand wordt geschreven met `VACUUM INTO`,
-wat consistent is tegen een live database, dus er is geen onderhoudsvenster en je hoeft
-geen agenten te stoppen.
+De server blijft draaien; agents hoeven niet te worden gestopt. Momentopnamen worden alleen gemaakt als je erom vraagt. Een momentopname die **Niet te verifiëren** toont, is nooit klaar geworden, dateert van vóór de checksums, of heeft een werkruimte overgeslagen (de rij zegt dan **_n_ werkruimtes niet vastgelegd**). Zijn werkruimtebestanden kunnen nog steeds één voor één worden teruggezet.
 
-Elke rij in de lijst toont het tijdstempel, de grootte op schijf, hoeveel werkruimtes er zijn vastgelegd en of de momentopname **Volledig** of **Niet te verifiëren** is. Elke kopie wordt gecontroleerd nadat ze is geschreven, en het manifest legt de grootte en de checksum vast. Niet te verifiëren betekent dat de server niet kan instaan voor de momentopname: het manifest ontbreekt of is niet leesbaar, of een bestand dat het noemt ontbreekt of heeft een andere grootte. Dat is een back-up die door een crash of een volle schijf is onderbroken, of een die is gemaakt voordat momentopnamen checksums vastlegden. Die blijven bewust in de lijst staan: een momentopname die je niet ziet, is er een waarvan je denkt dat je hem hebt. Een niet te verifiëren momentopname kan de hele installatie niet herstellen, maar de werkruimtebestanden die er wel in zitten kun je nog steeds één voor één herstellen.
+## Plan back-ups van werkruimtes
 
-Een rij kan ook **_n_ werkruimtes niet vastgelegd** zeggen. Dat is een werkruimte die wel geregistreerd is maar nooit beschreven (er is nog geen bestand), een waarvan de database beschadigd is (een beschadigde kopie wordt nooit gemaakt), of een waarvan de kopie is mislukt — kijk in het serverlog.
-
-Een momentopname of geplande back-up die als **Laatste goede kopie** is gemarkeerd, bevat de nieuwste goede kopie van een werkruimte waarvan de database inmiddels beschadigd is. De geplande opschoning laat haar met rust, en bij verwijderen wordt om bevestiging gevraagd, totdat die werkruimte is hersteld.
-
-## Back-ups van werkruimtes en bewaring plannen
-
-Open **Instellingen → Werkruimte → Pipelinesjablonen** voor de werkruimte en zoek
-**Workspace backup**. Het ingeschakelde schema draait elke zondag om 03:00 UTC:
-**Back up workspace**, gevolgd door **Delete backups older than** (standaard 30 dagen).
-De tweede node draait pas nadat de back-up is gelukt. Je kunt de bewaartermijn in dagen
-op de node aanpassen of het schema uitschakelen. Is de server op het geplande tijdstip
-offline, dan haalt het schema het één keer in zodra hij terug is, in plaats van elke
-gemiste week opnieuw af te spelen.
-
-Back-ups van werkruimtes staan op de server onder
-`backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`. De bewaarnode
-verwijdert alleen oude back-ups van deze werkruimte; hij verwijdert nooit momentopnamen
-van de installatie of back-ups van andere werkruimtes. Deze bestanden bevatten alleen de
-database. Download ze of kopieer ze apart als je ze buiten de machine wilt bewaren.
+Open **Instellingen → Werkruimte → Pipelines** en zoek **Workspace backup**. Het draait elke zondag om 03:00 UTC: **Back up workspace**, daarna **Delete backups older than** (standaard 30 dagen). Je kunt de bewaartermijn op die node aanpassen, of het schema uitschakelen. Een gemiste run wordt één keer ingehaald zodra de server weer draait.
 
 ## Een geplande back-up vinden en herstellen
 
-**Geplande back-ups** staat tussen **Momentopnamen van de installatie** en
-**Werkruimtegegevens**, met één rij per werkruimte: wanneer de laatste back-up is
-uitgevoerd, hoeveel er zijn bewaard en hoeveel ruimte ze innemen. Een werkruimte waarvan de
-pipeline nog niets heeft opgeleverd, toont **Nog geen back-ups**. Een werkruimte waarvan je
-geen beheerder bent, meldt dat in de rij in plaats van de back-ups te tonen.
+**Geplande back-ups** heeft één rij per werkruimte. Klap die uit om elke back-up te zien, de nieuwste eerst, met **Herstellen**, **Downloaden**, **Pad kopiëren** en **Verwijderen**. Bij verwijderen vraagt de app je de naam van de werkruimte in te typen.
 
-Klap een rij uit om elke back-up te zien, de nieuwste eerst:
-
-- **Herstellen** vervangt de huidige database van de werkruimte door deze back-up. De database die wordt vervangen, blijft in deze lijst staan onder een naam die eindigt op `-pre-restore`, zodat je terug kunt. Vereist de serverbeheerder, die ook de eigenaar van de werkruimte moet zijn.
-- **Downloaden** slaat het bestand op op de machine die je gebruikt. De back-up blijft op de server staan.
-- **Pad kopiëren** kopieert de locatie op de server.
-- **Verwijderen** verwijdert deze back-up definitief, nadat je de naam van de werkruimte hebt getypt. Vereist **eigenaar**.
-
-### Back-ups van een verwijderde werkruimte
-
-Als je een werkruimte verwijdert, blijven de geplande back-ups op de server staan, en omdat
-het schema samen met de werkruimte stopt, stopt ook de bewaring: ze blijven staan tot
-iemand ze verwijdert. De **eigenaar** van de installatie ziet ze in dezelfde lijst,
-gemarkeerd met **Werkruimte verwijderd**, en kan ze daar downloaden of verwijderen. Niemand
-anders ziet die rijen.
-
-Ze hebben geen **Herstellen**, omdat er geen werkruimte is om in te herstellen. Om er een
-terug te halen, download je hem, maak je een werkruimte aan (alleen de serverbeheerder kan dat) en upload je het bestand zoals
-beschreven in
-[Een werkruimte naar een andere installatie verplaatsen](#een-werkruimte-naar-een-andere-installatie-verplaatsen).
+Back-ups van een verwijderde werkruimte blijven bewaard tot de serverbeheerder ze verwijdert. Ze zijn gemarkeerd met **Werkruimte verwijderd** en hebben geen **Herstellen**. Om er een terug te halen, download je hem, maak je een werkruimte aan en upload je het bestand zoals beschreven in [Een werkruimte naar een andere installatie verplaatsen](#een-werkruimte-naar-een-andere-installatie-verplaatsen).
 
 ## Een momentopname van de installatie verwijderen
 
-Klap onder **Momentopnamen van de installatie** de momentopname uit, ook een niet te verifiëren, en gebruik **Momentopname verwijderen** in de gevarenzone. Bevestig de naam. De hele map van de momentopname wordt definitief van de server verwijderd; download hem eerst als je een kopie nodig hebt. Een pipeline voor werkruimteback-ups verwijdert deze momentopnamen nooit.
+Klap de momentopname uit onder **Momentopnamen van de installatie** en gebruik **Momentopname verwijderen**. De hele map wordt van de server verwijderd; download hem eerst als je een kopie nodig hebt. Een momentopname met de markering **Laatste goede kopie** bevat de enige goede kopie van een beschadigde werkruimte, en bij verwijderen vraagt de app om bevestiging.
 
 ## Een kopie op je eigen machine ophalen
 
-De paden die de pagina toont, staan op de machine waarop `cc_server` draait. Als dat niet
-de machine is waar je achter zit, gebruik dan de knoppen **Downloaden**:
+De paden op deze pagina staan op de machine waarop `cc_server` draait. Om een bestand op de machine te krijgen waarmee je werkt, druk je op **Downloaden**:
 
-- Naast elke **werkruimte** onder **Werkruimtegegevens** → **Downloaden**, voor één `.db`-bestand.
-- Naast elke **momentopname** onder **Momentopnamen van de installatie** → **Downloaden**, voor de hele momentopname als `.zip`.
-- Naast elke back-up onder **Geplande back-ups** → **Downloaden**, voor het `.db`-bestand van die back-up.
+- naast een werkruimte onder **Werkruimtegegevens**, voor één `.db`-bestand,
+- naast een momentopname onder **Momentopnamen van de installatie**, voor een `.zip` van de
+  momentopname,
+- naast een geplande back-up, voor het `.db`-bestand daarvan.
 
-Op de desktop kies je waar het bestand terechtkomt en noemt de melding het pad; op het web
-gaat het naar de downloads van de browser. In beide gevallen melden alle drie de voortgang
-in bytes, want deze payloads kunnen in de gigabytes lopen.
-
-De downloads van werkruimtes en momentopnamen maken op het moment dat je op de knop drukt
-een verse kopie, streamen die en verwijderen daarna de kopie op de server — een download is
-niet “het bestand ophalen dat de exportknop eerder heeft gemaakt”. Een geplande back-up is
-de uitzondering: je krijgt het opgeslagen bestand, en dat blijft op de server staan.
-
-Het uitpakken van een archief van een momentopname herstelt de indeling van de
-momentopname exact, en dat is wat herstellen een kwestie van terugkopiëren maakt.
+Op de desktop kies je waar het bestand terechtkomt; op het web gaat het naar de downloads van de browser.
 
 ## Een werkruimte naar een andere installatie verplaatsen
-
-Eén werkruimte is één databasebestand, dus het overdragen is een bestandsbewerking.
 
 1. Op de **bron**server: **Instellingen → Server → Onderhoud → Werkruimtegegevens**, klap de werkruimte uit en druk op **Downloaden**.
 2. Maak op de **doel**server de werkruimte aan die hem ontvangt (of kies er een).
 3. Klap die werkruimte uit en druk onder **Herstellen vanaf dit apparaat** op **Bestand kiezen en uploaden**. Kies de `.db` die je hebt gedownload.
 
-Stap 3 is een herstel, dus die vraagt om de serverbeheerder van de bestemming, die ook de eigenaar van die werkruimte moet zijn.
-
-Staan beide servers op de machine waar je achter zit, dan doen **Op server opslaan** op de bron, daarna het pad van het bestand in **Databasebestand van de werkruimte** en **Importeren** op de bestemming, hetzelfde zonder de omweg; dat pad wordt opgelost op de serverhost.
+Staat de server op de machine waar je achter zit, dan doen **Op server opslaan** op de bron en **Importeren** met het pad van het bestand in **Databasebestand van de werkruimte** op de bestemming hetzelfde, zonder de omweg.
 
 :::caution[Importeren vervangt alles]
 Importeren vervangt alles wat de doelwerkruimte nu bevat. De database die daarbij wordt vervangen, blijft bewaard onder **Geplande back-ups** met een naam die eindigt op `-pre-restore`; herstel die om terug te gaan.
 :::
 
-Een bestand uit een andere werkruimte of uit een **andere installatie** wordt geaccepteerd: zo dupliceer je een werkruimte, herstel je hem onder een nieuw id of geef je hem aan iemand anders. Gebruikers-id's uit een andere installatie werken hier niet. De eigen gegevens van de werkruimte zijn intact, maar controleer het lidmaatschap opnieuw nadat je hem hebt overgenomen.
+Na de import:
 
-Een teruggezet bestand kan op deze server zelf niets toekennen. De rechten die het naast het gewone lidmaatschap meebrengt, worden eruit gehaald en bovenaan de pagina vermeld onder **Tegengehouden bij teruggezette kopieën**: actieregels waarmee agents zonder goedkeuring of na een goedkeuring kunnen handelen, paden die een sandbox mag uitvoeren, repotoegang boven lezen, rollen boven lid en openstaande uitnodigingen voor die rollen. **Accepteren** verleent er weer één; **Afwijzen** verwijdert hem. Goedkeuringen om een omgevingsdefinitie op de host uit te voeren worden gewist, dus keur die definities opnieuw goed. Wie herstelt, behoudt of krijgt de rol eigenaar.
-
-Tokens van chatbots, aanmeldingen bij aanbieders en webhookgeheimen staan buiten de database, dus de ontvangende installatie verbindt zijn eigen tokens opnieuw. Webhooktriggers en webhooks van de ticketsynchronisatie komen zonder hun geheimen aan en ontvangen op een andere server niets totdat je ze daar opnieuw opslaat, waardoor elke trigger een nieuwe URL krijgt.
+- Bekijk bovenaan de pagina **Tegengehouden bij teruggezette kopieën**. Een teruggezet bestand kan op deze server op zichzelf niets toekennen: **Accepteren** kent een tegengehouden recht opnieuw toe, **Afwijzen** laat het vervallen.
+- Keur omgevingsdefinities die op de host draaien opnieuw goed.
+- Controleer het lidmaatschap opnieuw: gebruikers-id's uit een andere installatie worden hier niet herkend.
+- Koppel chatbots en aanbieders opnieuw, en sla elke webhooktrigger en ticketsynchronisatie-koppeling opnieuw op. Elk krijgt een nieuwe URL om aan de afzender te geven.
 
 ## Eén werkruimte uit een momentopname herstellen
-
-Je moet de serverbeheerder en de eigenaar van de werkruimte zijn.
 
 1. Klap onder **Momentopnamen van de installatie** de momentopname uit die je wilt.
 2. Zoek de rij van de werkruimte en druk op **Herstellen**.
 3. Bevestig. Alles wat die werkruimte heeft gedaan sinds de momentopname is gemaakt, gaat verloren.
 
-Dit is dezelfde handeling als een import, gericht op de kopie van dat werkruimtebestand in de momentopname — bewust, zodat er geen tweede mechanisme is dat hetzelfde bestand anders zou kunnen behandelen. De kopie wordt eerst gecontroleerd op de checksum die de momentopname heeft vastgelegd.
-
-Een rij kan **Staat niet meer op deze server** zeggen, met **Herstellen** uitgeschakeld:
-de momentopname bevat een werkruimte die deze installatie niet meer heeft. Haal hem
-handmatig terug — maak een werkruimte aan (alleen de serverbeheerder) en voer daaronder onder
-**Werkruimtegegevens** in het veld **Databasebestand van de werkruimte** `<snapshot path>/<old workspace id>/workspace.db` in en druk op **Importeren**. De
-uitgeklapte momentopname toont zijn eigen **Pad op de server** in een kopieerveld, en de
-titel van de rij is het oude werkruimte-id, dus je hebt beide helften van dat pad voor je.
+Een rij met **Staat niet meer op deze server** heeft **Herstellen** uitgeschakeld. Maak een werkruimte aan en voer daarna onder **Werkruimtegegevens** in het veld **Databasebestand van de werkruimte** `<snapshot path>/<old workspace id>/workspace.db` in en druk op **Importeren**. De uitgeklapte momentopname toont zijn **Pad op de server**, en de titel van de rij is het oude werkruimte-id.
 
 ## Een beschadigde werkruimte herstellen
 
-Een werkruimte waarvan de database de integriteitscontrole niet doorstaat, wordt alleen-lezen: alles blijft leesbaar en elke wijziging wordt geweigerd. Leden zien **Deze werkruimte is alleen lezen** bovenaan de werkruimte, de serverbeheerder ziet het op deze pagina onder **Vraagt om jouw aandacht**, en de nieuwste back-up die een goede kopie bevat, wordt bewaard als **Laatste goede kopie**. Herstel de werkruimte uit die kopie, zoals hierboven beschreven, om hem weer beschrijfbaar te maken. De beschadigde database wordt bewaard als `-pre-restore`-back-up.
+Een werkruimte waarvan de database de integriteitscontrole niet doorstaat, wordt alleen-lezen, en leden zien **Deze werkruimte is alleen lezen**. De serverbeheerder ziet dat op deze pagina onder **Vraagt je aandacht**. Herstel hem uit de back-up met de markering **Laatste goede kopie**, zoals hierboven, om hem weer beschrijfbaar te maken.
 
 ## Een hele installatie herstellen
 
-Hiervoor is geen knop, en die hoort er ook niet te zijn: hij vervangt de databases die de
-draaiende server openhoudt.
+Hiervoor is geen knop: hij vervangt de databases die de draaiende server openhoudt.
 
 1. **Stop `cc_server`.** Als je de desktopapp met de ingebouwde server draait, sluit dan de app af.
 2. Kopieer de inhoud van de momentopname over de gegevensmap. De indeling van de momentopname weerspiegelt de live-indeling, dus dit is een gewone kopie:
@@ -204,23 +104,15 @@ draaiende server openhoudt.
 3. Verwijder alle `-wal`- en `-shm`-bestanden naast de databases die je hebt vervangen. Ze horen bij de oude bestanden, en een verouderd bestand naast een herstelde database is een risico op corruptie.
 4. Start de server opnieuw.
 
-De momentopname bevat geen `secrets.json`, dus een installatie die op een **nieuwe** host
-wordt hersteld, behoudt zijn gegevens maar niet zijn inloggegevens: gekoppelde apparaten,
-tokens van aanbieders en SSO-instellingen moeten opnieuw worden ingesteld, of hersteld
-vanaf de plek waar je dat bestand hebt bewaard. Herstellen op dezelfde host, waar
-`secrets.json` nooit verloren is gegaan, behoudt alles.
+Herstel op een **nieuwe** host ook `secrets.json` vanaf de plek waar je het bewaarde; zonder dat bestand moeten gekoppelde apparaten, inloggegevens van aanbieders en SSO-instellingen opnieuw worden ingesteld.
 
 ## Back-ups buiten de machine kopiëren
 
-Een momentopname op dezelfde schijf als de database die hij heeft gekopieerd, beschermt je
-tegen een slechte import, niet tegen de schijf. Niets in Control Center stuurt ergens een
-kopie naartoe, dus dit deel is aan jou.
+Een momentopname op dezelfde schijf als de database beschermt je tegen een slechte import, niet tegen de schijf. Niets in Control Center stuurt ergens een kopie naartoe.
 
 ### De momentopnamen synchroniseren
 
-Momentopnamen zijn onveranderlijk zodra ze zijn geschreven en hebben een tijdstempel als
-naam, dus elk synchronisatieprogramma gaat er goed mee om. Sluit `transfer/` uit, dat een
-werkbank is voor lopende downloads en uploads:
+Momentopnamen veranderen nooit nadat ze zijn geschreven, dus elk synchronisatieprogramma kan ermee overweg. Sluit `transfer/` uit, een werkbank voor lopende downloads en uploads:
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
@@ -241,18 +133,12 @@ restic backup --exclude 'transfer' "$DATA_DIR/backups"
 dat de externe locatie momentopnamen langer bewaart dan de host.
 
 :::danger[Synchroniseer de live databases nooit rechtstreeks]
-Wijs rsync, `aws s3 sync` of een back-upagent op bestandsniveau niet naar `global.db` of
-`<workspaceId>/workspace.db` terwijl de server draait. Een live SQLite-database heeft een
-`-wal`-begeleidingsbestand, en een kopie die bestand voor bestand gaat, legt de twee op
-verschillende momenten vast — het resultaat is een bestand dat vaak opent en stilzwijgend
-recente schrijfacties mist, of helemaal niet opent. Kopieer de **momentopname**, die onder
-een leestransactie is geschreven, of maak er een met `VACUUM INTO` zoals hieronder.
+Wijs rsync, `aws s3 sync` of een back-upagent op bestandsniveau niet naar `global.db` of `<workspaceId>/workspace.db` terwijl de server draait: de kopie kan stilzwijgend recente schrijfacties missen of helemaal niet openen. Kopieer een **momentopname**, of maak er een met `VACUUM INTO` zoals hieronder.
 :::
 
 ### Meenemen wat een momentopname weglaat
 
-Om de installatie te kunnen herbouwen en niet alleen de gegevens, kopieer je deze ook mee.
-Het zijn gewone bestanden, veilig om te kopiëren terwijl de server draait:
+Om de installatie opnieuw op te bouwen en niet alleen de gegevens, kopieer je deze ook. Het zijn gewone bestanden, die je veilig kunt kopiëren terwijl de server draait:
 
 ```bash
 rsync -a \
@@ -267,22 +153,11 @@ rsync -a --relative \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-`secrets.json` staat op `0600` en bevat elke koppelingssleutel, elk inloggegeven van een
-aanbieder en elke SSO-instelling van de installatie. Waar het ook terechtkomt, moet het
-minstens zo goed beschermd zijn als de serverhost — versleuteld in rust, en niet in een
-bucket die anderen kunnen lezen.
-
-Sla `spaces/` over (copy-on-write-worktrees, opnieuw ingericht vanuit je repo's),
-`pr_clones/` (een cache), `models/` (opnieuw gedownload), `media_cache/` en `rigs/`
-(machinestatus, en groot). Opgenomen vergaderaudio onder `meetings/` is het meenemen waard
-als je vergaderingen bewaart.
+`secrets.json` bevat elke koppelingssleutel, elk inloggegeven van een aanbieder en elke SSO-instelling van de installatie. Bewaar het minstens even goed beschermd als de serverhost. Voeg `meetings/` toe als je opnames van vergaderingen bewaart.
 
 ### Een momentopname van de hele installatie buiten de app plannen
 
-De ingebouwde pipeline maakt maar van één werkruimte een back-up. Voor een onbeheerde
-momentopname van de **hele installatie** is er geen CLI-subcommando, en de snapshot-RPC
-vereist een gekoppelde volledige client die de eigenaar van de installatie is. Een timer
-op de host kan `VACUUM INTO` gebruiken op de live databases:
+Er is geen CLI-commando voor een momentopname. Een timer op de host kan `VACUUM INTO` gebruiken op de live databases:
 
 ```bash
 #!/usr/bin/env bash
@@ -301,17 +176,11 @@ for db in "$DATA_DIR"/*/workspace.db; do
 done
 ```
 
-Voer het uit als dezelfde gebruiker die eigenaar is van de gegevensmap, vanuit cron of een
-systemd-timer, en synchroniseer `DEST` daarna van de host af. `VACUUM INTO` vereist SQLite
-3.27 of nieuwer.
-
-Schrijf het **buiten** `<dataDir>/backups/`. Een zelfgemaakte map daar heeft geen `manifest.json`, dus de app zou hem als een niet te verifiëren momentopname weergeven en de lijst zou ophouden een eerlijk overzicht te zijn van wat de server zelf heeft gemaakt.
+Voer het uit als dezelfde gebruiker die eigenaar is van de gegevensmap, vanuit cron of een systemd-timer, en synchroniseer `DEST` daarna van de host af. `VACUUM INTO` vereist SQLite 3.27 of nieuwer. Schrijf het **buiten** `<dataDir>/backups/`, anders toont de app het als een niet-geverifieerde momentopname.
 
 ### Oude momentopnamen van de hele installatie opruimen
 
-Je kunt afzonderlijke momentopnamen van de installatie in de app verwijderen. Houd voor
-een bewaarbeleid op de host de map met werkruimteback-ups gescheiden van de momentopnamen
-van de installatie:
+Sla voor een retentiebeleid op de host de mappen over die geen momentopnamen van de installatie zijn:
 
 ```bash
 find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
@@ -319,52 +188,36 @@ find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
   -mtime +30 -exec rm -rf {} +
 ```
 
-Controleer de uitvoer van een run met `-print` voordat je `-exec` toevoegt. Bewaar er meer
-dan één: het falen waartegen je je beschermt, is vaak “de laatste back-up heeft ook het
-probleem”.
+Controleer de uitvoer van een run met `-print` voordat je `-exec` toevoegt. Bewaar er meer dan één: de laatste back-up heeft het probleem vaak ook.
 
 ## Controleren of een back-up goed is
 
-Een back-up die niemand heeft hersteld, is een hypothese.
-
-Goedkope controle — het bestand opent en de pagina's zijn intact:
+Snelle controle, het bestand opent en de pagina's zijn intact:
 
 ```bash
 sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
 ```
 
-Echte controle — neem hem over. Maak een wegwerpwerkruimte aan op een
-niet-productie-installatie, importeer een werkruimtebestand erin en kijk of de ruimtes,
-tickets en berichten die je verwacht er zijn. Dat doorloopt hetzelfde pad als een echte
-herstelactie, inclusief de FTS-herbouw, en het is de enige controle die je vertelt dat de
-back-up te herstellen is en niet alleen leesbaar.
-
-Doe dit één keer wanneer je back-ups opzet, en opnieuw telkens wanneer je wijzigt waar ze
-worden bewaard.
+Echte controle: importeer op een niet-productie-installatie een werkruimtebestand in een tijdelijke werkruimte en zoek naar de ruimtes, tickets en berichten die je verwacht. Doe dit wanneer je back-ups instelt, en telkens wanneer je wijzigt waar ze worden opgeslagen.
 
 ## Problemen oplossen
 
 | Symptoom                                                                  | Oorzaak en oplossing                                                                                                            |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Download of upload mislukt na een gewijzigde verbinding | Probeer het opnieuw op de actieve gekoppelde verbinding. Zowel rechtstreeks als via een relay wordt versleutelde bestandsoverdracht ondersteund; geen van beide biedt een plaintext-HTTP-terugval |
-| “De server weigerde. Een werkruimte downloaden vereist de rol admin. Er een herstellen vereist de serverbeheerder, die ook eigenaar van de werkruimte moet zijn. Een hele momentopname vereist de serverbeheerder.” | Rol. Een momentopname van de installatie maken, opvragen of downloaden vereist de serverbeheerder. Een werkruimte downloaden vereist beheerder; er een herstellen vereist de serverbeheerder, die ook eigenaar van de werkruimte moet zijn |
-| “Bestandsoverdracht is voor deze verbinding nog niet ingesteld. Verbind opnieuw met de server om een back-up te downloaden of te uploaden.” | Deze verbinding met de server heeft geen bestandsoverdrachtskanaal, dus **Downloaden** en de upload zijn uitgeschakeld. Verbind opnieuw met de server en probeer het daarna opnieuw |
-| “Alleen de serverbeheerder kan back-ups herstellen. Je kunt ze nog wel downloaden.” | Herstellen vervangt de database van een werkruimte op de serverhost, dus alleen de serverbeheerder herstelt. Download de back-up en vraag de serverbeheerder om te herstellen |
-| “Deze server heeft geen back-upoppervlak.”                                | Op de host is geen back-uppoort aangesloten — een demoserver. De handelingen ontbreken in plaats van dat ze worden geweigerd                          |
+| “De server weigerde. Een werkruimte downloaden vereist de rol admin. Er een herstellen vereist de serverbeheerder, die ook eigenaar van de werkruimte moet zijn. Een hele momentopname vereist de serverbeheerder.” | Je rol is niet voldoende; zie [Vereisten](#vereisten) |
+| “Bestandsoverdracht is voor deze verbinding nog niet ingesteld. Verbind opnieuw met de server om een back-up te downloaden of te uploaden.” | Verbind opnieuw met de server en probeer het daarna opnieuw |
+| “Alleen de serverbeheerder kan back-ups herstellen. Je kunt ze nog wel downloaden.” | Download de back-up en vraag de serverbeheerder om te herstellen |
+| “Deze server heeft geen back-upfunctie.” | Een demoserver: back-ups zijn niet beschikbaar |
 | “Het bestand is groter dan de server accepteert.”                         | Uploads zijn beperkt tot 8 GiB. Zet het bestand op de serverhost en voer het pad ervan in bij **Databasebestand van de werkruimte**                 |
-| Een herstel wordt geweigerd, en er wordt niets vervangen | Het bestand heeft een controle niet doorstaan, en het bericht zegt welke: het is geen werkruimtedatabase, het is beschadigd, het wijkt af van de checksum die de momentopname heeft vastgelegd, een nieuwere versie van de server heeft het geschreven, of de webhooks of uitnodigingen horen al bij een andere werkruimte op deze server. Gebruik een andere kopie, of werk eerst de server bij |
-| Een momentopname staat als **Niet te verifiëren** in de lijst | Ze is nooit voltooid, of ze is gemaakt voordat momentopnamen checksums vastlegden. Maak een nieuwe; herstel ondertussen afzonderlijke werkruimtebestanden eruit |
-| Een momentopname meldt dat werkruimtes niet zijn vastgelegd              | Die werkruimtes zijn nooit beschreven, zijn beschadigd, of hun kopie is mislukt. Kijk in het serverlog                                  |
-| Een werkruimte meldt **Deze werkruimte is alleen lezen** | De database heeft een integriteitscontrole niet doorstaan. Er kan niets in worden gewijzigd totdat de serverbeheerder hem herstelt uit een back-up |
-| Webhooks komen niet meer aan nadat een werkruimte naar een andere server is verhuisd | Webhookgeheimen reizen niet mee met de database. Sla elke webhooktrigger en elke ticketsynchronisatieverbinding opnieuw op op de nieuwe server, en geef de afzender daarna de nieuwe URL |
+| Een herstel wordt geweigerd en er wordt niets vervangen | Het bericht zegt welke controle is mislukt ([alle controles](/nl-NL/handleiding/referentie/backup/#validatie-van-workspaceimport)). Gebruik een andere kopie, of werk eerst de server bij |
+| Webhooks komen niet meer aan nadat een werkruimte naar een andere server is verhuisd | Sla elke webhooktrigger en ticketsynchronisatieverbinding opnieuw op op de nieuwe server, en geef de afzender daarna de nieuwe URL |
 | Een herstelde installatie heeft geen forge- of SSO-inloggegevens         | `secrets.json` zit niet in een momentopname. Herstel het vanaf de plek waar je het hebt bewaard, of verbind de aanbieders opnieuw                     |
-| Een herstelde werkruimte mist geplakte afbeeldingen                      | Blobs staan naast de database, niet erin. Kopieer `<workspaceId>/blobs/` ook mee                                     |
+| Een herstelde werkruimte mist geplakte afbeeldingen | Kopieer `<workspaceId>/blobs/` ook mee |
 
 ## Gerelateerde handleidingen
 
 - [Een headless server draaien](/nl-NL/handleiding/gidsen/headless-server-draaien/): waar de gegevensmap vandaan komt
 - [Verbinden met een externe server](/nl-NL/handleiding/gidsen/externe-server-verbinden/): rechtstreekse verbindingen versus verbindingen via een relay
-- [Een apparaat koppelen](/nl-NL/handleiding/gidsen/apparaat-koppelen/): het referentiegegeven van het gekoppelde apparaat dat de versleutelde overdracht en zijn ondertekende bronverzoeken gebruiken
 
 ## Gerelateerde concepten en referentie
 

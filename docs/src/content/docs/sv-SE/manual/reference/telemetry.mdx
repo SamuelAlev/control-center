@@ -2,7 +2,7 @@
 title: Användningsstatistik
 description: Vad Control Center registrerar när användningsstatistiken är på, vem som bestämmer och vad som aldrig skickas.
 slug: sv-SE/handbok/referens/anvandningsstatistik
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center kan skicka **pseudonymiserade användningshändelser** till en [Umami](https://umami.is)-instans. Användningsstatistiken är **avstängd tills serveroperatören slår på den**. Inställningen tillhör servern och gäller alla klienter som är anslutna till den: skrivbordsappen, webbappen, telefonen och själva servern.
@@ -19,7 +19,7 @@ Användningsstatistiken är skild från **Dela kraschrapporter**, som är en ins
 | `DO_NOT_TRACK=1` | Miljön för `cc_server` | Stoppar serverns egen rapportering, oavsett vad reglaget säger. Klienterna följer fortfarande reglaget |
 | Demoservern | Automatiskt | Den publika demoservern skickar inget eget. Besökare kan inte ändra reglaget |
 
-Klienterna läser inställningen från servern (`telemetry.config`, sedan löpande via `telemetry.watch`). Tills svaret kommer väntar händelserna i en liten buffert i minnet. Om svaret är nej kastas bufferten. Att slå av reglaget kastar allt som fortfarande står i kö och stoppar sändningen direkt, på alla klienter.
+Tills en klient har läst inställningen från servern väntar dess händelser i en liten buffert i minnet, som kastas om svaret är nej. Att slå av reglaget kastar allt som fortfarande står i kö och stoppar sändningen direkt, på alla klienter.
 
 ## Vad som aldrig skickas
 
@@ -91,7 +91,7 @@ Registreras av skrivbordsappen, webbappen och telefonen för sådant en person g
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | Fokusläget avslutades, i förtid eller när tiden tog slut |
 | `dictation_started` | | Diktering i meddelanderutan startade |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | Dikteringen avslutades. Bara transkriptionens längd registreras |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | Appen bad servern att köra en pipeline |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | Appen bad servern att köra en pipeline |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | En misslyckad körning gjordes om |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | En körning avbröts från appen |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | Ett pågående steg dödades |
@@ -128,7 +128,7 @@ Registreras av `cc_server` för fakta som ingen enskild klient ser exakt en gån
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | En agentkörning avslutades |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | En agent stannade för att vänta på en person |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | Åtgärdspolicyn nekade en agents åtgärd |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | En pipelinekörning avslutades. `trigger` är `manual`, typen av händelse som startade den, eller bara sorten av en namngiven utlösare (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | En pipelinekörning avslutades. `trigger` är `manual`, typen av händelse som startade den, eller bara sorten av en namngiven utlösare (`webhook`) |
 | `pull_request_published` | `workspace_id`, `pr_id` | En pull request publicerades från en yta |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | En pull request som en agent öppnat slogs ihop |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | En mötesinspelning sparades |
@@ -153,11 +153,13 @@ Händelser skickas en i taget till `<host>/api/send` från en kö i minnet med p
 
 ## Peka ett bygge mot en annan instans
 
-Destinationen bestäms när appen byggs:
+Destinationen bestäms när appen byggs, med dessa byggdefinitioner:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-Leverantörsadaptern finns i `packages/cc_analytics`. Att stödja en annan analystjänst innebär att lägga till en adapter där. Spårningsplanen och integritetsreglerna är desamma.
+## Se även
+
+- [cc_server CLI](/sv-SE/handbok/referens/cc-server-cli/#andra-miljövariabler): `DO_NOT_TRACK` och `CC_ANALYTICS_DEBUG`

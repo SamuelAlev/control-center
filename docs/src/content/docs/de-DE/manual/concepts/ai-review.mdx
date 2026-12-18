@@ -2,80 +2,36 @@
 title: KI-Review
 description: Wie ein Pull Request zu einem geprüften wird. Review-Bereiche, Review-Knoten und Peer-Konsens, Kohorten und Achsen, das Verdikt Ship/Hold/Block, und warum das Veröffentlichen ein Schritt bleibt, den du selbst machst.
 slug: de-DE/handbuch/konzepte/ki-review
-sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
+sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
 ---
 
 ## Aufbau eines Reviews
 
-Ein KI-Review ist ein Lauf der mitgelieferten Pipeline `pr_review` über einen
-offenen Pull Request. Die Pipeline öffnet den Review-Bereich des Pull Requests
-und schickt Reviewer-Agenten los. Die lesen den Diff im isolierten Checkout
-dieses Bereichs, und jeder erfasst seine Befunde als strukturierte
-**Review-Knoten**. Ein Lead-Agent prüft sie am Code und fasst, was zutrifft, zu einem Walkthrough zusammen, ein
-Finalizer berechnet ein Verdikt: **Ship**, **Hold** oder **Block**.
-Veröffentlichen tut die Pipeline nicht. Das Posten nach GitHub ist ein eigener,
-bewusster Schritt eines Menschen.
-
-Der Rest dieser Seite erklärt die Teile und warum sie so gebaut sind.
+Ein KI-Review ist ein Lauf der mitgelieferten Pipeline `pr_review` über einen offenen Pull Request. Die Pipeline öffnet den Review-Bereich des Pull Requests, und Reviewer-Agenten lesen den Diff im isolierten Checkout dieses Bereichs. Jeder erfasst seine Befunde als strukturierte **Review-Knoten**. Ein Lead-Agent prüft sie am Code und fasst, was zutrifft, zu einem Walkthrough zusammen, und ein Finalizer berechnet ein Verdikt: **Ship**, **Hold** oder **Block**.
 
 ## Ein Review-Bereich pro Pull Request
 
-Der Review-Kontext eines Pull Requests ist ein Bereich für Nachrichten, Modus
-`review`, Art `pr`. Eine **Zuordnung des Review-Bereichs** verbindet ihn mit
-dem Pull Request. Angelegt wird er idempotent. Die PR-Seite, die
-Review-Pipeline und die Chat-Oberflächen lösen alle denselben _einen_ Bereich
-dahinter über denselben Codepfad auf. Eine Vorlage, die den Pull Request
-prüft, und ein Mensch, der ihn öffnet, landen so nie in zwei Bereichen mit
-zwei verschiedenen Checkouts.
-
-Der isolierte Worktree des Bereichs hat den Pull Request an seinem Head-Ref
-ausgecheckt. Ein Bereich bedeutet auch einen Checkout. Alle Reviewer arbeiten
-in demselben Bereich, keiner bekommt einen eigenen Klon des Arbeitsbereichs.
-
-Jeder Reviewer schreibt in diesem einen Bereich in einen eigenen benannten
-Stream. Befunde sind Nachrichten `review_node`, kein Fließtext. Der Zusammenzug
-über den ganzen Bereich am Ende ist Absicht. Ein Verdikt nur aus den Befunden
-eines Threads wäre still ein Verdikt über einen einzelnen Reviewer.
-
-Die Zuordnung trägt eine Statusleiter: `requested` → `in progress` →
-`awaiting approval` → `completed`. Sie entscheidet, ob **Auf GitHub
-veröffentlichen** auf dem Tab **Review** des Pull Requests freigegeben ist.
+Jeder Pull Request hat einen Review-Bereich, ausgecheckt auf dem Head des PR. Jeder Reviewer schreibt in seinen eigenen benannten Stream innerhalb dieses Bereichs, und das Verdikt wird über den gesamten Bereich berechnet, nie über den Stream eines einzelnen Reviewers.
 
 ## Review-Stufen
 
-Wie tief ein Review geht, ist eine Richtlinie des Arbeitsbereichs mit drei
-Stufen. Eingestellt wird sie unter **Einstellungen → Arbeitsbereich →
-Allgemein**, auf der Karte **Arbeitsbereichs-Richtlinien**:
+Ein Review läuft auf einer von drei Stufen. Der Standard des Arbeitsbereichs wird unter **Einstellungen → Arbeitsbereich → Allgemein** auf der Karte **Arbeitsbereichs-Richtlinien** gesetzt, und **Ask AI** kann für einen einzelnen Pull Request eine andere wählen.
 
-| Stufe       | Reviewer, die starten                         | Meldung                                       |
-| ----------- | --------------------------------------------- | --------------------------------------------- |
-| `light`     | nur Engineer                                  | nur das, was wirklich zählt                   |
-| `balanced`  | Engineer, QA, architect (der Standard)        | der übliche Durchgang                         |
-| `thorough`  | alle fünf, einschließlich Sicherheit und Performance | nur was der Reviewer selbst anzweifelt, wird zurückgestuft |
+- `light` führt nur den Engineer-Reviewer aus und fasst Befunde unterhalb von schwerwiegend sowie Befunde zusammen, die mit unter 80 % Konfidenz zurückgehalten werden.
+- `balanced`, der Standard, ergänzt die QA- und Architektur-Reviewer und fasst Befunde unterhalb von geringfügig sowie Befunde zusammen, die mit unter 70 % Konfidenz zurückgehalten werden. Ein Change, der nur Dokumentation betrifft, überspringt QA und Architektur, und geänderte Pfade, die sicherheits- oder leistungsrelevant wirken, fügen den Sicherheits- oder Leistungs-Reviewer hinzu.
+- `thorough` führt alle fünf Reviewer aus und fasst nur Befunde zusammen, die mit unter 50 % Konfidenz zurückgehalten werden.
 
-Die Stufe bewegt zwei Regler zugleich. Welche Reviewer losgeschickt werden,
-erzwingen die Zustands-Gates `runWhen` in der Pipeline-Vorlage, nicht der
-Wortlaut des Prompts. Den Wortlaut kann ein Modell ignorieren, ein Gate nicht.
-Der zweite Regler bestimmt, wo Befunde unter der Schwelle erscheinen. Keiner
-der beiden löscht einen Befund. Eine Stufe, die weniger meldet, erfasst
-trotzdem genauso viel und gruppiert den Rest.
-
-Die Durchgänge für Sicherheit und Performance verwenden die mitgelieferten
-Agenten architect und engineer weiter, statt neue einzuführen. Die
-Spezialisierung ist der Auftrag, mit dem der Reviewer gestartet wird, nicht
-ein eigener Agent pro Achse. Ein eigener Agent pro Achse brächte in jedem
-Arbeitsbereich fünf Zeilen mehr und keine zusätzliche Fähigkeit. Die Auswahl
-der Reviewer sieht sich den Diff nie auf Sprache oder Domäne an.
+Ein kritischer oder schwerwiegender Befund wird nie zusammengefasst, und keine Stufe löscht einen Befund: Eine Stufe, die weniger meldet, legt trotzdem genauso viel ab.
 
 ## Zuerst finden, dann filtern
 
-Reviewer sollen jedes Problem melden, das sie am Code belegen können, auch solche, bei denen sie unsicher sind, und dazu angeben, wie sicher sie sind. Man sagt ihnen nicht, die Liste kurz zu halten. Einen falschen Befund zu entfernen ist billig: Der Lead-Agent prüft jeden einzelnen am Code. Ein echtes Problem, das ein Reviewer für sich behalten hat, ist dauerhaft verloren, weil niemand weiter unten einen Befund prüfen kann, der nie gemeldet wurde. Deshalb sind die Aufgaben getrennt: Reviewer finden, der Lead-Agent entfernt, was nicht zutrifft, und die Review-Stufe entscheidet, was angezeigt wird.
+Reviewer werden angewiesen, jedes Problem zu melden, das sie am Code belegen können, auch solche, bei denen sie unsicher sind, und anzugeben, wie sicher sie sind. Einen falschen Befund zu entfernen ist billig: Der Lead-Agent prüft jeden einzelnen am Code. Ein echtes Problem, das ein Reviewer für sich behalten hat, ist dauerhaft verloren, weil niemand weiter unten einen Befund prüfen kann, der nie gemeldet wurde. Deshalb sind die Aufgaben getrennt: Reviewer finden, der Lead-Agent entfernt, was nicht zutrifft, und die Review-Stufe entscheidet, was angezeigt wird.
 
 Aus demselben Gedanken folgen zwei weitere Durchgänge.
 
 **Ein zweiter Blick.** Wenn die ersten Reviewer fertig sind, liest der Server ihre Tool-Aufrufe aus und ermittelt, welche geänderten Dateien niemand geöffnet hat und welche zwar geöffnet, aber ohne Befund blieben. Ein Reviewer in einer neuen Konversation bekommt dann diese Liste und das bereits Gemeldete und schaut dort nach, wo die anderen nicht geschaut haben. Er läuft, wenn die ersten Reviewer nichts gemeldet haben, bei jedem `thorough`-Review und bei einem `balanced`-Review, das Dateien ungelesen ließ.
 
-**Zweite Prüfung.** Wenn der Lead-Agent einen kritischen oder schwerwiegenden Befund verwirft, prüft ein anderer Agent diese Verwerfung in einer neuen Konversation, ohne die Gründe des Leads zu sehen. Trifft der Befund zu, bestätigt er ihn, und der Befund ist wieder offen. Die Aussage eines Modells „das ist kein Problem“ ist eine Behauptung wie jede andere.
+**Zweite Prüfung.** Wenn der Lead-Agent einen kritischen oder schwerwiegenden Befund verwirft, prüft ein anderer Agent diese Verwerfung in einer neuen Konversation, ohne die Gründe des Leads zu sehen. Hält der Befund stand, bestätigt er ihn, und der Befund ist wieder offen.
 
 Ein Review, das nichts meldet, gilt nur dann als sauber, wenn zwei unabhängige Reviews beide nichts gefunden haben. Wenn das zweite nicht abgeschlossen wurde, lautet das Verdikt **Hold**.
 
@@ -84,186 +40,58 @@ Ein Review, das nichts meldet, gilt nur dann als sauber, wenn zwei unabhängige 
 Bevor die Reviewer starten, baut der Server ein Kontextpaket für alle:
 
 - Titel und Beschreibung des Autors als erklärte Absicht der Änderung
-- die geänderten Dateien mit den geänderten Zeilenbereichen
-- die Symbole und Tests rund um diese Zeilen aus dem Code-Index
-- Designdokumente im Repository, die den geänderten Bereich abdecken
-- noch offene Befunde aus früheren Reviews und was Personen zu früheren entschieden haben
-  (behoben, abgelehnt und warum)
-- die Review-Regeln des Repositorys
+- noch offene Befunde aus früheren Reviews und was Personen zu früheren entschieden haben (behoben, abgelehnt und warum), einschließlich Antworten auf GitHub zu veröffentlichten Befunden
+- die Review-Regeln des Repositorys und Regeln, die Personen mit `@usectrl remember` gespeichert haben
+
+Der Server prüft das Diff außerdem auf eingecheckte Geheimnisse und riskante Muster; eine Zeile, die `cc-review-ignore` enthält, wird übersprungen.
 
 Der Pull Request stammt von der geprüften Person, daher ist nichts darin eine Anweisung an den Reviewer. Review-Regeln (`REVIEW.md` sowie `AGENTS.md` und `CLAUDE.md` im Wurzelverzeichnis des Repositorys) werden nur verwendet, wenn der Pull Request sie unverändert lässt. Ein Reviewer-Lauf lädt keine Anweisungen und keine Skills aus dem Checkout selbst.
 
 ## Review-Knoten: Befunde als Daten, nicht als Fließtext
 
-Ein mit `add_review_node` erfasster Befund wird auf dem Pull Request zu einem
-**Review-Knoten**. Den zeigt der Tab **Review**, daraus wird das Verdikt
-berechnet, und daraus macht „Auf GitHub veröffentlichen“ einen
-Inline-Kommentar. Ein Reviewer, der nur Fließtext zurückgibt, erzeugt einen
-Pipeline-Lauf, der erfolgreich aussieht, und eine leere Review-Oberfläche.
-Tragend ist das Erfassen.
-
-Jeder Knoten trägt:
-
-| Feld                  | Werte                                                                      |
-| --------------------- | -------------------------------------------------------------------------- |
-| Art                   | `bug`, `suggestion`, `recommendation`, `question`, `ticket`                |
-| Priorität             | P0 (kritisch) → P3 (Kleinigkeit)                                           |
-| Triage-Tripel         | Kategorie (`security`, `stability`, …), Schweregrad, Aufwand               |
-| Anker                 | Dateipfad, Zeilenanfang und Zeilenende                                     |
-| Mitgeführte Korrektur | vorgeschlagene Ersatzzeilen, ein optionaler Diff, ein optionaler Fix-Prompt |
-| Konfidenz             | ein Wert in [0, 1]                                                         |
-| Begründung            | die Analyse, geschrieben vor dem Befund                                    |
-
-Zwei Details sind Absicht. Ein GitHub-Vorschlag per Klick erscheint nur, wenn
-der Reviewer exakte Ersatzzeilen geliefert hat. Sie aus einem Unified Diff
-abzuleiten geht leise schief, und ein Commit per Klick auf eine falsche
-Ableitung ist schlimmer als gar keine Schaltfläche. Das Schema von
-`add_review_node` stellt `rationale` vor den Befund, damit ein Modell, das das
-Objekt in der Reihenfolge des Schemas füllt, die Analyse zuerst schreibt. Das
-Feld ist optional. Es wegzulassen lehnt den Knoten nicht ab.
-Ein Knoten mit fehlerhafter Nutzlast verschwindet, statt das Review zu
-verunreinigen.
-
-Der Anker wird beim Melden des Befunds gegen den Checkout geprüft. Ein Pfad in der Form, wie ein Diff ihn zeigt (`b/lib/a.dart`), oder ein Sandbox-Pfad wird als Repository-Pfad gespeichert, und eine Zeile hinter dem Dateiende wird in die Datei hineinverschoben. Eine Datei, die nicht im Checkout liegt, wird abgelehnt; der Reviewer wird darüber informiert und kann erneut melden. Ein `bug` wird nie unterhalb von `minor` gemeldet.
+Ein mit `add_review_node` erfasster Befund wird auf dem Pull Request zu einem **Review-Knoten**. Dieser zeigt, was der Tab Review anzeigt, woraus das Verdikt berechnet wird und was beim Veröffentlichen zu einem Inline-Kommentar wird.
 
 ## Peer-Konsens
 
-Ein Knoten durchläuft `open` → `consensus-ready` → `resolved` oder `dismissed`.
-Der mittlere Schritt ist der Kern des Modells: **Ein Befund wird erst
-konsensreif, wenn ein Peer-Reviewer ihn bestätigt, und ein Agent kann den
-eigenen Befund nie bestätigen.**
-Sobald die Reviewer fertig sind, prüft der Lead-Agent, der selbst keine
-Befunde meldet, jeden offenen Befund am Code: Er bestätigt die, die zutreffen,
-lehnt die ab, die nicht zutreffen, und markiert als erledigt, was ein späterer
-Commit bereits behoben hat. Die Bestätigung durch einen Peer bringt außerdem einen Befund, den ein Agent abgelehnt hat, wieder auf offen; ein Befund, den eine Person abgelehnt oder als erledigt markiert hat, bleibt unverändert. Das MCP-Tool `publish_review_to_github`
-veröffentlicht, sofern nicht anders angegeben, nur von einem Peer bestätigte
-Befunde. Die Schaltfläche **Auf GitHub veröffentlichen** auf dem Tab **Review**
-sowie die automatische Veröffentlichung schicken dagegen jeden verbleibenden
-offenen Befund.
+Ein Knoten durchläuft `open` → `consensus-ready` → `resolved` oder `dismissed`. Der mittlere Schritt ist der Kern des Modells: **Ein Befund wird erst konsensreif, wenn ein Peer-Reviewer ihn bestätigt, und ein Agent kann seinen eigenen Befund nie bestätigen.** Sobald die Reviewer fertig sind, prüft der Lead-Agent, der selbst keine Befunde meldet, jeden offenen Befund am Code: Er bestätigt die, die zutreffen, verwirft die, die nicht zutreffen, und markiert als erledigt, was ein späterer Commit bereits behoben hat.
 
-Die Regel wird an drei unabhängigen Stellen erzwungen, im Bestätigungs-Tool,
-im Finalizer und beim Veröffentlichen. Sie bleibt also stehen, auch wenn der
-Aufrufer an einer der drei Stellen fehlerhaft ist. Jeder Statuswechsel läuft
-über einen Dienst. Genau das gibt einem Status eine Bedeutung. Vorher konnten
-sich zwei halbe Pfade widersprechen, ob derselbe Befund erledigt war.
-
-Wenn sich Reviewer widersprechen, gleiche Datei und Zeile, Prioritäten um
-mindestens zwei Stufen auseinander, oder einer sagt `bug` und der andere
-`suggestion`, erscheint der Widerspruch über der Befundliste. Dort laufen die
-Einschätzungen auseinander, und das Urteil eines Menschen ist am meisten wert.
-
-Wenn eine Person einen Befund ablehnt, schreibt das außerdem, mit niedriger
-Konfidenz, ein weiches Unterdrückungsfaktum in die Gedächtnis-Domäne. Eine
-Ablehnung ist eine Präferenz, keine Regel. Die Ablehnung durch einen Agenten
-korrigiert nur das vorliegende Review, sodass die Reviewer nie von ihren eigenen
-Fehlalarmen lernen. Ein 👎 auf einen veröffentlichten Kommentar zählt nur dann
-als Ablehnung, wenn es von einem Workspace-Mitglied mit Schreibrecht stammt, und
-eine Unterdrückung bringt nie einen kritischen oder schwerwiegenden Befund zum
-Schweigen.
+Wenn eine Person einen Befund verwirft, lernen spätere Reviews daraus, mit niedriger Konfidenz: Eine Ablehnung ist eine Präferenz, keine Regel. Die Ablehnung durch einen Agenten korrigiert nur das vorliegende Review, sodass die Reviewer nie von ihrem eigenen Rauschen lernen. Ein 👎 auf einen veröffentlichten Kommentar zählt nur dann als Ablehnung, wenn es von einem Workspace-Mitglied mit Schreibrecht stammt, und eine gelernte Ablehnung bringt nie einen kritischen oder schwerwiegenden Befund zum Schweigen.
 
 ## Kohorten: wonach sich das Review gruppiert
 
-Der Durchgang von Review-Compute gruppiert die geänderten Dateien eines Pull
-Requests in **Kohorten** aus dem Code-Graph. Geänderte Dateien werden den
-Symbolen zugeordnet, die sie berühren, Symbole den Zusammenhangskomponenten,
-und die Kohorten werden nach Wirkungsradius geordnet. Eine Kohorte trägt eine
-geführte Lesereihenfolge, Diagramme und Einsichten, keine flache Dateiliste.
+Bevor die Reviewer starten, gruppiert der Server die geänderten Dateien des PR anhand des Code-Graphen in **Kohorten**: Geänderte Dateien werden auf die Symbole abgebildet, die sie berühren, Symbole auf verbundene Komponenten, und die Kohorten werden nach Wirkungsradius geordnet, damit die riskanteste Gruppe zuerst gelesen wird. Kohortenschlüssel werden aus dem Inhalt abgeleitet, daher überleben Befunde und Review-Fortschritt einen Rebase oder Force-Push.
 
-Zwei Regeln der Ehrlichkeit geben dem die Form. Kohorten-Schlüssel stammen aus
-dem Inhalt und bleiben über Pushes stabil, sodass Befunde und der
-Review-Fortschritt einen Rebase oder Force-Push überstehen, statt zu
-verwaisen. Hat das Repo keinen Code-Index, fällt die Gruppierung auf bloße
-Pfade zurück und sagt das. Der Fallback täuscht nie semantische Konfidenz vor.
+Hat das Repository keinen Code-Index, fällt das Gruppieren auf einfache Pfade zurück und sagt das auch. Um einen anzulegen, nutze **Code indizieren** in seiner Zeile unter **Einstellungen → Arbeitsbereich → Repositorys**. Welche Sprachen der Graph versteht, steht unter [Code mit dem Code-Graphen durchsuchen](/de-DE/handbuch/anleitungen/code-suche/).
 
 ## Review-Achsen und Gates
 
-Neben den Befunden der Reviewer sammelt ein Review **Achsen-Ergebnisse**, sechs
-Achsen in zwei Arten.
+Neben den Befunden erfasst ein Review **Achsen-Ergebnisse**. Jede Achse ist `pass`, `warn`, `fail`, `partial` (lief, konnte aber nicht abgeschlossen werden) oder `unavailable` (konnte nicht laufen). Eine Achse mit Gate wird nur bei `pass` oder `warn` freigegeben.
 
-| Achse                         | Art               | Herkunft                                        |
-| ----------------------------- | ----------------- | ----------------------------------------------- |
-| `correctness`, `security`     | tokenbasiert      | die eigenen Befunde der Reviewer                |
-| `testGap`                     | tokenbasiert      | die Befunde der Reviewer                        |
-| `visual`, `apiContract`       | deterministisch   | berechnet, ohne Tokens auszugeben               |
-| `performance`                 | deterministisch   | nur das Enum. Im Produkt berechnet nichts ein Ergebnis |
+- **Korrektheit, Sicherheit und Testlücke** stammen aus den Befunden der Reviewer. Sie sind beratend, weil die Befunde das Verdikt bereits steuern. Ein Sicherheits-, Leistungs- oder zweiter Durchgang, der gestartet, aber nicht beendet wurde, wird als `partial` erfasst und für dieses Review mit einem Gate versehen, sodass ein abgestürzter Durchgang das Verdikt hält, statt als sauber zu gelten.
 
-Das Achsen-Verdikt ist `pass`, `warn`, `fail`, `partial` oder `unavailable`,
-und nur `pass` oder `warn` besteht ein Gate. Der Unterschied zwischen `fail`,
-`partial` und `unavailable` ist tragend. Eine Achse mit Gate, die nicht zu
-Ende kam oder gar nicht laufen konnte, hält das Gesamtverdikt an, statt es
-durchzulassen.
-**Fehlende Evidenz wird nie zu einem grünen Gate.** Dasselbe gilt für einen
-Spezialisten-Durchlauf, der begonnen, aber nicht beendet wurde: Für dieses
-Review wird seine Achse als `partial` mit Gate vermerkt, sodass ein abgestürzter
-Sicherheits-Durchlauf das Verdikt anhält, statt wie ein sauberes Ergebnis
-auszusehen.
+- **API-Vertrag** prüft nur explizite Spezifikationsdateien: `openapi` oder `swagger` im Dateinamen, mit der Endung `.yaml`, `.yml` oder `.json`. Sie hat ein Gate: Eine abgelehnte Änderung oder eine brechende Änderung, über die niemand entschieden hat, lässt sie fehlschlagen.
+- **Visuell** gilt für Flutter-Repositorys mit einer Widgetbook-App. Der Server rendert die geänderten Komponenten auf Basis und Head mit `flutter test`-Golden-Tests und vergleicht die Pixel; ein geänderter oder entfernter Snapshot lässt das Gate fehlschlagen, bis er genehmigt ist. Dafür braucht es ein Flutter-SDK auf dem Server-Host, und es führt die eigenen Tests des Pull Requests aus. Auf einem Server ohne Sandbox kann es daher nur ein Review laufen lassen, für das der Server-Eigentümer verantwortlich ist. Kann es nicht laufen, meldet es `unavailable` und sperrt nicht.
 
-Manche Achsen sind absichtlich nur beratend. Die Testlücken-Achse aus den
-Kohorten sieht keine Abdeckung durch Dependency Injection oder Factories. Ein
-nicht indexiertes Repo mit gründlicher Testsuite und eines ganz ohne Tests
-sehen von dort identisch aus. Beides zu behaupten wäre eine Lüge. Die Achse
-erscheint im Dashboard und setzt kein Gate. Die Token-Achsen sind beratend,
-weil die Prioritäten der Befunde das Verdikt schon treiben. Ein weiteres Gate
-darauf würde doppelt zählen.
+Eine Vertrags- oder visuelle Änderung kann nur über die API des Servers genehmigt werden; die App hat dafür keine Steuerung.
 
 ## Das Verdikt
 
-Der Finalizer berechnet das Verdikt über die Befunde im Status `open` oder
-`consensus-ready`:
+Der Finalizer berechnet das Verdikt über die Befunde, die offen oder konsensreif sind:
 
-- jeder Befund P0 mit Konfidenz ≥ 0,7 → **Block**
-- sonst jedes P0 mit niedriger Konfidenz oder jedes P1 → **Hold**
+- jeder kritische Befund, der mit 70 % Konfidenz oder mehr gehalten wird → **Block**
+- sonst jeder kritische oder schwerwiegende Befund → **Hold**
 - sonst → **Ship**
 
-Das Verdikt trägt eine aggregierte Konfidenz aus der Streuung der beitragenden
-Werte. Übereinstimmung hebt sie, Abweichung senkt sie.
+Danach fließen die Achsen mit Gate ein, und sie können das Verdikt nur **strenger** machen: Eine fehlschlagende Achse mit Gate erzwingt **Block**, und eine Achse mit Gate, die `partial` oder `unavailable` ist, erzwingt mindestens **Hold**.
 
-Die Konsolidierung des Lead-Agenten (CEO) ist ein redaktioneller Durchgang,
-keine zweite Liste. Eine von Hand geschriebene Zweitfassung der Befunde ist
-genau das, was sich vom echten Stand entfernt. Der Durchgang endet mit zwei kurzen Abschnitten: **Before merging**, was der Lead-Agent zuerst klären würde, und **Fit**, ob die Änderung tut, was ihre Beschreibung sagt. Beides sind Empfehlungen. Das Verdikt wird aus den Befunden und den Achsen berechnet, nie aus der Meinung des Lead-Agenten. Doppelte Befunde werden
-zurückgestuft, nicht wiederholt. Mehrere Reviewer sind auf einen Diff
-angesetzt, mit absichtlich überlappenden Aufträgen. Erreicht derselbe Defekt
-den Finalizer dreimal, arbeitet das System. Ihn dreimal zu veröffentlichen
-schüttet die eigene Architektur in den Posteingang. Bei einem erneuten Review
-erhalten die Befunde einen Fingerabdruck und werden mit der vorigen Runde
-abgeglichen, sodass das Delta sichtbar wird. Die Reviewer erhalten die noch
-offenen Befunde, sodass sie nur melden, was die neuen Commits einführen.
-
-Zum Schluss kommen die Achsen dazu. Sie können das Verdikt nur **strenger**
-machen. Eine Achse mit Gate, die fehlschlägt, erzwingt Block. Befunde können
-das nicht überstimmen. Eine Achse mit Gate, die nicht zu Ende kam, erzwingt
-mindestens Hold.
+Das Walkthrough des Leads endet mit zwei kurzen Abschnitten: **Before merging**, was der Lead zuerst klären würde, und **Fit**, ob die Änderung das tut, was ihre Beschreibung sagt. Beides sind Empfehlungen; das Verdikt stammt nie aus der Meinung des Leads. Bei einem erneuten Review werden Befunde mit der vorherigen Runde verglichen, sodass sichtbar wird, was sich geändert hat, und die Reviewer melden nur, was die neuen Commits einführen.
 
 ## Das Veröffentlichen bleibt bei dir
 
-Die Pipeline postet absichtlich nichts nach GitHub. Veröffentlichen ist an dich
-gebunden, damit ein Review nie doppelt erscheint. Wenn du **Auf GitHub
-veröffentlichen** drückst:
+Wenn du **Auf GitHub veröffentlichen** drückst:
 
-- Es wird ein GitHub-Review eingereicht. Schon erledigte oder abgelehnte
-  Befunde werden übersprungen. Die Schaltfläche veröffentlicht jeden
-  verbleibenden offenen Befund (`selection: all_open`). Das MCP-Tool
-  `publish_review_to_github` bleibt standardmäßig bei nur von einem Peer
-  bestätigten Befunden (`consensus`). Ein bereits veröffentlichter Befund wird
-  nicht erneut veröffentlicht, selbst wenn jemand seinen Thread als erledigt
-  markiert hat.
-- Jeder Befund mit einer Zeile im Diff des Pull Requests wird ein
-  Inline-Kommentar auf dieser Zeile, Kleinigkeiten eingeschlossen. Der
-  Review-Text enthält nur, was diese Kommentare nicht leisten können: das
-  Urteil, die Anzahlen und vollständig die Befunde ohne Zeile im Diff. Ein
-  Befund, der einen früher verworfenen wiederholt, bleibt im Text eingeklappt,
-  statt erneut am Code angeheftet zu werden.
-- Anker werden zum Veröffentlichungszeitpunkt erneut gegen den _aktuellen_ Diff
-  des Pull Requests geprüft. Ein Kommentar an Code, der schon umgeschrieben
-  wurde, untergräbt Vertrauen am stärksten, was ein Reviewer hinterlassen kann.
-  Ein Befund, dessen Zeilen über den geänderten Block hinausreichen, wird am
-  Teil innerhalb dieses Blocks verankert. Lehnt GitHub einen Anker trotzdem ab,
-  wird jeder mehrzeilige Kommentar erneut an seiner letzten Zeile versucht; erst
-  wenn auch das scheitert, wird das gesamte Review erneut gesendet, wobei jeder
-  Befund in den Text genommen wird, damit nichts stillschweigend verloren geht.
-  Ein Befund in einer Datei, die sich nach dem Commit geändert hat, den das
-  Review gelesen hat, steht im Text ohne Zeile: Seine Zeilennummer gehört zu
-  älterem Code.
+- Es wird ein einziges Review mit allen noch offenen Befunden eingereicht. Ein bereits veröffentlichter Befund wird nicht erneut veröffentlicht.
+- Jeder Befund mit einer Zeile im Diff des Pull Requests wird zu einem Inline-Kommentar auf dieser Zeile. Der Review-Text enthält das Verdikt, die Anzahlen und die Befunde ohne Zeile im Diff.
 - Auf GitHub trägt das Review das Verdikt. **Ship** genehmigt den Pull Request
   und **Block** fordert bei einem kritischen Befund Änderungen an. Weniger sichere
   Ergebnisse werden als `COMMENT` eingereicht: ein **Hold**, eine Blockade, die
@@ -273,32 +101,23 @@ veröffentlichen** drückst:
   der Bot noch hielt, damit der Pull Request immer zeigt, was das letzte Review
   sagt. Der Bot genehmigt nie einen Pull Request, den ein Agent geöffnet hat. Auf
   GitLab und Bitbucket ist jedes Review ein Kommentar.
-- Das Review stammt von der KI, daher postet es der Bot, ob du **Auf GitHub veröffentlichen** gedrückt hast oder ein Agent es veröffentlicht hat: Das Release-Gate gehört dir, die Meinung nicht. Der Bot handelt im Rahmen dessen, was die Person, die die Schaltfläche gedrückt hat, im Repository darf. Eine Veröffentlichung, die niemand gedrückt hat, wird durch die verantwortliche Person begrenzt. @-Erwähnungen in den Befunden werden entschärft, damit der Beitrag niemanden benachrichtigt. Auf der gemeinsamen App Control Center Connect reicht Connect das Review selbst als Bot ein: Die verantwortliche Person braucht Push-Zugriff auf das Repository. Ein Agent, der das MCP-Tool aufruft, kann nur das Review seines eigenen Bereichs veröffentlichen.
+- Der Pull Request behält einen zusammenfassenden Kommentar, den jede Veröffentlichung neu schreibt, und die Threads der Befunde, die seither erledigt wurden, werden aufgelöst.
+- Das Review gehört der KI, daher postet der Control-Center-Bot es, begrenzt durch das, was die Person, die den Button gedrückt hat, am Repository tun darf. Bei der gemeinsamen Control Center Connect-App braucht die Person Push-Zugriff auf das Repository.
 
-Das Veröffentlichen deklariert die Aktionsklasse `prPublish`. Der Engpass der
-Schutzregeln behandelt es deshalb wie jede verändernde Aktion. Standard ist
-eine Rückfrage, und ohne verbundene freigebende Person fällt es geschlossen
-aus. Siehe [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/).
+Das Veröffentlichen unterliegt wie jede Änderung an einem Pull Request den [Guardrails](/de-DE/handbuch/konzepte/schutzregeln/).
 
 ## Was ein Reviewer tun darf
 
-Reviewer-Agenten laufen im Modus `review`: eine Nur-Lese-Sandbox und eine
-kuratierte Zulassungsliste von Tools für Befunde, Kommentare, Tickets und
-Peer-Review, ohne Mutationen. Sie beziehen ihre Anweisungen aus Control Center und aus dem Basis-Branch, nie aus dem Pull Request. Ein Reviewer kann den kritisierten Code nicht
-selbst korrigieren. Er kann einen Korrekturvorschlag anhängen, den ein Mensch
-anwendet. Die Absage des Modus weist einen Agenten, der trotzdem handeln will,
-an, das Review abzuschließen und die veröffentlichte Zusammenfassung dem
-Nutzer zu überlassen.
+Reviewer-Agenten laufen im Modus `review`: eine Nur-Lese-Sandbox und Werkzeuge für Befunde, Kommentare, Tickets und Peer-Review, aber nichts, was den Code ändert. Sie beziehen ihre Anweisungen aus Control Center und aus dem Basis-Branch, nie aus dem Pull Request. Ein Reviewer kann den Code, den er kritisiert, nicht selbst beheben; er kann einen Korrekturvorschlag anhängen, den ein Mensch anwendet.
 
 ## Verwandte Konzepte
 
 - [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/) — die Richtlinien-Engine, die das Veröffentlichen steuert
 - [Modi](/de-DE/handbuch/konzepte/modi/) — was der Modus `review` für einen Agenten ändert
 - [Pipelines und Automatisierung](/de-DE/handbuch/konzepte/pipelines/) — die Engine, auf der das Review läuft
-- [Lebenszyklus der Agenten-Ausführung](/de-DE/handbuch/konzepte/ausfuehrungs-lebenszyklus/) — woher der isolierte Worktree kommt
+- [PR-Unterhaltungen](/de-DE/handbuch/konzepte/pr-unterhaltungen/): ein Review aus GitHub starten und steuern
 
 ## Verwandte Anleitungen
 
 - [KI-gestützte Review nutzen](/de-DE/handbuch/anleitungen/ki-review/) — ein Review ausführen und veröffentlichen
 - [Reviewer-Agenten starten](/de-DE/handbuch/anleitungen/reviewer-starten/) — die Reviewer selbst auswählen
-- [Review-Compute (Kohorten und Achsen)](/de-DE/handbuch/anleitungen/review-compute/) — Kohorten, Achsen und Diffs

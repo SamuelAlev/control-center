@@ -2,59 +2,34 @@
 title: Model agentów
 description: Czym agent naprawdę jest w Control Center, które z jego pól zmieniają zachowanie i jak adapter, na którym działa, decyduje o tym, co można wyegzekwować.
 slug: pl-PL/podrecznik/koncepcje/model-agentow
-sourceHash: 67b0923ca68ffc61dd43d37b01d5f5aca82fc9a1
+sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
 ---
 
 ## Czym jest agent?
 
 Agent to nazwany aktor z personą, zestawem skillów i adapterem, na którym działa. Agenci są podmiotami w tym samym sensie co ludzie: są autorami wiadomości, posiadają zgłoszenia, zostawiają recenzje i pojawiają się na tej samej liście. To oni wykonują pracę.
 
-Każdy agent należy do dokładnie jednego obszaru roboczego. To twardy niezmiennik — `agent.workspaceId` nigdy nie jest puste, to właśnie obszar roboczy agenta wybiera plik bazy danych, do którego trafiają jego wiersze, a utworzenie agenta bez obszaru roboczego jest odrzucane.
+Każdy agent należy dokładnie do jednego obszaru roboczego.
 
-Agent to także katalog. Jego definicja znajduje się w `agents/<slug>/AGENTS.md` w katalogu danych obszaru roboczego, a posiadane skille są dowiązane symbolicznie w `agents/<slug>/.agents/skills`. Wiersz w bazie i plik są zapisywane razem. Zasiewanie jest idempotentne: jeśli wiersz agenta już istnieje, pliki na dysku i dowiązania skillów i tak zostają przepisane. Wywołującym w środowisku produkcyjnym jest tworzenie obszaru roboczego, a nie każde uruchomienie serwera.
-
-## Co zawiera agent
-
-| Atrybut                 | Co robi                                                                                                                        |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `name`                  | Krótki identyfikator w stylu sluga (`architect`, `qa`). To także to, względem czego rozwiązywane są `@mentions`                 |
-| `title`                 | Czytelny dla człowieka tytuł stanowiska                                                                                        |
-| `persona`               | Swobodny tekst opisujący osobowość i instrukcje behawioralne, wstrzykiwany jako sekcja promptu                                 |
-| `systemPrompt`          | Opcjonalne dodatkowe instrukcje, wstrzykiwane jako sekcja „Agent instructions” — nie zastępują reszty składanego promptu      |
-| `skills`                | Zestaw nazw skillów bez rozróżniania wielkości liter, odwzorowywany jako dowiązania skillów na dysku                           |
-| `adapterId`             | Do jakiego runnera agent wysyła zadania. **Wartość null powoduje powrót do wbudowanej pętli**                                  |
-| `modelId`               | Który model w obrębie tego adaptera                                                                                            |
-| `effort`                | Poziom rozumowania, czerpany ze słownictwa samego wybranego modelu                                                             |
-| `contextSize`           | Nadpisanie rozmiaru okna kontekstu                                                                                             |
-| `silenceTimeoutMinutes` | Nadpisanie na poziomie agenta (1–240) dla watchdoga ciszy                                                                      |
-| `reportsTo`             | Identyfikator agenta nadrzędnego — łańcuch podległości, który rysuje schemat organizacyjny                                     |
-
-Wszystkie te pola edytujesz w **Ustawienia → Obszar roboczy → Agenci**. **Nowy** tworzy agenta bez nazwy, którego następnie uzupełniasz.
+Pełna lista pól znajduje się w [dokumentacji konfiguracji agenta](/pl-PL/podrecznik/dokumentacja-referencyjna/konfiguracja-agentow/).
 
 ## Skille
 
-Skille to nazwy na encji agenta, w których wielkość liter nie ma znaczenia. Dzieją się z nimi dwie osobne rzeczy:
-
-- Nazwy są wymieniane w składanym promptcie pod nagłówkiem „Skills”. To wszystko, co sam zestaw na encji robi — nie istnieje żadna biblioteka promptów dla poszczególnych skillów, która by się na nim opierała.
-- Katalog każdego nazwanego skilla (`skills/<slug>/SKILL.md` w obszarze roboczym) jest dowiązywany do folderu samego agenta. W wbudowanym harnessie frontmatter dowiązanych skillów jest automatycznie wczytywany do promptu systemowego, a agent czyta treść na żądanie; wpisanie `/skill:<name>` w rozmowie wczytuje tę treść jako dyrektywę na czas danej tury.
-
-Skille pobierane z zewnątrz przechodzą między pobraniem a zapisem skan łańcucha dostaw działający w trybie fail-closed — żadna treść skilla nie trafia na dysk ani do promptu bez werdyktu. Tym zewnętrzem są repozytoria GitHub, które sam rejestrujesz jako źródła skillów: nie ma żadnego kuratorowanego sklepu, więc metadane samego repozytorium (jego opis, gwiazdki, nazwa skilla) to niezaufane dane wyświetlane, a werdykt skanu jest jedynym sygnałem bezpieczeństwa. Instalacja pobiera cały katalog skilla, przypina go do commita, z którego pochodzi, w `skills-lock.json`, a późniejsza aktualizacja ponownie przechodzi przez tę bramę, zanim cokolwiek zastąpi. Jak to zrobić, opisano w sekcji [instalacja i zarządzanie skillami](/pl-PL/podrecznik/poradniki/zarzadzanie-skillami/).
+Umiejętności, które instalujesz z repozytorium GitHub, przechodzą skanowanie łańcucha dostaw, zanim cokolwiek trafi na dysk lub do promptu, i są przypięte do commita, z którego pochodzą. Zobacz [instalowanie i zarządzanie umiejętnościami](/pl-PL/podrecznik/poradniki/zarzadzanie-skillami/).
 
 ### Skille ograniczone do repozytorium
 
 Repozytorium może dostarczać własne skille w każdym z konwencjonalnych miejsc (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`). Przestrzeń pobiera każde podłączone repozytorium obok siebie w `repos/<name>/`, ale agent pracuje naraz tylko w jednym repozytorium — niesie więc **tylko skille tego** repozytorium, a gdy się przenosi, zostają one podmienione.
 
-To, które repozytorium jest aktywne, wynika z plików, których agent dotyka: zapis pliku w `repos/<name>/` czyni je aktywnym repozytorium, samo czytanie w różnych repozytoriach już nie, więc podążanie za symbolem do sąsiedniej usługi nigdy nie podmienia zestawu w trakcie zadania. W przestrzeni z jednym repozytorium odpowiedź jest znana jeszcze przed pierwszą turą.
+To, które repozytorium jest aktywne, wynika z plików, których agent dotyka: zapis pliku w `repos/<name>/` czyni je aktywnym repozytorium, samo czytanie w różnych repozytoriach już nie, więc podążanie za symbolem do sąsiedniej usługi nigdy nie podmienia zestawu w trakcie zadania.
 
-Takie ograniczanie zakresu to decyzja o budżecie kontekstu. Indeks skillów siedzi w promptcie przy każdej turze, a treści już nie, więc wypisanie naraz skillów wszystkich repozytoriów kosztuje tokeny bez przerwy — a skill `testing` z jednej usługi aktywnie wprowadza w błąd, gdy praca toczy się w innej. Z tego samego powodu indeks agenta obejmuje jedno repozytorium, ale pola wiadomości nie ogranicza się w ten sposób: samodzielne wskazanie skilla to jeden jawny akt, więc `/skill:<repo>:<name>` sięga do dowolnego repozytorium w przestrzeni.
+Samodzielne wskazanie umiejętności to coś innego: `/skill:<repo>:<name>` sięga do dowolnego repozytorium w przestrzeni.
 
-Skille repozytorium są wczytywane dla **każdego** adaptera, nie tylko dla wbudowanego harnessu. Skille aktywnego repozytorium są materializowane w katalogu roboczym agenta, który to katalog Claude Code i tak skanuje; ten sam indeks jest składany do `AGENTS.md`, który czyta wbudowany harness. Zanim do czegokolwiek z tego dojdzie, skille repozytorium przechodzą ten sam skan fail-closed co zainstalowany skill — wyewidencjonowane repozytorium to sklonowana treść, a jego frontmatter trafia do promptu.
+Umiejętności repozytorium są ładowane w obu adapterach i przechodzą to samo skanowanie, co zainstalowana umiejętność.
 
 ## Uprawnienia
 
 Agent nie ma własnych flag uprawnień. O tym, czy może utworzyć commit, wykonać push, otworzyć pull request, zapisywać do trackera albo sięgać do sieci, decydują [guardraile akcji](/pl-PL/podrecznik/koncepcje/guardraile/) — zezwól, zapytaj najpierw lub odmów, w zakresie obszaru roboczego, agenta lub przestrzeni — i te same reguły obowiązują niezależnie od tego, który adapter go uruchamia.
-
-To, co uruchomienie _otrzymuje_, nie zmienia się wraz z tymi regułami. Uruchomienie zawsze może czytać repozytoria GitHuba, nad którymi pracuje, na tokenie tylko do odczytu, a o push pyta się w chwili, gdy następuje: konfiguracja gita agenta kieruje każdy push do GitHuba przez Control Center, który przed przekazaniem go dalej stosuje regułę **Push do zdalnego repozytorium**.
 
 Jak to działa, w tym co jest egzekwowane na poziomie systemu plików, a co nie, znajdziesz w sekcji [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/).
 
@@ -63,40 +38,23 @@ Jak to działa, w tym co jest egzekwowane na poziomie systemu plików, a co nie,
 Polem o największych konsekwencjach na agencie jest jego adapter, ponieważ transport adaptera określa, jak dużą część polityki Control Center da się faktycznie wyegzekwować.
 
 | Transport        | Adaptery                  | Co egzekwuje Control Center                                                                                                                                                                                                                                                 |
-| ---------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------- | ------------------------- | ---------------------------- |
 | Wbudowany harness | Control Center (built-in) | Wszystko. Powierzchnia narzędzi jest _budowana_ z trybu, więc niedozwolone narzędzie jest niewidoczne, a nie tylko odrzucane; każde wywołanie przechodzi przez bramę zatwierdzeń i guardraile działań; kontrakt ukończenia potrafi ponaglić, a następnie uznać za nieudane uruchomienie, które kończy się bez swojego rezultatu |
-| Claude CLI       | Claude Code               | Narzędzia `mcp__*`, które są mu udostępniane, oraz jego polecenia `Bash`, które hook przed wykonaniem wysyła do polityki akcji. Własne narzędzia Claude'a do czytania, zapisu i edycji działają w jego procesie i pozostają niewidoczne — a uruchamia się go z `--dangerously-skip-permissions`, bo nieinteraktywne `claude -p` inaczej zawieszałoby się na zawsze na własnym pytaniu    |
+| Claude CLI       | Claude Code               | Narzędzia `mcp__*`, które mu udostępniono, oraz jego narzędzia powłoki, zapisu plików i sieci, które hook przekazuje do reguł akcji przed ich uruchomieniem. Jego własne narzędzia do odczytu działają bez widoczności, ograniczone wyłącznie przez sandbox systemu operacyjnego. Uruchamia się go z `--dangerously-skip-permissions`, ponieważ nieinteraktywne `claude -p` zablokowałoby się inaczej na własnym pytaniu |
 
-Konkretnie: **tylko wbudowany harness obsługuje subagentów, sterowanie w trakcie uruchomienia, pauzę i wznowienie (a więc i przejęcie) oraz strukturalne egzekwowanie trybu.** Claude Code nie ma żadnego z nich.
+Oba adaptery przyjmują sterowanie w trakcie uruchomienia. **Tylko wbudowany harness obsługuje wstrzymywanie i wznawianie (a więc i przejmowanie), strukturalne egzekwowanie trybu oraz kontrakt ukończenia.**
 
-:::caution[Sandbox systemu to dolna granica, nie egzekwuje trybu, a nie każdy host go ma]
-Powyższa tabela dotyczy tego, co Control Center potrafi _zobaczyć i zablokować_. Pod spodem `cc_server` zamyka CLI Claude Code w sandboxie systemu hosta, tam gdzie taki istnieje — Seatbelt na macOS, bubblewrap na Linuksie i w WSL2 — więc niewidoczne `rm` czy niewidoczny zapis wciąż są ograniczane przez system. W **Windows nie ma żadnego backendu**, a na Linuksie lub w WSL2 bez `bwrap` i `socat` sonda nie zgłasza żadnego. Tam startują tylko uruchomienia właściciela serwera, a uruchomienia wszystkich pozostałych są odrzucane, chyba że właściciel uruchomił serwer z `--sandbox off`. Uruchomienie, które startuje bez piaskownicy, opiera się na sanityzacji środowiska, poświadczeniach z brokera, guardrailach na wywołaniach, które Control Center widzi, oraz własnym worktree rozmowy (copy-on-write wszędzie tam, gdzie dostępny jest `rift`; `git worktree` w Windows).
-
-Sandbox nie jest natomiast _bramą_. Ogranicza, gdzie proces może czytać, pisać i się łączyć — tryb tylko do odczytu faktycznie do niego dociera, jako montowania bind tylko do odczytu — ale nie potrafi przechwycić wywołania, podnieść prośby o zatwierdzenie ani powiedzieć ci później, czego próbowało CLI. To, plus cztery uprawnienia wymienione powyżej, to wciąż rzeczy, które ma wbudowany harness, a których nie mają pozostałe. Zobacz [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/).
-:::
-
-Agent, który **nie ma** adaptera, wraca do **Control Center (built-in)** — pętli wewnątrz serwera, więc nie ma żadnego CLI do zainstalowania — a jego log uruchomienia zapisuje `cc-harness`. Każdy zasiany agent jest tworzony bez adaptera i modelu, więc sześć agentów świeżego obszaru roboczego działa tam, na domyślnym modelu Anthropic, dopóki nie ustawisz adaptera i modelu dla każdego agenta. Zakończenie kroku adaptera w onboardingu ustawia jego parę na każdym agencie, który jeszcze jej nie ma, w obszarach roboczych istniejących w tym momencie; nie ma domyślnego runnera obszaru roboczego.
+Agent, który **nie ma** adaptera, wraca do **Control Center (built-in)** — pętli wewnątrz serwera, więc nie ma żadnego CLI do zainstalowania — a jego log uruchomienia zapisuje `cc-harness`. Każdy zasiany agent jest tworzony bez adaptera i modelu, więc sześciu agentów świeżego obszaru roboczego działa tam, na domyślnym modelu Anthropic, dopóki nie ustawisz adaptera i modelu dla każdego agenta.
 
 ## Skąd biorą się agenci
 
 - **Zasiewani razem z obszarem roboczym.** Każdy obszar roboczy — nie tylko pierwszy — dostaje CEO oraz pięciu specjalistów (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`) podlegających jemu, tworzonych idempotentnie w tle w momencie utworzenia obszaru roboczego. Zobacz [Obszary robocze i izolacja](/pl-PL/podrecznik/koncepcje/obszary-robocze/).
-- **Dodawani ręcznie** w **Ustawienia → Obszar roboczy → Agenci**. Poproszenie agenta, by zatrudnił kolegę, nie tworzy wiersza; użyj tego ekranu.
+- **Dodany ręcznie** w miejscu Ustawienia → Obszar roboczy → Agenci.
+- **Zatrudniony przez zatwierdzoną orkiestrację** dla roli z propozycji, której nie obsadza żaden istniejący agent. Zobacz [Orkiestracja](/pl-PL/podrecznik/koncepcje/orkiestracja/).
 
 ## Stan bieżący
 
-Agent nie ma zapisanej kolumny ze statusem. Jego stan bieżący jest wyliczany z najnowszych logów uruchomień przy każdym odczycie:
-
-| Stan       | Znaczenie                                                                        |
-| ---------- | -------------------------------------------------------------------------------- |
-| `neverRun` | Nie istnieje żaden log uruchomienia                                              |
-| `running`  | Co najmniej jedno uruchomienie trwa                                              |
-| `failed`   | Najnowsze uruchomienie zakończyło się błędem albo jego żywotność to failed lub dead |
-| `blocked`  | Żywotność najnowszego uruchomienia to blocked, stalled lub looping               |
-| `idle`     | Wszystko inne — agent działał już wcześniej i nie ma nic w toku                  |
-
-Dwa kolejne stany, `queued` i `succeeded`, istnieją dla pojedynczych uruchomień w drzewie uruchomień rozmowy; lista nigdy ich nie produkuje, bo to, że zakończone uruchomienie jest zielone, jest faktem o uruchomieniu, a nie o agencie.
-
-Lista obecności pokazuje równoległy, zgrubniejszy obraz syntezowany po stronie serwera z bieżących zdarzeń uruchomień — myśli, działa, czeka na zatwierdzenie, gotowe — i to dzięki niemu agenci pojawiają się obok ludzi. Zobacz [Wieloosobowość](/pl-PL/podrecznik/koncepcje/wieloosobowosc/).
+Agent nie ma zapisanego statusu. Wartości są wymienione w [dokumentacji konfiguracji agenta](/pl-PL/podrecznik/dokumentacja-referencyjna/konfiguracja-agentow/#agentlivestate-pochodny).
 
 ## Powiązane koncepcje
 

@@ -2,16 +2,12 @@
 title: Code strukturell refaktorieren
 description: Lass einen Agenten Code nach Form statt nach Text finden und umschreiben, und prüfe die Änderung, bevor sie landet.
 slug: de-DE/handbuch/anleitungen/strukturell-refaktorieren
-sourceHash: 8cc7571ce28b592247a814fe3603f4776347d3e4
+sourceHash: cae1e5df3741e4a75eb52a4b8679307fc27cc1af
 ---
 
-Diese Anleitung zeigt, wie du einen Agenten mit struktureller Suche und Umschreibung eine breite mechanische Änderung machen lässt — einen Codemod, eine flächige API-Migration, ein Muster, das weg soll — und die Änderung zur Prüfung bereithältst, bevor irgendetwas geschrieben wird.
+Verwende dies für eine breite mechanische Änderung: einen Codemod, eine massenhafte API-Migration oder ein Muster, das verschwinden soll. `ast_grep` trifft Code nach seiner **Form**. `ast_edit` schreibt ihn um. `resolve` übernimmt oder verwirft.
 
-`ast_grep` trifft Code nach der **Form**. `ast_edit` schreibt ihn um. `resolve` übernimmt oder verwirft.
-
-## Bevor du anfängst
-
-Die strukturellen Werkzeuge decken die Sprachen ab, die der Code-Graph parst: Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB und Ada. Sie brauchen die mitgelieferten tree-sitter-Grammatiken, und die sind in einem ausgelieferten Build immer da — eine fehlende Grammatik stoppt den Server, statt die Suche zu verschlechtern.
+Strukturelle Werkzeuge decken die Sprachen ab, die der [Code-Graph](/de-DE/handbuch/anleitungen/code-suche/#bevor-du-anfängst) parst.
 
 ## Finde zuerst die Form
 
@@ -25,25 +21,15 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 Die Ausgabe ist `file:line` plus der getroffene Quelltext für jede Stelle.
 
-### Was die Mustersyntax bringt
-
 | Token     | Trifft                                                                |
-| --------- | --------------------------------------------------------------------- |
+| ---------- | ------------------------------------------ |
 | `$NAME`   | Ein beliebiger einzelner Knoten, erfasst                              |
 | `$$$NAME` | Eine beliebige Folge von Geschwisterknoten — Argumente, Anweisungen  |
 | `$_`      | Beliebiges, unter keinem Namen erfasst                                |
 
-Worauf es ankommt: **ein wiederholtes `$NAME` muss denselben Text erfassen**.
+Ein wiederholtes `$NAME` muss denselben Text erfassen. Das Muster oben findet also **nicht** `if (a != null) b.dispose()`. Code in Strings und Kommentaren wird nie getroffen.
 
-```
-if ($X != null) $X.dispose()
-```
-
-findet eine Absicherung, die das freigibt, was sie geprüft hat. `if (a != null) b.dispose()` findet sie **nicht** — und genau das ist meist der Fehler, den du suchst. Keine Textsuche kann das ausdrücken.
-
-:::note[Es trifft nicht in einer Zeichenkette oder einem Kommentar]
-Das Muster wird mit derselben Grammatik wie die Datei geparst, deshalb ist `dispose(x)` in einem Doc-Kommentar oder einem Zeichenkettenliteral kein Aufruf und wird nicht getroffen. Genau deshalb nimmst du das hier statt `grep`.
-:::
+Wenn einige Treffer ein anderes Konstrukt derselben Form sind, grenze `path` auf das Verzeichnis ein, zu dem das gemeinte gehört, statt das Muster zu verkomplizieren.
 
 ### Wenn das Muster nichts findet
 
@@ -64,39 +50,21 @@ ast_edit(
 )
 ```
 
-Das Ergebnis ist ein **Vorschlag**:
-
-```
-(proposed) ast_edit: if ($X != null) $X.dispose() → $X?.dispose()
-12 replacements in 4 files:
-  lib/features/a/x.dart (3)
-  lib/features/b/y.dart (5)
-  …
-Nothing has been written. Call resolve with edit_id "edit_1" and action
-"accept" to apply it, or "discard" to drop it.
-```
-
-Auf der Platte liegt noch nichts. Lies die Liste, prüfe ein paar der Fundstellen, die die Suche gemeldet hat, dann:
+Das Ergebnis ist ein **Vorschlag**: die Zahl der Ersetzungen, die Dateien und eine `edit_id`. Auf der Platte liegt noch nichts. Lies die Liste, prüfe ein paar der Fundstellen, die die Suche gemeldet hat, dann:
 
 ```
 resolve(edit_id: "edit_1", action: "accept")
 ```
 
-oder
+oder `action: "discard"`, um ihn zu verwerfen.
 
-```
-resolve(edit_id: "edit_1", action: "discard")
-```
-
-:::caution[Der Commit ist alles oder nichts]
-Jede Datei wird mit dem Inhalt verglichen, der beim Staging festgehalten wurde. Weicht auch nur eine ab — der Agent hat sie von Hand geändert, ein Formatter ist gelaufen, ein Diagnoselauf hat sie umgeschrieben — wird die **ganze** Änderung abgelehnt und verworfen. Eine nur teilweise angewendete strukturelle Umschreibung hinterlässt einen Baum, der weder unter der alten noch unter der neuen Form kompiliert.
-
-Führ das Tool gegen die aktuellen Dateien noch einmal aus; die veraltete Id wiederholst du nicht.
+:::caution[Der Commit gilt ganz oder gar nicht]
+Wurde seit dem Bereitstellen der Änderung eine Datei geändert (eine Handbearbeitung, ein Formatierer, ein Diagnoselauf), wird die **ganze** Änderung abgelehnt und verworfen. Führe das Werkzeug erneut gegen die aktuellen Dateien aus; verwende die veraltete ID nicht noch einmal.
 :::
 
 ## Prüfe deine Arbeit mit dem Compiler
 
-Der Grund, das strukturell zu machen, ist die Breite. Breite Änderungen sind genau die Stelle, an der eine plausibel aussehende Umschreibung an einem Typ scheitert. Bitte nach dem `resolve` um Diagnosen:
+Lass dir nach dem Auflösen Diagnosen anzeigen:
 
 ```
 lsp(action: "diagnostics", file: "*")
@@ -104,38 +72,20 @@ lsp(action: "diagnostics", file: "*")
 
 `file: "*"` führt den eigenen Checker des Projekts aus (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`), nicht eine Abfrage pro Datei — die richtige Form der Frage nach einer Änderung, die vierzig Dateien berührt hat.
 
-## Ausführliches Beispiel: einen Aufruf migrieren
-
-Angenommen, `log(msg, level)` wird zu `log(level: level, message: msg)`.
-
-```
-ast_grep(pattern: "log($MSG, $LEVEL)", language: "dart")
-```
-
-Sieh dir die Treffer an. Sind einige davon ein *anderes* `log` mit zwei Argumenten, grenze das Muster ein, indem du `path` auf das Verzeichnis setzt, zu dem das gemeinte gehört, statt den Unterschied im Muster auszudrücken.
-
-```
-ast_edit(
-  pattern: "log($MSG, $LEVEL)",
-  rewrite: "log(level: $LEVEL, message: $MSG)",
-  path: "lib/features/telemetry",
-  language: "dart",
-)
-```
-
-Dann `resolve`, dann `lsp(action: "diagnostics", file: "*")`.
-
 ## Wann du etwas anderes nimmst
 
 | Situation                                                        | Besseres Werkzeug                                         |
-| ---------------------------------------------------------------- | --------------------------------------------------------- |
+| ----------------------------------------- | ------------------------------------ |
 | Ein Symbol umbenennen                                            | `lsp_rename` — es folgt Referenzen, nicht Formen          |
 | Eine Zeichenkette, einen Kommentar oder einen Dateinamen finden | `search` (Inhalt) / `search_files` (Namen)                |
 | „Was bricht, wenn ich das ändere?“                               | Der [Code-Graph](/de-DE/handbuch/anleitungen/code-suche/) |
 | Eine Sprache, die die Grammatiken nicht abdecken                 | `search` plus `edit`                                      |
 
-## Verwandt
+## Verwandte Anleitungen
+
+- [Code mit dem Code-Graph suchen](/de-DE/handbuch/anleitungen/code-suche/) — die Seite für Symbole und Auswirkungen
+
+## Verwandte Konzepte
 
 - [Code-Intelligenz](/de-DE/handbuch/konzepte/code-intelligenz/) — warum strukturelles Treffen kein Regex mit Extra-Schritten ist
 - [Eingebaute Agenten-Tools](/de-DE/handbuch/referenz/agenten-tools/) — die vollständige Argumentliste
-- [Code mit dem Code-Graph suchen](/de-DE/handbuch/anleitungen/code-suche/) — die Seite für Symbole und Auswirkungen

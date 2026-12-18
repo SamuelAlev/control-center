@@ -2,69 +2,45 @@
 title: Prozkoumejte data v persistentním kernelu
 description: Dej agentovi interpret Pythonu nebo JavaScriptu, který si mezi voláními drží proměnné a kreslí grafy do chatu.
 slug: cs-CZ/prirucka/navody/pruzkum-dat-v-kernelu
-sourceHash: 8fcd77019bfae5088223822a12ef91c8a6879c5d
+sourceHash: 1bb64854d4f98456f34326e4483aa33bf718c864
 ---
 
-Tenhle návod ukazuje, jak nechat agenta načíst něco drahého jednou a pak se toho ptát několikrát, místo aby načtení platil u každé otázky.
-
-Nástroj `eval` spouští **persistentní interpret**. Proměnné, importy a načtená data mezi voláními přežijí.
-
-## Proč nespustit jen skript
-
-Jednorázové `python -c` platí přípravu u každé otázky. Načtení dataframe stojí sekundy a stovku megabajtů; graf z něj milisekundy. Když každá otázka stojí načtení, agent se ptá míň, než by měl — a každá odpověď se vrátí jako text, který pak musí znovu rozebrat.
+Nástroj `eval` spouští **persistentní interpret**. Proměnné, importy a načtená data mezi voláními přežijí. Použij ho, když má agent jednou načíst něco nákladného a pak se na to ptát několikrát.
 
 ## Načti jednou, pak se ptej
 
+1. Požádej agenta, ať načte data:
+
 > Načti `data/runs.csv` a řekni mi p95 trvání podle agenta.
 
-```python
-import pandas as pd
-runs = pd.read_csv("data/runs.csv")
-len(runs)
-```
+   ```python
+   import pandas as pd
+   runs = pd.read_csv("data/runs.csv")
+   len(runs)
+   ```
 
 Poslední výraz se vypíše jako v notebooku, takže `len(runs)` ohlásí počet řádků i bez `print`.
 
-Potom, v **samostatném volání**:
+2. Polož další otázku. Agent ji spustí v samostatném volání a `runs` zůstává načtený:
 
-```python
-runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
-```
+   ```python
+   runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
+   ```
 
-`runs` je pořád načtený. Frame z pandas se vrátí vykreslený jako tabulka, ne jako repr.
+   Frame z pandas se vrátí vykreslený jako tabulka.
 
-## Grafy skončí v chatu
+3. Požádej o graf:
 
-```python
-import matplotlib.pyplot as plt
-runs.groupby("agent")["duration_ms"].mean().plot.bar()
-```
+   ```python
+   import matplotlib.pyplot as plt
+   runs.groupby("agent")["duration_ms"].mean().plot.bar()
+   ```
 
-Figury se po buňce zachytí a vrátí jako obrázky, které vykreslí přepis. Graf vidíš ty i agent.
+   Obrázek se vrátí jako obrázek v konverzaci, který vidíš ty i agent.
 
-Po zachycení se figury zavřou. Figura, kterou kód nesebral, by se překreslila a znovu odeslala i v *další* buňce, takže relace o pěti buňkách by první graf vyslala pětkrát.
+Žádný Jupyter a žádný krok instalace: kernel funguje na libovolném Pythonu 3. Fungují i konstrukce, které bys psal v notebooku: `%pip install x` (další `import` uvidí novou verzi), `%cd path`, `!command`, `%%bash` a `%%timeit`.
 
-:::note[Žádný Jupyter, žádný pip, žádný krok instalace]
-Běží jako obyčejné `python3 -u`, které po stdio mluví řádkovým protokolem. Samo implementuje `display()`, rozeslání MIME bundlů a zachycení figur, takže funguje na libovolném Pythonu 3 — i uvnitř sandboxu, kde je instalace přesně to, čemu má sandbox zabránit.
-:::
-
-## Idiomy, které bys napsal i tak
-
-Přepíšou se na obyčejný kód, místo aby skončily chybou:
-
-| Napíšeš          | Co se stane                                                            |
-| ---------------- | ---------------------------------------------------------------------- |
-| `%pip install x` | Spustí pip a pak **vyčistí cache modulů**, aby ho viděl další `import` |
-| `%cd path`       | `os.chdir`                                                             |
-| `!command`       | Zachycený podproces                                                    |
-| `%%bash`         | Zbytek buňky jako shellový skript                                      |
-| `%%timeit`       | 1000 měřených opakování                                                |
-
-Vyklizení cache u `%pip` je to jediné, na čem záleží: instalace do živého interpretu s už importovaným modulem nic nezmění, takže bez něj neběží verze, kterou jsi právě nainstaloval.
-
-## Volání nástrojů z kódu
-
-Buňka nemůže volat nástroje agenta. Aby agent procházel nástroje smyčkou v kódu, napíše místo toho skript [`repl`](/cs-CZ/prirucka/koncepty/rezim-kodu/). Skript také nemůže volat `eval`: volá ho agent přímo.
+Buňka nemůže volat nástroje agenta. Aby agent procházel nástroje smyčkou v kódu, napíše místo toho skript [`repl`](/cs-CZ/prirucka/koncepty/rezim-kodu/).
 
 ## Začít znovu
 
@@ -72,25 +48,25 @@ Buňka nemůže volat nástroje agenta. Aby agent procházel nástroje smyčkou 
 eval(code: "…", reset: true, description: "Start a clean interpreter")
 ```
 
-Zahodí interpret a spustí čistý. Všechno načtené je pryč, a o to jde.
+Zahodí interpret a spustí čistý. Všechno načtené je pryč.
 
 ## Kde kernel běží
 
-V **izolovaném prostředí** konverzace, pokud nějaké má, jinak na hostiteli.
-
-Persistentní interpret poháněný modelem, který čte nedůvěryhodný repozitář, je přesně případ, pro který existuje provádění jen v izolovaném prostředí: jednorázové volání `bash` aspoň skončí, kernel je shell, který si pamatuje.
-
-Aby tam kernel běžel, izolované prostředí **nenabootuje** — stejné pravidlo, které brání kartě stanice naběhnout sama. Když chceš kernel v izolovaném prostředí, nejdřív otevři shell konverzace. Viz [Dejte agentovi stroj na testování](/cs-CZ/prirucka/navody/pouziti-stanic/).
+V běžícím Linux terminálovém rigu konverzace, který nemůže pushovat, jinak v sandboxu běhu na serveru. Kvůli tomu nikdy nespouští rig. Viz [Dej agentovi stroj k testování](/cs-CZ/prirucka/navody/pouziti-stanic/).
 
 ## Limity
 
-- **Jedna buňka najednou na kernel.** Dvě buňky, které se v jednom interpretu předhánějí, jsou dvě půlky dvou programů proložené v jednom jmenném prostoru.
-- **Výstup je omezený.** Buňka ve smyčce s printy se ořízne, místo aby směla zaplnit kontextové okno.
-- **Čtyři obrázky na buňku.** Smyčka s grafy umí v každé iteraci vydat figuru a každý obrázek je v požadavku, který ho veze, velký pevný náklad.
-- **Kernel umírá s během.** Ten, který po skončení konverzace pořád drží dataframe, je únik.
+- Jedna buňka najednou na kernel.
+- Výstup je omezen: buňka ve smyčce s výpisem si ponechá začátek a konec.
+- Čtyři obrázky na buňku.
+- Kernel končí spolu s během.
 
-## Související
+## Související koncepty
 
-- [Sandbox a zabezpečení](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/) — co tu znamená „v izolovaném prostředí“
-- [Dejte agentovi stroj na testování](/cs-CZ/prirucka/navody/pouziti-stanic/) — otevření izolovaného prostředí
-- [Vestavěné nástroje agentů](/cs-CZ/prirucka/referencni-prirucka/nastroje-agentu/) — argumenty
+- [Sandbox a zabezpečení](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/)
+- [Režim kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/)
+
+## Související návody
+
+- [Dejte agentovi stroj na testování](/cs-CZ/prirucka/navody/pouziti-stanic/)
+- [Vestavěné nástroje agentů](/cs-CZ/prirucka/referencni-prirucka/nastroje-agentu/#eval--persistentní-interprety): argumenty

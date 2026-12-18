@@ -2,7 +2,7 @@
 title: تحليلات الاستخدام
 description: ما يسجّله Control Center حين تكون تحليلات الاستخدام مفعّلة، ومن يقرّر ذلك، وما لا يُرسَل أبدًا.
 slug: ar-SA/دليل-المستخدم/مرجع/تحليلات-الاستخدام
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 يستطيع Control Center إرسال **أحداث استخدام بأسماء مستعارة** إلى نسخة من [Umami](https://umami.is). تحليلات الاستخدام **معطّلة إلى أن يفعّلها مشغّل الخادم**. يخص هذا الإعداد الخادم وينطبق على كل عميل متصل به: تطبيق الحاسوب وتطبيق الويب والهاتف والخادم نفسه.
@@ -19,7 +19,7 @@ sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
 | `DO_NOT_TRACK=1` | بيئة `cc_server` | يوقف تقارير الخادم الخاصة به أيًّا كانت حالة المفتاح. يواصل العملاء اتباع المفتاح |
 | خادم العرض التجريبي | تلقائي | لا يرسل خادم العرض التجريبي العام شيئًا من تلقاء نفسه، ولا يستطيع الزوار تغيير المفتاح |
 
-يقرأ العملاء الإعداد من الخادم (`telemetry.config`، ثم مباشرةً عبر `telemetry.watch`). وإلى أن يصل الجواب، تنتظر الأحداث في مخزن مؤقت صغير في الذاكرة. فإن كان الجواب بالرفض، يُتجاهَل المخزن المؤقت. وإيقاف المفتاح يتجاهل كل ما بقي في قائمة الانتظار ويوقف الإرسال فورًا على كل العملاء.
+إلى أن يقرأ العميل الإعداد من الخادم، تنتظر أحداثه في مخزن مؤقت صغير في الذاكرة، ويُتجاهل المخزن إن كان الجواب بالرفض. وإيقاف المفتاح يتجاهل كل ما بقي في قائمة الانتظار ويوقف الإرسال فورًا على كل العملاء.
 
 ## ما لا يُرسَل أبدًا
 
@@ -91,7 +91,7 @@ sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
 | `focus_mode_ended` | `elapsed_s`، `planned_minutes`، `completed` | ينتهي وضع التركيز، مبكرًا أو عند انقضاء وقته |
 | `dictation_started` |  | يبدأ الإملاء في محرّر الرسائل |
 | `dictation_ended` | `outcome` (`completed`، `cancelled`، `failed`)، `duration_s`، `transcript_chars`، `error_kind` | ينتهي الإملاء. ولا يُسجَّل إلا طول النص المنسوخ |
-| `pipeline_run_requested` | `workspace_id`، `template_id`، `trigger`، `dry_run`، `started` | يطلب التطبيق من الخادم تشغيل خط أنابيب |
+| `pipeline_run_requested` | `workspace_id`، `pipeline_id`، `trigger`، `dry_run`، `started` | يطلب التطبيق من الخادم تشغيل خط أنابيب |
 | `pipeline_run_retried` | `workspace_id`، `pipeline_run_id` | تُعاد محاولة تشغيل فشل |
 | `pipeline_run_cancel_requested` | `workspace_id`، `pipeline_run_id` | يُلغى تشغيل من التطبيق |
 | `pipeline_step_killed` | `workspace_id`، `step_run_id` | تُنهى خطوة قيد التشغيل قسرًا |
@@ -128,7 +128,7 @@ sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
 | `agent_run_completed` | `agent_id`، `workspace_id`، `conversation_id`، `run_id`، `status`، `error_family`، `role`، `adapter`، `model`، `effort`، `task_family`، `subagent`، `pipeline`، `resumed_native_session`، `duration_ms`، `time_to_first_token_ms`، `input_tokens`، `output_tokens`، `thought_tokens`، `cache_read_tokens`، `cache_write_tokens`، `output_rejections`، `cost_usd` | ينتهي تشغيل وكيل |
 | `agent_awaiting_input` | `kind` (`approval`، `question`، `credential`)، `workspace_id`، `agent_id`، `conversation_id` | يتوقف وكيل لينتظر شخصًا |
 | `agent_action_blocked` | `workspace_id`، `agent_id`، `space_id`، `source` | ترفض سياسة الإجراءات إجراءً لوكيل |
-| `pipeline_run_finished` | `outcome` (`completed`، `failed`، `cancelled`)، `workspace_id`، `pipeline_run_id`، `template_id`، `trigger`، `duration_ms`، `active_ms`، `attempt_count`، `template_version`، `cost_micros`، `tokens`، `dry_run`، `sub_pipeline` | ينتهي تشغيل خط أنابيب. قيمة `trigger` هي `manual`، أو نوع الحدث الذي بدأه، أو نوع المشغّل المسمّى فقط (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`، `failed`، `cancelled`)، `workspace_id`، `pipeline_run_id`، `pipeline_id`، `trigger`، `duration_ms`، `active_ms`، `attempt_count`، `pipeline_version`، `cost_micros`، `tokens`، `dry_run`، `sub_pipeline` | ينتهي تشغيل خط أنابيب. قيمة `trigger` هي `manual`، أو نوع الحدث الذي بدأه، أو نوع المشغّل المسمّى فقط (`webhook`) |
 | `pull_request_published` | `workspace_id`، `pr_id` | يُنشر طلب سحب من مساحة |
 | `pull_request_merged` | `workspace_id`، `pr_id`، `agent_id` | يُدمج طلب سحب فتحه وكيل |
 | `meeting_recorded` | `workspace_id`، `meeting_id`، `transcript_chars` | يُحفظ تسجيل اجتماع |
@@ -153,11 +153,13 @@ sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
 
 ## توجيه بناء إلى نسخة أخرى
 
-تُحدَّد الوجهة وقت البناء:
+تُحدَّد الوجهة وقت البناء، بتعريفات البناء التالية:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-يوجد محوّل المزوّد في `packages/cc_analytics`. ودعم خدمة تحليلات أخرى يعني إضافة محوّل هناك. وتبقى خطة التتبّع وقواعد الخصوصية كما هي.
+## انظر أيضًا
+
+- [واجهة سطر أوامر cc_server](/ar-SA/دليل-المستخدم/مرجع/سطر-أوامر-cc-server/#متغيرات-بيئية-أخرى): `DO_NOT_TRACK` و`CC_ANALYTICS_DEBUG`

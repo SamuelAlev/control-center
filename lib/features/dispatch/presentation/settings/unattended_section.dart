@@ -141,6 +141,7 @@ class _UnattendedSectionState extends ConsumerState<UnattendedSection> {
             error: _stagedHours == null
                 ? l10n.dispatchUnattendedExpiryRange(_minHours, _maxHours)
                 : null,
+            trailingControl: true,
             controlWidth: 200,
             child: CcTextField(
               key: const ValueKey('unattended-expiry'),
@@ -156,6 +157,7 @@ class _UnattendedSectionState extends ConsumerState<UnattendedSection> {
             description: l10n.dispatchDigestHourHelp(widget.zone),
             hint: l10n.dispatchDigestHourRange,
             error: _stagedDigest == null ? l10n.dispatchDigestHourRange : null,
+            trailingControl: true,
             controlWidth: 200,
             child: CcTextField(
               key: const ValueKey('unattended-digest'),

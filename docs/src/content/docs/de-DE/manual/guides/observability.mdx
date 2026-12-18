@@ -1,0 +1,54 @@
+---
+title: Observability lesen
+description: Sieh nach, wie viele Tokens deine Agenten verbrauchen, was sie kosten, was gerade läuft, wie gut sie abschneiden und was ihre Skripte getan haben.
+slug: de-DE/handbuch/anleitungen/beobachtbarkeit
+sourceHash: b961468161b1bf7283db7bbfcc1db20845463d42
+---
+
+Öffne **Observability** in der Fußzeile der Seitenleiste. Sie zeigt den Arbeitsbereich, in dem du dich befindest, anhand der neuesten 2.000 Agentenläufe auf dem Server: Auf einem stark ausgelasteten Server werden ältere Läufe eines ruhigen Arbeitsbereichs nicht mitgezählt.
+
+## Nutzung: wie viel und wie gleichmäßig
+
+Der Streifen oben zeigt die Tokens insgesamt, den aktivsten Tag, den längsten einzelnen Lauf sowie die aktuelle und längste Serie aktiver Tage. **Token-Aktivität** ist ein Kalender des vergangenen Jahres; schalte ihn zwischen **Täglich**, **Wöchentlich** und **Kumuliert** um.
+
+Unter **Zeitraum** wählst du **Letzte 7 Tage** oder **Letzte 30 Tage** für **Täglicher Token-Verlauf** je Modell und die Aufteilung **Nutzung nach Modell**.
+
+## Erkenntnisse: was es gekostet hat und warum
+
+1. Wähle einen Zeitraum: **Letzte 24 Stunden**, **Letzte 7 Tage**, **Letzte 30 Tage** oder **Gesamte Zeit**.
+2. Grenze die Ansicht mit **Filter hinzufügen** nach **Agent**, **Modell**, **Status** oder **Rolle** ein.
+
+Die Summen, Diagramme und Tabellen folgen dem Zeitraum und den Filtern. [Kosten verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/#observability) erklärt die Summen, die Agententabelle und die Laufliste. Daneben teilt **Kosten nach Rolle** die Ausgaben auf Hauptagenten, Subagenten und Berater auf, **Token-Modell (5 Achsen)** teilt die Tokens in Eingabe, Ausgabe, Reasoning, Cache-Lesen und Cache-Schreiben, und **Nach Modell** zeigt Tokens und Kosten je Modell.
+
+Unten werden Frustrationssignale (Schreien, Kraftausdrücke, Wiederholungen, Schuldzuweisungen und andere) in den Nachrichten der Menschen im Arbeitsbereich gezählt, zusammen mit den Unterhaltungen, die die meisten davon haben. Sie werden auf deinem Gerät berechnet, und nichts wird irgendwohin gesendet.
+
+## Live: was gerade läuft
+
+- **Agenten** listet jeden Agenten mit dem auf, was er gerade tut. Wähle einen aus, um sein Live-Protokoll und die Schaltfläche **Agent beenden** zu sehen. Siehe [Agenten parallel ausführen](/de-DE/handbuch/anleitungen/parallele-agenten/#die-läufe-beobachten).
+- **Konfigurierte Limits** vergleicht die Nutzung mit den Obergrenzen, die du mit **Limit hinzufügen** festlegst (Anbieter, ein Fenster von 5 Stunden, täglich oder wöchentlich, sowie Tokens, Anfragen oder Kosten). **Nutzungsfenster** zeigt dieselben Fenster ohne Obergrenze.
+- **Worker** und **Jobs** zeigen die Flotte. Siehe [Einen Flotten-Worker betreiben](/de-DE/handbuch/anleitungen/fleet-worker-betreiben/#schritt-4-das-flotten-panel-prüfen).
+
+Die Limits und die Zielkarte auf diesem Tab (**Ziel setzen**, ein Ziel mit einem Token-Budget) bleiben nur auf diesem Gerät und stoppen nichts. Um Agenten ein Budget zu geben, an das sie sich halten, verwende [`/goal`](/de-DE/handbuch/anleitungen/ziel-verfolgen/) oder die Obergrenzen in [Kosten verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/#einen-autonomen-lauf-begrenzen).
+
+## Qualität: wie gut Agenten arbeiten
+
+- **Skill-Evaluierung** listet Skill-Kampagnen auf; siehe [Skills installieren und verwalten](/de-DE/handbuch/anleitungen/skills-verwalten/).
+- Der Benchmark bewertet die letzten Läufe des Arbeitsbereichs: Ein abgeschlossener Lauf besteht, ein fehlgeschlagener schlägt fehl. Er zeigt die Erfolgsquote, Fehler, Ausgaben und **Kosten / Aufgabe**, die **Durchläufe** sowie einen **Bericht**, aus dem du **Markdown kopieren** kannst.
+- Eval-Suiten werden mit ihren letzten Läufen aufgelistet.
+
+Was die Kampagnen und Suiten messen, steht unter [Evals und Qualität](/de-DE/handbuch/konzepte/evals-und-qualitaet/).
+
+## Code-Ausführungen: was Skripte getan haben
+
+**Code-Ausführungen** oben rechts auf der Seite listet jedes Skript im [Code-Modus](/de-DE/handbuch/konzepte/code-modus/), das Agenten im Arbeitsbereich ausgeführt haben, das neueste zuerst. Filtere nach **Ergebnis**. Von einem Datensatz aus grenzen **Skripte in diesem Lauf** und **Skripte dieses Agenten** die Liste ein; **Alle anzeigen** hebt das auf. Was ein Datensatz enthält, steht unter [Der Datensatz](/de-DE/handbuch/konzepte/code-modus/#die-aufzeichnung).
+
+## Verwandte Anleitungen
+
+- [Kosten verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/)
+- [Einen Agenten diagnostizieren](/de-DE/handbuch/anleitungen/agent-diagnostizieren/)
+- [Agenten parallel ausführen](/de-DE/handbuch/anleitungen/parallele-agenten/)
+
+## Verwandte Konzepte
+
+- [Evals und Qualität](/de-DE/handbuch/konzepte/evals-und-qualitaet/)
+- [Code-Modus](/de-DE/handbuch/konzepte/code-modus/)

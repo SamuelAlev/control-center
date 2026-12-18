@@ -2,19 +2,10 @@
 title: İşi ajanlara devretme
 description: Bir bileti bir konuşmada ajana verin ve ajanların, derinlik ile döngü korumaları altında birbirlerine alt görevler devretmesine izin verin.
 slug: tr-TR/kilavuz/nasil-yapilir/biletleri-devretme
-sourceHash: ad9e6a607552fea8b06f386ab610c48ac9abba6f
+sourceHash: df81a87edbd904bebb84a44bd8d2e4cf9e5ceb45
 ---
 
-Bu kılavuz, işi üzerinizden alıp bir ajana yüklemenin ve ajanların işi kendi
-aralarında aktarması durumunda ne olduğunu ele alır.
-
-:::caution[Bir bileti bir ajana atamak gönderim başlatmaz]
-Ajan atanmış bir bilet için bilet göndericisi yoktur. Atama yalnızca sahipliği
-kaydeder, fazlasını değil — hiçbir alan oluşturulmaz, hiçbir durum değişmez,
-hiçbir ajan başlamaz. Tek istisna, bir **ekibe** atanan bilettir; bu, o ekibin
-liderini uyandırır. Adlandırılmış bir atanan için ajan işi konuşmalarda yaşar,
-dolayısıyla başlatacağınız yer orasıdır.
-:::
+Bir bileti bir ajana atamak yalnızca sahipliği kaydeder; hiçbir şeyi başlatmaz. Ajan işi konuşmalarda yaşar, bu yüzden başlatmak için oradan başlayın.
 
 ## Bir bileti bir ajana verme
 
@@ -27,101 +18,31 @@ dolayısıyla başlatacağınız yer orasıdır.
 
 Ajan işi konuşmadan alır. İlerlemesi o alana akar.
 
-## Ajanın aldıkları
-
-- İletiniz; etiketlediğiniz bilet referansı dahil.
-- İçinde çalışıp rapor vereceği alan.
-- Çalışma alanının bağlı depolarından yalıtılmış bir çalışma ağacı.
-- Alanın **modu**; çalıştırmanın araç yüzeyini yöneten şey budur.
-
-Mod bir alanın özelliğidir, biletin değil — bir biletin modu yoktur. Bu nedenle
-tek bir ajan bir alanda `chat`, bir başkasında `plan` olabilir. Modu ileti
-alanındaki mod açılır menüsünden seçin (**Agent**, **Plan** veya
-**Orchestrate**); `review` PR inceleme alanları tarafından ayarlanır ve
-seçilemez. Bkz. [Modlar](/tr-TR/kilavuz/kavramlar/modlar/).
-
-## Yapılandırılmış bir sonuç zorunlu tutma
-
-Çıktı sözleşmesi bilette değil gönderimde bildirilir: `expected_output_schema`
-ve `output_contract_mode` (varsayılan olarak katı). Ajan bunu `submit_output`
-çağırarak karşılar; bu çağrı yükü şemaya göre doğrular ve uymayanı reddeder.
-
-Kabul edilen çıktı da olası retler de **ajan çalıştırma günlüğüne** düşer.
-Biletin kendi durumu bundan etkilenmez — başarısız bir sözleşme bileti
-başarısız kılmaz.
-
-## İlerlemeyi izleme
-
-- **Alan** — canlı ajan etkinliği, birincil görünüm.
-- **Bilet** — durumu, onu ilerleten kimse onun belirlediği gibi.
-- **Gözlemlenebilirlik → Canlı** (`/workspaces/<workspace-id>/observability`) —
-  canlı ajan kadrosu.
-- **Gözlemlenebilirlik → İçgörüler** — maliyet ve süreyle birlikte çalıştırma
-  günlüğü.
-
-Bir gösterge paneli ekranı yoktur; yalın bir çalışma alanı URL'si gelen kutusuna
-yönlendirir.
+Bir **ekibe** atanan bilet farklıdır: ekibin liderini uyandırır ve lider işi bir üyeye devreder. Bkz. [Ekip kurma](/tr-TR/kilavuz/nasil-yapilir/ajan-ekibi-kurma/).
 
 ## Ajanların birbirine devretmesine izin verme
 
-Bir alt sorunla karşılaşan ajan, `delegate_task` MCP aracıyla devreder. Bu araç
-başka bir ajana atanmış bir alt bilet oluşturur ve `parent_ticket_id`
-verdiğinizde, korumaların görebilmesi için zinciri kaydeder.
+Bir alt sorunla karşılaşan ajan, `delegate_task` aracıyla devreder. Bu araç başka bir ajana atanmış bir alt bilet oluşturur; iş mevcut bir biletin altına aitse bunu `parent_ticket_id` altında kaydeder. Alt bilet tamamlandığında, başarısız olduğunda ya da iptal edildiğinde devreden ajan, devrettiği konuşmada uyandırılır.
 
-İki yapısal koruma biletleme darboğazında her zaman çalışır, asla istem
-talimatıyla değil:
-
-- **Derinlik sınırı** — 3 atlamadan daha derin bir zincir reddedilir.
-- **Döngü algılama** — zincirde zaten bulunan bir ajana geri atlama reddedilir.
-
-`from_agent_id` verdiğinizde iki koruma daha çalışır (üretim her zaman
-çözümleyici portlarını sağlar):
-
-- **Özerklik tavanı** — devredilenin alandaki etkin düzeyi, devredenin düzeyini
-  aşmamalıdır.
-- **Bütçe zarfı** — devretme, devredenin kalan sert durdurma bütçesinden
-  faturalandırır ve daha fazlasını üretemez. Politika yoksa ya da politika
-  sınırsızsa geçer.
-
-Bir ret yüksek seslidir: araç, korumanın gerekçesini birebir döndürür; böylece
-devreden ajan nedenini tam olarak görür. `delegatedByAgentId` alanı kimin
-devrettiğini kaydeder ve bir devretme ağacı oluşturur.
-
-:::caution[`delegate_ticket` tüm korumaları atlar]
-Daha eski `delegate_ticket` aracı hâlâ kayıtlıdır ve doğrudan `createTicket`
-çağırır — derinlik sınırı yok, döngü denetimi yok, özerklik tavanı yok, bütçe
-zarfı yok. `delegate_task` tercih edin.
-:::
-
-Devretme derinlik sınırı (3), yerleşik harness'ın alt ajan iç içe geçme
-sınırından (2) farklı bir sınırdır — biri ajanlar arasındaki biletleri, diğeri
-tek bir çalıştırma içindeki alt ajanları sınırlar.
+Sunucu, üç ajandan daha derine giden, zincirde zaten yer alan bir ajana geri dönen, devredilene devredenden daha fazla özerklik veren ya da devredenin bütçesini aşan bir devri reddeder. Devreden ajan nedeni görür. Bkz. [Korumalı devretme](/tr-TR/kilavuz/kavramlar/biletler/#korumalı-devretme).
 
 ## Bir bilete birkaç ajan koyma
 
-Onları bilete **işbirlikçi** olarak ekleyin (roller: atanan, işbirlikçi,
-inceleyen). Bu bir kadrodur — kimin dahil olduğunun kaydı — ve kendi başına
-hiçbir şey vermez.
+Onları bilete **işbirlikçi** olarak ekleyin. Bu, kimin dahil olduğunu gösteren bir kadrodur ve tek başına hiçbir şey vermez.
 
 Ajanları gerçekten aynı konuşmaya koymak için onları alan başlığından katılımcı
 olarak ekleyin. Ardından orada birbirlerini @ ile anabilirler. Bkz.
 [Alanlar](/tr-TR/kilavuz/nasil-yapilir/alanlar/).
 
-## Otomatik bilet oluşturma
+## İşi alt biletlere otomatik olarak bölme
 
-Pipeline paletindeki hiçbir düğüm bilet oluşturmaz; dolayısıyla bir pipeline
-işi atanmış biletler hâlinde dağıtamaz.
-
-Var olan yol orkestrasyondur: bir öneriyi onaylamak bir proje ve bir ekip
-oluşturur, önerinin alt bilet DAG'ını bir **pipeline şablonuna** derler (her alt
-bilet için bir `promptAgent` adımı, her biri için bir `Ticket` satırı değil) ve o
-çalıştırmayı başlatır. Bkz.
-[Bir orkestrasyon çalıştırma](/tr-TR/kilavuz/nasil-yapilir/orkestrasyon-calistirma/).
+Bir orkestrasyon önerisini onaylamak bir proje ve bir ekip oluşturur ve önerinin alt biletlerini bir pipeline olarak çalıştırır. Bkz. [Bir orkestrasyon çalıştırma](/tr-TR/kilavuz/nasil-yapilir/orkestrasyon-calistirma/).
 
 ## İlgili kılavuzlar
 
 - [Bilet oluşturma ve yönetme](/tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme/)
 - [Bir ajanla sohbet etme](/tr-TR/kilavuz/nasil-yapilir/ajanla-sohbet/)
+- [Birlikte çalışan ajanlar](/tr-TR/kilavuz/nasil-yapilir/birlikte-calisan-ajanlar/)
 - [Bir orkestrasyon çalıştırma](/tr-TR/kilavuz/nasil-yapilir/orkestrasyon-calistirma/)
 - [İşleri projelerle düzenleme](/tr-TR/kilavuz/nasil-yapilir/projeler/)
 - [Bilet yaşam döngüsü referansı](/tr-TR/kilavuz/referans/bilet-yasam-dongusu/)
@@ -130,4 +51,3 @@ bilet için bir `promptAgent` adımı, her biri için bir `Ticket` satırı değ
 
 - [Biletler](/tr-TR/kilavuz/kavramlar/biletler/)
 - [Gönderim yaşam döngüsü](/tr-TR/kilavuz/kavramlar/gonderim-yasam-dongusu/)
-- [Modlar](/tr-TR/kilavuz/kavramlar/modlar/)

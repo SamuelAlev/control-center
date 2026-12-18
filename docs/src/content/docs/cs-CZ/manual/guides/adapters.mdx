@@ -2,47 +2,36 @@
 title: Spravujte adaptéry a modely
 description: Připojte poskytovatele modelů, vyberte model, na kterém agent běží, a zkontrolujte, která CLI runnerů má hostitel serveru.
 slug: cs-CZ/prirucka/navody/adaptery
-sourceHash: a1eaa958e08546cedd2fcc2fc170f1c95ed9a88f
+sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
 ---
 
-Tento návod ukazuje, jak připojit poskytovatele modelů a vybrat, na čem agent
-běží.
-
 Všechno je na jedné stránce: **Nastavení → Server → Poskytovatelé modelů**.
-Položka v postranním panelu zní „Poskytovatelé modelů“, nadpis stránky zní
-„Adaptéry“.
 
 ## Co je adaptér
 
-Adaptér je _runner_, který provede tah agenta. Jsou dva a seznam je pevný:
-třetího přidat nejde.
+Adaptér je _runner_, který provede tah agenta. Jsou dva:
 
 | Adaptér                   | CLI      | Přenos                                              |
 | ------------------------- | -------- | --------------------------------------------------- |
 | Control Center (built-in) | žádné    | Smyčka agenta v procesu, s poskytovateli mluví po HTTP |
 | Claude Code               | `claude` | `claude -p --output-format stream-json`             |
 
-Cursor, Codex, Anthropic, OpenAI a ostatní jsou **poskytovatelé** vestavěného
-adaptéru, ne samostatná CLI. Přidat _jde_ dalšího poskytovatele, libovolný
-endpoint kompatibilní s OpenAI nebo Anthropic. O tom je další část.
+Cursor, Codex, Anthropic, OpenAI a ostatní jsou **poskytovatelé** vestavěného adaptéru, ne samostatná CLI. Přidat _jde_ dalšího poskytovatele, libovolný endpoint kompatibilní s OpenAI nebo Anthropic.
 
 :::note[Detekce se ptá serveru, ne vašeho počítače]
-Karta **Zjištění runneři** vypisuje, co `cc_server` našel na `PATH`
-_hostitele serveru_. U tenkého nebo webového klienta je to jiný stroj než ten,
-na který se díváte. CLI nainstalujte na stroj, na kterém běží `cc_server`.
+Karta **Zjištění runneři** vypisuje, co `cc_server` našel na `PATH` _hostitele serveru_. Nainstalujte CLI na stroj, na kterém běží `cc_server`.
 :::
 
 ## Připojte poskytovatele modelu
 
-Vestavěný adaptér potřebuje před spuštěním aspoň jednoho připojeného
-poskytovatele. V katalogu jich je čtrnáct.
+Vestavěný adaptér potřebuje před spuštěním aspoň jednoho připojeného poskytovatele.
 
 1. Jděte do **Nastavení → Server → Poskytovatelé modelů**
 2. Sjeďte k **Poskytovatelé a modely**
 3. Najděte svého poskytovatele a připojte ho:
 
 | Poskytovatel                                                                                            | Jak připojit                                                                                                      |
-| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Anthropic                                                                                               | API klíč. Předplatné Claude Pro/Max není přihlášení k API Anthropic. Pro tenhle tarif použijte adaptér Claude Code |
 | OpenAI, Codex, Cursor                                                                                   | Přihlášení OAuth v prohlížeči, nebo API klíč. Codex je ChatGPT Plus/Pro přes backend Codex Responses, ne spuštění CLI |
 | Kimi Code                                                                                               | Jen OAuth v prohlížeči, průběh s kódem zařízení. Jde o paušál, takže nemá cenu za token                            |
@@ -51,10 +40,7 @@ poskytovatele. V katalogu jich je čtrnáct.
 Kontrola: odznak řádku se změní na **Připojeno** a po rozbalení vypíše modely,
 které poskytovatel nabízí, každý s cenou za milion tokenů a kontextovým oknem.
 
-Tokeny OAuth se ukládají do vlastního úložiště přihlašovacích údajů serveru
-a obnovují se před vypršením. Přihlašovací údaje poskytovatelů jsou
-**globální pro hostitele**: sdílí je každý pracovní prostor v instalaci, nejsou
-vázané na jeden.
+Přihlašovací údaje poskytovatelů jsou **globální pro celou instalaci**: jedno připojení slouží každému pracovnímu prostoru na instalaci. Chcete-li jedno nahradit, odhlaste se nebo odeberte klíč na jeho řádku a připojte se znovu.
 
 ### Přidejte vlastního poskytovatele
 
@@ -66,54 +52,38 @@ Hodí se pro Ollama, LM Studio, vLLM nebo soukromé nasazení.
    `http://localhost:11434/v1`)
 3. Přidejte **API klíč**, pokud ho endpoint vyžaduje, a stiskněte **Přidat poskytovatele**
 
-Vlastní poskytovatel se objeví ve stejném seznamu a má tlačítko pro smazání,
-které vestavění nemají.
-
 ## Vyberte agentovi model
 
 1. Jděte do **Nastavení → Pracovní prostor → Agenti** a vyberte agenta
 2. Na kartě **Nastavení** zvolte **Adaptér**
 3. Z rozevíracího seznamu vedle něj vyberte **Model**
 
-U vestavěného adaptéru se rozevírací seznam skládá za běhu z vlastního katalogu
-každého připojeného poskytovatele. Poskytovatel bez uloženého přihlašovacího
-údaje nepřidá ani jeden model. Prázdný seznam proto skoro vždy znamená „ještě
-nic není připojené“, ne „nic není k dispozici“.
-
-:::note[models.dev jen obohacuje, nikdy není zdrojem id]
-Přibalený katalog [models.dev](https://models.dev) dodává cenu a kontextové
-okno modelu, který už je v živém seznamu. Id modelu nikdy nepřidá. Když model,
-který čekáte, chybí, endpoint poskytovatele ho nevrací.
-:::
-
-Id modelů vestavěného adaptéru mají tvar `provider/model` a mohou nést řetězec
-záloh oddělený `|`. Při záloze se náklady účtují podle modelu, který tah
-skutečně obsloužil, ne podle toho, o který jste požádali.
+U vestavěného adaptéru nabídka vypisuje modely všech připojených poskytovatelů, takže prázdná nabídka znamená, že zatím nic připojeno není. Ceny a kontextová okna pocházejí z [models.dev](https://models.dev); model, který tam chybí, běží dál, jen s neznámou cenou.
 
 :::note[Agent bez adaptéru běží na vestavěné smyčce]
-Každý pracovní prostor založí šest agentů, CEO a `qa`, `architect`, `engineer`,
-`librarian` a `content-synthesizer`, bez adaptéru a bez modelu. Odeslání spadne
-zpět na **Control Center (built-in)**; pracovní prostor ani zařízení nemá výchozí
-runner. Záznam
-běhu u těchto běhů zapíše `cc-harness`, takže přepis pojmenuje, co skutečně
-běželo.
-
-Když chybí i model, vestavěná smyčka si od Anthropic vyžádá jeho výchozí model.
-Agent ponechaný úplně bez nastavení tedy běží, když máte připojený účet
-Anthropic, a jinak spadne s `No credential for provider "anthropic"`.
-
-Dokončení kroku s adaptérem v úvodním nastavení zpětně doplní **každého**
-agenta, kterému pořád chybí adaptér nebo model, CEO i specialisty, ve všech
-pracovních prostorech, které v tu chvíli existují, dvojicí, kterou jste vybrali.
-Pracovní prostory vytvořené později pořád založí všech šest bez nastavení.
-Adaptér a model nastavte výslovně u každého agenta, kterého chcete používat.
+Agenti, které zakládá nový pracovní prostor, nemají adaptér ani model. Běží na **Control Center (built-in)** s výchozím modelem Anthropic, takže selžou s `No credential for provider "anthropic"`, dokud nepřipojíte Anthropic nebo nenastavíte jejich adaptér a model. Průvodce nastavením nastaví zvolený runner každému agentovi, který v tu chvíli existuje; pracovní prostory založené později zůstanou nenastavené.
 :::
+
+## Rotace napříč několika účty
+
+Připojíte-li k runneru více než jeden účet, Control Center přejde na další, když účtu dojde kvóta nebo selže přihlášení.
+
+1. Přidejte účty. U Claude Code stiskněte na runneru Claude Code tlačítko **Přidat účet** pod nadpisem **Účty Claude Code**, a to jednou za každé přihlášení. U poskytovatele, do kterého se přihlašujete v prohlížeči, stiskněte na jeho řádku **Přidat další účet**
+2. Se dvěma nebo více účty se pod nimi objeví ovládací prvek **Rotace** s jedním řádkem na účet. Dokud nic nezměníte, použije se každý účet v zobrazeném pořadí. Odškrtněte účet, chcete-li ho vynechat, zbylé seřaďte tlačítky **Posunout nahoru** a **Posunout dolů** a zvolte:
+
+| Rotace | Účinek |
+| ----------------- | ----------------------------------------------------------------------------- |
+| **Připnuto** | Vždy začít prvním účtem. Ostatní zůstávají jako záloha, kdyby selhal. |
+| **Round robin** | Rozložit běhy mezi účty a při každém odeslání přejít na další. |
+| **Jeden po druhém** | Vyčerpat první účet, než se sáhne na další. |
+
+Toto je rotace pracovního prostoru. Chcete-li jednomu agentovi dát vlastní, otevřete agenta v **Nastavení → Pracovní prostor → Agenti** a použijte jeho záložku **Účty**; dokud nic nezměníte, dědí účty pracovního prostoru. Tlačítko **Obnovit účty pracovního prostoru** toto nastavení vrátí zpět.
+
+Účet, kterému dojde kvóta, se ukáže jako **bez kvóty do** času a až do té doby se přeskakuje. Názvy, odpovědi `/btw` a rozhovory `/goal` používají stejné účty jako agent, který je píše.
 
 ## Přizpůsobte názvy a shrnutí
 
 Agent **Content synthesizer** píše text, který kolem konverzace generuje Control Center: její název, odpovědi na `/btw`, dokumenty `/handoff` a rozhovor k cíli `/goal`. Pokaždé spustí jedno dokončení bez nástrojů, na vlastním adaptéru a modelu, takže mu dejte malý a rychlý model.
-
-Když je tím adaptérem ACP CLI, dokončení je proces na počítači serveru a řídí se [pravidlem pro sandbox](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/#agenti-na-hostiteli-bez-sandboxu): uvnitř sandboxu, když server agenty sandboxuje, a bez sandboxu jen u požadavků, za které odpovídá vlastník serveru. Pro všechny ostatní se tyto funkce přeskočí: nevznikne žádný název a `/btw` odpoví „Agent Content synthesizer chybí nebo nemá funkční runner“.
 
 Jeho **Persona** upravte v **Nastavení → Pracovní prostor → Agenti**, když chcete změnit, jak ten text zní: délku názvu, jazyk, tón, příklady, které následuje. Formát odpovědi, který každá funkce zpracovává (jednořádkový název, sekce cíle), je pevný a použije se až po vaší personě. Agenta smažte, když chcete tyto funkce vypnout; nebude znovu založen.
 
@@ -131,22 +101,17 @@ zjištěnou verzi a cestu.
 
 Přihlášení Claude Code jsou uvedená v **Účty Claude Code** u runneru Claude Code. Control Center na serveru vytvoří konfigurační adresář každého účtu a dá ti příkaz `claude auth login`, který tam spustíš; nikdy se za tebe nepřihlásí.
 
+Pod nadpisem **Komprimace** na stejném runneru nastavuje **Automaticky komprimovat po** počet tokenů, při němž Claude Code konverzaci komprimuje (prázdné pole použije výchozí hodnotu Claude Code). **Komprimovat nečinné konverzace** zkomprimuje dlouhou konverzaci těsně předtím, než vyprší její prompt cache, takže návrat k ní stojí méně; každá komprimace se počítá z vašeho tarifu.
+
 :::caution[Další argumenty a proměnné prostředí zůstávají na tomto zařízení]
-Každý řádek adaptéru nabízí pole **Další argumenty** a dialog **Proměnné prostředí**.
-Tyto hodnoty se ukládají na vašem zařízení. Server čte argv a env při spuštění
-z vlastního úložiště nastavení. Klíče poskytovatelů dejte na server (OAuth nebo
-pole **API klíč** na stránce Poskytovatelé modelů), ne do těchto dvou polí.
+Každý řádek adaptéru nabízí pole **Další argumenty** a dialog **Proměnné prostředí**. Tyto hodnoty se ukládají na vašem zařízení a na server nikdy nedorazí, takže běhy je nepoužívají. Klíče poskytovatelů raději zadejte na stránce Poskytovatelé modelů.
 :::
 
 ## Omezte, které poskytovatele smí pracovní prostor použít
 
-Řízení poskytovatelů je po pracovních prostorech a rozhoduje poslední shoda.
-
 1. V **Poskytovatelé a modely** vypněte na řádku poskytovatele přepínač **Povolit**
 
-Tím se pro daného poskytovatele v aktivním pracovním prostoru zapíše pravidlo
-`deny` a jeho modely z katalogu tohoto pracovního prostoru zmizí. Zapnutí
-přepínače zpět pravidlo smaže.
+Jeho modely zmizí z katalogu aktivního pracovního prostoru. Přepnutím zpět se opět povolí.
 
 ## Řešení problémů
 
@@ -170,7 +135,6 @@ nebo model od vlastního poskytovatele, v katalogu ještě položku nemá.
 ## Související návody
 
 - [Vytvořte a nakonfigurujte agenta](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
-- [Spravujte API klíče](/cs-CZ/prirucka/navody/api-klice/)
 - [Diagnostikujte agenta](/cs-CZ/prirucka/navody/diagnostika-agenta/)
 - [Spravujte náklady](/cs-CZ/prirucka/navody/sprava-nakladu/)
 

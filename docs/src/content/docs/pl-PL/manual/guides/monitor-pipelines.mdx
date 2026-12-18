@@ -2,145 +2,58 @@
 title: Monitoruj uruchomienia potoków
 description: Pracuj z kolejką uruchomień, czytaj graf i panel kroków uruchomienia oraz podnoś z awarii krok, który zakończył się niepowodzeniem albo utknął.
 slug: pl-PL/podrecznik/poradniki/monitorowanie-potokow
-sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
+sourceHash: 5a075274547e61600db20798be85b15659850540
 ---
 
-Ta strona dotyczy wszystkiego, co dzieje się po rozpoczęciu uruchomienia:
-znajdowania go, odczytywania, co zrobił każdy krok, i ponownego ruszania
-uruchomienia, które zakończyło się niepowodzeniem. Aby je rozpocząć, zobacz
-[Uruchom potok ręcznie](/pl-PL/podrecznik/poradniki/uruchamianie-potoku/).
+Aby rozpocząć uruchomienie, zob. [Ręczne uruchamianie potoku](/pl-PL/podrecznik/poradniki/uruchamianie-potoku/).
 
 ## Znajdź uruchomienie
 
-1. Kliknij **Potoki** na pasku bocznym obszaru roboczego. Ten ekran to kolejka
-   uruchomień obszaru roboczego — wszystkie uruchomienia, od najnowszego.
-2. Filtruj za pomocą lewego paska. Są dokładnie trzy filtry, każdy z licznikiem
-   na bieżąco: **Wszystkie**, **W toku**, **Niepowodzenie**.
-3. Poruszaj się po tabeli klawiszami <kbd>↑</kbd>/<kbd>↓</kbd> (albo
-   <kbd>j</kbd>/<kbd>k</kbd>) i naciśnij <kbd>Enter</kbd>, aby otworzyć
-   podświetlone uruchomienie. Kliknięcie wiersza działa tak samo.
+1. Kliknij **Potoki** na pasku bocznym obszaru roboczego. Lista zawiera wszystkie uruchomienia obszaru roboczego, od najnowszego.
+2. Filtruj przyciskami **Wszystkie**, **Działa** lub **Niepowodzenie** w lewym panelu.
+3. Poruszaj się po tabeli klawiszami <kbd>↑</kbd>/<kbd>↓</kbd> (lub <kbd>j</kbd>/<kbd>k</kbd>) i naciśnij <kbd>Enter</kbd>, aby otworzyć podświetlone uruchomienie, albo kliknij wiersz.
 
-Każdy wiersz pokazuje glif informujący o tym, jak uruchomienie się rozpoczęło
-(znak odtwarzania dla ręcznego; glif pliku dla obserwacji grafu kodu; w
-pozostałych przypadkach wyzwalacz automatyczny). Podpowiedź podaje nazwę
-wyzwalacza — **Ręczne**, **Opublikowano PR**, **Zmiana pliku** itd. — a przy
-uruchomieniu z obserwacji także to, które pliki się zmieniły. Dalej widać nazwę
-potoku, plakietkę statusu, czas aktywny (albo pozycję w kolejce dla uruchomienia
-w stanie `queued`) oraz to, jak dawno temu rozpoczęła się ta próba. Czas aktywny
-nie obejmuje bezczynnych przerw na zatrzymanie i ponowny start, więc nie jest to
-czas zegarowy.
+Najedź kursorem na wiodącą ikonę wiersza, aby zobaczyć, co rozpoczęło uruchomienie. Uruchomienie w kolejce pokazuje swoje miejsce w kolejce zamiast czasu trwania.
 
-Nie ma filtra dla uruchomień ukończonych, wstrzymanych ani anulowanych, nie ma
-filtra według szablonu, okna czasowego ani widoku historii uruchomień jednego
-szablonu. Porównanie uruchomień jednego szablonu oznacza przeszukanie kolejki pod
-kątem jego nazwy.
+## Przeglądanie uruchomienia
 
-## Odczytaj szczegóły uruchomienia
+Na górze strony uruchomienia widać czas rozpoczęcia, aktywny czas trwania, postęp kroków („3 z 7 kroków”), krok, na którym uruchomienie zawiodło, i przyczynę, a także **Ponów** i **Usuń**. Gdy uruchomienie zostało ponowione, przycisk zegara obok nich wyświetla listę jego prób; wybierz jedną, aby zobaczyć uruchomienie w takim stanie, w jakim pozostawiła je ta próba, albo **Najnowsza próba**, aby wrócić.
 
-Strona uruchomienia składa się z dwóch ułożonych jedna pod drugą części.
+Poniżej wykres pokazuje status i czas trwania każdego kroku oraz dotychczasowy koszt jego agentów. Wybierz krok, aby otworzyć jego panel:
 
-**Pasek metadanych** niesie czas rozpoczęcia, czas aktywny, postęp kroków („3 z 7 kroków”), podsumowanie niepowodzenia z nazwą kroku, który się zepsuł, i jego przyczyną oraz akcje **Ponów** i **Usuń**. Gdy uruchomienie zostało ponowione, przycisk zegara obok nich wylicza jego próby, od najnowszej, z informacją, jak się zakończyły, kiedy się zaczęły i jak długo były aktywne. Wybierz wcześniejszą próbę, aby zobaczyć stronę tak, jak ją zostawiła ta próba: każdy krok pokazuje wykonanie, które do niej należało, krok, który po raz pierwszy został osiągnięty przez późniejszą próbę, nie jest rysowany jako uruchomiony, a koszty są ukryte. **Najnowsza próba** wraca do uruchomienia takiego, jakie jest. Próby wykonane zanim powstał ten zapis nie są wymienione.
+- Wyróżnienie **Błąd**, gdy krok zawiódł, albo **Pominięte** z podaniem przyczyny.
+- **Rozpoczęto**, **Zakończono**, **Czas trwania** oraz, po ponowieniu, **Poprzednie próby**.
+- **Wejście** i **Wyjście**. Dla kroku agenta **Wyjście** to to, co agent przekazał przez `submit_output`; dla kroku bash to standardowe wyjście skryptu.
+- **Aktywność agenta**: jedna karta na każde uruchomienie agenta, z jego statusem, kosztem i żywym zapisem jego rozumowania, wywołań narzędzi i odpowiedzi.
 
-**Kanwa grafu** rysuje szablon wraz z bieżącym statusem i czasem trwania każdego węzła. Węzeł, którego krok uruchomił agentów, pokazuje też, ile do tej pory kosztowali, a wartość zmienia się w trakcie działania kroku. Wybranie węzła otwiera jego panel kroku, który wymienia wcześniejsze próby ponowionego kroku.
-
-### Statusy uruchomień i kroków
-
-| Status        | Znaczenie                                           |
-| ------------- | ------------------------------------------------- |
-| **Oczekujące**   | Utworzone, jeszcze nie rozpoczęte                          |
-| **W kolejce**    | Przyjęte, ale wstrzymane: limit maksymalnej równoległości tego szablonu jest pełny; brak jeszcze wierszy kroków |
-| **W toku**   | Wykonywane                                         |
-| **Wstrzymane** | Czeka na coś zewnętrznego — normalne, nie zablokowane |
-| **Ukończone** | Zakończone pomyślnie                             |
-| **Niepowodzenie**    | Zakończone błędem                               |
-| **Anulowane** | Zatrzymane przez użytkownika lub przez system                |
-
-Kroki mają te statusy bez **W kolejce**, a dodatkowo **Pominięte** — dla gałęzi,
-której router nie wybrał (oraz jej nieosiągalnych już potomków).
-
-**Wstrzymane** to stan, w którym krok agenta spędza większość swojego życia:
-wysłany agent albo brama zatwierdzenia trzyma krok, dopóki nie dotrze jego praca.
-Dwa zabezpieczenia silnika kończą awarią całe uruchomienie zamiast je wznawiać:
-krok wstrzymany dłużej niż 24 godziny (`extras.awaitApproval` — treść
-`orchestration.awaitApproval` — jest wyłączony; `human.gate` już nie) oraz krok
-nieidempotentny, który był w trakcie wykonania, gdy serwer się zatrzymał.
-
-Krok **Pursue a goal** jest też wyłączony z 24-godzinnego zabezpieczenia: pozostaje wstrzymany, dopóki jego cel działa, a jego strona prowadzi do celu. Całe uruchomienie może też być **Wstrzymane**, ponieważ jego orkiestracja osiągnęła limit kosztów; strona uruchomienia pokazuje wtedy, ile z limitu wydano, a zlecający widzi **Podnieś limit**.
-
-## Sprawdź krok
-
-Wybierz węzeł na kanwie. Panel kroku pokazuje kolejno:
-
-- Wyróżnienie **Błąd**, gdy krok zakończył się niepowodzeniem, albo wyróżnienie
-  **Pominięto** z przyczyną, gdy krok został pominięty.
-- **Rozpoczęto**, **Zakończono** i czas trwania.
-- **Gałąź** — indeks gałęzi, dla gałęzi równoległych.
-- **Zobacz rozmowę** — przechodzi do rozmowy, w której działał krok. Rozmowy
-  potoków są ukryte na pasku bocznym, więc to jedyna droga do środka.
-- **Wejście** i **Wyjście**, jako zwijany JSON.
-- **Aktywność agenta** — jedna kafelka na każde uruchomienie agenta wysłane przez
-  krok, z jego statusem, podsumowaniem, czasem trwania i kosztem.
-
-Dla kroku agenta **Wyjście** to strukturalny ładunek, który agent przekazał przez
-`submit_output`, a nie jego proza. Ślad rozumowania znajduje się w **Aktywność
-agenta** i w rozmowie stojącej za **Zobacz rozmowę**.
-
-Dla kroku bash **Wyjście** to przycięty stdout zapisany przez skrypt przy kodzie
-wyjścia 0. Kod wyjścia inny niż zero kończy krok niepowodzeniem, a końcówka
-stderr staje się komunikatem błędu.
+**Wstrzymane** to stan normalny: krok agenta lub bramka zatwierdzenia czeka tam, aż jego praca zostanie zakończona. Krok wstrzymany dłużej niż 24 godziny kończy uruchomienie niepowodzeniem, z wyjątkiem zatwierdzenia orkiestracji lub kroku **Pursue a goal**, który odsyła do swojego celu przyciskiem **Otwórz cel**. Uruchomienie wstrzymane na limicie kosztów orkiestracji pokazuje, ile wydało; osoba, w imieniu której działa, może nacisnąć **Podnieś limit**. Zobacz [Kroki potoku](/pl-PL/podrecznik/dokumentacja-referencyjna/kroki-potoku/), aby poznać wszystkie statusy, jakie może przyjąć krok.
 
 ## Przywróć uruchomienie, które się nie powiodło
 
-1. Odczytaj podsumowanie niepowodzenia na pasku metadanych; podaje ono nazwę
-   kroku, który zawiódł. Wyróżnienie **Błąd** w panelu kroku zawiera komunikat.
-2. Sprawdź **Wejście** kroku — brakujący lub błędnie zapisany klucz stanu to
-   najczęstsza przyczyna. Krok prompt-agenta kończy się od razu niepowodzeniem i
-   podaje nazwy nierozwiązanych symboli zastępczych; krok bash wstawia w ich
-   miejsce puste ciągi i mimo to działa, co zwykle ujawnia się dopiero krok
-   później.
-3. Dla kroku agenta otwórz **Zobacz rozmowę** i przeczytaj, co agent faktycznie
-   zrobił.
-4. Naciśnij **Ponów** na pasku metadanych. Kroki ukończone i pominięte zachowują swoje wyniki; wszystko pozostałe jest usuwane i wykonywane ponownie, a uruchomienie wraca do stanu działania. Zegar czasu trwania startuje od nowa dla tej próby, a próba, którą ponowiono, pozostaje w menu prób.
+1. Odczytaj przyczynę niepowodzenia na stronie uruchomienia oraz wyróżnienie **Błąd** kroku.
+2. Sprawdź **Wejście** kroku. Najczęstszą przyczyną jest brakujący lub błędnie zapisany klucz stanu: krok z promptem kończy się niepowodzeniem i podaje nierozwiązane symbole zastępcze, a krok bash uruchamia się z pustymi wartościami.
+3. Dla kroku agenta przeczytaj jego **Aktywność agenta**.
+4. W razie potrzeby popraw potok, a następnie naciśnij **Ponów**. Ukończone i pominięte kroki zachowują swoje wyjścia; pozostałe uruchamiają się ponownie.
 
-Najczęstsze przyczyny, które warto sprawdzić najpierw:
+**Ponów** pojawia się tylko przy nieudanym lub anulowanym uruchomieniu. Typowe przyczyny:
 
-- **Limit czasu** — krok przekroczył swój **Limit czasu (ms)**. Pamiętaj, że to
-  pole podaje milisekundy.
-- **Błąd skryptu** — polecenie bash zakończyło się kodem wyjścia innym niż zero
-  albo `bash` nie znajduje się na `PATH` hosta serwera.
-- **Walidacja schematu** — ładunek `submit_output` agenta nie spełnił schematu
-  wyjściowego kroku.
-- **Nierozwiązany symbol zastępczy** — `{{key}}`, do którego odwołał się krok
-  prompt-agenta, nigdy nie został zapisany wcześniej w potoku. Komunikat błędu
-  podaje każdy nierozwiązany klucz.
-- **Niezarejestrowane ciało** — krok, którego klucz ciała nie jest zarejestrowany,
-  ostrzega przy wczytywaniu szablonu, a potem po prostu nigdy się nie wykonuje.
+- **Limit czasu**: krok przekroczył swój **Limit czasu (ms)**, podany w milisekundach.
+- **Błąd skryptu**: polecenie bash zakończyło się kodem innym niż zero albo `bash` nie znajduje się w `PATH` serwera.
+- **Walidacja schematu**: wyjście agenta nie przeszło walidacji według pola **Schemat wyjściowy (JSON)** kroku.
+- **Brak miejsca**: krok agenta nie miał przestrzeni, w której mógłby pracować; dodaj przed nim węzeł **Open conversation**.
 
-:::caution[Ponów działa tylko dla uruchomienia, które się nie powiodło lub zostało anulowane]
-Przycisk **Ponów** jest widoczny tylko wtedy, gdy uruchomienie ma status `failed`
-lub `cancelled`. Dla każdego innego statusu silnik zwraca wynik natychmiast.
-:::
+## Zatrzymywanie uruchomienia
 
-## Zatrzymaj krok, który utknął
-
-Wybierz działający krok i naciśnij przycisk **Zabij uruchomione** w nagłówku
-panelu kroku. Zabija to proces kroku, oznacza krok jako nieudany i w efekcie
-kończy niepowodzeniem całe uruchomienie — każda otwarta gałąź równoległa zostaje
-razem z nim zamknięta.
-
-Na tym ekranie nie ma sterowania anulowaniem całego uruchomienia. `pipeline.cancel`
-istnieje jako operacja RPC i silnik ją realizuje, ale nic w interfejsie potoków
-jej nie wywołuje; **Zabij uruchomione** na kroku albo **Usuń** na uruchomieniu to
-jedyne dostępne sposoby zatrzymania.
+Nie ma przycisku anulowania. Wybierz uruchomiony krok i naciśnij **Zabij uruchomione** w jego panelu: krok kończy się niepowodzeniem, a wraz z nim uruchomienie. **Usuń** usuwa uruchomienie.
 
 ## Śledź koszty
 
-Koszt jest podawany dla każdego kroku: na węźle kroku w grafie oraz na każdej kafelce w sekcji **Aktywność agenta**. Wartość kroku obejmuje wszystkie próby tego kroku. Na stronie szczegółów nie ma sumy dla całego uruchomienia, a w kolejce uruchomień nie ma kolumny kosztów, więc porównanie kosztu dwóch uruchomień oznacza zsumowanie ich kroków.
+Każdy krok na wykresie pokazuje swój koszt, łącznie z ponowieniami, a każda karta **Aktywność agenta** pokazuje koszt swojego uruchomienia. Tabela uruchomień nie ma kolumny kosztu.
 
 ## Powiązane poradniki
 
 - [Uruchom potok ręcznie](/pl-PL/podrecznik/poradniki/uruchamianie-potoku/)
-- [Utwórz szablon potoku](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
+- [Utwórz potok](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
 - [Zarządzaj kosztami](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/)
 - [Rodzaje kroków potoku](/pl-PL/podrecznik/dokumentacja-referencyjna/kroki-potoku/)
 

@@ -2,30 +2,12 @@
 title: Skills installeren en beheren
 description: Installeer en werk skills in de werkruimte bij via de scanpoort en vergelijk daarna opgeslagen revisies met geëvalueerde vaardigheidsevaluaties binnen een budget.
 slug: nl-NL/handleiding/gidsen/skills-beheren
-sourceHash: 09e63b389de7b11987195a8554c734f244899f03
+sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
 ---
 
-Deze gids laat zien hoe je een werkruimte vult met skills van GitHub: voeg een
-repository als bron toe, installeer de skills die je ervan wilt en houd ze in
-de loop van de tijd actueel. Je kunt ook een opgeslagen revisie tegen een
-bijpassende basislijn evalueren voordat je besluit of je die wilt houden.
+Skills staan onder **Instellingen → Werkruimte → Vaardigheden**, in twee tabbladen: **Geïnstalleerd** (de skills van deze werkruimte, met een editor voor **Nieuwe skill**) en **Bronnen** (GitHub-repositories om vanaf te installeren). Skills die je installeert, horen alleen bij deze werkruimte.
 
-Wat je vóór je begint moet weten: **een bronrepository is onbetrouwbaar.** De
-naam, beschrijving en het aantal sterren zijn geschreven door wie de repository
-bezit. Elke installatie gaat door de antivirusscanpoort voordat er iets de
-schijf of een agentprompt bereikt. Dat oordeel is een toegangscontrole, geen
-bewijs dat een skill veilig of nuttig is. Lees de
-[skills-sectie van het agentmodel](/nl-NL/handleiding/concepten/agentmodel/)
-voor het installatiemodel en [Evals en
-kwaliteit](/nl-NL/handleiding/concepten/evals-en-kwaliteit/) voor het verschil
-tussen gedragsbewijs en een scan.
-
-Skills staan onder **Instellingen → Werkruimte → Vaardigheden**
-(`/workspaces/<id>/settings/workspace/skills`). Ze zijn werkruimtegebonden: de
-skills die je hier installeert, horen alleen bij deze werkruimte. De pagina
-heeft twee tabbladen: **Geïnstalleerd** (lokale skills, inclusief een
-**Nieuwe skill**-editor) en **Bronnen** (GitHub-catalogi). Beide schrijfacties
-passeren dezelfde scanpoort.
+Een bronrepository is onbetrouwbaar: de naam, beschrijving en het aantal sterren zijn geschreven door wie de repository bezit. Elke installatie en elke opslag gaat door de antivirusscan voordat er iets op de schijf of in een agentprompt terechtkomt. Een geslaagde scan is een toelatingscontrole, geen bewijs dat een skill veilig of nuttig is. Zie [Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/#skills).
 
 ## Een skillrepository toevoegen
 
@@ -35,95 +17,32 @@ passeren dezelfde scanpoort.
 3. Plak een GitHub-repository-URL, bijvoorbeeld
    `https://github.com/anthropics/skills`, en bevestig.
 
-De server controleert of de repository bestaat en met zijn inloggegevens
-zichtbaar is, en voegt hem daarna toe aan de rail links. Er zit geen
-gecureerde winkel tussen: elke GitHub-repository werkt, wat ook betekent dat je
-de reputatie zelf moet beoordelen — een aantal sterren is een aanwijzing, nooit
-een garantie.
-
-De skills van een repository zijn de mappen die een `SKILL.md` bevatten (tot
-drie niveaus diep, plus de indeling van de Claude plugin-marketplace
-`plugins/<plugin>/skills/<skill>`, waarbij dependency- en vendorbomen worden
-overgeslagen). Als het raster later zegt dat de repository geen skills heeft,
-dan betekent dat precies dat: geen enkele map erin voldoet aan de
-skillconventie.
-
-## Een skill bekijken voordat je installeert
-
-Selecteer een repository in de rail; de skills verschijnen rechts als een
-raster, met daarboven een filterveld dat de catalogus vernauwt op naam,
-beschrijving of slug. Klik op een kaart om de detailweergave te openen. Die
-toont drie dingen:
-
-- **De README**, weergegeven als markdown — de `README.md` van de skillmap, of
-  de body van `SKILL.md` als er geen README is.
-- **De scanpreview** — het oordeel (`pass`, `warn` of `quarantine`), de
-  mogelijkheden die de inhoud van de skill opgeeft (shell uitvoeren, bestanden
-  schrijven, netwerktoegang…) en elke bevinding die de scanner heeft
-  vastgelegd.
-- **Het bestandsaantal** — een installatie schrijft de hele map van de skill
-  weg, niet alleen de `SKILL.md`.
-
-De preview scant exact de bytes die een installatie zou wegschrijven, dus het
-oordeel dat je ziet is het oordeel dat de installatie krijgt; er wordt niets
-achter je rug om opnieuw beoordeeld.
+De skills van een repository zijn de mappen die een `SKILL.md` bevatten. Als de repository geen skills toont, komt geen map erin overeen met die conventie.
 
 ## Een skill installeren
 
-1. Open de detailweergave van de skill.
-2. Lees het scanordeel. Klik bij een `warn`- of `pass`-oordeel op
-   **Installeren**.
-3. Bij een `quarantine`-oordeel blijft installeren uitgeschakeld tot je
-   **Ik begrijp het risico — toch installeren** aanvinkt. Die override wordt
-   vastgelegd, niet aangenomen.
+1. Selecteer de repository in de rail en klik op de kaart van een skill. De detailweergave toont de README, het **Scanvonnis** (**Geslaagd**, **Waarschuwing** of **In quarantaine**) met de bijbehorende capaciteiten en bevindingen, en hoeveel bestanden de skill schrijft.
+2. Druk op **Installeren**.
+3. Bij een skill die **In quarantaine** is, blijft installeren uitgeschakeld totdat je **Ik begrijp het risico — toch installeren** aanvinkt. Die override wordt vastgelegd.
 
-De installatie schrijft de map van de skill in de werkruimte, legt een pin
-vast in `skills-lock.json` (bronrepository, pad, de commit waar hij vandaan
-kwam en een contenthash), en de skill wordt beschikbaar voor agenten in de
-werkruimte. Een kaart met **Naam in gebruik** betekent dat een andere skill
-die naam lokaal al bezit — verwijder die eerst.
+De preview scant precies de bestanden die een installatie zou schrijven, dus het oordeel dat je ziet is het oordeel dat de installatie krijgt. De installatie koppelt de skill vast aan de commit waaruit hij komt, in `skills-lock.json`. Een kaart met **Naam in gebruik** betekent dat een andere skill die naam lokaal al heeft; verwijder die eerst.
 
 ## Skills in de loop van de tijd bijwerken
 
-Kaarten van geïnstalleerde skills dragen badges: **Geïnstalleerd**, of
-**Update beschikbaar** wanneer de repository verder is dan de commit die je
-hebt vastgepind. Open de detailweergave en klik op **Bijwerken** om opnieuw op
-te halen op de nieuwe commit. Een update gaat door dezelfde scanpoort als een
-installatie — een skill waarvan de nieuwe versie in quarantaine raakt, wordt
-geweigerd en de versie die je had blijft staan. De hash van de oude versie
-wordt als rollbackreferentie in de lock bewaard.
+Een kaart toont **Update beschikbaar** wanneer de repository verder is dan de commit die je hebt vastgepind. Open de detailweergave en druk op **Bijwerken**. Een update gaat door dezelfde scan; een nieuwe versie die in quarantaine komt, wordt geweigerd en de versie die je had blijft staan.
 
 ## Een skill evalueren
 
 1. Open **Instellingen → Werkruimte → Vaardigheden**, selecteer de
    geïnstalleerde skill en sla eventuele wijzigingen op. Controleer onder
    **Vaardigheidsevaluatie** de pakkethash.
-2. Kies **Evaluatie starten**. Kies een **Takencorpus** dat bij het doel van de
-   skill past, en een **Adapter**. De ingebouwde harness gebruikt een
-   geconfigureerde provider en een model dat hulpmiddelen kan gebruiken.
-   **Claude Code** gebruikt het standaard beheerde Claude-account en een concrete
-   modelidentificatie; meld je eerst aan onder **Instellingen → Server → Modelproviders → Claude Code-accounts**. Het
-   leent niet de persoonlijke aanmelding van de serverbeheerder.
+2. Selecteer **Evaluatie starten**. Kies een **Takencorpus** dat bij het doel van de skill past, en een **Adapter**: **Ingebouwde harness** gebruikt een geconfigureerde provider en een model dat tools kan gebruiken; **Claude CLI** gebruikt het standaard beheerde Claude-account (meld je eerst aan onder **Instellingen → Server → Modelproviders → Claude Code-accounts**) en een concrete modelidentificatie.
 3. Kies een **Vergelijking** uit de tabel hieronder.
 4. Stel **Herhalingen per taak** (1–20) en **Budget (Amerikaanse centen)** in.
    `100` betekent bijvoorbeeld US$ 1. Kies **Evaluatie starten** om betaald werk
    bij de provider te autoriseren.
 5. Volg de campagne in **Observeerbaarheid → Kwaliteit**, of kom terug via
    **Kwaliteit openen** in het skillpaneel.
-
-Voor **Claude Code**- en **Codex OAuth**-abonnementen is het budget een
-**API-equivalente drempel voor gebruik dat stopt**, geen factuurgrens of een
-maatstaf voor de abonnementsquota. `100` staat een drempel van US$ 1 toe: een
-aanroep die onderweg is, kan die overschrijden, maar er starten geen verdere
-aanroepen zodra het gerapporteerde gebruik die drempel bereikt. Onbekend gebruik
-stopt ook verdere aanroepen. Een klein budget kan de vergelijking gedeeltelijk
-laten; het belooft geen voltooiing van het geselecteerde takencorpus.
-
-Providers met een API-sleutel houden conservatieve reserveringen per aanroep aan
-op basis van gedocumenteerde tokenlimieten en prijsstelling. Ze kunnen `100`
-weigeren voordat er wordt uitgegeven wanneer één veilig gereserveerde aanroep
-meer nodig heeft. De fout vermeldt het geselecteerde model en de minimale
-reservering; kies een goedkoper model of verhoog dat budget.
 
 | Vergelijking | Gebruik je om te beantwoorden |
 | --- | --- |
@@ -136,57 +55,23 @@ reservering; kies een goedkoper model of verhoog dat budget.
 Evalueer een revisie voordat je die vervangt, als je die als basislijn wilt
 gebruiken; willekeurige Git-geschiedenis wordt niet geïmporteerd.
 
-Niet-opgeslagen wijzigingen, een niet-beschikbare hash en de alleen-lezen
-demomodus schakelen starten uit. De server controleert ook de toegang tot
-werkruimte en repository, de quarantaine van de scan, het actiebeleid,
-modelondersteuning, prijsstelling en de isolatie van de uitvoering. Los een
-mislukte controle op in plaats van die te omzeilen. De identiteit van provider
-en model wordt vastgelegd, maar een externe modelalias bevriest de
-onderliggende gewichten van de provider niet.
+Bij een Claude- of Codex-abonnement is het budget een stopdrempel op het gebruik tegen API-tarief, geen factuurlimiet: een lopende aanroep kan het overschrijden, waarna geen verdere aanroepen starten. Een klein budget kan de vergelijking onvolledig laten. Providers met een API-sleutel reserveren vooraf de kosten van elke aanroep en kunnen weigeren te starten wanneer één aanroep meer nodig heeft dan het budget; de foutmelding noemt het model en het minimum. Kies een goedkoper model of verhoog het budget.
 
-### Inspecteren, annuleren en exporteren
+Niet-opgeslagen wijzigingen, een niet-beschikbare hash en de alleen-lezen demomodus schakelen starten uit. De server controleert ook de toegang tot werkruimte en repository, de quarantaine van de scan, het actiebeleid, modelondersteuning, prijsstelling en de isolatie van de uitvoering. Los een mislukte controle op in plaats van die te omzeilen.
 
-Lees dekking en uitgaven samen met de resultaten per taak en de regressies. Open
-afzonderlijke pogingen om waargenomen skill-loads, toolgebeurtenissen, fouten en
-verificatiebewijs te bekijken. Resultaten die **gedeeltelijk**, **verouderd** of
-**zonder uitsluitsel** zijn, vormen geen aanbeveling om een revisie over te
-nemen. De hash van een rapport identificeert het vastgelegde pakket, niet
-noodzakelijk het pakket dat nu is geïnstalleerd.
+### Lezen, annuleren en exporteren
 
-Gebruik **Uitvoering annuleren** voor werk in de wachtrij of actief werk.
-Voltooide pogingen blijven zichtbaar; annuleren vergoedt geen providerwerk dat
-al is uitgevoerd. **Bewerkte JSON kopiëren** kopieert een begrensde
-bewijsexport naar het klembord, geen volledige replaybundel van privébroncode.
-Zie [Evals en kwaliteit](/nl-NL/handleiding/concepten/evals-en-kwaliteit/) voor
-bewijs en platformgrenzen.
+Gedeeltelijke, verouderde en onbeslisbare resultaten (**Geen beslissing (onvoldoende bewijs)**) zijn geen aanbevelingen om een revisie over te nemen. Open afzonderlijke pogingen om skill-lading, toolgebeurtenissen, fouten en verificatiebewijs te zien. **Uitvoering annuleren** stopt wachtend of actief werk; voltooide pogingen blijven staan en het verbruikte gebruik wordt niet terugbetaald. **Bewerkte JSON kopiëren** kopieert een begrensde bewijsexport. Zie [Evaluaties en kwaliteit](/nl-NL/handleiding/concepten/evals-en-kwaliteit/) voor hoe je het bewijs leest.
 
 ### Herevalueren na updates
 
-Automatische betaalde herevaluatie staat **standaard uit**. Kies na het
-evalueren van de huidige revisie een campagne onder **Configuratie van
-updatebeleid** en selecteer **Update-evaluaties inschakelen**. Dit beleid
-wijzigen vereist beheerdersrechten voor de werkruimte. De gekozen campagne
-levert het takencorpus, de adapter, de provider/model, de vergelijking, de
-herhalingen en het budget.
-
-Latere toegelaten inhoudswijzigingen plannen werk binnen het budget; ongewijzigde
-hashes worden gededupliceerd. **Update-evaluaties uitschakelen** voorkomt
-toekomstige automatische toelatingen. Gebruik **Uitvoering annuleren** voor een
-campagne die al is toegelaten. Historische rapporten blijven gekoppeld aan hun
-oorspronkelijke pakkethashes; herevaluatie publiceert, activeert of herschrijft
-een skill niet.
+Betaalde herevaluatie staat **standaard uit**. Nadat de huidige revisie is geëvalueerd, kiest een werkruimtebeheerder een campagne onder **Configuratie van updatebeleid** en zet hij **Update-evaluaties** aan. Elke latere inhoudswijziging start dan een begroot run met de instellingen van die campagne. Uitzetten stopt toekomstige runs; **Uitvoering annuleren** stopt een run die al is gestart.
 
 ## Een skill verwijderen, een repository verwijderen
 
-**Verwijderen** (op de detailweergave van een geïnstalleerde skill, of
-verwijderen in het tabblad **Geïnstalleerd**) haalt de map van de skill en de
-lockpin samen weg — een verwijderde skill laat niets achter.
+**Verwijderen** (op de detailweergave van een geïnstalleerde skill, of verwijderen in het tabblad Geïnstalleerd) verwijdert de map van de skill en de lockpin samen.
 
-**Een repository verwijderen** uit de rail verwijdert alleen de catalogus:
-skills die je ervan hebt geïnstalleerd, blijven geïnstalleerd en worden nog
-steeds bijgewerkt, omdat een pin de repository bij naam vastlegt in plaats van
-via een verwijzing naar het bronitem. Voeg de repository weer toe als je er
-opnieuw doorheen wilt bladeren.
+**Een repository verwijderen** uit de rail verwijdert alleen de catalogus: skills die je ervan hebt geïnstalleerd, blijven geïnstalleerd en worden nog steeds bijgewerkt.
 
 ## Een skill aanroepen
 
@@ -198,22 +83,9 @@ ingebouwde slash-commando’s (`/plan`, `/goal`, `/loop`, `/compact`):
 - `/skill:<repo>:<name>` — een skill die wordt meegeleverd door een repo die in
   deze ruimte is uitgecheckt
 
-`/skill:plan` is wat een
-skill met de naam `plan` bereikt; `/plan` is altijd de ingebouwde.
-
 ## Repo-gebonden skills
 
-Een uitgecheckte repo kan zijn eigen skills meeleveren, in `.agents/skills/`,
-`.agent/skills/`, `.claude/skills/`, `.opencode/skills/` of `skills/`. Die
-worden **niet** via deze pagina geïnstalleerd. Een agent draagt alleen de
-skills van de repo waarin hij op dat moment werkt; ze wisselen wanneer hij
-verhuist. De composer is niet zo gebonden: `/skill:<repo>:<name>` bereikt elke
-repo in de ruimte.
-
-Reposkills doorlopen dezelfde scan die bij twijfel weigert (`pass` / `warn` /
-`quarantine`) voordat hun frontmatter een prompt bereikt. `warn` wordt
-toegelaten; `quarantine` wordt tegengehouden, zonder override van een operator
-op dat pad.
+Een uitgecheckte repo kan zijn eigen skills meeleveren, in `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` of `skills/`. Die worden **niet** via deze pagina geïnstalleerd. Een agent draagt alleen de skills van de repo waarin hij op dat moment werkt; ze wisselen wanneer hij verhuist. Repo-skills gaan door dezelfde scan; een skill in quarantaine wordt ingehouden, zonder uitzondering.
 
 Zie [Repo-gebonden
 skills](/nl-NL/handleiding/concepten/agentmodel/#repo-gebonden-skills) en
@@ -223,6 +95,7 @@ skills](/nl-NL/handleiding/concepten/agentmodel/#repo-gebonden-skills) en
 
 - [Chatten met een agent](/nl-NL/handleiding/gidsen/chatten-met-agent/)
 - [Een agent maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
+- [Werkruimtegeheugen beheren](/nl-NL/handleiding/gidsen/geheugen-beheren/): skillwijzigingen die agenten voorstellen
 
 ## Gerelateerde concepten
 

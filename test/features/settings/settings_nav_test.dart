@@ -86,7 +86,7 @@ void main() {
       'link', () {
     final ids = kSettingsNavItems.map((e) => e.id);
     for (final gone in const [
-      'you.newsfeed',
+      'you.general',
       'you.links',
       'server.diagnostics',
       'server.backup',
@@ -95,10 +95,6 @@ void main() {
       expect(ids, isNot(contains(gone)));
     }
     final links = {
-      'you.general': {
-        'newsfeed': settingsNewsfeedRoute(workspaceId),
-        'links': settingsLinksRoute(workspaceId),
-      },
       'server.maintenance': {
         'diagnostics': settingsDiagnosticsRoute(workspaceId),
         'backup': settingsBackupRoute(workspaceId),

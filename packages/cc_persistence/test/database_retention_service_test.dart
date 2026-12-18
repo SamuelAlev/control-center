@@ -3,7 +3,7 @@ import 'package:cc_domain/core/domain/value_objects/editor_layout_cache_kinds.da
 import 'package:cc_domain/features/guardrails/domain/entities/guard_decision.dart';
 import 'package:cc_domain/features/guardrails/domain/value_objects/action_decision.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_takeover.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:drift/drift.dart' show Value, Variable;
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
@@ -51,7 +51,7 @@ void main() {
 
   Future<void> seedRun(
     String id, {
-    required String templateId,
+    required String pipelineId,
     required int daysAgo,
     bool finished = true,
   }) async {
@@ -61,7 +61,7 @@ void main() {
         .insert(
           PipelineRunsTableCompanion(
             id: Value(id),
-            templateId: Value(templateId),
+            pipelineId: Value(pipelineId),
             workspaceId: const Value('ws-1'),
             status: Value(finished ? 'completed' : 'running'),
             startedAt: Value(at(daysAgo)),
@@ -216,18 +216,18 @@ void main() {
 
   group('index_code runs', () {
     // The code-graph watcher publishes a run per background reindex, so this is
-    // the one template that writes its own history fast enough to need a window.
+    // the one pipeline that writes its own history fast enough to need a window.
     test('prunes finished index runs past the window', () async {
-      await seedRun('idx-old', templateId: IndexCodeTemplate.id, daysAgo: 30);
-      await seedRun('idx-new', templateId: IndexCodeTemplate.id, daysAgo: 1);
+      await seedRun('idx-old', pipelineId: IndexCodePipeline.id, daysAgo: 30);
+      await seedRun('idx-new', pipelineId: IndexCodePipeline.id, daysAgo: 1);
 
       expect(await service(codeIndexRunsKept: 1).runOnce(), 1);
       expect(await runIds(), ['idx-new']);
     });
 
     test("removes a pruned run's route and keeps the others", () async {
-      await seedRun('idx-old', templateId: IndexCodeTemplate.id, daysAgo: 30);
-      await seedRun('idx-new', templateId: IndexCodeTemplate.id, daysAgo: 1);
+      await seedRun('idx-old', pipelineId: IndexCodePipeline.id, daysAgo: 30);
+      await seedRun('idx-new', pipelineId: IndexCodePipeline.id, daysAgo: 1);
       final routes = global.workspaceRouteDao;
       await routes.put(WorkspaceRouteKind.pipelineRun, 'idx-old', 'ws-1');
       await routes.put(WorkspaceRouteKind.pipelineRun, 'idx-new', 'ws-1');
@@ -244,10 +244,10 @@ void main() {
       );
     });
 
-    test('never touches a run of another template', () async {
-      // Every other template's history is the operator's — a run they started
+    test('never touches a run of another pipeline', () async {
+      // Every other pipeline's history is the operator's — a run they started
       // by hand must still be there a year later.
-      await seedRun('review-old', templateId: 'review_pr', daysAgo: 400);
+      await seedRun('review-old', pipelineId: 'review_pr', daysAgo: 400);
 
       expect(await service(codeIndexRunsKept: 0).runOnce(), 0);
       expect(await runIds(), ['review-old']);
@@ -258,7 +258,7 @@ void main() {
       // the pipeline page's progress out from under the operator.
       await seedRun(
         'idx-live',
-        templateId: IndexCodeTemplate.id,
+        pipelineId: IndexCodePipeline.id,
         daysAgo: 30,
         finished: false,
       );
@@ -273,7 +273,7 @@ void main() {
       for (var i = 0; i < 4; i++) {
         await seedRun(
           'idx-$i',
-          templateId: IndexCodeTemplate.id,
+          pipelineId: IndexCodePipeline.id,
           daysAgo: 100 + i,
         );
       }
@@ -448,11 +448,11 @@ void main() {
         'run', () async {
       await seedRunLog('parent', daysAgo: 300);
       await seedRunLog('child', daysAgo: 1, parentRunId: 'parent');
-      await seedRun('pr-1', templateId: 'review_pr', daysAgo: 300);
+      await seedRun('pr-1', pipelineId: 'review_pr', daysAgo: 300);
       await seedRunLog('step', daysAgo: 300, pipelineRunId: 'pr-1');
       // A step whose pipeline run was deleted: the key clears with it, and
       // nothing holds the step any more.
-      await seedRun('pr-gone', templateId: 'review_pr', daysAgo: 300);
+      await seedRun('pr-gone', pipelineId: 'review_pr', daysAgo: 300);
       await seedRunLog('orphan-step', daysAgo: 300, pipelineRunId: 'pr-gone');
       await dbs
           .of('ws-1')

@@ -89,14 +89,15 @@ extension _RigServiceBudget on RigService {
   /// the same conversation and kind, so it never saw them.
   ///
   /// Throws (and reserves nothing) when even after evicting everything
-  /// evictable there is not enough room.
-  Future<void> _reserveResident(int wantedMb) {
+  /// evictable there is not enough room, or, under [RigBudgetPolicy.refuse],
+  /// when there is not enough room without evicting anything.
+  Future<void> _reserveResident(int wantedMb, RigBudgetPolicy budget) {
     final previous = _budgetGate;
     final done = Completer<void>();
     _budgetGate = done.future;
     return previous.then((_) async {
       try {
-        await _enforceResidentBudget(wantedMb);
+        await _enforceResidentBudget(wantedMb, budget);
         _reservedMb += wantedMb;
       } finally {
         // Released whatever happened: a failed reservation must not wedge
@@ -115,24 +116,42 @@ extension _RigServiceBudget on RigService {
   /// stopped vCPUs and still holds every byte of its RAM, so counting sessions
   /// would let eight parked 2 GB desktops sit on 16 GB of a laptop and call it
   /// idle.
-  Future<void> _enforceResidentBudget(int wantedMb) async {
+  ///
+  /// Under [RigBudgetPolicy.refuse] nothing is evicted: the open throws
+  /// [RigBudgetFullException] naming the machines eviction would have
+  /// closed, so the caller can choose which of its own to close.
+  Future<void> _enforceResidentBudget(
+    int wantedMb,
+    RigBudgetPolicy budget,
+  ) async {
     if (_committedMb + wantedMb <= _maxResidentMb) {
       return;
     }
     // Evict least-recently-used first, and never evict one a human is driving.
-    final candidates = _live.values.toList()
-      ..sort((a, b) => a.rig.lastActivityAt.compareTo(b.rig.lastActivityAt));
+    final candidates = [
+      for (final live
+          in _live.values.toList()..sort(
+            (a, b) => a.rig.lastActivityAt.compareTo(b.rig.lastActivityAt),
+          ))
+        // Never evict one somebody is driving, has a terminal in, or is
+        // watching: reclaiming memory from under an open viewer trades a
+        // measurable resource for an unexplainable disappearance.
+        if (!live.rig.isHumanControlled &&
+            !live.isInUse &&
+            live.rig.surface != RigSurface.window)
+          live,
+    ];
+    if (budget == RigBudgetPolicy.refuse) {
+      throw RigBudgetFullException(
+        wantedMb: wantedMb,
+        committedMb: _committedMb,
+        budgetMb: _maxResidentMb,
+        idleRigs: [for (final live in candidates) live.rig],
+      );
+    }
     for (final live in candidates) {
       if (_committedMb + wantedMb <= _maxResidentMb) {
         return;
-      }
-      // Never evict one somebody is driving, has a terminal in, or is
-      // watching: reclaiming memory from under an open viewer trades a
-      // measurable resource for an unexplainable disappearance.
-      if (live.rig.isHumanControlled ||
-          live.isInUse ||
-          live.rig.surface == RigSurface.window) {
-        continue;
       }
       CcInfraLog.info(
         'rig/${live.rig.id}: evicting to make room '

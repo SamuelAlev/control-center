@@ -2,13 +2,13 @@
 title: Lệnh slash
 description: Mọi lệnh bạn có thể gõ trong trình soạn, nó làm gì và chạy ở đâu.
 slug: vi-VN/so-tay/tham-chieu/lenh-slash
-sourceHash: 38430a6315b112c92a7806d1c28dff8a0285e363
+sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
 ---
 
 Các lệnh được gõ trong trình soạn của một space. Chúng chia thành ba nhóm theo nơi chúng có hiệu lực, và sự khác biệt này rất quan trọng: một lệnh **cục bộ** không bao giờ được truyền đi dưới dạng tin nhắn, nên nó không xuất hiện trong bản ghi và cũng không tới được agent nào.
 
 | Nơi nó chạy       | Điều đó nghĩa là gì                                                                 |
-| ----------------- | ---------------------------------------------------------------------------------- |
+| ------------- | ---------------------------------------------------------------------------------- |
 | **Cục bộ**        | Được xử lý trong máy khách (hoặc một thao tác máy chủ do máy khách khởi tạo). Lệnh không bao giờ được truyền đi dưới dạng tin nhắn, nên không agent nào thấy nó. |
 | **Phía máy chủ**  | Một lần gọi mô hình phía máy chủ về cuộc hội thoại. Cuộc hội thoại không bị thay đổi. |
 | **Điều phối**     | Đặt một chế độ hoặc chỉ thị cho lượt chạy mà tin nhắn khởi động.                    |
@@ -19,27 +19,21 @@ Các lệnh được gõ trong trình soạn của một space. Chúng chia thà
 
 ### `/plan`
 
-**Cục bộ → điều phối.** Bật chế độ kế hoạch cho cuộc hội thoại: một worktree hoàn toàn chỉ đọc và bề mặt công cụ bị giới hạn ở `read`. Sản phẩm giao nộp của agent là một kế hoạch, không phải một chỉnh sửa. Một `/plan` trần chỉ đảo chế độ và không bao giờ được truyền đi dưới dạng tin nhắn; khi có prompt, phần còn lại của dòng chính là thứ khởi động lượt chạy.
+**Cục bộ → điều phối.** Bật chế độ kế hoạch cho cuộc hội thoại: một worktree hoàn toàn chỉ đọc và bề mặt công cụ bị giới hạn ở `read`. Một `/plan` trần chỉ đảo chế độ và không bao giờ được truyền đi dưới dạng tin nhắn; khi có prompt, phần còn lại của dòng chính là thứ khởi động lượt chạy.
 
 ### `/goal [flags] <objective>`
 
 **Điều phối.** Bắt đầu một mục tiêu bền vững: agent làm việc với mục tiêu theo từng segment, qua các lần khởi động lại, cho đến khi máy chủ xác minh nó đã xong, một người đóng nó, hoặc nó chạm một giới hạn. Xem [Theo đuổi một mục tiêu](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/).
 
-Gõ `/goal` cùng văn bản trước sẽ mở **buổi phỏng vấn mục tiêu** — một lượt ngắn hỏi về tiêu chí thành công mà một bộ đánh giá có thể phân định mà không cần phán đoán, các kiểm chứng phải đạt, ranh giới phạm vi và các điều kiện dừng, rồi đề nghị một bộ kiểm tra riêng, các segment mới và việc để agent tự trả lời câu hỏi của chính nó. Mỗi bước đều đưa ra *Bỏ qua và chạy như đã viết*: buổi phỏng vấn là một mặc định, không phải một cổng chặn.
+Gõ `/goal` cùng văn bản trước sẽ mở **buổi phỏng vấn mục tiêu** — một lượt ngắn hỏi về tiêu chí thành công mà một bộ đánh giá có thể phân định mà không cần phán đoán, các kiểm chứng phải đạt, ranh giới phạm vi và các điều kiện dừng, rồi đề nghị một bộ kiểm tra riêng, các segment mới và việc để agent tự trả lời câu hỏi của chính nó. Mỗi bước đều đưa ra **Bỏ qua và chạy như đã viết**.
 
-Các cờ có thể đứng ở bất cứ đâu trong tin nhắn: `--budget <dollars>` (ngân sách của mục tiêu, mặc định 50), `--max <N>` (giới hạn segment), `--days <N>` (hạn chót), `--check "<command>"` (tối đa 5), `--checker <agent>`, `--fresh` và `--unattended wait|assume`. Một cờ không rõ hoặc bị lặp sẽ bị từ chối và bản nháp vẫn nằm trong ô soạn. Một số ở đầu mục tiêu là một phần của mục tiêu. Các mục `## Success criteria`, `## Boundaries`, `## Stop conditions` và `## Checks` trở thành hợp đồng của mục tiêu.
+Các cờ có thể đứng ở bất cứ đâu trong tin nhắn: `--budget <dollars>` (ngân sách của mục tiêu, mặc định 50), `--max <N>` (giới hạn segment), `--days <N>` (hạn chót), `--check "<command>"` (tối đa 5), `--checker <agent>`, `--fresh` và `--unattended wait|assume`; [Bắt đầu một mục tiêu](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/#bắt-đầu-một-mục-tiêu) cho biết mỗi cờ làm gì. Một cờ không rõ hoặc bị lặp sẽ bị từ chối và bản nháp vẫn nằm trong ô soạn. Các mục `## Success criteria`, `## Boundaries`, `## Stop conditions` và `## Checks` trở thành hợp đồng của mục tiêu.
 
-`/goal pause`, `/goal resume` và `/goal drop` không phải là lệnh slash. Tạm dừng, tiếp tục và dừng nằm trên thẻ mục tiêu trong bảng **Chung** của cuộc hội thoại và trên trang của mục tiêu (thanh bên → **Mục tiêu**). Việc tiếp tục, và tăng ngân sách, thuộc về người đã khởi động mục tiêu.
-
-:::note[Vì sao nó lại chen ngang]
-Mục tiêu tự chủ là nơi duy nhất mà một bản giao việc mơ hồ thật sự tốn kém. Lượt chạy làm việc hàng giờ cho một mục tiêu mà không ai định nghĩa "xong" là gì, rồi báo cáo thành công theo cách hiểu của chính nó. Năm câu hỏi rẻ hơn một lượt chạy qua đêm kết thúc bất cứ lúc nào nó thấy là kết thúc.
-:::
+`/goal pause`, `/goal resume` và `/goal drop` không phải là lệnh slash. Tạm dừng, tiếp tục và dừng nằm trên thẻ mục tiêu trong bảng **Chung** của cuộc hội thoại và trên tab của mục tiêu.
 
 ### `/loop [every <interval>] [flags] <prompt>`
 
 **Điều phối.** Tạo một lịch đánh thức agent với prompt ngay bây giờ rồi lặp lại: theo mỗi khoảng (tối thiểu 60 giây), hoặc, khi không có `every`, sau một khoảng trễ mà agent tự chọn mỗi lần (1 đến 60 phút). `--max <N>` giới hạn số lần chạy, `--days <N>` kết thúc nó (mặc định 30 ngày), `--budget <dollars>` giới hạn chi tiêu của nó. Xem [Lịch và lượt đánh thức](/vi-VN/so-tay/huong-dan-thuc-hanh/lich-va-danh-thuc/).
-
-`/loop` không còn khởi động một mục tiêu, và một số đứng đầu không phải là số lần chạy.
 
 ### `/schedule <when> [flags] <prompt>`
 
@@ -47,15 +41,13 @@ Mục tiêu tự chủ là nơi duy nhất mà một bản giao việc mơ hồ 
 
 ### `/refine`
 
-**Điều phối.** Yêu cầu một đánh giá chỉ đọc ngắn về công việc của cuộc hội thoại, có thể đề xuất cải tiến cho bộ nhớ, chính sách, ghi chú của agent hoặc kỹ năng. Các đề xuất chờ ở trang **Cải tiến** cho đến khi ai đó chấp nhận. Tối đa một đánh giá cho mỗi cuộc hội thoại mỗi 20 phút.
+**Điều phối.** Yêu cầu một đánh giá chỉ đọc ngắn về công việc của cuộc hội thoại, có thể đề xuất cải tiến cho bộ nhớ, chính sách, ghi chú của agent hoặc kỹ năng. Các đề xuất chờ ở tab **Cải tiến** của [**Cài đặt → Workspace → Bộ nhớ**](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-bo-nho/#quyết-định-về-các-cải-tiến) cho đến khi ai đó chấp nhận. Tối đa một đánh giá cho mỗi cuộc hội thoại mỗi 20 phút.
 
-`/goal`, `/loop`, `/schedule` và `/refine` chỉ hoạt động trong một tin nhắn do chính bạn gõ; từ một agent, một quy trình hoặc một lượt đánh thức, cùng nội dung đó là một tin nhắn thông thường. Một `/goal`, `/loop` hoặc `/schedule` không đọc được sẽ giữ lại bản nháp của bạn, và một dòng phía trên văn bản trong ô soạn cho biết điều gì sai.
+`/goal`, `/loop`, `/schedule` và `/refine` chỉ hoạt động trong một tin nhắn do chính bạn gõ, trên cả hai adapter; từ một agent, một quy trình hoặc một lượt đánh thức, cùng nội dung đó là một tin nhắn thông thường. Một `/goal`, `/loop` hoặc `/schedule` không đọc được sẽ giữ lại bản nháp của bạn, và một dòng phía trên văn bản trong ô soạn cho biết điều gì sai.
 
 ### `/vibe [task]`
 
-**Điều phối.** Biến phiên làm việc thành một **người điều khiển**: công cụ của chính nó hạ xuống còn `read` cộng năm động từ worker, và các worker nền làm phần chỉnh sửa. Xem [Điều khiển worker nền](/vi-VN/so-tay/huong-dan-thuc-hanh/dieu-khien-worker-nen/).
-
-Worker không bao giờ sống lâu hơn chế độ — thoát khỏi chế độ sẽ dừng tất cả chúng.
+**Điều phối. Chỉ dành cho harness tích hợp.** Biến phiên làm việc thành một **người điều khiển**: công cụ của chính nó hạ xuống còn `read` cộng năm động từ worker, và các worker nền làm phần chỉnh sửa. Xem [Điều khiển worker nền](/vi-VN/so-tay/huong-dan-thuc-hanh/dieu-khien-worker-nen/).
 
 ---
 
@@ -63,7 +55,7 @@ Worker không bao giờ sống lâu hơn chế độ — thoát khỏi chế đ�
 
 ### `/compact`
 
-**Cục bộ → máy chủ.** Gộp lịch sử cũ hơn vào một bản tóm tắt được neo và tiếp tục trên ngữ cảnh đã nén. Không có tham số hướng tới mô hình: lệnh không bao giờ được truyền đi dưới dạng tin nhắn, và lượt nén không nhận gợi ý trọng tâm.
+**Cục bộ → máy chủ.** Gộp lịch sử cũ hơn vào một bản tóm tắt được neo và tiếp tục trên ngữ cảnh đã nén. Lệnh không nhận đối số. Khi một agent vẫn đang làm việc, lệnh bị từ chối với thông báo “Một agent vẫn đang làm việc. Hãy nén khi lượt kết thúc.”
 
 ### `/shake [target]`
 
@@ -75,8 +67,6 @@ Worker không bao giờ sống lâu hơn chế độ — thoát khỏi chế đ�
 | `images`      | Ảnh chụp màn hình cũ, giữ lại phần văn bản của chúng |
 | `all`         | Cả hai                            |
 
-Đây là lối thoát cho tình huống "ngữ cảnh của tôi phình to nhưng tôi không muốn một bản tóm tắt".
-
 ### `/context [agent]`
 
 **Cục bộ.** Mở trình khám phá ngữ cảnh cho agent của cuộc hội thoại này trong một tab
@@ -84,26 +74,13 @@ riêng: mọi phân đoạn và phần của cửa sổ ngữ cảnh của nó �
 tệp ngữ cảnh, lược đồ công cụ, lịch sử và hình ảnh — cùng mức chi phí của từng phần và
 nội dung nguyên văn đằng sau nó.
 
-Tab được khóa theo cặp (space, agent), nên chạy lệnh hai lần sẽ tập trung lại một
-tab thay vì chồng thêm các bản sao của cùng một phân tích.
-
-Trong một space có **nhiều hơn một agent**, một `/context` trần sẽ mở cửa sổ mà
-đồng hồ đo ngữ cảnh trên thanh tiêu đề đang đọc — bất kể agent nào làm việc ở đây gần nhất, tức là
-agent có tin nhắn nằm ở cuối vệt hội thoại — và tab được dán nhãn
-`Context · <name>` để cho biết đó là của ai. Gõ tên một agent khác để chuyển: `/context qa` (dấu `@` là tùy chọn). Tên được gõ
-phân giải chính xác, không bao giờ mờ: hai agent giữ hai cửa sổ khác nhau, nên một
-lần khớp gần đúng mở nhầm cửa sổ kia sẽ là một câu trả lời trông có vẻ hợp lý cho một
-câu hỏi bạn không hề hỏi.
-
-Trình khám phá tương tự nằm sau chip đồng hồ đo ngữ cảnh trên thanh tiêu đề của space, chip này
-đi theo chính agent đó — lệnh và chip không bao giờ có thể bất đồng về
-ý nghĩa của "ngữ cảnh" ở đây.
+Trong một space có **nhiều hơn một agent**, một `/context` trần sẽ mở cửa sổ mà đồng hồ đo ngữ cảnh trên thanh tiêu đề đang đọc — tức agent nào làm việc ở đây gần nhất, cũng là agent có tin nhắn nằm ở cuối vệt hội thoại — và tab được dán nhãn `Context · <name>` để cho biết đó là của ai. Gõ tên một agent khác để chuyển: `/context qa` (dấu `@` là tùy chọn). Tên được gõ phải khớp chính xác.
 
 ---
 
 ## Hỏi về cuộc hội thoại
 
-Những lệnh này tốn một lần gọi mô hình và **không bao giờ thay đổi cuộc hội thoại**. Lượt thật tiếp theo của agent thấy đúng những gì nó vốn sẽ thấy, và đó chính là toàn bộ giá trị của việc hỏi.
+Các lệnh này tiêu tốn một lần gọi mô hình và **không bao giờ thay đổi cuộc hội thoại**.
 
 ### `/handoff [focus]`
 
@@ -112,10 +89,6 @@ Những lệnh này tốn một lần gọi mô hình và **không bao giờ tha
 ### `/btw <question>`
 
 **Phía máy chủ.** Trả lời một câu hỏi về công việc đến giờ mà không thêm câu hỏi hay câu trả lời vào bản ghi.
-
-:::note[Hai lệnh, một cách triển khai]
-Cả hai cùng một dạng — lấy cuộc hội thoại nguyên trạng, hỏi một câu về nó, không lưu lại phía nào. Được triển khai một lần để chúng không thể trôi dạt thành hai quan niệm khác nhau về "ngữ cảnh đến giờ".
-:::
 
 ---
 
@@ -131,7 +104,7 @@ Cả hai cùng một dạng — lấy cuộc hội thoại nguyên trạng, hỏ
 
 ### `/dump`
 
-**Cục bộ.** Sao chép bản ghi vào clipboard dưới dạng markdown, với các lời gọi công cụ trong những khối thu gọn được. Phần suy luận bị loại trừ có chủ đích: một bản ghi được dán vào báo cáo lỗi là để con người đọc.
+**Cục bộ.** Sao chép bản ghi vào clipboard dưới dạng markdown, với các lời gọi công cụ nằm trong khối thu gọn được. Phần suy luận không được đưa vào.
 
 ---
 
@@ -143,27 +116,30 @@ Cả hai cùng một dạng — lấy cuộc hội thoại nguyên trạng, hỏ
 
 ### `/skill:<name> [args]`
 
-**Điều phối.** Áp dụng một skill đã cài. Các skill nằm dưới tiền tố `skill:` riêng của chúng nên chúng không dùng chung không gian tên với các lệnh tích hợp sẵn — nếu không có điều đó, một skill tên là `plan` sẽ vĩnh viễn không thể gọi được.
+**Điều phối. Chỉ dành cho harness tích hợp.** Áp dụng một kỹ năng đã cài đặt.
 
 ### `/<your-command> [args]`
 
-**Điều phối.** Bất kỳ tệp markdown nào nằm trong `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` hoặc `.opencode/commands` trong kho mã. Một tệp lồng nhau `foo/bar.md` cũng gọi được bằng `foo:bar`.
+**Điều phối. Chỉ dành cho harness tích hợp.** Bất kỳ tệp markdown nào nằm trong `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` hoặc `.opencode/commands` trong kho mã. Một tệp lồng nhau `foo/bar.md` cũng gọi được bằng `foo:bar`.
 
-Tạo mẫu: `$1`, `$@`, `$@[start:length]` và `$ARGUMENTS`. Frontmatter có thể đặt `description` (tự động hoàn thành của trình soạn). `allowed-tools` và `model` được phân tích từ tệp nhưng hiện tại việc gọi một lệnh người dùng chỉ thay tham số vào phần thân — chúng không thay đổi mô hình hay bề mặt công cụ của lượt chạy.
-
-Các skill chỉ được truy cập dưới dạng `/skill:<name>`, nên một lệnh do người dùng tạo không bao giờ xung đột với một skill.
+Thay thế mẫu: `$1`, `$@`, `$@[start:length]` và `$ARGUMENTS`; nếu không có placeholder nào, các đối số được nối vào cuối nội dung. Nội dung của lệnh thay thế tin nhắn của bạn; frontmatter như `allowed-tools` hoặc `model` không thay đổi mô hình hay bề mặt công cụ của lượt chạy. Các lệnh trong repo không xuất hiện trong gợi ý tự động hoàn thành của ô soạn.
 
 ---
 
 ## Từ khóa ma thuật
 
-Không phải lệnh. Một từ viết thường đứng riêng ở bất kỳ đâu trong prompt sẽ gắn một chỉ dẫn ẩn cho lượt đó.
+Không phải lệnh. Trên harness tích hợp, một từ viết thường đứng riêng ở bất kỳ đâu trong prompt sẽ gắn một chỉ dẫn ẩn cho lượt đó.
 
 | Từ            | Tác dụng                                                          |
 | ------------- | ------------------------------------------------------------------ |
 | `ultrathink`  | Nỗ lực suy luận tối đa cho lượt đó                                 |
 | `orchestrate` | Ủy thác công việc độc lập song song và xác minh từng giai đoạn      |
 
-Bộ so khớp cố ý nghiêm ngặt về ranh giới. `orchestrate,` khớp; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` và `orchestrate()` thì không, và các khối mã có hàng rào, đoạn nội tuyến cùng các phần XML được che đi trước. Nếu không như vậy, việc dán một vết ngăn xếp sẽ làm thay đổi cách agent hành xử.
+`orchestrate,` khớp; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` và `orchestrate()` thì không, và các từ bên trong khối mã có hàng rào, mã nội tuyến và các phần XML đều bị bỏ qua.
 
----
+## Xem thêm
+
+- [Chat với một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chat-voi-agent/)
+- [Dùng chế độ kế hoạch](/vi-VN/so-tay/huong-dan-thuc-hanh/che-do-ke-hoach/)
+- [Theo đuổi một mục tiêu](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/)
+- [Lịch sử hội thoại](/vi-VN/so-tay/khai-niem/lich-su-hoi-thoai/)

@@ -21,8 +21,6 @@ const WorktreeContentSearchArgs _query = (
   repoId: 'repo-1',
   query: 'needle',
   options: ContentSearchOptions(),
-  wholeRepo: true,
-  pathsKey: '',
 );
 
 void main() {

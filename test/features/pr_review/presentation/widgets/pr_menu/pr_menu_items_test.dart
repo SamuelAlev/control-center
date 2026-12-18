@@ -220,7 +220,7 @@ void main() {
     expect(ai.enabled, isFalse);
   });
 
-  test('Open in lists copy as prompt, then the editors', () {
+  test('Open in lists only the editors', () {
     final openIn = row(
       buildPrMenuItems(
         l10n,
@@ -236,15 +236,9 @@ void main() {
       ),
       'Open in',
     );
-    expect(labels(openIn.children), [
-      'Copy as prompt',
-      '§Editors',
-      'Zed',
-      'VS Code',
-    ]);
-    openIn.children.first.onSelected();
+    expect(labels(openIn.children), ['Zed', 'VS Code']);
     openIn.children.last.onSelected();
-    expect(log, ['copy:PROMPT', 'editor:vscode']);
+    expect(log, ['editor:vscode']);
   });
 
   group('copy', () {

@@ -2,7 +2,7 @@
 title: Verklarende woordenlijst
 description: Definities van de kernbegrippen die in Control Center worden gebruikt.
 slug: nl-NL/handleiding/referentie/woordenlijst
-sourceHash: ba09880357171a4fcbb82201798578de3856cbe6
+sourceHash: bd3739564c317365787770080b714b956a0a66b9
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -10,108 +10,87 @@ import StructuredData from "../../../../../components/shared/StructuredData.astr
 export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
-pairs in sync with the prose definitions below (single page, rarely changes). */}
+pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-['Agent', 'Een AI-medewerker met een identiteit, rol, skills en een adapter. Hoort bij precies één werkruimte. De primaire actor in het systeem.'],
-['Adapter', 'De runner die een agentturn uitvoert. Er worden er twee meegeleverd: Control Center (built-in) — de harness in het proces die met modelaanbieders praat — en Claude Code via de claude CLI. Cursor, Codex en de andere modelaanbieders hangen aan de ingebouwde adapter, niet als aparte runners.'],
-['Werkruimte', 'De isolatietennant op het hoogste niveau. Bundelt agenten, repo\'s, ruimtes, tickets, geheugen en pipelines. Isolatie is structureel, niet louter conventie: elke werkruimte heeft zijn eigen SQLite-bestand, dus een leesactie over werkruimtes heen compileert niet. Elke route in de app begint met /workspaces/:workspaceId.'],
-['Forge', 'Een codehost — GitHub, GitLab of Bitbucket Cloud. Een eigenschap van elke repo, bij registratie uitgelezen uit zijn origin-remote. Eén werkruimte kan repo\'s op alle drie huisvesten.'],
-['Repo', 'Een Git-repository die in één werkruimte is geregistreerd. Werkruimtegebonden: dezelfde checkout die in twee werkruimtes is geregistreerd, zijn twee rijen met twee id\'s, en de identiteit van een repo over werkruimtes heen loopt via het bestandssysteempad, nooit via het id. Registratie vereist een git-worktree waarvan de origin-remote naar een ondersteunde forge wijst (GitHub, GitLab of Bitbucket Cloud).'],
-['Geïsoleerde repo', 'Een werkruimtegebonden worktree van een geregistreerde repo. Copy-on-write via rift waar die native wordt meegeleverd; git worktree op Windows. Per ruimte ingericht, zodat elk gesprek in die ruimte één checkout deelt; agenten wijzigen de bron nooit.'],
-['Ruimte', 'Een werkruimtegebonden samenwerkingscontainer met menselijke deelnemers en agentdeelnemers, een opgeslagen Modus, een inrichtingsstatus en een SpaceKind (topic, agentPeer, system, pr of slack) die bepaalt hoe de ruimte wordt ingedeeld, gedempt, van een badge voorzien en opgeruimd. De ruimte bezit de geïsoleerde worktrees die haar gesprekken delen (copy-on-write via rift; git worktree op Windows).'],
-['Gesprek', 'Eén berichtenstroom in een ruimte, met een eigen id, geschiedenis en context voor agentruns. Gesprekken in een ruimte staan op gelijke voet — er is geen primaire of hoofdstroom. Elk gesprek opent als een tabblad in de editor; de ongelezenstatus van een ruimte telt ze allemaal op.'],
-['Thread', 'Een gesprek waarvan anchorMessageId is gezet: verankerd aan één bericht van een zustergesprek in dezelfde ruimte, met een verse agentcontext die door dat ankerbericht wordt gevuld. Eén niveau diep — threads verankeren nooit aan threads.'],
-['Ticket', 'Het aggregaat van de werkseenheid. Leverancierneutraal: standaard local, met sync-adapters voor Linear, GitHub Issues, Jira Cloud en ClickUp, al maakt geen enkele oppervlakte in de app een sync-verbinding aan. Ondersteunt hiërarchie, koppelingen en delegatie. Toewijzing aan een agent legt het eigenaarschap vast en start niets; toewijzing aan een team is de uitzondering (TeamRoutingService start de leider).'],
-['Pipeline', 'Een workflow op basis van een DAG die stappen aan elkaar rijgt (agentdispatch, scripts, voorwaarden). Gedefinieerd door sjablonen; uitgevoerd als runs.'],
-['Vergadering', 'Een lokaal opgenomen, getranscribeerde vergaderingssessie. Legt microfoon- en systeemaudio vast, transcribeert op het toestel met een kiesbaar ASR-model (standaard Parakeet TDT v3; Parakeet TDT v2, Whisper large-v3-turbo en Whisper base.en zijn alternatieven), scheidt de sprekers en vat samen in notities, actiepunten en beslissingen. Het gekozen ASR-model wordt bij het opstarten geforceerd geïnstalleerd en opnamefuncties lichten op na één herstart. Werkruimtegebonden.'],
-['CalendarEvent', 'Een gesynchroniseerde vermelding uit Google Calendar, gebonden aan een werkruimte en een verbonden account. Verschilt van een vergadering: een item is een geplande verplichting, een vergadering is een opgenomen sessie.'],
-['CalendarAccount', 'Een verbonden Google-account, per werkruimte, lid en e-mailadres. De inloggegevens ervan worden server-side opgeslagen als een google_*-sleutel in het bestand secrets.json onder de gegevensmap en bereiken nooit een client; een aanmelding via Connect bewaart alleen een inloggegevenszegel. Een markering authExpiredAt stuurt de banner om opnieuw te verbinden.'],
-['AgentRole', 'Opgesomde rol (CEO, coder, reviewer, QA, designer, security, devops, PM, general). Bepaalt persona, geheugentoegang en hiërarchie.'],
-['AgentSkills', 'Hoofdletterongevoelige set van skill-id\'s die op het moment van dispatch relevante context in prompts injecteert.'],
-['Skillbron', 'Een GitHub-repository die per werkruimte als skillcatalogus is geregistreerd. Wantrouwig van opzet: de metadata van de repository is alleen ter weergave en elke installatie passeert de fail-closed scanpoort voordat er inhoud op schijf of in een prompt belandt.'],
-['skills-lock.json', 'Het manifest per werkruimte van geïnstalleerde skills: voor elk ervan de bronrepository, het pad in de repo, de commit waaraan het is vastgezet en een samengevatte contenthash. Installaties, updates en de-installaties houden het actueel; verify_skills controleert het tegen de schijf.'],
-['Agentrun-gateway', 'Een loopback-eindpunt op cc_server dat het actiebeleid binnen de sandbox van een agent toepast. Elke GitHub-push van een agent wordt erheen geleid, getoetst aan de regel Naar een remote pushen en doorgestuurd met een schrijftoken dat de agent nooit in handen heeft; de Bash-opdrachten van Claude Code worden via een hook op hetzelfde eindpunt gecontroleerd.'],
-['Modus', 'chat, plan, review of orchestrate. Per ruimte opgeslagen, dus één agent kan in verschillende ruimtes in verschillende modi staan; elk gesprek in een ruimte deelt de modus. Bepaalt de systeemprompt, de schrijfregels van de sandbox en de allowlist met MCP-tools.'],
-['SandboxBackend', 'microvm (een afgesloten VM — de enige backend met een kernelgrens, toegepast op interactieve terminals), native (OS-eigen Seatbelt op macOS, bubblewrap op Linux en WSL2) of none. Wordt één keer bij het opstarten geprobeerd; native omhult agentdispatch wanneer die beschikbaar is. Windows heeft geen native backend en Linux vereist bwrap plus socat; op een host zonder backend starten alleen de runs van de servereigenaar, zonder omhulling, en worden die van anderen geweigerd. --sandbox off laat de agents van elk lid zonder omhulling draaien.'],
-['Rig', 'Een wegwerpmachine die een agent in realtime aanstuurt: een afgesloten browser of Linux-desktop, een door de host beheerde Android-emulator of iOS Simulator, of een afgesloten terminal. Live bekeken via zijn eigen baan op volledige resolutie, met overname die server-side wordt afgedwongen. Gebonden aan een gesprek, zodat het menselijke tabblad en de agenttool één machine aanspreken.'],
-['Omhulling', 'De sterkere isolatie-eigenschap die beschikbaar is voor VM-ondersteunde rigs: een kernelgrens, een wegwerp-overlayschijf, een netwerkpoort die standaard weigert en een credential broker. Android- en iOS-rigs zijn wegwerpbaar maar gebruiken door de host beheerde netwerken, dus claimen deze grens niet. Elke rig aansturen gebruikt de beveiligingsklasse enclosureControl.'],
-['RunCost', 'Token- en kostenoverzicht (invoertokens, uitvoertokens, geschatte kosten in microdollar) voor één agentrun.'],
-['WakeReason', 'Waarom een agentrun bestaat. Een bericht van een persoon, een tickettoewijzing of een pipelinestap; of, voor een run die de server zelf start, de reden van zijn wekbeurt: een schema, een bewaking, een segment, controle of review van een doel, een bericht of antwoord van een andere agent, afgerond kinderwerk, een gebruikslimiet die is gereset, een verbeteringsreview, of herstel na een herstart.'],
-['Wekbeurt', 'Een duurzaam verzoek, bewaard in de database van de werkruimte, om de run van één agent in één gesprek te starten of voort te zetten, met een reden en de persoon voor wie het handelt. Elke run die de server start zonder dat iemand typt, begint als een wekbeurt; wekbeurten overleven een herstart.'],
-['Doel', 'Werk waar een agent in segmenten aan blijft werken, tot de server verifieert dat aan wat klaar betekent is voldaan of een persoon het sluit. Gestart met /goal; één per agent tegelijk. De agent claimt dat het klaar is; controles en een alleen-lezen review beslissen.'],
-['Schema', 'Een regel die een agent wekt op een tijdstip, met een interval, met een cron of in het eigen tempo van de agent, met een einde, een runlimiet en een kostenlimiet. Gemaakt met /loop, /schedule, de pagina Schema’s of de tool wake_me van de agent.'],
-['Bewaking', 'Een regel die een agent wekt wanneer er iets gebeurt: de controles van een pull request zijn klaar, het krijgt een review of wordt samengevoegd, een omgevingstaak eindigt, een ticket wordt afgehandeld of een pipeline-run eindigt.'],
-['Vraag', 'De vraag van de ene agent aan de andere, vastgelegd voordat hij wordt afgeleverd. De vrager wordt één keer gewekt met het antwoord, of met de reden waarom er geen is.'],
-['Verbeteringsvoorstel', 'Een wijziging aan geheugen, een beleid, een agentnotitie of een skill die een review voorstelt na een geverifieerd doel of bij /refine. Er verandert niets totdat een persoon het accepteert; een skill-wijziging wordt eerst geëvalueerd.'],
-['SandboxPort', 'Beheert de levenscyclus van de sandbox (probe, launch, events, exec, destroy).'],
-['CredentialBrokerPort', 'Geeft begrensde inloggegevens uit voor het starten van een sandbox (een token voor één repository voor de omgeving van een agent, schrijfrechten alleen voor het pushpad op de server) en geeft ze bij het opruimen weer vrij.'],
-['GitRepoInspectorPort', 'Haalt metadata (owner, repo, branch) op uit een lokaal Git-repopad.'],
-['EmbeddingPort', 'Produceert tekstembeddings met eenheidsnorm voor semantisch zoeken.'],
-['NotificationPort', 'Toont native desktopmeldingen en respecteert de filtering op categorie en route.'],
-['TicketProviderPort', 'Leverancierneutrale grens naar een ticketingbackend (create, get, list, update, transition, assign).'],
-['PipelineEnginePort', 'Start een pipelinerun vanuit een sjabloon en ontkoppelt zo de aanroepers van de concrete engine.'],
-['AgentDispatchService', 'Start agentruns: richt geïsoleerde repo\'s in, bouwt prompts, maakt runlogs aan en levert live gebeurtenisstromen terug.'],
-['TicketWorkflowService', 'Pure-domeinengine voor de ticketlevenscyclus met een mutatieknelpunt onder optimistische gelijktijdigheid en handhaving van werkruimte-isolatie. De overgangsgraaf die het afdwingt, bindt alleen agenten en automatisering; door de gebruiker gestuurde UI-wijzigingen geven force true mee en omzeilen hem.'],
-['PipelineEngine', 'Orkestreert de uitvoering van runs: start runs, plant stappen, slaat de toestand op, behandelt routers/joins/continue-on-fail en hervat lopende runs na een herstart.'],
-['PipelineTriggerDispatcher', 'Abonneert zich op domeingebeurtenissen en start automatisch passende pipelineruns voor ingeschakelde triggers.'],
-['MemoryAccessPolicy', 'Bepaalt en handhaaft de geheugenrechten van agentrollen op domeinen.'],
-['HarnessRunAccounting', 'Verwerkt de modelaanroepen van de ingebouwde harness één keer, geprijsd op basis van de catalogus models.dev, slaat ze op bij de eigenaarrun en telt de uitgaven van een kindrun op bij het budget van de bovenliggende run.'],
-['BudgetEnforcementService', 'Berekent de maandelijkse uitgaven per agent en een blokkade vóór dispatch (checkInvocationBlock). Die blokkade wordt alleen geraadpleegd door de herstel-reconcilers (OrphanRunReaper, StrandedTicketReconciler), nooit door gewone dispatch.'],
-['BudgetGovernanceService', 'Evalueert de maandelijkse uitgaven per agent na elke run: een zachte drempel legt een waarschuwingsincident vast; uitputting legt een hard incident vast en zet de levenscyclus van de agent op paused.'],
-['DomainEventBus', 'In-process broadcast- publish/subscribe-bus voor communicatie tussen features. Gebeurtenissen zijn getypeerd; abonnees lezen streams op type.'],
-['DomainEvent', 'Basisinterface. Elke gebeurtenis heeft occurredAt. Belangrijkste categorieën: workspace/agent, PR/review, berichten, ticketing, pipeline, vergaderingen/agenda, identiteit, rigs, observeerbaarheid.'],
-['Clean Architecture', 'Afhankelijkheidsregel: Presentation naar Application/Providers naar Domain, met Infrastructure die naar binnen wijst. Het domein heeft nul infrastructuur-imports.'],
-['Poorten en adapters', 'Het domein definieert abstracte interfaces (poorten); de infrastructuur levert concrete implementaties (adapters). De compositieroot verbindt ze.'],
-['Gedeelde kernel', 'Entiteiten, waardeobjecten, poorten en services uit core/domain/ die door 3 of meer features worden gedeeld.'],
-['Feature-first', 'De code is georganiseerd naar bedrijfsdomein (agenten, pipelines, berichten) in plaats van naar technische laag.'],
-['Thin-clientarchitectuur', 'Geen enkele client opent de database; een headless cc_server-proces bezit de gegevens en serveert ze via WebSocket RPC. Elke client (desktop, web, telefoon) is een renderer over die ene RPC-verbinding.'],
-['cc_server', 'De headless serverbinary (puur Dart, zonder Flutter-engine). Bezit de Drift/SQLite-database, serveert repo-RPC via WebSocket en draait de achtergrondservices (pipelines, MCP, reconcilers).'],
-['ServerConnectionMode', 'Hoe de desktop zijn server bereikt: local (start een cc_server op deze machine) of remote (kies er elders een). De webclient is altijd remote.'],
-['RemoteRpcClient', 'De transportonafhankelijke JSON-RPC-client die elke thin client gebruikt om met zijn server te praten, via WSS, loopback of de bemiddelde relay.'],
-['Werkruimte per aanroep', 'De server is staatloos: er is geen werkruimtebinding per sessie, dus meerdere clients op één server delen nooit een huidige werkruimte. Elke werkruimtegebonden repo/call en sub/subscribe moet workspace_id in zijn argumenten meedragen; een ontbrekend of niet-geregistreerd id wordt geweigerd voordat er een database opengaat. Toegang wordt daarna bepaald door werkruimtelidmaatschap en -rol, niet door de sessie.'],
-['cc_remote', 'De thin client voor de telefoon — een Flutter-web-PWA die de fleet op afstand bestuurt via de bemiddelde relay, met een toolbeleid dat standaard weigert.'],
-['cc_signaling_server', 'Een staatloze WebSocket-relaybroker die uitnodigingsgebonden ruimtes host. Een domme relay: hij stuurt alleen end-to-end verzegelde frames door, houdt geen appgegevens vast en ziet de koppelings-PSK nooit.'],
-['Principal', 'Een verzegelde waarde die mensen en agenten verenigt als de ene actorabstractie. UserPrincipal(userId) of AgentPrincipal(agentId). Elk bericht, ticket, elke review, elk plan en elke runlog wordt via een principal toegeschreven.'],
-['Gebruiker', 'Een menselijke identiteit, opgeslagen in global.db en dus globaal over werkruimtes heen. Alleen de servereigenaar maakt een werkruimte aan en wordt de eigenaar ervan, vastgelegd op Workspace.ownerUserId met een lidmaatschapsrij met de rol owner; anderen sluiten aan via een uitnodiging of SSO.'],
-['Servereigenaar', 'De persoon die de server heeft ingesteld, één keer vastgelegd bij de eerste start; niets dat over het netwerk wordt verstuurd, wijzigt dat. Een werkruimte-admin of werkruimte-eigenaar is niet de servereigenaar. Niets draait op de eigen machine van de server buiten een sandbox, tenzij de servereigenaar het heeft gestart of die soort hostuitvoering heeft goedgekeurd: werkruimtes aanmaken, de host-shell, de ingebedde codeeditor, omgevingen die op de host draaien en checkouts die van buiten de opslag van een werkruimte zijn gekoppeld, zijn uitsluitend van hen.'],
-['WorkspaceMember', 'Een lidmaatschapsrij die een gebruiker aan een werkruimte bindt met een WorkspaceRole. Lidmaatschap — niet een koppelingssleutel — is de toegangsgrens.'],
-['WorkspaceRole', 'Gefaseerde lidmaatschapsrol: owner, admin, member, viewer of guest. Het knelpunt voor repo-operaties leidt per soort operatie een minimumrol af.'],
-['ParticipantPresence', 'Tijdelijke aanwezigheid voor een principal (status, verblijfplaats, cursor, typen, de live status en lopende kosten van een agent). Wordt nooit opgeslagen; draait via de server; vóór het uitwaaieren gefilterd op repotoegang.'],
-['Volgmodus', 'Klik op de avatar van een andere gebruiker om diens weergave te volgen totdat je ergens anders naartoe navigeert. Agenten kun je niet volgen.'],
-['Autonomieknop', 'Een bediening per ruimte per agent — propose-only / act-with-approval / act-freely — geïmplementeerd als een benoemd profiel boven de opslag met actiebeveiligingen.'],
-['cc_worker', 'Een headless uitvoerderbinary in puur Dart voor de fleet. Koppelt zich aan een cc_server, meldt zijn mogelijkheden, haalt geleasde jobs op, voert ze uit en streamt gebeurtenissen terug. Houdt geen duurzame toestand vast.'],
-['JobSpec', 'De getypeerde spec voor alles wat uitvoerbaar is (agentrun, pipelinestap, code-index, golden-render, benchmark, evalbatch): vereiste mogelijkheden, prioriteit, budget, werkruimte.'],
-['ActionClass', 'Een gesloten set van 14 effectklassen (fileDelete, gitPush, prCreate, networkEgress, processSpawn, enclosureControl, hostExecution, …). Elke muteerbare tool verklaart zijn klassen; de beveiligingsengine bepaalt per bereik allow / prompt / deny.'],
-['WriteLedger', 'Een werkruimtegebonden idempotentieledger. Elke mutatie draagt een idempotentiesleutel per logische actie; een herhaling levert het byte-identieke oorspronkelijke resultaat op. Maakt opnieuw verbinden en meerdere clients veilig van opzet.'],
-['Idempotentiesleutel', 'Een door de client gegenereerde UUIDv7 die per logische actie wordt aangemaakt (niet per poging). Ontdubbelt nieuwe pogingen over herverbindingen en clients heen.'],
-['Postvak', 'Een wachtrij over alle pijlers met een strikte regel: een item verschijnt alleen als het iets blokkeert (een agent, een merge, een sync) of de operator expliciet vraagt.'],
-['Plan Studio', 'Het interactieve planningsvlak: een orkestratievoorstel of plan van één agent weergegeven als een bewerkbare getypeerde DAG, met schattingen van kosten, tijd en risico per stap, versiebeheer met plandiffs en gedeeltelijke goedkeuring.'],
-['Review-compute', 'Server-side review-compute voor een PR: uit de graaf afgeleide bestandcohorten, getypeerde walkthroughdiagrammen, visuele UI-diffs, OpenAPI-contractdiffs, een blast-radius-map en poorten per as, geserveerd via review_studio.* en meegenomen in het oordeel van het tabblad Review.'],
-['Reviewruimte', 'De ene dragende ruimte van een PR (modus review, soort pr), idempotent aangemaakt en via een ReviewSpaceAssociation aan de PR gekoppeld. Elke reviewer legt er bevindingen in vast, en dat is wat ze vergelijkbaar maakt; haar geïsoleerde worktree heeft de PR op zijn head uitgecheckt.'],
-['Reviewnode', 'De gestructureerde eenheid van een AI-reviewbevinding: soort (bug, suggestion, recommendation, question, ticket), prioriteit P0-P3, een triage-drietal van categorie/ernst/inspanning, een anker op bestand en regel, een optionele voorgestelde oplossing en een betrouwbaarheidsscore. Vastgelegd met add_review_node; het oordeel wordt uit nodes berekend, niet uit proza.'],
-['Consensus-ready', 'De status van een reviewnode die alleen wordt bereikt wanneer een peer-reviewer een bevinding bevestigt — een agent kan zijn eigen bevinding niet bevestigen. De knop Publiceren naar GitHub in het tabblad Review verstuurt elke resterende open bevinding; de MCP-tool publish_review_to_github richt zich nog steeds standaard alleen op door peers bevestigde bevindingen.'],
-['Reviewniveau', 'Beleid van de werkruimte (light, balanced, thorough) dat bepaalt welke reviewers uitwaaieren (alleen engineer; +qa+architect; +security+perf) en waar bevindingen onder de drempel verschijnen. Verwijdert nooit een bevinding.'],
-['Reviewas', 'Een van vijf scorebanen per review: correctness, security en testGap uit de bevindingen van reviewers; visual en apiContract deterministisch. Assen met een poort worden in het oordeel meegenomen en kunnen het alleen strenger maken — een poort die partial of unavailable is, houdt het oordeel tegen in plaats van het goed te keuren.'],
-['Review-oordeel', 'ship, hold of block. Elke P0-bevinding met een betrouwbaarheid >= 0,7 blokkeert; elk ander P0 of elk P1 houdt tegen; anders ship. Een as met een poort die faalt, dwingt block af en kan niet door bevindingen worden overstemd.'],
-['SessionRecording', 'Een gebeurtenisstroom plus HTTP/LLM-cassettes en tool-I/O die voor één run zijn vastgelegd, gekoppeld aan een AgentConfigHash.'],
-['Golden session', 'Een goedgekeurde SessionRecording die per agent of playbook is vastgezet.'],
-['Control Center Connect', 'Een optionele dienst die provider-aanmeldingen (GitHub, Google, Linear) uitvoert voor servers of werkruimtes die er voor kiezen in plaats van hun eigen apps. Gehost door Control Center, zelf gehost, of uit. Hij geeft inloggegevenszegels en GitHub-tokens voor één repository terug en ziet nooit de inhoud van repository\'s.'],
-['Inloggegevenszegel', 'Versleutelde inloggegevens die alleen de Connect die ze maakte kan openen, gebonden aan de provider, het Connect-adres, het installatie-ID, de werkruimte, het account, de app en de secretgeneratie. De server bewaart het zegel; accesstokens blijven in het geheugen.'],
-['Installatie-ID', 'De identiteit van een server tegenover één Connect-adres, afgeleid van zijn installatiesleutel. Connect laat servers toe op installatie-ID; het vervangen van de sleutel wijzigt het en meldt iedereen af bij de Connect-routes.'],
-['Installatiebinding', 'Het register van Connect van de ene server waaraan een Slack-team is gebonden. GitHub-installaties hebben geen binding: elke server waarop een lid aanmeldt, kan ze gebruiken.'],
-['Aanmeldroute', 'De browseraanmelding van één provider: github, google, linear, linear_app of slack. Onder eigen apps draait een route op de eigen app als die volledig is geconfigureerd, anders is hij niet beschikbaar; met een gekozen Connect draait Connect hem. Geen van beide valt terug op de ander.'],
-['Codemodus', 'De repl-tool, die een JavaScript-script draait dat de andere tools van de run aanroept. Elke run heeft hem wanneer de server scripts kan draaien; er is geen instelling.'],
-['Directe tool', 'Een tool die een run bij naam aanroept, met zijn schema in elk verzoek, met of zonder repl: de bestands- en shelltools, ask_user, task, de takenlijst, geheugenzoekopdrachten, send_message en de eigen werkwoorden van de modus.'],
-['Alleen-via-script-tool', 'Een tool buiten de directe set die een run met repl alleen vanuit een script kan aanroepen, totdat de server de scripts van de run niet kan draaien en hij in plaats daarvan bij eerste gebruik wordt geladen. Tot die tijd bereikt de beschrijving het model nooit.'],
-['Codemodus-runner', 'cc_codemode, het meegeleverde programma dat één script draait in de QuickJS-NG-engine, nadat het zichzelf heeft afgesloten met de besturing van het besturingssysteem. De server start er niet zonder, en draait geen script tenzij het een releasebuild is en de afsluiting volledig is.'],
-['Codeuitvoering', 'De opname van één script: de broncode, uitvoer, limieten en elke toolaanroep die het deed, bewaard in zijn werkruimte en te vinden onder Observeerbaarheid → Codeuitvoeringen.'],
+["Werkruimte", "De bovenste huurder: zijn agents, repositories, ruimtes, documenten, tickets, geheugen en pipelines staan in een eigen database, zodat niets in de ene werkruimte zichtbaar is vanuit een andere. Elk adres in de app begint met /workspaces/<id>."],
+["Servereigenaar", "De persoon die de server heeft ingesteld. Alleen zij maken werkruimtes aan en draaien iets op de eigen machine van de server buiten een sandbox; een werkruimtebeheerder is niet de servereigenaar."],
+["Werkruimterol", "Wat een lid in een werkruimte mag doen: eigenaar, beheerder, lid, kijker of gast. Lidmaatschap, niet een gekoppeld apparaat, geeft toegang."],
+["Repositorytoegang", "De toegang van een lid tot één repository in een werkruimte: geen, lezen, beoordelen of schrijven. Eigenaars en beheerders hebben schrijftoegang; andere leden beginnen met geen, zodat lidmaatschap nooit code opent die de forge hen niet zou tonen."],
+["Gebruikersnaam", "De naam die je voor jezelf kiest op de server, gebruikt voor @-vermeldingen. Het is niet je login bij GitHub of een andere provider."],
+["Gekoppelde accounts", "Je eigen aanmeldingen bij GitHub, GitLab, Bitbucket, Linear, Google Agenda en Slack, onder Instellingen → Jij → Profiel. Ze horen bij jou, niet bij een werkruimte."],
+["Forge", "Een codehost: GitHub, GitLab of Bitbucket Cloud. De forge van elke repository wordt gelezen uit zijn origin-remote, en één werkruimte kan repositories op alle drie bevatten."],
+["Repository", "Een Git-checkout die in één werkruimte is geregistreerd. Zijn origin-remote moet naar een ondersteunde forge wijzen; dezelfde checkout in een tweede werkruimte registreren maakt een tweede, onafhankelijke repository."],
+["Geïsoleerde worktree", "De kopie van een repository waarin een ruimte werkt, op eigen branch. Agents en jijzelf bewerken de kopie; de brontcheckout wordt nooit gewijzigd."],
+["Codegraaf", "De index van de symbolen van een repository en hoe ze met elkaar verbonden zijn, gebruikt voor codezoekopdrachten, impactvragen en het groeperen van de bestanden van een pull request voor review."],
+["Commitidentiteit", "Wie de commits die via Control Center worden gemaakt op naam zet. Werk dat jij start, wordt als jou gecommit, ondertekend als je een ondertekeningssleutel hebt ingesteld; werk waar niemand om vroeg, zoals een schema, wordt als de Control Center-bot gecommit."],
+["Commit-ondertekeningssleutel", "Je eigen SSH-ondertekeningssleutel, gemaakt en bewaard door de server onder Instellingen → Jij → Commits. Hij ondertekent alleen je commits; je voegt het publieke deel toe aan je forge-account."],
+["Ruimte", "Waar mensen en agents samenwerken aan één onderwerp, met de geïsoleerde worktrees die hun gesprekken delen."],
+["Zijbalkmap", "Een werkruimtemap die ruimtes in de zijbalk groepeert. Hij is privé totdat hij wordt gedeeld, en de rol die hij verleent (kijker, editor, eigenaar) geldt door naar de ruimtes die erin zijn opgeslagen."],
+["Gesprek", "Eén berichtenstroom in een ruimte, met een eigen geschiedenis en modus. Een ruimte kan er meerdere hebben, en geen ervan is de hoofdstroom."],
+["Thread", "Een gesprek dat is verankerd aan één bericht van een ander gesprek in dezelfde ruimte, en begint met een verse agentcontext. Threads nesten niet."],
+["Modus", "Hoe de agent in een gesprek werkt: Agent, Plan of Orchestreer, per gesprek ingesteld. Reviewer-agents draaien in een alleen-lezen reviewmodus."],
+["Document", "Een Markdown-pagina in de Documenten van de werkruimte, met subpagina's, geschiedenis en live bewerken. Ze is privé voor haar maker totdat ze wordt gedeeld, en agents zien alleen de documenten die met hen zijn gedeeld."],
+["Canvas", "Een whiteboarddocument om te tekenen, met vormen, pijlen en tekst, gedeeld zoals elk ander document."],
+["Volgen, sturen en overnemen", "Volgen toont de weergave van een ander persoon totdat je wegnavigeert. Sturen leidt een draaiende agent om vanuit het gesprek. Overnemen pauzeert de agent op een beurtgrens zodat je zijn worktree kunt bewerken, waarna je hem teruggeeft."],
+["Agent", "Een AI-werker in één werkruimte, met een naam, instructies, skills, een adapter en een model."],
+["Adapter", "De runner die de beurten van een agent uitvoert: Control Center (built-in), dat modelaanbieders rechtstreeks aanroept, of Claude Code. Aanbieders zoals Anthropic, OpenAI of Cursor haken aan op de ingebouwde adapter."],
+["Accountpool", "Twee of meer accounts voor één provider of voor Claude Code-runs die elkaar afwisselen: vastgepind, round robin of één tegelijk. Een account waarvan het quotum op is, wordt overgeslagen tot het reset."],
+["Skill", "Een herbruikbare bundel instructies die een agent laadt wanneer hij ze nodig heeft. Een skill die van GitHub is geïnstalleerd, is vastgepind aan een commit, en elke installatie doorloopt eerst een scan."],
+["Team", "Een vaste groep agents met een leider. Een ticket dat aan een team is toegewezen, gaat naar zijn leider."],
+["Run", "Eén uitvoering van een agent, van de prompt tot het einde, met een eigen log, kosten en transcript."],
+["Wekbeurt", "Een duurzaam verzoek om de run van een agent te starten of voort te zetten, met een reden en de persoon voor wie hij handelt. Elke run die de server start zonder dat iemand typt, begint als een wekbeurt, en wekbeurten overleven een herstart."],
+["Schema", "Een regel die een agent op een tijdstip wekt, met een interval, met een cron of in het eigen tempo van de agent, met een einde, een runlimiet en een kostenlimiet. Gemaakt met /loop, /schedule of Instellingen → Werkruimte → Schema’s."],
+["Bewaking", "Een regel die een agent wekt wanneer er iets gebeurt: de controles van een pull request zijn klaar, het krijgt een review of wordt samengevoegd, een omgevingstaak eindigt, een ticket wordt afgehandeld of een pipeline-run eindigt."],
+["Doel", "Werk waar een agent aan blijft werken, run na run, tot controles en een alleen-lezen review bevestigen dat het klaar is, of een persoon het sluit. Gestart met /goal."],
+["Vraag", "De vraag van één agent aan een collega-agent, vastgelegd voordat hij wordt afgeleverd en vermeld onder Vragen in de ruimte. De vragende agent wordt één keer gewekt met het antwoord, of met de reden waarom er geen is."],
+["Verbeteringsvoorstel", "Een wijziging aan geheugen, een beleid, een agentnotitie of een skill die een review voorstelt na een geverifieerd doel of bij /refine. Er verandert niets totdat een persoon het accepteert."],
+["Geheugen", "Wat een werkruimte heeft geleerd: feiten met hun bronnen, en beleid dat agents volgen. Agents doorzoeken het; jij beoordeelt het onder Instellingen → Werkruimte → Geheugen."],
+["Plan Studio", "De editor voor een plan: zijn stappen als grafiek, met ramingen van kosten, tijd en risico, bewerkt en goedgekeurd voordat er iets draait."],
+["Orkestratie", "Een groot verzoek dat een agent opdeelt in een plan van tickets en rollen. Zodra een persoon het plan goedkeurt, draait het als pipeline."],
+["Pipeline", "Een werkstroom van stappen (agentruns, scripts, voorwaarden) die één keer wordt gedefinieerd en met de hand, op een trigger of volgens een schema wordt gestart. Elke start is een run."],
+["Actieklasse", "Het soort effect van een toolaanroep, zoals een bestand verwijderen, pushen, een pull request openen of op de host draaien. Beveiligingen bepalen per klasse of ze toestaan, eerst vragen of weigeren."],
+["Vaste goedkeuring", "Wat Goedkeuren voor 8 uur op een goedkeuringskaart achterlaat: dezelfde smalle actie (een branch, map, host, opdracht of tool) is zonder vragen toegestaan totdat ze verloopt. Je trekt hem in onder Instellingen → Werkruimte → Agentrechten."],
+["Autonomieknop", "Een instelling per ruimte en per agent: Alleen voorstellen, Handelen met goedkeuring of Vrij handelen. Ze past de beveiligingen voor die agent in die ruimte aan."],
+["Sandbox", "De besturing op OS-niveau rond de opdrachten van een agent: Seatbelt op macOS, bubblewrap op Linux en WSL2. Waar de server geen sandbox heeft, starten alleen de runs van de servereigenaar."],
+["Agent-run-gateway", "Het serverendpoint waarlangs de GitHub-pushes van een agent en zijn ophaalacties van zijn eigen repositories lopen. Het controleert elke push tegen je beveiligingen en verstuurt hem met een token dat de agent nooit bezit."],
+["Rig", "Een wegwerpbare machine die een agent live bestuurt en die jij kunt volgen of overnemen: een browser, een Linux-bureaublad, een Android-emulator, een iOS-simulator of een ingesloten terminal."],
+["Omhulling", "De grens van een VM-gestutte rig: zijn eigen kernel, een wegwerpschijf en een netwerk dat standaard weigert. Mobiele rigs zijn wegwerpbaar, maar gebruiken het netwerk van de host."],
+["Omgeving", "De definitie van een stack die een ruimte voor zijn worktree kan starten (services, processen, taken en tools), op de host of in een rig. Gedefinieerd onder Instellingen → Werkruimte → Omgevingen."],
+["Codemodus", "De repl-tool, die een JavaScript-script draait dat de andere tools van de run aanroept en alleen teruggeeft wat de agent nodig heeft. Elke run heeft hem wanneer de server scripts kan draaien; Instellingen → Werkruimte → Codemodus stelt de limieten in."],
+["Directe tool", "Een tool die een run bij naam aanroept, met zijn schema in elk verzoek: de bestands- en shelltools, ask_user, task, todo_write, search_memory, send_message en de eigen werkwoorden van de modus."],
+["Alleen-scripttool", "Een tool buiten de directe set die een run alleen vanuit een script bereikt, zodat de beschrijving ervan nooit het model bereikt. Wanneer de server de scripts van de run niet kan draaien, wordt hij bij eerste gebruik geladen."],
+["Geneste aanroep", "Een toolaanroep die een script doet. Hij doorloopt dezelfde modusfilter, beveiligingen en goedkeuringen als een directe aanroep."],
+["Codemodus-runner", "cc_codemode, het programma dat bij de server is meegeleverd en één script draait nadat het zichzelf heeft afgesloten. De server start er niet zonder."],
+["Codeuitvoering", "De opname van één script: de broncode, uitvoer, limieten en elke toolaanroep die het deed, te vinden onder Observeerbaarheid → Codeuitvoeringen."],
+["Postvak", "De startpagina van de werkruimte: pull requests op basis van hun stand in de review, plus alles anders dat op jou wacht."],
+["Reviewruimte", "De ene ruimte achter de AI-review van een pull request, uitgecheckt op de head van de pull request. Elke reviewer dient zijn bevindingen daar in."],
+["Bevinding", "Eén probleem dat een AI-reviewer indient (opgeslagen als reviewknoop), met een soort, een ernst, een bestand en regel, een vertrouwen en optioneel een fix. Het oordeel wordt berekend uit de bevindingen, niet uit proza."],
+["Ernst", "Hoe belangrijk een bevinding is: Kritiek, Major, Minor, Triviaal of Info. Tools nemen het als prioriteit van P0 (Kritiek) tot P3 (Triviaal en Info)."],
+["Consensusklaar", "Een bevinding die een andere reviewer heeft bevestigd. Een agent kan zijn eigen bevinding niet bevestigen."],
+["Reviewniveau", "Hoe grondig een review draait: licht (één reviewer), gebalanceerd (de standaard) of grondig (elke reviewer, niets verlaagd). Het verwijdert nooit een bevinding."],
+["Reviewas", "Eén scoringsbaan van een review: correctheid, beveiliging, testgat, prestaties, visueel of API-contract. Een falende, bewaakte as kan het oordeel alleen strenger maken."],
+["Oordeel", "De uitkomst van de review: Ship, Hold of Block. Een kritieke bevinding met een vertrouwen van 70% of meer blokkeert; elke andere kritieke of grote bevinding houdt de review tegen."],
+["Ticket", "Een eenheid van werk, lokaal of gesynchroniseerd met Linear, GitHub Issues, Jira Cloud of ClickUp, met hiërarchie, koppelingen en een toegewezene die een persoon, een agent of een team kan zijn."],
+["Project", "Een lokale groep tickets met een eigen overzicht en voortgang. Het wordt niet gesynchroniseerd met een ticketleverancier."],
+["Vergadering", "Een opname die op jouw machine is getranscribeerd, met sprekers die van elkaar worden onderscheiden en een samenvatting van notities, actiepunten en besluiten."],
+["Stemprofiel", "Een opgeslagen stem die een spreker herkent over opnames heen in één werkruimte."],
+["Agendagebeurtenis", "Een item dat is gesynchroniseerd uit een gekoppelde Google Agenda. Een vergadering is een opname; een gebeurtenis is de afspraak waartoe ze mogelijk hoort."],
+["cc_server", "De server zonder interface die de gegevens beheert en agents, pipelines en al het andere draait. De desktop-, web- en telefoonapps tonen alleen wat hij levert."],
+["Desktopapp", "De app voor macOS, Windows en Linux. Hij draait zijn eigen server of verbindt met een server elders."],
+["Telefoonapp", "De telefoonclient, met je server gekoppeld via een QR-code. Hij bereikt de server rechtstreeks of via een end-to-end versleutelde relay, en kan minder dan de desktopapp."],
+["Relay", "De makelaar die het verkeer van een gekoppeld apparaat draagt wanneer het de server niet rechtstreeks kan bereiken. Hij stuurt alleen versleutelde frames door en kan ze niet lezen."],
+["Fleet-worker", "cc_worker, een machine die taken van een server aanneemt en ze draait. Hij houdt geen eigen gegevens bij."],
+["Control Center Connect", "Een optionele dienst die aanmeldingen bij providers (GitHub, Google, Linear, Slack) uitvoert voor servers die hun eigen apps niet registreren: gehost door Control Center, zelf gehost of uit. Hij ziet nooit de inhoud van repositories."],
+["Aanmeldroute", "De browseraanmelding van één provider: github, google, linear, linear_app of slack. Ze draait op de eigen app of op Connect, al naargelang wat is gekozen, en valt nooit terug op de andere."],
+["Installatie-ID", "De identiteit van een server tegenover één Connect, die servers op installatie-ID toelaat. Het vervangen van de installatiesleutel van de server wijzigt die ID en meldt iedereen af bij Connect."],
+["Evaluatiesuite", "De test van het gedrag van een agent in een werkruimte: een prompt, een doelagent en modus, en beoordelaars. Bij elke werkruimte horen vijf startersuites; Observeerbaarheid → Kwaliteit geeft ze weer."],
 ];
 
 <StructuredData
   schema={{
     "@context": "https://schema.org",
     "@type": "DefinedTermSet",
-    name: "Verklarende woordenlijst van Control Center",
+    name: "Control Center glossary",
     url: glossaryUrl,
     hasDefinedTerm: glossaryTerms.map(([name, description]) => ({
       "@type": "DefinedTerm",
@@ -122,213 +101,167 @@ export const glossaryTerms = [
   }}
 />
 
-## Kernentiteiten
+## Werkruimten en personen
 
-**Agent**: Een AI-medewerker met een identiteit, rol, skills en een adapter. Hoort bij precies één werkruimte. De primaire actor in het systeem.
+**Werkruimte**: De bovenste huurder: zijn agents, repositories, ruimtes, documenten, tickets, geheugen en pipelines staan in een eigen database, zodat niets in de ene werkruimte zichtbaar is vanuit een andere. Elk adres in de app begint met `/workspaces/<id>`. Zie [Werkruimten en isolatie](/nl-NL/handleiding/concepten/werkruimtes/).
 
-**Adapter**: De runner die een agentturn uitvoert. Er worden twee meegeleverd: **Control Center (built-in)** — de harness in het proces die met modelaanbieders praat — en **Claude Code** via `claude -p`. Cursor, Codex, Anthropic, OpenAI en de rest zijn aanbieders op de ingebouwde adapter, geen aparte CLI's. Zie [Adapters en modellen beheren](/nl-NL/handleiding/gidsen/adapters/).
+**Servereigenaar**: De persoon die de server heeft ingesteld. Alleen zij maken werkruimtes aan en draaien iets op de eigen machine van de server buiten een sandbox; een werkruimtebeheerder is niet de servereigenaar. Zie [De servereigenaar](/nl-NL/handleiding/concepten/autorisatie/#de-serverbeheerder).
 
-**Werkruimte**: De isolatietennant op het hoogste niveau. Bundelt agenten, repo's, ruimtes, tickets, geheugen en pipelines. Isolatie is structureel, niet louter conventie: elke werkruimte heeft zijn eigen SQLite-bestand (`<dataDir>/<workspaceId>/workspace.db`), dus een leesactie over werkruimtes heen compileert niet. Elke route in de app begint met `/workspaces/:workspaceId` — zie de [routekaart](/nl-NL/handleiding/referentie/routekaart/).
+**Werkruimterol**: Wat een lid in een werkruimte mag doen: `owner`, `admin`, `member`, `viewer` of `guest`. Lidmaatschap, niet een gekoppeld apparaat, geeft toegang. Zie [Leden beheren](/nl-NL/handleiding/gidsen/leden-beheren/).
 
-**Forge**: Een codehost — **GitHub**, **GitLab** of **Bitbucket Cloud**. De forge is een eigenschap van elke repo, bij registratie uitgelezen uit zijn `origin`-remote, en die bepaalt de API-adapter en inloggegevens van die repo. Eén werkruimte kan repo's op alle drie huisvesten; oppervlaktes die samenvoegen (het postvak, de PR-wachtrij) waaieren uit over elke vertegenwoordigde forge en voegen de resultaten samen, waarbij fouten geïsoleerd blijven zodat een onbereikbare forge de andere nooit leegmaakt. Forges verschillen in wat ze ondersteunen — zie de mogelijkhedentabel in [Een codehost verbinden](/nl-NL/handleiding/gidsen/codehost-verbinden/).
+**Repositorytoegang**: De toegang van een lid tot één repository in een werkruimte: geen, lezen, beoordelen of schrijven. Eigenaars en beheerders hebben schrijftoegang; andere leden beginnen met geen, zodat lidmaatschap nooit code opent die de forge hen niet zou tonen. Zie [Autorisatie](/nl-NL/handleiding/concepten/autorisatie/).
 
-**Repo**: Een Git-repository die in één werkruimte is geregistreerd. **Werkruimtegebonden** — dezelfde checkout die in twee werkruimtes is geregistreerd, zijn twee onafhankelijke rijen met twee id's; de identiteit van een repo over werkruimtes heen loopt via het bestandssysteempad, nooit via het id. Registratie vereist een git-worktree waarvan de `origin`-remote naar een ondersteunde forge wijst. Elke repo draagt die **forge** (`github` / `gitlab` / `bitbucket`), die de gebruikte API-adapter en inloggegevens kiest.
+**Gebruikersnaam**: De naam die je voor jezelf kiest op de server, gebruikt voor @-vermeldingen. Het is niet je login bij GitHub of een andere provider.
 
-**Geïsoleerde repo**: Een werkruimtegebonden worktree van een geregistreerde repo. Copy-on-write via `rift` waar die native wordt meegeleverd; `git worktree` op Windows. **Per ruimte** ingericht — elk gesprek in die ruimte deelt één checkout — zodat agenten de bron nooit wijzigen.
+**Gekoppelde accounts**: Je eigen aanmeldingen bij GitHub, GitLab, Bitbucket, Linear, Google Calendar en Slack, onder **Instellingen → Jij → Profiel**. Ze horen bij jou, niet bij een werkruimte. Zie [Een codehost koppelen](/nl-NL/handleiding/gidsen/codehost-verbinden/).
 
-**Ruimte**: Een werkruimtegebonden samenwerkingscontainer met menselijke deelnemers en agentdeelnemers, een opgeslagen `Mode`, een inrichtingsstatus en een `SpaceKind` (`topic` / `agentPeer` / `system` / `pr` / `slack`) die bepaalt hoe de ruimte wordt ingedeeld, gedempt, van een badge voorzien en opgeruimd. De ruimte bezit de geïsoleerde worktrees die haar gesprekken delen (copy-on-write via `rift`; `git worktree` op Windows).
+## Repositories en code
 
-**Gesprek**: Eén berichtenstroom in een ruimte, met een eigen id, geschiedenis en context voor agentruns. Gesprekken in een ruimte staan op gelijke voet — er is geen primaire of “hoofd”-stroom. Elk opent als een tabblad in de editor; de ongelezenstatus van een ruimte telt ze allemaal op.
+**Forge**: Een codehost: GitHub, GitLab of Bitbucket Cloud. De forge van elke repository wordt gelezen uit zijn `origin`-remote, en één werkruimte kan repositories op alle drie hebben. Zie [Een codehost koppelen](/nl-NL/handleiding/gidsen/codehost-verbinden/).
 
-**Thread**: Een gesprek waarvan `anchorMessageId` is gezet: verankerd aan één bericht van een zustergesprek in dezelfde ruimte, met een verse agentcontext die door dat ankerbericht wordt gevuld. Eén niveau diep — threads verankeren nooit aan threads.
+**Repository**: Een Git-checkout die in één werkruimte is geregistreerd. De `origin`-remote moet naar een ondersteunde forge wijzen; dezelfde checkout in een tweede werkruimte registreren maakt een tweede, onafhankelijke repository. Zie [Repositories toevoegen](/nl-NL/handleiding/gidsen/repos-toevoegen/).
 
-**Ticket**: Het aggregaat van de werkseenheid. Leverancierneutraal: standaard `local`, met sync-adapters voor Linear, GitHub Issues, Jira Cloud en ClickUp — al maakt geen enkele oppervlakte in de app een sync-verbinding aan. Ondersteunt hiërarchie, koppelingen en delegatie. Toewijzing aan een agent legt het eigenaarschap vast en start niets; toewijzing aan een team is de uitzondering (`TeamRoutingService` start de leider).
+**Geïsoleerde worktree**: De kopie van een repository waarin een ruimte werkt, op zijn eigen branch. Agenten en jij bewerken de kopie; de bron-checkout wordt nooit gewijzigd. Zie [Ruimtes](/nl-NL/handleiding/gidsen/ruimtes/).
 
-**Pipeline**: Een workflow op basis van een DAG die stappen aan elkaar rijgt (agentdispatch, scripts, voorwaarden). Gedefinieerd door sjablonen; uitgevoerd als runs.
+**Codegraph**: De index van de symbolen van een repository en hoe ze met elkaar verbonden zijn, gebruikt voor codezoekopdrachten, impactquery's en het groeperen van de bestanden van een pull request voor review. Zie [Codeintelligentie](/nl-NL/handleiding/concepten/code-intelligentie/).
 
-## Waardeobjecten
+**Commit-identiteit**: Wie de commits die via Control Center worden gemaakt als auteur noemen. Werk dat jij start, wordt gecommit als jij, ondertekend als je een ondertekeningssleutel hebt ingesteld; werk waar niemand om heeft gevraagd, zoals een schema, wordt gecommit als de Control Center-bot. Zie [GitHub-integratie](/nl-NL/handleiding/gidsen/github-integratie/).
 
-**AgentRole**: Opgesomde rol (CEO, coder, reviewer, QA, designer, security, devops, PM, general). Bepaalt persona, geheugentoegang en hiërarchie.
+**Commit-ondertekeningssleutel**: Je eigen SSH-ondertekeningssleutel, aangemaakt en bewaard door de server onder **Instellingen → Jij → Commits**. Hij ondertekent alleen je commits; je voegt de publieke helft toe aan je forge-account. Zie [GitHub-integratie](/nl-NL/handleiding/gidsen/github-integratie/).
 
-**AgentSkills**: Hoofdletterongevoelige set van skill-id's die op het moment van dispatch relevante context in prompts injecteert.
+## Ruimtes, gesprekken en documenten
 
-**Skillbron**: Een GitHub-repository die per werkruimte als skillcatalogus is geregistreerd. Wantrouwig van opzet: de metadata van de repository is alleen ter weergave en elke installatie passeert de fail-closed scanpoort voordat er inhoud op schijf of in een prompt belandt. Zie [Skills installeren en beheren](/nl-NL/handleiding/gidsen/skills-beheren/).
+**Ruimte**: Waar mensen en agenten samen aan één onderwerp werken, met de geïsoleerde worktrees die de gesprekken delen. Zie [Ruimtes](/nl-NL/handleiding/gidsen/ruimtes/).
 
-**skills-lock.json**: Het manifest per werkruimte van geïnstalleerde skills: voor elk ervan de bronrepository, het pad in de repo, de commit waaraan het is vastgezet en een samengevatte contenthash. Installaties, updates en de-installaties houden het actueel; `verify_skills` controleert het tegen de schijf.
+**Zijbalkmap**: Een werkruimtemap die ruimtes in de zijbalk groepeert. Ze is privé totdat ze wordt gedeeld, en de rol die ze verleent (kijker, bewerker of eigenaar) geldt door naar de ruimtes die erin staan. Zie [Ruimtes in mappen ordenen](/nl-NL/handleiding/gidsen/ruimtes/#ruimtes-indelen-in-mappen).
 
-**Agentrun-gateway**: Een loopback-eindpunt op `cc_server` dat het actiebeleid binnen de sandbox van een agent toepast. Elke GitHub-push van een agent wordt erheen geleid, getoetst aan de regel **Naar een remote pushen** en doorgestuurd met een schrijftoken dat de agent nooit in handen heeft; de `Bash`-opdrachten van Claude Code worden via een hook op hetzelfde eindpunt gecontroleerd. Zie [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/).
+**Gesprek**: Eén berichtenstroom in een ruimte, met een eigen geschiedenis en modus. Een ruimte kan er meerdere bevatten; geen ervan is de belangrijkste. Zie [Chatten met een agent](/nl-NL/handleiding/gidsen/chatten-met-agent/).
 
-**Modus**: `chat`, `plan`, `review` of `orchestrate`. **Per ruimte** opgeslagen, dus één agent kan in verschillende ruimtes in verschillende modi staan; elk gesprek in een ruimte deelt de modus. Bepaalt de systeemprompt, de schrijfregels van de sandbox en de allowlist met MCP-tools. De composer biedt alleen `chat`, `plan` en `orchestrate`; `chat` heeft het label “Agent”.
+**Thread**: Een gesprek dat is vastgemaakt aan één bericht van een ander gesprek in dezelfde ruimte, en begint met een verse agentcontext. Threads worden niet genest. Zie [Ruimtes](/nl-NL/handleiding/gidsen/ruimtes/).
 
-**SandboxBackend**: `microvm` (een afgesloten VM — de enige backend met een kernelgrens, toegepast op interactieve terminals), `native` (Seatbelt op macOS, bubblewrap op Linux en WSL2) of `none`. Wordt één keer bij het opstarten geprobeerd; `native` wordt **toegepast op agentdispatch** wanneer die beschikbaar is, en omhult de Claude Code CLI en de `bash`-tool van de harness. Windows heeft geen native backend en Linux vereist `bwrap` plus `socat`; op een host zonder backend starten alleen de runs van de servereigenaar, zonder omhulling, en worden die van alle anderen geweigerd. `--sandbox off` draait de agents van elk lid zonder omhulling.
+**Modus**: Hoe de agent in een gesprek werkt: **Agent**, **Plan** of **Orkestratie**, per gesprek ingesteld. Reviewagenten draaien in een alleen-lezen reviewmodus. Zie [Modi](/nl-NL/handleiding/concepten/modi/).
 
-**Rig**: Een wegwerpmachine die een agent in realtime aanstuurt — een afgesloten browser of Linux-desktop, een door de host beheerde Android-emulator of iOS Simulator, of een afgesloten terminal. Live bekeken via een eigen baan op volledige resolutie, met overname die server-side wordt afgedwongen. Gebonden aan een gesprek, zodat het menselijke tabblad en de aanroepen `browser_use` / `computer_use` / `mobile_use` / `ios_use` van de agent één standaardmachine aanspreken. Zie [Rigs en omhullingen](/nl-NL/handleiding/concepten/rigs/).
+**Document**: Een Markdown-pagina in de **Documenten** van de werkruimte, met subpagina's, geschiedenis en live bewerken. Ze is privé voor de maker totdat ze wordt gedeeld, en agenten zien alleen de documenten die met hen zijn gedeeld. Zie [Documenten](/nl-NL/handleiding/gidsen/documenten/).
 
-**Omhulling**: De sterkere grens van een VM-ondersteunde rig — een kernelgrens, een wegwerp-overlayschijf, een netwerkpoort die standaard weigert en een credential broker. Android- en iOS-rigs zijn wegwerpbaar maar gebruiken door de host beheerd netwerk en claimen deze grens niet. Elke rig aansturen gebruikt de beveiligingsklasse `enclosureControl`.
+**Canvas**: Een whiteboarddocument om te tekenen, met vormen, pijlen en tekst, gedeeld zoals elk ander document. Zie [Documenten](/nl-NL/handleiding/gidsen/documenten/).
 
-**RunCost**: Token- en kostenoverzicht (invoertokens, uitvoertokens, geschatte kosten in microdollar) voor één agentrun.
+**Volgen, sturen en overnemen**: Volgen toont de weergave van iemand anders totdat je wegnavigeert. Sturen stuurt een lopende agent vanuit het gesprek bij. Overnemen pauzeert de agent op een beurtgrens zodat je zijn worktree kunt bewerken, waarna je hem teruggeeft. Zie [Multiplayer](/nl-NL/handleiding/concepten/multiplayer/).
 
-**WakeReason**: Waarom een agentrun bestaat. Een bericht van een persoon, een tickettoewijzing of een pipelinestap; of, voor een run die de server zelf start, de reden van zijn wekbeurt: een schema, een bewaking, een segment, controle of review van een doel, een bericht of antwoord van een andere agent, afgerond kinderwerk, een gebruikslimiet die is gereset, een verbeteringsreview, of herstel na een herstart.
+## Agenten en runs
 
-**Wekbeurt**: Een duurzaam verzoek, bewaard in de database van de werkruimte, om de run van één agent in één gesprek te starten of voort te zetten, met een reden en de persoon voor wie het handelt. Elke run die de server start zonder dat iemand typt, begint als een wekbeurt; wekbeurten overleven een herstart.
+**Agent**: Een AI-werker in één werkruimte, met een naam, instructies, skills, een adapter en een model. Zie [Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/).
 
-**Doel**: Werk waar een agent in segmenten aan blijft werken, tot de server verifieert dat aan wat klaar betekent is voldaan of een persoon het sluit. Gestart met `/goal`; één per agent tegelijk. De agent claimt dat het klaar is; controles en een alleen-lezen review beslissen.
+**Adapter**: De runner die de beurten van een agent uitvoert: **Control Center (built-in)**, die modelaanbieders rechtstreeks aanroept, of **Claude Code**. Aanbieders zoals Anthropic, OpenAI of Cursor haken aan op de ingebouwde adapter. Zie [Adapters en modellen beheren](/nl-NL/handleiding/gidsen/adapters/).
 
-**Schema**: Een regel die een agent wekt op een tijdstip, met een interval, met een cron of in het eigen tempo van de agent, met een einde, een runlimiet en een kostenlimiet. Gemaakt met `/loop`, `/schedule`, de pagina Schema’s of de tool `wake_me` van de agent.
+**Accountpool**: Twee of meer accounts voor één aanbieder of voor Claude Code die in runs elkaar afwisselen: vastgezet, round robin of één tegelijk. Een account zonder quota wordt overgeslagen tot die weer is hersteld. Zie [Roteren over meerdere accounts](/nl-NL/handleiding/gidsen/adapters/#rouleren-over-meerdere-accounts).
 
-**Bewaking**: Een regel die een agent wekt wanneer er iets gebeurt: de controles van een pull request zijn klaar, het krijgt een review of wordt samengevoegd, een omgevingstaak eindigt, een ticket wordt afgehandeld of een pipeline-run eindigt.
+**Skill**: Een herbruikbaar pakket instructies dat een agent laadt wanneer hij het nodig heeft. Een skill die vanuit GitHub is geïnstalleerd, is vastgezet op een commit, en elke installatie wordt eerst gescand. Zie [Skills installeren en beheren](/nl-NL/handleiding/gidsen/skills-beheren/).
 
-**Vraag**: De vraag van de ene agent aan de andere, vastgelegd voordat hij wordt afgeleverd. De vrager wordt één keer gewekt met het antwoord, of met de reden waarom er geen is.
+**Team**: Een vaste groep agenten met een leider. Een ticket dat aan een team is toegewezen, gaat naar de leider. Zie [Een team bouwen](/nl-NL/handleiding/gidsen/agententeam-opbouwen/).
 
-**Verbeteringsvoorstel**: Een wijziging aan geheugen, een beleid, een agentnotitie of een skill die een review voorstelt na een geverifieerd doel of bij `/refine`. Er verandert niets totdat een persoon het accepteert; een skill-wijziging wordt eerst geëvalueerd.
+**Uitvoeren**: Eén uitvoering van een agent, van de prompt tot het einde, met een eigen log, kosten en transcript. Zie [Levenscyclus van agentdispatch](/nl-NL/handleiding/concepten/dispatch-levenscyclus/).
 
-## Poorten
+**Wekbeurt**: Een duurzaam verzoek om de run van een agent te starten of voort te zetten, met een reden en de persoon voor wie hij handelt. Elke run die de server start zonder dat iemand typt, begint als een wekbeurt, en wekbeurten overleven een herstart. Zie [Schema's en wekbeurten](/nl-NL/handleiding/gidsen/schemas-en-wekbeurten/).
 
-**SandboxPort**: Beheert de levenscyclus van de sandbox (probe, launch, events, exec, destroy).
+**Schema**: Een regel die een agent wekt op een tijdstip, met een interval, op een cron-expressie of in het eigen tempo van de agent, met een einde, een runlimiet en een kostenlimiet. Gemaakt met `/loop`, `/schedule` of **Instellingen → Werkruimte → Schema's**. Zie [Schema's en wekbeurten](/nl-NL/handleiding/gidsen/schemas-en-wekbeurten/).
 
-**CredentialBrokerPort**: Geeft begrensde inloggegevens uit voor het starten van een sandbox — een token voor één repository voor de omgeving van een agent, schrijfrechten alleen voor het pushpad op de server — en geeft ze bij het opruimen weer vrij.
+**Bewaking**: Een regel die een agent wekt wanneer er iets gebeurt: de controles van een pull request zijn klaar, het krijgt een review of wordt samengevoegd, een omgevingstaak eindigt, een ticket wordt afgehandeld of een pipeline-run eindigt. Zie [Schema's en wekbeurten](/nl-NL/handleiding/gidsen/schemas-en-wekbeurten/).
 
-**GitRepoInspectorPort**: Haalt metadata (owner, repo, branch) op uit een lokaal Git-repopad.
+**Doel**: Werk waar een agent steeds, run na run, mee doorgaat tot controles en een alleen-lezen review bevestigen dat het klaar is, of een persoon het afsluit. Gestart met `/goal`. Zie [Een doel nastreven](/nl-NL/handleiding/gidsen/doel-nastreven/).
 
-**EmbeddingPort**: Produceert tekstembeddings met eenheidsnorm voor semantisch zoeken.
+**Vraag**: De vraag van de ene agent aan een collega-agent, vastgelegd voordat hij wordt afgeleverd en vermeld onder **Vragen** in de ruimte. De vragende agent wordt één keer gewekt met het antwoord, of met de reden waarom er geen is. Zie [Agenten die samenwerken](/nl-NL/handleiding/gidsen/agents-laten-samenwerken/).
 
-**NotificationPort**: Toont native desktopmeldingen en respecteert de filtering op categorie en route.
+**Verbeteringsvoorstel**: Een wijziging aan geheugen, een beleid, een agentnotitie of een skill die een review voorstelt na een geverifieerd doel of bij `/refine`. Er verandert niets totdat een persoon het accepteert. Zie [Geheugen en kennis](/nl-NL/handleiding/concepten/geheugen-en-kennis/).
 
-**TicketProviderPort**: Leverancierneutrale grens naar een ticketingbackend (create, get, list, update, transition, assign).
+**Geheugen**: Wat een werkruimte heeft geleerd: feiten met hun bronnen, en beleid dat agenten volgen. Agenten doorzoeken het; jij beoordeelt het onder **Instellingen → Werkruimte → Geheugen**. Zie [Geheugen beheren](/nl-NL/handleiding/gidsen/geheugen-beheren/).
 
-**PipelineEnginePort**: Start een pipelinerun vanuit een sjabloon en ontkoppelt zo de aanroepers van de concrete engine.
+**Plan Studio**: De editor voor een plan: de stappen als graaf, met schattingen van kosten, tijd en risico, bewerkt en goedgekeurd voordat er iets draait. Zie [Plan Studio](/nl-NL/handleiding/gidsen/plan-studio/).
 
-## Domeinservices
+**Orkestratie**: Een grote aanvraag die een agent opdeelt in een plan van tickets en rollen. Zodra een persoon het plan goedkeurt, draait het als pipeline. Zie [Orkestratie](/nl-NL/handleiding/concepten/orkestratie/).
 
-**AgentDispatchService**: Start agentruns: richt geïsoleerde repo's in, bouwt prompts, maakt runlogs aan en levert live gebeurtenisstromen terug.
+**Pipeline**: Een workflow van stappen (agent-runs, scripts, voorwaarden) die eenmaal wordt gedefinieerd en met de hand, bij een trigger of volgens een schema wordt gestart. Elke start is een run. Zie [Pipelines](/nl-NL/handleiding/concepten/pipelines/).
 
-**TicketWorkflowService**: Pure-domeinengine voor de ticketlevenscyclus met een mutatieknelpunt onder optimistische gelijktijdigheid en handhaving van werkruimte-isolatie. De overgangsgraaf die het afdwingt, bindt alleen agenten en automatisering; door de gebruiker gestuurde UI-wijzigingen geven `force: true` mee en omzeilen hem. Er is geen ticketdispatcher voor een agent als toegewezene — `AgentDispatchService` bezit de dispatch, en een ticket aan een agent toewijzen start geen run. Een ticket aan een team toewijzen is de uitzondering (`TeamRoutingService` start de leider).
+## Veiligheid en machines
 
-**PipelineEngine**: Orkestreert de uitvoering van runs: start runs, plant stappen, slaat de toestand op, behandelt routers/joins/continue-on-fail en hervat lopende runs na een herstart.
+**Actieklasse**: De soort effect van een toolaanroep, zoals een bestand verwijderen, pushen, een pull request openen of op de host draaien. Guardrails bepalen per klasse of ze worden toegestaan, eerst worden gevraagd of worden geweigerd. Zie [Guardrails](/nl-NL/handleiding/concepten/beveiligingen/).
 
-**PipelineTriggerDispatcher**: Abonneert zich op domeingebeurtenissen en start automatisch passende pipelineruns voor ingeschakelde triggers.
+**Doorlopende goedkeuring**: Wat **Goedkeuren voor 8 uur** op een goedkeuringskaart achterlaat: dezelfde smalle actie (een branch, map, host, opdracht of tool) is zonder vragen toegestaan tot hij verloopt. Je trekt hem in onder **Instellingen → Werkruimte → Agentmachtigingen**. Zie [Guardrails configureren](/nl-NL/handleiding/gidsen/beveiligingen-configureren/).
 
-**MemoryAccessPolicy**: Bepaalt en handhaaft de geheugenrechten van agentrollen op domeinen.
+**Autonomieknop**: Een instelling per ruimte en per agent: **Alleen voorstellen**, **Handelen met goedkeuring** of **Vrij handelen**. Hij past de guardrails voor die agent in die ruimte aan. Zie [Ruimtes](/nl-NL/handleiding/gidsen/ruimtes/).
 
-**HarnessRunAccounting**: Verwerkt de modelaanroepen van de ingebouwde harness één keer, geprijsd op basis van de catalogus models.dev, slaat ze op bij de eigenaarrun en telt de uitgaven van een kindrun op bij het budget van de bovenliggende run.
+**Sandbox**: De inperking op OS-niveau rond de opdrachten van een agent: Seatbelt op macOS, bubblewrap op Linux en WSL2. Heeft de server er geen, dan starten alleen de runs van de serverbeheerder. Zie [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/).
 
-**BudgetEnforcementService**: Berekent de maandelijkse uitgaven per agent en een blokkade vóór dispatch (`checkInvocationBlock`). Die blokkade wordt alleen geraadpleegd door de herstel-reconcilers (`OrphanRunReaper`, `StrandedTicketReconciler`), nooit door een gewone dispatch door een gebruiker of agent.
+**Agentrun-gateway**: Het serverendpoint waar de GitHub-pushes van een agent en zijn ophaalverzoeken voor zijn eigen repositories doorheen gaan. Hij controleert elke push tegen je guardrails en verstuurt hem met een token dat de agent nooit bezit. Zie [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/).
 
-**BudgetGovernanceService**: Evalueert de maandelijkse uitgaven per agent na elke run — een zachte drempel legt een waarschuwingsincident vast; uitputting legt een hard incident vast en zet de levenscyclus van de agent op `paused`.
+**Rig**: Een wegwerpmachine die een agent live aanstuurt en die jij kunt bekijken of overnemen: een browser, een Linux-desktop, een Android-emulator, een iOS Simulator of een afgesloten terminal. Zie [Rigs en omhullingen](/nl-NL/handleiding/concepten/rigs/).
 
-## Gebeurtenissen
+**Omhulling**: De grens van een door een VM ondersteunde rig: zijn eigen kernel, een wegwerpschijf en een netwerk dat standaard weigert. Mobiele rigs zijn wegwerp, maar gebruiken het netwerk van de host. Zie [Rigs en omhullingen](/nl-NL/handleiding/concepten/rigs/).
 
-**DomainEventBus**: In-process broadcast- publish/subscribe-bus voor communicatie tussen features. Gebeurtenissen zijn getypeerd; abonnees lezen `on<T>()`-streams.
-
-**DomainEvent**: Basisinterface. Elke gebeurtenis heeft `occurredAt`. Belangrijkste categorieën: workspace/agent, PR/review, berichten, ticketing, pipeline, vergaderingen/agenda, identiteit, rigs, observeerbaarheid.
-
-## Vergaderingen en agenda
-
-**Vergadering**: Een lokaal opgenomen, getranscribeerde vergaderingssessie. Legt microfoon- en systeemaudio vast, transcribeert op het toestel met een kiesbaar ASR-model (standaard Parakeet TDT v3; Parakeet TDT v2, Whisper large-v3-turbo en Whisper base.en zijn alternatieven), scheidt de sprekers en vat samen in notities, actiepunten en beslissingen. Het gekozen ASR-model wordt bij het opstarten geforceerd geïnstalleerd en opnamefuncties lichten op na één herstart. Werkruimtegebonden; blijft op de machine.
-
-**MeetingSegment**: Eén getranscribeerd audiovenster, met sprekerstag (`me`/`them`), een diarisatielabel en offsets in milliseconden.
-
-**MeetingActionItem / MeetingDecision**: Gestructureerde uitvoer die de samenvattingspipeline extraheert en als losse rijen opslaat. Actiepunten kunnen naar een ticket verwijzen.
-
-**CalendarEvent**: Een gesynchroniseerde vermelding uit Google Calendar, gebonden aan een werkruimte en een verbonden account. Verschilt van een vergadering: een item is een geplande verplichting; een vergadering is een opgenomen sessie. Een-op-een gekoppeld via de tabel `meeting_calendar_links`.
-
-**CalendarAccount**: Een verbonden Google-account, per werkruimte, lid en e-mailadres (`google:<workspaceId>:<userId>:<email>`). De inloggegevens ervan worden server-side opgeslagen als een `google_*`-sleutel in `<dataDir>/secrets.json` en bereiken nooit een client; de aanmelding in de browser rondt af op de server. Een aanmelding via Connect bewaart alleen een inloggegevenszegel. Een `authExpiredAt`-markering stuurt de banner om opnieuw te verbinden.
-
-## Architectuurbegrippen
-
-**Clean Architecture**: Afhankelijkheidsregel: Presentation → Application/Providers → Domain ← Infrastructure. Het domein heeft nul infrastructuur-imports.
-
-**Poorten en adapters**: Het domein definieert abstracte interfaces (poorten); de infrastructuur levert concrete implementaties (adapters). De compositieroot verbindt ze.
-
-**Gedeelde kernel**: Entiteiten, waardeobjecten, poorten en services uit `core/domain/` die door 3 of meer features worden gedeeld.
-
-**Feature-first**: De code is georganiseerd naar bedrijfsdomein (agenten, pipelines, berichten) in plaats van naar technische laag.
-
-## Multiplayer, identiteit en snelheid
-
-**Principal**: Een verzegelde waarde die mensen en agenten verenigt als de ene actorabstractie — `UserPrincipal(userId)` of `AgentPrincipal(agentId)`. Elk bericht, ticket, elke review, elk plan en elke runlog wordt via een principal toegeschreven.
-
-**Servereigenaar**: De persoon die de server heeft ingesteld, één keer vastgelegd bij de eerste start; niets dat over het netwerk wordt verstuurd, wijzigt dat. Een werkruimte-admin of werkruimte-eigenaar is niet de servereigenaar. Niets draait op de eigen machine van de server buiten een sandbox, tenzij de servereigenaar het heeft gestart of die soort hostuitvoering heeft goedgekeurd: werkruimtes aanmaken, de host-shell, de ingebedde codeeditor, omgevingen die op de host draaien en checkouts die van buiten de opslag van een werkruimte zijn gekoppeld, zijn uitsluitend van hen. Zie [De servereigenaar](/nl-NL/handleiding/concepten/autorisatie/#de-serverbeheerder).
-
-**Gebruiker**: Een menselijke identiteit, opgeslagen in `global.db` en dus globaal over werkruimtes heen. Alleen de servereigenaar maakt een werkruimte aan en wordt de **eigenaar** ervan — vastgelegd op `Workspace.ownerUserId` met in dezelfde handeling een lidmaatschapsrij met de rol owner. Anderen sluiten aan via een uitnodiging of SSO.
-
-**WorkspaceMember** / **WorkspaceRole**: Een lidmaatschapsrij die een gebruiker aan een werkruimte bindt met een rol (`owner` / `admin` / `member` / `viewer` / `guest`). **Lidmaatschap — niet een koppelingssleutel — is de toegangsgrens.** Toegiften per repo zorgen dat lidmaatschap niet boven de forge uitstijgt.
-
-**ParticipantPresence**: Tijdelijke aanwezigheid voor een principal (status, verblijfplaats, cursor, typen, de live status en lopende kosten van een agent). Wordt nooit opgeslagen; draait via de server; vóór het uitwaaieren gefilterd op repotoegang.
-
-**Volgmodus**: Klik op de avatar van een andere gebruiker om diens weergave te volgen totdat je ergens anders naartoe navigeert. Agenten kun je niet volgen.
-
-**Autonomieknop**: Een bediening per ruimte per agent — `propose-only` / `act-with-approval` / `act-freely` — geïmplementeerd als een benoemd profiel boven de opslag met actiebeveiligingen.
-
-**ActionClass**: Een gesloten set van 14 effectklassen (`fileDelete`, `gitPush`, `prCreate`, `networkEgress`, `processSpawn`, `enclosureControl`, `hostExecution`, …). Elke muteerbare tool verklaart zijn klassen; de beveiligingsengine bepaalt per bereik `allow` / `prompt` / `deny` (ruimte > agent > werkruimte > modus-preset > ingebouwde standaard).
-
-**WriteLedger** / **Idempotentiesleutel**: Elke mutatie draagt een door de client gegenereerde idempotentiesleutel (UUIDv7, per logische actie). Het werkruimtegebonden ledger ontdubbelt voordat de handler draait; een herhaling levert het byte-identieke oorspronkelijke resultaat op. Maakt opnieuw verbinden en meerdere clients veilig van opzet.
-
-**Postvak**: Een wachtrij over alle pijlers met een strikte regel — een item verschijnt alleen als het iets _blokkeert_ (een agent, een merge, een sync) of de operator expliciet vraagt.
-
-**Plan Studio**: Het interactieve planningsvlak — bewerkbare plannen als getypeerde DAG, met kosten, tijd en risico per stap en gedeeltelijke goedkeuring.
-
-**Review-compute**: Server-side PR-review-compute (uit de graaf afgeleide cohorten, getypeerde diagrammen, visuele diffs, API-contractdiffs, poorten over meerdere assen), geserveerd via `review_studio.*` en meegenomen in het tabblad Review.
-
-**Reviewruimte**: De ene dragende ruimte van een PR (modus `review`, soort `pr`), idempotent aangemaakt en via een `ReviewSpaceAssociation` aan de PR gekoppeld. Elke reviewer legt er bevindingen in vast, en dat is wat ze vergelijkbaar maakt; haar geïsoleerde worktree heeft de PR op zijn head uitgecheckt.
-
-**Reviewnode**: De gestructureerde eenheid van een AI-reviewbevinding: soort (`bug`, `suggestion`, `recommendation`, `question`, `ticket`), prioriteit P0–P3, een triage-drietal van categorie/ernst/inspanning, een anker op bestand en regel, een optionele voorgestelde oplossing en een betrouwbaarheidsscore. Vastgelegd met `add_review_node`; het oordeel wordt uit nodes berekend, niet uit proza.
-
-**Consensus-ready**: De status van een reviewnode die alleen wordt bereikt wanneer een peer-reviewer een bevinding bevestigt — een agent kan zijn eigen bevinding niet bevestigen. De knop **Publiceren naar GitHub** in het tabblad Review verstuurt elke resterende open bevinding (`selection: all_open`); de MCP-tool `publish_review_to_github` richt zich nog steeds standaard alleen op door peers bevestigde bevindingen.
-
-**Reviewniveau**: Beleid van de werkruimte (`light`, `balanced`, `thorough`) dat bepaalt welke reviewers uitwaaieren (alleen engineer; +qa+architect; +security+perf) en waar bevindingen onder de drempel verschijnen. Verwijdert nooit een bevinding.
-
-**Reviewas**: Een van vijf scorebanen per review: `correctness`, `security` en `testGap` uit de bevindingen van reviewers; `visual` en `apiContract` deterministisch. Assen met een poort worden in het oordeel meegenomen en kunnen het alleen strenger maken — een poort die `partial` of `unavailable` is, houdt het oordeel tegen in plaats van het goed te keuren.
-
-**Review-oordeel**: `ship`, `hold` of `block`. Elke P0-bevinding met een betrouwbaarheid >= 0,7 blokkeert; elk ander P0 of elk P1 houdt tegen; anders ship. Een as met een poort die faalt, dwingt block af en kan niet door bevindingen worden overstemd.
+**Omgeving**: De definitie van een stack die een ruimte voor zijn worktree kan starten (services, processen, taken en tools), op de host of in een rig. Gedefinieerd onder **Instellingen → Werkruimte → Omgevingen**. Zie [Referentie omgevingen](/nl-NL/handleiding/referentie/omgevingen/).
 
 ## Codemodus
 
-**Codemodus**: De `repl`-tool, die een JavaScript-script draait dat de andere tools van de run aanroept en alleen teruggeeft wat de agent nodig heeft. Elke run heeft hem wanneer de server scripts kan draaien; er is geen instelling. **Instellingen → Werkruimte → Codemodus** toont of deze server scripts draait en stelt de limieten in waaronder een script draait. Zie [Codemodus](/nl-NL/handleiding/concepten/codemodus/).
+**Codemodus**: De `repl`-tool, die een JavaScript-script draait dat de andere tools van de run aanroept en alleen teruggeeft wat de agent nodig heeft. Elke run heeft hem wanneer de server scripts kan draaien; **Instellingen → Werkruimte → Codemodus** stelt de limieten in. Zie [Codemodus](/nl-NL/handleiding/concepten/codemodus/).
 
-**Directe tool**: Een tool die een run bij naam aanroept, met zijn schema in elk verzoek, met of zonder `repl`: de bestands- en shelltools, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` en de eigen werkwoorden van de modus.
+**Directe tool**: Een tool die een run bij naam aanroept, met zijn schema in elk verzoek: de bestands- en shelltools, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` en de eigen werkwoorden van de modus. Zie [Codemodus](/nl-NL/handleiding/concepten/codemodus/).
 
-**Alleen-via-script-tool**: Een tool buiten de directe set die een run met `repl` alleen vanuit een script kan aanroepen, totdat de server de scripts van de run niet kan draaien en hij in plaats daarvan bij eerste gebruik wordt geladen ([Wanneer scripts niet kunnen draaien](/nl-NL/handleiding/concepten/codemodus/#wanneer-scripts-niet-kunnen-draaien)). Tot die tijd bereikt de beschrijving het model nooit, en een directe aanroep krijgt als antwoord hoe je die vanuit een script aanroept. Een tool die een script niet mag aanroepen, is nooit alleen-via-script: hij wordt geladen bij eerste gebruik.
+**Alleen-via-script-tool**: Een tool buiten de directe set die een run alleen vanuit een script bereikt, zodat de beschrijving ervan het model nooit bereikt. Wanneer de server de scripts van de run niet kan draaien, wordt hij in plaats daarvan bij het eerste gebruik geladen. Zie [Codemodus](/nl-NL/handleiding/concepten/codemodus/).
 
-**Geneste aanroep**: Een toolaanroep die een script doet. Die gaat door hetzelfde modusfilter, dezelfde beveiligingen en goedkeuring als een directe aanroep.
+**Geneste aanroep**: Een toolaanroep die een script doet. Die gaat door hetzelfde modusfilter, dezelfde guardrails en dezelfde goedkeuring als een directe aanroep. Zie [Codemodus](/nl-NL/handleiding/concepten/codemodus/).
 
-**Codemodus-runner**: `cc_codemode`, het programma dat bij de server wordt meegeleverd en één script draait in de QuickJS-NG-engine nadat het zichzelf heeft afgesloten (zijn **afsluiting**). De server start er niet zonder, en draait geen script tenzij het een releasebuild is en de afsluiting volledig is.
+**Codemodus-runner**: `cc_codemode`, het programma dat bij de server wordt meegeleverd en één script draait nadat het zichzelf heeft afgesloten. De server start er niet zonder. Zie [Codemodus](/nl-NL/handleiding/concepten/codemodus/).
 
-**Codeuitvoering**: De opname van één script: de broncode, uitvoer, limieten en elke toolaanroep die het deed, bewaard in zijn werkruimte en te vinden onder **Observeerbaarheid → Codeuitvoeringen**.
+**Codeuitvoering**: De opname van één script: de broncode, uitvoer, limieten en elke toolaanroep die het deed, vermeld onder **Observeerbaarheid → Codeuitvoeringen**. Zie [Observeerbaarheid](/nl-NL/handleiding/gidsen/observeerbaarheid/).
 
-## Fleet en evals
+## Pull requests en review
 
-**cc_worker**: Een headless uitvoerderbinary in puur Dart voor de fleet. Koppelt zich aan een `cc_server`, meldt de mogelijkheden van zijn host, haalt geleasde jobs op, voert ze uit en streamt procesgebeurtenissen terug. Houdt **geen duurzame toestand** vast — één gezaghebbende server, N domme ledematen.
+**Postvak in**: De startpagina van de werkruimte: pull requests op basis van waar ze in de review staan, plus alles anders dat op jou wacht. Zie [Het postvak in triëren](/nl-NL/handleiding/gidsen/postvak-in-trieren/).
 
-**JobSpec**: De getypeerde spec voor alles wat uitvoerbaar is (agentrun, pipelinestap, code-index, golden-render, benchmark, evalbatch).
+**Reviewruimte**: De ene ruimte achter de AI-review van een pull request, uitgecheckt op de head van de pull request. Elke reviewer legt zijn bevindingen daar vast. Zie [AI-review](/nl-NL/handleiding/concepten/ai-review/#eén-reviewruimte-per-pr).
 
-**Eval-suite**: Een werkruimtegebonden definitie van een evaluatie (prompt, doelagent en modus, beoordelaars). Bij het aanmaken van een werkruimte worden vijf starters gezaaid; Observeerbaarheid → Kwaliteit toont ze.
+**Bevinding**: Eén probleem dat een AI-reviewer vastlegt (opgeslagen als reviewknooppunt), met een soort, een ernst, een bestand en regel, een betrouwbaarheid en optioneel een oplossing. Het oordeel wordt berekend uit bevindingen, niet uit proza. Zie [AI-review](/nl-NL/handleiding/concepten/ai-review/#reviewnodes-bevindingen-als-data-niet-als-proza).
 
-## Deployment en clients
+**Ernst**: Hoeveel een bevinding telt: **Kritiek**, **Groot**, **Klein**, **Triviaal** of **Info**. Tools nemen het als prioriteit van `P0` (Kritiek) tot `P3` (Triviaal en Info). Zie [AI-review](/nl-NL/handleiding/concepten/ai-review/#het-oordeel).
 
-**Thin-clientarchitectuur**: Geen enkele client opent de database; een headless `cc_server`-proces bezit de gegevens en serveert ze via WebSocket RPC. Elke client (desktop, web, telefoon) is een renderer over die ene RPC-verbinding.
+**Consensus-ready**: Een bevinding die een andere reviewer heeft bevestigd. Een agent kan zijn eigen bevinding niet bevestigen. Zie [AI-review](/nl-NL/handleiding/concepten/ai-review/#consensus-tussen-peers).
 
-**cc_server**: De headless serverbinary (puur Dart, zonder Flutter-engine). Bezit de Drift/SQLite-database, serveert repo-RPC via WebSocket en draait de achtergrondservices (pipelines, MCP, reconcilers).
+**Reviewniveau**: Hoe grondig een review draait: `light` (één reviewer), `balanced` (de standaard) of `thorough` (elke reviewer, niets gedegradeerd). Het verwijdert nooit een bevinding. Zie [AI-review](/nl-NL/handleiding/concepten/ai-review/#reviewniveaus).
 
-**ServerConnectionMode**: Hoe de desktop zijn server bereikt — `local` (start een `cc_server` op deze machine, de standaard) of `remote` (kies er elders een). De webclient is altijd `remote`.
+**Reviewas**: Één scoringsbaan van een review: correctheid, beveiliging, testdekking, prestaties, visueel of API-contract. Een falende poortas kan het oordeel alleen strenger maken. Zie [AI-review](/nl-NL/handleiding/concepten/ai-review/#reviewassen-en-poorten).
 
-**RemoteRpcClient**: De transportonafhankelijke JSON-RPC-client die elke thin client gebruikt om met zijn server te praten — via WSS, loopback of de bemiddelde relay.
+**Oordeel**: De uitkomst van de review: **Ship**, **Hold** of **Block**. Een kritieke bevinding die met 70% zekerheid of meer wordt vastgehouden, blokkeert; elke andere kritieke of grote bevinding houdt de review tegen. Zie [AI-review](/nl-NL/handleiding/concepten/ai-review/#het-oordeel).
 
-**Werkruimte per aanroep**: De server is staatloos — er is **geen** werkruimtebinding per sessie, dus meerdere clients op één server delen nooit een “huidige werkruimte”. Elke werkruimtegebonden `repo/call` en `sub/subscribe` moet `workspace_id` in zijn argumenten meedragen; een ontbrekend of niet-geregistreerd id wordt geweigerd voordat er een database opengaat. Toegang wordt daarna bepaald door werkruimtelidmaatschap en -rol, niet door de sessie.
+## Tickets, vergaderingen en agenda
 
-**cc_remote**: De thin client voor de telefoon — een Flutter-web-PWA die de fleet op afstand bestuurt via de bemiddelde relay, met een toolbeleid dat standaard weigert.
+**Ticket**: Een eenheid van werk, lokaal of gesynchroniseerd met Linear, GitHub Issues, Jira Cloud of ClickUp, met hiërarchie, links en een toegewezene die een persoon, een agent of een team kan zijn. Zie [Tickets](/nl-NL/handleiding/concepten/tickets/).
 
-**cc_signaling_server**: Een staatloze WebSocket-relaybroker die uitnodigingsgebonden ruimtes host — een domme relay die alleen end-to-end verzegelde frames doorstuurt, geen appgegevens vasthoudt en de koppelings-PSK nooit ziet.
+**Project**: Een lokale groep tickets met een eigen overzicht en voortgang. Ze wordt niet naar een ticketleverancier gesynchroniseerd. Zie [Projecten](/nl-NL/handleiding/gidsen/projecten/).
 
-**Control Center Connect**: Een optionele dienst die provider-aanmeldingen (GitHub, Google Calendar, Linear) uitvoert voor servers of werkruimtes die er voor kiezen in plaats van hun eigen apps: de gehoste van Control Center, een die een organisatie draait (`cc-connect`, of ingebouwd in `cc_server` op `/connect`), of geen. Hij geeft inloggegevenszegels en GitHub-tokens voor één repository terug en ziet nooit de inhoud van repository's. Zie [Control Center Connect](/nl-NL/handleiding/referentie/connect/).
+**Vergadering**: Een opname die op jouw machine is getranscribeerd, met sprekers die van elkaar zijn onderscheiden en een samenvatting van notities, actiepunten en beslissingen. Zie [Vergaderingen](/nl-NL/handleiding/concepten/vergaderingen/).
 
-**Inloggegevenszegel**: Versleutelde inloggegevens (`credential_seal`) die alleen de Connect die ze maakte kan openen, gebonden aan de provider, het Connect-adres, het installatie-ID, de werkruimte, het account, de app en de secretgeneratie. De server bewaart het zegel en het installatie-ID waarvoor het is gemaakt; accesstokens blijven in het geheugen. Een zegel waarvan het installatie-ID niet meer klopt, wordt verwijderd en de eigenaar meldt zich opnieuw aan.
+**Stemprofiel**: Een opgeslagen stem die een spreker herkent over opnames heen in één werkruimte. Zie [Vergaderingen](/nl-NL/handleiding/concepten/vergaderingen/).
 
-**Installatie-ID**: De identiteit van een server tegenover één Connect-adres (`install_id`), afgeleid van de installatiesleutel in zijn geheimenbestand. Connect laat servers toe op installatie-ID. Het vervangen van de sleutel geeft een nieuw ID en meldt iedereen af bij de Connect-routes.
+**Agenda-afspraak**: Een item dat is gesynchroniseerd vanuit een gekoppelde Google Calendar. Een vergadering is een opname; een afspraak is de afspraak waartoe ze mogelijk hoort. Zie [Agenda](/nl-NL/handleiding/concepten/agenda/).
 
-**Installatiebinding**: Het register van Connect (`install_binding`) van de ene server waaraan een Slack-team is gebonden. GitHub-installaties hebben geen binding: elke server waarop een lid aanmeldt, kan ze gebruiken.
+## Clients en uitrol
 
-**Aanmeldroute**: De browseraanmelding van één provider — `github`, `google`, `linear`, `linear_app` of `slack`. Onder eigen apps draait een route op de eigen app (van de server of de werkruimte) als die app volledig is geconfigureerd, anders is hij niet beschikbaar; met een gekozen Connect draait Connect hem. Geen van beide valt terug op de ander, en een gedeeltelijk geconfigureerde eigen app is een fout.
+**cc_server**: De headless server die de data bezit en agents, pipelines en al het andere uitvoert. De desktop-, web- en telefoonapps tonen alleen wat hij levert. Zie [Architectuur](/nl-NL/handleiding/concepten/architectuur/).
+
+**Desktop-app**: De app voor macOS, Windows en Linux. Hij draait zijn eigen server of verbindt met een server elders. Zie [Desktop-app](/nl-NL/handleiding/gidsen/desktop-app/).
+
+**Telefoonapp**: De telefoonclient, gekoppeld aan je server met een QR-code. Hij bereikt de server rechtstreeks of via een end-to-end verzegelde relay, en kan minder dan de desktop-app. Zie [Je telefoon gebruiken](/nl-NL/handleiding/gidsen/gebruik-op-telefoon/).
+
+**Doorsturen**: De broker die het verkeer van een gekoppeld apparaat doorgeeft wanneer het de server niet rechtstreeks kan bereiken. Hij stuurt alleen verzegelde frames door en kan ze niet lezen. Zie [Op afstand bedienen](/nl-NL/handleiding/concepten/afstandsbediening/).
+
+**Fleetworker**: `cc_worker`, een machine die jobs van een server aanneemt en uitvoert. Hij bewaart geen eigen data. Zie [Een fleetworker draaien](/nl-NL/handleiding/gidsen/fleet-worker-draaien/).
+
+**Control Center Connect**: Een optionele dienst die provider-aanmeldingen (GitHub, Google, Linear, Slack) uitvoert voor servers die hun eigen apps niet registreren: gehost door Control Center, zelf gehost, of uit. Hij ziet nooit de inhoud van repositories. Zie [Control Center Connect](/nl-NL/handleiding/referentie/connect/).
+
+**Aanmeldroute**: De browseraanmelding van één provider: `github`, `google`, `linear`, `linear_app` of `slack`. Hij draait op je eigen app of op Connect, welke van de twee ook is gekozen, en valt nooit terug op de andere. Zie [Control Center Connect](/nl-NL/handleiding/referentie/connect/).
+
+**Installatie-ID**: De identiteit van een server tegenover één Connect, waarop Connect servers toelaat. Het vervangen van de installatiesleutel van de server wijzigt die ID en meldt iedereen af bij Connect. Zie [Control Center Connect](/nl-NL/handleiding/referentie/connect/).
+
+**Eval-suite**: De test van het agentgedrag van een werkruimte: een prompt, een doelagent en modus, en beoordelaars. Vijf startertests komen bij elke werkruimte mee; **Observeerbaarheid → Kwaliteit** toont ze. Zie [Evaluaties en kwaliteit](/nl-NL/handleiding/concepten/evals-en-kwaliteit/).
 
 ## Zie ook
 

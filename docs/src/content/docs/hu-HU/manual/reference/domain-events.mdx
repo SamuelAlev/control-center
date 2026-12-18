@@ -1,258 +1,107 @@
 ---
 title: Domainesemények
-description: Az 54 domainesemény teljes katalógusa, a payloadjaik és az őket fogyasztó szerveroldali előfizetők.
+description: Minden tartományi esemény, ezek közül melyek indíthatnak folyamatot, és az egyes triggerek által a futásnak átadott változók.
 slug: hu-HU/kezikonyv/referencia/domainesemenyek
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## Eseménybusz
+Ami a Control Centerben történik (egy pull request összefésülése, egy jegy hozzárendelése, egy környezet készenléte), tartományi eseményként kerül közzétételre. Huszonnégy közülük eseményindítón keresztül indíthat folyamatot; más nem. Egy futás az esemény adatait `{{key}}` változóként olvassa a promptokban, szkriptekben és feltételekben.
 
-A `DomainEventBus` egy folyamaton belüli, szórásos publish/subscribe busz. A közzétevők a `publish(event)` metódust hívják; az előfizetők egy típusos `on<T>()` adatfolyamot fogyasztanak. Minden esemény implementálja a `DomainEvent` interfészt, és hordozza az `occurredAt` értéket.
+Amíg egy eseménytől indított futás még fut, ugyanaz az esemény nem indít második futást ugyanabból a folyamatból. A **Tér törölve**, **Tér archiválva** és **Környezeti folyamat kilépett** események nem hordoznak olyan adatot, amire illeszteni lehetne, ezért minden kézbesítés futást indít.
 
-**A busz a `cc_server` belsejében fut.** Minden közzétevő és minden élő előfizető ott él. Ezt a buszt egyetlen kliens sem látja — a szerver egy válogatott részhalmazt `notifications/*` JSON-RPC keretekként továbbít, előfizetőnként a munkaterületi tagság szerint szűrve.
+## Triggeresemények
 
-| Mérőszám | Darabszám |
+A választó címkéje az, amit a szerkesztő csomópontkönyvtára mutat; az eseménytípus az, amelyet a trigger tárol.
+
+### Pull requestek
+
+| Választó címke | Eseménytípus | Mikor aktiválódik | Változók | Beépített figyelő |
+| --- | --- | --- | --- | --- |
+| Külső PR megnyitva | `ExternalPrDetected` | Egy pull request, amelyet a kódhosztoló platformon nyitottak meg, nem a Control Centerből | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| PR közzétéve | `PullRequestPublished` | Egy pull request, amelyet a Control Centerből vagy egy ügynök nyitott | `pr_id`, `repo_owner`, `repo_name` | |
+| PR állapota változott | `PullRequestStatusChanged` | A pull request össze lett fésülve, le lett zárva, meg lett nyitva, újra lett nyitva vagy jóvá lett hagyva | `status`; `pr_id`, `repo_full_name`, `pr_number`, ha ismert | `release_notes` (`merged`-re szűrve) |
+| PR összefésülve | `PrMerged` | A pull request össze lett fésülve, nem lezárva vagy újra megnyitva | `pr_id`, `agent_id` | |
+| PR fejváltozott | `PrHeadChanged` | Új commitok kerülnek egy nyitott pull requestbe | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| Az áttekintés elavult | `ReviewBecameStale` | Az új commitok túllépik azt a commitot, amelyet egy befejezett MI-áttekintés olvasott | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
+
+A **PR állapota változott** az egyetlen eseményindító a szerkesztőben, amelynek van szűrője: a **Csak ha az állapot** alatt válasszon egy vagy több állapotot.
+
+### Jegyek
+
+| Választó címke | Eseménytípus | Mikor aktiválódik | Változók | Beépített figyelő |
+| --- | --- | --- | --- | --- |
+| Jegy létrehozva | `TicketCreated` | Jegy jön létre ebben a munkaterületen | `ticket_id` | |
+| Jegy állapota változott | `TicketStatusChanged` | Egy jegy állapotok között mozog | `ticket_id`, `from`, `to` | |
+| Jegy hozzárendelve | `TicketAssigned` | Egy jegy személyhez, ügynökhöz vagy csapathoz rendelődik | `ticket_id`, `ticket_title`; `ticket_body`, `ticket_url`, ha be van állítva | `ticket_to_pr` |
+| Jegy befejezve | `TicketCompleted` | Egy jegy sikeresen befejeződik | `ticket_id` | |
+| Jegy hibás | `TicketFailed` | Egy ügynökfuttatás meghiúsult, a jegy hibásként van megjelölve | `ticket_id`, `error_message` | |
+| Jegy megszakítva | `TicketCancelled` | A jegy megszakad, és nem folytatódik | `ticket_id` | |
+
+### Terek és üzenetek
+
+| Választó címke | Eseménytípus | Mikor aktiválódik | Változók | Beépített figyelő |
+| --- | --- | --- | --- | --- |
+| Üzenet érkezett | `MessageReceived` | Új üzenet érkezik egy térbe | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| Tér törölve | `SpaceDeleted` | Egy tér törlődik | `space_id` | `pr_merged_cleanup` |
+| Tér archiválva | `SpaceArchived` | Egy tér archiválódik | `space_id` | |
+| Tér előkészítése változott | `SpaceProvisioningChanged` | Egy tér munkafáinak beállítása elindul, befejeződik vagy meghiúsul | `space_id`, `status` | |
+
+### Környezetek
+
+| Választó címke | Eseménytípus | Mikor aktiválódik | Változók | Beépített figyelő |
+| --- | --- | --- | --- | --- |
+| Környezet állapota változott | `EnvironmentStatusChanged` | Egy tér környezete új állapotba lép | `space_id`, `environment_id`, `status` | |
+| Környezet kész | `EnvironmentReady` | Egy tér környezete elindult, és használható | `space_id`, `environment_id`; `url`, ha van címe | |
+| Környezet megsemmisítve | `EnvironmentDestroyed` | Egy tér környezete lebontásra kerül | `space_id`, `environment_id` | |
+| Környezeti folyamat kilépett | `EnvironmentProcessExited` | Egy környezet által futtatott folyamat kilép | `space_id`, `environment_id`, `component_id`, `exit_code` | |
+
+### Munkaterület
+
+| Választó címke | Eseménytípus | Mikor aktiválódik | Változók | Beépített figyelő |
+| --- | --- | --- | --- | --- |
+| Tároló hozzáadva | `RepoAdded` | Egy tároló kapcsolódik ehhez a munkaterülethez | `repo_id`, `repo_local_path`, `repo_name` (a másolat mappájának neve), `analyze_architecture` (mindig igaz) | `index_code` |
+| Képesség frissítve | `SkillUpdated` | Egy képesség telepítésre vagy frissítésre kerül | `slug`, `origin`, `computed_hash`; `scan_verdict`, ha átvizsgálták | `skill_analysis` |
+| Költségkeret-küszöb átlépve | `BudgetThresholdCrossed` | A munkaterület vagy egy ügynök költési korlátja átlépésre kerül | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| Megbeszélés felvétele leállt | `MeetingRecordingStopped` | Egy megbeszélés felvétele befejeződik | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
+
+## Egyéb indítások
+
+| Indítás | Változók |
 | --- | --- |
-| Konkrét eseményosztályok | 54 |
-| Forrásfájlok (`packages/cc_domain/lib/core/domain/events/`) | 14 (plusz `domain_event_bus.dart`) |
-| Absztrakt alaposztályok, amelyeket soha nem teszünk közzé közvetlenül | 1 (`TaskLifecycleEvent`, lezárt hierarchia) |
+| Kézi futtatás | A folyamat deklarált bemenetei a kulcsaik alatt. A **Tároló** bemenet beállítja a `repo_id`, `repo_local_path` és `repo_full_name` értékeket, továbbá a `repo_owner` és `repo_name` értékeket, ha a tárolónak van távoli forge-tárolója |
+| Ütemezés | `trigger_id`, `planned_at` (a futtatás esedékességének időpontja, ISO 8601) |
+| Webhook | `trigger_id`, `raw_body`; `payload` (a törzs dekódolva, ha JSON-objektum) és `eventAction` (ha a küldő megnevezi) |
 
-Az alábbi katalógus minden eseménye ebben az egy könyvtárban él; máshol nincs deklarált domainesemény.
+## Minden futtatás változói
 
-## Munkaterület-, ügynök- és repóesemények
-
-| Esemény | Payload | Akkor tüzel, amikor |
-| --- | --- | --- |
-| `WorkspaceCreated` | `workspaceId` | Létrejön a munkaterület |
-| `AgentRunCompleted` | `agentId`, `runId?`, `workspaceId?`, `conversationId?` | Az ügynök folyamatfolyama véget ér, mielőtt a végső állapot megíródna. Csak a PR-beszélgetés-hídhoz és az elemzéshez marad meg |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | A futtatás végső állapota megíródik; futtatásonként pontosan egyszer teszik közzé. Az `endReason` értéke `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` vagy `serverStopped`. Egy al-ügynök futtatása egyet sem tesz közzé |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | Egy cél véget ér, vagy egy személy átnézésére kezd várni |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | Egy ütemezés vagy figyelő véget ér (egyszer lefutott, lejárt, kimerítette a futtatásait vagy költségét, törölték, a célja véget ért, vagy a személye kilépett) |
-| `AgentAwaitingInput` | `workspaceId`, `kind`, `summary`, `spaceId?`, `conversationId?`, `agentId?`, `agentName?` | Egy ügynök elkezd egy emberre várni: jóváhagyásra, egy `ask_user` kérdés megválaszolására, vagy egy futás egy hitelesítő adat miatt áll (a `kind` értéke `approval`, `question` vagy `credential`) |
-| `RepoAdded` | `repoId`, `path`, `workspaceId` | Regisztrálnak egy repót; elindítja a háttérbeli kódindexelést |
-| `SkillUpdated` | `workspaceId`, `slug`, `origin`, `computedHash`, `scanVerdict?` | Telepítenek vagy frissítenek egy készséget, hordozva az ellátásilánc-vizsgálat ítéletét |
-
-## PR- és átnézési események
-
-Az első blokk magának a PR-nak az életciklusa. A második a **saját PR-ek figyelése**: jelzések egy olyan PR-ről, amelyet *Ön* nyitott meg; mindegyik hordozza a `forUserId` értéket, hogy a lekérdezés a szóban forgó személyhez irányíthassa őket, ne pedig szórva küldje.
-
-| Esemény | Payload | Akkor tüzel, amikor |
-| --- | --- | --- |
-| `PullRequestPublished` | `prId`, `workspaceId`, `repoOwner`, `repoName` | Az ügynök megnyit egy PR-t |
-| `PullRequestStatusChanged` | `status`, `workspaceId`, `prId?`, `repoFullName?`, `prNumber?` | A PR-t összefésülték/lecsukták/megnyitották/újranyitották/jóváhagyták |
-| `PrMerged` | `prId`, `workspaceId`, `agentId` | A PR össze van fésülve — egy szűk, csak az összefésülésre vonatkozó jelzés, amelyet elemzés és értesítések céljára tartunk meg |
-| `PrReviewRequested` | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle` | A GitHub a szerver felhasználójának átnézését kéri (értesítésfigyelő, `review_requested`) |
-| `PrMentioned` | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle` | A szerver felhasználóját megemlítik egy PR-ben (értesítésfigyelő, `mention`) |
-| `ExternalPrMerged` | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `mergedByLogin?` | Egy kívülről követett (nem ügynöki) PR összefésülése, amelyet a GitHub értesítésfigyelője észlel; a `prMerged` értesítési kategóriára képeződik le |
-| `ExternalPrDetected` | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `author`, `workspaceId?` | Lekérdezéssel talált, nem ügynöki PR — csak pipeline-hoz (az `external_pr_welcome` pipeline-t vezérli), nem kelt értesítést |
-| `PrHeadChanged` | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `previousHeadSha`, `headSha`, `workspaceId` | A PR head SHA-ja elmozdult — a szerző pusholt |
-| `ReviewBecameStale` | `workspaceId`, `spaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `reviewedHeadSha`, `headSha` | Egy befejezett MI-átnézés már nem azt a PR-t írja le, amelyet átnézett. Csak akkor indul, ha létezik átnézés a lecserélt commitra, így jelzés marad, nem pedig pushonkénti ping |
-
-### A saját PR-ek figyelése
-
-Mind a hat hordozza a `workspaceId`, a `repoOwner`, a `repoName`, a `prNumber` és a `prTitle` értéket, valamint egy opcionális `forUserId` mezőt.
-
-| Esemény | További payload | Akkor tüzel, amikor |
-| --- | --- | --- |
-| `PrMergeReadinessChanged` | `ready`, `reason` | Egy Ön által írt PR összefésülhetővé vált, vagy már nem az |
-| `PrReviewDecisionChanged` | `decision`, `reviewersRemaining`, `approverLogin?` | Egy átnéző jóváhagyott, módosítást kért, vagy elutasították a jóváhagyását |
-| `PrChecksStatusChanged` | `failing`, `failingCheckName?`, `failingCheckUrl?` | A CI elbukott, vagy helyreállt |
-| `PrCommentMentioned` | `commentId`, `authorLogin`, `bodyPreview`, `isReviewComment`, `threadId?`, `path?`, `line?` | Valaki megemlítette Önt egy PR-megjegyzésben vagy átnézési megjegyzésben |
-| `PrThreadReplied` | `commentId`, `authorLogin`, `bodyPreview`, `threadId?`, `path?`, `line?` | Valaki válaszolt egy olyan átnézési szálban, amelyben Ön benne van |
-| `PrThreadResolved` | `threadId`, `commentId?`, `path?`, `line?` | Valaki lezárt egy olyan átnézési szálat, amelyben Ön benne van |
-
-### A pull request-figyelő
-
-A nyitott pull request-lekérdező minden általa lekérdezett pull requestről közzéteszi, bárki írta is, az ügynökök `on:pr_*` figyelőihez. Mindhárom hordozza a `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `headRef` és `authorLogin` mezőt.
-
-| Esemény | További payload | Akkor tüzel, amikor |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | A pull request fejének minden ellenőrzése véget ért |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | A pull requestre átnézés érkezett, vagy új hozzászólások |
-| `PrWatchClosed` | `merged` | A pull requestet összevonták vagy lezárták |
-
-## Üzenetküldési események
-
-| Esemény | Payload | Akkor tüzel, amikor |
-| --- | --- | --- |
-| `MessageReceived` | `spaceId`, `messageId`, `senderName`, `contentPreview`, `isAgentMessage`, `workspaceId?`, `mentions`, `requestedByUserId?`, `senderUserId?` | Új üzenet érkezik |
-| `SpaceCreated` | `spaceId`, `workspaceId` | Létrejön a tér |
-| `SpaceDeleted` | `spaceId`, `workspaceId` | Törlik a teret |
-| `SpaceProvisioningChanged` | `workspaceId`, `spaceId`, `status`, `step?` | A tér munkaterülete provisionálásba kezd, elér egy lépést (repó klónozása, PR kicheckoutolása, ügynök beállítása), vagy kész/sikertelen állapotra billen — a csevegőhíd a feladatkártyáján meséli el |
-
-## Jegyesemények
-
-| Esemény | Payload | Akkor tüzel, amikor |
-| --- | --- | --- |
-| `TicketCreated` | `ticketId`, `workspaceId` | Létrejön a jegy |
-| `TicketAssigned` | `ticketId`, `ticketTitle`, `ticketBody?`, `ticketUrl?`, `assignedAgentId?`, `assigneeType`, `assignedTeamId?`, `workspaceId` | A jegyet hozzárendelik egy szereplőhöz vagy csapathoz |
-| `TicketCompleted` | `ticketId` | A munka befejeződik (végállapot) |
-| `TicketFailed` | `ticketId`, `errorMessage` | Az ügynök meghiúsul (végállapot) |
-| `TicketCancelled` | `ticketId` | A jegyet megszakítják (végállapot) |
-| `TicketStatusChanged` | `ticketId`, `workspaceId`, `from`, `to` | Bármely állapotváltozás |
-| `TicketReassigned` | `ticketId`, `workspaceId`, `fromAgentId?`, `toAgentId?` | A jegyet újrahozzárendelik |
-| `TicketDetailsUpdated` | `ticketId`, `workspaceId` | A cím, a leírás vagy a prioritás megváltozik |
-
-## Feladat-életciklus-események
-
-Az egységes feladat-életciklus-adatfolyam — egyetlen indított ügynökfuttatás, amelyet a futásnapló-azonosítója szerint kulcsolunk. Minden esemény hordozza a `taskId`, a feladatonként monoton `seq`, a `workspaceId?`, az `agentId?` értéket és egy `phase` mezőt; az alábbi sorok csak a további mezőket sorolják fel.
-
-| Esemény | Payload | Akkor tüzel, amikor |
-| --- | --- | --- |
-| `TaskDispatched` | — | A feladatot végrehajtásra átadják egy háttérrendszernek |
-| `TaskRunning` | — | A feladat elkezdett kimenetet előállítani |
-| `TaskWaitingLocalDirectory` | `lockedPath`, `holderTaskId?` | A feladat parkol — egy másik feladat birtokolja a szükséges, lemezen lévő elérésiút-zárat |
-| `TaskProgress` | `note?` | Futás közbeni előrehaladási ellenőrzési pont |
-| `TaskMessage` | `messageType`, `content` | Adatfolyamban érkező üzenet (text/thinking/tool_use/tool_result/error); a `progress` fázis alatt jelentve |
-| `TaskCompleted` | `summary?` | A feladat sikeresen befejeződött |
-| `TaskFailed` | `errorMessage` | A feladat hibával fejeződött be |
-| `TaskCancelled` | — | A feladatot a befejezés előtt megszakították |
-
-A `TaskPhase` felsorolásnak van egy `queued` tagja is, de várakozó eseményt semmi sem tesz közzé — nincs `TaskQueued` osztály. Egy feladat első megfigyelhető kerete a `TaskDispatched`.
-
-## Pipeline-események
-
-| Esemény | Payload | Akkor tüzel, amikor |
-| --- | --- | --- |
-| `PipelineRunCompleted` | `workspaceId`, `pipelineRunId`, `templateId` | A futtatás befejeződik |
-| `PipelineRunCancelled` | `workspaceId`, `pipelineRunId`, `templateId` | A futtatást megszakítják (a felhasználó vagy a rendszer) — szándékos leállítás, nem hiba |
-| `PipelineRunFailed` | `workspaceId`, `pipelineRunId`, `templateId`, `errorMessage` | A futtatás meghiúsul |
-
-Csak a végállapot-átmenetek kerülnek közzétételre. Nincs `PipelineRunStarted`, és nincs lépésenkénti esemény: egy lépés előrehaladása a futtatás saját soraiból és az általa indított ügynök feladat-életciklus-adatfolyamából jut el a kliensekhez, nem a buszon keresztül.
-
-## Megfigyelhetőségi események
-
-| Esemény | Payload | Akkor tüzel, amikor |
-| --- | --- | --- |
-| `ActivityLogged` | `id`, `actorType`, `actorId?`, `action`, `entityType`, `entityId?`, `details?`, `workspaceId?`, `runId?` | Létrejön egy auditnapló-bejegyzés |
-| `BudgetThresholdCrossed` | `scopeType`, `scopeId`, `spentMicros`, `budgetMicros`, `isHardStop` | A költés meghaladja a küszöböt |
-
-## Identitás- és tagsági események
-
-| Esemény | Payload | Akkor tüzel, amikor |
-| --- | --- | --- |
-| `WorkspaceMemberAdded` | `workspaceId`, `userId`, `role` | Egy felhasználó csatlakozik egy munkaterülethez (meghívó beváltása vagy adminisztrátori hozzáadás) |
-| `WorkspaceMemberRemoved` | `workspaceId`, `userId` | Egy tagot eltávolítanak — az adott felhasználó munkaterületre szűkített élő munkameneteinek azonnal újra kell ellenőrizniük a hozzáférést |
-| `WorkspaceMemberRoleChanged` | `workspaceId`, `userId`, `role` | Egy tag szerepköre megváltozik |
-
-A buszon a teljes identitásfelület a tagság. A felhasználók létrehozása és az eszközvisszavonás megtörténik, de nem domaineseményként kerül közzétételre — a visszavonást közvetlenül az élő munkameneteken kényszerítjük ki, nem a buszon keresztül vezetjük.
-
-## Naptár- és megbeszéléssemények
-
-| Esemény | Payload | Akkor tüzel, amikor |
-| --- | --- | --- |
-| `CalendarAuthExpired` | `workspaceId`, `accountEmail` | Egy csatlakoztatott fiók OAuth-frissítő tokenje véglegesen érvénytelen (leválasztási epizódonként egyszer kerül közzétételre) |
-| `MeetingStartingSoon` | `workspaceId`, `eventId`, `title`, `startTime`, `meetingUrl?` | Egy naptáresemény a beállított előzetes értesítési ablakon belül kezdődik |
-| `MeetingRecordingStopped` | `workspaceId`, `meetingId`, `title`, `userNotes`, `transcript`, `summaryInstructions?` | Egy megbeszélésfelvétel befejeződik, és elindítja a beépített `meeting_summary` pipeline-t |
-
-## Állomásesemények
-
-| Esemény | Payload | Akkor tüzel, amikor |
-| --- | --- | --- |
-| `RigClosedEvent` | `workspaceId`, `rigId`, `reason` | Egy állomás eltűnt, a lezárási okával együtt; a fogyasztók csak a `backendFailure` esetén cselekszenek — minden más ok kért, vagy egy `RigReaped` esemény kíséri |
-| `RigControlChanged` | `workspaceId`, `rigId`, `controller?` | Egy ember kizárólagos vezérlést vett át egy állomás fölött, vagy visszaadta azt (elengedéskor a `controller` null — az esemény nem rögzíti, ki engedte el) |
-| `RigReaped` | `workspaceId`, `rigId`, `reason`, `agentId?` | A rendszer visszaszerezte a gépet: tétlenség, TTL vagy memórianyomás miatti kilakoltatás (a jelentett érték `idleTimeout`), a vezérlő ügynökkel együtt |
-
-Egy állomás **megnyitása** nem esemény. Az indítás befejeződik, és az állomás sora kész állapotra billen; semmi sem kerül közzétételre, így nincs `RigOpened`, amelyre elő lehetne fizetni.
-
-## Aldomainek, amelyeknél egyáltalán nincsenek események
-
-Több alrendszer, amely kívülről eseményvezéreltnek látszik, valójában nem az. Azért soroljuk fel őket itt, mert a hiányuk olyan tervezési döntés, amelyet érdemes ismerni, mielőtt hookot kezdene keresni:
-
-| Aldomain | Hogyan mozog helyette az állapot |
+| Változó | Leírás |
 | --- | --- |
-| Memória | A `propose_fact` és társai írnak és visszatérnek; az előhívás olvas. Semmi sem tesz közzé tényt vagy ütközést |
-| Orchestráció | A javaslat, annak jóváhagyása és a generált pipeline-futtatás sorok és RPC-hívások |
-| Tervdokumentumok | A `submit_plan` ír egy revíziót; a jóváhagyás orchestrációt hoz létre. Egyik sem kerül bejelentésre |
-| Artefaktumok | A `publish_artifact` / `revise_artifact` közvetlenül írja a revíziókat |
-| Jóváhagyások | Az eszkalációt a jóváhagyási munkafolyamat-szolgáltatás kezeli |
-| Jegyszinkronizáció | A szolgáltatói koordinátor az előbbi jegyeseményekre fizet elő; a bejövő webhookok közvetlenül kerülnek alkalmazásra |
-| Naptárfrissítés | Egy szinkronizálás felvesz vagy frissít eseményeket, és a kliens újraolvassa őket; nincs frissítési szórás |
+| `workspace_id` | A munkaterület, amelyben a folyamat fut |
+| `pipeline_run_id` | Ez a futtatás |
+| `step_id` | Az a lépés, amely olvassa |
+| `requested_by_user_id` | Az a tag, aki elindította a futtatást; hiányzik, ha eseményt, ütemezés vagy webhook indította |
 
-## Előfizetők
+Minden lépés az eredményét a saját **Kimeneti kulcs** alatt is megírja, amelyet a későbbi lépések ugyanúgy olvasnak. A szerkesztő **Változó beszúrása** listája mutatja, hogy egy lépés az adott ponton a gráfban mit olvashat.
 
-Az alábbi előfizetők mindegyike a `runCcServer` belsejében jön létre (vagy egy olyan szolgáltatásban, amelyet az épít fel). Nincs kliensoldali előfizető.
+## Egyéb események
 
-| Előfizető | Az általa fogyasztott események |
+Ezek az események értesítik az embereket, felébresztik az ügynököket vagy frissítik az alkalmazást, de nem indíthatnak folyamatot.
+
+| Terület | Események |
 | --- | --- |
-| `WorkspaceSeeder` | `WorkspaceCreated` |
-| Kezdő kiértékelési csomag elvetése (soron belüli) | `WorkspaceCreated` |
-| Csevegőtér-provisionálás (soron belüli) | `SpaceCreated` |
-| `PipelineTriggerDispatcher` | Minden `DomainEvent`; minden engedélyezett eseményindító a saját típusára szűr |
-| `SubPipelineResumeListener` | `PipelineRunCompleted`, `PipelineRunFailed` |
-| `PipelineCostRollupListener` | `AgentRunSettled`   |
-| `BudgetEvaluationListener` | `AgentRunSettled`   |
-| `MeetingSummaryReconciler` | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` (csak `meeting_summary` futtatások esetén) |
-| `PipelineStepResumeListener` | `AgentRunSettled`   |
-| `AgentRunTaskCompleter` | `AgentRunSettled`   |
-| `GoalSupervisor` | `AgentRunSettled` — eldönti a cél következő lépését |
-| `CheckerDispatchListener` | `AgentRunSettled` — ébresztésként sorba állítja az ellenőrzőt; kihagyja a célszakaszokat és átnézéseket |
-| `TeamRoutingService` | `AgentRunSettled`, `TicketAssigned`   |
-| `WakeQueueService` | `AgentRunSettled` — kézbesíti azokat az ébresztéseket, amelyek a futtatás végére vártak |
-| `WakeRuleService` | `AgentRunSettled` (magát ütemező ciklusok), `GoalSettled` (egy cél ütemezéseit lezárja), `PrWatch*`, `EnvironmentProcessExited`, `EnvironmentReady`, jegyek és pipeline-futtatások végei (figyelők), `WorkspaceMemberRemoved` (lezárja annak a személynek az ütemezéseit) |
-| `PeerAskService` | `AgentRunSettled` — lezárja azokat a kérdéseket, amelyeket az ügynökök egymásnak tettek fel, és felébreszti a kérdezőt |
-| `LimitParkService` | `AgentRunSettled` a `usageLimit`-tel — a szolgáltató visszaállására vár |
-| `ImprovementReviewService` | `GoalSettled` (egy ellenőrzött cél) és `AgentRunSettled` — sorba állítja a fejlesztési átnézést, és olvassa annak eredményét |
-| Pipeline-célú lépés (`goal.pursue`) | `GoalSettled`, `AgentRunSettled`, `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` — folytatja a lépést, terheli az orchestrációt, és követi a pipeline-futtatást |
-| `OrchestrationRunListener` | `PipelineRunCancelled`, `PipelineRunFailed` |
-| `MultiVendorTicketSyncCoordinator` | `TicketCreated`, `TicketAssigned`, `TicketReassigned`, `TicketStatusChanged`, `TicketDetailsUpdated` |
-| `WorktreeGcListener` | `TicketCompleted`, `TicketCancelled`, `SpaceDeleted`, `PrMerged`, `PullRequestStatusChanged` |
-| `ChatBridgeService` | `MessageReceived`, `SpaceProvisioningChanged` |
-| `ActivityLogPersister` | `ActivityLogged` |
-| `RigEventListener` | `RigControlChanged`, `RigReaped`, `RigClosedEvent` — közérthető értesítést injektál a vezérlő ügynök irányítási sávjára |
-| `StaleReviewWatcher` | `PrHeadChanged` — csak akkor tesz közzé `ReviewBecameStale` eseményt, ha létezik befejezett átnézés a lecserélt commitra |
-| `GitHubPrConversationBridge` | `AgentRunCompleted` — kimenő PR-beszélgetés-válaszok |
-| `NotificationFeedRecorder` | Az alábbi huszonkét értesítési osztályba tartozó eseményt |
-| `RemoteEventForwarder` | Ugyanezt a huszonkettőt, valamint a `TicketReassigned` eseményt és minden `TaskLifecycleEvent` eseményt. A három tagsági esemény csak érvényteleníti a munkaterületenkénti tagsági gyorsítótárát; keretként nem kerülnek továbbításra |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved` — eldobja az adott felhasználó csatolt munkaterület-előfizetéseit; a socket nyitva marad |
-
-A `TicketAssigned` audit- és értesítési jelzés, valamint pipeline-eseményindító. Az ügynökhöz rendelés tulajdonjogot rögzít, és nem indít futtatást — nincs jegy-diszpécser. A csapathoz rendelés (beállított `assignedTeamId`) a kivétel: a `TeamRoutingService` elindítja a csapatvezetőt.
-
-Az élő toastok az alábbi wire-frame-ekből érkeznek.
-
-## Az értesítések leképezése
-
-A szerveren a `NotificationFeedRecorder` és a `RemoteEventForwarder` alakítja ezeket az eseményeket `notifications/*` wire-frame-ekké (`notification_wire.dart`). A kliensen az `RpcNotificationMapper` → `mapNotificationFrame` alakít egy keretet `AppNotification` értékké.
-
-Pontosan **tizenhét** értesítési kategória van. Több esemény egynél több wire-metódusra képeződik le, mert a keret az élt hordozza (meghiúsult vagy helyreállt), míg a kategória a kérdést („mit tesz a CI?”).
-
-| Kategória | Forrásesemény | Wire-metódus |
-| --- | --- | --- |
-| `newMessage` | `MessageReceived` | `notifications/message_received` (Önt említi) |
-| `agentRunCompleted` | `MessageReceived`   | `notifications/message_received` (`is_agent_message`, Önt nem említi) |
-| `agentAwaitingInput`   | `AgentAwaitingInput`      | `notifications/agent_awaiting_input`                                   |
-| `ticketAssigned` | `TicketAssigned` | `notifications/ticket_assigned` |
-| `ticketStatusChanged` | `TicketStatusChanged` | `notifications/ticket_status_changed` |
-| `pullRequestPublished` | `PullRequestPublished` | `notifications/pr_published` |
-| `prMerged` | `PrMerged` | `notifications/pr_merged` |
-| `prMerged` | `ExternalPrMerged` | `notifications/external_pr_merged` |
-| `prMentioned` | `PrMentioned` | `notifications/pr_mentioned` |
-| `prMentioned` | `PrCommentMentioned` | `notifications/pr_comment_mentioned` |
-| `reviewRequested` | `PrReviewRequested` | `notifications/pr_review_requested` |
-| `reviewStale` | `ReviewBecameStale` | `notifications/review_stale` |
-| `prMergeReadiness` | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked` |
-| `prReviewDecision` | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus` | `PrChecksStatusChanged` | `notifications/pr_checks_failed` / `pr_checks_recovered` |
-| `prThreadActivity` | `PrThreadReplied` | `notifications/pr_thread_replied` |
-| `prThreadActivity` | `PrThreadResolved` | `notifications/pr_thread_resolved` |
-| `meetingStartsSoon` | `MeetingStartingSoon` | `notifications/meeting_starting_soon` |
-| `calendarAuthExpired` | `CalendarAuthExpired` | `notifications/calendar_auth_expired` |
-| `rigStatusChanged` | `RigControlChanged` | `notifications/rig_control_changed` |
-| `rigStatusChanged` | `RigReaped` | `notifications/rig_reaped` |
-| `rigStatusChanged` | `RigClosedEvent` | `notifications/rig_closed` |
-
-Az állomás átvételéről szóló keretet nem kézbesítjük vissza annak, aki átvette a kormányt, az elengedés szűretlen (az esemény nem rögzíti, ki engedte el), és csak egy `backendFailure` lezárás állít elő `rig_closed` keretet — a többi ok vagy kért, vagy már lefedi a begyűjtési keret.
-
-Az `AgentAwaitingInput` eseményt az `AgentAwaitingInputPublisher` teszi közzé, amely új bejegyzéseket keresve figyeli a jóváhagyások és a hitelesítőadat-blokkolások nyilvántartásait, az egyes `ask_user` kérdésekről pedig az `AgentQuestionService` értesíti. Egy várakozás egy esemény; amikor a várakozás véget ér, semmi sem kerül közzétételre.
-
-Az öt saját PR-höz tartozó kategória hordozza a `forUserId` értéket, így azok a szerzőhöz jutnak el, nem a munkaterület minden tagjához.
-
-Öt keret a hosszú futású munkához, mindegyik ahhoz a személyhez címezve, akit érint (`for_user_id`): `notifications/goal_settled` (a `GoalSettled`-ből), `notifications/wake_rule_ended` (a `WakeRuleEnded`-ből), `notifications/improvement_proposed`, `notifications/pipeline_run_held` (egy pipeline-futtatás, amelyet az orchestrációja költségplafonjánál visszatartottak) és `notifications/waiting_digest` (naponta egyszer: mi vár egy személyre). Mindegyik hordozza a `notification_kind` mezőt: a `notify` az `agentRunCompleted`-re, a `question` és a `review` az `agentAwaitingInput`-ra képződik le. Minden értesítő keret mostantól hordozza a `notification_kind` mezőt, és a `quiet: true` jelzésű keret (egy véget ért ütemezés, egy véget ért cél) toast, hang vagy hangos push nélkül kerül az értesítési központba.
-
-A `RemoteEventForwarder` ezenfelül továbbítja a `TicketReassigned` eseményt `notifications/ticket_reassigned` néven, és minden `TaskLifecycleEvent` eseményt `notifications/task_<phase>` néven. Egyik sem képeződik le értesítési kategóriára — élő felületet vezérelnek, nem az értesítési központot. A tagsági események nem kerülnek továbbításra keretként: érvénytelenítik a továbbító gyorsítótárát, a munkamenet-gazdák pedig eldobják az eltávolított tag munkaterület-előfizetéseit.
+| Ügynökfuttatások | `AgentRunSettled` (a futtatás végleges állapota egyszer íródik ki futtatásonként, a befejezés okával: `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` vagy `serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, valamint a feladat életciklus-eseményei (`TaskDispatched`, `TaskRunning`, `TaskWaitingLocalDirectory`, `TaskProgress`, `TaskMessage`, `TaskCompleted`, `TaskFailed`, `TaskCancelled`) |
+| Célok és ütemezések | `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest` |
+| Pull requestek | `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`; a saját pull requestjeinél `PrMergeReadinessChanged`, `PrReviewDecisionChanged`, `PrChecksStatusChanged`, `PrCommentMentioned`, `PrThreadReplied`, `PrThreadResolved`; az ügynökök pull request-figyelőinél `PrWatchChecksSettled`, `PrWatchReviewActivity`, `PrWatchClosed` |
+| Folyamatok | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled`, `PipelineRunHeld` (a szervezés költségplafonjánál visszatartva), `PipelineNotificationRequested` (egy **Értesítés küldése** lépés) |
+| Jegyek | `TicketReassigned`, `TicketDetailsUpdated` |
+| Terek és dokumentumok | `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged` |
+| Munkaterület és tagok | `WorkspaceCreated`, `WorkspaceRestored`, `ImportedAuthorityAccepted`, `WorkspaceMemberAdded`, `WorkspaceMemberRemoved`, `WorkspaceMemberRoleChanged`, `UserProfileChanged`, `ActivityLogged` |
+| Naptár | `CalendarAuthExpired`, `MeetingStartingSoon` |
+| Rigek | `RigControlChanged` (egy személy átvette vagy elengedte az irányítást), `RigReaped` (a rendszer visszavette egy tétlen vagy lejárt gépet), `RigClosedEvent` (egy rig megszűnt) |
 
 ## Lásd még
 
-- [Domainesemények](/hu-HU/kezikonyv/fogalmak/domainesemenyek/)
-- [Pipeline-eseményindítók](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-esemenyinditok/)
+- [Pipeline-eseményindítók beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-esemenyinditok/)
+- [Pipeline-ok](/hu-HU/kezikonyv/fogalmak/pipeline-ok/)
+- [Folyamatlépések](/hu-HU/kezikonyv/referencia/pipeline-lepesek/)
 - [Értesítések](/hu-HU/kezikonyv/gyakorlati-utmutatok/ertesitesek/)

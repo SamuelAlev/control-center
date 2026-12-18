@@ -2,15 +2,10 @@
 title: Skonfiguruj integrację Linear
 description: Zaloguj się do Linear, połącz automatyzację Linear obszaru roboczego i wybierz Linear jako dostawcę zgłoszeń dla nowych zgłoszeń.
 slug: pl-PL/podrecznik/poradniki/integracja-linear
-sourceHash: 659da2b1cb60ad87223fb94f802f79ef5c61598b
+sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
 ---
 
-Linear ma w Control Center dwie tożsamości i obie są logowaniem w przeglądarce:
-Twoją, do tego, co robisz Ty, oraz aplikację Control Center obszaru roboczego,
-do tego, co robią agenci i pipeline'y. Zgłoszenia, projekty, powiązania,
-współpracownicy, delegowanie i przypisywanie działają na własnej bazie danych
-Control Center i nie wymagają żadnej zewnętrznej usługi — zobacz
-[Twórz i zarządzaj zgłoszeniami](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/).
+Linear ma w Control Center dwie tożsamości i obie są logowaniem w przeglądarce: Twoją, do tego, co robisz Ty, oraz aplikację Control Center obszaru roboczego, do tego, co robią agenci i pipeline'y. Nie potrzebujesz żadnej z nich do zgłoszeń przechowywanych w samym Control Center; zobacz [Twórz i zarządzaj zgłoszeniami](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/).
 
 ## Wymagania wstępne
 
@@ -26,9 +21,7 @@ Control Center i nie wymagają żadnej zewnętrznej usługi — zobacz
 1. Przejdź do **Ustawienia → Obszar roboczy → Integracje** i znajdź kartę **Zgłoszenia**
 2. Ustaw **Dostawca zgłoszeń** na **Linear**
 
-Zgłoszenia tworzone od tego momentu dostają znacznik `provider: linear`.
-**Lokalnie** trzyma zgłoszenia we własnej bazie danych tego serwera i ukrywa
-wiersze Linear: nie ma się do czego uwierzytelniać.
+Zgłoszenia, które tworzysz od tej chwili, są zgłoszeniami Linear. **Lokalnie** trzyma zgłoszenia we własnej bazie danych tego serwera i ukrywa wiersze Linear. Jira i ClickUp są na liście, ale jeszcze niedostępne.
 
 ## Zaloguj się do Linear
 
@@ -59,17 +52,11 @@ człowiek.
 Wiersz pokazuje wtedy „Połączono z _Twoim obszarem roboczym Linear_”. Połączyć
 go lub rozłączyć mogą tylko administratorzy obszaru roboczego.
 
-Do sandboxa agenta nie trafia żadne poświadczenie Linear: agenci zapisują
-zgłoszenia przez własne narzędzia Control Center, które najpierw pytają regułę
-**Zapis do zewnętrznego trackera**.
+Agenci zapisują zgłoszenia przez własne narzędzia Control Center, które najpierw pytają o regułę **Zapis do zewnętrznego trackera**.
 
 ## Zarejestruj własną aplikację Linear
 
-Użyj własnej aplikacji, gdy wybrano **Użyj własnych aplikacji**. Aplikacja serwera
-obowiązuje tylko wtedy: przy aplikacjach Control Center albo własnym Connect Connect
-obsługuje każdą ścieżkę, także Linear, a aplikacja serwera i klucz API usługi pozostają
-zapisane, ale nieużywane. Obszar roboczy na własnych aplikacjach
-([poniżej](#daj-jednemu-obszarowi-roboczemu-własną-aplikację-linear)) używa zamiast tego własnej aplikacji, niezależnie od trybu serwera.
+Używaj własnej aplikacji, gdy wybrałeś **Użyj własnych aplikacji**; w Connect aplikacja serwera i klucz API usługi pozostają zapisane, ale nieużywane.
 
 1. Utwórz aplikację OAuth na
    [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
@@ -80,9 +67,7 @@ zapisane, ale nieużywane. Obszar roboczy na własnych aplikacjach
    `<server origin>/oauth/linear_app/callback`
 3. Wklej **Identyfikator klienta** w bloku Linear
 
-Nie ma sekretu klienta: serwer loguje się przez PKCE. Tokeny odświeżania Linear
-wygasają po 30 dniach nieużywania, więc serwer raz dziennie odświeża każde
-logowanie do Linear starsze niż 20 dni.
+Nie ma sekretu klienta: serwer loguje się przez PKCE.
 
 Ten sam blok przyjmuje opcjonalny **Klucz API usługi**. To własne poświadczenie
 serwera do Linear dla automatyzacji w obszarach roboczych, które nie połączyły
@@ -107,7 +92,7 @@ klienta, Linear jest w tym obszarze roboczym wyłączony, a karta mówi, czego b
 Jej klucz API usługi jest używany tylko tutaj; bez niego synchronizacja wymaga
 **Połącz Linear na potrzeby automatyzacji**.
 
-**Użyj własnych aplikacji** obejmuje od razu wszystkich dostawców: GitHub, Kalendarz Google i wyszukiwanie GIF działają także wyłącznie na aplikacjach obszaru roboczego, każde ustawione obok swojego dostawcy na tej samej stronie. Przełączenie aplikacji logowania obszaru roboczego albo zmiana identyfikatora klienta obszaru roboczego wylogowuje wszystkich członków obszaru roboczego z Linear i rozłącza ich automatyzację. Logują się ponownie przez nową aplikację. Zapisane pola pozostają, gdy obszar roboczy wraca do innego wyboru, ale są używane tylko przy **Użyj własnych aplikacji**. Sekrety są tylko do zapisu: karta pokazuje jedynie, czy któryś jest zapisany. Inne obszary robocze na serwerze nie są zmieniane.
+Zmiana aplikacji logowania obszaru roboczego albo identyfikatora klienta obszaru roboczego wylogowuje wszystkich członków tego obszaru z Linear i odłącza jego automatyzację. Logują się ponownie przez nową aplikację.
 
 ## Rozwiązywanie problemów
 
@@ -133,7 +118,6 @@ z innym serwerem Control Center.
 
 - [Twórz i zarządzaj zgłoszeniami](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/)
 - [Skonfiguruj integrację GitHub](/pl-PL/podrecznik/poradniki/integracja-github/)
-- [Zarządzaj kluczami API](/pl-PL/podrecznik/poradniki/klucze-api/)
 
 ## Powiązane koncepcje
 

@@ -157,6 +157,9 @@ Future<PrInlineCommentsController> _controller(
   // first value land before anything is written.
   container.listen(prDetailProvider(_prRef), (_, _) {}, fireImmediately: true);
   await container.read(prDetailProvider(_prRef).future);
+  // Listened to as the pull request's page does: with nothing unsent, the
+  // controller lives only as long as something follows it.
+  container.listen(prInlineCommentsControllerProvider(_prRef), (_, _) {});
   return container.read(prInlineCommentsControllerProvider(_prRef).notifier);
 }
 
@@ -491,6 +494,46 @@ void main() {
         ),
         throwsA(isA<StateError>()),
       );
+    });
+
+    test('leaving the page keeps a controller only while a comment is '
+        'unsent', () async {
+      final container = _container(_RecordingRepository(_log()));
+      final provider = prInlineCommentsControllerProvider(_prRef);
+      // The head lands first: its arrival rebuilds the controller.
+      final detail = container.listen(
+        prDetailProvider(_prRef),
+        (_, _) {},
+        fireImmediately: true,
+      );
+      await container.read(prDetailProvider(_prRef).future);
+      final page = container.listen(provider, (_, _) {});
+      detail.close();
+      final ctl = container.read(provider.notifier);
+      ctl.create(
+        filePath: 'lib/a.dart',
+        line: 4,
+        side: 'RIGHT',
+        kind: PrInlineThreadKind.comment,
+        originalCode: 'x',
+        suggestedCode: '',
+        authorBody: 'queued for the review',
+        batched: true,
+      );
+
+      page.close();
+      await container.pump();
+      // The written comment survives the page that held it.
+      expect(container.exists(provider), isTrue);
+      expect(
+        container.read(provider.notifier).pendingReviewThreads,
+        hasLength(1),
+      );
+
+      // With nothing unsent it goes, and its PR detail subscription with it.
+      container.read(provider.notifier).discardPendingReview();
+      await container.pump();
+      expect(container.exists(provider), isFalse);
     });
 
     test('canPost is false without a connected pull request', () {

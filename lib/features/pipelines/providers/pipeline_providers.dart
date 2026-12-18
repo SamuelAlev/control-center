@@ -8,12 +8,11 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_history.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigger_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/node_type_library.dart';
-import 'package:collection/collection.dart';
 import 'package:control_center/core/providers/analytics_providers.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/di/demo_providers.dart';
@@ -43,12 +42,12 @@ final pipelineRunHistoryReaderProvider = Provider<PipelineRunHistoryReader>(
   (ref) => RpcPipelineRunRepository(ref.watch(rpcClientProvider)),
 );
 
-/// The [PipelineTemplateRepository] the UI reads/writes through — RPC-backed
+/// The [PipelineRepository] the UI reads/writes through — RPC-backed
 /// (see [pipelineRunRepositoryProvider]). Save-time schema validation lives on
 /// the server-side write path.
-final pipelineTemplateRepositoryProvider = Provider<PipelineTemplateRepository>(
+final pipelineRepositoryProvider = Provider<PipelineRepository>(
   (ref) {
-    return RpcPipelineTemplateRepository(ref.watch(rpcClientProvider));
+    return RpcPipelineRepository(ref.watch(rpcClientProvider));
   },
 );
 
@@ -87,13 +86,29 @@ final pipelineEngineProvider = Provider<PipelineEnginePort>(
   ),
 );
 
-/// Watches every persisted template in `workspaceId`, built-ins first.
-final pipelineTemplatesProvider = StreamProvider.autoDispose
+/// Watches every persisted pipeline in `workspaceId`, built-ins first.
+final pipelinesProvider = StreamProvider.autoDispose
     .family<List<PipelineDefinition>, String>((ref, workspaceId) {
       return ref
-          .watch(pipelineTemplateRepositoryProvider)
+          .watch(pipelineRepositoryProvider)
           .watchForWorkspace(workspaceId);
     });
+
+/// The pipelines a sub-pipeline step of the pipeline `pipelineId` may run:
+/// the workspace's, without that pipeline (a pipeline cannot call itself).
+/// Empty until the pipelines load.
+final callablePipelinesProvider = Provider.autoDispose
+    .family<
+      List<PipelineDefinition>,
+      ({String workspaceId, String pipelineId})
+    >(
+      (ref, of) => [
+        for (final p
+            in ref.watch(pipelinesProvider(of.workspaceId)).value ??
+                const <PipelineDefinition>[])
+          if (p.pipelineId != of.pipelineId) p,
+      ],
+    );
 
 /// Watches all pipeline runs for a specific workspace.
 final workspacePipelineRunsProvider = StreamProvider.autoDispose
@@ -226,7 +241,7 @@ final pipelineRunAgentLogsProvider = StreamProvider.autoDispose
     });
 
 /// Per-step cost (in micro-dollars) for a pipeline run, rolled up from the agent
-/// run logs each step dispatched and keyed by the template step id. Live: it
+/// run logs each step dispatched and keyed by the pipeline step id. Live: it
 /// follows [pipelineRunAgentLogsProvider], so a running step's cost moves as
 /// its agents spend. A step's total covers every firing of it, superseded
 /// tries included: a retry does not refund what the failed try cost. Empty
@@ -266,23 +281,23 @@ final pipelineTriggersForWorkspaceProvider = StreamProvider.autoDispose
           .watchForWorkspace(workspaceId);
     });
 
-/// The enabled templates in `workspaceId` that can be started by hand — i.e.
+/// The enabled pipelines in `workspaceId` that can be started by hand — i.e.
 /// those that are enabled AND have an enabled `manual` trigger. Drives the run
-/// page's pipeline picker. Sorted by name. Combines the templates and triggers
+/// page's pipeline picker. Sorted by name. Combines the pipelines and triggers
 /// streams so it reacts to either changing.
 final manuallyRunnablePipelinesProvider =
     Provider.family<AsyncValue<List<PipelineDefinition>>, String>((
       ref,
       workspaceId,
     ) {
-      final templatesAsync = ref.watch(pipelineTemplatesProvider(workspaceId));
+      final pipelinesAsync = ref.watch(pipelinesProvider(workspaceId));
       final triggersAsync = ref.watch(
         pipelineTriggersForWorkspaceProvider(workspaceId),
       );
-      if (templatesAsync.hasError) {
+      if (pipelinesAsync.hasError) {
         return AsyncValue.error(
-          templatesAsync.error!,
-          templatesAsync.stackTrace!,
+          pipelinesAsync.error!,
+          pipelinesAsync.stackTrace!,
         );
       }
       if (triggersAsync.hasError) {
@@ -291,44 +306,25 @@ final manuallyRunnablePipelinesProvider =
           triggersAsync.stackTrace!,
         );
       }
-      final templates = templatesAsync.value;
+      final pipelines = pipelinesAsync.value;
       final triggers = triggersAsync.value;
-      if (templates == null || triggers == null) {
+      if (pipelines == null || triggers == null) {
         return const AsyncValue.loading();
       }
-      final manualTemplateIds = triggers
+      final manualPipelineIds = triggers
           .where(
             (t) => t.enabled && t.eventType == PipelineTrigger.manualEventType,
           )
-          .map((t) => t.templateId)
+          .map((t) => t.pipelineId)
           .toSet();
       final runnable =
-          templates
+          pipelines
               .where(
-                (t) => t.isEnabled && manualTemplateIds.contains(t.templateId),
+                (t) => t.isEnabled && manualPipelineIds.contains(t.pipelineId),
               )
               .toList()
             ..sort(
               (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
             );
       return AsyncValue.data(runnable);
-    });
-
-/// The `manual` trigger for a single template, or null if the template is not
-/// manually runnable. Used by the editor's "allow manual run" toggle.
-final manualTriggerForTemplateProvider =
-    Provider.family<
-      AsyncValue<PipelineTrigger?>,
-      ({String workspaceId, String templateId})
-    >((ref, args) {
-      final triggersAsync = ref.watch(
-        pipelineTriggersForWorkspaceProvider(args.workspaceId),
-      );
-      return triggersAsync.whenData(
-        (triggers) => triggers.firstWhereOrNull(
-          (t) =>
-              t.templateId == args.templateId &&
-              t.eventType == PipelineTrigger.manualEventType,
-        ),
-      );
     });

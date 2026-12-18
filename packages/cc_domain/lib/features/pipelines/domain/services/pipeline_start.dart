@@ -1,4 +1,5 @@
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_input.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
@@ -36,7 +37,7 @@ List<PipelineStepDefinition> pipelineTriggerSteps(PipelineDefinition def) => [
 
 /// The graph node a run with [triggerEventType] should enter.
 ///
-/// A template with one trigger step (built-ins, unexpanded drafts) always
+/// A pipeline with one trigger step (built-ins, unexpanded drafts) always
 /// returns that node, so a missing extra does not break existing graphs. With
 /// several trigger nodes, the extra (or a leftover `id == 'trigger'`) selects
 /// the start; a miss falls back to the first trigger so a run still launches
@@ -48,7 +49,7 @@ PipelineStepDefinition pipelineStartStep(
   final starts = pipelineTriggerSteps(def);
   if (starts.isEmpty) {
     throw StateError(
-      'PipelineDefinition "${def.templateId}" has no trigger step',
+      'PipelineDefinition "${def.pipelineId}" has no trigger step',
     );
   }
   if (starts.length == 1) {
@@ -92,7 +93,7 @@ List<PipelineTrigger> sortPipelineTriggers(Iterable<PipelineTrigger> triggers) {
 /// [syncPipelineTriggerSteps] expands onto [rows].
 ///
 /// That expansion keeps the graph's meaning and is redone on every load, so
-/// it is not an edit. Every built-in template has this shape until it is first
+/// it is not an edit. Every built-in pipeline has this shape until it is first
 /// saved.
 bool pipelineHasSharedTriggerEntry(
   PipelineDefinition def,
@@ -103,7 +104,7 @@ bool pipelineHasSharedTriggerEntry(
 
 /// Makes trigger *rows* and trigger *graph nodes* 1:1.
 ///
-/// A template seeded with one hidden `id: 'trigger'` entry has every
+/// A pipeline seeded with one hidden `id: 'trigger'` entry has every
 /// [PipelineTrigger] row painted as a proxy of it. Expanding that node into one
 /// step per row copies each outbound edge onto **every** row (separate
 /// [StepTrigger]s, so they OR) — that is the seeded meaning: any of those
@@ -348,4 +349,39 @@ PipelineStepDefinition _stripSources(
     x: step.x,
     y: step.y,
   );
+}
+
+/// The required [inputs] a run started by hand with [payload] leaves unfilled.
+///
+/// The same rule the run form applies before it lets a person start, so a
+/// start that does not come from the form (an agent's tool, another client)
+/// is held to it too: a step that reads an input nobody gave fails on the
+/// unresolved placeholder, long after the start looked fine. A `repo` input
+/// is filled by the keys picking a repository writes (`repo_id` or
+/// `repo_full_name`), not by its own key; a toggle is always filled.
+List<PipelineInput> missingRequiredPipelineInputs(
+  List<PipelineInput> inputs,
+  Map<String, dynamic>? payload,
+) {
+  bool filled(Object? value) => switch (value) {
+    null => false,
+    final String s => s.trim().isNotEmpty,
+    _ => true,
+  };
+  return [
+    for (final input in inputs)
+      if (input.required &&
+          !switch (input.type) {
+            PipelineInputType.boolean => true,
+            PipelineInputType.repo =>
+              filled(payload?['repo_id']) || filled(payload?['repo_full_name']),
+            PipelineInputType.number => switch (payload?[input.key]) {
+              num _ => true,
+              final String s => num.tryParse(s.trim()) != null,
+              _ => false,
+            },
+            _ => filled(payload?[input.key]),
+          })
+        input,
+  ];
 }

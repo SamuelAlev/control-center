@@ -1,258 +1,107 @@
 ---
 title: Eventos de dominio
-description: Catálogo completo de los 54 eventos de dominio, sus cargas útiles y los suscriptores del lado del servidor que los consumen.
+description: Cada evento de dominio, cuáles pueden iniciar un pipeline y las variables que cada disparador entrega a una ejecución.
 slug: es-MX/manual/referencia/eventos-de-dominio
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## Bus de eventos
+Algo que ocurre en Control Center (una pull request que se fusiona, un ticket que se asigna, un entorno que queda listo) se publica como evento de dominio. Veinticuatro de ellos pueden iniciar un pipeline mediante un disparador de evento; ningún otro puede. Una ejecución lee los datos del evento como variables `{{key}}` en prompts, scripts y condiciones.
 
-El `DomainEventBus` es un bus de publicación/suscripción con difusión y en proceso. Quien publica llama a `publish(event)`; quien se suscribe consume un flujo tipado `on<T>()`. Todos los eventos implementan `DomainEvent` y llevan `occurredAt`.
+Mientras una ejecución que inició un evento sigue en marcha, el mismo evento de nuevo no inicia una segunda ejecución de ese pipeline. **Espacio eliminado**, **Espacio archivado** y **Proceso del entorno finalizado** no llevan nada con lo que coincidir, así que cada entrega inicia una ejecución.
 
-**El bus se ejecuta dentro de `cc_server`.** Tanto quien publica como quien está suscrito en vivo residen ahí. Ningún cliente ve este bus: el servidor reenvía un subconjunto seleccionado como tramas JSON-RPC `notifications/*`, filtradas por suscriptor según la pertenencia al espacio de trabajo.
+## Eventos disparadores
 
-| Medida                                                      | Cantidad                                            |
-| ----------------------------------------------------------- | --------------------------------------------- |
-| Clases de evento concretas                                  | 54                                          |
-| Archivos de origen (`packages/cc_domain/lib/core/domain/events/`) | 14 (más `domain_event_bus.dart`)     |
-| Bases abstractas que nunca se publican directamente         | 1 (`TaskLifecycleEvent`, una jerarquía sellada) |
+La etiqueta del selector es lo que muestra la biblioteca de nodos del editor; el tipo de evento es lo que se guarda en el disparador.
 
-Todos los eventos del catálogo de abajo viven en ese único directorio; no hay eventos de dominio declarados en ningún otro lugar.
+### Pull requests
 
-## Eventos de espacios de trabajo, agentes y repos
+| Etiqueta del selector | Tipo de evento | Se dispara cuando | Variables | Listener integrado |
+| --- | --- | --- | --- | --- |
+| PR externa abierta | `ExternalPrDetected` | Una PR abierta en el host de código, no desde Control Center | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| PR publicada | `PullRequestPublished` | Una PR abierta desde Control Center o por un agente | `pr_id`, `repo_owner`, `repo_name` | |
+| Estado de la PR cambiado | `PullRequestStatusChanged` | La PR se fusiona, se cierra, se abre, se reabre o se aprueba | `status`; `pr_id`, `repo_full_name`, `pr_number` cuando se conozcan | `release_notes` (filtrado a `merged`) |
+| PR fusionada | `PrMerged` | La PR se fusiona; no se cierra ni se reabre | `pr_id`, `agent_id` | |
+| Head de la PR cambiado | `PrHeadChanged` | Se suben commits nuevos a una PR abierta | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| Revisión desactualizada | `ReviewBecameStale` | Los commits nuevos dejan la PR por delante del commit que leyó una revisión de IA terminada | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
 
-| Evento              | Carga útil                                             | Se emite cuando                                         |
-| ------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| `WorkspaceCreated`  | `workspaceId`                                          | Se crea un espacio de trabajo                           |
-| `AgentRunCompleted` | `agentId`, `runId?`, `workspaceId?`, `conversationId?` | El flujo del proceso del agente termina, antes de que se escriba el estado final. Se conserva solo para el puente de conversaciones de PR y la analítica |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | Se escribe el estado final de una ejecución; se publica exactamente una vez por ejecución. `endReason` es `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` o `serverStopped`. La ejecución de un subagente no publica ningún evento |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | Un objetivo termina, o empieza a esperar la revisión de una persona |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | Una programación o una vigilancia termina (se disparó su única vez, caducó, agotó sus ejecuciones o su costo, se canceló, su objetivo terminó o su persona salió) |
-| `AgentAwaitingInput` | `workspaceId`, `kind`, `summary`, `spaceId?`, `conversationId?`, `agentId?`, `agentName?` | Un agente empieza a esperar a una persona: una aprobación, una pregunta `ask_user` o una ejecución detenida por una credencial (`kind` es `approval`, `question` o `credential`) |
-| `RepoAdded`         | `repoId`, `path`, `workspaceId`                        | Se registra un repo; activa la indexación de código en segundo plano |
-| `SkillUpdated`      | `workspaceId`, `slug`, `origin`, `computedHash`, `scanVerdict?` | Se instala o actualiza una skill, con su veredicto del análisis de cadena de suministro |
+**Estado de la PR cambiado** es el único disparador de evento con filtro en el editor: elija uno o más estados en **Solo cuando el estado es**.
 
-## Eventos de PR y revisión
+### Tickets
 
-El primer bloque es el ciclo de vida propio de la PR. El segundo es el **seguimiento de PRs propias**: señales sobre una PR que *tú* abriste, cada una con `forUserId` para que el sondeo pueda dirigirlas a la persona a la que conciernen en lugar de difundirlas a todos.
+| Etiqueta del selector | Tipo de evento | Se dispara cuando | Variables | Listener integrado |
+| --- | --- | --- | --- | --- |
+| Ticket creado | `TicketCreated` | Se crea un ticket en este espacio de trabajo | `ticket_id` | |
+| Estado del ticket cambiado | `TicketStatusChanged` | Un ticket pasa entre estados | `ticket_id`, `from`, `to` | |
+| Ticket asignado | `TicketAssigned` | Se asigna un ticket a una persona, un agente o un equipo | `ticket_id`, `ticket_title`; `ticket_body`, `ticket_url` cuando estén definidos | `ticket_to_pr` |
+| Ticket completado | `TicketCompleted` | Un ticket termina con éxito | `ticket_id` | |
+| Ticket fallido | `TicketFailed` | Una ejecución de agente falló y el ticket se marca como fallido | `ticket_id`, `error_message` | |
+| Ticket cancelado | `TicketCancelled` | Un ticket se cancela y no continúa | `ticket_id` | |
 
-| Evento                     | Carga útil                                                               | Se emite cuando                                                                                                                     |
-| -------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `PullRequestPublished`     | `prId`, `workspaceId`, `repoOwner`, `repoName`                           | Un agente abre una PR                                                                                                               |
-| `PullRequestStatusChanged` | `status`, `workspaceId`, `prId?`, `repoFullName?`, `prNumber?`           | La PR se fusiona, se cierra, se abre, se reabre o se aprueba                                                                        |
-| `PrMerged`                 | `prId`, `workspaceId`, `agentId`                                         | La PR se fusiona: una señal acotada, solo de fusión, que se conserva para analíticas y notificaciones                               |
-| `PrReviewRequested`        | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | GitHub solicita la revisión del usuario del servidor (sondeo de notificaciones, `review_requested`)                                 |
-| `PrMentioned`              | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | Se menciona al usuario del servidor en una PR (sondeo de notificaciones, `mention`)                                                 |
-| `ExternalPrMerged`         | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `mergedByLogin?` | Se fusiona una PR de seguimiento externo (que no es de un agente), detectada por el sondeo de notificaciones de GitHub; se asigna a la categoría de notificación `prMerged` |
-| `ExternalPrDetected`       | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `author`, `workspaceId?` | PR que no es de un agente, encontrada mediante sondeo: solo para pipelines (impulsa `external_pr_welcome`), no genera ninguna notificación |
-| `PrHeadChanged`            | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `previousHeadSha`, `headSha`, `workspaceId` | El SHA de cabeza de la PR cambió: el autor hizo push                                            |
-| `ReviewBecameStale`        | `workspaceId`, `spaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `reviewedHeadSha`, `headSha` | Una revisión de IA terminada ya no describe la PR que revisó. Solo se emite cuando existe una revisión para el commit reemplazado, así que sigue siendo una señal y no un aviso por cada push |
+### Espacios y mensajes
 
-### El seguimiento de PRs propias
+| Etiqueta del selector | Tipo de evento | Se dispara cuando | Variables | Listener integrado |
+| --- | --- | --- | --- | --- |
+| Mensaje recibido | `MessageReceived` | Llega un mensaje nuevo a un espacio | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| Espacio eliminado | `SpaceDeleted` | Se elimina un espacio | `space_id` | `pr_merged_cleanup` |
+| Espacio archivado | `SpaceArchived` | Se archiva un espacio | `space_id` | |
+| Aprovisionamiento del espacio cambiado | `SpaceProvisioningChanged` | La preparación de los worktrees de un espacio inicia, termina o falla | `space_id`, `status` | |
 
-Las seis llevan `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle` y un `forUserId` opcional.
+### Entornos
 
-| Evento                    | Carga útil adicional                                                                 | Se emite cuando                                                               |
-| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `PrMergeReadinessChanged` | `ready`, `reason`                                                                    | Una PR de tu autoría pasó a ser fusionable o dejó de serlo                    |
-| `PrReviewDecisionChanged` | `decision`, `reviewersRemaining`, `approverLogin?`                                   | Un revisor aprobó, solicitó cambios o se descartó una aprobación              |
-| `PrChecksStatusChanged`   | `failing`, `failingCheckName?`, `failingCheckUrl?`                                   | La CI se puso en rojo o se recuperó                                           |
-| `PrCommentMentioned`      | `commentId`, `authorLogin`, `bodyPreview`, `isReviewComment`, `threadId?`, `path?`, `line?` | Alguien te mencionó en un comentario de PR o de revisión                |
-| `PrThreadReplied`         | `commentId`, `authorLogin`, `bodyPreview`, `threadId?`, `path?`, `line?`             | Alguien respondió en un hilo de revisión en el que participas                 |
-| `PrThreadResolved`        | `threadId`, `commentId?`, `path?`, `line?`                                           | Alguien resolvió un hilo de revisión en el que participas                     |
+| Etiqueta del selector | Tipo de evento | Se dispara cuando | Variables | Listener integrado |
+| --- | --- | --- | --- | --- |
+| Estado del entorno cambiado | `EnvironmentStatusChanged` | Un entorno de espacio pasa a un nuevo estado | `space_id`, `environment_id`, `status` | |
+| Entorno listo | `EnvironmentReady` | Un entorno de espacio se inició y se puede usar | `space_id`, `environment_id`; `url` cuando tiene una dirección | |
+| Entorno destruido | `EnvironmentDestroyed` | Se desmantela un entorno de espacio | `space_id`, `environment_id` | |
+| Proceso del entorno terminado | `EnvironmentProcessExited` | Termina un proceso ejecutado por un entorno | `space_id`, `environment_id`, `component_id`, `exit_code` | |
 
-### La vigilancia de pull requests
+### Espacio de trabajo
 
-Lo publica el sondeador de pull requests abiertos, para cada pull request que sondea, sin importar quién lo escribió, para las vigilancias `on:pr_*` de los agentes. Las tres llevan `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `headRef` y `authorLogin`.
+| Etiqueta del selector | Tipo de evento | Se dispara cuando | Variables | Listener integrado |
+| --- | --- | --- | --- | --- |
+| Repositorio agregado | `RepoAdded` | Se vincula un repositorio a este espacio de trabajo | `repo_id`, `repo_local_path`, `repo_name` (el nombre de la carpeta de la copia local), `analyze_architecture` (siempre verdadero) | `index_code` |
+| Skill actualizada | `SkillUpdated` | Se instala o actualiza una skill | `slug`, `origin`, `computed_hash`; `scan_verdict` cuando se analiza | `skill_analysis` |
+| Umbral de presupuesto superado | `BudgetThresholdCrossed` | Se supera el límite de gasto de un espacio de trabajo o de un agente | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| Grabación de reunión detenida | `MeetingRecordingStopped` | Termina una grabación de reunión | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
 
-| Evento | Carga útil adicional | Se emite cuando |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | Terminó cada comprobación de la cabeza del pull request |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | El pull request recibió una revisión o comentarios nuevos |
-| `PrWatchClosed` | `merged` | El pull request se fusionó o se cerró |
+## Otros inicios
 
-## Eventos de mensajería
+| Iniciar | Variables |
+| --- | --- |
+| Ejecución manual | Las entradas declaradas del pipeline, bajo sus claves. Una entrada **Repositorio** establece `repo_id`, `repo_local_path` y `repo_full_name`, además de `repo_owner` y `repo_name` cuando el repositorio tiene un remoto en el host de código |
+| Programación | `trigger_id`, `planned_at` (cuándo debía ejecutarse la ejecución, en ISO 8601) |
+| Webhook | `trigger_id`, `raw_body`; `payload` (el cuerpo decodificado, cuando es un objeto JSON) y `eventAction` (cuando el remitente lo indica) |
 
-| Evento                     | Carga útil                                                                                                                 | Se emite cuando                                                                                                                                                                             |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageReceived`          | `spaceId`, `messageId`, `senderName`, `contentPreview`, `isAgentMessage`, `workspaceId?`, `mentions`, `requestedByUserId?`, `senderUserId?` | Llega un mensaje nuevo                                                                                                                                                      |
-| `SpaceCreated`             | `spaceId`, `workspaceId`                                                                                                   | Se crea un espacio                                                                                                                                                                          |
-| `SpaceDeleted`             | `spaceId`, `workspaceId`                                                                                                   | Se elimina un espacio                                                                                                                                                                       |
-| `SpaceProvisioningChanged` | `workspaceId`, `spaceId`, `status`, `step?`                                                                                | El espacio de trabajo del espacio entra en aprovisionamiento, alcanza un paso (clonar un repo, hacer checkout de una PR, configurar un agente) o pasa a listo/fallido: el puente de chat lo narra en su tarjeta de tarea |
+## Variables que tiene cada ejecución
 
-## Eventos de tickets
+| Variable | Descripción |
+| --- | --- |
+| `workspace_id` | El espacio de trabajo donde se ejecuta el pipeline |
+| `pipeline_run_id` | Esta ejecución |
+| `step_id` | El paso que la lee |
+| `requested_by_user_id` | El miembro que inició la ejecución; no aparece cuando la inició un evento, una programación o un webhook |
 
-| Evento                 | Carga útil                                                                                                                   | Se emite cuando                         |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `TicketCreated`        | `ticketId`, `workspaceId`                                                                                                    | Se crea un ticket                       |
-| `TicketAssigned`       | `ticketId`, `ticketTitle`, `ticketBody?`, `ticketUrl?`, `assignedAgentId?`, `assigneeType`, `assignedTeamId?`, `workspaceId` | Ticket asignado a un principal o a un equipo |
-| `TicketCompleted`      | `ticketId`                                                                                                                   | El trabajo termina (terminal)           |
-| `TicketFailed`         | `ticketId`, `errorMessage`                                                                                                   | El agente falla (terminal)              |
-| `TicketCancelled`      | `ticketId`                                                                                                                   | Ticket cancelado (terminal)             |
-| `TicketStatusChanged`  | `ticketId`, `workspaceId`, `from`, `to`                                                                                      | Cualquier cambio de estado              |
-| `TicketReassigned`     | `ticketId`, `workspaceId`, `fromAgentId?`, `toAgentId?`                                                                      | Ticket reasignado                       |
-| `TicketDetailsUpdated` | `ticketId`, `workspaceId`                                                                                                    | Cambian el título, la descripción o la prioridad |
+Cada paso también escribe su resultado bajo su propia **Clave de salida**, que los pasos posteriores leen de la misma forma. La lista **Insertar una variable** del editor muestra lo que un paso puede leer en ese punto del grafo.
 
-## Eventos del ciclo de vida de tareas
+## Otros eventos
 
-El flujo unificado del ciclo de vida de las tareas: una ejecución de agente despachada, identificada por el id de su registro de ejecución. Cada evento lleva `taskId`, un `seq` monótono por tarea, `workspaceId?`, `agentId?` y una `phase`; las filas de abajo enumeran solo los campos adicionales.
+Estos eventos notifican a personas, despiertan agentes o actualizan la app, pero no pueden iniciar un pipeline.
 
-| Evento                      | Carga útil                    | Se emite cuando                                                                                  |
-| --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `TaskDispatched`            | —                             | La tarea se entrega a un backend para su ejecución                                               |
-| `TaskRunning`               | —                             | La tarea empezó a producir salida                                                                |
-| `TaskWaitingLocalDirectory` | `lockedPath`, `holderTaskId?` | Tarea en espera: otra tarea posee el bloqueo de la ruta en disco que necesita                    |
-| `TaskProgress`              | `note?`                       | Punto de control de progreso a mitad de la ejecución                                             |
-| `TaskMessage`               | `messageType`, `content`      | Mensaje transmitido (text/thinking/tool_use/tool_result/error); se reporta bajo la fase `progress` |
-| `TaskCompleted`             | `summary?`                    | La tarea terminó correctamente                                                                   |
-| `TaskFailed`                | `errorMessage`                | La tarea terminó con un error                                                                    |
-| `TaskCancelled`             | —                             | La tarea se canceló antes de completarse                                                         |
-
-La enumeración `TaskPhase` también tiene un miembro `queued`, pero nada publica un evento de cola: no existe la clase `TaskQueued`. La primera trama observable de una tarea es `TaskDispatched`.
-
-## Eventos de pipelines
-
-| Evento                 | Carga útil                                    | Se emite cuando                                                             |
-| ---------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
-| `PipelineRunCompleted` | `workspaceId`, `pipelineRunId`, `templateId`  | La ejecución termina                                                        |
-| `PipelineRunCancelled` | `workspaceId`, `pipelineRunId`, `templateId`  | La ejecución se cancela (por el usuario o el sistema): una detención deliberada, no un error |
-| `PipelineRunFailed`    | `workspaceId`, `pipelineRunId`, `templateId`, `errorMessage` | La ejecución falla                                           |
-
-Solo se publican las transiciones terminales. No existe `PipelineRunStarted` ni ningún evento por paso: el progreso de un paso llega a los clientes a través de las filas de la propia ejecución y del flujo del ciclo de vida de tareas del agente que haya despachado, no a través del bus.
-
-## Eventos de observabilidad
-
-| Evento                   | Carga útil                                                                                               | Se emite cuando           |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `ActivityLogged`         | `id`, `actorType`, `actorId?`, `action`, `entityType`, `entityId?`, `details?`, `workspaceId?`, `runId?` | Se crea una entrada del registro de auditoría |
-| `BudgetThresholdCrossed` | `scopeType`, `scopeId`, `spentMicros`, `budgetMicros`, `isHardStop`                                        | El gasto supera el umbral |
-
-## Eventos de identidad y pertenencia
-
-| Evento                       | Carga útil                      | Se emite cuando                                                                                           |
-| ---------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `WorkspaceMemberAdded`       | `workspaceId`, `userId`, `role` | Un usuario se une a un espacio de trabajo (canje de invitación o alta por un administrador)               |
-| `WorkspaceMemberRemoved`     | `workspaceId`, `userId`         | Se elimina a un miembro: las sesiones activas de ese usuario en el espacio de trabajo deben volver a comprobar el acceso de inmediato |
-| `WorkspaceMemberRoleChanged` | `workspaceId`, `userId`, `role` | Cambia el rol de un miembro                                                                               |
-
-La pertenencia es toda la superficie de identidad en el bus. La creación de usuarios y la revocación de dispositivos ocurren, pero no se publican como eventos de dominio: la revocación se aplica directamente contra las sesiones activas en lugar de canalizarse por el bus.
-
-## Eventos de calendario y reuniones
-
-| Evento                    | Carga útil                                                                             | Se emite cuando                                                                                             |
-| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `CalendarAuthExpired`     | `workspaceId`, `accountEmail`                                                          | El token de refresco de OAuth de una cuenta conectada queda permanentemente inválido (se publica una vez por cada episodio de desconexión) |
-| `MeetingStartingSoon`     | `workspaceId`, `eventId`, `title`, `startTime`, `meetingUrl?`                          | Un evento de calendario está por comenzar dentro de la ventana de anticipación configurada                  |
-| `MeetingRecordingStopped` | `workspaceId`, `meetingId`, `title`, `userNotes`, `transcript`, `summaryInstructions?` | Una grabación de reunión termina y activa el pipeline integrado `meeting_summary`                            |
-
-## Eventos de rigs
-
-| Evento              | Carga útil                                    | Se emite cuando                                                                                                                  |
-| ------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `RigClosedEvent`    | `workspaceId`, `rigId`, `reason`              | Un rig desapareció, con su motivo de cierre; los consumidores solo actúan ante `backendFailure`: cualquier otro motivo es solicitado o viene acompañado de un `RigReaped` |
-| `RigControlChanged` | `workspaceId`, `rigId`, `controller?`         | Una persona tomó el control exclusivo de un rig o lo devolvió (`controller` es nulo al liberarlo: el evento no registra quién lo soltó) |
-| `RigReaped`         | `workspaceId`, `rigId`, `reason`, `agentId?`  | El sistema recuperó una máquina: inactividad, TTL o expulsión por presión de memoria (reportado como `idleTimeout`), junto con el agente que la dirigía |
-
-La **apertura** de un rig no es un evento. El arranque termina y la fila del rig pasa a listo; no se publica nada, así que no hay ningún `RigOpened` al que suscribirse.
-
-## Subdominios sin ningún evento
-
-Varios subsistemas que desde fuera parecen basados en eventos no lo están. Se enumeran aquí porque su ausencia es una decisión de diseño que conviene conocer antes de salir a buscar un enganche:
-
-| Subdominio          | Cómo se mueve el estado en su lugar                                                                     |
-| ------------------- | --------------------------------------------------------------------------------------------------------- |
-| Memoria             | `propose_fact` y compañía escriben y devuelven; la recuperación lee. Nada se publica ante un hecho o un conflicto |
-| Orquestación        | La propuesta, su aprobación y la ejecución de pipeline generada son filas y llamadas RPC                |
-| Documentos de plan  | `submit_plan` escribe una revisión; la aprobación materializa una orquestación. Ninguna de las dos se anuncia |
-| Artefactos          | `publish_artifact` / `revise_artifact` escriben revisiones directamente                                  |
-| Aprobaciones        | La escalada se maneja dentro del servicio de flujo de trabajo de aprobaciones                            |
-| Sincronización de tickets | El coordinador de proveedores se suscribe a los eventos de tickets de arriba; los webhooks entrantes se aplican directamente |
-| Actualización del calendario | Una sincronización hace upsert de los eventos y el cliente vuelve a leer; no hay ninguna difusión de actualización |
-
-## Suscriptores
-
-Todos los suscriptores de abajo se construyen dentro de `runCcServer` (o de un servicio que este crea). No hay ningún suscriptor del lado del cliente.
-
-| Suscriptor                          | Eventos que consume                                                                                  |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `WorkspaceSeeder`                   | `WorkspaceCreated`                                                                                   |
-| Sembrado de la suite de evaluación inicial (en línea) | `WorkspaceCreated`                                                                  |
-| Aprovisionamiento del espacio de chat (en línea) | `SpaceCreated`                                                                            |
-| `PipelineTriggerDispatcher`         | Todos los `DomainEvent`; cada disparador habilitado filtra por su propio tipo                        |
-| `SubPipelineResumeListener`         | `PipelineRunCompleted`, `PipelineRunFailed`                                                          |
-| `PipelineCostRollupListener`        | `AgentRunSettled`                                                                                    |
-| `BudgetEvaluationListener`          | `AgentRunSettled`                                                                                    |
-| `MeetingSummaryReconciler`          | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` (solo ejecuciones de `meeting_summary`) |
-| `PipelineStepResumeListener`        | `AgentRunSettled`                                                                                    |
-| `AgentRunTaskCompleter`             | `AgentRunSettled`                                                                                    |
-| `GoalSupervisor`                    | `AgentRunSettled` — decide el siguiente paso del objetivo                                            |
-| `CheckerDispatchListener`           | `AgentRunSettled` — pone al verificador en cola como reactivación; omite los segmentos y revisiones de objetivos |
-| `TeamRoutingService`                | `AgentRunSettled`, `TicketAssigned`                                                                  |
-| `WakeQueueService` | `AgentRunSettled` — entrega las reactivaciones que esperaban a que terminara la ejecución |
-| `WakeRuleService` | `AgentRunSettled` (bucles autoplanificados), `GoalSettled` (termina las programaciones de un objetivo), `PrWatch*`, `EnvironmentProcessExited`, `EnvironmentReady`, finales de ticket y de ejecución de pipeline (vigilancias), `WorkspaceMemberRemoved` (termina las programaciones de esa persona) |
-| `PeerAskService` | `AgentRunSettled` — resuelve las preguntas que los agentes se hicieron entre sí y reactiva a quien preguntó |
-| `LimitParkService` | `AgentRunSettled` con `usageLimit` — espera el restablecimiento del proveedor |
-| `ImprovementReviewService` | `GoalSettled` (un objetivo verificado) y `AgentRunSettled` — pone en cola la revisión de mejoras y lee su resultado |
-| Paso de objetivo de pipeline (`goal.pursue`) | `GoalSettled`, `AgentRunSettled`, `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` — reanuda el paso, carga el costo a la orquestación y sigue la ejecución del pipeline |
-| `OrchestrationRunListener`          | `PipelineRunCancelled`, `PipelineRunFailed`                                                          |
-| `MultiVendorTicketSyncCoordinator`  | `TicketCreated`, `TicketAssigned`, `TicketReassigned`, `TicketStatusChanged`, `TicketDetailsUpdated` |
-| `WorktreeGcListener`                | `TicketCompleted`, `TicketCancelled`, `SpaceDeleted`, `PrMerged`, `PullRequestStatusChanged`         |
-| `ChatBridgeService`                 | `MessageReceived`, `SpaceProvisioningChanged`                                                        |
-| `ActivityLogPersister`              | `ActivityLogged`                                                                                     |
-| `RigEventListener`                  | `RigControlChanged`, `RigReaped`, `RigClosedEvent`: inyecta un aviso en lenguaje sencillo en el canal de dirección del agente que la conduce |
-| `StaleReviewWatcher`                | `PrHeadChanged`: publica `ReviewBecameStale` solo cuando existe una revisión terminada para el commit reemplazado |
-| `GitHubPrConversationBridge`        | `AgentRunCompleted`: respuestas salientes en conversaciones de PR                                    |
-| `NotificationFeedRecorder`          | Los veintidós eventos de clase de notificación que aparecen abajo                                     |
-| `RemoteEventForwarder`              | Esos veintidós más `TicketReassigned` y todos los `TaskLifecycleEvent`. Los tres eventos de pertenencia solo invalidan su caché de pertenencia por espacio de trabajo; no se reenvían como tramas |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved`: descarta las suscripciones a espacios de trabajo que ese usuario tenía conectadas; el socket permanece abierto |
-
-`TicketAssigned` es una señal de auditoría y notificación, y un disparador de pipeline. La asignación a un agente registra la propiedad y no inicia ninguna ejecución: no hay ningún despachador de tickets. La asignación a un equipo (`assignedTeamId` definido) es la excepción: `TeamRoutingService` despacha al líder del equipo.
-
-Los avisos en vivo provienen de las tramas que se describen abajo.
-
-## Asignación de notificaciones
-
-En el servidor, `NotificationFeedRecorder` y `RemoteEventForwarder` convierten estos eventos en tramas `notifications/*` (`notification_wire.dart`). En el cliente, `RpcNotificationMapper` → `mapNotificationFrame` convierte una trama en una `AppNotification`.
-
-Hay exactamente **diecisiete** categorías de notificación. Varios eventos se asignan a más de un método de la trama, porque la trama lleva el matiz (falló o se recuperó) mientras que la categoría lleva la pregunta («¿qué está haciendo la CI?»).
-
-| Categoría              | Evento de origen          | Método de la trama                                                      |
-| ---------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| `newMessage`           | `MessageReceived`         | `notifications/message_received` (te menciona)                         |
-| `agentRunCompleted`    | `MessageReceived`         | `notifications/message_received` (`is_agent_message`, sin mencionarte) |
-| `agentAwaitingInput`   | `AgentAwaitingInput`      | `notifications/agent_awaiting_input`                                   |
-| `ticketAssigned`       | `TicketAssigned`          | `notifications/ticket_assigned`                                        |
-| `ticketStatusChanged`  | `TicketStatusChanged`     | `notifications/ticket_status_changed`                                  |
-| `pullRequestPublished` | `PullRequestPublished`    | `notifications/pr_published`                                           |
-| `prMerged`             | `PrMerged`                | `notifications/pr_merged`                                              |
-| `prMerged`             | `ExternalPrMerged`        | `notifications/external_pr_merged`                                     |
-| `prMentioned`          | `PrMentioned`             | `notifications/pr_mentioned`                                           |
-| `prMentioned`          | `PrCommentMentioned`      | `notifications/pr_comment_mentioned`                                   |
-| `reviewRequested`      | `PrReviewRequested`       | `notifications/pr_review_requested`                                    |
-| `reviewStale`          | `ReviewBecameStale`       | `notifications/review_stale`                                           |
-| `prMergeReadiness`     | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked`                 |
-| `prReviewDecision`     | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus`       | `PrChecksStatusChanged`   | `notifications/pr_checks_failed` / `pr_checks_recovered`               |
-| `prThreadActivity`     | `PrThreadReplied`         | `notifications/pr_thread_replied`                                      |
-| `prThreadActivity`     | `PrThreadResolved`        | `notifications/pr_thread_resolved`                                     |
-| `meetingStartsSoon`    | `MeetingStartingSoon`     | `notifications/meeting_starting_soon`                                  |
-| `calendarAuthExpired`  | `CalendarAuthExpired`     | `notifications/calendar_auth_expired`                                  |
-| `rigStatusChanged`     | `RigControlChanged`       | `notifications/rig_control_changed`                                    |
-| `rigStatusChanged`     | `RigReaped`               | `notifications/rig_reaped`                                             |
-| `rigStatusChanged`     | `RigClosedEvent`          | `notifications/rig_closed`                                             |
-
-La trama de toma de control de un rig no se entrega de vuelta a quien tomó el control, una liberación no se filtra (el evento no registra quién lo soltó) y solo un cierre por `backendFailure` produce una trama `rig_closed`: los demás motivos o son solicitados o ya están cubiertos por la trama de recuperación.
-
-`AgentAwaitingInput` lo publica `AgentAwaitingInputPublisher`, que vigila los registros de aprobaciones y de bloqueos de credenciales en busca de entradas nuevas y al que `AgentQuestionService` avisa de cada pregunta `ask_user`. Una espera es un evento; cuando la espera termina, no se publica nada.
-
-Las cinco categorías de PRs propias llevan `forUserId`, así que llegan al autor en lugar de a todos los del espacio de trabajo.
-
-Cinco marcos para el trabajo de larga duración, cada uno dirigido a la persona a quien concierne (`for_user_id`): `notifications/goal_settled` (de `GoalSettled`), `notifications/wake_rule_ended` (de `WakeRuleEnded`), `notifications/improvement_proposed`, `notifications/pipeline_run_held` (una ejecución de pipeline retenida en el tope de costo de su orquestación) y `notifications/waiting_digest` (una vez al día, lo que espera a una persona). Cada uno lleva `notification_kind`: `notify` corresponde a `agentRunCompleted`, `question` y `review` a `agentAwaitingInput`. Todo marco que notifica lleva ahora `notification_kind`, y un marco con `quiet: true` (una programación que terminó, un objetivo que terminó) llega al centro de notificaciones sin toast, sonido ni push ruidoso.
-
-`RemoteEventForwarder` además reenvía `TicketReassigned` como `notifications/ticket_reassigned` y todos los `TaskLifecycleEvent` como `notifications/task_<phase>`. Ninguno se asigna a una categoría de notificación: impulsan la interfaz en vivo, no el centro de notificaciones. Los eventos de pertenencia no se reenvían como tramas: invalidan la caché del reenviador y los hosts de sesión descartan las suscripciones a espacios de trabajo del miembro eliminado.
+| Área | Eventos |
+| --- | --- |
+| Ejecuciones de agente | `AgentRunSettled` (se escribe el estado final de una ejecución, una vez por ejecución, con un motivo de fin: `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` o `serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, y los eventos del ciclo de vida de las tareas (`TaskDispatched`, `TaskRunning`, `TaskWaitingLocalDirectory`, `TaskProgress`, `TaskMessage`, `TaskCompleted`, `TaskFailed`, `TaskCancelled`) |
+| Objetivos y programaciones | `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest` |
+| PR | `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`; para las PR de autoría propia, `PrMergeReadinessChanged`, `PrReviewDecisionChanged`, `PrChecksStatusChanged`, `PrCommentMentioned`, `PrThreadReplied`, `PrThreadResolved`; para los seguimientos de PR de los agentes, `PrWatchChecksSettled`, `PrWatchReviewActivity`, `PrWatchClosed` |
+| Pipelines | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled`, `PipelineRunHeld` (retenida en el límite de costo de su orquestación), `PipelineNotificationRequested` (un paso **Enviar notificación**) |
+| Tickets | `TicketReassigned`, `TicketDetailsUpdated` |
+| Espacios y documentos | `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged` |
+| Espacio de trabajo y miembros | `WorkspaceCreated`, `WorkspaceRestored`, `ImportedAuthorityAccepted`, `WorkspaceMemberAdded`, `WorkspaceMemberRemoved`, `WorkspaceMemberRoleChanged`, `UserProfileChanged`, `ActivityLogged` |
+| Calendario | `CalendarAuthExpired`, `MeetingStartingSoon` |
+| Rigs | `RigControlChanged` (una persona tomó o liberó el control), `RigReaped` (el sistema recuperó una máquina inactiva o vencida), `RigClosedEvent` (un rig dejó de existir) |
 
 ## Ver también
 
-- [Eventos de dominio](/es-MX/manual/conceptos/eventos-de-dominio/)
-- [Disparadores de pipeline](/es-MX/manual/guias/disparadores-de-pipeline/)
+- [Configurar disparadores de pipeline](/es-MX/manual/guias/disparadores-de-pipeline/)
+- [Pipelines y automatización](/es-MX/manual/conceptos/pipelines/)
+- [Pasos del pipeline](/es-MX/manual/referencia/pasos-de-pipeline/)
 - [Notificaciones](/es-MX/manual/guias/notificaciones/)

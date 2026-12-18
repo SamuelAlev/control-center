@@ -2,15 +2,10 @@
 title: Configurar a integração com o Linear
 description: Inicie sessão no Linear, ligue a automação do Linear de um espaço de trabalho e escolha o Linear como fornecedor de tickets para os novos tickets.
 slug: pt-PT/manual/guias/integracao-linear
-sourceHash: 659da2b1cb60ad87223fb94f802f79ef5c61598b
+sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
 ---
 
-O Linear tem duas identidades no Control Center, e ambas são inícios de sessão
-no navegador: a sua, para o que fizer, e a aplicação do Control Center do espaço
-de trabalho, para o que os agentes e os pipelines fizerem. Tickets, projetos,
-ligações, colaboradores, delegação e atribuição funcionam todos sobre a própria
-base de dados do Control Center, sem ser preciso nenhum serviço externo —
-consulte [Criar e gerir tickets](/pt-PT/manual/guias/gerir-tickets/).
+O Linear tem duas identidades no Control Center, e ambas são inícios de sessão no navegador: a sua, para o que fizer, e a aplicação do Control Center do espaço de trabalho, para o que os agentes e os pipelines fizerem. Não precisa de nenhuma das duas para os tickets guardados no próprio Control Center; consulte [Criar e gerir tickets](/pt-PT/manual/guias/gerir-tickets/).
 
 ## Pré-requisitos
 
@@ -28,9 +23,7 @@ consulte [Criar e gerir tickets](/pt-PT/manual/guias/gerir-tickets/).
    **Tickets**
 2. Defina o **Fornecedor de tickets** como **Linear**
 
-Os tickets que criar a partir daí ficam marcados com `provider: linear`.
-**Local** mantém os tickets na própria base de dados deste servidor e oculta as
-linhas do Linear: não há nada em que autenticar.
+Os tickets que criar a partir daí são tickets do Linear. **Local** mantém os tickets na base de dados deste servidor e oculta as linhas do Linear. Jira e ClickUp estão listados, mas ainda não estão disponíveis.
 
 ## Iniciar sessão no Linear
 
@@ -64,19 +57,11 @@ Control Center e não como uma pessoa.
 A linha passa então a apresentar «Ligado a _o seu espaço de trabalho do
 Linear_». Só os administradores do espaço de trabalho a podem ligar ou desligar.
 
-Nenhuma credencial do Linear é colocada na sandbox de um agente: os agentes
-escrevem tickets através das ferramentas do próprio Control Center, que
-perguntam primeiro à regra **Escrever num rastreador externo**.
+Os agentes escrevem tickets através das ferramentas do próprio Control Center, que primeiro perguntam pela regra **Escrever num rastreador externo**.
 
 ## Registar a sua própria aplicação do Linear
 
-Use a sua própria aplicação quando tiver escolhido **Usar as minhas próprias
-apps**. A aplicação do próprio servidor só se aplica nesse caso: com as apps do
-Control Center ou um Connect próprio, o Connect executa todas as faixas, incluindo a do
-Linear, e a aplicação do servidor e a chave de API de serviço continuam guardadas, mas
-sem uso. Um espaço de trabalho com as próprias apps
-([abaixo](#dê-ao-espaço-de-trabalho-a-sua-própria-aplicação-do-linear)) usa a aplicação
-própria dele no lugar, qualquer que seja o modo do servidor.
+Use a sua própria aplicação quando tiver escolhido **Usar as minhas próprias apps**; em Connect, a aplicação do servidor e a chave da API do serviço continuam guardadas, mas sem uso.
 
 1. Crie uma aplicação OAuth em
    [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
@@ -86,9 +71,7 @@ própria dele no lugar, qualquer que seja o modo do servidor.
    `<server origin>/oauth/linear_app/callback`
 3. Cole o **Id de cliente** no bloco Linear
 
-Não há segredo de cliente: o servidor inicia sessão com PKCE. Os tokens de
-atualização do Linear expiram após 30 dias sem uso, pelo que o servidor renova
-uma vez por dia todos os inícios de sessão no Linear com mais de 20 dias.
+Não há segredo de cliente: o servidor inicia sessão com PKCE.
 
 O mesmo bloco aceita uma **Chave de API de serviço** opcional. É a credencial do
 Linear do próprio servidor para a automação nos espaços de trabalho que não
@@ -114,7 +97,7 @@ Connect: enquanto não estiver definido um id de cliente, o Linear fica desativa
 espaço de trabalho, e o cartão indica o que falta. A chave de API de serviço dela é usada
 apenas aqui; sem ela, a sincronização exige **Ligar o Linear para automação**.
 
-**Usar as minhas próprias apps** vale para todos os provedores ao mesmo tempo: GitHub, Google Calendar e a pesquisa de GIFs também funcionam apenas com as apps próprias do espaço de trabalho, cada uma configurada ao lado do respetivo provedor, na mesma página. Trocar os apps de início de sessão do espaço de trabalho, ou alterar o id de cliente do espaço de trabalho, termina a sessão de todos os membros deste espaço de trabalho no Linear e desliga a automação deles. Voltam a iniciar sessão pela nova aplicação. Os campos guardados permanecem quando o espaço de trabalho volta a outra escolha, mas só são usados em **Usar as minhas próprias apps**. Os segredos são apenas de escrita: o cartão mostra apenas se algum está guardado. Os outros espaços de trabalho do servidor não são afetados.
+Alterar as aplicações de início de sessão do espaço de trabalho, ou o identificador de cliente do espaço de trabalho, termina a sessão de todos neste espaço de trabalho no Linear e desliga a automação. Voltam a iniciar sessão através da nova aplicação.
 
 ## Resolução de problemas
 
@@ -142,7 +125,6 @@ a outro servidor do Control Center.
 
 - [Criar e gerir tickets](/pt-PT/manual/guias/gerir-tickets/)
 - [Configurar a integração com o GitHub](/pt-PT/manual/guias/integracao-github/)
-- [Gerir chaves de API](/pt-PT/manual/guias/chaves-de-api/)
 
 ## Conceitos relacionados
 

@@ -1,258 +1,107 @@
 ---
 title: Доменні події
-description: Повний каталог 54 доменних подій, їхніх корисних навантажень і серверних підписників, які їх споживають.
+description: Кожна доменна подія, ті, що можуть запускати конвеєр, і змінні, які кожен тригер передає запуску.
 slug: uk-UA/керівництво/довідка/доменні-події
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## Шина подій
+Щось, що відбувається в Control Center (злиття pull request, призначення тікета, готовність середовища), публікується як доменна подія. Двадцять чотири з них можуть запустити конвеєр через тригер події; жодна інша не може. Запуск читає дані події як змінні `{{key}}` у промптах, скриптах і умовах.
 
-`DomainEventBus` — це внутрішньопроцесна широкомовна шина публікації/підписки. Видавці викликають `publish(event)`; підписники споживають типізований потік `on<T>()`. Кожна подія реалізує `DomainEvent` і несе `occurredAt`.
+Поки запуск, розпочатий подією, ще триває, та сама подія знову не запускає другий запуск цього конвеєра. **Простір видалено**, **Простір заархівовано** і **Процес середовища завершився** не несуть нічого, за що можна зіставити, тож кожна доставка запускає запуск.
 
-**Шина працює всередині `cc_server`.** Кожен видавець і кожен живий підписник живуть там. Жоден клієнт не бачить цієї шини — сервер пересилає дібрану підмножину як фрейми JSON-RPC `notifications/*`, відфільтровані для кожного підписника за членством у робочому просторі.
+## Події-тригери
 
-| Показник                                                     | Кількість                                    |
-| ------------------------------------------------------------- | --------------------------------------------- |
-| Конкретні класи подій                                         | 54                                          |
-| Файли джерел (`packages/cc_domain/lib/core/domain/events/`)   | 14 (плюс `domain_event_bus.dart`)           |
-| Абстрактні бази, які ніколи не публікуються безпосередньо      | 1 (`TaskLifecycleEvent`, ієрархія `sealed`) |
+Мітка в засобі вибору — це те, що показує бібліотека вузлів редактора; тип події — це те, що зберігається в тригері.
 
-Кожна подія з каталогу нижче живе в цьому єдиному каталозі; доменних подій, оголошених деінде, немає.
+### Pull requests
 
-## Події робочих просторів, агентів і репозиторіїв
+| Мітка в засобі вибору | Тип події | Спрацьовує, коли | Змінні | Вбудований слухач |
+| --- | --- | --- | --- | --- |
+| Зовнішній PR відкрито | `ExternalPrDetected` | Pull request відкрито на хості коду, а не в Control Center | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| PR опубліковано | `PullRequestPublished` | Pull request відкрито в Control Center або агентом | `pr_id`, `repo_owner`, `repo_name` | |
+| Змінено статус PR | `PullRequestStatusChanged` | Pull request злито, закрито, відкрито, відкрито знову або схвалено | `status`; `pr_id`, `repo_full_name`, `pr_number`, якщо відомі | `release_notes` (відфільтровано до `merged`) |
+| PR злито | `PrMerged` | Pull request злито, а не закрито чи відкрито знову | `pr_id`, `agent_id` | |
+| Змінено head PR | `PrHeadChanged` | Нові коміти надсилаються до відкритого pull request | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| Рев’ю застаріло | `ReviewBecameStale` | Нові коміти переміщують pull request далі за коміт, який прочитав завершений рев’ю ШІ | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
 
-| Подія               | Корисне навантаження                                   | Спрацьовує, коли                                         |
-| ------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| `WorkspaceCreated`  | `workspaceId`                                          | Робочий простір створено                                |
-| `AgentRunCompleted` | `agentId`, `runId?`, `workspaceId?`, `conversationId?` | Потік процесу агента завершується, до запису кінцевого стану. Зберігається лише для мосту PR-розмови й аналітики |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | Кінцевий стан запуску записано; публікується рівно один раз на запуск. `endReason` — це `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` або `serverStopped`. Запуск субагента не публікує жодного |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | Ціль завершується або починає чекати рев’ю людини |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | Розклад або спостереження завершується: спрацював свій єдиний раз, минув строк, вичерпав запуски або витрати, скасований, його ціль завершилася, його людина вийшла |
-| `AgentAwaitingInput` | `workspaceId`, `kind`, `summary`, `spaceId?`, `conversationId?`, `agentId?`, `agentName?` | Агент починає чекати на людину: схвалення, відповідь на запитання `ask_user` або облікові дані для зупиненого запуску (`kind` — `approval`, `question` або `credential`) |
-| `RepoAdded`         | `repoId`, `path`, `workspaceId`                        | Репозиторій зареєстровано; запускає фонову індексацію коду |
-| `SkillUpdated`      | `workspaceId`, `slug`, `origin`, `computedHash`, `scanVerdict?` | Навичку встановлено або оновлено; подія несе вердикт сканування її ланцюга постачання |
+**Змінено статус PR** є єдиним тригером події з фільтром у редакторі: виберіть один або кілька статусів під **Лише коли статус**.
 
-## Події pull request-ів і рев’ю
+### Тікети
 
-Перший блок — це власний життєвий цикл PR. Другий — **стеження за авторськими PR**: сигнали про PR, який відкрили *ви*, і кожен несе `forUserId`, щоб опитування могло спрямувати їх до людини, якої вони стосуються, а не розсилати всім.
+| Мітка в засобі вибору | Тип події | Спрацьовує, коли | Змінні | Вбудований слухач |
+| --- | --- | --- | --- | --- |
+| Тікет створено | `TicketCreated` | Тікет створено в цьому робочому просторі | `ticket_id` | |
+| Змінено статус тікета | `TicketStatusChanged` | Тікет переходить між статусами | `ticket_id`, `from`, `to` | |
+| Тікет призначено | `TicketAssigned` | Тікет призначено людині, агенту або команді | `ticket_id`, `ticket_title`; `ticket_body`, `ticket_url`, якщо задано | `ticket_to_pr` |
+| Тікет завершено | `TicketCompleted` | Тікет успішно завершується | `ticket_id` | |
+| Тікет провалено | `TicketFailed` | Запуск агента завершився помилкою, і тікет позначено як провалений | `ticket_id`, `error_message` | |
+| Тікет скасовано | `TicketCancelled` | Тікет скасовано, і його виконання не продовжиться | `ticket_id` | |
 
-| Подія                      | Корисне навантаження                                                     | Спрацьовує, коли                                                                                                                      |
-| -------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `PullRequestPublished`     | `prId`, `workspaceId`, `repoOwner`, `repoName`                           | Агент відкриває PR                                                                                                                  |
-| `PullRequestStatusChanged` | `status`, `workspaceId`, `prId?`, `repoFullName?`, `prNumber?`           | PR змерджено/закрито/відкрито/перевідкрито/схвалено                                                                                  |
-| `PrMerged`                 | `prId`, `workspaceId`, `agentId`                                         | PR змерджено — вузький сигнал лише про мердж, збережений для аналітики й сповіщень                                                   |
-| `PrReviewRequested`        | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | GitHub просить рев’ю в користувача сервера (опитування сповіщень, `review_requested`)                                                |
-| `PrMentioned`              | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | Користувача сервера згадали в PR (опитування сповіщень, `mention`)                                                                   |
-| `ExternalPrMerged`         | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `mergedByLogin?` | Змерджено зовнішньо відстежуваний (неагентський) PR, виявлений опитуванням сповіщень GitHub; відображається на категорію сповіщень `prMerged` |
-| `ExternalPrDetected`       | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `author`, `workspaceId?` | Неагентський PR знайдено опитуванням — лише для конвеєрів (живить `external_pr_welcome`), не породжує сповіщення                        |
-| `PrHeadChanged`            | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `previousHeadSha`, `headSha`, `workspaceId` | Головний SHA PR зрушив — автор зробив push                                                       |
-| `ReviewBecameStale`        | `workspaceId`, `spaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `reviewedHeadSha`, `headSha` | Завершена ШІ-перевірка більше не описує PR, який вона перевіряла. Спрацьовує лише тоді, коли для заміненого коміту існує перевірка, тож залишається сигналом, а не нагадуванням на кожен push |
+### Простори та повідомлення
 
-### Стеження за авторськими PR
+| Мітка в засобі вибору | Тип події | Спрацьовує, коли | Змінні | Вбудований слухач |
+| --- | --- | --- | --- | --- |
+| Повідомлення отримано | `MessageReceived` | До простору надходить нове повідомлення | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| Простір видалено | `SpaceDeleted` | Простір видаляється | `space_id` | `pr_merged_cleanup` |
+| Простір архівовано | `SpaceArchived` | Простір архівується | `space_id` | |
+| Змінилася підготовка простору | `SpaceProvisioningChanged` | Почалося, завершилося або не вдалося налаштування робочих дерев простору | `space_id`, `status` | |
 
-Усі шість несуть `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle` і необов’язковий `forUserId`.
+### Середовища
 
-| Подія                     | Додаткове корисне навантаження                                                        | Спрацьовує, коли                                                              |
-| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `PrMergeReadinessChanged` | `ready`, `reason`                                                                    | PR, який ви написали, став готовим до злиття або перестав ним бути             |
-| `PrReviewDecisionChanged` | `decision`, `reviewersRemaining`, `approverLogin?`                                   | Рецензент схвалив, попросив змін або його схвалення скасували                  |
-| `PrChecksStatusChanged`   | `failing`, `failingCheckName?`, `failingCheckUrl?`                                   | CI став червоним або відновився                                               |
-| `PrCommentMentioned`      | `commentId`, `authorLogin`, `bodyPreview`, `isReviewComment`, `threadId?`, `path?`, `line?` | Хтось згадав вас у коментарі до PR або коментарі рев’ю             |
-| `PrThreadReplied`         | `commentId`, `authorLogin`, `bodyPreview`, `threadId?`, `path?`, `line?`             | Хтось відповів у гілці рев’ю, у якій ви берете участь                          |
-| `PrThreadResolved`        | `threadId`, `commentId?`, `path?`, `line?`                                           | Хтось закрив гілку рев’ю, у якій ви берете участь                              |
+| Мітка в засобі вибору | Тип події | Спрацьовує, коли | Змінні | Вбудований слухач |
+| --- | --- | --- | --- | --- |
+| Змінився статус середовища | `EnvironmentStatusChanged` | Середовище простору переходить до нового статусу | `space_id`, `environment_id`, `status` | |
+| Середовище готове | `EnvironmentReady` | Середовище простору запущено, і ним можна користуватися | `space_id`, `environment_id`; `url`, якщо є адреса | |
+| Середовище знищено | `EnvironmentDestroyed` | Середовище простору демонтується | `space_id`, `environment_id` | |
+| Процес середовища завершився | `EnvironmentProcessExited` | Процес, запущений середовищем, завершується | `space_id`, `environment_id`, `component_id`, `exit_code` | |
 
-### Спостереження за pull request
+### Робочий простір
 
-Публікується відкритим опитувачем pull request для кожного pull request, який він опитує, незалежно від автора, для спостережень агентів `on:pr_*`. Усі три несуть `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `headRef` і `authorLogin`.
+| Мітка в засобі вибору | Тип події | Спрацьовує, коли | Змінні | Вбудований слухач |
+| --- | --- | --- | --- | --- |
+| Репозиторій додано | `RepoAdded` | Репозиторій прив'язано до цього робочого простору | `repo_id`, `repo_local_path`, `repo_name` (назва теки чекауту), `analyze_architecture` (завжди true) | `index_code` |
+| Навичку оновлено | `SkillUpdated` | Навичку встановлено або оновлено | `slug`, `origin`, `computed_hash`; `scan_verdict`, коли її перевірено | `skill_analysis` |
+| Перевищено поріг бюджету | `BudgetThresholdCrossed` | Перевищено ліміт витрат робочого простору або агента | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| Запис зустрічі зупинено | `MeetingRecordingStopped` | Запис зустрічі завершується | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
 
-| Подія | Додаткове корисне навантаження | Спрацьовує, коли |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | Завершилася кожна перевірка head-коміту pull request |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | До pull request додано рев’ю або нові коментарі |
-| `PrWatchClosed` | `merged` | Pull request злито або закрито |
+## Інші запуски
 
-## Події повідомлень
+| Запуск | Змінні |
+| --- | --- |
+| Ручний запуск | Вхідні дані конвеєра за їхніми ключами. Вхід **Репозиторій** задає `repo_id`, `repo_local_path` і `repo_full_name`, а також `repo_owner` і `repo_name`, якщо репозиторій має віддалений форж |
+| Розклад | `trigger_id`, `planned_at` (коли запуск мав відбутися, у форматі ISO 8601) |
+| Вебхук | `trigger_id`, `raw_body`; `payload` (тіло, декодоване, якщо це об'єкт JSON) і `eventAction` (якщо відправник його вказує) |
 
-| Подія                      | Корисне навантаження                                                                                                          | Спрацьовує, коли                                                                                                                                                                              |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageReceived`          | `spaceId`, `messageId`, `senderName`, `contentPreview`, `isAgentMessage`, `workspaceId?`, `mentions`, `requestedByUserId?`, `senderUserId?` | Надійшло нове повідомлення                                                                                                                                                    |
-| `SpaceCreated`             | `spaceId`, `workspaceId`                                                                                                     | Простір створено                                                                                                                                                                             |
-| `SpaceDeleted`             | `spaceId`, `workspaceId`                                                                                                     | Простір видалено                                                                                                                                                                             |
-| `SpaceProvisioningChanged` | `workspaceId`, `spaceId`, `status`, `step?`                                                                                  | Робочий простір простора входить у підготовку, досягає кроку (клонування репозиторію, checkout PR, налаштування агента) або переходить у ready/failed — чат-міст описує це на своїй картці завдання |
+## Змінні, які є в кожному запуску
 
-## Події тікетів
+| Змінна | Опис |
+| --- | --- |
+| `workspace_id` | Робочий простір, у якому виконується конвеєр |
+| `pipeline_run_id` | Цей запуск |
+| `step_id` | Крок, який її читає |
+| `requested_by_user_id` | Учасник, який запустив конвеєр; відсутній, коли запуск ініційовано подією, розкладом або вебхуком |
 
-| Подія                  | Корисне навантаження                                                                                                         | Спрацьовує, коли                        |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `TicketCreated`        | `ticketId`, `workspaceId`                                                                                                    | Тікет створено                          |
-| `TicketAssigned`       | `ticketId`, `ticketTitle`, `ticketBody?`, `ticketUrl?`, `assignedAgentId?`, `assigneeType`, `assignedTeamId?`, `workspaceId` | Тікет призначено принципалові або команді |
-| `TicketCompleted`      | `ticketId`                                                                                                                   | Робота завершується (термінальний стан) |
-| `TicketFailed`         | `ticketId`, `errorMessage`                                                                                                   | Агент зазнає невдачі (термінальний стан) |
-| `TicketCancelled`      | `ticketId`                                                                                                                   | Тікет скасовано (термінальний стан)     |
-| `TicketStatusChanged`  | `ticketId`, `workspaceId`, `from`, `to`                                                                                      | Будь-яка зміна статусу                  |
-| `TicketReassigned`     | `ticketId`, `workspaceId`, `fromAgentId?`, `toAgentId?`                                                                      | Тікет перепризначено                     |
-| `TicketDetailsUpdated` | `ticketId`, `workspaceId`                                                                                                    | Зміна назви, опису або пріоритету       |
+Кожен крок також записує свій результат під власним **Ключем виходу**, який наступні кроки читають так само. У списку **Вставити змінну** редактора видно, що крок може прочитати в цій точці графа.
 
-## Події життєвого циклу завдань
+## Інші події
 
-Уніфікований потік життєвого циклу завдань — один відправлений запуск агента, ключем якого є ідентифікатор його журналу запуску. Кожна подія несе `taskId`, монотонний для кожного завдання `seq`, `workspaceId?`, `agentId?` і `phase`; рядки нижче перелічують лише додаткові поля.
+Ці події сповіщають людей, будять агентів або оновлюють застосунок, але не можуть запустити конвеєр.
 
-| Подія                       | Корисне навантаження          | Спрацьовує, коли                                                                                 |
-| --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `TaskDispatched`            | —                             | Завдання передано бекенду на виконання                                                           |
-| `TaskRunning`               | —                             | Завдання почало видавати результат                                                               |
-| `TaskWaitingLocalDirectory` | `lockedPath`, `holderTaskId?` | Завдання припарковано — потрібний йому на диску замок шляху належить іншому завданню             |
-| `TaskProgress`              | `note?`                       | Контрольна точка поступу посеред запуску                                                         |
-| `TaskMessage`               | `messageType`, `content`      | Потокове повідомлення (text/thinking/tool_use/tool_result/error); подається у фазі `progress`    |
-| `TaskCompleted`             | `summary?`                    | Завдання завершилося успішно                                                                     |
-| `TaskFailed`                | `errorMessage`                | Завдання завершилося з помилкою                                                                  |
-| `TaskCancelled`             | —                             | Завдання скасовано до завершення                                                                 |
-
-Перелік `TaskPhase` також має член `queued`, але ніщо не публікує подію про чергу — класу `TaskQueued` не існує. Перший спостережуваний фрейм завдання — `TaskDispatched`.
-
-## Події конвеєрів
-
-| Подія                  | Корисне навантаження                          | Спрацьовує, коли                                                            |
-| ---------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
-| `PipelineRunCompleted` | `workspaceId`, `pipelineRunId`, `templateId`  | Запуск завершується                                                         |
-| `PipelineRunCancelled` | `workspaceId`, `pipelineRunId`, `templateId`  | Запуск скасовано (користувачем або системою) — свідома зупинка, а не помилка |
-| `PipelineRunFailed`    | `workspaceId`, `pipelineRunId`, `templateId`, `errorMessage` | Запуск зазнає невдачі                                          |
-
-Публікуються лише термінальні переходи. Немає ні `PipelineRunStarted`, ні події на кожен крок: поступ кроку доходить до клієнтів через власні рядки запуску та потік життєвого циклу завдань того агента, якого він відправив, а не через шину.
-
-## Події спостережуваності
-
-| Подія                    | Корисне навантаження                                                                                     | Спрацьовує, коли              |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `ActivityLogged`         | `id`, `actorType`, `actorId?`, `action`, `entityType`, `entityId?`, `details?`, `workspaceId?`, `runId?` | Створено запис журналу аудиту |
-| `BudgetThresholdCrossed` | `scopeType`, `scopeId`, `spentMicros`, `budgetMicros`, `isHardStop`                                        | Витрати перевищили поріг      |
-
-## Події ідентичності та членства
-
-| Подія                        | Корисне навантаження            | Спрацьовує, коли                                                                                          |
-| ---------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `WorkspaceMemberAdded`       | `workspaceId`, `userId`, `role` | Користувач приєднується до робочого простору (погашення запрошення або додавання адміністратором)          |
-| `WorkspaceMemberRemoved`     | `workspaceId`, `userId`         | Учасника видалено — живі сесії цього користувача в межах робочого простору мусять негайно перевірити доступ |
-| `WorkspaceMemberRoleChanged` | `workspaceId`, `userId`, `role` | Роль учасника змінюється                                                                                   |
-
-Членство — це вся поверхня ідентичності на шині. Створення користувачів і відкликання пристроїв відбуваються, але не публікуються як доменні події — відкликання застосовується безпосередньо до живих сесій, а не через шину.
-
-## Події календаря й зустрічей
-
-| Подія                     | Корисне навантаження                                                                   | Спрацьовує, коли                                                                                            |
-| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `CalendarAuthExpired`     | `workspaceId`, `accountEmail`                                                          | Токен оновлення OAuth під’єднаного облікового запису остаточно недійсний (публікується один раз на епізод від’єднання) |
-| `MeetingStartingSoon`     | `workspaceId`, `eventId`, `title`, `startTime`, `meetingUrl?`                          | Подія календаря починається в межах налаштованого вікна завчасності                                         |
-| `MeetingRecordingStopped` | `workspaceId`, `meetingId`, `title`, `userNotes`, `transcript`, `summaryInstructions?` | Запис зустрічі завершується й запускає вбудований конвеєр `meeting_summary`                                  |
-
-## Події rig
-
-| Подія               | Корисне навантаження                          | Спрацьовує, коли                                                                                                                 |
-| ------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `RigClosedEvent`    | `workspaceId`, `rigId`, `reason`              | Rig зник разом із причиною закриття; споживачі реагують лише на `backendFailure` — кожна інша причина або запитана, або супроводжується `RigReaped` |
-| `RigControlChanged` | `workspaceId`, `rigId`, `controller?`         | Людина взяла ексклюзивне керування rig або повернула його (`controller` дорівнює null під час повернення — подія не фіксує, хто відпустив) |
-| `RigReaped`         | `workspaceId`, `rigId`, `reason`, `agentId?`  | Система повернула машину: простій, TTL або витіснення через тиск на пам’ять (повідомляється як `idleTimeout`), разом з агентом, що керував |
-
-**Відкриття** rig не є подією. Завантаження завершується, і рядок rig переходить у стан ready; нічого не публікується, тож підписатися на `RigOpened` немає на що.
-
-## Піддомени без жодних подій
-
-Кілька підсистем, які ззовні виглядають керованими подіями, такими не є. Вони перелічені тут, бо їхня відсутність — це проєктне рішення, яке варто знати, перш ніж шукати точку підключення:
-
-| Піддомен           | Як натомість рухається стан                                                                              |
-| ------------------ | --------------------------------------------------------------------------------------------------------- |
-| Пам’ять            | `propose_fact` та подібні інструменти пишуть і повертають результат; пригадування читає. Ніщо не публікує подію про факт чи конфлікт |
-| Оркестрація        | Пропозиція, її затвердження та згенерований запуск конвеєра — це рядки й виклики RPC                      |
-| Документи планів   | `submit_plan` пише ревізію; затвердження матеріалізує оркестрацію. Ні про перше, ні про друге не оголошується |
-| Артефакти          | `publish_artifact` / `revise_artifact` пишуть ревізії безпосередньо                                       |
-| Схвалення          | Ескалацію обробляє всередині сервіс робочого процесу схвалення                                           |
-| Синхронізація тікетів | Координатор постачальників підписується на події тікетів вище; вхідні вебхуки застосовуються безпосередньо |
-| Оновлення календаря | Синхронізація робить upsert подій, а клієнт перечитує їх; широкомовного сповіщення про оновлення немає    |
-
-## Підписники
-
-Кожен підписник нижче створюється всередині `runCcServer` (або сервісу, який він будує). Клієнтських підписників немає.
-
-| Підписник                           | Події, які він споживає                                                                              |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `WorkspaceSeeder`                   | `WorkspaceCreated`                                                                                   |
-| Засівання стартового набору eval (вбудовано) | `WorkspaceCreated`                                                                           |
-| Підготовка чат-простору (вбудовано) | `SpaceCreated`                                                                                       |
-| `PipelineTriggerDispatcher`         | Усі `DomainEvent`; кожен увімкнений тригер фільтрує за власним типом                                 |
-| `SubPipelineResumeListener`         | `PipelineRunCompleted`, `PipelineRunFailed`                                                          |
-| `PipelineCostRollupListener`        | `AgentRunSettled`                                                                                    |
-| `BudgetEvaluationListener`          | `AgentRunSettled`                                                                                    |
-| `MeetingSummaryReconciler`          | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` (лише запуски `meeting_summary`) |
-| `PipelineStepResumeListener`        | `AgentRunSettled`                                                                                    |
-| `AgentRunTaskCompleter`             | `AgentRunSettled`                                                                                    |
-| `GoalSupervisor`                    | `AgentRunSettled` — вирішує наступний крок цілі                                                      |
-| `CheckerDispatchListener`           | `AgentRunSettled` — ставить перевіряльника в чергу як пробудження; пропускає сегменти цілі та рев’ю  |
-| `TeamRoutingService`                | `AgentRunSettled`, `TicketAssigned`                                                                  |
-| `WakeQueueService` | `AgentRunSettled` — доставляє пробудження, які чекали завершення запуску |
-| `WakeRuleService` | `AgentRunSettled` (цикли з власним темпом), `GoalSettled` (завершує розклади цілі), `PrWatch*`, `EnvironmentProcessExited`, `EnvironmentReady`, завершення тікетів і запусків конвеєра (спостереження), `WorkspaceMemberRemoved` (завершує розклади цієї людини) |
-| `PeerAskService` | `AgentRunSettled` — закриває запитання, які агенти ставили одне одному, і пробуджує того, хто питав |
-| `LimitParkService` | `AgentRunSettled` з `usageLimit` — чекає на скидання ліміту провайдера |
-| `ImprovementReviewService` | `GoalSettled` (перевірена ціль) і `AgentRunSettled` — ставить рев’ю покращення в чергу й читає його результат |
-| Крок цілі конвеєра (`goal.pursue`) | `GoalSettled`, `AgentRunSettled`, `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` — відновлює крок, зараховує витрати оркестрації й стежить за запуском конвеєра |
-| `OrchestrationRunListener`          | `PipelineRunCancelled`, `PipelineRunFailed`                                                          |
-| `MultiVendorTicketSyncCoordinator`  | `TicketCreated`, `TicketAssigned`, `TicketReassigned`, `TicketStatusChanged`, `TicketDetailsUpdated` |
-| `WorktreeGcListener`                | `TicketCompleted`, `TicketCancelled`, `SpaceDeleted`, `PrMerged`, `PullRequestStatusChanged`         |
-| `ChatBridgeService`                 | `MessageReceived`, `SpaceProvisioningChanged`                                                        |
-| `ActivityLogPersister`              | `ActivityLogged`                                                                                     |
-| `RigEventListener`                  | `RigControlChanged`, `RigReaped`, `RigClosedEvent` — додає повідомлення простою мовою у смугу коригування агента, що керує |
-| `StaleReviewWatcher`                | `PrHeadChanged` — публікує `ReviewBecameStale`, лише коли для заміненого коміту існує завершена перевірка |
-| `GitHubPrConversationBridge`        | `AgentRunCompleted` — вихідні відповіді в розмові PR                                                 |
-| `NotificationFeedRecorder`          | Двадцять два класи подій сповіщень нижче                                                            |
-| `RemoteEventForwarder`              | Ті самі двадцять два плюс `TicketReassigned` і кожен `TaskLifecycleEvent`. Три події членства лише анулюють його кеш членства для кожного робочого простору; вони не пересилаються як фрейми |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved` — відкидає підписки на робочі простори, прикріплені до цього користувача; сокет залишається відкритим |
-
-`TicketAssigned` — це сигнал аудиту й сповіщень та тригер конвеєра. Призначення агенту фіксує відповідальність і не запускає жодного виконання — диспетчера тікетів не існує. Виняток — призначення команді (заданий `assignedTeamId`): `TeamRoutingService` запускає лідера команди.
-
-Живі спливні сповіщення надходять із дротових фреймів нижче.
-
-## Зіставлення сповіщень
-
-На сервері `NotificationFeedRecorder` і `RemoteEventForwarder` перетворюють ці події на дротові фрейми `notifications/*` (`notification_wire.dart`). На клієнті `RpcNotificationMapper` → `mapNotificationFrame` перетворює фрейм на `AppNotification`.
-
-Існує рівно **сімнадцять** категорій сповіщень. Кілька подій відображаються на більш ніж один дротовий метод, бо фрейм несе перехід (невдача чи відновлення), а категорія несе питання («що робить CI?»).
-
-| Категорія              | Вихідна подія             | Дротовий метод                                                         |
-| ---------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| `newMessage`           | `MessageReceived`         | `notifications/message_received` (згадує вас)                          |
-| `agentRunCompleted`    | `MessageReceived`         | `notifications/message_received` (`is_agent_message`, без згадки вас)  |
-| `agentAwaitingInput`   | `AgentAwaitingInput`      | `notifications/agent_awaiting_input`                                   |
-| `ticketAssigned`       | `TicketAssigned`          | `notifications/ticket_assigned`                                        |
-| `ticketStatusChanged`  | `TicketStatusChanged`     | `notifications/ticket_status_changed`                                  |
-| `pullRequestPublished` | `PullRequestPublished`    | `notifications/pr_published`                                           |
-| `prMerged`             | `PrMerged`                | `notifications/pr_merged`                                              |
-| `prMerged`             | `ExternalPrMerged`        | `notifications/external_pr_merged`                                     |
-| `prMentioned`          | `PrMentioned`             | `notifications/pr_mentioned`                                           |
-| `prMentioned`          | `PrCommentMentioned`      | `notifications/pr_comment_mentioned`                                   |
-| `reviewRequested`      | `PrReviewRequested`       | `notifications/pr_review_requested`                                    |
-| `reviewStale`          | `ReviewBecameStale`       | `notifications/review_stale`                                           |
-| `prMergeReadiness`     | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked`                 |
-| `prReviewDecision`     | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus`       | `PrChecksStatusChanged`   | `notifications/pr_checks_failed` / `pr_checks_recovered`               |
-| `prThreadActivity`     | `PrThreadReplied`         | `notifications/pr_thread_replied`                                      |
-| `prThreadActivity`     | `PrThreadResolved`        | `notifications/pr_thread_resolved`                                     |
-| `meetingStartsSoon`    | `MeetingStartingSoon`     | `notifications/meeting_starting_soon`                                  |
-| `calendarAuthExpired`  | `CalendarAuthExpired`     | `notifications/calendar_auth_expired`                                  |
-| `rigStatusChanged`     | `RigControlChanged`       | `notifications/rig_control_changed`                                    |
-| `rigStatusChanged`     | `RigReaped`               | `notifications/rig_reaped`                                             |
-| `rigStatusChanged`     | `RigClosedEvent`          | `notifications/rig_closed`                                             |
-
-Фрейм перехоплення керування rig не доставляється назад тому, хто взяв кермо; повернення не фільтрується (подія не фіксує, хто відпустив), і лише закриття з `backendFailure` породжує фрейм `rig_closed` — інші причини або запитані, або вже покриті фреймом збирання.
-
-`AgentAwaitingInput` публікує `AgentAwaitingInputPublisher`: він стежить за новими записами в реєстрах схвалень і блокувань через облікові дані, а про кожне запитання `ask_user` йому повідомляє `AgentQuestionService`. Одне очікування — одна подія; коли очікування завершується, нічого не публікується.
-
-П’ять категорій авторських PR несуть `forUserId`, тож доходять до автора, а не до всіх у робочому просторі.
-
-П’ять кадрів для довготривалої роботи, кожен адресований людині, якої він стосується (`for_user_id`): `notifications/goal_settled` (з `GoalSettled`), `notifications/wake_rule_ended` (з `WakeRuleEnded`), `notifications/improvement_proposed`, `notifications/pipeline_run_held` (запуск конвеєра, утриманий на межі витрат оркестрації) і `notifications/waiting_digest` (раз на день, що чекає на людину). Кожен несе `notification_kind`: `notify` відповідає `agentRunCompleted`, `question` і `review` — `agentAwaitingInput`. Тепер кожен кадр сповіщення несе `notification_kind`, а кадр із `quiet: true` (розклад, що завершився, або ціль, що завершилася) потрапляє в центр сповіщень без тосту, звуку чи гучного push.
-
-`RemoteEventForwarder` додатково пересилає `TicketReassigned` як `notifications/ticket_reassigned`, а кожен `TaskLifecycleEvent` — як `notifications/task_<phase>`. Жодне з них не відображається на категорію сповіщень — вони керують живим інтерфейсом, а не центром сповіщень. Події членства не пересилаються як фрейми: вони анулюють кеш пересилача, а хости сесій відкидають підписки на робочі простори видаленого учасника.
+| Область | Події |
+| --- | --- |
+| Запуски агентів | `AgentRunSettled` (остаточний стан запуску записано один раз для кожного запуску з причиною завершення: `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` або `serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, а також події життєвого циклу завдань (`TaskDispatched`, `TaskRunning`, `TaskWaitingLocalDirectory`, `TaskProgress`, `TaskMessage`, `TaskCompleted`, `TaskFailed`, `TaskCancelled`) |
+| Цілі та розклади | `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest` |
+| Запити на злиття | `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`; для запитів на злиття, які ви створили, — `PrMergeReadinessChanged`, `PrReviewDecisionChanged`, `PrChecksStatusChanged`, `PrCommentMentioned`, `PrThreadReplied`, `PrThreadResolved`; для стеження агентів за запитами на злиття — `PrWatchChecksSettled`, `PrWatchReviewActivity`, `PrWatchClosed` |
+| Конвеєри | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled`, `PipelineRunHeld` (призупинено на ліміті витрат оркестрації), `PipelineNotificationRequested` (крок **Надіслати сповіщення**) |
+| Тікети | `TicketReassigned`, `TicketDetailsUpdated` |
+| Простори та документи | `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged` |
+| Робочий простір і учасники | `WorkspaceCreated`, `WorkspaceRestored`, `ImportedAuthorityAccepted`, `WorkspaceMemberAdded`, `WorkspaceMemberRemoved`, `WorkspaceMemberRoleChanged`, `UserProfileChanged`, `ActivityLogged` |
+| Календар | `CalendarAuthExpired`, `MeetingStartingSoon` |
+| Стенди | `RigControlChanged` (людина взяла або звільнила керування), `RigReaped` (система повернула неактивну або прострочену машину), `RigClosedEvent` (стенд зник) |
 
 ## Дивіться також
 
-- [Доменні події](/uk-UA/керівництво/поняття/доменні-події/)
-- [Тригери конвеєра](/uk-UA/керівництво/практичні-посібники/тригери-конвеєра/)
+- [Налаштувати тригери конвеєра](/uk-UA/керівництво/практичні-посібники/тригери-конвеєра/)
+- [Конвеєри](/uk-UA/керівництво/поняття/конвеєри/)
+- [Кроки конвеєра](/uk-UA/керівництво/довідка/кроки-конвеєра/)
 - [Сповіщення](/uk-UA/керівництво/практичні-посібники/сповіщення/)

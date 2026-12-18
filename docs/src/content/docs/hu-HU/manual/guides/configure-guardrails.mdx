@@ -2,170 +2,69 @@
 title: Korlátok konfigurálása
 description: Állítson be engedélyező, előbb kérdező és tiltó szabályokat az ügynökműveletekhez, tesztelje őket a „mi lenne, ha?” próbával, és hangolja térenként az autonómiát.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa
-sourceHash: 813ec225499d4a47a071bf30855e384471dd0a53
+sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
 ---
 
-Ez az útmutató megmutatja, hogyan konfigurálja a korlátokat: azokat a
-szabályokat, amelyek eldöntik, hogy egy ügynök művelete lefut, előbb
-jóváhagyást kér, vagy elutasításra kerül.
+A korlátok döntik el, hogy egy ügynök művelete lefut-e, előbb jóváhagyást kér-e, vagy el lesz utasítva. Ezeket a szerver oldalon, az eszköz hívásának pillanatában érvényesítik, soha nem egy prompt utasításával. Szabály írásához az `admin` szerep szükséges.
 
-A korlátok mind a tizennégy hatásosztályt lefedik, amelyet minden
-állapotmódosító eszköz deklarál. Kiszolgálóoldalon, a hívás pillanatában
-érvényesülnek, soha nem egy utasítás révén a promptban.
-
-## Döntés beállítása egy műveletosztályhoz
+## Döntés beállítása egy művelethez
 
 1. Nyissa meg a **Beállítások → Munkaterület → Ügynökjogosultságok** oldalt
 2. Válasszon hatókört a szegmentált vezérlővel: **Munkaterület**, **Ügynök**
    (majd válassza ki az ügynököt) vagy **Tér** (majd válassza ki a teret)
-3. A műveletosztály sorában válassza az **Engedélyezés**, az **Előbb
-   kérdezzen** vagy a **Tiltás** lehetőséget
+3. A művelet sorában válassza az **Engedélyezés**, az **Előbb kérdezzen** vagy a **Tiltás** lehetőséget
 4. Egy beállított szabály elvetéséhez nyomja meg a sor végén megjelenő
    visszaállítógombot (**Törlés örököltre**) – a döntés visszaesik a tágabb
    hatókörre
 
-Minden sor a művelet beállítását egy állapotcímkével, származását pedig egy
-jelvénnyel mutatja: **Ez a hatókör**, **Örökölt** vagy **Beépített
-alapértelmezett**. A mátrix feloldása ügynök (`chat`) módban történik, ezért a
-**Módkészlet** itt soha nem jelenik meg – használja a „mi lenne, ha?” próbát
-egy csak olvasható mód kiválasztásával, hogy azt a réteget is lássa.
+Minden sor megmutatja, honnan származik a beállítása: **Ez a hatókör**, **Örökölt** vagy **Beépített alapértelmezett**. A **Terek, pipeline-ok és futtatások törlése** és a **Pipeline-ok, triggerek és ütemezések módosítása** nem kínál **Engedélyezés** lehetőséget: minden esetben egy személy válaszol. A műveleteket és alapértelmezett értéküket a [Korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/#actionclass-szándékosan-zárt-taxonómia) oldal sorolja fel.
 
-A szabály írásához `admin` szerepkör kell. A mátrix olvasásához nem.
+A szűkebb hatókör nyer: a **Tér** szabály felülírja az **Ügynök** szabályt, az pedig a **Munkaterület** szabályt, így a munkaterületen beállított **Engedélyezés** nem írja felül a térhez beállított **Tiltás** értéket. Az **Előbb kérdezzen** esetén, ha senki nincs csatlakozva a válaszadáshoz, a művelet elutasításra kerül.
 
 Ellenőrzőpont: állítsa a **Küldés távoli tárolóra** szabályt **Tiltás**ra a
 munkaterület hatókörében, majd futtassa az alábbi „mi lenne, ha?” próbát a
 `git push origin main` parancsra. Az eredmény `deny` lesz, `workspace`
 forrással.
 
+## Indulás sablonból
+
+1. Ugyanezen az oldalon, a **Szabályzatsablonok** alatt válassza a **Szigorú**, a **Kiegyensúlyozott** vagy az **Engedékeny** lehetőséget, majd nyomja meg az **Alkalmazás** gombot
+2. Állítsa be a mátrix egyes soraiban a beállításokat, ahogy fentebb leírtuk
+
+A sablon közönséges munkaterületi szabályokat ír, minden általa megnevezett művelet esetén felülírva a munkaterület beállítását. Minden sablon tiltja a `main`, `master`, `release/*` és `production` ágakra irányuló push-okat. A **Szabályzat másolása** és a **Szabályzat beillesztése** egy munkaterület szabályait egy másik munkaterületre viszi át.
+
 ## Időkorlátos jóváhagyások áttekintése és visszavonása
 
-A jóváhagyási kártyára a **Jóváhagyás 8 órára** gombbal válaszolva időkorlátos jóváhagyás íródik: olyan szabály, amely az ugyanolyan fajta műveletet kérdés nélkül engedi át, amíg le nem jár. Mindegyik ezen az oldalon jelenik meg, annak a műveletnek a sora alatt, amelyhez tartozik.
+A jóváhagyási kártyára a **Jóváhagyás 8 órára** gombbal válaszolva időkorlátos jóváhagyás íródik: olyan szabály, amely az ugyanolyan fajta műveletet kérdés nélkül engedi át, amíg le nem jár.
 
 1. Lépjen a **Beállítások → Munkaterület → Ügynökjogosultságok** oldalra, és válasszon hatókört. A jóváhagyás a kérdés forrásául szolgáló térre íródik, ezért válassza a **Tér** lehetőséget, majd a kérdéses teret
-2. A művelet sora alatt olvassa el a bejegyzést: mit engedélyez (például a `feature/**` ágakra irányuló push-okat), az **Időkorlátos jóváhagyás** feliratot, azt, hogy ki adta, ha nem Ön, és hogy mikor jár le
+2. A művelet sora alatt olvassa el a bejegyzést: mit engedélyez (például a `feature/**` mintának megfelelő ágakra irányuló push-okat), ki adta, és meddig tart
 3. Ha most szeretné megszüntetni, mutasson rá a bejegyzésre, és nyomja meg a **Visszavonás** gombot. Az ügynökök a következő műveletüktől kezdve újra kérdeznek
 
-A sor továbbra is a művelet saját beállítását mutatja, a sor alatt pedig egy megjegyzés azt számolja, hány, lent felsorolt eset engedélyezett így is. A sablon által írt feltételes szabályok ugyanebben a listában jelennek meg, a parancsszabályok pedig egy **Parancsok** csoportban, az utolsó művelet után. A munkaterület hatókörében az összefoglaló alatti megjegyzés azt számolja, hány időkorlátos jóváhagyás van egyes terekre vagy ügynökökre beállítva. Térnél vagy ügynöknél a munkaterületieket számolja, mert azok is érvényesek ott.
-
-Az időkorlátos jóváhagyás csak a kérdést spórolja meg. Sosem írja felül a **Tiltás** beállítást: ha a műveletet **Tiltás** értékre állítja, miközben egy hozzá tartozó időkorlátos jóváhagyás még érvényben van, annak bejegyzése a **nincs hatálya, amíg Tiltás van beállítva** feliratot mutatja, amíg a jóváhagyás le nem jár, vagy amíg vissza nem vonja a jóváhagyást. A művelet beállításának módosítása a jóváhagyásait érintetlenül hagyja, a jóváhagyás visszavonása pedig a beállítást.
-
-## A döntés feloldásának megértése
-
-A feloldás során **először a specifikusság, aztán a szigorúság** dönt:
-
-1. A **tér** szabályai, majd az **ügynöké**, majd a **munkaterületé**. Az első
-   hatókör, amelyben van illeszkedő szabály, dönt, és a feloldás ott megáll
-2. Ha egyetlen szabály sem illeszkedik, a **módkészlet** lép életbe – egy csak
-   olvasható mód (plan, review, orchestrate) a tizennégy osztály közül
-   tizenkettőt elutasít
-3. Ha a módnak nincs mondanivalója, a **beépített alapértelmezett** lép életbe
-
-Egyetlen hatókörön belül egy parancsszabály a leghosszabb illeszkedő előtag
-alapján oldódik fel, az egyformán specifikus ütközés pedig a **legszigorúbb**
-módon dől el – a tiltás legyőzi az előbb kérdezzen döntést, az pedig az
-engedélyezést. Egy művelet, amely több osztályt deklarál, mindegyiket önállóan
-oldja fel, majd a legszigorúbb módon vonja össze őket.
-
-:::caution[Az engedélyezés nem győzi le a tiltást]
-A szűkebb szabály a specifikusság miatt nyer, a holtversenyt pedig a
-szigorúság dönti el – így egy munkaterületi hatókörben adott **Engedélyezés**
-nem ír felül egy **Tiltás**t sehol.
-:::
-
-Egy **Előbb kérdezzen** döntés egyetlen jóváhagyási kérést jelenít meg, amely
-minden `prompt`-ra feloldódott osztályt lefed. **Ha nincs csatlakoztatott
-jóváhagyó, a kérés elutasításra kerül**, a shellparancsok és a harness
-eszközhívásai esetében egyaránt. Ez szándékos: egy kapuzatlan futás rosszabb
-egy elutasítottnál.
-
-### Műveletosztályok és beépített alapértelmezések
-
-| Műveletosztály                             | Beépített alapértelmezett |
-| ------------------------------------------ | ------------------------- |
-| Fájl törlése                               | Előbb kérdezzen           |
-| Írás a worktree-n kívül                    | Engedélyezés              |
-| Commit létrehozása                         | Engedélyezés              |
-| Küldés távoli tárolóra                     | Előbb kérdezzen           |
-| Pull request megnyitása                    | Előbb kérdezzen           |
-| Pull request frissítése vagy egyesítése    | Előbb kérdezzen           |
-| Írás külső követőbe                        | Előbb kérdezzen           |
-| Hálózati hozzáférés                        | Engedélyezés              |
-| Titok olvasása                             | Engedélyezés              |
-| Csomag telepítése                          | Engedélyezés              |
-| Folyamat futtatása                         | Engedélyezés              |
-| Munkaterület szerkezetének módosítása      | Engedélyezés              |
-| Elszigetelt környezet (állomás) irányítása | Engedélyezés              |
-| Parancsok futtatása a gazdagépen           | Előbb kérdezzen           |
-
-A taxonómia zárt. Egy új eszköz, amely osztályainak deklarálása nélkül jelenik
-meg, megbukik egy ratchet-teszten a CI-ben, így semmi sem érkezik csendben üres
-hatáskészlettel.
+Az időkorlátos jóváhagyás soha nem írja felül a **Tiltás** beállítást: ha egy műveletet **Tiltás** értékre állít, miközben egy ilyen jóváhagyás fut, annak bejegyzése a **nincs hatálya, amíg Tiltás van beállítva** feliratot mutatja, amíg a jóváhagyás le nem jár, vagy vissza nem vonja.
 
 ## Szabály tesztelése a „mi lenne, ha?” próbával
 
-Mielőtt megváltoztatna egy szabályt, nézze meg, hogyan oldja fel azt már most a
-hatályos szabályzat.
-
 1. Ugyanezen az oldalon görgessen a **Mi lenne, ha?** részhez
-2. Válasszon egy **Művelet**et (a tizennégy osztály egyikét)
-3. Adja meg opcionálisan a **Parancs**ot (például `git push origin main`), az
-   **Ügynök**öt, a **Tér**t és a **Mód**ot
+2. A **Művelet** mezőben válasszon egy műveletet
+3. Opcionálisan töltse ki a **Parancs (nem kötelező)** mezőt (például `git push origin main`), az **Ügynök (nem kötelező)**, a **Tér (nem kötelező)** és a **Mód** mezőt.
 4. Olvassa el az eredményt: a döntést, az indoklást és a **Forrás:** mezőt
 
-A próba ugyanazt a feloldót futtatja, amelyet az érvényesítési útvonal használ,
-a tényleges szabályaival szemben, így a válasz pontos. Ha időkorlátos jóváhagyás dönt, a forrás **Időkorlátos jóváhagyás** lesz, mellette a hatókörével. Ha a válasz meglepi Önt, módosítson egy szabályt a fenti mátrixban, és próbálja ki újra.
+A próba ugyanazt a feloldót futtatja, amelyet az ügynökök is használnak, így a válasz pontos. Válasszon csak olvasható módot, hogy megtekinthesse a **Módkészlet** réteget, amelyet a mátrix nem mutat.
 
 ## Egy tér autonómiatárcsájának beállítása
 
-A tárcsa ügynökönként és térenként értelmezett, és a szabályokkal együtt
-működik, nem helyettük.
-
 1. Nyissa meg a teret
 2. Nyissa meg a **Résztvevők kezelése** elemet a tér fejlécéből
-3. Az **Autonómia** alatt az ügynök sorában válasszon szintet:
+3. Az ügynök sorában, az **Autonómia** alatt válassza az **Alapértelmezett**, a **Csak javaslat**, a **Cselekvés jóváhagyással** vagy a **Szabad cselekvés** lehetőséget
 
-| Szint                       | Hatás                                                                                                     |
-| --------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **Alapértelmezett**         | Nincs térbeállítás – úgy viselkedik, mint a **Cselekvés jóváhagyással**                                    |
-| **Csak javaslat**           | Minden kapuzott eszköz egyenesen megtiltva, az ügynöknek szóló üzenettel, hogy inkább javasolja a műveletet |
-| **Cselekvés jóváhagyással** | A kockázatos műveletek a zárt hibamódú jóváhagyási kapuba futnak                                           |
-| **Szabad cselekvés**        | Előre jóváhagy mindent, ami nem kemény tiltásra oldódott fel                                               |
-
-:::caution[A szabad cselekvés minden kérést elnyel]
-**Szabad cselekvés** mellett az **Előbb kérdezzen** döntés jóváhagyásra kerül
-anélkül, hogy megkérdezné Önt. Csak egy `deny` – szabályból, a módkészletből
-vagy a beépített alapértelmezésből – állít még meg. Akkor nyúljon hozzá, ha
-figyeli a teret, és ne alapértelmezésként.
-:::
-
-A tárcsa csak a beépített harnessre hat. A Claude Code adapter a saját eszközeit
-ezen a kapun kívül futtatja.
+A **Csak javaslat** minden kapuzott műveletet elutasít, és az ügynök ehelyett egy üzenetben javasolja azt. A **Szabad cselekvés** csak azokat a kérdéseket hagyja ki, amelyeket egy szabály sem kért; az **Előbb kérdezzen** szabály továbbra is kérdez. Az **Alapértelmezett** úgy viselkedik, mint a **Cselekvés jóváhagyással**.
 
 ## Hol nem érnek el a korlátok
 
-A **Hol érvényesülnek a szabályok** táblázat ugyanezen az oldalon, legalul a
-funkció alkalmazáson belüli változata: hatásosztályonként megmondja, hogy az
-egyes futtatók elkapják-e a szabálykapunál, a homokozóra hagyják-e, vagy
-egyáltalán nem tudják elfogni.
-
-- **A Claude Code adapter** a saját eszközhívásainál csak részben van kapuzva.
-  A Claude Code `--dangerously-skip-permissions` kapcsolóval indul, így az
-  olvasó, író és szerkesztő hívásai soha nem haladnak át az őrszem előtt. A bash
-  parancsai egy hookon keresztül jutnak el hozzá, amely besorolja a parancssort,
-  a pushai pedig – mint minden ügynöké – a push-átjárón mennek át. Az MCP
-  eszközfelszín, amelyet visszahív, és az a shellparancs, amelyet a Control
-  Center az indításához létrehoz, szintén kapuzott.
-- **Egy mód saját kimeneti igéje** (`submit_plan`, `propose_orchestration`)
-  rögzített, és soha nem lehet megtiltani – különben egy mód szerkezetileg
-  képtelen lenne előállítani az egyetlen szállítható kimenetét.
-- **Az, hogy a homokozó alátámasztja-e ezeket a szabályokat, a gazdagéptől
-  függ.** Ahol a `cc_server` háttérrendszert talál, becsomagolja a Claude Code
-  CLI-t és a harness `bash` eszközét, így egy Ön által nem írt szabály alatt is
-  ott van az operációs rendszer szintje. **Windowson ilyen nincs**, és
-  `bwrap` és `socat` nélküli Linuxon vagy WSL2-ben sincs – ott a korlátok és a
-  mód eszközfelszíne jelenti a teljes érvényesítést, nem annak egy második
-  vonalát. Nézze meg, melyik esetben van, itt:
-  [Homokozószabályzatok konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/homokozoszabalyzatok/).
+- **Claude Code olvasásai** soha nem haladnak át az őrön. Shell-parancsai, fájlírásai és webes hívásai igen, a push-jai pedig ugyanúgy a push-átjárón mennek keresztül, mint bármely ügynöké.
+- **Egy mód saját kimeneti igéje** (`submit_plan`, `propose_orchestration`) nincs blokkolva a **Csak javaslat** beállítás által, így a mód továbbra is le tudja szállítani az eredményét.
+- **Sandbox nélkül** ezek a szabályok jelentik a teljes érvényesítést, nem pedig a második védelmi vonalat. Ellenőrizze, melyik esetben van, itt: [Sandbox-szabályzatok beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/homokozoszabalyzatok/#ellenőrizze-hogy-az-ügynökfutásai-homokozóba-vannak-e-zárva).
 
 ## Kapcsolódó útmutatók
 

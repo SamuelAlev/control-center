@@ -1,4 +1,5 @@
 import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_comment_hidden_reason.dart';
 
 /// The conversation state of one inline review thread, as the forge sees it.
 ///
@@ -19,6 +20,7 @@ class PrReviewThreadState {
     required this.commentIds,
     this.isResolved = false,
     this.isOutdated = false,
+    this.hiddenComments = const {},
   });
 
   /// The forge's thread id — opaque, and the handle `setReviewThreadResolved`
@@ -33,6 +35,10 @@ class PrReviewThreadState {
 
   /// Whether the diff line the thread anchors to no longer exists.
   final bool isOutdated;
+
+  /// The thread's hidden comments and why each is hidden, by numeric comment
+  /// id. A comment that is not a key is shown.
+  final Map<int, PrCommentHiddenReason> hiddenComments;
 
   @override
   bool operator ==(Object other) =>
@@ -76,6 +82,7 @@ List<PrCodeReviewComment> withReviewThreadState(
           threadId: t.id,
           isResolved: t.isResolved,
           isOutdated: c.isOutdated || t.isOutdated,
+          hiddenReason: t.hiddenComments[c.id],
         )
       else
         c,

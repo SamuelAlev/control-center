@@ -139,6 +139,7 @@ class _ClaudeCompactionSectionState
               : null,
           optional: true,
           controlWidth: 160,
+          trailingControl: true,
           child: CcTextField(
             controller: _window,
             focusNode: _focus,

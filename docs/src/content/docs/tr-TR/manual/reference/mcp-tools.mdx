@@ -2,38 +2,17 @@
 title: MCP araçları
 description: cc_server'ın kaydettiği MCP araçlarının ailelere göre eksiksiz kataloğu.
 slug: tr-TR/kilavuz/referans/mcp-araclari
-sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
+sourceHash: 4e47911d75eabba382de36fe0347348d7986bf4e
 ---
 
-`cc_server` tek bir MCP (JSON-RPC 2.0) araç kayıt defteri barındırır; bu kayıt defteri ana sunucu portunda (varsayılan `9030`) `POST /mcp` ve `GET /sse` üzerinden sunulur ve protokol sürümü `2024-11-05`'tir. Her istemci aynı kayıt defterine ulaşır: masaüstü, web derlemesi, harici MCP istemcileri ve yerleşik ajan çalışma zamanı. Harici MCP sunucuları kendi katmanlarında aynı kayıt defterine köprülenir: çalışma alanı yöneticilerinin yapılandırdığı sunucular için çalışma alanı başına bir katman, her üyenin o çalışma alanındaki kendi sunucuları için bir katman. Bu uç nokta, bunları yalnızca bir ajan çalıştırması için listeler, çağırır ve arar: kendi çalışma alanının sunucuları ve çalıştırmayı başlatan üyenin kendi sunucuları. MCP belirteci ve eşlenmiş cihazlar bunları hiçbir zaman görmez (bkz. [Ajanlarınızın kullandığı MCP sunucuları](/tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu/#ajanlarınızın-kullandığı-mcp-sunucuları)).
+`cc_server`, JSON-RPC 2.0 tabanlı tek bir MCP araç kayıt defteri barındırır; bu kayıt defteri ana sunucu portunda (varsayılan `9030`) `POST /mcp` ve `GET /sse` üzerinden sunulur ve protokol sürümü `2024-11-05`’tir. Her istemci aynı kayıt defterine ulaşır: harici MCP istemcileri, yerleşik ajan çalışma zamanı ve Claude Code çalıştırmaları. Harici MCP sunucuları kendi katmanlarında aynı kayıt defterine köprülenir: çalışma alanı yöneticilerinin yapılandırdığı sunucular için çalışma alanı başına bir katman, her üyenin o çalışma alanındaki kendi sunucuları için bir katman. Bu uç nokta bunları yalnızca bir ajan çalıştırması için listeler, çağırır ve arar: kendi çalışma alanının sunucuları ile çalıştırmayı başlatan üyenin kendi sunucuları. MCP belirteci ve eşlenmiş cihazlar bunları hiçbir zaman görmez (bkz. [Ajanlarınızın kullandığı MCP sunucuları](/tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu/#ajanlarınızın-kullandığı-mcp-sunucuları)).
 
-## Kayıt defteri boyutu
-
-| Ölçüm                                                                              | Sayı |
-| ---------------------------------------------------------------------------------- | ----- |
-| `cc_server` tarafından kaydedilen araçlar                                          | 118   |
-| `packages/cc_mcp` kaynaklı                                                         | 116   |
-| `packages/cc_mcp_client` kaynaklı (araç keşfi)                                     | 2     |
-| Temel kayıt defterinde kayıtlı (`server_mcp_registry.dart`)                        | 64    |
-| Servisleri ayağa kalktıkça önyükleme sonrası kaydedilen (`cc_server_runtime.dart`) | 54    |
-| Temel kayıt defterindeki 64 araçtan kod grafiği deposuna bağlı olanlar             | 5     |
-| Temel kayıt defterinin 64'ünden, kod modu runner'ına (`repl`) koşullu olan | 1 |
-
-Beş kod grafiği aracı yalnızca ana makine `buildServerMcpRegistry`'ye bir kod grafiği deposu geçirdiğinde kaydedilir ve `repl` yalnızca kod modu runner'ını geçirdiğinde. `cc_server` her zaman ikisini de geçirir (runner olmadan başlamaz); bu yüzden dağıtılan ikilide 118 aracın tamamı kayıtlıdır; herkese açık demo sunucusu `repl` kaydetmez.
-
-Kayıt defterinin tamamı `tools/list` içinde duyurulur ve betik çalıştırabilen bir ajan çalıştırması hariç (aşağıda), hiçbir keşif kapısına takılmaz. Bilet düzenlemeleri tipli araçlardır.
+Tam bir sunucu 184 araç kaydeder. Beş [kod grafiği aracı](#kod-grafiği-araçları) bir kod grafiği indeksi gerektirir, `repl` ise kod modu runner’ını gerektirir; `cc_server` ikisiyle birlikte başlar.
 
 :::note[Harici istemciler her zaman kataloğun tamamını görür]
-`tools/list` hiçbir zaman kırpılmaz; yalnızca üyelerin kendi MCP sunucuları bunun dışındadır ve bunları yalnızca sahibinin başlattığı bir çalıştırma için taşır; ayrıca [kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/): `repl`, yalnızca sunucu betik çalıştırabildiğinde bir ajan çalıştırmasının listesinde yer alır; bu çalıştırmaya `repl`, doğrudan araçlar (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` ve modunun kendi çıktı fiilleri, kayıt defterinde bulunanlar) ve bir betiğin çağıramayacağı araçlar listelenir. Geri kalanını bir betikten çağırır; onlardan birine yapılan doğrudan bir çağrı, `repl` ile nasıl çağrılacağını söyleyen bir yanıtla karşılanır. MCP istemcileri araç adlarını bu listenin kendi önbelleğe alınmış kopyasına göre doğrular ve sunucuya sormadan listelenmemiş olan her şeyi reddeder; dolayısıyla orada gizlenen bir araç yalnızca sessiz kalmaz, erişilemez olur.
+`tools/list` hiçbir zaman kırpılmaz; iki istisna vardır. Üyelerin kendi MCP sunucuları yalnızca sahibinin başlattığı bir çalıştırmaya listelenir. Betik çalıştırabilen bir sunucudaki bir ajan çalıştırmasına [kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/) için `repl`, [doğrudan araçlar](#doğrudan-yalnızca-betik-ile-veya-ilk-kullanımda-yüklenen) ve bir betiğin çağıramayacağı araçlar listelenir; geri kalanını bir betikten çağırır ve ona yapılan doğrudan bir çağrı, `repl` ile nasıl çağrılacağını söyleyen bir yanıtla karşılanır. MCP istemcileri, önbelleğe alınmış listelerinde bulunmayan her adı reddeder; dolayısıyla orada gizlenen bir araç erişilemez olur.
 
-**Yerleşik harness** farklıdır: her istekte yalnızca küçük bir doğrudan küme tanımı yükler ve geri kalanına betiklerden ulaşır ya da ilk kullanımda yükler; bu, harness tarafındaki bir davranıştır ve bu kayıt defterini değiştirmez. Bkz. [Araç bağlamı ve istem önbelleği](/tr-TR/kilavuz/kavramlar/arac-baglami/).
-:::
-
-:::note[Her araç sınıfı kaydedilir]
-`packages/cc_mcp/lib/src/tools/` altındaki bir kaynak dosyası, bir ajanın
-çağırabileceği bir araçtır. Yeni bir araç sınıfı hiçbir şey tarafından
-oluşturulmuyorsa `packages/cc_server_core/test/mcp_tool_registration_ratchet_test.dart`
-derlemeyi başarısız kılar.
+**Yerleşik harness** her istekte yalnızca küçük bir doğrudan tanım kümesi gönderir ve geri kalanına betiklerden ulaşır ya da ilk kullanımda yükler. Bu, bu kayıt defterini değiştirmez. Bkz. [Araç bağlamı ve istem önbelleği](/tr-TR/kilavuz/kavramlar/arac-baglami/).
 :::
 
 ## Ortak parametreler
@@ -44,34 +23,44 @@ derlemeyi başarısız kılar.
 
 ## Araç keşfi
 
-Her ikisi de `cc_mcp`'den değil `cc_mcp_client`'tan gelir ve ikisi de mod korumasına danışır; böylece _geçerli_ konuşma modunda nelerin çağrılabilir olduğunu bildirirler.
+Her ikisi de mod korumasına danışır; böylece _geçerli_ konuşma modunda nelerin çağrılabilir olduğunu bildirirler.
 
-| Araç               | Açıklama                                                                                                                      |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Araç           | Açıklama                                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | `search_tool_bm25` | Araç kataloğunda anahtar kelimeyle arama yapar; eşleşen araçları, argüman şemalarını ve her birinin şu anda çağrılabilir olup olmadığını döndürür |
 | `list_my_tools`    | Bu konuşmada şu anda çağrılabilir araçları, konuşmanın moduna göre filtrelenmiş olarak listeler                              |
 
-Üçüncü bir keşif aracı olan **`search_tools`** yalnızca yerleşik harness'ın içinde bulunur ve bu MCP kayıt defterinin parçası değildir. Çalıştırmanın kendi araç yüzeyini sıralar ve `search_tool_bm25`'ten farklı olarak bulduklarının şemalarını **yükler**; böylece ajan bir sonraki turunda eşleşen bir aracı çağırabilir. Harness üzerindeki ajanlar bunu tercih etmelidir; MCP istemcilerinde ise `search_tool_bm25` vardır.
+Üçüncü bir keşif aracı olan **`search_tools`** yalnızca yerleşik harness'ın içinde bulunur ve bu MCP kayıt defterinin parçası değildir. `search_tool_bm25`'ten farklı olarak bulduklarının şemalarını **yükler**; böylece ajan bir sonraki turunda eşleşen bir aracı çağırabilir.
 
 ## Kod modu
 
-| Araç | Açıklama |
+| Araç           | Açıklama                                                                                                             |
 | ------ | ----------- |
 | `repl` | Çalıştırmanın diğer araçlarını `tools.<id>(args)` olarak çağıran ve yalnızca ihtiyaç duyduğunu döndüren bir JavaScript betiğini çalıştırır. Yalnızca [kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/) betiklerini çalıştırabilen bir sunucudaki bir ajan çalıştırmasına listelenir. Her iç çağrı, bir `tools/call` ile aynı kapıdan geçer. `code`, `description`, `timeout_ms?` ve `max_output_tokens?` alır. |
 
-Bir betik `repl`, `search_tool_bm25` ya da `list_my_tools` aracını çağıramaz; ayrıca başka bir ajan çalıştırmasını başlatan ya da ona mesaj gönderen, bir bilete atama yapan ya da yorum ekleyen, bir onay oluşturan, karara bağlayan ya da onay üzerine yorum yapan, bir ilke öneren ya da değiştiren, beceri kuran ya da değiştiren, bir çalışma zamanı profili oluşturan, bir plan sunan, plan modundan çıkan, konuşmanın hedefini tamamlayan ya da bir pipeline çalıştırmasının çıktısını teslim eden hiçbir araç çağıramaz. Bu araçlar `scriptCallable` değerini false olarak bildirir ve doğrudan çağrılır; yerleşik harness'ta doğrudan kümenin dışında olan bir araç ilk kullanımda yüklenir. `create_ticket` yalnızca `assignee` olmadan bir betikten çağrılabilir.
+### Doğrudan, yalnızca betik ile veya ilk kullanımda yüklenen
+
+`repl` olan bir çalıştırma için (yerleşik harness veya MCP uç noktası) doğrudan bir araç adıyla çağrılır, doğrudan olmadığı sürece betiğin çağıramayacağı bir araç ilk kullanımda yüklenir ve diğer her araç bir betikten çağrılır:
+
+| Grup | Araçlar |
+| ----- | ----- |
+| Doğrudan: her istekte tam tanım | Bu kayıttan `send_message`, `todo_write`, `search_memory` ve `ask_user`, ayrıca harness'ın kendi `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output` ve `task` araçları. Her mod kendi fiillerini ekler: inceleme modunda `add_review_node`, `confirm_review_node`, `dismiss_review_node` ve `resolve_review_node`, plan modunda `submit_plan` ve `exit_plan_mode`, orkestrasyon modunda `propose_orchestration` |
+| Betikten çağrılamaz | `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill` |
+| Yalnızca bir betikten | Diğer her araç; bağlı MCP sunucularının araçları da dahil |
+
+`create_ticket` yalnızca `assignee` olmadan bir betikten çağrılabilir. Sunucu bir çalıştırmanın betiklerini çalıştıramadığında, yalnızca betikten çağrılabilen araçları bunun yerine ilk kullanımda yüklenir ([Betikler çalıştırılamadığında](/tr-TR/kilavuz/kavramlar/kod-modu/#betikler-çalıştırılamadığında)).
 
 ## Ajan araçları
 
-| Araç          | Açıklama                                     |
-| ------------- | -------------------------------------------- |
+| Araç           | Açıklama                                                                                                             |
+| ------------- | ----------------------------------------- |
 | `list_agents` | Bir çalışma alanındaki kayıtlı ajanları listeler |
 
 ## Ajanlar arası mesajlaşma ve devretme
 
 Ajanlar birbirleriyle alanlar üzerinden konuşur (kalıcıdır, kadroda görünür). `ask_agent` ya yanıtı bekler (`mode: wait`, varsayılan 600 saniye, en fazla 1.800) ya da hemen döner (`mode: background`); her iki durumda da yanıt satır içi dönmediyse soran, yanıtla bir kez uyandırılır. `send_to_agent`, `ask_agent`, `consult_agent`, `request_peer_review` ve `delegate_task` aynı sunucu tarafı kapıdan geçer: derinlik (3), döngü tespiti, bütçe zarfı, özerklik tavanı ve her ajan çifti için bir hız sınırı. Gönderenin kimliği her zaman çağıran çalıştırmadan gelir. Bkz. [Birlikte çalışan ajanlar](/tr-TR/kilavuz/nasil-yapilir/birlikte-calisan-ajanlar/).
 
-| Araç            | Açıklama                                                                                       |
+| Araç           | Açıklama                                                                                                             |
 | --------------- | ---------------------------------------------------------------------------------------------- |
 | `send_to_agent` | `to_agent_id` ya da tam `to_agent_name` ile adreslenen başka bir ajana tek yönlü ileti gönderir; `delivery_status` olarak `woken`, `queued_behind_run` ya da `refused` döndürür |
 | `ask_agent`     | Başka bir ajana bir soru sorar; yanıtı bekler ya da devam eder ve yanıt geldiğinde uyandırılır  |
@@ -84,7 +73,7 @@ Ajanlar birbirleriyle alanlar üzerinden konuşur (kalıcıdır, kadroda görün
 
 Bir ajan bunları uyumak ya da yoklamak yerine kullanır. Her biri yalnızca çağıran ajan için, kendi konuşmasında etki eder; ajan hiçbir zaman bir argüman değildir. Bkz. [Zamanlamalar ve uyandırmalar](/tr-TR/kilavuz/nasil-yapilir/zamanlamalar-ve-uyandirmalar/) ve [Bir hedefi yürütme](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/).
 
-| Araç | Açıklama |
+| Araç           | Açıklama                                                                                                             |
 | ------------- | ----------- |
 | `wake_me` | Daha sonra uyandırılmak üzere ayarlar: bir zamanda (`in:20m`, `at:<ISO time>`), bir aralıkta (`every:30m`), bir cron ile (`cron:0 9 * * 1-5`, `tz` ile), kendi kendine zamanlayan bir döngü içinde kendi temposunda (`next`, `delay` ile 1 ila 60 dakika) ya da bir şey olduğunda (`on:pr_checks`, `on:pr_review`, `on:pr_merged`, `on:environment`, `on:ticket:<id>`, `on:pipeline_run:<id>`). İsteğe bağlı `note`, `max_runs`, `expires_in`, `when_busy` (`skip` ya da `queue`) ve `deliver` (`run` ya da `notify`) |
 | `list_wakes` | Ajanın bu konuşmada beklettiği şeyleri listeler: zamanlamalar, izlemeler, bekleyen uyandırmalar ve yanıtsız sorular |
@@ -97,8 +86,8 @@ Bir ajan bunları uyumak ya da yoklamak yerine kullanır. Her biri yalnızca ça
 
 Her kurulum ve güncelleme, herhangi bir beceri içeriği diske ya da bir ajan istemine ulaşmadan önce hataya kapalı bir tarama kapısından geçer.
 
-| Araç                 | Açıklama                                                                    |
-| -------------------- | --------------------------------------------------------------------------- |
+| Araç           | Açıklama                                                                                                             |
+| -------------------- | ------------------------------------------------------------------------- |
 | `list_skills`        | Bir çalışma alanında kullanılabilir beceri slug'larını listeler            |
 | `create_skill`       | Markdown içeriğinden yeni bir beceri oluşturur                              |
 | `install_skill`      | Bir becerinin tüm dizinini bir GitHub deposundan sabitlenmiş bir ref'te kurar |
@@ -109,8 +98,8 @@ Her kurulum ve güncelleme, herhangi bir beceri içeriği diske ya da bir ajan i
 
 ## Plan, playbook ve artifact araçları
 
-| Araç               | Açıklama                                                                                                              |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Araç           | Açıklama                                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | `submit_plan`      | Plan modunun çıktı sözleşmesi: Plan Studio'da açılan tipli bir `PlanDocument` üretir                                   |
 | `create_playbook`  | Bir planı, tipli `{{param}}` yer tutucularıyla adlandırılmış ve sürümlenmiş bir şablon olarak kaydeder                 |
 | `run_playbook`     | Bir playbook'u parametre değerleriyle somutlaştırır ve operatörün onayladığı bir plan üretir                           |
@@ -120,44 +109,147 @@ Her kurulum ve güncelleme, herhangi bir beceri içeriği diske ya da bir ajan i
 | `get_artifact`     | Bir artifact'ı okur                                                                                                    |
 | `complete_goal` | Ajanın etkin hedefinin başarıldığını iddia eder; her ölçüt için kanıtla birlikte. Sunucu bundan sonra kontrolleri ve bir incelemeyi çalıştırır. |
 
+## Belge araçları
+
+[Çalışma alanı belgeleri](/tr-TR/kilavuz/nasil-yapilir/belgeler/) Markdown metni ya da tuval belgeleridir. Her çağrı, belgenin kendi paylaşımına karşı, öznesi ajan olacak şekilde denetlenir: ajan yalnızca kendisiyle paylaşılan belgeleri görür ve değiştirir.
+
+| Araç           | Açıklama                                                                                                             |
+| ----------------- | ----------- |
+| `list_documents`  | Arayan kişinin görüntüleyebildiği belgeleri listeler; isteğe bağlı olarak arama sorgusu, tür veya üst belgeye göre |
+| `read_document`   | Bir belgenin üst verilerini, izinlerini ve içeriğini okur (Markdown ya da bir tuvalin kaynağı ve kullanılabilirse bir PNG) |
+| `create_document` | Metin ya da tuval belgesi oluşturur; isteğe bağlı olarak bir üst belgenin altına yerleştirilir ya da çalışma alanıyla salt okunur paylaşılır. Ajan ve çalıştırmayı isteyen kişi sahip olur |
+| `edit_document`   | Bir belgeyi tam `old_text`/`new_text` değiştirmesiyle ya da tam içerikle ve/veya başlığını düzenler. `read_document`'ten gelen `base_revision_id` değerini gerektirir |
+| `delete_document` | Arayanın sahip olduğu bir belgeyi Yakın zamanda silinenler'e taşır |
+
 ## Çalışma alanı araçları
 
-| Araç              | Açıklama                                                                    |
-| ----------------- | --------------------------------------------------------------------------- |
+| Araç           | Açıklama                                                                                                             |
+| ----------------- | ------------------------------------------------------------------------ |
 | `list_workspaces` | Tüm çalışma alanlarını kimlikleri ve adlarıyla listeler (küresel; `workspace_id` yok) |
 
 ## Depo araçları
 
-| Araç         | Açıklama                                                                                                                                                                     |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Araç           | Açıklama                                                                                                             |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `list_repos` | Bir çalışma alanında kayıtlı depoları listeler. Ajan çağıranlar, konuşmalarının yalıtılmış kopyala-yaz çalışma ağacı yollarını alır; asla özgün checkout'ları almaz |
+| `render_media` | Bir dosyadaki bir görseli, en fazla dört video veya animasyon karesini ya da en fazla dört PDF sayfasını, modelin okuyabileceği görseller olarak işler |
+
+## Çekme isteği ve yığın araçları
+
+Bunlar çalıştırmanın kendi alanı ve gönderdiği dallar üzerinde işlem yapar. Çekme istekleri, çalıştırmayı isteyen kişi adına açılır ve düzenlenir.
+
+| Araç           | Açıklama                                                                                                             |
+| ------------------------- | ----------- |
+| `open_pull_request`       | Çalıştırmanın gönderdiği bir daldan ya da alanının dalından, bir temel dala çekme isteği açar (`repo`, `head`, `base`, `title`, `body`, `draft`). Numarasını ve URL'sini yanıtlar |
+| `update_pull_request`     | Çalıştırmanın kendi açık çekme isteğinin başlığını ve/veya açıklamasını değiştirir. Açıklama, mevcut tamamının yerine geçer |
+| `comment_on_pull_request` | Çalıştırmanın kendi çekme isteğine Control Center botu olarak yorum yapar |
+| `stack_status`            | Alanın yığınlanmış dallarını alttan üste listeler; geçerli olan işaretlenir |
+| `stack_cut`               | Yığının bir sonraki parçasını başlatır: HEAD'de ya da `at` ile belirtilen bir atada yeni bir dal açar; böylece yeni dal, kendisinin üstündeki işleri korur. Kirli bir çalışma ağacını reddeder |
+| `stack_checkout`          | Alanın yığınında zaten bulunan bir dalı çıkarır. Kirli bir çalışma ağacını reddeder |
+| `stack_publish`           | Her katmanı gönderir ve çekme isteği bulunmayan her katman için taslak bir çekme isteği açar; her biri kendisinin altındaki dalı hedefler (`draft: false` ile incelemeye hazır olarak açılır) |
 
 ## Mesajlaşma araçları
 
-| Araç                   | Açıklama                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------ |
+| Araç           | Açıklama                                                                                                             |
+| ---------------------- | --------------------------------------------------------------------------- |
 | `list_spaces`        | Bir çalışma alanındaki mesajlaşma alanlarını listeler                          |
 | `get_messages` | Bir alandan iletileri getirir                                                  |
-| `send_message` | Bir alana adlandırılmış bir gönderen ajan olarak ileti gönderir                |
+| `send_message` | Çağıran ajan olarak bir alana mesaj gönderir. Çalıştırmanın işlem yaptığı kişinin okuyamadığı bir alan için ve çalıştırmanın kendi alanı dışındaki bir alan için, o kişinin orada yazmasına izin verilmediği sürece reddedilir |
 | `get_space_notes`    | Bir alanın paylaşılan devir teslim belgesini okur                              |
 | `update_space_notes` | Bir alanın paylaşılan devir teslim belgesini değiştirir                        |
 | `todo_write`           | Bu konuşmanın görev kontrol listesini tek çağrıda değiştirir (tam listeyi geçirin) |
+| `ask_user`             | Kişiye çalıştırmanın konuşmasında bir soru sorar ve yanıtını bekler (`question`, `context`, `options`, `allow_free_text`, `multi_select`). Konuşma ve ajan çalıştırmadan alınır |
 
 ### Kenar çubuğu klasörleri
 
 Klasörler kenar çubuğundaki alanları gruplar. İki araç da çalıştırmayı başlatan kişi adına hareket eder ve tek bir kişi adına hareket etmeyen bir çalıştırmayı reddeder. Her değişiklik yapıldığı anda o kişinin uygulamasında görünür.
 
-| Araç | Açıklama |
-|---|---|
+| Araç           | Açıklama                                                                                                             |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `list_space_folders` | Kişinin klasörlerini, içindeki alanlarla birlikte, klasörsüz alanları ve kişinin kendi sıralamasını, sabitlemelerini ve sırasını listeler |
 | `organize_space_folders` | Klasör değişikliklerini sırayla uygular (oluşturma, yeniden adlandırma ve simge ile renk değiştirme, silme, bir alanı klasöre ekleme) ve kişinin kendi sıralamasını, sabitli klasörlerini ve sırasını ayarlar |
 
 `organize_space_folders` ilk reddedilen işlemde durur ve hangilerinin uygulandığını bildirir. Oluşturduğu klasör kişiye özeldir. Hiçbir zaman bir klasörü paylaşmaz, hiçbir zaman bir alanı silmez ve bir alanın kimin okuyabileceğini değiştirecek bir taşımayı reddeder: özel bir alanı bir klasöre eklemek ya da paylaşılan bir klasörden çıkarmak, uygulamada kişinin kendi kararıdır.
 
+## Control Center araçları
+
+Bu araçlarla bir ajan Control Center'ın kendisini yönetir: alanları, konuşmaları, bunlardaki çalıştırmaları, pipeline'ları ve zamanlamaları. Hepsi aynı kuralları izler:
+
+- **Ajan, için çalıştığı kişi olarak hareket eder.** Bu kişi çalıştırmadan gelir, bir argümandan asla gelmez; kişinin kendi tıklamasının geçtiği her denetim çağrı için de geçerlidir. Kişinin göremediği şey, yokmuş gibi yanıtlanır.
+- **Kimse adına hareket etmeyen bir çalıştırma hiçbir şeyi değiştirmez.** Bir kişinin elle başlatmadığı bir pipeline adımı ve başka bir ajanın uyandırdığı bir çalıştırma, aşağıdaki değişiklik yapan her araç için reddedilir. Bir kişinin zamanlaması tarafından başlatılan bir çalıştırma o kişi adına hareket eder, ona sorar ve zamanında yanıt verilmezse reddedilir.
+- **Önce bir kişiye sorulur.** Her değişiklik, metnini sunucunun aradığı bilgilerden yazdığı bir onay kartı gösterir (alanın adı, bir silmenin kaç konuşmayı kaldıracağı); ajanın ifadesinden asla değil. Yalnızca çalıştırmanın adına hareket ettiği kişi ya da bir çalışma alanı yöneticisi yanıt verebilir. Silme ve gözetimsiz çalışan bir şeyi değiştirme her seferinde onay ister; bkz. [Control Center'ın kendisi hakkında dört sınıf](/tr-TR/kilavuz/kavramlar/korumalar/#control-centerın-kendisiyle-ilgili-sınıflar).
+
+### Alanlar ve konuşmalar
+
+| Araç                     | Onay sınıfı          | Açıklama |
+| ------------------------ | -------------------- | ----------- |
+| `get_space`              | (okuma)              | Tek bir alan: adı, içindeki ajanlar ve kişiler, depoları ve kipleriyle birlikte konuşmaları |
+| `create_space`           | `controlPlaneWrite`  | Kişi için bir alan oluşturur, adı verilen ajanları yerleştirir ve adı verilen depoların çalışma kopyalarını alır; `private` alanı yalnızca kendisine ait tutar |
+| `update_space`           | `controlPlaneWrite`  | Alanı yeniden adlandırır, arşivler veya geri yükler; depolarını ayarlar, ajanları yerleştirir ya da yerlerinden çıkarır. İlk reddedilen değişiklikte durur ve uygulananları bildirir |
+| `share_space`            | `controlPlaneWrite`  | Bir kişiye, ajana ya da ekibe bir alan üzerinde görüntüleyici, düzenleyici veya sahip rolü verir ya da bu rolü geri alır. Kişinin alanı paylaşmasına izin verilmiş olmalıdır |
+| `delete_space`           | `controlPlaneDelete` | Bir alanı konuşmaları, mesajları ve çalışma ağaçlarıyla birlikte siler. Çalıştırmanın kendi alanı ve devam eden bir çalıştırması olan bir alan için reddedilir |
+| `create_conversation`    | `controlPlaneWrite`  | Bir başlık ve bir modla boş bir konuşma oluşturur. Hiçbir çalıştırma başlatmaz |
+| `update_conversation`    | `controlPlaneWrite`  | Bir konuşmayı yeniden adlandırır, modunu ayarlar, arşivler ya da yeniden açar. Bir konuşma asla silinmez |
+
+### Çalıştırmalar
+
+| Araç                     | Onay sınıfı          | Açıklama |
+| ------------------------ | -------------------- | ----------- |
+| `list_runs`              | (okuma)              | Bir alandaki devam eden çalıştırmalar: ajan, konuşma, başlangıç zamanı |
+| `stop_run`               | `controlPlaneWrite`  | Başka bir ajanın çalıştırmasını durdurur; kesintiye uğramış olarak kaydedilir |
+| `pause_run`              | `controlPlaneWrite`  | Başka bir ajanın çalıştırmasını bir sonraki tur sınırında duraklatır (yalnızca yerleşik ajan; sonuç, bir çalıştırmanın ne zaman duraklatılamayacağını bildirir) |
+| `resume_run`             | `runStart`           | Duraklatılmış bir çalıştırmayı sürdürür; bu, yeniden harcama yapar |
+| `message_agent_in_space` | `runStart`           | Başka bir alanın bir konuşmasında çağıran ajan olarak mesaj gönderir ve orada yerleştirilmiş bir ajanı uyandırır. Kişinin o alanda yazabilmesi gerekir |
+
+Üç çalıştırma denetiminin hiçbiri, onu çağıran çalıştırma üzerinde işlem yapmaz. `message_agent_in_space`, [`send_to_agent`](#ajanlar-arası-mesajlaşma-ve-devretme) ile aynı devretme kapısını ve çift başına hız sınırını geçer; başlattığı çalıştırma kimse adına hareket etmez, bu nedenle bu bölümdeki araçları kendisi kullanamaz.
+
+### Pipeline'lar
+
+| Araç                     | Onay sınıfı          | Açıklama |
+| ------------------------- | -------------------- | ----------- |
+| `list_pipelines`          | (okuma)              | Pipeline'lar, adımlarının bir özeti, her birinin etkin olup olmadığı ve tetikleyicileri ile hazır durumları |
+| `get_pipeline`            | (okuma)              | Tek bir pipeline'ın tam tanımı |
+| `validate_pipeline`       | (okuma)              | Bir tanımı, kaydedilecek gibi tam olarak denetler ve hataları ile kayıtlı pipeline'a göre adım değişikliklerini döndürür; hiçbir şey yazmaz |
+| `save_pipeline`           | `automationChange`   | Bir pipeline oluşturur ya da düzenler. Kart adım değişikliklerini gösterir. Yeni bir pipeline devre dışı başlar ve bir kayıt, etkin olup olmadığını asla değiştirmez |
+| `enable_pipeline`         | `automationChange`   | Bir pipeline'ı etkinleştirir; böylece hazır tetikleyicileri ateşlenir |
+| `disable_pipeline`        | `controlPlaneWrite`  | Bir pipeline'ı devre dışı bırakır |
+| `delete_pipeline`         | `controlPlaneDelete` | Bir pipeline'ı tetikleyicileriyle birlikte siler. Çalıştırmalarından biri kuyrukta ya da devam ederken reddedilir; tamamlanmış çalıştırmalar geçmişte kalır |
+| `save_pipeline_trigger`   | `automationChange`   | Bir tetikleyici oluşturur ya da düzenler. Her zaman hazır olmayan olarak kaydedilir ve bir webhook URL'si asla ajana döndürülmez: kişi onu tetikleyicinin sayfasından kopyalar |
+| `arm_pipeline_trigger`    | `automationChange`   | Bir tetikleyiciyi hazır duruma getirir; bunu yapan kişiyle aynı kurallar geçerlidir |
+| `disarm_pipeline_trigger` | `controlPlaneWrite`  | Bir tetikleyiciyi hazır olmayan duruma getirir |
+| `delete_pipeline_trigger` | `controlPlaneDelete` | Bir tetikleyiciyi siler |
+| `list_pipeline_runs`      | (okuma)              | Son çalıştırmalar ve durumları |
+| `get_pipeline_run`        | (okuma)              | Tek bir çalıştırma: adımları ve her adımın çıktısının sonu |
+| `start_pipeline`          | `runStart`           | Girdilerle birlikte bir çalıştırmayı elle başlatır |
+| `retry_pipeline_run`      | `runStart`           | Bir çalıştırmayı yeniden dener |
+| `cancel_pipeline_run`     | `controlPlaneWrite`  | Bir çalıştırmayı iptal eder |
+| `delete_pipeline_run`     | `controlPlaneDelete` | Tamamlanmış bir çalıştırmayı siler |
+
+Bir kişinin kendi kaydetme veya hazır duruma getirme işleminin geçtiği her kural değişmeden geçerlidir: kimin hangi adımlar üzerinde hangi tetikleyicileri hazır duruma getirebileceği, kabuk adımlarının yalnızca yöneticilere ait olması ve yerleşik pipeline'lar. Bir pipeline'ın başlattığı bir çalıştırma, aynı pipeline'ı ya da onu başlatan pipeline'ı asla kaydetmez, etkinleştirmez, hazır duruma getirmez, başlatmaz veya yeniden denemez (`self_modifying_automation`). Çalıştırmalarından biri kuyrukta ya da devam ederken bir pipeline'ı silmek, kişiler için de reddedilir.
+
+### Zamanlamalar
+
+| Araç                     | Onay sınıfı          | Açıklama |
+| ----------------- | -------------------- | ----------- |
+| `list_schedules`          | (okuma)              | Kişinin görebildiği çalışma alanı zamanlamaları |
+| `save_schedule`           | `automationChange`   | Bir konuşmadaki bir ajanı kişi adına uyandıran bir zamanlama oluşturur. Ajanın oluşturduğu her zamanlamanın sınırlarını taşır: bir çalıştırma üst sınırı ya da bir son kullanma tarihi (en çok 30 gün) ve varsayılan maliyet üst sınırı |
+| `pause_schedule`          | `controlPlaneWrite`  | Bir zamanlamayı duraklatır |
+| `delete_schedule`         | `controlPlaneDelete` | Bir zamanlamayı siler |
+
+Bir ajan bir zamanlamayı devam ettiremez, düzenleyemez veya sınırlarını yükseltemez; bunlar [zamanlamalar sayfasında](/tr-TR/kilavuz/nasil-yapilir/zamanlamalar-ve-uyandirmalar/) kişiye aittir. `wake_me`, bir ajanın kendi konuşması için araç olmaya devam eder.
+
+### Kişiyi bir sayfaya yönlendirmek
+
+| Araç           | Açıklama                                                                                                             |
+| ------------- | ----------- |
+| `show_in_app` | Uygulamanın bir sayfasını (bir alan, bir konuşma, bir bilet, bir pipeline çalıştırması, bir ayarlar sayfası) ajanın yanıtına koyduğu bir bağlantıya çözer. Sayfa verilmeden çağrıldığında sayfaları listeler ve yalnızca bir kişinin yaptığı işleri barındıranları işaretler |
+
+`show_in_app`'ten gelen bir bağlantı tıklandığında uygulamanın içinde açılır. Uygulama yalnızca bu sayfa listesiyle eşleşen bağlantıları açar; bir iletideki başka her uygulama içi yol yok sayılır. Bir hesap bağlama, üyeler ve roller, izin kuralları, sağlayıcı anahtarları, MCP sunucuları ve sandbox için ajan aracı yoktur: ajan bunun yerine sayfaya bağlantı verir.
+
 ## İnceleme araçları
 
-| Araç                       | Açıklama                                                                                                   |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Araç           | Açıklama                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `start_ai_review`          | Bir PR için YZ incelemesini başlatır: inceleme alanlarını hesaplar, uzman inceleyicileri PR alanına dağıtır, rehberli anlatımı yazar ve sonuçlandırır |
 | `add_review_node`          | Bir inceleme alanına yapılandırılmış bir bulgu (dosya, satır, P0–P3 önceliği) ekler                        |
 | `confirm_review_node`      | Bir akranın bulgusunu doğrular; yazar kendi bulgusunu doğrulayamaz                                          |
@@ -173,8 +265,8 @@ Klasörler kenar çubuğundaki alanları gruplar. İki araç da çalıştırmay�
 
 ## Bellek araçları
 
-| Araç                    | Açıklama                                                                                              |
-| ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| Araç           | Açıklama                                                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
 | `search_memory`         | Olguları ve politikaları arar (anahtar kelime, anlamsal ya da hibrit — varsayılan hibrittir)          |
 | `propose_fact`          | Bir bilgi alanına kısa bir markdown olgusu kaydeder                                                   |
 | `supersede_fact`        | Bir olguyu başka bir olguyla değiştirildi olarak işaretler                                            |
@@ -192,8 +284,8 @@ Klasörler kenar çubuğundaki alanları gruplar. İki araç da çalıştırmay�
 
 ## Yönetişim araçları
 
-| Araç                         | Açıklama                                                                                               |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Araç           | Açıklama                                                                                                             |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `create_goal`                | Kurumsal bir hedef oluşturur (şirket, ekip, ajan veya görev düzeyi)                                    |
 | `list_goals`                 | Hedefleri düzey, durum ve toplulaştırılmış ilerlemeyle listeler                                        |
 | `update_goal_progress`       | Bir hedefin ilerlemesini ayarlar                                                                       |
@@ -213,9 +305,9 @@ Klasörler kenar çubuğundaki alanları gruplar. İki araç da çalıştırmay�
 
 ## Kod grafiği araçları
 
-Yalnızca ana makine bir kod grafiği deposu sağladığında kaydedilir. Dizin, dağıtılan dil bilgisi kümesini kapsar (Dart, JS/TS, PHP, Python, Rust, Zig, C/C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, Ada); başka herhangi bir dildeki semboller bulunmaz.
+Yalnızca sunucu bir kod grafiği dizinine sahip olduğunda kaydedilir. Dizin, dağıtılan dil bilgisi kümesini kapsar (Dart, JS/TS, PHP, Python, Rust, Zig, C/C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, Ada); başka herhangi bir dildeki semboller bulunmaz.
 
-| Araç           | Açıklama                                                                          |
+| Araç           | Açıklama                                                                                                             |
 | -------------- | ---------------------------------------------------------------------------------- |
 | `search_code`  | Dizinlenmiş sembolleri ad, imza ve doküman yorumuna göre arar (hibrit BM25 + anlamsal) |
 | `code_symbol`  | Sembolleri tam adla arar; `file:line` ve imzayı döndürür                           |
@@ -225,8 +317,8 @@ Yalnızca ana makine bir kod grafiği deposu sağladığında kaydedilir. Dizin,
 
 ## Biletleme araçları
 
-| Araç                      | Açıklama                                                                                                                                                                                       |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Araç           | Açıklama                                                                                                             |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `create_ticket`           | Yapılandırılmış sağlayıcıda bir bilet oluşturur                                                                                                                                                 |
 | `get_ticket`              | Bir bileti kimliğine göre getirir                                                                                                                                                               |
 | `list_tickets`            | Biletleri listeler, isteğe bağlı olarak duruma veya atanan kişiye göre filtreler                                                                                                                |
@@ -244,22 +336,22 @@ Yalnızca ana makine bir kod grafiği deposu sağladığında kaydedilir. Dizin,
 
 ## Ekip ve pipeline araçları
 
-| Araç                   | Açıklama                                                                                                                                        |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Araç           | Açıklama                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `record_team_activity` | Bir ekip liderinin etkinlik kaydını bir bilete karşı kaydeder                                                                                    |
 | `preview_trigger`      | Varsayımsal bir olayın hangi pipeline çalıştırmalarını başlatacağını, hiçbir şeyi işleme koymadan önceden dener                                   |
 | `submit_output`        | Çağıranın geçerli pipeline çalıştırması için yapılandırılmış çıktı yükünü gönderir; çalıştırmanın bildirdiği çıktı şemasına göre doğrulanır       |
 
 ## Orkestrasyon araçları
 
-| Araç                    | Açıklama                                                                                                          |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Araç           | Açıklama                                                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `propose_orchestration` | Tek bir baştan onay için yapılandırılmış, çok ajanlı bir orkestrasyon planı üretir; doğrular ve varsa ihlalleri döndürür |
 
 ## Haber akışı araçları
 
-| Araç                | Açıklama                                                                  |
-| ------------------- | ------------------------------------------------------------------------- |
+| Araç           | Açıklama                                                                                                             |
+| ------------------- | ------------------------------------------------------------ |
 | `list_feeds`        | Kayıtlı RSS/Atom akışlarını listeler                                      |
 | `list_articles`     | Makaleleri listeler, isteğe bağlı olarak akışa, okunmamışa veya kaydedilmişe göre filtreler |
 | `get_article`       | Bir makaleyi getirir                                                      |
@@ -267,45 +359,56 @@ Yalnızca ana makine bir kod grafiği deposu sağladığında kaydedilir. Dizin,
 | `set_article_saved` | Bir makaleyi kaydeder ya da kaydını kaldırır                              |
 | `refresh_feeds`     | Etkin tüm akışları şimdi yeniden çeker                                    |
 
-## Enclosure (rig) araçları
+## Ortam araçları
 
-Atılabilir makineleri — yalıtılmış bir tarayıcı veya Linux masaüstü, bir Android
-emülatörü ya da bir iOS Simulator'ı — bir çalıştırmanın içinden yönetir.
-Koşulsuz olarak önyükleme sonrasında kaydedilir: bir makinenin gerçekten
-önyüklenip önyüklenemeyeceği, araçların çağrı başına yanıtladığı bir yoklama
-sorusudur. Bir konuşmadaki yinelenen çağrılar tek bir makineyi yeniden kullanır;
-ekran görüntüleri, sonuç başına tek görüntü bütçesiyle görüntü içeriği olarak
-döner ve çıkarılan sayfa/arayüz içeriği güvenilmez veri olarak sınırlanır. Dört
-kullanım aracı ile `rig_close`, `enclosureControl` [eylem sınıfını](/tr-TR/kilavuz/kavramlar/korumalar/)
-bildirir (kullanım araçları ayrıca `networkEgress` ve `processSpawn` bildirir;
-`mobile_use` ile `ios_use` ayrıca `packageInstall` bildirir); bu yüzden salt
-okunur modlar onları reddeder. `rig_list` hiçbirini bildirmez — yalnızca çalışma
-alanı durumunu okur. Yüzey başına fiil dağarcığının tamamı
-[rig referansında](/tr-TR/kilavuz/referans/rigler/#eylem-fiilleri) bulunur.
+Bunlar çalıştırmanın kendi alanının ortamı üzerinde işlem yapar; alan ve ajan çalıştırmadan gelir ve yalnızca MCP belirteci bunları çağıramaz. Ana makinede bir şey çalıştıran araçlar `hostExecution` bildirir; bu varsayılan olarak sorar ve salt okunur modlarda reddedilir. Bkz. ortam tanımı başvurusunda [Ajanlar](/tr-TR/kilavuz/referans/ortamlar/#ajanlar).
 
 | Araç           | Açıklama                                                                                                             |
-| -------------- | -------------------------------------------------------------------------------------------------------------------- |
+| ------------------------ | ----------- |
+| `environment_status`     | Ortamın durumu, bileşenleri, uç noktaları ve bağlantı noktaları |
+| `environment_logs`       | Bir işlemin ya da hizmetin son satırları; güvenilmez veri olarak çevrelenmiş |
+| `environment_up`         | Ortamı başlatır ya da açıksa yeniden kullanır; her bileşen hazır olduğunda ya da bir bileşen başarısız olduğunda döner |
+| `environment_down`       | Ortamı durdurur |
+| `environment_restart`    | Bir işlemi ya da hizmeti yeniden başlatır |
+| `environment_reset`      | Ortamın verilerini başlangıç durumuna döndürür |
+| `environment_destroy`    | Ortamı ve içindeki her şeyi yok eder |
+| `environment_exec`       | Tek bir hizmetin içinde bir komut çalıştırır |
+| `environment_run_task`   | Tanımın adlandırılmış bir görevini, örneğin `test` ya da `lint`, çalıştırır ve bitmesini bekler |
+| `environment_launch_app` | Alanın masaüstü uygulamasını derler ve sunucunun ekranında açar |
+| `environment_stop_app`   | Alanın masaüstü uygulamasını kapatır |
+| `app_use`                | Alanda başlatılan masaüstü uygulamasının pencerelerini doğrudan ana makinede yönetir. Ayrıca `fileWriteOutsideWorktree` ve `fileDelete` bildirir |
+
+## Enclosure (rig) araçları
+
+Atılabilir makineleri — yalıtılmış bir tarayıcı veya Linux masaüstü, bir Android emülatörü ya da bir iOS Simulator'ı — bir çalıştırmanın içinden yönetir. Bir makinenin önyüklenip önyüklenemeyeceği her çağrıda yanıtlanır. Bir konuşmadaki yinelenen çağrılar tek bir makineyi yeniden kullanır; ekran görüntüleri, sonuç başına tek görüntü bütçesiyle görüntü içeriği olarak döner ve çıkarılan sayfa/arayüz içeriği güvenilmez veri olarak sınırlanır. Dört kullanım aracı ile `rig_close`, `enclosureControl` [eylem sınıfını](/tr-TR/kilavuz/kavramlar/korumalar/) bildirir (kullanım araçları ayrıca `networkEgress` ve `processSpawn` bildirir; `mobile_use` ile `ios_use` ayrıca `packageInstall` bildirir); bu yüzden salt okunur modlar onları reddeder. `rig_list` hiçbirini bildirmez — yalnızca çalışma alanı durumunu okur. Yüzey başına fiil dağarcığının tamamı [rig referansında](/tr-TR/kilavuz/referans/rigler/#eylem-fiilleri) bulunur.
+
+| Araç           | Açıklama                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------ |
 | `computer_use` | Yalıtılmış bir VM'de Linux masaüstünü yönetir: taşı, tıkla, sürükle, kaydır, yaz, yeniden boyutlandır, pano, ekran görüntüsü |
 | `browser_use`  | Headless bir Chromium, Firefox veya WebKit'i (`engine`) yönetir: gezinme, tıklama, doldurma, çıkarma (a11y/DOM/console), pano, ekran görüntüsü |
 | `mobile_use`   | Android'i ADB üzerinden yönetir: inceleme/girdi, ekran görüntüleri, uygulama kurma/başlatma/durdurma/sıfırlama/kaldırma, derin bağlantılar ve argv biçimli aygıt komutları |
 | `ios_use`      | iOS Simulator'ı WebDriverAgent/CoreSimulator üzerinden yönetir: inceleme/girdi, ekran görüntüleri, uygulama kurma/başlatma/durdurma/kaldırma, derin bağlantılar ve argv biçimli simülatör süreçleri |
-| `rig_list`     | Çalıştırmanın alanının rig'lerini yüzey, durum, ekran boyutu ve denetleyiciyle listeler                             |
+| `rig_list`     | Çalıştırmanın alanının rig'lerini yüzey, evre, kalan süre, bellek, ekran boyutu, denetleyici ve bağlantı noktalarıyla listeler                             |
+| `rig_open`     | Çalıştırmanın alanında bir tarayıcı, bir Linux masaüstü ya da bir Linux terminali açar ya da oradakini yeniden kullanır |
+| `rig_open_device` | Bir Android emülatörü ya da bir iOS Simulator açar (ayrıca `hostExecution` bildirir) |
+| `rig_park`     | Çalışan bir makineyi askıya alır |
+| `rig_resume`   | Askıya alınmış bir makineyi uyandırır |
+| `rig_exec`     | Bir ajanın açtığı bir Linux makinesinde, argüman listesi biçiminde bir komut çalıştırır |
+| `rig_files`    | Çalıştırmanın çalışma dizinindeki dosyaları bir makineye gönderir ya da bir dosyayı makineden alır |
+| `rig_ports`    | Bir makinenin yönlendirilen bağlantı noktalarını listeler, ekler ve kaldırır; bir geliştirme alan adı ayarlar |
+| `rig_record`   | Kısa bir ekran karesi dizisi yakalar |
 | `rig_close`    | Bir rig'i yok eder ve sahip olduğu makine durumunu atar                                                              |
+
+Yönetim araçları [rig başvurusunda](/tr-TR/kilavuz/referans/rigler/#yönetim-araçları) anlatılmıştır. Bir ajanın açması başka bir makineyi asla çıkarmaz: bellek bütçesi doluyken reddedilir ve alanındaki hangi boşta makinelerin kapatılabileceği söylenir.
 
 Bu araçları yalnızca ajan çalıştırmaları çağırabilir; başka her çağıran reddedilir. Bir çalıştırma yalnızca kendisine kiralandığı alanın rig'lerine ulaşır: `space_id` çağrıdan değil, çalıştırmanın izninden gelir; başka bir alanın ya da hiçbir alana ait olmayan bir rig, eksik bir rig ile tamamen aynı yanıtı verir.
 
-`app_use` beşinci use aracıdır: bir alanda başlatılan masaüstü uygulamasının pencerelerini VM yerine doğrudan ana makinede yönetir ve ayrıca `fileWriteOutsideWorktree` ile `fileDelete` bildirir. Bu araç ve `environment_*` araçları [Ortamları kurma](/tr-TR/kilavuz/nasil-yapilir/ortamlar/) sayfasında anlatılır.
-
-## MCP üzerinden sunulmayanlar
-
-Takvimin ve toplantıların MCP aracı yoktur. Ajanlar takviminizi, toplantılarınızı, transkriptlerinizi, eylem maddelerinizi veya kararlarınızı okuyamaz. Eylem maddelerini ve kararları üreten özet, bir ajanın çağırabileceği bir araç olarak değil, yerleşik [`meeting_summary` pipeline'ı](/tr-TR/kilavuz/kavramlar/toplantilar/) olarak çalışır.
-
 ## Moda göre araç kapılama
 
-Kapılama tek bir tablodan (`ModeToolPolicy`) iki kez uygulanır: bir kez Claude Code adaptörü için MCP göndericisinde, bir kez de yerleşik harness kayıt defterinde. Engellenen bir çağrı nedeni döndürür.
+Her konuşma kipinin bir izin listesi vardır. Tek bir tablo hem MCP uç noktasına hem de yerleşik harness'a hizmet eder ve engellenen bir çağrı nedenini döndürür.
 
 | Mod           | Araç yüzeyi                                                                                                                                                                                                                         |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `chat`        | Kayıtlı her araç; izin listesi yok                                                                                                                                                                                                  |
 | `plan`        | Özenle seçilmiş bir izin listesi. Çalışma ağacına yazma yok ve `create` / `assign` / `delegate` bilet fiilleri yok; ancak bellek, artifact'lar, todo'lar, `submit_plan`, `exit_plan_mode` ve gönderilen biletteki bilet tamamlama fiillerine izin verilir |
 | `review`      | Özenle seçilmiş bir izin listesi: incelemeye katılım, iletişim, salt okunur bağlam getiricileri ve `create_ticket` ile `assign_ticket` dahil tam bilet fiil kümesi                                                                   |
@@ -315,15 +418,15 @@ Kapılama tek bir tablodan (`ModeToolPolicy`) iki kez uygulanır: bir kez Claude
 
 | Küme                 | Araçlar                                                                                                                                                                                                                                                           |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bellek ve artifact'lar | `search_memory`, `propose_fact`, `propose_policy`, `supersede_fact`, `supersede_policy`, `record_observation`, `update_my_notes`, `get_my_notes`, `list_memory_domains`, `list_policies`, `publish_artifact`, `revise_artifact`, `list_artifacts`, `get_artifact` |
+| Bellek, artifact'lar ve belgeler | `search_memory`, `propose_fact`, `propose_policy`, `supersede_fact`, `supersede_policy`, `record_observation`, `update_my_notes`, `get_my_notes`, `list_memory_domains`, `list_policies`, `publish_artifact`, `revise_artifact`, `list_artifacts`, `get_artifact`, `list_documents`, `read_document`, `create_document`, `edit_document`, `delete_document` |
 | Kod grafiği          | `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`                                                                                                                                                                                       |
-| Çalıştırma mekaniği  | `search_tool_bm25`, `list_my_tools`, `todo_write`, `todo_read`                                                                                                                                                                                                    |
+| Çalıştırma mekaniği | `search_tool_bm25`, `list_my_tools`, `todo_write`, `todo_read`, `ask_user`, `repl`, `wake_me`, `list_wakes`, `cancel_wake` |
 
-Bir izin listesinde olmak bir aracı çağrılabilir kılmaz; tersi de geçerlidir: operatöre soru sorma yeteneği bir **harness** aracıdır (`ask_user`), bu yüzden bu MCP kataloğunda hiç görünmez.
+Plan ve inceleme modu ayrıca `environment_status` ve `environment_logs` araçlarına izin verir. `repl` hiçbir şeyi genişletmez: bir betiğin yaptığı her çağrı, kendi adı altında aynı izin listesine karşı denetlenir.
 
 ## Onay kapısına tabi araçlar
 
-Bir araç `requiresApproval` bildirebilir. Bu durumda gönderici bir `ApprovalPayload` oluşturur ve aracı çalıştırmadan önce bunu `ConfirmationPort` üzerinden yüzeye çıkarır; `cc_server` bu portu bağlar, böylece kapı etkindir.
+Bir araç `requiresApproval` bildirebilir: çalıştırılmadan önce kişiye sorulur.
 
 Bunu bildiren kayıtlı araçlar: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
@@ -331,21 +434,19 @@ Bunun yanı sıra, birleşik eylem korumaları boş olmayan bir `ActionClass` k�
 
 ## Arkasında araç olmayan yetenekler
 
-Üründeki her yetenek bir ajan tarafından erişilebilir değildir. Bunların hiç
-aracı yoktur; bu yüzden başka bir yerde atıfta bulunulduğunu görmüş
-olabileceğiniz bir ad “unknown tool” döndürür:
+Bunların hiçbirinin aracı yoktur; bu yüzden başka bir yerde atıfta bulunulduğunu görmüş olabileceğiniz bir ad “unknown tool” döndürür:
 
 | Yetenek                                | Bunun yerine nerede bulunur                                                                     |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| -------------------------------------- | -------------------------------------------------------------------------------------------- |
 | Bir ajanı işe alma, işten çıkarma veya düzenleme | Ajanlar arayüzü. `hire_agent` / `fire_agent` / `update_agent` diye bir araç yoktur     |
-| Çalışma alanı oluşturma                | RPC üzerinden `workspace.create`, yalnızca sunucu sahibi; sahipliği tohumlar ve damgalar       |
+| Çalışma alanı oluşturma | Yalnızca uygulama, sunucu sahibi |
 | Projeler (oluşturma / listeleme / güncelleme / dosyalama) | Biletler arayüzü. Projeler bir operatör yüzeyidir — bkz. [Projeler](/tr-TR/kilavuz/nasil-yapilir/projeler/) |
-| Operatöre bloklayıcı bir soru sorma    | MCP değil, **harness**'ın `ask_user` aracı. Konuşmada bir form işler ve yanıt gelene kadar bloklar |
 | Ajan başına tanılama                   | Hiçbir şey. `doctor` diye bir şey yoktur — bkz. [Ajan tanılaması](/tr-TR/kilavuz/nasil-yapilir/ajan-tanilama/) |
-| Takvim ve toplantılar                  | Yalnızca insan istemciler için RPC (yukarıya bakın)                                             |
+| Takvim ve toplantılar | Yalnızca uygulama. Ajanlar takviminizi, toplantılarınızı, dökümlerinizi, eylem maddelerinizi veya kararlarınızı okuyamaz; özetler yerleşik [`meeting_summary` pipeline'ından](/tr-TR/kilavuz/kavramlar/toplantilar/) gelir |
 
 ## Ayrıca bakınız
 
 - [Control Center'ı MCP sunucusu olarak kullanma](/tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu/)
+- [Yerleşik ajan araçları](/tr-TR/kilavuz/referans/ajan-araclari/)
 - [Modlar](/tr-TR/kilavuz/kavramlar/modlar/)
 - [Korumalar](/tr-TR/kilavuz/kavramlar/korumalar/)

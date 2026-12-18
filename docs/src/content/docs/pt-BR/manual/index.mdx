@@ -2,7 +2,7 @@
 title: Introdução
 description: O Control Center é o painel de comando do desenvolvimento de software multiagentes.
 slug: pt-BR/manual
-sourceHash: 23a8e4fad783961ca840345b87b52d56fa793945
+sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
 ---
 
 import { LinkButton, LinkCard } from '@astrojs/starlight/components';
@@ -16,32 +16,22 @@ O Control Center coloca uma frota de agentes de codificação com IA sob o seu c
 
 ## O que você pode fazer
 
-- **Envie mensagens aos agentes**: os espaços são a principal forma de conduzir a frota. Mencione um agente com @ e ele é despachado para o próprio worktree copy-on-write, de modo que vários podem codificar e revisar em paralelo sem tocar na sua cópia de trabalho
+- **Envie mensagens aos agentes**: os espaços são a principal forma de conduzir a frota. Mencione um agente com @ e ele trabalha na própria cópia dos seus repositórios, de modo que vários podem codificar e revisar em paralelo sem tocar na sua cópia de trabalho
 - **Orquestre os grandes pedidos**: dê um objetivo ao orquestrador, aprove uma única vez o plano de toda a equipe que ele propõe e um [pipeline](/pt-BR/manual/conceitos/pipelines/) gerado o executa
 - **Revise e faça merge de PRs** com um visualizador de diff integrado, comentários em linha e revisão com IA
-- **Entregue máquinas descartáveis aos agentes**: um [rig](/pt-BR/manual/guias/usar-rigs/) é uma VM descartável — um navegador, um desktop, um celular ou um terminal em recinto — que o agente conduz enquanto você assiste ao vivo e pode assumir o controle; os servidores de desenvolvimento dentro dela são encaminhados para `localhost`, para o navegador do agente e para `https://myapp.test`
+- **Entregue máquinas descartáveis aos agentes**: um [rig](/pt-BR/manual/guias/usar-rigs/) é uma VM descartável (um navegador, um desktop, um celular ou um terminal isolado) que o agente opera enquanto você assiste ao vivo e pode assumir o controle
 - **Automatize fluxos de trabalho** com pipelines baseados em DAG, disparados por eventos ou agendamentos
 - **Gerencie conhecimento** com memória, fatos e políticas no escopo do espaço de trabalho
 - **Acompanhe o trabalho** com tickets, projetos e delegação independentes de fornecedor
-- **Grave reuniões** com captura, transcrição e diarização no próprio dispositivo, depois resumidas em notas, itens de ação e decisões
+- **Grave reuniões** com captura, transcrição e diarização nas suas próprias máquinas, depois resumidas em notas, itens de ação e decisões
 - **Veja o seu dia** com sincronização com o Google Calendar, RSVP, alertas de reunião e gravação com vinculação
-- **Acompanhe a frota pelo celular**: emparelhe um dispositivo com o seu servidor e leia mensagens, responda e trie tickets. O celular segue o melhor caminho que consegue alcançar — loopback, LAN, tailnet ou TLS — e recorre a um relay quando necessário. Tanto as conexões diretas como as que passam pelo relay usam criptografia de ponta a ponta; o relay encaminha tráfego que não consegue descriptografar
+- **Atue pelo seu celular**: [pareie-o](/pt-BR/manual/guias/emparelhar-dispositivo/) com o seu servidor para responder a aprovações, acompanhar e direcionar conversas, triar tickets e revisar PRs, com notificações quando algo precisar de você
 - **Comande agentes pelo Slack**: conecte um espaço de trabalho a um aplicativo de chat e mencione o bot, responda em uma thread do Slack ou abra um ticket com um comando slash — por uma conexão de saída, sem precisar de endpoint público
-- **Integre** com GitHub, Linear, Slack, Google Calendar e mais de 100 ferramentas MCP
+- **Integre** com GitHub, GitLab, Bitbucket, Linear, Slack e Google Calendar, e alcance as ferramentas do próprio Control Center a partir de outros agentes via MCP
 
 ## Você não precisa instalá-lo
 
-O mesmo aplicativo roda no seu navegador em
-[app.usectrl.dev](https://app.usectrl.dev), com os mesmos recursos.
-
-Todo cliente — desktop, web e celular — é um renderizador leve sobre um servidor headless
-que detém os seus dados e faz o trabalho. O desktop consegue iniciar esse servidor para
-você; uma aba de navegador não consegue, então o aplicativo web se conecta a um que você
-executa. Esse servidor pode ficar na sua própria máquina (`ws://localhost:9030`, sem
-certificado algum) ou em um host remoto acessível por TLS, uma VPN ou um túnel.
-
-Consulte [Instalar](/pt-BR/manual/instalar/#usar-no-navegador) para o caminho do navegador e
-[Implantação e clientes](/pt-BR/manual/conceitos/implantacao/) para entender como os três clientes se relacionam.
+O mesmo aplicativo roda no seu navegador em [app.usectrl.dev](https://app.usectrl.dev). Cada cliente é um renderizador fino sobre um servidor que é dono dos seus dados e faz o trabalho: o desktop pode executar esse servidor para você, enquanto o aplicativo web se conecta a um que você executa. Veja [Instalação](/pt-BR/manual/instalar/#usar-no-navegador) e [Implantação e clientes](/pt-BR/manual/conceitos/implantacao/).
 
 ## Próximos passos
 
@@ -49,7 +39,7 @@ Consulte [Instalar](/pt-BR/manual/instalar/#usar-no-navegador) para o caminho do
   <LinkCard title="Instalar" href="/pt-BR/manual/instalar/" description="Downloads, requisitos de sistema e onde o servidor roda." />
   <LinkCard title="Início rápido" href="/pt-BR/manual/inicio-rapido/" description="O caminho completo mais curto até um agente trabalhando no seu repo." />
   <LinkCard title="Tutoriais" href="/pt-BR/manual/tutoriais/" description="Lições mais longas, em ordem, começando pelo seu primeiro espaço de trabalho." />
-  <LinkCard title="Guias práticos" href="/pt-BR/manual/guias/" description="Receitas para uma tarefa de cada vez: adicionar repos, configurar guardrails ou emparelhar o celular." />
+  <LinkCard title="Guias" href="/pt-BR/manual/guias/" description="Receitas para uma tarefa de cada vez: adicionar repositórios, configurar guardrails ou parear o seu celular." />
   <LinkCard title="Conceitos" href="/pt-BR/manual/conceitos/" description="Por que o produto funciona como funciona, começando por implantação e clientes." />
-  <LinkCard title="Referência" href="/pt-BR/manual/referencia/" description="Tabelas completas de rotas, ferramentas MCP, atalhos de teclado e eventos de domínio." />
+  <LinkCard title="Referência" href="/pt-BR/manual/referencia/" description="Tabelas completas de rotas, ferramentas MCP, atalhos de teclado e a CLI do servidor." />
 </div>

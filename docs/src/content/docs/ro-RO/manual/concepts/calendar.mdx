@@ -2,7 +2,7 @@
 title: Calendar și programare
 description: Cum sincronizează Control Center Google Calendar pe server, cum ajunge autentificarea în browser la un server headless și ce poate modifica pe Google.
 slug: ro-RO/manual/concepte/calendar
-sourceHash: 3c42cdaa11fe6a3b9404ef1705f5be46f4a149d9
+sourceHash: a841a2da50abbfc140f6a6331d5469f1e98d9e0e
 ---
 
 Control Center se conectează la Google Calendar, astfel încât ziua ta stă
@@ -13,141 +13,48 @@ de lună, săptămână, zi și agendă, îți permite să programezi, să muți
 
 ## Ce schimbă în Google
 
-Doar ce faci tu. Poți răspunde la o invitație, programa un eveniment (trăgând
-peste grila de ore sau cu butonul **+**) și șterge un eveniment. Fiecare
-modificare este făcută de server cu propria autentificare a contului tău, pe
-calendarele tale, iar serverul refuză un eveniment pe contul altui membru sau pe
-un calendar partajat cu tine doar pentru citire. Google trimite invitații
-participanților, ca și din Google Calendar. Ștergerea unei apariții dintr-un
-eveniment recurent lasă restul seriei. Poți muta sau redimensiona un eveniment pe grilă; se mută doar evenimentele tale și cele pe care le organizezi.
+Doar ce faci tu însuți. Poți răspunde la o invitație, programa un eveniment, muta sau redimensiona unul pe grilă și șterge unul. Se mută doar evenimentele tale și cele pe care le organizezi: schimbarea unui invitat ar lăsa pe toți ceilalți la vechiul orar. Fiecare modificare este făcută de server cu propria autentificare a contului tău, iar serverul refuză un eveniment pe contul altui membru sau pe un calendar partajat cu tine doar pentru citire. Google trimite invitații participanților, ca și din Google Calendar.
 
-Fiecare conectare, prin Connect sau prin clientul Google propriu al serverului,
-solicită `calendar.events` (citire și modificare a evenimentelor) și
-`calendar.calendarlist.readonly` (vezi ce calendare are contul) plus
-`openid email`. Serverul refuză o autentificare care se întoarce cu un alt set,
-deci un cont conectat cu domeniul anterior, doar de citire, trebuie reconectat.
-
-Evenimentele sunt sincronizate în baza de date proprie a spațiului de lucru
-**pe server** (`<dataDir>/<workspaceId>/workspace.db`) și sunt afișate de fiecare
-client prin RPC. Niciun client nu deține o acreditare Google.
+Fiecare autentificare solicită `calendar.events` (citire și modificare a evenimentelor), `calendar.calendarlist.readonly` (vezi ce calendare are contul) și `openid email`. Serverul refuză o autentificare care se întoarce cu un alt set, deci un cont conectat cu domeniul anterior, doar de citire, trebuie reconectat.
 
 ## Conturi pe spațiu de lucru
 
-Conturile de calendar aparțin spațiului de lucru, ca tot restul din Control
-Center, și fiecare aparține membrului care l-a conectat. Fiecare
-[spațiu de lucru](/ro-RO/manual/concepte/spatii-de-lucru/) își conectează
-propriile conturi Google, iar evenimentele și acreditările unui spațiu de lucru
-nu sunt niciodată vizibile din altul. Doi membri care conectează aceeași adresă
-Google primesc două conturi. Schimbarea spațiului
-de lucru schimbă și calendarele pe care le vezi.
+Conturile de calendar aparțin unui [spațiu de lucru](/ro-RO/manual/concepte/spatii-de-lucru/) și membrului care le-a conectat. Evenimentele și acreditările unui spațiu de lucru nu sunt niciodată vizibile din altul, iar doi membri care conectează aceeași adresă Google primesc două conturi. Schimbarea spațiului de lucru schimbă și calendarele pe care le vezi.
 
-Un spațiu de lucru poate conecta **mai multe** conturi Google, de exemplu un cont
-de serviciu și unul personal, iar evenimentele lor sunt comasate în aceleași
-vizualizări.
+Un spațiu de lucru poate conecta **mai multe** conturi Google, de exemplu un cont de lucru și unul personal, iar evenimentele lor sunt comasate în aceleași vizualizări.
 
 ## Cum ajunge autentificarea la server
 
-Conectarea este o autentificare în browser, iar serverul o încheie. Ce client o
-rulează este alegerea proprietarului serverului:
+Conectarea este o autentificare în browser, iar serverul o încheie. Clientul Google care o rulează este alegerea proprietarului serverului:
 
-- **Clientul Google propriu al serverului.** Un client de tip Web application
-  înregistrat cu redirecționarea `<server origin>/oauth/google/callback`.
-  Google trimite browserul direct înapoi la server, așa că browserul trebuie să
-  îl poată accesa
-- **Control Center Connect.** Google trimite browserul înapoi la Connect, care
-  afișează un cod de 8 caractere și un link `control-center://`. Persoana
-  tastează codul în aplicație sau urmează linkul, iar serverul revendică
-  autentificarea cu el. Serverul nu are nevoie de o adresă publică pentru asta,
-  și așa conectează calendare un server headless dintr-o rețea privată
+- **Clientul Google propriu al serverului.** Google trimite browserul direct înapoi la server,
+  deci browserul trebuie să poată ajunge la el
+- **Control Center Connect.** Google trimite browserul înapoi la Connect, care afișează un cod de 8 caractere și un link
+  `control-center://`. Serverul revendică autentificarea cu acel cod, deci nu are nevoie de o adresă publică. Așa conectează
+  calendare un server fără interfață dintr-o rețea privată
 
-Un client propriu are întotdeauna prioritate. Un client id fără secretul lui
-este o configurare neterminată și refuză autentificările în loc să revină la
-Connect.
+Un spațiu de lucru poate folosi și un client Google propriu. Acreditările nu părăsesc niciodată serverul: niciun client nu deține o acreditare Google, iar fiecare client citește evenimentele pe care le-a sincronizat serverul. Serverul reîmprospătează singur accesul; când Google invalidează definitiv un cont (o sesiune revocată sau expirată de mult), sau când autentificarea a fost emisă de un client pe care serverul nu îl mai folosește, calendarul afișează un banner **Reconectează** în loc să eșueze în tăcere.
 
-Acreditările nu părăsesc niciodată serverul. Sunt scrise în `secrets.json` al
-serverului, în directorul lui de date, cu cheile
-`google_google:<workspaceId>:<userId>:<email>`, alături de bazele de date și sub
-aceeași graniță de încredere a sistemului de fișiere al gazdei. O autentificare
-prin clientul propriu își stochează tokenurile de acces și de reîmprospătare. O
-autentificare prin Connect stochează doar o acreditare sigilată pe care Connect
-o deschide doar pentru acest server; tokenul de acces rămâne în memorie.
-Serverul reîmprospătează accesul automat și, când Google invalidează definitiv
-un cont (o sesiune revocată sau expirată de mult timp), publică
-`CalendarAuthExpired` și afișează un banner **Reconectează** în loc să eșueze în
-tăcere. O autentificare pe care acest server nu o mai poate folosi (emisă de un
-alt client propriu sau sigilată pentru o altă instalare ori alt Connect) este
-ștearsă la următoarea citire și afișează același banner.
-
-Nicio construcție nu conține acreditări Google. Clientul serverului vine din
-**Setări → Server → Autentificare unică → Aplicații provider** sau din fișierul
-`.env` al serverului (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`).
-Nu există în mod deliberat niciun flag de linie de comandă: un secret de pe linia
-de comandă poate fi citit prin `ps`, iar serverul refuză să pornească atunci
-când secretul este exportat în mediul procesului său.
-
-Pentru a rula propriul proiect Google, vezi
-[Conectează un Google Calendar](/ro-RO/manual/ghiduri-practice/conecteaza-calendar/).
+Pentru a configura propriul client Google, vezi [Conectează un Google Calendar](/ro-RO/manual/ghiduri-practice/conecteaza-calendar/).
 
 ## Sincronizare
 
-Serverul preia o fereastră glisantă cu evenimentele fiecărui cont conectat —
-toate calendarele contului, nu doar cel principal — **la fiecare două minute**,
-plus la cerere (pornire, conectare, reîmprospătare manuală). Cadența scurtă este
-accesibilă pentru că parcurgerea este incrementală: fiecare calendar are propriul
-token de sincronizare, așa că un calendar neschimbat costă un singur răspuns
-aproape gol, în loc să reia o fereastră de șase luni.
-
-Evenimentele recurente sunt extinse pe server, astfel încât niciun client nu
-analizează vreodată o regulă de recurență. Navigarea la o lună din afara ferestrei
-curente încarcă acea zonă leneș. Evenimentele șterse sau mutate în afara
-intervalului sunt reconciliate la următoarea sincronizare.
-
-## Vizualizări
-
-| Vizualizare  | Ce arată                                                    |
-| ------------ | ----------------------------------------------------------- |
-| **Lună**     | O grilă completă de lună (bazată pe pachetul `kalender`)     |
-| **Săptămână** | Evenimentele cronometrate ale unei săptămâni, într-o grilă de timp |
-| **Zi**       | Evenimentele cronometrate ale unei singure zile, într-o grilă de timp |
-| **Agendă**   | O listă derulabilă cu evenimentele viitoare                  |
-
-Deschide calendarul la `/calendar`; selectarea unui eveniment îi deschide
-detaliile la `/calendar/:eventId`. Vizualizarea pe care o alegi este stocată în
-preferințele proprii ale clientului respectiv, așa că nu te urmărește pe alt
-dispozitiv.
+Serverul preia evenimentele fiecărui cont conectat, din fiecare calendar al contului, **la fiecare două minute**, și la cerere, când conectezi un cont sau apeși **Sincronizează acum**. Parcurgerea este incrementală, astfel încât un calendar neschimbat costă aproape nimic. Păstrează o fereastră de 90 de zile în urmă și 90 de zile înainte; deschiderea unei luni din afara ei aduce acea lună de la Google pentru conturile tale. Evenimentele recurente sunt extinse pe server.
 
 ## Alerte de întâlnire
 
-Un planificator care rulează în fiecare minut caută evenimente ce încep în intervalul de preaviz configurabil și declanșează o notificare **„Întâlnirea începe curând"** (un [eveniment de domeniu](/ro-RO/manual/concepte/evenimente-de-domeniu/) `MeetingStartingSoon`). Notificarea include URL-ul de conectare când există unul, iar clic pe ea deschide detaliile evenimentului. Acțiunile **Intră în întâlnire** și **Intră și înregistrează** ale notificării, atât din bannerul din aplicație, cât și din notificarea de sistem, deschid apelul fără să deschidă mai întâi evenimentul; un eveniment fără link de apel oferă în schimb **Înregistrează întâlnirea**. Alertele sunt deduplicate pe baza lui `alertedAt` al evenimentului, astfel încât aceeași întâlnire nu alertează niciodată de două ori, nici măcar după reporniri, iar un eveniment a cărui oră de începere a trecut cât aplicația era închisă nu se reia niciodată.
-
-Două limite sunt ușor de încălcat. Planificatorul rulează **pe client, pe
-desktop**, și doar pentru spațiul de lucru pe care îl ai deschis — un spațiu de
-lucru în care nu ești nu declanșează nicio alertă. Iar construcția web nu are
-deloc o conductă de notificări ale sistemului de operare, așa că nu declanșează
-niciuna.
+Serverul ridică o notificare **Întâlnirea începe curând** atunci când unul dintre evenimentele tale intră în timpul tău de anticipare (5, 10, 15 sau 30 de minute, setat în **Setări → Tu → Notificări**). Rulează pentru fiecare spațiu de lucru, indiferent dacă este deschis un client sau nu, astfel încât alerta ajunge și pe telefon. Fiecare eveniment generează o alertă o singură dată, iar o întâlnire care a început cât timp serverul era oprit nu generează niciodată o alertă târzie. Acțiunile **Intră în întâlnire** și **Intră și înregistrează** ale alertei deschid apelul fără să deschidă mai întâi evenimentul; un eveniment fără link de apel oferă în schimb **Înregistrează întâlnirea**.
 
 ## Înregistrează și leagă
 
-Dintr-un eveniment de calendar poți porni o
-[înregistrare de întâlnire](/ro-RO/manual/concepte/intalniri/) care preia titlul
-evenimentului. Control Center stochează o legătură unu-la-unu între înregistrare
-și eveniment, astfel încât notele întâlnirii și intrarea din calendar rămân
-conectate fără ca vreuna dintre funcții să depindă de cealaltă.
+Dintr-un eveniment de calendar poți porni o [înregistrare de întâlnire](/ro-RO/manual/concepte/intalniri/) care preia titlul evenimentului, iar înregistrarea rămâne legată de eveniment. Ulterior poți lega și o întâlnire existentă de un eveniment, sau un eveniment de o întâlnire. Înregistrarea dintr-un eveniment este disponibilă doar pe desktop.
 
-**Intră și înregistrează** este doar pentru desktop. În clientul web,
-acțiunea raportează că înregistrarea nu este disponibilă — chiar dacă fluxul
-propriu de înregistrare al ecranului de întâlniri funcționează în browser.
-
-:::note[Agenții nu pot citi calendarul tău]
-Nu există instrumente MCP pentru calendar. Un agent nu poate lista evenimente,
-nu poate citi detaliile unui eveniment, nu poate programa, muta sau șterge evenimente
-și nu poate confirma participarea în numele tău; suprafața `calendar.*` este RPC doar pentru clienții umani.
-:::
+Agenții nu au instrumente de calendar: nu pot lista, programa, muta, șterge sau răspunde la evenimente în numele tău.
 
 ## Vezi și
 
 - [Întâlniri și transcriere](/ro-RO/manual/concepte/intalniri/): ce se întâmplă după ce pornești o înregistrare
 - [Spații de lucru și izolare](/ro-RO/manual/concepte/spatii-de-lucru/): de ce conturile de calendar sunt pe spațiu de lucru
-- [Evenimente de domeniu](/ro-RO/manual/concepte/evenimente-de-domeniu/): `MeetingStartingSoon` și `CalendarAuthExpired`
 - [Conectează un Google Calendar](/ro-RO/manual/ghiduri-practice/conecteaza-calendar/)
 - [Înregistrează și rezumă o întâlnire](/ro-RO/manual/ghiduri-practice/inregistreaza-intalnire/)
+- [Configurează notificările](/ro-RO/manual/ghiduri-practice/notificari/)

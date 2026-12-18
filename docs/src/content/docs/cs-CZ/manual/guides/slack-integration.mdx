@@ -2,64 +2,53 @@
 title: Nastavte integraci Slack
 description: Připoj Slack k pracovnímu prostoru Control Center, přes sdílenou aplikaci Control Center nebo přes vlastní, aby ze Slacku členové mohli řídit agenty.
 slug: cs-CZ/prirucka/navody/integrace-slack
-sourceHash: 26029e147705d9405e85ccebaca1fdc1ad674c8c
+sourceHash: ff6ddb869f5210e1bde239c220e1f5d5a9c4b411
 ---
 
-Tenhle návod ukazuje, jak Slack připojit k pracovnímu prostoru Control Center: přidáním sdílené aplikace Control Center, nebo vlastní aplikací, kterou ti vytvoří Control Center nebo kterou postavíš sám.
-
 Pro první průchod s průvodcem viz [Propojte Slack s pracovním prostorem](/cs-CZ/prirucka/tutorialy/prvni-chatovy-most/).
-
-:::note[Slack je jediný poskytovatel chatu]
-Most je schválně napsaný tak, aby poskytovatele neznal — rozhraní z deskriptorů
-nad jedním adaptérem na poskytovatele — ale existuje jen adaptér pro Slack.
-Implementace Discordu, Telegramu, Teams ani Matrixu není.
-:::
 
 ## Předpoklady
 
 - Role `owner` nebo `admin` v pracovním prostoru Control Center — připojení chatové aplikace je změna nastavení pracovního prostoru
 - Oprávnění vytvářet a instalovat aplikace v pracovním prostoru Slacku
-- Nic veřejně dosažitelného: vlastní aplikace se připojuje ven přes Socket Mode a události sdílené aplikace se k serveru dostanou dlouhým dotazováním (long poll) na Control Center Connect, takže server nepotřebuje příchozí port, tunel ani doménu
+- Nic veřejně dostupného: server nepotřebuje příchozí port, tunel ani doménu
 
 ## Sdílená aplikace, nebo vlastní
 
 Pracovní prostor běží vždy právě na jedné z nich.
 
 | Režim | Co potřebuje | Co dostaneš |
-| --- | --- | --- |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | **Sdílená aplikace Control Center** | Přihlašovací aplikace pracovního prostoru běží přes Control Center Connect (volba serveru v **Nastavení → Server → Jednotné přihlášení**, nebo vlastní volba pracovního prostoru v **Nastavení → Pracovní prostor → Integrace**) a Connect obsluhuje Slack | Jedno kliknutí a přihlášení přes Slack. Žádnou aplikaci nevytváříš, žádný token nevkládáš, nic neobměňuješ |
 | **Vlastní aplikace** | Aplikace Slack ve tvém pracovním prostoru Slacku, vytvořená jednou ze tří cest níže | Vlastní jméno bota, popisy a slash příkaz, upravitelné z Control Center |
 
+Chceš-li přepnout režim, odpoj se a připoj se druhým způsobem.
+
 ### Přidej sdílenou aplikaci Control Center
 
-1. V Control Center jdi do **Nastavení → Pracovní prostor → Integrace** a sjeď ke kartě **Mosty chatu**
+1. Jdi do **Nastavení → Pracovní prostor → Integrace** a sjeď ke kartě **Mosty chatu**
 2. V bloku Slack najdi řádek **Přidat Control Center do Slack** a klikni na **Přidat do Slack**
 3. Prohlížeč otevře Slack. Přihlas se přes Slack, vyber pracovní prostor Slacku a instalaci schval
 4. Když prohlížeč ukáže kód, zadej ho do dialogu, který nechal Control Center otevřený. Když tě prohlížeč do aplikace vrátí sám, není co opisovat
 5. Toast pojmenuje pracovní prostor Slacku, do kterého se aplikace přidala, a blok Slack ukáže, že spojení běží na sdílené aplikaci Control Center
 
-Aplikaci smí přidat jen admin pracovního prostoru. Řádek řekne, proč nejde spustit, když přihlašovací aplikace tohoto pracovního prostoru jsou vlastní místo Connect, když tvůj Connect nemá aplikaci Slack, nebo když má tenhle pracovní prostor už připojenou vlastní aplikaci Slack.
+Aplikaci smí přidat jen admin pracovního prostoru a při prvním připojení pracovního prostoru Slacku musí být osoba, která schvaluje ve Slacku, admin nebo vlastník tohoto pracovního prostoru Slacku. Řádek řekne, proč nejde spustit, když přihlašovací aplikace tohoto pracovního prostoru jsou vlastní místo Connect, když tvůj Connect nemá aplikaci Slack, nebo když má tenhle pracovní prostor už připojenou vlastní aplikaci Slack.
 
 Čím se liší od vlastní aplikace:
 
-- Slack posílá události sdílené aplikace na Connect. Connect si nechá jen odkaz (tým, kanál a id zprávy) a text zprávy zahodí; server se Connect dlouhým dotazováním ptá na odkazy a každou zprávu si přečte ze Slacku sám. Text slash příkazu přes Connect projde, a proto [`/cc ticket`](#návrhy-ticketů-ze-slacku) jen připraví návrh
-- Token bota je zapečetěný pro tento server a obnovuje se přes Connect, takže není co vkládat ani obměňovat
-- Jméno bota, popisy a slash příkaz patří sdílené aplikaci. Řádek Slacku řekne, že spojení běží na sdílené aplikaci, a **Přizpůsobit bota** nenabídne
-- Pracovní prostor Slacku je v jednu chvíli vázaný na jeden server Control Center. Když aplikaci přidáš z jiného serveru, přesune se tam a spojení tohoto serveru skončí
-
-Chceš-li přepnout režim, odpoj se a připoj se druhým způsobem.
+- Connect si ponechá jen odkaz na každou zprávu Slacku, ne její text. Text slash příkazu přes Connect projde, a proto [`/cc ticket`](#návrhy-ticketů-ze-slacku) jen připraví návrh
+- Jméno bota, popisy a slash příkaz patří sdílené aplikaci. Není tu **Přizpůsobit bota**
+- Pracovní prostor Slacku se připojuje vždy jen k jednomu serveru Control Center. Přidání aplikace z druhého serveru se odmítne hláškou „Tento pracovní prostor Slacku je už připojen k jinému serveru Control Center.“ Před přesunem ho odpoj na prvním serveru
 
 ### Vlastní aplikace: tři cesty, jak ji získat
 
 | Cesta | Co dodáš | Co udělá Control Center |
-| --- | --- | --- |
+| ------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | **S průvodcem** | Token konfigurace aplikace (`xoxe-…`) | Vytvoří aplikaci se správnými scopes, událostmi, Socket Mode a slash příkazem a tobě nechá dva kroky, pro které Slack nemá API |
 | **Vytvořit v Slack** | Nic | Otevře Slack se stejnou konfigurací předvyplněnou; vybereš pracovní prostor a potvrdíš |
 | **Ručně** | Tokeny hotové aplikace | Ověří je a připojí |
 
-Cesta s průvodcem je jediná, která aplikaci nechá z Control Center i _spravovat_, a právě to zapne [Přizpůsobte chatbota](/cs-CZ/prirucka/navody/prizpusobeni-chatbota/). Aplikaci z **Vytvořit v Slack** lze později povýšit na spravovanou: do dialogu připojení vložíš token konfigurace.
-
-Události vlastní aplikace přes Connect nikdy nejdou: Socket Mode je doručuje rovnou tomuto serveru.
+Jen cesta s průvodcem nechá aplikaci upravitelnou z Control Center ([Přizpůsobte chatbota](/cs-CZ/prirucka/navody/prizpusobeni-chatbota/)). Tuhle možnost můžeš přidat později, když se znovu připojíš s tokenem konfigurace aplikace.
 
 ## Varianta A: aplikaci vytvoří Control Center
 
@@ -76,57 +65,25 @@ Token konfigurace se při každém použití otočí. Control Center si otočeno
 
 ## Varianta B: vytvoření ve Slacku, předvyplněné
 
-Stejná aplikace, bez tokenu konfigurace. Slack ti otevře vlastní obrazovku vytvoření s celým manifestem už vyplněným.
-
 1. V Control Center jdi do **Nastavení → Pracovní prostor → Integrace** a sjeď ke kartě **Mosty chatu**
 2. V bloku Slack klikni na **Vytvořit aplikaci za mě**
 3. Uprav název aplikace, jméno bota, popisy a slash příkaz. Tyhle hodnoty jedou s odkazem
 4. Klikni na **Vytvořit v Slack**. Prohlížeč otevře stránku Slacku pro vytvoření aplikace s předvyplněnou konfigurací
-5. Vyber pracovní prostor Slacku a potvrď. Scopes, události, Socket Mode i slash příkaz už sedí
+5. Vyber pracovní prostor Slacku a potvrď
 6. Zpět v Control Center dokonči dva zbývající kroky, které dialog ukáže:
    - **Basic Information → App-Level Tokens**: vygeneruj token se scopem `connections:write` (`xapp-…`)
    - **Install App**: nainstaluj do pracovního prostoru a zkopíruj **Bot User OAuth Token** (`xoxb-…`)
 7. Klikni na **Vložit přihlašovací údaje** a pokračuj na [Připojení](#připojení)
 
-Slack neohlásí, kterou aplikaci vytvořil, takže Control Center nezjistí id aplikace a odkazy v kroku 6 vedou na seznam aplikací, ne rovnou na tu aplikaci. **Přizpůsobit bota** potřebuje token konfigurace.
-
 ## Varianta C: aplikaci postavíš sám
 
-Aplikaci vytvoř na [api.slack.com/apps](https://api.slack.com/apps) a nastav ji takhle.
+Aplikaci vytvoř na [api.slack.com/apps](https://api.slack.com/apps) a nastav ji takhle:
 
-**Socket Mode**: zapni ho a každou request URL nech prázdnou. Slack odmítne manifest, který chce Socket Mode i doručení webhookem.
-
-**Scopy tokenu bota** (OAuth & Permissions):
-
-```text
-app_mentions:read
-assistant:write
-channels:history
-chat:write
-commands
-groups:history
-im:history
-users:read
-users:read.email
-```
-
-**Odběry událostí** (bot events):
-
-```text
-app_home_opened
-app_mention
-message.channels
-message.groups
-message.im
-```
-
-`message.channels` a `message.groups` jsou to, díky čemu funguje _odpověď_ uvnitř už přemostěného vlákna Slacku. Bez nich dorazí jen první zmínka.
-
-**Slash příkaz**: `/cc` (funguje libovolné jméno; most použije příkaz, kterým byl naposledy vyvolaný).
-
-**App Home**: zapni kartu Messages a nech ji zapisovatelnou, aby členové mohli botovi psát DM.
-
-**Tokeny**: vygeneruj token na úrovni aplikace se scopem `connections:write`, pak aplikaci nainstaluj a zkopíruj OAuth token uživatele bota.
+- **Socket Mode** zapnutý a všechny adresy URL požadavků prázdné
+- Rozsahy tokenu bota a události bota uvedené v [Požadavcích na aplikaci Slack](/cs-CZ/prirucka/referencni-prirucka/chatovy-most/#požadavky-na-aplikaci-slack). Bez `message.channels` a `message.groups` odpovědi uvnitř propojeného vlákna nikdy nedorazí
+- Slash příkaz, ve výchozím stavu `/cc` (jakýkoli název funguje)
+- **App Home**: karta Zprávy zapnutá a zapisovatelná, aby mohli členové posílat botovi přímé zprávy
+- Token na úrovni aplikace s `connections:write`, pak aplikaci nainstaluj a zkopíruj OAuth token uživatele bota
 
 ## Připojení
 
@@ -137,41 +94,16 @@ Takhle se tokeny vlastní aplikace dostanou do Control Center. Sdílená aplikac
 3. Vyplň pole:
 
 | Pole | Hodnota | Kde to ve Slacku je |
-| --- | --- | --- |
+| ---------------------------------------------- | -------- | ---------------------------------------------------------- |
 | **Token bota** | `xoxb-…` | OAuth & Permissions → Bot User OAuth Token |
 | **Token na úrovni aplikace** | `xapp-…` | Basic Information → App-Level Tokens (`connections:write`) |
 | **Token konfigurace aplikace** (volitelné) | `xoxe-…` | Pár tokenů konfigurace aplikace na api.slack.com/apps |
 
-Prefix každé hodnoty se zkontroluje na obou stranách, ještě než se cokoli odešle, takže
-hodnota vložená do špatného pole se odmítne stejnou větou na obou stranách.
-
 4. Klikni na **Připojit**
 
-Control Center ověří token bota přes Slackové `auth.test` _ještě před_ uložením, takže překlep uvidíš ty a nevznikne z něj socket, který tiše nikdy nefunguje. Token na úrovni aplikace se dá dokázat jen otevřením socketu, takže špatný se o chvíli později ukáže jako chyba připojení na stejném řádku.
+Control Center ověří token bota u Slacku ještě před uložením, takže překlep se ohlásí hned. Špatný token na úrovni aplikace se ukáže o chvíli později jako chyba připojení na stejném řádku.
 
-Bez volitelného tokenu konfigurace aplikace spojení funguje. Bota z Control Center jen neupravíš.
-
-## Co připojení udělá
-
-- Uloží přihlašovací údaje do vlastního adresáře pracovního prostoru, vedle jeho databáze, čitelné jen pro vlastníka. Ke klientovi se nikdy nevracejí. U sdílené aplikace je to zapečetěný grant; krátkodobý token bota, na který se obnovuje, zůstává v paměti
-- Začne přijímat zmínky, odpovědi ve vláknech Slacku, přímé zprávy a slash příkazy: u vlastní aplikace přes jedno spojení Socket Mode, u sdílené aplikace přes jediné dlouhé dotazování serveru na Connect
-- Znovu aktivuje každé vlákno Slacku, které už bylo přemostěné, takže opětovné připojení pokračuje v existujících konverzacích a nenechá je viset
-- Pracovní prostory bez chatové aplikace nic nestojí: žádný socket, žádné časovače, žádný provoz
-
-:::note[Kde tokeny leží a proč ne v klíčence]
-Přihlašovací údaje bota jsou jeden prostý soubor JSON na poskytovatele v
-`<dataDir>/<workspaceId>/chat_credentials/`, zapsaný atomicky a stažený na
-práva jen pro vlastníka. Je to záměr, ne opomenutí: smazání pracovního prostoru
-ten adresář odlinkuje, takže tokeny odejdou s ním, a `workspace.export` i zálohy
-kopírují `workspace.db`, ne ten adresář, takže pracovní prostor, který někomu
-předáš, v sobě nenese živé tokeny bota. Z toho plyne, že obnovení pracovního
-prostoru jinde znamená Slack tam připojit znovu.
-
-Přístup k mostu je **členství** v pracovním prostoru, ne držení tokenu. Účet
-Slacku musí být propojený s uživatelem Control Center, který je člen s rolí
-s právem zápisu. Připojení, odpojení, instalace sdílené aplikace, nastavení
-s průvodcem, odkaz na založení aplikace i úprava bota jsou jen pro adminy.
-:::
+Připojení také znovu aktivuje každé dříve propojené vlákno Slacku, takže opětovné připojení naváže na existující konverzace.
 
 ## Ověření
 
@@ -183,15 +115,7 @@ s průvodcem, odkaz na založení aplikace i úprava bota jsou jen pro adminy.
 
 Každý člen, který chce most používat, si pak propojí vlastní účet. Viz [Propojte účet Slack](/cs-CZ/prirucka/navody/propojeni-chatoveho-uctu/).
 
-## Jak vypadá odpověď ve Slacku
-
-Nad streamovanými slovy sedí jedna seskupená karta, řádek na krok. Příprava je jeden řádek, jehož nadpis přechází z `Working on it…` na `Cloning …` a na `Starting the agent…`. Uvažování přidá řádek `Thinking…`; když ten krok skončí, může se na něm objevit krátká myšlenka. Každý nástroj má vlastní řádek (`Read lib/main.dart`). Odpověď přijde jako obyčejný text pod kartou. Karta se dokončí, když skončí tah, a označí chybu, když běh selhal, byl přerušen, nebo narazil na limit tahů.
-
-Karta začne v okamžiku, kdy bot zmínku přijme, u `Working on it…`, takže vlákno Slacku nemlčí, dokud se pracovní prostor ještě staví. První zmínka v kanálu Slacku vytvoří konverzaci a ta naklonuje repozitáře, ve kterých agent pracuje, takže řádek přípravy pak čte `Cloning acme/widgets…`, pak `Setting up Reviewer…`, pak `Starting the agent…` a pak řádek `Thinking…`, jakmile agent opravdu uvažuje. Na velkém repozitáři ta první příprava chvíli trvá a karta je způsob, jak poznáš, že to běží. Pozdější zmínky ve stejném vláknu Slacku pořád začínají `Working on it…` a kroky klonování přeskočí, protože pracovní prostor už stojí.
-
-Uvažování ve formě zdi textu a výstup nástroje Control Center neopouštějí. Myšlenka na řádku `Thinking…` je krátký řádek, ne přepis. **View in Control Center** na kartě otevře celou konverzaci v desktopové aplikaci. Odkaz míří na tvůj vlastní server Control Center, který prohlížeč předá aplikaci.
-
-Když se po kliknutí nic nestane, server, který zprávu poslal, není z počítače, na kterém jsi klikl, dosažitelný (třeba server jen na loopback, na který klikneš z telefonu), nebo tam Control Center neběží. Server bez dosažitelné adresy pošle kartu bez tlačítka, ne kartu, která nikam nevede.
+První zmínka v kanálu založí konverzaci a naklonuje repozitáře, ve kterých agent pracuje, což může u velkého repozitáře chvíli trvat. Karta nad odpovědí ukazuje každý krok nastavení a pak **View in Control Center** otevře konverzaci v desktopové aplikaci.
 
 ## Návrhy ticketů ze Slacku
 
@@ -201,66 +125,51 @@ Každý propojený člen s rolí s právem zápisu může ze Slacku navrhnout ti
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Text před `|` je název, text za ním popis. Bot odpoví, že ticket připravil jako návrh. Zatím se nic nevytvoří a žádná automatizace ticketů se nespustí: návrh na tebe čeká v **Nastavení → Vy → Profil → Návrhy ticketů z chatu**, kde můžeš opravit název a popis a pak kliknout na **Vytvořit ticket** nebo **Zahodit**.
+Text před `|` je název, text za ním popis. Bot odpoví, že ticket připravil jako návrh. Zatím se nic nevytvoří: návrh na tebe čeká v **Nastavení → Vy → Profil → Návrhy ticketů z chatu**, kde můžeš opravit název a popis, a pak kliknout na **Vytvořit ticket** nebo **Zahodit**.
 
 - Návrh vidí jen člen, který příkaz spustil
-- Návrh, který necháš ležet, se po dni zahodí. Návrhy žijí v paměti, takže je zahodí i restart serveru
-- Karta se ukazuje, jen když nějaké návrhy máš
-
-Text příkazu nejde ze Slacku znovu přečíst a u sdílené aplikace prošel přes Connect. Vytvořením ticketu v Control Center se z něj stane tvůj ticket.
+- Návrh, který necháš ležet, se po dni zahodí a restart serveru zahodí všechny návrhy
 
 ## Rotace tokenu
 
-Tohle platí pro vlastní aplikaci. Sdílená aplikace nemá token k obměně.
-
-Novou hodnotu vlož znovu do dialogu připojení a klikni na **Připojit**. Připojení nahradí spojení, které pro tenhle pracovní prostor běželo, takže se socket naváže znovu s novými přihlašovacími údaji.
-
-Při každém připojení musí být oba povinné tokeny vyplněné. Volitelný token konfigurace aplikace si uloženou hodnotu nechá, když pole necháš prázdné, takže rotace tokenu bota tě o možnost aplikaci upravovat nepřipraví.
+To platí pro tvou vlastní aplikaci. Novou hodnotu vlož znovu do dialogu připojení a klikni na **Připojit**. Oba povinné tokeny musí být při každém připojení vyplněné; volitelný token konfigurace aplikace si uloženou hodnotu nechá, když pole necháš prázdné.
 
 ## Odpojení
 
-Na řádku Slacku klikni na **Odpojit** (jen admini). Spojení se zavře a přihlašovací údaje se zapomenou. U sdílené aplikace Control Center navíc odinstaluje bota z pracovního prostoru Slacku a uvolní jeho vazbu na tento server.
+Na řádku Slacku klikni na **Odpojit** (jen admini). Spojení se zavře a přihlašovací údaje se zapomenou. U sdílené aplikace Control Center navíc odinstaluje bota z pracovního prostoru Slacku a uvolní ho pro připojení k jinému serveru.
 
-Vazby prostorů a uživatelů schválně zůstanou: opětovné připojení stejné aplikace obnoví každé přemostěné vlákno Slacku. Jsou to řádky vázané na pracovní prostor, takže smazání pracovního prostoru je stejně odstraní.
+Propojená vlákna a propojené účty zůstanou zachovaná: opětovné připojení stejné aplikace obnoví každé propojené vlákno Slacku.
 
 ## Řešení problémů
 
 ### Řádek hlásí „Chyba připojení“
 
-Přečti chybu vedle štítku. Odmítnutý přihlašovací údaj (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) je konečný: most přestane zkoušet znovu a čeká na nové tokeny, protože opakované zkoušení odvolaného tokenu tě jen přivede na limit četnosti. Tokeny vlož znovu do dialogu připojení.
+Přečti chybu zobrazenou vedle štítku. Odmítnutý přihlašovací údaj (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) zastaví most, dokud tokeny znovu nevložíš do dialogu připojení.
 
 Chyba `missing_scope` znamená, že aplikace je nainstalovaná s méně scopes, než most potřebuje. Chybějící scope přidej, aplikaci ve Slacku znovu nainstaluj a pak se znovu připoj.
-
-Všechno přechodné (spadlý socket, krátký výpadek Slacku) se připojí samo, s exponenciální prodlevou se stropem 30 sekund, a běžná rotace socketu ve Slacku tu prodlevu nezvedá.
 
 ### Bot na zmínku neodpoví
 
 - **Je bot v kanálu?** Slack doručí zprávy kanálu jen aplikacím, které jsou členy. Spusť `/invite @your-bot-name`
 - **Jsi propojený?** Nepropojený člen dostane v tom vláknu Slacku odpověď s návodem, jak se propojit. Viz [Propojte účet Slack](/cs-CZ/prirucka/navody/propojeni-chatoveho-uctu/)
-- **Jsi člen pracovního prostoru s rolí s právem zápisu?** `viewer` nebo `guest` se dozví, že jeho role je jen ke čtení. Most nikdy nespustí práci za někoho, koho nedokáže přisoudit
-- **Má pracovní prostor nějaké agenty?** Bez agentů se zpráva uloží, ale nemá kdo odpovědět
+- **Jsi člen pracovního prostoru s rolí s právem zápisu?** `viewer` nebo `guest` se dozví, že jeho role je jen ke čtení
+- **Má pracovní prostor nějaké agenty?** Nová konverzace probudí agenta CEO pracovního prostoru, nebo jeho prvního agenta. Bez agentů se zpráva uloží, ale nemá, kdo by odpověděl
 
 ### V kanálu odpovídá, obyčejné zprávy ignoruje
 
-Je to schválně. Mimo přímou zprávu most jedná jen u zprávy, která bota zmíní, nebo u odpovědi uvnitř vlákna Slacku, které už vlastní. Všechno ostatní je cizí konverzace.
+Je to záměr. Mimo přímou zprávu most jedná jen u zprávy, která bota zmiňuje, nebo u odpovědi uvnitř vlákna Slacku, které už vlastní.
 
 ### Odpovědi přijdou jako jedna velká zpráva místo streamu
 
-Řádek hlásí „Živé streamování je pro tuto aplikaci Slack vypnuté — odpovědi přijdou jako jedna zpráva.“ Streamované odpovědi Slacku potřebují funkci Agents & AI Apps na placeném tarifu; když ji Slack odmítne, most o ni po zbytek života toho spojení přestane žádat a posílá celé odpovědi. Nic se neztratí. Celý přepis je vždy v Control Center.
-
-Streamování taky potřebuje kotvu vlákna Slacku, takže odpověď, která nemá vlákno Slacku, do kterého by rostla, se pošle celá. Karta úkolu přijde tak jako tak: u celé odpovědi jede na stejné zprávě, už dokončená.
-
-### Nad odpovědí chybí karta
-
-Karty úkolů ve Slacku patří ke stejné nové ploše Agents & AI Apps jako streamování a Slack je odmítne až v okamžiku volání. Když se to stane, Control Center si odpověď nechá a kartu po zbytek života toho spojení zahodí. Odpověď bez stavového řádku je lepší než stavový řádek bez odpovědi.
+Řádek hlásí „Živé streamování je pro tuto aplikaci Slack vypnuté — odpovědi přijdou jako jedna zpráva.“ Streamované odpovědi Slacku potřebují funkci Agents & AI Apps na placeném tarifu; když ji Slack odmítne, most posílá celé odpovědi po zbytek života toho spojení. Totéž platí pro kartu úkolu nad odpovědí. Celý přepis je vždy v Control Center.
 
 ### „Control Center k úpravě bota potřebuje token konfigurace aplikace“
 
-Řádek **Přizpůsobit bota** je neaktivní, protože spojení nemá token konfigurace aplikace. (U sdílené aplikace řádek **Přizpůsobit bota** vůbec není: bot patří sdílené aplikaci.) Čeká se to u aplikace postavené ručně nebo přes **Vytvořit v Slack**, protože Slack neohlásí, kterou aplikaci vytvořil. Na api.slack.com/apps vygeneruj pár tokenů konfigurace aplikace a připoj se znovu s vyplněným refresh tokenem.
+Řádek **Přizpůsobit bota** je neaktivní, protože spojení nemá token konfigurace aplikace. To se čeká u aplikace vytvořené ručně nebo přes **Vytvořit v Slack**. Vygeneruj pár tokenů na api.slack.com/apps a připoj se znovu s vyplněným tokenem.
 
 ### Dlouhá odpověď je useknutá
 
-Slack omezuje jednu zprávu na 40 000 znaků, takže most zkrátí na 39 000 a připojí odkaz do Control Center. Zkrácená odpověď je lepší než ta, kterou Slack rovnou odmítne. Plný text je vždy v přepisu prostoru.
+Slack omezuje jednu zprávu na 40 000 znaků, takže most zkrátí na 39 000 a připojí odkaz do Control Center. Celý text je vždy v přepisu prostoru.
 
 ## Související návody
 

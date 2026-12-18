@@ -2,168 +2,57 @@
 title: Zgłoszenia i delegowanie
 description: Dlaczego zgłoszenie śledzi pracę, nie wysyłając jej, jak chronione jest delegowanie oraz czym dysponuje kopia lustrzana dostawcy, a czym nie.
 slug: pl-PL/podrecznik/koncepcje/zgloszenia
-sourceHash: e139984223b114246514863db4a564b44d6d4e6d
+sourceHash: ad969fc4de5312f9018e01dd70ec17987fa23571
 ---
 
-Zgłoszenie to jednostka pracy, którą śledzi Control Center. To celowo _głupi_
-artefakt: tytuł, treść, status, właściciel i miejsce w drzewie. Nie jest tym,
-względem czego agenci wykonują pracę — praca agenta żyje w rozmowach,
-a ustrukturyzowany wynik uruchomienia trafia do dziennika uruchomień.
+Zgłoszenie to jednostka pracy, którą śledzi Control Center: tytuł, treść, status, właściciel i miejsce w drzewie. Nie jest tym, względem czego agenci wykonują pracę: praca agenta żyje w rozmowach, a ustrukturyzowany wynik uruchomienia trafia do dziennika uruchomień.
 
 ## Przypisanie odnotowuje właściciela; nic nie wysyła
 
-To najważniejsza rzecz, którą trzeba zrozumieć w kwestii zgłoszeń.
+Przypisanie zgłoszenia do agenta zapisuje, kto jest jego właścicielem, i publikuje zdarzenie domenowe [**Przypisano zgłoszenie**](/pl-PL/podrecznik/dokumentacja-referencyjna/zdarzenia-domenowe/#zgłoszenia). Nie rozpoczyna żadnego uruchomienia. Jeśli chcesz, aby konkretny agent pracował nad zgłoszeniem, poproś go o to w rozmowie, albo krok potoku je uruchamia, albo inny agent deleguje do niego pracę.
 
-Ustawienie `assignedAgentId` zapisuje pole i publikuje `TicketAssigned`
-[zdarzenie domenowe](/pl-PL/podrecznik/koncepcje/zdarzenia-domenowe/). To zdarzenie jest sygnałem
-audytowym i powiadomieniem oraz wyzwalaczem potoku. **Przypisanie do agenta nie
-rozpoczyna żadnego uruchomienia.** Nie istnieje dyspozytor zgłoszeń, który
-obserwuje `assignedAgentId` i budzi tego agenta.
-
-Wyjątkiem jest zespół: gdy ustawiono `assignedTeamId`, `TeamRoutingService`
-wysyła lidera zespołu z protokołem operacyjnym i składem.
-
-Jeśli chcesz, aby konkretny agent popracował nad zgłoszeniem, poproś go o to
-w rozmowie — albo wyśle je krok potoku, albo deleguje mu je inny agent.
-Przypisanie zgłoszenia do agenta i czekanie to jedyna metoda, która nigdy nie
-przyniesie pracy.
+Dwie rzeczy reagują na przypisanie. Zgłoszenie przypisane do **zespołu** budzi lidera zespołu wraz z listą członków, aby mógł przekazać pracę jednemu z nich. A każdy potok z wyzwalaczem **Przypisano zgłoszenie** startuje.
 
 ## Kopia lustrzana i nakładka
 
-Zgłoszenie może być czysto lokalne albo wsparte zewnętrznym trackerem, a oba te
-elementy niesie w jednym wierszu.
+Zgłoszenie może być czysto lokalne albo wsparte zewnętrznym trackerem, takim jak Linear, a oba te elementy niesie w jednym wierszu.
 
-**Kopia lustrzana** — dostawca, klucz zewnętrzny, URL, tytuł, opis, priorytet,
-etykiety, surowy i znormalizowany status, znaczniki czasu — jest cache'em, gdy
-zgłoszenie jest zdalne. Tam to system zdalny jest źródłem prawdy, a odświeżenie
-przepisuje kopię lustrzaną w całości.
+**Kopia lustrzana** (tytuł, opis, priorytet, etykiety, status oraz własny klucz i adres URL trackera) należy do trackera, gdy zgłoszenie jest zdalne, a odświeżenie ją przepisuje. **Nakładka** (przypisanie, delegowanie, powiązanie z przestrzenią, element nadrzędny, projekt, powiązane pull requesty) należy wyłącznie do Control Center: tracker nic o niej nie wie, a odświeżenie jej nigdy nie dotyka. Ten podział sprawia, że synchronizacja w ogóle jest bezpieczna.
 
-**Nakładka** — przypisanie, delegowanie, powiązanie z przestrzenią, element
-nadrzędny, projekt, powiązane PR-y — należy wyłącznie do Control Center. Tracker
-nie wie o niej nic, a odświeżenie nigdy jej nie dotyka.
-
-Właśnie ten podział sprawia, że synchronizacja jest w ogóle bezpieczna: pobranie
-od dostawcy może być niszczące dla kopii lustrzanej, nie gubiąc przy tym
-metadanych orkiestracji nałożonych na wierzch.
+Zgłoszenie w Control Center jest nadrzędne przy usuwaniu: usunięcie zgłoszenia jest **tylko lokalne**, więc zgłoszenie oparte na dostawcy, które usuniesz, może powrócić przy następnej synchronizacji.
 
 ## Graf cyklu życia wiąże agentów, a nie Ciebie
 
 Statusy przebiegają tak: `backlog → open → inProgress → inReview → done`, gdzie
 `blocked` to pętla boczna, a `failed` / `cancelled` to pozostałe stany końcowe.
 
-Graf przejść jest egzekwowany **tylko na ścieżce agenta i automatyzacji** —
-narzędzia MCP i reconcillery. Niedozwolone przejście jest tam logowane
-i ignorowane, więc zagubiony agent nie może przeprowadzić zgłoszenia wstecz ze
-stanu końcowego.
-
-Każda zmiana wywołana przez użytkownika w interfejsie przekazuje `force: true`
-i całkowicie omija graf. Człowiek może przenieść zgłoszenie do dowolnego statusu
-z listy selektora — w tym ponownie otworzyć status końcowy. Selektor nie oferuje
-`failed`; agent ustawia go przez `fail_ticket`. Graf to bariera ochronna dla
-automatyzacji, a nie reguła mówiąca, jak może toczyć się praca.
-
-`TicketWorkflowService` włada każdą mutacją przez pojedynczy punkt kontrolny,
-który wczytuje wiersz, sprawdza, czy należy do obszaru roboczego wywołującego,
-i zapisuje z oczekiwaną `version`, dzięki czemu dwie równoległe edycje nie mogą
-się po cichu nadpisać.
-
-Pełną tabelę statusów, przejścia, listę pól i rodzaje relacji znajdziesz na
-stronie [Cykl życia zgłoszenia](/pl-PL/podrecznik/dokumentacja-referencyjna/cykl-zycia-zgloszenia/).
-
-## Pochodzenie: jak powstało zgłoszenie
-
-Każde zgłoszenie ma `originKind`. Ten enum ma pięć wartości — `manual`,
-`pipelineStep`, `agentDelegation`, `externalSync`, `recovery` — ale dziś
-zapisywane są tylko dwie: `manual` (wartość domyślna w `createTicket`, także dla
-delegowanych zgłoszeń potomnych) i `externalSync` (silnik synchronizacji, przy
-pobraniu od dostawcy). `TicketWorkflowService.createTicket` nie przyjmuje
-argumentu pochodzenia, więc `pipelineStep`, `agentDelegation` i `recovery` nigdy
-nie trafiają do wiersza.
+Graf przejść jest egzekwowany wyłącznie wobec agentów i automatyzacji, więc zdezorientowany agent nie może cofnąć zgłoszenia z końcowego stanu. Osoba może przenieść zgłoszenie do dowolnego statusu z listy wyboru, także ponownie otwierając zakończone. Graf jest zabezpieczeniem dla automatyzacji, a nie regułą określającą, jak praca może przebiegać. Zobacz [Cykl życia zgłoszenia](/pl-PL/podrecznik/dokumentacja-referencyjna/cykl-zycia-zgloszenia/).
 
 ## Delegowanie z zabezpieczeniami
 
-Delegowanie to miejsce, w którym agent tworzy pracę dla innego agenta,
-i zarazem miejsce, w którym mogłyby wyciekać uprawnienia, dlatego
-zabezpieczenia żyją po stronie serwera, w punkcie kontrolnym, a nie
-w instrukcjach promptu.
+Delegowanie to miejsce, w którym agent tworzy pracę dla innego agenta, i zarazem miejsce, w którym mogłyby wyciekać uprawnienia, dlatego zabezpieczenia działają po stronie serwera, a nie w instrukcjach promptu. Każde przekazanie (`delegate_task`, `delegate_ticket`, `ask_agent`) przechodzi te same kontrole, zanim cokolwiek zostanie utworzone:
 
-`delegate_task` przechodzi przez `TicketWorkflowService.delegateGuarded`, który
-oblicza głębokość i korzeń zgłoszenia potomnego na podstawie łańcucha
-nadrzędnego, a następnie wykonuje wszystkie cztery kontrole `DelegationGuards`:
-przeskok, który przekroczyłby **pułap głębokości 3**, przeskok z powrotem do
-agenta znajdującego się już w łańcuchu (**wykrywanie cykli**), **pułap
-autonomii** (efektywny poziom delegowanego w przestrzeni nie może przekraczać
-poziomu delegującego) oraz **kopertę budżetową** (delegowanie obciąża pozostały
-budżet twardego zatrzymania delegującego i nie może tworzyć nowego). Produkcyjne
-okablowanie dostarcza oba porty resolverów. Autonomia i budżet są pomijane, gdy
-pominięto `from_agent_id` (budżet nieograniczony / bez polityki również
-przechodzi). Odmowa jest zgłaszana jako `DelegationRefusedException`, której
-komunikat dociera do delegującego agenta dosłownie — głośna odmowa, nigdy ciche
-działanie bez efektu.
+- **Głębokość**: łańcuch głębszy niż 3 agenty jest odrzucany
+- **Cykl**: przekazanie z powrotem do agenta, który już jest w łańcuchu, albo do takiego, który czeka na delegującego, jest odrzucane
+- **Pułap autonomii**: autonomia delegowanego w przestrzeni nie może przekraczać autonomii delegującego
+- **Koperta budżetowa**: delegowanie wydaje pozostały budżet delegującego z twardym limitem i nie może go zwiększyć
 
-`delegate_ticket` to starsze, **niezabezpieczone** rodzeństwo: wywołuje
-`createTicket` bezpośrednio i pomija każde zabezpieczenie. Preferuj
-`delegate_task`.
-
-Nie myl pułapu głębokości delegowania (3, w łańcuchach `delegate_task`) z
-limitem zagnieżdżania subagentów wbudowanego harnessa (2). To różne limity
-różnych mechanizmów.
+Odmowa trafia do delegującego agenta wraz z powodem. Gdy delegowane zgłoszenie zostanie ukończone, zakończone niepowodzeniem albo anulowane, agent, który je delegował, zostaje obudzony w rozmowie, z której delegował.
 
 ## Hierarchia, powiązania i projekty
 
-Relacje nadrzędne i podzgłoszenia żyją w `tickets.parent_ticket_id`, którym
-zarządzają `setParent` / `clearParent`. To **nie** wiersze `ticket_links`, więc
-wszystko, co czyta relacje zgłoszenia, musi scalać oba źródła.
-
-`ticket_links` przechowuje skierowane krawędzie między skądinąd niepowiązanymi
-zgłoszeniami:
-
-| Typ powiązania | Znaczenie                               |
-| -------------- | --------------------------------------- |
-| `blocks`       | Źródło blokuje cel                      |
-| `relatesTo`    | Oba zgłoszenia są powiązane (symetrycznie) |
-| `duplicateOf`  | Źródło jest duplikatem celu             |
+Zgłoszenie może mieć element nadrzędny i pod-zgłoszenia oraz może blokować inne zgłoszenie, być z nim powiązane lub je duplikować. Usunięcie elementu nadrzędnego pozostawia jego pod-zgłoszenia jako zgłoszenia najwyższego poziomu.
 
 **Projekt** to ugrupowanie zgłoszeń w obrębie obszaru roboczego, dążące do
 wspólnego celu. Projekty należą wyłącznie do Control Center i nigdy nie
 synchronizują się z zewnętrznym dostawcą.
-
-## Współpracownicy
-
-Wiersze `TicketCollaborator` to sposób przypisania do zgłoszenia więcej niż
-jednego podmiotu, w roli `assignee`, `collaborator` lub `reviewer`. Ludzie
-i agenci to równorzędne wiersze — `principalId` plus `collaboratorType` — bez
-wartości sentinelowej dla „użytkownika” i bez klucza obcego do którejkolwiek
-z tych tabel.
-
-## Synchronizacja zewnętrzna
-
-Zgłoszenie w Control Center jest nadrzędne. Usunięcie zgłoszenia jest **tylko
-lokalne**, więc zgłoszenie oparte na dostawcy, które usuniesz, nie zostaje
-usunięte w trackerze i może powrócić przy następnej synchronizacji.
-Współpracownicy i zgłoszenia potomne są usuwane kaskadowo.
-
-Poświadczenia adaptera są rozwiązywane na serwerze przy każdym wywołaniu:
-własne logowanie osoby do Linear lub GitHuba dla tego, co ona robi, a dla
-synchronizacji zgłoszeń automatyzacja Linear obszaru roboczego (albo klucz
-usługi Linear serwera) lub token GitHub dla jednego repozytorium. Nowe
-logowanie zostaje podjęte przy następnym żądaniu.
-
-## Zgłoszenia i potoki
-
-Żaden węzeł potoku nie tworzy, nie kończy ani nie anuluje zgłoszeń — paleta nie
-ma takiego kroku, a silnik nie wywołuje `TicketWorkflowService`. Wyzwalacz
-potoku nadal może zadziałać na `TicketAssigned`, `TicketCompleted`,
-`TicketFailed` lub `TicketCancelled` (te cztery to zdarzenia zgłoszeń, które
-`EventPayloadMapper` faktycznie mapuje). W zgłoszeniu nie ma kolumny
-`pipelineRunId`; sprzężenie z potokami żyje w dzienniku uruchomień agenta.
 
 ## Zobacz też
 
 - [Potoki i automatyzacja](/pl-PL/podrecznik/koncepcje/potoki/): zdarzenia zgłoszeń mogą wyzwolić potok
 - [Orkiestracja](/pl-PL/podrecznik/koncepcje/orkiestracja/): skąd bierze się DAG podzgłoszeń
 - [Model agentów](/pl-PL/podrecznik/koncepcje/model-agentow/): komu przypisywane jest zgłoszenie
-- [Zdarzenia domenowe](/pl-PL/podrecznik/koncepcje/zdarzenia-domenowe/): zdarzenia cyklu życia zgłoszenia
+- [Zdarzenia domenowe](/pl-PL/podrecznik/dokumentacja-referencyjna/zdarzenia-domenowe/#zgłoszenia): zdarzenia cyklu życia zgłoszenia
 - [Cykl życia zgłoszenia](/pl-PL/podrecznik/dokumentacja-referencyjna/cykl-zycia-zgloszenia/): statusy, pola, przejścia, relacje
 - [Twórz i zarządzaj zgłoszeniami](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/)
 - [Deleguj pracę agentom](/pl-PL/podrecznik/poradniki/delegowanie-zgloszen/)

@@ -3,194 +3,146 @@ title: Configure notifications
 description: Turn categories on or off, set quiet hours and a sound and know which notifications reach you where.
 ---
 
-This guide shows you how to configure notifications and what each setting really
-controls.
+Notifications arrive on three surfaces:
 
-Notifications arrive on two surfaces. The **notification centre** — the bell in
-the title bar — reads a durable per-workspace feed on the server. **OS toasts**
-are a separate, desktop-only path fed by live frames pushed from the server.
-
-:::note[The web build shows no OS notifications]
-The toast pipeline is constructed only by the desktop bootstrap. On
-`app.usectrl.dev` there are no OS toasts, no notification sounds and no ambient
-banners — the bell and its history still work, because they read the server feed.
-The phone client has no notification surface at all.
-:::
+- **The notification centre**, the bell, which keeps each workspace's history on the server. It is in the desktop and web apps.
+- **System notifications** with sound, from the desktop app. The web app at `app.usectrl.dev` shows none.
+- **Phone alerts**, from the Remote app once you turn them on (see [Get alerts on your phone](#get-alerts-on-your-phone)).
 
 ## Turn categories on or off
 
 1. Go to **Settings → You → Notifications**
 2. Leave **Enable notifications** on
-3. Toggle the categories you want. There are exactly seventeen:
+3. Under **Events**, toggle the categories you want:
 
-| Category                  | Fires when                                                                 |
-| ------------------------- | -------------------------------------------------------------------------- |
-| Agent finished            | An agent replied in a run you started, or the run failed                   |
-| Agent waiting on you      | An agent needs your approval, asked you a question, or is parked on a credential |
-| PR published              | An agent published a PR                                                    |
-| PR merged                 | A PR was merged                                                            |
-| New messages              | Someone mentioned you in a space                                           |
-| Mentioned in pull request | GitHub's notification poll saw you mentioned on a PR                       |
-| Review requested          | Your review was actually requested on a non-draft PR                       |
-| Review out of date        | New commits landed on a pull request you already reviewed                  |
-| Ready to merge            | A pull request you authored became mergeable, or stopped being             |
-| Review decisions          | A reviewer approved, requested changes, or had an approval dismissed       |
-| Checks                    | CI failed on a pull request you authored, or recovered                     |
-| Review threads            | Someone replied in or resolved a thread you are in                         |
-| Ticket assigned           | A ticket was assigned                                                      |
-| Ticket status changed     | A ticket changed status                                                    |
-| Meeting starting soon     | A calendar meeting is inside your lead window                              |
-| Calendar disconnected     | A connected calendar's OAuth token expired                                 |
-| Enclosure updates         | An enclosure was taken over, reclaimed or failed                           |
+| Group         | Category                  | Fires when                                                                 |
+| ------------- | ------------------------- | -------------------------------------------------------------------------- |
+| Agents        | Agent finished            | An agent replied in a run you started, or the run failed                   |
+| Agents        | Agent needs attention     | An agent needs your approval, an answer or working credentials, or policy blocks an action |
+| Pull requests | PR published              | An agent published a PR                                                    |
+| Pull requests | PR merged                 | A PR was merged                                                            |
+| Pull requests | Mentioned in pull request | You were mentioned on a PR                                                 |
+| Pull requests | Review requested          | Your review was requested on a non-draft PR                                |
+| Pull requests | Review out of date        | New commits landed on a pull request you already reviewed                  |
+| Pull requests | Ready to merge            | A pull request you authored became mergeable, or stopped being             |
+| Pull requests | Review decisions          | A reviewer approved, requested changes, or had an approval dismissed       |
+| Pull requests | Checks                    | CI failed on a pull request you authored, or recovered                     |
+| Pull requests | Review threads            | Someone replied in or resolved a thread you are in                         |
+| Pull requests | Pull request reminders    | A reminder you set on a pull request came due                              |
+| Messages      | New messages              | Someone mentioned you in a space                                           |
+| Tickets       | Ticket assigned           | A ticket was assigned                                                      |
+| Tickets       | Ticket status changed     | A ticket changed status                                                    |
+| Calendar      | Meeting starting soon     | A calendar meeting is inside your lead time                                |
+| Calendar      | Calendar disconnected     | A connected calendar account needs to be reconnected                       |
+| Machines      | Enclosure updates         | An enclosure was taken over, reclaimed or failed                           |
 
-Anything outside this list cannot be notified or filtered — there is no
-"everything else" category.
+A goal or schedule that ended counts as **Agent finished**. A goal waiting for
+your review, an improvement proposal, a pipeline run held at its cost cap and
+the daily digest of what waits for you count as **Agent needs attention**. Each
+reaches the person who started the goal, schedule or run.
 
-Long-running work uses the first two categories. A goal that ended and a
-schedule that ended count as **Agent finished**; a goal waiting for your
-review, an improvement proposal, a pipeline run held at its cost cap and the
-daily digest of what waits for you count as **Agent waiting on you**. Each reaches
-the person it concerns: whoever started the goal, the schedule or the run.
+To silence pull request notifications from one repository, choose **Mute this
+repository** on a notification in the bell. Undo it under **Muted repositories**
+on the settings page.
 
-**Agent waiting on you** fires when a wait starts: a pending
-approval (including sandbox exec grants and Claude Code tool approvals), an
-`ask_user` question, or a run held because its credential cannot serve it. It
-opens the space where you answer, and stays quiet while you are already looking
-at that space.
+These preferences follow you to every device you sign in on. Volume stays per
+device.
 
-On the desktop, these notifications behave differently from the rest:
+## Answer an agent from the notification
+
+On the desktop, **Agent needs attention** notifications behave differently from the rest:
 
 - **They are time-sensitive.** On macOS they can break through a Focus that
   allows time-sensitive notifications from Control Center.
 - **An approval can be answered from the notification.** **Approve** and
-  **Deny** send your answer without opening the app. The server checks it the
-  same way as the in-app card. To approve for a while instead, open the card.
+  **Deny** send your answer without opening the app. To approve for a while
+  instead, open the card.
 - **An unanswered wait reminds you.** If nobody answers, the notification comes
   back as **Still waiting: …** 3, 10, 25 and 45 minutes after the wait
-  started. Each reminder replaces the previous notification rather than adding
-  another. Reminders are skipped while a Control Center window has focus,
-  because the approval card and the bell are already in front of you.
-- **It disappears when the wait ends**, however it was answered, so you never
-  press a button on a request that is already settled.
-
-These preferences follow your user across devices, so a phone and a laptop stay
-in step. Volume is the deliberate exception and stays per device.
+  started, replacing the previous one. Reminders are skipped while a Control
+  Center window has focus.
+- **It disappears when the wait ends**, however it was answered.
 
 ## Set quiet hours
 
-1. On the same page, turn **Quiet hours** on
-2. Type a start and an end time in `HH:MM` (the default window is 22:00–08:00)
+1. Under **Schedule**, turn **Quiet hours** on
+2. Type a start and an end time in 24-hour time (the default window is 22:00–08:00)
 
-During quiet hours, non-urgent notifications are dropped — not queued and
-replayed later.
+During quiet hours, non-urgent notifications are dropped, not queued for later.
 
 Two categories are **urgent** and always deliver, bypassing quiet hours _and_
-focus mode: **Meeting starting soon** and **PR published**. A meeting
-alert you only see afterwards is worthless, which is the reason.
-
-## Choose a sound
-
-1. Scroll to **Notification sound**
-2. Pick one of the eleven bundled sounds, or **None**
-3. Press the test button to hear it and set the volume with the slider
-
-The app plays the sound itself; the OS notification is delivered silently so you
-never hear it twice.
+focus mode: **Meeting starting soon** and **PR published**.
 
 ## Set the meeting lead time
 
-1. Scroll to **Alert lead time**
-2. Pick **5**, **10**, **15** or **30** minutes
+Under **Schedule**, pick an **Alert lead time** of 5, 10, 15 or 30 minutes (default 5). That is how far ahead of a calendar event **Meeting starting soon** fires.
 
-That is how far ahead of a calendar event the **Meeting starting soon**
-notification fires. The default is 5 minutes.
+## Choose a sound
+
+1. Under **Sound**, pick a **Notification sound**, or **None**
+2. Press **Test** to hear it and set the **Volume**
 
 ## Know when a notification is suppressed
 
-A notification is dropped, silently, when any of these is true:
+A system notification is dropped when any of these is true:
 
 - Notifications are globally off, or its category is off
-- You are already on the route it would take you to — and, for a message, already
-  in that space
-- A focus session with **Block notifications** on is running and the category
-  is not urgent
+- A Control Center window has focus and you are already on the page it would open (for a message, in that space)
+- A focus session with **Block notifications** on is running and the category is not urgent
 - Quiet hours are active and the category is not urgent
 
-Those checks apply to OS toasts. The durable bell still records the event.
+The bell still records the event.
 
-Some notifications are **quiet**: the server marks them so they reach the
-bell without a toast, a sound or a loud phone push. A schedule that ended and a
-goal that ended are quiet. A goal waiting for your review is not.
+Some notifications are **quiet**: they reach the bell without a system
+notification, sound or loud phone alert. A schedule that ended and a goal that
+ended are quiet. A goal waiting for your review is not.
 
-Two more suppressions live further upstream, in what the server sends at all:
+The server also decides who is told at all:
 
 - An un-mentioned message from another **human** never becomes a notification
 - In a shared space, an agent's reply pings whoever started that run, not
   every member
-- Agent-to-agent spaces are muted in the sidebar, so they never bump the human
-  unread badge
-
-Within a space there is no quiet corner: every conversation notifies equally,
-threads included. Read state is tracked per conversation, and a space is
-unread while any of its conversations is.
+- A run a schedule or watch started that ends without trouble sends nothing
+  unless it mentions someone
 
 ## Read and clear the notification centre
 
-1. Click the bell in the title bar
+Click the bell in the title bar. Opening it does **not** mark everything read:
+use **Mark all as read**, or the menu on a single entry (**Mark as read**,
+**Mark as unread**, **Delete**, **Mute this repository**). **Clear all** hides
+everything currently listed. Read state follows you across devices.
 
-The popover shows recent activity, deep-linking each entry to what it is about.
-Opening it does **not** mark everything read — use **Mark all as read** in the
-header, or mark a single row. Read state follows your user across devices.
+Each workspace keeps its newest 200 notifications; older ones are gone
+regardless of read state.
 
-:::note[Clear all is a watermark, not a delete]
-**Clear all** stamps a per-user watermark that hides everything older; the rows
-stay. Separately, each workspace retains only its most recent **200** feed rows,
-pruned as new ones arrive, while the bell subscribes to the newest **50** and the
-popover lists up to **15** of those. History past that is gone regardless of read
-state.
-:::
+## Get alerts on your phone
+
+The Remote app on a [paired phone](/manual/guides/pair-a-device/) delivers alerts even while it is closed, once you turn on its **Background notifications**. See [Turn on notifications](/manual/guides/use-phone/#turn-on-notifications).
 
 ## Troubleshooting
 
 ### No OS notifications on macOS
 
-Authorization is requested natively when the app launches. If you declined it,
-re-enable Control Center under System Settings → Notifications; there is no
-in-app prompt to re-trigger it.
+Control Center asks for permission when the app launches. If you declined, turn
+it back on under System Settings → Notifications.
 
 ### I keep missing approval notifications on macOS
 
-macOS shows Control Center's notifications as banners by default, and a banner
-disappears after a few seconds. To keep them on screen until you act, set
-Control Center's alert style to **Persistent** under System Settings →
-Notifications. An unanswered approval also comes back as a reminder (see
-[Turn categories on or off](#turn-categories-on-or-off)).
-
-### Nothing arrives on the web build
-
-Expected — the web build has no OS-notification pipeline. Use the bell.
-
-### The bell badge shows zero but there is clearly new activity
-
-Until the read-mark stream resolves after connecting, entries render as read to
-avoid a badge that flashes and then empties. It settles once the mark loads.
+macOS shows Control Center's notifications as banners, which disappear after a
+few seconds. To keep them on screen until you act, set Control Center's alert
+style to **Persistent** under System Settings → Notifications.
 
 ### An agent's run finished but nothing pinged me
 
-Check that you were not already on the space it happened in — an active route
-suppresses its own OS toast. In a shared space, a run someone else started
-pings them, not you. A turn that ended with no reply and no error sends nothing.
-
-A run a schedule or watch started that ends without trouble sends nothing
-unless it mentions someone. A finished goal or an ended schedule goes to the
-bell without a toast.
+Check that you were not already looking at the space it happened in. In a shared
+space, a run someone else started pings them, not you. A turn that ended with no
+reply and no error sends nothing.
 
 ## Related guides
 
 - [Use focus mode and soundscapes](/manual/guides/focus-mode/)
 - [Triage your inbox](/manual/guides/triage-inbox/)
 - [Curate your newsfeed](/manual/guides/newsfeed/)
-
-## Related concepts
-
-- [Domain events](/manual/concepts/domain-events/)
+- [Keep the app in the menu bar](/manual/guides/desktop-app/)
+- [Use Control Center on your phone](/manual/guides/use-phone/)
+- [Personalize the app](/manual/guides/personalize/)

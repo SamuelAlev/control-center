@@ -2,19 +2,15 @@
 title: Chạy agent song song
 description: Điều phối nhiều agent cùng lúc và giữ cho công việc của chúng không va chạm nhau.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song
-sourceHash: a14be769d17ca7bcc63fc1c9c22645a1127209a5
+sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
 ---
-
-Hướng dẫn này chỉ cho bạn cách chạy nhiều agent cùng lúc mà chúng không ghi đè lên nhau.
 
 ## Đơn vị cô lập là space, không phải agent
 
-Khi công việc bắt đầu trong một space, Control Center cấp phát một bản checkout copy-on-write cho mỗi kho mã đã đăng ký, nằm dưới thư mục gốc riêng của space đó, trên một nhánh dẫn xuất từ mẫu nhánh của không gian làm việc. Sau đó mỗi agent trong space nhận một thư mục làm việc overlay riêng — nhưng các overlay **chia sẻ** thư mục `repos/` của space đó.
+Mỗi space có một bản checkout copy-on-write riêng của các repo, trên nhánh riêng của nó.
 
-Vì vậy:
-
-- Hai agent trong **các space khác nhau** làm việc trong các bản checkout khác nhau, trên các nhánh khác nhau. Đó là cô lập thực sự.
-- Hai agent trong **cùng một space** làm việc trên cùng một bản checkout, cùng một nhánh. Đường dẫn overlay của chúng khác nhau, nên khóa đường dẫn điều phối (vốn chỉ tuần tự hóa các lượt chạy khi chúng yêu cầu đúng cùng một thư mục làm việc) cũng không tuần tự hóa chúng. Chúng có thể ghi vào cùng những tệp tại cùng một thời điểm.
+- Hai agent trong **các space khác nhau** làm việc trong các bản checkout khác nhau, trên các nhánh khác nhau.
+- Hai agent trong **cùng một space** làm việc trên cùng một bản checkout, trên cùng một nhánh. Chúng có thể ghi vào cùng những tệp tại cùng một thời điểm.
 
 Quy tắc rút ra: **mỗi tác vụ song song dùng một space.**
 
@@ -22,9 +18,6 @@ Quy tắc rút ra: **mỗi tác vụ song song dùng một space.**
 
 1. Mở một space với agent A và gửi cho nó một tác vụ.
 2. Mở space thứ hai với agent B và gửi cho nó một tác vụ khác.
-3. Cả hai được điều phối ngay lập tức, mỗi agent trong bản checkout của space riêng trên nhánh riêng.
-
-Đây là công thức để dùng mỗi khi các agent sẽ chỉnh sửa tệp.
 
 ## Phối hợp trong một space — nhiều lượt mention
 
@@ -38,49 +31,35 @@ Cả hai agent được điều phối song song và truyền vào cùng một s
 
 ## Tỏa nhánh từ một quy trình
 
-Mẫu `pr_review` tích hợp sẵn là ví dụ được phát hành của kiểu tỏa nhánh: nhiều node đánh giá chạy đồng thời từ một trình kích hoạt và một node **Consolidate (join)** gộp các phát hiện của chúng thành một báo cáo. Chạy nó từ màn hình quy trình và mọi người đánh giá đều được điều phối song song.
-
-Trình biên tập quy trình ẩn sentinel kết thúc và nối lại nó để chờ mọi nút đích đang hoạt động khi bạn thêm hoặc nối một bước, nhờ đó các nhánh bạn tự vẽ vẫn chạy.
+Pipeline `pr_review` tích hợp sẵn là ví dụ có sẵn về kiểu tỏa nhánh: nhiều node đánh giá chạy đồng thời từ một trình kích hoạt, và một node **Gộp (join)** gộp các phát hiện của chúng thành một báo cáo. Chạy nó từ màn hình pipeline và mọi reviewer được điều phối song song. Xem [Tạo pipeline](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/) để tự vẽ pipeline của bạn.
 
 :::caution[Giao phiếu không điều phối gì cả]
-Giao một phiếu cho agent chỉ ghi nhận quyền sở hữu. Không có bộ điều phối phiếu — `TicketAssigned` là một tín hiệu kiểm toán và không có công việc nào bắt đầu từ nó. Ngoại lệ duy nhất là phiếu được giao cho một _nhóm_, việc này đánh thức trưởng nhóm đó.
+Giao một phiếu cho agent chỉ ghi nhận quyền sở hữu. Ngoại lệ duy nhất là phiếu được giao cho một _nhóm_, việc này đánh thức trưởng nhóm đó.
 :::
 
 ## Theo dõi chúng chạy
 
-**Quan sát → Trực tiếp** (chân thanh bên → Quan sát, rồi đến thẻ Trực tiếp) hiển thị danh sách agent của không gian làm việc này, cập nhật lại mỗi giây: trạng thái (đang chạy / nhàn rỗi / đỗ / đã hủy), mỗi agent đang làm gì, token và chi phí cho lượt chạy gần nhất, cùng nút dừng cho một tiến trình đang chạy. Nút dừng chỉ dừng các lượt chạy agent đang hoạt động trong những không gian làm việc mà bạn thuộc về; chủ sở hữu máy chủ có thể dừng bất kỳ lượt nào. Chọn một dòng sẽ neo mở một ngăn kéo bản ghi trực tiếp.
-
-**Cài đặt → Không gian làm việc → Agent** hiển thị cùng danh sách đó với một bộ từ vựng trạng thái khác, ưu tiên mức độ cần chú ý, được suy ra từ lịch sử chạy của từng agent — đang chạy, bị chặn, thất bại, nhàn rỗi, chưa từng chạy — sắp xếp sao cho bất cứ thứ gì cần chú ý đều nổi lên đầu. Thẻ **Nhật ký** của mỗi agent lưu lịch sử chạy riêng của nó.
-
-Cả hai bề mặt đều giới hạn trong không gian làm việc đang hoạt động.
+**Quan sát → Trực tiếp** hiển thị các agent của không gian làm việc này khi chúng đang chạy, cùng việc mỗi agent đang làm, token và chi phí của chúng, và một điều khiển để dừng chúng.
 
 ## Xử lý xung đột
 
-Giữa các space, mỗi space nằm trên nhánh riêng, nên va chạm xuất hiện dưới dạng một xung đột merge Git thông thường khi bạn merge pull request thứ hai. Hãy xử lý như với bất kỳ xung đột merge nào.
+Giữa các space, mỗi space nằm trên nhánh riêng, nên va chạm xuất hiện dưới dạng một xung đột merge Git thông thường khi bạn merge pull request thứ hai.
 
-Bên trong một space không có ranh giới nhánh và cũng không có khóa: các agent đang ghi trực tiếp vào cùng những tệp và bên thua đơn giản là bị ghi đè. Nếu bạn thấy mình muốn hai agent cùng chỉnh sửa trong một space, hãy tách công việc thành hai space.
+Bên trong một space không có ranh giới nhánh và cũng không có khóa: các agent đang ghi trực tiếp vào cùng những tệp và bên thua đơn giản bị ghi đè.
 
 Để giảm va chạm theo cả hai cách:
 
 - Cho mỗi agent một phạm vi riêng — tệp khác nhau, mô-đun khác nhau.
 - Dùng đồ thị mã để kiểm tra một thay đổi chạm tới những gì trước khi điều phối. Xem [Tìm mã bằng đồ thị mã](/vi-VN/so-tay/huong-dan-thuc-hanh/tim-ma/).
-- Xem xét và merge pull request của từng agent một cách kịp thời.
 
-## Cân nhắc về tài nguyên
-
-Mỗi agent đang chạy tiêu tốn:
-
-- Một bản checkout của space — không đáng kể trên đĩa khi có copy-on-write; trên Windows là một `git worktree`. Hệ thống tệp không thể reflink sẽ làm việc cấp phát thất bại thay vì sao chép.
-- Một tiến trình trên máy chủ
-- Token mô hình, tích lũy theo từng agent
-
-Chi phí được ghi vào **Quan sát → Phân tích**. Lưu ý rằng một lượt tương tác thông thường không có giới hạn chi tiêu; xem [Quản lý chi phí](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/) để biết hai lệnh có giới hạn chi tiêu.
+Mỗi agent đang chạy tiêu tốn token mô hình của riêng nó, và một lượt tương tác thông thường không có trần chi tiêu. Xem [Quản lý chi phí](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/).
 
 ## Hướng dẫn liên quan
 
 - [Tạo và cấu hình một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/)
 - [Xây dựng đội agent](/vi-VN/so-tay/huong-dan-thuc-hanh/xay-dung-doi-agent/)
 - [Quản lý chi phí](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/)
+- [Đọc Observability](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-sat/)
 - [Thêm kho mã vào không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/them-kho-ma/)
 
 ## Khái niệm liên quan

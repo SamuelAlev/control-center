@@ -2,44 +2,33 @@
 title: Depurar un test fallido con un agente
 description: Haz que un agente establezca un punto de interrupción, lo lance bajo un depurador y lea un frame de pila real en lugar de añadir instrucciones print.
 slug: es-ES/manual/guias/depurar-test-fallido
-sourceHash: 21948bc5ed504ad4cac22cbe6fb75ff116c45940
+sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
 ---
 
-Esta guía muestra cómo conseguir que un agente use un depurador con un fallo que las instrucciones print no explican.
-
-La herramienta `debug` controla una sesión real de Debug Adapter Protocol. Un frame detenido responde de una vez a todas las preguntas sobre ese momento —cada variable local, cada invocador y una expresión evaluada en el propio ámbito del frame—, mientras que una instrucción print solo responde a la pregunta que se te ocurrió hacer antes de ejecutar.
+La herramienta `debug` controla una sesión real de Debug Adapter Protocol. Un frame detenido muestra cada variable local y cada invocador, y permite que el agente evalúe una expresión en el propio ámbito del frame, donde una instrucción print solo responde a la pregunta que pensaste hacer antes de ejecutar.
 
 ## Antes de empezar
 
-La herramienta permanece en la superficie para que el agente pueda preguntar por qué no hay nada utilizable, en lugar de adivinar. Un adaptador solo puede arrancar de verdad cuando se cumplen **las dos** condiciones siguientes:
-
-- un marcador de proyecto en el checkout, y
-- que el binario del adaptador se resuelva.
-
-Pide al agente que compruebe:
+Un adaptador solo arranca cuando el checkout tiene el marcador del proyecto **y** el binario del adaptador se resuelve. Pide al agente que lo compruebe:
 
 ```
 debug(op: "adapters")
 ```
 
-Responde con lo que ha encontrado o explica que un adaptador necesita las dos mitades.
+Responde con lo que ha encontrado, o indica qué mitad falta.
 
 | Lenguaje       | Adaptador                    | Marcador                                         | Instalación                                           |
-| -------------- | ---------------------------- | ------------------------------------------------ | ----------------------------------------------------- |
+| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
 | Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                   | Viene con el SDK — no hay nada que hacer              |
 | Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`                                 |
 | Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Viene con LLVM                                        |
 | Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-:::note[Python elige el intérprete del proyecto cuando la ejecución va en sandbox]
-En una ejecución en sandbox, `debugpy` se busca en `.venv/bin` o `venv/bin` antes que en `$PATH`. Un python del `$PATH` es un entorno distinto, y adjuntarse desde el equivocado falla de una forma que parece código roto en lugar de un intérprete incorrecto. En una ejecución sin sandbox usa solo `$PATH`, así que un repositorio no puede elegir el intérprete que se ejecuta en la máquina del servidor.
-:::
+En una ejecución con sandbox, `debugpy` se busca en `.venv/bin` o `venv/bin` del proyecto antes que en `$PATH`; sin sandbox, solo en `$PATH`.
 
 ## Primero el punto de interrupción, luego el lanzamiento
 
-El orden importa y la herramienta lo impone: los puntos de interrupción pueden establecerse **antes** de que exista una sesión, porque esa es la secuencia que exige el protocolo.
-
-Pide al agente algo como:
+Los breakpoints se pueden establecer **antes** de que exista una sesión. Pide al agente algo como:
 
 > La función `compute` de `bin/main.dart` devuelve un valor incorrecto. Establece un punto de interrupción en la línea que asigna `product`, lánzalo bajo el depurador y dime qué valen `a` y `b` en realidad.
 
@@ -80,23 +69,13 @@ debug(op: "variables", reference: 12)
   product (int) = 42
 ```
 
-Un objeto con hijos informa de `[expand: reference N]` —pero solo cuando hay algo real detrás—, de modo que nunca se ofrece una expansión que el agente no pueda usar.
-
-Para cualquier cosa que no sea visible como variable local:
+Un objeto con hijos informa `[expand: reference N]`. Para cualquier cosa que no sea visible como local:
 
 ```
 debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
 ```
 
-## Ejecutar paso a paso
-
-| Qué quieres                       | Operación   |
-| --------------------------------- | ----------- |
-| Ejecutar hasta la siguiente parada | `continue`  |
-| Siguiente línea, mismo frame      | `step_over` |
-| Entrar en la llamada              | `step_in`   |
-| Salir al invocador                | `step_out`  |
-| Detener un programa en ejecución  | `pause`     |
+Para avanzar, el agente usa `continue`, `step_over`, `step_in`, `step_out` o `pause`.
 
 ## Adjuntarse a algo que ya se está ejecutando
 
@@ -106,7 +85,7 @@ Para un proceso bloqueado en lugar de uno que estás iniciando:
 debug(op: "attach", port: 5858)
 ```
 
-El puerto debe ser uno de los puertos reenviados de la propia ejecución. Cualquier otro puerto se rechaza antes de que empiece nada, así que un agente no puede adjuntarse a un proceso que pertenece a otra persona en la máquina del servidor.
+El puerto debe ser uno de los puertos reenviados propios de la ejecución; cualquier otro puerto se rechaza.
 
 ## Terminar
 
@@ -114,18 +93,15 @@ El puerto debe ser uno de los puertos reenviados de la propia ejecución. Cualqu
 debug(op: "terminate")
 ```
 
-Cierra siempre la sesión. Un adaptador de depuración posee un **proceso detenido** que retiene todo lo que retiene ese proceso: un puerto, un bloqueo, una conexión a una base de datos.
+Termina siempre la sesión: un proceso detenido mantiene lo que tenga, como un puerto, un bloqueo o una conexión a base de datos. Una sesión termina sola tras 30 minutos o cuando se detiene el servidor, y hay una por conversación: un segundo `launch` se rechaza hasta que termine la primera.
 
-:::note[No puede escaparse de tu control]
-Cada sesión tiene un TTL estricto que no puede ampliar (30 minutos), hay exactamente una por conversación y todo se desmonta cuando el servidor se detiene. En una ejecución en sandbox, la sesión conserva su sandbox entre turnos durante ese tiempo como máximo. Un segundo `launch` se rechaza en lugar de reemplazar al primero: un agente que inicia uno sin cerrar el otro casi con total seguridad ha perdido la pista del primero.
-:::
+La salida está acotada: 50 hijos por ámbito, 400 caracteres por valor y 30 frames de pila.
 
-## Salida acotada
+## Conceptos relacionados
 
-Una expansión de `variables` sobre un grafo de objetos profundo es ilimitada por naturaleza: un solo widget de Flutter alcanza todo el árbol de elementos. Los hijos por ámbito están limitados a 50, los valores a 400 caracteres y los frames de pila a 30. Un resultado de herramienta que llena la ventana de contexto es una herramienta que termina con la ejecución a la que estaba ayudando.
+- [Inteligencia de código](/es-ES/manual/conceptos/inteligencia-de-codigo/)
 
-## Relacionado
+## Guías relacionadas
 
-- [Inteligencia de código](/es-ES/manual/conceptos/inteligencia-de-codigo/) — por qué un depurador, un compilador y un buscador estructural responden a preguntas distintas
-- [Herramientas de agente integradas](/es-ES/manual/referencia/herramientas-de-agente/) — todas las operaciones de `debug` y sus argumentos
-- [Diagnosticar un agente](/es-ES/manual/guias/diagnosticar-agente/) — cuando el problema es el agente, no el código
+- [Diagnosticar un agente](/es-ES/manual/guias/diagnosticar-agente/)
+- [Herramientas de agente integradas](/es-ES/manual/referencia/herramientas-de-agente/#debug--controlar-un-depurador): todas las operaciones de `debug` y sus argumentos

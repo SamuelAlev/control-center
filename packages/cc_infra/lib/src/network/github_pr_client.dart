@@ -408,10 +408,9 @@ class GitHubPrClient {
     }
   }
 
-  // `full+json` returns body, body_html, body_text together with reactions.
-  // body_html is required so private user-attachment URLs come back as
-  // self-signed `private-user-images.githubusercontent.com` JWT URLs the
-  // app can fetch without a github.com session cookie.
+  // `full+json` adds body_html (and reactions) to the body. Its pre-signed
+  // `private-user-images.githubusercontent.com` URLs are the only form of a
+  // private user attachment fetchable without a github.com session cookie.
   static const _fullBodyHeader = <String, String>{
     'Accept': 'application/vnd.github.full+json',
   };
@@ -716,6 +715,7 @@ class GitHubPrClient {
     return _getAllPages(
       '/repos/$owner/$repo/pulls/$number/reviews',
       GitHubReview.fromJson,
+      headers: const HttpHeaders.rawMap(_fullBodyHeader),
       cancelToken: cancelToken,
     );
   }

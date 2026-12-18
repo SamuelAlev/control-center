@@ -2,29 +2,12 @@
 title: Instalează și gestionează skill-uri
 description: Instalează și actualizează skill-urile unui spațiu de lucru prin poarta de scanare, apoi compară reviziile salvate cu ajutorul evaluărilor de skill-uri cu buget.
 slug: ro-RO/manual/ghiduri-practice/gestioneaza-skill-uri
-sourceHash: 09e63b389de7b11987195a8554c734f244899f03
+sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
 ---
 
-Acest ghid îți arată cum să umpli un spațiu de lucru cu skill-uri de pe GitHub:
-adaugi un depozit ca sursă, instalezi skill-urile dorite din el și le menții la zi
-în timp. Poți, de asemenea, să evaluezi o revizie salvată față de o linie de
-referință potrivită înainte de a hotărî dacă o păstrezi.
+Abilitățile se află la **Setări → Spațiu de lucru → Abilități**, în două file: **Instalat** (abilitățile acestui spațiu de lucru, inclusiv un editor **Abilitate nouă**) și **Surse** (depozite GitHub din care instalezi). Abilitățile pe care le instalezi aparțin doar acestui spațiu de lucru.
 
-Lucrul important de știut înainte de a începe: **un depozit sursă este
-neîncrezut.** Numele, descrierea și numărul lui de stele sunt scrise de cine îl
-deține. Fiecare instalare trece prin poarta de scanare antivirus înainte ca ceva
-să ajungă pe disc sau într-un prompt de agent. Acel verdict este o verificare de
-admitere, nu o dovadă că un skill este sigur sau util. Citește
-[secțiunea despre skill-uri a modelului agenților](/ro-RO/manual/concepte/modelul-agentilor/)
-pentru modelul de instalare și [Eval-uri și calitate](/ro-RO/manual/concepte/eval-uri-si-calitate/)
-pentru felul în care dovezile de comportament diferă de o scanare.
-
-Skill-urile se află la **Setări → Spațiu de lucru → Abilități**
-(`/workspaces/<id>/settings/workspace/skills`). Sunt limitate la spațiul de
-lucru: skill-urile pe care le instalezi aici aparțin doar acestui spațiu de
-lucru. Pagina are două file: **Instalate** (skill-uri locale, inclusiv un editor
-**Abilitate nouă**) și **Surse** (cataloage GitHub). Ambele operații de scriere
-trec prin aceeași poartă de scanare.
+Un depozit sursă nu este de încredere: numele, descrierea și numărul de stele sunt scrise de cine îl deține. Fiecare instalare și fiecare salvare trece prin scanarea antivirus înainte ca ceva să ajungă pe disc sau într-un prompt de agent. Un rezultat reușit al scanării este o verificare de admitere, nu o dovadă că o abilitate este sigură sau utilă. Vezi [Modelul agentului](/ro-RO/manual/concepte/modelul-agentilor/#skill-uri).
 
 ## Adaugă un depozit de skill-uri
 
@@ -33,92 +16,32 @@ trec prin aceeași poartă de scanare.
 3. Lipește un URL de depozit GitHub, de exemplu `https://github.com/anthropics/skills`,
    și confirmă.
 
-Serverul verifică dacă depozitul există și este vizibil cu credențialele lui,
-apoi îl adaugă în bara laterală din stânga. Nu există un magazin curatoriat la
-mijloc: orice depozit GitHub funcționează, ceea ce înseamnă și că reputația este
-a ta de evaluat — numărul de stele este o dovadă, niciodată o garanție.
-
-Skill-urile unui depozit sunt directoarele care conțin un `SKILL.md` (până la
-trei niveluri în adâncime, plus structura Claude de marketplace de plugin-uri
-`plugins/<plugin>/skills/<skill>`, cu arborii de dependențe și cei de vendor
-săriți). Dacă grila spune mai târziu că depozitul nu are skill-uri, exact asta
-înseamnă: niciun director din el nu respectă convenția de skill-uri.
-
-## Inspectează un skill înainte de instalare
-
-Selectează un depozit în bara laterală; skill-urile lui apar ca o grilă în
-dreapta, cu un câmp de filtrare deasupra care restrânge catalogul după nume,
-descriere sau slug. Dă clic pe un card pentru a deschide vizualizarea detaliată.
-Aceasta arată trei lucruri:
-
-- **README-ul**, redat ca markdown — `README.md` din directorul skill-ului sau
-  corpul `SKILL.md` atunci când nu există README.
-- **Previzualizarea scanării** — verdictul (`pass`, `warn` sau `quarantine`),
-  capabilitățile declarate de conținutul skill-ului (rulează shell, scrie
-  fișiere, acces la rețea…) și fiecare constatare înregistrată de scanner.
-- **Numărul de fișiere** — o instalare scrie întregul director al skill-ului,
-  nu doar `SKILL.md`.
-
-Previzualizarea scanează exact octeții pe care i-ar scrie o instalare, așa că
-verdictul pe care îl vezi este verdictul pe care îl primește instalarea; nimic nu
-este reevaluat pe la spatele tău.
+Abilitățile unui depozit sunt directoarele care conțin un `SKILL.md`. Dacă depozitul nu afișează nicio abilitate, niciun director din el nu respectă această convenție.
 
 ## Instalează un skill
 
-1. Deschide vizualizarea detaliată a skill-ului.
-2. Citește verdictul scanării. Pentru un verdict `warn` sau `pass`, apasă
-   **Instalează**.
-3. Pentru un verdict `quarantine`, instalarea rămâne dezactivată până când bifezi
-   **Înțeleg riscul — instalează oricum**. Acea suprascriere este înregistrată,
-   nu presupusă.
+1. Selectează depozitul în bara laterală și apasă pe cardul unei abilități. Vizualizarea detaliată arată README-ul, **Verdict scanare** (**Reușit**, **Avertisment** sau **În carantină**) cu capabilitățile și constatările din spatele lui și câte fișiere scrie.
+2. Apasă **Instalează**.
+3. Pentru o abilitate **În carantină**, instalarea rămâne dezactivată până când bifezi **Înțeleg riscul — instalează oricum**. Această suprascriere este înregistrată.
 
-Instalarea scrie directorul skill-ului în spațiul de lucru, înregistrează o
-fixare în `skills-lock.json` (depozitul sursă, calea, commit-ul din care provine
-și un hash de conținut), iar skill-ul devine disponibil pentru agenții din
-spațiul de lucru. Un card marcat **Nume folosit** înseamnă că un alt skill
-deține deja acel nume la nivel local — dezinstalează-l mai întâi pe acela.
+Previzualizarea scanează fișierele exacte pe care le-ar scrie o instalare, deci verdictul pe care îl vezi este verdictul pe care îl primește instalarea. Instalarea fixează abilitatea la commit-ul din care provine, în `skills-lock.json`. Un card marcat **Nume folosit** înseamnă că o altă abilitate deține deja local acest nume; dezinstaleaz-o pe aceea mai întâi.
 
 ## Actualizează skill-urile în timp
 
-Cardurile skill-urilor instalate poartă insigne: **Instalat** sau **Actualizare
-disponibilă** atunci când depozitul a trecut dincolo de commit-ul la care l-ai
-fixat. Deschide vizualizarea detaliată și apasă **Actualizează** pentru a relua
-descărcarea la noul commit. O actualizare trece prin aceeași poartă de scanare ca
-o instalare — un skill a cărui versiune nouă intră în carantină este refuzat, iar
-versiunea pe care o aveai rămâne pe loc. Hash-ul versiunii vechi este păstrat în
-fișierul de blocare ca referință de revenire.
+Un card afișează **Actualizare disponibilă** când depozitul a trecut dincolo de commit-ul fixat de tine. Deschide vizualizarea detaliată și apasă **Actualizează**. O actualizare trece prin aceeași scanare; o versiune nouă aflată în carantină este refuzată, iar versiunea pe care o aveai rămâne pe loc.
 
 ## Evaluează un skill
 
 1. Deschide **Setări → Spațiu de lucru → Abilități**, selectează skill-ul
    instalat și salvează orice modificări. În **Evaluarea abilității**, verifică
    hash-ul pachetului.
-2. Selectează **Pornește evaluarea**. Alege un **Set de sarcini** care
-   corespunde scopului skill-ului și un **Adaptor**. Harness-ul încorporat
-   folosește un furnizor configurat și un model capabil de instrumente.
-   **Claude Code** folosește contul Claude gestionat implicit și un
-   identificator concret de model; autentifică-te mai întâi în **Setări →
-   Server → Furnizori de modele → Conturi Claude Code**. Nu împrumută autentificarea personală a operatorului de server.
+2. Selectează **Pornește evaluarea**. Alege un **Set de sarcini** potrivit scopului abilității și un **Adaptor**: **Harness încorporat** folosește un furnizor configurat și un model capabil de instrumente; **Claude CLI** folosește contul Claude gestionat implicit (autentifică-te mai întâi în **Setări → Server → Furnizori de modele → Conturi Claude Code**) și un identificator concret de model.
 3. Alege o **Comparație** din tabelul de mai jos.
 4. Setează **Repetări per sarcină** (1–20) și **Buget (cenți SUA)**. De exemplu,
    `100` înseamnă 1 USD. Selectează **Pornește evaluarea** pentru a autoriza
    munca plătită a furnizorului.
 5. Urmărește campania în **Observabilitate → Calitate** sau revino prin
    **Deschide Quality** din panoul skill-ului.
-
-Pentru abonamentele Claude Code și Codex OAuth, bugetul este un **prag de
-oprire a utilizării echivalent cu API**, nu o limită de factură și nici o
-măsură a cotei de abonament. `100` admite un prag de 1 USD: un apel în curs
-poate depăși pragul, dar niciun apel nou nu mai pornește odată ce utilizarea
-raportată îl atinge. Nici utilizarea necunoscută nu mai pornește apeluri
-suplimentare. Un buget mic poate lăsa comparația parțială; nu garantează
-finalizarea corpusului selectat.
-
-Furnizorii cu chei API păstrează rezervări conservatoare per apel, derivate din
-limitele de tokeni și prețurile documentate. Pot respinge `100` înainte de a
-cheltui, atunci când un singur apel rezervat în siguranță are nevoie de mai
-mult. Eroarea identifică modelul selectat și rezervarea minimă; alege un model
-mai ieftin sau crește acel buget.
 
 | Comparație | Folosește-o pentru a afla |
 | --- | --- |
@@ -131,53 +54,23 @@ mai ieftin sau crește acel buget.
 Evaluează o revizie înainte de a o înlocui dacă vrei să o folosești drept linie
 de referință; istoricul Git arbitrar nu este importat.
 
-Modificările nesalvate, un hash indisponibil și modul demo doar-citire blochează
-lansarea. Serverul verifică de asemenea accesul la spațiul de lucru și la
-depozit, carantina scanării, politica de acțiuni, suportul pentru model,
-prețurile și izolarea execuției. Rezolvă o verificare eșuată în loc să o
-ocolești. Identitatea furnizorului și a modelului este înregistrată, dar un alias
-de model de la distanță nu îngheață ponderile subiacente ale furnizorului.
+Pe un abonament Claude sau Codex, bugetul este un prag de oprire pentru utilizarea echivalentă API, nu o limită de factură: un apel în curs poate să-l depășească, după care nu mai pornesc alte apeluri. Un buget mic poate lăsa comparația parțială. Furnizorii cu cheie API rezervă costul fiecărui apel din timp și pot refuza să pornească atunci când un apel are nevoie de mai mult decât bugetul; eroarea numește modelul și minimul. Alege un model mai ieftin sau mărește bugetul.
 
-### Inspectează, anulează și exportă
+Modificările nesalvate, un hash indisponibil și modul demo doar-citire blochează lansarea. Serverul verifică și accesul la spațiul de lucru și la depozit, carantina scanării, politica de acțiuni, suportul pentru model, prețurile și izolarea execuției. Rezolvă o verificare eșuată în loc să o ocolești.
 
-Citește acoperirea și cheltuielile alături de rezultatele per sarcină și de
-regresii. Deschide încercările individuale pentru a inspecta încărcările de
-skill-uri observate, evenimentele de instrumente, erorile și dovezile
-verificatorilor. Rezultatele **parțiale**, **învechite** și **inconcludente** nu
-sunt recomandări de a adopta o revizie. Hash-ul unui raport identifică pachetul
-capturat, nu neapărat pachetul instalat în prezent.
+### Citește, anulează și exportă
 
-Folosește **Anulează rularea** pentru munca aflată în așteptare sau activă.
-Încercările finalizate rămân vizibile; anularea nu rambursează munca deja
-efectuată de furnizor. **Copiază JSON-ul cu date mascate** copiază în clipboard
-un export de dovezi delimitat, nu un pachet complet de reluare a sursei private.
-Vezi [Eval-uri și calitate](/ro-RO/manual/concepte/eval-uri-si-calitate/) pentru
-dovezi și limitele platformei.
+Rezultatele parțiale, vechi și nedecise (**Nicio decizie (dovezi insuficiente)**) nu sunt recomandări de a adopta o revizie. Deschide încercările individuale ca să vezi încărcările abilității, evenimentele de instrumente, erorile și dovezile verificatorului. **Anulează rularea** oprește lucrul aflat în coadă sau activ; încercările terminate rămân, iar consumul cheltuit nu se rambursează. **Copiază JSON-ul cu date mascate** copiază un export delimitat de dovezi. Vezi [Evaluări și calitate](/ro-RO/manual/concepte/eval-uri-si-calitate/) pentru cum să citești dovezile.
 
 ### Reevaluează după actualizări
 
-Reevaluarea automată plătită este **dezactivată implicit**. După ce evaluezi
-revizia curentă, alege o campanie la **Configurarea politicii de actualizare** și
-selectează **Activează evaluările la actualizare**. Schimbarea acestei politici
-necesită permisiune de administrator al spațiului de lucru. Campania selectată
-furnizează corpusul, adaptorul, furnizorul/modelul, comparația, repetările și bugetul.
-
-Modificările ulterioare de conținut admise programează muncă cu buget; hash-urile
-neschimbate sunt deduplicate. **Dezactivează evaluările la actualizare** împiedică
-admiterile automate viitoare. Folosește **Anulează rularea** pentru o campanie
-deja admisă. Rapoartele istorice rămân atașate la hash-urile lor de pachet
-originale; reevaluarea nu publică, nu activează și nu rescrie un skill.
+Reevaluarea plătită este **dezactivată implicit**. După ce evaluează revizia curentă, un admin al spațiului de lucru alege o campanie la **Configurarea politicii de actualizare** și activează **Evaluări la actualizare**. Fiecare modificare ulterioară de conținut pornește apoi o rulare cu buget, cu setările acelei campanii. Dezactivarea oprește rulările viitoare; **Anulează rularea** oprește una deja pornită.
 
 ## Dezinstalează un skill, elimină un depozit
 
-**Dezinstalează** (din vizualizarea detaliată a unui skill instalat sau prin
-ștergere din fila Instalate) elimină împreună directorul skill-ului și fixarea
-lui din fișierul de blocare — un skill dezinstalat nu lasă nimic în urmă.
+**Dezinstalează** (pe vizualizarea detaliată a unei abilități instalate sau prin ștergere din fila Instalat) elimină împreună directorul abilității și fixarea ei din fișierul de blocare.
 
-**Eliminarea unui depozit** din bara laterală elimină doar catalogul: skill-urile
-instalate din el rămân instalate și se actualizează în continuare, pentru că o
-fixare înregistrează depozitul după nume, nu printr-o referință la intrarea de
-sursă. Adaugă depozitul înapoi dacă vrei să-l răsfoiești din nou.
+**Eliminarea unui depozit** din bara laterală elimină doar catalogul: abilitățile instalate din el rămân instalate și se actualizează în continuare.
 
 ## Invocă un skill
 
@@ -188,22 +81,9 @@ niciodată cu comenzile slash încorporate (`/plan`, `/goal`, `/loop`, `/compact
   agentului
 - `/skill:<repo>:<name>` — un skill livrat de un repo cu checkout în acest spațiu
 
-`/skill:plan` este ceea ce ajunge la un
-skill numit `plan`; `/plan` este întotdeauna cel încorporat.
-
 ## Skill-uri limitate la repo
 
-Un repo cu checkout își poate livra propriile skill-uri, în `.agents/skills/`,
-`.agent/skills/`, `.claude/skills/`, `.opencode/skills/` sau `skills/`. Acestea
-**nu** se instalează prin această pagină. Un agent poartă doar skill-urile
-repo-ului în care lucrează în acel moment; ele se schimbă când se mută.
-Composerul nu este limitat astfel: `/skill:<repo>:<name>` ajunge la orice repo
-din spațiu.
-
-Skill-urile de repo trec prin aceeași scanare cu eșec închis (`pass` / `warn` /
-`quarantine`) înainte ca frontmatter-ul lor să ajungă într-un prompt. `warn` este
-admis; `quarantine` este reținut, fără nicio suprascriere din partea
-operatorului pe acea cale.
+Un repo cu checkout își poate livra propriile abilități, în `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` sau `skills/`. Acestea **nu** se instalează prin această pagină. Un agent poartă doar abilitățile repo-ului în care lucrează în acel moment; ele se schimbă când se mută. Abilitățile repo-ului trec prin aceeași scanare; o abilitate aflată în carantină este reținută, fără suprascriere.
 
 Vezi [Skill-uri limitate la repo](/ro-RO/manual/concepte/modelul-agentilor/#skill-uri-limitate-la-repo) și
 [Comenzi slash](/ro-RO/manual/referinta/comenzi-slash/).
@@ -212,6 +92,7 @@ Vezi [Skill-uri limitate la repo](/ro-RO/manual/concepte/modelul-agentilor/#skil
 
 - [Discută cu un agent](/ro-RO/manual/ghiduri-practice/discuta-cu-agent/)
 - [Creează și configurează un agent](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
+- [Gestionează memoria spațiului de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-memoria/): modificările de abilități pe care le propun agenții
 
 ## Concepte conexe
 

@@ -56,19 +56,19 @@ void main() {
   YourAccountLine line(WidgetTester tester) =>
       tester.widget<YourAccountLine>(find.byType(YourAccountLine));
 
-  testWidgets('names the account the reader linked', (tester) async {
+  testWidgets('says nothing once the reader linked an account', (
+    tester,
+  ) async {
     await pump(
       tester,
       links: [_link('someone-else', 'U999'), _link(kChatTestUserId, 'U123')],
     );
-    expect(line(tester).status, l10n.yourAccountEntry('Slack', 'U123'));
-    expect(line(tester).attention, isFalse);
+    expect(find.byType(YourAccountLine), findsNothing);
   });
 
   testWidgets('says when the reader has not linked one', (tester) async {
     await pump(tester, links: [_link('someone-else', 'U999')]);
     expect(line(tester).status, l10n.yourChatAccountNotLinked('Slack'));
-    expect(line(tester).attention, isTrue);
   });
 
   testWidgets('is absent while the workspace has no chat app connected', (

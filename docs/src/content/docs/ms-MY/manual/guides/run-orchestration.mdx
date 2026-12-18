@@ -2,112 +2,46 @@
 title: Jalankan orkestrasi
 description: Minta rancangan daripada orkestrator, semak dan suntingnya dalam Plan Studio, luluskannya sekali dan biarkan pipeline yang dijana melakukan kerja itu.
 slug: ms-MY/manual-pengguna/panduan-cara/jalankan-orkestrasi
-sourceHash: 551c61fa3c5c540de1e9eabdd94511c8ab324a4b
+sourceHash: 5c79a43b4578f8f39ca71a51b8c12d41f4ce183f
 ---
 
-Panduan ini menunjukkan cara mengubah satu matlamat besar menjadi rancangan
-seluruh pasukan yang berjalan sendiri. Lihat
-[Orkestrasi](/ms-MY/manual-pengguna/konsep/orkestrasi/) untuk cara ia berfungsi.
-
-## Bila hendak menggunakan orkestrasi
-
-Pilih orkestrasi apabila permintaan itu lebih besar daripada satu ejen dan anda
-belum tahu langkah tepatnya. Untuk satu tugas, hantar mesej kepada ejen dalam
-[ruang](/ms-MY/manual-pengguna/panduan-cara/sembang-dengan-ejen/); untuk proses yang boleh anda
-tulis sendiri, bina [templat pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/).
+Gunakan orkestrasi apabila permintaan itu lebih besar daripada satu ejen dan anda belum tahu langkah tepatnya. Untuk satu tugas, hantar mesej kepada ejen dalam [ruang](/ms-MY/manual-pengguna/panduan-cara/sembang-dengan-ejen/); untuk proses yang boleh anda nyatakan dengan tangan, bina [pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/). Untuk cara orkestrasi berfungsi, lihat [Orkestrasi](/ms-MY/manual-pengguna/konsep/orkestrasi/).
 
 ## Langkah 1: Minta rancangan
 
-1. Buka (atau cipta) satu ruang dan satu **tiket sauh**. Setiap cadangan
-   memerlukan satu (`propose_orchestration` menerima `ticket_id`); ruang yang
-   dikongsi datang daripada tiket itu.
-2. Secara pilihan, tukar menu lungsur modus penggubah kepada **Orkestrakan**.
-   Modus itu mengecilkan ejen kepada membaca dan mencadangkan sahaja — memori,
-   graf kod, bacaan repo dan tiket, `propose_orchestration`, dan alat playbook —
-   jadi ia tidak boleh mula menulis kod daripada merancang.
+1. Buka (atau cipta) satu ruang dan satu **tiket sauh**. Setiap cadangan dibuat terhadap satu tiket, dan ruang kongsi datang daripada tiket itu.
+2. Secara pilihan, tukar mod perbualan kepada **Orkestrakan**, supaya ejen merancang dan bukannya menulis kod (lihat [Mod](/ms-MY/manual-pengguna/konsep/modus/)).
 3. @-sebut orkestrator anda (biasanya ejen CEO) dan nyatakan matlamatnya dalam
    bahasa biasa:
 
 > @ceo Kaji landskap persaingan untuk perakam mesyuarat yang mengutamakan luar
 > talian dan tulis dokumen kedudukan satu halaman.
 
-Orkestrator menjawab dengan kad **cadangan** berstruktur dalam ruang itu:
-peranan yang diperlukannya, kerja yang dipecahkan kepada sub-tiket, fasa kajian
-dan perbincangan pilihan, langkah sintesis yang menghasilkan dapatan dan satu
-bajet.
-
-Kerana cadangan ialah objek bertipe, aplikasi mengesahkannya (peranan yang
-terbentuk dengan betul, skema output yang diisytiharkan, DAG tanpa kitaran)
-sebelum apa-apa dijalankan. Cadangan yang gagal pengesahan tidak boleh
-diluluskan.
-
 ## Langkah 2: Semak dan sunting cadangan
 
-Kad dalam sembang itu menawarkan tiga tindakan: **Luluskan rancangan**, **Tolak**
-dan **Buka** — yang membuka rancangan itu dalam Plan Studio sebagai tab editor.
-Kad itu sendiri tidak boleh disunting.
+Kad itu menawarkan **Luluskan rancangan**, **Tolak** dan **Terbuka**.
 
-Untuk mengubah apa-apa, tekan **Buka** dan bekerja dalam pemeriksa di sebelah
-kanan:
-
-- **Tajuk**, **perihalan**, **peranan**, **kebergantungan** dan **skema output**
-  bagi mana-mana langkah kerja. Peranan di sini bermaksud kunci peranan sedia
-  ada dalam rancangan yang memiliki langkah itu — anda tidak boleh menyematkan
-  peranan kepada ejen bernama atau menyunting senarai pengambilan daripada
-  pemeriksa, dan anda tidak boleh menyunting bajet.
-
-Dua perkara bersifat baca sahaja: nod struktur (kajian, perbincangan, sintesis)
-dan mana-mana nod yang kerjanya sudah pun dijalankan. Penyuntingan hanya boleh
-dilakukan selagi orkestrasi masih `proposed`.
-
-Tekan **Anggar** pada bar kelulusan untuk julat kos, tempoh dan jejari letupan
-sebelum anda meluluskan. Lihat
-[Bekerja dalam Plan Studio](/ms-MY/manual-pengguna/panduan-cara/plan-studio/) untuk editor penuh.
-
-:::note[Bajet menahan larian]
-Bajet sesuatu cadangan dibandingkan dengan _anggaran_ pada bar kelulusan: apabila hujung tinggi anggaran melebihi bajet itu, jumlahnya bertukar merah dengan amaran melebihi bajet. Sebaik sahaja rancangan dilaksanakan, pelayan menyemak perbelanjaan sebelum setiap langkah baharu. Pada bajet, larian itu ditahan dan tiada yang baharu bermula; langkah yang sedang berjalan akan selesai. Sesiapa yang memohon larian itu mendapat pemberitahuan dan menekan **Naikkan had** pada halaman larian pipeline untuk meneruskannya. Lihat [Urus kos](/ms-MY/manual-pengguna/panduan-cara/urus-kos/).
-:::
+Tekan **Anggaran** pada bar kelulusan untuk julat kos, tempoh dan jejari letupan sebelum anda melakukan komitmen. Lihat [Bekerja dalam Plan Studio](/ms-MY/manual-pengguna/panduan-cara/plan-studio/) untuk editor.
 
 ## Langkah 3: Luluskan
 
-Luluskan rancangan itu, daripada kad sembang atau daripada bar kelulusan Plan Studio. **Inilah satu-satunya keputusan yang anda buat.** Meluluskan adalah khusus pengendali — tiada alat MCP untuknya, jadi ejen boleh mencadangkan dan menyemak semula tetapi tidak pernah meluluskan rancangannya sendiri. Meluluskan memerlukan akses tulis kepada repositori ruang, dan larian itu kemudiannya bertindak untuk orang yang meluluskannya.
-
-Dari sini, satu pematerial deterministik (fungsi tulen, tanpa LLM) menukar
-cadangan itu menjadi [pipeline](/ms-MY/manual-pengguna/konsep/pipeline/) sebenar dan mencipta
-perancah:
-
-- mengambil mana-mana peranan baharu (dan merekodkan id ejen yang diambil supaya
-  ranap di pertengahan kelulusan boleh disambung semula tanpa pengambilan
-  berganda)
-- mengelompokkan peranan itu menjadi satu **pasukan**
-- mencipta satu **projek** dan memfailkan tiket induk di bawahnya
-- memulakan **larian pipeline** yang memandu semuanya
-
-Status bergerak ke `approved`, kemudian `executing`.
+Tekan **Luluskan rancangan** pada kad atau dalam bar kelulusan Plan Studio. Meluluskan memerlukan akses tulis ke repositori ruang itu, dan larian kemudian bertindak bagi pihak anda.
 
 ## Langkah 4: Perhatikan ia berjalan
 
-Sub-tiket dilaksanakan sebagai langkah pipeline; jika anda mengaktifkan pusingan
-perbincangan, setiap peranan menyiarkan pendirian dahulu. Kemajuan muncul di
-tempat yang anda sudah lihat:
+Ikuti kemajuan pada:
 
 - **tiket induk** tempat orkestrasi dipautkan
-- **ruang** kongsi tempat pasukan berbual, di mana baris rancangan menjejaki
-  keadaan setiap nod
-- butiran **larian pipeline**, dengan graf biasanya dan kos setiap langkah — lihat
-  [Pantau larian pipeline](/ms-MY/manual-pengguna/panduan-cara/pantau-pipeline/)
-- **projek** tempat tiket induk difailkan
+- **ruang** kongsi tempat pasukan berbual, tempat baris rancangan menjejaki keadaan setiap nod
+- butiran **larian pipeline**, dengan graf biasa dan kos setiap langkah — lihat [Pantau larian pipeline](/ms-MY/manual-pengguna/panduan-cara/pantau-pipeline/)
 
-Sebaik sahaja sub-tiket selesai, status bergerak ke `synthesizing` dan langkah
-sintesis menghasilkan dapatan. Teks itu disiarkan dalam ruang kongsi dan tiket
-induk ditanda lengkap, kemudian `completed`.
+Apabila larian mencapai had belanjawan rancangan, ia ditahan, bukan gagal: anda menerima pemberitahuan dan menekan **Naikkan had** pada halaman larian pipeline untuk meneruskan (lihat [Urus kos](/ms-MY/manual-pengguna/panduan-cara/urus-kos/#hadkan-larian-autonomi)).
 
 ## Hentikannya lebih awal
 
-Tekan **Batal orkestrasi** pada kad dalam sembang, atau **Batal larian** pada
-bar kelulusan Plan Studio. Pembatalan meruntuhkan kerja yang sedang berjalan.
+Tekan **Batal orkestrasi** pada kad, atau **Batal larian** dalam bar kelulusan Plan Studio.
 
-Sesuatu orkestrasi gagal apabila pematerialan gagal, atau apabila larian pipeline yang dijananya gagal (kajian, perbincangan, sintesis atau persist — langkah-langkah itu tidak diteruskan apabila gagal). Langkah **kerja** yang dijana sentiasa diteruskan apabila gagal, jadi satu sub-tiket yang gagal tidak menggagalkan larian itu. Mencapai bajet menahan larian dan bukannya menggagalkannya; dan tiada ambang "setiap sub-tiket gagal".
+Satu sub-tiket yang gagal tidak menggagalkan larian: langkah kerja diteruskan selepas kegagalan.
 
 ## Panduan berkaitan
 

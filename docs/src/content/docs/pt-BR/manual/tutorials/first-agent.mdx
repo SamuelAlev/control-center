@@ -2,7 +2,7 @@
 title: Despache seu primeiro agente
 description: Crie um agente, dê a ele um espaço e uma tarefa e veja a execução ser transmitida de volta.
 slug: pt-BR/manual/tutoriais/primeiro-agente
-sourceHash: 626b1415789c11d385e7a32cac000ea3e8ca7278
+sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
 ---
 
 ## O que você vai construir
@@ -11,25 +11,20 @@ Ao final deste tutorial, você terá:
 
 - Um agente que você mesmo criou e configurou
 - Um espaço onde você e esse agente conversam
-- Uma execução concluída, com trabalho commitado em um worktree isolado e uma linha no log de execução do agente
+- Uma execução concluída, com o trabalho do agente em um worktree isolado e uma linha no log de execução do agente
 
 Pré-requisitos: [Seu primeiro espaço de trabalho](/pt-BR/manual/tutoriais/primeiro-espaco-de-trabalho/) concluído, para que este espaço de trabalho tenha um repo registrado e pelo menos um provedor de modelos conectado.
 
 ## Etapa 1: Criar um agente
 
 1. Acesse **Configurações → Espaço de trabalho → Agentes**
-2. Clique em **Novo**. Um agente chamado “Agente sem nome” é criado imediatamente e selecionado na lista de agentes — não há diálogo de criação nem nada a confirmar. Você o configura ali mesmo.
+2. Clique em **Novo**. Um agente chamado “Agente sem nome” é criado e selecionado na lista de agentes; você o configura ali mesmo.
 3. Na aba **Configurações**, preencha:
    - **Nome**: algo curto e memorável, como `alice`. É o que você digita depois de `@`.
    - **Título**: o que ele faz, por exemplo “Engenheiro de backend”
-   - **Adaptador**: `Control Center (built-in)`. Escolha este de propósito — só o harness integrado pode ser direcionado no meio da execução e pausado em uma fronteira de turno, e ele não precisa de nenhuma CLI instalada no host do servidor.
+- **Adaptador**: `Control Center (built-in)`
    - **Modelo**: escolha na lista que o provedor conectado serve
-   - **Skills**: anexe as que fizerem sentido, por exemplo `testing` ou `architecture`
 4. Pressione **Guardar alterações**
-
-:::note[Um agente sem adaptador roda no loop integrado]
-Quando o campo Adaptador não está definido, o despacho recorre ao **Control Center (built-in)** — o loop de agente dentro do servidor, então não há nada a instalar no host. Ele ainda precisa de um modelo: sem nenhum definido, ele pede à Anthropic o modelo padrão dela, o que funciona se você tiver conectado uma conta da Anthropic e, caso contrário, falha com `No credential for provider "anthropic"`. Mesmo assim, defina os dois explicitamente, ou você estará executando em um modelo que não escolheu.
-:::
 
 **Ponto de verificação.** A linha da lista de agentes mostra o nome do seu agente e um anel de status vazado.
 
@@ -38,57 +33,33 @@ Quando o campo Adaptador não está definido, o despacho recorre ao **Control Ce
 1. Na barra lateral, encontre a seção **Espaços** e clique no botão **+**
 2. Dê um nome ao espaço
 3. Em **Adicionar agentes**, selecione o agente que você acabou de criar
-4. Se o espaço de trabalho tiver repos, escolha em quais este espaço deve trabalhar
+4. Em **Repos a incluir**, deixe selecionado o repo que você registrou
 5. Clique em **Criar**
 
-O espaço abre. Em segundo plano, o Control Center provisiona um worktree copy-on-write dos repos selecionados para esta conversa, em um branch próprio. Seu checkout de origem nunca é alterado.
+O espaço abre. O Control Center prepara uma cópia do repo para este espaço, em um branch próprio. O seu checkout nunca é alterado.
 
 ## Etapa 3: Enviar uma tarefa
 
-Digite uma tarefa pequena e concreta para o repo que você registrou. Algo com um resultado verificável funciona melhor — adicione um teste, corrija um lint, renomeie um símbolo.
+Digite uma tarefa pequena e concreta para o repo que você registrou. Algo com um resultado verificável funciona melhor: adicionar um teste, corrigir um lint, renomear um símbolo.
 
-Pressione Enter. Você não precisa mencionar ninguém com `@`: com um único agente no espaço, uma mensagem simples o desperta. Em um espaço com vários agentes, `@name` escolhe um.
+Pressione Enter. Com um único agente no espaço, uma mensagem simples o desperta; você não precisa mencioná-lo com `@`.
 
-O Control Center monta o prompt a partir das instruções, da persona e das skills do agente e do contexto do espaço, e então despacha a execução.
-
-**Ponto de verificação.** O botão de enviar do composer vira um botão de parar — um agente está trabalhando nesta conversa — e o texto começa a chegar.
+**Ponto de verificação.** O botão de enviar do compositor vira um botão de parar, e a resposta do agente começa a chegar.
 
 ## Etapa 4: Ver o agente trabalhar
 
-A conversa renderiza a execução conforme ela acontece:
+A conversa mostra a execução enquanto ela acontece: o raciocínio do agente, cada chamada de ferramenta (leituras e escritas de arquivos, buscas, comandos de shell) com o seu resultado, e o resumo dele.
 
-- **Raciocínio**, exibido em linha enquanto o agente pensa
-- **Chamadas de ferramentas**: leituras e gravações de arquivos, buscas, comandos de shell, cada uma com o seu resultado
-- **Texto**: resumos, explicações e perguntas para você
-
-Se o agente perguntar algo, responda na conversa e ele retoma.
-
-Para ver as métricas de uma execução e os controles de pausar, retomar e parar, encontre o agente em execução na seção **Agentes** do painel Geral do espaço e escolha **Abrir atividade**.
-
-No painel de atividades, o selo de status mostra **Em execução** e depois **Concluído** quando a execução termina. Uma execução que trava ou entra em loop mostra **Bloqueado**; uma que dá erro mostra **Falhou**. No registro de agentes, o anel da lista fica vazado antes da primeira execução e sólido quando o agente volta a ficar inativo.
-
-O que limita a execução: a worktree copy-on-write dela mesma, as credenciais intermediadas para ela no lançamento e revogadas no encerramento, um ambiente higienizado, a superfície de ferramentas que o modo dela permite e as barreiras de ação. Efeitos como fazer push de um branch ou abrir uma pull request são controlados separadamente — consulte [Barreiras](/pt-BR/manual/conceitos/barreiras/).
+Se o agente lhe perguntar algo, responda na conversa e ele continua.
 
 ## Etapa 5: Conferir o resultado
 
 1. Abra **Configurações → Espaço de trabalho → Agentes** e selecione o seu agente
 2. Abra a aba **Registros**
 
-**Ponto de verificação.** Uma linha de execução, mostrando o status, a duração, os horários de início e de término e o adaptador usado.
+**Ponto de verificação.** Uma linha de execução, mostrando o status, a duração, os horários de início e de término e o adaptador em que ela rodou. O anel do agente na lista fica sólido agora.
 
-As alterações do agente são commitadas no branch da conversa, na worktree dele. Como você pediu a execução, os commits são seus: você é o autor e o committer, com o endereço que o seu forge verificou (o seu endereço noreply do GitHub, a partir do login no GitHub), e um trailer `Co-Authored-By:` credita o Control Center, a menos que você tenha desativado isso. Se você não estiver conectado ao forge, os commits passam a ser do bot do Control Center, e as notas da execução dizem isso.
-
-## Obter uma pull request
-
-Nada abre uma pull request sozinho. Se você quiser uma, peça na mesma conversa:
-
-> Faça push deste branch e abra uma pull request contra o branch padrão.
-
-Fazer push (`gitPush`) e criar uma PR (`prCreate`) pedem a sua aprovação por padrão, então espere uma confirmação antes de cada um. Se nenhum aprovador estiver conectado quando o prompt dispara, a ação é negada em vez de permitida — as barreiras falham fechadas.
-
-A PR é aberta sob a identidade do GitHub cujo token a execução usou — a sua, se você armazenou um token pessoal — e não sob o nome do agente. A autoria do agente aparece nos commits.
-
-Você também pode abri-la por conta própria: o painel **Controlo de origem** do espaço tem um botão **Criar pull request** que leva o branch da conversa para a tela de composição, e **Pull requests → Nova PR** abre a mesma tela vazia. É aí que o próximo tutorial começa.
+Quando quiser esse trabalho como um pull request, peça ao agente, na mesma conversa, que abra um. Ele pede a sua aprovação antes de enviar e de novo antes de abrir o pull request.
 
 ## Recapitulação
 

@@ -11,9 +11,9 @@ import 'package:cc_domain/features/meetings/domain/repositories/meeting_reposito
 import 'package:cc_domain/features/meetings/domain/repositories/voice_profile_repository.dart';
 import 'package:cc_domain/features/meetings/domain/services/meeting_diarization.dart';
 import 'package:cc_domain/features/meetings/domain/services/meeting_outcome.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_body_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_infra/src/pipelines/register_meeting_bodies.dart';
 import 'package:cc_infra/src/speech/diarization_model_manager.dart';
 import 'package:cc_infra/src/util/cc_paths.dart';
@@ -401,7 +401,7 @@ PipelineContext _ctx({
 }) {
   return PipelineContext(
     pipelineRunId: 'run1',
-    templateId: 'meeting_summary',
+    pipelineId: 'meeting_summary',
     stepId: 'step1',
     stepRunId: 'sr1',
     workspaceId: workspaceId,
@@ -563,7 +563,7 @@ void main() {
       ];
       final ctx = PipelineContext(
         pipelineRunId: 'run1',
-        templateId: 'meeting_summary',
+        pipelineId: 'meeting_summary',
         stepId: 'step1',
         stepRunId: 'sr1',
         workspaceId: 'w1',
@@ -597,7 +597,7 @@ void main() {
       repo.seed(_processing('m1', 'w1'));
       const ctx = PipelineContext(
         pipelineRunId: 'run1',
-        templateId: 'meeting_summary',
+        pipelineId: 'meeting_summary',
         stepId: 'step1',
         stepRunId: 'sr1',
         workspaceId: 'w1',
@@ -612,6 +612,40 @@ void main() {
       expect(repo.lastSegments, isNull);
     },
   );
+
+  group('meeting.inspect', () {
+    Future<Map<String, dynamic>?> inspect() async =>
+        (await registry.body(BuiltInBodyKeys.meetingInspect)(
+          _ctx(workspaceId: 'w1', meetingId: 'm1', outcome: const {}),
+        )).mutatedState;
+
+    test('a recording that kept nothing closes every gate', () async {
+      repo.seed(_processing('m1', 'w1')); // audioPath null
+      expect(await inspect(), {
+        kMeetingHasAudioStateKey: false,
+        kMeetingCanDiarizeStateKey: false,
+        kMeetingVoiceProfilesStateKey: 0,
+      });
+    });
+
+    test('kept audio opens playback, but speakers need the models', () async {
+      // The manager in this file points at a folder with no models in it.
+      repo.seed(_processing('m1', 'w1').copyWith(audioPath: '/tmp/kept'));
+      voiceRepo.seed(_profile('w1', 'Dana', const [1, 0, 0]));
+      final facts = await inspect();
+      expect(facts?[kMeetingHasAudioStateKey], isTrue);
+      expect(facts?[kMeetingCanDiarizeStateKey], isFalse);
+      expect(facts?[kMeetingVoiceProfilesStateKey], 1);
+    });
+
+    test('a foreign-workspace meeting fails the step', () async {
+      repo.seed(_processing('m1', 'w1'));
+      final result = await registry.body(BuiltInBodyKeys.meetingInspect)(
+        _ctx(workspaceId: 'w2', meetingId: 'm1', outcome: const {}),
+      );
+      expect(result.errorMessage, isNotNull);
+    });
+  });
 
   group('meeting.assemblePlayback', () {
     test('mixes the retained WAVs into mixed.wav', () async {
@@ -783,105 +817,114 @@ void main() {
   });
 
   group('applyTranscriptCorrections & meeting.saveNotes corrections', () {
-    test('replaces terms case-insensitively with word boundaries and preserves metadata', () {
-      final seg = MeetingSegment(
-        id: 's1',
-        meetingId: 'm1',
-        workspaceId: 'w1',
-        speaker: MeetingSpeaker.them,
-        speakerLabel: 'Person 2',
-        speakerNameOverride: 'Sam',
-        text: 'We tried Cold Rabbit and M C P, not scold rabbitry.',
-        startMs: 1000,
-        endMs: 4500,
-        createdAt: DateTime(2026),
-      );
-      final out = applyTranscriptCorrections(
-        [seg],
-        const [
-          TranscriptCorrection(find: 'cold rabbit', replace: 'CodeRabbit'),
-          TranscriptCorrection(find: 'M C P', replace: 'MCP'),
-        ],
-      );
-      expect(out, hasLength(1));
-      expect(
-        out.single.text,
-        'We tried CodeRabbit and MCP, not scold rabbitry.',
-      );
-      expect(out.single.speakerLabel, 'Person 2');
-      expect(out.single.speakerNameOverride, 'Sam');
-      expect(out.single.startMs, 1000);
-      expect(out.single.endMs, 4500);
-    });
-
-    test('meeting.saveNotes applies transcriptCorrections when segments change', () async {
-      repo.seed(_processing('m1', 'w1'));
-      repo.segments = [
-        MeetingSegment(
+    test(
+      'replaces terms case-insensitively with word boundaries and preserves metadata',
+      () {
+        final seg = MeetingSegment(
           id: 's1',
           meetingId: 'm1',
           workspaceId: 'w1',
           speaker: MeetingSpeaker.them,
-          speakerLabel: 'Person 1',
-          text: 'Anthropy and Depend about shipped evil cases.',
-          startMs: 500,
-          endMs: 3000,
+          speakerLabel: 'Person 2',
+          speakerNameOverride: 'Sam',
+          text: 'We tried Cold Rabbit and M C P, not scold rabbitry.',
+          startMs: 1000,
+          endMs: 4500,
           createdAt: DateTime(2026),
-        ),
-      ];
+        );
+        final out = applyTranscriptCorrections(
+          [seg],
+          const [
+            TranscriptCorrection(find: 'cold rabbit', replace: 'CodeRabbit'),
+            TranscriptCorrection(find: 'M C P', replace: 'MCP'),
+          ],
+        );
+        expect(out, hasLength(1));
+        expect(
+          out.single.text,
+          'We tried CodeRabbit and MCP, not scold rabbitry.',
+        );
+        expect(out.single.speakerLabel, 'Person 2');
+        expect(out.single.speakerNameOverride, 'Sam');
+        expect(out.single.startMs, 1000);
+        expect(out.single.endMs, 4500);
+      },
+    );
 
-      await registry.body(BuiltInBodyKeys.meetingSaveNotes)(
-        _ctx(
-          workspaceId: 'w1',
-          meetingId: 'm1',
-          outcome: const {
-            'enhancedNotes': '# Notes',
-            'transcriptCorrections': [
-              {'find': 'Anthropy', 'replace': 'Anthropic'},
-              {'find': 'Depend about', 'replace': 'Dependabot'},
-              {'find': 'evil cases', 'replace': 'eval cases'},
-            ],
-          },
-        ),
-      );
+    test(
+      'meeting.saveNotes applies transcriptCorrections when segments change',
+      () async {
+        repo.seed(_processing('m1', 'w1'));
+        repo.segments = [
+          MeetingSegment(
+            id: 's1',
+            meetingId: 'm1',
+            workspaceId: 'w1',
+            speaker: MeetingSpeaker.them,
+            speakerLabel: 'Person 1',
+            text: 'Anthropy and Depend about shipped evil cases.',
+            startMs: 500,
+            endMs: 3000,
+            createdAt: DateTime(2026),
+          ),
+        ];
 
-      expect(repo.lastSegments, isNotNull);
-      expect(
-        repo.lastSegments!.single.text,
-        'Anthropic and Dependabot shipped eval cases.',
-      );
-      expect(repo.lastSegments!.single.speakerLabel, 'Person 1');
-    });
+        await registry.body(BuiltInBodyKeys.meetingSaveNotes)(
+          _ctx(
+            workspaceId: 'w1',
+            meetingId: 'm1',
+            outcome: const {
+              'enhancedNotes': '# Notes',
+              'transcriptCorrections': [
+                {'find': 'Anthropy', 'replace': 'Anthropic'},
+                {'find': 'Depend about', 'replace': 'Dependabot'},
+                {'find': 'evil cases', 'replace': 'eval cases'},
+              ],
+            },
+          ),
+        );
 
-    test('meeting.saveNotes skips replaceSegments when nothing matches', () async {
-      repo.seed(_processing('m1', 'w1'));
-      repo.segments = [
-        MeetingSegment(
-          id: 's1',
-          meetingId: 'm1',
-          workspaceId: 'w1',
-          speaker: MeetingSpeaker.me,
-          text: 'Everything looks good.',
-          startMs: 0,
-          endMs: 1000,
-          createdAt: DateTime(2026),
-        ),
-      ];
+        expect(repo.lastSegments, isNotNull);
+        expect(
+          repo.lastSegments!.single.text,
+          'Anthropic and Dependabot shipped eval cases.',
+        );
+        expect(repo.lastSegments!.single.speakerLabel, 'Person 1');
+      },
+    );
 
-      await registry.body(BuiltInBodyKeys.meetingSaveNotes)(
-        _ctx(
-          workspaceId: 'w1',
-          meetingId: 'm1',
-          outcome: const {
-            'enhancedNotes': '# Notes',
-            'transcriptCorrections': [
-              {'find': 'Cold Rabbit', 'replace': 'CodeRabbit'},
-            ],
-          },
-        ),
-      );
+    test(
+      'meeting.saveNotes skips replaceSegments when nothing matches',
+      () async {
+        repo.seed(_processing('m1', 'w1'));
+        repo.segments = [
+          MeetingSegment(
+            id: 's1',
+            meetingId: 'm1',
+            workspaceId: 'w1',
+            speaker: MeetingSpeaker.me,
+            text: 'Everything looks good.',
+            startMs: 0,
+            endMs: 1000,
+            createdAt: DateTime(2026),
+          ),
+        ];
 
-      expect(repo.lastSegments, isNull);
-    });
+        await registry.body(BuiltInBodyKeys.meetingSaveNotes)(
+          _ctx(
+            workspaceId: 'w1',
+            meetingId: 'm1',
+            outcome: const {
+              'enhancedNotes': '# Notes',
+              'transcriptCorrections': [
+                {'find': 'Cold Rabbit', 'replace': 'CodeRabbit'},
+              ],
+            },
+          ),
+        );
+
+        expect(repo.lastSegments, isNull);
+      },
+    );
   });
 }

@@ -2,52 +2,20 @@
 title: Besprechungen und Transkription
 description: Wie Control Center ein Gespräch aufzeichnet, es auf dem Server transkribiert und nach Sprechern trennt und welcher eine Schritt den Host verlässt.
 slug: de-DE/handbuch/konzepte/besprechungen
-sourceHash: fdfe12492b68e91ffbd528eda3b1c940f5315dd6
+sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
 ---
 
-Control Center kann ein Gespräch aufzeichnen und dir ein aufgeräumtes Ergebnis
-zurückgeben: eine Zusammenfassung, Aufgaben und Entscheidungen. Spracherkennung
-und Sprechertrennung laufen auf deiner eigenen Hardware. Denk an Granola, nur
-selbst gehostet und an denselben Arbeitsbereich angeschlossen, in dem deine
-Agenten leben.
-
-:::caution[Die Aufnahme braucht ein Sprachmodell und einen Neustart des Servers]
-Aufnahme und Diktat starten erst, wenn ein Sprachmodell (ASR) auf der Platte
-liegt **und** der Server neu gestartet wurde. Ein normaler Start installiert
-das gewählte Modell im Hintergrund nach (standardmäßig Parakeet TDT 0.6B v3).
-Der Server löst die Pfade der Sprachmodelle aber genau einmal nahe am Beginn
-des Starts auf, Minuten bevor dieser Download fertig sein kann. Meldet das
-Modell sich als installiert, starte `cc_server` neu. Ein anderes Build wählst
-du unter Einstellungen → Server → Sprach- und Meeting-Modelle. Auch das braucht
-einen Neustart.
-:::
+Control Center kann ein Gespräch aufzeichnen und dir ein aufgeräumtes Ergebnis zurückgeben: eine Zusammenfassung, Aufgaben und Entscheidungen. Spracherkennung und Sprechertrennung laufen auf deiner eigenen Hardware, im selben Arbeitsbereich, in dem deine Agenten leben.
 
 ## Was eine Besprechung ist
 
-Eine **Besprechung** ist eine aufgezeichnete, transkribierte Sitzung. Sie ist
-_nicht_ dasselbe wie ein
-[Kalendertermin](/de-DE/handbuch/konzepte/kalender/): Ein Termin ist eine
-geplante Verpflichtung, die von Google synchronisiert wird, eine Besprechung
-etwas, das du tatsächlich aufgezeichnet hast. Beides lässt sich verknüpfen,
-weil du eine Aufnahme aus einem Termin starten kannst, bleibt aber ein eigener
-Datensatz.
+Ein **Meeting** ist eine aufgezeichnete, transkribierte Sitzung. Es ist _nicht_ dasselbe wie ein [Kalendertermin](/de-DE/handbuch/konzepte/kalender/): Ein Termin ist eine geplante Verpflichtung, die von Google synchronisiert wird, ein Meeting ist etwas, das du tatsächlich aufgezeichnet hast. Beides lässt sich verknüpfen, weil du eine Aufnahme aus einem Termin starten oder nachträglich einen verknüpfen kannst, bleibt aber ein eigener Datensatz.
 
-Jede Besprechung ist an den Arbeitsbereich gebunden, wie alles andere in
-Control Center. Besprechungen, die in einem Arbeitsbereich aufgezeichnet
-wurden, tauchen in einem anderen nie auf.
+Jede Besprechung gehört zu einem Arbeitsbereich und taucht nie in einem anderen auf.
 
 ## Wo die Arbeit stattfindet
 
-„On-device“ trifft die Intuition, nicht die Bezeichnung. Der Client nimmt das
-Audio auf und streamt Frames mit 16 kHz PCM16 an die **Maschine, auf der
-`cc_server` läuft**. Dieser Host erledigt alles Weitere: Er schreibt die WAVs
-je Kanal unter `<dataDir>/meetings/<meetingId>/`, transkribiert in einem
-Worker-Isolate, filtert das Echo und diarisiert im Nachgang. Auf einem
-eigenständigen Desktop ist dieser Host dieselbe Maschine. Zeigt der Client auf
-einen entfernten Server, ist er es nicht. „Nichts verlässt mein Laptop“ gilt
-also nur, wenn der Server dein Laptop ist.
-
-Es gibt eine weitere Ausnahme, und sie ist die entscheidende.
+Der Client nimmt das Audio auf und streamt es an die **Maschine, auf der `cc_server` läuft**. Dieser Host speichert das Audio, transkribiert es und trennt die Sprecher. Auf einem eigenständigen Desktop ist dieser Host dieselbe Maschine. Zeigt der Client auf einen entfernten Server, ist er es nicht. „Nichts verlässt mein Laptop“ gilt also nur, wenn der Server dein Laptop ist.
 
 :::caution[Die Zusammenfassung verlässt den Host]
 Transkript und Notizen gehen an den Modellanbieter, für den der
@@ -57,186 +25,56 @@ Transkript den Host nicht verlassen, richte den zusammenfassenden Agenten auf
 einen lokalen Endpunkt (Ollama, LM Studio oder einen anderen lokalen Server).
 :::
 
-Alles vor der Zusammenfassung (Aufnahme, Transkription, Echounterdrückung,
-Diarisierung, Abgleich der Stimmabdrücke) läuft auf dem Server, ohne
-Netzwerkaufruf.
+Alles vor der Zusammenfassung (Aufnahme, Transkription, Echounterdrückung, Diarisierung, Abgleich der Stimmabdrücke) läuft auf deinen eigenen Maschinen: die Echounterdrückung in der Desktop-App, der Rest auf dem Server-Host. Es wird kein externer Dienst aufgerufen.
 
-## Welche Modelle mitgeliefert werden
+## Das Sprachmodell
 
-Die Modelle für **Embeddings, Diarisierung und Sprache (ASR)** werden beim
-ersten Start zwingend installiert (in einer Demo übersprungen). Sprechertrennung
-und Aufnahme stehen damit ohne Besuch der Einstellungen bereit. ASR bleibt
-**wählbar**. Es sind mehrere hundert Megabyte, und in der Auswahl liegen vier
-Builds. Sprache braucht nach diesem ersten Download trotzdem einen Neustart,
-weil der Transkribierer sein Modell auflöst, bevor der Abruf fertig sein kann.
+Die Transkription braucht ein Sprachmodell auf dem Server-Host. Der Server lädt beim ersten Start das gewählte Modell herunter, standardmäßig Parakeet TDT 0.6B v3 (mehrsprachig, etwa 600 MB), übernimmt das Modell aber nur beim Start, daher funktionieren **Aufnahme und Diktat erst nach dem nächsten Neustart des Servers**. Ein anderes Modell wählst du unter **Einstellungen → Server → Sprach- und Meeting-Modelle**; auch das Ändern braucht einen Neustart.
 
-Die vier Einträge der Auswahl, unterschiedlich in Größe, Sprachabdeckung und
-Genauigkeit:
-
-- Parakeet TDT 0.6B v3: mehrsprachig, der empfohlene Standard (~600 MB)
-- Parakeet TDT 0.6B v2: Englisch (~480 MB)
-- Whisper large-v3-turbo: mehrsprachig (~626 MB)
-- Whisper base.en: nur Englisch, der kleine historische Standard (~198 MB)
-
-Modelle sind die einzigen Artefakte, die der Server zur Laufzeit abruft. Jede
-native Bibliothek liegt im Bundle.
+| Modell | Größe |
+| ------------------------------------- | ------- |
+| Parakeet TDT 0.6B v3 (mehrsprachig) | ~600 MB |
+| Parakeet TDT 0.6B v2 (Englisch) | ~480 MB |
+| Whisper large-v3-turbo (mehrsprachig) | ~626 MB |
+| Whisper base.en | ~198 MB |
 
 ## Wie die Aufnahme funktioniert
 
-Eine Besprechung nimmt **zwei Audiokanäle gleichzeitig** auf:
+Eine Besprechung nimmt **zwei Audiokanäle gleichzeitig** auf: dein Mikrofon und die Audioausgabe der Besprechung, erfasst ohne Treiber (Core-Audio-Taps unter macOS, WASAPI-Loopback unter Windows, ein PipeWire- oder PulseAudio-Monitor unter Linux). Weil die Kanäle getrennt sind, weiß das Transkript von Anfang an, welche Wörter von dir stammen (**Du**) und welche von allen anderen (**Andere**).
 
-- **Du („me“)**: dein Mikrofon.
-- **Die anderen („them“)**: die Audioausgabe der Besprechung, aufgenommen über
-  eine treiberlose Loopback-Strecke. Core-Audio-Taps auf Prozess und Gerät
-  unter macOS, WASAPI-Loopback unter Windows, ein Monitor von PipeWire oder
-  PulseAudio unter Linux.
+Deine eigene Stimme gelangt außerdem von den Lautsprechern zurück ins Mikrofon. Die Desktop-App unterdrückt dieses Echo, bevor sie das Audio sendet, und startet keine Aufnahme, wenn ihr Echounterdrücker nicht geladen werden kann; der Server verwirft dann Transkriptzeilen, die den anderen Kanal wiederholen.
 
-Weil die beiden Kanäle getrennt aufgenommen werden, ist das Transkript von
-Anfang an Sprechern zugeordnet: Deine Wörter sind mit `me` markiert, alle
-anderen im Gespräch mit `them`.
-
-Deine eigene Stimme läuft von der Systemausgabe ins Mikrofon zurück und würde
-sonst zweimal transkribiert. Zwei Filter verhindern das. **AEC3 auf
-Signalebene läuft bei jeder Aufnahme im Remote-Modus und ist dort Pflicht.**
-Lädt die native AEC-Bibliothek nicht, verweigert die Aufnahme den Start, statt
-still ein echoverschmutztes Mikrofon zu streamen. (Im Vor-Ort-Modus gibt es
-kein Referenzsignal der Gegenseite, gegen das sich etwas auslöschen ließe. AEC
-ist dort eine reine Durchleitung.) Darüber läuft auf jeder Plattform ein
-Echo-Filter auf Textebene auf dem Host.
-
-Jegliche Mikrofonverarbeitung des Betriebssystems ist absichtlich
-abgeschaltet. Schaltest du unter macOS die eigene Echounterdrückung oder die
-automatische Verstärkung der Plattform ein, wechselt das Mikrofon auf Voice
-Processing I/O. In diesem Build hat das sowohl das Mikrofon _als auch_ den
-Systemaudio-Tap lahmgelegt.
+Die Web-App nimmt ebenfalls auf: Sie nimmt dein Mikrofon und das Audio eines geteilten Tabs oder Bildschirms. Die Freigabe **muss** Audio enthalten, was Safari, Firefox und die Vollbild-Freigabe unter macOS nicht liefern können.
 
 ## Transkription und Diarisierung
 
-Während der Aufnahme wird das Audio in **gleitenden Fenstern** dekodiert,
-abseits des UI-Threads. Ein Fenster endet bei einer kurzen nachlaufenden Stille
-oder bei einer maximalen Fensterlänge. Jedes Fenster wird ein Transkriptsegment
-mit Sprecher-Tag und Offsets in Millisekunden.
+Während der Aufnahme wird das Audio in kurzen Fenstern transkribiert, daher hinkt das Live-Transkript der Sprache um ein bis zwei Sekunden hinterher. Ein Fenster, das nie über eine Stille-Schwelle steigt, wird übersprungen; ein durchgehend sehr leiser Sprecher erzeugt daher kein Transkript.
 
-Fenster, die nie über eine RMS-Schwelle gestiegen sind, werden **ganz ohne
-Dekodierung** übersprungen. Ein Sprachmodell gibt Stille als halluzinierte
-Token ohne Sprachinhalt aus, und die Dekodierung wäre verschwendete CPU. Die
-praktische Folge: Ein durchgehend sehr leiser Sprecher erzeugt kein Transkript.
-Kommt jemand leer zurück, prüfe den Eingangspegel, bevor du dem Modell die
-Schuld gibst.
-
-Nach dem Stopp läuft die **Diarisierung** offline über die Aufnahme und teilt
-den entfernten Kanal in einzelne Sprecher (`Person 1`, `Person 2`, …), die du
-umbenennen kannst. Die Sprecherzahl kommt aus einer Clustering-Schwelle, nicht
-aus einer Zahl, die du setzt. Sie ist ein Artefakt dieser Schwelle, und ein
-leiser oder überlappender Sprecher kann mit einem Nachbarn zusammenfallen. Das
-Transkript erscheint als Zeilen der Form `[mm:ss] SPEAKER: text`.
+Nach dem Beenden teilt die **Diarisierung** den anderen Kanal in einzelne Sprecher (`Person 1`, `Person 2`, …) auf, die du umbenennen kannst. Die Zahl der Sprecher wird erschlossen, nicht gesetzt, daher kann ein leiser oder überlappender Sprecher mit einem Nachbarn zusammengelegt werden.
 
 ## Stimmprofile
 
-Einen Sprecher umzubenennen beschriftet mehr als ein einziges Transkript.
-Control Center kann den Stimmabdruck als **Stimmprofil** speichern und die
-Person in späteren Besprechungen automatisch wiedererkennen. Benennst du einen
-diarisierten Sprecher, wirst du gefragt, ob der Stimmabdruck gespeichert werden
-soll. Tust du das, wird er in einen laufenden Zentroiden für diesen Namen
-eingemischt und neue Sprecher per Kosinusähnlichkeit dagegen abgeglichen.
-Dieselbe Person erscheint beim nächsten Mal unter ihrem Namen, ohne dass du sie
-erneut zuordnest.
-
-Stimmprofile gehören zum Arbeitsbereich und überschreiten diese Grenze nie.
-Verwalten kannst du sie unter **Einstellungen → Arbeitsbereich →
-Besprechungen**. Benennst du einen zuvor gespeicherten Sprecher um, wird der
-alte Name ausgetragen und der neue zur Einschreibung angeboten. Löschst du ein
-Profil, verschwindet der gespeicherte Stimmabdruck. Namen, die schon auf
-frühere Besprechungen angewendet wurden, bleiben stehen.
+Wenn du einen diarisierten Sprecher benennst, wirst du gefragt, ob du seinen Stimmabdruck als **Stimmprofil** speichern willst, damit Control Center ihn bei künftigen Besprechungen mit Namen erkennt. Stimmprofile gehören zum Arbeitsbereich; verwalten kannst du sie unter **Einstellungen → Arbeitsbereich → Meetings**. Wenn du ein Profil löschst, bleiben Namen, die bereits auf frühere Besprechungen angewendet wurden, erhalten.
 
 ## Die Zusammenfassungs-Pipeline
 
-Stoppt eine Aufnahme, veröffentlicht der Server ein `MeetingRecordingStopped`-
-[Domain-Ereignis](/de-DE/handbuch/konzepte/domain-ereignisse/). Die eingebaute
-Pipeline-Vorlage **`meeting_summary`** wird von diesem Ereignis ausgelöst. Der
-Recorder wartet nicht darauf. Die Besprechung durchläuft einfach ihren
-Statuslebenszyklus:
+Wenn die Aufnahme endet, läuft die eingebaute **`meeting_summary`** [Pipeline](/de-DE/handbuch/konzepte/pipelines/). Die Besprechung wechselt von **Aufnahme** zu **Verarbeitung** und dann zu **Erledigt** (oder **Fehlgeschlagen**).
 
-```
-recording → processing → done
-```
+Der Zusammenfassungs-Agent erhält den Titel, deine groben Notizen und das Transkript. Die **Vorlage für Besprechungsnotizen** des Arbeitsbereichs, die du bei der Aufnahme wählst und unter **Einstellungen → Arbeitsbereich → Meetings** verwaltest, prägt, was er schreibt. Er liefert verbesserte Notizen, eine Zusammenfassung, Aufgaben (jeweils mit optionalem Verantwortlichen) und Entscheidungen, die in eigenen Reitern erscheinen. Liefert der Agent nichts Brauchbares, bleibt das Transkript erhalten, sodass du den Datensatz nie verlierst.
 
-Der Zusammenfassungsagent bekommt den Titel, deine groben Live-Notizen und das
-Transkript und gibt **strukturiertes JSON** zurück. Welche Abschnitte er
-schreibt, bestimmt die **aktive Vorlage für Besprechungsnotizen** des
-Arbeitsbereichs (Einstellungen → Arbeitsbereich → Besprechungen). Die aktive
-Vorlage gilt für neue Zusammenfassungen und für Läufe, die du neu anstößt. Die
-Persistenzschritte der Pipeline schreiben dieses JSON danach in einzelne
-Zeilen:
+Agenten haben kein Werkzeug, um Besprechungen oder Transkripte zu lesen. Entscheidungen erreichen sie indirekt, als Gedächtnisfakten.
 
-- `enhancedNotes` und `summary` → die Notizen der Besprechung
-- jede Aufgabe → eine Zeile `MeetingActionItem` (Inhalt, Verantwortliche, optionaler Ticket-Link)
-- jede Entscheidung → eine Zeile `MeetingDecision`
+## Automatische Erkennung
 
-Aufgaben und Entscheidungen werden **nie** aus freiem Markdown gelesen, nur aus
-den strukturierten Arrays des Agenten. Liefert ein Lauf keine strukturierte
-Ausgabe, werden die Persistenzschritte übersprungen und das rohe Transkript
-bleibt als Rückfall, damit der Datensatz nicht verloren geht. Nichts in der
-Pipeline setzt die Besprechung auf `done`. Das übernimmt ein einzelner
-Reconciler aus dem Abschlussereignis des Laufs. So kann ein fehlgeschlagener
-Geschwisterschritt eine halb geschriebene Besprechung nicht in einem Zustand
-stehen lassen, der schon fertig aussieht.
+Auf dem Desktop kann die Seite **Meetings** eine Besprechung aus deinem Kalender oder einer laufenden Konferenz-App erkennen und anbieten, sie aufzuzeichnen. Siehe [Die App die Aufnahme anbieten lassen](/de-DE/handbuch/anleitungen/besprechung-aufzeichnen/#die-app-die-aufnahme-anbieten-lassen).
 
-:::note[Agenten können deine Besprechungen nicht lesen]
-Es gibt keine MCP-Tools für Besprechungen oder den Kalender. Ein Agent, der
-über [MCP](/de-DE/handbuch/anleitungen/mcp-server/) verbunden ist, kann keine
-Besprechungen auflisten, kein Transkript lesen und keine Aufgaben oder
-Entscheidungen sehen. Diese Daten erreichen menschliche Clients nur über RPC.
-Entscheidungen erreichen Agenten indirekt, als Gedächtnisfakten in der Domäne
-`decisions`.
-:::
+## Wo das Audio bleibt
 
-## Wo Besprechungen auftauchen
-
-| Oberfläche                              | Was sie zeigt                                                                                  |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `/meetings`                             | Die Liste der Besprechungen, mit Anzahl der Aufgaben und Entscheidungen                       |
-| `/meetings/record`                      | Das HUD der laufenden Aufnahme: deine Notizen auf der einen Seite, das streamende Transkript auf der anderen |
-| `/meetings/:meetingId`                  | Die Einzelansicht einer Besprechung: die Tabs Notizen, Transkript, Aufgaben und Entscheidungen |
-| Einstellungen → Arbeitsbereich → Besprechungen | Notizvorlagen und gespeicherte Stimmprofile für diesen Arbeitsbereich                  |
-
-## Plattformunterstützung
-
-Die Aufnahme kommt auf allen drei Desktop-Plattformen ohne Treiber aus
-(Core-Audio-Taps unter macOS, WASAPI unter Windows, PipeWire unter Linux).
-
-**Auch der Web-Client nimmt auf.** Die Desktop-Rahmung des übrigen Texts
-verdeckt das leicht: Der Browser holt dein Mikrofon über `getUserMedia` und das
-Audio der Besprechung über `getDisplayMedia` (Bildschirmfreigabe), rechnet auf
-16 kHz PCM16 herunter und streamt an denselben Host. Dort gelten drei
-Einschränkungen:
-
-- Die freigegebene Fläche **muss** eine Audiospur tragen. Safari, Firefox und
-  die Vollbildfreigabe unter macOS liefern keine, und die Aufnahme verweigert
-  den Start.
-- Es gibt kein natives AEC3. Für das Mikrofon wird die eigene Echounterdrückung
-  des Browsers angefordert. Der Echo-Filter auf Textebene auf dem Host läuft
-  trotzdem. Das HUD zeigt eine Eingangspegelanzeige, gespeist aus dem PCM des
-  Mikrofons.
-- „Zusammenfassung neu erstellen“ und das Abbrechen der Verarbeitung gibt es
-  nur auf dem Desktop.
-
-Die Kalenderaktion **Beitreten und aufnehmen** gibt es nur auf dem Desktop und
-meldet das im Web ausdrücklich, obwohl der Aufnahmeablauf des
-Besprechungsbildschirms selbst dort funktioniert.
-
-:::caution[Beim Löschen einer Besprechung bleibt das Audio liegen]
-Das Löschen einer Besprechung entfernt nur ihre Datenbankzeilen. Das behaltene
-Audioverzeichnis je Kanal unter `<dataDir>/meetings/<meetingId>/` wird nie
-aufgeräumt. Es gibt keine Aufbewahrungsrichtlinie, keine Größenobergrenze und
-keinen GC-Lauf dafür. Den Platz zurückzuholen ist Handarbeit auf dem
-Server-Host.
-:::
+Das aufgezeichnete Audio bleibt auf dem Server-Host unter `<dataDir>/meetings/<meetingId>/`; daraus spielt die Wiedergabeleiste der Besprechung ab. Es gibt keine Aufbewahrungsgrenze; den Speicher wieder freizugeben ist eine manuelle Aufgabe auf dem Host.
 
 ## Siehe auch
 
+- [Eine Besprechung aufzeichnen und zusammenfassen](/de-DE/handbuch/anleitungen/besprechung-aufzeichnen/)
 - [Kalender und Terminplanung](/de-DE/handbuch/konzepte/kalender/): eine Besprechung direkt aus einem Kalendertermin aufzeichnen
 - [Pipelines und Automatisierung](/de-DE/handbuch/konzepte/pipelines/): die Engine hinter `meeting_summary`
-- [Tickets und Delegation](/de-DE/handbuch/konzepte/tickets/): Aufgaben einer Besprechung mit Tickets verknüpfen
-- [Domain-Ereignisse](/de-DE/handbuch/konzepte/domain-ereignisse/): `MeetingRecordingStopped` und `MeetingStartingSoon`
-- [Eine Besprechung aufzeichnen und zusammenfassen](/de-DE/handbuch/anleitungen/besprechung-aufzeichnen/)
+- [Tickets und Delegation](/de-DE/handbuch/konzepte/tickets/): Aufgaben einer Besprechung in Tickets umwandeln

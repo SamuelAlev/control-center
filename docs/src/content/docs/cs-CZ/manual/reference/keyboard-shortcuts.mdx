@@ -2,28 +2,24 @@
 title: Klávesové zkratky
 description: Úplný registr klávesových zkratek podle rozsahu, včetně podmínek, za kterých se každá zkratka spustí.
 slug: cs-CZ/prirucka/referencni-prirucka/klavesove-zkratky
-sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
+sourceHash: 5a45035405e3d06f77de1bc53678888bc5d8d2e6
 ---
 
-Zkratky vycházejí z jednoho registru `const`, `KeybindingRegistry` v `lib/core/constants/keybindings.dart`. Je v něm **50 vazeb**. Dialog **Klávesové zkratky** (stiskni `?` nebo ho otevři z nabídky Nápověda) ukazuje globální zkratky a zkratky aktuální obrazovky. Je to **reference jen ke čtení**: zkratky nejdou přemapovat a uživatelský soubor zkratek neexistuje.
+Dialog **Klávesové zkratky** (stiskněte `?`, nebo ho otevřete z nabídky nápovědy) ukazuje globální zkratky a zkratky pro aktuální obrazovku. Zkratky nelze přemapovat.
 
-`Cmd` níže je hlavní modifikátor příkazu — ⌘ na macOS, Ctrl na Windows a Linuxu. Vazba se spustí jen tehdy, když má její příkaz na aktuální obrazovce zaregistrovaný handler a platí její klauzule `when`. `!textInputFocus` znamená, že se klávesa předá zaměřenému textovému poli.
+`Cmd` níže je hlavní modifikátor příkazů: ⌘ na macOS, Ctrl na Windows a Linuxu. „Nepíše se do pole“ znamená, že klávesa jde do zaměřeného textového pole. Kde obrazovka a globální tabulka váží stejné klávesy, vyhrává vazba obrazovky.
 
-Zkratka pro přechod číslicí neexistuje. K doručené poště, ticketům, pull requestům a ostatním plochám se jde z postranního panelu nebo přes ⌘K. Observabilita zkratku nemá.
+## Globální
 
-## Globální (19)
+Funguje kdekoli v aplikaci.
 
-Rozsah `global`, takže platí kdekoli v shellu aplikace.
-
-### Systém
-
-| Zkratka                                     | Akce                                                | Podmínka                                                         |
-| ------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------- |
+| Zkratka                | Akce                   | Podmínka          |
+| ------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
 | `Cmd/Ctrl + K`                              | Paleta příkazů                                      | —                                                                |
 | `Shift + /` (`?`)                           | Přehled klávesových zkratek                         | Mimo textové pole                                                |
 | `Cmd/Ctrl + Z`                              | Zpět                                                | Mimo textové pole (zaměřené pole si nechá vlastní vrácení zpět) |
 | `Cmd/Ctrl + Shift + Z`                      | Znovu                                               | Mimo textové pole                                                |
-| `Cmd/Ctrl + Shift + T`                      | Přepnout motiv                                      | —                                                                |
+| `Cmd/Ctrl + Shift + T`                      | Přepnout motiv                                   | Ne v prostoru nebo u pull requestu, kde znovu otevře zavřenou kartu |
 | `Cmd/Ctrl + ,`                              | Otevřít nastavení (otevře `/settings/you/profile`) | —                                                                |
 | `Cmd/Ctrl + Shift + Alt + F`                | Přepnout režim soustředění                          | —                                                                |
 | `Cmd/Ctrl + Shift + W`                      | Přepnout přepínač pracovních prostorů               | —                                                                |
@@ -31,82 +27,81 @@ Rozsah `global`, takže platí kdekoli v shellu aplikace.
 | `Cmd/Ctrl + [`                              | Předchozí pracovní prostor                          | —                                                                |
 | `Cmd/Ctrl + Alt + 1` … `Cmd/Ctrl + Alt + 9` | Přepnout na pracovní prostor 1–9                    | —                                                                |
 
-## Seznam pull requestů (3)
+## Doručená pošta
 
-Rozsah `/pull-requests`. Všechny vyžadují `route == '/pull-requests'` a žádné zaměřené textové pole, takže se nespustí, dokud je nad seznamem otevřená trasa detailu PR.
-
-| Zkratka | Akce                    |
-| ------- | ----------------------- |
-| `R`     | Obnovit                 |
-| `Enter` | Otevřít PR              |
-| `F`     | Otevřít nabídku filtrů  |
-
-`Enter` (`pr.list-open`) je v registru a ukáže se v dialogu **Klávesové zkratky**, ale **obrazovka seznamu pro něj neregistruje handler**, takže se teď nespustí. `F` otevírá nabídku filtrů (`pr.list-open-filter`), hledání ne.
-
-## Detail pull requestu (2)
-
-Rozsah `/pull-requests/`. Obnovení vyžaduje, aby nebylo zaměřené textové pole. Zavření karty nemá pojistku proti textovému vstupu (úhoz s ⌘ nikdy není prostý text) a má regulární výraz trasy, takže se na seznamu nespustí.
-
-| Zkratka        | Akce         | Podmínka                        |
-| -------------- | ------------ | ------------------------------- |
-| `R`            | Obnovit      | Mimo textové pole               |
-| `Cmd/Ctrl + W` | Zavřít kartu | Na trase `/pull-requests/<…>`   |
-
-Přepínání karet (`1`/`2`/`3`), prohlédnutí a sbalení souboru (`V`/`C`), seznam souborů (`T`) a hledání v diffu (`Cmd/Ctrl + F`) obsluhuje vlastní handler prohlížeče diffů — viz [Klávesy prohlížeče diffů mimo registr](#klávesy-prohlížeče-diffů-mimo-registr).
-
-## Doručená pošta (1)
-
-| Zkratka | Akce                   |
-| ------- | ---------------------- |
+| Zkratka         | Akce                                                      |
+| -------- | ---------------- |
 | `F`     | Otevřít nabídku filtrů |
 
-Vyžaduje `route == '/inbox'` a žádné zaměřené textové pole.
+Pokud nepíšete do pole.
 
-## Profily uživatelů a týmů GitHub (3)
+## Seznam pull requestů
 
-Rozsah `/users/`. Klauzule `when` je regulární výraz na `/users/<login>` **nebo** `/teams/<organization>/<slug>`, plus žádné zaměřené textové pole.
+Všechny vyžadují samotný seznam (ne pull request otevřený nad ním) a žádné zaměřené textové pole.
 
-| Zkratka        | Akce             |
-| -------------- | ---------------- |
+| Zkratka         | Akce                                                      |
+| -------- | ---------------- |
+| `R`            | Obnovit          |
+| `Enter` | Otevřít PR              |
+| `F`     | Otevřít nabídku filtrů |
+
+`Enter` otevře zaměřený řádek.
+
+## Detail pull requestu
+
+| Zkratka                | Akce                   | Podmínka          |
+| ---------------------- | ----------------- | --------------------- |
+| `R`            | Obnovit      | Mimo textové pole               |
+| `Cmd/Ctrl + W`         | Zavřít kartu         | —                     |
+| `Cmd/Ctrl + Shift + T` | Znovu otevřít zavřenou kartu | —                     |
+| `Cmd/Ctrl + P`         | Přejít na soubor     | —                     |
+
+Diff má vlastní klávesy: viz [Prohlížeč diffů](#prohlížeč-diffů).
+
+## Profily uživatelů a týmů GitHubu
+
+Na `/users/<login>` a `/teams/<organization>/<slug>`, pokud nepíšete do pole.
+
+| Zkratka         | Akce                                                      |
+| -------------- | ------------ |
 | `R`            | Obnovit          |
 | `/`            | Zaměřit hledání  |
 | `Cmd/Ctrl + F` | Zaměřit hledání  |
 
-## Prostory (9)
+## Prostory
 
-Rozsah `/spaces`. Klauzule `when` používají regulární výraz, takže se spustí jak na seznamu prostorů (`/spaces`), tak ve vybraném prostoru (`/spaces/<id>`).
+V seznamu prostorů a uvnitř prostoru.
 
 | Zkratka                | Akce                   | Podmínka          |
-| ---------------------- | ---------------------- | ----------------- |
-| `Enter`                | Odeslat zprávu         | —                 |
-| `Cmd/Ctrl + N`         | Nový prostor           | Na trase `/spaces` |
+| ---------------------- | ---------------------- | --------------------- |
+| `Enter`                | Odeslat zprávu         | V poli zprávy         |
+| `Cmd/Ctrl + N`         | Nový prostor           | —                     |
 | `J`                    | Další prostor          | Mimo textové pole |
 | `K`                    | Předchozí prostor      | Mimo textové pole |
 | `Cmd/Ctrl + Shift + D` | Stisknout a mluvit     | —                 |
-| `Cmd/Ctrl + T`         | Otevřít editor         | Na trase `/spaces` |
-| `Cmd/Ctrl + W`         | Zavřít kartu           | Na trase `/spaces` |
-| `Cmd/Ctrl + B`         | Přepnout postranní panel | Na trase `/spaces` |
-| `Cmd/Ctrl + P`         | Přejít na soubor         | Na trase `/spaces` |
+| `Cmd/Ctrl + T`         | Otevřít editor         | —                     |
+| `Cmd/Ctrl + W`         | Zavřít kartu editoru   | —                     |
+| `Cmd/Ctrl + Shift + T` | Znovu otevřít zavřenou kartu | —                     |
+| `Cmd/Ctrl + B`         | Přepnout postranní panel editoru | —             |
+| `Cmd/Ctrl + P`         | Přejít na soubor     | —                     |
 
-Přejít na soubor otevře výběr ze souborů konverzace. Když nic nenapíšeš, zobrazí naposledy otevřené soubory; psaním prohledáš všechny soubory ve worktree konverzace. `Enter` otevře vybraný soubor na nové kartě, `Cmd/Ctrl + Enter` nebo tlačítko rozdělení na řádku ho otevře v podokně vpravo a `×` na řádku nedávného souboru ho ze seznamu odebere.
+**Znovu otevřít zavřenou kartu** vrátí poslední zavřenou kartu do jejího původního panelu a pozice, až 20 kroků zpět. **Přejít na soubor** vypíše soubory, které jste nedávno otevřeli, a při psaní prohledává soubory worktree; `Enter` otevře výběr v nové kartě, `Cmd/Ctrl + Enter` v panelu vpravo.
 
-Odeslání Enterem patří textovému poli composeru. Stisknout a mluvit patří tlačítku mikrofonu v composeru (vlastní handler hardwarové klávesnice). Obojí je v registru, aby je dialog **Klávesové zkratky** mohl zobrazit.
+## Výběr pracovního prostoru
 
-## Výběr pracovního prostoru (2)
+Na `/workspaces`.
 
-Rozsah `/workspaces`, platí jen na samotném výběru.
-
-| Zkratka        | Akce                              |
-| -------------- | --------------------------------- |
+| Zkratka         | Akce                                                      |
+| -------------- | ----------------------- |
 | `Cmd/Ctrl + N` | Nový pracovní prostor             |
 | `Enter`        | Otevřít vybraný pracovní prostor  |
 
 `Enter` vyžaduje, aby nebylo zaměřené textové pole.
 
-## Nastavení (6)
+## Nastavení
 
 | Zkratka        | Akce                        | Obrazovka                                |
-| -------------- | --------------------------- | ---------------------------------------- |
+| -------------- | ---------------------- | ----------------------------------- |
 | `J`            | Další stránka nastavení     | Libovolná trasa `/settings`, mimo psaní  |
 | `K`            | Předchozí stránka nastavení | Libovolná trasa `/settings`, mimo psaní  |
 | `/`            | Hledat v nastavení     | Libovolná trasa `/settings`, mimo psaní   |
@@ -114,24 +109,24 @@ Rozsah `/workspaces`, platí jen na samotném výběru.
 | `Cmd/Ctrl + N` | Přidat repozitář            | Nastavení → Pracovní prostor → Repozitáře |
 | `R`            | Znovu vyhledat adaptéry     | Nastavení → Server → Poskytovatelé modelů |
 
-## Kanál novinek (5)
+## Zpravodajství
 
-Rozsah `/newsfeed`. Všechny vyžadují `route == '/newsfeed'` a žádné zaměřené textové pole.
+Na seznamu článků, pokud nepíšete do pole.
 
-| Zkratka | Akce                |
-| ------- | ------------------- |
+| Zkratka         | Akce                                                      |
+| -------- | ---------------- |
 | `J`     | Další článek        |
 | `K`     | Předchozí článek    |
 | `Enter` | Otevřít článek      |
 | `S`     | Přepnout záložku    |
 | `R`     | Obnovit kanály      |
 
-## Klávesy prohlížeče diffů mimo registr
+## Prohlížeč diffů
 
-Prohlížeč diffu PR je obsluhuje sám (`PrDiffKeyboardHandler`). Hledání, prohlédnutí a sbalení jsou zmíněné jen v komentářích registru: zaregistrovaný handler dispečera není, takže je dispečer nechá prohlížeči diffu. V dialogu **Klávesové zkratky** nemají vlastní řádky.
+Pull request diff si tyto klávesy řeší sám. Nezobrazují se v dialogu **Klávesové zkratky**.
 
 | Zkratka         | Akce                                                      |
-| --------------- | --------------------------------------------------------- |
+| --------------- | ---------------------------------------------------- |
 | `Cmd/Ctrl + F`  | Hledat v diffu                                            |
 | `J` / `K`       | Další / předchozí soubor                                  |
 | `V`             | Přepnout prohlédnutí zaměřeného souboru                   |
@@ -144,9 +139,20 @@ Prohlížeč diffu PR je obsluhuje sám (`PrDiffKeyboardHandler`). Hledání, pr
 
 ## Kombinace vyhrazené prohlížeči
 
-Na webovém sestavení prohlížeč některé akcelerátory spotřebuje dřív, než je stránka uvidí, takže odpovídající zkratky se tam nikdy nespustí. Na počítači fungují normálně. Vyhrazené v kombinaci s hlavním modifikátorem příkazu: `T`, `W`, `N` a číslice `1`–`9`.
+Ve webové aplikaci prohlížeč přebírá `Cmd/Ctrl` s `T`, `W`, `N` nebo číslicí `1`–`9`, s Shiftem nebo Altem i bez nich, dřív než je vidí stránka. Dialog **Klávesové zkratky** je označuje jako **Vyhrazeno prohlížečem**. V desktopové aplikaci fungují normálně.
 
-Tím se pokryje přepínání pracovních prostorů `Cmd/Ctrl + Alt + 1`–`9`, `Cmd/Ctrl + N` (nový prostor, nový pracovní prostor, nový agent, přidání repozitáře) a `Cmd/Ctrl + T` / `Cmd/Ctrl + W` v prostorech a v detailu PR.
+Tím se pokryje přepínání pracovních prostorů `Cmd/Ctrl + Alt + 1`–`9`, přepínač pracovních prostorů (`Cmd/Ctrl + Shift + W`), `Cmd/Ctrl + Shift + T`, `Cmd/Ctrl + N` (nový prostor, nový pracovní prostor, nový agent, přidání repozitáře) a `Cmd/Ctrl + T` / `Cmd/Ctrl + W` v prostorech a u pull requestů.
+
+## Přístupnost
+
+- **Každé ovládání z klávesnice.** Tab se přesouvá mezi ovládacími prvky; kliknutí na ovládací prvek ho také zaměří, takže Tab pokračuje odtud. Karty, přepínače segmentů, skupiny přepínacích tlačítek a minikalendář jsou každý jedno zastavení Tabu, uvnitř jsou šipky, Home a End. Psaní písmene v nabídce nebo výběru skočí na odpovídající řádek.
+- **Nabídky a dialogy.** Při otevření převezmou zaměření, Tab zůstává uvnitř, zavírají se klávesou `Escape` a vracejí zaměření tomu, co je otevřelo. `Shift + F10` nebo klávesa nabídky otevře kontextovou nabídku na kartách editoru, řádcích agentů a řádcích ticketů.
+- **Oznámení.** `F6` přesune na nejnovější oznámení a zpět; zaměřené oznámení přestane odpočítávat.
+- **Dělicí čáry a posuvníky.** Dělicí čára je zastavení Tabu: šipky ji posouvají, `Shift` + šipka posune dál a Home a End ji přesunou na některý konec. Posuvníky přijímají šipky, Page Up, Page Down, Home a End.
+- **Čtečky obrazovky.** Ovládací prvky ohlašují svůj název a stav, textová pole svůj popisek, nápovědu a chybu, oznámení se ohlašují při příchodu.
+- **Snížený pohyb.** Když je v systému zapnuto nastavení sníženého pohybu, animace, jako je otevření dělení editoru, se okamžitě zarovnají na místo.
+- **Velikost textu.** Tlačítka, řádky postranního panelu a přepínače rostou s velikostí textu v systému.
+- **Gesto zpět a vpřed.** V desktopové aplikaci se dvouprstým gestem na trackpadu pohybujete zpět a vpřed mezi stránkami, které jste navštívili. Na macOS se řídí nastavením systému **Přecházet mezi stránkami**.
 
 ## Viz také
 

@@ -17,7 +17,7 @@ abstract class PipelineTriggerConfigRepository {
 
   /// Updates an existing trigger.
   ///
-  /// A trigger's identity — its event type, template and webhook token — is
+  /// A trigger's identity — its event type, pipeline and webhook token — is
   /// fixed at insert; an update changes only its configuration (enabled,
   /// schedule, timezone, filters, catch-up policy).
   Future<void> update(PipelineTrigger trigger);

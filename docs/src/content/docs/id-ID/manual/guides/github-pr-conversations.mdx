@@ -2,17 +2,8 @@
 title: Bicara ke Control Center dari PR GitHub
 description: Minta Control Center untuk tinjauan atau ajukan pertanyaan langsung dari percakapan PR, tanpa webhook atau URL publik.
 slug: id-ID/panduan-pengguna/panduan-praktis/percakapan-pr-github
-sourceHash: 0f83d861e944d9f637134360a608ad598cc99771
+sourceHash: 4a5a163dfa7817b9093474e3d44152b7e6a53704
 ---
-
-Panduan ini menunjukkan cara bekerja dengan Control Center tanpa meninggalkan
-GitHub: minta tinjauan AI dari halaman PR, ajukan pertanyaan kepada bot di
-sebuah komentar, dan lanjutkan percakapan di utas tinjauannya.
-
-Balasan datang melalui jalur GitHub ruang kerja: [GitHub App](/id-ID/panduan-pengguna/panduan-praktis/github-app/)
-milik server Anda sendiri, atau App bersama Control Center melalui Connect. Tidak ada yang didaftarkan
-baru, dan tidak ada yang harus dapat dijangkau dari internet: server menemukan apa yang dikatakan di
-GitHub lewat polling, sehingga laptop di balik NAT berperilaku persis seperti deployment publik.
 
 ## Prasyarat
 
@@ -20,38 +11,43 @@ GitHub lewat polling, sehingga laptop di balik NAT berperilaku persis seperti de
   [terpasang](/id-ID/panduan-pengguna/panduan-praktis/github-app/#pasang-di-tempat-repositori-anda-berada) di akun pemilik repositori. App milik sendiri
   memerlukan izin baca dan tulis **Pull requests** dan **Issues**, yang sudah diberikan **Buat aplikasi GitHub saya**
 - Repositori sudah ditautkan ke sebuah ruang kerja di Control Center
-- Anda sudah [masuk ke GitHub](/id-ID/panduan-pengguna/panduan-praktis/integrasi-github/) di server ini,
-  dan Anda dapat push ke repositori tersebut
-- Tanpa URL webhook, tanpa tunnel, tanpa callback — tidak ada yang perlu
-  dikonfigurasi di sisi jaringan
+- Anda sudah [masuk ke GitHub](/id-ID/panduan-pengguna/panduan-praktis/integrasi-github/) di server ini dari **Pengaturan → Anda → Profil → Hosting kode**, Anda memiliki peran tulis (`member`, `admin` atau `owner`) di ruang kerja, dan Anda dapat push ke repositori tersebut
 
-## Cari nama bot Anda
-
-Sebut `@usectrl`, akun GitHub khusus Control Center. Ini satu-satunya pemicu: menyebut login milik App itu sendiri tidak melakukan apa pun. Jalur GitHub ruang
-kerja Anda tetap memproses permintaan dan mengirim balasan. Anda tidak memerlukan kredensial akun `usectrl`.
+Siapa pun selain itu diabaikan secara diam-diam: tidak ada yang diposting, dan kata-kata mereka tidak pernah masuk ke ruang kerja.
 
 ## Minta tinjauan dari GitHub
+
+Sebut `@usectrl`, akun GitHub khusus Control Center. Ini satu-satunya nama yang berfungsi: menyebut login milik App itu sendiri tidak melakukan apa pun. Anda tidak memerlukan kredensial untuk akun `usectrl`.
 
 Ada dua cara, keduanya memulai pipeline `pr_review` bawaan yang sama seperti
 yang dimulai tombol **Tanya AI**:
 
-- **Tambahkan label `ai-review`** ke PR. Ini adalah hal terdekat yang
-  ditawarkan GitHub untuk menugaskan bot sebagai peninjau — akun app tidak dapat
-  mengisi slot peninjau yang diminta secara native. Akun Anda bereaksi 👀 pada PR dan
-  tinjauan dimulai di Control Center; tidak ada komentar yang diposting
+- **Tambahkan label `ai-review`** ke PR. Bot bereaksi pada PR dengan 👀 dan tinjauan dimulai di Control Center; tidak ada komentar yang diposting
 - **Komentari `@usectrl review`** (atau cukup `@usectrl`) di percakapan PR. Sebuah 👀
   muncul pada komentar Anda, lalu sebuah balasan menyatakan tinjauan sudah dimulai (atau bahwa
   satu tinjauan sedang berjalan)
 
-Para peninjau bekerja di space tinjauan milik PR; baca dan publikasikan
-temuannya seperti pada [Gunakan tinjauan bertenaga AI](/id-ID/panduan-pengguna/panduan-praktis/tinjauan-ai/). Penerbitan
-kembali ke GitHub tetap merupakan keputusan yang Anda buat di Control Center —
-memulai tinjauan dari GitHub tidak memublikasikan apa pun ke GitHub dengan
-sendirinya.
+Peninjau bekerja di space tinjauan milik PR; baca dan publikasikan temuannya seperti pada [Gunakan tinjauan bertenaga AI](/id-ID/panduan-pengguna/panduan-praktis/tinjauan-ai/).
 
 Label ini menyala sekali per PR: menambahkannya adalah permintaannya, dan label
 ini tidak dipersenjatai ulang saat dihapus lalu ditambahkan lagi. Untuk
 menjalankan tinjauan lagi — misalnya setelah push — sebut bot.
+
+## Beri bot perintah
+
+Sebutan yang diikuti salah satu kata ini adalah perintah, bukan pertanyaan:
+
+| Komentar | Yang dilakukannya |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `@usectrl review` | Memulai tinjauan, hanya mencakup commit baru jika sudah ada tinjauan sebelumnya |
+| `@usectrl full review` | Memulai tinjauan atas seluruh pull request |
+| `@usectrl remember <rule>` | Menyimpan aturan tinjauan untuk repositori; `remember src/api/**: <rule>` membatasinya ke satu path |
+| `@usectrl ignore [reason]` | Di thread sebuah temuan: mengabaikan temuan itu, dan tinjauan berikutnya belajar darinya. `dismiss` juga berfungsi |
+| `@usectrl resolve` | Di thread sebuah temuan: menandai temuan sebagai teratasi |
+| `@usectrl summary` | Menulis ulang komentar ringkasan tinjauan di PR |
+| `@usectrl fix <what>` | Meminta agen mengusulkan perbaikan minimal |
+
+Sebuah 👎 pada salah satu komentar inline tinjauan juga mengabaikan temuan tersebut.
 
 ## Ajukan pertanyaan
 
@@ -63,15 +59,10 @@ Komentari percakapan PR:
 
 Apa yang terjadi, secara berurutan:
 
-1. Sebuah 👀 muncul pada komentar Anda, dari akun Anda sendiri, agar Anda tahu komentarnya terlihat
+1. Bot bereaksi pada komentar Anda dengan 👀, agar Anda tahu komentarnya sudah terlihat
 2. Pertanyaan diposting ke space tinjauan milik PR **atas nama Anda** —
    atribusi yang sama seperti jika Anda mengetiknya di Control Center
-3. Seorang agen menjawab di space tersebut, dan jawabannya diposting kembali di PR. Setiap
-   balasan dimulai dengan `**Control Center** (for @your-login):`
-
-Pertanyaan pada PR yang belum ditinjau akan membangunkan agen CEO ruang kerja;
-setelah sebuah tinjauan berjalan, agen yang terakhir berbicara akan menjawab,
-sehingga tindak lanjutnya sampai ke pihak yang memiliki konteksnya.
+3. Seorang agen menjawab di space tersebut, dan jawabannya diposting kembali di PR, dimulai dengan `**Control Center** (for @your-login):`
 
 ## Tindak lanjuti di utas tinjauan
 
@@ -85,59 +76,16 @@ perlu sebutan; utas itu sendiri **adalah** alamatnya:
 what would the complexity be with the bounded queue instead?
 ```
 
-Percakapan multi-giliran bekerja dengan cara yang sama: setiap balasan adalah
-pertanyaan lain dalam percakapan yang sama, dengan space tinjauan sebagai
-konteks, dan jawabannya kembali di utas tersebut.
+Perintah tetap memerlukan sebutan.
 
 Tindak lanjut pada linimasa percakapan PR adalah komentar tingkat teratas yang
 baru, jadi tetap memerlukan @mention.
-
-## Dengan siapa bot berbicara
-
-Server menyelesaikan penulis sebuah komentar, atau siapa pun yang menambahkan label `ai-review`,
-sebelum melakukan apa pun:
-
-- **Akun GitHub harus sudah masuk** di server ini. Pencocokannya memakai id akun GitHub numerik, tidak
-  pernah login. Masuk dari **Pengaturan → Anda → Profil → Hosting kode**
-- **Mereka harus anggota dengan peran tulis** (`member`, `admin`, atau `owner`) di ruang kerja
-  yang menautkan repositori tersebut
-- **Mereka harus dapat push** ke repositori di GitHub. Balasan memakai token yang dibatasi pada akses
-  orang itu, sehingga seseorang yang hanya dapat membaca tidak mendapat balasan
-
-Siapa pun selain itu diabaikan secara diam-diam: tidak ada yang diposting, dan kata-kata mereka tidak
-pernah masuk ke ruang kerja. Komentar dari bot, dan balasan Control Center sendiri, tidak pernah diperlakukan
-sebagai pertanyaan.
-
-### Dua server, satu PR
-
-Reaksi 👀 juga menjadi cara server-server menyepakati siapa yang menjawab. Reaksi itu ditambahkan
-dengan proses masuk penulis sendiri, dan GitHub memberi tahu server apakah reaksi itu baru. Jika Anda masuk di
-dua server Control Center yang sama-sama menautkan repositori, yang pertama bereaksi yang menjawab dan yang
-lain tetap diam. Hal yang sama berlaku untuk label.
-
-## Yang bisa Anda harapkan
-
-| Hal                 | Perilaku                                                                 |
-| ------------------- | ------------------------------------------------------------------------ |
-| Pengakuan           | 👀 dari akun Anda pada komentar (atau pada PR, untuk label), dalam satu penyapuan |
-| Jawaban             | Diposting di jalur tempat pertanyaan diajukan, dimulai dengan `**Control Center** (for @your-login):`. Ditulis oleh akun bot app. Pada app Connect bersama, balasan di dalam utas tinjauan ditulis oleh akun Anda sendiri, kecuali operator Connect mencantumkan instalasi ini |
-| Atribusi di dalam space | Pertanyaannya milik Anda; agen berjalan atas nama Anda, di bawah pengaturan otonomi space |
-| Tinjauan            | Temuan mendarat di space tinjauan; publikasi ke GitHub dilakukan secara manual |
-
-Penyapuan berjalan setiap menit pada app milik sendiri dan memeriksa hingga 25 pull request; lewat Connect,
-berjalan setiap dua menit dan memeriksa hingga 10, karena panggilan-panggilan itu memakai kuota GitHub
-milik masing-masing anggota. Ruang kerja yang kuota GitHub-nya di bawah 15% akan dilewati hingga pulih.
-Latensi adalah harga yang dibayar agar tidak perlu akses jaringan masuk sama sekali. Tidak ada yang hilang
-saat server offline — komentar yang tiba selama server mati akan tertangkap pada penyapuan berikutnya.
 
 ## Pemecahan masalah
 
 **Tidak ada yang terjadi untuk komentar yang menyebut bot.**
 
-- Apakah app sudah **dipasang** di akun yang memiliki repo tersebut, dan
-  repo-nya sudah **ditautkan** ke sebuah ruang kerja? Repo yang belum ditautkan
-  dilewati sebelum apa pun dicatat, jadi menautkannya nanti tetap akan
-  mengantarkan
+- Apakah app sudah **dipasang** di akun yang memiliki repo tersebut, dan repo-nya sudah **ditautkan** ke sebuah ruang kerja? Menautkan repo nanti tetap akan mengantarkan komentarnya
 - Apakah Anda sudah masuk ke GitHub di server ini, apakah Anda anggota dengan peran tulis, dan
   dapatkah Anda push ke repo? Server mengabaikan siapa pun selain itu tanpa membalas
 - Masih tidak ada? Log server menyebutkan penyapuan dan PR-nya ketika ada yang
@@ -146,10 +94,7 @@ saat server offline — komentar yang tiba selama server mati akan tertangkap pa
 
 **Label tidak memulai tinjauan.**
 
-Label ini menyala sekali per PR, dan orang yang menambahkannya melewati pemeriksaan yang sama dengan penulis
-komentar. Jika tinjauan sudah pernah berjalan, atau label ditambahkan sebelum server pernah melihat PR
-tersebut (penyapuan pertama mencatat tumpukan yang tertunda secara senyap alih-alih menyerbunya), sebut bot
-sebagai gantinya — `@usectrl review` selalu memulai tinjauan kecuali sudah ada tinjauan yang sedang berjalan.
+Label ini menyala sekali per PR, dan orang yang menambahkannya melewati pemeriksaan yang sama dengan penulis komentar. Jika tinjauan sudah pernah berjalan, atau label ditambahkan sebelum server pernah melihat PR tersebut, sebut bot sebagai gantinya: `@usectrl review` selalu memulai tinjauan kecuali sudah ada tinjauan yang sedang berjalan.
 
 **Jawaban bot tidak pernah tiba di GitHub.**
 
@@ -166,3 +111,7 @@ penting.
 - [Siapkan integrasi GitHub](/id-ID/panduan-pengguna/panduan-praktis/integrasi-github/): menautkan akun
   GitHub Anda sendiri, yang menjadi dasar bot menyelesaikan identitas Anda
 - [Gunakan space](/id-ID/panduan-pengguna/panduan-praktis/space/): ruangan tempat semua ini bermuara
+
+## Konsep terkait
+
+- [Percakapan PR](/id-ID/panduan-pengguna/konsep/percakapan-pr/)

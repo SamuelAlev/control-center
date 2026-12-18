@@ -2,7 +2,7 @@
 title: Ligue o Slack ao seu espaço de trabalho
 description: Crie a aplicação do Slack, ligue-a, associe a sua conta e ponha um agente a responder numa thread do Slack.
 slug: pt-PT/manual/tutoriais/primeira-ponte-de-chat
-sourceHash: b931620bd7316840e4a326fd7bc9b0573c99e967
+sourceHash: 1c5b6ab67b3b4f00e7028f0b0494daf034476d46
 ---
 
 ## O que vai construir
@@ -12,7 +12,7 @@ No final deste tutorial, terá:
 - Uma aplicação do Slack criada para o seu espaço de trabalho, com as permissões e os eventos certos já definidos
 - Uma ligação ativa entre o Slack e o Control Center
 - A sua própria conta do Slack associada ao seu utilizador do Control Center
-- Um agente a responder-lhe numa thread do Slack e um ticket aberto a partir de um comando slash
+- Um agente a responder-lhe numa thread do Slack e um ticket rascunhado a partir de um comando slash
 
 Pré-requisitos:
 
@@ -67,23 +67,15 @@ O Control Center verifica o token do bot junto do Slack antes de guardar seja o 
 
 ## Passo 5: Associar a sua própria conta do Slack
 
-A ligação torna o bot alcançável; a associação torna _o utilizador_ reconhecível. Enquanto a sua identidade do Slack não estiver associada, o bot não atuará sobre as suas mensagens — nunca atribui uma mensagem a quem instalou a aplicação.
-
-A associação é pessoal, por isso fica numa página diferente da ligação de todo o espaço de trabalho.
+A ligação torna o bot alcançável; a associação torna _o utilizador_ reconhecível. Enquanto a sua identidade do Slack não estiver associada, o bot não atuará sobre as suas mensagens.
 
 1. Vá a **Definições → Você → Perfil** e encontre o cartão **Contas de chat vinculadas**
-2. Clique em **Vincular minha conta do Slack**
-3. Copie o comando que aparece, por exemplo `/cc link K7M2QP`
-4. No Slack, envie esse comando ao bot numa mensagem direta
-5. O bot responde «Linked — you are …»
+2. Clique em **Vincular minha conta do Slack**. A caixa de diálogo mostra um código de seis caracteres, por exemplo `K7M2QP`
+3. No Slack, envie esse código ao bot numa mensagem direta: apenas o código
+4. O bot responde «Got it. Confirm this Slack account in Control Center to finish linking.» e a caixa de diálogo mostra o seu nome no Slack
+5. Clique em **Confirmar**. O bot responde «Linked — you are … in Control Center.»
 
-O código é de uso único e expira em 15 minutos. Se o seu email do Slack corresponder a um utilizador do Control Center que já é membro deste espaço de trabalho, a ponte associa-o automaticamente na primeira vez que falar com ela, e pode saltar este passo.
-
-Se mencionar o bot antes de isto estar feito, ele recusa e diz porquê. As três recusas são distintas, por isso veja qual delas recebeu:
-
-- **Remetente não associado**: o bot explica-lhe como associar a conta. Volte a este passo.
-- **Associado, mas não é membro deste espaço de trabalho**: peça a um administrador que o convide.
-- **Membro com um papel só de leitura** (viewer ou guest): o bot não inicia trabalho em seu nome.
+O código funciona uma única vez e expira em 15 minutos. Se o seu email do Slack corresponder a um utilizador do Control Center que já é membro deste espaço de trabalho, a ponte associa-o automaticamente na primeira vez que falar com ela, e pode saltar este passo.
 
 ## Passo 6: Encarregar um agente de algo
 
@@ -98,20 +90,20 @@ A ponte:
 2. Desperta o agente de entrada do espaço de trabalho (o agente CEO, quando existe; caso contrário, o primeiro agente)
 3. Transmite a resposta do agente de volta para a thread do Slack à medida que é escrita
 
-Responda na mesma thread do Slack para continuar — não são precisas mais menções, porque a thread do Slack está agora ligada pela ponte. Ou envie antes uma mensagem direta ao bot, em vez de usar um canal; cada conversa por mensagem direta conduz o seu próprio espaço do Control Center, com um título e uma linha de estado «is thinking…» enquanto o agente trabalha.
+Responda na mesma thread do Slack para continuar — não são necessárias mais menções, porque a thread do Slack está agora ligada.
 
-O streaming precisa da API de streaming do Slack, que nem todos os planos têm. Se a sua aplicação não a puder usar, a ponte deixa de tentar durante toda a ligação e publica cada resposta como uma única mensagem, e o cartão Pontes de chat mostra «O streaming ao vivo está desligado para esta aplicação do Slack — as respostas chegam numa única mensagem.». Tudo o resto funciona da mesma forma.
+Se o seu plano do Slack não tiver respostas em streaming, cada resposta chega como uma única mensagem. Tudo o resto funciona da mesma forma.
 
-## Passo 7: Abrir um ticket sem sair do Slack
+## Passo 7: Rascunhar um ticket sem sair do Slack
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-O bot responde com a chave do ticket que abriu. O ticket é um ticket local comum do Control Center, reportado por si, pronto a ser atribuído a um agente. `/cc help` lista tudo o que o comando consegue fazer.
+O bot responde que rascunhou o ticket. De volta ao Control Center, aceda a **Definições → Você → Perfil**, encontre **Rascunhos de tickets do chat** e clique em **Criar ticket**. O ticket é um ticket local comum do Control Center, reportado por si, pronto a ser atribuído a um agente. `/cc help` lista tudo o que o comando consegue fazer.
 
 ## Resumo
 
-Criou uma aplicação do Slack a partir do Control Center, ligou-a através de um socket de saída, associou a sua identidade do Slack ao seu utilizador do Control Center e conduziu um agente a partir de uma thread do Slack. Tudo o que aconteceu no Slack também existe no Control Center: a thread do Slack é um espaço, a resposta é uma transcrição, o ticket é um ticket.
+Criou uma aplicação do Slack a partir do Control Center, ligou-a através de um socket de saída, associou a sua identidade do Slack ao seu utilizador do Control Center, conduziu um agente a partir de uma thread do Slack e transformou um comando slash num ticket. Tudo o que aconteceu no Slack também existe no Control Center: a thread do Slack é um espaço, a resposta é uma transcrição, o ticket é um ticket.
 
 **A seguir:** [Configurar a integração com o Slack](/pt-PT/manual/guias/integracao-slack/) aborda o percurso manual, a rotação de tokens e a resolução de problemas. Para o modelo que está por baixo, leia [Pontes de chat](/pt-PT/manual/conceitos/pontes-de-chat/).

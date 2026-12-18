@@ -2,15 +2,10 @@
 title: Hubungkan ke server jarak jauh
 description: Arahkan aplikasi desktop atau klien web ke cc_server yang berjalan di tempat lain dan beralih antar server tanpa memulai ulang.
 slug: id-ID/panduan-pengguna/panduan-praktis/hubungkan-server-jarak-jauh
-sourceHash: 89f3745faa7bf8228d8df77a07a9f3742d4c3df2
+sourceHash: 51d48768dd7bdf6bff72954edd3033c02f4651a9
 ---
 
-Setiap klien adalah perender di atas `cc_server` yang memiliki data. Aplikasi
-desktop dapat menjalankan servernya di dalam dirinya sendiri; aplikasi web di
-[app.usectrl.dev](https://app.usectrl.dev) tidak dapat melakukannya, karena tab
-peramban tidak dapat menghosting server. Apa pun caranya, panduan ini mengarahkan
-klien ke server yang berjalan di tempat lain — mesin kecil, VM cloud, atau server
-build.
+Arahkan aplikasi desktop atau aplikasi web ke `cc_server` yang berjalan di tempat lain: kotak kecil, VM cloud, atau server build.
 
 ## Prasyarat
 
@@ -19,25 +14,9 @@ build.
 
 ### Pastikan server dapat dijangkau
 
-Server lokal tidak memerlukan apa pun: `ws://localhost:9030/rpc` berfungsi dari
-desktop maupun peramban, karena peramban menganggap loopback sebagai origin yang
-dapat dipercaya.
+Server lokal tidak memerlukan apa pun: `ws://localhost:9030/rpc` berfungsi dari desktop maupun peramban.
 
-Server di mesin lain berbeda. `app.usectrl.dev` disajikan melalui HTTPS, jadi
-peramban hanya akan membuka soket `wss://` dengan sertifikat yang sudah
-dipercayainya — dan `cc_server` memang menolak mengikat alamat non-loopback tanpa
-TLS. Berikan salah satu dari:
-
-- sertifikat secara langsung, dengan `--tls-cert` dan `--tls-key`
-- proxy terbalik yang menterminasi TLS di depannya, dengan server dijalankan `--insecure` (teks polos antara proxy dan server di listener luar, hanya pada jaringan yang tepercaya; ini tidak menonaktifkan sesi klien terenkripsi yang diwajibkan)
-- tunnel atau VPN yang menyediakan sertifikatnya — Tailscale, cloudflared, atau serupa. **Pengaturan → Server → Koneksi & status** memiliki opsi ikut serta tunnel bawaan di bawah **Bagikan server ini**.
-
-Ada dua pengaturan di sisi server yang mudah terlewat. Di balik proxy, NAT, atau
-tunnel, setel `--public-url` ke alamat yang sebenarnya harus dihubungi klien —
-bawaannya adalah pengikatan lokal, jadi tanpanya klien akan mencoba host yang
-salah. Dan jika Anda menghosting sendiri salinan build web, tambahkan origin-nya
-ke `--allowed-origins`, yang bawaannya hanya `https://app.usectrl.dev`; klien
-loopback dan native selalu diizinkan.
+Server di mesin lain harus dapat dijangkau melalui `wss://` dengan sertifikat yang dipercaya peramban: sertifikatnya sendiri, proxy yang mengakhiri TLS, atau tunnel. Di balik proxy, NAT, atau tunnel, server juga memerlukan `--public-url` yang diatur ke alamat yang Anda hubungi. Lihat [Mulai server](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/#mulai-server).
 
 ## Hubungkan aplikasi desktop
 
@@ -55,70 +34,31 @@ Pada desktop yang sudah menjalankan servernya sendiri:
 2. Klik **Tambah server**. Masukkan URL server (`wss://host:9030/rpc`) dan kode undangan atau, di bawah **Gunakan kunci pairing**, ID perangkat dan kunci pairing. Tombol sufiks pada kolom URL menemukan instans `cc_server` di LAN atau tailnet Anda.
 3. Klik **Hubungkan**, lalu **Alihkan** pada baris server baru.
 
-Pengalihan berlangsung langsung: aplikasi dibangun ulang di sekitar sesi baru di
-tempat, tanpa mulai ulang. Jika koneksi gagal, Anda tetap berada di
-server saat ini dan melihat error-nya. Baris untuk server yang sedang Anda pakai
-tidak memiliki tindakan **Alihkan**; server lokal adalah baris pertama, berlabel
-**Jalankan di aplikasi ini**.
+Pengalihan berlangsung langsung: aplikasi dibangun ulang di sekitar sesi baru di tempat, tanpa mulai ulang. Jika koneksi gagal, Anda tetap berada di server saat ini dan melihat errornya. Server lokal adalah baris pertama, berlabel **Jalankan di aplikasi ini**.
 
-Setelah beralih, desktop tidak lagi memiliki basis data. Setiap layar membaca dan
-menulis melalui server jarak jauh lewat sesi WebSocket bertanda tangan dan
-terenkripsi ujung ke ujung; perlindungan yang sama berlaku pada loopback dan
-melalui relay.
+Panel **Aktivitas server** yang mengambang menampilkan kemajuan koneksi dan menyimpan langkah yang gagal di sana, dengan **Detail teknis**.
 
 ## Hubungkan klien web
 
-Build web selalu jarak jauh.
-
 1. Buka [app.usectrl.dev](https://app.usectrl.dev), atau salinan build web Anda sendiri.
 2. Klik **Hubungkan ke server** dan masukkan URL server, plus kode undangan atau, di bawah **Gunakan kunci pairing**, ID perangkat dan kunci pairing. **Tempel tautan pairing** menerima tautan undangan atau pairing sebagai gantinya.
-3. Klik **Hubungkan**. Klien menghubungi server dan menampilkan antarmuka yang sama dengan desktop.
+3. Klik **Hubungkan**.
 
-Jika ada tautan mendalam pairing di URL, dialog koneksi terbuka dengan kolom yang
-sudah terisi, sehingga Anda dapat memeriksa server sebelum mengklik **Hubungkan**.
-Kunci pairing berada di **fragmen** URL, yang tidak dikirim peramban ke server
-yang menghosting halaman. Perlakukan tautan itu sebagai rahasia dan percayai
-halaman yang menyajikan klien web: fragmen tidak melindungi dari kode halaman yang
-berbahaya.
-
-:::note[Media, editor, dan keamanan]
-Media (avatar, gambar feed, tangkapan layar PR), transfer cadangan, dan lalu
-lintas editor tertanam memakai terowongan sumber daya terenkripsi, bukan rute HTTP
-publik yang dapat dibaca. Editor peramban tepercaya berjalan pada origin aplikasi web
-itu sendiri; Service Worker-nya membawa permintaan melalui sesi terenkripsi yang
-terautentikasi ke backend code-server pada `cc_server`. Hosting klien web melalui
-HTTPS atau loopback aman agar Service Worker tersedia. Klien native memakai fasad
-loopback yang dibatasi kapabilitas.
-
-Hanya pemilik server yang dapat membuka editor code-server tertanam: editor itu berjalan di server sebagai pengguna server itu sendiri. Sesi menjadi milik perangkat dan orang yang membukanya. Editor dibuka dengan trust workspace VS Code aktif, sehingga VS Code meminta konfirmasi sebelum mempercayai sebuah folder, dan dengan tugas otomatis dimatikan. Orang lain tetap memakai editor berkas tunggal bawaan dan tampilan berkas.
-:::
-
-### Yang tidak dilakukan peramban
-
-Klien web membaca dan menulis server yang sama dengan desktop, tetapi beberapa
-permukaan memerlukan jendela native atau perangkat milik mesin itu sendiri:
-
-- tidak ada toast notifikasi OS, suara notifikasi, atau rel banner ambien (pusat notifikasi di dalam aplikasi tetap berfungsi)
-- tidak ada penemuan server LAN atau tailnet di dialog **Tambah server**
-- tidak ada pembaca artikel di dalam aplikasi — artikel umpan berita terbuka di tab baru
-- tidak ada menjalankan ulang ringkasan rapat dan tidak ada pembatalan ringkasan yang sedang diproses
-
-Dua hal berperilaku berbeda alih-alih tidak ada. **Perekaman** rapat berfungsi di
-peramban, menangkap mikrofon Anda plus berbagi layar yang menyertakan trek audio.
-Tombol yang dinamai sesuai editor Anda (misalnya **Open in VS Code**) meminta server meluncurkan editor di layar _server_, sehingga hanya pemilik server yang ditawari tombol itu, dan tombol tersebut menyembunyikan diri sendiri terhadap host headless tanpa editor terpasang.
+Jika tautan pairing membuka halaman, dialog koneksi terbuka dengan kolomnya sudah terisi, sehingga Anda dapat memeriksa server sebelum mengklik **Hubungkan**. Perlakukan tautan itu sebagai rahasia: ia membawa kunci pairing.
 
 ## Pemecahan masalah
 
-- **Koneksi kehabisan waktu**: server harus dapat dijangkau dari klien. Periksa pengikatan (`--bind any`), bahwa port-nya terbuka, dan bahwa `--public-url` menyebutkan alamat yang benar-benar dapat dihubungi klien. Di internet terbuka, TLS bersifat wajib — pengikatan non-loopback dengan teks polos ditolak saat startup kecuali server dijalankan `--insecure` di balik proxy.
+- **Koneksi kehabisan waktu**: periksa pengikatan (`--bind any`), bahwa port terbuka, dan bahwa `--public-url` menyebutkan alamat yang benar-benar dapat dihubungi klien.
 - **Peramban menolak terhubung tetapi klien native berfungsi**: origin peramban tidak ada dalam daftar `--allowed-origins` server. Bawaannya hanya mengizinkan `https://app.usectrl.dev` (plus loopback).
-- **Identitas server berubah**: klien menolak sidik jari yang berbeda dari penyematan tersimpannya. Verifikasi identitas server di luar jalur dan lakukan pairing ulang melalui saluran tepercaya; jangan abaikan peringatannya atau beralih ke klien lama atau teks polos.
-- **Kunci pairing ditolak**: jalankan ulang `cc_server pair` di server untuk memutar kunci perangkat itu, lalu masukkan kunci baru. Perangkat yang dicabut mendapati kredensialnya sudah hilang dan gagal secara tertutup; pencabutan memutus sesi aktif dalam hitungan detik.
-- **Ruang kerja salah**: ruang kerja adalah bagian dari URL (`/workspaces/:workspaceId/…`) dan ikut serta di setiap panggilan, jadi beralih ruang kerja di satu klien hanya mengubah tampilan Anda sendiri. Anda hanya dapat menjangkau ruang kerja tempat Anda menjadi anggota — selain itu ditolak dengan "Not a member of this workspace". Lihat [Ruang kerja dan isolasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/).
+- **Port server sudah digunakan**: `cc_server` lain, sering kali server lokal milik desktop, menempati port itu. Hentikan server tersebut atau jalankan server pada `--port` lain.
+- **Identitas server berubah**: klien menolak sidik jari yang berbeda dari penyematan tersimpannya. Verifikasi identitas server di luar jalur dan lakukan pairing ulang melalui saluran tepercaya.
+- **Kunci pairing ditolak**: jalankan ulang `cc_server pair` di server untuk memutar kunci perangkat itu, lalu masukkan kunci baru. Kredensial yang dicabut atau kedaluwarsa langsung berhenti berfungsi.
+- **"Bukan anggota ruang kerja ini"**: Anda hanya dapat menjangkau ruang kerja tempat Anda menjadi anggota. Minta admin ruang kerja untuk mengundang Anda. Lihat [Ruang kerja dan isolasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/).
 
 ## Panduan terkait
 
 - [Jalankan server headless](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/)
-- [Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/): jalur relay ponsel
+- [Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/)
 
 ## Konsep terkait
 

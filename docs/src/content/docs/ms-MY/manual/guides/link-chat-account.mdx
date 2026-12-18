@@ -2,29 +2,12 @@
 title: Pautkan akaun Slack anda
 description: Buktikan identiti Slack ini milik anda supaya ejen bertindak atas mesej anda dan kerja anda diatribusikan kepada anda.
 slug: ms-MY/manual-pengguna/panduan-cara/pautkan-akaun-sembang
-sourceHash: 792c9160ac1358a3166fae162976811f6f9925b1
+sourceHash: 3256ec4563d9fcbfc9c777b00c157188d614a6cf
 ---
 
-Panduan ini menunjukkan cara memautkan identiti sembang anda kepada pengguna Control Center anda dan cara
-membatalkan pautan itu.
-
-Setiap ahli melakukannya sekali bagi setiap pembekal sembang. Ini berasingan daripada menyambungkan apl:
-sambungan membolehkan bot dicapai oleh seluruh ruang kerja, manakala pautan membolehkan _anda_ dikenali di dalamnya.
-
-## Mengapa pemautan diperlukan
-
-Jambatan enggan bertindak bagi akaun sembang yang tidak dapat dipetakannya kepada ahli ruang kerja. Ini
-disengajakan — tanpa pautan, setiap mesej daripada Slack perlu diatribusikan kepada sesiapa sahaja yang
-memasang apl itu, dan jejak audit, had kadar setiap prinsipal dan pelapor tiket semuanya akan menamakan
-orang yang salah.
-
-Ahli yang belum memautkan akaun dan menyebut bot akan menerima balasan dalam benang Slack itu yang menerangkan
-cara memautkan. Tiada apa lain yang dihantar.
+Setiap ahli melakukan ini sekali bagi setiap penyedia sembang, dalam setiap ruang kerja. Sehingga akaun Slack anda dipautkan, bot tidak akan bertindak atas mesej anda; sebaliknya ia memberitahu anda cara untuk memautkannya. Lihat [Jambatan sembang](/ms-MY/manual-pengguna/konsep/jambatan-sembang/) untuk sebabnya.
 
 ## Pautkan dengan kod
-
-Pemautan memerlukan kedua-dua pihak: menghantar kod dari Slack membuktikan akaun Slack, dan mengesahkannya dalam
-Control Center membuktikan akaun itu milik anda.
 
 1. Pergi ke **Tetapan → Anda → Profil** dan cari kad **Akaun sembang dipautkan**
 2. Pada blok Slack, klik **Pautkan akaun Slack saya**. Dialog memaparkan kod sekali guna, contohnya:
@@ -44,20 +27,13 @@ K7M2QP
 Menutup dialog tidak menghilangkan tuntutan. Kod yang tiba kemudian menunggu pada baris **Pautkan akaun Slack saya**
 pada kad itu, dengan **Sahkan** dan **Tolak** yang sama.
 
-Sebab langkah pengesahan: kod yang dibaca oleh orang lain dan dihantar dari akaun Slack mereka akan menjadikan akaun
-itu bertindak sebagai anda. Hanya anda boleh mengesahkan, dan hanya profil yang tepat menghantar kod itu.
-
 Kod ini:
 
 - Hanya boleh digunakan sekali dan tamat tempoh **15 minit** selepas dijana
-- Sentiasa dijana untuk _anda_, tidak pernah untuk rakan sekerja
-- Hanya diterima dalam mesej langsung kepada bot. Dalam saluran, ia hanyalah mesej biasa
+- Hanya diterima dalam mesej langsung kepada bot
 - Hanya boleh dituntut oleh ahli penuh ruang kerja Slack tempat bot dipasang, bukan tetamu atau orang dari organisasi lain
-- Menggantikan sebarang kod yang sudah anda pegang, jadi menekan butang sekali lagi membatalkan yang sebelumnya
-- Hanya disimpan dalam memori, jadi memulakan semula pelayan membatalkan kod yang belum digunakan — tekan butang sekali lagi
-
-Kod yang tidak dikenali, sudah tamat tempoh, ditolak atau dijana untuk ruang kerja lain akan gagal dengan cara
-yang sama dan tidak dapat dibezakan: "That code is not valid (or has expired)."
+- Menggantikan sebarang kod yang anda sedia ada
+- Berhenti berfungsi apabila pelayan dimulakan semula; tekan butang sekali lagi
 
 ## Pemautan automatik melalui e-mel
 
@@ -65,37 +41,19 @@ Jika profil Slack anda membawa e-mel yang telah disahkan dan sepadan dengan e-me
 Center yang **sudah menjadi ahli ruang kerja ini**, jambatan akan memautkan anda kali pertama anda bercakap dengannya.
 Tiada kod diperlukan.
 
-Bahagian Control Center dikira sebagai disahkan apabila daftar masuk tunggal atau SCIM menetapkan alamat itu, atau pemilik pelayan mengesahkannya dalam **Tetapan → Pelayan → Orang**. Alamat yang anda taip dalam profil anda sendiri tidak disahkan, jadi ia tidak memautkan apa-apa sehingga pemilik mengesahkannya; gunakan aliran kod sementara itu.
-
-Kedua-dua bahagian penting: padanan e-mel membuktikan identiti, tetapi hanya keahlian memberikan akses, jadi orang
-asing yang e-melnya kebetulan wujud pada pelayan tidak akan memautkan kepada apa-apa. Senarai ahli menunjukkan
-bagaimana setiap pautan dibuat ("dipadankan melalui e-mel" atau "dipautkan dengan kod").
-
-Pemautan automatik memerlukan skop `users:read.email`. Tanpanya, Slack tidak akan mendedahkan alamat itu dan
-aliran kod menjadi satu-satunya laluan.
+Bahagian Control Center dikira sebagai disahkan apabila daftar masuk tunggal atau SCIM menetapkan alamat itu, atau pemilik pelayan mengesahkannya dalam **Tetapan → Pelayan → Orang**. Alamat yang anda taip dalam profil anda sendiri tidak memautkan apa-apa sehingga pemilik mengesahkannya; gunakan aliran kod sementara itu.
 
 ## Lihat siapa yang dipautkan
 
-Senarai ahli tergolong dalam pentadbiran ruang kerja, jadi ia terletak pada kad pentadbir:
-**Tetapan → Ruang kerja → Integrasi → Jambatan sembang → Akaun dipautkan**. Ia menyenaraikan setiap ahli ruang kerja
-yang dipautkan, bersama akaun Slack yang dipetakan kepada setiap seorang dan bagaimana pautan itu dibuat.
+Status anda sendiri ada di **Tetapan → Anda → Profil**: baris **Pautkan akaun Slack saya** memaparkan "Dipautkan kepada _your-slack-id_" setelah anda dipautkan.
 
-Status anda sendiri ada di **Tetapan → Anda → Profil**: baris **Pautkan akaun Slack saya** memaparkan "Dipautkan
-kepada _your-slack-id_" setelah anda dipautkan, dan meminta anda memautkan apabila anda belum.
-
-Senarai ahli dan pengesahan ialah langganan langsung, kerana perubahan berlaku di sisi yang lain: anda menghantar
-kod dalam Slack, jadi tiada permintaan daripada apl yang boleh membawa jawapan itu kembali.
+Senarai penuh terdapat di **Tetapan → Ruang kerja → Integrasi → Jambatan sembang → Akaun dipautkan**, dengan akaun Slack yang dipetakan kepada setiap ahli dan sama ada pautan itu "dipadankan melalui e-mel" atau "dipautkan dengan kod".
 
 ## Nyahpautkan
 
-Klik **Nyahpaut** pada baris dalam senarai ahli ruang kerja.
+Klik **Nyahpaut** pada baris anda dalam senarai ruang kerja. Sesiapa sahaja boleh menyahpautkan diri sendiri; hanya pentadbir boleh menyahpautkan ahli lain.
 
-- Sesiapa sahaja boleh menyahpaut akaunnya sendiri
-- Hanya pentadbir boleh menyahpaut ahli lain
-- Menyahpaut juga menarik balik sebarang kod pemautan yang masih aktif bagi ahli itu
-
-Selepas dinyahpaut, akaun Slack itu tidak lagi boleh memacu ejen sehingga dipautkan semula. Ruang, transkrip dan
-tiket sedia ada mengekalkan atribusi asalnya — menyahpaut bukan penarikan balik kerja yang telah dilakukan.
+Selepas dinyahpaut, akaun Slack itu tidak lagi boleh memacu ejen sehingga dipautkan semula. Ruang, transkrip dan tiket sedia ada mengekalkan atribusi asalnya.
 
 ## Penyelesaian masalah
 

@@ -2,69 +2,22 @@
 title: Triage peti masuk anda
 description: Kerjakan peti masuk bersepadu — selesaikan apa yang menyekat anda, semak apa yang menunggu anda dan jejak PR anda sendiri.
 slug: ms-MY/manual-pengguna/panduan-cara/triage-peti-masuk
-sourceHash: 78a60272d46bc865d25bd7bc98796a89978e3e7c
+sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
 ---
 
-Panduan ini menunjukkan cara menangani peti masuk: satu-satunya permukaan yang
-mengumpulkan segala-galanya yang menyekat anda atau secara eksplisit meminta
-anda — kelulusan ejen yang tertunda, segerak tiket yang gagal dan setiap pull
-request yang melibatkan anda sebagai penyemak atau pengarang.
+Peti masuk mengumpulkan segala-galanya yang menyekat anda atau secara eksplisit meminta anda: kelulusan ejen yang tertunda, segerak tiket yang gagal, matlamat dan cadangan yang menunggu keputusan, serta setiap pull request yang melibatkan anda sebagai penyemak atau pengarang.
 
 ## Buka peti masuk
 
 1. Klik **Peti masuk** dalam bar sisi. Lencananya mengira kelulusan ejen yang
    tertunda, segerak yang gagal dan PR terbuka yang menunggu semakan anda.
 2. Atau tekan <kbd>⌘K</kbd> dan jalankan perintah navigasi **Peti masuk**.
-3. Atau paut terus ke `/workspaces/<workspace-id>/inbox`.
 
-Entri bar sisi sentiasa menunjukkan kiraan langsung, jadi anda boleh melihat
-kerja triage terkumpul tanpa membuka halaman itu.
+## Baca peti masuk
 
-## Baca keterukan secara sekilas
+Bar **Memerlukan perhatian anda** yang dipin berada di atas pull request, paling mendesak dahulu, kemudian yang paling lama menunggu. Di bawahnya, PR dikumpulkan mengikut perkara seterusnya yang berlaku: **Memerlukan semakan anda**, **Dipulangkan kepada anda**, **Diluluskan**, **Draf**, **Menunggu penyemak**, **Mencantum dan baru dicantum**, **Menunggu pengarang**. Bahagian teratas ialah apa yang memerlukan _anda_; selebihnya ialah tempat PR _anda_ berada. **Memerlukan semakan anda** termasuk PR yang masih meminta pasukan yang anda sertai.
 
-Imbas dari atas ke bawah; peti masuk sudah disusun mengikut kegentingan:
-
-1. Jalur **Memerlukan perhatian anda** yang disemat berada di atas bahagian PR.
-   Setiap kad membawa cip keterukan. Sumber berdaftar (ejen yang tersekat pada
-   gesaan pengesahan, segerak tiket yang cermin vendornya basi) mengeluarkan
-   **Disekat**.
-2. Dalam jalur itu, keterukan yang paling mendesak didahulukan; jika sama, item
-   yang paling lama menunggu didahulukan.
-3. Di bawah jalur itu, PR dikelompokkan ke dalam bahagian kitaran hayat semakan
-   yang tetap — **Memerlukan semakan anda**, **Dipulangkan kepada anda**,
-   **Diluluskan**, **Draf**, **Menunggu penyemak**, **Mencantum dan baru
-   dicantum**, **Menunggu pengarang**. Bahagian di atas ialah apa yang
-   memerlukan _anda_; selebihnya ialah kedudukan PR _anda_. **Memerlukan
-   semakan anda** merangkumi PR yang masih meminta pasukan yang anda anggotai
-   pada forge yang menyokongnya (GitHub menggugurkan pasukan itu sebaik sahaja
-   mana-mana rakan sepasukan menyemak).
-
-Sesuatu item hanya masuk ke peti masuk apabila ia menyekat sesuatu atau secara
-eksplisit meminta anda. Jalur kosong berserta senarai bahagian kosong hanya
-memaparkan **Anda sudah mengejar semuanya** apabila kekosongan itu boleh
-dipercayai.
-
-## Satu peti masuk merentas setiap forge
-
-Jika ruang kerja menyimpan repo pada lebih daripada satu hos kod, peti masuk
-menggabungkannya menjadi satu aliran — pull request GitHub dan pull request
-Bitbucket duduk dalam bahagian yang sama, disusun mengikut masa dan bukannya
-dikelompokkan mengikut vendor. Meta `repo #number` pada baris itulah yang
-membezakannya.
-
-"Milik anda" dileraikan **bagi setiap forge**, kerana anda ialah akaun yang
-berbeza pada setiap satu. Sesuatu pull request hanya dikira milik anda, atau
-meminta semakan anda, apabila ia memadankan identiti anda pada forge tempat repo
-itu benar-benar berada.
-
-Forge yang tidak berfungsi atau tidak disambungkan tidak menyumbang apa-apa dan
-membiarkan seluruh peti masuk tidak tersentuh — satu sambungan yang rosak tidak
-pernah mengosongkan keseluruhan senarai. Keadaan kosong itu menyatakan satu
-peringatan dan bukannya **Anda sudah mengejar semuanya** apabila setiap log
-masuk forge masih belum dileraikan (**Tidak dapat mengesahkan akaun GitHub
-anda** — teks itu masih menamakan GitHub), apabila githubstatus.com melaporkan
-insiden, atau apabila pemasangan GitHub App yang meliputi repo berpaut
-digantung.
+PR daripada setiap forge dalam ruang kerja berada dalam bahagian yang sama. Forge yang tidak berfungsi atau tidak disambungkan tidak mengganggu yang selebihnya; lihat [Sambung hos kod](/ms-MY/manual-pengguna/panduan-cara/sambungkan-hos-kod/#ruang-kerja-bercampur). **Anda sudah mengejar semuanya** hanya muncul apabila peti masuk boleh mempercayai kekosongannya. Jika tidak, ia menyatakan mengapa ia mungkin salah, contohnya **Tidak dapat mengesahkan akaun GitHub anda** atau **GitHub mungkin tergendala**.
 
 ## Kosongkan jalur perhatian
 
@@ -74,31 +27,10 @@ Setiap kad jalur mempunyai satu tindakan seterusnya:
    mendarat dalam ruang ejen itu dengan pengesahannya yang tertunda. Luluskan
    atau tolak di situ (lihat [Sembang dengan
    ejen](/ms-MY/manual-pengguna/panduan-cara/sembang-dengan-ejen/)).
-2. Jika sesuatu kad menyatakan **Segerak gagal** bagi sesuatu vendor, klik
-   **Buka** — anda mendarat pada **Tetapan → Ruang kerja → Integrasi**, yang kad
-   **Kesihatan segerak**-nya menunjukkan segerak terakhir setiap sambungan,
-   rentetan kegagalan berturut-turut dan hasil terkini. Hanya kegagalan terkini
-   bagi setiap vendor muncul dalam peti masuk, jadi segerak yang telah pulih
-   mengosongkan kad itu.
-3. Jika kad menyebut **Matlamat menunggu kajian** atau **Matlamat memerlukan anda**, klik **Semak** — anda sampai ke halaman matlamat, tempat anda meluluskannya, menyambungnya semula atau menjawab apa yang ditunggunya. Menyambung semula adalah untuk orang yang memulakan matlamat. Meluluskan matlamat yang dimulakan oleh pipeline adalah untuk orang yang memulakan larian itu (lihat [Kejar matlamat](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/)). Hanya matlamat yang boleh anda tindakkan disenaraikan: matlamat yang menunggu kajian, atau yang anda mulakan dan memerlukan seseorang.
+2. Jika kad menyatakan **Segerak gagal** bagi sesuatu vendor, klik **Terbuka** — anda mendarat pada **Tetapan → Ruang kerja → Integrasi**, yang kad **Kesihatan segerak**nya menunjukkan segerak terakhir setiap sambungan dan menawarkan **Segerak sekarang**.
+3. Jika kad menyebut **Matlamat menunggu kajian** atau **Matlamat memerlukan anda**, klik **Semakan** — anda sampai ke halaman matlamat, tempat anda meluluskannya, menyambungnya semula atau menjawab apa yang ditunggunya (lihat [Kejar matlamat](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/)). Hanya matlamat yang boleh anda tindakkan disenaraikan.
 4. Jika kad menyebut **Penambahbaikan dicadangkan**, klik **Semak** — anda sampai ke cadangan itu, tempat anda menerima atau menolaknya.
 3. Kad hilang dengan sendirinya sebaik sahaja keadaan asasnya selesai (ejen dijawab, segerak pulih, matlamat meneruskan, cadangan diputuskan) — tiada apa-apa yang perlu dibuang secara manual.
-
-:::note[Ini pengesahan setiap giliran, bukan kelulusan tadbir urus]
-Kad "kelulusan ejen" ialah ejen yang sedang berjalan berhenti sebentar untuk
-meminta kebenaran bagi satu tindakan, dalam perbualannya sendiri. Ia berbeza
-daripada rekod `Approval` tadbir urus yang dicipta oleh ejen dengan alat MCP
-kelulusan — rekod itu tiada skrin manusia di mana-mana dalam apl dan tidak
-pernah muncul di sini.
-:::
-
-:::caution[Kesihatan segerak adalah baca sahaja]
-Kad itu melaporkan tentang sambungan segerak tiket; selain butang **Segerak
-sekarang**, ia tidak boleh mencipta, menyunting atau menyambung semula sambungan
-dan tiada skrin lain yang boleh berbuat demikian. Apabila tiada sambungan
-dikonfigurasikan, ia hanya membaca "Belum ada sambungan segerak", iaitu apa yang
-dipaparkan oleh ruang kerja baharu.
-:::
 
 ## Tapis kepada apa yang menyekat
 
@@ -110,15 +42,7 @@ dipaparkan oleh ruang kerja baharu.
    pilihan.
 3. Penapis aktif muncul sebagai cip dalam bar di atas senarai; klik ✕ pada
    sesuatu cip untuk menggugurkan kriteria itu.
-4. Gunakan rel kiri untuk melompat antara bahagian — setiap entri menunjukkan
-   kiraan langsungnya dan sorotan itu mengikut kedudukan tatal anda. Klik
-   pengepala bahagian untuk menguncupkan bahagian yang tidak anda triage
-   (contohnya **Draf** semasa mengosongkan semakan).
-5. Klik pengepala lajur (tajuk, perubahan atau dikemas kini) untuk menyusun
-   setiap bahagian; klik lajur yang aktif sekali lagi untuk membalikkan arah.
-   Butang pilihan paparan mengawal keterlihatan draf, tetingkap baru dicantum,
-   sifat baris, susunan dan pengelompokan (hanya pengelompokan mengikut
-   pengarang mengubah susun atur peti masuk).
+4. Gunakan rel kiri untuk melompat antara bahagian, dan klik pengepala bahagian untuk menguncupkan yang tidak anda triage (contohnya **Draf** semasa mengosongkan semakan).
 
 Penapis di sini adalah bebas daripada baris gilir PR — menyempitkan peti masuk
 tidak pernah mengubah penapis baris gilir itu dan sebaliknya.
@@ -133,45 +57,9 @@ tidak pernah mengubah penapis baris gilir itu dan sebaliknya.
    gagal), hantar pembetulan daripada checkout anda atau serahkan susulan itu
    kepada ejen.
 4. Jika PR berada dalam **Diluluskan**, cantumkannya daripada halaman butiran.
-5. Jika anda lebih suka mewakilkan semakan daripada melakukannya sendiri, lihat
-   [Hantar ejen penyemak](/ms-MY/manual-pengguna/panduan-cara/hantar-ejen-penyemak/) dan
-   [kitaran hayat penghantaran ejen](/ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran/).
+5. Jika anda lebih suka mewakilkan semakan daripada melakukannya sendiri, lihat [Hantar ejen penyemak](/ms-MY/manual-pengguna/panduan-cara/hantar-ejen-penyemak/).
 
-Sebaik sahaja keadaan asasnya berubah (semakan anda masuk, PR dicantumkan),
-pengelas memfailkan semula PR itu ke dalam bahagian baharunya secara automatik.
-
-## Buat asal tindakan yang tersilap
-
-1. Tekan <kbd>⌘Z</kbd> untuk membuat asal tindakan terakhir, <kbd>⌘⇧Z</kbd>
-   untuk mengulanginya semula.
-2. Jika medan teks difokuskan, ⌘Z menyunting teks medan itu sebaliknya — klik
-   di luar medan itu dahulu untuk membuat asal tindakan peringkat apl.
-
-## Cari pintasan di tempatnya
-
-Tekan <kbd>?</kbd> (tanpa medan teks difokuskan) untuk membuka helaian rujukan
-pantas pintasan papan kekunci. Ia menyenaraikan setiap pengikatan yang aktif
-pada laluan semasa, termasuk pintasan penapis <kbd>f</kbd> peti masuk. Peta
-lengkapnya ada dalam [rujukan pintasan papan
-kekunci](/ms-MY/manual-pengguna/rujukan/pintasan-papan-kekunci/).
-
-## Kendalikannya daripada palet perintah
-
-1. Tekan <kbd>⌘K</kbd> di mana-mana untuk membuka palet perintah.
-2. Taip **Peti masuk** untuk melompat ke halaman itu, atau taip tajuk PR — palet
-   itu menyenaraikan pull request yang sepadan dan membuka yang anda pilih.
-3. Semasa peti masuk terbuka, jalankan **Salin pautan ke halaman ini** untuk
-   menyalin URL itu bagi tujuan perkongsian. Perintah itu menyalin laluan
-   semasa, jadi ia ialah URL peti masuk hanya apabila anda berada pada halaman
-   ini.
-
-## Muat semula atas permintaan
-
-Peti masuk dikemas kini secara langsung, tetapi jika anda mengesyaki data basi,
-klik kawalan muat semula pada bar alat — ia memaksa sapuan segera di sisi
-pelayan bagi setiap forge yang disambungkan dan mengambil semula lapisan
-tindanan cantuman/semakan. Ikon itu berputar sehingga setiap pengambilan
-selesai.
+Peti masuk dikemas kini secara langsung. Jika anda mengesyaki data basi, klik kawalan muat semula pada bar alat untuk menyemak setiap forge yang disambungkan sekarang.
 
 ## Panduan berkaitan
 

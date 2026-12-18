@@ -2,49 +2,20 @@
 title: Rapat dan transkripsi
 description: Bagaimana Control Center merekam panggilan, mentranskripsi dan melakukan diarisasi di server, dan di mana satu langkah yang meninggalkan host berada.
 slug: id-ID/panduan-pengguna/konsep/rapat
-sourceHash: fdfe12492b68e91ffbd528eda3b1c940f5315dd6
+sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
 ---
 
-Control Center dapat merekam panggilan dan mengembalikan tulisan yang bersih
-kepada Anda — ringkasan, item tindakan dan keputusan — dengan pengenalan ucapan
-dan pemisahan pembicara berjalan di perangkat keras Anda sendiri. Bayangkan
-Granola, tetapi dihosting sendiri dan terhubung ke ruang kerja yang sama tempat
-agen Anda berada.
-
-:::caution[Perekaman memerlukan model suara dan mulai ulang server]
-Perekaman dan dikte dimulai setelah model ucapan (ASR) ada di disk **dan** server
-telah dimulai ulang. Boot normal memasang paksa model yang dipilih
-(Parakeet TDT 0.6B v3 secara default) di latar belakang, tetapi server
-menyelesaikan jalur model suara tepat sekali di awal boot — beberapa menit
-sebelum unduhan itu dapat selesai. Setelah model melaporkan telah terinstal,
-mulai ulang `cc_server`. Untuk memilih build lain, gunakan
-Pengaturan → Server → Model suara & rapat — itu juga memerlukan mulai ulang.
-:::
+Control Center dapat merekam panggilan dan mengembalikan tulisan yang bersih (ringkasan, item tindakan, dan keputusan) dengan pengenalan ucapan dan pemisahan pembicara yang berjalan di perangkat keras Anda sendiri, dalam ruang kerja yang sama tempat agen Anda berada.
 
 ## Apa itu rapat
 
-**Rapat** adalah sesi yang direkam dan ditranskripsi. Rapat _bukan_ hal yang
-sama dengan [acara kalender](/id-ID/panduan-pengguna/konsep/kalender/): acara
-adalah komitmen terjadwal yang disinkronkan dari Google, sedangkan rapat adalah
-sesuatu yang benar-benar Anda rekam. Keduanya dapat ditautkan, karena Anda dapat
-memulai rekaman dari sebuah acara, tetapi keduanya tetap merupakan catatan yang
-berbeda.
+**rapat** adalah sesi yang direkam dan ditranskripsi. Rapat _bukan_ hal yang sama dengan [acara kalender](/id-ID/panduan-pengguna/konsep/kalender/): acara adalah komitmen terjadwal yang disinkronkan dari Google, sedangkan rapat adalah sesuatu yang benar-benar Anda rekam. Keduanya dapat ditautkan, karena Anda dapat memulai rekaman dari sebuah acara atau menautkannya setelahnya, tetapi keduanya tetap merupakan catatan yang berbeda.
 
-Setiap rapat dibatasi pada ruang kerja, seperti semua hal lain di Control Center.
-Rapat yang direkam di satu ruang kerja tidak pernah muncul di ruang kerja lain.
+Setiap rapat dibatasi ke satu ruang kerja dan tidak pernah muncul di ruang kerja lain.
 
 ## Di mana pekerjaan berlangsung
 
-"Di perangkat" adalah insting yang benar, tetapi kata bendanya salah. Klien
-menangkap audio dan mengalirkan frame PCM16 16 kHz ke **mesin yang menjalankan
-`cc_server`**. Host itu melakukan semua hal lainnya: ia menulis WAV per kanal di
-bawah `<dataDir>/meetings/<meetingId>/`, mentranskripsi di isolate pekerja,
-memfilter gema dan melakukan diarisasi setelah rekaman selesai. Pada desktop
-mandiri, host itu adalah mesin yang sama. Saat diarahkan ke server jarak jauh,
-tidak demikian — jadi "tidak ada yang meninggalkan laptop saya" hanya benar bila
-servernya adalah laptop Anda.
-
-Ada satu pengecualian lain dan itulah yang penting.
+Klien menangkap audio dan mengalirkannya ke **mesin yang menjalankan `cc_server`**. Host itu menyimpan audio, mentranskripsinya, dan memisahkan pembicara. Pada desktop mandiri, host itu adalah mesin yang sama. Saat diarahkan ke server jarak jauh, tidak demikian, sehingga "tidak ada yang meninggalkan laptop saya" hanya benar bila servernya adalah laptop Anda.
 
 :::caution[Ringkasan meninggalkan host]
 Transkrip dan catatan Anda dikirim ke penyedia model apa pun yang dikonfigurasi
@@ -54,173 +25,56 @@ meninggalkan host, arahkan agen peringkas ke endpoint lokal (Ollama, LM Studio,
 atau server lokal lainnya).
 :::
 
-Semua yang sebelum ringkasan — penangkapan, transkripsi, pembatalan gema,
-diarisasi, pencocokan sidik suara — berjalan di server tanpa panggilan jaringan.
+Semua yang terjadi sebelum ringkasan (penangkapan, transkripsi, pembatalan gema, diarisasi, pencocokan sidik suara) berjalan di mesin Anda sendiri: pembatalan gema di aplikasi desktop, sisanya di host server. Tidak ada layanan luar yang dipanggil.
 
-## Model apa yang disertakan
+## Model suara
 
-Model **embedding, diarisasi dan ucapan (ASR)** dipasang paksa saat boot pertama
-(dilewati dalam demo), sehingga pemisahan pembicara dan perekaman tersedia tanpa
-perlu membuka pengaturan. ASR tetap **dapat dipilih** — ukurannya beberapa ratus
-megabita, dan empat build tersedia di pemilih. Model ucapan tetap memerlukan
-satu kali mulai ulang setelah unduhan pertama itu, karena pentranskripsi
-menyelesaikan modelnya sebelum pengambilan selesai.
+Transkripsi memerlukan model suara di host server. Server mengunduh model yang dipilih saat boot pertama, Parakeet TDT 0.6B v3 (multibahasa, sekitar 600 MB) secara default, tetapi hanya mengambil model itu saat startup, sehingga **perekaman dan dikte mulai berfungsi setelah server dimulai ulang berikutnya**. Pilih model lain di **Pengaturan → Server → Model suara & rapat**; mengubahnya juga memerlukan mulai ulang.
 
-Keempat entri pemilih, yang berbeda dalam ukuran, cakupan bahasa dan akurasi:
-
-- Parakeet TDT 0.6B v3 — multibahasa, default yang direkomendasikan (~600 MB)
-- Parakeet TDT 0.6B v2 — bahasa Inggris (~480 MB)
-- Whisper large-v3-turbo — multibahasa (~626 MB)
-- Whisper base.en — hanya bahasa Inggris, default historis yang kecil (~198 MB)
-
-Model adalah satu-satunya artefak yang diambil server saat runtime; setiap
-pustaka native disertakan dalam bundel.
+| Model | Ukuran |
+| ------------------------------------- | ------- |
+| Parakeet TDT 0.6B v3 (multibahasa) | ~600 MB |
+| Parakeet TDT 0.6B v2 (Inggris) | ~480 MB |
+| Whisper large-v3-turbo (multibahasa) | ~626 MB |
+| Whisper base.en | ~198 MB |
 
 ## Cara penangkapan bekerja
 
-Sebuah rapat merekam **dua kanal audio sekaligus**:
+Sebuah rapat merekam **dua kanal audio sekaligus**: mikrofon Anda, dan keluaran audio rapat, yang ditangkap tanpa driver (tap Core Audio di macOS, loopback WASAPI di Windows, monitor PipeWire atau PulseAudio di Linux). Karena kanalnya terpisah, transkrip sejak awal mengetahui kata mana yang milik Anda (**Anda**) dan mana milik semua orang lain (**Lainnya**).
 
-- **Anda ("me")**: mikrofon Anda.
-- **Mereka ("them")**: keluaran audio rapat, ditangkap oleh loopback tanpa
-  driver — tap proses/perangkat Core Audio di macOS, loopback WASAPI di Windows,
-  monitor PipeWire / PulseAudio di Linux.
+Suara Anda sendiri juga bocor dari speaker kembali ke mikrofon. Aplikasi desktop membatalkan gema itu sebelum mengirim audio, dan menolak memulai rekaman jika peredam gemanya tidak dapat dimuat; server kemudian membuang baris transkrip yang mengulang kanal lain.
 
-Karena kedua kanal ditangkap secara terpisah, transkrip sudah diatribusikan ke
-pembicara sejak awal: kata-kata Anda diberi tag `me`, semua orang dalam
-panggilan diberi tag `them`.
-
-Suara Anda sendiri merembes dari keluaran sistem kembali ke mikrofon dan jika
-tidak ditangani akan ditranskripsi dua kali. Dua filter menghentikannya.
-**AEC3 tingkat sinyal berjalan pada setiap perekaman mode jarak jauh dan wajib
-ada** — jika pustaka AEC native gagal dimuat, perekaman menolak dimulai
-alih-alih secara diam-diam mengalirkan mikrofon yang tercemar gema. (Mode tatap
-muka tidak memiliki referensi ujung jauh untuk dibatalkan, jadi AEC di sana
-hanya meneruskan sinyal apa adanya.) Di atasnya, filter gema tingkat teks di
-sisi host berjalan di setiap platform.
-
-Semua pemrosesan mikrofon tingkat OS sengaja dinonaktifkan. Mengaktifkan
-pembatalan gema atau penguatan otomatis milik platform di macOS mengalihkan
-mikrofon ke Voice Processing I/O, yang pada build ini mematikan mikrofon _dan_
-tap audio sistem.
+Aplikasi web juga merekam: ia mengambil mikrofon Anda dan audio dari tab atau layar yang dibagikan. Pembagian **harus** menyertakan audio, yang tidak dapat disediakan oleh Safari, Firefox, dan berbagi layar penuh macOS.
 
 ## Transkripsi dan diarisasi
 
-Saat Anda merekam, audio didekode dalam **jendela bergulir** — dipotong pada
-keheningan pendek di akhir, atau pada panjang jendela maksimum — di luar thread
-UI. Setiap jendela menjadi segmen transkrip bertag pembicara dengan offset
-milidetik.
+Saat Anda merekam, audio ditranskripsi dalam jendela pendek, sehingga transkrip langsung tertinggal dari ucapan satu hingga dua detik. Jendela yang tidak pernah naik di atas ambang hening dilewati, sehingga pembicara yang sangat pelan secara konsisten tidak menghasilkan transkrip.
 
-Jendela yang tidak pernah melewati ambang RMS akan dilewati **tanpa didekode
-sama sekali**, karena model ucapan merender keheningan sebagai token non-ucapan
-hasil halusinasi dan pendekodeannya hanya membuang CPU. Konsekuensi praktisnya:
-pembicara yang terus-menerus sangat pelan tidak menghasilkan transkrip. Jika
-seseorang tidak menghasilkan apa pun, periksa level masukannya sebelum
-menyalahkan model.
-
-Setelah Anda berhenti, **diarisasi** berjalan offline atas rekaman dan memecah
-kanal jarak jauh menjadi pembicara individual (`Person 1`, `Person 2`, …) yang
-dapat Anda ganti namanya. Jumlah pembicara disimpulkan dari ambang pengelompokan,
-bukan dari jumlah yang Anda tetapkan — jadi ini artefak ambang dan pembicara yang
-pelan atau tumpang tindih dapat digabungkan ke pembicara tetangganya. Transkrip
-dirender sebagai baris `[mm:ss] SPEAKER: text`.
+Setelah Anda berhenti, **diarisasi** memisahkan kanal lain menjadi pembicara individual (`Person 1`, `Person 2`, …) yang dapat Anda ganti namanya. Jumlah pembicara disimpulkan, bukan diatur, sehingga pembicara yang pelan atau tumpang tindih dapat digabung ke tetangganya.
 
 ## Profil suara
 
-Mengganti nama pembicara lebih dari sekadar memberi label pada satu transkrip.
-Control Center dapat menyimpan sidik suara pembicara sebagai **profil suara**,
-sehingga mengenali mereka secara otomatis di rapat mendatang. Saat Anda memberi
-nama pembicara hasil diarisasi, Anda ditanya apakah ingin menyimpan sidik
-suaranya; jika ya, sidik itu digabungkan ke centroid berjalan untuk nama tersebut
-dan dicocokkan dengan pembicara baru melalui kemiripan kosinus, sehingga orang
-yang sama muncul dengan namanya lain kali tanpa Anda melabelinya ulang.
-
-Profil suara dibatasi per ruang kerja dan tidak pernah melewati batasnya. Kelola
-profil ini di **Pengaturan → Ruang kerja → Rapat**. Mengganti nama pembicara yang
-sebelumnya tersimpan akan membatalkan pendaftaran nama lama dan menawarkan
-mendaftarkan nama baru; menghapus profil menghapus sidik suara yang tersimpan
-tetapi membiarkan nama apa pun yang sudah diterapkan pada rapat sebelumnya tetap
-utuh.
+Saat Anda memberi nama pada pembicara yang telah didiarisasi, Anda ditanya apakah akan menyimpan sidik suaranya sebagai **profil suara**, sehingga Control Center mengenalinya dengan nama di rapat berikutnya. Profil suara milik ruang kerja; kelola di **Pengaturan → Ruang kerja → Rapat**. Menghapus profil tidak mengubah nama yang sudah diterapkan pada rapat-rapat sebelumnya.
 
 ## Pipeline ringkasan
 
-Saat perekaman berhenti, server menerbitkan
-[peristiwa domain](/id-ID/panduan-pengguna/konsep/peristiwa-domain/)
-`MeetingRecordingStopped`. Templat pipeline **`meeting_summary`** bawaan dipicu
-oleh peristiwa itu. Perekam tidak menunggunya; rapat hanya bertransisi melalui
-siklus hidup statusnya:
+Saat rekaman berhenti, [pipeline](/id-ID/panduan-pengguna/konsep/pipeline/) bawaan **`meeting_summary`** berjalan. Rapat berpindah dari **Merekam** ke **Memproses** ke **Selesai** (atau **Gagal**).
 
-```
-recording → processing → done
-```
+Agen ringkasan menerima judul, catatan kasar Anda, dan transkrip. **Templat catatan rapat** ruang kerja, yang dipilih saat Anda merekam dan dikelola di **Pengaturan → Ruang kerja → Rapat**, membentuk apa yang ditulisnya. Ia mengembalikan catatan yang ditingkatkan, ringkasan, item tindakan (masing-masing dengan pemilik opsional), dan keputusan, yang masuk ke tab mereka sendiri. Jika agen tidak mengembalikan apa pun yang dapat dipakai, transkrip disimpan, jadi Anda tidak pernah kehilangan catatan.
 
-Agen ringkasan menerima judul, catatan langsung kasar Anda dan transkrip, lalu
-mengembalikan **JSON terstruktur**. Bagian yang ditulisnya ditentukan oleh
-**templat catatan rapat aktif** ruang kerja (Pengaturan → Ruang kerja → Rapat);
-templat aktif berlaku untuk ringkasan baru dan yang dijalankan ulang. Langkah
-persist pipeline kemudian menulis JSON itu ke baris terpisah:
+Agen tidak memiliki alat untuk membaca rapat atau transkrip. Keputusan sampai kepada mereka secara tidak langsung, sebagai fakta memori.
 
-- `enhancedNotes` dan `summary` → catatan rapat
-- setiap item tindakan → baris `MeetingActionItem` (konten, pemilik, tautan tiket opsional)
-- setiap keputusan → baris `MeetingDecision`
+## Deteksi otomatis
 
-Item tindakan dan keputusan **tidak pernah** diurai dari markdown bebas, hanya
-dari larik terstruktur agen. Jika suatu eksekusi tidak menghasilkan keluaran
-terstruktur, langkah persist dilewati dan transkrip mentah disimpan sebagai
-cadangan, sehingga Anda tidak pernah kehilangan catatannya. Tidak ada apa pun di
-pipeline yang menandai rapat `done` — satu reconciler yang melakukannya dari
-peristiwa terminal eksekusi, sehingga kegagalan langkah saudaranya tidak dapat
-meninggalkan rapat yang setengah tertulis tetapi sudah terlihat selesai.
+Di desktop, halaman **Rapat** dapat memperhatikan rapat dari kalender Anda atau aplikasi konferensi yang sedang berjalan, dan menawarkan untuk merekamnya. Lihat [Biarkan aplikasi menawarkan rekaman](/id-ID/panduan-pengguna/panduan-praktis/rekam-rapat/#biarkan-aplikasi-menawarkan-perekaman).
 
-:::note[Agen tidak dapat membaca rapat Anda]
-Tidak ada alat MCP rapat atau kalender. Agen yang terhubung melalui
-[MCP](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/) tidak dapat
-mencantumkan rapat, membaca transkrip, atau melihat item tindakan dan keputusan —
-data itu hanya sampai ke klien manusia melalui RPC. Keputusan memang sampai ke
-agen secara tidak langsung, sebagai fakta memori di domain `decisions`.
-:::
+## Tempat audio disimpan
 
-## Di mana rapat muncul
-
-| Permukaan              | Isinya                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------- |
-| `/meetings`            | Daftar rapat, dengan jumlah item tindakan dan keputusan                               |
-| `/meetings/record`     | HUD perekaman langsung: catatan Anda di satu sisi, transkrip yang mengalir di sisi lain |
-| `/meetings/:meetingId` | Detail rapat: tab Catatan, Transkrip, Item tindakan dan Keputusan                     |
-| Pengaturan → Ruang kerja → Rapat | Templat catatan dan profil suara tersimpan untuk ruang kerja ini             |
-
-## Dukungan platform
-
-Penangkapan tidak memerlukan driver di ketiga platform desktop (tap Core Audio di
-macOS, WASAPI di Windows, PipeWire di Linux).
-
-**Klien web juga merekam**, yang bisa tersembunyi oleh kerangka desktop di sisa
-halaman ini: peramban mengambil mikrofon Anda melalui `getUserMedia` dan audio
-rapat melalui `getDisplayMedia` (berbagi layar), menurunkan sampelnya ke
-PCM16 16 kHz dan mengalirkannya ke host yang sama. Ada tiga catatan di sana:
-
-- Permukaan yang dibagikan **harus** membawa trek audio. Berbagi layar penuh di
-  Safari, Firefox dan macOS tidak menghasilkan trek itu dan perekaman menolak
-  dimulai.
-- Tidak ada AEC3 native. Pembatalan gema milik peramban diminta pada mikrofon;
-  filter gema teks di sisi host tetap berjalan. HUD menampilkan pengukur level
-  masukan yang digerakkan oleh PCM mikrofon.
-- Jalankan ulang ringkasan dan batalkan pemrosesan hanya tersedia di desktop.
-
-Tindakan **Gabung dan rekam** di kalender hanya tersedia di desktop dan
-melaporkan hal itu secara terang-terangan di web, meskipun alur perekaman di
-layar rapat sendiri berfungsi di sana.
-
-:::caution[Menghapus rapat meninggalkan audionya]
-Menghapus rapat hanya menghapus baris basis datanya. Direktori audio per kanal
-yang disimpan `<dataDir>/meetings/<meetingId>/` tidak pernah dibersihkan — tidak
-ada kebijakan retensi, batas ukuran, atau penyapuan GC untuknya. Merebut kembali
-disk itu adalah pekerjaan manual di host server.
-:::
+Audio yang direkam tersimpan di host server di bawah `<dataDir>/meetings/<meetingId>/`, yang diputar oleh bilah pemutaran rapat. Tidak ada batas retensi; mengosongkan disk itu adalah pekerjaan manual di host.
 
 ## Lihat juga
 
+- [Rekam dan ringkas rapat](/id-ID/panduan-pengguna/panduan-praktis/rekam-rapat/)
 - [Kalender dan penjadwalan](/id-ID/panduan-pengguna/konsep/kalender/): rekam rapat langsung dari acara kalender
 - [Pipeline dan otomatisasi](/id-ID/panduan-pengguna/konsep/pipeline/): mesin di balik `meeting_summary`
-- [Tiket dan delegasi](/id-ID/panduan-pengguna/konsep/tiket/): tautkan item tindakan rapat ke tiket
-- [Peristiwa domain](/id-ID/panduan-pengguna/konsep/peristiwa-domain/): `MeetingRecordingStopped` dan `MeetingStartingSoon`
-- [Rekam dan ringkas rapat](/id-ID/panduan-pengguna/panduan-praktis/rekam-rapat/)
+- [Tiket dan delegasi](/id-ID/panduan-pengguna/konsep/tiket/): ubah item tindakan rapat menjadi tiket

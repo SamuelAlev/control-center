@@ -2,146 +2,58 @@
 title: Monitorar execuções de pipeline
 description: Percorra a fila de execuções, leia o grafo e o painel de etapa de uma execução e recupere uma etapa com falha ou travada.
 slug: pt-BR/manual/guias/monitorar-pipelines
-sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
+sourceHash: 5a075274547e61600db20798be85b15659850540
 ---
 
-Esta página cobre tudo o que acontece depois que uma execução começa:
-encontrá-la, ler o que cada etapa fez e fazer uma execução com falha voltar a
-andar. Para iniciar uma, consulte
-[Executar um pipeline manualmente](/pt-BR/manual/guias/executar-pipeline/).
+Para iniciar uma execução, veja [Executar um pipeline manualmente](/pt-BR/manual/guias/executar-pipeline/).
 
 ## Encontrar uma execução
 
-1. Clique em **Pipelines** na barra lateral do espaço de trabalho. A tela é a
-   fila de execuções do espaço de trabalho — todas as execuções, da mais
-   recente para a mais antiga.
-2. Use a coluna à esquerda para filtrar. São exatamente três filtros, cada um
-   com uma contagem ao vivo: **Todos**, **Running**, **Failed**.
-3. Percorra a tabela com <kbd>↑</kbd>/<kbd>↓</kbd> (ou <kbd>j</kbd>/<kbd>k</kbd>)
-   e pressione <kbd>Enter</kbd> para abrir a execução em foco. Clicar em uma
-   linha faz o mesmo.
+1. Clique em **Pipelines** na barra lateral do espaço de trabalho. Ela lista todas as execuções do espaço de trabalho, da mais recente para a mais antiga.
+2. Filtre com **Tudo**, **Em execução** ou **Falhou** na barra lateral esquerda.
+3. Percorra a tabela com <kbd>↑</kbd>/<kbd>↓</kbd> (ou <kbd>j</kbd>/<kbd>k</kbd>) e pressione <kbd>Enter</kbd> para abrir a execução em foco, ou clique em uma linha.
 
-Cada linha mostra um glifo de como a execução começou (play para a execução
-manual; um glifo de arquivo para uma vigilância do grafo de código; caso
-contrário, o gatilho automático). A dica de ferramenta nomeia o gatilho —
-**Manual**, **PR publicada**, **Alteração de ficheiro**, e assim por diante — e,
-em uma execução de vigilância, quais arquivos mudaram. Depois vêm o nome do
-pipeline, um selo de status, a duração ativa (ou a posição na fila, no caso de
-uma execução `queued`) e há quanto tempo esta tentativa começou. A duração ativa
-exclui os intervalos ociosos de parada e reinício, portanto não é o tempo
-decorrido no relógio.
+Passe o cursor sobre o ícone à esquerda de uma linha para ver o que iniciou a execução. Uma execução na fila mostra a sua posição na fila em vez de uma duração.
 
-Não há filtro para execuções concluídas, suspensas ou canceladas, nem filtro por
-modelo, nem janela de tempo, nem visão de histórico de execuções por modelo.
-Comparar execuções de um mesmo modelo significa percorrer a fila procurando o
-nome dele.
+## Ler a execução
 
-## Ler o detalhe da execução
+O topo da página de uma execução mostra a hora de início, a duração ativa, o progresso das etapas ("3 de 7 etapas"), a etapa em que ela falhou e o motivo, além de **Tentar novamente** e **Excluir**. Depois que uma execução foi tentada novamente, o botão de relógio ao lado deles lista as suas tentativas; escolha uma para ver a execução como ela ficou naquela tentativa, e **Última tentativa** para voltar.
 
-A página de uma execução tem duas partes empilhadas.
+Abaixo dele, o grafo mostra o status e a duração de cada etapa, e quanto os agentes dela custaram até agora. Selecione uma etapa para abrir o painel dela:
 
-**A faixa de metadados** traz o horário de início, a duração ativa, o progresso das etapas (“3 de 7 etapas”), um resumo da falha nomeando a etapa que quebrou e por quê, e as ações **Tentar novamente** e **Excluir**. Depois que uma execução é tentada de novo, o botão de relógio ao lado lista as tentativas dela, da mais recente para a mais antiga, cada uma com como terminou, quando começou e por quanto tempo esteve ativa. Escolha uma tentativa anterior para ver a página como ela a deixou: cada etapa mostra a execução da etapa que pertencia a ela, uma etapa que só foi alcançada por uma tentativa posterior não é desenhada como executada, e os custos ficam ocultos. **Última tentativa** volta para a execução como ela está. Tentativas feitas antes de este registro existir não aparecem na lista.
+- Um destaque **Erro** quando ela falhou, ou **Skipped** com o motivo.
+- **Iniciado**, **Concluído**, **Duração** e, após uma nova tentativa, **Tentativas anteriores**.
+- **Entrada** e **Saída**. Em uma etapa de agente, **Saída** é o que o agente enviou com `submit_output`; em uma etapa bash, é o stdout do script.
+- **Atividade do agente**: um cartão por execução de agente, com o status, o custo e uma transcrição ao vivo do raciocínio, das chamadas de ferramentas e das respostas.
 
-**O canvas do grafo** desenha o modelo com o status e a duração ao vivo de cada nó. Um nó cuja etapa acionou agentes também mostra o custo deles até agora, e o valor muda enquanto a etapa roda. Selecionar um nó abre o painel dessa etapa, que lista as tentativas anteriores de uma etapa que passou por uma nova tentativa.
-
-### Status de execução e de etapa
-
-| Status        | Significado                                   |
-| ------------- | --------------------------------------------- |
-| **Pending**   | Criada, ainda não iniciada                    |
-| **Na fila**   | Admitida mas retida: o limite de execuções paralelas deste modelo está cheio; ainda não há linhas de etapa |
-| **Running**   | Em execução                                   |
-| **Suspended** | Aguardando algo externo — normal, não travada |
-| **Completed** | Terminada com sucesso                         |
-| **Failed**    | Terminada com um erro                         |
-| **Cancelled** | Interrompida por um usuário ou pelo sistema   |
-
-As etapas têm esses status menos **Na fila**, mais **Skipped**, para um ramo que
-um roteador não seguiu (e seus descendentes, agora inalcançáveis).
-
-**Suspended** é onde uma etapa de agente passa a maior parte da vida: um agente
-despachado ou um portão de aprovação segura a etapa até que o trabalho dele
-chegue. Duas salvaguardas do motor fazem a execução inteira falhar em vez de
-retomá-la: uma etapa suspensa por mais de 24 horas (`extras.awaitApproval` — o
-corpo `orchestration.awaitApproval` — está isenta; `human.gate` não) e uma etapa
-não idempotente que estava em andamento quando o servidor parou.
-
-Uma etapa **Pursue a goal** também está isenta do limite de segurança de 24 horas: ela continua suspensa enquanto o objetivo trabalha, e a página dela leva ao objetivo. Uma execução inteira também pode ficar **Suspended** porque a orquestração dela atingiu o teto de custo; a página da execução então mostra quanto foi gasto do teto e, para quem pediu a execução, **Aumentar limite**.
-
-## Inspecionar uma etapa
-
-Selecione um nó no canvas. O painel de etapa mostra, em ordem:
-
-- Um destaque **Erro** quando a etapa falhou, ou um destaque **Ignorado** com o
-  motivo quando ela foi ignorada.
-- **Iniciado**, **Concluído** e a duração.
-- **Ramo** — o índice do ramo, para ramos paralelos.
-- **Ver conversa** — salta para a conversa em que a etapa foi executada. As
-  conversas de pipeline ficam ocultas na barra lateral, então este é o único
-  caminho para entrar.
-- **Entrada** e **Saída**, como JSON recolhível.
-- **Atividade do agente** — um cartão por execução de agente que a etapa
-  despachou, com status, resumo, duração e custo.
-
-Para uma etapa de agente, a **Saída** é o payload estruturado que o agente
-enviou com `submit_output`, e não o texto dele. O rastro de raciocínio fica em
-**Atividade do agente** e na conversa por trás de **Ver conversa**.
-
-Para uma etapa bash, a **Saída** é o stdout aparado que o script gravou ao sair
-com código 0. Uma saída diferente de zero faz a etapa falhar, com o trecho final
-do stderr como mensagem de erro.
+**Suspended** é normal: uma etapa de agente ou um portão de aprovação espera ali até que o trabalho dela seja concluído. Uma etapa suspensa por mais de 24 horas faz a execução falhar, exceto uma aprovação de orquestração ou uma etapa **Pursue a goal**, que aponta para o objetivo dela com **Abrir objetivo**. Uma execução retida no limite de custo da orquestração mostra quanto gastou; a pessoa em cujo nome ela age pode pressionar **Aumentar limite**. Veja [Etapas do pipeline](/pt-BR/manual/referencia/etapas-de-pipeline/) para todos os status que uma etapa pode assumir.
 
 ## Recuperar uma execução com falha
 
-1. Leia o resumo da falha na faixa de metadados; ele nomeia a etapa que falhou.
-   O destaque **Erro** do painel de etapa traz a mensagem.
-2. Confira a **Entrada** da etapa — uma chave de estado ausente ou escrita
-   errada é a causa mais comum. Uma etapa prompt-agent falha de imediato e
-   nomeia os marcadores não resolvidos; uma etapa bash os renderiza como strings
-   vazias e executa assim mesmo, o que costuma aparecer uma etapa depois.
-3. Para uma etapa de agente, abra **Ver conversa** e leia o que o agente de fato
-   fez.
-4. Pressione **Tentar novamente** na faixa de metadados. Etapas concluídas e ignoradas mantêm suas saídas; todo o resto é excluído e executado de novo, e a execução volta ao status Running. O relógio de duração reinicia nesta tentativa, e a tentativa que você repetiu continua no menu de tentativas.
+1. Leia a falha na página da execução e o destaque **Erro** da etapa.
+2. Confira a **Entrada** da etapa. Uma chave de estado ausente ou escrita errada é a causa mais comum: uma etapa de prompt falha e nomeia os marcadores não resolvidos; uma etapa bash é executada com eles vazios.
+3. Em uma etapa de agente, leia a **Atividade do agente** dela.
+4. Corrija o pipeline se for preciso e, em seguida, pressione **Tentar novamente**. As etapas concluídas e ignoradas mantêm as suas saídas; as demais são executadas de novo.
 
-Causas comuns que vale conferir primeiro:
+**Tentar novamente** aparece apenas em uma execução com falha ou cancelada. Causas comuns:
 
-- **Tempo limite** — a etapa excedeu o **Tempo limite (ms)**. Lembre que o campo
-  está em milissegundos.
-- **Erro de script** — o comando bash saiu com código diferente de zero, ou
-  `bash` não está no `PATH` do host do servidor.
-- **Validação de esquema** — o payload `submit_output` do agente não satisfez o
-  esquema de saída da etapa.
-- **Marcador não resolvido** — um `{{key}}` referenciado por uma etapa
-  prompt-agent nunca foi gravado a montante. O erro nomeia todas as chaves não
-  resolvidas.
-- **Corpo não registrado** — uma etapa cuja chave de corpo não está registrada
-  avisa no carregamento do modelo e depois simplesmente nunca é executada.
+- **Tempo limite**: a etapa excedeu o seu **Tempo limite (ms)**, que é expresso em milissegundos.
+- **Erro de script**: o comando bash saiu com código diferente de zero, ou `bash` não está no `PATH` do servidor.
+- **Validação de esquema**: a saída do agente não correspondeu ao **Esquema de saída (JSON)** da etapa.
+- **Sem espaço**: uma etapa de agente não tinha espaço para trabalhar; adicione um nó **Open conversation** antes dela.
 
-:::caution[Tentar novamente só funciona em uma execução com falha ou cancelada]
-O botão **Tentar novamente** só aparece quando a execução está `failed` ou
-`cancelled`. Para qualquer outro status, o motor responde imediatamente.
-:::
+## Parar uma execução
 
-## Interromper uma etapa travada
-
-Selecione a etapa em execução e pressione o botão **Encerrar em execução** no
-cabeçalho do painel de etapa. Isso mata o processo da etapa, marca a etapa como
-falha e, com isso, faz a execução inteira falhar — cada ramo irmão aberto é
-encerrado junto com ela.
-
-Não há controle de cancelar execução nesta tela. `pipeline.cancel` existe como
-operação RPC e o motor a implementa, mas nada na interface de pipelines a chama;
-**Encerrar em execução** em uma etapa, ou **Excluir** na execução, são os únicos
-gestos de parada disponíveis.
+Não há botão de cancelar. Selecione a etapa em execução e pressione **Encerrar em execução** no painel dela: a etapa falha, e a execução também. **Excluir** remove a execução.
 
 ## Acompanhar o custo
 
-O custo é informado por etapa, no nó da etapa no grafo e em cada cartão abaixo de **Atividade do agente**. O valor de uma etapa abrange todas as tentativas dela. Não há total da execução na página de detalhe nem coluna de custo na fila de execuções, então comparar o custo de duas execuções significa somar as etapas delas.
+Cada etapa no grafo mostra o seu custo, incluindo as novas tentativas, e cada cartão de **Atividade do agente** mostra o custo da execução dele. A tabela de execuções não tem coluna de custo.
 
 ## Guias relacionados
 
 - [Executar um pipeline manualmente](/pt-BR/manual/guias/executar-pipeline/)
-- [Criar um modelo de pipeline](/pt-BR/manual/guias/criar-pipeline/)
+- [Criar um pipeline](/pt-BR/manual/guias/criar-pipeline/)
 - [Gerenciar custos](/pt-BR/manual/guias/gerenciar-custos/)
 - [Tipos de etapa de pipeline](/pt-BR/manual/referencia/etapas-de-pipeline/)
 

@@ -660,47 +660,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get guardrailProbeSource => 'المصدر:';
 
   @override
-  String get guardrailAdapterMatrix => 'أين تُفرض القواعد';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      'مرجع صريح: أين يُرصد كل تأثير فعليًا، لكل مشغّل وكلاء. هذا يوثّق الواقع وليس ضمانًا — فالتأثيرات التي ينفذها المشغّل خارج النطاق لا يمكن اعتراضها.';
-
-  @override
-  String get guardrailEffectColumn => 'التأثير';
-
-  @override
   String get guardrailAdapterHarness => 'الإطار المضمّن';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => 'الحد الأدنى للبيئة المعزولة';
-
-  @override
-  String get guardrailEnforcementPolicyGate => 'بوابة السياسة';
-
-  @override
-  String get guardrailEnforcementSandbox => 'البيئة المعزولة فقط';
-
-  @override
-  String get guardrailEnforcementNone => 'غير قابل للفرض';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp =>
-      'يُفحص قرار الإذن قبل تنفيذ التأثير ويمكنه منعه.';
-
-  @override
-  String get guardrailEnforcementSandboxHelp =>
-      'البيئة المعزولة وحدها تقيّده؛ ولا يُرجَع إلى قاعدة الإذن.';
-
-  @override
-  String get guardrailEnforcementNoneHelp =>
-      'القرار استشاري فقط — لا يمكن اعتراضه هنا.';
 
   @override
   String get obsStatCost => 'التكلفة';
@@ -1829,8 +1792,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deletePipelineRun => 'حذف تشغيل خط الأنابيب';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return 'هل تريد حذف هذا التشغيل من \"$template\"؟ لا يمكن التراجع عن هذا.';
+  String deletePipelineRunConfirm(String pipeline) {
+    return 'هل تريد حذف هذا التشغيل من \"$pipeline\"؟ لا يمكن التراجع عن هذا.';
   }
 
   @override
@@ -1874,9 +1837,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return 'تمت فهرسة $count من الرموز';
   }
-
-  @override
-  String get nodeConfigAdvanced => 'متقدم';
 
   @override
   String get nodeConfigReducer => 'المخفِّض';
@@ -2052,9 +2012,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => 'خط الأنابيب';
-
-  @override
-  String get activityTargetTemplate => 'القالب';
 
   @override
   String get activityTargetProvider => 'المزوّد';
@@ -4317,6 +4274,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return 'تم حل سلسلتك في $location ضمن طلب السحب $pullRequest.';
+  }
+
+  @override
   String get notificationGroupAgents => 'الوكلاء';
 
   @override
@@ -4453,9 +4418,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => 'فتح في';
-
-  @override
-  String get prMenuEditors => 'المحررات';
 
   @override
   String get prMenuCopyPrompt => 'كتعليمات';
@@ -5601,19 +5563,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationSoundChime => 'رنين';
 
   @override
-  String get notificationSoundPop => 'بوب';
+  String get notificationSoundSoftPing => 'بينغ ناعم';
 
   @override
   String get notificationSoundDing => 'دينغ';
 
   @override
-  String get notificationSoundWhoosh => 'ووش';
+  String get notificationSoundBell => 'جرس';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros (ناعم)';
+  String get notificationSoundDeskBell => 'جرس المكتب';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros (حاد)';
+  String get notificationSoundMessageLanded => 'وصول الرسالة';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5895,17 +5860,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'فعّل خط أنابيب وشغّل التشغيل اليدوي في محرره ليمكن إطلاقه من هنا.';
 
   @override
-  String get pipelineRunManageTemplates => 'إدارة خطوط الأنابيب';
-
-  @override
-  String get pipelineRunSettingsTitle => 'تشغيل يدوي';
-
-  @override
-  String get pipelineRunSettingsAllow => 'السماح بالتشغيل اليدوي';
-
-  @override
-  String get pipelineRunSettingsAllowHelp =>
-      'أظهر خط الأنابيب هذا في صفحة التشغيل ليمكن بدؤه يدويًا.';
+  String get pipelineRunManagePipelines => 'إدارة خطوط الأنابيب';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => 'التزامن';
@@ -5981,10 +5936,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pipelineInputTypeSelect => 'قائمة اختيار';
 
   @override
-  String get pipelinesEmpty => 'لا تشغيلات لخطوط الأنابيب بعد';
+  String get pipelineRunsEmpty => 'لا تشغيلات لخطوط الأنابيب بعد';
 
   @override
-  String get pipelinesEmptyHint => 'انقر على «تشغيل خط أنابيب» لبدء واحد.';
+  String get pipelineRunsEmptyHint => 'انقر على «تشغيل خط أنابيب» لبدء واحد.';
 
   @override
   String get pipelinesNoSteps => 'لا خطوات مسجلة بعد';
@@ -6309,35 +6264,56 @@ class AppLocalizationsAr extends AppLocalizations {
   String get teamHasLeaderTooltip => 'له قائد';
 
   @override
-  String get pipelineTemplatesNav => 'قوالب خطوط الأنابيب';
+  String get pipelinesNav => 'خطوط الأنابيب';
 
   @override
-  String get pipelineTemplatesTitle => 'قوالب خطوط الأنابيب';
+  String get pipelinesTitle => 'خطوط الأنابيب';
 
   @override
-  String get pipelineTemplatesSubtitle =>
+  String get pipelinesSubtitle =>
       'محرر سحب وإفلات لخطوط الأنابيب التي تنسّق وكلاءك.';
 
   @override
-  String get pipelineTemplatesNew => 'قالب جديد';
+  String get pipelinesNew => 'خط أنابيب جديد';
 
   @override
-  String get pipelineTemplatesEmpty =>
-      'لا قوالب خطوط أنابيب بعد. أنشئ واحدًا للبدء.';
+  String get pipelinesEmpty => 'لا خطوط أنابيب بعد. أنشئ واحدًا للبدء.';
 
   @override
-  String get pipelineTemplateBuiltInBadge => 'مدمج';
+  String get pipelineBuiltInBadge => 'مدمج';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => 'حذف القالب؟';
+  String get pipelineDuplicate => 'تكرار';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return 'هل تريد حذف قالب خط الأنابيب ⁨$name⁩؟ لا يمكن التراجع عن هذا.';
+  String pipelineCopyName(String name) {
+    return '$name (نسخة)';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle =>
+  String get pipelineMoreActions => 'مزيد من الإجراءات';
+
+  @override
+  String get pipelineReadOnlyNotice =>
+      'خطوط الأنابيب المدمجة للقراءة فقط. انسخ هذا خط الأنابيب لإجراء تغييرات.';
+
+  @override
+  String get pipelineAlwaysOn =>
+      'مفعّل دائمًا. تعتمد ميزات أخرى على خط الأنابيب هذا.';
+
+  @override
+  String get pipelineTriggerLabel => 'المشغّل';
+
+  @override
+  String get pipelineDeleteConfirmTitle => 'حذف خط الأنابيب؟';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return 'هل تريد حذف خط الأنابيب ⁨$name⁩؟ لا يمكن التراجع عن هذا.';
+  }
+
+  @override
+  String get pipelineEditorSubtitle =>
       'اسحب أنواع العقد من الشريط الجانبي إلى اللوحة، ثم اربطها معًا.';
 
   @override
@@ -6389,10 +6365,122 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nodeConfigTitle => 'إعدادات العقدة';
 
   @override
-  String get nodeConfigKind => 'النوع';
+  String get nodeConfigLabel => 'التسمية';
 
   @override
-  String get nodeConfigLabel => 'التسمية';
+  String get nodeSectionSubPipeline => 'خط أنابيب فرعي';
+
+  @override
+  String get nodeConfigCallPipeline => 'خط الأنابيب المراد تشغيله';
+
+  @override
+  String get nodeConfigCallPipelineHint => 'اختر خط أنابيب…';
+
+  @override
+  String get nodeConfigCallPipelineMissing =>
+      'تحتاج هذه الخطوة إلى خط أنابيب لتشغيله.';
+
+  @override
+  String get nodeConfigCallNoPipeline => 'لم يُختر خط أنابيب';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      'ما يبدأ به خط الأنابيب. اكتب قيمة، أو عنصرًا نائبًا بين قوسين مزدوجين لتمرير قيمة من هذا التشغيل. العنصر النائب وحده يمرر القيمة كما هي، فتبقى القائمة قائمة. وتتقدم هذه القيم على مفاتيح الإدخال التي تحمل الاسم نفسه.';
+
+  @override
+  String get nodeConfigCallInputName => 'اسم المدخل';
+
+  @override
+  String get nodeConfigCallInputValue => 'القيمة';
+
+  @override
+  String get nodeSectionTask => 'الوكيل والموجّه';
+
+  @override
+  String get nodeSectionGoal => 'الميزانية والعقد';
+
+  @override
+  String get nodeSectionData => 'المدخلات والإخراج';
+
+  @override
+  String get nodeSectionFlow => 'متى يعمل';
+
+  @override
+  String get nodeSectionFailure => 'المهلة والمحاولات';
+
+  @override
+  String get nodeSectionOutputRules => 'قواعد الإخراج';
+
+  @override
+  String get nodeSectionRetention => 'الاحتفاظ';
+
+  @override
+  String get nodeSectionFilter => 'التصفية';
+
+  @override
+  String get triggerSectionTiming => 'التوقيت';
+
+  @override
+  String get triggerSectionEndpoint => 'نقطة النهاية';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '$count مُعدّ';
+  }
+
+  @override
+  String get nodeConfigStartWhen => 'البدء عند';
+
+  @override
+  String get nodeConfigStartWhenAny => 'انتهاء أي خطوة واردة';
+
+  @override
+  String get nodeConfigStartWhenAll => 'انتهاء كل الخطوات الواردة';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return 'مفتوحة بواسطة $node';
+  }
+
+  @override
+  String get nodeConfigRoomHint => 'اختر مساحة…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      'مكان عمل وكلاء هذه العقدة: المساحة التي تفتحها عقدة Open conversation للتشغيل، أو مساحة موجودة.';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      'تحتاج هذه العقدة إلى مساحة. أضف عقدة Open conversation قبلها، أو اختر مساحة موجودة.';
+
+  @override
+  String get nodeSectionNotification => 'الإشعار';
+
+  @override
+  String get nodeConfigNotifyTitle => 'العنوان';
+
+  @override
+  String get nodeConfigNotifyTitleHint => 'اكتمل المسار';
+
+  @override
+  String get nodeConfigNotifyMessage => 'الرسالة';
+
+  @override
+  String get nodeSectionLoop => 'حلقة';
+
+  @override
+  String get nodeConfigLoopList => 'القائمة المراد التكرار عليها';
+
+  @override
+  String get nodeConfigLoopListHelp =>
+      'مفتاح الحالة الذي يحتوي على القائمة. تُشغّل العقدة الوكيل مرة واحدة لكل عنصر.';
+
+  @override
+  String get nodeConfigLoopItem => 'اسم العنصر';
+
+  @override
+  String get nodeConfigLoopItemHelp =>
+      'الاسم الذي يحمله كل عنصر داخل الموجّه، كعنصر نائب بأقواس مزدوجة. اتركه فارغًا لاستخدام item.';
 
   @override
   String get nodeConfigAgent => 'الوكيل';
@@ -6464,6 +6552,93 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nodeConfigOutputKey => 'مفتاح الإخراج';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return 'تقرأها الخطوات اللاحقة بالشكل $reference.';
+  }
+
+  @override
+  String get variableInsert => 'إدراج متغير';
+
+  @override
+  String get variableNoMatch => 'لا يطابق أي متغير';
+
+  @override
+  String get variableSourceStep => 'مخرجات الخطوات';
+
+  @override
+  String get variableSourceInput => 'مدخلات التشغيل';
+
+  @override
+  String get variableSourceTrigger => 'المشغّل';
+
+  @override
+  String get variableSourceRun => 'كل تشغيل';
+
+  @override
+  String get variableSourceLoop => 'هذه الحلقة';
+
+  @override
+  String variableFromStep(String step) {
+    return 'كتبتها الخطوة $step';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return 'أرسلها المشغّل $trigger';
+  }
+
+  @override
+  String get variableFromTriggerAny => 'أرسلها المشغّل';
+
+  @override
+  String variableFromInput(String input) {
+    return 'مدخل التشغيل $input، يُملأ للتشغيل اليدوي';
+  }
+
+  @override
+  String get variableFromRun => 'تُعيَّن لكل تشغيل';
+
+  @override
+  String get variableFromLoop => 'العنصر الذي تعمل عليه هذه الحلقة حاليًا';
+
+  @override
+  String get variableMayBeMissing =>
+      'ليس كل تشغيل يحتويها. تُقرأ فارغة عند غيابها.';
+
+  @override
+  String get variableUnknown =>
+      'لا توفرها أي خطوة قبل هذه الخطوة. تُقرأ فارغة.';
+
+  @override
+  String get variableUnverified =>
+      'غير مدرجة لهذه الخطوة. تُقرأ فارغة ما لم يرسلها المشغّل.';
+
+  @override
+  String variableNotUpstream(String step) {
+    return 'الخطوة $step تكتبها، لكنها لا تعمل قبل هذه الخطوة. صِل تلك الخطوة في المسار الأعلى.';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return 'غير متاحة هنا: $names';
+  }
+
+  @override
+  String get variableTypeText => 'نص';
+
+  @override
+  String get variableTypeNumber => 'رقم';
+
+  @override
+  String get variableTypeBoolean => 'صحيح أو خطأ';
+
+  @override
+  String get variableTypeList => 'قائمة';
+
+  @override
+  String get variableTypeObject => 'كائن';
+
+  @override
   String get nodeConfigPrompt => 'قالب الموجّه';
 
   @override
@@ -6476,9 +6651,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       'يعمل عبر ⁨bash -c⁩ داخل عزل نظام التشغيل. يحمل ⁨GH_TOKEN⁩ و⁨GITHUB_TOKEN⁩ رمزًا للقراءة فقط للمستودع المرتبط. تُقتبس العناصر النائبة وتُستبدل قبل التنفيذ.';
-
-  @override
-  String get nodeConfigRouteKeys => 'مفاتيح التوجيه';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6572,9 +6744,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get syncHealthTitle => 'سلامة المزامنة';
-
-  @override
-  String get syncHealthNoConfigs => 'لا اتصالات مزامنة بعد';
 
   @override
   String get syncHealthNeverSynced => 'لم تتم المزامنة قط';
@@ -7304,6 +7473,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => 'شخص ما';
+
+  @override
+  String get prHiddenCommentAbuse =>
+      'تم وضع علامة على هذا التعليق بوصفه إساءة.';
+
+  @override
+  String get prHiddenCommentOffTopic =>
+      'تم وضع علامة على هذا التعليق بوصفه خارج الموضوع.';
+
+  @override
+  String get prHiddenCommentOutdated =>
+      'تم وضع علامة على هذا التعليق بوصفه قديمًا.';
+
+  @override
+  String get prHiddenCommentResolved =>
+      'تم وضع علامة على هذا التعليق بوصفه محلولًا.';
+
+  @override
+  String get prHiddenCommentDuplicate =>
+      'تم وضع علامة على هذا التعليق بوصفه مكررًا.';
+
+  @override
+  String get prHiddenCommentSpam =>
+      'تم وضع علامة على هذا التعليق بوصفه بريدًا مزعجًا.';
+
+  @override
+  String get prHiddenCommentLowQuality =>
+      'تم وضع علامة على هذا التعليق بوصفه منخفض الجودة.';
+
+  @override
+  String get prHiddenCommentOther =>
+      'تم وضع علامة على هذا التعليق بوصفه مخفيًا.';
+
+  @override
+  String get prHiddenCommentShow => 'إظهار التعليق';
+
+  @override
+  String get prHiddenCommentHide => 'إخفاء التعليق';
 
   @override
   String updatedAgo(String age) {
@@ -13754,9 +13961,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'النطاق الأضيق يغلب الأوسع. القواعد المضبوطة هنا تُطبَّق فوق ما هو موروث.';
 
   @override
-  String get guardrailSetHere => 'مضبوط هنا';
-
-  @override
   String get guardrailClearAllHere => 'مسح الكل';
 
   @override
@@ -13939,9 +14143,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => 'الذاكرة المقيمة';
-
-  @override
-  String get installedLabel => 'مثبّت';
 
   @override
   String get notInstalledLabel => 'غير مثبّت';
@@ -14971,7 +15172,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupScheduledExplainer =>
-      'نسخ يحفظها مسار النسخ الاحتياطي لكل مساحة عمل. اضبط الجدول ومدة الاحتفاظ في قالب المسار.';
+      'نسخ يحفظها مسار النسخ الاحتياطي لكل مساحة عمل. اضبط الجدول ومدة الاحتفاظ في خط الأنابيب نفسه.';
 
   @override
   String get backupScheduledNone => 'لا توجد نسخ احتياطية بعد';
@@ -15421,13 +15622,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return 'تعذّر بدء حل التعارضات: $error';
   }
-
-  @override
-  String get settingsLinks => 'الروابط';
-
-  @override
-  String get linksSettingsDescription =>
-      'اختر أين تُفتح الروابط القادمة من خارج Control Center، مثل طلب سحب تفتحه من GitHub.';
 
   @override
   String get repoLinkRememberedTitle => 'مساحات العمل المحفوظة';
@@ -16878,6 +17072,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get guardrailClassHostExecution => 'تشغيل الأوامر على المضيف';
 
   @override
+  String get guardrailClassControlPlaneWrite =>
+      'تغيير المساحات والمحادثات وعمليات التشغيل';
+
+  @override
+  String get guardrailClassControlPlaneDelete =>
+      'حذف المساحات وخطوط الأنابيب وعمليات التشغيل';
+
+  @override
+  String get guardrailClassAutomationChange =>
+      'تغيير خطوط الأنابيب والمشغّلات والجداول الزمنية';
+
+  @override
+  String get guardrailClassRunStart =>
+      'بدء عمليات تشغيل في مساحات وخطوط أنابيب أخرى';
+
+  @override
+  String get guardrailAlwaysAsks => 'يسأل شخصًا دائمًا';
+
+  @override
   String get environmentUrls => 'عناوين URL';
 
   @override
@@ -17510,18 +17723,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get connectFactMode => 'تطبيقات تسجيل الدخول';
-
-  @override
-  String get connectFactHealth => 'الحالة';
-
-  @override
-  String get connectFactEpoch => 'إصدار الإعداد';
-
-  @override
-  String get connectHealthOff => 'غير مستخدم';
-
-  @override
-  String get connectHealthOk => 'يعمل';
 
   @override
   String get connectHealthDown => 'لا يعمل';
@@ -19627,19 +19828,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'يستطيع الوكلاء كتابة سكربت قصير يستدعي أدواتهم بدلًا من استدعائها واحدةً تلو الأخرى.';
 
   @override
-  String get codeModeStatusLabel => 'الحالة';
-
-  @override
-  String get codeModeFactAvailability => 'على هذا الخادم';
-
-  @override
-  String get codeModeAvailable => 'متاح';
-
-  @override
   String get codeModeUnavailable => 'غير متاح';
-
-  @override
-  String get codeModeFactRunner => 'المُشغِّل';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -23280,13 +23469,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reviewFindingReply => 'رد';
 
   @override
-  String get settingsUserGeneral => 'عام';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      'خلاصة الأخبار والمكان الذي تُفتح فيه الروابط القادمة من خارج Control Center.';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -23428,4 +23610,306 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsSearchClear => 'مسح البحث';
+
+  @override
+  String get scmMenuPull => 'السحب';
+
+  @override
+  String get scmMenuPush => 'الدفع';
+
+  @override
+  String get scmMenuFetch => 'الجلب';
+
+  @override
+  String get scmMenuCommitStaged => 'إيداع المُدرَج';
+
+  @override
+  String get scmMenuCommitAll => 'إيداع الكل';
+
+  @override
+  String get scmMenuUndoLastCommit => 'التراجع عن آخر إيداع';
+
+  @override
+  String get scmMenuAmend => 'تعديل الإيداع';
+
+  @override
+  String get scmMenuAmendStaged => 'تعديل الإيداع بالمُدرَج';
+
+  @override
+  String get scmMenuAmendAll => 'تعديل الإيداع بكل التغييرات';
+
+  @override
+  String get scmMenuCopyPatch => 'نسخ كملف تصحيح';
+
+  @override
+  String get scmMenuPullPush => 'سحب ودفع';
+
+  @override
+  String get scmMenuSync => 'مزامنة';
+
+  @override
+  String get scmMenuPullRebase => 'سحب (إعادة تأسيس)';
+
+  @override
+  String get scmMenuFetchPrune => 'جلب (تشذيب)';
+
+  @override
+  String get scmMenuBranch => 'فرع';
+
+  @override
+  String get scmMenuMerge => 'دمج…';
+
+  @override
+  String get scmMenuRebase => 'إعادة تأسيس…';
+
+  @override
+  String get scmMenuCreate => 'إنشاء…';
+
+  @override
+  String get scmMenuRename => 'إعادة تسمية…';
+
+  @override
+  String get scmMenuDelete => 'حذف…';
+
+  @override
+  String get scmMenuDeleteRemote => 'حذف من البعيد…';
+
+  @override
+  String get scmMenuStash => 'تخزين مؤقت';
+
+  @override
+  String get scmMenuStashUntracked => 'تخزين مؤقت (مع غير المتعقَّبة)';
+
+  @override
+  String get scmMenuStashStaged => 'تخزين المُدرَج مؤقتًا';
+
+  @override
+  String get scmMenuStashApplyLatest => 'تطبيق الأحدث';
+
+  @override
+  String get scmMenuStashApply => 'تطبيق…';
+
+  @override
+  String get scmMenuStashPopLatest => 'استرجاع الأحدث';
+
+  @override
+  String get scmMenuStashPop => 'استرجاع…';
+
+  @override
+  String get scmMenuStashDrop => 'حذف…';
+
+  @override
+  String get scmMenuStashDropAll => 'حذف الكل…';
+
+  @override
+  String get scmPickMergeBranch => 'اختر فرعًا للدمج';
+
+  @override
+  String get scmPickRebaseBranch => 'اختر فرعًا لإعادة التأسيس عليه';
+
+  @override
+  String get scmRenameBranchTitle => 'إعادة تسمية الفرع';
+
+  @override
+  String get scmPickDeleteBranch => 'اختر فرعًا للحذف';
+
+  @override
+  String get scmPickDeleteRemoteBranch => 'اختر فرعًا بعيدًا للحذف';
+
+  @override
+  String get scmCreateTagTitle => 'إنشاء وسم';
+
+  @override
+  String get scmTagName => 'اسم الوسم';
+
+  @override
+  String get scmTagMessage => 'الرسالة (اختياري)';
+
+  @override
+  String get scmPickDeleteTag => 'اختر وسمًا للحذف';
+
+  @override
+  String get scmPickDeleteRemoteTag => 'اختر وسمًا للحذف من البعيد';
+
+  @override
+  String get scmPickStashApply => 'اختر تخزينًا مؤقتًا للتطبيق';
+
+  @override
+  String get scmPickStashPop => 'اختر تخزينًا مؤقتًا للاسترجاع';
+
+  @override
+  String get scmPickStashDrop => 'اختر تخزينًا مؤقتًا للحذف';
+
+  @override
+  String get scmNoStashes => 'لا توجد تخزينات مؤقتة';
+
+  @override
+  String get scmNothingToPick => 'لا شيء للاختيار';
+
+  @override
+  String get scmDeleteUnmergedTitle => 'حذف فرع غير مدموج؟';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return '⁨$branch⁩ يحتوي على إيداعات غير موجودة في أي فرع آخر. حذفه يفقدها.';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => 'حذف الفرع من البعيد؟';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩ يُزال من البعيد لجميع المستخدمين.';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => 'حذف الوسم من البعيد؟';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩ يُزال من البعيد لجميع المستخدمين.';
+  }
+
+  @override
+  String get scmDropStashTitle => 'حذف التخزين المؤقت؟';
+
+  @override
+  String get scmDropStashBody => 'التغييرات في هذا التخزين المؤقت ستضيع.';
+
+  @override
+  String get scmDropAllStashesTitle => 'حذف كل التخزينات المؤقتة؟';
+
+  @override
+  String get scmDropAllStashesBody =>
+      'ستضيع التغييرات في كل التخزينات المؤقتة لهذه النسخة المحلية.';
+
+  @override
+  String get scmDrop => 'حذف';
+
+  @override
+  String get scmPulled => 'تم السحب';
+
+  @override
+  String get scmUpToDate => 'محدّث بالفعل';
+
+  @override
+  String get scmPullFailed => 'فشل السحب';
+
+  @override
+  String get scmFetched => 'تم الجلب';
+
+  @override
+  String get scmCommitUndone => 'تم التراجع عن آخر إيداع';
+
+  @override
+  String scmMerged(String ref) {
+    return 'تم دمج ⁨$ref⁩';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return 'تمت إعادة التأسيس على ⁨$ref⁩';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return 'أُعيدت تسميته إلى ⁨$branch⁩';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return 'تم حذف ⁨$branch⁩';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return 'تم حذف ⁨$branch⁩ من البعيد';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return 'تم إنشاء الوسم ⁨$tag⁩';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return 'تم حذف الوسم ⁨$tag⁩';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return 'تم حذف الوسم ⁨$tag⁩ من البعيد';
+  }
+
+  @override
+  String get scmStashed => 'تم التخزين المؤقت';
+
+  @override
+  String get scmStashApplied => 'تم تطبيق التخزين المؤقت';
+
+  @override
+  String get scmStashDropped => 'تم حذف التخزين المؤقت';
+
+  @override
+  String get scmStashesDropped => 'تم حذف كل التخزينات المؤقتة';
+
+  @override
+  String get scmStashConflict =>
+      'طُبِّق مع تعارضات. حُلّها في الملفات. تم الاحتفاظ بالتخزين المؤقت.';
+
+  @override
+  String get scmCommitMessageNeeded => 'أدخل رسالة الإيداع أولًا';
+
+  @override
+  String get scmNoPatch => 'لا توجد تغييرات لنسخها';
+
+  @override
+  String get scmActionFailed => 'تعذّر على Git تنفيذ ذلك';
+
+  @override
+  String get scmRefusalNoWorktree =>
+      'هذه المساحة لا تحتوي على نسخة عمل من المستودع';
+
+  @override
+  String get scmRefusalDetached => 'اختر فرعًا أولًا';
+
+  @override
+  String get scmRefusalInvalidName => 'هذا الاسم غير صالح';
+
+  @override
+  String get scmRefusalUnknownRef => 'لم يعد موجودًا';
+
+  @override
+  String get scmRefusalExists => 'هذا الاسم مستخدم بالفعل';
+
+  @override
+  String get scmRefusalDirty => 'أودِع التغييرات أو تخلَّ عنها أولًا';
+
+  @override
+  String get scmRefusalConflict => 'سيسبب تعارضًا، لذلك لم يتغير شيء';
+
+  @override
+  String get scmRefusalNothingToUndo => 'لا يوجد إيداع سابق للعودة إليه';
+
+  @override
+  String get scmRefusalCurrentBranch => 'انتقل إلى فرع آخر أولًا';
+
+  @override
+  String get scmRefusalNotMerged => 'يحتوي الفرع على إيداعات غير مدموجة';
+
+  @override
+  String get scmRefusalDefaultBranch => 'لا يمكن حذف الفرع الافتراضي هنا';
+
+  @override
+  String get scmRefusalStackLayer => 'هذا الفرع جزء من المكدّس';
+
+  @override
+  String get scmRefusalNothingToStash => 'لا توجد تغييرات لتخزينها مؤقتًا';
+
+  @override
+  String get scmRefusalSharedStash =>
+      'التخزين المؤقت غير متاح في هذه النسخة المحلية';
+
+  @override
+  String get scmRefusalTooLarge => 'التغييرات كبيرة جدًا لنسخها';
 }

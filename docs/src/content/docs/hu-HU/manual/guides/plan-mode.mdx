@@ -2,11 +2,8 @@
 title: Tervmód használata
 description: Váltsa a beszélgetést tervmódba, kérjen típusos tervet, majd hagyja jóvá, hogy futó munkává váljon.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/tervmod
-sourceHash: 098a1780cc189fb2006674d2193e756335933f98
+sourceHash: 20f1adcc8aa45450ce55172eec6228d5c85ae68a
 ---
-
-Ez az útmutató bemutatja, hogyan kérhet strukturált tervet egy ügynöktől, még
-azelőtt, hogy bármilyen kódot írna.
 
 Tervmódban az ügynök csak olvasható módon kutat, és egyetlen leszállítandója egy
 **típusos terv**: a jóváhagyott lépések függőségi gráfja, amelyet a Control
@@ -24,26 +21,7 @@ Az alábbiak bármelyike átváltja a beszélgetés módját, és a változás m
 - Küldje el a `/plan` parancsot. Az önmagában álló `/plan` csak élesíti a módot; a
   `/plan <request>` élesíti, és a többit az üzeneteként küldi el
 
-A `/plan` soha nem szövegként utazik — beállítja a tárolt módot, amely az a
-mérvadó forrás, amelyet az eszközfelület, a módkészlet és a prompt egyaránt
-olvas. A mód tehát erre a körre és minden utána következőre érvényben marad,
-amíg vissza nem váltja.
-
-A mód a beszélgetésen van tárolva, így ugyanaz az ügynök itt tervmódban, ugyanezen tér másik beszélgetésében pedig
-ügynökmódban lehet.
-
 ## Mit állít elő az ügynök
-
-1. Csak olvasható módon kutat — memória, kódindex, fájlok
-2. Meghívja a `submit_plan`-t **egyszer**, egy `goal`-lal és `nodes`-szal, amelyek
-   mindegyike egy stabil `key`-t, egy `title`-t, egy `description`-t, valamint
-   azokat a csomópontkulcsokat hordozza, amelyektől függ (`dependsOn`) (ez teszi
-   lehetővé, hogy a független munka párhuzamosan fusson)
-3. Leáll
-
-Az eszköz érvényesíti a gráfot — ismétlődő kulcsok, lógó függőségek, ciklusok —,
-és inkább visszaadja a szabálysértéseket az ügynöknek javításra, mintsem hogy
-elfogadjon egy hibás tervet.
 
 A terv **a beszélgetésben** jelenik meg egy tömör sorban, amely a célt, annak
 állapotát és a lépések számát mutatja. A **Plan Studio** — a függőségi gráf, a
@@ -52,39 +30,11 @@ nyílik meg: nyomja meg a soron a **Megnyitás** gombot, vagy egyszerűen várjo
 mert az a terv, amely 30 másodpercen belül megérkezik, miközben Ön éppen a
 beszélgetést nézi, magától megnyitja a lapját.
 
-:::note[A csak olvasható garancia strukturális, de csak a beépített harnessen]
-A Control Center saját harnesse a tervmód felületi specifikációjából építi fel az
-ügynök eszközregiszterét, így egyszerűen nincs mit hívni: nincs író, szerkesztő
-vagy parancsfuttató eszköz — a korlátozás nem olyan promptutasítás, amelyből a
-modell ki tudná beszélni magát.
+A futtatás, amely a `submit_plan` meghívása nélkül ér véget, látható „Ended without submitting a plan (no `submit_plan` call).” sort tesz közzé a beszélgetésben, és a futtatást úgy jelöli meg, hogy elmaradt a leszállítandója. A futtatás állapota továbbra is _completed_ marad, ezért a sort olvassa, ne az állapotjelvényt.
 
-A Claude Code adapter nem kap ilyen szűrést: hozzá a mód kérésként jut el,
-amelyet a saját futtatója vagy betart, vagy nem, a Control Center pedig csak a
-`mcp__*` hívásait látja. A módválasztó melletti kikényszerítési jelvény pontosan
-ebben az esetben jelenik meg.
-:::
+## A terv átdolgozása
 
-:::note[Az ügynök tisztázó kérdéseket tehet fel Önnek]
-Ha a kérés kétértelmű, egy tervmódban dolgozó ügynök megállhat, és az `ask_user`
-eszközzel legfeljebb három blokkoló kérdést tehet fel Önnek. Ez űrlapot jelenít
-meg a beszélgetésben — választási lehetőségeket vagy szabad szöveget —, és a
-futtatás addig blokkolódik, amíg Ön nem válaszol. Az eszköz olvasási szintű, így
-túléli a tervmód csak olvasható felületét, és mentesül a jóváhagyási burkoló alól
-(egy prompt egy másik prompt előtt zárt állapotban hibázna, ha nincs
-csatlakoztatva jóváhagyó, ami megvonná az ügynöktől a kérés aktusát).
-
-Szüksége van egy térre, amelybe megjelenhet, ezért egy beszélgetés nélküli
-egyszeri indítás nem kapja meg. A hatókör, a célrepo és az elfogadási kritériumok
-már az első üzenetben való előzetes megadása továbbra is gyorsabb egy oda-vissza
-körnél.
-:::
-
-A prózai szöveg itt nem leszállítandó. Az a futtatás, amely a `submit_plan`
-meghívása nélkül ér véget, látható „Ended without submitting a plan (no
-`submit_plan` call).” sort tesz közzé a beszélgetésben, és a futtatást úgy jelöli
-meg, hogy elmaradt a leszállítandója. A futtatás állapota szándékosan _completed_
-marad — ez érintetlenül hagyja a pipeline-ok és a jegyek állapotgépeit —, ezért a
-sort olvassa, ne az állapotjelvényt.
+Jóváhagyásra váró terv esetén közvetlenül a terv után válaszoljon. Ezt a választ a terv visszajelzéseként kezeli a rendszer, és az ügynök, amely megírta, átdolgozott változatot küld be.
 
 ## A terv jóváhagyása
 
@@ -95,44 +45,16 @@ mellette lévő **Elutasítás** gombot; a jóváhagyás le van tiltva, amíg a 
 
 Ezután:
 
-1. A Control Center a tervet orchestrációvá fordítja, és materializálja — a
-   jegyeket és a futtatást. Ebben a lépésben egyetlen modell sem vesz részt;
-   determinisztikus
-2. A terv az azt megíró ügynökként fut le. Hogy bevon-e bárki mást, arról ez az
-   ügynök dönt futásidőben — a `delegate_task`-kel egy lépést átadhat egy
-   alkalmasabb csapattársnak, a munkaterület delegálási mélységkorlátján belül
-3. A terv célja **a beszélgetés céljává** válik, és a munka **ugyanabban a
-   beszélgetésben** fut: minden lépés közzéteszi, mire kérték az ügynököt, és
-   visszaközvetíti a körét, így ott követheti (és állíthatja le a kört), ahol
-   éppen van
-4. A beszélgetés **Általános** oldalpaneljében (a **Teendők** alatt) a célsor
-   hordozza a futtatás előrehaladását `settled/total` formában és a leállítás
-   gombját; a Plan Studio a gráfon csomópontonként mutatja az állapotot, és ott is
-   lehet megszakítani
+1. A terv célja **a beszélgetés céljává** válik, és a munka **ugyanabban a beszélgetésben** fut: minden lépés közzéteszi, mire kérték az ügynököt, és visszaközvetíti a körét, így ott követheti (és állíthatja le a kört), ahol éppen van
+2. A beszélgetés **Általános** oldalpaneljében (a Teendők alatt) a célsor hordozza a futtatás előrehaladását `settled/total` formában és a leállítás gombját; a Plan Studio a gráfon csomópontonként mutatja az állapotot, és ott is lehet megszakítani
 
-## Munka folytatása jóváhagyás nélkül
+A jóváhagyás a beszélgetést is visszaváltja ügynökmódba.
 
-Ha inkább ebben a beszélgetésben maradna a terv jóváhagyása helyett, az ügynök
-meghívhatja az `exit_plan_mode`-ot. Ez az egyetlen engedélyezett kivezető út:
-megnyit egy, a beszélgetéshez kapcsolt tartós jóváhagyási kérést, és `pending`
-értékkel tér vissza — a beszélgetés tervmódban marad, és az ügynöknek nem szabad
-cselekednie. Amint a kérést jóváhagyják, az ügynök következő `exit_plan_mode`
-hívása tervmódból ügynökmódba váltja a beszélgetést, és feloldja a módosító eszközeit.
-Elutasítás esetén új kérést nyithat egy módosított tervhez.
+## Kilépés a tervmódból terv nélkül
 
-A tervmódból való kilépéshez váltson az üzenetszerkesztő legördülő menüjében (vagy nyomjon Shift+Tab-ot), vagy hagyja jóvá a benyújtott tervet. Az `exit_plan_mode` egy tartós jóváhagyást nyit meg, amelyről egy ügynökfuttatás dönt a `decide_approval` MCP-eszközzel. A blokkolt eszközhívásokhoz tartozó műveletőr-overlay egy másik, memóriabeli sor, és nem hordoz tervkilépési kéréseket.
+Váltson vissza a szerkesztő legördülő menüjében az **Ügynök** lehetőségre, vagy nyomja meg a Shift+Tab billentyűkombinációt.
 
-## Tervmód egy pipeline-lépésben
-
-A `messaging.createSpace` pipeline-csomópont a beszélgetés módját a
-csomópontkonfiguráció `mode` **extra** bejegyzéséből olvassa — `extras['mode']:
-'plan'`. A kulcs pontos egyezést vár: minden más írásmódot, a `conversationMode`-ot
-vagy a `dispatchMode`-ot is beleértve, csendben figyelmen kívül hagy, és a szoba a
-törzs alapértelmezettjére esik vissza, ami **Átnézés** mód, nem csevegés. Ez a mód a szoba állandó beszélgetésének, valamint a futtatás valamely lépése által ott megnyitott minden beszélgetésnek a módja, kivéve ha a lépés a saját módját ugyanazzal az `extras['mode']` kulccsal adja meg. A csomópontkonfiguráció-szerkesztő
-**Kiosztási mód** választója (`allParallel` / `manager`) csapatkiosztó
-csomópontokhoz való. A beszélgetés módját az `extras['mode']` beállítással adhatja
-meg a teret megnyitó sablonon vagy azon a lépésen, amely a beszélgetést megnyitja, vagy az adott csomópont konfigurációján az API-n
-keresztül.
+Pipeline-lépés tervmódban való futtatásához állítsa a `extras['mode']` értékét `plan`-re a csomóponton; lásd: [Pipeline-lépések](/hu-HU/kezikonyv/referencia/pipeline-lepesek/).
 
 ## Kapcsolódó útmutatók
 

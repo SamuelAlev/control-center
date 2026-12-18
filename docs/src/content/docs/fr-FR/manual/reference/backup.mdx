@@ -2,17 +2,12 @@
 title: Sauvegarde, export et import
 description: L'arborescence des instantanés, le manifeste, chaque opération de sauvegarde et chaque route de transfert, et exactement quels fichiers une sauvegarde contient et ne contient pas.
 slug: fr-FR/manuel/reference/sauvegarde
-sourceHash: d1feb53a97cf4654b956750e92bccb29d16af069
+sourceHash: 3223bad3acabbbe768eb900725d88161e553d788
 ---
 
-Tout ce que Control Center peut copier, transmettre ou adopter, et la forme exacte de chaque
-artefact. Pour effectuer réellement une sauvegarde, consultez
-[Sauvegarder et restaurer](/fr-FR/manuel/guides/sauvegarder-et-restaurer/) ; pour savoir pourquoi la persistance est
-scindée de cette façon, consultez [Espaces de travail et isolation](/fr-FR/manuel/concepts/espaces-de-travail/).
+Tout ce que Control Center peut copier, transmettre ou adopter, et la forme exacte de chaque artefact. Pour les procédures, consultez [Sauvegarder et restaurer](/fr-FR/manuel/guides/sauvegarder-et-restaurer/).
 
 ## Artefacts
-
-Il existe trois artefacts de copie de base de données, aux portées et aux politiques de suppression différentes.
 
 | Artefact                | Écrit par                   | Forme                                 | Couvre                        |
 | ----------------------- | ---------------------------- | ------------------------------------- | ----------------------------- |
@@ -20,15 +15,7 @@ Il existe trois artefacts de copie de base de données, aux portées et aux poli
 | **Sauvegarde d'espace de travail**    | pipeline `Workspace backup`  | Répertoire horodaté avec un seul `.db`  | La base de données d'un espace de travail      |
 | **Export d'espace de travail**    | `workspace.export`           | Un seul **fichier** `.db`               | La base de données d'un espace de travail      |
 
-Tous sont écrits avec `VACUUM INTO` de SQLite, qui est sûr face à une base de données WAL
-active : il prend une transaction de lecture, produit une copie défragmentée et cohérente
-du point de vue transactionnel, et n'exige jamais d'arrêter le serveur.
-
-Ces fichiers et les copies téléchargées ne sont **pas chiffrés au repos** par Control
-Center. Le transfert chiffré de bout en bout protège les octets en transit entre un
-client associé et son `cc_server`, sur les connexions directes comme relayées.
-Protégez séparément le stockage local et les copies hors machine ; le serveur et tout
-destinataire autorisé peuvent lire les fichiers de base de données.
+Tous sont écrits avec `VACUUM INTO` de SQLite, une copie cohérente d’une base active, de sorte que le serveur ne s’arrête jamais. Aucun n’est chiffré au repos ; seul le transfert entre un client appairé et le serveur l’est.
 
 ## Arborescence d'un instantané
 
@@ -39,23 +26,13 @@ destinataire autorisé peuvent lire les fichiers de base de données.
   <workspaceId>/workspace.db      one directory per workspace
 ```
 
-L'arborescence reproduit exactement le répertoire de données actif, et c'est ce qui fait de la
-restauration d'une installation une copie en retour plutôt qu'une transposition. Le nom du
-répertoire est l'horodatage UTC avec les `:` et les `.` remplacés par des `-` : il est donc
-sans danger pour les systèmes de fichiers Windows et se trie chronologiquement comme une
-simple chaîne.
+L’arborescence reproduit le répertoire de données actif, de sorte que restaurer une installation revient à recopier les fichiers. Le nom du répertoire est l’horodatage UTC, avec `:` et `.` remplacés par `-`.
 
-Les sauvegardes d'espace de travail planifiées résident séparément sous `<dataDir>/backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`. Chacune comporte un `manifest.json` pour ce seul fichier et aucun `global.db` ; ce ne sont pas des instantanés de l'installation. Une restauration conserve la base de données qu'elle remplace au même endroit, sous le nom `<timestamp>-pre-restore`. L'étape de rétention du pipeline hebdomadaire ne supprime que les sauvegardes de son propre espace de travail plus anciennes que l'âge configuré (30 jours par défaut) ; les instantanés de l'installation créés à la main ne sont jamais éliminés par cette étape. `server.listBackups` ne liste que les instantanés de l'installation, y compris les non vérifiés ; `workspace.listBackups` liste les sauvegardes planifiées d'un espace de travail.
-
-Supprimer un espace de travail laisse ce répertoire en place. La planification de l'espace
-de travail s'arrête avec lui : plus rien n'élimine donc ces sauvegardes, et elles restent
-jusqu'à ce que le propriétaire de l'installation les retire. `server.listOrphanedBackups`
-les signale.
-
+Les sauvegardes planifiées de l’espace de travail sont stockées séparément sous `<dataDir>/backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`. Chacune comporte un `manifest.json` pour ce seul fichier, et aucun `global.db`. Une restauration conserve la base de données qu’elle remplace au même endroit, sous le nom `<timestamp>-pre-restore`. L’étape de rétention du pipeline hebdomadaire ne supprime que les sauvegardes de son propre espace de travail plus anciennes que l’âge configuré (30 jours par défaut), ainsi que tout répertoire sans manifeste âgé d’une heure. La suppression d’un espace de travail arrête sa planification ; ses sauvegardes restent donc en place jusqu’à ce que le propriétaire de l’installation les supprime.
 
 ### `manifest.json`
 
-| Champ                      | Type            | Signification                                                             |
+| Champ | Type | Signification |
 | -------------------------- | --------------- | ------------------------------------------------------------------- |
 | `format`                  | int             | Format du manifeste. Actuellement `2`                              |
 | `created_at`               | ISO-8601 UTC    | Date à laquelle l'instantané a été pris                                         |
@@ -77,17 +54,11 @@ les signale.
 | `user_version`   | int    | Version du schéma de la copie                                                  |
 | `application_id` | int    | `application_id` SQLite de la copie                                            |
 
-Un espace de travail est ignoré lorsqu'il est enregistré mais qu'on n'y a jamais écrit (`no_file`), lorsque sa base de données échoue au contrôle d'intégrité (`damaged` ; une copie endommagée n'est jamais prise), ou lorsque sa copie ou le contrôle de cette copie a échoué (`failed`). Dans tous les cas, l'instantané est tout de même mené à son terme et le manifeste indique ce qui manque. Le manifeste est écrit en dernier.
+Un espace de travail est ignoré lorsqu’il est enregistré mais qu’on n’y a jamais écrit (`no_file`), lorsque sa base de données échoue au contrôle d’intégrité (`damaged` ; une copie endommagée n’est jamais prise), ou lorsque sa copie ou le contrôle de cette copie a échoué (`failed`). Le manifeste est écrit en dernier.
 
 ### Complétude
 
-`server.listBackups` renvoie un indicateur `complete` par instantané. Il vaut faux lorsque le manifeste est absent, illisible ou d'un autre format, lorsqu'un fichier qu'il désigne manque ou n'a pas la taille attendue, ou lorsqu'une copie n'a pas réussi son contrôle. L'application affiche un tel instantané comme **Non vérifié**. Les instantanés pris avant le format `2` se trouvent dans cet état.
-
-Un instantané non vérifié est tout de même listé, car un instantané qu'un opérateur ne voit pas
-est un instantané qu'il croit posséder. Lorsque le manifeste est illisible, la liste se rabat
-sur l'arborescence elle-même et signale tous les fichiers `<workspaceId>/workspace.db` qu'elle
-trouve — ceux-ci restent adoptables individuellement via `workspace.import`, même si
-l'instantané dans son ensemble ne peut pas restaurer une installation.
+`server.listBackups` renvoie un indicateur `complete` par instantané. Il vaut faux lorsque le manifeste est absent, illisible ou d’un autre format, lorsqu’il désigne un espace de travail ignoré, lorsqu’un fichier qu’il désigne manque ou n’a pas la taille attendue, ou lorsqu’une copie n’a pas réussi son contrôle. L’application affiche un tel instantané comme **Non vérifié**. Les instantanés pris avant le format `2` se trouvent dans cet état. Un instantané non vérifié reste listé ; lorsque son manifeste est illisible, la liste indique les fichiers `<workspaceId>/workspace.db` trouvés, et chacun peut encore être restauré par `workspace.import`.
 
 Tout instantané ou sauvegarde planifiée répertorié porte `pinned_reason: "last_good_copy"` tant qu'il contient la copie vérifiée la plus récente d'un espace de travail dont la base de données active est endommagée. L'étape de rétention l'ignore jusqu'à ce que cet espace de travail soit restauré.
 
@@ -101,6 +72,7 @@ contient plus que sa base de données, et rien du reste ne voyage :
 | `global.db`                         | Oui            | Non                     |
 | `<workspaceId>/workspace.db`        | Oui            | Oui (c'est *lui* le fichier) |
 | `<workspaceId>/code_index.db`       | Non            | Non                     |
+| `<workspaceId>/cache.db`            | Non            | Non                    |
 | `<workspaceId>/blobs/`              | Non             | Non                     |
 | `<workspaceId>/skills/`             | Non             | Non                     |
 | `<workspaceId>/agents/`             | Non             | Non                     |
@@ -113,24 +85,13 @@ contient plus que sa base de données, et rien du reste ne voyage :
 | `rigs/`                             | Non             | Non                     |
 | `_agent_hooks/`                     | Non             | Non                     |
 
-Une partie de tout cela est jetable — `spaces/` contient des arbres de travail copy-on-write reprovisionnés depuis les dépôts, `pr_clones/` est un cache, `code_index.db` est reconstruit, `models/` est retéléchargé, `rigs/` est de l'état machine. Une autre partie ne l'est pas : `blobs/` contient les images collées vers lesquelles pointent des lignes de la base de données, `skills/` et `agents/` contiennent les fichiers avec lesquels un agent s'exécute, et `secrets.json` contient chaque clé d'appairage, identifiant de fournisseur et paramètre SSO de l'installation. Voir [Sauvegarder et restaurer](/fr-FR/manuel/guides/sauvegarder-et-restaurer/#copier-les-sauvegardes-hors-de-la-machine) pour couvrir le reste.
-:::note[Les secrets restent hors des bases de données]
-`workspace.db` est tout l’espace de travail : conversations, journaux d’exécution, liens vers les dépôts, définitions d’environnements et membres. Les jetons de webhook de pipeline et les secrets de webhook de synchronisation des tickets se trouvent dans `secrets.json` : la base de données contient une référence à chacun, et l’index des routes contient un hachage à clé de chaque jeton. Un espace de travail restauré sur une autre installation ne reçoit donc aucun webhook tant que ses déclencheurs n’y ont pas été enregistrés à nouveau. Les connexions aux fournisseurs, les clés d’appareil et les secrets utilisateur se trouvent dans `global.db` et `secrets.json`.
-:::
+Jetable : `spaces/` (worktrees en copie sur écriture, reprovisionnés depuis les dépôts), `pr_clones/`, `code_index.db` et `cache.db` (reconstruits), `models/` (téléchargés à nouveau) et `rigs/` (état de la machine). Non jetable : `blobs/` (images collées vers lesquelles pointe la base de données), `skills/` et `agents/` (les fichiers avec lesquels un agent s’exécute), `chat_credentials/` (jetons des bots de chat) et `secrets.json` (chaque clé d’appairage, identifiant de fournisseur, secret de webhook et réglage SSO de l’installation). Voir [Copier les sauvegardes hors de la machine](/fr-FR/manuel/guides/sauvegarder-et-restaurer/#copier-les-sauvegardes-hors-de-la-machine).
 
-:::note[Les jetons de chat restent volontairement sur place]
-Si `chat_credentials/` siège à côté de la base de données plutôt qu'à l'intérieur, c'est
-précisément pour qu'un espace de travail confié à quelqu'un d'autre ne transporte aucun jeton
-de robot de chat actif. Voir la
-[référence de la passerelle de chat](/fr-FR/manuel/reference/passerelle-de-chat/).
-:::
+`workspace.db` contient l’espace de travail entier : conversations, journaux d’exécution, liens vers les dépôts, définitions d’environnements et membres. Il ne contient aucun secret ; un espace de travail restauré sur une autre installation ne reçoit donc aucun webhook tant que ses déclencheurs n’y ont pas été enregistrés à nouveau.
 
 ## Opérations
 
-Les RPC de sauvegarde de l'installation et l'export/import d'espace de travail sont réservés
-au **client complet** (`fullClient`) : un téléphone associé ne peut pas les déclencher.
-Toutes sont entièrement absentes — non pas refusées, mais structurellement inexistantes — sur
-un serveur où aucun port de sauvegarde n'est câblé, comme le serveur de démonstration.
+Chaque opération exige un client complet (bureau ou web) ; un téléphone appairé ne peut pas les appeler. Un serveur de démonstration n’en a aucune.
 
 | Op                   | Type   | Portée     | Rôle minimal | Arguments     | Renvoie                       |
 | -------------------- | ------ | --------- | ------------ | ------------- | ----------------------------- |
@@ -147,35 +108,13 @@ un serveur où aucun port de sauvegarde n'est câblé, comme le serveur de démo
 | `workspace.importHolds.resolve` | mutate | Espace de travail | `owner`, et le propriétaire du serveur | `hold_id`, `accept` | `{ok, applied}` |
 | `workspace.delete`   | mutate | Installation*  | `owner`      | `id`          | ligne de registre marquée comme supprimée   |
 
-* `workspace.delete` est sans portée, car la ligne qu'elle marque réside dans le registre
-global ; son gestionnaire vérifie l'appartenance de l'appelant à l'espace de travail nommé
-et exige le rôle `owner`.
+\* `workspace.delete` désigne l’espace de travail dans `id` et exige son `owner`.
 
-Le `path` de chaque réponse est un chemin sur l'**hôte du serveur**.
+**Propriétaire de l’installation** est le [propriétaire du serveur](/fr-FR/manuel/concepts/autorisation/#le-propriétaire-du-serveur). La restauration exige à la fois le propriétaire du serveur et le `owner` de l’espace de travail ; tout autre appelant, ainsi que tout appelant sur un hôte sans propriétaire enregistré, est refusé avec `server_owner_required`. `path` dans chaque réponse est un chemin sur l’**hôte du serveur**.
 
-`server.listOrphanedBackups` renvoie une entrée par espace de travail qui n'est plus actif :
-`workspace_id`, `workspace_name` lorsque le registre le connaît encore, et `backups`.
-Un espace de travail supprimé ne peut plus passer une vérification de rôle d'espace de
-travail : ses sauvegardes reviennent donc au propriétaire de l'installation.
-`server.deleteOrphanedBackup` refuse un espace de travail actif, dont les sauvegardes restent
-derrière `workspace.deleteBackup` et les rôles propres à cet espace de travail. Les deux
-opérations de suppression n'acceptent qu'un nom de répertoire horodaté listé, pas un chemin.
+`server.listOrphanedBackups` renvoie une entrée par espace de travail qui n’est plus actif : `workspace_id`, `workspace_name` lorsque le registre le connaît encore, et `backups`. `server.deleteOrphanedBackup` refuse un espace de travail actif. Chaque opération de suppression n’accepte qu’un nom de répertoire horodaté figurant dans la liste, et non un chemin.
 
 `workspace.importHolds.list` renvoie ce qu'un import a mis en attente. Chaque mise en attente possède un `id`, un `kind` (`action_policy`, `sandbox_exec_grant`, `repo_grant`, `membership_role` ou `invite`), le `payload` qu'elle remettrait en place, `imported_at` et `source_install_id`. `workspace.importHolds.resolve` avec `accept: true` l'accorde à nouveau, et avec `false` la supprime. `applied` vaut faux lorsque le bénéficiaire de l'autorisation, personne ou chose, ne figure plus dans l'espace de travail.
-
-:::note[Un instantané de toute l'installation est réservé au propriétaire sur les deux voies]
-`server.backupNow`, `server.listBackups` et `server.deleteBackup` exigent le rôle
-**propriétaire** de l'installation (`ServerAuthority.serverOwner`), le même contrôle que
-`GET /backup/snapshot`. Un instantané capture la base de données de chaque espace de
-travail : être admin d'un seul espace de travail ne suffit donc pas à gérer les autres. La
-suppression n'accepte que le nom de répertoire horodaté figurant dans la liste, et non un
-chemin de serveur arbitraire, et elle retire l'instantané entier (y compris les instantanés
-non vérifiés). L'export et le téléchargement des sauvegardes planifiées par espace de travail restent réservés à l'admin de l'espace de travail.
-:::
-
-:::note[La restauration appartient au propriétaire du serveur]
-`workspace.import` et `POST /backup/restore` font adopter au serveur un fichier de base de données dont les lignes deviennent les siennes : liens vers les dépôts et leur auteur, définitions d'environnements qui s'exécutent sur l'hôte, chemins des arbres de travail et des journaux. Les deux exigent donc le propriétaire du serveur (`ServerAuthority.serverOwner`), qui doit aussi être propriétaire de l'espace de travail. Toute autre personne, et tout appelant sur un hôte sans propriétaire enregistré, est refusé avec `server_owner_required`. Aucun déclencheur, aucune vue, aucune colonne ni aucune contrainte apportés par le fichier ne sont adoptés.
-:::
 
 ### Réponse de `server.listBackups`
 
@@ -204,15 +143,7 @@ tient donc même pour un instantané dont le manifeste n'a pas pu être lu).
 }
 ```
 
-`created_at` est omis lorsque le manifeste n'a pas pu être lu. `bytes` au premier niveau est
-la taille réelle sur disque du répertoire entier, et non la somme inscrite dans le manifeste —
-ce qu'un opérateur qui élague des instantanés cherche à savoir, c'est ce que coûte le
-répertoire, pas ce que la sauvegarde avait l'intention d'écrire.
-
-Chaque `workspaces[].path` est exactement ce que `workspace.import` attend comme
-`source_path`. C'est délibéré : « restaurer cet espace de travail depuis cet
-instantané » *est* l'opération d'import, si bien que les deux ne peuvent pas diverger vers
-des traitements différents du même fichier.
+`created_at` est omis lorsque le manifeste n’a pas pu être lu. `bytes` au premier niveau est la taille réelle sur disque du répertoire entier. Chaque `workspaces[].path` est ce que `workspace.import` prend comme `source_path` : restaurer depuis un instantané est une importation.
 
 ### Validation de `workspace.import`
 
@@ -230,20 +161,11 @@ Avant que quoi que ce soit ne soit remplacé, le fichier candidat est copié dan
 | Identifiant d'espace de travail enregistré ≠ la cible | **Autorisé**. Ses lignes sont réattribuées à la cible. C'est ainsi qu'un espace de travail est dupliqué ou restauré sous un nouvel identifiant |
 | Identifiant d'installation enregistré ≠ cette installation | **Autorisé**. Ses identifiants utilisateur appartiennent à cette installation et ne se résoudront pas ici |
 
-À l'acceptation, le fichier préparé est amené au schéma de ce serveur et doit ensuite lui correspondre exactement. Les autorisations qu'un fichier ne peut pas s'accorder à lui-même lui sont retirées : les approbations d'exécution d'une définition d'environnement sur l'hôte sont effacées, et les règles d'action qui autorisent ou demandent confirmation, les autorisations d'exécution dans le bac à sable, les accès aux dépôts au-delà de la lecture, les rôles au-delà de membre et les invitations à ces rôles deviennent des mises en attente que le propriétaire du serveur doit examiner. Celui qui importe conserve ou obtient le rôle de propriétaire. La base de données remplacée est conservée comme sauvegarde planifiée nommée `<timestamp>-pre-restore` ; le fichier préparé est renommé à sa place, les connexions de l'espace de travail étant fermées ; `code_index.db` est supprimé pour être reconstruit, et les index FTS sont reconstruits.
+À l’acceptation, le fichier préparé est amené au schéma de ce serveur et doit ensuite lui correspondre exactement. Les autorisations qu’un fichier ne peut pas s’accorder à lui-même lui sont retirées : les approbations d’exécution d’une définition d’environnement sur l’hôte sont effacées, et les règles d’action qui autorisent ou demandent confirmation, les autorisations d’exécution dans le bac à sable, les accès aux dépôts au-delà de la lecture, les rôles au-delà de membre et les invitations à ces rôles deviennent des mises en attente que le propriétaire du serveur doit examiner. Celui qui importe conserve ou obtient le rôle de propriétaire. Aucun déclencheur, aucune vue, aucune colonne ni aucune contrainte apportés par le fichier n’est adopté. La base de données remplacée est conservée comme sauvegarde planifiée nommée `<timestamp>-pre-restore`, le fichier préparé est déplacé à sa place, et `code_index.db` ainsi que `cache.db` sont supprimés pour être reconstruits.
 
 ## Routes de transfert
 
-Les opérations d'export/import et de listage d'instantanés ci-dessus s'expriment en
-chemins côté serveur, ce qui n'est une réponse complète que lorsque le serveur est
-votre propre machine. Ces routes en forme de HTTP transportent les octets de sauvegarde
-**à l'intérieur du même tunnel de ressources authentifié et chiffré de bout en bout**
-que d'autres ressources sensibles, que la connexion RPC soit directe ou relayée. Ce ne
-sont pas des points de terminaison publics de transfert de fichiers HTTP : une requête
-vers l'un d'eux sur l'écouteur public renvoie `426 Upgrade Required`, même depuis la
-boucle locale. Dans le tunnel chiffré, l'appareil authentifié par Noise doit
-correspondre à `d` ; le gestionnaire vérifie en outre la signature de l'appareil sur sa
-chaîne cible au moyen de sa PSK d'appairage et du rôle ci-dessous.
+Ces routes transportent les octets des sauvegardes entre un client appairé et le serveur, à l’intérieur du tunnel de ressources chiffré de bout en bout, aussi bien sur les connexions directes que relayées ; le relais ne peut pas les lire. Sur l’écouteur HTTP public, elles répondent `426`. Chaque requête est signée par l’appareil appairé `d` sur sa chaîne de cible.
 
 | Route                   | Méthode | Requête           | Cible signée                  | Exige                |
 | ----------------------- | ------ | --------------- | ------------------------------ | ----------------------- |
@@ -252,13 +174,7 @@ chaîne cible au moyen de sa PSK d'appairage et du rôle ci-dessous.
 | `/backup/stored`        | GET    | `w`, `n`, `d`, `s` | `backup-stored:<workspaceId>:<name>` | **admin** de l'espace de travail ; **propriétaire** de l'installation une fois l'espace de travail supprimé |
 | `/backup/restore`       | POST   | `w`, `d`, `s`   | `backup-restore:<workspaceId>`   | **propriétaire** de l'installation, qui est aussi **propriétaire** de l'espace de travail (`403` avec `server_owner_required` sinon) |
 
-`w` est un identifiant d'espace de travail, `n` un nom de répertoire d'instantané ou de
-sauvegarde planifiée, `d` l'identifiant de l'appareil appelant, `s` la signature. Sur
-`/backup/snapshot`, `n` est résolu par rapport à la liste
-des sauvegardes plutôt que concaténé à la racine des sauvegardes : la route ne peut donc pas
-être pointée vers un répertoire que la liste n'aurait pas montré. Sur `/backup/stored`, il
-doit s'agir d'un nom horodaté, et le fichier doit être un vrai fichier dans le répertoire de
-sauvegarde propre à cet espace de travail.
+`w` est un identifiant d’espace de travail, `n` le nom d’un répertoire d’instantané ou de sauvegarde planifiée, `d` l’identifiant de l’appareil appelant, `s` la signature. `n` doit être un nom que la liste des sauvegardes affiche.
 
 | Statut | Cause                                                                              |
 | ------ | ----------------------------------------------------------------------------------- |
@@ -270,31 +186,7 @@ sauvegarde propre à cet espace de travail.
 | `426`  | Toute requête directe vers une route de transfert sur l'écouteur HTTP public ; utilisez le tunnel de ressources chiffré d'un client associé |
 | `500`  | L'export ou l'archivage a échoué côté serveur                                            |
 
-Les trois téléchargements répondent `Cache-Control: no-store` avec `Accept-Ranges: none`.
-`/backup/workspace` et `/backup/snapshot` génèrent une copie **fraîche** par requête et la suppriment une fois diffusée en flux : une
-réponse mise en cache ou reprise recollerait donc des octets de deux exports différents dans
-un seul fichier qui a l'air valide sans l'être.
-
-`/backup/stored` fait exception : il diffuse une sauvegarde planifiée sous le nom `<workspaceId>-<name>.db`
-et laisse le fichier en place, car ce fichier est la sauvegarde.
-
-`/backup/snapshot` renvoie `<name>.zip`, avec des entrées relatives à la racine de
-l'instantané, de sorte que la décompression reproduit `manifest.json` + `global.db` +
-`<workspaceId>/workspace.db`. Les entrées sont écrites dans un ordre trié : deux archives
-du même instantané sont donc la même archive.
-
-`/backup/restore` diffuse le corps directement vers un fichier de transit au lieu de le
-mettre en mémoire tampon, le borne avant et pendant la lecture, et supprime le fichier mis en
-transit sur **toutes** les voies de sortie, y compris en cas de refus.
-
-::::caution[La connexion directe et le relais utilisent le même transfert chiffré]
-Le relais transporte les requêtes de ressources, les réponses diffusées en flux et
-les octets d'envoi sous forme de texte chiffré ; il ne peut pas lire le contenu des
-sauvegardes. Un chemin côté serveur reste un chemin sur l'hôte du serveur, et non un
-fichier sur le relais. L'accès exige toujours l'appareil associé, la signature de la
-cible et le rôle applicable d'espace de travail ou d'installation. Aucun des deux
-transports ne chiffre au repos les fichiers de sauvegarde produits.
-::::
+Les téléchargements répondent `Cache-Control: no-store` et `Accept-Ranges: none`, de sorte qu’un téléchargement interrompu recommence du début. `/backup/workspace` et `/backup/snapshot` produisent une copie neuve à chaque requête et la suppriment une fois diffusée. `/backup/stored` diffuse une sauvegarde planifiée sous le nom `<workspaceId>-<name>.db` et la laisse en place. `/backup/snapshot` renvoie `<name>.zip` ; le décompresser reproduit l’arborescence de l’instantané. `/backup/restore` supprime son envoi préparé sur tous les chemins de sortie, refus compris.
 
 ## Chemins et limites
 
@@ -310,15 +202,10 @@ transports ne chiffre au repos les fichiers de sauvegarde produits.
 | Plafond d'envoi                | 8 GiB par envoi chiffré vers `/backup/restore`               |
 | Rétention                      | Instantanés de l'installation : suppression manuelle. Sauvegardes d'espace de travail : pipeline hebdomadaire, 30 jours par défaut, ou suppression manuelle. Sauvegardes d'un espace de travail supprimé : suppression manuelle uniquement |
 
-Les répertoires `exports/`, `transfer/` et `workspace-backups/` ne sont pas des instantanés de
-l'installation et sont exclus de `server.listBackups`. Seul le dernier répertoire a une
-rétention planifiée, et seulement tant que son espace de travail existe ; supprimer un instantané de l'installation exige une action explicite du
-propriétaire de l'installation.
+Les répertoires `exports/`, `transfer/` et `workspace-backups/` ne sont pas des instantanés de l’installation et sont exclus de `server.listBackups`.
 
 ## Voir aussi
 
-- [Sauvegarder et restaurer](/fr-FR/manuel/guides/sauvegarder-et-restaurer/) — les recettes auxquelles ces opérations appartiennent
-- [Espaces de travail et isolation](/fr-FR/manuel/concepts/espaces-de-travail/) — pourquoi un espace de travail est un seul fichier
-- [CLI `cc_server`](/fr-FR/manuel/reference/cc-server-cli/) — le répertoire de données où résident ces chemins
-- [Carte des routes](/fr-FR/manuel/reference/carte-des-routes/) — où se trouve l'interface
-- [Architecture](/fr-FR/manuel/concepts/architecture/) — la séparation client/serveur que ces chemins suivent
+- [Sauvegarder et restaurer](/fr-FR/manuel/guides/sauvegarder-et-restaurer/) : les tâches auxquelles ces opérations appartiennent
+- [Espaces de travail et isolation](/fr-FR/manuel/concepts/espaces-de-travail/) : pourquoi un espace de travail tient dans un seul fichier
+- [CLI `cc_server`](/fr-FR/manuel/reference/cc-server-cli/) : le répertoire de données où résident ces chemins

@@ -1,0 +1,67 @@
+---
+title: Pozvání a správa členů
+description: Pozvi lidi do pracovního prostoru, nastav jim roli a přístup k repozitářům, předej vlastnictví a odeber člena.
+slug: cs-CZ/prirucka/navody/sprava-clenu
+sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+---
+
+Na všechno na této stránce kromě **Profil a identita** potřebuješ být administrátorem pracovního prostoru. Členové jsou v **Nastavení → Pracovní prostor → Členové**.
+
+## Pozvi někoho
+
+1. Otevři **Nastavení → Pracovní prostor → Členové** a klikni na **Pozvat člena**.
+2. Vyber **Role**: **Člen**, **Admin**, **Prohlížeč** nebo **Host**.
+3. Vyber, kdy pozvánka **Vyprší za**: **1 den**, **7 dní** nebo **30 dní**.
+4. V části **Přístup k repozitářům** zaškrtni každý repozitář, který chceš sdílet, a vyber **Čtení**, **Kontrola** nebo **Psát**. Repozitáře, které necháš nezaškrtnuté, jim zůstanou skryté.
+5. Klikni na **Vytvořit pozvánku**.
+6. Pošli **Odkaz pozvánky** nebo **Jednorázový kód**, případně nech člena naskenovat QR kód. Kód se zobrazí jen jednou.
+
+Člen otevře odkaz, nebo vloží kód do pole **Kód pozvánky**, když se připojuje k tvému serveru. Tím si vytvoří účet a spáruje své zařízení.
+
+Pokud dialog hlásí **Pozvánka míří na místní adresu**, lidé na jiných počítačích se k tvému serveru zatím nedostanou. Viz [Zajisti, aby byl server dosažitelný](/cs-CZ/prirucka/navody/pripojeni-ke-vzdalenemu-serveru/#ověř-že-je-server-dosažitelný).
+
+Pozvánky zůstávají v seznamu členů se svým stavem. **Odvolat** zruší otevřenou pozvánku.
+
+## Změň roli nebo přístup k repozitářům
+
+Na řádku člena vyber novou roli z nabídky rolí, nebo klikni na **Přístup k repům** a nastav jeho úroveň pro každý repozitář.
+
+| Role     | Smí                                                                                                        |
+| --- | --- |
+| **Vlastník** | Všechno, včetně smazání pracovního prostoru. Jeden na pracovní prostor. |
+| **Admin** | Spravuje členy, pozvánky, nastavení a destruktivní operace. |
+| **Člen** | Každodenní práce: zprávy, tickety, běhy agentů. |
+| **Prohlížeč**, **Host** | Jen čtení. Soubory, které vypadají jako tajemství, například `.env`, jsou pro ně skryté. |
+
+Roli jiného admina může změnit jen vlastník. Přístup k repozitáři otevře kód, jen pokud může repozitář číst i vlastní účet člena u forge. Pokud ne, přístup se uloží s upozorněním, například „Uloženo. Jejich účet GitHub zatím tento repozitář nemůže číst, takže jim zůstane skrytý.“ Viz [Autorizace](/cs-CZ/prirucka/koncepty/autorizace/#kód-se-řídí-hostitelem-kódu).
+
+## Předání vlastnictví
+
+Vlastník předá pracovní prostor existujícímu adminovi: nejdřív mu nastav roli **Admin**, pak na jeho řádku klikni na **Přenést vlastnictví** a potvrď. Ty se stáváš adminem.
+
+## Odeber člena
+
+Na jeho řádku klikni na **Odebrat** a potvrď. Okamžitě ztratí přístup i se svými přístupy k repozitářům. V tomto pracovním prostoru:
+
+- běhy, které jednají za něj, se zastaví,
+- jeho čekající probuzení se zruší a jeho aktivní cíle se pozastaví,
+- jeho zařazené zprávy pro řízení se smažou.
+
+Pokud jsou jediným vlastníkem nějakých dokumentů, dialog tě požádá, abys pro ně vybral **Nový vlastník**; bez něj se odebrání odmítne.
+
+Vlastníka nelze odebrat (nejdřív předej vlastnictví) a admina může odebrat jen vlastník.
+
+## Nastav svůj profil pro tento pracovní prostor
+
+**Nastavení → Pracovní prostor → Profil a identita** obsahuje tvé **Zobrazované jméno**, **E-mail**, **Jméno autora Git** a **E-mail autora Git** v tomto pracovním prostoru. Prázdná pole použijí hodnoty tvého účtu. Autor Git se pro tvoje commity použije jen tehdy, když tvé přihlášení u forge neposkytuje ověřenou adresu.
+
+## Související návody
+
+- [Spárujte zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/)
+- [Přidejte repozitáře do pracovního prostoru](/cs-CZ/prirucka/navody/pridani-repozitaru/)
+- [Pište dokumenty a plátna](/cs-CZ/prirucka/navody/dokumenty/)
+
+## Související koncepty
+
+- [Oprávnění](/cs-CZ/prirucka/koncepty/autorizace/)
+- [Vícehráčový režim](/cs-CZ/prirucka/koncepty/multiplayer/)

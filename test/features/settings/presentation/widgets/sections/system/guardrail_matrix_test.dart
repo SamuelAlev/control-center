@@ -6,7 +6,6 @@ import 'package:cc_domain/features/guardrails/domain/value_objects/action_decisi
 import 'package:cc_harness/tools.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
-import 'package:control_center/features/settings/presentation/widgets/kit/settings_kit.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/system/guardrail_matrix.dart';
 import 'package:control_center/features/settings/providers/guardrail_policy_providers.dart';
 import 'package:control_center/shared/widgets/app_timestamp.dart';
@@ -298,7 +297,7 @@ void main() {
     ]);
 
     // The row reads what the picker set, not the question a push with an
-    // unknown branch would get; the tally counts the same.
+    // unknown branch would get.
     expect(_decision(tester, _push), 'Allow');
     expect(_select(tester, _push).value, ActionDecision.allow);
     expect(
@@ -375,11 +374,6 @@ void main() {
       _approval(id: 'approval-publish', expiresAt: _inHours(8)),
     ]);
 
-    // The tally counts the picker's rules only.
-    final summary = tester.widget<SettingsSummary>(
-      find.byType(SettingsSummary),
-    );
-    expect(summary.facts.firstWhere((f) => f.label == 'Set here').value, '2');
 
     final reset = find.descendant(
       of: _row(_commit),

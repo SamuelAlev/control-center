@@ -49,8 +49,19 @@ class ScmGroup extends StatelessWidget {
     this.syncLabel,
     this.headerTrailing,
     this.sectionTitle = true,
+    this.indent = 0,
+    this.indentGuide = false,
     this.actions = const [],
   });
+
+  /// Draws a vertical guide under the chevron for the height of the body
+  /// while the pointer is over the group (VS Code's indent guide). For a
+  /// group whose body is indented past its chevron, such as a repository.
+  final bool indentGuide;
+
+  /// Extra leading inset for the header, for a group nested under a
+  /// repository. Its rows take the same value on [ScmFileRow.indent].
+  final double indent;
 
   /// Group title, e.g. "Staged changes".
   final String title;
@@ -96,6 +107,24 @@ class ScmGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.designSystem ?? DesignSystemTokens.light();
+    if (!indentGuide) {
+      return _build(context, t, guideVisible: false);
+    }
+    return _ScmGuideHover(
+      builder: (hovered) => _build(context, t, guideVisible: hovered),
+    );
+  }
+
+  Widget _build(
+    BuildContext context,
+    DesignSystemTokens t, {
+    required bool guideVisible,
+  }) {
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: children,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -107,6 +136,7 @@ class ScmGroup extends StatelessWidget {
           syncLabel: syncLabel,
           headerTrailing: headerTrailing,
           sectionTitle: sectionTitle,
+          indent: indent,
           count: count,
           collapsed: collapsed,
           onToggleCollapse: onToggleCollapse,
@@ -115,13 +145,62 @@ class ScmGroup extends StatelessWidget {
         ),
         CcCollapsible(
           expanded: !collapsed,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: children,
-          ),
+          child: !indentGuide
+              ? body
+              : Stack(
+                  children: [
+                    body,
+                    // Above the rows, so a selected row's wash does not cut
+                    // the line. Centered on the header's 16px chevron.
+                    PositionedDirectional(
+                      start: AppSpacing.sm + indent + 8 - 0.5,
+                      top: 0,
+                      bottom: 0,
+                      width: 1,
+                      child: IgnorePointer(
+                        child: AnimatedOpacity(
+                          opacity: guideVisible ? 1 : 0,
+                          duration: CcMotion.resolveFade(
+                            context,
+                            CcMotion.fast,
+                          ),
+                          // Not a border token: `borderSecondary` all but
+                          // disappears on the dark panel.
+                          child: ColoredBox(
+                            key: const ValueKey('scm-indent-guide'),
+                            color: t.fgDisabled.withValues(alpha: 0.7),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
         ),
       ],
+    );
+  }
+}
+
+/// Tracks whether the pointer is anywhere over a group, header included.
+class _ScmGuideHover extends StatefulWidget {
+  const _ScmGuideHover({required this.builder});
+
+  final Widget Function(bool hovered) builder;
+
+  @override
+  State<_ScmGuideHover> createState() => _ScmGuideHoverState();
+}
+
+class _ScmGuideHoverState extends State<_ScmGuideHover> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      opaque: false,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: widget.builder(_hovered),
     );
   }
 }
@@ -134,6 +213,7 @@ class _ScmGroupHeader extends StatefulWidget {
     required this.syncLabel,
     required this.headerTrailing,
     required this.sectionTitle,
+    required this.indent,
     required this.count,
     required this.collapsed,
     required this.onToggleCollapse,
@@ -147,6 +227,7 @@ class _ScmGroupHeader extends StatefulWidget {
   final String? syncLabel;
   final Widget? headerTrailing;
   final bool sectionTitle;
+  final double indent;
   final int? count;
   final bool collapsed;
   final VoidCallback onToggleCollapse;
@@ -158,6 +239,9 @@ class _ScmGroupHeader extends StatefulWidget {
 }
 
 class _ScmGroupHeaderState extends State<_ScmGroupHeader> {
+  /// What the title keeps when the trailing controls are wide.
+  static const double _minTitleWidth = 96;
+
   @override
   Widget build(BuildContext context) {
     final t = widget.tokens;
@@ -167,107 +251,127 @@ class _ScmGroupHeaderState extends State<_ScmGroupHeader> {
       builder: (context, states) {
         final revealed = _revealActions(states);
         return Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: 5,
+          padding: EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.sm + widget.indent,
+            5,
+            AppSpacing.sm,
+            5,
           ),
-          child: Row(
-            children: [
-              Icon(
-                widget.collapsed ? AppIcons.chevronRight : AppIcons.chevronDown,
-                size: 16,
-                color: t.textTertiary,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      widget.title,
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: widget.sectionTitle ? 11 : 13,
-                        fontWeight: widget.sectionTitle
-                            ? FontWeight.w700
-                            : FontWeight.w600,
-                        letterSpacing: widget.sectionTitle ? 0.2 : 0,
-                        color: widget.sectionTitle
-                            ? t.textSecondary
-                            : t.textPrimary,
-                      ),
-                    ),
-                    if (widget.headerTrailing == null &&
-                        (widget.subtitleWidget != null ||
-                            (widget.subtitle != null &&
-                                widget.subtitle!.isNotEmpty) ||
-                            (widget.syncLabel != null &&
-                                widget.syncLabel!.isNotEmpty)))
-                      Row(
-                        children: [
-                          if (widget.subtitleWidget != null)
-                            Flexible(child: widget.subtitleWidget!)
-                          else if (widget.subtitle != null &&
-                              widget.subtitle!.isNotEmpty)
-                            Flexible(
-                              child: Text(
-                                widget.subtitle!,
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 1,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: t.textTertiary,
-                                ),
-                              ),
-                            ),
-                          if (widget.syncLabel != null &&
-                              widget.syncLabel!.isNotEmpty) ...[
-                            const SizedBox(width: AppSpacing.sm),
-                            // RTL carve-out: ahead/behind counts are a git
-                            // status glyph (`36↓ 0↑`), not prose.
-                            Text(
-                              widget.syncLabel!,
-                              textDirection: TextDirection.ltr,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: t.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                  ],
-                ),
-              ),
-              if (widget.headerTrailing != null) ...[
-                const SizedBox(width: AppSpacing.xs),
-                widget.headerTrailing!,
-              ],
-              // Bulk actions appear on hover to keep the header quiet. Their
-              // slot is always laid out (opacity, not presence) so revealing
-              // them never shifts the title or the count badge.
-              if (widget.actions.isNotEmpty)
-                IgnorePointer(
-                  ignoring: !revealed,
-                  child: Opacity(
-                    opacity: revealed ? 1 : 0,
-                    child: Row(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final trailingMax =
+                  (constraints.maxWidth -
+                          16 -
+                          AppSpacing.sm -
+                          AppSpacing.xs -
+                          _minTitleWidth)
+                      .clamp(0.0, double.infinity);
+              return Row(
+                children: [
+                  Icon(
+                    widget.collapsed
+                        ? AppIcons.chevronRight
+                        : AppIcons.chevronDown,
+                    size: 16,
+                    color: t.textTertiary,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        for (final a in widget.actions)
-                          ScmIconAction(action: a),
+                        Text(
+                          widget.title,
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: widget.sectionTitle ? 11 : 13,
+                            fontWeight: widget.sectionTitle
+                                ? FontWeight.w700
+                                : FontWeight.w600,
+                            letterSpacing: widget.sectionTitle ? 0.2 : 0,
+                            color: widget.sectionTitle
+                                ? t.textSecondary
+                                : t.textPrimary,
+                          ),
+                        ),
+                        if (widget.headerTrailing == null &&
+                            (widget.subtitleWidget != null ||
+                                (widget.subtitle != null &&
+                                    widget.subtitle!.isNotEmpty) ||
+                                (widget.syncLabel != null &&
+                                    widget.syncLabel!.isNotEmpty)))
+                          Row(
+                            children: [
+                              if (widget.subtitleWidget != null)
+                                Flexible(child: widget.subtitleWidget!)
+                              else if (widget.subtitle != null &&
+                                  widget.subtitle!.isNotEmpty)
+                                Flexible(
+                                  child: Text(
+                                    widget.subtitle!,
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: t.textTertiary,
+                                    ),
+                                  ),
+                                ),
+                              if (widget.syncLabel != null &&
+                                  widget.syncLabel!.isNotEmpty) ...[
+                                const SizedBox(width: AppSpacing.sm),
+                                // RTL carve-out: ahead/behind counts are a git
+                                // status glyph (`36↓ 0↑`), not prose.
+                                Text(
+                                  widget.syncLabel!,
+                                  textDirection: TextDirection.ltr,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: t.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                       ],
                     ),
                   ),
-                ),
-              if (widget.count != null) ...[
-                const SizedBox(width: 4),
-                _CountBadge(count: widget.count!, tokens: t),
-              ],
-            ],
+                  // The trailing controls take the width they need (a branch
+                  // name in full) and the title keeps at least [_minTitleWidth].
+                  if (widget.headerTrailing != null) ...[
+                    const SizedBox(width: AppSpacing.xs),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: trailingMax),
+                      child: widget.headerTrailing,
+                    ),
+                  ],
+                  // Bulk actions appear on hover to keep the header quiet. Their
+                  // slot is always laid out (opacity, not presence) so revealing
+                  // them never shifts the title or the count badge.
+                  if (widget.actions.isNotEmpty)
+                    IgnorePointer(
+                      ignoring: !revealed,
+                      child: Opacity(
+                        opacity: revealed ? 1 : 0,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final a in widget.actions)
+                              ScmIconAction(action: a),
+                          ],
+                        ),
+                      ),
+                    ),
+                  if (widget.count != null) ...[
+                    const SizedBox(width: 4),
+                    _CountBadge(count: widget.count!, tokens: t),
+                  ],
+                ],
+              );
+            },
           ),
         );
       },
@@ -320,8 +424,13 @@ class ScmFileRow extends StatefulWidget {
     required this.file,
     required this.selected,
     required this.onTap,
+    this.indent = 0,
     this.actions = const [],
   });
+
+  /// Extra leading inset, matching the [ScmGroup.indent] of the group the row
+  /// sits in.
+  final double indent;
 
   /// The changed file.
   final PrFile file;
@@ -359,8 +468,8 @@ class _ScmFileRowState extends State<ScmFileRow> {
                   ? t.hoverStrong
                   : const Color(0x00000000)),
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.md,
+          padding: EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.md + widget.indent,
             4,
             AppSpacing.xs,
             4,
@@ -437,7 +546,12 @@ class ScmHeaderChip extends StatefulWidget {
     required this.child,
     this.onPressed,
     this.enabled = true,
+    this.maxWidth = 160,
   });
+
+  /// The widest the chip grows before its label truncates. Null takes
+  /// whatever the header leaves it.
+  final double? maxWidth;
 
   /// Spoken name. Also the tooltip when this chip is itself a button.
   final String semanticLabel;
@@ -468,7 +582,9 @@ class _ScmHeaderChipState extends State<ScmHeaderChip> {
           ? SystemMouseCursors.click
           : MouseCursor.defer,
       child: Container(
-        constraints: const BoxConstraints(maxWidth: 160),
+        constraints: BoxConstraints(
+          maxWidth: widget.maxWidth ?? double.infinity,
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
           color: _hovered && widget.enabled ? t.hover : const Color(0x00000000),

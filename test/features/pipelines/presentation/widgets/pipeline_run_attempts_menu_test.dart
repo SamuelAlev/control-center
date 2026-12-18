@@ -12,7 +12,7 @@ PipelineRun _run({int attempts = 3}) {
   final now = DateTime.now();
   return PipelineRun(
     id: 'run-1',
-    templateId: 'pr_review',
+    pipelineId: 'pr_review',
     workspaceId: 'ws-1',
     status: PipelineRunStatus.running,
     startedAt: now.subtract(const Duration(hours: 5)),

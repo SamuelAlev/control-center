@@ -2,7 +2,7 @@
 title: Multijugador — identidad, pertenencia y presencia
 description: Cómo modela Control Center a las personas y los agentes como participantes en pie de igualdad, qué controla realmente el acceso a un espacio de trabajo y por qué la conciencia en vivo y los registros compartidos viajan por dos carriles distintos.
 slug: es-ES/manual/conceptos/multijugador
-sourceHash: ca65ffa83e366c335a94c03f4cc13ac001ffa31e
+sourceHash: 7ff8da5a03437dc958867a55048a2a572da7ad11
 ---
 
 Control Center funciona para un único operador, pero el modelo que hay debajo
@@ -12,30 +12,11 @@ Conseguir que eso sea seguro y comprensible se reduce a tres decisiones:
 **quién cuenta como actor**, **qué controla el acceso** y **qué estado se
 comparte de forma duradera frente al que solo se difunde en vivo**.
 
-## Principales: usuarios y agentes son actores en pie de igualdad
+## Las personas y los agentes son ambos actores
 
-Todo lo que registra «quién hizo esto» —mensajes, tickets, revisiones, planes,
-registros de ejecución, entradas de auditoría— se resuelve a través de un
-**Principal**, una unión sellada de `UserPrincipal` y `AgentPrincipal` con una
-forma compacta en el protocolo (`user:<id>` / `agent:<id>`). La atribución
-nunca colapsa N personas (o N agentes) en una sola cuenta centinela, así que
-una revisión dejada por un agente y una revisión dejada por una persona se
-distinguen allí donde aparezcan.
+Todo lo que registra «quién hizo esto» (mensajes, tickets, revisiones, planes, registros de ejecución, entradas de auditoría) nombra a una persona o a un agente. La atribución nunca reúne a varias personas o varios agentes en una sola cuenta compartida, así que una revisión dejada por un agente y una revisión dejada por una persona se distinguen en todas partes donde aparecen.
 
-Como el Principal es la unidad de identidad, también es la unidad de
-contención:
-
-- **Los límites de velocidad son por Principal, no por sesión.** La protección
-  contra inundaciones de las llamadas remotas a herramientas presupuesta por
-  usuario, no por conexión: todos los dispositivos de un miembro beben de una
-  única ventana deslizante compartida (120 llamadas por minuto, de las cuales
-  como máximo 30 pueden mutar), de modo que abrir tres dispositivos no triplica
-  la cuota de nadie y un miembro ruidoso no puede dejar sin recursos a los
-  demás.
-- **Deshacer es por Principal.** El diario de acciones de cada cliente registra
-  solo las mutaciones que realizó _su_ Principal. Puedes hacer ⌘Z sobre tu
-  propia edición de un ticket; no puedes deshacer la de un compañero de
-  equipo: cuando la ves, el carril duradero ya la ha resuelto (ver más abajo).
+Los límites siguen al actor, no a la conexión: los dispositivos de una persona comparten un único límite de frecuencia, y puedes deshacer tus propias ediciones pero no las de un compañero.
 
 ## La pertenencia es la frontera de acceso, no la clave de emparejamiento
 
@@ -47,52 +28,7 @@ dispositivo a actuar dentro de un _espacio de trabajo_. Un dispositivo
 emparejado cuyo usuario no tenga pertenencia a un espacio de trabajo no puede
 leerlo ni modificarlo.
 
-La pertenencia es una fila por (espacio de trabajo, usuario), almacenada en
-**el propio archivo de base de datos de ese espacio de trabajo**, así que
-«¿quién está en este espacio de trabajo?» es una lectura con ámbito normal,
-mientras que la pregunta inversa, «¿en qué espacios de trabajo estoy?»,
-necesariamente abarca varios archivos y es una de las pocas distribuciones
-entre espacios de trabajo autorizadas. Es lo que ejecuta el selector de espacio
-de trabajo antes de que se haya elegido ninguno.
-
-Cada fila lleva un rol de una escala de cinco niveles ordenados por rango:
-
-| Rol      | Puede                                                                                                                        |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `owner`  | Control total, incluida la eliminación del espacio de trabajo; exactamente uno por espacio de trabajo                        |
-| `admin`  | Gestionar miembros, invitaciones, ajustes y operaciones destructivas                                                         |
-| `member` | Lectura y escritura del día a día: mensajes, tickets, ejecuciones de agentes                                                 |
-| `viewer` | Solo lectura en todo el espacio de trabajo; los patrones glob de exclusión de secretos ocultan las rutas coincidentes en las superficies con código |
-| `guest`  | El mismo suelo de solo lectura que viewer, en el escalón más bajo de la escala                                               |
-
-Toda decisión de acceso se reduce a «¿tiene el rol de quien llama al menos X?».
-El mínimo se deriva del tipo de operación, salvo que esta declare uno
-explícitamente: una lectura necesita `guest`, una mutación necesita `member` y
-una operación destructiva necesita `admin`. Las ACL por objeto más allá de los
-permisos por repositorio que se describen a continuación quedan deliberadamente
-fuera de alcance.
-
-Las **invitaciones** son la forma de conceder la pertenencia, desde
-Ajustes → Espacio de trabajo → Miembros. Un administrador genera un código de
-un solo uso (como enlace o QR) que caduca a los siete días de forma
-predeterminada; el servidor solo almacena el hash SHA-256 del código, y el
-código en sí se muestra exactamente una vez. Canjearlo aprovisiona al usuario
-justo a tiempo (JIT), registra la pertenencia con el rol de la invitación
-(nunca `owner`: la propiedad se transfiere de forma explícita y jamás se
-concede mediante una invitación) y da paso al emparejamiento del dispositivo.
-Las credenciales de dispositivo generadas tras el emparejamiento tienen a su
-vez un límite de 30 días, así que un emparejamiento no es una clave permanente.
-
-Los **permisos por repositorio** se sitúan por debajo de la pertenencia. Como
-el servidor alberga copias de trabajo completas, la pertenencia al espacio de
-trabajo por sí sola nunca debe otorgar más privilegios que la forja: toda
-superficie con código —archivos, diffs, revisión de PR, búsqueda de código—
-comprueba el permiso del miembro sobre _ese repositorio_. Los permisos son por
-(espacio de trabajo, usuario, repositorio) y se ordenan
-`none` → `read` → `review` → `write`, donde `write` significa dirigir
-ejecuciones de agentes que escriben en el repositorio. La ausencia de una fila
-significa `none`; los propietarios y los administradores tienen implícitamente
-`write` en todos los repositorios vinculados y no tienen ninguna fila.
+Cada miembro tiene un rol: propietario, administrador, miembro, lector o invitado. Bajo el rol están las **concesiones de repositorio** (lectura, revisión, escritura), porque el servidor mantiene copias completas y la pertenencia nunca debe tener más privilegios que el proveedor de código por sí sola. Algunos objetos tienen roles propios: los documentos y las carpetas de la barra lateral se comparten con personas como Propietario, Editor o Lector, y un espacio solo se abre a los miembros que pueden leer sus repositorios. Un espacio privado tiene un propietario: un administrador del espacio de trabajo puede cederlo o eliminarlo, pero no leerlo. [Autorización](/es-ES/manual/conceptos/autorizacion/) explica los roles y las concesiones; [Invitar y gestionar miembros](/es-ES/manual/guias/gestionar-miembros/) es la guía práctica.
 
 ## Dos carriles de estado de colaboración
 
@@ -102,142 +38,34 @@ opuestas.
 
 ### El carril efímero de presencia
 
-La presencia —quién está en línea, dónde está, qué está escribiendo, qué está
-haciendo un agente en este momento— no vale nada en cuanto se queda obsoleta.
-Si se persistiera, cada reconexión tendría que conciliar «la base de datos dice
-que Sam está editando este ticket» con la realidad. Así que la presencia
-**nunca se escribe en la base de datos**. Vive en un **centro de presencia** en
-memoria del servidor: los clientes publican con `presence.update`, los pares se
-suscriben con `presence.watch` y las entradas caducan automáticamente tras tres
-latidos perdidos (los latidos se envían cada 10 segundos; el centro barre cada
-5). No hay nada que conciliar: solo dejar que caduque.
+La presencia (quién está en línea, dónde está, si está escribiendo) no vale nada en cuanto está obsoleta. Si se persistiera, cada reconexión tendría que conciliar «la base de datos dice que Sam está editando este ticket» con la realidad. Por eso la presencia **nunca se escribe en la base de datos**. Vive en memoria en el servidor, y una entrada caduca tras unos cuantos latidos perdidos. No hay nada que conciliar, solo dejar que caduque.
 
-Dos propiedades mantienen fiable el carril:
-
-- **La identidad procede de la sesión, nunca de los argumentos del cliente.**
-  El servidor asigna el dispositivo autenticado de la conexión a un id de
-  usuario; un cliente solo puede actualizar su propia presencia, así que nadie
-  puede suplantar el estado o el locus de otro participante. Una actualización
-  explícita `offline` (desconexión o el conmutador de invisibilidad) elimina la
-  entrada de inmediato.
-- **La lista se centraliza en el servidor.** Los pares nunca intercambian
-  presencia directamente, de modo que todos los participantes ven la misma
-  lista sea cual sea la topología. Los agentes no tienen cliente, así que el
-  servidor _sintetiza_ sus entradas a partir del estado de las ejecuciones en
-  vivo —pensando, en curso, bloqueado en una compuerta de aprobación, listo—,
-  y una única ejecución representativa decide el estado y el locus del agente
-  para que las ejecuciones simultáneas no hagan parpadear la lista.
-
-La distribución está escalonada por consumidor: el escritorio y la web usan un
-nivel completo (como máximo una emisión de la lista cada 100 ms) y el teléfono,
-un nivel resumido (cada 500 ms), de modo que las actualizaciones al ritmo del
-cursor no fundan la PWA.
-
-El **locus** de un participante —dónde está en cada momento, hasta el nivel del
-artefacto— es una unión sellada: `Space`, `File` (repo + ruta + línea
-opcional), `Pr`, `Ticket`, `PlanNode`. No todos los locus tienen un destino al
-que saltar: no hay una ruta de visor de archivos, así que un locus `File` se
-representa como una etiqueta en lugar de como un destino. El carril también
-transporta **avisos no vinculantes** («Sam está editando este ticket», «un
-agente tiene este worktree ocupado»): _visibilidad_ de conflictos, no bloqueos.
-Los tipos de locus desconocidos se resuelven a null, así que un cliente antiguo
-simplemente no representa lo que no entiende.
+La lista de participantes incluye solo personas. El estado en vivo de un agente procede de sus ejecuciones, no de la presencia. Un cliente solo puede actualizar su propia presencia, así que nadie puede suplantar el estado o la ubicación de otro participante. La ubicación se filtra por cada espectador: un miembro que no puede leer los repositorios de un espacio ve que un compañero está en línea, pero no en qué espacio o archivo está.
 
 ### El carril compartido duradero
 
-Los registros que deben perdurar —tickets, el documento de Notas compartido del
-espacio, los mensajes— siguen el camino opuesto: autoritativos, ordenados y
-persistidos. Las ediciones simultáneas se resuelven por **último escritor gana
-según el orden de recepción del servidor**, nunca por los relojes de los
-clientes. La resolución es deliberadamente granular: las ediciones de tickets
-son _por columna_, de modo que si dos personas editan campos distintos del
-mismo ticket ambas se aplican y ninguna pisa a la otra (las transiciones de
-flujo de trabajo conservan el bloqueo optimista); el documento de Notas del
-espacio es una sola columna, así que todo el documento es LWW, con los avisos
-no vinculantes del carril de presencia haciendo visible la edición simultánea
-en lugar de bloquearla. Deliberadamente no es un CRDT: la carga de la prueba
-recae sobre el CRDT, y el LWW por orden de recepción junto con los avisos
-visibles cubre los patrones de colaboración reales.
-
-«Último escritor» significa **orden de recepción del servidor**, nunca un reloj
-de cliente: un portátil con un reloj desajustado no puede ganar una edición que
-perdió. Detrás del carril duradero está el **flujo de sincronización**: los
-disparadores de SQLite añaden cada mutación a un registro de cambios por
-espacio de trabajo _dentro de la transacción de escritura_, asignando un número
-de secuencia monotónico por espacio de trabajo en la misma transacción que la
-propia mutación. Un servicio del servidor sigue ese registro y lo convierte en
-tramas delta versionadas por orden de secuencia. Los clientes pasan de
-instantáneas completas a deltas; un hueco en la secuencia devuelve ese almacén
-al modo de instantánea en lugar de aplicar mal las tramas.
+Los registros que deben perdurar (tickets, el documento de Notas compartido del espacio, los mensajes) siguen el camino opuesto: autoritativos, ordenados y persistidos. Las ediciones simultáneas se resuelven por **último escritor gana según el orden de recepción del servidor**, nunca por los relojes de los clientes, así que un portátil con el reloj desfasado no puede ganar una edición que perdió. Las ediciones de tickets se resuelven campo por campo: si dos personas editan campos distintos del mismo ticket, ambas se aplican. Deliberadamente no es un CRDT; el último escritor según el orden de recepción, junto con la presencia visible, cubre los patrones de colaboración reales.
 
 ## Seguir, orientar, tomar el control y devolverlo
 
-El carril de presencia no es solo una lista: impulsa los verbos de la
-colaboración:
+El carril de presencia no es solo una lista: impulsa los verbos de la colaboración:
 
-- **Modo Seguir.** Haz clic en un participante y tu cliente cabalga sobre su
-  locus, navegando a medida que él navega. Seguir dura «hasta que actúes»: en
-  el momento en que navegas por tu cuenta, el seguimiento se desengancha. Un
-  aviso descartable anuncia cuándo otro participante está destacando
-  (presentando) un espacio en el que estás.
+- **Seguir.** Haz clic en el avatar de una persona y tu cliente sigue su ubicación, navegando como ella navega. El seguimiento dura hasta que navegas tú mismo o cambias de espacio de trabajo. Solo se puede seguir a personas. Cuando alguien empieza a presentar, un banner te indica quién presenta y ofrece **Salir**.
 - **Orientar.** Un mensaje dirigido a un agente en ejecución se pone en cola como orientación; el agente lo relee antes de reanudar su siguiente turno, así que puedes reconducir una ejecución en pleno vuelo sin matarla. Reconducir una ejecución que trabaja para otra persona requiere acceso de escritura a los repositorios del espacio.
-- **Tomar el control.** Asumir el control de una conversación pausa todas las
-  ejecuciones activas en su siguiente límite de turno limpio (una ejecución de
-  Claude Code, que no tiene un límite seguro, se detiene) tras una instantánea
-  de git por turno, de modo que la toma de control es reversible. Un marcador
-  duradero bloquea nuevos despachos al espacio y sobrevive a un reinicio del
-  servidor: el servidor nunca se reanuda automáticamente dentro de la edición a
-  medias de una persona. Que haya un solo editor activo por worktree es un
-  aviso no vinculante: una segunda toma de control es visible y se rechaza, no
-  se fusiona en silencio.
-- **Devolver el control.** Devolver el control publica en el espacio un resumen
-  estructurado del diff del worktree, lo pone en cola como orientación para las
-  ejecuciones pausadas, las reanuda y borra el marcador.
+- **Tomar el control.** Tomar el control del worktree de una conversación pausa todas las ejecuciones activas en su siguiente límite de turno limpio (una ejecución de Claude Code, que no tiene un límite seguro, se detiene) y bloquea las nuevas ejecuciones en el espacio, incluso tras reiniciar el servidor. Solo una persona puede tener el control a la vez; un segundo intento se rechaza.
+- **Devolver el control.** Quien lo tiene, o un administrador del espacio de trabajo, devuelve el control. Control Center publica un resumen de lo que cambió en el worktree, lo entrega como instrucción de dirección a las ejecuciones pausadas y las reanuda.
 
-## El dial de autonomía
+El complemento permanente a estas intervenciones es el **dial de autonomía** de cada espacio y de cada agente, que se configura desde **Gestionar participantes** en la cabecera del espacio. Consulta [El dial de autonomía es un perfil, no un sistema paralelo](/es-ES/manual/conceptos/barandillas/#el-dial-de-autonomía-es-un-perfil-no-un-sistema-paralelo).
 
-Orientar y tomar el control son intervenciones a posteriori. El **dial de
-autonomía** es el ajuste permanente: por espacio y por agente, se establece
-desde la cabecera del espacio y decide qué ocurre cuando un agente llega a una
-acción restringida.
+## Trabajar solo
 
-| Nivel              | Valor de protocolo | Efecto en una llamada de herramienta restringida                                                                              |
-| ------------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| Solo proponer      | `proposeOnly`      | Se deniega sin más, con un motivo que se indica al agente para que lo transmita: puede describir la acción, pero no ejecutarla |
-| Actuar con aprobación | `actWithApproval` | La compuerta de aprobación que falla en cerrado: se muestra una confirmación a un operador conectado y, sin aprobador, se deniega |
-| Actuar libremente  | `actFreely`        | Preaprobado, salvo cuando se aplica una regla de barandilla `deny` estricta: una regla de denegación siempre gana            |
-| (sin definir)      | `null`             | Igual que actuar con aprobación: el valor predeterminado del servidor                                                         |
-
-Dos cosas quedan fuera del dial en ambos sentidos. El propio verbo de salida de
-un modo está fijado y nunca se puede denegar, diga lo que diga el dial: el modo
-orchestrate llegó a ser estructuralmente incapaz de emitir su único entregable
-porque un preajuste denegaba la clase de efecto que declara ese verbo. Y un
-`deny` estricto de las barandillas de acción no se puede anular con `actFreely`.
-
-:::note[El dial solo controla el arnés integrado]
-Lo consulta la devolución de llamada de aprobación del bucle del arnés. Un
-agente que se ejecuta en el adaptador de Claude Code hace sus propias llamadas
-de herramientas dentro de su propio proceso, donde Control Center no tiene nada
-que controlar; consulta
-[El modelo de agentes](/es-ES/manual/conceptos/modelo-de-agentes/).
-:::
-
-## Cero regresiones en solitario
-
-Todo esto es aditivo. El flujo de trabajo de un operador en solitario no
-cambia: con una sola persona y ningún agente, el centro de presencia no tiene
-nada que difundir, así que el carril emite su instantánea inicial y luego
-permanece inactivo con tráfico cero; la maquinaria de LWW y sincronización es
-el mismo camino de escritor único de siempre; y la clave de emparejamiento
-sigue siendo la credencial de dispositivo que siempre ha sido. La pertenencia
-ya es la frontera de acceso: con una sola persona hay una única fila de
-propietario y ninguna interfaz de lista.
+Todo esto es aditivo. Con una sola persona, la interfaz de la lista de participantes permanece oculta incluso mientras se ejecutan agentes, y la clave de emparejamiento sigue siendo la credencial del dispositivo de siempre. La pertenencia sigue siendo la frontera de acceso: un único propietario.
 
 ## Conceptos relacionados
 
 - [Espacios de trabajo y aislamiento](/es-ES/manual/conceptos/espacios-de-trabajo/): la frontera que aplica la pertenencia
+- [Autorización](/es-ES/manual/conceptos/autorizacion/): roles, concesiones de repositorio y uso compartido de objetos
 - [Control remoto y móvil](/es-ES/manual/conceptos/control-remoto/): la cara de la identidad que ocupan la clave de emparejamiento y la credencial de dispositivo
-- [El modelo de agentes](/es-ES/manual/conceptos/modelo-de-agentes/): la mitad agente de la unión Principal
+- [El modelo de agentes](/es-ES/manual/conceptos/modelo-de-agentes/): la mitad agente de cada actor
 - [Ciclo de vida del despacho de agentes](/es-ES/manual/conceptos/ciclo-de-vida-del-despacho/): las ejecuciones que orientar y tomar el control pausan y reanudan
-- [Barandillas](/es-ES/manual/conceptos/barandillas/): la política de clases de efecto con la que se compone el dial de autonomía
-- [Eventos de dominio](/es-ES/manual/conceptos/eventos-de-dominio/): el bus por el que circulan las actualizaciones en vivo
+- [Barandillas](/es-ES/manual/conceptos/barandillas/): la política con la que se compone el dial de autonomía

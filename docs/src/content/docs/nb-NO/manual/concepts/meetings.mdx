@@ -2,46 +2,20 @@
 title: Møter og transkripsjon
 description: Hvordan Control Center tar opp en samtale, transkriberer og diariserer den på serveren, og hvor det ene steget som forlater verten, befinner seg.
 slug: nb-NO/handbok/konsepter/moter
-sourceHash: fdfe12492b68e91ffbd528eda3b1c940f5315dd6
+sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
 ---
 
-Control Center kan ta opp en samtale og gi deg et ryddig referat — et sammendrag,
-tiltak og beslutninger — med talegjenkjenning og talerseparering som kjører på
-din egen maskinvare. Tenk Granola, men selvhostet og koblet til det samme
-arbeidsområdet som agentene dine lever i.
-
-:::caution[Opptak krever en talemodell og omstart av serveren]
-Opptak og diktering starter først når en talemodell (ASR) ligger på disken **og**
-serveren er startet på nytt. En vanlig oppstart tvangsinstallerer den valgte
-modellen (Parakeet TDT 0.6B v3 som standard) i bakgrunnen, men serveren løser
-opp stiene til talemodellene nøyaktig én gang tidlig i oppstarten — flere
-minutter før den nedlastingen kan bli ferdig. Når modellen melder seg som
-installert, starter du `cc_server` på nytt. Vil du ha et annet bygg, bruk
-Innstillinger → Server → Stemme- og møtemodeller — det krever også en omstart.
-:::
+Control Center kan ta opp en samtale og gi deg et ryddig referat (et sammendrag, tiltak og beslutninger) med talegjenkjenning og talerseparering som kjører på din egen maskinvare, i det samme arbeidsområdet agentene dine lever i.
 
 ## Hva et møte er
 
-Et **møte** er en økt som er tatt opp og transkribert. Det er _ikke_ det samme
-som en [kalenderhendelse](/nb-NO/handbok/konsepter/kalender/): en hendelse er en
-planlagt forpliktelse som synkroniseres fra Google, mens et møte er noe du
-faktisk har tatt opp. De to kan kobles sammen, siden du kan starte et opptak fra
-en hendelse, men de forblir separate oppføringer.
+Et **møte** er en økt som er tatt opp og transkribert. Det er _ikke_ det samme som en [kalenderhendelse](/nb-NO/handbok/konsepter/kalender/): en hendelse er en planlagt forpliktelse som synkroniseres fra Google, mens et møte er noe du faktisk har tatt opp. De to kan kobles sammen, siden du kan starte et opptak fra en hendelse eller koble en til i etterkant, men de forblir separate oppføringer.
 
-Hvert møte er knyttet til et arbeidsområde, som alt annet i Control Center. Møter
-som tas opp i ett arbeidsområde, dukker aldri opp i et annet.
+Hvert møte hører til ett arbeidsområde og dukker aldri opp i et annet.
 
 ## Hvor arbeidet skjer
 
-«På enheten» er riktig instinkt, men feil betegnelse. Klienten fanger opp lyd og
-strømmer 16 kHz PCM16-rammer til **maskinen som kjører `cc_server`**. Den verten
-gjør alt annet: skriver WAV-filene per kanal under
-`<dataDir>/meetings/<meetingId>/`, transkriberer i et worker-isolat, filtrerer
-ekko og diariserer i etterkant. På en frittstående skrivebordsmaskin er den
-verten den samme maskinen. Pekes klienten mot en ekstern server, er den ikke det
-— så «ingenting forlater laptopen min» er bare sant når serveren er laptopen din.
-
-Det finnes ett unntak til, og det er det viktige.
+Klienten fanger opp lyd og strømmer den til **maskinen som kjører `cc_server`**. Den verten lagrer lyden, transkriberer den og skiller talerne. På en frittstående skrivebordsmaskin er den verten den samme maskinen. Pekes klienten mot en ekstern server, er den ikke det, så «ingenting forlater laptopen min» er bare sant når serveren er laptopen din.
 
 :::caution[Sammendraget forlater verten]
 Transkriptet og notatene dine sendes til den modellleverandøren agenten som lager
@@ -51,172 +25,56 @@ verten, må du peke sammendragsagenten mot et lokalt endepunkt (Ollama, LM Studi
 eller en annen lokal server).
 :::
 
-Alt før sammendraget — opptak, transkripsjon, ekkoutligning, diarisering,
-sammenligning av stemmeavtrykk — kjører på serveren uten nettverkskall.
+Alt før sammendraget (opptak, transkripsjon, ekkoutligning, diarisering, sammenligning av stemmeavtrykk) kjører på dine egne maskiner: ekkoutligning i skrivebordsappen, resten på serververten. Ingen ekstern tjeneste kalles.
 
-## Hvilke modeller som følger med
+## Talemodellen
 
-Modellene for **innbygging, diarisering og tale (ASR)** tvangsinstalleres ved
-første oppstart (hoppes over i en demo), slik at talerseparering og opptak finnes
-uten et besøk i innstillingene. ASR er fortsatt **valgbart** — det er flere
-hundre megabyte, og fire bygg følger med i velgeren. Tale trenger fortsatt én
-omstart etter den første nedlastingen, fordi transkribereren løser opp modellen
-sin før hentingen kan bli ferdig.
+Transkripsjon krever en talemodell på serververten. Serveren laster ned den valgte modellen ved første oppstart, Parakeet TDT 0.6B v3 (flerspråklig, rundt 600 MB) som standard, men den henter modellen først ved oppstart, så **opptak og diktering begynner å virke etter neste omstart av serveren**. Velg en annen modell under **Innstillinger → Server → Stemme- og møtemodeller**; å endre den krever også en omstart.
 
-De fire oppføringene i velgeren, som skiller seg i størrelse, språkdekning og
-nøyaktighet:
-
-- Parakeet TDT 0.6B v3 — flerspråklig, anbefalt standard (~600 MB)
-- Parakeet TDT 0.6B v2 — engelsk (~480 MB)
-- Whisper large-v3-turbo — flerspråklig (~626 MB)
-- Whisper base.en — bare engelsk, den lille historiske standarden (~198 MB)
-
-Modeller er de eneste artefaktene serveren henter under kjøring; hvert native
-bibliotek følger med i pakken.
+| Modell | Størrelse |
+| ------------------------------------- | ------- |
+| Parakeet TDT 0.6B v3 (flerspråklig) | ~600 MB |
+| Parakeet TDT 0.6B v2 (engelsk) | ~480 MB |
+| Whisper large-v3-turbo (flerspråklig) | ~626 MB |
+| Whisper base.en | ~198 MB |
 
 ## Hvordan opptaket fungerer
 
-Et møte tar opp **to lydkanaler samtidig**:
+Et møte tar opp **to lydkanaler samtidig**: mikrofonen din, og møtets lydutgang, fanget uten driver (Core Audio-tapper på macOS, WASAPI-loopback på Windows, en PipeWire- eller PulseAudio-monitor på Linux). Siden kanalene er separate, vet transkriptet fra starten av hvilke ord som er dine (**Deg**) og hvilke som tilhører alle andre (**Andre**).
 
-- **Du («me»)**: mikrofonen din.
-- **De andre («them»)**: møtets lydutgang, fanget opp av en driverfri loopback —
-  Core Audio-taps på prosess og enhet på macOS, WASAPI-loopback på Windows, en
-  PipeWire-/PulseAudio-monitor på Linux.
+Din egen stemme lekker også fra høyttalerne tilbake inn i mikrofonen. Skrivebordsappen fjerner det ekkoet før den sender lyden, og nekter å starte et opptak hvis ekkofjerneren ikke kan lastes; serveren dropper deretter transkriptlinjer som gjentar den andre kanalen.
 
-Fordi de to kanalene fanges opp hver for seg, er transkriptet tilordnet talere
-fra starten: ordene dine merkes med `me`, alle andre i samtalen merkes med
-`them`.
-
-Din egen stemme lekker fra systemutgangen tilbake til mikrofonen og ville ellers
-bli transkribert to ganger. To filtre hindrer det. **AEC3 på signalnivå kjører
-ved hvert opptak i fjernmodus og er påkrevd** — hvis det native AEC-biblioteket
-ikke kan lastes, nekter opptaket å starte i stedet for å strømme en
-ekkoforurenset mikrofon i stillhet. (I fysisk møte finnes det ingen referanse fra
-den andre enden å kansellere mot, så AEC er en uendret gjennomgang der.) På
-toppen av det kjører et tekstbasert ekkofilter på vertssiden på alle plattformer.
-
-All mikrofonlydbehandling på OS-nivå er bevisst slått av. Slår du på
-plattformens egen ekkoutligning eller automatiske forsterkning på macOS, bytter
-mikrofonen til Voice Processing I/O, noe som i dette bygget slo ut både
-mikrofonen _og_ systemlydtappen.
+Webappen tar også opp: den tar mikrofonen din og lyden fra en delt fane eller skjerm. Delingen **må** inkludere lyd, noe Safari, Firefox og full-skjerm-deling i macOS ikke kan tilby.
 
 ## Transkripsjon og diarisering
 
-Mens du tar opp, dekodes lyden i **rullende vinduer** — kuttet ved en kort
-stillhet på slutten eller ved en maksimal vinduslengde — utenfor UI-tråden.
-Hvert vindu blir et transkriptsegment merket med taler og med forskyvninger i
-millisekunder.
+Mens du tar opp, transkriberes lyden i korte vinduer, så det live-transkriptet henger et sekund eller to etter talen. Et vindu som aldri stiger over en stilleterskel, hoppes over, så en konsekvent svært stille taler gir ingen transkripsjon.
 
-Vinduer som aldri kom over en RMS-terskel, hoppes over **uten å bli dekodet i
-det hele tatt**, fordi en talemodell gjengir stillhet som hallusinerte
-ikke-tale-tokens, og dekodingen er bortkastet CPU. Den praktiske konsekvensen: en
-taler som er gjennomgående svært stille, gir ingen transkripsjon. Får noen tomt
-resultat, sjekk inngangsnivået deres før du gir modellen skylden.
-
-Etter at du stopper, kjører **diariseringen** frakoblet over opptaket og deler
-fjernkanalen inn i enkelttalere (`Person 1`, `Person 2`, …) som du kan gi nytt
-navn. Antallet talere utledes fra en klyngeterskel, ikke fra et antall du angir —
-så det er et artefakt av terskelen, og en stille eller overlappende taler kan bli
-slått sammen med en nabo. Transkriptet gjengis som linjer av formen
-`[mm:ss] SPEAKER: text`.
+Etter at du stopper, deler **diariseringen** den andre kanalen opp i enkelttalere (`Person 1`, `Person 2`, …) som du kan gi nytt navn. Antall talere utledes, settes ikke, så en stille eller overlappende taler kan bli slått sammen med en nabo.
 
 ## Stemmeprofiler
 
-Å gi en taler nytt navn gjør mer enn å merke ett transkript. Control Center kan
-lagre stemmeavtrykket til taleren som en **stemmeprofil**, slik at den
-gjenkjenner vedkommende automatisk i senere møter. Når du navngir en diarisert
-taler, blir du spurt om stemmeavtrykket skal lagres. Gjør du det, blandes det inn
-i et løpende sentroid for det navnet og matches mot nye talere med
-cosinuslikhet, slik at den samme personen dukker opp med navnet sitt neste gang
-uten at du merker dem på nytt.
-
-Stemmeprofiler er knyttet til arbeidsområdet og krysser aldri grensen. Du
-administrerer dem under **Innstillinger → Arbeidsområde → Møter**. Gir du nytt
-navn til en taler som tidligere er lagret, meldes det gamle navnet ut, og du
-tilbys å melde inn det nye; sletter du en profil, fjernes det lagrede
-stemmeavtrykket, men navn som allerede er brukt på tidligere møter, beholdes
-intakt.
+Når du navngir en diarisert taler, blir du spurt om du vil lagre stemmeavtrykket deres som en **stemmeprofil**, slik at Control Center gjenkjenner dem med navn i fremtidige møter. Stemmeprofiler hører til arbeidsområdet; administrer dem under **Innstillinger → Arbeidsområde → Møter**. Sletting av en profil lar navn som allerede er brukt på tidligere møter, stå urørt.
 
 ## Sammendragspipelinen
 
-Når et opptak stopper, publiserer serveren en `MeetingRecordingStopped`
-[domenehendelse](/nb-NO/handbok/konsepter/domenehendelser/). Den innebygde
-pipeline-malen **`meeting_summary`** utløses av den hendelsen. Opptakeren venter
-ikke på den; møtet går ganske enkelt gjennom livssyklusen for statusen sin:
+Når et opptak stopper, kjører den innebygde [pipelinen](/nb-NO/handbok/konsepter/pipelines/) **`meeting_summary`**. Møtet går fra **Tar opp** til **Behandler** til **Ferdig** (eller **Mislyktes**).
 
-```
-recording → processing → done
-```
+Sammendragsagenten mottar tittelen, dine grove notater og transkriptet. Arbeidsområdets **møtenotatmal**, valgt når du tar opp og administrert under **Innstillinger → Arbeidsområde → Møter**, former det den skriver. Den returnerer forbedrede notater, et sammendrag, tiltak (hver med en valgfri eier) og beslutninger, som havner i hver sin fane. Hvis agenten ikke returnerer noe brukbart, beholdes transkriptet, så du aldri mister oppføringen.
 
-Sammendragsagenten mottar tittelen, de grove live-notatene dine og transkriptet,
-og returnerer **strukturert JSON**. Hvilke seksjoner den skriver, formes av
-arbeidsområdets **aktive mal for møtenotater** (Innstillinger → Arbeidsområde →
-Møter); den aktive malen gjelder for nye sammendrag og for sammendrag som kjøres
-på nytt. Persisteringstrinnene i pipelinen skriver deretter denne JSON-en til
-enkelte rader:
+Agenter har ingen verktøy for å lese møter eller transkripter. Beslutninger når dem indirekte, som minnefakta.
 
-- `enhancedNotes` og `summary` → møtets notater
-- hvert tiltak → en `MeetingActionItem`-rad (innhold, eier, valgfri sakskobling)
-- hver beslutning → en `MeetingDecision`-rad
+## Automatisk oppdagelse
 
-Tiltak og beslutninger trekkes **aldri** ut av frihåndsmarkdown, bare fra
-agentens strukturerte arrayer. Hvis en kjøring ikke gir strukturert utdata,
-hoppes persisteringstrinnene over, og det rå transkriptet beholdes som reserve,
-slik at du aldri mister oppføringen. Ingenting i pipelinen markerer møtet som
-`done` — det gjør en enkelt avstemmer, ut fra kjøringens avsluttende hendelse,
-slik at et søskentrinn som feiler, ikke kan etterlate et halvskrevet møte som
-allerede ser ferdig ut.
+På skrivebordet kan siden **Møter** merke et møte fra kalenderen din eller en kjørende konferanseapp og tilby å ta det opp. Se [La appen tilby å ta opp](/nb-NO/handbok/slik-gjor-du/ta-opp-mote/#la-appen-tilby-å-ta-opp).
 
-:::note[Agenter kan ikke lese møtene dine]
-Det finnes ingen MCP-verktøy for møter eller kalender. En agent som er koblet til
-over [MCP](/nb-NO/handbok/slik-gjor-du/mcp-server/), kan ikke liste opp møter,
-lese et transkript eller se tiltak og beslutninger — disse dataene når bare
-menneskelige klienter, over RPC. Beslutninger når likevel agenter indirekte, som
-minnefakta i domenet `decisions`.
-:::
+## Hvor lyden oppbevares
 
-## Hvor møter dukker opp
-
-| Flate                          | Hva den viser                                                                     |
-| ------------------------------ | --------------------------------------------------------------------------------- |
-| `/meetings`                    | Listen over møter, med antall tiltak og beslutninger                              |
-| `/meetings/record`             | HUD-en for det pågående opptaket: notatene dine på den ene siden, transkriptet som strømmer inn på den andre |
-| `/meetings/:meetingId`         | Detaljvisningen for et møte: fanene Notater, Transkript, Tiltak og Beslutninger    |
-| Innstillinger → Arbeidsområde → Møter | Notatmaler og lagrede stemmeprofiler for dette arbeidsområdet              |
-
-## Plattformstøtte
-
-Opptaket er driverfritt på alle tre skrivebordsplattformer (Core Audio-taps på
-macOS, WASAPI på Windows, PipeWire på Linux).
-
-**Nettklienten tar også opp**, noe resten av denne sidens skrivebordsvinkling kan
-skjule: nettleseren henter mikrofonen din gjennom `getUserMedia` og møtelyden
-gjennom `getDisplayMedia` (skjermdeling), sampler ned til 16 kHz PCM16 og
-strømmer til den samme verten. Tre forbehold gjelder der:
-
-- Flaten som deles, **må** ha et lydspor. Safari, Firefox og fullskjermdeling på
-  macOS gir ingen, og opptaket nekter å starte.
-- Det finnes ingen nativ AEC3. Nettleserens egen ekkoutligning forespørres for
-  mikrofonen; det tekstbaserte ekkofilteret på vertssiden kjører fortsatt. HUD-en
-  viser en måler for inngangsnivå drevet av PCM-en fra mikrofonen.
-- Å kjøre sammendraget på nytt og å avbryte behandlingen finnes bare på
-  skrivebordet.
-
-Kalenderhandlingen **Bli med og ta opp** finnes bare på skrivebordet og sier
-det rett ut i nettklienten, selv om møteskjermens egen opptaksflyt faktisk
-fungerer der.
-
-:::caution[Å slette et møte lar lyden bli liggende]
-Å slette et møte fjerner bare databaseradene. Lydkatalogen per kanal,
-`<dataDir>/meetings/<meetingId>/`, ryddes aldri opp — det finnes ingen
-oppbevaringspolicy, ingen størrelsesgrense og ingen GC-sveip for den. Å frigjøre
-den plassen er manuelt arbeid på serververten.
-:::
+Den innspilte lyden blir værende på serververten under `<dataDir>/meetings/<meetingId>/`, som er det møtets avspillingslinje spiller av. Det finnes ingen oppbevaringsgrense; å frigjøre den disken er en manuell jobb på verten.
 
 ## Se også
 
+- [Ta opp og oppsummer et møte](/nb-NO/handbok/slik-gjor-du/ta-opp-mote/)
 - [Kalender og planlegging](/nb-NO/handbok/konsepter/kalender/): ta opp et møte direkte fra en kalenderhendelse
 - [Pipelines og automatisering](/nb-NO/handbok/konsepter/pipelines/): motoren bak `meeting_summary`
-- [Saker og delegering](/nb-NO/handbok/konsepter/saker/): koble tiltakene i et møte til saker
-- [Domenehendelser](/nb-NO/handbok/konsepter/domenehendelser/): `MeetingRecordingStopped` og `MeetingStartingSoon`
-- [Ta opp og oppsummer et møte](/nb-NO/handbok/slik-gjor-du/ta-opp-mote/)
+- [Saker og delegering](/nb-NO/handbok/konsepter/saker/): gjør et møtes tiltak til saker

@@ -2,31 +2,20 @@
 title: Jalankan pekerja armada
 description: Bina, gandingkan dan jalankan pelaksana tanpa kepala cc_worker supaya ia mendaftar dengan cc_server dan muncul dalam panel armada.
 slug: ms-MY/manual-pengguna/panduan-cara/jalankan-pekerja-armada
-sourceHash: 1f16518b8e5edc9969f8d92e6f51ddd11eeaddc4
+sourceHash: e3869d6efd4d5c134690a3faeda5a1c733d5bd41
 ---
 
-Jalankan `cc_worker` pada mesin lapang untuk menambah kapasiti pelaksanaan kepada
-armada anda. Ia ialah binari Dart tulen — tanpa enjin Flutter — yang berganding
-dengan `cc_server`, mengisytiharkan keupayaan hosnya, menghantar denyutan, menarik
-tugas pajakan, melaksanakannya dan menstrim acara proses kembali. Ia tidak
-memegang sebarang keadaan berkekalan: penyelia memulakannya semula dan ia
-mendaftar semula.
+Jalankan `cc_worker` pada mesin cadangan untuk memberi pelayan anda satu lagi mesin untuk menyewa tugas. Pekerja tidak menyimpan keadaan sendiri: letakkannya di bawah penyelia dan ia akan mendaftar semula selepas dimulakan semula.
 
-Anda perlu `cc_server` yang sedang berjalan dahulu — lihat [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/).
-
-Pekerja yang berganding akan mendaftar, menghantar denyutan dan menunggu tugas
-pajakan. Hantar kerja dengan `fleet.submitJob`. Penghantaran ejen pada pelayan ini
-tidak melalui armada; isyarat kejayaan untuk panduan ini ialah pekerja muncul
-dalam panel armada dengan denyutan yang baharu. Pekerja dalam proses yang
-didaftarkan semasa but mempunyai peta pelaksana yang kosong, jadi tugas yang
-diletakkan padanya akan memulangkan `No local runner for job kind …`.
+:::note[Apa yang dijalankan pekerja hari ini]
+Penghantaran ejen biasa tidak melalui kumpulan pekerja. Pekerja melaksanakan arahan `CC_JOB_COMMAND` bagi tugas `agentRun` yang dipajak sebagai arahan shell dalam klon baharu repositori, sambil menstrim outputnya kembali; tanpa pemboleh ubah itu ia hanya menggema gesaan. Tugas `pipelineStep`, `codeIndex` dan `goldenRender` hanya menjalankan probe `git`, dan tugas `benchmark` serta `evalBatch` gagal sebagai tidak disokong. Pekerja tidak mengasingkan tugas yang dijalankannya dalam kotak pasir.
+:::
 
 ## Prasyarat
 
-- [Dart SDK](https://dart.dev/get-dart). Repo ini meminkan SDK-nya dengan [fvm](https://fvm.app), jadi awalkan perintah dengan `fvm`.
-- Repositori ini telah di-checkout pada mesin pekerja.
-- `cc_server` yang boleh dicapai (loopback untuk pembangunan, LAN atau jauh untuk pengeluaran).
-- `git` pada `PATH` — pekerja mematerialkan repo dan menjalankan siasatan `git`.
+- `cc_server` yang sedang berjalan dan boleh dicapai dari mesin pekerja. Lihat [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/).
+- [Dart SDK](https://dart.dev/get-dart) melalui [fvm](https://fvm.app) dan repositori ini pada mesin pekerja.
+- `git` pada `PATH`.
 
 ## Langkah 1: Bina binari
 
@@ -35,37 +24,23 @@ cd apps/cc_worker
 fvm dart build cli
 ```
 
-Ini menghasilkan bundel serba lengkap di `./build/cli/<os_arch>/bundle/bin/cc_worker`.
+Fail boleh laku terletak di `./build/cli/<os_arch>/bundle/bin/cc_worker`. Bina daripada keluaran yang sama dengan pelayan: pekerja dengan protokol kumpulan yang berbeza didaftarkan sebagai **Tidak serasi** dan keluar dengan `Incompatible fleet protocol: worker speaks v… server speaks v…`.
 
 ## Langkah 2: Tempa kelayakan pekerja
 
-`cc_server` hanya menerima pekerja yang membentangkan id peranti berpasangan dan
-kunci pra-kongsi — termasuk pelayan loopback. Tempakannya pada mesin **pelayan**
-(`pair` boleh dijalankan semasa pelayan hidup; peranti baharu dikesan tanpa
-permulaan semula):
+Pada mesin pelayan (pelayan boleh terus berjalan):
 
 ```bash
 cc_server pair --data-dir <dir> --device my-worker --label "Build box"
 ```
 
-Ia mencetak `Device id` dan `Pairing key` — itulah yang diterima oleh
-`--device-id` dan `--psk` / `--psk-file` / `CC_WORKER_PSK`.
+Simpan kunci gandingan yang dicetak ke fail pada mesin pekerja, yang hanya boleh dibaca oleh pengguna pekerja itu.
 
 ## Langkah 3: Mulakan pekerja
-
-Dengan pelayan yang berganding:
 
 ```bash
 ./build/cli/<os_arch>/bundle/bin/cc_worker \
   --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
-```
-
-Dengan pelayan loopback (masih berganding — `cc_server` sentiasa menjalankan
-jabat tangan PSK):
-
-```bash
-fvm dart run cc_worker --server ws://localhost:9030 \
-  --device-id my-worker --psk-file /path/to/worker.psk
 ```
 
 | Bendera              | Keterangan                                                                                       | Lalai       |
@@ -76,95 +51,23 @@ fvm dart run cc_worker --server ws://localhost:9030 \
 | `--psk-file <path>`  | Fail yang baris pertama tidak kosongnya ialah kunci penggandingan. Diutamakan berbanding `--psk`. | —           |
 | `--psk <key>`        | Kunci penggandingan pada baris perintah. Kelihatan dalam `ps` dan sejarah shell — binari memberi amaran. | —           |
 | `--max-jobs <n>`     | Had maksimum mutlak bagi tugas yang dilaksanakan serentak oleh proses ini (integer positif).     | `4`         |
+| `--help`, `-h`       | Mencetak penggunaan.                                                                                    | —           |
 
-Susunan penyelesaian untuk kunci ialah `--psk-file` → `CC_WORKER_PSK` → `--psk`.
-Meninggalkan semua sumber akan melangkau jabat tangan pengesahan pekerja;
-`cc_server` sebenar kemudian menolak sesi itu (`auth_denied`) daripada menerima
-pekerja tanpa pengesahan. Bendera yang tidak dikenali ialah ralat penggunaan
-(`exit 64`) — tidak seperti `cc_server`, binari ini menggunakan `package:args`
-dan tidak mengabaikan salah taip.
+Kunci dibaca daripada `--psk-file`, kemudian `CC_WORKER_PSK`, kemudian `--psk`. Tanpanya, pelayan menolak sesi itu. Bendera yang tidak dikenali ialah ralat penggunaan (kod keluar `64`). `CC_WORKER_CACHE` menggantikan tempat repositori diklon (lalai: `cc_worker_cache` dalam direktori temp sistem).
 
-`CC_WORKER_CACHE` mengatasi direktori cache materialisasi worktree
-(lalai: direktori `cc_worker_cache` di bawah direktori temp sistem).
+Pekerja berjalan sehingga `SIGINT`/`SIGTERM`. Letakkannya di bawah systemd atau launchd supaya ia kembali selepas ranap atau but semula.
 
-Pekerja mendaftar dengan `fleet.registerWorker`, kemudian menghantar denyutan
-setiap 20s dan mengundi pajakan setiap 2s. Ia berjalan sehingga
-`SIGINT`/`SIGTERM`; letakkannya di bawah systemd atau launchd supaya ia dimulakan
-semula dan mendaftar semula selepas ranap atau but semula.
+## Langkah 4: Semak panel kumpulan pekerja
 
-:::caution[Tiada tetingkap keserasian protokol]
-Pekerja yang versi protokol armadanya berbeza daripada pelayan akan didaftarkan
-sebagai **tidak serasi** dan tidak pernah ditawarkan pajakan, serta `cc_worker`
-sendiri akan gugur dengan
-`Incompatible fleet protocol: worker speaks v… server speaks v… Upgrade cc_worker
-to match the server release`. Bina pekerja daripada keluaran yang sama dengan pelayan.
-:::
+Buka **Kebolehcerapan**, tukar ke tab **Langsung** dan tatal ke **Pekerja**. Pekerja anda muncul dengan platform, teras dan denyutan terkini. **Tugas** menyenaraikan tugas yang diletakkan pada kumpulan pekerja.
 
-## Langkah 4: Sahkannya dalam panel armada
+Dari jubin pekerja anda boleh **Salirkan** (habiskan tugas semasa, tanpa mengambil pajakan baharu), **Sambung** semula, **Tarik balik** kelayakannya, atau **Buang**.
 
-Buka **Kebolehcerapan** dalam apl desktop atau web, tukar ke tab **Langsung** dan
-tatal ke bawah. **Pekerja** menyenaraikan setiap pekerja yang berdaftar dengan
-platform, teras, kunci keupayaan dan denyutan terakhirnya; **Tugas** menyenaraikan
-tugas yang diagihkan antara mereka.
-
-Pekerja anda muncul di situ dengan denyutan yang terkini ialah pengesahan bahawa
-penggandingan dan pendaftaran berjaya.
-
-Dari jubin pekerja anda boleh **salirkan**nya (habiskan tugas semasa,
-tidak mengambil pajakan baharu), **sambung** semula pekerja yang menyalir,
-**tarik balik** kelayakannya, atau **buang** baris itu.
-
-Baris pekerja dan tugas terletak dalam `global.db` pelayan — pekerja itu sendiri
-tidak menulis apa-apa ke cakera selain cache materialisasi.
-
-## Apa yang dihebahkan oleh pekerja
-
-Semasa pendaftaran, pekerja mengesan keupayaannya secara automatik dan penjadual
-memadankan tugas dengannya. Anda tidak mengkonfigurasi perkara ini secara manual:
-
-- **OS dan seni bina** (`macos`/`linux`/`windows`, `arm64`/`x64`) — siasatan tepat, dengan sandaran kepada `uname -m` / `PROCESSOR_ARCHITECTURE`
-- **Teras dan RAM** — bilangan teras tepat; RAM menurun kepada `0` apabila tidak dapat disiasat
-- **`flutter`** — ditetapkan apabila SDK Flutter dapat dicapai (`flutter` kosong, kemudian `fvm flutter`); tugas render golden memerlukannya
-- **`sandbox`** — `native-macos` pada macOS, `native-linux` pada Linux. Ini ialah petunjuk penempatan, bukan janji: pekerja menghebahkan bahagian belakang yang _ada_ pada platformnya, tetapi ia tidak membalut tugas yang dilaksanakannya di dalamnya. Tidak seperti `cc_server`, `cc_worker` melahirkan tugas pajakan secara langsung
-- **`always-on` dan `parallel`** — `cc_worker` khusus sentiasa menghebahkan kedua-duanya, jadi ia layak untuk kumpulan eval dan kapasiti selari sekali guna yang lain
-
-Pengesanan dilakukan sebaik mungkin: apa sahaja yang tidak dapat disiasat akan
-menurun kepada lalai yang selamat dan bukannya menggagalkan permulaan.
-
-## Apa yang akan dilaksanakan oleh pekerja
-
-Protokol pajakan membawa enam jenis tugas:
-
-| Jenis          | Apakah ia                                      |
-| -------------- | ---------------------------------------------- |
-| `agentRun`     | Satu larian ejen tunggal (penghantaran)        |
-| `pipelineStep` | Pelaksanaan langkah pipeline                   |
-| `codeIndex`    | Pembinaan indeks kod repo                      |
-| `goldenRender` | Render golden visual UI (memerlukan `flutter`) |
-| `benchmark`    | Larian benchmark prestasi                      |
-| `evalBatch`    | Kumpulan eval (mengutamakan kapasiti `parallel`) |
-
-Pelaksanaan ialah pelaksanaan penstriman subproses sebenar, bukan masa jalan ejen
-terbenam yang penuh. Apabila pajakan membawa `repoRemote`, pekerja melakukan
-`git clone --depth 1` ke direktori cache yang dikunci mengikut remote dan SHA,
-kemudian `git fetch` dan `git checkout`. Untuk `agentRun`, ia menjalankan perintah
-dalam `CC_JOB_COMMAND` env pajakan di direktori kerja, menstrim stdout dan stderr
-kembali sebagai acara; tanpa `CC_JOB_COMMAND` ia menggema gesaan supaya
-pengangkutan itu tetap diuji dari hujung ke hujung. Jenis lain menjalankan
-perintah sebenar yang kecil (`git rev-parse HEAD`, `git --version`) sebagai
-siasatan yang jujur. Kelayakan berskop tugas dalam env pajakan disuntik ke dalam
-setiap subproses dan tidak pernah ditulis ke log.
-
-Acara dikumpulkan dan dikosongkan setiap 250ms atau setiap 32 acara; setiap tugas
-berakhir dengan acara selesai dan laporan penyiapan. Modelnya ialah denyutan
-serta pajakan TTL pendek: jika pekerja hilang hubungan, pajakannya tamat tempoh
-dan pelayan menuai tugas itu untuk cubaan semula. Tiada keadaan berkekalan pada
-pekerja dan tiada konsensus atau kecurian kerja antara pekerja.
+Pekerja melaporkan sistem operasinya, seni bina, teras, memori, sama ada Flutter SDK boleh dicapai dan backend kotak pasir yang dimiliki platformnya. Pelayan meletakkan tugas mengikut ini; anda tidak mengkonfigurasikannya. Jika pekerja kehilangan hubungan, pajakannya tamat dan tugas itu dicuba semula di tempat lain.
 
 ## Panduan berkaitan
 
 - [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/)
-- [Sambung ke pelayan jauh](/ms-MY/manual-pengguna/panduan-cara/sambung-ke-pelayan-jauh/)
 - [Gandingkan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/)
 
 ## Konsep berkaitan

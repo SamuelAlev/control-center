@@ -1,3 +1,4 @@
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
@@ -6,7 +7,6 @@ import 'package:cc_domain/features/pipelines/domain/entities/step_trigger.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_validator.dart';
 import 'package:cc_domain/features/pipelines/domain/services/state_reducer.dart';
 import 'package:cc_domain/features/pipelines/domain/services/template_renderer.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_infra/cc_infra.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -132,7 +132,7 @@ void main() {
 
     PipelineDefinition def(List<PipelineStepDefinition> steps) =>
         PipelineDefinition(
-          templateId: 't',
+          pipelineId: 't',
           workspaceId: 'w',
           name: 'T',
           steps: steps,
@@ -392,7 +392,7 @@ void main() {
       );
     });
 
-    test('all built-in templates are structurally valid (no errors)', () {
+    test('all built-in pipelines are structurally valid (no errors)', () {
       const ids = BuiltInAgentIds(
         qa: 'qa',
         architect: 'arch',
@@ -400,14 +400,14 @@ void main() {
         librarian: 'lib',
         ceo: 'ceo',
       );
-      final seeds = builtInTemplateSeeds(workspaceId: 'w', agentIds: ids);
+      final seeds = builtInPipelineSeeds(workspaceId: 'w', agentIds: ids);
       for (final seed in seeds) {
         final errors = validator.errors(seed);
         expect(
           errors,
           isEmpty,
           reason:
-              'Template "${seed.templateId}" has errors: '
+              'Pipeline "${seed.pipelineId}" has errors: '
               '${errors.map((e) => e.message).join('; ')}',
         );
       }

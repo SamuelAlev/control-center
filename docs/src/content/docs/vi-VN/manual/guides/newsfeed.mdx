@@ -3,19 +3,10 @@ title: Quản lý bảng tin của bạn
 description: Thêm và quản lý feed RSS/Atom, đọc bài viết với tính năng chặn nội dung, và biết rằng feed của bạn đi theo bạn qua mọi không gian làm việc.
 dateModified: 2026-09-19
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/bang-tin
-sourceHash: c1da09f77eb9fd8d38fdc707694d567a7c6a8cd0
+sourceHash: 87b862081b9fe017e565ffb0bd88849540cd475c
 ---
 
-Hướng dẫn này chỉ cách định hình bảng tin: nó kéo về những nguồn nào, cách đọc
-bài viết và tính năng chặn nội dung làm gì.
-
-:::caution[Bảng tin thuộc từng người dùng, không theo phạm vi không gian làm việc]
-Feed và bài viết thuộc về người dùng đang đăng nhập: danh sách feed, trạng thái
-đã đọc và dấu trang của bạn đi theo bạn vào mọi không gian làm việc và tới mọi
-thiết bị bạn đăng nhập, và không người dùng nào khác nhìn thấy chúng. Feed nằm
-trong cơ sở dữ liệu toàn cục của máy chủ, nên URL `/newsfeed` mang id không gian
-làm việc chỉ vì mọi tuyến trong ứng dụng đều như vậy.
-:::
+Nguồn cấp, trạng thái đã đọc và dấu trang của bạn chỉ thuộc về riêng bạn: chúng theo bạn vào mọi không gian làm việc và mọi thiết bị bạn đăng nhập, và không thành viên nào khác thấy chúng.
 
 ## Đọc bài viết
 
@@ -25,15 +16,11 @@ làm việc chỉ vì mọi tuyến trong ứng dụng đều như vậy.
 3. Thu hẹp danh sách bằng ô tìm kiếm hoặc bộ chọn nguồn
 4. Chuyển đổi giữa dạng lưới tạp chí và danh sách dày đặc bằng các nút bố cục
 
-Mở một bài viết sẽ đánh dấu bài đó là đã đọc. Dùng **Đánh dấu tất cả đã đọc** ở
-tiêu đề trang — mục này chỉ xuất hiện khi còn bài chưa đọc — để xóa sạch tồn
-đọng trong một lần, và dùng nút đánh dấu trên thẻ để lưu một bài lại đọc sau.
-
-Lựa chọn bố cục được giữ nguyên qua các lần khởi chạy.
+Mở một bài viết sẽ đánh dấu bài đó là đã đọc. **Đánh dấu tất cả đã đọc** ở tiêu đề trang sẽ xóa tồn đọng; nút đánh dấu trên thẻ sẽ lưu một bài để đọc sau.
 
 ## Thêm feed
 
-1. Mở **Cài đặt → Bạn → Chung** (biểu tượng cài đặt trong tiêu đề bảng tin
+1. Mở **Cài đặt → Bạn → Bảng tin** (biểu tượng cài đặt trong tiêu đề bảng tin
    sẽ mở thẳng tới **Bảng tin**)
 2. Ở thẻ **Feed**, nhấn **Thêm feed**
 3. Điền **Tên** và **URL feed** (RSS hoặc Atom)
@@ -45,77 +32,36 @@ Lựa chọn bố cục được giữ nguyên qua các lần khởi chạy.
 xuất hiện sau lần tải đầu tiên. Một URL đã được đăng ký sẽ bị từ chối với thông
 báo “Đã có feed với URL này.”
 
-Mười bốn feed được tạo sẵn cho mọi người dùng trong lần sử dụng đầu tiên: Control
-Center, The Verge, TechCrunch, Hacker News, ByteByteGo, Product Hunt, TLDR AI,
-Import AI, The Pragmatic Engineer, Martin Fowler, Will Larson's Irrational
-Exuberance, The Engineering Manager, Lea Verou và CSS-Tricks.
+Máy chủ tự tải nguồn cấp, nên một nguồn cấp nằm trên mạng riêng hoặc trên chính máy của máy chủ sẽ bị từ chối. Mười bốn nguồn cấp được tạo sẵn cho mọi người dùng ở lần sử dụng đầu tiên.
 
 ## Quản lý feed
 
-Mỗi hàng trong danh sách **Feed** có ba nút điều khiển:
-
-| Nút điều khiển     | Tác dụng                                                              |
-| ------------------ | --------------------------------------------------------------------- |
-| Nút gạt            | Tắt feed. Hàng bị tắt sẽ mờ đi và không còn được tải nữa              |
-| Biểu tượng làm mới | Tải ngay feed này                                                     |
-| Biểu tượng thùng rác | Xóa feed, sau khi xác nhận                                          |
-
-**Làm mới tất cả** ở đầu danh sách sẽ tải mọi feed đang bật.
-
-Phụ đề của feed hiển thị mô tả và thời điểm tải gần nhất; feed bị lỗi sẽ hiển thị
-thông báo lỗi ở vị trí đó, bằng màu cảnh báo.
+Mỗi hàng trong danh sách **Feed** có một công tắc để ngừng tải nó, một biểu tượng làm mới và một biểu tượng xóa. **Làm mới tất cả** tải mọi feed đang bật; nếu không, máy chủ tải chúng mỗi 30 phút. Một feed mà lần tải gần nhất thất bại sẽ hiển thị lỗi dưới tên của nó.
 
 Không có cách chỉnh sửa — muốn đổi tên, URL hoặc user agent của feed, hãy xóa feed
 rồi thêm lại.
 
-Việc tải chạy hoàn toàn trên máy chủ: mỗi người dùng một lần khi khởi động (và
-trong lần sử dụng đầu tiên với các tài khoản được tạo sau này), sau đó cứ 30 phút
-một lần.
-
 ## Chặn quảng cáo và trình theo dõi trong trình đọc
 
-1. Trong Cài đặt → Bạn → Chung, trong mục Bảng tin, tìm **Tùy chọn trình đọc**
+1. Trong Cài đặt → Bạn → Bảng tin, tìm **Tùy chọn trình đọc**
 2. Để **Mở bài viết trong ứng dụng** bật để dùng trình đọc tích hợp, hoặc tắt để
    chuyển bài viết sang trình duyệt hệ thống
 3. Để **Chặn quảng cáo, trình theo dõi & banner cookie** bật
 
-Tính năng chặn được bật mặc định. Trình đọc nhúng chỉ có trên macOS và Windows:
-trên bản web và trên Linux, trình duyệt hệ thống _chính là_ trình đọc và bài viết
-mở ở đó (một tab mới trên web). Trên web, nút chặn, thẻ **Lọc danh sách** và thẻ
-**Trang tin cậy** hiển thị nhưng không thể thay đổi, và mỗi thẻ đều ghi rằng tính năng chặn nội dung hoạt động trong ứng dụng máy tính. Khi tắt chặn, hai thẻ vẫn hiển thị theo cách tương tự và yêu cầu bật lại.
+Chặn được bật mặc định. Trình đọc tích hợp chỉ có trong ứng dụng máy tính trên macOS và Windows; trên Linux và trên web, bài viết mở trong trình duyệt của bạn, không bị chặn.
 
-Trình đọc trong ứng dụng không định dạng lại bài viết. Nó hiển thị trang của nhà
-xuất bản trong một webview nhúng và loại bỏ quảng cáo, trình theo dõi cùng banner
-cookie bằng các danh sách bộ lọc đã lưu trong bộ nhớ đệm.
-
-### Kiểm tra hoặc cập nhật danh sách bộ lọc
-
-Thẻ **Lọc danh sách** hiển thị số lượng quy tắc ẩn cookie, ẩn quảng cáo và chặn
-mạng đã được nạp, cùng các tham số theo dõi mà nó loại bỏ và thời điểm cập nhật
-gần nhất của danh sách. Nhấn **Kiểm tra cập nhật** để làm mới chúng.
-
-Các nguồn gồm EasyList, i-dont-care-about-cookies, Fanboy Cookiemonster, một số
-danh sách của uBlock Origin và danh sách tham số theo dõi của uBO. Cho tới khi
-tải xuống thành công, thẻ ghi các danh sách này là mặc định đi kèm và chưa từng
-được cập nhật — số lượng quy tắc quảng cáo, cookie và mạng vẫn bằng không; việc
-loại bỏ tham số theo dõi vẫn dùng bộ mặc định tích hợp.
+Thẻ **Lọc danh sách** hiển thị số quy tắc đã được nạp và thời điểm các danh sách được cập nhật lần gần nhất. Nhấn **Kiểm tra cập nhật** để làm mới chúng.
 
 ### Đưa một trang vào danh sách tin cậy
 
 Một số trang bị hỏng khi bật chặn.
 
-1. Trong Cài đặt → Bạn → Chung, trong mục Bảng tin, vào **Trang tin cậy**
+1. Trong Cài đặt → Bạn → Bảng tin, vào **Trang tin cậy**
 2. Nhấn **Thêm trang tin cậy** và nhập tên miền
 
 Việc chặn sẽ được bỏ qua ở đó.
 
 ## Xử lý sự cố
-
-### Feed tôi thêm xuất hiện trong một không gian làm việc khác
-
-Đúng như thiết kế. Bảng tin thuộc từng người dùng, không theo không gian làm việc
-— feed của bạn đi theo bạn tới mọi nơi bạn đã đăng nhập. Xem phần chú ý ở đầu
-trang.
 
 ### Một hàng feed hiển thị lỗi thay vì mô tả
 

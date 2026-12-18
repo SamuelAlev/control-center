@@ -1,105 +1,51 @@
 ---
 title: Chatta med en agent
-description: Skapa en yta med en agent, skicka arbete till den, styr den mitt i en körning och stoppa den.
+description: Ge en agent arbete i en yta, styr den under körningen, svara den och stoppa den.
 slug: sv-SE/handbok/how-to-guider/chatta-med-agent
-sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
+sourceHash: 231e36c7e8a0c7d988ea68ff3c3fd92155517631
 ---
 
-Den här guiden visar hur du arbetar med en agent i en yta.
-
-## Skapa en yta
-
-1. Gå till **Ytor** i sidofältet
-2. Klicka på **+**-knappen bredvid rubriken Ytor
-3. Skriv ett **namn** — det är obligatoriskt. Ett tomt namn avvisas;
-   dialogen stannar kvar
-4. Lägg eventuellt till agenter från arbetsytan
-5. Om arbetsytan har något repo visas en repoväljare. Den börjar med alla
-   repon valda; begränsa den (även genom att avmarkera ett enskilt repo) till
-   de repon som ytan ska etablera worktrees för
-6. Bekräfta
-
-Control Center öppnar ytan och börjar i bakgrunden etablera en
-copy-on-write-worktree per valt repo.
+Du behöver en yta med minst en agent i. Se [Använd ytor](/sv-SE/handbok/how-to-guider/ytor/) för att skapa en.
 
 ## Skicka det första meddelandet
 
 Skriv ditt meddelande i meddelandefältet och tryck på Enter. Agenten dispatcheras
 och börjar strömma sitt svar.
 
-Om ytan fortfarande etableras parkeras ditt meddelande i stället för att gå
-förlorat — meddelandefältet håller kvar det och skickar det automatiskt så snart
-worktreearna är klara.
+Om ytan fortfarande förbereds visas ditt meddelande som ett kort ovanför skrivfältet och skickas i ordning när ytan är redo, även om du har gått till en annan skärm. Ett misslyckat skick stannar kvar på kortet med orsaken.
 
-Medan agenten arbetar ser du dess tur strömma in: resonemangssegment,
-verktygsanrop (filläsningar, skrivningar, shell-kommandon) och svarstext, allt i
-ett och samma meddelande för agentturen.
+För ett långt utkast ger expanderknappen eller `Cmd/Ctrl+Shift+E` skrivfältet större delen av panelen. En mycket lång inklistring blir en textbilaga; `Cmd/Ctrl+Shift+V` klistrar in den direkt i stället.
+
+För att diktera trycker du på mikrofonknappen eller `Cmd/Ctrl+Shift+D`, och igen för att sluta. Med **Håll inne för att tala** aktiverat under **Inställningar → Du → Ljud** håller du ned någon av dem och släpper för att sluta. Diktering kräver en röstmodell på serverns värd, som konfigureras under **Inställningar → Server → Röst- och mötesmodeller**.
 
 ## Styr en körande agent
 
-Medan en agent arbetar köar vanlig konversationstext **inte** en ny tur. Den blir
-ett köat styrningskort i remsan ovanför meddelandefältet och injiceras i den
-pågående körningen vid nästa turbrytpunkt. Det visas ingen toast — kortet är
-återkopplingen.
+Medan en agent arbetar köar vanlig konversationstext **inte** en ny tur. Den blir ett köat styrningskort i remsan ovanför meddelandefältet och injiceras i den pågående körningen vid nästa turbrytpunkt.
 
-För att styra en körning som arbetar för någon annan behöver du skrivåtkomst till ytans repositorier; utan den nekas meddelandet och ligger kvar i skrivfältet. En körning som bara läser, till exempel en målgranskning, tar inget meddelande medan den pågår: när den slutar skickas meddelandet som ett vanligt, och efter en målgranskning väntar det i stället på målets nästa segment.
+För att styra en körning som arbetar för någon annan behöver du skrivåtkomst till ytans repositorier; utan den nekas meddelandet och ligger kvar i skrivfältet.
 
-Tre saker ändrar det beteendet:
+Dessa ändrar det beteendet:
 
 - Ett meddelande som innehåller ett **@-omnämnande** skickas alltid som ett
   meddelande, aldrig som styrning
 - Ett meddelande som börjar med ett **slash-kommando** hanteras alltid som det
   kommandot
-- Ett meddelande med en **bilaga** skickas alltid som ett meddelande —
-  styrningskön är enbart text
-- Om varje aktiv körning redan har avslutats faller texten igenom och skickas som
-  ett vanligt meddelande
 
-:::note[Styrning kräver den inbyggda harnessen]
-Bara den inbyggda harnessen i Control Center injicerar mitt i en körning. På
-Claude Code-adaptern köas texten fortfarande som ett styrningskort; när körningen
-tar slut omvandlas allt som fortfarande är köat till ett vanligt meddelande.
-:::
+**Styr** på ett köat kort skickar det in i körningen före de andra. När ingen körande agent kan ta emot det visar knappen i stället **Stoppa och skicka**, och bara för kortets skribent: den stoppar samtalets körningar och skickar kortet som nästa meddelande.
 
 ## Godkänn en blockerad åtgärd
 
-När en agent stöter på en åtgärd som dess räcken grindar — ett destruktivt
-kommando, ett privilegierat verktyg — **blockerar servern körningen** och
-publicerar en godkännandebegäran till varje ansluten klient. Om du har det
-samtalet öppet visas begäran **i chatten**, ovanför meddelandefältet, som samma
-kort med numrerade alternativ som används för `ask_user` (neka, godkänn och
-eventuellt godkänn i åtta timmar). Det går inte att hoppa över: en blockerad
-agent väntar på ett beslut.
+När en agent når en åtgärd som dess skyddsräcken spärrar, till exempel ett destruktivt kommando eller ett privilegierat verktyg, **blockerar servern körningen** och publicerar en godkännandebegäran till varje ansluten klient. Om du har samtalet öppet visas begäran **i chatten**, ovanför skrivfältet: neka, godkänn eller **Godkänn i 8 timmar** för att slippa bli frågad om liknande åtgärder i den här ytan.
 
-Om du är någon annanstans i appen visar en panel som alltid ligger överst i
-skalet fortfarande vad som väntar, så att du kan avblockera agenten utan att leta
-efter ytan. Överlägget döljer en begäran i samma stund som ytans samtal visas på
-skärmen, så du svarar aldrig på samma fråga två gånger.
-
-En körning du startade väntar en timme på ett godkännande; sedan räknas godkännandet som nekat. Samma begäran visas också i inkorgens uppmärksamhetsrad och i telefonklienten.
+En körning du startade väntar en timme på ett godkännande; sedan räknas godkännandet som nekat.
 
 En körning som servern startade (ett målsegment, ett schema, ett svar från en annan agent) väntar i stället 72 timmar som standard, en tid som en administratör för arbetsytan anger; sedan räknas ett godkännande som nekat och en fråga som obesvarad. Se [När ingen svarar](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/#när-ingen-svarar).
 
 ## Svara på en agents fråga
 
-En agent som behöver en preferens, ett saknat krav eller en verklig förgrening
-**måste** anropa `ask_user`. Att skriva frågan som ett chattmeddelande avslutar
-turen och du måste skicka en ny prompt. Verktyget renderar ett kort med numrerade
-alternativ i samtalet — alternativ, valfri fritext eller båda — och körningen
-väntar på ditt svar.
+När en agent behöver en preferens, ett saknat krav eller ett beslut frågar den med ett numrerat kort i samtalet (alternativ, valfri fritext eller båda) och körningen väntar på ditt svar.
 
-Tryck på ett enskilt alternativ för att skicka det (siffran i slutet blir en pil
-när du för muspekaren över den). Flerval och skrivna svar använder **Fortsätt**
-(`⌘↵` / `Ctrl↵`). **Hoppa över** säger åt agenten att välja en rimlig standard
-och inte fråga igen.
-
-Det är en separat mekanism från godkännandekortet ovan: ett godkännande är ”får
-jag göra det här?”, en fråga är ”vilket av dessa menade du?”. Att ställa frågor
-är tillgängligt i den inbyggda harnessen i alla lägen, även de skrivskyddade
-(det ändrar ingenting), och det är avsiktligt inte inlindat i en
-godkännandeprompt — en dialog framför en dialog skulle misslyckas stängt utan en
-ansluten godkännare. En körning utan samtal att rendera i får helt enkelt inte
-verktyget.
+Flerval och skrivna svar använder **Fortsätt** (`⌘↵` / `Ctrl↵`). **Hoppa över** säger åt agenten att välja en rimlig standard och inte fråga igen.
 
 ## Stoppa en agent
 
@@ -107,83 +53,42 @@ Medan körningar är aktiva blir skicka-knappen i meddelandefältet en
 **stoppa**-knapp. Töm meddelandefältet och tryck på den — det stoppar varje agent
 som kör i det samtalet.
 
-Det finns ingen stoppkontroll i ytans rubrik och ingen tangentbordsgenväg för
-det. För att stoppa bara en körning när flera är aktiva öppnar du den körningens
-aktivitetsflik — dess rubrik har en körningsspecifik pausa/återuppta och stoppa
-(stoppet ber dig bekräfta). **Observability → Live** listar varje körande agent i
-arbetsytan med samma kontroll.
+För att stoppa bara en körning när flera är igång använder du stoppknappen på den körningens aktivitetsflik, eller **Observability → Live**, som listar varje körande agent i arbetsytan.
 
-En stoppad körning markeras som stoppad. Skicka ett nytt meddelande för att
-dispatchera igen.
+Att stoppa håller också kvar det som köats för agenten: dina styrkort (**Skicka parkerade meddelanden** skickar dem) och dess väntande väckningar, som visas av väckningsbrickan i ytans rubrik (**1 parkerad**) och i avsnittet **Väcker** i panelen Allmänt, där **Återuppta alla** släpper dem. Ett mål som agenten arbetade med pausas tills någon återupptar det.
 
-Stopp håller också det som köats för agenten: dina styrmeddelanden (**Skicka parkerade meddelanden** skickar dem) och dess väntande väckningar (**Återuppta** i remsan ovanför skrivfältet). Ett mål som agenten arbetade med pausas tills någon återupptar det.
+## Läs vad en agent publicerar
+
+En agent kan publicera sitt resultat som en artefakt: text, tabeller, grafer, diagram, kod eller JSON. Den visas som ett kort i samtalet; **Öppna i flik** ger den hela panelen. Ytans panel **Artefakter** listar varje artefakt i samtalet. Där, eller i dess flik, väljer du en tidigare version under **Revision** och **Återställ den här revisionen** för att göra den aktuell igen.
+
+## Redigera ett skickat meddelande
+
+Redigera ett av dina egna meddelanden via åtgärderna som visas när du för muspekaren över det. När du skickar den redigerade texten väljer du **Återställ dit** för att ersätta meddelandet, dölja allt efter det och rulla tillbaka agentens filändringar till den turen (du kan ångra det), eller **Skicka som nytt meddelande** för att lämna samtalet som det är. Om du vill prova en annan riktning och behålla den gamla förgrenar du i stället; se [Förgrena ett samtal](/sv-SE/handbok/how-to-guider/forgrena-samtal/).
 
 ## Använd slash-kommandon
 
-Skriv `/` i meddelandefältet för att se kommandolistan. De som ändrar hur
-samtalet beter sig:
+Skriv `/` i skrivfältet för att se kommandolistan: `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/todo` och fler, plus dina färdigheter under `/skill:`. Se [referensen för slash-kommandon](/sv-SE/handbok/referens/slash-kommandon/) för vart och ett.
 
-| Kommando       | Vad det gör                                                                                                                      |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `/plan`        | Växlar samtalet till planläge. Ett bart `/plan` aktiverar bara läget; `/plan <request>` aktiverar det och skickar resten som ditt meddelande |
-| `/goal <text>` | Startar ett varaktigt mål som agenten fortsätter arbeta med tills det verifierats som klart ([Arbeta mot ett mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/)) |
-| `/loop <text>` | Väcker agenten med texten nu och då, med ett intervall eller i sin egen takt ([Scheman och väckningar](/sv-SE/handbok/how-to-guider/scheman-vackningar/)) |
-| `/schedule <when> <text>` | Väcker agenten senare, en gång eller enligt en cron |
-| `/refine`      | Begär en granskning av konversationens arbete som kan föreslå förbättringar                                                      |
-| `/compact`     | Fogar samman äldre historik till en förankrad sammanfattning och fortsätter på den komprimerade kontexten                        |
-| `/todo …`      | Visar och redigerar samtalets sparade att-göra-lista                                                                             |
+## Be en agent att ändra Control Center
 
-Skills visas i samma lista under sin egen namnrymd `skill:`, så de krockar aldrig
-med kommandona ovan — en skill som heter `plan` eller `compact` går fortfarande
-att nå:
+En agent kan skapa, byta namn på, dela, arkivera eller ta bort ytor; skapa, byta namn på eller arkivera samtal och ange deras läge; stoppa, pausa eller återuppta andra agenters körningar; skriva, aktivera, starta eller ta bort pipelines; och skapa, pausera eller ta bort scheman. Be om det med vanliga ord, till exempel "skapa en privat yta för billing-refaktoreringen med api-server-repot".
 
-| Kommando                | Vad det kör                                                     |
-| ----------------------- | --------------------------------------------------------------- |
-| `/skill:<name>`         | En skill som är installerad i arbetsytan eller kopplad till agenten |
-| `/skill:<repo>:<name>`  | En skill som levereras av ett av repona som är utcheckade i ytan |
+- Agenten agerar som du: den kan bara göra det du kan göra i appen.
+- Som standard visar varje ändring ett godkännandekort, som besvaras av dig eller en arbetsyteadmin. Att ta bort något, och allt som körs utan uppsikt
+  (spara eller aktivera en pipeline, skarpgöra en trigger, skapa ett schema), frågar varje gång
+  och erbjuder ingen **Godkänn i 8 timmar**.
 
-Repo-skills märks med repot de kommer från, eftersom ett namn i sig inte säger
-vilken tjänsts konventioner den kodar och två repon kan leverera varsin
-`testing`. Du behöver inte skriva prefixet för att hitta en: att skriva det bara
-skillnamnet matchar även de namnrymdsförsedda posterna.
-
-En agent bär bara skills från det repo den för närvarande arbetar i —
-se [Reposcopade skills](/sv-SE/handbok/koncept/agentmodell/#reposcopade-skills).
-Meddelandefältet är inte avgränsat på det sättet: du kan anropa vilket repos
-skill som helst genom att namnge den.
-
-`/compact` och `/todo` fångas upp av klienten och sparas aldrig som meddelanden —
-en `/compact`-rad i transkriptet skulle flytta nästa komprimeringssnitt en tur
-bakåt. `/plan` växlar samtalets sparade läge i stället för att färdas som text. Så
-ingen av de tre är ”ett meddelande du skickar till agenten”; förvänta dig inte
-att se dem i historiken.
-
-## Be om en plan först
-
-Innan en komplex ändring växlar du samtalet till planläge med `/plan`, lägeslistan i
-meddelandefältets verktygsrad eller Shift+Tab. Agenten undersöker då skrivskyddat
-och levererar en typad plan som du godkänner innan något arbete börjar. Se
-[Använd planläge](/sv-SE/handbok/how-to-guider/planlage/).
-
-## Nå en agent utan en dedikerad yta
-
-Du behöver inte en yta per agent. I vilken yta som helst:
-
-```
-@alice can you look at the failing tests in src/auth_test.dart?
-```
-
-Den omnämnda agenten läggs till i ytan och dispatcheras med ytans kontext. Se
-[@-nämn agenter](/sv-SE/handbok/how-to-guider/namna-agenter/) för hur namn
-matchas.
+Det fungerar bara i en körning som agerar för en person, till exempel en du startade eller en som ditt eget schema väckte. Ett pipelinesteg som ingen startade för hand, eller en körning som en annan agent väckte, ändrar ingenting. Verktyg för verktyg, se [Control Center-verktyg](/sv-SE/handbok/referens/mcp-verktyg/#control-center-verktyg); för godkännandereglerna, se [Klasser om Control Center självt](/sv-SE/handbok/koncept/racken/#klasser-som-gäller-control-center-självt).
 
 ## Relaterade guider
 
 - [Använd ytor](/sv-SE/handbok/how-to-guider/ytor/)
 - [@-nämn agenter](/sv-SE/handbok/how-to-guider/namna-agenter/)
 - [Använd planläge](/sv-SE/handbok/how-to-guider/planlage/)
+- [Förgrena ett samtal](/sv-SE/handbok/how-to-guider/forgrena-samtal/)
 - [Konfigurera Slack-integration](/sv-SE/handbok/how-to-guider/slack-integration/) för att göra samma sak från Slack
 
 ## Relaterade koncept
 
 - [Lägen](/sv-SE/handbok/koncept/lagen/)
+- [Samtalshistorik](/sv-SE/handbok/koncept/samtalshistorik/)

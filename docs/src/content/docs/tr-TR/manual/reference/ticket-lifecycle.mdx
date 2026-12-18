@@ -2,28 +2,28 @@
 title: Bilet yaşam döngüsü
 description: Bilet alanları, durumlar, geçişler, ilişkiler ve değişiklik darboğazı.
 slug: tr-TR/kilavuz/referans/bilet-yasam-dongusu
-sourceHash: a1a2da0284f1d87384b7f3b498af011e68d52d45
+sourceHash: ab8ff2af70dedde5755b45c9482a8333f175b2fd
 ---
 
 ## Bilet durumları
 
-| Durum        | Depolama dizesi | Açıklama                                          |
-| ------------ | --------------- | ------------------------------------------------- |
-| `backlog`    | `backlog`       | Kaydedildi, henüz etkin kuyruğa triyaj edilmedi   |
-| `open`       | `open`          | Triyaj edildi ve üzerinde çalışılmaya hazır, başlatılmadı |
-| `inProgress` | `inProgress`    | Etkin olarak üzerinde çalışılıyor                 |
-| `blocked`    | `blocked`       | Başladı ancak harici bir şey tarafından engellendi |
-| `inReview`   | `inReview`      | İş tamamlandı, inceleme bekliyor                  |
-| `done`       | `done`          | Başarıyla tamamlandı (terminal)                   |
-| `failed`     | `failed`        | Bir hatayla tamamlandı (terminal)                 |
-| `cancelled`  | `cancelled`     | Terk edildi (terminal)                            |
+| Durum | Gösterilen | Açıklama |
+| ------------ | ----------- | ----------------------------------------------- |
+| `backlog`    | Backlog     | Kaydedildi, henüz etkin kuyruğa triyaj edilmedi |
+| `open`       | Yapılacak   | Triyaj edildi ve üzerinde çalışılmaya hazır, başlatılmadı |
+| `inProgress` | Devam ediyor | Etkin olarak üzerinde çalışılıyor                |
+| `blocked`    | Engellendi  | Başladı ancak harici bir şey tarafından engellendi |
+| `inReview`   | İncelemede  | İş tamamlandı, inceleme bekliyor                |
+| `done`       | Tamamlandı  | Başarıyla tamamlandı (terminal)                 |
+| `failed`     | Başarısız   | Bir hatayla tamamlandı (terminal)               |
+| `cancelled`  | İptal edildi | Terk edildi (terminal)                         |
 
 Durum değerleri camelCase olarak (`inProgress`, `inReview`) depolanır, asla `in_progress` biçiminde değil. Depolanmış null bir değer `open` olarak ayrıştırılır; bilinmeyen bir değer ise zorlanmak yerine hata fırlatır.
 
-`tryParseLoose`, ajan tarafından sağlanan takma adları kabul eder; büyük/küçük harf ile `-` / `_` / boşluğu yok sayar:
+Ajan araçları, büyük/küçük harfi ve `-` / `_` / boşlukları yok sayarak şu takma adları kabul eder:
 
 | Durum        | Kabul edilen takma adlar                       |
-| ------------ | ---------------------------------------------- |
+| ------------ | --------------------------------------------- |
 | `open`       | `todo`, `ready`, `pending`, `new`              |
 | `inProgress` | `doing`, `started`, `active`, `wip`            |
 | `blocked`    | `stuck`                                        |
@@ -34,16 +34,7 @@ Durum değerleri camelCase olarak (`inProgress`, `inReview`) depolanır, asla `i
 
 ## Durum geçişleri
 
-```
-backlog ──→ open ──→ inProgress ──→ inReview ──→ done
-                     │    │           │
-                     │    └──→ failed ┘
-                     └──→ blocked ──→ inProgress
-
-Any non-terminal status ──→ cancelled; inReview ──→ failed
-```
-
-**Bu grafik yalnızca ajanları ve otomasyonu bağlar.** `TicketWorkflowService.transitionStatus`, `force` false olduğunda bunu denetler — MCP araçları ve uzlaştırıcılar. Orada geçersiz bir geçiş günlüğe yazılır ve yok sayılır. Arayüzdeki kullanıcı kaynaklı her durum değişikliği `force: true` geçirir ve grafiği tümüyle atlar; böylece bir insan bir bileti seçicinin listelediği her duruma (`failed` dışındaki her durum), terminal bir durumu yeniden açmak dahil taşıyabilir. Ajanlar `failed` durumunu `fail_ticket` ile işaretler.
+**Bu grafik yalnızca ajanları ve otomasyonu bağlar**: ajan araçlarından veya uzlaştırıcılardan gelen geçersiz bir geçiş günlüğe yazılır ve yok sayılır. Arayüzde bir insan bir bileti seçicinin listelediği herhangi bir duruma (`failed` dışındaki her durum) taşıyabilir; terminal bir durumu yeniden açmak da buna dahildir. Ajanlar `failed` durumunu `fail_ticket` ile işaretler.
 
 Bir durum her zaman kendisine geçebilir. Terminal durumların dışarı çıkan kenarı yoktur.
 
@@ -60,10 +51,10 @@ Bir durum her zaman kendisine geçebilir. Terminal durumların dışarı çıkan
 
 ## Bilet öncelikleri
 
-Linear'ın yerel 0–4 ölçeğinde bir tamsayı olarak depolanır. Bilinmeyen bir değer `none` olarak ayrıştırılır.
+Linear'ın yerel 0–4 ölçeğinde bir tamsayı olarak saklanır. Bilinmeyen bir değer `none` olarak ayrıştırılır. `create_ticket` aracı tamsayıyı alır.
 
 | Öncelik  | Depolanan değer |
-| -------- | --------------- |
+| -------- | --------- |
 | `none`   | `0`             |
 | `urgent` | `1`             |
 | `high`   | `2`             |
@@ -72,40 +63,37 @@ Linear'ın yerel 0–4 ölçeğinde bir tamsayı olarak depolanır. Bilinmeyen b
 
 ## Bilet sağlayıcıları
 
-Bilinmeyen veya null bir depolanmış değer `local` olarak ayrıştırılır.
+Çalışma alanının bilet sağlayıcısı, **Ayarlar → Çalışma alanı → Entegrasyonlar → Ticketing** içinde ayarlanır. Bilinmeyen veya boş bir kayıtlı değer `local` olarak ayrıştırılır.
 
 | Sağlayıcı | Durum                                                   |
-| --------- | ------------------------------------------------------- |
+| -------- | ------------------------------------------------------ |
 | `local`   | Tamamen çalışma alanı veritabanında depolanır; varsayılan |
 | `linear`  | Uzakta sahiplenilir, yerelde aynalanır                  |
+| `jira`   | Yakında gelecek olarak listelenir; seçilemez              |
+| `clickup` | Yakında gelecek olarak listelenir; seçilemez              |
 
-Eşitleme adaptörleri Linear, GitHub Issues, Jira Cloud ve ClickUp için
-`packages/cc_infra/lib/src/tickets/sync/` altında bulunur. GitHub Issues yalnızca
-bir eşitleme adaptörü satıcısıdır (`vendorId: github`) — bir `TicketProvider`
-değeri değildir; bu yüzden çekilen bir GitHub issue, `originKind: externalSync`
-ve varsayılan `provider: local` ile depolanır. Satıcı eşlemesi
-`ticket_sync_links` üzerinde bulunur.
+Linear, GitHub Issues, Jira Cloud ve ClickUp için eşitleme adaptörleri vardır. GitHub Issues yalnızca bir eşitleme satıcısıdır, bir sağlayıcı değildir: çekilen bir GitHub issue'su `provider: local` ve `originKind: externalSync` ile saklanır.
 
 ## Bilet kökeni
 
-`createTicket` `manual` yazar. Bir satıcı çekmesi `externalSync` yazar. Devredilen
-alt biletler `manual` olarak kalır.
-
 | Değer          | Anlamı                                                       |
-| -------------- | ------------------------------------------------------------ |
-| `manual`       | `createTicket` üzerindeki varsayılan (insan, ajan ve devredilen satırlar) |
-| `externalSync` | Bir satıcı çekmesinde `TicketSyncEngine` tarafından ayarlanır |
+| ----------------- | ------------------------------------------------------------ |
+| `manual`          | Oluşturulan her biletin varsayılanı (insan, ajan ve devredilen) |
+| `externalSync`    | Bir satıcı çekmesiyle ayarlanır                              |
+| `pipelineStep`    | Tanımlı; hiçbir şey yazmaz                                  |
+| `agentDelegation` | Tanımlı; hiçbir şey yazmaz                                  |
+| `recovery`        | Tanımlı; hiçbir şey yazmaz                                  |
 
 ## Bilet alanları
 
-Agrega, tek bir satırda iki ayrı kaygıyı kapsar. **Ayna** (sağlayıcı, anahtarlar, başlık, açıklama, öncelik, etiketler, durumlar, zaman damgaları) uzak bir sağlayıcı için bir önbellektir ve bir yenileme tarafından tümüyle yeniden yazılır. **Üst katman** (atama, devretme, alan, üst öğe, proje, bağlı PR'lar) yalnızca Control Center'a özgüdür ve bir yenileme ona asla dokunmaz.
+**Ayna** (sağlayıcı, anahtarlar, başlık, açıklama, öncelik, etiketler, durumlar, zaman damgaları) uzak bir sağlayıcı için bir önbellektir ve bir yenileme tarafından tümüyle yeniden yazılır. **Üst katman** (atama, devretme, alan, üst öğe, proje, bağlı PR'lar) yalnızca Control Center'a özgüdür ve bir yenileme ona asla dokunmaz.
 
 | Alan                     | Tür                        | Açıklama                                                                                   |
 | ------------------------ | -------------------------- | ------------------------------------------------------------------------------------------ |
 | `id`                     | `String`                   | UUID v4                                                                                    |
 | `workspaceId`            | `String`                   | Biletin ait olduğu çalışma alanı                                                         |
 | `provider`               | `TicketProvider`           | Kanonik veriye sahip arka uç (varsayılan `local`)                                        |
-| `externalKey`            | `String?`                  | Sağlayıcıya özgü anahtar (örn. `LIN-123`). Yerel `createTicket` buraya satırın `id` değerini değil, *ayrı* bir UUID yazar |
+| `externalKey`            | `String?`                  | Sağlayıcıya özgü anahtar (ör. `LIN-123`). Yerel bir bilet buraya, satırın `id` değerini değil, *ayrı* bir UUID alır |
 | `url`                    | `String?`                  | Uzak sağlayıcıdaki web URL'si                                                               |
 | `title`                  | `String`                   | Kısa özet; boş olamaz                                                                       |
 | `description`            | `String?`                  | Daha uzun Markdown gövdesi                                                                  |
@@ -113,16 +101,16 @@ Agrega, tek bir satırda iki ayrı kaygıyı kapsar. **Ayna** (sağlayıcı, ana
 | `labels`                 | `List<String>`             | Serbest biçimli etiketler                                                                   |
 | `status`                 | `TicketStatus`             | Kanonik normalleştirilmiş durum                                                             |
 | `rawStatus`              | `String?`                  | Uzak sağlayıcının yerel durum adı; kayıpsız görüntüleme için saklanır                       |
-| `externalSyncedAt`       | `DateTime?`                | Son çoklu satıcı eşitlemesi; ilk eşitlemeye kadar null. Satıcı başına eşleme `ticket_sync_links` içinde bulunur |
-| `parentTicketId`         | `String?`                  | Devretme / iş kırılımı ağacındaki üst öğe                                                |
+| `parentTicketId`         | `String?`                  | Devretme / iş kırılımı ağacındaki üst öğe. Üst öğe silindiğinde bu null olur                |
 | `projectId`              | `String?`                  | Biletin ait olduğu proje; asla uzak tarafa gönderilmez                                   |
 | `assignedAgentId`        | `String?`                  | Atanan Principal'ın kimliği (yalnızca meta veri — atama hiçbir şey göndermez)            |
 | `assigneeType`           | `PrincipalType`            | `assignedAgentId` değerinin adlandırdığı Principal türü — `user` ya da `agent` (varsayılan `agent`) |
 | `createdByType`          | `PrincipalType?`           | Bileti oluşturan Principal türü (`user` ya da `agent`); sistemin oluşturduğu satırlar için null      |
 | `createdById`            | `String?`                  | Oluşturan Principal'ın kimliği                                                              |
-| `assignedTeamId`         | `String?`                  | Atanan ekip (yalnızca meta veri)                                                            |
+| `assignedTeamId`         | `String?`                  | Atanan ekip; bir ekibe atamak ekibin liderini uyandırır                                     |
 | `delegatedByAgentId`     | `String?`                  | Bu bileti devreden ajan                                                                     |
-| `delegationDepth`        | `int`                      | Devretme zincirindeki derinlik; kök `0`'dır, azami derinlik sınırına göre denetlenir         |
+| `delegatedFromConversationId` | `String?`                  | Bu bilet sonuçlandığında devreden ajanın uyandırıldığı konuşma                     |
+| `delegationDepth`        | `int`                      | Devretme zincirindeki derinlik; kimsenin devretmediği bilet için `0`, kök devretme için `1` |
 | `delegationRootTicketId` | `String?`                  | Devretme zincirinin kökü; kök bilet için null                                               |
 | `spaceId`                | `String?`                  | Biletin doğduğu konuşma ya da devreden ajanın alanı                                         |
 | `errorMessage`           | `String?`                  | `status` `failed` olduğunda ayarlanır                                                       |
@@ -137,7 +125,7 @@ Agrega, tek bir satırda iki ayrı kaygıyı kapsar. **Ayna** (sağlayıcı, ana
 | `updatedAt`              | `DateTime`                 | Son değişiklik (ayna yenilemesi ya da üst katman değişikliği)                              |
 | `version`                | `int`                      | İyimser eşzamanlılık sayacı; her değişiklikte artırılır                                     |
 | `originKind`             | `TicketOriginKind`         | Biletin nasıl oluşturulduğu (varsayılan `manual`)                                           |
-| `collaborators`          | `List<TicketCollaborator>` | Depo tarafından istek üzerine yüklenir                                                      |
+| `collaborators`          | `List<TicketCollaborator>` | `assignee`, `collaborator` veya `reviewer` olarak eklenen ajanlar ve kişiler                |
 
 Türetilenler: `isTerminal`, `isRemote` (`provider != local`), `isAssignedToUser` ve `displayKey` (`externalKey ?? id` — bu nedenle yerel biletler satırın `id` değerini değil, oluşturma anındaki ayrı UUID'yi görüntüler).
 
@@ -146,53 +134,41 @@ Türetilenler: `isTerminal`, `isRemote` (`provider != local`), `isAssignedToUser
 Depolanan kenarlar `ticket_links` içindeki yönlü satırlardır:
 
 | Tür           | Depolama dizesi | Anlamı                          |
-| ------------- | --------------- | ------------------------------- |
+| ------------- | -------------- | ------------------------------- |
 | `blocks`      | `blocks`        | Kaynak, hedefi engeller         |
 | `relatesTo`   | `relates_to`    | Simetrik ilişki                 |
 | `duplicateOf` | `duplicate_of`  | Kaynak, hedefin kopyasıdır      |
 
-Arayüzün ve `ticket_relation` aracının konuştuğu sözlük `TicketRelationKind`'tır; depolanan bir kenardan ve öznenin hangi uçta yer aldığından türetilir:
+Arayüzün ve `ticket_relation` aracının konuştuğu ilişki türleri, depolanan bir kenardan ve biletin hangi uçta yer aldığından türetilir:
 
-| Tür            | Türetildiği kaynak                                   |
-| -------------- | ---------------------------------------------------- |
-| `blockedBy`    | Öznenin hedef olduğu bir `blocks` satırı             |
-| `blocking`     | Öznenin kaynak olduğu bir `blocks` satırı            |
-| `relatedTo`    | Bir `relates_to` satırı (simetrik)                   |
-| `duplicateOf`  | Öznenin kaynak olduğu bir `duplicate_of` satırı      |
-| `duplicatedBy` | Öznenin hedef olduğu bir `duplicate_of` satırı       |
-| `subIssueOf`   | Özne üzerindeki `tickets.parent_ticket_id`           |
-| `parentOf`     | Diğer bilet üzerindeki `tickets.parent_ticket_id`    |
-
-Üst ve alt konu bağlantıları `ticket_links` satırları **değildir** — `tickets.parent_ticket_id` üzerinde bulunur.
+| Tür            | Gösterilen    | Kaynak                                               |
+| -------------- | ------------- | ---------------------------------------------------- |
+| `blockedBy`    | Tarafından engellendi | Öznenin hedef olduğu bir `blocks` satırı            |
+| `blocking`     | Engelliyor    | Öznenin kaynak olduğu bir `blocks` satırı            |
+| `relatedTo`    | İlgili        | Bir `relates_to` satırı (simetrik)                   |
+| `duplicateOf`  | Şunun kopyası | Öznenin kaynak olduğu bir `duplicate_of` satırı      |
+| `duplicatedBy` | Tarafından kopyalandı | Öznenin hedef olduğu bir `duplicate_of` satırı |
+| `subIssueOf`   | Üst           | Özne üzerindeki `parentTicketId`                     |
+| `parentOf`     | Alt sorunlar  | Diğer bilet üzerindeki `parentTicketId`              |
 
 ## Alan olayları
 
-Bu sekiz sınıf `packages/cc_domain/lib/core/domain/events/ticketing_events.dart` içinde bulunur. `TicketStarted`, `TicketDelegated`, `TicketCollaboratorAdded` veya `ExternalTicketWebhookReceived` yoktur.
+| Olay                      | Tetiklendiği durum                                 | Pipeline tetikleyicisi |
+| ------------------------- | -------------------------------------------------- | :--------------: |
+| `TicketCreated`           | Bilet oluşturulur                                  |        ✓         |
+| `TicketAssigned`          | Bilet bir Principal'a ya da ekibe atanır            |        ✓         |
+| `TicketCompleted`         | İş başarıyla tamamlanır                            |        ✓         |
+| `TicketFailed`            | İş başarısız olur                                  |        ✓         |
+| `TicketCancelled`         | Bilet iptal edilir                                 |        ✓         |
+| `TicketStatusChanged`     | Herhangi bir durum değişikliği                     |        ✓         |
+| `TicketReassigned`        | Bilet yeniden atanır                               |        —         |
+| `TicketDetailsUpdated`    | Başlık, açıklama, öncelik veya etiketler değişir   |        —         |
 
-| Olay                      | Tetiklendiği durum                                  |
-| ------------------------- | --------------------------------------------------- |
-| `TicketCreated`           | Bilet oluşturulur                                   |
-| `TicketAssigned`          | Bilet bir Principal'a ya da ekibe atanır            |
-| `TicketCompleted`         | İş başarıyla tamamlanır                             |
-| `TicketFailed`            | İş başarısız olur                                   |
-| `TicketCancelled`         | Bilet iptal edilir                                  |
-| `TicketStatusChanged`     | Herhangi bir durum değişikliği                      |
-| `TicketReassigned`        | Bilet yeniden atanır                                |
-| `TicketDetailsUpdated`    | Başlık, açıklama, öncelik veya etiketler değişir    |
-
-`TicketAssigned` bir denetim ve bildirim sinyali ile bir pipeline tetikleyicisidir. Bir ajana atama hiçbir çalıştırma başlatmaz — `assignedAgentId` değerini izleyen bir bilet göndericisi yoktur. Bir ekibe atama istisnadır: `TeamRoutingService` ekip liderini gönderir. İşbirlikçi eklemek bir satır yazar ve hiçbir şey yayımlamaz. Bir satıcı webhook'u, bir alan olayı olmadan `TicketSyncEngine` üzerinden uygulanır.
+Bir işbirlikçi eklemek hiçbir olay yayınlamaz; bir satıcı webhook'u da bir olay olmadan uygulanır.
 
 ## Değişiklik darboğazı
 
-`TicketWorkflowService` her değişikliğe sahiptir.
-
-| Mekanizma              | Ayrıntı                                                                                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tek darboğaz           | Tüm değişiklikler `_mutate` üzerinden yönlenir; bu metot satırı yükler ve uygulamadan önce `_assertWorkspace` çağırır                              |
-| Çalışma alanı yalıtımı | Yüklenen satırın `workspaceId` değeri çağıranınkiyle eşleşmediğinde `_assertWorkspace` bir `WorkspaceMismatchException` fırlatır                    |
-| İyimser eşzamanlılık   | `_mutate`, az önce okuduğu `version` değerine ayarlanmış `expectedVersion` ile yazar ve `ConcurrencyConflictException` durumunda taze durumu yeniden okuyarak yeniden dener |
-| Özel sahiplenme        | `tryCheckout` / `releaseCheckout`; checkout edilmiş bir bileti talep eden ikinci bir ajan `CheckoutConflictException` alır                          |
-| Geçiş koruması         | `canTransitionTo`, yalnızca `force` false olduğunda uygulanır                                                                                      |
+Bilete yapılan her değişiklik `TicketWorkflowService` üzerinden geçer. Bu servis, biletin çağıranın çalışma alanına ait olduğunu denetler (aksi hâlde `WorkspaceMismatchException`), az önce okuduğu `version` ile yazar ve eşzamanlı bir değişiklikte yeniden dener; geçiş grafiğini yalnızca değişiklik zorlanmadığında uygular.
 
 ## Ayrıca bakınız
 

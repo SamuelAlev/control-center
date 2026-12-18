@@ -1,6 +1,6 @@
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_run_row.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_status_badge.dart';
@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 PipelineRun _run({
   String id = 'run-1',
-  String templateId = 'tmpl-1',
+  String pipelineId = 'tmpl-1',
   PipelineRunStatus status = PipelineRunStatus.completed,
   String? triggerEventType,
   Map<String, dynamic>? triggerPayload,
@@ -26,7 +26,7 @@ PipelineRun _run({
   final end = finishedAt ?? DateTime(2026, 1, 1, 12, 0, 3);
   return PipelineRun(
     id: id,
-    templateId: templateId,
+    pipelineId: pipelineId,
     workspaceId: 'ws-1',
     status: status,
     triggerEventType: triggerEventType,
@@ -76,13 +76,13 @@ void main() {
       expect(opened, 1);
     });
 
-    testWidgets('falls back to the template id when no title resolves', (
+    testWidgets('falls back to the pipeline id when no title resolves', (
       tester,
     ) async {
       await tester.pumpWidget(
         _wrap(
           PipelineRunRow(
-            run: _run(templateId: 'code_index'),
+            run: _run(pipelineId: 'code_index'),
             now: DateTime(2026, 1, 1, 12, 0, 5),
             onOpen: () {},
           ),
@@ -196,7 +196,7 @@ void main() {
         _wrap(
           PipelineRunRow(
             run: _run(
-              triggerEventType: IndexCodeTemplate.watchTriggerEventType,
+              triggerEventType: IndexCodePipeline.watchTriggerEventType,
               triggerPayload: const {
                 'repo_local_path': '/repos/control-center',
                 'cause': 'changes',
@@ -223,7 +223,7 @@ void main() {
         _wrap(
           PipelineRunRow(
             run: _run(
-              triggerEventType: IndexCodeTemplate.watchTriggerEventType,
+              triggerEventType: IndexCodePipeline.watchTriggerEventType,
               triggerPayload: const {
                 'cause': 'changes',
                 'changed_paths': ['lib/a.dart', 'lib/b.dart'],

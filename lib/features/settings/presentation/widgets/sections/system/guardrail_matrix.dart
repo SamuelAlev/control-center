@@ -1,9 +1,7 @@
 import 'dart:async';
 
 import 'package:cc_domain/features/guardrails/domain/entities/action_policy_rule.dart';
-import 'package:cc_domain/features/guardrails/domain/services/policy_resolver.dart';
 import 'package:cc_domain/features/guardrails/domain/value_objects/action_decision.dart';
-import 'package:cc_harness/tools.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/settings/presentation/widgets/kit/settings_kit.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/system/guardrail_class_row.dart';
@@ -44,8 +42,6 @@ class GuardrailMatrix extends ConsumerStatefulWidget {
 }
 
 class _GuardrailMatrixState extends ConsumerState<GuardrailMatrix> {
-  static const PolicyResolver _resolver = PolicyResolver();
-
   /// Rebuilds when the next approval runs out, so an ended approval leaves
   /// the list and its row falls back without waiting for another change.
   Timer? _expiryTick;
@@ -102,23 +98,7 @@ class _GuardrailMatrixState extends ConsumerState<GuardrailMatrix> {
         if (!r.isExpiredAt(now)) r,
     ];
 
-    // The tally, computed over the same resolution the rows below render, so
-    // the summary can never disagree with the matrix it summarizes.
-    final counts = <ActionDecision, int>{
-      for (final d in ActionDecision.values) d: 0,
-    };
-    for (final cls in ActionClass.values) {
-      final decision = _resolver
-          .resolveClassSetting(
-            cls,
-            rules: rules,
-            spaceId: scopeType == ActionScopeType.space ? scopeId : null,
-            agentId: scopeType == ActionScopeType.agent ? scopeId : null,
-          )
-          .decision;
-      counts[decision] = counts[decision]! + 1;
-    }
-    // "Set here" and "Clear all" are about the picker's plain rules only;
+    // "Clear all" is about the picker's plain rules only;
     // standing approvals keep their own revoke actions.
     final plainHere = [
       for (final r in rules)
@@ -129,36 +109,28 @@ class _GuardrailMatrixState extends ConsumerState<GuardrailMatrix> {
         if (r.isAt(scopeType, scopeId) && r.commandPrefix != null) r,
     ];
 
+    final otherScopes = _otherScopesNote(l10n, rules, scopeType);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SettingsSummary(
-          facts: [
-            SettingsFact(
-              label: guardrailDecisionLabel(l10n, ActionDecision.allow),
-              value: '${counts[ActionDecision.allow]}',
-              tone: CcStatusTone.positive,
-            ),
-            SettingsFact(
-              label: guardrailDecisionLabel(l10n, ActionDecision.prompt),
-              value: '${counts[ActionDecision.prompt]}',
-              tone: CcStatusTone.caution,
-            ),
-            SettingsFact(
-              label: guardrailDecisionLabel(l10n, ActionDecision.deny),
-              value: '${counts[ActionDecision.deny]}',
-              tone: CcStatusTone.negative,
-            ),
-            SettingsFact(
-              label: l10n.guardrailSetHere,
-              value: '${plainHere.length}',
-              tone: plainHere.isEmpty ? null : CcStatusTone.info,
-            ),
-          ],
-          note: _otherScopesNote(l10n, rules, scopeType),
-          trailing: plainHere.isEmpty
-              ? null
-              : CcButton(
+        if (otherScopes != null || plainHere.isNotEmpty) ...[
+          Row(
+            children: [
+              Expanded(
+                child: otherScopes == null
+                    ? const SizedBox.shrink()
+                    : Text(
+                        otherScopes,
+                        style: CcTypography.caption.copyWith(
+                          color: t.textTertiary,
+                          height: 1.5,
+                        ),
+                      ),
+              ),
+              if (plainHere.isNotEmpty) ...[
+                const SizedBox(width: AppSpacing.lg),
+                CcButton(
                   variant: CcButtonVariant.ghost,
                   size: CcButtonSize.sm,
                   icon: AppIcons.rotateCcw,
@@ -169,8 +141,11 @@ class _GuardrailMatrixState extends ConsumerState<GuardrailMatrix> {
                   },
                   child: Text(l10n.guardrailClearAllHere),
                 ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
+              ],
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         for (final family in kGuardrailFamilies)
           SettingsGroup(
             title: family.label(l10n),

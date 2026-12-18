@@ -1,8 +1,8 @@
 ---
 title: Espacios de trabajo y aislamiento
-description: Por qué un espacio de trabajo es una frontera de inquilino infranqueable, cómo la separación de bases de datos hace que esa frontera sea estructural y qué la cruza de forma deliberada.
+description: Por qué un espacio de trabajo es un límite estricto entre inquilinos, qué contiene, qué se comparte en todo el servidor y cómo se crean, eliminan y mueven los espacios de trabajo.
 slug: es-MX/manual/conceptos/espacios-de-trabajo
-sourceHash: 63afb5def641eee7fde68bd58c4af67242480e06
+sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
 ---
 
 ## ¿Qué es un espacio de trabajo?
@@ -11,141 +11,53 @@ Un espacio de trabajo es el inquilino de aislamiento de nivel superior de Contro
 
 Un espacio de trabajo típico corresponde a un proyecto o a una base de código. Es posible que tengas espacios de trabajo separados para «api-service», «frontend-v2» e «infrastructure».
 
-## Datos con ámbito de espacio de trabajo
+## Un espacio de trabajo, una base de datos
 
-Las filas de un espacio de trabajo viven en el propio archivo SQLite de ese espacio de trabajo, en `<dataDir>/<workspaceId>/workspace.db`. Cada espacio de trabajo recibe un directorio en lugar de un archivo suelto, porque un espacio de trabajo acumula más que una base de datos —worktrees por conversación, los archivos de agentes y skills, credenciales de bots de chat— y darle una carpeta hace que todo eso viva y se elimine junto.
+Cada espacio de trabajo guarda sus datos en su propio archivo de base de datos en el servidor: agentes,
+repositorios, espacios y sus conversaciones, tickets y proyectos, memoria,
+pipelines y sus ejecuciones, estado de las pull requests, registros de ejecución,
+miembros, invitaciones y permisos por repositorio. Su carpeta en el servidor también contiene lo que no es una fila de base de datos, como los worktrees de los espacios, los archivos de agentes y habilidades, y las credenciales de los bots de chat.
+El índice de código y una caché de datos de la forja se guardan junto a la base de datos como archivos separados; ambos se reconstruyen si faltan y se excluyen de las copias de seguridad.
 
-| Entidad                                              | Ámbito                                        |
-| ---------------------------------------------------- | --------------------------------------------- |
-| Agentes                                              | Pertenecen a exactamente un espacio de trabajo |
-| Repositorios                                         | Se registran en un espacio de trabajo (ver más abajo) |
-| Espacios, conversaciones y mensajes                  | Con ámbito de espacio de trabajo              |
-| Tickets, proyectos, planes, orquestaciones           | Con ámbito de espacio de trabajo              |
-| Hechos de memoria, políticas, dominios, permisos de acceso | Con ámbito de espacio de trabajo       |
-| Ejecuciones de pipeline, plantillas, disparadores    | Con ámbito de espacio de trabajo              |
-| Estado de las pull requests, espacios de revisión, cohortes de revisión | Con ámbito de espacio de trabajo |
-| Registros de ejecución de agentes y memoria de trabajo | Con ámbito de espacio de trabajo            |
-| Miembros, invitaciones, permisos por repositorio     | Con ámbito de espacio de trabajo              |
-| Símbolos y aristas del grafo de código               | Con ámbito de `repoId` dentro del archivo del espacio de trabajo |
+Como el límite es un archivo, el aislamiento es estructural y no un filtro que alguien tenga que recordar. Cada operación nombra el espacio de trabajo sobre el que actúa; no hay un «espacio de trabajo actual» implícito en el servidor. Un id que pertenece a otro espacio de trabajo se rechaza, nunca se responde en silencio. Los agentes de un espacio de trabajo no pueden enviar mensajes a agentes de otro, leer la memoria de otro espacio de trabajo ni ver sus tickets.
 
-La mayoría de estas filas llevan una columna `workspaceId`; los archivos de base de datos independientes imponen el aislamiento. Consulta la invariante de aislamiento que viene más abajo.
-
-## Los repos tienen ámbito de espacio de trabajo; la identidad entre espacios de trabajo es por ruta
-
-La fila de un repo vive en el propio archivo de base de datos de su espacio de trabajo —el archivo _es_ el ámbito, así que la tabla no tiene columna `workspaceId` ni tabla de unión.
-
-Agregas un repo a un espacio de trabajo en Ajustes → Espacio de trabajo → Repositorios. Registrar el mismo checkout en dos espacios de trabajo crea dos filas independientes con dos identificadores; la identidad de un repo _entre_ espacios de trabajo es por ruta del sistema de archivos (o por propietario/nombre de GitHub), nunca por identificador.
-
-El registro es estricto: la ruta debe estar dentro de un árbol de trabajo de git, debe tener un remoto `origin` y ese remoto debe apuntar a un host de código compatible (github.com, gitlab.com o bitbucket.org). El host de código se lee del remoto y se guarda en el repo, así que un espacio de trabajo puede contener repos de los tres. Cualquier otra cosa se rechaza. El explorador de carpetas en el que eliges lista el sistema de archivos del **host del servidor**, limitado a la lista de rutas permitidas de `--repo-roots` del servidor (que de forma predeterminada es el directorio personal del usuario del servidor).
-
-Quitar un repositorio de un espacio de trabajo elimina la fila de inmediato y propaga el borrado a sus símbolos de código, aristas, archivos, puntos de control del índice y permisos por miembro. El checkout en disco queda intacto.
-
-El grafo de código vive en el mismo archivo, indexado por `repoId`, porque distintos espacios de trabajo pueden tener el mismo repositorio en ramas diferentes con código distinto.
-
-## La invariante de aislamiento
-
-Las filtraciones de datos entre espacios de trabajo se tratan como errores. El aislamiento es **estructural** y se aplica en varios niveles:
-
-- **Capa de base de datos.** Cada espacio de trabajo tiene su propio archivo SQLite, entregado por `WorkspaceDatabaseManager.of(workspaceId)`. Una base de datos de espacio de trabajo no declara `users`, `workspaces` ni las tablas de ningún otro espacio de trabajo, así que una lectura entre espacios de trabajo no es un error que puedas llegar a escribir: no compila. Los repositorios resuelven su DAO en cada llamada en lugar de cachear uno y, como todo método de repositorio recibe un `workspaceId` obligatorio, el espacio de trabajo nunca se puede inferir ni dejar de forma predeterminada.
-- **El identificador del espacio de trabajo es un segmento de ruta.** Como el identificador se convierte en un nombre de directorio, debe coincidir con un patrón seguro de un solo segmento (empieza con un alfanumérico y sigue con alfanuméricos, puntos, guiones bajos y guiones; sin `..`). En todo el producto los identificadores son UUID. Cualquier otra cosa lanza una excepción en lugar de sanearse: esa es la protección contra el salto de ruta, y falla de forma ruidosa en vez de escribir los datos de un espacio de trabajo en una ruta que eligió alguien más.
-- **Defensa en profundidad.** Las columnas `workspaceId` siguen ahí y se siguen escribiendo. Redundantes dentro de un archivo, mantienen sin cambios los disparadores del feed de sincronización, los índices FTS y las formas de fila existentes, y hacen que un archivo se describa a sí mismo cuando se inspecciona por separado, que es en lo que se apoyan la exportación y la importación.
-- **Capa de dominio.** Los servicios que modifican entidades por identificador validan `entity.workspaceId == workspaceId` en un único punto de control antes de continuar y lanzan `WorkspaceMismatchException` cuando no coinciden: el fallo ruidoso para un identificador que llegó desde el contexto equivocado. Denegar de forma ruidosa importa: un no-op silencioso oculta el error, y continuar filtra.
-- **Capa RPC.** El despachador de RPC de repos es el punto de control. Toda operación con ámbito de espacio de trabajo debe llevar `workspace_id` en sus propios argumentos: no hay ningún «espacio de trabajo actual» por sesión que se pueda filtrar, y un identificador desconocido se rechaza como no encontrado _antes_ de que nada abra una base de datos, así que un identificador incorrecto no puede materializar un `workspace.db` fantasma. Las operaciones genuinamente globales (el feed de noticias, la cola de la flota) se declaran sin ámbito como una decisión explícita y revisada. Las herramientas MCP siguen la misma regla: cualquier herramienta que toque datos con ámbito de espacio de trabajo requiere `workspace_id`.
-- **La expansión entre espacios de trabajo es enumerable.** Responder una pregunta sobre varios espacios de trabajo implica abrir varias bases de datos. Esa expansión queda confinada a un único auxiliar, `CrossWorkspaceQueries`, de modo que la lista completa de lo que cruza legítimamente la frontera vive en los puntos de llamada de un solo archivo en lugar de difuminarse detrás de comentarios de documentación. Esos puntos de llamada son: la agregación de todo el servidor, los reconciliadores del arranque, los barridos de retención y de recolección de basura, el respaldo, los enrutadores de eventos — y la consulta de pertenencia que viene más abajo.
-- **El acceso solo por identificador no basta.** Buscar una entidad por su UUID no demuestra que pertenezca al espacio de trabajo de quien llama. La separación de archivos hace inalcanzable el archivo equivocado; la validación de la capa de dominio atrapa un identificador equivocado que llegue a través de un archivo legítimo.
+Los repositorios se añaden por espacio de trabajo. Registrar el mismo checkout en dos espacios de trabajo crea dos repositorios independientes, cada uno con su propio índice de código y sus propios permisos. Consulta [Añadir repos a un espacio de trabajo](/es-MX/manual/guias/agregar-repos/).
 
 ## La pertenencia, y no la clave de emparejamiento, es lo que concede el acceso
 
-Tener una credencial de dispositivo autentica a un _dispositivo_. No autoriza nada dentro de un espacio de trabajo. Toda operación con ámbito de espacio de trabajo resuelve el rol de pertenencia de quien llama y aplica un mínimo derivado del tipo de operación —una lectura necesita `guest`, una mutación necesita `member` y una operación destructiva necesita `admin`—, y las operaciones que exponen contenido de repos comprueban además el permiso por repositorio de quien llama. Una clave de emparejamiento válida sin pertenencia recibe `Not a member of this workspace`.
+Tener una credencial de dispositivo autentica a un _dispositivo_. No autoriza nada dentro de un espacio de trabajo. Cada operación de espacio de trabajo comprueba el rol del llamador en ese espacio de trabajo, y las operaciones que exponen código también comprueban el permiso de repositorio del llamador. Una clave de emparejamiento válida sin pertenencia recibe `Not a member of this workspace`.
 
-La consecuencia para el aislamiento es elegante: las filas de pertenencia viven en el archivo _del propio espacio de trabajo_, así que «¿quién está en este espacio de trabajo?» es una lectura con ámbito corriente. La pregunta inversa —«¿en qué espacios de trabajo estoy?»— está repartida entre archivos por definición, así que es una de las pocas expansiones autorizadas de `CrossWorkspaceQueries` y es lo que ejecuta el selector de espacios de trabajo antes de que se haya elegido ninguno.
+Consulta [Multijugador](/es-MX/manual/conceptos/multijugador/) para ver los roles y la presencia, y [Invitar y gestionar miembros](/es-MX/manual/guias/administrar-miembros/) para el procedimiento.
 
-Consulta [Multijugador](/es-MX/manual/conceptos/multijugador/) para la escala de roles y los permisos por repositorio.
+## Lo que el servidor comparte entre espacios de trabajo
 
-## El registro global
+Algunas cosas son realmente de todo el servidor y viven fuera de cada espacio de trabajo:
 
-No todo tiene ámbito de espacio de trabajo. Una segunda base de datos, `<dataDir>/global.db`, contiene lo que es genuinamente de todo el servidor:
+- la lista de espacios de trabajo, con el nombre, el logotipo y el propietario de cada uno;
+- las personas, sus preferencias y los dispositivos emparejados: una persona es una sola cuenta en todos los espacios de trabajo;
+- el feed de noticias, que es por persona, así que un feed que añadas te sigue a todos los espacios de trabajo;
+- la cola de la flota que asigna trabajos a los workers;
+- los ajustes de toda la instalación, como las conexiones SSO y las políticas de acciones administradas, que solo pueden endurecer las barandillas de un espacio de trabajo.
 
-- el **registro de espacios de trabajo**, para que el conmutador pueda listar todos los espacios de trabajo sin abrir un solo archivo de espacio de trabajo, y para que el nombre, el logotipo, el propietario, el orden manual y el marcador de borrado lógico de un espacio de trabajo vivan fuera del archivo que describen;
-- la **identidad**: usuarios, preferencias de usuario y dispositivos emparejados, porque una persona es un único usuario en todos los espacios de trabajo y un dispositivo emparejado sobrevive al borrado de un espacio de trabajo;
-- la **cola de la flota** (workers, trabajos, registro de colocación), cuyo planificador contrasta toda la cola con cada worker en cada ciclo;
-- el **feed de noticias**, que es por usuario (no por espacio de trabajo): agregar una fuente te sigue a todos los espacios de trabajo;
-- **`workspace_routes`**, el índice previo a la autenticación que responde «¿qué espacio de trabajo es dueño de esta clave?» para los puntos de entrada que llegan solo con un secreto o un identificador opaco (un hash de invitación, un token de webhook, un enlace directo) y sin espacio de trabajo. Un fallo ahí es un no encontrado; deliberadamente no hay ningún recorrido de reserva;
-- **ajustes e identidad de toda la instalación**: el identificador de la instalación, los ajustes de nivel de host, las conexiones SSO y las políticas de acciones administradas (un tope de toda la instalación que solo puede endurecer las barandillas de los espacios de trabajo).
-
-El arranque abre únicamente este archivo. Los archivos de los espacios de trabajo se abren de forma perezosa en el primer acceso, así que el costo de inicio se mantiene constante por mucha historia que acumulen los espacios de trabajo, y el `quick_check` de cada archivo se paga en el primer uso y no en el camino hasta el aviso de preparado.
-
-Un archivo de espacio de trabajo solo contiene una `workspace_meta` de una sola fila para identificarse a sí mismo (su identificador, la instalación que lo creó, la versión del esquema con la que se creó y cuándo). Todo lo descriptivo de un espacio de trabajo está en el registro.
+La analítica muestra un espacio de trabajo a la vez; el selector y el conmutador de espacios de trabajo son los únicos lugares que listan varios.
 
 ## Crear un espacio de trabajo
 
-Solo el [propietario del servidor](/es-MX/manual/conceptos/autorizacion/#el-propietario-del-servidor) puede crear un espacio de trabajo; el servidor genera su id. Un administrador o propietario del espacio de trabajo no puede crear otro. Quien todavía no está en ningún espacio de trabajo ve **Todavía no estás en un espacio de trabajo**, que le pide que el propietario del servidor cree uno o que un administrador del espacio de trabajo lo invite, y el formulario **Añadir espacio de trabajo** le dice lo mismo a cualquier otra persona.
+Solo el [propietario del servidor](/es-MX/manual/conceptos/autorizacion/#el-propietario-del-servidor) puede crear un espacio de trabajo. Un administrador o propietario de un espacio de trabajo no puede crear otro. Quien todavía no esté en ningún espacio de trabajo ve **Todavía no estás en un espacio de trabajo**, que le pide que el propietario del servidor cree uno o que un administrador de espacio de trabajo lo invite.
 
-Crear un espacio de trabajo hace más que insertar una fila en el registro. En una sola operación, el servidor marca al usuario que lo crea como `ownerUserId`, registra la pertenencia de ese usuario con el rol de propietario y publica un evento de dominio `WorkspaceCreated`. Los escuchadores de ese evento siembran entonces, de forma idempotente y en segundo plano:
+El creador se convierte en propietario del espacio de trabajo. Cada espacio de trabajo nuevo se crea entonces con:
 
-- un **agente CEO** y cinco especialistas —`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`—, y los especialistas reportan al CEO;
-- las **plantillas de pipeline integradas** y sus disparadores (los disparadores por evento y manuales vienen habilitados; los programados son opcionales, salvo el barrido diario de recolección de basura de worktrees);
+- un **agente CEO** y cinco especialistas, `qa`, `architect`, `engineer`, `librarian` y `content-synthesizer`, que reportan al CEO;
+- los **pipelines integrados** y sus disparadores;
 - las **suites de evaluación iniciales**.
 
-Esto ocurre en _todos_ los espacios de trabajo, no solo en el primero. Los agentes sembrados se crean sin adaptador, así que se ejecutan en **Control Center (built-in)** con el modelo predeterminado de Anthropic (`claude-opus-4-8` salvo que fijes otro) hasta que establezcas un adaptador y un modelo para cada agente en Ajustes → Espacio de trabajo → Agentes. Consulta [El modelo de agentes](/es-MX/manual/conceptos/modelo-de-agentes/).
+Los agentes sembrados no tienen adaptador ni modelo configurados. Elígelos uno por uno en **Ajustes → Espacio de trabajo → Agentes**. Consulta [El modelo de agente](/es-MX/manual/conceptos/modelo-de-agentes/).
 
-La escritura de la pertenencia del propietario importa más de lo que parece: sin ella, el espacio de trabajo recién creado no tendría miembros y se denegaría toda llamada con ámbito de espacio de trabajo que hiciera después quien lo creó.
+## Eliminar, exportar y mover
 
-:::note[Los agentes no pueden crear un espacio de trabajo]
-No existe ninguna herramienta MCP `create_workspace`. El propietario del servidor crea un espacio de trabajo mediante `workspace.create`, que lo marca como su `owner` y publica `WorkspaceCreated`. `workspace.upsert` solo actualiza un espacio de trabajo que ya existe; nunca crea uno, y nunca cambia el propietario de un espacio de trabajo, lo que solo hace **Transferir la propiedad**.
-:::
+Solo el **propietario** del espacio de trabajo puede eliminarlo. Al eliminarlo se borran de inmediato la base de datos y la carpeta del espacio de trabajo, y no se puede deshacer. Las copias de seguridad programadas del espacio de trabajo permanecen para que el propietario del servidor las recoja o las elimine.
 
-## Eliminar, exportar e importar
-
-Eliminar un espacio de trabajo **marca la fila del registro y desvincula el directorio**. El espacio de trabajo desaparece de todas las listas y búsquedas. La fila del registro permanece (con borrado lógico), de modo que el identificador sigue siendo conocido para el respaldo y el mantenimiento, pero `workspace.delete` elimina de inmediato el directorio de ese espacio de trabajo —base de datos, worktrees, archivos de agentes y lo demás— mediante `WorkspaceDatabaseManager.dropAndClose`. Solo el **propietario** del espacio de trabajo puede eliminarlo.
-
-Como un espacio de trabajo es un archivo, pasar un espacio de trabajo de un lugar a otro es una operación de archivo en lugar de un volcado tabla por tabla:
-
-- `workspace.export` es un único `VACUUM INTO`: una instantánea coherente y desfragmentada tomada dentro de una transacción de lectura mientras el servidor sigue atendiendo.
-- `workspace.import` adopta un archivo así y reemplaza lo que el espacio de trabajo de destino contenga en ese momento. La `workspace_meta` incrustada permite que una importación distinga «mi propio archivo, readoptado» de «un archivo de otra instalación» (esto último está permitido, pero se registra en lugar de pasar inadvertido).
-- `server.backupNow` hace una instantánea de toda la instalación en un directorio con marca de tiempo que replica el directorio de datos activo —`manifest.json`, `global.db` y un `<workspaceId>/workspace.db` por espacio de trabajo—, así que restaurar es copiarlo de vuelta.
-- `server.listBackups` vuelve a leer ese directorio, de la instantánea más reciente a la más antigua, con el tamaño y la lista de espacios de trabajo de cada instantánea. Una instantánea cuyo manifiesto falte o que nombre archivos que no están se sigue reportando, marcada como incompleta: ocultarla es como un operador llega a creer que tiene un respaldo que en realidad no tiene.
-
-Las operaciones de respaldo están en **Ajustes → Servidor → Mantenimiento**, en **Copia de seguridad y restauración**:
-**Crear copia ahora** toma una instantánea de la instalación, la lista muestra qué instantáneas están
-completas y permite al propietario de la instalación eliminar una tras confirmarlo, y cada
-espacio de trabajo ofrece exportación e importación. El pipeline integrado **Workspace backup**
-toma únicamente la base de datos de ese espacio de trabajo con una programación semanal y elimina sus propios
-respaldos más antiguos que la antigüedad de retención configurada. Esos respaldos aparecen en la misma página por
-espacio de trabajo, donde cada uno se puede restaurar, descargar o eliminar. Eliminar un espacio de trabajo deja
-atrás sus respaldos para que el propietario de la instalación los recoja o los elimine, ya que su programación y su
-retención se detienen con él. Restaurar un espacio de trabajo desde una
-instantánea de la instalación es `workspace.import` apuntando al
-`<workspaceId>/workspace.db` de la instantánea; restaurar una instalación completa sigue siendo una
-recopia del directorio de la instantánea con el servidor detenido.
-
-Lo que ninguno de ellos transporta es el resto del directorio del espacio de trabajo. Un espacio de trabajo acumula más que una base de datos —imágenes pegadas, archivos de skills y de agentes, credenciales de chat, worktrees— y la exportación y la importación mueven el **archivo**, así que todo lo que está junto a él se queda donde está. Eso es deliberado en el caso de las credenciales y prescindible en el de los worktrees; para el resto es un límite que conviene conocer y no una función. La [referencia de respaldo](/es-MX/manual/referencia/respaldo/#lo-que-un-respaldo-no-contiene) tiene la tabla completa.
-
-## Mover un respaldo entre el servidor y tu dispositivo
-
-Todas las operaciones anteriores hablan en rutas del **servidor**, lo cual es una respuesta completa solo cuando el servidor es tu propia computadora. Cuatro rutas de transferencia firmadas —[`/backup/workspace`, `/backup/snapshot`, `/backup/stored` y `/backup/restore`](/es-MX/manual/referencia/respaldo/#rutas-de-transferencia)— transportan los bytes para cualquier otra topología por el túnel de recursos autenticado y cifrado, tanto en conexiones directas como a través del relé. Las rutas HTTP públicas no sirven bytes de respaldo legibles, y las rutas firmadas siguen requiriendo autorización. En la página esto es un botón **Descargar** junto a cada exportación, cada instantánea y cada respaldo programado (tú eliges dónde acaba) y **Elegir un archivo y subirlo** para restaurar desde un archivo que esté en la computadora que estás usando. La subida funciona cuando el servidor no es tu computadora: `workspace.import` necesita que el archivo ya esté en el host, y así es como llega ahí.
-
-Vale la pena conocer tres propiedades:
-
-- **Una descarga genera una copia nueva y el servidor no conserva nada de ella.** Descargar no es «traer el archivo que creó el botón de exportación»: exporta de nuevo, transmite eso y lo elimina. La respuesta es `no-store` con `Accept-Ranges: none` por la misma razón: reanudar un rango empalmaría dos exportaciones distintas en un solo archivo que parece válido y no lo es. Un respaldo programado es la excepción: ya existe, así que descargarlo transmite ese archivo y lo deja en el servidor.
-- **Una subida se transmite a disco en streaming, nunca se almacena en búfer**, en ambos extremos, y la copia preparada se elimina en todas las salidas posibles, incluido un rechazo. La base de datos de un espacio de trabajo no es una captura de pantalla.
-- **La transferencia también funciona por el relé.** Las descargas y las subidas usan el mismo túnel de recursos cifrado que las conexiones directas; no hace falta un origen HTTP directo.
-
-El cifrado protege la transferencia en tránsito, no la base de datos del lado
-del servidor, el directorio de instantáneas ni una copia descargada en reposo. El
-operador del servidor puede acceder a los datos que residen en ese host.
-
-:::note[Qué rutas son de quién]
-Las rutas que la página *muestra* —el directorio de la instantánea, el archivo que escribió una exportación, el origen que lee una importación— están en la computadora que ejecuta `cc_server`. La ruta que reporta una **descarga** está en la computadora donde estás sentado. Esa distinción es la razón de que existan ambas: la primera es lo que necesita un script de mantenimiento o una sesión de ssh, y la segunda es lo que necesita una persona que reúne un respaldo.
-:::
-
-## Varios espacios de trabajo
-
-Puedes ejecutar varios espacios de trabajo en paralelo. Cada uno opera de forma independiente: los agentes de un espacio de trabajo no pueden enviar mensajes a los agentes de otro, no pueden leer la memoria de otro espacio de trabajo ni ver sus tickets. La resolución de destinatarios para la mensajería entre agentes es exacta y nunca cruza un espacio de trabajo.
-
-No hay ningún panel entre espacios de trabajo. La superficie de analíticas en `/workspaces/:workspaceId/observability` se suscribe a un feed global acotado de ejecuciones recientes y lo reduce de inmediato al espacio de trabajo activo, así que lo que ves ahí es un espacio de trabajo a la vez. Las únicas superficies genuinamente multi-espacio de trabajo que una persona toca son el selector de espacios de trabajo y el conmutador.
-
-Un límite práctico que conviene conocer: un espacio de trabajo que alguien está usando se queda abierto, no hay LRU. Pasados 32 de esos, el servidor advierte en lugar de rechazar, porque cada archivo abierto mantiene un isolate en segundo plano y una caché de páginas. La expansión entre espacios de trabajo abre archivos de forma transitoria y los cierra después si nada más los ha reclamado.
+Como un espacio de trabajo es un solo archivo, moverlo es una operación de archivos: un administrador exporta una copia consistente mientras el servidor sigue en marcha, y el propietario del servidor la importa en esta instalación o en otra. Las copias de seguridad, las exportaciones y las importaciones solo incluyen la base de datos, no el resto de la carpeta del espacio de trabajo. Consulta [Copia de seguridad y restauración](/es-MX/manual/guias/respaldar-y-restaurar/) y [Qué no contiene una copia de seguridad](/es-MX/manual/referencia/respaldo/#lo-que-un-respaldo-no-contiene).
 
 ## Conceptos relacionados
 

@@ -2,13 +2,10 @@
 title: Připojte Google Calendar
 description: Připoj Google Calendar k pracovnímu prostoru, spravuj víc účtů a účet znovu připoj, když přihlášení vyprší.
 slug: cs-CZ/prirucka/navody/pripojeni-kalendare
-sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
+sourceHash: 47569c6debc3f4a12ce801ec2bc43902178c8850
 ---
 
-Tenhle návod ukáže, jak připojit Google Calendar k pracovnímu prostoru. Váže se
-na pracovní prostor i na člena: tvoje události v tom prostoru se do Control
-Center, kde můžeš také odpovídat na pozvánky, rezervovat, přesouvat a mazat události. Jak to funguje celé, popisuje
-[Kalendář a plánování](/cs-CZ/prirucka/koncepty/kalendar/).
+Kalendářový účet patří ke každému pracovnímu prostoru a ke každému členu: synchronizuje tvé události pro daný pracovní prostor do Control Centeru, kde můžeš také odpovídat na pozvánky, rezervovat, přesouvat a mazat události. Celý obraz viz [Kalendář a plánování](/cs-CZ/prirucka/koncepty/kalendar/).
 
 ## Předpoklady
 
@@ -33,57 +30,20 @@ Jak se to dokončí, záleží na tom, kdo přihlášení provádí:
   do dialogu, nebo nech prohlížeč otevřít Control Center přes odkaz
   `control-center://` a opisování přeskoč
 
-Události se začnou synchronizovat hned. Výměnu dokončí server, ne tvoje
-zařízení, a pověření si nechá.
-
-Účet je připojený **jen k aktivnímu pracovnímu prostoru** a je tvůj: dva
-členové, kteří připojí stejnou adresu Google, dostanou samostatné účty. Přepni
-pracovní prostor a uvidíš kalendáře toho, do kterého jsi přešel.
-
-Připojení žádá `calendar.events` a `calendar.calendarlist.readonly` a `openid email`, ať ho provádí kterýkoli klient. Účet připojený dřív, než mohl Control Center zapisovat do Google, má jen scope pro čtení: vyzve tě, abys ho znovu připojil, a nové přihlášení udělí zbytek.
+Tvé události se začnou synchronizovat hned a poté každé dvě minuty. Další účet Google přidáš, když zopakuješ kroky; všechny účty se sloučí do stejných zobrazení. Kalendář, který nechceš vidět, skryj v postranním panelu kalendářů.
 
 ## Rezervace, přesouvání, odpovědi a mazání událostí
 
 - **Rezervace události:** v zobrazení týdne nebo dne táhni po časové mřížce a vymez rozsah (v zobrazení měsíce táhni přes dny u celodenní události). Vedle něj se otevře karta s názvem, časy, hosty, odkazem Google Meet, místem, popisem a kalendářem, do kterého se rezervuje. **Uložit** rezervuje událost na Google a otevře ji. Tlačítko **+** v záhlaví kalendáře otevře stejnou kartu pro nejbližší volnou čtvrthodinu. Klávesou Escape ji zavřeš bez uložení
-- **Přesunutí události:** přetáhni ji na jiný čas nebo den, nebo přetáhni její spodní okraj a změň konec. Otevře se, až Google bude mít nový čas; pokud ji Google odmítne, vrátí se na své místo. Přesouvat můžeš jen vlastní události a ty, které organizuješ; pozvánka zůstává tam, kam ji umístil organizátor
+- **Přesunutí události:** přetáhni ji na jiný čas nebo den, nebo přetáhni její spodní okraj a změň konec. Pokud ji Google odmítne, vrátí se na své místo. Přesouvat můžeš jen vlastní události a ty, které organizuješ; pozvánka zůstává tam, kam ji umístil organizátor
 - **Odpověď na pozvánku:** otevři událost a vyber **Ano**, **Možná** nebo **Ne**
-- **Smazání události:** otevři ji a klikni na ikonu koše. Potvrzení ukáže, kdo je dotčen: hosté se dozví, že událost, kterou organizuješ, se ruší, zatímco smazání pozvánky ji odebere jen z tvého kalendáře. Smazání jednoho výskytu opakované události nechá zbytek série být
+- **Smazání události:** otevři ji a klikni na ikonu koše. Potvrzení ukáže, kdo je dotčen: hosté se dozví, že událost, kterou organizuješ, se ruší, zatímco smazání pozvánky ji odebere jen z tvého kalendáře
 
-Hosté dostanou vlastní e-mailovou pozvánku, aktualizaci nebo zrušení od Google. Přesunutí jednoho výskytu opakované události nechá zbytek série být. Rezervovat můžeš jen v kalendářích, do kterých smí tvůj účet zapisovat, a jen se svými účty: připojený kalendář jiného člena se nikdy nenabízí.
-
-## Jak synchronizace funguje
-
-**Server** řídí harmonogram: každé dvě minuty projde připojené účty všech
-pracovních prostorů a události zapíše do databáze daného prostoru. Klienti
-čtou to, co zapsal server. S Googlem komunikuje on.
-
-Průchod je přírůstkový. První průchod každého kalendáře stáhne posuvné okno
-(90 dní zpět, 90 dní dopředu) a uloží sync token od Google. Další průchody ten
-token předloží a dostanou jen to, co se změnilo, proto dvouminutový interval
-vyjde levně. Okno se znovu ukotví plnou synchronizací každých 24 hodin a
-kdykoli Google token zneplatní.
-
-Ukládá se pouze toto okno. Jednou denně server odstraní události mimo něj, kromě události, ke které je navázán zaznamenaný záznam schůzky. Když otevřete měsíc mimo okno, server ho pro vaše vlastní účty stáhne z Google, takže starší i pozdější měsíce se dál zobrazují; jen se chvíli načítají.
-
-Pověření leží na serveru v `secrets.json` v datovém adresáři serveru,
-zapsaná s právy jen pro vlastníka (`0600`). Nejsou v klíčence operačního
-systému a nikdy na zařízení klienta. Přihlášení přes Connect uloží jen
-zapečetěné pověření, které Connect otevře výhradně pro tento server; jeho
-přístupový token zůstává v paměti serveru.
-
-## Připoj víc účtů
-
-Pracovní prostor může připojit několik účtů Google (třeba pracovní a osobní).
-Krok připojení zopakuj u každého; události se sloučí do stejných zobrazení
-měsíce, týdne a agendy. Každý účet se synchronizuje a obnovuje samostatně a
-každý jde odpojit zvlášť.
+Přesun nebo smazání jednoho výskytu opakované události nechá zbytek série být. Hosté dostanou vlastní e-mail od Googlu.
 
 ## Znovu připoj prošlý účet
 
-Když Google přihlášení účtu trvale zneplatní (zrušená nebo dlouho prošlá relace),
-synchronizace se zastaví. Control Center na kalendáři ukáže banner **Znovu
-připojit** a pošle oznámení na plochu. Klikni na **Znovu připojit** a přihlas
-se znovu. Banner zmizí při další úspěšné synchronizaci.
+Když Google trvale zneplatní přihlášení účtu (zrušená nebo dlouho prošlá relace), synchronizace se zastaví a Control Center na kalendáři ukáže banner **Znovu připojit** a oznámení **Kalendář odpojen**. Klikni na **Znovu připojit** a přihlas se znovu; banner zmizí při další úspěšné synchronizaci.
 
 Stejný banner se ukáže, když přihlášení tento server už použít nemůže: vlastník
 serveru přešel na jiný server Connect nebo vyměnil klíč Connect, změnil se
@@ -96,39 +56,35 @@ V postranním panelu kalendáře (nebo v **Nastavení → Vy → Profil**) klikn
 
 ## Vlastní klient Google
 
-Vlastního klienta Google si přines, když jsi zvolil **Použít vlastní aplikace**. Klient serveru platí jen v tomto případě: s Control Center nebo vlastním Connect běží přes Connect každá dráha, včetně Google, a klient serveru zůstává uložený, ale nepoužitý. Aby obrazovka souhlasu nesla jméno tvého projektu, zatímco server používá Connect, dej pracovnímu prostoru vlastního klienta ([níže](#dej-pracovnímu-prostoru-vlastního-klienta-google)); platí to, ať je režim serveru jakýkoli.
+Klient serveru se použije jen tehdy, když vlastník serveru zvolil **Použít vlastní aplikace**. S Connect běží přihlášení Googlem přes Connect a klient serveru zůstává uložený, ale nepoužitý. Aby obrazovka souhlasu nesla jméno tvého projektu, zatímco server používá Connect, dej jednomu pracovnímu prostoru vlastního klienta ([níže](#dej-pracovnímu-prostoru-vlastního-klienta-google)).
 
 1. V [Google Cloud Console](https://console.cloud.google.com/apis/credentials) zapni **Google Calendar API** a nastav **obrazovku souhlasu OAuth**. Přidej scopes `calendar.events`, `calendar.calendarlist.readonly`, `openid` a `email`. Dokud aplikace není ověřená, přidej se jako **testovací uživatel**.
 2. Vytvoř **OAuth client ID** typu aplikace **Web application**.
 3. Přidej autorizovanou URI přesměrování `<server origin>/oauth/google/callback`. **Nastavení → Server → Jednotné přihlášení → Aplikace poskytovatelů → Google** ukazuje přesnou URL pod **Adresy URL zpětného volání**; zkopíruj ji doslova.
 4. Vlož **Client id** a **Client secret** do téhož bloku Google, nebo je dej do souboru `.env` serveru jako `GOOGLE_OAUTH_CLIENT_ID` a `GOOGLE_OAUTH_CLIENT_SECRET`.
 
-Server odmítne nastartovat, když je `GOOGLE_OAUTH_CLIENT_SECRET` exportovaný
-v prostředí jeho procesu; drž ho v souboru `.env` (v Dockeru ho připoj na
-`/app/bin/.env`). Secret server neopustí: žádná odpověď RPC ho nenese. Client
-ID bez secretu je nedokončené nastavení a přihlášení ke Googlu se odmítají,
-dokud nejsou nastavené obě hodnoty.
+Server odmítne nastartovat, když je `GOOGLE_OAUTH_CLIENT_SECRET` exportovaný v prostředí jeho procesu; drž ho v souboru `.env` (v Dockeru ho připoj na `/app/bin/.env`). Client ID bez secretu je nedokončené nastavení a přihlášení ke Googlu se odmítají, dokud nejsou nastavené obě hodnoty.
 
 Přechod na jiného klienta odhlásí z Google Calendar všechny: přihlášení patří
 klientovi, který ho vydal.
 
 ## Dej pracovnímu prostoru vlastního klienta Google
 
-Pracovní prostor může připojit Google Calendar přes vlastního klienta místo klienta serveru. Nastavit to může jen správce nebo vlastník pracovního prostoru.
+Nastavit to může jen admin nebo vlastník pracovního prostoru.
 
 1. Vytvoř klienta Google typu **Web application** stejně jako v krocích 1 a 2 výše
 2. Otevři **Nastavení → Pracovní prostor → Integrace**. Na kartě **Control Center Connect** zvol **Použít vlastní aplikace** a klikni na **Použít**
 3. V sekci Kalendář se objeví karta **Aplikace Google Calendar**. Přidej klientovi přesmyčku URI, kterou karta ukazuje pod **Callback URL**, beze změn
 4. Vlož **Client id** a **Client secret**
 
-Kalendářové účty připojené v tomto pracovním prostoru pak jdou přes tohoto klienta, ať server přihlašuje lidi jakkoli. Nikdy nepřejde na klienta serveru ani na Connect: dokud nejsou obě pole vyplněna, je Google Calendar v tomto pracovním prostoru vypnutý a karta říká, co chybí. Tajný klíč nikdy neopustí server.
+Kalendářové účty připojené v tomto pracovním prostoru pak jdou přes tohoto klienta, ať server přihlašuje lidi jakkoli. Dokud nejsou obě pole vyplněna, je Google Calendar v tomto pracovním prostoru vypnutý a karta říká, co chybí.
 
-**Použít vlastní aplikace** platí pro všechny poskytovatele najednou: GitHub, Linear a hledání GIF běží také jen na aplikacích pracovního prostoru. Přepnutí přihlašovacích aplikací pracovního prostoru nebo změna id klienta pracovního prostoru označí všechny účty Google v tomto pracovním prostoru k novému připojení. Uložená pole zůstanou, když se pracovní prostor přepne na jinou volbu, ale použijí se jen při **Použít vlastní aplikace**. Ostatní pracovní prostory na serveru nejsou dotčené.
+**Použít vlastní aplikace** platí pro všechny poskytovatele najednou: GitHub, Linear a hledání GIF běží také jen na aplikacích pracovního prostoru. Přepnutí přihlašovacích aplikací pracovního prostoru nebo změna jeho id klienta označí všechny účty Google v tomto pracovním prostoru k novému připojení. Ostatní pracovní prostory na serveru nejsou dotčené.
 
 ## Řešení problémů
 
 | Projev                                              | Pravděpodobná příčina                                                                                                                         |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | **Připojit Google Calendar** hlásí, že přihlášení není nastavené | Server nemá vlastního klienta Google ani Connect. Jedno z nich vybere vlastník serveru v **Nastavení → Server → Jednotné přihlášení** |
 | Google ukáže `redirect_uri_mismatch`                | Přesměrování zaregistrované u klienta přesně neodpovídá hodnotě **Adresy URL zpětného volání**, nebo se změnila veřejná URL serveru      |
 | `invalid_client` od Google                          | ID a secret patří různým klientům, nebo byl klient smazán                                                                                    |

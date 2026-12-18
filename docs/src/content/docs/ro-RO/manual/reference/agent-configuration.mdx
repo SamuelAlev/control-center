@@ -2,15 +2,15 @@
 title: Configurarea agenților
 description: Fiecare câmp al entității de agent și enumerările pe care le folosește.
 slug: ro-RO/manual/referinta/configurarea-agentilor
-sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
+sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
 ---
 
-Această referință listează fiecare câmp al entității de agent, plus enumerările și flag-urile pe care le folosește. Pentru un parcurs pas cu pas de creare sau editare a unui agent în aplicație, vezi [Creează și configurează un agent](/ro-RO/manual/ghiduri-practice/creeaza-agent/).
+Pentru un parcurs pas cu pas de creare sau editare a unui agent în aplicație, vezi [Creează și configurează un agent](/ro-RO/manual/ghiduri-practice/creeaza-agent/).
 
 ## Câmpurile entității de agent
 
 | Câmp                    | Tip                    | Obligatoriu | Descriere                                                                                                                                                                                           |
-| ----------------------- | ---------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                    | `String`               | Da          | Identificator unic al agentului                                                                                                                                                                      |
 | `name`                  | `String`               | Da          | Identificator scurt pentru @-mențiuni                                                                                                                                                                |
 | `title`                 | `String`               | Da          | Titlu de rol lizibil pentru oameni                                                                                                                                                                   |
@@ -19,68 +19,85 @@ Această referință listează fiecare câmp al entității de agent, plus enume
 | `reportsTo`             | `String?`              | Nu          | Id-ul agentului părinte                                                                                                                                                                              |
 | `skills`                | `AgentSkills`          | Da          | Set de identificatori de skill-uri                                                                                                                                                                   |
 | `persona`               | `String?`              | Nu          | Instrucțiuni de comportament în text liber                                                                                                                                                           |
-| `systemPrompt`          | `String?`              | Nu          | Suprascrie promptul de sistem implicit                                                                                                                                                               |
-| `adapterId`             | `String?`              | Nu          | Id-ul adaptorului de inferență                                                                                                                                                                       |
+| `systemPrompt`          | `String?`              | Nu       | Instrucțiuni suplimentare, adăugate la promptul asamblat ca secțiune „Agent instructions”. Nu înlocuiesc restul promptului                                                 |
+| `adapterId`             | `String?`              | Nu       | Id-ul adaptorului de inferență: `cc-harness` (Control Center, încorporat) sau `claude-code`. Null rulează pe `cc-harness`                                                 |
 | `modelId`               | `String?`              | Nu          | Id-ul modelului în cadrul adaptorului                                                                                                                                                                |
-| `strictMode`            | `bool`                 | Nu          | Implicit `false`. Se scrie în rând și în `AGENTS.md`-ul agentului                                                                                                                                     |
+| `strictMode`            | `bool`                 | Nu       | Implicit `false`. Afișat ca **Verificare strictă a identității**. Scris în rând și în `AGENTS.md`-ul agentului; nimic nu-l citește la rulare                              |
 | `effort`                | `String?`              | Nu          | Id-ul nivelului de raționament (de ex. `'low'`, `'xhigh'`), preluat din `thinkingLevels` ale modelului selectat                                                                                      |
-| `contextSize`           | `int?`                 | Nu          | Dimensiunea maximă a ferestrei de context                                                                                                                                                            |
+| `contextSize`           | `int?`                 | Nu       | Dimensiunea maximă a ferestrei de context, în tokeni. Harness-ul încorporat își limitează fereastra aici; pentru Claude Code, id-ul modelului decide fereastra, iar față de ea măsoară indicatorul de context                                                  |
 | `role`                  | `AgentRole?`           | Nu          | Rolul agentului                                                                                                                                                                                      |
 | `monthlyBudgetMicros`    | `int`                  | Nu          | Plafon lunar de cheltuieli, în microdolari (implicit `0`, nelimitat)                                                                                                                                       |
-| `silenceTimeoutMinutes` | `int?`                 | Nu          | Suprascriere a timeout-ului de tăcere, în minute; trebuie să fie null sau între 1–240 (verificat în constructor)                                                                                     |
+| `silenceTimeoutMinutes` | `int?`                 | Nu       | Suprascriere a timeout-ului de tăcere, în minute; trebuie să fie null sau între 1–240                                                                                                                                       |
 | `maxConcurrentTasks`    | `int`                  | Nu          | Implicit `1`. Cifra de capacitate pe care o raportează modelul de prezență (numărătorile de rulări în execuție și în coadă sunt comparate cu ea)                                                     |
 | `visibility`            | `AgentVisibility`      | Nu          | Implicit `workspace`                                                                                                                                                                                 |
-| `lifecycleStatus`       | `AgentLifecycleStatus` | Nu          | Starea de guvernanță (implicit `active`). Scrisă de oprirea dură a bugetului și afișată în organigramă și în lista de prezență. Trimiterea acceptă în continuare muncă de la un agent `paused`       |
+| `lifecycleStatus`       | `AgentLifecycleStatus` | Nu       | Starea de guvernanță (implicit `active`). Scrisă de oprirea dură a bugetului și afișată în organigramă și în lista de prezență                                                                             |
 | `budgetPolicyId`        | `String?`              | Nu          | Id-ul politicii de buget partajate; când este null, se aplică direct `monthlyBudgetMicros`                                                                                                            |
 | `createdAt`             | `DateTime`             | Da          | Marca temporală a creării                                                                                                                                                                            |
 
-`name` și `title` trebuie să fie ambele ne-goale (verificat în constructor). Valoarea
-implicită `0` a `monthlyBudgetMicros` înseamnă nelimitat. Scrie un plafon cu `agents.upsert`.
+`name` și `title` trebuie să fie ambele nevide. Formularul de agent nu are câmp pentru `monthlyBudgetMicros`, `budgetPolicyId`, `role`, `visibility` sau `maxConcurrentTasks`.
 
 ## Enumerarea AgentRole
 
 | Rol        | Etichetă | Descriere                        |
-| ---------- | -------- | -------------------------------- |
-| `ceo`      | CEO      | Coordonare și delegare           |
-| `coder`    | Coder    | Implementare de cod              |
-| `reviewer` | Reviewer | Revizuire și analiză de PR       |
+| ---------- | -------- | ------------------------------------ |
+| `ceo`      | CEO      | Direcție strategică și guvernanță   |
+| `coder`    | Coder    | Scrierea și revizuirea codului           |
+| `reviewer` | Reviewer | Revizuire de PR și de cod                   |
 | `qa`       | QA       | Testare și asigurarea calității  |
-| `designer` | Designer | Implementare UI/UX               |
-| `security` | Security | Revizuire și audit de securitate |
+| `designer` | Designer | Design UX/UI                         |
+| `security` | Security | Evaluarea vulnerabilităților             |
 | `devops`   | DevOps   | Infrastructură și implementare   |
-| `pm`       | PM       | Management de produs             |
-| `general`  | General  | Flexibil, cu mai multe scopuri   |
+| `pm`       | PM       | Cerințe și prioritizare      |
+| `general`  | General  | Uz general, fără specialitate        |
 
 ## Enumerarea AgentVisibility
 
-| Valoare     | Descriere                                                    |
-| ----------- | ------------------------------------------------------------ |
+| Valoare    | Descriere                                                                                                        |
+| ----------- | ------------------------------------------------------- |
 | `workspace` | Implicită; valorile stocate necunoscute și null se interpretează ca aceasta |
 | `private`   | Privată pentru utilizatorul care a creat-o                    |
 
 ## Enumerarea AgentLifecycleStatus
 
 | Valoare    | Descriere                                                                                                        |
-| ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| `active`   | Implicită. `isDispatchable` este true doar pentru această valoare                                                |
-| `paused`   | Setată de oprirea dură a bugetului. Afișată în lista de prezență; trimiterea acceptă în continuare muncă         |
-| `archived` | Retrasă și ascunsă din listele de prezență active                                                                |
+| ---------- | ------------------------------------------------------------------------------------- |
+| `active`   | Implicit. Singura stare pentru care sunt livrate trezirile                                  |
+| `paused`   | Setată de oprirea dură a bugetului. Mesajele trimise se expediază în continuare; trezirile așteaptă cel mult 7 zile |
+| `archived` | Retrasă și ascunsă din listele de prezență active. Trezirile ei sunt omise |
 
 ## Permisiuni
 
-Un agent nu are indicatori de permisiune. Push-ul, deschiderea și publicarea pull request-urilor, scrierea într-un tracker și ieșirea în rețea sunt clase de acțiuni (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`) pe care [guardrail-urile](/ro-RO/manual/concepte/guardrail-uri/) le rezolvă la nivelul spațiului de lucru, al agentului sau al spațiului. Tokenul GitHub al unei rulări are întotdeauna acces doar la citire; push-urile trec prin gateway-ul rulărilor de agenți, care întreabă regula `gitPush` înainte de a le transmite.
+Un agent nu are indicatori de permisiune. Push-ul, deschiderea și publicarea pull request-urilor, scrierea într-un tracker și ieșirea în rețea sunt clase de acțiuni (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`) pe care [guardrail-urile](/ro-RO/manual/concepte/guardrail-uri/) le rezolvă la nivelul spațiului de lucru, al agentului sau al spațiului.
 
 ## AgentSkills
 
-Un set imuabil, insensibil la majuscule, de identificatori de skill-uri. La trimitere, aceste slug-uri sunt sincronizate ca legături de skill-uri în overlay-ul agentului; harness-ul încarcă apoi automat frontmatter-ul skill-urilor legate în prompt.
+Un set imuabil de identificatori de abilități, nesensibil la majuscule.
 
 ```
 {'flutter', 'dart', 'rest-api'}
 ```
 
+## Setările harness-ului
+
+Pe harness-ul integrat, fișierul `.agents/harness.json` ajustează rularea. Este citit mai întâi din directorul de lucru al rulării, apoi din folderul propriu al agentului (`agents/<slug>/`); primul fișier găsit câștigă, iar un fișier care nu poate fi analizat dă valorile implicite. Toate cheile sunt opționale.
+
+| Cheie | Valori | Efect |
+| --- | --- | --- |
+| `streamRules` | Listă de `{pattern, reminder}` | Când ieșirea transmisă de model se potrivește cu expresia regulată `pattern`, tura este abandonată și repornită, cu `reminder` adăugat ca mesaj de sistem. Fiecare regulă se declanșează cel mult o dată per rulare |
+| `advisor.enabled` | `true` / `false` (implicit) | Activează un al doilea model care verifică progresul rulării |
+| `advisor.model` | Identificator de model | Modelul consultantului, unul pe care îl servește furnizorul rulării. Implicit, modelul propriu al rulării |
+| `advisor.everyTurns` | Număr întreg, cel puțin 1 (implicit `3`) | Cât de des, în turele care apelează unelte, este întrebat consultantul |
+| `advisor.instructions` | Text | Adăugat la instrucțiunile consultantului |
+| `compaction.policy` | `current` (implicit), `masking`, `hybrid` | `masking` înlocuiește rezultatele vechi ale uneltelor cu un identificator pe care agentul îl poate citi înapoi și rezumă doar când asta nu este suficient; `hybrid` maschează și rezumă |
+| `compaction.snapshots` | `true` / `false` (implicit) | Pliază istoricul vechi în imagini, în loc de un rezumat, când modelul citește imagini |
+| `toolExecution.maxParallel` | Număr întreg (implicit `4`) | Cele mai multe apeluri de unelte rulează simultan |
+| `toolExecution.overlapReadOnly` | `true` / `false` (implicit) | Pornește apelurile de unelte doar pentru citire cât timp modelul încă transmite |
+
+Un bloc `hooks` din acest fișier este ignorat; hook-urile sunt citite doar din folderul de hook-uri al serverului (mai jos).
+
 ## Hook-uri de shell
 
-Hook-urile de shell îi permit proprietarului serverului să ruleze propriile scripturi în jurul unei rulări de agent: o dată la pornirea sesiunii, înainte de fiecare apel de unealtă, după fiecare apel de unealtă, când agentul ar încheia tura și înainte de o compactare. Un hook este cod arbitrar, deci hook-urile sunt configurație a gazdei. Doar proprietarul serverului le configurează, manual, pe mașina serverului. Nu există nicio setare în aplicație și nicio operație care să le scrie.
+Hook-urile de shell îi permit proprietarului serverului să ruleze propriile scripturi în jurul unei rulări de agent: o dată la pornirea sesiunii, înainte de fiecare apel de unealtă, după fiecare apel de unealtă, când agentul ar încheia tura și înainte de o compactare. Doar proprietarul serverului le configurează, manual, pe mașina serverului. Nu există nicio setare în aplicație și nicio operație care să le scrie.
 
 Pentru un agent, hook-urile se află în propriul folder din directorul de date al serverului:
 
@@ -88,12 +105,12 @@ Pentru un agent, hook-urile se află în propriul folder din directorul de date 
 <data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
 ```
 
-`<agent slug>` este numele folderului agentului din spațiul de lucru (`agents/<slug>/`). Acest folder se află în afara spațiului de stocare al fiecărui spațiu de lucru, iar fiecare sandbox ascunde directorul de date, deci niciun membru, nicio rulare și niciun terminal nu îl poate scrie.
+`<agent slug>` este numele folderului agentului din spațiul de lucru (`agents/<slug>/`).
 
 `hooks.json` asociază oricare dintre cele cinci chei cu un script, printr-o cale relativă la folderul hook-ului:
 
 | Cheie          | Când rulează                 | Ce înseamnă codul lui de ieșire                  |
-| -------------- | ---------------------------- | ------------------------------------------------ |
+| -------------- | ------------------------- | -------------------------------------------------------------- |
 | `sessionStart` | O dată, când începe rularea  | Nimic; hook-ul doar observă                      |
 | `preTool`      | Înainte de fiecare apel de unealtă | `0` permite apelul; orice altceva îl refuză |
 | `postTool`     | După fiecare apel de unealtă | Nimic; hook-ul doar observă                      |
@@ -105,7 +122,6 @@ Pentru un agent, hook-urile se află în propriul folder din directorul de date 
 - Fiecare hook are 30 de secunde. Ieșirea hook-urilor `sessionStart`, `preTool` și `postTool` este citită și aruncată.
 - `preTool` eșuează închis. Un cod de ieșire diferit de zero, un timeout sau un script care nu poate porni refuză apelul de unealtă.
 - O cale absolută, lipsă sau care iese din folderul hook-ului (legăturile fiind rezolvate) este refuzată, iar jurnalul rulării spune ce hook a fost refuzat și de ce. Un hook `preTool` refuzat sau ilizibil refuză fiecare apel de unealtă până este reparat.
-- Un bloc `hooks` din `.agents/harness.json`, fie într-un repository, fie în folderul propriu al agentului, este ignorat. Un repository este adesea cod al altcuiva, iar folderul agentului poate fi scris de membri și de rulări. Jurnalul rulării spune că blocul a fost ignorat și de unde sunt citite hook-urile în schimb.
 
 ### Hook-urile stop și preCompact
 
@@ -118,10 +134,10 @@ Hook-urile de shell se aplică harness-ului integrat. Pe Claude Code, hook-urile
 
 ## AgentLiveState (derivat)
 
-Nu este stocat. Șapte valori. Ordinea declarării este ordinea de prioritate (`sortPriority`, fixată de un test), care este ordinea după care sortează lista de prezență:
+Nu se stochează. Șapte valori, în ordinea în care sortează lista de prezență:
 
 | Stare       | `sortPriority` | Condiție                                                                                                              |
-| ----------- | -------------- | -------------------------------------------------------------------------------------------------------------------- |
+| ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `running`   | 0              | Orice jurnal de rulare are starea `running`                                                                           |
 | `blocked`   | 1              | Vitalitatea ultimei rulări este `blocked`, `stalled` sau `looping`                                                    |
 | `failed`    | 2              | Starea ultimei rulări este `error`, sau vitalitatea ei este `failed` sau `dead`                                       |
@@ -130,7 +146,7 @@ Nu este stocat. Șapte valori. Ordinea declarării este ordinea de prioritate (`
 | `idle`      | 5              | Agentul a rulat deja și nu are nimic în curs                                                                          |
 | `neverRun`  | 6              | Nu există niciun jurnal de rulare                                                                                     |
 
-`queued` și `succeeded` sunt **doar per rulare**. `deriveAgentLiveState`, care calculează starea din lista de prezență pentru un agent, nu produce niciuna dintre ele — returnează `neverRun`, `running`, `failed`, `blocked` sau `idle`.
+`queued` și `succeeded` sunt **doar per rulare**, afișate în arborele rulărilor unei conversații. Starea din lista agenților este mereu `neverRun`, `running`, `failed`, `blocked` sau `idle`.
 
 ## Vezi și
 

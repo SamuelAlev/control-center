@@ -1,0 +1,54 @@
+---
+title: Leggi Osservabilità
+description: Vedi quanti token usano i tuoi agenti, quanto costano, cosa è in esecuzione adesso, quanto bene operano e cosa hanno fatto i loro script.
+slug: it-IT/manuale/guide/osservabilita
+sourceHash: b961468161b1bf7283db7bbfcc1db20845463d42
+---
+
+Apri **Osservabilità** dal piè di pagina della barra laterale. Mostra lo spazio di lavoro in cui ti trovi, letto dalle ultime 2.000 esecuzioni di agenti sul server: su un server molto usato, le esecuzioni più vecchie di uno spazio di lavoro poco attivo non vengono conteggiate.
+
+## Utilizzo: quanto e con quale regolarità
+
+La striscia in alto mostra i token totali, il giorno più intenso, l'esecuzione singola più lunga e la serie attuale e più lunga di giorni attivi. **Attività dei token** è un calendario dell'ultimo anno; passa tra **Giornaliero**, **Settimanale** e **Cumulativo**.
+
+In **Intervallo di tempo**, scegli **Ultimi 7 giorni** oppure **Ultimi 30 giorni** per l'**Andamento giornaliero dei token** per modello e la suddivisione **Utilizzo per modello**.
+
+## Approfondimenti: quanto è costato e perché
+
+1. Scegli un intervallo: **Ultime 24 ore**, **Ultimi 7 giorni**, **Ultimi 30 giorni** o **Tutto**.
+2. Restringi con **Aggiungi filtro** per **Agente**, **Modello**, **Stato** o **Ruolo**.
+
+I totali, i grafici e le tabelle seguono l'intervallo e i filtri. [Gestisci i costi](/it-IT/manuale/guide/gestisci-costi/#osservabilità) spiega i totali, la tabella degli agenti e l'elenco delle esecuzioni. Accanto a questi, **Costo per ruolo** suddivide la spesa tra agenti principali, sottoagenti e consiglieri, **Modello dei token (5 assi)** suddivide i token in input, output, ragionamento, lettura della cache e scrittura della cache, e **Per modello** mostra token e costo per modello.
+
+In fondo, i segnali di frustrazione (urla, parolacce, ripetizioni, attribuzione di colpe e altri) vengono contati nei messaggi delle persone in tutto lo spazio di lavoro, con le conversazioni che ne hanno di più. Vengono calcolati sul tuo dispositivo e non viene inviato nulla altrove.
+
+## In tempo reale: cosa è in esecuzione adesso
+
+- **Agenti** elenca ogni agente con ciò che sta facendo. Seleziona uno per vedere la sua trascrizione in tempo reale e **Termina agente**. Vedi [Esegui agenti in parallelo](/it-IT/manuale/guide/agenti-in-parallelo/#guardali-in-azione).
+- **Limiti configurati** confronta l'utilizzo con i tetti che imposti con **Aggiungi limite** (fornitore, una finestra di 5 ore, giornaliera o settimanale, e token, richieste o costo). **Finestre di utilizzo** mostra le stesse finestre senza tetto.
+- **Worker** e **Lavori** mostrano la flotta. Vedi [Esegui un worker della flotta](/it-IT/manuale/guide/esegui-worker-flotta/#passaggio-4-controlla-il-pannello-della-flotta).
+
+I limiti e la scheda obiettivo in questa scheda (**Imposta un obiettivo**, un obiettivo con un budget di token) sono salvati solo su questo dispositivo e non bloccano nulla. Per dare agli agenti un budget da rispettare, usa [`/goal`](/it-IT/manuale/guide/persegui-obiettivo/) oppure i limiti in [Gestisci i costi](/it-IT/manuale/guide/gestisci-costi/#imponi-un-limite-a-unesecuzione-autonoma).
+
+## Qualità: quanto bene operano gli agenti
+
+- **Valutazione della skill** elenca le campagne di skill; vedi [Installa e gestisci le skill](/it-IT/manuale/guide/gestisci-skill/).
+- Il benchmark valuta le esecuzioni recenti dello spazio di lavoro: un'esecuzione completata supera la prova e una fallita non la supera. Mostra il tasso di successo, gli errori, la spesa e **Costo / attività**, le **Prove**, e un **Report** da cui puoi **Copia markdown**.
+- Le suite di valutazione sono elencate con le loro esecuzioni recenti.
+
+Cosa misurano le campagne e le suite è spiegato in [Valutazioni e qualità](/it-IT/manuale/concetti/eval-e-qualita/).
+
+## Esecuzioni di codice: cosa hanno fatto gli script
+
+**Esecuzioni di codice**, in alto a destra della pagina, elenca ogni script in [modalità codice](/it-IT/manuale/concetti/modalita-codice/) che gli agenti hanno eseguito nello spazio di lavoro, dal più recente. Filtra per **Esito**. Da un record, **Script di questa esecuzione** e **Script di questo agente** restringono l'elenco; **Mostra tutto** lo cancella. Ciò che un record contiene è descritto in [Il record](/it-IT/manuale/concetti/modalita-codice/#la-registrazione).
+
+## Guide correlate
+
+- [Gestisci i costi](/it-IT/manuale/guide/gestisci-costi/)
+- [Diagnostica un agente](/it-IT/manuale/guide/diagnostica-agente/)
+- [Esegui agenti in parallelo](/it-IT/manuale/guide/agenti-in-parallelo/)
+
+## Concetti correlati
+
+- [Eval e qualità](/it-IT/manuale/concetti/eval-e-qualita/)
+- [Modalità codice](/it-IT/manuale/concetti/modalita-codice/)

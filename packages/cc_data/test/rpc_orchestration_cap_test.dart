@@ -40,7 +40,7 @@ void main() {
   group('can_raise_cap', () {
     Map<String, dynamic> wire([Map<String, dynamic> extra = const {}]) => {
       'id': 'run-1',
-      'template_id': 'tpl-1',
+      'pipeline_id': 'tpl-1',
       'workspace_id': 'ws-1',
       'status': 'suspended',
       'started_at': '2026-11-19T09:00:00.000Z',

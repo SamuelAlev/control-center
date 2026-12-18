@@ -4,6 +4,7 @@ import 'package:cc_domain/core/domain/value_objects/repo_grant_level.dart';
 import 'package:cc_domain/features/rigs/domain/ports/rig_port.dart';
 import 'package:cc_domain/features/rigs/domain/ports/rig_ports_port.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/browser_defaults.dart';
+import 'package:cc_domain/features/rigs/domain/value_objects/rig_budget.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_action.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_browser_engine.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_spec.dart';
@@ -168,6 +169,7 @@ List<RepoOp> buildRigOps({
         );
       }
       final rig = await rigs.open(
+        budget: RigBudgetPolicy.evictIdle,
         workspaceId: ctx.workspaceId!,
         spec: RigSpec(
           surface: parsedSurface,
@@ -239,6 +241,7 @@ List<RepoOp> buildRigOps({
         reason: RigCloseReason.requested,
       );
       final restarted = await rigs.open(
+        budget: RigBudgetPolicy.evictIdle,
         workspaceId: workspaceId,
         spec: rig.spec.copyWith(
           unrestrictedNetwork: true,

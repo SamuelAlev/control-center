@@ -11,6 +11,7 @@ import 'package:cc_domain/features/pr_review/domain/entities/commit_status.dart'
 import 'package:cc_domain/features/pr_review/domain/entities/issue_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/job_run_detail.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_comment_hidden_reason.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_commit.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_label.dart';
@@ -316,6 +317,17 @@ class StubGraphqlClient extends GitHubGraphQLClient {
   static RhttpClient _nullHttpClient() => _NullHttpClient();
 
   List<GitHubReviewReactionSet> reviewReactions = const [];
+
+  /// What GitHub says is hidden among a PR's conversation comments.
+  Map<int, PrCommentHiddenReason> hiddenIssueComments = const {};
+
+  @override
+  Future<Map<int, PrCommentHiddenReason>> listHiddenIssueComments({
+    required String owner,
+    required String repo,
+    required int number,
+    CancelToken? cancelToken,
+  }) async => hiddenIssueComments;
 
   /// When set, the listing throws — the enrichment's failure branch.
   Object? listReviewReactionsError;
@@ -2422,6 +2434,47 @@ void main() {
       expect(results.length, 2);
       expect(results[0][0].id, 15);
       expect(results[1][0].id, 20);
+    });
+
+    test('watchIssueComments marks a comment hidden on GitHub', () async {
+      mockPr.issueComments['o/r/1'] = [
+        const GitHubIssueComment(id: 20, body: 'looks good'),
+        const GitHubIssueComment(id: 21, body: 'superseded'),
+      ];
+      apiClient.graphqlStub.hiddenIssueComments = const {
+        21: PrCommentHiddenReason.outdated,
+      };
+
+      final repo = _makeRepo(db: db, apiClient: apiClient);
+      final fresh = (await repo.watchIssueComments(1).toList()).last;
+      expect(fresh[0].hiddenReason, isNull);
+      expect(fresh[1].hiddenReason, PrCommentHiddenReason.outdated);
+      // The next read starts from the cache, which keeps it.
+      final cached = (await repo.watchIssueComments(1).toList()).first;
+      expect(cached[1].hiddenReason, PrCommentHiddenReason.outdated);
+    });
+
+    test('watchReviews marks a hidden summary that has no reactions', () async {
+      mockPr.reviews['o/r/1'] = [
+        const GitHubReview(
+          id: 5,
+          state: GitHubReviewState.commented,
+          body: 'old notes',
+          submittedAt: null,
+        ),
+      ];
+      apiClient.graphqlStub.reviewReactions = [
+        const GitHubReviewReactionSet(
+          databaseId: 5,
+          nodeId: 'PRR_5',
+          reactions: [],
+          hiddenReason: PrCommentHiddenReason.outdated,
+        ),
+      ];
+
+      final repo = _makeRepo(db: db, apiClient: apiClient);
+      final fresh = (await repo.watchReviews(1).toList()).last;
+      expect(fresh.single.hiddenReason, PrCommentHiddenReason.outdated);
     });
 
     test('watchFileContent caches and returns stale then fresh', () async {

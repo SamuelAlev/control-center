@@ -53,6 +53,44 @@ bool isUnsplicedUserAttachment(Uri uri) =>
     uri.host.toLowerCase() == 'github.com' &&
     uri.path.startsWith('/user-attachments/');
 
+/// The fetchable form of a file committed to a GitHub repository.
+///
+/// A PR body can embed a file from the repo itself, by the URL the web UI
+/// hands out: `github.com/<owner>/<repo>/blob/<ref>/<path>?raw=true` or
+/// `github.com/<owner>/<repo>/raw/<ref>/<path>`. On a private repository that
+/// URL resolves only against a browser session cookie, and `body_html` carries
+/// it unchanged (no pre-signed variant exists, unlike a user attachment), so a
+/// token-authenticated fetch gets a 404 page. The same file on
+/// `raw.githubusercontent.com` does accept a token, and the media proxy
+/// presents the viewer's sign-in to that host.
+///
+/// Everything after `blob/` or `raw/` is copied verbatim: a ref may contain
+/// slashes, and GitHub's own redirect does not split ref from path either.
+/// A `blob` URL without `raw=true` is a web page, and any other URL is not a
+/// repository file: both come back unchanged.
+Uri githubRawContentUri(Uri uri) {
+  final host = uri.host.toLowerCase();
+  if (uri.scheme != 'https' ||
+      (host != 'github.com' && host != 'www.github.com')) {
+    return uri;
+  }
+  final segments = uri.pathSegments;
+  if (segments.length < 5 || segments.any((s) => s.isEmpty)) {
+    return uri;
+  }
+  final kind = segments[2];
+  final raw = uri.queryParameters['raw']?.toLowerCase();
+  final isRawBlob = kind == 'blob' && (raw == 'true' || raw == '1');
+  if (kind != 'raw' && !isRawBlob) {
+    return uri;
+  }
+  return Uri(
+    scheme: 'https',
+    host: 'raw.githubusercontent.com',
+    pathSegments: [segments[0], segments[1], ...segments.skip(3)],
+  );
+}
+
 /// True when [uri] is a pre-signed attachment URL whose JWT has already
 /// expired, so fetching it can only 403.
 ///

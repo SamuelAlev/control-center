@@ -2,7 +2,7 @@
 title: Encaminhar portas a partir de um terminal
 description: Alcance um servidor de desenvolvimento iniciado num Terminal (VM) ou num shell do anfitrião — a partir da sua máquina, do Navegador (VM), do Android, na sua rede ou sob um domínio de desenvolvimento com HTTPS.
 slug: pt-PT/manual/guias/portas-vm
-sourceHash: e16a504a8231bef7838099ba3ab2650e7342a31c
+sourceHash: 280bebe3e1fb7d4d1fcb42a9b5fea1d27bf92fb6
 ---
 
 Um servidor que inicie no terminal de uma conversa é publicado apenas para
@@ -10,9 +10,6 @@ Um servidor que inicie no terminal de uma conversa é publicado apenas para
 aplicação iniciou aí, mapeia-os e dá-lhe um endereço para cada local a partir
 do qual os possa querer alcançar. Dois espaços podem ambos escutar na `5173`;
 os respetivos mapas nunca se misturam.
-
-Nada aqui abre a máquina: todos os caminhos são criados pelo servidor, a
-pedido, e morrem com o terminal ou o rig.
 
 ## Ver o que está à escuta
 
@@ -27,10 +24,6 @@ direita, a porta em que responde localmente (o mesmo número sempre que estiver
 livre na sua máquina). Cada linha indica também se o `localhost` do computador,
 o Navegador (VM) e o Android a conseguem alcançar.
 
-A descoberta é contida: um Terminal (VM) é sondado dentro do próprio convidado;
-um shell do anfitrião é sondado a partir da árvore de processos da PTY dessa
-sessão. Outros espaços, e outros processos no seu Mac, não são listados.
-
 As portas novas **deste** terminal são encaminhadas automaticamente. Desative
 **Encaminhar portas automaticamente** no mesmo painel se quiser apenas as que
 adicionar por si.
@@ -44,36 +37,11 @@ Se dois espaços expuserem ambos a porta `5173` do convidado e a sua máquina j�
 tiver `127.0.0.1:5173`, o segundo espaço mantém a `5173` do convidado e recebe
 uma porta local efémera. Copiar URL usa o número da direita.
 
-Num shell do anfitrião, o processo já está na sua máquina. Mapear a mesma porta
-local não faz nada; escolher uma porta local **diferente** associa um proxy de
-loopback à que escolher.
-
-`--host` (ou associar a `0.0.0.0`) **não** faz com que um Navegador (VM) em
-recinto consiga alcançar um servidor no Mac. O convidado tem o seu próprio
-loopback; o servidor planta um túnel nesse convidado quando o separador
-Navegador está no **mesmo espaço**.
-
 ## Alcançá-la a partir do Navegador (VM)
 
-Abra o navegador em recinto na **mesma conversa**. Escreva
-`localhost:<left-hand port>` — o número a que o processo se associou. Um
-remapeamento (`5173 → 3000`) também responde no número da direita nesse
-navegador, pelo que Copiar URL funciona lá igualmente. O `browser_use` de um
-agente consegue navegar para qualquer dos dois. Um servidor no Espaço A nunca
-aparece como `localhost:5173` no navegador do Espaço B.
+Abra o navegador em recinto na **mesma conversa**. Escreva `localhost:<left-hand port>` — o número a que o processo se associou. Um remapeamento (`5173 → 3000`) também responde no número da direita nesse navegador, pelo que Copiar URL funciona lá igualmente. O `browser_use` de um agente consegue navegar para qualquer dos dois.
 
-Use `localhost`, não um IP de LAN nem `--host`. O convidado tem o seu próprio
-loopback; o túnel escuta aí tanto em IPv4 como em IPv6.
-
-As páginas que abrem muitas ligações ao mesmo tempo (dezenas de recursos, um
-socket de live reload) partilham esse mesmo túnel. O Navegador (VM)
-multiplexa-as num único exec persistente, pelo que uma rajada de pedidos não é
-um processo criado por ligação nem termina em tempo limite como uma página em
-branco.
-
-Dentro de um espaço, um encaminhamento do Terminal (VM) prevalece sobre um
-shell do anfitrião no mesmo número. Entre espaços não há precedência — são
-mapas separados.
+Use `localhost`, não um IP de LAN nem `--host`. O convidado tem o seu próprio loopback, e vincular `0.0.0.0` no anfitrião não o alcança.
 
 ## Alcançá-la a partir do Android
 
@@ -88,15 +56,7 @@ precisar de uma partilha na LAN.
 
 ## Partilhá-la na sua rede
 
-**⋯ → Partilhar na rede local** publica a porta em
-`<server-ip>:<random port>` — útil para abrir a página no telemóvel, ou quando
-o servidor corre noutra máquina.
-
-- A porta de LAN é sempre atribuída pelo sistema operativo, nunca o número do
-  convidado, pelo que a exposição é um endereço deliberado e visível, em vez de
-  um adivinhável.
-- Permanece privada (apenas loopback) até a ativar, e **⋯ → Apenas local**
-  volta a retirá-la da rede.
+**⋯ → Partilhar na rede local** publica a porta em `<server-ip>:<random port>` — útil para abrir a página no telemóvel, ou quando o servidor corre noutra máquina. A porta LAN é sempre atribuída pelo sistema, nunca é o número do convidado. **⋯ → Apenas local** retira-a da rede.
 
 ## Dar-lhe um nome — com HTTPS
 
@@ -112,11 +72,6 @@ que se comporte de forma diferente numa origem com nome ou num contexto seguro
 - Os **nomes** de domínio são únicos no servidor; os **números** de porta não.
   Dois espaços podem usar ambos a `5173`, mas não podem ambos reclamar
   `myapp.test`.
-- O certificado vem de uma autoridade local criada no seu servidor na primeira
-  vez que é necessário. As suas chaves ficam no diretório de dados do servidor
-  e nunca entram em nenhum convidado; o navegador em recinto confia exatamente
-  nessa chave, pelo que o TLS para a internet real continua a validar-se
-  normalmente.
 - O domínio resolve **apenas dentro do Navegador (VM)**. O seu próprio
   navegador no anfitrião usa `localhost:<port>` em vez disso.
 - Também funciona com `http://myapp.test` simples.
@@ -130,30 +85,16 @@ o seu endereço enquanto o servidor reinicia — a linha mostra
 automáticos desaparecem quando a respetiva porta desaparece. Num shell do
 anfitrião, também pode definir uma porta local diferente.
 
-Alterar os encaminhamentos requer uma concessão de escrita em todos os repositórios que o espaço expõe. Com acesso de leitura continua a ver as portas,
-e o painel diz "Alterar estas portas exige acesso de escrita a todos os repositórios deste espaço." em vez de **Adicionar porta**. Veja
-[Quem pode observar e quem pode conduzir](/pt-PT/manual/guias/usar-rigs/#quem-pode-observar-e-quem-pode-operar).
+Alterar os encaminhamentos exige uma concessão de escrita em todos os repositórios que o espaço expõe. Com acesso de leitura continua a ver as portas. Veja [Quem pode observar e quem pode operar](/pt-PT/manual/guias/usar-rigs/#quem-pode-observar-e-quem-pode-operar).
 
-Um terminal que alguém abriu para si próprio mantém as suas portas só para essa pessoa: para qualquer outra, a lista de portas e as alterações às portas respondem como se a sessão não existisse, exatamente como a própria sessão. Os terminais partilhados num espaço seguem a regra do espaço acima.
+Um terminal que alguém abriu para si mantém as suas portas apenas para essa pessoa. As portas reservadas, os limites e as regras de domínio de desenvolvimento estão na [referência de rigs](/pt-PT/manual/referencia/rigs/#portas-e-domínios-de-desenvolvimento).
 
-## Como se mantém contido
+## Guias relacionados
 
-As portas têm como chave o espaço de trabalho e o espaço. O próprio mapa de
-portas do hipervisor é fixado quando a máquina arranca, pelo que um Terminal
-(VM) viaja em dois canais estreitos controlados pelo servidor: uma faixa de
-entrada pré-criada para o convidado que se recusa a ligar-se a qualquer porta
-em que o convidado não esteja realmente à escuta, e túneis inversos que o
-servidor mantém abertos para o Navegador (VM) e o Android. Um shell do
-anfitrião nunca analisa a máquina inteira. Nunca é criado um serviço à escuta
-dentro de um convidado que o servidor não tenha lá colocado, e tudo é desmontado
-com o terminal ou o rig. O desenho está explicado em
-[Rigs e recintos](/pt-PT/manual/conceitos/rigs/#portas-sem-furos);
-as portas reservadas exatas e as regras de domínio estão na
-[referência de rigs](/pt-PT/manual/referencia/rigs/#portas-e-domínios-de-desenvolvimento).
+- [Dar a um agente uma máquina para testar](/pt-PT/manual/guias/usar-rigs/)
+- [Configurar ambientes](/pt-PT/manual/guias/ambientes/): as portas próprias de uma stack e os URLs `*.localhost`
 
-## Relacionado
+## Conceitos relacionados
 
-- [Dar a um agente uma máquina para testar](/pt-PT/manual/guias/usar-rigs/) — abrir,
-  observar e assumir o controlo de rigs
-- [Referência de rigs](/pt-PT/manual/referencia/rigs/) — portas reservadas,
-  TLD de desenvolvimento, predefinições
+- [Rigs e recintos](/pt-PT/manual/conceitos/rigs/#portas-sem-furos)
+- [Referência de rigs](/pt-PT/manual/referencia/rigs/)

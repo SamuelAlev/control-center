@@ -2,137 +2,78 @@
 title: Enregistrer et résumer une réunion
 description: Enregistrez un appel, obtenez une transcription et transformez-la en notes, en tâches et en décisions.
 slug: fr-CA/manuel/guides/enregistrer-reunion
-sourceHash: bda635b3cc4e0c247cf5e19c410f640353ffb57d
+sourceHash: 64936700fdfb6687995701015506f640f405e0ba
 ---
 
-Ce guide explique comment enregistrer une réunion et obtenir un compte rendu
-généré par IA. Consultez [Réunions et transcription](/fr-CA/manuel/concepts/reunions/)
-pour comprendre le fonctionnement.
+Consultez [Réunions et transcription](/fr-CA/manuel/concepts/reunions/) pour comprendre le fonctionnement.
 
 ## Avant de commencer
 
-- **Attendez le modèle vocal, puis redémarrez le serveur.** Un démarrage normal
-  installe de force en arrière-plan le modèle ASR sélectionné (Parakeet TDT
-  0.6B v3, la valeur par défaut multilingue, environ 600 Mo). Le serveur résout
-  le modèle **une seule fois au démarrage**, de sorte que la première exécution
-  n’offre toujours pas d’enregistrement tant que vous n’avez pas redémarré.
-  Sans modèle sur le disque, l’enregistrement échoue avec `Could not start
-  recording on the host: …`. Pour choisir une autre variante, allez dans
-  **Paramètres → Serveur → Modèles vocaux et de réunion** — un redémarrage est
-  également nécessaire.
+- **Attendez le modèle vocal, puis redémarrez le serveur.** Le serveur télécharge le modèle vocal sélectionné au premier démarrage, mais ne le prend en compte qu’au démarrage. Sans lui, l’enregistrement échoue avec `Could not start recording on the host: …`. Pour choisir un autre modèle, allez dans **Paramètres → Serveur → Modèles vocaux et de réunion** ; un redémarrage est également nécessaire.
 - Accordez l’autorisation **microphone** lorsque votre système d’exploitation
   la demande au premier enregistrement.
-- Sur **macOS 14.4+**, l’audio système est capté au moyen de dérivations de
-  processus Core Audio — aucun pilote à installer, mais le système demande une
-  seconde autorisation, celle de _capture audio_. Ce n’est pas l’autorisation
-  « Enregistrement de l’écran » et cela n’allume jamais l’indicateur
-  d’enregistrement de l’écran. La refuser fait échouer le démarrage avec
-  `System-audio capture permission denied.` Sous macOS 14.4, il n’y a aucune
-  capture de l’audio système.
-- Sous **Linux**, `parecord` (pulseaudio-utils) ou `pw-record` (pipewire) doit
-  se trouver dans le `PATH` — la capture lance l’un des deux sur une source
-  moniteur PipeWire/PulseAudio. Sans l’un ou l’autre, le démarrage échoue avec
-  `No system-audio capture tool found`.
+- Sur **macOS 14.4+**, l’audio système n’exige aucun pilote, mais le système demande une seconde fois l’autorisation de _capture audio_. La refuser fait échouer le démarrage avec `System-audio capture permission denied.` Sous macOS 14.4, il n’y a aucune capture de l’audio système.
+- Sous **Linux**, `parecord` (pulseaudio-utils) ou `pw-record` (pipewire) doit se trouver dans le `PATH`. Sans l’un ou l’autre, le démarrage échoue avec `No system-audio capture tool found`.
 
 :::caution[Où va l’audio de votre réunion]
-La capture, la transcription, l’annulation d’écho et la diarisation des
-locuteurs s’exécutent toutes sur l’appareil, sans appel infonuagique — mais
-« appareil » désigne l’**hôte cc_server**, une machine différente lorsque vous
-exécutez le serveur à distance. Et le compte rendu final est une exécution
-d’agent ordinaire : le pipeline `meeting_summary` envoie la transcription
-complète et vos notes brutes au fournisseur de modèles qu’utilise cet agent.
-Dirigez cet agent vers un fournisseur local si la transcription ne doit pas
-quitter la machine.
-
-L’écran d’enregistrement l’indique pendant l’enregistrement, de sorte que la
-décision est devant vous avant qu’il y ait une transcription à envoyer.
+L’enregistrement et la transcription s’exécutent sur l’hôte du serveur, mais le compte rendu est une exécution d’agent ordinaire : la transcription complète et vos notes sont envoyées au fournisseur de modèles qu’utilise l’agent de synthèse. Dirigez cet agent vers un fournisseur local si la transcription ne doit pas quitter la machine.
 :::
 
 ## Démarrer un enregistrement
 
 1. Ouvrez **Réunions** dans la barre latérale.
-2. Cliquez sur **Enregistrer la réunion**. L’interface d’enregistrement en direct s’ouvre à `/meetings/record`.
+2. Cliquez sur **Enregistrer la réunion**.
 
-L’enregistrement démarre immédiatement et capte votre microphone ainsi que
-l’audio de sortie du système — les autres participants. Il n’y a aucune invite
-de mode ni sélecteur de source audio : le mode en personne à micro unique existe
-dans l’API, mais n’a pas d’interface aujourd’hui.
+L’enregistrement démarre immédiatement et capte votre microphone ainsi que l’audio système, qui transporte la voix des autres participants.
 
-Dans le navigateur, le même flux fonctionne, à une différence près :
-l’« audio système » est un partage d’écran qui doit inclure une piste audio.
-Partagez un onglet du navigateur (ou tout votre écran) et activez « Partager
-l’audio de l’onglet » / « Partager l’audio du système » dans le sélecteur.
-Safari, Firefox et le partage plein écran sur macOS ne peuvent souvent pas en
-fournir une.
+Dans le navigateur, l’« audio système » est un partage d’écran qui doit inclure une piste audio. Partagez un onglet du navigateur (ou tout votre écran) et activez l’audio de l’onglet ou du système dans le sélecteur. Safari, Firefox et le partage plein écran sur macOS ne peuvent souvent pas en fournir une.
 
-L’interface affiche un indicateur de niveau, le temps écoulé et une
-transcription en direct qui se construit d’un côté.
+### Laisser l’application vous proposer d’enregistrer
+
+Avec **Détection automatique des réunions** activée (par défaut, dans **Paramètres → Vous → Audio**), la page **Réunions** de l’application de bureau affiche **Réunion détectée** lorsqu’un événement de votre calendrier connecté est en cours ou qu’une application de conférence comme Zoom ou Webex est en cours d’exécution. Cliquez sur **Enregistrer la réunion** pour démarrer, ou sur **Ignorer**. Pendant l’enregistrement, elle demande « Cette réunion semble terminée. Arrêter l’enregistrement ? » une fois que l’appel semble terminé.
 
 ## Pendant la réunion
 
-- **Prenez des notes brutes** dans le volet des notes. Elles sont enregistrées au fil de la frappe et transmises plus tard à l’agent de synthèse, alors notez tout ce que la transcription pourrait manquer.
-- **Choisissez le modèle de notes** dans la ligne **Modèle actif**. Il façonne le résumé de cette réunion et est capturé avec l’enregistrement, de sorte qu’une relance ultérieure reproduit le modèle que vous avez choisi ici.
-- **Mettez en pause et reprenez** avec la commande de pause. La transcription s’arrête pendant la pause et le chronomètre se fige.
-- La transcription est diffusée avec l’étiquette du locuteur : vos paroles sous **Vous**, tout le monde sur l’appel sous **Autres** — jusqu’à ce que la diarisation sépare Autres en `Person 1`, `Person 2`, … que vous pouvez renommer.
+- **Prenez des notes brutes** dans **Vos notes**. Elles sont transmises plus tard à l’agent de synthèse, alors notez tout ce que la transcription pourrait manquer.
+- **Choisissez le modèle de notes** dans la ligne **Modèle**. Il façonne le résumé de cette réunion, et une relance ultérieure utilise le même modèle.
+- **Pause** et **Reprendre**. L’audio est ignoré pendant la pause.
+- **Détacher** affiche une petite barre d’enregistrement flottante au-dessus de vos autres fenêtres (bureau). Elle se détache aussi d’elle-même lorsque vous passez à une autre application en cours d’enregistrement. Maintenez son bouton d’arrêt enfoncé pour terminer l’enregistrement.
+- La transcription en direct étiquette vos paroles **Vous** et celles de tous les participants à l’appel **Autres**.
 
-:::note[Un locuteur très discret peut ne pas être transcrit]
-La transcription ignore toute fenêtre audio qui n’a jamais dépassé un seuil de
-silence, sans même la décoder. Cela évite qu’un canal discret consume du CPU sur
-des jetons non vocaux hallucinés, mais cela signifie aussi qu’un locuteur faible
-ou éloigné peut ne produire aucune transcription. Vérifiez l’indicateur de
-niveau tôt plutôt qu’à la fin.
+:::note[Un intervenant très discret peut ne pas être transcrit]
+L’audio qui ne dépasse jamais un seuil de silence est ignoré ; un intervenant faible ou lointain peut donc ne produire aucune transcription. Si le micro reste silencieux pendant que les autres parlent, l’écran avertit que votre micro est peut-être coupé.
 :::
 
 ## Arrêter et résumer
 
 1. Cliquez sur **Arrêter et résumer**.
-2. Control Center vous amène directement à la vue détaillée de la réunion, marquée **Traitement** : la diarisation sépare le canal distant en locuteurs individuels et le pipeline `meeting_summary` génère le compte rendu.
-3. La réunion passe à **Terminé** dès que ce pipeline se termine. Vous n’avez pas à l’attendre — la vue détaillée se met à jour d’elle-même.
+2. La réunion s’ouvre, marquée **Traitement**, pendant que les intervenants sont séparés et que le résumé est rédigé.
+3. Elle passe à **Terminé** d’elle-même lorsque le résumé est prêt.
 
 ## Examiner le compte rendu
 
-Le détail d’une réunion (`/meetings/:meetingId`) comporte quatre onglets :
+La réunion comporte les onglets **Notes**, **Transcription**, **Tâches** et **Décisions**. Depuis là, vous pouvez :
 
-| Onglet          | Ce qu’on y trouve                                                                          |
-| --------------- | ------------------------------------------------------------------------------------------ |
-| **Notes**       | Le résumé IA et les notes enrichies, construits à partir de vos notes brutes et de la transcription |
-| **Transcription** | La transcription complète étiquetée par locuteur, avec horodatages                       |
-| **Tâches**      | Les tâches extraites, chacune avec un responsable facultatif                                |
-| **Décisions**   | Les décisions consignées pendant l’appel                                                    |
+- **Renommer les locuteurs** : remplacez `Person 1` par un nom réel, pour une seule ligne ou pour toute la réunion. Enregistrez le profil vocal lorsque cela vous est demandé, et le locuteur sera nommé automatiquement lors des réunions suivantes.
+- **Lire** l’enregistrement depuis la barre de lecture.
+- **Modifier** le titre, les notes, les tâches et les décisions, et cochez les tâches à mesure que vous les accomplissez.
+- **Créer un ticket** à partir d’une tâche : cela crée un nouveau ticket dont le titre reprend la tâche, et le lie à la ligne. Attribuez-le à un agent à partir du ticket lui-même (voir [Déléguer du travail aux agents](/fr-CA/manuel/guides/deleguer-tickets/)).
+- **Associer à un événement** pour rattacher la réunion à un événement du calendrier.
+- **Relancer le résumé** pour une nouvelle passe, par exemple après avoir renommé des locuteurs.
+- **Exporter** la réunion au format Markdown, vers un fichier ou le presse-papiers.
 
-À partir d’ici, vous pouvez :
+**Relancer le résumé** et l’arrêt d’une réunion en cours de traitement ne sont disponibles que sur le bureau.
 
-- **Renommer les locuteurs** : remplacez `Person 1` par un vrai nom ; le changement s’applique à toute la transcription.
-- **Cocher les tâches** à mesure que vous les accomplissez.
-- **Créer un ticket** à partir d’une tâche : cela crée un nouveau ticket non attribué, dont le titre reprend la tâche, et le lie à la ligne. Attribuez-le à un agent à partir du ticket lui-même (voir [Déléguer du travail aux agents](/fr-CA/manuel/guides/deleguer-tickets/)).
-- **Relancer le résumé** pour une nouvelle passe (par exemple après avoir renommé des locuteurs). Il réutilise le modèle capturé lors de l’enregistrement de la réunion. Choisissez le modèle actif dans **Paramètres → Espace de travail → Réunions**.
-
-La modification des notes, du titre, des tâches et des décisions fonctionne
-partout. **Relancer le résumé** et l’annulation d’une réunion en cours de
-traitement sont **réservés au bureau** — dans le navigateur, les deux boutons ne
-font rien.
+Dans l’application de bureau, la lecture et tous les autres sons de l’application passent par le **Périphérique de sortie** choisi dans **Paramètres → Vous → Audio**.
 
 ## Enregistrer directement à partir d’un événement de calendrier
 
-Si vous avez [connecté un calendrier](/fr-CA/manuel/guides/connecter-calendrier/),
-vous pouvez sauter le démarrage manuel. Cette fonction est **réservée au
-bureau** ; le client Web la refuse.
+Si vous avez [connecté un calendrier](/fr-CA/manuel/guides/connecter-calendrier/), vous pouvez sauter le démarrage manuel. Cette fonction est réservée au bureau.
 
 1. Ouvrez l’événement à partir de **Calendrier**.
 2. Cliquez sur **Rejoindre et enregistrer**. Un événement sans lien d’appel affiche plutôt **Enregistrer la réunion**.
 
-Control Center ouvre le lien d’appel dans votre navigateur et démarre l’enregistrement.
-L’enregistrement est amorcé avec le titre de l’événement et relié à celui-ci, de
-sorte que les notes et l’entrée du calendrier restent connectées.
-
-L’alerte **Réunion imminente** propose les mêmes actions, dans la bannière de l’application comme dans la notification du système : **Rejoindre la réunion** ouvre l’appel, et **Rejoindre et enregistrer** l’ouvre et démarre l’enregistrement.
-
-:::note[Supprimer une réunion ne supprime pas son audio]
-La suppression d’une réunion supprime ses lignes, mais les fichiers WAV
-enregistrés sous `<dataDir>/meetings/<meetingId>/` restent sur le disque — il
-n’existe aucune politique de rétention, aucun plafond de taille ni balayage de
-nettoyage. Supprimez ce répertoire vous-même si l’audio compte.
-:::
+Control Center ouvre le lien d’appel dans votre navigateur, démarre l’enregistrement et l’associe à l’événement. La notification **Réunion imminente** propose les mêmes actions **Rejoindre la réunion** et **Rejoindre et enregistrer**.
 
 ## Guides connexes
 

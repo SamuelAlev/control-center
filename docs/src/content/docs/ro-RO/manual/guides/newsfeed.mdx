@@ -3,20 +3,10 @@ title: Curatează fluxul de știri
 description: Adaugă și gestionează fluxuri RSS/Atom, citește articole cu blocare de conținut și află că fluxurile tale te urmează în orice spațiu de lucru.
 dateModified: 2026-09-19
 slug: ro-RO/manual/ghiduri-practice/flux-de-stiri
-sourceHash: c1da09f77eb9fd8d38fdc707694d567a7c6a8cd0
+sourceHash: 87b862081b9fe017e565ffb0bd88849540cd475c
 ---
 
-Acest ghid îți arată cum să modelezi fluxul de știri: ce surse preia, cum sunt
-citite articolele și ce face blocarea de conținut.
-
-:::caution[Fluxul de știri este per utilizator, nu per spațiu de lucru]
-Fluxurile și articolele aparțin utilizatorului autentificat: lista ta de fluxuri,
-starea de citire și marcajele te urmează în fiecare spațiu de lucru și pe fiecare
-dispozitiv de pe care te autentifici, iar niciun alt utilizator nu le vede.
-Fluxurile se află în baza de date globală a serverului, așa că adresa URL
-`/newsfeed` conține un id de spațiu de lucru doar pentru că orice rută din
-aplicație o face.
-:::
+Fluxurile, starea citirii și marcajele tale îți aparțin doar ție: te urmează în fiecare spațiu de lucru și pe fiecare dispozitiv pe care te autentifici, iar niciun alt membru nu le vede.
 
 ## Citește articolele
 
@@ -26,16 +16,11 @@ aplicație o face.
 3. Restrânge lista cu caseta de căutare sau cu selectorul de sursă
 4. Comută între grila de tip revistă și lista densă cu butoanele de aranjare
 
-Deschiderea unui articol îl marchează ca citit. Folosește **Marchează tot ca
-citit** din antetul paginii — apare doar cât timp ceva este necitit — pentru a
-goli restanța dintr-o singură mișcare, iar controlul de marcaj de pe un card
-pentru a salva un articol pentru mai târziu.
-
-Alegerea aranjării se păstrează între lansări.
+Deschiderea unui articol îl marchează ca citit. **Marchează tot ca citit** din antetul paginii golește restanța; controlul de marcaj de pe un card salvează un articol pentru mai târziu.
 
 ## Adaugă un flux
 
-1. Deschide **Setări → Tu → General** (pictograma de setări din antetul
+1. Deschide **Setări → Tu → Flux de știri** (pictograma de setări din antetul
    fluxului de știri te duce acolo, la **Flux de știri**)
 2. În cardul **Fluxuri**, apasă **Adaugă flux**
 3. Completează un **nume** și **URL flux** (RSS sau Atom)
@@ -47,83 +32,37 @@ Verificare: fluxul apare în lista **Fluxuri** și articolele sale sosesc după
 prima preluare. O adresă URL deja abonată este refuzată cu „Un flux cu acest URL
 există deja.”
 
-Paisprezece fluxuri sunt preîncărcate pentru fiecare utilizator la prima
-utilizare: Control Center, The Verge, TechCrunch, Hacker News, ByteByteGo,
-Product Hunt, TLDR AI, Import AI, The Pragmatic Engineer, Martin Fowler,
-Irrational Exuberance de Will Larson, The Engineering Manager, Lea Verou și
-CSS-Tricks.
+Serverul preia fluxurile, așa că un flux aflat pe o rețea privată sau pe propria mașină a serverului este refuzat. Paisprezece fluxuri sunt adăugate pentru fiecare utilizator la prima utilizare.
 
 ## Gestionează fluxurile
 
-Fiecare rând din lista **Fluxuri** îți oferă trei controale:
-
-| Control                | Efect                                                                |
-| ---------------------- | -------------------------------------------------------------------- |
-| Comutator              | Dezactivează fluxul. Un rând dezactivat este estompat și nu mai este preluat |
-| Pictogramă de reîmprospătare | Preia acum acest flux                                          |
-| Pictogramă de coș de gunoi   | Șterge fluxul, după o confirmare                              |
-
-**Reîmprospătează tot** din partea de sus a listei preia toate fluxurile
-activate.
-
-Subtitlul unui flux afișează descrierea acestuia și de cât timp a fost preluat
-ultima dată; un flux care a eșuat afișează eroarea în locul descrierii, în
-culoarea de avertizare.
+Fiecare rând din lista **Fluxuri** are un comutator pentru a opri preluarea lui, o pictogramă de reîmprospătare și una de ștergere. **Reîmprospătează tot** preia fiecare flux activat; altfel, serverul le preia la fiecare 30 de minute. Un flux a cărui ultimă preluare a eșuat afișează eroarea sub nume.
 
 Nu există nicio opțiune de editare — pentru a schimba numele, URL-ul sau agentul
 utilizator al unui flux, șterge-l și adaugă-l din nou.
 
-Preluarea rulează în întregime pe server: o dată per utilizator la pornire (și la
-prima utilizare pentru conturile create ulterior), apoi la fiecare 30 de minute.
-
 ## Blochează reclamele și trackerele în cititor
 
-1. În Setări → Tu → General, sub Flux de știri, găsește **Preferințe cititor**
+1. În Setări → Tu → Flux de știri, găsește **Preferințe cititor**
 2. Lasă **Deschide articolele în aplicație** activat pentru a folosi cititorul
    integrat, sau dezactivează-l pentru a preda articolele browserului tău de
    sistem
 3. Lasă **Blochează reclame, trackere și bannere de cookie-uri** activat
 
-Blocarea este activată implicit. Cititorul integrat există doar pe macOS și
-Windows: în versiunea web și pe Linux browserul de sistem _este_ cititorul, iar
-un articol se deschide acolo (într-o filă nouă pe web). Pe web, comutatorul de
-blocare, cardul **Liste de filtre** și cardul **Site-uri de încredere** sunt
-vizibile, dar dezactivate, și fiecare spune că blocarea conținutului funcționează în aplicația desktop. Cu blocarea oprită, cele două carduri rămân vizibile la fel și spun să o pornești.
+Blocarea este activată implicit. Cititorul încorporat există doar în aplicația desktop de pe macOS și Windows; pe Linux și pe web, un articol se deschide în browserul tău, fără blocare.
 
-Cititorul din aplicație nu reformatează articolul. Afișează pagina editorului
-într-un webview integrat și elimină reclamele, trackerele și bannerele de
-cookie-uri folosind liste de filtre stocate în cache.
-
-### Verifică sau actualizează listele de filtre
-
-Cardul **Liste de filtre** arată câte reguli de ascundere a cookie-urilor, de
-ascundere a reclamelor și de blocare la nivel de rețea sunt încărcate, plus
-parametrii de urmărire pe care îi elimină și când au fost actualizate ultima
-dată listele. Apasă **Verifică actualizări** pentru a le actualiza.
-
-Sursele sunt EasyList, i-dont-care-about-cookies, Fanboy Cookiemonster, mai multe
-liste uBlock Origin și lista de parametri de urmărire a uBO. Până când o
-descărcare reușește, cardul etichetează listele ca valori implicite incluse care
-nu au fost niciodată actualizate — contoarele de reguli pentru reclame, cookie-uri
-și rețea rămân la zero; eliminarea parametrilor de urmărire folosește în
-continuare un set implicit integrat.
+Cardul **Liste de filtre** arată câte reguli sunt încărcate și când au fost actualizate ultima dată listele. Apasă **Verifică actualizări** pentru a le actualiza.
 
 ### Permite un site
 
 Unele site-uri se strică atunci când blocarea este activă.
 
-1. În Setări → Tu → General, sub Flux de știri, mergi la **Site-uri de încredere**
+1. În Setări → Tu → Flux de știri, mergi la **Site-uri de încredere**
 2. Apasă **Adaugă site de încredere** și introdu domeniul
 
 Acolo blocarea este omisă.
 
 ## Depanare
-
-### Un flux pe care l-am adăugat apare într-un alt spațiu de lucru
-
-Normal. Fluxul de știri este per utilizator, nu per spațiu de lucru — fluxurile
-tale te urmează peste tot unde ești autentificat. Vezi atenționarea din partea de
-sus.
 
 ### Un rând de flux afișează o eroare în locul unei descrieri
 

@@ -1,25 +1,16 @@
 ---
 title: Jalankan server headless
-description: Jalankan biner headless cc_server atau image Docker-nya, pasangkan klien ke sana, dan konfigurasikan dengan seluruh permukaan flag CLI dan variabel lingkungannya.
+description: Jalankan biner headless cc_server atau image Docker-nya, pasangkan klien ke sana, dan buat server dapat dijangkau.
 dateModified: 2026-11-08
 slug: id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless
-sourceHash: 5245c5eca0aea940ac28a862141a3e2be21c8d2c
+sourceHash: 87ee354770e2e21cd6518e6ec4d50501fee0abdd
 ---
 
-Jalankan `cc_server` di mesin yang tetap menyala, lalu hubungkan ke sana dari
-desktop, peramban, atau ponsel Anda. Server ini adalah biner native Dart murni —
-tanpa mesin Flutter — sehingga berjalan headless di macOS, Linux, atau Windows.
-Server ini memiliki basis data, menjalankan agen, dan melakukan setiap panggilan
-API eksternal; klien hanya merender.
+Jalankan `cc_server` di mesin yang tetap menyala, lalu hubungkan ke sana dari desktop, peramban, atau ponsel Anda. Server berjalan headless di macOS, Linux, atau Windows.
 
 ## Jalankan di Docker (image siap pakai)
 
-Setiap rilis menerbitkan stack yang dihosting sendiri berisi empat image GHCR —
-backend, dua klien tipis statis, dan relay pairing opsional — plus image
-`cc-server-demo` terpisah untuk host demo publik. Setiap rilis juga menerbitkan layanan
-proses masuk opsional `cc-connect` ([Jalankan server Connect](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-connect/)).
-Instalasi yang dihosting sendiri tidak memerlukan checkout sumber. Pin tag versi
-(`ghcr.io/samuelalev/<image>:v0.0.1-rc.1`) atau pakai `latest`.
+Setiap rilis menerbitkan stack yang dihosting sendiri berisi empat image GHCR: backend, dua klien tipis statis, dan relay pairing opsional, serta layanan proses masuk `cc-connect` opsional ([Jalankan server Connect](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-connect/)). Instalasi yang dihosting sendiri tidak memerlukan checkout sumber. Pin tag versi (`ghcr.io/samuelalev/<image>:0.0.20`) atau pakai `latest`.
 
 | Image                                             | Apa itu                                      | Memublikasikan   |
 | ------------------------------------------------- | -------------------------------------------- | ---------------- |
@@ -54,101 +45,41 @@ volumes:
   cc_data:
 ```
 
-Hal-hal yang perlu diketahui sebelum Anda mengekspos semua ini di luar loopback:
+Sebelum Anda mengekspos semua ini di luar loopback:
 
-- **Image `cc-server` hadir dengan `CC_SERVER_INSECURE=1`** (image ini harus
-  mengikat `0.0.0.0` untuk menerima lalu lintas dari port yang dipublikasikan).
-  Gunakan reverse proxy terminasi TLS — Caddy, Traefik, nginx, atau Cloudflare
-  Tunnel — di jaringan tepercaya, atau pasang sertifikat dan setel
-  `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY` (lalu hapus setelan
-  `CC_SERVER_INSECURE`). Setelan ini hanya mengendalikan listener HTTP/WebSocket
-  luar server. Setelan ini tidak pernah menonaktifkan sesi klien terenkripsi ujung
-  ke ujung yang diwajibkan. TLS tetap melindungi lalu lintas login/bootstrap,
-  metadata koneksi, endpoint publik, dan pengiriman klien web. Semuanya dapat
-  ditimpa dengan `docker run -e …` atau blok `environment:` di compose.
-- **`/data` adalah satu-satunya state.** Basis data SQLite, rahasia perangkat
-  yang dipasangkan, model yang diunduh, dan audio rapat semuanya berada di
-  volume — cadangkan volumenya dan kontainer menjadi dapat dibuang.
+- **Image `cc-server` hadir dengan `CC_SERVER_INSECURE=1`** agar dapat mengikat `0.0.0.0`. Letakkan reverse proxy yang mengakhiri TLS (Caddy, Traefik, nginx, atau Cloudflare Tunnel) di depannya, atau pasang sertifikat, atur `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY`, lalu hapus `CC_SERVER_INSECURE`. Setiap flag memiliki variabel lingkungan yang dapat diatur dengan `docker run -e …` atau `environment:`. Pada platform yang menyuntikkan `PORT` (Render, Fly), image mendengarkan di port tersebut.
+- **`/data` adalah satu-satunya state.** Cadangkan volume-nya, dan kontainer dapat dibuang kapan saja.
 - **Rahasia penyedia masuk ke `.env` yang dipasang, tidak pernah lewat `-e`.** Server
   menolak mulai ketika `GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`,
   `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY`, atau `SLACK_*SECRET*` berada di
   lingkungan prosesnya. Pasang berkas itu hanya-baca di `/app/bin/.env`
   (`-v /secure/cc.env:/app/bin/.env:ro`), atau konfigurasikan app di Pengaturan.
-- **Pasangkan klien dari dalam image** sebelum koneksi pertama, padanan
-  kontainer dari [langkah 3](#langkah-3-pasangkan-klien-sebelum-mulai-pertama-kali):
+- **Pasangkan klien dari dalam image** sebelum koneksi pertama (lihat [Pasangkan klien](#pasangkan-klien)):
 
   ```bash
   docker run --rm -it -v cc_data:/data \
     --entrypoint /app/bin/cc_server ghcr.io/samuelalev/cc-server:latest pair
   ```
 
-- **Kedua image klien adalah host nginx statis.** Editor peramban tertanam
-  memakai origin aplikasi yang sama dan koneksi terenkripsi, seperti dijelaskan
-  [di bawah](#sumber-daya-editor-peramban). Formulir koneksi setiap klien menerima URL
-  server, id perangkat, dan kunci pairing Anda. Relay pensinyalan hanya
-  memerlukan portnya (`SIGNALING_HOST` / `SIGNALING_PORT` dapat ditimpa); relay
-  ini tanpa status, tidak menyimpan kunci pairing, dan merupakan **cadangan** —
-  ponsel memakai loopback, LAN, tailnet, atau jalur `wss://` langsung bila salah
-  satunya dapat dijangkau, dan hanya beralih ke relay bila tidak ada. Lewati relay
-  ini jika klien Anda selalu menjangkau server secara langsung. Broker dapat
-  melihat pengenal perutean, alamat IP, ukuran, dan waktu, serta dapat memutus lalu
-  lintas; ia tidak dapat mendekripsi aliran sumber daya antara klien dan server.
+- **Relay sinyal adalah cadangan.** Ponsel menggunakan jalur langsung (LAN, tailnet, atau `wss://`) jika dapat dijangkau. Lewati relay jika klien Anda selalu dapat menjangkau server secara langsung.
 
-Sisa panduan ini membangun server dari sumber; flag dan perilaku yang
-dibahasnya sama dengan yang diumpankan oleh variabel lingkungan image tersebut.
+## Bangun dari sumber
 
-## Prasyarat
-
-- [Dart SDK](https://dart.dev/get-dart). Repo ini mematok SDK-nya dengan [fvm](https://fvm.app), jadi awali setiap perintah dengan `fvm`.
-- Repositori ini sudah di-checkout.
-- Toolchain native yang dibutuhkan skrip staging — Rust/`cargo`, plus `meson`, `ninja`, `pkg-config`, `git`, dan kompilator C++. Setiap skrip build menyebutkan apa yang tidak dapat ditemukannya dan cara memasangnya.
-- Host yang dapat dijangkau: loopback untuk penggunaan lokal, atau alamat LAN/publik dengan TLS untuk klien jarak jauh.
-
-## Langkah 1: Siapkan pustaka native
-
-Pustaka native ini **wajib** — tidak ada mode terdegradasi. Bangun pustaka
-tersebut dari akar repo sebelum hal lainnya:
+Anda memerlukan [Dart SDK](https://dart.dev/get-dart) melalui [fvm](https://fvm.app), repositori ini, dan toolchain native yang diminta skrip staging (Rust/`cargo`, `meson`, `ninja`, `pkg-config`, `git`, CMake, dan compiler C++). Dari root repositori:
 
 ```bash
 scripts/natives/build_natives.sh
+scripts/build_server.sh
 ```
 
-Perintah ini membangun `rift`, `fff`, tree-sitter beserta tata bahasanya, `aec`,
-`lame`, `ccpty`, `cc_watcher`, `cc_inference`, dan native SAML ke dalam
-`build/natives/`. Hook build `cc_server` memancarkan ulang apa pun yang
-di-stage di sana ke dalam bundle, jadi melewati langkah ini entah menggagalkan
-build secara langsung atau — dengan jalan keluar di bawah — menghasilkan biner
-yang preflight boot-nya menolak untuk mulai dan menyebutkan pustaka yang hilang.
+Library native wajib ada: server yang dibangun tanpanya menolak mulai dan menyebut library yang hilang. Gunakan `scripts/build_server.sh`, bukan `dart build cli` polos, yang tidak menyertakan alat media yang dibutuhkan server. Executable tersedia di `apps/cc_server/build/cli/<os_arch>/bundle/bin/cc_server`; perintah di bawah mengasumsikan folder tersebut ada di `PATH` Anda. [Arsip server mandiri siap pakai](/id-ID/panduan-pengguna/instal/#server-mandiri) bekerja dengan cara yang sama.
 
-:::note[Jalan keluar khusus kompilasi]
-Membuat file `.cc_natives_allow_missing` kosong di akar repo menurunkan
-kegagalan build karena pustaka native yang hilang menjadi peringatan. Ini untuk
-memeriksa sintaksis dari clone baru; server yang dibangun dengan cara itu tidak
-dapat boot. Ini harus berupa **file** — runner hook build tidak meneruskan
-lingkungan pemanggil, jadi variabel lingkungan akan diabaikan.
-:::
+## Pasangkan klien
 
-## Langkah 2: Bangun biner
+Direktori data baru tidak memiliki perangkat yang dipasangkan, jadi buatlah satu dengan subperintah `pair`. Perintah ini dapat dijalankan sebelum start pertama atau terhadap server yang sedang berjalan:
 
 ```bash
-cd apps/cc_server
-fvm dart build cli
-```
-
-Bundle menyertakan `libsqlite3` dan pustaka native yang sudah di-stage bersama
-biner — tidak perlu SQLite sistem maupun mesin Flutter. Executable-nya berada di
-`./build/cli/<os_arch>/bundle/bin/cc_server`.
-
-## Langkah 3: Pasangkan klien sebelum mulai pertama kali
-
-Direktori data yang baru tidak memiliki perangkat yang dipasangkan dan tidak
-memiliki kunci pre-shared, sehingga permintaan kunci pairing dari klien belum
-dapat dipenuhi. Buat satu dengan subcommand `pair`. Perintah ini menulis
-`global.db` dan `secrets.json` secara langsung; server yang sudah menyajikan
-direktori data itu akan mengenali perangkat baru tanpa perlu dimulai ulang:
-
-```bash
-./build/cli/<os_arch>/bundle/bin/cc_server pair --data-dir ./data --port 9030
+cc_server pair --data-dir ./data --port 9030
 ```
 
 Perintah ini mencetak tiga nilai untuk ditempelkan ke formulir koneksi klien:
@@ -160,52 +91,27 @@ Connect a thin client (paste into its connect form):
   Pairing key <a freshly generated key>
 ```
 
-Flag yang berguna: `--device` (bawaan `web-client`; id ini juga menentukan
-tingkat perangkat — `desktop`, `ios`, `android`, selain itu dianggap klien web),
-`--label` (bawaannya nama platform plus hostname mesin ini), `--host` (host yang
-dicetak di URL, karena loopback tidak dapat dijangkau dari mesin lain) dan
-`--client-url`. Menjalankan ulang `pair` memutar kunci perangkat itu dan memutus
-sesi aktifnya. Pemasangan tidak pernah membuat ruang kerja. Hanya pemilik server
-yang membuat ruang kerja: di klien pemilik, onboarding menamai dan membuat ruang
-kerja pertama, dan orang lain menunggu sampai pemilik membuatkannya untuk mereka
-atau admin ruang kerja mengundang mereka.
-
-Dengan `--client-url`, perintah ini juga mencetak QR yang dapat dipindai dari
-terminal dan membuka klien web yang sudah terisi:
+Berikan `--host` dengan alamat yang akan dihubungi mesin lain, karena `localhost` tidak dapat dijangkau dari sana. Dengan `--client-url`, perintah ini juga mencetak QR yang dapat dipindai dari terminal dan membuka klien web yang sudah terisi:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server pair --data-dir ./data --port 9030 \
+cc_server pair --data-dir ./data --port 9030 \
   --bind any --host 192.168.1.42 --client-url https://app.usectrl.dev
 ```
 
+Perangkat itu milik pemilik server. Pemasangan tidak pernah membuat ruang kerja: klien pemilik membuat yang pertama saat onboarding. Kredensial kedaluwarsa setelah 30 hari; jalankan `pair` lagi untuk `--device` yang sama guna menerbitkan yang baru. Semua flag `pair` ada di [referensi CLI](/id-ID/panduan-pengguna/referensi/cli-cc-server/#pair).
+
 :::caution[QR ini bukan QR ponsel]
-`--client-url` membuat tautan untuk **klien web** — URL server, id perangkat,
-dan kunci di fragmen URL. Aplikasi ponsel **Remote** mengharapkan payload yang
-berbeda (deskriptor koneksi lengkap server plus masa kedaluwarsa), yang dibuat
-dari **Pengaturan → Anda → Perangkat Anda** di klien yang sedang berjalan.
-Keduanya tidak dapat saling ditukar. Lihat
-[Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/).
+`--client-url` membuat tautan untuk **klien web**. Aplikasi ponsel **Remote** memerlukan QR yang dibuat dari **Pengaturan → Anda → Perangkat Anda** di klien yang sedang berjalan. Lihat [Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/).
 :::
 
-Kredensial yang dibuat oleh `cc_server pair` kedaluwarsa setelah 30 hari, seperti yang dibuat di aplikasi; jalankan `pair` lagi untuk perangkat yang sama guna menerbitkan yang baru. Cabut perangkat yang dibuat melalui CLI dari
-**Pengaturan → Anda → Perangkat Anda** setelah selesai menggunakannya.
+Rahasiakan kunci pemasangan. Saat koneksi pertama, periksa sidik jari server terhadap sumber tepercaya; klien menolak server yang identitasnya berubah kemudian, jadi pasangkan ulang melalui saluran tepercaya jika Anda mengganti server.
 
-Kunci pairing mengautentikasi jabat tangan Noise yang diwajibkan; setiap sesi
-menurunkan kunci lalu lintas yang baru dan memeriksa identitas bertanda tangan
-server. Lindungi kunci pairing dan dapatkan dari sumber tepercaya (termasuk QR
-tepercaya), lalu verifikasi sidik jari server yang baru melalui saluran tepercaya
-terpisah atau terhadap penyematan yang dikenal. Jangan menerima penyematan yang
-berubah secara diam-diam: lakukan pairing ulang melalui saluran tepercaya jika Anda
-sengaja mengganti identitas server. TLS saja tidak dapat menetapkan penyematan
-identitas ujung ke ujung itu.
+## Mulai server
 
-## Langkah 4: Jalankan server
-
-Di loopback — bawaan dan semua yang Anda perlukan untuk klien di mesin yang
-sama:
+Di loopback, yang cukup untuk klien di mesin yang sama:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server --data-dir ./data --port 9030
+cc_server --data-dir ./data --port 9030
 ```
 
 Untuk menjangkaunya dari mesin lain, ikat semua antarmuka. Pengikatan
@@ -213,166 +119,69 @@ non-loopback tanpa TLS **ditolak saat startup** (`Refusing to bind non-loopback
 address … without TLS`), jadi sediakan sertifikat:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server --data-dir ./data --port 9030 \
+cc_server --data-dir ./data --port 9030 \
   --bind any --tls-cert /path/fullchain.pem --tls-key /path/privkey.pem \
   --public-url wss://server.example:9030/rpc
 ```
 
-Atau terminasi TLS di reverse proxy pada jaringan privat tepercaya dan pilih ikut
-serta dalam pengikatan plaintext di baliknya:
+Atau akhiri TLS di reverse proxy pada jaringan tepercaya, lalu mulai server dengan `--insecure` di belakangnya:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server --data-dir ./data --port 9030 \
+cc_server --data-dir ./data --port 9030 \
   --bind any --insecure --public-url wss://server.example/rpc
 ```
 
-`--insecure` diabaikan bila `--tls-cert` dan `--tls-key` keduanya disetel — TLS
-selalu menang. Server mengiklankan status teks polos listener luarnya sebagai
-`insecure: true` di `GET /healthz`. Ini tidak mematikan enkripsi Noise pada `/rpc`,
-baik klien terhubung langsung maupun melalui relay. Tingkatkan server, relay, dan
-klien bersama-sama: klien RPC teks polos lama akan ditolak, tanpa fallback
-kompatibilitas. Permintaan publik ke rute sumber daya sensitif (termasuk transfer
-cadangan) mendapat HTTP `426`, bahkan dari loopback; klien yang dipasangkan
-memakai terowongan terenkripsi sebagai gantinya.
+`--insecure` hanya memengaruhi listener luar: sesi klien selalu terenkripsi ujung ke ujung. Di belakang proxy, NAT, atau tunnel, atur `--public-url` ke alamat yang dihubungi klien; nilai bawaannya adalah bind lokal. Untuk tunnel yang dikelola sendiri oleh server, lihat `--tunnel` di [referensi CLI](/id-ID/panduan-pengguna/referensi/cli-cc-server/#keterjangkauan-dan-tls), atau aktifkan **Bagikan server ini** di **Pengaturan → Server → Koneksi & status**.
 
-Server berjalan sampai `SIGINT`/`SIGTERM`, lalu mati dengan bersih.
+Server berjalan hingga `SIGINT`/`SIGTERM`. Letakkan di bawah systemd atau launchd dengan `DART_VM_OPTIONS=--new_gen_semi_max_size=8`, yang menjaga memori saat idle tetap rendah.
 
 ### Baca baris startup
 
-Dua baris memberi tahu Anda bagaimana server ini diatur. Baris exposure, yang dicetak di sebelah banner siap, dimulai dengan `cc_server exposure:` dan mencantumkan seberapa jauh server dapat dijangkau (`bind`, `tls`, `relay`, `tunnel`), apakah pemilik server tercatat (`owner`), serta bagaimana agen dijalankan di mesin ini (`sandbox`):
+Baris yang diawali `cc_server exposure:` menyatakan seberapa jauh server dapat dijangkau (`bind`, `tls`, `relay`, `tunnel`), apakah pemilik server tercatat (`owner`), dan bagaimana agen dijalankan di mesin ini (`sandbox`):
 
 - `sandbox=native`: setiap run agen dibungkus dalam sandbox OS.
 - `sandbox=off`: Anda memulai server dengan `--sandbox off`, sehingga agen setiap anggota berjalan tanpa pembatasan di mesin ini.
 - `sandbox=unavailable`: host tidak memiliki backend sandbox (Windows, atau Linux tanpa `bwrap` dan `socat`), sehingga hanya run agen yang dipertanggungjawabkan kepada pemilik server yang dapat dimulai. Run milik orang lain ditolak dengan "Server ini tidak memiliki sandbox, sehingga hanya pemiliknya yang dapat menjalankan agen di sini."
 
-Baris sandbox sebelumnya di log mengatakan hal yang sama dengan kata-kata, dan ketika sebuah backend tidak ada, baris itu menyebut apa yang perlu dipasang. Menjalankan agen milik orang lain tanpa sandbox adalah pilihan yang dibuat pemilik server sekali, untuk semua orang, dengan `--sandbox off`. Lihat [Konfigurasi kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/kebijakan-sandbox/#periksa-apakah-run-agen-anda-di-sandbox).
+Lihat [Konfigurasi kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/kebijakan-sandbox/#periksa-apakah-run-agen-anda-di-sandbox).
 
-## Langkah 5: Hubungkan klien
-
-Arahkan klien ke URL server dan kunci pairing dari langkah 3:
+## Hubungkan klien
 
 - **Aplikasi desktop**: di layar pertama kali dijalankan, klik **Hubungkan ke server**, atau tambahkan server nanti di **Pengaturan → Server → Koneksi & status**. Lihat [Hubungkan ke server jarak jauh](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-server-jarak-jauh/).
 - **Klien web**: buka [app.usectrl.dev](https://app.usectrl.dev) (atau salinan build web Anda sendiri), klik **Hubungkan ke server**, lalu masukkan URL server dan, di bawah **Gunakan kunci pairing**, id perangkat dan kunci pairing.
-- **Ponsel**: pasangkan aplikasi **Remote** dari klien yang sedang berjalan — lihat [Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/).
+- **Ponsel**: pasangkan aplikasi **Remote** dari klien yang sedang berjalan. Lihat [Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/).
 
-:::note[cc_server tidak menyajikan bundle web]
-`cc_server` mandiri tidak pernah memasang web root, sehingga `GET /` mengembalikan 404.
-Klien web dihosting secara terpisah — gunakan `app.usectrl.dev`, atau
-hosting sendiri build web di host HTTPS statis mana pun (image `cc-webapp` di
-atas persis untuk itu). Origin peramban selain loopback harus ada di
-`--allowed-origins`, jika tidak upgrade WebSocket ke `/rpc` akan ditolak; daftar
-bawaannya adalah `https://app.usectrl.dev` dan `localhost` / `127.0.0.1` selalu
-diizinkan.
-:::
+`cc_server` tidak menyajikan bundle web (`GET /` mengembalikan 404). Hosting klien web sendiri di host HTTPS mana pun (image `cc-webapp` melakukannya) dan tambahkan origin-nya ke `--allowed-origins`; bawaannya hanya mengizinkan `https://app.usectrl.dev`, ditambah loopback. Jika Anda membangun bundle web secara manual alih-alih dengan `scripts/build_web.sh`, siapkan berkas resource editor setelahnya dengan `node tool/stage_resource_assets.mjs build/web`.
 
-### Sumber daya editor peramban
-
-Frontend editor adalah kode aplikasi tepercaya dan berjalan pada origin aplikasi web
-itu sendiri. Service Worker-nya merutekan lalu lintas HTTP dan WebSocket melalui
-sesi terenkripsi terautentikasi yang sama seperti bagian klien lainnya. `cc_server`
-mendekripsi setiap permintaan, meneruskannya ke backend code-server lokalnya, lalu
-mengenkripsi respons kembali ke klien. Berkasnya tetap dimiliki server.
-
-Editor berjalan di server sebagai pengguna server itu sendiri, dengan terminal, tugas, dan ekstensinya, sehingga hanya [pemilik server](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server) yang dapat membukanya. Sesi dimiliki oleh perangkat dan orang yang membukanya. Editor dibuka dengan kepercayaan ruang kerja VS Code aktif, sehingga VS Code meminta izin sebelum mempercayai sebuah folder, dan dengan tugas otomatis dimatikan, sehingga tugas sebuah repositori tidak pernah berjalan saat dibuka. Orang lain tetap memakai editor bawaan aplikasi dan tampilan berkas; editor penuh tidak ditawarkan kepada mereka.
-
-Hosting klien web melalui HTTPS atau origin loopback yang aman agar Service Worker
-dapat berjalan. Skrip build dan rilis web yang biasa sudah menyertakan aset sumber
-daya bersama. Jika Anda membangun bundel sendiri, siapkan aset tersebut setelahnya
-dari akar repo:
-
-```bash
-node tool/stage_resource_assets.mjs build/web
-```
-
-Untuk build web ponsel, gantikan dengan `apps/cc_remote/build/web`. Perintah ini
-menyalin `cc_resource_bridge.js`, `cc_resource_worker.js`, dan
-`cc_resource_ws_shim.js` ke dalam bundel aplikasi.
-
-Lalu lintas editor native memakai fasad loopback yang dibatasi kapabilitas sebagai
-gantinya. Jangan mengekspos gerbang laporan/perintah loopback privat milik ekstensi
-editor yang dijalankan server melalui proxy publik. Permintaan HTTP publik yang
-sensitif ditolak; sumber daya memerlukan sesi terenkripsi yang terautentikasi.
-
-## Langkah 6: Pilih cara pengguna masuk
+## Pilih cara orang masuk
 
 Klien pertama yang terhubung sebagai pemilik server ditanya bagaimana server ini memasukkan pengguna
 ke GitHub, Google Calendar, dan Linear: **Gunakan aplikasi Control Center**, **Gunakan aplikasi saya
 sendiri**, atau **Gunakan server Connect kustom**. Dari terminal, pilihan yang sama adalah:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server connect status --data-dir ./data
-./build/cli/<os_arch>/bundle/bin/cc_server connect enable --url https://connect.example.com --data-dir ./data
-./build/cli/<os_arch>/bundle/bin/cc_server connect disable --data-dir ./data
+cc_server connect status --data-dir ./data
+cc_server connect enable --url https://connect.example.com --data-dir ./data
+cc_server connect disable --data-dir ./data
 ```
 
-`CC_CONNECT_URL` (`hosted`, `off`, atau sebuah URL) di lingkungan atau `.env` server menguncinya
-sebagai gantinya. Dengan **Gunakan aplikasi saya sendiri**, daftarkan setiap penyedia di **Pengaturan →
-Server → Single sign-on → Aplikasi penyedia**; **Buat aplikasi GitHub saya** menyiapkan GitHub hanya
-dalam satu langkah. Rahasia penyedia termasuk dalam berkas `.env` server, tidak pernah lingkungan yang
-diekspor. Lihat [Buat GitHub App](/id-ID/panduan-pengguna/panduan-praktis/github-app/) dan
-[Control Center Connect](/id-ID/panduan-pengguna/referensi/connect/).
+`CC_CONNECT_URL` (`hosted`, `off`, atau URL) di lingkungan atau `.env` server menetapkan pilihan ini sebagai gantinya. Dengan **Gunakan aplikasi saya sendiri**, daftarkan setiap penyedia di **Pengaturan → Server → Single sign-on → Aplikasi penyedia**; **Buat aplikasi GitHub saya** menyiapkan GitHub dalam satu langkah. Lihat [Buat GitHub App](/id-ID/panduan-pengguna/panduan-praktis/github-app/) dan [Control Center Connect](/id-ID/panduan-pengguna/referensi/connect/).
 
-Proses masuk melalui Connect selesai dengan kode yang ditampilkan peramban, sehingga server tidak
-memerlukan alamat publik untuk itu. Proses masuk melalui app server sendiri mengembalikan peramban ke
-URL publik server, jadi atur `--public-url` ke alamat yang dapat dijangkau peramban pengguna.
+Proses masuk melalui Connect tidak memerlukan alamat publik. Proses masuk melalui app server sendiri mengembalikan peramban ke server, sehingga atur `--public-url` ke alamat yang dapat dijangkau peramban orang. Admin ruang kerja dapat mengganti pilihan ini untuk satu ruang kerja di bawah **Pengaturan → Ruang kerja → Integrasi**.
 
-Ini adalah default server. Seorang admin ruang kerja dapat memberi satu ruang kerja pilihan yang berbeda di **Pengaturan → Ruang kerja → Integrasi**. Dengan `CC_CONNECT_URL` diatur, ruang kerja tetap dapat beralih ke aplikasinya sendiri tetapi tidak ke Connect miliknya sendiri; lihat [Pilihan per ruang kerja](/id-ID/panduan-pengguna/referensi/connect/#pilihan-per-ruang-kerja).
+## Sebelum Anda membuka port
 
-Untuk menjadi host Connect bagi server lain dari server ini, atur `CC_SERVER_CONNECT_HOST=on`; lihat
-[Jalankan server Connect](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-connect/#pasang-connect-di-dalam-cc_server).
+- **MCP memerlukan tokennya.** Setiap permintaan ke `POST /mcp` atau `GET /sse`, termasuk dari loopback, harus mengirimkan `Authorization: Bearer <token>`. Pemilik server membacanya dan memutarnya di **Pengaturan → Server → Server MCP**. Lihat [Gunakan server MCP](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/).
+- **`GET /healthz` bersifat publik.** Endpoint ini melaporkan id server, nama, sidik jari identitas, dan versi kepada siapa pun yang dapat menjangkau port.
 
-## Konfigurasi
-
-Flag yang digunakan di atas adalah yang dibutuhkan penyiapan pertama. Permukaan lengkapnya — 25 pasangan flag dan variabel lingkungan, empat subcommand, dan tata letak direktori data — ada di [referensi CLI `cc_server`](/id-ID/panduan-pengguna/referensi/cli-cc-server/).
-
-:::caution[Flag yang tidak dikenal diabaikan secara diam-diam]
-Parser argumen dibuat sendiri dan melewati apa pun yang tidak dikenali, sehingga
-salah ketik (`--tls-key-file`, `--bindany`) tidak menghasilkan galat — server
-tetap mulai dengan nilai bawaan. Periksa baris log startup bila suatu flag
-tampak tidak berpengaruh.
-:::
-
-Empat yang paling mungkin Anda butuhkan:
-
-| Flag           | Bawaan                               | Arti                                                                                             |
-| -------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `--data-dir`   | direktori data aplikasi per pengguna OS | Basis data, rahasia, model, dan media yang di-cache                                           |
-| `--port`       | `9030`                               | Port TCP (`0` = sementara)                                                                       |
-| `--bind`       | `loopback`                           | `loopback`, atau `any` untuk semua antarmuka (perlu TLS atau `--insecure`)                       |
-| `--public-url` | diturunkan dari pengikatan           | URL RPC yang diiklankan ke klien yang dipasangkan. **Setel ini secara eksplisit di balik proxy, NAT, atau tunnel** |
-
-Direktori data bawaannya adalah `~/Library/Application Support/control-center`
-di macOS, `%APPDATA%\control-center` di Windows, dan
-`$XDG_DATA_HOME/control-center` (atau `~/.local/share/control-center`) di tempat
-lain. `.cc_server` yang relatif terhadap cwd hanya digunakan bila tidak ada
-direktori home atau data aplikasi yang dapat ditentukan.
-
-## Apa yang disajikan server
-
-`cc_server` adalah seluruh permukaan produk, bukan sebagiannya: jalur data dan
-langganan repo-RPC, endpoint alat MCP di `POST /mcp` dan `GET /sse` pada port
-yang sama, webhook masuk, proksi media dan font, callback single sign-on,
-protokol sewa fleet, pengambilan RSS sisi server dengan jadwal 30 menit, dan
-pencarian vektor (ekstensi `sqlite_vector` didaftarkan sebagai auto-extension
-global proses, dan hanya terdegradasi ke pencarian teks lengkap di tempat
-ekstensi itu tidak tersedia).
-
-Dispatcher bersifat **stateless**: tidak ada pengikatan ruang kerja per sesi.
-Setiap panggilan berlingkup ruang kerja membawa `workspace_id`-nya sendiri dan
-akses ditentukan oleh keanggotaan dan peran ruang kerja pemanggil — bukan karena
-memegang kunci pairing.
-
-Dua hal yang perlu diketahui sebelum Anda mengekspos port di luar loopback (TLS saja tidak menyediakan enkripsi ujung ke ujung klien yang dipasangkan atau memberi otorisasi sumber daya):
-
-- **MCP selalu memerlukan tokennya.** Server membuat token MCP saat pertama kali dijalankan, dan setiap permintaan, termasuk dari loopback, harus mengirimkannya sebagai `Authorization: Bearer <token>`. Token ini tidak dapat dimatikan; pemilik server membacanya dan memutarnya di **Pengaturan → Server → Server MCP**. Permintaan dari halaman web, ke `Host` yang tidak dikenal, atau `POST` yang bukan JSON ditolak sebelum token diperiksa. Lihat [Gunakan server MCP](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/).
-- **`GET /healthz` tidak diautentikasi secara sengaja**, memakai CORS wildcard dan memublikasikan id, nama, sidik jari identitas, dan versi build server. Klien memerlukan sidik jari itu untuk mematok server, jadi ini disengaja — tetapi artinya setiap `cc_server` yang dapat dijangkau mengungkapkan sebanyak itu kepada siapa pun yang bertanya.
+Setiap flag, variabel lingkungan, dan subperintah ada di [referensi CLI `cc_server`](/id-ID/panduan-pengguna/referensi/cli-cc-server/). Flag yang tidak dikenal diabaikan tanpa pemberitahuan, jadi periksa baris startup ketika sebuah flag tampaknya tidak berpengaruh.
 
 ## Panduan terkait
 
 - [Hubungkan ke server jarak jauh](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-server-jarak-jauh/)
 - [Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/)
 - [Jalankan pekerja fleet](/id-ID/panduan-pengguna/panduan-praktis/jalankan-pekerja-fleet/)
-- [Hubungkan Google Calendar](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-kalender/)
+- [Cadangkan dan pulihkan](/id-ID/panduan-pengguna/panduan-praktis/cadangkan-dan-pulihkan/)
 - [Jalankan server Connect](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-connect/)
 
 ## Konsep terkait

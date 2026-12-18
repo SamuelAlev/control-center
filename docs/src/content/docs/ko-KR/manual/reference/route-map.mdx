@@ -2,23 +2,21 @@
 title: 라우트 맵
 description: Control Center가 등록하는 모든 라우트를 화면 및 쿼리 매개변수와 함께 정리합니다.
 slug: ko-KR/매뉴얼/레퍼런스/라우트-맵
-sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
+sourceHash: 9cffb1bb71f35701d8737c6235ffb84792afc7b6
 ---
 
 ## 앱 셸
 
-앱 셸(`ControlCenterLayout`)은 `ShellRoute`를 통해 워크스페이스 안의 모든 라우트를 감쌉니다. **셸 안에 있는 모든 목적지는 `/workspaces/:workspaceId/…` 형태로 워크스페이스 접두사가 붙으며, URL의 워크스페이스 id가 활성 워크스페이스에 대한 단일 진실 공급원입니다.** 접두사가 없는 것은 컨텍스트 이전 표면뿐입니다. `/splash`, `/onboarding` 그리고 접두사 없는 `/workspaces` 선택기이며, 모두 셸 밖의 전체 화면입니다.
+앱 안의 모든 화면은 `/workspaces/:workspaceId/…` 아래에 있으며, URL의 워크스페이스 id가 활성 워크스페이스입니다. 접두사가 없는 것은 `/splash`, `/onboarding`, `/workspaces` 선택기뿐입니다. 이들은 모두 전체 화면이며 셸 밖에 있습니다.
 
-게이트는 **로그인한 사용자에게** forge가 하나 이상 연결되어 있고 워크스페이스가 하나 이상 존재할 때 완료됩니다.
-
-자격 증명이 없는 경우와 설정이 없는 경우는 서로 다르게 취급되며, 이를 가르는 기준은 호출자 자신의 `identity.me`에서 읽은 `users.onboarding_finished_at`입니다 — "워크스페이스가 존재함"은 아닙니다. 누군가 자신이 만들지 않은 워크스페이스에 초대되는 순간 그것은 틀린 판단이 되기 때문입니다. forge가 연결되어 있지 않으면, 온보딩을 마친 계정은 앱에 머무르고 워크스페이스 셸에 설정 → 나 → 프로필으로 가는 링크가 있는 경고가 표시되며, 마치지 않은 계정은 `/onboarding`으로 갑니다. 플래그를 아직 알 수 없는 동안에는 가드가 추측하는 대신 스플래시를 붙잡고 있는데, 온보딩 밖으로 다시 리디렉션하는 일은 결코 없기 때문입니다.
+온보딩을 한 번 끝내기 전까지는 모든 라우트가 `/onboarding`으로 보냅니다. 그 뒤에는 만료된 forge 로그인 대신 워크스페이스에 경고가 표시됩니다.
 
 ## 접두사 없는 라우트
 
-| 경로                       | 화면                                             |
+| 경로                           | 화면                                                                                  |
 | -------------------------- | ------------------------------------------------ |
 | `/splash`                  | 온보딩 게이트를 판정하는 시작 스플래시           |
-| `/onboarding`              | forge 연결, 워크스페이스 생성 또는 참여, 샌드박스, 기본 어댑터, 마지막으로 음성. 계정이 이미 워크스페이스에 속해 있으면 워크스페이스 단계는 생략됩니다 |
+| `/onboarding` | 최초 실행 설정: **나**, **로그인** (서버 소유자만), **연결**, **워크스페이스**, **샌드박스**, **어댑터**, **음성**. 아직 필요한 단계만 표시됩니다 |
 | `/workspaces`              | 워크스페이스 목록 및 선택기                      |
 | `/workspaces/:workspaceId` | `/workspaces/:workspaceId/inbox`로 리디렉션합니다 |
 
@@ -31,37 +29,38 @@ sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 | `/inbox`                                | —                                         | 통합 받은편지함: 리뷰 수명주기로 분류된 PR과 운영자를 막고 있는 비 PR 작업을 함께 보여 줍니다. 가드 이후의 진입 라우트이며, 접두사만 있는 `/workspaces/:workspaceId`는 여기로 리디렉션합니다 |
 | `/spaces`                               | —                                         | 스페이스 표면, 선택된 스페이스 없음                                                                                                                                      |
 | `/spaces/:spaceId`                      | `?m=<messageId>`, `?tab=<key>`            | 스페이스 하나. `m`은 메시지로 딥 링크하며, 열 때 한 번 소비됩니다                                                                                                         |
+| `/documents` | — | 문서 허브, **최근** |
+| `/documents/mine` | — | **내 문서** |
+| `/documents/shared` | — | **나와 공유됨** |
+| `/documents/trash` | — | **최근 삭제됨** |
+| `/documents/:documentId` | — | 문서 하나 또는 캔버스 |
 | `/tickets`                              | —                                         | 티켓 보드                                                                                                                                                                |
 | `/tickets/:ticketId`                    | —                                         | 티켓 마스터-디테일                                                                                                                                                       |
 | `/projects/:projectId`                  | —                                         | 프로젝트 개요                                                                                                                                                            |
 | `/pull-requests`                        | `?repo=<owner/name>`                      | PR 목록. `repo`는 왼쪽 레일에서 해당 리포지토리를 선택합니다                                                                                                              |
 | `/pull-requests/compose`                | `?space=<spaceId>`                        | 새 풀 리퀘스트 작성. `space`는 격리된 워크트리가 브랜치를 제공하는 스페이스를 지정합니다                                                                                  |
-| `/pull-requests/:owner/:repo/:prNumber` | `?tab=<key>`, `?comment=<id>`             | diff 뷰어가 있는 PR 상세. `comment`는 댓글 하나의 숫자 REST id입니다                                                                                                      |
+| `/pull-requests/:owner/:repo/:prNumber` | `?tab=<key>`, `?comment=<id>`, `?commits=<sha,sha>`, `?forge=<forge>` | diff 뷰어가 있는 PR 상세. `comment`는 댓글 하나의 숫자 REST id이고, `commits`는 diff를 그 커밋들로 한정하며, `forge`(`gitlab` 또는 `bitbucket`)는 GitHub이 아닌 경우에 설정됩니다 |
 | `/pipelines`                            | —                                         | 파이프라인 실행 목록                                                                                                                                                     |
-| `/pipelines/run`                        | `?templateId=<id>`                        | 수동 실행 런처                                                                                                                                                           |
-| `/pipelines/:runId`                     | —                                         | 파이프라인 실행 상세(단계 타임라인)                                                                                                                                      |
+| `/pipelines/run` | `?pipelineId=<id>` | 수동 실행 런처 |
+| `/pipelines/:runId` | `?attempt=<n>` | 파이프라인 실행 상세. `attempt`는 재시도된 실행의 이전 시도를 엽니다(1부터 시작) |
 | `/plans`                                | —                                         | Plan Studio 허브: 활성 플랜, 플랜 문서, 플레이북                                                                                                                          |
 | `/plans/:kind/:id`                      | —                                         | 플랜 하나를 위한 Plan Studio. `kind`는 `orchestration` 또는 `document`입니다                                                                                              |
 | `/meetings`                             | —                                         | 회의 목록                                                                                                                                                                |
 | `/meetings/record`                      | —                                         | 실시간 회의 녹음 화면                                                                                                                                                    |
 | `/meetings/:meetingId`                  | —                                         | 회의 상세: 노트, 트랜스크립트, 액션 아이템, 결정 사항                                                                                                                     |
 | `/calendar`                             | —                                         | 캘린더: 월, 주, 일정 보기                                                                                                                                                |
-| `/calendar/:eventId`                    | —                                         | 캘린더 이벤트 상세(형제 라우트이며 캘린더 페이지 키를 공유합니다)                                                                                                         |
+| `/calendar/:eventId` | — | 캘린더 이벤트 상세 |
 | `/newsfeed`                             | —                                         | 뉴스피드 목록                                                                                                                                                            |
 | `/newsfeed/article/:articleId`          | —                                         | 기사 리더                                                                                                                                                                |
-| `/observability`                        | —                                         | 옵저버빌리티 허브: 워크스페이스 실행 로그 피드 위에 사용량, 인사이트, 실시간, 품질 탭이 있습니다. 기본값은 사용량 탭입니다                                                |
+| `/observability` | `?tab=<tab>` | 옵저버빌리티 허브: 사용량, 인사이트, 실시간, 품질 탭. `tab`은 `usage`(기본값), `insights`, `live` 또는 `quality`입니다 |
+| `/observability/code-executions` | `?run=<runId>`, `?conversation=<id>`, `?agent=<agentId>`, `?status=<status,status>` | 워크스페이스의 실행이 돌린 스크립트를 최신순으로 나열합니다. 매개변수는 목록을 한 실행, 한 대화 또는 한 에이전트로, 또는 일부 결과로 좁힙니다 |
+| `/observability/code-executions/:executionId` | — | 코드 실행 하나의 기록 |
 | `/users/:login`                         | —                                         | GitHub 사용자 프로필                                                                                                                                                     |
 | `/teams/:organization/:slug`            | —                                         | GitHub 조직 팀 프로필                                                                                                                                                    |
 | `/api-keys`                             | —                                         | API 키 관리. **탐색 진입점이 없습니다** — URL로만 접근할 수 있습니다                                                                                                      |
 | `/settings/…`                           | —                                         | 설정 화면(아래)                                                                                                                                                          |
 
-대화와 스레드는 **자체 라우트가 없습니다** — 스레드는 `/spaces/:spaceId` 안의 대화이며, URL로 주소를 지정하는 대신 편집기 탭으로 열립니다.
-
-**`/dashboard` 라우트는 없으며** 대시보드 화면도 없습니다. 분석 표면은 `/observability`이며, 사이드바 하단에서 들어갑니다.
-
-사이드바에 **"플랜" 항목은 없습니다**. Plan Studio는 플랜을 만들어 낸 대화에서 그 플랜의 행으로부터 편집기 탭으로 열립니다. `/plans`와 `/plans/:kind/:id`는 딥 링크입니다. "목표" 페이지도 없습니다. 목표는 그것을 소유한 스페이스의 탭으로 열립니다.
-
-`/observability`와 `/pull-requests/compose`는 라우트 제목 또는 브레드크럼 레지스트리에 항목이 없으므로, 둘 다 창 제목에 앱 이름만 표시하고 브레드크럼 경로도 표시하지 않습니다.
+대화, 스레드, 목표에는 자체 라우트가 없습니다. 각각은 자기 스페이스의 편집기 탭(`?tab=`)으로 열립니다. 계획도 탭으로 열리며, `/plans`와 `/plans/:kind/:id`는 직접 연결 링크입니다. 사이드바에는 **받은편지함**, **티켓**, **풀 리퀘스트**, **문서**, **캘린더**, **회의**, **파이프라인**이 나열되고 그 뒤에 내 스페이스가 나옵니다. **뉴스피드**, **옵저버빌리티**, **설정**은 그 하단에 있습니다.
 
 ## 설정 라우트
 
@@ -71,22 +70,22 @@ sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 
 ### 나
 
-| 경로                          | 화면                                                                     |
-| ----------------------------- | ------------------------------------------------------------------------ |
+| 경로                           | 화면                                                                                  |
+| ----------------------------- | -------------------------------------------------------------------------- |
 | `/settings/you/profile`       | 이 서버에서의 본인 계정: 이름, 사용자 이름, 사진, 로그인(설정의 기본 화면) |
 | `/settings/you/profile?section=accounts` | 연결된 계정: 코드 호스팅, 티켓팅, 캘린더, 채팅의 본인 로그인, 그리고 채팅에서 만든 티켓 초안 |
 | `/settings/you/appearance`    | 테마, 언어, 타이포그래피, 편집기 테마 |
 | `/settings/you/audio`         | 마이크, 받아쓰기, 회의 감지, 사운드스케이프 출력                         |
 | `/settings/you/notifications` | 이벤트별 토글, 방해 금지 시간                                            |
 | `/settings/you/commits`       | 본인이 시작한 작업의 커밋에 표시되는 작성자와 본인의 커밋 서명 키        |
-| `/settings/you/desktop`       | 데스크톱 앱 전용: 트레이 아이콘, 창 닫기, 로그인 시 열기                 |
+| `/settings/you/desktop`       | 데스크톱 앱 전용: 트레이 아이콘, 창 닫기, 로그인 시 열기, Control Center 바깥의 링크가 열리는 곳                 |
 | `/settings/you/devices`       | 페어링된 휴대폰과 원격 제어                                              |
-| `/settings/you/general`       | 두 개의 항목이 각각 제목 아래에 있습니다. `?section=newsfeed`: 피드, 아티클 열기 방식, 콘텐츠 차단. `?section=links`: Control Center 바깥의 링크가 열리는 곳 |
+| `/settings/you/newsfeed`      | 피드, 아티클 열기 방식, 콘텐츠 차단 |
 | `/settings/you/labs`          | 완성 전에 시험해 볼 수 있는 기능입니다. 버전에 기능이 없으면 비어 있습니다 |
 
 ### 워크스페이스
 
-| 경로                               | 화면                                                                                                |
+| 경로                           | 화면                                                                                  |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `/settings/workspace/profile`      | 이 워크스페이스의 프로필과 신원: 이름, 이메일, git 작성자 |
 | `/settings/workspace/general`      | 이름, 로고, 시크릿 글롭, 리뷰 동시성, 브랜치 이름 지정, 위험 영역 |
@@ -95,46 +94,40 @@ sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 | `/settings/workspace/members`      | 멤버 명단과 초대                        |
 | `/settings/workspace/repositories` | 이 워크스페이스에 등록된 리포지토리                                                                 |
 | `/settings/workspace/environments` | 환경 정의: 스페이스가 시작할 수 있는 것과 워크트리가 실행하는 작업 |
+| `/settings/workspace/environments/:definitionId` | 환경 정의 하나. `new`는 저장되지 않은 정의를 엽니다 |
 | `/settings/workspace/agents`       | 등록된 에이전트 아이덴티티                                                                          |
 | `/settings/workspace/skills`       | 스킬 구성                                                                                           |
 | `/settings/memory`                 | 워크스페이스 메모리: 팩트, 정책, 개선 제안(`?tab=improvements`), 지식 그래프 |
+| `/settings/memory/facts/:factId` | 사실 하나 |
+| `/settings/memory/policies/:policyId` | 정책 하나 |
 | `/settings/memory/improvements/:proposalId` | 제안 하나: 바뀌는 내용, 근거, 평가, 결정 |
 | `/settings/workspace/permissions`  | 에이전트 권한: 가드레일 매트릭스와 가정 시나리오 프로브                                             |
+| `/settings/workspace/code-mode` | 코드 모드: 이 서버가 스크립트를 실행하는지 여부와 스크립트가 따르는 제한 |
 | `/settings/workspace/schedules` | 상태별로 묶인 일정과 감시 목록, 그리고 **새 일정**; 그다음 일정 한도, cron 일정과 요약의 시간대, 그리고 서버가 시작한 실행이 답을 기다리는 시간(관리자는 편집, 구성원은 읽기) |
-| `/settings/workspace/schedules/:ruleId` | 일정 하나: 메모, 세부 정보, 최근 깨우기와 실행 |
-| `/settings/pipelines`              | 파이프라인 템플릿                                                                                   |
-| `/settings/pipelines/:templateId`  | 파이프라인 템플릿 편집기(드래그 앤 드롭 캔버스)                                                     |
+| `/settings/workspace/schedules/:recordId` | 일정 하나: 메모, 세부 정보, 최근 깨우기와 실행 |
+| `/settings/pipelines`              | 파이프라인                                                                                  |
+| `/settings/pipelines/:pipelineId`  | 파이프라인 편집기(드래그 앤 드롭 캔버스)                                                     |
 
 ### 서버
+
+*소유자*로 표시된 페이지는 서버 소유자에게만 보입니다. *소유자, 관리자*로 표시된 페이지는 워크스페이스 관리자에게도 보입니다.
 
 | 경로                           | 화면                                                                                  |
 | ------------------------------ | ------------------------------------------------------------------------------------- |
 | `/settings/server/connection`  | 연결 및 상태                                                                          |
-| `/settings/server/sso`         | 싱글 사인온(SAML, OIDC, SCIM 프로비저닝)                                              |
-| `/settings/server/providers`   | 모델 제공업체와 어댑터                                                                |
-| `/settings/server/mcp`         | 내장 및 외부 MCP 서버                                                                 |
+| `/settings/server/sso`         | 싱글 사인온(SAML, OIDC, SCIM 프로비저닝). *소유자*                               |
+| `/settings/server/providers`   | 모델 제공업체와 어댑터. `?adapter=<id>`는 `claude-code` 같은 러너 하나를 엽니다 |
+| `/settings/server/mcp`         | 내장 및 외부 MCP 서버. *소유자, 관리자*                                    |
 | `/settings/server/voice`       | 음성 및 회의 모델(ASR, 화자 분리)                                                     |
 | `/settings/server/rigs`        | 리그: 이 호스트가 부팅할 수 있는 것, 베이스 이미지, 사용자 지정 이미지, 실행 중인 머신 |
 | `/settings/server/sandbox`     | 샌드박스 실행 권한: 에이전트가 여러분의 리포지토리 작업 복사본에서 실행할 수 있는 프로그램 |
-| `/settings/server/people`      | 이 서버의 사람들과 각 주소의 확인 여부(서버 소유자만)                                  |
-| `/settings/server/audit`       | 감사 로그: 서버의 로그와 관리하는 워크스페이스의 로그                                  |
+| `/settings/server/people`      | 이 서버의 사람들과 각 주소의 확인 여부. *소유자*                  |
+| `/settings/server/audit`       | 감사 로그: 서버의 로그와 관리하는 워크스페이스의 로그. `?cursor=`로 이전 페이지를 봅니다. *소유자, 관리자* |
 | `/settings/server/maintenance` | 세 개의 항목이 각각 제목 아래에 있습니다. `?section=diagnostics`: 샌드박싱, 임베딩, 로깅, 크래시 보고. `?section=backup`: 설치 스냅샷, 워크스페이스별 내보내기, 가져오기 및 삭제. `?section=about`: 빌드와 업데이트 |
 
 여러 항목을 가진 페이지는 `?section=<id>`로 그중 하나에서 열리며, 없으면 페이지 맨 위에서 열립니다. 명령 팔레트는 각 항목을 자체 이름으로 나열하므로, **백업 및 복원**이나 **뉴스피드**를 찾아도 해당 위치로 이동합니다.
 
 설정 사이드바 상단의 검색창(`/` 누름)은 페이지 이름, 그 항목 중 하나, 또는 페이지 안의 카드나 행으로 페이지를 찾습니다. 음성 모델 이름을 입력하면 **음성 및 미팅 모델**이 나열됩니다.
-
-`lib/features/settings/settings_nav.dart`의 `kSettingsNav`가 이 목록의 단일 진실 공급원이며, 각 페이지의 항목도 포함합니다. `settings_nav_test.dart`는 고유 id, 고유 라우트, 평탄화된 J/K 순서, 세 범위, 항목 링크를 고정합니다. 등록된 모든 `GoRoute`를 순회하지는 않습니다.
-
-## 라우트 구성
-
-| 항목        | 파일                                                    |
-| ----------- | ------------------------------------------------------- |
-| 라우터      | `lib/router/app_router.dart`                            |
-| 라우트 빌더 | `lib/router/routes.dart`                                |
-| 인증 가드   | `lib/router/guards.dart`                                |
-| 온보딩 게이트 | `lib/features/auth/providers/onboarding_providers.dart` |
-| 설정 탐색   | `lib/features/settings/settings_nav.dart`               |
 
 ## 관련 항목
 

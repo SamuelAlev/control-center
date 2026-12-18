@@ -2,303 +2,62 @@
 title: Bereitstellung und Clients
 description: Wie die Thin-Client-Architektur von Control Center einen Headless-Server von Desktop-, Web- und Smartphone-Clients trennt.
 slug: de-DE/handbuch/konzepte/bereitstellung
-sourceHash: 11de961add7554abea134e7576ae894f3b991c1a
+sourceHash: 3ef90227755aa403f788b44e445e7a61d9eb29bd
 ---
 
-Control Center ist kein einzelnes Programm. Es ist eine **Thin-Client-Architektur**:
-ein Headless-Server, der deine Daten besitzt, und Clients, die darüber eine
-Oberfläche zeichnen, angebunden über eine einzige RPC-Verbindung. Diese
-Trennung erklärt, warum etwas dort läuft, wo es läuft, und was jeder Client
-erreichen kann.
-
-## Der Server besitzt die Daten
-
-Ein Prozess namens **`cc_server`** hält die Datenbanken: eine kleine `global.db`
-für den serverweiten Zustand und pro
-[Arbeitsbereich](/de-DE/handbuch/konzepte/arbeitsbereiche/) eine SQLite-Datei,
-die erst bei Bedarf geöffnet wird. Dort läuft die langlebige Arbeit:
-Pipeline-Engines, Reconciler, die MCP-Tool-Oberfläche und der
-Orchestrierungs-Listener. Alles, was ein Fenster überdauern muss oder was zwei
-Clients identisch sehen sollen, liegt dort.
-
-Kein Client öffnet selbst eine Datenbankdatei. Jeder Client hält einen
-**`RemoteRpcClient`** und schickt darüber Repo-Operationen und Abonnements.
-Direkte und über das Relay laufende Sitzungen erfordern gleichermaßen einen
-signierten Noise-Handshake: Der vorab geteilte Schlüssel des gekoppelten
-Geräts authentifiziert den Austausch, während frische Verkehrsschlüssel jede
-Sitzung verschlüsseln. **Eine Sitzung ist an keinen Arbeitsbereich gebunden.**
-Der Dispatcher ist zustandslos: jeder arbeitsbereichsbezogene Aufruf trägt
-seine eigene `workspace_id` in den Argumenten, und ein Aufruf ohne sie wird
-abgelehnt.
-
-Das ist so gewollt. Zwei Clients an einem Server können so in verschiedenen
-Arbeitsbereichen sitzen, ohne dass der Server einen „aktuellen Arbeitsbereich“
-vorhält, über den sie sich uneins werden könnten. Isolation wird stattdessen
-bei jedem Aufruf erzwungen, in vier Schritten:
-
-1. Die Operation gibt an, ob sie arbeitsbereichsbezogen ist. Ist sie das und
-   kommt keine `workspace_id` an, wird der Aufruf abgelehnt.
-2. Die genannte ID muss ein **registrierter** Arbeitsbereich sein. Geprüft wird
-   das, bevor irgendetwas eine Datenbank öffnet. Sonst würde eine unbekannte ID
-   bei jeder Anfrage eine leere Geister-`workspace.db` anlegen. Ein Fehltreffer
-   ist Nicht-gefunden.
-3. Die `WorkspaceRole` des Aufrufers muss die Mindestrolle der Operation
-   erfüllen, abgeleitet von ihrer Art: Lesen braucht Gast, Ändern braucht
-   Mitglied, Zerstören braucht Admin.
-4. Eine Operation, die Repo-Inhalte offenlegt, verlangt zusätzlich eine
-   Berechtigung pro Repo auf der Stufe, die sie nennt — `none` / `read` /
-   `review` / `write` —, damit die Mitgliedschaft im Arbeitsbereich dem Forge
-   nie stillschweigend mehr Rechte einräumt.
-
-Der Satz, auf den es ankommt: **Ein Kopplungsschlüssel ist nicht die
-Zugriffsgrenze; die Mitgliedschaft ist es.**
-
-## Warum die Trennung so aussieht
-
-Drei Zwänge haben zu einem Server geführt:
-
-1. **Eine Quelle der Wahrheit.** Desktop und Smartphone, oder Laptop und
-   Desktop, sollen denselben Zustand der Fleet sehen. Besäße jedes Gerät eine
-   eigene Datenbank, liefen die Daten auseinander. Ein einzelner Server heißt:
-   jeder Client liest dieselben Live-Daten.
-2. **Das Web kann den Betrieb nicht selbst übernehmen.** Ein Browser kann
-   keinen Subprozess starten und keine lokale Datei öffnen. Ein Web-Build kann
-   deshalb die Datenbank nie besitzen und nie einen Agenten ausführen. Es muss
-   mit einem Server sprechen, der beides kann. Statt eines zweiten Datenpfads
-   nur fürs Web wurde der Desktop auf denselben Pfad gezogen.
-3. **Headless-Betrieb.** Ein Server, den du auf einem kleinen Rechner laufen
-   lassen kannst und den ein Smartphone im Zug oder ein Browser von überall
-   erreicht, ist nützlicher als eine Oberfläche, die offen bleiben muss.
-
-Der Preis: der Server ist jetzt eine Abhängigkeit. Läuft er nicht, funktioniert
-nichts. Die Standardantwort des Desktops ist, **selbst einen zu starten**.
+Control Center ist ein Server ohne Oberfläche, `cc_server`, dazu Clients, die ihn darstellen. Wo der Server läuft, entscheidet, wo deine Daten liegen, wo Agenten ausgeführt werden und wer ihn erreichen kann. Die Clients ändern nur, wie du ihn ansiehst.
 
 ## Die Clients
 
-Fünf Clients erreichen den Server, jeder mit anderem Zuschnitt und anderem
-Vertrauensprofil.
+| Client | Was es ist | Betreibt einen Server? |
+| --- | --- | --- |
+| **Desktop-App** (macOS, Windows, Linux) | Die vollständige App | Optional: Sie kann einen auf demselben Rechner starten und überwachen |
+| **Web-App** ([app.usectrl.dev](https://app.usectrl.dev), oder selbst gehostet) | Dieselbe App im Browser | Nein: Sie verbindet sich immer mit einem Server, den du betreibst |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/), oder selbst gehostet) | Die Telefon-App, eine installierbare Web-App | Nein |
+| **MCP-Clients** | Editoren, CLIs und andere Agenten, die die [MCP-Tools](/de-DE/handbuch/anleitungen/mcp-server/) des Servers nutzen | Nein |
+| **Fleet-Worker** (`cc_worker`) | Zusätzliche Rechner, die Jobs ausführen, die der Server ihnen per Lease zuweist | Nein |
 
-### Desktop-App
+Desktop- und Web-App zeigen dieselben Bildschirme. Einige Dinge brauchen ein natives Fenster oder die eigenen Geräte des Rechners und bleiben nur auf dem Desktop: Benachrichtigungen und Töne des Betriebssystems, die schwebende Pille für den Fokusmodus, die Suche nach Servern im LAN, der Artikelleser in der App (nur macOS und Windows) und die Zusatzfunktionen rund um die Aufnahme (eine Zusammenfassung neu ausführen oder abbrechen, eine Aufnahme aus einem Kalenderereignis starten). Die Web-App nimmt Besprechungen trotzdem auf, über dein Mikrofon plus einen geteilten Tab oder Bildschirm mit Audio.
 
-Die Flutter-Desktop-Anwendung (macOS, Windows, Linux) ist der vollständige
-Client. Beim ersten Start fragt sie nach der Betriebsart und merkt sich die
-Wahl:
+Die Telefon-App ist für unterwegs gebaut: Posteingang und Freigaben, Unterhaltungen und Läufe, Tickets, Pull-Request-Review, Pläne und Ziele. Sie hat keine Terminals, Editoren oder Rigs. Siehe [Control Center auf dem Telefon nutzen](/de-DE/handbuch/anleitungen/telefon-nutzen/).
 
-- **Lokal**: startet und beaufsichtigt einen `cc_server` auf diesem Rechner.
-  Das ist die Vorgabe, in sich geschlossen, für eine einzelne Person. Der
-  Desktop startet den Server. Der Server besitzt die Datenbank unter dem
-  App-Support-Verzeichnis, und der Desktop spricht über Loopback mit ihm.
-- **Entfernt**: verbindet sich über ein gesichertes WebSocket mit einem
-  `cc_server`, der woanders läuft. Die Daten liegen auf diesem Server; dieser
-  Desktop ist nur noch Darstellung.
+## Wege, es zu betreiben
 
-In beiden Fällen ersetzt der entstehende RPC-Client den Daten-Provider der App.
-Die gesamte Oberfläche, jeder Bildschirm und jede Funktion, liest und schreibt
-über den Server. Die Datenbankdatei fasst der Desktop nie direkt an.
+**Auf deinem Desktop.** Wähle beim ersten Start **In dieser App ausführen**. Der Desktop startet seinen eigenen `cc_server` und spricht über Loopback mit ihm. Du bist der Server-Eigentümer, Agenten laufen auf deinem Rechner, und der Server stoppt, wenn du die App beendest. Es ist nichts einzurichten.
 
-### Web-Client
+**Auf einem Rechner, der dauerhaft läuft.** Betreibe `cc_server` auf einem Server, einem Heimrechner oder einer Cloud-VM, als Binary oder als Container, und verbinde Desktops, Browser und Telefone damit. Die Arbeit läuft weiter, während dein Laptop zugeklappt ist, und ein Team kann ihn gemeinsam nutzen. Agenten laufen auf diesem Rechner, **Repository hinzufügen** durchsucht dessen Ordner, und eine externe Agenten-CLI wie Claude Code muss dort installiert sein. Siehe [Einen Headless-Server betreiben](/de-DE/handbuch/anleitungen/headless-server-betreiben/).
 
-Der Web-Build ist dieselbe Flutter-App, für den Browser übersetzt, gehostet
-unter [app.usectrl.dev](https://app.usectrl.dev), damit nichts zu installieren
-ist. Ein Browser kann keinen Subprozess starten. Der Web-Client ist deshalb
-**immer** entfernt: er baut eine Verbindung zu einem `cc_server` über eine
-verschlüsselte WebSocket-Sitzung auf und zeichnet die vollständige
-Desktop-Oberfläche. Einmal verbunden zeigt er dieselben Bildschirme derselben
-Fleet, weil er denselben Code über dasselbe RPC nutzt. Die Lücken sind die
-wenigen Stellen, die eine native Fähigkeit
-brauchen, die ein Browser nicht hat. Die Qualitätsschicht der
-Besprechungsaufnahme weiter unten ist die wichtigste, Benachrichtigungen
-des Betriebssystems eine weitere.
+**Beides.** Ein Desktop kann eine Liste von Servern führen und direkt zwischen ihnen wechseln, unter **Einstellungen → Server → Verbindung und Status**.
 
-Deshalb sind „kein Download“ und „kein Server“ zwei verschiedene Behauptungen.
-Der Web-Client nimmt die Installation weg. Der Server bleibt. Anwählen kann
-der Web-Client einen `cc_server` auf demselben Laptop —
-`ws://localhost:9030`, der kein Zertifikat braucht, weil Browser Loopback als
-vertrauenswürdig behandeln — oder einen auf einem anderen Rechner, der über
-`wss://` mit einem Zertifikat erreichbar sein muss, dem der Browser vertraut.
-`cc_server` weigert sich, eine Adresse außerhalb von Loopback ohne TLS zu
-binden. Ein entfernter Server braucht deshalb ein eigenes Zertifikat, einen
-TLS-terminierenden Proxy oder einen Tunnel oder ein VPN, das ein Zertifikat
-mitliefert.
+Die erste Person, die einen Server einrichtet, ist sein [Server-Eigentümer](/de-DE/handbuch/konzepte/autorisierung/#der-serverinhaber): derjenige, der die Einstellungen auf Rechnerebene verwaltet. Auf einem Rechner ohne Sandbox starten nur Agentenläufe des Eigentümers, es sei denn, der Eigentümer schaltet die Sandbox für alle ab.
 
-Das Bundle selbst liegt getrennt von dem Server, mit dem es spricht. Ein
-eigenständiger `cc_server` bedient den RPC-Endpunkt, die MCP-Oberfläche und
-seine Proxys, ein Web-Bundle aber **nicht**. Der Pfad für statische Dateien
-ist im Server vorhanden, am eigenständigen Binary ist aber kein Web-Root
-konfiguriert, deshalb hat er unter `/` nichts auszuliefern. Das veröffentlichte
-Container-Image `cc-webapp` hostet das Bundle, und `scripts/build_web.sh` baut
-es. Ein Server akzeptiert Browser-Origins nur auf seiner Liste
-`--allowed-origins`, die standardmäßig `https://app.usectrl.dev` enthält. Wer
-das Bundle selbst hostet, trägt dessen Origin dort ein.
+## Einen Server erreichen
 
-Medien (Avatare, Feed-Bilder, PR-Screenshots), Uploads, Sicherungen und
-HTTP/WebSockets des eingebetteten Editors laufen durch den verschlüsselten
-Ressourcen-Tunnel, nicht über lesbare öffentliche HTTP-Routen; signierte Pfade
-erfordern weiterhin eine Autorisierung. Das vertrauenswürdige Editor-Frontend
-läuft auf der eigenen Origin der Web-App. Sein Service Worker leitet
-Editor-Anfragen über die bestehende verschlüsselte Sitzung an `cc_server`
-weiter, der die Dateien und das code-server-Backend besitzt. Der Browser
-braucht HTTPS oder einen sicheren Loopback-Kontext für Service Worker. Native
-Clients nutzen eine Fassade mit Capability-Begrenzung auf Loopback.
+Ein Browser behandelt `localhost` als vertrauenswürdig, daher erreicht die Web-App einen Server auf demselben Rechner unter `ws://localhost:9030` ohne Zertifikat. Ein Server auf einem anderen Rechner muss über `wss://` erreichbar sein, mit einem Zertifikat, dem der Client vertraut: einem eigenen, einem von einem Reverse-Proxy oder einem von einem Tunnel oder VPN. `cc_server` lauscht ohne eines dieser Zertifikate nicht über Loopback hinaus. Ein Telefon, das den Server nicht direkt erreichen kann, geht über ein Relay, das verschlüsselten Verkehr weiterleitet, den es nicht lesen kann.
 
-Nur der [Serverinhaber](/de-DE/handbuch/konzepte/autorisierung/#der-serverinhaber) kann den eingebetteten code-server-Editor öffnen: er läuft auf dem Server als dessen eigener Benutzer. Eine Sitzung gehört dem Gerät und der Person, die sie geöffnet hat. Er startet mit eingeschaltetem Arbeitsbereichsvertrauen von VS Code, also fragt VS Code, bevor es einem Ordner vertraut, und mit ausgeschalteten automatischen Aufgaben. Alle anderen behalten den eingebauten Einzeldatei-Editor und die Dateiansichten.
-
-### Smartphone-Begleiter (cc_remote)
-
-Die **Remote**-App ist ein eigener, schlankerer Client, eine Flutter-Web-PWA
-unter [remote.usectrl.dev](https://remote.usectrl.dev/). Sie deckt bewusst nur
-einen Ausschnitt ab. Sie verbindet sich, wenn möglich, direkt oder über ein
-vermitteltes Relay; beide Wege erfordern Ende-zu-Ende-Verschlüsselung. Sie
-spricht einen überwiegend lesenden Ausschnitt der Tool-Oberfläche: Tickets,
-Nachrichten und den Newsfeed lesen, eine Antwort senden oder ein Ticket
-aktualisieren.
-
-Ein Smartphone ist ein **Prinzipal mit weniger Rechten** als ein lokaler
-Agent. Eine Tool-Richtlinie mit Default-Deny, eine Session-Capability, die
-privilegierte Operationen (die Kopplung zum Beispiel) aus einem Begleit-Client
-aussperrt, die Rollen- und
-Repo-Prüfungen pro Aufruf von oben und eine Begrenzung der Aufrufrate halten
-eine freigegebene oder durchgesickerte Kopplung davon ab, zur vollen
-Fernsteuerung zu werden. Verschlüsselung während der Übertragung gewährt keine
-Berechtigungen. Das Sicherheitsmodell steht unter
-[Fernsteuerung und Mobil](/de-DE/handbuch/konzepte/fernsteuerung/).
-
-### MCP-Clients
-
-Externe Werkzeuge, also Editoren, andere Agenten und CLIs, die das Model
-Context Protocol sprechen, verbinden sich mit der MCP-Oberfläche des Servers
-und nutzen die typisierte Tool-Registry. Das ist der Weg für die
-programmatische Integration, ohne grafische Oberfläche. Siehe
-[Den MCP-Server nutzen](/de-DE/handbuch/anleitungen/mcp-server/) und die
-[MCP-Tools](/de-DE/handbuch/referenz/mcp-tools/).
-
-### Fleet-Worker (cc_worker)
-
-Ein **`cc_worker`** ist ein Headless-Binary in reinem Dart. Es koppelt sich mit
-einem `cc_server`, meldet die Fähigkeiten seines Hosts und holt befristet
-zugewiesene Jobs zur Ausführung. Es streamt Prozessereignisse über dasselbe
-RPC zurück und hält **keinen dauerhaften Zustand**: keine Datenbank, keine
-Authentifizierung, keine Freigaben, keine Budgets. Das alles verlässt
-`cc_server` nie. Ein Worker ist ein Arm, kein zweites Gehirn. Ein maßgeblicher
-Server, N dumme Arme. Konsens gibt es nicht, und Worker sprechen nicht
-miteinander.
-
-Die Lease-Ausführung ist bisher nur Verrohrung. `agentRun` ist die einzige
-Art, die einen echten Befehl ausführt (`CC_JOB_COMMAND`, oder einen
-zurückgespiegelten Prompt, wenn keiner mitgegeben wurde). `pipelineStep`,
-`codeIndex`, `goldenRender`, `benchmark` und `evalBatch` sondieren derzeit mit
-`git --version` / `rev-parse HEAD`, damit der Streaming-Pfad durchlaufen wird,
-ohne so zu tun, als wären diese Jobs gelaufen.
-
-Gemeldet werden Betriebssystem, CPU-Architektur, Kernzahl, RAM, ob ein
-Flutter-SDK erreichbar ist und welche Sandbox-Backends der Host hat (unter
-Windows keine). Ein dedizierter Worker meldet zusätzlich immer `alwaysOn` und
-`acceptsParallel`. Genau daran platziert der Scheduler in den Stufen pin →
-prefer → spill. Nach GPU oder ML wird nicht gesucht.
-
-Ein Desktop allein merkt davon nichts, weil gewöhnliches Dispatch gar nicht
-über die Fleet läuft. Für den Host des Servers _ist_ ein impliziter Worker im
-Prozess registriert. Das ist nur eine Registrierungsnaht, an der keine Runner
-hängen. Ein Job, der tatsächlich auf dem lokalen Worker landet, schlägt fehl,
-statt zu laufen. Befristet zugewiesene Jobs führt derzeit nur ein echter
-`cc_worker` aus.
+Egal welcher Weg, die Sitzung jedes Clients ist Ende-zu-Ende-verschlüsselt mit dem Server. Ein Client authentifiziert sich mit den Gerätezugangsdaten, die er beim Koppeln oder Einlösen einer Einladung erhalten hat, und merkt sich den Identitäts-Fingerabdruck des Servers; ändert sich diese Identität später, verweigert der Client die Verbindung. Gerätezugangsdaten zu besitzen ist kein Zugriff auf einen Arbeitsbereich: Das ist die Mitgliedschaft. Siehe [Fernsteuerung und Mobilgeräte](/de-DE/handbuch/konzepte/fernsteuerung/).
 
 ## Was wo läuft
 
-| Thema                                              | Server (`cc_server`)              | Fleet-Worker (`cc_worker`)   | Desktop-Client | Web- / Smartphone-Client                          |
-| -------------------------------------------------- | --------------------------------- | ---------------------------- | -------------- | ------------------------------------------------- |
-| Datenbanken (Drift/SQLite)                         | besitzt sie                       | —                            | —              | —                                                 |
-| Authentifizierung, Freigaben, Budgets, Identität   | besitzt sie                       | —                            | —              | —                                                 |
-| Pipelines, Reconciler, Orchestrierungs-Listener    | führt sie aus                     | —                            | —              | —                                                 |
-| MCP-Tool-Oberfläche                                | stellt sie bereit                 | —                            | —              | —                                                 |
-| Agentenausführung                                  | führt sie aus (oder vergibt sie per Lease) | führt zugewiesene Jobs aus | —              | —                                                 |
-| Oberflächendarstellung                             | —                                 | —                            | vollständig    | vollständig (Web) / überwiegend lesend (Smartphone) |
-| Besprechungsaufnahme (Mikrofon + Besprechungston)  | —                                 | —                            | nativ          | nur Web, über den Ton der Bildschirmfreigabe      |
-| Anbieter-Anmeldungen (GitHub, Google, Linear)      | führt sie aus und speichert sie   | —                            | —              | —                                                 |
+| Thema                                          | Server (`cc_server`)       | Fleet-Worker (`cc_worker`) | Clients                                |
+| ---------------------------------------------- | -------------------------- | -------------------------- | -------------------------------------- |
+| Datenbanken, Dateien und Backups               | besitzt sie               | —                          | —                                      |
+| Personen, Rollen, Freigaben und Budgets        | besitzt sie               | —                          | —                                      |
+| Agenten, Pipelines und Zeitpläne               | führt sie aus             | führt zugewiesene Jobs aus | —                                      |
+| Anbieter-Anmeldungen (GitHub, Google, Linear)  | führt sie aus und speichert sie | —                    | öffnet den Browser                     |
+| Aufnahme von Besprechungen (Mikrofon und Besprechungsaudio) | transkribiert und fasst zusammen | —          | nimmt auf                              |
 
-Die beiden Ebenen setzen die Sandbox nicht gleich ein. `cc_server` hüllt die
-Läufe, die er selbst ausführt, in die OS-Sandbox des Hosts, wo ein Backend
-vorhanden ist: Seatbelt unter macOS, bubblewrap unter Linux und WSL2. Unter
-Windows oder ohne `bwrap` und `socat` startet er nur die Läufe, für die der
-Serverinhaber einsteht, und verweigert alle anderen. Ausnahme ist ein Server, den
-der Inhaber mit `--sandbox off` gestartet hat; dann laufen die Agenten jedes
-Mitglieds ohne Einschränkung. **`cc_worker` setzt überhaupt keine Sandbox.** Er meldet eine Fähigkeit
-`sandbox`, damit der Server Jobs nach Plattform platzieren kann. Im Worker
-wendet nichts eine Sandbox an: ein befristet zugewiesener Job wird direkt
-gestartet, begrenzt durch die Umgebung des Lease und den Worktree, den er
-bekommen hat. Arbeit per Lease nach außen zu geben verlagert die Ausführung
-damit aus der Sandbox, auch auf einem Host, der eine hat. Was einen Lauf im
-jeweiligen Fall begrenzt, steht unter
-[Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/).
-
-Anbieter-Anmeldungen werden auf dem Server abgeschlossen, über seine eigenen
-Apps oder über [Control Center Connect](/de-DE/handbuch/referenz/connect/),
-einen optionalen Dienst, der das OAuth der Anbieter für Server ohne eigene Apps
-ausführt. Connect gibt ein Zugangsdatum zurück, das nur dieser Server nutzen
-kann, und sieht nie Repository-Inhalte. Clients öffnen nur den Browser und
-geben bei einer Anmeldung über Connect den Code zurück, den es anzeigt.
-
-Die Besprechungsaufnahme läuft auf einem Client, weil sie ein Mikrofon und den
-Ton der Besprechung braucht. Ein Server im Schrank kann dein Gespräch nicht
-aufnehmen. Danach fasst die Pipeline des Servers die Aufnahme zusammen, und
-die Notizen liegen dort, wo jeder Client sie lesen kann.
-
-Auch der Web-Client nimmt auf. Die Form der Tabelle kann das verdecken: er
-erfasst im Browser das Mikrofon und eine Audio-Spur der Bildschirmfreigabe und
-streamt 16-kHz-PCM an den Server. Diese Spur _braucht_ er. Wo der Browser sie
-nicht liefert, scheitert er ausdrücklich. Wirklich nur auf dem Desktop liegt
-die Qualitätsschicht um die Aufnahme: Echounterdrückung auf Signalebene über
-den nativen Prozessor, die Eingangspegelanzeige, die Warnung bei stummem
-Mikrofon, eine Zusammenfassung erneut laufen lassen, die Verarbeitung abbrechen
-und die Kalenderaktion zum Aufnehmen und Verknüpfen.
-
-## Kopplung und Vertrauen
-
-Jeder Client nutzt einen **vorab geteilten Schlüssel**, der einmal eingerichtet
-wird, um seinen signierten Noise-Handshake mit `cc_server` zu authentifizieren,
-auch über Loopback und das Relay:
-
-- Der Desktop im lokalen Modus erzeugt bei jedem Start einen frischen Schlüssel
-  und übergibt ihn dem gestarteten Server über die Umgebung. Auf dem Desktop
-  bleibt nichts Geheimes gespeichert.
-- Entfernte Clients (entfernter Desktop, Web, Smartphone) nutzen einen
-  Schlüssel, den der Kopplungsvorgang oder der Befehl `pair` des Servers
-  ausstellt. Native Clients nutzen den Schlüsselbund des Betriebssystems;
-  Browser-Clients speichern ihre Kopplung lokal.
-
-Der Client prüft die signierte Identität des Servers gegen seinen gespeicherten
-Fingerabdruck-Pin. Verifiziere diesen Fingerabdruck beim ersten Verbinden über
-einen vertrauenswürdigen QR-Code oder einen anderen vertrauenswürdigen Kanal:
-Ein erster signierter Kontakt allein kann nicht authentifizieren, wer den
-Schlüssel bereitgestellt hat. Ändert sich die Identität, fällt der Client
-geschlossen aus; koppele über einen vertrauenswürdigen Kanal neu, statt die
-Abweichung zu ignorieren. Klartext-RPC wird nicht akzeptiert. TLS bleibt für Browser-Origins, Bootstrap und öffentliche Metadaten
-nötig; `--insecure` betrifft den äußeren Server-Listener, nicht die
-erforderliche verschlüsselte Sitzung.
-
-Der Widerruf ist **sofort**, nicht aufgeschoben. Der Server beobachtet die
-Tabelle der gekoppelten Geräte und trennt jede offene Sitzung, deren Gerät die
-aktive Menge verlassen hat, innerhalb von Sekunden, auf dem direkten
-WebSocket-Pfad und auf dem Relay-Pfad gleichermaßen. Du musst nicht warten,
-bis sich das Gerät wieder verbindet, um es abzutrennen.
-
-Kommt der Schlüssel über einen Link, auf dem Smartphone oder im Browser, reist
-er im **URL-Fragment**, dem Teil nach `#`, den Browser nicht in der Anfrage an
-den Seitenhost schicken. Das JavaScript der Seite kann ihn trotzdem lesen,
-also vertraue diesem Host und halte den Link geheim. Der Web-Client hat
-außerdem ein Verbindungsformular, in dem du Server und Schlüssel direkt
-einfügst, und einen Einladungscode, den er gegen eine Zugangsberechtigung
-einlöst, die nur für diesen Browser ausgestellt wurde.
+Ein Fleet-Worker isoliert die Jobs, die er ausführt, nicht in einer Sandbox, und gewöhnliche Agenten-Dispatches laufen nicht über die Fleet. Siehe [Einen Fleet-Worker betreiben](/de-DE/handbuch/anleitungen/fleet-worker-betreiben/).
 
 ## Verwandte Konzepte
 
-- [Arbeitsbereiche und Isolation](/de-DE/handbuch/konzepte/arbeitsbereiche/): warum jeder RPC-Aufruf seine eigene Arbeitsbereichs-ID mitbringt und wie die Aufteilung der Datenbanken Isolation zur Struktur macht
-- [Architektur](/de-DE/handbuch/konzepte/architektur/): wie die Codebasis um den Server und seine Clients gebaut ist
-- [Fernsteuerung und Mobil](/de-DE/handbuch/konzepte/fernsteuerung/): Kopplung des Smartphones und das Sicherheitsmodell
+- [Architektur](/de-DE/handbuch/konzepte/architektur/): wo Daten und Zugangsdaten liegen und was den Server verlässt
+- [Arbeitsbereiche und Isolation](/de-DE/handbuch/konzepte/arbeitsbereiche/)
+- [Fernsteuerung und Mobil](/de-DE/handbuch/konzepte/fernsteuerung/)
 
 ## Verwandte Anleitungen
 
-- [Einen Headless-Server betreiben](/de-DE/handbuch/anleitungen/headless-server-betreiben/): `cc_server` starten und einen Client koppeln
-- [Mit einem Remote-Server verbinden](/de-DE/handbuch/anleitungen/remote-server-verbinden/): den Desktop- oder Web-Client auf einen Server woanders ausrichten
-- [Ein Gerät koppeln](/de-DE/handbuch/anleitungen/geraet-koppeln/): ein Smartphone, einen zweiten Browser oder einen weiteren Desktop hinzufügen
-- [Einen Fleet-Worker betreiben](/de-DE/handbuch/anleitungen/fleet-worker-betreiben/): einen `cc_worker` hinzufügen, der befristet zugewiesene Jobs abholt
+- [Einen Headless-Server betreiben](/de-DE/handbuch/anleitungen/headless-server-betreiben/)
+- [Mit einem Remote-Server verbinden](/de-DE/handbuch/anleitungen/remote-server-verbinden/)
+- [Ein Gerät koppeln](/de-DE/handbuch/anleitungen/geraet-koppeln/)
+- [Einen Fleet-Worker betreiben](/de-DE/handbuch/anleitungen/fleet-worker-betreiben/)

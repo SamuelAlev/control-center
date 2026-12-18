@@ -16,6 +16,7 @@ import 'package:control_center/features/pr_review/presentation/notifiers/pr_edit
 import 'package:control_center/features/pr_review/presentation/widgets/merge_flyout_button.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_draft_actions.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_menu/pr_copy_payloads.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_menu/pr_menu_anchor.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_menu/pr_menu_edit_panels.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_menu/pr_menu_items.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_menu/pr_menu_model.dart';
@@ -32,7 +33,6 @@ import 'package:control_center/features/settings/providers/workspace_settings_pr
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
-import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/utils/open_url.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -158,20 +158,12 @@ class _PrTitleBarMenuState extends ConsumerState<PrTitleBarMenu> {
               const <PrReviewSubmission>[]
         : const <PrReviewSubmission>[];
 
-    final trigger = CcIconButton(
-      onPressed: _menu.toggle,
-      icon: AppIcons.moreHorizontal,
-      tooltip: l10n.prMoreActions,
-    );
-    final menu = CcMenu(
+    final menu = PrMenuAnchor(
+      prRef: _ref,
       controller: _menu,
-      toggleOnTargetTap: false,
-      followerAnchor: AlignmentDirectional.topStart,
-      targetAnchor: AlignmentDirectional.bottomStart,
-      items: _menu.isOpen
-          ? _items(l10n, pr, forge, repo, canEdit, canMerge, checks, reviews)
-          : const [],
-      target: trigger,
+      tooltip: l10n.prMoreActions,
+      items: () =>
+          _items(l10n, pr, forge, repo, canEdit, canMerge, checks, reviews),
     );
     // Merge opens the rail's own merge flow, hung under this button.
     return MergeFlyoutButton(

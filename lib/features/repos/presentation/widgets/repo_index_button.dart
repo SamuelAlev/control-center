@@ -1,6 +1,6 @@
 import 'package:cc_domain/core/domain/entities/repo.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/utils/app_log.dart';
 import 'package:control_center/di/demo_providers.dart';
@@ -32,7 +32,7 @@ class RepoIndexButton extends ConsumerStatefulWidget {
   /// The repo to index.
   final Repo repo;
 
-  /// Workspace whose `index_code` template to run.
+  /// Workspace whose `index_code` pipeline to run.
   final String workspaceId;
 
   /// Whether the row holding this button is hovered or focused.
@@ -43,7 +43,7 @@ class RepoIndexButton extends ConsumerStatefulWidget {
 }
 
 class _RepoIndexButtonState extends ConsumerState<RepoIndexButton> {
-  static const String _templateId = IndexCodeTemplate.id;
+  static const String _pipelineId = IndexCodePipeline.id;
 
   String? _runId;
   bool _starting = false;
@@ -57,12 +57,14 @@ class _RepoIndexButtonState extends ConsumerState<RepoIndexButton> {
       final run = await ref
           .read(pipelineEngineProvider)
           .start(
-            _templateId,
+            _pipelineId,
             workspaceId: widget.workspaceId,
             triggerEventType: 'RepoAdded',
             triggerPayload: {
               'repo_id': widget.repo.id,
               'repo_local_path': widget.repo.path,
+              // A re-index of a repo that was analyzed when it was added.
+              IndexCodePipeline.analyzeInputKey: false,
             },
             dedupKey: widget.repo.id,
           );
@@ -72,7 +74,7 @@ class _RepoIndexButtonState extends ConsumerState<RepoIndexButton> {
           (await ref
                   .read(pipelineRunRepositoryProvider)
                   .activeForDedupKey(
-                    templateId: _templateId,
+                    pipelineId: _pipelineId,
                     workspaceId: widget.workspaceId,
                     dedupKey: widget.repo.id,
                   ))
@@ -135,7 +137,7 @@ class _RepoIndexButtonState extends ConsumerState<RepoIndexButton> {
 
     final run = ref.watch(pipelineRunProvider(runId)).asData?.value;
 
-    // Waiting behind the template's concurrency cap. A spinner here would
+    // Waiting behind the pipeline's concurrency cap. A spinner here would
     // report work that is not happening — the run has not started and there is
     // no progress to show — so it reads as a wait, with the same cancel.
     if (run?.status == PipelineRunStatus.queued) {

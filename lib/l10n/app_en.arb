@@ -398,19 +398,8 @@
   "guardrailProbeModeLabel": "Mode",
   "guardrailProbeResult": "Result",
   "guardrailProbeSource": "Source:",
-  "guardrailAdapterMatrix": "Where rules are enforced",
-  "guardrailAdapterMatrixDescription": "Honest reference: where each effect is actually caught, per agent runner. This documents reality, not a guarantee — effects a runner performs out of band can't be intercepted.",
-  "guardrailEffectColumn": "Effect",
   "guardrailAdapterHarness": "Built-in harness",
   "guardrailAdapterClaudeCli": "Claude CLI",
-  "guardrailAdapterMcpHttp": "MCP (HTTP)",
-  "guardrailAdapterSandbox": "Sandbox floor",
-  "guardrailEnforcementPolicyGate": "Policy gate",
-  "guardrailEnforcementSandbox": "Sandbox only",
-  "guardrailEnforcementNone": "Not enforceable",
-  "guardrailEnforcementPolicyGateHelp": "The permission decision is checked before the effect runs and can block it.",
-  "guardrailEnforcementSandboxHelp": "Only the sandbox constrains it; the permission rule isn't consulted.",
-  "guardrailEnforcementNoneHelp": "The decision is advisory only — it can't be intercepted here.",
   "obsStatCost": "cost",
   "obsStatDelegatedCost": "+{amount} delegated",
   "@obsStatDelegatedCost": {
@@ -985,11 +974,11 @@
   "@deletePipelineRun": {
     "description": "Title/label for deleting a pipeline run"
   },
-  "deletePipelineRunConfirm": "Delete this run of \"{template}\"? This cannot be undone.",
+  "deletePipelineRunConfirm": "Delete this run of \"{pipeline}\"? This cannot be undone.",
   "@deletePipelineRunConfirm": {
     "description": "Confirmation body when deleting a pipeline run",
     "placeholders": {
-      "template": {
+      "pipeline": {
         "type": "String"
       }
     }
@@ -1055,7 +1044,6 @@
       }
     }
   },
-  "nodeConfigAdvanced": "Advanced",
   "nodeConfigReducer": "Reducer",
   "nodeConfigReducerHelp": "How to merge when this output key already has a value",
   "nodeConfigTimeoutMs": "Timeout (ms)",
@@ -1235,7 +1223,6 @@
   "activityTargetCache": "cache",
   "activityTargetFile": "file",
   "activityTargetPipeline": "pipeline",
-  "activityTargetTemplate": "template",
   "activityTargetProvider": "provider",
   "activityTargetModel": "model",
   "activityTargetSkill": "skill",
@@ -3594,6 +3581,17 @@
       }
     }
   },
+  "notificationPrThreadResolvedBodyInPr": "Your thread in {location} on {pullRequest} was resolved.",
+  "@notificationPrThreadResolvedBodyInPr": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      },
+      "pullRequest": {
+        "type": "String"
+      }
+    }
+  },
   "notificationGroupAgents": "Agents",
   "notificationGroupPullRequests": "Pull requests",
   "notificationGroupMessages": "Messages",
@@ -3689,10 +3687,6 @@
   "prMenuOpenIn": "Open in",
   "@prMenuOpenIn": {
     "description": "Pull request menu: submenu listing the installed editors the pull request can be opened in"
-  },
-  "prMenuEditors": "Editors",
-  "@prMenuEditors": {
-    "description": "Pull request menu, Open in submenu: heading above the installed editors"
   },
   "prMenuCopyPrompt": "As prompt",
   "@prMenuCopyPrompt": {
@@ -4986,25 +4980,29 @@
   "@notificationSoundChime": {
     "description": "Chime notification sound option"
   },
-  "notificationSoundPop": "Pop",
-  "@notificationSoundPop": {
-    "description": "Pop notification sound option"
+  "notificationSoundSoftPing": "Soft ping",
+  "@notificationSoundSoftPing": {
+    "description": "Soft ping notification sound option"
   },
   "notificationSoundDing": "Ding",
   "@notificationSoundDing": {
     "description": "Ding notification sound option"
   },
-  "notificationSoundWhoosh": "Whoosh",
-  "@notificationSoundWhoosh": {
-    "description": "Whoosh notification sound option"
+  "notificationSoundBell": "Bell",
+  "@notificationSoundBell": {
+    "description": "Bell notification sound option"
   },
-  "notificationSoundMigrosSoft": "Migros (soft)",
-  "@notificationSoundMigrosSoft": {
-    "description": "Migros soft notification sound option"
+  "notificationSoundDeskBell": "Desk bell",
+  "@notificationSoundDeskBell": {
+    "description": "Desk bell notification sound option"
   },
-  "notificationSoundMigrosHard": "Migros (hard)",
-  "@notificationSoundMigrosHard": {
-    "description": "Migros hard notification sound option"
+  "notificationSoundMessageLanded": "Message landed",
+  "@notificationSoundMessageLanded": {
+    "description": "Message landed notification sound option"
+  },
+  "notificationSoundMigros": "Migros",
+  "@notificationSoundMigros": {
+    "description": "Migros notification sound option"
   },
   "notificationSoundSbb": "SBB",
   "@notificationSoundSbb": {
@@ -5386,21 +5384,9 @@
   "@pipelineRunEmptyHint": {
     "description": "Empty state hint on the manual run launcher"
   },
-  "pipelineRunManageTemplates": "Manage pipelines",
-  "@pipelineRunManageTemplates": {
-    "description": "Button on the run launcher empty state that opens pipeline template settings"
-  },
-  "pipelineRunSettingsTitle": "Manual run",
-  "@pipelineRunSettingsTitle": {
-    "description": "Title of the manual-run settings dialog and its editor button"
-  },
-  "pipelineRunSettingsAllow": "Allow manual run",
-  "@pipelineRunSettingsAllow": {
-    "description": "Toggle label: whether the template can be started from the run page"
-  },
-  "pipelineRunSettingsAllowHelp": "Show this pipeline on the run page so it can be started by hand.",
-  "@pipelineRunSettingsAllowHelp": {
-    "description": "Help text under the allow-manual-run toggle"
+  "pipelineRunManagePipelines": "Manage pipelines",
+  "@pipelineRunManagePipelines": {
+    "description": "Button on the run launcher empty state that opens pipeline settings"
   },
   "pipelineRunSettingsConcurrencyTitle": "Concurrency",
   "@pipelineRunSettingsConcurrencyTitle": {
@@ -5408,7 +5394,7 @@
   },
   "pipelineRunSettingsMaxParallel": "Max parallel runs",
   "@pipelineRunSettingsMaxParallel": {
-    "description": "Label for the maximum number of runs of a template that may execute at once"
+    "description": "Label for the maximum number of runs of a pipeline that may execute at once"
   },
   "pipelineRunSettingsMaxParallelHelp": "Leave empty for unlimited. Extra runs wait in a queue and start as slots free up.",
   "@pipelineRunSettingsMaxParallelHelp": {
@@ -5432,7 +5418,7 @@
   },
   "pipelineRunSettingsNoInputs": "No inputs yet.",
   "@pipelineRunSettingsNoInputs": {
-    "description": "Shown when a template has no declared inputs in run settings"
+    "description": "Shown when a pipeline has no declared inputs in run settings"
   },
   "pipelineInputEditTitle": "Input field",
   "@pipelineInputEditTitle": {
@@ -5494,12 +5480,12 @@
   "@pipelineInputTypeSelect": {
     "description": "Input type: select from options"
   },
-  "pipelinesEmpty": "No pipeline runs yet",
-  "@pipelinesEmpty": {
+  "pipelineRunsEmpty": "No pipeline runs yet",
+  "@pipelineRunsEmpty": {
     "description": "Empty state message when no pipelines have been run"
   },
-  "pipelinesEmptyHint": "Click 'Run pipeline' to start one.",
-  "@pipelinesEmptyHint": {
+  "pipelineRunsEmptyHint": "Click 'Run pipeline' to start one.",
+  "@pipelineRunsEmptyHint": {
     "description": "Hint text in the empty pipelines state"
   },
   "pipelinesNoSteps": "No steps recorded yet",
@@ -5534,7 +5520,7 @@
   },
   "pipelineStatusQueued": "Queued",
   "@pipelineStatusQueued": {
-    "description": "Pipeline status: queued behind the template concurrency cap"
+    "description": "Pipeline status: queued behind the pipeline concurrency cap"
   },
   "pipelineStatusRunning": "Running",
   "@pipelineStatusRunning": {
@@ -5916,45 +5902,74 @@
   "@teamHasLeaderTooltip": {
     "description": "Tooltip on the leader indicator in the team roster"
   },
-  "pipelineTemplatesNav": "Pipeline templates",
-  "@pipelineTemplatesNav": {
-    "description": "Sidebar entry for the pipeline templates settings screen"
+  "pipelinesNav": "Pipelines",
+  "@pipelinesNav": {
+    "description": "Sidebar entry for the pipelines settings screen"
   },
-  "pipelineTemplatesTitle": "Pipeline templates",
-  "@pipelineTemplatesTitle": {
-    "description": "Title of the pipeline templates settings screen"
+  "pipelinesTitle": "Pipelines",
+  "@pipelinesTitle": {
+    "description": "Title of the pipelines settings screen"
   },
-  "pipelineTemplatesSubtitle": "Drag-and-drop editor for the pipelines that orchestrate your agents.",
-  "@pipelineTemplatesSubtitle": {
-    "description": "Subtitle of the pipeline templates settings screen"
+  "pipelinesSubtitle": "Drag-and-drop editor for the pipelines that orchestrate your agents.",
+  "@pipelinesSubtitle": {
+    "description": "Subtitle of the pipelines settings screen"
   },
-  "pipelineTemplatesNew": "New template",
-  "@pipelineTemplatesNew": {
-    "description": "Button label to create a new pipeline template"
+  "pipelinesNew": "New pipeline",
+  "@pipelinesNew": {
+    "description": "Button label to create a new pipeline"
   },
-  "pipelineTemplatesEmpty": "No pipeline templates yet. Create one to get started.",
-  "@pipelineTemplatesEmpty": {
-    "description": "Empty state for the pipeline templates list"
+  "pipelinesEmpty": "No pipelines yet. Create one to get started.",
+  "@pipelinesEmpty": {
+    "description": "Empty state for the pipelines list"
   },
-  "pipelineTemplateBuiltInBadge": "Built-in",
-  "@pipelineTemplateBuiltInBadge": {
-    "description": "Badge shown next to built-in templates"
+  "pipelineBuiltInBadge": "Built-in",
+  "@pipelineBuiltInBadge": {
+    "description": "Badge shown next to built-in pipelines"
   },
-  "pipelineTemplateDeleteConfirmTitle": "Delete template?",
-  "@pipelineTemplateDeleteConfirmTitle": {
-    "description": "Confirmation dialog title for deleting a template"
+  "pipelineDuplicate": "Duplicate",
+  "@pipelineDuplicate": {
+    "description": "Menu item and button that copies a pipeline into a new, editable one"
   },
-  "pipelineTemplateDeleteConfirmBody": "Delete pipeline template {name}? This cannot be undone.",
-  "@pipelineTemplateDeleteConfirmBody": {
-    "description": "Confirmation dialog body for deleting a template",
+  "pipelineCopyName": "{name} (copy)",
+  "@pipelineCopyName": {
+    "description": "Name given to the copy of a duplicated pipeline",
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
-  "pipelineTemplateEditorSubtitle": "Drag node types from the sidebar onto the canvas, then wire them together.",
-  "@pipelineTemplateEditorSubtitle": {
+  "pipelineMoreActions": "More actions",
+  "@pipelineMoreActions": {
+    "description": "Accessible name of the three-dots menu on a pipeline row"
+  },
+  "pipelineReadOnlyNotice": "Built-in pipelines are read-only. Duplicate this one to make changes.",
+  "@pipelineReadOnlyNotice": {
+    "description": "Notice above a built-in pipeline, which can be switched on or off but not edited"
+  },
+  "pipelineAlwaysOn": "Always on. Other features depend on this pipeline.",
+  "@pipelineAlwaysOn": {
+    "description": "Tooltip on the switch of a built-in pipeline that cannot be switched off"
+  },
+  "pipelineTriggerLabel": "Trigger",
+  "@pipelineTriggerLabel": {
+    "description": "Label of the picker that chooses which of a pipeline's triggers to show"
+  },
+  "pipelineDeleteConfirmTitle": "Delete pipeline?",
+  "@pipelineDeleteConfirmTitle": {
+    "description": "Confirmation dialog title for deleting a pipeline"
+  },
+  "pipelineDeleteConfirmBody": "Delete pipeline {name}? This cannot be undone.",
+  "@pipelineDeleteConfirmBody": {
+    "description": "Confirmation dialog body for deleting a pipeline",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pipelineEditorSubtitle": "Drag node types from the sidebar onto the canvas, then wire them together.",
+  "@pipelineEditorSubtitle": {
     "description": "Subtitle of the editor screen"
   },
   "unsavedChanges": "Unsaved changes",
@@ -5999,7 +6014,7 @@
   },
   "pipelineNewDefaultName": "New pipeline",
   "@pipelineNewDefaultName": {
-    "description": "Default name given to a newly created pipeline template"
+    "description": "Default name given to a newly created pipeline"
   },
   "nodeCategoryTriggers": "Triggers",
   "@nodeCategoryTriggers": {
@@ -6011,7 +6026,7 @@
   },
   "pipelineAddTrigger": "Add a trigger",
   "@pipelineAddTrigger": {
-    "description": "Placeholder tile shown on the pipeline editor canvas when the template has no triggers yet"
+    "description": "Placeholder tile shown on the pipeline editor canvas when the pipeline has no triggers yet"
   },
   "pipelineOnEvent": "On event",
   "@pipelineOnEvent": {
@@ -6021,13 +6036,143 @@
   "@nodeConfigTitle": {
     "description": "Header for the node configuration panel"
   },
-  "nodeConfigKind": "Kind",
-  "@nodeConfigKind": {
-    "description": "Form label for the node kind dropdown"
-  },
   "nodeConfigLabel": "Label",
   "@nodeConfigLabel": {
     "description": "Form label for the node display label"
+  },
+  "nodeSectionSubPipeline": "Sub-pipeline",
+  "@nodeSectionSubPipeline": {},
+  "nodeConfigCallPipeline": "Pipeline to run",
+  "@nodeConfigCallPipeline": {},
+  "nodeConfigCallPipelineHint": "Pick a pipeline…",
+  "@nodeConfigCallPipelineHint": {},
+  "nodeConfigCallPipelineMissing": "This step needs a pipeline to run.",
+  "@nodeConfigCallPipelineMissing": {},
+  "nodeConfigCallNoPipeline": "No pipeline picked",
+  "@nodeConfigCallNoPipeline": {},
+  "nodeConfigCallInputsHelp": "What the pipeline starts with. Write a value, or a placeholder in double braces to pass one from this run. A placeholder on its own passes the value unchanged, so a list stays a list. These win over input keys of the same name.",
+  "@nodeConfigCallInputsHelp": {},
+  "nodeConfigCallInputName": "Input name",
+  "@nodeConfigCallInputName": {},
+  "nodeConfigCallInputValue": "Value",
+  "@nodeConfigCallInputValue": {},
+  "nodeSectionTask": "Agent and prompt",
+  "@nodeSectionTask": {
+    "description": "Accordion section title in the pipeline node settings panel: the agent that runs the node and the prompt it gets"
+  },
+  "nodeSectionGoal": "Budget and contract",
+  "@nodeSectionGoal": {
+    "description": "Accordion section title in the pipeline node settings panel for a goal node: its spending budget, limits and completion contract"
+  },
+  "nodeSectionData": "Inputs and output",
+  "@nodeSectionData": {
+    "description": "Accordion section title in the pipeline node settings panel: the state keys the node reads and the key it writes"
+  },
+  "nodeSectionFlow": "When it runs",
+  "@nodeSectionFlow": {
+    "description": "Accordion section title in the pipeline node settings panel: what makes this node start (which incoming steps, which router branch)"
+  },
+  "nodeSectionFailure": "Timeout and retries",
+  "@nodeSectionFailure": {
+    "description": "Accordion section title in the pipeline node settings panel: time limit, retry attempts and whether the pipeline continues after a failure"
+  },
+  "nodeSectionOutputRules": "Output rules",
+  "@nodeSectionOutputRules": {
+    "description": "Accordion section title in the pipeline node settings panel: how the node's output is merged into state and the schema it must satisfy"
+  },
+  "nodeSectionRetention": "Retention",
+  "@nodeSectionRetention": {
+    "description": "Accordion section title in the pipeline node settings panel for the node that deletes old backups: how long backups are kept"
+  },
+  "nodeSectionFilter": "Filter",
+  "@nodeSectionFilter": {
+    "description": "Accordion section title (a noun) in the pipeline trigger settings panel: conditions that narrow which events start the pipeline"
+  },
+  "triggerSectionTiming": "Timing",
+  "@triggerSectionTiming": {
+    "description": "Accordion section title in the settings panel of a schedule trigger: when and how often the pipeline starts"
+  },
+  "triggerSectionEndpoint": "Endpoint",
+  "@triggerSectionEndpoint": {
+    "description": "Accordion section title in the settings panel of a webhook trigger: the URL path external systems call to start the pipeline"
+  },
+  "nodeSectionSetCount": "{count} set",
+  "@nodeSectionSetCount": {
+    "description": "Shown beside a collapsed section title: how many settings inside have a value. 'set' is a past participle (configured), not a collection",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nodeConfigStartWhen": "Start when",
+  "@nodeConfigStartWhen": {
+    "description": "Label of a dropdown choosing when a pipeline node starts; its options complete the sentence"
+  },
+  "nodeConfigStartWhenAny": "Any incoming step finishes",
+  "@nodeConfigStartWhenAny": {
+    "description": "Dropdown option completing 'Start when': the node starts each time any one of the steps connected into it finishes"
+  },
+  "nodeConfigStartWhenAll": "Every incoming step has finished",
+  "@nodeConfigStartWhenAll": {
+    "description": "Dropdown option completing 'Start when': the node waits until all steps connected into it have finished"
+  },
+  "nodeConfigRoomFromNode": "Opened by {node}",
+  "@nodeConfigRoomFromNode": {
+    "description": "Dropdown option in the pipeline node settings panel's Space field: the space that another node of this pipeline (named by its label) opens for the run",
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "nodeConfigRoomHint": "Pick a space…",
+  "@nodeConfigRoomHint": {
+    "description": "Placeholder of the Space dropdown in the pipeline node settings panel"
+  },
+  "nodeConfigRoomHelp": "Where this node's agents work: the space an Open conversation node opens for the run, or an existing space.",
+  "@nodeConfigRoomHelp": {
+    "description": "Help text under the Space dropdown in the pipeline node settings panel. 'Open conversation' is the name of a node type"
+  },
+  "nodeConfigRoomMissing": "This node needs a space. Add an Open conversation node before it, or pick an existing space.",
+  "@nodeConfigRoomMissing": {
+    "description": "Error under the Space dropdown in the pipeline node settings panel when no space is chosen. 'Open conversation' is the name of a node type"
+  },
+  "nodeSectionNotification": "Notification",
+  "@nodeSectionNotification": {
+    "description": "Accordion section title in the pipeline node settings panel of the node that sends a notification"
+  },
+  "nodeConfigNotifyTitle": "Title",
+  "@nodeConfigNotifyTitle": {
+    "description": "Field label: the headline of the notification a pipeline node sends"
+  },
+  "nodeConfigNotifyTitleHint": "Pipeline complete",
+  "@nodeConfigNotifyTitleHint": {
+    "description": "Placeholder showing the default headline of the notification a pipeline node sends"
+  },
+  "nodeConfigNotifyMessage": "Message",
+  "@nodeConfigNotifyMessage": {
+    "description": "Field label: the body text of the notification a pipeline node sends"
+  },
+  "nodeSectionLoop": "Loop",
+  "@nodeSectionLoop": {
+    "description": "Accordion section title (a noun) in the pipeline node settings panel of the node that runs once per item of a list"
+  },
+  "nodeConfigLoopList": "List to loop over",
+  "@nodeConfigLoopList": {
+    "description": "Field label: the name of the state key holding the list a loop node iterates"
+  },
+  "nodeConfigLoopListHelp": "The state key that holds the list. The node runs its agent once per item.",
+  "@nodeConfigLoopListHelp": {
+    "description": "Help under the 'List to loop over' field of a pipeline loop node"
+  },
+  "nodeConfigLoopItem": "Item name",
+  "@nodeConfigLoopItem": {
+    "description": "Field label: the placeholder name each list item gets inside the loop node's prompt"
+  },
+  "nodeConfigLoopItemHelp": "What each item is called in the prompt, as a double-brace placeholder. Leave empty to use item.",
+  "@nodeConfigLoopItemHelp": {
+    "description": "Help under the 'Item name' field of a pipeline loop node. The last word 'item' is a literal identifier and stays in English"
   },
   "nodeConfigAgent": "Agent",
   "@nodeConfigAgent": {
@@ -6114,6 +6259,108 @@
   "@nodeConfigOutputKey": {
     "description": "Form label for the output key field"
   },
+  "nodeConfigOutputKeyHelp": "Later steps read it as {reference}.",
+  "@nodeConfigOutputKeyHelp": {
+    "description": "Help under the output key field; reference is the key in double braces",
+    "placeholders": {"reference": {"type": "String", "example": "{{backup_path}}"}}
+  },
+  "variableInsert": "Insert a variable",
+  "@variableInsert": {
+    "description": "Tooltip of the button that opens the variable list in a pipeline field"
+  },
+  "variableNoMatch": "No variable matches",
+  "@variableNoMatch": {
+    "description": "Empty state of the variable list when the typed text matches nothing"
+  },
+  "variableSourceStep": "Step outputs",
+  "@variableSourceStep": {
+    "description": "Group heading: variables written by earlier pipeline steps"
+  },
+  "variableSourceInput": "Run inputs",
+  "@variableSourceInput": {
+    "description": "Group heading: variables a person fills in when running the pipeline by hand"
+  },
+  "variableSourceTrigger": "Trigger",
+  "@variableSourceTrigger": {
+    "description": "Group heading: variables sent by the pipeline trigger"
+  },
+  "variableSourceRun": "Every run",
+  "@variableSourceRun": {
+    "description": "Group heading: variables every pipeline run has"
+  },
+  "variableSourceLoop": "This loop",
+  "@variableSourceLoop": {
+    "description": "Group heading: the variable holding the current loop item"
+  },
+  "variableFromStep": "Written by the step {step}",
+  "@variableFromStep": {
+    "description": "Where a pipeline variable comes from: an earlier step",
+    "placeholders": {"step": {"type": "String", "example": "Back up workspace"}}
+  },
+  "variableFromTrigger": "Sent by the trigger {trigger}",
+  "@variableFromTrigger": {
+    "description": "Where a pipeline variable comes from: a named trigger",
+    "placeholders": {"trigger": {"type": "String", "example": "Schedule"}}
+  },
+  "variableFromTriggerAny": "Sent by the trigger",
+  "@variableFromTriggerAny": {
+    "description": "Where a pipeline variable comes from: whichever trigger started the run"
+  },
+  "variableFromInput": "The run input {input}, filled in for a manual run",
+  "@variableFromInput": {
+    "description": "Where a pipeline variable comes from: a declared run input",
+    "placeholders": {"input": {"type": "String", "example": "Repository"}}
+  },
+  "variableFromRun": "Set for every run",
+  "@variableFromRun": {
+    "description": "Where a pipeline variable comes from: the run itself"
+  },
+  "variableFromLoop": "The item this loop is working on",
+  "@variableFromLoop": {
+    "description": "Where a pipeline variable comes from: the loop step itself"
+  },
+  "variableMayBeMissing": "Not every run has it. It reads as empty when missing.",
+  "@variableMayBeMissing": {
+    "description": "Note on a pipeline variable that some runs do not provide"
+  },
+  "variableUnknown": "Nothing before this step provides it. It reads as empty.",
+  "@variableUnknown": {
+    "description": "Explains a variable reference that no trigger, input or earlier step provides"
+  },
+  "variableUnverified": "Not listed for this step. It reads as empty unless the trigger sends it.",
+  "@variableUnverified": {
+    "description": "Explains a variable reference that cannot be checked because the trigger payload is not known"
+  },
+  "variableNotUpstream": "The step {step} writes it, but does not run before this one. Connect that step upstream.",
+  "@variableNotUpstream": {
+    "description": "Explains a variable reference written by a step that is not upstream",
+    "placeholders": {"step": {"type": "String", "example": "Back up workspace"}}
+  },
+  "variableFieldWarning": "Not available here: {names}",
+  "@variableFieldWarning": {
+    "description": "Warning under a pipeline field listing the variable references that read nothing",
+    "placeholders": {"names": {"type": "String", "example": "{{ghost}}, {{late}}"}}
+  },
+  "variableTypeText": "Text",
+  "@variableTypeText": {
+    "description": "Type of a pipeline variable: a string"
+  },
+  "variableTypeNumber": "Number",
+  "@variableTypeNumber": {
+    "description": "Type of a pipeline variable: a number"
+  },
+  "variableTypeBoolean": "True or false",
+  "@variableTypeBoolean": {
+    "description": "Type of a pipeline variable: a boolean"
+  },
+  "variableTypeList": "List",
+  "@variableTypeList": {
+    "description": "Type of a pipeline variable: a list"
+  },
+  "variableTypeObject": "Object",
+  "@variableTypeObject": {
+    "description": "Type of a pipeline variable: a map of fields"
+  },
   "nodeConfigPrompt": "Prompt template",
   "@nodeConfigPrompt": {
     "description": "Form label for the prompt template field"
@@ -6129,10 +6376,6 @@
   "nodeConfigScriptHelp": "Runs with bash -c in the OS sandbox. GH_TOKEN and GITHUB_TOKEN hold a read-only token for the linked repository. Placeholders are quoted and substituted before execution.",
   "@nodeConfigScriptHelp": {
     "description": "Helper text for the bash script field"
-  },
-  "nodeConfigRouteKeys": "Route keys",
-  "@nodeConfigRouteKeys": {
-    "description": "Header for the per-edge route-key fields below the trigger chips"
   },
   "nodeConfigRouteKeyFrom": "Route key from {source}",
   "@nodeConfigRouteKeyFrom": {
@@ -6171,7 +6414,6 @@
   "triggerCatchUpRunOnce": "Run once",
   "triggerCatchUpSkip": "Skip",
   "syncHealthTitle": "Sync health",
-  "syncHealthNoConfigs": "No sync connections yet",
   "syncHealthNeverSynced": "Never synced",
   "syncOutcomeOk": "Synced",
   "syncOutcomeFailed": "Failed",
@@ -6643,6 +6885,46 @@
   "prTimelineSomeone": "Someone",
   "@prTimelineSomeone": {
     "description": "Activity feed: fallback actor name when the forge omitted the user"
+  },
+  "prHiddenCommentAbuse": "This comment was marked as abuse.",
+  "@prHiddenCommentAbuse": {
+    "description": "PR review: one-line stand-in for a comment hidden on GitHub with the reason \"abuse\""
+  },
+  "prHiddenCommentOffTopic": "This comment was marked as off-topic.",
+  "@prHiddenCommentOffTopic": {
+    "description": "PR review: one-line stand-in for a comment hidden on GitHub with the reason \"off-topic\""
+  },
+  "prHiddenCommentOutdated": "This comment was marked as outdated.",
+  "@prHiddenCommentOutdated": {
+    "description": "PR review: one-line stand-in for a comment hidden on GitHub with the reason \"outdated\""
+  },
+  "prHiddenCommentResolved": "This comment was marked as resolved.",
+  "@prHiddenCommentResolved": {
+    "description": "PR review: one-line stand-in for a comment hidden on GitHub with the reason \"resolved\""
+  },
+  "prHiddenCommentDuplicate": "This comment was marked as a duplicate.",
+  "@prHiddenCommentDuplicate": {
+    "description": "PR review: one-line stand-in for a comment hidden on GitHub with the reason \"duplicate\""
+  },
+  "prHiddenCommentSpam": "This comment was marked as spam.",
+  "@prHiddenCommentSpam": {
+    "description": "PR review: one-line stand-in for a comment hidden on GitHub with the reason \"spam\""
+  },
+  "prHiddenCommentLowQuality": "This comment was marked as low quality.",
+  "@prHiddenCommentLowQuality": {
+    "description": "PR review: one-line stand-in for a comment hidden on GitHub with the reason \"low quality\""
+  },
+  "prHiddenCommentOther": "This comment was marked as hidden.",
+  "@prHiddenCommentOther": {
+    "description": "PR review: one-line stand-in for a comment hidden on the forge with no reason given, or one the app has no name for"
+  },
+  "prHiddenCommentShow": "Show comment",
+  "@prHiddenCommentShow": {
+    "description": "PR review: button that opens a hidden comment"
+  },
+  "prHiddenCommentHide": "Hide comment",
+  "@prHiddenCommentHide": {
+    "description": "PR review: button that folds an opened hidden comment again"
   },
   "updatedAgo": "Updated {age}",
   "@updatedAgo": {
@@ -12241,7 +12523,6 @@
   "guardrailFamilyControl": "Secrets and workspace",
   "guardrailScopeFieldLabel": "Editing rules for",
   "guardrailScopeFieldDescription": "A narrower scope wins over a wider one. Rules set here apply on top of what is inherited.",
-  "guardrailSetHere": "Set here",
   "guardrailClearAllHere": "Clear all",
   "guardrailFamilyCommands": "Commands",
   "@guardrailFamilyCommands": {
@@ -12453,7 +12734,6 @@
   "rigsInstallHintLabel": "How to install it",
   "rigsStarting": "Starting",
   "rigsResidentMemory": "Resident memory",
-  "installedLabel": "Installed",
   "notInstalledLabel": "Not installed",
   "ssoOtherKindUnsaved": "{method} has unsaved changes",
   "@ssoOtherKindUnsaved": {
@@ -13624,7 +13904,7 @@
   "@backupScheduledLabel": {
     "description": "Heading of the Settings section listing each workspace's pipeline backups"
   },
-  "backupScheduledExplainer": "Copies saved by each workspace's backup pipeline. Set the schedule and retention in the pipeline's template.",
+  "backupScheduledExplainer": "Copies saved by each workspace's backup pipeline. Set the schedule and retention in that pipeline.",
   "@backupScheduledExplainer": {
     "description": "Explains where scheduled workspace backups come from and where to configure them"
   },
@@ -14206,14 +14486,6 @@
         "type": "String"
       }
     }
-  },
-  "settingsLinks": "Links",
-  "@settingsLinks": {
-    "description": "Settings → You → Links, and the dialog asking which workspace a repository link opens in"
-  },
-  "linksSettingsDescription": "Choose where links from outside Control Center open, such as a pull request opened from GitHub.",
-  "@linksSettingsDescription": {
-    "description": "Settings → You → Links, and the dialog asking which workspace a repository link opens in"
   },
   "repoLinkRememberedTitle": "Remembered workspaces",
   "@repoLinkRememberedTitle": {
@@ -16163,6 +16435,26 @@
   "@guardrailClassHostExecution": {
     "description": "Guardrail action class: running commands on the host outside any sandbox, at an agent's request"
   },
+  "guardrailClassControlPlaneWrite": "Change spaces, conversations and runs",
+  "@guardrailClassControlPlaneWrite": {
+    "description": "Guardrail action class: an agent creating or changing a part of Control Center itself, such as a space or a conversation"
+  },
+  "guardrailClassControlPlaneDelete": "Delete spaces, pipelines and runs",
+  "@guardrailClassControlPlaneDelete": {
+    "description": "Guardrail action class: an agent deleting a part of Control Center itself. A person is always asked"
+  },
+  "guardrailClassAutomationChange": "Change pipelines, triggers and schedules",
+  "@guardrailClassAutomationChange": {
+    "description": "Guardrail action class: an agent changing what runs automatically later. A person is always asked"
+  },
+  "guardrailClassRunStart": "Start runs in other spaces and pipelines",
+  "@guardrailClassRunStart": {
+    "description": "Guardrail action class: an agent starting a run that spends, such as a pipeline run or a conversation with another agent"
+  },
+  "guardrailAlwaysAsks": "Always asks a person",
+  "@guardrailAlwaysAsks": {
+    "description": "Badge on a guardrail action class that cannot be set to allow: a person answers every time"
+  },
   "environmentUrls": "URLs",
   "@environmentUrls": {
     "description": "Environment panel copy."
@@ -16946,22 +17238,6 @@
   "connectFactMode": "Sign-in apps",
   "@connectFactMode": {
     "description": "Summary fact label: which apps sign people in"
-  },
-  "connectFactHealth": "Status",
-  "@connectFactHealth": {
-    "description": "Summary fact label: Connect health"
-  },
-  "connectFactEpoch": "Configuration version",
-  "@connectFactEpoch": {
-    "description": "Summary fact label: Connect configuration epoch"
-  },
-  "connectHealthOff": "Not in use",
-  "@connectHealthOff": {
-    "description": "Connect status: not used"
-  },
-  "connectHealthOk": "Working",
-  "@connectHealthOk": {
-    "description": "Connect status: healthy"
   },
   "connectHealthDown": "Not working",
   "@connectHealthDown": {
@@ -19817,25 +20093,9 @@
   "@codeModeSubtitle": {
     "description": "Subtitle of the code mode settings page"
   },
-  "codeModeStatusLabel": "Status",
-  "@codeModeStatusLabel": {
-    "description": "Card heading: whether this server can run scripts and what runs get"
-  },
-  "codeModeFactAvailability": "On this server",
-  "@codeModeFactAvailability": {
-    "description": "Fact label: whether this server can run agents' scripts"
-  },
-  "codeModeAvailable": "Available",
-  "@codeModeAvailable": {
-    "description": "Fact value: this server can run agents' scripts"
-  },
   "codeModeUnavailable": "Unavailable",
   "@codeModeUnavailable": {
     "description": "Fact value: this server cannot run agents' scripts"
-  },
-  "codeModeFactRunner": "Runner",
-  "@codeModeFactRunner": {
-    "description": "Fact label: the version of the program that runs scripts"
   },
   "codeModeUnavailableNote": "This server can't run scripts, so agents here call their tools one at a time. The server says: {reason}",
   "@codeModeUnavailableNote": {
@@ -24631,14 +24891,6 @@
   "@reviewFindingReply": {
     "description": "Button label to reveal the inline reply composer on a review finding"
   },
-  "settingsUserGeneral": "General",
-  "@settingsUserGeneral": {
-    "description": "Settings sidebar entry under You: the page holding newsfeed and link preferences"
-  },
-  "settingsUserGeneralDescription": "Your newsfeed and where links from outside Control Center open.",
-  "@settingsUserGeneralDescription": {
-    "description": "Subtitle of Settings, You, General"
-  },
   "settingsLabs": "Labs",
   "@settingsLabs": {
     "description": "Settings sidebar entry under You: features that can be tried before they are finished"
@@ -24816,5 +25068,174 @@
   "settingsSearchClear": "Clear search",
   "@settingsSearchClear": {
     "description": "Tooltip and screen reader label of the button that empties the settings search field"
-  }
+  },
+  "scmMenuPull": "Pull",
+  "scmMenuPush": "Push",
+  "scmMenuFetch": "Fetch",
+  "scmMenuCommitStaged": "Commit staged",
+  "scmMenuCommitAll": "Commit all",
+  "scmMenuUndoLastCommit": "Undo last commit",
+  "scmMenuAmend": "Amend",
+  "scmMenuAmendStaged": "Amend staged",
+  "scmMenuAmendAll": "Amend all",
+  "scmMenuCopyPatch": "Copy as patch",
+  "scmMenuPullPush": "Pull, push",
+  "scmMenuSync": "Sync",
+  "scmMenuPullRebase": "Pull (rebase)",
+  "scmMenuFetchPrune": "Fetch (prune)",
+  "scmMenuBranch": "Branch",
+  "scmMenuMerge": "Merge…",
+  "scmMenuRebase": "Rebase…",
+  "scmMenuCreate": "Create…",
+  "scmMenuRename": "Rename…",
+  "scmMenuDelete": "Delete…",
+  "scmMenuDeleteRemote": "Delete remote…",
+  "scmMenuStash": "Stash",
+  "scmMenuStashUntracked": "Stash (include untracked)",
+  "scmMenuStashStaged": "Stash staged",
+  "scmMenuStashApplyLatest": "Apply latest",
+  "scmMenuStashApply": "Apply…",
+  "scmMenuStashPopLatest": "Pop latest",
+  "scmMenuStashPop": "Pop…",
+  "scmMenuStashDrop": "Drop…",
+  "scmMenuStashDropAll": "Drop all…",
+  "scmPickMergeBranch": "Select a branch to merge",
+  "scmPickRebaseBranch": "Select a branch to rebase onto",
+  "scmRenameBranchTitle": "Rename branch",
+  "scmPickDeleteBranch": "Select a branch to delete",
+  "scmPickDeleteRemoteBranch": "Select a remote branch to delete",
+  "scmCreateTagTitle": "Create tag",
+  "scmTagName": "Tag name",
+  "scmTagMessage": "Message (optional)",
+  "scmPickDeleteTag": "Select a tag to delete",
+  "scmPickDeleteRemoteTag": "Select a tag to delete on the remote",
+  "scmPickStashApply": "Select a stash to apply",
+  "scmPickStashPop": "Select a stash to pop",
+  "scmPickStashDrop": "Select a stash to drop",
+  "scmNoStashes": "No stashes",
+  "scmNothingToPick": "Nothing to choose from",
+  "scmDeleteUnmergedTitle": "Delete unmerged branch?",
+  "scmDeleteUnmergedBody": "⁨{branch}⁩ has commits that are on no other branch. Deleting it loses them.",
+  "@scmDeleteUnmergedBody": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "scmDeleteRemoteBranchTitle": "Delete branch on the remote?",
+  "scmDeleteRemoteBranchBody": "⁨{branch}⁩ is removed from the remote for everyone.",
+  "@scmDeleteRemoteBranchBody": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "scmDeleteRemoteTagTitle": "Delete tag on the remote?",
+  "scmDeleteRemoteTagBody": "⁨{tag}⁩ is removed from the remote for everyone.",
+  "@scmDeleteRemoteTagBody": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "scmDropStashTitle": "Drop stash?",
+  "scmDropStashBody": "The changes in this stash are lost.",
+  "scmDropAllStashesTitle": "Drop all stashes?",
+  "scmDropAllStashesBody": "The changes in every stash of this checkout are lost.",
+  "scmDrop": "Drop",
+  "scmPulled": "Pulled",
+  "scmUpToDate": "Already up to date",
+  "scmPullFailed": "Pull failed",
+  "scmFetched": "Fetched",
+  "scmCommitUndone": "Last commit undone",
+  "scmMerged": "Merged ⁨{ref}⁩",
+  "@scmMerged": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "scmRebased": "Rebased onto ⁨{ref}⁩",
+  "@scmRebased": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "scmBranchRenamed": "Renamed to ⁨{branch}⁩",
+  "@scmBranchRenamed": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "scmBranchDeleted": "Deleted ⁨{branch}⁩",
+  "@scmBranchDeleted": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "scmRemoteBranchDeleted": "Deleted ⁨{branch}⁩ on the remote",
+  "@scmRemoteBranchDeleted": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "scmTagCreated": "Created tag ⁨{tag}⁩",
+  "@scmTagCreated": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "scmTagDeleted": "Deleted tag ⁨{tag}⁩",
+  "@scmTagDeleted": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "scmRemoteTagDeleted": "Deleted tag ⁨{tag}⁩ on the remote",
+  "@scmRemoteTagDeleted": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "scmStashed": "Stashed",
+  "scmStashApplied": "Stash applied",
+  "scmStashDropped": "Stash dropped",
+  "scmStashesDropped": "All stashes dropped",
+  "scmStashConflict": "Applied with conflicts. Resolve them in the files. The stash was kept.",
+  "scmCommitMessageNeeded": "Enter a commit message first",
+  "scmNoPatch": "No changes to copy",
+  "scmActionFailed": "Git could not do that",
+  "scmRefusalNoWorktree": "This space has no checkout of the repository",
+  "scmRefusalDetached": "Check out a branch first",
+  "scmRefusalInvalidName": "That name is not valid",
+  "scmRefusalUnknownRef": "It no longer exists",
+  "scmRefusalExists": "That name is already taken",
+  "scmRefusalDirty": "Commit or discard changes first",
+  "scmRefusalConflict": "It would conflict, so nothing was changed",
+  "scmRefusalNothingToUndo": "There is no earlier commit to go back to",
+  "scmRefusalCurrentBranch": "Switch to another branch first",
+  "scmRefusalNotMerged": "The branch has unmerged commits",
+  "scmRefusalDefaultBranch": "The default branch cannot be deleted here",
+  "scmRefusalStackLayer": "This branch is part of the stack",
+  "scmRefusalNothingToStash": "No changes to stash",
+  "scmRefusalSharedStash": "Stashes are not available in this checkout",
+  "scmRefusalTooLarge": "The changes are too large to copy"
 }

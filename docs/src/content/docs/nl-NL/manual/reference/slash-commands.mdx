@@ -2,13 +2,13 @@
 title: Slash-commando’s
 description: Elk commando dat je in de composer kunt typen, wat het doet en waar het draait.
 slug: nl-NL/handleiding/referentie/slash-commandos
-sourceHash: 38430a6315b112c92a7806d1c28dff8a0285e363
+sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
 ---
 
 Commando’s die je in de composer van een ruimte typt. Ze vallen in drie groepen op basis van waar ze effect hebben, en dat verschil is belangrijk: een **lokaal** commando reist nooit als bericht mee, dus het verschijnt niet in het transcript en bereikt geen agent.
 
 | Waar het draait | Wat dat betekent                                                                    |
-| --------------- | ----------------------------------------------------------------------------------- |
+| ------------- | ---------------------------------------------------------------------------------- |
 | **Lokaal**      | Wordt in de client afgehandeld (of in een door de client gestarte serverop). Het commando reist nooit als bericht mee, dus geen enkele agent ziet het. |
 | **Zijdelings**  | Eén modelaanroep aan de serverkant over het gesprek. Het gesprek wordt niet gewijzigd. |
 | **Dispatch**    | Stelt een modus of richtlijn in voor de run die het bericht start.                   |
@@ -19,27 +19,21 @@ Commando’s die je in de composer van een ruimte typt. Ze vallen in drie groepe
 
 ### `/plan`
 
-**Lokaal → dispatch.** Zet planmodus aan voor het gesprek: een volledig alleen-lezen worktree en een tooloppervlak dat beperkt is tot `read`. De oplevering van de agent is een plan, geen bewerking. Een kale `/plan` zet alleen de modus om en reist nooit als bericht mee; met een prompt is de rest van de regel wat de run start.
+**Lokaal → dispatch.** Zet planmodus aan voor het gesprek: een volledig alleen-lezen worktree en een tooloppervlak dat beperkt is tot `read`. Een kale `/plan` zet alleen de modus om en reist nooit als bericht mee; met een prompt is de rest van de regel wat de run start.
 
 ### `/goal [flags] <objective>`
 
 **Dispatch.** Start een duurzaam doel: de agent werkt aan het doel in segmenten, over herstarts heen, tot de server verifieert dat het klaar is, een persoon het sluit, of het een limiet bereikt. Zie [Een doel nastreven](/nl-NL/handleiding/gidsen/doel-nastreven/).
 
-Als je `/goal` met tekst typt, opent eerst het **doelinterview** — een korte ronde die vraagt naar succescriteria die een beoordelaar zonder eigen oordeel kan vaststellen, de controles die moeten slagen, afbakening van het bereik en stopvoorwaarden, en daarna een aparte checker, nieuwe segmenten en het beantwoorden van zijn eigen vragen aanbiedt. Elke stap biedt *Overslaan en uitvoeren zoals geschreven*: het interview is een standaard, geen poort.
+Als je `/goal` typt met eerst tekst, opent het **doelinterview** — een korte ronde die vraagt naar succescriteria die een beoordelaar zonder eigen oordeel kan vaststellen, de controles die moeten slagen, de grenzen van het bereik en stopvoorwaarden, en daarna een aparte controleur, nieuwe segmenten en het beantwoorden van zijn eigen vragen aanbiedt. Elke stap biedt **Overslaan en uitvoeren zoals geschreven**.
 
-Vlaggen mogen overal in het bericht staan: `--budget <dollars>` (het budget van het doel, standaard 50), `--max <N>` (een segmentlimiet), `--days <N>` (een deadline), `--check "<command>"` (maximaal 5), `--checker <agent>`, `--fresh` en `--unattended wait|assume`. Een onbekende of herhaalde vlag wordt geweigerd en het concept blijft in het invoerveld. Een getal aan het begin van het doel is onderdeel van het doel. De secties `## Success criteria`, `## Boundaries`, `## Stop conditions` en `## Checks` worden het contract van het doel.
+Vlaggen mogen overal in het bericht staan: `--budget <dollars>` (het budget van het doel, standaard 50), `--max <N>` (een segmentlimiet), `--days <N>` (een deadline), `--check "<command>"` (maximaal 5), `--checker <agent>`, `--fresh` en `--unattended wait|assume`; [Een doel starten](/nl-NL/handleiding/gidsen/doel-nastreven/#een-doel-starten) legt uit wat elke vlag doet. Een onbekende of herhaalde vlag wordt geweigerd en het concept blijft in het invoerveld. De secties `## Success criteria`, `## Boundaries`, `## Stop conditions` en `## Checks` worden het contract van het doel.
 
-`/goal pause`, `/goal resume` en `/goal drop` zijn geen slash-commando’s. Pauzeren, hervatten en stoppen staan op de doelkaart in het paneel **Algemeen** van het gesprek en op de pagina van het doel (zijbalk → **Doelen**). Hervatten en het budget verhogen horen bij de persoon die het doel heeft gestart.
-
-:::note[Waarom het überhaupt onderbreekt]
-Een autonoom doel is de enige plek waar een vage opdracht echt duur is. De run werkt uren aan een doel waarvan niemand heeft gedefinieerd wat “klaar” is, en meldt daarna succes volgens zijn eigen maatstaven. Vijf vragen zijn goedkoper dan één nachtelijke run die stopte wanneer hij zelf vond dat het genoeg was.
-:::
+`/goal pause`, `/goal resume` en `/goal drop` zijn geen slash-commando’s. Pauzeren, hervatten en stoppen staan op de doelkaart in het paneel **Algemeen** van het gesprek en op het tabblad van het doel.
 
 ### `/loop [every <interval>] [flags] <prompt>`
 
 **Dispatch.** Maakt een schema dat de agent nu met de prompt wekt, en daarna opnieuw: elk interval (minimaal 60 seconden), of, zonder `every`, na een vertraging die de agent elke keer kiest (1 tot 60 minuten). `--max <N>` begrenst de runs, `--days <N>` beëindigt het (standaard 30 dagen), `--budget <dollars>` begrenst de uitgaven. Zie [Schema's en wekbeurten](/nl-NL/handleiding/gidsen/schemas-en-wekbeurten/).
-
-`/loop` start niet langer een doel, en een getal vooraan is geen aantal runs.
 
 ### `/schedule <when> [flags] <prompt>`
 
@@ -47,15 +41,13 @@ Een autonoom doel is de enige plek waar een vage opdracht echt duur is. De run w
 
 ### `/refine`
 
-**Dispatch.** Vraagt om een korte alleen-lezen review van het werk in het gesprek, die verbeteringen aan geheugen, beleid, agentnotities of skills kan voorstellen. Voorstellen wachten op de pagina **Verbeteringen** tot iemand ze accepteert. Hoogstens één review per gesprek elke 20 minuten.
+**Dispatch.** Vraagt om een korte alleen-lezen review van het werk in het gesprek, die verbeteringen aan geheugen, beleid, agentnotities of skills kan voorstellen. Voorstellen wachten op het tabblad **Verbeteringen** van [**Instellingen → Werkruimte → Geheugen**](/nl-NL/handleiding/gidsen/geheugen-beheren/#verbeteringen-beoordelen) tot iemand ze accepteert. Hoogstens één review per gesprek elke 20 minuten.
 
-`/goal`, `/loop`, `/schedule` en `/refine` werken alleen in een bericht dat je zelf typt; vanuit een agent, een pipeline of een wekbeurt is dezelfde tekst een gewoon bericht. Een `/goal`, `/loop` of `/schedule` die niet gelezen kan worden, houdt je concept vast, en een regel boven de tekst in de composer zegt wat er mis is.
+`/goal`, `/loop`, `/schedule` en `/refine` werken alleen in een bericht dat je zelf typt, op beide adapters; vanuit een agent, een pipeline of een wekbeurt is dezelfde tekst een gewoon bericht. Een `/goal`, `/loop` of `/schedule` die niet gelezen kan worden, houdt je concept vast, en een regel boven de tekst in de composer zegt wat er mis is.
 
 ### `/vibe [task]`
 
-**Dispatch.** Maakt van de sessie een **regisseur**: zijn eigen tools beperken zich tot `read` plus vijf worker-werkwoorden, en achtergrondworkers doen het bewerken. Zie [Achtergrondworkers sturen](/nl-NL/handleiding/gidsen/achtergrondworkers-sturen/).
-
-Workers overleven de modus nooit — bij het verlaten worden ze allemaal gestopt.
+**Dispatch. Alleen ingebouwde harness.** Maakt van de sessie een **regisseur**: zijn eigen tools beperken zich tot `read` plus vijf worker-werkwoorden, en achtergrondworkers doen het bewerken. Zie [Achtergrondworkers sturen](/nl-NL/handleiding/gidsen/achtergrondworkers-sturen/).
 
 ---
 
@@ -63,7 +55,7 @@ Workers overleven de modus nooit — bij het verlaten worden ze allemaal gestopt
 
 ### `/compact`
 
-**Lokaal → server.** Vouwt oudere geschiedenis samen tot een verankerde samenvatting en gaat verder op de gecomprimeerde context. Geen argument voor het model: het commando reist nooit als bericht mee, en de compressieronde neemt geen focusaanwijzing aan.
+**Lokaal → server.** Vouwt oudere geschiedenis samen tot een verankerde samenvatting en gaat verder op de gecomprimeerde context. Het neemt geen argument. Terwijl een agent nog werkt, wordt het geweigerd met „Er werkt nog een agent. Comprimeer wanneer de beurt is afgerond.“
 
 ### `/shake [target]`
 
@@ -75,8 +67,6 @@ Workers overleven de modus nooit — bij het verlaten worden ze allemaal gestopt
 | `images`      | Oude schermafbeeldingen, waarbij de tekst behouden blijft |
 | `all`         | Beide                             |
 
-Dit is de uitweg voor “mijn context is dik, maar ik wil geen samenvatting”.
-
 ### `/context [agent]`
 
 **Lokaal.** Opent de contextverkenner voor de agent van dit gesprek in een eigen
@@ -84,27 +74,13 @@ tabblad: elk segment en onderdeel van zijn contextvenster — systeemprompt, ski
 contextbestanden, toolschema’s, geschiedenis en afbeeldingen — met wat elk kost en
 de letterlijke inhoud erachter.
 
-Het tabblad is gekoppeld aan het paar (ruimte, agent), dus als je het twee keer
-uitvoert, wordt hetzelfde tabblad opnieuw gericht in plaats van kopieën van
-dezelfde uitsplitsing op te stapelen.
-
-In een ruimte met **meer dan één agent** opent een kale `/context` het venster dat de
-contextmeter in de koptekst uitleest — de agent die hier het laatst heeft gewerkt,
-degene wiens bericht onderaan het spoor staat — en het tabblad is gelabeld als
-`Context · <name>`, zodat duidelijk is van wie het is. Noem een andere naam om te wisselen: `/context qa` (de `@` is optioneel). Een getypte naam
-wordt exact opgelost, nooit fuzzy: twee agenten hebben twee verschillende vensters, dus een
-bijna-treffer die het andere venster zou openen, is een plausibel lijkend antwoord op een
-vraag die je niet hebt gesteld.
-
-Dezelfde verkenner zit achter de contextmeter-chip in de koptekst van de ruimte,
-die dezelfde agent volgt — het commando en de chip kunnen het nooit oneens zijn over
-wat “de context” hier betekent.
+In een ruimte met **meer dan één agent** opent een kale `/context` het venster dat de contextmeter in de koptekst uitleest — de agent die hier het laatst heeft gewerkt, degene wiens bericht onderaan het spoor staat — en het tabblad is gelabeld als `Context · <name>`, zodat duidelijk is van wie het is. Noem een andere naam om te wisselen: `/context qa` (de `@` is optioneel). Een getypte naam moet exact overeenkomen.
 
 ---
 
 ## Vragen stellen over het gesprek
 
-Deze kosten één modelaanroep en **veranderen het gesprek nooit**. De volgende echte beurt van de agent ziet precies wat hij toch al zou hebben gezien, en dat is de hele waarde van het vragen.
+Deze gebruiken één modelaanroep en **veranderen het gesprek nooit**.
 
 ### `/handoff [focus]`
 
@@ -113,10 +89,6 @@ Deze kosten één modelaanroep en **veranderen het gesprek nooit**. De volgende 
 ### `/btw <question>`
 
 **Zijdelings.** Beantwoordt een vraag over het werk tot nu toe zonder de vraag of het antwoord aan het transcript toe te voegen.
-
-:::note[Twee commando’s, één implementatie]
-Beide hebben dezelfde vorm — neem het gesprek zoals het ervoor staat, stel er één vraag over, en bewaar noch de vraag noch het antwoord. Eén keer geïmplementeerd zodat ze niet uiteen kunnen lopen in twee verschillende opvattingen over “de context tot nu toe”.
-:::
 
 ---
 
@@ -132,7 +104,7 @@ Beide hebben dezelfde vorm — neem het gesprek zoals het ervoor staat, stel er 
 
 ### `/dump`
 
-**Lokaal.** Kopieert het transcript naar het klembord als markdown, met toolaanroepen in inklapbare blokken. Redeneringen worden bewust weggelaten: een transcript dat in een bugrapport wordt geplakt, wordt door een mens gelezen.
+**Lokaal.** Kopieert het transcript als markdown naar het klembord, met toolaanroepen in inklapbare blokken. Redeneringen worden bewust weggelaten.
 
 ---
 
@@ -144,27 +116,30 @@ Beide hebben dezelfde vorm — neem het gesprek zoals het ervoor staat, stel er 
 
 ### `/skill:<name> [args]`
 
-**Dispatch.** Past een geïnstalleerde skill toe. Skills leven onder hun eigen voorvoegsel `skill:` zodat ze geen namespace delen met de ingebouwde — zonder dat zou een skill met de naam `plan` permanent onbereikbaar zijn.
+**Dispatch. Alleen ingebouwde harness.** Past een geïnstalleerde skill toe.
 
 ### `/<your-command> [args]`
 
-**Dispatch.** Elk markdown-bestand onder `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` of `.opencode/commands` in de repo. Een genest `foo/bar.md` is ook bereikbaar als `foo:bar`.
+**Dispatch. Alleen ingebouwde harness.** Elk markdown-bestand onder `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` of `.opencode/commands` in de repo. Een genest `foo/bar.md` is ook bereikbaar als `foo:bar`.
 
-Sjabloonverwerking: `$1`, `$@`, `$@[start:length]` en `$ARGUMENTS`. Frontmatter kan `description` instellen (autocomplete in de composer). `allowed-tools` en `model` worden uit het bestand geparseerd, maar een aanroep van een gebruikerscommando vervangt op dit moment alleen argumenten in de body — ze veranderen het model of het tooloppervlak van de run niet.
-
-Skills zijn alleen bereikbaar als `/skill:<name>`, dus een door de gebruiker geschreven commando botst nooit met een skill.
+Sjablonen: `$1`, `$@`, `$@[start:length]` en `$ARGUMENTS`; zonder plaatshouder worden de argumenten aan de hoofdtekst toegevoegd. De hoofdtekst van het commando vervangt je bericht; frontmatter zoals `allowed-tools` of `model` verandert het model of het toolvlak van de run niet. Repocommando’s verschijnen niet in de automatische aanvulling van de composer.
 
 ---
 
 ## Magische trefwoorden
 
-Geen commando’s. Een losstaand woord in kleine letters, waar dan ook in een prompt, hangt een verborgen instructie aan die beurt.
+Geen commando’s. Op de ingebouwde harness hangt een losstaand woord in kleine letters, waar dan ook in een prompt, een verborgen instructie aan die beurt.
 
 | Woord         | Effect                                                             |
 | ------------- | ------------------------------------------------------------------ |
 | `ultrathink`  | Maximale redeneerinspanning voor de beurt                          |
 | `orchestrate` | Delegeer onafhankelijk werk parallel en verifieer elke fase        |
 
-De matcher is bewust strikt op grenzen. `orchestrate,` komt overeen; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` en `orchestrate()` niet, en omheinde codeblokken, inline-fragmenten en XML-secties worden eerst gemaskeerd. Zonder dat zou het plakken van een stacktrace het gedrag van de agent veranderen.
+`orchestrate,` komt overeen; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` en `orchestrate()` niet, en woorden binnen omheinde codeblokken, inline code en XML-secties worden genegeerd.
 
----
+## Zie ook
+
+- [Chatten met een agent](/nl-NL/handleiding/gidsen/chatten-met-agent/)
+- [Planmodus gebruiken](/nl-NL/handleiding/gidsen/planmodus/)
+- [Een doel nastreven](/nl-NL/handleiding/gidsen/doel-nastreven/)
+- [Gespreksgeschiedenis](/nl-NL/handleiding/concepten/gespreksgeschiedenis/)

@@ -2,44 +2,33 @@
 title: Sikertelen teszt hibakeresése ügynökkel
 description: Állíttasson töréspontot egy ügynökkel, indítson hibakereső alatt, és olvasson ki egy valódi veremkeretet a print utasítások beszúrása helyett.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/sikertelen-teszt-hibakeresese
-sourceHash: 21948bc5ed504ad4cac22cbe6fb75ff116c45940
+sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
 ---
 
-Ez az útmutató megmutatja, hogyan vegye rá az ügynököt, hogy hibakeresőt használjon egy olyan hiba esetén, amelyet a print utasítások nem magyaráznak meg.
-
-A `debug` eszköz valódi Debug Adapter Protocol-munkamenetet vezet. Egy megállított keret egyszerre válaszol meg minden kérdést arról a pillanatról — minden lokális változót, minden hívót, és egy kifejezést a keret saját hatókörében kiértékelve —, míg egy print utasítás csak arra a kérdésre válaszol, amelyet futtatás előtt gondolt feltenni.
+A `debug` eszköz valódi Debug Adapter Protocol-munkamenetet vezet. Egy megállított keret megmutatja az összes helyi változót és minden hívót, az ügynök pedig kifejezést értékelhet ki a keret saját hatókörében, míg egy print utasítás csak arra a kérdésre válaszol, amelyet futtatás előtt eszébe jutott feltenni.
 
 ## Mielőtt elkezdené
 
-Az eszköz a felszínen marad, hogy az ügynök megkérdezhesse, miért nem használható semmi, ahelyett hogy találgatna. Egy adapter valójában csak akkor tud elindulni, ha **mindkettő** teljesül az alábbiak közül:
-
-- van egy projektjelölő a checkoutban, és
-- feloldható az adapter binárisa.
-
-Kérje meg az ügynököt, hogy ellenőrizze:
+Az adapter csak akkor indul el, ha a munkapéldányban megvan a projektjelölő **és** feloldható az adapter binárisa. Kérje meg az ügynököt, hogy ellenőrizze:
 
 ```
 debug(op: "adapters")
 ```
 
-Azt válaszolja, amit talált, vagy elmagyarázza, hogy egy adapterhez mindkét félre szükség van.
+Azzal válaszol, amit talált, vagy megmagyarázza, melyik fél hiányzik.
 
 | Nyelv          | Adapter                      | Jelölő                                          | Telepítés                          |
-| -------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
+| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
 | Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                   | Az SDK-val érkezik — nincs teendő  |
 | Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
 | Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Az LLVM-mel érkezik                |
 | Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-:::note[A Python a projekt saját interpreterét választja, ha a futtatás homokozóban van]
-Homokozóban futtatott munkamenetben a `debugpy` előbb a `.venv/bin`, illetve a `venv/bin` könyvtárban keresendő, és csak utána a `$PATH`-ban. A `$PATH`-ból induló python egy másik környezet, és ha a rossz környezetből csatlakozik, az úgy hibázik, hogy inkább hibás kódnak látszik, mintsem rossz interpreternek. Homokozó nélküli futtatásnál csak a `$PATH` használatos, így egy repó nem választhatja ki, melyik interpreter fusson a szerver gépén.
-:::
+Sandboxolt futtatásnál a `debugpy` keresése a projekt `.venv/bin` vagy `venv/bin` könyvtárában történik, a `$PATH` előtt; sandbox nélkül csak a `$PATH`-on.
 
 ## Először állítsa be a töréspontot, majd indítson
 
-A sorrend számít, és az eszköz kikényszeríti: a töréspontok **egy munkamenet létrejötte előtt** is beállíthatók, mert a protokoll ezt a sorrendet írja elő.
-
-Kérjen az ügynöktől valami ilyesmit:
+A töréspontok a munkamenet léte **előtt** is beállíthatók. Kérje meg az ügynököt valami ilyesmire:
 
 > A `compute` függvény a `bin/main.dart`-ban rossz értéket ad vissza. Állítson töréspontot arra a sorra, amely a `product` értékét adja, indítsa el hibakereső alatt, és mondja meg, mennyi valójában `a` és `b`.
 
@@ -80,23 +69,13 @@ debug(op: "variables", reference: 12)
   product (int) = 42
 ```
 
-Egy gyermekekkel rendelkező objektum `[expand: reference N]`-t jelent — de csak akkor, ha valóban van mögötte valami, így az ügynök soha nem kap olyan kibontást, amelyet nem tud használni.
-
-Bármihez, ami lokálisként nem látható:
+A gyermekekkel rendelkező objektum `[expand: reference N]` jelzést ad. Ha valami nem látható lokális változóként:
 
 ```
 debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
 ```
 
-## Léptetés
-
-| Amit szeretne            | Művelet     |
-| ------------------------ | ----------- |
-| Futtatás a következő megállásig | `continue`  |
-| Következő sor, ugyanabban a keretben | `step_over` |
-| Belépés a hívásba        | `step_in`   |
-| Kilépés a hívóhoz        | `step_out`  |
-| Egy futó program megállítása | `pause`     |
+A továbblépéshez az ügynök a `continue`, `step_over`, `step_in`, `step_out` vagy `pause` parancsot használja.
 
 ## Csatlakozás egy már futó folyamathoz
 
@@ -106,7 +85,7 @@ Egy beragadt folyamathoz, nem egy éppen indítotthoz:
 debug(op: "attach", port: 5858)
 ```
 
-A portnak a futtatás saját továbbított portjai közül kell lennie. Minden más portot a rendszer indulás előtt visszautasít, így egy ügynök nem csatlakozhat a szerver gépén valaki más folyamatához.
+A portnak a futtatás saját továbbított portjai közül kell lennie; minden más portot elutasítunk.
 
 ## Befejezés
 
@@ -114,18 +93,15 @@ A portnak a futtatás saját továbbított portjai közül kell lennie. Minden m
 debug(op: "terminate")
 ```
 
-Mindig fejezze be a munkamenetet. Egy hibakereső adapter birtokol egy **megállított folyamatot**, amely mindent fog, amit az a folyamat fog — egy portot, egy zárat, egy adatbázis-kapcsolatot.
+Mindig zárja le a munkamenetet: a megállított folyamat megtart mindent, amit birtokol, például egy portot, zárat vagy adatbázis-kapcsolatot. A munkamenet 30 perc után vagy a szerver leállításakor magától véget ér, és beszélgetésenként egy van belőle: a második `launch` addig el lesz utasítva, amíg az első véget nem ér.
 
-:::note[Nem tud kicsúszni az Ön kezei közül]
-Minden munkamenetnek kemény TTL-je van (30 perc), amelyet nem tud meghosszabbítani, beszélgetésenként pontosan egy létezik, és minden lebontásra kerül, amikor a szerver leáll. Homokozóban futó munkamenet legfeljebb ennyi ideig tartja meg homokozóját a körök között. Egy második `launch` visszautasításra kerül ahelyett, hogy lecserélné az elsőt: az az ügynök, amely úgy indít egyet, hogy nem fejezte be a másikat, szinte biztosan elveszítette az elsőt.
-:::
+A kimenet korlátos: hatókörönként 50 gyermek, értékenként 400 karakter és 30 veremkeret.
 
-## Korlátozott kimenet
+## Kapcsolódó fogalmak
 
-Egy `variables`-kibontás egy mély objektumgráfon természeténél fogva korlátlan — egyetlen Flutter widget eléri a teljes elemfát. A hatókörönkénti gyermekek száma legfeljebb 50, az értékek legfeljebb 400 karakter, a veremkeretek pedig legfeljebb 30. Az olyan eszközeredmény, amely megtölti a kontextusablakot, az az eszköz, amely véget vet annak a futásnak, amelyet segített.
+- [Kódintelligencia](/hu-HU/kezikonyv/fogalmak/kodintelligencia/)
 
-## Kapcsolódó
+## Kapcsolódó útmutatók
 
-- [Kódintelligencia](/hu-HU/kezikonyv/fogalmak/kodintelligencia/) — miért válaszol mást egy hibakereső, egy fordító és egy illesztő
-- [Beépített ügynökeszközök](/hu-HU/kezikonyv/referencia/ugynokeszkozok/) — minden `debug` művelet és argumentum
-- [Ügynök diagnosztizálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-diagnosztizalasa/) — amikor a probléma az ügynök, nem a kód
+- [Ügynök diagnosztizálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-diagnosztizalasa/)
+- [Beépített ügynökeszközök](/hu-HU/kezikonyv/referencia/ugynokeszkozok/#debug--hibakereső-vezérlése): minden `debug` művelet és argumentum

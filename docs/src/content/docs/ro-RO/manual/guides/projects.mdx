@@ -2,7 +2,7 @@
 title: Organizează munca cu proiecte
 description: Grupează tichete în proiecte din bara laterală, urmărește progresul și arhivează un proiect când este gata.
 slug: ro-RO/manual/ghiduri-practice/proiecte
-sourceHash: 394b9c3be7489ad1a8ad1dd2d5d1156952e7e7d0
+sourceHash: 126dec989df9b961be7f4f9fe3112b75c1e707ec
 ---
 
 Un proiect este o grupare de tichete limitată la spațiul de lucru, în jurul unui
@@ -33,13 +33,7 @@ Selectorul din panoul de proprietăți oferă și **Proiect nou**, așa că poț
 încadra un tichet într-un proiect pe care îl creezi pe loc. **Fără proiect**
 golește câmpul.
 
-Un tichet aparține cel mult unui proiect.
-
-:::note[Proiectul nu este o acțiune în bloc]
-Bara flotantă care apare când selectezi mai multe tichete acoperă starea,
-prioritatea, asignatul, etichetele și ștergerea. Nu are un cip pentru proiect,
-așa că încadrarea mai multor tichete se face pe rând.
-:::
+Un tichet aparține cel mult unui proiect. Bara pentru mai multe tichete selectate nu are acțiune de proiect, așa că încadrează-le pe rând.
 
 Poți porni și din proiect: **Tichet nou** în prezentarea generală a proiectului
 creează un tichet și îl încadrează acolo.
@@ -49,26 +43,11 @@ creează un tichet și îl încadrează acolo.
 Deschide un proiect din rândul lui din bara laterală sau mergi la
 `/workspaces/<workspace-id>/projects/<project-id>`.
 
-Prezentarea generală afișează glifa și numele proiectului, o insignă de stare,
-descrierea și o bară de progres cu câte sunt gata din total. Dedesubt,
-tichetele proiectului sunt grupate după stare.
-
-Nu agregă nimic altceva — nu există o defalcare pe asignat și nicio repartizare
-pe priorități. Pentru acestea, filtrează în schimb lista principală de tichete.
+Prezentarea generală arată o bară de progres finalizate din total și tichetele proiectului grupate după stare. Pentru defalcări pe responsabil sau pe prioritate, filtrează în schimb lista principală de tichete.
 
 ## Schimbă starea unui proiect
 
-Proiectele au trei stări:
-
-| Stare         | Semnificație               |
-| ------------- | -------------------------- |
-| **Activ**     | Munca este în curs         |
-| **Finalizat** | Toată munca este terminată |
-| **Arhivat**   | Referință istorică         |
-
-Folosește meniul **⋯** din antetul proiectului. El oferă **Editează proiectul**,
-**Marchează finalizat** / **Marchează activ**, **Arhivează** / **Restaurează**
-și **Șterge proiectul**.
+Folosește meniul **⋯** din antetul proiectului ca să **Marchează finalizat** / **Marchează activ**, **Arhivează** / **Restaurează**, **Editează proiectul** sau **Șterge proiectul**. Ștergerea unui proiect păstrează tichetele și le scoate din proiect.
 
 Arhivarea ascunde proiectul din lista din bara laterală și din selectoarele de
 tichete. Este reversibilă — **Restaurează** readuce proiectul în stare activă —
@@ -76,16 +55,9 @@ dar proiectul este accesibil doar prin URL cât timp este arhivat.
 
 ## Proiecte create pentru tine
 
-Aprobarea unei orchestrări creează un proiect și încadrează tichetul părinte
-sub el, alături de tot ce ai încadrat manual. Elementele de lucru generate sunt
-pași de pipeline, nu rânduri de tichet, așa că nu apar pe tabla proiectului.
-Aceasta este singura cale automatizată: niciun nod de pipeline nu creează
-tichete, așa că un pipeline nu poate popula un proiect. Vezi
-[Rulează o orchestrare](/ro-RO/manual/ghiduri-practice/ruleaza-orchestrare/).
+Aprobarea unei orchestrări creează un proiect și încadrează tichetul părinte sub el. Elementele de lucru generate sunt pași de pipeline, nu tichete, așa că nu apar pe tabla proiectului. Vezi [Rulează o orchestrare](/ro-RO/manual/ghiduri-practice/ruleaza-orchestrare/).
 
-:::note[Proiectele sunt o suprafață pentru operator]
-Creează, listează, actualizează și șterge proiecte în aplicație. Agenții nu au
-instrumente pentru proiecte.
+Agenții nu au instrumente pentru proiecte; proiectele se administrează în aplicație.
 
 ## Ghiduri conexe
 

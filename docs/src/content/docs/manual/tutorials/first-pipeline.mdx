@@ -1,96 +1,72 @@
 ---
 title: Build your first pipeline
-description: Create a pipeline template, configure its step, allow manual runs and start one.
+description: Create a pipeline, give it a room and an agent step, and start a run.
 ---
 
 ## What you will build
 
 By the end of this tutorial, you will have:
 
-- A saved pipeline template that dispatches an agent with a prompt
-- Manual runs enabled on it, so it can be started by hand
-- One completed run, with the step's input and output visible
+- A saved pipeline that opens a conversation on one of your repositories and dispatches an agent into it
+- One completed run, with the agent's work visible step by step
 
-Prerequisites: [Dispatch your first agent](/manual/tutorials/first-agent/) completed, so you have an agent with an adapter and a model.
+Prerequisites: [Dispatch your first agent](/manual/tutorials/first-agent/) completed, so you have an agent with an adapter and a model, and a repository linked to the workspace.
 
-A pipeline is a DAG of steps. Templates define the graph; runs are executions. For the model behind it, read [Pipelines and automation](/manual/concepts/pipelines/); for the full step vocabulary, [Pipeline step kinds](/manual/reference/pipeline-steps/).
+## Step 1: Create a pipeline
 
-## Step 1: Create a template
+1. Go to **Settings → Workspace → Pipelines**
+2. Click **New pipeline**
+3. Press **Rename** (the pencil beside the title) and name it `code_quality_check`
 
-1. Go to **Settings → Workspace → Pipeline templates**
-2. Click **New template**
+**Checkpoint.** The canvas holds one **Manual run** trigger. It is already enabled, so the pipeline can be started by hand.
 
-The editor opens on a seeded skeleton named **New pipeline** (id `pipeline_N`).
-Click the title in the header and rename it — for this tutorial,
-`code_quality_check` is a good name. There is no id dialog and no description
-field.
+## Step 2: Open a conversation
 
-The canvas is not blank. A new template comes pre-wired as **Trigger → Step →
-terminal**, where "Step" is a prompt-agent node and the terminal is an
-invisible sentinel that the editor rewires to every reachable sink.
+Agent steps work in a room the run opens first.
 
-You configure the Step that is already there.
+1. Drag **Open conversation** from the **Node library** onto the canvas
+2. Drag from the output port on the right edge of **Manual run** onto the new node
+3. Select **Open conversation** and, under **Repositories to clone**, pick your repository and type its default branch, such as `main`, in **Branch (default)**
 
-## Step 2: Configure the step
+**Checkpoint.** A wire runs from **Manual run** to **Open conversation**.
 
-1. Click the **Step** node on the canvas
-2. In the **Node config** panel on the right, set:
+## Step 3: Add the agent step
+
+1. Drag **Custom prompt** onto the canvas
+2. Drag from the output port of **Open conversation** onto it
+3. Select **Custom prompt** and set:
    - **Agent**: your agent from the previous tutorial
-   - **Prompt template**: "Review the code on the current branch for quality issues. List what you find."
-3. Leave **Triggers from** alone — the node is already wired to fire after Trigger
+   - **Prompt template**: "Review the code in this repository for quality issues. List what you find."
 
-## Step 3: Save
+**Checkpoint.** The node's **Space** field reads **Opened by Open conversation**.
+
+## Step 4: Save
 
 Press **Save** in the editor header.
 
-**Checkpoint.** The "Unsaved changes" caption clears.
-
-## Step 4: Allow manual runs
-
-1. Click the dashed **Add a trigger** tile on the canvas (or drag **Manual run**
-   from the Triggers section of the node library) and pick **Manual run**.
-2. Select that node. In the inspector on the right, turn on **Enabled** —
-   "Show on the run page and start by hand."
-
-This is not optional and it is easy to miss. A new template is created with **no trigger row at all**, so until you turn this on the run page will not list it and there is nothing to start. The switch writes the trigger immediately; it does not wait for another save.
-
-The same switch is behind **Manual run** in the editor header, where it sits alongside the template's declared inputs.
+**Checkpoint.** The **Unsaved changes** caption clears.
 
 ## Step 5: Run it
 
 1. Click **Pipelines** in the sidebar
 2. Click **Run pipeline** in the header
 3. Pick `code_quality_check` in the left rail
-4. Click **Run pipeline** on the form — your template declares no inputs, so there is nothing to fill in
+4. Click **Run pipeline** on the form — your pipeline declares no inputs, so there is nothing to fill in
 
 **Checkpoint.** A toast confirms the run started and Control Center opens the run detail.
 
-The engine creates the run record, completes the trigger, schedules the step, dispatches the agent and completes the run when the terminal's incoming branch finishes.
+## Step 6: Watch the agent
 
-## Step 6: Inspect the result
+Click the **Custom prompt** step on the graph to open its panel:
 
-Click the step in the run to open its detail panel:
+- **Agent activity** shows the agent's run, with a live transcript of what it reads and writes
+- **Output** holds what it submitted once it finishes
 
-- **Started** and **Finished** timestamps and **Duration**
-- **Input**: the state passed into the step
-- **Output**: what it produced — here, the agent's response
-- **Agent activity**, with a link through to the conversation the step drove
-
-**Checkpoint.** The step reads completed and its output holds the agent's review.
-
-## Adding more steps
-
-Nodes are added by dragging an entry from the node library on the left onto
-the canvas, or by pressing **Add step** (`+`) just past a node. Drag from a
-node's output port onto another node to connect them, or select the new node
-and tick its upstream step under **Triggers from**.
-
-The terminal node is not drawn and cannot be selected. The editor rewires it
-to every reachable sink, so a node you add after the seeded Step still runs.
+**Checkpoint.** Every step reads completed and the step's output holds the agent's review.
 
 ## Recap
 
-You created a template, configured the prompt-agent node it was seeded with, saved it, made it manually runnable, started a run and read the step's input and output.
+You created a pipeline, gave it a room on your repository, added an agent step, saved it, started a run and watched the agent work.
 
 Pipelines get much larger than this — conditional routers, parallel branches, join nodes, for-each fan-out, human gates — but the shape never changes: steps in a DAG, passing state.
 

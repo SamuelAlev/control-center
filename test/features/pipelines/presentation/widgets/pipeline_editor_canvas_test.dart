@@ -1,3 +1,4 @@
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
@@ -5,7 +6,6 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.da
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_trigger.dart';
 import 'package:cc_domain/features/pipelines/domain/services/node_type_library.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_library_sidebar.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_canvas_background.dart';
@@ -14,6 +14,7 @@ import 'package:control_center/features/pipelines/presentation/widgets/pipeline_
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_drop_picker.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_geometry.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_node_tile.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/pipeline_node_subtitle.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_quick_insert.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/template_node_title.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -49,7 +50,7 @@ PipelineStepDefinition _step({
 
 PipelineDefinition _definition(List<PipelineStepDefinition> steps) {
   return PipelineDefinition(
-    templateId: 'tmpl-editor',
+    pipelineId: 'tmpl-editor',
     workspaceId: 'ws-test',
     name: 'Editor Pipeline',
     steps: steps,
@@ -64,7 +65,7 @@ PipelineTrigger _trigger({
   return PipelineTrigger(
     id: id,
     eventType: eventType,
-    templateId: 'tmpl-editor',
+    pipelineId: 'tmpl-editor',
     workspaceId: 'ws-test',
     enabled: enabled,
   );
@@ -221,6 +222,67 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
   }
 
+  testWidgets('a sub-pipeline node is stacked and names what it runs', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testWrap(
+        PipelineNameScope(
+          names: const {'child': 'Review one PR'},
+          child: PipelineEditorCanvas(
+            definition: PipelineDefinition(
+              pipelineId: 't',
+              workspaceId: 'ws',
+              name: 'Parent',
+              steps: [
+                PipelineStepDefinition(
+                  id: 'call',
+                  kind: StepKind.listen,
+                  bodyKey: 'flow.callPipeline',
+                  config: const PipelineNodeConfig(
+                    label: 'Review',
+                    extras: {'pipelineId': 'child'},
+                  ),
+                ),
+                PipelineStepDefinition(
+                  id: 'empty',
+                  kind: StepKind.listen,
+                  bodyKey: 'flow.callPipeline',
+                  config: const PipelineNodeConfig(label: 'Unset'),
+                  x: 300,
+                ),
+              ],
+            ),
+            selectedStepId: null,
+            selectedTriggerId: null,
+            library: defaultNodeTypeLibrary(),
+            triggers: const [],
+            onSelect: (_) {},
+            onSelectTrigger: (_) {},
+            onAddTrigger: (_, [_]) {},
+            onDeleteTrigger: (_) {},
+            onDropNodeType: (_, _) {},
+            onMoveNode: (_, _) {},
+            onConnect: (_, _) {},
+            onDisconnect: (_, _) {},
+            onInsertLinked: (_, _, _) {},
+            onDeleteStep: (_) {},
+            onTidy: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Review one PR'), findsOneWidget);
+    expect(find.text('No pipeline picked'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<GraphNodeCard>(find.byType(GraphNodeCard))
+          .map((c) => c.stacked),
+      everyElement(isTrue),
+    );
+  });
+
   group('scene identity', () {
     testWidgets('reordering the definition keeps each tile with its node', (
       tester,
@@ -256,6 +318,36 @@ void main() {
       expect(find.text('Later'), findsOneWidget);
       expect(find.text('end'), findsNothing);
       expect(find.byType(PipelineEditorGhostTriggerTile), findsOneWidget);
+    });
+
+    testWidgets('every step shows its input port at rest, on its left edge', (
+      tester,
+    ) async {
+      await pumpEditor(tester, definition: _graph());
+
+      final ports = tester.widgetList<PipelineEditorInputPort>(
+        find.byType(PipelineEditorInputPort),
+      );
+      expect(ports, hasLength(3));
+      expect(ports.map((port) => port.emphasized), everyElement(isFalse));
+
+      final card = tester.getRect(
+        find.ancestor(
+          of: find.text('Review'),
+          matching: find.byType(GraphNodeCard),
+        ),
+      );
+      final port = tester.getCenter(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Review'),
+            matching: find.byType(PipelineEditorNodeTile),
+          ),
+          matching: find.byType(PipelineEditorInputPort),
+        ),
+      );
+      expect(port.dx, moreOrLessEquals(card.left, epsilon: 0.5));
+      expect(port.dy, moreOrLessEquals(card.center.dy, epsilon: 0.5));
     });
 
     testWidgets('tap selects a node', (tester) async {
@@ -386,6 +478,95 @@ void main() {
         find.byKey(const ValueKey('pipeline-trigger-t-sched')),
       );
       expect(schedule.dy - manual.dy, closeTo(200, 1));
+    });
+
+    testWidgets('dragging a trigger past the origin moves only that trigger', (
+      tester,
+    ) async {
+      Offset? moved;
+      await pumpEditor(
+        tester,
+        definition: _twoStartGraph(),
+        triggers: [
+          _trigger(id: 't-sched', eventType: PipelineTrigger.scheduleEventType),
+          _trigger(id: 't-manual', eventType: PipelineTrigger.manualEventType),
+        ],
+        onMoveNode: (_, position) => moved = position,
+      );
+
+      final manual = find.byKey(const ValueKey('pipeline-trigger-t-manual'));
+      final schedule = find.byKey(const ValueKey('pipeline-trigger-t-sched'));
+      final work = find.text('Review');
+      final manualBefore = tester.getTopLeft(manual);
+      final workBefore = tester.getTopLeft(work);
+      final scheduleBefore = tester.getTopLeft(schedule);
+
+      // Up and left of every other node, so the scene origin has to move.
+      final gesture = await tester.startGesture(
+        scheduleBefore + const Offset(60, 36),
+      );
+      await tester.pump();
+      await gesture.moveBy(const Offset(-30, -30));
+      await tester.pump();
+      await gesture.moveBy(const Offset(-130, -370));
+      await tester.pump();
+
+      expect(tester.getTopLeft(manual), manualBefore);
+      expect(tester.getTopLeft(work), workBefore);
+      final live = tester.getTopLeft(schedule) - scheduleBefore;
+      expect(live.dx, lessThan(-100));
+      expect(live.dy, lessThan(-300));
+
+      await gesture.up();
+      await tester.pump();
+
+      expect(moved, isNotNull);
+      expect(moved!.dx, lessThan(0));
+      expect(moved!.dy, lessThan(0));
+      expect(tester.getTopLeft(manual), manualBefore);
+      expect(tester.getTopLeft(work), workBefore);
+
+      // And back: the origin shrinking again must not slide the others.
+      final back = await tester.startGesture(
+        tester.getTopLeft(schedule) + const Offset(60, 36),
+      );
+      await tester.pump();
+      await back.moveBy(const Offset(30, 30));
+      await tester.pump();
+      await back.moveBy(const Offset(200, 420));
+      await tester.pump();
+      expect(tester.getTopLeft(manual), manualBefore);
+      expect(tester.getTopLeft(work), workBefore);
+      await back.up();
+      await tester.pump();
+      expect(tester.getTopLeft(manual), manualBefore);
+      expect(tester.getTopLeft(work), workBefore);
+    });
+
+    testWidgets('a node added above the origin leaves the others in place', (
+      tester,
+    ) async {
+      await pumpEditor(tester, definition: _graph());
+      final work = find.text('Review');
+      final before = tester.getTopLeft(work);
+
+      await pumpEditor(
+        tester,
+        definition: _definition([
+          ..._graph().steps,
+          _step(
+            id: 'early',
+            kind: StepKind.listen,
+            bodyKey: BuiltInBodyKeys.bashScript,
+            label: 'Early',
+            x: -320,
+            y: -160,
+          ),
+        ]),
+      );
+
+      expect(find.text('Early'), findsOneWidget);
+      expect(tester.getTopLeft(work), before);
     });
 
     testWidgets('dragging a trigger port connects only that start', (
@@ -557,7 +738,10 @@ void main() {
           height: 800,
           child: Row(
             children: [
-              SizedBox(width: 280, child: NodeLibrarySidebar(library: library)),
+              SizedBox(
+                width: 280,
+                child: NodeLibrarySidebar(library: library, onBack: () {}),
+              ),
               Expanded(child: canvas),
             ],
           ),

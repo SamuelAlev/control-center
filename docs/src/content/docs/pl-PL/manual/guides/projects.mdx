@@ -2,7 +2,7 @@
 title: Organizuj pracę w projektach
 description: Grupuj zgłoszenia w projekty z paska bocznego, śledź postępy i archiwizuj projekt, gdy zostanie ukończony.
 slug: pl-PL/podrecznik/poradniki/projekty
-sourceHash: 394b9c3be7489ad1a8ad1dd2d5d1156952e7e7d0
+sourceHash: 126dec989df9b961be7f4f9fe3112b75c1e707ec
 ---
 
 Projekt to zgrupowanie zgłoszeń w obrębie obszaru roboczego, prowadzące do
@@ -33,13 +33,7 @@ Selektor w panelu właściwości oferuje także **Nowy projekt**, więc zgłosze
 można od razu przypisać do projektu utworzonego w tym miejscu. **Brak projektu**
 czyści to pole.
 
-Zgłoszenie należy do co najwyżej jednego projektu.
-
-:::note[Projekt to nie operacja zbiorcza]
-Pasek unoszący się po zaznaczeniu kilku zgłoszeń obejmuje status, priorytet,
-osobę przypisaną, etykiety i usuwanie. Nie ma na nim chipa projektu, więc
-przypisanie wielu zgłoszeń oznacza robienie tego pojedynczo.
-:::
+Zgłoszenie należy co najwyżej do jednego projektu. Pasek dla kilku zaznaczonych zgłoszeń nie ma akcji projektu, więc umieszczaj je po jednym.
 
 Można też zacząć od projektu: **Nowe zgłoszenie** w przeglądzie projektu tworzy
 zgłoszenie i od razu je tam umieszcza.
@@ -49,26 +43,11 @@ zgłoszenie i od razu je tam umieszcza.
 Otwórz projekt z jego wiersza na pasku bocznym albo przejdź do
 `/workspaces/<workspace-id>/projects/<project-id>`.
 
-Przegląd pokazuje glif i nazwę projektu, plakietkę statusu, opis oraz pasek
-postępu ukończonych z wszystkich zadań. Poniżej zgłoszenia projektu są grupowane
-według statusu.
-
-Nie agreguje on niczego więcej — nie ma podziału według osób przypisanych ani
-rozkładu priorytetów. Aby je uzyskać, przefiltruj główną listę zgłoszeń.
+Przegląd pokazuje pasek postępu ukończonych z wszystkich oraz zgłoszenia projektu pogrupowane według statusu. Aby zobaczyć podział według osoby przypisanej lub priorytetu, zamiast tego przefiltruj główną listę zgłoszeń.
 
 ## Zmień status projektu
 
-Projekty mają trzy stany:
-
-| Status        | Znaczenie              |
-| ------------- | ---------------------- |
-| **Aktywny**   | Praca trwa             |
-| **Ukończony** | Cała praca jest gotowa |
-| **Zarchiwizowany** | Odniesienie historyczne |
-
-Użyj menu **⋯** w nagłówku projektu. Oferuje ono **Edytuj projekt**,
-**Oznacz jako ukończony** / **Oznacz jako aktywny**, **Archiwizuj** /
-**Przywróć** oraz **Usuń projekt**.
+Użyj menu **⋯** w nagłówku projektu, aby **Oznacz jako ukończony** / **Oznacz jako aktywny**, **Archiwizuj** / **Przywróć**, **Edytuj projekt** albo **Usuń projekt**. Usunięcie projektu zachowuje jego zgłoszenia i usuwa je z projektu.
 
 Archiwizacja ukrywa projekt na liście na pasku bocznym oraz w selektorach
 zgłoszeń. Jest odwracalna — **Przywróć** przywraca projekt do stanu aktywnego —
@@ -76,16 +55,9 @@ ale zarchiwizowany projekt jest osiągalny wyłącznie przez URL.
 
 ## Projekty tworzone za Ciebie
 
-Zatwierdzenie orkiestracji tworzy projekt i umieszcza w nim zgłoszenie
-nadrzędne, obok wszystkiego, co umieszczono ręcznie. Wygenerowane elementy pracy
-to kroki potoku, a nie wiersze zgłoszeń, więc nie pojawiają się na tablicy
-projektu. To jedyna zautomatyzowana ścieżka: żaden węzeł potoku nie tworzy
-zgłoszeń, więc potok nie może zapełnić projektu. Zobacz
-[Uruchom orkiestrację](/pl-PL/podrecznik/poradniki/uruchamianie-orkiestracji/).
+Zatwierdzenie orkiestracji tworzy projekt i umieszcza w nim zgłoszenie nadrzędne. Wygenerowane elementy pracy to kroki potoku, a nie zgłoszenia, więc nie pojawiają się na tablicy projektu. Zobacz [Uruchom orkiestrację](/pl-PL/podrecznik/poradniki/uruchamianie-orkiestracji/).
 
-:::note[Projekty to powierzchnia dla operatora]
-Twórz, wyświetlaj, aktualizuj i usuwaj projekty w aplikacji. Agenci nie mają
-narzędzi projektów.
+Agenci nie mają narzędzi do projektów; projekty zarządza się w aplikacji.
 
 ## Powiązane poradniki
 

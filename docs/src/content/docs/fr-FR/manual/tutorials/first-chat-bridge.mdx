@@ -2,7 +2,7 @@
 title: Relier Slack à votre espace de travail
 description: Créez l’application Slack, connectez-la, liez votre compte et faites répondre un agent dans un fil Slack.
 slug: fr-FR/manuel/tutoriels/premiere-passerelle-de-chat
-sourceHash: b931620bd7316840e4a326fd7bc9b0573c99e967
+sourceHash: 1c5b6ab67b3b4f00e7028f0b0494daf034476d46
 ---
 
 ## Ce que vous allez construire
@@ -12,7 +12,7 @@ sourceHash: b931620bd7316840e4a326fd7bc9b0573c99e967
 - Une application Slack créée pour votre espace de travail, avec les bonnes permissions et les bons événements déjà configurés
 - Une connexion active entre Slack et Control Center
 - Votre propre compte Slack lié à votre utilisateur Control Center
-- Un agent qui vous répond dans un fil Slack et un ticket créé depuis une commande slash
+- Un agent qui vous répond dans un fil Slack et un ticket rédigé depuis une commande slash
 
 Prérequis :
 
@@ -67,23 +67,15 @@ Control Center vérifie le jeton du bot auprès de Slack avant de stocker quoi q
 
 ## Étape 5 : Lier votre propre compte Slack
 
-La connexion rend le bot joignable ; la liaison fait que _vous_ êtes reconnaissable. Tant que votre identité Slack n’est pas liée, le bot n’agira pas sur vos messages — il n’attribue jamais un message à la personne qui a installé l’application.
-
-La liaison est personnelle, elle se trouve donc sur une page distincte de celle de la connexion à l’échelle de l’espace de travail.
+La connexion rend le bot joignable ; la liaison rend _vous_ reconnaissable. Tant que votre identité Slack n’est pas liée, le bot n’agira pas sur vos messages.
 
 1. Allez dans **Paramètres → Vous → Profil** et repérez la carte **Comptes de messagerie liés**
-2. Cliquez sur **Lier mon compte Slack**
-3. Copiez la commande qui s’affiche, par exemple `/cc link K7M2QP`
-4. Dans Slack, envoyez cette commande au bot en message privé
-5. Le bot répond « Lié — vous êtes … »
+2. Cliquez sur **Lier mon compte Slack**. La boîte de dialogue affiche un code de six caractères, par exemple `K7M2QP`
+3. Dans Slack, envoyez ce code au bot en message privé : uniquement le code
+4. Le bot répond « Bien reçu. Confirmez ce compte Slack dans Control Center pour terminer la liaison. » et la boîte de dialogue affiche votre nom Slack
+5. Cliquez sur **Confirmer**. Le bot répond « Lié — vous êtes … dans Control Center. »
 
 Le code est à usage unique et expire au bout de 15 minutes. Si votre adresse e-mail Slack correspond à un utilisateur Control Center déjà membre de cet espace de travail, la passerelle vous lie automatiquement la première fois que vous lui parlez, et vous pouvez passer cette étape.
-
-Si vous mentionnez le bot avant que cela soit fait, il refuse et en explique la raison. Les trois refus sont distincts, lisez donc bien celui que vous avez reçu :
-
-- **Expéditeur non lié** : le bot vous indique comment lier votre compte. Revenez à cette étape.
-- **Lié, mais pas membre de cet espace de travail** : demandez à un administrateur de vous inviter.
-- **Membre avec un rôle en lecture seule** (viewer ou guest) : le bot ne lancera aucun travail en votre nom.
 
 ## Étape 6 : Confier quelque chose à un agent
 
@@ -98,20 +90,20 @@ La passerelle :
 2. Réveille l’agent d’accueil de l’espace de travail (l’agent CEO quand il y en a un, sinon le premier agent)
 3. Diffuse la réponse de l’agent dans le fil Slack au fur et à mesure de sa rédaction
 
-Répondez dans le même fil Slack pour continuer — aucune nouvelle mention n’est nécessaire, car le fil Slack est désormais relié. Vous pouvez aussi envoyer un message privé au bot plutôt que d’utiliser un canal ; chaque conversation privée pilote son propre espace Control Center, avec un titre et une ligne d’état « is thinking… » tant que l’agent travaille.
+Répondez dans le même fil Slack pour continuer : aucune autre mention n’est nécessaire, car le fil Slack est désormais relié.
 
-La diffusion en continu exige l’API de streaming de Slack, que tous les forfaits ne proposent pas. Si l’accès est refusé à votre application, la passerelle cesse de réessayer pour toute la connexion et publie chaque réponse en un seul message, et la carte Ponts de messagerie indique « Le streaming en direct est désactivé pour cette app Slack — les réponses arrivent en un seul message. » Tout le reste fonctionne de la même manière.
+Si votre offre Slack ne comporte pas de réponses en flux, chaque réponse arrive sous forme d’un seul message. Tout le reste fonctionne de la même manière.
 
-## Étape 7 : Créer un ticket sans quitter Slack
+## Étape 7 : rédiger un ticket sans quitter Slack
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Le bot répond avec la clé du ticket qu’il a créé. Le ticket est un ticket Control Center local ordinaire, dont vous êtes l’auteur, prêt à être assigné à un agent. `/cc help` liste tout ce que la commande sait faire.
+Le bot répond qu’il a rédigé le ticket. De retour dans Control Center, allez dans **Paramètres → Vous → Profil**, repérez **Brouillons de tickets depuis le chat** et cliquez sur **Créer un ticket**. Le ticket est un ticket Control Center local ordinaire, dont vous êtes l’auteur, prêt à être assigné à un agent. `/cc help` liste tout ce que la commande sait faire.
 
 ## Récapitulatif
 
-Vous avez créé une application Slack depuis Control Center, l’avez connectée via un socket sortant, avez lié votre identité Slack à votre utilisateur Control Center et avez piloté un agent depuis un fil Slack. Tout ce qui s’est passé dans Slack existe aussi dans Control Center : le fil Slack est un espace, la réponse est une transcription, le ticket est un ticket.
+Vous avez créé une application Slack depuis Control Center, l’avez connectée via un socket sortant, lié votre identité Slack à votre utilisateur Control Center, piloté un agent depuis un fil Slack et transformé une commande slash en ticket. Tout ce qui s’est passé dans Slack existe aussi dans Control Center : le fil Slack est un espace, la réponse est une transcription, le ticket est un ticket.
 
 **Ensuite :** [Configurer l’intégration Slack](/fr-FR/manuel/guides/integration-slack/) couvre la voie manuelle, la rotation des jetons et le dépannage. Pour le modèle sous-jacent, lisez [Passerelles de chat](/fr-FR/manuel/concepts/passerelles-de-chat/).

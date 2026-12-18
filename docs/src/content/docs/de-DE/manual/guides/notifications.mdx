@@ -2,206 +2,127 @@
 title: Benachrichtigungen konfigurieren
 description: Schalte Kategorien ein oder aus, lege Quiet hours und einen Ton fest und erkenne, welche Benachrichtigungen dich wo erreichen.
 slug: de-DE/handbuch/anleitungen/benachrichtigungen
-sourceHash: b1e5bb3b8a13bbbbd169916ab8e7cd7bdd403c1a
+sourceHash: 49082a4826edafe68a578d95263763aff91823d2
 ---
 
-Diese Anleitung zeigt, wie du Benachrichtigungen konfigurierst und was jede
-Einstellung wirklich steuert.
+Benachrichtigungen erscheinen auf drei Oberflächen:
 
-Benachrichtigungen kommen auf zwei Oberflächen an. Die
-**Benachrichtigungszentrale** — die Glocke in der Titelleiste — liest einen
-dauerhaften Feed je Arbeitsbereich auf dem Server. **Betriebssystem-Toasts**
-sind ein eigener Weg, nur auf dem Desktop, gespeist von Live-Frames, die der
-Server zustellt.
-
-:::note[Der Web-Build zeigt keine Betriebssystem-Benachrichtigungen]
-Die Toast-Pipeline baut nur der Desktop-Bootstrap. Auf `app.usectrl.dev` gibt
-es keine Betriebssystem-Toasts, keine Benachrichtigungstöne und keine
-Umgebungs-Bannerleiste. Die Glocke und ihr Verlauf funktionieren weiter, weil
-sie den Feed auf dem Server lesen. Der Smartphone-Client hat überhaupt keine
-Benachrichtigungsfläche.
-:::
+- **Das Benachrichtigungszentrum**, die Glocke, das den Verlauf jedes Arbeitsbereichs auf dem Server speichert. Es ist in der Desktop- und in der Web-App verfügbar.
+- **Systembenachrichtigungen** mit Ton aus der Desktop-App. Die Web-App unter `app.usectrl.dev` zeigt keine.
+- **Benachrichtigungen auf dem Telefon** aus der Remote-App, sobald du sie einschaltest (siehe [Warnungen auf dem Telefon erhalten](#warnungen-auf-dem-telefon-erhalten)).
 
 ## Kategorien ein- oder ausschalten
 
 1. Gehe zu **Einstellungen → Du → Benachrichtigungen**
 2. Lass **Benachrichtigungen aktivieren** eingeschaltet
-3. Schalte die Kategorien um, die du willst. Es sind genau siebzehn:
+3. Schalte unter **Ereignisse** die Kategorien ein, die du willst:
 
-| Kategorie               | Auslöser                                                                                    |
-| ----------------------- | ------------------------------------------------------------------------------------------- |
-| Agent abgeschlossen     | Ein Agent hat in einem Lauf geantwortet, den du gestartet hast, oder der Lauf ist fehlgeschlagen |
-| Agent wartet auf dich   | Ein Agent braucht deine Freigabe, hat dir eine Frage gestellt oder hängt an Zugangsdaten fest |
-| PR veröffentlicht       | Ein Agent hat einen PR veröffentlicht                                                       |
-| PR zusammengeführt      | Ein PR wurde zusammengeführt                                                                |
-| Neue Nachrichten        | Jemand hat dich in einem Bereich erwähnt                                                   |
-| In Pull Request erwähnt | Der Benachrichtigungsabruf von GitHub hat gesehen, dass du in einem PR erwähnt wurdest     |
-| Review angefragt        | Dein Review wurde wirklich für einen PR angefragt, der kein Entwurf ist                    |
-| Prüfung veraltet        | Neue Commits sind auf einem Pull Request gelandet, den du schon geprüft hast               |
-| Bereit zum Mergen       | Ein Pull Request, den du erstellt hast, wurde mergebar oder ist es nicht mehr              |
-| Review-Entscheidungen   | Ein Reviewer hat freigegeben, Änderungen angefordert, oder eine Freigabe wurde verworfen   |
-| Prüfungen               | CI ist bei einem Pull Request, den du erstellt hast, fehlgeschlagen oder hat sich erholt   |
-| Review-Threads          | Jemand hat in einem Thread geantwortet oder ihn aufgelöst, in dem du bist                  |
-| Ticket zugewiesen       | Ein Ticket wurde zugewiesen                                                                 |
-| Ticket-Status geändert  | Ein Ticket hat den Status geändert                                                          |
-| Meeting beginnt bald    | Ein Kalendertermin liegt in deinem Vorlauffenster                                           |
-| Kalender getrennt       | Das OAuth-Token eines verbundenen Kalenders ist abgelaufen                                  |
-| Gehege-Updates          | Ein Gehege wurde übernommen, zurückgeholt oder ist ausgefallen                              |
+| Gruppe | Kategorie | Wird ausgelöst, wenn |
+| ------------- | ------------------------- | -------------------------------------------------------------------------- |
+| Agenten | Agent abgeschlossen | Ein Agent hat in einem Lauf geantwortet, den du gestartet hast, oder der Lauf ist fehlgeschlagen |
+| Agenten | Agent braucht Aufmerksamkeit | Ein Agent braucht deine Freigabe, eine Antwort oder funktionierende Zugangsdaten, oder eine Richtlinie blockiert eine Aktion |
+| Pull Requests | PR veröffentlicht | Ein Agent hat einen PR veröffentlicht |
+| Pull Requests | PR zusammengeführt | Ein PR wurde zusammengeführt |
+| Pull Requests | In Pull Request erwähnt | Du wurdest in einem PR erwähnt |
+| Pull Requests | Review angefragt | Dein Review wurde für einen PR angefragt, der kein Entwurf ist |
+| Pull Requests | Prüfung veraltet | Neue Commits sind auf einem Pull Request gelandet, den du schon geprüft hast |
+| Pull Requests | Bereit zum Mergen | Ein Pull Request, den du erstellt hast, wurde mergebar oder ist es nicht mehr |
+| Pull Requests | Review-Entscheidungen | Ein Reviewer hat freigegeben, Änderungen angefordert oder eine Freigabe wurde verworfen |
+| Pull Requests | Prüfungen | CI ist bei einem Pull Request, den du erstellt hast, fehlgeschlagen oder hat sich erholt |
+| Pull Requests | Review-Threads | Jemand hat in einem Thread, in dem du bist, geantwortet oder ihn aufgelöst |
+| Pull Requests | Erinnerungen an Pull Requests | Eine Erinnerung, die du an einem Pull Request gesetzt hast, ist fällig |
+| Nachrichten | Neue Nachrichten | Jemand hat dich in einem Bereich erwähnt |
+| Tickets | Ticket zugewiesen | Ein Ticket wurde zugewiesen |
+| Tickets | Ticket-Status geändert | Ein Ticket hat den Status geändert |
+| Kalender | Meeting beginnt bald | Ein Kalendertermin liegt innerhalb deiner Vorlaufzeit |
+| Kalender | Kalender getrennt | Ein verbundenes Kalenderkonto muss erneut verbunden werden |
+| Maschinen | Gehege-Updates | Ein Gehege wurde übernommen, zurückgeholt oder ist ausgefallen |
 
-Alles außerhalb dieser Liste wird weder gemeldet noch gefiltert. Eine Kategorie
-„alles andere“ gibt es nicht.
+Ein Ziel oder Zeitplan, der beendet wurde, zählt als **Agent abgeschlossen**. Ein Ziel, das auf deine Prüfung wartet, ein Verbesserungsvorschlag, ein Pipeline-Lauf, der an seiner Kostenobergrenze angehalten wurde, und die tägliche Übersicht darüber, was auf dich wartet, zählen als **Agent braucht deine Aufmerksamkeit**. Jede erreicht die Person, die das Ziel, den Zeitplan oder den Lauf gestartet hat.
 
-Länger laufende Arbeit nutzt die ersten beiden Kategorien. Ein beendetes Ziel und ein beendeter Zeitplan zählen als **Agent abgeschlossen**; ein Ziel, das auf deine Prüfung wartet, ein Verbesserungsvorschlag, ein Pipeline-Lauf, der an seiner Kostenobergrenze angehalten wurde, und die tägliche Übersicht darüber, was auf dich wartet, zählen als **Agent wartet auf dich**. Jede erreicht die Person, um die es geht: wer das Ziel, den Zeitplan oder den Lauf gestartet hat.
+Um Benachrichtigungen zu Pull Requests aus einem Repository stummzuschalten, wähle bei einer Benachrichtigung in der Glocke **Dieses Repository stummschalten**. Rückgängig machst du es unter **Stummgeschaltete Repositories** auf der Einstellungsseite.
 
-**Agent wartet auf dich** meldet sich, sobald eine Wartezeit beginnt: bei
-einer ausstehenden Freigabe (auch Ausführungsfreigaben der Sandbox
-und Tool-Freigaben von Claude Code), bei einer `ask_user`-Frage oder bei einem
-Lauf, der angehalten ist, weil seine Zugangsdaten ihn nicht bedienen können. Die
-Benachrichtigung öffnet den Bereich, in dem du antwortest, und bleibt still,
-solange du dir diesen Bereich schon ansiehst.
+Diese Einstellungen folgen dir auf jedes Gerät, auf dem du dich anmeldest. Die Lautstärke bleibt pro Gerät.
 
-Auf dem Desktop verhalten sich diese Benachrichtigungen anders als die übrigen:
+## Einem Agenten aus der Benachrichtigung antworten
+
+Auf dem Desktop verhalten sich Benachrichtigungen von **Agent braucht deine Aufmerksamkeit** anders als die übrigen:
 
 - **Sie sind dringlich.** Unter macOS können sie einen Fokus durchbrechen, der
   dringliche Mitteilungen von Control Center erlaubt.
-- **Eine Freigabe lässt sich direkt in der Benachrichtigung beantworten.**
-  **Genehmigen** und **Verweigern** senden deine Antwort, ohne die App zu
-  öffnen. Der Server prüft sie genauso wie bei der Karte in der App. Willst du
-  stattdessen für eine bestimmte Zeit freigeben, öffne die Karte.
-- **Eine unbeantwortete Wartezeit erinnert dich.** Antwortet niemand, kommt die
-  Benachrichtigung 3, 10, 25 und 45 Minuten nach Beginn der Wartezeit als
-  **Wartet noch: …** zurück. Jede Erinnerung ersetzt die vorherige
-  Benachrichtigung, statt eine weitere hinzuzufügen. Solange ein Fenster von
-  Control Center den Fokus hat, entfallen die Erinnerungen, weil du die
-  Freigabekarte und die Glocke ohnehin vor dir hast.
-- **Sie verschwindet, sobald die Wartezeit endet**, ganz gleich, wie sie
-  beantwortet wurde. So drückst du nie einen Knopf bei einer Anfrage, die schon
-  erledigt ist.
-
-Diese Einstellungen folgen deinem Benutzer auf jedes Gerät, deshalb bleiben
-Smartphone und Laptop auf demselben Stand. Die Lautstärke ist die bewusste
-Ausnahme und bleibt am Gerät.
+- **Eine Freigabe lässt sich direkt in der Benachrichtigung beantworten.** **Genehmigen** und **Verweigern** senden deine Antwort, ohne die App zu öffnen. Willst du stattdessen für eine bestimmte Zeit freigeben, öffne die Karte.
+- **Eine unbeantwortete Wartezeit erinnert dich.** Antwortet niemand, kommt die Benachrichtigung 3, 10, 25 und 45 Minuten nach Beginn der Wartezeit als **Wartet noch: …** zurück und ersetzt dabei die vorherige. Solange ein Fenster von Control Center den Fokus hat, entfallen die Erinnerungen.
+- **Sie verschwindet, sobald die Wartezeit endet**, ganz gleich, wie sie beantwortet wurde.
 
 ## Quiet hours festlegen
 
-1. Schalte auf derselben Seite **Quiet hours** ein
-2. Tippe Start- und Endzeit im Format `HH:MM` (das Standardfenster ist 22:00–08:00)
+1. Schalte unter **Zeitplan** die Option **Quiet hours** ein
+2. Tippe Start- und Endzeit im 24-Stunden-Format ein (das Standardfenster ist 22:00–08:00)
 
-Solange Quiet hours aktiv sind, werden nicht dringende Benachrichtigungen
-verworfen, nicht für eine spätere Zustellung vorgemerkt.
+Solange Quiet hours aktiv sind, werden nicht dringende Benachrichtigungen verworfen und nicht für eine spätere Zustellung vorgemerkt.
 
-Zwei Kategorien sind **dringend** und kommen immer an. Sie umgehen Quiet hours
-_und_ den Fokusmodus: **Meeting beginnt bald** und **PR veröffentlicht**. Eine
-Meeting-Warnung, die du erst hinterher siehst, ist wertlos. Genau das ist der
-Grund.
-
-## Einen Ton wählen
-
-1. Scrolle zu **Benachrichtigungston**
-2. Wähle einen der elf mitgelieferten Töne oder **Keiner**
-3. Drücke **Testen**, um ihn zu hören, und stelle die **Lautstärke** mit dem Regler ein
-
-Die App spielt den Ton selbst ab. Die Betriebssystem-Benachrichtigung kommt
-stumm an, damit du ihn nicht zweimal hörst.
+Zwei Kategorien sind **dringend** und kommen immer an. Sie umgehen die Ruhezeiten _und_ den Fokusmodus: **Meeting beginnt bald** und **PR veröffentlicht**.
 
 ## Die Vorlaufzeit für Meetings festlegen
 
-1. Scrolle zu **Vorlaufzeit der Erinnerung**
-2. Wähle **5**, **10**, **15** oder **30** Minuten
+Wähle unter **Zeitplan** eine **Vorlaufzeit der Erinnerung** von 5, 10, 15 oder 30 Minuten (Standard: 5). Damit legst du fest, wie weit vor einem Kalendertermin **Meeting beginnt bald** ausgelöst wird.
 
-So weit vor einem Kalendertermin wird **Meeting beginnt bald** ausgelöst. Die
-Vorgabe ist 5 Minuten.
+## Einen Ton wählen
+
+1. Wähle unter **Ton** einen **Benachrichtigungston** oder **Keiner**
+2. Drücke **Testen**, um ihn zu hören, und stelle die **Lautstärke** ein
 
 ## Wann eine Benachrichtigung unterdrückt wird
 
-Eine Benachrichtigung wird still verworfen, wenn eines davon zutrifft:
+Eine Systembenachrichtigung wird verworfen, wenn eine der folgenden Bedingungen zutrifft:
 
 - Benachrichtigungen sind global aus, oder ihre Kategorie ist aus
-- Du bist schon auf der Route, zu der sie dich führen würde, und bei einer
-  Nachricht schon in diesem Bereich
+- Ein Fenster von Control Center hat den Fokus, und du bist bereits auf der Seite, die sie öffnen würde (bei einer Nachricht in diesem Bereich)
 - Eine Fokus-Sitzung mit eingeschaltetem **Benachrichtigungen blockieren** läuft
   und die Kategorie ist nicht dringend
 - Quiet hours sind aktiv und die Kategorie ist nicht dringend
 
-Diese Prüfungen gelten für Betriebssystem-Toasts. Die dauerhafte Glocke schreibt
-das Ereignis trotzdem auf.
+Die Glocke erfasst das Ereignis trotzdem.
 
-Einige Benachrichtigungen sind **still**: Der Server markiert sie, damit sie die Glocke erreichen, ohne Toast, Ton oder lautes Push auf dem Telefon. Ein beendeter Zeitplan und ein beendetes Ziel sind still. Ein Ziel, das auf deine Prüfung wartet, ist es nicht.
+Einige Benachrichtigungen sind **still**: Sie erreichen die Glocke ohne Systembenachrichtigung, Ton oder lautes Signal auf dem Telefon. Ein beendeter Zeitplan und ein beendetes Ziel sind still. Ein Ziel, das auf deine Prüfung wartet, ist es nicht.
 
-Zwei weitere Unterdrückungen liegen vorgelagert, bei dem, was der Server
-überhaupt sendet:
+Der Server entscheidet außerdem, wer überhaupt benachrichtigt wird:
 
 - Eine Nachricht eines anderen **Menschen**, in der du nicht erwähnt wirst,
   wird nie zu einer Benachrichtigung
 - In einem gemeinsamen Bereich benachrichtigt die Antwort eines Agenten die
   Person, die den Lauf gestartet hat, nicht jedes Mitglied
-- Bereiche von Agent zu Agent sind in der Seitenleiste stumm, deshalb erhöhen
-  sie nie das Ungelesen-Badge eines Menschen
-
-In einem Bereich gibt es keine stille Ecke: jede Unterhaltung benachrichtigt gleich, Threads eingeschlossen. Der Lesestatus wird je Unterhaltung geführt, und ein Bereich ist ungelesen, solange eine seiner Unterhaltungen ungelesen ist.
+- Ein Lauf, den ein Zeitplan oder eine Beobachtung gestartet hat und der ohne Probleme endet, sendet nichts, außer er erwähnt jemanden
 
 ## Die Benachrichtigungszentrale lesen und leeren
 
-1. Klicke auf die Glocke in der Titelleiste
+Klicke auf die Glocke in der Titelleiste. Beim Öffnen wird **nicht** alles als gelesen markiert: Verwende **Alle als gelesen markieren** oder das Menü eines einzelnen Eintrags (**Als gelesen markieren**, **Als ungelesen markieren**, **Löschen**, **Dieses Repository stummschalten**). **Alle löschen** blendet alles aus, was gerade aufgelistet ist. Der Lesestatus folgt dir über alle Geräte.
 
-Das Popover zeigt die jüngste Aktivität, und jeder Eintrag verweist direkt auf
-das, worum es geht. Beim Öffnen wird **nicht** alles als gelesen markiert.
-Nutze **Alle als gelesen markieren** in der Kopfzeile, oder markiere eine
-einzelne Zeile. Der Lesestatus folgt deinem Benutzer über Geräte hinweg.
+Jeder Arbeitsbereich behält seine neuesten 200 Benachrichtigungen; ältere sind unabhängig vom Lesestatus weg.
 
-:::note[Alle löschen ist ein Wasserzeichen, kein Löschen]
-**Alle löschen** setzt ein Wasserzeichen je Benutzer, das alles Ältere
-ausblendet; die Zeilen bleiben. Getrennt davon behält jeder Arbeitsbereich nur
-seine jüngsten **200** Feed-Zeilen und schneidet sie ab, sobald neue ankommen.
-Die Glocke abonniert die neuesten **50**, und das Popover listet bis zu **15**
-davon. Was darüber hinausgeht, ist weg, unabhängig vom Lesestatus.
-:::
+## Warnungen auf dem Telefon erhalten
+
+Die Remote-App auf einem [gekoppelten Telefon](/de-DE/handbuch/anleitungen/geraet-koppeln/) zeigt Warnungen auch an, wenn sie geschlossen ist, sobald du **Hintergrundbenachrichtigungen** einschaltest. Siehe [Benachrichtigungen einschalten](/de-DE/handbuch/anleitungen/telefon-nutzen/#benachrichtigungen-einschalten).
 
 ## Fehlerbehebung
 
 ### Keine Betriebssystem-Benachrichtigungen unter macOS
 
-Die Berechtigung wird beim Start der App nativ angefragt. Hast du sie
-abgelehnt, aktiviere Control Center wieder unter Systemeinstellungen →
-Mitteilungen. In der App gibt es keinen Hinweis, der die Anfrage erneut
-auslöst.
+Control Center fragt beim Start der App nach der Berechtigung. Hast du abgelehnt, schalte sie unter Systemeinstellungen → Mitteilungen wieder ein.
 
 ### Ich verpasse unter macOS immer wieder Freigabe-Benachrichtigungen
 
-macOS zeigt die Mitteilungen von Control Center standardmäßig als Banner an, und
-ein Banner verschwindet nach ein paar Sekunden. Damit sie auf dem Bildschirm
-bleiben, bis du reagierst, stelle den Hinweisstil von Control Center unter
-Systemeinstellungen → Mitteilungen auf **Dauerhaft**. Eine unbeantwortete
-Freigabe kommt außerdem als Erinnerung zurück (siehe
-[Kategorien ein- oder ausschalten](#kategorien-ein--oder-ausschalten)).
-
-### Auf dem Web-Build kommt nichts an
-
-Das ist so gewollt: Der Web-Build hat keine Pipeline für
-Betriebssystem-Benachrichtigungen. Nutze die Glocke.
-
-### Das Glocken-Badge steht auf null, obwohl es neue Aktivität gibt
-
-Bis nach dem Verbinden die Lesemarken da sind, werden Einträge als gelesen
-dargestellt, damit das Badge nicht aufblitzt und gleich wieder leer wird. Es
-pendelt sich ein, sobald die Marke geladen ist.
+macOS zeigt die Mitteilungen von Control Center als Banner an, und ein Banner verschwindet nach ein paar Sekunden. Damit sie auf dem Bildschirm bleiben, bis du reagierst, stelle den Hinweisstil von Control Center unter Systemeinstellungen → Mitteilungen auf **Dauerhaft**.
 
 ### Der Lauf eines Agenten ist fertig, aber nichts hat mich benachrichtigt
 
-Prüfe, ob du nicht schon in dem Bereich warst, in dem es passiert ist. Eine
-aktive Route unterdrückt ihren eigenen Betriebssystem-Toast. In einem
-gemeinsamen Bereich benachrichtigt ein Lauf, den jemand anderes gestartet hat,
-diese Person und nicht dich. Ein Turn, der ohne Antwort und ohne Fehler endet,
-sendet nichts.
-
-Ein Lauf, den ein Zeitplan oder eine Überwachung gestartet hat und der ohne Probleme endet, sendet nichts, außer er erwähnt jemanden. Ein beendetes Ziel oder ein beendeter Zeitplan geht in die Glocke, ohne Toast.
+Prüfe, ob du nicht schon in dem Bereich warst, in dem es passiert ist. In einem gemeinsamen Bereich benachrichtigt ein Lauf, den jemand anderes gestartet hat, diese Person und nicht dich. Ein Zug, der ohne Antwort und ohne Fehler endet, sendet nichts.
 
 ## Verwandte Anleitungen
 
 - [Fokusmodus und Klanglandschaften nutzen](/de-DE/handbuch/anleitungen/fokusmodus/)
 - [Deinen Posteingang triagieren](/de-DE/handbuch/anleitungen/posteingang-triagieren/)
 - [Deinen Newsfeed kuratieren](/de-DE/handbuch/anleitungen/newsfeed/)
-
-## Verwandte Konzepte
-
-- [Domain-Ereignisse](/de-DE/handbuch/konzepte/domain-ereignisse/)
+- [Die App in der Menüleiste behalten](/de-DE/handbuch/anleitungen/desktop-app/)
+- [Control Center auf dem Telefon nutzen](/de-DE/handbuch/anleitungen/telefon-nutzen/)
+- [Die App personalisieren](/de-DE/handbuch/anleitungen/personalisieren/)

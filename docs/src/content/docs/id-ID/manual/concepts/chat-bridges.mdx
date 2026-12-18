@@ -2,63 +2,32 @@
 title: Jembatan chat
 description: Mengapa integrasi Slack menghubungi keluar alih-alih mendengarkan, apa yang sebenarnya mengotorisasi pesan yang datang dari chat dan bagaimana satu jembatan melayani produk chat apa pun.
 slug: id-ID/panduan-pengguna/konsep/jembatan-chat
-sourceHash: ee6f53efdb43f53c70c6e267108813985fb39a91
+sourceHash: ee1de391177a565d77906c8c1a84363f7b167f3c
 ---
 
-Jembatan chat menjadikan produk chat eksternal — untuk saat ini Slack — cara
-kelas satu untuk masuk ke ruang kerja Control Center. Sebut botnya dan seorang
-agen terbangun; balas di thread Slack dan percakapan berlanjut; ketik perintah
-slash dan sebuah tiket pun dibuat. Di baliknya, space, transkrip, tiket, dan
-atribusi yang sama seperti yang dipakai aplikasi desktop. Chat adalah
-_permukaan_ pada ruang kerja, bukan salinannya.
+Jembatan chat menjadikan produk chat eksternal — saat ini Slack — cara kelas satu untuk masuk ke ruang kerja Control Center. Sebut botnya dan seorang agen terbangun; balas di thread Slack dan percakapan berlanjut; ketik perintah slash dan sebuah tiket disusun. Di baliknya, space, transkrip, tiket, dan atribusi yang sama seperti yang dipakai aplikasi desktop. Chat adalah _permukaan_ pada ruang kerja, bukan salinannya.
 
-**Slack adalah satu-satunya penyedia yang tersedia.** Tidak ada implementasi
-Discord, Telegram, Teams, atau Matrix di mana pun dalam produk ini. Fitur ini
-sengaja ditulis tanpa memandang penyedia — menambahkan produk kedua cukup satu
-nilai enum, satu adapter, dan satu plugin — tetapi hari ini "chat" berarti Slack.
+Slack adalah satu-satunya produk chat yang didukung saat ini.
 
 Ada dua permukaan yang mencakupnya dan keduanya milik orang yang berbeda.
 Menghubungkan ruang kerja ke Slack dan menyesuaikan bot adalah tindakan
 **admin** pada kartu **Jembatan chat** di Pengaturan → Ruang kerja → Integrasi. Menautkan akun chat Anda sendiri ke
 identitas Control Center Anda adalah tindakan **anggota** pada kartu **Akun chat tertaut** di Pengaturan → Anda → Profil.
 
-Tiga keputusan membentuk seluruh fitur ini: **ke arah mana koneksinya
-berjalan**, **apa yang mengotorisasi pesan yang datang dari luar**, dan **di
-mana pengetahuan khusus produk boleh berada**.
-
 ## Keluar secara desain
 
-Jembatan ini tidak pernah mendengarkan penyedianya. Slack dijangkau melalui
-**Socket Mode**: server meminta URL socket kepada Slack lalu menghubungi keluar,
-lalu menerima sebutan, DM, dan perintah slash melalui koneksi itu.
+Jembatan tidak pernah mendengarkan Slack, sehingga server tidak memerlukan alamat publik. Ia menjangkau Slack dengan salah satu dari dua cara:
 
-Konsekuensinya justru intinya. Laptop di belakang NAT, server rumahan tanpa
-domain, mesin yang berpindah antarajaringan — semuanya dapat menjalankan
-jembatan tanpa port masuk, tanpa tunnel, tanpa sertifikat TLS, dan tanpa URL
-publik yang harus diganti saat berubah. Tidak ada endpoint webhook yang perlu
-diamankan karena memang tidak ada endpoint webhook. Saat Control Center menyusun
-definisi aplikasi, ia menegaskan Socket Mode dan membuang URL permintaan apa pun,
-karena aplikasi yang dikonfigurasi untuk keduanya adalah aplikasi yang hanya
-setengah berfungsi.
+- **Aplikasi Slack Anda sendiri** menggunakan Socket Mode: server menghubungi Slack secara keluar dan menerima sebutan, DM, dan perintah slash melalui koneksi itu.
+- **Aplikasi Control Center bersama** mengirim peristiwanya ke Control Center Connect, yang hanya menyimpan referensi untuk setiap pesan. Server melakukan long-poll ke Connect dan membaca pesannya langsung dari Slack.
 
-Biayanya adalah koneksi yang harus dijaga tetap hidup, dan itu tugas server:
-koneksi ulang memakai backoff eksponensial dengan jitter yang dibatasi maksimum
-30 detik, rotasi socket yang diprakarsai penyedia akan menyambung ulang tanpa
-menaikkan backoff tersebut, dan _kredensial yang ditolak_ bersifat final —
-mencoba ulang token yang sudah dicabut selamanya hanya akan mendatangkan
-pembatasan laju, jadi jembatan berhenti dan menunggu token baru sambil
-melaporkan galat dari penyedia itu sendiri apa adanya di pengaturan.
+Dengan cara apa pun, laptop di balik NAT atau server rumahan tanpa domain dapat menjalankan jembatan ini tanpa port masuk, tunnel, atau sertifikat. Ruang kerja tanpa aplikasi chat tidak memakan biaya apa pun: tanpa socket, tanpa timer, tanpa lalu lintas.
 
-Ruang kerja tanpa aplikasi chat tidak memakan biaya sama sekali: tidak ada
-socket, tidak ada timer, tidak ada lalu lintas. Dan semuanya baru dimulai
-_setelah_ banner siap milik server, karena aplikasi chat yang lambat menjawab
-tidak boleh menunda boot.
+Saat koneksi terputus, server menyambung ulang dengan sendirinya. Kredensial yang ditolak berbeda: jembatan berhenti dan menunggu token baru, dan pengaturan menampilkan galat Slack itu sendiri.
 
 ## Keanggotaan yang mengotorisasi, bukan kepemilikan token
 
-Orang yang memasang aplikasi bukanlah orang yang mengirim pesan. Jadi setiap
-peristiwa masuk diselesaikan menjadi **Principal** sebelum apa pun terjadi, dan
-kegagalannya berakhir dengan penolakan disertai penjelasan:
+Orang yang memasang aplikasi bukanlah orang yang mengirim pesan. Jadi setiap peristiwa masuk diselesaikan menjadi pengguna Control Center sebelum apa pun terjadi, dan kegagalannya berakhir dengan penolakan disertai penjelasan:
 
 - **Akun chat yang belum ditautkan** diberi tahu cara menautkannya, di thread
   Slack tempat ia menulis.
@@ -73,199 +42,45 @@ pembatasan laju per Principal, dan pelapor tiket tetap jujur. Lihat
 [Multiplayer — identitas, keanggotaan dan kehadiran](/id-ID/panduan-pengguna/konsep/multiplayer/)
 untuk model keanggotaan yang menjadi landasannya.
 
-Menautkan adalah penyelesaian identitas, **bukan** pemberian akses. Keanggotaan
-diperiksa ulang pada setiap peristiwa, sehingga tautan milik seseorang yang
-sejak itu sudah dihapus menghasilkan penolakan, bukan hak istimewanya yang lama.
-Ada dua jalur untuk menautkan: kode sekali pakai berumur pendek yang diketik
-anggota di chat, atau pencocokan otomatis pada email _terverifikasi_ milik
-penyedia — dan jalur email tetap mensyaratkan pengguna yang cocok sudah menjadi
-anggota, jadi orang asing yang alamatnya kebetulan ada di server tidak tertaut
-ke apa pun.
+Menautkan adalah penyelesaian identitas, **tidak** pemberian akses. Keanggotaan diperiksa ulang pada setiap peristiwa, sehingga tautan milik seseorang yang sejak itu sudah dihapus menghasilkan penolakan, bukan hak istimewanya yang lama. Ada dua jalur untuk menautkan. Anggota mengirim kode sekali pakai kepada bot dalam pesan langsung lalu mengonfirmasi, di Control Center, bahwa profil Slack yang mengirimnya adalah miliknya. Atau jembatan mencocokkan email Slack yang terkonfirmasi dengan email terverifikasi milik pengguna yang sudah menjadi anggota workspace.
 
-Kode-kode itu sengaja disimpan di memori, dengan masa hidup 15 menit.
-Menyimpannya secara persisten akan menciptakan baris berumur panjang berbentuk
-kredensial untuk sesuatu yang memang dimaksudkan menguap, dan mulai ulang server
-yang membatalkan semua kode yang masih berlaku adalah perilaku yang benar, bukan
-regresi — anggota tinggal menekan "tautkan" lagi.
+## Perintah membuat draf, orang yang membuat
 
-Penolakan dijawab **di thread Slack tempat pesan itu dibuka**, sebagai balasan
-yang sungguhan. Balasan dalam thread memberi lencana pada pesan yang dijawabnya,
-menjangkau satu-satunya orang yang membutuhkannya, dan tetap menjauhkan "Anda
-belum tertaut" dari kanal itu sendiri. Memposting pesan juga satu-satunya
-kemampuan yang dimiliki semua penyedia, jadi penjelasannya tidak pernah
-bergantung pada fitur yang mungkin tidak dibawa aplikasi.
+Teks perintah slash tidak dapat dibaca kembali dari Slack nanti, dan pada aplikasi bersama ia melewati Connect. Jadi `/cc ticket` hanya membuat draf: draf menunggu di pengaturan pengirim sendiri sampai mereka membuatnya di sana, dan baru setelah itu menjadi tiket yang dilaporkan oleh mereka.
 
 ## Asal-usul dan masalah gema
 
-Jembatan yang mencerminkan dua arah akan berputar-putar tanpa henti kecuali ada
-sesuatu yang membedakan kedua arah itu. Setiap pesan yang dibawa masuk jembatan
-diberi stempel `metadata['chat']` — penyedia, tim, percakapan, thread, pesan, dan
-pengirim. Cermin keluar melewati setiap pesan yang membawa stempel itu.
+Jembatan yang mencerminkan kedua arah akan terus berputar tanpa henti kecuali ada sesuatu yang membedakan kedua arah itu. Setiap pesan yang dibawa masuk oleh jembatan ditandai sebagai berasal dari chat, dan cermin keluar melewati pesan yang sudah ditandai. Pesan manusia yang diketik di Control Center diteruskan ke thread tertaut, diberi awalan nama penulisnya, sedangkan pesan yang datang _dari_ chat berhenti di tempat ia masuk.
 
-Aturan tunggal itulah yang membuat pencerminan dua arah aman: pesan manusia yang
-diketik di Control Center diteruskan keluar ke thread tertaut (diberi awalan
-nama penulisnya), sedangkan pesan yang datang _dari_ chat berhenti di tempat ia
-masuk.
-
-Yang menyeberang ke luar sengaja dibatasi. **Jawaban** agen diteruskan sebagai
-teks chat biasa. Pemikiran singkat dapat muncul pada baris `Thinking…` di kartu.
-Keluaran tool berupa tumpukan diff dan tetap di Control Center, yang juga
-menjadi tempat balasan yang terpotong mengarah.
+Yang menyeberang ke luar dibatasi. **Jawaban** agen diteruskan sebagai teks chat biasa. Keluaran tool tetap di Control Center, yang juga menjadi tempat balasan yang terpotong mengarah.
 
 ## Kartu melaporkan pekerjaannya; teksnya tetap pesannya
 
-Di tempat penyedia merendernya, satu giliran membawa **satu kartu tugas**, yang
-diedit di tempat selama giliran itu berjalan dan berada di atas jawaban yang
-dijelaskannya.
+Di tempat Slack menampilkannya, sebuah giliran membawa **satu kartu tugas**, yang diedit di tempat selama giliran berjalan dan berada di atas jawaban. Kartu itu terbuka begitu sebutan diterima (`Working on it…`), melaporkan persiapan dengan kata-kata yang sama seperti yang ditampilkan desktop (`Cloning acme/widgets…`, `Starting the agent…`), menambahkan baris `Thinking…` dan satu baris untuk setiap tool, dan berakhir dengan tautan **View in Control Center** ke percakapan. Sebutan pertama di sebuah channel mengkloning repositori tempat agen bekerja, yang bisa memakan waktu beberapa menit; kartu inilah yang menunjukkan bahwa ia sedang bekerja.
 
-Kartu itu satu rencana yang dikelompokkan, bukan paragraf yang diaduk. Slack
-menyatukan `details` dan `output` pada tugas yang sama, jadi detail sebuah baris
-dikirim satu kali (pemikiran pada `Thinking…`) dan `output` tidak pernah
-dialirkan. Penyiapan adalah satu baris yang judulnya diganti (`Working on it…`,
-`Cloning …`). Penalaran menambahkan baris `Thinking…`. Setiap tool punya barisnya
-sendiri (`Read lib/main.dart`). Jawabannya adalah teks biasa di bawah kartu —
-tampilan rencana Slack membacanya dari lampiran markdown yang datang belakangan,
-bukan dari potongan yang dicampur ke dalam tugas. Tidak ada yang lain: tidak ada
-keluaran tool, dan hanya argumen tool dari daftar izin yang pendek, karena
-argumen tool yang tidak dikenal bisa berupa seluruh isi berkas sedangkan satu
-baris hanya satu baris.
-
-Kartu itu juga mencakup masa tunggu _sebelum_ giliran. Sebutan pertama membuat
-percakapan, dan pembuatannya mengkloning setiap repo yang akan dipakai agen untuk
-bekerja — yang pada repo sungguhan berarti beberapa menit ketika agen belum
-dimintai apa pun dan thread tampak seperti bot mengabaikan permintaan. Karena itu
-kartu terbuka begitu sebutan diterima (`Working on it…`), lalu baris penyiapan
-itu diperbarui dengan kata-kata yang sama seperti yang ditampilkan desktop —
-`Cloning acme/widgets…`, `Setting up Reviewer…`, `Starting the agent…` — lalu
-baris `Thinking…` begitu agen mulai bernalar, kemudian satu baris per tool. Satu
-kartu, satu pesan, dari "saya mendengar Anda" sampai jawaban sebagai teks biasa
-di bawahnya. Penyiapan hanya dilaporkan bila ada seseorang di chat yang
-menunggunya: percakapan yang sedang disiapkan di aplikasi, atau percakapan
-telantar yang dilanjutkan saat server boot, menjalani provisioning tanpa kartu
-sama sekali.
-
-Kartu itu membawa satu-satunya hal yang tidak dapat diberikan chat kepada
-pembacanya: tautan **View in Control Center** ke percakapan di balik balasan.
-Produk chat hanya menerima `http(s)` pada tautan dan tidak yang lain, jadi
-tombolnya menunjuk ke halaman kecil yang dilayani server ini, yang memantulkan
-peramban ke tautan `control-center://` milik aplikasi desktop. Halaman itu tidak
-membaca apa pun dan tidak menyelesaikan apa pun — id di URL-nya hanya diteruskan
-ke tautan mendalam dan tidak ke tempat lain — dan server tanpa URL publik yang
-dapat dijangkau cukup menghasilkan kartu tanpa tombol, bukan kartu yang rusak.
-
-Kartu adalah kemampuan seperti kemampuan lainnya. Penyedia yang tidak
-memilikinya berperilaku persis seperti sebelumnya, hanya teks, dan penyedia yang
-menolak sebuah kartu pada saat pemanggilan tetap mempertahankan alirannya:
-jawaban selalu lebih diutamakan daripada kartu yang menjelaskannya. Saat
-streaming dimatikan sepenuhnya, kartu yang sudah selesai ikut pada satu-satunya
-pesan yang diposting. Tiket yang dibuat mendapat perlakuan yang sama —
-konfirmasi `/cc ticket` adalah kartu yang sudah selesai yang alasan keberadaannya
-adalah tautan ke tiket yang baru saja dibuat.
+Produk chat hanya menerima tautan `http(s)`, sehingga **View in Control Center** mengarah ke halaman kecil di server Anda yang menyerahkan browser ke aplikasi desktop. Server tanpa URL publik yang dapat dijangkau mengirim kartu tanpa tombol itu.
 
 ## Kemampuan dinegosiasikan, lalu diingat
 
-Produk chat berbeda dalam hal yang dapat direndernya, jadi jembatan ditulis untuk
-permukaan terkaya — balasan yang tumbuh langsung di dalam thread, status
-sementara "is thinking…", thread berjudul, balasan sementara untuk perintah
-slash — dan menurunkan satu kemampuan pada satu waktu. Penyedia yang tidak
-memiliki satu pun tetap berfungsi; balasan sekadar datang sebagai satu pesan.
-
-Mengiklankan sebuah kemampuan bukan berarti menjanjikannya. Balasan streaming
-Slack memerlukan fitur paket berbayar dan Slack hanya menolaknya pada saat
-pemanggilan. Penolakan yang ditandai permanen diingat sepanjang **seluruh masa
-hidup koneksi**: jembatan berhenti meminta dan mulai memposting balasan utuh
-sejak saat itu, dan pengaturan menyatakannya secara gamblang, karena "balasan
-saya berhenti streaming" harus bisa dijawab tanpa membaca log. Kartu tugas juga
-dilepaskan dengan cara yang sama jika Slack menolaknya.
-
-Setiap batas dimiliki penyedia, bukan relai: plafon pesan, plafon potongan
-stream, dan apakah sebuah stream memerlukan jangkar thread semuanya
-dideklarasikan oleh adapter, dan balasan panjang dipecah pada batas paragraf,
-baris, atau kata, bukan di tengah kata.
+Jembatan ditulis terhadap permukaan yang paling kaya (balasan yang mengalir ke dalam thread, status "sedang berpikir", kartu tugas) dan menjatuhkan setiap kemampuan yang ditolak Slack. Balasan streaming dan kartu tugas Slack memerlukan fitur Agents & AI Apps-nya pada paket berbayar. Ketika Slack menolak satu kemampuan, jembatan berhenti memintanya sepanjang umur koneksi itu, dan pengaturan mengatakannya dengan jelas. Tanpa streaming, balasan tiba sebagai satu pesan. Balasan selalu didahulukan daripada kartu yang menjelaskannya.
 
 ## Satu jembatan, satu adapter per produk
 
-Segala hal yang berbentuk produk berada di balik port. Inti generik mengenal
-markdown, percakapan chat, thread chat, dan anggota; ia tidak tahu apa-apa
-tentang envelope Slack, `mrkdwn`, atau intent gateway. Tiga bagian membuatnya
-berhasil:
-
-- **Adapter** menormalkan satu produk: transportnya, panggilan API-nya, codec
-  teksnya, dan keanehan envelope-nya. Envelope Slack memberi pelajaran — sebutan
-  di kanal datang dua kali (sebagai `app_mention` _dan_ sebagai `message`) dan
-  sebagian besar subtipe pesan hanyalah hiasan antarmuka, bukan permintaan baru.
-  Keduanya diselesaikan di adapter, sehingga inti tidak pernah tahu bahwa Slack
-  mengirim dua kali.
-- **Deskriptor** adalah bentuk publik penyedia: kredensial apa yang
-  dibutuhkannya, bagaimana formatnya, URL mana yang membantu pengguna
-  menemukannya, apa yang dapat dilakukannya, dan apakah aplikasinya dapat dibuat
-  atau diedit dari sini. Kartu pengaturan, dialog koneksi, dan validasi argumen
-  semuanya _dihasilkan_ dari deskriptor itu — klien mengirim balik penyedia plus
-  map dengan kunci berupa id bidang.
-- **Plugin** adalah komposisi sisi server: bagaimana kredensial menjadi koneksi
-  yang terverifikasi, bagaimana adapter dibangun, dan bagaimana aplikasi di sisi
-  penyedia dikelola.
-
-Jadi menambahkan produk berarti satu nilai enum, satu adapter, dan satu plugin.
-Tidak ada operasi RPC baru, tidak ada perubahan skema, tidak ada perubahan klien
-— dan klien tetap jujur, karena bidang yang belum pernah dikenalnya tetap
-dirender dengan label yang dipasok server.
-
-Dua detail mencegah abstraksi itu merembes ke atas. Langkah pengelolaan aplikasi
-yang tidak memiliki API pada penyedia (membuat token, memasang aplikasi, memasang
-ulang setelah perubahan izin) dikembalikan sebagai **langkah bernama dengan
-tautannya sendiri**, sehingga layar penyelesaian penyiapan dapat menampilkannya
-tanpa tahu penyedia mana itu. Dan setiap instruksi yang ditulis jembatan
-menyebutkan penyedia serta perintah yang benar-benar dipakai aplikasi, sehingga
-perintah yang diganti nama atau penyedia kedua terbaca dengan benar tanpa string
-baru.
-
-:::caution[Pasang ulang setelah perubahan izin]
-Mengubah nama, deskripsi, atau ikon bot langsung berlaku. Perubahan **izin**
-memerlukan pemasangan ulang: Slack menerapkan manifes baru tetapi mempertahankan
-pemberian izin pada kondisi saat dipasang. Pengeditan itu mengembalikan langkah
-tersisa beserta tautan ke halaman "Reinstall to Workspace" milik Slack.
-:::
+Segala yang spesifik produk (transportasi, panggilan API, pemformatan teks, kredensial mana yang dibutuhkan penyedia dan cara dialog koneksi memintanya) berada di balik satu adapter untuk setiap penyedia. Kartu pengaturan dan dialog koneksi dibuat dari apa yang dideskripsikan server, sehingga produk chat kedua tidak memerlukan perubahan di klien.
 
 ## Di mana kredensial disimpan
 
-Token chat sebuah ruang kerja berada di **direktori milik ruang kerja itu
-sendiri, di samping basis datanya** — sebagai JSON biasa di
-`<dataDir>/<workspaceId>/chat_credentials/<provider>.json`, bukan di dalam basis
-data dan sengaja tidak di keychain OS. Dua konsekuensinya mudah terlupakan di
-kemudian hari: menghapus ruang kerja akan melepas direktori itu dan tokennya ikut
-hilang, dan mengekspor atau mencadangkan ruang kerja menyalin `workspace.db`,
-jadi ruang kerja yang diserahkan kepada orang lain tidak membawa token bot yang
-masih hidup di dalamnya. Berkas itu mewarisi batas kepercayaan sistem berkas
-host server — apa pun yang punya akses baca ke direktori data dapat membaca
-token bot, dan itulah batas yang sama dengan yang melingkupi basis data.
-
-Satu berkas per penyedia, ditulis secara atomik dan hanya untuk pemiliknya:
-aplikasi yang dicabut dihapus dengan melepas satu berkas, dan berkas yang rusak
-hanya merugikan satu penyedia, bukan semuanya. Kredensial masuk _ke dalam_
-melalui operasi koneksi dan tidak pernah keluar lagi — pembacaan status hanya
-menjawab dengan metadata koneksi.
-
-## Yang sengaja tidak ditawarkan
-
-- **Pengaturan aplikasi yang struktural.** Transport, scope, dan langganan
-  peristiwa ditegaskan, bukan dipaparkan. Aplikasi yang bisa dikonfigurasi
-  sampai membisu dari layar pengaturan adalah tiket dukungan, bukan fitur.
-- **Percakapan plus perintah slash.** Permukaan Slack adalah pesan, balasan
-  thread, dan perintah slash.
-- **Sumber kebenaran kedua.** Chat bukan tempat pekerjaan disimpan. Thread Slack
-  adalah space, balasannya adalah transkrip, tiketnya adalah tiket — semuanya ada
-  di ruang kerja, dapat dijangkau dari setiap klien.
+Token chat sebuah workspace berada di direktori workspace itu sendiri di server, di sebelah databasenya, sebagai satu berkas khusus pemilik untuk setiap penyedia. Menghapus workspace ikut menghapus tokennya, dan ekspor atau cadangan database workspace tidak membawa token bot yang aktif. Memulihkan workspace di tempat lain berarti menghubungkan ulang Slack di sana. Kredensial _masuk_ melalui operasi koneksi dan tidak pernah kembali ke klien.
 
 ## Lihat juga
 
 - [Multiplayer — identitas, keanggotaan dan kehadiran](/id-ID/panduan-pengguna/konsep/multiplayer/): para Principal dan peran yang dipakai jembatan untuk menyelesaikan identitas
 - [Ruang kerja dan isolasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/): mengapa tautan dan kredensial bersifat per ruang kerja
 - [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/): apa yang terbangun saat sebutan datang
-- [Tiket dan delegasi](/id-ID/panduan-pengguna/konsep/tiket/): apa yang dibuat `/cc ticket`
+- [Tiket dan delegasi](/id-ID/panduan-pengguna/konsep/tiket/): apa yang dibuat sebagai draf oleh `/cc ticket`
 - [Arsitektur](/id-ID/panduan-pengguna/konsep/arsitektur/): di mana jembatan berada di antara server dan klien
 - [Jembatani Slack ke ruang kerja Anda](/id-ID/panduan-pengguna/tutorial/jembatan-chat-pertama/)
 - [Siapkan integrasi Slack](/id-ID/panduan-pengguna/panduan-praktis/integrasi-slack/)
 - [Tautkan akun Slack Anda](/id-ID/panduan-pengguna/panduan-praktis/tautkan-akun-chat/)
 - [Sesuaikan bot chat](/id-ID/panduan-pengguna/panduan-praktis/sesuaikan-bot-chat/)
-- [Percakapan PR](/id-ID/panduan-pengguna/konsep/percakapan-pr/): tiga keputusan yang sama, yang dibuat untuk sebuah forge
+- [Percakapan PR](/id-ID/panduan-pengguna/konsep/percakapan-pr/): pertanyaan yang sama, dijawab untuk sebuah forge

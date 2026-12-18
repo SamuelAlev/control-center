@@ -168,8 +168,6 @@ class _WorkspaceConnectStatusCardState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          WorkspaceConnectFacts(status: status),
-          const SizedBox(height: AppSpacing.lg),
           if (status.locked) ...[
             CcAlert(
               title: l10n.workspaceConnectLocked,

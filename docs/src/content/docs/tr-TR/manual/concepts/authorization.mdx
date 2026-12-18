@@ -1,8 +1,8 @@
 ---
 title: Yetkilendirme — kimin neyi yapabileceği ve bunu nasıl kanıtladığınız
-description: Control Center rollerinin arkasındaki izin kataloğu, her yetkilendirme kararının düştüğü kurcalamayı açığa çıkaran denetim kaydı ve bir operatörün sabitleyebileceği kurulum geneli kontroller.
+description: Control Center’ın erişim kararlarının arkasındaki roller, depo yetkileri ve nesne başına paylaşım; bunların üstündeki sunucu sahibinin yeri ve her kararın düştüğü denetim izleri.
 slug: tr-TR/kilavuz/kavramlar/yetkilendirme
-sourceHash: 87b5e5f05a3125350b68ff4f941b019de6eb8989
+sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
 ---
 
 Control Center iki yetkilendirme sorusunu yanıtlar ve bu ikisi gerçekten
@@ -11,53 +11,13 @@ ve depolarla ilgilidir. **"Bu ajan bu etkiye yol açabilir mi?"** sorusu ise
 eylemlerle, argümanlarla ve hasar yarıçapıyla ilgilidir — o soru
 [Korumalar](/tr-TR/kilavuz/kavramlar/korumalar/) sayfasının konusudur.
 
-Bu sayfa ilk soruyu ele alır; ayrıca ikisinin de geride bıraktığı kaydı.
-
-## Tek karar noktası
-
-İnsan tarafındaki her yetkilendirme kararı tek bir işlevden geçerek sonuçlanır:
-
-```
-can(principal, permission, resource) → allow | deny + why
-```
-
-Bir **izin**, `<domain>:<tier>` biçimindedir — `tickets:write`,
-`members:administer`, `repos:read`. Katalog **türetilir**, elle yazılmaz:
-işlem yüzeyinin kendisinden hesaplanır (işlemin ad öneki alanı, hâlihazırda
-uyguladığı rol tabanı ise kademeyi verir); böylece yaklaşık 550 işlemin
-tamamı, kimse tek bir tane bile yazmadan bir izin taşır.
-
-Korunmaya değer olan şey bu türetmedir. Yeni bir işlemin varsayılan olarak
-izin denetiminden geçtiği anlamına gelir — elle etiketlenmiş bir modelin
-başarısızlık biçimi, birinin unutmasıdır ve unuttuğu şey de kapının
-kendisidir. Ortaya çıkan alan kümesi bir mandal testiyle sabitlenir; böylece
-yeni bir önek altında işlem eklemek, kazara değil, insanın verdiği bir
-adlandırma kararı olur.
-
-Dört kademe, yerleşik rollere tam olarak karşılık gelir:
-
-| Kademe | Rol tabanı | Örnek |
-|---|---|---|
-| `read` | Misafir | `tickets:read` |
-| `write` | Üye | `tickets:write` |
-| `administer` | Yönetici | `members:administer` |
-| `own` | Sahip | `workspace:own` |
+Bu sayfa ilk soruyu ele alır; ayrıca ikisinin de geride bıraktığı kaydı. Her karar sunucuda verilir; bir istemci yalnızca reddedilecek denetimleri gizler.
 
 ## Roller
 
-Beş yerleşik rol — **Sahip, Yönetici, Üye, İzleyici, Misafir** — bu katalog
-üzerinde ön ayarlardır. Sahiplik, çalışma alanı başına tek bir koltuktur ve
-açıkça **Sahipliği devret** ile devredilir (ayrılan bir sahip, aksi hâlde
-kaldırılamaz: SCIM ile sağlamadan çıkarma herhangi bir çalışma alanı sahibini
-reddeder — önce devredin).
+Beş yerleşik rol, **Sahip, Yönetici, Üye, İzleyici, Misafir**, bir çalışma alanında bir kişinin neler yapabileceğini belirler (bkz. [Üyeleri yönetme](/tr-TR/kilavuz/nasil-yapilir/uyeleri-yonetme/#rolü-veya-depo-erişimini-değiştirin)). Sahiplik, çalışma alanı başına tek bir koltuktur ve açıkça **Sahipliği devret** ile devredilir; SCIM ile sağlamadan çıkarma bir çalışma alanı sahibini reddeder, bu yüzden önce devredin.
 
-**Özel roller çıkarımsaldır.** Bir özel rol, bir temel ön ayar (`admin`,
-`member`, `viewer` veya `guest` — asla `owner` değil) ile ondan ÇIKARILAN
-izinler kümesini adlandırır — "yönetici, ancak üyeleri yönetemez". Temelinden
-daha fazlasını asla veremez; onları mevcut bir kuruluma sokmayı güvenli kılan
-şey de budur: mevcut her denetim sağlam bir üst sınır olarak kalır. Üyeler
-bunları `custom:<id>` olarak taşır ve bu değeri anlayamayacak kadar eski bir
-istemci, tahmin yürütmek yerine misafire geri düşer.
+**Özel roller çıkarımsaldır.** Özel bir rol, bir temel ön ayarı (`admin`, `member`, `viewer` veya `guest` — asla `owner` değil) ve temelinden ÇIKARILAN izinler kümesini adlandırır — “yönetici, ancak üyeleri yönetemez”. Temelinden daha fazlasını asla veremez. Uygulamanın henüz özel roller için bir düzenleyicisi yok: rol, sunucunun `roles.upsert` işlemiyle oluşturulur; üye listesi ardından ona rol atayabilir.
 
 Rollerin altında **depo başına izinler** (`none` / `read` / `review` /
 `write`, bkz. [Kodu değiştirmek yazma izni gerektirir](#kodu-değiştirmek-yazma-izni-gerektirir)) yer alır: çalışma alanı üyeliği, kod barındırıcısının verdiğinden
@@ -118,7 +78,15 @@ muaftır.
 Herkesin okuyabilmesi gereken bir konuşma için alanı depo olmadan ya da yalnızca
 herkesin okuyabildiği depolarla oluşturun.
 
-Paylaşılan bir [kenar çubuğu klasörü](/tr-TR/kilavuz/nasil-yapilir/alanlar/#klasörü-paylaşın) rolünü içine eklenmiş alanlara aktarır, bundan fazlasını değil: her alana davet edilmenin yerine geçer, depo yetkisinin ya da forge okumasının yerine asla geçmez.
+## Belgeleri, klasörleri ve alanları paylaşma
+
+Bazı şeyler tek tek, o tek nesne üzerindeki bir rolle paylaşılır:
+
+- **Belgeler** paylaşılana kadar oluşturanlarına özeldir. **İzleyici** okur, **Düzenleyici** ayrıca değiştirir, **Sorumlu** ayrıca paylaşır ve siler. Bir belge kişilerle, ajanlarla, ekiplerle ya da çalışma alanının her üyesiyle paylaşılabilir.
+- **Kenar çubuğu klasörleri**, kişilerle ya da tüm çalışma alanıyla paylaşılana kadar oluşturanlarına özeldir; aynı üç rol geçerlidir. Bir klasörün rolü, içine yerleştirilmiş alanlara aktarılır (bkz. [Bir klasörü paylaşma](/tr-TR/kilavuz/nasil-yapilir/alanlar/#klasörü-paylaşın)).
+- **Özel bir alan** yalnızca orada yer alan kişilere açıktır. Sahibi, başkalarını alana ekler ve alanı siler. Bir çalışma alanı yöneticisi, alanı devredebilir ya da silebilir, ama okuyamaz.
+
+Paylaşım, depo tarafının yerini asla tutmaz: depoları olan bir alan, her birinde yine okuyucunun iznine ve forge okuma erişimine ihtiyaç duyar. Bir üye kaldırıldığında, yönetici yalnızca o üyenin sahip olduğu belgeleri kimin devralacağını belirler.
 
 ## Sunucu sahibi
 
@@ -139,9 +107,7 @@ yalnızca sunucu sahibi şunları yapabilir:
   görevleri ve eklentileriyle birlikte.
 - Bir pull request'i ya da bir konuşmanın worktree'sini yerel bir düzenleyicide açmak.
   Düzenleyici, sunucunun kendi ekranında, sunucunun kullanıcısı olarak başlar.
-- Ana makinede herhangi bir şey çalıştıran bir [ortam](/tr-TR/kilavuz/nasil-yapilir/ortamlar/)
-  tanımını kaydetmek ya da onaylamak: ana makinede yerleştirme, bir komut çalıştıran bir
-  denetim ya da bir sağlama ya da arşivleme görevi.
+- Ana makinede herhangi bir şey çalıştıran bir [ortam](/tr-TR/kilavuz/referans/ortamlar/#tanımı-kimler-kaydedebilir) tanımını kaydetmek ya da onaylamak: ana makinede yerleştirme, bir komut çalıştıran bir denetim ya da bir sağlama ya da arşivleme görevi.
 - Sandbox'ı olmayan bir makinede çalışan bir sunucuda ajan çalıştırmak. Diğerlerinin
   çalıştırmaları orada reddedilir; sahip sunucuyu `--sandbox off` ile başlatmadıkça,
   bu da her üyenin ajanlarını sınırsız çalıştırır (bkz.
@@ -156,66 +122,28 @@ yalnızca sunucu sahibi şunları yapabilir:
   onaylar (bkz. [Çalışma alanı sunucuları](/tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu/#çalışma-alanı-sunucuları)).
 - Bir kişinin e-posta adresini onaylamak, böylece tek oturum açma onu eşleştirebilsin
   (bkz. [Bir OpenID Connect sağlayıcısı bağlama](/tr-TR/kilavuz/nasil-yapilir/sso-oidc/#oturum-açmaların-mevcut-hesaplarla-nasıl-eşleştiği)).
-- Kurulum genelindeki ayarları değiştirmek: SSO, sağlayıcı kimlik bilgileri, MCP
-  uç noktası ve belirteci, model yönetimi, Connect ve kurulumun tamamının yedekleri.
-  Bu işlemler **sunucu yetkisi** bildirir ve diğerleri için reddedilir.
-
-Kasıtlı olarak tek bir operatör kimliği ve onun tek bir tanımı vardır.
+- Kurulum genelindeki ayarları değiştirmek: SSO, sağlayıcı kimlik bilgileri, MCP uç noktası ve belirteci, model yönetimi, Connect ve kurulumun tamamının yedekleri.
 
 ## Denetim kaydı
 
-Her yetkilendirme kararı — **izin ve ret** — çalışma alanı başına, hash
-zinciriyle bağlı bir denetim kaydına eklenir.
+Her koruma kararı, **izin verme ve reddetme** dahil, çalışma alanı başına, karma zincirli bir denetim izine eklenir ve **Yetkilendirme denetim kaydı** olarak **Ayarlar → Çalışma alanı → Ajan izinleri** altında gösterilir. Her kayıt kimin işlem yaptığını, hangi kişi adına yaptığını, eylemi, kararı ve **kararı veren kuralı** kaydeder; böylece yalnızca “neyi engelledik?” değil, “bu ajan gerçekte ne yaptı ve kim yetki verdi?” sorusunu yanıtlar.
 
-Yalnızca retleri tutan bir kayıt, "neyi engelledik?" sorusunu yanıtlar ama "bu
-ajan gerçekte ne yaptı ve bunu kim yetkilendirdi?" sorusunu yanıtlamaz; oysa
-bir olay incelemesi tam da bu soruyla başlar. Bu yüzden her kayıt, tam atıf
-zincirini tutar: işlemi yapan kimlik, adına hareket ettiği kişi, hangi yetki
-devriyle geldiği, eylem ve argümanları (özet olarak), karar ve **kararı veren
-kural**.
+Kayıtlar zincirlenmiştir: her birinin hash’i bir öncekini kapsar; dolayısıyla herhangi bir satırı düzenlemek, silmek ya da yeniden sıralamak, ondan sonraki her hash’i bozar. **Zinciri doğrula** her şeyi yeniden türetir ve tutmayan ilk halkayı adlandırır.
 
-Kayıtlar zincirlenmiştir: her birinin hash'i kendinden öncekininkini kapsar;
-dolayısıyla herhangi bir satırı düzenlemek, silmek veya yeniden sıralamak,
-ondan sonraki her hash'i bozar. **Zinciri doğrula** her şeyi baştan türetir ve
-tutmayan ilk halkayı adlandırır. Denetleyemediğiniz bir denetim kaydı yalnızca
-bir kayıttır; yeniden türetebildiğiniz kayıt ise kanıttır.
+Kayıt 180 gün tutulur. Daha eski kayıtlar, son silinen kaydın hash’ini taşıyan bir kontrol noktasıyla değiştirilir; böylece kalanlar yine doğrulanır.
 
-Bilinmeye değer iki sonuç:
+### Denetim günlüğü
 
-- Denetim tablosu **yaşa dayalı budamadan muaftır**. Bir hash zinciri
-  ortasından kırpılamaz. Saklama, önce dışa aktar sonra kırp biçimindedir ve
-  kırpma, kaldırılan bölümün uç hash'ini taşıyan bir kontrol noktası bırakır;
-  böylece geriye kalanlar yine de başa kadar doğrulanır.
-- Etkinlik zaman çizelgesinin **yanında** durur, üstünde değil. Zaman
-  çizelgesi insanların ne yaptığıdır; buradaki ise neyin yetkilendirildiği ve
-  reddedildiğidir. Paylaşılan bir korelasyon kimliği, tek bir çağrıyı her
-  ikisinde birlikte okumanızı sağlar.
+**Ayarlar → Sunucu → Denetim günlüğü** farklı bir soruyu yanıtlar: kimin neyi, nerede değiştirdiğini ve nasıl sonuçlandığını. Tek bir tabloda iki izi okur. Sunucu sahibi, sunucunun kendi işlemlerini (sunucu ayarları, SSO, yedekler ve benzerleri) görür; bunlar argümanlarının adlarıyla kaydedilir, ama asla değerleriyle kaydedilmez. Her çalışma alanı yöneticisi, yönettiği her çalışma alanının etkinliğini görür. **İşlemi yapan**, **Çalışma alanı**, **Sonuç** (**Başarılı**, **Reddedildi**, **Başarısız**) ve **Zaman** ile filtreleyin ya da arama yapın; reddedilen istekler **Reddedildi** olarak görünür. Sayfa yalnızca sunucu sahibine ve çalışma alanı yöneticilerine gösterilir.
 
-Yeni satırla ayrılmış JSON olarak dışa aktarılır ve bir SIEM'e (Splunk,
-Elastic, Sentinel — bearer token'lı bir HTTP uç noktası) akıtılabilir. Akış
-kasıtlı olarak en iyi gayret esaslıdır: bir SIEM'in çökmesi bir ajanın araç
-çağrısını asla engellememelidir; kalıcı ve doğrulanabilir kopya her durumda
-diskte durur.
+## İlgili kavramlar
 
-## Oturumlar
+- [Korumalar](/tr-TR/kilavuz/kavramlar/korumalar/): bir ajanın neler yapabileceği ve her kararın arkasındaki kurallar
+- [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/): sunucunun makinesinde bir ajan çalışmasını neyin sınırladığı
+- [Çalışma alanları](/tr-TR/kilavuz/kavramlar/calisma-alanlari/): her rolün ve yetkinin içinde yaşadığı sınır
 
-Bir kurulum, bir **azami oturum yaşı** ve bir **boşta kalma zaman aşımı**
-belirleyebilir. Her ikisi de, kimliği doğrulanmış her yolun geçtiği cihaz
-kimlik bilgisi denetiminde uygulanır — bir istemcinin görmezden gelebileceği
-bir oturum sınırı, bir saldırgana değil, bir ankete yanıt verir. Bir kurulum
-ayrıca SSO zorunlu kılabilir; bu, yeni cihazlar için elle eşleştirmeyi devre
-dışı bırakır (bir kilitlenme korumasıyla: çalışan bir SSO bağlantısı yokken
-reddeder).
+## İlgili kılavuzlar
 
-## Bu sayfa ne değildir
-
-- **Nesne başına ACL'ler değildir.** Bilet başına veya mesaj başına izin
-  kasıtlı olarak yoktur. Ekiplerin gerçekte istediği şey depo düzeyinde
-  ayrımdır ve bu mevcuttur; nesne başına paylaşım, burada talebi
-  gösterilmemiş, kombinasyonel bir yüzeydir.
-- **Bir DSL'de yapılandırdığınız bir politika motoru değildir.** Sözcük
-  dağarcığı kasıtlı olarak kapalıdır; böylece politikanın tamamı işlenebilir,
-  açıklanabilir ve sayılabilir.
-- **Sunucudan başka hiçbir yerde uygulanmaz.** İstemci tarafı denetimler
-  yalnızca reddedilecek bir kontrolün sunulmasını önlemek için vardır.
-  Yetkili karar her zaman sunucunundur.
+- [Üyeleri yönetme](/tr-TR/kilavuz/nasil-yapilir/uyeleri-yonetme/): roller ve depo erişimi
+- [Belgeler ve tuvalleri yazma](/tr-TR/kilavuz/nasil-yapilir/belgeler/#bir-belgeyi-paylaşın): bir belgeyi paylaşma
+- [Korumaları yapılandırma](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/)

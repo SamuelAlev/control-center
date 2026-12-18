@@ -2,7 +2,7 @@
 title: Rozmowy w PR
 description: Jak komentarz w PR na GitHubie staje się turą agenta bez webhooka, co autoryzuje autora i komu przypisywana jest każda ze stron rozmowy.
 slug: pl-PL/podrecznik/koncepcje/rozmowy-w-pr
-sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
+sourceHash: 64047750ec5d5a0076726e78095aff5a457bd6a3
 ---
 
 Pull request to już miejsce, w którym toczy się rozmowa o kodzie. Rozmowy w PR
@@ -15,59 +15,22 @@ guardrailami co wszystko wpisane w aplikacji. Komentarz i etykieta przechodzą
 przez tę samą bramkę: członka, który je napisał lub dodał. Odpowiedzi wracają
 na GitHuba, w tym samym wątku, w którym zadano pytanie.
 
-Funkcję kształtują trzy decyzje, a każda z nich to ta sama decyzja, którą most
-czatu podjął dla czatu, wyrażona na nowo dla hosta kodu: **w którym kierunku
-biegnie połączenie**, **co autoryzuje komentarz nadchodzący z zewnątrz** oraz
-**komu przypisywana jest każda ze stron**.
-
 ## Transportem jest odpytywanie
 
-Jedynym kanałem wypychania dla aplikacji na GitHubie jest webhook, a webhook
-potrzebuje przychodzącego adresu URL — czyli dokładnie tego, czego ta
-powierzchnia celowo nigdy nie wymaga. Odkrywanie polega więc na obchodzie:
-jedno wyszukiwanie z aliasem na każdą instalację aplikacji pyta GitHuba o PR-y
-wspominające `@usectrl` oraz o otwarte PR-y noszące etykietę
-recenzji; PR-y, które mają już przestrzeń recenzji, mają odczytywane wątki
-komentarzy, a wszystko jest porównywane po identyfikatorze komentarza z tym,
-co widziano podczas poprzedniego obchodu. Własna aplikacja obchodzi co minutę
-najwyżej 25 PR-ów. Przez Connect wywołania idą z własnego limitu GitHuba
-członków, więc obchód działa co dwie minuty na najwyżej 10 PR-ach, a obszar
-roboczy poniżej 15% limitu jest pomijany, dopóki się nie odbuduje. Sam Connect
-nigdy nie widzi treści PR.
+Jedynym kanałem wypychania dla aplikacji na GitHubie jest webhook, a webhook potrzebuje przychodzącego adresu URL, czyli dokładnie tego, czego ta powierzchnia nigdy nie wymaga. Serwer więc odpytuje: wyszukuje na GitHubie PR-y wspominające `@usectrl` oraz otwarte PR-y z etykietą recenzji, odczytuje wątki komentarzy PR-ów, które mają już przestrzeń recenzji, i porównuje identyfikatory komentarzy z tym, co widział podczas poprzedniego obchodu. Własna aplikacja obchodzi co minutę najwyżej 25 PR-ów. Przez Connect wywołania idą z limitu GitHuba członków, więc obchód działa co dwie minuty na najwyżej 10 PR-ach, a obszar roboczy poniżej 15% limitu jest pomijany, dopóki się nie odbuduje.
 
-Konsekwencje tego projektu warto nazwać:
+Konsekwencje:
 
-- **Opóźnienie to interwał obchodu, nie zdarzenie.** Potwierdzenie 👀 pojawia
-  się w ciągu jednego obchodu. Nic pilnego na nim nie polega.
-- **Dokładnie raz, na komentarz.** Identyfikatory komentarzy są unikalne
-  w całym GitHubie; każdy jest zapisywany w chwili zakwalifikowania jako
-  kwalifikujący się, zanim cokolwiek na nim zadziała. Awaria może zgubić
-  obsługę komentarza, ale nigdy nie uruchomi go podwójnie.
-- **Czas offline jest nadrabiany, a nie odtwarzany.** Zbiór widzianych
-  komentarzy jest utrwalany, więc restart dostarcza to, co nadeszło, gdy
-  serwer był niedostępny. Jedyny wyjątek to pierwszy obchód w ogóle: bez
-  pamięci, z którą można by porównywać, wszystko zaległe jest zapisywane po
-  cichu — operator, który oznaczył dwadzieścia PR-ów, zanim ten serwer
-  powstał, nie może po powrocie zastać dwudziestu uruchomionych recenzji.
+- **Opóźnienie to interwał obchodu, nie zdarzenie.** Potwierdzenie 👀 pojawia się w ciągu jednego obchodu.
+
 - **Etykieta to stan, nie zdarzenie.** Wyszukiwanie raportuje _obecność_
   etykiety, więc oznaczony PR uruchamia się tylko raz. Ponowne dodanie
   etykiety po jej usunięciu jest dla obchodu niewidoczne; drogą do ponownego
   uruchomienia jest wzmianka.
 
-Wyszukiwanie działa raz na konto instalacji, na własnym kliencie tego
-właściciela, ponieważ token widzi tylko repozytoria swojej
-instalacji — jedno poświadczenie obejmujące cały serwer po cichu pomijałoby
-każdy PR w pozostałych instalacjach aplikacji.
-
 ## Autoryzuje członkostwo, nie komentarz
 
-Komentarz w PR przychodzi z autorem — nieuwierzytelnioną tożsamością
-zewnętrzną, dopóki nie zostanie potwierdzona. Serwer rozwiązuje niezmienny
-liczbowy identyfikator konta GitHub autora (nigdy login, który można zmienić
-i użyć ponownie) względem logowań do GitHuba członków obszaru roboczego,
-odbudowywanych według TTL, ponieważ ludzie logują się i otrzymują
-zaproszenia, gdy serwer działa. W przypadku etykiety `ai-review` rozwiązywana
-jest osoba, która dodała ją ostatnio.
+Komentarz w PR-ze przychodzi z autorem — nieuwierzytelnioną tożsamością zewnętrzną, dopóki nie zostanie potwierdzona. Serwer rozwiązuje niezmienny liczbowy identyfikator konta GitHub autora (nigdy login, który można zmienić i użyć ponownie) względem logowań do GitHuba członków obszaru roboczego. W przypadku etykiety `ai-review` rozwiązywana jest osoba, która dodała ją ostatnio.
 
 Trzy sprawdzenia, po kolei, a niepowodzenie któregokolwiek jest ciche — nic
 nie jest publikowane:
@@ -79,77 +42,33 @@ nie jest publikowane:
   ograniczonego do dostępu tego członka do niego. Jeśli serwer nie może go
   wydać, nie kontynuuje
 
-Wszystkie sprawdzenia odbywają się przed jakimkolwiek potwierdzeniem, więc
-obcy nie dostaje ani reakcji, ani odpowiedzi. Komentarz nigdy nie jest
-przypisywany komuś, kto go nie wysłał, a słowa obcego nigdy nie trafiają do
-obszaru roboczego, którego nie widzi.
+Każde sprawdzenie działa przed jakimkolwiek potwierdzeniem, więc obcy nie dostaje żadnej reakcji ani odpowiedzi.
 
 ### Zgłoszenie roszczenia
 
-Ostatnim krokiem przed jakąkolwiek pracą jest reakcja 👀, dodana własnym
-logowaniem autora do GitHuba. GitHub odpowiada `201` dla nowej reakcji i `200`
-dla takiej, która już istnieje, więc reakcja służy też jako blokada: gdy ta
-sama osoba jest zalogowana na dwóch serwerach, które oba łączą repozytorium,
-pracę wykonuje tylko ten, który zareaguje pierwszy. Komentarz widziany przez
-kilka obszarów roboczych na jednym serwerze jest oferowany każdemu z nich,
-a rozstrzyga to samo roszczenie.
+Ostatnim krokiem przed jakąkolwiek pracą jest reakcja 👀 bota, na tokenie ograniczonym do autora. GitHub odpowiada `201` dla nowej reakcji i `200` dla takiej, która już istnieje, więc reakcja służy też jako blokada: gdy dwa serwery na tej samej aplikacji GitHub łączą repozytorium, pracę wykonuje tylko ten, który zareaguje pierwszy.
 
 ## Dwie tożsamości, celowo
 
 Każda strona rozmowy ma inną tożsamość i właśnie ta różnica jest funkcją:
 
-- **Na GitHubie odpowiedź to automatyzacja w Twoim imieniu.** Każda odpowiedź
-  jedzie na tokenie dla tego jednego repozytorium, ograniczonym do dostępu
-  pytającego członka, i jest autorstwa konta `[bot]` aplikacji. Jeden wyjątek:
-  we współdzielonej aplikacji Control Center Connect bot publikuje w wątkach
-  recenzji tylko wtedy, gdy operator Connect umieścił tę instalację na liście,
-  więc inaczej odpowiedź w wątku recenzji jest autorstwa konta pytającego
-  członka, działającego przez aplikację. Tak czy inaczej
-  każda odpowiedź zaczyna się od `**Control Center** (for @login):`, co mówi,
-  kto pytał, i służy też jako zabezpieczenie przed pętlą. @-wzmianki w
-  wypowiedziach agenta są unieszkodliwiane, więc odpowiedź nigdy nie powiadamia
-  użytkownika ani zespołu.
-- **W przestrzeni pytanie należy do Ciebie.** Wiadomość jest przypisywana
-  członkowi, na którego rozwiązano autora, a uruchomienie agenta przebiega
-  w jego imieniu: commity są jego, a suwak autonomii
-  przestrzeni i guardraile działań obowiązują dokładnie tak samo jak
-  w przypadku wiadomości wpisanej w aplikacji. Zapisy do hosta kodu z tego
-  uruchomienia używają tokenów dla jednego repozytorium ograniczonych przez
-  tego członka, nigdy całego przekazanego logowania członka.
-
-Publikowanie ustaleń recenzji z powrotem na GitHuba pozostaje decyzją
-człowieka, podejmowaną w Control Center. Wzmianka może _rozpocząć_ recenzję;
-publikuje ją wyłącznie człowiek.
+- **Na GitHubie odpowiedź to automatyzacja w Twoim imieniu.** Każda odpowiedź pochodzi od konta `[bot]` aplikacji, na tokenie dla tego jednego repozytorium, ograniczonym do dostępu pytającego członka. Odpowiedź w osi czasu rozmowy zaczyna się od `**Control Center** (for @login):`, co mówi, kto pytał; odpowiedź wewnątrz wątku recenzji stoi pod pytaniem i nie ma prefiksu. Wzmianki @ we wypowiedziach agenta są unieszkodliwiane, więc odpowiedź nigdy nie powiadamia użytkownika ani zespołu.
+- **W przestrzeni pytanie należy do Ciebie.** Wiadomość jest przypisana członkowi, na którego rozwiązano autora, a uruchomienie agenta działa w jego imieniu: jego commity są jego, a pokrętło autonomii przestrzeni i guardraile działań stosują się dokładnie tak samo jak do wiadomości wpisanej w aplikacji.
 
 ## Zabezpieczenie przed pętlą
 
-Wszystko autorstwa konta bota jest odrzucane, zanim zadziała jakakolwiek
-bramka — naszego w szczególności, a także każdego z sufiksem `[bot]`, więc bot
-recenzencki innej aplikacji również nie obudzi naszego — podobnie każdy
-komentarz zaczynający się od prefiksu `**Control Center** (for @`, bo
-odpowiedź w wątku recenzji przez Connect może być autorstwa konta osoby. Bez tego odpowiedzi
-przychodziłyby jako nowe komentarze i wyzwalały most w nieskończoność.
+Wszystko, co jest autorstwa konta bota, zostaje odrzucone, zanim zadziała jakakolwiek bramka: nasze konto oraz każde inne konto `[bot]`, więc bot recenzencki innej aplikacji również nie obudzi naszego. Tak samo odrzucany jest każdy komentarz zaczynający się od prefiksu `**Control Center** (for @` albo zawierający ukryty znacznik opublikowanego wyniku. Bez tego odpowiedzi przychodziłyby jako nowe komentarze i wyzwalały most w nieskończoność.
 
 Zaczyna pracę wyłącznie `@usectrl`. Login samej aplikacji (`<slug>[bot]`) i jej goły slug niczego nie adresują: GitHub nie oferuje autouzupełniania dla konta aplikacji, a goły slug może należeć do człowieka.
 
 ## Czego celowo się nie oferuje
 
-- **Brak automatycznej publikacji.** Ustalenia trafiają do przestrzeni
-  recenzji; publikacja na GitHubie to osobne działanie człowieka
-- **Brak przybliżonej tożsamości.** Autor rozwiązuje się na dokładnie jednego
-  członka albo zostaje zignorowany — nie ma przypisania opartego na zgadywaniu
-- **Brak zatwierdzenia z rozmowy.** Odpowiedź może komentować, ale recenzja `APPROVE` jest odrzucana przed wysłaniem. Zatwierdza tylko opublikowana recenzja AI mówiąca Ship
-- **Brak webhooka aplikacji GitHub.** Ta powierzchnia nigdy go nie rejestruje,
-  więc nie ma przychodzącego adresu URL, który trzeba by wystawiać na potrzeby
-  komentarzy w PR. Pozostałe webhooki produktu (potoki, synchronizacja
-  zgłoszeń) to osobna, opcjonalna konfiguracja.
-
-## Zobacz też
+- **Brak zatwierdzenia z rozmowy.** Odpowiedź może komentować, ale recenzja `APPROVE` jest odrzucana przed wysłaniem. Zatwierdza tylko opublikowana recenzja AI z werdyktem Ship
+## Zobacz także
 
 - [Rozmawiaj z Control Center z PR w GitHub](/pl-PL/podrecznik/poradniki/rozmowy-w-pr-github/):
   jak to wszystko zrobić krok po kroku
-- [Mosty czatu](/pl-PL/podrecznik/koncepcje/mosty-czatu/): te same trzy decyzje,
-  podjęte dla czatu
+- [Mosty czatu](/pl-PL/podrecznik/koncepcje/mosty-czatu/): ten sam model, przygotowany dla czatu
 - [Utwórz GitHub App](/pl-PL/podrecznik/poradniki/github-app/): skąd bierze się
   tożsamość bota własnej aplikacji
 - [Wieloosobowość — tożsamość, członkostwo i obecność](/pl-PL/podrecznik/koncepcje/wieloosobowosc/):

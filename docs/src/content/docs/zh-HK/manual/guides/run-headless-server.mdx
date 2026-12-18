@@ -1,16 +1,16 @@
 ---
 title: 執行無介面伺服器
-description: 執行 cc_server 無介面二進位檔或其 Docker 映像，將用戶端配對到它，並以完整的 CLI 旗標與環境變數介面進行設定。
+description: 執行 cc_server 的無介面二進位檔或其 Docker 映像，與用戶端配對，並使其可被連線。
 dateModified: 2026-11-08
 slug: zh-HK/手冊/操作指南/執行無介面伺服器
-sourceHash: 5245c5eca0aea940ac28a862141a3e2be21c8d2c
+sourceHash: 87ee354770e2e21cd6518e6ec4d50501fee0abdd
 ---
 
-在一部長期開機的機器上執行 `cc_server`，然後從你的桌面、瀏覽器或手機連接它。這部伺服器是純 Dart 原生二進位檔——不含 Flutter 引擎——因此可在 macOS、Linux 或 Windows 上無介面執行。它擁有資料庫、執行代理，並發出所有對外 API 呼叫；用戶端只負責呈現。
+在一部長期開機的機器上執行 `cc_server`，然後從你的桌面、瀏覽器或手機連接它。伺服器可在 macOS、Linux 或 Windows 上以無介面方式運行。
 
 ## 用 Docker 執行（預建映像）
 
-每個版本都會發佈一套自託管技術堆疊，共四個 GHCR 映像——後端、兩個靜態精簡用戶端以及可選的配對中繼——另加可選的 `cc-connect` 登入服務（[執行 Connect 伺服器](/zh-HK/手冊/操作指南/執行-connect-伺服器/)），以及一個供公開示範主機使用的獨立 `cc-server-demo` 映像。自託管安裝無須檢出原始碼。請固定版本標籤（`ghcr.io/samuelalev/<image>:v0.0.1-rc.1`），或跟隨 `latest`。
+每個版本都會發佈一套自託管技術堆疊，共四個 GHCR 映像——後端、兩個靜態精簡用戶端以及可選的配對中繼——另加可選的 `cc-connect` 登入服務（[執行 Connect 伺服器](/zh-HK/手冊/操作指南/執行-connect-伺服器/)）。自託管安裝無須檢出原始碼。請固定版本標籤（`ghcr.io/samuelalev/<image>:0.0.20`），或跟隨 `latest`。
 
 | 映像                                             | 它是甚麼                                   | 發佈連接埠        |
 | ------------------------------------------------- | -------------------------------------------- | ---------------- |
@@ -45,73 +45,41 @@ volumes:
   cc_data:
 ```
 
-在把這一切暴露到回送以外的任何地方之前，有幾件值得知道的事：
+在把以下任何一項暴露到回送之外之前：
 
-- **`cc-server` 映像隨附 `CC_SERVER_INSECURE=1`**（它必須繫結 `0.0.0.0`
-  才能接收已發佈連接埠的流量）。請在可信網絡上使用終止 TLS 的反向代理——Caddy、Traefik、nginx 或 Cloudflare Tunnel，或掛載憑證並設定 `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY`（然後取消設定
-  `CC_SERVER_INSECURE`）。此設定只控制伺服器的外層 HTTP/WebSocket 監聽器。它絕不會停用強制性的端對端加密用戶端工作階段。TLS 仍然保護登入／引導流量、連線中繼資料、公開端點以及網頁用戶端的交付。這一切都可用 `docker run -e …` 或 compose 的 `environment:` 區塊覆寫。
-- **`/data` 是唯一的狀態。** SQLite 資料庫、已配對裝置的密鑰、
-  下載的模型與會議音訊全都存放在這個磁碟區內——備份它，容器就變得可以隨時丟棄。
+- **`cc-server` 映像內建 `CC_SERVER_INSECURE=1`**，以便它綁定 `0.0.0.0`。請在其前面放置一個終止 TLS 的反向代理（Caddy、Traefik、nginx 或 Cloudflare Tunnel），或掛載憑證、設定 `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY` 並取消設定 `CC_SERVER_INSECURE`。每個旗標都有對應的環境變數，可用 `docker run -e …` 或 `environment:` 設定。在會注入 `PORT` 的平台（Render、Fly）上，映像會監聽該埠。
+- **`/data` 是唯一的狀態。** 備份該磁碟區，容器就可以隨時丟棄。
 - **供應商密鑰要放在掛載的 `.env` 中，切勿使用 `-e`。** 若
   `GITHUB_APP_PRIVATE_KEY`、`GITHUB_CLIENT_SECRET`、`GOOGLE_OAUTH_CLIENT_SECRET`、
   `LINEAR_API_KEY` 或任何 `SLACK_*SECRET*` 出現在伺服器的行程環境中，伺服器會拒絕
   啟動。請把該檔案以唯讀方式掛載到 `/app/bin/.env`
   （`-v /secure/cc.env:/app/bin/.env:ro`），或在設定中設定這些應用程式。
-- **在首次連接之前，從映像內部配對用戶端**，這相當於容器版的[第 3 步](#第-3-步在首次啟動前配對用戶端)：
+- **在首次連接之前，從映像內部配對用戶端**（參見[配對用戶端](#配對用戶端)）：
 
   ```bash
   docker run --rm -it -v cc_data:/data \
     --entrypoint /app/bin/cc_server ghcr.io/samuelalev/cc-server:latest pair
   ```
 
-- **兩個用戶端映像都是靜態 nginx 主機。** 內嵌的瀏覽器編輯器使用相同的
-  應用程式來源與相同的加密連線，如[下文](#瀏覽器編輯器資源)所述。每個用戶端的連接表單接受你的伺服器 URL、裝置 ID 與配對金鑰。訊號中繼只需要它的連接埠
-  （`SIGNALING_HOST` / `SIGNALING_PORT` 可覆寫）；它是無狀態的、不持有配對金鑰，而且是一條**後備**途徑——手機在可觸達時會使用回送、LAN、tailnet 或
-  直接的 `wss://` 路徑，只有在全部不可用之時才退回中繼。如果你的用戶端一律能直接觸達伺服器，就略過它。中介看得到路由識別碼、IP 位址、大小與時序，也能中斷流量；但它無法解密用戶端與伺服器之間的資源串流。
+- **信令中繼是後備方案。** 手機在有直接路徑可達時（區域網路、tailnet 或 `wss://`）會使用直接路徑。若你的用戶端總能直接連到伺服器，就可略過中繼。
 
-本指南其餘部分會從原始碼建置伺服器；它所涵蓋的旗標與行為，與映像的環境變數所餵給的是同一批。
+## 從原始碼建置
 
-## 先決條件
-
-- [Dart SDK](https://dart.dev/get-dart)。此程式庫以 [fvm](https://fvm.app) 固定其 SDK，因此每條指令都要加上 `fvm` 前置詞。
-- 檢出此程式庫。
-- 暫存腳本所需的原生工具鏈——Rust/`cargo`，加上 `meson`、`ninja`、`pkg-config`、`git` 以及一個 C++ 編譯器。每個建置腳本都會指出它找不到甚麼，以及該如何安裝。
-- 一個可觸達的主機：本機使用時用回送，或供遠端用戶端使用時用帶 TLS 的 LAN／公開位址。
-
-## 第 1 步：暫存原生程式庫
-
-原生程式庫是**必需**的——沒有降級模式。請在做任何其他事之前，從程式庫根目錄建置它們：
+你需要透過 [fvm](https://fvm.app) 取得的 [Dart SDK](https://dart.dev/get-dart)、此程式庫，以及暫存腳本所要求的原生工具鏈（Rust/`cargo`、`meson`、`ninja`、`pkg-config`、`git`、CMake 與 C++ 編譯器）。在程式庫根目錄執行：
 
 ```bash
 scripts/natives/build_natives.sh
+scripts/build_server.sh
 ```
 
-這會把 `rift`、`fff`、tree-sitter 及其文法、`aec`、`lame`、
-`ccpty`、`cc_watcher`、`cc_inference` 以及 SAML 原生程式庫建置到
-`build/natives/`。`cc_server` 建置
-掛鉤會把暫存在那裏的東西重新輸出到套件組合中，因此略過此步驟，要麼直接令建置失敗，要麼——配合下方的逃生出口——產生一個二進位檔，其啟動前檢查會拒絕啟動並指出缺少的程式庫。
+原生函式庫是必需的：沒有它們建置的伺服器會拒絕啟動，並指出缺少的函式庫。請使用 `scripts/build_server.sh`，而不要使用純粹的 `dart build cli`，因為後者會遺漏伺服器所需的媒體工具。可執行檔會放在 `apps/cc_server/build/cli/<os_arch>/bundle/bin/cc_server`；以下指令假設該資料夾位於你的 `PATH` 上。預先建置的[獨立伺服器封存檔](/zh-HK/手冊/安裝/#獨立伺服器)用法相同。
 
-:::note[僅供編譯的逃生出口]
-在程式庫根目錄建立一個空的 `.cc_natives_allow_missing` 檔案，會把原生程式庫缺失的建置失敗降級為警告。它只是用來對全新複本做語法檢查；這樣建置出來的伺服器無法啟動。它必須是一個**檔案**——建置掛鉤的執行器不會轉送呼叫者的環境，因此環境變數會被忽略。
-:::
+## 配對用戶端
 
-## 第 2 步：建置二進位檔
+全新的資料目錄沒有已配對的裝置，因此請以 `pair` 子命令簽發一個。它可在首次啟動之前執行，也可針對執行中的伺服器執行：
 
 ```bash
-cd apps/cc_server
-fvm dart build cli
-```
-
-套件組合會隨二進位檔一併帶上 `libsqlite3` 與已暫存的原生程式庫——無需系統 SQLite，也無需 Flutter 引擎。可執行檔會落在
-`./build/cli/<os_arch>/bundle/bin/cc_server`。
-
-## 第 3 步：在首次啟動前配對用戶端
-
-全新的資料目錄沒有任何已配對裝置，也沒有預先共用金鑰，因此用戶端的
-配對金鑰提示暫時無法滿足。請用 `pair` 子指令產生一組。它會直接寫入 `global.db` 與 `secrets.json`；一個已在提供該資料目錄服務的伺服器，無須重新啟動就會接收這個新裝置：
-
-```bash
-./build/cli/<os_arch>/bundle/bin/cc_server pair --data-dir ./data --port 9030
+cc_server pair --data-dir ./data --port 9030
 ```
 
 它會印出三個值，讓你貼到用戶端的連接表單：
@@ -123,35 +91,27 @@ Connect a thin client (paste into its connect form):
   Pairing key <a freshly generated key>
 ```
 
-實用旗標：`--device`（預設 `web-client`；這個 id 同時決定裝置層級——`desktop`、`ios`、`android`，其他一律是網頁用戶端）、`--label`
-（預設為平台名稱加上本機的主機名稱）、`--host`（要印在 URL 中的主機，因為回送無法從另一部機器觸達）以及
-`--client-url`。重新執行 `pair` 會輪替該裝置的金鑰，並丟棄其現行工作階段。配對從不建立工作區。只有伺服器擁有者會建立工作區：在擁有者的用戶端上，新手導引會為第一個工作區命名並建立它；其他人則需等待擁有者為他們建立工作區，或由工作區管理員邀請。
-
-帶 `--client-url` 時，它也會印出一個可在終端掃描的 QR 碼，開啟已填好資料的網頁用戶端：
+請傳入 `--host`，填入另一部機器能撥入的地址，因為從那裡無法連到 `localhost`。搭配 `--client-url` 時，它也會印出一個可在終端機顯示的 QR 碼，開啟已填好資料的網頁用戶端：
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server pair --data-dir ./data --port 9030 \
+cc_server pair --data-dir ./data --port 9030 \
   --bind any --host 192.168.1.42 --client-url https://app.usectrl.dev
 ```
 
+此裝置屬於伺服器擁有者。配對絕不會建立工作區：擁有者的用戶端會在入門流程中建立第一個工作區。該憑證 30 天後過期；若要換發新的憑證，請對同一個 `--device` 再次執行 `pair`。所有 `pair` 旗標都列在 [CLI 參考](/zh-HK/手冊/參考/cc-server-cli/#pair)中。
+
 :::caution[這個 QR 碼不是手機 QR 碼]
-`--client-url` 建立的是給**網頁用戶端**的連結——伺服器 URL、裝置 ID 與
-金鑰都在 URL 片段中。**Remote** 手機應用程式期望的是另一種承載內容
-（伺服器的完整連接描述元加上一個到期時間），它是在執行中的用戶端從
-**設定 → 你 → 你的裝置** 簽發的。兩者不能互換。參見[配對裝置](/zh-HK/手冊/操作指南/配對裝置/)。
+`--client-url` 建立的是給**網頁用戶端**的連結。**Remote** 手機應用程式所需的 QR 碼，須在執行中的用戶端中，於 **設定 → 你 → 你的裝置** 簽發。參見[配對裝置](/zh-HK/手冊/操作指南/配對裝置/)。
 :::
 
-由 `cc_server pair` 簽發的憑證與在應用程式中簽發的一樣，會在 30 天後到期；若要為同一裝置簽發新的憑證，請再次執行 `pair`。用完之後，請從
-**設定 → 你 → 你的裝置** 撤銷這個由 CLI 簽發的裝置。
+請妥善保管配對金鑰。首次連線時，請把伺服器的指紋與可信來源核對；用戶端會拒絕身分日後改變的伺服器，因此若你更換了伺服器，請透過可信管道重新配對。
 
-配對金鑰為強制性的 Noise 握手提供驗證；每個工作階段都會派生新的流量密鑰，並核對伺服器的已簽署身分。請妥善保管配對金鑰，並從可信任來源（包括可信任的二維碼）取得它，然後經另一條可信任管道或對照已知的釘選值來驗證新的伺服器指紋。不要靜默接受改變了的釘選值：如果你是有意更換伺服器身分，請經可信任管道重新配對。單憑 TLS 無法確立這種端對端身分釘選。
+## 啟動伺服器
 
-## 第 4 步：啟動伺服器
-
-在回送上——這是預設，也是同一部機器上的用戶端所需的全部：
+在回送上（同一部機器上的用戶端只需要這樣）：
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server --data-dir ./data --port 9030
+cc_server --data-dir ./data --port 9030
 ```
 
 若要從另一部機器觸達它，請繫結所有網絡介面。沒有 TLS 的非回送繫結
@@ -159,135 +119,67 @@ Connect a thin client (paste into its connect form):
 without TLS`），因此請提供憑證：
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server --data-dir ./data --port 9030 \
+cc_server --data-dir ./data --port 9030 \
   --bind any --tls-cert /path/fullchain.pem --tls-key /path/privkey.pem \
   --public-url wss://server.example:9030/rpc
 ```
 
-或者，在可信私人網絡上於反向代理中終止 TLS，並在其後選用明文繫結：
+或者，在可信網絡上的反向代理中終止 TLS，並在其後以 `--insecure` 啟動伺服器：
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server --data-dir ./data --port 9030 \
+cc_server --data-dir ./data --port 9030 \
   --bind any --insecure --public-url wss://server.example/rpc
 ```
 
-當 `--tls-cert` 與 `--tls-key` 兩者都設定時，`--insecure` 會被忽略——TLS
-一律勝出。伺服器會在 `GET /healthz` 中把外層監聽器的明文狀態公佈為 `insecure: true`。無論用戶端是直接連線還是經中繼，這都不會關閉 `/rpc` 上的 Noise 加密。請一併升級伺服器、中繼與用戶端：舊的明文 RPC 用戶端會被拒絕，沒有相容性後備。對敏感資源路由（包括備份傳輸）的公開請求會得到 HTTP `426`，即使來自回送也一樣；已配對的用戶端則改用加密隧道。
+`--insecure` 只影響外層的監聽器：用戶端工作階段始終是端對端加密的。若位於代理、NAT 或通道之後，請把 `--public-url` 設為用戶端撥入的地址；它預設為本機繫結。若要使用伺服器自行管理的通道，請見 [CLI 參考](/zh-HK/手冊/參考/cc-server-cli/#可觸達性與-tls) 中的 `--tunnel`，或在**設定 → 伺服器 → 連接與狀態**中開啟**分享此伺服器**。
 
-伺服器會一直執行到收到 `SIGINT`/`SIGTERM`，然後乾淨地關閉。
+伺服器會一直運行，直到收到 `SIGINT`/`SIGTERM`。把它放在 systemd 或 launchd 之下，並設定 `DART_VM_OPTIONS=--new_gen_semi_max_size=8`，以降低其閒置時的記憶體佔用。
 
 ### 讀取啟動行
 
-有兩行會告訴你這部伺服器如何設定。暴露行會與就緒橫幅印在一起，以 `cc_server exposure:` 開頭，並列出它可被觸達的範圍（`bind`、`tls`、`relay`、`tunnel`）、是否記錄了伺服器擁有者（`owner`），以及代理在這部機器上如何執行（`sandbox`）：
+以 `cc_server exposure:` 開頭的暴露行，說明伺服器可被觸達的範圍（`bind`、`tls`、`relay`、`tunnel`）、是否已記錄伺服器擁有者（`owner`），以及代理在這部機器上如何執行（`sandbox`）：
 
 - `sandbox=native`：每一次代理運行都包裹在作業系統的沙盒之中。
 - `sandbox=off`：你以 `--sandbox off` 啟動了伺服器，因此每位成員的代理都會在這部機器上不受限制地執行。
 - `sandbox=unavailable`：主機沒有沙盒後端（Windows，或缺少 `bwrap` 與 `socat` 的 Linux），因此只有伺服器擁有者負責的代理運行會啟動。其他人的運行會被拒絕，並顯示「此伺服器沒有沙箱，因此只有其擁有者可以在此執行代理。」
 
-日誌中較早的一行沙盒訊息會以文字說明同樣的內容；當缺少後端時，它會指明要安裝甚麼。在沒有沙盒的情況下執行其他人的代理，是伺服器擁有者為所有人一次過以 `--sandbox off` 作出的選擇。參見[配置沙盒政策](/zh-HK/手冊/操作指南/沙箱政策/#檢查你的代理執行是否受沙箱包裹)。
+參見[設定沙箱策略](/zh-HK/手冊/操作指南/沙箱政策/#檢查你的代理執行是否受沙箱包裹)。
 
-## 第 5 步：連接用戶端
-
-把用戶端指向第 3 步取得的伺服器 URL 與配對金鑰：
+## 連接用戶端
 
 - **桌面應用程式**：在首次執行畫面按一下**連接到伺服器**；或稍後在 **設定 → 伺服器 → 連接與狀態** 加入這部伺服器。參見[連接遠端伺服器](/zh-HK/手冊/操作指南/連接遠端伺服器/)。
 - **網頁用戶端**：開啟 [app.usectrl.dev](https://app.usectrl.dev)（或你自己的網頁組建複本），按一下**連接到伺服器**，然後輸入伺服器 URL，並在**使用配對金鑰**下輸入裝置 ID 與配對金鑰。
-- **手機**：從執行中的用戶端配對 **Remote** 應用程式——參見[配對裝置](/zh-HK/手冊/操作指南/配對裝置/)。
+- **手機**：從執行中的用戶端配對 **Remote** 應用程式。參見[配對裝置](/zh-HK/手冊/操作指南/配對裝置/)。
 
-:::note[cc_server 不提供任何網頁套件組合]
-獨立的 `cc_server` 從不掛載網頁根目錄，因此 `GET /` 會回傳 404。網頁
-用戶端是另行託管的——請使用 `app.usectrl.dev`，或自行在任何靜態 HTTPS 主機上託管網頁組建（上方的 `cc-webapp` 映像
-正是如此）。回送以外的瀏覽器來源必須列在 `--allowed-origins` 上，否則對 `/rpc` 的 WebSocket 升級會被拒絕；預設
-清單是 `https://app.usectrl.dev`，而 `localhost` / `127.0.0.1` 一律
-獲准。
-:::
+`cc_server` 不提供網頁套件（`GET /` 會返回 404）。請自行把網頁用戶端託管在任何 HTTPS 主機上（`cc-webapp` 映像即如此做），並把其來源加入 `--allowed-origins`；預設只允許 `https://app.usectrl.dev` 以及回送。若你是手動而非以 `scripts/build_web.sh` 建置網頁套件，事後請以 `node tool/stage_resource_assets.mjs build/web` 放置編輯器的資源檔案。
 
-### 瀏覽器編輯器資源
-
-編輯器前端是可信任的應用程式碼，在網頁應用程式自身的來源上執行。其
-Service Worker 會將 HTTP 與 WebSocket 流量經由與用戶端其餘部分相同的
-已驗證加密工作階段路由。`cc_server` 會解密每個要求、將其轉送至本機的
-code-server 後端，並將回應加密後傳回用戶端。檔案仍由伺服器掌管。
-
-編輯器在伺服器上以伺服器自身的用戶身分執行，帶有它的終端機、任務與擴充功能，因此只有[伺服器擁有者](/zh-HK/手冊/概念/授權/#伺服器擁有者)可以開啟它。工作階段屬於開啟它的裝置與人員。它開啟時已啟用 VS Code 的工作區信任，因此 VS Code 會在信任資料夾前先詢問，並且已關閉自動任務，因此存放庫的任務不會在開啟時啟動。其他人則保留應用程式內建的編輯器與檔案檢視；完整編輯器不會提供給他們。
-
-請以 HTTPS 或安全的回送來源代管網頁用戶端，讓 Service Worker 可以執行。
-一般的網頁組建與發行指令碼都會納入共用的資源檔案。如果你手動建置組合包，
-請之後在程式庫根目錄準備好這些檔案：
-
-```bash
-node tool/stage_resource_assets.mjs build/web
-```
-
-手機的網頁組建請改用 `apps/cc_remote/build/web`。這會把
-`cc_resource_bridge.js`、`cc_resource_worker.js` 與
-`cc_resource_ws_shim.js` 複製到應用程式組合包中。
-
-原生編輯器流量則改用按能力限定的回送外觀。請不要透過公開代理，暴露由伺服器
-啟動的編輯器擴充功能的私人回送上報／指令閘道。敏感的公開 HTTP 要求會遭拒；
-資源需要已驗證的加密工作階段。
-
-## 第 6 步：選擇人們的登入方式
+## 選擇人們如何登入
 
 第一個以伺服器擁有者身分連接的用戶端，會被詢問這部伺服器要如何讓人們登入 GitHub、Google Calendar 和 Linear：**使用 Control Center 的應用程式**、**使用我自己的應用程式**，或**使用自訂 Connect 伺服器**。在終端機中，同樣的選擇如下：
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server connect status --data-dir ./data
-./build/cli/<os_arch>/bundle/bin/cc_server connect enable --url https://connect.example.com --data-dir ./data
-./build/cli/<os_arch>/bundle/bin/cc_server connect disable --data-dir ./data
+cc_server connect status --data-dir ./data
+cc_server connect enable --url https://connect.example.com --data-dir ./data
+cc_server connect disable --data-dir ./data
 ```
 
-伺服器環境或 `.env` 中的 `CC_CONNECT_URL`（`hosted`、`off` 或一個 URL）則會改為鎖定這個選擇。選擇**使用我自己的應用程式**時，請在**設定 → 伺服器 → 單一登入 → 供應商應用程式**中註冊每個供應商；**建立我的 GitHub 應用程式**能一步設定好 GitHub。供應商密鑰應放在伺服器的 `.env` 檔案中，切勿放在匯出的環境中。參見[建立 GitHub App](/zh-HK/手冊/操作指南/github-app/) 和 [Control Center Connect](/zh-HK/手冊/參考/connect/)。
+伺服器環境或 `.env` 中的 `CC_CONNECT_URL`（`hosted`、`off` 或一個 URL）則會改為鎖定這個選擇。選擇**使用我自己的應用程式**時，請在**設定 → 伺服器 → 單一登入 → 供應商應用程式**中註冊每個供應商；**建立我的 GitHub 應用程式**能一步設定好 GitHub。參見[建立 GitHub 應用程式](/zh-HK/手冊/操作指南/github-app/)與 [Control Center Connect](/zh-HK/手冊/參考/connect/)。
 
-經由 Connect 的登入會以瀏覽器顯示的代碼完成，因此伺服器不需要公開地址。經由伺服器自己應用程式的登入，會把瀏覽器送回伺服器的公開 URL，因此請把 `--public-url` 設為人們的瀏覽器能連到的地址。
+經由 Connect 的登入不需要公開地址。經由伺服器自己應用程式的登入會把瀏覽器送回伺服器，因此請把 `--public-url` 設為人們的瀏覽器能夠連到的地址。工作區管理員可以在 **設定 → 工作區 → 整合** 下，為單一工作區覆寫這個選擇。
 
-這是伺服器的預設值。工作區管理員可以在 **設定 → 工作區 → 整合** 中為某個工作區選擇不同的選項。設定了 `CC_CONNECT_URL` 時，工作區仍可切換到自己的應用程式，但不能切換到它自己的 Connect；參見[每個工作區的選擇](/zh-HK/手冊/參考/connect/#每個工作區的選擇)。
+## 暴露連接埠之前
 
-若要從這部伺服器為其他伺服器代管 Connect，請設定 `CC_SERVER_CONNECT_HOST=on`；參見[執行 Connect 伺服器](/zh-HK/手冊/操作指南/執行-connect-伺服器/#在-cc_server-內掛載-connect)。
+- **MCP 需要其權杖。** 每個對 `POST /mcp` 或 `GET /sse` 的要求（包括回送）都必須送出 `Authorization: Bearer <token>`。伺服器擁有者可在 **設定 → 伺服器 → MCP 伺服器** 中讀取並輪替它。參見[使用 MCP 伺服器](/zh-HK/手冊/操作指南/mcp-伺服器/)。
+- **`GET /healthz` 是公開的。** 它會向任何能連到該連接埠的人，回報伺服器的 ID、名稱、身分指紋與版本。
 
-## 設定
-
-上方用到的旗標，就是首次設定所需的那些。完整的介面——25 組旗標與環境變數配對、四個子指令，以及資料目錄的佈局——都在 [`cc_server` CLI 參考](/zh-HK/手冊/參考/cc-server-cli/) 中。
-
-:::caution[未知旗標會被靜默忽略]
-參數剖析器是手寫的，會略過任何它不認識的東西，因此打錯字（`--tls-key-file`、`--bindany`）不會產生錯誤——伺服器只會以預設值啟動。當某個旗標似乎沒有作用時，請檢查啟動記錄行。
-:::
-
-你最可能需要的那四個：
-
-| 旗標           | 預設值                              | 含義                                                                                          |
-| -------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `--data-dir`   | 作業系統的每位使用者應用程式資料目錄 | 資料庫、密鑰、模型與快取媒體                                                      |
-| `--port`       | `9030`                               | TCP 連接埠（`0` = 臨時）                                                                       |
-| `--bind`       | `loopback`                           | `loopback`，或 `any` 表示所有網絡介面（需要 TLS 或 `--insecure`）                             |
-| `--public-url` | 由繫結推導                | 向已配對用戶端公佈的 RPC URL。**在代理、NAT 或通道後方時，請明確設定它** |
-
-預設資料目錄在 macOS 上是 `~/Library/Application Support/control-center`，
-在 Windows 上是 `%APPDATA%\control-center`，其他地方則是 `$XDG_DATA_HOME/control-center`（否則為
-`~/.local/share/control-center`）。只有在無法解析出家目錄或應用程式資料目錄時，才會使用相對於 cwd 的 `.cc_server`。
-
-## 伺服器提供哪些服務
-
-`cc_server` 是完整的產品介面，而不是其中一部分：repo-RPC 資料路徑
-與訂閱、位於同一個連接埠上的 `POST /mcp` 與 `GET /sse` MCP 工具端點、入站 webhook、媒體與字型代理、單一登入
-回呼、機群租約協定、按 30 分鐘排程進行的伺服器端 RSS 擷取，以及向量搜尋（`sqlite_vector` 擴充功能會註冊為
-行程全域的自動擴充功能，只在該擴充功能無法使用的地方降級為全文搜尋）。
-
-派發器是**無狀態**的：沒有按工作階段的工作區繫結。
-每個工作區範圍的呼叫都帶有自己的 `workspace_id`，而存取權取決於
-呼叫者的工作區成員身分與角色——而不是取決於是否持有配對金鑰。
-
-在把連接埠暴露到回送以外之前，有兩件事要知道（單憑 TLS 並不能提供已配對用戶端的端對端加密，也不能授權資源）：
-
-- **MCP 一律需要其權杖。** 伺服器會在首次啟動時建立 MCP 權杖，而每個要求（包括回送）都必須以 `Authorization: Bearer <token>` 送出它。它無法被關閉；伺服器擁有者可在 **設定 → 伺服器 → MCP 伺服器** 中讀取並輪替它。來自網頁的要求、發往未知 `Host` 的要求，或非 JSON 的 `POST`，都會在檢查權杖之前被拒絕。參見[使用 MCP 伺服器](/zh-HK/手冊/操作指南/mcp-伺服器/)。
-- **`GET /healthz` 在設計上未經驗證**，它帶萬用字元 CORS，並公佈伺服器的 id、名稱、身分指紋與建置版本。用戶端需要該指紋來固定伺服器，因此這是刻意的——但這確實意味著任何可觸達的 `cc_server` 都會向任何查問者披露這麼多。
+每個旗標、環境變數與子命令都列在 [`cc_server` CLI 參考](/zh-HK/手冊/參考/cc-server-cli/)中。無法識別的旗標會被靜默忽略，因此當某個旗標似乎沒有效果時，請檢查啟動時的日誌行。
 
 ## 相關指南
 
 - [連接遠端伺服器](/zh-HK/手冊/操作指南/連接遠端伺服器/)
 - [配對裝置](/zh-HK/手冊/操作指南/配對裝置/)
 - [執行機群工作節點](/zh-HK/手冊/操作指南/執行機群工作節點/)
-- [連接 Google Calendar](/zh-HK/手冊/操作指南/連接日曆/)
+- [備份與還原](/zh-HK/手冊/操作指南/備份與還原/)
 - [執行 Connect 伺服器](/zh-HK/手冊/操作指南/執行-connect-伺服器/)
 
 ## 相關概念

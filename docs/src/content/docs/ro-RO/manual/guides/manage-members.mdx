@@ -1,0 +1,67 @@
+---
+title: Invită și gestionează membrii
+description: Invită persoane într-un spațiu de lucru, stabilește rolul și accesul la depozite, predă proprietatea și elimină un membru.
+slug: ro-RO/manual/ghiduri-practice/gestioneaza-membrii
+sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+---
+
+Trebuie să fii admin al spațiului de lucru pentru tot ce este pe această pagină, în afară de **Profil și identitate**. Membrii se află în **Setări → Spațiu de lucru → Membri**.
+
+## Invită pe cineva
+
+1. Deschide **Setări → Spațiu de lucru → Membri** și apasă **Invită membru**.
+2. Alege un **Rol**: **Membru**, **Admin**, **Vizualizator** sau **Invitat**.
+3. Alege în cât timp **Expiră în**: **1 zi**, **7 zile** sau **30 de zile**.
+4. La **Acces la depozite**, bifează fiecare depozit pe care vrei să-l partajezi și alege **Citire**, **Revizuire** sau **Scrie**. Depozitele pe care le lași nebifate rămân ascunse pentru ei.
+5. Apasă **Creează invitație**.
+6. Trimite **Link de invitație** sau **Cod de unică folosință**, ori lasă-i să scaneze codul QR. Codul este afișat o singură dată.
+
+Persoana deschide linkul sau lipește codul în **Cod de invitație** când se conectează la serverul tău. Astfel se creează contul ei și se asociază dispozitivul.
+
+Dacă dialogul afirmă **Invitația indică o adresă locală**, persoanele de pe alte mașini nu pot ajunge încă la serverul tău. Vezi [Asigură-te că serverul este accesibil](/ro-RO/manual/ghiduri-practice/conectare-la-server-remote/#asigură-te-că-serverul-este-accesibil).
+
+Invitațiile rămân listate sub lista membrilor, cu starea lor. **Revocă** anulează una deschisă.
+
+## Schimbă un rol sau accesul la depozite
+
+Pe rândul unui membru, alege un rol nou din meniul de roluri sau apasă **Acces depozit** pentru a-i seta nivelul pe fiecare depozit.
+
+| Rol      | Poate                                                                                                                             |
+| --- | --- |
+| **Proprietar** | Totul, inclusiv ștergerea spațiului de lucru. Unul per spațiu de lucru. |
+| **Admin** | Gestionează membrii, invitațiile, setările și operațiunile distructive. |
+| **Membru** | Lucrul de zi cu zi: mesaje, tichete, rulări de agenți. |
+| **Vizualizator**, **Invitat** | Doar citire. Fișierele care arată ca secrete, precum `.env`, le sunt ascunse. |
+
+Doar proprietarul poate schimba rolul altui admin. O permisiune pe depozit deschide codul doar dacă și contul forge al membrului poate citi și el depozitul. Dacă nu poate, permisiunea se salvează cu un avertisment, cum ar fi „Salvat. Contul lor GitHub nu poate citi încă acest depozit, deci rămâne ascuns pentru ei.” Vezi [Autorizare](/ro-RO/manual/concepte/autorizare/#codul-urmează-forge-ul).
+
+## Transferă proprietatea
+
+Proprietarul predă spațiul de lucru unui admin existent: fă-l **Admin** mai întâi, apoi apasă **Transferă proprietatea** pe rândul lui și confirmă. Tu devii admin.
+
+## Elimină un membru
+
+Apasă **Elimină** pe rândul lui și confirmă. Pierde accesul imediat, împreună cu permisiunile pe depozite. În acest spațiu de lucru:
+
+- rulările care acționează în numele lui sunt oprite,
+- trezirile lui în așteptare sunt anulate, iar obiectivele lui active sunt suspendate,
+- mesajele de direcționare aflate în coadă sunt șterse.
+
+Dacă este singurul proprietar al unor documente, dialogul îți cere să alegi un **Proprietar nou** pentru el; fără unul, eliminarea este refuzată.
+
+Proprietarul nu poate fi eliminat (transferă mai întâi proprietatea), iar doar proprietarul poate elimina un admin.
+
+## Setează-ți profilul pentru acest spațiu de lucru
+
+**Setări → Spațiu de lucru → Profil și identitate** conține **Nume afișat**, **Email**, **Nume autor Git** și **Email autor Git** în acest spațiu de lucru. Câmpurile goale folosesc valorile contului tău. Autorul Git se folosește pentru commiturile tale doar când autentificarea ta forge nu furnizează o adresă verificată.
+
+## Ghiduri conexe
+
+- [Asociază un dispozitiv](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/)
+- [Adaugă repo-uri într-un spațiu de lucru](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/)
+- [Scrie documente și canvasuri](/ro-RO/manual/ghiduri-practice/documente/)
+
+## Concepte conexe
+
+- [Autorizare](/ro-RO/manual/concepte/autorizare/)
+- [Mod multiplayer](/ro-RO/manual/concepte/multiplayer/)

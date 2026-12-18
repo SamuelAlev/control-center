@@ -1,269 +1,64 @@
 ---
-title: Criar um modelo de pipeline
-description: Crie um modelo de fluxo de trabalho em DAG no editor de pipelines — adicione nós, conecte-os, declare entradas e torne-o executável.
+title: Criar um pipeline
+description: Crie um fluxo de trabalho em DAG no editor de pipelines — adicione nós, conecte-os, declare entradas e deixe-o executável.
 slug: pt-BR/manual/guias/criar-pipeline
-sourceHash: 32939c4211b68f780d4def0de71250daf68f5106
+sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
 ---
 
-Os modelos de pipeline são criados nas configurações do espaço de trabalho. A
-entrada **Pipelines** na barra lateral do espaço de trabalho é a _fila de
-execuções_, não a lista de modelos — ela não tem nenhuma ação de “criar modelo”.
+Os pipelines são criados em **Configurações → Espaço de trabalho → Pipelines**. Para saber o que cada nó e cada campo fazem, consulte a [referência de etapas de pipeline](/pt-BR/manual/referencia/etapas-de-pipeline/).
 
-Para saber o que cada tipo de etapa, chave de corpo e campo de configuração
-significa, consulte a
-[referência de etapas de pipeline](/pt-BR/manual/referencia/etapas-de-pipeline/).
+## Criar um pipeline
 
-## Criar um modelo
+1. Vá para **Configurações → Espaço de trabalho → Pipelines** e clique em **Novo pipeline**.
+   O editor abre em um pipeline chamado **Novo pipeline**, que já tem um gatilho
+   **Execução manual** habilitado.
+2. Clique em **Renomear** (o lápis ao lado do título) para dar um nome a ele.
 
-1. Acesse **Configurações → Espaço de trabalho → Modelos de pipeline**
-   (`/workspaces/<workspace-id>/settings/pipelines`).
-2. Pressione **Novo modelo**.
+Para alterar um pipeline embutido, abra-o e clique em **Duplicar**; os embutidos são somente leitura.
 
-Não há diálogo de id. O editor abre imediatamente em um esqueleto semeado
-chamado **Novo pipeline**, com um id alocado automaticamente (`pipeline_1`,
-depois `pipeline_2`, …). Clique no título no cabeçalho para renomeá-lo.
+## Adicionar e conectar nós
 
-O canvas não vem em branco: um nó de entrada **Trigger**, um nó de agente de
-prompt rotulado **Step** e uma sentinela terminal que encerra a execução. A
-sentinela não é desenhada. O editor reconecta esse terminal oculto a cada
-sumidouro alcançável, de modo que o trabalho que você anexar depois do **Step**
-ainda é executado.
+1. Arraste um item da **Biblioteca de nós**, à esquerda, para o canvas. Use
+   **Pesquisar nós** para filtrá-la.
+2. Arraste da porta de saída de um nó (a borda direita dele) até outro nó para conectá-los. Solte em uma área vazia do canvas para escolher um tipo de nó que será criado ali, já conectado.
+3. Para desconectar, passe o cursor sobre o meio de um fio e clique em **Remover conexão**.
 
-## Adicionar nós
-
-A barra lateral **Biblioteca de nós** fica permanentemente à esquerda do editor.
-Filtre-a com a caixa **Pesquisar nós** e arraste uma entrada até o canvas — o nó
-cai onde você o solta, sem nenhuma conexão de entrada.
-
-| Nó da paleta                    | Tipo de etapa | O que faz                                                                                     |
-| ------------------------------- | ------------- | --------------------------------------------------------------------------------------------- |
-| **Bash script**                 | listen        | Executa um script de shell com substituição de `{{state}}`; nenhum agente é despachado        |
-| **Open conversation**           | listen        | Abre o único espaço visível da execução e o checkout dele; os nós de agente entram nessa sala |
-| **Clone PR branch**             | listen        | Descobre o branch de head da PR via `gh pr view` e o clona no diretório da execução           |
-| **Post PR comment**             | listen        | Publica um comentário de revisão na PR, pelo servidor: os achados ou o `message` da etapa     |
-| **Reviewer (prompt)**           | listen        | Despacha um agente revisor especialista; suspende até que o agente envie o resultado dele     |
-| **Consolidate (join)**          | join          | Aguarda vários ramos a montante e então pede a um agente que consolide as saídas deles        |
-| **Custom prompt**               | listen        | Nó genérico guiado por prompt, roteado pelo corpo `promptAgent`                               |
-| **Post to space**               | listen        | Envia uma mensagem para um espaço de mensagens                                                |
-| **Condition / switch (router)** | router        | Ramifica o fluxo com base em um valor do estado                                               |
-| **If file exists (router)**     | router        | Roteia `"true"` quando um caminho existe sob o clone, senão `"false"`                         |
-| **Any file exists (OR router)** | router        | Roteia `"true"` quando qualquer caminho listado existe                                        |
-| **All conditions (AND router)** | router        | Roteia `"true"` somente quando todos os caminhos listados existem                             |
-| **Team dispatch**               | listen        | Despacha uma equipe inteira e suspende até que ela termine                                    |
-| **Approval gate**               | listen        | Pausa para uma decisão de aprovação                                                           |
-| **For each (map)**              | forEach       | Renderiza um prompt por item e então despacha o agente uma vez com esses prompts reunidos     |
-| **Call sub-pipeline**           | listen        | Executa outro modelo como uma etapa aninhada                                                  |
-| **Clean up worktrees**          | listen        | Remove worktrees isoladas obsoletas; determinístico, nenhum agente é despachado               |
-
-A biblioteca agrupa tudo isso em **Fluxo e lógica**, **Revisão de PR**,
-**Agentes**, **Mensagens** e **Código**. Não há grupo Demo.
-
-## Conectar nós entre si
-
-Cada nó de trabalho tem uma **porta de saída** circular na borda direita.
-Arraste dessa porta até outro nó para conectá-los. Os gatilhos de início
-funcionam do mesmo jeito: cada um tem a própria porta, então uma conexão que sai
-de **Programação** não sai também de **Execução manual**. Pressione **Adicionar
-passo** (`+`) logo depois de um nó para inserir um tipo após ele. Passe o mouse
-sobre o ponto médio de uma aresta existente e pressione × para desconectar.
-
-As conexões também são editadas a partir do nó que as _recebe_:
-
-1. Selecione o nó a jusante. O painel de configuração dele abre à direita.
-2. Role até **Triggers from** e toque no chip de cada nó a montante que este deve
-   escutar. Tocar em um chip selecionado remove a conexão.
-3. Se um nó a montante for um roteador, um bloco **Chaves de rota** aparece sob
-   os chips, com um campo **Chave de rota de &lt;node&gt;** por aresta de
-   roteador. Informe a chave com que essa aresta dispara — `true` ou `false`
-   para os roteadores de existência de arquivos, ou o nome do caso para um
-   comutador.
-
-Cada nó de gatilho é um ponto de entrada. Um nó pode escutar vários nós a
-montante (fan-in) e alimentar vários a jusante (fan-out), e o grafo deve
-permanecer acíclico — nada no editor impede você de criar um ciclo, então
-confira seu trabalho.
-
-A sentinela terminal é filtrada do canvas, então não pode ser selecionada. O
-editor a reconecta a cada sumidouro alcançável sempre que o grafo muda, de modo
-que o trabalho que você anexar depois do **Step** semeado ainda é executado. Um
-grafo vazio (gatilho sem sucessores de trabalho) lista o próprio gatilho para
-que uma execução seja concluída imediatamente.
+Os nós de agente (prompts, despacho para equipe, para cada, portão de aprovação, metas) precisam de uma sala. Adicione um nó **Open conversation** antes deles e conecte-o; o campo **Espaço** deles então mostra **Aberto por Open conversation**. Você também pode escolher um espaço existente nesse campo. Um pipeline cujo nó de agente não tem sala não pode ser salvo.
 
 ## Configurar um nó
 
-Selecione um nó para abrir o painel de configuração dele. Quais campos aparecem
-depende do corpo do nó.
+Selecione um nó para abrir o painel dele à direita. As seções exibidas dependem do nó:
 
-Todo nó tem **Rótulo**, **Chaves de entrada** (chaves de estado separadas por
-vírgula, lidas no momento da execução) e, em **Avançado**, **Redutor**,
-**Tempo limite (ms)**, **Tentativas de repetição**, **Continuar se esta etapa
-falhar** e **Esquema de saída (JSON)**. Nós de escuta e de junção também podem
-alternar o **Tipo** deles entre os dois.
+- **Geral**: o **Nome** do nó, exibido no canvas.
+- **Agente e prompt**: **Agente**, **Modelo de prompt** e **Nome da conversa**. Use **Inserir uma variável** para adicionar um `{{key}}` do gatilho, das entradas da execução ou de uma etapa anterior; uma variável que nenhuma etapa anterior fornece é sinalizada.
+- **Entradas e saída**: a **Chave de saída** sob a qual as etapas seguintes leem o resultado.
+- **Condições de execução**: **Iniciar quando** e, depois de um roteador, **Chave de rota de &lt;router&gt;**: `true` ou `false` para os roteadores de arquivo, o nome do caso para um switch. As duas opções de **Iniciar quando** aguardam todos os passos de entrada. Com **Qualquer passo de entrada termina**, o nó é pulado se algum passo de entrada tiver sido pulado; com **Todos os passos de entrada terminaram**, ele é executado mesmo assim.
+- **Tempo limite e tentativas**: **Tempo limite (ms)** é em milissegundos, então `900000` equivale a 15 minutos. **Tentativas de repetição** e **Continuar se esta etapa falhar**.
+- **Regras de saída**: **Redutor** e **Esquema de saída (JSON)**.
 
-### Open conversation
+Em um nó **Open conversation**, escolha os **Repositórios a clonar** e o **Nome do espaço**. Sem nenhum selecionado, ou com todos os repos selecionados e nenhuma branch digitada, a sala não faz checkout de nada.
 
-Adiciona um seletor de **escopo de repos** (quais repos do espaço de trabalho
-fazer checkout; vazio significa nenhum), um **Nome do espaço** e uma caixa de
-seleção **Criar conversa**. Quando essa caixa está marcada, um campo **Título da
-conversa** nomeia o fluxo com que a sala abre. Os nós de agente entram nessa
-sala — eles não abrem uma própria.
+Em um roteador, escolha um **Modo**: **Arquivo(s) existe(m) — algum**, **Arquivos existem — todos**, **Comparação** ou **Alternar**. Condições `and` / `or` / `not` aninhadas precisam de um predicado escrito à mão; veja a [referência de etapas de pipeline](/pt-BR/manual/referencia/etapas-de-pipeline/#pipelinecondition).
 
-### Prompt agent
+### Nós de script bash
 
-Adiciona **Agente** (qual agente despachar), **Prompt** (use `{{key}}` para
-referenciar entradas ou saídas a montante) e **Chave de saída**.
+- Só um administrador do espaço de trabalho pode salvar um pipeline com uma etapa bash.
+- O script roda no sandbox do SO do host, em um diretório compartilhado por todas as etapas bash da execução. Um host sem sandbox faz a etapa falhar. `bash` precisa estar no `PATH` do servidor.
+- Quando a execução nomeia um repositório GitHub vinculado (`repo_full_name`), `gh` e `git clone` podem lê-lo. Um script não pode escrever no GitHub: comente com um nó **Post PR comment** e faça push ou abra pull requests a partir de um nó de agente.
+- Placeholders que não resolvem para nada viram strings vazias; o script ainda é executado.
 
-**Tempo limite (ms)** está em _milissegundos_, não segundos — `900000` são 15
-minutos. Informar `900` dá à etapa 0,9 segundo.
+## Declarar entradas e um limite de simultaneidade
 
-O modo de conversa sob o qual um nó de agente de prompt é executado não tem
-campo no editor do nó de agente. Ele vem de `extras['mode']` (`chat`, `plan` ou
-`review`) no nó **Open conversation** que criou a sala (padrão `review`).
-Defini-lo em uma etapa de agente é ignorado. A chave é correspondida exatamente:
-qualquer outra grafia é ignorada em silêncio.
+Selecione o gatilho **Execução manual**. O painel dele contém:
 
-### Bash script
-
-Adiciona **Script**. Não há campos de diretório de trabalho nem de ambiente,
-porque nenhum dos dois é configurável:
-
-- Toda etapa bash de uma execução compartilha o cwd `<cc_root>/pipelines/<runId>/`.
-- O script roda no sandbox do sistema operacional do host, como os comandos de
-  um agente. Um host sem sandbox (Windows, ou Linux sem `bwrap`) faz a etapa
-  falhar em vez de executá-la sem restrições. O diretório de dados do servidor
-  e o arquivo `.env` não podem ser lidos de dentro dele.
-- O git e o `gh` não veem nenhuma configuração do host: nenhum login
-  armazenado, credential helper ou hook global.
-- Quando o pipeline indica um repo do GitHub vinculado ao espaço de trabalho
-  (`repo_full_name` no estado ou no payload do gatilho), `GH_TOKEN` e
-  `GITHUB_TOKEN` contêm um token que só pode ler aquele repo, então `gh` e
-  `git clone` contra ele funcionam sem configuração. Caso contrário, não há
-  token do GitHub.
-- Um script não consegue escrever no GitHub: `gh pr comment`, `gh pr merge`,
-  `gh pr create` e `git push` falham com esse token. Comente com um nó **Post PR
-  comment** no lugar (defina `extras.message` para publicar o seu próprio texto,
-  com placeholders `{{key}}`, em vez dos achados consolidados). Faça push e abra
-  pull requests a partir de um nó de agente: o `git push` dele passa pelo gateway
-  de execuções, e ele abre a PR com a ferramenta `open_pull_request`. O merge fica
-  com uma pessoa; nenhum nó faz merge.
-- Só um administrador do espaço de trabalho pode criar ou editar um pipeline
-  com uma etapa bash.
-- O script é iniciado como o executável literal `bash`, então `bash` deve estar
-  no `PATH` do host do servidor.
-
-### Router
-
-Um roteador avalia uma condição e retorna uma chave de rota; o motor dispara
-apenas a aresta a jusante cuja chave de rota corresponde e marca os outros ramos
-como ignorados.
-
-Selecionar um roteador substitui o campo **Chave de saída** pelo editor de
-condições. Escolha um dos quatro modos dele:
-
-- **Arquivo(s) existe(m) — algum** — roteia `"true"` quando qualquer caminho
-  listado existe.
-- **Arquivos existem — todos** — roteia `"true"` somente quando todos os
-  caminhos listados existem.
-- **Comparação** — compara um valor de estado com um literal.
-- **Comutador** — roteia com base no valor de uma chave de estado, com um caso
-  padrão.
-
-Depois, defina as chaves de rota correspondentes nas arestas de saída (consulte
-[Conectar nós entre si](#conectar-nós-entre-si)).
-
-Grupos booleanos `and` / `or` / `not` são aceitos pelo corpo, mas não podem ser
-criados por este formulário — eles exigem uma árvore de predicados escrita à
-mão em `extras.predicate`. O vocabulário completo de predicados e operadores
-está na
-[referência de etapas de pipeline](/pt-BR/manual/referencia/etapas-de-pipeline/).
-
-### Join
-
-Não tem configuração própria: espera por todas as etapas a montante dele.
-
-### Approval gate
-
-O portão despacha o agente aprovador para uma conversa oculta com o prompt do
-portão e suspende. O aprovador busca a sua decisão na conversa e a envia com
-`submit_output` como `{ "decision": "approved" | "rejected", "reason": "..." }`.
-A decisão cai sob a chave de saída (padrão `approval_decision`), então um
-roteador de comutador a jusante pode ramificar com base nela.
-
-Defina **Agente** como o aprovador e **Prompt** como a pergunta do portão. O
-portão é resolvido por meio de `submit_output` como `{ "decision": "approved" |
-"rejected", "reason": "..." }`. Nós **Reviewer (prompt)** enviam da mesma forma.
-
-### Team dispatch
-
-Adiciona **ID da equipe** e **Modo de despacho**. O seletor oferece exatamente
-dois modos:
-
-- `allParallel` — uma tarefa por membro, suspende até que todas terminem.
-- `manager` — despacha o líder, que delega.
-
-Qualquer outro valor armazenado se comporta como `allParallel`. Defina
-**Redutor** como `append` para recolher o resultado de cada membro em uma lista
-sob a chave de saída.
-
-### For each e Call sub-pipeline
-
-**For each** mapeia sobre a chave de estado `items` por padrão
-(`extras.iterableKey` / `extras.itemKey` no nó). Ele renderiza o prompt uma vez
-por item (`{{item}}` por padrão) e despacha o agente **uma vez** com esses
-prompts concatenados. Uma coleção vazia é concluída imediatamente com uma lista
-vazia. Não é um despacho paralelo por item.
-
-**Call sub-pipeline** suspende até que a execução filha alcance um estado
-terminal e então mescla o estado final da filha sob a chave de saída (padrão
-`subflow_result`). Aponte-o para uma filha com `extras.templateId`. Um modelo
-não pode chamar a si mesmo; uma filha com falha ou cancelada faz a etapa pai
-falhar, e isso então alimenta a política de nova tentativa e continue-on-fail
-dessa etapa.
-
-## Declarar entradas e permitir execuções manuais
-
-Os dois ficam atrás de **Execução manual** no cabeçalho do editor.
-
-1. Pressione **Execução manual**.
-2. Ative **Permitir execução manual**. Esse interruptor persiste imediatamente —
-   ele cria (ou exclui) a linha de gatilho `manual` que faz o modelo aparecer no
-   seletor de execuções.
-3. Defina **Execuções paralelas máx.** se quiser um limite (deixe vazio para
-   ilimitado). Inícios extras esperam em um estado `queued` até que uma vaga
-   seja liberada.
-4. Pressione **Adicionar entrada** para cada campo de formulário que uma
-   execução manual deve coletar:
-
-| Campo | Descrição |
-| --- | --- |
-| **Chave** | Chave de estado sob a qual o valor é armazenado; referencie-a como `{{key}}` |
-| **Rótulo** | Rótulo de exibição (o padrão é a chave) |
-| **Tipo** | Texto, Texto de várias linhas, Número, Alternância, Seleção, Repositório |
-| **Opções** | Escolhas separadas por vírgula, apenas para Seleção |
-| **Valor predefinido** | Valor preenchido previamente |
-| **Marcador de posição** | Texto de dica dentro do campo vazio |
-| **Texto de ajuda** | Texto auxiliar sob o campo |
-| **Obrigatório** | Se o formulário de execução fica bloqueado com um valor vazio |
-
-Uma entrada **Repositório** renderiza um seletor com os repos do espaço de
-trabalho e preenche `repo_id`, `repo_local_path`, `repo_full_name` e — quando o
-repo tem um remoto do GitHub — `repo_owner` e `repo_name` no payload da
-execução.
-
-5. Pressione **Salvar** na caixa de diálogo. As edições nas entradas são
-   incorporadas ao rascunho; elas persistem quando você salva o modelo.
+1. **Entradas**: clique em **Adicionar entrada** para cada campo que uma execução manual pede. **Tipo** é Texto, Texto de várias linhas, Número, Alternância, Seleção ou Repositório. Uma entrada **Repositório** preenche `repo_id`, `repo_local_path` e `repo_full_name`, além de `repo_owner` e `repo_name` para um remoto GitHub.
+2. **Simultaneidade**: **Execuções paralelas máx.**. Deixe vazio para não ter limite; execuções extras aguardam em uma fila.
 
 ## Salvar e ativar
 
-1. Pressione **Salvar** no cabeçalho do editor. O cabeçalho mostra “Alterações
-   não salvas” até que você faça isso.
-2. Volte para **Configurações → Espaço de trabalho → Modelos de pipeline** e
-   verifique se o interruptor da linha do modelo está ativado. O motor se recusa
-   a iniciar um modelo desativado, e um modelo desativado nunca aparece no
-   seletor de execuções.
-3. Para iniciá-lo automaticamente, arraste um gatilho da biblioteca de nós até o
-   canvas — consulte
-   [Configurar gatilhos de pipeline](/pt-BR/manual/guias/gatilhos-de-pipeline/).
+1. Clique em **Salvar**. O cabeçalho mostra **Alterações não salvas** até que você faça isso. Entradas e o limite de simultaneidade são salvos com o pipeline; as configurações de gatilho são salvas à medida que você as altera.
+2. De volta em **Configurações → Espaço de trabalho → Pipelines**, verifique se o interruptor do pipeline está ativado. Um pipeline desativado nunca é executado.
+3. Para iniciá-lo automaticamente, adicione um gatilho; veja [Configurar gatilhos de pipeline](/pt-BR/manual/guias/gatilhos-de-pipeline/).
 
 ## Guias relacionados
 

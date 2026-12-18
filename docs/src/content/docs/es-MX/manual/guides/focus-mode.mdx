@@ -3,208 +3,93 @@ title: Usar el modo enfoque y los paisajes sonoros
 description: Ejecuta una sesión de enfoque con temporizador, con una píldora flotante de cuenta regresiva y las notificaciones suprimidas, y da forma al paisaje sonoro adaptable que suena por debajo.
 dateModified: 2026-08-17
 slug: es-MX/manual/guias/modo-enfoque
-sourceHash: ff9c662a34d0f9de367d9b1cbee34e55db6a4d28
+sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
 ---
 
-Esta guía te muestra cómo ejecutar una sesión de enfoque: un bloque con
-temporizador durante el cual Control Center suprime las notificaciones no
-urgentes y muestra una píldora de cuenta regresiva flotante sobre tus demás
-ventanas. También explica el paisaje sonoro que (de forma predeterminada) suena
-por debajo: una pista ambiental sin fin que tu servidor sintetiza en vivo,
-moldeada por el ambiente que elijas, el tiempo que haga afuera y la hora del día.
-
-Una sesión de enfoque es una función del shell. No está ligada a ningún pilar:
-no cambia el diseño, no oculta la barra lateral ni altera una superficie de
-revisión de PR.
+Una sesión de enfoque es un bloque con temporizador durante el cual Control Center suprime las notificaciones no urgentes y muestra una píldora de cuenta regresiva flotante sobre tus demás ventanas. Un paisaje sonoro es una pista ambiental sin fin que tu servidor sintetiza en vivo a partir del ambiente que elijas, el tiempo que haga donde estás y la hora del día. De forma predeterminada, empieza con una sesión de enfoque.
 
 :::note[Solo escritorio]
-La píldora flotante y el minirreproductor separado del paisaje sonoro son
-ventanas nativas hermanas, que solo monta el arranque de escritorio. La versión
-web en `app.usectrl.dev` no tiene ninguna de las dos, ni un canal de
-notificaciones del sistema operativo, así que allí una sesión de enfoque no
-tiene nada que mostrar ni nada que suprimir. El panel del paisaje sonoro y su
-reproducción funcionan dondequiera que te conectes a un servidor.
+La píldora flotante y el minirreproductor del paisaje sonoro son ventanas de escritorio, y la aplicación web no muestra notificaciones del sistema, así que una sesión de enfoque allí no tiene nada que mostrar ni suprimir. El paisaje sonoro también suena en la aplicación web.
 :::
 
 ## Iniciar una sesión de enfoque
 
-1. Haz clic en el icono de enfoque a la derecha de la barra de título
-   (información sobre herramientas **Iniciar sesión de enfoque**)
-2. En el cuadro de diálogo, escribe un **Objetivo** opcional: en qué estás
-   trabajando
+1. Haz clic en **Iniciar sesión de enfoque** en la parte inferior de la barra lateral
+2. En el cuadro de diálogo, escribe un **Objetivo** opcional
 3. Elige una **Duración**: 25m, 50m, 1h, 1h 30m o 2h. El valor predeterminado es
    50m y se recuerda tu última elección
-4. Presiona **Iniciar**
+4. Deja activado **Bloquear notificaciones** para silenciar las notificaciones no urgentes, o desactívalo para conservar solo el temporizador
+5. Presiona **Iniciar**
 
-Punto de control: el botón de la barra de título se sustituye por un chip de
-acento que muestra los minutos restantes, la píldora flotante aparece sobre tus
-demás ventanas y, con **Iniciar con el modo concentración** activado, el paisaje
-sonoro empieza a sonar.
+La entrada de la barra lateral ahora muestra los minutos restantes, la píldora flotante aparece sobre tus demás ventanas y, con **Iniciar con el modo concentración** activado, el paisaje sonoro empieza a sonar.
 
-Otras dos vías llegan a la misma sesión:
-
-- **⌘K → Start focus session** abre el mismo cuadro de diálogo.
-- **⌘⇧⌥F** inicia una sesión de inmediato con tu duración recordada y sin
-  objetivo: se salta el cuadro de diálogo. Si lo presionas de nuevo, la sesión
-  termina.
+También puedes iniciar una sesión desde ⌘K (**Iniciar sesión de enfoque**), desde la barra de menú o el panel de la bandeja, o con **⌘⇧⌥F**, que inicia una de inmediato con tu duración recordada y sin objetivo.
 
 ## Leer la píldora flotante
 
-La píldora es una pequeña ventana sin marco que puedes arrastrar a cualquier
-parte. Muestra:
+La píldora muestra el tiempo restante, tu objetivo y una barra de progreso, y puedes arrastrarla a cualquier lugar. Pasa el cursor sobre ella para ver **Pausar** / **Reanudar** y **Complete**.
 
-- Un punto de presencia en vivo y el tiempo restante como `mm:ss`
-- Tu objetivo, o «Focus session» si no definiste ninguno
-- Una barra de progreso delgada a lo largo del borde inferior
-
-Pasa el cursor por encima para ver dos acciones:
-
-- **Pause** / **Resume**: detiene la cuenta regresiva. La pausa es local a la
-  píldora; la sesión en sí sigue activa.
-- **Complete**: termina la sesión.
-
-La píldora se mantiene en la paleta oscura, sin importar el tema que use la
-ventana principal, porque flota sobre contenido arbitrario del escritorio.
-
-Si cierras la píldora desde la barra de título, la sesión sigue en marcha.
-Presiona el botón de imagen en imagen junto al chip de enfoque (información
-sobre herramientas **Minimizar a barra**) para volver a mostrarla.
+Si cierras la píldora, la sesión sigue en marcha. Haz clic en los minutos de la barra lateral y elige **Minimizar a barra** para volverla a mostrar.
 
 ## Saber qué se suprime
 
-Mientras una sesión está activa con **Bloquear notificaciones** activado (la
-opción predeterminada), Control Center descarta todas las notificaciones excepto
-dos categorías, que siempre se entregan:
-
-- **Reunión a punto de empezar**: un aviso de reunión que ves cuando ya pasó no
-  sirve de nada
-- **PR publicada**
-
-Todo lo demás se suprime en silencio durante toda la sesión: sin sonido, sin
-aviso emergente del sistema operativo. Las notificaciones suprimidas no se ponen
-en cola para entregarlas después. Desactiva **Bloquear notificaciones** en la
-configuración de la sesión para conservar el temporizador sin silenciar nada.
-
-## Reproducir un paisaje sonoro
-
-1. Haz clic en el icono de altavoz a la derecha de la barra de título
-   (información sobre herramientas **Paisajes sonoros**) para abrir el panel
-2. Elige un **Ambiente**: **Concentración**, **Ascenso**, **Relajación** o
-   **Sueño**
-3. Presiona **Reproducir**
-
-Punto de control: la tarjeta **Reproduciendo ahora** indica la escena actual: el
-tiempo en la ubicación de tu espacio de trabajo, la temperatura en °C y la
-etiqueta de la ubicación. Mientras dice «Ajustando el ambiente…», la escena
-todavía se está resolviendo.
-
-La pista no es un bucle. Tu servidor la sintetiza de forma continua a partir del
-ambiente, el tiempo en vivo en la ubicación del espacio de trabajo y la hora del
-día. La lluvia suena brillante y ajetreada; una tormenta, fuerte y racheada; la
-niebla, apagada; la noche es más oscura y con más reverberación que el mediodía.
-El ambiente fija el vocabulario:
-
-| Ambiente      | Sonido                                                                                    |
-| ------------- | ----------------------------------------------------------------------------------------- |
-| Concentración | Ambiente suave y alerta con un pulso grave, pensado para sonar de fondo mientras trabajas |
-| Ascenso       | Melodía animada con un pulso suave, para cuando el trabajo se siente pesado               |
-| Relajación    | Pads más cálidos y consonantes, sin ritmo                                                 |
-| Sueño         | Drones graves casi sin eventos, con mucha reverberación                                   |
-
-Cambiar de ambiente durante la reproducción pasa la reproducción al nuevo
-ambiente sin detenerla.
-
-También puedes llegar al panel desde ⌘K, en la categoría **Focus**, junto a la
-propia sesión de enfoque.
-
-## Dar forma al sonido
-
-- **Ajuste** (Concentración, Ascenso y Relajación): un pad cuadrado con un
-  control arrastrable. La horizontal va de **Suave** a **Enérgico** (cuánto
-  ocurre); la vertical, de **Espacial** a **Brillante** (qué tan abierto suena).
-  Toca dos veces el pad para volver al centro neutro; las teclas de flecha mueven
-  el control. Tu ajuste se recuerda por ambiente, y los cambios se deslizan
-  hacia la mezcla en curso: la transmisión nunca se reinicia. El ambiente Sueño
-  no se puede ajustar, por diseño.
-- **Volumen**: un control deslizante de 0 a 100 %, con un valor predeterminado
-  del 60 %. Es independiente del volumen del sistema y se recuerda.
-- **Ubicación**: se detecta automáticamente a partir del espacio de trabajo.
-  Presiona **Actualizar el tiempo** para volver a obtener la escena.
-
-## Separar el minirreproductor
-
-Mientras se reproduce audio, la barra de título muestra un segundo botón
-(información sobre herramientas **Separar el reproductor**). Al pulsarlo, flota
-un pequeño HUD que se mantiene siempre en primer plano, con reproducir/pausar,
-el glifo del tiempo, el nombre de la escena y un botón **Volver a la
-aplicación**: resulta muy práctico cuando una sesión de enfoque te tiene por
-completo en otra aplicación.
-
-Pausar desde el minirreproductor no lo descarta; solo lo quita su botón de
-cierre (o salir de la aplicación).
-
-## Usarlas juntas
-
-Las dos funciones están acopladas por un interruptor del panel del paisaje
-sonoro: **Iniciar con el modo concentración**, activado de forma
-predeterminada.
-
-- Iniciar una sesión de enfoque inicia el paisaje sonoro si no hay nada
-  reproduciéndose ya.
-- Terminar la sesión, termine como termine, incluso cuando se agota el
-  temporizador, lo detiene, aunque hayas iniciado el paisaje sonoro a mano.
-
-Desactiva el interruptor para mantener las dos independientes.
+Mientras una sesión está en marcha con **Bloquear notificaciones** activado, se descarta toda notificación excepto **Reunión a punto de empezar** y **PR publicada**. Las notificaciones suprimidas no se entregan después. La campana sigue registrándolas. Consulta [Configurar notificaciones](/es-MX/manual/guias/notificaciones/).
 
 ## Terminar una sesión
 
 Cualquiera de estas acciones la termina:
 
-- Haz clic en el chip de enfoque de la barra de título (información sobre
-  herramientas **Modo de enfoque activo — toca para finalizar**)
+- Haz clic en los minutos de la barra lateral y elige **Finalizar sesión de concentración**
 - Presiona **Complete** en la píldora
 - Presiona **⌘⇧⌥F**
 - Elige **Exit focus mode** en ⌘K
-- Deja que se agote el temporizador: la sesión se completa sola al llegar a cero
+- Deja que el temporizador se agote
 
-La píldora se cierra, las notificaciones se reanudan de inmediato y el paisaje
-sonoro se detiene.
+Las notificaciones se reanudan de inmediato y el paisaje sonoro se detiene.
 
-## Entender qué no persiste
+Una sesión dura una ejecución de la aplicación: cerrar Control Center la termina. Solo se recuerdan tu duración y tu elección de **Bloquear notificaciones**.
 
-Una sesión vive exactamente una ejecución de la aplicación. Si cierras Control
-Center y lo vuelves a abrir, empiezas inactivo con el temporizador reiniciado,
-incluso a mitad de una sesión: no hay recuperación tras fallas ni historial de
-sesiones.
+## Reproducir un paisaje sonoro
 
-Solo se conservan dos cosas: tu duración preferida y el indicador de bloqueo de
-notificaciones. El objetivo, el tiempo transcurrido y el estado abierto de la
-píldora no.
+1. Haz clic en **Paisajes sonoros** en la parte inferior de la barra lateral
+2. Elige un **Ambiente**: **Concentración**, **Ascenso**, **Relajación** o
+   **Sueño**
+3. Presiona **Reproducir**
 
-La reproducción es igual de efímera: el paisaje sonoro siempre está detenido al
-arrancar. Tu ambiente, tu volumen y tus ajustes por ambiente se conservan; la
-transmisión en sí nunca se reanuda por su cuenta.
+**Reproduciendo ahora** indica la escena: el clima, la temperatura y la ubicación. La ubicación proviene de tu dispositivo cuando lo permites; si no, de la ubicación de red del servidor. Presiona **Actualizar el tiempo** para volver a obtenerlo.
+
+| Ambiente      | Sonido                                                                                    |
+| ----- | --------------------------------------------------------- |
+| Concentración | Ambiente suave y alerta con un pulso grave, pensado para sonar de fondo mientras trabajas |
+| Ascenso | Melodía animada con un pulso suave, para cuando el trabajo se siente pesado |
+| Relajación    | Pads más cálidos y consonantes, sin ritmo                                                 |
+| Sueño         | Drones graves casi sin eventos, con mucha reverberación                                   |
+
+Cambiar de ambiente mientras suena cambia el sonido sin detenerlo.
+
+## Dar forma al sonido
+
+- **Ajuste** (Concentración, Ascenso y Relajación): arrastra el control. La horizontal va de **Suave** a **Enérgico**, y la vertical, de **Espacial** a **Brillante**. Toca dos veces para volver al centro; las teclas de flecha lo mueven. Tu ajuste se recuerda por ambiente. Sueño no tiene pad de ajuste.
+- **Volumen**: independiente del volumen del sistema y se recuerda.
+
+## Separar el minirreproductor
+
+Mientras suena un paisaje sonoro, el diálogo Paisajes sonoros ofrece **Abrir reproductor flotante**. Se muestra un pequeño reproductor flotante siempre visible con reproducir/pausar, la escena y un botón **Volver a la app**. Solo su botón de cerrar lo quita.
+
+## Usarlas juntas
+
+**Iniciar con el modo concentración**, en el diálogo Paisajes sonoros y activado de forma predeterminada, vincula los dos: al iniciar una sesión de enfoque se inicia el paisaje sonoro si no hay nada sonando, y al terminar la sesión se detiene, incluso si lo iniciaste a mano. Desactívalo para mantenerlos independientes.
+
+El paisaje sonoro nunca se reanuda por sí solo después de reiniciar la aplicación. Abre el diálogo y presiona **Reproducir**.
 
 ## Solución de problemas
 
-### Falta el pad de ajuste
+### No aparece la entrada de Paisajes sonoros
 
-Estás en el ambiente Sueño, que no se puede ajustar a propósito. Cambia a
-Concentración o Relajación para recuperar el pad.
-
-### No suena nada después de reiniciar la aplicación
-
-Es a propósito: la reproducción siempre se detiene al iniciar la aplicación.
-Abre el panel y presiona **Reproducir** de nuevo. Si sigue en silencio, revisa el
-control deslizante de volumen del panel, que es independiente del volumen del
-sistema.
-
-### El tiempo o la temperatura no se ven bien
-
-La escena sigue la ubicación del espacio de trabajo activo. Presiona
-**Actualizar el tiempo** en el panel para volver a obtenerla.
+En Linux, la aplicación de escritorio reproduce el audio mediante libmpv. Si no está instalado, la entrada se oculta.
 
 ## Guías relacionadas
 
 - [Configurar notificaciones](/es-MX/manual/guias/notificaciones/)
+- [Mantén la aplicación en la barra de menús](/es-MX/manual/guias/app-escritorio/)
 - [Atajos de teclado](/es-MX/manual/referencia/atajos-de-teclado/)

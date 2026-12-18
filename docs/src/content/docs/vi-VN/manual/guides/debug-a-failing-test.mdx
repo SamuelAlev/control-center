@@ -2,27 +2,20 @@
 title: Gỡ lỗi bài kiểm thử thất bại bằng agent
 description: Cho một agent đặt điểm dừng, khởi chạy dưới trình gỡ lỗi và đọc một khung ngăn xếp thật thay vì thêm các câu lệnh in.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/go-loi-kiem-thu-that-bai
-sourceHash: 21948bc5ed504ad4cac22cbe6fb75ff116c45940
+sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
 ---
 
-Hướng dẫn này chỉ cho bạn cách để một agent dùng trình gỡ lỗi cho một lỗi mà các câu lệnh in không giải thích được.
-
-Công cụ `debug` điều khiển một phiên Debug Adapter Protocol thật. Một khung đang dừng trả lời mọi câu hỏi về khoảnh khắc đó cùng lúc — mọi biến cục bộ, mọi nơi gọi, và một biểu thức được tính trong chính phạm vi của khung — trong khi một câu lệnh in chỉ trả lời câu hỏi bạn đã nghĩ ra trước khi chạy.
+Công cụ `debug` điều khiển một phiên Debug Adapter Protocol thật. Một khung đang dừng hiển thị mọi biến cục bộ, mọi nơi gọi, và cho phép agent tính một biểu thức trong chính phạm vi của khung đó, trong khi một câu lệnh in chỉ trả lời câu hỏi mà bạn đã nghĩ tới trước khi chạy.
 
 ## Trước khi bắt đầu
 
-Công cụ luôn hiện diện trên bề mặt để agent có thể hỏi vì sao không có gì dùng được, thay vì đoán mò. Một adapter chỉ thực sự khởi động được khi **cả hai** điều sau đều đúng:
-
-- có một dấu hiệu dự án trong bản checkout, và
-- tệp nhị phân của adapter phân giải được.
-
-Hãy yêu cầu agent kiểm tra:
+Một adapter chỉ khởi động khi thư mục checkout có dấu hiệu dự án **và** tệp nhị phân của adapter được phân giải được. Hãy yêu cầu agent kiểm tra:
 
 ```
 debug(op: "adapters")
 ```
 
-Nó trả lời bằng những gì tìm thấy, hoặc giải thích rằng một adapter cần cả hai nửa.
+Nó trả lời bằng những gì đã tìm thấy, hoặc cho biết nửa nào đang thiếu.
 
 | Ngôn ngữ       | Adapter                      | Dấu hiệu                                         | Cài đặt                            |
 | --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
@@ -31,15 +24,11 @@ Nó trả lời bằng những gì tìm thấy, hoặc giải thích rằng mộ
 | Rust / C / C++  | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Đi kèm LLVM                        |
 | Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-:::note[Python chọn trình thông dịch của dự án khi lần chạy có sandbox]
-Trong một lần chạy có sandbox, `debugpy` được tìm trong `.venv/bin` hoặc `venv/bin` trước `$PATH`. Một python trên `$PATH` là một môi trường khác, và việc gắn vào từ nhầm môi trường sẽ thất bại theo cách trông như mã hỏng chứ không phải như nhầm trình thông dịch. Trong một lần chạy không có sandbox, nó chỉ dùng `$PATH`, nên một repository không thể chọn trình thông dịch chạy trên máy của máy chủ.
-:::
+Trong một lượt chạy có sandbox, `debugpy` được tìm trong `.venv/bin` hoặc `venv/bin` của dự án trước `$PATH`; không có sandbox, chỉ tìm trên `$PATH`.
 
 ## Đặt điểm dừng trước, rồi khởi chạy
 
-Thứ tự rất quan trọng và công cụ bắt buộc phải theo: điểm dừng có thể được đặt **trước khi** một phiên tồn tại, vì đó là trình tự mà giao thức yêu cầu.
-
-Hãy yêu cầu agent làm việc đại loại như sau:
+Breakpoint có thể được đặt **trước** khi phiên tồn tại. Hãy yêu cầu agent một việc như:
 
 > Hàm `compute` trong `bin/main.dart` trả về sai giá trị. Đặt một điểm dừng tại dòng gán `product`, khởi chạy nó dưới trình gỡ lỗi và cho tôi biết `a` và `b` thực sự là gì.
 
@@ -80,23 +69,13 @@ debug(op: "variables", reference: 12)
   product (int) = 42
 ```
 
-Một đối tượng có các đối tượng con sẽ báo `[expand: reference N]` — nhưng chỉ khi thật sự có thứ gì đó đằng sau nó, nên một phần mở rộng mà agent không dùng được sẽ không bao giờ được đưa ra.
-
-Với bất cứ thứ gì không hiển thị như một biến cục bộ:
+Một đối tượng có con sẽ báo `[expand: reference N]`. Với bất kỳ thứ gì không hiển thị như một biến cục bộ:
 
 ```
 debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
 ```
 
-## Chạy từng bước
-
-| Điều bạn muốn            | Op          |
-| ------------------------ | ----------- |
-| Chạy tới điểm dừng kế tiếp | `continue`  |
-| Dòng kế tiếp, cùng khung  | `step_over` |
-| Đi vào lời gọi            | `step_in`   |
-| Đi ra nơi gọi             | `step_out`  |
-| Dừng một chương trình đang chạy | `pause`     |
+Để tiếp tục, agent dùng `continue`, `step_over`, `step_in`, `step_out` hoặc `pause`.
 
 ## Gắn vào một thứ đang chạy sẵn
 
@@ -106,7 +85,7 @@ Dành cho một tiến trình bị kẹt thay vì một tiến trình bạn đan
 debug(op: "attach", port: 5858)
 ```
 
-Cổng phải là một trong các cổng được chuyển tiếp của chính lần chạy. Mọi cổng khác đều bị từ chối trước khi bất cứ thứ gì khởi động, nên một agent không thể gắn vào một tiến trình thuộc về người khác trên máy của máy chủ.
+Cổng phải là một trong các cổng được chuyển tiếp của chính lượt chạy; mọi cổng khác sẽ bị từ chối.
 
 ## Kết thúc
 
@@ -114,18 +93,15 @@ Cổng phải là một trong các cổng được chuyển tiếp của chính 
 debug(op: "terminate")
 ```
 
-Luôn kết thúc phiên. Một bộ điều hợp gỡ lỗi sở hữu một **tiến trình bị dừng** đang giữ bất cứ thứ gì tiến trình đó giữ — một cổng, một khóa, một kết nối cơ sở dữ liệu.
+Luôn kết thúc phiên: một tiến trình đã dừng vẫn giữ những thứ nó đang giữ, chẳng hạn cổng, khóa hoặc kết nối cơ sở dữ liệu. Một phiên tự kết thúc sau 30 phút hoặc khi máy chủ dừng, và mỗi cuộc hội thoại chỉ có một phiên: `launch` thứ hai sẽ bị từ chối cho đến khi phiên đầu kết thúc.
 
-:::note[Nó không thể vượt khỏi tầm kiểm soát của bạn]
-Mọi phiên đều có một TTL cứng mà nó không thể gia hạn (30 phút), mỗi cuộc hội thoại có đúng một phiên, và mọi thứ đều bị dọn sạch khi máy chủ dừng. Trong một lần chạy có sandbox, phiên giữ sandbox của nó qua các lượt trong tối đa chừng ấy thời gian. Lệnh `launch` thứ hai sẽ bị từ chối thay vì thay thế lệnh đầu tiên: một agent khởi chạy phiên mới mà không kết thúc phiên cũ gần như chắc chắn đã mất dấu phiên đầu tiên.
-:::
+Đầu ra được giới hạn: 50 con mỗi phạm vi, 400 ký tự mỗi giá trị và 30 khung ngăn xếp.
 
-## Đầu ra có giới hạn
+## Khái niệm liên quan
 
-Một phần mở rộng `variables` trên một đồ thị đối tượng sâu vốn không có giới hạn tự nhiên — một widget Flutter chạm tới toàn bộ cây phần tử. Số đối tượng con mỗi phạm vi bị giới hạn ở 50, giá trị ở 400 ký tự và khung ngăn xếp ở 30. Một kết quả công cụ lấp đầy cửa sổ ngữ cảnh chính là công cụ kết thúc lượt chạy mà nó đang hỗ trợ.
+- [Phân tích mã](/vi-VN/so-tay/khai-niem/tri-tue-ma-nguon/)
 
-## Liên quan
+## Hướng dẫn liên quan
 
-- [Trí tuệ mã nguồn](/vi-VN/so-tay/khai-niem/tri-tue-ma-nguon/) — vì sao trình gỡ lỗi, trình biên dịch và bộ so khớp trả lời những câu hỏi khác nhau
-- [Công cụ agent tích hợp](/vi-VN/so-tay/tham-chieu/cong-cu-agent/) — mọi thao tác và tham số của `debug`
-- [Chẩn đoán một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chan-doan-agent/) — khi vấn đề nằm ở agent, không phải ở mã
+- [Chẩn đoán một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chan-doan-agent/)
+- [Công cụ agent tích hợp](/vi-VN/so-tay/tham-chieu/cong-cu-agent/#debug--điều-khiển-trình-gỡ-lỗi): mọi thao tác và tham số của `debug`

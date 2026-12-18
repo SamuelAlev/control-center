@@ -141,6 +141,8 @@ class ToolOutputLimitTable {
       'mobile_use': ToolOutputLimits(characterLimit: 30000, lineLimit: 1000),
       'ios_use': ToolOutputLimits(characterLimit: 30000, lineLimit: 1000),
       'app_use': ToolOutputLimits(characterLimit: 30000, lineLimit: 1000),
+      // A recording is its frames.
+      'rig_record': ToolOutputLimits(maxImages: 20),
     },
   );
 

@@ -1,264 +1,107 @@
 ---
 title: رویدادهای دامنه
-description: فهرست کامل ۵۴ رویداد دامنه، بار داده‌هایشان و مشترکان سمت سرور که آن‌ها را مصرف می‌کنند.
+description: هر رویداد دامنه، کدام‌یک می‌تواند یک پایپ‌لاین را شروع کند، و متغیرهایی که هر تریگر به یک اجرا می‌دهد.
 slug: fa-IR/راهنمای-کاربر/مرجع/رویدادهای-دامنه
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## گذرگاه رویداد
+هر اتفاقی که در Control Center رخ می‌دهد (ادغام شدن یک PR، واگذار شدن یک تیکت، آماده شدن یک محیط) به‌عنوان یک رویداد دامنه منتشر می‌شود. بیست‌وچهار مورد از آن‌ها می‌توانند از طریق یک تریگر رویداد، یک پایپ‌لاین را شروع کنند؛ هیچ چیز دیگری نمی‌تواند. یک اجرا داده‌های رویداد را به‌صورت متغیرهای `{{key}}` در پرامپت‌ها، اسکریپت‌ها و شرط‌ها می‌خواند.
 
-`DomainEventBus` یک گذرگاه انتشار/اشتراک پخش‌همگانی درون‌فرایندی است. ناشران `publish(event)` را فراخوانی می‌کنند؛ مشترکان یک جریان نوع‌دار `on<T>()` را مصرف می‌کنند. هر رویداد `DomainEvent` را پیاده‌سازی می‌کند و `occurredAt` را با خود دارد.
+تا زمانی که اجرایی که یک رویداد شروعش کرده هنوز ادامه دارد، همان رویداد دوباره یک اجرای دوم از آن پایپ‌لاین را شروع نمی‌کند. **فضا حذف شد**، **فضا بایگانی شد** و **فرایند محیط پایان یافت** چیزی برای تطبیق ندارند، پس هر تحویل یک اجرا را شروع می‌کند.
 
-**گذرگاه درون `cc_server` اجرا می‌شود.** هر ناشر و هر مشترک زنده همان‌جا زندگی می‌کند. هیچ کلاینتی این گذرگاه را نمی‌بیند — سرور زیرمجموعه‌ای گزینش‌شده را به‌صورت فریم‌های JSON-RPC با نام `notifications/*` بازپخش می‌کند که برای هر مشترک بر پایهٔ عضویت در فضای کاری فیلتر شده است.
+## رویدادهای تریگر
 
-| سنجه                                                                    | شمار                                        |
-| ----------------------------------------------------------------------- | ------------------------------------------- |
-| کلاس‌های رویداد مشخص                                                    | ۵۴                                          |
-| فایل‌های منبع (`packages/cc_domain/lib/core/domain/events/`)             | ۱۴ (به‌علاوهٔ `domain_event_bus.dart`)         |
-| بنیادهای انتزاعی که هرگز مستقیماً منتشر نمی‌شوند                          | ۱ (`TaskLifecycleEvent`، یک سلسله‌مراتب مهروموم‌شده) |
+برچسب انتخابگر همان چیزی است که کتابخانهٔ گره‌های ویرایشگر نشان می‌دهد؛ نوع رویداد همان چیزی است که روی تریگر ذخیره می‌شود.
 
-هر رویداد در سیاههٔ زیر در همان یک دایرکتوری زندگی می‌کند؛ هیچ رویداد دامنه‌ای جای دیگری اعلام نشده است.
+### درخواست‌های ادغام
 
-## رویدادهای فضای کاری، عامل و مخزن
+| برچسب انتخابگر | نوع رویداد | زمان فعال‌شدن | متغیرها | شنونده داخلی |
+| --- | --- | --- | --- | --- |
+| PR خارجی باز شد | `ExternalPrDetected` | یک درخواست ادغام روی میزبان کد باز شده باشد، نه از Control Center | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| PR منتشر شد | `PullRequestPublished` | یک درخواست ادغام که از Control Center یا توسط یک عامل باز شده | `pr_id`, `repo_owner`, `repo_name` | |
+| وضعیت PR تغییر کرد | `PullRequestStatusChanged` | درخواست ادغام ادغام شود، بسته شود، باز شود، دوباره باز شود یا تأیید شود | `status`؛ `pr_id`، `repo_full_name`، `pr_number` در صورت معلوم بودن | `release_notes` (فیلترشده به `merged`) |
+| PR ادغام شد | `PrMerged` | درخواست ادغام ادغام می‌شود، نه بسته یا دوباره باز شود | `pr_id`, `agent_id` | |
+| سر PR تغییر کرد | `PrHeadChanged` | کامیت‌های تازه به یک درخواست ادغام باز ارسال می‌شوند | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| بازبینی کهنه شد | `ReviewBecameStale` | کامیت‌های تازه، درخواست ادغام را از کامیتی که یک بازبینی هوش مصنوعی تمام‌شده خوانده بود جلوتر می‌برند | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
 
-| رویداد              | بار داده                                               | زمان انتشار                                            |
-| ------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| `WorkspaceCreated`  | `workspaceId`                                          | فضای کاری ساخته می‌شود                                  |
-| `AgentRunCompleted` | `agentId`, `runId?`, `workspaceId?`, `conversationId?` | جریان فرایند عامل تمام می‌شود، پیش از نوشته‌شدن وضعیت نهایی. فقط برای پل گفتگوی درخواست ادغام و تحلیل‌ها نگه داشته شده است |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | وضعیت نهایی یک اجرا نوشته می‌شود؛ برای هر اجرا دقیقاً یک بار منتشر می‌شود. `endReason` یکی از `completed`، `error`، `stoppedByUser`، `budget`، `silence`، `usageLimit` یا `serverStopped` است. اجرای یک زیرعامل هیچ رویدادی منتشر نمی‌کند |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | یک هدف تمام می‌شود، یا منتظر بازبینی یک شخص می‌شود |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | یک زمان‌بندی یا پایش پایان می‌یابد (یک‌بار شلیک شده، منقضی شده، اجراها یا هزینه‌اش تمام شده، لغو شده، هدفش تمام شده، یا شخصش ترک کرده است) |
-| `AgentAwaitingInput` | `workspaceId`, `kind`, `summary`, `spaceId?`, `conversationId?`, `agentId?`, `agentName?` | عاملی شروع به انتظار برای یک انسان می‌کند: یک تأیید، یک پرسش `ask_user` یا اجرایی که به‌خاطر اعتبارنامه متوقف مانده (`kind` یکی از `approval`، `question` یا `credential` است) |
-| `RepoAdded`         | `repoId`, `path`, `workspaceId`                        | مخزنی ثبت می‌شود؛ ایندکس‌کردن کد در پس‌زمینه را راه می‌اندازد |
-| `SkillUpdated`      | `workspaceId`, `slug`, `origin`, `computedHash`, `scanVerdict?` | مهارتی نصب یا به‌روزرسانی می‌شود، همراه با حکم اسکن زنجیرهٔ تأمین آن |
+**وضعیت PR تغییر کرد** تنها تریگر رویدادی است که در ویرایشگر فیلتر دارد: یک یا چند وضعیت را زیر **فقط وقتی وضعیت برابر است با** انتخاب کنید.
 
-## رویدادهای PR و بازبینی
+### تیکت‌ها
 
-بلوک نخست چرخهٔ عمر خود PR است. بلوک دوم **پایش PRهای تألیف‌شده** است: نشانه‌هایی دربارهٔ PRی که *شما* باز کرده‌اید و هرکدام `forUserId` را با خود دارند تا نظرسنجی بتواند آن‌ها را به‌جای پخش همگانی، به فرد مربوطه برساند.
+| برچسب انتخابگر | نوع رویداد | زمان فعال‌شدن | متغیرها | شنونده داخلی |
+| --- | --- | --- | --- | --- |
+| تیکت ایجاد شد | `TicketCreated` | یک تیکت در این فضای کاری ایجاد می‌شود | `ticket_id` | |
+| تیکت وضعیت تغییر کرد | `TicketStatusChanged` | یک تیکت بین وضعیت‌ها جابه‌جا می‌شود | `ticket_id`, `from`, `to` | |
+| تیکت واگذار شد | `TicketAssigned` | یک تیکت به یک فرد، عامل یا تیم واگذار می‌شود | `ticket_id`, `ticket_title`؛ `ticket_body`، `ticket_url` در صورت تنظیم‌شدن | `ticket_to_pr` |
+| تیکت کامل شد | `TicketCompleted` | یک تیکت با موفقیت به پایان می‌رسد | `ticket_id` | |
+| تیکت ناموفق شد | `TicketFailed` | یک اجرای عامل ناموفق شده و تیکت ناموفق علامت می‌خورد | `ticket_id`, `error_message` | |
+| تیکت لغو شد | `TicketCancelled` | یک تیکت لغو می‌شود و ادامه نمی‌یابد | `ticket_id` | |
 
-| رویداد                     | بار داده                                                                 | زمان انتشار                                                                                                                         |
-| -------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `PullRequestPublished`     | `prId`, `workspaceId`, `repoOwner`, `repoName`                           | عامل یک PR باز می‌کند                                                                                                                |
-| `PullRequestStatusChanged` | `status`, `workspaceId`, `prId?`, `repoFullName?`, `prNumber?`           | PR ادغام/بسته/باز/بازگشایی/تأیید می‌شود                                                                                              |
-| `PrMerged`                 | `prId`, `workspaceId`, `agentId`                                         | PR ادغام می‌شود — نشانه‌ای باریک و فقط مخصوص ادغام که برای تحلیل‌ها/اعلان‌ها نگه داشته شده است                                        |
-| `PrReviewRequested`        | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | GitHub بازبینی کاربر سرور را می‌خواهد (نظرسنجی اعلان‌ها، `review_requested`)                                                          |
-| `PrMentioned`              | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | کاربر سرور در یک PR منشن می‌شود (نظرسنجی اعلان‌ها، `mention`)                                                                        |
-| `ExternalPrMerged`         | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `mergedByLogin?` | یک PR دارای ردیابی بیرونی (غیرعاملی) ادغام می‌شود که نظرسنجی اعلان‌های GitHub آن را شناسایی کرده است؛ به دستهٔ اعلان `prMerged` نگاشت می‌شود |
-| `ExternalPrDetected`       | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `author`, `workspaceId?` | PR غیرعاملی با نظرسنجی پیدا می‌شود — فقط پایپ‌لاین (برانگیزندهٔ `external_pr_welcome`)، هیچ اعلانی برنمی‌انگیزد                       |
-| `PrHeadChanged`            | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `previousHeadSha`, `headSha`, `workspaceId` | SHA سرِ PR جابه‌جا می‌شود — نویسنده push کرده است                                                                   |
-| `ReviewBecameStale`        | `workspaceId`, `spaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `reviewedHeadSha`, `headSha` | یک بازبینی هوش مصنوعی تمام‌شده دیگر PRی را که بازبینی کرده توصیف نمی‌کند. تنها زمانی منتشر می‌شود که بازبینی‌ای برای کامیت جایگزین‌شده وجود داشته باشد، پس به‌جای پینگی در هر push یک نشانه باقی می‌ماند |
+### فضاها و پیام‌ها
 
-### پایش PRهای تألیف‌شده
+| برچسب انتخابگر | نوع رویداد | زمان فعال‌شدن | متغیرها | شنونده داخلی |
+| --- | --- | --- | --- | --- |
+| پیام دریافت شد | `MessageReceived` | یک پیام تازه در یک فضا می‌رسد | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| فضا حذف شد | `SpaceDeleted` | یک فضا حذف می‌شود | `space_id` | `pr_merged_cleanup` |
+| فضا بایگانی شد | `SpaceArchived` | یک فضا بایگانی می‌شود | `space_id` | |
+| آماده‌سازی فضا تغییر کرد | `SpaceProvisioningChanged` | راه‌اندازی درخت‌های کاریِ یک فضا آغاز، تمام یا ناموفق می‌شود | `space_id`, `status` | |
 
-هر شش رویداد `workspaceId`، `repoOwner`، `repoName`، `prNumber`، `prTitle` و یک `forUserId` اختیاری را با خود دارند.
+### محیط‌ها
 
-| رویداد                    | بار دادهٔ افزوده                                                                     | زمان انتشار                                                                   |
-| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `PrMergeReadinessChanged` | `ready`, `reason`                                                                    | PRی که شما تألیف کرده‌اید قابل ادغام شد، یا دیگر نیست                          |
-| `PrReviewDecisionChanged` | `decision`, `reviewersRemaining`, `approverLogin?`                                   | بازبینی تأیید کرد، تغییرات درخواست کرد، یا تأییدش رد شد                       |
-| `PrChecksStatusChanged`   | `failing`, `failingCheckName?`, `failingCheckUrl?`                                   | CI قرمز شد، یا بهبود یافت                                                     |
-| `PrCommentMentioned`      | `commentId`, `authorLogin`, `bodyPreview`, `isReviewComment`, `threadId?`, `path?`, `line?` | کسی شما را در یک دیدگاه PR یا دیدگاه بازبینی منشن کرده است         |
-| `PrThreadReplied`         | `commentId`, `authorLogin`, `bodyPreview`, `threadId?`, `path?`, `line?`             | کسی در رشتهٔ بازبینی‌ای که شما در آن هستید پاسخ داده است                      |
-| `PrThreadResolved`        | `threadId`, `commentId?`, `path?`, `line?`                                           | کسی رشتهٔ بازبینی‌ای که شما در آن هستید را حل کرده است                        |
+| برچسب انتخابگر | نوع رویداد | زمان فعال‌شدن | متغیرها | شنونده داخلی |
+| --- | --- | --- | --- | --- |
+| وضعیت محیط تغییر کرد | `EnvironmentStatusChanged` | محیط یک فضا به وضعیت تازه‌ای می‌رود | `space_id`, `environment_id`, `status` | |
+| محیط آماده شد | `EnvironmentReady` | محیط یک فضا آغاز شده و می‌تواند استفاده شود | `space_id`, `environment_id`؛ `url` وقتی نشانی داشته باشد | |
+| محیط حذف شد | `EnvironmentDestroyed` | محیط یک فضا برچیده می‌شود | `space_id`, `environment_id` | |
+| فرایند محیط پایان یافت | `EnvironmentProcessExited` | فرایندی که یک محیط اجرا می‌کند پایان می‌یابد | `space_id`, `environment_id`, `component_id`, `exit_code` | |
 
-### پایش درخواست ادغام
+### فضای کاری
 
-توسط نظرسنجی‌کنندهٔ درخواست‌های ادغام باز، برای هر درخواست ادغامی که نظرسنجی می‌کند، هرکس آن را نوشته باشد، برای پایش‌های `on:pr_*` عامل‌ها منتشر می‌شود. هر سه `workspaceId`، `repoOwner`، `repoName`، `prNumber`، `prTitle`، `headRef` و `authorLogin` را حمل می‌کنند.
+| برچسب انتخابگر | نوع رویداد | زمان فعال‌شدن | متغیرها | شنونده داخلی |
+| --- | --- | --- | --- | --- |
+| مخزن افزوده شد | `RepoAdded` | یک مخزن به این فضای کاری پیوند داده می‌شود | `repo_id`, `repo_local_path`, `repo_name` (نام پوشهٔ نسخهٔ کاری)، `analyze_architecture` (همیشه درست) | `index_code` |
+| مهارت به‌روز شد | `SkillUpdated` | یک مهارت نصب یا به‌روز می‌شود | `slug`, `origin`, `computed_hash`؛ `scan_verdict` وقتی بررسی شده باشد | `skill_analysis` |
+| از آستانهٔ بودجه گذشت | `BudgetThresholdCrossed` | هزینهٔ فضای کاری یا عامل از حد آن فراتر می‌رود | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| ضبط جلسه متوقف شد | `MeetingRecordingStopped` | ضبط یک جلسه تمام می‌شود | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
 
-| رویداد | بار دادهٔ افزوده | زمان انتشار |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | هر بررسی سرِ درخواست ادغام تمام شده است |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | درخواست ادغام بازبینی یا نظر جدید دریافت کرده است |
-| `PrWatchClosed` | `merged` | درخواست ادغام ادغام شده یا بسته شده است |
+## شروع‌های دیگر
 
-## رویدادهای پیام‌رسانی
+| شروع | متغیرها |
+| --- | --- |
+| اجرای دستی | ورودی‌های اعلام‌شدهٔ پایپ‌لاین، زیر کلیدهایشان. ورودی **مخزن** مقدارهای `repo_id`، `repo_local_path` و `repo_full_name` را تنظیم می‌کند، و همچنین `repo_owner` و `repo_name` وقتی مخزن یک remote میزبان کد دارد |
+| زمان‌بندی | `trigger_id`، `planned_at` (زمانی که اجرا موعد داشت، ISO 8601) |
+| وب‌هوک | `trigger_id`، `raw_body`؛ `payload` (بدنه‌ای که رمزگشایی شده، وقتی یک شیء JSON است) و `eventAction` (وقتی فرستنده‌ای نامش را می‌برد) |
 
-| رویداد                     | بار داده                                                                                                                    | زمان انتشار                                                                                                                                                                                  |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageReceived`          | `spaceId`, `messageId`, `senderName`, `contentPreview`, `isAgentMessage`, `workspaceId?`, `mentions`, `requestedByUserId?`, `senderUserId?` | پیام تازه می‌رسد                                                                                                                                                     |
-| `SpaceCreated`             | `spaceId`, `workspaceId`                                                                                                   | فضا ساخته می‌شود                                                                                                                                                                            |
-| `SpaceDeleted`             | `spaceId`, `workspaceId`                                                                                                   | فضا حذف می‌شود                                                                                                                                                                              |
-| `SpaceProvisioningChanged` | `workspaceId`, `spaceId`, `status`, `step?`                                                                                | فضای کاریِ فضا وارد تأمین می‌شود، به گامی می‌رسد (کلون کردن یک مخزن، checkout کردن یک PR، راه‌اندازی یک عامل)، یا به آماده/ناموفق تغییر می‌کند — پل گفتگو آن را روی کارت وظیفه‌اش روایت می‌کند |
+## متغیرهایی که هر اجرا دارد
 
-## رویدادهای تیکتینگ
+| متغیر | توضیح |
+| --- | --- |
+| `workspace_id` | فضای کاری که پایپ‌لاین در آن اجرا می‌شود |
+| `pipeline_run_id` | همین اجرا |
+| `step_id` | گامی که آن را می‌خواند |
+| `requested_by_user_id` | عضوی که اجرا را شروع کرد؛ وقتی رویداد، زمان‌بندی یا وب‌هوک آن را شروع کرده باشد، وجود ندارد |
 
-| رویداد                 | بار داده                                                                                                                     | زمان انتشار                            |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `TicketCreated`        | `ticketId`, `workspaceId`                                                                                                    | تیکت ساخته می‌شود                       |
-| `TicketAssigned`       | `ticketId`, `ticketTitle`, `ticketBody?`, `ticketUrl?`, `assignedAgentId?`, `assigneeType`, `assignedTeamId?`, `workspaceId` | تیکت به یک کنشگر یا تیم تخصیص می‌یابد   |
-| `TicketCompleted`      | `ticketId`                                                                                                                   | کار تمام می‌شود (پایانی)                |
-| `TicketFailed`         | `ticketId`, `errorMessage`                                                                                                   | عامل شکست می‌خورد (پایانی)              |
-| `TicketCancelled`      | `ticketId`                                                                                                                   | تیکت لغو می‌شود (پایانی)                |
-| `TicketStatusChanged`  | `ticketId`, `workspaceId`, `from`, `to`                                                                                      | هر تغییر وضعیت                          |
-| `TicketReassigned`     | `ticketId`, `workspaceId`, `fromAgentId?`, `toAgentId?`                                                                      | تیکت تخصیص مجدد می‌یابد                 |
-| `TicketDetailsUpdated` | `ticketId`, `workspaceId`                                                                                                    | عنوان، توضیح یا اولویت تغییر می‌کند     |
+هر گام نتیجهٔ خود را هم زیر **کلید خروجی** خودش می‌نویسد، که گام‌های بعدی به همان شیوه آن را می‌خوانند. فهرست **افزودن متغیر** ویرایشگر نشان می‌دهد که یک گام در آن نقطهٔ نمودار چه چیزی را می‌تواند بخواند.
 
-## رویدادهای چرخهٔ عمر وظیفه
+## رویدادهای دیگر
 
-جریان یکپارچهٔ چرخهٔ عمر وظیفه — یک اجرای اعزام‌شدهٔ عامل که با شناسهٔ گزارش اجرایش کلید می‌خورد. هر رویداد `taskId`، یک `seq` یکنوا به‌ازای هر وظیفه، `workspaceId?`، `agentId?` و یک `phase` را با خود دارد؛ سطرهای زیر تنها فیلدهای افزوده را فهرست می‌کنند.
+این رویدادها افراد را مطلع می‌کنند، عامل‌ها را بیدار می‌کنند یا برنامه را به‌روز می‌کنند، اما نمی‌توانند یک پایپ‌لاین را شروع کنند.
 
-| رویداد                      | بار داده                      | زمان انتشار                                                                                     |
-| --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `TaskDispatched`            | —                             | وظیفه برای اجرا به یک بک‌اند سپرده می‌شود                                                        |
-| `TaskRunning`               | —                             | وظیفه شروع به تولید خروجی می‌کند                                                                 |
-| `TaskWaitingLocalDirectory` | `lockedPath`, `holderTaskId?` | وظیفه متوقف می‌شود — وظیفهٔ دیگری مالک قفل مسیر روی دیسکی است که به آن نیاز دارد                 |
-| `TaskProgress`              | `note?`                       | نقطهٔ بازرسی پیشرفت در میانهٔ اجرا                                                               |
-| `TaskMessage`               | `messageType`, `content`      | پیام جریانی (text/thinking/tool_use/tool_result/error)؛ زیر فاز `progress` گزارش می‌شود         |
-| `TaskCompleted`             | `summary?`                    | وظیفه با موفقیت تمام می‌شود                                                                      |
-| `TaskFailed`                | `errorMessage`                | وظیفه با یک خطا تمام می‌شود                                                                      |
-| `TaskCancelled`             | —                             | وظیفه پیش از تکمیل لغو می‌شود                                                                    |
-
-enum `TaskPhase` عضوی به نام `queued` هم دارد، اما هیچ‌چیز رویداد queued را منتشر نمی‌کند — کلاسی به نام `TaskQueued` وجود ندارد. نخستین فریم قابل مشاهدهٔ یک وظیفه `TaskDispatched` است.
-
-## رویدادهای پایپ‌لاین
-
-| رویداد                 | بار داده                                      | زمان انتشار                                                                |
-| ---------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
-| `PipelineRunCompleted` | `workspaceId`, `pipelineRunId`, `templateId`  | اجرا تمام می‌شود                                                            |
-| `PipelineRunCancelled` | `workspaceId`, `pipelineRunId`, `templateId`  | اجرا لغو می‌شود (توسط کاربر یا سیستم) — توقفی عامدانه، نه یک خطا            |
-| `PipelineRunFailed`    | `workspaceId`, `pipelineRunId`, `templateId`, `errorMessage` | اجرا شکست می‌خورد                                            |
-
-تنها گذارهای پایانی منتشر می‌شوند. `PipelineRunStarted` وجود ندارد و رویدادی به‌ازای هر گام هم نیست: پیشرفت یک گام از طریق سطرهای خود اجرا و جریان چرخهٔ عمر وظیفهٔ هر عاملی که اعزام کرده به کلاینت‌ها می‌رسد، نه از طریق گذرگاه.
-
-## رویدادهای رصدپذیری
-
-| رویداد                   | بار داده                                                                                                 | زمان انتشار              |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `ActivityLogged`         | `id`, `actorType`, `actorId?`, `action`, `entityType`, `entityId?`, `details?`, `workspaceId?`, `runId?` | ورودی ردّ حسابرسی ساخته می‌شود |
-| `BudgetThresholdCrossed` | `scopeType`, `scopeId`, `spentMicros`, `budgetMicros`, `isHardStop`                                        | هزینه از آستانه فراتر می‌رود |
-
-## رویدادهای هویت و عضویت
-
-| رویداد                       | بار داده                        | زمان انتشار                                                                                               |
-| ---------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `WorkspaceMemberAdded`       | `workspaceId`, `userId`, `role` | کاربری به یک فضای کاری می‌پیوندد (بازخرید دعوت یا افزودن توسط مدیر)                                        |
-| `WorkspaceMemberRemoved`     | `workspaceId`, `userId`         | عضوی حذف می‌شود — نشست‌های زندهٔ آن کاربر که به فضای کاری محدود شده‌اند باید دسترسی را بی‌درنگ دوباره بررسی کنند |
-| `WorkspaceMemberRoleChanged` | `workspaceId`, `userId`, `role` | نقش یک عضو تغییر می‌کند                                                                                    |
-
-عضویت تمام سطح هویت روی گذرگاه است. ساخت کاربر و لغو دستگاه رخ می‌دهند، اما به‌عنوان رویداد دامنه منتشر نمی‌شوند — لغو مستقیماً روی نشست‌های زنده اعمال می‌شود، نه از مسیر گذرگاه.
-
-## رویدادهای تقویم و جلسه
-
-| رویداد                    | بار داده                                                                               | زمان انتشار                                                                                                 |
-| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `CalendarAuthExpired`     | `workspaceId`, `accountEmail`                                                          | توکن تازه‌سازی OAuth یک حساب متصل برای همیشه نامعتبر می‌شود (یک بار به‌ازای هر رخداد قطع اتصال منتشر می‌شود) |
-| `MeetingStartingSoon`     | `workspaceId`, `eventId`, `title`, `startTime`, `meetingUrl?`                          | یک رویداد تقویم در پنجرهٔ مقدماتی پیکربندی‌شده آغاز می‌شود                                                  |
-| `MeetingRecordingStopped` | `workspaceId`, `meetingId`, `title`, `userNotes`, `transcript`, `summaryInstructions?` | ضبط یک جلسه تمام می‌شود و پایپ‌لاین درونی `meeting_summary` را راه می‌اندازد                                 |
-
-## رویدادهای ریگ
-
-| رویداد              | بار داده                                      | زمان انتشار                                                                                                                      |
-| ------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `RigClosedEvent`    | `workspaceId`, `rigId`, `reason`              | ریگی از میان می‌رود، همراه با دلیل بسته‌شدنش؛ مصرف‌کنندگان تنها به `backendFailure` واکنش نشان می‌دهند — هر دلیل دیگری درخواستی است یا با یک `RigReaped` همراه است |
-| `RigControlChanged` | `workspaceId`, `rigId`, `controller?`         | انسانی کنترل انحصاری یک ریگ را به دست می‌گیرد یا آن را بازمی‌گرداند (`controller` هنگام رهاسازی null است — رویداد ثبت نمی‌کند که چه کسی رها کرده)  |
-| `RigReaped`         | `workspaceId`, `rigId`, `reason`, `agentId?`  | سیستم ماشینی را بازپس می‌گیرد: بیکاری، TTL، یا بیرون‌راندن به دلیل فشار حافظه (که به‌صورت `idleTimeout` گزارش می‌شود)، همراه با عامل گرداننده  |
-
-**باز شدن** یک ریگ رویداد نیست. بوت کامل می‌شود و سطر ریگ به آماده تغییر می‌کند؛ چیزی منتشر نمی‌شود، پس `RigOpened`ی برای اشتراک وجود ندارد.
-
-## زیردامنه‌هایی که هیچ رویدادی ندارند
-
-چند زیرسیستم که از بیرون رویدادمحور به نظر می‌رسند، چنین نیستند. اینجا فهرست شده‌اند چون نبودشان تصمیمی طراحی است که ارزش دانستن دارد، پیش از آنکه به دنبال قلابی بگردید:
-
-| زیردامنه         | به‌جای آن، وضعیت چگونه جابه‌جا می‌شود                                                                     |
-| ---------------- | --------------------------------------------------------------------------------------------------------- |
-| حافظه            | `propose_fact` و هم‌خانواده‌هایش می‌نویسند و بازمی‌گردند؛ recall می‌خواند. هیچ‌چیز روی یک واقعیت یا تعارض منتشر نمی‌شود |
-| ارکستراسیون      | پیشنهاد، تأییدش و اجرای پایپ‌لاین تولیدشده سطر و فراخوانی RPC‌اند                                          |
-| اسناد برنامه     | `submit_plan` یک بازنگری می‌نویسد؛ تأیید یک ارکستراسیون را محقق می‌کند. هیچ‌کدام اعلام نمی‌شوند            |
-| مصنوعات          | `publish_artifact` / `revise_artifact` بازنگری‌ها را مستقیماً می‌نویسند                                    |
-| تأییدها          | تشدید درون سرویس جریان کاری تأیید رسیدگی می‌شود                                                           |
-| همگام‌سازی تیکت  | هماهنگ‌کنندهٔ سرویس‌دهنده در رویدادهای تیکت بالا مشترک می‌شود؛ وبهوک‌های ورودی مستقیماً اعمال می‌شوند       |
-| بازتازه‌سازی تقویم | یک همگام‌سازی رویدادها را درج/به‌روزرسانی می‌کند و کلاینت دوباره می‌خواند؛ هیچ پخش همگانیِ بازتازه‌سازی وجود ندارد |
-
-## مشترکان
-
-هر مشترک زیر درون `runCcServer` ساخته می‌شود (یا در سرویسی که آن می‌سازد). هیچ مشترک سمت کلاینتی وجود ندارد.
-
-| مشترک                               | رویدادهایی که مصرف می‌کند                                                                            |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `WorkspaceSeeder`                   | `WorkspaceCreated`                                                                                   |
-| کاشت مجموعهٔ ارزیابی آغازین (درون‌خط) | `WorkspaceCreated`                                                                                   |
-| تأمین فضای گفتگو (درون‌خط)          | `SpaceCreated`                                                                                       |
-| `PipelineTriggerDispatcher`         | هر `DomainEvent`؛ هر تریگر فعال برای نوع خودش فیلتر می‌کند                                            |
-| `SubPipelineResumeListener`         | `PipelineRunCompleted`, `PipelineRunFailed`                                                          |
-| `PipelineCostRollupListener`        | `AgentRunSettled`                                                                                    |
-| `BudgetEvaluationListener`          | `AgentRunSettled`                                                                                    |
-| `MeetingSummaryReconciler`          | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` (تنها اجراهای `meeting_summary`)   |
-| `PipelineStepResumeListener`        | `AgentRunSettled`                                                                                    |
-| `AgentRunTaskCompleter`             | `AgentRunSettled`                                                                                    |
-| `GoalSupervisor`                    | `AgentRunSettled` — تصمیم می‌گیرد گام بعدی هدف چه باشد                                               |
-| `CheckerDispatchListener`           | `AgentRunSettled` — بررسی‌کننده را به‌عنوان بیدارباش در صف می‌گذارد؛ از گام‌ها و بازبینی‌های هدف می‌گذرد |
-| `TeamRoutingService`                | `AgentRunSettled`, `TicketAssigned`                                                                  |
-| `WakeQueueService` | `AgentRunSettled` — بیدارباش‌هایی را که منتظر پایان اجرا بودند تحویل می‌دهد |
-| `WakeRuleService` | `AgentRunSettled` (حلقه‌های خودتنظیم)، `GoalSettled` (به زمان‌بندی‌های یک هدف پایان می‌دهد)، `PrWatch*`، `EnvironmentProcessExited`، `EnvironmentReady`، پایان تیکت و اجرای پایپ‌لاین (پایش‌ها)، `WorkspaceMemberRemoved` (به زمان‌بندی‌های آن شخص پایان می‌دهد) |
-| `PeerAskService` | `AgentRunSettled` — پرسش‌هایی را که عامل‌ها از هم پرسیده‌اند تسویه می‌کند و پرسنده را بیدار می‌کند |
-| `LimitParkService` | `AgentRunSettled` با `usageLimit` — منتظر بازنشانی ارائه‌دهنده می‌ماند |
-| `ImprovementReviewService` | `GoalSettled` (یک هدف تأییدشده) و `AgentRunSettled` — بازبینی بهبود را در صف می‌گذارد و نتیجه‌اش را می‌خواند |
-| گام هدف پایپ‌لاین (`goal.pursue`) | `GoalSettled`, `AgentRunSettled`, `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` — گام را ازسرمی‌گیرد، ارکستراسیون را هزینه‌گذاری می‌کند و اجرای پایپ‌لاین را دنبال می‌کند |
-| `OrchestrationRunListener`          | `PipelineRunCancelled`, `PipelineRunFailed`                                                          |
-| `MultiVendorTicketSyncCoordinator`  | `TicketCreated`, `TicketAssigned`, `TicketReassigned`, `TicketStatusChanged`, `TicketDetailsUpdated` |
-| `WorktreeGcListener`                | `TicketCompleted`, `TicketCancelled`, `SpaceDeleted`, `PrMerged`, `PullRequestStatusChanged`         |
-| `ChatBridgeService`                 | `MessageReceived`, `SpaceProvisioningChanged`                                                        |
-| `ActivityLogPersister`              | `ActivityLogged`                                                                                     |
-| `RigEventListener`                  | `RigControlChanged`, `RigReaped`, `RigClosedEvent` — اطلاعیه‌ای به زبان ساده روی خط هدایت عامل گرداننده تزریق می‌کند |
-| `StaleReviewWatcher`                | `PrHeadChanged` — تنها زمانی `ReviewBecameStale` را منتشر می‌کند که بازبینی‌ای تمام‌شده برای کامیت جایگزین‌شده وجود داشته باشد |
-| `GitHubPrConversationBridge`        | `AgentRunCompleted` — پاسخ‌های بیرون‌روی گفتگوی PR                                                    |
-| `NotificationFeedRecorder`          | بیست‌ودو رویداد کلاس اعلان در زیر                                                                     |
-| `RemoteEventForwarder`              | همان بیست‌ودو رویداد به‌علاوهٔ `TicketReassigned` و هر `TaskLifecycleEvent`. سه رویداد عضویت تنها کش عضویت به‌ازای هر فضای کاری آن را باطل می‌کنند؛ به‌صورت فریم بازپخش نمی‌شوند |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved` — اشتراک‌های فضای کاری متصل آن کاربر را می‌اندازد؛ سوکت باز می‌ماند          |
-
-`TicketAssigned` هم‌زمان یک نشانهٔ حسابرسی و اعلان و یک تریگر پایپ‌لاین است. تخصیص به یک عامل مالکیت را ثبت می‌کند و هیچ اجرایی شروع نمی‌کند — هیچ اعزام‌کنندهٔ تیکتی وجود ندارد. تخصیص به یک تیم (با مقدارگرفتن `assignedTeamId`) استثناست: `TeamRoutingService` رهبر تیم را اعزام می‌کند.
-
-نشان‌های شناور زنده از فریم‌های شبکه‌ای زیر می‌آیند.
-
-## نگاشت اعلان
-
-روی سرور، `NotificationFeedRecorder` و `RemoteEventForwarder` این رویدادها را به فریم‌های شبکه‌ای `notifications/*` تبدیل می‌کنند (`notification_wire.dart`). روی کلاینت، `RpcNotificationMapper` → `mapNotificationFrame` یک فریم را به یک `AppNotification` تبدیل می‌کند.
-
-دقیقاً **هفده** دستهٔ اعلان وجود دارد. چند رویداد به بیش از یک متد شبکه‌ای نگاشت می‌شوند، چون فریم لبه را حمل می‌کند (ناموفق در برابر بهبودیافته) و دسته پرسش را («CI چه می‌کند؟»).
-
-| دسته                   | رویداد مبدأ               | متد شبکه‌ای                                                             |
-| ---------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| `newMessage`           | `MessageReceived`         | `notifications/message_received` (شما را منشن می‌کند)                  |
-| `agentRunCompleted`    | `MessageReceived`         | `notifications/message_received` (`is_agent_message`، بدون منشن شما)   |
-| `agentAwaitingInput`   | `AgentAwaitingInput`      | `notifications/agent_awaiting_input`                                   |
-| `ticketAssigned`       | `TicketAssigned`          | `notifications/ticket_assigned`                                        |
-| `ticketStatusChanged`  | `TicketStatusChanged`     | `notifications/ticket_status_changed`                                  |
-| `pullRequestPublished` | `PullRequestPublished`    | `notifications/pr_published`                                           |
-| `prMerged`             | `PrMerged`                | `notifications/pr_merged`                                              |
-| `prMerged`             | `ExternalPrMerged`        | `notifications/external_pr_merged`                                     |
-| `prMentioned`          | `PrMentioned`             | `notifications/pr_mentioned`                                           |
-| `prMentioned`          | `PrCommentMentioned`      | `notifications/pr_comment_mentioned`                                   |
-| `reviewRequested`      | `PrReviewRequested`       | `notifications/pr_review_requested`                                    |
-| `reviewStale`          | `ReviewBecameStale`       | `notifications/review_stale`                                           |
-| `prMergeReadiness`     | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked`                 |
-| `prReviewDecision`     | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus`       | `PrChecksStatusChanged`   | `notifications/pr_checks_failed` / `pr_checks_recovered`               |
-| `prThreadActivity`     | `PrThreadReplied`         | `notifications/pr_thread_replied`                                      |
-| `prThreadActivity`     | `PrThreadResolved`        | `notifications/pr_thread_resolved`                                     |
-| `meetingStartsSoon`    | `MeetingStartingSoon`     | `notifications/meeting_starting_soon`                                  |
-| `calendarAuthExpired`  | `CalendarAuthExpired`     | `notifications/calendar_auth_expired`                                  |
-| `rigStatusChanged`     | `RigControlChanged`       | `notifications/rig_control_changed`                                    |
-| `rigStatusChanged`     | `RigReaped`               | `notifications/rig_reaped`                                             |
-| `rigStatusChanged`     | `RigClosedEvent`          | `notifications/rig_closed`                                             |
-
-فریم تحویل گرفتن ریگ به کسی که فرمان را به دست گرفته بازگردانده نمی‌شود، رهاسازی
-بی‌فیلتر است (رویداد ثبت نمی‌کند که چه کسی رها کرده)، و تنها بسته‌شدنی با
-`backendFailure` یک فریم `rig_closed` تولید می‌کند — دلیل‌های دیگر یا درخواستی‌اند
-یا از پیش با فریم بازپس‌گیری پوشش داده شده‌اند.
-
-`AgentAwaitingInput` را `AgentAwaitingInputPublisher` منتشر می‌کند. این ناشر
-رجیستری‌های تأییدها و اعتبارنامه‌های مسدودشده را برای ورودی‌های تازه زیر نظر
-دارد و `AgentQuestionService` هر پرسش `ask_user` را به آن خبر می‌دهد. هر انتظار
-یک رویداد است؛ وقتی انتظار تمام می‌شود، چیزی منتشر نمی‌شود.
-
-پنج دستهٔ PRهای تألیف‌شده `forUserId` را با خود دارند، پس به نویسنده می‌رسند نه به همهٔ اعضای فضای کاری.
-
-پنج قاب برای کار بلندمدت، هرکدام به شخصی که به او مربوط است (`for_user_id`) خطاب می‌شود: `notifications/goal_settled` (از `GoalSettled`)، `notifications/wake_rule_ended` (از `WakeRuleEnded`)، `notifications/improvement_proposed`، `notifications/pipeline_run_held` (یک اجرای پایپ‌لاین که در سقف هزینهٔ ارکستراسیونش نگه‌داشته شده) و `notifications/waiting_digest` (روزی یک‌بار، آنچه منتظر یک شخص است). هر کدام `notification_kind` را حمل می‌کند: `notify` به `agentRunCompleted` نگاشت می‌شود، و `question` و `review` به `agentAwaitingInput`. هر قاب اعلان‌دهنده اکنون `notification_kind` را حمل می‌کند، و قابی با `quiet: true` (زمان‌بندی‌ای که پایان یافته، هدفی که تمام شده) بدون تست، صدا یا پوش بلند به مرکز اعلان می‌رسد.
-
-`RemoteEventForwarder` به‌علاوهٔ `TicketReassigned` را به‌عنوان `notifications/ticket_reassigned` و هر `TaskLifecycleEvent` را به‌عنوان `notifications/task_<phase>` بازپخش می‌کند. هیچ‌یک به دستهٔ اعلانی نگاشت نمی‌شوند — آن‌ها رابط کاربری زنده را به حرکت درمی‌آورند، نه مرکز اعلان‌ها را. رویدادهای عضویت به‌صورت فریم بازپخش نمی‌شوند: کش بازپخش‌کننده را باطل می‌کنند و میزبان‌های نشست اشتراک‌های فضای کاری عضو حذف‌شده را می‌اندازند.
+| حوزه | رویدادها |
+| --- | --- |
+| اجراهای عامل | `AgentRunSettled` (وضعیت نهایی یک اجرا، یک بار برای هر اجرا، همراه با دلیل پایان نوشته می‌شود: `completed`، `error`، `stoppedByUser`، `budget`، `silence`، `usageLimit` یا `serverStopped`)، `AgentRunCompleted`، `AgentAwaitingInput`، `AgentInputResolved`، `AgentActionBlocked` و رویدادهای چرخهٔ عمر وظیفه (`TaskDispatched`، `TaskRunning`، `TaskWaitingLocalDirectory`، `TaskProgress`، `TaskMessage`، `TaskCompleted`، `TaskFailed`، `TaskCancelled`) |
+| هدف‌ها و زمان‌بندی‌ها | `GoalSettled`، `WakeRuleEnded`، `ImprovementProposed`، `WaitingDigest` |
+| درخواست‌های ادغام | `PrReviewRequested`، `PrMentioned`، `ExternalPrMerged`، `PrReminderDue`؛ برای درخواست‌های ادغامی که نوشته‌اید، `PrMergeReadinessChanged`، `PrReviewDecisionChanged`، `PrChecksStatusChanged`، `PrCommentMentioned`، `PrThreadReplied`، `PrThreadResolved`؛ برای پایش درخواست‌های ادغام عامل‌ها، `PrWatchChecksSettled`، `PrWatchReviewActivity`، `PrWatchClosed` |
+| پایپ‌لاین‌ها | `PipelineRunCompleted`، `PipelineRunFailed`، `PipelineRunCancelled`، `PipelineRunHeld` (در سقف هزینهٔ هماهنگ‌سازی‌اش نگه داشته شده)، `PipelineNotificationRequested` (گام **ارسال اعلان**) |
+| تیکت‌ها | `TicketReassigned`، `TicketDetailsUpdated` |
+| فضاها و سندها | `SpaceCreated`، `DocumentChanged`، `RebacTupleChanged` |
+| فضای کاری و اعضا | `WorkspaceCreated`، `WorkspaceRestored`، `ImportedAuthorityAccepted`، `WorkspaceMemberAdded`، `WorkspaceMemberRemoved`، `WorkspaceMemberRoleChanged`، `UserProfileChanged`، `ActivityLogged` |
+| تقویم | `CalendarAuthExpired`، `MeetingStartingSoon` |
+| ریگ‌ها | `RigControlChanged` (یک فرد کنترل را گرفت یا رها کرد)، `RigReaped` (سیستم یک ماشین بیکار یا منقضی‌شده را پس گرفت)، `RigClosedEvent` (یک ریگ از میان رفت) |
 
 ## همچنین ببینید
 
-- [رویدادهای دامنه](/fa-IR/راهنمای-کاربر/مفهومها/رویدادهای-دامنه/)
-- [تریگرهای پایپ‌لاین](/fa-IR/راهنمای-کاربر/راهنماهای-عملی/تریگرهای-پایپلاین/)
+- [راه‌اندازی تریگرهای پایپ‌لاین](/fa-IR/راهنمای-کاربر/راهنماهای-عملی/تریگرهای-پایپلاین/)
+- [پایپ‌لاین‌ها و خودکارسازی](/fa-IR/راهنمای-کاربر/مفهومها/پایپلاینها/)
+- [گام‌های پایپ‌لاین](/fa-IR/راهنمای-کاربر/مرجع/گامهای-پایپلاین/)
 - [اعلان‌ها](/fa-IR/راهنمای-کاربر/راهنماهای-عملی/اعلانها/)

@@ -4623,6 +4623,30 @@ abstract class AppLocalizations {
   /// **'Run commands on the host'**
   String get permissionHostExecution;
 
+  /// Permission class: an agent creating or changing a part of Control Center itself, such as a space or a conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Change spaces, conversations and runs'**
+  String get permissionControlPlaneWrite;
+
+  /// Permission class: an agent deleting a part of Control Center itself
+  ///
+  /// In en, this message translates to:
+  /// **'Delete spaces, pipelines and runs'**
+  String get permissionControlPlaneDelete;
+
+  /// Permission class: an agent changing what runs automatically later
+  ///
+  /// In en, this message translates to:
+  /// **'Change pipelines, triggers and schedules'**
+  String get permissionAutomationChange;
+
+  /// Permission class: an agent starting a run that spends, such as a pipeline run
+  ///
+  /// In en, this message translates to:
+  /// **'Start runs in other spaces and pipelines'**
+  String get permissionRunStart;
+
   /// Connection status: the grant expired or was revoked
   ///
   /// In en, this message translates to:

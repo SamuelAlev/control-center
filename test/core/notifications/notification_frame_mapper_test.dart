@@ -536,6 +536,28 @@ void main() {
       expect(n!.route, contains('comment=7'));
       expect(n.body, contains('hubot'));
     });
+
+    test('a resolved thread in the diff names its pull request', () {
+      final n = map('notifications/pr_thread_resolved', const {
+        'thread_id': 'PRRT_1',
+        'path': 'lib/bar.dart',
+        'line': 3,
+      });
+      expect(
+        n!.body,
+        l10n.notificationPrThreadResolvedBodyInPr(
+          'lib/bar.dart:3',
+          'Add widgets (#42)',
+        ),
+      );
+    });
+
+    test('an unanchored resolved thread names the pull request once', () {
+      final n = map('notifications/pr_thread_resolved', const {
+        'thread_id': 'PRRT_1',
+      });
+      expect(n!.body, l10n.notificationPrThreadResolvedBody('Add widgets'));
+    });
   });
 
   group('muted repositories', () {

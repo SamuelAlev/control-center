@@ -3,191 +3,94 @@ title: Använd fokusläge och ljudlandskap
 description: Kör en tidsbestämd fokussession med ett flytande piller med nedräkning och undertryckta aviseringar, och forma det adaptiva ljudlandskap som spelas under den.
 dateModified: 2026-08-17
 slug: sv-SE/handbok/how-to-guider/fokuslage
-sourceHash: ff9c662a34d0f9de367d9b1cbee34e55db6a4d28
+sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
 ---
 
-Den här guiden visar hur du kör en fokussession: ett tidsbestämt block där
-Control Center undertrycker icke-brådskande aviseringar och lägger ett flytande
-piller med nedräkning över dina andra fönster. Den går också igenom
-ljudlandskapet som (som standard) spelas under den — ett ändlöst ambient-spår som
-din server syntetiserar live, format av stämningen du väljer, vädret utanför och
-tiden på dygnet.
-
-En fokussession är en funktion på skalnivå. Den hänger inte ihop med någon pelare
-— den ändrar inte layouten, döljer inte sidofältet och påverkar inte en
-PR-granskningsyta.
+En fokussession är ett tidsbestämt block under vilket Control Center undertrycker icke-brådskande aviseringar och låter ett flytande piller med nedräkning ligga över dina andra fönster. Ett ljudlandskap är ett oändligt ambient-spår som din server syntetiserar live utifrån den stämning du väljer, vädret där du befinner dig och tiden på dygnet. Som standard startar det med en fokussession.
 
 :::note[Endast på skrivbordet]
-Det flytande pillret och ljudlandskapets utpoppade miniplayer är inbyggda
-syskonfönster som bara monteras av skrivbordsbootstrapen. Webbbygget på
-`app.usectrl.dev` har inget av dem, och ingen pipeline för OS-aviseringar, så en
-fokussession har inget att visa eller undertrycka där. Ljudlandskapspanelen och
-dess uppspelning fungerar var du än ansluter till en server.
+Det flytande pillret och ljudlandskapets miniplayer är skrivbordsfönster, och webbappen visar inga systemaviseringar, så en fokussession där har inget att visa eller undertrycka. Ljudlandskapet spelas även i webbappen.
 :::
 
 ## Starta en fokussession
 
-1. Klicka på fokusikonen till höger i titelraden (verktygstips **Starta
-   fokussession**)
-2. Skriv ett valfritt **Mål** i dialogrutan — vad du arbetar med
+1. Klicka på **Starta fokussession** längst ned i sidofältet
+2. Skriv ett valfritt **Mål** i dialogrutan
 3. Välj en **Varaktighet**: 25m, 50m, 1h, 1h 30m eller 2h. Standard är 50m och
    ditt senaste val sparas
-4. Tryck på **Starta**
+4. Låt **Blockera aviseringar** vara på för att tysta icke-brådskande aviseringar, eller stäng av den för att bara behålla timern
+5. Tryck på **Starta**
 
-Kontrollpunkt: knappen i titelraden ersätts av en chip i accentfärg som visar
-återstående minuter, det flytande pillret dyker upp över dina andra fönster och —
-när **Starta med fokusläge** är på — börjar ljudlandskapet spelas.
+Sidofältets post visar nu minuterna kvar, pillret dyker upp över dina andra fönster och, med **Starta med fokusläge** på, börjar ljudlandskapet spelas.
 
-Det finns två andra vägar in till samma session:
-
-- **⌘K → Starta fokussession** öppnar samma dialogruta.
-- **⌘⇧⌥F** startar en session direkt med din sparade varaktighet och utan mål —
-  dialogrutan hoppas över. Trycker du på den igen avslutas sessionen.
+Du kan också starta en session från ⌘K (**Starta fokussession**), från menyraden eller traypanelen, eller med **⌘⇧⌥F**, som startar en direkt med din sparade varaktighet och utan mål.
 
 ## Läs det flytande pillret
 
-Pillret är ett litet ramlöst fönster som du kan dra var du vill. Det visar:
+Pillret visar tiden kvar, ditt mål och en förloppsindikator, och du kan dra det var som helst. Håll muspekaren över det för **Pausa** / **Återuppta** och **Slutför**.
 
-- En levande närvaropunkt och återstående tid som `mm:ss`
-- Ditt mål, eller ”Focus session” när du inte har angett något
-- En tunn förloppsindikator längs nederkanten
-
-Håll muspekaren över det för att visa två åtgärder:
-
-- **Pause** / **Resume** — stoppar nedräkningen. Pausen gäller bara pillret;
-  själva sessionen är fortfarande aktiv.
-- **Complete** — avslutar sessionen.
-
-Pillret håller sig till den mörka paletten oavsett vilket tema huvudfönstret
-använder, eftersom det flyter över godtyckligt innehåll på skrivbordet.
-
-Om du stänger pillret från titelraden fortsätter sessionen att köra. Tryck på
-bild-i-bild-knappen bredvid fokuschipen (verktygstips **Minimera till fältet**)
-för att få tillbaka det.
+Om du stänger pillret fortsätter sessionen att köra. Klicka på minuterna i sidofältet och välj **Minimera till fältet** för att få tillbaka det.
 
 ## Vet vad som undertrycks
 
-Medan en session är aktiv med **Blockera aviseringar** påslaget (standard)
-stoppar Control Center alla aviseringar utom två kategorier, som alltid
-levereras:
-
-- **Mötet börjar snart** — en mötesavisering du ser i efterhand är värdelös
-- **PR publicerad**
-
-Allt annat undertrycks tyst under hela sessionen — inget ljud, ingen OS-toast.
-Undertryckta aviseringar köas inte för senare leverans. Stäng av
-**Blockera aviseringar** i sessionsinställningarna om du vill behålla timern
-utan att tysta något.
-
-## Spela ett ljudlandskap
-
-1. Klicka på högtalarikonen till höger i titelraden (verktygstips
-   **Ljudlandskap**) för att öppna panelen
-2. Välj en **Stämning** — **Fokus**, **Uppgång**, **Avslappning** eller **Sömn**
-3. Tryck på **Spela**
-
-Kontrollpunkt: kortet **Spelas nu** namnger den aktuella scenen — vädret på
-arbetsytans plats, temperaturen i °C och platsetiketten. Medan det står ”Stämmer
-in stämningen…” håller scenen fortfarande på att fastställas.
-
-Spåret är inte en loop. Din server syntetiserar det kontinuerligt utifrån
-stämningen, det aktuella vädret på arbetsytans plats och tiden på dygnet. Regn
-låter ljust och livligt, en storm högt och byigt, dimma dämpat; natten är mörkare
-och mer efterklangsrik än mitt på dagen. Stämningen sätter vokabulären:
-
-| Stämning    | Ljud                                                                              |
-| ----------- | ---------------------------------------------------------------------------------- |
-| Fokus       | Varsam, alert ljudmiljö med låg puls — tänkt att ligga under arbetet               |
-| Uppgång     | Upplyftande melodi med mjuk puls — för när arbetet känns tungt                     |
-| Avslappning | Varmare, mer konsonanta pads, ingen takt                                           |
-| Sömn        | Låga drönljud med nästan inga händelser, djup efterklang                            |
-
-Att byta stämning medan det spelas överlämnar uppspelningen till den nya
-stämningen utan att stoppa.
-
-Panelen nås även från ⌘K under kategorin **Focus**, bredvid själva
-fokussessionen.
-
-## Forma ljudet
-
-- **Ton** (Fokus, Uppgång och Avslappning) — en kvadratisk pad med en dragbar
-  puck. Vågrät axel går från **Mjuk** till **Energisk** (hur mycket som händer),
-  lodrät från **Rymlig** till **Ljus** (hur öppet det låter). Dubbeltryck på
-  padden för att återställa till den neutrala mitten; piltangenterna knuffar
-  pucken. Din ton sparas per stämning, och justeringar glider in i den pågående
-  mixen — strömmen startar aldrig om. Stämningen Sömn går inte att ställa in, och
-  det är avsiktligt.
-- **Volym** — ett reglage från 0 till 100 %, som standard 60 %. Det är separat
-  från systemvolymen och sparas.
-- **Plats** — identifieras automatiskt från arbetsytan. Tryck på **Uppdatera
-  väder** för att hämta scenen på nytt.
-
-## Poppa ut miniplayern
-
-Medan ljud spelas får titelraden en andra knapp (verktygstips **Poppa ut
-spelaren**). Den visar en liten HUD som alltid ligger överst, med spela/pausa,
-vädrets symbol, scenens namn och en knapp för **Tillbaka till appen** — praktiskt
-när en fokussession har dig helt i en annan app.
-
-Att pausa från miniplayern stänger inte den; bara dess stängknapp (eller att
-avsluta appen) tar bort den.
-
-## Kör dem tillsammans
-
-De två funktionerna kopplas ihop av en enda växel i ljudlandskapspanelen:
-**Starta med fokusläge**, på som standard.
-
-- Att starta en fokussession startar ljudlandskapet om inget redan spelas.
-- Att avsluta sessionen — hur den än avslutas, även när timern går ut — stoppar
-  det, även om du startade ljudlandskapet för hand.
-
-Stäng av växeln för att hålla de två oberoende av varandra.
+Medan en session körs med **Blockera aviseringar** på släpps alla aviseringar utom **Mötet börjar snart** och **PR publicerad**. Undertryckta aviseringar levereras inte senare. Klockan registrerar dem fortfarande. Se [Konfigurera aviseringar](/sv-SE/handbok/how-to-guider/aviseringar/).
 
 ## Avsluta en session
 
 Vilken som helst av dessa avslutar den:
 
-- Klicka på fokuschipen i titelraden (verktygstips **Fokusläge aktivt – tryck
-  för att avsluta**)
+- Klicka på minuterna i sidofältet och välj **Avsluta fokussession**
 - Tryck på **Complete** på pillret
 - Tryck på **⌘⇧⌥F**
 - Välj **Exit focus mode** i ⌘K
-- Låt timern gå ut — sessionen slutförs automatiskt vid noll
+- Låt timern löpa ut
 
-Pillret stängs, aviseringarna återupptas omedelbart och ljudlandskapet stoppas.
+Aviseringarna återupptas omedelbart och ljudlandskapet stoppas.
 
-## Förstå vad som inte sparas
+En session varar en app-körning: att avsluta Control Center avslutar den. Bara din varaktighet och ditt val av **Blockera aviseringar** sparas.
 
-En session lever i exakt en appkörning. Avsluta och öppna Control Center igen,
-och du startar inaktiv med en nollställd timer, även mitt i en session — det
-finns ingen återställning efter krasch och ingen sessionshistorik.
+## Spela ett ljudlandskap
 
-Bara två saker följer med: din föredragna varaktighet och flaggan för blockerade
-aviseringar. Målet, den förflutna tiden och om pillret var öppet gör det inte.
+1. Klicka på **Ljudlandskap** längst ned i sidofältet
+2. Välj en **Stämning**: **Fokus**, **Uppgång**, **Avslappning** eller **Sömn**
+3. Tryck på **Spela**
 
-Uppspelningen är precis lika flyktig — ljudlandskapet är alltid stoppat vid
-start. Din stämning, volym och ton per stämning sparas; själva strömmen
-återupptas aldrig av sig själv.
+**Spelas nu** anger scenen: vädret, temperaturen och platsen. Platsen hämtas från din enhet när du tillåter det, annars från serverns nätverksplats. Tryck på **Uppdatera väder** för att hämta den igen.
+
+| Stämning    | Ljud                                                                              |
+| ----- | --------------------------------------------------------- |
+| Fokus | Varsam, alert ljudmiljö med låg puls, tänkt att ligga under arbetet |
+| Uppgång | Upplyftande melodi med mjuk puls, för när arbetet känns tungt |
+| Avslappning | Varmare, mer konsonanta pads, ingen takt                                           |
+| Sömn        | Låga drönljud med nästan inga händelser, djup efterklang                            |
+
+Att byta stämning medan det spelas ändrar ljudet utan att stoppa det.
+
+## Forma ljudet
+
+- **Ton** (Fokus, Uppgång och Avslappning): dra pucken. Den vågräta axeln går från **Mjuk** till **Energisk**, den lodräta från **Rymlig** till **Ljus**.
+  Dubbeltryck för att återställa; piltangenterna knuffar pucken. Din ton sparas per stämning.
+  Sömn har ingen tonplatta.
+- **Volym**: separat från systemvolymen och sparas.
+
+## Poppa ut miniplayern
+
+Medan ett ljudlandskap spelas erbjuder dialogrutan Ljudlandskap **Poppa ut spelaren**. Den flyter som en liten spelare som alltid ligger överst, med spela/pausa, scenen och en knapp för **Tillbaka till appen**. Endast dess stängningsknapp tar bort den.
+
+## Kör dem tillsammans
+
+**Starta med fokusläge**, i dialogrutan Ljudlandskap och på som standard, länkar de två: att starta en fokussession startar ljudlandskapet om inget spelas, och att avsluta sessionen stoppar det, även när du startade det för hand. Stäng av den för att hålla dem oberoende.
+
+Ljudlandskapet återupptas aldrig av sig självt efter att du startar om appen. Öppna dialogrutan och tryck på **Spela**.
 
 ## Felsökning
 
-### Tonpadden saknas
+### Det finns ingen post för Ljudlandskap
 
-Du är i stämningen Sömn, som medvetet inte går att ställa in. Byt till Fokus
-eller Avslappning för att få tillbaka padden.
-
-### Inget spelas efter att appen har startats om
-
-Helt avsiktligt — uppspelningen stoppas alltid när appen startar. Öppna panelen
-och tryck på **Spela** igen. Om det fortfarande är tyst, kontrollera panelens
-volymreglage, som är separat från systemvolymen.
-
-### Vädret eller temperaturen ser fel ut
-
-Scenen följer den aktiva arbetsytans plats. Tryck på **Uppdatera väder** i
-panelen för att hämta den på nytt.
+På Linux spelar skrivbordsappen upp ljud via libmpv. Utan att det är installerat är posten dold.
 
 ## Relaterade guider
 
 - [Konfigurera aviseringar](/sv-SE/handbok/how-to-guider/aviseringar/)
+- [Håll appen i menyraden](/sv-SE/handbok/how-to-guider/skrivbordsapp/)
 - [Tangentbordsgenvägar](/sv-SE/handbok/referens/tangentbordsgenvagar/)

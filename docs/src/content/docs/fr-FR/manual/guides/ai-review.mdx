@@ -2,58 +2,22 @@
 title: Utiliser la revue assistée par IA
 description: Exécutez le pipeline pr_review sur une PR, lisez les remarques et le verdict, puis publiez la revue sur GitHub.
 slug: fr-FR/manuel/guides/revue-par-ia
-sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
+sourceHash: ad7d5682a1d9750660e9645961935541a0ece487
 ---
-
-Ce guide vous montre comment faire relire une pull request par des agents
-relecteurs, puis comment publier le résultat sur GitHub.
 
 ## Lancer une revue IA
 
-1. Ouvrez la PR et rendez-vous dans son onglet **Aperçu**
-2. Ouvrez le menu ⋯ de la rangée d’actions et choisissez **Ask AI**
+1. Ouvrez la PR
+2. Ouvrez le menu de la PR dans la barre de titre, après le fil d’Ariane, puis choisissez **Ask AI**
+   et un niveau : **Clair**, **Équilibrée** ou **Approfondie**
 
-Cet élément n’apparaît que tant que la PR est ouverte — c’est une action
-d’avant-fusion. Le même bouton est proposé sous la forme **Ask AI** sur l’état
-vide de l’onglet **Revue**, avant qu’une revue n’existe.
+Seule une PR ouverte peut être relue.
 
-Control Center démarre le pipeline `pr_review` fourni d’origine et ouvre l’onglet
-**Revue** de la PR pour que vous puissiez le suivre. Le pipeline :
+Control Center lance le pipeline `pr_review` fourni d’origine et ouvre l’onglet **Revue** de la PR pour que vous puissiez le suivre.
 
-1. Ouvre l’espace de revue propre à la PR, dont l’arbre de travail isolé contient
-   la PR extraite à sa référence de tête
-2. Déploie les relecteurs selon le niveau de revue de l’espace de travail —
-   trois par défaut (les agents **qa**, **architect** et **engineer** fournis
-   d’origine, en parallèle). Aucune détection de langage ni de domaine n’a lieu
-3. Procède à un second regard, dans un flux nommé **Gap review**, sur les fichiers modifiés que les premiers relecteurs n'ont pas ouverts. Cette étape s'exécute lorsqu'ils n'ont rien déposé, sur une revue `thorough`, et sur une revue `balanced` qui a laissé des fichiers non lus
-4. Charge l'agent chef de file (le CEO) de vérifier chaque remarque par rapport au code — la confirmer, la rejeter ou la marquer comme corrigée
-5. Fait vérifier par un autre agent, dans un flux nommé **Second check**, les remarques critiques et majeures que le chef de file a rejetées. Une remarque qui tient redevient ouverte
-6. Charge l'agent chef de file (le CEO) de consolider ce qui reste en un parcours
-7. Finalise : trie les remarques en catégories de consensus et calcule le
-   verdict. Quand l’association atteint `awaiting approval`, **Publier sur
-   GitHub** apparaît dans l’onglet Revue
+Le niveau par défaut de l’espace de travail se règle dans **Paramètres → Espace de travail → Général**, sur la carte **Règles de l'espace de travail**. Voir [Revue par IA](/fr-FR/manuel/concepts/revue-par-ia/) pour ce que rapporte chaque niveau et la manière dont le verdict est calculé.
 
-Une revue qui ne trouve rien prend un peu plus de temps qu'auparavant : elle n'est signalée comme propre que lorsque le second regard n'a rien trouvé non plus.
-
-La profondeur de la revue relève du **Niveau de revue** de l’espace de travail —
-`light` (un relecteur), `balanced` (trois, la valeur par défaut) ou `thorough`
-(les cinq, en ajoutant les spécialistes sécurité et performance) —, défini dans
-**Paramètres → Espace de travail → Général**, sur la carte **Règles de l’espace
-de travail**. Un niveau plus léger consigne tout autant de remarques ; il en met
-simplement moins en avant.
-
-Tous les relecteurs publient dans l’espace de revue unique de la PR, et c’est ce
-qui rend leurs remarques comparables. Voir
-[Revue par IA](/fr-FR/manuel/concepts/revue-par-ia/) pour comprendre comment les
-pièces s’assemblent.
-
-`pr_review` n’est livré qu’avec un déclencheur manuel. Pour qu’il se lance à
-chaque PR publiée, ajoutez vous-même un déclencheur — voir
-[Lancer des agents relecteurs](/fr-FR/manuel/guides/lancer-relecteurs/). Vous
-pouvez aussi en démarrer une depuis GitHub même, sans déclencheur de
-pipeline : mentionnez le bot du serveur sur la PR ou ajoutez l’étiquette
-`ai-review` — voir
-[Parler à Control Center depuis une PR GitHub](/fr-FR/manuel/guides/conversations-pr-github/).
+`pr_review` n’est livré qu’avec un déclencheur manuel. Pour qu’il se lance sur chaque nouvelle PR, ajoutez vous-même un déclencheur ; voir [Lancer des agents relecteurs](/fr-FR/manuel/guides/lancer-relecteurs/). Vous pouvez aussi en démarrer une depuis GitHub même, sans déclencheur de pipeline : mentionnez le bot du serveur sur la PR ou ajoutez l’étiquette `ai-review` — voir [Parler à Control Center depuis une PR GitHub](/fr-FR/manuel/guides/conversations-pr-github/).
 
 Si une notification indique qu’une revue est déjà en cours pour cette pull
 request, c’est qu’une revue est déjà lancée ; restez dans l’onglet **Revue** ou
@@ -61,113 +25,28 @@ ouvrez **Pipelines** pour la retrouver.
 
 ## Lire les remarques
 
-Les relecteurs consignent leurs remarques sous forme de **nœuds de revue** dans
-l’espace de revue. Chacun porte :
+L’onglet **Revue** affiche le rapport du responsable à côté de la liste des remarques, que vous pouvez filtrer par type et par statut. Le rapport s’ouvre sur le verdict, **Ship**, **Hold** ou **Block** ; voir [Le verdict](/fr-FR/manuel/concepts/revue-par-ia/#le-verdict) pour savoir comment il est calculé.
 
-| Champ            | Description                                                                                  |
-| ---------------- | -------------------------------------------------------------------------------------------- |
-| Type             | `bug`, `suggestion`, `recommendation`, `question` ou `ticket`                                |
-| Priorité         | P0 (critique) → P3 (détail)                                                                  |
-| Catégorie        | `security`, `stability`, `data_integrity`, `correctness`, `performance` ou `maintainability` |
-| Fichier et ligne | Où la remarque est ancrée                                                                    |
-| Code d’origine  | Le code concerné par la remarque                                                             |
-| Code suggéré     | Le correctif proposé                                                                         |
-| Confiance        | Le degré de confiance du relecteur                                                           |
-| Statut           | `open` → `consensus-ready` → `resolved` ou `dismissed`                                       |
+Quand deux relecteurs évaluent très différemment la même ligne, un avis de désaccord entre relecteurs apparaît au-dessus de la liste des remarques. Lisez-les en premier : c’est là que votre jugement compte le plus.
 
-Une remarque n’atteint **consensus-ready** qu’une fois confirmée par un
-relecteur _pair_. Un agent ne peut pas confirmer sa propre remarque, de sorte que
-l’avis d’un relecteur isolé n’est jamais validé à lui seul.
+Quand la pull request évolue après la revue, une bannière indique **Cette revue n'est plus à jour**. **Relancer la revue** lance une nouvelle passe qui ne consigne que ce que les nouveaux commits introduisent, et le rapport indique ce qui a été résolu, ajouté et reste ouvert depuis la dernière revue.
 
-L’onglet **Revue** affiche la liste des remarques, filtrable par type et par
-statut, avec une bascule pour les remarques rejetées, à côté de l’artefact publié
-par l’agent de consolidation. La vue déterministe — cohortes, tableau de bord
-multi-axes, diffs de contrat et visuels — est calculée côté serveur, mais n’a
-aucune interface dans l’application ; voir
-[Calcul de revue](/fr-FR/manuel/guides/calcul-de-revue/) pour ce que produit
-cette passe.
+## Agir sur les remarques
 
-## Consulter le panneau des désaccords
-
-Quand deux relecteurs ancrent des remarques au même fichier et à la même ligne
-mais les évaluent très différemment — des priorités séparées de deux niveaux ou
-plus, ou l’un qui parle de `bug` là où l’autre parle de `suggestion` —, un
-panneau de désaccord s’affiche au-dessus de la liste des remarques. Lisez-les en
-premier : c’est là que les avis des relecteurs divergent et que votre jugement
-compte le plus.
-
-## Lire le verdict
-
-Quand l’agent chef de file finalise, il calcule un **verdict** :
-
-| Verdict   | Signification                                 |
-| --------- | --------------------------------------------- |
-| **Ship**  | Rien de bloquant n’a été trouvé              |
-| **Hold**  | Des problèmes à traiter avant la fusion        |
-| **Block** | Des problèmes critiques qui doivent être corrigés |
-
-Le verdict porte un score de confiance agrégé et un décompte des remarques par
-priorité.
-
-Les sections **Before merging** et **Fit** du parcours sont des conseils du chef de file : ce qu'il réglerait en premier, et si la modification fait ce que décrit sa description. Elles ne modifient pas le verdict.
-
-Les axes de revue s’y ajoutent ensuite, et ils ne peuvent que le rendre **plus**
-sévère. Un axe soumis à verrou qui échoue force **Block** ; un axe soumis à
-verrou qui n’a pas pu aboutir (`partial`) ou qui n’a pas pu s’exécuter du tout
-(`unavailable`) force au moins **Hold**. L’absence de preuve ne lève jamais un
-verrou.
+- **Envoyer _n_ remarques à l’agent** rédige une demande de correction pour les remarques ouvertes critiques, majeures et mineures, ou pour celles que vous avez cochées, dans une conversation avec un agent de l’espace de la PR. Relisez-la ou modifiez-la, puis envoyez-la : l’agent corrige les remarques sur la branche de la PR et pousse les modifications
+- **Commenter _n_ sélectionnées** publie les remarques cochées sous forme de commentaires en ligne, sans verdict
 
 ## Publier la revue sur GitHub
-
-La publication est une étape distincte, délibérément conditionnée par
-l’utilisateur. Le pipeline `pr_review` garde la revue dans Control Center ; il
-ne publie rien sur GitHub.
 
 1. Dans l’onglet **Revue**, attendez que **Publier sur GitHub** apparaisse
 2. Appuyez sur **Publier sur GitHub**
 
-Control Center envoie **une seule** revue GitHub. Les remarques déjà résolues ou
-rejetées sont ignorées. Le bouton inclut toutes les remarques encore ouvertes.
-(L’outil MCP `publish_review_to_github` se limite par défaut aux remarques
-confirmées par un pair.) Celles qui portent une ancre de fichier et de ligne
-deviennent des commentaires en ligne ; tout le reste est replié dans le corps du
-résumé. Sur GitHub, la revue porte le verdict : **Ship** approuve la pull request,
-**Block** sur un constat critique demande des modifications, et tout ce qui se
-situe entre les deux est un commentaire. Une notification affiche alors **Publié**.
-
-La revue est celle de l’IA : elle est publiée par le bot Control Center, et non par vous. Le bot n’agit que dans les limites de ce que vous pouvez faire sur le dépôt ; les @-mentions des remarques sont rendues inertes, de sorte que la publication n’avertit personne. Sur l’application partagée Control Center Connect, la revue est soumise par Connect lui-même, ce qui exige que vous ayez un accès push au dépôt.
-
-Si GitHub rejette une ancre en ligne parce que la ligne ne fait pas partie du
-diff, toute la revue est renvoyée avec chaque remarque repliée dans le corps,
-pour que rien ne disparaisse en silence.
-
-:::caution[La publication est soumise aux garde-fous]
-`pr_review.publishReview` déclare la classe d’action `prPublish` et passe par le
-point de passage des garde-fous. Si la décision résolue est `prompt` et qu’aucun
-approbateur n’est connecté, la publication est refusée — les garde-fous échouent
-en mode fermé. Définissez une règle explicite dans
-**Paramètres → Espace de travail → Autorisations des agents** si vous voulez
-qu’elle s’exécute sans supervision.
-:::
-
-D’autres pipelines intégrés publient, eux, directement sur GitHub : `cross_review`,
-`pr_triage`, `ticket_to_pr` et `pre_merge_gate` se terminent chacun par une étape
-de commentaire, que le serveur publie. Seul `pr_review` retient sa sortie à votre
-intention. Aucun d’eux ne fusionne ni n’approuve.
-
-## Lancer les relecteurs vous-même
-
-Pour maîtriser quels rôles relisent la PR et quels fichiers chacun examine,
-utilisez l’outil MCP `dispatch_reviewers` dans un espace de revue existant, ou
-ajoutez des nœuds relecteurs à un pipeline. Les deux approches, avec la signature
-exacte de l’outil, sont décrites dans
-[Lancer des agents relecteurs](/fr-FR/manuel/guides/lancer-relecteurs/).
+Control Center envoie **une** revue regroupant toutes les remarques ouvertes, publiée par le bot de Control Center. Sur GitHub, **Ship** approuve la pull request, **Block** sur une remarque critique demande des modifications, et tout ce qui se situe entre les deux est un commentaire. Voir [La publication reste entre vos mains](/fr-FR/manuel/concepts/revue-par-ia/#la-publication-vous-revient) pour les détails.
 
 ## Guides liés
 
 - [Examiner et fusionner une PR](/fr-FR/manuel/guides/examiner-et-fusionner-pr/)
 - [Lancer des agents relecteurs](/fr-FR/manuel/guides/lancer-relecteurs/)
-- [Calcul de revue (cohortes et axes)](/fr-FR/manuel/guides/calcul-de-revue/)
 
 ## Concepts liés
 

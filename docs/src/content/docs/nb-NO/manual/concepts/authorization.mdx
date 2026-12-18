@@ -1,8 +1,8 @@
 ---
 title: Autorisasjon — hvem får gjøre hva, og hvordan du beviser det
-description: Tillatelseskatalogen bak rollene i Control Center, det manipulasjonssikre revisjonssporet hver autorisasjonsbeslutning havner i, og de installasjonsomfattende kontrollene en operatør kan feste.
+description: Rollene, repositorietilgangene og delingen per objekt bak Control Centers tilgangsvedtak, serverens eiers plass over dem, og revisjonssporene hvert vedtak havner i.
 slug: nb-NO/handbok/konsepter/autorisasjon
-sourceHash: 87b5e5f05a3125350b68ff4f941b019de6eb8989
+sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
 ---
 
 Control Center svarer på to autorisasjonsspørsmål, og de er genuint
@@ -11,55 +11,13 @@ mennesker, roller og repoer. **«Får denne agenten forårsake denne effekten?»
 handler om handlinger, argumenter og skadeomfang — det spørsmålet dekkes av
 [Tillatelsesregler](/nb-NO/handbok/konsepter/tillatelsesregler/).
 
-Denne siden handler om det første spørsmålet, i tillegg til nedtegnelsen begge
-etterlater seg.
-
-## Ett beslutningspunkt
-
-Hver autorisasjonsbeslutning på menneskesiden løses gjennom én enkelt funksjon:
-
-```
-can(principal, permission, resource) → allow | deny + why
-```
-
-En **tillatelse** er `<domain>:<tier>` — `tickets:write`,
-`members:administer`, `repos:read`. Katalogen er **utledet**, ikke
-håndskrevet: den beregnes fra selve operasjonsflaten (navneprefikset til
-operasjonen gir domenet, rolleminimumet den allerede håndhever, gir nivået),
-slik at alle ~550 operasjoner har en tillatelse uten at noen har skrevet den
-inn.
-
-Det er denne utledningen som er verdt å verne om. Den gjør at en NY operasjon
-er sperret som standard — feilmodusen til en håndannotert modell er at noen
-glemmer det, og det de glemmer, er nettopp sperren. En låsetest fester
-domenesettet som blir resultatet, slik at det å legge til en operasjon under et
-nytt prefiks blir et navnevalg et menneske tar, og ikke en tilfeldighet.
-
-De fire nivåene svarer nøyaktig til de innebygde rollene:
-
-| Nivå | Rolleminimum | Eksempel |
-|---|---|---|
-| `read` | gjest | `tickets:read` |
-| `write` | medlem | `tickets:write` |
-| `administer` | admin | `members:administer` |
-| `own` | eier | `workspace:own` |
+Denne siden handler om det første spørsmålet, i tillegg til nedtegnelsen begge etterlater seg. Hver beslutning tas på serveren; en klient skjuler bare kontroller som ville blitt avvist.
 
 ## Roller
 
-Fem innebygde roller — **eier, admin, medlem, leser, gjest** — er forhåndsvalg
-over denne katalogen. Eierskap er ett enkelt sete per arbeidsområde og
-overføres eksplisitt med **Overfør eierskap** (en eier som slutter, er ellers
-umulig å fjerne: deprovisjonering via SCIM avviser enhver eier av et
-arbeidsområde — overfør først).
+Fem innebygde roller, **eier, admin, medlem, leser, gjest**, bestemmer hva en person kan gjøre i et arbeidsområde (se [Administrer medlemmer](/nb-NO/handbok/slik-gjor-du/administrer-medlemmer/#endre-rolle-eller-repotilgang)). Eierskap er ett enkelt sete per arbeidsområde og overføres eksplisitt med **Overfør eierskap**; deprovisjonering via single sign-on avviser en eier av et arbeidsområde, så overfør først.
 
-**Egendefinerte roller er subtraktive.** En egendefinert rolle angir et
-basisforhåndsvalg (`admin`, `member`, `viewer` eller `guest` — aldri `owner`)
-og et sett med tillatelser som FJERNES fra det — «admin, men kan ikke
-administrere medlemmer». Den kan aldri gi mer enn basisen sin, og det er
-nettopp derfor de er trygge å innføre i en eksisterende installasjon: enhver
-eksisterende sjekk forblir en gyldig øvre grense. Medlemmer har dem som
-`custom:<id>`, og en klient som er for gammel til å forstå den verdien, faller
-tilbake på gjest i stedet for å gjette.
+**Egendefinerte roller er subtraktive.** En egendefinert rolle angir et basisforhåndsvalg (`admin`, `member`, `viewer` eller `guest`, aldri `owner`) og et sett med tillatelser som FJERNES fra det, «admin, men kan ikke administrere medlemmer». Den kan aldri gi mer enn basisen sin. Appen har ingen redigering for egendefinerte roller ennå: en rolle opprettes gjennom serverens operasjon `roles.upsert`, og medlemslisten kan deretter tildele den.
 
 Under rollene ligger **tilganger per repo** (`none` / `read` / `review` /
 `write`, se [Endring av kode krever skrivetilgang](#endring-av-kode-krever-skrivetilgang)):
@@ -96,7 +54,15 @@ Et område noen ikke kan åpne, vises ikke for dem noe sted, heller ikke i søk,
 
 For en samtale alle skal kunne lese, opprett området uten repoer, eller bare med repoer alle kan lese.
 
-En [delt mappe i sidepanelet](/nb-NO/handbok/slik-gjor-du/omrader/#del-en-mappe) gir rollen sin videre til områdene som ligger i den, og ikke mer: den erstatter å bli invitert til hvert område, aldri repotildelingen eller lesetilgangen hos kodeverten.
+## Deling av dokumenter, mapper og områder
+
+Noe deles ett og ett, med en rolle på det ene objektet:
+
+- **Dokumenter** er private for den som opprettet dem, til de deles. **Leser** kan lese, **Redigerer** kan også endre, **Eier** kan også dele og slette. Et dokument kan deles med personer, agenter, team eller alle arbeidsområdemedlemmer.
+- **Mapper i sidepanelet** er private for den som opprettet dem, til de deles med personer eller hele arbeidsområdet, med de samme tre rollene. En mappes rolle går videre til områdene som er plassert i den (se [Del en mappe](/nb-NO/handbok/slik-gjor-du/omrader/#del-en-mappe)).
+- **Et privat område** er bare åpent for personene som er plassert i det. Eieren plasserer andre og sletter det. En arbeidsområdeadministrator kan overlate det eller slette det, men kan ikke lese det.
+
+Deling erstatter aldri repositoriedelen: et område med repositorier trenger fortsatt leserens tilgangsgrant og lesetilgang i forgen for hvert av dem. Når et medlem fjernes, navngir administratoren hvem som tar over dokumentene som bare de eide.
 
 ## Serverens eier
 
@@ -108,7 +74,7 @@ Personen som satte opp serveren, er dens **eier**. Serveren registrerer dem én 
 - Åpne vertsskallet i den serverkjørte terminalen. Alle andre får en terminal i sandkasse, med en agents begrensninger, i arbeidsområdets egne mapper.
 - Åpne den innebygde kodeeditoren. Den kjører som serverens egen bruker, med terminalen, oppgavene og utvidelsene sine.
 - Åpne en pull-forespørsel eller et samtales worktree i en native editor. Editoren starter på serverens egen skjerm, som serverens bruker.
-- Lagre eller godkjenne en [miljødefinisjon](/nb-NO/handbok/slik-gjor-du/miljoer/) som kjører noe på verten: vertsplassering, en sjekk som kjører en kommando, eller en provisjons- eller arkiveringsoppgave.
+- Lagre eller godkjenne en [miljødefinisjon](/nb-NO/handbok/referanse/miljoer/#hvem-kan-lagre-en-definisjon) som kjører noe på verten: vertsplassering, en sjekk som kjører en kommando, eller en provisjons- eller arkiveringsoppgave.
 - Kjøre agenter på en server der maskinen ikke har sandkasse. Alle andres kjøringer avvises der, med mindre eieren startet serveren med `--sandbox off`, som kjører alles agenter uten begrensninger (se [Agenter på en vert uten sandkasse](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/#agenter-på-en-vert-uten-sandkasse)).
 - Koble til en repo-checkout som ligger utenfor arbeidsområdets egen lagring, bekrefte en som er koblet før den regelen, og bla i serverens mapper når et repo legges til (se [Legg til repoer](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/)).
 - Se og stoppe alle kjørende agentprosesser på serveren. Alle andre ser og stopper bare levende agentkjøringer i arbeidsområder de tilhører.
@@ -117,62 +83,28 @@ Personen som satte opp serveren, er dens **eier**. Serveren registrerer dem én 
   serveren eller når det private nettverket dens (se
   [MCP-servere for arbeidsområdet](/nb-NO/handbok/slik-gjor-du/mcp-server/#mcp-servere-for-arbeidsområdet)).
 - Bekrefte en persons e-postadresse, slik at enkel pålogging kan matche den (se [Koble til en OpenID Connect-leverandør](/nb-NO/handbok/slik-gjor-du/sso-oidc/#slik-matcher-pålogginger-eksisterende-kontoer)).
-- Endre installasjonsomfattende innstillinger: SSO, leverandørenes påloggingsinformasjon, MCP-endepunktet og tokenet, modellhåndtering, Connect og sikkerhetskopier av hele installasjonen. Disse operasjonene erklærer **serverautoritet** og avvises for alle andre.
-
-Det finnes med vilje én operatøridentitet og én definisjon av den.
+- Endre installasjonsomfattende innstillinger: SSO, leverandørenes påloggingsinformasjon, MCP-endepunktet og tokenet, modellhåndtering, Connect og sikkerhetskopier av hele installasjonen.
 
 ## Revisjonssporet
 
-Hver autorisasjonsbeslutning — **tillatelse så vel som avvisning** — legges
-til i et hash-kjedet revisjonsspor per arbeidsområde.
+Hver beslutning fra sikkerhetsregler, **både tillatelse og avvisning**, legges til i et revisjonsspor per arbeidsområde med hashkjede, vist som **Autorisasjonsrevisjonsspor** under **Innstillinger → Arbeidsområde → Agenttillatelser**. Hver oppføring registrerer hvem som handlet, personen det ble gjort for, handlingen, beslutningen og **regelen som avgjorde**, så den svarer på «hva gjorde agenten egentlig, og hvem ga tillatelse?», ikke bare «hva blokkerte vi?».
 
-En logg som bare inneholder avvisninger, svarer på «hva blokkerte vi?», men ikke
-på «hva gjorde denne agenten egentlig, og hvem autoriserte det?» — og det er
-spørsmålet en hendelsesgjennomgang starter med. Derfor registrerer hver
-oppføring hele tilskrivningskjeden: den handlende identiteten, mennesket den
-handlet på vegne av, delegeringen den kom gjennom, handlingen og argumentene
-(som en digest), beslutningen og **regelen som avgjorde**.
+Oppføringene er kjedet sammen: hashen til hver oppføring dekker den forrige, så å redigere, slette eller omorganisere en rad bryter alle hasher etter den. **Verifiser kjede** utleder hele kjeden på nytt og navngir det første leddet som ikke holder.
 
-Oppføringene er kjedet sammen: hashen til hver oppføring dekker den forrige, så
-å redigere, slette eller omorganisere en rad bryter alle hasher etter den.
-**Verifiser kjede** utleder hele kjeden på nytt og navngir det første leddet
-som ikke holder. En revisjonslogg du ikke kan kontrollere, er bare en logg; en
-du kan utlede på nytt, er bevis.
+Revisjonssporet beholdes i 180 dager. Eldre oppføringer erstattes av et kontrollpunkt som bærer hashen til den siste fjernede oppføringen, slik at det som gjenstår, fortsatt kan verifiseres.
 
-To konsekvenser det er verdt å kjenne til:
+### Revisjonsloggen
 
-- Revisjonstabellen er **unntatt fra aldersbasert opprydding**. En hash-kjede
-  kan ikke trimmes fra midten. Oppbevaring skjer ved å eksportere og deretter
-  trunkere, og trunkeringen etterlater et sjekkpunkt som bærer den fjernede
-  delens avsluttende hash, slik at det som blir igjen, fortsatt lar seg
-  verifisere helt tilbake til begynnelsen.
-- Det ligger **ved siden av** aktivitetstidslinjen, ikke oppå den. Tidslinjen
-  viser hva folk gjorde; dette viser hva som ble autorisert og avvist. En
-  felles korrelasjons-id leser ett kall på tvers av begge.
+**Innstillinger → Server → Revisjonslogg** svarer på et annet spørsmål: hvem som endret hva, hvor, og hvordan det endte. Den leser to spor i én tabell. Serverens eier ser serverens egne operasjoner (serverinnstillinger, SSO, sikkerhetskopier og lignende), registrert med navnene på argumentene, men aldri verdiene. Hver arbeidsområdeadministrator ser aktiviteten i alle arbeidsområdene de administrerer. Filtrer på **Aktør**, **Arbeidsområde**, **Utfall** (**Lyktes**, **Nektet**, **Mislyktes**) og **Tid**, eller søk; avvisninger vises som **Nektet**. Siden vises bare for serverens eier og arbeidsområdeadministratorer.
 
-Det eksporteres som nylinjeseparert JSON og kan strømmes til et SIEM (Splunk,
-Elastic, Sentinel — et HTTP-endepunkt med et bearer-token). Strømming skjer
-etter beste evne, og det er med vilje: at et SIEM er nede, må aldri blokkere et
-verktøykall fra en agent, og den varige, verifiserbare kopien ligger uansett på
-disk.
+## Beslektede konsepter
 
-## Økter
+- [Sikkerhetsregler](/nb-NO/handbok/konsepter/tillatelsesregler/): hva en agent får gjøre, og reglene bak hvert vedtak
+- [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/): hva som holder en agentkjøring på serverens maskin
+- [Arbeidsområder](/nb-NO/handbok/konsepter/arbeidsomrader/): grensen alle roller og tilganger ligger innenfor
 
-En installasjon kan angi en **maksimal øktalder** og et **tidsavbrudd ved
-inaktivitet**. Begge håndheves i enhetslegitimasjonskontrollen som hver
-autentiserte kanal passerer — en øktbegrensning en klient bare kan ignorere, er
-et spørreskjema, ikke et forsvar mot en angriper. En installasjon kan også
-kreve SSO, noe som slår av manuell paring for nye enheter (med et
-utestengingsvern: det nekter så lenge ingen fungerende SSO-tilkobling finnes).
+## Relaterte veiledninger
 
-## Hva dette ikke er
-
-- **Ikke ACL-er per objekt.** Det finnes med vilje ingen tillatelse per sak
-  eller per melding. Separasjon på reponivå er det team faktisk etterspør, og
-  den finnes; deling per objekt er en kombinatorisk flate uten dokumentert
-  etterspørsel her.
-- **Ikke en policy-motor du konfigurerer i et DSL.** Vokabularet er lukket med
-  vilje, slik at hele policyen kan gjengis, forklares og listes opp.
-- **Håndheves ikke andre steder enn på serveren.** Kontroller på klientsiden
-  finnes bare for å unngå å tilby en kontroll som vil bli avvist. Den
-  autoritative beslutningen er alltid serverens.
+- [Administrer medlemmer](/nb-NO/handbok/slik-gjor-du/administrer-medlemmer/): roller og repositorietilgang
+- [Skriv dokumenter og lerreter](/nb-NO/handbok/slik-gjor-du/dokumenter/#del-et-dokument): del et dokument
+- [Konfigurer tillatelsesregler](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/)

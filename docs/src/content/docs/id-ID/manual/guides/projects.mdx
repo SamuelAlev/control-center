@@ -2,7 +2,7 @@
 title: Atur pekerjaan dengan proyek
 description: Kelompokkan tiket ke dalam proyek dari sidebar, lacak progres, dan arsipkan proyek setelah selesai.
 slug: id-ID/panduan-pengguna/panduan-praktis/proyek
-sourceHash: 394b9c3be7489ad1a8ad1dd2d5d1156952e7e7d0
+sourceHash: 126dec989df9b961be7f4f9fe3112b75c1e707ec
 ---
 
 Proyek adalah pengelompokan tiket bercakupan ruang kerja menuju tujuan bersama.
@@ -33,13 +33,7 @@ Pemilih di panel properti juga menawarkan **Proyek baru**, sehingga Anda dapat
 memasukkan tiket ke proyek yang Anda buat saat itu juga. **Tidak ada proyek**
 mengosongkan bidang tersebut.
 
-Sebuah tiket paling banyak menjadi bagian dari satu proyek.
-
-:::note[Proyek bukan tindakan massal]
-Bilah mengambang yang muncul saat Anda memilih beberapa tiket mencakup status,
-prioritas, penerima tugas, label, dan hapus. Bilah itu tidak memiliki chip
-proyek, jadi memasukkan banyak tiket berarti melakukannya satu per satu.
-:::
+Satu tiket paling banyak termasuk dalam satu proyek. Bilah untuk beberapa tiket yang dipilih tidak memiliki aksi proyek, jadi masukkan satu per satu.
 
 Anda juga dapat memulai dari proyek: **Tiket baru** di ringkasan proyek membuat
 tiket dan memasukkannya ke sana.
@@ -49,26 +43,11 @@ tiket dan memasukkannya ke sana.
 Buka proyek dari baris sidebarnya, atau buka
 `/workspaces/<workspace-id>/projects/<project-id>`.
 
-Ringkasan menampilkan glif dan nama proyek, lencana status, deskripsi, serta
-bilah progres selesai-dari-total. Di bawahnya, tiket proyek dikelompokkan
-berdasarkan status.
-
-Ringkasan tidak mengagregasi hal lain — tidak ada rincian penerima tugas dan
-tidak ada distribusi prioritas. Untuk itu, filter daftar tiket utama.
+Ikhtisar menampilkan bilah progres selesai dari total dan tiket proyek yang dikelompokkan berdasarkan status. Untuk rincian per penerima tugas atau prioritas, saring daftar tiket utama sebagai gantinya.
 
 ## Ubah status proyek
 
-Proyek memiliki tiga status:
-
-| Status        | Arti                 |
-| ------------- | -------------------- |
-| **Aktif**     | Pekerjaan berjalan   |
-| **Selesai**   | Semua pekerjaan tuntas |
-| **Diarsipkan** | Referensi historis  |
-
-Gunakan menu **⋯** pada header proyek. Menu itu menawarkan **Edit proyek**,
-**Tandai selesai** / **Tandai aktif**, **Arsipkan** / **Pulihkan**, dan
-**Hapus proyek**.
+Gunakan menu **⋯** pada header proyek untuk **Tandai selesai** / **Tandai aktif**, **Arsipkan** / **Pulihkan**, **Edit proyek**, atau **Hapus proyek**. Menghapus proyek tidak menghapus tiketnya, tetapi mengeluarkannya dari proyek.
 
 Mengarsipkan menyembunyikan proyek dari daftar sidebar dan dari pemilih tiket.
 Tindakan ini dapat dibalik — **Pulihkan** mengembalikan proyek ke aktif — tetapi
@@ -76,16 +55,9 @@ selagi diarsipkan, proyek hanya dapat dijangkau lewat URL.
 
 ## Proyek yang dibuat untuk Anda
 
-Menyetujui orkestrasi akan membuat proyek dan memasukkan tiket induk ke
-dalamnya, bersama apa pun yang Anda masukkan secara manual. Item pekerjaan yang
-dihasilkan adalah langkah pipeline, bukan baris tiket, sehingga tidak muncul di
-papan proyek. Itulah satu-satunya jalur otomatis: tidak ada node pipeline yang
-membuat tiket, jadi pipeline tidak dapat mengisi proyek. Lihat
-[Jalankan orkestrasi](/id-ID/panduan-pengguna/panduan-praktis/jalankan-orkestrasi/).
+Menyetujui orkestrasi membuat proyek dan memasukkan tiket induk ke dalamnya. Item pekerjaan yang dihasilkan adalah langkah pipeline, bukan tiket, sehingga tidak muncul di papan proyek. Lihat [Jalankan orkestrasi](/id-ID/panduan-pengguna/panduan-praktis/jalankan-orkestrasi/).
 
-:::note[Proyek adalah permukaan operator]
-Buat, daftar, perbarui, dan hapus proyek di aplikasi. Agen tidak memiliki alat
-proyek.
+Agen tidak memiliki alat proyek; proyek dikelola di aplikasi.
 
 ## Panduan terkait
 

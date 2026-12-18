@@ -140,7 +140,7 @@ void main() {
       final pr = map('notifications/pipeline_notification', {
         'workspace_id': 'ws',
         'pipeline_run_id': 'run-1',
-        'template_id': 'pr_review',
+        'pipeline_id': 'pr_review',
         'step_id': 'notify',
         'title': 'Review ready for PR #42',
         'body': 'Fix auth bug',
@@ -163,7 +163,7 @@ void main() {
       final fallback = map('notifications/pipeline_notification', {
         'workspace_id': 'ws',
         'pipeline_run_id': 'run-2',
-        'template_id': 'custom',
+        'pipeline_id': 'custom',
         'step_id': 'notify',
         'title': '',
         'body': 'Done',

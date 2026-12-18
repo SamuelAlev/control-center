@@ -2,13 +2,10 @@
 title: Koble til en Google Calendar
 description: Koble Google Calendar til et arbeidsområde, administrer flere kontoer og koble til på nytt når en pålogging utløper.
 slug: nb-NO/handbok/slik-gjor-du/koble-til-kalender
-sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
+sourceHash: 47569c6debc3f4a12ce801ec2bc43902178c8850
 ---
 
-Denne veiledningen viser hvordan du kobler Google Calendar til et
-arbeidsområde. Tilkoblingen gjelder per arbeidsområde og per medlem: den
-synkroniserer hendelsene dine for det arbeidsområdet inn i Control Center, der du også kan svare på invitasjoner, booke, flytte og slette hendelser. Se [Kalender og planlegging](/nb-NO/handbok/konsepter/kalender/) for
-hele bildet.
+En kalenderkonto gjelder per arbeidsområde og per medlem: den synkroniserer hendelsene dine for det arbeidsområdet inn i Control Center, der du også kan svare på invitasjoner, booke, flytte og slette hendelser. Se [Kalender og planlegging](/nb-NO/handbok/konsepter/kalender/) for hele bildet.
 
 ## Forutsetninger
 
@@ -33,17 +30,7 @@ Hvordan det avsluttes, avhenger av hvem som kjører påloggingen:
   inn i dialogen, eller la nettleseren åpne Control Center via
   `control-center://`-lenken og slipp å skrive den
 
-Hendelsene dine begynner å synkroniseres med en gang. Det er serveren, ikke
-enheten din, som fullfører utvekslingen og beholder påloggingsinformasjonen.
-
-Kontoen kobles **kun til det aktive arbeidsområdet**, og den er din: to
-medlemmer som kobler til samme Google-adresse, får hver sin konto. Bytter du
-arbeidsområde, ser du kalenderne til det arbeidsområdet i stedet.
-
-Tilkoblingsflyten ber om `calendar.events` og `calendar.calendarlist.readonly` i tillegg til
-`openid email`, uansett hvilken klient som kjører den. En konto som ble koblet til før Control
-Center kunne skrive til Google, har bare det skrivebeskyttede scopet; den ber deg koble til på
-nytt, og den nye påloggingen gir resten.
+Hendelsene dine begynner å synkroniseres med en gang, og deretter hvert andre minutt. Gjenta trinnene for å legge til en annen Google-konto; alle kontoer slås sammen i de samme visningene. Skjul en kalender du ikke vil se, i kalendersidefeltet.
 
 ## Book, flytt, svar og slett hendelser
 
@@ -52,57 +39,15 @@ nytt, og den nye påloggingen gir resten.
   tider, gjester, en Google Meet-lenke, sted, beskrivelse og hvilken kalender som skal brukes. **Lagre**
   booker den hos Google og åpner hendelsen. **+**-knappen i kalenderhodet åpner det samme kortet for neste
   ledige kvarter. Trykk Escape for å forkaste det
-- **Flytt en hendelse:** dra den til et annet tidspunkt eller en annen dag, eller dra nedre kant for å endre når den slutter. Den vises på det nye tidspunktet når Google har godtatt det; hvis Google avviser det, går den tilbake dit den var. Bare dine egne hendelser og hendelser du arrangerer, kan flyttes; en invitasjon blir værende der arrangøren plasserte den
+- **Flytt en hendelse:** dra den til et annet tidspunkt eller en annen dag, eller dra nedre kant for å endre når den slutter. Hvis Google avviser det, går den tilbake dit den var. Du kan flytte dine egne hendelser og dem du arrangerer; en invitasjon blir værende der arrangøren plasserte den
 - **Svar på en invitasjon:** åpne hendelsen og velg **Ja**, **Kanskje** eller **Nei**
-- **Slett en hendelse:** åpne den og klikk på søppelbøtte-ikonet. Bekreftelsen viser hvem som berøres:
-  gjester får beskjed om at en hendelse du arrangerer, er avlyst, mens sletting av en invitasjon bare
-  fjerner den fra kalenderen din. Sletting av én forekomst av en gjentakende hendelse lar resten av
-  serien stå
+- **Slett en hendelse:** åpne den og klikk på søppelbøtteikonet. Bekreftelsen viser hvem som berøres: gjester får beskjed om at en hendelse du arrangerer, er avlyst, mens sletting av en invitasjon bare fjerner den fra kalenderen din
 
-Gjester får Googles egen e-postinvitasjon, oppdatering eller avlysning. Flytting av én forekomst av en gjentakende hendelse lar resten av serien stå. Du kan bare booke i kalendere
-kontoen din har skrivetilgang til, og bare med dine egne kontoer: en tilkoblet kalender som tilhører et
-annet medlem, tilbys aldri.
-
-## Slik fungerer synkroniseringen
-
-**Serveren** eier tidsplanen: annethvert minutt går den gjennom de tilkoblede
-kontoene i alle arbeidsområder og skriver hendelsene inn i arbeidsområdets
-database. Klientene snakker aldri direkte med Google — de leser det serveren har
-skrevet.
-
-Gjennomgangen er inkrementell. Den første runden per kalender henter et
-rullerende vindu (90 dager tilbake, 90 dager framover) og fanger opp Googles
-synkroniseringstoken; senere runder legger fram dette tokenet og mottar bare det
-som er endret, og det er dette som gjør et intervall på to minutter
-overkommelig. Vinduet forankres på nytt med en full synkronisering hvert 24.
-time og hver gang Google gjør tokenet ugyldig.
-
-Bare dette vinduet lagres. Én gang i døgnet fjerner serveren hendelser utenfor
-vinduet, unntatt en hendelse som et møte som er tatt opp, er knyttet til. Når
-du åpner en måned utenfor vinduet, henter serveren den fra Google for dine
-egne kontoer, så eldre og senere måneder vises fortsatt; de tar bare et
-øyeblikk å dukke opp.
-
-Påloggingsinformasjonen ligger på serversiden i `secrets.json` under serverens
-datakatalog, skrevet med tilgang bare for eieren (`0600`) — ikke i
-operativsystemets nøkkelring og aldri på en klientenhet. En pålogging via
-Connect lagrer bare en forseglet påloggingsinformasjon som Connect kan åpne for
-akkurat denne serveren; tilgangstokenet blir værende i serverens minne.
-
-## Koble til flere kontoer
-
-Et arbeidsområde kan kobles til flere Google-kontoer (for eksempel jobb og
-privat). Gjenta tilkoblingstrinnet for hver av dem; hendelsene deres flettes
-sammen i de samme visningene for måned, uke og agenda. Hver konto synkroniserer
-og fornyer uavhengig av de andre, og hver av dem kan kobles fra hver for seg.
+Flytting eller sletting av én forekomst av en gjentakende hendelse lar resten av serien stå. Gjester får Googles egen e-post.
 
 ## Koble til en utløpt konto på nytt
 
-Hvis Google gjør påloggingen til en konto permanent ugyldig (en tilbakekalt
-eller lenge utløpt økt), stopper synkroniseringen, og Control Center viser et
-banner med **Koble til på nytt** i kalenderen, i tillegg til et
-skrivebordsvarsel. Klikk på **Koble til på nytt** og logg inn igjen; banneret
-forsvinner ved neste vellykkede synkronisering.
+Hvis Google gjør påloggingen til en konto permanent ugyldig (en tilbakekalt eller lenge utløpt økt), stopper synkroniseringen, og Control Center viser et banner med **Koble til på nytt** i kalenderen, i tillegg til et varsel **Kalender koblet fra**. Klikk på **Koble til på nytt** og logg inn igjen; banneret forsvinner ved neste vellykkede synkronisering.
 
 Det samme banneret vises når denne serveren ikke lenger kan bruke påloggingen:
 servereieren har byttet Connect-server eller byttet Connect-nøkkelen, serverens
@@ -117,43 +62,35 @@ serveren.
 
 ## Ta med din egen Google-klient
 
-Kjør din egen Google-klient når du har valgt **Bruk mine egne apper**, eller vil
-at samtykkeskjermen skal navngi ditt eget prosjekt. En egen klient gjelder bare da: med Control Centers eller en egendefinert Connect håndterer Connect alle spor, Google inkludert, og serverens klient forblir lagret, men ubrukt. For å få samtykkeskjermen til å navngi ditt prosjekt mens serveren bruker Connect, la arbeidsområdet gå over til egne apper og gi det en egen klient ([nedenfor](#gi-ett-arbeidsområde-en-egen-google-klient)); dette gjelder uansett modus på serveren.
+Serverens egen klient gjelder bare når serverens eier har valgt **Bruk mine egne apper**. Med Connect kjører Connect Google-påloggingen, og serverens klient forblir lagret, men ubrukt. For å få samtykkeskjermen til å navngi ditt eget prosjekt mens serveren bruker Connect, gi ett arbeidsområde en egen klient ([nedenfor](#gi-ett-arbeidsområde-en-egen-google-klient)).
 
 1. I [Google Cloud Console](https://console.cloud.google.com/apis/credentials), aktiver **Google Calendar API** og konfigurer **OAuth-samtykkeskjermen**, og legg til scope-ene `calendar.events`, `calendar.calendarlist.readonly`, `openid` og `email`. Mens appen er uverifisert, legger du til deg selv som **testbruker**
 2. Opprett en **OAuth-klient-ID** av applikasjonstypen **Nettapplikasjon**.
 3. Legg til den autoriserte omdirigerings-URI-en `<server origin>/oauth/google/callback`. **Innstillinger → Server → Enkel pålogging → Leverandørapper → Google** viser den nøyaktige URL-en under **Callback-URL-er**; kopier den ordrett.
 4. Lim inn **Client id** og **Client secret** i den samme Google-blokken, eller legg dem i serverens `.env`-fil som `GOOGLE_OAUTH_CLIENT_ID` og `GOOGLE_OAUTH_CLIENT_SECRET`.
 
-Serveren nekter å starte når `GOOGLE_OAUTH_CLIENT_SECRET` er eksportert i
-prosessmiljøet; hold den i `.env`-filen (i Docker monterer du den på
-`/app/bin/.env`). Hemmeligheten forlater aldri serveren: ingen RPC-respons
-inneholder den. En klient-ID uten hemmeligheten er et uferdig oppsett, og
-Google-pålogginger avvises til begge er satt.
+Serveren nekter å starte når `GOOGLE_OAUTH_CLIENT_SECRET` er eksportert i prosessmiljøet; hold den i `.env`-filen (i Docker monterer du den på `/app/bin/.env`). En klient-ID uten hemmeligheten er et uferdig oppsett, og Google-pålogginger avvises til begge er satt.
 
 Å bytte til en annen klient logger alle ut av Google Calendar: en pålogging
 tilhører klienten som utstedte den.
 
 ## Gi ett arbeidsområde en egen Google-klient
 
-Et arbeidsområde kan koble til Google Calendar via en egen klient i stedet for serverens. Bare en administrator
-eller eier av arbeidsområdet kan sette det opp.
+Bare en arbeidsområdeadministrator eller eier kan sette dette opp.
 
 1. Opprett en Google-klient av typen **Web application** slik som i trinn 1 og 2 over
 2. Gå til **Innstillinger → Arbeidsområde → Integrasjoner**. På kortet **Control Center Connect** velger du **Bruk mine egne apper** og klikker **Bruk**
 3. Under Kalender vises kortet **Google Calendar-app**. Legg til omdirigerings-URI-en kortet viser under **Callback-URL**, i klienten, nøyaktig slik den står
 4. Lim inn **Client id** og **Client secret**
 
-Kalenderkontoer som kobles til i dette arbeidsområdet, går via den klienten, uansett hvordan serveren logger
-folk inn. Det faller aldri tilbake til serverens klient eller Connect: til begge feltene er satt, er Google
-Calendar av i dette arbeidsområdet, og kortet sier hva som mangler. Hemmeligheten forlater aldri serveren.
+Kalenderkontoer som kobles til i dette arbeidsområdet, går deretter via den klienten, uansett hvordan serveren logger inn folk. Til begge feltene er satt, er Google Calendar av i dette arbeidsområdet, og kortet sier hva som mangler.
 
-**Bruk mine egne apper** dekker alle leverandører samtidig: GitHub, Linear og GIF-søk kjører også bare på arbeidsområdets egne apper. Å bytte arbeidsområdets påloggingsapper, eller endre arbeidsområdets client-ID, merker hver Google-konto i dette arbeidsområdet for ny tilkobling. De lagrede feltene blir værende når arbeidsområdet bytter tilbake til et annet valg, men brukes bare under **Bruk mine egne apper**. Andre arbeidsområder på serveren berøres ikke.
+**Bruk mine egne apper** dekker alle leverandører samtidig: GitHub, Linear og GIF-søk kjører også bare på arbeidsområdets egne apper. Å bytte arbeidsområdets påloggingsapper, eller endre arbeidsområdets klient-ID, merker hver Google-konto i dette arbeidsområdet for ny tilkobling. Andre arbeidsområder på serveren berøres ikke.
 
 ## Feilsøking
 
 | Symptom                                                     | Sannsynlig årsak                                                                                                                                        |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | **Koble til Google Calendar** sier at påloggingen ikke er satt opp | Serveren har verken en egen Google-klient eller Connect. Servereieren velger en av dem under **Innstillinger → Server → Enkel pålogging**        |
 | Google viser `redirect_uri_mismatch`                        | Omdirigeringen som er registrert på klienten, samsvarer ikke nøyaktig med verdien under **Callback-URL-er**, eller serverens offentlige URL er endret |
 | `invalid_client` fra Google                                 | ID-en og hemmeligheten tilhører forskjellige klienter, eller klienten ble slettet                                                                       |

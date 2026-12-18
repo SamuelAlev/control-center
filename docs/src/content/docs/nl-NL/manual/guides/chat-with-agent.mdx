@@ -1,107 +1,51 @@
 ---
 title: Chatten met een agent
-description: Maak een ruimte met een agent, geef hem werk, stuur bij tijdens een run en stop hem.
+description: Geef een agent werk in een ruimte, stuur hem bij tijdens de run, beantwoord hem en stop hem.
 slug: nl-NL/handleiding/gidsen/chatten-met-agent
-sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
+sourceHash: 231e36c7e8a0c7d988ea68ff3c3fd92155517631
 ---
 
-Deze gids laat je zien hoe je met een agent in een ruimte werkt.
-
-## Een ruimte maken
-
-1. Ga in de zijbalk naar **Ruimtes**
-2. Klik op de **+**-knop naast de kop Ruimtes
-3. Typ een **naam** — dit is verplicht. Een lege naam wordt geweigerd;
-   het dialoogvenster blijft open
-4. Voeg optioneel agenten uit de werkruimte toe
-5. Als de werkruimte repo's heeft, verschijnt er een repokiezer. Alle repo's zijn
-   eerst geselecteerd; beperk de selectie (desgewenst door één repo uit te
-   vinken) tot de repo's waarvoor deze ruimte worktrees moet aanmaken
-6. Bevestig
-
-Control Center opent de ruimte en begint op de achtergrond een
-copy-on-write-worktree per geselecteerde repo aan te maken.
+Je hebt een ruimte nodig met minstens één agent erin. Zie [Ruimtes gebruiken](/nl-NL/handleiding/gidsen/ruimtes/) om er een aan te maken.
 
 ## Het eerste bericht versturen
 
 Typ je bericht in de composer en druk op Enter. De agent wordt gedispatcht en
 begint zijn antwoord te streamen.
 
-Als de ruimte nog wordt voorbereid, wordt je bericht geparkeerd in plaats van
-verloren — de composer houdt het vast en verstuurt het automatisch zodra de
-worktrees klaar zijn.
+Is de ruimte nog in voorbereiding, dan verschijnt je bericht als kaart boven de composer en wordt het in volgorde verzonden zodra de ruimte klaar is, ook als je naar een ander scherm bent gegaan. Een verzending die mislukt, blijft op de kaart staan met de reden.
 
-Terwijl de agent werkt, zie je zijn beurt binnenstromen: redeneersegmenten,
-toolaanroepen (het lezen en schrijven van bestanden, shell-commando's) en
-antwoordtekst, allemaal binnen één bericht van een agentbeurt.
+Voor een lange concepttekst geeft de uitklapknop of `Cmd/Ctrl+Shift+E` de composer het grootste deel van het paneel. Een zeer lange plak wordt een tekstbijlage; `Cmd/Ctrl+Shift+V` plakt hem in plaats daarvan inline.
+
+Om te dicteren druk je op de microfoonknop of `Cmd/Ctrl+Shift+D`, en nogmaals om te stoppen. Met **Houd vast om te spreken** aan in **Instellingen → Jij → Audio** houd je een van beide vast en laat je los om te stoppen. Dicteren vereist een spraakmodel op de serverhost, ingesteld in **Instellingen → Server → Spraak- en vergadermodellen**.
 
 ## Een draaiende agent bijsturen
 
-Terwijl een agent werkt, zet gewone gesprekstekst **geen** nieuwe beurt in de
-wachtrij. De tekst wordt een wachtende stuurkaart in de strook boven de composer
-en wordt bij de volgende beurtgrens in de lopende run geïnjecteerd. Er is geen
-toast — de kaart is de feedback.
+Terwijl een agent werkt, zet gewone gesprekstekst **niet** een nieuwe beurt in de wachtrij. Ze wordt een wachtende stuurkaart in de strook boven de composer en wordt bij de volgende beurtgrens in de lopende run geïnjecteerd.
 
-Om een run die voor iemand anders werkt bij te sturen heb je schrijfrechten op de repositories van de space nodig; zonder die rechten wordt het bericht geweigerd en blijft het in de composer staan. Een alleen-lezen run, zoals de review van een doel, neemt tijdens het draaien geen bericht aan: wanneer die eindigt wordt het bericht als gewoon bericht verstuurd, en na de review van een doel wacht het op het volgende segment van het doel.
+Om een run die voor iemand anders werkt bij te sturen heb je schrijfrechten op de repositories van de ruimte nodig; zonder die rechten wordt het bericht geweigerd en blijft het in de composer staan.
 
-Drie dingen veranderen dat gedrag:
+Deze wijzigen dat gedrag:
 
 - Een bericht met een **@-vermelding** wordt altijd als bericht verstuurd,
   nooit als sturing
 - Een bericht dat begint met een **slash-commando** wordt altijd als dat
   commando afgehandeld
-- Een bericht met een **bijlage** wordt altijd als bericht verstuurd — de
-  stuurwachtrij is alleen tekst
-- Als elke lopende run al klaar is, wordt de tekst alsnog als een gewoon bericht
-  verstuurd
 
-:::note[Bijsturen vereist de ingebouwde harness]
-Alleen de ingebouwde harness van Control Center injecteert midden in een run. Op
-de Claude Code-adapter wordt de tekst nog steeds als stuurkaart in de wachtrij
-gezet; wanneer de run eindigt, wordt alles wat nog in de wachtrij staat omgezet
-in een gewoon bericht.
-:::
+**Sturen** op een wachtende kaart stuurt die de run in vóór de anderen. Als geen lopende agent hem kan verwerken, luidt de knop in plaats daarvan **Stoppen en verzenden**, alleen voor de schrijver van de kaart: hij stopt de runs van het gesprek en verstuurt de kaart als het volgende bericht.
 
 ## Een geblokkeerde actie goedkeuren
 
-Wanneer een agent stuit op een actie waar zijn beveiligingen een poort voor zijn
-— een destructief commando, een geprivilegieerde tool — **blokkeert de server de
-run** en publiceert hij een goedkeuringsverzoek naar elke verbonden client. Als
-je dat gesprek open hebt, verschijnt het verzoek **in de chat**, boven de
-composer, als dezelfde kaart met genummerde opties die ook voor `ask_user` wordt
-gebruikt (weigeren, goedkeuren en eventueel acht uur lang goedkeuren). Overslaan
-bestaat niet: een geblokkeerde agent wacht op een beslissing.
+Wanneer een agent stuit op een actie waar zijn beveiligingen een poort voor zijn — een destructief commando, een geprivilegieerde tool — de server **blokkeert de run** en publiceert hij een goedkeuringsverzoek naar elke verbonden client. Heb je dat gesprek open, dan verschijnt het verzoek **in de chat**, boven de composer: weigeren, goedkeuren, of **Goedkeuren voor 8 uur** om niet meer te worden gevraagd naar vergelijkbare acties in deze ruimte.
 
-Ben je ergens anders in de app, dan laat een paneel dat altijd op de voorgrond
-blijft in de shell nog steeds zien wat er wacht, zodat je de agent kunt
-deblokkeren zonder naar de ruimte te zoeken. De overlay verbergt een verzoek op
-het moment dat het gesprek van die ruimte in beeld is, zodat je nooit twee keer
-dezelfde vraag beantwoordt.
-
-Een run die jij hebt gestart, wacht een uur op een goedkeuring; daarna telt de goedkeuring als geweigerd. Hetzelfde verzoek verschijnt ook in de strook "Vraagt je aandacht" van het postvak en op de telefoonclient.
+Een run die je hebt gestart, wacht een uur op een goedkeuring; daarna telt de goedkeuring als geweigerd.
 
 Een run die de server heeft gestart (een segment van een doel, een schema, een antwoord van een andere agent) wacht in plaats daarvan standaard 72 uur; een werkruimtebeheerder stelt dat in. Daarna telt een goedkeuring als geweigerd en een vraag als onbeantwoord. Zie [Als niemand antwoordt](/nl-NL/handleiding/gidsen/doel-nastreven/#als-niemand-antwoordt).
 
 ## Een vraag van een agent beantwoorden
 
-Een agent die een voorkeur, een ontbrekende eis of een echte vertakking nodig
-heeft, **moet** `ask_user` aanroepen. De vraag als chatbericht schrijven
-beëindigt de beurt en dan moet je het opnieuw vragen. De tool toont een kaart met
-genummerde opties in het gesprek — opties, optionele vrije tekst, of beide — en
-de run wacht op je antwoord.
+Wanneer een agent een voorkeur, een ontbrekende eis of een beslissing nodig heeft, vraagt hij dat met een genummerde kaart in het gesprek (opties, optionele vrije tekst, of beide) en wacht de run op je antwoord.
 
-Tik op één optie om die te versturen (het cijfer erachter wordt een pijl als je
-eroverheen zweeft). Bij meervoudige selectie en getypte antwoorden gebruik je
-**Doorgaan** (`⌘↵` / `Ctrl↵`). **Overslaan** zegt tegen de agent dat hij een
-redelijke standaard moet kiezen en het niet meer moet vragen.
-
-Het is een apart mechanisme, los van de goedkeuringskaart hierboven: een
-goedkeuring is "mag ik dit doen?", een vraag is "welke van deze bedoelde je?".
-Vragen stellen is op de ingebouwde harness in elke modus beschikbaar, ook in de
-alleen-lezen modi (het wijzigt niets), en het is bewust niet in een
-goedkeuringswrapper gestopt — een dialoog vóór een dialoog valt gesloten
-wanneer er geen goedkeurder is verbonden. Een run zonder gesprek om in te
-renderen krijgt de tool simpelweg niet.
+Bij meervoudige selectie en getypte antwoorden gebruik je **Doorgaan** (`⌘↵` / `Ctrl↵`). **Overslaan** zegt tegen de agent dat hij een redelijke standaard moet kiezen en het niet meer moet vragen.
 
 ## Een agent stoppen
 
@@ -109,85 +53,40 @@ Terwijl er runs lopen, wordt de verzendknop van de composer een **stopknop**.
 Maak de composer leeg en druk erop — dit stopt elke agent die in dat gesprek
 draait.
 
-Er is geen stopbediening in de kop van de ruimte en geen sneltoets ervoor. Om
-maar één run te stoppen terwijl er meerdere lopen, open je het tabblad
-Activiteit van die run — de kop daarvan bevat een aan de run gebonden
-pauzeren/hervatten en stoppen (het stoppen vraagt om bevestiging).
-**Observeerbaarheid → Live** toont elke draaiende agent in de werkruimte met
-dezelfde bediening.
+Om maar één run te stoppen wanneer er meerdere actief zijn, gebruik je de stopknop op het activiteitentabblad van die run, of **Observeerbaarheid → Live**, dat elke draaiende agent in de werkruimte toont.
 
-Een gestopte run wordt als gestopt gemarkeerd. Stuur een nieuw bericht om
-opnieuw te dispatchen.
+Stoppen houdt ook vast wat voor die agent in de wachtrij stond: je stuurberichten (**Vastgehouden berichten verzenden** verstuurt ze) en zijn wachtende wekbeurten, zichtbaar via de wekt-chip in de ruimtekop (**1 vastgehouden**) en in de sectie **Wekt** van het Algemeen-paneel, waar **Alles hervatten** ze vrijgeeft. Een doel waar de agent aan werkte, pauzeert tot iemand het hervat.
 
-Stoppen houdt ook vast wat voor die agent in de wachtrij stond: je stuurberichten (**Vastgehouden berichten verzenden** verstuurt ze) en zijn wachtende wekbeurten (**Hervatten** in de balk boven het invoerveld). Een doel waar de agent aan werkte, pauzeert tot iemand het hervat.
+## Lees wat een agent publiceert
+
+Een agent kan zijn resultaat publiceren als artefact: tekst, tabellen, grafieken, diagrammen, code of JSON. Het verschijnt als kaart in het gesprek; **In tabblad openen** geeft het het hele paneel. Het paneel **Artefacten** van de ruimte toont elk artefact van het gesprek. Daar, of in het tabblad ervan, kies je onder **Revisie** een eerdere versie en gebruik je **Deze revisie herstellen** om die weer actueel te maken.
+
+## Bewerk een verzonden bericht
+
+Bewerk een van je eigen berichten via de acties die verschijnen bij het aanwijzen. Wanneer je de bewerkte tekst verstuurt, kies je **Terug naar daar** om het bericht te vervangen, alles erna te verbergen en de bestandswijzigingen van de agent terug te draaien naar die beurt (dat kun je ongedaan maken), of **Verstuur als nieuw bericht** om het gesprek ongewijzigd te laten. Wil je een andere richting proberen en de oude behouden, vertak dan; zie [Een gesprek vertakken](/nl-NL/handleiding/gidsen/gesprek-vertakken/).
 
 ## Slash-commando's gebruiken
 
-Typ `/` in de composer om de commandolijst te zien. Deze veranderen het gedrag
-van het gesprek:
+Typ `/` in de composer om de lijst met commando's te zien: `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/todo` en meer, plus je skills onder `/skill:`. Zie de [Referentie van slash-commando's](/nl-NL/handleiding/referentie/slash-commandos/) voor elk ervan.
 
-| Commando       | Wat het doet                                                                                                                          |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `/plan`        | Zet het gesprek in planmodus. Een kaal `/plan` zet de modus alleen scherp; `/plan <request>` zet hem scherp en stuurt de rest als je bericht |
-| `/goal <text>` | Start een duurzaam doel waar de agent aan blijft werken tot het geverifieerd klaar is ([Een doel nastreven](/nl-NL/handleiding/gidsen/doel-nastreven/)) |
-| `/loop <text>` | Wekt de agent nu en dan met de tekst, op een interval of in zijn eigen tempo ([Schema's en wekbeurten](/nl-NL/handleiding/gidsen/schemas-en-wekbeurten/)) |
-| `/schedule <when> <text>` | Wekt de agent later, eenmaal of volgens een cron-schema |
-| `/refine`      | Vraagt om een review van het werk van het gesprek, die verbeteringen kan voorstellen                                                  |
-| `/compact`     | Vouwt oudere geschiedenis tot een verankerde samenvatting en gaat verder op de gecompacteerde context                                 |
-| `/todo …`      | Bekijkt en bewerkt de persistente todolijst van dit gesprek                                                                           |
+## Vraag een agent Control Center te wijzigen
 
-Skills verschijnen in dezelfde lijst onder hun eigen `skill:`-naamruimte, zodat
-ze nooit botsen met de commando's hierboven — een skill met de naam `plan` of
-`compact` blijft bereikbaar:
+Een agent kan ruimtes maken, hernoemen, delen, archiveren of verwijderen; gesprekken maken, hernoemen of archiveren en hun modus instellen; runs van andere agenten stoppen, pauzeren of hervatten; pipelines schrijven, inschakelen, starten of verwijderen; en schema's maken, pauzeren of verwijderen. Vraag het in gewone woorden, bijvoorbeeld “maak een privéruimte voor de billing-refactor met de api-server-repo”.
 
-| Commando                | Wat het uitvoert                                                            |
-| ----------------------- | --------------------------------------------------------------------------- |
-| `/skill:<name>`         | Een skill die in de werkruimte is geïnstalleerd of aan de agent is gekoppeld |
-| `/skill:<repo>:<name>`  | Een skill die door een van de repo's wordt meegeleverd die in deze ruimte zijn uitgecheckt |
+- De agent handelt als jij: hij kan alleen doen wat jij in de app kunt doen.
+- Standaard toont elke wijziging een goedkeuringskaart, die jij of een werkruimtebeheerder beantwoordt. Iets verwijderen, en alles wat zonder toezicht draait (een pipeline opslaan of inschakelen, een trigger scherp zetten, een schema maken), vraagt elke keer opnieuw en biedt geen **Goedkeuren voor 8 uur**.
 
-Reposkills krijgen een label met de repo waar ze vandaan komen, want een naam
-alleen zegt niet welke conventies van welke service erin zitten en twee repo's
-kunnen elk een `testing` meeleveren. Je hoeft het voorvoegsel niet te typen om
-er een te vinden: de kale skillnaam typen matcht ook de vermeldingen met
-naamruimte.
-
-Een agent draagt altijd alleen de skills van de repo waarin hij op dat moment
-werkt — zie [Repogebonden skills](/nl-NL/handleiding/concepten/agentmodel/#repo-gebonden-skills).
-De composer is niet op die manier afgebakend: je kunt de skill van elke repo
-aanroepen door hem bij naam te noemen.
-
-`/compact` en `/todo` worden door de client onderschept en nooit als bericht
-bewaard — een `/compact`-regel in het transcript zou de grens van de volgende
-compactie een beurt terugschuiven. `/plan` zet de opgeslagen modus van het gesprek
-om in plaats van als tekst mee te reizen. Geen van de drie is dus "een bericht
-dat je naar de agent stuurt"; verwacht niet dat je ze in de geschiedenis ziet.
-
-## Vraag eerst om een plan
-
-Schakel het gesprek vóór een complexe wijziging om naar planmodus met `/plan`, de
-modusvervolgkeuzelijst in de werkbalk van de composer, of Shift+Tab. De agent
-doet dan alleen-lezen onderzoek en levert een getypeerd plan dat je goedkeurt
-voordat er werk begint. Zie [Planmodus gebruiken](/nl-NL/handleiding/gidsen/planmodus/).
-
-## Een agent bereiken zonder eigen ruimte
-
-Je hebt niet voor elke agent een eigen ruimte nodig. In elke ruimte:
-
-```
-@alice can you look at the failing tests in src/auth_test.dart?
-```
-
-De vermelde agent wordt aan de ruimte toegevoegd en met de context van die ruimte
-gedispatcht. Zie [Agenten @-vermelden](/nl-NL/handleiding/gidsen/agenten-vermelden/)
-voor hoe namen worden gematcht.
+Dit werkt alleen in een run die voor een persoon handelt, zoals een run die je zelf hebt gestart of een run die je eigen schema heeft gewekt. Een pipelinestap die niemand met de hand heeft gestart, of een run die een andere agent heeft gewekt, verandert niets. Per tool zie je [Control Center-tools](/nl-NL/handleiding/referentie/mcp-tools/#control-center-tools); voor de goedkeuringsregels zie je [Klassen over Control Center zelf](/nl-NL/handleiding/concepten/beveiligingen/#klassen-over-control-center-zelf).
 
 ## Gerelateerde gidsen
 
 - [Ruimtes gebruiken](/nl-NL/handleiding/gidsen/ruimtes/)
 - [Agenten @-vermelden](/nl-NL/handleiding/gidsen/agenten-vermelden/)
 - [Planmodus gebruiken](/nl-NL/handleiding/gidsen/planmodus/)
+- [Een gesprek vertakken](/nl-NL/handleiding/gidsen/gesprek-vertakken/)
 - [Slack-integratie instellen](/nl-NL/handleiding/gidsen/slack-integratie/) om hetzelfde vanuit Slack te doen
 
 ## Gerelateerde concepten
 
 - [Modi](/nl-NL/handleiding/concepten/modi/)
+- [Gespreksgeschiedenis](/nl-NL/handleiding/concepten/gespreksgeschiedenis/)

@@ -19,7 +19,12 @@ class CollapsibleSidebarSection extends StatefulWidget {
     this.count,
     this.trailing,
     this.initiallyExpanded = true,
+    this.bodyGap = sectionGap,
   });
+
+  /// Space under an expanded section's body, before the next section's
+  /// header. The shell adds it, so a body pads nothing under itself.
+  static const double sectionGap = AppSpacing.md;
 
   /// Leading section icon rendered next to the eyebrow.
   final IconData icon;
@@ -40,6 +45,11 @@ class CollapsibleSidebarSection extends StatefulWidget {
 
   /// Whether the section starts expanded.
   final bool initiallyExpanded;
+
+  /// Space under the expanded body, [sectionGap] unless the body's last row
+  /// already carries part of it. A collapsed section adds none, so collapsed
+  /// headers stay stacked.
+  final double bodyGap;
 
   @override
   State<CollapsibleSidebarSection> createState() =>
@@ -136,7 +146,10 @@ class _CollapsibleSidebarSectionState extends State<CollapsibleSidebarSection> {
           curve: Curves.easeOut,
           alignment: Alignment.topCenter,
           child: _expanded
-              ? widget.child
+              ? Padding(
+                  padding: EdgeInsets.only(bottom: widget.bodyGap),
+                  child: widget.child,
+                )
               : const SizedBox(width: double.infinity),
         ),
       ],
@@ -176,7 +189,7 @@ class SidebarEmptyRow extends StatelessWidget {
         AppSpacing.lg,
         AppSpacing.xs,
         AppSpacing.sm,
-        AppSpacing.sm,
+        0,
       ),
       child: Text(
         message,

@@ -2,10 +2,10 @@
 title: Cấu hình agent
 description: Mọi trường trên thực thể agent và các enum mà nó dùng.
 slug: vi-VN/so-tay/tham-chieu/cau-hinh-agent
-sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
+sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
 ---
 
-Trang tham chiếu này liệt kê mọi trường trên thực thể agent, cùng các enum và cờ mà nó dùng. Để xem hướng dẫn từng bước về cách tạo hoặc chỉnh sửa một agent trong ứng dụng, xem [Tạo và cấu hình một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/).
+Để xem hướng dẫn từng bước về cách tạo hoặc chỉnh sửa một agent trong ứng dụng, xem [Tạo và cấu hình một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/).
 
 ## Các trường của thực thể agent
 
@@ -19,68 +19,85 @@ Trang tham chiếu này liệt kê mọi trường trên thực thể agent, cù
 | `reportsTo`             | `String?`              | Không    | Id agent cha                                                                                                                                                                                        |
 | `skills`                | `AgentSkills`          | Có       | Tập hợp các mã định danh kỹ năng                                                                                                                                                                    |
 | `persona`               | `String?`              | Không    | Chỉ dẫn hành vi dạng văn bản tự do                                                                                                                                                                  |
-| `systemPrompt`          | `String?`              | Không    | Ghi đè prompt hệ thống mặc định                                                                                                                                                                     |
-| `adapterId`             | `String?`              | Không    | Id adapter suy luận                                                                                                                                                                                 |
+| `systemPrompt` | `String?` | Không | Chỉ dẫn bổ sung, được thêm vào prompt đã lắp ráp như một mục "Chỉ dẫn của agent". Không thay thế phần còn lại của prompt |
+| `adapterId` | `String?` | Không | Id adapter suy luận: `cc-harness` (Control Center, built-in) hoặc `claude-code`. Null chạy trên `cc-harness` |
 | `modelId`               | `String?`              | Không    | Id mô hình trong adapter đó                                                                                                                                                                         |
-| `strictMode`            | `bool`                 | Không    | Mặc định `false`. Được ghi vào hàng và vào `AGENTS.md` của agent                                                                                                                                    |
+| `strictMode` | `bool` | Không | Mặc định `false`. Hiển thị là **Kiểm tra danh tính nghiêm ngặt**. Được ghi vào hàng và vào `AGENTS.md` của agent; không có gì đọc nó lúc chạy |
 | `effort`                | `String?`              | Không    | Id mức suy luận (ví dụ `'low'`, `'xhigh'`), lấy từ `thinkingLevels` của mô hình được chọn                                                                                                           |
-| `contextSize`           | `int?`                 | Không    | Kích thước tối đa của cửa sổ ngữ cảnh                                                                                                                                                               |
+| `contextSize` | `int?` | Không | Kích thước cửa sổ ngữ cảnh tối đa, tính bằng token. Harness tích hợp sẵn giới hạn cửa sổ của nó tại đây; với Claude Code, id mô hình quyết định cửa sổ và đây là chỉ số mà đồng hồ ngữ cảnh đo theo |
 | `role`                  | `AgentRole?`           | Không    | Vai trò agent                                                                                                                                                                                       |
 | `monthlyBudgetMicros`    | `int`                  | Không    | Mức trần chi tiêu hàng tháng tính bằng micro-đô la (mặc định `0`, không giới hạn)                                                                                                                          |
-| `silenceTimeoutMinutes` | `int?`                 | Không    | Ghi đè thời gian hết hạn im lặng tính bằng phút; phải là null hoặc trong khoảng 1–240 (được assert trong hàm khởi tạo)                                                                               |
+| `silenceTimeoutMinutes` | `int?` | Không | Ghi đè thời gian hết hạn im lặng tính bằng phút; phải là null hoặc trong khoảng 1–240 |
 | `maxConcurrentTasks`    | `int`                  | Không    | Mặc định `1`. Con số năng lực mà mô hình hiện diện báo cáo (số lượt chạy đang chạy và đang xếp hàng được đối chiếu với nó)                                                                           |
 | `visibility`            | `AgentVisibility`      | Không    | Mặc định `workspace`                                                                                                                                                                                |
-| `lifecycleStatus`       | `AgentLifecycleStatus` | Không    | Trạng thái quản trị (mặc định `active`). Được ghi bởi cơ chế dừng cứng ngân sách và hiển thị trên sơ đồ tổ chức cùng danh sách hiện diện. Việc điều phối vẫn nhận công việc từ một agent `paused`    |
+| `lifecycleStatus` | `AgentLifecycleStatus` | Không | Trạng thái quản trị (mặc định `active`). Được ghi bởi cơ chế dừng cứng ngân sách và hiển thị trên sơ đồ tổ chức cùng danh sách hiện diện |
 | `budgetPolicyId`        | `String?`              | Không    | Id chính sách ngân sách dùng chung; khi null thì `monthlyBudgetMicros` được áp dụng trực tiếp                                                                                                        |
 | `createdAt`             | `DateTime`             | Có       | Dấu thời gian tạo                                                                                                                                                                                   |
 
-`name` và `title` đều phải khác rỗng (được assert trong hàm khởi tạo). Giá trị
-mặc định `0` của `monthlyBudgetMicros` nghĩa là không giới hạn. Hãy ghi một mức trần bằng `agents.upsert`.
+`name` và `title` đều phải không rỗng. Biểu mẫu agent không có trường cho `monthlyBudgetMicros`, `budgetPolicyId`, `role`, `visibility` hoặc `maxConcurrentTasks`.
 
 ## Enum AgentRole
 
 | Vai trò    | Nhãn     | Mô tả                            |
-| ---------- | -------- | -------------------------------- |
-| `ceo`      | CEO      | Điều phối và ủy thác             |
-| `coder`    | Coder    | Triển khai mã                    |
-| `reviewer` | Reviewer | Xem xét và phân tích PR          |
+| ---------- | -------- | ------------------------------------ |
+| `ceo` | CEO | Định hướng chiến lược và quản trị |
+| `coder` | Coder | Viết và rà soát mã |
+| `reviewer` | Reviewer | Rà soát PR và mã |
 | `qa`       | QA       | Kiểm thử và bảo đảm chất lượng   |
-| `designer` | Designer | Triển khai UI/UX                 |
-| `security` | Security | Xem xét và kiểm toán bảo mật     |
+| `designer` | Designer | Thiết kế UX/UI |
+| `security` | Security | Đánh giá lỗ hổng |
 | `devops`   | DevOps   | Hạ tầng và triển khai            |
-| `pm`       | PM       | Quản lý sản phẩm                 |
-| `general`  | General  | Linh hoạt, đa mục đích           |
+| `pm` | PM | Yêu cầu và xác định ưu tiên |
+| `general` | General | Đa mục đích, không có chuyên môn riêng |
 
 ## Enum AgentVisibility
 
-| Giá trị     | Mô tả                                                          |
-| ----------- | -------------------------------------------------------------- |
+| Giá trị    | Mô tả                                                                                          |
+| ----------- | ------------------------------------------------------- |
 | `workspace` | Giá trị mặc định; các giá trị đã lưu không xác định và null đều phân giải về nó |
 | `private`   | Riêng tư với người dùng đã tạo                                 |
 
 ## Enum AgentLifecycleStatus
 
 | Giá trị    | Mô tả                                                                                          |
-| ---------- | ---------------------------------------------------------------------------------------------- |
-| `active`   | Giá trị mặc định. `isDispatchable` chỉ đúng với giá trị này                                    |
-| `paused`   | Được đặt bởi cơ chế dừng cứng ngân sách. Hiển thị trên danh sách hiện diện; việc điều phối vẫn nhận công việc |
-| `archived` | Đã nghỉ và bị ẩn khỏi các danh sách hiện diện đang hoạt động                                     |
+| ---------- | ------------------------------------------------------------------------------------- |
+| `active` | Mặc định. Đây là trạng thái duy nhất mà các lần đánh thức được gửi tới |
+| `paused`   | Được đặt bởi cơ chế dừng cứng ngân sách. Tin nhắn bạn gửi vẫn được điều phối; các lần đánh thức chờ tối đa 7 ngày |
+| `archived` | Đã nghỉ và bị ẩn khỏi các danh sách hiện diện đang hoạt động. Các lần đánh thức của nó bị bỏ qua |
 
 ## Quyền hạn
 
-Agent không mang cờ quyền hạn nào. Push, mở và xuất bản pull request, ghi vào tracker và egress mạng là các lớp hành động (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`) mà [rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/) phân giải ở phạm vi không gian làm việc, agent hoặc space. Token GitHub của một lượt chạy luôn chỉ có phạm vi đọc; các lần push đi qua cổng lượt chạy agent, nơi hỏi quy tắc `gitPush` trước khi chuyển tiếp.
+Agent không mang cờ quyền hạn nào. Push, mở và xuất bản pull request, ghi vào tracker và egress mạng là các lớp hành động (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`) mà [rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/) phân giải ở phạm vi không gian làm việc, agent hoặc space.
 
 ## AgentSkills
 
-Một tập hợp bất biến, không phân biệt chữ hoa chữ thường, gồm các mã định danh kỹ năng. Khi điều phối, những slug đó được đồng bộ thành các liên kết kỹ năng trong overlay của agent; sau đó harness tự động nạp frontmatter của các kỹ năng được liên kết vào prompt.
+Một tập hợp định danh kỹ năng bất biến, không phân biệt chữ hoa chữ thường.
 
 ```
 {'flutter', 'dart', 'rest-api'}
 ```
 
+## Cài đặt harness
+
+Trên harness tích hợp sẵn, tệp `.agents/harness.json` tinh chỉnh lượt chạy. Tệp được đọc từ thư mục làm việc của lượt chạy trước, sau đó từ thư mục riêng của agent (`agents/<slug>/`); tệp đầu tiên tìm thấy sẽ được dùng, và một tệp không phân tích được cú pháp sẽ cho giá trị mặc định. Mọi khóa đều không bắt buộc.
+
+| Khóa | Giá trị | Tác dụng |
+| --- | --- | --- |
+| `streamRules` | Danh sách `{pattern, reminder}` | Khi đầu ra được stream của mô hình khớp với biểu thức chính quy `pattern`, lượt bị hủy và khởi động lại với `reminder` được thêm vào làm tin nhắn hệ thống. Mỗi quy tắc chỉ kích hoạt tối đa một lần cho mỗi lượt chạy |
+| `advisor.enabled` | `true` / `false` (mặc định) | Bật một mô hình thứ hai để xem xét tiến trình của lượt chạy |
+| `advisor.model` | Mã mô hình | Mô hình của cố vấn, phải là một mô hình mà nhà cung cấp của lượt chạy phục vụ. Mặc định là mô hình của chính lượt chạy |
+| `advisor.everyTurns` | Số nguyên, ít nhất là 1 (mặc định `3`) | Tần suất hỏi cố vấn, tính theo số lượt có gọi công cụ |
+| `advisor.instructions` | Văn bản | Được thêm vào chỉ dẫn của cố vấn |
+| `compaction.policy` | `current` (mặc định), `masking`, `hybrid` | `masking` thay các kết quả công cụ cũ bằng một handle mà agent có thể đọc lại, và chỉ tóm tắt khi như vậy vẫn chưa đủ; `hybrid` vừa che vừa tóm tắt |
+| `compaction.snapshots` | `true` / `false` (mặc định) | Gộp lịch sử cũ thành hình ảnh thay vì bản tóm tắt khi mô hình đọc được hình ảnh |
+| `toolExecution.maxParallel` | Số nguyên (mặc định `4`) | Số lệnh gọi công cụ tối đa chạy cùng lúc |
+| `toolExecution.overlapReadOnly` | `true` / `false` (mặc định) | Bắt đầu các lệnh gọi công cụ chỉ đọc khi mô hình vẫn đang stream |
+
+Khối `hooks` trong tệp này bị bỏ qua; hook chỉ được đọc từ thư mục hook của máy chủ (bên dưới).
+
 ## Hook shell
 
-Hook shell cho phép chủ sở hữu máy chủ chạy các script riêng của họ quanh một lần chạy agent: một lần khi phiên bắt đầu, trước mỗi lệnh gọi công cụ, sau mỗi lệnh gọi công cụ, khi agent sắp kết thúc lượt của nó, và trước khi nén ngữ cảnh. Hook là mã tùy ý, nên hook là cấu hình của máy chủ. Chỉ chủ sở hữu máy chủ mới thiết lập chúng, bằng tay, trên máy của máy chủ. Không có thiết lập nào trong ứng dụng và không có thao tác nào ghi chúng.
+Hook shell cho phép chủ sở hữu máy chủ chạy các script riêng của họ quanh một lần chạy agent: một lần khi phiên bắt đầu, trước mỗi lệnh gọi công cụ, sau mỗi lệnh gọi công cụ, khi agent sắp kết thúc lượt của nó, và trước khi nén ngữ cảnh. Chỉ chủ sở hữu máy chủ mới thiết lập chúng, bằng tay, trên máy của máy chủ. Không có thiết lập nào trong ứng dụng và không có thao tác nào ghi chúng.
 
 Với một agent, các hook nằm trong thư mục riêng của nó dưới thư mục dữ liệu của máy chủ:
 
@@ -88,7 +105,7 @@ Với một agent, các hook nằm trong thư mục riêng của nó dưới th�
 <data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
 ```
 
-`<agent slug>` là tên thư mục của agent trong không gian làm việc (`agents/<slug>/`). Thư mục đó nằm ngoài bộ nhớ của mọi không gian làm việc, và mọi sandbox đều ẩn thư mục dữ liệu, nên không thành viên, lần chạy hay terminal nào có thể ghi vào nó.
+`<agent slug>` là tên thư mục của agent trong không gian làm việc (`agents/<slug>/`).
 
 `hooks.json` ánh xạ bất kỳ khóa nào trong năm khóa sau tới một script, theo đường dẫn tương đối so với thư mục hook:
 
@@ -105,7 +122,6 @@ Với một agent, các hook nằm trong thư mục riêng của nó dưới th�
 - Mỗi hook có 30 giây. Đầu ra của `sessionStart`, `preTool` và `postTool` được đọc và bỏ đi.
 - `preTool` đóng khi lỗi. Mã thoát khác 0, quá thời gian, hoặc một script không khởi động được đều từ chối lệnh gọi công cụ.
 - Một đường dẫn là tuyệt đối, không tồn tại, hoặc thoát khỏi thư mục hook (sau khi phân giải liên kết) sẽ bị từ chối, và nhật ký của lần chạy nói hook nào bị từ chối và vì sao. Một hook `preTool` bị từ chối hoặc không đọc được sẽ từ chối mọi lệnh gọi công cụ cho tới khi được sửa.
-- Một khối `hooks` trong `.agents/harness.json`, dù nằm trong một repository hay trong thư mục riêng của agent, sẽ bị bỏ qua. Một repository thường là mã của người khác, còn thư mục của agent có thể bị thành viên và các lần chạy ghi vào. Nhật ký của lần chạy ghi rằng khối đã bị bỏ qua và hook được đọc từ đâu thay thế.
 
 ### Hook stop và preCompact
 
@@ -118,7 +134,7 @@ Hook shell áp dụng cho harness tích hợp sẵn. Trên Claude Code, các hoo
 
 ## AgentLiveState (giá trị dẫn xuất)
 
-Không được lưu. Bảy giá trị. Thứ tự khai báo chính là thứ tự ưu tiên (`sortPriority`, được ghim bằng một bài kiểm thử), cũng là thứ tự mà danh sách hiện diện sắp xếp theo:
+Không được lưu trữ. Bảy giá trị, theo thứ tự mà danh sách sắp xếp:
 
 | Trạng thái  | `sortPriority` | Điều kiện                                                                                                            |
 | ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -130,7 +146,7 @@ Không được lưu. Bảy giá trị. Thứ tự khai báo chính là thứ t�
 | `idle`      | 5              | Agent đã từng chạy và hiện không có gì đang thực thi                                                                 |
 | `neverRun`  | 6              | Không tồn tại log lượt chạy nào                                                                                      |
 
-`queued` và `succeeded` **chỉ dành cho từng lượt chạy**. `deriveAgentLiveState`, hàm tính trạng thái danh sách hiện diện cho một agent, không bao giờ tạo ra hai giá trị đó — nó trả về `neverRun`, `running`, `failed`, `blocked` hoặc `idle`.
+`queued` và `succeeded` **chỉ dành cho từng lượt chạy**, hiển thị trong cây lượt chạy của một cuộc hội thoại. Trạng thái trong danh sách hiện diện của một agent luôn là `neverRun`, `running`, `failed`, `blocked`, hoặc `idle`.
 
 ## Xem thêm
 

@@ -2,7 +2,7 @@
 title: Kalender og planlegging
 description: Hvordan Control Center synkroniserer Google Calendar på serveren, hvordan påloggingen i nettleseren når fram til en headless server, og hva den kan endre hos Google.
 slug: nb-NO/handbok/konsepter/kalender
-sourceHash: 3c42cdaa11fe6a3b9404ef1705f5be46f4a149d9
+sourceHash: a841a2da50abbfc140f6a6331d5469f1e98d9e0e
 ---
 
 Control Center kobler til Google Calendar, slik at dagen din ligger side om side
@@ -12,133 +12,45 @@ om til et tatt opp og oppsummert [møte](/nb-NO/handbok/konsepter/moter/).
 
 ## Hva det endrer hos Google
 
-Bare det du gjør selv. Du kan svare på en invitasjon, booke en hendelse (dra over
-tidsrutenettet, eller med **+**-knappen), flytte eller endre størrelsen på en hendelse i rutenettet, og slette en hendelse. Bare dine egne hendelser og hendelser du arrangerer, kan flyttes: om en gjest flyttet dem, ville alle andre stå igjen på det gamle tidspunktet. Hver endring gjøres av
-serveren med din egen kontos pålogging, i dine egne kalendere, og serveren avviser en
-hendelse på et annet medlems konto eller på en kalender som er delt med deg som
-skrivebeskyttet. Google sender e-post til gjestene, som fra Google Calendar. Flytting eller sletting av
-én forekomst av en gjentakende hendelse lar resten av serien stå.
+Bare det du gjør selv. Du kan svare på en invitasjon, booke en hendelse, flytte eller endre størrelsen på en hendelse i rutenettet, og slette en hendelse. Bare dine egne hendelser og de du arrangerer, flyttes: en gjests endring ville la alle andre stå igjen på det gamle tidspunktet. Hver endring gjøres av serveren med din egen kontos pålogging, og serveren avviser en hendelse på et annet medlems konto eller på en kalender som er delt med deg skrivebeskyttet. Google sender e-post til gjestene, slik det ville gjort fra Google Calendar.
 
-Hver tilkobling, via Connect eller serverens egen Google-klient, ber om `calendar.events`
-(lese og endre hendelser) og `calendar.calendarlist.readonly` (se kalendere kontoen har)
-pluss `openid email`. Serveren avviser en pålogging som kommer tilbake med et annet sett,
-så en konto som ble koblet til med det tidligere skrivebeskyttede scopet må kobles til på nytt.
-
-Hendelser synkroniseres til arbeidsområdets egen database **på serveren**
-(`<dataDir>/<workspaceId>/workspace.db`) og vises av alle klienter over RPC.
-Ingen klient har lagret noen Google-legitimasjon.
+Hver pålogging ber om `calendar.events` (lese og endre hendelser), `calendar.calendarlist.readonly` (se hvilke kalendere kontoen har) og `openid email`. Serveren avviser en pålogging som kommer tilbake med et annet sett, så en konto som ble koblet til med det tidligere skrivebeskyttede scopet, må kobles til på nytt.
 
 ## Kontoer per arbeidsområde
 
-Kalenderkontoer er knyttet til arbeidsområdet, som alt annet i Control Center,
-og hver av dem tilhører medlemmet som koblet den til. Hvert
-[arbeidsområde](/nb-NO/handbok/konsepter/arbeidsomrader/) kobler til sine egne
-Google-kontoer, og hendelser og legitimasjon fra ett arbeidsområde er aldri
-synlige fra et annet. To medlemmer som kobler til samme Google-adresse, får to
-kontoer. Når du bytter arbeidsområde, bytter du også hvilke kalendere du ser.
+Kalenderkontoer hører til ett [arbeidsområde](/nb-NO/handbok/konsepter/arbeidsomrader/) og til medlemmet som koblet dem til. Hendelsene og legitimasjonen til ett arbeidsområde er aldri synlige fra et annet, og to medlemmer som kobler til samme Google-adresse, får to kontoer. Når du bytter arbeidsområde, bytter du også hvilke kalendere du ser.
 
-Et arbeidsområde kan koble til **flere** Google-kontoer, for eksempel en
-jobbkonto og en privat konto, og hendelsene deres flettes sammen i de samme
-visningene.
+Et arbeidsområde kan koble til **flere** Google-kontoer, for eksempel en jobbkonto og en privat konto, og hendelsene deres flettes sammen i de samme visningene.
 
 ## Slik når påloggingen fram til serveren
 
-Tilkoblingen er en pålogging i nettleseren, og serveren fullfører den. Hvilken
-klient som kjører den, er servereierens valg:
+Tilkoblingen er en pålogging i nettleseren, og serveren fullfører den. Hvilken klient som kjører den, er servereierens valg:
 
-- **Serverens egen Google-klient.** En klient av typen nettapplikasjon,
-  registrert med omdirigeringen `<server origin>/oauth/google/callback`. Google
-  sender nettleseren rett tilbake til serveren, så nettleseren må kunne nå den
-- **Control Center Connect.** Google sender nettleseren tilbake til Connect, som
-  viser en kode på 8 tegn og en `control-center://`-lenke. Personen skriver inn
-  koden i appen, eller følger lenken, og serveren gjør krav på påloggingen med
-  den. Serveren trenger ingen offentlig adresse til dette, og slik kobler en
-  headless server på et privat nettverk til kalendere
+- **Serverens egen Google-klient.** Google sender nettleseren rett tilbake til serveren, så nettleseren må kunne nå den
+- **Control Center Connect.** Google sender nettleseren tilbake til Connect, som viser en kode på 8 tegn og en `control-center://`-lenke. Serveren gjør krav på påloggingen med koden, så den trenger ingen offentlig adresse. Det er slik en hodeløs server på et privat nettverk kobler til kalendere.
 
-En egen klient har alltid forrang. En klient-id uten hemmeligheten er et
-uferdig oppsett og avviser pålogginger i stedet for å falle tilbake på Connect.
+Et arbeidsområde kan også bruke en egen Google-klient. Legitimasjon forlater aldri serveren: ingen klient holder en Google-legitimasjon, og hver klient leser hendelsene serveren har synkronisert. Serveren fornyer tilgang selv; når Google permanent ugyldiggjør en konto (en opphevet eller for lenge utløpt økt), eller pålogginger ble utstedt av en klient denne serveren ikke lenger bruker, viser kalenderen et banner **Koble til på nytt** i stedet for å feile stille.
 
-Legitimasjonen forlater aldri serveren. Den skrives til serverens `secrets.json`
-i datamappen, med nøkkelen `google_google:<workspaceId>:<userId>:<email>`, sammen
-med databasene og innenfor samme tillitsgrense som vertens filsystem. En
-pålogging med egen klient lagrer tilgangs- og oppdateringstokenene sine. En
-pålogging via Connect lagrer bare en forseglet legitimasjon som Connect åpner for
-akkurat denne serveren; tilgangstokenet blir værende i minnet. Serveren fornyer
-tilgangen automatisk, og når Google permanent ugyldiggjør en konto (en
-tilbakekalt eller lenge utløpt økt), publiserer den `CalendarAuthExpired` og
-viser et **koble til på nytt**-banner i stedet for å feile i stillhet. En
-pålogging denne serveren ikke lenger kan bruke (utstedt av en annen egen klient,
-eller forseglet for en annen installasjon eller Connect), fjernes neste gang den
-leses, og viser det samme banneret.
-
-Ingen bygg har med seg Google-legitimasjon. Serverens klient kommer fra
-**Innstillinger → Server → Enkel pålogging → Leverandørapper** eller fra
-serverens `.env`-fil (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`). Det
-finnes bevisst ikke noe kommandolinjeflagg: en hemmelighet på kommandolinjen kan
-leses via `ps`, og serveren nekter å starte når hemmeligheten er eksportert i
-prosessmiljøet.
-
-For å kjøre ditt eget Google-prosjekt, se
-[Koble til en Google Calendar](/nb-NO/handbok/slik-gjor-du/koble-til-kalender/).
+For å sette opp din egen Google-klient, se [Koble til en Google Calendar](/nb-NO/handbok/slik-gjor-du/koble-til-kalender/).
 
 ## Synkronisering
 
-Serveren henter et rullerende vindu av hendelsene til hver tilkoblede konto —
-alle kalendere på kontoen, ikke bare den primære — **hvert andre minutt**, i
-tillegg til ved behov (oppstart, tilkobling, manuell oppdatering). Den korte
-kadensen er overkommelig fordi gjennomgangen er inkrementell: hver kalender har
-sitt eget synkroniseringstoken, slik at en uendret kalender koster ett nesten
-tomt svar i stedet for å hente et seks måneder langt vindu på nytt.
-
-Gjentakende hendelser utvides på serversiden, slik at ingen klient trenger å
-tolke en gjentakelsesregel. Navigerer du til en måned utenfor det gjeldende
-vinduet, lastes det området ved behov. Slettede hendelser, og hendelser som er
-flyttet ut av området, ryddes bort ved neste synkronisering.
-
-## Visninger
-
-| Visning    | Hva den viser                                              |
-| ---------- | ---------------------------------------------------------- |
-| **Måned**  | Et fullstendig månedsrutenett (drevet av `kalender`-pakken) |
-| **Uke**    | En ukes tidsbestemte hendelser i et tidsrutenett            |
-| **Dag**    | En enkelt dags tidsbestemte hendelser i et tidsrutenett     |
-| **Agenda** | En rullbar liste over kommende hendelser                    |
-
-Åpne kalenderen på `/calendar`; velger du en hendelse, åpnes detaljene på
-`/calendar/:eventId`. Visningen du velger, lagres i denne klientens egne
-innstillinger, og følger deg derfor ikke til en annen enhet.
+Serveren henter hver tilkoblede kontos hendelser, fra hver kalender på kontoen, **hvert to minutt**, og når du kobler til eller trykker **Synkroniser nå**. Synkroniseringen er inkrementell, så en uendret kalender koster nesten ingenting. Den beholder et vindu på 90 dager bakover og 90 dager framover; å åpne en måned utenfor det henter den måneden fra Google for dine egne kontoer. Gjentakende hendelser utvides på serveren.
 
 ## Møtevarsler
 
-En planlegger som kjører hvert minutt, ser etter hendelser som starter innenfor et konfigurerbart forhåndsvindu, og utløser et **«møte starter snart»**-varsel (en `MeetingStartingSoon`-[domenehendelse](/nb-NO/handbok/konsepter/domenehendelser/)). Varselet inneholder deltakelses-URL-en når det finnes en, og klikker du på det, åpnes hendelsesdetaljene. Knappene **Bli med i møte** og **Bli med og ta opp** på varselet, både i banneret i appen og i varselet fra operativsystemet, åpner samtalen uten å åpne hendelsen først; en hendelse uten lenke til samtalen tilbyr **Ta opp møte** i stedet. Varsler fjernes for duplikater mot hendelsens `alertedAt`, slik at det samme møtet aldri varsles to ganger, selv på tvers av omstart — og en hendelse hvis starttid passerte mens appen var lukket, spilles aldri av på nytt.
-
-To begrensninger er lette å snuble i. Planleggeren kjører **klientsiden på
-skrivebordet** og bare for arbeidsområdet du har åpent for øyeblikket — et
-arbeidsområde du ikke er i, gir ingen varsel. Og nettbyggingen har ingen
-pipeline for OS-varsler i det hele tatt, så den gir heller ingen.
+Serveren viser et varsel **Møte starter snart** når en av hendelsene dine kommer inn i varslingstiden din (5, 10, 15 eller 30 minutter, satt under **Innstillinger → Deg → Varslinger**). Det kjører for hvert arbeidsområde, enten en klient er åpen eller ikke, så varselet når også telefonen din. Hver hendelse varsler én gang, og et møte som startet mens serveren var nede, varsler aldri for sent. Varslets handlinger **Bli med i møte** og **Bli med og ta opp** åpner samtalen uten å åpne hendelsen først; en hendelse uten lenke til samtalen tilbyr **Ta opp møte** i stedet.
 
 ## Ta opp og knytt
 
-Fra en kalenderhendelse kan du starte et
-[møteopptak](/nb-NO/handbok/konsepter/moter/) med hendelsens tittel som
-utgangspunkt. Control Center lagrer en en-til-en-kobling mellom opptaket og
-hendelsen, slik at møtenotatene og kalenderoppføringen holder sammen uten at
-noen av funksjonene er avhengige av den andre.
+Fra en kalenderhendelse kan du starte et [møteopptak](/nb-NO/handbok/konsepter/moter/) med hendelsens tittel som utgangspunkt, og opptaket forblir koblet til hendelsen. Du kan også koble et eksisterende møte til en hendelse, eller en hendelse til et møte, etterpå. Opptak fra en hendelse er bare tilgjengelig på skrivebordet.
 
-**Bli med og ta opp** finnes bare på skrivebordet. I nettklienten melder
-handlingen at opptak ikke er tilgjengelig — selv om møteskjermens egen
-opptaksflyt faktisk fungerer i nettleseren.
-
-:::note[Agenter kan ikke lese kalenderen din]
-Det finnes ingen MCP-verktøy for kalender. En agent kan ikke liste opp
-hendelser, lese detaljene i en hendelse, booke, flytte, slette eller svare på invitasjoner på dine
-vegne; `calendar.*`-flaten er RPC kun for menneskelige klienter.
-:::
+Agenter har ingen kalenderverktøy: de kan ikke liste opp, booke, flytte, slette eller svare på hendelser på dine vegne.
 
 ## Se også
 
 - [Møter og transkripsjon](/nb-NO/handbok/konsepter/moter/): hva som skjer etter at du starter et opptak
 - [Arbeidsområder og isolasjon](/nb-NO/handbok/konsepter/arbeidsomrader/): hvorfor kalenderkontoer er per arbeidsområde
-- [Domenehendelser](/nb-NO/handbok/konsepter/domenehendelser/): `MeetingStartingSoon` og `CalendarAuthExpired`
 - [Koble til en Google Calendar](/nb-NO/handbok/slik-gjor-du/koble-til-kalender/)
 - [Ta opp og oppsummer et møte](/nb-NO/handbok/slik-gjor-du/ta-opp-mote/)
+- [Konfigurer varsler](/nb-NO/handbok/slik-gjor-du/varsler/)

@@ -1,47 +1,61 @@
 ---
 title: Vestavěné nástroje agentů
-description: Plocha nástrojů, kterou vestavěný harness dává agentovi — jazykový server, strukturální hledání, debugger, kernely a řízení workerů — s každou operací a jejími argumenty.
+description: Nástroje, které vestavěnému harnessu dávají samotnému agentovi (soubory, shell, web, jazykový server, strukturální hledání, debugger, kernely, skripty, otázky a řízení workerů), se všemi operacemi a jejich argumenty.
 slug: cs-CZ/prirucka/referencni-prirucka/nastroje-agentu
-sourceHash: e99183fd4b257a60f94444101e1d39a7d6c77249
+sourceHash: b3cc1cf5d6f4329332b3bf539b36e3422edde156
 ---
 
-Tohle jsou nástroje **vázané na server**, které vestavěný runtime agenta registruje přímo — jazykový server, strukturální hledání, debugger, kernely, skripty režimu kódu, otázky a řízení workerů — na rozdíl od [nástrojů MCP](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/), které si přemosťuje, a od obecných nástrojů na soubory, hledání a shell z runtime harnessu. Na registru MCP nejsou: externí klient MCP je neuvidí, protože každý je vázaný na živý prostředek na straně serveru — proces jazykového serveru, ladicí adaptér, interpret — a ten patří jednomu běhu.
+Toto jsou nástroje, které vestavěný runtime agenta registruje sám, na rozdíl od [nástrojů MCP](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/), které do něj přemosťuje. Nejsou v registru MCP: externí klient MCP je neuvidí, protože každý je vázaný na soubory, procesy a kontext jednoho běhu.
 
-Každý nástroj se tu registruje jen tehdy, když je pro běh zapojený prostředek, na kterém stojí — dohled jazykového serveru nebo debuggeru, parser tree-sitter, továrna kernelů, port pro otázky, sestava režimu vibe. Zjištění, jestli pro *tenhle checkout* existuje jazykový server nebo ladicí adaptér, je samostatná pozdější kontrola (`status` / `adapters`): ty nástroje na ploše zůstanou, aby se agent mohl zeptat, proč nejde nic použít, místo aby hádal.
+Nástroj, který potřebuje podpůrný prostředek (jazykový server, parser tree-sitter, ladicí adaptér, kernel, kanál otázek, sestavu režimu vibe), se zaregistruje jen tehdy, když ho běh má. Jestli jazykový server nebo ladicí adaptér sedí na *tenhle checkout*, se zjišťuje až později, při volání (`status` / `adapters`), takže se agent může zeptat, proč nic nejde použít, místo aby hádal.
 
-## Úrovně schválení
+## Všechny nástroje
 
-Každý nástroj deklaruje úroveň a ta rozhoduje, **které plochy ho vidí** — nejen jestli se ptá na schválení. Režim Plan a podagenti jen pro čtení jsou zastropovaní na `read`, takže nástroj úrovně `write` nebo `exec` v jejich schématu vůbec není.
+Úroveň určuje, **které plochy uvidí nástroj**, ne jen to, jestli se bude ptát. Režimy jen pro čtení vyřazují nástroje úrovně `exec`, vyřazují `write`, `edit` a `apply_patch` podle názvu a jiný nástroj úrovně `write` připustí jen tehdy, když ho uvádí povolený seznam režimu.
 
-| Úroveň  | Význam                                 | Nástroje tady                                      |
-| ------- | -------------------------------------- | -------------------------------------------------- |
-| `read`  | Bez vedlejších účinků                  | `lsp`, `ast_grep`, `ask_user`, `repl`, pětice `vibe_*` |
-| `write` | Mění soubory                           | `lsp_rename`, `ast_edit`, `resolve`                |
-| `exec`  | Spouští nebo řídí proces               | `debug`, `eval`                                    |
+Když server umí spouštět skripty, běh volá své přímé nástroje jménem a zbytek dosáhne ze skriptu [`repl`](#repl--spusťte-skript-který-volá-vaše-nástroje); nástroj, který skript volat nesmí, se načte až při prvním použití. Bez `repl` se všechno mimo přímou sadu načte až při prvním použití. Proč, je vysvětleno v [Kontext nástrojů a cache promptů](/cs-CZ/prirucka/koncepty/kontext-nastroju/).
 
-## Přímo, jen ze skriptu, nebo načtené až při prvním použití
+| Nástroj | Úroveň | Argumenty | S `repl` |
+| ---- | ---- | --------- | ----------- |
+| `read` | `read` | `path`, `offset`, `limit`, `sel` (rozsah řádků, například `50-200`) | Přímo |
+| `write` | `write` | `path`, `content` | Přímo |
+| `edit` | `write` | `path`, `old_text`, `new_text`, `replace_all`, nebo dávka v `edits`; vše, nebo nic | Přímo |
+| `apply_patch` | `write` | `edits[]`: `path`, `file_hash` (z hlavičky `read`), `start_line`, `end_line`, `replacement` | Jen ve skriptu |
+| `search` | `read` | `pattern` (regulární výraz), `path`, `glob` | Přímo |
+| `find` | `read` | `pattern` (glob), `path`; nejnovější první | Přímo |
+| `search_files` | `read` | `query` (přibližný název souboru), `limit` | Jen ve skriptu |
+| `bash` | `exec` | `command`, `timeout`, `cwd`, a [na pozadí](#bash-na-pozadí) `run_in_background`, `timeout_seconds`, `notify` | Přímo |
+| `bash_output`, `bash_kill` | `exec` | `handle` | Jen ve skriptu |
+| `read_output` | `read` | `handle`, `offset`, `limit`: načte výstup nástroje, který je příliš velký na to, aby se zobrazil celý | Přímo |
+| `web_fetch` | `exec` | `url`; řídí se síťovou politikou běhu | Jen ve skriptu |
+| `web_search` | `exec` | `query`; řídí se síťovou politikou běhu | Jen ve skriptu |
+| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort`: spustí subagenta | Přímo |
+| `checkpoint` | `read` | `label`: označí konverzaci, aby se k ní `rewind` mohl vrátit | Při prvním použití |
+| `rewind` | `read` | `checkpoint`: zahodí tahy od něj, shrnutí si ponechá | Při prvním použití |
+| [`compact`](#compact--uvolnění-místa-v-okně-kontextu) | `read` | `focus` | Při prvním použití |
+| `search_tools` | `read` | `query`, `limit`: najde nástroje a načte shody | Přímo, když se cokoli načítá při prvním použití |
+| [`repl`](#repl--spusťte-skript-který-volá-vaše-nástroje) | `read` | `code`, `description`, `timeout_ms`, `max_output_tokens` | Přímo (bez skriptů chybí) |
+| [`ask_user`](#ask_user--zeptej-se-člověka) | `read` | `question`, `context`, `options[]`, `allow_free_text`, `multi_select` | Přímo |
+| [`lsp`](#lsp--dotazy-na-jazykový-server) | `read` | `action`, `file`, `line`, `symbol`, `query` | Jen ve skriptu |
+| [`lsp_rename`](#lsp_rename--přejmenování-napříč-projektem) | `write` | `file`, `line`, `symbol`, `new_name` | Jen ve skriptu |
+| [`ast_grep`](#ast_grep--strukturální-hledání) | `read` | `pattern`, `path`, `language`, `max_results` | Jen ve skriptu |
+| [`ast_edit`](#ast_edit--strukturální-přepis-připravený) | `write` | `pattern`, `rewrite`, `path`, `language` | Jen ve skriptu |
+| [`resolve`](#resolve--potvrď-nebo-zahoď-připravenou-změnu) | `write` | `edit_id`, `action` | Jen ve skriptu |
+| [`debug`](#debug--řízení-debuggeru) | `exec` | `op` a jeho argumenty | Jen ve skriptu |
+| [`eval`](#eval--persistentní-interprety) | `exec` | `code`, `description`, `language`, `reset` | Při prvním použití |
+| [`vibe_*`](#vibe_--řízení-workerů-na-pozadí) | `read` | Viz níže | Přímo, jen v režimu vibe |
 
-Když server umí spouštět skripty, běh volá několik nástrojů přímo a zbytek dosáhne z [`repl`](#repl--spusťte-skript-který-volá-vaše-nástroje) skriptu; celé pravidlo je v [Režim kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/#které-nástroje-agent-volá-přímo). U nástrojů na této stránce:
-
-| Nástroj | S `repl` | Bez `repl` |
-| ---- | ----------- | -------------- |
-| `repl` | Přímo | Není přítomen |
-| `ask_user` | Přímo | Přímo |
-| `lsp`, `lsp_rename`, `ast_grep`, `ast_edit`, `resolve`, `debug` | Jen ze skriptu | Načte se až při prvním použití |
-| `eval` | Načte se až při prvním použití (skript ho volat nemůže) | Načte se až při prvním použití |
-| `vibe_*` | Přímo v režimu vibe, nikdy ze skriptu | Přímo v režimu vibe |
-
-Nástroj označený „Jen ze skriptu“ se místo toho načte až při prvním použití, jakmile server nemůže spouštět skripty běhu ([Když skripty nemohou běžet](/cs-CZ/prirucka/koncepty/rezim-kodu/#když-skripty-nemohou-běžet)).
+Nástroje režimu konverzace se přidají do přímé sady; [nástroje MCP](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/#přímé-jen-ze-skriptu-nebo-načtené-při-prvním-použití) je vypisují. Nástroj označený „Jen ve skriptu“ se místo toho načte až při prvním použití, jakmile server nemůže spouštět skripty běhu ([Když skripty nemohou běžet](/cs-CZ/prirucka/koncepty/rezim-kodu/#když-skripty-nemohou-běžet)). Webové nástroje a `bash` se řídí síťovou politikou běhu: zakázaná síť je bez nich nechá.
 
 ---
 
 ## `lsp` — dotazy na jazykový server
 
-Registruje se, když má běh dohled jazykového serveru a pracovní adresář. Jestli server opravdu umí odpovědět, se zjistí až při volání, jako **průnik**: musí existovat kořenová značka *a zároveň* se musí najít binárka serveru. Jedno z toho samo znamená, že se server nespustí — řekne to `status` — místo tichého odhadu.
+Jestli server umí odpovědět, se zjistí až při volání: musí existovat kořenová značka *a zároveň* se musí najít binárka serveru. Jedno z toho samo znamená, že se server nespustí, a řekne to `status`.
 
 Servery se berou jen z vestavěné tabulky; `lsp.json` z repozitáře se nečte. V běhu v sandboxu dostane každý běh vlastní relaci jazykového serveru, takže servery se při každém běhu startují znovu. Lokální binárky projektu (`node_modules/.bin`) se používají jen v běhu v sandboxu a kořen projektu se nikdy nerozpozná výš než pracovní adresář běhu.
 
-Pozice se adresují řádkem `line` a podřetězcem `symbol`, nikdy sloupcem. Model, který má uvést sloupec, hádá, a špatný odhad trefí jiný symbol na stejném řádku — odpověď, která vypadá správně a je o něčem jiném. Vynechat `symbol` u navigační akce je chyba, ne odhad prvního sloupce.
+Pozice se adresují podle `line` plus podřetězce `symbol`, nikdy podle sloupce. Vynechat `symbol` u navigační akce je chyba.
 
 | Akce              | Argumenty                        | Vrací                                      |
 | ----------------- | -------------------------------- | ------------------------------------------ |
@@ -58,16 +72,14 @@ Pozice se adresují řádkem `line` a podřetězcem `symbol`, nikdy sloupcem. Mo
 
 ### Diagnostiky při zápisu
 
-Přínos není samotný nástroj. `write`, `edit` a `apply_patch` jsou **obalené**: po zápisu se soubor přes jazykový server synchronizuje a uloží a do výsledku nástroje se složí jen **nově zavedené** diagnostiky. Agent se dozví, že rozbil sestavení, v okamžiku, kdy ho rozbil, a nemusí si vzpomenout, že se má zeptat.
-
-Už nahlášené diagnostiky potlačuje evidence daného běhu, klíčovaná závažností, kódem a textem zprávy — pozice je schválně vynechaná, takže diagnostika, která jen sjela o čtyři řádky níž, se znovu nehlásí jako nová.
+Když má běh jazykový server, `write`, `edit` a `apply_patch` soubor jím synchronizují a do výsledku přidají jen **nově zavedené** diagnostiky. Diagnostika, která se jen přesunula, se nehlásí znovu.
 
 ## `lsp_rename` — přejmenování napříč projektem
 
-Samostatný nástroj úrovně `write` z jediného důvodu: úroveň rozhoduje o viditelnosti. Složit přejmenování do `lsp` by buď dalo průzkumníkovi jen pro čtení možnost přepsat repozitář, nebo by každé `hover` schovalo za výzvu ke schválení.
+Samostatný nástroj úrovně `write`, aby plochy jen pro čtení měly `lsp` a nezískaly přepis celého repozitáře.
 
-| Argument   | Význam                                     |
-| ---------- | ------------------------------------------ |
+| Argument          | Význam                                     |
+| -------- | ------------------------------------------ |
 | `file`     | Kde symbol je                              |
 | `line`     | Řádek číslovaný od 1                       |
 | `symbol`   | Podřetězec, který ho na tom řádku identifikuje |
@@ -77,9 +89,7 @@ Samostatný nástroj úrovně `write` z jediného důvodu: úroveň rozhoduje o 
 
 ## `ast_grep` — strukturální hledání
 
-Hledá kód podle **tvaru**, ne podle textu. `$NAME` sedí na libovolný uzel, `$$$NAME` na řadu sourozenců a `$_` je zástupný znak, který nic nezachytí.
-
-Vlastnost, která z něj dělá porovnávač, a ne regulární výraz s pár kroky navíc: metaproměnná zopakovaná v jednom vzoru musí zachytit tentýž text.
+Hledá kód podle **tvaru**, ne podle textu. `$NAME` sedí na libovolný uzel, `$$$NAME` na řadu sourozenců a `$_` je zástupný znak, který nic nesváže. Metaproměnná, která se v jednom vzoru opakuje, musí zachytit stejný text.
 
 ```
 ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
@@ -87,20 +97,14 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 sedí na guard, který zavolá dispose na to, co právě otestoval, a **nesedí** na ten, který dispose zavolá na něco jiného.
 
-| Argument      | Význam                                                      |
+| Argument          | Význam                                     |
 | ------------- | ----------------------------------------------------------- |
 | `pattern`     | Fragment kódu s metaproměnnými                              |
 | `path`        | Soubor nebo adresář k prohledání; výchozí je celý pracovní prostor |
 | `language`    | Identifikátor dodávané gramatiky (`dart`, `python`, `rust`, `c`, …). Odvozený, když `path` pojmenuje soubor |
 | `max_results` | Výchozí 50                                                  |
 
-:::note[Vzor parsuje stejná gramatika jako soubor]
-`dispose(x)` proto sedí na volání, ať je oddělené mezerami, zalomené, nebo proložené komentářem — a tytéž znaky uvnitř řetězcového literálu nebo komentáře neshodí nikdy.
-:::
-
-:::caution[Fragment se parsuje v opoře, ne holý]
-`dispose(x)` rozparsované na nejvyšší úrovni Dartu je platná *signatura funkce*. Kompilátor vzorů zkouší žebříček kontextů (příkaz, výraz, člen třídy, deklarace) a použije první, který fragment přijme. Vzor, který nepřijme žádný kontext, se nahlásí jako nerozparsovatelný, místo aby se hledal a tiše nenašel.
-:::
+Vzor se parsuje stejnou gramatikou jako soubor, takže sedí bez ohledu na to, jak je kód rozmístěný nebo zalomený, a nikdy neuvnitř řetězce nebo komentáře. Vzor, který žádný kontext (příkaz, výraz, člen třídy, deklarace) nepřijme, se hlásí jako neparsovatelný.
 
 ## `ast_edit` — strukturální přepis, připravený
 
@@ -111,7 +115,7 @@ ast_edit(pattern: "dispose($X)", rewrite: "$X.dispose()", language: "dart")
 → (proposed) 12 replacements in 4 files … call resolve with edit_id "edit_1"
 ```
 
-| Argument   | Význam                                              |
+| Argument          | Význam                                     |
 | ---------- | --------------------------------------------------- |
 | `pattern`  | Co se má shodovat                                   |
 | `rewrite`  | Co tam přijde, s dosazeným `$NAME`                  |
@@ -120,20 +124,20 @@ ast_edit(pattern: "dispose($X)", rewrite: "$X.dispose()", language: "dart")
 
 ## `resolve` — potvrď nebo zahoď připravenou změnu
 
-| Argument  | Význam                           |
+| Argument          | Význam                                     |
 | --------- | -------------------------------- |
 | `edit_id` | Z výsledku `(proposed)`          |
 | `action`  | `accept` nebo `discard`          |
 
-Každý soubor se porovná s obsahem zachyceným při přípravě a **jakýkoli** nesoulad odmítne celou změnu. Částečně provedený strukturální přepis nechá strom, který se nepřeloží ani ve starém tvaru, ani v novém.
+Každý soubor se porovná s obsahem zachyceným při přípravě a **jakýkoli** nesoulad odmítne celou změnu.
 
 ---
 
 ## `debug` — řízení debuggeru
 
-Registruje se, když má běh dohled ladicí relace, pracovní adresář a identifikátor konverzace. Jestli adaptér opravdu umí nastartovat, se zjistí až při volání, stejným pravidlem průniku jako u jazykového serveru (kořenová značka *a zároveň* binárka). Úroveň `exec`; není bezpečný pro paralelní volání (relace je stav napříč voláními, takže `continue`, které předběhne `stack`, by četlo rámec, který se už posunul).
+Registruje se, když má běh dohled ladicí relace, pracovní adresář a konverzaci. Jestli adaptér opravdu umí nastartovat, se kontroluje až při volání, stejným pravidlem jako u jazykového serveru (kořenová značka *a zároveň* binárka). Není bezpečný pro paralelní volání.
 
-Jedna relace na konverzaci, s tvrdou TTL (30 minut). Druhý `launch` se odmítne, místo aby první tiše nahradil. V běhu v sandboxu si relace ponechá sandbox přes všechny tahy až do konce, tedy nejdéle na těch 30 minut.
+Jedna relace na konverzaci, ukončená nejpozději po 30 minutách. Druhý `launch` se odmítne a první nenahradí. V běhu v sandboxu si relace ponechá sandbox přes všechny tahy až do svého konce.
 
 | Operace       | Argumenty                     | Poznámky                                       |
 | ------------- | ----------------------------- | ---------------------------------------------- |
@@ -162,15 +166,15 @@ Jedna relace na konverzaci, s tvrdou TTL (30 minut). Druhý `launch` se odmítne
 | `lldb`    | `lldb-dap`                 | `Cargo.toml`, `CMakeLists.txt`                  |
 | `delve`   | `dlv dap`                  | `go.mod`                                        |
 
-`debugpy` dává přednost projektovému `.venv/bin` nebo `venv/bin` před `$PATH`, ale jen v běhu v sandboxu: python z `$PATH` je jiné prostředí a připojení ze špatného selže tak, že to vypadá jako rozbitý kód. Mimo sandbox používá jen `$PATH`, takže repozitář nemůže vybrat interpret, který běží na hostiteli.
+V běhu v sandboxu dává `debugpy` přednost projektovému `.venv/bin` nebo `venv/bin` před `$PATH`. Mimo sandbox používá jen `$PATH`, takže repozitář nemůže vybrat interpret, který běží na hostiteli.
 
 ---
 
 ## `repl` — spusťte skript, který volá vaše nástroje
 
-Přítomen v každém běhu, když server umí spouštět skripty ([Kdy má běh `repl`](/cs-CZ/prirucka/koncepty/rezim-kodu/#kdy-má-běh-repl)). Skript je prostý JavaScript, tělo asynchronní funkce, a běží v novém, uzamčeném interpretu ve vlastním procesu: bez přístupu k souborovému systému, síti, procesům nebo modulům. Samotný `repl` patří do úrovně `read` a hlídá se sám, protože každé volání nástroje, které skript provede, se kontroluje samostatně. Je také na koncovém bodu MCP, pro běhy agentů na serveru, který umí spouštět skripty.
+Přítomen v každém běhu, když server umí spouštět skripty ([Když má běh `repl`](/cs-CZ/prirucka/koncepty/rezim-kodu/#kdy-má-běh-repl)), a na koncovém bodu MCP pro běhy agentů na takovém serveru. Skript je prostý JavaScript, tělo asynchronní funkce, a běží v novém, uzamčeném interpretu ve vlastním procesu. Každé volání nástroje, které skript provede, se kontroluje samostatně.
 
-| Argument | Význam |
+| Argument          | Význam                                     |
 | ------------------- | --------------------------------------------------------------------------------------------- |
 | `code` | Skript. Nejvýše 256 KiB |
 | `description` | Povinné. Krátký popisek řádku v přepisu |
@@ -186,31 +190,49 @@ return results
   .filter(Boolean);
 ```
 
-Popis `repl` říká agentovi: „Nástroj, který není z tvých přímých nástrojů, nemá v tomto požadavku žádnou definici. Před prvním voláním takového nástroje ho vyhledej přes `describeTool(name)` nebo `searchTools(query)`, pokud jeho přesný tvar volání už nebyl v této konverzaci ukázán.
-
-`describeTool(name)` vrací popis nástroje, jeho deklaraci, vstupní a výstupní schémata a poznámku k výsledku, pokud ji má: to, co skript dostane z dokončeného volání, vlastními slovy nástroje. Popis `repl` vypisuje poznámky přímých nástrojů, které skript smí volat. Výsledek nástroje, který je textem JSON, dorazí už zpracovaný, pokud neobsahuje více než 131 072 hodnot; pak dorazí jako text a skript ho zpracuje sám pomocí `JSON.parse`. Text výsledku z nástroje externího serveru MCP se zkrátí na 262 144 znaků a zkrácený text už nejde zpracovat jako JSON.
+### Co skript má
 
 - `tools.<name>(args)` volá nástroj stejným filtrem, guardraily a schválením jako přímé volání a při zamítnutí nebo selhání skončí chybou. Volání jen pro čtení mohou běžet současně; volání, která něco mění, běží jedno po druhém, v pořadí, v jakém je skript vytvořil. Zatímco jedno z jeho volání čeká na člověka, žádné další volání skriptu nezačne.
-- `ALL_TOOLS`, `searchTools(query, { limit, namespace })`, `describeTool(name)` a `describeNamespace(name)` najdou nástroje, včetně nástrojů připojených serverů MCP. Nástroj mimo přímou sadu, který skript smí volat, je volatelný jen ze skriptu; přímé volání takového nástroje vrátí, jak ho volat přes `repl`. Jakmile server nemůže spouštět skripty běhu, načte se takový nástroj místo toho až při prvním použití.
-- Vyhledávání jsou omezená: dotaz nejvýše 1 024 znaků, název nebo jmenný prostor nejvýše 256, `limit` od 0 do 50 a nejvýše 200 vyhledávání trvajících celkem 2 sekundy času serveru na skript; zároveň všechny skripty jednoho pracovního prostoru sdílejí 2 sekundy času na vyhledávání, které se vracejí rychlostí čtvrt sekundy za každou sekundu; po překročení kteréhokoli z nich se další vyhledávání odmítnou. Ve velmi velkém katalogu sdílejí popisy v `ALL_TOOLS` rovným dílem zhruba jeden milion znaků a přeříznutý popis končí na `…`; `describeTool` vrací vždy celý popis. Typ, který je příliš velký na zobrazení, se ukáže jako `unknown /* too large to show */` a neznámý název je odpovězen nejbližšími názvy.
-- Nástroje jsou seskupené do jmenných prostorů: `builtin` (vlastní nástroje harnessu), `control-center` (nástroje Control Center) a jeden pro každý připojený server MCP, pojmenovaný podle serveru. Server pojmenovaný `builtin`, `control-center` nebo `script`, nebo jehož název začíná na `external-`, v libovolné kombinaci velkých a malých písmen a s mezerami kolem nebo bez nich, se zobrazí jako `external-` následované jeho názvem a žádný nástroj není nikdy v `script`.
+- `ALL_TOOLS`, `searchTools(query, { limit, namespace })`, `describeTool(name)` a `describeNamespace(name)` najdou nástroje, včetně nástrojů připojených serverů MCP. `describeTool` vrátí popis nástroje, jeho vstupní a výstupní schémata a to, co z něj skript dostane. Neznámý název se odpoví nejbližšími názvy.
+- Jmenné prostory: `builtin` (vlastní nástroje harnessu), `control-center` (nástroje Control Center), jeden pro každý připojený server MCP, pojmenovaný podle něj, a `script` pro vlastní funkce skriptu. Server pojmenovaný `builtin`, `control-center` nebo `script`, nebo začínající na `external-`, se uvede jako `external-` následované jeho názvem.
+- Výsledek, který je text JSON, dorazí rozebraný, pokud nemá víc než 131 072 hodnot; pak dorazí jako text. Text výsledku nástroje externího serveru MCP se ořízne na 262 144 znaků.
 - Vrátí se jen to, co skript vrátí, nebo předá funkcím `text()`, `image()` nebo `console.*`. Výstup nad rozpočet si ponechá začátek a konec a zbytek přečte `read_output`.
-- `store(key, value)` / `load(key)` uchovávají JSON hodnoty pro pozdější skripty téže konverzace a agenta; ukládají se až po dokončení skriptu. Skripty subagenta úložiště nemají.
-- `await tools.ask_user(...)` položí otázku; její odpověď se také přidá do výsledku. Dostupné jsou také `sleep(ms)`, `setTimeout`, `limits()` a `models.embed` / `rank` / `classify` (embeddingy na zařízení).
-- `describeTool(name)` a `searchTools(query)` odpovídají také pro vlastní funkce skriptu, které nejsou nástroje: `text`, `image`, `store`, `load`, `sleep`, `setTimeout`, `clearTimeout`, `limits`, `exit` a `models.*`, pod jmenným prostorem `script`.
-- Nevolatelné ze skriptu: `repl`, `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools` a slovesa `vibe_*`.
-- Skript čte minulost vlastního běhu: `history({start, role, tool, limit})` stránkuje přepis konverzace (nejvýš 50 řádků na volání; předejte `next_start` předchozí stránky jako `start`), `outputs()` vypíše výstupy nástrojů uložené pro tuto konverzaci a agenta a `loadOutput(handle)` přečte 16 384 znaků z jednoho z nich. `storedKeys()` vypíše uložené klíče s jejich velikostmi. `keep(value, label)` uloží velkou hodnotu jako výstup, který může pozdější skript nebo `read_output` číst; uloží se, až skript doběhne (1 MiB na hodnotu, 64 hodnot a 16 MiB na běh). `limits().returnBudgetChars` říká, kolik zbývá z rozpočtu výstupu. Běh jen pro čtení (kontrola cíle) může číst, ale neukládat ani použít keep. Na Claude Code a ACP `history()` funguje, zatímco `outputs()`, `loadOutput()` a `keep()` odmítnou, protože Control Center u těchto běhů žádné výstupy nástrojů neukládá.
+- `store(key, value)` / `load(key)` uchovávají JSON hodnoty pro pozdější skripty téže konverzace a agenta; ukládají se až po dokončení skriptu. `storedKeys()` je vypíše. Skripty subagenta úložiště nemají.
+- `history({start, role, tool, limit})` stránkuje přepis konverzace (nejvýš 50 řádků na volání; předejte `next_start` předchozí stránky jako `start`). `outputs()` vypíše výstupy nástrojů uložené pro tuto konverzaci a agenta a `loadOutput(handle)` přečte 16 384 znaků z jednoho z nich. `keep(value, label)` uloží velkou hodnotu jako výstup, který může pozdější skript nebo `read_output` číst; uloží se, až skript doběhne (1 MiB na hodnotu, 64 hodnot a 16 MiB na běh). Běh jen pro čtení (kontrola cíle) může číst, ale neukládat ani keep. Na Claude Code `history()` funguje, zatímco `outputs()`, `loadOutput()` a `keep()` odmítnou.
+- `await tools.ask_user(...)` položí otázku. Dostupné jsou také `sleep(ms)`, `setTimeout`, `clearTimeout`, `exit`, `limits()` (s `returnBudgetChars`, rozpočtem výstupu, který zbývá) a `models.embed` / `rank` / `classify` (embeddingy na zařízení).
+- Nelze volat ze skriptu: `repl`, `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, nástroje `vibe_*` a nástroje MCP uvedené v [nelze volat ze skriptu](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/#přímé-jen-ze-skriptu-nebo-načtené-při-prvním-použití). `bash` odmítne `run_in_background` ze skriptu a `create_ticket` odmítne `assignee`.
 - Chyba z časového limitu, přetečení výstupu nebo limitu volání říká, jak ji opravit.
 
-Jeden běh spouští najednou jeden skript. Limity a to, co se děje při každém, jsou na stránce [režim kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/#limity); každý skript je zaznamenán pod **Observabilita → Spuštění kódu**.
+Jeden běh spouští najednou jeden skript. Každý skript je zaznamenán pod **Observabilita → Spuštění kódu**.
+
+### Limity
+
+Správce pracovního prostoru upravuje šest limitů v **Nastavení → Pracovní prostor → Režim kódu** (**Upravit limity**). `timeout_ms` a `max_output_tokens` je mohou jen snížit pro jeden skript.
+
+| Limit | Výchozí hodnota | Rozsah | Když dojde |
+| --- | --- | --- | --- |
+| Čas na skript | 5 min | 1 s až 25 min | Skript se zastaví a agent se dozví, že mu došel čas. |
+| Čas procesoru | 30 s | 1 s až 2 min | Skript se zastaví. |
+| Paměť | 256 MiB | 16 MiB až 1 GiB | Skript se zastaví. Vlastník serveru může nastavit nižší strop pro celý server. |
+| Volání nástrojů na skript | 500 | 1 až 5 000 | Další volání jsou odmítnuta a skript se dozví proč. |
+| Volání najednou | 8 | 1 až 32 | Volání jen pro čtení nad tento limit čekají na svou řadu. Volání, která něco mění, vždy běží jedno po druhém. |
+| Výstup, který agent čte | 10 000 tokenů | 100 až 50 000 | Výstup se zkrátí na začátek a konec a zbytek může agent na požádání přečíst. |
+
+Čas strávený čekáním na člověka, na schválení nebo na otázku, se do časového limitu nepočítá.
+
+Pevné limity: zdrojový kód skriptu má nejvýš 256 KiB, argumenty jednoho volání nástroje 1 MiB a 16 384 hodnot, příkaz, který skript předá vestavěnému nástroji, který jej spouští, 16 KiB, jeden výsledek předaný skriptu 4 MiB, uložená hodnota 256 KiB a vše, co jedna konverzace a agent uloží dohromady, 1 MiB. K modelu se dostane nejvýš čtyři obrázky. Jeden skript může žádat o schválení nejvýš 10krát a položit nejvýš 10 otázek.
+
+Vyhledávání: dotaz `searchTools` nejvýš 1 024 znaků, název nástroje nebo jmenného prostoru nejvýš 256, nejvýš 50 výsledků a nejvýš 200 vyhledávání, která dohromady berou 2 sekundy času serveru na skript; další vyhledávání se pak odmítnou. Všechny skripty jednoho pracovního prostoru sdílejí 2 sekundy času vyhledávání, které se vracejí po čtvrtině sekundy každou sekundu.
+
+Vlastník serveru omezuje, kolik skriptů běží najednou a kolik paměti smí jeden použít; viz [CLI `cc_server`](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/#režim-kódu).
 
 ---
 
 ## `eval` — persistentní interprety
 
-Buňka Pythonu nebo JavaScriptu, jejíž proměnné, importy a načtená data mezi voláními přežijí. Úroveň `exec`; není bezpečný pro paralelní volání. Nelze ji volat ze skriptu `repl` a buňka nemůže volat nástroje běhu: volání nástrojů z kódu zajistí [`repl`](#repl--spusťte-skript-který-volá-vaše-nástroje).
+Buňka Pythonu nebo JavaScriptu, jejíž proměnné, importy a načtená data mezi voláními přežijí. Není bezpečná pro paralelní volání. Nelze ji volat ze skriptu `repl` a buňka nemůže volat nástroje běhu.
 
-| Argument      | Význam                                           |
+| Argument          | Význam                                     |
 | ------------- | ------------------------------------------------ |
 | `code`        | Buňka                                            |
 | `description` | Povinné. 5–10 slov pro popisek v přepisu         |
@@ -218,22 +240,20 @@ Buňka Pythonu nebo JavaScriptu, jejíž proměnné, importy a načtená data me
 | `reset`       | Zahodí interpret a nejdřív spustí čistý          |
 
 - Poslední výraz se vypíše jako v notebooku.
-- `display()` funguje, frame z pandas se vykreslí jako tabulka a figura z matplotlib se vrátí jako **obrázek, který ukáže přepis**.
-- Idiomy IPython, které se píšou reflexivně — `%pip`, `%cd`, `!cmd`, `%%bash`, `%%timeit` — se přepíšou na obyčejný kód. `%pip` navíc vyklidí `sys.modules`, takže další `import` uvidí právě nainstalované.
-- Buňka, která vypíše víc, než je její rozpočet výstupu, si ponechá první tři čtvrtiny a poslední čtvrtinu; jeden řádek říká, kolik znaků a obrázků vypadlo.
+- `display()` funguje, frame z pandas se vykreslí jako tabulka a figura z matplotlib se vrátí jako obrázek, který ukáže přepis. Nejvýš čtyři obrázky na buňku.
+- `%pip`, `%cd`, `!cmd`, `%%bash` a `%%timeit` se přepisují na obyčejný kód. Po `%pip` další `import` uvidí právě to, co se nainstalovalo.
+- Buňka, která vypíše víc, než je její rozpočet výstupu, si ponechá první tři čtvrtiny a poslední čtvrtinu; jeden řádek říká, kolik vypadlo.
 - Když interpret zemřel, aniž o to někdo žádal, dostane další buňka jednou zprávu, že její dřívější proměnné jsou pryč.
 
-:::note[Kde kernel běží]
-V izolovaném prostředí konverzace, pokud nějaké má, jinak v sandboxu operačního systému pro běh na hostiteli. Bez sandboxu nebo když není k dispozici, běží bez omezení a `eval` žádá o schválení spuštění na hostiteli. Izolované prostředí kvůli tomu nenabootuje — stejné pravidlo, které brání kartě stanice naběhnout sama.
-:::
+Jádro běží v běžícím linuxovém terminálovém prostředí konverzace, jehož token nemůže pushovat; jinak v sandboxu běhu na serveru. Bez sandboxu nebo když není k dispozici, běží bez omezení a `eval` žádá o schválení spuštění na hostiteli. Samo nikdy nespouští žádné prostředí.
 
 ---
 
 ## `bash` na pozadí
 
-`bash` s `run_in_background: true` spustí příkaz a hned vrátí handle (`b1`, `b2`, …) místo čekání. Agent pracuje dál, nebo ukončí svůj tah a probudí se, až příkaz skončí.
+`bash` s `run_in_background: true` spustí příkaz a hned vrátí handle (`b1`, `b2`, …). Agent pracuje dál, nebo ukončí svůj tah a probudí se, až příkaz skončí.
 
-| Argument | Význam |
+| Argument          | Význam                                     |
 | ------------------- | ------- |
 | `run_in_background` | `true`, aby se spustilo a hned se vrátilo |
 | `timeout_seconds` | Počet sekund, než se příkaz ukončí: výchozích 600, nejvýš 3 600 |
@@ -242,36 +262,36 @@ V izolovaném prostředí konverzace, pokud nějaké má, jinak v sandboxu opera
 - Ve jednom běhu běží nejvýš 4 příkazy na pozadí současně. Každý se ukončí při svém časovém limitu a při konci běhu, spolu se všemi procesy, které spustil.
 - Když příkaz skončí, agent dostane oznámení s ukončovacím kódem, posledními 2 000 znaky výstupu a handle `read_output` pro zbytek.
 - Agent, jehož jediná zbývající práce je příkaz na pozadí, čeká bez volání modelu a hlídač mlčení běhu se během čekání pozastaví.
-- `bash_output(handle)` přečte stav příkazu a poslední výstup; `bash_kill(handle)` ho zastaví. Obojí řekne, zda byl výsledek už doručen.
+- `bash_output(handle)` přečte stav příkazu a poslední výstup; `bash_kill(handle)` ho zastaví.
 - Skript nemůže spustit příkaz na pozadí. Claude Code má vlastní Bash na pozadí; Control Center takový běh udrží otevřený nejvýš 10 minut po tahu, který nechal úlohu běžet.
 
 ## `compact` — uvolnění místa v okně kontextu
 
-Zhutní starší kontext konverzace před dalším voláním modelu a ponechá to, co pojmenuje `focus` (nejvýš 1 000 znaků). Nejnovější tahy zůstanou doslova. Řádek rozpočtu na tah u agenta ukazuje využití kontextu při 70, 80 a 90 %; tento nástroj stojí za zavolání i po zhruba 70 % před dlouhou novou fází práce. Hook `preCompact` vlastníka serveru může zaměření doplnit ([Shell hooky](/cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu/#shell-hooky)). Po kompakci server přidá blok „Still in flight“: cíl, čekající probuzení, otevřené dotazy, příkazy na pozadí, kontrolní seznam a uložené klíče, každé s voláním, které to obnoví.
+Zhutní starší kontext konverzace před dalším voláním modelu a ponechá to, co pojmenuje `focus` (nejvýš 1 000 znaků). Nejnovější tahy zůstanou doslova. Řádek rozpočtu na tah u agenta ukazuje využití kontextu při 70, 80 a 90 %. Hook `preCompact` vlastníka serveru může zaměření doplnit ([Shell hooky](/cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu/#shell-hooky)). Po kompakci server přidá blok „Still in flight“: cíl, čekající probuzení, otevřené dotazy, příkazy na pozadí, kontrolní seznam a uložené klíče, každé s voláním, které to obnoví.
 
 ---
 
 ## `ask_user` — zeptej se člověka
 
-Úroveň `read`. **Jediný** způsob, jak se běh na cokoli zeptá operátora. V konverzaci vykreslí očíslovanou kartu a blokuje, dokud někdo neodpoví, nepřeskočí, nebo dokud otázka nevyprší. Otázku nikdy nepiš jako zprávu do chatu — to ukončí tah.
+**Jediný** způsob, jak se běh na cokoli zeptá operátora. V konverzaci vykreslí očíslovanou kartu a blokuje, dokud někdo neodpoví, nepřeskočí, nebo dokud otázka nevyprší.
 
 | Argument          | Význam                                     |
-| ----------------- | ------------------------------------------ |
+| -------------- | ------------------------------------------ |
 | `question`        | Na co se zeptat                            |
 | `context`         | Volitelné: proč se ptáš a co na odpovědi visí |
 | `options[]`       | Volby, každá `{label, description?}`       |
 | `allow_free_text` | Jestli se přijme napsaná odpověď           |
 | `multi_select`    | Jestli lze zvolit několik možností         |
 
-Přeskočení je úspěch: pokračuj na vysloveném předpokladu a neptej se znovu. Vypršení je chyba se stejným pokynem. Výzvy k oprávnění („smím to udělat?“) jsou samostatná brána a vykreslí se jako stejná karta v konverzaci.
+Přeskočení je úspěch: agent pokračuje na vysloveném předpokladu a znovu se neptá. Vypršení je chyba se stejným pokynem. Výzvy k oprávnění se vykreslí jako stejná karta.
 
-Registruje se jen tehdy, když existuje port pro otázky i cílový prostor. Bez připojeného člověka volání **selže**, místo aby blokovalo navždy — stejný uzavřený postoj, jaký zaujme `prompt` guardrailu, když není připojený schvalovatel.
+Registruje se jen tehdy, když má běh kanál otázek a prostor a konverzaci, kde se ptát. Bez připojeného člověka volání **selže**, místo aby blokovalo navždy.
 
 ---
 
 ## `vibe_*` — řízení workerů na pozadí
 
-Registruje se jen tehdy, když je zapnutý [režim vibe](/cs-CZ/prirucka/navody/rizeni-workeru-na-pozadi/). Všech pět je na úrovni `read`: brána patří na nástroje workera, tam, kde se úprava opravdu děje.
+Registruje se jen tehdy, když je zapnutý [režim vibe](/cs-CZ/prirucka/navody/rizeni-workeru-na-pozadi/). Všech pět je úrovně `read`: brána patří na nástroje workera, tam, kde se úprava děje.
 
 | Nástroj      | Argumenty                                | Poznámky                                    |
 | ------------ | ---------------------------------------- | ------------------------------------------- |
@@ -282,3 +302,10 @@ Registruje se jen tehdy, když je zapnutý [režim vibe](/cs-CZ/prirucka/navody/
 | `vibe_list`  | —                                        | Úroveň, stav, uplynulý čas a poslední výsledek |
 
 `tier` je `fast` (mechanická práce s jasnou specifikací) nebo `good` (návrh, úsudek, nebo revize výstupu workera `fast`).
+
+## Viz také
+
+- [Nástroje MCP](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/)
+- [Režim kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/)
+- [Kontext nástrojů a cachování promptů](/cs-CZ/prirucka/koncepty/kontext-nastroju/)
+- [CLI `cc_server`](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/)

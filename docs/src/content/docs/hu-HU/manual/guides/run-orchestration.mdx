@@ -2,117 +2,46 @@
 title: Orchestráció futtatása
 description: Kérjen tervet az orchestrátortól, nézze át és szerkessze a Plan Studióban, hagyja jóvá egyszer, és bízza a munkát egy generált pipeline-ra.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/orchestracio-futtatasa
-sourceHash: 551c61fa3c5c540de1e9eabdd94511c8ab324a4b
+sourceHash: 5c79a43b4578f8f39ca71a51b8c12d41f4ce183f
 ---
 
-Ez az útmutató bemutatja, hogyan alakíthat egyetlen nagy célt egy egész csapatot
-mozgósító, önmagát futtató tervvé. A működéséről lásd:
-[Orchestráció](/hu-HU/kezikonyv/fogalmak/orchestracio/).
-
-## Mikor érdemes orchestrációt használni
-
-Akkor forduljon orchestrációhoz, ha a kérés nagyobb annál, amit egyetlen ügynök
-elvégez, és még nem ismeri a pontos lépéseket. Egyetlen feladathoz üzenjen egy
-ügynöknek egy
-[térben](/hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel/); ha viszont a folyamatot kézzel is fel
-tudja sorolni, építsen egy
-[pipeline-sablont](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/).
+Orchestrációhoz akkor nyúljon, ha a feladat egy ügynöknél nagyobb, és még nem ismeri a pontos lépéseket. Egyetlen feladathoz üzenjen egy ügynöknek egy [térben](/hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel/); ha viszont a folyamatot kézzel is fel tudja sorolni, építsen egy [pipeline-t](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/). Az orchestráció működéséről lásd: [Orchestráció](/hu-HU/kezikonyv/fogalmak/orchestracio/).
 
 ## 1. lépés: Kérje el a tervet
 
-1. Nyisson meg (vagy hozzon létre) egy teret és egy **horgonyjegyet**. Minden
-   javaslathoz kötelező egy (`propose_orchestration` `ticket_id` paraméterrel);
-   a közös tér ebből a jegyből származik.
-2. Igény szerint állítsa az üzenetszerkesztő módválasztóját **Orchestrálás**
-   módra. Ez a mód az olvasásra és a javaslattételre szűkíti az ügynököt —
-   memória, a kódgráf, repó- és jegyolvasás, `propose_orchestration` és a
-   playbook-eszközök —, így nem kezdhet bele kódírásba a tervezés helyett.
+1. Nyisson meg (vagy hozzon létre) egy teret és egy **horgonyjegyet**. Minden javaslat egy ilyen jegyhez kötődik, a közös tér pedig ebből a jegyből származik.
+2. Opcionálisan váltson a beszélgetés módját **Orchestrálás**-ra, hogy az ügynök tervezzen, ahelyett hogy kódot írna (lásd: [Módok](/hu-HU/kezikonyv/fogalmak/modok/)).
 3. @-említse az orchestrátorát (rendszerint a CEO-ügynököt), és fogalmazza meg a
    célt közérthetően:
 
 > @ceo Kutassa fel egy offline-first megbeszélésrögzítő versenykörnyezetét, és
 > írjon egyoldalas pozicionálási dokumentumot.
 
-Az orchestrátor egy strukturált **javaslatkártyával** válaszol a térben: a
-szükséges szerepekkel, a munkával aljegyekre bontva, egy opcionális kutatási és
-megbeszélési szakasszal, egy összegzési lépéssel, amely előállítja a
-szállítandót, valamint egy költségvetéssel.
-
-Mivel a javaslat típusos objektum, az alkalmazás még azelőtt validálja (jól
-formált szerepek, deklarált kimeneti sémák, körmentes DAG), hogy bármi
-elindulna. A validáláson elbukó javaslat nem hagyható jóvá.
-
 ## 2. lépés: Nézze át és szerkessze a javaslatot
 
-A beszélgetésben megjelenő kártya három műveletet kínál: **Terv jóváhagyása**,
-**Elutasítás** és **Megnyitás** — ez utóbbi szerkesztőfülként nyitja meg a tervet
-a Plan Studióban. Maga a kártya nem szerkeszthető.
+A kártya a **Terv jóváhagyása**, az **Elutasítás** és a **Nyitott** gombot kínálja.
 
-Ha bármit módosítani szeretne, nyomja meg a **Megnyitás** gombot, és dolgozzon a
-jobb oldali vizsgálópanelen:
-
-- Bármely munkalépés **címe**, **leírása**, **szerepe**, **függőségei** és
-  **kimeneti sémája**. A szerep itt azt jelenti, hogy a terv meglévő szerepei
-  közül melyik birtokolja a lépést — a vizsgálóból nem rendelhet szerepet
-  névvel ellátott ügynökhöz, és nem szerkesztheti a felvételi listát sem; a
-  költségvetést szintén nem módosíthatja.
-
-Két dolog csak olvasható: a strukturális csomópontok (kutatás, megbeszélés,
-összegzés), valamint minden olyan csomópont, amelynek a munkája már lefutott.
-Szerkesztés csak addig lehetséges, amíg az orchestráció `proposed` állapotban
-van.
-
-A véglegesítés előtt nyomja meg a **Becslés** gombot a jóváhagyási sávon a
-költség-, időtartam- és hatósugártartományokért. A teljes szerkesztőt lásd:
-[Munka a Plan Studióban](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/).
-
-:::note[A költségvetés megtartja a futtatást]
-A javaslat költségvetését a rendszer a jóváhagyási sávon látható _becsléshez_ hasonlítja: ha a becslés felső értéke meghaladja, a végösszeg pirosra vált, és túlköltség-figyelmeztetés jelenik meg. A terv végrehajtása közben a szerver minden új lépés előtt ellenőrzi a költést. A költségvetésnél a futtatás visszatartva lesz, és semmi új nem indul; a már futó lépések befejeződnek. Akit a futtatás kért, értesítést kap, és a folytatáshoz a pipeline-futtatás oldalán megnyomja a **Plafon emelése** gombot. Lásd: [Költségek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/).
-:::
+A véglegesítés előtt nyomja meg a jóváhagyási sáv **Becslés** gombját a költség-, időtartam- és hatósugár-tartományokért. A szerkesztőről lásd: [Munka a Plan Studióban](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/).
 
 ## 3. lépés: Hagyja jóvá
 
-Hagyja jóvá a tervet a beszélgetés kártyájáról vagy a Plan Studio jóváhagyási sávjáról. **Ez az egyetlen döntés, amelyet meghoz.** A jóváhagyás kizárólag operátori művelet — erre nincs MCP-eszköz, így egy ügynök javasolhat és módosíthat, de soha nem hagyhatja jóvá a saját tervét. A jóváhagyáshoz írási hozzáférés kell a tér tárolóihoz, a futtatás pedig ezután a jóváhagyó személy nevében működik.
-
-Innentől egy determinisztikus materializáló (tiszta függvény, LLM nélkül) valódi
-[pipeline-ná](/hu-HU/kezikonyv/fogalmak/pipeline-ok/) alakítja a javaslatot, és
-létrehozza az állványzatot:
-
-- felveszi az esetleges új szerepeket (és rögzíti a felvett ügynökök azonosítóit,
-  hogy egy jóváhagyás közbeni összeomlás ismétlődő felvételek nélkül
-  folytatódhasson)
-- a szerepeket egy **csapatba** csoportosítja
-- létrehoz egy **projektet**, és alá iktatja a szülőjegyet
-- elindítja a **pipeline-futtatást**, amely mindezt vezérli
-
-Az állapot `approved`, majd `executing` értékre vált.
+Nyomja meg a **Terv jóváhagyása** gombot a kártyán vagy a Plan Studio jóváhagyási sávján. A jóváhagyáshoz írási jogosultság kell a tér tárolóihoz, és a futtatás ezután az Ön nevében jár el.
 
 ## 4. lépés: Kövesse figyelemmel a futást
 
-Az aljegyek pipeline-lépésként hajtódnak végre; ha engedélyezett megbeszélési
-kört, először minden szerep közzéteszi az álláspontját. A haladás ott jelenik
-meg, ahol egyébként is nézi a dolgokat:
+A haladást itt követheti:
 
 - a **szülőjegy**, amelyre az orchestráció horgonyzódott
-- a közös **tér**, amelyben a csapat beszél, és ahol a terv sora követi az egyes
-  csomópontok állapotát
-- a **pipeline-futtatás** részletei, a szokásos gráffal és a
-  lépésenkénti költséggel — lásd:
-  [Pipeline-futtatások figyelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-ok-figyelese/)
-- a **projekt**, amely alá a szülőjegy be lett iktatva
+- a közös **tér**, ahol a terv sora az egyes lépések állapotát követi
+- a **pipeline-futtatás** oldala a gráfjával és a lépésenkénti költséggel (lásd: [Pipeline-futtatások figyelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-ok-figyelese/))
 
-Amint az aljegyek elkészültek, az állapot `synthesizing` értékre vált, és az
-összegzési lépés előállítja a szállítandót. Az a szöveg a közös térben jelenik
-meg, a szülőjegy pedig befejezettként jelölődik meg, majd az állapot `completed`
-lesz.
+Ha a futtatás eléri a terv költségkeretét, a futtatás felfüggesztődik, nem hibásodik meg: értesítést kap, és a folytatáshoz a pipeline-futtatás oldalán nyomja meg a **Plafon emelése** gombot (lásd: [Költségek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/#egy-autonóm-futtatás-korlátozása)).
 
 ## Állítsa le idő előtt
 
-Nyomja meg az **Orchestráció megszakítása** gombot a beszélgetés kártyáján,
-vagy a **Futtatás megszakítása** gombot a Plan Studio jóváhagyási sávján. A
-megszakítás lebontja a folyamatban lévő munkát.
+Nyomja meg az **Orchestráció megszakítása** gombot a kártyán, vagy a **Futtatás megszakítása** gombot a Plan Studio jóváhagyási sávján.
 
-Az orchestráció akkor bukik meg, ha a materializálás sikertelen, vagy ha a generált pipeline futtatása bukik meg (kutatás, megbeszélés, összegzés vagy persist — ezek a lépések nem folytatódnak hiba esetén). A generált **munka**lépések viszont mindig folytatódnak hiba esetén, így egyetlen sikertelen aljegy miatt nem bukik meg a futtatás. A költségvetés elérése visszatartja a futtatást ahelyett, hogy megbuktatná, és nincs „minden aljegy megbukott” küszöb sem.
+Egy sikertelen részfeladat nem teszi sikertelenné a futtatást: a munkalépések egy hiba után is folytatódnak.
 
 ## Kapcsolódó útmutatók
 

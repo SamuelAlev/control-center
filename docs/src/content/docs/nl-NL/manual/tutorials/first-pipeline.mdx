@@ -1,100 +1,74 @@
 ---
 title: Je eerste pipeline bouwen
-description: Maak een pipeline-sjabloon, configureer de stap, sta handmatige uitvoeringen toe en start er een.
+description: Maak een pipeline, geef die een ruimte en een agentstap, en start een run.
 slug: nl-NL/handleiding/zelfstudies/eerste-pipeline
-sourceHash: 242b89933f53d247be8ed31007e625df4a043d73
+sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
 ---
 
 ## Wat je gaat bouwen
 
 Aan het einde van deze zelfstudie heb je:
 
-- Een opgeslagen pipeline-sjabloon dat een agent met een prompt dispatcht
-- Handmatige uitvoeringen ingeschakeld erop, zodat het met de hand kan worden gestart
-- Eén voltooide run, met de invoer en uitvoer van de stap zichtbaar
+- Een opgeslagen pipeline die een gesprek opent op een van je repositories en er een agent in start
+- Eén voltooide run, met het werk van de agent stap voor stap zichtbaar
 
-Vereisten: [Je eerste agent starten](/nl-NL/handleiding/zelfstudies/eerste-agent/) is afgerond, dus je hebt een agent met een adapter en een model.
+Vereisten: [Je eerste agent starten](/nl-NL/handleiding/zelfstudies/eerste-agent/) is afgerond, dus je hebt een agent met een adapter en een model, en een repository die aan de werkruimte is gekoppeld.
 
-Een pipeline is een DAG van stappen. Sjablonen leggen de graaf vast; runs zijn uitvoeringen. Lees [Pipelines en automatisering](/nl-NL/handleiding/concepten/pipelines/) voor het model erachter; het volledige vocabulaire aan stappen staat in [Pipeline-stapsoorten](/nl-NL/handleiding/referentie/pipeline-stappen/).
+## Stap 1: Een pipeline maken
 
-## Stap 1: Een sjabloon aanmaken
+1. Ga naar **Instellingen → Werkruimte → Pipelines**
+2. Klik op **Nieuwe pipeline**
+3. Druk op **Naam wijzigen** (het potlood naast de titel) en noem hem `code_quality_check`
 
-1. Ga naar **Instellingen → Werkruimte → Pipelinesjablonen**
-2. Klik op **Nieuwe template**
+**Controlepunt.** Het canvas bevat één trigger **Handmatige uitvoering**. Die is al ingeschakeld, dus de pipeline kan met de hand worden gestart.
 
-De editor opent op een voorbereid skelet met de naam **Nieuwe pipeline** (id `pipeline_N`).
-Klik op de titel in de koptekst en hernoem hem — voor deze zelfstudie is
-`code_quality_check` een goede naam. Er is geen dialoogvenster voor de id en geen
-beschrijvingsveld.
+## Stap 2: Een gesprek openen
 
-Het canvas is niet leeg. Een nieuw sjabloon is al voorbedraad als **Trigger → Step →
-terminal**, waarbij “Step” een prompt-agent-node is en de terminal een
-onzichtbare sentinel die de editor opnieuw verbindt met elke bereikbare sink.
+Agentstappen werken in een ruimte die de run eerst opent.
 
-Je configureert de Step die er al staat.
+1. Sleep **Open conversation** uit de **Node-bibliotheek** naar het canvas
+2. Sleep van de uitvoerpoort aan de rechterrand van **Handmatige uitvoering** naar de nieuwe node
+3. Selecteer **Open conversation** en kies onder **Te klonen repositories** je repository en typ de standaardbranch ervan, zoals `main`, in **Branch (standaard)**
 
-## Stap 2: De stap configureren
+**Controlepunt.** Een draad loopt van **Handmatige uitvoering** naar **Open conversation**.
 
-1. Klik op de node **Step** op het canvas
-2. Stel in het paneel **Node-configuratie** aan de rechterkant in:
+## Stap 3: De agentstap toevoegen
+
+1. Sleep **Custom prompt** naar het canvas
+2. Sleep van de uitvoerpoort van **Open conversation** naar die node
+3. Selecteer **Custom prompt** en stel in:
    - **Agent**: je agent uit de vorige zelfstudie
-   - **Prompt-template**: “Controleer de code op de huidige branch op kwaliteitsproblemen. Som op wat je vindt.”
-3. Laat **Triggers van** staan — de node is al bedraad om na Trigger af te gaan
+   - **Prompt-template**: “Controleer de code in deze repository op kwaliteitsproblemen. Som op wat je vindt.”
 
-## Stap 3: Opslaan
+**Controlepunt.** Het veld **Ruimte** van de node luidt **Geopend door Open conversation**.
+
+## Stap 4: Opslaan
 
 Druk op **Opslaan** in de koptekst van de editor.
 
-**Controlepunt.** De vermelding “Niet-opgeslagen wijzigingen” verdwijnt.
-
-## Stap 4: Handmatige uitvoeringen toestaan
-
-1. Klik op de gestippelde tegel **Trigger toevoegen** op het canvas (of sleep **Handmatige uitvoering**
-   uit de sectie Triggers van de node-bibliotheek) en kies **Handmatige uitvoering**.
-2. Selecteer die node. Zet in de inspecteur aan de rechterkant **Ingeschakeld** aan —
-   “Toon op de uitvoerpagina en start handmatig.”
-
-Dit is niet optioneel en het is makkelijk te missen. Een nieuw sjabloon wordt aangemaakt met **helemaal geen triggerrij**, dus zolang je dit niet aanzet, vermeldt de uitvoerpagina het niet en valt er niets te starten. De schakelaar schrijft de trigger meteen weg; hij wacht niet op nog een keer opslaan.
-
-Dezelfde schakelaar zit achter **Handmatige uitvoering** in de koptekst van de editor, naast de gedeclareerde invoer van het sjabloon.
+**Controlepunt.** De vermelding **Niet-opgeslagen wijzigingen** verdwijnt.
 
 ## Stap 5: Uitvoeren
 
 1. Klik op **Pipelines** in de zijbalk
 2. Klik op **Pipeline uitvoeren** in de koptekst
 3. Kies `code_quality_check` in de linkerkolom
-4. Klik op **Pipeline uitvoeren** in het formulier — je sjabloon declareert geen invoer, dus er valt niets in te vullen
+4. Klik op **Pipeline uitvoeren** in het formulier — je pipeline declareert geen invoer, dus er valt niets in te vullen
 
 **Controlepunt.** Een toast bevestigt dat de run is gestart en Control Center opent de detailpagina van de run.
 
-De engine maakt het runrecord aan, voltooit de trigger, plant de stap in, dispatcht de agent en voltooit de run wanneer de inkomende tak van de terminal klaar is.
+## Stap 6: De agent volgen
 
-## Stap 6: Het resultaat controleren
+Klik op de stap **Custom prompt** in de grafiek om het paneel ervan te openen:
 
-Klik op de stap in de run om het detailpaneel ervan te openen:
+- **Agentactiviteit** toont de run van de agent, met een live transcript van wat hij leest en schrijft
+- **Uitvoer** bevat wat hij na afloop heeft ingediend
 
-- De tijdstempels **Gestart** en **Voltooid** en de **Duur**
-- **Invoer**: de status die aan de stap is doorgegeven
-- **Uitvoer**: wat hij heeft geproduceerd — hier de respons van de agent
-- **Agentactiviteit**, met een link naar het gesprek dat de stap heeft aangestuurd
-
-**Controlepunt.** De stap staat op voltooid en de uitvoer bevat de review van de agent.
-
-## Meer stappen toevoegen
-
-Nodes voeg je toe door een item uit de node-bibliotheek links naar het canvas te
-slepen, of door net voorbij een node op **Stap toevoegen** (`+`) te drukken.
-Sleep van de uitvoerpoort van een node naar een andere node om ze te verbinden,
-of selecteer de nieuwe node en vink zijn stroomopwaartse stap aan onder
-**Triggers van**.
-
-De terminal-node wordt niet getekend en kan niet worden geselecteerd. De editor
-verbindt hem opnieuw met elke bereikbare sink, zodat een node die je achter de
-voorbereide Step toevoegt alsnog wordt uitgevoerd.
+**Controlepunt.** Elke stap staat op voltooid en de uitvoer bevat de review van de agent.
 
 ## Samenvatting
 
-Je hebt een sjabloon aangemaakt, de prompt-agent-node geconfigureerd waarmee het is voorbereid, het opgeslagen, het handmatig uitvoerbaar gemaakt, een run gestart en de invoer en uitvoer van de stap gelezen.
+Je hebt een pipeline gemaakt, er een ruimte op je repository aan toegekend, een agentstap toegevoegd, hem opgeslagen, een run gestart en de agent aan het werk gezien.
 
 Pipelines worden veel groter dan dit — voorwaardelijke routers, parallelle takken, join-nodes, for-each-fan-out, menselijke poorten — maar de vorm verandert nooit: stappen in een DAG, die status doorgeven.
 

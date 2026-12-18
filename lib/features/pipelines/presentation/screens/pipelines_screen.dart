@@ -102,12 +102,12 @@ class _PipelinesScreenState extends ConsumerState<PipelinesScreen> {
     }
     final runsAsync = ref.watch(workspacePipelineRunsProvider(workspaceId));
     final isDemo = ref.watch(isDemoServerProvider);
-    // Friendly names for the run rows: templateId → human-readable name.
-    final templatesAsync = ref.watch(pipelineTemplatesProvider(workspaceId));
-    final templateNames = {
-      if (!templatesAsync.hasError)
-        for (final t in templatesAsync.value ?? const <PipelineDefinition>[])
-          t.templateId: t.name,
+    // Friendly names for the run rows: pipelineId → human-readable name.
+    final pipelinesAsync = ref.watch(pipelinesProvider(workspaceId));
+    final pipelineNames = {
+      if (!pipelinesAsync.hasError)
+        for (final t in pipelinesAsync.value ?? const <PipelineDefinition>[])
+          t.pipelineId: t.name,
     };
     ref.watch(pipelineClockProvider); // tick for live duration display
 
@@ -195,7 +195,7 @@ class _PipelinesScreenState extends ConsumerState<PipelinesScreen> {
                                       .loadOlder(status),
                                   queuePositions: queuePositions,
                                   focusedRunId: _focusedRunId,
-                                  templateNames: templateNames,
+                                  pipelineNames: pipelineNames,
                                   onMoveFocus: (delta) =>
                                       _moveFocus(visible, delta),
                                   onOpenFocused: () => _openFocused(visible),
@@ -227,7 +227,7 @@ class _EmptyState extends StatelessWidget {
           Icon(AppIcons.gitBranch, size: 40, color: tokens.fgQuaternary),
           const SizedBox(height: AppSpacing.lg),
           Text(
-            l10n.pipelinesEmpty,
+            l10n.pipelineRunsEmpty,
             style: TextStyle(
               color: tokens.textPrimary,
               fontSize: 16,
@@ -236,7 +236,7 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            l10n.pipelinesEmptyHint,
+            l10n.pipelineRunsEmptyHint,
             style: TextStyle(color: tokens.textTertiary, fontSize: 13),
           ),
         ],

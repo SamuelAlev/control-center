@@ -2,31 +2,8 @@
 title: Sandlåda och säkerhet
 description: Vad som faktiskt begränsar en agent i Control Center i dag, hur långt OS-sandlådan når och vilka gränser som håller på en värd som saknar backend.
 slug: sv-SE/handbok/koncept/sandlada-och-sakerhet
-sourceHash: 7644c97911f685ef5084875fb16f1006f21ea940
+sourceHash: 164a663a9a3d86d3be956c302970fe7e04b67d8e
 ---
-
-:::note[Var OS-sandlådan når och inte når]
-`cc_server` sonderar värden vid start och lindar in agentens kommandokörning i
-den OS-inbyggda sandlådan när en sådan finns — Seatbelt på macOS, bubblewrap på
-Linux och WSL2 (som kräver `bwrap` och `socat` i `PATH`). Där ingen backend
-finns — Windows, eller en Linux-maskin som saknar verktygen — startar
-bara serverägarens agentkörningar, obegränsade, och alla andras nekas.
-Serverägaren kan i stället starta servern med `--sandbox off`, som kör varje
-medlems agenter obegränsade på den maskinen. Startloggen säger vilket fall du är
-i; se [Agenter på en värd utan sandlåda](#agenter-på-en-värd-utan-sandlåda).
-
-Två luckor överlever sandlådan och är värda att hålla i minnet:
-
-- Den inbyggda harnessens **filverktyg i processen** (`read`, `write`, `edit`,
-  `apply_patch`, `search`, `find`, `search_files`) körs inuti serverprocessen,
-  så bara `bash` lindas in. Det som begränsar dem är sökvägsbegränsningen i
-  verktygen själva plus åtgärdsräckena.
-- **Claude Code startas med `--dangerously-skip-permissions`**, eftersom en
-  icke-interaktiv `claude -p` annars skulle blockera för evigt på sin egen
-  prompt. Dess filanrop grindas därför inte av Control Centers räcken, och dess skalkommandon bara av en hook som läser kommandoraden — OS-sandlådan är gränsen runt dem.
-  :::
-
-## Varför isolering spelar roll här
 
 En agent läser filer, kör skalkommandon och anropar externa API:er å dina
 vägnar. Felet du bryr dig om är sällan illvilja — det är en agent som missläser
@@ -45,8 +22,7 @@ allas agenter utan den.
 Servern avgör en gång vid start hur agenter körs på dess maskin, och behåller det
 beslutet tills den startar om:
 
-- **Med sandlåda.** Värden har en backend och sandlådan är på. Varje körning
-  lindas in.
+- **Med sandlåda.** Värden har en backend (Seatbelt på macOS, bubblewrap på Linux och WSL2) och sandlådan är på. Varje körning lindas in.
 - **Av.** Serverägaren startade servern med `--sandbox off`. Varje medlems agenter
   körs obegränsade på den här maskinen. Det är ägarens val för alla som använder
   servern, inte en inställning för en enskild körning.
@@ -67,53 +43,20 @@ inbyggd dispatch stänger där vid fel även med bubblewrap installerat.
 
 Samma regel gäller de mindre sakerna som startar en process åt dig:
 
-- **Snabba hjälpare som körs via en ACP-CLI**: samtalstitlar, `/btw`, `/handoff`
-  och `/goal`. När servern sandlådar agenter körs de inuti sandlådan, i en egen
-  session. Under `--sandbox off` körs de obegränsade. Utan någon tillgänglig sandlåda
-  körs de bara för begäran som serverägaren är ansvarig för; för andra hoppas de
-  över, så ingen titel genereras och ett sidoärende rapporterar att Content
-  synthesizer saknar en fungerande körare. Hjälpare som inte startar något
-  verktyg påverkas inte.
-- **En pull requests golden-tester** i Review Studios visuella kontroll följer
-  samma regel.
+- **En pull requests visuella kontroll**, som kör pull requestens egna golden tests, körs i sandlådan, obegränsad under `--sandbox off`, och utan sandlåda endast för förfrågningar som serverägaren ansvarar för.
 - **Verktygsprocesser och `bash`** i en körning faller aldrig tillbaka till värden.
   Om servern är inställd att sandlåda agenter men inte har någon sandlåda att ge en
   körning, nekas de.
 - **Ett målets kontroller** körs i en engångssandlåda över konversationens worktree, begränsade som agentens egna `bash`. Utan sandlåda körs de inte och målet stoppas för en person; under `--sandbox off` körs de som agentens `bash` gör.
-- **Ett målets granskning** körs skrivskyddad på varje adapter: bara läsning, worktrees monterade skrivskyddat, ingen `bash`, inga underagenter, ingen webb. En adapter som inte kan hålla en körning skrivskyddad (en ACP-agent) används inte som granskare.
+- **Ett målets granskning** körs skrivskyddad: bara läsning, worktrees monterade skrivskyddat, ingen `bash`, inga underagenter, ingen webb.
 
 ## Vad som faktiskt begränsar en agent
 
-Fem saker begränsar en agentkörning på varje värd, med eller utan sandlåda.
-Ingen av dem är en kärngräns; alla är verkliga. Där värden erbjuder en backend
-sitter OS-sandlådan ovanpå dem, och "Vad sandlådan tillför och var den slutar"
-nedan beskriver vad det ändrar.
+Fem saker begränsar en agentkörning på varje värd, med eller utan sandlåda. Ingen av dem är en kärngräns; alla är verkliga.
 
-**Sin egen copy-on-write-worktree.** Varje samtal skapar sin egen utcheckning av
-varje länkat repo, klonad copy-on-write genom den medföljande `rift`-native-delen
-i stället för kopierad byte för byte, så isoleringen är billig nog att vara
-standard. Det registrerade repositorium du lade till i arbetsytan är inte
-katalogen agenten arbetar i — två samtal som rör samma repo kan inte se
-varandras ändringar och ingen av dem redigerar din utcheckning.
+**Sin egen copy-on-write-worktree.** Varje samtal skapar en egen utcheckning av varje länkat repo (en `git worktree` på Windows). Det registrerade repositorium du lade till i arbetsytan är inte katalogen agenten arbetar i. Två samtal som rör samma repo kan inte se varandras ändringar, och ingen av dem redigerar din utcheckning.
 
-Granulariteten är värd att vara precis om: **worktreen är per samtal, inte per
-agent.** Två agenter i samma samtal får distinkta overlay-arbetskataloger som
-_delar_ samtalets `repos/` — vilket är poängen, eftersom de samarbetar om en och
-samma ändring — medan deras privata agentkataloger hålls åtskilda.
-Copy-on-write är den enda backenden där `rift` finns: ett filsystem som inte kan
-reflinka, eller en datakatalog på en annan volym än repot, misslyckas med
-tilldelningen i stället för att falla tillbaka. Windows är undantaget — där finns
-ingen copy-on-write-backend, så `git worktree` är backenden, inte en tyst
-försämring.
-
-**Sökvägsbegränsning i den inbyggda harnessens filverktyg.** Harnessens verktyg
-`read`, `write`, `edit`, `apply_patch`, `search`, `find` och `search_files`
-löser varje sökväg mot körningens arbetskatalog plus delade rötter — samtalets
-`repos/`-katalog, där worktreena ligger, och ytans bilagekatalog när den finns —
-och vägrar allt som hamnar utanför. Absoluta sökvägar accepteras bara om de redan
-låg innanför. En symlänk inuti worktreen som pekar ut ur den löses också upp och
-vägras. Det är därför en agent inte kan `write` till `~/.ssh` ens utan en sandlåda
-i bilden.
+**Sökvägsbegränsning i den inbyggda agentens filverktyg.** Verktygen löser varje sökväg mot körningens arbetskatalog, samtalets worktrees och ytans bilagor, och vägrar allt som hamnar utanför, symlänkar inräknade. Det är därför en agent inte kan `write` till `~/.ssh`, även utan en sandlåda i bilden.
 
 **Lägets verktygsyta.** Ett samtals [läge](/sv-SE/handbok/koncept/lagen/) avgör
 vilka verktyg som materialiseras för körningen över huvud taget. I de
@@ -130,40 +73,15 @@ fråga eller neka innan anropet körs. En `prompt` utan ansluten godkännare lö
 till _nekat_ — en fråga som ingen kan svara på är aldrig ett ja. Se
 [Räcken](/sv-SE/handbok/koncept/racken/) för lösningsmodellen.
 
-**Mäklade inloggningsuppgifter och en sanerad miljö.** Inloggningsuppgifter präglas per start och återkallas när körningen avslutas, och en körnings GitHub-token kan läsa men inte pusha — se "Pushar går genom Control Center" nedan. ACP, harnessens `bash` och Claude Code under den inbyggda inlindningen
-får en miljö rensad från dynamiska länkarens och tolkens injektionsvektorer
-(`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` och
-deras släktingar) innan processen startar. Claude Code via `NoSandboxAdapter`
-ärver värdmiljön.
+**Mäklade inloggningsuppgifter och en sanerad miljö.** Inloggningsuppgifter präglas per start och återkallas när körningen avslutas, och en körnings GitHub-token kan läsa men inte pusha – se "Pushar går genom Control Center" nedan. Den inbyggda agentens `bash` och Claude Code i sandlådan startar med en miljö från vilken de dynamiska länkarnas och tolkarnas injektionsvariabler har tagits bort (`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` och deras släktingar). Claude Code utan sandlåda ärver serverns miljö.
 
 ### Var de gränserna tunnar ut
 
-Harnessens filverktyg körs _i serverprocessen_, inte i en barnprocess, så ingen
-sandlådeprofil skulle kunna begränsa dem ens om en sådan kopplades på — bara
-`bash` går genom den sandlådade kommandoköraren. Deras inneslutning är
-sökvägskontrollen som beskrivs ovan, och den kontrollen är därför bärande i
-stället för en andra försvarslinje.
+Den inbyggda agentens filverktyg körs inne i serverprocessen, så ingen sandlåda kan linda in dem: bara `bash` går genom sandlådan. Deras gräns är sökvägskontrollen ovan.
 
-Verktyget `bash` är den andra platsen att vara precis på. Dess kommandon
-utvärderas mot lägets kommandopolicy och startas sedan med en sanerad miljö och
-worktreen som arbetskatalog. Där en backend finns lindas den starten in, så
-sandlådan är det som hindrar ett skalkommando från att skriva utanför worktreen;
-där ingen finns (varje körning under `--sandbox off`, och serverägarens egna
-körningar på Windows eller på Linux utan `bwrap` och `socat`) är
-kommandopolicyen det enda mellan kommandot och resten av disken. I läget `chat`
-nekar policyn hårt en fast lista (privilegieeskalering, förstörelse av system och
-disk, container- och namnrymdsflykt) och frågar vid fjärrtillståndsmutationer
-(`git push`, `gh pr create`, paketpubliceringar och -installationer). Allt som
-står på ingen av listorna körs. Pipelines, kedjor och underskal tolkas och varje
-delkommando utvärderas separat, där det mest restriktiva beslutet vinner.
+Där ingen backend lindar `bash` (varje körning under `--sandbox off`, och serverägarens egna körningar på en värd utan en sådan), är kommandopolicyn det enda som står mellan ett skalkommando och resten av disken. I `chat`-läget spärrar den hårt privilegieskalering, förstörelse av system och disk samt flykt ur container eller namnrymd, och den frågar först om historikomskrivningar (`git reset --hard`, `git clean`), paketinstallationer och publiceringar, `docker run` och release via GitHub CLI, samt ändringar av repositorier, hemligheter och arbetsflöden. Allt som står på ingen av listorna körs. Kedjor, pipelines och subshells kontrolleras ett kommando i taget, och det strängaste svaret gäller.
 
-Claude Code, när det används som adapter, är fallet där sandlådan väger tyngst.
-Control Center startar det med `--dangerously-skip-permissions`, eftersom en
-icke-interaktiv `claude -p` annars skulle blockera för evigt på sin egen
-godkännandeprompt. Dess läs-, skriv- och redigeringsanrop sker inuti dess egen process och Control Center ser dem aldrig. Dess `Bash`-anrop skickas, innan de körs, till en hook på servern som klassificerar kommandoraden och frågar den matchande regeln, och de `mcp__*`-verktyg som Control Center serverar passerar grinden som vanligt. Där en backend
-finns sker de osedda anropen fortfarande inuti sandlådeinlindningen, så OS:et är
-gränsen runt dem. Där ingen finns är ingenting det. Varje adapter anger detta i
-sin verkställighetsmatris — se [adapternas ärlighetsmatris](/sv-SE/handbok/koncept/racken/#adapternas-ärlighetsmatris).
+Claude Code är fallet där sandlådan bär mest vikt. Den startas med `--dangerously-skip-permissions`, eftersom en icke-interaktiv `claude -p` annars skulle blockera för evigt på sin egen fråga. Innan dess `Bash`-, filskriv- och webbverktyg körs frågar en hook Control Centers regler; dess läsningar ses aldrig. Där en backend finns körs hela CLI:t i sandlådan; där ingen finns begränsar inget vad den läser.
 
 ## Pushar går genom Control Center
 
@@ -172,163 +90,50 @@ pusha, öppna en pull request, skriva till ett ärendesystem eller nå nätverke
 avgörs av [räckena](/sv-SE/handbok/koncept/racken/) — tillåt, fråga först eller neka
 — och samma regler gäller oavsett vilken adapter som kör agenten.
 
-En push är den åtgärd som måste hålla även mot en agent som försöker kringgå en
-regel, så den framtvingas genom vad agenten har, inte genom vad den kör. En körning har ingen token för kodvärden när den startar, och dess `git` får aldrig en. När `gh` behöver en får den av Control Center en token för ett enda GitHub-repo som körningen arbetar med, utfärdad från arbetsytans GitHub-app, serverns egen app eller Control Center Connect. Den kan bara läsa: den kan inte pusha, kommentera eller redigera. Körningens git-konfiguration skriver om varje push-URL till GitHub
-(`https://github.com/`, `git@github.com:`, `ssh://git@github.com/`) till
-**agentkörningsgatewayen**, en loopback-slutpunkt på `cc_server`. Gatewayen
-läser vilka refs pushen uppdaterar, frågar regeln **Pusha till en remote** — så
-en regel som är begränsad till grenar, till exempel "neka push till `main`",
-gäller — och skickar först därefter pushen vidare till GitHub med en skrivtoken
-som den präglar för ändamålet och aldrig lämnar till agenten. En nekad push syns
-i gits egen utdata:
+En push är den åtgärd som måste hålla även mot en agent som kringgår en regel, så den tillämpas genom vad agenten har, inte genom vad den kör. Körningens `git` har ingen autentiseringsuppgift, och token som dess `gh` får gäller bara dess egna repo och kan bara läsa. Varje GitHub-push går till **agentkörningsgatewayen** på `cc_server`, som läser vilka refs pushen uppdaterar, frågar regeln **Pusha till en remote** (så att "neka push till `main`" gäller) och först därefter vidarebefordrar pushen med en token som agenten aldrig ser. Gatewayen vidarebefordrar bara till ett repo som är länkat till en arbetsyta där personen körningen agerar för har skrivbehörighet. En nekad push syns i gits egna utdata:
 
 ```text
  ! [remote rejected] main -> main (Control Center policy: …)
 ```
 
-Gatewayen skickar bara vidare pushar till worktreens eget repo eller till ett
-GitHub-repo som är länkat till arbetsytan. Fetch går via gatewayen också, mot GitHub, GitLab och Bitbucket: den hämtar repona som körningen arbetar med med en autentiseringsuppgift som den själv behåller och som körningen aldrig ser. På GitLab och Bitbucket är det din egen token när du bad om körningen, och repots automatiseringstoken när ingen bad om körningen. En fetch frågar ingen, och bara att **Använd nätverket** är satt till Neka stoppar den.
+Hämtningar går också genom gatewayen, mot GitHub, GitLab och Bitbucket, med en autentiseringsuppgift som körningen aldrig ser. En hämtning frågar ingen, och bara ett nekande för **Använd nätverket** avvisar den.
 
-Andra skalkommandon möter en mjukare grind. Harnessens `bash`-verktyg och, via
-en hook, Claude Codes `Bash`-verktyg klassificerar varje kommandorad och frågar
-den regel den hör till: `git commit`, `merge`, `rebase`, `cherry-pick`,
-`revert` och `am` är **Skapa en commit**; `gh pr create` är **Öppna en pull
-request**; `gh pr merge`, `review`, `comment` och `close` är **Uppdatera eller slå ihop en pull request**; `gh issue create`, `edit`, `comment` och
-`close` är **Skriv till ett externt ärendesystem**; paketinstallationer är
-**Installera ett paket**; `curl` och `wget` är **Använd nätverket**. Att skriva till GitHub från skalet är undantaget: `gh pr create`, `gh pr comment`, `gh pr edit`, `gh pr merge` och `gh issue`-skrivningar fungerar inte i en körning, vars token bara kan läsa, och agenten hänvisas till Control Centers verktyg, som frågar dessa regler. Det känner
-igen det vanliga sättet att skriva en åtgärd, och en agent som är fast besluten
-att dölja en (`eval`, en skriptfil, ett direkt API-anrop) kan göra det. Pushar
-är inte beroende av det.
+Andra skalkommandon möter en mjukare grind. Kommandoraderna från den inbyggda agentens `bash` och Claude Codes `Bash` klassificeras och kontrolleras mot motsvarande regel: `git commit` och besläktade är **Skapa en commit**, paketinstallationer är **Installera ett paket** och `curl` och `wget` är **Använd nätverket**. Skrivningar med `gh pr` och `gh issue` fungerar inte i en körning, vars token bara kan läsa, och agenten hänvisas till Control Centers egna verktyg, som frågar pull request- och ärenderegler. En agent som är fast besluten att dölja ett kommando (`eval`, en skriptfil, ett rått API-anrop) kan komma förbi klassificeraren. Pushar är inte beroende av den.
 
-Varje GitHub-token som en körning får är begränsad två gånger: till ett enda
-repo, och till vad den ansvariga medlemmen (den som frågade, annars arbetsytans
-ägare) kan göra där. Det finns ingen reservuppgift. När ingen token kan utfärdas
-förklarar kommandot som begärde den varför.
-
-Ingen API-nyckel för ärenden läggs i en sandlåda. Agenter skriver ärenden via
-Control Centers MCP-verktyg, som frågar **Skriv till ett externt
-ärendesystem**.
-
-Regeln **Använd nätverket** läses en gång, när körningen startar. En sandlådas
-nätverk är antingen på eller av, så neka stänger av det medan tillåt och fråga
-först lämnar det på; harnessens verktyg `web_fetch` och `web_search` frågar
-fortfarande vid varje anrop. Körningens handtag för inloggningsuppgifter släpps
-när den rivs ner. Token bakom dem delas per medlem och repo och går ut inom
-ungefär en timme; en medlem som loggar ut från GitHub eller lämnar arbetsytan tar
-på en gång bort alla token som utfärdats för medlemmens räkning.
+Ingen API-nyckel till ett ärendesystem placeras i en sandlåda. Regeln **Använd nätverket** läses en gång, när körningen startar: ett nekande stänger av sandlådans nätverk, medan tillåt och fråga först lämnar det på, och den inbyggda agentens `web_fetch` och `web_search` frågar fortfarande per anrop.
 
 ## Arkiv som en agent bara kan läsa
 
 En agentkörning får bara ändra checkouten av de arkiv som personen den agerar för har [skrivbehörighet](/sv-SE/handbok/koncept/auktorisering/#ändring-av-kod-kräver-skrivbehörighet) på. Arbetsytans administratörer har den på varje länkat arkiv. En körning som ingen bett om, till exempel ett schema eller en annan automation, bedöms av samma ansvariga person som dess automationstoken är bunden till.
 
-I en yta med ett arkiv som den personen bara kan läsa kan agenten fortfarande läsa och söka i arkivet, men den kan inte ändra dess filer. Dess filverktyg nekar med ett meddelande som börjar `<repo> is read-only for this run` och säger att ändring av checkouten kräver skrivbehörighet, som personen körningen agerar för inte har, och att en arbetsytadministratör kan ge den. Inne i en sandlåda är checkouten skrivskyddad för varje process, så ett skalkommando som skriver dit misslyckas med "Operation not permitted". Det gäller även `git commit` och ett bygge eller test som skriver sin utdata inne i checkouten. Arkiv personen kan skriva till fungerar som vanligt, så administratörer, och alla med skrivåtkomst till varje arkiv i ytan, ser ingen skillnad.
+I en yta med ett arkiv som den personen bara kan läsa kan agenten fortfarande läsa och söka i arkivet, men den kan inte ändra dess filer. Dess filverktyg nekar med ett meddelande som börjar `<repo> is read-only for this run`. Inne i en sandlåda är checkouten skrivskyddad för varje process, så ett skalkommando som skriver dit misslyckas med "Operation not permitted". Det gäller även `git commit` och ett bygge eller test som skriver sin utdata inne i checkouten.
 
 Detta avgörs en gång, när körningen startar. En ändring av behörighet träder i kraft vid agentens nästa körning, och det gör även ett arkiv som läggs till ytan under en körning.
 
-Där serverägaren stängt av sandlådan blockeras bara agentens egna filverktyg och Claude Codes skrivverktyg, och skalkommandon kan fortfarande ändra checkouten. Ingenting kan pushas utan skrivbehörigheten i alla fall, eftersom varje push kontrolleras mot den. Vilka processer sandlådan begränsar på varje plattform står i [Sandlådebackends](/sv-SE/handbok/referens/sandladebackends/).
+Där serverägaren stängt av sandlådan blockeras bara agentens egna filverktyg och Claude Codes skrivverktyg, och skalkommandon kan fortfarande ändra checkouten. Ingenting kan pushas utan skrivbehörigheten i alla fall, eftersom varje push kontrolleras mot den.
 
 ## Vad sandlådan tillför och var den slutar
 
-Enumen `SandboxBackend` har tre värden — `native` (Seatbelt på macOS, bubblewrap
-på Linux och WSL2), `none` och `microvm`. Inlindningen av agentkommandon använder
-bara de två första: `microvm` är backenden med avskild VM för interaktiva
-terminaler och stationer, inte en tyst uppgradering av en `bash`-inlindning. Att
-förstå den inbyggda formen förklarar vad du vinner där en sådan kopplas på och vad
-den aldrig skulle ge dig.
+På Linux bygger `bubblewrap` en monteringsnamnrymd, så agenten ser verkligen bara det som bundits in i den. På macOS börjar Seatbelt-profilen från "allow" och skär ut nekanden, eftersom en profil som nekar allt som standard gör ett interaktivt skal oanvändbart: agenten kan fortfarande _läsa_ det mesta av värden, och dina registrerade utcheckningar skyddas av uttryckliga skriv- och namnändringsnekanden i stället för av osynlighet. Båda är isolering på namnrymdsnivå, inte en säkerhetsgräns i kärnan. När arbetet kräver en, använd en [station](/sv-SE/handbok/koncept/stationer/).
 
-`cc_server` sonderar värden en gång vid start och där en backend svarar matar den
-båda de skarvar som dispatchvägen har, eftersom transporterna inte delar någon.
-Den första (`SandboxPort`) lindar in Claude Code-CLI:n. Den andra
-(`SandboxManager`) lindar in ACP-adaptrar och den inbyggda harnessens
-`bash`-verktyg. Att bara mata den ena skulle lämna de andra startande utan
-inlindning, vilket är vad som brukade hända. Under `--sandbox off` startar de alla utan
-inlindning; på en värd utan backend startar bara ägarens körningar, också utan
-inlindning. Servern säger vilket fall du är i på sin startrad. ACP och harnessens `bash` sanerar fortfarande miljön;
-Claude Code via `NoSandboxAdapter` ärver värdmiljön.
+På alla backends:
+
+- En körning ser sin egen arbetskatalog, samtalets worktrees, sin agents konfiguration (skrivskyddad) och ytans bilagor (skrivskyddade). En annan agents katalog, serverns datakatalog, dess databaser och hemligheter går aldrig att nå.
+- Dina registrerade utcheckningar, hemlighetsfiler (`~/.ssh`, `~/.aws`, moln- och kodvärdsautentiseringsuppgifter) och skalets startfiler kan inte skrivas till.
+- En körning kan inte lägga till eller ersätta ett kommando i de mappar som servern kör program från, så globala installationer misslyckas med "Operation not permitted", medan projektlokala installationer och `npx`-liknande körningar fortsätter att fungera. Se [Serverns kommandomappar](/sv-SE/handbok/referens/sandladebackends/#serverns-kommandomappar).
+- Nätverket når bara en tillåtelselista över domäner (modellleverantörer, git-hosting, paketregister), och aldrig slutpunkter för molnmetadata.
+- På macOS körs inget under din hemkatalog utom installerade verktygskedjor, körningens egna worktrees och mappar du har godkänt, och program som en körning bygger körs från dess privata tillfälliga katalog. Första gången en agent behöver ett program från en annan mapp får du ett godkännandekort. Besluten listas under [**Inställningar → Server → Sandlåda**](/sv-SE/handbok/how-to-guider/sandladepolicyer/#granska-och-återkalla-körbarhetsbeviljanden).
+
+En blockerad åtgärd syns i körningens transkript och anger vad som försöktes och vad som blockerades. Den kommer från sandlådan, inte från en räckesregel.
 
 Den serverdrivna terminalen öppnar värdskalet bara för serverns
 [ägare](/sv-SE/handbok/koncept/auktorisering/#serverägaren). Alla andra får en
 sandlådad terminal, med en agents begränsningar, i arbetsytans egna kataloger. Bara
 personen som öppnade en terminal kan skriva i den, läsa den eller stänga den.
 
-På Linux bygger `bubblewrap` en monteringsnamnrymd, så agenten ser verkligen bara
-det som bands in i den. På macOS tillämpar `sandbox-exec` en Seatbelt-profil som
-är **tillåtande som standard** — en helt neka-som-standard-profil gör ett
-interaktivt skal obrukbart, eftersom antalet dyld-, XPC- och Mach-anrop att räkna
-upp är opraktiskt. macOS-profilen utgår därför från `(allow default)` och skär ut
-nekanden: läsningar av hemliga sökvägar, en skrivpolicy återställd till neka med
-uttryckliga tillåtanden ovanpå, unlink-blockering på varje nekad sökväg och dess
-förfäder så att en namnändring inte kan kringgå ett skrivnekande, exec-nekanden
-för alltid farliga binärer och för allt som kopierats in i en skrivbar katalog
-samt nätverk begränsat till loopback-proxyportarna plus DNS. Verktygsinstallationer under ditt hem (corepacks pnpm, nodeversionshanterare, Playwright-webbläsare, rustup, fvm, uv och liknande) förblir körbara trots den exec-spärren, så att agenter kan använda dem utan omvägar. De alltid farliga förbuden gäller fortfarande inuti dem. Varje session får också en egen privat `TMPDIR`. Det är den enda temporära katalog där agenten får köra program den har byggt eller öppna Unix-socketar.
-
-Två skydd till gäller i varje läge. En sandlåda kan inte lägga till, ersätta, ta bort
-eller byta namn på ett kommando i mapparna som servern kör program från (varje mapp på
-dess `PATH` och de vanliga verktygsmapparna per användare), så en sandlådad körning
-kan inte plantera ett program som servern senare startar utanför sandlådan. Globala
-installationer och byten av standardversion från inne i en körning misslyckas därför
-med ”Operation not permitted”, medan projektlokala installationer och `npx`-liknande
-körningar fortsätter att fungera; installera globala verktyg på servern själv och
-starta om den. Och varje hemsökväg som en sandlåda inte kan läsa kan den inte skriva
-till heller, med serverns användares skal- och sessionsstartfiler aldrig skrivbara.
-Detaljer och plattformsbegränsningar finns i
-[Serverns kommandomappar](/sv-SE/handbok/referens/sandladebackends/#serverns-kommandomappar).
-
-En körnings verktygssandlådor hör till den körningen och frigörs när den tar slut.
-Språkservrar startar på nytt med varje sandlådad körning. En felsökningssession
-behåller sin sandlåda över turerna tills sessionen tar slut, under högst 30 minuter.
-
-Den praktiska konsekvensen: på Linux är agentens vy av filsystemet snävare; på
-macOS kan agenten fortfarande _läsa_ det mesta av värden, och dina registrerade
-utcheckningar skyddas av uttryckliga skriv- och namnändringsnekanden i stället för
-av osynlighet. Båda är isolering på namnrymdsnivå, inte en säkerhetsgräns i
-kärnan — backendarna säger det själva i sina egna förmågsanteckningar.
-
-Bind-monteringsuppsättningen är där gränsen mellan agenter dras. Overlay-dispatch
-(Claude Code och ACP) monterar upp till fyra sökvägar, lösta per körning: agentens
-overlay-arbetskatalog läs-och-skriv, agentens konfigurationskatalog skrivskyddad,
-samtalets delade `repos/`-katalog läs-och-skriv när den finns och ytans
-bilagekatalog skrivskyddad när den finns. En systeragents katalog monteras aldrig.
-Harnessens `bash`-inlindning är snävare: den bind-monterar bara körningens
-arbetskatalog. Det är samma form som harnessens sökvägskontroll i processen
-framtvingar i mjukvara, så de två stämmer överens — men bara sökvägskontrollen
-täcker harnessens egna filverktyg, som aldrig når en monteringsnamnrymd över huvud
-taget.
-
-Dina registrerade utcheckningar ansluter till skrivförbudsuppsättningen ovanpå
-det, i varje läge och på alla tre inlindade vägar (Claude Code, ACP, harnessens
-`bash`), och varje regel skrivs ut i både sin bokstavliga och sin
-symlänksupplösta stavning. Den andra stavningen är inte en finess: kärnan matchar
-en nekanderegel mot den upplösta sökvägen, och macOS gör upplösning till det
-vanliga snarare än det exotiska fallet — `/tmp` är egentligen `/private/tmp`,
-`/var/folders/…` är egentligen `/private/var/folders/…` — så en utcheckning som
-nåddes via endera skulle ha varit skrivbar medan profilen såg ut att förbjuda det.
-
-Nätverket, under en sandlåda, är en **domän**-allowlist per session som framtvingas
-av loopback-proxyer i processen. Utgående trafik nekas som standard: med
-nätverket av startar proxyna fortfarande men deras allowlist är tom, så varje
-utgående anslutning nekas. Med det på bygger uppslagaren allowlisten från en
-kurerad baslinje — LLM-API-leverantörer, git-hostning, paketregister,
-modellkatalogen — plus GitHubs domäner, och matchar varje anslutnings målvärd
-mot den. Jokertecken fungerar (`*.example.com` matchar underdomäner, inte
-toppdomänen). En separat alltid-nekad-lista vinner över allowlisten och täcker
-molnmetadatanslutningar och telemetrimottagare. Det som _inte_ är konfigurerbart
-är listan själv: specifikationen bär ett `egressAllowlist`-fält för extra
-domäner, men inget i dispatchvägen fyller det, så i praktiken får varje körning
-baslinjen plus GitHub och inget mer.
-
-Nekanden, på macOS, är observerbara: en monitor avlyssnar systemloggen efter
-Sandbox-nekanden, filtrerar bort känt brus, deduplicerar retry-stormar och lyfter
-fram var och en som en `SandboxViolation` med namn på vad som försöktes och vad som blockerades. På Linux tolkar inlindningsvägen stderr efter
-`EPERM`, `Operation not permitted` och `Permission denied` och sänder ut samma
-händelsetyp — det finns ingen systemloggavlyssning. De anländer på körningens egen
-händelseström, så ett nekat systemanrop syns i transkriptet i stället för bara i
-en logg. Telemetrin finns bara medan en inbyggd sandlåda faktiskt lindar in
-processen — på en värd utan backend finns inget att observera. Den är inte heller kopplad till räckena: en överträdelse kommer från ett nekat systemanrop, aldrig från en regeluppslagning.
-
 ## Skript i kodläge
 
-[Kodläge](/sv-SE/handbok/koncept/kodlage/)-skript är ett separat fall, och de beror inte alls på agentens sandlåda. Ett skript körs aldrig inne i servern och aldrig i agentens sandlåda. Det körs i sin egen process, `cc_codemode`, ett program som följer med servern. Programmet låser sig självt innan det läser skriptet och rapporterar vilka av låsningens steg som trädde i kraft. Servern skickar bara skriptet när låsningen är komplett.
+Skript i [kodläget](/sv-SE/handbok/koncept/kodlage/#hur-skript-begränsas) är inte alls beroende av agentens sandlåda: var och en körs i sin egen process, `cc_codemode`, som låser sig själv innan den läser skriptet.
 
 | Värd | Vad köraren tillämpar på sig själv |
 | --- | --- |
@@ -336,31 +141,11 @@ processen — på en värd utan backend finns inget att observera. Den är inte 
 | macOS | En sandlådeprofil som nekar allt som inte uttryckligen tillåts och som också nekar processinformation, kontroller av om filer finns, system- och hårdvaruinformation samt närliggande kärnanrop; inga core dumps, inga filskrivningar och en hård gräns för processortid. |
 | Windows | Ett nytt AppContainer för varje skript, i ett jobb som tillåter en process, 3 GiB minne och inget användargränssnitt, med dynamisk kod, barnprocesser och win32k-anrop avstängda. **Ännu inte körd på Windows.** |
 
-Köraren startar utan miljövariabler, utan öppna filer utöver sin indata och utdata och utan några autentiseringsuppgifter. Det enda den kan göra utanför sitt eget minne är att be servern köra ett verktyg, och servern kör anropet genom samma lägesfilter, [räcken](/sv-SE/handbok/koncept/racken/) och godkännanden som ett direkt anrop.
-
-Servern kontrollerar allt detta när den startar: den kör körarens självtest, som tillämpar låsningen, försöker läsa och skapa filer, öppna en nätverksanslutning och starta en process (och mer på varje system), och kör riktiga skript under den. Om något inte nekas kör servern inga skript på den maskinen: ingen körning får `repl`, och servern säger varför både vid start och på inställningssidan för kodläget. En körare som inte är ett release-bygge nekas på samma sätt. Det finns ingen svagare reservlösning.
-
-Körningen rapporterar också var i skriptet varje anrop gjordes, så att konversationen kan visa skriptets struktur. Servern kontrollerar den positionen mot skriptet och använder den bara för visning: den avgör aldrig om ett anrop är tillåtet, och den finns inte i räckenas granskningslogg.
-
 Vad detta inte täcker: ett skript kan fortfarande göra allt som körningens verktyg tillåter, eftersom dess verktygsanrop är riktiga verktygsanrop. På macOS kan det fortfarande ta reda på om ett processid finns. Ett fel i JavaScript-motorn eller i kärnan innesluts av låsningen, men utesluts inte av den.
 
 ## Bekräftelser kommer från räckena, inte sandlådan
 
-Sandlådan har ingen godkännandeväg. Den startar, kör, sänder ut händelser och rivs
-ner; det finns ingenstans i den för en människa att svara på en fråga. När du ser
-en bekräftelse i en yta — godkänn den här pushen, godkänn den här borttagningen —
-restes den av räcken-motorn (eller harnessens kommandopolicy) _innan_ åtgärden ens
-nådde körtiden.
-
-Den här ordningen är avsiktlig. Ett godkännande som skedde efter systemanropet
-skulle vara en revisionspost, inte en grind. Det är också därför
-fail-closed-regeln bor i räckena: utan ansluten godkännare fattas beslutet innan
-något körs, och det är ett nekande.
-
-## Diagnostik
-
-[Felsök en agent](/sv-SE/handbok/how-to-guider/felsok-agent/) är den enda platsen
-som anger vad som kan kontrolleras för hand.
+Sandlådan har ingen godkännandeväg. När du ser en bekräftelse i en yta (godkänn den här pushen, godkänn den här borttagningen) togs den upp av räcken-motorn eller kommandopolicyn _innan_ åtgärden nådde körtiden. Det är också därför en fråga utan ansluten godkännare är ett nekande: beslutet fattas innan något körs.
 
 ## Relaterade koncept
 
@@ -373,5 +158,5 @@ som anger vad som kan kontrolleras för hand.
 
 ## Relaterade guider
 
-- [Konfigurera sandlådepolicyer](/sv-SE/handbok/how-to-guider/sandladepolicyer/): åtgärdsregler, pushverkställighet och filsystemshållning
+- [Konfigurera sandlådepolicyer](/sv-SE/handbok/how-to-guider/sandladepolicyer/): kontrollera om körningar är i sandlåda och granska behörigheter för körbara program
 - [Felsök en agent](/sv-SE/handbok/how-to-guider/felsok-agent/): vad diagnoskontrollerna täcker

@@ -1,8 +1,8 @@
 ---
 title: Pipeline’lar ve otomasyon
-description: Pipeline’ların zamanlamayı işten neden ayırdığı, bir çalıştırmayı gerçekte neyin başlattığı ve yerleşik şablonlardan hangilerinin kutudan çıktığı gibi çalışır durumda olduğu.
+description: Pipeline'ların zamanlamayı işten neden ayırdığı, neyin birini başlattığı, ajanlarının nerede çalıştığı ve hangi yerleşik pipeline'ların kutudan çıkar çıkmaz hazır olduğu.
 slug: tr-TR/kilavuz/kavramlar/pipelinelar
-sourceHash: 7dbf33c34398c6e55e8d706db7822a8a8d165756
+sourceHash: a575d482a5aab7ed922975f5936c12e1adbaf5ae
 ---
 
 Pipeline’lar Control Center’ın deterministik yarısıdır. Neyin söyleneceğine bir
@@ -16,181 +16,59 @@ yerden devam edebilir ve maliyeti hesaplanır.
 sırayla ya da paralel olarak eşgüdümlemek ve bir insan orada yokken olan bir
 şeye tepki vermek.
 
-## Şablonlar ve çalıştırmalar
+## Pipeline'lar ve çalıştırmalar
 
-Bir **şablon** (`PipelineDefinition`) bildirimsel DAG’dır: adımlar, bildirilen
-girdiler ve yapılandırma. Çalışma alanının kendi veritabanında yaşar. Bir
-**çalıştırma** (`PipelineRun`) o şablonun tek bir yürütülmesidir; değiştirilebilir
-bir durum torbası, maliyet ve token toplamları ile adım başına durum taşır.
+Bir **pipeline**, çalışma alanında saklanan adımlardan, bildirilen girdilerden ve yapılandırmadan oluşan grafiktir. Bir **çalıştırma** ise bunun kendi durumu, maliyeti ve adım başına durumu olan tek bir yürütmesidir. Çalıştırmalar sunucu yeniden başlatıldıktan sonra da sürer ve kaldıkları yerden devam eder.
 
-Bir şablonun birçok çalıştırması olur. Çalıştırmalar yeniden başlatmaya dayanır:
-motor, uçuştaki çalıştırmaları yeniden yükler ve kaldıkları yerden devam ettirir.
-
-İki koruma mekanizması, bir adımı sürdürmek yerine bilinçli olarak tüm
-çalıştırmayı başarısız kılar; çünkü sürdürmek durdurmaktan daha kötü olurdu:
-
-- `suspendedStepTimeout` süresinden (varsayılan olarak 24 saat) daha uzun süredir
-  `suspended` olan bir adım, hiçbir zaman terminal duruma ulaşmayacak biletleri
-  bekliyor demektir; bu yüzden çalıştırmayı serbest bırakmak için başarısız
-  kılınır. Muafiyet `extras['awaitApproval'] ==
-  true`’dur — bu, `orchestration.awaitApproval` kısmi onay kapısıdır.
-  `human.gate` muaf değildir.
-- `extras: {'idempotent': false}` olarak bildirilmiş ve sunucu durduğunda
-  uçuşta olan bir adım, yan etkisini (bir çalışma alanı yedeği, bir çalışma ağacı
-  temizliği) çoktan uygulamış olabilir. Yeniden çalıştırmak iki kez uygulamaya yol
-  açabilir; bu yüzden motor onu başarısız kılar ve yeniden denemeyi size bırakır.
+Çalıştırmayı devam ettirmek yerine başarısızlığa uğratan iki güvence vardır, çünkü devam ettirmek durdurmaktan daha kötü olurdu: 24 saatten uzun süre askıya alınmış bir adım (bir orkestrasyonun onay kapısı ya da bir hedefi izleyen bir adım daha uzun bekleyebilir) ve sunucu durduğunda çalışmakta olan, örneğin bir yedekleme gibi idempotent olmayan olarak işaretlenmiş bir adım. Yeniden çalıştırmak yan etkisini iki kez uygulayabileceğinden yeniden deneme kararı sizindir.
 
 ## Tür zamanlar, gövde çalışır
 
-Bir adımın birbirinden bağımsız iki parçası vardır ve bunları ayrı tutmak,
-motorun küçük kalmasını sağlayan şeydir.
+Bir adımın iki parçası vardır. **Türü**, motorun onu önceki adımlara göre _ne zaman_ çalıştırabileceğini söyler: hepsi tamamlandıktan sonra, hepsi herhangi bir durumda bittikten sonra ya da bir yönlendiricinin seçtiği tek bir dal olarak. **Gövdesi** ise _iş_tir: bir ajanı çalıştırmak, bir betik yürütmek, bir yorum göndermek. Kütüphanedeki birçok düğüm, farklı ön ayarlarla aynı gövdeyi paylaşır. Her iki kataloğu da görmek için bkz. [Pipeline adımları](/tr-TR/kilavuz/referans/pipeline-adimlari/).
 
-**Tür** (`StepKind`), motora bir adımın üst adımlarına göre _ne zaman_
-çalıştırılabilir hale geldiğini söyler — zamanlayıcının bilmesi gereken tek şey
-budur. Altı tür vardır: `trigger`, `listen`, `join`, `router`, `forEach` ve
-`terminal`. **Gövde** (`bodyKey`) ise adımın zamanlandıktan sonra yaptığı
-_iştir_. Gövdeler, sunucu başlangıcında anahtarla kaydedilen closure’lardır;
-böylece farklı türlerdeki birçok adım tek bir gövdeyi paylaşabilir: örneğin,
-hepsi `conversation.promptAgent` çalıştıran birkaç `listen` adımı.
+## Ajanların çalıştığı yer
 
-Zamanlama semantiği altı türde yaşadığı için, davranış kataloğu kimse
-zamanlayıcıya dokunmadan büyüyebilir. Türlerin, gövdelerin ve bunların
-yapılandırmasının tam kataloğu için [Pipeline adımları](/tr-TR/kilavuz/referans/pipeline-adimlari/)
-sayfasına bakın.
+Ajan adımları kendi konuşmalarını asla açmaz. Bir **Konuşmayı aç** adımı çalıştırma için tek bir alan açar; bu alan, kontrol ettiği depolarla birlikte gelir ve sonrasındaki ajan adımları bu odaya katılır. Her ajan adımı orada kendi adlandırılmış konuşmasında çalışır (aynı adı taşıyan adımlar bir konuşmayı paylaşır); böylece bir inceleyici dağıtımı tek bir çalışma kopyasını paylaşır, ama her biri okunabilir bir konu dizisini korur. Bir adım bunun yerine var olan bir alanı da gösterebilir.
 
-Kayıt defteri tasarımının iki sonucu, bir şablonu elle yazmadan önce bilmeye
-değer:
-
-- `bodyKey`’i kayıtlı olmayan bir adım, **şablon yüklenirken uyarı** üretir ve
-  ardından hiç çalışmaz. Çalışma zamanında yüksek sesle başarısız olan bir şey
-  yoktur. `trigger` ve `terminal` adımları bu uyarıdan muaftır: tetikleyici yine
-  de hiçbir şey yapmayan `pipeline.trigger` gövdesini çalıştırır, böylece alt
-  dinleyiciler tetiklenir; bir `terminal` adımının gövdesi yoktur ve zamanlayıcı
-  için bir nöbetçidir.
-- Bir düğümün `extras` haritasındaki anahtarlar **tam eşleşmelidir, aksi halde
-  sessizce yok sayılır**. Bir ajan adımının işini mevcut bir konuşmaya yalnızca
-  `extras['spaceId']` yerleştirir. `extras['mode']` (`chat` / `plan` / `review`),
-  odayı *açan* düğümde okunur (`messaging.createSpace`, varsayılan `review`) —
-  sonraki bir ajan adımı, katıldığı bir konuşmanın izinlerini yeniden veremez.
-  İki anahtarın başka herhangi bir yazımı yok sayılır.
+Odanın modu, bir adım kendisininkini belirtmediği sürece içindeki her konuşmaya uygulanır: yazan bir adımın yanında bir araştırma adımı salt okunur kalabilir.
 
 ## Durum ve veri akışı
 
-Adımlar birbirini çağırmaz. Çalıştırma üzerindeki paylaşılan bir durum
-torbasından okurlar ve oraya yazarlar: bir adım girdilerini anahtarla okur,
-yürütür ve çıktısını kendi `outputKey`’i altına geri yazar. Paralel dallar aynı
-anahtarı hedeflediğinde bir `StateReducer` eşzamanlı yazmaları birleştirir, bir
-`TemplateRenderer` da istemlerdeki ve betiklerdeki `{{...}}` yer tutucularını
-aynı durumdan doldurur.
+Adımlar birbirini çağırmaz. Çalıştırma üzerindeki paylaşılan bir durum torbasından okurlar ve oraya yazarlar: bir adım girdilerini anahtarla okur, yürütür ve çıktısını kendi çıktı anahtarı altına geri yazar. Paralel dallar aynı anahtara yazdığında, adımın birleştiricisi bu yazmaları birleştirir ve istemlerdeki ile betiklerdeki `{{...}}` yer tutucuları aynı durumdan doldurulur.
 
 Bir pipeline’ın sonradan incelenebilir olmasının nedeni budur — durum torbası,
 çalıştırmanın tüm hikâyesidir.
 
 ## Bir çalıştırmayı ne başlatır
 
-`PipelineTrigger` satırları, bir şablonun ne zaman kendiliğinden başlayacağını
-bildirir. Dört tür vardır:
+Bir pipeline elle başlar (bir **Elle çalıştırma** tetikleyicisi onu çalıştırma sayfasına koyar), bir zamanlamayla, gelen bir webhook ile ya da birleştirilmiş bir pull request ya da atanmış bir bilet gibi 24 [alan olayından](/tr-TR/kilavuz/referans/alan-olaylari/) birinin gerçekleşmesiyle başlar. Her tetikleyici kendi başlangıç düğümüdür; bu yüzden elle yapılan bir çalıştırma ile zamanlanmış olan, aynı işe farklı yollardan girebilir.
 
-| Tetikleyici       | Şu durumda bir çalıştırma başlatır                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Alan olayı**    | Eşleşen bir [alan olayı](/tr-TR/kilavuz/kavramlar/alan-olaylari/) tetiklenir — örneğin `PullRequestPublished` ya da `TicketAssigned` |
-| **Zamanlama**     | Bir cron/aralık ifadesinin zamanı gelir                                                                                   |
-| **Manuel**        | Elle çalıştırırsınız; şablonu çalıştırma seçicisine koyan şey, etkin bir manuel tetikleyicinin varlığıdır                 |
-| **Webhook**       | Harici bir sistem, sunucunun HTTP portundaki `/webhooks/<token>` adresine POST gönderir                                   |
+Bir zamanlama, webhook ya da olay tarafından başlatılan bir çalıştırmanın arkasında kimse yoktur; bu yüzden bir kişi adına değil, çalışma alanı adına hareket eder. Bu nedenle böyle bir tetikleyiciyi açmak için bir çalışma alanı yöneticisi gerekir; yalnızca yönlendiren, bir kişiyi bekleyen, ileti ya da bildirim gönderen veya kodu dizinleyen adımlara ulaşmadığı sürece.
 
-Olay tetikleyicileri kapalı bir kümedir: dağıtıcı 16 olay türü bilir ve bunlar
-seçicide sunulur (`EventPayloadMapper.knownEventTypes`); bunların dışında hiçbir
-şey bir pipeline başlatamaz. Bu 16 türden on dördünün bir yük eşlemesi vardır.
-İkisinin — `TicketCreated` ve `TicketStatusChanged` — hiç yoktur; dolayısıyla bu
-ikisinden birine kurulan bir tetikleyici etkin bekler ve hiç tetiklenmez. Tam
-liste için [Alan olayları](/tr-TR/kilavuz/kavramlar/alan-olaylari/) sayfasına
-bakın.
+Pipeline'lar GitHub'a yalnızca sunucudan yazar: **PR yorumu gönder** adımı yorum yazar; bir ajan adımı ise çalıştırmasının ağ geçidi üzerinden push yapar ve pull request açar. Bir betik adımının GitHub belirteci yalnızca okuma yapar. Hiçbir adım birleştirmez; bunu bir kişi yapar. Control Center Connect üzerinde, **Bilet atandı** ile tetiklenen `ticket_to_pr` gibi kimsenin başlatmadığı bir çalıştırma push yapamaz ya da pull request açamaz.
 
-Webhook token’ı aynı zamanda HMAC gizli anahtarıdır: isteğin
-`X-Hub-Signature-256: sha256=<hex>` başlığı `HMAC-SHA256(body, token)` ile
-doğrulanır, doğrulanmayan teslimatlar reddedilir ve yeniden oynatılamaz,
-yinelenenler `dedupe_key` ile elenir. Tetikleyici satırları (çalışma alanı, olay
-türü, şablon) üzerinde benzersiz olduğundan, bir şablon en fazla bir webhook
-tetikleyicisi ve her alan olayı türü için bir tetikleyici tutabilir.
+## Yerleşik pipeline'lar
 
-Yerleşik şablonlar **manuel ve olay tetikleyicilerini etkin** olarak tohumlar;
-**zamanlanmış tetikleyiciler ise devre dışı tohumlanır**, böylece düzenli bir
-tarama her zaman isteğe bağlıdır.
+Her çalışma alanı on dört yerleşik pipeline ile gelir. Bunlar salt okunurdur: birini değiştirmek için kopyalayın ve kopyayı düzenleyin. Tetikleyicilerini açıp kapatmak, yeniden zamanlamak ya da filtrelemek sizin işinizdir; bu seçimler güncellemelerde korunur.
 
-## Devre dışı gelen şablonlar
+- Her zaman açık, kapatılamaz: **PR incelemesi** (`pr_review`), **Toplantı özetleme** (`meeting_summary`), **Kodu dizinleme** (`index_code`), **Eski çalışma ağacı temizliği** (`pr_merged_cleanup`, günlük ve bir alan silindiğinde) ve **Beceri analizi** (`skill_analysis`).
+- Varsayılan olarak açık: **Çalışma alanı yedeği** (`workspace_backup`, haftalık).
+- Siz açana kadar kapalı: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` ve `pr_digest`.
 
-Her çalışma alanına on üç pipeline şablonu tohumlanır ve **bunlardan sekizi devre
-dışı gelir**: `external_pr_welcome`, `cross_review`, `ticket_to_pr`,
-`pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` ve `pr_digest`.
-
-İnsanları şaşırtan kısım burasıdır. Bunların tetikleyicileri _etkin_ olarak
-tohumlanır, ama `PipelineEngine.start` devre dışı bir şablonu reddeder ve null
-döndürür — böylece tetikleyici boşluğa ateş eder ve hiçbir çalıştırma görünmez.
-**Anahtar, tetikleyici değil şablondur.** Bu sekizinden herhangi birinin bir şey
-yapmasını beklemeden önce Ayarlar → Çalışma alanı → Pipeline şablonları’ndan
-etkinleştirin.
-
-Bir çalışma alanını yeniden tohumlamak, seçtiğiniz her şeyi korur: `isEnabled`
-ayarınız ve mevcut tetikleyici satırlarınız varlığını sürdürür. Tam olarak bir
-bilinçli istisna vardır — `pr_merged_cleanup`’ın günlük zamanlaması, daha önce
-kapalı olsa bile zorla etkinleştirilir; çünkü bu bir çöp toplamadır. O olmadan
-çalışma ağacı satırları, kod grafiği bölümleri ve yazarken kopyalama kopyaları
-birikir ve bu hiçbir zaman kullanıcı tercihi olarak düşünülmemişti.
-
-Bilmeye değer bir asimetri daha: `pr_review` yerleşiği artık bilinçli olarak
-GitHub’a gönderi yapmaz. Bir incelemeyi yayımlamak ayrı ve kullanıcı onayına
-bağlı bir adımdır; doğrudan gönderi yapan bir pipeline iki kez yayımlardı.
-`cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate` ve `external_pr_welcome`
-ise çalıştıklarında hâlâ GitHub’a yorum gönderir.
-
-Bu yorumu sunucu gönderir; **PR yorumu gönder** adımı (`prReview.comment`) üzerinden,
-asla bir kabuk betiğinden: bir pipeline’ın kabuk adımları ve ajanların sandbox’ları
-yalnızca okuyabilen bir GitHub token’ı taşır. Aynı kural geri kalanı da biçimlendirir:
-
-- `external_pr_welcome` karşılamasını bu adımın `message` alanı olarak gönderir.
-- `ticket_to_pr`, kodlayıcı ajanın `agent/<ticket_id>` dalını (çalıştırma geçidi üzerinden)
-  göndermesini ve taslak PR’ı `open_pull_request` ile açmasını sağlar; bunu çalıştırmayı
-  başlatan kişinin GitHub oturumuyla, kimse başlatmadıysa bot olarak yapar. İkisi de
-  çalışma alanının **Uzak depoya push et** ve **Pull request aç** kurallarına tabidir.
-  Control Center Connect üzerinde, `TicketAssigned` ile tetiklenen gibi kimsenin
-  istemediği bir çalıştırma push edemez ya da PR açamaz: paylaşılan uygulamanın botu
-  yalnızca okur ve yorum yapar.
-- `pre_merge_gate` asla birleştirmez. Kapısında onaylamak, PR’ın bir bakımcının
-  birleştirmeye hazır olduğunu; reddetmek ise değişiklik istendiğini yayımlar.
-  Birleştirmeyi bir kişi PR sayfasından yapar.
-
-## Motorun bildikleri
-
-`PipelineEngine` çalıştırma kaydını oluşturur, çalıştırmanın olay türüyle
-eşleşen başlangıç düğümünü zamanlar ve ardından DAG’da ilerler: adımlar
-tamamlandıkça alt tetikleyicileri değerlendirir, router dallarını çözer,
-join’leri bekler, yeniden deneme politikalarını ve başarısızlıkta devamı
-uygular; her adımda durumu, maliyeti ve hataları kalıcı hale getirir. Başka bir
-başlangıçtan çıkan kenarlar o çalıştırma için yok sayılır; böylece bir zamanlama
-ateşlemesi, yalnızca manuel başlatmaya özgü bir koşulu beklemez.
-
-Bilmediği şey ise biletleme, gönderim, GitHub veya mesajlaşmaya dair herhangi bir
-şeydir. Tek genişleme dikişi `PipelineBodyRegistry`’dir. Oraya kayıtlı gövdeler,
-`AgentDispatchPort`, `MessagingPort` ve kardeşlerini tutan şeylerdir —
-pipeline’lara bir yetenek eklemenin neden hiçbir zaman zamanlayıcıyı değiştirmek
-anlamına gelmediğinin nedeni de budur.
+**Anahtar, tetikleyici değil pipeline'dır.** Bu sekizin tetikleyicileri zaten etkindir; ancak devre dışı bir pipeline her başlatmayı reddeder, bu yüzden **Ayarlar → Çalışma alanı → Pipeline'lar** bölümünde pipeline'ı açana kadar hiçbir şey çalışmaz. Bu pipeline'lardaki zamanlanmış tetikleyiciler de kapalı gelir.
 
 ## Hata işleme
 
-Başarısız olan bir adım, hata mesajını kaydeder ve `failed` durumuna geçer. Adım
-`continueOnFail` bildiriyorsa alt adımlar ilerler ve hata çalıştırma durumunda
-saklanır; aksi halde çalıştırma başarısız olur. Bir `StepRetryPolicy`’ye sahip
-adım, bu ikisinden biri uygulanmadan önce doğrusal veya üstel artan beklemeyle
-yeniden denenir.
+Başarısız bir adım hata mesajını kaydeder ve `failed` durumuna geçer. Adım `continueOnFail` bildiriyorsa alt adımlar devam eder ve hata çalıştırma durumunda saklanır; aksi halde çalıştırma başarısız olur. Yeniden deneme ilkesi olan bir adım, bu iki durumdan biri uygulanmadan önce doğrusal ya da üstel artan bekleyişle önce yeniden denenir.
 
 ## Ayrıca bkz.
 
-- [Alan olayları](/tr-TR/kilavuz/kavramlar/alan-olaylari/): bir olay tetikleyicisinin neyi dinlediği
+- [Alan olayları](/tr-TR/kilavuz/referans/alan-olaylari/): bir olay tetikleyicisinin neyi dinlediği
 - [Orkestrasyon](/tr-TR/kilavuz/kavramlar/orkestrasyon/): onayladığınız ve bu pipeline’lardan birine derlenen bir plan
 - [Biletler ve devretme](/tr-TR/kilavuz/kavramlar/biletler/): pipeline adımlarının oluşturduğu ve tamamladığı şeyler
 - [Pipeline adımları](/tr-TR/kilavuz/referans/pipeline-adimlari/): türlerin, gövdelerin ve yapılandırmanın tam kataloğu
 - [İlk pipeline’ınızı oluşturun](/tr-TR/kilavuz/ogreticiler/ilk-pipeline/)
-- [Bir pipeline şablonu oluşturun](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/)
+- [Bir pipeline oluşturun](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/)
 - [Bir pipeline’ı elle çalıştırın](/tr-TR/kilavuz/nasil-yapilir/pipeline-calistirma/)
 - [Pipeline çalıştırmalarını izleyin](/tr-TR/kilavuz/nasil-yapilir/pipeline-izleme/)
 - [Pipeline tetikleyicilerini kurun](/tr-TR/kilavuz/nasil-yapilir/pipeline-tetikleyicileri/)

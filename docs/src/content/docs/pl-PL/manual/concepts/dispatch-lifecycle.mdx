@@ -2,153 +2,55 @@
 title: Cykl życia wysyłania agentów
 description: Co dzieje się między nadejściem wiadomości a zamknięciem dziennika uruchomienia — składanie promptu, drzewa robocze, tożsamość, co ogranicza uruchomienie i jak jego wynik jest zapisywany rzetelnie.
 slug: pl-PL/podrecznik/koncepcje/cykl-zycia-wysylania
-sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
+sourceHash: 39173002a1890cc2063bac8f2dbc258a6eaab2a3
 ---
 
 ## Czym jest wysłanie
 
 Wysłanie to jedno uruchomienie jednego agenta, w jednej rozmowie, na jednym adapterze. Wszystko, co się z nim wiąże, dzieje się na `cc_server`: klient wysyła wiadomość, a potem obserwuje, jak napływają zdarzenia. Żaden klient nie ma własnej ścieżki wysyłania.
 
-Każde uruchomienie niesie **kontekst wybudzenia**, który mówi _dlaczego_ agent się budzi. Uruchomienie, które zaczynasz, wysyłając wiadomość, to `userMessage`; każde uruchomienie, które serwer zaczyna sam, zaczyna się jako trwałe **wybudzenie** w kolejce obszaru roboczego i niesie powód wybudzenia (zob. [Harmonogramy i wybudzenia](/pl-PL/podrecznik/poradniki/harmonogramy-i-wybudzenia/)):
-
-| Powód wybudzenia | Wyzwalacz                                                    |
-| -------------------- | ------- |
-| `userMessage`    | Ktoś wysłał wiadomość w przestrzeni                          |
-| `assignment`     | Zgłoszenie zostało przypisane do agenta                      |
-| `pipelineStep`   | Krok potoku je wysłał                                        |
-| `childCompleted` | Zdelegowane lub podrzędne zgłoszenie zostało ukończone albo zakończyło się uruchomienie członka zespołu |
-| `schedule` | Uruchomił się harmonogram lub pętla |
-| `watch` | Coś, na co nasłuchuje obserwacja, się wydarzyło (sprawdzenia pull requestu, recenzja, środowisko, zgłoszenie, uruchomienie potoku) |
-| `goalContinuation` | Następny segment celu |
-| `goalVerification` | Sprawdzenia lub recenzja celu uznały, że cel nie jest jeszcze gotowy |
-| `goalReview` | Tylko do odczytu recenzja twierdzenia celu, że jest gotowy |
-| `peerMessage` | Inny agent wysłał mu wiadomość lub pytanie, został @-wspomniany albo jest kontrolerem przestrzeni |
-| `peerReply`      | Odpowiedź na pytanie, które zadał innemu agentowi            |
-| `limitReset` | Limit użycia dostawcy, na którym się zatrzymał, został zresetowany |
-| `improvementReview` | Recenzja po zweryfikowanym celu albo `/refine` |
-| `recovery` | Praca, którą przerwał restart serwera lub awaria |
-
-Wybudzenie trafia do żywego uruchomienia agenta w tej rozmowie, gdy uruchomienie przyjmuje dane wejściowe i działa w imieniu tej samej osoby; w przeciwnym razie czeka, aż to uruchomienie się zakończy, i zaczyna własne. Polecenia slash są odczytywane tylko w wiadomości wpisanej przez osobę; w każdym innym uruchomieniu ten sam tekst jest zwykłą wiadomością.
-
-Kontekst wybudzenia niesie identyfikatory związane z powodem — zgłoszenie, przestrzeń, wiadomość, uruchomienie potoku — i są one wstrzykiwane do środowiska i promptu agenta.
+Każde uruchomienie niesie **kontekst wybudzenia**, który mówi _dlaczego_ agent został wybudzony.
 
 ## Składanie promptu
 
-Prompt jest budowany warstwami, z których każda jest oznaczoną sekcją:
+Prompt składa się z oznaczonych warstw: tożsamość agenta i jego obszar roboczy, katalog narzędzi, jego prompt systemowy, persona, opis zespołu i umiejętności, kontrakt dla bieżącego trybu, powód wybudzenia i kto o nim wspomniał, odzyskana pamięć oraz ostatnia historia jego własnej rozmowy (nigdy inna rozmowa w tej samej przestrzeni).
 
-- **Tożsamość** — własny identyfikator agenta, jego nazwa i identyfikator obszaru roboczego, wraz z wyraźnym poleceniem przekazania tych dokładnych UUID-ów narzędziom działającym w zakresie obszaru roboczego. Obszar roboczy jest nierozerwalnie związany z agentem, więc jest obecny zawsze.
-- **Katalog narzędzi i protokoły zasobów**, a następnie **układ obszaru roboczego**.
-- **Nadpisanie promptu systemowego**, jeśli agent je ma, a następnie **persona** (parametryzowana rolą) i **brief zespołu**.
-- **Skille** — nazwy przypisane do agenta.
-- **Kontrakt wykonania i procedura** dla bieżącego trybu.
-- **Kontekst wybudzenia** i **kontekst wzmianki**: kto wezwał agenta i skład wokół niego.
-- **Blok trybu** — generowany z profilu możliwości trybu _oraz jego zmaterializowanej listy narzędzi_, dzięki czemu prompt nigdy nie wymieni narzędzia, którego uruchomienie w rzeczywistości nie ma.
-- **Kontekst pamięci** — fakty pobrane na potrzeby zadania.
-- **Kontekst rozmowy** — niedawna historia rozmowy samego uruchomienia, nigdy inna rozmowa w tej samej przestrzeni, ograniczona do 50 000 znaków dosłownego okna niezależnie od skonfigurowanego rozmiaru kontekstu agenta. Starsza historia nie jest odcinana: agent pobiera ją na żądanie za pomocą `get_messages`, a starsze wiadomości istotne semantycznie wciąż się pojawiają.
-
-:::note[Polecenia slash są parsowane z surowego tekstu użytkownika]
-Warstwowy prompt zaczyna się od bloku kontekstu, więc nie zaczyna się od ukośnika. Polecenia są parsowane dosłownie z wiadomości użytkownika, a następnie wycinane z końca warstwowego promptu, aby każda warstwa kontekstu przetrwała.
-:::
-
-Polecenia są obsługiwane w dwóch miejscach. `/todo` i `/compact` są przechwytywane w polu tworzenia wiadomości i celowo nigdy nie są zapisywane jako wiadomości ani wysyłane do agenta — zapisanie `/compact` przesunęłoby punkt kompakcji o turę wstecz i zanieczyściło transkrypt. `/plan` jest obsługiwane w obu: pole tworzenia wiadomości przełącza tryb rozmowy, co sprawia, że powierzchnia narzędzi, preset guardrailów i prompt są spójne w tej turze i w każdej następnej. `/goal`, `/loop` i `/skill:<name>` są obsługiwane wewnątrz samego uruchomienia i tylko we wbudowanym harnessie — `/goal` i `/loop` rozpoczynają autonomiczną pracę z budżetem kosztów, a nazwa z prefiksem `skill:` jest wyszukiwana jako skill, którego treść `SKILL.md` staje się dyrektywą tury. Przestrzeń nazw odróżnia oba słowniki: do skilla można dotrzeć tylko jako `/skill:<name>`, więc polecenie wbudowane nigdy nie przesłania skilla o nazwie `plan` lub `compact`. Nierozpoznana nazwa po prostu przechodzi dalej jako zwykły tekst.
+Okno rozmowy jest ograniczone do 50 000 znaków, niezależnie od rozmiaru kontekstu agenta. Aby zobaczyć każdą warstwę żywego okna kontekstu i to, ile kosztuje, wpisz `/context` w rozmowie.
 
 ## Przygotowanie drzew roboczych
 
-Zanim cokolwiek zostanie uruchomione, rozmowa otrzymuje własny katalog główny roboczy, a pod nim odizolowane drzewo robocze z kopiowaniem przy zapisie dla każdego repozytorium. Domyślnie obejmuje to każde repozytorium powiązane z obszarem roboczym; przestrzeń PR — albo przestrzeń utworzona z jawnym wyborem — przygotowuje tylko repozytoria z listy dozwolonych, a rozmowa recenzująca PR przypina swoje jedyne repozytorium do referencji head pull requesta, podczas gdy pozostałe pozostają na swojej domyślnej gałęzi. Kopia źródłowa nigdy nie jest modyfikowana, a cały katalog rozmowy jest odzyskiwany, gdy przestrzeń zostanie usunięta.
-
-Kopiowanie przy zapisie to **jedyna** implementacja wszędzie tam, gdzie dostarczany jest `rift`, oparta na dołączonym module natywnym. System plików, który nie potrafi tworzyć reflinków — albo katalog danych na innym wolumenie niż repozytorium — powoduje niepowodzenie przygotowania, a nie przejście na zapas. `git worktree` to backend w systemie Windows, gdzie nie ma backendu kopiowania przy zapisie do zbudowania, i nie jest to ciche degradowanie na innych hostach. Brakujący `rift` na platformie, która go dostarcza, oznacza zepsutą instalację — serwer odmawia uruchomienia, zamiast po cichu przechodzić na zapas, bo ciche przejście na zapas ukrywa usterkę za wolniejszą ścieżką na zawsze.
+Zanim cokolwiek się uruchomi, przestrzeń dostaje odizolowane drzewo robocze copy-on-write dla każdego repozytorium, które obejmuje, a każde uruchomienie agenta pracuje we własnym katalogu z podlinkowanymi repozytoriami przestrzeni. Rozmowy jednej przestrzeni współdzielą te drzewa robocze. Źródłowa kopia nigdy nie jest dotykana, a drzewa robocze są odzyskiwane po usunięciu przestrzeni.
 
 ## Tożsamość i dane uwierzytelniające
 
-Przed startem jakiegokolwiek procesu dla każdego uruchomienia ustalane są dwie tożsamości.
-
-**Autorstwo w Gitcie.** To, kto zaczął pracę, decyduje, czyje są jej commity, zarówno w `GIT_AUTHOR_*`, jak i `GIT_COMMITTER_*`. Uruchomienie, o które poprosiła osoba, jest commitowane jako ta osoba, wyłącznie z adresem, który jej forge zweryfikował: jej adresem noreply GitHuba z logowania do GitHuba albo, na GitLabie i Bitbucket, e-mailem zgłoszonym tam przez logowanie. Samodzielnie ustawiony profil ani e-mail Git obszaru roboczego nigdy nie są używane; bez zweryfikowanego adresu uruchomienie commituje jako agent, a jego notatki mówią dlaczego. Uruchomienie, o które nikt nie prosił (harmonogram lub webhook), commituje jako agent: w GitHubie jako bot GitHub App obszaru roboczego, `<app>[bot]`, z jego adresem noreply GitHuba; bez GitHub App albo na GitLabie czy Bitbucket jako `Control Center <hi@usectrl.dev>`. Ustawienie **Dodawaj Control Center jako współautora** (albo **Uznanie współautorstwa** w obszarze roboczym) dodaje stopkę `Co-Authored-By:` dla drugiej strony: Control Center w commitach osoby, a w commitach agenta każdą osobę, która uruchomiła wyzwalacz stojący za uruchomieniem. Commity osoby są podpisywane jej własnym kluczem podpisu commitów, jeśli go utworzyła (GitHub i GitLab); commity agenta i wszystkie tagi nigdy nie są podpisywane. Push zostaje odrzucony, gdy commit wskazuje innego autora lub osobę zatwierdzającą, brakuje mu któregoś z wierszy współautorów uruchomienia albo zawiera inny wiersz współautora, ma `Signed-off-by:`, albo nie jest podpisany dokładnie tak, jak mówi tożsamość uruchomienia. Ta sama kontrola obejmuje warstwy stosu, które wypycha `stack_publish`. Własne podpisy commitów i PR tworzone przez Claude Code są zawsze wyłączone. Ustawienia środowiskowe wywołującego i adaptera nie mogą zastąpić ustalonej tożsamości; zlecone uruchomienie, którego członek nie istnieje już, zostaje zatrzymane.
-
-**Tożsamość na hoście kodu.** Dane uwierzytelniające GitHub dla uruchomienia pochodzą wyłącznie od brokera: to token dla jednego repozytorium uruchomienia, wydany z GitHub App obszaru roboczego, z własnej aplikacji serwera albo przez Control Center Connect. `actingUserId` wskazuje odpowiedzialną osobę (zlecającego, dopóki jest członkiem, a w przeciwnym razie właściciela obszaru roboczego) i ogranicza token do tego, co ta osoba może zrobić w repozytorium. Nigdy nie jest to całe przekazane logowanie członka i nie ma żadnego zapasowego wariantu: odmowa wydania tokenu zostawia uruchomienie bez tokenu, a jego notatki wyjaśniają dlaczego.
-
-**Dane uwierzytelniające dostawcy modeli** są ustalane w stałej kolejności i ta kolejność ma znaczenie:
-
-1. nadpisanie w środowisku dla danego adaptera,
-2. środowisko wywołującego,
-3. magazyn danych uwierzytelniających serwera (odświeżający token OAuth, jeśli zbliża się jego wygaśnięcie),
-4. środowisko procesu.
-
-Ponieważ nadpisanie dla danego adaptera jest pierwsze, po cichu wygrywa z kontem dostawcy podłączonym w aplikacji. Jeśli uruchomienie rozlicza się na niewłaściwym koncie, to nadpisanie jest pierwszym miejscem, w którym warto zajrzeć. Dane uwierzytelniające dostawców są globalne dla hosta — współdzielone przez wszystkie obszary robocze w instalacji.
-
-Token GitHub uruchomienia pochodzi od brokera danych uwierzytelniających: to token tylko do odczytu o zakresie repozytorium worktree. Push przechodzi przez bramę uruchomień agentów, która przed przekazaniem go dalej pyta regułę **Push do zdalnego repozytorium**, a żaden klucz systemu zgłoszeń nie jest wstrzykiwany. Zobacz [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/).
+Praca rozpoczęta przez osobę należy do niej: uruchomienie tworzy commit jako ta osoba, używając adresu, który zweryfikował jej forge. Uruchomienie, o które nikt nie poprosił (harmonogram albo webhook), tworzy commit jako bot Control Center. Zobacz [Konfigurowanie zasługi współautora i podpisywania](/pl-PL/podrecznik/poradniki/integracja-github/#ustaw-przypisywanie-i-podpisywanie-commitów), aby poznać zasługi współautora i podpisywanie commitów.
 
 ## Start
 
-Uruchomienie startuje z drzewem roboczym jako swoim katalogiem roboczym i — w przypadku Claude Code — z wygenerowaną konfiguracją MCP, aby agent mógł dotrzeć do powierzchni narzędzi Control Center. ACP i `bash` harnessu otrzymują oczyszczone środowisko; Claude Code przez `NoSandboxAdapter` dziedziczy środowisko hosta.
-
-:::note[Sandbox systemu operacyjnego otacza uruchomienie tylko tam, gdzie host ma backend]
-`cc_server` sonduje host raz przy starcie i, gdy backend jest dostępny, otacza nim procesy agentów — Seatbelt w systemie macOS, bubblewrap w systemach Linux i WSL2. Oba szwy wysyłania są otaczane, bo nie dzielą jednego: CLI Claude Code przechodzi przez port sandboxa; adaptery ACP i narzędzie `bash` wbudowanego harnessu przechodzą przez menedżera sandboxa. To także on stosuje ścieżki chronione uruchomienia: zarejestrowane kopie repozytoriów mają wewnątrz sandboxa zakaz zapisu, w każdym trybie.
-
-Tam, gdzie nie ma backendu, uruchomienie startuje tylko wtedy, gdy osobą odpowiedzialną za nie jest właściciel serwera (osoba, która o nie poprosiła, a w przypadku automatyzacji osoba, z którą jest powiązane), i takie uruchomienie **nie** jest objęte sandboxem. Uruchomienie każdego innego członka zostaje odrzucone zaraz po otwarciu jego logu, zanim zostanie wydane poświadczenie albo wystartuje proces: „Ten serwer nie ma piaskownicy, więc agenty mogą tu uruchamiać tylko jego właściciel.” Dotyczy to zawsze systemu Windows (brak natywnego otoczenia — `microvm` to osobna ścieżka dla terminali i rigów, uruchamiana dopiero po pomyślnej sondzie) oraz systemu Linux lub WSL2 bez `bwrap` i `socat` w `PATH`. Przy `--sandbox off`, które może ustawić tylko właściciel przy starcie serwera, uruchomienia wszystkich członków startują bez ograniczeń. Serwer podaje swój stan w wierszu logu startowego. Zob. [Agenty na hoście bez sandboxa](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/#agenty-na-hoście-bez-sandboxa).
-
-Nawet gdy sandbox jest włączony, pozostają dwie luki. Narzędzia plikowe harnessu działające w procesie (read, write, edit, apply patch, search, find, search_files) działają wewnątrz procesu serwera, więc żaden profil ich nie ogranicza — ich granicą jest własne ograniczenie ścieżek tych narzędzi plus guardraile. A Claude Code jest uruchamiany z `--dangerously-skip-permissions`, więc jego własne wywołania plików nie przechodzą przez bramki Control Center, a polecenia powłoki tylko przez hook, który czyta wiersz poleceń; sandbox systemu operacyjnego jest granicą wokół nich.
-
-Pozostałe ograniczenia obowiązują na każdym hoście, z sandboxem czy bez: własne drzewo robocze uruchomienia (kopiowanie przy zapisie tam, gdzie dostarczany jest `rift`; `git worktree` w systemie Windows), token hosta kodu tylko do odczytu, brokerowany przy każdym starcie i odwoływany przy zamknięciu, push, który musi przejść regułę push w bramie uruchomień agentów, ujednolicone guardraile akcji (domyślnie odmawiające — decyzja `prompt` bez podłączonego zatwierdzającego jest odrzucana) oraz powierzchnia narzędzi dozwolona przez tryb rozmowy. ACP i `bash` harnessu nadal oczyszczają środowisko; Claude Code przez `NoSandboxAdapter` dziedziczy środowisko hosta.
-:::
-
-## Strumieniowanie
-
-Uruchomienie strumieniuje z powrotem typowaną sekwencję zdarzeń, którą procesor strumienia zapisuje jako delty wiadomości, składa w segmenty transkryptu i zamienia na zdarzenia komunikacyjne:
-
-| Zdarzenie          | Co niesie                                                                                                        |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `thinking`         | Dane wyjściowe rozumowania, renderowane na miejscu                                                              |
-| `text`             | Widoczne dane wyjściowe                                                                                          |
-| `toolCall`         | Wywołanie narzędzia wraz z jego identyfikatorem i ustrukturyzowanymi argumentami                                 |
-| `toolResult`       | Pasujący wynik, oznaczony, gdy zakończył się błędem lub jest częścią strumienia                                  |
-| `usage`            | Liczba tokenów i koszt w oknie pomiarowym                                                                        |
-| `error`            | Błąd wraz z ustrukturyzowanym kodem adaptera, gdy go zgłosił                                                     |
-| `sandboxViolation` | System operacyjny odrzucił wywołanie systemowe. Emitowane wyłącznie tam, gdzie sandbox faktycznie otacza proces — zobacz notatkę powyżej |
-| `debug`            | Diagnostyka czasu działania (znaczniki startu, decyzje guardrailów, przypomnienia o kontrakcie)                  |
-| `done`             | Uruchomienie się zakończyło                                                                                      |
+Gdy host ma systemową piaskownicę, uruchomienie jest w niej zamknięte, a zarejestrowane kopie repozytoriów są chronione przed zapisem w każdym trybie. Gdy jej nie ma, startują tylko uruchomienia, za które odpowiada właściciel serwera; uruchomienia innych osób są odrzucane komunikatem: „Ten serwer nie ma piaskownicy, więc tylko jego właściciel może tu uruchamiać agentów.” Zobacz [Agenci na hoście bez piaskownicy](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/#agenty-na-hoście-bez-sandboxa).
 
 ## Co ogranicza uruchomienie
 
-Celowo **nigdzie nie ma limitu tur**. Twardy limit iteracji zabija uzasadnioną długą pracę (migracje, porządkowanie po fan-out) i nie wyłapuje niczego, czego wcześniej nie wyłapią niżej opisane ograniczenia. Uruchomienie kończy się, gdy:
+W systemie **nigdzie nie ma limitu tur**. Uruchomienie kończy się, gdy:
 
 - **model sam się zatrzyma**;
 - **człowiek go zatrzyma** albo przejmie rozmowę (co wstrzymuje wbudowany harness na następnej czystej granicy tury — uruchomienie Claude Code, które nie ma bezpiecznej granicy, zostaje zamiast tego zatrzymane);
-- **zadziała watchdog ciszy.** Brak danych wyjściowych przez próg czasu i sesja jest kończona niepowodzeniem `silentRun`. Domyślnie 15 minut, w trybach z przewagą odczytu (przegląd i plan) spada do 10; agent może go nadpisać w zakresie od 1 do 240 minut. Watchdog jest uzbrajany, gdy proces potomny zgłosi swój PID, więc obejmuje CLI Claude Code — **nie** wbudowany harness, który niczego nie uruchamia;
+- **zadziała watchdog ciszy.** Brak danych wyjściowych przez próg czasu i sesja jest kończona niepowodzeniem `silentRun`. Domyślnie 15 minut, w trybach z przewagą odczytu (przegląd i plan) spada do 10; agent może go nadpisać w zakresie od 1 do 240 minut.
 - **zadziała limit kosztów** — w segmentach celu i recenzjach, uruchomieniach harmonogramów i obserwacji, recenzji usprawnienia oraz uruchomieniach potoku w orkiestracji z limitem.
 
-Zabezpieczenie przed pętlą zagłady nie kończy uruchomienia: trzy identyczne wywołania narzędzi pod rząd i pętla _kieruje_ agenta ku zmianie podejścia.
-
-:::note[Zwykła tura nie ma limitu kosztów]
-Uruchomienie, które zaczynasz wiadomością, nie ma żadnego budżetu. Segment celu może wydać 5 dolarów albo tyle, ile zostało z budżetu celu (domyślnie 50 dolarów), jeśli to mniej; recenzja celu 2 dolary; uruchomienie, które rozpoczął harmonogram lub obserwacja, 5 dolarów; recenzja usprawnienia 1 dolar. Przy 90% wbudowany harness i Claude Code kierują agenta do czystego zakończenia przed twardym zatrzymaniem; agent ACP jest anulowany przy limicie. Zobacz [Zarządzaj kosztami](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/#ustaw-limit-autonomicznego-uruchomienia).
-:::
-
-Podsumowując: zwykła interaktywna tura we wbudowanym harnessie nie ma limitu tur, limitu kosztów ani watchdoga ciszy. Kończy się, gdy model się zatrzyma albo gdy zatrzyma go człowiek. To świadomy kompromis — alternatywy zabijają uzasadnioną długą pracę — ale oznacza to, że interaktywne uruchomienie bez nadzoru ogranicza wyłącznie osąd samego modelu.
-
-W trakcie uruchomienia wiadomość wysłana do działającego agenta trafia do kolejki jako **sterowanie** i jest opróżniana na następnej granicy tury, więc możesz nakierować uruchomienie bez zabijania go. Uruchomienie tylko do odczytu, na przykład przegląd celu, nie przyjmuje żadnego sterowania w czasie pracy, a sterowanie uruchomieniem wykonywanym dla kogoś innego wymaga dostępu do zapisu do repozytoriów przestrzeni. Sterowanie, wstrzymywanie, podagenci i kontrakt wykonania to funkcje wbudowanego harnessu; Claude Code nie ma żadnej z nich.
+Uruchomienie, które zaczynasz wiadomością, nie ma limitu kosztów. Podsumowując, zwykła interaktywna tura we wbudowanym harnessie nie ma limitu tur, limitu kosztów ani watchdoga ciszy. Kończy się, gdy model się zatrzyma albo gdy go zatrzymasz. Zobacz [Zarządzanie kosztami](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/#ustaw-limit-autonomicznego-uruchomienia).
 
 ## Jak rejestrowane jest uruchomienie
 
-Każde wysłanie zapisuje `AgentRunLog`: czas rozpoczęcia i zakończenia, podsumowanie, liczbę tokenów i szacowany koszt (wraz z kosztem zsumowanym z podagentów), adapter i model, identyfikator procesu i ścieżkę logu, rozmowę oraz powiązane zgłoszenie lub uruchomienie potoku, a do tego dwa pola klasyfikacji, które niosą większość prawdy.
-
-- **Status** jest zgrubny: `pending`, `running`, `completed`, `error`.
-- **Żywotność** to dokładniejszy odczyt: `alive`, `productive`, `completed`, `blocked`, `empty`, `looping`, `failed`, `stalled`, `dead`.
-- **Rodzina błędów** sensownie grupuje niepowodzenia: `transientUpstream`, `sandboxInfrastructure`, `budgetExceeded`, `processLost`, `silentRun`, `unknown`.
-
 :::note[`completed` nie oznacza „dostarczone”]
-Gdy uruchomienie kończy się bez rezultatu wymaganego przez jego tryb — uruchomienie w trybie planu, które nigdy nie wywołało `submit_plan`, uruchomienie orkiestracji, które nigdy nic nie zaproponowało — status pozostaje `completed`, bo proces zakończył się czysto. Rzetelny sygnał opiera się na żywotności (`empty`), rodzinie błędów (`silentRun`) i podsumowaniu mówiącym dokładnie, czego nie wytworzono. To podsumowanie jest chronione: finalizacja nie nadpisze go ostatnim paplaniem modelu.
-
-Jest to celowe. Zmiana statusu poruszyłaby maszyny stanów zgłoszeń i potoków, które nie mają nic wspólnego z brakującym artefaktem. Oznacza to też, że sam zapis „status: completed” nigdy nie wystarcza, by uznać uruchomienie za udane — czytaj podsumowanie.
+Gdy uruchomienie kończy się bez rezultatu wymaganego przez jego tryb — uruchomienie w trybie planu, które nigdy nie wywołało `submit_plan`, uruchomienie orkiestracji, które nigdy nic nie zaproponowało — status pozostaje `completed`, bo proces zakończył się czysto. Rzetelny sygnał opiera się na żywotności (`empty`), rodzinie błędów (`silentRun`) i podsumowaniu mówiącym dokładnie, czego nie wytworzono.
 :::
 
-Gdy końcowy stan uruchomienia zostanie zapisany, serwer publikuje `AgentRunSettled` dokładnie raz, z podaniem, dlaczego uruchomienie się zakończyło (`completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` lub `serverStopped`), i wiele rzeczy od tego zależy: sumowanie kosztów potoku, wznowienie kroku potoku, który czekał na to uruchomienie, ukończenie powiązanego zgłoszenia, zmapowanie orkiestracji na stan końcowy, decyzja nadzorcy celu o kontynuacji lub zatrzymaniu, odpowiedź na pytanie, które zadał inny agent, następne uruchomienie pętli z samodzielnym tempem, wstrzymanie przy limicie użycia, rola kontrolera i ocena budżetu po uruchomieniu. Uruchomienie przerwane przez zatrzymanie serwera (`serverStopped`) nigdy nie jest traktowane jako błąd; praca wznawia się po restarcie. `AgentRunCompleted` nadal jest publikowane, wcześniej, tylko dla mostu pull requestów i analityki. Lista obecności pojawia się osobno, obserwując ostatnie dzienniki uruchomień, a nie samo zdarzenie. Powiadomienia „agent ukończył pracę” nie ma na tej liście: zdarzenie pojawia się, gdy kończy się strumień procesu, zanim odpowiedź zostanie zapisana, więc powiadomieniem jest `MessageReceived` danej tury, publikowane po utrwaleniu wiadomości.
+Uruchomienie przerwane zatrzymaniem serwera nigdy nie jest traktowane jako niepowodzenie; praca wznawia się po ponownym uruchomieniu.
 
 ## Budżety, po fakcie
 
-Egzekwowanie budżetu jest _reakcją_, a nie bramką. Gdy uruchomienie się zakończy, ewaluator porównuje wydatki agenta od początku miesiąca z jego obowiązującym pułapem (powiązana polityka budżetowa, jeśli istnieje, w przeciwnym razie własna miesięczna kwota agenta; zero oznacza brak limitu). Przekroczenie miękkiego progu zapisuje incydent ostrzegawczy; wyczerpanie budżetu zapisuje incydent krytyczny i przełącza status cyklu życia agenta na `paused` na schemacie organizacyjnym. Wysyłanie nadal przyjmuje pracę, którą wysyłasz do tego agenta, ale wybudzenia dla niego (harmonogramy, segmenty celów, odpowiedzi) czekają, gdy jest wstrzymany, najdłużej 7 dni. Wyzwalacz potoku `BudgetThresholdCrossed` może rozpocząć dalszą pracę na podstawie tego samego zdarzenia.
-
-## Rodowód ponowień
-
-Każdy dziennik uruchomienia może nieść rodowód ponowień — identyfikator uruchomienia nadrzędnego, licznik prób i podsumowanie kontynuacji. Drzewo uruchomień rozmowy pokazuje numer próby, gdy jest niezerowy. „Spróbuj ponownie” z czatu to nowe wysłanie z nowym dziennikiem uruchomienia.
+Egzekwowanie budżetu jest _reakcją_, a nie bramką. Gdy uruchomienie się zakończy, wydatki agenta od początku miesiąca są porównywane z jego miesięcznym pułapem (zero oznacza brak limitu). Przekroczenie miękkiego progu zapisuje ostrzeżenie; wyczerpanie budżetu wstrzymuje agenta na schemacie organizacyjnym. Wysyłanie nadal przyjmuje pracę, którą wysyłasz do tego agenta, ale wybudzenia dla niego (harmonogramy, segmenty celów, odpowiedzi) czekają, gdy jest wstrzymany, najdłużej 7 dni.
 
 ## Powiązane koncepcje
 
@@ -157,5 +59,4 @@ Każdy dziennik uruchomienia może nieść rodowód ponowień — identyfikator 
 - [Guardraile](/pl-PL/podrecznik/koncepcje/guardraile/): polityka klas efektów, przez którą przechodzi każde bramkowane wywołanie
 - [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/): pełna historia izolacji
 - [Wieloosobowość](/pl-PL/podrecznik/koncepcje/wieloosobowosc/): sterowanie, przejmowanie i suwak autonomii
-- [Zdarzenia domenowe](/pl-PL/podrecznik/koncepcje/zdarzenia-domenowe/): co uruchamia `AgentRunSettled`
 - [Realizuj cel](/pl-PL/podrecznik/poradniki/realizuj-cel/) i [Harmonogramy i wybudzenia](/pl-PL/podrecznik/poradniki/harmonogramy-i-wybudzenia/): uruchomienia, które serwer zaczyna sam

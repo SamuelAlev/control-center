@@ -348,6 +348,18 @@ HarnessToolRegistry buildHarnessToolRegistry({
       personalUserId: personalMcpUserId,
       servers: mcpServers,
     );
+    // What a tool describes its call from when an approval card is about to
+    // go up: the same attested scope its call will run under.
+    final runScope = McpCallScope(
+      workspaceId: workspaceId,
+      agentId: agentId,
+      conversationId: conversationId,
+      spaceId: spaceId,
+      attested: true,
+      mcpServers: mcpServers,
+      runLogId: runLogId,
+      actingUserId: onBehalfOfUserId,
+    );
     for (final toolName in mcpRegistry.toolNames(view: view)) {
       if (toolName == ReplToolDescription.toolName) {
         continue;
@@ -365,6 +377,8 @@ HarnessToolRegistry buildHarnessToolRegistry({
                 : hiddenScopeParams,
             runLogId: runLogId,
             mcpServers: mcpServers,
+            actingUserId: onBehalfOfUserId,
+            runScope: runScope,
           ),
         );
       }

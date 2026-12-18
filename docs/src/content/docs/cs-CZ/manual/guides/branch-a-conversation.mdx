@@ -2,16 +2,10 @@
 title: Větvení konverzace
 description: Zkus od dřívějšího místa jiný postup, aniž bys ztratil ten, který už máš, a pak si forkem nebo exportem odnes, co chceš nechat.
 slug: cs-CZ/prirucka/navody/vetveni-konverzace
-sourceHash: 2c64e4e499d6095eca7ee38ee3fbe490210ee4ec
+sourceHash: 376708fd513e2fc214383b1e05caece508b55e59
 ---
 
-Tenhle návod ukazuje, jak se v konverzaci vrátit k dřívějšímu místu a pokračovat jinam — a cestu, kterou opustíš, si nechat.
-
-## To jediné, co stojí za to vědět
-
-**Větvení nic nezapisuje.** Konverzace je strom zpráv a ukazatel sedí na špičce. Návrat ukazatel posune. Nic se nemaže, nic se neschovává a přepnutí zpátky je další posun ukazatele.
-
-Proto je tady bezpečné upravit prompt a spustit ho znovu: odpověď, se kterou jsi porovnával, tam pořád je.
+**Větvení nic nezapisuje.** Konverzace je strom zpráv s ukazatelem na špičce a návrat ukazatel posune.
 
 ## Podívej se na větve
 
@@ -19,12 +13,10 @@ Proto je tady bezpečné upravit prompt a spustit ho znovu: odpověď, se kterou
 /tree
 ```
 
-Navigátor vypíše každou zprávu, u každého forku odsazenou, a aktuální cestu označí **Na této větvi**. Konverzace, která forkem nikdy neprošla, se vykreslí jako ten plochý seznam, kterým vždycky byla — dívat se do navigátoru nic nestojí, dokud není co procházet.
-
-Každý řádek nabízí dvě akce.
+Navigátor vypisuje každou zprávu, odsazenou u každého rozvětvení, a aktuální cestu označuje **Na této větvi**.
 
 | Akce | Účinek |
-| --- | --- |
+| ------------------------------- | --------------------------------------------------------- |
 | **Pokračovat odtud** | Posune ukazatel. Další zpráva naváže na tuhle. |
 | **Rozvětvit do nové konverzace** | Zkopíruje cestu až k té zprávě do nové konverzace. |
 
@@ -35,48 +27,38 @@ Každý řádek nabízí dvě akce.
 3. **Pokračovat odtud.**
 4. Napiš nový prompt.
 
-Staré pokračování ve stromu pořád je; `/tree` teď od toho místa ukáže dvě cesty a mezi nimi můžeš volně přepínat.
-
-:::note[Cesta, kterou jsi opustil, tam pořád je]
-Větvení nic neschovává ani nemaže. `/tree` vypíše každou cestu, aktuální označí **Na této větvi** a právě přes něj přepínáš.
-:::
-
 ## Fork: odnes to jinam
 
-Fork zkopíruje cestu do **nové konverzace** ve stejném prostoru. Použij ho, když se oba směry budou dál rozcházet a chceš je vedle sebe, ne mezi nimi přepínat.
-
-Kopie má nová id zpráv. Dvě konverzace se sdílenými řádky by si navzájem ukazovaly pozdější zprávy, a právě tomu má fork zabránit.
+Rozvětvení zkopíruje cestu do **nové konverzace** ve stejném prostoru.
 
 ## Vrácení a větev
 
-Jsou to různé nástroje a ten rozdíl je podstatný.
-
 | | Vrátit | Větev |
-| --- | --- | --- |
+| ------------------- | -------------------------------------------------- | ------------------------------- |
 | Pozdější zprávy | Skryté z přepisu | Pořád viditelné v `/tree` |
 | **worktree** | Vrácený na snímek toho tahu | Nedotčený |
 | Zpět | **Vrátit zpět vrácení** obnoví dávku | Posune ukazatel zpátky |
 
-Vrátit chceš, když agent změnil *soubory*, které chceš zpátky. Větev chceš, když konverzace šla špatně, ale soubory jsou v pořádku.
-
-Vrácení zároveň posune špičku větve, takže další zpráva naváže na správném místě, a ne na konci, který už nikdo nevidí.
+Vrátit chceš, když agent změnil *soubory*, které chceš zpátky. Větev chceš, když konverzace šla špatně, ale soubory jsou v pořádku. Vrátit můžeš ze zprávy tlačítkem **Vrátit sem**; úprava jedné z tvých odeslaných zpráv nabídne stejnou cestu (**Vrátit se tam**); viz [Chat s agentem](/cs-CZ/prirucka/navody/chat-s-agentem/#úprava-odeslané-zprávy).
 
 ## Ven z aplikace
 
 ### `/export`
 
-Zapíše **soběstačný soubor HTML**: celou konverzaci se sbalitelnými kartami nástrojů, na kterých je vidět, co které volání dostalo a co vrátilo. Žádný soubor stylů, žádný skript, žádný hostitel obrázků — funguje z USB disku a bude fungovat i za pět let.
+Zapíše **soběstačný soubor HTML**: celou konverzaci se sbalitelnými kartami nástrojů, na kterých je vidět, co které volání dostalo a co vrátilo.
 
 - **Desktopová aplikace:** `Documents/ControlCenter/exports/`, s časovým razítkem, aby druhý export nepřepsal první.
 - **Web:** stažení v prohlížeči.
 
 ### `/dump`
 
-Zkopíruje přepis do schránky jako markdown, s voláními nástrojů ve sbalitelných blocích. Tohle se vkládá do issue.
+Zkopíruje přepis do schránky jako markdown, s voláními nástrojů ve sbalitelných blocích.
 
-Uvažování je schválně pryč: je to poznámkový prostor modelu a hlášení chyby čte člověk.
+## Související návody
 
-## Související
+- [Chatujte s agentem](/cs-CZ/prirucka/navody/chat-s-agentem/)
+- [Slash příkazy](/cs-CZ/prirucka/referencni-prirucka/slash-prikazy/): `/tree`, `/export`, `/dump`
 
-- [Historie konverzací](/cs-CZ/prirucka/koncepty/historie-konverzaci/) — proč je strom jen posun ukazatele a co obnovení skutečně vrací
-- [Slash příkazy](/cs-CZ/prirucka/referencni-prirucka/slash-prikazy/) — `/tree`, `/export`, `/dump`
+## Související koncepty
+
+- [Historie konverzací](/cs-CZ/prirucka/koncepty/historie-konverzaci/): proč je strom jen posun ukazatele a co obnovení skutečně vrací

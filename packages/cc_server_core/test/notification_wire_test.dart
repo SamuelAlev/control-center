@@ -341,7 +341,7 @@ void main() {
         PipelineNotificationRequested(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          templateId: 'pr_review',
+          pipelineId: 'pr_review',
           stepId: 'notify',
           title: 'Review ready for PR #42',
           body: 'Fix bug',

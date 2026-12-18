@@ -2,42 +2,29 @@
 title: Caută cod cu graful de cod
 description: Indexează un repo și folosește instrumentele grafului de cod pentru a găsi simboluri și pentru a vedea ce ar strica o modificare.
 slug: ro-RO/manual/ghiduri-practice/cautare-cod
-sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
+sourceHash: 2034e4f72759883b0c8ef9b82755f9e411a867dc
 ---
 
-Acest ghid îți arată cum să aduci un repo în graful de cod și apoi cum să îl folosești ca să răspundă întrebării pe care o ai de fapt înainte de o refactorizare: de ce depinde asta?
-
-Graful de cod este o bază de date de simboluri și muchii, construită prin analizarea sintactică a checkout-urilor tale înregistrate cu tree-sitter. Instrumentele sale sunt **destinate agenților** — le folosești cerându-i unui agent.
+Graful de cod este o bază de date cu simboluri și muchii dintre ele, construită prin analizarea checkout-urilor tale înregistrate. Instrumentele sale sunt **destinate agenților**: le folosești cerându-i unui agent.
 
 ## Înainte de a începe
 
 Graful indexează Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB și Ada. Fișierele din orice alt limbaj nu sunt analizate sintactic, deci nu apar în `search_code`, `code_symbol`, `code_callers`, `code_callees` sau `code_impact`.
 
-Încă două lucruri influențează ce se indexează:
+Fișierele excluse de `.gitignore` nu sunt indexate, nici codul Dart generat.
 
-- Într-un arbore de lucru git, enumerarea se bazează pe `git ls-files --cached --others --exclude-standard`, așa că fiecare `.gitignore`, fișier de ignorare imbricat, `.git/info/exclude` și fișierul global de excluderi sunt respectate. Acesta este mecanismul care ține `node_modules` și rezultatele de build în afara grafului.
-- Codul Dart generat este eliminat indiferent de situație. Fișierele generate sunt de obicei incluse în commit, așa că git singur nu le-ar exclude, iar ele se schimbă la fiecare rulare de generare de cod.
+Pentru căutare după sens, instalează modelul de embedding rulat pe dispozitiv din **Setări → Server → Întreținere → Căutare semantică** înainte de a indexa. Fără el, căutarea este doar pe cuvinte-cheie.
 
 ## Indexează un repo
 
-Înregistrarea unui checkout declanșează `RepoAdded`, care pornește automat pipeline-ul `index_code` pentru el. Vezi [Adaugă repo-uri într-un spațiu de lucru](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/).
+Înregistrarea unui checkout îl indexează automat. Vezi [Adaugă repo-uri într-un spațiu de lucru](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/).
 
 Pentru a reindexa manual:
 
 1. Deschide **Setări → Spațiu de lucru → Depozite**.
 2. Apasă butonul **Indexează codul** din rândul repo-ului.
-3. Cât timp rulează, butonul afișează fișierele finalizate din total, împreună cu un control de anulare. Când se termină, se stabilizează într-o bifă cu numărul de simboluri.
 
-Graful este partiționat pe spațiu de lucru, repo și checkout: checkout-ul legat este o partiție, iar fiecare worktree de spațiu primește propria partiție (identificată prin id-ul ei de repo izolat).
-
-Merită să cunoști două limitări, pentru că ele explică o așteptare care pare o blocare:
-
-- Monitorul de fișiere admite o singură rulare de indexare simultan pe gazdă — un al doilea checkout așteaptă. Pipeline-ul `index_code` este limitat separat la o rulare pe spațiu de lucru, așa că două repo-uri din același spațiu de lucru stau la coadă; spații de lucru diferite pot indexa în paralel. Indexatorul însuși serializează două rulări ale **aceluiași** checkout, astfel încât pornirea unui pipeline și o trecere a monitorului să nu îl poată analiza de două ori.
-- Worktree-urile care aparțin **spațiilor inactive** (niciun mesaj în ultima săptămână) nu sunt nici monitorizate, nici indexate. Checkout-urile legate rămân monitorizate. O decizie de omitere este reverificată după cinci minute, așa că un spațiu care redevine activ este preluat.
-
-:::caution[O gramatică lipsă oprește serverul, nu căutarea]
-Tree-sitter și gramaticile sale sunt componente native obligatorii. Dacă lipsește una, `cc_server` refuză să pornească și numește dylib-ul lipsă — simptomul este un server care nu pornește, niciodată o căutare degradată. Pregătește-le cu `scripts/natives/build_natives.sh` și recompilează binarul serverului.
-:::
+Worktree-ul fiecărui spațiu este indexat separat de checkout-ul legat. Serverul indexează câte un checkout pe rând, în fundal, deci al doilea așteaptă; este o coadă, nu o blocare. Worktree-urile spațiilor care nu au fost folosite de curând sunt sărite până când spațiul redevine activ.
 
 ## Găsește un simbol
 
@@ -47,9 +34,9 @@ Cere-i unui agent să caute. Instrumentul este `search_code` și are nevoie atâ
 search_code(workspace_id: "...", repo_id: "...", query: "authentication middleware")
 ```
 
-Id-urile de repo vin de la `list_repos`. Argumentul opțional `mode` este `keyword`, `semantic` sau `hybrid` și are valoarea implicită hybrid — BM25 peste nume, semnături și comentarii de documentație, combinat cu similaritatea vectorială.
+Id-urile de repo vin de la `list_repos`. Argumentul opțional `mode` este `keyword`, `semantic` sau `hybrid`, iar implicit este hybrid.
 
-Fiecare rezultat conține id-ul simbolului, numele, numele calificat, tipul, calea fișierului, linia de început și de sfârșit și semnătura lui, atunci când are una. **id**-ul este identificatorul pe care îl transmiți oricărui alt instrument de pe această pagină.
+Fiecare rezultat conține id-ul simbolului, numele, tipul, fișierul și liniile. **id**-ul este identificatorul pe care îl transmiți oricărui alt instrument de pe această pagină.
 
 Când știi numele exact, caută-l direct în schimb:
 
@@ -70,52 +57,24 @@ code_callees(workspace_id: "...", symbol_id: "...")
 
 ## Verifică ce ar strica o modificare
 
-Acesta este instrumentul pentru care există toată pagina:
-
 ```
 code_impact(workspace_id: "...", symbol_id: "...", depth: 3)
 ```
 
-Calculează raza dependențelor **inverse**: tot ce depinde direct sau tranzitiv de simbol pe muchiile `calls`, `extends` și `implements` (importurile, mixin-urile și referințele generice sunt stocate în graf, dar nu sunt parcurse aici). `depth` este numărul maxim de salturi, între 1 și 6, cu valoarea implicită 2.
-
-Rezultatul are trei câmpuri:
-
-- `root` — simbolul despre care ai întrebat
-- `impacted` — mulțimea accesibilă, inclusiv rădăcina la adâncimea 0, fiecare purtându-și `depth` față de rădăcină
-- `edgeCount` — câte muchii a traversat parcurgerea, ca număr, nu muchiile în sine
+Returnează tot ce depinde direct sau tranzitiv de simbol, prin apeluri, moștenire și implementarea interfețelor, fiecare cu distanța sa față de simbol. `depth` este numărul maxim de salturi, între 1 și 6, implicit 2.
 
 Rulează-l înainte de a redenumi sau de a schimba o semnătură și dă-i agentului lista celor impactate drept sfera lui de lucru.
 
-## Rezultatele sunt verificate față de copia de lucru proprie a apelantului
-
-Pentru un apelant de tip agent, id-ul spațiului este injectat automat, iar rezultatele sunt verificate față de copia de lucru a **acelui spațiu**. Un simbol al cărui fișier nu mai există în arborele apelantului este omis, iar răspunsul conține un număr `staleOmitted` și o notă care spune că indexul este învechit pentru acele simboluri.
-
-De aceea tu și un agent puteți primi răspunsuri diferite la aceeași interogare și de aceea un agent dintr-un spațiu poate primi un răspuns diferit de al unui agent din alt spațiu. Fiecare conversație dintr-un spațiu partajează acel unic worktree. Verificarea e permisivă la eșec: un răspuns învechit este preferat unuia gol.
-
-Cere-i unui agent să ruleze `code_impact` (sau `review_studio.blastRadius`) când vrei raza de impact a unei modificări. Vezi [Calculul revizuirii](/ro-RO/manual/ghiduri-practice/calculul-revizuirii/).
-
-## Căutarea semantică are nevoie de modelul de embedding
-
-Simbolurile și faptele sunt încorporate vectorial în momentul scrierii și numai când modelul de embedding de pe dispozitiv este instalat. Până atunci, `mode: "semantic"` și jumătatea semantică a modului hybrid nu au cu ce să se potrivească, iar căutarea este practic doar pe cuvinte-cheie.
-
-Instalează modelul la **Setări → Server → Întreținere → Căutare semantică** înainte de a indexa. Simbolurile primesc un vector în momentul în care fișierul lor este ingerat.
-
-Reține și că orice recompilare a binarului serverului repregătește dylib-urile gramaticilor și le schimbă mtime-urile, ceea ce invalidează fiecare checkpoint de index și forțează o nouă parcurgere completă a fiecărui checkout la următoarea rulare. Recalculează hash-urile, dar nu reextrage fișierele nemodificate.
-
-## Ce se află în graf
-
-**Tipuri de simboluri:** funcție, metodă, clasă, câmp, enum, constructor, getter, setter, typedef, extensie, mixin, variabilă.
-
-**Tipuri de muchii:** apeluri, importuri, extindere, implementare, mixin-uri, referințe.
-
-Semnăturile canonice pentru aceste instrumente se află în [Instrumente MCP](/ro-RO/manual/referinta/instrumente-mcp/).
+Răspunsurile unui agent sunt verificate față de copia de lucru a propriului său spațiu, așa că un simbol al cărui fișier lipsește acolo este omis, iar răspunsul spune că indexul este învechit pentru el. De aceea tu și un agent, sau agenți din două spații, pot primi răspunsuri diferite la aceeași interogare.
 
 ## Ghiduri conexe
 
 - [Adaugă repo-uri într-un spațiu de lucru](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/)
-- [Calculul revizuirii (cohorte și axe)](/ro-RO/manual/ghiduri-practice/calculul-revizuirii/)
+- [Refactorizează codul structural](/ro-RO/manual/ghiduri-practice/refactorizare-structurala/)
 - [Folosește serverul MCP](/ro-RO/manual/ghiduri-practice/server-mcp/)
 
 ## Concepte conexe
 
-- [Spații de lucru și izolare](/ro-RO/manual/concepte/spatii-de-lucru/)
+- [Inteligența codului](/ro-RO/manual/concepte/intelligence-pentru-cod/)
+- [Revizuirea cu AI](/ro-RO/manual/concepte/revizuire-ia/): cum ordonează o revizuire modificările după raza de impact
+- [Instrumentele MCP](/ro-RO/manual/referinta/instrumente-mcp/): semnăturile canonice

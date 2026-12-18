@@ -2,10 +2,10 @@ import 'package:cc_domain/core/domain/events/messaging_events.dart';
 import 'package:cc_domain/core/domain/events/observability_events.dart';
 import 'package:cc_domain/core/domain/events/pr_events.dart';
 import 'package:cc_domain/core/domain/events/ticketing_events.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/services/event_payload_mapper.dart';
 import 'package:cc_domain/features/pipelines/domain/services/node_type_library.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -102,7 +102,7 @@ void main() {
     });
   });
 
-  group('builtInTemplateSeeds', () {
+  group('builtInPipelineSeeds', () {
     test('returns 13 seeds', () {
       const agentIds = BuiltInAgentIds(
         qa: 'qa-id',
@@ -111,14 +111,14 @@ void main() {
         librarian: 'lib-id',
         ceo: 'ceo-id',
       );
-      final seeds = builtInTemplateSeeds(
+      final seeds = builtInPipelineSeeds(
         workspaceId: workspaceId,
         agentIds: agentIds,
       );
       expect(seeds.length, 12);
     });
 
-    test('all seeds have unique templateIds', () {
+    test('all seeds have unique pipelineIds', () {
       const agentIds = BuiltInAgentIds(
         qa: 'qa-id',
         architect: 'arch-id',
@@ -126,11 +126,11 @@ void main() {
         librarian: 'lib-id',
         ceo: 'ceo-id',
       );
-      final seeds = builtInTemplateSeeds(
+      final seeds = builtInPipelineSeeds(
         workspaceId: workspaceId,
         agentIds: agentIds,
       );
-      final ids = seeds.map((s) => s.templateId).toSet();
+      final ids = seeds.map((s) => s.pipelineId).toSet();
       expect(ids.length, seeds.length);
     });
 
@@ -142,7 +142,7 @@ void main() {
         librarian: 'lib-id',
         ceo: 'ceo-id',
       );
-      final seeds = builtInTemplateSeeds(
+      final seeds = builtInPipelineSeeds(
         workspaceId: workspaceId,
         agentIds: agentIds,
       );
@@ -150,7 +150,7 @@ void main() {
         expect(
           seed.steps.isNotEmpty,
           isTrue,
-          reason: '${seed.templateId} has no steps',
+          reason: '${seed.pipelineId} has no steps',
         );
         final terminalSteps = seed.steps.where(
           (s) => s.kind == StepKind.terminal,
@@ -158,7 +158,7 @@ void main() {
         expect(
           terminalSteps.isNotEmpty,
           isTrue,
-          reason: '${seed.templateId} has no terminal step',
+          reason: '${seed.pipelineId} has no terminal step',
         );
       }
     });
@@ -171,7 +171,7 @@ void main() {
         librarian: 'lib-id',
         ceo: 'ceo-id',
       );
-      final seeds = builtInTemplateSeeds(
+      final seeds = builtInPipelineSeeds(
         workspaceId: workspaceId,
         agentIds: agentIds,
       );
@@ -183,12 +183,12 @@ void main() {
         expect(
           triggers.length,
           1,
-          reason: '${seed.templateId} must have exactly one trigger step',
+          reason: '${seed.pipelineId} must have exactly one trigger step',
         );
       }
     });
 
-    test('built-in template enabled defaults', () {
+    test('built-in pipeline enabled defaults', () {
       const agentIds = BuiltInAgentIds(
         qa: 'qa-id',
         architect: 'arch-id',
@@ -196,14 +196,14 @@ void main() {
         librarian: 'lib-id',
         ceo: 'ceo-id',
       );
-      final seeds = builtInTemplateSeeds(
+      final seeds = builtInPipelineSeeds(
         workspaceId: workspaceId,
         agentIds: agentIds,
       );
-      final seedMap = {for (final s in seeds) s.templateId: s};
+      final seedMap = {for (final s in seeds) s.pipelineId: s};
       // Existing built-ins remain enabled.
       expect(seedMap['pr_review']!.isEnabled, isTrue);
-      // New templates start disabled.
+      // New pipelines start disabled.
       expect(seedMap['external_pr_welcome']!.isEnabled, isFalse);
       expect(seedMap['pr_merged_cleanup']!.isEnabled, isTrue);
       expect(seedMap['cross_review']!.isEnabled, isFalse);
@@ -228,6 +228,7 @@ void main() {
         BuiltInBodyKeys.humanGate,
         BuiltInBodyKeys.cleanupRepos,
         BuiltInBodyKeys.indexCode,
+        BuiltInBodyKeys.meetingInspect,
         BuiltInBodyKeys.meetingDiarize,
         BuiltInBodyKeys.meetingIdentifySpeakers,
         BuiltInBodyKeys.meetingUpdateTranscript,
@@ -243,7 +244,7 @@ void main() {
         librarian: 'lib-id',
         ceo: 'ceo-id',
       );
-      final seeds = builtInTemplateSeeds(
+      final seeds = builtInPipelineSeeds(
         workspaceId: workspaceId,
         agentIds: agentIds,
       );
@@ -262,7 +263,7 @@ void main() {
               validBodyKeys,
               contains(step.bodyKey),
               reason:
-                  'Step ${step.id} in ${seed.templateId} uses unregistered body key: ${step.bodyKey}',
+                  'Step ${step.id} in ${seed.pipelineId} uses unregistered body key: ${step.bodyKey}',
             );
           }
         }

@@ -3,198 +3,92 @@ title: Używaj trybu skupienia i pejzaży dźwiękowych
 description: Prowadź sesję skupienia o zadanym czasie, z pływającą pigułką odliczania i wyciszonymi powiadomieniami, oraz kształtuj adaptacyjny pejzaż dźwiękowy, który gra w jej tle.
 dateModified: 2026-08-17
 slug: pl-PL/podrecznik/poradniki/tryb-skupienia
-sourceHash: ff9c662a34d0f9de367d9b1cbee34e55db6a4d28
+sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
 ---
 
-Ten poradnik pokazuje, jak prowadzić sesję skupienia: blok czasu, w którym
-Control Center wycisza niepilne powiadomienia i unosi pływającą pigułkę z
-odliczaniem nad Twoimi innymi oknami. Omawia też pejzaż dźwiękowy, który
-(domyślnie) gra w jej tle — nieskończony utwór ambientowy, syntezowany na żywo
-przez Twój serwer i kształtowany przez wybrany nastrój, pogodę za oknem oraz
-porę dnia.
-
-Sesja skupienia to funkcja na poziomie powłoki. Nie jest powiązana z żadnym
-filarem — nie zmienia układu, nie ukrywa paska bocznego ani nie modyfikuje
-powierzchni recenzji PR.
+Sesja skupienia to odmierzony czasowo blok, w którym Control Center wycisza niepilne powiadomienia i unosi pływającą pigułkę z odliczaniem nad Twoimi innymi oknami. Pejzaż dźwiękowy to nieskończony utwór ambientowy, syntezowany na żywo przez Twój serwer, zależny od wybranego nastroju, pogody tam, gdzie jesteś, i pory dnia. Domyślnie zaczyna się wraz z sesją skupienia.
 
 :::note[Tylko na pulpicie]
-Pływająca pigułka i wypinany mini odtwarzacz pejzażu dźwiękowego to natywne okna
-siostrzane, montowane wyłącznie przez bootstrap wersji desktopowej. Wersja
-webowa pod `app.usectrl.dev` nie ma żadnego z nich ani potoku powiadomień
-systemowych, więc sesja skupienia nie ma tam czego pokazywać ani wyciszać.
-Panel pejzażu dźwiękowego i jego odtwarzanie działają wszędzie tam, gdzie
-połączysz się z serwerem.
+Pływająca pigułka i wypinany mini odtwarzacz pejzażu dźwiękowego to okna desktopowe, a aplikacja webowa nie pokazuje powiadomień systemowych, więc sesja skupienia nie ma tam czego pokazywać ani wyciszać. Pejzaż dźwiękowy gra też w aplikacji webowej.
 :::
 
 ## Rozpocznij sesję skupienia
 
-1. Kliknij ikonę skupienia po prawej stronie paska tytułu (podpowiedź
-   **Rozpocznij sesję skupienia**)
-2. W oknie dialogowym wpisz opcjonalny **Cel** — nad czym pracujesz
+1. Kliknij **Rozpocznij sesję skupienia** na dole paska bocznego
+2. W oknie dialogowym wpisz opcjonalny **Cel**
 3. Wybierz **Czas trwania**: 25m, 50m, 1h, 1h 30m lub 2h. Domyślnie jest to 50m,
    a Twój ostatni wybór jest zapamiętywany
-4. Naciśnij **Rozpocznij**
+4. Zostaw włączone **Blokuj powiadomienia**, aby wyciszyć niepilne powiadomienia, albo je wyłącz, aby zachować tylko zegar
+5. Naciśnij **Uruchom**
 
-Punkt kontrolny: przycisk na pasku tytułu zastępuje chip w kolorze akcentu z
-liczbą pozostałych minut, pływająca pigułka pojawia się nad Twoimi innymi oknami
-i — przy włączonej opcji **Startuj w trybie skupienia** — zaczyna grać pejzaż
-dźwiękowy.
+Wpis w pasku bocznym pokazuje teraz pozostałe minuty, pigułka pojawia się nad innymi oknami, a przy włączonej opcji **Startuj w trybie skupienia** pejzaż dźwiękowy zaczyna grać.
 
-Do tej samej sesji prowadzą dwa inne punkty wejścia:
-
-- **⌘K → Start focus session** otwiera to samo okno dialogowe.
-- **⌘⇧⌥F** natychmiast rozpoczyna sesję z zapamiętanym czasem trwania i bez celu
-  — pomija okno dialogowe. Ponowne naciśnięcie kończy sesję.
+Możesz też rozpocząć sesję z ⌘K (**Rozpocznij sesję skupienia**), z menu paska menu lub panelu zasobnika albo skrótem **⌘⇧⌥F**, który od razu startuje sesję z zapamiętanym czasem i bez celu.
 
 ## Odczytaj pływającą pigułkę
 
-Pigułka to małe okno bez ramki, które możesz przeciągnąć w dowolne miejsce.
-Pokazuje:
+Pigułka pokazuje pozostały czas, Twój cel i pasek postępu, a możesz ją przeciągnąć dokąd chcesz. Najedź na nią kursorem, aby zobaczyć **Wstrzymaj** / **Wznów** i **Complete**.
 
-- aktywną kropkę obecności i pozostały czas w formacie `mm:ss`
-- Twój cel lub „Focus session”, gdy go nie ustawisz
-- cienki pasek postępu wzdłuż dolnej krawędzi
-
-Najedź na nią kursorem, aby odsłonić dwie akcje:
-
-- **Pause** / **Resume** — zatrzymuje odliczanie. Pauza działa tylko lokalnie w
-  pigułce; sama sesja pozostaje aktywna.
-- **Complete** — kończy sesję.
-
-Pigułka zawsze używa ciemnej palety, niezależnie od motywu, którego używa okno
-główne, ponieważ unosi się nad dowolną zawartością pulpitu.
-
-Jeśli zamkniesz pigułkę z paska tytułu, sesja będzie działać dalej. Naciśnij
-przycisk obraz-w-obrazie obok chipu skupienia (podpowiedź **Zminimalizuj do
-paska**), aby ją przywrócić.
+Jeśli zamkniesz pigułkę, sesja dalej działa. Kliknij minuty w pasku bocznym i wybierz **Zminimalizuj do paska**, aby ją przywrócić.
 
 ## Wiedz, co jest wyciszane
 
-Gdy sesja jest aktywna z włączoną opcją **Blokuj powiadomienia** (domyślnie),
-Control Center odrzuca każde powiadomienie z wyjątkiem dwóch kategorii, które są
-dostarczane zawsze:
-
-- **Spotkanie wkrótce się rozpocznie** — alert o spotkaniu, który zobaczysz po
-  fakcie, jest bezwartościowy
-- **Opublikowano PR**
-
-Wszystko inne jest po cichu wyciszane przez całą sesję — bez dźwięku, bez
-powiadomienia systemowego. Wyciszone powiadomienia nie są kolejkowane do
-późniejszego dostarczenia. Wyłącz **Blokuj powiadomienia** w ustawieniach sesji,
-aby zachować licznik czasu bez wyciszania czegokolwiek.
-
-## Odtwórz pejzaż dźwiękowy
-
-1. Kliknij ikonę głośnika po prawej stronie paska tytułu (podpowiedź **Pejzaże
-   dźwiękowe**), aby otworzyć panel
-2. Wybierz **Nastrój** — **Skupienie**, **Wzlot**, **Relaks** lub **Sen**
-3. Naciśnij **Odtwórz**
-
-Punkt kontrolny: karta **Teraz odtwarzane** podaje nazwę bieżącej sceny — pogodę
-w lokalizacji Twojego obszaru roboczego, temperaturę w °C i etykietę
-lokalizacji. Dopóki widnieje na niej „Strojenie tła…”, scena jest jeszcze
-ustalana.
-
-Utwór nie jest zapętlony. Twój serwer syntezuje go w sposób ciągły na podstawie
-nastroju, bieżącej pogody w lokalizacji obszaru roboczego i pory dnia. Deszcz
-brzmi jasno i ruchliwie, burza głośno i porywiście, a mgła jest stłumiona; noc
-jest ciemniejsza i bardziej pogłosowa niż południe. Nastrój wyznacza słownictwo:
-
-| Nastrój    | Dźwięk                                                                            |
-| ---------- | --------------------------------------------------------------------------------- |
-| Skupienie  | Delikatny, czujny ambient z niskim pulsem — do pracy w tle                        |
-| Wzlot      | Żwawa melodia z miękkim pulsem — na momenty, gdy praca wydaje się ciężka          |
-| Relaks     | Cieplejsze, bardziej konsonansowe pady, bez rytmu                                 |
-| Sen        | Niskie drony niemal pozbawione zdarzeń, głęboki pogłos                            |
-
-Zmiana nastroju w trakcie odtwarzania przekazuje odtwarzanie nowemu nastrojowi
-bez zatrzymywania.
-
-Panel jest też dostępny z ⌘K w kategorii **Focus**, obok samej sesji skupienia.
-
-## Kształtuj dźwięk
-
-- **Strojenie** (Skupienie, Wzlot i Relaks) — kwadratowy pad z przeciąganym
-  krążkiem. Oś pozioma to od **Aksamitny** do **Energetyczny** (ile się dzieje),
-  oś pionowa — od **Kosmiczny** do **Jasny** (jak otwarte jest brzmienie).
-  Kliknij dwukrotnie pad, aby wrócić do neutralnego środka; klawisze strzałek
-  przesuwają krążek. Twoje strojenie jest zapamiętywane osobno dla każdego
-  nastroju, a zmiany płynnie wchodzą w grający miks — strumień nigdy nie
-  startuje od nowa. Nastrój Sen celowo nie poddaje się strojeniu.
-- **Głośność** — suwak od 0 do 100%, domyślnie 60%. Jest niezależna od głośności
-  systemowej i jest zapamiętywana.
-- **Lokalizacja** — wykrywana automatycznie na podstawie obszaru roboczego.
-  Naciśnij **Odśwież pogodę**, aby ponownie pobrać scenę.
-
-## Wypnij mini odtwarzacz
-
-Gdy audio gra, na pasku tytułu pojawia się drugi przycisk (podpowiedź
-**Odtwarzacz w osobnym oknie**). Wyświetla mały HUD zawsze na wierzchu z
-odtwarzaniem i pauzą, symbolem pogody, nazwą sceny oraz przyciskiem **Wróć do
-aplikacji** — przydatny, gdy sesja skupienia przeniesie Cię całkowicie do innej
-aplikacji.
-
-Wstrzymanie odtwarzania z mini odtwarzacza nie zamyka go; usuwa go dopiero jego
-przycisk zamknięcia (albo zakończenie aplikacji).
-
-## Uruchamiaj je razem
-
-Obie funkcje spina jeden przełącznik w panelu pejzażu dźwiękowego: **Startuj w
-trybie skupienia**, domyślnie włączony.
-
-- Rozpoczęcie sesji skupienia uruchamia pejzaż dźwiękowy, jeśli nic jeszcze nie
-  gra.
-- Zakończenie sesji — niezależnie od tego, jak się kończy, również gdy upłynie
-  czas — zatrzymuje go, nawet jeśli pejzaż dźwiękowy uruchomiłeś ręcznie.
-
-Wyłącz przełącznik, aby obie funkcje pozostały niezależne.
+Gdy sesja działa z włączoną opcją **Blokuj powiadomienia**, odrzucane jest każde powiadomienie poza **Spotkanie wkrótce się rozpocznie** i **Opublikowano PR**. Wstrzymanych powiadomień nie dostarcza się później. Dzwonek wciąż je zapisuje. Zobacz [Konfiguracja powiadomień](/pl-PL/podrecznik/poradniki/powiadomienia/).
 
 ## Zakończ sesję
 
 Sesję kończy każda z tych czynności:
 
-- Kliknięcie chipu skupienia na pasku tytułu (podpowiedź **Tryb skupienia
-  aktywny — dotknij, aby zakończyć**)
+- Kliknij minuty w pasku bocznym i wybierz **Zakończ sesję skupienia**
 - Naciśnięcie **Complete** na pigułce
 - Naciśnięcie **⌘⇧⌥F**
 - Wybranie **Exit focus mode** w ⌘K
-- Pozwolenie, aby czas upłynął — przy zerze sesja kończy się automatycznie
+- Pozwól, aby zegar dobiegł końca
 
-Pigułka się zamyka, powiadomienia natychmiast wracają, a pejzaż dźwiękowy się
-zatrzymuje.
+Powiadomienia natychmiast wracają, a pejzaż dźwiękowy się zatrzymuje.
 
-## Zrozum, co nie jest zachowywane
+Sesja trwa jedno uruchomienie aplikacji: zakończenie Control Center ją kończy. Zapamiętywane są tylko czas trwania i wybór **Blokuj powiadomienia**.
 
-Sesja trwa dokładnie jedno uruchomienie aplikacji. Zamknij Control Center i
-otwórz je ponownie, a zaczniesz bez aktywnej sesji, ze zresetowanym licznikiem —
-nawet w połowie sesji. Nie ma odzyskiwania po awarii ani historii sesji.
+## Odtwórz pejzaż dźwiękowy
 
-Zachowują się tylko dwie rzeczy: preferowany czas trwania i znacznik blokowania
-powiadomień. Cel, czas, który upłynął, oraz stan otwarcia pigułki już nie.
+1. Kliknij **Pejzaże dźwiękowe** na dole paska bocznego
+2. Wybierz **Nastrój**: **Skupienie**, **Wzlot**, **Relaks** lub **Sen**
+3. Naciśnij **Odtwórz**
 
-Odtwarzanie jest równie ulotne — pejzaż dźwiękowy jest zawsze zatrzymywany przy
-starcie. Nastrój, głośność i strojenia dla poszczególnych nastrojów są
-zachowywane; sam strumień nigdy nie wznawia się sam.
+**Teraz odtwarzane** podaje scenę: pogodę, temperaturę i lokalizację. Lokalizacja pochodzi z urządzenia, jeśli na to pozwolisz, a w przeciwnym razie z lokalizacji sieciowej serwera. Naciśnij **Odśwież pogodę**, aby pobrać ją ponownie.
+
+| Nastrój    | Dźwięk                                                                            |
+| ----- | --------------------------------------------------------- |
+| Skupienie | Delikatny, czujny ambient z niskim pulsem, do pracy w tle |
+| Wzlot | Żwawa melodia z miękkim pulsem, na momenty, gdy praca wydaje się ciężka |
+| Relaks     | Cieplejsze, bardziej konsonansowe pady, bez rytmu                                 |
+| Sen        | Niskie drony niemal pozbawione zdarzeń, głęboki pogłos                            |
+
+Zmiana nastroju w trakcie odtwarzania zmienia dźwięk bez zatrzymywania go.
+
+## Kształtuj dźwięk
+
+- **Strojenie** (Skupienie, Wzlot i Relaks): przeciągnij krążek. Oś pozioma biegnie od **Aksamitny** do **Energetyczny**, pionowa od **Kosmiczny** do **Jasny**. Dwukrotne kliknięcie resetuje; klawisze strzałek przesuwają krążek. Twoje strojenie jest zapamiętywane osobno dla każdego nastroju. Sen nie ma pola strojenia.
+- **Głośność**: niezależna od głośności systemowej i zapamiętywana.
+
+## Wypnij mini odtwarzacz
+
+Gdy pejzaż dźwiękowy gra, okno dialogowe Pejzaże dźwiękowe oferuje **Odtwarzacz w osobnym oknie**. Wyświetla mały odtwarzacz zawsze na wierzchu z odtwarzaniem i pauzą, sceną oraz przyciskiem **Wróć do aplikacji**. Usuwa go tylko jego przycisk zamknięcia.
+
+## Uruchamiaj je razem
+
+**Startuj w trybie skupienia**, w oknie Pejzaże dźwiękowe i domyślnie włączona, łączy oba: rozpoczęcie sesji skupienia uruchamia pejzaż dźwiękowy, jeśli nic nie gra, a zakończenie sesji go zatrzymuje, nawet gdy uruchomiłeś go ręcznie. Wyłącz ją, aby zachować niezależność.
+
+Pejzaż dźwiękowy nigdy nie wznawia się sam po ponownym uruchomieniu aplikacji. Otwórz okno i naciśnij **Odtwórz**.
 
 ## Rozwiązywanie problemów
 
-### Brakuje padu strojenia
+### Nie ma wpisu Pejzaże dźwiękowe
 
-Masz wybrany nastrój Sen, który celowo nie poddaje się strojeniu. Przełącz na
-Skupienie lub Relaks, aby odzyskać pad.
-
-### Po ponownym uruchomieniu aplikacji nic nie gra
-
-Takie jest zamierzenie — odtwarzanie jest zawsze zatrzymywane przy uruchomieniu
-aplikacji. Otwórz panel i naciśnij ponownie **Odtwórz**. Jeśli nadal jest cicho,
-sprawdź suwak głośności w panelu, który jest niezależny od głośności systemowej.
-
-### Pogoda lub temperatura wyglądają na błędne
-
-Scena podąża za lokalizacją aktywnego obszaru roboczego. Naciśnij w panelu
-**Odśwież pogodę**, aby pobrać ją ponownie.
+W Linuxie aplikacja desktopowa odtwarza dźwięk przez libmpv. Bez zainstalowanego libmpv wpis jest ukryty.
 
 ## Powiązane poradniki
 
 - [Skonfiguruj powiadomienia](/pl-PL/podrecznik/poradniki/powiadomienia/)
+- [Trzymaj aplikację w pasku menu](/pl-PL/podrecznik/poradniki/aplikacja-desktopowa/)
 - [Skróty klawiszowe](/pl-PL/podrecznik/dokumentacja-referencyjna/skroty-klawiszowe/)

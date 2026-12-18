@@ -2,53 +2,49 @@
 title: Csevegőhíd
 description: Szolgáltatók, parancsok, hitelesítő adatok, képességek, RPC-műveletek és a csevegőhíd tárolása.
 slug: hu-HU/kezikonyv/referencia/csevegohid
-sourceHash: 0d2a6d4f5890ef44f6a957dbb37621e9801a6dfb
+sourceHash: d72fa1f232e7efe4a5f98b7c4449a1ceac5d5e6c
 ---
 
 ## Szolgáltatók
 
 | Szolgáltató | Átviteli érték | Szállítás                  | Tértípus |
-| -------- | ---------- | -------------------------- | -------------- |
-| Slack    | `slack`    | Socket Mode (kimenő WSS) | `slack`        |
+| -------- | ---------- | ------------------------------------------------------------------------- | ---------- |
+| Slack    | `slack`    | Saját alkalmazás: Socket Mode (kimenő WSS). Megosztott alkalmazás: hosszú lekérdezés a Control Center Connecthez | `slack`    |
 
-**A Slack az egyetlen szolgáltató.** A `ChatProvider` egyetlen értékű enum, és a `cc_server` egy plugint regisztrál. A séma, minden keresés és minden egyedi index a `provider` alapján kulcsolt, így az azonosítók soha nem lépnek át szolgáltatók között, és egy új hozzáadása csak szerveroldali változás.
-
-Egy szolgáltató oldali alkalmazás **munkaterületenként × szolgáltatónként**.
+A Slack az egyetlen szolgáltató. Egy szolgáltatóoldali alkalmazás tartozik **minden munkaterület × szolgáltató párosához**: vagy a munkaterület saját alkalmazása, vagy a közös Control Center-alkalmazás.
 
 ## Csevegőparancsok
 
 A parancsnév alkalmazásonként értendő (`cc` az alapértelmezett, tehát `/cc`). Egy admin átnevezheti; a híd ezután azt használja, amivel utoljára meghívták.
 
 | Parancs                               | Hatás                                                        |
-| ------------------------------------- | ------------------------------------------------------------- |
+| ------------------------------------- | --------------------------------------------------------------------------------------- |
 | `/cc help` (vagy `/cc` ige nélkül)    | Felsorolja, mit tud a bot                                     |
-| `/cc link <code>`                     | Bevált egy egyszer használatos kódot, és összekapcsolja a küldő csevegőidentitását |
-| `/cc ticket <title>`                  | Helyi jegyet hoz létre az összekapcsolt tag bejelentése alapján |
+| `/cc ticket <title>`                  | Jegyvázlatot készít a feladónak; ő a **Beállítások → Ön → Profil → Csevegésből készült jegyvázlatok** helyen hozza létre |
 | `/cc ticket <title> \| <description>` | Ugyanaz, az első `\|` utáni minden a leírás                   |
 | Ismeretlen ige                        | Jelenti az ismeretlen igét és a súgószöveget                  |
 
 Így érhet el egy ügynököt:
 
 | Művelet                    | Viselkedés                                                                                                             |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `@bot …` egy csatornában   | Megnyit egy Slack szálat és egy hozzá tartozó Control Center-teret; az ügynök a Slack szálban válaszol                |
 | Válasz egy hídon átvezetett Slack szálban | Ugyanazt a Control Center-teret folytatja — említés nem szükséges                                          |
 | Egyszerű üzenet egy csatornában | Figyelmen kívül marad (nem a botnak szól, és nem egy hídon átvezetett Slack szálban van)                          |
 | DM a botnak                | DM-beszélgetésenként egy Control Center-tér; beállít egy Slack szálcímet és egy „is thinking…” állapotot, amíg az ügynök dolgozik |
+| Hivatkozáskód a botnak küldött DM-ben | Igénybe veszi a kódot; a tag a Control Centerben megerősíti a feladó profilját |
 
 ## Hitelesítőadat-mezők (Slack)
 
-A szolgáltató deskriptora deklarálja őket; ez generálja a csatlakozási párbeszédablakot, és ez érvényesíti a beküldött adatokat.
-
-| Mezőazonosító        | Címke                           | Kötelező | Előtag  | Hol található                                                   |
-| -------------------- | ------------------------------- | -------- | ------- | --------------------------------------------------------------- |
-| `botToken`           | Bot token                       | Igen     | `xoxb-` | OAuth & Permissions                                             |
-| `appToken`           | Alkalmazásszintű token          | Igen     | `xapp-` | Basic Information → App-Level Tokens, `connections:write` hatókör |
-| `configRefreshToken` | Alkalmazáskonfigurációs token   | Nem      | `xoxe`  | App configuration tokens az api.slack.com/apps oldalon          |
+| Mezőazonosító        | Címke a párbeszédpanelen        | Kötelező | Előtag  | Hol található                                                   |
+| -------------------- | -------------------------------------- | -------- | ------- | --------------------------------------------------------------- |
+| `botToken`           | **Bot token**                          | Igen     | `xoxb-` | OAuth & Permissions                                             |
+| `appToken`           | **Alkalmazásszintű token**             | Igen     | `xapp-` | Basic Information → App-Level Tokens, `connections:write` hatókör |
+| `configRefreshToken` | **Alkalmazáskonfigurációs token (opcionális)** | Nem | `xoxe` | App configuration tokens az api.slack.com/apps oldalon |
 
 A `configRefreshToken` az alkalmazáskezelési hitelesítő adat: nélküle a kapcsolat működik, de a bot nem hozható létre és nem szerkeszthető a Control Centerből. Minden használatkor rotálódik, és a rotált érték azonnal tárolásra kerül.
 
-Az értékek elejéről és végéről eltávolítjuk a szóközöket, a nem deklarált kulcsokat eldobjuk, az előtag eltérését pedig ugyanazzal a mondattal utasítja el a kliens és a szerver is. A kötelező mezőknek minden csatlakozáskor jelen kell lenniük; egy üresen hagyott nem kötelező mező megtartja a korábban tárolt értéket.
+Az értékek elejéről és végéről eltávolítjuk a szóközöket, a nem deklarált kulcsokat eldobjuk, az előtag eltérését pedig elutasítjuk. A kötelező mezőknek minden csatlakozáskor jelen kell lenniük; egy üresen hagyott nem kötelező mező megtartja a korábban tárolt értéket.
 
 ## A Slack-alkalmazás követelményei
 
@@ -76,7 +72,7 @@ message.groups
 message.im
 ```
 
-Szerkezeti beállítások, amelyeket a Control Center kikényszerít, amikor létrehozza vagy szerkeszti az alkalmazást: a Socket Mode bekapcsolva, nincs kérési URL, a **Messages** fül engedélyezve és írható, a bot `always_online`, a szükséges hatókörök és események beolvasztva abba, ami az alkalmazásban már megvan (soha nem kivonva), valamint egyetlen slash-parancs, amelynek leírása `File a ticket or link your Control Center account` — ez a jelölő, amely egy exportált manifesztben azonosítja a Control Center saját parancsát.
+A Control Center a létrehozáskor vagy szerkesztéskor a következő beállításokat kényszeríti ki az alkalmazáson: a Socket Mode engedélyezve, nincs kérési URL, a Messages fül engedélyezve és írható, a bot `always_online`, a szükséges hatókörök és események beolvasztva abba, ami az alkalmazásban már megvan (soha nem kivonva), valamint egyetlen slash-parancs, amelynek leírása `Draft a Control Center ticket`; ez jelöli a Control Center saját parancsát.
 
 ## Kapcsolati állapotok
 
@@ -87,11 +83,9 @@ Szerkezeti beállítások, amelyeket a Control Center kikényszerít, amikor lé
 | Élő               | `connected`    | A szállítás fut, és fogadja az eseményeket                      |
 | Kapcsolati hiba   | `error`        | Tárolva, de hibázik; mellette a szolgáltató saját hibája látható |
 
-Az újracsatlakozás exponenciális visszakapcsolás jitterrel, 30 másodpercben maximalizálva. A szolgáltató által kezdeményezett socket-rotáció azonnal újracsatlakozik, anélkül hogy fokozná a visszakapcsolást. Az elutasított hitelesítő adat (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`, `token_expired`, `invalid_app_id`) vagy egy hiányzó hatókör végleges: a híd felhagy az újrapróbálkozással, amíg új hitelesítő adatok nem érkeznek.
+Az újracsatlakozás exponenciális visszakapcsolás jitterrel, 30 másodpercben maximalizálva. A szolgáltató által kezdeményezett socket-rotáció azonnal újracsatlakozik, anélkül hogy fokozná a visszakapcsolást. Az elutasított hitelesítő adat (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`, `token_expired`, `invalid_app_id`) vagy egy hiányzó hatókör miatt az újrapróbálkozás addig áll le, amíg új hitelesítő adatok nem érkeznek.
 
 ## A szolgáltató képességei (Slack)
-
-A híd a leggazdagabb felületre íródott, és képességenként degradálódik.
 
 | Képesség                  | Slack  | Hatás, ha hiányzik                                                                             |
 | ------------------------- | ------ | ---------------------------------------------------------------------------------------------- |
@@ -105,33 +99,24 @@ A híd a leggazdagabb felületre íródott, és képességenként degradálódik
 | `maxMessageLength`        | 39 000 | A hosszabb válaszok levágásra kerülnek, a Control Centerre mutató hivatkozással                |
 | `maxStreamChunkLength`    | 3 800  | A hozzáfűzések bekezdés-, sor- vagy szóhatáron tördelődnek                                    |
 
-A hirdetett streamelés nem ígéret a streamelésre: a Slackéhez az **Agents & AI Apps** funkció kell egy fizetős csomagban. A hívás pillanatában érkező elutasítást (`streaming_not_supported`, `feature_not_enabled`, `paid_only`, …) a kapcsolat teljes élettartamára megjegyezzük, és `streamingAvailable: false` formában jelenítjük meg. A Slack feladatkártyái ugyanezen a híváson mennek keresztül, így egy olyan Slack, amely elutasítja a kártya megjelenítési módját, megtartja a streamjét, és csak a kártyát veszíti el — egyszer, a kapcsolat élettartamára.
+A Slack streamelése fizetős csomagban elérhető Agents & AI Apps funkciót igényel. A hívás pillanatában érkező elutasítást (`streaming_not_supported`, `feature_not_enabled`, `paid_only`, …) a kapcsolat teljes élettartamára megjegyezzük, és `streamingAvailable: false` formában jelenítjük meg. A kártyákat elutasító Slack megtartja a streamjét, és csak a kártyát veszíti el, a kapcsolat teljes élettartamára.
 
-Egy streamnek meg kell neveznie azt is, kinek szól. A Slackhez egy **csatornában** való megnyitáshoz egyszerre kell egy címzett felhasználó és annak csapata (egy DM-hez nem), és minden más esetben `missing_recipient_user_id` / `missing_recipient_team_id` hibával utasít el — ez hívásonkénti elutasítás, így a híd tovább próbálkozik, és a kör addig egyetlen közzétett válaszként érkezik meg. A címzett az, aki kérdezett, a bejövő üzenetből véve (az ő csapata, nem az alkalmazásé, így egy Slack Connect-csatorna helyesen oldódik fel). Egy olyan körnél, amelyet senki nem indított a csevegésből — a Control Centerben egy már hídon átvezetett beszélgetésen elindított munka —, az a tag a címzett, akinek az összekapcsolása létrehozta a hidat; ha azóta leválasztotta a csevegőfiókját, az a kör streamelés helyett teljes egészében kerül közzétételre.
+A **csatornában** a Slack csak egy megnevezett címzett felhasználóhoz és csapathoz nyit streamet; egy DM-hez egyik sem szükséges. A címzett az, aki kérte. Egy már összekapcsolt beszélgetésben, a Control Centerben indított körnél ez az a tag, akinek a hivatkozása létrehozta a hidat; ha azóta leválasztotta, a kör egyben kerül közzétételre.
 
 ## Feladatkártyák
 
-Ügynökkörönként egy csoportosított kártya (`task_display_mode: plan`), lépésenként egy sorral. Minden sor egy `task_update` `id` + `title` + `status` mezőből, valamint egy egyszeri `details`, amikor a gondolat készen áll. Az azonos azonosítójú `details` és `output` elválasztó nélkül fűződik össze, ezért a `details` egyszer megy ki, az `output` pedig soha nem streamelődik. A terv címe a kérés; a válasz egy későbbi, külön hozzáfűzés, amely egy `markdown_text` darabot hordoz.
+Egy csoportosított kártya minden ügynökkörhöz, lépésenként egy sorral:
 
 | Rész           | Tartalom                                                                                                                                                      |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Terv címe      | Mit kértek                                                                                                                                                    |
-| Beállítási sor | `Working on it…`, majd `Cloning …`, majd `Starting the agent…` — egy sor, a cím cserélődik                                                                    |
-| Gondolkodási sor | `Thinking…`, akkor kerül hozzá, amikor az ügynök elkezd gondolkodni; a gondolat ennek a sornak a `details` mezője, egyszer elküldve, amikor a gondolkodás befejeződik |
-| Eszközsorok    | Eszközönként egy (`Bash which swift`), egyedi azonosítóval, hogy egymás mellett álljanak                                                                      |
+| Beállítási sor | `Working on it…`, majd a lent leírt beállítási elbeszélés — egy sor, a cím cserélődik |
+| Gondolkodási sor | `Thinking…`, akkor kerül hozzá, amikor az ügynök elkezd gondolkodni; egy rövid gondolat (legfeljebb 256 karakter) kerül hozzá, amikor a gondolkodás befejeződik |
+| Eszközsorok | Eszközönként egy (`Bash which swift`) |
 | Állapot        | Folyamatban, amíg az a sor fut; befejezett, amikor a következő sor elindul vagy a kör véget ér; hiba a sikertelen, a megszakított és a körlimit elérése esetén |
 | Cselekvésre felhívás | `View in Control Center` záró sorként, amikor a kör véget ér — hiányzik, amíg a munka még folyik, és hiányzik, ha a szervernek nincs elérhető nyilvános URL-je |
 
-Amit egy kártya soha nem hordoz: eszközkimenetet, az engedélylistán kívüli argumentumot, vagy bármit, ami az adatbázisból származik. Az érvelő szöveg csak a `Thinking…` sor részletei (256 karakterben maximalizálva), nem az üzenettörzs. Egy kártya, amely nem mondana újat, nem kerül újraküldésre. Egy említés azonnal megnyitja a streamet, hogy a Slack szál ne maradjon néma; egy kör, amely ezután egyáltalán nem termelt szöveget, ugyanazt a kártyát zárja le egy rövid megjegyzéssel, ahelyett hogy egy második üzenetet tenne közzé. Egy szótlan kör egy olyan téren, amely soha nem nyitott streamet (nincsenek kártyák, vagy a streamelést már elutasították), akkor is közzétesz egy üzenetet a kész kártyával és a megjegyzéssel.
-
-A streamelt és a közzétett kártyák különböző hasznos terhek:
-
-| Forma      | Alak                                                 | Szöveg                                           |
-| -------- | ---------------------------------------------------- | ------------------------------------------------ |
-| Streamelt  | `plan_update`, valamint `id` kulccsal ellátott `task_update` darabok | Egyszerű sztring, darabonként 256 karakterben maximalizálva |
-| Közzétett  | `task_id` kulcsú `task_card`-okat körbeölelő `plan` blokk | Formázott szöveg                                 |
-
-Hibakezelés:
+A kártya soha nem tartalmaz eszközkimenetet. Ha egy kör nem hozott létre szöveget, a kártya rövid megjegyzéssel zárul (a futás meghiúsult, megszakadt, vagy elérte a körlimitjét).
 
 | Helyzet                                      | Viselkedés                                                                                                                  |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -139,11 +124,9 @@ Hibakezelés:
 | A szolgáltató a szöveget is elutasítja       | A stream lezárul, és a válasz teljes egészében kerül közzétételre                                                           |
 | A stream megszakad, miután a válasz egy része megérkezett | A stream lezárul, és semmi nem kerül újra közzétételre                                                           |
 
-Lásd a [Csevegőhidak](/hu-HU/kezikonyv/fogalmak/csevegohidak/) oldalt, hogy miért oszlik meg így a hasznos teher.
+### Beállítási elbeszélés
 
-### Beállítás, mielőtt kör lenne
-
-A kártya akkor nyílik meg, amikor egy említést elfogadnak, a klónozás előtt és az első token előtt; az ezután következő kör ugyanazt a kártyát és streamet veszi át. Az ezt követő narráció a domaineseménybuszon érkező `SpaceProvisioningChanged` eseményből származik — ugyanaz a folyamat, amelyet az asztali alkalmazás előkészítési sávja a tér sorából kiolvas.
+A kártya akkor nyílik meg, amikor egy megemlítést elfogadnak, a klónozás és az első token előtt; az ezt követő kör ugyanazt a kártyát veszi át.
 
 | Előkészítési állapot        | Narráció                                                        |
 | --------------------------- | -------------------------------------------------------------- |
@@ -158,41 +141,30 @@ A kártya akkor nyílik meg, amikor egy említést elfogadnak, a klónozás elő
 | `failed`                    | `Workspace setup failed — details are in Control Center.`      |
 | `cancelled`                 | `Workspace setup was stopped — details are in Control Center.` |
 
-A beállítási narráció mind a négy feltételt megköveteli:
-
-| Feltétel                                   |
-| ------------------------------------------ |
-| A szolgáltató kártyákat jelenít meg        |
-| A streamelés elérhető ezen a kapcsolaton   |
-| A téren van folyamatban lévő csevegőkérés  |
-| Ott még egy kártya sem számol be körről    |
-
-A kérés folyamatban marad, amíg el nem indul egy kör, vagy a beállítás meg nem hibázik. Egy `ready` esemény, amelyhez még nem nyílt kártya, egy meleg tér, és csendben marad; az olyan előkészítés pedig, amelyre a csevegésben senki sem vár — egy alkalmazásban megnyitott beszélgetés, egy indításkor folytatott, elakadt beszélgetés —, egyáltalán nem hoz létre kártyát.
+A beállítást csak akkor beszéli el a rendszer, ha a szolgáltató megjeleníti a kártyákat, a kapcsolaton elérhető a streamelés, és egy csevegési kérés vár a térre. Az olyan beállítás, amelyre a csevegésben senki nem vár (az alkalmazásban megnyitott beszélgetés, vagy az indításkor folytatott, elakadt beszélgetés), nem hoz létre kártyát.
 
 ## A `/open` átirányító oldal
 
-A csevegőtermékek egy hivatkozásban csak `http(s)`-t fogadnak el, mást nem, ezért egy cselekvésre felhívás nem nevezheti meg közvetlenül az asztali alkalmazás sémáját.
-
-| Tulajdonság | Érték                                                                                                                                       |
+| Tulajdonság | Érték                                                                                    |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Útvonal    | `GET /open/workspaces/<workspaceId>/(spaces\|tickets)/<id>`                                                                                 |
 | Eredet     | A szerver nyilvános URL-jéből származik (`ws` → `http`, `wss` → `https`); a loopback megmarad                                               |
 | Válasz     | Egy kis, no-store HTML-oldal, amely a `control-center://workspaces/<workspaceId>/(spaces\|tickets)/<id>` címre navigál, és egy kézi gombot jelenít meg |
 | Érvényesítés | Az azonosítóknak meg kell felelniük a `[A-Za-z0-9_.-]{1,128}` mintának; minden más 404                                                       |
-| Hozzáférés | Nyilvános és hatástalan — nem olvas adatbázist, így nem létezési orákulum; a megnyitott alkalmazás végzi a jogosultságellenőrzést           |
+| Hozzáférés | Nyilvános és hatástalan — nem olvas adatbázist; a megnyitott alkalmazás végzi a jogosultságellenőrzést |
 
 ## A botprofil mezői
 
-| Mező               | Korlát      | Megjegyzések                                                                                       |
-| ------------------ | ----------- | ------------------------------------------------------------------------------------------------- |
-| `appName`          | 1–35 karakter | Alapértelmezés: `Control Center · <workspace name>`                                              |
-| `botDisplayName`   | 1–80 karakter | Alapértelmezés: `control-center`                                                                 |
-| `description`      | ≤ 140 karakter |                                                                                                   |
-| `agentDescription` | ≤ 300 karakter | A bottal folytatott DM felett jelenik meg                                                        |
-| `command`          | ≤ 32 karakter | Normalizálva: a vezető perjelek eltávolítva, kisbetűsítve, `[^a-z0-9_-]` eltávolítva, üres esetén `cc` az alapértelmezés |
-| `agentEnabled`     | —           | Azt szabályozza, hogy a DM- és ügynöktapasztalat elérhető-e                                       |
+| Mező | Címke a párbeszédpanelen | Korlát | Megjegyzések |
+| ------------------ | ---------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------- |
+| `appName` | **Alkalmazás neve** | 1–35 karakter | Alapértelmezés: `Control Center · <workspace name>` |
+| `botDisplayName` | **Bot neve (amit a tagok az @ után gépelnek)** | 1–80 karakter | Alapértelmezés: `control-center` |
+| `description` | **Rövid leírás** | ≤ 140 karakter |  |
+| `agentDescription` | **Mit mond a bot, hogy mire képes** | ≤ 300 karakter | A bottal folytatott DM felett jelenik meg |
+| `command` | **Slash parancs** | ≤ 32 karakter | Normalizálva: a vezető perjelek eltávolítva, kisbetűsítve, `[^a-z0-9_-]` eltávolítva, üres esetén `cc` az alapértelmezés |
+| `agentEnabled` | **Közvetlen üzenetek** | — | Azt szabályozza, hogy a DM- és ügynöktapasztalat elérhető-e |
 
-Egy üres mező azt jelenti, hogy „hagyd békén”, nem azt, hogy „töröld”. A korlátok a Slackéi, amelyek a modellezett termékek közül a legszűkebbek.
+Az üres mező azt jelenti: „érintetlenül marad”, nem azt, hogy „törlődik”.
 
 ## Összekapcsolási kódok
 
@@ -202,79 +174,92 @@ Egy üres mező azt jelenti, hogy „hagyd békén”, nem azt, hogy „töröld
 | Karakterkészlet | `23456789ABCDEFGHJKLMNPQRSTVWXYZ` (nincs `0`/`O`, `1`/`I`, `U`)                    |
 | Élettartam | 15 perc                                                                                |
 | Felhasználás | Egy                                                                                   |
+| Beváltva | Önmagában, közvetlen üzenetben küldik a botnak, majd a Control Centerben megerősítik vagy elutasítják |
+| Igénylő | A csatlakoztatott Slack-munkaterület teljes jogú tagja (nem vendég, nem más szervezetből) |
 | Tárolás  | Memóriában — a szerver újraindítása érvényteleníti a függőben lévő kódokat                |
 | Hatókör  | Egy munkaterület és egy szolgáltató; új kód kiállítása érvényteleníti a tag előző kódját  |
 
-A beváltás kis- és nagybetűt nem megkülönböztetve történik. Az ismeretlen, a lejárt, a más munkaterülethez tartozó és a rossz szolgáltatóhoz tartozó kódok szándékosan ugyanúgy hibáznak.
+Az ismeretlen, a lejárt, az elutasított, a más munkaterülethez tartozó és a rossz szolgáltatóhoz tartozó kódok mind ugyanazzal a válasszal hibáznak.
 
 ## Összekapcsolási módok
 
 | Mód    | Átviteli érték | Hogyan                                                                          |
-| ------ | ------- | ------------------------------------------------------------------------------ |
-| Kód    | `code`  | A tag beváltotta a `/cc link <code>` parancsot                                  |
-| E-mail | `email` | A szolgáltató ellenőrzött e-mail-címe egyezett egy olyan felhasználóval, aki már tagja a munkaterületnek |
+| ------ | ------- | -------------------------------------------------------------------------------------------- |
+| Kód | `code` | A tag hivatkozáskódot küldött a botnak, és a Control Centerben megerősítette a profilt |
+| E-mail | `email` | A szolgáltató megerősített e-mail-címe egyezett egy olyan, már tagként a munkaterületen lévő felhasználó ellenőrzött e-mail-címével |
+
+## Jegyvázlatok
+
+| Tulajdonság | Érték                                                                                    |
+| -------- | ------------------------------------------------------------- |
+| Létrehozva | `/cc ticket …`, olyan összekapcsolt tag által, akinek írói szerepköre van |
+| Láthatóság | Csak a parancsot futtató tag látja |
+| Élettartam | 24 óra |
+| Korlát | Munkaterületenként 200; a legrégebbiek kerülnek ki elsőként |
+| Tárolás | Memóriában; a szerver újraindítása minden vázlatot eldob |
+| Ebből lesz | Az adott tag által jelentett helyi jegy, a **Jegy létrehozása** műveletnél |
 
 ## RPC-műveletek
 
-Mindegyik munkaterülethez kötött. A szerver állapotmentes, ezért minden hívás a saját `workspace_id` értékét hordozza az argumentumokban; a diszpécser az adatbázis megnyitása előtt elutasítja az azt elhagyó, munkaterülethez kötött műveletet. A hitelesítő adatok csak _befelé_ utaznak — az állapotlekérdezések soha nem adják vissza őket.
+Mindegyik munkaterület-hatókörű. A hitelesítő adatok csak _be_ utaznak; a státuszlekérdezések soha nem adják vissza őket.
 
 | Művelet                 | Fajta       | Minimum szerepkör                               | Műveletosztályok                |
-| ----------------------- | ----------- | ---------------------------------------------- | ------------------------------- |
+| ------------------------- | ----------- | ---------------------------------------------- | ------------------------------- |
 | `chat.providers`        | read        | `guest`                                        | —                               |
 | `chat.status`           | read        | `guest`                                        | —                               |
 | `chat.connect`          | mutate      | `admin`                                        | `secretAccess`, `networkEgress` |
 | `chat.disconnect`       | destructive | `admin`                                        | `secretAccess`                  |
 | `chat.listUserLinks`    | read        | `guest`                                        | —                               |
-| `chat.beginUserLink`    | mutate      | `member`                                       | —                               |
+| `chat.beginUserLink`      | mutate      | `viewer`                                       | —                               |
+| `chat.pendingUserLink`    | read        | `viewer`                                       | —                               |
+| `chat.confirmUserLink`    | mutate      | `viewer`                                       | —                               |
+| `chat.declineUserLink`    | mutate      | `viewer`                                       | —                               |
 | `chat.unlinkUser`       | mutate      | `member` saját magadhoz, `admin` bárki máshoz  | —                               |
+| `chat.ticketDrafts`       | read        | `member`                                       | —                               |
+| `chat.confirmTicketDraft` | mutate      | `member`                                       | —                               |
+| `chat.discardTicketDraft` | mutate      | `member`                                       | —                               |
 | `chat.createApp`        | mutate      | `admin`                                        | `secretAccess`, `networkEgress` |
 | `chat.setupLink`        | read        | `admin`                                        | —                               |
 | `chat.botProfile`       | read        | `admin`                                        | `networkEgress`                 |
 | `chat.updateBotProfile` | mutate      | `admin`                                        | `networkEgress`                 |
 
-Az olvasási műveletek a fajtájukból öröklik a `guest` alsó szintet; a kifejezett alsó szint nélküli módosításokhoz `member` szükséges.
+A `chat.beginUserLink` mindig a hívó saját identitására állít ki kódot, a hivatkozás- és vázlatműveletek pedig csak a hívó saját kódjával és vázlataival dolgoznak. A `chat.updateBotProfile` csak akkor ad vissza `remaining_step` értéket, ha maradt egy lépés (jellemzően egy újratelepítés). A megosztott Control Center-alkalmazás hozzáadása a Connect bejelentkezési folyamatán keresztül történik, nem egy `chat.*` művelettel.
 
-A `chat.setupLink` a botprofilból állítja össze a szolgáltató alkalmazáslétrehozási URL-jét. Nem deklarál műveletosztályt, mert nem olvas titkot és nem tárcsáz semmit — az egyetlen hívást a felhasználó saját böngészője indítja.
+Reaktív lekérdezések:
 
-Egy reaktív lekérdezés teszi teljessé a felületet:
-
-| Lekérdezés            | Fajta | Kibocsátás                                              |
-| --------------------- | ----- | -------------------------------------------------------- |
-| `chat.watchUserLinks` | watch | A névsor, amely újra kiküldésre kerül, amikor egy kapcsolat létrejön vagy megszűnik |
-
-Azért létezik, mert az összekapcsolás a _másik_ oldalon történik: a tag a botba írja be az egyszer használatos kódot, így egyetlen kliensválasz sem hozhatja vissza a választ. A beállítások névsora és a nyitva lévő „fiókom összekapcsolása” párbeszédablak is ezt követi, és a párbeszédablak abban a pillanatban visszaigazolásra vált, amikor a tag saját kapcsolata létrejön.
-
-A `chat.beginUserLink` mindig a hívó saját identitásához állít ki kódot. A `chat.updateBotProfile` csak akkor ad vissza `remaining_step` értéket, ha maradt egy lépés (jellemzően egy újratelepítés); ennek hiánya azt jelenti, hogy a szerkesztés életbe lépett.
-
-A `chat.providers` szolgáltatónként egy bejegyzést ad vissza — a deskriptort, valamint, ha van, a kapcsolat állapotát. Minden, amit a beállítások felülete megjelenít, ebből a hasznos teherből származik, ezért egy szolgáltató hozzáadása csak szerveroldali változás.
+| Lekérdezés | Minimális szerep | Kibocsát |
+| --------------------------- | -------- | ------------------------------------------------------------ |
+| `chat.watchUserLinks` | `guest` | A névsor, amelyet újra kiküldenek, amikor kapcsolat jön létre vagy szűnik meg |
+| `chat.watchPendingUserLink` | `viewer` | A hívó függőben lévő kódja, a megerősítendő igénnyel együtt |
+| `chat.watchTicketDrafts`    | `member` | A hívó jegyvázlatai |
 
 ## Tárolás
 
 | Mi                         | Hol                                                                                                          |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| -------------------------- | ---------------------------------------------------------------- |
 | Kapcsolati hitelesítő adatok | `<dataDir>/<workspaceId>/chat_credentials/<provider>.json`                                                  |
 | Félkész, vezetett beállítás | `<dataDir>/<workspaceId>/chat_credentials/<provider>_setup.json`                                            |
 
-A hitelesítő adatok a munkaterület adatbázisa mellett élnek, nem benne: egy munkaterület törlése magával viszi a csevegési tokenjeit, a `workspace.export` vagy egy mentés pedig átmásolja a `workspace.db`-t — így egy másnak átadott munkaterület nem hordoz élő bottokeneket. Az írások atomikusak (ideiglenes fájl és átnevezés), és csak a tulajdonos számára engedélyezettek.
+Mindkettő atomikusan, csak a tulajdonos számára íródik, a munkaterületi adatbázis mellett, nem annak belsejében, így az adatbázis-export vagy biztonsági mentés nem tartalmaz élő bottokeneket.
 
 ## Adatbázistáblák
 
-Mindkettő a munkaterület adatbázisában él, így a munkaterületek közötti olvasás nem fordul le.
+Mindkettő a munkaterület adatbázisában él.
 
 `chat_space_links` — egy külső beszélgetés ↔ egy Control Center-tér:
 
-| Oszlop                                                 | Megjegyzések                                                               |
-| ------------------------------------------------------ | -------------------------------------------------------------------------- |
-| `id`                                                   | UUID v4                                                                    |
-| `workspace_id`                                         | Munkaterület-hatókör                                                       |
-| `provider`                                             | `ChatProvider.wire`                                                        |
+| Oszlop                                 | Megjegyzések                                    |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `id`                                   | UUID v4                                         |
+| `workspace_id`                         | Munkaterület-hatókör                            |
+| `provider` | Szolgáltató átviteli értéke |
 | `external_team_id`                                     | Slack csapat `T…`, üres azoknál a szolgáltatóknál, amelyeknél nincs ilyen fogalom |
 | `external_channel_id`                                  | Slack csatorna `C…`, csoport `G…`, DM `D…`                                 |
 | `external_thread_id`                                   | Slack szálhorgony, vagy null, amikor a teljes beszélgetés a horgony (bot DM-ek) |
 | `cc_space_id`                                          | `REFERENCES spaces(id) ON DELETE CASCADE`                                  |
 | `created_by_user_id`, `created_at`, `last_activity_at` |                                                                            |
 
-Egyedi a `(workspace_id, provider, external_channel_id, external_thread_id)` mezőcsoporton, és egy részleges index ugyanezt kényszeríti ki a null szálazonosítókra (az SQLite a NULL értékeket különbözőnek tekinti).
+Egyedi a `(provider, external_channel_id, external_thread_id)` mezőcsoporton, egy részleges index pedig ugyanezt kényszeríti ki a null szálazonosítókra.
 
 `chat_user_links` — egy külső tag ↔ egy Control Center-felhasználó:
 
@@ -282,49 +267,25 @@ Egyedi a `(workspace_id, provider, external_channel_id, external_thread_id)` mez
 | -------------------------------------- | ----------------------------------------------- |
 | `id`                                   | UUID v4                                         |
 | `workspace_id`                         | Munkaterület-hatókör                            |
-| `provider`                             | `ChatProvider.wire`                             |
+| `provider` | Szolgáltató átviteli értéke |
 | `external_team_id`, `external_user_id` | Slack tag `U…`                                  |
 | `user_id`                              | Control Center-felhasználó (globális, ezért nincs idegen kulcs) |
 | `method`                               | `code` vagy `email`                             |
 | `linked_at`                            |                                                 |
 
-Egyedi a `(workspace_id, provider, external_team_id, external_user_id)` és a `(workspace_id, provider, user_id)` mezőcsoporton — egyértékű hozzárendelés mindkét irányban, miközben egy személy több szolgáltatónál is összekapcsolható.
-
-Az összekapcsolás identitásfeloldás, **nem** hozzáférési jogosultság megadása: a tagság minden bejövő eseménynél újraellenőrzésre kerül, így egy olyan taghoz tartozó kapcsolat, akit azóta eltávolítottak, elutasítást eredményez.
-
-## Tértípus és üzenetmetaadatok
-
-A hídon átvezetett tér a szolgáltató `SpaceKind` értékével (`slack`) jön létre. Úgy viselkedik, mint egy közönséges, embereknek szánt tér — értesítés és szekcióba sorolás tekintetében mint a `topic` —, és az `isExternalChat` az az ellenőrzés, amelyen minden viselkedés (tükrözés, jelvényezés, megőrzés) keresztülmegy.
-
-Minden üzenet, amelyet a híd behoz, `metadata['chat']` bélyegzőt hordoz:
-
-```json
-{
-  "chat": {
-    "provider": "slack",
-    "teamId": "T024BE7LD",
-    "channelId": "C0G9QF9GW",
-    "threadId": "1700000000.000100",
-    "messageId": "1700000000.000200",
-    "userId": "U024BE7LH",
-    "userLabel": "sam"
-  }
-}
-```
-
-A bélyegző egyben az echóőr is: a kifelé irányuló tükrözés kihagy minden ilyen bélyegzőt viselő üzenetet, ez az, ami megakadályozza, hogy egy bejövő csevegőüzenet egyenesen visszakerüljön.
+Egyedi a `(provider, external_team_id, external_user_id)` és a `(provider, user_id)` mezőcsoporton: szolgáltatónként egy chat-fiók tartozik egy felhasználóhoz, és egy felhasználóhoz egy chat-fiók.
 
 ## Továbbítási viselkedés
 
 | Viselkedés                             | Részletek                                                                                                      |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Mi kerül kifelé                        | Csak az ügynök **szövege**, valamint a feladatkártya állapotsora. Az érvelő szöveg és az eszközkimenet a Control Centerben marad |
-| Streamelési ütem                       | Egy kör futása közben másodpercenként egy kiíratásra korlátozva; a kártya és az általa magyarázott szöveg ugyanabban a hívásban utazik |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Mi kerül kifelé | Csak az ügynök **szövege**, valamint a feladatkártya. Az eszközkimenet a Control Centerben marad |
+| Streamelési ütem | Másodpercenként egy kiíratás, amíg egy kör fut |
 | A Control Centerben beírt emberi üzenetek | A csatolt szálba tükrözve, az író megjelenített nevével az élen                                              |
-| Üres körök                            | Rövid megjegyzésként jelentve (a futás sikertelen, megszakadt, vagy a körlimitjénél leállt), a csend helyett  |
+| Visszhangvédelem | A csevegésből érkező üzenetek jelölve vannak, és soha nem tükröződnek vissza kifelé |
 | Deduplikáció                          | A szolgáltató saját eseményazonosítója alapján; az utolsó 512 marad meg                                        |
 | Fogadó ügynök                         | Egy új, hídon átvezetett beszélgetés a munkaterület CEO-ügynökét ébreszti fel, ennek hiányában az első ügynökét, azok hiányában senkit |
-| Tér elnevezése                        | `#channel · <request>` egy Slack csatornaszálhoz, `Slack DM · <request>` egy DM-hez, a címek 48 karakterben maximalizálva |
+| Tér elnevezése | `#channel · <request>` egy Slack-csatornaszálhoz, `Slack DM · <request>` egy DM-hez; a kérés rész legfeljebb 48 karakter |
 | Hibaizoláció                          | Egyetlen hibás esemény soha nem viszi le a hidat; a kapcsolat tovább szolgálja az összes többi beszélgetést    |
 
 ## Lásd még

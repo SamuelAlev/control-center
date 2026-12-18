@@ -126,6 +126,25 @@ final viewerLoginsProvider = Provider<Map<ForgeHost, String>>((ref) {
   return RemoteForgeConnections.viewerLogins(connections);
 });
 
+/// Whether "who is the viewer on each forge" is still being asked for the
+/// first time (or again, for another workspace or a new sign-in) rather than
+/// answered.
+///
+/// An empty [viewerLoginsProvider] means "no identity" only once this is
+/// false: right after connecting to a server the read is simply in flight,
+/// and a surface that reported a failure then would be wrong for a moment on
+/// every launch. The periodic re-read of a settled answer (a refresh, which
+/// keeps its value or error) does not count, so a real failure stays on
+/// screen instead of flickering to a spinner.
+final viewerIdentityResolvingProvider = Provider<bool>((ref) {
+  final connections = ref.watch(forgeConnectionsProvider);
+  if (!connections.isLoading) {
+    return false;
+  }
+  return connections.isReloading ||
+      (!connections.hasValue && !connections.hasError);
+});
+
 /// The one "no forge in hand" rule: a surface that is not about a specific
 /// repo (a profile chip, a reference with no registered repo) takes the only
 /// connected forge, and GitHub when there are several or none.

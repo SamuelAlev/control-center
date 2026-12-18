@@ -21,7 +21,7 @@ class PipelineStepRunsTable extends Table {
   TextColumn get pipelineRunId =>
       text().references(PipelineRunsTable, #id, onDelete: KeyAction.cascade)();
 
-  /// Step definition ID from the template (e.g. 'setup', 'fetch_context').
+  /// Step definition ID from the pipeline (e.g. 'setup', 'fetch_context').
   TextColumn get stepId => text()();
 
   /// Step lifecycle status.
@@ -64,7 +64,7 @@ class PipelineStepRunsTable extends Table {
   IntColumn get attemptCount => integer().withDefault(const Constant(0))();
 
   /// JSON list of archived previous attempts (`PipelineStepAttempt` maps,
-  /// oldest first), written by `PipelineDao.restartStepRun` just before it
+  /// oldest first), written by `PipelineRunDao.restartStepRun` just before it
   /// clears the previous outcome. This is what keeps a retry from erasing the
   /// failure it is retrying: the row moves on, the tries survive.
   TextColumn get attemptHistory => text()

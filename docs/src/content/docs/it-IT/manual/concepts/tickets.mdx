@@ -2,169 +2,57 @@
 title: Ticket e delega
 description: Perché un ticket traccia il lavoro senza mandarlo in esecuzione, come la delega è protetta e cosa possiede e non possiede il mirror del fornitore.
 slug: it-IT/manuale/concetti/ticket
-sourceHash: e139984223b114246514863db4a564b44d6d4e6d
+sourceHash: ad969fc4de5312f9018e01dd70ec17987fa23571
 ---
 
-Un ticket è l'unità di lavoro che Control Center traccia. È volutamente un
-artefatto _stupido_: un titolo, un corpo, uno stato, un proprietario e una
-posizione in un albero. Non è la cosa su cui gli agenti eseguono — il lavoro
-degli agenti vive nelle conversazioni e l'output strutturato di un'esecuzione
-vive nel log di esecuzione.
+Un ticket è l'unità di lavoro che Control Center traccia: un titolo, un corpo, uno stato, un proprietario e una posizione in un albero. Non è la cosa su cui gli agenti eseguono: il lavoro degli agenti vive nelle conversazioni e l'output strutturato di un'esecuzione vive nel log di esecuzione.
 
 ## L'assegnazione registra la proprietà; non manda nulla in esecuzione
 
-Questa è la cosa più importante da capire bene sui ticket.
+Assegnare un ticket a un agente scrive chi ne è il proprietario e pubblica un **Ticket assegnato** [evento di dominio](/it-IT/manuale/riferimento/eventi-di-dominio/#ticket). Non avvia alcuna esecuzione. Se vuoi che un agente specifico lavori su un ticket, glielo chiedi in una conversazione, oppure lo invia un passo di una pipeline, oppure un altro agente lo delega a lui.
 
-Impostare `assignedAgentId` scrive un campo e pubblica un `TicketAssigned`
-[evento di dominio](/it-IT/manuale/concetti/eventi-di-dominio/). Quell'evento è un
-segnale di audit e notifica e un trigger di pipeline. **L'assegnazione a un
-agente non avvia alcuna esecuzione.** Non esiste alcun dispatcher dei ticket che
-osservi `assignedAgentId` e risvegli quell'agente.
-
-L'eccezione è un team: quando è impostato `assignedTeamId`,
-`TeamRoutingService` manda in esecuzione il leader del team con il protocollo
-operativo e il roster.
-
-Se vuoi che un agente specifico lavori su un ticket, glielo chiedi in una
-conversazione, oppure un passaggio di pipeline lo manda in esecuzione, oppure un
-altro agente gli delega il lavoro. Assegnare un ticket a un agente e aspettare è
-l'unica cosa che non produrrà mai lavoro.
+Due cose reagiscono invece a un'assegnazione. Un ticket assegnato a un **team** risveglia il leader del team con il suo elenco di membri, così può passare il lavoro a un membro. E ogni pipeline con un trigger **Ticket assegnato** viene avviata.
 
 ## Mirror e overlay
 
-Un ticket può essere puramente locale o supportato da un tracker esterno, e
-porta entrambe le cose su un'unica riga.
+Un ticket può essere puramente locale oppure supportato da un tracker esterno come Linear, e porta entrambe le cose su un'unica riga.
 
-Il **mirror** — provider, chiave esterna, URL, titolo, descrizione, priorità,
-etichette, stato grezzo e normalizzato, timestamp — è una cache quando il ticket
-è remoto. Lì il remoto è la fonte di verità e un aggiornamento riscrive il
-mirror in blocco.
+Il **mirror** (titolo, descrizione, priorità, etichette, stato e la chiave e l'URL propri del tracker) appartiene al tracker quando il ticket è remoto, e un aggiornamento lo riscrive. L'**overlay** (assegnazione, delega, collegamento allo spazio, genitore, progetto, PR collegate) è esclusivo di Control Center: il tracker non ne sa nulla e un aggiornamento non lo tocca mai. È questa separazione a rendere sicura la sincronizzazione.
 
-L'**overlay** — assegnazione, delega, collegamento allo spazio, ticket padre,
-progetto, PR collegate — è esclusivo di Control Center. Il tracker non ne sa
-nulla e un aggiornamento non lo tocca mai.
-
-È questa separazione a rendere sicura la sincronizzazione: una pull dal
-fornitore può essere distruttiva per il mirror senza mai perdere i metadati di
-orchestrazione sovrapposti.
+Per l'eliminazione, il ticket di Control Center è quello primario: eliminare un ticket è **solo locale**, quindi un ticket supportato da un fornitore che elimini può ricomparire alla sincronizzazione successiva.
 
 ## Il grafo del ciclo di vita vincola gli agenti, non te
 
 Gli stati sono `backlog → open → inProgress → inReview → done`, con `blocked`
 come anello laterale e `failed` / `cancelled` come gli altri stati terminali.
 
-Il grafo delle transizioni è applicato **solo sul percorso degli agenti e
-dell'automazione** — strumenti MCP e riconciliatori. Una transizione non valida
-viene registrata e ignorata, così un agente confuso non può far regredire un
-ticket fuori da uno stato terminale.
-
-Ogni modifica guidata dall'utente nell'interfaccia passa `force: true` e aggira
-del tutto il grafo. Una persona può spostare un ticket in qualsiasi stato elenchi
-il selettore — compreso riaprirne uno terminale. Il selettore non offre `failed`;
-gli agenti lo impostano tramite `fail_ticket`. Il grafo è una barriera di
-sicurezza per l'automazione, non una regola su come il lavoro può procedere.
-
-`TicketWorkflowService` possiede ogni mutazione attraverso un unico punto di
-controllo che carica la riga, verifica che appartenga allo spazio di lavoro del
-chiamante e scrive con una `version` attesa, così due modifiche concorrenti non
-possono sovrascriversi in silenzio.
-
-Per la tabella completa degli stati, le transizioni, l'elenco dei campi e i tipi
-di relazione, vedi [Ciclo di vita dei
-ticket](/it-IT/manuale/riferimento/ciclo-di-vita-ticket/).
-
-## Provenienza: come nasce un ticket
-
-Ogni ticket ha un `originKind`. L'enum ha cinque valori — `manual`,
-`pipelineStep`, `agentDelegation`, `externalSync`, `recovery` — ma oggi ne
-vengono scritti solo due: `manual` (il valore predefinito in `createTicket`,
-compresi i figli delegati) e `externalSync` (il motore di sincronizzazione,
-durante una pull dal fornitore). `TicketWorkflowService.createTicket` non accetta
-un argomento di origine, quindi `pipelineStep`, `agentDelegation` e `recovery`
-non arrivano mai su una riga.
+Il grafo delle transizioni viene applicato solo ad agenti e automazioni, così un agente confuso non può riportare un ticket indietro da uno stato terminale. Una persona può spostare un ticket su qualunque stato proposto dal selettore, incluso riaprirne uno concluso. Il grafo è una protezione per l'automazione, non una regola su come il lavoro è autorizzato a procedere. Vedi [Ciclo di vita del ticket](/it-IT/manuale/riferimento/ciclo-di-vita-ticket/).
 
 ## La delega protetta
 
-La delega è il punto in cui un agente crea lavoro per un altro agente ed è il
-luogo in cui un privilegio potrebbe trapelare, perciò le protezioni vivono lato
-server in un punto di controllo, non nelle istruzioni del prompt.
+La delega è il punto in cui un agente crea lavoro per un altro agente, ed è il luogo in cui un privilegio potrebbe trapelare, perciò le protezioni girano sul server anziché nelle istruzioni del prompt. Ogni passaggio di consegna (`delegate_task`, `delegate_ticket`, `ask_agent`) supera gli stessi controlli prima che venga creato qualcosa:
 
-`delegate_task` passa attraverso `TicketWorkflowService.delegateGuarded`, che
-calcola profondità e radice del figlio a partire dalla catena dei ticket padre e
-poi esegue tutte e quattro le verifiche di `DelegationGuards`: un salto che
-supererebbe un **tetto di profondità di 3**, un salto all'indietro verso un
-agente già presente nella catena (**rilevamento dei cicli**), un **tetto di
-autonomia** (il livello effettivo dell'agente delegato nello spazio non deve
-superare quello del delegante) e un **perimetro di budget** (la delega addebita
-il budget di arresto forzato residuo del delegante e non può crearne altro). Il
-cablaggio di produzione fornisce entrambe le porte resolver. Autonomia e budget
-vengono saltati quando `from_agent_id` è omesso (passa anche un budget illimitato
-/ senza policy). Un rifiuto viene lanciato come `DelegationRefusedException`, il
-cui messaggio raggiunge l'agente delegante parola per parola — un rifiuto a voce
-alta, mai un no-op silenzioso.
+- **Profondità**: una catena più profonda di 3 agenti viene rifiutata
+- **Ciclo**: un passaggio di consegna verso un agente già presente nella catena, o verso uno che sta aspettando il delegante, viene rifiutato
+- **Tetto di autonomia**: l'autonomia del delegato nello spazio non deve superare quella del delegante
+- **Perimetro di budget**: la delega consuma il budget residuo con arresto definitivo del delegante e non può crearne altro
 
-`delegate_ticket` è il gemello più vecchio e **senza guardie**: chiama
-`createTicket` direttamente e salta ogni verifica. Preferisci `delegate_task`.
-
-Non confondere il tetto di profondità della delega (3, sulle catene di
-`delegate_task`) con il tetto di annidamento dei subagenti dell'harness integrato
-(2). Sono limiti diversi su meccanismi diversi.
+Un rifiuto arriva all'agente delegante con il suo motivo. Quando un ticket delegato viene completato, fallisce o viene annullato, l'agente che lo ha delegato viene risvegliato nella conversazione da cui ha delegato.
 
 ## Gerarchia, link e progetti
 
-Le relazioni genitore e sotto-ticket vivono su `tickets.parent_ticket_id`, di
-proprietà di `setParent` / `clearParent`. **Non** sono righe di `ticket_links`,
-quindi chiunque legga le relazioni di un ticket deve unire entrambe le fonti.
-
-`ticket_links` contiene gli archi direzionali tra ticket altrimenti non
-correlati:
-
-| Tipo di link  | Significato                                  |
-| ------------- | -------------------------------------------- |
-| `blocks`      | La sorgente blocca la destinazione           |
-| `relatesTo`   | I due ticket sono correlati (simmetrica)     |
-| `duplicateOf` | La sorgente è un duplicato della destinazione |
+Un ticket può avere un genitore e dei sottoticket, e può bloccare un altro ticket, esserne collegato o duplicarlo. Eliminare un genitore lascia i suoi sottoticket come ticket di primo livello.
 
 Un **progetto** è un raggruppamento di ticket con ambito di spazio di lavoro
 verso un obiettivo condiviso. I progetti sono esclusivi di Control Center e non
 si sincronizzano mai con un provider esterno.
-
-## Collaboratori
-
-Le righe di `TicketCollaborator` sono il modo in cui più di un principale viene
-collegato a un ticket, con un ruolo tra `assignee`, `collaborator` e `reviewer`.
-Persone e agenti sono righe paritarie — un `principalId` più un
-`collaboratorType` — senza alcun valore sentinella per «l'utente» e senza chiave
-esterna verso nessuna delle due tabelle.
-
-## Sincronizzazione esterna
-
-Il ticket di Control Center è primario. L'eliminazione di un ticket è **solo
-locale**, quindi un ticket supportato da un fornitore che elimini non viene
-eliminato sul tracker e può ricomparire alla sincronizzazione successiva. I
-collaboratori e i ticket figlio seguono a cascata.
-
-Le credenziali dell'adattatore vengono risolte a ogni chiamata sul server:
-l'accesso Linear o GitHub di una persona per ciò che fa lei, e l'automazione
-Linear dello spazio di lavoro (o la chiave di servizio Linear del server) o un
-token GitHub limitato a un repository per la sincronizzazione dei ticket. Un
-nuovo accesso viene raccolto alla richiesta successiva.
-
-## Ticket e pipeline
-
-Nessun nodo di pipeline crea, completa o annulla ticket — la palette non ha un
-passaggio del genere e il motore non chiama `TicketWorkflowService`. Un trigger
-di pipeline può comunque attivarsi su `TicketAssigned`, `TicketCompleted`,
-`TicketFailed` o `TicketCancelled` (quelli sono i quattro eventi dei ticket che
-`EventPayloadMapper` mappa davvero). Non esiste una colonna `pipelineRunId` sul
-ticket; l'accoppiamento con le pipeline vive nel log di esecuzione dell'agente.
 
 ## Vedi anche
 
 - [Pipeline e automazione](/it-IT/manuale/concetti/pipeline/): gli eventi dei ticket possono attivare una pipeline
 - [Orchestrazione](/it-IT/manuale/concetti/orchestrazione/): da dove viene un DAG di sotto-ticket
 - [Il modello degli agenti](/it-IT/manuale/concetti/modello-agenti/): a chi è assegnato un ticket
-- [Eventi di dominio](/it-IT/manuale/concetti/eventi-di-dominio/): gli eventi del ciclo di vita dei ticket
+- [Eventi di dominio](/it-IT/manuale/riferimento/eventi-di-dominio/#ticket): gli eventi del ciclo di vita dei ticket
 - [Ciclo di vita dei ticket](/it-IT/manuale/riferimento/ciclo-di-vita-ticket/): stati, campi, transizioni, relazioni
 - [Crea e gestisci i ticket](/it-IT/manuale/guide/gestisci-ticket/)
 - [Delega il lavoro agli agenti](/it-IT/manuale/guide/delega-ticket/)

@@ -220,7 +220,7 @@ class AgentRunLog {
   /// Pipeline run this agent run belongs to, when dispatched from a pipeline.
   final String? pipelineRunId;
 
-  /// Which pipeline step this run served, by the TEMPLATE step id — equal to
+  /// Which pipeline step this run served, by the PIPELINE step id — equal to
   /// `PipelineStepRun.stepId`, and never a step-run row id.
   ///
   /// The engine's output harvest and the per-step cost rollup both group runs

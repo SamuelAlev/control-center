@@ -2,7 +2,7 @@ import 'package:cc_persistence/database/tables/agents.dart';
 import 'package:cc_persistence/database/tables/checks/column_checks.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_agents.dart';
 import 'package:cc_persistence/database/tables/pipeline_runs_table.dart';
-import 'package:cc_persistence/database/tables/pipeline_templates_table.dart';
+import 'package:cc_persistence/database/tables/pipelines_table.dart';
 import 'package:cc_persistence/database/tables/projects_table.dart';
 import 'package:cc_persistence/database/tables/spaces.dart';
 import 'package:cc_persistence/database/tables/teams_table.dart';
@@ -14,7 +14,7 @@ import 'package:drift/drift.dart';
 /// One row per "big ask" the user asked the system to orchestrate. Holds the
 /// agent-proposed plan (`proposalJson`), its lifecycle status and references
 /// to everything the deterministic materializer creates on approval (team,
-/// project, generated pipeline template + run, hired agents).
+/// project, generated pipeline + run, hired agents).
 ///
 /// Every reference is `SET NULL`: an orchestration is the record of what was
 /// asked and approved, and outlives the things it created or pointed at.
@@ -30,7 +30,7 @@ import 'package:drift/drift.dart';
   name: 'idx_orchestrations_orchestrator',
   columns: {#orchestratorAgentId},
 )
-@TableIndex(name: 'idx_orchestrations_template', columns: {#pipelineTemplateId})
+@TableIndex(name: 'idx_orchestrations_pipeline', columns: {#pipelineId})
 @TableIndex(name: 'idx_orchestrations_team', columns: {#teamId})
 @TableIndex(name: 'idx_orchestrations_project', columns: {#projectId})
 class OrchestrationsTable extends Table {
@@ -80,9 +80,9 @@ class OrchestrationsTable extends Table {
   /// The revision the user approved, if any.
   IntColumn get approvedRevision => integer().nullable()();
 
-  /// Generated pipeline template id, set on approval. `SET NULL`.
-  TextColumn get pipelineTemplateId => text().nullable().references(
-    PipelineTemplatesTable,
+  /// Generated pipeline id, set on approval. `SET NULL`.
+  TextColumn get pipelineId => text().nullable().references(
+    PipelinesTable,
     #id,
     onDelete: KeyAction.setNull,
   )();

@@ -1,265 +1,61 @@
 ---
-title: Een pipeline-sjabloon maken
-description: Stel in de pipeline-editor een DAG-werkstroomsjabloon samen — voeg nodes toe, verbind ze, declareer invoer en maak het uitvoerbaar.
+title: Een pipeline maken
+description: Schrijf een DAG-workflow in de pipeline-editor. Voeg knooppunten toe, verbind ze, declareer invoer en maak hem uitvoerbaar.
 slug: nl-NL/handleiding/gidsen/pipeline-maken
-sourceHash: 32939c4211b68f780d4def0de71250daf68f5106
+sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
 ---
 
-Pipeline-sjablonen stel je samen in de werkruimte-instellingen. Het item
-**Pipelines** in de zijbalk van de werkruimte is de _wachtrij van runs_, niet de
-sjablonenlijst — er zit geen actie “sjabloon maken” in.
+Pipelines stel je op onder **Instellingen → Werkruimte → Pipelines**. Wat elk knooppunt en elk veld doet, lees je in de [Pipeline-stapsoorten](/nl-NL/handleiding/referentie/pipeline-stappen/).
 
-Wat elke stapsoort, elke body-sleutel en elk configuratieveld betekent, lees je
-in de [Pipeline-stapsoorten](/nl-NL/handleiding/referentie/pipeline-stappen/).
+## Een pipeline maken
 
-## Een sjabloon maken
+1. Ga naar **Instellingen → Werkruimte → Pipelines** en druk op **Nieuwe pipeline**. De editor opent met een pipeline met de naam **Nieuwe pipeline** die al een ingeschakelde trigger **Handmatige uitvoering** heeft.
+2. Druk op **Naam wijzigen** (het potlood naast de titel) om hem een naam te geven.
 
-1. Ga naar **Instellingen → Werkruimte → Pipelinesjablonen**
-   (`/workspaces/<workspace-id>/settings/pipelines`).
-2. Druk op **Nieuwe template**.
+Om een ingebouwde pipeline te wijzigen, open je hem en druk je op **Dupliceren**; ingebouwde pipelines zijn alleen-lezen.
 
-Er is geen dialoogvenster voor de id. De editor opent meteen op een voorbereid
-skelet met de naam **Nieuwe pipeline**, met een automatisch toegewezen id
-(`pipeline_1`, dan `pipeline_2`, …). Klik op de titel in de koptekst om hem te
-hernoemen.
+## Knooppunten toevoegen en verbinden
 
-Het canvas is niet leeg: een ingangsnode **Trigger**, één prompt-agent-node met
-het label **Step** en een terminal-sentinel die de run beëindigt. De sentinel
-wordt niet getekend. De editor verbindt die verborgen terminal opnieuw met elke
-bereikbare sink, zodat werk dat je achter **Step** hangt alsnog wordt
-uitgevoerd.
+1. Sleep een item uit de **Node-bibliotheek** links naar het canvas. Gebruik **Knooppunten zoeken** om de lijst te filteren.
+2. Sleep vanaf de uitvoerpoort van een knooppunt (de rechterrand) naar een ander knooppunt om ze te verbinden. Laat je los op een leeg deel van het canvas, dan kies je een knooppunttype dat daar wordt aangemaakt, al verbonden.
+3. Om een verbinding te verwijderen, beweeg je over het midden van de verbindingslijn en druk je op **Verbinding verwijderen**.
 
-## Nodes toevoegen
-
-De zijbalk **Node-bibliotheek** staat permanent links in de editor. Filter hem
-met het vak **Knooppunten zoeken** en sleep een item naar het canvas — de node
-komt te staan waar je hem loslaat, zonder inkomende verbinding.
-
-| Palettenode                    | Stapsoort | Wat het doet                                                                              |
-| ------------------------------ | --------- | ----------------------------------------------------------------------------------------- |
-| **Bash script**                | listen    | Voert een shellscript uit met `{{state}}`-substitutie; er wordt geen agent gedispatcht    |
-| **Open conversation**          | listen    | Opent de enige zichtbare ruimte van de run en de checkout ervan; agent-nodes voegen zich bij deze ruimte |
-| **Clone PR branch**            | listen    | Vindt de head-branch van de PR via `gh pr view` en kloont die naar de map van de run      |
-| **Post PR comment**            | listen    | Plaatst een reviewcommentaar op de PR vanaf de server: de bevindingen, of zijn `message`                    |
-| **Reviewer (prompt)**          | listen    | Dispatcht een gespecialiseerde reviewer-agent; blijft onderbroken tot de agent zijn resultaat indient |
-| **Consolidate (join)**         | join      | Wacht op meerdere stroomopwaartse takken en vraagt daarna een agent hun uitvoer te bundelen |
-| **Custom prompt**              | listen    | Algemene, promptgestuurde node via de body `promptAgent`                                  |
-| **Post to space**              | listen    | Stuurt een bericht naar een berichtenruimte                                               |
-| **Condition / switch (router)** | router   | Vertakt de flow op basis van een statuswaarde                                             |
-| **If file exists (router)**    | router    | Routeert `"true"` als een pad onder de kloon bestaat, anders `"false"`                    |
-| **Any file exists (OR router)** | router   | Routeert `"true"` als een van de opgegeven paden bestaat                                  |
-| **All conditions (AND router)** | router   | Routeert `"true"` alleen als elk opgegeven pad bestaat                                    |
-| **Team dispatch**              | listen    | Dispatcht een heel team en blijft onderbroken tot het klaar is                            |
-| **Approval gate**              | listen    | Pauzeert voor een goedkeuringsbeslissing                                                  |
-| **For each (map)**             | forEach   | Rendert een prompt per item en dispatcht de agent daarna één keer met die prompts aan elkaar |
-| **Call sub-pipeline**          | listen    | Voert een ander sjabloon uit als geneste stap                                             |
-| **Clean up worktrees**         | listen    | Verwijdert verouderde geïsoleerde worktrees; deterministisch, er wordt geen agent gedispatcht |
-
-De bibliotheek groepeert ze onder **Flow en logica**, **PR-review**, **Agents**,
-**Berichten** en **Code**. Er is geen groep Demo.
-
-## Nodes met elkaar verbinden
-
-Elke werknode heeft een ronde **uitvoerpoort** aan de rechterrand. Sleep van die
-poort naar een andere node om ze te verbinden. Starttriggers werken hetzelfde:
-elke trigger heeft zijn eigen poort, dus een verbinding vanaf **Schema** vertrekt
-niet ook vanaf **Handmatige uitvoering**. Druk op **Stap toevoegen** (`+`) net
-voorbij een node om daarna een type in te voegen. Zweef over het midden van een
-bestaande rand en druk op × om de verbinding te verbreken.
-
-Verbindingen bewerk je ook vanaf de node die ze _ontvangt_:
-
-1. Selecteer de stroomafwaartse node. Het configuratiepaneel opent rechts.
-2. Scroll naar **Triggers van** en tik op de chip van elke stroomopwaartse node
-   waarop deze moet luisteren. Als je op een geselecteerde chip tikt, wordt de
-   verbinding verwijderd.
-3. Is een stroomopwaartse node een router, dan verschijnt onder de chips een
-   blok **Routesleutels** met één veld **Routesleutel van &lt;node&gt;** per
-   routerrand. Vul de sleutel in waarop die rand afgaat: `true` of `false` bij
-   de routers voor bestaande bestanden, of de naam van het geval bij een
-   schakelaar.
-
-Elke triggernode is een ingangspunt. Een node mag naar meerdere stroomopwaartse
-nodes luisteren (fan-in) en meerdere stroomafwaartse nodes voeden (fan-out), en
-de graaf moet acyclisch blijven — niets in de editor houdt je tegen als je een
-cyclus aansluit, dus controleer je werk.
-
-De terminal-sentinel wordt uit het canvas gefilterd en kan dus niet worden
-geselecteerd. De editor verbindt hem opnieuw met elke bereikbare sink telkens
-wanneer de graaf verandert, zodat werk dat je achter de voorbereide **Step**
-hangt alsnog wordt uitgevoerd. Een lege graaf (een trigger zonder opvolgend
-werk) vermeldt de trigger zelf, zodat een run meteen voltooit.
+Agentknooppunten (prompts, teamdispatch, voor elk, goedkeuringspoort, doelen) hebben een ruimte nodig. Voeg er vóór een **Open conversation**-knooppunt aan toe en verbind het; hun veld **Ruimte** leest dan **Geopend door Open conversation**. Je kunt in dat veld ook een bestaande ruimte kiezen. Een pipeline waarvan een agentknooppunt geen ruimte heeft, kan niet worden opgeslagen.
 
 ## Een node configureren
 
-Selecteer een node om het configuratiepaneel te openen. Welke velden
-verschijnen, hangt af van de body van de node.
+Selecteer een knooppunt om het paneel rechts te openen. De getoonde secties hangen af van het knooppunt:
 
-Elke node heeft **Label**, **Invoersleutels (door komma's gescheiden)**
-(statussleutels die bij uitvoering worden gelezen) en onder **Geavanceerd**:
-**Reducer**, **Time-out (ms)**, **Nieuwe pogingen**, **Doorgaan als deze stap
-mislukt** en **Uitvoerschema (JSON)**. Listen- en join-nodes kunnen hun **Type**
-ook tussen die twee wisselen.
+- **Algemeen**: de **Naam** van het knooppunt, zichtbaar op het canvas.
+- **Agent en prompt**: **Agent**, **Prompt-template** en **Naam van het gesprek**. Gebruik **Variabele invoegen** om een `{{key}}` toe te voegen uit de trigger, de invoer van de run of een eerdere stap; een variabele die niets stroomopwaarts levert, wordt gemarkeerd.
+- **Invoer en uitvoer**: de **Uitvoersleutel** waaronder latere stappen het resultaat lezen.
+- **Wanneer het start**: **Start wanneer** en, na een router, **Routesleutel van &lt;router&gt;**: `true` of `false` voor de bestandsrouters, de naam van de case voor een switch. Beide opties van **Start wanneer** wachten op elke inkomende stap. Bij **Zodra één inkomende stap eindigt** wordt het knooppunt overgeslagen als een inkomende stap is overgeslagen; bij **Alle inkomende stappen zijn afgerond** draait het toch.
+- **Time-out en nieuwe pogingen**: **Time-out (ms)** is in milliseconden, dus `900000` is 15 minuten. **Nieuwe pogingen** en **Doorgaan als deze stap mislukt**.
+- **Uitvoerregels**: **Reducer** en **Uitvoerschema (JSON)**.
 
-### Open conversation
+Op een **Open conversation**-knooppunt kies je de **Te klonen repositories** en de **Naam van de ruimte**. Zonder selectie, of met alle repo's geselecteerd en geen branch ingetypt, checkt de ruimte niets uit.
 
-Voegt een kiezer voor **Te klonen repositories** toe (welke repo's van de
-werkruimte worden uitgecheckt; leeg betekent geen enkele), een **Naam van de
-ruimte** en het selectievakje **Er een gesprek in openen**. Staat dat vakje aan,
-dan benoemt **Naam van het gesprek** de stroom waarmee de ruimte opent.
-Agent-nodes voegen zich bij deze ruimte — ze openen er geen eigen.
+Op een router kies je een **Modus**: **Bestand(en) aanwezig — een**, **Bestanden aanwezig — alle**, **Vergelijking** of **Wisselen**. Geneste `and` / `or` / `not`-voorwaarden vragen een zelf geschreven predikaat; zie de [Pipeline-stapsoorten](/nl-NL/handleiding/referentie/pipeline-stappen/#pipelinecondition).
 
-### Prompt-agent
+### Bash-scriptknooppunten
 
-Voegt **Agent** toe (welke agent wordt gedispatcht), **Prompt-template** (gebruik
-`{{key}}` om naar invoer of uitvoer van stroomopwaartse nodes te verwijzen) en
-**Uitvoersleutel**.
+- Alleen een beheerder van de werkruimte kan een pipeline met een bash-stap opslaan.
+- Het script draait in de OS-sandbox van de host, in een map die elke bash-stap van de run deelt. Een host zonder sandbox laat de stap mislukken. `bash` moet op de `PATH` van de server staan.
+- Wanneer de run een gekoppelde GitHub-repository benoemt (`repo_full_name`), kunnen `gh` en `git clone` die lezen. Een script kan niet naar GitHub schrijven: reageer met een knooppunt **Post PR comment**, en push of open pull requests vanuit een agentknooppunt.
+- Placeholders die naar niets verwijzen, worden als lege strings weergegeven; het script draait toch.
 
-**Time-out (ms)** is in _milliseconden_, niet in seconden — `900000` is
-15 minuten. Als je `900` invult, krijgt de stap 0,9 seconde.
+## Invoer declareren en een gelijktijdigheidslimiet
 
-De gespreksmodus waarin een prompt-agent-node werkt, heeft geen editorveld op de
-agent-node. Die reist mee in `extras['mode']` (`chat`, `plan` of `review`) op de
-node **Open conversation** die de ruimte heeft aangemaakt (standaard `review`).
-Zet je hem op een agentstap, dan wordt hij genegeerd. De sleutel wordt exact
-vergeleken: elke andere spelling wordt stil genegeerd.
+Selecteer de trigger **Handmatige uitvoering**. Het paneel bevat:
 
-### Bash script
-
-Voegt **Bash-script** toe. Er zijn geen velden voor werkmap of omgeving, omdat
-geen van beide configureerbaar is:
-
-- Elke bash-stap in een run deelt de cwd `<cc_root>/pipelines/<runId>/`.
-- Het script draait in de OS-sandbox van de host, net als de opdrachten van een
-  agent. Op een host zonder sandbox (Windows, of Linux zonder `bwrap`) mislukt de
-  stap in plaats van onbegrensd te draaien. De gegevensmap en het `.env`-bestand
-  van de server zijn van binnenuit niet leesbaar.
-- Git en `gh` zien geen hostconfiguratie: geen opgeslagen login, credential
-  helper of globale hooks.
-- Als de pipeline een GitHub-repo noemt die aan de werkruimte is gekoppeld
-  (`repo_full_name` in de state of de triggerpayload), bevatten `GH_TOKEN` en
-  `GITHUB_TOKEN` een token dat alleen die ene repo kan lezen, dus `gh` en
-  `git clone` werken daarop zonder verdere configuratie. Anders is er geen
-  GitHub-token.
-- Een script kan niet naar GitHub schrijven: `gh pr comment`, `gh pr merge`, `gh pr create` en `git push` mislukken met dat token. Plaats in plaats daarvan een opmerking met een **Post PR comment**-node (stel `extras.message` in om je eigen tekst te plaatsen, met `{{key}}`-plaatshouders, in plaats van de gebundelde bevindingen). Push en open pull requests vanuit een agentnode: de `git push` loopt via de run-gateway en de PR wordt geopend met de tool `open_pull_request`. Samenvoegen is aan een persoon; geen enkele node voegt samen.
-- Alleen een beheerder van de werkruimte kan een pipeline met een bash-stap
-  maken of bewerken.
-- Het script wordt gestart als het letterlijke uitvoerbare bestand `bash`, dus
-  `bash` moet in de `PATH` van de serverhost staan.
-
-### Router
-
-Een router evalueert een voorwaarde en geeft een routesleutel terug; de engine
-laat alleen de stroomafwaartse rand afgaan waarvan de routesleutel overeenkomt en
-markeert de andere takken als overgeslagen.
-
-Als je een router selecteert, vervangt de voorwaardeneditor het veld
-**Uitvoersleutel**. Kies een van de vier modi:
-
-- **Bestand(en) aanwezig — een** — routeert `"true"` als een van de opgegeven
-  paden bestaat.
-- **Bestanden aanwezig — alle** — routeert `"true"` alleen als elk opgegeven pad
-  bestaat.
-- **Vergelijking** — vergelijkt een statuswaarde met een letterlijke waarde.
-- **Schakelaar** — routeert op de waarde van een statussleutel, met een
-  standaardgeval.
-
-Zet daarna de passende routesleutels op de uitgaande randen (zie
-[Nodes met elkaar verbinden](#nodes-met-elkaar-verbinden)).
-
-Booleaanse groepen `and` / `or` / `not` ondersteunt de body wel, maar ze zijn
-niet in dit formulier samen te stellen — daarvoor heb je een met de hand
-geschreven predicaatboom onder `extras.predicate` nodig. Het volledige
-vocabulaire aan predicaten en operatoren staat in de
-[Pipeline-stapsoorten](/nl-NL/handleiding/referentie/pipeline-stappen/).
-
-### Join
-
-Geen eigen configuratie: hij wacht op al zijn stroomopwaartse stappen.
-
-### Approval gate
-
-De poort dispatcht de goedkeurder-agent met de poortprompt naar een verborgen
-gesprek en blijft onderbroken. De goedkeurder vraagt je beslissing in het gesprek
-en dient die in met `submit_output` als `{ "decision": "approved" | "rejected",
-"reason": "..." }`. De beslissing komt onder de uitvoersleutel te staan
-(standaard `approval_decision`), zodat een stroomafwaartse schakelaar-router
-erop kan vertakken.
-
-Zet **Agent** op de goedkeurder en **Prompt-template** op de vraag van de poort.
-De poort wordt opgelost via `submit_output` als
-`{ "decision": "approved" | "rejected", "reason": "..." }`. Nodes
-**Reviewer (prompt)** dienen op dezelfde manier in.
-
-### Team dispatch
-
-Voegt **Team-ID** en **Verzendmodus** toe. De kiezer biedt precies twee modi:
-
-- `allParallel` — één taak per lid, blijft onderbroken tot alle klaar zijn.
-- `manager` — dispatcht de leider, die delegeert.
-
-Elke andere opgeslagen waarde gedraagt zich als `allParallel`. Zet **Reducer** op
-`append` om het resultaat van elk lid als lijst onder de uitvoersleutel te
-verzamelen.
-
-### For each en Call sub-pipeline
-
-**For each** mapt standaard over de statussleutel `items` (`extras.iterableKey` /
-`extras.itemKey` op de node). Hij rendert zijn prompt één keer per item
-(`{{item}}` als standaard) en dispatcht de agent **één keer** met die prompts aan
-elkaar. Een lege verzameling voltooit direct met een lege lijst. Het is geen
-aparte parallelle dispatch per item.
-
-**Call sub-pipeline** blijft onderbroken tot de onderliggende run een
-eindtoestand bereikt en voegt daarna de eindstatus van het kind samen onder de
-uitvoersleutel (standaard `subflow_result`). Wijs met `extras.templateId` naar
-een kind. Een sjabloon kan zichzelf niet aanroepen; een mislukt of geannuleerd
-kind laat de bovenliggende stap mislukken, en die volgt daarna het herkansings-
-en doorgaan-bij-mislukken-beleid van die stap.
-
-## Invoer declareren en handmatige runs toestaan
-
-Beide zitten achter **Handmatige uitvoering** in de koptekst van de editor.
-
-1. Druk op **Handmatige uitvoering**.
-2. Zet **Handmatige uitvoering toestaan** aan. Deze schakelaar wordt meteen
-   opgeslagen — hij maakt de triggerrij `manual` aan (of verwijdert die), en
-   daardoor verschijnt het sjabloon in de runkiezer.
-3. Stel **Max. parallelle runs** in als je een limiet wilt (laat leeg voor
-   onbeperkt). Extra starts wachten in de status `queued` tot er een plek
-   vrijkomt.
-4. Druk op **Invoer toevoegen** voor elk formulierveld dat een handmatige run
-   moet verzamelen:
-
-| Veld                                  | Beschrijving                                                     |
-| ------------------------------------- | ---------------------------------------------------------------- |
-| **Sleutel**                           | Statussleutel waaronder de waarde wordt opgeslagen; verwijs ernaar met `{{key}}` |
-| **Label**                             | Weergavelabel (standaard de sleutel)                             |
-| **Type**                              | Tekst, Tekst met meerdere regels, Getal, Schakelaar, Selectie, Repository |
-| **Opties (door komma's gescheiden)**  | Door komma's gescheiden keuzes, alleen bij Selectie              |
-| **Standaardwaarde**                   | Vooraf ingevulde waarde                                          |
-| **Tijdelijke aanduiding**             | Hinttekst in het lege veld                                       |
-| **Helptekst**                         | Helptekst onder het veld                                         |
-| **Verplicht**                         | Of het runformulier blokkeert op een lege waarde                 |
-
-Een invoer **Repository** toont een kiezer over de repo's van de werkruimte en
-vult `repo_id`, `repo_local_path`, `repo_full_name` en — als de repo een
-GitHub-remote heeft — `repo_owner` en `repo_name` in de payload van de run.
-
-5. Druk op **Opslaan** in het dialoogvenster. Wijzigingen aan de invoer gaan in
-   het concept; ze blijven bewaard wanneer je het sjabloon opslaat.
+1. **Invoer**: druk op **Invoer toevoegen** voor elk veld dat een handmatige run vraagt. **Type** is Tekst, Meerregelige tekst, Getal, Schakelaar, Selectie of Repository. Een invoer van het type **Repository** vult `repo_id`, `repo_local_path` en `repo_full_name`, plus `repo_owner` en `repo_name` voor een GitHub-remote.
+2. **Gelijktijdigheid**: **Max. parallelle runs**. Laat het leeg voor geen limiet; extra runs wachten in een wachtrij.
 
 ## Opslaan en inschakelen
 
-1. Druk op **Opslaan** in de koptekst van de editor. Tot dan toont de koptekst
-   “Niet-opgeslagen wijzigingen”.
-2. Ga terug naar **Instellingen → Werkruimte → Pipelinesjablonen** en
-   controleer of de schakelaar in de rij van het sjabloon aan staat. De engine
-   weigert een uitgeschakeld sjabloon te starten, en een uitgeschakeld sjabloon
-   verschijnt nooit in de runkiezer.
-3. Om het automatisch te starten sleep je een trigger uit de node-bibliotheek
-   naar het canvas — zie
-   [Pipeline-triggers instellen](/nl-NL/handleiding/gidsen/pipeline-triggers/).
+1. Druk op **Opslaan**. De kop toont **Niet-opgeslagen wijzigingen** tot je dat doet. Invoer en de gelijktijdigheidslimiet worden samen met de pipeline opgeslagen; triggerinstellingen worden opgeslagen zodra je ze wijzigt.
+2. Ga terug naar **Instellingen → Werkruimte → Pipelines** en controleer of de schakelaar van de pipeline aan staat. Een uitgeschakelde pipeline draait nooit.
+3. Om hem automatisch te starten, voeg je een trigger toe; zie [Pipeline-triggers instellen](/nl-NL/handleiding/gidsen/pipeline-triggers/).
 
 ## Gerelateerde gidsen
 

@@ -2,38 +2,20 @@
 title: Associa un dispositivo
 description: Associa il telefono (o un secondo browser o desktop) al tuo server Control Center per seguire la flotta da remoto.
 slug: it-IT/manuale/guide/associa-dispositivo
-sourceHash: cdddda465f2b2cad0ec418e0f03e067f518b2bc1
+sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
 ---
 
-Questa guida mostra come associare un telefono a Control Center, così puoi
-leggere messaggi e ticket e rispondere da qualsiasi luogo. Lo stesso flusso
-associa un secondo browser o un'app desktop. Vedi
-[Controllo remoto e mobile](/it-IT/manuale/concetti/controllo-remoto/) per come
-funziona il collegamento e il suo modello di sicurezza.
+Associa un telefono, un secondo browser o un'altra app desktop al tuo server. Vedi [Controllo remoto e mobile](/it-IT/manuale/concetti/controllo-remoto/) per come funziona il collegamento e il suo modello di sicurezza.
 
 ## Prerequisiti
 
-- Un client desktop o web connesso al tuo server e uno spazio di lavoro configurato. Le operazioni di abbinamento richiedono un client completo, quindi un telefono associato non può mai associare — né revocare — un altro dispositivo.
-- Il server raggiungibile dal dispositivo che stai associando. Sulla stessa rete funziona e basta; da più lontano il traffico passa dal relay intermediato da un broker. Se il pannello risponde **Non raggiungibile** invece di mostrare un codice QR o delle credenziali, pubblica prima un percorso — l'opt-in del tunnel in **Impostazioni → Server → Connessione e stato** (**Condividi questo server**), oppure l'opzione `--public-url` del server (vedi [Esegui un server headless](/it-IT/manuale/guide/esegui-server-headless/)).
-- Per un telefono: niente da installare. Il codice QR apre l'app web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) per impostazione predefinita).
-
-**Ospitare da sé.** Remote e il broker del relay sono open source in questo repo:
-l'app per telefono (`apps/cc_remote`, una PWA web Flutter che puoi distribuire su
-Cloudflare Pages tramite il suo `wrangler.jsonc`, sull'immagine nginx
-`docker/cc_remote`, oppure su qualsiasi host statico con HTTPS — i service worker
-e IndexedDB richiedono un contesto sicuro) e il relay
-(`apps/cc_signaling_server`, un singolo binario Dart senza stato che non conserva
-dati dell'app e non può decifrare record cifrati né vedere il segreto di
-abbinamento). Vede comunque IP, identificatori di instradamento, dimensioni e
-tempistiche, e può scartare traffico. Vedi i rispettivi README per i passaggi di
-compilazione ed esecuzione.
+- Un client desktop o web connesso al tuo server e uno spazio di lavoro configurato. Un telefono associato non può associare né revocare dispositivi.
+- Il server raggiungibile dal dispositivo che stai associando. Sulla stessa rete funziona e basta; da più lontano il traffico passa dal relay. Se il pannello risponde **Non raggiungibile** invece di un codice QR o delle credenziali, pubblica prima un percorso: **Condividi questo server** in **Impostazioni → Server → Connessione e stato**, oppure l'opzione `--public-url` del server (vedi [Esegui un server headless](/it-IT/manuale/guide/esegui-server-headless/)).
+- Per un telefono: niente da installare. Il codice QR apre l'app web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) per impostazione predefinita, oppure la tua copia dall'immagine `cc-remote`).
 
 ## Passaggio 1: apri il pannello di abbinamento
 
-Apri **Impostazioni → Tu → I tuoi dispositivi**. La sezione **I tuoi
-dispositivi** elenca i client associati al tuo account su questo server. (Il
-proprietario del server vede tutti i dispositivi sul server; chiunque altro vede
-solo i propri.)
+Apri **Impostazioni → Tu → I tuoi dispositivi**. Elenca i client associati al tuo account su questo server.
 
 ## Passaggio 2: associa un nuovo client
 
@@ -42,66 +24,27 @@ un nome (ad es. «Il mio telefono»), scegli il tipo — **Browser web**, **App
 desktop** o **Telefono** — e fai clic su **Associa**.
 
 - Per un **telefono** compare un codice QR. Inquadralo con la fotocamera del telefono, oppure copia il link e aprilo in un qualsiasi browser. Indica all'app Remote il tuo server e trasporta la credenziale.
-- Per un **browser** o un **desktop**, copia invece il link mostrato (o l'ID dispositivo e la chiave di abbinamento) nel nuovo client. Apri il link in un browser, oppure incollalo in **Incolla un link di abbinamento** nell'app desktop. Se esegui l'abbinamento dal desktop, il link viene generato dall'URL del server stesso, quindi compare solo quando il server ne ha uno raggiungibile dagli altri dispositivi.
+- Per un **browser** o un **desktop**, copia invece il link mostrato (oppure l'ID del dispositivo e la chiave di abbinamento) nel nuovo client. Apri il link in un browser, oppure incollalo in **Incolla un link di abbinamento** nell'app desktop.
 
-Il codice QR del telefono e il link che `cc_server pair --client-url` stampa sulla
-CLI sono **payload diversi e non intercambiabili**: il link della CLI compila la
-finestra di dialogo di connessione del client web o si incolla nell'app desktop,
-mentre questo codice QR trasporta il
-descrittore di connessione completo del server e l'impronta dell'identità per la
-PWA Remote.
-
-Sul telefono, aprire un link di abbinamento non associa nulla in modo silenzioso.
-Remote mostra il nome annunciato dal server e ti chiede di confermare prima di
-memorizzare qualsiasi cosa. Verifica l'impronta nel codice QR rispetto a una fonte
-attendibile: confermare un nome non verificato o un QR falsificato non dimostra
-che il server sia tuo. Il client fissa l'identità firmata e rifiuta un'impronta
-modificata nelle connessioni successive.
+Il telefono chiede **Connetti a questo server?** prima di memorizzare qualsiasi cosa. Verifica l'impronta del server rispetto a una fonte attendibile prima di confermare.
 
 :::caution[Un codice QR inquadrato concede l'accesso immediatamente]
-Non esiste alcun passaggio «in sospeso e poi approvato»: un dispositivo creato è
-attivo dal momento in cui viene creato e il gate di connessione verifica solo che
-la credenziale sia attiva e non scaduta. Tratta il codice QR e la chiave di
-abbinamento come una password e revoca tutto ciò che non intendevi distribuire.
-Sia le sessioni client dirette sia quelle tramite relay richiedono la crittografia
-end-to-end; non esiste alcun RPC in chiaro.
+Non esiste alcun passaggio di approvazione: un dispositivo creato è attivo dal momento in cui viene creato. Tratta il codice QR e la chiave di abbinamento come una password e revoca tutto ciò che non intendevi distribuire.
 :::
+
+Per usare il telefono da qui in poi, vedi [Usa Control Center sul telefono](/it-IT/manuale/guide/usa-sul-telefono/).
 
 ## Gestisci i dispositivi associati
 
-Da **Impostazioni → Tu → I tuoi dispositivi** puoi:
+Da **Impostazioni → Tu → I tuoi dispositivi** puoi usare **Rinomina** per rinominare un dispositivo o **Revoca** per revocare quello di cui non ti fidi più, come un telefono smarrito. La revoca interrompe la sua sessione attiva entro pochi secondi e non può essere annullata; associa di nuovo il dispositivo per ripristinarlo.
 
-- **Rinomina** un dispositivo
-- **Revoca** un dispositivo di cui non ti fidi più. La revoca distrugge la sua credenziale e chiude la sessione attiva entro pochi secondi, quindi fallisce in modo restrittivo alla riconnessione
-
-La revoca è la mossa giusta per un telefono perso o sostituito. È immediata e
-irreversibile dal punto di vista del dispositivo.
-
-Le credenziali create da questo pannello hanno una scadenza: scadono 30 giorni
-dopo il rilascio e, dopo, il gate di connessione le rifiuta in modo restrittivo.
-Una credenziale creata con `cc_server pair` dalla riga di comando scade allo stesso modo; esegui di nuovo `pair` per emetterne una nuova, e revocala manualmente quando la macchina a cui era destinata viene dismessa.
-
-## Cambia spazio di lavoro dal telefono
-
-Un telefono associato può passare da uno spazio di lavoro all'altro in modo
-indipendente dal desktop. Il telefono invia lo spazio di lavoro a ogni chiamata e
-il server verifica la tua appartenenza e il tuo ruolo in quello spazio a ogni
-chiamata — quindi il telefono raggiunge solo gli spazi di lavoro di cui sei
-membro e cambiare da lì non modifica mai ciò che mostra il desktop.
-
-Una sessione del telefono è inoltre limitata a una piccola allow-list di strumenti
-prevalentemente di lettura: può elencare e leggere ticket, agenti, spazi, messaggi
-e articoli delle notizie, e può aggiornare o assegnare un ticket, inviare un
-messaggio in uno spazio e contrassegnare un articolo come letto o salvato.
-Qualunque cosa fuori da quell'insieme viene rifiutata prima di raggiungere il
-dispatcher del server.
+Le credenziali scadono 30 giorni dopo essere state emesse, che siano generate qui o con `cc_server pair`. Associa di nuovo per emetterne una nuova.
 
 ## Guide correlate
 
+- [Usa Control Center sul telefono](/it-IT/manuale/guide/usa-sul-telefono/)
 - [Esegui un server headless](/it-IT/manuale/guide/esegui-server-headless/): rendi raggiungibile il server in primo luogo
 - [Connettiti a un server remoto](/it-IT/manuale/guide/connetti-server-remoto/): punta su di esso un client completo
-- [Usa gli spazi](/it-IT/manuale/guide/spazi/): ciò che farai per lo più dal telefono
-- [Crea e gestisci i ticket](/it-IT/manuale/guide/gestisci-ticket/): fai il triage in viaggio
 
 ## Concetti correlati
 

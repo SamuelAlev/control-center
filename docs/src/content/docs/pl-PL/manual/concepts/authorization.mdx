@@ -1,8 +1,8 @@
 ---
 title: Autoryzacja — kto może co robić i jak to udowodnisz
-description: Katalog uprawnień stojący za rolami w Control Center, odporny na manipulację dziennik audytu, do którego trafia każda decyzja autoryzacyjna, oraz mechanizmy obejmujące całą instalację, które operator może ustalić.
+description: Role, uprawnienia do repozytoriów i udostępnianie poszczególnych obiektów, na których opierają się decyzje dostępowe Control Center, miejsce właściciela serwera ponad nimi oraz ślady audytu, w których zapisuje się każda decyzja.
 slug: pl-PL/podrecznik/koncepcje/autoryzacja
-sourceHash: 87b5e5f05a3125350b68ff4f941b019de6eb8989
+sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
 ---
 
 Control Center odpowiada na dwa pytania autoryzacyjne i są to pytania
@@ -11,57 +11,13 @@ ról i repozytoriów. **„Czy ten agent może wywołać ten efekt?”** dotyczy
 działań, argumentów i zasięgu skutków — to drugie należy do
 [guardraili](/pl-PL/podrecznik/koncepcje/guardraile/).
 
-Ta strona odpowiada na pierwsze pytanie, a także opisuje ślad, który
-zostawiają oba.
-
-## Jeden punkt decyzyjny
-
-Każda decyzja autoryzacyjna dotycząca człowieka przechodzi przez jedną
-funkcję:
-
-```
-can(principal, permission, resource) → allow | deny + why
-```
-
-**Uprawnienie** ma postać `<domain>:<tier>` — `tickets:write`,
-`members:administer`, `repos:read`. Katalog jest **wyprowadzany**, a nie
-pisany ręcznie: powstaje na podstawie samej powierzchni operacji (prefiks
-nazwy operacji wyznacza domenę, wymuszany już próg roli wyznacza poziom),
-dzięki czemu wszystkie ~550 operacji mają przypisane uprawnienie, choć nikt
-go nie wpisuje.
-
-To wyprowadzanie jest cechą wartą ochrony. Oznacza, że NOWA operacja
-domyślnie podlega bramce — trybem awarii modelu opisywanego ręcznie jest to,
-że ktoś zapomni, a tym, o czym zapomni, jest właśnie bramka. Test zapadkowy
-przypina wynikowy zbiór domen, więc dodanie operacji pod nowym prefiksem to
-decyzja nazewnicza podejmowana przez człowieka, a nie przypadek.
-
-Cztery poziomy odpowiadają dokładnie wbudowanym rolom:
-
-| Poziom | Minimalna rola | Przykład |
-|---|---|---|
-| `read` | gość | `tickets:read` |
-| `write` | członek | `tickets:write` |
-| `administer` | administrator | `members:administer` |
-| `own` | właściciel | `workspace:own` |
+Ta strona odpowiada na pierwsze pytanie, a także opisuje ślad, który zostawiają oba. Każdą decyzję podejmuje serwer; klient jedynie ukrywa elementy sterowania, które zostałyby odrzucone.
 
 ## Role
 
-Pięć wbudowanych ról — **właściciel, administrator, członek, obserwator,
-gość** — to gotowe zestawy oparte na tym katalogu. Własność to jedno miejsce
-na obszar roboczy, przekazywane jawnie przez **Przenieś własność**
-(właściciel, który odchodzi, jest inaczej nieusuwalny: cofanie aprowizacji
-przez SCIM odmawia w przypadku każdego właściciela obszaru roboczego —
-najpierw przenieś własność).
+Pięć wbudowanych ról, **właściciel, administrator, członek, obserwator, gość**, określa, co osoba może robić w obszarze roboczym (zobacz [Zarządzanie członkami](/pl-PL/podrecznik/poradniki/zapraszanie-czlonkow/#zmień-rolę-lub-dostęp-do-repozytoriów)). Własność to jedno miejsce na obszar roboczy, przekazywane jawnie przez **Przenieś własność**; cofanie aprowizacji przez single sign-on odmawia w przypadku właściciela obszaru roboczego, więc najpierw przenieś własność.
 
-**Role niestandardowe działają odejmująco.** Rola niestandardowa wskazuje
-rolę bazową (`admin`, `member`, `viewer` albo `guest` — nigdy `owner`) oraz
-zestaw uprawnień z niej USUNIĘTYCH — „administrator, ale bez zarządzania
-członkami”. Nigdy nie może przyznać więcej niż jej baza, i właśnie dlatego
-można je bezpiecznie wprowadzać do istniejącej instalacji: każde istniejące
-sprawdzenie pozostaje bezpiecznym górnym ograniczeniem. Członkowie mają je
-jako `custom:<id>`, a klient zbyt stary, by zrozumieć tę wartość, cofa się
-do roli gościa, zamiast zgadywać.
+**Role niestandardowe działają odejmująco.** Rola niestandardowa wskazuje rolę bazową (`admin`, `member`, `viewer` albo `guest` — nigdy `owner`) oraz zestaw uprawnień USUNIĘTYCH z niej — „administrator, ale nie może zarządzać członkami”. Nigdy nie może przyznać więcej niż jej baza. Aplikacja nie ma jeszcze edytora ról niestandardowych: rolę tworzy się operacją serwera `roles.upsert`, a następnie lista członków może ją przypisać.
 
 Pod rolami znajdują się **uprawnienia do poszczególnych repozytoriów**
 (`none` / `read` / `review` / `write`, zob. [Zmiana kodu wymaga uprawnienia zapisu](#zmiana-kodu-wymaga-uprawnienia-zapisu)):
@@ -115,7 +71,15 @@ hostingu kodu; właściciel serwera jest.
 Dla rozmowy, którą każdy ma móc czytać, utwórz przestrzeń bez repozytoriów albo tylko z
 repozytoriami, które każdy może odczytać.
 
-[Wspólny folder na pasku bocznym](/pl-PL/podrecznik/poradniki/przestrzenie/#udostępnij-folder) przekazuje swoją rolę przestrzeniom w nim umieszczonym i nic więcej: zastępuje zaproszenie do każdej przestrzeni, nigdy dostęp do repozytorium ani dostęp do odczytu w hostingu kodu.
+## Udostępnianie dokumentów, folderów i przestrzeni
+
+Niektóre rzeczy udostępnia się pojedynczo, z rolą na danym obiekcie:
+
+- **Dokumenty** są prywatne dla twórcy, dopóki nie zostaną udostępnione. **Obserwator** czyta, **Edytor** dodatkowo zmienia, a **Osoba odpowiedzialna** dodatkowo udostępnia i usuwa. Dokument można udostępnić osobom, agentom, zespołom lub wszystkim członkom obszaru roboczego.
+- **Foldery na pasku bocznym** są prywatne dla twórcy, dopóki nie zostaną udostępnione osobom lub całemu obszarowi roboczemu, z tymi samymi trzema rolami. Rola folderu przechodzi na przestrzenie w nim umieszczone (zobacz [Udostępnianie folderu](/pl-PL/podrecznik/poradniki/przestrzenie/#udostępnij-folder)).
+- **Prywatna przestrzeń** jest otwarta tylko dla osób, które w niej są. Jej właściciel dodaje innych członków i ją usuwa. Administrator obszaru roboczego może ją przekazać lub usunąć, ale nie może jej odczytać.
+
+Udostępnianie nigdy nie zastępuje części dotyczącej repozytoriów: przestrzeń z repozytoriami nadal wymaga uprawnienia czytelnika oraz odczytu w forge'u dla każdego z nich. Gdy członek zostaje usunięty, administrator wskazuje, kto przejmuje dokumenty, które należały tylko do niego.
 
 ## Właściciel serwera
 
@@ -135,9 +99,7 @@ albo zatwierdził taki rodzaj wykonania na hoście.** Konkretnie tylko właścic
   zadaniami i rozszerzeniami.
 - Otworzyć pull request albo worktree rozmowy w natywnym edytorze. Edytor uruchamia się na
   ekranie serwera, jako użytkownik serwera.
-- Zapisać lub zatwierdzić definicję [środowiska](/pl-PL/podrecznik/poradniki/srodowiska/), która uruchamia
-  cokolwiek na hoście: umieszczenie na hoście, sprawdzenie uruchamiające polecenie albo zadanie
-  przygotowania (provision) lub archiwizacji.
+- Zapisać lub zatwierdzić definicję [środowiska](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/#kto-może-zapisać-definicję), która uruchamia cokolwiek na hoście: umieszczenie na hoście, sprawdzenie uruchamiające polecenie albo zadanie przygotowania (provision) lub archiwizacji.
 - Uruchamiać agentów na serwerze, którego maszyna nie ma piaskownicy. Uruchomienia wszystkich
   pozostałych są tam odrzucane, chyba że właściciel uruchomił serwer z `--sandbox off`, co
   uruchamia agentów wszystkich członków bez ograniczeń (zobacz
@@ -151,68 +113,28 @@ albo zatwierdził taki rodzaj wykonania na hoście.** Konkretnie tylko właścic
 - Zatwierdzić serwer MCP obszaru roboczego, który uruchamia polecenie na maszynie serwera albo łączy się z jego siecią prywatną (zobacz [Serwery obszaru roboczego](/pl-PL/podrecznik/poradniki/serwer-mcp/#serwery-obszaru-roboczego)).
 - Potwierdzić adres e-mail osoby, aby logowanie jednokrotne mogło go dopasować (zobacz
   [Połącz dostawcę OpenID Connect](/pl-PL/podrecznik/poradniki/sso-oidc/#jak-logowania-dopasowują-istniejące-konta)).
-- Zmieniać ustawienia dla całej instalacji: SSO, poświadczenia dostawców, endpoint MCP i jego
-  token, zarządzanie modelami, Connect oraz kopie zapasowe całej instalacji. Te operacje
-  deklarują **autorytet serwera** i są odmawiane wszystkim pozostałym.
-
-Świadomie istnieje jedna tożsamość operatora i jedna jej definicja.
+- Zmieniać ustawienia dla całej instalacji: SSO, poświadczenia dostawców, endpoint MCP i jego token, zarządzanie modelami, Connect oraz kopie zapasowe całej instalacji.
 
 ## Dziennik audytu
 
-Każda decyzja autoryzacyjna — **zgoda i odmowa** — jest dopisywana do
-dziennika audytu prowadzonego dla każdego obszaru roboczego i powiązanego
-łańcuchem skrótów.
+Każda decyzja zabezpieczeń, **zezwolenie i odmowa**, jest dopisywana do łańcuchowo haszowanego dziennika audytu dla każdego obszaru roboczego, pokazywanego jako **Dziennik audytu autoryzacji** w **Ustawienia → Obszar roboczy → Uprawnienia agentów**. Każdy wpis zapisuje, kto działał, w czyim imieniu, jakie to było działanie, decyzję oraz **regułę, która zdecydowała**, więc odpowiada na pytanie „co ten agent faktycznie zrobił i kto to autoryzował?”, a nie tylko „co zablokowaliśmy?”.
 
-Dziennik zawierający wyłącznie odmowy odpowiada na pytanie „co
-zablokowaliśmy?”, ale nie na pytanie „co ten agent faktycznie zrobił i kto to
-autoryzował?”, od którego zaczyna się analiza incydentu. Dlatego każdy wpis
-rejestruje pełny łańcuch atrybucji: podmiot działający, człowieka, w imieniu
-którego działał, delegację, przez którą nadeszło, działanie i jego argumenty
-(w postaci skrótu), decyzję oraz **regułę, która zdecydowała**.
+Wpisy są powiązane łańcuchem: skrót każdego obejmuje poprzedni, więc edycja, usunięcie lub zmiana kolejności dowolnego wiersza psuje każdy kolejny skrót. **Zweryfikuj łańcuch** odtwarza całość od nowa i wskazuje pierwsze ogniwo, które się nie zgadza.
 
-Wpisy są powiązane łańcuchem: skrót każdego obejmuje poprzedni, więc edycja,
-usunięcie lub zmiana kolejności dowolnego wiersza psuje każdy kolejny skrót.
-**Zweryfikuj łańcuch** odtwarza całość od nowa i wskazuje pierwsze ogniwo,
-które się nie zgadza. Dziennika audytu, którego nie można sprawdzić, jest
-tylko dziennikiem; ten, który można odtworzyć, jest dowodem.
+Dziennik jest przechowywany przez 180 dni. Starsze wpisy zastępuje punkt kontrolny, który niesie skrót ostatnio usuniętego wpisu, więc to, co pozostaje, nadal się weryfikuje.
 
-Dwie konsekwencje warte poznania:
+### Dziennik audytu
 
-- Tabela audytu jest **wyłączona z czyszczenia na podstawie wieku**. Łańcucha
-  skrótów nie można obciąć w środku. Retencja polega na eksporcie, a następnie
-  obcięciu, a obcięcie pozostawia punkt kontrolny zawierający skrót końcowy
-  usuniętego segmentu, więc to, co przetrwa, nadal weryfikuje się aż do
-  początku.
-- Znajduje się **obok** osi czasu aktywności, a nie ponad nią. Oś czasu
-  pokazuje, co zrobili ludzie; dziennik — co zostało autoryzowane i
-  odrzucone. Wspólny identyfikator korelacji pozwala prześledzić jedno
-  wywołanie w obu.
+**Ustawienia → Serwer → Dziennik audytu** odpowiada na inne pytanie: kto co zmienił, gdzie i jak się to skończyło. Czyta dwa ślady w jednej tabeli. Właściciel serwera widzi działania samego serwera (ustawienia serwera, SSO, kopie zapasowe i podobne), zapisane z nazwami ich argumentów, ale nigdy z wartościami. Każdy administrator obszaru roboczego widzi aktywność każdego obszaru, którym administruje. Filtruj według **Aktor**, **Obszar roboczy**, **Wynik** (**Zakończono pomyślnie**, **Odmówiono**, **Niepowodzenie**) i **Czas** albo wyszukuj; odmowy pojawiają się jako **Odmówiono**. Strona jest pokazywana wyłącznie właścicielowi serwera i administratorom obszarów roboczych.
 
-Dziennik jest eksportowany jako JSON rozdzielany znakami nowej linii i może
-być strumieniowany do SIEM (Splunk, Elastic, Sentinel — punkt końcowy HTTP
-z tokenem bearer). Strumieniowanie z założenia działa w miarę możliwości:
-awaria SIEM nigdy nie może blokować wywołania narzędzia przez agenta, a
-trwała, weryfikowalna kopia i tak leży na dysku.
+## Powiązane koncepcje
 
-## Sesje
+- [Zabezpieczenia](/pl-PL/podrecznik/koncepcje/guardraile/): co agent może robić i reguły stojące za każdą decyzją
+- [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/): co trzyma uruchomienie agenta na maszynie serwera
+- [Obszary robocze](/pl-PL/podrecznik/koncepcje/obszary-robocze/): granica, w której funkcjonują wszystkie role i uprawnienia
 
-Instalacja może ustawić **maksymalny wiek sesji** oraz **limit
-bezczynności**. Oba są egzekwowane przy sprawdzaniu poświadczeń urządzenia,
-przez które przechodzi każda uwierzytelniona ścieżka — ograniczenie sesji,
-które klient może zignorować, odpowiada na ankietę, a nie na atakującego.
-Instalacja może też wymagać SSO, co wyłącza ręczne parowanie nowych urządzeń
-(z zabezpieczeniem przed zablokowaniem dostępu: odmawia, dopóki nie istnieje
-działające połączenie SSO).
+## Powiązane poradniki
 
-## Czym to nie jest
-
-- **Nie listy ACL dla poszczególnych obiektów.** Świadomie nie istnieje
-  uprawnienie do pojedynczego zgłoszenia czy wiadomości. Separacja na poziomie
-  repozytoriów to coś, o co zespoły naprawdę proszą, i ona istnieje;
-  udostępnianie poszczególnych obiektów to powierzchnia kombinatoryczna bez
-  udowodnionego tu zapotrzebowania.
-- **Nie silnik polityk konfigurowany w DSL.** Słownik jest celowo zamknięty,
-  więc całą politykę można wyrenderować, wyjaśnić i wyliczyć.
-- **Nie egzekwowana nigdzie poza serwerem.** Sprawdzenia po stronie
-  klienta istnieją tylko po to, by nie oferować kontrolki, która zostanie
-  odrzucona. Wiążąca decyzja zawsze należy do serwera.
+- [Zarządzanie członkami](/pl-PL/podrecznik/poradniki/zapraszanie-czlonkow/): role i dostęp do repozytoriów
+- [Pisanie dokumentów i tablic](/pl-PL/podrecznik/poradniki/dokumenty/#udostępnij-dokument): udostępnianie dokumentu
+- [Skonfiguruj guardraile](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/)

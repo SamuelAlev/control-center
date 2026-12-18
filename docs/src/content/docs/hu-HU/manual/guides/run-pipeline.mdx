@@ -2,72 +2,31 @@
 title: Pipeline kézi futtatása
 description: Indítson pipeline-futtatást a futtatásválasztóból, töltse ki a bemeneteit, és érkezzen meg a futtatás részletező oldalára.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-futtatasa
-sourceHash: 0c659063f3bb31367aad6022dfeba7c9c66c2c19
+sourceHash: 8efa41b29c4900824a4b1ca737b13fdf3563a606
 ---
-
-Ez az útmutató a futtatás kézi elindításáról szól. Egy futtatás nyomon
-követéséhez, a lépések kimenetének elolvasásához és egy hiba utáni
-helyreállításhoz lásd:
-[Pipeline-futtatások figyelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-ok-figyelese/).
 
 ## Futtatás indítása
 
 1. Kattintson a **Pipeline-ok** elemre a munkaterület oldalsávjában.
-2. Nyomja meg a **Pipeline futtatása** gombot a fejlécben. Ezzel a
-   futtatásválasztóra kerül
-   (`/workspaces/<workspace-id>/pipelines/run`).
-3. Válasszon sablont a bal oldali sávból. Minden kártya a sablon nevét, a
-   leírását, valamint azt mutatja, hogy fogad-e bemeneteket.
-4. Töltse ki a jobb oldali bemeneti űrlapot. A kötelező mezők addig blokkolják a
-   gombot, amíg nincs értékük; a bemenet nélküli sablon ezt jelzi.
+2. Nyomja meg a fejlécben a **Pipeline futtatása** gombot.
+3. Válasszon egy pipeline-t a bal oldali sávból. Minden kártya megmutatja a pipeline nevét, a leírását, és azt, hogy fogad-e bemenetet.
+4. Töltse ki a jobb oldali bemeneti űrlapot. A kötelező mezők addig blokkolják a gombot, amíg nincs értékük.
 5. Nyomja meg a **Pipeline futtatása** gombot.
 
-A futtatás részletező oldalára kerül, élő gráfvászonnal.
+A futtatás részletező oldalára kerül, a gráfvászon élőben. A követéshez lásd: [Pipeline-futtatások figyelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-ok-figyelese/).
 
 ## Ha a sáv üres
 
-A futtatásválasztó csak akkor jelenít meg egy sablont, ha **mindkettő** igaz:
+A futtatásválasztó csak akkor jelenít meg egy pipeline-t, ha **mindkettő** igaz:
 
-- A sablon kapcsolója be van kapcsolva a
-  **Beállítások → Munkaterület → Pipeline-sablonok** helyen.
-- A **Kézi futtatás engedélyezése** be van kapcsolva a sablonszerkesztő
-  **Kézi futtatás** párbeszédablakában — ez a kapcsoló hozza létre azt a
-  `manual` eseményindítót, amelyet a futtatásválasztó beolvas.
+- A pipeline kapcsolója be van kapcsolva a **Beállítások → Munkaterület → Pipeline-ok** részen.
+- A pipeline-ban van egy **Kézi futtatás** eseményindító, amelynek **Engedélyezve** beállítása be van kapcsolva a pipeline-szerkesztőben.
 
-A tizenhárom beépített sablon közül nyolc letiltva érkezik:
-`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`,
-`pre_merge_gate`, `release_notes`, `dep_audit` és `pr_digest`. A motor
-visszautasítja egy letiltott sablon elindítását, ezért kapcsolja be a
-kapcsolóját, mielőtt itt keresné.
-
-A sablonok listáján nincs sablononkénti **Futtatás** művelet, és a
-szerkesztőben sincs futtatásgomb — a futtatásválasztó az egyetlen kézi
-belépési pont.
-
-## Tároló típusú bemenet kitöltése
-
-A **Tároló** típusú bemenet egy választót jelenít meg a munkaterület
-regisztrált repóira. Egy kiválasztása feltölti a futtatás payloadjába a
-`repo_id`, `repo_local_path` és `repo_full_name` értékét, valamint — ha a
-repónak van GitHub távoli tárolója — a `repo_owner` és `repo_name` értékét,
-így a következő lépések azt olvashatják ki, amelyikre szükségük van.
-
-## A futtatás nyomon követése
-
-A futtatás részletező oldala két részből áll: egy metaadatsáv (kezdési idő,
-aktív időtartam, lépéshaladás, sikertelenségi sáv, **Újrapróbálás** és **Törlés**)
-és a gráfvászon, ahol minden csomópont megjeleníti az állapotát, időtartamát és
-költségét. Egy csomópont kijelölése megnyitja annak lépéspaneljét.
-
-A [Pipeline-futtatások figyelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-ok-figyelese/)
-mindezeket lefedi, beleértve egy felfüggesztett lépés elolvasását és azt is,
-mit kell tenni, ha egy lépés elbukik.
-
-Minden futtatás, amelyet az alkalmazásból indít, valódi.
+A tizennégy beépített pipeline közül nyolc alapból le van tiltva: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` és `pr_digest`. Mielőtt itt keresné, kapcsolja be a pipeline kapcsolóját.
 
 ## Kapcsolódó útmutatók
 
-- [Pipeline-sablon létrehozása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/)
+- [Pipeline létrehozása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/)
 - [Pipeline-eseményindítók beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-esemenyinditok/)
 - [Pipeline-futtatások figyelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-ok-figyelese/)
 

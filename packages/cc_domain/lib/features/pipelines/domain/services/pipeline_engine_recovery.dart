@@ -14,16 +14,16 @@ extension _PipelineRecovery on PipelineEngine {
     // A queued run was never started: it owns no step rows, so the resume path
     // below would find nothing to re-fire and leave it waiting forever behind a
     // cap whose in-flight runs died with the previous process. Hold them out
-    // and re-run admission per template once the survivors are back.
+    // and re-run admission per pipeline once the survivors are back.
     final runs = <PipelineRun>[];
-    final queuedTemplates = <({String workspaceId, String templateId})>{};
+    final queuedPipelines = <({String workspaceId, String pipelineId})>{};
     for (final run in all) {
       if (run.status == PipelineRunStatus.queued) {
-        queuedTemplates.add((
+        queuedPipelines.add((
           workspaceId: run.workspaceId,
-          templateId: run.templateId,
+          pipelineId: run.pipelineId,
         ));
-        _queuedTemplates.add('${run.workspaceId}|${run.templateId}');
+        _queuedPipelines.add('${run.workspaceId}|${run.pipelineId}');
       } else {
         runs.add(run);
       }
@@ -31,14 +31,14 @@ extension _PipelineRecovery on PipelineEngine {
 
     CcDomainLog.info(
       'PipelineEngine: Resuming ${runs.length} in-flight pipeline(s)'
-      '${queuedTemplates.isEmpty ? '' : ', ${all.length - runs.length} queued'}',
+      '${queuedPipelines.isEmpty ? '' : ', ${all.length - runs.length} queued'}',
     );
 
     for (final staleRun in runs) {
       // A run that holds no pinned graph cannot be continued by anyone: left
       // as it is, it would read "running" forever and keep a slot of its
-      // template's parallel cap. Queued ones are cancelled by admission.
-      if (staleRun.templateSnapshot == null) {
+      // pipeline's parallel cap. Queued ones are cancelled by admission.
+      if (staleRun.pipelineSnapshot == null) {
         await _failRun(
           staleRun,
           'This run no longer holds the pipeline definition it started '
@@ -85,7 +85,7 @@ extension _PipelineRecovery on PipelineEngine {
             : null,
       );
       await repository.updateRun(run);
-      final definition = staleRun.templateSnapshot!;
+      final definition = staleRun.pipelineSnapshot!;
 
       // A backstop failure below fails the whole run (and closes out its other
       // open rows), so the remaining steps of this run must not be resumed.
@@ -171,8 +171,8 @@ extension _PipelineRecovery on PipelineEngine {
       );
     }
 
-    for (final t in queuedTemplates) {
-      await _admitNext(t.workspaceId, t.templateId);
+    for (final t in queuedPipelines) {
+      await _admitNext(t.workspaceId, t.pipelineId);
     }
   }
 
@@ -430,7 +430,7 @@ extension _PipelineRecovery on PipelineEngine {
           stepDef: stepDef,
           stepRunId: suspended.id,
           error:
-              'Sub-pipeline "${childRun.templateId}" '
+              'Sub-pipeline "${childRun.pipelineId}" '
               '${childRun.status.name}',
         );
       }
@@ -522,24 +522,24 @@ extension _PipelineRecovery on PipelineEngine {
       // slot free and both take it.
       final admitted = await _withCapLock(
         run.workspaceId,
-        run.templateId,
+        run.pipelineId,
         () async {
-          final active = await repository.activeRunCountForTemplate(
+          final active = await repository.activeRunCountForPipeline(
             workspaceId: run.workspaceId,
-            templateId: run.templateId,
+            pipelineId: run.pipelineId,
           );
           final full = active >= cap;
           await repository.updateRun(reopened(admitted: !full));
           if (full) {
-            _queuedTemplates.add('${run.workspaceId}|${run.templateId}');
+            _queuedPipelines.add('${run.workspaceId}|${run.pipelineId}');
           }
           return !full;
         },
       );
       if (!admitted) {
         CcDomainLog.info(
-          'PipelineEngine: Queued rerun of ${run.id} for ${run.templateId} — '
-          'the template is at its $cap-run cap',
+          'PipelineEngine: Queued rerun of ${run.id} for ${run.pipelineId} — '
+          'the pipeline is at its $cap-run cap',
         );
         return;
       }
@@ -589,7 +589,7 @@ extension _PipelineRecovery on PipelineEngine {
     for (final sr in toRerun) {
       final stepDef = definition.step(sr.stepId);
       if (stepDef == null) {
-        // The template dropped this step since the run started — the row has
+        // The pipeline dropped this step since the run started — the row has
         // nothing left to execute, so drop it rather than strand it open.
         await repository.deleteStepRun(run.workspaceId, sr.id);
         continue;

@@ -2,141 +2,58 @@
 title: Övervaka pipelinekörningar
 description: Arbeta i körningskön, läs en körnings graf och stegpanel och rädda ett misslyckat eller fastnat steg.
 slug: sv-SE/handbok/how-to-guider/overvaka-pipelines
-sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
+sourceHash: 5a075274547e61600db20798be85b15659850540
 ---
 
-Den här sidan handlar om allt som händer efter att en körning har startat: att
-hitta den, läsa vad varje steg gjorde och få en misslyckad körning att rulla
-igen. Se [Kör en pipeline manuellt](/sv-SE/handbok/how-to-guider/kor-pipeline/)
-om du vill starta en.
+Om du vill starta en körning, se [Kör en pipeline manuellt](/sv-SE/handbok/how-to-guider/kor-pipeline/).
 
 ## Hitta en körning
 
-1. Klicka på **Pipelines** i arbetsytans sidopanel. Skärmen är arbetsytans
-   körningskö – varje körning, nyaste först.
-2. Använd den vänstra listen för att filtrera. Det finns exakt tre filter, var
-   och ett med en aktuell räknare: **Alla**, **Körs**, **Misslyckades**.
-3. Gå igenom tabellen med <kbd>↑</kbd>/<kbd>↓</kbd> (eller <kbd>j</kbd>/<kbd>k</kbd>)
-   och tryck på <kbd>Enter</kbd> för att öppna den fokuserade körningen. Att
-   klicka på en rad gör samma sak.
+1. Klicka på **Pipelines** i arbetsytans sidopanel. Den listar varje körning i arbetsytan, nyaste först.
+2. Filtrera med **Alla**, **Körs** eller **Misslyckades** i den vänstra panelen.
+3. Gå igenom tabellen med <kbd>↑</kbd>/<kbd>↓</kbd> (eller <kbd>j</kbd>/<kbd>k</kbd>) och tryck på <kbd>Enter</kbd> för att öppna den fokuserade körningen, eller klicka på en rad.
 
-Varje rad visar en symbol för hur körningen startade (uppspelningssymbol för
-manuell; en filsymbol för en kodgrafsbevakning; annars den automatiska
-triggern). Verktygstipset anger triggern – **Manuell**, **PR publicerad**,
-**Filändring** och så vidare – och, för en bevakningskörning, vilka filer som
-ändrades. Sedan pipelinenamnet, ett statusmärke, den aktiva varaktigheten (eller
-köpositionen för en `queued`-körning) och hur länge sedan det här försöket
-startade. Aktiv varaktighet utesluter overksamma luckor för stopp och omstart, så
-det är inte hela klocktiden.
+Håll muspekaren över en rads ledande ikon för att se vad som startade körningen. En köad körning visar sin plats i kön i stället för en varaktighet.
 
-Det finns inget filter för slutförda, pausade eller avbrutna körningar, inget
-filter per mall, inget tidsfönster och ingen körningshistorik per mall. Att
-jämföra körningar av en mall innebär att skanna kön efter dess namn.
+## Läs körningen
 
-## Läs körningsdetaljerna
+Överst på en körnings sida visas dess starttid, aktiva varaktighet, stegframsteg (”3 av 7 steg”), steget där den misslyckades och varför, samt **Försök igen** och **Ta bort**. När en körning har försökts igen listar klockknappen bredvid dem dess försök; välj ett för att se körningen så som det försöket lämnade den, och **Senaste försöket** för att komma tillbaka.
 
-En körnings sida har två staplade delar.
+Under den visar grafen varje stegs status och varaktighet, och vad dess agenter har kostat hittills. Välj ett steg för att öppna dess panel:
 
-**Metaraden** innehåller starttiden, aktiv varaktighet, stegförloppet ("3 av 7 steg"), en felsammanfattning som namnger steget som gick sönder och varför, samt åtgärderna **Försök igen** och **Ta bort**. När en körning har gjorts om visar klockknappen bredvid dem körningens försök, nyast först, var och en med hur den slutade, när den startade och hur länge den var aktiv. Välj ett tidigare försök för att se sidan så som det försöket lämnade den: varje steg visar den körning som hörde till det försöket, ett steg som nåddes första gången av ett senare försök ritas inte som kört och kostnader döljs. **Senaste försöket** återgår till körningen som den är. Försök som gjordes innan den här posten fanns listas inte.
+- En **Fel**-ruta när det misslyckades, eller **Hoppad över** med orsaken.
+- **Startad**, **Avslutad**, **Varaktighet** och, efter ett nytt försök, **Tidigare försök**.
+- **Indata** och **Utdata**. För ett agentsteg är **Utdata** det agenten skickade med `submit_output`; för ett bash-steg är det skriptets stdout.
+- **Agentaktivitet**: ett kort per agentkörning med dess status, kostnad och ett levande transkript av dess resonemang, verktygsanrop och svar.
 
-**Grafduken** ritar mallen med varje nods aktuella status och varaktighet. En nod vars steg har startat agenter visar också vad de har kostat hittills, och siffran ändras medan steget körs. Att välja en nod öppnar dess stegpanel, som listar ett omgjort stegs tidigare försök.
-
-### Statusar för körningar och steg
-
-| Status        | Betydelse                                           |
-| ------------- | --------------------------------------------------- |
-| **Väntar**   | Skapad, inte startad ännu                          |
-| **I kö**    | Antagen men hållen: mallens tak för max parallella körningar är nått; inga stegrader ännu |
-| **Körs**   | Körs                                         |
-| **Pausad** | Väntar på något externt – normalt, inte fastnat |
-| **Slutförd** | Slutfördes utan fel                             |
-| **Misslyckades**    | Avslutades med ett fel                               |
-| **Avbruten** | Stoppad av en användare eller av systemet                |
-
-Steg har samma statusar utom **I kö**, plus **Hoppad över**, för en gren som en
-router inte tog (och dess nu oåtkomliga ättlingar).
-
-**Pausad** är där ett agentsteg tillbringar större delen av sitt liv: en
-utskickad agent eller en godkännandegrind håller steget tills dess arbete landar.
-Två skyddsnät i motorn låter hela körningen misslyckas i stället för att
-återuppta: ett steg som varit pausat längre än 24 timmar
-(`extras.awaitApproval` – kroppen `orchestration.awaitApproval` – är undantaget;
-`human.gate` är det inte) och ett icke-idempotent steg som var mitt i körningen
-när servern stoppades.
-
-Ett steg **Pursue a goal** undantas även från 24-timmarsgränsen: det förblir pausat medan dess mål arbetar, och dess sida länkar till målet. En hel körning kan också vara **Pausad** eftersom dess orkestrering nått sin kostnadsgräns; körningens sida visar då vad som spenderats av gränsen och, för körningens begärare, **Höj gräns**.
-
-## Inspektera ett steg
-
-Välj en nod på duken. Stegpanelen visar, i ordning:
-
-- En **Fel**-ruta när steget misslyckades, eller en **Hoppad över**-ruta med
-  orsaken när det hoppades över.
-- **Startad**, **Avslutad** och varaktighet.
-- **Gren** – grenindexet, för parallella grenar.
-- **Visa samtal** – hoppar till samtalet som steget körde i. Pipelinesamtal är
-  dolda i sidopanelen, så det här är den enda vägen in.
-- **Indata** och **Utdata**, som ihopfällbar JSON.
-- **Agentaktivitet** – en ruta per agentkörning som steget skickade ut, med dess
-  status, sammanfattning, varaktighet och kostnad.
-
-För ett agentsteg är **Utdata** den strukturerade nyttolast som agenten skickade
-in med `submit_output`, inte dess prosa. Resonemangsspåret finns i
-**Agentaktivitet** och i samtalet bakom **Visa samtal**.
-
-För ett bash-steg är **Utdata** den trimmade stdout som skriptet skrev vid exit 0.
-En icke-noll-exit gör att steget misslyckas, med slutet av stderr som
-felmeddelande.
+**Pausad** är normalt: ett agentsteg eller en godkännandegrind väntar där tills dess arbete landar. Ett steg som varit pausat i mer än 24 timmar gör att körningen misslyckas, förutom ett orkestreringsgodkännande eller ett steg **Pursue a goal**, som länkar till sitt mål med **Öppna mål**. En körning som hålls vid sitt kostnadstak visar vad den har spenderat; personen den agerar för kan trycka på **Höj gräns**. Se [Pipelinesteg](/sv-SE/handbok/referens/pipeline-steg/) för varje status ett steg kan ha.
 
 ## Återställ en misslyckad körning
 
-1. Läs felsammanfattningen i metaraden; den namnger steget som misslyckades.
-   Stegpanelens **Fel**-ruta har meddelandet.
-2. Kontrollera stegets **Indata** – en saknad eller felstavad tillståndsnyckel är
-   den vanligaste orsaken. Ett prompt-agent-steg misslyckas direkt och namnger de
-   olösta platshållarna; ett bash-steg renderar dem som tomma strängar och kör
-   ändå, vilket oftast visar sig ett steg senare.
-3. För ett agentsteg, öppna **Visa samtal** och läs vad agenten faktiskt gjorde.
-4. Tryck på **Försök igen** i metaraden. Slutförda och överhoppade steg behåller sina utdata; allt annat tas bort och körs igen, och körningen växlar tillbaka till Körs. Varaktighetsklockan startar om för det här försöket, och försöket du gjorde om finns kvar i försöksmenyn.
+1. Läs felet på körningens sida och stegets **Fel**-ruta.
+2. Kontrollera stegets **Indata**. En saknad eller felstavad tillståndsnyckel är den vanligaste orsaken: ett promptsteg misslyckas och namnger de olösta platshållarna, medan ett bash-steg kör med dem tomma.
+3. För ett agentsteg, läs dess **Agentaktivitet**.
+4. Åtgärda pipelinen vid behov och tryck sedan på **Försök igen**. Slutförda och överhoppade steg behåller sina utdata; resten körs igen.
 
-Vanliga orsaker som är värda att kontrollera först:
+**Försök igen** visas bara för en misslyckad eller avbruten körning. Vanliga orsaker:
 
-- **Timeout** – steget överskred sin **Timeout (ms)**. Kom ihåg att fältet är i
-  millisekunder.
-- **Skriptfel** – bash-kommandot avslutades med icke-noll, eller så finns inte
-  `bash` i `PATH` på servervärden.
-- **Schemavalidering** – agentens `submit_output`-nyttolast uppfyllde inte
-  stegets utdataschema.
-- **Olöst platshållare** – en `{{key}}` som ett prompt-agent-steg refererade till
-  skrevs aldrig uppströms. Felet namnger varje olöst nyckel.
-- **Oregistrerad kropp** – ett steg vars kroppsnyckel inte är registrerad varnar
-  vid inläsning av mallen och körs sedan helt enkelt aldrig.
+- **Timeout**: steget överskred sin **Timeout (ms)**, som anges i millisekunder.
+- **Skriptfel**: bash-kommandot avslutades med en icke-noll-kod, eller så finns inte `bash` i serverns `PATH`.
+- **Schemavalidering**: agentens utdata matchade inte stegets **Utdataschema (JSON)**.
+- **Inget utrymme**: ett agentsteg hade ingen yta att arbeta i; lägg till en **Öppna samtal**-nod före det.
 
-:::caution[Försök igen fungerar bara på en misslyckad eller avbruten körning]
-Knappen **Försök igen** visas bara när körningen är `failed` eller `cancelled`.
-Motorn återvänder omedelbart för alla andra statusar.
-:::
+## Stoppa en körning
 
-## Stoppa ett steg som har fastnat
-
-Välj det körande steget och tryck på knappen **Avsluta körning** i stegpanelens
-sidhuvud. Detta dödar stegets process, markerar steget som misslyckat och låter
-därför hela körningen misslyckas – varje öppen syskongren avslutas tillsammans
-med den.
-
-Det finns ingen kontroll för att avbryta körningen på den här skärmen.
-`pipeline.cancel` finns som en RPC-operation och motorn implementerar den, men
-inget i pipelines-gränssnittet anropar den; **Avsluta körning** på ett steg,
-eller **Ta bort** på körningen, är de enda stoppgester som finns.
+Det finns ingen avbrytknapp. Välj det pågående steget och tryck på **Avsluta körning** i dess panel: steget misslyckas, och det gör även körningen. **Ta bort** tar bort körningen.
 
 ## Följ kostnaden
 
-Kostnaden rapporteras per steg, på stegets nod i grafen och på varje ruta under **Agentaktivitet**. Ett steg visar en siffra som omfattar alla dess försök. Det finns ingen körningstotal på detaljsidan och ingen kostnadskolumn i körningskön, så att jämföra kostnaden för två körningar innebär att summera deras steg.
+Varje steg i grafen visar sin kostnad, inklusive återförsök, och varje **Agentaktivitet**-kort visar sin körnings kostnad. Tabellen över körningar har ingen kostnadskolumn.
 
 ## Relaterade guider
 
 - [Kör en pipeline manuellt](/sv-SE/handbok/how-to-guider/kor-pipeline/)
-- [Skapa en pipelinemall](/sv-SE/handbok/how-to-guider/skapa-pipeline/)
+- [Skapa en pipeline](/sv-SE/handbok/how-to-guider/skapa-pipeline/)
 - [Hantera kostnader](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
 - [Pipeline-stegtyper](/sv-SE/handbok/referens/pipeline-steg/)
 

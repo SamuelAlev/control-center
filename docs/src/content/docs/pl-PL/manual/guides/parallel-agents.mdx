@@ -2,19 +2,15 @@
 title: Uruchamiaj agentów równolegle
 description: Wyślij kilku agentów naraz i zadbaj, aby ich praca na siebie nie nachodziła.
 slug: pl-PL/podrecznik/poradniki/agenci-rownolegle
-sourceHash: a14be769d17ca7bcc63fc1c9c22645a1127209a5
+sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
 ---
-
-Ten poradnik pokazuje, jak uruchomić kilku agentów jednocześnie, aby nie nadpisywali nawzajem swojej pracy.
 
 ## Jednostką izolacji jest przestrzeń, a nie agent
 
-Gdy w przestrzeni rozpoczyna się praca, Control Center przygotowuje jedną kopię roboczą copy-on-write na każde zarejestrowane repozytorium, w katalogu głównym samej przestrzeni, na gałęzi wywiedzionej z szablonu nazwy gałęzi obszaru roboczego. Każdy agent w przestrzeni dostaje następnie własny nakładkowy katalog roboczy — ale nakładki **współdzielą** katalog `repos/` tej przestrzeni.
+Każda przestrzeń dostaje własną kopię roboczą swoich repozytoriów w formacie copy-on-write, na własnej gałęzi.
 
-A zatem:
-
-- Dwaj agenci w **różnych przestrzeniach** pracują w różnych kopiach roboczych, na różnych gałęziach. To prawdziwa izolacja.
-- Dwaj agenci w **tej samej przestrzeni** pracują w tej samej kopii roboczej, na tej samej gałęzi. Ich ścieżki nakładek się różnią, więc blokada ścieżki wysyłania (która szereguje uruchomienia tylko wtedy, gdy żądają identycznego katalogu roboczego) też ich nie szereguje. Mogą zapisywać te same pliki w tym samym czasie.
+- Dwaj agenci w **różnych przestrzeniach** pracują w różnych kopiach roboczych, na różnych gałęziach.
+- Dwaj agenci w **tej samej przestrzeni** pracują w tej samej kopii roboczej, na tej samej gałęzi. Mogą jednocześnie zapisywać te same pliki.
 
 Wniosek z tego jest taki: **jedna przestrzeń na równoległe zadanie.**
 
@@ -22,9 +18,6 @@ Wniosek z tego jest taki: **jedna przestrzeń na równoległe zadanie.**
 
 1. Otwórz przestrzeń z agentem A i wyślij mu zadanie.
 2. Otwórz drugą przestrzeń z agentem B i wyślij mu inne zadanie.
-3. Obaj zostają wysłani natychmiast, każdy we własnej kopii roboczej przestrzeni, na własnej gałęzi.
-
-Po ten przepis sięgaj zawsze wtedy, gdy agenci będą edytować pliki.
 
 ## Współpracuj w jednej przestrzeni — kilka wzmianek
 
@@ -38,49 +31,35 @@ Obaj agenci zostają wysłani równolegle i strumieniują do tej samej przestrze
 
 ## Rozgałęzianie z potoku
 
-Wbudowany szablon `pr_review` to dostarczany przykład rozgałęzienia: kilka węzłów recenzentów uruchamia się współbieżnie z jednego wyzwalacza, a węzeł **Consolidate (join)** składa ich ustalenia w jeden raport. Uruchom go z ekranu potoków, a każdy recenzent zostanie wysłany równolegle.
-
-Edytor potoków ukrywa wartownika końcowego i przepina go tak, aby czekał na każde aktywne ujście, gdy dodasz lub połączysz krok — dzięki temu narysowane przez Ciebie gałęzie faktycznie się uruchamiają.
+Wbudowany potok `pr_review` to dostarczony przykład rozgałęzienia: kilka węzłów recenzentów działa równolegle, uruchamianych jednym wyzwalaczem, a węzeł **Consolidate (join)** składa ich ustalenia w jeden raport. Uruchom go z ekranu potoków, a każdy recenzent zostanie wysłany równolegle. Aby narysować własny, zob. [Tworzenie potoku](/pl-PL/podrecznik/poradniki/tworzenie-potoku/).
 
 :::caution[Przypisanie zgłoszenia niczego nie wysyła]
-Przypisanie zgłoszenia do agenta rejestruje tylko własność. Nie ma żadnego dyspozytora zgłoszeń — `TicketAssigned` jest sygnałem audytowym i nie rozpoczyna się od niego żadna praca. Jedynym wyjątkiem jest zgłoszenie przypisane do _zespołu_, które budzi lidera tego zespołu.
+Przypisanie zgłoszenia do agenta rejestruje tylko własność. Jedynym wyjątkiem jest zgłoszenie przypisane do _zespołu_, które budzi lidera tego zespołu.
 :::
 
 ## Obserwuj ich pracę
 
-**Obserwowalność → Na żywo** (stopka paska bocznego → Obserwowalność, a następnie karta Na żywo) pokazuje listę agentów tego obszaru roboczego, odświeżaną co sekundę: status (W trakcie / Bezczynny / Zaparkowany / Przerwany), co robi każdy z nich, tokeny i koszt jego ostatniego uruchomienia oraz kontrolkę zatrzymania działającego procesu. Kontrolka zatrzymania zatrzymuje tylko działające uruchomienia agentów w obszarach roboczych, do których należysz; właściciel serwera może zatrzymać każde. Wybranie wiersza przypina panel transkryptu na żywo.
-
-**Ustawienia → Obszar roboczy → Agenci** pokazuje tę samą listę, ale z innym zestawem statusów, nastawionym na to, co wymaga uwagi, wywiedzionym z historii uruchomień każdego agenta — Działa, Zablokowany, Niepowodzenie, Bezczynny, Brak uruchomień — posortowaną tak, aby wszystko, co wymaga uwagi, trafiało na górę. Karta **Logi** każdego agenta zawiera jego własną historię uruchomień.
-
-Oba widoki są ograniczone do aktywnego obszaru roboczego.
+**Obserwowalność → Na żywo** pokazuje agentów tego obszaru roboczego w trakcie działania, wraz z tym, co każdy robi, jego tokenami i kosztem oraz przyciskiem zatrzymania.
 
 ## Obsługa konfliktów
 
-W przypadku różnych przestrzeni każda z nich jest na własnej gałęzi, więc kolizja ujawnia się jako zwykły konflikt scalania Git przy scalaniu drugiego pull requesta. Rozwiąż go tak, jak każdy inny konflikt scalania.
+W przypadku różnych przestrzeni każda z nich ma własną gałąź, więc kolizja ujawnia się jako zwykły konflikt scalania Git przy scalaniu drugiego pull requesta.
 
-W obrębie jednej przestrzeni nie ma granicy gałęzi ani blokady: agenci zapisują te same pliki na żywo, a przegrany jest po prostu nadpisywany. Jeśli zdarzy Ci się chcieć, aby dwaj agenci edytowali w jednej przestrzeni, rozbij pracę na dwie przestrzenie.
+W obrębie jednej przestrzeni nie ma granicy gałęzi ani blokady: agenci zapisują te same pliki na żywo, a przegrany jest po prostu nadpisywany.
 
 Aby zmniejszyć liczbę kolizji w obu przypadkach:
 
 - Daj każdemu agentowi odrębny zakres — inne pliki, inne moduły.
 - Przed wysłaniem sprawdź w grafie kodu, czego dotyczy zmiana. Zobacz [Szukaj kodu w grafie kodu](/pl-PL/podrecznik/poradniki/wyszukiwanie-kodu/).
-- Niezwłocznie recenzuj i scalaj pull request każdego agenta.
 
-## Względy dotyczące zasobów
-
-Każdy działający agent kosztuje:
-
-- Kopię roboczą przestrzeni — znikomą na dysku, dopóki dostępny jest copy-on-write; w Windows `git worktree`. System plików, który nie potrafi reflink, kończy przygotowanie niepowodzeniem, zamiast kopiować.
-- Proces na hoście serwera
-- Tokeny modelu, które narastają z każdym agentem
-
-Koszty trafiają do **Obserwowalność → Analizy**. Zauważ, że zwykła interaktywna tura nie ma limitu wydatków; dwa polecenia, które go mają, opisano w [Zarządzaj kosztami](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/).
+Każdy działający agent zużywa własne tokeny modelu, a zwykła interaktywna tura nie ma limitu wydatków. Zob. [Zarządzanie kosztami](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/).
 
 ## Powiązane poradniki
 
 - [Utwórz i skonfiguruj agenta](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
 - [Zbuduj zespół agentów](/pl-PL/podrecznik/poradniki/budowanie-zespolu-agentow/)
 - [Zarządzaj kosztami](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/)
+- [Czytaj dane z obserwowalności](/pl-PL/podrecznik/poradniki/obserwowalnosc/)
 - [Dodaj repozytoria do obszaru roboczego](/pl-PL/podrecznik/poradniki/dodawanie-repozytoriow/)
 
 ## Powiązane koncepcje

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -52,15 +54,24 @@ class PrDetailPollingNotifier extends Notifier<PrDetailRefreshState> {
   final PrRef pr;
 
   /// A pre-signed attachment URL carries a JWT that expires after 5 minutes;
-  /// re-fetching the PR detail mints a fresh one, so a single recovery
-  /// refresh fixes a genuinely-stale URL. But if an image fails for a
-  /// *persistent* reason (a PAT can't fetch the asset, a 404, an unexpected
-  /// content-type), the fresh JWT doesn't help: every refetch changes the URL,
-  /// which resets the image widget's one-shot failure guard, which fires the
-  /// callback again — an unbounded refetch loop. Cap recovery at one attempt
-  /// per view session; the attachment-card fallback covers the broken image.
-  static const _maxAttachmentRefreshes = 1;
-  int _attachmentRefreshes = 0;
+  /// re-fetching the lanes that carry one (the description, the conversation
+  /// comments, the reviews, the inline comments) mints fresh ones, so a single
+  /// recovery refresh fixes a genuinely-stale URL. But if an image fails for a
+  /// *persistent* reason (the viewer can't fetch the asset, a 404, an
+  /// unexpected content-type), the fresh JWT doesn't help: every refetch
+  /// changes the URL, which resets the image widget's one-shot failure guard,
+  /// which fires the callback again, an unbounded refetch loop.
+  ///
+  /// So a recovery refresh runs at most once per this window. It is a window
+  /// and not a count per view session because a comment far down the feed
+  /// first mounts whenever the reader scrolls to it, often long after the
+  /// description spent the one refresh, and its token is dead by then. Every
+  /// refresh re-mints all the lanes together, so a token is never older than
+  /// the last refresh: one that expired is a token lifetime past it, so no
+  /// request a refresh can fix arrives inside the window. Slightly under the
+  /// five minutes to leave room for clock skew between here and the forge.
+  static const _attachmentRefreshWindow = Duration(minutes: 4, seconds: 30);
+  DateTime? _lastAttachmentRefresh;
   bool _needsServerCacheBust = false;
 
   @override
@@ -155,7 +166,7 @@ class PrDetailPollingNotifier extends Notifier<PrDetailRefreshState> {
       // An explicit user refresh re-arms attachment recovery: a fresh
       // body_html may now carry working URLs (network recovered, waited out a
       // hiccup).
-      _attachmentRefreshes = 0;
+      _lastAttachmentRefresh = null;
       _needsServerCacheBust = false;
       // Bust the server-side SWR rows first (detail, comments, reviews,
       // checks, diff, files, ...): a re-subscribed watch stream replays its
@@ -212,20 +223,52 @@ class PrDetailPollingNotifier extends Notifier<PrDetailRefreshState> {
     }
   }
 
-  /// Re-fetches the PR detail to recover a stale pre-signed attachment URL
-  /// (the JWT expires after 5 minutes). Bounded to [_maxAttachmentRefreshes]
-  /// per view session so a persistently-broken image can't loop the fetch.
-  void invalidateAttachments() {
-    if (_attachmentRefreshes >= _maxAttachmentRefreshes) {
+  /// Re-fetches every lane whose body can embed a private attachment, to
+  /// recover a stale pre-signed URL (the JWT expires after 5 minutes). Bounded
+  /// to one run per [_attachmentRefreshWindow] so a persistently-broken image
+  /// can't loop the fetch.
+  Future<void> invalidateAttachments() async {
+    final now = DateTime.now();
+    final last = _lastAttachmentRefresh;
+    if (last != null && now.difference(last) < _attachmentRefreshWindow) {
       return;
     }
-    _attachmentRefreshes++;
+    _lastAttachmentRefresh = now;
     final repository = ref.read(prRepositoryProvider(pr));
     if (repository != null) {
-      repository.invalidatePullRequest(pr.number);
+      // Awaited: a watch stream replays its cached row first, so a lane
+      // re-subscribed before the rows are gone settles on the same dead URLs.
+      try {
+        await repository.invalidatePullRequest(pr.number);
+      } catch (_) {
+        // The re-subscribe below still revalidates against the forge.
+      }
+      if (!ref.mounted) {
+        return;
+      }
     }
-    ref.invalidate(prDetailProvider(pr));
+    ref
+      ..invalidate(prDetailProvider(pr))
+      ..invalidate(prIssueCommentsProvider(pr))
+      ..invalidate(prReviewsProvider(pr))
+      ..invalidate(prReviewCommentsProvider(pr))
+      // The Overview's conversations read the index, not the full list.
+      ..invalidate(prReviewCommentIndexProvider(pr));
   }
+}
+
+/// Asks the open PR page to refresh its attachment URLs, from a comment body
+/// whose private image could not be fetched.
+///
+/// Does nothing where no PR page is open for [pr]: reading the notifier there
+/// would create one just for this call and drop it again, and with it the
+/// window that keeps a persistently-broken image from refetching in a loop.
+void refreshPrAttachments(WidgetRef ref, PrRef pr) {
+  final provider = prDetailPollingProvider(pr);
+  if (!ref.exists(provider)) {
+    return;
+  }
+  unawaited(ref.read(provider.notifier).invalidateAttachments());
 }
 
 /// Per-PR notifier provider. Lives as long as the PR detail screen has

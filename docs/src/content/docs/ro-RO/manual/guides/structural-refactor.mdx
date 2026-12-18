@@ -2,16 +2,12 @@
 title: Refactorează codul structural
 description: Pune un agent să găsească și să rescrie cod după formă, nu după text, și verifică modificarea înainte să ajungă pe disc.
 slug: ro-RO/manual/ghiduri-practice/refactorizare-structurala
-sourceHash: 8cc7571ce28b592247a814fe3603f4776347d3e4
+sourceHash: cae1e5df3741e4a75eb52a4b8679307fc27cc1af
 ---
 
-Acest ghid îți arată cum să pui un agent să facă o modificare mecanică de mare amploare — un codemod, o migrare în bloc a unui API, un șablon de care vrei să scapi — folosind căutarea și rescrierea structurală, cu modificarea pregătită pentru revizuire înainte de a se scrie ceva.
+Folosește asta pentru o schimbare mecanică largă: un codemod, o migrare în masă a API-ului, un șablon pe care vrei să-l elimini. `ast_grep` potrivește codul după **formă**. `ast_edit` îl rescrie. `resolve` comite sau renunță.
 
-`ast_grep` potrivește codul după **formă**. `ast_edit` îl rescrie. `resolve` comite sau renunță.
-
-## Înainte de a începe
-
-Instrumentele structurale acoperă limbajele pe care le analizează sintactic graful de cod: Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB și Ada. Au nevoie de gramaticile tree-sitter pregătite, ceea ce se întâmplă întotdeauna într-o versiune livrată — o gramatică lipsă oprește serverul, în loc să degradeze căutarea.
+Instrumentele structurale acoperă limbajele pe care le parsează [graful de cod](/ro-RO/manual/ghiduri-practice/cautare-cod/#înainte-de-a-începe).
 
 ## Găsește mai întâi forma
 
@@ -25,25 +21,15 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 Rezultatul este `file:line` plus sursa potrivită pentru fiecare loc.
 
-### Ce îți oferă sintaxa șablonului
-
 | Token      | Potrivește                                 |
 | ---------- | ------------------------------------------ |
 | `$NAME`    | Orice nod individual, capturat             |
 | `$$$NAME`  | Orice serie de noduri surori — argumente, instrucțiuni |
 | `$_`       | Orice, capturat fără nume                  |
 
-Cel care contează: **un `$NAME` repetat trebuie să capteze același text**.
+Un `$NAME` repetat trebuie să capteze același text, așa că șablonul de mai sus **nu** găsește `if (a != null) b.dispose()`. Codul din șiruri de caractere și din comentarii nu este niciodată potrivit.
 
-```
-if ($X != null) $X.dispose()
-```
-
-găsește o gardă care eliberează exact ce a testat. **Nu** găsește `if (a != null) b.dispose()` — care este de obicei chiar bug-ul pe care îl căutai. Nicio căutare textuală nu poate exprima asta.
-
-:::note[Nu poate potrivi în interiorul unui șir sau al unui comentariu]
-Șablonul este analizat sintactic de aceeași gramatică precum fișierul, așa că `dispose(x)` scris într-un comentariu de documentație sau într-un literal de șir nu este un apel și nu este potrivit. Exact acesta este motivul pentru care apelezi la asta în locul lui `grep`.
-:::
+Dacă unele potriviri sunt o altă construcție de aceeași formă, restrânge `path` la directorul care o deține pe cea vizată, în loc să complici șablonul.
 
 ### Când șablonul nu găsește nimic
 
@@ -64,39 +50,21 @@ ast_edit(
 )
 ```
 
-Rezultatul este o **propunere**:
-
-```
-(proposed) ast_edit: if ($X != null) $X.dispose() → $X?.dispose()
-12 replacements in 4 files:
-  lib/features/a/x.dart (3)
-  lib/features/b/y.dart (5)
-  …
-Nothing has been written. Call resolve with edit_id "edit_1" and action
-"accept" to apply it, or "discard" to drop it.
-```
-
-Încă nu este nimic pe disc. Citește lista, verifică câteva dintre locurile raportate de căutare, apoi:
+Rezultatul este o **propunere**: numărul de înlocuiri, fișierele și un `edit_id`. Încă nimic nu este pe disc. Citește lista, verifică câteva dintre locurile raportate de căutare, apoi:
 
 ```
 resolve(edit_id: "edit_1", action: "accept")
 ```
 
-sau
+sau `action: "discard"` ca s-o elimini.
 
-```
-resolve(edit_id: "edit_1", action: "discard")
-```
-
-:::caution[Commit-ul este totul-sau-nimic]
-Fiecare fișier este comparat cu conținutul capturat când a fost pregătită modificarea. Dacă vreunul dintre ele s-a schimbat — agentul l-a editat manual, a rulat un formator, o trecere de diagnostice l-a rescris — **întreaga** modificare este refuzată și aruncată. O rescriere structurală aplicată parțial lasă un arbore care nu se compilează nici în forma veche, nici în cea nouă.
-
-Rulează din nou instrumentul pe fișierele actuale; nu reîncerca id-ul învechit.
+:::caution[Comiterea este tot-sau-nimic]
+Dacă orice fișier s-a schimbat de la stocarea modificării (o editare manuală, un formatator, o trecere de diagnostice), **întreaga** modificare este refuzată și eliminată. Rulează din nou instrumentul pe fișierele actuale; nu reîncerca id-ul vechi.
 :::
 
 ## Verifică-ți munca cu compilatorul
 
-Rostul de a face asta structural este că este larg. Modificările largi sunt exact locul unde o rescriere care pare plauzibilă strică un tip. Cere diagnostice după ce rezolvi:
+Cere diagnostice după rezolvare:
 
 ```
 lsp(action: "diagnostics", file: "*")
@@ -104,38 +72,20 @@ lsp(action: "diagnostics", file: "*")
 
 `file: "*"` rulează verificatorul propriu al proiectului (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`) în locul unei interogări per fișier — forma corectă de întrebare după o modificare care a atins patruzeci de fișiere.
 
-## Exemplu lucrat: migrarea unui apel
-
-Să presupunem că `log(msg, level)` devine `log(level: level, message: msg)`.
-
-```
-ast_grep(pattern: "log($MSG, $LEVEL)", language: "dart")
-```
-
-Privește potrivirile. Dacă unele dintre ele sunt un `log` *diferit* cu două argumente, restrânge șablonul limitând `path` la directorul care îl conține pe cel vizat, în loc să încerci să exprimi diferența în șablon.
-
-```
-ast_edit(
-  pattern: "log($MSG, $LEVEL)",
-  rewrite: "log(level: $LEVEL, message: $MSG)",
-  path: "lib/features/telemetry",
-  language: "dart",
-)
-```
-
-Apoi `resolve`, apoi `lsp(action: "diagnostics", file: "*")`.
-
 ## Când să folosești altceva
 
 | Situație                                   | Instrument mai bun                   |
-| ------------------------------------------ | ------------------------------------ |
+| ----------------------------------------- | ------------------------------------ |
 | Redenumirea unui simbol                    | `lsp_rename` — urmărește referințe, nu forme |
 | Găsirea unui șir, a unui comentariu sau a unui nume de fișier | `search` (conținut) / `search_files` (nume) |
 | „Ce se strică dacă modific asta?”          | [Graful de cod](/ro-RO/manual/ghiduri-practice/cautare-cod/) |
 | Un limbaj pe care gramaticile nu îl acoperă | `search` plus `edit`                 |
 
-## Vezi și
+## Ghiduri conexe
+
+- [Caută cod cu graful de cod](/ro-RO/manual/ghiduri-practice/cautare-cod/) — partea de simboluri și de impact
+
+## Concepte conexe
 
 - [Intelligence pentru cod](/ro-RO/manual/concepte/intelligence-pentru-cod/) — de ce potrivirea structurală nu este o expresie regulată cu pași în plus
 - [Instrumente agent integrate](/ro-RO/manual/referinta/instrumente-agent/) — lista completă de argumente
-- [Caută cod cu graful de cod](/ro-RO/manual/ghiduri-practice/cautare-cod/) — partea de simboluri și de impact

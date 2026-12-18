@@ -258,6 +258,7 @@ class _OutdatedThreadTile extends ConsumerWidget {
         const SizedBox(height: 6),
         GitHubMarkdownBody(
           data: root.body,
+          bodyHtml: root.bodyHtml,
           compact: true,
           codeFontFamily: codeFontFamily,
         ),
@@ -285,6 +286,7 @@ class _OutdatedThreadTile extends ConsumerWidget {
                   const SizedBox(height: 4),
                   GitHubMarkdownBody(
                     data: reply.body,
+                    bodyHtml: reply.bodyHtml,
                     compact: true,
                     codeFontFamily: codeFontFamily,
                   ),

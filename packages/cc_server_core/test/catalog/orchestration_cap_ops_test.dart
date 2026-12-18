@@ -125,7 +125,7 @@ Orchestration _orchestration({
 PipelineRun _run({String? requester = 'ada', int spent = 5 * _usd}) =>
     PipelineRun(
       id: 'run-1',
-      templateId: 'tpl',
+      pipelineId: 'tpl',
       workspaceId: _ws,
       status: PipelineRunStatus.suspended,
       triggerPayload: {kPipelineRequestedByKey: ?requester},

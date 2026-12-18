@@ -20,7 +20,7 @@ PipelineStepDefinition _step(
 
 PipelineDefinition _def(List<PipelineStepDefinition> steps) =>
     PipelineDefinition(
-      templateId: 't',
+      pipelineId: 't',
       workspaceId: 'w',
       name: 'T',
       steps: steps,

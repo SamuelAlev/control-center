@@ -2,24 +2,16 @@
 title: "Conceptos"
 description: "Cómo funciona Control Center y por qué está construido de esta manera: la lectura de fondo que respalda las guías."
 slug: es-MX/manual/conceptos
-sourceHash: 3e23df9ccb32aa3a751179a3ff5a2628b712f1b0
+sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
 ---
 
-Estas páginas explican **cómo funciona Control Center y por qué**. Son para entender,
-no para hacer: ninguna página de esta sección es un procedimiento que debas seguir.
-Cuando quieras realizar una tarea específica, ve a las
-[guías prácticas](/es-MX/manual/guias/); cuando quieras consultar algo, ve a la
-[referencia](/es-MX/manual/referencia/).
-
-Léelas en cualquier orden. Si eres nuevo, el modelo central es el punto de partida.
+Estas páginas explican **cómo funciona Control Center y por qué**. Cuando quieras realizar una tarea específica, ve a las [guías prácticas](/es-MX/manual/guias/); cuando quieras consultar algo, ve a la [referencia](/es-MX/manual/referencia/).
 
 ## Modelo central
 
-Las cuatro ideas sobre las que se construye todo lo demás.
-
 - [Espacios de trabajo y aislamiento](/es-MX/manual/conceptos/espacios-de-trabajo/) — el límite del inquilino y por qué lo impone la disposición de la base de datos en lugar de la disciplina en las consultas
-- [El modelo de agentes](/es-MX/manual/conceptos/modelo-de-agentes/) — de qué está hecho un agente: identidad, rol, skills, adaptador y modelo
-- [Ciclo de vida del despacho de un agente](/es-MX/manual/conceptos/ciclo-de-vida-del-despacho/) — qué ocurre entre tu mensaje y el primer token del agente
+- [El modelo de agentes](/es-MX/manual/conceptos/modelo-de-agentes/): qué es un agente, sus skills y permisos, y qué puede hacer cumplir su adaptador
+- [Ciclo de vida del despacho de un agente](/es-MX/manual/conceptos/ciclo-de-vida-del-despacho/): qué ocurre desde tu mensaje hasta el final de la ejecución y cómo se registra la ejecución
 - [Modos](/es-MX/manual/conceptos/modos/) — cómo `chat`, `plan`, `review` y `orchestrate` cambian lo que un agente puede hacer
 - [Contexto de herramientas y caché de prompts](/es-MX/manual/conceptos/contexto-de-herramientas/) — por qué un agente ve un subconjunto de sus herramientas, cómo llega al resto y qué mantiene activa la caché del proveedor
 - [Modo código](/es-MX/manual/conceptos/modo-codigo/) — agentes que escriben un script corto que llama a sus herramientas, los límites con los que corre y cómo se confina y se registra el script
@@ -32,7 +24,7 @@ Qué puede tocar un agente y quién lo decide.
 
 - [Sandbox y seguridad](/es-MX/manual/conceptos/sandbox-y-seguridad/) — qué limita realmente la ejecución de un agente hoy
 - [Barandillas](/es-MX/manual/conceptos/barandillas/) — un solo motor de políticas para cada acción que muta el estado y cómo se resuelve una regla
-- [Autorización](/es-MX/manual/conceptos/autorizacion/) — roles, el catálogo de permisos y el registro de auditoría
+- [Autorización](/es-MX/manual/conceptos/autorizacion/): roles, permisos sobre repositorios, uso compartido, el propietario del servidor y el registro de auditoría
 - [Rigs y recintos](/es-MX/manual/conceptos/rigs/) — por qué los agentes reciben VM desechables en lugar de tu computadora, y cuál es realmente el límite
 
 ## Dirigir el trabajo
@@ -45,7 +37,7 @@ Convertir la intención en trabajo que se lleva a cabo.
 - [Revisión con IA](/es-MX/manual/conceptos/revision-con-ia/) — cómo una PR llega a estar revisada: espacios de revisión, consenso entre pares, ejes y el veredicto Ship/Hold/Block
 - [Conversaciones de PR](/es-MX/manual/conceptos/conversaciones-de-pr/) — responder una mención de GitHub o la etiqueta `ai-review` desde el propio host de código
 - [Memoria y conocimiento](/es-MX/manual/conceptos/memoria-y-conocimiento/) — hechos, políticas y lo que un agente puede saber
-- [Evaluaciones y calidad](/es-MX/manual/conceptos/evaluaciones-y-calidad/) — suites de evaluación y la pestaña Calidad
+- [Evaluaciones y calidad](/es-MX/manual/conceptos/evaluaciones-y-calidad/): suites de evaluación, campañas de skills y cómo leer su evidencia
 
 ## Personas y alcance
 
@@ -55,13 +47,12 @@ Trabajar con otras personas y llegar a la flota desde otros lugares.
 - [Inicio de sesión único](/es-MX/manual/conceptos/sso/) — inicios de sesión con SAML y OIDC
 - [Puentes de chat](/es-MX/manual/conceptos/puentes-de-chat/) — por qué el puente de Slack inicia la conexión hacia afuera y qué autoriza un mensaje enviado desde el chat
 - [Control remoto y móvil](/es-MX/manual/conceptos/control-remoto/) — cómo un teléfono llega a tu servidor y el modelo de seguridad que lo rodea
-- [Reuniones y transcripción](/es-MX/manual/conceptos/reuniones/) — grabación en el dispositivo, transcripción y resumen
+- [Reuniones y transcripción](/es-MX/manual/conceptos/reuniones/): captura y transcripción en tus propias máquinas, y el resumen, el único paso que sale del equipo anfitrión
 - [Calendario y agenda](/es-MX/manual/conceptos/calendario/) — sincronización con Google Calendar y alertas de reuniones
 
 ## Por dentro
 
 La forma del sistema en sí.
 
-- [Arquitectura](/es-MX/manual/conceptos/arquitectura/) — capas, el kernel compartido, puertos y adaptadores
+- [Arquitectura](/es-MX/manual/conceptos/arquitectura/): un servidor y clientes ligeros, dónde viven tus datos y credenciales, y qué sale del servidor
 - [Implementación y clientes](/es-MX/manual/conceptos/implementacion/) — cómo se relacionan los clientes de escritorio, web y teléfono con un único servidor
-- [Eventos de dominio](/es-MX/manual/conceptos/eventos-de-dominio/) — el bus en proceso por el que se comunican las funcionalidades

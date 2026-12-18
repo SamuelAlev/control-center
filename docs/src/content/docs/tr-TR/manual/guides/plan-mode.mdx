@@ -2,11 +2,8 @@
 title: Plan modunu kullanma
 description: Bir konuşmayı plan moduna geçirin, tipli bir plan alın ve onu çalışan işe onaylayın.
 slug: tr-TR/kilavuz/nasil-yapilir/plan-modu
-sourceHash: 098a1780cc189fb2006674d2193e756335933f98
+sourceHash: 20f1adcc8aa45450ce55172eec6228d5c85ae68a
 ---
-
-Bu kılavuz, bir ajan daha hiç kod yazmadan ondan yapılandırılmış bir plan almayı
-gösterir.
 
 Plan modunda ajan salt okunur biçimde araştırır ve tek teslimatı **tipli bir
 plan**dır: onayladığınız adımlardan oluşan bir bağımlılık grafiği; Control Center
@@ -24,24 +21,7 @@ saklanır:
 - `/plan` gönderin. Tek başına `/plan` yalnızca modu hazırlar; `/plan <request>` modu
   hazırlar ve geri kalanını iletiniz olarak gönderir
 
-`/plan` hiçbir zaman metin olarak iletilmez — saklanan modu ayarlar; araç yüzeyinin,
-koruyucu ön ayarının ve istemin hepsinin temel aldığı yetkili kaynak budur. Böylece
-mod bu tur ve siz onu geri değiştirene kadar sonraki her tur için geçerli kalır.
-
-Mod konuşmada saklanır; dolayısıyla aynı ajan burada plan modunda, aynı alanın başka bir konuşmasında ise
-ajan modunda olabilir.
-
 ## Ajanın ne ürettiği
-
-1. Salt okunur biçimde araştırır — bellek, kod dizini, dosyalar
-2. `submit_plan`'ı **bir kez** çağırır; bir `goal` ile birlikte, her biri kararlı bir
-   `key`, bir `title`, bir `description` ve `dependsOn` ile bağlandığı düğüm
-   anahtarlarını taşıyan `nodes` gönderir (bağımsız işlerin paralel çalışmasını
-   sağlayan şey budur)
-3. Durur
-
-Araç grafiği doğrular — yinelenen anahtarlar, sarkan bağımlılıklar, döngüler — ve
-bozuk bir planı kabul etmek yerine düzeltmesi için ajana ihlalleri döndürür.
 
 Plan, **konuşmanın içinde** hedefi, durumunu ve adım sayısını gösteren kompakt bir
 satır olarak görünür. **Plan Studio** — bağımlılık grafiği, düğüm başına denetçi ve
@@ -49,37 +29,11 @@ maliyet tahmini — konuşmanın yanında bir sekme olarak açılır: satırdaki
 düğmesine basın ya da yalnızca bekleyin; çünkü siz konuşmayı izlerken 30 saniye
 içinde gelen bir plan sekmesini kendisi açar.
 
-:::note[Salt okunurluk garantisi yapısaldır, ancak yalnızca yerleşik harness üzerinde geçerlidir]
-Control Center'ın kendi harness'i ajanın araç kaydını plan modunun yüzey
-belirtiminden oluşturur; dolayısıyla çağrılabilecek bir yazma, düzenleme veya komut
-aracı hiç yoktur — kısıtlama, modelin konuşarak kendini kurtarabileceği bir istem
-talimatı değildir.
+`submit_plan` çağırmadan sona eren bir çalıştırma, konuşmada görünür bir "Ended without submitting a plan (no `submit_plan` call)." satırı yayımlar ve çalıştırmayı teslimatını kaçırmış olarak işaretler. Çalıştırmanın durumu _completed_ olarak kalır; dolayısıyla durum rozetini değil, o satırı okuyun.
 
-Claude Code adaptörü böyle bir süzgeç almaz: mod ona, kendi runner'ının uyup
-uymayacağı bir istek olarak ulaşır ve Control Center ondan yalnızca `mcp__*`
-çağrılarını görür. Mod açılır menüsünün yanındaki uygulama rozeti tam da durum böyle
-olduğunda görünür.
-:::
+## Planı revize edin
 
-:::note[Ajan sizden açıklayıcı sorular isteyebilir]
-İstek belirsiz olduğunda bir plan ajanı duraklayıp `ask_user` aracıyla size en fazla
-üç engelleyici soru sorabilir. Konuşmada bir form oluşturur — seçenekler ya da
-serbest metin — ve çalıştırma siz yanıtlayana kadar engellenir. Araç okuma
-kademesindedir; dolayısıyla plan modunun salt okunur yüzeyinde ayakta kalır ve onay
-sarmalayıcısından muaftır (bir istemin önüne konan bir istem, bağlı bir onaylayıcı
-olmadığında kapalı olarak başarısız olur ve ajanı sorma eyleminden yoksun bırakır).
-
-İçine çizilecek bir alana ihtiyaç duyar; dolayısıyla konuşması olmayan tek seferlik
-bir gönderim bunu elde edemez. Kapsamı, hedef depoyu ve kabul ölçütlerini ilk
-iletinizde önden vermek yine de gidiş dönüşten daha hızlıdır.
-:::
-
-Burada düzyazı bir teslimat değildir. `submit_plan` çağırmadan sona eren bir
-çalıştırma, konuşmada görünür bir "Ended without submitting a plan (no
-`submit_plan` call)." satırı yayımlar ve çalıştırmayı teslimatını kaçırmış olarak
-işaretler. Çalıştırmanın durumu bilinçli olarak _completed_ kalır — bu, pipeline ve
-bilet durum makinelerini dokunulmamış tutar — dolayısıyla durum rozetini değil, o
-satırı okuyun.
+Plan onay beklerken, hemen plandan sonra yanıt verin. Bu yanıt plan hakkında geri bildirim olarak alınır ve planı yazan ajan revize edilmiş bir plan gönderir.
 
 ## Planı onaylama
 
@@ -89,32 +43,16 @@ hatası varken onay devre dışıdır) basın.
 
 Sonra:
 
-1. Control Center planı bir orkestrasyona derler ve somutlaştırır — biletler ve
-   çalıştırma. Bu adımda hiçbir model yer almaz; süreç deterministiktir
-2. Plan, onu yazan ajan olarak yürütülür. Başka birini işe katıp katmamak o ajanın
-   çalışma zamanındaki kararıdır — bir adımı, çalışma alanının devretme derinliği üst
-   sınırı içinde daha uygun bir ekip arkadaşına `delegate_task` ile devredebilir
-3. Planın hedefi **konuşmanın hedefi** olur ve iş **aynı konuşmada** yürür: her adım
-   ajanın ne yapmasının istendiğini yayımlar ve turunu geri akıtır; böylece onu zaten
-   bulunduğunuz yerden izlersiniz (ve bir turu durdurabilirsiniz)
-4. Konuşmanın **Genel** yan panelindeki (Yapılacaklar'ın altında) hedef satırı,
-   çalıştırmanın ilerlemesini `settled/total` biçiminde ve durdurma düğmesini taşır;
-   Plan Studio grafikte düğüm başına durumu gösterir ve iptali orada da yapar
+1. Planın hedefi **konuşmanın hedefi** olur ve iş **aynı konuşmada** yürür: her adım, ajandan ne istendiğini yayımlar ve turunu geri akıtır; böylece onu zaten bulunduğunuz yerden izlersiniz (ve bir turu durdurabilirsiniz)
+2. Konuşmanın **Genel** yan panelindeki (Yapılacaklar'ın altındaki) hedef satırı, çalıştırmanın ilerlemesini `settled/total` biçiminde ve durdurma düğmesini taşır; Plan Studio grafikte düğüm başına durumu gösterir ve iptali orada da yapar
 
-## Onaylamadan çalışmaya devam etme
+Onaylamak, konuşmayı tekrar ajan moduna da geçirir.
 
-Planı onaylamak yerine bu konuşmada kalmayı tercih ediyorsanız ajan `exit_plan_mode`
-çağırabilir. İzin verilen tek çıkış budur: konuşmaya bağlı kalıcı bir onay isteği açar
-ve `pending` döndürür — konuşma plan modunda kalır ve ajan eylemde bulunmamalıdır. İstek
-onaylandığında ajanın bir sonraki `exit_plan_mode` çağrısı konuşmayı plan modundan ajan
-moduna çevirir ve değişiklik yapan araçlarının kilidini açar. Bir ret, revize edilmiş
-bir plan için yeni bir istek açmasına izin verir.
+## Plan olmadan plan modundan çıkın
 
-Plan modundan çıkmak için ileti alanındaki açılır menüyü (veya Shift+Tab) değiştirin ya da gönderilen planı onaylayın. `exit_plan_mode`, kalıcı bir onay açar; bu onayı bir ajan çalıştırması `decide_approval` MCP aracıyla karara bağlar. Engellenen araç çağrıları için koruma katmanı farklı, bellekte tutulan bir kuyruktur ve plan çıkış isteklerini taşımaz.
+Yazma alanındaki açılır menüyü tekrar **Ajan** olarak değiştirin ya da Shift+Tab tuşlarına basın.
 
-## Bir pipeline adımında plan modu
-
-Bir `messaging.createSpace` pipeline düğümü, konuşma modunu düğüm yapılandırmasının `mode` **extra** alanından okur — `extras['mode']: 'plan'`. Anahtar tam eşleşmelidir: `conversationMode` veya `dispatchMode` dahil başka herhangi bir yazım sessizce yok sayılır ve oda gövdenin varsayılanına düşer; bu, sohbet değil **inceleme** modudur. Bu mod, odanın kalıcı konuşmasının ve çalıştırmanın bu odada açtığı her konuşmanın modudur; adım aynı `extras['mode']` anahtarıyla kendi modunu belirtmediği sürece. Düğüm yapılandırması düzenleyicisindeki **Gönderim kipi** seçimi (`allParallel` / `manager`) ekip gönderim düğümleri içindir. Konuşma modunu, alanı açan bir şablonda ya da konuşmayı açan adımda `extras['mode']` ile ya da API üzerinden o düğümün yapılandırmasında ayarlayın.
+Bir pipeline adımını plan modunda çalıştırmak için düğümde `extras['mode']` değerini `plan` olarak ayarlayın; bkz. [Pipeline adımları](/tr-TR/kilavuz/referans/pipeline-adimlari/).
 
 ## İlgili kılavuzlar
 

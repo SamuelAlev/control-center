@@ -2,22 +2,14 @@
 title: Modlar
 description: Bir modu neden bir ajanın değil bir konuşmanın taşıdığı; dört modun her birinin neyi garanti ettiği; ve bu garantinin nerede yalnızca istemle değil yapısal olarak sağlandığı.
 slug: tr-TR/kilavuz/kavramlar/modlar
-sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
+sourceHash: d22bc646fcc1266dd9a70197341bddf391e0b7a9
 ---
 
 ## Mod nedir
 
-Bir mod bir **konuşmanın** özelliğidir ve konuşma satırındaki tek bir sütunda saklanır. Bir alanın konuşmaları worktree'sini paylaşır, yine de farklı modlarda olabilir: bir pull request'in inceleme konuşmaları salt okunur kalırken, bulguları düzelten konuşma düzenleyebilir, commit'leyebilir ve push'layabilir. Bir thread, bağlı olduğu konuşmanın modunda başlar; bir fork ise kaynağının modunu korur. Bu sayede aynı ajan aynı anda farklı konuşmalarda farklı modlarda bulunabilir ve bir konuşmanın modunu değiştirmek, ajana ya da yan konuşmalara dokunmadan o konuşmanın bir sonraki turunda ne olacağını değiştirir.
+Mod, bir **konuşmanın** özelliğidir. Bir alanın konuşmaları aynı çalışma ağacını paylaşır ancak farklı modlarda olabilir: bir pull request'in inceleme konuşmaları salt okunur kalırken, bulguları düzelten konuşma düzenleyebilir, commit atabilir ve push yapabilir.
 
-Tam olarak dört mod vardır: `chat`, `review`, `plan`, `orchestrate`. Enum'un kendisi hiçbir politika taşımaz. Bir modun garanti ettiği her şey tek bir yerde, her denetim katmanının kendisinden türettiği bir **yetenek profili**nde tanımlanır:
-
-1. **Araç yüzeyi** — o modda hangi araçların var olduğu; bir üst onay kademesi, bir izin listesi, bir ret listesi ve bir reddedilen etki sınıfları kümesiyle ifade edilir.
-2. **Zorunlu çıktı fiili** — bir çalıştırmanın bir şey teslim etmiş sayılması için neyi çağırması gerektiği.
-3. **Reddedilen etki sınıfları** — eylem koruyucusunun doğrudan reddettikleri.
-4. **Worktree duruşu** — worktree'ye yazılıp yazılamayacağı. Bu, değişiklik yapan araçların yüzeyden çıkarılmasıyla uygulanır; garantinin her ana makinede geçerli olmasını sağlayan da budur. Ana makinede bir işletim sistemi sandbox'ı varsa aynı duruş dosya sistemi yazma kurallarını da şekillendirir — salt okunur bir mod worktree'yi salt okunur bağlar — ama bu, garantinin ikinci bir kopyasıdır, işi yapan şey değil.
-5. **Sistem istemi bloğu** — gerçekte somutlaşan araç listesinden türetilen _üretilmiş_ bir yetenek önsözü ve elle yazılmış yönlendirme.
-
-Her denetim katmanı o tek profilden türetir; bu yüzden araç yüzeyi, koruyucu, worktree duruşu ve istem birbiriyle çelişemez.
+Tam olarak dört mod vardır: `chat`, `review`, `plan` ve `orchestrate`.
 
 ## Dört mod
 
@@ -25,63 +17,41 @@ Her denetim katmanı o tek profilden türetir; bu yüzden araç yüzeyi, koruyuc
 
 Varsayılan moddur ve ek kısıtı olmayan tek moddur: yürütme kademesine kadar tam araç yüzeyi, yazılabilir bir worktree, reddedilen etki sınıfı yok ve tamamlanma sözleşmesi yok. Uygulama, hata düzeltme, kod tabanıyla ilgili sorular ve her türlü doğaçlama iş için kullanın.
 
-Etikete dikkat edin: ileti alanında bu mod “Sohbet” değil, **“Ajan”** olarak gösterilir.
-
 ### Plan — salt okunur, tek teslimat
 
 Plan modu worktree'yi salt okunur yapar ve yazma araçlarını yüzeyden tamamen çıkarır; böylece kısıtlama talimatla değil yapısal olarak uygulanır. Ajan okur, arar ve araştırır ve tam olarak tek bir şey teslim eder: tipli bir bağımlılık grafiği taşıyan bir `submit_plan` çağrısı — bir hedef ile anahtarları, başlıkları, açıklamaları ve her birinin bağlı olduğu düğüm anahtarlarını içeren düğümler.
 
-Plan, konuşmada kompakt bir satır olarak görünür ve yanındaki bir sekmede Plan Studio'yu açar. Onaylamak, grafiği bir orkestrasyona derler, üretilen işi çalıştırır ve planı yazan konuşmayı yeniden ajan moduna döndürür.
-
-Bir plan modu çalıştırması hiç `submit_plan` çağırmadan sona ererse, döngü önce planın o çağrı başarılı olana kadar var olmadığını söyleyen bir dürtme iletisi enjekte eder. Bu dürtme, dürüst bir “burada plana gerek yok” çıkışına açıkça izin verir; çünkü plan modu bir konuşma ayarıdır ve içinde sorulan sıradan bir soru uydurma bir planı zorlamamalıdır.
-
-:::note[Karşılanmayan bir sözleşme başarısız bir çalıştırma değildir]
-Planı olmadan sona eren bir çalıştırma yine de `completed` durumuyla kaydedilir — süreç temiz biçimde çıkmıştır. Gerçek; çalıştırmanın canlılığında (`empty`), hata ailesinde (`silentRun`) ve neyin üretilmediğini adıyla söyleyen bir özette yatar. Bkz. [Ajan gönderim yaşam döngüsü](/tr-TR/kilavuz/kavramlar/gonderim-yasam-dongusu/).
-:::
-
-İkinci ve ayrı bir çıkış yolu daha vardır: `exit_plan_mode`. Bu bir çıktı fiili değil, katı bir onay kapısıdır — `submit_plan` yerine onu çağıran bir ajan hiçbir şey teslim etmemiştir. İlk çağrı kalıcı bir `plan_exit` onayı açar ve `pending` döndürür, konuşma salt okunur kalır; yinelenen çağrılar ikinci bir kapı açmak yerine `pending` olarak kalır. Ancak onay verildikten sonra sonraki bir çağrı konuşmayı sohbete döndürür. Bir ret, ajanın revize edilmiş bir plan için yeni bir istek açmasına izin verir.
-
-Plan modundan kendiniz çıkmak için ileti alanındaki açılır menüyü (veya Shift+Tab) kullanın. `exit_plan_mode` kararı bir ajan çalıştırması `decide_approval` MCP aracıyla verir. Gelen kutusundaki “ajan onayı” satırları başka bir şeydir: çalışan bir ajanın tur bazlı onay istemleri.
-
 ### İnceleme — salt okunur, sözleşme yok
 
-İnceleme modu PR incelemesi içindir. Worktree'yi salt okunur yapar, araç yüzeyini yürütme kademesinin altında sınırlar ve inceleme, biletleme ve iletişim araçlarından oluşan özenle seçilmiş bir izin listesi uygular. Bir pull request için açılan alan, inceleme modunda başlayan kendi kalıcı konuşmasını oluşturur; inceleme ajanlarının konuşmaları da bu modda açılır. Pull request'i değiştiren konuşmalar (bulguları düzeltme, birleştirme çakışmalarını çözme) sohbet modunda açılır.
+İnceleme modu PR incelemesi içindir. Bir pull request için açılan bir alan, kalıcı konuşmasını inceleme modunda başlatır ve inceleyicilerin konuşmaları da bu modda açılır.
 
-Ajanın çıktısı yapılandırılmış bulgulardır — **inceleme düğümleri** — ve bir inceleme kesinleştirildiğinde bir **karar**. Bir düğüm; bir tür (`bug`, `suggestion`, `recommendation`, `question` veya `ticket`), P0'dan (sürümü engeller) P3'e (olsa iyi olur) kadar bir öncelik, kendi değerlendirdiği bir güven düzeyi, isteğe bağlı bir çapa (dosya artı bir satır aralığı; depo geneli notların çapası yoktur) ve bir akran — asla yazar — onayladığında `open` durumundan `consensusReady` durumuna geçen bir yaşam döngüsü durumu taşır. Önceliği veya güven düzeyi eksik ya da aralık dışı olan bir bulgu, kararı kirletmek yerine okuma sınırında düşürülür.
-
-Karar ship, hold veya block'tur ve yalnızca içine katılan eksen bazlı sonuçlarla _daha_ ağır hale gelir: kapı denetimli bir eksen başarısız olursa `block`, çalıştırılamayan kapı denetimli bir eksen ise en az `hold` zorunlu olur. Kanıt yokluğu hiçbir kapıyı yeşile çevirmez.
-
-Plan ve orkestrasyondan farklı olarak inceleme **tamamlanma sözleşmesi taşımaz**. Bulgular `add_review_node` ile birikir ve `finalize_review` ile yayımlanır; her ikisi de meşru biçimde sıfır kez çağrılabilir — inceleme modunda çalışan bir pipeline ajanı bunun yerine bir bileti tamamlamak için orada olabilir.
+Ajanın çıktısı yapılandırılmış bulgulardır ve bir inceleme tamamlandığında bir karar; bkz. [Yapay zekâ incelemesi](/tr-TR/kilavuz/kavramlar/yz-incelemesi/).
 
 ### Orkestrasyon — salt okunur, bir ekip önerir
 
-Orkestrasyon modu tek bir hedefi tüm ekip için bir plana dönüştürür. Plan modu gibi salt okunurdur ve dosya yazamaz; araştırma yüzeyinin üzerine, yapılandırılmış bir öneri üreten tek bir ayrıcalıklı fiile sahiptir: `propose_orchestration`. Bu öneri; rolleri, bir alt bilet ağacını, bir sentez adımını ve bir bütçeyi içerir. İstem yalnızca yüzeydeki araçları adlandırır; böylece model, çağıramadığı işe alım veya bilet işlerini anlatarak tur harcamaz.
+Orkestrasyon modu tek bir hedefi tüm ekip için bir plana dönüştürür. Plan modu gibi salt okunurdur ve dosya yazamaz; araştırma yüzeyinin üzerine, yapılandırılmış bir öneri üreten tek bir ayrıcalıklı fiile sahiptir: `propose_orchestration`. Bu öneri; rolleri, bir alt bilet ağacını, bir sentez adımını ve bir bütçeyi içerir.
 
-Önerideki hiçbir şey siz onaylayana kadar yürütülmez. Onay verildiğinde deterministik bir somutlaştırıcı ajanları işe alır, biletleri ve bir projeyi oluşturur ve üretilmiş bir pipeline çalıştırır. Onaylama yalnızca operatöre aittir: bunun için bir MCP aracı yoktur; dolayısıyla bir ajan öneri sunabilir ama kendi planını asla onaylayamaz. Ajan tarafından başlatılan yeniden öneriler iki dakikalık bir bekleme süresiyle sınırlanır; art arda gelen yeniden planlama istekleri reddedilir ve birleştirilmeleri söylenir. Bkz. [Orkestrasyon](/tr-TR/kilavuz/kavramlar/orkestrasyon/).
+Önerideki hiçbir şey siz onaylayana kadar çalışmaz. Onaylama yalnızca operatöre aittir; bir ajan öneri sunabilir ama kendi planını asla onaylayamaz. Bkz. [Orkestrasyon](/tr-TR/kilavuz/kavramlar/orkestrasyon/).
 
-## Bilinmeye değer iki kural
+## Bilmeye değer kurallar
 
-**Bir modun kendi çıktı fiili asla reddedilemez.** `submit_plan` ve `propose_orchestration`, araç yüzeyine sabitlenir ve araç filtresini, onay kapısını ve eylem koruyucusunu aynı şekilde aşacak biçimde önceden onaylanır; böylece alan bazlı otonomi kadranı bir modun teslimatını susturamaz. Harness'in `ask_user` aracı da aynı nedenle sabitlenir: bir çalıştırmanın operatöre ulaşma yolu _odur_; dolayısıyla onu kapıdan geçirmek, bir şey sorması gereken bir çalıştırmayı kilitler. Okuma kademesindedir, bu yüzden her salt okunur mod onu korur ve onay sarmalayıcısından muaftır — bir istemin önüne konan istem, onaylayıcı bağlı değilken kapalı yönde başarısız olur; bu da ajandan sorma eylemini esirger.
+**Bir modun kendi çıktı fiili asla engellenemez.**
 
-**Salt okunur modlar ağ erişimini veya sırları reddetmez.** İnceleme, plan ve orkestrasyonun reddettiği etki sınıfları dünyayı değiştirenlerdir: dosya silme, worktree dışına yazma, commit'ler, push'lar, PR oluşturma ve yayımlama, harici takip sistemi eşitleme yazmaları, paket kurulumları, süreç başlatma, çalışma alanı mutasyonu ve enclosure denetimi. Ağ çıkışı ve sır erişimi bilinçli olarak varsayılanlarında kalır — araştırma, salt okunur bir modun tüm amacıdır.
+**Salt okunur modlar ağ erişimini veya sırları engellemez.** Ağ çıkışı ve sır erişimi bilerek varsayılan düzeyinde bırakılır; araştırma, salt okunur bir modun tüm amacıdır.
 
-**Kod modu bir modu asla genişletmez.** Önce modun araç filtresi uygulanır ve bir [kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/) `repl` betiği yalnızca geriye kalan araçları çağırabilir; bunu doğrudan bir çağrıyla aynı kapıdan geçerek yapar. Modun sabitlenmiş fiilleri (çıktı fiili, `exit_plan_mode`, `ask_user`) ve kendi döngüsü (inceleme modunda inceleme düğümü fiilleri) her zaman doğrudan çağrılır; böylece bir çalıştırma teslimatını ya da bir soruyu iletmek için asla bir betik yazmak zorunda kalmaz. [Vibe modunda](/tr-TR/kilavuz/nasil-yapilir/arka-plan-workerlarini-yonetme/) yönlendiren çalıştırma yalnızca okuma araçlarını tutar ve betiklere özel araç tutmaz; bu yüzden betikleri yalnızca bu araçlara erişir.
+**Kod modu bir modu asla genişletmez.** Modun araç filtresi önce uygulanır; bir [kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/) `repl` betiği yalnızca bu filtreden sonra kalan araçları çağırabilir ve bunlara doğrudan çağrıyla aynı kapıdan geçerek erişir.
 
 ## Mod seçme ve değiştirme
 
-İleti alanındaki mod açılır menüsü **üç** seçenek sunar: Ajan (sohbet), Plan ve Orkestrasyon. `review` **kullanıcı tarafından seçilemez** — bir pull request'in inceleme konuşmalarında sistem tarafından ve pipeline adımları tarafından ayarlanır. Kendiniz açtığınız bir konuşma Ajan modunda başlar.
+İleti alanındaki mod açılır menüsü **üç** seçenek sunar: Ajan (sohbet), Plan ve Orkestrasyon. `review` **kullanıcı tarafından seçilemez**; bir pull request'in inceleme konuşmalarında sistem tarafından ve pipeline adımları tarafından ayarlanır. Shift+Tab, Ajan ve Plan arasında geçiş yapar; `/plan` ise Plan moduna geçirir. Modu değiştirdiğinizde değişiklik bir sonraki turdan itibaren geçerli olur.
 
-Bir pipeline düğümü `extras['mode']` anahtarıyla (`chat`, `review` veya `plan`) bir mod belirler. Anahtar tam eşleşmelidir: `orchestrate` dahil başka herhangi bir yazım sessizce yok sayılır. Bir alanı **açan** düğümde anahtar, odanın kalıcı konuşmasının modunu ve çalıştırmanın o odada açtığı, kendi modunu belirtmeyen her konuşmanın modunu verir; düğüm hiçbir mod adlandırmazsa bu mod `review` olur. Bir ajan adımında anahtar, o adımın açtığı konuşmanın modunu verir; böylece bir oda, yalnızca okunabilir bir araştırma konuşmasını, okuyup yazabilen bir konuşmanın yanında barındırabilir. Çalıştırmanın açmadığı bir odada (örneğin bir pull request'in alanında) konuşma açan bir adım, bir mod adlandırmadığı sürece `review` alır. Kendi açmadığı bir konuşmaya yazan bir adım o konuşmanın modunu değiştirmez; o adımın konuşmasını yeniden kullanan bir yeniden çalıştırma ise konuşmayı adımın moduna geri getirir.
-
-Çözümlemenin kendisi basittir. Gönderici, çalıştırmanın konuşmasının `mode` sütununu okur; konuşması olmayan bir gönderim — tek seferlik bir çalıştırma, bir CLI çağrısı veya bu çalışma alanının veritabanı dosyasında zaten bulunmayan başka bir çalışma alanından gelen bir konuşma kimliği — `chat` olarak çözümlenir. Modu değiştirmek bir sonraki turdan itibaren geçerli olur.
+Bir pipeline, düğümün `extras['mode']` anahtarıyla bir mod ayarlar (`chat`, `review` veya `plan`; başka her değer, `orchestrate` dahil, yok sayılır). Bkz. [Pipeline adımları](/tr-TR/kilavuz/referans/pipeline-adimlari/).
 
 ## Garantinin gerçekte geçerli olduğu yer
 
-Bir modun araç yüzeyi **yerleşik harness** tarafından oluşturulur ve uygulanır. Bir aracı yalnızca reddetmek yerine görünmez kılabilen, her çağrıyı çalışmadan önce kapıdan geçirebilen ve bir tamamlanma sözleşmesini gözlemleyebilen tek taşıma katmanıdır.
+Bir modun araç yüzeyi **yerleşik harness** tarafından oluşturulur ve zorunlu kılınır.
 
-Claude Code taşıma katmanında sohbet dışı bir mod `--permission-mode plan` olarak geçirilir. Claude bunu yalnızca bir gelenek olarak dikkate alır; kendi okuma, yazma ve düzenleme araçları görünmeden çalışır, shell komutlarını ise yalnızca komut satırını okuyan bir hook denetler. Bu taşıma katmanı için mod bir yönlendirmedir, bir Control Center sınırı değil — bkz. [Ajan modeli](/tr-TR/kilavuz/kavramlar/ajan-modeli/).
-
-İzin listeleri yazma kademesi ve üzerindeki araçları kısıtlar. Yerleşik harness'in okuma kademesi, hiçbir listenin adlandırmadığı araçlara yine de erişir; Claude Code'da ise izin listesinin dışarıda bıraktığı bir araç, sunucuda bulunsun ya da bulunmasın reddedilir.
+Claude Code taşıma katmanında sohbet dışı bir mod `--permission-mode plan` olarak geçirilir; Claude bunu bir gelenek olarak dikkate alır. Kabuk, dosya yazma ve web araçları yine de eylem kurallarını bir hook üzerinden geçirir ve okumaları yalnızca işletim sistemi sandbox'ı ile sınırlıdır; ancak Control Center bir aracı ondan gizleyemez ya da ona bir teslimat zorunluluğu getiremez. Durum buysa mod açılır menüsünün yanındaki bir rozet bunu belirtir. Bkz. [Ajan modeli](/tr-TR/kilavuz/kavramlar/ajan-modeli/).
 
 ## İlgili kavramlar
 

@@ -2,69 +2,42 @@
 title: Felhasználók provisionálása SCIM-mel
 description: Hagyja, hogy az IdP automatikusan létrehozza, frissítse és deprovisionálja a Control Center-fiókokat.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/sso-scim
-sourceHash: 6a1dc7732fbacb9af03673d327e1a996ac5e25c9
+sourceHash: d76ca1137c5c22855af868ac4a394c53dfb512cf
 ---
 
-Akkor használja ezt az útmutatót, ha életciklus-vezérlést szeretne — a
-kiléptetésnek automatikusan vissza kell vonnia a hozzáférést, nem csak a
-jövőbeli bejelentkezéseket kell letiltania. A SCIM az a push-protokoll,
-amelyet az IdP-k (Okta, Entra ID és mások) pontosan erre használnak.
+Használja a SCIM-et, ha az IdP-jében (Okta, Entra ID és mások) a kilépő felhasználók elvétele a Control Center hozzáférését is vissza kell hogy vonja, nem csak a jövőbeli bejelentkezéseket tiltja le.
 
 ## Előfeltételek
 
-- működő SSO (az [SSO-oktatóanyag](/hu-HU/kezikonyv/oktatoanyagok/sso) vagy az
-  [OIDC-útmutató](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-oidc)),
-- **az IdP által HTTPS-en elérhető szerver** — a SCIM-hívások az IdP-től
-  érkeznek, nem a felhasználó böngészőjéből. Használja a beépített alagutat
-  (Beállítások → Szerver → Kapcsolat és állapot → Szerver megosztása → Cloudflared/ngrok/Tailscale), vagy egy
-  nyilvános URL-t. Az a szerver, amely csak a WebSocket-relayen keresztül
-  érhető el, nem tud SCIM-pushokat fogadni; a JIT-provisioning ott is
-  működik, ez az útmutató viszont nem.
+- Működő SSO ([SSO-oktatóanyag](/hu-HU/kezikonyv/oktatoanyagok/sso/) vagy [OIDC-útmutató](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-oidc/))
+- **Az IdP által HTTPS-en elérhető szerver**: a SCIM-hívások az IdP-től érkeznek, nem a felhasználó böngészőjéből. Használjon alagutat (**Beállítások → Szerver → Kapcsolat és állapot → Szerver megosztása**) vagy nyilvános URL-t. A kizárólag a relén keresztül elérhető szerver nem tud SCIM-pusholásokat fogadni
 
 ## Lépések
 
-1. Nyissa meg a **Beállítások → Szerver → Egyszeri bejelentkezés** oldalt → a
-   **Felhasználó-provisioning (SCIM)** kártyát. A kártya mutatja a végpontot,
-   például: `https://<your-server>/scim/v2/Users`.
-2. Nyomja meg a **Token generálása** gombot (vagy a **Token újragenerálása**
-   gombot, ha már létezik token) — a bearer token egyszer jelenik meg egy
-   párbeszédablakban, és a vágólapra másolódik. Tárolja jelszókezelőben; a
-   szerver csak egy konstans időben ellenőrizhető másolatot őriz meg.
+1. Nyissa meg a **Beállítások → Szerver → Egyszeri bejelentkezés** oldalt, a **Felhasználó-provisioning (SCIM)** kártyát. Ez megmutatja a **SCIM-végpontot**, például `https://<your-server>/scim/v2/Users`.
+2. Nyomja meg a **Token generálása** (vagy **Token újragenerálása**) gombot. A token egyszer jelenik meg, és a vágólapra másolódik; az újragenerálás azonnal leállítja a régit.
 3. Az IdP provisioningbeállításaiban engedélyezze a SCIM-et a következőkkel:
    - **Alap URL**: a fenti végpont
    - **Hitelesítés**: `Authorization: Bearer <token>`
-   - **Felhasználói azonosító**: `userName` (e-mail) vagy `externalId` — mindkettő megfelel
-4. Tesztelje egyetlen felhasználóval: küldje át a felhasználót az IdP-ből,
-   és ellenőrizze, hogy megjelenik (a SCIM-létrehozás rögzíti a szolgáltató
-   `externalId` értékét a fiókon, így a későbbi SCIM-hívások ezen találják
-   meg), majd jelentkeztesse be az illetőt SSO-val, mielőtt mindenkinél
-   bevezetné.
+   - **Felhasználói azonosító**: `userName` (e-mail), `externalId` nélkül, ha az IdP engedi, hogy kihagyja. Az `externalId`-val létrehozott, SCIM által készített fiókot az első SSO-bejelentkezésnél elutasítja a rendszer ezzel az üzenettel: „Ez a fiók már egy másik SSO-azonosítóhoz van kapcsolva”. Ha az IdP mindig küld egyet, ott kapcsolja ki a felhasználók létrehozását: a fiókok az első bejelentkezéskor jöjjenek létre, a SCIM pedig frissítse és törölje őket
+4. Küldjön át egy felhasználót az IdP-ből, ellenőrizze, hogy megjelent-e, majd jelentkeztesse be az illetőt SSO-val, mielőtt mindenkinél bevezetné.
 
 ## Mit tesz a deprovisionálás
 
-Amikor az IdP `active: false` értéket (vagy `DELETE` műveletet) küld, a SCIM
-először megtagadja a műveletet, ha a fiók egy munkaterület **tulajdonosa**
-(előbb adja át a tulajdonjogot). Ellenkező esetben:
-
-1. először minden eszközhitelesítő adat visszavonásra kerül — az élő
-   munkamenetek másodperceken belül megszakadnak,
-2. minden munkaterület-tagság eltávolításra kerül,
-3. a fiók deaktiváltként jelölődik meg (soha nem tud bejelentkezni, bármit
-   mond is később az IdP, amíg kifejezetten újra nem aktiválják).
-
-Maga a felhasználói sor megmarad — a jegyekhez, üzenetekhez és commitokhoz
-fűződő hozzárendelés végleges. Az újraaktiválás (SCIM `active: true`)
-helyreállítja a bejelentkezést, de a tagságokat **nem**: azokhoz új meghívóra
-vagy a bejelentkezéskori automatikus tagsági szabályzatra van szükség.
+Ha az IdP `active: false` (vagy `DELETE`) értéket küld, a SCIM elutasítja a kérést, ha a fiók munkaterületet birtokol (előbb adja át a tulajdonjogot). Egyébként visszavon minden eszközhitelesítőt, így az élő munkamenetek másodperceken belül megszakadnak, eltávolít minden munkaterületi tagságot, és inaktiválja a fiókot. Az újraaktiválás (`active:
+true`) visszaállítja a bejelentkezést, de **nem** a tagságokat: azokhoz új meghívó vagy a bejelentkezéskori automatikus tagsági szabály kell.
 
 ## Hibaelhárítás
 
-- **A kiépített személy ezzel az üzenettel kerül elutasításra: „This account is already linked to a different SSO identity”** — ismert korlátozás: a SCIM által `externalId`-val létrehozott fiók ehhez az azonosítóhoz marad kötve, és az első SSO-bejelentkezést elutasítja. Amíg ezt nem javítják, `externalId` nélkül provisionáljon, vagy hagyja, hogy a JIT-provisionálás hozza létre a fiókot az első bejelentkezéskor, a deprovisionáláshoz pedig a SCIM-et használja.
-- **Minden hívásra 401** — a token megváltozott; generáljon újat, és
-  frissítse az IdP-t.
-- **A végpont nem érhető el** — az alagút nem működik, vagy a szerver csak
-  relayen keresztül érhető el. A SCIM-nek közvetlen HTTPS-re van szüksége; a
-  JIT ettől függetlenül tovább működik.
-- **Csoportpush-hibák (501)** — szándékos: a csoport→szerep leképezés
-  bejelentkezéskor történik a SAML/OIDC csoportattribútumaiból, nem a pusholt
-  csoportokból.
+- **Minden hívásra 401**: a token megváltozott; generáljon újat, és frissítse az IdP-t.
+- **A végpont nem érhető el**: az alagút nem működik, vagy a szerver csak relén keresztül érhető el.
+- **Csoportpush-hibák (501)**: a csoport→szerep leképezés bejelentkezéskor történik a SAML- vagy OIDC-csoportattribútumokból, nem a pusholt csoportokból.
+
+## Kapcsolódó útmutatók
+
+- [OpenID Connect szolgáltató csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-oidc/)
+
+## Kapcsolódó fogalmak
+
+- [Egyszeri bejelentkezés](/hu-HU/kezikonyv/fogalmak/egyszeri-bejelentkezes/)
+- [SSO konfigurációs referencia](/hu-HU/kezikonyv/referencia/sso/)

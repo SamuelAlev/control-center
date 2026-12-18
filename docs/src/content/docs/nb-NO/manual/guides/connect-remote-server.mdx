@@ -2,14 +2,10 @@
 title: Koble til en ekstern server
 description: Pek skrivebordsappen eller nettklienten mot en cc_server som kjører et annet sted, og bytt mellom servere uten å starte på nytt.
 slug: nb-NO/handbok/slik-gjor-du/koble-til-ekstern-server
-sourceHash: 89f3745faa7bf8228d8df77a07a9f3742d4c3df2
+sourceHash: 51d48768dd7bdf6bff72954edd3033c02f4651a9
 ---
 
-Hver klient er en gjengiver over en `cc_server` som eier dataene. Skrivebordet
-kan kjøre én inne i seg selv; nettappen på [app.usectrl.dev](https://app.usectrl.dev)
-kan ikke, fordi en nettleserfane ikke kan være vert for en server. Uansett peker
-denne veiledningen en klient mot en server som kjører et annet sted — en liten
-boks, en sky-VM, en byggeserver.
+Pek desktop-appen eller nettappen mot en `cc_server` som kjører et annet sted: en liten maskin, en sky-VM eller en byggeserver.
 
 ## Forutsetninger
 
@@ -18,25 +14,9 @@ boks, en sky-VM, en byggeserver.
 
 ### Sørg for at serveren er tilgjengelig
 
-En lokal server trenger ingenting: `ws://localhost:9030/rpc` fungerer fra både
-skrivebordet og nettleseren, fordi nettlesere regner loopback som en pålitelig
-origin.
+En lokal server trenger ingenting: `ws://localhost:9030/rpc` fungerer fra både skrivebordet og nettleseren.
 
-En server på en annen maskin er annerledes. `app.usectrl.dev` betjenes over
-HTTPS, så nettleseren åpner bare en `wss://`-socket med et sertifikat den
-allerede stoler på — og `cc_server` nekter å binde en adresse utenfor loopback
-uten TLS i utgangspunktet. Gi den ett av:
-
-- et sertifikat direkte, med `--tls-cert` og `--tls-key`
-- en TLS-avsluttende omvendt proxy foran, med serveren startet med `--insecure` (klartekst mellom proxyen og serveren på den ytre lytteren, kun på et klarert nettverk; dette deaktiverer ikke den obligatoriske krypterte klientøkten)
-- en tunnel eller VPN som skaffer sertifikatet — Tailscale, cloudflared eller lignende. **Innstillinger → Server → Tilkobling og status** har den innebygde, valgfrie tunnelen under **Del denne serveren**.
-
-To innstillinger på serversiden er lette å overse. Bak en proxy, NAT eller
-tunnel setter du `--public-url` til adressen klientene faktisk skal ringe opp —
-den har den lokale bindingen som standard, så uten den prøver klientene feil
-vert. Og hvis du er vert for din egen kopi av nettbygget, legger du til originen
-dens i `--allowed-origins`, som bare inneholder `https://app.usectrl.dev` som
-standard; loopback og native klienter er alltid tillatt.
+En server på en annen maskin må være tilgjengelig over `wss://` med et sertifikat nettleseren stoler på: et eget sertifikat, en TLS-terminerende proxy eller en tunnel. Bak en proxy, NAT eller tunnel må den også ha `--public-url` satt til adressen du ringer opp. Se [Start serveren](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/#start-serveren).
 
 ## Koble til skrivebordsappen
 
@@ -54,74 +34,31 @@ På et skrivebord som allerede kjører sin egen server:
 2. Klikk **Legg til server**. Skriv inn server-URL-en (`wss://host:9030/rpc`) og enten en invitasjonskode eller, under **Bruk en paringsnøkkel**, en enhets-id og paringsnøkkel. Suffiksknappen i URL-feltet oppdager `cc_server`-instanser på LAN-et eller tailnet-et ditt.
 3. Klikk **Koble til**, deretter **Bytt** på raden til den nye serveren.
 
-Bytte skjer live: appen bygges på nytt rundt den nye økten på stedet, uten
-omstart. Hvis tilkoblingen mislykkes, blir du på den gjeldende serveren og ser
-feilen. Raden for serveren du er på, har ingen **Bytt**-handling; den lokale
-serveren er den første raden, merket **Kjør i denne appen**.
+Bytte skjer live: appen bygges på nytt rundt den nye økten på stedet, uten omstart. Hvis tilkoblingen mislykkes, blir du på den gjeldende serveren og ser feilen. Den lokale serveren er den første raden, merket **Kjør i denne appen**.
 
-Når du har byttet, eier skrivebordet ingen database. Hver skjerm leser og skriver
-gjennom den eksterne serveren over en signert, ende-til-ende-kryptert
-WebSocket-økt; den samme beskyttelsen gjelder på loopback og gjennom reléet.
+Det flytende panelet **Serveraktivitet** viser fremdriften i tilkoblingen og beholder et mislykket steg der, med **Tekniske detaljer**.
 
 ## Koble til nettklienten
 
-Nettbygget er alltid eksternt.
-
 1. Åpne [app.usectrl.dev](https://app.usectrl.dev), eller din egen kopi av nettbygget.
 2. Klikk **Koble til en server** og skriv inn server-URL-en, pluss enten en invitasjonskode eller, under **Bruk en paringsnøkkel**, en enhets-id og paringsnøkkel. **Lim inn en paringslenke** tar i stedet imot en invitasjons- eller paringslenke.
-3. Klikk **Koble til**. Klienten ringer opp serveren og tegner det samme grensesnittet som skrivebordet.
+3. Klikk **Koble til**.
 
-Hvis en paringsdyplenke ligger i URL-en, åpnes tilkoblingsdialogen med feltene
-utfylt, så du kan kontrollere serveren før du klikker **Koble til**.
-Paringsnøkkelen ligger i URL-**fragmentet**, som nettlesere aldri sender til
-serveren som hoster siden. Behandle lenken som en hemmelighet og stol på siden
-som betjener nettklienten: fragmentet beskytter ikke mot ondsinnet sidekode.
-
-:::note[Medier, editorer og sikkerhet]
-Medier (avatarer, bilder i strømmen, PR-skjermbilder),
-sikkerhetskopioverføringer og trafikk fra den innebygde editoren bruker den
-krypterte ressurskanalen, ikke lesbare offentlige HTTP-ruter. Den klarerte
-nettlesereditoren kjører på nettappens egen origin; Service Workeren dens fører
-forespørsler gjennom den autentiserte krypterte økten til
-code-server-backenden på `cc_server`. Vert nettklienten over HTTPS eller sikker
-loopback, slik at Service Workere er tilgjengelige. Native klienter bruker en
-kapabilitetsavgrenset loopback-fasade.
-
-Bare serverens eier kan åpne den innebygde code-server-editoren: den kjører på
-serveren som serverens egen bruker. En økt tilhører enheten og personen som
-åpnet den. Den åpnes med VS Codes arbeidsområdetillit på, så VS Code spør før
-den stoler på en mappe, og med automatiske oppgaver av. Alle andre beholder den
-innebygde enkeltfilseditoren og filvisningene.
-:::
-
-### Det nettleseren ikke gjør
-
-Nettklienten leser og skriver mot den samme serveren som skrivebordet, men noen
-flater trenger et native vindu eller maskinens egne enheter:
-
-- ingen varselpopuper fra operativsystemet, ingen varsellyder og ingen vedvarende bannerstripe (varslingssenteret i appen fungerer fortsatt)
-- ingen oppdaging av servere i LAN eller tailnet i **Legg til server**-dialogen
-- ingen artikkelleser i appen — artikler i nyhetsstrømmen åpnes i en ny fane
-- ingen ny kjøring av en møteoppsummering og ingen avbryting av en som behandles
-
-To ting oppfører seg annerledes i stedet for å mangle. **Opptak** av møter
-fungerer i nettleseren; det fanger mikrofonen din pluss en skjermdeling som
-inkluderer et lydspor. Knappen oppkalt etter editoren din (for eksempel **Open in VS Code**) ber
-serveren starte editoren på _serverens_ skjerm, så den tilbys bare til serverens eier, og knappen skjuler seg mot en
-headless vert uten installerte editorer.
+Hvis en paringslenke åpnet siden, åpnes tilkoblingsdialogen med feltene utfylt, så du kan kontrollere serveren før du klikker **Koble til**. Behandle lenken som en hemmelighet: den inneholder paringsnøkkelen.
 
 ## Feilsøking
 
-- **Tilkoblingen får tidsavbrudd**: serveren må være tilgjengelig fra klienten. Sjekk bindingen (`--bind any`), at porten er åpen og at `--public-url` angir adressen klienten faktisk kan ringe opp. Over det åpne internettet er TLS obligatorisk — en klartekstbinding utenfor loopback avvises ved oppstart med mindre serveren ble startet med `--insecure` bak en proxy.
+- **Tilkoblingen får tidsavbrudd**: sjekk bindingen (`--bind any`), at porten er åpen og at `--public-url` angir adressen klienten faktisk kan ringe opp.
 - **Nettleseren nekter å koble til, men en native klient fungerer**: nettleserens origin står ikke på serverens `--allowed-origins`-liste. Standarden tillater bare `https://app.usectrl.dev` (pluss loopback).
-- **Serveridentiteten er endret**: klienten avviser et fingeravtrykk som avviker fra den lagrede pinen. Verifiser serverens identitet utenfor båndet og par på nytt gjennom en klarert kanal; ikke ignorer advarselen eller bytt til en eldre eller klartekst-klient.
-- **Paringsnøkkelen avvises**: kjør `cc_server pair` på nytt på serveren for å rotere nøkkelen til den enheten, og skriv deretter inn den nye. En tilbakekalt enhet oppdager at legitimasjonen er borte og svikter lukket; tilbakekalling avslutter en åpen økt innen sekunder.
-- **Feil arbeidsområde**: arbeidsområdet er en del av URL-en (`/workspaces/:workspaceId/…`) og følger med hvert kall, så å bytte arbeidsområde i én klient endrer bare din egen visning. Du kan bare nå arbeidsområder du er medlem av — alt annet avvises med «Du er ikke medlem av dette arbeidsområdet». Se [Arbeidsområder og isolasjon](/nb-NO/handbok/konsepter/arbeidsomrader/).
+- **Serverporten er allerede i bruk**: en annen `cc_server`, ofte skrivebordsappens egen lokale server, holder porten. Stopp den, eller start serveren på en annen `--port`.
+- **Serveridentiteten er endret**: klienten avviser et fingeravtrykk som avviker fra den lagrede pinen. Verifiser serverens identitet utenfor båndet og par på nytt gjennom en klarert kanal.
+- **Paringsnøkkelen avvises**: kjør `cc_server pair` på nytt på serveren for å rotere nøkkelen til den enheten, og skriv deretter inn den nye. En tilbakekalt eller utløpt legitimasjon slutter å virke med en gang.
+- **«Ikke medlem av dette arbeidsområdet»**: du kan bare nå arbeidsområder du er medlem av. Be en administrator i arbeidsområdet om å invitere deg. Se [Arbeidsområder og isolasjon](/nb-NO/handbok/konsepter/arbeidsomrader/).
 
 ## Relaterte veiledninger
 
 - [Kjør en headless server](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/)
-- [Koble til en enhet](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/): veien via telefonreléet
+- [Koble til en enhet](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/)
 
 ## Relaterte konsepter
 

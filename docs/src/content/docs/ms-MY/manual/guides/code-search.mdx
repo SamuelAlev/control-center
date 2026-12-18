@@ -2,42 +2,29 @@
 title: Cari kod dengan graf kod
 description: Indeks repo dan gunakan alat graf kod untuk mencari simbol dan melihat apa yang akan dipecahkan oleh sesuatu perubahan.
 slug: ms-MY/manual-pengguna/panduan-cara/cari-kod
-sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
+sourceHash: 2034e4f72759883b0c8ef9b82755f9e411a867dc
 ---
 
-Panduan ini menunjukkan cara memasukkan repo ke dalam graf kod dan kemudian menggunakannya untuk menjawab soalan yang sebenarnya anda hadapi sebelum refaktor: apa yang bergantung pada ini?
-
-Graf kod ialah pangkalan data simbol dan tepi yang dibina dengan menghuraikan checkout berdaftar anda menggunakan tree-sitter. Alatnya **dihadapi ejen** — anda mengaksesnya dengan meminta ejen.
+Graf kod ialah pangkalan data simbol dan tepi antara simbol, dibina dengan menghuraikan checkout berdaftar anda. Alatnya **untuk ejen**: anda mengaksesnya dengan meminta ejen.
 
 ## Sebelum anda bermula
 
 Graf mengindeks Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB dan Ada. Fail dalam bahasa lain tidak dihuraikan, jadi ia tidak muncul dalam `search_code`, `code_symbol`, `code_callers`, `code_callees` atau `code_impact`.
 
-Dua lagi perkara menentukan apa yang diindeks:
+Fail yang dikecualikan oleh `.gitignore` anda tidak diindeks, dan begitu juga Dart yang dijana.
 
-- Dalam work tree git, penghitungan menurut `git ls-files --cached --others --exclude-standard`, jadi setiap `.gitignore`, fail abaikan bersarang, `.git/info/exclude` dan fail pengecualian global dihormati. Itulah yang mengekalkan `node_modules` dan output binaan di luar graf.
-- Dart yang dijana tetap dibuang. Fail yang dijana biasanya dikomit, jadi git sahaja tidak akan mengecualikannya, dan ia sentiasa berubah pada setiap larian penjanaan kod.
+Untuk carian mengikut makna, pasang model pembenaman atas peranti di **Tetapan → Pelayan → Penyelenggaraan → Carian semantik** sebelum anda mengindeks. Tanpanya, carian hanya kata kunci.
 
 ## Indekskan repo
 
-Mendaftarkan checkout mencetuskan `RepoAdded`, yang memulakan pipeline `index_code` untuknya secara automatik. Lihat [Tambah repositori ke ruang kerja](/ms-MY/manual-pengguna/panduan-cara/tambah-repositori/).
+Mendaftarkan checkout mengindeksnya secara automatik. Lihat [Tambah repositori ke ruang kerja](/ms-MY/manual-pengguna/panduan-cara/tambah-repositori/).
 
 Untuk mengindeks semula secara manual:
 
 1. Buka **Tetapan → Ruang kerja → Repositori**.
 2. Klik butang **Indeks kod** pada baris repo itu.
-3. Semasa ia berjalan, butang itu menunjukkan fail yang selesai daripada jumlah keseluruhan, dengan kawalan batal. Apabila ia selesai, ia bertukar menjadi tanda semak dengan bilangan simbol.
 
-Graf dipartisyen mengikut ruang kerja, repo dan checkout: checkout yang dipautkan ialah satu partisyen, dan setiap worktree ruang mendapat partisyen sendiri (dikunci pada id repo terasingnya).
-
-Dua pengehadan patut anda ketahui, kerana ia menjelaskan penantian yang kelihatan seperti tergantung:
-
-- Pemantau fail hanya membenarkan **satu** larian indeks pada satu masa pada hos — checkout kedua menunggu. Pipeline `index_code` dihadkan secara berasingan kepada satu larian bagi setiap ruang kerja, jadi dua repo dalam ruang kerja yang sama beratur; ruang kerja yang berbeza boleh mengindeks secara selari. Pengindeks itu sendiri menjalankan dua larian checkout yang **sama** secara bersiri supaya permulaan pipeline dan sapuan pemantau tidak boleh menghuraikannya dua kali.
-- Worktree milik **ruang dorman** (tiada mesej dalam minggu lalu) tidak dipantau dan tidak diindeks. Checkout yang dipautkan kekal dipantau. Keputusan melangkau disemak semula selepas lima minit, jadi ruang yang menjadi aktif semula akan diambil semula.
-
-:::caution[Tatabahasa yang hilang menghentikan pelayan, bukan carian]
-Tree-sitter dan tatabahasanya ialah komponen natif yang diperlukan. Jika satu hilang, `cc_server` enggan but dan menamakan dylib yang hilang — gejalanya ialah pelayan yang tidak boleh dimulakan, bukan carian yang merosot. Sediakannya dengan `scripts/natives/build_natives.sh` dan bina semula binari pelayan.
-:::
+Worktree setiap ruang diindeks berasingan daripada checkout yang dipautkan. Pelayan mengindeks satu checkout pada satu masa di latar belakang, jadi yang kedua menunggu; itu ialah giliran, bukan gantung. Worktree ruang yang tidak digunakan baru-baru ini dilangkau sehingga ruang itu aktif semula.
 
 ## Cari simbol
 
@@ -47,9 +34,9 @@ Minta ejen mencari. Alatnya ialah `search_code` dan ia memerlukan kedua-dua ruan
 search_code(workspace_id: "...", repo_id: "...", query: "authentication middleware")
 ```
 
-Id repo datang daripada `list_repos`. Argumen `mode` yang pilihan ialah `keyword`, `semantic` atau `hybrid` dan lalainya hybrid — BM25 ke atas nama, tandatangan dan komen doc, digabungkan dengan keserupaan vektor.
+Id repo datang daripada `list_repos`. Argumen `mode` yang pilihan ialah `keyword`, `semantic` atau `hybrid`, dan lalainya ialah hybrid.
 
-Setiap hasil membawa id, nama, nama berkelayakan, jenis, laluan fail, baris mula dan baris akhir simbol itu serta tandatangannya apabila ada. **id** itulah kunci yang anda suapkan kepada setiap alat lain pada halaman ini.
+Setiap hasil membawa id, nama, jenis, fail dan baris simbol itu. **id** ialah pemegang yang anda suapkan kepada setiap alat lain pada halaman ini.
 
 Apabila anda tahu nama tepatnya, cari terus sebagai ganti:
 
@@ -70,52 +57,24 @@ code_callees(workspace_id: "...", symbol_id: "...")
 
 ## Semak apa yang akan dipecahkan oleh sesuatu perubahan
 
-Inilah alat yang menjadi tujuan seluruh halaman ini:
-
 ```
 code_impact(workspace_id: "...", symbol_id: "...", depth: 3)
 ```
 
-Ia mengira jejari kebergantungan **terbalik**: segala-galanya yang bergantung secara langsung atau transitif pada simbol itu merentasi tepi `calls`, `extends` dan `implements` (imports, mixes-in dan rujukan generik disimpan dalam graf tetapi tidak dilalui di sini). `depth` ialah bilangan hop maksimum, antara 1 dan 6, dengan lalai 2.
-
-Hasilnya ialah tiga medan:
-
-- `root` — simbol yang anda tanyakan
-- `impacted` — set yang boleh dicapai, termasuk root pada kedalaman 0, setiap satu membawa `depth`-nya dari root
-- `edgeCount` — bilangan tepi yang dilalui oleh traversal, sebagai kiraan dan bukan tepi itu sendiri
+Ia mengembalikan segala yang bergantung secara langsung atau transitif pada simbol itu melalui panggilan, warisan dan pelaksanaan antara muka, setiap satu dengan jaraknya daripada simbol itu. `depth` ialah bilangan hop maksimum, antara 1 dan 6, lalai 2.
 
 Jalankannya sebelum anda menamakan semula atau mengubah sesuatu tandatangan dan berikan senarai impacted itu kepada ejen sebagai skopnya.
 
-## Hasil disemak terhadap salinan kerja pemanggil sendiri
-
-Bagi pemanggil ejen, id ruang disuntik secara automatik dan hasilnya disahkan terhadap salinan kerja **ruang itu**. Simbol yang failnya tidak lagi wujud dalam pokok pemanggil akan ditinggalkan dan respons membawa kiraan `staleOmitted` serta nota yang mengatakan indeks itu lapuk bagi simbol tersebut.
-
-Inilah sebabnya anda dan ejen boleh mendapat jawapan yang berbeza bagi pertanyaan yang sama, dan sebabnya ejen dalam satu ruang boleh mendapat jawapan yang berbeza daripada ejen dalam ruang lain. Setiap perbualan dalam sesuatu ruang berkongsi satu worktree itu. Pengesahan gagal secara terbuka: jawapan yang lapuk lebih diutamakan daripada jawapan yang kosong.
-
-Minta ejen menjalankan `code_impact` (atau `review_studio.blastRadius`) apabila anda mahukan jejari letupan sesuatu perubahan. Lihat [Pengiraan semakan](/ms-MY/manual-pengguna/panduan-cara/pengiraan-semakan/).
-
-## Carian semantik memerlukan model pembenaman
-
-Simbol dan fakta dibenamkan pada masa penulisan dan hanya apabila model pembenaman pada peranti dipasang. Sehingga itu, `mode: "semantic"` dan separuh semantik bagi hibrid tiada apa-apa untuk dipadankan dan carian pada praktiknya hanya berdasarkan kata kunci.
-
-Pasang model itu di **Tetapan → Pelayan → Penyelenggaraan → Carian semantik** sebelum anda mengindeks. Simbol mendapat vektor apabila failnya diinges.
-
-Perhatikan juga bahawa sebarang pembinaan semula binari pelayan akan menempatkan semula dylib tatabahasa dan mengubah mtime-nya, yang membatalkan setiap titik semak indeks dan memaksa satu laluan semula penuh bagi setiap checkout pada larian seterusnya. Ia mengira semula hash, tetapi ia tidak mengekstrak semula fail yang tidak berubah.
-
-## Apa yang ada dalam graf
-
-**Jenis simbol:** function, method, class, field, enum, constructor, getter, setter, typedef, extension, mixin, variable.
-
-**Jenis tepi:** calls, imports, extends, implements, mixes in, references.
-
-Tandatangan kanonik bagi alat ini terdapat dalam [Alat MCP](/ms-MY/manual-pengguna/rujukan/alat-mcp/).
+Hasil ejen disemak terhadap salinan kerja ruangnya sendiri, jadi simbol yang failnya hilang di sana ditinggalkan dan jawapan itu menyatakan indeks ketinggalan zaman untuknya. Itulah sebabnya anda dan ejen, atau ejen dalam dua ruang, boleh mendapat jawapan berbeza bagi pertanyaan yang sama.
 
 ## Panduan berkaitan
 
 - [Tambah repositori ke ruang kerja](/ms-MY/manual-pengguna/panduan-cara/tambah-repositori/)
-- [Pengiraan semakan (kohort dan paksi)](/ms-MY/manual-pengguna/panduan-cara/pengiraan-semakan/)
+- [Refaktor kod secara struktur](/ms-MY/manual-pengguna/panduan-cara/refaktor-struktur/)
 - [Gunakan pelayan MCP](/ms-MY/manual-pengguna/panduan-cara/pelayan-mcp/)
 
 ## Konsep berkaitan
 
-- [Ruang kerja dan pengasingan](/ms-MY/manual-pengguna/konsep/ruang-kerja/)
+- [Kecerdasan kod](/ms-MY/manual-pengguna/konsep/kepintaran-kod/)
+- [Semakan AI](/ms-MY/manual-pengguna/konsep/semakan-ai/): bagaimana semakan menyusun perubahan mengikut jejari impak
+- [Alat MCP](/ms-MY/manual-pengguna/rujukan/alat-mcp/): tandatangan kanonik

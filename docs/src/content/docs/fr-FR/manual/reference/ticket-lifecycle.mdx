@@ -2,25 +2,25 @@
 title: Cycle de vie des tickets
 description: Champs, statuts, transitions, relations et point de passage des mutations d’un ticket.
 slug: fr-FR/manuel/reference/cycle-de-vie-des-tickets
-sourceHash: a1a2da0284f1d87384b7f3b498af011e68d52d45
+sourceHash: ab8ff2af70dedde5755b45c9482a8333f175b2fd
 ---
 
 ## Statuts des tickets
 
-| Statut       | Chaîne stockée | Description                                     |
-| ------------ | -------------- | ----------------------------------------------- |
-| `backlog`    | `backlog`      | Enregistré, pas encore trié dans la file active |
-| `open`       | `open`         | Trié et prêt à être traité, pas encore commencé |
-| `inProgress` | `inProgress`   | En cours de traitement                          |
-| `blocked`    | `blocked`      | Commencé mais bloqué par un élément externe     |
-| `inReview`   | `inReview`     | Travail terminé, en attente de revue            |
-| `done`       | `done`         | Terminé avec succès (terminal)                  |
-| `failed`     | `failed`       | Terminé sur une erreur (terminal)               |
-| `cancelled`  | `cancelled`    | Abandonné (terminal)                            |
+| Statut       | Affiché comme | Description                                     |
+| ------------ | ----------- | ----------------------------------------------- |
+| `backlog`    | Backlog     | Enregistré, pas encore trié dans la file active |
+| `open`       | À faire     | Trié et prêt à être traité, pas encore commencé |
+| `inProgress` | En cours    | En cours de traitement                          |
+| `blocked`    | Bloqué      | Commencé mais bloqué par un élément externe     |
+| `inReview`   | En revue    | Travail terminé, en attente de revue            |
+| `done`       | Terminé     | Terminé avec succès (terminal)                  |
+| `failed`     | Échoué      | Terminé sur une erreur (terminal)               |
+| `cancelled`  | Annulé      | Abandonné (terminal)                            |
 
 Les valeurs de statut sont stockées en camelCase (`inProgress`, `inReview`), jamais `in_progress`. Une valeur stockée nulle est interprétée comme `open` ; une valeur inconnue lève une exception au lieu d’être convertie.
 
-`tryParseLoose` accepte les alias fournis par les agents, en ignorant la casse ainsi que les caractères `-` / `_` / espace :
+Les outils d’agent acceptent ces alias, sans tenir compte de la casse ni de `-` / `_` / espace :
 
 | Statut       | Alias acceptés                                |
 | ------------ | --------------------------------------------- |
@@ -34,16 +34,7 @@ Les valeurs de statut sont stockées en camelCase (`inProgress`, `inReview`), ja
 
 ## Transitions de statut
 
-```
-backlog ──→ open ──→ inProgress ──→ inReview ──→ done
-                     │    │           │
-                     │    └──→ failed ┘
-                     └──→ blocked ──→ inProgress
-
-Any non-terminal status ──→ cancelled; inReview ──→ failed
-```
-
-**Ce graphe ne lie que les agents et l’automatisation.** `TicketWorkflowService.transitionStatus` le vérifie lorsque `force` vaut false — les outils MCP et les réconciliateurs. Une transition illégale y est journalisée et ignorée. Chaque changement de statut déclenché par un utilisateur dans l’interface passe `force: true` et contourne entièrement le graphe, si bien qu’un humain peut déplacer un ticket vers n’importe quel statut proposé par le sélecteur (tous les statuts sauf `failed`), y compris rouvrir un statut terminal. Les agents marquent `failed` avec `fail_ticket`.
+**Ce graphe ne lie que les agents et l’automatisation** : une transition illégale venant d’un outil d’agent ou d’un réconciliateur est journalisée et ignorée. Une personne dans l’interface peut déplacer un ticket vers n’importe quel statut proposé par le sélecteur (tous les statuts sauf `failed`), y compris rouvrir un statut terminal. Les agents marquent `failed` avec `fail_ticket`.
 
 Un statut peut toujours effectuer une transition vers lui-même. Les états terminaux n’ont aucune arête sortante.
 
@@ -60,10 +51,10 @@ Un statut peut toujours effectuer une transition vers lui-même. Les états term
 
 ## Priorités des tickets
 
-Stockées sous forme d’entier sur l’échelle native 0–4 de Linear. Une valeur inconnue est interprétée comme `none`.
+Stocké sous forme d’entier sur l’échelle native 0–4 de Linear. Une valeur inconnue est interprétée comme `none`. L’outil `create_ticket` prend l’entier.
 
 | Priorité | Valeur stockée |
-| -------- | -------------- |
+| -------- | --------- |
 | `none`   | `0`            |
 | `urgent` | `1`            |
 | `high`   | `2`            |
@@ -72,39 +63,37 @@ Stockées sous forme d’entier sur l’échelle native 0–4 de Linear. Une val
 
 ## Fournisseurs de tickets
 
-Une valeur stockée inconnue ou nulle est interprétée comme `local`.
+Le fournisseur de tickets de l’espace de travail, défini dans **Paramètres → Espace de travail → Intégrations → Tickets**. Une valeur stockée inconnue ou nulle est interprétée comme `local`.
 
 | Fournisseur | Statut                                                     |
-| ----------- | ---------------------------------------------------------- |
+| -------- | ------------------------------------------------------ |
 | `local`     | Stocké entièrement dans la base de données de l’espace de travail ; la valeur par défaut |
 | `linear`    | Détenu à distance, mis en miroir localement                |
+| `jira`   | Annoncé comme bientôt disponible ; impossible à sélectionner              |
+| `clickup` | Annoncé comme bientôt disponible ; impossible à sélectionner              |
 
-Les adaptateurs de synchronisation vivent sous `packages/cc_infra/lib/src/tickets/sync/` pour Linear,
-GitHub Issues, Jira Cloud et ClickUp. GitHub Issues n’est qu’une source d’adaptateur de
-synchronisation (`vendorId: github`) — ce n’est pas une valeur de `TicketProvider`, donc
-une issue GitHub récupérée est stockée avec `originKind: externalSync` et `provider: local`
-par défaut. La correspondance des sources vit sur `ticket_sync_links`.
+Des adaptateurs de synchronisation des tickets existent pour Linear, GitHub Issues, Jira Cloud et ClickUp. GitHub Issues n’est qu’une source de synchronisation, pas un fournisseur : une issue GitHub récupérée est stockée avec `provider: local` et `originKind: externalSync`.
 
 ## Origine des tickets
 
-`createTicket` écrit `manual`. Une récupération depuis une source écrit `externalSync`. Les
-enfants délégués restent `manual`.
-
 | Valeur         | Signification                                                |
-| -------------- | ------------------------------------------------------------ |
-| `manual`       | Valeur par défaut de `createTicket` (lignes humaines, agent et déléguées) |
-| `externalSync` | Défini par `TicketSyncEngine` lors d’une récupération depuis une source |
+| ----------------- | ------------------------------------------------------------ |
+| `manual`          | Valeur par défaut de chaque ticket créé (humain, agent et délégué) |
+| `externalSync`    | Défini lors d’une récupération depuis une source                   |
+| `pipelineStep`    | Déclaré ; rien ne l’écrit                                  |
+| `agentDelegation` | Déclaré ; rien ne l’écrit                                  |
+| `recovery`        | Déclaré ; rien ne l’écrit                                  |
 
 ## Champs des tickets
 
-L’agrégat couvre deux préoccupations sur une même ligne. Le **miroir** (fournisseur, clés, titre, description, priorité, étiquettes, statuts, horodatages) est un cache pour un fournisseur distant et est réécrit intégralement par une actualisation. La **surcouche** (attribution, délégation, espace, parent, projet, PR liées) est propre à Control Center et une actualisation n’y touche jamais.
+Le **miroir** (fournisseur, clés, titre, description, priorité, étiquettes, statuts, horodatages) est un cache pour un fournisseur distant et est réécrit intégralement par une actualisation. La **surcouche** (attribution, délégation, espace, parent, projet, PR liées) est propre à Control Center, et une actualisation n’y touche jamais.
 
 | Champ                    | Type                       | Description                                                                                |
 | ------------------------ | -------------------------- | ------------------------------------------------------------------------------------------ |
 | `id`                     | `String`                   | UUID v4                                                                                    |
 | `workspaceId`            | `String`                   | Espace de travail propriétaire                                                             |
 | `provider`               | `TicketProvider`           | Backend propriétaire des données canoniques (`local` par défaut)                            |
-| `externalKey`            | `String?`                  | Clé native du fournisseur (par ex. `LIN-123`). Le `createTicket` local écrit ici un UUID *distinct*, et non l’`id` de la ligne |
+| `externalKey`            | `String?`                  | Clé native du fournisseur (par ex. `LIN-123`). Un ticket local reçoit ici un UUID *distinct*, et non l’`id` de la ligne |
 | `url`                    | `String?`                  | URL web chez le fournisseur distant                                                        |
 | `title`                  | `String`                   | Résumé court ; ne doit pas être vide                                                       |
 | `description`            | `String?`                  | Corps Markdown plus long                                                                   |
@@ -112,16 +101,16 @@ L’agrégat couvre deux préoccupations sur une même ligne. Le **miroir** (fou
 | `labels`                 | `List<String>`             | Étiquettes libres                                                                          |
 | `status`                 | `TicketStatus`             | Statut normalisé canonique                                                                 |
 | `rawStatus`              | `String?`                  | Le nom d’état natif du fournisseur distant, conservé pour un affichage sans perte           |
-| `externalSyncedAt`       | `DateTime?`                | Dernière synchronisation multi-source ; nulle jusqu’à la première. La correspondance par source vit dans `ticket_sync_links` |
-| `parentTicketId`         | `String?`                  | Parent dans l’arborescence de délégation / décomposition                                    |
+| `parentTicketId`         | `String?`                  | Parent dans l’arborescence de délégation / décomposition ; supprimer le parent remet ceci à null                       |
 | `projectId`              | `String?`                  | Projet propriétaire ; jamais poussé vers un distant                                         |
 | `assignedAgentId`        | `String?`                  | Identifiant du principal assigné (métadonnées uniquement — assigner ne lance rien)          |
 | `assigneeType`           | `PrincipalType`            | Type de principal que désigne `assignedAgentId` — `user` ou `agent` (`agent` par défaut)     |
 | `createdByType`          | `PrincipalType?`           | Type de principal ayant créé le ticket (`user` ou `agent`) ; nul pour les lignes créées par le système |
 | `createdById`            | `String?`                  | Identifiant du principal créateur                                                          |
-| `assignedTeamId`         | `String?`                  | Équipe assignée (métadonnées uniquement)                                                    |
+| `assignedTeamId`         | `String?`                  | Équipe assignée ; l’assigner réveille le responsable de l’équipe                                                       |
 | `delegatedByAgentId`     | `String?`                  | Agent qui a délégué ce ticket                                                              |
-| `delegationDepth`        | `int`                      | Profondeur dans la chaîne de délégation ; la racine vaut `0`, comparée au plafond de profondeur maximale |
+| `delegatedFromConversationId` | `String?`                  | Conversation dans laquelle l’agent délégant est réveillé lorsque ce ticket se règle                     |
+| `delegationDepth`        | `int`                      | Profondeur dans la chaîne de délégation ; `0` pour un ticket que personne n’a délégué, `1` pour une délégation racine |
 | `delegationRootTicketId` | `String?`                  | Racine de la chaîne de délégation ; nul pour un ticket racine                              |
 | `spaceId`                | `String?`                  | Conversation dont le ticket a été extrait, ou espace de l’agent délégant                    |
 | `errorMessage`           | `String?`                  | Défini lorsque `status` vaut `failed`                                                       |
@@ -136,7 +125,7 @@ L’agrégat couvre deux préoccupations sur une même ligne. Le **miroir** (fou
 | `updatedAt`              | `DateTime`                 | Dernière mutation (actualisation du miroir ou modification de la surcouche)                  |
 | `version`                | `int`                      | Compteur de concurrence optimiste, incrémenté à chaque mutation                              |
 | `originKind`             | `TicketOriginKind`         | Mode de création du ticket (`manual` par défaut)                                             |
-| `collaborators`          | `List<TicketCollaborator>` | Hydraté par le dépôt à la demande                                                           |
+| `collaborators`          | `List<TicketCollaborator>` | Agents et personnes rattachés comme `assignee`, `collaborator` ou `reviewer`                                           |
 
 Dérivés : `isTerminal`, `isRemote` (`provider != local`), `isAssignedToUser` et `displayKey` (`externalKey ?? id` — les tickets locaux affichent donc l’UUID distinct créé au moment de la création, et non l’`id` de la ligne).
 
@@ -150,48 +139,36 @@ Les arêtes stockées sont des lignes orientées dans `ticket_links` :
 | `relatesTo`   | `relates_to`   | Relation symétrique             |
 | `duplicateOf` | `duplicate_of` | La source est un doublon de la cible |
 
-Le vocabulaire que parlent l’interface et `ticket_relation` est `TicketRelationKind`, dérivé d’une arête stockée et de l’extrémité sur laquelle se trouve le sujet :
+L’interface et l’outil `ticket_relation` parlent par types de relation, dérivés d’une arête stockée et de l’extrémité sur laquelle se trouve le ticket :
 
-| Type           | Dérivé de                                            |
-| -------------- | ---------------------------------------------------- |
-| `blockedBy`    | Une ligne `blocks` où le sujet est la cible          |
-| `blocking`     | Une ligne `blocks` où le sujet est la source         |
-| `relatedTo`    | Une ligne `relates_to` (symétrique)                  |
-| `duplicateOf`  | Une ligne `duplicate_of` où le sujet est la source   |
-| `duplicatedBy` | Une ligne `duplicate_of` où le sujet est la cible    |
-| `subIssueOf`   | `tickets.parent_ticket_id` sur le sujet              |
-| `parentOf`     | `tickets.parent_ticket_id` sur l’autre ticket        |
-
-Les liens parent et sous-ticket ne sont **pas** des lignes `ticket_links` — ils vivent sur `tickets.parent_ticket_id`.
+| Type           | Affiché comme | Dérivé de                                            |
+| -------------- | ------------- | ---------------------------------------------------- |
+| `blockedBy`    | Bloqué par    | Une ligne `blocks` où le sujet est la cible          |
+| `blocking`     | Bloque        | Une ligne `blocks` où le sujet est la source         |
+| `relatedTo`    | Lié           | Une ligne `relates_to` (symétrique)                  |
+| `duplicateOf`  | Doublon de    | Une ligne `duplicate_of` où le sujet est la source   |
+| `duplicatedBy` | Dupliqué par  | Une ligne `duplicate_of` où le sujet est la cible    |
+| `subIssueOf`   | Parent        | `parentTicketId` sur le sujet                        |
+| `parentOf`     | Sous-tickets  | `parentTicketId` sur l’autre ticket                  |
 
 ## Événements de domaine
 
-Ces huit classes vivent dans `packages/cc_domain/lib/core/domain/events/ticketing_events.dart`. Il n’existe pas de `TicketStarted`, `TicketDelegated`, `TicketCollaboratorAdded` ni `ExternalTicketWebhookReceived`.
+| Événement                 | Déclenché quand                                    | Déclencheur de pipeline |
+| ------------------------- | -------------------------------------------------- | :--------------: |
+| `TicketCreated`           | Le ticket est créé                                 |        ✓         |
+| `TicketAssigned`          | Le ticket est assigné à un principal ou à une équipe |        ✓         |
+| `TicketCompleted`         | Le travail se termine avec succès                  |        ✓         |
+| `TicketFailed`            | Le travail échoue                                  |        ✓         |
+| `TicketCancelled`         | Le ticket est annulé                               |        ✓         |
+| `TicketStatusChanged`     | Tout changement de statut                          |        ✓         |
+| `TicketReassigned`        | Le ticket est réassigné                            |        —         |
+| `TicketDetailsUpdated`    | Le titre, la description, la priorité ou les étiquettes changent |        —         |
 
-| Événement                 | Déclenché quand                                      |
-| ------------------------- | ---------------------------------------------------- |
-| `TicketCreated`           | Le ticket est créé                                   |
-| `TicketAssigned`          | Le ticket est assigné à un principal ou à une équipe |
-| `TicketCompleted`         | Le travail se termine avec succès                    |
-| `TicketFailed`            | Le travail échoue                                    |
-| `TicketCancelled`         | Le ticket est annulé                                 |
-| `TicketStatusChanged`     | Tout changement de statut                            |
-| `TicketReassigned`        | Le ticket est réassigné                              |
-| `TicketDetailsUpdated`    | Le titre, la description, la priorité ou les étiquettes changent |
-
-`TicketAssigned` est un signal d’audit et de notification, ainsi qu’un déclencheur de pipeline. L’attribution à un agent ne démarre aucune exécution — aucun répartiteur de tickets ne surveille `assignedAgentId`. L’attribution à une équipe est l’exception : `TeamRoutingService` lance le chef d’équipe. Ajouter un collaborateur écrit une ligne et ne publie rien. Un webhook de source est appliqué via `TicketSyncEngine` sans événement de domaine.
+Ajouter un collaborateur ne publie aucun événement, et un webhook de fournisseur est appliqué sans événement.
 
 ## Point de passage des mutations
 
-`TicketWorkflowService` détient chaque mutation.
-
-| Mécanisme              | Détail                                                                                                                                            |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Point de passage unique | Toutes les mutations passent par `_mutate`, qui charge la ligne et appelle `_assertWorkspace` avant d’appliquer                                    |
-| Isolation des espaces de travail | `_assertWorkspace` lève `WorkspaceMismatchException` lorsque le `workspaceId` de la ligne chargée ne correspond pas à celui de l’appelant |
-| Concurrence optimiste  | `_mutate` écrit avec `expectedVersion` défini sur la `version` qu’il vient de lire et réessaie sur `ConcurrencyConflictException` en relisant l’état frais |
-| Réservation exclusive  | `tryCheckout` / `releaseCheckout` ; un second agent qui réserve un ticket déjà réservé reçoit une `CheckoutConflictException`                      |
-| Garde de transition    | `canTransitionTo`, appliqué uniquement lorsque `force` vaut false                                                                                 |
+Chaque modification d’un ticket passe par `TicketWorkflowService`. Le service vérifie que le ticket appartient à l’espace de travail de l’appelant (sinon `WorkspaceMismatchException`), écrit avec la `version` qu’il vient de lire et réessaie en cas de modification concurrente, et n’applique le graphe de transitions que lorsque le changement n’est pas forcé.
 
 ## Voir aussi
 

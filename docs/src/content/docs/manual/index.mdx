@@ -14,32 +14,26 @@ Control Center gives you command over a fleet of AI coding agents. Spawn agents,
 
 ## What you can do
 
-- **Message agents**: spaces are the primary way to drive the fleet. @-mention an agent and it dispatches into its own copy-on-write worktree, so several can code and review in parallel without touching your checkout
+- **Message agents**: spaces are the primary way to drive the fleet. @-mention an agent and it works in its own copy of your repositories, so several can code and review in parallel without touching your checkout
 - **Orchestrate the big asks**: give the orchestrator a goal, approve the whole-team plan it proposes once and a generated [pipeline](/manual/concepts/pipelines/) runs it
 - **Review and merge PRs** with a built-in diff viewer, inline comments and AI-powered review
-- **Hand agents disposable machines**: a [rig](/manual/guides/use-rigs/) is a throwaway VM — a browser, a desktop, a phone, or an enclosed terminal — the agent drives while you watch live and can take over; dev servers inside are forwarded to `localhost`, the agent's browser and `https://myapp.test`
+- **Hand agents disposable machines**: a [rig](/manual/guides/use-rigs/) is a throwaway VM (a browser, a desktop, a phone, or an enclosed terminal) that the agent drives while you watch live and can take over
 - **Automate workflows** with DAG-based pipelines triggered by events or schedules
 - **Manage knowledge** with workspace-scoped memory, facts and policies
 - **Track work** with vendor-agnostic tickets, projects and delegation
-- **Record meetings** with on-device capture, transcription and diarization, then summarized into notes, action items and decisions
+- **Record meetings** with capture, transcription and diarization on your own machines, then summarized into notes, action items and decisions
 - **See your day** with Google Calendar sync, RSVP, meeting alerts and record-and-link
-- **Follow the fleet from your phone**: pair a device with your server and read messages, reply and triage tickets. The phone takes the best path it can reach — loopback, LAN, tailnet, or TLS — and falls back to a relay when needed. Both direct and relayed connections use end-to-end encryption; the relay forwards traffic it cannot decrypt
+- **Act from your phone**: [pair it](/manual/guides/pair-a-device/) with your server to answer approvals, follow and steer conversations, triage tickets and review PRs, with notifications when something needs you
 - **Drive agents from Slack**: bridge a workspace to a chat app and mention the bot, reply in a Slack thread, or file a ticket with a slash command — over an outbound connection, so no public endpoint is needed
-- **Integrate** with GitHub, Linear, Slack, Google Calendar and over 100 MCP tools
+- **Integrate** with GitHub, GitLab, Bitbucket, Linear, Slack and Google Calendar, and reach Control Center's own tools from other agents over MCP
 
 ## You do not have to install it
 
-The same application runs in your browser at
-[app.usectrl.dev](https://app.usectrl.dev), with the same features.
-
-Every client — desktop, web and phone — is a thin renderer over a headless server that
-owns your data and does the work. The desktop can spawn that server for you; a browser
-tab cannot, so the web app connects to one you run. That server can sit on your own
-machine (`ws://localhost:9030`, no certificate needed) or on a remote host reachable over
-TLS, a VPN, or a tunnel.
-
-See [Install](/manual/install/#use-it-in-your-browser) for the browser route and
-[Deployment and clients](/manual/concepts/deployment/) for how the three clients relate.
+The same application runs in your browser at [app.usectrl.dev](https://app.usectrl.dev).
+Every client is a thin renderer over a server that owns your data and does the
+work: the desktop can run that server for you, while the web app connects to one
+you run. See [Install](/manual/install/#use-it-in-your-browser) and
+[Deployment and clients](/manual/concepts/deployment/).
 
 ## Next steps
 
@@ -49,5 +43,5 @@ See [Install](/manual/install/#use-it-in-your-browser) for the browser route and
   <LinkCard title="Tutorials" href="/manual/tutorials/" description="Longer lessons, in order, starting with your first workspace." />
   <LinkCard title="Guides" href="/manual/guides/" description="Recipes for one task at a time: add repos, configure guardrails or pair your phone." />
   <LinkCard title="Concepts" href="/manual/concepts/" description="Why the product works the way it does, starting with deployment and clients." />
-  <LinkCard title="Reference" href="/manual/reference/" description="Complete tables for routes, MCP tools, keyboard shortcuts and domain events." />
+  <LinkCard title="Reference" href="/manual/reference/" description="Complete tables for routes, MCP tools, keyboard shortcuts and the server CLI." />
 </div>

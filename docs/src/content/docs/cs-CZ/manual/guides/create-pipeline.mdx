@@ -1,251 +1,81 @@
 ---
-title: Vytvořte šablonu pipeline
-description: Napiš v editoru pipeline šablonu postupu jako DAG. Přidej uzly, propoj je, deklaruj vstupy a udělej ji spustitelnou.
+title: Vytvoření pipeline
+description: Napiš DAG workflow v editoru pipeline — přidej uzly, propoj je, deklaruj vstupy a udělej z něj spustitelnou pipeline.
 slug: cs-CZ/prirucka/navody/vytvoreni-pipeline
-sourceHash: 32939c4211b68f780d4def0de71250daf68f5106
+sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
 ---
 
-Šablony pipeline se píšou v nastavení pracovního prostoru. Položka **Pipelines**
-v postranním panelu pracovního prostoru je _fronta běhů_. Seznam šablon je
-jinde a tahle obrazovka akci „vytvořit šablonu“ nemá.
+Pipeline se píší v **Nastavení → Pracovní prostor → Pipelines**. Co dělá každý uzel a pole, najdeš v [referenci kroků pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/).
 
-Co znamená každý druh kroku, klíč těla a pole konfigurace, je v
-[typech kroků pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/).
+## Vytvoření pipeline
 
-## Vytvoř šablonu
+1. Přejdi do **Nastavení → Pracovní prostor → Pipelines** a stiskni **Nový pipeline**.
+   Editor se otevře na pipeline s názvem **Nový pipeline**, která už má zapnutý spouštěč **Ruční spuštění**.
+2. Stiskni **Přejmenovat** (tužku vedle názvu) a pojmenuj ji.
 
-1. Jdi do **Nastavení → Pracovní prostor → Šablony pipeline**
-   (`/workspaces/<workspace-id>/settings/pipelines`).
-2. Stiskni **Nová šablona**.
+Chceš-li změnit vestavěnou pipeline, otevři ji a stiskni **Duplikovat**; vestavěné pipeline jsou jen pro čtení.
 
-Dialog pro id tu není. Editor se hned otevře na založené kostře
-pojmenované **Nový pipeline**, s automaticky přiděleným id (`pipeline_1`, pak
-`pipeline_2`, …). Název v záhlaví přejmenuješ kliknutím.
+## Přidání a propojení uzlů
 
-Plátno není prázdné: vstupní uzel **Trigger**, jeden uzel agenta s promptem
-s popiskem **Step** a koncová zarážka, která běh ukončí. Zarážka se nekreslí.
-Editor tu skrytou zarážku přepojí na každý dosažitelný konec, takže práce,
-kterou napojíš za **Step**, se pořád provede.
+1. Přetáhni položku z panelu **Knihovna uzlů** vlevo na plátno. Chceš-li ji vyfiltrovat, použij **Hledat uzly**.
+2. Přetáhni z výstupního portu uzlu (jeho pravého okraje) na jiný uzel a spojíš je. Když to pustíš na prázdné plátno, vybereš typ uzlu, který se tam vytvoří už připojený.
+3. Chceš-li spojení zrušit, najeď na střed drátu a stiskni **Odebrat spojení**.
 
-## Přidej uzly
-
-Postranní panel **Knihovna uzlů** je v editoru trvale vlevo. Filtruješ ji polem
-**Hledat uzly** a položku přetáhneš na plátno. Uzel spadne tam, kam ho pustíš,
-a nemá žádnou příchozí hranu.
-
-| Uzel v paletě                   | Druh kroku | Co dělá                                                                                  |
-| ------------------------------- | ---------- | ---------------------------------------------------------------------------------------- |
-| **Bash script**                 | listen     | Spustí shell skript s dosazením `{{state}}`; žádný agent se neodesílá                    |
-| **Open conversation**           | listen     | Otevře jediný viditelný prostor běhu a jeho checkout; uzly agentů vstoupí do téhle místnosti |
-| **Clone PR branch**             | listen     | Zjistí větev hlavy PR přes `gh pr view` a naklonuje ji do adresáře běhu                  |
-| **Post PR comment**             | listen     | Pošle ze serveru komentář revize do PR: zjištění, nebo jeho `message`                    |
-| **Reviewer (prompt)**           | listen     | Odešle specializovaného review agenta; pozastaví se, dokud agent neodešle výsledek      |
-| **Consolidate (join)**          | join       | Počká na několik předchozích větví a pak požádá agenta, aby jejich výstupy sloučil      |
-| **Custom prompt**               | listen     | Obecný uzel řízený promptem, vedený tělem `promptAgent`                                  |
-| **Post to space**               | listen     | Pošle zprávu do prostoru pro zprávy                                                      |
-| **Condition / switch (router)** | router     | Rozvětví tok podle hodnoty stavu                                                         |
-| **If file exists (router)**     | router     | Vede `"true"`, když cesta pod klonem existuje, jinak `"false"`                           |
-| **Any file exists (OR router)** | router     | Vede `"true"`, když existuje kterákoli uvedená cesta                                     |
-| **All conditions (AND router)** | router     | Vede `"true"` jen tehdy, když existuje každá uvedená cesta                               |
-| **Team dispatch**               | listen     | Odešle celý tým a pozastaví se, dokud neskončí                                           |
-| **Approval gate**               | listen     | Pozastaví se kvůli rozhodnutí o schválení                                                |
-| **For each (map)**              | forEach    | Vykreslí prompt pro každou položku a pak agenta odešle jednou s těmi prompty spojenými  |
-| **Call sub-pipeline**           | listen     | Spustí jinou šablonu jako vnořený krok                                                   |
-| **Clean up worktrees**          | listen     | Odstraní zastaralé izolované worktree; deterministické, žádný agent se neodesílá        |
-
-Knihovna je sdružuje pod **Tok a logika**, **Kontrola PR**, **Agenti**,
-**Zprávy** a **Kód**. Skupina Demo v knihovně není.
-
-## Propoj uzly
-
-Každý pracovní uzel má na pravé hraně kulatý **výstupní port**. Táhni z toho
-portu na jiný uzel a propojíš je. Spouštěče na startu fungují stejně: každý má
-vlastní port, takže hrana z **Plán** nevede zároveň z **Ruční spuštění**.
-Stiskni **Přidat krok** (`+`) hned za uzlem a vložíš za něj typ.
-Najetím na střed existující hrany a stiskem × spojení zrušíš.
-
-Spojení se upravují i z uzlu, který je _přijímá_:
-
-1. Vyber navazující uzel. Vpravo se otevře jeho panel konfigurace.
-2. Sjeď na **Spouští se z** a klepni na čip každého předchozího uzlu, na který
-   má tenhle poslouchat. Klepnutí na vybraný čip spojení odebere.
-3. Když je předchozí uzel router, pod čipy se objeví blok **Klíče trasy**
-   a v něm pro každou hranu z routeru pole **Klíč trasy z &lt;uzel&gt;**. Zadej
-   klíč, na který ta hrana vystřelí: `true` nebo `false` u routerů existence
-   souboru, nebo název větve u přepínače.
-
-Každý uzel spouštěče je vstupní bod. Uzel může poslouchat několik předchůdců
-(fan-in) a krmit několik následníků (fan-out). Graf musí zůstat acyklický.
-Editor ti cyklus nezakáže, takže si spojení zkontroluj.
-
-Koncová zarážka se z plátna odfiltruje, takže ji nejde vybrat. Editor ji při
-každé změně grafu přepojí na každý dosažitelný konec, takže práce napojená za
-založený **Step** se pořád provede. Prázdný graf (spouštěč bez navazující
-práce) uvede samotný spouštěč, aby běh hned skončil.
+Uzly agenta (prompty, rozesílání týmu, pro každý, brána schválení, cíle) potřebují místnost. Před ně přidej uzel **Open conversation** a napoj ho; jejich pole **Prostor** pak zobrazuje **Otevřeno uzlem Open conversation**. Místo toho můžeš v tomto poli vybrat existující prostor. Pipeline, jejíž uzel agenta nemá místnost, nejde uložit.
 
 ## Nastav uzel
 
-Vyber uzel a otevře se jeho panel konfigurace. Která pole se ukážou, záleží
-na těle uzlu.
+Vyber uzel a otevře se jeho panel vpravo. Zobrazené sekce závisí na uzlu:
 
-Každý uzel má **Popisek**, **Vstupní klíče (oddělené čárkou)** (klíče stavu,
-které se čtou při provedení) a pod **Pokročilé** položky **Reducer**,
-**Časový limit (ms)**, **Počet pokusů**, **Pokračovat, pokud tento krok selže**
-a **Výstupní schéma (JSON)**. Uzly listen a join mezi sebou umí přepnout i
-**Druh**.
+- **Obecné**: **Název** uzlu, který se zobrazuje na plátně.
+- **Agent a prompt**: **Agent**, **Šablona promptu** a **Název konverzace**. Pomocí **Vložit proměnnou** přidej `{{key}}` z spouštěče, ze vstupů běhu nebo z dřívějšího kroku; proměnná, kterou nic výše nedodá, se označí.
+- **Vstupy a výstup**: **Výstupní klíč**, pod kterým další kroky čtou
+  výsledek.
+- **Kdy se spouští**: **Spustit, když** a po routeru **Klíč větve z &lt;router&gt;**: `true` nebo `false` pro routery souborů, název případu pro
+  switch. Obě možnosti **Spustit, když** čekají na každý připojený krok. Při volbě **Dokončí se kterýkoli připojený krok** se uzel
+  přeskočí, pokud byl některý připojený krok přeskočen; při volbě **Dokončí se všechny připojené kroky** běží i tak.
+- **Časový limit a opakování**: **Časový limit (ms)** je v milisekundách, takže `900000`
+  odpovídá 15 minutám. **Počet pokusů** a **Pokračovat, pokud tento krok selže**.
+- **Pravidla výstupu**: **Reducer** a **Výstupní schéma (JSON)**.
 
-### Open conversation
+U uzlu **Open conversation** vyber **Repozitáře ke klonování** a
+**Název prostoru**. Když nevybereš žádný nebo když vybereš všechny repozitáře
+a nenapíšeš větev, místnost nic nevytáhne.
 
-Přidá výběr **Repozitáře ke klonování** (které repozitáře pracovního prostoru
-se checkoutnou; prázdný výběr znamená žádný), **Název prostoru** a zaškrtávací
-pole **Otevřít v ní konverzaci**. Když je zaškrtnuté, pole **Název konverzace**
-pojmenuje proud, se kterým se místnost otevře. Uzly agentů do téhle místnosti
-vstoupí. Vlastní neotevírají.
+U routeru vyber **Režim**: **Soubor(y) existují — libovolný**, **Soubory existují — všechny**,
+**Porovnání** nebo **Přepnout**. Vnořené podmínky `and` / `or` / `not` potřebují predikát napsaný
+ručně; viz [reference kroků pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/#pipelinecondition).
 
-### Agent s promptem
+### Uzly bash skriptu
 
-Přidá **Agent** (kterého agenta odeslat), **Šablona promptu** (vstupy nebo
-výstupy předchůdců odkážeš přes `{{key}}`) a **Výstupní klíč**.
+- Pipeline s bash krokem smí uložit jen admin pracovního prostoru.
+- Skript běží v OS sandboxu hostitele, v adresáři sdíleném každým bash krokem
+  běhu. Hostitel bez sandboxu krok selže. `bash` musí být v `PATH` serveru.
+- Když běh pojmenuje propojený repozitář GitHub (`repo_full_name`), `gh` a
+  `git clone` ho mohou číst. Skript nemůže zapisovat na GitHub: komentuj uzlem
+  **Post PR comment** a pushuj nebo otevírej pull requesty z uzlu agenta.
+- Zástupné hodnoty, které se nevyřeší na nic, se vloží jako prázdné řetězce; skript
+  i tak běží.
 
-**Časový limit (ms)** je v _milisekundách_. `900000` je 15 minut. Když zadáš
-`900`, krok dostane 0,9 sekundy.
+## Deklarace vstupů a limitu souběhu
 
-Režim konverzace, ve kterém uzel agenta s promptem běží, na uzlu agenta pole
-nemá. Veze se v `extras['mode']` (`chat`, `plan` nebo `review`) na uzlu
-**Open conversation**, který místnost založil (výchozí `review`). Nastavení
-na kroku agenta se ignoruje. Klíč se porovnává přesně: jakékoli jiné
-hláskování se tiše ignoruje.
+Vyber spouštěč **Ruční spuštění**. Jeho panel obsahuje:
 
-### Bash script
-
-Přidá **Bash skript**. Pole pro pracovní adresář ani prostředí tu nejsou,
-protože ani jedno nejde nastavit:
-
-- Každý bash krok v běhu sdílí cwd `<cc_root>/pipelines/<runId>/`.
-- Skript běží v sandboxu operačního systému hostitele, stejně jako příkazy
-  agenta. Hostitel bez sandboxu (Windows nebo Linux bez `bwrap`) krok nechá
-  selhat, místo aby ho spustil bez omezení. Datový adresář serveru a soubor
-  `.env` jsou zevnitř nečitelné.
-- Git a `gh` nevidí žádnou konfiguraci hostitele: žádné uložené přihlášení,
-  pomocníka pro pověření ani globální hooky.
-- Když pipeline jmenuje repozitář GitHub propojený s pracovním prostorem
-  (`repo_full_name` ve stavu nebo v payloadu spouštěče), `GH_TOKEN` a
-  `GITHUB_TOKEN` obsahují token, který smí číst jen tento jeden repozitář, takže
-  `gh` a `git clone` proti němu fungují bez dalšího nastavení. Jinak žádný token
-  GitHubu není.
-- Skript nemůže psát na GitHub: `gh pr comment`, `gh pr merge`, `gh pr create` a
-  `git push` na tomto tokenu selžou. Komentuj místo toho uzlem **Post PR comment**
-  (nastav `extras.message`, pokud chceš poslat vlastní text s zástupnými `{{key}}`,
-  místo sloučených zjištění). Push a pull requesty dělej z uzlu agenta: jeho
-  `git push` jde přes bránu běhů a PR otevře nástrojem `open_pull_request`.
-  Sloučí člověk; žádný uzel nesloučí.
-- Pipeline s bash krokem smí vytvořit nebo upravit jen admin pracovního prostoru.
-- Skript se spouští jako doslovný spustitelný soubor `bash`, takže `bash` musí
-  být na `PATH` hostitele serveru.
-
-### Router
-
-Router vyhodnotí podmínku a vrátí klíč trasy. Engine vystřelí jen navazující
-hranu, jejíž klíč trasy sedí, a ostatní větve označí jako přeskočené.
-
-Výběr routeru nahradí pole **Výstupní klíč** editorem podmínky. Vyber jeden
-ze čtyř režimů:
-
-- **Soubor(y) existují — libovolný** — vede `"true"`, když existuje kterákoli
-  uvedená cesta.
-- **Soubory existují — všechny** — vede `"true"` jen tehdy, když existuje
-  každá uvedená cesta.
-- **Porovnání** — porovná hodnotu stavu s literálem.
-- **Přepínač** — vede podle hodnoty klíče stavu a má výchozí větev.
-
-Potom na odchozích hranách nastav odpovídající klíče trasy (viz
-[Propoj uzly](#propoj-uzly)).
-
-Skupiny booleovských `and` / `or` / `not` tělo umí, z tohohle formuláře je
-ale nenapíšeš. Potřebují ručně napsaný strom predikátů pod `extras.predicate`.
-Úplná slovní zásoba predikátů a operátorů je v
-[typech kroků pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/).
-
-### Join
-
-Vlastní konfiguraci nemá: čeká na všechny své předchozí kroky.
-
-### Approval gate
-
-Brána odešle schvalujícího agenta do skryté konverzace s promptem brány
-a pozastaví se. Schvalovatel se v konverzaci zeptá na tvé rozhodnutí a odešle
-ho přes `submit_output` jako `{ "decision": "approved" | "rejected", "reason": "..." }`.
-Rozhodnutí spadne pod výstupní klíč (výchozí `approval_decision`), takže
-navazující router typu přepínač se podle něj může větvit.
-
-Do **Agent** dej schvalovatele a do **Šablona promptu** otázku brány. Brána
-se vyřeší přes `submit_output` jako `{ "decision": "approved" | "rejected",
-"reason": "..." }`. Stejně odesílají i uzly Reviewer (prompt).
-
-### Team dispatch
-
-Přidá **ID týmu** a **Režim dispatch**. Výběr nabízí přesně dva režimy:
-
-- `allParallel` — jeden úkol na člena, pozastaví se, dokud neskončí všichni.
-- `manager` — odešle vedoucího, který deleguje.
-
-Jakákoli jiná uložená hodnota se chová jako `allParallel`. **Reducer** nastav
-na `append`, ať se výsledek každého člena sebere do seznamu pod výstupním
-klíčem.
-
-### For each a Call sub-pipeline
-
-**For each** ve výchozím stavu mapuje klíč stavu `items` (`extras.iterableKey` /
-`extras.itemKey` na uzlu). Prompt vykreslí jednou pro každou položku (výchozí
-`{{item}}`) a agenta odešle **jednou** s těmi prompty spojenými za sebe.
-Prázdná kolekce hned skončí prázdným seznamem. Na každou položku nejde
-samostatné paralelní odeslání.
-
-**Call sub-pipeline** se pozastaví, dokud podřízený běh nedojde do koncového
-stavu, a potom sloučí konečný stav potomka pod výstupní klíč (výchozí
-`subflow_result`). Na potomka ukážeš přes `extras.templateId`. Šablona nemůže
-volat sama sebe. Selhaný nebo zrušený potomek shodí rodičovský krok a ten pak
-použije svou politiku opakování a pokračování při chybě.
-
-## Deklaruj vstupy a povol ruční spuštění
-
-Obojí je schované za **Ruční spuštění** v záhlaví editoru.
-
-1. Stiskni **Ruční spuštění**.
-2. Zapni **Povolit ruční spuštění**. Přepínač se uloží hned. Založí (nebo
-   smaže) řádek spouštěče `manual`, díky kterému se šablona objeví ve výběru
-   pro spuštění.
-3. Nastav **Max. souběžných běhů**, když chceš strop (prázdné znamená bez
-   omezení). Další starty čekají ve stavu `queued`, dokud se neuvolní místo.
-4. Stiskni **Přidat vstup** pro každé pole formuláře, které má ruční běh
-   posbírat:
-
-| Pole                              | Popis                                                              |
-| --------------------------------- | ------------------------------------------------------------------ |
-| **Klíč**                          | Klíč stavu, pod který se hodnota uloží; odkážeš na něj jako `{{key}}` |
-| **Popisek**                       | Zobrazovaný popisek (výchozí je klíč)                              |
-| **Typ**                           | Text, Víceřádkový text, Číslo, Přepínač, Výběr, Repozitář          |
-| **Možnosti (oddělené čárkou)**    | Volby jen pro Výběr                                                |
-| **Výchozí hodnota**               | Předvyplněná hodnota                                               |
-| **Zástupný text**                 | Nápověda uvnitř prázdného pole                                     |
-| **Nápověda**                      | Text pod polem                                                     |
-| **Povinné**                       | Jestli formulář běhu prázdnou hodnotu zablokuje                    |
-
-Vstup **Repozitář** vykreslí výběr nad repozitáři pracovního prostoru a do
-payloadu běhu doplní `repo_id`, `repo_local_path`, `repo_full_name` a, když
-má repozitář remote na GitHubu, i `repo_owner` a `repo_name`.
-
-5. V dialogu stiskni **Uložit**. Úpravy vstupů se složí do konceptu a uloží
-   se, až uložíš šablonu.
+1. **Vstupy**: stiskni **Přidat vstup** pro každé pole, které ruční spuštění vyžaduje.
+   **Typ** je Text, Víceřádkový text, Číslo, Přepínač, Výběr nebo Repozitář. Vstup
+   **Repozitář** doplní `repo_id`, `repo_local_path` a
+   `repo_full_name`, u vzdáleného GitHubu navíc `repo_owner` a `repo_name`.
+2. **Souběh**: **Max. souběžných běhů**. Nech prázdné, pokud nechceš limit; další
+   běhy čekají ve frontě.
 
 ## Ulož a zapni
 
-1. V záhlaví editoru stiskni **Uložit**. Než to uděláš, záhlaví ukazuje
-   „Neuložené změny“.
-2. Vrať se do **Nastavení → Pracovní prostor → Šablony pipeline** a zkontroluj,
-   že přepínač na řádku šablony je zapnutý. Engine odmítne spustit vypnutou
-   šablonu a vypnutá šablona se ve výběru pro spuštění nikdy neobjeví.
-3. Aby se spouštěla sama, přetáhni spouštěč z knihovny uzlů na plátno. Viz
+1. Stiskni **Uložit**. Záhlaví ukazuje **Neuložené změny**, dokud to neuděláš. Vstupy
+   a limit souběhu se ukládají spolu s pipeline; nastavení spouštěčů se ukládá
+   průběžně, jak je měníš.
+2. Vrať se do **Nastavení → Pracovní prostor → Pipelines** a zkontroluj, že
+   přepínač pipeline je zapnutý. Vypnutá pipeline se nikdy nespustí.
+3. Chceš-li ji spouštět automaticky, přidej spouštěč; viz
    [Nastavte spouštěče pipeline](/cs-CZ/prirucka/navody/spoustece-pipeline/).
 
 ## Související návody

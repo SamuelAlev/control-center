@@ -2,286 +2,62 @@
 title: Driftsättning och klienter
 description: Hur Control Centers arkitektur med tunna klienter skiljer en headless-server från klienterna för dator, webb och mobil.
 slug: sv-SE/handbok/koncept/driftsattning
-sourceHash: 11de961add7554abea134e7576ae894f3b991c1a
+sourceHash: 3ef90227755aa403f788b44e445e7a61d9eb29bd
 ---
 
-Control Center är inte ett enda program. Det är en **arkitektur med tunna
-klienter**: en headless-server som äger din data och en uppsättning klienter som
-renderar ett gränssnitt över en enda RPC-anslutning till den. Att förstå den här
-uppdelningen förklarar varför vissa saker körs där de körs och vad varje klient
-kommer åt – och inte kommer åt.
-
-## Servern äger datan
-
-En process som heter **`cc_server`** håller databaserna – en liten `global.db`
-för serverövergripande tillstånd plus en SQLite-fil per
-[arbetsyta](/sv-SE/handbok/koncept/arbetsytor/), som öppnas vid behov – och kör
-det långlivade arbetet: pipelinemotorer, reconcilers, MCP-verktygsytan och
-orkestreringslyssnaren. Allt som behöver leva längre än ett fönster, eller som
-två klienter ska se identiskt, bor där.
-
-Ingen klient öppnar en databasfil själv. I stället håller varje klient en enda
-**`RemoteRpcClient`** och utfärdar repo-operationer och prenumerationer över
-den. Både direkta och reläade sessioner kräver en signerad Noise-handskakning:
-den i förväg delade nyckeln för den parkopplade enheten autentiserar utbytet,
-medan färska trafiknycklar krypterar varje session. **En session är inte bunden
-till en arbetsyta.** Dispatchern är tillståndslös: varje anrop som gäller en
-arbetsyta bär sitt eget `workspace_id` i argumenten, och ett anrop som utelämnar
-det avvisas.
-
-Det är avsiktligt, och det är vad som låter två klienter på en server sitta i
-olika arbetsytor utan någon serverhållen ”aktuell arbetsyta” som de kan vara
-oense om. I stället upprätthålls isoleringen per anrop, i fyra steg:
-
-1. Operationen deklarerar om den är kopplad till en arbetsyta; om den är det och
-   inget `workspace_id` kom med avvisas anropet.
-2. Det angivna id:t måste vara en **registrerad** arbetsyta, och det
-   kontrolleras innan något öppnar en databas – annars skulle ett okänt id
-   materialisera en tom spökdatabas `workspace.db` vid varje begäran. Ett
-   misslyckat uppslag ger not-found.
-3. Anroparens `WorkspaceRole` måste nå upp till den lägsta nivå operationen
-   kräver, härledd ur dess typ: läsning kräver gäst, ändring kräver medlem,
-   destruktiv kräver admin.
-4. En operation som exponerar repo-innehåll kräver dessutom en behörighet per
-   repo på den nivå den anger – `none` / `read` / `review` / `write` – så att
-   ett arbetsytemedlemskap aldrig tyst ger fler behörigheter än kodvärden.
-
-Meningen som spelar roll: **att ha en parkopplingsnyckel är inte åtkomstgränsen;
-medlemskapet är det.**
-
-## Varför dela upp det så här
-
-Tre påtryckningar drev fram en server:
-
-1. **En enda källa till sanning.** En dator och en telefon, eller en laptop och
-   en dator, ska se samma tillstånd i flottan. Om var och en hade sin egen
-   databas skulle de glida isär. En enda server gör att varje klient läser samma
-   livedata.
-2. **Webben kan inte vara sin egen server.** En webbläsare kan inte starta en
-   subprocess eller öppna en lokal fil, så ett webbbygge kan aldrig äga
-   databasen eller köra en agent. Det måste prata med en server som gör det. I
-   stället för att bygga en andra, webbexklusiv dataväg fördes skrivbordsappen in
-   på samma väg.
-3. **Headless drift.** En server du kan köra på en liten burk – nåbar från en
-   telefon på tåget eller en webbläsare var som helst – är mer användbar än ett
-   GUI du måste lämna öppet.
-
-Avvägningen är att servern nu är ett beroende: kör den inte fungerar ingenting.
-Skrivbordsappens standardsvar på det är att **starta en själv**.
+Control Center är en huvudlös server, `cc_server`, plus klienter som visar den. Var servern körs avgör var dina data finns, var agenter körs och vem som kan nå den. Klienterna ändrar bara hur du ser på den.
 
 ## Klienterna
 
-Fem klienter når servern, var och en med en egen form och egen tillitsprofil.
+| Klient | Vad det är | Kör en server? |
+| --- | --- | --- |
+| **Skrivbordsapp** (macOS, Windows, Linux) | Hela appen | Valfritt: den kan starta och övervaka en på samma maskin |
+| **Webbapp** ([app.usectrl.dev](https://app.usectrl.dev), eller självhostad) | Samma app i en webbläsare | Nej: den ansluter alltid till en server du kör |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/), eller självhostad) | Telefonappen, en installerbar webbapp | Nej |
+| **MCP-klienter** | Editorer, CLI:er och andra agenter som använder serverns [MCP-verktyg](/sv-SE/handbok/how-to-guider/mcp-server/) | Nej |
+| **Fleet-arbetare** (`cc_worker`) | Extra maskiner som kör jobb som servern leasar till dem | Nej |
 
-### Skrivbordsappen
+Skrivbords- och webbappen visar samma skärmar. Några saker kräver ett eget fönster eller maskinens egna enheter och förblir enbart för skrivbordet: systemnotiser och ljud, den flytande pillret för fokusläge, LAN-serverupptäckt, läsaren för artiklar i appen (endast macOS och Windows) och mötestilläggen kring inspelningen (köra om eller avbryta en sammanfattning, spela in från en kalenderhändelse). Webbappen spelar fortfarande in möten, från din mikrofon plus en delad flik eller skärm med ljud.
 
-Flutter-appen för skrivbordet (macOS, Windows, Linux) är den fullständiga
-klienten. Vid första starten frågar den hur den ska köras och kommer sedan ihåg
-valet:
+Telefonappen är byggd för att agera på språng: inkorgen och godkännanden, konversationer och körningar, ärenden, granskning av pull requests, planer och mål. Den har inga terminaler, editorer eller riggar. Se [Använd Control Center på din telefon](/sv-SE/handbok/how-to-guider/anvand-telefon/).
 
-- **Lokalt**: starta och övervaka en `cc_server` på den här maskinen –
-  standarduppsättningen, fristående och för en enda användare. Skrivbordsappen
-  startar servern, som äger databasen under app-support-roten och kommunicerar
-  med den över loopback.
-- **Fjärr**: anslut till en `cc_server` som körs någon annanstans över en säker
-  WebSocket. Datan ligger på den servern; den här skrivbordsappen är bara en
-  renderare.
+## Sätt att köra den
 
-I båda fallen tar den resulterande RPC-klienten över appens dataleverantör, så
-hela gränssnittet – varje skärm, varje funktion – läser och skriver via servern.
-Skrivbordsappen rör aldrig databasfilen direkt.
+**På din dator.** Välj **Kör i den här appen** vid första starten. Skrivbordet startar sin egen `cc_server` och kommunicerar med den via loopback. Du är serverägare, agenter körs på din dator, och servern stoppas när du avslutar appen. Inget att konfigurera.
 
-### Webbklienten
+**På en maskin som är påslagen.** Kör `cc_server` på en server, en hemmadator eller en moln-VM, som binärfil eller container, och anslut skrivbord, webbläsare och telefoner till den. Arbetet fortsätter medan din bärbara dator är stängd, och ett team kan dela den. Agenter körs på den maskinen, **Lägg till arkiv** bläddrar i dess mappar, och en extern agent-CLI såsom Claude Code måste vara installerad där. Se [Kör en huvudlös server](/sv-SE/handbok/how-to-guider/kor-headless-server/).
 
-Webbbygget är samma Flutter-app kompilerad för att köras i en webbläsare, och
-finns på [app.usectrl.dev](https://app.usectrl.dev) så att det inte finns något
-att installera. En webbläsare kan inte starta en subprocess, så webbklienten är
-**alltid** fjärransluten: den ringer upp en `cc_server` över en krypterad
-WebSocket-session och renderar hela skrivbordsgränssnittet. När den är ansluten
-visar den samma skärmar mot samma flotta, eftersom den använder samma kod över
-samma RPC. Luckorna är
-de få ställen som behöver en nativ förmåga som en webbläsare inte har –
-kvalitetslagret för mötesinspelning nedan är det viktigaste, och
-OS-aviseringar ett annat.
+**Båda.** Ett skrivbord kan hålla en lista över servrar och byta mellan dem på plats, under **Inställningar → Server → Anslutning och status**.
 
-Det är därför ”ingen nedladdning” och ”ingen server” inte är samma sak.
-Webbklienten tar bort installationen; den tar inte bort servern. Det den ringer
-upp kan vara en `cc_server` på samma laptop – `ws://localhost:9030`, som inte
-kräver något certifikat eftersom webbläsare betraktar loopback som pålitligt –
-eller en på en annan maskin, som måste vara nåbar över `wss://` med ett
-certifikat som webbläsaren litar på. `cc_server` vägrar binda en adress som inte
-är loopback utan TLS, så en fjärrserver innebär antingen ett eget certifikat, en
-TLS-avslutande proxy, eller en tunnel eller VPN som bidrar med ett.
+Den första person som konfigurerar en server är dess [serverägare](/sv-SE/handbok/koncept/auktorisering/#serverägaren): den som hanterar inställningarna på maskinnivå. På en maskin utan sandlåda startar bara serverägarens agentkörningar, om inte ägaren stänger av sandlådan för alla.
 
-Själva bundlen hostas separat från servern den pratar med. En fristående
-`cc_server` betjänar RPC-ändpunkten, MCP-ytan och dess proxyservrar, men
-**inte** en webbundle – sökvägen för statiska filer finns i servern, men ingen
-webbrot är konfigurerad på den fristående binären, så den har inget att betjäna
-på `/`. Den publicerade containeravbildningen `cc-webapp` är det som hostar
-bundlen, och `scripts/build_web.sh` är det som bygger den. En server accepterar
-bara webbläsarorigins som finns i listan `--allowed-origins`, som standard
-`https://app.usectrl.dev`, så att hosta bundlen själv innebär att lägga till
-dess origin.
+## Nå en server
 
-Media (avatars, flödesbilder, PR-skärmbilder), uppladdningar,
-säkerhetskopior och HTTP/WebSockets för den inbäddade redigeraren går genom den
-krypterade resurstunneln, inte läsbara publika HTTP-rutter; signerade sökvägar
-kräver fortfarande auktorisering. Redigerarfrontenden är betrodd och körs på
-webbappens egen origin. Dess Service Worker dirigerar redigerar-förfrågningar
-genom den befintliga krypterade sessionen till `cc_server`, som äger filerna och
-code-server-backenden. Webbläsaren behöver HTTPS eller en säker
-loopback-kontext för Service Workers. Inbyggda klienter använder en
-kapabilitetsavgränsad loopback-fasad.
+En webbläsare behandlar `localhost` som tillförlitlig, så webbappen når en server på samma maskin på `ws://localhost:9030` utan certifikat. En server på en annan maskin måste kunna nås via `wss://` med ett certifikat som klienten litar på: ett eget, ett från en omvänd proxy, eller ett från en tunnel eller ett VPN. `cc_server` vägrar lyssna utanför loopback utan ett av dessa. En telefon som inte direkt kan nå servern går via ett relä som vidarebefordrar krypterad trafik som det inte kan läsa.
 
-Bara [serverägaren](/sv-SE/handbok/koncept/auktorisering/#serverägaren) kan öppna den inbäddade code-server-redigeraren: den körs på servern som serverns egen användare. En session tillhör enheten och personen som öppnade den. Den öppnas med VS Codes arbetsytetillit påslagen, så VS Code frågar innan en mapp litas på, och med automatiska uppgifter avstängda. Alla andra behåller den inbyggda enkelfilredigeraren och filvyerna.
-
-### Telefonkompanjonen (cc_remote)
-
-**Remote**-appen är en separat, lättare klient – en Flutter-webb-PWA på
-[remote.usectrl.dev](https://remote.usectrl.dev/). Den är medvetet **inte** den
-fullständiga appen. Den ansluter direkt när det är möjligt eller genom ett
-förmedlat relä; båda vägarna kräver end-to-end-kryptering. Den talar en
-mestadels läsande delmängd av verktygsytan: läsa ärenden, meddelanden och
-nyhetsflödet; skicka ett svar eller uppdatera ett ärende.
-
-En telefon är en **principal med lägre privilegier** än en lokal agent. En
-verktygspolicy med neka som standard, en sessionskapabilitet som stänger ute
-privilegierade operationer (till exempel parkoppling) från en kompanjonklient,
-roll- och repo-behörighetskontrollerna per anrop ovan samt
-hastighetsbegränsning hindrar en godkänd (eller läckt) parkoppling från att bli
-full fjärrstyrning. Transportkryptering ger inga behörigheter. Se
-[Fjärrstyrning och mobil](/sv-SE/handbok/koncept/fjarrstyrning/) för hela
-säkerhetsmodellen.
-
-### MCP-klienter
-
-Externa verktyg – redigerare, andra agenter, CLI:er – som talar Model Context
-Protocol ansluter till serverns MCP-yta och konsumerar det typade
-verktygsregistret. Det här är integrationsvägen för program; det är inte ett
-GUI. Se [Använd MCP-servern](/sv-SE/handbok/how-to-guider/mcp-server/) och
-[MCP-verktyg](/sv-SE/handbok/referens/mcp-verktyg/).
-
-### Fleet-workers (cc_worker)
-
-En **`cc_worker`** är en headless-binär i ren Dart som parkopplas med en
-`cc_server`, deklarerar sin värds kapabiliteter och hämtar leasade jobb för att
-utföra dem. Den strömmar processhändelser tillbaka över samma RPC och håller
-**inget varaktigt tillstånd**: ingen databas, ingen autentisering, inga
-godkännanden, inga budgetar – de lämnar aldrig `cc_server`. En worker är en lem,
-inte en andra hjärna. En auktoritativ server, N dumma lemmar; det finns ingen
-konsensus, ingen trafik mellan workers.
-
-Leasad körning är fortfarande bara lease-mekanik. `agentRun` är den enda typen
-som kör ett riktigt kommando (`CC_JOB_COMMAND`, eller en prompt som ekar tillbaka
-om ingen angavs). `pipelineStep`, `codeIndex`, `goldenRender`, `benchmark` och
-`evalBatch` gör för närvarande en sondering med `git --version` /
-`rev-parse HEAD` så att strömningsvägen prövas utan att låtsas att de jobben
-kördes.
-
-Det den annonserar är operativsystemet, CPU-arkitekturen, antalet kärnor, RAM,
-om ett Flutter SDK är nåbart och vilka sandlådebackends värden har (inga på
-Windows). En dedikerad worker annonserar dessutom alltid `alwaysOn` och
-`acceptsParallel`, vilket är vad schemaläggaren pin → prefer → spill utgår från
-när den placerar jobb. Det finns ingen sondering av GPU eller ML.
-
-En ensam skrivbordsapp märker inget av detta, eftersom vanlig dispatch inte går
-via flottan alls. Det _finns_ en implicit worker i samma process, registrerad för
-servervärden, men det är bara en registreringssöm utan några runners kopplade
-till sig – ett jobb som faktiskt placeras på den lokala workern misslyckas i
-stället för att köras. I dag är det bara en riktig `cc_worker` som utför leasade
-jobb.
+Oavsett vägen är varje klients session ände-till-ände-krypterad med servern. En klient autentiserar sig med enhetsuppgiften den fick när den parades eller när en inbjudan löstes in, och minns serverns identitetsfingeravtryck; om den identiteten senare ändras vägrar klienten att ansluta. Att ha en enhetsuppgift är inte åtkomst till en arbetsyta: medlemskap är det. Se [Fjärrstyrning och mobil](/sv-SE/handbok/koncept/fjarrstyrning/).
 
 ## Vad körs var
 
-| Aspekt                                         | Server (`cc_server`)       | Fleet-worker (`cc_worker`) | Skrivbordsklient | Webb- / telefonklient           |
-| ---------------------------------------------- | -------------------------- | -------------------------- | ---------------- | ------------------------------- |
-| Databaser (Drift/SQLite)                        | äger dem                   | —                          | —                | —                               |
-| Autentisering, godkännanden, budgetar, identitet | äger dem                   | —                          | —                | —                               |
-| Pipelines, reconcilers, orkestreringslyssnaren  | kör dem                    | —                          | —                | —                               |
-| MCP-verktygsytan                               | betjänar den               | —                          | —                | —                               |
-| Agentkörning                                   | kör den (eller leasar ut den) | utför leasade jobb      | —                | —                               |
-| Gränssnittsrendering                           | —                          | —                          | full             | full (webb) / mestadels läsning (telefon) |
-| Mötesinspelning (mikrofon + mötesljud)         | —                          | —                          | nativ inspelning | endast webb, via skärmdelningsljud |
-| Leverantörsinloggningar (GitHub, Google, Linear) | kör och lagrar dem       | —                          | —                | —                               |
+| Aspekt | Server (`cc_server`) | Fleet-arbetare (`cc_worker`) | Klienter |
+| ---------------------------------------------- | -------------------------- | -------------------------- | -------------------------------------- |
+| Databaser, filer och säkerhetskopior | äger dem | — | — |
+| Personer, roller, godkännanden och budgetar | äger dem | — | — |
+| Agenter, pipelines och scheman | kör dem | utför leasade jobb | — |
+| Leverantörsinloggningar (GitHub, Google, Linear) | kör och lagrar dem | — | öppnar webbläsaren |
+| Mötesinspelning (mikrofon och mötesljud) | transkriberar och sammanfattar | — | spelar in |
 
-De två nivåerna sandlådar inte på samma sätt. `cc_server` kör de körningar den
-utför själv i värdens OS-sandlåda där en backend finns – Seatbelt på macOS,
-bubblewrap på Linux och WSL2. På Windows, eller utan `bwrap` och `socat`, startar
-den bara de körningar som serverägaren svarar för och vägrar alla andras, om inte
-ägaren startade den med `--sandbox off`, vilket kör varje medlems agenter
-osandlådat. **`cc_worker` sandlådar inte alls.** Den
-annonserar en `sandbox`-kapabilitet så att servern kan placera jobb efter
-plattform, men inget i workern tillämpar någon: ett leasat jobb startas direkt,
-begränsat av leasens miljö och den worktree den fick. Att leasa ut arbete
-flyttar alltså körningen utanför sandlådan även på en värd som har en. Se
-[Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/) för vad
-som begränsar en körning i varje fall.
-
-Leverantörsinloggningar slutförs på servern, via dess egna appar eller via
-[Control Center Connect](/sv-SE/handbok/referens/connect/), en valfri tjänst som
-kör leverantörens OAuth för servrar utan egna appar. Connect lämnar tillbaka en
-autentiseringsuppgift som bara den här servern kan använda och ser aldrig
-innehållet i repos. Klienter öppnar bara webbläsaren och skickar, vid en
-inloggning via Connect, tillbaka koden den visar.
-
-Mötesinspelning sker i en klient eftersom den behöver en mikrofon och mötets
-ljud – en server i en garderob kan inte spela in ditt samtal. Inspelningen
-sammanfattas sedan av serverns pipeline och anteckningarna lagras där varje
-klient kan läsa dem.
-
-Webbklienten spelar också in, vilket tabellens form kan skymma: den fångar
-mikrofonen plus ett ljudspår från skärmdelning i webbläsaren och strömmar
-16 kHz PCM till servern. Den _kräver_ det ljudspåret, så den misslyckas
-uttryckligen där webbläsaren inte kan bidra med ett. Det som verkligen är
-skrivbordsunikt är kvalitetslagret kring inspelningen – ekoutsläckning på
-signalnivå via den natives processorn, nivåmätaren för insignal och varningen för
-död mikrofon, att köra om en sammanfattning, att avbryta bearbetning och
-kalenderns åtgärd för inspelning och länkning.
-
-## Parkoppling och tillit
-
-Varje klient använder en **i förväg delad nyckel** som etableras en gång, för
-att autentisera sin signerade Noise-handskakning med `cc_server`, även över
-loopback och reläet:
-
-- Skrivbordsappen i lokalt läge genererar en ny nyckel vid varje start och
-  skickar den till den startade servern via miljön, så inget hemligt sparas på
-  skrivbordet.
-- Fjärrklienter (skrivbord-fjärr, webb, telefon) använder en nyckel som skapas
-  av serverns parkopplingsflöde eller `pair`-kommando. Inbyggda klienter
-  använder OS-nyckelringen; webbläsarklienter lagrar sin parkoppling lokalt.
-
-Klienten kontrollerar serverns signerade identitet mot sin sparade
-fingeravtrycks-pin. Vid första anslutningen verifierar du det fingeravtrycket
-genom en betrodd QR-kod eller en annan betrodd kanal: en signerad första kontakt
-ensam kan inte autentisera vem som bidrog med nyckeln. Om identiteten ändras
-faller klienten stängt; parkoppla om genom en betrodd kanal i stället för att
-ignorera avvikelsen. Klartext-RPC accepteras inte. TLS
-behövs fortfarande för webbläsarorigins, bootstrap och publik metadata;
-`--insecure` påverkar serverns yttre lyssnare, inte den obligatoriska krypterade
-sessionen.
-
-Återkallning sker **live**, inte lat. Servern bevakar sin tabell över parkopplade
-enheter och stänger varje öppen session vars enhet har lämnat den aktiva
-mängden, inom några sekunder – både på den direkta WebSocket-vägen och på
-relävägen. Du behöver inte vänta på att enheten återansluter för att kapa den.
-
-När nyckeln kommer via en länk – på telefonen eller i en webbläsare – färdas
-den i **URL-fragmentet**, delen efter `#` som webbläsare inte skickar i begäran
-till sidvärden. Sidans JavaScript kan ändå läsa det, så lita på den värden och
-håll länken hemlig. Webbklienten har också ett anslutningsformulär, där du
-klistrar in en server och en nyckel direkt, och en inbjudningskod, som den löser
-in mot en autentiseringsuppgift som skapats enbart för den webbläsaren.
+En fleet-arbetare sandlådar inte jobben den kör, och vanlig agentdispatch går inte via flottan. Se [Kör en fleet-arbetare](/sv-SE/handbok/how-to-guider/kor-fleet-worker/).
 
 ## Relaterade koncept
 
-- [Arbetsytor och isolering](/sv-SE/handbok/koncept/arbetsytor/): varför varje RPC-anrop bär sitt eget arbetsyte-id och hur databasuppdelningen gör isoleringen strukturell
-- [Arkitektur](/sv-SE/handbok/koncept/arkitektur/): hur kodbasen är strukturerad kring servern och dess klienter
-- [Fjärrstyrning och mobil](/sv-SE/handbok/koncept/fjarrstyrning/): parkopplings- och säkerhetsmodellen för telefonen
+- [Arkitektur](/sv-SE/handbok/koncept/arkitektur/): var data och uppgifter finns och vad som lämnar servern
+- [Arbetsytor och isolering](/sv-SE/handbok/koncept/arbetsytor/)
+- [Fjärrstyrning och mobil](/sv-SE/handbok/koncept/fjarrstyrning/)
 
 ## Relaterade guider
 
-- [Kör en headless-server](/sv-SE/handbok/how-to-guider/kor-headless-server/): starta `cc_server` och parkoppla en klient
-- [Anslut till en fjärrserver](/sv-SE/handbok/how-to-guider/anslut-fjarrserver/): rikta skrivbords- eller webbklienten mot en server någon annanstans
-- [Para en enhet](/sv-SE/handbok/how-to-guider/para-enhet/): lägg till en telefon, en andra webbläsare eller en till skrivbordsapp
-- [Kör en fleet-worker](/sv-SE/handbok/how-to-guider/kor-fleet-worker/): lägg till en `cc_worker` som hämtar leasade jobb
+- [Kör en headless-server](/sv-SE/handbok/how-to-guider/kor-headless-server/)
+- [Anslut till en fjärrserver](/sv-SE/handbok/how-to-guider/anslut-fjarrserver/)
+- [Para en enhet](/sv-SE/handbok/how-to-guider/para-enhet/)
+- [Kör en fleet-worker](/sv-SE/handbok/how-to-guider/kor-fleet-worker/)

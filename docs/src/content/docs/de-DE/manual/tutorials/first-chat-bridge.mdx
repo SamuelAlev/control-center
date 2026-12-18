@@ -2,7 +2,7 @@
 title: Slack mit deinem Arbeitsbereich verbinden
 description: Lege die Slack-App an, verbinde sie, verknüpfe dein Konto und lass einen Agenten in einem Slack-Thread antworten.
 slug: de-DE/handbuch/tutorials/erste-chat-bruecke
-sourceHash: b931620bd7316840e4a326fd7bc9b0573c99e967
+sourceHash: 1c5b6ab67b3b4f00e7028f0b0494daf034476d46
 ---
 
 ## Was du baust
@@ -12,7 +12,7 @@ Am Ende dieses Tutorials hast du:
 - Eine Slack-App für deinen Arbeitsbereich, mit den richtigen Berechtigungen und Ereignissen, bereits eingerichtet
 - Eine laufende Verbindung zwischen Slack und Control Center
 - Dein eigenes Slack-Konto, verknüpft mit deinem Nutzer in Control Center
-- Einen Agenten, der dir in einem Slack-Thread antwortet, und ein Ticket, das aus einem Slash-Befehl entsteht
+- Einen Agenten, der dir in einem Slack-Thread antwortet, und ein Ticket, das aus einem Slash-Befehl als Entwurf entsteht
 
 Voraussetzungen:
 
@@ -67,23 +67,15 @@ Control Center prüft das Bot-Token bei Slack, bevor es etwas speichert, und öf
 
 ## Schritt 5: Dein eigenes Slack-Konto verknüpfen
 
-Die Verbindung macht den Bot erreichbar, die Verknüpfung macht _dich_ erkennbar. Solange deine Slack-Identität nicht verknüpft ist, handelt der Bot nicht auf deine Nachrichten — er schreibt eine Nachricht nie der Person zu, die die App installiert hat.
-
-Die Verknüpfung ist persönlich, sie liegt also auf einer anderen Seite als die Verbindung für den ganzen Arbeitsbereich.
+Die Verbindung macht den Bot erreichbar, die Verknüpfung macht _dich_ erkennbar. Solange deine Slack-Identität nicht verknüpft ist, handelt der Bot nicht auf deine Nachrichten.
 
 1. Geh zu **Einstellungen → Du → Profil** und such die Karte **Verknüpfte Chat-Konten**
-2. Klicke auf **Mein Slack-Konto verknüpfen**
-3. Kopiere den Befehl, den sie anzeigt, zum Beispiel `/cc link K7M2QP`
-4. Schick den Befehl in Slack in einer Direktnachricht an den Bot
-5. Der Bot antwortet „Linked — you are …“
+2. Klicke auf **Mein Slack-Konto verknüpfen**. Der Dialog zeigt einen sechsstelligen Code, zum Beispiel `K7M2QP`
+3. Schick diesen Code in Slack als Direktnachricht an den Bot: nur den Code
+4. Der Bot antwortet „Got it. Confirm this Slack account in Control Center to finish linking.“, und der Dialog zeigt deinen Slack-Namen
+5. Klicke auf **Bestätigen**. Der Bot antwortet „Linked — you are … in Control Center.“
 
-Der Code ist einmalig und läuft nach 15 Minuten ab. Passt deine Slack-E-Mail zu einem Nutzer von Control Center, der schon Mitglied dieses Arbeitsbereichs ist, verknüpft die Brücke dich beim ersten Gespräch automatisch, und du kannst diesen Schritt überspringen.
-
-Erwähnst du den Bot, bevor das erledigt ist, lehnt er ab und sagt, warum. Die drei Ablehnungen sind verschieden, lies also, welche du bekommen hast:
-
-- **Nicht verknüpfter Absender**: Der Bot sagt dir, wie die Verknüpfung geht. Komm zu diesem Schritt zurück.
-- **Verknüpft, aber kein Mitglied dieses Arbeitsbereichs**: Bitte einen Admin, dich einzuladen.
-- **Mitglied mit einer nur lesenden Rolle** (viewer oder guest): Der Bot startet keine Arbeit in deinem Namen.
+Der Code funktioniert nur einmal und läuft nach 15 Minuten ab. Passt deine Slack-E-Mail zu einem Nutzer von Control Center, der schon Mitglied dieses Arbeitsbereichs ist, verknüpft die Brücke dich beim ersten Gespräch automatisch, und du kannst diesen Schritt überspringen.
 
 ## Schritt 6: Einen Agenten an die Arbeit setzen
 
@@ -98,20 +90,20 @@ Die Brücke:
 2. Weckt den Eingangsagenten des Arbeitsbereichs (den CEO-Agenten, wenn es einen gibt, sonst den ersten Agenten)
 3. Streamt die Antwort des Agenten in den Slack-Thread, während sie entsteht
 
-Antworte im selben Slack-Thread, um weiterzumachen — weitere Erwähnungen brauchst du nicht, der Slack-Thread ist jetzt überbrückt. Oder schreib dem Bot eine Direktnachricht, statt einen Channel zu nehmen. Jede Direktnachricht führt ihren eigenen Bereich in Control Center, mit einem Titel und der Statuszeile „is thinking…“, solange der Agent arbeitet.
+Antworte im selben Slack-Thread, um weiterzumachen. Du musst nichts mehr erwähnen, denn der Slack-Thread ist jetzt verknüpft.
 
-Streaming braucht die Streaming-API von Slack, und die hat nicht jeder Tarif. Wird sie deiner App verweigert, hört die Brücke für die ganze Verbindung auf, es zu versuchen, und postet jede Antwort als eine Nachricht. Auf der Karte **Chat-Brücken** steht „Live-Streaming ist für diese Slack-App aus — Antworten kommen als eine Nachricht.“ Alles andere bleibt gleich.
+Wenn dein Slack-Tarif keine gestreamten Antworten hat, kommt jede Antwort stattdessen als eine einzelne Nachricht an. Alles andere funktioniert genauso.
 
-## Schritt 7: Ein Ticket anlegen, ohne Slack zu verlassen
+## Schritt 7: Ein Ticket entwerfen, ohne Slack zu verlassen
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Der Bot antwortet mit dem Schlüssel des Tickets, das er angelegt hat. Das Ticket ist ein gewöhnliches lokales Ticket in Control Center, von dir gemeldet und bereit, einem Agenten zugewiesen zu werden. `/cc help` listet, was der Befehl kann.
+Der Bot antwortet, dass er den Ticketentwurf angelegt hat. Geh in Control Center zu **Einstellungen → Du → Profil**, finde **Ticketentwürfe aus dem Chat** und klicke auf **Ticket erstellen**. Das Ticket ist ein gewöhnliches lokales Ticket in Control Center, von dir gemeldet und bereit, einem Agenten zugewiesen zu werden. `/cc help` listet alles, was der Befehl kann.
 
 ## Rückblick
 
-Du hast aus Control Center eine Slack-App angelegt, sie über einen ausgehenden Socket verbunden, deine Slack-Identität mit deinem Nutzer in Control Center verknüpft und einen Agenten aus einem Slack-Thread gesteuert. Alles, was in Slack passiert ist, gibt es auch in Control Center: Der Slack-Thread ist ein Bereich, die Antwort ein Transkript, das Ticket ein Ticket.
+Du hast aus Control Center eine Slack-App angelegt, sie über einen ausgehenden Socket verbunden, deine Slack-Identität mit deinem Nutzer in Control Center verknüpft, einen Agenten aus einem Slack-Thread gesteuert und einen Slash-Befehl in ein Ticket verwandelt. Alles, was in Slack passiert ist, gibt es auch in Control Center: Der Slack-Thread ist ein Bereich, die Antwort ein Transkript, das Ticket ein Ticket.
 
 **Weiter:** [Slack-Integration einrichten](/de-DE/handbuch/anleitungen/slack-integration/) beschreibt den Weg von Hand, das Rotieren von Tokens und die Fehlersuche. Das Modell darunter steht in [Chat-Brücken](/de-DE/handbuch/konzepte/chat-bruecken/).

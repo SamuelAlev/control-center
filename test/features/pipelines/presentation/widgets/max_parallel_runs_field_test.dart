@@ -1,62 +1,35 @@
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_input.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/max_parallel_runs_field.dart';
-import 'package:control_center/features/pipelines/presentation/widgets/pipeline_run_settings_dialog.dart';
-import 'package:control_center/features/pipelines/providers/pipeline_providers.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/pipeline_run_settings_sections.dart';
+import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/test_wrap.dart';
 
-const _workspaceId = 'ws-1';
-const _templateId = 'tpl-1';
-
-/// Mutable capture of what the dialog returned, and whether it returned at all.
-class _DialogOutcome {
-  bool closed = false;
-  PipelineRunSettingsResult? result;
+/// What the sections sent to the draft: every cap in order.
+class _Sent {
+  final caps = <int?>[];
 }
 
-/// Mounts a button that opens the run-settings dialog, taps it, and returns the
-/// holder the dialog's result lands in once it closes.
-Future<_DialogOutcome> _openRunSettings(
+Future<_Sent> _pumpSections(
   WidgetTester tester, {
   required int? maxParallelRuns,
 }) async {
-  final outcome = _DialogOutcome();
-
+  final sent = _Sent();
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        pipelineTriggersForWorkspaceProvider(
-          _workspaceId,
-        ).overrideWith((ref) => const Stream.empty()),
-      ],
-      child: testWrap(
-        Consumer(
-          builder: (context, ref, _) => CcButton(
-            onPressed: () async {
-              outcome.result = await showPipelineRunSettingsDialog(
-                context: context,
-                ref: ref,
-                workspaceId: _workspaceId,
-                templateId: _templateId,
-                inputs: const <PipelineInput>[],
-                maxParallelRuns: maxParallelRuns,
-              );
-              outcome.closed = true;
-            },
-            child: const Text('open'),
-          ),
-        ),
+    testWrap(
+      PipelineRunSettingsSections(
+        showInputs: false,
+        inputs: const <PipelineInput>[],
+        maxParallelRuns: maxParallelRuns,
+        onInputsChanged: (_) {},
+        onMaxParallelRunsChanged: sent.caps.add,
       ),
     ),
   );
-
-  await tester.tap(find.text('open'));
-  await tester.pumpAndSettle();
-  return outcome;
+  await tester.pump();
+  return sent;
 }
 
 void main() {
@@ -83,57 +56,89 @@ void main() {
     });
   });
 
-  group('run settings dialog', () {
-    testWidgets('shows the current cap and returns an edited one', (
+  group('run settings sections', () {
+    testWidgets('shows the current cap and sends an edited one', (
       tester,
     ) async {
-      final outcome = await _openRunSettings(tester, maxParallelRuns: 1);
+      final sent = await _pumpSections(tester, maxParallelRuns: 1);
       expect(find.text('Max parallel runs'), findsOneWidget);
+      expect(find.text('1'), findsOneWidget);
+      expect(find.text('Inputs'), findsNothing);
 
-      await tester.enterText(find.byType(CcTextField).first, '3');
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(CcTextField), '3');
+      await tester.pump();
 
-      expect(outcome.closed, isTrue);
-      expect(outcome.result!.maxParallelRuns, 3);
+      expect(sent.caps, [3]);
     });
 
-    testWidgets('an empty field saves as unlimited', (tester) async {
-      final outcome = await _openRunSettings(tester, maxParallelRuns: 2);
+    testWidgets('an emptied field sends unlimited', (tester) async {
+      final sent = await _pumpSections(tester, maxParallelRuns: 2);
 
-      await tester.enterText(find.byType(CcTextField).first, '');
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(CcTextField), '');
+      await tester.pump();
 
-      expect(outcome.closed, isTrue);
-      expect(
-        outcome.result!.maxParallelRuns,
-        isNull,
-        reason: 'clearing the field is the only way back to unlimited',
-      );
+      expect(sent.caps, [
+        null,
+      ], reason: 'clearing the field is the only way back to unlimited');
     });
 
-    testWidgets('a rejected value keeps the dialog open with an error', (
+    testWidgets('a rejected value shows an error and sends nothing', (
       tester,
     ) async {
-      final outcome = await _openRunSettings(tester, maxParallelRuns: null);
+      final sent = await _pumpSections(tester, maxParallelRuns: null);
 
       // The field filters to digits, so 0 is the reachable invalid value.
-      await tester.enterText(find.byType(CcTextField).first, '0');
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(CcTextField), '0');
+      await tester.pump();
 
-      expect(
-        outcome.closed,
-        isFalse,
-        reason: 'the dialog must not close on an invalid cap',
-      );
+      expect(sent.caps, isEmpty, reason: 'the draft keeps its last valid cap');
       expect(
         find.text(
           'Enter a whole number of 1 or more, or leave it empty for unlimited.',
         ),
         findsOneWidget,
       );
+
+      await tester.enterText(find.byType(CcTextField), '4');
+      await tester.pump();
+
+      expect(sent.caps, [4]);
+      expect(
+        find.text(
+          'Enter a whole number of 1 or more, or leave it empty for unlimited.',
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('the manual trigger also lists and removes inputs', (
+      tester,
+    ) async {
+      List<PipelineInput>? next;
+      await tester.pumpWidget(
+        testWrap(
+          PipelineRunSettingsSections(
+            showInputs: true,
+            inputs: [
+              PipelineInput(key: 'branch', label: 'Branch'),
+              PipelineInput(key: 'note', label: 'Note'),
+            ],
+            maxParallelRuns: null,
+            onInputsChanged: (inputs) => next = inputs,
+            onMaxParallelRunsChanged: (_) {},
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Inputs'), findsOneWidget);
+      expect(find.text('Add input'), findsOneWidget);
+      expect(find.text('Branch'), findsOneWidget);
+
+      await tester.tap(find.byIcon(AppIcons.trash2).first);
+      await tester.pump();
+
+      expect(next!.map((i) => i.key), ['note']);
     });
   });
 }

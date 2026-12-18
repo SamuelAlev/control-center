@@ -2,28 +2,24 @@
 title: Raccourcis clavier
 description: Le registre complet des raccourcis clavier, par portée, avec les conditions dans lesquelles chaque raccourci se déclenche.
 slug: fr-CA/manuel/reference/raccourcis-clavier
-sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
+sourceHash: 5a45035405e3d06f77de1bc53678888bc5d8d2e6
 ---
 
-Les raccourcis proviennent d’un seul registre `const`, `KeybindingRegistry`, dans `lib/core/constants/keybindings.dart`. Il contient **50 associations**. La boîte de dialogue **Raccourcis clavier** (appuyez sur `?` ou ouvrez-la depuis le menu Aide) affiche les raccourcis globaux et ceux de l’écran courant. C’est une **référence en lecture seule** : il n’existe aucune interface de réassignation ni aucun fichier de raccourcis utilisateur.
+La boîte de dialogue **Raccourcis clavier** (appuyez sur `?`, ou ouvrez-la depuis le menu d’aide) affiche les raccourcis globaux et ceux de l’écran courant. Les raccourcis ne peuvent pas être modifiés.
 
-`Cmd` désigne ci-dessous le modificateur de commande principal — ⌘ sous macOS, Ctrl sous Windows et Linux. Une association ne se déclenche que si sa commande possède un gestionnaire enregistré sur l’écran courant et si sa clause `when` est vraie; `!textInputFocus` signifie que la touche est plutôt transmise au champ de texte ayant le focus.
+`Cmd` désigne le modificateur principal de commande : ⌘ sur macOS, Ctrl sous Windows et Linux. « Ne pas saisir dans un champ » signifie que la touche va plutôt au champ de texte qui a le focus. Lorsqu’un écran et le tableau global associent les mêmes touches, c’est la liaison de l’écran qui l’emporte.
 
-Il n’existe aucun raccourci de navigation par touches numériques. La boîte de réception, les tickets, les demandes de tirage et le reste s’atteignent depuis la barre latérale ou avec ⌘K. L’observabilité n’a pas de raccourci non plus.
+## Global
 
-## Global (19)
+Actif partout dans l’application.
 
-Portée `global` : ils sont donc actifs partout dans la coquille.
-
-### Système
-
-| Raccourci                                   | Action                                           | Condition                                                  |
+| Raccourci              | Action                          | Condition                   |
 | ------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
 | `Cmd/Ctrl + K`                              | Palette de commandes                             | —                                                          |
 | `Shift + /` (`?`)                           | Aide-mémoire des raccourcis clavier              | Aucune saisie dans un champ                                |
 | `Cmd/Ctrl + Z`                              | Annuler                                          | Aucune saisie dans un champ (un champ ayant le focus conserve sa propre annulation) |
 | `Cmd/Ctrl + Shift + Z`                      | Rétablir                                         | Aucune saisie dans un champ                                |
-| `Cmd/Ctrl + Shift + T`                      | Basculer le thème                                | —                                                          |
+| `Cmd/Ctrl + Shift + T`                      | Basculer le thème                                | Pas dans un espace ni sur une demande de tirage, où elle rouvre un onglet fermé |
 | `Cmd/Ctrl + ,`                              | Ouvrir les paramètres (arrive sur `/settings/you/profile`) | —                                             |
 | `Cmd/Ctrl + Shift + Alt + F`                | Basculer le mode focus                           | —                                                          |
 | `Cmd/Ctrl + Shift + W`                      | Basculer le sélecteur d’espace                   | —                                                          |
@@ -31,82 +27,81 @@ Portée `global` : ils sont donc actifs partout dans la coquille.
 | `Cmd/Ctrl + [`                              | Espace de travail précédent                      | —                                                          |
 | `Cmd/Ctrl + Alt + 1` … `Cmd/Ctrl + Alt + 9` | Passer à l’espace de travail 1–9                 | —                                                          |
 
-## Liste des demandes de tirage (3)
+## Boîte de réception
 
-Portée `/pull-requests`. Tous exigent `route == '/pull-requests'` et l’absence de champ de texte ayant le focus, de sorte qu’ils ne se déclenchent pas lorsque la route de détail d’une PR est ouverte par-dessus la liste.
+| Raccourci       | Action                                               |
+| -------- | ---------------- |
+| `F`      | Ouvrir le menu de filtres |
 
-| Raccourci | Action                  |
-| -------- | ----------------------- |
-| `R`      | Actualiser              |
+Pas de saisie dans un champ.
+
+## Liste des demandes de tirage
+
+Toutes exigent la liste elle-même (et non une demande de tirage ouverte par-dessus) et aucun champ de texte ayant le focus.
+
+| Raccourci       | Action                                               |
+| -------- | ---------------- |
+| `R`            | Actualiser             |
 | `Enter`  | Ouvrir la PR            |
 | `F`      | Ouvrir le menu de filtres |
 
-`Enter` (`pr.list-open`) est déclaré dans le registre et figure dans la boîte de dialogue **Raccourcis clavier**, mais **l’écran de liste n’enregistre aucun gestionnaire pour cette touche**, de sorte qu’elle ne se déclenche pas actuellement. `F` ouvre le menu de filtres (`pr.list-open-filter`), et non la recherche.
+`Enter` ouvre la ligne ayant le focus.
 
-## Détail d’une demande de tirage (2)
+## Détail d’une demande de tirage
 
-Portée `/pull-requests/`. L’actualisation exige l’absence de champ de texte ayant le focus. La fermeture d’onglet n’a aucune protection liée à la saisie de texte (une combinaison modifiée par ⌘ n’est jamais du texte brut) et s’appuie sur une expression régulière de route, de sorte qu’elle ne se déclenche pas dans la liste.
-
-| Raccourci      | Action        | Condition                          |
-| -------------- | ------------- | ---------------------------------- |
+| Raccourci              | Action                          | Condition                   |
+| ---------------------- | ----------------- | --------------------- |
 | `R`            | Actualiser    | Aucune saisie dans un champ        |
-| `Cmd/Ctrl + W` | Fermer l’onglet | À un emplacement `/pull-requests/<…>` |
+| `Cmd/Ctrl + W`         | Fermer l’onglet   | —                     |
+| `Cmd/Ctrl + Shift + T` | Rouvrir l’onglet fermé | —                     |
+| `Cmd/Ctrl + P`         | Aller au fichier  | —                     |
 
-Le changement d’onglet (`1`/`2`/`3`), le marquage comme vu et le repli de fichiers (`V`/`C`), la liste de fichiers (`T`) et la recherche dans le diff (`Cmd/Ctrl + F`) appartiennent au gestionnaire propre à la visionneuse de diff — voir [Touches de la visionneuse de diff hors du registre](#touches-de-la-visionneuse-de-diff-hors-du-registre).
+Le diff a ses propres touches : voir [Visionneuse de diff](#visionneuse-de-diff).
 
-## Boîte de réception (1)
+## Profils des utilisateurs et équipes GitHub
 
-| Raccourci | Action                  |
-| -------- | ----------------------- |
-| `F`      | Ouvrir le menu de filtres |
+Sur `/users/<login>` et `/teams/<organization>/<slug>`, lorsque vous ne saisissez pas dans un champ.
 
-Exige `route == '/inbox'` et l’absence de champ de texte ayant le focus.
-
-## Profils d’utilisateur et d’équipe GitHub (3)
-
-Portée `/users/`. La clause `when` est une expression régulière appliquée à `/users/<login>` **ou** à `/teams/<organization>/<slug>`, et exige en plus l’absence de champ de texte ayant le focus.
-
-| Raccourci      | Action                 |
-| -------------- | ---------------------- |
+| Raccourci       | Action                                               |
+| -------------- | ------------ |
 | `R`            | Actualiser             |
 | `/`            | Aller à la recherche   |
 | `Cmd/Ctrl + F` | Aller à la recherche   |
 
-## Espaces (9)
+## Espaces
 
-Portée `/spaces`. Les clauses `when` utilisent une expression régulière, de sorte qu’elles se déclenchent à la fois dans la liste des espaces (`/spaces`) et dans un espace sélectionné (`/spaces/<id>`).
+Sur la liste des espaces et dans un espace.
 
 | Raccourci              | Action                          | Condition                   |
-| ---------------------- | ------------------------------- | --------------------------- |
-| `Enter`                | Envoyer le message              | —                           |
-| `Cmd/Ctrl + N`         | Nouvel espace                   | Sur une route `/spaces`     |
+| ---------------------- | ---------------------- | --------------------- |
+| `Enter`                | Envoyer le message     | Dans la zone de rédaction |
+| `Cmd/Ctrl + N`         | Nouvel espace          | —                     |
 | `J`                    | Espace suivant                  | Aucune saisie dans un champ |
 | `K`                    | Espace précédent                | Aucune saisie dans un champ |
 | `Cmd/Ctrl + Shift + D` | Dictée : appuyer pour parler    | —                           |
-| `Cmd/Ctrl + T`         | Ouvrir un onglet d’éditeur      | Sur une route `/spaces`     |
-| `Cmd/Ctrl + W`         | Fermer l’onglet d’éditeur       | Sur une route `/spaces`     |
-| `Cmd/Ctrl + B`         | Basculer la barre latérale de l’éditeur | Sur une route `/spaces` |
-| `Cmd/Ctrl + P`         | Aller au fichier                        | Sur une route `/spaces` |
+| `Cmd/Ctrl + T`         | Ouvrir l’éditeur       | —                     |
+| `Cmd/Ctrl + W`         | Fermer l’onglet d’éditeur       | —                     |
+| `Cmd/Ctrl + Shift + T` | Rouvrir l’onglet fermé | —                     |
+| `Cmd/Ctrl + B`         | Basculer la barre latérale de l’éditeur | —                     |
+| `Cmd/Ctrl + P`         | Aller au fichier  | —                     |
 
-« Aller au fichier » ouvre un sélecteur sur les fichiers de la conversation. Sans saisie, il liste les fichiers que vous avez ouverts le plus récemment; la saisie lance une recherche dans tous les fichiers des arbres de travail de la conversation. `Enter` ouvre le fichier sélectionné dans un nouvel onglet, `Cmd/Ctrl + Enter` ou le bouton de division de la ligne l’ouvre dans un volet à droite, et le `×` d’une ligne récente le retire de la liste.
+**Rouvrir l'onglet fermé** rétablit le dernier onglet fermé dans son ancien volet et à sa position, jusqu’à 20 en arrière. **Aller au fichier** liste les fichiers ouverts récemment et recherche les fichiers du worktree au fil de la frappe; `Enter` ouvre le choix dans un nouvel onglet, `Cmd/Ctrl + Enter` dans un volet à droite.
 
-L’envoi par la touche Entrée appartient au champ de texte du composeur; l’appui pour parler appartient au bouton de microphone du composeur (son propre gestionnaire de clavier matériel). Les deux figurent dans le registre pour que la boîte de dialogue **Raccourcis clavier** puisse les afficher.
+## Sélecteur d’espace de travail
 
-## Sélecteur d’espace de travail (2)
+Sur `/workspaces`.
 
-Portée `/workspaces`, actifs uniquement dans le sélecteur lui-même.
-
-| Raccourci      | Action                            |
-| -------------- | --------------------------------- |
+| Raccourci       | Action                                               |
+| -------------- | ----------------------- |
 | `Cmd/Ctrl + N` | Nouvel espace de travail          |
 | `Enter`        | Ouvrir l’espace de travail sélectionné |
 
 `Enter` exige l’absence de champ de texte ayant le focus.
 
-## Paramètres (6)
+## Paramètres
 
 | Raccourci      | Action                          | Écran                               |
-| -------------- | ------------------------------- | ----------------------------------- |
+| -------------- | ---------------------- | ----------------------------------- |
 | `J`            | Page de paramètres suivante     | Toute route `/settings`, sans saisie |
 | `K`            | Page de paramètres précédente   | Toute route `/settings`, sans saisie |
 | `/`            | Rechercher dans les paramètres | Toute route `/settings`, sans saisie |
@@ -114,21 +109,21 @@ Portée `/workspaces`, actifs uniquement dans le sélecteur lui-même.
 | `Cmd/Ctrl + N` | Ajouter un dépôt                | Paramètres → Espace de travail → Dépôts |
 | `R`            | Rescanner les adaptateurs       | Paramètres → Serveur → Fournisseurs de modèles |
 
-## Fil de nouvelles (5)
+## Actualités
 
-Portée `/newsfeed`. Tous exigent `route == '/newsfeed'` et l’absence de champ de texte ayant le focus.
+Dans la liste des articles, lorsque vous ne saisissez pas dans un champ.
 
-| Raccourci | Action                    |
-| -------- | ------------------------- |
+| Raccourci       | Action                                               |
+| -------- | ---------------- |
 | `J`      | Article suivant           |
 | `K`      | Article précédent         |
 | `Enter`  | Ouvrir l’article          |
 | `S`      | Basculer le signet        |
 | `R`      | Actualiser les flux       |
 
-## Touches de la visionneuse de diff hors du registre
+## Visionneuse de diff
 
-La visionneuse de diff des PR gère elle-même ces touches (`PrDiffKeyboardHandler`). La recherche, le marquage comme vu et le repli ne sont mentionnés que dans les commentaires du registre : aucun gestionnaire de répartiteur n’est enregistré, de sorte que le répartiteur les laisse à la vue de diff. Ils ne figurent pas comme lignes distinctes dans la boîte de dialogue **Raccourcis clavier**.
+La demande de tirage gère elle-même ces touches. Elles n’apparaissent pas dans la boîte de dialogue **Raccourcis clavier**.
 
 | Raccourci       | Action                                               |
 | --------------- | ---------------------------------------------------- |
@@ -144,9 +139,20 @@ La visionneuse de diff des PR gère elle-même ces touches (`PrDiffKeyboardHandl
 
 ## Combinaisons réservées au navigateur
 
-Dans la version web, le navigateur consomme certains raccourcis avant que la page ne les voie, de sorte que les associations correspondantes ne peuvent jamais s’y déclencher. Elles fonctionnent normalement dans l’application de bureau. Sont réservés lorsqu’ils sont combinés au modificateur de commande principal : `T`, `W`, `N` et les chiffres `1`–`9`.
+Dans l’application web, le navigateur capte `Cmd/Ctrl` avec `T`, `W`, `N` ou un chiffre `1`–`9`, avec ou sans Shift ou Alt, avant que la page ne les voie. La boîte de dialogue **Raccourcis clavier** les marque **Réservé au navigateur**. Elles fonctionnent normalement dans l’application de bureau.
 
-Cela couvre le changement d’espace de travail par `Cmd/Ctrl + Alt + 1`–`9`, `Cmd/Ctrl + N` (nouvel espace, nouvel espace de travail, nouvel agent, ajout d’un dépôt) ainsi que `Cmd/Ctrl + T` / `Cmd/Ctrl + W` dans les espaces et le détail d’une PR.
+Cela couvre le changement d’espace de travail par `Cmd/Ctrl + Alt + 1`–`9`, le sélecteur d’espace de travail (`Cmd/Ctrl + Shift + W`), `Cmd/Ctrl + Shift + T`, `Cmd/Ctrl + N` (nouvel espace, nouvel espace de travail, nouvel agent, ajout d’un dépôt) et `Cmd/Ctrl + T` / `Cmd/Ctrl + W` dans les espaces et sur les demandes de tirage.
+
+## Accessibilité
+
+- **Chaque contrôle au clavier.** Tab passe d’un contrôle à l’autre; cliquer sur un contrôle lui donne aussi le focus, si bien que Tab reprend à partir de là. Les onglets, les bascules segmentées, les groupes de boutons radio et le mini-mois du calendrier forment chacun un seul arrêt de Tab, les touches fléchées, Home et End agissant à l’intérieur. Taper une lettre dans un menu ou une liste de sélection mène à la ligne correspondante.
+- **Menus et boîtes de dialogue.** Ils prennent le focus à leur ouverture, gardent Tab à l’intérieur, se ferment avec `Escape` et redonnent le focus à l’élément qui les a ouverts. `Shift + F10` ou la touche de menu ouvre le menu contextuel des onglets de l’éditeur, des lignes d’agent et des lignes de ticket.
+- **Notifications.** `F6` passe à la notification la plus récente et revient; une notification ayant le focus cesse de décompter.
+- **Séparateurs et curseurs.** Un séparateur de division est un arrêt de Tab : les touches fléchées le déplacent, `Shift` + flèche le déplace davantage, et Home et End le placent à l’une ou l’autre extrémité. Les curseurs acceptent les touches fléchées, Page Up, Page Down, Home et End.
+- **Lecteurs d’écran.** Les contrôles annoncent leur nom et leur état, les champs de texte leur libellé, leur indication et leur erreur, et les notifications dès leur arrivée.
+- **Mouvement réduit.** Lorsque le réglage de mouvement réduit du système est activé, les animations, comme l’ouverture d’une division de l’éditeur, se placent instantanément.
+- **Taille du texte.** Les boutons, les lignes de la barre latérale et les bascules grandissent avec la taille de texte du système.
+- **Balayer pour revenir et avancer.** Dans l’application de bureau, un balayage à deux doigts sur le pavé tactile fait reculer ou avancer parmi les pages visitées. Sur macOS, il suit le réglage **Balayer entre les pages** du système.
 
 ## Voir aussi
 

@@ -2,101 +2,53 @@
 title: Examiner et fusionner une PR
 description: Ouvrez l’aire de travail d’une PR, lisez le diff, laissez des commentaires en ligne, soumettez une revue et fusionnez.
 slug: fr-CA/manuel/guides/examiner-et-fusionner-pr
-sourceHash: 82ef6685ad6cd93eff18902346ba77abd8292299
+sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
 ---
-
-Ce guide vous montre comment examiner et fusionner une demande de tirage.
 
 ## Ouvrir l’aire de travail d’une PR
 
 1. Rendez-vous à **Demandes de tirage** dans la barre latérale
 2. Sélectionnez une PR dans la liste
 
-Une PR s’ouvre comme une aire de travail à onglets, et non comme une page unique.
-Cinq onglets s’ouvrent par défaut, dans cet ordre : **Aperçu**, **Diff**,
-**Contrôle de source**, **Discussion** et **Actions** (les vérifications de CI
-regroupées par workflow). **Revue** — d’abord la progression du pipeline de
-révision, puis l’artéfact qu’il a publié avec son rail de constats — n’en fait
-délibérément pas partie : une PR n’a pas de revue tant que personne n’en demande
-une, donc c’est **Ask AI** qui l’ouvre. Un terminal, un éditeur d’un seul
-fichier, un code-server intégré et un navigateur intégré à l’application
-s’ouvrent à la demande ; les onglets d’aperçu de déploiement sont injectés
-automatiquement lorsqu’une URL d’aperçu est détectée sur la PR. La disposition
-de vos onglets est mémorisée par PR.
+La liste regroupe les demandes de tirage ouvertes par dépôt : choisissez-en une dans la colonne de gauche, puis réduisez la liste avec le bouton de filtre et **Options d'affichage**.
 
-Le code-server intégré n’est proposé qu’au propriétaire du serveur, car il s’exécute sur le serveur sous l’utilisateur du serveur. Une session appartient à l’appareil et à la personne qui l’ont ouverte, s’ouvre avec la confiance d’espace de travail de VS Code activée (VS Code demande avant de faire confiance à un dossier) et n’exécute aucune tâche automatiquement. Tous les autres conservent l’éditeur d’un seul fichier et les vues de fichiers.
+Pour agir sur plusieurs pull requests à la fois, cochez leurs lignes (la case dans l’en-tête de colonne d’un dépôt les coche toutes) et choisissez une action dans la barre qui apparaît : **Fermer**, **Assigner à…** ou **Demander une revue…**. Sur GitHub, **Créer une pile** regroupe deux pull requests ou plus d’un même dépôt dont les branches se suivent, chacune basée sur la précédente.
 
-L’onglet **Aperçu** porte les métadonnées de la PR (auteur, branche, étiquettes,
-personnes assignées, réactions, commits, état des vérifications) et la rangée
-d’actions : actualiser, **Revue**, **Merge**, un bouton nommé d’après votre éditeur (par exemple **Ouvrir dans VS Code**) et un menu de
-débordement ⋯.
-
-Ce bouton d’éditeur lance un éditeur natif sur l’écran du serveur lui-même, sous l’utilisateur du serveur et hors de tout bac à sable : il n’est donc proposé qu’au [propriétaire du serveur](/fr-CA/manuel/concepts/autorisation/#le-propriétaire-du-serveur). Sur un bureau qui héberge son propre serveur, c’est la personne devant l’écran. Il en va de même pour l’ouverture de l’arbre de travail d’une conversation dans un éditeur. Tous les autres utilisent les vues d’éditeur intégrées. Même pour le propriétaire, une PR ne s’ouvre qu’à partir d’un dépôt relié à l’espace de travail.
+Vous ne voyez une demande de tirage que si votre propre connexion à la forge peut lire son dépôt ; voir [Le code suit la forge](/fr-CA/manuel/concepts/autorisation/#le-code-suit-la-forge).
 
 ### Ouvrir une PR à partir de la pile d’un espace
 
-La section **Général → Demandes de tirage** de l’espace regroupe par dépôt les
-PR liées et celles dont la branche correspond. Lorsque la branche de base d’une
-PR est la branche de tête de la PR précédente, elles apparaissent dans une pile
-repliable. Son en-tête identifie la PR du bas, la branche cible et le nombre
-d’éléments ; les lignes numérotées vont de la PR du bas (1) vers le sommet. Les
-numéros décrivent l’ordre de dépendance, et non l’état de préparation à la
-fusion.
+Le panneau **Contrôle de source** d’un espace liste ses PR liées et celles dont la branche correspond, sous **Pull requests**, regroupées par dépôt. Lorsque la branche de base d’une PR est la branche de tête de la PR précédente, elles apparaissent dans une pile repliable, numérotée depuis la PR du bas (1) vers le sommet. **Publier la pile** apparaît là dès qu’au moins une partie n’a pas encore de PR.
 
-Chaque ligne affiche le titre, le numéro de la PR et son état. Survolez une ligne
-ou placez-y le focus pour lire son titre complet et les noms de branches ; cliquez
-dessus ou appuyez sur Entrée pour ouvrir l’aire de travail de la PR. Placez le
-focus sur l’en-tête d’une pile et appuyez sur Entrée ou sur Espace pour la
-replier ou la déplier. Les PR sans lien restent séparées, et les liens de
-branches incomplets ou ambigus ne sont pas présentés comme une pile ordonnée.
+Pour construire une pile vous-même, validez la partie en cours, ouvrez le menu de la branche dans l’en-tête du dépôt, dans **Contrôle de source**, et choisissez **Commencer la partie suivante**. La nouvelle branche part de votre dernière validation, et les validations suivantes ne vont que sur elle. Le même menu liste les parties sous **Pile** pour passer de l’une à l’autre; validez ou abandonnez d’abord vos modifications. **Publier la pile**, sous le `+` de **Pull requests**, pousse chaque partie et ouvre une pull request en brouillon pour chacune qui n’en a pas, chacune basée sur la partie située en dessous.
 
-Dans l’en-tête de la PR, le badge de pile (une icône de couches avec le nombre de PR de la pile) ouvre **Pull requests empilées**, un sélecteur des parties publiées de la pile, en commençant par le bas. Chaque
-entrée affiche le numéro de la PR, l’étiquette de la partie et sa position ; la
-partie active est indiquée. Sélectionnez une entrée pour ouvrir l’aire de travail
-de sa PR. **Publier la pile** n’apparaît que lorsque la découverte des PR est
-terminée et qu’au moins une partie n’a pas de PR. Cela vaut aussi pour le menu de
-branche. Les PR créées à l’extérieur de Control Center comptent elles aussi comme
-publiées ; les piles partiellement publiées offrent les deux actions, alors que
-le travail sur une seule branche conserve les actions individuelles de création
-et d’affichage d’une PR.
+Dans l’en-tête de la PR, le badge de pile (une icône de couches accompagnée du nombre de demandes de tirage de la pile) ouvre **Pull requests empilées**, un sélecteur des parties publiées de la pile, de la plus basse à la plus haute.
 
 ### Commiter et pousser depuis Contrôle de source
 
-Un commit que vous faites dans le panneau **Contrôle de source** vous appartient : vous en êtes l’auteur et le committer, sous l’adresse que votre forge a vérifiée pour votre connexion. Lorsque vous avez créé une clé de signature sous **Commits vérifiés**, dans **Paramètres** → **Vous** → **Commits**, le serveur la signe avec votre propre clé de signature avant de le pousser. Une poussée transporte votre propre connexion, restreinte à ce seul dépôt.
+Les commits sont à votre nom, et signés si vous configurez une clé de signature dans **Paramètres → Vous → Commits** (voir [Configurer le crédit des commits et la signature](/fr-CA/manuel/guides/integration-github/#configurer-lattribution-et-la-signature-des-commits)).
 
-Le serveur exécute Git sur sa propre machine, dans un arbre qu’un agent ou une PR peut modifier; il n’exécute donc aucun des programmes qu’un dépôt peut choisir :
-
-- Les commits ignorent les crochets Git du dépôt, comme le fait `git commit --no-verify`. Un crochet pre-commit, un crochet commit-msg ou un crochet pre-push ne s’exécute pas
-- Les assistants d’identifiants, les éditeurs, les outils de différences externes et les programmes de signature que le dépôt configure sont ignorés
-
-Exécutez vous-même vos vérifications avant de committer, ou dans votre CI.
+Les commits créés ici ignorent les crochets Git du dépôt ; exécutez vos vérifications vous-même ou dans l’intégration continue.
 
 Modifier le code exige l’[autorisation d’écriture](/fr-CA/manuel/concepts/autorisation/#modifier-du-code-exige-lautorisation-décriture) sur le dépôt : enregistrer ou annuler des fichiers dans l’éditeur, **Récupérer les derniers commits de la PR**, committer et pousser, publier une branche, et les actions de pile qui découpent, extraient ou publient une partie. Avec un simple accès en lecture ou en revue, vous voyez les fichiers et les diffs, et ces actions répondent « Vous pouvez lire ce dépôt, mais pas le modifier. Un administrateur de l'espace de travail peut accorder l'accès en écriture. »
 
-**Récupérer les derniers commits de la PR** met l’arbre de travail de revue à jour avec les commits les plus récents de la pull request. Il récupère avec votre propre connexion GitHub, et vous demande de vous connecter si vous n’en avez pas. Committez ou abandonnez d’abord vos modifications : un arbre de travail avec des modifications non committées n’est pas synchronisé.
+**Récupérer les derniers commits de la PR** met l’arbre de travail de revue à jour avec les commits les plus récents de la demande de tirage. Committez ou abandonnez d’abord vos modifications : un arbre de travail avec des modifications non committées n’est pas synchronisé.
+
+### Ouvrir une nouvelle demande de tirage
+
+**Nouvelle PR** dans la liste des pull requests, ou **Créer la pull request** sous le `+` de **Pull requests** dans le panneau **Contrôle de source** d’un espace, ouvre un formulaire. Choisissez les branches de base et de comparaison, rédigez un titre et une description, puis cliquez sur **Créer la pull request** ou **Créer en brouillon**. Depuis un espace, la comparaison porte sur la branche de l’espace ; publiez d’abord la branche si la forge ne la connaît pas encore. Le contrôle de source ne le propose que pour un dépôt sur une forge dont la branche a des modifications ou des commits en avance sur sa base et qui n’a pas encore de pull request.
 
 ## Lire le diff
 
 Ouvrez l’onglet **Diff** pour voir tout le diff de la PR d’un seul coup, avec
 une arborescence de fichiers pour passer d’un fichier à l’autre.
 
-- Le bouton de réglages de la barre d’outils du diff bascule entre la vue
-  **Scindé** (côte à côte) et la vue **Unifié**, et active ou désactive le retour
-  à la ligne et les ligatures de la police de code.
-- Les en-têtes de bloc `@@` sont remplacés par les commandes **Show N lines** /
-  **Show end of file**, qui insèrent le contexte environnant au clic.
 - Appuyez sur `j` / `k` pour passer d’un fichier à l’autre, sur `c` pour replier
   ou déplier le fichier sélectionné, sur `t` pour ramener la barre latérale à
   l’arborescence de fichiers et sur `⌘F` pour chercher dans tout le diff
   (`Enter` / `Shift+Enter` parcourent les correspondances).
-- Appuyez sur `v` pour marquer le fichier sélectionné comme vu, et le curseur
-  passe au fichier suivant. Sur GitHub, l’état « vu » est stocké sur la forge,
-  de sorte qu’il vous suit d’un client à l’autre ; GitLab et Bitbucket n’ont pas
-  une telle API, alors il n’y est mémorisé que sur cet appareil.
-
-Un glissement de souris dans la zone de code sélectionne le texte jusqu’à la
-colonne exacte, et `⌘C` copie la source brute plutôt que les marqueurs de diff
-affichés.
+- Appuyez sur `v` pour marquer le fichier sélectionné comme vu ; le curseur passe au fichier suivant.
+- Sur GitHub, un bouclier marque les fichiers dont vous êtes propriétaire grâce au fichier `CODEOWNERS` du dépôt, par votre identifiant ou l’une de vos équipes. Le menu de filtre de l’arborescence des fichiers le réduit à **Uniquement les fichiers dont je suis propriétaire de code**.
 
 ## Laisser des commentaires en ligne
 
@@ -106,101 +58,49 @@ affichés.
 2. Rédigez vos commentaires en Markdown
 3. Soumettez
 
-Sur GitHub et GitLab, le composeur offre deux envois : **Ajouter un seul
-commentaire** publie immédiatement, tandis que **Démarrer une revue** /
-**Ajouter à la revue** met le commentaire dans une revue en attente, qui part
-avec **Approuver**, **Demander des modifications** ou **Commenter**. Bitbucket
-ne regroupe pas les commentaires dans une revue en attente, alors là-bas, chaque
-envoi publie immédiatement. Une publication immédiate affiche un état en attente
-jusqu’à ce que la forge la confirme, puis passe à l’état synchronisé. Si la
-publication échoue, le fil est marqué par l’erreur et propose de réessayer.
+Sur GitHub et GitLab, le compositeur propose deux envois : **Ajouter un seul commentaire** publie immédiatement, tandis que **Démarrer une revue** / **Ajouter à la revue** met le commentaire dans une revue en attente, qui part avec **Approuver**, **Demander des modifications** ou **Commenter**. Bitbucket ne regroupe pas les commentaires dans une revue en attente ; là-bas, chaque envoi publie immédiatement.
 
-Seul le _corps_ de la revue est un brouillon : il est enregistré côté serveur
-pour (propriétaire, dépôt, numéro de PR) un instant après que vous avez cessé de
-taper, de sorte qu’il survit à un rechargement et qu’il vous suit entre les
-clients de bureau et web.
+Pour commenter la PR dans son ensemble, utilisez le champ **Laisser un commentaire...** sous la chronologie de l’aperçu.
 
 ## Soumettre une revue
 
-1. Appuyez sur **Revue** dans la rangée d’actions de l’onglet Aperçu (le bouton
-   est masqué sur vos propres PR et sur une PR fermée ou fusionnée)
-2. Rédigez le corps de la revue. Vous pouvez joindre une image, insérer un émoji
-   ou un GIF et basculer entre la rédaction et l’aperçu
+1. Appuyez sur **Revue** dans la colonne de la PR (le bouton est masqué sur vos propres PR et sur une PR fermée ou fusionnée)
+2. Rédigez le corps de la revue
 3. Appuyez sur **Demander des modifications**, **Commenter** ou **Approuver**
 
-Le verdict _est_ le bouton : il n’y a pas de sélecteur de verdict distinct.
-Après **Approuver** ou **Demander des modifications**, le bouton prend le
-libellé **Approuvé** ou **Modifications demandées**, et le corps du brouillon est
-effacé. Un verdict **Commenter** laisse le bouton sous le libellé **Revue**.
+Pour approuver sans corps de texte, utilisez **Approuver** sur votre ligne sous **Relecteurs**.
 
 :::caution[L’envoi est irréversible]
-`pr_review.submitReview` publie sur la forge et n’entre jamais dans la pile
-d’annulation. Il n’existe aucune commande « annuler l’envoi » dans Control
-Center.
+Une revue envoyée est publiée sur la forge. Il n’existe aucune commande « annuler l’envoi » dans Control Center.
 :::
 
 ## Fusionner
 
-Le bouton **Merge** apparaît lorsque vous avez l’accès en écriture, que la PR est
-ouverte et qu’il ne s’agit pas d’un brouillon. Sa couleur est un signal de
-préparation dérivé des approbations requises et de l’état des vérifications
-(prêt / en attente / bloqué) ; il n’est qu’indicatif. Le bouton n’est jamais
-désactivé par l’état de la revue ; c’est la protection de branche propre à la
-forge qui applique les règles.
+Le bouton **Merge** apparaît lorsque vous disposez d’un accès en écriture et que la PR est ouverte et n’est pas un brouillon. Il affiche **Résoudre les conflits** lorsque la branche est en conflit avec sa base, et **Contourner et fusionner** lorsque la PR ne respecte pas les règles de sa branche ; la forge décide si votre compte peut les contourner.
 
 1. Appuyez sur **Merge** pour ouvrir le volet volant de fusion
 2. Choisissez une méthode de fusion : **squash**, **merge commit** ou **rebase**
    (squash est la valeur par défaut). Bitbucket n’a pas de vraie fusion par
    rebase, alors rebase correspond à sa stratégie fast-forward et échoue sur une
    branche divergente
-3. Pour squash et merge commit, modifiez le titre et la description du commit
-   préremplis. Rebase ne prend ni l’un ni l’autre et masque les deux champs
-4. Lisez le panneau des avertissements : il nomme les vérifications en échec et
-   les revues en attente, mais ne vous bloque pas
+3. Pour squash et merge commit, modifiez le titre et la description du commit préremplis.
+4. Lisez les avertissements, comme les vérifications en échec ou les revues en attente. Ils ne vous bloquent pas
 5. Appuyez sur le bouton de fusion dans le volet volant pour confirmer
 
-La fusion est irréversible : elle pousse des commits vers la forge, donc elle
-passe par une étape de confirmation plutôt que par une entrée d’annulation.
-Ensuite, le cache de la PR est invalidé, son statut passe à **Fusionné** et un
-événement `PullRequestStatusChanged` est déclenché avec le statut `merged`. Cet
-événement libère l’arbre de travail éphémère ouvert par le bouton d’éditeur et
-démarre deux pipelines préconfigurés : **Stale repository cleanup**, qui supprime
-les arbres de travail et les dossiers de conversations périmés de la PR, et
-**Release notes**, qui rédige une entrée de journal des modifications.
+La fusion est irréversible et ne peut pas être annulée.
 
-:::note[L’espace de révision de la PR n’est pas archivé automatiquement]
-L’archivage automatique des conversations de l’espace de révision est branché
-sur un événement de domaine `PrMerged` distinct que rien dans le produit n’émet
-actuellement, donc l’espace reste tel que vous l’avez laissé après une fusion.
-Le balayage de nettoyage quotidien récupère quand même son arbre de travail ;
-supprimez l’espace vous-même si vous voulez le retirer de la barre latérale.
-:::
+Lorsque la branche est en conflit, le volet liste plutôt les fichiers en conflit, et **Demander à l'IA de résoudre les conflits** les transmet à un agent dans la conversation de la PR.
+
+## Corriger les vérifications en échec
+
+**Relancer** redémarre une tâche GitHub Actions échouée ou annulée du dernier commit; cela exige un accès en écriture au dépôt et une GitHub App disposant d’un accès en lecture et en écriture à Actions. **Corriger tout avec un agent** écrit dans la zone de rédaction de la demande de tirage une invite portant sur chaque vérification en échec, pour que vous l’envoyiez.
 
 ## Confier la PR à des agents relecteurs
 
-Le menu de débordement ⋯ de l’onglet **Aperçu** contient **Ask AI**, qui démarre
-le pipeline préconfiguré `pr_review` pour cette PR. L’élément n’apparaît que tant
-que la PR est ouverte. Voir
-[Utiliser la révision assistée par IA](/fr-CA/manuel/guides/revision-par-ia/) pour savoir ce
-que fait le pipeline et comment publier ses constats, et
-[Calcul de révision](/fr-CA/manuel/guides/calcul-de-revision/) pour le modèle
-déterministe des cohortes et des axes.
-
-## Examiner une PR externe
-
-Control Center importe aussi les PR ouvertes par des personnes à l’extérieur de
-l’application. Le déroulement de la revue ci-dessus est identique. Les PR
-externes sont détectées par le service d’interrogation périodique des PR.
-
-## Dépannage
-
-### Mon crochet pre-commit ne s’est pas exécuté
-
-Les commits faits dans le panneau **Contrôle de source** de l’application ignorent les crochets Git du dépôt, comme le fait `git commit --no-verify`. Le serveur exécute Git sur sa propre machine, dans un arbre que les agents et les pull requests peuvent modifier, de sorte qu’il n’exécute jamais un programme que le dépôt choisit. Exécutez vous-même les vérifications du crochet, ou fiez-vous à la CI.
+**Ask AI** dans le menu de la demande de tirage lance une revue par IA d’une demande de tirage ouverte, au niveau de revue que vous choisissez. Consultez [Utiliser la revue propulsée par l’IA](/fr-CA/manuel/guides/revision-par-ia/) pour savoir ce que fait la revue et comment publier ses constats.
 
 ## Guides connexes
 
 - [Utiliser la révision assistée par IA](/fr-CA/manuel/guides/revision-par-ia/)
 - [Lancer des agents relecteurs](/fr-CA/manuel/guides/lancer-relecteurs/)
-- [Calcul de révision (cohortes et axes)](/fr-CA/manuel/guides/calcul-de-revision/)
 - [Connecter un hébergeur de code](/fr-CA/manuel/guides/connecter-hebergeur-de-code/)

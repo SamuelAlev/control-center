@@ -44,13 +44,13 @@ Meeting _meeting({
 
 PipelineRun _pipelineRun({
   String id = 'run-1',
-  String templateId = 'meeting_summary',
+  String pipelineId = 'meeting_summary',
   String workspaceId = 'ws-1',
   Map<String, dynamic>? triggerPayload,
 }) {
   return PipelineRun(
     id: id,
-    templateId: templateId,
+    pipelineId: pipelineId,
     workspaceId: workspaceId,
     status: PipelineRunStatus.running,
     triggerPayload: triggerPayload,
@@ -104,7 +104,7 @@ class FakeDomainEventBus implements DomainEventBus {
 class FakePipelineRunRepository implements PipelineRunRepository {
   final Map<String, PipelineRun> _runs = {};
 
-  /// Active runs keyed by (templateId, workspaceId, dedupKey).
+  /// Active runs keyed by (pipelineId, workspaceId, dedupKey).
   final Map<(String, String, String), PipelineRun> _activeByDedup = {};
 
   void addRun(PipelineRun run) {
@@ -118,24 +118,24 @@ class FakePipelineRunRepository implements PipelineRunRepository {
 
   @override
   Future<PipelineRun?> activeForDedupKey({
-    required String templateId,
+    required String pipelineId,
     required String workspaceId,
     required String dedupKey,
   }) async {
-    return _activeByDedup[(templateId, workspaceId, dedupKey)];
+    return _activeByDedup[(pipelineId, workspaceId, dedupKey)];
   }
 
   // Unused by reconciler — no-op stubs.
   @override
-  Future<int> activeRunCountForTemplate({
+  Future<int> activeRunCountForPipeline({
     required String workspaceId,
-    required String templateId,
+    required String pipelineId,
   }) async => 0;
 
   @override
-  Future<PipelineRun?> nextQueuedRunForTemplate({
+  Future<PipelineRun?> nextQueuedRunForPipeline({
     required String workspaceId,
-    required String templateId,
+    required String pipelineId,
   }) async => null;
 
   @override
@@ -500,7 +500,7 @@ void main() {
           PipelineRunCompleted(
             workspaceId: 'ws-1',
             pipelineRunId: 'run-1',
-            templateId: 'meeting_summary',
+            pipelineId: 'meeting_summary',
             occurredAt: _now,
           ),
         ),
@@ -518,7 +518,7 @@ void main() {
       reconciler.dispose();
     });
 
-    test('ignores events for wrong templateId', () async {
+    test('ignores events for wrong pipelineId', () async {
       final meeting = _meeting();
       meetingRepo.addMeeting(meeting);
       runRepo.addRun(_pipelineRun(triggerPayload: {'meeting_id': meeting.id}));
@@ -527,7 +527,7 @@ void main() {
         PipelineRunCompleted(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          templateId: 'other_template',
+          pipelineId: 'other_pipeline',
           occurredAt: _now,
         ),
       );
@@ -538,7 +538,7 @@ void main() {
       expect(
         meetingRepo.lastUpserted,
         isNull,
-        reason: 'Should not finalize for wrong templateId',
+        reason: 'Should not finalize for wrong pipelineId',
       );
     }, timeout: const Timeout.factor(2));
 
@@ -551,7 +551,7 @@ void main() {
         PipelineRunCompleted(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-missing',
-          templateId: 'meeting_summary',
+          pipelineId: 'meeting_summary',
           occurredAt: _now,
         ),
       );
@@ -572,7 +572,7 @@ void main() {
         PipelineRunCompleted(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          templateId: 'meeting_summary',
+          pipelineId: 'meeting_summary',
           occurredAt: _now,
         ),
       );
@@ -593,7 +593,7 @@ void main() {
         PipelineRunCompleted(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          templateId: 'meeting_summary',
+          pipelineId: 'meeting_summary',
           occurredAt: _now,
         ),
       );
@@ -616,7 +616,7 @@ void main() {
         PipelineRunCompleted(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          templateId: 'meeting_summary',
+          pipelineId: 'meeting_summary',
           occurredAt: _now,
         ),
       );
@@ -640,7 +640,7 @@ void main() {
         PipelineRunCompleted(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          templateId: 'meeting_summary',
+          pipelineId: 'meeting_summary',
           occurredAt: _now,
         ),
       );
@@ -679,7 +679,7 @@ void main() {
           PipelineRunCompleted(
             workspaceId: 'ws-1',
             pipelineRunId: 'run-1',
-            templateId: 'meeting_summary',
+            pipelineId: 'meeting_summary',
             occurredAt: _now,
           ),
         );
@@ -711,7 +711,7 @@ void main() {
           PipelineRunFailed(
             workspaceId: 'ws-1',
             pipelineRunId: 'run-1',
-            templateId: 'meeting_summary',
+            pipelineId: 'meeting_summary',
             errorMessage: 'Something broke',
             occurredAt: _now,
           ),
@@ -747,7 +747,7 @@ void main() {
         PipelineRunCompleted(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          templateId: 'meeting_summary',
+          pipelineId: 'meeting_summary',
           occurredAt: _now,
         ),
       );
@@ -775,7 +775,7 @@ void main() {
         PipelineRunCompleted(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          templateId: 'meeting_summary',
+          pipelineId: 'meeting_summary',
           occurredAt: _now,
         ),
       );
@@ -807,7 +807,7 @@ void main() {
           PipelineRunCompleted(
             workspaceId: 'ws-1',
             pipelineRunId: 'run-1',
-            templateId: 'meeting_summary',
+            pipelineId: 'meeting_summary',
             occurredAt: _now,
           ),
         );
@@ -941,7 +941,7 @@ void main() {
           PipelineRunCompleted(
             workspaceId: 'ws-1',
             pipelineRunId: 'run-1',
-            templateId: 'meeting_summary',
+            pipelineId: 'meeting_summary',
             occurredAt: _now,
           ),
         );
@@ -990,7 +990,7 @@ void main() {
         PipelineRunCompleted(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          templateId: 'meeting_summary',
+          pipelineId: 'meeting_summary',
           occurredAt: _now,
         ),
       );
@@ -1030,7 +1030,7 @@ void main() {
         PipelineRunCompleted(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          templateId: 'meeting_summary',
+          pipelineId: 'meeting_summary',
           occurredAt: _now,
         ),
       );
@@ -1076,7 +1076,7 @@ void main() {
           PipelineRunCancelled(
             workspaceId: 'ws-1',
             pipelineRunId: 'run-1',
-            templateId: 'meeting_summary',
+            pipelineId: 'meeting_summary',
             occurredAt: _now,
           ),
         );
@@ -1092,7 +1092,7 @@ void main() {
       timeout: const Timeout.factor(2),
     );
 
-    test('ignores cancellation for a wrong templateId', () async {
+    test('ignores cancellation for a wrong pipelineId', () async {
       final meeting = _meeting();
       meetingRepo.addMeeting(meeting);
       runRepo.addRun(_pipelineRun(triggerPayload: {'meeting_id': meeting.id}));
@@ -1101,7 +1101,7 @@ void main() {
         PipelineRunCancelled(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          templateId: 'other_template',
+          pipelineId: 'other_pipeline',
           occurredAt: _now,
         ),
       );
@@ -1111,7 +1111,7 @@ void main() {
       expect(
         meetingRepo.lastUpserted,
         isNull,
-        reason: 'Should not finalize for a non-meeting template',
+        reason: 'Should not finalize for a non-meeting pipeline',
       );
     }, timeout: const Timeout.factor(2));
   });

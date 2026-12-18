@@ -1,258 +1,107 @@
 ---
 title: 领域事件
-description: 全部 54 个领域事件的完整目录、它们的载荷，以及消费这些事件的服务端订阅方。
+description: 每个领域事件、哪些事件可以启动流水线，以及每个触发器传给运行的变量。
 slug: zh-CN/手册/参考/领域事件
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## 事件总线
+在 Control Center 中发生的事情（例如合并 pull request、分配工单、环境就绪）都会作为领域事件发布。其中二十四种可以通过事件触发器启动流水线，其他事件则不能。运行会将事件数据作为 `{{key}}` 变量，在提示词、脚本和条件中读取。
 
-`DomainEventBus` 是一个进程内的广播式发布/订阅总线。发布方调用 `publish(event)`；订阅方消费带类型的 `on<T>()` 流。每个事件都实现 `DomainEvent`，并携带 `occurredAt`。
+在某事件启动的运行仍在进行期间，同一事件再次出现时，不会为该流水线启动第二次运行。**空间已删除**、**空间已归档**和**环境进程已退出**不携带可供匹配的内容，因此每次投递都会启动一次运行。
 
-**总线运行在 `cc_server` 内部。** 每个发布方和每个存活的订阅方都在其中。没有任何客户端能看到这条总线——服务器会把一个经过筛选的子集作为 `notifications/*` JSON-RPC 帧转发出去，并按订阅方所属的工作区成员关系逐帧过滤。
+## 触发事件
 
-| 指标                                              | 数量                                        |
-| ----------------------------------------------------------- | --------------------------------------------- |
-| 具体事件类                                      | 54                                          |
-| 源文件（`packages/cc_domain/lib/core/domain/events/`） | 14（外加 `domain_event_bus.dart`）           |
-| 从不直接发布的抽象基类            | 1（`TaskLifecycleEvent`，一个密封层级） |
+选择器中的标签是编辑器节点库所显示的内容；事件类型是存储在触发器上的内容。
 
-下文目录中的每个事件都位于那一个目录里；其他任何地方都没有声明领域事件。
+### Pull request
 
-## 工作区、智能体与仓库事件
+| 选择器标签 | 事件类型 | 触发时机 | 变量 | 内置监听器 |
+| --- | --- | --- | --- | --- |
+| 外部 PR 已打开 | `ExternalPrDetected` | 在代码托管平台上打开了一个 pull request，而非从 Control Center 打开 | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| PR 已发布 | `PullRequestPublished` | 从 Control Center 或由智能体打开的 pull request | `pr_id`, `repo_owner`, `repo_name` | |
+| PR 状态已更改 | `PullRequestStatusChanged` | pull request 被合并、关闭、打开、重新打开或批准时 | `status`；`pr_id`、`repo_full_name`、`pr_number`（已知时） | `release_notes`（仅限 `merged`） |
+| PR 已合并 | `PrMerged` | pull request 被合并时，而非被关闭或重新打开时 | `pr_id`, `agent_id` | |
+| PR 头部已更改 | `PrHeadChanged` | 新提交推送到一个打开的 pull request 时 | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| 审查已过时 | `ReviewBecameStale` | 新提交使 pull request 超过已完成的 AI 审查所读取的提交 | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
 
-| 事件               | 载荷                                                | 触发时机                                              |
-| ------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| `WorkspaceCreated`  | `workspaceId`                                          | 创建工作区                                    |
-| `AgentRunCompleted` | `agentId`, `runId?`, `workspaceId?`, `conversationId?` | 智能体的进程流结束，早于最终状态写入。仅为 PR 对话桥接和分析而保留 |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | 运行的最终状态写入时发布；每次运行仅发布一次。`endReason` 为 `completed`、`error`、`stoppedByUser`、`budget`、`silence`、`usageLimit` 或 `serverStopped`。子智能体的运行不发布任何事件 |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | 目标结束，或开始等待人工评审 |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | 定时或监视结束（一次性触发完毕、已过期、用完运行次数或费用、已取消、其目标已结束，或其所属的人已离开） |
-| `AgentAwaitingInput` | `workspaceId`, `kind`, `summary`, `spaceId?`, `conversationId?`, `agentId?`, `agentName?` | 智能体开始等待人工处理：一项批准、一个 `ask_user` 问题，或一次因凭据而挂起的运行（`kind` 为 `approval`、`question` 或 `credential`） |
-| `RepoAdded`         | `repoId`, `path`, `workspaceId`                        | 注册了一个仓库；会触发后台代码索引 |
-| `SkillUpdated`      | `workspaceId`, `slug`, `origin`, `computedHash`, `scanVerdict?` | 安装或更新了一个技能，并携带其供应链扫描结论 |
+**PR 状态已更改** 是编辑器中唯一带有筛选条件的事件触发器：在 **仅当状态为** 下选择一个或多个状态。
 
-## PR 与审查事件
+### 工单
 
-第一块是 PR 自身的生命周期。第二块是**自己创作的 PR 的跟踪**：关于*你*打开的 PR 的信号，每条都携带 `forUserId`，好让轮询把它们路由给相关的人，而不是广播出去。
+| 选择器标签 | 事件类型 | 触发时机 | 变量 | 内置监听器 |
+| --- | --- | --- | --- | --- |
+| 工单已创建 | `TicketCreated` | 在此工作区中创建工单时 | `ticket_id` | |
+| 工单状态已更改 | `TicketStatusChanged` | 工单在不同状态之间移动时 | `ticket_id`, `from`, `to` | |
+| 工单已分配 | `TicketAssigned` | 工单被分配给某人、智能体或团队时 | `ticket_id`, `ticket_title`；设置后还包括 `ticket_body`、`ticket_url` | `ticket_to_pr` |
+| 工单已完成 | `TicketCompleted` | 工单成功完成时 | `ticket_id` | |
+| 工单失败 | `TicketFailed` | 智能体运行失败，工单被标记为失败 | `ticket_id`, `error_message` | |
+| 工单已取消 | `TicketCancelled` | 工单被取消，不再继续 | `ticket_id` | |
 
-| 事件                      | 载荷                                                                  | 触发时机                                                                                                                          |
-| -------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `PullRequestPublished`     | `prId`, `workspaceId`, `repoOwner`, `repoName`                           | 智能体打开一个 PR                                                                                                                    |
-| `PullRequestStatusChanged` | `status`, `workspaceId`, `prId?`, `repoFullName?`, `prNumber?`           | PR 被合并/关闭/打开/重新打开/批准                                                                                           |
-| `PrMerged`                 | `prId`, `workspaceId`, `agentId`                                         | PR 被合并——一个仅针对合并的窄信号，保留用于分析/通知                                                          |
-| `PrReviewRequested`        | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | GitHub 请求服务器用户进行审查（通知轮询，`review_requested`）                                                   |
-| `PrMentioned`              | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | 服务器用户在某个 PR 上被提及（通知轮询，`mention`）                                                                    |
-| `ExternalPrMerged`         | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `mergedByLogin?` | GitHub 通知轮询检测到外部跟踪的（非智能体）PR 被合并；映射到 `prMerged` 通知类别 |
-| `ExternalPrDetected`       | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `author`, `workspaceId?` | 轮询发现非智能体 PR——仅用于流水线（驱动 `external_pr_welcome`），不会产生通知                               |
-| `PrHeadChanged`            | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `previousHeadSha`, `headSha`, `workspaceId` | PR 的 head SHA 发生变化——作者进行了推送                                                       |
-| `ReviewBecameStale`        | `workspaceId`, `spaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `reviewedHeadSha`, `headSha` | 已完成的 AI 审查不再描述它所审查的那个 PR。仅当被替换的提交上存在审查时才会触发，因此它始终是一个信号，而不是每次推送都来一次提醒 |
+### 空间与消息
 
-### 自己创作的 PR 的跟踪
+| 选择器标签 | 事件类型 | 触发时机 | 变量 | 内置监听器 |
+| --- | --- | --- | --- | --- |
+| 收到消息 | `MessageReceived` | 空间中收到新消息 | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| 空间已删除 | `SpaceDeleted` | 空间被删除 | `space_id` | `pr_merged_cleanup` |
+| 空间已归档 | `SpaceArchived` | 空间被归档 | `space_id` | |
+| 空间准备状态已变更 | `SpaceProvisioningChanged` | 空间工作树的设置开始、完成或失败 | `space_id`, `status` | |
 
-这六个事件都携带 `workspaceId`、`repoOwner`、`repoName`、`prNumber`、`prTitle`，以及可选的 `forUserId`。
+### 环境
 
-| 事件                     | 附加载荷                                                                  | 触发时机                                                                    |
-| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `PrMergeReadinessChanged` | `ready`, `reason`                                                                    | 你创作的 PR 变为可合并，或不再可合并                          |
-| `PrReviewDecisionChanged` | `decision`, `reviewersRemaining`, `approverLogin?`                                   | 审查者批准、请求修改，或某次批准被撤销          |
-| `PrChecksStatusChanged`   | `failing`, `failingCheckName?`, `failingCheckUrl?`                                   | CI 变红，或恢复                                                     |
-| `PrCommentMentioned`      | `commentId`, `authorLogin`, `bodyPreview`, `isReviewComment`, `threadId?`, `path?`, `line?` | 有人在 PR 评论或审查评论中提到了你          |
-| `PrThreadReplied`         | `commentId`, `authorLogin`, `bodyPreview`, `threadId?`, `path?`, `line?`             | 有人在你参与的审查线程中回复                                 |
-| `PrThreadResolved`        | `threadId`, `commentId?`, `path?`, `line?`                                           | 有人解决了你参与的审查线程                                   |
+| 选择器标签 | 事件类型 | 触发时机 | 变量 | 内置监听器 |
+| --- | --- | --- | --- | --- |
+| 环境状态已变更 | `EnvironmentStatusChanged` | 空间环境进入新状态 | `space_id`, `environment_id`, `status` | |
+| 环境就绪 | `EnvironmentReady` | 空间环境已启动，可以使用 | `space_id`, `environment_id`；有地址时还有 `url` | |
+| 环境已销毁 | `EnvironmentDestroyed` | 空间环境被拆除 | `space_id`, `environment_id` | |
+| 环境进程已退出 | `EnvironmentProcessExited` | 环境运行的进程退出 | `space_id`, `environment_id`, `component_id`, `exit_code` | |
 
-### 拉取请求监视
+### 工作区
 
-由开放拉取请求轮询器对其轮询的每个拉取请求发布，无论作者是谁，供智能体的 `on:pr_*` 监视使用。三者都携带 `workspaceId`、`repoOwner`、`repoName`、`prNumber`、`prTitle`、`headRef` 和 `authorLogin`。
+| 选择器标签 | 事件类型 | 触发时机 | 变量 | 内置监听器 |
+| --- | --- | --- | --- | --- |
+| 仓库已添加 | `RepoAdded` | 仓库被关联到此工作区 | `repo_id`, `repo_local_path`, `repo_name`（检出目录的文件夹名）, `analyze_architecture`（始终为 true） | `index_code` |
+| 技能已更新 | `SkillUpdated` | 技能被安装或更新 | `slug`, `origin`, `computed_hash`；扫描后还有 `scan_verdict` | `skill_analysis` |
+| 预算阈值已突破 | `BudgetThresholdCrossed` | 工作区或智能体的支出上限被突破 | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| 会议录制已停止 | `MeetingRecordingStopped` | 会议录制结束 | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
 
-| 事件 | 附加载荷 | 触发时机 |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | 拉取请求头部的所有检查都已完成 |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | 拉取请求收到了评审或新评论 |
-| `PrWatchClosed` | `merged` | 拉取请求被合并或关闭 |
+## 其他启动方式
 
-## 消息事件
+| 启动 | 变量 |
+| --- | --- |
+| 手动运行 | 流水线声明的输入，使用各自的键名。**仓库**输入会设置 `repo_id`、`repo_local_path` 和 `repo_full_name`；仓库有代码托管平台的远程时，还会设置 `repo_owner` 和 `repo_name` |
+| 定时 | `trigger_id`, `planned_at`（运行到期的时间，ISO 8601 格式） |
+| Webhook | `trigger_id`, `raw_body`；`payload`（解码后的请求体，仅当它是 JSON 对象时）和 `eventAction`（发送方指定时） |
 
-| 事件                      | 载荷                                                                                                                    | 触发时机                                                                                                                                                                                  |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageReceived`          | `spaceId`, `messageId`, `senderName`, `contentPreview`, `isAgentMessage`, `workspaceId?`, `mentions`, `requestedByUserId?`, `senderUserId?` | 收到新消息                                                                                                                                                          |
-| `SpaceCreated`             | `spaceId`, `workspaceId`                                                                                                   | 创建了空间                                                                                                                                                                            |
-| `SpaceDeleted`             | `spaceId`, `workspaceId`                                                                                                   | 删除了空间                                                                                                                                                                            |
-| `SpaceProvisioningChanged` | `workspaceId`, `spaceId`, `status`, `step?`                                                                                | 空间的工作区进入预配、到达某个步骤（克隆仓库、检出 PR、设置智能体），或转为就绪/失败——聊天桥接会在其任务卡上描述这一过程 |
+## 每次运行都有的变量
 
-## 工单事件
+| 变量 | 说明 |
+| --- | --- |
+| `workspace_id` | 流水线运行所在的工作区 |
+| `pipeline_run_id` | 本次运行 |
+| `step_id` | 读取该变量的步骤 |
+| `requested_by_user_id` | 启动运行的成员；由事件、定时或 Webhook 启动时不存在 |
 
-| 事件                  | 载荷                                                                                                                      | 触发时机                              |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `TicketCreated`        | `ticketId`, `workspaceId`                                                                                                    | 创建了工单                       |
-| `TicketAssigned`       | `ticketId`, `ticketTitle`, `ticketBody?`, `ticketUrl?`, `assignedAgentId?`, `assigneeType`, `assignedTeamId?`, `workspaceId` | 工单分配给某个主体或团队   |
-| `TicketCompleted`      | `ticketId`                                                                                                                   | 工作完成（终态）                |
-| `TicketFailed`         | `ticketId`, `errorMessage`                                                                                                   | 智能体失败（终态）                  |
-| `TicketCancelled`      | `ticketId`                                                                                                                   | 工单被取消（终态）             |
-| `TicketStatusChanged`  | `ticketId`, `workspaceId`, `from`, `to`                                                                                      | 任何状态变更                       |
-| `TicketReassigned`     | `ticketId`, `workspaceId`, `fromAgentId?`, `toAgentId?`                                                                      | 工单被改派                       |
-| `TicketDetailsUpdated` | `ticketId`, `workspaceId`                                                                                                    | 标题、描述或优先级发生变化 |
+每个步骤还会把结果写入其自己的**输出键**下，后续步骤以同样方式读取。编辑器中的**插入变量**列表会显示该步骤在图中此处可以读取的内容。
 
-## 任务生命周期事件
+## 其他事件
 
-统一的任务生命周期流——一次派发的智能体运行，以其运行日志 id 为键。每个事件都携带 `taskId`、按任务单调递增的 `seq`、`workspaceId?`、`agentId?` 和一个 `phase`；下表只列出附加字段。
+这些事件会通知用户、唤醒智能体或更新应用，但无法启动流水线。
 
-| 事件                       | 载荷                       | 触发时机                                                                                       |
-| --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `TaskDispatched`            | —                             | 任务被交给某个后端执行                                                           |
-| `TaskRunning`               | —                             | 任务开始产生输出                                                                    |
-| `TaskWaitingLocalDirectory` | `lockedPath`, `holderTaskId?` | 任务被停驻——它需要的磁盘路径锁由另一个任务持有                                   |
-| `TaskProgress`              | `note?`                       | 运行中途的进度检查点                                                                      |
-| `TaskMessage`               | `messageType`, `content`      | 流式消息（text/thinking/tool_use/tool_result/error）；在 `progress` 阶段下报告 |
-| `TaskCompleted`             | `summary?`                    | 任务成功完成                                                                       |
-| `TaskFailed`                | `errorMessage`                | 任务以错误结束                                                                      |
-| `TaskCancelled`             | —                             | 任务在完成前被取消                                                                 |
-
-`TaskPhase` 枚举还有一个 `queued` 成员，但没有任何东西发布排队事件——不存在 `TaskQueued` 类。一个任务首个可观察到的帧是 `TaskDispatched`。
-
-## 流水线事件
-
-| 事件                  | 载荷                                       | 触发时机                                                                  |
-| ---------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
-| `PipelineRunCompleted` | `workspaceId`, `pipelineRunId`, `templateId`  | 运行完成                                                                |
-| `PipelineRunCancelled` | `workspaceId`, `pipelineRunId`, `templateId`  | 运行被取消（由用户或系统）——一次刻意的停止，而不是错误 |
-| `PipelineRunFailed`    | `workspaceId`, `pipelineRunId`, `templateId`, `errorMessage` | 运行失败                                                    |
-
-只有终态转换会被发布。不存在 `PipelineRunStarted`，也没有按步骤的事件：某个步骤的进度通过该次运行自己的记录行，以及它派发的那个智能体的任务生命周期流到达客户端，而不是经由总线。
-
-## 可观测性事件
-
-| 事件                    | 载荷                                                                                                  | 触发时机                |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `ActivityLogged`         | `id`, `actorType`, `actorId?`, `action`, `entityType`, `entityId?`, `details?`, `workspaceId?`, `runId?` | 创建了审计跟踪条目 |
-| `BudgetThresholdCrossed` | `scopeType`, `scopeId`, `spentMicros`, `budgetMicros`, `isHardStop`                                        | 支出超过阈值   |
-
-## 身份与成员关系事件
-
-| 事件                        | 载荷                         | 触发时机                                                                                                |
-| ---------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `WorkspaceMemberAdded`       | `workspaceId`, `userId`, `role` | 用户加入工作区（兑换邀请或由管理员添加）                                                 |
-| `WorkspaceMemberRemoved`     | `workspaceId`, `userId`         | 成员被移除——该用户以该工作区为作用域的存活会话必须立即重新检查访问权限 |
-| `WorkspaceMemberRoleChanged` | `workspaceId`, `userId`, `role` | 成员的角色发生变化                                                                                   |
-
-成员关系是总线上身份相关的全部内容。用户创建和设备吊销确实会发生，但它们不作为领域事件发布——吊销是直接针对存活会话强制执行的，而不是经由总线。
-
-## 日历与会议事件
-
-| 事件                     | 载荷                                                                                | 触发时机                                                                                                  |
-| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `CalendarAuthExpired`     | `workspaceId`, `accountEmail`                                                          | 已连接账号的 OAuth 刷新令牌永久失效（每次断开过程只发布一次） |
-| `MeetingStartingSoon`     | `workspaceId`, `eventId`, `title`, `startTime`, `meetingUrl?`                          | 某个日历事件将在配置的提前量窗口内开始                                              |
-| `MeetingRecordingStopped` | `workspaceId`, `meetingId`, `title`, `userNotes`, `transcript`, `summaryInstructions?` | 会议录制结束并触发内置的 `meeting_summary` 流水线                           |
-
-## 机台事件
-
-| 事件               | 载荷                                       | 触发时机                                                                                                                       |
-| ------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `RigClosedEvent`    | `workspaceId`, `rigId`, `reason`              | 机台消失，并带上其关闭原因；消费方只对 `backendFailure` 采取动作——其他任何原因要么是被请求的，要么伴随一次 `RigReaped` |
-| `RigControlChanged` | `workspaceId`, `rigId`, `controller?`         | 人类取得机台的独占控制权，或把控制权交还（释放时 `controller` 为 null——事件不记录是谁放手的）  |
-| `RigReaped`         | `workspaceId`, `rigId`, `reason`, `agentId?`  | 系统回收了一台机器：空闲、TTL 或内存压力淘汰（报告为 `idleTimeout`），并带上驱动它的智能体       |
-
-机台的**打开**不是事件。启动完成后，机台所在的记录行翻转为就绪；没有任何东西被发布，因此没有 `RigOpened` 可供订阅。
-
-## 完全没有事件的子域
-
-有几个子系统从外部看像是事件驱动的，其实并不是。这里把它们列出来，是因为在你去寻找某个钩子之前，值得先知道它们的缺席本身就是一个设计决策：
-
-| 子域           | 状态改由什么方式推进                                                                                 |
-| ------------------- | --------------------------------------------------------------------------------------------------------- |
-| 记忆              | `propose_fact` 及同类调用写入并返回；召回则读取。事实或冲突产生时不会发布任何事件 |
-| 编排       | 提案、其批准以及生成的流水线运行都是记录行和 RPC 调用                        |
-| 计划文档      | `submit_plan` 写入一个修订；批准会实体化一次编排。两者都不会被宣告           |
-| 工件           | `publish_artifact` / `revise_artifact` 直接写入修订版本                                          |
-| 审批           | 升级处理发生在审批工作流服务内部                                              |
-| 工单同步         | 厂商协调器订阅上文的工单事件；传入的 webhook 被直接应用     |
-| 日历刷新    | 同步会 upsert 事件，客户端再重新读取；不存在刷新广播                            |
-
-## 订阅方
-
-下文的每个订阅方都在 `runCcServer`（或它构建的某个服务）内部构造。不存在客户端侧的订阅方。
-
-| 订阅方                          | 它消费的事件                                                                                   |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `WorkspaceSeeder`                   | `WorkspaceCreated`                                                                                   |
-| 入门评测套件初始化（内联） | `WorkspaceCreated`                                                                                   |
-| 聊天空间预配（内联）    | `SpaceCreated`                                                                                       |
-| `PipelineTriggerDispatcher`         | 每个 `DomainEvent`；每个启用的触发器会按自己的类型过滤                                   |
-| `SubPipelineResumeListener`         | `PipelineRunCompleted`, `PipelineRunFailed`                                                          |
-| `PipelineCostRollupListener`        | `AgentRunSettled`                                                                                    |
-| `BudgetEvaluationListener`          | `AgentRunSettled`                                                                                    |
-| `MeetingSummaryReconciler`          | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled`（仅 `meeting_summary` 运行）    |
-| `PipelineStepResumeListener`        | `AgentRunSettled`                                                                                    |
-| `AgentRunTaskCompleter`             | `AgentRunSettled`                                                                                    |
-| `GoalSupervisor`                    | `AgentRunSettled` — 决定目标的下一步                                                                         |
-| `CheckerDispatchListener`           | `AgentRunSettled` — 将检查者排入队列作为一次唤醒；跳过目标的段和评审                                                         |
-| `TeamRoutingService`                | `AgentRunSettled`, `TicketAssigned`                                                                  |
-| `WakeQueueService` | `AgentRunSettled` — 投递那些等待运行结束的唤醒 |
-| `WakeRuleService` | `AgentRunSettled`（自定节奏循环）、`GoalSettled`（结束目标的定时）、`PrWatch*`、`EnvironmentProcessExited`、`EnvironmentReady`、工单和流水线运行的结束（监视），以及 `WorkspaceMemberRemoved`（结束该成员的定时） |
-| `PeerAskService` | `AgentRunSettled` — 结算智能体之间互相提出的问题，并唤醒提问者 |
-| `LimitParkService` | `AgentRunSettled` 且 `usageLimit` — 等待提供商重置限额 |
-| `ImprovementReviewService` | `GoalSettled`（已验证的目标）和 `AgentRunSettled` — 将改进审阅排入队列并读取其结果 |
-| 流水线目标步骤（`goal.pursue`） | `GoalSettled`、`AgentRunSettled`、`PipelineRunCompleted`、`PipelineRunFailed`、`PipelineRunCancelled` — 恢复该步骤、向编排计费并跟随该流水线运行 |
-| `OrchestrationRunListener`          | `PipelineRunCancelled`, `PipelineRunFailed`                                                          |
-| `MultiVendorTicketSyncCoordinator`  | `TicketCreated`, `TicketAssigned`, `TicketReassigned`, `TicketStatusChanged`, `TicketDetailsUpdated` |
-| `WorktreeGcListener`                | `TicketCompleted`, `TicketCancelled`, `SpaceDeleted`, `PrMerged`, `PullRequestStatusChanged`         |
-| `ChatBridgeService`                 | `MessageReceived`, `SpaceProvisioningChanged`                                                        |
-| `ActivityLogPersister`              | `ActivityLogged`                                                                                     |
-| `RigEventListener`                  | `RigControlChanged`, `RigReaped`, `RigClosedEvent`——向驱动中的智能体的引导通道注入一条通俗的提示 |
-| `StaleReviewWatcher`                | `PrHeadChanged`——仅当被替换的提交上存在已完成的审查时才发布 `ReviewBecameStale` |
-| `GitHubPrConversationBridge`        | `AgentRunCompleted`——外发的 PR 对话回复                                               |
-| `NotificationFeedRecorder`          | 下文二十二个通知类事件                                                        |
-| `RemoteEventForwarder`              | 那二十二个，外加 `TicketReassigned` 和每个 `TaskLifecycleEvent`。三个成员关系事件只会使其按工作区划分的成员关系缓存失效；它们不会作为帧被转发 |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved`——丢弃该用户已挂载的工作区订阅；套接字保持打开 |
-
-`TicketAssigned` 既是审计与通知信号，也是流水线触发器。分配给智能体会记录归属，但不会启动任何运行——不存在工单派发器。分配给团队（设置了 `assignedTeamId`）是例外：`TeamRoutingService` 会派发团队负责人。
-
-实时提示来自下文的传输帧。
-
-## 通知映射
-
-在服务器上，`NotificationFeedRecorder` 和 `RemoteEventForwarder` 把这些事件转成 `notifications/*` 传输帧（`notification_wire.dart`）。在客户端，`RpcNotificationMapper` → `mapNotificationFrame` 把帧转成 `AppNotification`。
-
-通知类别恰好有 **十七** 个。若干事件会映射到多个传输方法，因为帧承载的是边沿（失败还是恢复），而类别承载的是问题（“CI 正在做什么？”）。
-
-| 类别               | 源事件              | 传输方法                                                            |
-| ---------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| `newMessage`           | `MessageReceived`         | `notifications/message_received`（提及你）                                  |
-| `agentRunCompleted`    | `MessageReceived`         | `notifications/message_received`（`is_agent_message`，未提及你）              |
-| `agentAwaitingInput`   | `AgentAwaitingInput`      | `notifications/agent_awaiting_input`                                   |
-| `ticketAssigned`       | `TicketAssigned`          | `notifications/ticket_assigned`                                        |
-| `ticketStatusChanged`  | `TicketStatusChanged`     | `notifications/ticket_status_changed`                                  |
-| `pullRequestPublished` | `PullRequestPublished`    | `notifications/pr_published`                                           |
-| `prMerged`             | `PrMerged`                | `notifications/pr_merged`                                              |
-| `prMerged`             | `ExternalPrMerged`        | `notifications/external_pr_merged`                                     |
-| `prMentioned`          | `PrMentioned`             | `notifications/pr_mentioned`                                           |
-| `prMentioned`          | `PrCommentMentioned`      | `notifications/pr_comment_mentioned`                                   |
-| `reviewRequested`      | `PrReviewRequested`       | `notifications/pr_review_requested`                                    |
-| `reviewStale`          | `ReviewBecameStale`       | `notifications/review_stale`                                           |
-| `prMergeReadiness`     | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked`                 |
-| `prReviewDecision`     | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus`       | `PrChecksStatusChanged`   | `notifications/pr_checks_failed` / `pr_checks_recovered`               |
-| `prThreadActivity`     | `PrThreadReplied`         | `notifications/pr_thread_replied`                                      |
-| `prThreadActivity`     | `PrThreadResolved`        | `notifications/pr_thread_resolved`                                     |
-| `meetingStartsSoon`    | `MeetingStartingSoon`     | `notifications/meeting_starting_soon`                                  |
-| `calendarAuthExpired`  | `CalendarAuthExpired`     | `notifications/calendar_auth_expired`                                  |
-| `rigStatusChanged`     | `RigControlChanged`       | `notifications/rig_control_changed`                                    |
-| `rigStatusChanged`     | `RigReaped`               | `notifications/rig_reaped`                                             |
-| `rigStatusChanged`     | `RigClosedEvent`          | `notifications/rig_closed`                                             |
-
-机台接管帧不会回送给接过操控权的那个人，释放则不加过滤（事件不记录是谁放手的），而且只有 `backendFailure` 关闭会产生 `rig_closed` 帧——其他原因要么是被请求的，要么已由回收帧涵盖。
-
-`AgentAwaitingInput` 由 `AgentAwaitingInputPublisher` 发布：它监视批准注册表和凭据阻塞注册表中的新条目，并由 `AgentQuestionService` 告知每个 `ask_user` 问题。一次等待对应一个事件；等待结束时不发布任何事件。
-
-五个自己创作的 PR 类别携带 `forUserId`，因此它们到达作者本人，而不是工作区里的所有人。
-
-长时间运行工作的五个帧，每个都发送给与其相关的人（`for_user_id`）：`notifications/goal_settled`（来自 `GoalSettled`）、`notifications/wake_rule_ended`（来自 `WakeRuleEnded`）、`notifications/improvement_proposed`、`notifications/pipeline_run_held`（在其编排的费用上限处挂起的流水线运行）和 `notifications/waiting_digest`（每天一次，列出等待某人处理的事项）。每个帧都携带 `notification_kind`：`notify` 映射为 `agentRunCompleted`，`question` 和 `review` 映射为 `agentAwaitingInput`。现在每个通知帧都携带 `notification_kind`；带有 `quiet: true` 的帧（已结束的定时、已结束的目标）会进入通知中心，不弹出 Toast、不发声，也不做响亮的推送。
-
-`RemoteEventForwarder` 还会把 `TicketReassigned` 作为 `notifications/ticket_reassigned` 转发，并把每个 `TaskLifecycleEvent` 作为 `notifications/task_<phase>` 转发。两者都不映射到通知类别——它们驱动实时界面，而不是通知中心。成员关系事件不会作为帧被转发：它们使转发器的缓存失效，而会话宿主机则丢弃被移除成员的工作区订阅。
+| 范围 | 事件 |
+| --- | --- |
+| 智能体运行 | `AgentRunSettled`（运行的最终状态写入后发布，每次运行一次，并附带结束原因：`completed`、`error`、`stoppedByUser`、`budget`、`silence`、`usageLimit` 或 `serverStopped`）、`AgentRunCompleted`、`AgentAwaitingInput`、`AgentInputResolved`、`AgentActionBlocked`，以及任务生命周期事件（`TaskDispatched`、`TaskRunning`、`TaskWaitingLocalDirectory`、`TaskProgress`、`TaskMessage`、`TaskCompleted`、`TaskFailed`、`TaskCancelled`） |
+| 目标与定时 | `GoalSettled`、`WakeRuleEnded`、`ImprovementProposed`、`WaitingDigest` |
+| 拉取请求 | `PrReviewRequested`、`PrMentioned`、`ExternalPrMerged`、`PrReminderDue`；对于你创建的拉取请求，还有 `PrMergeReadinessChanged`、`PrReviewDecisionChanged`、`PrChecksStatusChanged`、`PrCommentMentioned`、`PrThreadReplied`、`PrThreadResolved`；对于智能体的拉取请求监视，还有 `PrWatchChecksSettled`、`PrWatchReviewActivity`、`PrWatchClosed` |
+| 流水线 | `PipelineRunCompleted`、`PipelineRunFailed`、`PipelineRunCancelled`、`PipelineRunHeld`（在其编排的成本上限处被暂停）、`PipelineNotificationRequested`（**发送通知**步骤） |
+| 工单 | `TicketReassigned`、`TicketDetailsUpdated` |
+| 空间与文档 | `SpaceCreated`、`DocumentChanged`、`RebacTupleChanged` |
+| 工作区与成员 | `WorkspaceCreated`、`WorkspaceRestored`、`ImportedAuthorityAccepted`、`WorkspaceMemberAdded`、`WorkspaceMemberRemoved`、`WorkspaceMemberRoleChanged`、`UserProfileChanged`、`ActivityLogged` |
+| 日历 | `CalendarAuthExpired`、`MeetingStartingSoon` |
+| Rig | `RigControlChanged`（有人接管或释放了控制权）、`RigReaped`（系统回收了空闲或过期的机器）、`RigClosedEvent`（Rig 已关闭） |
 
 ## 另请参阅
 
-- [领域事件](/zh-CN/手册/概念/领域事件/)
-- [流水线触发器](/zh-CN/手册/操作指南/流水线触发器/)
+- [设置流水线触发器](/zh-CN/手册/操作指南/流水线触发器/)
+- [流水线](/zh-CN/手册/概念/流水线/)
+- [流水线步骤](/zh-CN/手册/参考/流水线步骤/)
 - [通知](/zh-CN/手册/操作指南/通知/)

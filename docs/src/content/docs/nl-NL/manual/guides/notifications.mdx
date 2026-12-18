@@ -2,199 +2,127 @@
 title: Meldingen configureren
 description: Zet categorieën aan of uit, stel Quiet hours en een geluid in en zie welke meldingen je waar bereiken.
 slug: nl-NL/handleiding/gidsen/meldingen
-sourceHash: b1e5bb3b8a13bbbbd169916ab8e7cd7bdd403c1a
+sourceHash: 49082a4826edafe68a578d95263763aff91823d2
 ---
 
-Deze gids laat je zien hoe je meldingen configureert en wat elke instelling
-werkelijk bepaalt.
+Meldingen komen op drie plekken binnen:
 
-Meldingen komen binnen op twee oppervlakken. Het **meldingencentrum** — de bel in
-de titelbalk — leest een blijvende feed per werkruimte op de server. **OS-toasts**
-zijn een apart pad, alleen op de desktop, gevoed door live-frames die de server
-doorstuurt.
-
-:::note[De webbuild toont geen OS-meldingen]
-De toast-pipeline wordt alleen door de desktop-bootstrap opgebouwd. Op
-`app.usectrl.dev` zijn er geen OS-toasts, geen meldingsgeluiden en geen ambient
-banners — de bel en zijn geschiedenis werken nog wel, omdat ze de feed op de
-server lezen. De telefoonclient heeft helemaal geen meldingsoppervlak.
-:::
+- **Het meldingscentrum**, de bel, die de geschiedenis van elke werkruimte op de server bewaart. Het zit in de desktop- en webapps.
+- **Systeemmeldingen** met geluid, vanuit de desktopapp. De webapp op `app.usectrl.dev` toont er geen.
+- **Telefoonmeldingen**, vanuit de Remote-app zodra je ze aanzet (zie [Meldingen op je telefoon ontvangen](#meldingen-op-je-telefoon-ontvangen)).
 
 ## Categorieën aan- of uitzetten
 
 1. Ga naar **Instellingen → Jij → Meldingen**
 2. Laat **Meldingen inschakelen** aan staan
-3. Zet de categorieën aan die je wilt. Het zijn er precies zeventien:
+3. Zet onder **Gebeurtenissen** de categorieën aan die je wilt:
 
-| Categorie                  | Wordt geactiveerd wanneer                                                   |
-| -------------------------- | --------------------------------------------------------------------------- |
-| Agent voltooid             | Een agent heeft geantwoord in een run die jij hebt gestart, of de run is mislukt |
-| Agent wacht op je          | Een agent heeft je goedkeuring nodig, heeft je een vraag gesteld of staat stil op inloggegevens |
-| PR gepubliceerd            | Een agent heeft een PR gepubliceerd                                         |
-| PR samengevoegd            | Een PR is samengevoegd                                                      |
-| Nieuwe berichten           | Iemand heeft je in een ruimte vermeld                                       |
-| Vermeld in een pull request | De meldingspoll van GitHub zag dat je in een PR werd vermeld               |
-| Review aangevraagd         | Je review is daadwerkelijk aangevraagd voor een PR die geen concept is      |
-| Review verouderd           | Er zijn nieuwe commits geland op een pull request die je al hebt gereviewd  |
-| Klaar om te mergen         | Een pull request die jij hebt gemaakt is mergebaar geworden, of niet meer   |
-| Reviewbeslissingen         | Een reviewer heeft goedgekeurd, wijzigingen aangevraagd of een goedkeuring is vervallen |
-| Controles                  | CI is gefaald op een pull request die jij hebt gemaakt, of is hersteld      |
-| Reviewdraden               | Iemand heeft geantwoord in of een draad opgelost waarin je zit              |
-| Ticket toegewezen          | Een ticket is toegewezen                                                    |
-| Ticketstatus gewijzigd     | Een ticket is van status veranderd                                          |
-| Vergadering begint zo      | Een agenda-afspraak valt binnen je voorlooptijd                             |
-| Agenda losgekoppeld        | Het OAuth-token van een verbonden agenda is verlopen                        |
-| Omheining-updates          | Een omheining is overgenomen, teruggehaald of mislukt                       |
+| Groep | Categorie | Activeert wanneer |
+| ------------- | ------------------------- | -------------------------------------------------------------------------- |
+| Agents | Agent voltooid | Een agent heeft geantwoord in een run die jij hebt gestart, of de run is mislukt |
+| Agents | Agent heeft aandacht nodig | Een agent heeft je goedkeuring, een antwoord of werkende inloggegevens nodig, of het beleid blokkeert een actie |
+| Pull requests | PR gepubliceerd | Een agent heeft een PR gepubliceerd |
+| Pull requests | PR samengevoegd | Een PR is samengevoegd |
+| Pull requests | Vermeld in pull request | Je bent in een PR vermeld |
+| Pull requests | Review aangevraagd | Je review is aangevraagd op een PR die geen concept is |
+| Pull requests | Review verouderd | Er zijn nieuwe commits geland op een pull request die je al hebt gereviewd |
+| Pull requests | Klaar om te mergen | Een pull request die jij hebt gemaakt is mergebaar geworden, of is dat niet meer |
+| Pull requests | Reviewbeslissingen | Een reviewer heeft goedgekeurd, wijzigingen gevraagd of een goedkeuring laten vervallen |
+| Pull requests | Controles | CI is mislukt op een pull request die jij hebt gemaakt, of is hersteld |
+| Pull requests | Reviewdraden | Iemand heeft gereageerd in een draad waarin jij zit, of die opgelost |
+| Pull requests | Herinneringen voor pull requests | Een herinnering die je op een pull request hebt gezet, is verlopen |
+| Berichten | Nieuwe berichten | Iemand heeft je in een ruimte vermeld |
+| Tickets | Ticket toegewezen | Een ticket is toegewezen |
+| Tickets | Ticketstatus gewijzigd | Een ticket is van status veranderd |
+| Agenda | Vergadering begint zo | Een agenda-afspraak valt binnen je voorlooptijd |
+| Agenda | Agenda losgekoppeld | Een verbonden agenda-account moet opnieuw worden verbonden |
+| Machines | Omheiningsupdates | Een omheining is overgenomen, teruggevorderd of is mislukt |
 
-Alles buiten deze lijst kan niet worden gemeld of gefilterd — er is geen
-categorie "al het andere".
+Een doel of schema dat is beëindigd, telt als **Agent voltooid**. Een doel dat op je review wacht, een verbeteringsvoorstel, een pipeline-run die bij zijn kostenplafond is vastgehouden en het dagelijkse overzicht van wat op jou wacht, tellen als **Agent heeft aandacht nodig**. Elk bereikt de persoon die het doel, het schema of de run is begonnen.
 
-Langlopend werk gebruikt de eerste twee categorieën. Een doel dat is beëindigd en een schema dat is beëindigd, tellen als **Agent voltooid**; een doel dat op je review wacht, een verbeteringsvoorstel, een pipeline-run die bij zijn kostenplafond is vastgehouden en het dagelijkse overzicht van wat op jou wacht, tellen als **Agent wacht op je**. Elk bereikt de persoon die het aangaat: wie het doel, het schema of de run heeft gestart.
+Om pullrequest-meldingen van één repository te dempen, kies je **Deze repository dempen** bij een melding in de bel. Maak dat ongedaan onder **Gedempte repositories** op de instellingenpagina.
 
-**Agent wacht op je** wordt geactiveerd zodra het wachten begint: een openstaande goedkeuring (inclusief
-sandbox-uitvoeringsrechten en goedkeuringen van tools in Claude Code), een
-`ask_user`-vraag of een run die wordt vastgehouden omdat de inloggegevens ervan
-hem niet kunnen bedienen. De melding opent de ruimte waar je antwoordt en blijft
-stil zolang je al naar die ruimte kijkt.
+Deze voorkeuren volgen je naar elk apparaat waarop je je aanmeldt. Het volume blijft per apparaat.
 
-Op de desktop gedragen deze meldingen zich anders dan de rest:
+## Een agent beantwoorden vanuit de melding
+
+Op de desktop gedragen meldingen van **Agent heeft aandacht nodig** zich anders dan de rest:
 
 - **Ze zijn tijdgevoelig.** Op macOS kunnen ze door een Focus heen breken die
   tijdgevoelige meldingen van Control Center toestaat.
-- **Een goedkeuring kun je vanuit de melding beantwoorden.** **Goedkeuren** en
-  **Weigeren** sturen je antwoord zonder de app te openen. De server controleert
-  het op dezelfde manier als de kaart in de app. Wil je liever voor een tijdje
-  goedkeuren, open dan de kaart.
-- **Een onbeantwoord wachtmoment herinnert je eraan.** Als niemand antwoordt,
-  komt de melding 3, 10, 25 en 45 minuten na het begin van het wachten terug als
-  **Wacht nog steeds: …**. Elke herinnering vervangt de vorige melding in plaats
-  van er een toe te voegen. Herinneringen worden overgeslagen zolang een venster
-  van Control Center focus heeft, omdat de goedkeuringskaart en de bel dan al
-  voor je neus staan.
-- **Ze verdwijnt zodra het wachten voorbij is**, hoe er ook is geantwoord, zodat
-  je nooit op een knop drukt bij een verzoek dat al is afgehandeld.
-
-Deze voorkeuren volgen je gebruiker naar elk apparaat, dus een telefoon en een
-laptop blijven gelijk lopen. Het volume is de bewuste uitzondering en blijft per
-apparaat.
+- **Een goedkeuring kun je vanuit de melding beantwoorden.** **Goedkeuren** en **Weigeren** sturen je antwoord zonder de app te openen. Wil je liever voor een tijdje goedkeuren, open dan de kaart.
+- **Een onbeantwoord wachtmoment herinnert je eraan.** Als niemand antwoordt, komt de melding terug als **Wacht nog steeds: …** 3, 10, 25 en 45 minuten na het begin van het wachten, en vervangt ze de vorige melding. Herinneringen worden overgeslagen zolang een venster van Control Center focus heeft.
+- **Ze verdwijnt zodra het wachten voorbij is**, hoe er ook op is geantwoord.
 
 ## Quiet hours instellen
 
-1. Zet op dezelfde pagina **Quiet hours** aan
-2. Typ een begin- en eindtijd in `HH:MM` (het standaardvenster is 22:00–08:00)
+1. Zet onder **Schema** **Quiet hours** aan
+2. Typ een begin- en een eindtijd in 24-uursnotatie (het standaardvenster is 22:00–08:00)
 
-Tijdens Quiet hours worden niet-dringende meldingen verworpen — ze worden niet in
-de wachtrij gezet en later opnieuw afgespeeld.
+Tijdens Quiet hours worden niet-dringende meldingen verworpen en niet bewaard om later af te spelen.
 
-Twee categorieën zijn **dringend** en komen altijd aan; ze omzeilen Quiet hours
-_en_ de focusmodus: **Vergadering begint zo** en **PR gepubliceerd**. Een
-vergaderingsmelding die je pas achteraf ziet, is waardeloos — dat is precies de
-reden.
-
-## Een geluid kiezen
-
-1. Scroll naar **Meldingsgeluid**
-2. Kies een van de elf meegeleverde geluiden, of **Geen**
-3. Druk op de knop **Testen** om het te horen en stel het volume in met de schuifregelaar
-
-De app speelt het geluid zelf af; de OS-melding wordt stil afgeleverd, zodat je
-het nooit twee keer hoort.
+Twee categorieën zijn **dringend** en komen altijd aan; ze omzeilen Quiet hours _en_ de focusmodus: **Vergadering begint zo** en **PR gepubliceerd**.
 
 ## De voorlooptijd voor vergaderingen instellen
 
-1. Scroll naar **Voorlooptijd melding**
-2. Kies **5**, **10**, **15** of **30** minuten
+Kies onder **Schema** een **Voorlooptijd melding** van 5, 10, 15 of 30 minuten (standaard 5). Dat bepaalt hoe ver vóór een agenda-afspraak **Vergadering begint zo** afgaat.
 
-Dat is hoeveel voor een agenda-afspraak de melding **Vergadering begint zo**
-wordt geactiveerd. De standaard is 5 minuten.
+## Een geluid kiezen
+
+1. Kies onder **Geluid** een **Meldingsgeluid**, of **Geen**
+2. Druk op **Testen** om het te horen en stel het **Volume** in.
 
 ## Weten wanneer een melding wordt onderdrukt
 
-Een melding wordt stil verworpen wanneer een van deze dingen waar is:
+Een systeemmelding wordt verworpen wanneer een van deze dingen waar is:
 
 - Meldingen staan globaal uit, of de categorie staat uit
-- Je bent al op de route waarheen ze je zou brengen — en, bij een bericht, al in
-  die ruimte
+- Een venster van Control Center heeft focus en je bent al op de pagina waarheen de melding je zou brengen (bij een bericht: al in die ruimte)
 - Er loopt een focussessie met **Meldingen blokkeren** aan en de categorie is
   niet dringend
 - Quiet hours zijn actief en de categorie is niet dringend
 
-Die controles gelden voor OS-toasts. De blijvende bel legt de gebeurtenis wel
-vast.
+De bel registreert de gebeurtenis nog steeds.
 
-Sommige meldingen zijn **stil**: de server markeert ze zodat ze in de bel verschijnen zonder toast, geluid of luide telefoonpush. Een schema dat eindigde en een doel dat eindigde zijn stil. Een doel dat op je review wacht, is dat niet.
+Sommige meldingen zijn **stil**: ze bereiken de bel zonder systeemmelding, geluid of luide telefoonmelding. Een schema dat is beëindigd en een doel dat is beëindigd, zijn stil. Een doel dat op je review wacht, is dat niet.
 
-Er zijn nog twee onderdrukkingen verder stroomopwaarts, in wat de server
-verstuurt:
+De server bepaalt ook of iemand wordt geïnformeerd:
 
 - Een bericht van een andere **mens** waarin je niet wordt vermeld, wordt nooit
   een melding
 - In een gedeelde ruimte krijgt alleen wie de run heeft gestart een melding van
   het antwoord van een agent, niet elk lid
-- Ruimtes van agent tot agent staan gedempt in de zijbalk, dus ze verhogen nooit
-  de ongelezen-badge van een mens
-
-Binnen een ruimte is er geen stille hoek: elk gesprek geeft evenveel meldingen, draden inbegrepen. De leesstatus wordt per gesprek bijgehouden, en een ruimte is ongelezen zolang een van haar gesprekken dat is.
+- Een run die een schema of watch is gestart en zonder problemen eindigt, stuurt niets, tenzij hij iemand noemt
 
 ## Het meldingencentrum lezen en wissen
 
-1. Klik op de bel in de titelbalk
+Klik op de bel in de titelbalk. Als je hem opent, worden **niet** alle meldingen als gelezen gemarkeerd: gebruik **Alles als gelezen markeren**, of het menu bij één item (**Markeren als gelezen**, **Markeren als ongelezen**, **Verwijderen**, **Deze repository dempen**). **Alles wissen** verbergt alles wat nu in de lijst staat. De leesstatus volgt je over apparaten heen.
 
-De popover toont recente activiteit en geeft elk item een deep link naar waar het
-over gaat. Als je hem opent, wordt **niet** alles als gelezen gemarkeerd —
-gebruik **Alles als gelezen markeren** in de kopregel, of markeer één rij. De
-leesstatus volgt je gebruiker over alle apparaten.
+Elke werkruimte bewaart zijn nieuwste 200 meldingen; oudere verdwijnen, ongeacht de leesstatus.
 
-:::note[Alles wissen is een watermerk, geen verwijdering]
-**Alles wissen** zet een watermerk per gebruiker dat alles wat ouder is verbergt;
-de rijen blijven staan. Daarnaast bewaart elke werkruimte alleen zijn nieuwste
-**200** feedrijen, die worden opgeschoond zodra er nieuwe binnenkomen, terwijl de
-bel zich abonneert op de nieuwste **50** en de popover daarvan maximaal **15**
-toont. Geschiedenis daarbuiten is weg, ongeacht de leesstatus.
-:::
+## Meldingen op je telefoon ontvangen
+
+De Remote-app op een [gekoppelde telefoon](/nl-NL/handleiding/gidsen/apparaat-koppelen/) levert meldingen ook af als hij gesloten is, zodra je **Achtergrondmeldingen** aanzet. Zie [Meldingen aanzetten](/nl-NL/handleiding/gidsen/gebruik-op-telefoon/#meldingen-aanzetten).
 
 ## Problemen oplossen
 
 ### Geen OS-meldingen op macOS
 
-De toestemming wordt bij het starten van de app native aangevraagd. Heb je die
-geweigerd, schakel Control Center dan weer in onder Systeeminstellingen →
-Meldingen; er is geen melding in de app die dat opnieuw aanvraagt.
+Control Center vraagt om toestemming wanneer de app start. Heb je die geweigerd, zet hem dan weer aan onder Systeeminstellingen → Meldingen.
 
 ### Ik mis steeds goedkeuringsmeldingen op macOS
 
-macOS toont de meldingen van Control Center standaard als banners, en een banner
-verdwijnt na een paar seconden. Wil je ze op het scherm houden tot je iets doet,
-stel de meldingsstijl van Control Center dan in op **Blijvend** onder
-Systeeminstellingen → Meldingen. Een onbeantwoorde goedkeuring komt ook terug
-als herinnering (zie
-[Categorieën aan- of uitzetten](#categorieën-aan--of-uitzetten)).
-
-### Niets komt aan in de webbuild
-
-Verwacht — de webbuild heeft geen pipeline voor OS-meldingen. Gebruik de bel.
-
-### De badge van de bel staat op nul, maar er is duidelijk nieuwe activiteit
-
-Zolang de stroom leesmarkeringen na het verbinden nog niet is opgelost, worden
-items als gelezen weergegeven om te voorkomen dat een badge even oplicht en dan
-weer leeg is. Het stabiliseert zodra de markering is geladen.
+macOS toont de meldingen van Control Center als banners, en een banner verdwijnt na een paar seconden. Wil je ze op het scherm houden tot je iets doet, stel de meldingsstijl van Control Center dan in op **Blijvend** onder Systeeminstellingen → Meldingen.
 
 ### De run van een agent is afgerond, maar ik heb geen melding gekregen
 
-Controleer of je niet al in de ruimte was waar het gebeurde — een actieve route
-onderdrukt zijn eigen OS-toast. In een gedeelde ruimte krijgt degene die een run
-heeft gestart de melding, niet jij. Een beurt die eindigde zonder antwoord en
-zonder fout, stuurt niets.
-
-Een run die een schema of bewaking heeft gestart en die zonder problemen eindigt, stuurt niets tenzij die iemand vermeldt. Een afgerond doel of een beëindigd schema gaat naar de bel zonder toast.
+Controleer of je niet al in de ruimte was waar het gebeurde. In een gedeelde ruimte krijgt degene die een run heeft gestart die melding, niet jij. Een beurt die eindigde zonder antwoord en zonder fout, stuurt niets.
 
 ## Gerelateerde gidsen
 
 - [Focusmodus en klanklandschappen gebruiken](/nl-NL/handleiding/gidsen/focusmodus/)
 - [Je postvak in triëren](/nl-NL/handleiding/gidsen/postvak-in-trieren/)
 - [Je nieuwsfeed samenstellen](/nl-NL/handleiding/gidsen/nieuwsfeed/)
-
-## Gerelateerde concepten
-
-- [Domeingebeurtenissen](/nl-NL/handleiding/concepten/domeingebeurtenissen/)
+- [De app in de menubalk houden](/nl-NL/handleiding/gidsen/desktop-app/)
+- [Control Center op je telefoon gebruiken](/nl-NL/handleiding/gidsen/gebruik-op-telefoon/)
+- [Personaliseer de app](/nl-NL/handleiding/gidsen/personaliseren/)

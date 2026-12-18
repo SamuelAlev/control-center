@@ -2,93 +2,52 @@
 title: Gjennomgå og slå sammen en PR
 description: Åpne PR-arbeidsflaten, les diffen, legg igjen kommentarer i linjen, send inn en gjennomgang og slå sammen.
 slug: nb-NO/handbok/slik-gjor-du/gjennomga-og-sla-sammen-pr
-sourceHash: 82ef6685ad6cd93eff18902346ba77abd8292299
+sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
 ---
-
-Denne guiden viser deg hvordan du gjennomgår og slår sammen en pull request.
 
 ## Åpne PR-arbeidsflaten
 
 1. Gå til **Pull requests** i sidestolpen
 2. Velg en PR fra listen
 
-En PR åpnes som en arbeidsflate med faner, ikke som en enkelt side. Fem faner er
-åpne som standard, i denne rekkefølgen: **Oversikt**, **Diff**, **Kildekontroll**,
-**Chat** og **Handlinger** (CI-sjekker gruppert etter arbeidsflyt). **Gjennomgang**
-— fremdriften til gjennomgangspipelinen, deretter artefakten den publiserte med
-funnlisten sin — er bevisst ikke blant dem: en PR har ingen gjennomgang før noen
-ber om en, så **Spør AI** åpner den. En terminal, en redigerer for enkeltfiler, en
-innebygd code-server og en nettleser i appen åpnes ved behov; faner for
-forhåndsvisning av distribusjon settes inn automatisk når en forhåndsvisnings-URL
-oppdages på PR-en. Fanoppsettet ditt huskes per PR.
+Listen grupperer åpne pull requests etter repositorium: velg ett i raden til venstre, og snevr inn listen med filterknappen og **Visningsvalg**.
 
-Den innebygde code-serveren tilbys bare serverens eier, fordi den kjører på serveren som serverens egen bruker. En økt tilhører enheten og personen som åpnet den, åpnes med VS Codes arbeidsområdetillit på (VS Code spør før en mappe stoles på) og kjører ingen oppgaver automatisk. Alle andre beholder redigereren for enkeltfiler og filvisningene.
+For å handle på flere pull requests samtidig, kryss av radene deres (boksen i kolonneoverskriften for et repository krysser av for alle) og velg en handling i verktøylinjen som vises: **Lukk**, **Tildel til…** eller **Be om gjennomgang…**. På GitHub grupperer **Opprett stabel** to eller flere pull requests fra samme repository der grenene henger sammen, hver basert på den foregående.
 
-Fanen Oversikt har PR-ens metadata (forfatter, gren, etiketter, tildelte,
-reaksjoner, commits, sjekkstatus) og handlingsraden: oppdater, **Gjennomgang**,
-**Slå sammen**, en knapp oppkalt etter editoren din (for eksempel **Open in VS Code**) og en overflytsmeny ⋯.
-
-Redigeringsknappen starter en native redigerer på **serverens** egen skjerm, som serverens bruker og utenfor enhver sandkasse, så den tilbys bare [serverens eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier). På et skrivebord som er vert for sin egen server, er det personen ved pulten. Det samme gjelder å åpne et samtales worktree i en redigerer. Alle andre bruker de innebygde redigeringsvisningene. Selv for eieren åpnes en pull request bare fra et repo koblet til arbeidsområdet.
+Du ser en pull request bare når din egen innlogging hos forge kan lese repositoriet; se [Kode følger forgen](/nb-NO/handbok/konsepter/autorisasjon/#kode-følger-plattformen).
 
 ### Åpne en PR fra stabelen til et område
 
-Seksjonen **Generelt → Pull requests** i området grupperer tilknyttede PR-er og
-PR-er som samsvarer på gren, etter repo. Når basisgrenen til én PR er head-grenen
-til den forrige, vises de i en stabel som kan klappes sammen. Overskriften
-identifiserer PR-en nederst, målgrenen og antallet; nummererte rader går fra
-PR-en nederst (1) og opp mot tippen. Tallene beskriver
-avhengighetsrekkefølgen, ikke hvor klar PR-en er for sammenslåing.
+Et områdes **Kildekontroll**-panel lister dets koblede PR-er og branch-matchede PR-er under **Pull requests**, gruppert etter repositorium. Når basisgrenen til én PR er head-grenen til den forrige, vises de i en sammenleggbar stabel, nummerert fra PR-en nederst (1) og opp mot toppen. **Publiser stabelen** vises der når minst én del ikke har en PR ennå.
 
-Hver rad viser tittelen, PR-nummeret og tilstanden. Hold musen over eller sett
-fokus på en rad for å lese hele tittelen og grennavnene; klikk eller trykk Enter
-for å åpne PR-arbeidsflaten. Sett fokus på overskriften til en stabel og trykk
-Enter eller Mellomrom for å klappe den sammen eller utvide den. PR-er uten
-tilknytning holdes atskilt, og ufullstendige eller tvetydige grenkoblinger vises
-ikke som en ordnet stabel.
+For å bygge en stabel selv, committer du den nåværende delen, åpner grenmenyen på repositoryets overskrift i **Kildekontroll** og velger **Start neste del**. Den nye grenen starter ved den siste committen din, og senere committer havner bare på den. Den samme menyen viser delene under **Stabel** for å bytte mellom dem; committ eller forkast endringene dine først. **Publiser stabelen**, under `+` ved **Pull requests**, pusher alle delene og åpner en utkast-pull request for hver del som ikke har en, hver basert på delen under den.
 
-I PR-ens topptekst åpner stabelmerket (et lagikon med antall pull requests i stabelen)
-**Stablede pull requests**, en velger over stabelens publiserte deler, nederst først. Hver oppføring viser PR-nummeret, delnavnet og
-posisjonen; delen som er sjekket ut, er merket. Velg en oppføring for å åpne
-PR-arbeidsflaten til den. **Publiser stabelen** vises bare når PR-oppdagelsen er
-ferdig og minst én del ikke har noen PR. Dette gjelder også grenmenyen. PR-er som
-er opprettet utenfor Control Center, regnes også som publiserte. Delvis
-publiserte stabler tilbyr begge handlingene; arbeid på en enkelt gren beholder de
-individuelle handlingene for å opprette/vise PR.
+I PR-ens topptekst åpner stabelmerket (et lagikon med antall pull requests i stabelen) **Stablede pull requests**, en velger for stabelens publiserte deler, nederst først.
 
 ### Commit og push fra Kildekontroll
 
-En commit du lager i panelet **Kildekontroll**, er din: du er dens forfatter og committer, under adressen kodeverten har verifisert for innloggingen din. Når du har laget en signeringsnøkkel under **Verifiserte commits** i **Innstillinger** → **Deg** → **Commits**, signerer serveren den med din egen signeringsnøkkel før den pushes. En push bærer din egen innlogging, avgrenset til det ene repoet.
+Commits skrives av deg, og signeres hvis du har satt opp en signeringsnøkkel under **Innstillinger → Deg → Commits** (se [Sett opp commit-kreditering og signering](/nb-NO/handbok/slik-gjor-du/github-integrasjon/#sett-opp-commit-kreditering-og-signering)).
 
-Serveren kjører Git på sin egen maskin, i et tre som en agent eller en pull request kan endre, så den kjører ingen av programmene et repo kan velge:
-
-- Commits hopper over repoets Git-hooks, slik `git commit --no-verify` gjør. En pre-commit-hook, en commit-msg-hook eller en pre-push-hook kjører ikke
-- Credential helpers, redigerere, eksterne diff-verktøy og signeringsprogrammer som repoet konfigurerer, ignoreres
-
-Kjør kontrollene dine selv før du committer, eller i CI.
+Commits som gjøres her hopper over repositoriets Git-hooks. Kjør kontrollene selv eller i CI.
 
 Å endre koden krever [skrivetilgang](/nb-NO/handbok/konsepter/autorisasjon/#endring-av-kode-krever-skrivetilgang) på repoet: å lagre eller tilbakestille filer i editoren, **Hent siste PR-committer**, committe og pushe, publisere en gren, og stabelhandlingene som kutter, sjekker ut eller publiserer en del. Med bare lese- eller gjennomgangstilgang ser du filene og differene, og disse handlingene svarer "Du kan lese dette arkivet, men ikke endre det. En arbeidsområdeadministrator kan gi skrivetilgang."
 
-**Hent siste PR-committer** henter gjennomgangs-worktreet opp til pull requestens nyeste commits. Den henter med din egen GitHub-innlogging, og ber deg logge inn når du ikke har en. Commit eller forkast endringene dine først: et worktree med ucommittede endringer synkroniseres ikke.
+**Hent siste PR-committer** henter gjennomgangs-worktreet opp til pull requestens nyeste commits. Commit eller forkast endringene dine først: et worktree med ucommittede endringer synkroniseres ikke.
+
+### Åpne en ny pull request
+
+**Ny PR** i listen over pull requests, eller **Opprett pull request** under `+` ved **Pull requests** i et områdes **Kildekontroll**-panel, åpner et skjema. Velg basis- og sammenligningsgrenene, skriv en tittel og beskrivelse, og klikk **Opprett pull request** eller **Opprett som utkast**. Fra et område sammenligner det områdets gren; publiser grenen først hvis forgen ikke har sett den. Kildekontroll tilbyr den bare for et repositorium på en forge der grenen har endringer eller commits foran basen, og som ikke har en pull request ennå.
 
 ## Les diffen
 
 Åpne **Diff**-fanen for å se hele PR-diffen på én gang, med filtreet for å hoppe
 mellom filer.
 
-- Innstillingsknappen i diff-verktøylinjen veksler mellom **Delt** (side ved side)
-  og **Samlet** visning og slår linjebryting og ligaturer i kodefonten av og på.
-- Hunk-overskriftene `@@` er erstattet av **Show N lines** / **Show end of file**,
-  som fletter inn den omkringliggende konteksten når du klikker.
 - Trykk `j` / `k` for å gå mellom filer, `c` for å klappe sammen eller utvide filen
   som har fokus, `t` for å sette sidepanelet tilbake til filtreet, og `⌘F` for å
   søke i hele diffen (`Enter` / `Shift+Enter` går gjennom treffene).
-- Trykk `v` for å merke filen som har fokus som sett, og markøren går videre til
-  neste fil. På GitHub lagres tilstanden «sett» hos forgen, så den følger deg
-  mellom klienter; GitLab og Bitbucket har ingen slik API, så der huskes den bare
-  på denne enheten.
-
-Når du drar med musen i kodeområdet, markerer du tekst ned til nøyaktig riktig
-kolonne, og `⌘C` kopierer rå kildekode i stedet for de tegnede diff-markørene.
+- Trykk `v` for å merke den fokuserte filen som sett, og markøren går videre til neste fil.
+- På GitHub markerer et skjold filene du eier gjennom repositoriets `CODEOWNERS`, etter ditt innloggingsnavn eller et av teamene dine. Filtermenyen i filtreet snevrer det inn til **Bare filer der jeg er code owner**.
 
 ## Legg igjen kommentarer i linjen
 
@@ -97,96 +56,48 @@ kolonne, og `⌘C` kopierer rå kildekode i stedet for de tegnede diff-markøren
 2. Skriv tilbakemeldingen din i Markdown
 3. Send inn
 
-På GitHub og GitLab tilbyr kommentarfeltet to måter å sende inn på: **Legg til
-enkeltkommentar** publiserer med en gang, og **Start en gjennomgang** / **Legg til
-i gjennomgang** setter kommentaren i kø til en ventende gjennomgang som sendes ut
-med **Godkjenn**, **Be om endringer** eller **Kommentar**. Bitbucket har ingen
-samling av ventende gjennomganger, så der publiseres hver innsending med en gang.
-En umiddelbar publisering viser en ventende tilstand til forgen bekrefter den, og
-går så over til synkronisert. Hvis publiseringen mislykkes, merkes tråden med
-feilen og tilbyr et nytt forsøk.
+På GitHub og GitLab tilbyr kommentarfeltet to måter å sende inn på: **Legg til enkeltkommentar** publiserer med en gang, og **Start en gjennomgang** / **Legg til i gjennomgang** setter kommentaren i kø til en ventende gjennomgang som sendes ut med **Godkjenn**, **Be om endringer** eller **Kommentar**. Bitbucket har ingen samling av ventende gjennomganger, så der publiseres hver innsending med en gang.
 
-Bare selve _teksten_ i gjennomgangen er et utkast: den lagres på serversiden mot
-(eier, repo, PR-nummer) et øyeblikk etter at du slutter å skrive, så den overlever
-en omlasting og følger deg mellom skrivebords- og nettklienten.
+For å kommentere PR-en som helhet bruker du feltet **Skriv en kommentar…** under Oversikt-tidslinjen.
 
 ## Send inn en gjennomgang
 
-1. Trykk **Gjennomgang** i handlingsraden i Oversikt (den er skjult på dine egne
-   PR-er og på en lukket eller sammenslått PR)
-2. Skriv gjennomgangsteksten. Du kan legge ved et bilde, sette inn et emoji eller
-   en GIF og veksle mellom skriv og forhåndsvisning
+1. Trykk **Gjennomgang** i PR-raden (den er skjult på dine egne PR-er og på en lukket eller sammenslått PR)
+2. Skriv gjennomgangsteksten
 3. Trykk **Be om endringer**, **Kommentar** eller **Godkjenn**
 
-Vedtaket _er_ knappen — det finnes ingen egen vedtaksvelger. Etter **Godkjenn**
-eller **Be om endringer** bytter knappen etikett til **Godkjent** eller **Ba om
-endringer**, og utkastteksten tømmes. Et **Kommentar**-vedtak lar knappen stå med
-etiketten **Gjennomgang**.
+For å godkjenne uten tekst bruker du **Godkjenn** på din egen rad under **Reviewere**.
 
 :::caution[Innsending kan ikke angres]
-`pr_review.submitReview` publiserer til forgen og havner aldri i angrestabelen.
-Du kan ikke trekke tilbake en innsending fra Control Center.
+En innsendt gjennomgang publiseres til forgen. Det finnes ingen «angre innsending» i Control Center.
 :::
 
 ## Slå sammen
 
-Knappen **Slå sammen** vises når du har skrivetilgang, og PR-en er åpen og ikke et
-utkast. Fargen er et signal om hvor klar PR-en er, utledet fra påkrevde
-godkjenninger og sjekkstatus (klar / venter / blokkert) — det er bare veiledende.
-Knappen deaktiveres aldri av gjennomgangsstatus; det er forgenens egen
-grenbeskyttelse som håndhever reglene.
+**Slå sammen**-knappen vises når du har skrivetilgang og PR-en er åpen og ikke et utkast. Den står **Løs konflikter** når grenen er i konflikt med basen, og **Ignorer regler og slå sammen** når PR-en ikke oppfyller grenreglene. Forgen avgjør om kontoen din kan ignorere dem.
 
 1. Trykk **Slå sammen** for å åpne sammenslåingspanelet
 2. Velg en flettemetode: **squash**, **merge-commit** eller **rebase** (squash er
    standard). Bitbucket har ingen ekte rebase-sammenslåing, så rebase tilordnes
    fast-forward-strategien deres og mislykkes på en divergert gren
-3. For squash og merge-commit redigerer du den forhåndsutfylte commit-tittelen og
-   commit-beskrivelsen. Rebase tar ingen av dem og skjuler begge feltene
-4. Les varselpanelet — det navngir mislykkede sjekker og ventende gjennomganger,
-   men blokkerer deg ikke
+3. For squash og merge-commit redigerer du den forhåndsutfylte commit-tittelen og commit-beskrivelsen
+4. Les advarslene, for eksempel mislykkede sjekker eller ventende gjennomganger. De blokkerer deg ikke.
 5. Trykk sammenslåingsknappen i panelet for å bekrefte
 
-Sammenslåing kan ikke angres: den dytter commits til forgen, så den får et
-bekreftelsessteg i stedet for en angreoppføring. Etterpå ugyldiggjøres cachen til
-PR-en, statusen går over til **Sammenslått**, og en
-`PullRequestStatusChanged`-hendelse utløses med status `merged`. Den hendelsen
-frigjør det kortvarige worktreet som redigeringsknappen åpnet, og starter to
-forhåndsdefinerte pipelines: **Stale repository cleanup**, som fjerner PR-ens
-foreldede worktreer og samtalemapper, og **Release notes**, som utarbeider et
-changelog-innlegg.
+Sammenslåing er irreversibel og kan ikke angres.
 
-:::note[Gjennomgangsområdet til PR-en arkiveres ikke automatisk]
-Automatisk arkivering av samtalene i gjennomgangsområdet er koblet til en egen
-`PrMerged`-domenehendelse som ingenting i produktet utløser i dag, så området står
-slik du forlot det etter en sammenslåing. Den daglige oppryddingskjøringen henter
-likevel tilbake worktreet. Slett området selv hvis du vil ha det ut av sidestolpen.
-:::
+Når grenen er i konflikt, viser panelet i stedet de konfliktende filene, og **Be KI løse konfliktene** overlater dem til en agent i PR-ens chat.
+
+## Handle mislykkede sjekker
+
+**Kjør på nytt** starter en mislykket eller avbrutt GitHub Actions-jobb for den nyeste commiten på nytt. Det krever skrivetilgang til repositoryet og en GitHub-app med lese- og skrivetilgang til Actions. **Fiks alle med agent** skriver en forespørsel om hver feilende sjekk inn i PR-ens skrivefelt, slik at du kan sende den.
 
 ## Gi PR-en til reviewer-agenter
 
-Overflytsmenyen ⋯ på fanen Oversikt har **Spør AI**, som starter den
-forhåndsdefinerte `pr_review`-pipelinen for denne PR-en. Elementet vises bare mens
-PR-en er åpen. Se
-[Bruk AI-drevet gjennomgang](/nb-NO/handbok/slik-gjor-du/ai-gjennomgang/) for hva
-pipelinen gjør og hvordan du publiserer funnene, og
-[Gjennomgangsberegning](/nb-NO/handbok/slik-gjor-du/gjennomgangsberegning/) for den
-deterministiske modellen med kohorter og akser.
-
-## Gjennomgå en ekstern PR
-
-Control Center importerer også PR-er som mennesker utenfor appen har åpnet.
-Gjennomgangsflyten ovenfor er identisk. Eksterne PR-er oppdages av
-PR-pollingtjenesten.
-
-## Feilsøking
-
-### Pre-commit-hooken min kjørte ikke
-
-Commits laget i appens panel **Kildekontroll** hopper over repoets Git-hooks, slik `git commit --no-verify` gjør. Serveren kjører Git på sin egen maskin, i et tre som agenter og pull requests kan endre, så den kjører aldri et program repoet velger. Kjør hookens kontroller selv, eller stol på CI.
+**Spør AI** i PR-ens meny starter en AI-gjennomgang av en åpen PR på det gjennomgangsnivået du velger. Se [Bruk AI-drevet gjennomgang](/nb-NO/handbok/slik-gjor-du/ai-gjennomgang/) for hva gjennomgangen gjør og hvordan du publiserer funnene.
 
 ## Relaterte guider
 
 - [Bruk AI-drevet gjennomgang](/nb-NO/handbok/slik-gjor-du/ai-gjennomgang/)
 - [Send ut reviewer-agenter](/nb-NO/handbok/slik-gjor-du/send-ut-reviewer-agenter/)
-- [Gjennomgangsberegning (kohorter og akser)](/nb-NO/handbok/slik-gjor-du/gjennomgangsberegning/)
 - [Koble til en kodevert](/nb-NO/handbok/slik-gjor-du/koble-til-kodevert/)

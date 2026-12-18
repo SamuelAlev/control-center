@@ -26,12 +26,6 @@ List<CcMenuItem> buildPrMenuItems(
           label: l10n.prMenuOpenIn,
           icon: AppIcons.code,
           children: [
-            CcMenuItem(
-              label: l10n.commentCopyPrompt,
-              icon: AppIcons.sparkles,
-              onSelected: () => a.copy(a.reviewPrompt),
-            ),
-            CcMenuItem.section(l10n.prMenuEditors),
             for (final e in g.editors)
               CcMenuItem(
                 label: e.displayName,

@@ -2,121 +2,41 @@
 title: Ligar um fornecedor OpenID Connect
 description: Ligue qualquer emissor OIDC — Pocket ID, Keycloak, Auth0, Zitadel — ao início de sessão do Control Center.
 slug: pt-PT/manual/guias/sso-oidc
-sourceHash: 7136bc6a64e5a53d8e542a25bdef7e90ec0ced00
+sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Utilize este guia quando o seu fornecedor de identidade fala **OpenID
-Connect** em vez de SAML. Qualquer emissor certificado para OIDC funciona —
-Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace e afins seguem todos
-os mesmos passos; só difere o local onde o seu fornecedor mostra os valores.
+Qualquer emissor certificado OIDC funciona: Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace e outros seguem os mesmos passos.
 
 ## Pré-requisitos
 
-- um fornecedor OIDC onde possa criar um cliente — anote o **ID de cliente**
-  e a **URL do emissor** (a base sob a qual vive o documento
-  `.well-known/openid-configuration`), mais o **segredo do cliente** quando
-  o cliente é do tipo confidencial (os clientes públicos com PKCE não têm
-  nenhum),
-- um servidor do Control Center que administre (o **proprietário do
-  servidor**).
+- Um fornecedor OIDC onde possa criar um cliente. Anote o **ID de cliente** e a **URL do emissor** (a base sob a qual vive o documento `.well-known/openid-configuration`), mais o **segredo do cliente** se for um cliente confidencial. Um cliente público com PKCE não precisa de nenhum; alguns fornecedores lhe chamam «SPA» ou «nativo».
+- A URL do emissor tem de ser **https** (`http` apenas para `localhost`, `127.0.0.1` ou `::1`)
+- Você é o **proprietário do servidor**
 
 ## Passos
 
 1. Abra **Definições → Servidor → Início de sessão único** e mude para
    **OpenID Connect**.
-2. Preencha a **URL do emissor**, o **ID de cliente** e o **Segredo do
-   cliente (opcional)** quando o fornecedor tiver emitido um. O Control
-   Center descobre os endpoints a partir do documento de descoberta padrão
-   do emissor — sem configuração por fornecedor.
-3. No fornecedor, registe o redirecionamento
-   `https://<your-server>/oidc/callback` nesse cliente.
+2. Preencha a **URL do emissor** e o **ID de cliente**, e o **Segredo do cliente (opcional)** quando o fornecedor tiver emitido um.
+3. No fornecedor, registe o redirecionamento `https://<your-server>/oidc/callback` nesse cliente, e permita os âmbitos `openid profile email`.
 4. Se os seus grupos estiverem sob um claim diferente de `groups`, defina o
    nome do **Claim de grupos**; mapeie grupos para funções se quiser (o SSO
    nunca pode conceder a função de proprietário).
-5. Escolha a política de associação (adicionar automaticamente a todos os
-   espaços de trabalho, ou exigir convites por espaço de trabalho), ative
-   **Usar OpenID Connect para entrar** e prima **Guardar ligação**.
-6. Prima **Testar ligação** — o servidor vai buscar o documento de
-   descoberta do emissor e confirma os seus endpoints, por isso uma
-   notificação verde significa que tudo funciona exceto a ida e volta pelo
-   navegador. Para verificar também o registo do cliente, use o
-   [verificador abaixo](#verifique-a-sua-configuração-nesta-página).
-7. Inicie sessão: o ecrã de ligação web mostra **Entrar com
-   OpenID Connect**, ou abra `https://<your-server>/oidc/login`
-   diretamente.
+5. Se as pessoas já tiverem contas neste servidor, confirme primeiro os respetivos endereços: veja [Como os inícios de sessão correspondem a contas existentes](#como-os-inícios-de-sessão-correspondem-a-contas-existentes).
+6. Escolha a política de associação (**Adicionar utilizadores a todos os espaços na primeira sessão**, ou exigir convites por espaço de trabalho), ative **Usar OpenID Connect para entrar** e prima **Guardar ligação**.
+7. Prima **Testar ligação**. Verifica o documento de descoberta do emissor, tudo o que existe antes da ida e volta pelo navegador. Para verificar também o registo do cliente, use o [verificador abaixo](#verifique-a-sua-configuração-nesta-página).
+8. Inicie sessão: o ecrã de ligação web mostra **Entrar com OpenID Connect**, ou abra `https://<your-server>/oidc/login` diretamente.
+9. Opcional: para tornar o SSO a única forma de entrar, desative **Permitir emparelhamento manual (códigos de convite e chaves de emparelhamento)** no cartão **Emparelhamento manual**. O servidor recusa enquanto nenhuma ligação SSO estiver ativa.
 
-Os claims (email, name, groups) são lidos pelo seu servidor a partir do
-endpoint de token do emissor através de TLS — o navegador nunca os fornece,
-pelo que não há qualquer verificação local da assinatura do JWT. Deve
-permitir-se que o cliente peça o scope `openid profile email`, que é
-exatamente o que o Control Center pede.
-
-Como esse canal TLS é a única coisa que autentica os claims, a URL do
-emissor tem de ser **https** — um emissor em texto simples permitiria a
-qualquer atacante no caminho forjar identidades em massa. `http` só é aceite
-para emissores de loopback (`localhost`, `127.0.0.1`, `::1`), para
-desenvolvimento local.
-
-:::note[Cliente público ou cliente confidencial?]
-A forma predefinida — e recomendada — é um **cliente público** com o fluxo
-de código de autorização e **PKCE** (RFC 7636): o verificador de código de
-uso único que o servidor guarda substitui o segredo e a troca de token fica
-associada ao pedido de autorização que a iniciou. Não há segredo para
-divulgar e um código de autorização roubado é inútil sem o verificador.
-Alguns fornecedores chamam a este tipo de cliente "SPA" ou "native" quando
-o cria.
-
-Se, em vez disso, o seu fornecedor emitiu um cliente **confidencial**, ou
-marque o cliente como público no fornecedor (o PKCE mantém-se ativo de
-qualquer forma), ou cole o segredo do cliente no campo **Segredo do cliente
-(opcional)** da ligação. O segredo é guardado no ficheiro de segredos 0600
-do servidor (nunca na base de dados), enviado para o endpoint de token como
-`client_secret_post` e nunca devolvido por RPC; deixar o campo em branco ao
-guardar mantém o segredo armazenado. Quando um início de sessão falha na
-troca de token, o registo do servidor indica o próprio erro do fornecedor
-(`invalid_client` significa quase sempre que o segredo está em falta ou
-errado).
-:::
-
-:::note[Alcançabilidade]
-O início de sessão em si é mediado pelo navegador: o emissor apenas
-redireciona o navegador do utilizador de volta para `/oidc/callback` e o seu
-servidor faz uma chamada HTTPS de saída para o endpoint de token — não é
-necessária nenhuma ligação de entrada vinda do emissor, pelo que um servidor
-atrás de NAT funciona desde que os navegadores dos utilizadores o consigam
-alcançar (LAN, VPN, Tailscale ou um túnel). **O provisionamento SCIM é a
-exceção**: o IdP chama o seu servidor diretamente, o que exige um túnel ou
-um URL público — consulte
-[provisionar utilizadores com SCIM](/pt-PT/manual/guias/sso-scim).
-:::
+Os navegadores dos utilizadores têm de conseguir alcançar o servidor; o emissor nunca o chama. [O provisionamento SCIM](/pt-PT/manual/guias/sso-scim/) é a exceção.
 
 ## Como os inícios de sessão correspondem a contas existentes
 
-Um início de sessão através do fornecedor de identidade encontra a sua conta por esta ordem:
+Um início de sessão encontra uma conta existente pela sua identidade SSO fixada, ou por um endereço de e-mail que tanto o fornecedor (`email_verified: true`) como a conta confirmam. Um endereço que alguém escreveu no próprio perfil ou num convite não corresponde a nada, pelo que deve confirmá-los primeiro: abra **Definições → Servidor → Pessoas** e use **Confirmar e-mail** em cada linha marcada como **E-mail não confirmado**. Caso contrário, cada uma dessas pessoas recebe uma segunda conta no primeiro início de sessão por SSO, ou é recusada quando **Provisionar utilizadores desconhecidos na primeira sessão** está desativado. As regras completas estão na [referência de SSO](/pt-PT/manual/referencia/sso/#correspondência-de-contas).
 
-1. **A identidade fixada.** O primeiro início de sessão por SSO fixa o sujeito do fornecedor (emissor mais `sub`) à conta. Cada início de sessão posterior com esse sujeito é essa conta.
-2. **Um e-mail verificado, dos dois lados.** Caso contrário, o início de sessão corresponde a uma conta pelo e-mail apenas quando o fornecedor envia `email_verified: true` e o endereço da conta também está verificado. Um endereço fica verificado quando o SSO ou o SCIM o definem, ou quando o proprietário do servidor o confirma. O endereço do próprio proprietário conta.
-
-Os endereços de e-mail são guardados e mostrados em minúsculas, e a correspondência ignora maiúsculas e minúsculas. Um endereço verificado identifica uma conta apenas quando exatamente uma conta o tem; se duas contas tiverem o mesmo endereço verificado, não corresponde a nenhuma.
-
-Um endereço que alguém escreveu no próprio perfil, ou um escrito num convite, não está verificado e não corresponde a nada. Editar um endereço limpa o seu estado de verificado até alguém o voltar a confirmar. Um início de sessão nunca corresponde por nome de utilizador.
-
-Quando nada corresponde, o início de sessão cria uma nova conta se **Provisionar utilizadores desconhecidos na primeira sessão** estiver ativado, e é recusado se estiver desativado.
-
-### Antes de ativar o SSO para pessoas que já têm contas
-
-Confirme primeiro os endereços delas. Abra **Definições → Servidor → Pessoas**, onde cada conta mostra **E-mail não confirmado** até alguém a confirmar, e use **Confirmar e-mail** na linha de cada pessoa. Só o proprietário do servidor vê esta lista. Sem isso, cada uma dessas pessoas fica com uma segunda conta no primeiro início de sessão por SSO, ou é recusada quando o provisionamento de utilizadores desconhecidos está desativado.
-
-Uma pessoa vê "Este endereço só foi introduzido pelo próprio. O início de sessão único não o reconhecerá até que o proprietário do servidor o confirme." sob o campo de e-mail do próprio perfil enquanto o endereço não estiver confirmado.
-
-### Fornecedores que não enviam `email_verified`
-
-Alguns fornecedores omitem essa declaração. O Microsoft Entra ID omite-a por predefinição. Uma declaração em falta não é um sim, por isso, com um fornecedor destes, um início de sessão corresponde apenas pela identidade fixada, e o primeiro início de sessão de uma pessoa nunca encontra a sua conta existente pelo e-mail. Provisionar a conta com SCIM não ajuda nesse primeiro início de sessão OIDC. As vias práticas são:
-
-- deixar **Provisionar utilizadores desconhecidos na primeira sessão** ativado e deixar o primeiro início de sessão criar a conta, ou
-- configurar o fornecedor para emitir `email_verified`, e depois confirmar os endereços correspondentes como acima.
+Alguns fornecedores omitem `email_verified`; o Microsoft Entra ID omite-o por predefinição. Com um fornecedor assim, um primeiro início de sessão nunca consegue encontrar uma conta existente pelo e-mail. Ou deixa o primeiro início de sessão criar a conta, ou configura o fornecedor para enviar `email_verified` e confirma os endereços.
 
 ## Verifique a sua configuração nesta página
 
@@ -133,12 +53,24 @@ segredo do cliente.
 
 ## Resolução de problemas
 
+### Um início de sessão falha na troca de token
+
+O registo do servidor indica o erro do fornecedor. `invalid_client` quase sempre significa que o cliente é confidencial e que o segredo está em falta ou errado: cole-o em **Segredo do cliente (opcional)**, ou torne o cliente público no fornecedor. Deixar o campo em branco ao guardar mantém o segredo guardado.
+
 ### Alguém ficou com uma segunda conta depois de o SSO ser ativado
 
-A conta existente da pessoa não tinha o endereço verificado quando ela iniciou sessão pela primeira vez com SSO, por isso o início de sessão não a associou e criou uma nova conta. Isso acontece quando o endereço foi escrito no perfil ou num convite e o proprietário do servidor não o tinha confirmado, ou quando o fornecedor não enviou `email_verified: true`. Uma conta nova cujo fornecedor garantiu o endereço fica com esse endereço, e a conta mais antiga que apenas o tinha escrito perde-o.
-
-Para evitar isso à próxima pessoa, confirme os endereços em **Definições → Servidor → Pessoas** antes de elas iniciarem sessão. Para alguém que já tenha duas contas, a nova fica fixada à identidade SSO dela, por isso é essa que os seus inícios de sessão passam a usar daqui em diante.
+O endereço da conta existente não foi confirmado, ou o fornecedor não enviou `email_verified: true`. A nova conta fica fixada à identidade SSO da pessoa, pelo que é essa a que os seus inícios de sessão passam a usar. Confirme os endereços antes de o próximo utilizador iniciar sessão.
 
 ### "Esta conta já está associada a uma identidade SSO diferente"
 
-O início de sessão correspondeu a uma conta pelo seu e-mail verificado, mas essa conta já está fixada a outro sujeito ou a outro emissor: uma pessoa diferente no fornecedor, a mesma pessoa com um novo fornecedor, ou uma conta que o SCIM criou com o seu próprio identificador. A conta fixada recusa qualquer outra identidade, por isso um endereço reciclado no fornecedor não consegue apoderar-se dela. Inicie sessão com a identidade à qual a conta foi associada pela primeira vez.
+O início de sessão correspondeu a uma conta pelo seu e-mail verificado, mas essa conta já está fixada a outro sujeito ou a outro emissor: uma pessoa diferente no fornecedor, a mesma pessoa com um novo fornecedor, ou uma conta que o SCIM criou com o seu próprio identificador. Inicie sessão com a identidade à qual a conta foi associada pela primeira vez.
+
+## Guias relacionados
+
+- [Inicie sessão na sua equipa com SSO](/pt-PT/manual/tutoriais/sso/)
+- [Provisionar utilizadores com SCIM](/pt-PT/manual/guias/sso-scim/)
+
+## Conceitos relacionados
+
+- [Início de sessão único](/pt-PT/manual/conceitos/sso/)
+- [Referência de configuração de SSO](/pt-PT/manual/referencia/sso/)

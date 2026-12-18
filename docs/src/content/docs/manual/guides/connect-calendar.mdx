@@ -3,10 +3,9 @@ title: Connect a Google Calendar
 description: Connect Google Calendar to a workspace, manage multiple accounts and reconnect when a sign-in expires.
 ---
 
-This guide shows you how to connect Google Calendar to a workspace. It's
-per-workspace and per-member: it syncs your events for that workspace into
-Control Center, where you can also answer invitations, book, move and delete
-events. See [Calendar and scheduling](/manual/concepts/calendar/)
+A calendar account is per workspace and per member: it syncs your events for
+that workspace into Control Center, where you can also answer invitations, book,
+move and delete events. See [Calendar and scheduling](/manual/concepts/calendar/)
 for the full picture.
 
 ## Prerequisites
@@ -32,17 +31,9 @@ How it finishes depends on who runs the sign-in:
   it into the dialog, or let the browser open Control Center through the
   `control-center://` link and skip typing it
 
-Your events begin syncing straight away. The server, not your device, finishes
-the exchange and keeps the credential.
-
-The account is connected **to the active workspace only**, and it is yours: two
-members who connect the same Google address get separate accounts. Switch
-workspaces and you'll see that workspace's calendars instead.
-
-The connect flow requests `calendar.events` and `calendar.calendarlist.readonly`
-plus `openid email`, whichever client runs it. An account connected before
-Control Center could write to Google has only the read-only scope; it asks you
-to reconnect, and the new sign-in grants the rest.
+Your events begin syncing straight away, and every two minutes after that.
+Repeat the steps to add another Google account; all accounts merge into the same
+views. Hide a calendar you do not want to see from the calendar sidebar.
 
 ## Book, move, answer and delete events
 
@@ -53,56 +44,23 @@ to reconnect, and the new sign-in grants the rest.
   opens it. The **+** button in the calendar header opens the same card for the
   next free quarter hour. Press Escape to drop it
 - **Move an event:** drag it to another time or day, or drag its bottom edge
-  to change when it ends. It opens once Google has the new time; if Google
-  refuses, it goes back where it was. You can move your own events and the
-  ones you organize; an invitation stays where its organizer put it
+  to change when it ends. If Google refuses, it goes back where it was. You can
+  move your own events and the ones you organize; an invitation stays where its
+  organizer put it
 - **Answer an invitation:** open the event and choose **Yes**, **Maybe** or
   **No**
 - **Delete an event:** open it and click the trash icon. The confirmation says
   who is affected: guests are told an event you organize is cancelled, while
-  deleting an invitation removes it from your calendar only. Deleting one
-  occurrence of a recurring event leaves the rest of the series
+  deleting an invitation removes it from your calendar only
 
-Guests receive Google's own email invitation, update or cancellation, and
-moving one occurrence of a recurring event leaves the rest of the series. You can
-only book on calendars your account may write to, and only with your own
-accounts: another member's connected calendar is never offered.
-
-## How syncing works
-
-The **server** owns the schedule: it sweeps every workspace's connected accounts
-every two minutes and writes the events into the workspace's database. Clients
-never talk to Google — they read what the server wrote.
-
-The sweep is incremental. The first pass per calendar fetches a rolling window
-(90 days back, 90 days ahead) and captures Google's sync token; later passes
-present that token and receive only what changed, which is what makes a
-two-minute cadence affordable. The window is re-anchored with a full sync every
-24 hours and whenever Google invalidates the token.
-
-Only that window is stored. Once a day the server removes events outside it,
-except an event a recorded meeting is linked to. When you open a month outside
-the window, the server fetches it from Google for your own accounts, so older
-and later months still show; they just take a moment to appear.
-
-Credentials live server-side in `secrets.json` under the server's data
-directory, written owner-only (`0600`) — not in the OS keychain and never on a
-client device. A sign-in through Connect stores only a sealed credential that
-Connect can open for this server alone; its access token stays in the server's
-memory.
-
-## Connect multiple accounts
-
-A workspace can connect several Google accounts (for example work and personal).
-Repeat the connect step for each; their events merge into the same month / week /
-agenda views. Each account syncs and refreshes independently and each can be
-disconnected on its own.
+Moving or deleting one occurrence of a recurring event leaves the rest of the
+series. Guests receive Google's own email.
 
 ## Reconnect an expired account
 
 If Google permanently invalidates an account's sign-in (a revoked or long-expired
 session), syncing stops and Control Center shows a **Reconnect** banner on the
-calendar, plus a desktop notification. Click **Reconnect** and sign in again;
+calendar, plus a **Calendar disconnected** notification. Click **Reconnect** and sign in again;
 the banner clears on the next successful sync.
 
 The same banner appears when the sign-in can no longer be used by this server:
@@ -118,13 +76,11 @@ stored credential on the server.
 
 ## Bring your own Google client
 
-Run your own Google client when you chose **Use my own apps**. The server's own
-client applies only then: with Control Center's or a custom Connect, Connect
-runs every lane, Google included, and the server's client stays saved but
-unused. To have the consent screen name your own project while the server uses
-Connect, put the workspace on its own apps and give it its own client
-([below](#give-one-workspace-its-own-google-client)); that applies whatever the
-server's mode.
+The server's own client applies only when the server owner chose **Use my own
+apps**. With Connect, Connect runs the Google sign-in and the server's client
+stays saved but unused. To have the consent screen name your own project while
+the server uses Connect, give one workspace its own client
+([below](#give-one-workspace-its-own-google-client)).
 
 1. In the [Google Cloud Console](https://console.cloud.google.com/apis/credentials), enable the **Google Calendar API** and configure the **OAuth consent screen**, adding the `calendar.events`, `calendar.calendarlist.readonly`, `openid` and `email` scopes. While the app is unverified, add yourself as a **test user**.
 2. Create an **OAuth client ID** of application type **Web application**.
@@ -133,17 +89,15 @@ server's mode.
 
 The server refuses to start when `GOOGLE_OAUTH_CLIENT_SECRET` is exported in its
 process environment; keep it in the `.env` file (in Docker, mount it at
-`/app/bin/.env`). The secret never leaves the server: no RPC response carries it.
-A client id without its secret is an unfinished setup, and Google sign-ins are
-refused until both are set.
+`/app/bin/.env`). A client id without its secret is an unfinished setup, and
+Google sign-ins are refused until both are set.
 
 Changing to a different client signs everyone out of Google Calendar: a sign-in
 belongs to the client that issued it.
 
 ## Give one workspace its own Google client
 
-A workspace can connect Google Calendar through a client of its own instead of
-the server's. Only a workspace admin or owner can set it up.
+Only a workspace admin or owner can set this up.
 
 1. Create a Google **Web application** client as in steps 1 and 2 above
 2. Go to **Settings → Workspace → Integrations**. On the **Control Center
@@ -153,16 +107,13 @@ the server's. Only a workspace admin or owner can set it up.
 4. Paste the **Client id** and **Client secret**
 
 Calendar accounts connected in this workspace then go through that client,
-whichever way the server signs people in. It never falls back to the server's
-client or to Connect: until both fields are set, Google Calendar is off in this
-workspace and the card says what is missing. The secret never leaves the server.
+whichever way the server signs people in. Until both fields are set, Google
+Calendar is off in this workspace and the card says what is missing.
 
 **Use my own apps** covers every provider at once: GitHub, Linear and GIF search
 also run only on the workspace's own apps. Switching the workspace's sign-in
-apps, or changing the workspace's client id, marks every Google account in this
-workspace for reconnection. The saved fields stay when the workspace switches
-back to another choice, but are used only under **Use my own apps**. Other
-workspaces on the server are not affected.
+apps, or changing its client id, marks every Google account in this workspace
+for reconnection. Other workspaces on the server are not affected.
 
 ## Troubleshooting
 

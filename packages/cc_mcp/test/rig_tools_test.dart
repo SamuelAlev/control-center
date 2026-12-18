@@ -1,21 +1,11 @@
 import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart' show JsonRpcRequest;
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
-import 'package:cc_domain/features/rigs/domain/entities/rig.dart';
-import 'package:cc_domain/features/rigs/domain/ports/rig_port.dart';
-import 'package:cc_domain/features/rigs/domain/value_objects/enclosure_backend.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/ios_action.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/mobile_action.dart';
-import 'package:cc_domain/features/rigs/domain/value_objects/rig_action.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_action_result.dart';
-import 'package:cc_domain/features/rigs/domain/value_objects/rig_browser_state.dart';
-import 'package:cc_domain/features/rigs/domain/value_objects/rig_capabilities.dart';
-import 'package:cc_domain/features/rigs/domain/value_objects/rig_clipboard.dart';
-import 'package:cc_domain/features/rigs/domain/value_objects/rig_display.dart';
-import 'package:cc_domain/features/rigs/domain/value_objects/rig_file_transfer.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_spec.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_status.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_surface.dart';
@@ -24,197 +14,12 @@ import 'package:cc_mcp/src/mcp_tool_dispatcher.dart';
 import 'package:cc_mcp/src/tools/rig_use_tool.dart';
 import 'package:test/test.dart';
 
-/// A [RigPort] that records what it was asked and answers from a fixture set.
-class _FakeRigPort implements RigPort {
-  _FakeRigPort({List<Rig>? rigs}) : _rigs = rigs ?? [];
-
-  final List<Rig> _rigs;
-
-  /// Actions that reached the port, in order.
-  final List<({String workspaceId, String rigId, RigAction action})> acted = [];
-
-  /// Specs that were opened.
-  final List<RigSpec> opened = [];
-
-  /// Backend setup actions requested through the port.
-  final List<RigBackendSetupAction> setupActions = [];
-
-  /// What `act` should answer with.
-  RigActionResult response = RigActionResult.ok('done');
-
-  @override
-  Future<RigActionResult> act({
-    required String workspaceId,
-    required String rigId,
-    required RigAction action,
-    required Principal actor,
-  }) async {
-    acted.add((workspaceId: workspaceId, rigId: rigId, action: action));
-    return response;
-  }
-
-  @override
-  Future<RigBrowserState?> browserState({
-    required String workspaceId,
-    required String rigId,
-  }) async => null;
-
-  // The clipboard and file lanes are reachable only from the HUMAN client
-  // (the signed `/rig/clipboard` and `/rig/files` routes), never through an
-  // MCP tool — an agent moves clipboard content with the `clipboard_read` /
-  // `clipboard_write` ACTIONS, which arrive through [act] above. These stubs
-  // exist to satisfy the interface, and answering emptily is what the port
-  // itself does for a rig that is not there.
-
-  @override
-  Future<RigClipboardData> readClipboard({
-    required String workspaceId,
-    required String rigId,
-    required Principal actor,
-    RigClipboardSelection selection = RigClipboardSelection.clipboard,
-  }) async => RigClipboardData.empty;
-
-  @override
-  Future<RigActionResult> writeClipboard({
-    required String workspaceId,
-    required String rigId,
-    required RigClipboardData data,
-    required Principal actor,
-  }) async => RigActionResult.ok('written');
-
-  @override
-  Future<RigDropResult> dropFiles({
-    required String workspaceId,
-    required String rigId,
-    required RigDropRequest request,
-    required Principal actor,
-  }) async => RigDropResult.error('not wired in this fake');
-
-  @override
-  Future<RigFileBytes?> readFile({
-    required String workspaceId,
-    required String rigId,
-    required String guestPath,
-    required Principal actor,
-  }) async => null;
-
-  @override
-  Future<void> close({
-    required String workspaceId,
-    required String rigId,
-    RigCloseReason? reason,
-  }) async {
-    _rigs.removeWhere((r) => r.id == rigId && r.workspaceId == workspaceId);
-  }
-
-  @override
-  Future<void> disposeAll() async {}
-
-  @override
-  Future<Rig?> get(String workspaceId, String rigId) async {
-    for (final rig in _rigs) {
-      // Scoped by workspace on purpose: an id alone never identifies a rig.
-      if (rig.id == rigId && rig.workspaceId == workspaceId) {
-        return rig;
-      }
-    }
-    return null;
-  }
-
-  @override
-  Future<List<Rig>> list(String workspaceId) async =>
-      _rigs.where((r) => r.workspaceId == workspaceId).toList();
-
-  @override
-  Future<Rig> open({
-    required String workspaceId,
-    required RigSpec spec,
-    required Principal openedBy,
-  }) async {
-    opened.add(spec);
-    final rig = _rig(
-      id: 'opened-${opened.length}',
-      workspaceId: workspaceId,
-      surface: spec.surface,
-      conversationId: spec.conversationId,
-    );
-    _rigs.add(rig);
-    return rig;
-  }
-
-  @override
-  Future<RigStream?> watchStream({
-    required String workspaceId,
-    required String rigId,
-    required RigWatchRequest request,
-  }) async => null;
-
-  @override
-  Future<Rig> releaseControl({
-    required String workspaceId,
-    required String rigId,
-    required Principal actor,
-  }) async => (await get(workspaceId, rigId))!;
-
-  @override
-  Future<Rig> takeControl({
-    required String workspaceId,
-    required String rigId,
-    required Principal actor,
-  }) async => (await get(workspaceId, rigId))!;
-
-  @override
-  Future<RigCapabilities> probe() async => RigCapabilities.none;
-
-  @override
-  Future<void> installBackendSetup(RigBackendSetupAction action) async {
-    setupActions.add(action);
-  }
-
-  @override
-  List<Map<String, dynamic>> imageStatuses() => const [];
-
-  @override
-  Future<void> downloadImage(String imageId) async {}
-
-  @override
-  Future<void> importImage({
-    required String imageId,
-    required String sourcePath,
-  }) async {}
-
-  @override
-  Future<void> removeImage(String imageId) async {}
-
-  @override
-  Stream<List<Rig>> watch(String workspaceId) =>
-      Stream.value(_rigs.where((r) => r.workspaceId == workspaceId).toList());
-}
-
-Rig _rig({
-  required String id,
-  required String workspaceId,
-  RigSurface surface = RigSurface.computer,
-  RigStatus status = const RigReady(),
-  String? conversationId = 'c1',
-  RigSpec? spec,
-}) => Rig(
-  id: id,
-  workspaceId: workspaceId,
-  surface: spec?.surface ?? surface,
-  backend: EnclosureBackend.qemuHvf,
-  status: status,
-  spec: spec ?? RigSpec(surface: surface, conversationId: conversationId),
-  createdBy: const AgentPrincipal('a1'),
-  conversationId: conversationId,
-  createdAt: DateTime.utc(2026),
-  lastActivityAt: DateTime.utc(2026),
-);
+import 'tools/rig_tool_fakes.dart';
 
 void main() {
   group('argument validation', () {
     test('workspace_id is required', () async {
-      final port = _FakeRigPort();
+      final port = FakeRigPort();
       final result = await ComputerUseTool(
         rigs: port,
       ).call({'action': 'screenshot'});
@@ -228,7 +33,7 @@ void main() {
     });
 
     test('a malformed action is refused with a usable message', () async {
-      final port = _FakeRigPort();
+      final port = FakeRigPort();
       final result = await ComputerUseTool(
         rigs: port,
       ).call({'workspace_id': 'ws1', 'space_id': 'c1', 'action': 'mouse_move'});
@@ -240,8 +45,8 @@ void main() {
 
   group('workspace isolation', () {
     test('a rig in another workspace reads as absent', () async {
-      final port = _FakeRigPort(
-        rigs: [_rig(id: 'r1', workspaceId: 'other')],
+      final port = FakeRigPort(
+        rigs: [testRig(id: 'r1', workspaceId: 'other')],
       );
       final result = await ComputerUseTool(rigs: port).call({
         'workspace_id': 'ws1',
@@ -261,10 +66,10 @@ void main() {
     });
 
     test('rig_list only sees its own workspace', () async {
-      final port = _FakeRigPort(
+      final port = FakeRigPort(
         rigs: [
-          _rig(id: 'mine', workspaceId: 'ws1'),
-          _rig(id: 'theirs', workspaceId: 'ws2'),
+          testRig(id: 'mine', workspaceId: 'ws1'),
+          testRig(id: 'theirs', workspaceId: 'ws2'),
         ],
       );
       final result = await RigListTool(
@@ -277,8 +82,8 @@ void main() {
     });
 
     test('rig_close refuses a foreign rig', () async {
-      final port = _FakeRigPort(
-        rigs: [_rig(id: 'r1', workspaceId: 'other')],
+      final port = FakeRigPort(
+        rigs: [testRig(id: 'r1', workspaceId: 'other')],
       );
       final result = await RigCloseTool(
         rigs: port,
@@ -290,8 +95,10 @@ void main() {
 
   group('surface matching', () {
     test('a tool refuses a rig of the wrong surface', () async {
-      final port = _FakeRigPort(
-        rigs: [_rig(id: 'r1', workspaceId: 'ws1', surface: RigSurface.browser)],
+      final port = FakeRigPort(
+        rigs: [
+          testRig(id: 'r1', workspaceId: 'ws1', surface: RigSurface.browser),
+        ],
       );
       final result = await ComputerUseTool(rigs: port).call({
         'workspace_id': 'ws1',
@@ -304,8 +111,8 @@ void main() {
     });
 
     test('a space reuses its existing rig', () async {
-      final port = _FakeRigPort(
-        rigs: [_rig(id: 'r1', workspaceId: 'ws1', conversationId: 'c1')],
+      final port = FakeRigPort(
+        rigs: [testRig(id: 'r1', workspaceId: 'ws1', conversationId: 'c1')],
       );
       await ComputerUseTool(
         rigs: port,
@@ -319,7 +126,7 @@ void main() {
     });
 
     test('a space with no rig gets one opened', () async {
-      final port = _FakeRigPort();
+      final port = FakeRigPort();
       await BrowserUseTool(
         rigs: port,
       ).call({'workspace_id': 'ws1', 'space_id': 'c1', 'action': 'screenshot'});
@@ -330,9 +137,9 @@ void main() {
     test(
       'iOS reuses the default space simulator and preserves action types',
       () async {
-        final port = _FakeRigPort(
+        final port = FakeRigPort(
           rigs: [
-            _rig(
+            testRig(
               id: 'ios-1',
               workspaceId: 'ws1',
               surface: RigSurface.ios,
@@ -388,9 +195,9 @@ void main() {
     );
 
     test('Android exposes the full developer-control vocabulary', () async {
-      final port = _FakeRigPort(
+      final port = FakeRigPort(
         rigs: [
-          _rig(
+          testRig(
             id: 'android-1',
             workspaceId: 'ws1',
             surface: RigSurface.mobile,
@@ -432,8 +239,8 @@ void main() {
   group('results', () {
     test('an image comes back as an image content piece', () async {
       final port =
-          _FakeRigPort(
-              rigs: [_rig(id: 'r1', workspaceId: 'ws1')],
+          FakeRigPort(
+              rigs: [testRig(id: 'r1', workspaceId: 'ws1')],
             )
             ..response = const RigActionResult(
               text: 'the desktop',
@@ -457,8 +264,8 @@ void main() {
 
     test('a take-over refusal is surfaced verbatim', () async {
       final port =
-          _FakeRigPort(
-              rigs: [_rig(id: 'r1', workspaceId: 'ws1')],
+          FakeRigPort(
+              rigs: [testRig(id: 'r1', workspaceId: 'ws1')],
             )
             ..response = RigActionResult.error(
               'A person has taken control of this rig.',
@@ -474,9 +281,9 @@ void main() {
     });
 
     test('a still-provisioning rig says so instead of acting', () async {
-      final port = _FakeRigPort(
+      final port = FakeRigPort(
         rigs: [
-          _rig(
+          testRig(
             id: 'r1',
             workspaceId: 'ws1',
             status: const RigProvisioning(step: 'Creating the disk overlay'),
@@ -499,9 +306,9 @@ void main() {
     });
 
     test('a failed rig reports why', () async {
-      final port = _FakeRigPort(
+      final port = FakeRigPort(
         rigs: [
-          _rig(
+          testRig(
             id: 'r1',
             workspaceId: 'ws1',
             status: const RigFailed('QEMU exited immediately'),
@@ -519,7 +326,7 @@ void main() {
   });
 
   group('a run reaches only the rigs of its own space', () {
-    late _FakeRigPort port;
+    late FakeRigPort port;
     late McpToolDispatcher dispatcher;
 
     // Space A's run, as its lease attests it. The model's arguments name
@@ -532,13 +339,13 @@ void main() {
     );
 
     setUp(() {
-      port = _FakeRigPort(
+      port = FakeRigPort(
         rigs: [
-          _rig(id: 'rig-a', workspaceId: 'ws1', conversationId: 'space-a'),
-          _rig(id: 'rig-b', workspaceId: 'ws1', conversationId: 'space-b'),
+          testRig(id: 'rig-a', workspaceId: 'ws1', conversationId: 'space-a'),
+          testRig(id: 'rig-b', workspaceId: 'ws1', conversationId: 'space-b'),
           // Bound to no space: opened by a person, never by this run (a run
           // opens rigs only in the space its grant names).
-          _rig(id: 'rig-loose', workspaceId: 'ws1', conversationId: null),
+          testRig(id: 'rig-loose', workspaceId: 'ws1', conversationId: null),
         ],
       );
       dispatcher = McpToolDispatcher(
@@ -659,24 +466,27 @@ void main() {
   });
 
   group("a machine carrying a person's credentials", () {
-    late _FakeRigPort port;
-    late Set<String?> people;
+    late FakeRigPort port;
+    late String? person;
     late McpToolDispatcher dispatcher;
 
-    const run = McpCallScope(
+    // The run's grant names the person it acts for; nothing the model sends
+    // can change it.
+    McpCallScope run() => McpCallScope(
       workspaceId: 'ws1',
       agentId: 'agent-a',
       conversationId: 'conv-a',
       spaceId: 'space-a',
       attested: true,
+      actingUserId: person,
     );
 
     setUp(() {
-      people = {'pat'};
-      port = _FakeRigPort(
+      person = 'pat';
+      port = FakeRigPort(
         rigs: [
           // pat's terminal machine.
-          _rig(
+          testRig(
             id: 'rig-term',
             workspaceId: 'ws1',
             spec: RigSpec.exec(
@@ -686,7 +496,7 @@ void main() {
             conversationId: 'space-a',
           ),
           // A browser pat opened whose egress reaches a forge.
-          _rig(
+          testRig(
             id: 'rig-cred',
             workspaceId: 'ws1',
             surface: RigSurface.browser,
@@ -699,7 +509,7 @@ void main() {
             conversationId: 'space-a',
           ),
           // The space's own browser: nobody's credentials.
-          _rig(
+          testRig(
             id: 'rig-plain',
             workspaceId: 'ws1',
             surface: RigSurface.browser,
@@ -712,16 +522,12 @@ void main() {
           ),
         ],
       );
-      Future<Set<String?>> runPeople({
-        required String workspaceId,
-        required String? callerConversationId,
-      }) async => callerConversationId == 'conv-a' ? people : const {};
       dispatcher = McpToolDispatcher(
         registry: McpToolRegistry([
-          ComputerUseTool(rigs: port, runPeople: runPeople),
-          BrowserUseTool(rigs: port, runPeople: runPeople),
-          RigListTool(rigs: port, runPeople: runPeople),
-          RigCloseTool(rigs: port, runPeople: runPeople),
+          ComputerUseTool(rigs: port),
+          BrowserUseTool(rigs: port),
+          RigListTool(rigs: port),
+          RigCloseTool(rigs: port),
         ]),
       );
     });
@@ -735,16 +541,11 @@ void main() {
           method: 'tools/call',
           params: {
             'name': name,
-            'arguments': {
-              'workspace_id': 'ws1',
-              // The model cannot pose as another run.
-              'caller_conversation_id': 'conv-pat',
-              ...arguments,
-            },
+            'arguments': {'workspace_id': 'ws1', ...arguments},
           },
           id: 1,
         ),
-        scope: run,
+        scope: run(),
       );
       return response['result'] as Map<String, dynamic>;
     }
@@ -773,14 +574,10 @@ void main() {
       expect([for (final a in port.acted) a.rigId], ['rig-term', 'rig-cred']);
     });
 
-    for (final (label, who) in [
-      ('somebody else', <String?>{'quinn'}),
-      ('nobody', <String?>{null}),
-      ('more than one person', <String?>{'pat', 'quinn'}),
-    ]) {
+    for (final (label, who) in [('somebody else', 'quinn'), ('nobody', null)]) {
       test('a run acting for $label neither drives it nor finds the '
           'terminal', () async {
-        people = who;
+        person = who;
         expect(await listed(), ['rig-cred', 'rig-plain']);
 
         final term = await callTool('computer_use', {
@@ -817,7 +614,7 @@ void main() {
 
   group('declared effects', () {
     test('the use tools declare enclosure control', () {
-      final port = _FakeRigPort();
+      final port = FakeRigPort();
       for (final tool in [
         ComputerUseTool(rigs: port),
         BrowserUseTool(rigs: port),
@@ -839,7 +636,7 @@ void main() {
     });
 
     test('listing rigs is effect-free but closing one is not', () {
-      final port = _FakeRigPort();
+      final port = FakeRigPort();
       expect(RigListTool(rigs: port).actionClasses, isEmpty);
       expect(
         RigCloseTool(rigs: port).actionClasses,
@@ -848,7 +645,7 @@ void main() {
     });
 
     test('every use tool requires workspace_id in its schema', () {
-      final port = _FakeRigPort();
+      final port = FakeRigPort();
       for (final tool in [
         ComputerUseTool(rigs: port),
         BrowserUseTool(rigs: port),

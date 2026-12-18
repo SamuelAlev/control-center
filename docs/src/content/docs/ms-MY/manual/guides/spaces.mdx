@@ -2,118 +2,63 @@
 title: Gunakan ruang
 description: Cipta ruang, tetapkan modus perbualan, urus peserta dan autonomi, buka perbualan dan benang serta susun ruang dalam folder.
 slug: ms-MY/manual-pengguna/panduan-cara/ruang
-sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
+sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
 ---
 
-Panduan ini menunjukkan cara menggunakan ruang. **Ruang** ialah permukaan
-pemesejan dalam Control Center: bilik berskop ruang kerja dengan satu atau lebih
-peserta (anda dan/atau ejen), yang memiliki satu worktree copy-on-write bagi
-setiap repo ruang itu dicipta.
-
-Bilik berdua dan bilik banyak ejen kedua-duanya hanyalah ruang, dibezakan hanya
-oleh bilangan pesertanya. Satu-satunya pengecualian ialah ruang yang dibuka oleh
-ejen untuk bercakap sesama sendiri — lihat [Ruang antara ejen](#ruang-antara-ejen)
-di bawah.
+**Ruang** ialah permukaan pemesejan dalam Control Center: bilik berskop ruang kerja dengan satu atau lebih peserta (anda dan/atau ejen), yang memiliki satu worktree copy-on-write bagi setiap repo yang ruang itu dicipta untuknya.
 
 ## Cipta ruang
 
 1. Navigasi ke **Ruang**
 2. Klik butang **+** di sebelah tajuk Ruang
-3. Berikannya **nama** — wajib. Nama kosong akan ditolak; dialog itu kekal
-   terbuka
+3. Beri ia **nama**
 4. Secara pilihan, tambah ejen daripada ruang kerja
 5. Apabila ruang kerja mempunyai mana-mana repo, pilih repo mana yang patut
    disediakan worktree oleh ruang ini. Semua dipilih secara lalai; menyahpilih
    setiap repo akan mencipta ruang tanpa apa-apa yang di-checkout
-6. Sahkan
+6. Secara pilihan pilih **Folder**
+7. Klik **Cipta**
 
 Repo yang anda pilih juga menentukan siapa boleh membuka ruang itu. Hanya ahli yang memegang geran baca pada setiap daripadanya, dan yang log masuk forge mereka sendiri boleh membaca setiap daripadanya, yang dapat melihat ruang itu dan apa-apa di dalamnya: mesej, hasil carian, log larian, todo, aktiviti dan pemberitahuan. Ruang tanpa repo dibuka kepada setiap ahli. Untuk perbualan yang seluruh ruang kerja patut dapat membacanya, nyahpilih setiap repo, atau kekalkan repo yang semua orang boleh baca sahaja. Lihat [Ruang mengikut repositorinya](/ms-MY/manual-pengguna/konsep/kebenaran/#ruang-mengikut-repositorinya).
 
-Hanya ejen menjawab mesej, jadi ruang tanpa ejen tidak memulakan apa-apa:
-komposer memaklumkannya dan menyimpan mesej anda sehingga anda @-sebut ejen, yang
-kemudian menambahkannya ke ruang dan menghantar. Tiada pelari lalai di sebalik
-ruang yang kosong.
+Hanya ejen menjawab mesej, jadi ruang tanpa ejen tidak memulakan apa-apa: komposer memaklumkannya dan menyimpan mesej anda sehingga anda @-sebut ejen, yang kemudian menambahkannya ke ruang dan menghantar.
 
-Ruang berskop ruang kerja: anda hanya melihat ejen daripada ruang kerja semasa
-dan sesuatu ruang tidak pernah memaparkan data daripada ruang kerja lain.
+Setiap repo di-checkout di `repos/<name>/` dalam ruang itu. Kemahiran yang dibawa oleh repo boleh dicapai daripada penggubah mesej sebagai `/skill:<repo>:<name>`. Lihat [Kemahiran berskop repo](/ms-MY/manual-pengguna/konsep/model-ejen/#kemahiran-berskop-repositori).
 
-Setiap repo di-checkout di `repos/<name>/` dalam ruang itu. Repo yang membawa
-kemahiran ejennya sendiri menyumbangkannya kepada ejen mana pun yang bekerja di
-dalamnya — satu set repo pada satu masa, bertukar apabila ejen berpindah. Daripada
-penggubah mesej anda boleh mencapai mana-mana daripadanya dengan
-`/skill:<repo>:<name>`. Lihat
-[Kemahiran berskop repo](/ms-MY/manual-pengguna/konsep/model-ejen/#kemahiran-berskop-repositori).
+### Semasa ruang disediakan
 
-Permukaan itu terletak di `/workspaces/<id>/spaces`, dan satu ruang tunggal di
-`/workspaces/<id>/spaces/<spaceId>`.
+Ruang yang baharu menyemak keluar repositorinya sebelum ejen boleh bekerja di dalamnya. Mesej yang anda hantar sementara itu menunggu dan dihantar sebaik sahaja ia sedia. **Lihat log** membuka **Log persediaan** ruang, semasa persediaan berjalan atau selepas ia gagal; **Cuba semula** memulakan semula persediaan yang gagal atau terhenti.
+
+Ruang yang dimulakan daripada tiket berfungsi pada cawangan yang dinamakan oleh **Templat nama cawangan** ruang kerja, yang ditetapkan oleh pentadbir di bawah **Tetapan → Ruang kerja → Umum** (lalai `{type}/{ticket-key}-{slug}`).
 
 ## Tetapkan modus perbualan
 
-Perbualan baharu bermula dalam modus lalai. Tukarnya daripada **menu lungsur modus**
-di hujung paling kiri bar alat penggubah mesej — bukan daripada dialog penciptaan
-(yang tiada medan modus) dan bukan daripada pengepala ruang.
-
-| Modus           | Kesan                                                                                                  |
-| --------------- | ------------------------------------------------------------------------------------------------------ |
-| **Ejen**        | Akses penuh. Lalai; `chat` secara dalaman, dilabelkan "Ejen" dalam menu lungsur                        |
-| **Rancang**     | Baca dan selidik sahaja; serahannya ialah pelan bertaip                                                 |
-| **Orkestrakan** | Baca dan selidik serta satu kata kerja `propose_orchestration`; pelan hanya berjalan selepas anda meluluskannya |
-
-Shift+Tab menogol antara modus pelan dan modus ejen tanpa membuka menu lungsur.
-
-Modus keempat, **review**, wujud tetapi tidak ditawarkan dalam menu lungsur — ia
-digunakan secara automatik pada perbualan semakan sesuatu pull request.
+Perbualan baharu bermula dalam modus **Ejen**. Tukarnya daripada menu lungsur modus di hujung paling kiri bar alat penggubah mesej, atau tekan Shift+Tab untuk bertukar antara modus rancangan dan ejen.
 
 Modus disimpan pada perbualan, jadi ejen yang sama boleh berada dalam modus pelan dalam satu perbualan dan dalam modus ejen dalam perbualan lain, dalam ruang yang sama. Menu lungsur hanya menukar perbualan yang penggubah mesejnya sedang anda gunakan.
 
 :::caution[Perhatikan lencana penguatkuasaan]
-Lencana muncul di sebelah menu lungsur modus apabila ejen ruang itu berjalan pada
-penyesuai yang tidak dapat menguatkuasakan modus yang anda pilih. Hanya harness
-terbina Control Center yang menapis permukaan alat dan menggerbangkan setiap
-panggilan; penyesuai Claude Code dan ACP menerima modus sebagai permintaan yang
-mungkin dipatuhi atau tidak oleh pelarinya. Tiada lencana bermaksud "tiada
-dakwaan dibuat", bukan "disahkan selamat".
+Lencana muncul di sebelah menu lungsur modus apabila ejen ruang itu berjalan pada penyesuai yang tidak dapat menguatkuasakan modus yang anda pilih. Hanya harness terbina Control Center yang menapis permukaan alat dan menggerbangkan setiap panggilan.
 :::
 
 Lihat [Modus](/ms-MY/manual-pengguna/konsep/modus/) untuk model penuhnya.
 
 ## Urus peserta dan autonomi setiap ejen
 
-Klik ikon orang dalam pengepala ruang untuk membuka **Urus peserta**. Bagi setiap
-ejen yang sudah ada dalam ruang itu anda boleh:
-
-- Keluarkannya daripada ruang
-- Tetapkan **Autonomi**nya bagi ruang ini: **Lalai**, **Cadang sahaja**,
-  **Bertindak dengan kelulusan** atau **Bertindak bebas**
+Klik ikon orang dalam pengepala ruang untuk membuka **Urus peserta**. Bagi setiap ejen yang sudah ada dalam ruang itu, anda boleh membuangnya, atau menetapkan **Autonomi** bagi ejen itu untuk ruang ini: **Lalai**, **Cadang sahaja**, **Bertindak dengan kelulusan** atau **Bertindak bebas**.
 
 Dail autonomi adalah bagi setiap (ruang, ejen), jadi ejen yang anda percayai
 dalam satu bilik boleh dihadkan kepada cadang sahaja dalam bilik lain.
 
-## Tindak balas terhadap mesej
-
-Halakan penuding ke atas sesuatu mesej dan klik ikon senyuman untuk membuka palet
-tindak balas. Ia set tetap sebanyak enam: 👍 👎 🎉 ❤️ 👀 ✅. Tiada pemilih emoji
-bebas — mengetik salah satu akan menogolkannya untuk anda dan cip teragregat
-muncul di bawah mesej.
-
 ## Buka perbualan
 
-Sesuatu ruang menampung beberapa perbualan sekali gus dan semuanya setara rata —
-tiada satu pun yang utama. Ruang sentiasa menyimpan sekurang-kurangnya satu
-perbualan langsung: anda tidak boleh mengarkibkan perbualan aktif yang terakhir,
-dan membuka ruang yang belum memilikinya akan mencipta satu perbualan kekal tanpa
-tajuk.
+Satu ruang menjadi hos kepada beberapa perbualan sekaligus, setiap satu dengan sejarah, sesi ejen dan modusnya sendiri, semuanya berkongsi worktree ruang itu. Gunakan satu untuk menjalankan kerja selari dengan ejen dan worktree yang sama.
 
-Perbualan muncul sebagai tab editor, dan sebagai baris bersarang di bawah ruang
-dalam bar sisi sebaik sahaja terdapat lebih daripada satu. **Perbualan baharu**
-terletak dalam menu tab baharu editor dan mencipta perbualan tanpa tajuk tanpa
-gesaan tajuk — ejen Content synthesizer menamakannya sempena mesej pertama. Gunakan satu untuk
-menjalankan kerja selari dengan ejen dan worktree yang sama.
+**Perbualan baharu** terletak dalam menu tab baharu editor dan mencipta perbualan tanpa tajuk; ejen Content synthesizer menamakannya sempena mesej pertama.
 
-Setiap perbualan menyimpan sejarah mesej, sesi ejen dan modusnya sendiri sambil
-berkongsi worktree ruang itu. Menutup tab akan menyembunyikannya;
-**Arkibkan perbualan** (baris bar sisi atau menu konteks tab sembang) mengarkibkan
-perbualan itu sahaja.
+Menutup tab perbualan mengarkibkannya, melainkan ia perbualan aktif terakhir dalam ruang itu atau ejen masih bekerja di dalamnya. Tekan Cmd+Shift+T (Ctrl+Shift+T pada Windows dan Linux) untuk membuka semula tab yang baru anda tutup, atau pilih **Perbualan diarkibkan** dalam menu tab baharu untuk memulihkan yang lebih lama.
+
+Status baca adalah milik setiap perbualan, dan milik anda: membaca satu perbualan membiarkan yang lain dalam ruang itu belum dibaca, dan ahli lain yang membacanya tidak mengosongkannya untuk anda.
 
 ## Mulakan benang
 
@@ -121,24 +66,7 @@ Halakan penuding ke atas mana-mana mesej dan pilih **Mula benang**. Itu membuka
 perbualan yang berjangkar pada mesej tersebut: jangkar itu menyemai konteks ejen
 perbualan baharu dengan satu baris dan sejarah induknya **tidak** disalin.
 
-Sebaik sahaja sesuatu benang mempunyai balasan, mesej yang menjadi pangkalnya
-akan menumbuhkan satu baris di bawahnya — wajah mereka yang telah bersuara,
-bilangan balasan dan bila balasan terakhir tiba. Baris itu ialah jalan masuk
-kembali: mengkliknya membuka (atau memfokuskan) tab benang itu. Ia satu-satunya
-jejak yang ditinggalkan benang dalam aliran tempatnya bercabang, dan itulah
-sebabnya baris itu wujud.
-
-Tab benang bertajuk `Thread: <name>` dan membawa glif cabang, jadi dua tab pada
-ruang yang sama tidak pernah tersalah anggap antara satu sama lain.
-
-Benang tidak pernah bersarang — menjangkar pada mesej yang sudah berada di dalam
-sesuatu benang akan ditolak. Pengepala perbualan memaut kembali ke mesej jangkar.
-Memadam mesej jangkar akan memadamkan benang itu, dan mengarkibkan perbualan
-induk tidak menyekat benang sedia ada.
-
-## Status baca
-
-Status baca dimiliki oleh setiap perbualan, dan oleh anda: membaca satu perbualan membiarkan yang lain dalam ruang itu belum dibaca, dan ahli lain yang membacanya tidak mengosongkannya untuk anda. Sesuatu perbualan dibaca apabila anda sampai ke mesej terbarunya. Sesuatu ruang menunjukkan titik belum dibaca selagi mana-mana perbualannya belum dibaca; perbualan yang diarkibkan tidak pernah dikira. Apabila perbualan disenaraikan di bawah ruang, titik itu terletak pada perbualan yang mempunyai kerja yang belum dilihat dan bukan pada baris induk.
+Setelah benang mempunyai balasan, mesej yang ia bergantung menunjukkan siapa yang telah bercakap, bilangan balasan dan bila balasan terakhir tiba. Klik baris itu untuk membuka tab benang. Benang tidak pernah bersarang, dan memadam mesej penambat turut memadam benang.
 
 ## Susun ruang dalam folder
 
@@ -147,7 +75,7 @@ Folder mengumpulkan ruang dalam bar sisi mengikut apa sahaja yang sesuai dengan 
 Klik kanan folder (atau gunakan kawalan yang muncul apabila dihalakan penuding) untuk:
 
 - **Sematkan folder** bagi mengekalkannya di bahagian atas senarai anda.
-- **Namakan semula folder** atau **Sesuaikan…** bagi memberikannya ikon, emoji atau monogram satu atau dua huruf, dan warna.
+- **Namakan semula folder** atau **Sesuaikan…** untuk memberikannya ikon, emoji atau monogram satu hingga tiga huruf, dan warna.
 - **Kongsi…** bagi membukanya kepada orang tertentu atau kepada seluruh ruang kerja.
 - **Alih ke atas** / **Alih ke bawah** bagi menyusun semula kedudukannya.
 - **Padam folder**. Ruang di dalamnya kekal, tanpa folder, melainkan anda menanda kotak yang turut memadam ruang-ruang tersebut.
@@ -170,21 +98,11 @@ Butang isihan di atas senarai menyusun ruang, dalam setiap folder dan di bawahny
 
 ### Biarkan ejen menyusunnya
 
-Minta ejen dalam mana-mana perbualan, contohnya "kumpulkan ruang saya mengikut repo dan sematkan folder release". Ejen menggunakan `list_space_folders` dan `organize_space_folders` untuk mencipta, menukar gaya dan memadam folder, memasukkan ruang serta menetapkan isihan dan susunan anda, dan bar sisi dikemas kini semasa ejen bekerja. Ejen bertindak dengan hak anda ke atas folder dan dengan dua had tersendiri: ia tidak pernah berkongsi folder, dan ia tidak boleh membuat pemindahan yang akan menukar siapa yang boleh membaca sesuatu ruang. Keputusan tersebut kekal di tangan anda.
+Minta ejen dalam mana-mana perbualan, contohnya "kumpulkan ruang saya mengikut repo dan sematkan folder release", dan bar sisi dikemas kini semasa ia bekerja. Ejen bertindak dengan hak anda ke atas folder dan dengan dua had tersendiri: ia tidak pernah berkongsi folder, dan ia tidak boleh membuat pemindahan yang akan menukar siapa yang boleh membaca sesuatu ruang. Keputusan tersebut kekal di tangan anda.
 
 ## Ruang antara ejen
 
-Ruang yang dibuka oleh ejen untuk bercakap sesama sendiri diasingkan bahagiannya
-dalam bar sisi di bawah **Ejen**, dikuncupkan secara lalai dan dipaparkan dengan
-warna malap. Ia tidak pernah menaikkan lencana belum dibaca anda — sembang ejen
-memang senyap dari segi reka bentuk, bukan kerana tetapan yang perlu anda cari.
-
-Jenis sesuatu ruang ialah salah satu daripada lima nilai: `topic` (lalai bagi
-apa-apa yang anda cipta), `agentPeer`, `system` (diurus pipeline), `pr` (dicipta
-apabila sesuatu permukaan PR memerlukan jangkar worktree dan disembunyikan
-daripada bar sisi sehingga ia mempunyai mesej) dan `slack` (dicipta oleh jambatan
-sembang bagi benang Slack atau DM bot, dan dianggap sebagai perbualan manusia
-biasa).
+Ruang yang dibuka oleh ejen untuk bercakap sesama sendiri diasingkan bahagiannya dalam bar sisi di bawah **Ejen**, dikuncupkan secara lalai dan dipaparkan dengan warna malap. Ia tidak pernah menaikkan lencana belum dibaca anda.
 
 ## Panduan berkaitan
 

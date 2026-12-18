@@ -1,7 +1,7 @@
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/register_skill_analysis_body.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_body_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/register_skill_analysis_body.dart';
 import 'package:cc_domain/features/skills/domain/ports/skill_analysis_port.dart';
 import 'package:cc_domain/features/skills/domain/scanner/skill_scan_types.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,8 +24,8 @@ void main() {
   PipelineContext ctx({Map<String, dynamic>? payload, bool dryRun = false}) =>
       PipelineContext(
         pipelineRunId: 'run-1',
-        templateId: SkillAnalysisTemplate.id,
-        stepId: SkillAnalysisTemplate.scanStepId,
+        pipelineId: SkillAnalysisPipeline.id,
+        stepId: SkillAnalysisPipeline.scanStepId,
         stepRunId: 'step-1',
         workspaceId: 'ws-1',
         state: const {},
@@ -100,15 +100,15 @@ void main() {
     expect(result.errorMessage, contains('scanner down'));
   });
 
-  test('the seeded template wires the body key and output key', () {
-    final template = skillAnalysisTemplate('ws-1');
-    final scan = template.steps.singleWhere(
-      (s) => s.id == SkillAnalysisTemplate.scanStepId,
+  test('the seeded pipeline wires the body key and output key', () {
+    final pipeline = skillAnalysisPipeline('ws-1');
+    final scan = pipeline.steps.singleWhere(
+      (s) => s.id == SkillAnalysisPipeline.scanStepId,
     );
     expect(scan.bodyKey, BuiltInBodyKeys.skillAnalysis);
     expect(scan.config.outputKey, 'skill_scan_summary');
     // Manually runnable from the run page (trigger row seeded separately).
-    expect(template.inputs.single.key, 'skill_slug');
+    expect(pipeline.inputs.single.key, 'skill_slug');
   });
 }
 

@@ -75,6 +75,7 @@ class CcSelect<T> extends StatefulWidget {
     required this.onChanged,
     this.hintText,
     this.enabled = true,
+    this.closeOnSelect = true,
     this.chevronIcon = CcIcons.chevronDown,
     this.checkIcon = CcIcons.check,
     this.semanticLabel,
@@ -98,6 +99,11 @@ class CcSelect<T> extends StatefulWidget {
 
   /// Whether the control is interactive.
   final bool enabled;
+
+  /// Whether picking a row closes the panel. Turn off where a pick is worth
+  /// comparing with the next one (a sound that plays as it is chosen); the
+  /// panel then stays until Esc, the trigger or an outside tap closes it.
+  final bool closeOnSelect;
 
   /// Trailing chevron icon (rotates when open).
   final IconData chevronIcon;
@@ -183,7 +189,12 @@ class _CcSelectState<T> extends State<CcSelect<T>> {
   }
 
   void _select(CcSelectOption<T> option) {
-    _controller.hide();
+    if (widget.closeOnSelect) {
+      _controller.hide();
+    } else {
+      // A touch pick never hovered the row: the arrows go on from the pick.
+      setState(() => _highlighted = widget.options.indexOf(option));
+    }
     widget.onChanged(option.value);
   }
 

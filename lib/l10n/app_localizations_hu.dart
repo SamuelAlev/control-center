@@ -663,47 +663,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get guardrailProbeSource => 'Forrás:';
 
   @override
-  String get guardrailAdapterMatrix => 'Hol érvényesülnek a szabályok';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      'Őszinte referencia: hol akad fenn ténylegesen az egyes hatások, ügynökfuttatónként. Ez a valóságot dokumentálja, nem garanciát — a futtató sávon kívüli hatásait nem lehet elfogni.';
-
-  @override
-  String get guardrailEffectColumn => 'Hatás';
-
-  @override
   String get guardrailAdapterHarness => 'Beépített harness';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => 'Homokozó alsó korlát';
-
-  @override
-  String get guardrailEnforcementPolicyGate => 'Szabálykapu';
-
-  @override
-  String get guardrailEnforcementSandbox => 'Csak homokozó';
-
-  @override
-  String get guardrailEnforcementNone => 'Nem érvényesíthető';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp =>
-      'A jogosultsági döntés a hatás futása előtt ellenőrződik, és blokkolhatja.';
-
-  @override
-  String get guardrailEnforcementSandboxHelp =>
-      'Csak a homokozó korlátozza; a jogosultsági szabályt nem kérdezik meg.';
-
-  @override
-  String get guardrailEnforcementNoneHelp =>
-      'A döntés csak tanácsadó — itt nem lehet elfogni.';
 
   @override
   String get obsStatCost => 'költség';
@@ -1821,8 +1784,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get deletePipelineRun => 'Pipeline-futtatás törlése';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return 'Törli a(z) „$template” ezen futtatását? Ezt nem lehet visszavonni.';
+  String deletePipelineRunConfirm(String pipeline) {
+    return 'Törli a(z) „$pipeline” ezen futtatását? Ezt nem lehet visszavonni.';
   }
 
   @override
@@ -1866,9 +1829,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return '$count szimbólum indexelve';
   }
-
-  @override
-  String get nodeConfigAdvanced => 'Haladó';
 
   @override
   String get nodeConfigReducer => 'Reducer';
@@ -2044,9 +2004,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => 'pipeline';
-
-  @override
-  String get activityTargetTemplate => 'sablon';
 
   @override
   String get activityTargetProvider => 'szolgáltató';
@@ -4294,6 +4251,14 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return 'A $pullRequest pull requesten lévő szálát itt megoldották: $location.';
+  }
+
+  @override
   String get notificationGroupAgents => 'Ügynökök';
 
   @override
@@ -4428,9 +4393,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => 'Megnyitás itt';
-
-  @override
-  String get prMenuEditors => 'Szerkesztők';
 
   @override
   String get prMenuCopyPrompt => 'Promptként';
@@ -5570,19 +5532,22 @@ class AppLocalizationsHu extends AppLocalizations {
   String get notificationSoundChime => 'Chime';
 
   @override
-  String get notificationSoundPop => 'Pop';
+  String get notificationSoundSoftPing => 'Halk ping';
 
   @override
   String get notificationSoundDing => 'Ding';
 
   @override
-  String get notificationSoundWhoosh => 'Whoosh';
+  String get notificationSoundBell => 'Csengő';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros (lágy)';
+  String get notificationSoundDeskBell => 'Pultcsengő';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros (kemény)';
+  String get notificationSoundMessageLanded => 'Üzenet érkezett';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5863,17 +5828,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Engedélyezzen egy pipeline-t, és kapcsolja be a kézi futtatást a szerkesztőjében, hogy innen indíthassa.';
 
   @override
-  String get pipelineRunManageTemplates => 'Pipeline-ok kezelése';
-
-  @override
-  String get pipelineRunSettingsTitle => 'Kézi futtatás';
-
-  @override
-  String get pipelineRunSettingsAllow => 'Kézi futtatás engedélyezése';
-
-  @override
-  String get pipelineRunSettingsAllowHelp =>
-      'Jelenítse meg ezt a pipeline-t a futtatási oldalon, hogy kézzel indítható legyen.';
+  String get pipelineRunManagePipelines => 'Pipeline-ok kezelése';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => 'Párhuzamosság';
@@ -5948,10 +5903,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get pipelineInputTypeSelect => 'Választó';
 
   @override
-  String get pipelinesEmpty => 'Még nincsenek pipeline-futtatások';
+  String get pipelineRunsEmpty => 'Még nincsenek pipeline-futtatások';
 
   @override
-  String get pipelinesEmptyHint =>
+  String get pipelineRunsEmptyHint =>
       'Kattintson a „Pipeline futtatása” gombra egy indításához.';
 
   @override
@@ -6259,35 +6214,57 @@ class AppLocalizationsHu extends AppLocalizations {
   String get teamHasLeaderTooltip => 'Van vezetője';
 
   @override
-  String get pipelineTemplatesNav => 'Pipeline-sablonok';
+  String get pipelinesNav => 'Pipeline-ok';
 
   @override
-  String get pipelineTemplatesTitle => 'Pipeline-sablonok';
+  String get pipelinesTitle => 'Pipeline-ok';
 
   @override
-  String get pipelineTemplatesSubtitle =>
+  String get pipelinesSubtitle =>
       'Húzd-és-ejtsd szerkesztő a pipeline-okhoz, amelyek az ügynökeit orchestrálják.';
 
   @override
-  String get pipelineTemplatesNew => 'Új sablon';
+  String get pipelinesNew => 'Új pipeline';
 
   @override
-  String get pipelineTemplatesEmpty =>
-      'Még nincsenek pipeline-sablonok. Hozzon létre egyet a kezdéshez.';
+  String get pipelinesEmpty =>
+      'Még nincsenek pipeline-ok. Hozzon létre egyet a kezdéshez.';
 
   @override
-  String get pipelineTemplateBuiltInBadge => 'Beépített';
+  String get pipelineBuiltInBadge => 'Beépített';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => 'Törli a sablont?';
+  String get pipelineDuplicate => 'Duplikálás';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return 'Törli a(z) $name pipeline-sablont? Ezt nem lehet visszavonni.';
+  String pipelineCopyName(String name) {
+    return '$name (másolat)';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle =>
+  String get pipelineMoreActions => 'További műveletek';
+
+  @override
+  String get pipelineReadOnlyNotice =>
+      'A beépített pipeline-ok csak olvashatók. Módosításhoz másold le ezt.';
+
+  @override
+  String get pipelineAlwaysOn =>
+      'Mindig bekapcsolva. Más funkciók ettől a pipeline-tól függnek.';
+
+  @override
+  String get pipelineTriggerLabel => 'Indító';
+
+  @override
+  String get pipelineDeleteConfirmTitle => 'Törli a pipeline-t?';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return 'Törli a(z) $name pipeline-t? Ezt nem lehet visszavonni.';
+  }
+
+  @override
+  String get pipelineEditorSubtitle =>
       'Húzza a csomóponttípusokat az oldalsávból a vászonra, majd kösse össze őket.';
 
   @override
@@ -6342,10 +6319,122 @@ class AppLocalizationsHu extends AppLocalizations {
   String get nodeConfigTitle => 'Csomópont beállítása';
 
   @override
-  String get nodeConfigKind => 'Típus';
+  String get nodeConfigLabel => 'Címke';
 
   @override
-  String get nodeConfigLabel => 'Címke';
+  String get nodeSectionSubPipeline => 'Al-pipeline';
+
+  @override
+  String get nodeConfigCallPipeline => 'Futtatandó pipeline';
+
+  @override
+  String get nodeConfigCallPipelineHint => 'Pipeline kiválasztása…';
+
+  @override
+  String get nodeConfigCallPipelineMissing =>
+      'Ehhez a lépéshez meg kell adni a futtatandó pipeline-t.';
+
+  @override
+  String get nodeConfigCallNoPipeline => 'Nincs pipeline kiválasztva';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      'Ezekkel az értékekkel indul a hívott pipeline. Adjon meg egy értéket, vagy dupla kapcsos helyőrzőt, amellyel egy értéket átad ebből a futásból. Az önálló helyőrző változatlanul adja át az értéket, így a lista lista marad. Ezek felülírják az azonos nevű bemeneti kulcsokat.';
+
+  @override
+  String get nodeConfigCallInputName => 'Bemenet neve';
+
+  @override
+  String get nodeConfigCallInputValue => 'Érték';
+
+  @override
+  String get nodeSectionTask => 'Ügynök és prompt';
+
+  @override
+  String get nodeSectionGoal => 'Keret és szerződés';
+
+  @override
+  String get nodeSectionData => 'Bemenet és kimenet';
+
+  @override
+  String get nodeSectionFlow => 'Mikor fut';
+
+  @override
+  String get nodeSectionFailure => 'Időtúllépés és újrapróbálkozások';
+
+  @override
+  String get nodeSectionOutputRules => 'Kimeneti szabályok';
+
+  @override
+  String get nodeSectionRetention => 'Megőrzés';
+
+  @override
+  String get nodeSectionFilter => 'Szűrő';
+
+  @override
+  String get triggerSectionTiming => 'Időzítés';
+
+  @override
+  String get triggerSectionEndpoint => 'Végpont';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '$count beállítva';
+  }
+
+  @override
+  String get nodeConfigStartWhen => 'Indítás, ha';
+
+  @override
+  String get nodeConfigStartWhenAny => 'Bármelyik bejövő lépés befejeződik';
+
+  @override
+  String get nodeConfigStartWhenAll => 'Az összes bejövő lépés befejeződött';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return '$node nyitja';
+  }
+
+  @override
+  String get nodeConfigRoomHint => 'Tér kiválasztása…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      'Ahol ennek a csomópontnak az ügynökei dolgoznak: az a tér, amelyet egy Open conversation csomópont a futtatáshoz megnyit, vagy egy meglévő tér.';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      'Ehhez a csomóponthoz tér kell. Adjon hozzá előtte egy Open conversation csomópontot, vagy válasszon egy meglévő teret.';
+
+  @override
+  String get nodeSectionNotification => 'Értesítés';
+
+  @override
+  String get nodeConfigNotifyTitle => 'Cím';
+
+  @override
+  String get nodeConfigNotifyTitleHint => 'Pipeline kész';
+
+  @override
+  String get nodeConfigNotifyMessage => 'Üzenet';
+
+  @override
+  String get nodeSectionLoop => 'Ciklus';
+
+  @override
+  String get nodeConfigLoopList => 'Bejárandó lista';
+
+  @override
+  String get nodeConfigLoopListHelp =>
+      'Az állapotkulcs, amely a listát tartalmazza. A csomópont minden elemhez egyszer futtatja az ügynökét.';
+
+  @override
+  String get nodeConfigLoopItem => 'Elem neve';
+
+  @override
+  String get nodeConfigLoopItemHelp =>
+      'Az egyes elemek neve a promptban, dupla kapcsos helyőrzőként. Ha üresen hagyja, az item lesz használva.';
 
   @override
   String get nodeConfigAgent => 'Ügynök';
@@ -6417,6 +6506,93 @@ class AppLocalizationsHu extends AppLocalizations {
   String get nodeConfigOutputKey => 'Kimeneti kulcs';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return 'A későbbi lépések $reference néven olvassák.';
+  }
+
+  @override
+  String get variableInsert => 'Változó beszúrása';
+
+  @override
+  String get variableNoMatch => 'Nincs egyező változó';
+
+  @override
+  String get variableSourceStep => 'Lépések kimenetei';
+
+  @override
+  String get variableSourceInput => 'Futtatási bemenetek';
+
+  @override
+  String get variableSourceTrigger => 'Indító';
+
+  @override
+  String get variableSourceRun => 'Minden futás';
+
+  @override
+  String get variableSourceLoop => 'Ez a ciklus';
+
+  @override
+  String variableFromStep(String step) {
+    return 'A(z) $step lépés írja';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return 'A(z) $trigger indító küldi';
+  }
+
+  @override
+  String get variableFromTriggerAny => 'Az indító küldi';
+
+  @override
+  String variableFromInput(String input) {
+    return 'A(z) $input futtatási bemenet, kézi futtatáskor kitöltve';
+  }
+
+  @override
+  String get variableFromRun => 'Minden futáshoz beállítva';
+
+  @override
+  String get variableFromLoop => 'Az elem, amelyen ez a ciklus dolgozik';
+
+  @override
+  String get variableMayBeMissing =>
+      'Nem minden futás tartalmazza. Hiány esetén üresként olvasódik.';
+
+  @override
+  String get variableUnknown =>
+      'Ez előtt a lépés előtt semmi sem biztosítja. Üresként olvasódik.';
+
+  @override
+  String get variableUnverified =>
+      'Ehhez a lépéshez nincs felsorolva. Üresként olvasódik, hacsak az indító nem küldi.';
+
+  @override
+  String variableNotUpstream(String step) {
+    return 'A(z) $step lépés írja, de nem fut ez előtt. Kösse ezt a lépést előre.';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return 'Itt nem érhető el: $names';
+  }
+
+  @override
+  String get variableTypeText => 'Szöveg';
+
+  @override
+  String get variableTypeNumber => 'Szám';
+
+  @override
+  String get variableTypeBoolean => 'Igaz vagy hamis';
+
+  @override
+  String get variableTypeList => 'Lista';
+
+  @override
+  String get variableTypeObject => 'Objektum';
+
+  @override
   String get nodeConfigPrompt => 'Prompt sablon';
 
   @override
@@ -6429,9 +6605,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       'bash -c-vel fut az operációs rendszer sandboxában. A GH_TOKEN és a GITHUB_TOKEN csak olvasható tokent tartalmaz a csatolt tárolóhoz. A helyőrzők a végrehajtás előtt idézőjelbe kerülnek és helyettesítődnek.';
-
-  @override
-  String get nodeConfigRouteKeys => 'Útvonalkulcsok';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6526,9 +6699,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get syncHealthTitle => 'Szinkron állapota';
-
-  @override
-  String get syncHealthNoConfigs => 'Még nincsenek szinkronkapcsolatok';
 
   @override
   String get syncHealthNeverSynced => 'Még soha nem szinkronizálva';
@@ -7253,6 +7423,43 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => 'Valaki';
+
+  @override
+  String get prHiddenCommentAbuse =>
+      'Ezt a hozzászólást visszaélésként jelölték meg.';
+
+  @override
+  String get prHiddenCommentOffTopic =>
+      'Ezt a hozzászólást témától eltérőként jelölték meg.';
+
+  @override
+  String get prHiddenCommentOutdated =>
+      'Ezt a hozzászólást elavultként jelölték meg.';
+
+  @override
+  String get prHiddenCommentResolved =>
+      'Ezt a hozzászólást megoldottként jelölték meg.';
+
+  @override
+  String get prHiddenCommentDuplicate =>
+      'Ezt a hozzászólást duplikátumként jelölték meg.';
+
+  @override
+  String get prHiddenCommentSpam => 'Ezt a hozzászólást spamként jelölték meg.';
+
+  @override
+  String get prHiddenCommentLowQuality =>
+      'Ezt a hozzászólást alacsony minőségűként jelölték meg.';
+
+  @override
+  String get prHiddenCommentOther =>
+      'Ezt a hozzászólást rejtettként jelölték meg.';
+
+  @override
+  String get prHiddenCommentShow => 'Hozzászólás megjelenítése';
+
+  @override
+  String get prHiddenCommentHide => 'Hozzászólás elrejtése';
 
   @override
   String updatedAgo(String age) {
@@ -13589,9 +13796,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'A szűkebb hatókör nyer a szélesebbel szemben. Az itt beállított szabályok az örököltekre rakódnak.';
 
   @override
-  String get guardrailSetHere => 'Itt beállítva';
-
-  @override
   String get guardrailClearAllHere => 'Mind törlése';
 
   @override
@@ -13762,9 +13966,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => 'Rezidens memória';
-
-  @override
-  String get installedLabel => 'Telepítve';
 
   @override
   String get notInstalledLabel => 'Nincs telepítve';
@@ -14769,7 +14970,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get backupScheduledExplainer =>
-      'Az egyes munkaterületek mentési pipeline-ja által tárolt másolatok. Az ütemezést és a megőrzést a pipeline sablonjában állíthatja be.';
+      'Az egyes munkaterületek mentési pipeline-ja által tárolt másolatok. Az ütemezést és a megőrzést a pipeline-ben állíthatja be.';
 
   @override
   String get backupScheduledNone => 'Még nincs mentés';
@@ -15224,13 +15425,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return 'Az ütközésfeloldást nem sikerült elindítani: $error';
   }
-
-  @override
-  String get settingsLinks => 'Hivatkozások';
-
-  @override
-  String get linksSettingsDescription =>
-      'Válassza ki, hol nyíljanak meg a Control Centeren kívülről érkező hivatkozások, például egy GitHubról megnyitott pull request.';
 
   @override
   String get repoLinkRememberedTitle => 'Megjegyzett munkaterületek';
@@ -16678,6 +16872,25 @@ class AppLocalizationsHu extends AppLocalizations {
   String get guardrailClassHostExecution => 'Parancsok futtatása a gazdagépen';
 
   @override
+  String get guardrailClassControlPlaneWrite =>
+      'Terek, beszélgetések és futtatások módosítása';
+
+  @override
+  String get guardrailClassControlPlaneDelete =>
+      'Terek, pipeline-ok és futtatások törlése';
+
+  @override
+  String get guardrailClassAutomationChange =>
+      'Pipeline-ok, triggerek és ütemezések módosítása';
+
+  @override
+  String get guardrailClassRunStart =>
+      'Futtatások indítása más tereken és pipeline-okban';
+
+  @override
+  String get guardrailAlwaysAsks => 'Mindig személyt kérdez';
+
+  @override
   String get environmentUrls => 'URL-ek';
 
   @override
@@ -17293,18 +17506,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get connectFactMode => 'Bejelentkezési alkalmazások';
-
-  @override
-  String get connectFactHealth => 'Állapot';
-
-  @override
-  String get connectFactEpoch => 'Konfiguráció verziója';
-
-  @override
-  String get connectHealthOff => 'Nincs használatban';
-
-  @override
-  String get connectHealthOk => 'Működik';
 
   @override
   String get connectHealthDown => 'Nem működik';
@@ -19415,19 +19616,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az ügynökök rövid szkriptet írhatnak, amely meghívja az eszközeiket, ahelyett hogy egyesével hívnák őket.';
 
   @override
-  String get codeModeStatusLabel => 'Állapot';
-
-  @override
-  String get codeModeFactAvailability => 'Ezen a szerveren';
-
-  @override
-  String get codeModeAvailable => 'Elérhető';
-
-  @override
   String get codeModeUnavailable => 'Nem elérhető';
-
-  @override
-  String get codeModeFactRunner => 'Futtató';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -23035,13 +23224,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get reviewFindingReply => 'Válasz';
 
   @override
-  String get settingsUserGeneral => 'Általános';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      'A hírfolyam, és hogy a Control Center-en kívülről érkező linkek hol nyíljanak meg.';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -23185,4 +23367,311 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settingsSearchClear => 'Keresés törlése';
+
+  @override
+  String get scmMenuPull => 'Pull';
+
+  @override
+  String get scmMenuPush => 'Push';
+
+  @override
+  String get scmMenuFetch => 'Fetch';
+
+  @override
+  String get scmMenuCommitStaged => 'Commit előkészített módosításokkal';
+
+  @override
+  String get scmMenuCommitAll => 'Commit minden módosítással';
+
+  @override
+  String get scmMenuUndoLastCommit => 'Utolsó commit visszavonása';
+
+  @override
+  String get scmMenuAmend => 'Utolsó commit módosítása';
+
+  @override
+  String get scmMenuAmendStaged =>
+      'Utolsó commit módosítása előkészített módosításokkal';
+
+  @override
+  String get scmMenuAmendAll => 'Utolsó commit módosítása minden módosítással';
+
+  @override
+  String get scmMenuCopyPatch => 'Másolás patch-ként';
+
+  @override
+  String get scmMenuPullPush => 'Pull, push';
+
+  @override
+  String get scmMenuSync => 'Szinkronizálás';
+
+  @override
+  String get scmMenuPullRebase => 'Pull (rebase)';
+
+  @override
+  String get scmMenuFetchPrune => 'Fetch (prune)';
+
+  @override
+  String get scmMenuBranch => 'Ág';
+
+  @override
+  String get scmMenuMerge => 'Egyesítés…';
+
+  @override
+  String get scmMenuRebase => 'Rebase…';
+
+  @override
+  String get scmMenuCreate => 'Létrehozás…';
+
+  @override
+  String get scmMenuRename => 'Átnevezés…';
+
+  @override
+  String get scmMenuDelete => 'Törlés…';
+
+  @override
+  String get scmMenuDeleteRemote => 'Törlés a távolin…';
+
+  @override
+  String get scmMenuStash => 'Stash';
+
+  @override
+  String get scmMenuStashUntracked => 'Stash (nem követett fájlokkal)';
+
+  @override
+  String get scmMenuStashStaged => 'Előkészített módosítások stash-elése';
+
+  @override
+  String get scmMenuStashApplyLatest => 'Legutóbbi stash alkalmazása';
+
+  @override
+  String get scmMenuStashApply => 'Alkalmazás…';
+
+  @override
+  String get scmMenuStashPopLatest => 'Legutóbbi stash pop';
+
+  @override
+  String get scmMenuStashPop => 'Pop…';
+
+  @override
+  String get scmMenuStashDrop => 'Törlés…';
+
+  @override
+  String get scmMenuStashDropAll => 'Összes törlése…';
+
+  @override
+  String get scmPickMergeBranch => 'Válassz ágat az egyesítéshez';
+
+  @override
+  String get scmPickRebaseBranch => 'Válassz ágat, amelyre rebase-elsz';
+
+  @override
+  String get scmRenameBranchTitle => 'Ág átnevezése';
+
+  @override
+  String get scmPickDeleteBranch => 'Válassz törlendő ágat';
+
+  @override
+  String get scmPickDeleteRemoteBranch => 'Válassz törlendő távoli ágat';
+
+  @override
+  String get scmCreateTagTitle => 'Címke létrehozása';
+
+  @override
+  String get scmTagName => 'Címke neve';
+
+  @override
+  String get scmTagMessage => 'Üzenet (opcionális)';
+
+  @override
+  String get scmPickDeleteTag => 'Válassz törlendő címkét';
+
+  @override
+  String get scmPickDeleteRemoteTag =>
+      'Válassz címkét, amelyet a távoli tárolóban törölni kell';
+
+  @override
+  String get scmPickStashApply => 'Válassz alkalmazandó stash-t';
+
+  @override
+  String get scmPickStashPop => 'Válassz stash-t a pop-hoz';
+
+  @override
+  String get scmPickStashDrop => 'Válassz törlendő stash-t';
+
+  @override
+  String get scmNoStashes => 'Nincs stash';
+
+  @override
+  String get scmNothingToPick => 'Nincs választható elem';
+
+  @override
+  String get scmDeleteUnmergedTitle => 'Törli az egyesítetlen ágat?';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return '⁨$branch⁩ olyan commitokat tartalmaz, amelyek más ágon nincsenek meg. Törléssel elvesznek.';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => 'Törli az ágat a távoli tárolóból?';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩ mindenki számára törlődik a távoli tárolóból.';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => 'Törli a címkét a távoli tárolóból?';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩ mindenki számára törlődik a távoli tárolóból.';
+  }
+
+  @override
+  String get scmDropStashTitle => 'Eldobja a stash-t?';
+
+  @override
+  String get scmDropStashBody =>
+      'Ebben a stash-ben lévő módosítások elvesznek.';
+
+  @override
+  String get scmDropAllStashesTitle => 'Eldobja az összes stash-t?';
+
+  @override
+  String get scmDropAllStashesBody =>
+      'Ennek a munkapéldánynak minden stash-ében lévő módosítás elvész.';
+
+  @override
+  String get scmDrop => 'Eldobás';
+
+  @override
+  String get scmPulled => 'Letöltve';
+
+  @override
+  String get scmUpToDate => 'Már naprakész';
+
+  @override
+  String get scmPullFailed => 'A letöltés sikertelen';
+
+  @override
+  String get scmFetched => 'Lekérve';
+
+  @override
+  String get scmCommitUndone => 'Az utolsó commit visszavonva';
+
+  @override
+  String scmMerged(String ref) {
+    return 'Egyesítve: ⁨$ref⁩';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return 'Rebase-elve erre: ⁨$ref⁩';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return 'Átnevezve erre: ⁨$branch⁩';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return 'Törölve: ⁨$branch⁩';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return 'Törölve a távolin: ⁨$branch⁩';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return 'Címke létrehozva: ⁨$tag⁩';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return 'Címke törölve: ⁨$tag⁩';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return 'Címke törölve a távolin: ⁨$tag⁩';
+  }
+
+  @override
+  String get scmStashed => 'Stash létrehozva';
+
+  @override
+  String get scmStashApplied => 'Stash alkalmazva';
+
+  @override
+  String get scmStashDropped => 'Stash eldobva';
+
+  @override
+  String get scmStashesDropped => 'Minden stash eldobva';
+
+  @override
+  String get scmStashConflict =>
+      'Alkalmazva ütközésekkel. Oldd fel őket a fájlokban. A stash megmaradt.';
+
+  @override
+  String get scmCommitMessageNeeded => 'Előbb adj meg commit-üzenetet';
+
+  @override
+  String get scmNoPatch => 'Nincs másolható módosítás';
+
+  @override
+  String get scmActionFailed => 'A Git nem tudta elvégezni ezt';
+
+  @override
+  String get scmRefusalNoWorktree =>
+      'Ennek a térnek nincs a tárolóról munkapéldánya';
+
+  @override
+  String get scmRefusalDetached => 'Előbb válts egy ágra';
+
+  @override
+  String get scmRefusalInvalidName => 'Ez a név nem érvényes';
+
+  @override
+  String get scmRefusalUnknownRef => 'Már nem létezik';
+
+  @override
+  String get scmRefusalExists => 'Ez a név már foglalt';
+
+  @override
+  String get scmRefusalDirty => 'Előbb commitold vagy vesd el a módosításokat';
+
+  @override
+  String get scmRefusalConflict => 'Ütközést okozna, ezért semmi nem változott';
+
+  @override
+  String get scmRefusalNothingToUndo =>
+      'Nincs korábbi commit, ahova vissza lehetne menni';
+
+  @override
+  String get scmRefusalCurrentBranch => 'Előbb válts másik ágra';
+
+  @override
+  String get scmRefusalNotMerged => 'Az ágon egyesítetlen commitok vannak';
+
+  @override
+  String get scmRefusalDefaultBranch =>
+      'Az alapértelmezett ág itt nem törölhető';
+
+  @override
+  String get scmRefusalStackLayer => 'Ez az ág a verem része';
+
+  @override
+  String get scmRefusalNothingToStash => 'Nincs stash-elendő módosítás';
+
+  @override
+  String get scmRefusalSharedStash =>
+      'A stash nem érhető el ebben a munkapéldányban';
+
+  @override
+  String get scmRefusalTooLarge => 'A módosítások túl nagyok a másoláshoz';
 }

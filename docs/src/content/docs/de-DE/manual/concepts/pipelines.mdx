@@ -1,8 +1,8 @@
 ---
 title: Pipelines und Automatisierung
-description: Warum Pipelines das Einplanen von der Arbeit trennen, was einen Lauf wirklich startet und welche der mitgelieferten Vorlagen von Anfang an aktiv sind.
+description: Warum Pipelines Planung von der Arbeit trennen, was sie startet, wo ihre Agenten arbeiten und welche eingebauten Pipelines von Anfang an aktiv sind.
 slug: de-DE/handbuch/konzepte/pipelines
-sourceHash: 7dbf33c34398c6e55e8d706db7822a8a8d165756
+sourceHash: a575d482a5aab7ed922975f5936c12e1adbaf5ae
 ---
 
 Pipelines sind die deterministische Hälfte von Control Center. Ein Agent entscheidet,
@@ -16,190 +16,59 @@ Es gibt sie aus drei Gründen: einen wiederkehrenden Ablauf aus mehreren Schritt
 zu verketten, mehrere Agenten nacheinander oder parallel zu koordinieren und auf
 etwas zu reagieren, das geschehen ist, ohne dass ein Mensch dabei ist.
 
-## Vorlagen und Läufe
+## Pipelines und Läufe
 
-Eine **Vorlage** (`PipelineDefinition`) ist der deklarative DAG: Schritte,
-deklarierte Eingaben und Konfiguration. Sie liegt in der eigenen Datenbank des
-Arbeitsbereichs. Ein **Lauf** (`PipelineRun`) ist eine Ausführung dieser Vorlage
-und trägt eine veränderliche Zustandsmap, die Summen für Kosten und Token sowie
-den Status je Schritt.
+Eine **Pipeline** ist der Graph: Schritte, deklarierte Eingaben und Konfiguration, gespeichert im Arbeitsbereich. Ein **Lauf** ist eine Ausführung davon, mit eigenem Zustand, eigenen Kosten und eigenem Status je Schritt. Läufe überstehen einen Neustart des Servers und machen dort weiter, wo sie angehalten haben.
 
-Eine Vorlage hat viele Läufe. Läufe überstehen einen Neustart: Die Engine lädt
-noch nicht abgeschlossene Läufe neu und setzt dort an, wo sie stehen geblieben
-sind.
-
-Zwei Sicherungen lassen den ganzen Lauf absichtlich scheitern, statt einen
-Schritt fortzusetzen, weil Fortsetzen schlimmer wäre als Anhalten:
-
-- Ein Schritt, der länger als `suspendedStepTimeout` (standardmäßig 24 Stunden)
-  `suspended` war, wartet auf Tickets, die nie einen Endzustand erreichen, und
-  wird deshalb fehlgeschlagen, damit der Lauf frei wird. Die Ausnahme ist
-  `extras['awaitApproval'] == true` — das ist das Tor für die teilweise Freigabe
-  `orchestration.awaitApproval`. `human.gate` ist davon nicht ausgenommen.
-- Ein Schritt mit `extras: {'idempotent': false}`, der mitten in der Ausführung
-  war, als der Server anhielt, kann seinen Seiteneffekt schon angewandt haben
-  (eine Sicherung des Arbeitsbereichs, ein Aufräumen des Worktrees). Ihn noch einmal auszuführen
-  könnte den Effekt doppelt anwenden, also lässt die Engine ihn scheitern und
-  überlässt den erneuten Versuch dir.
+Zwei Sicherungen lassen einen Lauf scheitern, statt ihn fortzusetzen, weil Fortsetzen schlimmer wäre als Anhalten: ein Schritt, der länger als 24 Stunden angehalten ist (ein Freigabe-Tor einer Orchestrierung oder ein Schritt, der ein Ziel verfolgt, darf länger warten), und ein Schritt, der als nicht idempotent markiert ist, etwa ein Backup, und der lief, als der Server anhielt. Ihn erneut auszuführen könnte seine Nebenwirkung doppelt anwenden, deshalb liegt die Wiederholung bei dir.
 
 ## Die Art plant ein, der Body arbeitet
 
-Ein Schritt hat zwei orthogonale Teile, und sie getrennt zu halten hält die
-Engine klein.
+Ein Schritt hat zwei Teile. Seine **Art** legt fest, _wann_ er relativ zu den Schritten davor laufen darf: nachdem alle von ihnen abgeschlossen sind, nachdem alle in einem beliebigen Status beendet sind oder als ein Zweig, den ein Router gewählt hat. Sein **Body** ist die _Arbeit_: einen Agenten einsetzen, ein Skript ausführen, einen Kommentar posten. Viele Knoten in der Bibliothek teilen sich einen Body mit verschiedenen Voreinstellungen. Beide Kataloge stehen unter [Pipeline-Schritte](/de-DE/handbuch/referenz/pipeline-schritte/).
 
-Die **Art** (`StepKind`) sagt der Engine, _wann_ ein Schritt relativ zu seinen
-vorgelagerten Schritten lauffähig wird — das ist das Einzige, was der Scheduler
-wissen muss. Es gibt sechs: `trigger`, `listen`, `join`, `router`, `forEach` und
-`terminal`. Der **Body** (`bodyKey`) ist die _Arbeit_, die der Schritt ausführt,
-sobald er eingeplant ist. Bodies sind Closures, die beim Start des Servers unter
-einem Schlüssel registriert werden, sodass viele Schritte verschiedener Arten
-denselben Body teilen können: mehrere `listen`-Schritte, die alle
-`conversation.promptAgent` ausführen, zum Beispiel.
+## Wo Agenten arbeiten
 
-Weil die Semantik des Einplanens in sechs Arten steckt, kann der Katalog der
-Verhaltensweisen wachsen, ohne dass jemand den Scheduler anfasst. Der vollständige
-Katalog der Arten, Bodies und ihrer Konfiguration steht unter
-[Pipeline-Schrittarten](/de-DE/handbuch/referenz/pipeline-schritte/).
+Agenten-Schritte öffnen nie eine eigene Unterhaltung. Ein Schritt **Open conversation** öffnet einen Bereich für den Lauf mit den Repositories, die er auscheckt, und die Agenten-Schritte danach treten diesem Raum bei. Jeder Agenten-Schritt arbeitet dort in einer eigenen benannten Unterhaltung (Schritte mit demselben Namen teilen sich eine), sodass mehrere parallele Reviewer einen Checkout teilen, während jeder einen lesbaren Verlauf behält. Ein Schritt kann stattdessen auch auf einen bestehenden Bereich zeigen.
 
-Zwei Folgen des Registry-Entwurfs solltest du kennen, bevor du eine Vorlage von
-Hand schreibst:
-
-- Ein Schritt, dessen `bodyKey` nicht registriert ist, erzeugt eine **Warnung
-  beim Laden der Vorlage** und wird danach nie ausgeführt. Zur Laufzeit scheitert
-  nichts laut. Schritte der Art `trigger` und `terminal` sind von dieser Warnung
-  ausgenommen: Der Trigger führt trotzdem den No-op-Body `pipeline.trigger` aus,
-  damit nachgelagerte Listener auslösen; ein `terminal`-Schritt hat keinen Body
-  und ist eine Sentinel des Schedulers.
-- Schlüssel in der `extras`-Map eines Knotens gelten **nur bei exaktem Treffer
-  und werden sonst still ignoriert**. Nur `extras['spaceId']` legt die Arbeit
-  eines Agenten-Schritts in einen bestehenden Bereich. `extras['mode']`
-  (`chat` / `plan` / `review`) wird auf dem Knoten gelesen, der den Bereich
-  *öffnet* (`messaging.createSpace`, Standard `review`) — ein späterer
-  Agenten-Schritt kann einen Bereich, dem er beigetreten ist, nicht neu
-  berechtigen. Jede andere Schreibweise eines der beiden Schlüssel wird
-  ignoriert.
+Der Modus des Raums gilt für jede Unterhaltung darin, sofern ein Schritt nicht seinen eigenen nennt: Ein Recherche-Schritt kann neben einem Schritt, der committet, nur lesend bleiben.
 
 ## Zustand und Datenfluss
 
-Schritte rufen einander nicht auf. Sie lesen aus einer gemeinsamen Zustandsmap
-auf dem Lauf und schreiben hinein: Ein Schritt liest seine Eingaben über den
-Schlüssel, führt aus und schreibt seine Ausgabe unter dem eigenen `outputKey`
-zurück. Ein `StateReducer` führt gleichzeitige Schreibvorgänge zusammen, wenn
-parallele Zweige denselben Schlüssel treffen, und ein `TemplateRenderer` ersetzt
-Platzhalter `{{...}}` in Prompts und Skripten aus ebendiesem Zustand.
+Schritte rufen einander nicht auf. Sie lesen aus einer gemeinsamen Zustandsmap am Lauf und schreiben hinein: Ein Schritt liest seine Eingaben über ihren Schlüssel, führt aus und schreibt seine Ausgabe unter seinen eigenen Ausgabe-Schlüssel zurück. Schreiben parallele Zweige in denselben Schlüssel, führt der Reducer des Schritts sie zusammen, und `{{...}}`-Platzhalter in Prompts und Skripten werden aus demselben Zustand gefüllt.
 
 Deshalb lässt sich eine Pipeline hinterher nachvollziehen — die Zustandsmap ist
 die ganze Geschichte des Laufs.
 
 ## Was einen Lauf startet
 
-`PipelineTrigger`-Zeilen legen fest, wann eine Vorlage von selbst startet. Es
-gibt vier Arten:
+Eine Pipeline startet von Hand (ein Trigger **Manueller Lauf** setzt sie auf die Lauf-Seite), nach einem Zeitplan, auf einem eingehenden Webhook oder bei einem von 24 [Domain-Ereignissen](/de-DE/handbuch/referenz/domain-ereignisse/), etwa einem zusammengeführten Pull Request oder einem zugewiesenen Ticket. Jeder Trigger ist ein eigener Startknoten, sodass ein manueller und ein geplanter Lauf unterschiedliche Wege in dieselbe Arbeit nehmen können.
 
-| Trigger              | Startet einen Lauf, wenn                                                                                                                |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **Domain-Ereignis**  | Ein passendes [Domain-Ereignis](/de-DE/handbuch/konzepte/domain-ereignisse/) eintritt — zum Beispiel `PullRequestPublished` oder `TicketAssigned` |
-| **Zeitplan**         | Ein Cron- oder Intervallausdruck fällig wird                                                                                            |
-| **Manuell**          | Du ihn von Hand startest; ein aktivierter manueller Trigger legt die Vorlage in „Pipeline ausführen“                                    |
-| **Webhook**          | Ein externes System per POST an `/webhooks/<token>` auf dem HTTP-Port des Servers sendet                                                |
+Ein Lauf, der durch einen Zeitplan, Webhook oder Ereignis gestartet wird, hat niemanden hinter sich und handelt deshalb für den Arbeitsbereich und nicht für eine Person. Darum braucht das Einschalten eines solchen Triggers einen Admin des Arbeitsbereichs, es sei denn, jeder Schritt, den er erreicht, leitet nur weiter, wartet auf eine Person, postet eine Nachricht oder Benachrichtigung oder indiziert Code.
 
-Ereignis-Trigger sind eine geschlossene Menge: 16 Ereignistypen kennt der
-Dispatcher, und genau die bietet die Auswahl an
-(`EventPayloadMapper.knownEventTypes`). Nichts anderes kann eine Pipeline
-starten. Vierzehn der 16 haben eine Payload-Zuordnung. Zwei — `TicketCreated`
-und `TicketStatusChanged` — haben keine, ein Trigger auf einen der beiden bleibt
-also aktiviert und löst nie aus. Die vollständige Liste steht unter
-[Domain-Ereignisse](/de-DE/handbuch/konzepte/domain-ereignisse/).
+Pipelines schreiben nur vom Server aus auf GitHub: Der Schritt **Post PR comment** kommentiert, und ein Agenten-Schritt pusht und öffnet Pull Requests über das Gateway seines Laufs. Das GitHub-Token eines Skript-Schritts liest nur. Kein Schritt führt einen Merge aus; das tut eine Person. Auf Control Center Connect kann ein Lauf, den niemand gestartet hat, etwa `ticket_to_pr` über **Ticket zugewiesen** ausgelöst, nicht pushen oder einen Pull Request öffnen.
 
-Das Webhook-Token ist zugleich das HMAC-Geheimnis: Der Header
-`X-Hub-Signature-256: sha256=<hex>` der Anfrage wird gegen
-`HMAC-SHA256(body, token)` geprüft, nicht verifizierte Zustellungen werden
-abgelehnt und lassen sich nicht wiederholen, und Duplikate verwirft
-`dedupe_key`. Weil Trigger-Zeilen auf (Arbeitsbereich, Ereignistyp, Vorlage)
-eindeutig sind, kann eine Vorlage höchstens einen Webhook-Trigger und einen
-Trigger je Domain-Ereignistyp haben.
+## Eingebaute Pipelines
 
-Die mitgelieferten Vorlagen legen ihre **manuellen und Ereignis-Trigger
-aktiviert** an; **geplante Trigger werden deaktiviert angelegt**, ein
-wiederkehrender Durchlauf ist also immer eine bewusste Wahl.
+Jeder Arbeitsbereich erhält vierzehn eingebaute Pipelines. Sie sind schreibgeschützt: Um eine zu ändern, dupliziere sie und bearbeite die Kopie. Ihre Trigger kannst du selbst ein- oder ausschalten, neu terminieren oder filtern, und diese Entscheidungen überstehen Updates.
 
-## Die Vorlagen, die deaktiviert ausgeliefert werden
+- Immer aktiv, nicht abschaltbar: **PR-Review** (`pr_review`), **Besprechungszusammenfassung** (`meeting_summary`), **Repository-Code indizieren** (`index_code`), **Bereinigung veralteter Worktrees** (`pr_merged_cleanup`, täglich und wenn ein Bereich gelöscht wird) und **Skill-Analyse** (`skill_analysis`).
+- Standardmäßig an: **Workspace backup** (`workspace_backup`, wöchentlich).
+- Aus, bis du sie einschaltest: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` und `pr_digest`.
 
-In jeden Arbeitsbereich werden dreizehn Pipeline-Vorlagen angelegt, und **acht
-davon werden deaktiviert ausgeliefert**: `external_pr_welcome`, `cross_review`,
-`ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` und
-`pr_digest`.
-
-Genau das überrascht. Ihre Trigger werden _aktiviert_ angelegt, aber
-`PipelineEngine.start` lehnt eine deaktivierte Vorlage ab und gibt null zurück —
-der Trigger läuft also ins Leere, und es erscheint kein Lauf. **Der Schalter ist
-die Vorlage, nicht der Trigger.** Aktiviere sie unter Einstellungen →
-Arbeitsbereich → Pipeline-Vorlagen, bevor du von einer der acht etwas erwartest.
-
-Ein erneutes Seeding eines Arbeitsbereichs behält deine Wahl: die Einstellung
-`isEnabled` und die bestehenden Trigger-Zeilen bleiben. Es gibt genau eine
-gewollte Ausnahme — der tägliche Zeitplan von `pr_merged_cleanup` wird zwingend
-aktiviert, auch wenn er vorher aus war, weil das die Bereinigung ist. Ohne sie
-häufen sich Worktree-Zeilen, Partitionen des Code-Graph und Copy-on-Write-Kopien
-an, und das Abschalten war nie als Wahl für dich gedacht.
-
-Noch eine Asymmetrie: Die mitgelieferte `pr_review` postet absichtlich nicht
-mehr nach GitHub. Eine Review zu veröffentlichen ist ein eigener Schritt, den du
-freigibst, und eine Pipeline, die direkt postete, würde doppelt veröffentlichen.
-`cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate` und
-`external_pr_welcome` posten bei einem Lauf weiterhin einen Kommentar nach
-GitHub.
-
-Sie posten ihn vom Server aus, über den Schritt **Post PR comment**
-(`prReview.comment`), nie aus einem Shell-Skript: Die Shell-Schritte einer
-Pipeline und die Sandboxes ihrer Agenten halten ein GitHub-Token, das nur lesen
-kann. Dieselbe Regel prägt den Rest:
-
-- `external_pr_welcome` postet seine Begrüßung als `message` dieses Schritts.
-- `ticket_to_pr` lässt den Coding-Agenten `agent/<ticket_id>` pushen (über das
-  Run-Gateway) und öffnet den Entwurfs-PR mit `open_pull_request`, mit der
-  GitHub-Anmeldung der Person, die den Lauf gestartet hat, oder als Bot, wenn
-  niemand ihn gestartet hat. Beides unterliegt den Arbeitsbereichsregeln
-  **Zu einem Remote pushen** und **Einen Pull Request öffnen**. Bei Control
-  Center Connect kann ein Lauf, den niemand angefragt hat, etwa einer, der durch
-  `TicketAssigned` ausgelöst wurde, weder pushen noch den PR öffnen: Der
-  gemeinsame App-Bot liest nur und kommentiert.
-- `pre_merge_gate` führt nie einen Merge aus. Eine Freigabe an seinem Tor meldet,
-  dass der PR für einen Maintainer bereit zum Mergen ist, eine Ablehnung, dass
-  Änderungen angefordert werden. Gemergt wird von einer Person auf der PR-Seite.
-
-## Was die Engine weiß
-
-`PipelineEngine` legt den Laufdatensatz an, plant den Startknoten ein, der zum
-Ereignistyp des Laufs passt, und geht dann den DAG ab: Sobald Schritte fertig
-werden, wertet sie nachgelagerte Trigger aus, löst Router-Zweige auf, wartet auf
-Joins, wendet Wiederholungsrichtlinien und das Weiterlaufen bei Fehler an und
-speichert bei jedem Schritt Zustand, Kosten und Fehler. Kanten, die von einem
-anderen Start ausgehen, ignoriert sie für diesen Lauf, ein Start per Zeitplan
-wartet also nicht auf eine Bedingung nur für den manuellen Start.
-
-Von Tickets, Dispatch, GitHub und Nachrichten weiß sie _nichts_. Ihre einzige
-Naht zur Erweiterung ist die `PipelineBodyRegistry`. Die dort registrierten
-Bodies halten `AgentDispatchPort`, `MessagingPort` und ihre Geschwister. Eine
-Fähigkeit zu den Pipelines hinzuzufügen heißt deshalb nie, den Scheduler zu
-ändern.
+**Die Pipeline, nicht der Trigger, ist der Schalter.** Die Trigger der acht, die ausgeschaltet ausgeliefert werden, sind bereits aktiviert, aber eine deaktivierte Pipeline lehnt jeden Start ab, sodass nichts läuft, bis du die Pipeline unter **Einstellungen → Arbeitsbereich → Pipelines** einschaltest. Zeitplan-Trigger dieser Pipelines werden ebenfalls ausgeschaltet ausgeliefert.
 
 ## Fehlerbehandlung
 
-Ein Schritt, der scheitert, speichert seine Fehlermeldung und wechselt auf
-`failed`. Deklariert der Schritt `continueOnFail`, laufen die nachgelagerten
-Schritte weiter und der Fehler liegt im Zustand des Laufs; sonst scheitert der
-Lauf. Ein Schritt mit einer `StepRetryPolicy` wird zuerst wiederholt, mit
-linearem oder exponentiellem Backoff, bevor eines von beidem greift.
+Ein Schritt, der scheitert, speichert seine Fehlermeldung und wechselt auf `failed`. Deklariert der Schritt `continueOnFail`, laufen die nachgelagerten Schritte weiter, und der Fehler wird im Zustand des Laufs abgelegt; sonst scheitert der Lauf. Ein Schritt mit einer Wiederholungsrichtlinie wird zuerst erneut versucht, mit linearem oder exponentiellem Backoff, bevor eines von beidem greift.
 
 ## Siehe auch
 
-- [Domain-Ereignisse](/de-DE/handbuch/konzepte/domain-ereignisse/): worauf ein Ereignis-Trigger hört
+- [Domain-Ereignisse](/de-DE/handbuch/referenz/domain-ereignisse/): worauf ein Ereignis-Trigger hört
 - [Orchestrierung](/de-DE/handbuch/konzepte/orchestrierung/): ein Plan, den du freigibst und der in eine dieser Pipelines kompiliert wird
 - [Tickets und Delegation](/de-DE/handbuch/konzepte/tickets/): was Pipeline-Schritte anlegen und abschließen
 - [Pipeline-Schrittarten](/de-DE/handbuch/referenz/pipeline-schritte/): der vollständige Katalog von Arten, Bodies und Konfiguration
 - [Deine erste Pipeline bauen](/de-DE/handbuch/tutorials/erste-pipeline/)
-- [Eine Pipeline-Vorlage erstellen](/de-DE/handbuch/anleitungen/pipeline-erstellen/)
+- [Eine Pipeline erstellen](/de-DE/handbuch/anleitungen/pipeline-erstellen/)
 - [Eine Pipeline manuell ausführen](/de-DE/handbuch/anleitungen/pipeline-ausfuehren/)
 - [Pipeline-Läufe überwachen](/de-DE/handbuch/anleitungen/pipelines-ueberwachen/)
 - [Pipeline-Trigger einrichten](/de-DE/handbuch/anleitungen/pipeline-trigger/)

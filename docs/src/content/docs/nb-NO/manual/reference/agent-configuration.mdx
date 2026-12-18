@@ -2,15 +2,15 @@
 title: Agentkonfigurasjon
 description: Alle feltene på agententiteten og enumene den bruker.
 slug: nb-NO/handbok/referanse/agentkonfigurasjon
-sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
+sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
 ---
 
-Denne referansen lister opp alle feltene på agententiteten, i tillegg til enumene og flaggene den bruker. En stegvis gjennomgang av å opprette eller redigere en agent i appen finner du i [Opprett og konfigurer en agent](/nb-NO/handbok/slik-gjor-du/opprett-agent/).
+For en stegvis gjennomgang av å opprette eller redigere en agent i appen, se [Opprett og konfigurer en agent](/nb-NO/handbok/slik-gjor-du/opprett-agent/).
 
 ## Felter på agententiteten
 
 | Felt                    | Type                   | Påkrevd | Beskrivelse                                                                                                                                                                                         |
-| ----------------------- | ---------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                    | `String`               | Ja      | Unik identifikator for agenten                                                                                                                                                                      |
 | `name`                  | `String`               | Ja      | Kort identifikator for @-omtaler                                                                                                                                                                    |
 | `title`                 | `String`               | Ja      | Lesbar stillingstittel                                                                                                                                                                              |
@@ -19,41 +19,40 @@ Denne referansen lister opp alle feltene på agententiteten, i tillegg til enume
 | `reportsTo`             | `String?`              | Nei     | Id-en til overordnet agent                                                                                                                                                                          |
 | `skills`                | `AgentSkills`          | Ja      | Sett med skill-identifikatorer                                                                                                                                                                      |
 | `persona`               | `String?`              | Nei     | Fritekst med atferdsinstruksjoner                                                                                                                                                                   |
-| `systemPrompt`          | `String?`              | Nei     | Overstyr systemprompten som er standard                                                                                                                                                             |
-| `adapterId`             | `String?`              | Nei     | Id for inferensadapteren                                                                                                                                                                            |
+| `systemPrompt`          | `String?`              | Nei      | Ekstra instruksjoner, lagt til den sammensatte prompten som en seksjon «Agent instructions». Erstatter ikke resten av prompten                                                                       |
+| `adapterId`             | `String?`              | Nei      | Inferensadapter-id: `cc-harness` (Control Center, innebygd) eller `claude-code`. Null kjører på `cc-harness`                                                                                          |
 | `modelId`               | `String?`              | Nei     | Modell-id innenfor adapteren                                                                                                                                                                        |
-| `strictMode`            | `bool`                 | Nei     | Standard `false`. Skrives til raden og til agentens `AGENTS.md`                                                                                                                                     |
+| `strictMode`            | `bool`                 | Nei      | Standard `false`. Vises som **Streng identitetssjekk**. Skrives til raden og til agentens `AGENTS.md`; ingenting leser den under kjøring                                                              |
 | `effort`                | `String?`              | Nei     | Id for resonneringsnivået (f.eks. `'low'`, `'xhigh'`), hentet fra den valgte modellens `thinkingLevels`                                                                                              |
-| `contextSize`           | `int?`                 | Nei     | Maksimal størrelse på kontekstvinduet                                                                                                                                                               |
+| `contextSize`           | `int?`                 | Nei      | Maks størrelse på kontekstvinduet, i tokens. Den innebygde harnessen begrenser vinduet sitt her; for Claude Code bestemmer modell-ID-en vinduet, og dette er det kontekstmåleren måler mot                                                                |
 | `role`                  | `AgentRole?`           | Nei     | Agentens rolle                                                                                                                                                                                      |
 | `monthlyBudgetMicros`    | `int`                  | Nei     | Månedlig utgiftstak i mikrodollar (standard `0`, ubegrenset)                                                                                                                                               |
-| `silenceTimeoutMinutes` | `int?`                 | Nei     | Overstyring av stillhetsvakten i minutter; må være null eller i området 1–240 (sjekket av konstruktøren)                                                                                            |
+| `silenceTimeoutMinutes` | `int?`                 | Nei      | Overstyring av stillhetsvakten i minutter; må være null eller i området 1–240                                                                                                                                       |
 | `maxConcurrentTasks`    | `int`                  | Nei     | Standard `1`. Kapasitetstallet som tilstedeværelsesmodellen rapporterer (antall kjørende og antall i kø sammenlignes med det)                                                                       |
 | `visibility`            | `AgentVisibility`      | Nei     | Standard `workspace`                                                                                                                                                                                |
-| `lifecycleStatus`       | `AgentLifecycleStatus` | Nei     | Styringsstatus (standard `active`). Skrives av budsjettets harde stopp og vises på organisasjonskartet og tilstedeværelsesoversikten. Utsending godtar fortsatt arbeid fra en agent som er `paused` |
+| `lifecycleStatus`       | `AgentLifecycleStatus` | Nei      | Styringsstatus (standard `active`). Skrives av budsjettets harde stopp og vises på organisasjonskartet og tilstedeværelseslisten                                                                                                                                                       |
 | `budgetPolicyId`        | `String?`              | Nei     | Id for en delt budsjettpolicy; når den er null, gjelder `monthlyBudgetMicros` direkte                                                                                                                |
 | `createdAt`             | `DateTime`             | Ja      | Tidsstempel for oppretting                                                                                                                                                                          |
 
-`name` og `title` må begge være ikke-tomme (sjekket av konstruktøren). Standardverdien
-`0` for `monthlyBudgetMicros` betyr ubegrenset. Skriv et tak med `agents.upsert`.
+`name` og `title` må begge være ikke-tomme. Skjemaet for agenten har ikke noe felt for `monthlyBudgetMicros`, `budgetPolicyId`, `role`, `visibility` eller `maxConcurrentTasks`.
 
 ## AgentRole-enumet
 
 | Rolle      | Etikett  | Beskrivelse                      |
-| ---------- | -------- | -------------------------------- |
-| `ceo`      | CEO      | Koordinering og delegering       |
-| `coder`    | Coder    | Implementasjon av kode           |
-| `reviewer` | Reviewer | PR-gjennomgang og analyse        |
+| ---------- | -------- | ------------------------------------ |
+| `ceo`      | CEO      | Strategisk retning og styring        |
+| `coder`    | Coder    | Skriving og gjennomgang av kode      |
+| `reviewer` | Reviewer | PR- og kodegjennomgang               |
 | `qa`       | QA       | Testing og kvalitetssikring      |
-| `designer` | Designer | Implementasjon av UI/UX          |
-| `security` | Security | Sikkerhetsgjennomgang og revisjon |
+| `designer` | Designer | UX/UI-design                         |
+| `security` | Security | Sårbarhetsvurdering                  |
 | `devops`   | DevOps   | Infrastruktur og utrulling       |
-| `pm`       | PM       | Produktledelse                   |
-| `general`  | General  | Fleksibel og allsidig            |
+| `pm`       | PM       | Krav og prioritering                 |
+| `general`  | General  | Generell, ingen spesialisering       |
 
 ## AgentVisibility-enumet
 
-| Verdi       | Beskrivelse                                             |
+| Verdi      | Beskrivelse                                                                           |
 | ----------- | ------------------------------------------------------- |
 | `workspace` | Standardverdien; ukjente og null-lagrede verdier tolkes som den |
 | `private`   | Privat for brukeren som opprettet den                   |
@@ -62,25 +61,43 @@ Denne referansen lister opp alle feltene på agententiteten, i tillegg til enume
 
 | Verdi      | Beskrivelse                                                                           |
 | ---------- | ------------------------------------------------------------------------------------- |
-| `active`   | Standardverdien. `isDispatchable` er bare sann for denne verdien                      |
-| `paused`   | Settes av budsjettets harde stopp. Vises i tilstedeværelsesoversikten; utsending godtar fortsatt arbeid |
-| `archived` | Trukket tilbake og skjult fra aktive oversikter                                       |
+| `active`   | Standard. Den eneste statusen som vekkinger leveres til                                  |
+| `paused`   | Settes av budsjettets harde stopp. Meldinger du sender, sendes fortsatt; vekkinger venter, i høyst 7 dager |
+| `archived` | Trukket tilbake og skjult fra aktive oversikter. Vekkingene den har, hoppes over                        |
 
 ## Tillatelser
 
-En agent har ingen tillatelsesflagg. Pushing, åpning og publisering av pull requests, skriving til et oppfølgingssystem og utgående nettverkstrafikk er handlingsklasser (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`) som [tillatelsesreglene](/nb-NO/handbok/konsepter/tillatelsesregler/) løser opp i omfanget arbeidsområde, agent eller område. GitHub-tokenet til en kjøring er alltid lesebegrenset; pusher går gjennom agentkjøringsgatewayen, som spør `gitPush`-regelen før de sendes videre.
+En agent har ingen tillatelsesflagg. Pushing, åpning og publisering av pull requests, skriving til et oppfølgingssystem og utgående nettverkstrafikk er handlingsklasser (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`) som [tillatelsesreglene](/nb-NO/handbok/konsepter/tillatelsesregler/) løser opp på arbeidsområde-, agent- eller områdenivå.
 
 ## AgentSkills
 
-Et uforanderlig sett med skill-identifikatorer uten hensyn til store og små bokstaver. Ved utsending synkes disse slug-ene som skill-lenker i agentens overlay; harnesset laster deretter frontmatteren til de lenkede skillene automatisk inn i prompten.
+Et uforanderlig sett med ferdighetsidentifikatorer, der store og små bokstaver ikke skiller.
 
 ```
 {'flutter', 'dart', 'rest-api'}
 ```
 
+## Harness-innstillinger
+
+I den innebygde harnessen justerer en fil `.agents/harness.json` kjøringen. Den leses først fra kjøringens arbeidskatalog, deretter fra agentens egen mappe (`agents/<slug>/`); den første filen som finnes, gjelder, og en fil som ikke kan tolkes, gir standardverdiene. Alle nøkler er valgfrie.
+
+| Nøkkel | Verdier | Effekt |
+| --- | --- | --- |
+| `streamRules` | Liste med `{pattern, reminder}` | Når modellens strømmede utdata treffer det regulære uttrykket `pattern`, avbrytes runden og startes på nytt, med `reminder` lagt til som systemmelding. Hver regel utløses høyst én gang per kjøring |
+| `advisor.enabled` | `true` / `false` (standard) | Slår på en andre modell som gjennomgår kjøringens fremdrift |
+| `advisor.model` | Modell-id | Rådgiverens modell, en som kjøringens leverandør tilbyr. Standard er kjøringens egen modell |
+| `advisor.everyTurns` | Heltall, minst 1 (standard `3`) | Hvor ofte rådgiveren spørres, i runder som kaller verktøy |
+| `advisor.instructions` | Tekst | Legges til rådgiverens instruksjoner |
+| `compaction.policy` | `current` (standard), `masking`, `hybrid` | `masking` erstatter utdaterte verktøyresultater med et håndtak agenten kan lese tilbake, og oppsummerer bare når det ikke er nok; `hybrid` maskerer og oppsummerer |
+| `compaction.snapshots` | `true` / `false` (standard) | Legger gammel historikk inn i bilder i stedet for en oppsummering når modellen leser bilder |
+| `toolExecution.maxParallel` | Heltall (standard `4`) | Flest verktøykall som kjører samtidig |
+| `toolExecution.overlapReadOnly` | `true` / `false` (standard) | Starter skrivebeskyttede verktøykall mens modellen fortsatt strømmer |
+
+En `hooks`-blokk i denne filen ignoreres; hooks leses bare fra serverens hook-mappe (nedenfor).
+
 ## Skall-hooks
 
-Skall-hooks lar serverens eier kjøre egne skript rundt en agentkjøring: én gang ved øktstart, før hvert verktøykall, etter hvert verktøykall, når agenten ville avslutte sin tur, og før en komprimering. En hook er vilkårlig kode, så hooks er vertskonfigurasjon. Bare serverens eier setter dem opp, for hånd, på serverens maskin. Det finnes ingen innstilling i appen og ingen operasjon som skriver dem.
+Skall-hooks lar serverens eier kjøre egne skript rundt en agentkjøring: én gang ved øktstart, før hvert verktøykall, etter hvert verktøykall, når agenten ville avslutte sin tur, og før en komprimering. Bare serverens eier setter dem opp, for hånd, på serverens maskin. Det finnes ingen innstilling i appen og ingen operasjon som skriver dem.
 
 For en agent ligger hooks i agentens egen mappe under serverens datakatalog:
 
@@ -88,12 +105,12 @@ For en agent ligger hooks i agentens egen mappe under serverens datakatalog:
 <data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
 ```
 
-`<agent slug>` er navnet på agentens mappe i arbeidsområdet (`agents/<slug>/`). Den mappen ligger utenfor all arbeidsområdelagring, og hver sandkasse skjuler datakatalogen, så ingen medlem, kjøring eller terminal kan skrive til den.
+`<agent slug>` er navnet på agentens mappe i arbeidsområdet (`agents/<slug>/`).
 
 `hooks.json` kobler en av fem nøkler til et skript, med en sti i forhold til hook-mappen:
 
 | Nøkkel         | Når den kjører           | Hva exit-koden betyr                                           |
-| -------------- | ------------------------ | -------------------------------------------------------------- |
+| -------------- | ------------------------- | -------------------------------------------------------------- |
 | `sessionStart` | Én gang, når kjøringen starter | Ingenting; hooken observerer bare                        |
 | `preTool`      | Før hvert verktøykall    | `0` tillater kallet; alt annet avviser det                     |
 | `postTool`     | Etter hvert verktøykall  | Ingenting; hooken observerer bare                              |
@@ -105,7 +122,6 @@ For en agent ligger hooks i agentens egen mappe under serverens datakatalog:
 - Hver hook har 30 sekunder. Utdataene fra `sessionStart`, `preTool` og `postTool` leses og kastes.
 - `preTool` feiler lukket. En ikke-null exit-kode, en tidsavbrytelse eller et skript som ikke kan starte, avviser verktøykallet.
 - En sti som er absolutt, mangler, eller som forlater hook-mappen (lenker løst), avvises, og kjøringsloggen sier hvilken hook som ble avvist og hvorfor. En avvist eller uleselig `preTool`-hook avviser alle verktøykall til den er rettet.
-- En `hooks`-blokk i `.agents/harness.json`, enten i et repo eller i agentens egen mappe, ignoreres. Et repo er ofte andres kode, og agentens mappe kan skrives av medlemmer og av kjøringer. Kjøringsloggen sier at blokken ble ignorert, og hvor hooks leses fra i stedet.
 
 ### Stop- og preCompact-hookene
 
@@ -118,7 +134,7 @@ Skall-hooks gjelder for det innebygde harnesset. På Claude Code kjøres også h
 
 ## AgentLiveState (utledet)
 
-Lagres ikke. Sju verdier. Rekkefølgen i deklarasjonen er prioritetsrekkefølgen (`sortPriority`, låst av en test), som er rekkefølgen oversikten sorterer etter:
+Ikke lagret. Sju verdier, i den rekkefølgen oversikten sorterer etter:
 
 | Tilstand    | `sortPriority` | Betingelse                                                                                                          |
 | ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -130,7 +146,7 @@ Lagres ikke. Sju verdier. Rekkefølgen i deklarasjonen er prioritetsrekkefølgen
 | `idle`      | 5              | Agenten har kjørt før og har ingenting i gang                                                                       |
 | `neverRun`  | 6              | Det finnes ingen kjøringslogger                                                                                     |
 
-`queued` og `succeeded` gjelder **bare per kjøring**. `deriveAgentLiveState`, som beregner oversiktstilstanden for en agent, produserer aldri noen av dem — den returnerer `neverRun`, `running`, `failed`, `blocked` eller `idle`.
+`queued` og `succeeded` er **bare per kjøring**, vist i en samtales kjøringstre. Oversiktstilstanden til en agent er alltid `neverRun`, `running`, `failed`, `blocked` eller `idle`.
 
 ## Se også
 

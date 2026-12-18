@@ -62,7 +62,7 @@ SearchLinePreview previewSearchLine(
   String query, {
   ContentSearchOptions options = const ContentSearchOptions(),
   int leadingChars = _kLeadingChars,
-}) => _preview(line, _queryPattern(query, options), leadingChars);
+}) => _preview(line, contentSearchPattern(query, options), leadingChars);
 
 SearchLinePreview _preview(String line, RegExp? pattern, int leadingChars) {
   final trimmed = line.trimLeft();
@@ -174,7 +174,7 @@ class SearchMatchPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final pattern = _queryPattern(query, options);
+        final pattern = contentSearchPattern(query, options);
         final leading = _leadingThatFits(
           line: line,
           pattern: pattern,
@@ -220,7 +220,10 @@ String _prefixBeforeMatch(String before, int leadingChars) {
   return cut;
 }
 
-RegExp? _queryPattern(String query, ContentSearchOptions options) {
+/// The pattern a content search for [query] under [options] matches with, or
+/// null for an empty query. A regex this dialect cannot compile is taken as
+/// literal text.
+RegExp? contentSearchPattern(String query, ContentSearchOptions options) {
   final q = query.trim();
   if (q.isEmpty) {
     return null;

@@ -2,13 +2,10 @@
 title: Triază-ți inbox-ul
 description: Lucrează în inbox-ul unificat — rezolvă ce te blochează, revizuiește ce te așteaptă și urmărește-ți propriile PR-uri.
 slug: ro-RO/manual/ghiduri-practice/triaza-inbox
-sourceHash: 78a60272d46bc865d25bd7bc98796a89978e3e7c
+sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
 ---
 
-Acest ghid îți arată cum să lucrezi în inbox: singura suprafață care adună tot
-ce te blochează sau te solicită în mod explicit — aprobări de agent în
-așteptare, sincronizări de tichete eșuate și fiecare pull request în care ești
-implicat ca recenzent sau autor.
+Inbox-ul adună tot ce te blochează sau cere explicit de la tine atenția: aprobări de agent în așteptare, sincronizări de tichete eșuate, obiective și propuneri care așteaptă o decizie și fiecare pull request în care ești implicat ca recenzent sau autor.
 
 ## Deschide inbox-ul
 
@@ -16,52 +13,12 @@ implicat ca recenzent sau autor.
    în așteptare, sincronizările eșuate și PR-urile deschise care așteaptă
    revizuirea ta.
 2. Sau apasă <kbd>⌘K</kbd> și rulează comanda de navigare **Inbox**.
-3. Sau folosește un link direct către `/workspaces/<workspace-id>/inbox`.
 
-Intrarea din bara laterală arată mereu numărul în timp real, așa că poți vedea
-cum se acumulează munca de triaj fără să deschizi pagina.
+## Citește inbox-ul
 
-## Citește severitatea dintr-o privire
+Banda fixată **Necesită atenția ta** stă deasupra pull request-urilor, cele mai urgente întâi, apoi cele care așteaptă cel mai mult. Dedesubt, PR-urile sunt grupate după ce urmează: **Necesită revizuirea ta**, **Returnate ție**, **Aprobat**, **Ciorne**, **Așteaptă recenzenți**, **În fuziune și fuzionate recent**, **Așteaptă autorul**. Secțiunile de sus sunt ce necesită _tine_; restul sunt locurile în care stau _PR-urile tale_. **Necesită revizuirea ta** include PR-urile care mai cer o echipă din care faci parte.
 
-Parcurge de sus în jos; inbox-ul este deja ordonat după urgență:
-
-1. Banda fixată **Necesită atenția ta** stă deasupra secțiunilor de PR-uri.
-   Fiecare card are un chip de severitate. Sursele înregistrate (un agent blocat
-   pe un prompt de confirmare, o sincronizare de tichete a cărei oglindă la
-   furnizor este învechită) emit **Blocat**.
-2. În cadrul benzii, severitatea cea mai urgentă vine prima; la egalitate
-   câștigă elementul care așteaptă de cel mai mult timp.
-3. Sub bandă, PR-urile sunt grupate în secțiuni fixe ale ciclului de revizuire —
-   **Necesită revizuirea ta**, **Returnate ție**, **Aprobate**, **Ciorne**,
-   **Așteaptă recenzenți**, **În fuziune și fuzionate recent**, **Așteaptă
-   autorul**. Secțiunile de sus sunt cele care au nevoie de _tine_; restul arată
-   unde stau PR-urile _tale_. **Necesită revizuirea ta** include PR-urile care
-   încă solicită o echipă din care faci parte, pe forge-urile care au așa ceva
-   (GitHub scoate echipa imediat ce revizuiește orice coleg).
-
-Un element ajunge în inbox doar când blochează ceva sau te solicită explicit.
-O bandă goală plus o listă de secțiuni goală afișează **Ești la zi** doar atunci
-când acel gol este de încredere.
-
-## Un singur inbox pentru toate forge-urile
-
-Dacă spațiul de lucru are depozite pe mai mult de un host de cod, inbox-ul le
-îmbină într-un singur flux — un pull request GitHub și un pull request Bitbucket
-stau în aceeași secțiune, ordonate după timp, nu grupate după furnizor.
-Metadatele `repo #number` ale rândului sunt cele care le deosebesc.
-
-„Al tău” se rezolvă **pe fiecare forge în parte**, pentru că ești un cont
-diferit pe fiecare. Un pull request contează ca al tău, sau ca solicitând
-revizuirea ta, doar când se potrivește cu identitatea ta pe forge-ul pe care
-trăiește de fapt depozitul.
-
-Un forge picat sau neconectat nu contribuie cu nimic și lasă restul inbox-ului
-intact — o singură conexiune ruptă nu golește niciodată toată lista. Starea
-goală afișează o avertizare în loc de **Ești la zi** atunci când nicio
-autentificare la forge nu s-a rezolvat încă (**Nu s-a putut confirma contul tău
-GitHub** — textul tot numește GitHub), când githubstatus.com raportează un
-incident sau când o instalare GitHub App care acoperă depozite legate este
-suspendată.
+Pull request-urile de la fiecare forge din spațiul de lucru stau în aceleași secțiuni. Un forge care este indisponibil sau neconectat lasă restul neatins; vezi [Conectează o gazdă de cod](/ro-RO/manual/ghiduri-practice/conecteaza-host-de-cod/#spații-de-lucru-mixte). **Ești la zi** apare doar când inbox-ul poate avea încredere în golul lui. Altfel, arată de ce poate fi greșit, de exemplu **Nu s-a putut confirma contul tău GitHub** sau **GitHub ar putea fi indisponibil**.
 
 ## Golește banda de atenție
 
@@ -71,30 +28,11 @@ Fiecare card din bandă are o singură acțiune următoare:
    — ajungi în spațiul acelui agent, cu confirmarea lui în așteptare. Aprobă sau
    respinge acolo (vezi
    [Discută cu un agent](/ro-RO/manual/ghiduri-practice/discuta-cu-agent/)).
-2. Dacă un card spune **Sincronizarea a eșuat** pentru un furnizor, dă clic pe
-   **Deschide** — ajungi la **Setări → Spațiu de lucru → Integrări**, al cărui card
-   **Sănătate sincronizare** arată ultima sincronizare a fiecărei conexiuni,
-   seria de eșecuri consecutive și ultimul rezultat. În inbox apare doar cel mai
-   recent eșec per furnizor, așa că o sincronizare revenită șterge cardul.
-3. Dacă un card spune **Obiectivul așteaptă revizuire** sau **Obiectivul are nevoie de tine**, apasă **Revizuire** — ajungi pe pagina obiectivului, unde îl aprobi, îl reiei sau răspunzi la ce așteaptă. Reluarea este pentru persoana care a pornit obiectivul. Aprobarea unui obiectiv pe care l-a pornit un pipeline este pentru persoana care a pornit rularea respectivă (vezi [Urmărește un obiectiv](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/)). Sunt listate doar obiectivele pe care le poți gestiona: un obiectiv care așteaptă revizuire sau unul pornit de tine care are nevoie de o persoană.
+2. Dacă un card spune **Sincronizarea a eșuat** pentru un furnizor, dă clic pe **Deschis** — ajungi la **Setări → Spațiu de lucru → Integrări**, al cărui card **Sănătate sincronizare** arată ultima sincronizare a fiecărei conexiuni și oferă **Sincronizează acum**.
+3. Dacă un card spune **Obiectivul așteaptă revizuire** sau **Obiectivul are nevoie de tine**, apasă **Revizuire** — ajungi pe pagina obiectivului, unde îl aprobi, îl reiei sau răspunzi la ce așteaptă (vezi [Urmărește un obiectiv](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/)).
+   Sunt listate doar obiectivele pe care le poți gestiona.
 4. Dacă un card spune **Îmbunătățire propusă**, apasă **Revizuire** — ajungi pe propunere, unde o accepți sau o respingi.
 3. Cardurile dispar de la sine odată ce starea de dedesubt se rezolvă (agentul primește un răspuns, sincronizarea revine, obiectivul avansează, propunerea este decisă) — nu este nimic de închis manual.
-
-:::note[Acestea sunt confirmări pentru fiecare tur, nu aprobări de guvernanță]
-Un card de „aprobare agent” este un agent care rulează și face o pauză ca să
-ceară permisiunea pentru o singură acțiune, în propria conversație. Este altceva
-decât înregistrarea de guvernanță `Approval` pe care o creează agenții cu
-instrumentele MCP de aprobare — acelea nu au niciun ecran uman nicăieri în
-aplicație și nu apar niciodată aici.
-:::
-
-:::caution[Sănătatea sincronizării este doar-citire]
-Cardul raportează despre conexiunile de sincronizare a tichetelor; în afară de
-un buton **Sincronizează acum**, nu poate crea, edita sau reconecta una și nu
-există niciun alt ecran care să poată face asta. Fără nicio conexiune
-configurată, afișează pur și simplu „Nicio conexiune de sincronizare încă”, ceea
-ce arată un spațiu de lucru nou.
-:::
 
 ## Filtrează până la ce te blochează
 
@@ -106,15 +44,7 @@ ce arată un spațiu de lucru nou.
    opțiune.
 3. Filtrele active apar ca chip-uri în bara de deasupra listei; dă clic pe ✕
    dintr-un chip ca să elimini acel criteriu.
-4. Folosește bara laterală din stânga ca să sari între secțiuni — fiecare
-   intrare arată numărul în timp real, iar evidențierea urmărește poziția ta de
-   derulare. Dă clic pe antetul unei secțiuni ca să pliezi secțiunile pe care nu
-   le triezi (de exemplu **Ciorne** în timp ce îți golești recenziile).
-5. Dă clic pe un antet de coloană (titlu, modificări sau actualizat) ca să
-   sortezi toate secțiunile; dă clic din nou pe coloana activă ca să inversezi
-   direcția. Butonul de opțiuni de afișare controlează vizibilitatea ciornelor,
-   fereastra celor fuzionate recent, proprietățile rândurilor, ordonarea și
-   gruparea (doar gruparea după autor schimbă aspectul inbox-ului).
+4. Folosește bara laterală din stânga ca să sari între secțiuni și dă clic pe antetul unei secțiuni ca s-o restrângi pe cea pe care nu o triezi (de exemplu **Ciorne** cât timp golești recenziile).
 
 Filtrele de aici sunt independente de coada de PR-uri — restrângerea inbox-ului
 nu schimbă niciodată filtrele cozii și invers.
@@ -130,43 +60,9 @@ nu schimbă niciodată filtrele cozii și invers.
    agent.
 4. Dacă PR-ul este în **Aprobate**, îmbină-l din pagina de detalii.
 5. Dacă preferi să delegi o revizuire decât să o faci singur, vezi
-   [Trimite agenți revizori](/ro-RO/manual/ghiduri-practice/trimite-agenti-revizori/) și
-   [ciclul de viață al trimiterii](/ro-RO/manual/concepte/ciclul-de-viata-al-trimiterii/).
+   [Trimite agenți revizori](/ro-RO/manual/ghiduri-practice/trimite-agenti-revizori/).
 
-Odată ce starea de dedesubt se schimbă (revizuirea ta ajunge, PR-ul se îmbină),
-clasificatorul reclasifică automat PR-ul în secțiunea lui nouă.
-
-## Anulează o acțiune greșită
-
-1. Apasă <kbd>⌘Z</kbd> ca să anulezi ultima acțiune, <kbd>⌘⇧Z</kbd> ca să o
-   refaci.
-2. Dacă un câmp de text este focusat, ⌘Z editează textul câmpului în schimb —
-   ieși mai întâi din câmp ca să anulezi o acțiune la nivel de aplicație.
-
-## Consultă scurtăturile pe loc
-
-Apasă <kbd>?</kbd> (fără niciun câmp de text focusat) ca să deschizi fișa de
-scurtături de tastatură. Ea listează fiecare legătură activă pe ruta curentă,
-inclusiv scurtătura <kbd>f</kbd> de filtrare a inbox-ului. Harta completă este
-în [referința pentru scurtăturile de tastatură](/ro-RO/manual/referinta/scurtaturi-de-tastatura/).
-
-## Controlează-l din paleta de comenzi
-
-1. Apasă <kbd>⌘K</kbd> oriunde ca să deschizi paleta de comenzi.
-2. Tastează **Inbox** ca să sari la pagină sau tastează titlul unui PR — paleta
-   listează pull request-urile care se potrivesc și îl deschide pe cel pe care îl
-   alegi.
-3. Cât timp inbox-ul este deschis, rulează **Copiază linkul către această
-   pagină** ca să copiezi acel URL pentru partajare. Comanda copiază ruta
-   curentă, așa că este URL-ul inbox-ului doar când te afli pe această pagină.
-
-## Reîmprospătează la cerere
-
-Inbox-ul se actualizează în timp real, dar dacă bănuiești că datele sunt
-învechite, dă clic pe controlul de reîmprospătare din bara de instrumente — forțează
-o trecere imediată pe partea de server prin fiecare forge conectat și reia
-încărcarea suprapunerilor de fuziune și revizuire. Pictograma se învârte până
-când fiecare preluare se finalizează.
+Inbox-ul se actualizează în timp real. Dacă bănuiești că datele sunt învechite, dă clic pe controlul de reîmprospătare din bara de instrumente ca să verifici acum fiecare forge conectat.
 
 ## Ghiduri conexe
 

@@ -548,20 +548,20 @@ void main() {
 
       // ── The mocked surfaces a demo exists to showcase ──
 
-      // The curated pipeline templates, not the product's full catalogue —
+      // The curated pipelines, not the product's full catalogue —
       // and the boot reconcile must not re-add the rest. The built-ins are
       // written by the unawaited `WorkspaceCreated` listener and the shell
-      // template by the awaited seeder, so the first read polls briefly.
-      List<Map<String, dynamic>> templateList = const [];
+      // pipeline by the awaited seeder, so the first read polls briefly.
+      List<Map<String, dynamic>> pipelineList = const [];
       for (var attempt = 0; attempt < 40; attempt++) {
-        final templates = await client.call(
-          'pipeline_template.forWorkspace',
+        final pipelines = await client.call(
+          'pipeline.forWorkspace',
           const {},
         );
-        templateList = ((templates['templates'] as List?) ?? const [])
+        pipelineList = ((pipelines['pipelines'] as List?) ?? const [])
             .cast<Map<String, dynamic>>();
-        final ids = templateList
-            .map((t) => t['template_id'] ?? t['id'])
+        final ids = pipelineList
+            .map((t) => t['pipeline_id'] ?? t['id'])
             .toSet();
         if (ids.contains('release_checks')) {
           break;
@@ -569,30 +569,30 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 250));
       }
       expect(
-        templateList.map((t) => t['template_id'] ?? t['id']).toSet(),
+        pipelineList.map((t) => t['pipeline_id'] ?? t['id']).toSet(),
         {'pr_review', 'ticket_to_pr', 'release_checks'},
-        reason: 'the demo keeps the tour pair plus the shell-and-gate template',
+        reason: 'the demo keeps the tour pair plus the shell-and-gate pipeline',
       );
 
       // Authoring is a database write. A shell step is not: release_checks
       // is seeded with bash nodes, and saving that graph back must fail
       // before it can replace the fixture.
-      final release = templateList.singleWhere(
-        (t) => t['template_id'] == 'release_checks',
+      final release = pipelineList.singleWhere(
+        (t) => t['pipeline_id'] == 'release_checks',
       );
       final withBash = Map<String, dynamic>.from(release);
       withBash['is_built_in'] = false;
       await expectLater(
-        client.call('pipeline_template.upsert', {'template': withBash}),
+        client.call('pipeline.upsert', {'pipeline': withBash}),
         throwsA(
           isA<RemoteRpcException>()
               .having((e) => e.code, 'code', RpcErrorCodes.validation)
               .having((e) => e.message, 'message', contains('Bash')),
         ),
       );
-      final authored = await client.call('pipeline_template.upsert', {
-        'template': {
-          'template_id': 'visitor_draft',
+      final authored = await client.call('pipeline.upsert', {
+        'pipeline': {
+          'pipeline_id': 'visitor_draft',
           'workspace_id': workspaceId,
           'name': 'Visitor draft',
           'steps': [
@@ -634,15 +634,15 @@ void main() {
         },
       });
       expect(authored['ok'], isTrue);
-      final saved = await client.call('pipeline_template.getById', {
-        'template_id': 'visitor_draft',
+      final saved = await client.call('pipeline.getById', {
+        'pipeline_id': 'visitor_draft',
       });
-      expect((saved['template'] as Map)['name'], 'Visitor draft');
+      expect((saved['pipeline'] as Map)['name'], 'Visitor draft');
       final inserted = await client.call('pipeline_trigger.insert', {
         'trigger': {
           'id': 'visitor-manual',
           'event_type': 'manual',
-          'template_id': 'visitor_draft',
+          'pipeline_id': 'visitor_draft',
           'workspace_id': workspaceId,
           'enabled': true,
         },
@@ -859,7 +859,7 @@ void main() {
         'workspace.importHolds.resolve',
         'mcp.callTool',
         // Pipeline host-exec. `pipeline.start` is absent because the engine
-        // port is null. Template upsert and trigger rows are admitted;
+        // port is null. Pipeline upsert and trigger rows are admitted;
         // a bash step is a validation error, not a way to `Process.start`.
         'pipeline.start',
         'pipeline.cancel',

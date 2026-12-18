@@ -2,7 +2,7 @@
 title: Odešlete prvního agenta
 description: Vytvoř agenta, dej mu prostor a úkol a sleduj, jak se běh vrací do konverzace.
 slug: cs-CZ/prirucka/tutorialy/prvni-agent
-sourceHash: 626b1415789c11d385e7a32cac000ea3e8ca7278
+sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
 ---
 
 ## Co postavíš
@@ -11,25 +11,20 @@ Na konci tohohle tutoriálu budeš mít:
 
 - Agenta, kterého jsi vytvořil a nastavil ty
 - Prostor, kde si s tím agentem píšeš
-- Jeden dokončený běh, s commitnutou prací v izolovaném worktree a řádkem v protokolu běhů agenta
+- Jeden dokončený běh, s prací agenta v izolovaném worktree a řádkem v protokolu běhů agenta
 
 Předpoklady: dokončený [Váš první pracovní prostor](/cs-CZ/prirucka/tutorialy/prvni-pracovni-prostor/), takže tenhle pracovní prostor má zaregistrovaný repozitář a aspoň jednoho připojeného poskytovatele modelů.
 
 ## Krok 1: Vytvoř agenta
 
 1. Jdi do **Nastavení → Pracovní prostor → Agenti**
-2. Klepni na **Nový**. Agent jménem „Nepojmenovaný agent“ vznikne hned a vybere se v soupisce — žádný dialog vytvoření a nic k potvrzení. Nastavíš ho na místě.
+2. Klepni na **Nový**. Agent jménem „Nepojmenovaný agent“ se vytvoří a vybere v soupisce; nastavíš ho na místě.
 3. Na kartě **Nastavení** vyplň:
    - **Název**: něco krátkého a zapamatovatelného, třeba `alice`. To je to, co píšeš za `@`.
    - **Název**: co dělá, např. „Backendový inženýr“
-   - **Adaptér**: `Control Center (built-in)`. Tohle zvol schválně — jen vestavěný harness se dá řídit uprostřed běhu a pozastavit na hranici tahu a na hostiteli serveru nepotřebuje nainstalované CLI.
+- **Adaptér**: `Control Center (built-in)`
    - **Model**: vyber ze seznamu, který nabízí připojený poskytovatel
-   - **Dovednosti**: připoj ty, které sedí, třeba `testing` nebo `architecture`
 4. Stiskni **Uložit změny**
-
-:::note[Agent bez adaptéru běží na vestavěné smyčce]
-Když pole **Adaptér** není nastavené, odeslání spadne zpět na **Control Center (built-in)** — smyčku agenta uvnitř serveru, takže na hostiteli není co instalovat. Model pořád potřebuje: když žádný nenastavíš, požádá Anthropic o jeho výchozí, což projde, když máš připojený účet Anthropic, a jinak selže hláškou `No credential for provider "anthropic"`. Nastav obojí výslovně i tak, jinak poběžíš na modelu, který sis nevybral.
-:::
 
 **Kontrolní bod.** Řádek soupisky ukazuje jméno tvého agenta a dutý stavový kroužek.
 
@@ -38,57 +33,33 @@ Když pole **Adaptér** není nastavené, odeslání spadne zpět na **Control C
 1. V postranním panelu najdi sekci **Prostory** a klepni na tlačítko **+**
 2. Dej prostoru název
 3. Pod **Přidat agenty** vyber agenta, kterého jsi právě vytvořil
-4. Má-li pracovní prostor nějaké repozitáře, vyber ty, na kterých má tenhle prostor pracovat
+4. V části **Repozitáře k zahrnutí** nech vybraný repozitář, který jsi zaregistroval
 5. Klepni na **Vytvořit**
 
-Prostor se otevře. Na pozadí Control Center pro tuhle konverzaci připraví copy-on-write worktree vybraných repozitářů, na vlastní větvi. Tvůj zdrojový checkout se nikdy nemění.
+Prostor se otevře. Control Center připraví kopii repozitáře pro tento prostor na vlastní větvi. Tvůj zdrojový checkout se nikdy nemění.
 
 ## Krok 3: Pošli úkol
 
-Napiš jeden konkrétní malý úkol nad repozitářem, který jsi zaregistroval. Nejlíp sedí něco s ověřitelným výsledkem — přidej test, oprav lint, přejmenuj symbol.
+Napiš jeden konkrétní malý úkol nad repozitářem, který jsi zaregistroval. Nejlépe sedí něco s ověřitelným výsledkem: přidej test, oprav lint, přejmenuj symbol.
 
-Stiskni Enter. Nikoho nemusíš zmiňovat přes `@`: když je v prostoru jediný agent, probudí ho obyčejná zpráva. V prostoru s několika agenty vybere jednoho `@name`.
+Stiskni Enter. Když je v prostoru jediný agent, probudí ho obyčejná zpráva; zmiňovat ho přes `@` nemusíš.
 
-Control Center složí prompt z pokynů, persony a skillů agenta a z kontextu prostoru a pak odešle běh.
-
-**Kontrolní bod.** Tlačítko odeslání v composeru se změní na **Zastavit** — v téhle konverzaci pracuje agent — a začne přicházet text.
+**Kontrolní bod.** Tlačítko odeslání v composeru se změní na tlačítko zastavení a začne přicházet odpověď agenta.
 
 ## Krok 4: Sleduj, jak pracuje
 
-Konverzace vykresluje běh tak, jak probíhá:
+Konverzace ukazuje běh v průběhu: uvažování agenta, každé volání nástroje (čtení a zápisy souborů, hledání, příkazy shellu) s jeho výsledkem a jeho shrnutí.
 
-- **Uvažování**, přímo v konverzaci, jak agent přemýšlí
-- **Volání nástrojů**: čtení a zápis souborů, hledání, příkazy shellu, každé se svým výsledkem
-- **Text**: shrnutí, vysvětlení a otázky pro tebe
-
-Když se agent na něco zeptá, odpověz v konverzaci a on pokračuje.
-
-Metriky samotného běhu a ovládání pozastavení, obnovení a zastavení najdeš u běžícího agenta v sekci **Agenti** panelu **Obecné** u prostoru. Zvol **Otevřít aktivitu**.
-
-V panelu aktivity odznak stavu hlásí **Běží** a po skončení běhu **Úspěšně**. Běh, který se zasekne nebo zacyklí, hlásí **Blokováno**; běh, který skončí chybou, hlásí **Selhalo**. V registru agentů je kroužek soupisky před prvním během dutý a plný, jakmile je agent zase nečinný.
-
-Co běh ohraničuje: vlastní copy-on-write worktree, pověření vydaná při spuštění a odebraná při úklidu, očištěné prostředí, plocha nástrojů, kterou dovolí jeho režim, a guardraily akcí. Účinky jako push větve nebo otevření pull requestu se pouštějí zvlášť — viz [Guardraily](/cs-CZ/prirucka/koncepty/guardraily/).
+Když se tě agent na něco zeptá, odpověz v konverzaci a on pokračuje.
 
 ## Krok 5: Zkontroluj výsledek
 
 1. Otevři **Nastavení → Pracovní prostor → Agenti** a vyber svého agenta
 2. Otevři kartu **Protokoly**
 
-**Kontrolní bod.** Jeden řádek běhu, se stavem, dobou trvání, časy začátku a konce a adaptérem, na kterém běžel.
+**Kontrolní bod.** Jeden řádek běhu se stavem, dobou trvání, časy začátku a konce a adaptérem, na kterém běžel. Kolečko v soupisce je teď plné.
 
-Změny agenta se commitují do větve konverzace, ve svém worktree. Protože běh jste si vyžádali vy, commity patří vám: autorem a committerem jste vy, pod adresou, kterou vaše platforma ověřila (vaší noreply adresou GitHubu z přihlášení na GitHub), a trailer `Co-Authored-By:` připisuje zásluhu Control Center, pokud jste to nevypnuli. Pokud k platformě přihlášeni nejste, commity patří místo toho botovi Control Center a poznámky běhu to uvedou.
-
-## Jak získat pull request
-
-Sám od sebe se pull request neotevře. Když ho chceš, požádej o něj ve stejné konverzaci:
-
-> Pushni tuhle větev a otevři pull request do výchozí větve.
-
-Push (`gitPush`) i vytvoření PR (`prCreate`) ve výchozím stavu žádají tvoje schválení, takže před každým čekej potvrzení. Když ve chvíli výzvy není připojený schvalovatel, akce se zamítne, místo aby se povolila — guardraily se při selhání zavřou.
-
-PR se otevře pod identitou GitHub, jejíž token běh použil — pod tvojí, když jsi uložil osobní token — ne pod jménem agenta. Autorství agenta je vidět na commitech.
-
-Otevřít ho můžeš i sám: panel **Správa zdrojového kódu** u prostoru má tlačítko **Vytvořit pull request**, které větev konverzace přenese na obrazovku sestavení, a **Pull requesty → Nový PR** otevře tu samou obrazovku prázdnou. Tam navazuje další tutoriál.
+Až budeš chtít tuhle práci jako pull request, požádej agenta v téže konverzaci, aby ho otevřel. Před odesláním na server a znovu před otevřením pull requestu si vyžádá tvůj souhlas.
 
 ## Shrnutí
 

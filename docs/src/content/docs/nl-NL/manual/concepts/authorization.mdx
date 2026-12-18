@@ -1,8 +1,8 @@
 ---
 title: Autorisatie — wie wat mag doen, en hoe je dat aantoont
-description: De permissiecatalogus achter de rollen van Control Center, het manipulatiedetecterende auditlogboek waarin elke autorisatiebeslissing terechtkomt, en de installatiebrede instellingen die een operator kan vastzetten.
+description: De rollen, repositorytoegang en delen per object achter de toegangsbeslissingen van Control Center, de plaats van de eigenaar van de server daarboven, en de auditsporen waarin elke beslissing terechtkomt.
 slug: nl-NL/handleiding/concepten/autorisatie
-sourceHash: 87b5e5f05a3125350b68ff4f941b019de6eb8989
+sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
 ---
 
 Control Center beantwoordt twee autorisatievragen, en die zijn wezenlijk
@@ -11,56 +11,13 @@ rollen en repositories. **“Mag deze agent dit effect veroorzaken?”** gaat ov
 acties, argumenten en impactbereik — die vraag staat bij
 [Beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/).
 
-Deze pagina gaat over de eerste vraag, plus het spoor dat beide achterlaten.
-
-## Eén beslissingspunt
-
-Elke autorisatiebeslissing aan de menselijke kant verloopt via één enkele
-functie:
-
-```
-can(principal, permission, resource) → allow | deny + why
-```
-
-Een **permissie** heeft de vorm `<domain>:<tier>` — `tickets:write`,
-`members:administer`, `repos:read`. De catalogus is **afgeleid**, niet met de
-hand geschreven: hij wordt berekend uit het operatieoppervlak zelf (het
-naamvoorvoegsel van de op geeft het domein, de minimumrol die de op al
-afdwingt geeft het niveau), zodat alle ~550 operaties een permissie dragen
-zonder dat iemand er een intypt.
-
-Die afleiding is de eigenschap die het waard is om te beschermen. Het betekent
-dat een NIEUWE operatie standaard achter een poort zit — het faalpatroon van
-een met de hand geannoteerd model is dat iemand iets vergeet, en wat diegene
-vergeet, is juist de poort. Een ratchet-test legt de resulterende set domeinen
-vast, zodat een operatie onder een nieuw voorvoegsel toevoegen een
-naamgevingsbeslissing is die een mens neemt, geen ongeluk.
-
-De vier niveaus vallen exact samen met de ingebouwde rollen:
-
-| Niveau | Minimumrol | Voorbeeld |
-|---|---|---|
-| `read` | Gast | `tickets:read` |
-| `write` | Lid | `tickets:write` |
-| `administer` | Beheerder | `members:administer` |
-| `own` | Eigenaar | `workspace:own` |
+Deze pagina gaat over de eerste vraag, plus het spoor dat beide achterlaten. Elke beslissing wordt op de server genomen; een client verbergt alleen bedieningselementen die zouden worden geweigerd.
 
 ## Rollen
 
-Vijf ingebouwde rollen — **Eigenaar, Beheerder, Lid, Kijker, Gast** — zijn
-voorinstellingen boven op die catalogus. Eigenaarschap is één plek per
-werkruimte, die expliciet wordt overgedragen met **Eigenaarschap overdragen**
-(een eigenaar die vertrekt, is anders niet te verwijderen: SCIM-deprovisionering
-weigert elke eigenaar van een werkruimte — draag eerst over).
+Vijf ingebouwde rollen, **Eigenaar, Beheerder, Lid, Kijker, Gast**, bepalen wat een persoon in een werkruimte mag doen (zie [Leden beheren](/nl-NL/handleiding/gidsen/leden-beheren/#rol-of-repositorytoegang-wijzigen)). Eigenaarschap is één plek per werkruimte, die expliciet wordt overgedragen met **Eigenaarschap overdragen**; SSO-deprovisionering weigert een eigenaar van een werkruimte, dus draag eerst over.
 
-**Aangepaste rollen zijn subtractief.** Een aangepaste rol noemt een
-basisvoorinstelling (`admin`, `member`, `viewer` of `guest` — nooit `owner`) en
-een set permissies die daarvan WORDEN VERWIJDERD — “admin, maar kan geen leden
-beheren”. Hij kan nooit meer toekennen dan zijn basis, en dat is precies wat ze
-veilig maakt om in een bestaande installatie te introduceren: elke bestaande
-controle blijft een betrouwbare bovengrens. Leden hebben ze als `custom:<id>`,
-en een client die te oud is om die waarde te begrijpen, valt terug op gast in
-plaats van te gokken.
+**Aangepaste rollen zijn subtractief.** Een aangepaste rol noemt een basisvoorinstelling (`admin`, `member`, `viewer` of `guest` — nooit `owner`) en een set permissies die daarvan WORDEN VERWIJDERD — “admin, maar kan geen leden beheren”. Hij kan nooit meer toekennen dan zijn basis. De app heeft nog geen editor voor aangepaste rollen: een rol wordt aangemaakt via de serverbewerking `roles.upsert`, en daarna kan de ledenlijst die rol toewijzen.
 
 Onder de rollen zitten de **verleningen per repository** (`none` / `read` /
 `review` / `write`, zie [Code wijzigen vereist de schrijfgrant](#code-wijzigen-vereist-de-schrijfgrant)): lidmaatschap van een werkruimte geeft nooit stilzwijgend
@@ -115,7 +72,15 @@ wel.
 Maak voor een gesprek dat iedereen moet kunnen lezen de ruimte zonder repositories,
 of alleen met repositories die iedereen kan lezen.
 
-Een [gedeelde map in de zijbalk](/nl-NL/handleiding/gidsen/ruimtes/#een-map-delen) geeft zijn rol door aan de ruimtes die erin zijn geplaatst, en niets meer: hij vervangt het uitgenodigd zijn voor elke ruimte, nooit de repotoekenning of de leestoegang bij de forge.
+## Documenten, mappen en ruimtes delen
+
+Sommige dingen worden één voor één gedeeld, met een rol op dat ene object:
+
+- **Documenten** zijn privé voor hun maker totdat ze worden gedeeld. **Kijker** leest, **Editor** wijzigt ook, **Eigenaar** deelt ook en verwijdert. Een document kan worden gedeeld met personen, agents, teams of elk lid van de werkruimte.
+- **Mappen in de zijbalk** zijn privé voor hun maker totdat ze worden gedeeld met personen of de hele werkruimte, met dezelfde drie rollen. De rol van een map geldt door voor de ruimtes die erin zijn opgeslagen (zie [Een map delen](/nl-NL/handleiding/gidsen/ruimtes/#een-map-delen)).
+- **Een privéruimte** is alleen open voor de personen die erin zijn geplaatst. De eigenaar voegt anderen toe en verwijdert hem. Een beheerder van de werkruimte kan hem overdragen of verwijderen, maar kan hem niet lezen.
+
+Delen komt nooit in de plaats van het repositorydeel: een ruimte met repositories heeft nog steeds de repositorytoegang van de lezer en forge-leesrechten op elk ervan nodig. Wanneer een lid wordt verwijderd, noemt de beheerder wie de documenten overneemt die alleen dat lid bezat.
 
 ## De serverbeheerder
 
@@ -138,9 +103,7 @@ Concreet kan alleen de serverbeheerder:
   met zijn terminal, taken en extensies.
 - Een pull request of de worktree van een gesprek in een native editor openen. De
   editor start op het scherm van de server zelf, als de gebruiker van de server.
-- Een [omgeving](/nl-NL/handleiding/gidsen/omgevingen/)-definitie opslaan of goedkeuren die
-  iets op de host uitvoert: plaatsing op de host, een controle die een opdracht
-  uitvoert, of een voorzien- of archiveertaak.
+- Een [omgeving](/nl-NL/handleiding/referentie/omgevingen/#wie-een-definitie-kan-opslaan)-definitie opslaan of goedkeuren die iets op de host uitvoert: plaatsing op de host, een controle die een opdracht uitvoert, of een voorzien- of archiveertaak.
 - Agents draaien op een server waarvan de machine geen sandbox heeft. Andermans
   runs worden daar geweigerd, tenzij de eigenaar de server met `--sandbox off` heeft
   gestart, wat de agents van elk lid onbeperkt uitvoert (zie
@@ -157,69 +120,29 @@ Concreet kan alleen de serverbeheerder:
   [Servers van de werkruimte](/nl-NL/handleiding/gidsen/mcp-server/#servers-van-de-werkruimte)).
 - Het e-mailadres van een persoon bevestigen, zodat single sign-on het kan koppelen
   (zie [Een OpenID Connect-provider verbinden](/nl-NL/handleiding/gidsen/sso-oidc/#hoe-inlogs-bestaande-accounts-koppelen)).
-- Installatiebrede instellingen wijzigen: SSO, inloggegevens van providers, het
-  MCP-endpoint en zijn token, modelbeheer, Connect en back-ups van de hele
-  installatie. Deze operaties verklaren **serverautoriteit** en worden voor iedereen
-  anders geweigerd.
-
-Er is met opzet één operatoridentiteit en één definitie daarvan.
+- Installatiebrede instellingen wijzigen: SSO, inloggegevens van providers, het MCP-endpoint
+  en zijn token, modelbeheer, Connect en back-ups van de hele installatie.
 
 ## Het auditlogboek
 
-Elke autorisatiebeslissing — **toestaan en weigeren** — wordt toegevoegd aan
-een per werkruimte bijgehouden auditlogboek dat met hashes is geketend.
+Elke guardrail-beslissing, **toestaan en weigeren**, wordt toegevoegd aan een per werkruimte bijgehouden, hash-geketend auditlogboek, dat wordt getoond als **Auditlogboek van autorisaties** onder **Instellingen → Werkruimte → Agentmachtigingen**. Elke vermelding legt vast wie handelde, voor wie die persoon handelde, de actie, de beslissing en **de regel die de beslissing nam**, zodat het antwoord geeft op “wat heeft deze agent daadwerkelijk gedaan, en wie heeft dat toegestaan?”, en niet alleen op “wat hebben we geblokkeerd?”.
 
-Een logboek met alleen weigeringen beantwoordt de vraag “wat hebben we
-geblokkeerd?”, maar niet “wat heeft deze agent werkelijk gedaan, en wie heeft
-dat geautoriseerd?” — en dat is de vraag waarmee een incidentonderzoek begint.
-Elke vermelding legt daarom de volledige attributieketen vast: de handelende
-principal, de mens namens wie die handelde, de delegatie waarlangs die is
-binnengekomen, de actie en de argumenten daarvan (als digest), de beslissing, en
-**de regel die de beslissing nam**.
+De vermeldingen zijn geketend: de hash van elke vermelding dekt die van de vorige, dus het bewerken, verwijderen of herordenen van een rij breekt elke hash daarna. **Keten verifiëren** leidt het geheel opnieuw af en noemt de eerste schakel die niet klopt.
 
-De vermeldingen zijn geketend: de hash van elke vermelding dekt die van de
-vorige, dus het bewerken, verwijderen of herordenen van een rij breekt elke
-hash daarna. **Keten verifiëren** leidt het geheel opnieuw af en noemt de eerste
-schakel die niet klopt. Een auditlog dat je niet kunt controleren, is een log;
-een dat je opnieuw kunt afleiden, is bewijs.
+Het spoor wordt 180 dagen bewaard. Oudere vermeldingen worden vervangen door een controlepunt dat de hash van de laatst verwijderde vermelding draagt, zodat wat overblijft nog steeds kan worden geverifieerd.
 
-Twee gevolgen die je moet kennen:
+### Het auditlogboek
 
-- De audittabel is **uitgezonderd van opschoning op basis van leeftijd**. Een
-  hashketen kan niet in het midden worden ingekort. Bewaren gebeurt door te
-  exporteren en daarna af te kappen, en het afkappen laat een checkpoint achter
-  met de eindhash van het verwijderde segment, zodat wat overblijft nog steeds
-  tot aan het begin verifieert.
-- Het staat **naast** de activiteitentijdlijn, niet erbovenop. De tijdlijn laat
-  zien wat mensen deden; dit laat zien wat werd geautoriseerd en geweigerd. Een
-  gedeelde correlatie-id leest één aanroep in beide.
+**Instellingen → Server → Auditlogboek** beantwoordt een andere vraag: wie wat heeft gewijzigd, waar, en hoe het is afgelopen. Het leest twee sporen in één tabel. De eigenaar van de server ziet de eigen handelingen van de server (serverinstellingen, SSO, back-ups en dergelijke), vastgelegd met de namen van hun argumenten maar nooit met hun waarden. Elke beheerder van een werkruimte ziet de activiteit van elke werkruimte die hij beheert. Filter op **Persoon**, **Werkruimte**, **Resultaat** (**Geslaagd**, **Geweigerd**, **Mislukt**) en **Tijd**, of zoek; weigeringen verschijnen als **Geweigerd**. De pagina wordt alleen getoond aan de eigenaar van de server en aan beheerders van werkruimtes.
 
-Het wordt geëxporteerd als JSON met newlines als scheidingsteken en kan naar een
-SIEM streamen (Splunk, Elastic, Sentinel — een HTTP-endpoint met een
-bearer-token). Streamen is met opzet best effort: een SIEM die platligt, mag
-nooit de tool-aanroep van een agent blokkeren, en de duurzame, verifieerbare
-kopie staat hoe dan ook op schijf.
+## Gerelateerde concepten
 
-## Sessies
+- [Guardrails](/nl-NL/handleiding/concepten/beveiligingen/): wat een agent mag doen, en de regels achter elke beslissing
+- [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/): wat een agentrun op de machine van de server in toom houdt
+- [Werkruimtes](/nl-NL/handleiding/concepten/werkruimtes/): de grens waarbinnen elke rol en elk recht geldt
 
-Een installatie kan een **maximale sessieleeftijd** en een
-**inactiviteitstime-out** instellen. Beide worden afgedwongen bij de controle
-van de apparaatreferenties waar elke geauthenticeerde route doorheen gaat — een
-sessiegrens die een client zou kunnen negeren, beantwoordt een vragenlijst, geen
-aanvaller. Een installatie kan ook SSO verplicht stellen, wat het handmatig
-koppelen van nieuwe apparaten uitschakelt (met een waarborg tegen
-buitensluiting: de verplichting wordt geweigerd zolang er geen werkende
-SSO-verbinding bestaat).
+## Gerelateerde gidsen
 
-## Wat dit niet is
-
-- **Geen ACL's per object.** Er is met opzet geen permissie per ticket of per
-  bericht. Scheiding op repositoryniveau is waar teams echt om vragen, en die
-  bestaat; delen per object is een combinatorisch oppervlak zonder aangetoonde
-  vraag hier.
-- **Geen beleidsengine die je in een DSL configureert.** Het vocabulaire is met
-  opzet gesloten, zodat het hele beleid kan worden weergegeven, uitgelegd en
-  opgesomd.
-- **Nergens anders afgedwongen dan op de server.** Controles aan de clientzijde
-  bestaan alleen om te voorkomen dat een bedieningselement wordt aangeboden dat
-  geweigerd zou worden. De gezaghebbende beslissing is altijd die van de server.
+- [Leden beheren](/nl-NL/handleiding/gidsen/leden-beheren/): rollen en repositorytoegang
+- [Documenten en canvassen schrijven](/nl-NL/handleiding/gidsen/documenten/#een-document-delen): een document delen
+- [Beveiligingen configureren](/nl-NL/handleiding/gidsen/beveiligingen-configureren/)

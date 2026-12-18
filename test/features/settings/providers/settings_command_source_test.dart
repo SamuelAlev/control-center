@@ -29,7 +29,7 @@ GoRouter _router({bool includeGlobalDestinations = false}) => GoRouter(
       builder: (_, _) => const Scaffold(body: Text('Meeting settings page')),
     ),
     GoRoute(
-      path: settingsGeneralRoute(workspaceIdParam),
+      path: settingsNewsfeedRoute(workspaceIdParam),
       builder: (_, _) => const Scaffold(body: Text('Feed settings page')),
     ),
     GoRoute(
@@ -173,8 +173,6 @@ void main() {
     await tester.enterText(find.byType(EditableText), 'Newsfeed You');
     await tester.pump();
     expect(find.text('Newsfeed'), findsOneWidget);
-    // A subject of a page names the page it is on.
-    expect(find.text('You · General'), findsOneWidget);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(

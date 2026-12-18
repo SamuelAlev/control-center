@@ -2,32 +2,14 @@
 title: Vincular tu cuenta de Slack
 description: Demuestra que una identidad de Slack es tuya para que los agentes actúen sobre tus mensajes y tu trabajo se te atribuya.
 slug: es-MX/manual/guias/vincular-cuenta-de-chat
-sourceHash: 792c9160ac1358a3166fae162976811f6f9925b1
+sourceHash: 3256ec4563d9fcbfc9c777b00c157188d614a6cf
 ---
 
-Esta guía muestra cómo vincular tu identidad de chat con tu usuario de Control
-Center y cómo desvincularla.
-
-Cada miembro hace esto una vez por proveedor de chat. Es distinto de conectar la
-aplicación: la conexión hace que el bot sea accesible para todo el espacio de
-trabajo, mientras que el vínculo hace que _tú_ seas reconocible dentro de él.
-
-## Por qué es obligatorio vincular
-
-El puente se niega a actuar en nombre de una cuenta de chat que no puede resolver
-a un miembro del espacio de trabajo. Es deliberado: sin un vínculo, cada mensaje
-de Slack tendría que atribuirse a quien instaló la aplicación, y el registro de
-auditoría, los límites de velocidad por principal y los reportantes de tickets
-señalarían a la persona equivocada.
-
-Un miembro sin vincular que menciona al bot recibe una respuesta en ese hilo de
-Slack que explica cómo vincular. No se despacha nada.
+Cada miembro hace esto una vez por proveedor de chat, en cada espacio de trabajo. Hasta
+que tu cuenta de Slack esté vinculada, el bot no actuará sobre tus mensajes; en su lugar te
+indica cómo vincularla. Consulta [Puentes de chat](/es-MX/manual/conceptos/puentes-de-chat/) para saber por qué.
 
 ## Vincular con un código
-
-Vincular requiere de los dos lados: enviar un código desde Slack demuestra la
-cuenta de Slack, y confirmarlo en Control Center demuestra que esa cuenta es
-tuya.
 
 1. Ve a **Ajustes → Tú → Perfil** y busca
    la tarjeta **Cuentas de chat vinculadas**
@@ -52,27 +34,15 @@ Cerrar el diálogo no hace que se pierda una solicitud. Un código que llegue m�
 tarde espera en la fila **Vincular mi cuenta de Slack** de esa tarjeta,
 con los mismos **Confirmar** y **Rechazar**.
 
-Por qué existe el paso de confirmación: un código leído por encima de tu hombro y
-enviado desde la cuenta de Slack de otra persona haría, de lo contrario, que esa
-cuenta actuara como tú. Solo tú puedes confirmar, y solo el perfil exacto que
-envió el código.
-
 El código:
 
 - Es de un solo uso y caduca **15 minutos** después de generarse
-- Siempre se genera para _ti_, nunca para otro miembro del equipo
-- Solo funciona en un mensaje directo al bot. En un canal es solo un mensaje
+- Solo funciona en un mensaje directo al bot
 - Solo puede reclamarlo un miembro de pleno derecho del espacio de trabajo de
   Slack en el que está instalado el bot, no un invitado ni alguien de otra
   organización
-- Reemplaza cualquier código que ya tengas, así que volver a presionar el botón
-  invalida el anterior
-- Vive solo en memoria, así que reiniciar el servidor invalida los códigos
-  pendientes; vuelve a presionar el botón
-
-Un código desconocido, caducado, rechazado o generado para otro espacio de
-trabajo falla de la misma forma indistinguible: "Ese código no es válido (o ha
-caducado)."
+- Reemplaza cualquier código que ya tengas
+- Deja de funcionar cuando el servidor se reinicia; presiona el botón de nuevo
 
 ## Vinculación automática por correo electrónico
 
@@ -80,43 +50,28 @@ Si tu perfil de Slack incluye un correo confirmado que coincide con el correo
 verificado de un usuario de Control Center que **ya es miembro de este espacio de trabajo**, el puente te
 vincula la primera vez que le escribes. No hace falta ningún código.
 
-El lado de Control Center cuenta como verificado cuando el inicio de sesión único o SCIM establecen la dirección, o cuando el propietario del servidor la confirma en **Ajustes → Servidor → Personas**. Una dirección que escribiste en tu propio perfil no está verificada, así que no vincula nada hasta que el propietario la confirme; mientras tanto, usa el flujo con código.
-
-Las dos mitades importan: la coincidencia del correo demuestra la identidad, pero
-solo la pertenencia concede acceso, así que un desconocido cuyo correo exista por
-casualidad en el servidor no queda vinculado a nada. La lista muestra cómo se
-hizo cada vínculo ("emparejado por correo" o "vinculado con un código").
-
-La vinculación automática necesita el ámbito `users:read.email`. Sin él, Slack no
-revela la dirección y el flujo con código es el único camino.
+El lado de Control Center cuenta como verificado cuando el inicio de sesión único o SCIM
+establecen la dirección, o cuando el propietario del servidor la confirma en **Ajustes → Servidor → Personas**.
+Una dirección que escribiste en tu propio perfil no vincula nada hasta que el propietario
+la confirme; mientras tanto, usa el flujo con código.
 
 ## Ver quién está vinculado
 
-La lista es administración del espacio de trabajo, así que vive en la tarjeta de administración:
-**Ajustes → Espacio de trabajo → Integraciones → Puentes de chat →
-Cuentas vinculadas**. Enumera a todos los miembros vinculados del espacio de
-trabajo, con la cuenta de Slack a la que corresponde cada uno y cómo se hizo el
-vínculo.
-
 Tu propio estado está en **Ajustes → Tú → Perfil**: la fila **Vincular mi cuenta de
-Slack** dice "Vinculado a _your-slack-id_" una vez que estás vinculado y te pide
-que vincules cuando no lo estás.
+Slack** dice "Vinculado a _your-slack-id_" una vez que estás vinculado.
 
-La lista y la solicitud de vinculación son suscripciones en vivo, porque el
-cambio ocurre al otro lado: tú envías el código en Slack, así que ninguna
-solicitud desde la aplicación puede traer de vuelta la respuesta.
+La lista completa está en **Ajustes → Espacio de trabajo → Integraciones → Puentes de chat → Cuentas vinculadas**,
+con la cuenta de Slack a la que corresponde cada miembro y si el vínculo fue
+«emparejado por correo electrónico» o «vinculado con un código».
 
 ## Desvincular
 
-Haz clic en **Desvincular** en una fila de la lista del espacio de trabajo.
-
-- Cualquiera puede desvincularse a sí mismo
-- Solo un administrador puede desvincular a otro miembro
-- Desvincular también revoca cualquier código de vínculo pendiente de ese miembro
+Haz clic en **Desvincular** en tu fila de la lista del espacio de trabajo. Cualquiera puede
+desvincularse a sí mismo; solo un administrador puede desvincular a otro miembro.
 
 Después de desvincular, esa cuenta de Slack ya no puede dirigir agentes hasta que
 vuelva a vincularse. Los espacios, las transcripciones y los tickets existentes
-conservan su atribución original: desvincular no retira el trabajo pasado.
+conservan su atribución original.
 
 ## Solución de problemas
 

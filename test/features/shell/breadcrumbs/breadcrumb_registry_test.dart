@@ -31,7 +31,7 @@ void main() {
         memoryPolicyRoute(workspaceIdParam, ':policyId'),
         memoryImprovementRoute(workspaceIdParam, ':proposalId'),
         settingsEnvironmentRoute(workspaceIdParam, ':definitionId'),
-        '${settingsPipelinesRoute(workspaceIdParam)}/:templateId',
+        '${settingsPipelinesRoute(workspaceIdParam)}/:pipelineId',
       };
       final missing = expected.difference(breadcrumbRegistry.keys.toSet());
       expect(

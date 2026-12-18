@@ -99,7 +99,7 @@ void main() {
     expect(find.byType(SectionCard), findsNothing);
   });
 
-  testWidgets('summarises mode, health, lanes, install id and the CLI', (
+  testWidgets('shows the lanes, install id and the CLI', (
     tester,
   ) async {
     tall(tester);
@@ -107,7 +107,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.connectDescription), findsOneWidget);
-    expect(find.text(l10n.connectHealthOk), findsOneWidget);
     expect(find.text('inst_01HZX'), findsOneWidget);
     expect(find.text(kConnectCliHint), findsOneWidget);
     expect(find.text('Google is not set up on this Connect.'), findsOneWidget);
@@ -204,7 +203,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.connectErrorPinsChanged), findsOneWidget);
-    expect(find.text(l10n.connectHealthDown), findsOneWidget);
     await tester.tap(find.widgetWithText(CcButton, l10n.connectConfirmPins));
     await tester.pumpAndSettle();
     expect(ops(), ['connect.confirmPins']);
@@ -309,7 +307,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text(l10n.connectHealthOff), findsOneWidget);
     expect(find.widgetWithText(CcButton, l10n.connectRotateKey), findsNothing);
     expect(find.widgetWithText(CcButton, l10n.testLabel), findsNothing);
   });

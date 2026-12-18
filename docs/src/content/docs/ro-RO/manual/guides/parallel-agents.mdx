@@ -2,19 +2,15 @@
 title: Rulează agenți în paralel
 description: Trimite mai mulți agenți deodată și împiedică ciocnirea muncii lor.
 slug: ro-RO/manual/ghiduri-practice/agenti-in-paralel
-sourceHash: a14be769d17ca7bcc63fc1c9c22645a1127209a5
+sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
 ---
-
-Acest ghid îți arată cum să rulezi mai mulți agenți în același timp fără ca ei să se suprascrie reciproc.
 
 ## Unitatea de izolare este spațiul, nu agentul
 
-Când începe munca într-un spațiu, Control Center provisionează un checkout copy-on-write pentru fiecare repo înregistrat, sub rădăcina proprie a acelui spațiu, pe o ramură derivată din șablonul de ramuri al spațiului de lucru. Fiecare agent din spațiu primește apoi propriul director de lucru overlay — dar overlay-urile **împart** directorul `repos/` al acelui spațiu.
+Fiecare spațiu primește propriul checkout copy-on-write al depozitelor sale, pe propria ramură.
 
-Așadar:
-
-- Doi agenți din **spații diferite** lucrează în checkout-uri diferite, pe ramuri diferite. Aceasta este izolare reală.
-- Doi agenți din **același spațiu** lucrează în același checkout, pe aceeași ramură. Căile lor overlay diferă, așa că nici lacătul de cale al trimiterii (care serializează rulările doar când acestea cer exact același director de lucru) nu îi serializează. Ei pot scrie aceleași fișiere în același timp.
+- Doi agenți din **spații diferite** lucrează în checkout-uri diferite, pe ramuri diferite.
+- Doi agenți din **același spațiu** lucrează în același checkout, pe aceeași ramură. Pot scrie aceleași fișiere în același timp.
 
 Regula care decurge de aici: **un spațiu per sarcină paralelă.**
 
@@ -22,9 +18,6 @@ Regula care decurge de aici: **un spațiu per sarcină paralelă.**
 
 1. Deschide un spațiu cu agentul A și trimite-i o sarcină.
 2. Deschide un al doilea spațiu cu agentul B și trimite-i o altă sarcină.
-3. Ambele sunt trimise imediat, fiecare în propriul checkout de spațiu, pe propria ramură.
-
-Aceasta este rețeta de folosit ori de câte ori agenții vor edita fișiere.
 
 ## Lucrează împreună într-un singur spațiu — mai multe mențiuni
 
@@ -38,49 +31,35 @@ Ambii agenți sunt trimiși în paralel și transmit în flux către același sp
 
 ## Fan-out dintr-un pipeline
 
-Șablonul încorporat `pr_review` este exemplul livrat de fan-out: mai multe noduri de revizuire rulează simultan pornind de la un singur trigger, iar un nod **Consolidate (join)** îmbină constatările lor într-un singur raport. Rulează-l din ecranul de pipeline-uri și fiecare revizor este trimis în paralel.
-
-Editorul de pipeline-uri ascunde sentinela terminală și o recablează ca să aștepte fiecare nod de destinație activ atunci când adaugi sau conectezi un pas, așa că ramurile pe care le desenezi singur chiar rulează.
+Șablonul încorporat `pr_review` este exemplul livrat de fan-out: mai multe noduri de revizuire rulează simultan pornind de la un singur trigger, iar un nod **Consolidate (join)** îmbină constatările lor într-un singur raport. Rulează-l din ecranul de pipeline-uri și fiecare revizor este trimis în paralel. Vezi [Creează un pipeline](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/) ca să desenezi propriul pipeline.
 
 :::caution[Atribuirea unui tichet nu trimite nimic]
-Atribuirea unui tichet unui agent consemnează proprietatea. Nu există un dispecer de tichete — `TicketAssigned` este un semnal de audit și nicio muncă nu pornește de la el. Singura excepție este un tichet atribuit unei _echipe_, care trezește liderul acelei echipe.
+Atribuirea unui tichet unui agent consemnează proprietatea. Singura excepție este un tichet atribuit unei _echipe_, care trezește liderul acelei echipe.
 :::
 
 ## Urmărește-i cum rulează
 
-**Observabilitate → Live** (subsolul barei laterale → Observabilitate, apoi fila Live) arată lista de agenți a acestui spațiu de lucru, actualizată în fiecare secundă: starea (în rulare / inactiv / parcat / întrerupt), ce face fiecare, tokenii și costul pentru ultima lui rulare și un control de oprire pentru un proces aflat în rulare. Controlul de oprire oprește doar rulările live ale agenților din spațiile de lucru din care faci parte; proprietarul serverului poate opri oricare. Selectarea unui rând ancorează un sertar de transcriere live.
-
-**Setări → Spațiu de lucru → Agenți** arată aceeași listă cu un vocabular de stări diferit, orientat spre atenție, derivat din istoricul de rulări al fiecărui agent — în rulare, blocat, eșuat, inactiv, niciodată rulat — sortat astfel încât orice lucru care cere atenție să urce în vârf. Fila **Jurnale** a fiecărui agent ține propriul istoric de rulări.
-
-Ambele suprafețe sunt limitate la spațiul de lucru activ.
+**Observabilitate → Live** arată agenții acestui spațiu de lucru pe măsură ce rulează, cu ce face fiecare, tokenii și costul lui și un control pentru a-l opri.
 
 ## Gestionează conflictele
 
-Între spații, fiecare spațiu este pe propria ramură, așa că o coliziune apare ca un conflict de îmbinare Git obișnuit atunci când îmbini al doilea pull request. Rezolvă-l așa cum ai rezolva orice conflict de îmbinare.
+Între spații, fiecare spațiu este pe propria ramură, așa că o coliziune apare ca un conflict de îmbinare Git obișnuit atunci când îmbini al doilea pull request.
 
-În interiorul unui singur spațiu nu există graniță de ramură și nici lacăt: agenții scriu aceleași fișiere în timp real, iar cel care pierde este pur și simplu suprascris. Dacă ajungi să vrei ca doi agenți să editeze într-un singur spațiu, împarte munca în două spații.
+În interiorul unui singur spațiu nu există graniță de ramură și nici lacăt: agenții scriu aceleași fișiere în timp real, iar cel care pierde este pur și simplu suprascris.
 
 Pentru a reduce coliziunile, în oricare dintre variante:
 
 - Dă fiecărui agent un domeniu de lucru distinct — fișiere diferite, module diferite.
 - Folosește graful de cod pentru a verifica ce atinge o modificare înainte de a trimite. Vezi [Caută cod cu graful de cod](/ro-RO/manual/ghiduri-practice/cautare-cod/).
-- Revizuiește și îmbină fără întârziere pull request-ul fiecărui agent.
 
-## Considerații privind resursele
-
-Fiecare agent aflat în rulare costă:
-
-- Un checkout de spațiu — neglijabil pe disc cât timp copy-on-write este disponibil; pe Windows un `git worktree`. Un sistem de fișiere care nu poate face reflink face ca provisionarea să eșueze, în loc să copieze.
-- Un proces pe gazda serverului
-- Tokeni de model, care se acumulează per agent
-
-Costurile ajung în **Observabilitate → Insights**. Reține că un tur interactiv normal nu are plafon de cost; vezi [Gestionează costurile](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/) pentru cele două comenzi care au unul.
+Fiecare agent care rulează consumă tokeni de model proprii, iar un tur interactiv obișnuit nu are plafon de cheltuială. Vezi [Gestionează costurile](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/).
 
 ## Ghiduri conexe
 
 - [Creează și configurează un agent](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
 - [Construiește o echipă de agenți](/ro-RO/manual/ghiduri-practice/construieste-echipa/)
 - [Gestionează costurile](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/)
+- [Citește Observabilitatea](/ro-RO/manual/ghiduri-practice/observabilitate/)
 - [Adaugă repo-uri într-un spațiu de lucru](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/)
 
 ## Concepte conexe

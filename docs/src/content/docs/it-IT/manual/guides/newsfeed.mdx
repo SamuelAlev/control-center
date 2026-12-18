@@ -3,19 +3,10 @@ title: Cura le tue notizie
 description: Aggiungi e gestisci feed RSS/Atom, leggi gli articoli con il blocco dei contenuti e sappi che i tuoi feed ti seguono in ogni spazio di lavoro.
 dateModified: 2026-09-19
 slug: it-IT/manuale/guide/notizie
-sourceHash: c1da09f77eb9fd8d38fdc707694d567a7c6a8cd0
+sourceHash: 87b862081b9fe017e565ffb0bd88849540cd475c
 ---
 
-Questa guida mostra come modellare il feed di notizie: quali fonti recupera,
-come vengono letti gli articoli e a cosa serve il blocco dei contenuti.
-
-:::caution[Il feed di notizie è per utente, non per spazio di lavoro]
-I feed e gli articoli appartengono all'utente che ha effettuato l'accesso: il tuo
-elenco di feed, lo stato di lettura e i segnalibri ti seguono in ogni spazio di
-lavoro e su ogni dispositivo da cui accedi, e nessun altro utente li vede. I feed
-risiedono nel database globale del server, quindi l'URL `/newsfeed` contiene un id
-di spazio di lavoro solo perché lo fa ogni route interna all'app.
-:::
+I tuoi feed, lo stato di lettura e i segnalibri sono solo tuoi: ti seguono in ogni spazio di lavoro e su ogni dispositivo su cui accedi, e nessun altro membro li vede.
 
 ## Leggi gli articoli
 
@@ -25,16 +16,11 @@ di spazio di lavoro solo perché lo fa ogni route interna all'app.
 3. Restringi l'elenco con la casella di ricerca o il selettore delle fonti
 4. Alterna tra la griglia a rivista e l'elenco compatto con i pulsanti di layout
 
-Aprire un articolo lo segna come letto. Usa **Segna tutte come lette**
-nell'intestazione della pagina — compare solo quando c'è qualcosa di non letto —
-per svuotare l'arretrato in un colpo solo, e il controllo del segnalibro su una
-scheda per salvarne uno per dopo.
-
-La scelta del layout persiste tra un avvio e l'altro.
+Aprire un articolo lo segna come letto. **Segna tutte come lette** nell'intestazione della pagina svuota l'arretrato; il controllo dei segnalibri su una scheda ne salva uno per dopo.
 
 ## Aggiungi un feed
 
-1. Apri **Impostazioni → Tu → Generali** (l'icona delle impostazioni
+1. Apri **Impostazioni → Tu → Notizie** (l'icona delle impostazioni
    nell'intestazione del feed di notizie la apre su **Notizie**)
 2. Nella scheda **Feed**, premi **Aggiungi feed**
 3. Compila un **nome** e l'**URL del feed** (RSS o Atom)
@@ -47,79 +33,36 @@ Verifica: il feed compare nell'elenco **Feed** e i suoi articoli arrivano dopo i
 primo recupero. Un URL già sottoscritto viene rifiutato con «Esiste già un feed
 con questo URL.»
 
-Al primo utilizzo vengono precaricati quattordici feed per ogni utente: Control
-Center, The Verge, TechCrunch, Hacker News, ByteByteGo, Product Hunt, TLDR AI,
-Import AI, The Pragmatic Engineer, Martin Fowler, Irrational Exuberance di Will
-Larson, The Engineering Manager, Lea Verou e CSS-Tricks.
+Il server recupera i feed, quindi un feed su una rete privata o sulla macchina stessa del server viene rifiutato. Quattordici feed vengono inseriti per ogni utente al primo utilizzo.
 
 ## Gestisci i feed
 
-Ogni riga dell'elenco **Feed** offre tre controlli:
-
-| Controllo           | Effetto                                                                    |
-| ------------------- | -------------------------------------------------------------------------- |
-| Interruttore        | Disattiva il feed. Una riga disattivata è attenuata e non viene più recuperata |
-| Icona di aggiornamento | Recupera subito questo singolo feed                                     |
-| Icona del cestino   | Elimina il feed, dopo una conferma                                         |
-
-**Aggiorna tutto** in cima all'elenco recupera ogni feed attivo.
-
-Il sottotitolo di un feed mostra la sua descrizione e quanto tempo fa è stato
-recuperato l'ultima volta; un feed che ha fallito mostra l'errore al suo posto, in
-colore di avviso.
+Ogni riga nell'elenco **Feed** ha un interruttore per smettere di recuperarlo, un'icona di aggiornamento e un'icona di eliminazione. **Aggiorna tutto** recupera ogni feed attivo; altrimenti il server li recupera ogni 30 minuti. Un feed il cui ultimo recupero è fallito mostra l'errore sotto il suo nome.
 
 Non c'è alcun comando di modifica — per cambiare il nome, l'URL o lo user agent
 di un feed, eliminalo e aggiungilo di nuovo.
 
-Il recupero avviene interamente sul server: una volta per utente all'avvio (e al
-primo utilizzo per gli account creati in seguito), poi ogni 30 minuti.
-
 ## Blocca pubblicità e tracker nel lettore
 
-1. In **Impostazioni → Tu → Generali**, sotto Notizie, trova **Preferenze lettore**
+1. In **Impostazioni → Tu → Notizie**, trova **Preferenze lettore**
 2. Lascia attivo **Apri articoli nell'app** per usare il lettore integrato, oppure
    disattivalo per affidare gli articoli al browser di sistema
 3. Lascia attivo **Blocca pubblicità, tracker e banner per i cookie**
 
-Il blocco è attivo per impostazione predefinita. Il lettore integrato esiste solo
-su macOS e Windows: nella build web e su Linux il browser di sistema _è_ il
-lettore e l'articolo si apre lì (in una nuova scheda sul web). Sul web
-l'interruttore del blocco, la scheda **Elenchi di filtri** e la scheda **Siti
-attendibili** sono visibili ma disattivate, e ciascuna indica che il blocco dei contenuti funziona nell'app desktop. Con il blocco disattivato, le due schede restano visibili allo stesso modo e indicano di attivarlo.
+Il blocco è attivo per impostazione predefinita. Il lettore integrato esiste solo nell'app desktop su macOS e Windows; su Linux e sul web un articolo si apre nel tuo browser, senza blocco.
 
-Il lettore in-app non riformatta l'articolo. Visualizza la pagina dell'editore in
-una webview incorporata e sopprime pubblicità, tracker e banner per i cookie
-usando elenchi di filtri memorizzati nella cache.
-
-### Controlla o aggiorna gli elenchi di filtri
-
-La scheda **Elenchi di filtri** mostra quante regole di occultamento dei cookie,
-di occultamento della pubblicità e di blocco di rete sono caricate, oltre ai
-parametri di tracciamento che vengono rimossi e a quando gli elenchi sono stati
-aggiornati l'ultima volta. Premi **Cerca aggiornamenti** per aggiornarli.
-
-Le fonti sono EasyList, i-dont-care-about-cookies, Fanboy Cookiemonster, diversi
-elenchi di uBlock Origin e l'elenco dei parametri di tracciamento di uBO. Finché
-un download non riesce, la scheda etichetta gli elenchi come valori predefiniti
-inclusi che non sono mai stati aggiornati — i conteggi delle regole pubblicitarie,
-dei cookie e di rete restano a zero; la rimozione dei parametri di tracciamento
-usa comunque un set predefinito integrato.
+La scheda **Elenchi di filtri** mostra quante regole sono caricate e quando gli elenchi sono stati aggiornati l'ultima volta. Premi **Cerca aggiornamenti** per aggiornarli.
 
 ### Consenti un sito
 
 Alcuni siti si rompono con il blocco attivo.
 
-1. In **Impostazioni → Tu → Generali**, sotto Notizie, vai su **Siti attendibili**
+1. In **Impostazioni → Tu → Notizie**, vai su **Siti attendibili**
 2. Premi **Aggiungi sito attendibile** e inserisci il dominio
 
 Lì il blocco viene saltato.
 
 ## Risoluzione dei problemi
-
-### Un feed che ho aggiunto compare in un altro spazio di lavoro
-
-È previsto. Il feed di notizie è per utente, non per spazio di lavoro — i tuoi
-feed ti seguono ovunque tu abbia effettuato l'accesso. Vedi l'avvertenza in cima.
 
 ### Una riga di feed mostra un errore al posto della descrizione
 

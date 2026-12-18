@@ -1,7 +1,7 @@
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_run_formatting.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_status_badge.dart';
@@ -55,8 +55,8 @@ class PipelineRunRow extends StatelessWidget {
   /// Opens this run's page.
   final VoidCallback onOpen;
 
-  /// Friendly pipeline name resolved from the template. Falls back to the run's
-  /// template id when null.
+  /// Friendly pipeline name resolved from the pipeline. Falls back to the run's
+  /// pipeline id when null.
   final String? title;
 
   /// Whether the keyboard cursor is on this row (j/k walk the table; Enter
@@ -64,7 +64,7 @@ class PipelineRunRow extends StatelessWidget {
   /// selected state because opening it navigates away.
   final bool focused;
 
-  /// This run's place in its template's queue, 1 being the next to be admitted.
+  /// This run's place in its pipeline's queue, 1 being the next to be admitted.
   /// Null for anything not `queued`. See [pipelineQueuePositions].
   final int? queuePosition;
 
@@ -76,7 +76,7 @@ class PipelineRunRow extends StatelessWidget {
     // PRD 25 §6: active run time, excluding idle stop→restart gaps — not the
     // wall-clock span, which inflated the duration with overnight stops.
     final duration = run.activeDurationAt(now);
-    final label = title ?? run.templateId;
+    final label = title ?? run.pipelineId;
     // A queued run has done no work, so its "duration" was a hard-coded `<1s`
     // in a column of real timings — six of them under two running rows read as
     // six runs that had already finished instantly. The cell carries the queue
@@ -103,7 +103,7 @@ class PipelineRunRow extends StatelessWidget {
         run.triggerEventType == null ||
         run.triggerEventType == PipelineTrigger.manualEventType;
     final isWatch =
-        run.triggerEventType == IndexCodeTemplate.watchTriggerEventType;
+        run.triggerEventType == IndexCodePipeline.watchTriggerEventType;
     // The glyph's tooltip NAMES the trigger and, where one was recorded, its
     // reason. It used to say "Automatic" for every non-manual run, which is
     // the one thing about a run the operator can already see — a background

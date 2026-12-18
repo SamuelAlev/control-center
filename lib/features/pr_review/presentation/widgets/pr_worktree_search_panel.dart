@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/messaging/presentation/ide/search_line_preview.dart';
 import 'package:control_center/features/messaging/providers/repo_content_search_provider.dart';
+import 'package:control_center/features/pr_review/presentation/utils/pr_diff_search.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_sidebar_filter_controls.dart';
 import 'package:control_center/features/pr_review/providers/pr_worktree_follow_provider.dart';
 import 'package:control_center/features/pr_review/providers/pr_worktree_search_provider.dart';
@@ -12,17 +14,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The PR diff sidebar's "search in files" mode: a content search
-/// (`git grep`, tracked + untracked) across the PR's isolated CoW worktree
-/// (server-side), grouped per file, with case/regex/whole-word toggles and
-/// include/exclude folder filters. Filename filtering lives in the file tree's
-/// filter field. Sits behind ⌘F / the tree's search toggle; the trailing
-/// "show file list" button (and Esc) return to the tree.
+/// The PR diff sidebar's "search in files" mode, grouped per file, with
+/// case/regex/whole-word toggles and include/exclude folder filters. Filename
+/// filtering lives in the file tree's filter field. Sits behind ⌘F / the
+/// tree's search toggle; the trailing "show file list" button (and Esc)
+/// return to the tree.
 ///
-/// Default scope is the files the PR touches. A footer expands the same query
-/// to the whole PR-head branch tree (never the operator's original checkout).
-/// [onOpenResult] is how a hit is opened — the host jumps in-diff when the
-/// file is in the PR, otherwise a code-server tab.
+/// Default scope is the diff itself: the added, removed and context lines of
+/// [prFiles], searched here from their patches (`searchPrDiff`). That needs
+/// no worktree, so it answers as soon as the diff has loaded. A footer expands
+/// the same query to the whole PR-head branch tree, a `git grep` (tracked +
+/// untracked) on the PR's isolated CoW worktree, server-side (never the
+/// operator's original checkout). [onOpenResult] is how a hit is opened — the
+/// host jumps in-diff when the file is in the PR, otherwise a code-server tab.
 class PrWorktreeSearchPanel extends ConsumerStatefulWidget {
   /// Creates a [PrWorktreeSearchPanel].
   const PrWorktreeSearchPanel({
@@ -33,7 +37,8 @@ class PrWorktreeSearchPanel extends ConsumerStatefulWidget {
     required this.focusToken,
     required this.onShowFileTree,
     required this.onOpenResult,
-    this.prTouchedPaths,
+    this.prFiles,
+    this.worktreeStatus,
   });
 
   /// Workspace owning the space/worktree (isolation enforced server-side).
@@ -45,10 +50,19 @@ class PrWorktreeSearchPanel extends ConsumerStatefulWidget {
   /// The repo whose worktree is searched.
   final String repoId;
 
-  /// Repo-relative paths the PR touches (new filenames). `null` while the
-  /// file list is still loading — the panel waits rather than grepping the
-  /// whole tree. Empty is a PR with no files (no hits until whole-repo).
-  final Set<String>? prTouchedPaths;
+  /// The PR's files with their patches: what the default scope searches.
+  /// `null` while the diff is still loading — the panel waits rather than
+  /// report no results. Empty is a PR with no files.
+  final List<PrFile>? prFiles;
+
+  /// What to show while the worktree cannot be searched yet (still being
+  /// checked out, or its checkout failed); null once it is ready.
+  ///
+  /// Only the whole-repo scope reads the worktree. No query is sent there
+  /// while this is set: the server answers a worktree it does not have with
+  /// no hits, which would read as "No results found". The query typed
+  /// meanwhile runs the moment this turns null.
+  final Widget? worktreeStatus;
 
   /// Bumped by the host (⌘F, the tree's search button) to (re)focus + select
   /// the query field when the panel is revealed.
@@ -57,9 +71,10 @@ class PrWorktreeSearchPanel extends ConsumerStatefulWidget {
   /// Returns to the file-tree mode (the trailing button + Esc).
   final VoidCallback onShowFileTree;
 
-  /// Opens a result. A content match carries its 1-based `line`; a file-header
-  /// hit omits the line (scroll to the file). The host decides diff vs editor.
-  final void Function(String path, {int? line}) onOpenResult;
+  /// Opens a result. A content match carries its 1-based `line`, counted in
+  /// the old file when `removed` (a line the PR deletes); a file-header hit
+  /// omits the line (scroll to the file). The host decides diff vs editor.
+  final void Function(String path, {int? line, bool removed}) onOpenResult;
 
   @override
   ConsumerState<PrWorktreeSearchPanel> createState() =>
@@ -91,7 +106,12 @@ class _PrWorktreeSearchPanelState extends ConsumerState<PrWorktreeSearchPanel> {
 
   /// Last non-empty result set, kept on screen while the next query loads so
   /// results don't flicker to a spinner on each keystroke.
-  List<FileContentMatch> _lastContent = const [];
+  List<PrDiffSearchFile> _lastContent = const [];
+
+  /// The diff-scope answer for [_diffKey], so a rebuild (a hover, a collapse)
+  /// does not parse every patch again.
+  (List<PrFile>, String, ContentSearchOptions)? _diffKey;
+  List<PrDiffSearchFile> _diffResults = const [];
 
   /// When true, grep the whole PR-head worktree rather than only PR files.
   bool _wholeRepo = false;
@@ -289,14 +309,35 @@ class _PrWorktreeSearchPanelState extends ConsumerState<PrWorktreeSearchPanel> {
     );
   }
 
-  /// Content mode: grouped `git grep` matches, with no-flicker retention.
-  /// Returns `(loading, body)`.
-  (bool, Widget) _contentView(AppLocalizations l10n) {
-    final filesReady = widget.prTouchedPaths != null;
-    final paths = widget.prTouchedPaths;
-    final pathsKey = paths == null || paths.isEmpty
-        ? ''
-        : (paths.toList()..sort()).join('\n');
+  /// The diff's matching lines for the current query, from the patches.
+  List<PrDiffSearchFile> _searchDiff(List<PrFile> files) {
+    final key = (files, _query, _options);
+    final cached = _diffKey;
+    if (cached == null ||
+        !identical(cached.$1, files) ||
+        cached.$2 != _query ||
+        cached.$3 != _options) {
+      _diffKey = key;
+      _diffResults = searchPrDiff(files, _query, _options);
+    }
+    return _diffResults;
+  }
+
+  /// The server's hits in the panel's own row shape.
+  static List<PrDiffSearchFile> _fromServer(List<FileContentMatch> hits) => [
+    for (final hit in hits)
+      (
+        path: hit.relativePath,
+        lines: [
+          for (final line in hit.lines)
+            (line: line.line, text: line.text, removed: false),
+        ],
+      ),
+  ];
+
+  /// The whole-repo scope: grouped `git grep` matches from the PR's worktree,
+  /// with no-flicker retention. Returns `(results, waiting, loading, failed)`.
+  (List<PrDiffSearchFile>, bool, bool, bool) _searchWorktree() {
     // The tree is being pulled to the head the diff shows: a query now would
     // answer from the commits before it, and run again once it lands.
     final pulling = ref.watch(
@@ -306,37 +347,67 @@ class _PrWorktreeSearchPanelState extends ConsumerState<PrWorktreeSearchPanel> {
         repoId: widget.repoId,
       )).select((follow) => follow.syncing),
     );
-    final waitingForFiles =
-        _query.isNotEmpty && (pulling || (!_wholeRepo && !filesReady));
-    final async = _query.isEmpty || waitingForFiles
-        ? const AsyncValue<List<FileContentMatch>>.data([])
-        : ref.watch(
-            prWorktreeSearchProvider((
-              workspaceId: widget.workspaceId,
-              spaceId: widget.spaceId,
-              repoId: widget.repoId,
-              query: _query,
-              options: _options,
-              wholeRepo: _wholeRepo,
-              pathsKey: pathsKey,
-            )),
-          );
-    final raw = async.maybeWhen(
-      data: (r) {
-        _lastContent = r;
-        return r;
-      },
+    if (pulling) {
+      return (const [], true, true, false);
+    }
+    final async = ref.watch(
+      prWorktreeSearchProvider((
+        workspaceId: widget.workspaceId,
+        spaceId: widget.spaceId,
+        repoId: widget.repoId,
+        query: _query,
+        options: _options,
+      )),
+    );
+    final results = async.maybeWhen(
+      data: (hits) => _lastContent = _touchedFirst(_fromServer(hits)),
       orElse: () => _lastContent,
     );
-    final results = _wholeRepo ? _touchedFirst(raw) : raw;
-    final loading = waitingForFiles || (async.isLoading && _query.isNotEmpty);
+    return (results, false, async.isLoading, async.hasError);
+  }
+
+  /// Returns `(loading, body)`.
+  (bool, Widget) _contentView(AppLocalizations l10n) {
+    final files = widget.prFiles;
+    final worktreeStatus = _wholeRepo ? widget.worktreeStatus : null;
+    var results = const <PrDiffSearchFile>[];
+    var waitingForFiles = false;
+    var loading = false;
+    var failed = false;
+    if (_query.isEmpty || worktreeStatus != null) {
+      // Nothing to ask yet.
+    } else if (_wholeRepo) {
+      (results, waitingForFiles, loading, failed) = _searchWorktree();
+    } else if (files == null) {
+      waitingForFiles = true;
+      loading = true;
+    } else {
+      results = _searchDiff(files);
+    }
 
     final Widget body;
-    if (_query.isEmpty) {
+    if (worktreeStatus != null) {
+      // The status says why nothing is listed and carries its own progress.
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: worktreeStatus,
+          ),
+          const Spacer(),
+          _ScopeFooter(
+            wholeRepo: _wholeRepo,
+            onSearchWholeRepo: () => _setWholeRepo(true),
+            onSearchPullRequest: () => _setWholeRepo(false),
+          ),
+        ],
+      );
+    } else if (_query.isEmpty) {
       body = _Hint(message: l10n.searchInFilesHint);
-    } else if (waitingForFiles) {
+    } else if (waitingForFiles || (loading && results.isEmpty)) {
       body = const Center(child: CcSpinner());
-    } else if (async.hasError && !loading) {
+    } else if (failed && !loading) {
       // A search that did not run is not a search that found nothing.
       body = _Hint(message: l10n.ideContentSearchFailed);
     } else if (results.isEmpty && !loading) {
@@ -359,7 +430,7 @@ class _PrWorktreeSearchPanelState extends ConsumerState<PrWorktreeSearchPanel> {
       final rows = <_SearchRow>[];
       for (final group in results) {
         rows.add(_SearchRow.header(group));
-        if (!_collapsed.contains(group.relativePath)) {
+        if (!_collapsed.contains(group.path)) {
           for (final match in group.lines) {
             rows.add(_SearchRow.match(group, match));
           }
@@ -390,28 +461,33 @@ class _PrWorktreeSearchPanelState extends ConsumerState<PrWorktreeSearchPanel> {
                 final group = row.group;
                 final match = row.match;
                 if (match == null) {
-                  final collapsed = _collapsed.contains(group.relativePath);
+                  final collapsed = _collapsed.contains(group.path);
                   return _ResultHeader(
-                    key: ValueKey('h:${group.relativePath}'),
+                    key: ValueKey('h:${group.path}'),
                     group: group,
                     collapsed: collapsed,
                     onToggle: () => setState(() {
                       if (collapsed) {
-                        _collapsed.remove(group.relativePath);
+                        _collapsed.remove(group.path);
                       } else {
-                        _collapsed.add(group.relativePath);
+                        _collapsed.add(group.path);
                       }
                     }),
-                    onOpen: () => widget.onOpenResult(group.relativePath),
+                    onOpen: () => widget.onOpenResult(group.path),
                   );
                 }
                 return _MatchRow(
-                  key: ValueKey('m:${group.relativePath}:${match.line}'),
+                  key: ValueKey(
+                    'm:${group.path}:${match.removed ? '-' : ''}${match.line}',
+                  ),
                   match: match,
                   query: _query,
                   options: _options,
-                  onTap: () =>
-                      widget.onOpenResult(group.relativePath, line: match.line),
+                  onTap: () => widget.onOpenResult(
+                    group.path,
+                    line: match.line,
+                    removed: match.removed,
+                  ),
                 );
               },
             ),
@@ -425,15 +501,16 @@ class _PrWorktreeSearchPanelState extends ConsumerState<PrWorktreeSearchPanel> {
   /// Stable partition: files the PR touches first (preserving server order
   /// within each partition), then the rest. Used in whole-repo mode so the
   /// diff's own files still surface ahead of incidental tree matches.
-  List<FileContentMatch> _touchedFirst(List<FileContentMatch> results) {
-    final touched = widget.prTouchedPaths;
-    if (touched == null || touched.isEmpty || results.isEmpty) {
+  List<PrDiffSearchFile> _touchedFirst(List<PrDiffSearchFile> results) {
+    final files = widget.prFiles;
+    if (files == null || files.isEmpty || results.isEmpty) {
       return results;
     }
-    final inPr = <FileContentMatch>[];
-    final rest = <FileContentMatch>[];
+    final touched = {for (final file in files) file.filename};
+    final inPr = <PrDiffSearchFile>[];
+    final rest = <PrDiffSearchFile>[];
     for (final r in results) {
-      (touched.contains(r.relativePath) ? inPr : rest).add(r);
+      (touched.contains(r.path) ? inPr : rest).add(r);
     }
     if (inPr.isEmpty) {
       return results;
@@ -449,8 +526,8 @@ class _SearchRow {
   const _SearchRow.header(this.group) : match = null;
   const _SearchRow.match(this.group, this.match);
 
-  final FileContentMatch group;
-  final ContentMatchLine? match;
+  final PrDiffSearchFile group;
+  final PrDiffSearchLine? match;
 }
 
 class _SearchBar extends StatelessWidget {
@@ -701,7 +778,7 @@ class _ResultHeader extends StatelessWidget {
     required this.onOpen,
   });
 
-  final FileContentMatch group;
+  final PrDiffSearchFile group;
   final bool collapsed;
   final VoidCallback onToggle;
   final VoidCallback onOpen;
@@ -709,11 +786,9 @@ class _ResultHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designSystem ?? DesignSystemTokens.light();
-    final slash = group.relativePath.lastIndexOf('/');
-    final name = slash >= 0
-        ? group.relativePath.substring(slash + 1)
-        : group.relativePath;
-    final dir = slash >= 0 ? group.relativePath.substring(0, slash) : '';
+    final slash = group.path.lastIndexOf('/');
+    final name = slash >= 0 ? group.path.substring(slash + 1) : group.path;
+    final dir = slash >= 0 ? group.path.substring(0, slash) : '';
     return ColoredBox(
       color: const Color(0x00000000),
       child: Padding(
@@ -727,7 +802,7 @@ class _ResultHeader extends StatelessWidget {
           children: [
             CcTappable(
               onPressed: onToggle,
-              semanticLabel: group.relativePath,
+              semanticLabel: group.path,
               semanticExpanded: !collapsed,
               borderRadius: BorderRadius.circular(3),
               builder: (context, states) => Padding(
@@ -824,7 +899,7 @@ class _MatchRow extends StatelessWidget {
     required this.onTap,
   });
 
-  final ContentMatchLine match;
+  final PrDiffSearchLine match;
   final String query;
   final ContentSearchOptions options;
   final VoidCallback onTap;
@@ -854,7 +929,13 @@ class _MatchRow extends StatelessWidget {
                   child: Text(
                     '${match.line}',
                     textAlign: TextAlign.right,
-                    style: TextStyle(fontSize: 11, color: tokens.textTertiary),
+                    // A line the PR removes is counted in the old file.
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: match.removed
+                          ? tokens.danger
+                          : tokens.textTertiary,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),

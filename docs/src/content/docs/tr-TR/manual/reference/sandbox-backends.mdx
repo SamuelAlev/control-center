@@ -2,104 +2,75 @@
 title: Sandbox arka uçları
 description: Sandbox arka uçları, nerede uygulandıkları ve sandbox çalışma zamanının kullandığı her değer nesnesi.
 slug: tr-TR/kilavuz/referans/sandbox-arka-uclari
-sourceHash: d444360f4c728b29953c3b0ef715281f950b77ee
+sourceHash: d05acb8cb0acce63980d68d0af4559d76f9cefaf
 ---
 
-:::caution[Bir çalıştırmanın sandbox'a alınıp alınmadığı ana makineye bağlıdır]
-`cc_server` ana makinede ajanların nasıl çalışacağına açılışta bir kez karar verir ve karar yeniden başlatılana kadar geçerlidir:
+[Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/) bölümünde her katmanın neden var olduğu açıklanır. Bu sayfa her arka ucun ne yaptığını ve sunucunun hangisini seçtiğini listeler.
 
-- **Sandbox'a alınmış** (`native`): yoklama bir arka uç bulmuş ve `--sandbox` `off` değildir. Her iki gönderim ek noktası da sarılır: Claude Code CLI sandbox portu üzerinden, ACP ile yerleşik harness `bash` aracı ise sandbox yöneticisi üzerinden.
-- **Kapalı** (`off`): sunucu sahibi sunucuyu `--sandbox off` ile başlattı. Her üyenin ajanı, kim başlatmış olursa olsun, bu makinede sınırsız çalışır.
-- **Kullanılamıyor** (`unavailable`): sandbox açık ama yoklama bir arka uç bulamadı (**her zaman Windows** ve `bwrap` ile `socat` olmayan Linux ya da WSL2). Bir çalıştırma yalnızca ondan hesap verilebilir kişi sunucu [sahibi](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi) olduğunda başlar: çalıştırmayı isteyen kişi ya da otomasyon için ona bağlı kişi. Başkalarının çalıştırması, kimlik bilgisi basılmadan, bir kira alınmadan ya da bir süreç başlamadan reddedilir. Kayıtlı bir sahip yoksa hiçbir çalıştırma başlamaz.
+## Duruşlar
+
+`cc_server` ana makinede ajanların nasıl çalışacağına açılışta bir kez karar verir ve bu karar sunucu yeniden başlatılana kadar geçerlidir.
+
+| Duruş | Ne zaman | Ajan çalıştırmaları | Başlangıç satırı |
+| --- | --- | --- | --- |
+| `native` | Yoklama bir arka uç buldu ve `--sandbox` değeri `off` değil | Her çalıştırma sarmalanır: Claude Code CLI ile yerleşik ajanın `bash` ve araç süreçleri | `agent sandbox ON` artı arka uç notu |
+| `off` | Sunucu sahibi bunu `--sandbox off` ile başlattı | Her üyenin çalıştırmaları bu ana makinede sınırlandırılmadan başlar | `agent sandbox DISABLED by --sandbox off` |
+| `unavailable` | Sandbox açık ama yoklama bir arka uç bulamadı (**Windows'ta her zaman**, ve `bwrap` ile `socat` olmayan Linux veya WSL2) | Yalnızca kaydedilmiş sorumlu kişisi sunucu [sahibi](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi) olan çalıştırmalar sınırlandırılmadan başlar; başkalarınınki, bir kimlik bilgisi üretilmeden veya bir süreç başlamadan reddedilir. Kayıtlı bir sahip yoksa hiç kimsenin çalıştırması başlamaz | `no OS-native agent sandbox on this host` artı kurulum ipucu |
+
+Başlangıçta yazdırılan maruziyet satırı, `sandbox=native`, `sandbox=off` veya `sandbox=unavailable` ile aynı kararı taşır. `GET /healthz` bir sandbox alanı taşımaz.
 
 Reddedilen bir çalıştırma `sandbox_unavailable` koduyla başarısız olur. Uygulama bunu **Ajanların bu sunucuda sandbox’a ihtiyacı var** olarak gösterir: "Bu sunucuda sandbox yok, bu yüzden burada ajanları yalnızca sahibi çalıştırabilir. Sahip sandbox’ı kurabilir ya da sandboxing’i herkes için kapatabilir."
 
-Sandbox olmadan başlayan bir çalıştırma (`off` altında ya da `unavailable` altında sahibin kendi çalıştırması) doğrudan ana makinede çalışır. ACP ve harness `bash` aracı yine de ortam arındırmasıyla başlatılır; Claude Code `NoSandboxAdapter` üzerinden gider ve ana makinenin ortamını devralır. Geriye kalan sınırlar şunlardır: çalıştırmanın kendi çalışma ağacı (`rift`in bulunduğu yerde copy-on-write; Windows'ta `git worktree`), başlatma başına broker'la verilip kapatmada iptal edilen salt okunur bir forge token'ı, ajan çalıştırma ağ geçidinde push kuralından geçmesi gereken push'lar, moda özgü komut politikası, birleşik [eylem korumaları](/tr-TR/kilavuz/kavramlar/korumalar/) (başarısızlıkta kapalı), ACP ile harness `bash` yollarındaki ortam arındırması ve modun izin verdiği araç yüzeyi.
+`--sandbox` / `CC_SERVER_SANDBOX` değeri `on` (varsayılan) veya `off` kabul eder.
 
-Harness'ın süreç içi dosya araçları (read, write, edit, apply patch, search, find, search_files) her ana makinede sandbox'ın dışındadır: sunucu sürecinde çalışırlar, dolayısıyla yalnızca `bash` sarılır.
-
-Ana makine, sandbox'lı bir sunucu için asla bir geri düşüş değildir. Sunucu ajanları sandbox'a alıyorsa ama bir çalıştırmaya verecek bir sandbox yoksa, onun araç süreçleri ve `bash` komutları reddedilir, ana makinede başlatılmaz. Aynı duruş bir çalıştırmanın etrafındaki küçük süreçleri de belirler: ACP tek seferlik yardımcıları (konuşma başlıkları, `/btw`, `/handoff`, `/goal`) ve Review Studio'daki bir pull request'in golden testleri, sunucu ajanları sandbox'a alıyorsa sandbox içinde, `off` altında sınırsız, `unavailable` altında yalnızca sunucu sahibinin sorumlu olduğu bir istek için çalışır; aksi halde atlanır.
-:::
+Sandbox'lanmış bir sunucu için ana makine asla bir geri dönüş değildir: bir çalıştırmaya sandbox sağlayamazsa, araç süreçleri ve `bash` komutları reddedilir. Yerleşik ajanın süreç içi dosya araçları (read, write, edit, apply patch, search, find, search_files) her ana makinede sandbox dışında kalır.
 
 ## Arka uçlara genel bakış
 
 | Arka uç    | Değer     | Platform                                      | Kullanılabilirlik                                                                                                                                                 |
-| ---------- | --------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ----------- | --------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Kapalı VM  | `microvm` | macOS, Linux, Windows (microVM hipervizörü)   | microVM çalışma zamanındaki yoklamaya bağlıdır; etkileşimli terminaller için geçerlidir — kabuk ana makinede değil, bir [rig](/tr-TR/kilavuz/kavramlar/rigler/) içinde çalışır |
 | Yerel      | `native`  | macOS (Seatbelt), Linux ve WSL2 (bubblewrap)  | Açılışta yoklanır; Linux, bubblewrap'in uygulayamadığı dosya adı glob'uyla yazma retlerini gerektiren bir çalıştırmayı reddeder |
-| Yalıtım yok | `none`   | Tümü                                          | Ayrıştırma varsayılanı ve terminalin varsayılanı; ajan gönderimi `--sandbox off` altında ve kullanılabilir bir arka uç olmadığında yalnızca sahibin kendi çalıştırmaları için bunu kullanır |
+| Yalıtım yok | `none` | Tümü | Terminalin varsayılanı; ajan gönderimi bunu `--sandbox off` altında ve kullanılabilir bir arka uç olmadığında yalnızca sahibin kendi çalıştırmaları için kullanır |
 
-`SandboxBackend.fromName`, null ya da tanınmayan bir saklı değer için `none` döndürür.
-
-**`microvm`, çekirdek sınırı olan tek arka uçtur** — iş yükü gerçekten ana
-makinede çalışmaz. Hiçbir yönde sessiz bir geri düşüş değildir: bir VM
-başlatamayan bir ana makinede açıkça istendiğinde yüksek sesle başarısız olur
-("VM istedim ve dizüstü bilgisayarımı aldım", kapalı ortamın göze alamayacağı
-tek bozulmadır) ve yalnızca *belirtilmemiş bir varsayılan* `native`e iner;
-günlüğe de bunu söyleyen bir satır düşer. Oturumun gerçek arka ucu istemciye
-bildirilir ve rozetle gösterilir, böylece bir terminal ana makinede çalışırken
-asla kapalı olduğunu iddia edemez. VM'nin kendi yaşam döngüsü, imajları ve
-çıkışı [rig'ler referansında](/tr-TR/kilavuz/referans/rigler/) ele alınır.
-
-**Windows'ta yerel sandbox yoktur.** `NativeSandboxAdapter.probe`, macOS ya da Linux/WSL2 olmayan her ana makinede `available: false` döndürür; bu nedenle Windows sunucusu `unavailable` durumundadır: yalnızca sunucu sahibinin ajan çalıştırmaları, sınırsız olarak başlar ve diğerlerinin çalıştırmaları reddedilir. Her üyenin orada ajan çalıştırabilmesi için sahip sunucuyu `--sandbox off` ile başlatır; bu da hepsini sınırsız çalıştırır. `microvm` arka ucu ayrıdır: microVM çalışma zamanındaki yoklamaya bağlıdır ve ana makinede `bash` sarmak için değil, etkileşimli terminaller ile rig'ler için geçerlidir.
+**`microvm`, çekirdek sınırına sahip tek arka uçtur** — iş yükü gerçekten ana makinede çalışmaz. Bir VM başlatamayan bir ana makinede bunu açıkça istemek başarısız olur; yalnızca belirtilmemiş bir varsayılan `native`e geri düşer ve bunu söyleyen bir günlük satırı yazılır. Oturumun gerçek arka ucu rozetle gösterilir; böylece bir terminal ana makinede çalışırken kapalı olduğunu iddia edemez. VM'nin yaşam döngüsü, imajları ve çıkışı için [rig'ler başvurusuna](/tr-TR/kilavuz/referans/rigler/) bakın.
 
 ## Yoklama sonuçları
 
-Kapılamayı yapan şey yoklamadır. Bir kez, sunucu açılışında çalışır.
+Yoklama sunucu açılışında bir kez çalışır.
 
 | Ana makine                                   | `available` | Not / ipucu                                                                             |
-| -------------------------------------------- | ----------- | --------------------------------------------------------------------------------------- |
+| -------------------------------------- | ----------- | ------------------------------------------------------------------------- |
 | macOS                                        | `true`      | `sandbox-exec` (Seatbelt) — ad alanı yalıtımı, çekirdek sınırı yok                      |
 | `bwrap` ve `socat` bulunan Linux ya da WSL2  | `true`      | bubblewrap — ad alanı yalıtımı, çekirdek sınırı yok                                     |
 | Linux ya da WSL2 ve iki araçtan biri eksik   | `false`     | `requiresInstall: true`, eksik paketleri adlandıran bir kurulum ipucuyla                |
 | Diğer tüm platformlar                        | `false`     | Yerel sandbox bu platformda sunulmaz                                                    |
 
-Sunucu sonucu bir başlangıç satırına yazar: `agent sandbox ON` artı not; `no OS-native agent sandbox on this host` artı ipucu, bu ipucu yalnızca sahibin hesap verebildiği çalıştırmaların başlayacağını da ekler; ya da `agent sandbox DISABLED by --sandbox off`. Başlangıçta yazdırılan açığa çıkma satırı aynı kararı `sandbox=native`, `sandbox=off` ya da `sandbox=unavailable` olarak taşır. `GET /healthz` bir sandbox alanı taşımaz.
-
-`--sandbox` / `CC_SERVER_SANDBOX`, `on` (varsayılan) ya da `off` kabul eder. `on`, ana makine bir arka uç sunduğunda her çalıştırmayı sarar ve sunmadığında yalnızca sahibin çalıştırmalarını kabul eder. `off`, her üyenin ajanını bu ana makinede sınırsız çalıştırır; bu, çalıştırma başına bir ayar değil, sahibin herkes için verdiği bir karardır.
-
 ## Yerel arka uç
 
 ### macOS: Seatbelt
 
-Apple'ın Seatbelt sandbox mekanizmasını kullanır (macOS App Sandbox'ın da kullandığı sistemin aynısı).
+Üretilen profil **varsayılan olarak izin vericidir** (`(allow default)`) ve yasakları istisnalarla tanımlar; çünkü tamamen varsayılan olarak reddeden bir profil etkileşimli bir kabuğu kullanılamaz hâle getirir. Bunun sonucu, bir ajanın ana makinenin büyük kısmını yine de okuyabilmesidir; kayıtlı çalışma kopyalarınız görünmezlikle değil, açık yazma ve yeniden adlandırma yasaklarıyla korunur.
 
-Üretilen profil **varsayılan olarak izin vericidir** (`(allow default)`) ve retleri oyar; çünkü tamamen varsayılan olarak reddeden bir profil etkileşimli bir kabuğu kullanılamaz hâle getirir — numaralandırılacak çok fazla dyld, XPC ve Mach çağrısı vardır. Bunun pratik sonucu, bir ajanın ana makinenin çoğunu yine de okuyabilmesidir; kayıtlı çalışma kopyalarınız görünmezlikle değil, açık yazma ve yeniden adlandırma retleriyle korunur.
-
-- **Dosya sistemi okumaları**: gizli yollar için reddedilir (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/Library/Keychains` ve okuma-reddi kümesinin geri kalanı)
-- **Dosya sistemi yazmaları**: redde sıfırlanır, ardından açık alt yol izinleri eklenir; zorunlu red yolları (kabuk rc dosyaları, `.git/hooks`, Claude yapılandırması, korunan çalışma kopyaları) yazılabilir bir kökün içinde bile engellenir. `file-write-unlink` reddedilen her yol ve onun üstleri için reddedilir, böylece bir yeniden adlandırma yazma reddini atlayamaz
-- **Süreç**: `process-exec`, her zaman tehlikeli ikilileri reddeder; ayrıca yazılabilir bir dizinden herhangi bir şeyin yürütülmesini engeller. Ana dizininizin altındaki bilinen araç zinciri kurulum ağaçları (corepack, npx ve `pnpm dlx` önbellekleri, node sürüm yöneticileri, Playwright tarayıcıları, rustup ve cargo, Go, fvm ve pub önbelleği, pyenv, uv ve pipx, rbenv, sdkman, mise, asdf ve `~/.local/bin`) bu engelin altında yeniden açılır. Paylaşılan geçici dizinler de engellenir. Bunun yerine her oturuma `/private/tmp` altında özel bir `TMPDIR` verilir; oturumun derlediği programlar (bir `go test` ikilisi, bir cargo derlemesi) orada çalışabilir. Her zaman tehlikeli olan yasaklar bu izinlerden sonra uygulanır
-- **Ağ**: süreç içi proxy portları artı DNS ile kısıtlanır — loopback'e toptan izin verilmez ve TCP dinlemesi yasaktır. Unix soketlerine yalnızca oturumun özel `TMPDIR`'i içinde izin verilir; bu, IPC soketini orada tutan tsx ve Chrome gibi araçları kapsar. SSH agent'ınız ve diğer soketler erişilemez kalır. Proxy'ler oturum başına alan adı izin listesini uygular (bkz. [Ağ çıkışı](#ağ-çıkışı))
-- **Yapılandırma**: profiller her başlatmada `SandboxSpec` üzerinden üretilir
-- **Sunucunun kendi komutları**: sunucunun programlarını çalıştırdığı bir klasörün hiçbir doğrudan alt öğesi (her `PATH` girdisi ve `~/.local/bin` gibi kullanıcıya özgü yaygın araç klasörleri; `~/fvm/default` gibi sürüm yöneticisi bağlantıları çözülerek) oluşturulamaz, değiştirilemez, silinemez ya da yeniden adlandırılamaz; bağlı bir komutun işaret ettiği kurulu paket de öyle. Bkz. [Sunucunun komut klasörleri](#sunucunun-komut-klasörleri)
+- **Dosya sistemi okumaları**: gizli yollar için reddedilir (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/Library/Keychains` ve okuma-reddi kümesinin geri kalanı), sunucunun veri dizini ve `.env`
+- **Dosya sistemi yazmaları**: önce reddedilir, ardından açık izinler eklenir; zorunlu red yolları (kabuk rc dosyaları, `.git/hooks`, Claude yapılandırması, korunan çalışma kopyaları ve git'in genel yapılandırması) yazılabilir bir kök içinde bile engellenir. Yeniden adlandırma ve silme, reddedilen her yolda ve onun üst dizinlerinde reddedilir; böylece bir yeniden adlandırma yazma reddini aşamaz
+- **Süreç**: her zaman tehlikeli ikililer çalıştırılamaz; `$HOME` altında veya paylaşılan geçici dizinlerde, bilinen araç zinciri kurulum ağaçları (corepack, npx ve `pnpm dlx` önbellekleri, node sürüm yöneticileri, Playwright tarayıcıları, rustup ve cargo, Go, fvm ve pub önbelleği, pyenv, uv ve pipx, rbenv, sdkman, mise, asdf ve `~/.local/bin`), çalıştırmanın kendi çalışma ağaçları, **Ayarlar → Sunucu → Sandbox** içinde onaylanan klasörler ve oturumun `/private/tmp` altındaki özel `TMPDIR`'i dışında hiçbir şey çalışmaz; oturumun derlediği programlar orada çalışabilir
+- **Ağ**: yalnızca oturumun proxy portlarıyla, sunucunun kendi ajan uç noktasıyla ve DNS ile sınırlıdır; TCP dinlemesi reddedilir. Unix soketlerine yalnızca oturumun özel `TMPDIR`'i içinde izin verilir; böylece SSH agent'ınız ve diğer soketler erişilemez kalır
+- **Sunucunun kendi komutları**: bkz. [Sunucunun komut klasörleri](#sunucunun-komut-klasörleri)
 - **Başlangıç dosyaları**: profilin okumayı reddettiği her ev yolu yazmayı da reddeder ve sunucu kullanıcısının kabuklarının ve oturumlarının başlangıç dosyaları (`.zshenv`, `.zlogin`, `.bash_login`, fish yapılandırması, systemd kullanıcı birimleri, otomatik başlatma girdileri ve benzeri) her modda yazmaya kapalıdır
 
-Gereksinimler:
-
-- `sandbox-exec` (`/usr/bin/sandbox-exec`), her macOS kurulumunun parçası — ek araç gerekmez
+Gereksinim: `/usr/bin/sandbox-exec`, her macOS kurulumunun parçasıdır.
 
 ### Linux: bubblewrap
 
-Mount ve PID ad alanları oluşturmak için bubblewrap (`bwrap`) kullanır.
-
-- **Dosya sistemi**: yalnızca bağlanan yolların görünür olduğu bir mount ad alanı oluşturur
-- **Ağ**: paylaşılmayan bir ağ ad alanında çalışır; trafik ana makine proxy'lerine `socat` Unix soket köprüleri üzerinden ulaşır
+- **Dosya sistemi**: yalnızca bağlı yollar görünür olan bir mount ad alanı; sunucunun veri dizini gizli, boş bir dizindir
+- **Ağ**: paylaşılmayan bir ağ ad alanında çalışır; trafik `socat` Unix soket köprüleri üzerinden ana makine proxy'lerine ulaşır
 - **Süreç**: PID ad alanı yalıtımı
 - **Sunucunun kendi komutları ve başlangıç dosyaları**: macOS'takiyle aynı korumalar, bubblewrap bağlamaları olarak ifade edilir. Linux'ta henüz doğrulanmadılar ve orada eksik bir komut klasörü yine de oluşturulabilir
 
-Gereksinimler:
+Gereksinimler: `bubblewrap` ve `socat` kurulu olmalı (Debian/Ubuntu'da `sudo apt-get install bubblewrap socat`), ayrıca çekirdek ad alanı desteği bulunmalı.
 
-- `bubblewrap` ve `socat` kurulu olmalı (Debian/Ubuntu'da `sudo apt-get install bubblewrap socat`)
-- Çekirdek ad alanı desteği (modern Linux'ta standart)
-
-Bubblewrap var olan bir yolu gölgeleyebilir ama yazılabilir bir bind içinde *yeni*
-bir `.env`, `*.key` veya `*.pem` dosyasını yasaklayamaz. Standart gönderim
-politikası bu dosya adı glob'uyla yazma retlerini gerektirir, dolayısıyla yerel
-ajan gönderimi şu anda **yoklama bubblewrap'i bulsa bile Linux/WSL2'de
-başarısızlıkta kapalı davranır**. Sessizce daha zayıf bir politikayla çalışmaz.
-Linux'ta yerel gönderimi geri getirmek için oluşturma zamanında dosya adı
-kuralları olan bir arka uç gerekir. Sandbox'ı devre dışı bırakmak, eşdeğer bir
-geçici çözüm değil, açık bir kısıtlamasız devre dışı bırakmadır.
+Bubblewrap, var olan bir yolu gölgeleyebilir ama yazılabilir bir bind içinde *yeni* bir `.env`, `*.key` veya `*.pem` dosyasını engelleyemez. Standart gönderim politikası bu dosya adı desenlerine dayanan yasakları gerektirir; bu yüzden yerel ajan gönderimi şu anda **yoklama bubblewrap'i bulsa bile Linux/WSL2 üzerinde kapalı kalır**. Sessizce daha zayıf bir politikayla çalışmaz.
 
 Pratikte bugün bir Linux ya da WSL2 sunucusu ajanları iki yoldan birinde çalıştırır.
 `--sandbox off` ile başlatılmışsa her üyenin ajanını sınırsız çalıştırır. bubblewrap
@@ -139,7 +110,7 @@ bağlamalarıdır. Windows'ta sandbox yoktur.
 
 ## Yalıtımsız arka uç
 
-Sandbox yok. Süreç doğrudan ana makinede, ana makinenin dosya sistemi, ağ ve süreç erişimiyle çalışır. ACP ve harness `bash` aracı yine de ortam arındırmasını ve komut politikasını alır; `NoSandboxAdapter` üzerinden Claude Code ana makinenin ortamını devralır. Ajan gönderimi her çalıştırma için `--sandbox off` altında bunu kullanır; kullanılabilir bir arka ucu olmayan bir ana makinede yalnızca sahibin kendi çalıştırmaları için, başkalarınınki orada reddedilir. Bir terminal için ana makine kabuğudur ve yalnızca sunucu sahibi açabilir.
+Sandbox yok. Süreç doğrudan ana makinede, ana makinenin dosya sistemi, ağ ve süreç erişimiyle çalışır. Yerleşik ajanın `bash` aracı yine de temizlenmiş bir ortam ve komut politikası alır; Claude Code sunucunun ortamını devralır. Ajan gönderimi bunu `--sandbox off` altındaki her çalıştırma için, kullanılabilir bir arka ucu olmayan bir ana makinede ise yalnızca sunucu sahibinin kendi çalıştırmaları için kullanır. Bir terminal için bu ana makine kabuğudur ve yalnızca sunucu sahibi açabilir.
 
 ## Sunucuda barındırılan terminal
 
@@ -156,30 +127,28 @@ Bir oturum için arka ucun nasıl seçildiği:
 | Bilinmeyen bir ad | Reddedilir | Reddedilir |
 
 - **Sahip profili.** `$HOME` ve oturumun çalışma dizini yazılabilir, ağ açıktır ve `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh` ile `~/Library/Keychains` okumaya kapalıdır.
-- **Ajan profili** (`memberTerminalSandboxConfig`). O çalışma alanındaki bir ajanın altında çalıştığı aynı politika: yazmalar çalışma dizininde, özel bir çalıştırma dizininde, `/tmp` ve bir ajanın yazabildiği `$HOME` kısımlarında kalır; gizli bilgiler okumaya kapalıdır; ağ, ajan çıkış izin listesidir; programlar yalnızca çalışma dizininden ve kurulu araç zincirlerinden çalışır.
+- **Ajan profili.** Bu çalışma alanındaki bir ajanın altında çalıştığı aynı politika: yazmalar çalışma dizininde, özel bir çalıştırma dizininde, `/tmp` ve bir ajanın yazabildiği `$HOME` kısımlarında kalır; gizli bilgiler okumaya kapalıdır; ağ, ajan çıkış izin listesidir; programlar yalnızca çalışma dizininden ve kurulu araç zincirlerinden çalışır.
 - Bir terminal yalnızca çalışma alanının kendi dizinlerinin içinde açılır. Dışındaki bir çalışma dizini reddedilir, başka bir dizinle değiştirilmez.
 - Bir terminali yalnızca onu açan kişi okuyabilir, ona yazabilir, boyutunu değiştirebilir ya da kapatabilir. Başkaları için kimliği bilinmeyen görünür.
-- Bir rig hizmeti olmayan bir ana makinede açıkça istenen `microvm` geri düşmek yerine başarısız olur. Böyle bir ana makinede `microvm` varsayılanı `native`e iner ve bunu günlükte söyler.
 
-Salt okunur forge token'ı ve push ağ geçidi terminallere uygulanmaz: bunlar gönderim meseleleridir. Sarmalama desteklenmiyorsa oturum, ana makine kabuğu oturumunda bir sandbox rozeti göstermek yerine başarısız olur.
+Salt okunur forge belirteci ve push geçidi terminallere uygulanmaz.
 
 ## Ağ çıkışı
 
-Bir sandbox başlatıldığında, dışa giden ağ erişimi çekirdek güvenlik duvarı kurallarıyla değil, süreç içi proxy'lerle uygulanır. Sandbox'lanmamış bir çalıştırma (`--sandbox off` altındaki her çalıştırma ya da kullanılabilir bir arka ucu olmayan bir ana makinede sahibin çalıştırması) bunların hiçbirini almaz: başlattığı bir süreç ağa tam olarak sunucu kullanıcısının erişeceği gibi erişir.
+Bir sandbox başlatıldığında, dışa giden ağ erişimi çekirdek güvenlik duvarı kurallarıyla değil, `cc_server` içindeki proxy'lerle uygulanır. Sandbox'lanmamış bir çalıştırma bunların hiçbirini almaz: başlattığı bir süreç ağa tam olarak sunucu kullanıcısının erişeceği gibi erişir.
 
-- Sandbox çalışma zamanı, `cc_server` sürecinin içinde `127.0.0.1` üzerinde bir HTTP/HTTPS proxy ve bir SOCKS5 proxy çalıştırır, **kısıtlı oturum başına bir çift** (`http_proxy.dart`, `socks_proxy.dart`). Eşzamanlı çalıştırmalar bir çifti paylaşmaz.
-- Sandbox'a alınmış süreçler proxy ortam değişkenlerini alır (`HTTP_PROXY`/`HTTPS_PROXY` → HTTP proxy'si, `ALL_PROXY` → SOCKS proxy'si; `GIT_SSH_COMMAND`, SSH üzerinden git'i SOCKS proxy'sinden geçirir). Linux'ta ağ ad alanı paylaşılmaz, dolayısıyla çıkışın tek yolu proxy'lerdir; macOS'ta sandbox ana makinenin loopback'ini paylaşır ve onlarla doğrudan konuşur.
+- Her sandbox'lanmış oturum, `127.0.0.1` üzerinde kendi HTTP/HTTPS ve SOCKS5 proxy çiftini alır; süreçleri `HTTP_PROXY`, `HTTPS_PROXY` ve `ALL_PROXY` değişkenlerini alır; SSH üzerinden git, SOCKS proxy'sinden geçer. Linux'ta proxy'ler tek çıkış yoludur; macOS'ta profil başka hiçbir şeye izin vermez.
 - Her bağlantının hedef ana makinesi oturumun alan adı izin listesiyle eşleştirilir; başka her şey reddedilir. Her birinde tam olarak bir `*` bulunan iki joker biçim vardır: baştaki `*.example.com` her alt alan adıyla (`a.b.example.com` dahil) eşleşir ama kök alanın kendisiyle eşleşmez; ortada etiket bulunan `bedrock.*.amazonaws.com` tam olarak bir etiketle eşleşir (`bedrock.us-east-1.amazonaws.com`, `bedrock.evil.attacker.amazonaws.com` değil).
-- İzin listesi oturum başına, özenle seçilmiş temelden (`kBaselineAllowedDomains`: LLM sağlayıcıları, Git barındırma, paket kayıt defterleri), GitHub alan adlarından (`kGithubDomains`) ve `SandboxSpec.egressAllowlist` değerinden çözülür. Gönderim yolu asla ek `egressAllowlist` girdileri geçirmez; dolayısıyla pratikte her çalıştırma temeli artı GitHub'ı alır.
-- Sabit bir ret listesi (`kBaselineDeniedDomains`: bulut meta veri uç noktaları, telemetri hedefleri) tüm izinlerin önüne geçer.
-- `networkEnabled: false`, oturum başına proxy'leri yine de başlatır, ama izin listesi boştur, dolayısıyla her dışa giden bağlantı reddedilir. Gönderim bu değeri çalıştırma başlarken **Ağa eriş** kuralından ayarlar: reddet ağı kapatır, izin ver ve önce sor açık bırakır.
+- İzin listesi, LLM sağlayıcıları, git barındırma ve paket kayıtlarından oluşan özenle seçilmiş bir temel listedir; buna GitHub'ın alan adları eklenir. Yapılandırılamaz.
+- Sabit bir ret listesi (bulut meta veri uç noktaları, telemetri hedefleri) tüm izinlerin önüne geçer.
+- Ağ kapalıyken proxy'ler yine başlar ama hiçbir şeye izin vermez. Gönderim, çalıştırma başında **Ağa eriş** kuralı **Reddet** olarak çözümlendiğinde ağı kapatır; **İzin ver** ve **Önce sor** ağı açık bırakır.
 
 ## SandboxSpec
 
 `SandboxPort.launch` işlevine geçirilen belirtim:
 
-| Alan              | Tür                                         | Açıklama                                                                                                                                                |
-| ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Alan                  | Tür       | Açıklama                                                             |
+| ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `sessionId`       | `String`                                    | Kararlı oturum tanımlayıcısı (genellikle alan kimliği)                                                                                                   |
 | `workspaceId`     | `String`                                    | Sahip olan çalışma alanının kimliği                                                                                                                     |
 | `agentId`         | `String?`                                   | Sandbox'a bağlı olan ajan, varsa                                                                                                                        |
@@ -191,6 +160,10 @@ Bir sandbox başlatıldığında, dışa giden ağ erişimi çekirdek güvenlik 
 | `protectedPaths`  | `List<String>` (varsayılan `[]`)            | Sandbox içinde hiçbir modda yazılabilir olmaması gereken ana makine yolları                                                                              |
 | `runnerStateDirs` | `List<String>` (varsayılan `[]`)            | Runner'ın kendi durumunu tuttuğu, her modda yazılabilir ana makine dizinleri (Control Center tarafından yönetilen bir `CLAUDE_CONFIG_DIR` şu anki örnektir) |
 | `execGrantRoots`  | `List<String>` (varsayılan `[]`)            | macOS'ta yazılabilir dizin exec engelini yeniden açan, operatör onaylı dizin ağaçları. Linux bunları yok sayar — bwrap'te yeniden açılacak bir `$HOME` exec engeli yoktur |
+| `toolDirs`        | `List<String>` (default `[]`)               | Sunucunun çalıştırma için yazdığı araçların dizinleri (git imzalayıcısı, ortam komut shim'leri): çalıştırılabilir, asla yazılabilir değil             |
+| `loopbackPorts`   | `List<int>` (default `[]`)                  | Ağ ayarı ne olursa olsun sandbox'ın eriştiği ana makine loopback portları: sunucunun kendi ajan uç noktası ve push geçidi                     |
+| `environmentScope` | `String?`                                  | Alanın bir ortam tanımı olduğunda `<workspaceId>/<spaceId>`; çalıştırmanın proxy'si bu ortamın ana makine adlarını kabul eder |
+| `superviseProcessGroup` | `bool` (default `false`)              | Her `exec` çağrısını kendi süreç grubunda çalıştırır; böylece durdurulduğunda başlattığı her şey de durur                                                       |
 
 `protectedPaths`, gönderim başına çalışma alanının depolarından çözülen, kayıtlı orijinal depo çalışma kopyalarını tutar. Ajanlar yalnızca konuşma başına copy-on-write çalışma ağaçlarında çalışır, dolayısıyla orijinaller sandbox'ın içinden asla yazılabilir olmamalıdır — macOS'ta Seatbelt'in toptan `$HOME` yazma izni onları aksi hâlde `bash` üzerinden yazılabilir bırakırdı. Her modda, `chat` dahil, gizli bilgilerin yazma-reddi kümesine katılırlar.
 
@@ -198,7 +171,7 @@ Her okuma-reddi ve yazma-reddi yolu hem düz yazımıyla hem de sembolik bağdan
 
 ## SandboxBindMount
 
-| Alan        | Tür                      | Açıklama                                                                                                |
+| Alan                  | Tür       | Açıklama                                                             |
 | ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
 | `hostPath`  | `String`                 | Ana makinedeki mutlak yol                                                                               |
 | `guestPath` | `String`                 | Sandbox içindeki yol (yerel sandbox'ta bu `hostPath`e eşittir; adaptör simetrisi için korunur)          |
@@ -208,7 +181,7 @@ Her okuma-reddi ve yazma-reddi yolu hem düz yazımıyla hem de sembolik bağdan
 
 `SandboxPort.launch` tarafından döndürülür:
 
-| Alan        | Tür                    | Açıklama                                                                 |
+| Alan                  | Tür       | Açıklama                                                             |
 | ----------- | ---------------------- | ------------------------------------------------------------------------ |
 | `sessionId` | `String`               | Oturum tanımlayıcısı                                                     |
 | `backend`   | `SandboxBackend`       | Hangi arka ucun çalıştığı                                                |
@@ -219,7 +192,7 @@ Her okuma-reddi ve yazma-reddi yolu hem düz yazımıyla hem de sembolik bağdan
 ### SandboxState
 
 | Durum       | Açıklama                                          |
-| ----------- | ------------------------------------------------- |
+| ----------- | ------------------------------------------- |
 | `created`   | Belirtim oluşturuldu ama VM henüz başlatılmadı    |
 | `warm`      | Çalışıyor ve komut yürütmeye hazır                |
 | `active`    | Şu anda bir komut yürütüyor                       |
@@ -242,10 +215,13 @@ Her okuma-reddi ve yazma-reddi yolu hem düz yazımıyla hem de sembolik bağdan
 ## SandboxViolation
 
 | Alan                  | Tür       | Açıklama                                                             |
-| --------------------- | --------- | -------------------------------------------------------------------- |
+| --------------------- | --------- | -------------------------------------------------------------------------- |
 | `action`              | `String`  | Reddedilen fiil (örn. `file-read*`, `network-outbound`)              |
 | `target`              | `String`  | Reddedilen işlemin hedefi olan yol ya da ana makine                  |
 | `raw`                 | `String?` | Ham günlük satırı, hata ayıklama için kullanışlı                     |
+| `pid`                 | `int?`    | Reddedilen süreç, biliniyorsa                                              |
+
+İhlaller çalıştırmanın dökümünde görünür. macOS bunları sistem günlüğünden okur; Linux ise bir komutun hata çıktısında "Operation not permitted" ve "Permission denied" ifadelerini tanır.
 
 ## İlgili konular
 

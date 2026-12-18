@@ -2,7 +2,7 @@
 title: PR konuşmaları
 description: Bir GitHub PR yorumunun webhook olmadan nasıl bir ajan turuna dönüştüğü, yazarı neyin yetkilendirdiği ve konuşmanın her iki tarafının kime atfedildiği.
 slug: tr-TR/kilavuz/kavramlar/pr-konusmalari
-sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
+sourceHash: 64047750ec5d5a0076726e78095aff5a457bd6a3
 ---
 
 Kod hakkındaki konuşma zaten bir pull request'te gerçekleşir. PR konuşmaları
@@ -14,57 +14,22 @@ uygulamada yazılan her şeyle aynı atıf ve korumalar altında. Bir yorum ve b
 etiket aynı şekilde denetlenir: onu yazan ya da ekleyen üyeye göre. Yanıtlar,
 sorunun sorulduğu kanal üzerinden GitHub'a geri döner.
 
-Bu özelliği üç karar şekillendirir ve her biri, sohbet köprüsünün sohbet için
-verdiği aynı kararın bir forge için yeniden ifade edilmiş halidir: **bağlantının
-hangi yönde çalıştığı**, **dışarıdan gelen bir yorumu neyin yetkilendirdiği** ve
-**her iki tarafın kime atfedildiği**.
-
 ## Taşıma katmanı yoklamadır
 
-GitHub'ın bir uygulama için sunduğu tek push kanalı bir webhook'tur ve bir
-webhook gelen bir URL gerektirir — bu yüzeyin bilinçli olarak asla talep
-etmediği tek şey. Dolayısıyla keşif bir taramadır: her uygulama kurulumu için
-takma adlı tek bir arama GitHub'dan `@usectrl`'ı anan PR'ları ve
-inceleme etiketini taşıyan açık PR'ları ister, hâlihazırda bir inceleme alanı
-olan PR'ların yorum konuları okunur ve her şeyin farkı, yorum kimliği üzerinden
-son taramada görülenlere göre alınır. Kendi uygulama her dakika en fazla 25 PR
-üzerinde tarama yapar. Connect üzerinden çağrılar üyelerin kendi GitHub
-kotasını kullanır; bu yüzden tarama iki dakikada bir en fazla 10 PR üzerinde
-çalışır ve kotasının %15'inin altına düşen bir çalışma alanı, kota toparlanana
-kadar atlanır. Connect'in kendisi PR içeriğini asla görmez.
+GitHub'ın bir uygulama için sunduğu tek push kanalı bir webhook'tur ve bir webhook gelen bir URL gerektirir; bu yüzey ise hiçbir zaman talep etmediği tek şey budur. Bu yüzden sunucu tarama yapar: `@usectrl`'ı anan PR'leri ve inceleme etiketi taşıyan açık PR'leri GitHub'da arar, zaten bir inceleme alanı olan PR'ların yorum konularını okur ve yorum kimliklerini son taramada gördüklerinizle karşılaştırır. Kendi uygulamanız her dakika en fazla 25 PR'yi tarar. Connect üzerinden yapılan çağrılar üyelerin kendi GitHub kotasını kullanır; bu yüzden tarama iki dakikada bir en fazla 10 PR'yi tarar ve kotasının %15'inin altına düşen bir çalışma alanı, kota toparlanana kadar atlanır.
 
-Tasarımın sonuçlarını adlandırmaya değer:
+Sonuçları şunlardır:
 
-- **Gecikme bir olay değil, bir tarama aralığıdır.** 👀 onayı tek bir tarama
-  içinde düşer. Buna bağlı acil bir şey yok.
-- **Her yorum için tam olarak bir kez.** Yorum kimlikleri GitHub genelinde
-  benzersizdir; her biri uygun olarak sınıflandırıldığı anda, üzerinde herhangi
-  bir şey işlem yapmadan önce kaydedilir. Bir çökme bir yorumun işlenmesini
-  kaybettirebilir, ama onu asla iki kez tetiklemez.
-- **Çevrimdışı süre yakalanır, yeniden oynatılmaz.** Görülenler kümesi
-  kalıcıdır; dolayısıyla bir yeniden başlatma, kapalıyken gelenleri teslim eder.
-  Tek istisna, ilk taramadır: karşılaştıracak bir belleği olmadığından, bekleyen
-  her şey sessizce kaydedilir — bu sunucu var olmadan önce yirmi PR'ı
-  etiketleyen bir operatör, dönüşünde yirmi çalışan incelemeyle
-  karşılaşmamalıdır.
+- **Gecikme bir olay değil, bir tarama aralığıdır.** 👀 onayı tek bir tarama içinde düşer.
+
 - **Etiket bir olay değil, bir kümedir.** Arama etiketin _varlığını_ bildirir;
   dolayısıyla etiketlenmiş bir PR yalnızca bir kez tetiklenir. Bir etiketi
   kaldırıp yeniden eklemek tarama için görünmezdir; yeniden çalıştırma yolu bir
   anmadır.
 
-Arama, her kurulum hesabı için o sahibin kendi istemcisi üzerinden bir kez
-çalışır; çünkü bir token yalnızca kendi kurulumunun depolarını görür —
-sunucu genelinde tek bir kimlik bilgisi, uygulamanın diğer kurulumları altındaki
-her PR'ı sessizce kaçırırdı.
-
 ## Yetkilendiren şey yorum değil, üyeliktir
 
-Bir PR yorumu bir yazar taşıyarak gelir — kanıtlanana kadar kimliği
-doğrulanmamış bir dış kimlik. Sunucu, yazarın değişmez sayısal GitHub hesap
-kimliğini (asla yeniden adlandırılıp yeniden kullanılabilen giriş adını değil)
-çalışma alanı üyelerinin GitHub oturum açmalarına karşı çözer; bu dizin,
-insanlar sunucu çalışırken oturum açıp davet aldığı için bir TTL ile yeniden
-kurulur. `ai-review` etiketi için çözülen kişi, onu en son ekleyen kişidir.
+Bir PR yorumu bir yazar bilgisiyle gelir; kanıtlanana kadar bu, kimliği doğrulanmamış bir dış kimliktir. Sunucu, yazarın değişmez sayısal GitHub hesap kimliğini (asla yeniden adlandırılıp yeniden kullanılabilen giriş adını değil) çalışma alanı üyelerinin GitHub oturum açmalarına karşı çözümler. `ai-review` etiketi için çözümlenen kişi, bu etiketi en son ekleyen kişidir.
 
 Sırayla üç denetim yapılır ve herhangi birinde başarısız olmak sessizdir —
 hiçbir şey gönderilmez:
@@ -75,73 +40,33 @@ hiçbir şey gönderilmez:
 - **Push erişimi.** Yanıtlar, yalnızca o tek depo için ve o üyenin depoya
   erişimiyle sınırlı bir token kullanır. Sunucu bunu üretemezse devam etmez
 
-Her denetim herhangi bir onaydan önce çalışır; böylece bir yabancı ne bir tepki
-ne de bir yanıt alır. Bir yorum asla onu göndermeyen birine atfedilmez ve bir
-yabancının sözleri, göremediği bir çalışma alanına asla girmez.
+Her denetim, herhangi bir onaydan önce çalışır; bu yüzden bir yabancı hiçbir tepki ya da yanıt almaz.
 
 ### Sahiplenme
 
-Herhangi bir işten önceki son adım, yazarın kendi GitHub oturum açmasıyla
-eklenen bir 👀 tepkisidir. GitHub yeni bir tepki için `201`, zaten var olan bir
-tepki için `200` döndürür; dolayısıyla tepki aynı zamanda bir kilit işlevi
-görür: aynı kişi, depoyu bağlamış iki sunucuda oturum açmışsa işi yalnızca ilk
-tepki veren yapar. Tek bir sunucudaki birkaç çalışma alanının gördüğü bir yorum
-her birine sunulur ve aynı sahiplenme karar verir.
+Herhangi bir işten önceki son adım, yazarla sınırlı bir belirteç üzerinden atılan botun 👀 tepkisidir. GitHub yeni bir tepki için `201`, zaten var olan bir tepki için `200` döndürür; bu nedenle tepki aynı zamanda bir kilit işlevi görür: aynı GitHub App üzerinde depoyu bağlayan iki sunucu varsa, işi yalnızca tepkiyi ilk veren yapar.
 
 ## Bilinçli olarak iki kimlik
 
 Konuşmanın her tarafı farklı bir kimlik taşır ve fark da özelliğin kendisidir:
 
-- **GitHub'da yanıt, sizin adınıza yapılan bir otomasyondur.** Her yanıt, o tek
-  depo için soran üyenin erişimiyle sınırlı bir token ile gider ve uygulamanın
-  `[bot]` hesabı tarafından yazılır. Bir istisna var: paylaşılan Control Center
-  Connect uygulamasında bot, yalnızca Connect operatörü kurulumu listelediğinde
-  inceleme konularında yorum yazar; aksi hâlde bir inceleme konusunun içindeki
-  yanıt, soran üyenin kendi hesabıyla yazılır. Her iki
-  durumda da her yanıt `**Control Center** (for @login):` ile başlar; bu, kimin
-  sorduğunu söyler ve aynı zamanda döngü koruması işlevi görür. Bir ajanın
-  sözlerindeki @ anmaları etkisiz kılınır, böylece bir yanıt hiçbir kullanıcıyı
-  veya ekibi bilgilendirmez.
-- **Alanın içinde soru size aittir.** İleti, yazarın çözümlendiği üyeye
-  atfedilir ve ajan çalıştırması onun adına yürütülür: commit'ler onlarındır ve
-  alanın özerklik kadranı ile eylem korumaları, tıpkı
-  uygulamada yazılan bir iletiye uygulandığı gibi uygulanır. Çalıştırmadan gelen
-  forge yazmaları o üyeyle sınırlanmış tek depoluk token'lar kullanır, asla
-  onun bütünüyle devredilmiş oturum açmasını değil.
-
-İnceleme bulgularını GitHub'a geri yayımlamak, Control Center'da verilen bir kişi
-kararı olarak kalır. Bir anma bir incelemeyi _başlatabilir_; onu yalnızca bir
-insan yayımlar.
+- **GitHub'da yanıt, sizin adınıza yapılan bir otomasyondur.** Her yanıt uygulamanın `[bot]` hesabı tarafından yazılır; belirteç yalnızca o tek depoya aittir ve soran üyenin erişimiyle sınırlıdır. Konuşma akışındaki bir yanıt, kimin sorduğunu söyleyen `**Control Center** (for @login):` ile başlar. Bir inceleme konusunun içindeki yanıt ise soranın sorusunun altında yer alır ve önek taşımaz. Ajanın sözlerindeki @ anmaları etkisiz kılınır; böylece bir yanıt hiçbir kullanıcıyı ya da ekibi bilgilendirmez.
+- **Alanda soru sizindir.** İleti, yazarın çözümlendiği üyeye atfedilir ve ajan çalıştırması onun adına yürütülür: commit'ler onundur ve alanın özerklik kadranı ile eylem korumaları, uygulamada yazılan bir ileti için olduğu gibi aynen uygulanır.
 
 ## Döngü koruması
 
-Bir bot hesabı tarafından yazılan her şey, herhangi bir denetim çalışmadan önce
-düşürülür — özellikle bizimki ve her `[bot]` son eki; böylece başka bir
-uygulamanın inceleme botu da bizimkini uyandıramaz — ve
-`**Control Center** (for @` önekiyle başlayan her yorum da düşürülür, çünkü
-Connect üzerinden bir inceleme konusu yanıtı bir kişinin hesabı tarafından yazılabilir. Bu olmasaydı
-yanıtlar yeni yorumlar olarak gelir ve köprüyü sonsuza dek yeniden tetiklerdi.
+Bir bot hesabı tarafından yazılan her şey, herhangi bir denetim çalışmadan önce düşürülür: bizimki ve diğer her `[bot]` hesabı; böylece başka bir uygulamanın inceleme botu da bizimkini uyandıramaz. Aynı şekilde, `**Control Center** (for @` önekiyle başlayan ya da yayınlanmış bir bulgunun gizli işaretini taşıyan her yorum da düşürülür. Bu olmasaydı yanıtlar yeni yorum olarak gelir ve köprüyü sonsuza dek yeniden tetiklerdi.
 
 Yalnızca `@usectrl` iş başlatır. Uygulamanın kendi girişi (`<slug>[bot]`) ve çıplak slug'ı hiçbir şeye hitap etmez: GitHub bir uygulama hesabı için otomatik tamamlama sunmaz ve çıplak bir slug bir insan kullanıcıya ait olabilir.
 
 ## Bilinçli olarak sunulmayanlar
 
-- **Otomatik yayımlama yok.** Bulgular inceleme alanına düşer; GitHub'a
-  yayımlamak ayrı, insan eliyle yapılan bir eylemdir
-- **Bulanık kimlik yok.** Yazar tam olarak tek bir üyeye çözülür ya da yok
-  sayılır — tahmine dayalı atıf yoktur
-- **Konuşmadan onay yok.** Bir yanıt yorum yapabilir, ama bir `APPROVE` incelemesi gönderilmeden önce reddedilir. Yalnızca Ship diyen yayınlanmış bir yapay zekâ incelemesi onaylar
-- **GitHub App webhook'u yok.** Bu yüzey hiçbir zaman bir webhook kaydetmez;
-  dolayısıyla PR yorumları için açığa çıkarılacak bir gelen URL yoktur. Diğer
-  ürün webhook'ları (pipeline'lar, bilet eşitleme) ayrı ve isteğe bağlı bir
-  kurulumdur.
-
-## İlgili
+- **Konuşmadan onay yok.** Bir yanıt yorum yapabilir, ancak bir `APPROVE` incelemesi gönderilmeden önce reddedilir. Yalnızca Ship diyen yayınlanmış bir yapay zekâ incelemesi onaylar
+## Ayrıca bakın
 
 - [Bir GitHub PR’dan Control Center ile konuşma](/tr-TR/kilavuz/nasil-yapilir/github-pr-konusmalari/):
   tüm bunların nasıl yapıldığı
-- [Sohbet köprüleri](/tr-TR/kilavuz/kavramlar/sohbet-kopruleri/): sohbet için
-  verilen aynı üç karar
+- [Sohbet köprüleri](/tr-TR/kilavuz/kavramlar/sohbet-kopruleri/): sohbet için tasarlanmış aynı model
 - [GitHub App oluşturma](/tr-TR/kilavuz/nasil-yapilir/github-app/): kendi
   uygulama bot kimliğinin nereden geldiği
 - [Çok oyunculu — kimlik, üyelik ve varlık](/tr-TR/kilavuz/kavramlar/cok-oyunculu/):

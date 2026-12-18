@@ -2,44 +2,33 @@
 title: Debuguj padający test z agentem
 description: Zleć agentowi ustawienie punktu przerwania, uruchomienie pod debuggerem i odczytanie prawdziwej ramki stosu zamiast dodawania instrukcji print.
 slug: pl-PL/podrecznik/poradniki/debugowanie-padajacego-testu
-sourceHash: 21948bc5ed504ad4cac22cbe6fb75ff116c45940
+sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
 ---
 
-W tym poradniku pokazujemy, jak skłonić agenta do użycia debuggera przy awarii, której nie wyjaśniają instrukcje print.
-
-Narzędzie `debug` prowadzi prawdziwą sesję Debug Adapter Protocol. Zatrzymana ramka odpowiada naraz na każde pytanie o ten moment — o każdą zmienną lokalną, każdego wywołującego i o wyrażenie obliczone w zasięgu samej ramki — podczas gdy instrukcja print odpowiada tylko na pytanie, które przyszło Ci do głowy przed uruchomieniem.
+Narzędzie `debug` prowadzi prawdziwą sesję Debug Adapter Protocol. Zatrzymana ramka pokazuje każdą zmienną lokalną i każdego wywołującego oraz pozwala agentowi obliczyć wyrażenie w zasięgu samej ramki; instrukcja print odpowiada tylko na pytanie, które przyszło Ci do głowy przed uruchomieniem.
 
 ## Zanim zaczniesz
 
-Narzędzie pozostaje na powierzchni, żeby agent mógł zapytać, dlaczego nic nie da się użyć, zamiast zgadywać. Adapter może faktycznie wystartować tylko wtedy, gdy zachodzą **oba** poniższe warunki:
-
-- znacznik projektu w checkoutcie oraz
-- rozwiązanie ścieżki pliku binarnego adaptera.
-
-Poproś agenta o sprawdzenie:
+Adapter uruchamia się tylko wtedy, gdy checkout ma znacznik projektu **i** plik binarny adaptera da się znaleźć. Poproś agenta, aby sprawdził:
 
 ```
 debug(op: "adapters")
 ```
 
-Odpowiada tym, co znalazł, albo wyjaśnia, że adapter potrzebuje obu połówek.
+Odpowiada tym, co znalazło, albo wskazuje, której połowy brakuje.
 
 | Język          | Adapter                      | Znacznik                                        | Instalacja                                 |
-| -------------- | ---------------------------- | ----------------------------------------------- | ------------------------------------------ |
+| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
 | Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                  | Dostarczany z SDK — nic nie trzeba robić   |
 | Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`                      |
 | Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                  | Dostarczany z LLVM                         |
 | Go             | `dlv dap`                    | `go.mod`                                        | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-:::note[Python wybiera interpreter projektu, gdy uruchomienie działa w piaskownicy]
-W uruchomieniu w piaskownicy `debugpy` jest szukany w `.venv/bin` lub `venv/bin` przed `$PATH`. Python z `$PATH` to inne środowisko, a podłączenie z niewłaściwego zawodzi w sposób, który wygląda jak zepsuty kod, a nie jak niewłaściwy interpreter. W uruchomieniu bez piaskownicy używany jest wyłącznie `$PATH`, więc repozytorium nie może wybrać interpretera, który działa na maszynie serwera.
-:::
+W uruchomieniu w piaskownicy `debugpy` jest szukany w `.venv/bin` lub `venv/bin` projektu przed `$PATH`; bez piaskownicy — tylko w `$PATH`.
 
 ## Najpierw ustaw punkt przerwania, potem uruchom
 
-Kolejność ma znaczenie i narzędzie jej pilnuje: punkty przerwania można ustawiać **przed** istnieniem sesji, bo takiej sekwencji wymaga protokół.
-
-Poproś agenta o coś w tym stylu:
+Punkty przerwania można ustawić **przed** utworzeniem sesji. Poproś agenta o coś w rodzaju:
 
 > Funkcja `compute` w `bin/main.dart` zwraca nieprawidłową wartość. Ustaw punkt przerwania w wierszu, który przypisuje `product`, uruchom to pod debuggerem i powiedz mi, jakie faktycznie są `a` i `b`.
 
@@ -80,23 +69,13 @@ debug(op: "variables", reference: 12)
   product (int) = 42
 ```
 
-Obiekt z dziećmi zgłasza `[expand: reference N]` — ale tylko wtedy, gdy naprawdę coś za nim stoi, więc rozwinięcie, którego agent nie może użyć, nigdy nie jest proponowane.
-
-Dla wszystkiego, co nie jest widoczne jako zmienna lokalna:
+Obiekt z potomkami zgłasza `[expand: reference N]`. Dla wszystkiego, czego nie widać jako zmiennej lokalnej:
 
 ```
 debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
 ```
 
-## Przechodzenie krok po kroku
-
-| Co chcesz zrobić               | Operacja    |
-| ------------------------------ | ----------- |
-| Bieg do następnego zatrzymania | `continue`  |
-| Następny wiersz, ta sama ramka | `step_over` |
-| Wejście do wywołania           | `step_in`   |
-| Wyjście do wywołującego        | `step_out`  |
-| Zatrzymanie działającego programu | `pause`  |
+Aby przejść dalej, agent używa `continue`, `step_over`, `step_in`, `step_out` albo `pause`.
 
 ## Podłącz się do czegoś, co już działa
 
@@ -106,7 +85,7 @@ Dla zawieszonego procesu, a nie takiego, który dopiero uruchamiasz:
 debug(op: "attach", port: 5858)
 ```
 
-Port musi być jednym z przekierowanych portów tego uruchomienia. Każdy inny port jest odrzucany, zanim cokolwiek się zacznie, więc agent nie może podłączyć się do procesu innej osoby na maszynie serwera.
+Port musi być jednym z przekierowanych portów uruchomienia; każdy inny port zostaje odrzucony.
 
 ## Zakończ
 
@@ -114,18 +93,15 @@ Port musi być jednym z przekierowanych portów tego uruchomienia. Każdy inny p
 debug(op: "terminate")
 ```
 
-Zawsze kończ sesję. Adapter debuggera posiada **zatrzymany proces**, który trzyma wszystko, co trzyma ten proces — port, blokadę, połączenie z bazą danych.
+Zawsze kończ sesję: zatrzymany proces zachowuje wszystko, co trzymał, na przykład port, blokadę lub połączenie z bazą danych. Sesja kończy się sama po 30 minutach albo po zatrzymaniu serwera; jest jedna na rozmowę, więc drugie `launch` zostaje odrzucone, dopóki pierwsze się nie zakończy.
 
-:::note[To nie może Ci się wymknąć spod kontroli]
-Każda sesja ma twardy TTL, którego nie może przedłużyć (30 minut), na rozmowę przypada dokładnie jedna, a wszystko jest rozbierane, gdy serwer się zatrzyma. W uruchomieniu w piaskownicy sesja zachowuje piaskownicę przez wiele tur, ale najwyżej tak długo. Drugie `launch` jest odrzucane, zamiast zastępować pierwsze: agent, który rozpoczyna jedno bez zakończenia drugiego, prawie na pewno zgubił pierwsze z oczu.
-:::
+Wyjście jest ograniczone: 50 potomków na zakres, 400 znaków na wartość i 30 ramek stosu.
 
-## Ograniczone dane wyjściowe
+## Powiązane koncepcje
 
-Rozwinięcie `variables` na głębokim grafie obiektów jest z natury nieograniczone — jeden widget Fluttera sięga całego drzewa elementów. Liczba dzieci na zasięg jest ograniczona do 50, wartości do 400 znaków, a ramek stosu do 30. Wynik narzędzia, który zapełnia okno kontekstu, to narzędzie, które kończy uruchomienie, któremu pomagało.
+- [Inteligencja kodu](/pl-PL/podrecznik/koncepcje/inteligencja-kodu/)
 
-## Zobacz też
+## Powiązane poradniki
 
-- [Inteligencja kodu](/pl-PL/podrecznik/koncepcje/inteligencja-kodu/) — dlaczego debugger, kompilator i dopasowywacz strukturalny odpowiadają na różne pytania
-- [Wbudowane narzędzia agentów](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-agentow/) — każda operacja `debug` i jej argument
-- [Diagnozuj agenta](/pl-PL/podrecznik/poradniki/diagnostyka-agenta/) — gdy problem tkwi w agencie, a nie w kodzie
+- [Diagnozuj agenta](/pl-PL/podrecznik/poradniki/diagnostyka-agenta/)
+- [Wbudowane narzędzia agentów](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-agentow/#debug--sterowanie-debuggerem): każda operacja `debug` i jej argumenty

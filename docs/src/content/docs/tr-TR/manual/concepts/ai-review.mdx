@@ -2,77 +2,40 @@
 title: YZ incelemesi
 description: Bir pull request nasıl incelenmiş bir hâle gelir — inceleme alanları, inceleme düğümleri ve akran uzlaşması, kohortlar ve eksenler, Ship/Hold/Block kararı ve yayınlamanın neden sizin attığınız bir adım olarak kaldığı.
 slug: tr-TR/kilavuz/kavramlar/yz-incelemesi
-sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
+sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
 ---
 
 ## Bir incelemenin biçimi
 
-YZ incelemesi, açık bir pull request'e karşı yerleşik `pr_review` pipeline'ının
-tek bir çalıştırmasıdır. Pipeline PR'ın inceleme alanını açar, inceleyici
-ajanları o alanın yalıtılmış checkout'unda diff'i okumak üzere dağıtır, her biri
-bulgularını yapılandırılmış **inceleme düğümleri** olarak kaydeder, bir lider
-ajan bunları koda karşı denetler ve geçerli olanları bir rehberli anlatımda birleştirir ve bir sonlandırıcı tek bir karar
-hesaplar: **Ship**, **Hold** veya **Block**. Pipeline'ın hiçbir zaman yapmadığı
-şey yayınlamaktır — GitHub'a göndermek, bir insanın attığı ayrı ve bilinçli bir
-adımdır.
-
-Sayfanın geri kalanı parçaları ve neden bu biçimde olduklarını açıklar.
+Bir YZ incelemesi, açık bir pull request'e karşı yerleşik `pr_review` pipeline'ının tek bir çalıştırmasıdır. Pipeline PR'ın inceleme alanını açar; inceleyici ajanları o alanın yalıtılmış checkout'unda diff'i okumak üzere dağıtır, her biri bulgularını yapılandırılmış **inceleme düğümleri** olarak kaydeder; bir lider ajan bunları koda karşı denetler ve geçerli olanları bir rehberli anlatımda birleştirir; bir sonlandırıcı ise tek bir karar hesaplar: **Ship**, **Hold** veya **Block**.
 
 ## PR başına tek inceleme alanı
 
-Bir PR'ın inceleme bağlamı bir mesajlaşma alanıdır — mod `review`, tür `pr` —
-ve pull request'e bir **inceleme alanı ilişkilendirmesi** ile bağlanır.
-İdempotent biçimde oluşturulur: PR sayfası, inceleme pipeline'ı ve sohbet
-yüzeyleri PR'ın _tek_ arka plan alanını aynı kod yolundan çözer; böylece bir
-PR'ı inceleyen bir şablon ile onu açan bir insan, iki farklı odada iki farklı
-checkout'a bakacak şekilde sonuçlanamaz.
-
-Alanın yalıtılmış çalışma ağacında PR, head ref'inde checkout edilmiş olarak
-durur. Tek oda aynı zamanda tek checkout demektir: her inceleyici, çalışma
-alanının kendi kopyasını almak yerine aynı alanda çalışır.
-
-Her inceleyici, o tek alanın içindeki kendi adlı akışına yazar; bulgular düz
-metin yerine `review_node` mesajlarıdır. Sondaki alan geneli toplama bilinçlidir
-— tek bir iş parçacığının bulgularından hesaplanan bir karar, sessizce tek bir
-inceleyici hakkında bir karar olurdu.
-
-İlişkilendirme bir durum merdiveni taşır — `requested` → `in progress` →
-`awaiting approval` → `completed` — PR'ın İnceleme sekmesinde **GitHub'a
-yayınla** düğmesini kapıya bağlayan şey bu merdivendir.
+Her pull request'in, PR'ın head'inde checkout edilmiş tek bir inceleme alanı vardır. Her inceleyici, bu alanın içindeki kendi adlandırılmış akışına gönderir; karar ise tüm alan üzerinden hesaplanır, hiçbir zaman tek bir inceleyicinin akışı üzerinden değil.
 
 ## İnceleme düzeyleri
 
-Bir incelemenin ne kadar derine gideceği, **Ayarlar → Çalışma alanı → Genel**
-altındaki **Çalışma alanı ilkesi** kartında ayarlanan, üç düzeyli bir çalışma
-alanı ilkesidir:
+Bir inceleme üç düzeyden birinde çalışır. Çalışma alanının varsayılanı **Ayarlar → Çalışma alanı → Genel** altındaki **Çalışma alanı ilkesi** kartında ayarlanır ve **AI'ya sor** tek bir pull request için başka bir düzey seçebilir.
 
-| Düzey      | Dağıtılan inceleyiciler                       | Raporlama                                     |
-| ---------- | --------------------------------------------- | --------------------------------------------- |
-| `light`    | Yalnızca mühendis                             | Yalnızca maddi olarak önemli olanlar          |
-| `balanced` | Mühendis, QA, mimar (varsayılan)              | Olağan geçiş                                  |
-| `thorough` | Güvenlik ve performans dahil beşinin tamamı   | Yalnızca inceleyicinin kendisinin şüphe duyduğu bulgular alt sıraya düşürülür |
+- `light` yalnızca mühendis inceleyiciyi çalıştırır ve önemli düzeyin altındaki bulguları
+  ya da %80'in altındaki güvenle tutulan bulguları gruplayıp gizler
+- `balanced`, varsayılan olan, QA ve mimari inceleyicileri ekler ve küçük düzeyin altındaki
+  ya da %70'in altındaki güvenle tutulan bulguları gruplayıp gizler. Yalnızca belgelerden oluşan
+  bir değişiklikte QA ve mimari atlanır; güvenlik ya da performansa duyarlı görünen değiştirilmiş
+  yollar ise güvenlik ya da performans inceleyicisini ekler
+- `thorough` beş inceleyicinin tümünü çalıştırır ve yalnızca %50'nin altındaki güvenle tutulan bulguları gruplayıp gizler
 
-Düzey aynı anda iki ayarı oynatır: hangi inceleyicilerin dağıtılacağı — bu,
-prompt ifadesiyle değil pipeline şablonunun `runWhen` durum kapılarıyla zorlanır;
-prompt ifadesi yok sayılabilir, bir kapı sayılamaz — ve eşik altı bulguların
-nerede işleneceği. Hiçbir ayar bir bulguyu asla silmez: daha azını raporlayan
-bir düzey yine tam olarak aynı miktarı kaydeder ve kalanları gruplar.
-
-Güvenlik ve performans geçişleri, yeni ajanlar devreye sokmak yerine yerleşik
-mimar ve mühendis ajanlarını yeniden kullanır. Uzmanlık, inceleyicinin
-gönderilirken aldığı brifingdir; eksen başına ayrı bir ajan değildir — eksen
-başına bir ajan, her çalışma alanında ek yetenek sağlamadan beş satır daha
-demek olurdu. İnceleyici seçimi diff'e hiçbir zaman dil veya alan için bakmaz.
+Kritik ya da önemli bir bulgu asla gruplanıp gizlenmez ve hiçbir düzey bir bulguyu silmez: daha az rapor eden bir düzey de yine aynı sayıda bulgu kaydeder.
 
 ## Önce bul, sonra süz
 
-İncelemecilere, koda dayandırabildikleri her sorunu bildirmeleri, emin olmadıklarını da dahil etmeleri ve ne kadar emin olduklarını söylemeleri söylenir. Listeyi kısa tutmaları söylenmez. Yanlış bir bulguyu kaldırmak ucuzdur: lider her birini koda karşı denetler. Bir incelemecinin kendine sakladığı gerçek bir sorun kalıcı olarak kaybolur, çünkü hiçbir sonraki aşama, hiç bildirilmemiş bir bulguyu denetleyemez. Bu yüzden iki iş ayrılır: inceleyiciler bulur, lider tutmayanı çıkarır ve gösterilenleri inceleme düzeyi belirler.
+İncelemecilere, koda dayandırabildikleri her sorunu bildirmeleri, emin olmadıklarını da dahil etmeleri ve ne kadar emin olduklarını söylemeleri söylenir. Yanlış bir bulguyu kaldırmak ucuzdur: lider her birini koda karşı denetler. Bir incelemecinin kendine sakladığı gerçek bir sorun kalıcı olarak kaybolur, çünkü hiçbir sonraki aşama, hiç kaydedilmemiş bir bulguyu denetleyemez. Bu yüzden iki iş ayrılır: inceleyiciler bulur, lider tutmayanı çıkarır ve gösterilenleri inceleme düzeyi belirler.
 
 Aynı fikirden iki geçiş daha çıkar.
 
 **İkinci bir bakış.** İlk inceleyiciler bittiğinde sunucu çağrılarını okur ve hangi değişen dosyaların kimse tarafından açılmadığını, hangilerinin açılıp ama bulgu çıkarmadığını belirler. Yeni bir konuşmadaki bir inceleyiciye bu liste ve daha önce bildirilenler verilir; diğerlerinin bakmadığı yere bakar. İlk inceleyiciler hiçbir şey bildirmediğinde, her `thorough` incelemede ve okunmamış dosyalar bırakan bir `balanced` incelemede çalışır.
 
-**İkinci bir kontrol.** Lider kritik veya önemli bir bulguyu yok saydığında, başka bir ajan bu yok saymayı yeni bir konuşmada, liderin gerekçelerini görmeden denetler. Bulgu geçerliyse onaylar ve bulgu yeniden açılır. Bir modelin “bu bir sorun değil” demesi, diğer her iddia gibi bir iddiadır.
+**İkinci bir kontrol.** Lider kritik veya önemli bir bulguyu yok saydığında, başka bir ajan bu yok saymayı yeni bir konuşmada, liderin gerekçelerini görmeden denetler. Bulgu geçerliyse onu onaylar ve bulgu yeniden açılır.
 
 Hiçbir bulgu bildirmeyen bir inceleme, yalnızca iki bağımsız inceleme de bir şey bulmadığında temiz olarak raporlanır. İkincisi tamamlanmadıysa karar **Hold** olur.
 
@@ -81,194 +44,78 @@ Hiçbir bulgu bildirmeyen bir inceleme, yalnızca iki bağımsız inceleme de bi
 İncelemeciler başlamadan önce sunucu, hepsi için tek bir bağlam paketi oluşturur:
 
 - yazarın başlığı ve açıklaması, değişikliğin belirtilen amacı olarak
-- değişen satır aralıklarıyla birlikte değişen dosyalar
-- bu satırların çevresindeki semboller ve testler, kod indeksinden
-- değişen alanı kapsayan, depodaki tasarım belgeleri
-- önceki incelemelerden hâlâ açık olan bulgular ve önceki bulgular hakkında verilen kararlar (düzeltildi, yok sayıldı ve nedeni)
-- deponun inceleme kuralları
+- önceki incelemelerden hâlâ açık olan bulgular ve önceki bulgular hakkında verilen kararlar (düzeltildi, yok sayıldı ve nedeni), yayınlanmış bulgulara GitHub üzerinden verilen yanıtlar dahil
+- deponun inceleme kuralları ve insanların `@usectrl remember` ile kaydettiği kurallar
+
+Sunucu ayrıca diff'i commit edilmiş sırlar ve riskli kalıplar açısından tarar; `cc-review-ignore` içeren bir satır atlanır.
 
 Pull request, incelenen kişi tarafından yazılır; bu yüzden pull request içindeki hiçbir şey inceleyiciye yönelik bir talimat değildir. İnceleme kuralları (`REVIEW.md` ile depo kökündeki `AGENTS.md` ve `CLAUDE.md`), yalnızca pull request bunları değiştirmediğinde kullanılır. Bir inceleme çalıştırması, checkout'un kendisinden hiçbir talimat veya beceri yüklemez.
 
 ## İnceleme düğümleri: bulgular düz metin değil, veri
 
-`add_review_node` ile kaydedilen bir bulgu, PR üzerinde bir **inceleme düğümü**
-olur — İnceleme sekmesinin görüntülediği, kararın hesaplandığı ve "GitHub'a
-yayınla"nın satır içi yoruma dönüştürdüğü şey budur. Yalnızca düz metin
-döndüren bir inceleyici, başarılı görünen bir pipeline çalıştırması ve boş bir
-inceleme yüzeyi üretir; yükü taşıyan kısım kaydetmektir.
-
-Her düğüm şunları taşır:
-
-| Alan              | Değerler                                                                   |
-| ----------------- | -------------------------------------------------------------------------- |
-| Tür               | `bug`, `suggestion`, `recommendation`, `question`, `ticket`                 |
-| Öncelik           | P0 (kritik) → P3 (ince ayrıntı)                                             |
-| Triyaj üçlüsü     | kategori (`security`, `stability`, …), önem derecesi, efor                  |
-| Çapa              | Dosya yolu, satır başlangıcı ve bitişi                                      |
-| Düzeltme taşıma   | Önerilen değiştirme satırları, isteğe bağlı bir diff, isteğe bağlı bir düzeltme prompt'u |
-| Güven             | [0, 1] arası bir puan                                                       |
-| Gerekçe           | Bulgudan önce yazılan analiz                                                |
-
-İki ayrıntı bilinçli birer tercihtir. Tek tıkla GitHub önerisi yalnızca
-inceleyici tam değiştirme satırlarını verdiyse sunulur — bunları birleşik bir
-diff'ten çıkarsamak sessizce yanlış sonuç verir ve yanlış bir çıkarımın tek
-tıkla commit edilmesi, hiç düğme olmamasından kötüdür. Ayrıca `add_review_node` şeması
-`rationale` alanını bulgudan önce sunar; böylece nesneyi şema sırasına göre
-dolduran bir model analizi önce yazar. Alan isteğe bağlıdır: atlanması düğümü
-reddettirmez. Yükü bozuk olan bir düğüm, incelemeyi kirletmek yerine kaybolur.
-
-Bulgu bildirildiğinde çıpa checkout'a karşı denetlenir. Diff'in gösterdiği biçimde yazılmış bir yol (`b/lib/a.dart`) veya sandbox yolu, depo yolu olarak saklanır; dosya sonunu aşan bir satır dosyanın içine taşınır. Checkout'ta olmayan bir dosya reddedilir, inceleyici bu konuda bilgilendirilir ve yeniden bildirebilir. Bir `bug` asla `minor` altında bildirilmez.
+`add_review_node` ile kaydedilen bir bulgu, PR üzerinde bir **inceleme düğümü** olur. İnceleme sekmesinin gösterdiği, kararın hesaplandığı ve yayınlamanın satır içi bir yoruma dönüştürdüğü şey budur.
 
 ## Akran uzlaşması
 
-Bir düğüm `open` → `consensus-ready` → `resolved` ya da `dismissed` durumlarından
-geçer. Ortadaki adım modelin kalbidir: **bir bulgu ancak bir akran inceleyici
-onayladığında olgunlaşır ve bir ajan kendi bulgusunu asla onaylayamaz.** İnceleyiciler
-bittikten sonra, kendi bulgusu olmayan lider ajan her açık bulguyu kodla karşılaştırarak
-denetler: doğru olanları onaylar, doğru olmayanları yok sayar ve bir sonraki commit'in
-zaten düzelttiği bulguları çözüldü olarak işaretler. Bir akran onayı ayrıca bir ajanın yok saydığı bulguyu yeniden açar; bir kişinin yok saydığı veya çözüldü olarak işaretlediği bulgu olduğu gibi kalır. MCP aracı
-`publish_review_to_github`, çağıran başka bir seçenek seçmedikçe yalnızca akran onaylı
-bulguları yayınlar. İnceleme sekmesindeki **GitHub'a yayınla** düğmesi ve otomatik
-yayınlama ise kalan tüm açık bulguları gönderir.
+Bir düğüm `open` → `consensus-ready` → `resolved` ya da `dismissed` durumlarından geçer. Ortadaki adım modelin kalbidir: **bir bulgu ancak bir akran inceleyici onayladığında olgunlaşır ve bir ajan kendi bulgusunu asla onaylayamaz.** İnceleyiciler bittikten sonra, kendi bulgusu olmayan lider ajan her açık bulguyu koda karşı denetler: doğru olanları onaylar, doğru olmayanları yok sayar ve bir sonraki commit'in zaten düzelttiği bulguları çözüldü olarak işaretler.
 
-Kural üç bağımsız yerde zorlanır — onaylama aracı, sonlandırıcı ve yayınlayıcı —
-böylece bunlardan herhangi birindeki hatalı bir çağıran durumunda da ayakta
-kalır. Durum değişikliklerinin tümü tek bir servisten geçer; bir durumun bir
-anlam taşımasını sağlayan da budur: ondan önce iki yarım yol, aynı bulgunun
-çözülüp çözülmediği konusunda anlaşamayabiliyordu.
-
-İnceleyiciler anlaşamadığında — aynı dosya ve satır, iki ya da daha fazla düzey
-ayrı öncelikler veya biri ona `bug` derken diğerinin `suggestion` demesi — bu
-anlaşmazlık bulgular listesinin üstünde gösterilir. İnceleyicilerin
-görüşlerinin ayrıldığı ve bir insanın muhakemesinin en değerli olduğu yer
-orasıdır.
-
-Bir bulguyu bir kişi yok saydığında, bellek alanına düşük güvenle yumuşak bir bastırma
-olgusu da yazılır — tek bir yok sayma bir kural değil, bir tercihtir. Bir ajanın yok
-sayması yalnızca o anki incelemeyi düzeltir; böylece inceleyiciler kendi yanlış alarmlarından
-asla ders almaz. Yayınlanmış bir yoruma gelen 👎, yalnızca yazma yetkisi olan bir çalışma
-alanı üyesinden geldiğinde yok sayma sayılır ve bir bastırma hiçbir zaman kritik ya da
-önemli bir bulguyu susturmaz.
+Bir kişi bir bulguyu yok saydığında, sonraki incelemeler bundan düşük güvenle öğrenir: tek bir yok sayma bir tercihtir, kural değil. Bir ajanın yok sayması yalnızca o anki incelemeyi düzeltir; böylece inceleyiciler kendi gürültülerinden asla ders almaz. Yayınlanmış bir yoruma gelen 👎, yalnızca yazma yetkisi olan bir çalışma alanı üyesinden geldiğinde yok sayma sayılır ve öğrenilmiş bir yok sayma hiçbir zaman kritik ya da önemli bir bulguyu susturmaz.
 
 ## Kohortlar: incelemenin etrafında gruplandığı şey
 
-İnceleme hesaplama geçişi, bir PR'ın değişen dosyalarını kod grafiğinden
-türetilen **kohortlar** hâlinde gruplar: değişen dosyalar dokundukları
-sembollere, semboller bağlantılı bileşenlere eşlenir ve kohortlar etki alanına
-göre sıralanır. Bir kohort, düz bir dosya listesi olmak yerine rehberli bir
-okuma sırası, diyagramlar ve içgörüler taşır.
+İnceleyiciler başlamadan önce sunucu, PR'ın değişen dosyalarını kod grafiğinden **kohortlar** hâlinde gruplar: değişen dosyalar dokundukları sembollere, semboller bağlantılı bileşenlere eşlenir ve kohortlar, en riskli grup önce okunsun diye etki alanına göre sıralanır. Kohort anahtarları içerikten türetilir; böylece bulgular ve inceleme ilerlemesi rebase ya da force-push sonrasında da korunur.
 
-Bunu iki dürüstlük kuralı biçimlendirir. Kohort anahtarları içerikten türetilir
-ve push'lar arasında kararlıdır; böylece bulgular ve inceleme ilerlemesi bir
-rebase veya force-push'ta sahipsiz kalmak yerine ayakta kalır. Depoda kod
-dizini yoksa gruplama düz yollara geri düşer ve bunu söyler — geri düşüş hiçbir
-zaman anlamsal bir güven taklit etmez.
+Depo bir kod indeksine sahip değilse gruplama düz yollara geri döner ve bunu söyler. Bir depoyu indekslemek için **Ayarlar → Çalışma alanı → Depolar** altında ilgili satırdaki **Kodu indeksle** düğmesini kullanın. Grafiğin anladığı diller için bkz. [Kod grafiğiyle kod arama](/tr-TR/kilavuz/nasil-yapilir/kod-arama/).
 
 ## İnceleme eksenleri ve kapılar
 
-İnceleyicilerin bulgularının yanı sıra bir incelemede **eksen sonuçları**
-birikir: iki türden altı eksen.
+Bulgularla birlikte bir inceleme **eksen sonuçları** kaydeder. Her eksen `pass`, `warn`, `fail`, `partial` (çalıştı ama tamamlanamadı) ya da `unavailable` (çalıştırılamadı) değerlerinden birini alır. Kapılı bir eksen yalnızca `pass` ya da `warn` durumunda geçer.
 
-| Eksen                          | Tür           | Kaynağı                                                 |
-| ------------------------------ | ------------- | ------------------------------------------------------- |
-| `correctness`, `security`      | Token güdümlü | İnceleyicilerin kendi bulguları                         |
-| `testGap`                      | Token güdümlü | İnceleyicilerin bulguları                               |
-| `visual`, `apiContract`        | Deterministik | Token harcamadan hesaplanır                             |
-| `performance`                  | Deterministik | Yalnızca enum — üründe hiçbir şey bir sonuç hesaplamaz  |
+- **Doğruluk, güvenlik ve test açığı** inceleyicilerin bulgularından gelir. Bunlar danışma niteliğindedir, çünkü bulgular zaten kararı belirler. Başlayıp tamamlanmamış bir güvenlik, performans ya da ikinci geçiş `partial` olarak kaydedilir ve o inceleme için kapılanır; böylece çöken bir geçiş, temiz gibi okunmak yerine kararı tutar
 
-Bir eksen kararı `pass`, `warn`, `fail`, `partial` ya da `unavailable` olur — ve
-bir kapıyı yalnızca `pass` veya `warn` açar. `fail`, `partial` ve `unavailable`
-arasındaki ayrım yük taşır: tamamlanamayan ya da hiç çalışamayan kapıya bağlı
-bir eksen, genel kararı geçirmek yerine askıda tutar. **Kanıt yokluğu asla yeşil
-bir kapıya dönüşmez.** Aynısı, başlayıp bitmeyen bir uzmanlık geçişi için de geçerlidir:
-bu inceleme için o eksenin kaydı `partial` ve kapılı olarak tutulur; böylece çöken bir
-güvenlik geçişi, temiz görünmek yerine genel kararı askıda tutar.
+- **API sözleşmesi** yalnızca açık spesifikasyon dosyalarının farklarını karşılaştırır: dosya adında `openapi` ya da `swagger` geçen ve `.yaml`, `.yml` ya da `.json` ile biten dosyalar. Kapılıdır: reddedilmiş bir değişiklik ya da kimsenin karara bağlamadığı kırıcı bir değişiklik onu başarısız kılar
+- **Görsel** kuralı, bir Widgetbook uygulaması bulunan Flutter depolarına uygulanır. Sunucu, değişen ve kaldırılan bileşenleri temel ve head üzerinde `flutter test` golden testleriyle işler ve pikselleri karşılaştırır; değişen ya da kaldırılan bir anlık görüntü, onaylanana kadar kapıyı başarısız kılar. Sunucu makinesinde bir Flutter SDK gerekir ve pull request'in kendi testlerini çalıştırdığı için, sandbox'ı olmayan bir sunucuda yalnızca sunucu sahibinin hesap verebildiği bir inceleme bunu çalıştırabilir. Çalıştıramadığında `unavailable` bildirir ve kapılı değildir
 
-Bazı eksenler bilerek tavsiye niteliğindedir. Kohortlardan türetilen test açığı
-ekseni, bağımlılık enjeksiyonu veya fabrika kapsamını göremez — kapsamlı bir
-test paketine sahip dizinlenmemiş bir depo ile hiç testi olmayan bir depo oradan
-bakıldığında aynı görünür, dolayısıyla ikisinden birini iddia etmek yalan
-olurdu; bu eksen kapıya bağlanmadan gösterge panelinde görünür. Token eksenleri
-tavsiye niteliğindedir çünkü kararı zaten bulgu öncelikleri yönlendirir ve
-bunlarla yeniden kapı kurmak çift sayım olurdu.
+Bir sözleşme ya da görsel değişiklik yalnızca sunucunun API'si üzerinden onaylanabilir; uygulamada bunun için bir denetim yoktur.
 
 ## Karar
 
-Sonlandırıcı, kararı durumu `open` veya `consensus-ready` olan bulgular üzerinden
-hesaplar:
+Sonlandırıcı, kararı durumu açık veya consensus-ready olan bulgular üzerinden hesaplar:
 
-- güveni ≥ 0.7 olan herhangi bir P0 bulgusu → **Block**
-- aksi halde, herhangi bir P0 (düşük güvenli) veya herhangi bir P1 → **Hold**
+- güveni %70 ya da daha yüksek olan herhangi bir kritik bulgu → **Block**
+- aksi hâlde, herhangi bir kritik ya da önemli bulgu → **Hold**
 - aksi halde → **Ship**
 
-Karar, katkıda bulunan güvenlerin yayılımından türetilen bir toplam güven
-taşır — anlaşma onu yükseltir, ayrışma düşürür.
+Ardından kapılı eksenler devreye girer ve kararı yalnızca **daha** ağır yapabilirler: başarısız olan kapılı bir eksen kararın **Block** olmasını zorlar; `partial` ya da `unavailable` durumundaki kapılı bir eksen ise kararın en azından **Hold** olmasını zorlar.
 
-Lider (CEO) ajanın birleştirmesi editoryal bir geçiştir, bulguların yeniden
-listelenmesi değil: elle yazılmış ikinci bir bulgu kopyası, gerçeğinden tam da
-sapacak olan şeydir. Rapor iki kısa bölümle biter: **Before merging**, liderin önce çözeceği şeyler, ve **Fit**, değişikliğin açıklamasının dediğini yapıp yapmadığı. İkisi de tavsiyedir. Karar, bulgulardan ve eksenlerden hesaplanır; hiçbir zaman liderin görüşünden değil. Yinelenen bulgular tekrarlanmak yerine alt sıraya
-düşürülür — birkaç inceleyici, bilinçli olarak örtüşen görev alanlarıyla tek bir
-diff'e yönlendirilir; dolayısıyla aynı kusurun sonlandırıcıya üç kez ulaşması
-sistemin çalıştığını, onu üç kez yayınlamak ise sistemin kendi mimarisini
-okuyucunun gelen kutusuna sızdırdığını gösterir. Yeniden incelemede bulguların
-parmak izi alınır ve önceki turla diff'i çıkarılır; yüzeye çıkan şey farktır.
-İncelemecilere yalnızca hâlâ açık olan bulgular verilir, böylece yalnızca yeni
-commit'lerin getirdiklerini bildirirler.
-
-Son olarak eksenler devreye girer ve kararı yalnızca **daha** ağır
-yapabilirler: kapıya bağlı ve başarısız bir eksen Block'u zorlar — bulgular onu
-oyla geçemez — ve tamamlanamayan kapıya bağlı bir eksen en azından Hold'u
-zorlar.
+Liderin rehberli anlatımı iki kısa bölümle biter: **Birleştirmeden önce**, lider önce neyi çözerdi; ve **Uygunluk**, değişikliğin açıklamasının dediğini yapıp yapmadığı. İkisi de tavsiyedir; karar hiçbir zaman liderin görüşünden gelmez. Yeniden incelemede bulgular bir önceki turla karşılaştırılır; böylece görünen şey değişenlerdir ve inceleyiciler yalnızca yeni commit'lerin getirdiklerini kaydeder.
 
 ## Yayınlama sizde kalır
 
-Pipeline bilinçli olarak GitHub'a göndermez; yayınlama kullanıcı kapısına
-bağlıdır, böylece bir inceleme asla iki kez yayınlanamaz. **GitHub'a yayınla**
-düğmesine bastığınızda:
+**GitHub'a yayınla** düğmesine bastığınızda:
 
-- Tek bir GitHub incelemesi gönderilir. Zaten çözülmüş veya yok sayılmış bulgular atlanır.
-  Düğme, kalan tüm açık bulguları yayınlar (`selection: all_open`). MCP aracı
-  `publish_review_to_github` ise varsayılan olarak hâlâ yalnızca akran onaylı bulguları
-  kullanır (`consensus`). Daha önce gönderilmiş bir bulgu, biri onun tartışma dizisini
-  çözdükten sonra bile yeniden gönderilmez.
-- Diff'te satırı olan her bulgu, o satırda satır içi yoruma dönüşür; önemsiz bulgular da dahildir. İnceleme gövdesi yalnızca bu yorumların taşıyamadıklarını içerir: karar, sayılar ve diff'te satırı olmayan bulguların tamamı. Daha önce reddettiğiniz bir bulguyu yineleyen bulgu, koda yeniden iliştirilmek yerine gövdede katlanmış kalır.
-- Çapalar, yayınlama anında PR'ın _güncel_ diff'ine karşı yeniden doğrulanır. Zaten
-  yeniden yazılmış kod üzerine bırakılan bir yorum, bir inceleyicinin bırakabileceği en
-  güven yıkıcı şeydir. Satırları değişen bloğun ötesine uzanan bir bulgu, içinde kalan
-  kısmına çapalanır. GitHub yine de bir çapayı reddederse, birden çok satıra yayılan her
-  yorum son satırında yeniden denenir; bu da başarısız olursa, hiçbir şey sessizce düşmesin
-  diye inceleme her bulgu gövdeye katlanarak yeniden gönderilir. Bir bulgu, incelemenin
-  okuduğu commit'ten sonra değişmiş bir dosyadaysa gövdede satır numarası olmadan
-  listelenir: satır numarası daha eski koda aittir.
+- Açık kalan tüm bulgularla tek bir inceleme gönderilir. Zaten yayınlanmış bir bulgu yeniden yayınlanmaz.
+- Pull request'in diff'inde bir satırı olan her bulgu, o satırda satır içi bir yoruma dönüşür. İnceleme gövdesi kararı, sayıları ve diff'te satırı olmayan bulguları taşır.
 - GitHub'da inceleme kararı kendisi taşır. **Ship** pull request'i onaylar, **Block** kritik bir bulguda değişiklik ister. Daha az kesin olan her şey bir `COMMENT`'tir: **Hold**, yalnızca kapılı bir kontrolün yükselttiği bir engel veya incelemenin okuduğu andan sonra head'i değişmiş bir pull request.
   Yalnızca yorum olan bir inceleme, botun hâlâ tuttuğu onayı veya değişiklik isteğini de geri çeker; böylece pull request her zaman en son incelemenin dediğini gösterir. Bot, bir agent'ın açtığı pull request'i asla onaylamaz.
   GitLab ve Bitbucket'ta her inceleme bir yorumdur.
-- İncelemeyi bot yayımlar; ister **GitHub'a yayınla** düğmesine siz basın ister bir ajan yayımlasın, çünkü inceleme yapay zekânındır. Yayın kapısı sizindir, görüş değildir. Bot, düğmeye basan kişinin depo üzerinde yapabileceklerinin içinde hareket eder; kimsenin basmadığı bir yayın hesap verebilir kişiyle sınırlıdır. Bulgulardaki @ anmaları, gönderi kimseye bildirim göndermesin diye etkisiz kılınır. Paylaşılan Control Center Connect uygulamasında Connect incelemeyi botun adına kendisi gönderir: hesap verebilir kişinin depoya push erişimi olmalıdır. MCP aracını çağıran bir ajan yalnızca kendi alanının incelemesini yayımlayabilir.
+- Pull request, her yayınlamanın yeniden yazdığı tek bir özet yorumu tutar ve o zamandan beri sonuçlanmış bulguların dizileri çözüldü olarak işaretlenir.
+- İnceleme YZ'nindir; bu nedenle yayını Control Center botu yapar ve bu, düğmeye basan kişinin depo üzerinde yapabileceklerle sınırlıdır. Paylaşılan Control Center Connect uygulamasında kişinin depoya push erişimi olmalıdır.
 
-Yayınlama, `prPublish` eylem sınıfını bildirir; bu yüzden koruma darboğazı onu
-diğer tüm değiştirici eylemler gibi kapıya bağlar — varsayılan olarak sorar ve
-bağlı bir onaylayıcı yoksa kapalı yönde başarısız olur. Bkz.
-[Korumalar](/tr-TR/kilavuz/kavramlar/korumalar/).
+Yayınlama, bir pull request'teki her değişiklik gibi [korumalar](/tr-TR/kilavuz/kavramlar/korumalar/) tarafından kapılanır.
 
 ## İnceleyici neler yapabilir
 
-İnceleyici ajanlar `review` modunda çalışır: salt okunur bir sandbox ve
-bulguları, yorumları, biletleri ve akran incelemesini kapsayan, özenle seçilmiş
-bir araç izin listesi — ama mutasyon yok. Talimatlarını Control Center'dan ve temel dal'dan alırlar, asla pull request'ten değil. Bir inceleyici, eleştirdiği kodu
-düzeltemez; bir insanın uygulayacağı önerilen bir düzeltmeyi iliştirebilir.
-Modun ret mesajı, yine de eylemde bulunmaya çalışan bir ajana incelemeyi
-sonlandırmasını ve kullanıcının yayınlanan özet üzerinden hareket etmesini
-söyler.
+İnceleyici ajanlar `review` modunda çalışır: salt okunur bir sandbox ile bulgular, yorumlar, biletler ve akran incelemesi için araçlar vardır, ama kodu değiştiren hiçbir şey yoktur. Talimatlarını Control Center'dan ve temel dal'dan alırlar, asla pull request'ten almazlar. Bir inceleyici, eleştirdiği kodu düzeltemez; bir insanın uygulayacağı önerilen bir düzeltmeyi iliştirebilir.
 
 ## İlgili kavramlar
 
 - [Korumalar](/tr-TR/kilavuz/kavramlar/korumalar/) — yayınlamayı kapıya bağlayan ilke motoru
 - [Modlar](/tr-TR/kilavuz/kavramlar/modlar/) — `review` modunun bir ajan için değiştirdiği şeyler
 - [Pipeline'lar ve otomasyon](/tr-TR/kilavuz/kavramlar/pipelinelar/) — incelemenin üzerinde çalıştığı motor
-- [Ajan gönderim yaşam döngüsü](/tr-TR/kilavuz/kavramlar/gonderim-yasam-dongusu/) — yalıtılmış çalışma ağacının nereden geldiği
+- [PR konuşmaları](/tr-TR/kilavuz/kavramlar/pr-konusmalari/): GitHub üzerinden bir incelemeyi başlatma ve yönlendirme
 
 ## İlgili kılavuzlar
 
 - [YZ destekli inceleme kullanma](/tr-TR/kilavuz/nasil-yapilir/yz-incelemesi/) — bir inceleme çalıştırın ve yayınlayın
 - [İnceleyici ajanları gönderme](/tr-TR/kilavuz/nasil-yapilir/inceleyici-ajanlari-gonderme/) — inceleyicileri kendiniz seçin
-- [İnceleme hesaplaması](/tr-TR/kilavuz/nasil-yapilir/inceleme-hesaplamasi/) — kohortlar, eksenler ve diff'ler

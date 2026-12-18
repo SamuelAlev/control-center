@@ -2,7 +2,7 @@
 title: Đa người dùng — danh tính, tư cách thành viên và hiện diện
 description: Cách Control Center mô hình hóa con người và agent như những người tham gia bình đẳng, điều gì thực sự kiểm soát quyền truy cập vào một không gian làm việc, và vì sao nhận biết trực tiếp cùng các bản ghi chia sẻ lại đi trên hai làn khác nhau.
 slug: vi-VN/so-tay/khai-niem/da-nguoi-dung
-sourceHash: ca65ffa83e366c335a94c03f4cc13ac001ffa31e
+sourceHash: 7ff8da5a03437dc958867a55048a2a572da7ad11
 ---
 
 Control Center vẫn dùng được cho một người vận hành duy nhất, nhưng mô hình bên
@@ -12,30 +12,13 @@ sách. Để điều đó vừa an toàn vừa dễ hiểu, tất cả quy về 
 được tính là một tác nhân**, **điều gì kiểm soát quyền truy cập** và **trạng
 thái nào được chia sẻ bền vững so với chỉ được phát trực tiếp**.
 
-## Chủ thể: người dùng và agent là những tác nhân ngang hàng
+## Cả người lẫn agent đều là tác nhân
 
-Mọi thứ ghi lại "ai đã làm điều này" — tin nhắn, phiếu, đánh giá, kế hoạch,
-nhật ký chạy, mục kiểm toán — đều phân giải qua một **chủ thể**, một union kín
-của `UserPrincipal` và `AgentPrincipal` với dạng truyền gọn
-(`user:<id>` / `agent:<id>`). Việc quy kết không bao giờ gộp N con người (hay N
-agent) thành một tài khoản đại diện duy nhất, nên một đánh giá do agent để lại
-và một đánh giá do con người để lại luôn phân biệt được ở mọi nơi chúng xuất
-hiện.
+Mọi thứ ghi lại “ai đã làm việc này” — tin nhắn, phiếu, đánh giá, kế hoạch, nhật ký chạy, mục kiểm toán — đều ghi tên một người hoặc một agent. Việc quy kết không bao giờ gộp nhiều người hoặc nhiều agent vào một tài khoản dùng chung, nên một đánh giá do agent để lại và một đánh giá do người để lại luôn phân biệt được ở mọi nơi chúng xuất hiện.
 
-Vì chủ thể là đơn vị của danh tính, nó cũng là đơn vị của việc giới hạn:
+Giới hạn tuân theo tác nhân, không phải kết nối: các thiết bị của một người dùng chung một giới hạn tốc độ, và bạn có thể hoàn tác các chỉnh sửa của chính mình nhưng không hoàn tác được của đồng đội.
 
-- **Giới hạn tốc độ tính theo chủ thể, không theo phiên.** Cơ chế chống dồn dập
-  cho các lời gọi công cụ từ xa đặt hạn mức theo người dùng, chứ không theo kết
-  nối: mọi thiết bị của một thành viên cùng rút từ một cửa sổ trượt chung (120
-  lời gọi mỗi phút, trong đó tối đa 30 lời gọi được phép thay đổi dữ liệu), nên
-  mở ba thiết bị không làm hạn mức của ai tăng gấp ba và một thành viên ồn ào
-  cũng không thể bỏ đói những người khác.
-- **Hoàn tác tính theo chủ thể.** Nhật ký hành động của mỗi máy khách chỉ ghi
-  những thay đổi do chính chủ thể *của nó* thực hiện. Bạn có thể ⌘Z bản sửa
-  phiếu của mình; bạn không thể hoàn tác thay đổi của đồng đội — khi bạn nhìn
-  thấy nó thì làn bền vững đã phân giải xong rồi (xem bên dưới).
-
-## Tư cách thành viên là ranh giới truy cập — không phải khóa ghép nối
+## Tư cách thành viên là ranh giới truy cập, không phải khóa ghép nối
 
 Hai thông tin xác thực riêng biệt trả lời hai câu hỏi riêng biệt. **Khóa ghép
 nối** (xem [Điều khiển từ xa và di động](/vi-VN/so-tay/khai-niem/dieu-khien-tu-xa/))
@@ -44,49 +27,7 @@ dùng của thiết bị đó hành động bên trong một _không gian làm v
 đã ghép nối mà người dùng của nó không có tư cách thành viên trong một không
 gian làm việc thì không thể đọc cũng không thể thay đổi không gian đó.
 
-Tư cách thành viên là một hàng cho mỗi cặp (không gian làm việc, người dùng),
-được lưu trong **tệp cơ sở dữ liệu của chính không gian làm việc đó** — nên "ai
-đang ở trong không gian làm việc này?" là một phép đọc có phạm vi thông thường,
-còn câu hỏi ngược lại, "tôi đang ở trong những không gian làm việc nào?", bắt
-buộc phải trải qua nhiều tệp và là một trong số ít truy vấn mở rộng xuyên không
-gian làm việc được phép. Đây cũng chính là thứ mà bộ chọn không gian làm việc
-chạy trước khi bất kỳ không gian làm việc nào được chọn.
-
-Mỗi hàng mang một vai trò từ một thang năm bậc có thứ tự:
-
-| Vai trò  | Được phép                                                                                            |
-| -------- | ---------------------------------------------------------------------------------------------------- |
-| `owner`  | Toàn quyền kiểm soát, kể cả xóa không gian làm việc; đúng một người cho mỗi không gian làm việc      |
-| `admin`  | Quản lý thành viên, lời mời, cài đặt, các thao tác phá hủy                                            |
-| `member` | Đọc-ghi hằng ngày: tin nhắn, phiếu, các lần chạy agent                                                |
-| `viewer` | Chỉ đọc trong toàn không gian làm việc; các glob loại trừ bí mật ẩn những đường dẫn khớp trên bề mặt chứa mã |
-| `guest`  | Cùng mức sàn chỉ đọc như người xem, ở bậc thấp nhất của thang                                          |
-
-Mọi quyết định truy cập đều quy về câu hỏi "vai trò của người gọi có ít nhất là
-X không". Mức sàn được suy ra từ loại thao tác, trừ khi thao tác đó khai báo
-tường minh: một phép đọc cần `guest`, một thay đổi cần `member`, một thao tác
-phá hủy cần `admin`. Các ACL theo từng đối tượng nằm ngoài phạm vi cấp quyền
-theo kho mã bên dưới được cố ý để ngoài phạm vi.
-
-**Lời mời** là cách cấp tư cách thành viên, từ Cài đặt → Không gian làm việc →
-Thành viên. Một quản trị viên tạo ra mã dùng một lần (dưới dạng liên kết hoặc mã
-QR) mặc định hết hạn sau bảy ngày; máy chủ chỉ lưu hash SHA-256 của mã, còn bản
-thân mã chỉ được hiển thị đúng một lần. Đổi mã sẽ cấp phát người dùng theo kiểu
-JIT, ghi tư cách thành viên theo vai trò của lời mời (không bao giờ là `owner` —
-quyền sở hữu được chuyển giao tường minh, không bao giờ được cấp qua lời mời) và
-chuyển tiếp sang ghép nối thiết bị. Thông tin xác thực thiết bị được tạo sau khi
-ghép nối cũng có thời hạn 30 ngày, nên một lần ghép nối không phải là một khóa
-vĩnh viễn.
-
-**Cấp quyền theo kho mã** nằm bên dưới tư cách thành viên. Vì máy chủ giữ toàn
-bộ bản checkout, chỉ riêng tư cách thành viên không gian làm việc không bao giờ
-được phép vượt quyền trên máy chủ mã: mọi bề mặt chứa mã — tệp, diff, đánh giá
-PR, tìm kiếm mã — đều kiểm tra cấp quyền của thành viên trên *chính kho mã đó*.
-Cấp quyền được ghi theo bộ (không gian làm việc, người dùng, kho mã) và xếp hạng
-`none` → `read` → `review` → `write`, trong đó `write` nghĩa là được điều khiển
-các lần chạy agent ghi vào kho mã. Không có hàng nào nghĩa là `none`; chủ sở hữu
-và quản trị viên mặc nhiên giữ `write` trên mọi kho mã đã liên kết và không có
-hàng nào cả.
+Mỗi thành viên giữ một vai trò: chủ sở hữu, quản trị viên, thành viên, người xem hoặc khách. Bên dưới vai trò là các **quyền truy cập kho mã** (đọc, đánh giá, ghi), vì máy chủ giữ các bản checkout đầy đủ, và tư cách thành viên đơn thuần không bao giờ được vượt quyền của máy chủ mã. Một số đối tượng có vai trò riêng: tài liệu và thư mục thanh bên được chia sẻ với người khác dưới dạng Chủ sở hữu, Biên tập viên hoặc Người xem, và một không gian chỉ mở cho các thành viên có thể đọc kho mã của nó. Một không gian riêng tư có một chủ sở hữu: quản trị viên không gian làm việc có thể chuyển giao hoặc xóa nó, nhưng không thể đọc nó. [Ủy quyền](/vi-VN/so-tay/khai-niem/uy-quyen/) giải thích vai trò và quyền truy cập; [Mời và quản lý thành viên](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-thanh-vien/) là hướng dẫn thực hiện.
 
 ## Hai làn trạng thái cộng tác
 
@@ -95,137 +36,34 @@ trái ngược nhau, vì hai loại trạng thái này hỏng theo hai cách tr�
 
 ### Làn hiện diện tạm thời
 
-Hiện diện — ai đang trực tuyến, họ đang ở đâu, họ đang gõ gì, agent đang làm gì
-ngay lúc này — trở nên vô giá trị ngay khi cũ đi. Nếu nó được lưu lại, mỗi lần
-kết nối lại sẽ phải dung giải "cơ sở dữ liệu nói rằng Sam đang sửa phiếu này"
-với thực tế. Vì vậy hiện diện **không bao giờ được ghi vào cơ sở dữ liệu**. Nó
-nằm trong một **hub hiện diện** trong bộ nhớ trên máy chủ: máy khách công bố
-bằng `presence.update`, các máy ngang hàng đăng ký bằng `presence.watch`, và các
-mục tự động hết hạn sau ba nhịp tim bị lỡ (nhịp tim chạy mỗi 10 giây; hub quét
-dọn mỗi 5 giây). Không có gì phải dung giải — chỉ cần để nó tự hết hạn.
+Hiện diện (ai đang trực tuyến, họ ở đâu, họ có đang gõ không) trở nên vô giá trị ngay khi cũ đi. Nếu nó được lưu lại, mỗi lần kết nối lại sẽ phải dung giải "cơ sở dữ liệu nói rằng Sam đang sửa phiếu này" với thực tế. Vì vậy hiện diện **không bao giờ được ghi vào cơ sở dữ liệu**. Nó nằm trong bộ nhớ trên máy chủ, và một mục sẽ hết hạn sau vài nhịp tim bị lỡ. Không có gì phải dung giải, chỉ cần để nó tự hết hạn.
 
-Hai tính chất giữ cho làn này đáng tin:
-
-- **Danh tính đến từ phiên, không bao giờ từ đối số của máy khách.** Máy chủ ánh
-  xạ thiết bị đã xác thực của kết nối sang một id người dùng; một máy khách chỉ
-  có thể cập nhật hiện diện của chính nó, nên không ai có thể mạo danh trạng thái
-  hay vị trí của người tham gia khác. Một cập nhật `offline` tường minh (ngắt kết
-  nối hoặc nút bật chế độ ẩn) sẽ xóa mục đó ngay lập tức.
-- **Danh sách được tập trung ở máy chủ.** Các máy ngang hàng không bao giờ trao
-  đổi hiện diện trực tiếp với nhau, nên mọi người tham gia đều thấy cùng một
-  danh sách bất kể cấu trúc kết nối. Agent không có máy khách, nên máy chủ *tổng
-  hợp* các mục của chúng từ trạng thái chạy trực tiếp — đang nghĩ, đang chạy, bị
-  chặn ở cổng phê duyệt, đã xong — với một lần chạy đại diện duy nhất quyết định
-  trạng thái và vị trí của agent, để những lần chạy đồng thời không làm danh sách
-  nhấp nháy.
-
-Việc phát tỏa được chia tầng theo từng loại máy khách: máy tính để bàn và web
-dùng tầng đầy đủ (tối đa một lần phát danh sách mỗi 100 ms), điện thoại dùng
-tầng tóm tắt (mỗi 500 ms), nên những cập nhật theo nhịp con trỏ không thể làm
-nóng chảy PWA.
-
-**Vị trí** của một người tham gia — họ đang ở đâu, chi tiết đến tận hiện vật —
-là một union kín: `Space`, `File` (kho mã + đường dẫn + số dòng tùy chọn), `Pr`,
-`Ticket`, `PlanNode`. Không phải vị trí nào cũng có nơi để nhảy tới: không có
-tuyến trình xem tệp, nên một vị trí `File` chỉ hiển thị dưới dạng nhãn chứ không
-phải đích đến. Làn này còn mang những **đánh dấu mềm** ("Sam đang sửa phiếu
-này", "một agent đang giữ cây làm việc này"): *tính hữu hình* của xung đột, chứ
-không phải khóa. Những loại vị trí không nhận biết được sẽ phân giải thành null,
-nên một máy khách cũ đơn giản là không hiển thị thứ nó không hiểu.
+Danh sách thành viên chỉ chứa con người. Trạng thái trực tiếp của một agent đến từ các lần chạy của nó, không phải từ hiện diện. Một client chỉ có thể cập nhật hiện diện của chính mình, nên không ai có thể giả mạo trạng thái hoặc vị trí của người tham gia khác. Vị trí được lọc theo từng người xem: một thành viên không thể đọc kho mã của một không gian sẽ thấy rằng đồng đội đang trực tuyến, nhưng không thấy họ đang ở không gian hay tệp nào.
 
 ### Làn chia sẻ bền vững
 
-Những bản ghi phải tồn tại lâu dài — phiếu, tài liệu Ghi chú dùng chung của
-không gian, tin nhắn — đi theo con đường ngược lại: có thẩm quyền, có thứ tự và
-được lưu bền vững. Các chỉnh sửa đồng thời được phân giải theo **người ghi sau
-thắng theo thứ tự máy chủ nhận được**, không bao giờ theo đồng hồ máy khách.
-Việc phân giải được cố ý làm ở mức chi tiết: các chỉnh sửa phiếu là *theo từng
-cột*, nên hai người sửa những trường khác nhau của cùng một phiếu đều được ghi
-lại và không ai ghi đè người kia (các chuyển trạng thái quy trình vẫn dùng khóa
-lạc quan); còn tài liệu Ghi chú của không gian chỉ có một cột, nên toàn bộ tài
-liệu theo cơ chế người ghi sau thắng, với những đánh dấu mềm trên làn hiện diện
-giúp việc chỉnh sửa đồng thời trở nên hữu hình thay vì bị khóa. Nó cố ý không
-phải là CRDT — nghĩa vụ chứng minh thuộc về CRDT, còn cơ chế người ghi sau thắng
-theo thứ tự nhận được cùng những đánh dấu hữu hình đã bao quát các mẫu cộng tác
-thực tế.
-
-"Người ghi sau" nghĩa là **thứ tự máy chủ nhận được**, không bao giờ là đồng hồ
-máy khách — một máy tính có đồng hồ lệch không thể thắng một chỉnh sửa mà nó đã
-thua. Phía sau làn bền vững là **luồng đồng bộ**: các trigger SQLite gắn mọi
-thay đổi vào một nhật ký thay đổi theo từng không gian làm việc *ngay bên trong
-giao dịch ghi*, cấp một số thứ tự đơn điệu theo không gian làm việc trong cùng
-giao dịch với chính thay đổi đó. Một dịch vụ máy chủ theo dõi nhật ký đó để tạo
-ra những khung delta có phiên bản, theo đúng thứ tự. Máy khách tiến hóa từ ảnh
-chụp toàn bộ sang delta; một khoảng trống trong chuỗi số thứ tự sẽ đưa kho đó trở
-về chế độ ảnh chụp toàn bộ thay vì áp dụng sai các khung.
+Những bản ghi phải tồn tại lâu dài (phiếu, tài liệu Ghi chú dùng chung của không gian, tin nhắn) đi theo con đường ngược lại: có thẩm quyền, có thứ tự và được lưu bền vững. Các chỉnh sửa đồng thời được phân giải theo **người ghi sau thắng theo thứ tự máy chủ nhận được**, không bao giờ theo đồng hồ máy khách, nên một laptop có đồng hồ lệch không thể thắng một chỉnh sửa mà nó đã đánh mất. Chỉnh sửa phiếu được phân giải theo từng trường: hai người sửa các trường khác nhau của cùng một phiếu đều được ghi lại. Nó cố ý không phải là CRDT; cơ chế người ghi sau thắng theo thứ tự nhận được cùng hiện diện hữu hình đã bao quát các mẫu cộng tác thực tế.
 
 ## Theo dõi, điều hướng, tiếp quản, giao lại
 
-Làn hiện diện không chỉ là một danh sách — nó còn điều khiển các động từ cộng
-tác:
+Làn hiện diện không chỉ là một danh sách. Nó còn điều khiển các động từ cộng tác:
 
-- **Chế độ theo dõi.** Nhấp vào một người tham gia và máy khách của bạn sẽ bám
-  theo vị trí của họ, di chuyển khi họ di chuyển. Theo dõi là "cho đến khi bạn
-  hành động": ngay khi bạn tự mình di chuyển, chế độ theo dõi sẽ tách ra. Một
-  biểu ngữ có thể đóng sẽ thông báo khi một người tham gia khác đang trình bày
-  một không gian mà bạn có mặt.
+- **Theo dõi.** Nhấp vào avatar của một người và client của bạn sẽ đi theo vị trí của họ, điều hướng theo cách họ điều hướng. Việc theo dõi kéo dài cho đến khi bạn tự điều hướng hoặc chuyển không gian làm việc. Chỉ có thể theo dõi con người. Khi ai đó bắt đầu trình bày, một biểu ngữ sẽ cho bạn biết ai đang trình bày và đưa ra nút **Rời**.
 - **Điều hướng.** Một tin nhắn gửi cho agent đang chạy được xếp hàng chờ dưới dạng điều hướng; agent đọc lại nó trước khi tiếp tục lượt kế tiếp, nên bạn có thể thúc nhẹ một lần chạy đang diễn ra mà không cần dừng nó. Điều hướng một lần chạy làm việc cho người khác cần quyền ghi vào các kho mã của không gian.
-- **Tiếp quản.** Việc nắm quyền kiểm soát một cuộc hội thoại sẽ tạm dừng mọi lần
-  chạy đang hoạt động tại ranh giới lượt sạch kế tiếp (một lần chạy Claude Code,
-  vốn không có ranh giới an toàn, sẽ bị dừng) phía sau một ảnh chụp nhanh git
-  theo từng lượt, nên việc tiếp quản có thể đảo ngược. Một dấu hiệu bền vững
-  chặn các lần điều phối mới vào không gian này và tồn tại qua cả lần khởi động
-  lại máy chủ — máy chủ không bao giờ tự động chạy tiếp vào giữa một chỉnh sửa dở
-  dang của con người. Chỉ một người chỉnh sửa trực tiếp cho mỗi cây làm việc là
-  một đánh dấu mềm: lần tiếp quản thứ hai sẽ hữu hình và bị từ chối, chứ không
-  được âm thầm gộp lại.
-- **Giao lại.** Việc trả lại quyền kiểm soát sẽ đăng một bản tóm tắt diff có cấu
-  trúc của cây làm việc lên không gian, xếp nó vào hàng chờ điều hướng cho các
-  lần chạy đang tạm dừng, tiếp tục các lần chạy đó và xóa dấu hiệu.
+- **Tiếp quản.** Việc tiếp quản cây làm việc của một cuộc trò chuyện sẽ tạm dừng mọi lần chạy đang hoạt động tại ranh giới lượt sạch kế tiếp (một lần chạy Claude Code, vốn không có ranh giới an toàn, sẽ bị dừng) và chặn các lần chạy mới trong không gian, ngay cả qua lần khởi động lại máy chủ. Một người chỉ giữ một lần tiếp quản tại một thời điểm; lần thứ hai sẽ bị từ chối.
+- **Trả quyền kiểm soát.** Người đang giữ quyền, hoặc một quản trị viên không gian làm việc, trả lại quyền kiểm soát. Control Center đăng một bản tóm tắt những gì đã thay đổi trong cây làm việc, chuyển nó cho các lần chạy đang bị tạm dừng như lời điều chỉnh (steering) và tiếp tục chúng.
 
-## Núm tự chủ
+Phần đối ứng thường trực với các can thiệp này là **núm tự chủ** theo từng không gian và từng agent, được đặt từ **Quản lý người tham gia** trong tiêu đề không gian. Xem [Núm tự chủ là một hồ sơ, không phải một hệ thống song song](/vi-VN/so-tay/khai-niem/rao-chan/#núm-tự-chủ-là-một-hồ-sơ-không-phải-một-hệ-thống-song-song).
 
-Điều hướng và tiếp quản là những can thiệp sau khi sự việc đã xảy ra. **Núm tự
-chủ** là thiết lập thường trực: theo từng không gian, theo từng agent, được đặt
-từ phần đầu của không gian, nó quyết định điều gì xảy ra khi một agent chạm tới
-một hành động có cổng.
+## Làm việc một mình
 
-| Mức                | Giá trị truyền    | Tác động lên một lời gọi công cụ có cổng                                                                     |
-| ------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------ |
-| Chỉ đề xuất        | `proposeOnly`     | Bị từ chối thẳng, kèm một lý do mà agent được yêu cầu chuyển đạt lại — nó có thể mô tả hành động nhưng không thể thực hiện |
-| Hành động khi được duyệt | `actWithApproval` | Cổng phê duyệt đóng khi thiếu người duyệt: một xác nhận được đưa tới người vận hành đang kết nối, và không có người phê duyệt nghĩa là bị từ chối |
-| Hành động tự do    | `actFreely`       | Được phê duyệt trước, trừ khi có quy tắc rào chắn `deny` cứng áp dụng — quy tắc từ chối luôn thắng           |
-| (chưa đặt)         | `null`            | Giống như hành động khi được duyệt: giá trị mặc định của máy chủ                                             |
-
-Hai thứ nằm ngoài núm này theo cả hai hướng. Động từ đầu ra của một chế độ là cố
-định và không bao giờ bị từ chối, bất kể núm nói gì — chế độ orchestrate từng
-không thể phát ra sản phẩm bàn giao duy nhất của nó vì một preset đã từ chối lớp
-hiệu ứng mà động từ đó khai báo. Và một lệnh `deny` cứng từ rào chắn hành động
-thì `actFreely` không thể ghi đè.
-
-:::note[Núm này chỉ kiểm soát harness tích hợp]
-Nó được vòng lặp harness tham vấn qua callback phê duyệt. Một agent chạy trên
-adapter Claude Code tự thực hiện các lời gọi công cụ bên trong tiến trình của
-chính nó, nơi Control Center không có gì để kiểm soát — xem
-[Mô hình agent](/vi-VN/so-tay/khai-niem/mo-hinh-agent/).
-:::
-
-## Người dùng đơn lẻ, không hồi quy
-
-Tất cả những điều này chỉ là phần bổ sung. Quy trình làm việc của một người vận
-hành đơn lẻ không thay đổi: với một con người và không có agent nào, hub hiện
-diện không có gì để phát, nên làn này phát ảnh chụp ban đầu rồi nằm im với lưu
-lượng bằng không; bộ máy người-ghi-sau-thắng và đồng bộ vẫn là cùng một con
-đường ghi-đơn như trước giờ; và khóa ghép nối vẫn là thông tin xác thực thiết bị
-như nó vốn là. Tư cách thành viên vốn đã là ranh giới truy cập — với một con
-người, chỉ có một hàng chủ sở hữu duy nhất và không có phần giao diện danh sách
-nào.
+Tất cả những điều này đều là bổ sung. Khi chỉ có một người, khung danh sách thành viên vẫn bị ẩn ngay cả khi agent đang chạy, và khóa ghép nối vẫn là thông tin xác thực thiết bị như trước nay. Ranh giới truy cập vẫn là thành viên: một chủ sở hữu duy nhất.
 
 ## Các khái niệm liên quan
 
 - [Không gian làm việc và cô lập](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/): ranh giới mà tư cách thành viên thực thi
+- [Ủy quyền](/vi-VN/so-tay/khai-niem/uy-quyen/): vai trò, quyền truy cập kho mã và chia sẻ đối tượng
 - [Điều khiển từ xa và di động](/vi-VN/so-tay/khai-niem/dieu-khien-tu-xa/): khía cạnh khóa ghép nối và thông tin xác thực thiết bị của danh tính
-- [Mô hình agent](/vi-VN/so-tay/khai-niem/mo-hinh-agent/): nửa agent trong union chủ thể
+- [Mô hình agent](/vi-VN/so-tay/khai-niem/mo-hinh-agent/): nửa agent của mọi tác nhân
 - [Vòng đời điều phối agent](/vi-VN/so-tay/khai-niem/vong-doi-dieu-phoi-agent/): những lần chạy mà điều hướng và tiếp quản tạm dừng rồi tiếp tục
-- [Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/): chính sách lớp hiệu ứng mà núm tự chủ kết hợp cùng
-- [Sự kiện miền](/vi-VN/so-tay/khai-niem/su-kien-mien/): bus mà những cập nhật trực tiếp đi trên đó
+- [Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/): chính sách mà núm tự chủ kết hợp cùng

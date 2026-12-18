@@ -2,12 +2,10 @@
 title: cc_server CLI
 description: Elke flag, omgevingsvariabele, subcommando en datadirectorypad van de headless server.
 slug: nl-NL/handleiding/referentie/cc-server-cli
-sourceHash: ee71514a1721599da299a81b5702bc7cdb372330
+sourceHash: 3dc6f24d4878d50543aa20e3952ed9ca091ebe55
 ---
 
-Elke procesflag heeft een CLI-flag of een omgevingsvariabele; de flag wint, dan
-de omgeving, dan de standaardwaarde. Inloggegevens van providers zijn de
-uitzondering — zie [Provider-apps en Connect](#provider-apps-en-connect).
+Elke procesflag heeft een CLI-flag of een omgevingsvariabele; de flag wint, dan de omgeving, dan het `.env`-bestand, dan de standaardwaarde. Inloggegevens van providers zijn de uitzondering — zie [Provider-apps en Connect](#provider-apps-en-connect).
 
 :::caution[Onbekende flags worden stil genegeerd]
 De argumentparser is handmatig geschreven en slaat alles over wat hij niet herkent, dus een typefout (`--tls-key-file`, `--bindany`) geeft geen fout — de server start gewoon met de standaardwaarde. Controleer de logregels bij het opstarten wanneer een flag geen effect lijkt te hebben. Een [codemodus-vlag](#codemodus) met een waarde die hij niet accepteert, is anders: de server weigert te starten.
@@ -15,7 +13,7 @@ De argumentparser is handmatig geschreven en slaat alles over wat hij niet herke
 
 ## Kern
 
-| Flag            | Env                    | Standaard                                        | Betekenis                                                                                                      |
+| Flag                     | Env                             | Standaard                               | Betekenis                                                                                                                     |
 | --------------- | ---------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | `--data-dir`    | `CC_SERVER_DATA_DIR`   | de app-gegevensmap per gebruiker van het OS (zie hieronder) | Databases, secrets, modellen en gecachte media                                                                 |
 | `--port`        | `CC_SERVER_PORT`       | `9030`                                           | TCP-poort (`0` = kortstondig)                                                                                  |
@@ -26,8 +24,8 @@ De argumentparser is handmatig geschreven en slaat alles over wat hij niet herke
 
 ## Bereikbaarheid en TLS
 
-| Flag                | Env                         | Standaard                     | Betekenis                                                                                                                                                     |
-| ------------------- | --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Flag                     | Env                             | Standaard                               | Betekenis                                                                                                                     |
+| ------------------- | --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `--tls-cert`        | `CC_SERVER_TLS_CERT`        | niet ingesteld                | PEM-certificaatketen. Serveert in-process `wss://` wanneer hij samen met de sleutel is ingesteld                                                               |
 | `--tls-key`         | `CC_SERVER_TLS_KEY`         | niet ingesteld                | PEM-privésleutel die bij het certificaat hoort                                                                                                                |
 | `--insecure`        | `CC_SERVER_INSECURE`        | uit                           | Sta een niet-loopbackbind in platte tekst toe. Alleen achter een TLS-beëindigende proxy op een vertrouwd netwerk; genegeerd wanneer TLS is geconfigureerd      |
@@ -44,7 +42,7 @@ De argumentparser is handmatig geschreven en slaat alles over wat hij niet herke
 ## Indexering en runtime
 
 | Flag                     | Env                             | Standaard                               | Betekenis                                                                                                                     |
-| ------------------------ | ------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| ------------------------ | ------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `--sandbox`              | `CC_SERVER_SANDBOX`             | `on`                                    | `on` verpakt agent-runs in de OS-native sandbox van de host, en op een host zonder die starten alleen de runs van de servereigenaar. `off` draait de agents van elk lid op deze host zonder inperking. Zie hieronder |
 | `--code-index`           | `CC_SERVER_CODE_INDEX`          | `on`                                    | Noodschakelaar in het veld voor het op de achtergrond indexeren van de codegraph. Met `off` start hij schoon, zonder herbouw  |
 | `--code-index-defer`     | `CC_SERVER_CODE_INDEX_DEFER`    | `15`                                    | Seconden waarmee de eerste indexeringsronde na de gereedheidsbanner wordt uitgesteld (begrensd op 0–300)                      |
@@ -103,30 +101,19 @@ agentcommando's in de OS-native sandbox wanneer er een backend beschikbaar is:
 
 Voor automatisering is de verantwoordelijke persoon degene aan wie de automatisering is gebonden. Zonder vastgelegde servereigenaar start op een `unavailable`-host geen enkele run. Op Linux en WSL2 met bubblewrap geïnstalleerd faalt de native dispatch momenteel voor elke run; zie [Sandbackends](/nl-NL/handleiding/referentie/sandboxbackends/#linux-bubblewrap).
 
-`--sandbox off` is de keuze van de servereigenaar voor iedereen die de server gebruikt: die laat de agents van elk lid op deze machine zonder inperking draaien. Gebruik het op een host waar het sandboxprofiel zelf zich misdraagt, of om leden agents te laten draaien op een host zonder backend. Het vraagt geen herbouw, en de server logt een waarschuwing zolang het proces leeft, zodat de toestand nooit stil blijft.
+`--sandbox off` laat de agents van elk lid op deze machine zonder inperking draaien. Gebruik het op een host waar het sandboxprofiel zelf zich misdraagt, of om leden agents te laten draaien op een host zonder backend. De server logt een waarschuwing zolang hij zo draait.
 
 ### `--tool-deferral`
 
-Runs van de ingebouwde harness sturen een kleine directe set tooldefinities plus een naamindex van de rest mee, die schema's laden bij het eerste gebruik of worden aangeroepen vanuit een `repl`-script. Dat houdt de altijd zichtbare set binnen het bereik waarin modellen tools betrouwbaar kiezen. Gemeten op het register dat de tests opbouwen, komen de standaard chattools van de ingebouwde agent op 14 definities: ongeveer 16,5 KB met `repl` (ongeveer 4 KB daarvan is van `repl`, en de definitie daarvan mag niet groter zijn dan 4.096 bytes), en ongeveer 13 KB op een server die geen scripts kan draaien. Uitgestelde tools blijven de hele tijd op naam aanroepbaar, en `search_tools` vindt ze op intentie. Zie [Toolcontext en promptcaching](/nl-NL/handleiding/concepten/toolcontext/).
+Runs van de ingebouwde harness sturen een kleine directe set tooldefinities plus een naamindex van de rest mee, die schema's laden bij het eerste gebruik of worden aangeroepen vanuit een `repl`-script. Uitgestelde tools blijven de hele tijd op naam aanroepbaar, en `search_tools` vindt ze op intentie. Zie [Toolcontext en promptcaching](/nl-NL/handleiding/concepten/toolcontext/).
 
-`--tool-deferral off` stuurt de definitie van elke toegelaten tool vooraf mee, behalve dat een run met `repl` de tools die een script mag aanroepen nog steeds vanuit scripts aanroept. Het is de noodschakelaar voor een model dat slecht overweg kan met het oppervlak met twee niveaus — een flag in plaats van een herbouw. Het beïnvloedt alleen de ingebouwde harness; de MCP-`tools/list` die externe clients zien, is de volledige catalogus, behalve voor een agentrun op een server die [codemodus](/nl-NL/handleiding/concepten/codemodus/)-scripts kan draaien.
+`--tool-deferral off` stuurt de definitie van elke toegelaten tool vooraf mee, behalve dat een run met `repl` de tools die een script mag aanroepen nog steeds vanuit scripts aanroept. Gebruik het voor een model dat het oppervlak met twee niveaus slecht verwerkt. Het beïnvloedt alleen de ingebouwde harness.
 
 ### `--credential-gate`
 
-Een run waarvan het provider-inloggegeven ontbreekt of op is, wordt
-**geparkeerd** in plaats van mislukt: de beheerder krijgt een prompt om het te
-herstellen, en de run gaat verder als dat gebeurt. De standaarddeadline is 900
-seconden (15 minuten), begrensd op 0–3600.
+Een run waarvan het provider-inloggegeven ontbreekt of op is, wordt **geparkeerd** in plaats van mislukt: de beheerder krijgt een prompt om het te herstellen, en de run gaat verder als dat gebeurt. De standaarddeadline is 900 seconden (15 minuten), begrensd op 0–3600. Wanneer die verloopt, mislukt de run met het bericht dat het anders ook zou hebben gekregen.
 
-De deadline is bewust veel ruimer dan die van de goedkeuringsprompt: een
-goedkeuring is een beslissing die iemand in seconden neemt, terwijl het herstellen
-van een inloggegeven betekent dat je een terminal opent, inlogt en terugkomt. Dat
-plafond weerhoudt een onbeheerde run — een pipelinestap, een cron-trigger, een
-webhook — ervan te wachten op iemand die ligt te slapen. Wanneer hij verstrijkt,
-mislukt de run met de melding waarmee hij toch al zou zijn mislukt.
-
-`--credential-gate=0` is de noodschakelaar: er wordt nooit iets geparkeerd en een
-slecht inloggegeven beëindigt de beurt precies zoals voordat de gate bestond.
+`--credential-gate=0` schakelt het parkeren uit: een ongeldig inloggegeven beëindigt de beurt meteen.
 
 ### Codemodus
 
@@ -141,37 +128,34 @@ cc_server: code_mode=unavailable (<reason>) — runs on this host get no repl to
 
 `unavailable` betekent dat het programma zichzelf op deze host niet kan afsluiten, bijvoorbeeld in een container waarvan het beveiligingsprofiel een van de stappen weigert, of dat het programma geen releasebuild is. De server draait gewoon door, geen enkele run krijgt `repl`, en de instellingen van codemodus in de werkruimte tonen de reden.
 
-De server blijft controleren terwijl hij draait. Wanneer het programma niet start om een reden die niet bij het script ligt, draait de server de zelftest opnieuw, hooguit één keer per minuut. Mislukt die, dan drukt de server de regel `unavailable` af met de reden en draait hij geen scripts: runs die intussen starten krijgen geen `repl`, en een run die hem al heeft, roept zijn tools direct aan ([Wanneer scripts niet kunnen draaien](/nl-NL/handleiding/concepten/codemodus/#wanneer-scripts-niet-kunnen-draaien)). Hij blijft controleren, hooguit één keer per minuut, en wanneer de zelftest weer slaagt, drukt hij de regel `available` af en draait hij weer scripts. Alleen een zelftest die bij het starten mislukte, vereist een herstart. De reden die de instellingen van de werkruimte tonen, heeft paden van de host weggelaten; de logregel bevat ze volledig.
+Als het programma later om een andere reden dan die van het script niet kan starten, voert de server de zelftest opnieuw uit, hooguit één keer per minuut, en drukt de regel `unavailable` of `available` af zodra het resultaat verandert; runs krijgen ondertussen geen `repl` ([Wanneer scripts niet kunnen draaien](/nl-NL/handleiding/concepten/codemodus/#wanneer-scripts-niet-kunnen-draaien)). Alleen een zelftest die al bij het starten is mislukt, vereist een herstart.
 
-De twee vlaggen van codemodus begrenzen wat scripts mogen gebruiken. `--code-mode-max-processes` begrenst de scripts die tegelijk draaien over alle werkruimten (standaard twee keer het aantal processorkernen, hooguit 16; geaccepteerd 1–64). Bij een limiet van 2 of meer gebruikt één werkruimte hooguit de limiet min een kwart van de limiet, zodat geen enkele werkruimte alle plaatsen kan innemen, en wachtende scripts worden om de beurt toegelaten over werkruimten heen. Een script dat wacht op de goedkeuring of het antwoord van een persoon, maakt zijn plaats vrij voor een ander script en start geen toolaanroep tot er is geantwoord; tot vier keer de limiet aan zulke wachtende scripts wordt bewaard, waarvan hooguit driekwart van één werkruimte komt, en elk kan binnen zijn eigen limiet op processortijd nog blijven rekenen. `--code-mode-max-heap-mb` is het meeste geheugen dat één script mag gebruiken.
+`--code-mode-max-processes` begrenst de scripts die tegelijk draaien over alle werkruimten (standaard twee keer het aantal processorkernen, hooguit 16; geaccepteerd 1–64). Bij een limiet van 2 of meer gebruikt één werkruimte hooguit de limiet min een kwart ervan. Een script dat wacht op de goedkeuring of het antwoord van een persoon, maakt zijn plaats vrij voor een ander; tot vier keer de limiet aan zulke wachtende scripts wordt bewaard. `--code-mode-max-heap-mb` is het meeste geheugen dat één script mag gebruiken.
 
 Een waarde die deze vlaggen niet accepteren (een getal buiten het bereik, of geen getal), stopt de server bij het starten (exitcode `78`) met een melding die de geaccepteerde waarden noemt. Ze wordt nooit als standaard gelezen.
 
 ## Subcommando's
 
-| Commando                                      | Wat het doet                                                                                        |
+| Commando                        | Wat het doet                                                                                                     |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `cc_server`                                   | Draait de server tot `SIGINT`/`SIGTERM`                                                             |
 | `cc_server pair`                              | Provisioneert een apparaat en drukt het id en de koppelingssleutel af. Veilig tegen een datadirectory die een server al bedient — de draaiende server neemt het apparaat over zonder herstart |
 | `cc_server connect <command>`                 | Toont of wijzigt welke Control Center Connect deze server gebruikt, zonder hem te starten          |
 | `cc_server update`                            | Controleert op, downloadt en verifieert een nieuwere standalone release                             |
-| `cc_server --version`                         | Drukt de buildversie en git-SHA af — dezelfde identiteit die `/healthz` en de RPC-handshake adverteren |
+| `cc_server --version`, `-v`                   | Drukt de buildversie en git-SHA af — dezelfde identiteit die `/healthz` en de RPC-handshake adverteren |
+| `cc_server --help`, `-h`                      | Drukt de gebruiksinformatie af                                                                                        |
+| `cc_server agent-run`                         | Intern: de client die de shims van een agentrun start binnen de sandbox van die run. Niet voor direct gebruik        |
 
 ### `pair`
 
 | Flag           | Standaard                                                 | Betekenis                                                                                                                                                            |
 | -------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--device`     | `web-client`                                              | Het apparaat-id. Het platform wordt eruit afgeleid, dus `--device desktop` maakt een desktoprij aan en `--device ios`/`android` een telefoonrij; al het andere wordt als web behandeld |
+| `--device`     | `web-client`                                              | Het apparaat-id. Het platform wordt eruit afgeleid: `desktop` of `desktop-…` maakt een desktoprij aan, `ios`, `ios-…`, `iphone…`, `android` of `android-…` een telefoonrij; al het andere wordt als web behandeld |
 | `--label`      | platformnaam plus de hostnaam van deze machine            | Weergavenaam in de apparatenlijst                                                                                                                                     |
 | `--host`       | `localhost`, of `<this-host>` bij een bind op elke interface | Host om in de afgedrukte URL op te nemen. Stel hem in op het LAN-IP of tunnelhost dat een client daadwerkelijk aanspreekt                                            |
 | `--client-url` | niet ingesteld                                            | Origin van de gehoste **web**client. Voegt een scanbare deeplink en terminal-QR toe                                                                                  |
 
-`pair` accepteert ook de kern-flags `--data-dir`, `--port` en `--bind`: die
-kiezen de datadirectory waarin wordt geschreven en bepalen de afgedrukte
-server-URL (`ws` op loopback, `wss` bij `--bind any`). Als je `pair` opnieuw
-uitvoert voor hetzelfde `--device`, roteert de sleutel en vervallen de
-live-sessies van dat apparaat. Een referentie die je hier aanmaakt, heeft
-**geen vervaldatum**, anders dan de 30 dagen die een koppeling in de app instelt.
+`pair` accepteert ook de kern-flags `--data-dir`, `--port` en `--bind`: die kiezen de datadirectory waarin wordt geschreven en bepalen de afgedrukte server-URL (`ws` op loopback, `wss` bij `--bind any`). Het apparaat hoort bij de eigenaar van de server; op een nieuwe datadirectory registreert `pair` de eigenaar. Opnieuw uitvoeren van `pair` voor hetzelfde `--device` roteert de sleutel. Een referentie die hier is aangemaakt, verloopt na 30 dagen, net als een koppeling in de app.
 
 :::caution[De QR van `--client-url` is niet de telefoon-QR]
 `pair --client-url` vult het verbindingsformulier van de **web**client in
@@ -183,9 +167,7 @@ uitwisselbaar — zie [Een apparaat koppelen](/nl-NL/handleiding/gidsen/apparaat
 
 ### `connect`
 
-Leest en schrijft dezelfde instellingen als de kaart **Control Center Connect** in
-**Instellingen → Server → Single sign-on**, vanuit de datadirectory. Een draaiende
-server pikt een wijziging binnen 10 minuten of bij een herstart op.
+Leest en schrijft dezelfde instellingen als de kaart **Control Center Connect** in **Instellingen → Server → Single sign-on**, vanuit de datadirectory. Een draaiende server pikt een wijziging op de volgende keer dat hij Connect gebruikt.
 
 | Commando                        | Wat het doet                                                                                                     |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -209,26 +191,37 @@ Het commando weigert botweg, met een uitleg in plaats van een fout, voor
 installaties die het niet bezit:
 
 | Omgeving                          | Herkend aan                                 | Wat er staat                                                |
-| --------------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
+| ----------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
 | De ingebouwde server van de desktop | `CC_EMBEDDED=1` of `CC_BOOTSTRAP_DEVICE_ID` | Werk in plaats daarvan de app bij — de installer vervangt de hele boom |
 | Een source-checkout met `dart run` | het scriptpad eindigt op `.dart`            | Werk hem bij met git                                        |
 | Docker                            | containermarkers                            | Haal een nieuwere image op                                  |
 
-## Proceslevenscyclus
+## Andere omgevingsvariabelen
 
-`cc_server` draait tot `SIGINT` / `SIGTERM`. Eén extra omgevingsvariabele bepaalt
-dat, en die wordt door de desktop ingesteld, niet door jou:
+Hiervoor is geen flag. De eerste vijf kunnen ook uit het `.env`-bestand komen; de rest moet in de procesomgeving staan.
 
 | Variabele                | Effect                                                                                                                                     |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `CC_EXIT_WITH_PARENT=1`  | De server stopt wanneer zijn bovenliggende proces stopt, gedetecteerd doordat het bovenliggende proces het schrijfuiteinde van zijn stdin-pipe sluit. De desktop stelt dit in zodat een gecrashte app nooit een verweesde server achterlaat die de datadirectory vasthoudt |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CC_SERVER_MANAGED_POLICY` | Pad naar een JSON-bestand met [beheerde actie-beleidsregels](/nl-NL/handleiding/concepten/beveiligingen/#de-beheerde-laag) die geen werkruimte kan versoepelen |
+| `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` | De Jira-site en het account dat de ticketsynchronisatie gebruikt                                                                         |
+| `CLICKUP_API_TOKEN`        | Het persoonlijke ClickUp-token dat de ticketsynchronisatie gebruikt                                                                                             |
+| `DO_NOT_TRACK`             | Elke waarde behalve leeg, `0` of `false` stopt de eigen [gebruiksanalyse](/nl-NL/handleiding/referentie/gebruiksstatistieken/) van de server, ook als de schakelaar voor de hele server aan staat. Clients volgen de schakelaar nog wel |
+| `CC_ANALYTICS_DEBUG=1`     | Laat debug- en profielbuilds gebruiksanalyse versturen, voor tests                                                                              |
+| `DART_VM_OPTIONS`          | Stel in op `--new_gen_semi_max_size=8` voor een server die je zelf of vanuit een serviceunit start; dat bespaart ongeveer 25 MB aan geheugen in rust. De desktop en de containerimage stellen het in |
+| `CC_EXIT_WITH_PARENT=1`    | De server stopt wanneer zijn bovenliggende proces zijn stdin-pipe sluit. De desktop stelt dit in zodat een gecrashte app nooit een verweesde server achterlaat; zet het zelf alleen aan wanneer je `cc_server` als kindproces beheert |
+| `CC_NATIVE_LIB_DIR`        | Waar de native bibliotheken worden gezocht, in plaats van de bundel                                                                                |
+| `CC_MEDIA_TOOLS_DIR`       | Waar de meegeleverde mediatools worden gezocht, in plaats van `bin/media/`                                                                           |
+| `CC_CODEMODE_RUNNER`       | Pad naar de codemodusrunner, in plaats van `bin/codemode/`                                                                                     |
 
-Stel hem alleen zelf in als je `cc_server` als kindproces aanstuurt en dezelfde
-garantie wilt.
+## Afsluitcodes
 
-`DO_NOT_TRACK=1` (elke waarde behalve leeg, `0` of `false`) stopt de eigen
-[gebruiksstatistieken](/nl-NL/handleiding/referentie/gebruiksstatistieken/) van de server, ook als de serverbrede schakelaar
-aan staat. Clients volgen de schakelaar nog steeds.
+| Code | Betekenis |
+| ---- | ---------------------------------------------------------------------------------------------------------- |
+| `0`  | Schone afsluiting, of een geslaagd commando                                                                |
+| `1`  | De poort is al in gebruik (een andere `cc_server`, vaak die van de desktop zelf), `connect` heeft een waarde geweigerd, of `update` is niet uitgevoerd |
+| `64` | Een onbekend `connect`-commando                                                                               |
+| `70` | Elke andere fout voordat de server klaar was, of een commando dat is mislukt                                      |
+| `78` | Geweigerd: een waarde die de server niet accepteert, een ontbrekende native, een geëxporteerd providergeheim, een onbruikbare `CC_CONNECT_URL` of datadirectory |
 
 ## Indeling van de datadirectory
 
@@ -242,15 +235,26 @@ De server houdt de datadirectory alleen toegankelijk voor zijn eigen account (`0
 | Pad                               | Inhoud                                                                          |
 | --------------------------------- | ------------------------------------------------------------------------------- |
 | `global.db`                       | Het werkruimteregister, gebruikers, gekoppelde apparaten, de nieuwsfeed en de fleetwachtrij |
+| `server_identity.json`            | De identiteitssleutel van de server, achter de vingerafdruk waaraan clients vastzitten. Als die verloren gaat, moet elke client opnieuw koppelen |
 | `<workspaceId>/workspace.db`      | Eén database per werkruimte — agenten, ruimtes, tickets, geheugen  |
 | `<workspaceId>/code_index.db`     | De codegraph van die werkruimte. Wordt opnieuw opgebouwd wanneer hij ontbreekt, en nooit geback-upt        |
+| `<workspaceId>/cache.db`          | Wegwerpbare caches voor die werkruimte. Wordt nooit geback-upt                           |
+| `<workspaceId>/blobs/`            | Geüploade bestanden en afbeeldingen                                                       |
 | `pre_upgrade/`, `<workspaceId>/pre_upgrade/` | De nieuwste twee kopieën van een database van vóór een update die het formaat ervan wijzigde |
 | `<workspaceId>/chat_credentials/` | Tokens van de chatbot, als platte JSON, zodat ze met de werkruimte meegaan       |
 | `secrets.json`                    | Koppelingssleutels, de installatiesleutel voor Connect, provider-apps, de aanmeldingen van mensen (verzegeld wanneer gemaakt via Connect), webhookgeheimen, SSO (`0600`) |
 | `backups/<timestamp>/`            | Eén momentopname van de installatie — `manifest.json`, `global.db` en een kopie van elke werkruimte |
+| `backups/workspace-backups/<workspaceId>/<timestamp>/` | Back-ups van één werkruimte                                   |
 | `backups/exports/`                | Exportbestanden van één werkruimte, `<workspaceId>-<timestamp>.db`               |
 | `backups/transfer/`               | Staging voor het downloaden en uploaden van back-ups; opgeruimd door de route die erin schrijft |
 | `models/`                         | Embedding-, diarisatie- en spraakmodellen op het apparaat                        |
+| `models_dev/`                     | Gecachte modelprijzen en contextvensters                                         |
+| `logs/`                           | Het roterende serverlogboek                                                         |
+| `claude-accounts/`                | Claude Code-logins, elk in een eigen map                                          |
+| `code-server/<workspaceId>/`      | Staat van de ingebouwde code-server-editor                                        |
+| `_agent_hooks/<workspaceId>/<agent>/` | Shell-hooks voor agents die de serverbeheerder met de hand schrijft. Zie [Agentconfiguratie](/nl-NL/handleiding/referentie/agentconfiguratie/#shell-hooks) |
+| `wip_rescues/`                    | Niet-gecommitte wijzigingen die zijn vastgelegd voordat de worktree van een gesprek werd verwijderd          |
+| `media_cache/`, `font_cache/`, `filter_lists/` | Caches die de server opnieuw ophaalt wanneer ze ontbreken                           |
 | `codemode/` | Een ontwikkelkopie van de codemodus-runner, geïnstalleerd door `scripts/natives/build_codemode.sh`; releasebundels bevatten hem in `bin/codemode/` |
 | `meetings/<meetingId>/`           | Bewaarde vergaderaudio                                                          |
 | `rigs/images/`                    | Geïmporteerde rig-schijfimages (het QEMU-desktopoppervlak)                       |

@@ -2,15 +2,10 @@
 title: Konfigurera Linear-integration
 description: Logga in på Linear, anslut arbetsytans Linear-automatisering och välj Linear som ärendeleverantör för nya ärenden.
 slug: sv-SE/handbok/how-to-guider/linear-integration
-sourceHash: 659da2b1cb60ad87223fb94f802f79ef5c61598b
+sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
 ---
 
-Linear har två identiteter i Control Center, och båda är inloggningar i
-webbläsaren: din, för det du gör, och arbetsytans Control Center-app, för det som
-agenter och pipelines gör. Ärenden, projekt, länkar, medarbetare, delegering och
-tilldelning fungerar alla mot Control Centers egen databas utan att någon extern
-tjänst krävs — se
-[Skapa och hantera ärenden](/sv-SE/handbok/how-to-guider/hantera-arenden/).
+Linear har två identiteter i Control Center, och båda är inloggningar i webbläsaren: din, för det du gör, och arbetsytans Control Center-app, för det som agenter och pipelines gör. Du behöver ingen av dem för ärenden som finns i Control Center själva; se [Skapa och hantera ärenden](/sv-SE/handbok/how-to-guider/hantera-arenden/).
 
 ## Förutsättningar
 
@@ -26,9 +21,7 @@ tjänst krävs — se
 1. Gå till **Inställningar → Arbetsyta → Integrationer** och leta upp kortet **Ärenden**
 2. Ställ in **Ärendeleverantör** på **Linear**
 
-Ärenden som du skapar från och med då stämplas med `provider: linear`. **Lokal**
-behåller ärendena i serverns egen databas och döljer Linear-raderna: det finns
-inget att autentisera mot.
+Ärenden du skapar från och med då är Linear-ärenden. **Lokal** behåller ärendena i serverns egen databas och döljer Linear-raderna. Jira och ClickUp visas men är ännu inte tillgängliga.
 
 ## Logga in på Linear
 
@@ -58,13 +51,11 @@ kommentarer visas som Control Center och inte som en person.
 Raden visar sedan ”Ansluten till _din Linear-arbetsyta_”. Bara administratörer i
 arbetsytan kan ansluta eller koppla från den.
 
-Ingen Linear-inloggningsuppgift läggs i en agents sandlåda: agenter skriver
-ärenden via Control Centers egna verktyg, som först frågar regeln **Skriv till
-ett externt ärendesystem**.
+Agenter skriver ärenden via Control Centers egna verktyg, som först frågar regeln **Skriv till ett externt ärendesystem**.
 
 ## Registrera din egen Linear-applikation
 
-Använd din egen applikation när du har valt **Använd mina egna appar**. Serverns egen applikation gäller bara då: med Control Center Connect eller en egen Connect sköter Connect alla spår, Linear inräknat, och serverns applikation och tjänst-API-nyckel förblir sparade men oanvända. En arbetsyta med egna appar ([nedan](#ge-en-arbetsyta-en-egen-linear-applikation)) använder i stället sin egen applikation, oavsett serverns läge.
+Använd din egen applikation när du valde **Använd mina egna appar**; under Connect förblir serverns applikation och tjänstens API-nyckel sparade men oanvända.
 
 1. Skapa en OAuth-applikation på
    [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
@@ -74,9 +65,7 @@ Använd din egen applikation när du har valt **Använd mina egna appar**. Serve
    `<server origin>/oauth/linear_app/callback`
 3. Klistra in **Klient-ID** i Linear-blocket
 
-Det finns ingen klienthemlighet: servern loggar in med PKCE. Linears
-uppdateringstoken går ut efter 30 dagar utan användning, så servern förnyar en
-gång om dagen varje Linear-inloggning som är äldre än 20 dagar.
+Det finns ingen klienthemlighet: servern loggar in med PKCE.
 
 Samma block tar emot en valfri **Tjänst-API-nyckel**. Det är serverns egen
 Linear-inloggningsuppgift för automatisering i arbetsytor som inte har anslutit
@@ -95,7 +84,7 @@ En arbetsyta kan logga in i Linear via en egen applikation i stället för serve
 
 Arbetsytans applikation besvarar sedan varje Linear-inloggning och automatiseringsbegäran i den här arbetsytan, oavsett hur servern loggar in personer. Den faller aldrig tillbaka på serverns applikation eller på Connect: tills ett klient-ID är satt är Linear av i den här arbetsytan, och kortet säger vad som saknas. Tjänst-API-nyckeln används bara här; utan den behövs **Anslut Linear för automatisering** för synken.
 
-**Använd mina egna appar** omfattar alla leverantörer på en gång: GitHub, Google Calendar och GIF-sökning kör också bara på arbetsytans egna appar, var och en inställd bredvid sin leverantör på samma sida. Byte av arbetsytans inloggningsappar, eller byte av arbetsytans klient-ID, loggar ut alla i den här arbetsytan från Linear och kopplar bort deras automatisering. De loggar in igen via den nya applikationen. De sparade fälten finns kvar när arbetsytan byter tillbaka till ett annat val, men används bara under **Använd mina egna appar**. Hemligheter är skrivskyddade: kortet visar bara om en sådan är sparad. Andra arbetsytor på servern påverkas inte.
+Byter du arbetsytans inloggningsappar, eller ändrar arbetsytans klient-id, loggas alla i den här arbetsytan ut från Linear och dess automatisering kopplas från. De loggar in igen via den nya applikationen.
 
 ## Felsökning
 
@@ -119,7 +108,6 @@ Control Center-server.
 
 - [Skapa och hantera ärenden](/sv-SE/handbok/how-to-guider/hantera-arenden/)
 - [Konfigurera GitHub-integration](/sv-SE/handbok/how-to-guider/github-integration/)
-- [Hantera API-nycklar](/sv-SE/handbok/how-to-guider/api-nycklar/)
 
 ## Relaterade koncept
 

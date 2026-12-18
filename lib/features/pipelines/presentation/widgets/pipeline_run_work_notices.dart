@@ -1,8 +1,8 @@
 import 'package:cc_domain/features/orchestration/domain/ports/orchestration_cap_raiser.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_budget_gate.dart';
 import 'package:cc_domain/features/pipelines/domain/services/step_label.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/goal_pursue_config.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/utils/money_format.dart';
 import 'package:control_center/features/dispatch/presentation/goal_text.dart';
@@ -81,7 +81,7 @@ class _GoalLink extends ConsumerWidget {
         .value
         ?.goal;
     final label = renderStepLabel(
-      run.templateSnapshot?.step(stepId)?.config.label,
+      run.pipelineSnapshot?.step(stepId)?.config.label,
       state: run.state,
       trigger: run.triggerPayload,
       fallback: stepId,

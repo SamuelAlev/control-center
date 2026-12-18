@@ -1,69 +1,116 @@
 ---
 title: Kroki potoku
-description: Dokumentacja referencyjna rodzajów kroków potoku, kluczy ciał kroków, ich konfiguracji oraz wyników kroków.
+description: Dokumentacja rodzajów kroków potoku, biblioteki węzłów, kluczy ciał kroków, ich konfiguracji i wyników kroków.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna/kroki-potoku
-sourceHash: 0d2876bc1ac359f4d2cfe94902bd5f924d19d5d5
+sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
 ---
 
 Krok potoku ma dwie niezależne osie:
 
 - **Rodzaj** (`StepKind`) — jak silnik _szereguje_ krok względem jego wyzwalaczy.
-- **Klucz ciała** (`BuiltInBodyKeys`) — które zarejestrowane domknięcie ciała _wykonuje_ pracę kroku.
+- **Klucz ciała** — które zarejestrowane ciało _wykonuje_ pracę kroku.
 
 ## Rodzaje kroków
 
-Zdefiniowane w `packages/cc_domain/lib/features/pipelines/domain/entities/step_kind.dart`.
-
 | Rodzaj     | Semantyka szeregowania                                                                                                                                                                                                                   |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `trigger`  | Obowiązkowy punkt wejścia — dokładnie jeden na szablon, zawsze pierwszy węzeł. Sam nie wykonuje żadnej pracy; to, co rozpoczyna uruchomienie (ręcznie / zdarzenie / harmonogram), jest śledzone osobno jako wiersze `PipelineTrigger`. Jego ciało to puste `pipeline.trigger`. |
-| `listen`   | Wyzwala się, gdy wszystkie kroki źródłowe (w `StepTrigger.sourceStepIds`) zakończą się.                                                                                                                                                  |
-| `join`     | Wyzwala się, gdy wszystkie kroki w `waitForStepIds` osiągną stan końcowy.                                                                                                                                                                |
-| `router`   | Rozgałęzianie warunkowe — ciało zwraca `StepResult.route(key)`, co uruchamia tylko tę dalszą krawędź, której `routeKey` się zgadza; niewybrane gałęzie są oznaczane jako pominięte.                                                      |
-| `forEach`  | Szeregowany jak `listen` (wyzwala się, gdy wszystkie `sourceStepIds` się zakończą). To zarejestrowane ciało `flow.forEach` iteruje; silnik nie tworzy po jednym kroku potomnym na element.                                               |
-| `terminal` | Wartownik harmonogramu bez ciała. Uruchomienie potoku kończy się, gdy zakończy się krok terminalny.                                                                                                                                       |
+| ---------- | -------------------- |
+| `trigger`  | Węzeł startowy, po jednym na wyzwalacz (ręczny, harmonogram, webhook lub zdarzenie). Nie wykonuje pracy; jego ciałem jest pusta operacja `pipeline.trigger`. Uruchomienie wchodzi w ten start, który pasuje do tego, co je rozpoczęło, i ignoruje połączenia pozostałych. |
+| `listen`   | Uruchamia się, gdy zakończą się wszystkie przychodzące kroki. Jeśli przychodzący krok zostanie pominięty albo router wybierze inną gałąź, ten krok również zostaje pominięty. Edytor nazywa to **Uruchom, gdy: zakończy się dowolny przychodzący krok**. |
+| `join`     | Uruchamia się, gdy każdy krok, na który czeka, osiągnie stan końcowy, także pominięty. Edytor nazywa to **Uruchom, gdy: zakończą się wszystkie przychodzące kroki**. |
+| `router`   | Rozgałęzianie warunkowe: ciało zwraca klucz trasy, uruchamia się tylko dalsza krawędź z tym kluczem, a pozostałe gałęzie są pomijane. |
+| `forEach`  | Szeregowany jak `listen`. To ciało `flow.forEach` iteruje; silnik nie tworzy po jednym kroku potomnym na element. |
+| `terminal` | Wartownik harmonogramu bez ciała. Uruchomienie potoku kończy się, gdy krok terminalny zostanie osiągnięty przez zakończoną gałąź. Edytor dodaje go i podłącza automatycznie. |
+
+## Biblioteka węzłów
+
+Pozycje w **Bibliotece węzłów** edytora, wraz z rodzajem i ciałem, jakie każda dodaje. Wyzwalacze mają własną sekcję **Wyzwalacze**; zobacz [Konfigurowanie wyzwalaczy potoku](/pl-PL/podrecznik/poradniki/wyzwalacze-potokow/).
+
+| Identyfikator palety     | Nazwa                         | Grupa        | Rodzaj   | Klucz ciała |
+| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
+| `bash.script`            | Skrypt Bash                   | Kod          | listen   | `pipeline.bashScript` |
+| `bash.clonePr`           | Klonuj gałąź PR               | Przegląd PR  | listen   | `pipeline.bashScript` (gotowy skrypt: `gh pr view`, a potem `gh repo clone` gałęzi head) |
+| `messaging.createSpace`  | Otwórz rozmowę                | Komunikacja  | listen   | `messaging.createSpace` |
+| `prReview.comment`       | Opublikuj komentarz do PR     | Przegląd PR  | listen   | `prReview.comment` |
+| `prompt.reviewer`        | Recenzent (prompt)            | Przegląd PR  | listen   | `conversation.promptAgent` (gotowy prompt recenzenta) |
+| `prompt.join`            | Konsolidacja (join)           | Agenci       | join     | `conversation.promptAgent` (gotowy prompt konsolidacji) |
+| `prompt.custom`          | Własny prompt                 | Agenci       | listen   | `conversation.promptAgent` |
+| `goal.pursue`            | Realizuj cel                  | Agenci       | listen   | `goal.pursue` |
+| `messaging.postSpace`    | Opublikuj w przestrzeni       | Komunikacja  | listen   | `messaging.postSpace` |
+| `pipeline.notify`        | Wyślij powiadomienie          | Komunikacja  | listen   | `pipeline.notify` |
+| `pipeline.condition`     | Warunek / przełącznik (router) | Przepływ i logika | router | `pipeline.condition` (gotowy przełącznik) |
+| `condition.fileExists`   | Jeśli plik istnieje (router)  | Przepływ i logika | router   | `pipeline.condition` (jeden predykat `fileExists`) |
+| `condition.anyOf`        | Którykolwiek plik istnieje (router OR) | Przepływ i logika | router | `pipeline.condition` (`fileExists` dla kilku ścieżek) |
+| `condition.allOf`        | Wszystkie warunki (router AND) | Przepływ i logika | router | `pipeline.condition` (`and` predykatów `fileExists`) |
+| `team.dispatch`          | Wysłanie do zespołu           | Agenci       | listen   | `team.dispatch` |
+| `human.gate`             | Bramka zatwierdzenia          | Przepływ i logika | listen | `human.gate` |
+| `flow.forEach`           | Dla każdego (map)             | Przepływ i logika | forEach | `flow.forEach` |
+| `flow.callPipeline`      | Wywołaj pod-potok             | Przepływ i logika | listen | `flow.callPipeline` |
+| `repos.cleanup`          | Posprzątaj drzewa robocze     | Przepływ i logika | listen | `repos.cleanup` |
+| `backup.workspace`       | Utwórz kopię zapasową obszaru roboczego | Przepływ i logika | listen | `backup.workspace` |
+| `backup.deleteOlderThan` | Usuń kopie starsze niż        | Przepływ i logika | listen | `backup.deleteOlderThan` |
+
+Dwa wpisy bash są ukryte na publicznym serwerze demonstracyjnym. Tylko administrator obszaru roboczego może zapisać potok z krokiem bash.
 
 ## Ciała kroków
 
-Zarejestrowane domknięcia ciał kluczowane stałymi w `BuiltInBodyKeys` (`packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart`). Jest ich 25 i wszystkie wymieniono poniżej. Konfiguracja jest odczytywana z `PipelineNodeConfig` kroku (patrz poniżej), o ile nie zaznaczono inaczej; „klucze stanu” są odczytywane ze stanu potoku / ładunku wyzwalacza w momencie wykonania.
-
-Krok, którego `bodyKey` nie jest zarejestrowany, generuje ostrzeżenie przy wczytywaniu szablonu i nigdy się nie wykonuje — nie powoduje jednak niepowodzenia uruchomienia. Kroki `trigger` i `terminal` są zwolnione z tego ostrzeżenia: wyzwalacz nadal wykonuje puste ciało `pipeline.trigger`, a krok `terminal` nie ma ciała.
+Zarejestrowanych ciał jest 34, wszystkie wymienione poniżej. Konfiguracja jest odczytywana z `PipelineNodeConfig` kroku (zobacz poniżej), chyba że zaznaczono inaczej; „klucze stanu” są odczytywane ze stanu potoku lub z ładunku wyzwalacza w czasie wykonania. Zapis potoku, którego krok wskazuje niezarejestrowane ciało, kończy się błędem `Step "<id>" uses unknown body "<key>".`
 
 ### `pipeline.trigger`
 
-Puste ciało obowiązkowego węzła `trigger` — kończy się natychmiast, aby silnik rozgałęził pracę do dalszych kroków nasłuchujących. Bez konfiguracji.
+Puste ciało węzła `trigger`: kończy się natychmiast, aby silnik rozdzielił pracę do nasłuchujących tego startu. Bez konfiguracji.
 
 ### `pipeline.bashScript`
 
 Krok powłoki bez agenta (`bash -c`). Symbole zastępcze `{{key}}` w skrypcie są podstawiane ze stanu i ładunku wyzwalacza wartościami escapowanymi dla powłoki.
 
-| Pole konfiguracji | Opis                                                          |
-| ----------------- | -------------------------------------------------------------- |
+| Pole konfiguracji   | Opis                                                          |
+| ------------ | ------------------------------------------------ |
 | `script`          | Polecenie powłoki do wykonania (wymagane)                       |
 | `outputKey`       | Klucz stanu, który przy kodzie wyjścia 0 otrzymuje przycięty stdout |
 
-Działa w sandboxie systemu operacyjnego hosta z cwd `<cc_root>/pipelines/<pipelineRunId>/` (wspólnym dla wszystkich kroków bash w danym uruchomieniu); na hoście bez sandboxa krok kończy się niepowodzeniem. Katalog danych serwera i plik `.env` są nieczytelne, git i `gh` nie widzą konfiguracji hosta, a `GH_TOKEN` / `GITHUB_TOKEN` zawierają token `read` dla jednego repozytorium tylko wtedy, gdy `repo_full_name` (stan lub ładunek wyzwalacza) wskazuje repozytorium GitHub połączone z obszarem roboczym. Utworzenie lub edycja szablonu z tym krokiem wymaga administratora obszaru roboczego. Zapisuje też `<stepId>_runDir` do stanu. Kod wyjścia inny niż zero powoduje niepowodzenie kroku z końcówką stderr.
+Działa w sandboxie systemu operacyjnego hosta z cwd `<cc_root>/pipelines/<pipelineRunId>/` (wspólnym dla wszystkich kroków bash w danym uruchomieniu); na hoście bez sandboxa krok kończy się niepowodzeniem. Katalog danych serwera i plik `.env` są nieczytelne, git i `gh` nie widzą konfiguracji hosta, a `GH_TOKEN` / `GITHUB_TOKEN` zawierają token `read` dla jednego repozytorium tylko wtedy, gdy `repo_full_name` (stan lub ładunek wyzwalacza) wskazuje repozytorium GitHub połączone z obszarem roboczym. Utworzenie lub edycja potoku z tym krokiem wymaga administratora obszaru roboczego. Zapisuje też `<stepId>_runDir` do stanu. Kod wyjścia inny niż zero powoduje niepowodzenie kroku z końcówką stderr.
+
+### `messaging.createSpace`
+
+Otwiera przestrzeń, w której pracują kroki agenta uruchomienia, i publikuje jej identyfikator pod `outputKey` (wbudowane kroki i paleta używają `pipeline_space_id`). Kroki agenta dołączają do pokoju i nigdy go nie otwierają, więc krok agenta bez pokoju kończy się niepowodzeniem już przy wysyłaniu.
+
+| Pole konfiguracji / dodatki | Opis |
+| ----------------------------- | ----------- |
+| `repoIds`                     | Repozytoria do wyciągnięcia, jako `<repoId>` lub `<repoId>@<branch>`; dozwolone są symbole zastępcze `{{key}}`. Pusta wartość oznacza brak |
+| `extras.allRepos`             | Wyciąga każde repozytorium obszaru roboczego |
+| `extras.agentIds`             | Agenci, z którymi otwiera się pokój |
+| `extras.spaceName`            | Nazwa pokoju (domyślnie: etykieta węzła); obsługuje `{{key}}` |
+| `extras.mode`                 | `chat`, `plan` lub `review` (domyślnie `review`): tryb stałej rozmowy pokoju i każdego strumienia, który krok tam otwiera bez podania własnego |
+| `extras.createConversation`   | Otwiera także nazwaną rozmowę (`extras.conversationTitle`), publikowaną jako `pipeline_conversation_id`. Domyślnie wyłączone |
+| `extras.awaitReady`           | Czeka na wyciągnięcie; następnie zapisuje `repo_local_path` (jedno repozytorium) i `space_repo_paths` |
+| `extras.readyTimeoutMs`       | Jak długo czekać na wyciągnięcie (domyślnie 180 sekund) |
+| `extras.pathOutputKey`        | Klucz stanu ścieżki wyciągnięcia zamiast `repo_local_path` |
+| `extras.spaceId`              | Ponownie użyj istniejącej przestrzeni zamiast otwierać nową |
+| `extras.pr`                   | Użyj przestrzeni własnej pull requestu, dla pull requestu wskazanego przez ładunek wyzwalacza |
+| `extras.hidden`               | Trzymaj pokój poza paskiem bocznym |
+
+Pole **Repozytoria do sklonowania** w edytorze traktuje puste zaznaczenie jako wszystkie repozytoria, podczas gdy ten krok nie wyciąga żadnego, dopóki nie ustawiono `extras.allRepos`. Zaznaczenie wszystkich repozytoriów bez wpisanej gałęzi także zapisuje puste zaznaczenie.
 
 ### `conversation.promptAgent`
 
-Ogólny węzeł promptu i wysyłki: renderuje prompt, wysyła agenta do rozmowy i wstrzymuje się do zakończenia uruchomienia. Ładunek `submit_output` agenta jest zbierany do stanu pod `outputKey`.
+Ogólny węzeł promptu i wysyłki: renderuje prompt, wysyła agenta do pokoju i wstrzymuje się do zakończenia uruchomienia. Ładunek `submit_output` agenta jest zbierany do stanu pod `outputKey`. Symbol zastępczy w prompcie, który nie daje żadnej wartości, powoduje niepowodzenie kroku i wymienia brakujące klucze.
 
-| Pole konfiguracji         | Opis                                                          |
-| ------------------------- | ------------------------------------------------------------- |
+| Pole konfiguracji   | Opis                                                          |
+| -------------------------- | ------------------------------------------------------------ |
 | `agentId`                 | UUID agenta z obszaru roboczego do wysłania (wymagany)         |
 | `prompt`                  | Tekst instrukcji; obsługuje podstawianie `{{key}}` (wymagany)  |
 | `outputKey`               | Klucz stanu dla zebranego wyniku                              |
 | `outputSchema`            | JSON Schema, który musi spełniać wynik                         |
 | `label`                   | Etykieta wyświetlana na kanwie                                |
-| `extras.spaceId`          | Istniejąca rozmowa, w której pracować (domyślnie: ukryta)      |
-| `extras.conversationTitle` | Nazwany strumień wewnątrz tej przestrzeni (opcjonalny)       |
-| `extras.mode`             | Odczytywany na węźle, który *otwiera* pokój (`messaging.createSpace`), a nie tutaj. Domyślnie `review`. |
+| `extras.spaceId`           | Pokój: `{{pipeline_space_id}}` dla własnego pokoju uruchomienia albo identyfikator istniejącej przestrzeni (wymagane) |
+| `extras.conversationTitle` | Nazwany strumień wewnątrz tego pokoju (opcjonalny; bez niego tura trafia do stałej rozmowy pokoju) |
+| `extras.mode`              | Tryb strumienia, który ten krok otwiera (`chat`, `plan` lub `review`). Bez niego: tryb pokoju we własnym pokoju uruchomienia, w przeciwnym razie `review` |
 
 ### `goal.pursue`
 
-Rozpoczyna trwały cel (zob. [Realizuj cel](/pl-PL/podrecznik/poradniki/realizuj-cel/)) i wstrzymuje się do jego zakończenia. Edytor pokazuje go jako **Pursue a goal**. Nie jest jednym z 25 wbudowanych kroków powyżej; rejestrowany obok nich.
+Rozpoczyna trwały cel (zob. [Realizuj cel](/pl-PL/podrecznik/poradniki/realizuj-cel/)) i wstrzymuje się do jego zakończenia. Edytor pokazuje go jako **Pursue a goal**.
 
-| Pole konfiguracji | Opis |
+| Pole konfiguracji   | Opis                                                          |
 | ---------------------- | ----------- |
 | `agentId` | Agent, który realizuje cel (wymagane) |
 | `prompt` | Cel; obsługuje podstawianie `{{key}}` (wymagane) |
@@ -90,19 +137,19 @@ Ciało routera — odczytuje `config.extras`, ocenia warunek i zwraca `StepResul
 
 - **Drzewo predykatów** (`extras.predicate`) — drzewo logiczne, które kieruje do `"true"` / `"false"`. Każdy węzeł to mapa z polem `type`:
   - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — true, gdy dowolna z wymienionych ścieżek istnieje na dysku; `negate` odwraca wynik; `recursive` przeszukuje także podkatalogi (pomijając `.git`, `node_modules`, `build`, `.dart_tool`). Ścieżki względne są rozwiązywane względem `state[baseKey]` (domyślnie `repo_local_path`), a w przeciwnym razie względem katalogu obszaru roboczego danego uruchomienia.
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — operatory `equals`, `notEquals`, `contains`, `exists`, `notExists`, `gt`, `lt`; odczytuje stan potoku, a nie system plików.
+  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — operatory `equals`, `notEquals`, `contains`, `exists`, `notExists`, `empty`, `notEmpty`, `gt`, `lt`; odczytuje stan potoku, a nie system plików.
   - `{"type": "and" | "or", "of": [<predicate>, ...]}` — grupy logiczne.
   - `{"type": "not", "of": <predicate>}` — negacja.
 - **Przełącznik** (`extras.switchKey`) — `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`; kieruje do pierwszego przypadku, który wartość stanu zawiera bez rozróżniania wielkości liter, a w przeciwnym razie do `default`.
 
-Krawędzie wychodzące z węzła niosą `routeKey`, który musi się zgadzać ze zwróconym kluczem.
+Krawędzie wychodzące z węzła niosą `routeKey`, który musi się zgadzać ze zwróconym kluczem. Wybrany klucz jest też zapisywany do stanu jako `<stepId>_route`.
 
 ### `prReview.comment`
 
 Zamieszcza skonsolidowane ustalenia lub własne `extras.message` kroku jako komentarz recenzji PR przez klienta GitHub PR.
 
 | Klucz                   | Odczytywany z     | Opis                                                               |
-| ----------------------- | ----------------- | ------------------------------------------------------------------ |
+| ------------------------- | --------------- | --------------------------------------------------- |
 | `repo_full_name`        | Payload wyzwalacza | `owner/repo` (wymagany)                                           |
 | `pr_number`             | Payload wyzwalacza | Numer PR — dodatnia liczba całkowita lub ciąg liczbowy (wymagany) |
 | `consolidated_findings` | Stan              | Treść komentarza, gdy krok nie ma `message`                        |
@@ -121,21 +168,34 @@ Zwraca `StepResult.terminal` z `comment_review_id` i `commented_at` w stanie.
 
 ### `messaging.postSpace`
 
-Wysyła wiadomość do przestrzeni komunikacyjnej przez `MessagingPort`.
+Publikuje wiadomość w przestrzeni komunikacyjnej.
 
-| Klucz stanu | Opis                                                   |
-| ----------- | ------------------------------------------------------ |
+| Klucz stanu  | Opis                          |
+| ----------- | ------------------------------------------------- |
 | `space_id`  | Przestrzeń docelowa (wymagana)                          |
 | `content`   | Treść wiadomości, odczytywana dosłownie ze stanu (wymagana) |
 
 Zapisuje `posted_space_id` i `posted_at` do stanu.
 
+### `pipeline.notify`
+
+Wysyła powiadomienie, gdy krok się uruchamia: do osoby, która rozpoczęła uruchomienie, albo do obszaru roboczego, gdy nikt tego nie zrobił (start zdarzeniem, harmonogramem lub webhookiem). Edytor pokazuje go jako **Wyślij powiadomienie**, z polami **Tytuł** i **Wiadomość**.
+
+| Pole konfiguracji / dodatki | Opis |
+| ----------------------- | ----------- |
+| `extras.title`          | Tytuł; obsługuje `{{key}}`. Gdy go brak, używa `label`, a potem „Potok ukończony” |
+| `extras.body`           | Wiadomość; obsługuje `{{key}}`. Gdy jej brak, używa `prompt` |
+| `extras.prTab`          | Otwiera tę zakładkę pull requestu wskazanego przez `repo_owner` / `repo_name` (lub `repo_full_name`) i `pr_number`, gdy uruchomienie go niesie |
+| `extras.includeSpaceId` | Łączy powiadomienie z `review_space_id` lub `space_id` ze stanu |
+
+Zapisuje `notified`, `title` i `body` do stanu. Uruchomienie próbne niczego nie wysyła.
+
 ### `team.dispatch`
 
 Wysyła cały zespół zamiast pojedynczego agenta, a następnie wstrzymuje się do zakończenia uruchomień członków.
 
-| Pole konfiguracji                          | Opis                                                                                              |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Pole konfiguracji   | Opis                                                          |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `teamId`                                   | Zespół z obszaru roboczego do wysłania (wymagany; wyklucza się z `agentId`)                        |
 | `prompt`                                   | Tekst celu; obsługuje podstawianie `{{key}}` (wymagany)                                           |
 | `dispatchMode`                             | `allParallel` (domyślnie — jedno zadanie na członka) lub `manager` (wysyła tylko lidera do koordynacji) |
@@ -144,24 +204,48 @@ Wysyła cały zespół zamiast pojedynczego agenta, a następnie wstrzymuje się
 
 ### `human.gate`
 
-Bramka zatwierdzenia. Wysyła agenta zatwierdzającego do rozmowy (tryb recenzji) z promptem bramki i kontraktem wyniku `{decision, reason}`, a następnie wstrzymuje się, aż zatwierdzający zgłosi wynik przez `submit_output`.
+Bramka zatwierdzenia. Wysyła agenta zatwierdzającego do pokoju z promptem bramki i kontraktem wyniku `{decision, reason}`, a następnie wstrzymuje się, aż zatwierdzający zgłosi wynik przez `submit_output`.
 
-| Pole konfiguracji          | Opis                                                                            |
-| -------------------------- | ------------------------------------------------------------------------------- |
+| Pole konfiguracji   | Opis                                                          |
+| --------------------------- | ------------------------------------------------------------------------------ |
 | `agentId`                  | Agent zatwierdzający (wymagany)                                                 |
 | `prompt`                   | Prompt bramki (opcjonalny; w razie braku używany jest domyślny)                 |
-| `outputKey`                | Klucz stanu dla zebranego ładunku `{decision, reason}`                          |
+| `outputKey`                 | Klucz stanu dla zebranego ładunku `{decision, reason}` (domyślnie `approval_decision`) |
 | `outputSchema`             | Domyślnie schemat zatwierdzenia (`decision`: `approved` / `rejected`, `reason`) |
 | `label`, `extras.spaceId` | Jak w `conversation.promptAgent`                                                 |
 
-Bramka jest rozwiązywana wyłącznie przez `submit_output`. `BuiltInBodyKeys.humanGate`, biblioteka typów węzłów oraz tekst promptu jednego z wbudowanych szablonów wymieniają narzędzia MCP `approve_step` i `reject_step`; **żadne z tych narzędzi nie istnieje** w żadnym pakiecie ani rejestrze.
+Router przełącznika dalej w przepływie może rozgałęziać na podstawie `decision`.
+
+### `flow.forEach`
+
+Mapowanie / fan-out po kolekcji ze stanu: renderuje prompt raz na element, a następnie wysyła agenta **raz** z tymi promptami połączonymi (separatory `---`) i wstrzymuje się do zakończenia tego uruchomienia. Pusta kolekcja kończy się natychmiast z pustą listą. To nie jest jedno równoległe wysłanie na element.
+
+| Pole konfiguracji   | Opis                                                          |
+| -------------------- | --------------------------------------------------------------- |
+| `agentId`            | Agent do wysłania na element (wymagany)                        |
+| `prompt`             | Prompt dla pojedynczego elementu; obsługuje podstawianie `{{key}}` (wymagany) |
+| `extras.iterableKey` | Klucz stanu przechowujący kolekcję (wymagany)                  |
+| `extras.itemKey`     | Klucz, do którego wiązany jest bieżący element w prompcie (domyślnie `item`) |
+| `outputKey`          | Klucz stanu dla zebranego wyniku (jedno wysłanie, nie lista)   |
+| `extras.spaceId` | Jak w `conversation.promptAgent` |
+
+### `flow.callPipeline`
+
+Uruchamia inny potok jako uruchomienie potomne. Krok wstrzymuje się, aż potomny osiągnie stan końcowy; następnie końcowy stan potomnego jest scalany pod `outputKey`. Nieudane lub anulowane uruchomienie potomne powoduje niepowodzenie kroku.
+
+| Pole konfiguracji   | Opis                                                          |
+| ------------------- | --------------------------------------------------------------- |
+| `extras.pipelineId` | Potok potomny do uruchomienia (wymagany; potok nie może wywołać samego siebie) |
+| `inputKeys`         | Klucze stanu kopiowane do ładunku wyzwalacza potomnego         |
+| `extras.inputs` | Dane wejściowe potomnego jako nazwa → szablon; samotne `{{key}}` przekazuje wartość bez zmian. Ma pierwszeństwo przed `inputKeys` o tej samej nazwie |
+| `outputKey` | Klucz stanu dla scalonego stanu końcowego potomnego (domyślnie w palecie `subflow_result`) |
 
 ### `repos.cleanup`
 
 Usuwa nieaktualne izolowane worktree; tryb wybiera na podstawie ładunku wyzwalacza. Respektuje flagę `dryRun` uruchomienia.
 
-| Klucz stanu                    | Opis                                                                                 |
-| ------------------------------ | ------------------------------------------------------------------------------------ |
+| Klucz stanu  | Opis                          |
+| ----------------------------- | ------------------------------------------------------------------------------------- |
 | `ticket_id`                    | Zwalnia worktree tego zgłoszenia                                                     |
 | `repo_full_name` + `pr_number` | Zwalnia efemeryczny worktree edytora PR                                              |
 | `space_id`                     | Usuwa worktree i folder tej rozmowy                                                  |
@@ -169,43 +253,37 @@ Usuwa nieaktualne izolowane worktree; tryb wybiera na podstawie ładunku wyzwala
 
 `outputKey` (opcjonalny) otrzymuje ciąg podsumowania.
 
-### `flow.forEach`
+### `backup.workspace`
 
-Mapowanie / fan-out po kolekcji ze stanu: renderuje prompt raz na element, a następnie wysyła agenta **raz** z tymi promptami połączonymi (separatory `---`) i wstrzymuje się do zakończenia tego uruchomienia. Pusta kolekcja kończy się natychmiast z pustą listą. To nie jest jedno równoległe wysłanie na element.
+Tworzy kopię zapasową bieżącego obszaru roboczego i zapisuje ścieżkę kopii pod `outputKey`. Kończy się niepowodzeniem na hoście bez kopii zapasowych obszaru roboczego.
 
-| Pole konfiguracji    | Opis                                                          |
-| -------------------- | ------------------------------------------------------------- |
-| `agentId`            | Agent do wysłania na element (wymagany)                        |
-| `prompt`             | Prompt dla pojedynczego elementu; obsługuje podstawianie `{{key}}` (wymagany) |
-| `extras.iterableKey` | Klucz stanu przechowujący kolekcję (wymagany)                  |
-| `extras.itemKey`     | Klucz, do którego wiązany jest bieżący element w prompcie (domyślnie `item`) |
-| `outputKey`          | Klucz stanu dla zebranego wyniku (jedno wysłanie, nie lista)   |
+### `backup.deleteOlderThan`
 
-### `flow.callPipeline`
-
-Uruchamia inny szablon potoku jako zagnieżdżony podkrok (podpotok działa jako uruchomienie potomne z ustawionym `parentPipelineRunId`). Krok wstrzymuje się, aż potomny osiągnie stan końcowy; następnie końcowy stan potomnego jest scalany pod `outputKey`.
-
-| Pole konfiguracji   | Opis                                                          |
-| ------------------- | ------------------------------------------------------------- |
-| `extras.templateId` | Szablon potomny do uruchomienia (wymagany; potok nie może wywołać samego siebie) |
-| `inputKeys`         | Klucze stanu kopiowane do ładunku wyzwalacza potomnego         |
-| `outputKey`         | Klucz stanu dla scalonego stanu końcowego potomnego            |
+Usuwa kopie zapasowe tego obszaru roboczego starsze niż `extras.retentionDays` (dodatnia liczba całkowita, domyślnie 30) i zapisuje, co usunął, pod `outputKey`. Nigdy nie dotyka kopii zapasowych innego obszaru roboczego.
 
 ### `code.index`
 
-Indeksowanie tree-sitter w tle: przechodzi repozytorium, wyodrębnia symbole/krawędzie w izolatach workerów i wprowadza je do grafu kodu obszaru roboczego. Strumieniuje postęp do wiersza uruchomienia kroku; obsługuje dry-run. Tree-sitter i jego gramatyki to wymagane natywne biblioteki — brakujący plik dylib oznacza, że serwer nigdy nie wystartował, a gramatyka, której nie da się rozwiązać w trakcie uruchomienia, powoduje niepowodzenie kroku, a nie jego pominięcie.
+Indeksowanie tree-sitter w tle: przechodzi przez repozytorium i wprowadza jego symbole oraz krawędzie do grafu kodu obszaru roboczego, przesyłając postęp do kroku. Gramatyka, której nie udało się załadować, powoduje niepowodzenie kroku.
 
-| Klucz stanu       | Opis                                  |
+| Klucz stanu  | Opis                          |
 | ----------------- | ------------------------------------- |
 | `repo_id`         | Repozytorium do zaindeksowania (wymagane) |
 | `repo_local_path` | Ścieżka lokalna checkoutu (wymagana)  |
+
+### `skills.analyze`
+
+Uruchamia skan łańcucha dostaw skilli dla zainstalowanych skilli obszaru roboczego i zapisuje każdy werdykt.
+
+### `meeting.inspect`
+
+Odczytuje, co pozostawiło nagranie spotkania, i zapisuje `meeting_has_audio`, `meeting_can_diarize` oraz `meeting_voice_profiles` do stanu dla routerów `meeting_summary`. Niczego nie zmienia.
 
 ### `meeting.diarize`
 
 Diaryzacja mówców w trybie offline. Odczytuje zachowane audio spotkania, grupuje je w mówców (`Person 1`, `Person 2`, …), zmienia etykiety segmentów transkryptu i nadpisuje stan `transcript`; emituje też `diarization_spans` dla równoległego kroku `meeting.updateTranscript`. Przepuszcza transkrypt bez zmian, gdy nie zachowano audio lub modele nie są zainstalowane.
 
 | Klucz stanu  | Opis                          |
-| ------------ | ----------------------------- |
+| ------------- | ----------------------------- |
 | `meeting_id` | Spotkanie do diaryzacji (wymagane) |
 
 ### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
@@ -214,21 +292,38 @@ Deterministyczne ciała utrwalania podsumowania spotkania. Każde odczytuje ze s
 
 ### Pozostałe wbudowane ciała
 
+Obsługują wbudowane potoki i wygenerowane orkiestracje.
+
 | Klucz ciała                        | Opis                                                                                                                                                                                     |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `meeting.identifySpeakers`         | Rozpoznawanie mówców między spotkaniami: dopasowuje zdiatryzowanych mówców do zapisanych profili głosu i automatycznie stosuje pewne dopasowania. Puste ciało bez profili/osadzeń.        |
 | `meeting.updateTranscript`         | Stosuje etykiety `Person N` z `diarization_spans` i scala fragmenty z poszczególnych okien w tury mówców, a następnie utrwala oczyszczony transkrypt. Puste ciało, gdy diaryzacja nic nie wygenerowała. |
 | `meeting.assemblePlayback`         | Składa zmiksowaną ścieżkę odtwarzania spotkania z zachowanych plików WAV poszczególnych kanałów. Puste ciało, gdy nie zachowano audio.                                                   |
 | `orchestration.markPhase`          | Na końcu DAG pracy zapisuje wartowniki niepowodzenia dla podzgłoszeń bez wyniku i przełącza orkiestrację na `synthesizing`.                                                             |
 | `orchestration.persistDeliverable` | Zapisuje wynik syntezy do zgłoszenia nadrzędnego, kończy je, publikuje produkt końcowy i oznacza orkiestrację jako `completed`.                                                          |
-| `orchestration.awaitApproval`      | Bramka częściowego zatwierdzenia: kończy się natychmiast, gdy klucz węzła kroku znajduje się w zatwierdzonym zbiorze orkiestracji; w przeciwnym razie wstrzymuje się, aż wznowi ją późniejsze zatwierdzenie. To jedyne ciało, które ustawia `extras.awaitApproval`, co zwalnia je z 24-godzinnego limitu czasu wstrzymanego kroku. |
-| `messaging.createSpace`            | Otwiera rozmowę, w której pracuje reszta szablonu, publikowaną pod `outputKey` kroku (wbudowane używają `pipeline_space_id`). Pusta lista `repoIds` nie tworzy żadnego checkoutu; `extras['allRepos']` tworzy checkouty wszystkich repozytoriów obszaru roboczego. `extras['createConversation']` (domyślnie wyłączone) otwiera dodatkowo nazwany strumień. Krok agenta DOŁĄCZA do pokoju i nigdy go nie otwiera, więc fan-out bez tego węzła zawodzi przy wysyłce — a podłączenie go raz sprawia, że cały fan-out współdzieli jeden checkout, zamiast tworzyć osobny dla każdego. |
-| `prReview.finalize`                | Ostatni krok szablonu recenzji PR: sortuje zgromadzone węzły recenzji do koszyków konsensusu i oblicza werdykt dla danego PR-a.                                                          |
-| `skills.analyze`                   | Uruchamia skan łańcucha dostaw skillów dla zainstalowanych skillów w obszarze roboczym i zapisuje każdy werdykt.                                                                        |
+| `orchestration.awaitApproval` | Bramka częściowego zatwierdzenia: kończy się natychmiast, gdy klucz węzła kroku znajduje się w zatwierdzonym zbiorze orkiestracji; w przeciwnym razie wstrzymuje się, aż wznowi ją późniejsze zatwierdzenie. Zwolniony z 24-godzinnego limitu czasu wstrzymanego kroku. |
+| `prReview.prepareContext` | Pierwszy krok recenzji PR: wczytuje `REVIEW.md` i reguły ścieżek, zawęża diff względem wcześniejszych przebiegów, uruchamia statyczne reguły diffu i decyduje, którzy wyspecjalizowani recenzenci działają. |
+| `prReview.coverage` | Wylicza, co pierwsi recenzenci przeczytali i znaleźli oraz które zmienione pliki nikt nie otworzył, i decyduje, czy uruchamia się przegląd luk. |
+| `prReview.collectDismissed` | Wylicza krytyczne i poważne ustalenia odrzucone w tym przebiegu i decyduje, czy uruchamia się druga kontrola. |
+| `prReview.collectFindings` | Wylicza wszystkie otwarte ustalenia w obszarze recenzji dla prowadzącego weryfikację. |
+| `prReview.finalize` | Ostatni krok potoku recenzji PR: sortuje zgromadzone węzły recenzji do koszyków konsensusu i oblicza werdykt dla danego PR-a. |
+
+## Statusy uruchomień i kroków
+
+| Status         | Znaczenie                                                                          |
+| ------------- | ------- |
+| **Oczekujące**   | Utworzone, jeszcze nie rozpoczęte                          |
+| **W kolejce** | Tylko uruchomienia: wstrzymane, ponieważ **Maks. równoległych uruchomień** potoku jest zajęte |
+| **W toku**   | Wykonywane                                         |
+| **Wstrzymane** | Czeka na agenta, osobę, cel lub uruchomienie potomne; w przypadku uruchomienia także wstrzymane na limicie kosztów orkiestracji |
+| **Ukończone** | Zakończone pomyślnie                             |
+| **Niepowodzenie**    | Zakończone błędem                               |
+| **Pominięte** | Tylko kroki: router wybrał inną gałąź, krok wcześniejszy został pominięty albo warunek `runWhen` nie został spełniony |
+| **Anulowane** | Zatrzymane przez osobę lub przez system |
 
 ## Wyniki kroków
 
-Ciało kroku zwraca `StepResult` (`packages/cc_domain/lib/features/pipelines/domain/entities/step_result.dart`). Wszystkie fabryki przyjmują opcjonalną mapę `mutatedState` scalaną ze stanem potoku, z wyjątkiem `failed`.
+Ciało kroku zwraca `StepResult`. Wszystkie fabryki przyjmują opcjonalną mapę `mutatedState` scalaną ze stanem potoku, z wyjątkiem `failed`.
 
 | Fabryka                     | Sygnatura                                                       | Opis                                                                      |
 | --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -243,15 +338,15 @@ Ciało kroku zwraca `StepResult` (`packages/cc_domain/lib/features/pipelines/dom
 
 Zachowanie ponawiania dla ciała węzła, które zawodzi (`PipelineNodeConfig.retryPolicy`; null wyłącza ponawianie).
 
-| Pole             | Typ      | Opis                                                                             |
-| ---------------- | -------- | -------------------------------------------------------------------------------- |
+| Pole             | Typ                     | Opis                                                                                                                                  |
+| ---------------- | -------- | ------------------------------------------------------------------------------ |
 | `maxAttempts`    | `int`    | Łączna liczba prób wraz z pierwszą (3 = 1 próba + 2 ponowienia); musi być ≥ 1     |
 | `backoff`        | `String` | `linear` lub `exponential` (domyślnie)                                           |
 | `initialDelayMs` | `int`    | Opóźnienie przed pierwszym ponowieniem w milisekundach; kolejne opóźnienia rosną zgodnie z `backoff` |
 
 ## PipelineNodeConfig
 
-Konfiguracja pojedynczego węzła przenoszona wewnątrz definicji kroku (`packages/cc_domain/lib/features/pipelines/domain/entities/pipeline_node_config.dart`). Ten kształt mają zarówno węzły wbudowane, jak i niestandardowe; każde ciało odczytuje tylko te pola, które go dotyczą.
+Konfiguracja pojedynczego węzła przenoszona wewnątrz definicji kroku. Ten kształt mają zarówno węzły wbudowane, jak i niestandardowe; każde ciało odczytuje tylko te pola, które go dotyczą.
 
 | Pole             | Typ                     | Opis                                                                                                                                  |
 | ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -259,7 +354,7 @@ Konfiguracja pojedynczego węzła przenoszona wewnątrz definicji kroku (`packag
 | `script`         | `String?`               | Treść skryptu bash z podstawianiem `{{key}}`                                                                                          |
 | `agentId`        | `String?`               | UUID agenta z obszaru roboczego do wysłania                                                                                           |
 | `inputKeys`      | `List<String>`          | Klucze stanu, które ten węzeł pobiera jako dane wejściowe                                                                             |
-| `repoIds`        | `List<String>`          | Repozytoria, które węzeł `messaging.createSpace` pobiera do checkoutu (`<repoId>` lub `<repoId>@<branch>`). Puste = żadne; `extras['allRepos']` = wszystkie repozytoria obszaru roboczego. Ignorowane w krokach agenta. |
+| `repoIds` | `List<String>` | Repozytoria, które węzeł `messaging.createSpace` pobiera do checkoutu. Zapisanie ich w kroku agenta jest odrzucane |
 | `outputKey`      | `String?`               | Klucz stanu, pod którym zapisywany jest wynik tego węzła                                                                               |
 | `label`          | `String?`               | Etykieta wyświetlana na kanwie (domyślnie identyfikator kroku)                                                                        |
 | `outputSchema`   | `Map<String, dynamic>?` | JSON Schema (podzbiór), który musi spełniać wartość wyniku                                                                            |
@@ -269,13 +364,20 @@ Konfiguracja pojedynczego węzła przenoszona wewnątrz definicji kroku (`packag
 | `timeoutMs`      | `int?`                  | Limit czasu zegarowego dla ciała węzła w milisekundach; null = brak limitu                                                           |
 | `teamId`         | `String?`               | Zespół do wysłania (węzły `team.dispatch`); wyklucza się z `agentId`                                                                   |
 | `dispatchMode`   | `String?`               | Tryb wykonania zespołu: `allParallel` lub `manager`                                                                                   |
-| `extras`         | `Map<String, dynamic>`  | Swobodna konfiguracja specyficzna dla ciała (np. `iterableKey`, `templateId`, drzewa warunków)                                        |
+| `extras` | `Map<String, dynamic>` | Swobodna konfiguracja specyficzna dla ciała (np. `iterableKey`, `pipelineId`, drzewa warunków) |
 
-Wyprowadzone akcesory: `spaceId` (`extras['spaceId']` — istniejąca rozmowa, w której pracować), `createsConversation` (`extras['createConversation']`), `conversationTitle` (`extras['conversationTitle']`), `modeName` (`extras['mode']` — `chat` / `review` / `plan`, odczytywany na węźle otwierającym przestrzeń) oraz `runWhen` (`extras['runWhen']` — pomija węzeł, gdy warunek nie jest spełniony).
+Dodatkowe ustawienia, które honoruje każde ciało:
+
+| Klucz | Opis |
+| ---------------------- | ----------- |
+| `extras.runWhen` | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`. Krok uruchamia się tylko wtedy, gdy wartość klucza znajduje się w `in` (`null` na liście pasuje do brakującego klucza); w przeciwnym razie zostaje zapisany jako pominięty, z `skippedOutput` zapisanym pod `outputKey` i `skippedReason` pokazanym przy uruchomieniu |
+| `extras.failedOutput` | Przy `continueOnFail` tekst pozostawiany pod `outputKey`, gdy krok się nie powiedzie, zamiast `{failed: true, error: …}` |
+| `extras.idempotent` | `false` oznacza krok, którego skutku ubocznego nie wolno powtórzyć: jeśli serwer zatrzymał się podczas jego działania, uruchomienie kończy się niepowodzeniem zamiast ponownego uruchomienia kroku |
 
 ## Zobacz także
 
 - [Potoki](/pl-PL/podrecznik/koncepcje/potoki/)
-- [Utwórz szablon potoku](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
+- [Utwórz potok](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
 - [Skonfiguruj wyzwalacze potoków](/pl-PL/podrecznik/poradniki/wyzwalacze-potokow/)
 - [Uruchom potok ręcznie](/pl-PL/podrecznik/poradniki/uruchamianie-potoku/)
+- [Zdarzenia domenowe](/pl-PL/podrecznik/dokumentacja-referencyjna/zdarzenia-domenowe/): zdarzenia wyzwalające i zmienne, które wysyłają

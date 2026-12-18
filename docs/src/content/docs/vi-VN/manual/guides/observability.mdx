@@ -1,0 +1,54 @@
+---
+title: Xem Quan sát
+description: Xem các agent dùng bao nhiêu token, chúng tốn bao nhiêu chi phí, điều gì đang chạy ngay lúc này, chúng làm việc tốt đến đâu và các script của chúng đã làm gì.
+slug: vi-VN/so-tay/huong-dan-thuc-hanh/quan-sat
+sourceHash: b961468161b1bf7283db7bbfcc1db20845463d42
+---
+
+Mở **Quan sát** từ chân thanh bên. Trang hiển thị không gian làm việc bạn đang ở, đọc từ 2.000 lần chạy agent mới nhất trên máy chủ: trên một máy chủ bận, các lần chạy cũ hơn của một không gian làm việc ít hoạt động sẽ không được tính.
+
+## Mức dùng: bao nhiêu, và đều đặn ra sao
+
+Dải ở đầu trang hiển thị tổng số token, ngày bận rộn nhất, lần chạy đơn dài nhất, và chuỗi ngày hoạt động hiện tại cùng dài nhất. **Hoạt động token** là lịch của năm vừa qua; chuyển giữa **Theo ngày**, **Theo tuần** và **Tích lũy**.
+
+Trong **Khoảng thời gian**, chọn **7 ngày qua** hoặc **30 ngày qua** để xem **Xu hướng token theo ngày** theo từng mô hình và phần chia **Mức dùng mô hình**.
+
+## Thông tin chi tiết: đã tốn bao nhiêu và vì sao
+
+1. Chọn một khoảng: **24 giờ qua**, **7 ngày qua**, **30 ngày qua** hoặc **Mọi lúc**.
+2. Thu hẹp bằng **Thêm bộ lọc** theo **Agent**, **Mô hình**, **Trạng thái** hoặc **Vai trò**.
+
+Tổng, biểu đồ và bảng đều theo khoảng thời gian và bộ lọc. [Quản lý chi phí](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/#quan-sát) giải thích các tổng, bảng agent và danh sách lần chạy. Bên cạnh đó, **Chi phí theo vai trò** chia chi tiêu giữa agent chính, subagent và advisor; **Mô hình token (5 trục)** chia token thành đầu vào, đầu ra, suy luận, đọc từ bộ nhớ đệm và ghi vào bộ nhớ đệm; còn **Theo mô hình** hiển thị token và chi phí cho từng mô hình.
+
+Ở cuối trang, các tín hiệu bực bội (la hét, chửi thề, lặp lại, đổ lỗi và các tín hiệu khác) được đếm trong tin nhắn của mọi người trong không gian làm việc, cùng các cuộc trò chuyện có nhiều tín hiệu nhất. Chúng được tính trên thiết bị của bạn và không có gì được gửi đi đâu cả.
+
+## Trực tiếp: điều gì đang chạy ngay bây giờ
+
+- **Agent** liệt kê mọi agent cùng việc nó đang làm. Chọn một agent để xem bản ghi trực tiếp và **Dừng agent**. Xem [Chạy agent song song](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/#theo-dõi-chúng-chạy).
+- **Giới hạn đã cấu hình** so sánh mức dùng với các trần bạn đặt bằng **Thêm giới hạn** (nhà cung cấp, cửa sổ 5 giờ, theo ngày hoặc theo tuần, và token, yêu cầu hoặc chi phí). **Cửa sổ mức dùng** hiển thị các cửa sổ tương tự nhưng không có trần.
+- **Worker** và **Công việc** hiển thị đội worker. Xem [Chạy một fleet worker](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-worker-doi-may/#bước-4-kiểm-tra-bảng-fleet).
+
+Các giới hạn và thẻ mục tiêu trên tab này (**Đặt mục tiêu**, một mục tiêu có ngân sách token) chỉ được giữ trên thiết bị này và không dừng gì cả. Để cấp cho agent một ngân sách mà chúng phải tuân theo, hãy dùng [`/goal`](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/) hoặc các trần trong [Quản lý chi phí](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/#giới-hạn-một-lượt-chạy-tự-chủ).
+
+## Chất lượng: agent làm việc tốt đến đâu
+
+- **Đánh giá kỹ năng** liệt kê các chiến dịch kỹ năng; xem [Cài đặt và quản lý kỹ năng](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-skill/).
+- Điểm chuẩn chấm điểm các lần chạy gần đây của không gian làm việc: một lần chạy đã hoàn tất thì đạt, một lần thất bại thì không đạt. Nó hiển thị tỷ lệ thành công, lỗi, chi tiêu và **Chi phí / tác vụ**, các **Lần thử**, và một **Báo cáo** mà bạn có thể **Sao chép markdown**.
+- Các bộ đánh giá được liệt kê cùng các lần chạy gần đây của chúng.
+
+Những gì các chiến dịch và bộ đánh giá đo lường được nêu trong [Đánh giá và chất lượng](/vi-VN/so-tay/khai-niem/danh-gia-va-chat-luong/).
+
+## Thực thi code: các script đã làm gì
+
+**Thực thi code**, ở góc trên bên phải trang, liệt kê mọi script [chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/) mà agent đã chạy trong không gian làm việc, mới nhất trước. Lọc theo **Kết quả**. Từ một bản ghi, **Tập lệnh trong lần chạy này** và **Tập lệnh của agent này** thu hẹp danh sách; **Hiện tất cả** xóa bộ lọc. Một bản ghi chứa gì được nêu trong [Bản ghi](/vi-VN/so-tay/khai-niem/che-do-code/#bản-ghi).
+
+## Hướng dẫn liên quan
+
+- [Quản lý chi phí](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/)
+- [Chẩn đoán một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chan-doan-agent/)
+- [Chạy agent song song](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/)
+
+## Khái niệm liên quan
+
+- [Đánh giá và chất lượng](/vi-VN/so-tay/khai-niem/danh-gia-va-chat-luong/)
+- [Chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/)

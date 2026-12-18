@@ -2,7 +2,7 @@
 title: Hurtigstart
 description: Installer Control Center, konfigurer én agent og se den jobbe mot repoet ditt.
 slug: nb-NO/handbok/hurtigstart
-sourceHash: 37fbb567fbd28ec3a5d85ee2790d86239cca2b4c
+sourceHash: 910aa01b74e06022434e3f964791e0d525846656
 ---
 
 Dette er den korteste komplette veien fra ingenting til en agent som kjører mot din egen kode. Følg den i rekkefølge; hvert steg bygger på det forrige.
@@ -13,55 +13,39 @@ Du trenger Git, en GitHub-konto og enten en konto hos en modellleverandør (Anth
 
 Installer Control Center som beskrevet i [Installer](/nb-NO/handbok/installer/), og åpne det.
 
-Ved første oppstart viser skrivebordsappen **Velkommen til Control Center**. Velg **Kjør i denne appen**. Control Center starter en headless `cc_server` på denne maskinen, som eier dataene dine og gjør alt arbeidet. Du ser den aldri; i stedet åpnes onboarding-skjermen.
+Ved første oppstart viser skrivebordsappen **Velkommen til Control Center**. Velg **Kjør i denne appen**. Control Center starter en egen server på denne maskinen; panelet **Serveraktivitet** viser fremdriften, og deretter åpnes onboarding.
 
 :::note[Vil du helst ikke installere noe?]
-Den samme appen kjører i nettleseren på [app.usectrl.dev](https://app.usectrl.dev) med de
-samme funksjonene. En nettleserfane kan imidlertid ikke være vert for serveren, så du må
-stille med en selv – kjør `cc_server` lokalt og koble til `ws://localhost:9030`, eller pek
-den mot en server på en annen maskin. Denne hurtigstarten tar skrivebordsveien fordi den
-ikke krever noe serveroppsett; se [Installer](/nb-NO/handbok/installer/#bruk-den-i-nettleseren) for nettleseralternativet.
+Den samme appen kjører i nettleseren på [app.usectrl.dev](https://app.usectrl.dev), men en nettleserfane kan ikke være vert for serveren, så du må kjøre en selv. Se [Installer](/nb-NO/handbok/installer/#bruk-den-i-nettleseren) for nettleserveien.
 :::
 
 ## Steg 2: Gå gjennom onboarding
 
-Onboarding kjører stegene sine i rekkefølge – du kan ikke hoppe over noe. Det første vises bare for servereieren, og på et skrivebord som kjører sin egen server, er det deg.
+Onboarding kjører stegene sine i rekkefølge. På et skrivebord som kjører sin egen server er du serverens eier, så du ser dem alle:
 
-1. **Pålogging** (bare servereier): velg hvordan denne serveren logger inn folk på GitHub, Google Calendar og Linear – **Bruk appene til Control Center**, **Bruk mine egne apper** eller **Bruk en egen Connect-server**. Med egne apper setter **Opprett min GitHub-app** opp GitHub i ett steg. Du kan endre dette senere under **Innstillinger → Server → Enkel pålogging**.
-2. **Koble til**: logg inn på GitHub, eller lim inn et GitLab- eller Bitbucket-token. Påloggingsinformasjonen lagres på serveren, knyttet til kontoen din.
-3. **Arbeidsområde** (bare servereier): gi det første arbeidsområdet ditt et navn og velg eventuelt en logo. Andre venter på **Du er ikke i et arbeidsområde ennå** til eieren oppretter ett for dem, eller en administrator for arbeidsområdet inviterer dem. Når du oppretter det, seedes seks agenter – en CEO pluss `qa`, `architect`, `engineer`, `librarian` og `content-synthesizer` – sammen med de innebygde pipeline-malene.
-4. **Sandkasse**: registrerer et sandkassevalg. Uansett hva du velger, kan du fortsette.
-5. **Adapter**: velg hvilken adapter og modell agentene skal bruke som standard. Velg **Control Center (built-in)**, og bruk deretter leverandørvelgeren som dukker opp, til å logge inn hos en modellleverandør – modellisten forblir tom til en leverandør er koblet til. Når du fullfører dette steget, festes også adapteren og modellen til arbeidsområdets CEO-agent.
-6. **Stemme (valgfritt)**: installer en talemodell på enheten for diktering, eller hopp over det.
+1. **Deg**: velg brukernavnet ditt.
+2. **Pålogging**: velg hvordan denne serveren logger inn folk på GitHub, Google Calendar og Linear: **Bruk appene til Control Center**, **Bruk mine egne apper** eller **Bruk en egen Connect-server**. Med egne apper setter **Opprett min GitHub-app** opp GitHub i ett steg. Du kan endre dette senere under **Innstillinger → Server → Enkel pålogging**.
+3. **Koble til**: logg inn på GitHub, eller lim inn et GitLab- eller Bitbucket-token.
+4. **Arbeidsområde**: gi det første arbeidsområdet ditt et navn og velg eventuelt en logo. Å opprette det oppretter seks agenter: en CEO pluss `qa`, `architect`, `engineer`, `librarian` og `content-synthesizer`, og de innebygde pipelinene.
+5. **Sandkasse**: registrerer et sandkassevalg. Begge valg lar deg fortsette.
+6. **Adapter**: velg adapteren og modellen agentene skal bruke som standard. Velg **Control Center (built-in)**, og bruk deretter leverandørvelgeren som dukker opp for å logge inn hos en modellleverandør; modellisten forblir tom til en er koblet til. Valget ditt settes på hver agent som opprettes.
+7. **Stemme (valgfritt)**: installer en talemodell på enheten for diktering, eller hopp over det.
 
 Deretter åpner Control Center innboksen for arbeidsområdet.
 
-:::note[Hva som avgrenser en agentkjøring]
-Agentkommandoer pakkes inn i vertens OS-egne sandkasse når en slik finnes – Seatbelt på macOS, bubblewrap på Linux. Windows har ingen backend. På en vert uten en slik starter bare servereierens agentkjøringer, og de avgrenses bare av de andre lagene: samtalens eget worktre (`git worktree` på Windows; copy-on-write der `rift` er tilgjengelig), påloggingsinformasjon som formidles per kjøring og trekkes tilbake ved nedriving, og tillatelsesreglene for handlinger. Alle andres kjøringer avvises til eieren installerer sandkassen eller slår av sandkassing for alle. Se [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/).
+:::note[Hva begrenser en agentkjøring]
+Agentkommandoer kjører i vertens sandkasse for operativsystemet der en finnes. Hver samtale jobber i sin egen kopi av repoene dine. Se [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/) for hva hver plattform støtter.
 :::
 
 ## Steg 3: Legg til en repo
 
 Gå til **Innstillinger → Arbeidsområde → Arkiv** og klikk **Legg til arkiv**.
 
-I dialogen blar du gjennom mappene på maskinen som kjører serveren, ikke på klienten din, og den holder seg innenfor røttene serveren er konfigurert til å eksponere (hjemmekatalogen til brukeren dens som standard). Bare git-utsjekkinger får en avmerkingsboks. Merk av din og registrer den.
+Dialogen blar gjennom mappene på maskinen som kjører serveren, og starter i brukerens hjemmekatalog. Kryss av for utsjekkingen din og registrer den. Det må være en git-utsjekking der `origin`-remoten peker til github.com, gitlab.com eller bitbucket.org.
 
-En utsjekking godtas bare hvis den ligger inne i et git-worktre, har en `origin`-remote og den remoten peker på en støttet forge – github.com, gitlab.com eller bitbucket.org. Alt annet avvises med begrunnelsen.
+## Steg 4: Sjekk agentens adapter og modell
 
-Repoer er knyttet til arbeidsområdet: å registrere en utsjekking her plasserer den i _dette_ arbeidsområdet. Det finnes ikke noe eget koblingstrinn.
-
-## Steg 4: Gi en agent en adapter og en modell
-
-Gå til **Innstillinger → Arbeidsområde → Agenter**. Velg `engineer`-agenten i agentlisten.
-
-På fanen **Innstillinger** angir du:
-
-- **Adapter**: `Control Center (built-in)`
-- **Modell**: velg en fra leverandøren du koblet til under onboarding
-
-Trykk **Lagre endringer**.
-
-Dette steget er i praksis ikke valgfritt. Adaptertrinnet i onboardingen setter adapteren og modellen på hver agent som fantes på det tidspunktet; et arbeidsområde som opprettes senere, seedes med alle seks usatt. En agent uten adapter faller tilbake til **Control Center (built-in)** med Anthropics standardmodell, og kjører derfor bare hvis du har koblet til en Anthropic-konto – og på en modell du ikke har valgt, hvis du har det.
+Gå til **Innstillinger → Arbeidsområde → Agenter** og velg agenten `engineer`. På fanen **Innstillinger** kontrollerer du at **Adapter** og **Modell** viser det du valgte i onboarding. Agenter i et arbeidsområde du oppretter senere, starter uten dem: sett begge her og trykk **Lagre endringer**.
 
 ## Steg 5: Send en oppgave til agenten
 
@@ -69,7 +53,7 @@ Dette steget er i praksis ikke valgfritt. Adaptertrinnet i onboardingen setter a
 2. Gi området et navn, legg til `engineer`-agenten under **Legg til agenter**, og opprett det.
 3. Skriv en konkret, liten oppgave mot repoet du registrerte, og trykk Enter.
 
-Control Center oppretter et copy-on-write-worktre av arbeidsområdets repoer for denne samtalen, setter sammen en prompt fra agentens rolle, persona, skills og områdets kontekst, og sender ut kjøringen. Kildeutsjekkingen din blir aldri rørt.
+Control Center gir denne samtalen sin egen kopi av arbeidsområdets repoer og sender ut kjøringen. Kildeutsjekkingen din blir aldri rørt.
 
 ## Steg 6: Se den jobbe
 
@@ -79,7 +63,7 @@ Du skal se følgende, i denne rekkefølgen:
 - Agentens resonnering, verktøykall og tekst strømmer inn i transkripsjonen
 - Send-knappen kommer tilbake når kjøringen er ferdig
 
-Åpne deretter **Innstillinger → Arbeidsområde → Agenter**, velg agenten og sjekk fanen **Logger**: én kjøringsrad, med status, varighet, start- og sluttidspunkt og adapteren den kjørte på.
+Åpne deretter **Innstillinger → Arbeidsområde → Agenter**, velg agenten og sjekk fanen **Logger**: én kjøringsrad, med status, varighet og adapteren den kjørte på.
 
 Det er løkken. Alt annet i Control Center – pull request-gjennomgang, pipelines, saker, møter, Slack – henger på den.
 

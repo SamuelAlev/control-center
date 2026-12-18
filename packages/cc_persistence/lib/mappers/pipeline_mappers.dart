@@ -1,213 +1,177 @@
 import 'dart:convert';
 
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
-import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
-import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_attempt.dart';
-import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
-import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_attempt.dart';
-import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
-import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
-import 'package:cc_persistence/database/daos/pipeline_dao.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_input.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/step_trigger.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:drift/drift.dart';
 
-/// Converts a domain [PipelineRun] to a Drift companion for insert. The
-/// template graph is not part of it: see [pipelineRunSnapshotJson].
-PipelineRunsTableCompanion pipelineRunToCompanion(PipelineRun run) {
-  return PipelineRunsTableCompanion(
-    id: Value(run.id),
-    templateId: Value(run.templateId),
-    workspaceId: Value(run.workspaceId),
-    status: Value(run.status.toStorageString()),
-    stateJson: Value(jsonEncode(run.state)),
-    triggerEventType: Value(run.triggerEventType),
-    triggerPayloadJson: run.triggerPayload != null
-        ? Value(jsonEncode(run.triggerPayload))
-        : const Value.absent(),
-    dedupKey: Value(run.dedupKey),
-    startedAt: Value(run.startedAt),
-    attemptStartedAt: Value(run.attemptStartedAt),
-    attemptCount: Value(run.attemptCount),
-    attemptHistory: Value(
-      jsonEncode([for (final a in run.priorAttempts) a.toJson()]),
-    ),
-    finishedAt: Value(run.finishedAt),
-    activeMs: Value(run.activeMs),
-    lastResumedAt: Value(run.lastResumedAt),
-    errorMessage: Value(run.errorMessage),
-    errorStackTrace: Value(run.errorStackTrace),
-    parentPipelineRunId: Value(run.parentPipelineRunId),
-    parentStepId: Value(run.parentStepId),
-    templateVersion: Value(run.templateVersion),
-    totalCostMicros: Value(run.totalCostMicros),
-    totalTokens: Value(run.totalTokens),
-    dryRun: Value(run.dryRun),
-    isProjection: Value(run.isProjection),
-  );
-}
-
-/// The `pipeline_run_snapshots` value for [run]: its pinned graph, encoded,
-/// or null when it has none.
-String? pipelineRunSnapshotJson(PipelineRun run) {
-  final snapshot = run.templateSnapshot;
-  return snapshot == null ? null : jsonEncode(snapshot.toJson());
-}
-
-/// Converts a domain [PipelineRun] to a Drift companion for UPDATE.
+/// Decodes a Drift pipeline row into a [PipelineDefinition].
 ///
-/// Identical to [pipelineRunToCompanion] except that the columns a caller's
-/// snapshot must never speak for are left absent, so an update writes nothing
-/// to them:
-///
-/// * `state_json` — merged by `PipelineDao.updateRunState` under the engine's
-///   per-run state lock, from branches a terminal transition never saw.
-/// * `is_projection` — fixed by the reporter that inserted the row.
-/// * `total_cost_micros` / `total_tokens` — accumulated by
-///   `PipelineDao.incrementRunCost` as each dispatched agent finishes, which is
-///   the same instant the run completes.
-///
-/// Writing them from an in-memory [PipelineRun] is a lost update: the value
-/// being written was read before the other writer's, and the row ends up
-/// holding the older one.
-PipelineRunsTableCompanion pipelineRunToUpdateCompanion(PipelineRun run) {
-  final full = pipelineRunToCompanion(run);
-  return full.copyWith(
-    stateJson: const Value.absent(),
-    isProjection: const Value.absent(),
-    totalCostMicros: const Value.absent(),
-    totalTokens: const Value.absent(),
-  );
-}
+/// `nodesJson` carries the node list including kind, body key, position,
+/// per-node config and (for join nodes) `waitForStepIds`. `edgesJson`
+/// carries the `{from, to}` pairs; these are reattached as
+/// [StepTrigger.sourceStepIds] on the target step.
+PipelineDefinition pipelineDefinitionFromRow(PipelinesTableData row) {
+  final nodesRaw = jsonDecode(row.nodesJson) as List<dynamic>;
+  final edgesRaw = jsonDecode(row.edgesJson) as List<dynamic>;
+  final inputsRaw = jsonDecode(row.inputsJson) as List<dynamic>;
 
-/// Converts a run read with its snapshot row to a full domain [PipelineRun].
-PipelineRun pipelineRunFromRowWithSnapshot(PipelineRunWithSnapshot row) =>
-    pipelineRunFromRow(row.run, row.snapshot?.templateSnapshotJson);
+  final triggerIds = <String>{};
+  for (final raw in nodesRaw) {
+    final node = raw as Map<String, dynamic>;
+    if (_kindFromString(node['kind'] as String) == StepKind.trigger) {
+      triggerIds.add(node['stepId'] as String);
+    }
+  }
 
-/// Converts a Drift row to a domain [PipelineRun], with the pinned graph
-/// decoded from [templateSnapshotJson] when the read joined it. A list row
-/// has none, and its [PipelineRun.templateSnapshot] is null.
-PipelineRun pipelineRunFromRow(
-  PipelineRunsTableData row, [
-  String? templateSnapshotJson,
-]) {
-  final state = row.stateJson.isNotEmpty
-      ? jsonDecode(row.stateJson) as Map<String, dynamic>
-      : <String, dynamic>{};
-  final triggerPayload = row.triggerPayloadJson != null
-      ? jsonDecode(row.triggerPayloadJson!) as Map<String, dynamic>
-      : null;
+  // Group edges by target so we can assemble StepTrigger lists. An edge may
+  // carry an optional `routeKey` (router branch label); such edges become
+  // their own conditional [StepTrigger] rather than being merged. Edges that
+  // leave a trigger node also stay unmerged: two starts into one body are
+  // alternative paths (OR), not an AND join.
+  final unconditionalSources = <String, List<String>>{};
+  final separateEdges = <String, List<StepTrigger>>{};
+  for (final edge in edgesRaw) {
+    final from = (edge as Map<String, dynamic>)['from'] as String;
+    final to = edge['to'] as String;
+    final routeKey = edge['routeKey'] as String?;
+    if (routeKey == null && !triggerIds.contains(from)) {
+      unconditionalSources.putIfAbsent(to, () => []).add(from);
+    } else {
+      separateEdges
+          .putIfAbsent(to, () => [])
+          .add(StepTrigger(sourceStepIds: [from], routeKey: routeKey));
+    }
+  }
 
-  return PipelineRun(
-    id: row.id,
-    templateId: row.templateId,
+  final steps = <PipelineStepDefinition>[];
+  for (final raw in nodesRaw) {
+    final node = raw as Map<String, dynamic>;
+    final stepId = node['stepId'] as String;
+    final kind = _kindFromString(node['kind'] as String);
+    final waitForStepIds =
+        (node['waitForStepIds'] as List?)?.cast<String>() ?? const <String>[];
+    final sources = unconditionalSources[stepId] ?? const <String>[];
+    final triggers = <StepTrigger>[
+      if (sources.isNotEmpty) StepTrigger(sourceStepIds: sources),
+      ...?separateEdges[stepId],
+    ];
+
+    steps.add(
+      PipelineStepDefinition(
+        id: stepId,
+        kind: kind,
+        bodyKey: node['bodyKey'] as String,
+        triggers: triggers,
+        waitForStepIds: kind == StepKind.join ? waitForStepIds : const [],
+        config: node['config'] is Map<String, dynamic>
+            ? PipelineNodeConfig.fromJson(
+                node['config'] as Map<String, dynamic>,
+              )
+            : PipelineNodeConfig.empty,
+        x: (node['x'] as num?)?.toDouble(),
+        y: (node['y'] as num?)?.toDouble(),
+      ),
+    );
+  }
+
+  final inputs = inputsRaw
+      .map(
+        (raw) => PipelineInput.fromJson((raw as Map).cast<String, dynamic>()),
+      )
+      .toList();
+
+  return PipelineDefinition(
+    pipelineId: row.id,
     workspaceId: row.workspaceId,
-    status: PipelineRunStatus.fromString(row.status),
-    state: state,
-    triggerEventType: row.triggerEventType,
-    triggerPayload: triggerPayload,
-    dedupKey: row.dedupKey,
-    startedAt: row.startedAt,
-    attemptStartedAt: row.attemptStartedAt,
-    attemptCount: row.attemptCount,
-    priorAttempts: _runAttemptHistoryFromJson(row.attemptHistory),
-    finishedAt: row.finishedAt,
-    activeMs: row.activeMs,
-    lastResumedAt: row.lastResumedAt,
-    errorMessage: row.errorMessage,
-    errorStackTrace: row.errorStackTrace,
-    parentPipelineRunId: row.parentPipelineRunId,
-    parentStepId: row.parentStepId,
-    templateVersion: row.templateVersion,
-    templateSnapshot: _snapshotFromJson(templateSnapshotJson),
-    totalCostMicros: row.totalCostMicros,
-    totalTokens: row.totalTokens,
-    dryRun: row.dryRun,
-    isProjection: row.isProjection,
+    name: row.name,
+    description: row.description,
+    steps: List.unmodifiable(steps),
+    inputs: List.unmodifiable(inputs),
+    isBuiltIn: row.isBuiltIn,
+    isEnabled: row.isEnabled,
+    maxParallelRuns: row.maxParallelRuns,
+    version: row.version,
   );
 }
 
-/// Decodes `template_snapshot_json`. A malformed one degrades to none, and the
-/// engine does not execute a run without one.
-PipelineDefinition? _snapshotFromJson(String? json) {
-  if (json == null || json.isEmpty) {
-    return null;
-  }
-  try {
-    final decoded = jsonDecode(json);
-    return decoded is Map<String, dynamic>
-        ? PipelineDefinition.fromJson(decoded)
-        : null;
-  } on Object {
-    return null;
-  }
-}
-
-/// Converts a Drift step run row to a domain [PipelineStepRun].
-PipelineStepRun stepRunFromRow(PipelineStepRunsTableData row) {
-  return PipelineStepRun(
-    id: row.id,
-    pipelineRunId: row.pipelineRunId,
-    stepId: row.stepId,
-    status: PipelineStepStatus.fromString(row.status),
-    inputJson: row.inputJson,
-    outputJson: row.outputJson,
-    spaceId: row.spaceId,
-    errorMessage: row.errorMessage,
-    attemptCount: row.attemptCount,
-    priorAttempts: _attemptHistoryFromJson(row.attemptHistory),
-    startedAt: row.startedAt,
-    finishedAt: row.finishedAt,
-  );
-}
-
-/// Decodes a run's `attempt_history` column (a JSON list of attempt maps). A
-/// malformed payload degrades to no history rather than breaking the read of
-/// the run itself.
-List<PipelineRunAttempt> _runAttemptHistoryFromJson(String raw) {
-  try {
-    final decoded = jsonDecode(raw);
-    if (decoded is! List) {
-      return const [];
+/// Encodes a [PipelineDefinition] into a Drift companion ready for upsert.
+PipelinesTableCompanion pipelineDefinitionToCompanion(
+  PipelineDefinition def, {
+  required DateTime updatedAt,
+  DateTime? createdAt,
+  int? version,
+}) {
+  final nodes = def.steps.map((s) {
+    final node = <String, dynamic>{
+      'stepId': s.id,
+      'kind': _kindToString(s.kind),
+      'bodyKey': s.bodyKey,
+      'config': s.config.toJson(),
+    };
+    if (s.x != null) {
+      node['x'] = s.x;
     }
-    return [
-      for (final e in decoded.whereType<Map<Object?, Object?>>())
-        PipelineRunAttempt.fromJson(e.cast<String, dynamic>()),
-    ];
-  } on Object {
-    return const [];
-  }
-}
-
-/// Decodes the `attempt_history` column (a JSON list of attempt maps). A
-/// malformed payload degrades to no history rather than breaking the read of
-/// the step run itself.
-List<PipelineStepAttempt> _attemptHistoryFromJson(String raw) {
-  try {
-    final decoded = jsonDecode(raw);
-    if (decoded is! List) {
-      return const [];
+    if (s.y != null) {
+      node['y'] = s.y;
     }
-    return [
-      for (final e in decoded.whereType<Map<Object?, Object?>>())
-        PipelineStepAttempt.fromJson(e.cast<String, dynamic>()),
-    ];
-  } on Object {
-    return const [];
-  }
-}
+    if (s.waitForStepIds.isNotEmpty) {
+      node['waitForStepIds'] = s.waitForStepIds;
+    }
+    return node;
+  }).toList();
 
-/// Converts a domain [PipelineStepRun] to a Drift companion for insert.
-PipelineStepRunsTableCompanion stepRunToCompanion(PipelineStepRun stepRun) {
-  return PipelineStepRunsTableCompanion(
-    id: Value(stepRun.id),
-    pipelineRunId: Value(stepRun.pipelineRunId),
-    stepId: Value(stepRun.stepId),
-    status: Value(stepRun.status.toStorageString()),
-    inputJson: Value(stepRun.inputJson),
-    spaceId: Value(stepRun.spaceId),
-    startedAt: Value(stepRun.startedAt),
-    // Round-trip finishedAt so a row inserted already-terminal (e.g. a router
-    // branch recorded as `skipped`) doesn't read back as still running.
-    finishedAt: Value(stepRun.finishedAt),
+  final edges = <Map<String, String>>[];
+  for (final step in def.steps) {
+    for (final trigger in step.triggers) {
+      for (final src in trigger.sourceStepIds) {
+        edges.add({
+          'from': src,
+          'to': step.id,
+          if (trigger.routeKey != null) 'routeKey': trigger.routeKey!,
+        });
+      }
+    }
+  }
+
+  final inputs = def.inputs.map((i) => i.toJson()).toList();
+
+  return PipelinesTableCompanion(
+    id: Value(def.pipelineId),
+    workspaceId: Value(def.workspaceId),
+    name: Value(def.name),
+    description: Value(def.description),
+    nodesJson: Value(jsonEncode(nodes)),
+    edgesJson: Value(jsonEncode(edges)),
+    inputsJson: Value(jsonEncode(inputs)),
+    isBuiltIn: Value(def.isBuiltIn),
+    isEnabled: Value(def.isEnabled),
+    maxParallelRuns: Value(def.maxParallelRuns),
+    version: version != null ? Value(version) : const Value.absent(),
+    createdAt: createdAt != null ? Value(createdAt) : const Value.absent(),
+    updatedAt: Value(updatedAt),
   );
 }
+
+StepKind _kindFromString(String s) => switch (s) {
+  'trigger' => StepKind.trigger,
+  'listen' => StepKind.listen,
+  'join' => StepKind.join,
+  'router' => StepKind.router,
+  'forEach' => StepKind.forEach,
+  'terminal' => StepKind.terminal,
+  _ => throw ArgumentError('Unknown step kind: $s'),
+};
+
+String _kindToString(StepKind k) => switch (k) {
+  StepKind.trigger => 'trigger',
+  StepKind.listen => 'listen',
+  StepKind.join => 'join',
+  StepKind.router => 'router',
+  StepKind.forEach => 'forEach',
+  StepKind.terminal => 'terminal',
+};

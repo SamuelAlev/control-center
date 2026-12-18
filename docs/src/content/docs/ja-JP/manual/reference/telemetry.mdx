@@ -2,7 +2,7 @@
 title: 利用状況の分析
 description: 利用状況の分析がオンのときに Control Center が記録する内容、誰が決めるのか、そして決して送信されないもの。
 slug: ja-JP/マニュアル/リファレンス/利用状況の分析
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center は **仮名化された利用イベント** を [Umami](https://umami.is) のインスタンスに送信できます。利用状況の分析は **サーバーのオペレーターがオンにするまでオフ** です。この設定はサーバーに属し、そのサーバーに接続するすべてのクライアント (デスクトップアプリ、Web アプリ、スマートフォン、そしてサーバー自身) に適用されます。
@@ -19,7 +19,7 @@ Control Center は **仮名化された利用イベント** を [Umami](https://
 | `DO_NOT_TRACK=1` | `cc_server` の環境 | スイッチの状態にかかわらず、サーバー自身による送信を止めます。クライアントは引き続きスイッチに従います |
 | デモサーバー | 自動 | 公開デモサーバーはそれ自身としては何も送信しません。訪問者はスイッチを変更できません |
 
-クライアントは設定をサーバーから読み取ります (まず `telemetry.config`、その後は `telemetry.watch` でリアルタイムに)。応答が届くまで、イベントはメモリ上の小さなバッファで待機します。応答が「いいえ」ならバッファは破棄されます。スイッチをオフにすると、キューに残っているものはすべて破棄され、すべてのクライアントで送信がただちに止まります。
+クライアントがサーバーから設定を読み取るまで、そのイベントは小さなメモリ内バッファで待機し、回答がいいえの場合は破棄されます。スイッチをオフにすると、キューに残っているものはすべて破棄され、すべてのクライアントで送信がただちに止まります。
 
 ## 決して送信されないもの
 
@@ -91,7 +91,7 @@ Umami はさらに、リクエストの IP アドレス (アドレス自体は�
 | `focus_mode_ended` | `elapsed_s`、`planned_minutes`、`completed` | フォーカスモードが途中で、または時間切れで終了したとき |
 | `dictation_started` | | コンポーザーでのディクテーションが始まったとき |
 | `dictation_ended` | `outcome` (`completed`、`cancelled`、`failed`)、`duration_s`、`transcript_chars`、`error_kind` | ディクテーションが終了したとき。記録されるのは文字起こしの長さだけです |
-| `pipeline_run_requested` | `workspace_id`、`template_id`、`trigger`、`dry_run`、`started` | アプリがサーバーにパイプラインの実行を依頼したとき |
+| `pipeline_run_requested` | `workspace_id`、`pipeline_id`、`trigger`、`dry_run`、`started` | アプリがサーバーにパイプラインの実行を依頼したとき |
 | `pipeline_run_retried` | `workspace_id`、`pipeline_run_id` | 失敗した実行が再試行されたとき |
 | `pipeline_run_cancel_requested` | `workspace_id`、`pipeline_run_id` | アプリから実行がキャンセルされたとき |
 | `pipeline_step_killed` | `workspace_id`、`step_run_id` | 実行中のステップが強制終了されたとき |
@@ -128,7 +128,7 @@ Umami はさらに、リクエストの IP アドレス (アドレス自体は�
 | `agent_run_completed` | `agent_id`、`workspace_id`、`conversation_id`、`run_id`、`status`、`error_family`、`role`、`adapter`、`model`、`effort`、`task_family`、`subagent`、`pipeline`、`resumed_native_session`、`duration_ms`、`time_to_first_token_ms`、`input_tokens`、`output_tokens`、`thought_tokens`、`cache_read_tokens`、`cache_write_tokens`、`output_rejections`、`cost_usd` | エージェントの実行が終了したとき |
 | `agent_awaiting_input` | `kind` (`approval`、`question`、`credential`)、`workspace_id`、`agent_id`、`conversation_id` | エージェントが停止して人を待っているとき |
 | `agent_action_blocked` | `workspace_id`、`agent_id`、`space_id`、`source` | アクションポリシーがエージェントのアクションを拒否したとき |
-| `pipeline_run_finished` | `outcome` (`completed`、`failed`、`cancelled`)、`workspace_id`、`pipeline_run_id`、`template_id`、`trigger`、`duration_ms`、`active_ms`、`attempt_count`、`template_version`、`cost_micros`、`tokens`、`dry_run`、`sub_pipeline` | パイプラインの実行が終了したとき。`trigger` は `manual`、実行を開始したイベントの種類、または名前付きトリガーの場合はその種類 (`webhook`) だけになります |
+| `pipeline_run_finished` | `outcome` (`completed`、`failed`、`cancelled`)、`workspace_id`、`pipeline_run_id`、`pipeline_id`、`trigger`、`duration_ms`、`active_ms`、`attempt_count`、`pipeline_version`、`cost_micros`、`tokens`、`dry_run`、`sub_pipeline` | パイプラインの実行が終了したとき。`trigger` は `manual`、実行を開始したイベントの種類、または名前付きトリガーの場合はその種類 (`webhook`) だけになります |
 | `pull_request_published` | `workspace_id`、`pr_id` | スペースからプルリクエストが公開されたとき |
 | `pull_request_merged` | `workspace_id`、`pr_id`、`agent_id` | エージェントが作成したプルリクエストがマージされたとき |
 | `meeting_recorded` | `workspace_id`、`meeting_id`、`transcript_chars` | ミーティングの録音が保存されたとき |
@@ -153,11 +153,13 @@ Umami はさらに、リクエストの IP アドレス (アドレス自体は�
 
 ## ビルドの送信先を別のインスタンスに向ける
 
-送信先はビルド時に固定されます。
+送信先は、次のビルド定義によってビルド時に固定されます:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-プロバイダーのアダプターは `packages/cc_analytics` にあります。別の分析サービスに対応するには、そこにアダプターを追加します。トラッキングプランとプライバシーのルールは変わりません。
+## 関連項目
+
+- [cc_server CLI](/ja-JP/マニュアル/リファレンス/cc-server-cli/#その他の環境変数): `DO_NOT_TRACK` と `CC_ANALYTICS_DEBUG`

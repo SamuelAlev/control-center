@@ -2,44 +2,33 @@
 title: Esegui il debug di un test fallito con un agente
 description: Fai impostare a un agente un breakpoint, avvia il programma sotto un debugger e leggi uno stack frame reale invece di aggiungere istruzioni print.
 slug: it-IT/manuale/guide/debug-test-fallito
-sourceHash: 21948bc5ed504ad4cac22cbe6fb75ff116c45940
+sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
 ---
 
-Questa guida mostra come far usare a un agente un debugger su un fallimento che le istruzioni print non spiegano.
-
-Lo strumento `debug` pilota una sessione reale del Debug Adapter Protocol. Un frame in pausa risponde in una volta sola a tutte le domande su quel momento — ogni variabile locale, ogni chiamante e un'espressione valutata nello scope del frame stesso — mentre un'istruzione print risponde solo alla domanda che hai pensato di fare prima di avviare il programma.
+Lo strumento `debug` pilota una sessione reale del Debug Adapter Protocol. Un frame fermato mostra ogni variabile locale e ogni chiamante, e permette all'agente di valutare un'espressione nello scope del frame stesso, mentre un'istruzione print risponde solo alla domanda che hai pensato di fare prima di eseguire.
 
 ## Prima di iniziare
 
-Lo strumento resta esposto così l'agente può chiedere perché nulla è utilizzabile, invece di tirare a indovinare. Un adattatore può davvero partire solo quando valgono **entrambe** queste condizioni:
-
-- un marcatore di progetto nel checkout, e
-- il binario dell'adattatore che si risolve.
-
-Chiedi all'agente di verificare:
+Un adattatore parte solo quando il checkout contiene il marcatore di progetto **e** il binario dell'adattatore si risolve. Chiedi all'agente di verificare:
 
 ```
 debug(op: "adapters")
 ```
 
-Risponde con ciò che ha trovato, oppure spiega che un adattatore ha bisogno di entrambe le metà.
+Risponde con ciò che ha trovato, oppure indica quale metà manca.
 
 | Linguaggio     | Adattatore                   | Marcatore                                       | Installazione                                  |
-| -------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------------------- |
+| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
 | Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                   | Fornito con l'SDK — non devi fare nulla        |
 | Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`                          |
 | Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Fornito con LLVM                               |
 | Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-:::note[Python sceglie l'interprete del progetto quando l'esecuzione è in sandbox]
-In un'esecuzione in sandbox, `debugpy` viene cercato in `.venv/bin` o `venv/bin` prima che nel `$PATH`. Un python preso dal `$PATH` è un ambiente diverso, e agganciarsi da quello sbagliato fallisce in un modo che si legge come codice rotto anziché come interprete sbagliato. In un'esecuzione senza sandbox usa solo `$PATH`, quindi un repository non può scegliere l'interprete che gira sulla macchina del server.
-:::
+In un'esecuzione in sandbox, `debugpy` viene cercato in `.venv/bin` o `venv/bin` del progetto prima di `$PATH`; senza sandbox, solo su `$PATH`.
 
 ## Prima imposta il breakpoint, poi avvia
 
-L'ordine conta e lo strumento lo impone: i breakpoint si possono impostare **prima** che esista una sessione, perché è la sequenza richiesta dal protocollo.
-
-Chiedi all'agente qualcosa del genere:
+I breakpoint possono essere impostati **prima** che esista una sessione. Chiedi all'agente qualcosa come:
 
 > La funzione `compute` in `bin/main.dart` restituisce il valore sbagliato. Imposta un breakpoint sulla riga che assegna `product`, avviala sotto il debugger e dimmi cosa valgono davvero `a` e `b`.
 
@@ -80,23 +69,13 @@ debug(op: "variables", reference: 12)
   product (int) = 42
 ```
 
-Un oggetto con figli segnala `[expand: reference N]` — ma solo quando c'è davvero qualcosa dietro, così un'espansione che l'agente non può usare non viene mai proposta.
-
-Per qualsiasi cosa non visibile come variabile locale:
+Un oggetto con figli riporta `[expand: reference N]`. Per tutto ciò che non è visibile come variabile locale:
 
 ```
 debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
 ```
 
-## Esegui passo a passo
-
-| Cosa vuoi fare                   | Op          |
-| -------------------------------- | ----------- |
-| Esegui fino alla prossima sosta  | `continue`  |
-| Riga successiva, stesso frame    | `step_over` |
-| Entra nella chiamata             | `step_in`   |
-| Esci verso il chiamante          | `step_out`  |
-| Ferma un programma in esecuzione | `pause`     |
+Per proseguire, l'agente usa `continue`, `step_over`, `step_in`, `step_out` o `pause`.
 
 ## Aggancia un processo già in esecuzione
 
@@ -106,7 +85,7 @@ Per un processo bloccato invece che per uno che stai avviando tu:
 debug(op: "attach", port: 5858)
 ```
 
-La porta deve essere una delle porte inoltrate dalla propria esecuzione. Qualsiasi altra porta viene rifiutata prima che parta qualcosa, così un agente non può agganciarsi a un processo che appartiene a qualcun altro sulla macchina del server.
+La porta deve essere una delle porte inoltrate dell'esecuzione; qualsiasi altra porta viene rifiutata.
 
 ## Concludi
 
@@ -114,18 +93,15 @@ La porta deve essere una delle porte inoltrate dalla propria esecuzione. Qualsia
 debug(op: "terminate")
 ```
 
-Chiudi sempre la sessione. Un adattatore di debug possiede un **processo in pausa** che trattiene tutto ciò che quel processo trattiene: una porta, un lock, una connessione a un database.
+Termina sempre la sessione: un processo fermo mantiene tutto ciò che tiene, come una porta, un lock o una connessione al database. Una sessione termina da sola dopo 30 minuti o quando il server si ferma, e ce n'è una per conversazione: un secondo `launch` viene rifiutato finché la prima non termina.
 
-:::note[Non può sfuggirti di mano]
-Ogni sessione ha un TTL massimo che non può prolungare (30 minuti), ce n'è esattamente una per conversazione e tutto viene smontato quando il server si ferma. In un'esecuzione in sandbox la sessione mantiene la sua sandbox tra i turni per non più di quel tempo. Un secondo `launch` viene rifiutato invece di sostituire il primo: un agente che ne avvia uno senza chiudere l'altro ha quasi certamente perso di vista il primo.
-:::
+L'output è limitato: 50 figli per scope, 400 caratteri per valore e 30 frame dello stack.
 
-## Output limitato
+## Concetti correlati
 
-Un'espansione `variables` su un grafo di oggetti profondo è illimitata per natura: un solo widget Flutter raggiunge l'intero albero degli elementi. I figli per scope sono limitati a 50, i valori a 400 caratteri e gli stack frame a 30. Un risultato di strumento che riempie la finestra di contesto è uno strumento che mette fine all'esecuzione che stava aiutando.
+- [Intelligenza del codice](/it-IT/manuale/concetti/intelligence-del-codice/)
 
-## Correlati
+## Guide correlate
 
-- [Intelligence del codice](/it-IT/manuale/concetti/intelligence-del-codice/) — perché un debugger, un compilatore e un matcher rispondono a domande diverse
-- [Strumenti agent integrati](/it-IT/manuale/riferimento/strumenti-agente/) — ogni op e ogni argomento di `debug`
-- [Diagnostica un agente](/it-IT/manuale/guide/diagnostica-agente/) — quando il problema è l'agente, non il codice
+- [Diagnostica un agente](/it-IT/manuale/guide/diagnostica-agente/)
+- [Strumenti agent integrati](/it-IT/manuale/riferimento/strumenti-agente/#debug--pilota-un-debugger): ogni op e ogni argomento di `debug`

@@ -342,7 +342,10 @@ class _VideoWidgetState extends State<_VideoWidget> {
     // Play through the host media proxy: the server fetches the (often
     // pre-signed / private) source and re-serves it with Range support so the
     // player can seek. No-op when no proxy scope is present.
-    final playUrl = MediaProxyScope.resolveOf(context, requested.toString());
+    final playUrl = MediaProxyScope.resolveOf(
+      context,
+      githubRawContentUri(requested).toString(),
+    );
     final controller = VideoPlayerController.networkUrl(Uri.parse(playUrl));
     try {
       await controller.initialize();

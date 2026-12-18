@@ -2,59 +2,34 @@
 title: Ajan modeli
 description: Control Center'da bir ajanın gerçekte ne olduğu, hangi alanlarının davranışı değiştirdiği ve üzerinde çalıştığı adaptörün nelerin uygulanabileceğine nasıl karar verdiği.
 slug: tr-TR/kilavuz/kavramlar/ajan-modeli
-sourceHash: 67b0923ca68ffc61dd43d37b01d5f5aca82fc9a1
+sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
 ---
 
 ## Ajan nedir?
 
 Bir ajan; bir persona, bir beceri kümesi ve üzerinde çalışacağı bir adaptöre sahip adlandırılmış bir aktördür. Ajanlar da insanlarla aynı anlamda Principal'dir: mesaj yazar, bilet sahibi olur, inceleme bırakır ve aynı kadroda görünür. İşi yapan şey onlardır.
 
-Her ajan tam olarak bir çalışma alanına aittir. Bu katı bir değişmezdir — `agent.workspaceId` boş olamaz, ajanın satırlarının düştüğü veritabanı dosyasını ajanın kendi çalışma alanı seçer ve çalışma alanı olmayan bir ajan oluşturmak reddedilir.
+Her ajan tam olarak bir çalışma alanına aittir.
 
-Bir ajan aynı zamanda bir dizindir. Tanımı, çalışma alanının veri dizini altındaki `agents/<slug>/AGENTS.md` dosyasında yaşar ve sahip olduğu beceriler `agents/<slug>/.agents/skills` içine sembolik bağlanır. Veritabanı satırı ile dosya birlikte yazılır. Tohumlama idempotenttir: ajan satırı zaten varsa, diskteki dosyalar ve beceri bağlantıları yine de yeniden yazılır. Üretimdeki çağıran, her sunucu başlatması değil, çalışma alanı oluşturmadır.
-
-## Ajanın taşıdıkları
-
-| Öznitelik              | Ne yapar                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------- |
-| `name`                  | Kısa, slug benzeri tanımlayıcı (`architect`, `qa`). `@mentions` da buna göre çözümlenir |
-| `title`                 | İnsan tarafından okunabilir görev unvanı                                              |
-| `persona`               | Serbest metin kişilik ve davranış talimatları; isteme bir bölüm olarak enjekte edilir |
-| `systemPrompt`          | İsteğe bağlı ek talimatlar; bir “Agent instructions” bölümü olarak enjekte edilir — bir araya getirilen istemin geri kalanının yerini almazlar |
-| `skills`                | Büyük/küçük harf duyarsız beceri adları kümesi; diskte beceri bağlantıları olarak yansıtılır |
-| `adapterId`             | Ajanın hangi runner'a gönderim yaptığı. **Null olması yerleşik döngüye geri düşer**  |
-| `modelId`               | O adaptör içindeki model                                                              |
-| `effort`                | Seçilen modelin kendi sözcük dağarcığından alınan akıl yürütme düzeyi                 |
-| `contextSize`           | Bağlam penceresi geçersiz kılması                                                     |
-| `silenceTimeoutMinutes` | Sessizlik gözcüsü için ajan başına geçersiz kılma (1–240)                             |
-| `reportsTo`             | Üst ajan kimliği — organizasyon şemasının çizdiği bağlılık zinciri                    |
-
-Bunların tümünü Ayarlar → Çalışma alanı → Ajanlar altından düzenlersiniz. **Yeni**, ardından doldurduğunuz adsız bir ajan oluşturur.
+Tam alan listesi [ajan yapılandırma başvurusunda](/tr-TR/kilavuz/referans/ajan-yapilandirmasi/) yer alır.
 
 ## Beceriler
 
-Beceriler, ajan varlığı üzerindeki büyük/küçük harf duyarsız adlardır. Onlarla iki ayrı şey olur:
-
-- Adlar, bir araya getirilen istemde bir “Skills” başlığı altında listelenir. Varlığın kümesinin tek başına yaptığı budur — ona bağlı, beceri başına bir istem kütüphanesi yoktur.
-- Adı geçen her becerinin dizini (çalışma alanındaki `skills/<slug>/SKILL.md`) ajanın kendi klasörüne bağlanır. Yerleşik harness üzerinde, bağlı becerilerin frontmatter'ı sistem istemine otomatik yüklenir ve ajan gövdeyi istediğinde okur; bir konuşmada `/skill:<name>` yazmak, o gövdeyi tur için bir direktif olarak yükler.
-
-Dışarıdan alınan beceriler, alma ile yazma arasında hataya kapalı bir tedarik zinciri taramasından geçer — hiçbir beceri içeriği bir karar olmadan diske ya da bir isteme ulaşmaz. Dışarısı, kendinizin beceri kaynağı olarak kaydettiği GitHub depolarıdır: özenle seçilmiş bir mağaza yoktur, bu yüzden deponun kendi üst verisi (açıklaması, yıldızları, becerinin adı) güvenilmez görüntüleme verisidir ve tek güvenlik sinyali tarama kararıdır. Bir kurulum, becerinin tüm dizinini alır, `skills-lock.json` içinde geldiği commit'e sabitler ve sonraki bir güncelleme herhangi bir şeyi değiştirmeden önce kapıdan yeniden geçer. Nasıl yapılacağı [becerileri kurma ve yönetme](/tr-TR/kilavuz/nasil-yapilir/becerileri-yonetme/) sayfasındadır.
+GitHub deposundan kurduğunuz beceriler, diske ya da bir isteme ulaşmadan önce bir tedarik zinciri taramasından geçer ve geldikleri commit'e sabitlenir. Bkz. [becerileri kurma ve yönetme](/tr-TR/kilavuz/nasil-yapilir/becerileri-yonetme/).
 
 ### Depoya özel beceriler
 
 Bir depo, kendi becerilerini alışılmış yerlerin herhangi birinde (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`) getirebilir. Bir alan, bağlı her depoyu `repos/<name>/` altında yan yana checkout eder, ancak bir ajan aynı anda tek bir depoda çalışır — bu yüzden **yalnızca o deponun** becerilerini taşır ve depo değiştiğinde bunlar da değişir.
 
-Hangi deponun etkin olduğu, ajanın dokunduğu dosyalardan çıkarılır: `repos/<name>/` altında bir dosya yazmak o depoyu etkin yapar, oysa depolar arasında yalnızca okuma yapmak yapmaz; böylece bir sembolü kardeş bir servise kadar izlemek, küme bir görevin altından hiçbir zaman değişmez. Tek depolu bir alanda yanıt ilk turdan önce bilinir.
+Hangi deponun etkin olduğu, ajanın dokunduğu dosyalardan çıkarılır: `repos/<name>/` altında bir dosya yazmak o depoyu etkin yapar, oysa depolar arasında yalnızca okuma yapmak yapmaz; böylece bir sembolü kardeş bir servise kadar izlemek, küme bir görevin altından hiçbir zaman değişmez.
 
-Bu kapsamlandırma bir bağlam bütçesi kararıdır. Beceri dizini her turda istemde durur, gövdeler durmaz; bu yüzden her deponun becerilerini birden listelemek sürekli token harcar — ve iş başka bir serviste olduğunda bir servisin `testing` becerisi aktif olarak yanıltır. Aynı gerekçe, bir ajanın dizininin tek bir depo taşımasının ama yazı alanının bu şekilde kapsamlandırılmamasının nedenidir: bir beceriyi kendiniz adlandırmak tek bir açık eylemdir, bu yüzden `/skill:<repo>:<name>` alandaki her depoya ulaşır.
+Bir beceriyi kendiniz adlandırmak farklıdır: `/skill:<repo>:<name>` alandaki herhangi bir depoya ulaşır.
 
-Depo becerileri yalnızca yerleşik harness için değil, **her** adaptör için yüklenir. Etkin deponun becerileri ajanın çalışma dizinine — Claude Code'un zaten taradığı yola — somutlaştırılır; aynı dizin, yerleşik harness'ın okuduğu `AGENTS.md` içine de işlenir. Bir deponun becerileri, tüm bunlar olmadan önce kurulu bir becerinin geçtiği hataya kapalı taramadan geçer — checkout edilmiş bir depo klonlanmış içeriktir ve frontmatter'ı bir isteme ulaşır.
+Depo becerileri her iki adaptörde de yüklenir ve kurulu bir becerinin geçtiği aynı taramadan geçer.
 
 ## İzinler
 
 Bir ajanın kendine ait izin bayrakları yoktur. Commit oluşturup oluşturamayacağına, push edip edemeyeceğine, pull request açıp açamayacağına, bir takip sistemine yazıp yazamayacağına ya da ağa erişip erişemeyeceğine [eylem korumaları](/tr-TR/kilavuz/kavramlar/korumalar/) karar verir — çalışma alanı, ajan veya alan kapsamında izin ver, önce sor ya da reddet — ve onu hangi adaptör çalıştırırsa çalıştırsın aynı kurallar geçerlidir.
-
-Bir çalıştırmaya neyin _verildiği_ bu kurallarla değişmez. Bir çalıştırma, üzerinde çalıştığı GitHub depolarını her zaman salt okunur bir belirteçle okuyabilir ve bir push, gerçekleştiği anda sorulur: ajanın git yapılandırması her GitHub push'unu Control Center üzerinden gönderir; Control Center da onu iletmeden önce **Uzak depoya push et** kuralını uygular.
 
 Bunun nasıl işlediği, dosya sistemi düzeyinde neyin uygulandığı ve neyin uygulanmadığı dâhil, [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/) sayfasındadır.
 
@@ -63,40 +38,23 @@ Bunun nasıl işlediği, dosya sistemi düzeyinde neyin uygulandığı ve neyin 
 Bir ajan üzerindeki en sonuç doğuran tek alan adaptörüdür, çünkü adaptörün taşıma katmanı, Control Center'ın politikasının ne kadarının gerçekten uygulanabilir olduğunu belirler.
 
 | Taşıma katmanı  | Adaptörler                | Control Center'ın uyguladıkları                                                                                                                                                                                                                                            |
-| ---------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------- | ------------------------- | ---------------------------- |
 | Yerleşik harness | Control Center (built-in) | Her şey. Araç yüzeyi moddan _inşa edilir_, bu yüzden izin verilmeyen bir araç yalnızca reddedilmekle kalmaz, görünmez olur; her çağrı onay kapısından ve eylem korumalarından geçer; tamamlama sözleşmesi dürtükleyebilir ve ardından teslimatı olmadan biten bir çalıştırmayı başarısız kılabilir |
-| Claude CLI       | Claude Code               | Kendisine sunulan `mcp__*` araçları ve bir hook'un çalışmadan önce eylem politikasına gönderdiği `Bash` komutları. Claude'un kendi okuma, yazma ve düzenleme araçları kendi sürecinde yaşar ve görünmeden çalışır — ve `--dangerously-skip-permissions` ile başlatılır, çünkü etkileşimsiz `claude -p` aksi hâlde kendi isteminde sonsuza dek takılır    |
+| Claude CLI       | Claude Code               | Kendisine sunulan `mcp__*` araçları ile kabuk, dosya yazma ve web araçları; bunları bir hook çalışmadan önce eylem kurallarına gönderir. Kendi okuma araçları görünmeden çalışır ve yalnızca işletim sistemi sandbox'ı ile sınırlıdır. `--dangerously-skip-permissions` ile başlatılır, çünkü etkileşimsiz `claude -p` aksi hâlde kendi isteminde takılırdı |
 
-Somut olarak, **alt ajanları, çalıştırma ortasında yönlendirmeyi, duraklatma ve sürdürmeyi (ve dolayısıyla devralmayı) ve yapısal mod uygulamasını yalnızca yerleşik harness destekler.** Claude Code bunların hiçbirini almaz.
+Her iki adaptör de çalışma ortasında yönlendirmeyi kabul eder. **Yalnızca yerleşik harness; duraklatma ve sürdürmeyi (dolayısıyla devralmayı), yapısal mod uygulamasını ve tamamlanma sözleşmesini destekler.**
 
-:::caution[İşletim sistemi sandbox'ı bir tabandır, bir mod uygulayıcısı değildir ve her ana makinede bulunmaz]
-Yukarıdaki matris, Control Center'ın _neleri görüp kapıdan geçirebildiğiyle_ ilgilidir. Onun altında, `cc_server`, Claude Code CLI'yi var olduğu yerde ana makinenin işletim sistemi sandbox'ına sarar — macOS'ta Seatbelt, Linux ve WSL2'de bubblewrap — böylece görülmeyen bir `rm` ya da görülmeyen bir yazma yine de işletim sistemi tarafından sınırlanır. **Windows'ta hiçbir arka uç yoktur** ve `bwrap` ile `socat` olmayan Linux veya WSL2'de sonda hiçbir şey bildirmez. Orada yalnızca sunucu sahibinin çalıştırmaları başlar; diğerlerinin çalıştırmaları, sahip sunucuyu `--sandbox off` ile başlatmadıkça reddedilir. Sandbox olmadan başlayan bir çalıştırma ortam arındırmaya, aracılı kimlik bilgilerine, Control Center'ın görebildiği çağrılardaki korumalara ve konuşmanın kendi worktree'sine geri düşer (`rift`'in geldiği yerde copy-on-write; Windows'ta `git worktree`).
-
-Sandbox bir _kapı_ değildir. Bir sürecin nerede okuyabileceğini, yazabileceğini ve bağlanabileceğini sınırlar — salt okunur bir mod ona ulaşır, salt okunur bağlama noktaları olarak — ama bir çağrıyı kesemez, bir onay isteği çıkaramaz ya da sonrasında CLI'nin ne denediğini söyleyemez. Bu ve hemen yukarıda adı geçen dört yetenek, hâlâ yerleşik harness'ın sahip olup diğerlerinin olmadığı şeydir. Bkz. [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/).
-:::
-
-**Adaptörü olmayan** bir ajan **Control Center (built-in)** seçeneğine geri düşer — sunucunun içindeki döngü, yani kurulacak bir CLI yoktur — ve çalıştırma günlüğü `cc-harness` kaydeder. Tohumlanan her ajan adaptörsüz ve modelsiz oluşturulur; bu yüzden yeni bir çalışma alanının altı ajanı da, siz ajan başına bir adaptör ve model belirleyene kadar orada, Anthropic'in varsayılan modeli üzerinde çalışır. İlk kurulumdaki adaptör adımını tamamlamak, o anda var olan çalışma alanlarındaki, adaptörü ya da modeli eksik olan her ajana kendi adaptör ve model çiftini atar; çalışma alanı başına bir varsayılan çalıştırıcı yoktur.
+**Hiçbir** adaptörü olmayan bir ajan **Control Center (built-in)** seçeneğine geri düşer — sunucunun içindeki döngü, yani kurulacak bir CLI yoktur — ve çalıştırma günlüğü `cc-harness` kaydeder. Tohumlanan her ajan adaptörsüz ve modelsiz oluşturulur; bu yüzden yeni bir çalışma alanının altı ajanı da, siz ajan başına bir adaptör ve model belirleyene kadar orada, Anthropic'in varsayılan modeli üzerinde çalışır.
 
 ## Ajanlar nereden gelir
 
 - **Çalışma alanıyla birlikte tohumlanır.** Her çalışma alanı — yalnızca ilki değil — kendisine bağlı bir CEO ile beş uzman (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`) alır; bunlar çalışma alanı oluşturulurken arka planda idempotent biçimde oluşturulur. Bkz. [Çalışma alanları ve yalıtım](/tr-TR/kilavuz/kavramlar/calisma-alanlari/).
-- **Elle eklenir** Ayarlar → Çalışma alanı → Ajanlar altından. Bir ajandan iş arkadaşı işe almasını istemek bir satır oluşturmaz; o ekranı kullanın.
+- **Elle eklendi**, Ayarlar → Çalışma alanı → Ajanlar bölümünden.
+- **Onaylanmış bir orkestrasyon tarafından işe alınmış**, önerideki ve mevcut hiçbir ajanın doldurmadığı bir rol için. Bkz. [Orkestrasyon](/tr-TR/kilavuz/kavramlar/orkestrasyon/).
 
 ## Canlı durum
 
-Bir ajanın saklanan bir durum sütunu yoktur. Canlı durumu, her okunduğunda en son çalıştırma günlüklerinden türetilir:
-
-| Durum      | Anlamı                                                               |
-| ---------- | -------------------------------------------------------------------- |
-| `neverRun` | Hiç çalıştırma günlüğü yoktur                                        |
-| `running`  | En az bir çalıştırma şu anda sürüyor                                 |
-| `failed`   | En son çalıştırma hata verdi ya da canlılığı başarısız veya ölü      |
-| `blocked`  | En son çalıştırmanın canlılığı engellendi, durakladı veya döngüde    |
-| `idle`     | Diğer her şey — ajan daha önce çalıştı ve uçuşta hiçbir şeyi yok     |
-
-İki durum daha, `queued` ve `succeeded`, konuşma çalıştırma ağacındaki tek tek çalıştırmalar için vardır; kadro bunları hiç üretmez, çünkü bitmiş bir çalıştırmanın yeşil olması çalıştırmayla ilgili bir olgudur, ajanla değil.
-
-Varlık listesi, canlı çalıştırma olaylarından sunucu tarafında sentezlenen paralel ve daha kaba bir tablo gösterir — düşünüyor, çalışıyor, onay için engellendi, bitti — ajanların insanların yanında görünmesini sağlayan da budur. Bkz. [Çok oyunculu ve varlık](/tr-TR/kilavuz/kavramlar/cok-oyunculu/).
+Bir ajanın saklanmış bir durumu yoktur. Değerler [ajan yapılandırma başvurusunda](/tr-TR/kilavuz/referans/ajan-yapilandirmasi/#agentlivestate-türetilmiş) listelenmiştir.
 
 ## İlgili kavramlar
 

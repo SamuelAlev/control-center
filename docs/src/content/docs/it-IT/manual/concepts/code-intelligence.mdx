@@ -2,13 +2,13 @@
 title: Intelligence del codice
 description: Perché un agente ha bisogno del compilatore, di un matcher strutturale e di un debugger — e cosa risponde ciascuno che gli altri non possono.
 slug: it-IT/manuale/concetti/intelligence-del-codice
-sourceHash: 36b332ff84e0bd8f70d0fe6e8cc1faad3ffca2ed
+sourceHash: bd5832dbc5150e064bd3bda41e4001af913f0d2c
 ---
 
 Control Center offre a un agente quattro modi per capire il codice che vanno oltre la semplice lettura. Rispondono a domande davvero diverse, e il motivo per cui sono quattro e non uno è che nessun singolo meccanismo le risponde tutte.
 
 | Meccanismo              | Risponde a                                         | Costi                                            |
-| ----------------------- | -------------------------------------------------- | ------------------------------------------------ |
+| -------------------- | ------------------------------------------------ | -------------------------------------- |
 | **Grafo del codice**    | Cos'è qui e cosa dipende da esso                    | Una passata di indicizzazione; query economiche  |
 | **Language server**     | Compila davvero, e che tipo è questo                | Un processo server per progetto                  |
 | **Ricerca strutturale** | Dove compare questa FORMA                           | Un'analisi per file                              |
@@ -22,17 +22,9 @@ Senza un language server, un agente lo scopre al momento dei test — o mai. Scr
 
 Quindi il guadagno non è davvero lo strumento `lsp`. È che `write`, `edit` e `apply_patch` sono avvolti: dopo ogni scrittura, il file passa attraverso il language server e i **nuovi** diagnostici vengono inseriti nel risultato dello strumento. L'agente scopre di aver rotto la build nel momento in cui l'ha rotta, che abbia pensato di chiederlo oppure no.
 
-### Solo i nuovi diagnostici
+Vengono segnalati solo i messaggi diagnostici nuovi. Ripetere ciò che all'agente è già stato detto riempie il risultato di rumore che l'agente impara a saltare a colpo d'occhio, e insieme al rumore se ne va anche il nuovo errore. Un messaggio diagnostico che si è solo spostato di poche righe in basso non è nuovo.
 
-Ripetere ciò che è già stato detto all'agente è peggio che non dire nulla: riempie il risultato di rumore che l'agente impara a saltare a colpo d'occhio, e il nuovo errore sparisce insieme al resto. Un registro per esecuzione tiene traccia di ciò che è stato segnalato, con chiave su gravità, codice e messaggio — **non** sulla posizione, così un diagnostico che si è semplicemente spostato di quattro righe più in basso non viene segnalato di nuovo come nuovo.
-
-### Pigro, e onesto quando è assente
-
-Nessun server parte all'avvio. Ne parte uno alla prima richiesta che ne ha bisogno, che è quasi sempre la prima modifica a un file di sua competenza, e quelli inattivi vengono eliminati. Un host che non tocca mai Dart non avvia mai un analyzer.
-
-Il rilevamento è un'**intersezione**: nel checkout deve esistere un marcatore di radice *e* il binario deve essere risolvibile. Un marcatore da solo dice "questo progetto è Python" e nulla sul fatto che il server sia installato; un binario risolvibile da solo dice che l'host ha una toolchain e nulla su questo checkout. Solo entrambi insieme significano che una query può riuscire, e uno strumento offerto che fallisce sempre è peggio di uno assente.
-
-Ciò che un repository può influenzare è limitato di proposito. I server arrivano da una tabella integrata, mai da un file nel checkout, e un binario interno al progetto (`node_modules/.bin`) viene usato solo quando l'esecuzione è in sandbox. Un language server è un programma che gira sulla macchina del server, quindi un repository non può sceglierne uno.
+Un language server si avvia alla prima richiesta che ne ha bisogno, di solito la prima modifica a un file di sua competenza, e solo quando il checkout contiene il file marker del progetto e il binario del server è installato sull'host. I server inattivi vengono fermati. I server provengono da un elenco integrato, mai da un file nel checkout, e un binario dentro il progetto (`node_modules/.bin`) viene usato solo quando l'esecuzione è in sandbox: un repository non può indicare un programma che gira sulla macchina del server.
 
 ## Perché serve la ricerca strutturale quando esiste grep
 
@@ -48,15 +40,7 @@ if ($X != null) $X.dispose()
 
 trova una guardia che libera ciò che ha verificato, e non ne trova una che libera qualcos'altro. È una classe di bug che non puoi esprimere in alcun modo a livello testuale.
 
-### Gira sul tree-sitter già collegato
-
-Non c'è un secondo motore. `cc_natives` carica già tree-sitter e le sue grammatiche per il grafo del codice, con una cache di query compilate e una tabella delle lingue. Il matcher è puro Dart su alberi che venivano analizzati comunque. Un secondo motore strutturale significherebbe un secondo parser, un secondo insieme di grammatiche da compilare e distribuire su ogni piattaforma, e due risposte a "cos'è un'espressione di chiamata".
-
-### Un frammento deve stare da qualche parte
-
-Una grammatica definisce solo cos'è un intero *file*. Analizzato da solo al livello superiore di Dart, `dispose(x)` è una **firma di funzione** del tutto valida — una dichiarazione chiamata `dispose` che accetta un parametro `x` — e non c'è alcun errore che lo tradisca. Un matcher costruito su quell'analisi cerca dichiarazioni, non trova chiamate e segnala "nessuna corrispondenza" per un pattern che non veniva mai letto come appare.
-
-Quindi un pattern viene provato in una scala di impalcature — istruzione, espressione, membro di classe, livello superiore — e vince la prima che lo accetta. Un frammento che nessun contesto accetta viene segnalato come non analizzabile, invece di essere cercato e non trovato in silenzio.
+Un frammento come `dispose(x)` può essere letto in più modi, quindi un pattern viene provato come istruzione, come espressione, come membro di classe e come dichiarazione di primo livello, e vince la prima lettura che si analizza. Un frammento che non si analizza in nessun modo viene segnalato come non analizzabile, invece di essere cercato e non trovato in silenzio.
 
 ## Perché una riscrittura passa dallo staging invece di essere scritta
 
@@ -72,15 +56,7 @@ Il ciclo con l'istruzione print è: aggiungi una print, esegui di nuovo tutto, l
 
 Un frame in pausa risponde in una volta sola a ogni domanda su quel momento — ogni variabile locale, ogni chiamante e un'espressione valutata nello scope del frame stesso. Per un processo bloccato o un errore che si riproduce una volta su dieci, è la differenza tra un pomeriggio e un minuto.
 
-### Delimitata come un recinto, e per lo stesso motivo
-
-Un debug adapter possiede un **processo in pausa** che trattiene tutto ciò che quel processo trattiene: una porta, un lock, una connessione a un database. Una sessione che nessuno guida è una perdita che sopravvive al turno che l'ha avviata. Quindi c'è un TTL rigido, esattamente una sessione per conversazione, e un secondo `launch` viene rifiutato invece di sostituire silenziosamente il primo: un agente che ne avvia un secondo senza terminare il primo ha quasi certamente perso traccia del primo.
-
-### Un trasporto, due protocolli
-
-Il Debug Adapter Protocol condivide con il Language Server Protocol il framing `Content-Length` e nulla al di sopra: chiavi di correlazione diverse, una forma di errore diversa e un terzo tipo di messaggio (gli eventi) senza equivalente nell'LSP. Il framing vive in un unico posto; i protocolli ci poggiano sopra separatamente.
-
-Scrivere il framing due volte significherebbe due risposte a "un messaggio si estende su due chunk", "un chunk contiene tre messaggi" e "il server ha scritto un banner su stdout prima del suo primo frame", e solo una di esse riceverebbe la correzione.
+Una sessione di debug tiene fermo un processo e tutto ciò che possiede: una porta, un lock, una connessione al database. Una sessione che nessuno guida sopravviverebbe al turno che l'ha avviata, quindi ciascuna termina dopo 30 minuti al massimo.
 
 ## Correlati
 

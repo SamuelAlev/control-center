@@ -2,42 +2,29 @@
 title: Gestionar adaptadores y modelos
 description: Conecta proveedores de modelos, elige el modelo con el que se ejecuta un agente y comprueba qué CLI de ejecución de agentes tiene el host del servidor.
 slug: es-ES/manual/guias/adaptadores
-sourceHash: a1eaa958e08546cedd2fcc2fc170f1c95ed9a88f
+sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
 ---
 
-Esta guía muestra cómo conectar proveedores de modelos y elegir con qué se
-ejecuta un agente.
-
-Todo lo que hay aquí está en una sola página: **Ajustes → Servidor → Proveedores
-de modelos**. La entrada de la subbarra lateral dice «Proveedores de modelos»; el
-encabezado de la página dice «Adaptadores».
+Todo lo que hay aquí está en una sola página: **Ajustes → Servidor → Proveedores de modelos**.
 
 ## Qué es un adaptador
 
-Un adaptador es el _ejecutor_ que lleva a cabo un turno de agente. Hay dos y la
-lista es fija: no puedes añadir un tercero.
+Un adaptador es el _ejecutor_ que lleva a cabo un turno de agente. Hay dos:
 
 | Adaptador                 | CLI      | Transporte                                           |
-| ------------------------- | -------- | ---------------------------------------------------- |
+| ------------------------- | -------- | --------------------------------------------------- |
 | Control Center (built-in) | ninguno  | Bucle de agente en proceso; habla con los proveedores por HTTP |
 | Claude Code               | `claude` | `claude -p --output-format stream-json`              |
 
-Cursor, Codex, Anthropic, OpenAI y el resto son **proveedores** del adaptador
-integrado, no CLI independientes. Lo que _sí_ puedes añadir es otro proveedor:
-cualquier endpoint compatible con OpenAI o con Anthropic. De eso trata la
-sección siguiente.
+Cursor, Codex, Anthropic, OpenAI y el resto son **proveedores** del adaptador integrado, no CLI independientes. Lo que _sí_ puedes añadir es otro proveedor: cualquier endpoint compatible con OpenAI o con Anthropic.
 
 :::note[La detección sondea el servidor, no tu máquina]
-La tarjeta **Ejecutores detectados** lista lo que `cc_server` encontró en el
-`PATH` del _host del servidor_. En un cliente ligero o web, esa es una máquina
-distinta de la que estás viendo. Instala la CLI en la máquina que ejecuta
-`cc_server`.
+La tarjeta **Ejecutores detectados** lista lo que `cc_server` encontró en el `PATH` del _host del servidor_. Instala la CLI en la máquina que ejecuta `cc_server`.
 :::
 
 ## Conectar un proveedor de modelos
 
-El adaptador integrado necesita al menos un proveedor conectado para poder
-funcionar. El catálogo incluye catorce.
+El adaptador integrado necesita al menos un proveedor conectado para poder funcionar.
 
 1. Ve a **Ajustes → Servidor → Proveedores de modelos**
 2. Desplázate hasta **Proveedores y modelos**
@@ -54,10 +41,7 @@ Comprobación: la insignia de la fila cambia a conectado y, al expandirla, se
 listan los modelos que ofrece ese proveedor, cada uno con su precio por millón
 de tokens y su ventana de contexto.
 
-Los tokens de OAuth se guardan en el almacén de credenciales del propio servidor
-y se renuevan antes de que caduquen. Las credenciales de los proveedores son
-**globales del host**: las comparte cada espacio de trabajo de la instalación,
-no están acotadas a uno.
+Las credenciales de los proveedores son **globales del host**: una sola conexión sirve a todos los espacios de trabajo de la instalación. Para sustituir una, cierra sesión o elimina la clave de su fila y vuelve a conectar.
 
 ### Añadir un proveedor personalizado
 
@@ -71,57 +55,38 @@ Usa esto para Ollama, LM Studio, vLLM o un despliegue privado.
 3. Añade una **clave de API** si el endpoint la necesita y pulsa **Añadir
    proveedor**
 
-Un proveedor personalizado aparece en la misma lista, con un botón de
-eliminación que sus hermanos integrados no tienen.
-
 ## Elegir un modelo para un agente
 
 1. Ve a **Ajustes → Espacio de trabajo → Agentes** y selecciona el agente
 2. En la pestaña **Ajustes**, elige el **adaptador**
 3. Elige el **modelo** en el desplegable que hay al lado
 
-En el caso del adaptador integrado, el desplegable se arma en vivo a partir del
-catálogo propio de cada proveedor conectado. Un proveedor sin credencial
-almacenada no aporta ningún modelo, y por eso un desplegable vacío casi siempre
-significa «todavía no hay nada conectado» y no «no hay nada disponible».
-
-:::note[models.dev es un enriquecimiento, nunca una fuente de ids]
-El catálogo empaquetado de [models.dev](https://models.dev) aporta el precio y la
-ventana de contexto de un modelo que ya está en la lista en vivo. Nunca añade un
-id de modelo. Si falta un modelo que esperabas ver, es que el endpoint del
-proveedor no lo está devolviendo.
-:::
-
-Los ids de modelo del adaptador integrado van cualificados como
-`provider/model` y pueden llevar una cadena de respaldo separada por `|`. Con un
-respaldo, el coste se calcula según el modelo que atendió realmente el turno, no
-el que pediste.
+En el adaptador integrado, el desplegable lista los modelos de todos los proveedores conectados, así que un desplegable vacío significa que todavía no hay nada conectado. Los precios y las ventanas de contexto proceden de [models.dev](https://models.dev); un modelo que no aparezca allí sigue funcionando, con un precio desconocido.
 
 :::note[Un agente sin adaptador se ejecuta en el bucle integrado]
-Cada espacio de trabajo crea de serie seis agentes —un CEO más `qa`,
-`architect`, `engineer`, `librarian` y `content-synthesizer`— sin adaptador y sin
-modelo. El despacho recurre a **Control Center (built-in)**; no hay ejecutor
-predeterminado a nivel de espacio de trabajo ni de dispositivo. El registro de ejecución anota `cc-harness` en esas
-ejecuciones, así que la transcripción indica con qué se ejecutó realmente.
-
-Si tampoco hay modelo, el bucle integrado pide a Anthropic su modelo
-predeterminado. Por eso, un agente que se deje totalmente sin configurar se
-ejecuta si has conectado una cuenta de Anthropic y, si no, falla con
-`No credential for provider "anthropic"`.
-
-Al terminar el paso del adaptador del onboarding, se aplica retroactivamente el
-par que elegiste a **todos** los agentes a los que todavía les falte un adaptador
-o un modelo —el CEO y los especialistas, en todos los espacios de trabajo que
-existan en ese momento—. Los espacios de trabajo creados más tarde siguen
-creando los seis sin configurar. Define el adaptador y el modelo explícitamente
-en cada agente que tengas previsto usar.
+Los agentes sembrados de un espacio de trabajo nuevo no tienen adaptador ni modelo. Se ejecutan en **Control Center (built-in)** con el modelo predeterminado de Anthropic, así que fallan con `No credential for provider "anthropic"` hasta que conectes Anthropic o definas su adaptador y su modelo. La configuración inicial asigna el ejecutor que elijas a todos los agentes que existan en ese momento; los espacios de trabajo creados después empiezan sin asignar.
 :::
+
+## Rotar entre varias cuentas
+
+Asocia más de una cuenta a un ejecutor y Control Center pasa a la siguiente cuando una cuenta se queda sin cuota o falla su inicio de sesión.
+
+1. Añade las cuentas. Para Claude Code, pulsa **Añadir cuenta** bajo **Cuentas de Claude Code** en el ejecutor de Claude Code, una vez por cada inicio de sesión. Para un proveedor en el que inicias sesión en el navegador, pulsa **Añadir otra cuenta** en su fila
+2. Con dos o más cuentas aparece un control **Rotación** debajo de ellas, con una fila por cuenta. Hasta que cambies algo, se usan todas las cuentas, en el orden mostrado. Desmarca una cuenta para dejarla fuera, ordena el resto con **Mover arriba** y **Mover abajo**, y elige:
+
+| Rotación | Efecto |
+| ----------------- | ----------------------------------------------------------------------------- |
+| **Fijada** | Empieza siempre por la primera cuenta. Las demás quedan como respaldo si falla |
+| **Por turnos** | Reparte las ejecuciones entre las cuentas, pasando a la siguiente en cada despacho |
+| **Uno a uno** | Agota la primera cuenta antes de tocar la siguiente |
+
+Esta es la rotación del espacio de trabajo. Para dar a un agente la suya propia, abre el agente en **Ajustes → Espacio de trabajo → Agentes** y usa su pestaña **Cuentas**; hereda las cuentas del espacio de trabajo hasta que cambies algo, y **Volver a las cuentas del espacio de trabajo** restablece.
+
+Una cuenta sin cuota muestra **sin cuota hasta** una hora concreta y se omite hasta entonces. Los títulos, las respuestas de `/btw` y las entrevistas de `/goal` usan las mismas cuentas que el agente que las escribe.
 
 ## Personaliza los títulos y los resúmenes
 
 El agente **Content synthesizer** escribe el texto que Control Center genera alrededor de una conversación: su título, las respuestas de `/btw`, los documentos de `/handoff` y la entrevista de objetivo de `/goal`. Ejecuta una única compleción sin herramientas cada vez, con su propio adaptador y modelo, así que dale un modelo pequeño y rápido.
-
-Cuando ese adaptador es una CLI ACP, la compleción es un proceso en la máquina del servidor y se rige por la [regla del sandbox](/es-ES/manual/conceptos/entorno-aislado-y-seguridad/#agentes-en-un-host-sin-entorno-aislado): dentro del sandbox cuando el servidor aísla a los agentes, y sin sandbox solo para las peticiones de las que responde el propietario del servidor. Para el resto de usuarios, estas funciones se omiten: no se genera ningún título y `/btw` responde «El agente Content synthesizer no existe o no tiene un runner que funcione».
 
 Edita su **Persona** en **Ajustes → Espacio de trabajo → Agentes** para cambiar cómo se lee ese texto: longitud de los títulos, idioma, tono y los ejemplos que sigue. El formato de respuesta que analiza cada función (un título de una línea, las secciones del objetivo) es fijo y se aplica después de tu persona. Elimina el agente para desactivar estas funciones; no se vuelve a crear automáticamente.
 
@@ -140,25 +105,18 @@ detectada muestra la versión y la ruta resueltas.
 
 Los inicios de sesión de Claude Code aparecen en **Cuentas de Claude Code** en el runner de Claude Code. Control Center crea el directorio de configuración de cada cuenta en el servidor y te da el comando `claude auth login` para ejecutarlo allí; nunca inicia sesión por ti.
 
-:::caution[Los argumentos del adaptador y las variables de entorno se quedan en este dispositivo]
-Cada fila de adaptador ofrece un campo **Argumentos** y un cuadro de diálogo
-**Variables de entorno**. Esos valores se guardan en tu dispositivo. El servidor
-lee el argv y el entorno de lanzamiento desde su propio almacén de ajustes. Pon
-las claves de los proveedores en el servidor (OAuth o el campo de clave de la
-página Proveedores de modelos), no en esos dos campos.
+Bajo **Compactación** en el mismo ejecutor, **Compactar automáticamente tras** fija el número de tokens al que Claude Code compacta una conversación (vacío usa el valor predeterminado de Claude Code). **Compactar conversaciones inactivas** compacta una conversación larga justo antes de que caduque su caché de prompt, de modo que volver a ella cuesta menos; cada compactación usa tu plan.
+
+:::caution[Los argumentos adicionales y las variables de entorno se quedan en este dispositivo]
+Cada fila de adaptador ofrece un campo **Argumentos adicionales** y un cuadro de diálogo **Variables de entorno**. Esos valores se guardan en tu dispositivo y nunca llegan al servidor, así que las ejecuciones no los usan. Pon las claves de los proveedores en la página Proveedores de modelos en su lugar.
 :::
 
 ## Restringir qué proveedores puede usar un espacio de trabajo
 
-La gobernanza de proveedores es por espacio de trabajo y se evalúa de modo que
-gana la última coincidencia.
-
 1. En **Proveedores y modelos**, desactiva el interruptor **Permitir** de la fila
    de un proveedor
 
-Eso escribe una declaración `deny` para ese proveedor en el espacio de trabajo
-activo, y sus modelos desaparecen del catálogo de ese espacio de trabajo. Volver
-a activar el interruptor elimina la declaración.
+Sus modelos desaparecen del catálogo del espacio de trabajo activo. Volver a activar el interruptor lo permite de nuevo.
 
 ## Solución de problemas
 
@@ -187,7 +145,6 @@ no tiene entrada en el catálogo.
 ## Guías relacionadas
 
 - [Crear y configurar un agente](/es-ES/manual/guias/crear-agente/)
-- [Gestionar claves API](/es-ES/manual/guias/claves-api/)
 - [Diagnosticar un agente](/es-ES/manual/guias/diagnosticar-agente/)
 - [Gestionar costes](/es-ES/manual/guias/gestionar-costes/)
 

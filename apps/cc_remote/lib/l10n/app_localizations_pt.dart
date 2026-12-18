@@ -2581,6 +2581,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get permissionHostExecution => 'Executar comandos no host';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'Alterar espaços, conversas e execuções';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'Eliminar espaços, pipelines e execuções';
+
+  @override
+  String get permissionAutomationChange =>
+      'Alterar pipelines, gatilhos e agendamentos';
+
+  @override
+  String get permissionRunStart =>
+      'Iniciar execuções noutros espaços e pipelines';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'Seu login no $provider expirou. Entre novamente.';
   }

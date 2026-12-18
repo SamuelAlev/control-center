@@ -2,202 +2,126 @@
 title: Configurar notificações
 description: Ative ou desative categorias, defina um horário de silêncio e um som e saiba que notificações lhe chegam e onde.
 slug: pt-PT/manual/guias/notificacoes
-sourceHash: b1e5bb3b8a13bbbbd169916ab8e7cd7bdd403c1a
+sourceHash: 49082a4826edafe68a578d95263763aff91823d2
 ---
 
-Este guia mostra como configurar as notificações e o que cada opção controla de
-facto.
+As notificações chegam através de três canais:
 
-As notificações chegam por duas superfícies. O **centro de notificações** — o
-sino na barra de título — lê um feed duradouro por espaço de trabalho no
-servidor. As **notificações do sistema operativo** são um caminho separado,
-exclusivo do computador, alimentado por frames em direto enviados pelo servidor.
-
-:::note[A build web não mostra notificações do sistema operativo]
-O pipeline de notificações do sistema operativo só é criado pelo arranque do
-cliente de computador. Em `app.usectrl.dev` não há notificações do sistema
-operativo, nem sons de notificação, nem banners ambiente — o sino e o seu
-histórico continuam a funcionar, porque leem o feed do servidor. O cliente de
-telemóvel não tem nenhuma superfície de notificação.
-:::
+- **O centro de notificações**, o sino, que mantém o histórico de cada espaço de trabalho no servidor. Está disponível nas aplicações de ambiente de trabalho e Web.
+- **Notificações do sistema** com som, a partir da aplicação de ambiente de trabalho. A aplicação Web em `app.usectrl.dev` não mostra nenhuma.
+- **Alertas no telemóvel**, a partir da aplicação Remote, depois de os ativar (consulte [Receber alertas no telemóvel](#receber-alertas-no-telemóvel)).
 
 ## Ativar ou desativar categorias
 
 1. Aceda a **Definições → Você → Notificações**
 2. Deixe **Ativar notificações** ligado
-3. Ative ou desative as categorias que quiser. São exatamente dezassete:
+3. Em **Eventos**, ative ou desative as categorias que pretende:
 
-| Categoria                 | Dispara quando                                                             |
-| ------------------------- | -------------------------------------------------------------------------- |
-| Agente finalizado         | Um agente respondeu numa execução que iniciou, ou a execução falhou        |
-| Um agente está à sua espera | Um agente precisa da sua aprovação, fez-lhe uma pergunta ou está parado numa credencial |
-| PR publicada              | Um agente publicou uma PR                                                  |
-| PR fundida                | Uma PR foi fundida                                                         |
-| Novas mensagens           | Alguém o mencionou num espaço                                              |
-| Mencionado em um pull request | A sondagem de notificações do GitHub detetou que foi mencionado numa PR |
-| Revisão solicitada        | A sua revisão foi realmente solicitada numa PR que não é rascunho          |
-| Revisão desatualizada     | Chegaram novos commits a uma pull request que já tinha revisto             |
-| Pronto para fundir        | Uma pull request da sua autoria ficou pronta para fundir, ou deixou de estar |
-| Decisões de revisão       | Um revisor aprovou, solicitou alterações ou viu uma aprovação anulada      |
-| Verificações              | O CI falhou numa pull request da sua autoria, ou recuperou                 |
-| Tópicos de revisão        | Alguém respondeu ou resolveu um tópico em que participa                    |
-| Ticket atribuído          | Foi atribuído um ticket                                                    |
-| Status do ticket alterado | Um ticket mudou de estado                                                  |
-| Reunião prestes a começar | Uma reunião do calendário está dentro da sua janela de antecedência       |
-| Calendário desligado      | O token OAuth de um calendário ligado expirou                              |
-| Atualizações de recintos  | Um recinto foi assumido, recuperado ou falhou                              |
+| Grupo | Categoria | Dispara quando |
+| ------------- | ------------------------- | -------------------------------------------------------------------------- |
+| Agentes | Agente finalizado | Um agente respondeu numa execução que iniciou, ou a execução falhou |
+| Agentes | Agente precisa de atenção | Um agente precisa da sua aprovação, de uma resposta ou de credenciais de trabalho, ou a política bloqueia uma ação |
+| Pull requests | PR publicada | Um agente publicou uma PR |
+| Pull requests | PR fundida | Uma PR foi fundida |
+| Pull requests | Mencionado numa pull request | Foi mencionado numa PR |
+| Pull requests | Revisão solicitada | A sua revisão foi solicitada numa PR que não é rascunho |
+| Pull requests | Revisão desatualizada | Chegaram novos commits a uma pull request que já tinha revisto |
+| Pull requests | Pronto para fundir | Uma pull request da sua autoria ficou pronta para fundir, ou deixou de estar |
+| Pull requests | Decisões de revisão | Um revisor aprovou, solicitou alterações ou viu uma aprovação anulada |
+| Pull requests | Verificações | O CI falhou numa pull request da sua autoria, ou recuperou |
+| Pull requests | Tópicos de revisão | Alguém respondeu ou resolveu um tópico em que participa |
+| Pull requests | Lembretes de pull requests | Chegou a hora de um lembrete definido numa pull request |
+| Mensagens | Novas mensagens | Alguém o mencionou num espaço |
+| Tickets | Ticket atribuído | Foi atribuído um ticket |
+| Tickets | Status do ticket alterado | Um ticket mudou de estado |
+| Calendário | Reunião prestes a começar | Uma reunião do calendário está dentro do seu tempo de antecedência |
+| Calendário | Calendário desligado | Uma conta de calendário ligada precisa de ser religada |
+| Máquinas | Atualizações de recintos | Um recinto foi assumido, recuperado ou falhou |
 
-Nada fora desta lista pode gerar notificação nem ser filtrado — não existe
-nenhuma categoria «tudo o resto».
+Um objetivo ou uma programação que terminou conta como **Agente finalizado**. Um objetivo à espera da sua revisão, uma proposta de melhoria, uma execução de pipeline retida no limite de custo e o resumo diário do que espera por si contam como **Um agente precisa de atenção**. Cada um chega à pessoa que iniciou o objetivo, a programação ou a execução.
 
-O trabalho de longa duração usa as duas primeiras categorias. Um objetivo que terminou e uma programação que terminou contam como **Agente finalizado**; um objetivo que aguarda a sua revisão, uma proposta de melhoria, uma execução de pipeline retida no limite de custo e o resumo diário do que espera por si contam como **Um agente está à sua espera**. Cada um chega à pessoa a quem diz respeito: quem iniciou o objetivo, a programação ou a execução.
+Para silenciar as notificações de pull requests de um repositório, escolha **Silenciar este repositório** numa notificação do sino. Desfaça-o em **Repositórios silenciados** na página de definições.
 
-**Um agente está à sua espera** dispara quando uma espera começa: uma aprovação pendente (incluindo concessões de execução em sandbox e aprovações
-de ferramentas do Claude Code), uma pergunta `ask_user` ou uma execução retida
-porque a respetiva credencial não a consegue servir. A notificação abre o espaço
-onde responde e fica em silêncio enquanto já estiver a ver esse espaço.
+Estas preferências acompanham-no em todos os dispositivos em que inicie sessão. O volume mantém-se por dispositivo.
 
-No computador, estas notificações comportam-se de forma diferente das restantes:
+## Responder a um agente a partir da notificação
+
+No computador, as notificações de **Um agente precisa de atenção** comportam-se de forma diferente das restantes:
 
 - **São sensíveis ao tempo.** No macOS, podem furar um modo de Concentração que
   permita notificações sensíveis ao tempo do Control Center.
-- **É possível responder a uma aprovação a partir da notificação.** **Aprovar**
-  e **Negar** enviam a sua resposta sem abrir a aplicação. O servidor verifica-a
-  da mesma forma que o cartão na aplicação. Para aprovar durante algum tempo,
-  abra antes o cartão.
-- **Uma espera sem resposta volta a lembrá-lo.** Se ninguém responder, a
-  notificação regressa como **Ainda à espera: …** 3, 10, 25 e 45 minutos depois
-  de a espera ter começado. Cada lembrete substitui a notificação anterior em vez
-  de acrescentar outra. Os lembretes são omitidos enquanto uma janela do Control
-  Center estiver em foco, porque o cartão de aprovação e o sino já estão à sua
-  frente.
-- **Desaparece quando a espera termina**, seja qual for a forma como foi
-  respondida, pelo que nunca carrega num botão de um pedido que já está
-  resolvido.
-
-Estas preferências acompanham o seu utilizador entre dispositivos, pelo que um
-telemóvel e um portátil ficam em sintonia. O volume é a exceção deliberada e
-mantém-se por dispositivo.
+- **É possível responder a uma aprovação a partir da notificação.** **Aprovar** e **Negar** enviam a sua resposta sem abrir a aplicação. Para aprovar durante algum tempo, abra antes o cartão.
+- **Uma espera sem resposta volta a lembrá-lo.** Se ninguém responder, a notificação regressa como **Ainda à espera: …** 3, 10, 25 e 45 minutos depois de a espera ter começado, substituindo a anterior. Os lembretes são omitidos enquanto uma janela do Control Center estiver em foco.
+- **Desaparece quando a espera termina**, seja qual for a forma como foi respondida.
 
 ## Definir o horário de silêncio
 
-1. Na mesma página, ative **Quiet hours**
-2. Introduza uma hora de início e uma de fim em `HH:MM` (a janela predefinida é
-   22:00–08:00)
+1. Em **Programação**, ative **Quiet hours**
+2. Introduza uma hora de início e uma de fim no formato de 24 horas (a janela predefinida é 22:00–08:00)
 
-Durante o horário de silêncio, as notificações não urgentes são descartadas —
-não ficam em fila nem são reproduzidas mais tarde.
+Durante o horário de silêncio, as notificações não urgentes são descartadas, não são colocadas em fila para mais tarde.
 
-Duas categorias são **urgentes** e são sempre entregues, ignorando o horário de
-silêncio _e_ o modo de concentração: **Reunião prestes a começar** e **PR
-publicada**. Um alerta de reunião que só vê depois não serve para nada, e é essa
-a razão.
-
-## Escolher um som
-
-1. Desça até **Som de notificação**
-2. Escolha um dos onze sons incluídos, ou **Nenhum**
-3. Prima o botão de teste para o ouvir e ajuste o volume com o cursor
-
-A aplicação reproduz o som ela própria; a notificação do sistema operativo é
-entregue em silêncio, para que nunca a ouça duas vezes.
+Duas categorias são **urgentes** e são sempre entregues, ignorando o horário de silêncio _e_ o modo de concentração: **Reunião prestes a começar** e **PR publicada**.
 
 ## Definir a antecedência das reuniões
 
-1. Desça até **Antecedência do alerta**
-2. Escolha **5**, **10**, **15** ou **30** minutos
+Em **Programação**, escolha uma **Antecedência do alerta** de 5, 10, 15 ou 30 minutos (predefinição 5). É com esta antecedência, em relação a um evento do calendário, que dispara a **Reunião prestes a começar**.
 
-É com essa antecedência que a notificação **Reunião prestes a começar** é
-disparada antes de um evento do calendário. O valor predefinido são 5 minutos.
+## Escolher um som
+
+1. Em **Som**, escolha um **Som de notificação**, ou **Nenhum**
+2. Prima **Testar** para o ouvir e defina o **Volume**
 
 ## Saber quando uma notificação é suprimida
 
-Uma notificação é descartada, em silêncio, quando qualquer uma destas condições
-se verifica:
+Uma notificação do sistema é descartada quando qualquer uma destas condições se verifica:
 
 - As notificações estão globalmente desativadas, ou a categoria dela está
-- Já está na rota para onde ela o levaria — e, no caso de uma mensagem, já está
-  nesse espaço
+- Uma janela do Control Center tem o foco e já está na página para onde a notificação o levaria (no caso de uma mensagem, nesse espaço)
 - Está a decorrer uma sessão de foco com **Bloquear notificações**
   ativado e a categoria não é urgente
 - O horário de silêncio está ativo e a categoria não é urgente
 
-Estas verificações aplicam-se às notificações do sistema operativo. O sino
-duradouro continua a registar o evento.
+O sino continua a registar o evento.
 
-Algumas notificações são **silenciosas**: o servidor marca-as para chegarem ao sino sem aviso no ecrã, sem som e sem notificação push ruidosa no telemóvel. Uma programação que terminou e um objetivo que terminou são silenciosos. Um objetivo que aguarda a sua revisão não é.
+Algumas notificações são **silenciosas**: chegam ao sino sem notificação do sistema, sem som e sem alerta sonoro no telemóvel. Uma programação que terminou e um objetivo que terminou são silenciosos. Um objetivo à espera da sua revisão não é.
 
-Há mais duas supressões a montante, naquilo que o servidor chega a enviar:
+O servidor também decide quem é informado:
 
 - Uma mensagem não mencionada de outro **humano** nunca se torna uma notificação
 - Num espaço partilhado, a resposta de um agente avisa quem iniciou essa
   execução, não todos os membros
-- Os espaços entre agentes estão silenciados na barra lateral, pelo que nunca
-  fazem subir o distintivo de não lidos dos humanos
-
-Dentro de um espaço não há nenhum recanto tranquilo: todas as conversas notificam por igual, incluindo as threads. O estado de leitura é seguido por conversa, e um espaço está por ler enquanto alguma das suas conversas estiver por ler.
+- Uma execução iniciada por uma programação ou por um watch que termina sem problemas não envia nada, a menos que mencione alguém
 
 ## Ler e limpar o centro de notificações
 
-1. Clique no sino da barra de título
+Clique no sino na barra de título. Abri-lo **não** marca tudo como lido: use **Marcar tudo como lido**, ou o menu de uma entrada individual (**Marcar como lida**, **Marcar como não lida**, **Eliminar**, **Silenciar este repositório**). **Limpar tudo** oculta tudo o que está listado neste momento. O estado de leitura acompanha-o entre dispositivos.
 
-A janela emergente mostra a atividade recente, ligando cada entrada por ligação
-direta àquilo sobre que fala. Abri-la **não** marca tudo como lido — use **Marcar
-tudo como lido** no cabeçalho, ou marque uma única linha. O estado de leitura
-segue o seu utilizador entre dispositivos.
+Cada espaço de trabalho mantém as suas 200 notificações mais recentes; as mais antigas desaparecem, independentemente do estado de leitura.
 
-:::note[Limpar tudo é uma marca de água, não uma eliminação]
-**Limpar tudo** aplica uma marca de água por utilizador que oculta tudo o que é
-mais antigo; as linhas permanecem. Separadamente, cada espaço de trabalho retém
-apenas as suas **200** linhas de feed mais recentes, eliminadas à medida que
-chegam novas, enquanto o sino subscreve as **50** mais recentes e a janela
-emergente lista até **15** dessas. O histórico para além disso desaparece,
-independentemente do estado de leitura.
-:::
+## Receber alertas no telemóvel
+
+A aplicação Remote num [telemóvel emparelhado](/pt-PT/manual/guias/emparelhar-dispositivo/) entrega alertas mesmo quando está fechada, depois de ativar as suas **Notificações em segundo plano**. Consulte [Ativar notificações](/pt-PT/manual/guias/utilizar-telemovel/#ativar-notificações).
 
 ## Resolução de problemas
 
 ### Sem notificações do sistema operativo no macOS
 
-A autorização é pedida nativamente quando a aplicação arranca. Se a recusou,
-volte a ativar o Control Center em Definições do Sistema → Notificações; não há
-nenhum pedido dentro da aplicação para a voltar a acionar.
+O Control Center pede permissão quando a aplicação é iniciada. Se a recusou, ative-a novamente em Definições do Sistema → Notificações.
 
 ### Estou sempre a perder notificações de aprovação no macOS
 
-Por predefinição, o macOS mostra as notificações do Control Center como faixas,
-e uma faixa desaparece passados alguns segundos. Para as manter no ecrã até
-agir, defina o estilo de alerta do Control Center como **Persistente** em
-Definições do Sistema → Notificações. Uma aprovação sem resposta também regressa
-como lembrete (consulte
-[Ativar ou desativar categorias](#ativar-ou-desativar-categorias)).
-
-### Não chega nada na build web
-
-É o esperado — a build web não tem nenhum pipeline de notificações do sistema
-operativo. Use o sino.
-
-### O distintivo do sino mostra zero, mas há claramente atividade nova
-
-Enquanto o fluxo de marcas de leitura não é resolvido depois de ligar, as
-entradas são apresentadas como lidas para evitar um distintivo que pisca e
-depois se esvazia. Estabiliza assim que a marca é carregada.
+O macOS mostra as notificações do Control Center como faixas, que desaparecem ao fim de alguns segundos. Para as manter no ecrã até agir, defina o estilo de alerta do Control Center como **Persistente** em Definições do Sistema → Notificações.
 
 ### A execução de um agente terminou, mas não recebi nenhum aviso
 
-Verifique se não estava já no espaço onde isso aconteceu — uma rota ativa suprime
-a sua própria notificação do sistema operativo. Num espaço partilhado, uma
-execução iniciada por outra pessoa avisa essa pessoa, não a si. Um turno que
-terminou sem resposta e sem erro não envia nada.
-
-Uma execução iniciada por uma programação ou por um monitor que termina sem problemas não envia nada, a menos que mencione alguém. Um objetivo concluído ou uma programação terminada vai para o sino sem aviso no ecrã.
+Verifique se não estava já a ver o espaço onde isso aconteceu. Num espaço partilhado, uma execução iniciada por outra pessoa avisa essa pessoa, não a si. Um turno que terminou sem resposta e sem erro não envia nada.
 
 ## Guias relacionados
 
 - [Usar o modo de concentração e paisagens sonoras](/pt-PT/manual/guias/modo-de-concentracao/)
 - [Triar a sua caixa de entrada](/pt-PT/manual/guias/triar-caixa-de-entrada/)
 - [Curar as suas notícias](/pt-PT/manual/guias/noticias/)
-
-## Conceitos relacionados
-
-- [Eventos de domínio](/pt-PT/manual/conceitos/eventos-de-dominio/)
+- [Mantenha a aplicação na barra de menus](/pt-PT/manual/guias/aplicacao-para-computador/)
+- [Use o Control Center no seu telemóvel](/pt-PT/manual/guias/utilizar-telemovel/)
+- [Personalizar a aplicação](/pt-PT/manual/guias/personalizar/)

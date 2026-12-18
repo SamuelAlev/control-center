@@ -463,7 +463,7 @@ class _SkillsBodyState extends ConsumerState<_SkillsBody> {
 
   /// Re-scans every installed skill and toasts the tally. One server-side
   /// `skills.analyze` pass (recorded as a skill_analysis pipeline run when the
-  /// template is enabled). One skill's failure never aborts the pass.
+  /// pipeline is enabled). One skill's failure never aborts the pass.
   Future<void> _scanAll() async {
     if (_scanning || ref.read(isDemoServerProvider)) {
       return;

@@ -2,123 +2,79 @@
 title: Rakam dan ringkaskan mesyuarat
 description: Rakam panggilan, dapatkan transkrip dan tukarkannya kepada nota, item tindakan dan keputusan.
 slug: ms-MY/manual-pengguna/panduan-cara/rakam-mesyuarat
-sourceHash: bda635b3cc4e0c247cf5e19c410f640353ffb57d
+sourceHash: 64936700fdfb6687995701015506f640f405e0ba
 ---
 
-Panduan ini menunjukkan cara merakam mesyuarat dan mendapatkan penulisan yang
-dijana AI. Lihat [Mesyuarat dan transkripsi](/ms-MY/manual-pengguna/konsep/mesyuarat/)
-untuk mengetahui cara ia berfungsi.
+Lihat [Mesyuarat dan transkripsi](/ms-MY/manual-pengguna/konsep/mesyuarat/) untuk mengetahui cara ia berfungsi.
 
 ## Sebelum anda bermula
 
-- **Tunggu model pertuturan, kemudian mulakan semula pelayan.** But biasa
-  memasang secara paksa model ASR yang dipilih (Parakeet TDT 0.6B v3, lalai
-  multibahasa, kira-kira 600 MB) di latar belakang. Pelayan menyelesaikan model
-  itu **sekali sahaja semasa but**, jadi larian pertama masih tiada operasi
-  rakaman sehingga anda mula semula. Tanpa model pada cakera, rakaman gagal
-  dengan `Could not start recording on the host: …`. Untuk memilih binaan yang
-  berbeza, pergi ke **Tetapan → Pelayan → Model suara & mesyuarat** — itu juga
-  memerlukan permulaan semula.
+- **Tunggu model pertuturan, kemudian mulakan semula pelayan.** Pelayan memuat turun model pertuturan yang dipilih pada but pertama, tetapi hanya mengambilnya semasa permulaan.
+  Tanpanya, rakaman gagal dengan `Could not start recording on the host: …`.
+  Untuk memilih model yang berbeza, pergi ke **Tetapan → Pelayan → Model suara & mesyuarat**; itu juga memerlukan permulaan semula.
 - Berikan kebenaran **mikrofon** apabila OS anda memintanya pada rakaman pertama.
-- Pada **macOS 14.4+**, audio sistem ditangkap dengan tap proses Core Audio — tiada pemacu untuk dipasang, tetapi OS meminta sekali lagi kebenaran _tangkapan audio_. Itu bukan Rakaman Skrin dan ia tidak pernah menyalakan penunjuk rakaman skrin. Menafikannya menyebabkan permulaan gagal dengan `System-audio capture permission denied.` Bawah macOS 14.4, tiada tangkapan audio sistem.
-- Pada **Linux**, `parecord` (pulseaudio-utils) atau `pw-record` (pipewire) mesti ada pada `PATH` — tangkapan memulakan salah satu daripadanya terhadap sumber pemantau PipeWire/PulseAudio. Tanpa mana-mana satu, permulaan gagal dengan `No system-audio capture tool found`.
+- Pada **macOS 14.4+**, audio sistem tidak memerlukan pemacu, tetapi OS meminta kebenaran _tangkapan audio_ sekali lagi. Menafikannya menyebabkan permulaan gagal dengan `System-audio capture permission denied.` Di bawah macOS 14.4 tiada tangkapan audio sistem.
+- Pada **Linux**, `parecord` (pulseaudio-utils) atau `pw-record` (pipewire) mesti berada pada `PATH`. Tanpa salah satu daripadanya, permulaan gagal dengan `No system-audio capture tool found`.
 
 :::caution[Ke mana audio mesyuarat anda pergi]
-Tangkapan, transkripsi, pembatalan gema dan diarisasi penutur semuanya berjalan
-pada peranti, tanpa panggilan awan — tetapi "peranti" bermaksud **hos cc_server**,
-yang merupakan mesin berbeza apabila anda menjalankan pelayan dari jauh. Dan
-penulisan akhir itu ialah larian ejen biasa: pipeline `meeting_summary`
-menghantar transkrip penuh dan nota kasar anda kepada penyedia model yang
-digunakan oleh ejen itu. Halakan ejen itu ke penyedia setempat jika transkrip
-tidak boleh meninggalkan mesin.
-
-Skrin rakaman menyatakan perkara ini semasa anda merakam, jadi keputusan itu
-sudah di hadapan anda sebelum ada transkrip untuk dihantar.
+Rakaman dan transkripsi berjalan pada hos pelayan, tetapi penulisannya ialah larian ejen biasa: transkrip penuh dan nota anda pergi kepada mana-mana penyedia model yang digunakan oleh ejen peringkas itu. Tunjukkan ejen itu kepada penyedia tempatan jika transkrip tidak boleh meninggalkan mesin.
 :::
 
 ## Mulakan rakaman
 
 1. Buka **Mesyuarat** dalam bar sisi.
-2. Klik **Rakam mesyuarat**. HUD rakaman langsung terbuka di `/meetings/record`.
+2. Klik **Rakam mesyuarat**.
 
-Rakaman bermula serta-merta dan menangkap mikrofon anda serta audio output
-sistem — peserta lain. Tiada gesaan modus dan tiada pemilih sumber audio: mod
-satu mikrofon bersemuka wujud dalam API tetapi tiada UI buat masa ini.
+Rakaman bermula serta-merta dan menangkap mikrofon anda serta audio sistem, yang membawa peserta lain.
 
-Dalam pelayar, aliran yang sama berfungsi, dengan satu perbezaan: "audio sistem"
-itu ialah perkongsian skrin yang mesti merangkumi trek audio. Kongsi tab pelayar
-(atau keseluruhan skrin anda) dan dayakan "Kongsi audio tab" / "Kongsi audio
-sistem" dalam pemilih. Safari dan Firefox serta perkongsian skrin penuh pada
-macOS selalunya tidak dapat menyediakannya.
+Dalam pelayar, audio sistem ialah perkongsian skrin yang mesti merangkumi audio. Kongsi tab pelayar (atau seluruh skrin anda) dan hidupkan audio tab atau audio sistem dalam pemilih. Safari, Firefox dan perkongsian skrin penuh pada macOS selalunya tidak dapat membekalkannya.
 
-HUD menunjukkan meter tahap, masa berlalu dan transkrip langsung yang terbina di
-satu sisi.
+### Benarkan apl menawarkan rakaman
+
+Dengan **Kesan mesyuarat secara automatik** dihidupkan (lalai, dalam **Tetapan → Anda → Audio**), halaman **Mesyuarat** apl desktop menunjukkan **Mesyuarat dikesan** apabila acara dalam kalendar yang disambungkan sedang berlangsung sekarang, atau apl persidangan seperti Zoom atau Webex sedang berjalan. Klik **Rakam mesyuarat** untuk memulakan, atau **Tolak**. Semasa anda merakam, ia bertanya "Mesyuarat ini nampaknya sudah tamat. Hentikan rakaman?" apabila panggilan nampaknya sudah tamat.
 
 ## Semasa mesyuarat
 
-- **Ambil nota kasar** dalam panel nota. Ia disimpan semasa anda menaip dan diserahkan kepada ejen peringkas kemudian, jadi catat apa-apa sahaja yang mungkin terlepas daripada transkrip.
-- **Pilih templat nota** dalam baris **Templat aktif**. Ia membentuk ringkasan mesyuarat ini dan ditangkap bersama rakaman, jadi larian semula nanti menghasilkan semula templat yang anda pilih di sini.
-- **Jeda dan sambung semula** dengan kawalan jeda. Transkripsi berhenti semasa dijeda dan pemasa terhenti.
-- Transkrip menstrim dengan tag penutur: perkataan anda sebagai **Anda**, semua orang dalam panggilan sebagai **Lain-lain** — sehingga diarisasi memecahkan Lain-lain kepada `Person 1`, `Person 2`, … yang boleh anda namakan semula.
+- **Ambil nota kasar** dalam **Nota anda**. Ia diserahkan kepada ejen ringkasan kemudian, jadi catatkan apa-apa sahaja yang mungkin terlepas daripada transkrip.
+- **Pilih templat nota** dalam baris **Templat**. Ia membentuk ringkasan mesyuarat ini, dan larian semula kemudian menggunakan templat yang sama.
+- **Jeda** dan **Sambung**. Audio diabaikan semasa dijeda.
+- **Keluarkan** mengapungkan bar alat rakaman kecil di atas tetingkap anda yang lain (desktop). Ia juga keluar sendiri apabila anda bertukar ke apl lain semasa rakaman. Tahan butang hentinya untuk menamatkan rakaman.
+- Transkrip langsung menanda perkataan anda sebagai **Anda** dan semua orang dalam panggilan sebagai **Lain-lain**.
 
-:::note[Penutur yang sangat perlahan mungkin tidak ditranskrip]
-Transkripsi melangkau mana-mana tetingkap audio yang tidak pernah melepasi ambang
-kesenyapan, tanpa menyahkodnya sama sekali. Ini menghalang saluran yang senyap
-daripada membazirkan CPU pada token bukan pertuturan yang dihalusinasi, tetapi
-ia juga bermakna penutur yang perlahan atau jauh boleh tidak menghasilkan
-transkrip. Semak meter tahap pada awal rakaman, bukan pada akhirnya.
+:::note[Penutur yang sangat perlahan mungkin tidak ditranskripsikan]
+Audio yang tidak pernah melepasi ambang senyap akan dilangkau, jadi penutur yang samar atau jauh mungkin tidak menghasilkan transkrip. Jika mikrofon kekal senyap semasa orang lain bercakap, skrin memberi amaran bahawa mikrofon anda mungkin dibisukan.
 :::
 
 ## Henti dan ringkaskan
 
 1. Klik **Henti & ringkaskan**.
-2. Control Center membawa anda terus ke paparan butiran mesyuarat, bertanda **memproses**: diarisasi memecahkan saluran jauh kepada penutur individu dan pipeline `meeting_summary` menjana penulisan itu.
-3. Mesyuarat bertukar kepada **selesai** sebaik sahaja pipeline itu tamat. Anda tidak perlu menunggunya — paparan butiran mengemas kini dirinya sendiri.
+2. Mesyuarat dibuka, ditandakan **Memproses**, semasa penutur diasingkan dan ringkasan ditulis.
+3. Ia bertukar kepada **Selesai** dengan sendirinya apabila ringkasan sudah sedia.
 
 ## Semak penulisan
 
-Butiran mesyuarat (`/meetings/:meetingId`) mempunyai empat tab:
+Mesyuarat ini mempunyai tab **Nota**, **Transkrip**, **Item tindakan** dan **Keputusan**. Dari sini anda boleh:
 
-| Tab              | Apa yang ada                                                                   |
-| ---------------- | ------------------------------------------------------------------------------ |
-| **Nota**         | Ringkasan AI dan nota dipertingkat, dibina daripada nota kasar anda + transkrip |
-| **Transkrip**    | Transkrip penuh bertag penutur dengan cap masa                                 |
-| **Item tindakan** | Tugasan yang diekstrak, setiap satu dengan pemilik pilihan                    |
-| **Keputusan**    | Keputusan yang ditangkap semasa panggilan                                      |
+- **Namakan semula penutur**: tukar `Person 1` kepada nama sebenar, untuk satu baris atau keseluruhan mesyuarat. Simpan profil suara apabila diminta, dan penutur itu akan dinamakan secara automatik dalam mesyuarat akan datang.
+- **Main** rakaman daripada bar main balik.
+- **Sunting** tajuk, nota, item tindakan dan keputusan, dan tandakan item tindakan semasa anda menyelesaikannya.
+- **Cipta tiket** daripada item tindakan: ini memfailkan tiket baharu bertajuk item tindakan itu dan memautkannya semula ke baris tersebut. Berikannya kepada ejen daripada tiket itu sendiri (lihat [Wakilkan kerja kepada ejen](/ms-MY/manual-pengguna/panduan-cara/wakilkan-tiket/)).
+- **Pautkan ke acara** untuk melampirkan mesyuarat itu pada acara kalendar.
+- **Jalankan semula ringkasan** untuk laluan segar, contohnya selepas menamakan semula penutur.
+- **Eksport** mesyuarat sebagai Markdown, ke fail atau papan keratan.
 
-Dari sini anda boleh:
+**Jalankan semula ringkasan** dan menghentikan mesyuarat yang sedang diproses hanya tersedia pada desktop.
 
-- **Namakan semula penutur**: tukar `Person 1` kepada nama sebenar; ia terpakai pada keseluruhan transkrip.
-- **Tandakan item tindakan** semasa anda menyelesaikannya.
-- **Cipta tiket** daripada item tindakan: ini menghasilkan tiket baharu yang belum diberikan, bertajuk item tindakan itu dan memautkannya semula pada baris tersebut. Berikannya kepada ejen daripada tiket itu sendiri (lihat [Wakilkan kerja kepada ejen](/ms-MY/manual-pengguna/panduan-cara/wakilkan-tiket/)).
-- **Jalankan semula ringkasan** untuk larian baharu (contohnya selepas menamakan semula penutur). Ia menggunakan semula templat yang ditangkap semasa mesyuarat dirakam. Pilih templat aktif di **Tetapan → Ruang kerja → Mesyuarat**.
-
-Menyunting nota, tajuk, item tindakan dan keputusan berfungsi di semua tempat.
-**Jalankan semula ringkasan** dan membatalkan mesyuarat yang sedang diproses
-adalah **hanya tersedia pada desktop** — dalam pelayar, kedua-dua butang itu
-tidak melakukan apa-apa.
+Dalam aplikasi desktop, main balik dan semua bunyi aplikasi lain dihantar ke **Peranti output** yang dipilih dalam **Tetapan → Anda → Audio**.
 
 ## Rakam terus daripada acara kalendar
 
-Jika anda telah [menyambungkan kalendar](/ms-MY/manual-pengguna/panduan-cara/sambungkan-kalendar/), anda boleh
-melangkau permulaan manual. Ini **hanya tersedia pada desktop**; klien web
-menolaknya.
+Jika anda telah [menyambungkan kalendar](/ms-MY/manual-pengguna/panduan-cara/sambungkan-kalendar/), anda boleh melangkau permulaan manual. Ini hanya tersedia pada desktop.
 
 1. Buka acara itu dari **Kalendar**.
 2. Klik **Sertai dan rakam**. Acara tanpa pautan panggilan memaparkan **Rakam mesyuarat** sebagai gantinya.
 
-Control Center membuka pautan panggilan dalam pelayar anda dan memulakan rakaman.
-Rakaman itu diisi dengan tajuk acara dan dipautkan semula padanya, jadi nota dan
-entri kalendar kekal bersambung.
-
-Amaran **Mesyuarat akan bermula tidak lama lagi** menawarkan tindakan yang sama, sama ada pada sepanduk dalam apl atau pada pemberitahuan OS: **Sertai mesyuarat** membuka panggilan, dan **Sertai dan rakam** membukanya serta memulakan rakaman.
-
-:::note[Memadam mesyuarat tidak memadamkan audionya]
-Memadam mesyuarat membuang barisnya, tetapi fail WAV yang dirakam di bawah
-`<dataDir>/meetings/<meetingId>/` kekal pada cakera — tiada polisi penyimpanan,
-had saiz, atau sapuan pembersihan. Buang direktori itu sendiri jika audio itu
-penting.
-:::
+Control Center membuka pautan panggilan dalam pelayar anda, memulakan rakaman dan memautkannya ke acara. Pemberitahuan **Mesyuarat akan bermula tidak lama lagi** menawarkan tindakan **Sertai mesyuarat** dan **Sertai dan rakam** yang sama.
 
 ## Panduan berkaitan
 

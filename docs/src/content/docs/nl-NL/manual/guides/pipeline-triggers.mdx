@@ -1,100 +1,40 @@
 ---
 title: Pipeline-triggers instellen
-description: Koppel een sjabloon zodat het start op een domeingebeurtenis, een schema of een inkomende webhook — vanuit de node-bibliotheek en de inspector van de geselecteerde trigger.
+description: Een pipeline laten starten bij een domeingebeurtenis, een schema of een inkomende webhook — vanuit de node-bibliotheek en de inspector van de geselecteerde trigger.
 slug: nl-NL/handleiding/gidsen/pipeline-triggers
-sourceHash: b97903070a8b7975609ae2c287cdc71b20b39db6
+sourceHash: bdc2880e936e24b7f918f66f754b5faaa6ff527c
 ---
 
-Een trigger is wat een pipeline start. Elke trigger is een node op het canvas,
-gesleept uit de sectie **Triggers** van de node-bibliotheek. Selecteer je die
-node, dan opent rechts de inspector — er is geen altijd zichtbare triggerlijst,
-geen triggertabblad en geen triggerscherm.
-
-## Een trigger-inspector openen
-
-1. Ga naar **Instellingen → Werkruimte → Pipelinesjablonen**.
-2. Klik op het potlood in de rij van het sjabloon om de editor te openen.
-3. Selecteer een triggernode op het canvas. Rechts verschijnt het paneel met de
-   instellingen van die trigger. Zonder selectie blijft het paneel verborgen.
+Een trigger is wat een pipeline start. Elke trigger is een node op het canvas, die je sleept uit de sectie **Triggers** van de node-bibliotheek; de instellingen staan in het paneel dat opent wanneer je hem selecteert.
 
 ## Een trigger toevoegen
 
-De sectie **Triggers** van de node-bibliotheek toont elk starttype als een eigen
-node: handmatig, schema, webhook en één kaart per domeingebeurtenis. Zoek op
-`merged`, `ticket` of de typenaam (`PrMerged`) en sleep de kaart naar het
-canvas. Een nieuw sjabloon toont bij het ingangspunt ook een lege tegel
-**Trigger toevoegen** — kies uit dezelfde doorzoekbare lijst.
+1. Ga naar **Instellingen → Werkruimte → Pipelines** en klik op de pipeline om de editor te openen.
+2. Zoek in de sectie **Triggers** van de node-bibliotheek naar de trigger (`merged`, `ticket`, `schedule`) en sleep die naar het canvas.
+3. Verbind de trigger met de eerste stap die hij moet starten.
+4. Selecteer de trigger en zet **Ingeschakeld** aan. Een nieuwe schema-, webhook- of gebeurtenistrigger start uitgeschakeld, zodat hij niet kan afgaan voordat je hem hebt ingesteld.
 
-De trigger wordt direct ingevoegd. Nieuwe automatische triggers beginnen
-uitgeschakeld, zodat een drop geen run afvuurt voordat je hem hebt
-geconfigureerd. Gebruik de schakelaar **Ingeschakeld** in de inspector om hem
-aan te zetten, of het prullenbakpictogram om hem te verwijderen.
+Triggerinstellingen worden opgeslagen terwijl je ze wijzigt. Om een trigger te verwijderen, selecteer je hem en druk je op **Verwijderen** (het prullenbakpictogram).
 
-:::note[Eén trigger per gebeurtenistype]
-`pipeline_triggers` is uniek op werkruimte, gebeurtenistype en sjabloon. Een
-gebeurtenistype dat je al hebt gekoppeld, verdwijnt uit de kiezer. Elke
-webhooktrigger deelt het synthetische gebeurtenistype `webhook`, dus een sjabloon
-kan hooguit één webhook bevatten.
-:::
+- Een pipeline heeft één trigger per gebeurtenistype en hoogstens één webhook.
+- Een schema-, webhook- of gebeurtenistrigger inschakelen vereist een werkruimtebeheerder, tenzij elke stap van de pipeline alleen routeert, wacht op een goedkeuring, een bericht of melding plaatst, of code indexeert. Een run die zo'n trigger start, handelt voor de werkruimte, niet voor een persoon.
+- Op een ingebouwde pipeline kun je de triggers aan of uit zetten en een schema of filter wijzigen, maar geen triggers toevoegen of verwijderen.
+
+Elke trigger heeft zijn eigen verbindingen: **Handmatige uitvoering** kan langs een voorwaarde lopen die **Schema** overslaat, voordat beide bij hetzelfde werk uitkomen.
 
 ## Handmatige runs toestaan
 
-Sleep **Handmatige uitvoering** (of kies die uit de lege tegel) en zet
-**Ingeschakeld** aan in de inspector. Dat is wat het sjabloon in de runkiezer
-laat verschijnen. Het is geen speciaal geval — de schakelaar schrijft een gewone
-triggerrij waarvan het gebeurtenistype `manual` is. Die wordt direct bewaard; er
-valt niets op te slaan.
-
-Dezelfde schakelaar zit achter **Handmatige uitvoering** in de kop van de
-editor, naast de gedeclareerde invoer van het sjabloon.
+Voeg **Handmatige uitvoering** toe en zet **Ingeschakeld** aan. De pipeline verschijnt dan in de run-launcher. Een nieuwe pipeline heeft er al een. Het paneel bevat ook de **Invoer** van de pipeline.
 
 ## Bij een gebeurtenis
 
-Deze gebeurtenissen starten een run:
+Voeg de trigger van de gebeurtenis toe, zoals **PR samengevoegd**, **Ticket toegewezen** of **Omgeving gereed**. De [referentie van domeingebeurtenissen](/nl-NL/handleiding/referentie/domeingebeurtenissen/) somt alle 24 gebeurtenissen op en de variabelen die elk ervan aan de run meegeeft als `{{key}}`.
 
-| Label in de kiezer         | Gebeurtenis                |
-| -------------------------- | -------------------------- |
-| Externe PR geopend         | `ExternalPrDetected`       |
-| PR gepubliceerd            | `PullRequestPublished`     |
-| PR-status gewijzigd        | `PullRequestStatusChanged` |
-| PR samengevoegd            | `PrMerged`                 |
-| Bericht ontvangen          | `MessageReceived`          |
-| Ticket aangemaakt          | `TicketCreated`            |
-| Ticketstatus gewijzigd     | `TicketStatusChanged`      |
-| Ticket toegewezen          | `TicketAssigned`           |
-| Taak voltooid              | `TicketCompleted`          |
-| Taak mislukt               | `TicketFailed`             |
-| Taak geannuleerd           | `TicketCancelled`          |
-| Budgetdrempel overschreden | `BudgetThresholdCrossed`   |
-| Repository toegevoegd      | `RepoAdded`                |
-| Vergaderopname gestopt     | `MeetingRecordingStopped`  |
-| Vaardigheid bijgewerkt     | `SkillUpdated`             |
-| Ruimte verwijderd          | `SpaceDeleted`             |
-
-`SpaceDeleted` is waar de ingebouwde worktree-opruimpipeline op luistert: de
-gebeurtenis draagt het id van de verwijderde ruimte mee, zodat de run precies de
-worktrees van die ruimte opruimt in plaats van de hele werkruimte te doorlopen.
-
-Zie de [referentie domeingebeurtenissen](/nl-NL/handleiding/referentie/domeingebeurtenissen/)
-voor de payloadsleutels die elke gebeurtenis meedraagt.
-
-### Een gebeurtenistrigger filteren
-
-Selecteer de node **PR-status gewijzigd**. De statuschips in de inspector zijn
-het enige filter dat de UI kan maken. Tik op een van `merged`, `closed`,
-`approved`, `opened`, `reopened`; de trigger gaat dan alleen af wanneer de
-`status` van de gebeurtenis met een ervan overeenkomt. Laat je alle chips
-uitgeschakeld, dan is er geen filter.
-
-Er is geen vrij invulbaar JSON-filterveld. Een filtersleutel die de payload van de
-gebeurtenis niet bevat, komt nooit overeen, dus maak er niet met de hand een op
-basis van een sleutel die je niet hebt bevestigd in de referentie
-domeingebeurtenissen.
+Om **PR-status gewijzigd** te beperken, selecteer je die en kies je statussen onder **Alleen wanneer de status is**: `merged`, `closed`, `approved`, `opened`, `reopened`. Zonder keuze start elke statuswijziging. Geen andere gebeurtenistrigger heeft een filter.
 
 ## Volgens een schema
 
-Selecteer de node **Schema** om te bewerken wanneer die afgaat. De velden in de
-inspector worden bewaard zoals je ze achterlaat:
+Selecteer de node **Schema** om te bewerken wanneer die afgaat. Een nieuwe draait dagelijks.
 
 | Veld                                 | Beschrijving                                                                                                                                                                        |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -102,65 +42,26 @@ inspector worden bewaard zoals je ze achterlaat:
 | **Tijdzone (optioneel)**              | Een IANA-zone zoals `Europe/Paris`. Standaard UTC.                                                                                                                                 |
 | **Bij gemiste uitvoeringen**          | Wat te doen met afvuringen die zijn gemist terwijl de server uit stond: **Eén keer uitvoeren** voegt elk gemist moment samen tot één afvuring bij het herstarten (de standaard), **Overslaan** gaat verder bij het eerstvolgende moment in de toekomst. |
 
-De samenvattingsregel op de tegel in het canvas vermeldt het interval alleen
-voor de vorm `every:<seconds>`; een cron-uitdrukking verschijnt als alleen
-"Schema".
-
 ## Via een webhook
 
-Als je **Webhook** sleept, wordt een willekeurig token aangemaakt. Selecteer de
-node om het pad `POST /webhooks/<token>` uit de inspector te kopiëren.
+Voeg **Webhook** toe. De server maakt een token; selecteer de node en kopieer het **Webhookpad**. Externe systemen sturen een `POST` naar `/webhooks/<token>` op de HTTP-poort van de server.
 
-Het token is ook het HMAC-geheim: het verzoek moet
-`X-Hub-Signature-256: sha256=<hex>` meedragen, waarbij de hex
-`HMAC-SHA256(body, token)` is. Een levering die de verificatie niet haalt, wordt
-geweigerd en gelogd en kan niet opnieuw worden afgespeeld. Duplicaten worden
-genegeerd op hun dedupe-sleutel.
+Het token is ook het HMAC-geheim: het verzoek moet `X-Hub-Signature-256: sha256=<hex>` meedragen, waarbij de hex `HMAC-SHA256(body, token)` is. Een levering die de verificatie niet haalt, wordt geweigerd met `401 invalid signature`. Duplicaten worden genegeerd op hun dedupe-sleutel. Houd het pad geheim.
 
-:::caution[Het token staat in de database]
-De inspector toont het pad. Het token zelf is het padsegment; het staat ook
-opgeslagen in de rij in `pipeline_triggers`.
-:::
+## Voordat je op een trigger vertrouwt
 
-Elke start is een eigen node in de graaf. Een draad vanaf **Schema** koppelt
-alleen Schema; **Handmatige uitvoering** kan een ander pad volgen (bijvoorbeeld
-een voorwaardennode) voordat die bij hetzelfde werk uitkomt. Een run gaat binnen
-bij de start die bij zijn gebeurtenistype hoort en slaat subgrafen over die bij
-de andere starts horen.
-
-## Hoe een trigger bij een run uitkomt
-
-Een ingeschakelde trigger waarvan zowel het gebeurtenistype als het filter
-overeenkomt, start een run met de payload van de gebeurtenis als triggerpayload
-van de run — dat is waarop `{{key}}` in de prompt of het script van een stap
-wordt opgelost. Gebeurtenissen met een natuurlijke sleutel worden
-gededupliceerd, zodat dezelfde gebeurtenis die twee keer afgaat geen twee runs
-start.
-
-Een uitgeschakeld _sjabloon_ wordt geweigerd, ook als de trigger overeenkomt.
-Acht van de dertien ingebouwde sjablonen worden uitgeschakeld geleverd, dus hun
-gezaaide triggers vuren in het niets tot je het sjabloon aanzet.
+Een uitgeschakelde _pipeline_ weigert elke start, ook wanneer de trigger aan staat. Acht van de veertien ingebouwde pipelines staan uitgeschakeld, dus zet eerst de pipeline aan in **Instellingen → Werkruimte → Pipelines**.
 
 ## Nuttige patronen
 
-- **Alleen het handmatige pad afschermen** — leid **Handmatige uitvoering** door
-  een voorwaardennode en **Schema** rechtstreeks naar het werk. Elke start bezit
-  zijn eigen draden.
-- **Elke nieuwe PR reviewen** — gebeurtenis **PR gepubliceerd** op het sjabloon
-  `pr_review`.
-- **Opruimen na een merge** — gebeurtenis **PR-status gewijzigd**, gefilterd op
-  `merged` / `closed` / `approved`. Het ingebouwde sjabloon `pr_merged_cleanup`
-  luistert al zo, plus ticket voltooid/geannuleerd, `SpaceDeleted` en een
-  dagelijks schema dat bij elke herzaaiing geforceerd wordt ingeschakeld omdat
-  het garbagecollection is.
-- **Nachtelijke sweep** — schema `0 2 * * *` met een tijdzone, op een sjabloon
-  waarvan de eerste node een bash-script is.
-- **Reageren op een extern systeem** — een webhooktrigger, waarbij het
-  aanroepende systeem zijn requestbody ondertekent zoals hierboven.
+- **Opnieuw reviewen na een push**: **PR-head gewijzigd**, of **Review verouderd** om alleen te handelen wanneer een afgeronde AI-review verouderd is.
+- **Concepten van releasenotes bij samenvoegen**: **PR-status gewijzigd** gefilterd op `merged`, zoals de ingebouwde `release_notes` doet.
+- **Nachtelijke sweep**: schema `0 2 * * *` met een tijdzone, op een pipeline waarvan de eerste node een bash-script is.
+- **Reageren op een extern systeem**: een webhooktrigger, waarbij het aanroepende systeem zijn requestbody ondertekent zoals hierboven.
 
 ## Gerelateerde gidsen
 
-- [Een pipeline-sjabloon maken](/nl-NL/handleiding/gidsen/pipeline-maken/)
+- [Een pipeline maken](/nl-NL/handleiding/gidsen/pipeline-maken/)
 - [Een pipeline handmatig uitvoeren](/nl-NL/handleiding/gidsen/pipeline-uitvoeren/)
 - [Pipeline-runs monitoren](/nl-NL/handleiding/gidsen/pipelines-monitoren/)
 - [Referentie domeingebeurtenissen](/nl-NL/handleiding/referentie/domeingebeurtenissen/)
@@ -168,4 +69,3 @@ gezaaide triggers vuren in het niets tot je het sjabloon aanzet.
 ## Gerelateerde concepten
 
 - [Pipelines](/nl-NL/handleiding/concepten/pipelines/)
-- [Domeingebeurtenissen](/nl-NL/handleiding/concepten/domeingebeurtenissen/)

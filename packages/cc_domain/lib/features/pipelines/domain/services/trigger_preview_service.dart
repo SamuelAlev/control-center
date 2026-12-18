@@ -6,8 +6,8 @@ class TriggerPreviewItem {
   /// Creates a [TriggerPreviewItem].
   const TriggerPreviewItem({
     required this.triggerId,
-    required this.templateId,
-    required this.templateName,
+    required this.pipelineId,
+    required this.pipelineName,
     required this.willEnqueue,
     required this.reason,
     required this.handoffSupported,
@@ -16,11 +16,11 @@ class TriggerPreviewItem {
   /// The trigger this verdict is for.
   final String triggerId;
 
-  /// The template the trigger would start.
-  final String templateId;
+  /// The pipeline the trigger would start.
+  final String pipelineId;
 
-  /// Human-readable template name (or the id when no definition is found).
-  final String templateName;
+  /// Human-readable pipeline name (or the id when no definition is found).
+  final String pipelineName;
 
   /// Whether this trigger would enqueue a run for the previewed event.
   final bool willEnqueue;
@@ -62,7 +62,7 @@ class TriggerPreviewService {
   /// Creates a [TriggerPreviewService].
   const TriggerPreviewService();
 
-  /// Body keys whose presence in a template means a run "hands off" to an agent
+  /// Body keys whose presence in a pipeline means a run "hands off" to an agent
   /// or human rather than running purely deterministically.
   static const Set<String> _handoffBodyKeys = {
     'conversation.promptAgent',
@@ -96,21 +96,21 @@ class TriggerPreviewService {
     required String eventType,
     required Map<String, dynamic> payload,
     required List<PipelineTrigger> triggers,
-    required List<PipelineDefinition> templates,
+    required List<PipelineDefinition> pipelines,
   }) {
-    final byId = {for (final t in templates) t.templateId: t};
+    final byId = {for (final t in pipelines) t.pipelineId: t};
     final items = <TriggerPreviewItem>[];
     for (final trigger in triggers) {
       if (trigger.eventType != eventType) {
         continue;
       }
       final (will, reason) = willEnqueueRun(trigger, eventType, payload);
-      final def = byId[trigger.templateId];
+      final def = byId[trigger.pipelineId];
       items.add(
         TriggerPreviewItem(
           triggerId: trigger.id,
-          templateId: trigger.templateId,
-          templateName: def?.name ?? trigger.templateId,
+          pipelineId: trigger.pipelineId,
+          pipelineName: def?.name ?? trigger.pipelineId,
           willEnqueue: will,
           reason: reason,
           handoffSupported: def != null && _handsOff(def),

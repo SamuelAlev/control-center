@@ -2,7 +2,7 @@
 title: Ouvrir une session pour votre équipe avec SSO
 description: Connectez Okta (SAML) à votre serveur Control Center et effectuez une connexion de bout en bout.
 slug: fr-CA/manuel/tutoriels/sso
-sourceHash: c2f12a9e11571d40cdfad8797038e018a994f922
+sourceHash: 3f70434479bf7da79cca953cfe45922d41f9b717
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
@@ -17,20 +17,11 @@ import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 - une politique d’adhésion aux espaces de travail que vous avez choisie
   délibérément.
 
-Vous aurez besoin d’un serveur que vous administrez (le **propriétaire du
-serveur** — l’exploitant de l’installation) et d’une application IdP que vous
-pouvez configurer. Prévoyez 20 minutes.
+Vous devez être le **propriétaire du serveur** et disposer d’une application Okta que vous pouvez configurer. Prévoyez 20 minutes.
 
 ## 1. Ouvrir les paramètres d’authentification unique
 
-Connectez-vous à Control Center, puis allez à
-**Paramètres → Serveur → Authentification unique**. L’écran permet de basculer
-entre **SAML** et **OpenID Connect**, en plus d’une carte **Provisionnement des
-utilisateurs (SCIM)**. Restez sur SAML.
-
-Tout sur cet écran s’applique à l’échelle du serveur : un seul IdP authentifie
-les personnes de tous les espaces de travail, de sorte que seul le propriétaire
-du serveur peut le modifier.
+Connectez-vous à Control Center, puis allez à **Paramètres → Serveur → Authentification unique**. Restez sur **SAML**.
 
 ## 2. Coller les métadonnées de l’IdP
 
@@ -39,16 +30,7 @@ métadonnées (ou téléchargez-le et collez le contenu du fichier). De retour d
 Control Center, collez-le dans **XML de métadonnées de l'IdP** et appuyez sur
 **Tester la connexion**.
 
-Le toast indique le point de terminaison de connexion de l’IdP — preuve que les
-métadonnées ont été analysées, que le certificat a été lu et que le serveur peut
-construire une demande de connexion à partir de celles-ci (le test exerce tout,
-sauf l’aller-retour dans le navigateur). S’il échoue, le XML n’était pas un
-`EntityDescriptor` complet (l’onglet SAML d’Okta l’appelle « Metadata URL » ;
-ouvrez l’URL et copiez ce qu’elle sert). Le même bouton sous
-**OpenID Connect** vérifie plutôt le document de découverte de votre émetteur.
-Pour aussi détecter un certificat arrivant à expiration et voir si l’IdP
-reconnaît Control Center, utilisez le
-[vérificateur de l’étape 6](#6-vérifier-depuis-cette-page).
+La notification indique le point de terminaison de connexion de l'IdP. En cas d'échec, le XML n'était pas un `EntityDescriptor` complet : ouvrez l'« Metadata URL » d'Okta et copiez ce qu'elle renvoie.
 
 ## 3. Enregistrer Control Center chez l’IdP
 
@@ -58,81 +40,23 @@ configure le côté Okta (ou lisez-lui les deux valeurs qu’elle demande) :
 - **URL ACS** : `https://<your-server>/saml/acs`
 - **ID d’entité** : `https://<your-server>/saml`
 
-Ces URL découlent de l’origine que joignent les navigateurs de vos utilisateurs.
-Si le serveur tourne derrière un tunnel ou un proxy inverse, assurez-vous que
-l’origine est stable
-(Paramètres → Serveur → Connexion et état → Partager ce serveur indique l’URL publique) — ou fixez l’ID d’entité
-explicitement dans le champ **ID d’entité du SP**.
-
-:::note[Derrière un NAT ?]
-La connexion SAML n’a **pas** besoin d’une adresse IP publique ni d’un domaine :
-l’IdP ne se connecte jamais à votre serveur — c’est le navigateur de
-l’utilisateur qui effectue l’aller-retour, de sorte que localhost, le LAN, le
-VPN, Tailscale ou un tunnel fonctionnent tous. Deux points à ne pas confondre :
-
-- l’origine utilisée par le navigateur doit **correspondre** à l’URL ACS et à
-  l’ID d’entité enregistrés chez l’IdP (fixez l’ID d’entité si les utilisateurs
-  joignent le serveur par plus d’une origine),
-- **le provisionnement SCIM fait exception** — l’IdP appelle votre serveur
-  directement, ce qui exige un tunnel ou une URL publique
-  ([provisionner des utilisateurs avec SCIM](/fr-CA/manuel/guides/sso-scim)).
-  :::
+Les URL proviennent de l'adresse que les navigateurs de vos utilisateurs atteignent. Si les personnes joignent le serveur sous plusieurs adresses, renseignez **ID d’entité du SP** pour que la valeur reste fixe.
 
 ## 4. Choisir ce qu’accorde une connexion
 
-Deux politiques déterminent ce que fait une première connexion :
+Laissez **Ajouter les utilisateurs à tous les espaces à la première connexion** activé pour une seule équipe. Désactivez-le lorsque plusieurs équipes ou clients partagent le serveur : chaque nouvel arrivant doit alors recevoir une invitation à l’espace de travail. Laissez **Provisionner les utilisateurs inconnus à la première connexion** activé.
 
-- **Ajouter les utilisateurs à tous les espaces à la première connexion** —
-  laissez cette option active pour un déploiement à une seule équipe, où
-  l’authentification unique équivaut à une marque de confiance. Désactivez-la
-  lorsque plusieurs équipes ou clients partagent le serveur : chaque nouvel
-  arrivant doit alors recevoir une invitation explicite à un espace de travail,
-  ce qui constitue le réglage par défaut plus sûr.
-- **Provisionner les utilisateurs inconnus à la première connexion** — actif par
-  défaut ; désactivez-le pour refuser toute personne dont le compte n’existe pas
-  déjà.
-
-Si des personnes ont déjà un compte sur ce serveur, confirmez leurs adresses
-courriel avant que quiconque se connecte par authentification unique : ouvrez
-**Paramètres → Serveur → Personnes** et utilisez **Confirmer le courriel** sur
-chaque ligne marquée **Courriel non confirmé**. Une connexion ne retrouve un
-compte existant par courriel que si cette adresse est confirmée (ou a été
-définie par l’authentification unique ou SCIM). Une adresse saisie par la
-personne dans son propre profil ou sur une invitation ne correspond à rien :
-sans cette étape, elle obtient un second compte, ou est refusée lorsque le
-provisionnement des utilisateurs inconnus est désactivé. Voir [Comment les
-connexions retrouvent les comptes existants](/fr-CA/manuel/guides/sso-oidc/#comment-les-connexions-retrouvent-les-comptes-existants).
-
-Vous pouvez aussi associer un attribut contenant les noms de groupes (celui
-d’Okta est généralement `groups`) et traduire les groupes en rôles au moyen de
-la table d’association — par exemple `{"platform-leads": "admin"}`.
-L’authentification unique ne peut jamais accorder le rôle propriétaire.
+Si des personnes ont déjà un compte sur ce serveur, ouvrez **Paramètres → Serveur → Personnes** et utilisez **Confirmer le courriel** sur chaque ligne marquée **Courriel non confirmé**, sinon leur première connexion SSO crée un second compte ([pourquoi](/fr-CA/manuel/guides/sso-oidc/#comment-les-connexions-retrouvent-les-comptes-existants)).
 
 ## 5. Activer et effectuer une connexion
 
-Activez **Utiliser SAML pour la connexion**, appuyez sur **Enregistrer la
-connexion**, puis ouvrez une fenêtre de navigation privée à l’adresse
-`https://<your-server>/saml/login`. Connectez-vous à Okta et vous revenez au
-client web — connecté, avec votre compte créé et son adhésion accordée selon la
-politique que vous avez choisie.
+Activez **Utiliser SAML pour la connexion**, appuyez sur **Enregistrer la connexion**, puis ouvrez une fenêtre de navigation privée à l’adresse `https://<your-server>/saml/login`. Connectez-vous à Okta et vous revenez au client web, connecté, avec votre compte créé et son adhésion accordée selon la politique que vous avez choisie.
 
-Le même point d’entrée apparaît sur l’écran de connexion web (**Se connecter
-avec SAML**) dès que vous saisissez l’adresse du serveur — le formulaire s’adapte
-à ce que le serveur offre (OpenID Connect affiche **Se connecter avec OpenID
-Connect**). Le bouton ouvre la connexion dans un **nouvel onglet** ; une fois
-l’aller-retour terminé, l’onglet en attente récupère la session automatiquement.
-L’écran de configuration du serveur de l’application de bureau fait de même :
-saisissez l’URL du serveur, un bouton **Se connecter avec SAML** apparaît,
-ouvre votre navigateur et l’application se connecte une fois l’aller-retour
-terminé.
+L'écran de connexion au client web et l'écran de configuration du serveur du bureau affichent désormais **Se connecter avec SAML** lorsque vous saisissez l'adresse du serveur.
 
 ## 6. Vérifier depuis cette page
 
-Avant de déployer l’authentification unique, ou lorsqu’une connexion échoue,
-vérifiez les éléments ici. Le vérificateur s’exécute entièrement dans votre
-navigateur : il lit les métadonnées que vous collez dans cet onglet et applique
-les mêmes règles que le serveur. Si vous lui fournissez l’adresse de votre
-serveur, il demande aussi à ce serveur si la connexion SAML est activée.
+Le vérificateur s’exécute entièrement dans votre navigateur : il lit les métadonnées que vous collez dans cet onglet et applique les mêmes règles que le serveur. Si vous lui fournissez l’adresse de votre serveur, il demande aussi à ce serveur si la connexion SAML est activée.
 
 Il détecte ce que **Tester la connexion** dans l’application ne peut pas voir :
 un certificat de signature arrivant bientôt à expiration, un IdP qui exige des
@@ -141,11 +65,8 @@ Center du tout.
 
 <SsoCheck kind="saml" />
 
-## Prochaines étapes
+## Récapitulatif
 
-- Confiez aussi le contrôle du cycle de vie à votre IdP :
-  [provisionner et déprovisionner des utilisateurs avec SCIM](/fr-CA/manuel/guides/sso-scim).
-- Votre IdP parle OpenID Connect plutôt que SAML ?
-  [Connecter un fournisseur OpenID Connect](/fr-CA/manuel/guides/sso-oidc).
-- Curieux de savoir ce que vérifie réellement l’aller-retour dans le navigateur ?
-  [Comment fonctionne l’authentification unique](/fr-CA/manuel/concepts/sso).
+Vous avez connecté Okta via SAML, choisi ce qu'une première connexion accorde, effectué une connexion qui a créé un compte, et vérifié la connexion depuis cette page.
+
+**Suivant :** [provisionner et retirer les utilisateurs avec SCIM](/fr-CA/manuel/guides/sso-scim/).

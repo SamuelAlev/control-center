@@ -724,6 +724,15 @@ class McpToolDispatcher implements RpcDispatcher, McpScriptSurface {
           runId: scope?.runLogId,
           conversationId: scope?.conversationId,
           agentId: guardAgentId,
+          // Whom the run acts for: a control-plane call is refused without
+          // one, and its card is theirs (or an admin's) to answer.
+          onBehalfOfUserId: scope?.actingUserId,
+          describeCard: () async {
+            final payload = await tool.describeForApproval(arguments, scope);
+            return payload == null
+                ? null
+                : (title: payload.title, detail: payload.detail);
+          },
           mode: conversationMode ?? Mode.chat,
           actionSummary: tool.name,
           executed: executed,
@@ -908,6 +917,7 @@ class McpToolDispatcher implements RpcDispatcher, McpScriptSurface {
           origin: nested?.origin,
           runId: scope?.runLogId,
           onUnanswered: () => unanswered = true,
+          actingUserId: scope?.actingUserId,
         );
         final asking = Stopwatch()..start();
         nested?.approvals.asking();

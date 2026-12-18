@@ -1,0 +1,67 @@
+---
+title: Üyeleri davet edin ve yönetin
+description: Bir çalışma alanına kişi davet edin, rollerini ve depo erişimlerini belirleyin, sahipliği devredin ve bir üyeyi kaldırın.
+slug: tr-TR/kilavuz/nasil-yapilir/uyeleri-yonetme
+sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+---
+
+Bu sayfadaki her şey için çalışma alanı yöneticisi olmanız gerekir; yalnızca **Profil ve kimlik** hariç. Üyeler **Ayarlar → Çalışma alanı → Üyeler** bölümünde bulunur.
+
+## Birini davet edin
+
+1. **Ayarlar → Çalışma alanı → Üyeler** bölümünü açın ve **Üye davet et** düğmesine tıklayın.
+2. Bir **Rol** seçin: **Üye**, **Yönetici**, **İzleyici** veya **Misafir**.
+3. Davetin **Sona erme** süresini seçin: **1 gün**, **7 gün** veya **30 gün**.
+4. **Depo erişimi** altında, paylaşmak istediğiniz her depoyu işaretleyin ve **Okuma**, **İncele** veya **Yaz** seçin. İşaretlemediğiniz depolar onlardan gizli kalır.
+5. **Davet oluştur** düğmesine tıklayın.
+6. **Davet bağlantısı** ya da **Tek kullanımlık kod** gönderin ya da kişinin QR kodu taramasına izin verin. Kod yalnızca bir kez gösterilir.
+
+Kişi bağlantıyı açar ya da sunucunuza bağlandığında kodu **Davet kodu** alanına yapıştırır. Bu, hesabını oluşturur ve cihazını eşleştirir.
+
+Diyalog **Davet yerel bir adrese işaret ediyor** diyorsa, diğer makinelerdeki kişiler sunucunuza henüz ulaşamaz. Bkz. [Sunucunun erişilebilir olduğundan emin olun](/tr-TR/kilavuz/nasil-yapilir/uzak-sunucuya-baglanma/#sunucunun-erişilebilir-olduğundan-emin-olun).
+
+Davetler durumlarıyla birlikte üye listesinin altında listelenmeye devam eder. **İptal et** açık bir daveti iptal eder.
+
+## Rolü veya depo erişimini değiştirin
+
+Bir üyenin satırında rol menüsünden yeni bir rol seçin ya da her depo için düzeyini belirlemek üzere **Repo erişimi** düğmesine tıklayın.
+
+| Rol      | Yapabilecekleri                                                                                             |
+| --- | --- |
+| **Sorumlu** | Her şey, çalışma alanını silmek dahil. Çalışma alanı başına bir tane. |
+| **Yönetici** | Üyeleri, davetleri, ayarları ve yıkıcı işlemleri yönetir. |
+| **Üye** | Günlük iş: iletiler, biletler, ajan çalıştırmaları. |
+| **İzleyici**, **Misafir** | Yalnızca okuma. `.env` gibi sır gibi görünen dosyalar onlardan gizlenir. |
+
+Yalnızca sahip, başka bir yöneticinin rolünü değiştirebilir. Bir depo izni, kodu yalnızca üyenin kendi forge hesabı da o depoyu okuyabiliyorsa açar. Okuyamıyorsa izin yine de kaydedilir ve şuna benzer bir uyarı gösterilir: "Kaydedildi. GitHub hesabı bu depoyu henüz okuyamıyor, bu yüzden onlardan gizli kalır." Bkz. [Yetkilendirme](/tr-TR/kilavuz/kavramlar/yetkilendirme/#kod-kod-barındırıcısını-izler).
+
+## Sahipliği devredin
+
+Sahip, çalışma alanını mevcut bir yöneticiye devreder: önce onu **Yönetici** yapın, ardından satırındaki **Sahipliği devret** düğmesine tıklayıp onaylayın. Siz bir yönetici olursunuz.
+
+## Bir üyeyi kaldırın
+
+Satırındaki **Kaldır** düğmesine tıklayıp onaylayın. Depo izinleriyle birlikte erişimi hemen kaybeder. Bu çalışma alanında:
+
+- onun adına çalışan çalıştırmalar durdurulur,
+- bekleyen uyandırmaları iptal edilir ve aktif hedefleri duraklatılır,
+- kuyruğa alınmış yönlendirme iletileri silinir.
+
+Üyenin tek sahibi olduğu belgeler varsa, diyalog onun için bir **Yeni sahip** seçmenizi ister; seçmezseniz kaldırma reddedilir.
+
+Sahip kaldırılamaz (önce sahipliği devredin) ve yalnızca sahip bir yöneticiyi kaldırabilir.
+
+## Bu çalışma alanı için profilinizi ayarlayın
+
+**Ayarlar → Çalışma alanı → Profil ve kimlik** bölümünde bu çalışma alanındaki **Görünen ad**, **E-posta**, **Git yazar adı** ve **Git yazar e-postası** bulunur. Boş alanlar hesabınızın değerlerini kullanır. Git yazarı, commit’leriniz için yalnızca forge oturum açmanız doğrulanmış bir adres sağlamadığında kullanılır.
+
+## İlgili kılavuzlar
+
+- [Bir cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/)
+- [Bir çalışma alanına depo ekleme](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/)
+- [Belge ve tuvalleri yazma](/tr-TR/kilavuz/nasil-yapilir/belgeler/)
+
+## İlgili kavramlar
+
+- [Yetkilendirme](/tr-TR/kilavuz/kavramlar/yetkilendirme/)
+- [Çok kullanıcılı çalışma](/tr-TR/kilavuz/kavramlar/cok-oyunculu/)

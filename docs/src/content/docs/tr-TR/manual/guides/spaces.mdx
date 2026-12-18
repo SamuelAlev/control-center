@@ -2,30 +2,22 @@
 title: Alanları kullanma
 description: Alanlar oluşturun, bir konuşmanın modunu ayarlayın, katılımcıları ve özerkliği yönetin, konuşmaları ve konuları açın ve alanları klasörlerde düzenleyin.
 slug: tr-TR/kilavuz/nasil-yapilir/alanlar
-sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
+sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
 ---
 
-Bu kılavuz alanları nasıl kullanacağınızı gösterir. **Alan**, Control Center'daki
-mesajlaşma yüzeyidir: bir veya daha fazla katılımcısı olan (siz ve/veya ajanlar)
-ve oluşturulduğu her depo için bir kopyala-üzerine-yaz worktree bulunduran,
-çalışma alanı kapsamlı bir odadır.
-
-Bire bir odalar da çok ajanlı odalar da yalnızca birer alandır; tek farkları kaç
-katılımcıları olduğudur. Tek istisna, ajanların birbirleriyle konuşmak için
-açtığı alanlardır — aşağıdaki
-[Ajanlar arası alanlar](#ajanlar-arası-alanlar) bölümüne bakın.
+Bir **alan**, Control Center’daki mesajlaşma yüzeyidir: bir veya daha fazla katılımcısı olan (siz ve/veya ajanlar), oluşturulduğu her depo için bir kopyala-üzerine-yaz worktree’ye sahip çalışma alanı kapsamlı bir odadır.
 
 ## Alan oluşturma
 
 1. **Alanlar**'a gidin
 2. Alanlar başlığının yanındaki **+** düğmesine tıklayın
-3. Ona bir **ad** verin — zorunlu. Boş bir ad reddedilir; iletişim kutusu
-   açık kalır
+3. Bir **ad** verin
 4. İsteğe bağlı olarak çalışma alanından ajan ekleyin
 5. Çalışma alanında depo varsa, bu alanın hangi depolar için worktree
    hazırlayacağını seçin. Varsayılan olarak hepsi seçilidir; tüm depoların
    seçimini kaldırmak, hiçbir şeyin checkout edilmediği bir alan oluşturur
-6. Onaylayın
+6. İsteğe bağlı olarak bir **Klasör** seçin
+7. **Oluştur**’a tıklayın
 
 Seçtiğiniz depolar, alanı kimin açabileceğini de belirler. Yalnızca her birinde
 okuma izni olan ve kendi kod barındırma oturum açmasıyla hepsini okuyabilen
@@ -36,86 +28,44 @@ konuşma için tüm depoların seçimini kaldırın ya da yalnızca herkesin oku
 depoları tutun. Bkz.
 [Alanlar depolarını izler](/tr-TR/kilavuz/kavramlar/yetkilendirme/#alanlar-depolarını-izler).
 
-Yalnızca bir ajan bir mesajı yanıtlar; bu yüzden içinde ajan bulunmayan bir alan hiçbir şey başlatmaz: mesaj alanı bunu belirtir ve siz bir ajanı @ ile anana kadar mesajınızı tutar; bu ajanı alana ekler ve mesajı gönderir. Boş bir alanın arkasında varsayılan bir runner yoktur.
+Yalnızca bir ajan bir mesajı yanıtlar; bu yüzden içinde ajan bulunmayan bir alan hiçbir şey başlatmaz: yazı alanı bunu belirtir ve siz bir ajanı @ ile etiketleyene kadar mesajınızı tutar; bu, ajanı alana ekler ve mesajı gönderir.
 
-Alanlar çalışma alanı kapsamlıdır: yalnızca geçerli çalışma alanının ajanlarını
-görürsünüz ve bir alan başka bir çalışma alanının verilerini asla göstermez.
+Her depo, alanın içinde `repos/<name>/` yolunda checkout edilir. Bir deponun birlikte gönderdiği beceriler, yazı alanından `/skill:<repo>:<name>` ile ulaşılabilir. Bkz. [Depoya özel beceriler](/tr-TR/kilavuz/kavramlar/ajan-modeli/#depoya-özel-beceriler).
 
-Her depo, alanın içinde `repos/<name>/` yolunda checkout edilir. Kendi ajan
-becerileriyle gelen bir depo, bunları içinde çalışan ajana sunar — aynı anda
-tek bir deponun seti geçerli olur ve ajan yer değiştirdikçe bu set de değişir.
-Yazı alanından herhangi birine `/skill:<repo>:<name>` ile ulaşabilirsiniz. Bkz.
-[Depoya özel beceriler](/tr-TR/kilavuz/kavramlar/ajan-modeli/#depoya-özel-beceriler).
+### Alan kurulurken
 
-Yüzey `/workspaces/<id>/spaces` adresinde, tek bir alan ise
-`/workspaces/<id>/spaces/<spaceId>` adresinde yaşar.
+Yeni bir alan, ajanlar onda çalışmadan önce depolarını checkout eder. Bu sırada gönderdiğiniz iletiler bekler ve alan hazır olduğunda gönderilir. **Günlükleri görüntüle**, kurulum çalışırken ya da başarısız olduktan sonra alanın **Kurulum günlükleri** bölümünü açar; **Yeniden dene** başarısız ya da durdurulmuş bir kurulumu yeniden başlatır.
+
+Bir bilettten başlatılan bir alan, çalışma alanının **Dal adı şablonu** ayarına göre adlandırılmış bir dalda çalışır. Bu şablonu bir yönetici **Ayarlar → Çalışma alanı → Genel** altında belirler (varsayılan `{type}/{ticket-key}-{slug}`).
 
 ## Bir konuşmanın modunu ayarlama
 
-Yeni bir konuşma varsayılan modda başlar. Modu, yazı alanı araç çubuğunun en
-solundaki **mod açılır menüsünden** değiştirin — oluşturma iletişim kutusundan
-(mod alanı yoktur) veya alan başlığından değil.
-
-| Mod             | Etki                                                                                                                |
-| --------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **Agent**       | Tam erişim. Varsayılan; dahili olarak `chat`, açılır menüde “Agent” olarak etiketlenir                              |
-| **Plan**        | Yalnızca okuma ve araştırma; teslimat tipli bir plandır                                                             |
-| **Orchestrate** | Okuma ve araştırmanın yanı sıra tek bir `propose_orchestration` fiili; plan yalnızca siz onayladıktan sonra çalışır |
-
-Shift+Tab, açılır menüyü açmadan plan modu ile ajan modu arasında geçiş yapar.
-
-Dördüncü bir mod olan **review** vardır ama açılır menüde sunulmaz — pull request'in inceleme konuşmalarına otomatik olarak uygulanır.
+Yeni bir konuşma **Ajan** modunda başlar. Modu, yazı alanı araç çubuğunun en solundaki mod açılır menüsünden değiştirebilirsiniz ya da plan ve ajan modu arasında geçiş yapmak için Shift+Tab tuşlarına basabilirsiniz.
 
 Mod konuşmada saklanır; böylece aynı ajan aynı alanın bir konuşmasında plan modunda, başka bir konuşmasında ajan modunda olabilir. Açılır menü yalnızca yazı alanında bulunduğunuz konuşmanın modunu değiştirir.
 
 :::caution[Uygulama rozetine dikkat edin]
-Alanın ajanları, seçtiğiniz modu uygulayamayan bir adaptörde çalıştığında mod
-açılır menüsünün yanında bir rozet belirir. Araç yüzeyini yalnızca yerleşik
-Control Center harness'i filtreler ve her çağrıyı kapıdan geçirir; Claude Code
-ve ACP adaptörleri modu bir istek olarak alır ve çalıştırıcıları bunu dikkate
-alabilir de almayabilir de. Rozetin bulunmaması “güvenli olduğu doğrulandı”
-değil, “hiçbir iddiada bulunulmuyor” anlamına gelir.
+Alanın ajanları, seçtiğiniz modu uygulayamayan bir adaptörde çalıştığında mod açılır menüsünün yanında bir rozet belirir. Yalnızca yerleşik Control Center harness’i araç yüzeyini filtreler ve her çağrıyı kapıdan geçirir.
 :::
 
 Tam model için [Modlar](/tr-TR/kilavuz/kavramlar/modlar/) sayfasına bakın.
 
 ## Katılımcıları ve ajan başına özerkliği yönetme
 
-**Katılımcıları yönet** penceresini açmak için alan başlığındaki kişiler
-simgesine tıklayın. Alanda hâlihazırda bulunan her ajan için şunları
-yapabilirsiniz:
-
-- Ajanı alandan çıkarın
-- Bu alan için **Özerklik** düzeyini ayarlayın: **Varsayılan**, **Yalnızca
-  öner**, **Onayla hareket et** veya **Serbest hareket et**
+Alan başlığındaki kişiler simgesine tıklayarak **Katılımcıları yönet** penceresini açın. Alanda zaten bulunan her ajan için onu çıkarabilir ya da bu alan için **Özerklik** düzeyini ayarlayabilirsiniz: **Varsayılan**, **Yalnızca öner**, **Onayla hareket et** ya da **Serbest hareket et**.
 
 Özerklik kadranı (alan, ajan) çifti başına geçerlidir; böylece bir odada
 güvendiğiniz bir ajan başka bir odada yalnızca öner düzeyinde tutulabilir.
 
-## Bir iletiye tepki verme
-
-Bir iletinin üzerine gelin ve tepki paletini açmak için gülen yüz simgesine
-tıklayın. Palet altı sabit tepkiden oluşur: 👍 👎 🎉 ❤️ 👀 ✅. Serbest emoji
-seçici yoktur — birine dokunmak onu sizin için açıp kapatır ve toplanmış çipler
-iletinin altında görünür.
-
 ## Konuşma açma
 
-Bir alan aynı anda birkaç konuşmayı barındırır ve hepsi eşit düzeydedir —
-birincil bir konuşma yoktur. Bir alan her zaman en az bir canlı konuşma tutar:
-son etkin konuşmayı arşivleyemezsiniz ve henüz konuşması olmayan bir alanı
-açmak, adsız ve kalıcı bir konuşma oluşturur.
+Bir alan aynı anda birkaç konuşmaya ev sahipliği yapar; her birinin kendi geçmişi, ajan oturumları ve modu vardır, hepsi alanın worktree’lerini paylaşır. Aynı ajan ve worktree ile paralel iş yürütmek için birini kullanın.
 
-Konuşmalar düzenleyici sekmeleri olarak ve birden fazla olduklarında kenar
-çubuğunda alanın altında iç içe satırlar olarak görünür. **Yeni sohbet**,
-düzenleyicinin yeni sekme menüsünde bulunur ve başlık sorulmadan adsız bir
-konuşma oluşturur — Content synthesizer ajanı ona ilk iletiye göre ad verir. Aynı ajan ve
-worktree ile paralel iş yürütmek için bir tane kullanın.
+**Yeni sohbet**, düzenleyicinin yeni sekme menüsünde bulunur ve adsız bir konuşma oluşturur; Content synthesizer ajanı ilk iletiden sonra ona ad verir.
 
-Her konuşma kendi ileti geçmişini ve ajan oturumlarını ve modunu korur, bununla birlikte
-alanın worktree'lerini paylaşır. Bir sekmeyi kapatmak onu gizler;
-**Sohbeti arşivle** (kenar çubuğu satırı veya sohbet sekmesinin bağlam menüsü)
-yalnızca o konuşmayı arşivler.
+Bir konuşmanın sekmesini kapatmak onu arşivler; ancak bu alandaki son etkin konuşma ise ya da içinde hâlâ bir ajan çalışıyorsa arşivlenmez. Az önce kapattığınız sekmeyi yeniden açmak için Cmd+Shift+T (Windows ve Linux’ta Ctrl+Shift+T) tuşlarına basın ya da daha eski bir konuşmayı geri getirmek için yeni sekme menüsünden **Arşivlenmiş sohbetler**’i seçin.
+
+Okunma durumu her konuşmaya ve size aittir: bir konuşmayı okumak alandaki diğerlerini okunmamış bırakır ve başka bir üyenin onu okuması sizin için bunu temizlemez.
 
 ## Konu başlatma
 
@@ -123,23 +73,7 @@ Herhangi bir iletinin üzerine gelin ve **Konu başlat**'ı seçin. Bu, o iletiy
 çapalanmış bir konuşma açar: çapa, yeni konuşmanın ajan bağlamını tek satırla
 besler ve üst konuşmanın geçmişi **kopyalanmaz**.
 
-Bir konu yanıt aldıktan sonra, bağlı olduğu iletinin altında bir satır oluşur —
-konuşanların yüzleri, yanıt sayısı ve son yanıtın ne zaman geldiği. Bu satır
-geri dönüş yoludur: üzerine tıklamak konunun sekmesini açar (veya öne
-getirir). Bir konunun dallandığı akışta bıraktığı tek iz budur; zaten bu yüzden
-oradadır.
-
-Bir konunun sekmesinin başlığı `Thread: <name>` olur ve dal simgesini taşır;
-böylece aynı alandaki iki sekme asla birbirine karıştırılmaz.
-
-Konular asla iç içe geçmez — zaten bir konunun içinde yer alan bir iletiye
-çapalamak reddedilir. Konuşma başlığı, çapa iletiye geri bağlantı verir. Çapa
-iletiyi silmek konuyu da siler; üst konuşmayı arşivlemek ise mevcut konularını
-engellemez.
-
-## Okuma durumu
-
-Okundu durumu her konuşmaya aittir ve size aittir: bir konuşmayı okumak alandaki diğerlerini okunmamış bırakır, bir başka üyenin okuması sizin için temizlemez. Bir konuşma, en yeni mesajına ulaştığınızda okunmuş sayılır. Bir alan, konuşmalarından herhangi biri okunmamış olduğu sürece okunmamış noktası gösterir; arşivlenmiş konuşmalar hiç sayılmaz. Konuşmalar alanın altında listelendiğinde, nokta üst satırda değil, görülmemiş işi olan konuşmada durur.
+Bir dizinin yanıtları olduğunda, ona bağlı ileti son konuşanı, yanıt sayısını ve son yanıtın ne zaman geldiğini gösterir. Bu satıra tıklayarak dizinin sekmesini açın. Diziler iç içe geçmez ve bağlı iletiyi silmek dizinin de silinmesine neden olur.
 
 ## Alanları klasörlerde düzenleyin
 
@@ -148,7 +82,7 @@ Klasörler, kenar çubuğundaki alanları işinize uyan her şeye göre gruplar:
 Bir klasöre sağ tıklayın (ya da üzerine gelindiğinde beliren denetimi kullanın):
 
 - **Klasörü sabitle** listenizin en üstünde tutmak için.
-- **Klasörü yeniden adlandır** veya **Özelleştir…** klasöre bir simge, bir emoji ya da bir veya iki harflik bir monogram ve bir renk vermek için.
+- **Klasörü yeniden adlandır** ya da **Özelleştir…** seçeneğiyle klasöre bir simge, bir emoji ya da bir ila üç harflik bir monogram ve bir renk verin.
 - **Paylaş…** klasörü kişilere ya da tüm çalışma alanına açmak için.
 - **Yukarı taşı** / **Aşağı taşı** sırasını değiştirmek için.
 - **Klasörü sil**. Alanları, onları da silen kutuyu işaretlemezseniz klasörsüz olarak kalır.
@@ -171,20 +105,11 @@ Listenin üstündeki sıralama düğmesi alanları, her klasörün içinde ve al
 
 ### Bir ajanın düzenlemesine izin verin
 
-Herhangi bir konuşmada bir ajana, örneğin "alanlarımı depoya göre grupla ve release klasörünü sabitle" diye sorun. Klasör oluşturmak, simgesini ve rengini değiştirmek ve silmek, alanları klasörlere eklemek ile sıralamanızı ve sırayı ayarlamak için `list_space_folders` ve `organize_space_folders` araçlarını kullanır; kenar çubuğu o çalışırken güncellenir. Ajan klasörlerde sizin haklarınızla hareket eder ve kendine ait iki sınırı vardır: bir klasörü asla paylaşmaz ve bir alanı kimin okuyabileceğini değiştirecek bir taşıma yapamaz. Bu kararlar yine sizindir.
+Herhangi bir konuşmada bir ajana, örneğin “alanlarımı depoya göre grupla ve release klasörünü sabitle” diye sorun; ajan çalıştıkça kenar çubuğu güncellenir. Ajan klasörlerde sizin haklarınızla hareket eder ve kendine ait iki sınırı vardır: bir klasörü asla paylaşmaz ve bir alanı kimin okuyabileceğini değiştirecek bir taşıma yapamaz. Bu kararlar sizde kalır.
 
 ## Ajanlar arası alanlar
 
-Ajanların birbirleriyle konuşmak için açtığı alanlar, kenar çubuğunda
-**Ajanlar** altında ayrı bir bölümde gruplanır; varsayılan olarak daraltılmıştır
-ve soluk renkte gösterilir. Okunmamış rozetinizi asla artırmazlar — ajan
-gevezeliği, bulmanız gereken bir ayar sayesinde değil, yapısı gereği sessizdir.
-
-Bir alanın türü beş değerden biridir: `topic` (oluşturduğunuz her şey için
-varsayılan), `agentPeer`, `system` (pipeline tarafından yönetilir), `pr` (bir PR
-yüzeyi worktree çapasına ihtiyaç duyduğunda oluşturulur ve iletileri olana kadar
-kenar çubuğunda gizlenir) ve `slack` (sohbet köprüsü tarafından bir Slack konusu
-veya bot DM'i için oluşturulur ve sıradan bir insan konuşması olarak ele alınır).
+Ajanların birbirleriyle konuşmak için açtığı alanlar, kenar çubuğunda **Ajanlar** altında ayrı bir bölümde gruplanır; varsayılan olarak daraltılmıştır ve soluk renkte gösterilir. Okunmamış rozetinizi asla artırmazlar.
 
 ## İlgili kılavuzlar
 

@@ -2,7 +2,7 @@
 title: Logga in teamet med SSO
 description: Anslut Okta (SAML) till din Control Center-server och kör en inloggning från början till slut.
 slug: sv-SE/handbok/guider/sso
-sourceHash: c2f12a9e11571d40cdfad8797038e018a994f922
+sourceHash: 3f70434479bf7da79cca953cfe45922d41f9b717
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
@@ -16,19 +16,11 @@ I slutet av den här guiden har du:
 - en användare som provisioneras automatiskt vid sin första inloggning och
 - en medlemskapsregel för arbetsytan som du själv valt.
 
-Du behöver en server som du administrerar (**serverägaren** — installationens
-operatör) och en IdP-applikation som du kan konfigurera. Räkna med 20
-minuter.
+Du behöver vara **serverägaren** och ha en Okta-app som du kan konfigurera. Räkna med 20 minuter.
 
 ## 1. Öppna inställningarna för enkel inloggning
 
-Logga in i Control Center och gå till
-**Inställningar → Server → Enkel inloggning**. Skärmen växlar mellan
-**SAML** och **OpenID Connect**, plus ett kort för **Användarprovisionering
-(SCIM)**. Stanna på SAML.
-
-Allt på den här skärmen gäller hela servern: en IdP autentiserar människorna
-i varje arbetsyta, så bara serverägaren kan redigera den.
+Logga in i Control Center och gå till **Inställningar → Server → Enkel inloggning**. Stanna på **SAML**.
 
 ## 2. Klistra in IdP-metadata
 
@@ -36,16 +28,7 @@ I Okta öppnar du appens flik **Sign On** och kopierar metadata-XML:en (eller
 laddar ner den och klistrar in filens innehåll). Tillbaka i Control Center
 klistrar du in den i **IdP-metadata-XML** och trycker på **Testa anslutning**.
 
-Toastmeddelandet rapporterar IdP:ns inloggningsendpunkt — ett bevis på att
-metadata parsades, att certifikatet lästes och att servern kan bygga en
-inloggningsbegäran mot den (testet utövar allt utom rundturen i
-webbläsaren). Om det misslyckas var XML:en inte en fullständig
-`EntityDescriptor` (SAML-fliken i Okta kallar den "Metadata URL"; öppna
-URL:en och kopiera det den levererar). Samma knapp under **OpenID Connect**
-kontrollerar i stället din utfärdares discovery-dokument. För att även fånga
-ett certifikat som snart går ut och se om IdP:n känner igen Control Center
-använder du
-[kontrollverktyget i steg 6](#6-kontrollera-det-från-den-här-sidan).
+Notisen visar IdP:ns inloggningsendpunkt. Om det misslyckas var XML:en inte en komplett `EntityDescriptor`: öppna Oktas ”Metadata URL” och kopiera det som den serverar.
 
 ## 3. Registrera Control Center hos IdP:n
 
@@ -55,68 +38,23 @@ Okta-sidan (eller läs upp de två värdena som efterfrågas):
 - **ACS URL**: `https://<your-server>/saml/acs`
 - **Entity ID**: `https://<your-server>/saml`
 
-URL:erna härleds från det origin som dina användares webbläsare når. Om
-servern körs bakom en tunnel eller en omvänd proxy måste du se till att
-originet är stabilt
-(Inställningar → Server → Anslutning och status → Dela den här servern visar den publika URL:en) — eller lås
-entitets-ID:t uttryckligen i fältet **SP entity ID**.
-
-:::note[Bakom NAT?]
-En SAML-inloggning behöver **ingen** publik IP-adress eller domän: IdP:n
-ansluter aldrig till din server — användarens webbläsare står för rundturen,
-så localhost, LAN, VPN, Tailscale eller en tunnel fungerar lika bra. Två
-saker att hålla isär:
-
-- det origin som webbläsaren använder måste **matcha** ACS-URL:en /
-  entitets-ID:t som är registrerat hos IdP:n (lås entitets-ID:t om användare
-  når servern under mer än ett origin),
-- **SCIM-provisionering är undantaget** — IdP:n anropar din server direkt,
-  så den behöver en tunnel eller en publik URL
-  ([provisionera användare med SCIM](/sv-SE/handbok/how-to-guider/sso-scim)).
-  :::
+Adresserna kommer från den adress som användarnas webbläsare når. Om folk når servern under mer än en adress, fyll i **SP entity ID** så att värdet förblir fast.
 
 ## 4. Välj vad en inloggning ger
 
-Två regler avgör vad en första inloggning gör:
+Låt **Lägg till användare i varje arbetsyta vid första inloggningen** vara på för ett enda team. Stäng av det när flera team eller kunder delar servern: varje ny användare behöver då en arbetsytsinbjudan. Låt **Provisionera okända användare vid första inloggningen** vara på.
 
-- **Lägg till användare i varje arbetsyta vid första inloggningen** — låt den
-  vara på för en driftsättning med ett enda team där SSO är lika med tillit.
-  Slå av den när flera team eller kunder delar servern: varje nykomling
-  behöver då en uttrycklig inbjudan till arbetsytan, vilket är det säkrare
-  standardvalet.
-- **Provisionera okända användare vid första inloggningen** — på som
-  standard; slå av den för att avvisa alla vars konto inte redan finns.
-
-Om personer redan har konton på den här servern ska du bekräfta deras e-postadresser innan någon loggar in med SSO: öppna **Inställningar → Server → Personer** och använd **Bekräfta e-post** på varje rad som är markerad **E-post ej bekräftad**. En inloggning matchar ett befintligt konto via e-post bara när adressen är bekräftad (eller har satts av SSO eller SCIM). En adress som någon skrivit in i sin egen profil eller i en inbjudan matchar ingenting, så utan det här steget får de ett andra konto, eller nekas när provisionering av okända användare är avslagen. Se [Hur inloggningar matchar befintliga konton](/sv-SE/handbok/how-to-guider/sso-oidc/#hur-inloggningar-matchar-befintliga-konton).
-
-Du kan också mappa ett attribut som bär gruppnamn (Oktas är vanligtvis
-`groups`) och översätta grupper till roller med mappningen — till exempel
-`{"platform-leads": "admin"}`. SSO kan aldrig ge ägarrollen.
+Om folk redan har konton på den här servern, öppna **Inställningar → Server → Personer** och använd **Bekräfta e-post** på varje rad som är markerad **E-post ej bekräftad**, annars skapar deras första SSO-inloggning ett andra konto ([varför](/sv-SE/handbok/how-to-guider/sso-oidc/#hur-inloggningar-matchar-befintliga-konton)).
 
 ## 5. Aktivera och genomför en inloggning
 
-Slå på **Använd SAML för inloggning**, tryck på **Spara anslutning** och
-öppna sedan ett privat webbläsarfönster på
-`https://<your-server>/saml/login`. Logga in hos Okta och du landar tillbaka
-i webbklienten — inloggad, med kontot skapat och dess medlemskap beviljat
-enligt regeln du valde.
+Slå på **Använd SAML för inloggning**, tryck på **Spara anslutning** och öppna sedan ett privat webbläsarfönster på `https://<your-server>/saml/login`. Logga in hos Okta och du landar tillbaka i webbklienten, inloggad, med kontot skapat och dess medlemskap beviljat enligt regeln du valde.
 
-Samma ingång visas på webbens anslutningsskärm (**Logga in med SAML**) i
-samma stund som du skriver serveradressen — formuläret anpassar sig efter
-vad servern erbjuder (OpenID Connect visar **Logga in med OpenID Connect**).
-Knappen öppnar inloggningen i en **ny flik**; när rundturen är klar tar den
-väntande fliken automatiskt över sessionen. Skärmen för serverinstallation i
-skrivbordsappen gör samma sak: skriv in serverns URL, så visas en knapp
-**Logga in med SAML** som öppnar din webbläsare, och appen loggar in när
-rundturen är klar.
+Webbklientens anslutningsskärm och skrivbordsklientens serverinstallationsskärm visar nu **Logga in med SAML** när du skriver in serveradressen.
 
 ## 6. Kontrollera det från den här sidan
 
-Innan du rullar ut SSO, eller när en inloggning misslyckas, kan du
-kontrollera delarna här. Kontrollverktyget körs helt i din webbläsare: det
-läser metadata som du klistrar in i den här fliken och tillämpar samma regler
-som servern. Om du anger din serveradress frågar det också den servern om
-SAML-inloggning är på.
+Kontrollverktyget körs helt i din webbläsare: det läser metadata som du klistrar in i den här fliken och tillämpar samma regler som servern. Om du anger din serveradress frågar det också den servern om SAML-inloggning är på.
 
 Det fångar det som **Testa anslutning** i appen inte kan se: ett
 signeringscertifikat som snart går ut, en IdP som kräver signerade
@@ -125,11 +63,8 @@ igen Control Center.
 
 <SsoCheck kind="saml" />
 
-## Nästa steg
+## Sammanfattning
 
-- Ge din IdP livscykelkontroll också:
-  [provisionera och avprovisionera användare med SCIM](/sv-SE/handbok/how-to-guider/sso-scim).
-- Talar din IdP OpenID Connect i stället för SAML?
-  [Anslut en OpenID Connect-leverantör](/sv-SE/handbok/how-to-guider/sso-oidc).
-- Nyfiken på vad rundturen i webbläsaren faktiskt verifierar?
-  [Så fungerar enkel inloggning](/sv-SE/handbok/koncept/sso).
+Du kopplade Okta via SAML, valde vad en första inloggning ger, genomförde en inloggning som skapade ett konto och kontrollerade anslutningen från den här sidan.
+
+**Nästa:** [provisionera och avprovisionera användare med SCIM](/sv-SE/handbok/how-to-guider/sso-scim/).

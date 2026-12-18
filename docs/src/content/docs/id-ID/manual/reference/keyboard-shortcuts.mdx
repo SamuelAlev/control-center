@@ -2,28 +2,24 @@
 title: Pintasan keyboard
 description: Registri binding yang lengkap, menurut cakupan, beserta kondisi yang memicu setiap pintasan.
 slug: id-ID/panduan-pengguna/referensi/pintasan-keyboard
-sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
+sourceHash: 5a45035405e3d06f77de1bc53678888bc5d8d2e6
 ---
 
-Pintasan berasal dari satu registri `const`, `KeybindingRegistry` di `lib/core/constants/keybindings.dart`. Registri ini memuat **50 binding**. Dialog **Pintasan keyboard** (tekan `?`, atau buka dari menu Bantuan) menampilkan pintasan global dan pintasan untuk layar saat ini. Dialog ini adalah **referensi hanya-baca**: tidak ada UI untuk mengubah binding dan tidak ada berkas binding milik pengguna.
+Dialog **Pintasan keyboard** (tekan `?`, atau buka dari menu bantuan) menampilkan pintasan global dan pintasan untuk layar saat ini. Pintasan tidak dapat diikat ulang.
 
-`Cmd` di bawah ini adalah modifikator perintah utama — ⌘ di macOS, Ctrl di Windows dan Linux. Sebuah binding hanya terpicu bila perintahnya memiliki handler terdaftar di layar saat ini dan klausa `when`-nya terpenuhi; `!textInputFocus` berarti tombol tersebut diteruskan ke kolom teks yang sedang difokuskan.
+`Cmd` di bawah adalah modifier perintah utama: ⌘ di macOS, Ctrl di Windows dan Linux. “Tidak sedang mengetik di kolom” berarti tombol masuk ke kolom teks yang sedang difokuskan. Jika sebuah layar dan tabel global mengikat tombol yang sama, ikatan layar yang berlaku.
 
-Tidak ada pintasan navigasi dengan tombol angka. Kotak masuk, tiket, pull request, dan sisanya dijangkau dari bilah sisi atau ⌘K. Observabilitas juga tidak punya pintasan.
+## Global
 
-## Global (19)
+Aktif di mana saja dalam aplikasi.
 
-Bercakupan `global`, sehingga binding-nya aktif di mana pun di dalam shell.
-
-### Sistem
-
-| Pintasan                                   | Tindakan                                         | Kondisi                                                  |
-| ------------------------------------------ | ------------------------------------------------ | -------------------------------------------------------- |
+| Pintasan               | Tindakan               | Kondisi               |
+| ------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
 | `Cmd/Ctrl + K`                             | Palet perintah                                   | —                                                        |
 | `Shift + /` (`?`)                          | Lembar pintasan keyboard                         | Tidak sedang mengetik di kolom                           |
 | `Cmd/Ctrl + Z`                             | Urungkan                                         | Tidak sedang mengetik di kolom (kolom yang difokuskan memakai undo-nya sendiri) |
 | `Cmd/Ctrl + Shift + Z`                     | Ulangi                                           | Tidak sedang mengetik di kolom                           |
-| `Cmd/Ctrl + Shift + T`                     | Alihkan tema                                     | —                                                        |
+| `Cmd/Ctrl + Shift + T` | Alihkan tema | Tidak di space atau pada pull request, tempat tombol ini membuka kembali tab yang ditutup |
 | `Cmd/Ctrl + ,`                             | Buka pengaturan (mendarat di `/settings/you/profile`) | —                                                 |
 | `Cmd/Ctrl + Shift + Alt + F`               | Alihkan mode fokus                               | —                                                        |
 | `Cmd/Ctrl + Shift + W`                     | Alihkan pengalih ruang kerja                     | —                                                        |
@@ -31,82 +27,81 @@ Bercakupan `global`, sehingga binding-nya aktif di mana pun di dalam shell.
 | `Cmd/Ctrl + [`                             | Ruang kerja sebelumnya                           | —                                                        |
 | `Cmd/Ctrl + Alt + 1` … `Cmd/Ctrl + Alt + 9` | Beralih ke ruang kerja 1–9                      | —                                                        |
 
-## Daftar pull request (3)
+## Kotak masuk
 
-Cakupan `/pull-requests`. Semuanya mensyaratkan `route == '/pull-requests'` dan tidak ada kolom teks yang difokuskan, jadi pintasannya tidak terpicu selagi rute detail PR terbuka di atas daftar.
-
-| Pintasan | Tindakan         |
+| Pintasan        | Tindakan                                                 |
 | -------- | ---------------- |
-| `R`      | Muat ulang       |
+| `F`      | Buka menu filter |
+
+Tidak sedang mengetik di sebuah kolom.
+
+## Daftar pull request
+
+Semuanya memerlukan daftar itu sendiri (bukan pull request yang dibuka di atasnya) dan tidak ada kolom teks yang sedang difokuskan.
+
+| Pintasan        | Tindakan                                                 |
+| -------- | ---------------- |
+| `R`            | Muat ulang        |
 | `Enter`  | Buka PR          |
 | `F`      | Buka menu filter |
 
-`Enter` (`pr.list-open`) dideklarasikan di registri dan muncul di dialog **Pintasan keyboard**, tetapi **layar daftar tidak mendaftarkan handler untuknya**, jadi saat ini pintasan itu tidak terpicu. `F` membuka menu filter (`pr.list-open-filter`), bukan pencarian.
+`Enter` membuka baris yang difokuskan.
 
-## Detail pull request (2)
+## Detail pull request
 
-Cakupan `/pull-requests/`. Muat ulang mensyaratkan tidak ada kolom teks yang difokuskan. Tutup tab tidak punya pengaman input teks (kombinasi dengan ⌘ tidak pernah berupa teks biasa) dan memakai regex rute sehingga tidak terpicu di daftar.
-
-| Pintasan       | Tindakan    | Kondisi                            |
-| -------------- | ----------- | ---------------------------------- |
+| Pintasan               | Tindakan               | Kondisi               |
+| ---------------------- | ----------------- | --------------------- |
 | `R`            | Muat ulang  | Tidak sedang mengetik di kolom     |
-| `Cmd/Ctrl + W` | Tutup tab   | Di lokasi `/pull-requests/<…>`     |
+| `Cmd/Ctrl + W` | Tutup tab | — |
+| `Cmd/Ctrl + Shift + T` | Buka kembali tab yang ditutup | — |
+| `Cmd/Ctrl + P` | Buka file | — |
 
-Peralihan tab (`1`/`2`/`3`), penandaan dilihat/menguncupkan berkas (`V`/`C`), daftar berkas (`T`), dan pencarian dalam diff (`Cmd/Ctrl + F`) ditangani oleh handler penampil diff sendiri — lihat [Tombol penampil diff di luar registri](#tombol-penampil-diff-di-luar-registri).
+Diff memiliki tombolnya sendiri: lihat [Penampil diff](#penampil-diff).
 
-## Kotak masuk (1)
+## Profil pengguna dan tim GitHub
 
-| Pintasan | Tindakan         |
-| -------- | ---------------- |
-| `F`      | Buka menu filter |
+Pada `/users/<login>` dan `/teams/<organization>/<slug>`, selama tidak sedang mengetik di kolom isian.
 
-Mensyaratkan `route == '/inbox'` dan tidak ada kolom teks yang difokuskan.
-
-## Profil pengguna dan tim GitHub (3)
-
-Cakupan `/users/`. Klausa `when`-nya adalah regex terhadap `/users/<login>` **atau** `/teams/<organization>/<slug>`, ditambah tidak ada kolom teks yang difokuskan.
-
-| Pintasan       | Tindakan          |
-| -------------- | ----------------- |
+| Pintasan        | Tindakan                                                 |
+| -------------- | ------------ |
 | `R`            | Muat ulang        |
 | `/`            | Fokus ke pencarian |
 | `Cmd/Ctrl + F` | Fokus ke pencarian |
 
-## Space (9)
+## Space
 
-Cakupan `/spaces`. Klausa `when`-nya memakai regex sehingga terpicu baik di daftar space (`/spaces`) maupun di space yang dipilih (`/spaces/<id>`).
+Pada daftar space dan di dalam sebuah space.
 
 | Pintasan               | Tindakan               | Kondisi               |
 | ---------------------- | ---------------------- | --------------------- |
-| `Enter`                | Kirim pesan            | —                     |
-| `Cmd/Ctrl + N`         | Space baru             | Di rute `/spaces`     |
+| `Enter` | Kirim pesan | Di kolom penyusun |
+| `Cmd/Ctrl + N` | Space baru | — |
 | `J`                    | Space berikutnya       | Tidak sedang mengetik di kolom |
 | `K`                    | Space sebelumnya       | Tidak sedang mengetik di kolom |
 | `Cmd/Ctrl + Shift + D` | Dikte tekan untuk bicara | —                   |
-| `Cmd/Ctrl + T`         | Buka tab editor        | Di rute `/spaces`     |
-| `Cmd/Ctrl + W`         | Tutup tab editor       | Di rute `/spaces`     |
-| `Cmd/Ctrl + B`         | Alihkan bilah sisi editor | Di rute `/spaces`  |
-| `Cmd/Ctrl + P`         | Buka file                 | Di rute `/spaces`  |
+| `Cmd/Ctrl + T` | Buka editor | — |
+| `Cmd/Ctrl + W` | Tutup tab editor | — |
+| `Cmd/Ctrl + Shift + T` | Buka kembali tab yang ditutup | — |
+| `Cmd/Ctrl + B` | Alihkan bilah sisi editor | — |
+| `Cmd/Ctrl + P` | Buka file | — |
 
-Buka file membuka pemilih atas file percakapan. Tanpa mengetik apa pun, pemilih menampilkan file yang terakhir Anda buka; mengetik akan mencari di semua file di worktree percakapan. `Enter` membuka file yang dipilih di tab baru, `Cmd/Ctrl + Enter` atau tombol pisah di baris membukanya di panel sebelah kanan, dan `×` di baris file terbaru menghapusnya dari daftar.
+**Buka kembali tab yang ditutup** mengembalikan tab terakhir yang ditutup ke panel dan posisi lamanya, hingga 20 tab ke belakang. **Buka file** mendaftar file yang baru Anda buka dan mencari file worktree saat Anda mengetik; `Enter` membuka pilihan di tab baru, `Cmd/Ctrl + Enter` di panel di sebelah kanan.
 
-Kirim dengan Enter ditangani oleh kolom teks composer; tekan untuk bicara ditangani oleh tombol mikrofon composer (handler keyboard perangkat kerasnya sendiri). Keduanya tercantum di registri agar dialog **Pintasan keyboard** dapat menampilkannya.
+## Pemilih ruang kerja
 
-## Pemilih ruang kerja (2)
+Pada `/workspaces`.
 
-Cakupan `/workspaces`, hanya aktif di pemilih itu sendiri.
-
-| Pintasan       | Tindakan                       |
-| -------------- | ------------------------------ |
+| Pintasan        | Tindakan                                                 |
+| -------------- | ----------------------- |
 | `Cmd/Ctrl + N` | Ruang kerja baru               |
 | `Enter`        | Buka ruang kerja yang dipilih  |
 
 `Enter` mensyaratkan tidak ada kolom teks yang difokuskan.
 
-## Pengaturan (6)
+## Pengaturan
 
 | Pintasan       | Tindakan                    | Layar                               |
-| -------------- | --------------------------- | ----------------------------------- |
+| -------------- | ---------------------- | ----------------------------------- |
 | `J`            | Halaman pengaturan berikutnya | Rute `/settings` mana pun, tidak sedang mengetik |
 | `K`            | Halaman pengaturan sebelumnya | Rute `/settings` mana pun, tidak sedang mengetik |
 | `/`            | Cari pengaturan | Rute `/settings` mana pun, selama tidak sedang mengetik |
@@ -114,24 +109,24 @@ Cakupan `/workspaces`, hanya aktif di pemilih itu sendiri.
 | `Cmd/Ctrl + N` | Tambah repositori           | Pengaturan → Ruang kerja → Repositori |
 | `R`            | Pindai ulang adapter        | Pengaturan → Server → Penyedia model |
 
-## Umpan berita (5)
+## Umpan berita
 
-Cakupan `/newsfeed`. Semuanya mensyaratkan `route == '/newsfeed'` dan tidak ada kolom teks yang difokuskan.
+Pada daftar artikel, selama tidak sedang mengetik di kolom isian.
 
-| Pintasan | Tindakan           |
-| -------- | ------------------ |
+| Pintasan        | Tindakan                                                 |
+| -------- | ---------------- |
 | `J`      | Artikel berikutnya |
 | `K`      | Artikel sebelumnya |
 | `Enter`  | Buka artikel       |
 | `S`      | Alihkan bookmark   |
 | `R`      | Muat ulang feed    |
 
-## Tombol penampil diff di luar registri
+## Penampil diff
 
-Penampil diff PR menangani tombol-tombol ini sendiri (`PrDiffKeyboardHandler`). Pencarian/dilihat/menguncupkan hanya dicatat di komentar registri: tidak ada handler dispatcher yang terdaftar, sehingga dispatcher menyerahkannya ke tampilan diff. Tombol-tombol itu tidak muncul sebagai baris tersendiri di dialog **Pintasan keyboard**.
+Pull request diff menangani tombol-tombol ini sendiri. Tombol-tombol ini tidak muncul di dialog **Pintasan keyboard**.
 
 | Pintasan        | Tindakan                                                 |
-| --------------- | -------------------------------------------------------- |
+| --------------- | ---------------------------------------------------- |
 | `Cmd/Ctrl + F`  | Cari di dalam diff                                       |
 | `J` / `K`       | Berkas berikutnya / sebelumnya                           |
 | `V`             | Alihkan status dilihat pada berkas yang difokuskan       |
@@ -144,9 +139,20 @@ Penampil diff PR menangani tombol-tombol ini sendiri (`PrDiffKeyboardHandler`). 
 
 ## Kombinasi yang dicadangkan browser
 
-Pada build web, browser mengonsumsi sejumlah akselerator sebelum halaman melihatnya, sehingga binding yang bersangkutan tidak akan pernah terpicu di sana. Di desktop, semuanya berfungsi normal. Yang dicadangkan bila digabungkan dengan modifikator perintah utama: `T`, `W`, `N`, dan angka `1`–`9`.
+Di aplikasi web, browser mengambil `Cmd/Ctrl` dengan `T`, `W`, `N`, atau angka `1`–`9`, dengan atau tanpa Shift atau Alt, sebelum halaman melihatnya. Dialog **Pintasan keyboard** menandai ini sebagai **Dicadangkan browser**. Pintasan ini berfungsi normal di aplikasi desktop.
 
-Itu mencakup peralihan ruang kerja `Cmd/Ctrl + Alt + 1`–`9`, `Cmd/Ctrl + N` (space baru, ruang kerja baru, agen baru, tambah repositori), serta `Cmd/Ctrl + T` / `Cmd/Ctrl + W` di space dan detail PR.
+Itu mencakup peralihan ruang kerja dengan `Cmd/Ctrl + Alt + 1`–`9`, pengalih ruang kerja (`Cmd/Ctrl + Shift + W`), `Cmd/Ctrl + Shift + T`, `Cmd/Ctrl + N` (space baru, ruang kerja baru, agen baru, tambah repositori), serta `Cmd/Ctrl + T` / `Cmd/Ctrl + W` di space dan pada pull request.
+
+## Aksesibilitas
+
+- **Setiap kontrol dari keyboard.** Tab berpindah di antara kontrol; mengklik kontrol juga memfokuskannya, sehingga Tab melanjutkan dari situ. Panel tab, sakelar segmen, grup radio, dan mini bulan kalender masing-masing menjadi satu pemberhentian Tab, dengan tombol panah, Home, dan End di dalamnya. Mengetik huruf di dalam menu atau pilihan akan melompat ke baris yang cocok.
+- **Menu dan dialog.** Keduanya mengambil fokus saat terbuka, menjaga Tab tetap di dalam, menutup dengan `Escape`, dan mengembalikan fokus ke elemen yang membukanya. `Shift + F10` atau tombol menu membuka menu konteks pada tab editor, baris agen, dan baris tiket.
+- **Toast.** `F6` berpindah ke toast terbaru dan kembali; toast yang sedang difokuskan berhenti menghitung mundur.
+- **Pembagi dan slider.** Pembagi split adalah pemberhentian Tab: tombol panah menggesernya, `Shift` + panah menggesernya lebih jauh, dan Home serta End memindahkannya ke salah satu ujung. Slider menerima tombol panah, Page Up, Page Down, Home, dan End.
+- **Pembaca layar.** Kontrol mengumumkan nama dan statusnya, kolom teks mengumumkan label, petunjuk, dan galatnya, serta toast diumumkan saat muncul.
+- **Gerak berkurang.** Dengan pengaturan gerak berkurang dari sistem aktif, animasi seperti membuka pemisah editor langsung berpindah ke posisinya.
+- **Ukuran teks.** Tombol, baris sidebar, dan sakelar membesar mengikuti ukuran teks sistem.
+- **Geser kembali dan maju.** Di aplikasi desktop, geser dua jari pada trackpad memindahkan mundur dan maju melalui halaman yang Anda kunjungi. Di macOS, perilaku ini mengikuti pengaturan sistem **Geser antarhalaman**.
 
 ## Lihat juga
 

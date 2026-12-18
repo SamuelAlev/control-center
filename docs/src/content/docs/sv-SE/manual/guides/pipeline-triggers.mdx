@@ -1,96 +1,40 @@
 ---
 title: Ställ in pipelinetriggers
-description: Koppla en mall så att den startar på en domänhändelse, ett schema eller en inkommande webhook – från nodbiblioteket och den valda triggerns inspektör.
+description: Koppla en pipeline så att den startar vid en domänhändelse, ett schema eller ett inkommande webhook-anrop – från nodbiblioteket och den valda triggerns inspektör.
 slug: sv-SE/handbok/how-to-guider/pipelinetriggers
-sourceHash: b97903070a8b7975609ae2c287cdc71b20b39db6
+sourceHash: bdc2880e936e24b7f918f66f754b5faaa6ff527c
 ---
 
-En trigger är det som startar en pipeline. Varje trigger är en nod på duken, och
-du drar in den från avsnittet **Triggrar** i nodbiblioteket. Väljer du noden
-öppnas dess inspektör till höger – det finns ingen ständigt synlig triggerlista,
-ingen flik för triggrar och ingen egen skärm för triggrar.
-
-## Öppna inspektören för en trigger
-
-1. Gå till **Inställningar → Arbetsyta → Pipelinemallar**.
-2. Tryck på pennan på mallens rad för att öppna redigeraren.
-3. Välj en triggernod på duken. Panelen till höger visas med den triggerns
-   inställningar. Är inget valt är panelen dold.
+En trigger är det som startar en pipeline. Varje trigger är en nod på duken, som du drar in från avsnittet **Triggrar** i nodbiblioteket. Dess inställningar finns i panelen som öppnas när du väljer den.
 
 ## Lägg till en trigger
 
-Avsnittet **Triggrar** i nodbiblioteket listar varje starttyp som en egen nod:
-manuell, schema, webhook och ett kort per domänhändelse. Sök efter `merged`,
-`ticket` eller typnamnet (`PrMerged`) och dra kortet till duken. En ny mall
-visar också en spökplatta **Lägg till en trigger** vid ingångsankaret – välj från
-samma sökbara lista.
+1. Gå till **Inställningar → Arbetsyta → Pipelines** och klicka på pipelinen för att öppna redigeraren.
+2. I avsnittet **Triggrar** i nodbiblioteket söker du efter triggern (`merged`, `ticket`, `schedule`) och drar den till duken.
+3. Koppla triggern till det första steg den ska starta.
+4. Markera triggern och aktivera **Aktiverad**. En ny schema-, webhook- eller händelsetrigger startar inaktiverad, så att den inte kan utlösas innan du har konfigurerat den.
 
-Triggern läggs in direkt. Nya automatiska triggers startar inaktiverade så att
-ett släpp inte utlöser en körning innan du har konfigurerat den. Använd
-inspektörens växel **Aktiverad** för att slå på den, eller papperskorgsikonen
-för att ta bort den.
+Triggerinställningar sparas medan du ändrar dem. Om du vill ta bort en trigger markerar du den och trycker på **Ta bort** (papperskorgsikonen).
 
-:::note[En trigger per händelsetyp]
-`pipeline_triggers` är unik på arbetsyta, händelsetyp och mall. En händelsetyp
-som du redan har kopplat försvinner från väljaren. Alla webhook-triggers delar
-den syntetiska händelsetypen `webhook`, så en mall kan ha högst en webhook.
-:::
+- En pipeline har en trigger per händelsetyp och högst en webhook.
+- Att aktivera ett schema, en webhook eller en händelsetrigger kräver en administratör för arbetsytan, om inte varje steg i pipelinen enbart dirigerar, väntar på ett godkännande, publicerar ett meddelande eller en avisering, eller indexerar kod. En körning som en sådan trigger startar agerar för arbetsytan, inte för en person.
+- I en inbyggd pipeline kan du slå av eller på dess triggers och ändra ett schema eller ett filter, men inte lägga till eller ta bort triggers.
+
+Varje trigger äger sina egna kopplingar: **Manuell körning** kan gå igenom ett villkor som **Schema** hoppar över, innan båda når samma arbete.
 
 ## Tillåt manuella körningar
 
-Dra in **Manuell körning** (eller välj den från spökplattan) och slå på
-**Aktiverad** i dess inspektör. Det är det som gör att mallen dyker upp i
-körningsväljaren. Det är inget specialfall – växeln skriver en vanlig triggerrad
-vars händelsetyp är `manual`. Den sparas direkt; det finns inget att spara.
-
-Samma växel ligger bakom **Manuell körning** i redigerarens huvud, där den sitter
-bredvid mallens deklarerade indata.
+Lägg till **Manuell körning** och aktivera **Aktiverad**. Pipelinen visas sedan i startpanelen för körningar. En ny pipeline har redan en. Dess panel innehåller också pipelinens **Indata**.
 
 ## Vid en händelse
 
-De här händelserna startar en körning:
+Lägg till händelsens trigger, till exempel **PR sammanslagen**, **Ärende tilldelat** eller **Miljö klar**. [Domänhändelsereferensen](/sv-SE/handbok/referens/domanhandelser/) listar alla 24 händelser och de variabler var och en ger till körningen som `{{key}}`.
 
-| Etikett i väljaren         | Händelse                   |
-| -------------------------- | -------------------------- |
-| Extern PR öppnad           | `ExternalPrDetected`       |
-| PR publicerad              | `PullRequestPublished`     |
-| PR-status ändrad           | `PullRequestStatusChanged` |
-| PR sammanslagen            | `PrMerged`                 |
-| Meddelande mottaget        | `MessageReceived`          |
-| Ärende skapat              | `TicketCreated`            |
-| Ärendestatus ändrad        | `TicketStatusChanged`      |
-| Ärende tilldelat           | `TicketAssigned`           |
-| Ärende slutfört            | `TicketCompleted`          |
-| Ärende misslyckades        | `TicketFailed`             |
-| Ärende avbrutet            | `TicketCancelled`          |
-| Budgettröskel passerad     | `BudgetThresholdCrossed`   |
-| Arkiv tillagt              | `RepoAdded`                |
-| Mötesinspelning stoppad    | `MeetingRecordingStopped`  |
-| Färdighet uppdaterad       | `SkillUpdated`             |
-| Yta borttagen              | `SpaceDeleted`             |
-
-`SpaceDeleted` är det som den inbyggda pipelinen för worktree-städning lyssnar
-på: den bär den borttagna ytans id, så körningen återtar exakt den ytans
-worktrees i stället för att svepa hela arbetsytan.
-
-Se [referensen över domänhändelser](/sv-SE/handbok/referens/domanhandelser/) för
-vilka nyttolastnycklar varje händelse bär.
-
-### Filtrera en händelsetrigger
-
-Välj noden **PR-status ändrad**. Inspektörens statuschips är det enda filter som
-gränssnittet kan skapa. Tryck på något av `merged`, `closed`, `approved`,
-`opened`, `reopened`; triggern utlöses då bara när händelsens `status` matchar
-något av dem. Lämnar du alla chips ovalda gäller inget filter.
-
-Det finns inget fritt JSON-filterfält. En filternyckel som händelsens nyttolast
-inte bär matchar aldrig, så skriv inte en för hand mot en nyckel som du inte har
-bekräftat i referensen över domänhändelser.
+Om du vill begränsa **PR-status ändrad** väljer du den och väljer statusar under **Bara när statusen är**: `merged`, `closed`, `approved`, `opened`, `reopened`. Utan något valt utlöses varje statusändring. Ingen annan händelsetrigger har ett filter.
 
 ## Enligt schema
 
-Välj noden **Schema** för att redigera när den utlöses. Inspektörens fält sparas
-som du lämnar dem:
+Välj noden **Schema** för att redigera när den utlöses. En ny körs dagligen.
 
 | Fält                                 | Beskrivning                                                                                                                                                                          |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -98,60 +42,26 @@ som du lämnar dem:
 | **Tidszon (valfritt)**               | En IANA-zon som `Europe/Paris`. Standard är UTC.                                                                                                                                     |
 | **Vid missade körningar**            | Vad som ska hända med utlösningar som missades medan servern var nere: **Kör en gång** slår ihop varje missad lucka till en enda utlösning vid omstart (standard), **Hoppa över** återupptar vid nästa framtida lucka. |
 
-Sammanfattningsraden på dukens platta skriver bara ut intervallet för formen
-`every:<seconds>`; ett cron-uttryck visas bara som ”Schema”.
-
 ## Via en webhook
 
-Drar du in **Webhook** skapas en slumpmässig token. Välj noden för att kopiera
-sökvägen `POST /webhooks/<token>` från inspektören.
+Lägg till **Webhook**. Servern skapar en token; markera noden och kopiera **Webhook-sökvägen**. Externa system skickar en `POST` till `/webhooks/<token>` på serverns HTTP-port.
 
-Token är också HMAC-hemligheten: begäran måste bära
-`X-Hub-Signature-256: sha256=<hex>`, där hex är `HMAC-SHA256(body, token)`. En
-leverans som inte klarar verifieringen avvisas, loggas och kan inte spelas upp
-igen. Dubbletter ignoreras via sin dedupe-nyckel.
+Token är också HMAC-hemligheten: begäran måste bära `X-Hub-Signature-256: sha256=<hex>`, där hex är `HMAC-SHA256(body, token)`. En leverans som inte klarar verifieringen avvisas med `401 invalid signature`. Dubbletter ignoreras via sin dedupe-nyckel. Håll sökvägen hemlig.
 
-:::caution[Token ligger i databasen]
-Inspektören visar sökvägen. Själva token är sökvägssegmentet; den lagras också
-på raden i `pipeline_triggers`.
-:::
+## Innan du förlitar dig på en trigger
 
-Varje start är en egen nod i grafen. Drar du en tråd från **Schema** kopplas bara
-Schema in; **Manuell körning** kan ta en annan väg (till exempel via en
-villkorsnod) innan den ansluter till samma arbete. En körning går in i den start
-som matchar dess händelsetyp och hoppar över delgrafer som tillhör de andra
-starterna.
-
-## Hur en trigger når en körning
-
-En aktiverad trigger vars händelsetyp och filter båda matchar startar en körning
-med händelsens nyttolast som körningens triggernyttolast – det är vad `{{key}}` i
-ett stegs prompt eller skript löses mot. Händelser som bär en naturlig nyckel
-filtreras för dubbletter, så samma händelse som utlöses två gånger startar inte
-två körningar.
-
-En inaktiverad _mall_ avvisas även när dess trigger matchar. Åtta av de tretton
-inbyggda mallarna levereras inaktiverade, så deras sådda triggers utlöses i tomma
-intet tills du slår på mallen.
+En inaktiverad _pipeline_ avvisar varje start, även när dess trigger är aktiverad. Åtta av de fjorton inbyggda pipelinerna levereras inaktiverade, så aktivera pipelinen under **Inställningar → Arbetsyta → Pipelines** först.
 
 ## Användbara mönster
 
-- **Sätt grind bara på den manuella vägen** – koppla **Manuell körning** via en
-  villkorsnod och **Schema** direkt till arbetet. Varje start äger sina egna
-  trådar.
-- **Granska varje ny PR** – händelsen **PR publicerad** på mallen `pr_review`.
-- **Städa efter en sammanslagning** – händelsen **PR-status ändrad**, filtrerad
-  på `merged` / `closed` / `approved`. Den inbyggda mallen `pr_merged_cleanup`
-  lyssnar redan så, plus ärende slutfört/avbrutet, `SpaceDeleted` och ett dagligt
-  schema som tvingas aktiverat vid varje ny sådd eftersom det är skräpsamling.
-- **Nattligt svep** – schemat `0 2 * * *` med en tidszon, på en mall vars första
-  nod är ett bash-skript.
-- **Reagera på ett externt system** – en webhook-trigger, där det anropande
-  systemet signerar sin begärans kropp enligt ovan.
+- **Granska på nytt efter en push**: **PR-head ändrad**, eller **Granskningen blev inaktuell** för att bara agera när en färdig AI-granskning är föråldrad.
+- **Utkast till releasenoteringar vid sammanslagning**: **PR-status ändrad** filtrerad på `merged`, som den inbyggda `release_notes` gör.
+- **Nattligt svep**: schema `0 2 * * *` med en tidszon, på en pipeline vars första nod är ett bash-skript.
+- **Reagera på ett externt system**: en webhook-trigger, där det anropande systemet signerar sin begärans kropp enligt ovan.
 
 ## Relaterade guider
 
-- [Skapa en pipelinemall](/sv-SE/handbok/how-to-guider/skapa-pipeline/)
+- [Skapa en pipeline](/sv-SE/handbok/how-to-guider/skapa-pipeline/)
 - [Kör en pipeline manuellt](/sv-SE/handbok/how-to-guider/kor-pipeline/)
 - [Övervaka pipelinekörningar](/sv-SE/handbok/how-to-guider/overvaka-pipelines/)
 - [Referens över domänhändelser](/sv-SE/handbok/referens/domanhandelser/)
@@ -159,4 +69,3 @@ intet tills du slår på mallen.
 ## Relaterade koncept
 
 - [Pipelines](/sv-SE/handbok/koncept/pipelines/)
-- [Domänhändelser](/sv-SE/handbok/koncept/domanhandelser/)

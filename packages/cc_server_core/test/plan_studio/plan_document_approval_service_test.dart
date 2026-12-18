@@ -179,7 +179,7 @@ void main() {
       spaceId: _conversation,
       status: OrchestrationStatus.failed,
       approvedRevision: 1,
-      pipelineTemplateId: 'orchestration_$orchestrationId',
+      pipelineId: 'orchestration_$orchestrationId',
       pipelineRunId: 'run-old',
       projectId: 'proj-1',
       errorMessage: 'no conversation to work in',
@@ -193,7 +193,7 @@ void main() {
     final row = approvedRows.single;
     expect(row.status, OrchestrationStatus.proposed);
     expect(row.spaceId, _space);
-    expect(row.pipelineTemplateId, isNull, reason: 'regenerated, not reused');
+    expect(row.pipelineId, isNull, reason: 'regenerated, not reused');
     expect(row.pipelineRunId, isNull);
     expect(row.errorMessage, isNull);
     expect(row.completedAt, isNull);

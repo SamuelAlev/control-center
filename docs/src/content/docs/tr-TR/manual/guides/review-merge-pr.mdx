@@ -2,117 +2,53 @@
 title: Bir PR'ı inceleme ve birleştirme
 description: Bir PR çalışma tezgahını açın, farkı okuyun, satır içi yorumlar bırakın, bir inceleme gönderin ve birleştirin.
 slug: tr-TR/kilavuz/nasil-yapilir/pr-inceleme-ve-birlestirme
-sourceHash: 82ef6685ad6cd93eff18902346ba77abd8292299
+sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
 ---
-
-Bu kılavuz, bir pull request'i nasıl inceleyeceğinizi ve birleştireceğinizi gösterir.
 
 ## PR çalışma tezgahını açın
 
 1. Kenar çubuğunda **Pull request'ler** bölümüne gidin
 2. Listeden bir PR seçin
 
-Bir PR, tek bir sayfa olarak değil, sekmeli bir çalışma tezgahı olarak açılır.
-Varsayılan olarak bu sırayla beş sekme açılır: **Genel bakış**, **Fark**,
-**Kaynak denetimi**, **Sohbet** ve **Eylemler** (iş akışına göre gruplanmış CI
-kontrolleri). **İncele** — inceleme pipeline'ının ilerlemesi, ardından yayınladığı
-yapıt ve bulgular şeridi — bilinçli olarak bunlardan biri değildir: biri
-istemedikçe bir PR'ın incelemesi olmaz, dolayısıyla onu **AI'ya sor** açar. Bir
-terminal, tek dosyalık bir düzenleyici, gömülü bir code-server ve uygulama içi bir
-tarayıcı istek üzerine açılır; PR'da bir önizleme URL'si algılandığında dağıtım
-önizlemesi sekmeleri otomatik olarak eklenir. Sekme düzeniniz her PR için
-hatırlanır.
+Liste açık çekme isteklerini depoya göre gruplar: soldaki şeritten birini seçin ve listeyi filtre düğmesi ve **Görüntüleme seçenekleri** ile daraltın.
 
-Gömülü code-server yalnızca sunucu sahibine sunulur, çünkü sunucuda sunucunun
-kendi kullanıcısı olarak çalışır. Bir oturum, onu açan cihaza ve kişiye aittir;
-VS Code’un çalışma alanı güveni açık olarak açılır (VS Code bir klasöre güvenmeden
-önce sorar) ve hiçbir görevi kendiliğinden çalıştırmaz. Diğer herkes tek dosyalık
-düzenleyiciyi ve dosya görünümlerini kullanmaya devam eder.
+Birden fazla pull request'i aynı anda işlemek için satırlarını işaretleyin (bir deponun sütun başlığındaki kutu hepsini işaretler) ve beliren çubuktaki bir eylemi seçin: **Kapat**, **Ata…** veya **İnceleme iste…**. GitHub'da **Yığın oluştur**, dalları birbirinin üzerine zincirlenen, aynı depoya ait iki veya daha fazla pull request'i gruplar; her biri bir öncekine dayanır.
 
-Genel bakış sekmesi, PR'ın üst verilerini (yazar, dal, etiketler, atananlar,
-tepkiler, commit'ler, kontrol durumu) ve eylem satırını taşır: yenile, **İncele**,
-**Birleştir**, düzenleyicinizin adını taşıyan bir düğme (örneğin **VS Code'da aç**) ve bir ⋯ taşma menüsü.
-
-Bu düzenleyici düğmesi, **sunucunun** kendi ekranında, sunucunun kullanıcısı olarak ve hiçbir
-sandbox dışında bir yerel düzenleyici başlatır; bu yüzden yalnızca
-[sunucu sahibine](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi) sunulur. Kendi
-sunucusunu barındıran bir masaüstünde bu, masadaki kişidir. Bir konuşmanın çalışma
-ağacını bir düzenleyicide açmak için de aynısı geçerlidir. Diğer herkes yerleşik
-düzenleyici görünümlerini kullanır. Sahip için bile bir pull request yalnızca
-çalışma alanına bağlı bir depodan açılır.
+Bir çekme isteğini yalnızca kendi forge oturum açmanız deposunu okuyabiliyorsa görürsünüz; bkz. [Kod forge'u izler](/tr-TR/kilavuz/kavramlar/yetkilendirme/#kod-kod-barındırıcısını-izler).
 
 ### Bir alanın yığınından PR açma
 
-Alanın **Genel → Pull request'ler** bölümü, bağlantılı ve dalı eşleşen PR'ları
-depoya göre gruplar. Bir PR'ın temel dalı bir önceki PR'ın head dalı olduğunda,
-bu PR'lar daraltılabilir bir yığın içinde görünür. Yığının başlığı en alttaki
-PR'ı, hedef dalı ve adedi belirtir; numaralı satırlar en alttaki PR'dan (1) uca
-doğru ilerler. Numaralar bağımlılık sırasını anlatır; birleştirmeye hazır olma
-durumunu değil.
+Alanın **Kaynak denetimi** panelinde, bağlantılı ve dal eşleşmesi olan PR'lar **Pull requests** altında depoya göre gruplanmış olarak listelenir. Bir PR'ın temel dalı önceki PR'ın head dalı olduğunda, bunlar daraltılabilir bir yığında görünür; en alttaki PR'dan (1) uca doğru numaralanır. Yığında en az bir parçanın henüz PR'ı yoksa **Yığını yayınla** orada görünür.
 
-Her satır başlığı, PR numarasını ve durumu gösterir. Tam başlığını ve dal
-adlarını okumak için bir satırın üzerine gelin ya da satıra odaklanın; PR çalışma
-tezgahını açmak için tıklayın veya Enter'a basın. Bir yığın başlığına odaklanıp
-daraltmak veya genişletmek için Enter ya da Space'e basın. İlgisiz PR'lar ayrı
-kalır ve eksik ya da belirsiz dal bağlantıları sıralı bir yığın olarak sunulmaz.
+Yığını kendiniz oluşturmak için mevcut parçayı commit edin, deponun üstbilgisindeki dal menüsünü **Kaynak denetimi** içinde açın ve **Sonraki parçayı başlat**ı seçin. Yeni dal son commit'inizde başlar; sonraki commit'ler yalnızca ona eklenir. Aynı menü, aralarında geçiş yapmak için **Yığın** altında parçaları listeler; önce değişikliklerinizi commit edin ya da atın. **Pull requests** başlığının `+` işaretinin altındaki **Yığını yayınla**, her parçayı gönderir ve henüz olmayanlar için, her biri altındaki parçaya dayanan birer taslak pull request açar.
 
-PR başlığındaki yığın rozeti (yığındaki pull request sayısını gösteren bir katman simgesi),
-**Yığınlanmış pull request'ler** başlıklı, yığının yayınlanmış parçalarını en alttan başlayarak
-gösteren bir seçici açar. Her girdi PR
-numarasını, parça etiketini ve konumunu gösterir; checkout edilmiş parça
-işaretlenir. PR çalışma tezgahını açmak için bir girdi seçin. **Yığını yayınla**
-yalnızca PR keşfi tamamlandığında ve en az bir parçanın PR'ı olmadığında görünür.
-Bu, dal menüsü için de geçerlidir. Control Center dışında oluşturulan PR'lar da
-yayınlanmış sayılır. Kısmen yayınlanmış yığınlar her iki eylemi de sunar; tek
-dallı işler ise PR oluşturma/görüntüleme eylemlerini ayrı ayrı korur.
+PR'ın başlığında, yığın rozeti (yığındaki çekme isteklerinin sayısını gösteren bir katman simgesi) **Yığınlanmış pull request'ler** seçicisini açar; bu seçici yığının yayınlanmış parçalarını en alttakinden başlayarak listeler.
 
 ### Kaynak denetiminden commit atın ve gönderin
 
-**Kaynak denetimi** panelinde yaptığınız bir commit size aittir: yazar ve
-committer sizsiniz; forge’unuzun oturum açmanız için doğruladığı adresle. **Ayarlar** → **Siz** → **Commit'ler** altındaki **Doğrulanmış commit'ler** bölümünde
-imzalama anahtarı oluşturduysanız, sunucu push’tan önce onu kendi imzalama anahtarınızla imzalar. Bir push, yalnızca o tek depoya daraltılmış kendi oturum
-açmanızı taşır.
+Commit'ler sizin adınıza yazılır; **Ayarlar → Siz → Commit'ler** altında bir imzalama anahtarı ayarladıysanız imzalanır (bkz. [Commit katkısı ve imzalamayı ayarlama](/tr-TR/kilavuz/nasil-yapilir/github-entegrasyonu/#commit-krediti-ve-imzalamayı-ayarlayın)).
 
-Sunucu Git’i kendi makinesinde, bir ajanın ya da pull request’in değiştirebildiği
-bir ağaçta çalıştırır; bu yüzden bir deponun seçebildiği programların hiçbirini
-çalıştırmaz:
-
-- Commit’ler, `git commit --no-verify` komutunda olduğu gibi deponun Git hook’larını
-  atlar. Bir pre-commit hook’u, bir commit-msg hook’u ya da bir pre-push hook’u
-  çalışmaz
-- Deponun yapılandırdığı kimlik bilgisi yardımcıları, düzenleyiciler, harici diff
-  araçları ve imzalama programları yok sayılır
-
-Commit atmadan önce kontrollerinizi kendiniz çalıştırın ya da CI’da çalıştırın.
+Buradan yapılan commit'ler deponun Git hook'larını atlar; kontrollerinizi kendiniz veya CI'da çalıştırın.
 
 Kodu değiştirmek, depoda [yazma izni](/tr-TR/kilavuz/kavramlar/yetkilendirme/#kodu-değiştirmek-yazma-izni-gerektirir) gerektirir: düzenleyicide dosyaları kaydetmek ya da geri almak, **En son PR commit'lerini çek**, commit atmak ve push etmek, bir dalı yayımlamak ve bir parçayı kesen, kontrol eden ya da yayımlayan yığın eylemleri. Yalnızca okuma ya da inceleme erişimiyle dosyaları ve diff’leri görürsünüz; bu eylemler ise "Bu depoyu okuyabilirsiniz ama değiştiremezsiniz. Bir çalışma alanı yöneticisi yazma erişimi verebilir." yanıtını verir.
 
-**En son PR commit'lerini çek**, inceleme ağacını pull request’in en yeni
-commit’lerine getirir. Kendi GitHub oturum açmanızla getirir ve hiç oturum açmanız
-yoksa sizden oturum açmanızı ister. Önce değişikliklerinizi commit’leyin ya da
-atın: commit’lenmemiş değişiklikleri olan bir ağaç eşitlenmez.
+**En son PR commit'lerini çek**, inceleme ağacını çekme isteğinin en yeni commit'lerine getirir. Önce değişikliklerinizi commit'leyin ya da atın: commit'lenmemiş değişiklikleri olan bir ağaç eşitlenmez.
+
+### Yeni bir çekme isteği açın
+
+Pull request listesindeki **Yeni PR** ya da bir alanın **Kaynak denetimi** panelinde **Pull requests** başlığının `+` simgesinin altındaki **Pull request oluştur** bir form açar. Temel ve karşılaştırma dallarını seçin, bir başlık ve açıklama yazın, ardından **Pull request oluştur** ya da **Taslak olarak oluştur** düğmesine tıklayın. Bir alandan açıldığında alanın dalını karşılaştırır; forge dalı henüz görmediyse önce dalı yayımlayın. Kaynak denetimi bunu yalnızca bir forge’daki, dalının temelinden ileride değişikliği ya da commit’i olan ve henüz pull request’i bulunmayan depo için sunar.
 
 ## Farkı okuyun
 
 PR'ın farkının tamamını tek seferde görmek için **Fark** sekmesini açın;
 dosyalar arasında geçiş yapmak için de bir dosya ağacı vardır.
 
-- Fark araç çubuğundaki ayarlar düğmesi **Bölünmüş** (yan yana) ve **Birleşik**
-  görünüm arasında geçiş yapar; satır kaydırmayı ve kod yazı tipi ligatürlerini
-  açıp kapatır.
-- `@@` hunk başlıklarının yerini, tıklandığında çevredeki bağlamı yerine ekleyen
-  **Show N lines** / **Show end of file** öğeleri alır.
 - Dosyalar arasında adım adım ilerlemek için `j` / `k`, odaktaki dosyayı
   daraltmak veya genişletmek için `c`, kenar çubuğunu dosya ağacına döndürmek
   için `t` ve farkın tamamında arama yapmak için `⌘F` tuşlarına basın
   (`Enter` / `Shift+Enter` eşleşmeler arasında gezinir).
-- Odaktaki dosyayı görüntülendi olarak işaretlemek için `v` tuşuna basın; imleç
-  bir sonraki dosyaya ilerler. GitHub'da görüntülendi durumu forge'da saklanır,
-  böylece istemciler arasında sizi takip eder; GitLab ve Bitbucket'ta böyle bir
-  API yoktur, dolayısıyla orada yalnızca bu cihazda hatırlanır.
-
-Kod alanında fareyle sürüklemek metni tam sütuna kadar seçer ve `⌘C`, işlenmiş
-fark işaretleri yerine ham kaynağı kopyalar.
+- Odaktaki dosyayı incelendi olarak işaretlemek için `v` tuşuna basın; imleç bir sonraki dosyaya geçer.
+- GitHub’da, bir kalkan simgesi, deponun `CODEOWNERS` dosyası aracılığıyla size, giriş adınıza ya da ekiplerinizden birine ait olan dosyaları işaretler. Dosya ağacının filtre menüsü bunu **Yalnızca kod sahibi olduğum dosyalar** olarak daraltır.
 
 ## Satır içi yorumlar bırakın
 
@@ -122,101 +58,49 @@ fark işaretleri yerine ham kaynağı kopyalar.
 2. Geri bildiriminizi Markdown ile yazın
 3. Gönderin
 
-GitHub ve GitLab'da yorum kutusu iki gönderme seçeneği sunar: **Tek yorum ekle**
-hemen gönderir; **İnceleme başlat** / **İncelemeye ekle** ise yorumu, **Onayla**,
-**Değişiklik iste** veya **Yorum** ile gönderilen bekleyen bir incelemeye
-kuyruklar. Bitbucket'ta bekleyen incelemeleri toplu gönderme yoktur; bu yüzden
-orada her gönderme anında iletilir. Anında gönderilen bir yorum, forge onaylayana
-kadar beklemede durumu gösterir, ardından eşitlendi durumuna geçer. Gönderim
-başarısız olursa yorum dizisi hatayla işaretlenir ve yeniden deneme sunar.
+GitHub ve GitLab’da yorum kutusu iki gönderme seçeneği sunar: **Tek yorum ekle** hemen gönderir; **İnceleme başlat** / **İncelemeye ekle** ise yorumu, **Onayla**, **Değişiklik iste** veya **Yorum** ile gönderilen bekleyen bir incelemeye kuyruklar. Bitbucket’ta bekleyen incelemeleri toplu gönderme yoktur; bu yüzden orada her gönderme anında iletilir.
 
-Yalnızca inceleme _gövdesi_ bir taslaktır: yazmayı bıraktıktan bir an sonra sunucu
-tarafında (owner, repo, PR numarası) karşılığına kaydedilir; böylece bir yeniden
-yüklemeden sonra da kalır ve masaüstü ile web istemcileri arasında sizi takip
-eder.
+PR’ın bütünü hakkında yorum yapmak için Genel bakış zaman çizelgesinin altındaki **Yorum bırak…** alanını kullanın.
 
 ## Bir inceleme gönderin
 
-1. Genel bakış sekmesinin eylem satırında **İncele** düğmesine basın (kendi
-   PR'larınızda ve kapatılmış ya da birleştirilmiş bir PR'da gizlidir)
-2. İnceleme gövdesini yazın. Bir görsel ekleyebilir, bir emoji veya GIF
-   yerleştirebilir ve yazma ile önizleme arasında geçiş yapabilirsiniz
+1. PR rayındaki **İncele** düğmesine basın (kendi PR’larınızda ve kapatılmış ya da birleştirilmiş bir PR’da gizlidir)
+2. İnceleme metnini yazın
 3. **Değişiklik iste**, **Yorum** veya **Onayla** düğmesine basın
 
-Karar _düğmenin kendisidir_ — ayrı bir karar seçici yoktur. **Onayla** veya
-**Değişiklik iste** işleminden sonra düğme kendini **Onaylandı** ya da **İstenen
-değişiklikler** olarak yeniden adlandırır ve taslak gövde temizlenir. **Yorum**
-kararı düğmeyi **İncele** olarak bırakır.
+Metin eklemeden onaylamak için **İnceleyenler** altındaki kendi satırınızdaki **Onayla** seçeneğini kullanın.
 
 :::caution[Gönderme geri alınamaz]
-`pr_review.submitReview` forge'a yayınlar ve geri alma yığınına asla girmez.
-Control Center'dan göndermeyi geri almanın hiçbir yolu yoktur.
+Gönderilen bir inceleme forge’a yayımlanır. Control Center’da bir “unsubmit” işlemi yoktur.
 :::
 
 ## Birleştirme
 
-**Birleştir** düğmesi, yazma erişiminiz olduğunda ve PR açık ve taslak olmadığında
-görünür. Rengi, gerekli onaylardan ve kontrol durumundan (hazır / beklemede /
-engellendi) türetilen bir hazır olma sinyalidir — yalnızca tavsiye niteliğindedir.
-Düğme hiçbir zaman inceleme durumu nedeniyle devre dışı kalmaz; kuralları
-uygulayan şey forge'un kendi dal korumasıdır.
+**Birleştir** düğmesi, yazma erişiminiz olduğunda ve PR açık ve taslak değilken görünür. Dal, temeliyle çakıştığında **Çakışmaları çöz** yazar; PR dal kurallarını karşılamadığında **Atla ve birleştir** yazar. Hesabınızın bunları atlamasına izin verilip verilmediğine forge karar verir.
 
 1. Birleştirme açılır panelini açmak için **Birleştir** düğmesine basın
 2. Bir birleştirme yöntemi seçin: **squash**, **merge commit** ya da **rebase**
    (varsayılan squash'tır). Bitbucket'ta gerçek bir rebase birleştirmesi yoktur;
    bu yüzden rebase, onun fast-forward stratejisine eşlenir ve dalları ayrışmış
    bir dalda başarısız olur
-3. squash ve merge commit için önceden doldurulmuş commit başlığını ve
-   açıklamasını düzenleyin. rebase ikisini de almaz ve her iki alanı da gizler
-4. Uyarılar panelini okuyun — başarısız kontrolleri ve bekleyen incelemeleri
-   adlarıyla belirtir, ancak sizi engellemez
+3. Squash ve merge commit için önceden doldurulmuş commit başlığını ve açıklamasını düzenleyin
+4. Uyarıları okuyun, örneğin başarısız kontroller ya da bekleyen incelemeler. Bunlar sizi engellemez
 5. Onaylamak için açılır paneldeki birleştirme düğmesine basın
 
-Birleştirme geri alınamaz: commit'leri forge'a iter; bu yüzden geri alma girdisi
-yerine bir onay adımı alır. Ardından PR'ın önbelleği geçersiz kılınır, durumu
-**Birleştirildi** olarak değişir ve durumu `merged` olan bir
-`PullRequestStatusChanged` olayı tetiklenir. Bu olay, düzenleyici düğmesinin açtığı
-geçici çalışma ağacını serbest bırakır ve iki yerleşik pipeline'ı başlatır: PR'ın bayat
-çalışma ağaçlarını ve konuşma klasörlerini kaldıran **Stale repository cleanup**
-ve bir değişiklik günlüğü girdisinin taslağını hazırlayan **Release notes**.
+Birleştirme geri alınamaz; geri alma yoktur.
 
-:::note[PR inceleme alanı otomatik arşivlenmez]
-İnceleme alanının konuşmalarının otomatik arşivlenmesi, ayrı bir `PrMerged` alan
-olayına bağlanmıştır ve üründe bunu şu anda yayan hiçbir şey yoktur; bu yüzden
-alan, birleştirmeden sonra bıraktığınız gibi kalır. Günlük temizlik taraması yine
-de onun çalışma ağacını geri kazanır; kenar çubuğundan çıkmasını istiyorsanız
-alanı kendiniz silin.
-:::
+Dal çakıştığında açılır pencere bunun yerine çakışan dosyaları listeler; **Çakışmaları yapay zekâya çözdür** ise bunları PR’ın sohbetindeki bir ajana devreder.
+
+## Başarısız kontroller üzerinde işlem yapın
+
+**Yeniden çalıştır**, en son commit’in başarısız ya da iptal edilmiş bir GitHub Actions işini yeniden başlatır; bunun için depoya yazma erişimi ve Actions için okuma ve yazma izni olan bir GitHub App gerekir. **Tümünü ajanla düzelt** ise PR’ın yazma kutusuna her başarısız kontrol hakkında bir istem yazar; siz de gönderirsiniz.
 
 ## PR'ı inceleyici ajanlara devredin
 
-Genel bakış sekmesindeki ⋯ taşma menüsü, bu PR için yerleşik `pr_review`
-pipeline'ını başlatan **AI'ya sor** seçeneğini taşır. Yalnızca PR açıkken görünür.
-Pipeline'ın ne yaptığını ve bulgularını nasıl yayınlayacağınızı
-[YZ destekli inceleme kullanma](/tr-TR/kilavuz/nasil-yapilir/yz-incelemesi/)
-sayfasında, deterministik kohort ve eksen modelini ise
-[İnceleme hesaplaması](/tr-TR/kilavuz/nasil-yapilir/inceleme-hesaplamasi/) sayfasında
-görebilirsiniz.
-
-## Harici bir PR'ı inceleyin
-
-Control Center, uygulama dışında insanlar tarafından açılan PR'ları da içe aktarır.
-Yukarıdaki inceleme akışı aynıdır. Harici PR'lar, PR yoklama hizmeti tarafından
-algılanır.
-
-## Sorun giderme
-
-### Pre-commit hook’um çalışmadı
-
-**Kaynak denetimi** panelinde yapılan commit’ler, `git commit --no-verify` komutunda
-olduğu gibi deponun Git hook’larını atlar. Sunucu Git’i, ajanların ve pull
-request’lerin değiştirebildiği bir ağaçta, kendi makinesinde çalıştırır; bu yüzden
-depo tarafından seçilen hiçbir programı çalıştırmaz. Hook’un kontrollerini kendiniz
-çalıştırın ya da CI’a güvenin.
+PR menüsündeki **AI’ya sor**, açık bir PR’ın seçtiğiniz inceleme düzeyinde bir yapay zekâ incelemesini başlatır. İncelemenin ne yaptığı ve bulgularının nasıl yayımlanacağı için [Yapay zekâ destekli incelemeyi kullanın](/tr-TR/kilavuz/nasil-yapilir/yz-incelemesi/) bölümüne bakın.
 
 ## İlgili kılavuzlar
 
 - [YZ destekli inceleme kullanma](/tr-TR/kilavuz/nasil-yapilir/yz-incelemesi/)
 - [İnceleyici ajanları gönderme](/tr-TR/kilavuz/nasil-yapilir/inceleyici-ajanlari-gonderme/)
-- [İnceleme hesaplaması (kohortlar ve eksenler)](/tr-TR/kilavuz/nasil-yapilir/inceleme-hesaplamasi/)
 - [Bir kod barındırıcısı bağlama](/tr-TR/kilavuz/nasil-yapilir/kod-barindiricisi-baglama/)

@@ -2538,6 +2538,19 @@ class AppLocalizationsTh extends AppLocalizations {
   String get permissionHostExecution => 'รันคำสั่งบนโฮสต์';
 
   @override
+  String get permissionControlPlaneWrite => 'เปลี่ยนแปลงสเปซ การสนทนา และรัน';
+
+  @override
+  String get permissionControlPlaneDelete => 'ลบสเปซ ไปป์ไลน์ และรัน';
+
+  @override
+  String get permissionAutomationChange =>
+      'เปลี่ยนไปป์ไลน์ ทริกเกอร์ และตารางเวลา';
+
+  @override
+  String get permissionRunStart => 'เริ่มรันในสเปซและไปป์ไลน์อื่น';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'การลงชื่อเข้าใช้ $provider ของคุณหมดอายุแล้ว ลงชื่อเข้าใช้อีกครั้ง';
   }

@@ -2,20 +2,15 @@
 title: Konfigurace SSO
 description: Každá volba, endpoint, operace a chybový kód jednotného přihlášení.
 slug: cs-CZ/prirucka/referencni-prirucka/sso
-sourceHash: 7b68f50058dc584dfb53d5cc3cf6c01c9f97e3ff
+sourceHash: 87f052a4d084392b09e7971f10720b87efac9561
 ---
 
-Všechno, co jde u jednotného přihlášení nastavit, na jednom místě. Hodnoty
-žijí v řádcích `sso_connections` v `global.db` (schválně pro celý server) a
-upravují se v **Nastavení → Server → Jednotné přihlášení** nebo přes RPC
-operace `sso.*`. Uložený řádek je jediný zdroj pravdy — cesta přes prostředí
-`CC_SAML_*` / `CC_OIDC_*` neexistuje (připojení, které by mohlo přijít ze
-dvou míst, je připojení, se kterým se obrazovka nastavení může rozejít).
+Vše, co jde nastavit u jednotného přihlášení. Jedno připojení SAML a jedno připojení OIDC platí pro celý server; upravuje se v **Nastavení → Server → Jednotné přihlášení** nebo přes RPC operace `sso.*`. Žádná proměnná prostředí připojení nenastavuje.
 
 ## Pole připojení
 
 | Pole                   | Platí pro | Výchozí         | Význam                                                                                                                                                    |
-| ---------------------- | --------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------------- | ---------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `enabled`              | obojí     | vypnuto         | přihlášení smí tohle připojení použít                                                                                                                     |
 | `idpMetadataXml`       | SAML      | —               | XML `EntityDescriptor` IdP (nutné k zapnutí)                                                                                                              |
 | `spEntityId`           | SAML      | `<origin>/saml` | naše entity ID, připnuté, když se origin mění                                                                                                             |
@@ -36,36 +31,30 @@ dvou míst, je připojení, se kterým se obrazovka nastavení může rozejít).
 
 ## Přiřazení účtů
 
-`SsoProvisioner` najde účet při přihlášení v tomto pořadí a nikdy podle uživatelského jména:
+Přihlášení se přiřadí k účtu v tomto pořadí, nikdy podle uživatelského jména:
 
-1. `(users.sso_issuer, users.sso_subject)` shodné s vydavatelem a subjektem přihlášení (SAML NameID / OIDC `sub`).
-2. Účet, jehož adresa se rovná e-mailu přihlášení, a to jen tehdy, když ho potvrzují obě strany: poskytovatel (OIDC `email_verified: true`; chybějící claim se nepočítá jako potvrzení, podepsané SAML tvrzení se počítá vždy) i účet (`users.email_verified`). Adresy se ukládají oříznuté a malými písmeny a porovnávají se tak; ověřená adresa se shodne jen tehdy, když ji má ověřenou přesně jeden účet. Dva držitelé se neshodnou s ničím (zaloguje se bez adresy) a žádný účet nelze ověřit pro variantu adresy lišící se velikostí písmen, kterou jiný účet drží ověřenou.
+1. Účet připnutý k vydavateli a subjektu přihlášení (SAML NameID, OIDC `sub`).
+2. Účet, jehož adresa se rovná e-mailu přihlášení, a to jen tehdy, když ji potvrzují obě strany: poskytovatel (OIDC `email_verified: true`; chybějící claim se nepočítá jako potvrzení, podepsané tvrzení SAML se počítá vždy) a účet (jeho adresa je ověřená). Adresy se ukládají oříznuté a malými písmeny a porovnávají se tak; ověřená adresa se shoduje jen tehdy, když ji drží ověřenou přesně jeden účet. Dva držitelé se neshodnou s ničím (zapíše se do logu bez adresy) a žádný účet nelze ověřit pro variantu adresy lišící se velikostí písmen, kterou jiný účet drží ověřenou.
 3. Jinak nový účet, když je `allowJit` zapnuté; když je vypnuté, přihlášení se odmítne.
 
-`users.email_verified` nastaví přihlášení přes SSO nebo SCIM push, který adresu nese, nebo ho vlastník serveru nastaví přes `users.vouchEmail` (**Nastavení → Server → Lidé → Potvrdit e-mail**, auditováno jako `user.email_vouched`). Vlastní úprava profilu vlastníka potvrzuje jeho vlastní adresu. Každá jiná úprava profilu a každá adresa zadaná u pozvánky ponechá ověření nenastavené a změna adresy příznak zruší. Potvrzené přihlášení, které zakládá účet, vezme adresu z účtů, které ji jen napsaly (auditováno jako `user.email_unvouched_cleared`), nikdy z účtu, který ji drží ověřenou; v tom případě nový účet žádnou adresu nedostane.
+Adresa účtu se označí jako ověřená přihlášením přes SSO nebo SCIM push, který adresu nese, nebo ji vlastník serveru potvrdí přes `users.vouchEmail` (**Nastavení → Server → Lidé → Potvrdit e-mail**, auditováno jako `user.email_vouched`). Vlastní úprava profilu vlastníka potvrzuje jeho vlastní adresu. Každá jiná úprava profilu a každá adresa zadaná u pozvánky ponechá ověření nenastavené a změna adresy příznak zruší. Potvrzené přihlášení, které zakládá účet, vezme adresu z účtů, které ji jen napsaly (auditováno jako `user.email_unvouched_cleared`), nikdy z účtu, který ji drží ověřenou; v takovém případě nový účet žádnou adresu nedostane.
 
-Shodný účet, který je už připnutý k jinému subjektu nebo vydavateli, přihlášení odmítne hláškou `This account is already linked to a different SSO identity`. Deaktivovaný účet se odmítne hláškou `This account has been deactivated`.
+Shodný účet, který je už připnutý k jinému subjektu nebo vydavateli, přihlášení odmítne hláškou `This account is already linked to a different SSO identity`. Deaktivovaný účet se odmítne hláškou `This account has been deactivated`. Když je `allowJit` vypnuté, neznámá identita se odmítne hláškou `This identity has no account on this server — ask an admin to provision or invite you first`.
 
 ## Konfigurace procesu
 
-Připojení SSO se z prostředí nezakládají. Jediný zbývající přepínač procesu
-volí, kam prohlížeč po callbacku SSO otevře webového klienta:
+Jediný přepínač procesu volí, kam prohlížeč po callbacku SSO otevře webového klienta:
 
 | Proměnná / přepínač                     | Význam                                                                                                                                      |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `--web-client-url` / `CC_SERVER_WEB_CLIENT_URL` | URL webového klienta pro předání zapečetěného pověření; když není nastaveno, předání zůstane na stejném originu (užitečné jen tehdy, když se tam webový klient servíruje). U přihlášení `web-popup` má přednost povolený `client_origin` z iniciující karty. |
 
-Samotná URL vydavatele musí být `https` (`http` se bere jen u vydavatelů na
-loopback `localhost`, `127.0.0.1` a `::1`). Pro callback IdP i hostitele
-webového klienta použij důvěryhodné TLS: stránka, která generuje klíč příjemce,
-a její dodávaný JavaScript jsou součástí hranice důvěry. HTTPS chrání tenhle
-bootstrap; po spárování vyžadují přímé i zprostředkované relace `/rpc` šifrování
-Noise a připnutou identitu serveru.
+URL vydavatele musí být `https` (`http` je přijat jen u loopback vydavatelů `localhost`, `127.0.0.1` a `::1`). Callback i webového klienta obsluhuj přes důvěryhodné TLS: stránka, která přijímá přihlašovací údaj, je součástí hranice důvěry.
 
 ## HTTP endpointy
 
 | Endpoint                                         | Ověření              | Účel                                                                                                                                                                                                         |
-| ------------------------------------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ------------------------------------------------ | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /saml/login?relay=…&handoff_key=…`         | žádné (přesměrování) | spustí přihlášení iniciované SP s klíčem příjemce X25519, který drží klient; `relay=desktop` předá aplikaci, `relay=web-popup` pošle postMessage čekající kartě připojení (její `client_origin` platí jen když mu seznam povolených originů důvěřuje) |
 | `POST /saml/acs`                                 | žádné (POST od IdP)  | ověří assertion a založí uživatele; přihlášení iniciované SP zapečetí vystavené pověření zařízení klíčem iniciujícího příjemce; povolené nevyžádané SAML místo toho vrátí nárok vázaný na prohlížeč |
 | `POST /saml/claim`                               | grant prohlížeče na stejném originu | uplatní jednorázový grant z nevyžádaného SAML s jeho cookie a čerstvým `handoff_key`; vrátí pověření zapečetěné pro příjemce, nikdy otevřený párovací klíč |
@@ -73,34 +62,12 @@ Noise a připnutou identitu serveru.
 | `GET /oidc/login?relay=…&handoff_key=…` / `GET /oidc/callback` | žádné | cesta OIDC tam a zpět; přihlášení vyžaduje klíč příjemce, který drží klient; `relay=desktop` předá aplikaci, `relay=web-popup` čekající kartě připojení (stejná konvence `client_origin`) |
 | `GET /auth/providers`                            | žádné, CORS `*`      | sonda obrazovky připojení: nabízená připojení SSO (`id`/`kind`/`label`) + `pairingEnabled`                                                                                                                   |
 | `/scim/v2/Users…`                                | Bearer (token SCIM)  | Users: vytvoření/načtení/výpis+filtr/PUT/PATCH/DELETE                                                                                                                                                        |
-| `/scim/v2/Groups`                                | Bearer               | jen pro čtení; push skupin vrací 501 schválně                                                                                                                                                                |
+| `/scim/v2/Groups`                                | Bearer              | jen pro čtení; push skupin odpovídá 501                                                                                                                                                                             |
 | `/scim/v2/ServiceProviderConfig`                 | Bearer               | dokument schopností                                                                                                                                                                                          |
 
-U SAML i OIDC iniciovaných SP vyžaduje URL pro spuštění přihlášení platný
-`handoff_key` (veřejný klíč X25519 iniciujícího klienta). Server ten klíč
-podrží u čekajícího přihlášení a při callbacku zapečetí vystavené pověření
-zařízení efemérním X25519, HKDF-SHA256 a AES-256-GCM vázanými na origin
-serveru. Předání na desktop používá `control-center://pair`, předání na webu
-ve stejné kartě používá fragment URL a `web-popup` posílá postMessage na
-povolený `client_origin`, pokud je dodaný (jinak na nastavenou URL webového
-klienta nebo origin callbacku). V tom fragmentu nebo popup zprávě jede
-zapečetěná obálka, ne otevřený párovací klíč. Iniciující klient si podrží
-odpovídající soukromý klíč, aby ji otevřel. Tahle obálka je něco jiného než
-povinná relace Noise navázaná po spárování.
+Přihlášení spuštěné z aplikace nebo karty nese veřejný klíč toho klienta (`handoff_key`); server nový přihlašovací údaj zařízení zašifruje právě jemu a jen ten klient ho může otevřít. Předání do desktopu používá `control-center://pair`, předání v téže kartě webu fragment URL a `web-popup` zpráva čekající kartě.
 
-Odpověď SAML iniciovaná IdP (když je povolená) žádného iniciujícího příjemce
-nemá. ACS místo toho nastaví pětiminutovou cookie prohlížeče HttpOnly se
-SameSite=Strict a nabídne volbu **Otevřít webového klienta** / **Otevřít
-aplikaci pro počítač**. Ta stránka vygeneruje čerstvý klíč příjemce a pošle
-jeho veřejnou polovinu a handle grantu na `POST /saml/claim` ze stejného
-originu. Claim vyžaduje odpovídající cookie a origin (hranice CSRF), grant
-spotřebuje jednou a vrátí jen obálku zapečetěnou pro příjemce. Následný
-fragment pro web nebo desktop veze tuto obálku a materiál soukromého klíče
-příjemce, aby ji cílový klient otevřel, **ne** otevřené pověření zařízení.
-Jiný prohlížeč ani vypršelý grant ji neuplatní. Cílový origin webového klienta
-se k fragmentu dostane a dešifruje ho; kompromitovaná stránka callbacku nebo
-origin webového klienta umí pověření ukrást. Šifrování nedělá nedůvěryhodný
-servírovaný kód bezpečným.
+Odpověď SAML iniciovaná poskytovatelem (pokud je povolená) takový klíč nemá. ACS nastaví prohlížečovou cookie na pět minut a nabídne **Otevřít webového klienta** nebo **Otevřít aplikaci pro počítač**; ta stránka přihlašovací údaj vyzvedne jednou přes `POST /saml/claim`. Jiný prohlížeč nebo vypršelý grant jej nemůže uplatnit.
 
 ## RPC operace
 
@@ -115,14 +82,14 @@ pracovní prostor nestačí; samotné párování je nikdy neudělí.
 | `sso.status`              | příznaky zapnuto/nakonfigurováno, přítomnost tokenu SCIM, kanonický origin                                                                                    |
 | `sso.testConnection`      | otestovat připojení bez cesty prohlížeče tam a zpět (SAML: rozbor metadat + sestavení AuthnRequest; OIDC: discovery vydavatele), volitelně s neuloženými hodnotami z obrazovky |
 | `sso.spMetadata`          | vypsat SP `EntityDescriptor` pro origin                                                                                                                       |
-| `sso.setPairingEnabled`   | povolit nebo zakázat ruční párování (kódy pozvánek, párovací klíče); odmítnutí vypnout ho, dokud neexistuje funkční připojení SSO, chrání před uzamčením      |
-| `sso.sessionPolicy`       | přečíst maximální stáří přihlašovacího údaje zařízení a timeout nečinnosti instalace (minuty; `0` = nenastaveno)                                              |
-| `sso.setSessionPolicy`    | nastavit tyhle meze; vynucují se při kontrole zařízení, klientům se neinzerují                                                                                |
+| `sso.setPairingEnabled`   | povolit nebo zakázat ruční párování (**Povolit ruční párování (kódy pozvánek a párovací klíče)**); odmítne se, dokud není zapnuté a nastavené žádné připojení SSO           |
+| `sso.sessionPolicy`       | přečíst maximální stáří přihlašovacího údaje zařízení a timeout nečinnosti instalace (minuty; `0` = nenastaveno). Žádná obrazovka nastavení je nenastavuje                                           |
+| `sso.setSessionPolicy`    | nastavit tyto meze; vynucují se při kontrole zařízení                                                                                                                |
 | `sso.scimRegenerateToken` | vygenerovat a vrátit bearer token SCIM (jednou)                                                                                                               |
 
 ## Kódy chyb validace
 
-Selhání `cc_saml_verify_response` nesou stabilní kód:
+Odpověď SAML, která neprojde ověřením, nese jeden z těchto kódů; prohlížeč vidí jen obecnou chybu:
 
 | Kód                    | Význam                                                                           |
 | ---------------------- | -------------------------------------------------------------------------------- |
@@ -137,12 +104,12 @@ Selhání `cc_saml_verify_response` nesou stabilní kód:
 | `status`               | stav nahlášený IdP nebyl Success                                                 |
 | `invalid` / `internal` | cokoli jiného / selhání švu                                                      |
 
-## Databázové plochy
+## Uložená tajemství
 
-- `sso_connections` (global.db) — jeden řádek na druh, CROSS-WORKSPACE BY DESIGN.
-- `users.sso_subject` + `users.sso_issuer` — připnutí subjektu poskytovatele,
-  jedinečné pro `(issuer, subject)` přes částečný index.
-- `users.email_verified`: zda adresa účtu smí odpovídat přihlášení přes SSO nebo SCIM push (viz [Přiřazení účtů](#přiřazení-účtů)).
-- `users.deactivated_at` — razítko deaktivace přes SCIM.
-- Bearer token SCIM a client secret OIDC žijí v souboru secrets s oprávněním
-  0600, nikdy v databázi.
+Token SCIM a klientské tajemství OIDC žijí v souboru tajemství serveru s právy `0600`, nikdy v databázi, a nikdy se nevracejí přes RPC.
+
+## Viz také
+
+- [Jednotné přihlášení](/cs-CZ/prirucka/koncepty/jednotne-prihlaseni/)
+- [Připojte poskytovatele OpenID Connect](/cs-CZ/prirucka/navody/sso-oidc/)
+- [Provisioning uživatelů přes SCIM](/cs-CZ/prirucka/navody/sso-scim/)

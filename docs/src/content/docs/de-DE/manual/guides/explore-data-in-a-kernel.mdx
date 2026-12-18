@@ -2,95 +2,71 @@
 title: Daten in einem persistenten Kernel erkunden
 description: Gib einem Agenten einen Python- oder JavaScript-Interpreter, der seine Variablen zwischen Aufrufen behält und Diagramme in den Chat zeichnet.
 slug: de-DE/handbuch/anleitungen/daten-im-kernel-erkunden
-sourceHash: 8fcd77019bfae5088223822a12ef91c8a6879c5d
+sourceHash: 1bb64854d4f98456f34326e4483aa33bf718c864
 ---
 
-Diese Anleitung zeigt, wie du einen Agenten etwas Teures einmal laden lässt und ihm dann mehrere Fragen dazu stellst, statt den Ladevorgang bei jeder Frage erneut zu bezahlen.
-
-Das Tool `eval` führt einen **persistenten Interpreter** aus. Variablen, Importe und geladene Daten bleiben zwischen den Aufrufen erhalten.
-
-## Warum nicht einfach ein Skript
-
-Ein einmaliges `python -c` zahlt den Aufbau bei jeder Frage. Einen DataFrame zu laden kostet Sekunden und hundert Megabyte; ihn zu zeichnen kostet Millisekunden. Kostet jede Frage den Ladevorgang, stellt ein Agent weniger Fragen, als er sollte — und jede Antwort kommt als Text zurück, den er danach neu parsen muss.
+Das Tool `eval` führt einen **persistenten Interpreter** aus: Variablen, Importe und geladene Daten bleiben zwischen den Aufrufen erhalten. Verwende es, wenn ein Agent etwas Aufwendiges einmal laden und danach mehrere Fragen dazu stellen soll.
 
 ## Einmal laden, dann fragen
 
+1. Bitte den Agenten, die Daten zu laden:
+
 > Lade `data/runs.csv` und sag mir die p95-Dauer je Agent.
 
-```python
-import pandas as pd
-runs = pd.read_csv("data/runs.csv")
-len(runs)
-```
+   ```python
+   import pandas as pd
+   runs = pd.read_csv("data/runs.csv")
+   len(runs)
+   ```
 
 Der letzte Ausdruck wird wie in einem Notebook zurückgegeben, deshalb meldet `len(runs)` die Zeilenzahl ohne ein `print`.
 
-Dann, in einem **eigenen Aufruf**:
+2. Stelle die nächste Frage. Der Agent führt sie in einem separaten Aufruf aus, und `runs` ist weiterhin geladen:
 
-```python
-runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
-```
+   ```python
+   runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
+   ```
 
-`runs` ist noch geladen. Ein pandas-Frame kommt als Tabelle zurück statt als Repr.
+   Ein pandas-Frame kommt als Tabelle zurück.
 
-## Diagramme landen im Chat
+3. Bitte um ein Diagramm:
 
-```python
-import matplotlib.pyplot as plt
-runs.groupby("agent")["duration_ms"].mean().plot.bar()
-```
+   ```python
+   import matplotlib.pyplot as plt
+   runs.groupby("agent")["duration_ms"].mean().plot.bar()
+   ```
 
-Figures werden nach der Zelle erfasst und als Bilder zurückgegeben, die das Transkript darstellt. Du siehst das Diagramm, der Agent auch.
+   Die Grafik kommt als Bild in der Unterhaltung zurück, das du und der Agent sehen.
 
-Figures werden nach dem Erfassen geschlossen. Eine nicht eingesammelte Figure würde auch von der *nächsten* Zelle neu gezeichnet und noch einmal geschickt, eine Sitzung aus fünf Zellen würde das erste Diagramm also fünfmal ausgeben.
+Es gibt kein Jupyter und keinen Installationsschritt: Der Kernel funktioniert mit jedem Python 3. Die Schreibweisen, die du im Notebook verwenden würdest, funktionieren ebenfalls: `%pip install x` (der nächste `import` sieht die neue Version), `%cd path`, `!command`, `%%bash` und `%%timeit`.
 
-:::note[Kein Jupyter, kein pip, kein Installationsschritt]
-Der Runner ist schlichtes `python3 -u` und spricht ein Zeilenprotokoll auf stdio. Er implementiert `display()`, die MIME-Bundle-Zustellung und das Erfassen von Figures selbst, deshalb läuft er auf jedem Python 3 — auch in einer Sandbox, in der Installieren genau das ist, was die Sandbox verhindern soll.
-:::
+Eine Zelle kann die Tools des Agenten nicht aufrufen. Um in Code über Tools zu schleifen, schreibt der Agent stattdessen ein [`repl`](/de-DE/handbuch/konzepte/code-modus/)-Skript.
 
-## Die Idiome, die du sowieso tippen würdest
-
-Sie werden in gewöhnlichen Code umgeschrieben, statt einen Fehler zu werfen:
-
-| Du tippst        | Was passiert                                                                              |
-| ---------------- | ----------------------------------------------------------------------------------------- |
-| `%pip install x` | Führt pip aus und **leert dann den Modul-Cache**, damit der nächste `import` es sieht |
-| `%cd path`       | `os.chdir`                                                                                |
-| `!command`       | Ein Subprozess mit erfasster Ausgabe                                                      |
-| `%%bash`         | Der Rest der Zelle als Shell-Skript                                                       |
-| `%%timeit`       | 1000 gemessene Läufe                                                                      |
-
-Das Leeren des `%pip`-Caches ist der Punkt, auf den es ankommt: In einen laufenden Interpreter zu installieren ändert nichts an einem Modul, das schon importiert wurde, und ohne das Leeren läuft nicht die Version, die du gerade installiert hast.
-
-## Tools aus Code aufrufen
-
-Eine Zelle kann die Tools des Agenten nicht aufrufen. Um in Code über Tools zu schleifen, schreibt der Agent stattdessen ein [`repl`](/de-DE/handbuch/konzepte/code-modus/)-Skript. Auch ein Skript kann `eval` nicht aufrufen: Das ruft der Agent direkt auf.
-
-## Von vorn
+## Neu beginnen
 
 ```
 eval(code: "…", reset: true, description: "Start a clean interpreter")
 ```
 
-Verwirft den Interpreter und startet einen sauberen. Alles Geladene ist weg, und genau das ist der Sinn.
+Verwirft den Interpreter und startet einen sauberen. Alles Geladene ist weg.
 
 ## Wo der Kernel läuft
 
-In der **Kapsel** der Unterhaltung, wenn sie eine hat, sonst auf dem Host.
-
-Ein persistenter Interpreter, den ein Modell antreibt, das ein unvertrauenswürdiges Repo liest, ist genau der Fall, für den die Ausführung nur in der Kapsel da ist: Ein einmaliger `bash`-Aufruf endet wenigstens, ein Kernel ist eine Shell, die sich erinnert.
-
-Er bootet dafür **keine** Kapsel — dieselbe Regel, die einen Rig-Tab am automatischen Start hindert. Soll der Kernel gekapselt laufen, öffne zuerst die Shell der Unterhaltung. Siehe [Einem Agenten eine Testmaschine geben](/de-DE/handbuch/anleitungen/rigs-nutzen/).
+In einem laufenden Linux-Terminal-Rig der Unterhaltung, das nicht pushen kann, sonst in der Sandbox des Laufs auf dem Server. Es startet nie ein Rig, um dorthin zu gelangen. Siehe [Einem Agenten eine Maschine zum Testen geben](/de-DE/handbuch/anleitungen/rigs-nutzen/).
 
 ## Grenzen
 
-- **Eine Zelle gleichzeitig je Kernel.** Zwei Zellen, die in einem Interpreter gleichzeitig loslaufen, sind zwei Hälften zweier Programme, in einem Namespace ineinander verschachtelt.
-- **Die Ausgabe ist gedeckelt.** Eine Zelle in einer `print`-Schleife wird abgeschnitten, statt das Kontextfenster zu füllen.
-- **Vier Bilder je Zelle.** Eine Plot-Schleife kann je Iteration eine Figure ausgeben, und jedes Bild ist ein großer fester Kostenblock in der Anfrage, die es trägt.
-- **Der Kernel stirbt mit dem Lauf.** Einer, der nach dem Ende der Unterhaltung noch einen DataFrame hält, ist ein Leck.
+- Pro Kernel läuft jeweils eine Zelle.
+- Die Ausgabe ist begrenzt: Eine Zelle in einer Druckschleife behält ihren Anfang und ihr Ende.
+- Vier Bilder pro Zelle.
+- Der Kernel endet mit dem Lauf.
 
-## Verwandt
+## Verwandte Konzepte
 
-- [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/) – was „gekapselt“ hier heißt
-- [Einem Agenten eine Testmaschine geben](/de-DE/handbuch/anleitungen/rigs-nutzen/) – die Kapsel öffnen
-- [Eingebaute Agenten-Tools](/de-DE/handbuch/referenz/agenten-tools/) – die Argumente
+- [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/)
+- [Code-Modus](/de-DE/handbuch/konzepte/code-modus/)
+
+## Verwandte Anleitungen
+
+- [Einem Agenten eine Testmaschine geben](/de-DE/handbuch/anleitungen/rigs-nutzen/)
+- [Eingebaute Agenten-Tools](/de-DE/handbuch/referenz/agenten-tools/#eval--persistente-interpreter): die Argumente

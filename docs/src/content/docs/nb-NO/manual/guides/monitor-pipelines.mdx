@@ -2,139 +2,58 @@
 title: Overvåk pipeline-kjøringer
 description: Jobb deg gjennom kjøringskøen, les grafen og stegpanelet til en kjøring, og få et steg som har feilet eller står fast, i gang igjen.
 slug: nb-NO/handbok/slik-gjor-du/overvak-pipelines
-sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
+sourceHash: 5a075274547e61600db20798be85b15659850540
 ---
 
-Denne siden handler om alt som skjer etter at en kjøring har startet: å finne
-den, lese hva hvert steg gjorde, og få en kjøring som har feilet, i gang igjen.
-Vil du starte én, se
-[Kjør en pipeline manuelt](/nb-NO/handbok/slik-gjor-du/kjor-pipeline/).
+For å starte en kjøring, se [Kjør en pipeline manuelt](/nb-NO/handbok/slik-gjor-du/kjor-pipeline/).
 
 ## Finn en kjøring
 
-1. Klikk **Pipelines** i sidestolpen for arbeidsområdet. Skjermen er
-   arbeidsområdets kjøringskø — alle kjøringer, nyeste først.
-2. Bruk panelet til venstre til å filtrere. Det finnes nøyaktig tre filtre,
-   hvert med en løpende telling: **Alle**, **Kjører**, **Mislyktes**.
-3. Gå gjennom tabellen med <kbd>↑</kbd>/<kbd>↓</kbd> (eller <kbd>j</kbd>/<kbd>k</kbd>)
-   og trykk <kbd>Enter</kbd> for å åpne kjøringen som har fokus. Å klikke på en
-   rad gjør det samme.
+1. Klikk **Pipelines** i sidestolpen for arbeidsområdet. Der vises alle kjøringer i arbeidsområdet, nyeste først.
+2. Filtrer med **Alle**, **Kjører** eller **Mislyktes** i venstre kolonne.
+3. Gå gjennom tabellen med <kbd>↑</kbd>/<kbd>↓</kbd> (eller <kbd>j</kbd>/<kbd>k</kbd>) og trykk <kbd>Enter</kbd> for å åpne kjøringen som har fokus, eller klikk på en rad.
 
-Hver rad viser et symbol for hvordan kjøringen startet (avspilling for manuell;
-et filsymbol for en kodegraf-overvåking; ellers den automatiske utløseren).
-Verktøytipset oppgir navnet på utløseren — **Manuell**, **PR publisert**,
-**Filendring** og så videre — og, for en overvåkingskjøring, hvilke filer som
-ble endret. Deretter kommer pipeline-navnet, et statusmerke, den aktive
-varigheten (eller køposisjonen for en `queued` kjøring) og hvor lenge siden
-dette forsøket startet. Aktiv varighet utelater inaktive mellomrom der kjøringen
-ble stoppet og startet på nytt, så det er ikke den totale klokketiden.
+Hold musepekeren over et rads innledende symbol for å se hva som startet kjøringen. En kjøring i kø viser sin plass i køen i stedet for en varighet.
 
-Det finnes ingen filter for fullførte, suspenderte eller avbrutte kjøringer,
-ingen filter per mal, ingen tidsvindu og ingen kjøringshistorikk per mal. Å
-sammenligne kjøringer av én mal betyr å lete gjennom køen etter navnet dens.
+## Les kjøringen
 
-## Les detaljene for en kjøring
+Øverst på en kjørings side vises starttidspunktet, aktiv varighet, stegfremdriften («3 av 7 steg»), steget den feilet i og hvorfor, samt **Prøv på nytt** og **Slett**. Når en kjøring er forsøkt på nytt, lister klokkeknappen ved siden av dem opp forsøkene. Velg ett for å se kjøringen slik det forsøket etterlot den, og **Siste forsøk** for å komme tilbake.
 
-Siden til en kjøring har to deler stablet over hverandre.
+Nedenfor viser grafen status og varighet for hvert steg, og hva agentene har kostet så langt. Velg et steg for å åpne panelet:
 
-**Metastripen** viser starttidspunktet, aktiv varighet, stegframdrift («3 av 7 steg»), et sammendrag av feilen som navngir steget som feilet og hvorfor, og handlingene **Prøv på nytt** og **Slett**. Når en kjøring er forsøkt på nytt, lister klokkeknappen ved siden av dem forsøkene, nyeste først, hver med hvordan det endte, når det startet og hvor lenge det var aktivt. Velg et tidligere forsøk for å se siden slik det forsøket etterlot den: hvert steg viser utførelsen som hørte til forsøket, et steg som først ble nådd av et senere forsøk, tegnes ikke som kjørt, og kostnadene skjules. **Siste forsøk** går tilbake til kjøringen slik den er nå. Forsøk som ble gjort før denne oppføringen fantes, vises ikke i listen.
+- En **Error**-boks når steget feilet, eller **Hoppet over** med årsaken.
+- **Startet**, **Ferdig**, **Varighet** og, etter et nytt forsøk, **Tidligere forsøk**.
+- **Inndata** og **Utdata**. For et agentsteg er **Utdata** det agenten leverte med `submit_output`. For et bash-steg er det skriptets stdout.
+- **Agentaktivitet**: ett kort per agentkjøring, med status, kostnad og en levende transkripsjon av resonnementet, verktøykallene og svarene.
 
-**Graflerretet** tegner malen med den løpende statusen og varigheten til hver node. En node der steget har startet agenter, viser også hva de har kostet så langt, og tallet endrer seg mens steget kjører. Å velge en node åpner stegpanelet, som lister tidligere forsøk for et steg som er kjørt på nytt.
-
-### Statuser for kjøringer og steg
-
-| Status        | Betydning                                         |
-| ------------- | ------------------------------------------------- |
-| **Venter**    | Opprettet, ikke startet ennå                      |
-| **I kø**      | Sluppet inn, men holdt tilbake: taket for maksimalt antall parallelle kjøringer for denne malen er nådd; ingen stegrader ennå |
-| **Kjører**    | Utføres                                           |
-| **Suspendert** | Venter på noe eksternt — normalt, ikke fastlåst   |
-| **Fullført**  | Fullført uten feil                                |
-| **Mislyktes** | Avsluttet med en feil                             |
-| **Avbrutt**   | Stoppet av en bruker eller av systemet            |
-
-Steg har de samme statusene uten **I kø**, pluss **Hoppet over**, for en gren en
-ruter ikke tok (og dens nå uoppnåelige etterkommere).
-
-**Suspendert** er der et agentsteg tilbringer mesteparten av livet sitt: en
-utsendt agent eller en godkjenningsport holder steget til arbeidet lander. To
-sikkerhetsnett i motoren feiler hele kjøringen i stedet for å gjenoppta: et steg
-som har vært suspendert i mer enn 24 timer (`extras.awaitApproval` — kroppen
-`orchestration.awaitApproval` — er unntatt; `human.gate` er det ikke) og et
-ikke-idempotent steg som var i gang da serveren stoppet.
-
-Et **Pursue a goal**-steg er også unntatt fra sikkerhetsgrensen på 24 timer: det forblir suspendert mens målet arbeider, og siden lenker til målet. En hel kjøring kan også være **Suspendert** fordi orkestreringen har nådd kostnadstaket sitt; kjøringssiden viser da hva som er brukt av taket, og for den som ba om kjøringen, **Øk grensen**.
-
-## Inspiser et steg
-
-Velg en node på lerretet. Stegpanelet viser, i denne rekkefølgen:
-
-- En **Feil**-boks når steget feilet, eller en **Hoppet over**-boks med årsaken
-  når det ble hoppet over.
-- **Startet**, **Ferdig** og varighet.
-- **Gren** — grenindeksen, for parallelle grener.
-- **Vis samtale** — hopper til samtalen steget kjørte i. Pipeline-samtaler er
-  skjult i sidestolpen, så dette er den eneste veien inn.
-- **Inndata** og **Utdata**, som sammenleggbar JSON.
-- **Agentaktivitet** — én brikke per agentkjøring steget sendte ut, med status,
-  sammendrag, varighet og kostnad.
-
-For et agentsteg er **Utdata** den strukturerte nyttelasten agenten sendte inn
-med `submit_output`, ikke prosateksten dens. Resonneringssporet ligger i
-**Agentaktivitet** og i samtalen bak **Vis samtale**.
-
-For et bash-steg er **Utdata** den trimmede stdout-en skriptet skrev ved
-avslutningskode 0. En avslutningskode ulik null feiler steget, med halen av
-stderr som feilmelding.
+**Suspendert** er normalt: et agentsteg eller en godkjenningsport venter der til arbeidet er levert. Et steg som har vært suspendert i mer enn 24 timer, feiler kjøringen, unntatt en orkestreringsgodkjenning eller et **Pursue a goal**-steg, som lenker til målet sitt med **Åpne mål**. En kjøring som holdes ved grensen for orkestreringens kostnad, viser hva den har brukt. Personen den handler for kan trykke **Øk grensen**. Se [Pipeline-steg](/nb-NO/handbok/referanse/pipeline-steg/) for alle statusene et steg kan ha.
 
 ## Gjenopprett en kjøring som har feilet
 
-1. Les sammendraget av feilen på metastripen; det navngir steget som feilet.
-   **Feil**-boksen i stegpanelet har meldingen.
-2. Sjekk **Inndata** til steget — en manglende eller feilstavet tilstandsnøkkel
-   er den vanligste årsaken. Et prompt-agentsteg feiler umiddelbart og navngir de
-   uløste plassholderne; et bash-steg erstatter dem med tomme strenger og kjører
-   likevel, noe som vanligvis dukker opp ett steg senere.
-3. For et agentsteg: Åpne **Vis samtale** og les hva agenten faktisk gjorde.
-4. Trykk **Prøv på nytt** på metastripen. Steg som er fullført eller hoppet over, beholder utdataene sine; alt annet slettes og kjøres på nytt, og kjøringen får igjen statusen kjører. Varighetsklokken starter på nytt for dette forsøket, og forsøket du prøvde på nytt, blir værende i forsøksmenyen.
+1. Les feilen på kjøringens side og **Error**-boksen i steget.
+2. Sjekk **Inndata** til steget. Et feilstavet eller manglende tilstandsnøkkel er den vanligste årsaken: et promptsteg feiler og navngir de uløste plassholderne, mens et bash-steg kjører med dem tomme.
+3. For et agentsteg, les **Agentaktivitet**.
+4. Rett opp i pipeline ved behov, og trykk deretter **Prøv på nytt**. Fullførte og hoppede over steg beholder utdataene sine. Resten kjører på nytt.
 
-Vanlige årsaker det er verdt å sjekke først:
+**Prøv på nytt** vises bare for en kjøring som har feilet eller blitt avbrutt. Vanlige årsaker:
 
-- **Tidsavbrudd** — steget overskred **Tidsavbrudd (ms)**. Husk at feltet er i
-  millisekunder.
-- **Skriptfeil** — bash-kommandoen avsluttet med en kode ulik null, eller `bash`
-  finnes ikke i `PATH` på serververten.
-- **Skjemavalidering** — nyttelasten fra agentens `submit_output` oppfylte ikke
-  utdataskjemaet til steget.
-- **Uløst plassholder** — en `{{key}}` som et prompt-agentsteg refererte til, ble
-  aldri skrevet oppstrøms. Feilen navngir hver uløste nøkkel.
-- **Uregistrert kropp** — et steg der kroppsnøkkelen ikke er registrert, gir en
-  advarsel ved innlasting av malen og kjører deretter rett og slett aldri.
+- **Tidsavbrudd**: steget overskred **Tidsavbrudd (ms)**, som er i millisekunder.
+- **Skriptfeil**: bash-kommandoen avsluttet med en kode ulik null, eller `bash` finnes ikke i `PATH` på serveren.
+- **Skjemavalidering**: utdataene til agenten samsvarte ikke med steget sitt **Utdataskjema (JSON)**.
+- **Ingen plass**: et agentsteg hadde ingen område å arbeide i. Legg til en node **Open conversation** før det.
 
-:::caution[Nytt forsøk virker bare på en kjøring som har feilet eller er avbrutt]
-**Prøv på nytt**-knappen vises bare når kjøringen er `failed` eller `cancelled`.
-Motoren returnerer umiddelbart for alle andre statuser.
-:::
+## Stopp en kjøring
 
-## Stopp et steg som står fast
-
-Velg steget som kjører, og trykk **Avslutt kjørende** i toppteksten til
-stegpanelet. Dette avslutter prosessen til steget, merker steget som mislykket og
-feiler dermed hele kjøringen — hver åpne søskengren lukkes sammen med den.
-
-Det finnes ingen kontroll for å avbryte kjøringen på denne skjermen.
-`pipeline.cancel` finnes som en RPC-operasjon, og motoren implementerer den, men
-ingenting i pipeline-grensesnittet kaller den; **Avslutt kjørende** på et steg,
-eller **Slett** på kjøringen, er de eneste stopphandlingene som finnes.
+Det finnes ingen avbrytknapp. Velg det kjørende steget og trykk **Avslutt kjørende** i panelet: steget feiler, og det gjør kjøringen også. **Slett** fjerner kjøringen.
 
 ## Følg med på kostnadene
 
-Kostnaden rapporteres per steg, på stegets node i grafen og på hver brikke under **Agentaktivitet**. Kostnaden for et steg dekker alle forsøk på steget. Det finnes ingen total for kjøringen på detaljsiden og ingen kostnadskolonne i kjøringskøen, så å sammenligne kostnaden for to kjøringer betyr å summere stegene deres.
+Hvert steg i grafen viser kostnaden sin, inkludert nye forsøk, og hvert **Agentaktivitet**-kort viser kjøringens kostnad. Kjøringstabellen har ingen kostnadskolonne.
 
 ## Relaterte guider
 
 - [Kjør en pipeline manuelt](/nb-NO/handbok/slik-gjor-du/kjor-pipeline/)
-- [Opprett en pipeline-mal](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/)
+- [Opprett en pipeline](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/)
 - [Administrer kostnader](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/)
 - [Pipeline-stegtyper](/nb-NO/handbok/referanse/pipeline-steg/)
 

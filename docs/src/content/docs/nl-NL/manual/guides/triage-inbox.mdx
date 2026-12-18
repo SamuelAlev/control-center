@@ -2,13 +2,10 @@
 title: Je postvak in triëren
 description: Werk het uniforme postvak af — ruim op wat je blokkeert, beoordeel wat op je wacht en volg je eigen PR's.
 slug: nl-NL/handleiding/gidsen/postvak-in-trieren
-sourceHash: 78a60272d46bc865d25bd7bc98796a89978e3e7c
+sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
 ---
 
-Deze gids laat zien hoe je het postvak afwerkt: het enige oppervlak dat alles
-verzamelt wat jou blokkeert of expliciet om jou vraagt — openstaande
-agentgoedkeuringen, mislukte ticketsynchronisaties en elke pull request waarbij
-je als reviewer of auteur betrokken bent.
+Het postvak verzamelt alles dat je blokkeert of uitdrukkelijk om jou vraagt: openstaande agentgoedkeuringen, mislukte ticketsynchronisaties, doelen en voorstellen die op een besluit wachten, en elke pull request waarbij je als reviewer of auteur betrokken bent.
 
 ## Het postvak openen
 
@@ -16,53 +13,12 @@ je als reviewer of auteur betrokken bent.
    agentgoedkeuringen, mislukte synchronisaties en open PR's die op jouw review
    wachten.
 2. Of druk op <kbd>⌘K</kbd> en voer het navigatiecommando **Postvak in** uit.
-3. Of maak rechtstreeks een deep link naar `/workspaces/<workspace-id>/inbox`.
 
-De vermelding in de sidebar toont altijd de live telling, zodat je ziet hoe
-triagewerk zich opstapelt zonder de pagina te openen.
+## Het postvak lezen
 
-## Ernst in één oogopslag aflezen
+De vastgezette strook **Vraagt je aandacht** staat boven de pull requests, het meest urgent eerst, dan het langst wachtend. Daaronder zijn de pull requests gegroepeerd naar wat er daarna gebeurt: **Wacht op jouw review**, **Terug naar jou**, **Goedgekeurd**, **Concepten**, **Wacht op reviewers**, **Bezig met mergen en recent gemerged** en **Wacht op de auteur**. De bovenste secties zijn wat _jou_ vraagt; de rest is waar _jouw_ pull requests staan. **Wacht op jouw review** bevat ook pull requests die nog een team vragen waarvan jij lid bent.
 
-Scan van boven naar beneden; het postvak is al op urgentie geordend:
-
-1. De vastgezette strook **Vraagt je aandacht** staat boven de PR-secties. Elke
-   kaart draagt een ernstchip. Geregistreerde bronnen (een agent die vastzit op
-   een bevestigingsprompt, een ticketsynchronisatie waarvan de
-   leveranciersspiegel verouderd is) geven **Geblokkeerd** af.
-2. Binnen de strook komt de hoogste ernst eerst; bij een gelijke stand gaat het
-   item dat het langst wacht voor.
-3. Onder de strook worden PR's gegroepeerd in vaste secties van de
-   review-levenscyclus — **Wacht op jouw review**, **Terug naar jou**,
-   **Goedgekeurd**, **Concepten**, **Wacht op reviewers**, **Bezig met mergen en
-   recent gemerged**, **Wacht op de auteur**. De bovenste secties zijn wat _jou_
-   nodig heeft; de rest laat zien waar _jouw_ PR's staan. **Wacht op jouw
-   review** bevat ook PR's die nog om een team vragen waar je deel van uitmaakt,
-   op forges die dat ondersteunen (GitHub laat het team vallen zodra een
-   teamgenoot een review indient).
-
-Een item belandt alleen in het postvak wanneer het iets blokkeert of jou
-expliciet opvraagt. Een lege strook plus een lege sectielijst toont alleen
-**Je bent helemaal bij** wanneer die leegte betrouwbaar is.
-
-## Één postvak, elke forge
-
-Als de werkruimte repo's op meer dan één codehost heeft, voegt het postvak ze
-samen tot één stroom — een GitHub-pull request en een Bitbucket-pull request
-staan in dezelfde sectie, geordend op tijd in plaats van gegroepeerd per
-leverancier. De meta `repo #number` in de rij is wat ze onderscheidt.
-
-Of iets van jou is, wordt **per forge** bepaald, want je bent op elke forge een
-ander account. Een pull request geldt alleen als van jou, of als een verzoek om
-jouw review, wanneer hij overeenkomt met je identiteit op de forge waar die repo
-daadwerkelijk staat.
-
-Een forge die platligt of niet verbonden is, draagt niets bij en laat de rest van
-het postvak intact — één kapotte verbinding maakt nooit de hele lijst leeg. De
-lege toestand noemt een voorbehoud in plaats van **Je bent helemaal bij** wanneer
-elke forge-login nog niet is bepaald (**Kon je GitHub-account niet bevestigen** —
-de tekst noemt nog steeds GitHub), wanneer githubstatus.com een incident meldt,
-of wanneer een installatie van de GitHub App die gekoppelde repo's dekt, is
-opgeschort.
+Pull requests van elke forge in de werkruimte staan in dezelfde secties. Een forge die niet bereikbaar is of niet is verbonden, laat de rest intact; zie [Een codehost verbinden](/nl-NL/handleiding/gidsen/codehost-verbinden/#gemengde-werkruimtes). **Je bent helemaal bij** verschijnt alleen wanneer het postvak zijn leegte kan vertrouwen. Anders zegt het waarom het mis kan zijn, bijvoorbeeld **Kon je GitHub-account niet bevestigen** of **GitHub is mogelijk offline**.
 
 ## De aandachtstrook wegwerken
 
@@ -72,31 +28,10 @@ Elke kaart in de strook heeft één vervolgactie:
    je komt uit in de ruimte van die agent met zijn openstaande bevestiging. Keur
    daar goed of wijs af (zie
    [Chatten met een agent](/nl-NL/handleiding/gidsen/chatten-met-agent/)).
-2. Als een kaart **Synchronisatie mislukt** zegt voor een leverancier, klik dan
-   op **Openen** — je komt uit op **Instellingen → Werkruimte → Integraties**,
-   waarvan de kaart **Synchronisatiestatus** de laatste synchronisatie van elke
-   verbinding toont, plus de reeks opeenvolgende fouten en de laatste uitkomst.
-   Alleen de laatste fout per leverancier verschijnt in het postvak, dus een
-   herstelde synchronisatie wist de kaart.
-3. Als een kaart **Doel wacht op review** of **Doel heeft jou nodig** zegt, klik op **Beoordelen** — je komt op de pagina van het doel, waar je het goedkeurt, hervat of beantwoordt waar het op wacht. Hervatten is voor de persoon die het doel is gestart. Een door een pipeline gestart doel goedkeuren is voor de persoon die die run is gestart (zie [Een doel nastreven](/nl-NL/handleiding/gidsen/doel-nastreven/)). Alleen doelen waarop je kunt handelen worden getoond: een doel dat op review wacht, of een doel dat je zelf hebt gestart en dat een persoon nodig heeft.
+2. Als een kaart **Synchronisatie mislukt** zegt voor een leverancier, klik dan op **Open** — je komt op **Instellingen → Werkruimte → Integraties**, waarvan de kaart **Synchronisatiestatus** de laatste synchronisatie van elke verbinding toont en **Nu synchroniseren** aanbiedt.
+3. Als een kaart **Doel wacht op review** of **Doel heeft jou nodig** zegt, klik dan op **Review** — je komt op de pagina van het doel, waar je het goedkeurt, hervat of beantwoordt waar het op wacht (zie [Een doel nastreven](/nl-NL/handleiding/gidsen/doel-nastreven/)). Alleen doelen waarop je kunt handelen worden getoond.
 4. Als een kaart **Verbetering voorgesteld** zegt, klik op **Beoordelen** — je komt op het voorstel, waar je het accepteert of afwijst.
 3. Kaarten verdwijnen vanzelf zodra de onderliggende toestand is opgelost (de agent heeft antwoord gekregen, de synchronisatie herstelt, het doel gaat verder, het voorstel is beslist) — er is niets om handmatig weg te klikken.
-
-:::note[Dit zijn bevestigingen per beurt, geen governance-goedkeuringen]
-Een kaart voor een “agentgoedkeuring” is een draaiende agent die even pauzeert om
-toestemming te vragen voor één actie, in zijn eigen gesprek. Dat is iets anders
-dan het governance-record `Approval` dat agenten met de MCP-tools voor
-goedkeuringen aanmaken — die hebben nergens in de app een scherm voor mensen en
-verschijnen hier nooit.
-:::
-
-:::caution[Synchronisatiestatus is alleen-lezen]
-De kaart rapporteert over verbindingen voor ticketsynchronisatie; afgezien van een
-knop **Nu synchroniseren** kan hij er geen aanmaken, bewerken of opnieuw
-verbinden, en er is geen ander scherm dat dat wel kan. Zonder geconfigureerde
-verbinding staat er simpelweg “Nog geen synchronisatieverbindingen”, wat een
-verse werkruimte toont.
-:::
 
 ## Filteren op wat blokkeert
 
@@ -107,15 +42,7 @@ verse werkruimte toont.
    het menu tonen op hoeveel postvakitems elke optie past.
 3. Actieve filters verschijnen als chips in de balk boven de lijst; klik op de ✕
    van een chip om dat criterium te laten vallen.
-4. Gebruik de linkerrail om tussen secties te springen — elke vermelding toont
-   zijn live telling en de markering volgt je scrollpositie. Klik op een
-   sectiekop om secties die je niet trieert in te klappen (bijvoorbeeld
-   **Concepten** terwijl je reviews wegwerkt).
-5. Klik op een kolomkop (titel, wijzigingen of bijgewerkt) om elke sectie te
-   sorteren; klik nogmaals op de actieve kolom om de richting om te draaien. De
-   knop voor weergaveopties regelt de zichtbaarheid van concepten, het venster
-   voor recent gemerged, rij-eigenschappen, ordening en groepering (alleen
-   groeperen op auteur verandert de indeling van het postvak).
+4. Gebruik de linkerrail om tussen secties te springen, en klik op een sectiekop om een sectie in te klappen die je niet afhandelt (bijvoorbeeld **Concepten** terwijl je reviews wegwerkt).
 
 Filters hier staan los van de PR-wachtrij — het postvak verfijnen verandert nooit
 de filters van de wachtrij en andersom.
@@ -129,44 +56,9 @@ de filters van de wachtrij en andersom.
 3. Staat de PR in **Terug naar jou** (wijzigingen gevraagd of CI mislukt), push
    dan fixes vanaf je checkout of geef de follow-up aan een agent.
 4. Staat de PR in **Goedgekeurd**, merge hem dan vanaf de detailpagina.
-5. Wil je een review liever delegeren dan zelf doen, zie
-   [Reviewer-agenten starten](/nl-NL/handleiding/gidsen/reviewers-starten/) en
-   [de levenscyclus van agent-dispatch](/nl-NL/handleiding/concepten/dispatch-levenscyclus/).
+5. Wil je een review liever delegeren dan zelf doen, zie [Reviewer-agenten starten](/nl-NL/handleiding/gidsen/reviewers-starten/).
 
-Zodra de onderliggende toestand verandert (je review komt binnen, de PR wordt
-gemerged), zet de classificator de PR automatisch in zijn nieuwe sectie.
-
-## Een verkeerde actie ongedaan maken
-
-1. Druk op <kbd>⌘Z</kbd> om de laatste actie ongedaan te maken, op
-   <kbd>⌘⇧Z</kbd> om hem opnieuw uit te voeren.
-2. Als een tekstveld focus heeft, bewerkt ⌘Z in plaats daarvan de tekst in het
-   veld — klik eerst buiten het veld om een actie op appniveau ongedaan te maken.
-
-## Sneltoetsen ter plekke opzoeken
-
-Druk op <kbd>?</kbd> (zonder dat een tekstveld focus heeft) om het
-sneltoetsenoverzicht te openen. Het somt elke binding op die actief is op de
-huidige route, inclusief de filtersneltoets <kbd>f</kbd> van het postvak. De
-volledige kaart staat in de
-[referentiegids voor sneltoetsen](/nl-NL/handleiding/referentie/sneltoetsen/).
-
-## Het aansturen vanuit het commandopalet
-
-1. Druk waar dan ook op <kbd>⌘K</kbd> om het commandopalet te openen.
-2. Typ **Postvak in** om naar de pagina te springen, of typ een PR-titel — het
-   palet toont overeenkomende pull requests en opent degene die je kiest.
-3. Voer, terwijl het postvak open is, **Link naar deze pagina kopiëren** uit om
-   die URL te kopiëren voor het delen. Het commando kopieert de huidige route,
-   dus het is alleen de postvak-URL wanneer je op deze pagina bent.
-
-## Verversen op verzoek
-
-Het postvak werkt live bij, maar als je vermoedt dat de gegevens verouderd zijn,
-klik dan op de verversknop in de werkbalk — die forceert onmiddellijk een
-doorloop aan de serverkant over elke verbonden forge en haalt de overlays voor
-gemergede en gereviewde items opnieuw op. Het pictogram draait tot elke fetch is
-afgerond.
+Het postvak werkt live bij. Als je vermoedt dat gegevens verouderd zijn, klik dan op de verversknop in de werkbalk om nu elke verbonden forge te controleren.
 
 ## Gerelateerde gidsen
 

@@ -1292,24 +1292,6 @@ abstract class AppLocalizations {
   /// **'Source:'**
   String get guardrailProbeSource;
 
-  /// No description provided for @guardrailAdapterMatrix.
-  ///
-  /// In en, this message translates to:
-  /// **'Where rules are enforced'**
-  String get guardrailAdapterMatrix;
-
-  /// No description provided for @guardrailAdapterMatrixDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Honest reference: where each effect is actually caught, per agent runner. This documents reality, not a guarantee — effects a runner performs out of band can\'t be intercepted.'**
-  String get guardrailAdapterMatrixDescription;
-
-  /// No description provided for @guardrailEffectColumn.
-  ///
-  /// In en, this message translates to:
-  /// **'Effect'**
-  String get guardrailEffectColumn;
-
   /// No description provided for @guardrailAdapterHarness.
   ///
   /// In en, this message translates to:
@@ -1321,54 +1303,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Claude CLI'**
   String get guardrailAdapterClaudeCli;
-
-  /// No description provided for @guardrailAdapterMcpHttp.
-  ///
-  /// In en, this message translates to:
-  /// **'MCP (HTTP)'**
-  String get guardrailAdapterMcpHttp;
-
-  /// No description provided for @guardrailAdapterSandbox.
-  ///
-  /// In en, this message translates to:
-  /// **'Sandbox floor'**
-  String get guardrailAdapterSandbox;
-
-  /// No description provided for @guardrailEnforcementPolicyGate.
-  ///
-  /// In en, this message translates to:
-  /// **'Policy gate'**
-  String get guardrailEnforcementPolicyGate;
-
-  /// No description provided for @guardrailEnforcementSandbox.
-  ///
-  /// In en, this message translates to:
-  /// **'Sandbox only'**
-  String get guardrailEnforcementSandbox;
-
-  /// No description provided for @guardrailEnforcementNone.
-  ///
-  /// In en, this message translates to:
-  /// **'Not enforceable'**
-  String get guardrailEnforcementNone;
-
-  /// No description provided for @guardrailEnforcementPolicyGateHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The permission decision is checked before the effect runs and can block it.'**
-  String get guardrailEnforcementPolicyGateHelp;
-
-  /// No description provided for @guardrailEnforcementSandboxHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Only the sandbox constrains it; the permission rule isn\'t consulted.'**
-  String get guardrailEnforcementSandboxHelp;
-
-  /// No description provided for @guardrailEnforcementNoneHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The decision is advisory only — it can\'t be intercepted here.'**
-  String get guardrailEnforcementNoneHelp;
 
   /// No description provided for @obsStatCost.
   ///
@@ -3287,8 +3221,8 @@ abstract class AppLocalizations {
   /// Confirmation body when deleting a pipeline run
   ///
   /// In en, this message translates to:
-  /// **'Delete this run of \"{template}\"? This cannot be undone.'**
-  String deletePipelineRunConfirm(String template);
+  /// **'Delete this run of \"{pipeline}\"? This cannot be undone.'**
+  String deletePipelineRunConfirm(String pipeline);
 
   /// Error shown when deleting a pipeline run fails
   ///
@@ -3349,12 +3283,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} symbols indexed'**
   String indexedSymbolsCount(int count);
-
-  /// No description provided for @nodeConfigAdvanced.
-  ///
-  /// In en, this message translates to:
-  /// **'Advanced'**
-  String get nodeConfigAdvanced;
 
   /// No description provided for @nodeConfigReducer.
   ///
@@ -3643,12 +3571,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'pipeline'**
   String get activityTargetPipeline;
-
-  /// No description provided for @activityTargetTemplate.
-  ///
-  /// In en, this message translates to:
-  /// **'template'**
-  String get activityTargetTemplate;
 
   /// No description provided for @activityTargetProvider.
   ///
@@ -7400,6 +7322,15 @@ abstract class AppLocalizations {
   /// **'Your thread in {location} was resolved.'**
   String notificationPrThreadResolvedBody(String location);
 
+  /// No description provided for @notificationPrThreadResolvedBodyInPr.
+  ///
+  /// In en, this message translates to:
+  /// **'Your thread in {location} on {pullRequest} was resolved.'**
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  );
+
   /// No description provided for @notificationGroupAgents.
   ///
   /// In en, this message translates to:
@@ -7645,12 +7576,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open in'**
   String get prMenuOpenIn;
-
-  /// Pull request menu, Open in submenu: heading above the installed editors
-  ///
-  /// In en, this message translates to:
-  /// **'Editors'**
-  String get prMenuEditors;
 
   /// Pull request menu, Copy submenu: copies a prompt asking an agent to review this pull request
   ///
@@ -9650,11 +9575,11 @@ abstract class AppLocalizations {
   /// **'Chime'**
   String get notificationSoundChime;
 
-  /// Pop notification sound option
+  /// Soft ping notification sound option
   ///
   /// In en, this message translates to:
-  /// **'Pop'**
-  String get notificationSoundPop;
+  /// **'Soft ping'**
+  String get notificationSoundSoftPing;
 
   /// Ding notification sound option
   ///
@@ -9662,23 +9587,29 @@ abstract class AppLocalizations {
   /// **'Ding'**
   String get notificationSoundDing;
 
-  /// Whoosh notification sound option
+  /// Bell notification sound option
   ///
   /// In en, this message translates to:
-  /// **'Whoosh'**
-  String get notificationSoundWhoosh;
+  /// **'Bell'**
+  String get notificationSoundBell;
 
-  /// Migros soft notification sound option
+  /// Desk bell notification sound option
   ///
   /// In en, this message translates to:
-  /// **'Migros (soft)'**
-  String get notificationSoundMigrosSoft;
+  /// **'Desk bell'**
+  String get notificationSoundDeskBell;
 
-  /// Migros hard notification sound option
+  /// Message landed notification sound option
   ///
   /// In en, this message translates to:
-  /// **'Migros (hard)'**
-  String get notificationSoundMigrosHard;
+  /// **'Message landed'**
+  String get notificationSoundMessageLanded;
+
+  /// Migros notification sound option
+  ///
+  /// In en, this message translates to:
+  /// **'Migros'**
+  String get notificationSoundMigros;
 
   /// SBB notification sound option
   ///
@@ -10130,29 +10061,11 @@ abstract class AppLocalizations {
   /// **'Enable a pipeline and turn on manual run in its editor to launch it here.'**
   String get pipelineRunEmptyHint;
 
-  /// Button on the run launcher empty state that opens pipeline template settings
+  /// Button on the run launcher empty state that opens pipeline settings
   ///
   /// In en, this message translates to:
   /// **'Manage pipelines'**
-  String get pipelineRunManageTemplates;
-
-  /// Title of the manual-run settings dialog and its editor button
-  ///
-  /// In en, this message translates to:
-  /// **'Manual run'**
-  String get pipelineRunSettingsTitle;
-
-  /// Toggle label: whether the template can be started from the run page
-  ///
-  /// In en, this message translates to:
-  /// **'Allow manual run'**
-  String get pipelineRunSettingsAllow;
-
-  /// Help text under the allow-manual-run toggle
-  ///
-  /// In en, this message translates to:
-  /// **'Show this pipeline on the run page so it can be started by hand.'**
-  String get pipelineRunSettingsAllowHelp;
+  String get pipelineRunManagePipelines;
 
   /// Section heading for the concurrency settings in run settings
   ///
@@ -10160,7 +10073,7 @@ abstract class AppLocalizations {
   /// **'Concurrency'**
   String get pipelineRunSettingsConcurrencyTitle;
 
-  /// Label for the maximum number of runs of a template that may execute at once
+  /// Label for the maximum number of runs of a pipeline that may execute at once
   ///
   /// In en, this message translates to:
   /// **'Max parallel runs'**
@@ -10196,7 +10109,7 @@ abstract class AppLocalizations {
   /// **'Add input'**
   String get pipelineRunSettingsAddInput;
 
-  /// Shown when a template has no declared inputs in run settings
+  /// Shown when a pipeline has no declared inputs in run settings
   ///
   /// In en, this message translates to:
   /// **'No inputs yet.'**
@@ -10296,13 +10209,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'No pipeline runs yet'**
-  String get pipelinesEmpty;
+  String get pipelineRunsEmpty;
 
   /// Hint text in the empty pipelines state
   ///
   /// In en, this message translates to:
   /// **'Click \'Run pipeline\' to start one.'**
-  String get pipelinesEmptyHint;
+  String get pipelineRunsEmptyHint;
 
   /// Placeholder when a pipeline run has no steps
   ///
@@ -10334,7 +10247,7 @@ abstract class AppLocalizations {
   /// **'Pending'**
   String get pipelineStatusPending;
 
-  /// Pipeline status: queued behind the template concurrency cap
+  /// Pipeline status: queued behind the pipeline concurrency cap
   ///
   /// In en, this message translates to:
   /// **'Queued'**
@@ -10772,59 +10685,95 @@ abstract class AppLocalizations {
   /// **'Has a leader'**
   String get teamHasLeaderTooltip;
 
-  /// Sidebar entry for the pipeline templates settings screen
+  /// Sidebar entry for the pipelines settings screen
   ///
   /// In en, this message translates to:
-  /// **'Pipeline templates'**
-  String get pipelineTemplatesNav;
+  /// **'Pipelines'**
+  String get pipelinesNav;
 
-  /// Title of the pipeline templates settings screen
+  /// Title of the pipelines settings screen
   ///
   /// In en, this message translates to:
-  /// **'Pipeline templates'**
-  String get pipelineTemplatesTitle;
+  /// **'Pipelines'**
+  String get pipelinesTitle;
 
-  /// Subtitle of the pipeline templates settings screen
+  /// Subtitle of the pipelines settings screen
   ///
   /// In en, this message translates to:
   /// **'Drag-and-drop editor for the pipelines that orchestrate your agents.'**
-  String get pipelineTemplatesSubtitle;
+  String get pipelinesSubtitle;
 
-  /// Button label to create a new pipeline template
+  /// Button label to create a new pipeline
   ///
   /// In en, this message translates to:
-  /// **'New template'**
-  String get pipelineTemplatesNew;
+  /// **'New pipeline'**
+  String get pipelinesNew;
 
-  /// Empty state for the pipeline templates list
+  /// Empty state for the pipelines list
   ///
   /// In en, this message translates to:
-  /// **'No pipeline templates yet. Create one to get started.'**
-  String get pipelineTemplatesEmpty;
+  /// **'No pipelines yet. Create one to get started.'**
+  String get pipelinesEmpty;
 
-  /// Badge shown next to built-in templates
+  /// Badge shown next to built-in pipelines
   ///
   /// In en, this message translates to:
   /// **'Built-in'**
-  String get pipelineTemplateBuiltInBadge;
+  String get pipelineBuiltInBadge;
 
-  /// Confirmation dialog title for deleting a template
+  /// Menu item and button that copies a pipeline into a new, editable one
   ///
   /// In en, this message translates to:
-  /// **'Delete template?'**
-  String get pipelineTemplateDeleteConfirmTitle;
+  /// **'Duplicate'**
+  String get pipelineDuplicate;
 
-  /// Confirmation dialog body for deleting a template
+  /// Name given to the copy of a duplicated pipeline
   ///
   /// In en, this message translates to:
-  /// **'Delete pipeline template {name}? This cannot be undone.'**
-  String pipelineTemplateDeleteConfirmBody(String name);
+  /// **'{name} (copy)'**
+  String pipelineCopyName(String name);
+
+  /// Accessible name of the three-dots menu on a pipeline row
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get pipelineMoreActions;
+
+  /// Notice above a built-in pipeline, which can be switched on or off but not edited
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in pipelines are read-only. Duplicate this one to make changes.'**
+  String get pipelineReadOnlyNotice;
+
+  /// Tooltip on the switch of a built-in pipeline that cannot be switched off
+  ///
+  /// In en, this message translates to:
+  /// **'Always on. Other features depend on this pipeline.'**
+  String get pipelineAlwaysOn;
+
+  /// Label of the picker that chooses which of a pipeline's triggers to show
+  ///
+  /// In en, this message translates to:
+  /// **'Trigger'**
+  String get pipelineTriggerLabel;
+
+  /// Confirmation dialog title for deleting a pipeline
+  ///
+  /// In en, this message translates to:
+  /// **'Delete pipeline?'**
+  String get pipelineDeleteConfirmTitle;
+
+  /// Confirmation dialog body for deleting a pipeline
+  ///
+  /// In en, this message translates to:
+  /// **'Delete pipeline {name}? This cannot be undone.'**
+  String pipelineDeleteConfirmBody(String name);
 
   /// Subtitle of the editor screen
   ///
   /// In en, this message translates to:
   /// **'Drag node types from the sidebar onto the canvas, then wire them together.'**
-  String get pipelineTemplateEditorSubtitle;
+  String get pipelineEditorSubtitle;
 
   /// Indicator that the editor has unsaved changes
   ///
@@ -10886,7 +10835,7 @@ abstract class AppLocalizations {
   /// **'Drag to connect'**
   String get pipelineDragToConnect;
 
-  /// Default name given to a newly created pipeline template
+  /// Default name given to a newly created pipeline
   ///
   /// In en, this message translates to:
   /// **'New pipeline'**
@@ -10904,7 +10853,7 @@ abstract class AppLocalizations {
   /// **'Webhook'**
   String get triggerEventWebhook;
 
-  /// Placeholder tile shown on the pipeline editor canvas when the template has no triggers yet
+  /// Placeholder tile shown on the pipeline editor canvas when the pipeline has no triggers yet
   ///
   /// In en, this message translates to:
   /// **'Add a trigger'**
@@ -10922,17 +10871,221 @@ abstract class AppLocalizations {
   /// **'Node config'**
   String get nodeConfigTitle;
 
-  /// Form label for the node kind dropdown
-  ///
-  /// In en, this message translates to:
-  /// **'Kind'**
-  String get nodeConfigKind;
-
   /// Form label for the node display label
   ///
   /// In en, this message translates to:
   /// **'Label'**
   String get nodeConfigLabel;
+
+  /// No description provided for @nodeSectionSubPipeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-pipeline'**
+  String get nodeSectionSubPipeline;
+
+  /// No description provided for @nodeConfigCallPipeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Pipeline to run'**
+  String get nodeConfigCallPipeline;
+
+  /// No description provided for @nodeConfigCallPipelineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a pipeline…'**
+  String get nodeConfigCallPipelineHint;
+
+  /// No description provided for @nodeConfigCallPipelineMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This step needs a pipeline to run.'**
+  String get nodeConfigCallPipelineMissing;
+
+  /// No description provided for @nodeConfigCallNoPipeline.
+  ///
+  /// In en, this message translates to:
+  /// **'No pipeline picked'**
+  String get nodeConfigCallNoPipeline;
+
+  /// No description provided for @nodeConfigCallInputsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What the pipeline starts with. Write a value, or a placeholder in double braces to pass one from this run. A placeholder on its own passes the value unchanged, so a list stays a list. These win over input keys of the same name.'**
+  String get nodeConfigCallInputsHelp;
+
+  /// No description provided for @nodeConfigCallInputName.
+  ///
+  /// In en, this message translates to:
+  /// **'Input name'**
+  String get nodeConfigCallInputName;
+
+  /// No description provided for @nodeConfigCallInputValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get nodeConfigCallInputValue;
+
+  /// Accordion section title in the pipeline node settings panel: the agent that runs the node and the prompt it gets
+  ///
+  /// In en, this message translates to:
+  /// **'Agent and prompt'**
+  String get nodeSectionTask;
+
+  /// Accordion section title in the pipeline node settings panel for a goal node: its spending budget, limits and completion contract
+  ///
+  /// In en, this message translates to:
+  /// **'Budget and contract'**
+  String get nodeSectionGoal;
+
+  /// Accordion section title in the pipeline node settings panel: the state keys the node reads and the key it writes
+  ///
+  /// In en, this message translates to:
+  /// **'Inputs and output'**
+  String get nodeSectionData;
+
+  /// Accordion section title in the pipeline node settings panel: what makes this node start (which incoming steps, which router branch)
+  ///
+  /// In en, this message translates to:
+  /// **'When it runs'**
+  String get nodeSectionFlow;
+
+  /// Accordion section title in the pipeline node settings panel: time limit, retry attempts and whether the pipeline continues after a failure
+  ///
+  /// In en, this message translates to:
+  /// **'Timeout and retries'**
+  String get nodeSectionFailure;
+
+  /// Accordion section title in the pipeline node settings panel: how the node's output is merged into state and the schema it must satisfy
+  ///
+  /// In en, this message translates to:
+  /// **'Output rules'**
+  String get nodeSectionOutputRules;
+
+  /// Accordion section title in the pipeline node settings panel for the node that deletes old backups: how long backups are kept
+  ///
+  /// In en, this message translates to:
+  /// **'Retention'**
+  String get nodeSectionRetention;
+
+  /// Accordion section title (a noun) in the pipeline trigger settings panel: conditions that narrow which events start the pipeline
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get nodeSectionFilter;
+
+  /// Accordion section title in the settings panel of a schedule trigger: when and how often the pipeline starts
+  ///
+  /// In en, this message translates to:
+  /// **'Timing'**
+  String get triggerSectionTiming;
+
+  /// Accordion section title in the settings panel of a webhook trigger: the URL path external systems call to start the pipeline
+  ///
+  /// In en, this message translates to:
+  /// **'Endpoint'**
+  String get triggerSectionEndpoint;
+
+  /// Shown beside a collapsed section title: how many settings inside have a value. 'set' is a past participle (configured), not a collection
+  ///
+  /// In en, this message translates to:
+  /// **'{count} set'**
+  String nodeSectionSetCount(int count);
+
+  /// Label of a dropdown choosing when a pipeline node starts; its options complete the sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Start when'**
+  String get nodeConfigStartWhen;
+
+  /// Dropdown option completing 'Start when': the node starts each time any one of the steps connected into it finishes
+  ///
+  /// In en, this message translates to:
+  /// **'Any incoming step finishes'**
+  String get nodeConfigStartWhenAny;
+
+  /// Dropdown option completing 'Start when': the node waits until all steps connected into it have finished
+  ///
+  /// In en, this message translates to:
+  /// **'Every incoming step has finished'**
+  String get nodeConfigStartWhenAll;
+
+  /// Dropdown option in the pipeline node settings panel's Space field: the space that another node of this pipeline (named by its label) opens for the run
+  ///
+  /// In en, this message translates to:
+  /// **'Opened by {node}'**
+  String nodeConfigRoomFromNode(String node);
+
+  /// Placeholder of the Space dropdown in the pipeline node settings panel
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a space…'**
+  String get nodeConfigRoomHint;
+
+  /// Help text under the Space dropdown in the pipeline node settings panel. 'Open conversation' is the name of a node type
+  ///
+  /// In en, this message translates to:
+  /// **'Where this node\'s agents work: the space an Open conversation node opens for the run, or an existing space.'**
+  String get nodeConfigRoomHelp;
+
+  /// Error under the Space dropdown in the pipeline node settings panel when no space is chosen. 'Open conversation' is the name of a node type
+  ///
+  /// In en, this message translates to:
+  /// **'This node needs a space. Add an Open conversation node before it, or pick an existing space.'**
+  String get nodeConfigRoomMissing;
+
+  /// Accordion section title in the pipeline node settings panel of the node that sends a notification
+  ///
+  /// In en, this message translates to:
+  /// **'Notification'**
+  String get nodeSectionNotification;
+
+  /// Field label: the headline of the notification a pipeline node sends
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get nodeConfigNotifyTitle;
+
+  /// Placeholder showing the default headline of the notification a pipeline node sends
+  ///
+  /// In en, this message translates to:
+  /// **'Pipeline complete'**
+  String get nodeConfigNotifyTitleHint;
+
+  /// Field label: the body text of the notification a pipeline node sends
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get nodeConfigNotifyMessage;
+
+  /// Accordion section title (a noun) in the pipeline node settings panel of the node that runs once per item of a list
+  ///
+  /// In en, this message translates to:
+  /// **'Loop'**
+  String get nodeSectionLoop;
+
+  /// Field label: the name of the state key holding the list a loop node iterates
+  ///
+  /// In en, this message translates to:
+  /// **'List to loop over'**
+  String get nodeConfigLoopList;
+
+  /// Help under the 'List to loop over' field of a pipeline loop node
+  ///
+  /// In en, this message translates to:
+  /// **'The state key that holds the list. The node runs its agent once per item.'**
+  String get nodeConfigLoopListHelp;
+
+  /// Field label: the placeholder name each list item gets inside the loop node's prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Item name'**
+  String get nodeConfigLoopItem;
+
+  /// Help under the 'Item name' field of a pipeline loop node. The last word 'item' is a literal identifier and stays in English
+  ///
+  /// In en, this message translates to:
+  /// **'What each item is called in the prompt, as a double-brace placeholder. Leave empty to use item.'**
+  String get nodeConfigLoopItemHelp;
 
   /// Form label for the agent picker
   ///
@@ -11054,6 +11207,150 @@ abstract class AppLocalizations {
   /// **'Output key'**
   String get nodeConfigOutputKey;
 
+  /// Help under the output key field; reference is the key in double braces
+  ///
+  /// In en, this message translates to:
+  /// **'Later steps read it as {reference}.'**
+  String nodeConfigOutputKeyHelp(String reference);
+
+  /// Tooltip of the button that opens the variable list in a pipeline field
+  ///
+  /// In en, this message translates to:
+  /// **'Insert a variable'**
+  String get variableInsert;
+
+  /// Empty state of the variable list when the typed text matches nothing
+  ///
+  /// In en, this message translates to:
+  /// **'No variable matches'**
+  String get variableNoMatch;
+
+  /// Group heading: variables written by earlier pipeline steps
+  ///
+  /// In en, this message translates to:
+  /// **'Step outputs'**
+  String get variableSourceStep;
+
+  /// Group heading: variables a person fills in when running the pipeline by hand
+  ///
+  /// In en, this message translates to:
+  /// **'Run inputs'**
+  String get variableSourceInput;
+
+  /// Group heading: variables sent by the pipeline trigger
+  ///
+  /// In en, this message translates to:
+  /// **'Trigger'**
+  String get variableSourceTrigger;
+
+  /// Group heading: variables every pipeline run has
+  ///
+  /// In en, this message translates to:
+  /// **'Every run'**
+  String get variableSourceRun;
+
+  /// Group heading: the variable holding the current loop item
+  ///
+  /// In en, this message translates to:
+  /// **'This loop'**
+  String get variableSourceLoop;
+
+  /// Where a pipeline variable comes from: an earlier step
+  ///
+  /// In en, this message translates to:
+  /// **'Written by the step {step}'**
+  String variableFromStep(String step);
+
+  /// Where a pipeline variable comes from: a named trigger
+  ///
+  /// In en, this message translates to:
+  /// **'Sent by the trigger {trigger}'**
+  String variableFromTrigger(String trigger);
+
+  /// Where a pipeline variable comes from: whichever trigger started the run
+  ///
+  /// In en, this message translates to:
+  /// **'Sent by the trigger'**
+  String get variableFromTriggerAny;
+
+  /// Where a pipeline variable comes from: a declared run input
+  ///
+  /// In en, this message translates to:
+  /// **'The run input {input}, filled in for a manual run'**
+  String variableFromInput(String input);
+
+  /// Where a pipeline variable comes from: the run itself
+  ///
+  /// In en, this message translates to:
+  /// **'Set for every run'**
+  String get variableFromRun;
+
+  /// Where a pipeline variable comes from: the loop step itself
+  ///
+  /// In en, this message translates to:
+  /// **'The item this loop is working on'**
+  String get variableFromLoop;
+
+  /// Note on a pipeline variable that some runs do not provide
+  ///
+  /// In en, this message translates to:
+  /// **'Not every run has it. It reads as empty when missing.'**
+  String get variableMayBeMissing;
+
+  /// Explains a variable reference that no trigger, input or earlier step provides
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing before this step provides it. It reads as empty.'**
+  String get variableUnknown;
+
+  /// Explains a variable reference that cannot be checked because the trigger payload is not known
+  ///
+  /// In en, this message translates to:
+  /// **'Not listed for this step. It reads as empty unless the trigger sends it.'**
+  String get variableUnverified;
+
+  /// Explains a variable reference written by a step that is not upstream
+  ///
+  /// In en, this message translates to:
+  /// **'The step {step} writes it, but does not run before this one. Connect that step upstream.'**
+  String variableNotUpstream(String step);
+
+  /// Warning under a pipeline field listing the variable references that read nothing
+  ///
+  /// In en, this message translates to:
+  /// **'Not available here: {names}'**
+  String variableFieldWarning(String names);
+
+  /// Type of a pipeline variable: a string
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get variableTypeText;
+
+  /// Type of a pipeline variable: a number
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get variableTypeNumber;
+
+  /// Type of a pipeline variable: a boolean
+  ///
+  /// In en, this message translates to:
+  /// **'True or false'**
+  String get variableTypeBoolean;
+
+  /// Type of a pipeline variable: a list
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get variableTypeList;
+
+  /// Type of a pipeline variable: a map of fields
+  ///
+  /// In en, this message translates to:
+  /// **'Object'**
+  String get variableTypeObject;
+
   /// Form label for the prompt template field
   ///
   /// In en, this message translates to:
@@ -11077,12 +11374,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Runs with bash -c in the OS sandbox. GH_TOKEN and GITHUB_TOKEN hold a read-only token for the linked repository. Placeholders are quoted and substituted before execution.'**
   String get nodeConfigScriptHelp;
-
-  /// Header for the per-edge route-key fields below the trigger chips
-  ///
-  /// In en, this message translates to:
-  /// **'Route keys'**
-  String get nodeConfigRouteKeys;
 
   /// Label for the route key an edge listens for from an upstream router
   ///
@@ -11257,12 +11548,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync health'**
   String get syncHealthTitle;
-
-  /// No description provided for @syncHealthNoConfigs.
-  ///
-  /// In en, this message translates to:
-  /// **'No sync connections yet'**
-  String get syncHealthNoConfigs;
 
   /// No description provided for @syncHealthNeverSynced.
   ///
@@ -12413,6 +12698,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Someone'**
   String get prTimelineSomeone;
+
+  /// PR review: one-line stand-in for a comment hidden on GitHub with the reason "abuse"
+  ///
+  /// In en, this message translates to:
+  /// **'This comment was marked as abuse.'**
+  String get prHiddenCommentAbuse;
+
+  /// PR review: one-line stand-in for a comment hidden on GitHub with the reason "off-topic"
+  ///
+  /// In en, this message translates to:
+  /// **'This comment was marked as off-topic.'**
+  String get prHiddenCommentOffTopic;
+
+  /// PR review: one-line stand-in for a comment hidden on GitHub with the reason "outdated"
+  ///
+  /// In en, this message translates to:
+  /// **'This comment was marked as outdated.'**
+  String get prHiddenCommentOutdated;
+
+  /// PR review: one-line stand-in for a comment hidden on GitHub with the reason "resolved"
+  ///
+  /// In en, this message translates to:
+  /// **'This comment was marked as resolved.'**
+  String get prHiddenCommentResolved;
+
+  /// PR review: one-line stand-in for a comment hidden on GitHub with the reason "duplicate"
+  ///
+  /// In en, this message translates to:
+  /// **'This comment was marked as a duplicate.'**
+  String get prHiddenCommentDuplicate;
+
+  /// PR review: one-line stand-in for a comment hidden on GitHub with the reason "spam"
+  ///
+  /// In en, this message translates to:
+  /// **'This comment was marked as spam.'**
+  String get prHiddenCommentSpam;
+
+  /// PR review: one-line stand-in for a comment hidden on GitHub with the reason "low quality"
+  ///
+  /// In en, this message translates to:
+  /// **'This comment was marked as low quality.'**
+  String get prHiddenCommentLowQuality;
+
+  /// PR review: one-line stand-in for a comment hidden on the forge with no reason given, or one the app has no name for
+  ///
+  /// In en, this message translates to:
+  /// **'This comment was marked as hidden.'**
+  String get prHiddenCommentOther;
+
+  /// PR review: button that opens a hidden comment
+  ///
+  /// In en, this message translates to:
+  /// **'Show comment'**
+  String get prHiddenCommentShow;
+
+  /// PR review: button that folds an opened hidden comment again
+  ///
+  /// In en, this message translates to:
+  /// **'Hide comment'**
+  String get prHiddenCommentHide;
 
   /// Relative-time suffix on a PR row
   ///
@@ -22995,12 +23340,6 @@ abstract class AppLocalizations {
   /// **'A narrower scope wins over a wider one. Rules set here apply on top of what is inherited.'**
   String get guardrailScopeFieldDescription;
 
-  /// No description provided for @guardrailSetHere.
-  ///
-  /// In en, this message translates to:
-  /// **'Set here'**
-  String get guardrailSetHere;
-
   /// No description provided for @guardrailClearAllHere.
   ///
   /// In en, this message translates to:
@@ -23222,12 +23561,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resident memory'**
   String get rigsResidentMemory;
-
-  /// No description provided for @installedLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Installed'**
-  String get installedLabel;
 
   /// No description provided for @notInstalledLabel.
   ///
@@ -24816,7 +25149,7 @@ abstract class AppLocalizations {
   /// Explains where scheduled workspace backups come from and where to configure them
   ///
   /// In en, this message translates to:
-  /// **'Copies saved by each workspace\'s backup pipeline. Set the schedule and retention in the pipeline\'s template.'**
+  /// **'Copies saved by each workspace\'s backup pipeline. Set the schedule and retention in that pipeline.'**
   String get backupScheduledExplainer;
 
   /// Status of a workspace whose backup pipeline has saved nothing yet
@@ -25532,18 +25865,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t start the conflict fix: {error}'**
   String failedToStartConflictFix(String error);
-
-  /// Settings → You → Links, and the dialog asking which workspace a repository link opens in
-  ///
-  /// In en, this message translates to:
-  /// **'Links'**
-  String get settingsLinks;
-
-  /// Settings → You → Links, and the dialog asking which workspace a repository link opens in
-  ///
-  /// In en, this message translates to:
-  /// **'Choose where links from outside Control Center open, such as a pull request opened from GitHub.'**
-  String get linksSettingsDescription;
 
   /// Settings → You → Links, and the dialog asking which workspace a repository link opens in
   ///
@@ -27913,6 +28234,36 @@ abstract class AppLocalizations {
   /// **'Run commands on the host'**
   String get guardrailClassHostExecution;
 
+  /// Guardrail action class: an agent creating or changing a part of Control Center itself, such as a space or a conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Change spaces, conversations and runs'**
+  String get guardrailClassControlPlaneWrite;
+
+  /// Guardrail action class: an agent deleting a part of Control Center itself. A person is always asked
+  ///
+  /// In en, this message translates to:
+  /// **'Delete spaces, pipelines and runs'**
+  String get guardrailClassControlPlaneDelete;
+
+  /// Guardrail action class: an agent changing what runs automatically later. A person is always asked
+  ///
+  /// In en, this message translates to:
+  /// **'Change pipelines, triggers and schedules'**
+  String get guardrailClassAutomationChange;
+
+  /// Guardrail action class: an agent starting a run that spends, such as a pipeline run or a conversation with another agent
+  ///
+  /// In en, this message translates to:
+  /// **'Start runs in other spaces and pipelines'**
+  String get guardrailClassRunStart;
+
+  /// Badge on a guardrail action class that cannot be set to allow: a person answers every time
+  ///
+  /// In en, this message translates to:
+  /// **'Always asks a person'**
+  String get guardrailAlwaysAsks;
+
   /// Environment panel copy.
   ///
   /// In en, this message translates to:
@@ -28866,30 +29217,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign-in apps'**
   String get connectFactMode;
-
-  /// Summary fact label: Connect health
-  ///
-  /// In en, this message translates to:
-  /// **'Status'**
-  String get connectFactHealth;
-
-  /// Summary fact label: Connect configuration epoch
-  ///
-  /// In en, this message translates to:
-  /// **'Configuration version'**
-  String get connectFactEpoch;
-
-  /// Connect status: not used
-  ///
-  /// In en, this message translates to:
-  /// **'Not in use'**
-  String get connectHealthOff;
-
-  /// Connect status: healthy
-  ///
-  /// In en, this message translates to:
-  /// **'Working'**
-  String get connectHealthOk;
 
   /// Connect status: unhealthy
   ///
@@ -32047,35 +32374,11 @@ abstract class AppLocalizations {
   /// **'Agents can write a short script that calls their tools instead of calling them one at a time.'**
   String get codeModeSubtitle;
 
-  /// Card heading: whether this server can run scripts and what runs get
-  ///
-  /// In en, this message translates to:
-  /// **'Status'**
-  String get codeModeStatusLabel;
-
-  /// Fact label: whether this server can run agents' scripts
-  ///
-  /// In en, this message translates to:
-  /// **'On this server'**
-  String get codeModeFactAvailability;
-
-  /// Fact value: this server can run agents' scripts
-  ///
-  /// In en, this message translates to:
-  /// **'Available'**
-  String get codeModeAvailable;
-
   /// Fact value: this server cannot run agents' scripts
   ///
   /// In en, this message translates to:
   /// **'Unavailable'**
   String get codeModeUnavailable;
-
-  /// Fact label: the version of the program that runs scripts
-  ///
-  /// In en, this message translates to:
-  /// **'Runner'**
-  String get codeModeFactRunner;
 
   /// Note under the status when the server cannot run scripts. {reason} is the server's own explanation, in English
   ///
@@ -37895,18 +38198,6 @@ abstract class AppLocalizations {
   /// **'Reply'**
   String get reviewFindingReply;
 
-  /// Settings sidebar entry under You: the page holding newsfeed and link preferences
-  ///
-  /// In en, this message translates to:
-  /// **'General'**
-  String get settingsUserGeneral;
-
-  /// Subtitle of Settings, You, General
-  ///
-  /// In en, this message translates to:
-  /// **'Your newsfeed and where links from outside Control Center open.'**
-  String get settingsUserGeneralDescription;
-
   /// Settings sidebar entry under You: features that can be tried before they are finished
   ///
   /// In en, this message translates to:
@@ -38134,6 +38425,558 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear search'**
   String get settingsSearchClear;
+
+  /// No description provided for @scmMenuPull.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull'**
+  String get scmMenuPull;
+
+  /// No description provided for @scmMenuPush.
+  ///
+  /// In en, this message translates to:
+  /// **'Push'**
+  String get scmMenuPush;
+
+  /// No description provided for @scmMenuFetch.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch'**
+  String get scmMenuFetch;
+
+  /// No description provided for @scmMenuCommitStaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Commit staged'**
+  String get scmMenuCommitStaged;
+
+  /// No description provided for @scmMenuCommitAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Commit all'**
+  String get scmMenuCommitAll;
+
+  /// No description provided for @scmMenuUndoLastCommit.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last commit'**
+  String get scmMenuUndoLastCommit;
+
+  /// No description provided for @scmMenuAmend.
+  ///
+  /// In en, this message translates to:
+  /// **'Amend'**
+  String get scmMenuAmend;
+
+  /// No description provided for @scmMenuAmendStaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Amend staged'**
+  String get scmMenuAmendStaged;
+
+  /// No description provided for @scmMenuAmendAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Amend all'**
+  String get scmMenuAmendAll;
+
+  /// No description provided for @scmMenuCopyPatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as patch'**
+  String get scmMenuCopyPatch;
+
+  /// No description provided for @scmMenuPullPush.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull, push'**
+  String get scmMenuPullPush;
+
+  /// No description provided for @scmMenuSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get scmMenuSync;
+
+  /// No description provided for @scmMenuPullRebase.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull (rebase)'**
+  String get scmMenuPullRebase;
+
+  /// No description provided for @scmMenuFetchPrune.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch (prune)'**
+  String get scmMenuFetchPrune;
+
+  /// No description provided for @scmMenuBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch'**
+  String get scmMenuBranch;
+
+  /// No description provided for @scmMenuMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge…'**
+  String get scmMenuMerge;
+
+  /// No description provided for @scmMenuRebase.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebase…'**
+  String get scmMenuRebase;
+
+  /// No description provided for @scmMenuCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create…'**
+  String get scmMenuCreate;
+
+  /// No description provided for @scmMenuRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename…'**
+  String get scmMenuRename;
+
+  /// No description provided for @scmMenuDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete…'**
+  String get scmMenuDelete;
+
+  /// No description provided for @scmMenuDeleteRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete remote…'**
+  String get scmMenuDeleteRemote;
+
+  /// No description provided for @scmMenuStash.
+  ///
+  /// In en, this message translates to:
+  /// **'Stash'**
+  String get scmMenuStash;
+
+  /// No description provided for @scmMenuStashUntracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Stash (include untracked)'**
+  String get scmMenuStashUntracked;
+
+  /// No description provided for @scmMenuStashStaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Stash staged'**
+  String get scmMenuStashStaged;
+
+  /// No description provided for @scmMenuStashApplyLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply latest'**
+  String get scmMenuStashApplyLatest;
+
+  /// No description provided for @scmMenuStashApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply…'**
+  String get scmMenuStashApply;
+
+  /// No description provided for @scmMenuStashPopLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Pop latest'**
+  String get scmMenuStashPopLatest;
+
+  /// No description provided for @scmMenuStashPop.
+  ///
+  /// In en, this message translates to:
+  /// **'Pop…'**
+  String get scmMenuStashPop;
+
+  /// No description provided for @scmMenuStashDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop…'**
+  String get scmMenuStashDrop;
+
+  /// No description provided for @scmMenuStashDropAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop all…'**
+  String get scmMenuStashDropAll;
+
+  /// No description provided for @scmPickMergeBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a branch to merge'**
+  String get scmPickMergeBranch;
+
+  /// No description provided for @scmPickRebaseBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a branch to rebase onto'**
+  String get scmPickRebaseBranch;
+
+  /// No description provided for @scmRenameBranchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename branch'**
+  String get scmRenameBranchTitle;
+
+  /// No description provided for @scmPickDeleteBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a branch to delete'**
+  String get scmPickDeleteBranch;
+
+  /// No description provided for @scmPickDeleteRemoteBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a remote branch to delete'**
+  String get scmPickDeleteRemoteBranch;
+
+  /// No description provided for @scmCreateTagTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create tag'**
+  String get scmCreateTagTitle;
+
+  /// No description provided for @scmTagName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag name'**
+  String get scmTagName;
+
+  /// No description provided for @scmTagMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message (optional)'**
+  String get scmTagMessage;
+
+  /// No description provided for @scmPickDeleteTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a tag to delete'**
+  String get scmPickDeleteTag;
+
+  /// No description provided for @scmPickDeleteRemoteTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a tag to delete on the remote'**
+  String get scmPickDeleteRemoteTag;
+
+  /// No description provided for @scmPickStashApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a stash to apply'**
+  String get scmPickStashApply;
+
+  /// No description provided for @scmPickStashPop.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a stash to pop'**
+  String get scmPickStashPop;
+
+  /// No description provided for @scmPickStashDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a stash to drop'**
+  String get scmPickStashDrop;
+
+  /// No description provided for @scmNoStashes.
+  ///
+  /// In en, this message translates to:
+  /// **'No stashes'**
+  String get scmNoStashes;
+
+  /// No description provided for @scmNothingToPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to choose from'**
+  String get scmNothingToPick;
+
+  /// No description provided for @scmDeleteUnmergedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete unmerged branch?'**
+  String get scmDeleteUnmergedTitle;
+
+  /// No description provided for @scmDeleteUnmergedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'⁨{branch}⁩ has commits that are on no other branch. Deleting it loses them.'**
+  String scmDeleteUnmergedBody(String branch);
+
+  /// No description provided for @scmDeleteRemoteBranchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete branch on the remote?'**
+  String get scmDeleteRemoteBranchTitle;
+
+  /// No description provided for @scmDeleteRemoteBranchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'⁨{branch}⁩ is removed from the remote for everyone.'**
+  String scmDeleteRemoteBranchBody(String branch);
+
+  /// No description provided for @scmDeleteRemoteTagTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tag on the remote?'**
+  String get scmDeleteRemoteTagTitle;
+
+  /// No description provided for @scmDeleteRemoteTagBody.
+  ///
+  /// In en, this message translates to:
+  /// **'⁨{tag}⁩ is removed from the remote for everyone.'**
+  String scmDeleteRemoteTagBody(String tag);
+
+  /// No description provided for @scmDropStashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop stash?'**
+  String get scmDropStashTitle;
+
+  /// No description provided for @scmDropStashBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The changes in this stash are lost.'**
+  String get scmDropStashBody;
+
+  /// No description provided for @scmDropAllStashesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop all stashes?'**
+  String get scmDropAllStashesTitle;
+
+  /// No description provided for @scmDropAllStashesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The changes in every stash of this checkout are lost.'**
+  String get scmDropAllStashesBody;
+
+  /// No description provided for @scmDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop'**
+  String get scmDrop;
+
+  /// No description provided for @scmPulled.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulled'**
+  String get scmPulled;
+
+  /// No description provided for @scmUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Already up to date'**
+  String get scmUpToDate;
+
+  /// No description provided for @scmPullFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull failed'**
+  String get scmPullFailed;
+
+  /// No description provided for @scmFetched.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetched'**
+  String get scmFetched;
+
+  /// No description provided for @scmCommitUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Last commit undone'**
+  String get scmCommitUndone;
+
+  /// No description provided for @scmMerged.
+  ///
+  /// In en, this message translates to:
+  /// **'Merged ⁨{ref}⁩'**
+  String scmMerged(String ref);
+
+  /// No description provided for @scmRebased.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebased onto ⁨{ref}⁩'**
+  String scmRebased(String ref);
+
+  /// No description provided for @scmBranchRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Renamed to ⁨{branch}⁩'**
+  String scmBranchRenamed(String branch);
+
+  /// No description provided for @scmBranchDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted ⁨{branch}⁩'**
+  String scmBranchDeleted(String branch);
+
+  /// No description provided for @scmRemoteBranchDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted ⁨{branch}⁩ on the remote'**
+  String scmRemoteBranchDeleted(String branch);
+
+  /// No description provided for @scmTagCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created tag ⁨{tag}⁩'**
+  String scmTagCreated(String tag);
+
+  /// No description provided for @scmTagDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted tag ⁨{tag}⁩'**
+  String scmTagDeleted(String tag);
+
+  /// No description provided for @scmRemoteTagDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted tag ⁨{tag}⁩ on the remote'**
+  String scmRemoteTagDeleted(String tag);
+
+  /// No description provided for @scmStashed.
+  ///
+  /// In en, this message translates to:
+  /// **'Stashed'**
+  String get scmStashed;
+
+  /// No description provided for @scmStashApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Stash applied'**
+  String get scmStashApplied;
+
+  /// No description provided for @scmStashDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stash dropped'**
+  String get scmStashDropped;
+
+  /// No description provided for @scmStashesDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'All stashes dropped'**
+  String get scmStashesDropped;
+
+  /// No description provided for @scmStashConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied with conflicts. Resolve them in the files. The stash was kept.'**
+  String get scmStashConflict;
+
+  /// No description provided for @scmCommitMessageNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a commit message first'**
+  String get scmCommitMessageNeeded;
+
+  /// No description provided for @scmNoPatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes to copy'**
+  String get scmNoPatch;
+
+  /// No description provided for @scmActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Git could not do that'**
+  String get scmActionFailed;
+
+  /// No description provided for @scmRefusalNoWorktree.
+  ///
+  /// In en, this message translates to:
+  /// **'This space has no checkout of the repository'**
+  String get scmRefusalNoWorktree;
+
+  /// No description provided for @scmRefusalDetached.
+  ///
+  /// In en, this message translates to:
+  /// **'Check out a branch first'**
+  String get scmRefusalDetached;
+
+  /// No description provided for @scmRefusalInvalidName.
+  ///
+  /// In en, this message translates to:
+  /// **'That name is not valid'**
+  String get scmRefusalInvalidName;
+
+  /// No description provided for @scmRefusalUnknownRef.
+  ///
+  /// In en, this message translates to:
+  /// **'It no longer exists'**
+  String get scmRefusalUnknownRef;
+
+  /// No description provided for @scmRefusalExists.
+  ///
+  /// In en, this message translates to:
+  /// **'That name is already taken'**
+  String get scmRefusalExists;
+
+  /// No description provided for @scmRefusalDirty.
+  ///
+  /// In en, this message translates to:
+  /// **'Commit or discard changes first'**
+  String get scmRefusalDirty;
+
+  /// No description provided for @scmRefusalConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'It would conflict, so nothing was changed'**
+  String get scmRefusalConflict;
+
+  /// No description provided for @scmRefusalNothingToUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no earlier commit to go back to'**
+  String get scmRefusalNothingToUndo;
+
+  /// No description provided for @scmRefusalCurrentBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to another branch first'**
+  String get scmRefusalCurrentBranch;
+
+  /// No description provided for @scmRefusalNotMerged.
+  ///
+  /// In en, this message translates to:
+  /// **'The branch has unmerged commits'**
+  String get scmRefusalNotMerged;
+
+  /// No description provided for @scmRefusalDefaultBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'The default branch cannot be deleted here'**
+  String get scmRefusalDefaultBranch;
+
+  /// No description provided for @scmRefusalStackLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'This branch is part of the stack'**
+  String get scmRefusalStackLayer;
+
+  /// No description provided for @scmRefusalNothingToStash.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes to stash'**
+  String get scmRefusalNothingToStash;
+
+  /// No description provided for @scmRefusalSharedStash.
+  ///
+  /// In en, this message translates to:
+  /// **'Stashes are not available in this checkout'**
+  String get scmRefusalSharedStash;
+
+  /// No description provided for @scmRefusalTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The changes are too large to copy'**
+  String get scmRefusalTooLarge;
 }
 
 class _AppLocalizationsDelegate

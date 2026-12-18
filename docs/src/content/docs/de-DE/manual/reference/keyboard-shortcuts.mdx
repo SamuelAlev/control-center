@@ -2,28 +2,24 @@
 title: Tastenkürzel
 description: Die vollständige Registry der Tastenkürzel, nach Geltungsbereich, mit den Bedingungen, unter denen jedes Kürzel auslöst.
 slug: de-DE/handbuch/referenz/tastenkuerzel
-sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
+sourceHash: 5a45035405e3d06f77de1bc53678888bc5d8d2e6
 ---
 
-Die Kürzel kommen aus einer `const`-Registry, `KeybindingRegistry` in `lib/core/constants/keybindings.dart`. Sie enthält **50 Bindungen**. Der Dialog **Tastenkürzel** (drücke `?` oder öffne ihn über das Hilfe-Menü) zeigt die globalen Kürzel und die des aktuellen Bildschirms. Er ist eine **schreibgeschützte Referenz**: Es gibt keine Oberfläche zum Umbelegen und keine Datei für eigene Tastenkürzel.
+Der Dialog **Tastenkürzel** (drücke `?` oder öffne ihn über das Hilfemenü) zeigt die globalen Tastenkürzel und die des aktuellen Bildschirms. Tastenkürzel lassen sich nicht neu belegen.
 
-`Cmd` unten ist der primäre Befehlsmodifikator — ⌘ auf macOS, Ctrl unter Windows und Linux. Eine Bindung löst nur aus, wenn ihr Befehl auf dem aktuellen Bildschirm einen registrierten Handler hat und ihre `when`-Klausel zutrifft; `!textInputFocus` heißt, die Taste wird an ein fokussiertes Textfeld durchgereicht.
+`Cmd` ist hier die primäre Befehlstaste: ⌘ unter macOS, Strg unter Windows und Linux. „Nicht in einem Feld tippen“ bedeutet, dass die Taste stattdessen an ein fokussiertes Textfeld geht. Belegen ein Bildschirm und die globale Tabelle dieselben Tasten, gewinnt die Belegung des Bildschirms.
 
-Eine Navigation per Zifferntaste gibt es nicht. Posteingang, Tickets, Pull Requests und den Rest erreichst du über die Seitenleiste oder mit ⌘K. Observability hat auch keins.
+## Global
 
-## Global (19)
+Überall in der App aktiv.
 
-Geltungsbereich `global`, sie gelten also überall in der App-Shell.
-
-### System
-
-| Tastenkürzel                                | Aktion                                              | Bedingung                                                       |
-| ------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------- |
+| Tastenkürzel           | Aktion                         | Bedingung                  |
+| ------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
 | `Cmd/Ctrl + K`                              | Befehlspalette                                      | —                                                               |
 | `Shift + /` (`?`)                           | Tastenkürzelübersicht                               | Nicht in einem Feld tippen                                      |
 | `Cmd/Ctrl + Z`                              | Rückgängig                                          | Nicht in einem Feld tippen (ein fokussiertes Feld behält sein eigenes Rückgängig) |
 | `Cmd/Ctrl + Shift + Z`                      | Wiederholen                                         | Nicht in einem Feld tippen                                      |
-| `Cmd/Ctrl + Shift + T`                      | Theme umschalten                                    | —                                                               |
+| `Cmd/Ctrl + Shift + T`                      | Theme umschalten                                 | Nicht in einem Bereich oder bei einem Pull Request, dort öffnet es einen geschlossenen Tab erneut |
 | `Cmd/Ctrl + ,`                              | Einstellungen öffnen (landet auf `/settings/you/profile`) | —                                                      |
 | `Cmd/Ctrl + Shift + Alt + F`                | Toggle focus mode                                   | —                                                               |
 | `Cmd/Ctrl + Shift + W`                      | Arbeitsbereich-Umschalter umschalten                | —                                                               |
@@ -31,82 +27,81 @@ Geltungsbereich `global`, sie gelten also überall in der App-Shell.
 | `Cmd/Ctrl + [`                              | Vorheriger Arbeitsbereich                           | —                                                               |
 | `Cmd/Ctrl + Alt + 1` … `Cmd/Ctrl + Alt + 9` | Zu Arbeitsbereich 1–9 wechseln                      | —                                                               |
 
-## Pull-Request-Liste (3)
+## Posteingang
 
-Geltungsbereich `/pull-requests`. Alle verlangen `route == '/pull-requests'` und kein fokussiertes Textfeld, sie lösen also nicht aus, solange die PR-Detailroute über der Liste offen ist.
+| Tastenkürzel    | Aktion                                                          |
+| -------- | ---------------- |
+| `F`          | Filtermenü öffnen |
 
-| Tastenkürzel | Aktion            |
-| ------------ | ----------------- |
-| `R`          | Aktualisieren     |
+Nicht beim Tippen in einem Feld.
+
+## Pull-Request-Liste
+
+Alle setzen voraus, dass die Liste selbst aktiv ist (und nicht ein darüber geöffneter Pull Request) und kein Textfeld fokussiert ist.
+
+| Tastenkürzel    | Aktion                                                          |
+| -------- | ---------------- |
+| `R`            | Aktualisieren      |
 | `Enter`      | PR öffnen         |
 | `F`          | Filtermenü öffnen |
 
-`Enter` (`pr.list-open`) ist in der Registry deklariert und erscheint im Dialog **Tastenkürzel**, aber **der Listenbildschirm registriert keinen Handler dafür**, deshalb löst es derzeit nicht aus. `F` öffnet das Filtermenü (`pr.list-open-filter`), nicht die Suche.
+`Enter` öffnet die fokussierte Zeile.
 
-## Pull-Request-Detail (2)
+## Pull-Request-Details
 
-Geltungsbereich `/pull-requests/`. Aktualisieren verlangt kein fokussiertes Textfeld. Tab schließen hat keine Sperre für die Texteingabe (ein mit ⌘ modifizierter Anschlag ist nie Klartext) und einen Routen-Regex, damit es auf der Liste nicht auslöst.
-
-| Tastenkürzel   | Aktion         | Bedingung                          |
-| -------------- | -------------- | ---------------------------------- |
+| Tastenkürzel           | Aktion                         | Bedingung                  |
+| ---------------------- | ----------------- | --------------------- |
 | `R`            | Aktualisieren  | Nicht in einem Feld tippen         |
-| `Cmd/Ctrl + W` | Tab schließen  | Auf einer `/pull-requests/<…>`-Adresse |
+| `Cmd/Ctrl + W`         | Tab schließen     | —                     |
+| `Cmd/Ctrl + Shift + T` | Geschlossenen Tab wieder öffnen | —                     |
+| `Cmd/Ctrl + P`         | Zu Datei wechseln | —                     |
 
-Tabwechsel (`1`/`2`/`3`), Gesehen und Einklappen einer Datei (`V`/`C`), die Dateiliste (`T`) und die Suche im Diff (`Cmd/Ctrl + F`) gehören zum eigenen Handler des Diff-Viewers — siehe [Diff-Viewer-Tasten außerhalb der Registry](#diff-viewer-tasten-außerhalb-der-registry).
+Der Diff hat eigene Tasten: siehe [Diff-Betrachter](#diff-betrachter).
 
-## Posteingang (1)
+## GitHub-Benutzer- und Team-Profile
 
-| Tastenkürzel | Aktion            |
-| ------------ | ----------------- |
-| `F`          | Filtermenü öffnen |
+Auf `/users/<login>` und `/teams/<organization>/<slug>`, nicht beim Tippen in einem Feld.
 
-Verlangt `route == '/inbox'` und kein fokussiertes Textfeld.
-
-## GitHub-Benutzer- und Teamprofile (3)
-
-Geltungsbereich `/users/`. Die `when`-Klausel ist ein Regex gegen `/users/<login>` **oder** `/teams/<organization>/<slug>`, dazu kein fokussiertes Textfeld.
-
-| Tastenkürzel   | Aktion             |
-| -------------- | ------------------ |
+| Tastenkürzel    | Aktion                                                          |
+| -------------- | ------------ |
 | `R`            | Aktualisieren      |
 | `/`            | Suche fokussieren  |
 | `Cmd/Ctrl + F` | Suche fokussieren  |
 
-## Bereiche (9)
+## Bereiche
 
-Geltungsbereich `/spaces`. Die `when`-Klauseln nutzen einen Regex, damit sie sowohl auf der Bereichsliste (`/spaces`) als auch in einem ausgewählten Bereich (`/spaces/<id>`) auslösen.
+In der Bereichsliste und in einem Bereich.
 
 | Tastenkürzel           | Aktion                         | Bedingung                  |
-| ---------------------- | ------------------------------ | -------------------------- |
-| `Enter`                | Nachricht senden               | —                          |
-| `Cmd/Ctrl + N`         | Neuer Bereich                  | Auf einer `/spaces`-Route  |
+| ---------------------- | ---------------------- | --------------------- |
+| `Enter`                | Nachricht senden       | Im Eingabefeld       |
+| `Cmd/Ctrl + N`         | Neuer Bereich          | —                     |
 | `J`                    | Nächster Bereich               | Nicht in einem Feld tippen |
 | `K`                    | Vorheriger Bereich             | Nicht in einem Feld tippen |
 | `Cmd/Ctrl + Shift + D` | Zum Sprechen drücken           | —                          |
-| `Cmd/Ctrl + T`         | Editor öffnen                  | Auf einer `/spaces`-Route  |
-| `Cmd/Ctrl + W`         | Tab schließen                  | Auf einer `/spaces`-Route  |
-| `Cmd/Ctrl + B`         | Seitenleiste ein/ausblenden    | Auf einer `/spaces`-Route  |
-| `Cmd/Ctrl + P`         | Zu Datei wechseln              | Auf einer `/spaces`-Route  |
+| `Cmd/Ctrl + T`         | Editor öffnen          | —                     |
+| `Cmd/Ctrl + W`         | Editor-Tab schließen   | —                     |
+| `Cmd/Ctrl + Shift + T` | Geschlossenen Tab wieder öffnen | —                     |
+| `Cmd/Ctrl + B`         | Editor-Seitenleiste ein-/ausblenden | —                     |
+| `Cmd/Ctrl + P`         | Zu Datei wechseln | —                     |
 
-„Zu Datei wechseln“ öffnet eine Auswahl über die Dateien der Unterhaltung. Ohne Eingabe listet sie die zuletzt geöffneten Dateien; beim Tippen durchsucht sie alle Dateien in den Worktrees der Unterhaltung. `Enter` öffnet die ausgewählte Datei in einem neuen Tab, `Cmd/Ctrl + Enter` oder die Teilen-Schaltfläche in der Zeile öffnet sie in einem Bereich rechts daneben, und das `×` in einer Zeile mit einer zuletzt geöffneten Datei entfernt sie aus der Liste.
+**Geschlossenen Tab wieder öffnen** holt den zuletzt geschlossenen Tab in seinen alten Bereich und an seine alte Position zurück, bis zu 20 Schritte zurück. **Zu Datei wechseln** listet die zuletzt geöffneten Dateien und durchsucht beim Tippen die Dateien des Worktrees; `Enter` öffnet die Auswahl in einem neuen Tab, `Cmd/Ctrl + Enter` in einem Bereich rechts daneben.
 
-Senden mit Enter gehört zum Textfeld des Composers. Zum Sprechen drücken gehört zur Mikrofontaste des Composers, mit eigenem Handler für die Hardware-Tastatur. Beide stehen in der Registry, damit der Dialog **Tastenkürzel** sie anzeigen kann.
+## Arbeitsbereichsauswahl
 
-## Arbeitsbereichsauswahl (2)
+Auf `/workspaces`.
 
-Geltungsbereich `/workspaces`, gilt nur auf der Auswahl selbst.
-
-| Tastenkürzel   | Aktion                            |
-| -------------- | --------------------------------- |
+| Tastenkürzel    | Aktion                                                          |
+| -------------- | ----------------------- |
 | `Cmd/Ctrl + N` | Neuer Arbeitsbereich              |
 | `Enter`        | Ausgewählten Arbeitsbereich öffnen |
 
 `Enter` verlangt kein fokussiertes Textfeld.
 
-## Einstellungen (6)
+## Einstellungen
 
 | Tastenkürzel   | Aktion                      | Bildschirm                              |
-| -------------- | --------------------------- | --------------------------------------- |
+| -------------- | ---------------------- | ----------------------------------- |
 | `J`            | Next settings page          | Jede `/settings`-Route, ohne Tippen     |
 | `K`            | Previous settings page      | Jede `/settings`-Route, ohne Tippen     |
 | `/`            | Einstellungen durchsuchen      | Jede `/settings`-Route, ohne Tippen   |
@@ -114,24 +109,24 @@ Geltungsbereich `/workspaces`, gilt nur auf der Auswahl selbst.
 | `Cmd/Ctrl + N` | Repository hinzufügen       | Einstellungen → Arbeitsbereich → Repositorys |
 | `R`            | Nach Adaptern neu scannen   | Einstellungen → Server → Modellanbieter |
 
-## Newsfeed (5)
+## Newsfeed
 
-Geltungsbereich `/newsfeed`. Alle verlangen `route == '/newsfeed'` und kein fokussiertes Textfeld.
+In der Artikelliste, nicht beim Tippen in einem Feld.
 
-| Tastenkürzel | Aktion                    |
-| ------------ | ------------------------- |
+| Tastenkürzel    | Aktion                                                          |
+| -------- | ---------------- |
 | `J`          | Nächster Artikel          |
 | `K`          | Vorheriger Artikel        |
 | `Enter`      | Artikel öffnen            |
 | `S`          | Bookmark umschalten       |
 | `R`          | Alle Feeds aktualisieren  |
 
-## Diff-Viewer-Tasten außerhalb der Registry
+## Diff-Betrachter
 
-Der PR-Diff-Viewer verarbeitet diese Tasten selbst (`PrDiffKeyboardHandler`). Suche, Gesehen und Einklappen werden nur in den Kommentaren der Registry erwähnt: Ein Dispatcher-Handler ist nicht registriert, der Dispatcher überlässt sie der Diff-Ansicht. Im Dialog **Tastenkürzel** haben sie keine eigenen Zeilen.
+Der Pull-Request-Diff behandelt diese selbst. Sie erscheinen nicht im Dialog **Tastenkürzel**.
 
 | Tastenkürzel    | Aktion                                                          |
-| --------------- | --------------------------------------------------------------- |
+| --------------- | ---------------------------------------------------- |
 | `Cmd/Ctrl + F`  | Im Diff suchen                                                  |
 | `J` / `K`       | Nächste / vorherige Datei                                       |
 | `V`             | Gesehen für die fokussierte Datei umschalten                    |
@@ -144,9 +139,20 @@ Der PR-Diff-Viewer verarbeitet diese Tasten selbst (`PrDiffKeyboardHandler`). Su
 
 ## Vom Browser reservierte Kombinationen
 
-Im Web-Build verbraucht der Browser einige Tastenkürzel, bevor die Seite sie sieht, deshalb können die passenden Bindungen dort nie auslösen. Auf dem Desktop funktionieren sie normal. Reserviert in Kombination mit dem primären Befehlsmodifikator: `T`, `W`, `N` und die Ziffern `1`–`9`.
+In der Web-App fängt der Browser die Kombination aus `Cmd/Ctrl` mit `T`, `W`, `N` oder einer Ziffer `1`–`9` ab, mit oder ohne Shift oder Alt, bevor die Seite sie erhält. Der Dialog **Tastenkürzel** kennzeichnet diese als **Vom Browser reserviert**. In der Desktop-App funktionieren sie normal.
 
-Das umfasst den Arbeitsbereichswechsel mit `Cmd/Ctrl + Alt + 1`–`9`, `Cmd/Ctrl + N` (neuer Bereich, neuer Arbeitsbereich, neuer Agent, Repository hinzufügen) sowie `Cmd/Ctrl + T` und `Cmd/Ctrl + W` in Bereichen und im PR-Detail.
+Das umfasst den Arbeitsbereichswechsel mit `Cmd/Ctrl + Alt + 1`–`9`, den Arbeitsbereichswechsler (`Cmd/Ctrl + Shift + W`), `Cmd/Ctrl + Shift + T`, `Cmd/Ctrl + N` (neuer Bereich, neuer Arbeitsbereich, neuer Agent, Repository hinzufügen) sowie `Cmd/Ctrl + T` und `Cmd/Ctrl + W` in Bereichen und bei Pull Requests.
+
+## Barrierefreiheit
+
+- **Jedes Steuerelement per Tastatur.** Tab bewegt den Fokus zwischen Steuerelementen; ein Klick auf ein Steuerelement setzt den Fokus ebenfalls, sodass Tab von dort weitermacht. Tabs, Segmentschalter, Optionsgruppen und der Mini-Monat des Kalenders sind je ein Tab-Stopp, mit den Pfeiltasten, Home und End darin. Die Eingabe eines Buchstabens in einem Menü oder einer Auswahl springt zur passenden Zeile.
+- **Menüs und Dialoge.** Sie nehmen den Fokus beim Öffnen auf, halten Tab innerhalb, schließen mit `Escape` und geben den Fokus an das zurück, was sie geöffnet hat. `Shift + F10` oder die Menütaste öffnet das Kontextmenü auf Editor-Tabs, Agentenzeilen und Ticketzeilen.
+- **Toasts.** `F6` wechselt zum neuesten Toast und zurück; ein fokussierter Toast hält den Countdown an.
+- **Trenner und Schieberegler.** Ein geteilter Trenner ist ein Tab-Stopp: Die Pfeiltasten verschieben ihn, `Shift` + Pfeil verschiebt ihn weiter, und Home und End bringen ihn an eines der beiden Enden. Schieberegler reagieren auf die Pfeiltasten, Page Up, Page Down, Home und End.
+- **Screenreader.** Steuerelemente nennen ihren Namen und Zustand, Textfelder ihre Bezeichnung, ihren Hinweis und ihren Fehler, und Toasts werden beim Erscheinen angekündigt.
+- **Reduzierte Bewegung.** Ist die Systemeinstellung für reduzierte Bewegung aktiv, rasten Animationen wie das Öffnen einer Editor-Teilung sofort ein.
+- **Textgröße.** Schaltflächen, Seitenleistenzeilen und Schalter wachsen mit der Textgröße des Systems.
+- **Zurück und vor wischen.** In der Desktop-App blättert eine Zwei-Finger-Wischgeste auf dem Trackpad durch die besuchten Seiten zurück und vor. Unter macOS folgt sie der Systemeinstellung **Zwischen Seiten wischen**.
 
 ## Siehe auch
 

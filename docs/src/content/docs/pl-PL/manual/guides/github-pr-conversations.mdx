@@ -2,19 +2,8 @@
 title: Rozmawiaj z Control Center z PR w GitHub
 description: Poproś Control Center o recenzję albo zadaj pytanie bezpośrednio z rozmowy w PR — bez webhooka i publicznego adresu URL.
 slug: pl-PL/podrecznik/poradniki/rozmowy-w-pr-github
-sourceHash: 0f83d861e944d9f637134360a608ad598cc99771
+sourceHash: 4a5a163dfa7817b9093474e3d44152b7e6a53704
 ---
-
-Ten poradnik pokazuje, jak pracować z Control Center bez opuszczania GitHuba:
-poproś o recenzję AI ze strony PR-a, zadaj botowi pytanie w komentarzu i prowadź
-rozmowę dalej w jego wątkach recenzji.
-
-Odpowiedzi przychodzą przez ścieżkę GitHub obszaru roboczego: należącą do Twojego
-serwera [aplikację GitHub App](/pl-PL/podrecznik/poradniki/github-app/) albo
-współdzieloną App od Control Center przez Connect. Nic nowego nie jest
-rejestrowane i nic nie musi być osiągalne z internetu: serwer odkrywa to, co
-powiedziano na GitHubie, przez odpytywanie, więc laptop za NAT-em zachowuje się
-dokładnie jak publiczne wdrożenie.
 
 ## Wymagania wstępne
 
@@ -24,36 +13,43 @@ dokładnie jak publiczne wdrożenie.
   **Pull requests** i **Issues** z odczytem i zapisem, co **Utwórz moją
   aplikację GitHub** już przyznaje
 - Repozytorium jest połączone z obszarem roboczym w Control Center
-- Jesteś [zalogowany do GitHuba](/pl-PL/podrecznik/poradniki/integracja-github/)
-  na tym serwerze i możesz wykonywać push do repozytorium
-- Żadnego URL-a webhooka, żadnego tunelu, żadnego callbacku — po stronie sieci
-  nie ma nic do skonfigurowania
+- Jesteś [zalogowany do GitHuba](/pl-PL/podrecznik/poradniki/integracja-github/) na tym serwerze w **Ustawienia → Ty → Profil → Hosting kodu**, masz rolę z uprawnieniami do zapisu (`member`, `admin` lub `owner`) w obszarze roboczym i możesz wykonywać push do repozytorium
 
-## Znajdź nazwę swojego bota
-
-Wspomnij `@usectrl`, dedykowane konto GitHub Control Center. To jedyny wyzwalacz: wzmianka o loginie samej aplikacji nic nie robi; ścieżka GitHub Twojego obszaru roboczego nadal obsługuje żądanie i publikuje odpowiedzi. Nie potrzebujesz danych uwierzytelniających do konta `usectrl`.
+Wszyscy inni są po cichu ignorowani: nic nie jest publikowane, a ich słowa nigdy nie trafiają do obszaru roboczego.
 
 ## Poproś o recenzję z GitHuba
+
+Wspomnij `@usectrl`, dedykowane konto GitHub Control Center. To jedyna nazwa, która działa: wzmianka o loginie samej aplikacji nic nie robi. Nie potrzebujesz danych uwierzytelniających do konta `usectrl`.
 
 Dwa sposoby, oba uruchamiają ten sam wstępnie zasiany potok `pr_review`, który
 uruchamia przycisk **Zapytaj AI**:
 
-- **Dodaj etykietę `ai-review`** do PR-a. To najbliższy odpowiednik przypisania
-  bota jako recenzenta, jaki oferuje GitHub — konta aplikacji nie mogą zająć
-  natywnego miejsca żądanego recenzenta. Twoje konto reaguje na PR 👀, a recenzja
-  startuje w Control Center; żaden komentarz nie jest publikowany
+- **Dodaj etykietę `ai-review`** do PR-a. Bot reaguje na PR 👀, a recenzja startuje w Control Center; żaden komentarz nie jest publikowany
 - **Skomentuj `@usectrl review`** (albo samo `@usectrl`) w rozmowie w PR. Na Twoim
   komentarzu pojawia się 👀, a potem odpowiedź informuje, że recenzja się
   rozpoczęła (albo że jedna już trwa)
 
-Recenzenci pracują w przestrzeni recenzji PR-a; czytaj i publikuj ustalenia jak
-w [Używaj recenzji opartej na AI](/pl-PL/podrecznik/poradniki/recenzja-ai/). Publikowanie z powrotem
-na GitHuba pozostaje decyzją, którą podejmujesz w Control Center — rozpoczęcie
-recenzji z GitHuba samo z siebie niczego na GitHubie nie publikuje.
+Recenzenci pracują w przestrzeni recenzji PR-a; czytaj i publikuj ustalenia jak w [Używaj recenzji opartej na AI](/pl-PL/podrecznik/poradniki/recenzja-ai/).
 
 Etykieta uruchamia się raz na PR: jej dodanie to prośba, a usunięcie i ponowne
 dodanie nie uzbraja jej ponownie. Aby ponownie uruchomić recenzję — np. po
 wypchnięciu zmian — wspomnij bota.
+
+## Wydaj botowi polecenie
+
+Wzmianka, po której następuje jedno z tych słów, jest poleceniem, a nie pytaniem:
+
+| Komentarz | Co robi |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `@usectrl review` | Rozpoczyna recenzję, obejmującą tylko nowe commity, gdy istnieje wcześniejsza recenzja |
+| `@usectrl full review` | Rozpoczyna recenzję całego PR-a |
+| `@usectrl remember <rule>` | Zapisuje regułę recenzji dla repozytorium; `remember src/api/**: <rule>` ogranicza ją do ścieżki |
+| `@usectrl ignore [reason]` | W wątku ustalenia: odrzuca ustalenie, a kolejne recenzje się z tego uczą. `dismiss` też działa |
+| `@usectrl resolve` | W wątku ustalenia: oznacza ustalenie jako rozwiązane |
+| `@usectrl summary` | Przepisuje komentarz podsumowania recenzji w PR-ze |
+| `@usectrl fix <what>` | Prosi agenta o zaproponowanie minimalnej poprawki |
+
+Kciuk w dół 👎 na jednym z komentarzy liniowych recenzji również odrzuca to ustalenie.
 
 ## Zadaj pytanie
 
@@ -65,16 +61,10 @@ Skomentuj rozmowę w PR:
 
 Co się dzieje, po kolei:
 
-1. Na Twoim komentarzu pojawia się 👀, z Twojego własnego konta, żebyś wiedział,
-   że komentarz został zauważony
+1. Bot reaguje na Twój komentarz 👀, dzięki czemu wiesz, że został zauważony
 2. Pytanie trafia do przestrzeni recenzji PR-a **jako Ty** — z tą samą
    atrybucją, co gdybyś wpisał je w Control Center
-3. Agent odpowiada w przestrzeni, a odpowiedź wraca na PR. Każda odpowiedź
-   zaczyna się od `**Control Center** (for @your-login):`
-
-Pytanie w PR, który nie ma jeszcze recenzji, budzi agenta CEO obszaru roboczego;
-gdy recenzja już się odbyła, odpowiada agent, który odezwał się jako ostatni,
-więc dalsze pytania trafiają do tego, kto ma kontekst.
+3. Agent odpowiada w przestrzeni, a odpowiedź wraca na PR, zaczynając się od `**Control Center** (for @your-login):`
 
 ## Kontynuuj w wątku recenzji
 
@@ -89,64 +79,16 @@ adresowaniem:
 what would the complexity be with the bounded queue instead?
 ```
 
-Rozmowy wieloturowe działają tak samo: każda odpowiedź to kolejne pytanie w tej
-samej rozmowie, z przestrzenią recenzji jako kontekstem, a odpowiedź wraca
-w wątku.
+Polecenia nadal wymagają wzmianki.
 
 Dalsze pytanie na osi czasu rozmowy w PR to nowy komentarz najwyższego poziomu,
 więc nadal wymaga @-wzmianki.
-
-## Z kim rozmawia bot
-
-Zanim cokolwiek zrobi, serwer ustala autora komentarza albo osobę, która dodała
-etykietę `ai-review`:
-
-- **Konto GitHub musi być zalogowane** na tym serwerze. Dopasowanie odbywa się
-  po numerycznym identyfikatorze konta GitHub, nigdy po loginie. Zaloguj się
-  w **Ustawienia → Ty → Profil → Hosting kodu**
-- **Musi to być członek z uprawnieniami do zapisu** (`member`, `admin` lub
-  `owner`) w obszarze roboczym, który łączy repozytorium
-- **Musi móc wykonywać push** do repozytorium na GitHubie. Odpowiedzi używają
-  tokenu ograniczonego do dostępu tej osoby, więc ktoś, kto może tylko czytać,
-  nie dostaje odpowiedzi
-
-Wszyscy inni są po cichu ignorowani: nic nie jest publikowane, a ich słowa nigdy
-nie trafiają do obszaru roboczego. Komentarze botów i własne odpowiedzi Control
-Center nigdy nie są traktowane jako pytania.
-
-### Dwa serwery, jeden PR
-
-👀 to także sposób, w jaki serwery uzgadniają, który odpowiada. Reakcja jest
-dodawana z logowania autora, a GitHub informuje serwer, czy jest nowa. Jeśli
-jesteś zalogowany na dwóch serwerach Control Center, które oba łączą
-repozytorium, odpowiada ten, który zareaguje pierwszy, a drugi milczy. To samo
-dotyczy etykiety.
-
-## Czego się spodziewać
-
-| Rzecz                | Zachowanie                                                               |
-| -------------------- | ------------------------------------------------------------------------ |
-| Potwierdzenie        | 👀 z Twojego konta na komentarzu (albo na PR, w przypadku etykiety), w ciągu jednego obchodu |
-| Odpowiedzi           | Publikowane w tym samym wątku, w którym zadano pytanie, zaczynając od `**Control Center** (for @your-login):`. Autorem jest bot aplikacji. We współdzielonej aplikacji Connect odpowiedź w wątku recenzji jest publikowana z Twojego konta, chyba że operator Connect umieścił tę instalację na liście |
-| Atrybucja w przestrzeni | Pytanie należy do Ciebie; agent działa w Twoim imieniu, zgodnie z ustawieniami autonomii przestrzeni |
-| Recenzje             | Ustalenia trafiają do przestrzeni recenzji; publikacja na GitHubie jest ręczna |
-
-Obchód działa co minutę przy własnej aplikacji i sprawdza do 25 pull requestów;
-przez Connect działa co dwie minuty i sprawdza do 10, bo te wywołania korzystają
-z własnego limitu GitHub każdego członka. Obszar roboczy, którego limit GitHub
-spadł poniżej 15%, jest pomijany, dopóki się nie odnowi. Opóźnienie to cena za
-brak jakiegokolwiek przychodzącego dostępu sieciowego. Nic nie ginie, gdy serwer
-jest offline — komentarz, który nadejdzie w czasie przestoju, zostanie wychwycony
-przy następnym obchodzie.
 
 ## Rozwiązywanie problemów
 
 **Nic się nie dzieje po komentarzu wspominającym bota.**
 
-- Czy aplikacja jest **zainstalowana** na koncie, do którego należy
-  repozytorium, a repozytorium **połączone** z obszarem roboczym? Niepołączone
-  repozytorium jest pomijane, zanim cokolwiek zostanie zapisane, więc
-  połączenie go później nadal zadziała
+- Czy aplikacja jest **zainstalowana** na koncie, do którego należy repozytorium, a repozytorium **połączone** z obszarem roboczym? Połączenie repozytorium później nadal dostarczy komentarz
 - Czy jesteś zalogowany do GitHuba na tym serwerze, jesteś członkiem
   z uprawnieniami do zapisu i możesz wykonywać push do repozytorium? Serwer
   ignoruje wszystkich innych bez odpowiedzi
@@ -156,11 +98,7 @@ przy następnym obchodzie.
 
 **Etykieta nie rozpoczyna recenzji.**
 
-Uruchamia się raz na PR, a osoba, która ją dodała, przechodzi te same kontrole
-co autor komentarza. Jeśli recenzja już się odbyła albo etykietę dodano, zanim
-serwer w ogóle zobaczył PR (pierwszy obchód zapisuje zaległości po cichu, zamiast
-je szturmować), wspomnij bota — `@usectrl review` zawsze rozpoczyna
-recenzję, chyba że jakaś już trwa.
+Uruchamia się raz na PR, a osoba, która ją dodała, przechodzi te same kontrole co autor komentarza. Jeśli recenzja już się odbyła albo etykietę dodano, zanim serwer w ogóle zobaczył PR, wspomnij bota: `@usectrl review` zawsze rozpoczyna recenzję, chyba że jakaś już trwa.
 
 **Odpowiedź bota nigdy nie dotarła na GitHuba.**
 
@@ -179,3 +117,7 @@ w wątku, jeśli to ważne.
   własnego konta GitHub, po którym bot Cię rozpoznaje
 - [Używaj przestrzeni](/pl-PL/podrecznik/poradniki/przestrzenie/): pokój, do którego to wszystko
   trafia
+
+## Powiązane koncepcje
+
+- [Konwersacje PR](/pl-PL/podrecznik/koncepcje/rozmowy-w-pr/)

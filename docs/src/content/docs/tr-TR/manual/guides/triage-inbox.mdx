@@ -2,13 +2,10 @@
 title: Gelen kutunuzu triyaj etme
 description: Birleşik gelen kutusunda çalışın — sizi engelleyenleri temizleyin, sizi bekleyenleri inceleyin ve kendi PR'larınızı izleyin.
 slug: tr-TR/kilavuz/nasil-yapilir/gelen-kutusu-triyaji
-sourceHash: 78a60272d46bc865d25bd7bc98796a89978e3e7c
+sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
 ---
 
-Bu kılavuz gelen kutunuzda nasıl çalışacağınızı gösterir: sizi engelleyen ya da
-açıkça sizden isteyen her şeyi toplayan tek yüzey — bekleyen ajan onayları,
-başarısız bilet eşitlemeleri ve sizi inceleyici ya da yazar olarak ilgilendiren
-her pull request.
+Gelen kutusu, sizi engelleyen ya da açıkça sizden isteyen her şeyi toplar: bekleyen ajan onayları, başarısız bilet eşitlemeleri, bir karar bekleyen hedefler ve öneriler ile sizi inceleyici ya da yazar olarak ilgilendiren her pull request.
 
 ## Gelen kutusunu açın
 
@@ -17,54 +14,12 @@ her pull request.
    sayar.
 2. Ya da <kbd>⌘K</kbd> tuşlarına basıp **Gelen kutusu** gezinme komutunu
    çalıştırın.
-3. Ya da doğrudan `/workspaces/<workspace-id>/inbox` adresine derin bağlantı
-   kurun.
 
-Kenar çubuğundaki giriş her zaman canlı sayıyı gösterir; böylece sayfayı açmadan
-triyaj işinin biriktiğini görebilirsiniz.
+## Gelen kutusunu okuyun
 
-## Önem derecesini bir bakışta okuyun
+Sabitlenmiş **Dikkatin gerekiyor** şeridi, pull request’lerin üstünde durur; en acil olanı önce, sonra en uzun süre bekleyen. Altında, PR’ler bir sonraki adıma göre gruplanır: **İncelemen gerekiyor**, **Sana iade edildi**, **Onaylandı**, **Taslaklar**, **İnceleyenler bekleniyor**, **Birleştiriliyor ve yakın zamanda birleştirilenler**, **Yazar bekleniyor**. Üstteki bölümler _sizden_ ne beklendiğini gösterir; geri kalanlar _sizin_ PR’lerinizin durumunu gösterir. **İncelemen gerekiyor**, üyesi olduğunuz bir ekibin hâlâ istediği PR’leri de içerir.
 
-Yukarıdan aşağıya göz gezdirdiğinizde gelen kutusu zaten aciliyete göre
-sıralanmıştır:
-
-1. Sabitlenmiş **Dikkatin gerekiyor** şeridi, PR bölümlerinin üstünde durur.
-   Her kart bir önem derecesi çipi taşır. Kayıtlı kaynaklar (bir onay isteminde
-   takılıp kalmış bir ajan, satıcı yansıması eskimiş bir bilet eşitlemesi)
-   **Engellendi** üretir.
-2. Şeridin içinde en acil önem derecesi önce gelir; eşitlik durumunda en uzun
-   süredir bekleyen öğe öne geçer.
-3. Şeridin altında PR'lar sabit inceleme yaşam döngüsü bölümlerine ayrılır —
-   **İncelemen gerekiyor**, **Sana iade edildi**, **Onaylandı**, **Taslaklar**,
-   **İnceleyenler bekleniyor**, **Birleştiriliyor ve yakın zamanda
-   birleştirilenler**, **Yazar bekleniyor**. Üstteki bölümler _sizin_
-   ilgilenmeniz gerekenlerdir; geri kalanı _sizin_ PR'larınızın durumunu
-   gösterir. **İncelemen gerekiyor**, bunu destekleyen forge'larda üyesi
-   olduğunuz bir ekibi hâlâ isteyen PR'ları da kapsar (herhangi bir ekip
-   arkadaşı inceleme yaptığında GitHub ekibi listeden düşürür).
-
-Bir öğe gelen kutusuna yalnızca bir şeyi engellediğinde ya da açıkça sizden
-istediğinde düşer. Boş bir şerit ile boş bir bölüm listesi, **Hepsi tamamlandı**
-ifadesini yalnızca bu boşluk güvenilir olduğunda gösterir.
-
-## Her forge'da tek gelen kutusu
-
-Çalışma alanı birden fazla kod barındırıcısında depo barındırıyorsa gelen kutusu
-bunları tek bir akışta birleştirir — bir GitHub pull request'i ile bir Bitbucket
-pull request'i aynı bölümde, satıcıya göre gruplanmak yerine zamana göre
-sıralanarak yer alır. Onları birbirinden ayıran şey, satırın `repo #number` üst
-verisidir.
-
-“Sizin” olma durumu **forge başına** çözülür, çünkü her birinde farklı bir
-hesapsınız. Bir pull request ancak deponun gerçekten bulunduğu forge'daki
-kimliğinizle eşleştiğinde sizin sayılır ya da incelemenizi istiyor kabul edilir.
-
-Çalışmayan ya da bağlı olmayan bir forge hiçbir şey katmaz ve gelen kutusunun
-geri kalanına dokunmaz — bozuk tek bir bağlantı listeyi asla tümüyle boşaltmaz.
-Her forge oturum açması henüz çözülmemişken (**GitHub hesabın doğrulanamadı** —
-metin yine de GitHub'ı adlandırır), githubstatus.com bir olay bildirdiğinde ya da
-bağlı depoları kapsayan bir GitHub App kurulumu askıya alındığında boş durum,
-**Hepsi tamamlandı** yerine bir uyarı belirtir.
+Çalışma alanındaki her forge’un pull request’leri aynı bölümlerde durur. Çalışmayan ya da bağlı olmayan bir forge, diğerlerini bozmadan bırakır; bkz. [Bir kod barındırıcısını bağlama](/tr-TR/kilavuz/nasil-yapilir/kod-barindiricisi-baglama/#karma-çalışma-alanları). **Güncelsiniz** yalnızca gelen kutusu boşluğuna güvenebildiğinde görünür. Aksi halde neden yanlış olabileceğini söyler; örneğin **GitHub hesabın doğrulanamadı** ya da **GitHub kapalı olabilir**.
 
 ## Dikkat şeridini temizleyin
 
@@ -74,29 +29,10 @@ Her şerit kartının tek bir sonraki eylemi vardır:
    birlikte o ajanın alanına gelirsiniz. Onaylama ya da reddetme işlemini orada
    yapın ([Bir ajanla sohbet etme](/tr-TR/kilavuz/nasil-yapilir/ajanla-sohbet/)
    sayfasına bakın).
-2. Kart bir satıcı için **Eşitleme başarısız** diyorsa **Açık**'a tıklayın —
-   **Ayarlar → Çalışma alanı → Entegrasyonlar** sayfasına gelirsiniz; buradaki **Senkron
-   sağlığı** kartı her bağlantının son eşitlemesini, ardışık hata serisini ve son
-   sonucunu gösterir. Gelen kutusunda satıcı başına yalnızca en son hata görünür;
-   bu yüzden düzelmiş bir eşitleme kartı temizler.
-3. Bir kartta **Hedef incelemeyi bekliyor** ya da **Hedefe sizin ilginiz gerekiyor** yazıyorsa **İnceleme**'ye tıklayın — hedefin sayfasına gidersiniz; orada onaylar, sürdürür ya da neyi beklediğine yanıt verirsiniz. Sürdürmek, hedefi başlatan kişiye aittir. Bir pipeline'ın başlattığı bir hedefi onaylamak ise o çalıştırmayı başlatan kişiye aittir (bkz. [Bir hedefi yürütme](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/)). Yalnızca üzerinde işlem yapabileceğiniz hedefler listelenir: incelemeyi bekleyen ya da bir kişiye ihtiyaç duyan, sizin başlattığınız bir hedef.
+2. Bir satıcı için bir kart **Eşitleme başarısız** diyorsa **Açık**’a tıklayın; **Ayarlar → Çalışma alanı → Entegrasyonlar** sayfasına gidersiniz. Bu sayfadaki **Senkron sağlığı** kartı her bağlantının son eşitlemesini gösterir ve **Şimdi eşitle** seçeneğini sunar.
+3. Bir kartta **Hedef incelemeyi bekliyor** ya da **Hedefe sizin ilginiz gerekiyor** yazıyorsa **İncele**’ye tıklayın; hedefin sayfasına gidersiniz ve orada onaylar, sürdürür ya da neyi beklediğine yanıt verirsiniz (bkz. [Bir hedefi yürütme](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/)). Yalnızca üzerinde işlem yapabileceğiniz hedefler listelenir.
 4. Bir kartta **İyileştirme önerildi** yazıyorsa **İnceleme**'ye tıklayın — önerinin sayfasına gidersiniz; orada kabul eder ya da reddedersiniz.
 3. Kartlar, altta yatan durum çözüldüğünde kendiliğinden kaybolur (ajana yanıt verildiğinde, eşitleme düzeldiğinde, hedef ilerlediğinde, öneri karara bağlandığında) — elle kapatılacak bir şey yoktur.
-
-:::note[Bunlar tur başına onaylardır, yönetişim onayları değil]
-Bir “ajan onayı” kartı, çalışan bir ajanın kendi konuşmasında tek bir eylem için
-izin istemek üzere duraklamasıdır. Ajanların onay MCP araçlarıyla oluşturduğu
-yönetişim `Approval` kaydından farklı bir şeydir — o kayıtların uygulamada hiçbir
-insan ekranı yoktur ve burada asla görünmez.
-:::
-
-:::caution[Senkron sağlığı salt okunurdur]
-Kart, bilet eşitleme bağlantıları hakkında bilgi verir; **Şimdi senkronize et**
-düğmesinin dışında bir bağlantı oluşturamaz, düzenleyemez ya da yeniden
-bağlayamaz ve bunu yapabilen başka bir ekran da yoktur. Yapılandırılmış bağlantı
-yoksa kart yalnızca “Henüz senkron bağlantısı yok” yazar; yeni bir çalışma
-alanının gösterdiği de budur.
-:::
 
 ## Engelleyene göre filtreleyin
 
@@ -107,15 +43,7 @@ alanının gösterdiği de budur.
    sayaçları, her seçeneğin kaç gelen kutusu öğesiyle eşleştiğini gösterir.
 3. Etkin filtreler listenin üstündeki çubukta çip olarak görünür; o ölçütü
    bırakmak için bir çipin ✕ simgesine tıklayın.
-4. Bölümler arasında geçmek için sol rayı kullanın — her giriş canlı sayısını
-   gösterir ve vurgu kaydırma konumunuzu izler. Triyaj etmediğiniz bölümleri
-   daraltmak için bölüm başlığına tıklayın (örneğin incelemeleri temizlerken
-   **Taslaklar**).
-5. Her bölümü sıralamak için bir sütun başlığına (başlık, değişiklikler ya da
-   güncellendi) tıklayın; yönü tersine çevirmek için etkin sütuna yeniden
-   tıklayın. Görüntüleme seçenekleri düğmesi taslak görünürlüğünü, yakın zamanda
-   birleştirilenler aralığını, satır özelliklerini, sıralamayı ve gruplamayı
-   denetler (gelen kutusunun düzenini yalnızca yazara göre gruplama değiştirir).
+4. Bölümler arasında geçmek için sol rayı kullanın ve triyaj etmediğiniz bölümleri daraltmak için bölüm başlığına tıklayın (örneğin incelemeleri temizlerken **Taslaklar**).
 
 Buradaki filtreler PR kuyruğundan bağımsızdır — gelen kutusunu daraltmak
 kuyruğun filtrelerini asla değiştirmez, tersi de geçerlidir.
@@ -131,45 +59,9 @@ kuyruğun filtrelerini asla değiştirmez, tersi de geçerlidir.
    oldu), düzeltmeleri kendi checkout'unuzdan push edin ya da takibi bir ajana
    devredin.
 4. PR **Onaylandı** bölümündeyse ayrıntı sayfasından birleştirin.
-5. İncelemeyi kendiniz yapmak yerine devretmeyi tercih ediyorsanız
-   [İnceleyici ajanları
-   gönderme](/tr-TR/kilavuz/nasil-yapilir/inceleyici-ajanlari-gonderme/) ve
-   [gönderim yaşam
-   döngüsü](/tr-TR/kilavuz/kavramlar/gonderim-yasam-dongusu/) sayfalarına bakın.
+5. İncelemeyi kendiniz yapmak yerine devretmeyi tercih ediyorsanız, bkz. [İnceleyici ajanları gönderme](/tr-TR/kilavuz/nasil-yapilir/inceleyici-ajanlari-gonderme/).
 
-Altta yatan durum değiştiğinde (incelemeniz düştüğünde, PR birleştiğinde)
-sınıflandırıcı PR'ı otomatik olarak yeni bölümüne taşır.
-
-## Hatalı bir işlemi geri alın
-
-1. Son işlemi geri almak için <kbd>⌘Z</kbd>, yeniden yapmak için <kbd>⌘⇧Z</kbd>
-   tuşlarına basın.
-2. Bir metin alanı odaktaysa ⌘Z bunun yerine alanın metnini düzenler — uygulama
-   düzeyinde bir işlemi geri almak için önce alanın dışına tıklayın.
-
-## Kısayolları yerinde görün
-
-Klavye kısayolları özetini açmak için (hiçbir metin alanı odakta değilken)
-<kbd>?</kbd> tuşuna basın. Gelen kutusunun <kbd>f</kbd> filtre kısayolu da dâhil
-olmak üzere geçerli rotada etkin olan her tuş bağlamasını listeler. Haritanın
-tamamı [klavye kısayolları
-referansında](/tr-TR/kilavuz/referans/klavye-kisayollari/) yer alır.
-
-## Komut paletinden yönetin
-
-1. Komut paletini açmak için herhangi bir yerde <kbd>⌘K</kbd> tuşlarına basın.
-2. Sayfaya atlamak için **Gelen kutusu** yazın ya da bir PR başlığı yazın — palet
-   eşleşen pull request'leri listeler ve seçtiğinizi açar.
-3. Gelen kutusu açıkken, paylaşmak üzere o URL'yi kopyalamak için **Bu sayfanın
-   bağlantısını kopyala** komutunu çalıştırın. Komut geçerli rotayı kopyalar; bu
-   yüzden yalnızca bu sayfadayken gelen kutusu URL'sidir.
-
-## Gerektiğinde yenileyin
-
-Gelen kutusu canlı güncellenir, ancak verilerin eskimiş olabileceğinden
-şüpheleniyorsanız araç çubuğundaki yenileme denetimine tıklayın — bu, bağlı her
-forge'ta sunucu tarafında hemen bir tarama başlatır ve birleştirilen/incelenen
-katmanları yeniden çeker. Simge, her getirme tamamlanana kadar döner.
+Gelen kutusu canlı güncellenir. Verilerin eskimiş olabileceğinden şüpheleniyorsanız, araç çubuğundaki yenile simgesine tıklayarak bağlı her forge’u şimdi denetleyin.
 
 ## İlgili kılavuzlar
 

@@ -2,15 +2,10 @@
 title: Conectar a um servidor remoto
 description: Aponte o aplicativo de desktop ou o cliente web para um cc_server em execução em outro lugar e alterne entre servidores sem reiniciar.
 slug: pt-BR/manual/guias/conectar-servidor-remoto
-sourceHash: 89f3745faa7bf8228d8df77a07a9f3742d4c3df2
+sourceHash: 51d48768dd7bdf6bff72954edd3033c02f4651a9
 ---
 
-Todo cliente é um renderizador sobre um `cc_server` que é dono dos dados. O
-desktop pode executar um dentro de si mesmo; o aplicativo web em
-[app.usectrl.dev](https://app.usectrl.dev) não pode, porque uma aba de navegador
-não consegue hospedar um servidor. De qualquer forma, este guia aponta um cliente
-para um servidor em execução em outro lugar — uma máquina pequena, uma VM na
-nuvem, um servidor de build.
+Aponte o aplicativo de desktop ou o aplicativo web para um `cc_server` rodando em outro lugar: uma caixa pequena, uma VM na nuvem, um servidor de build.
 
 ## Pré-requisitos
 
@@ -19,25 +14,9 @@ nuvem, um servidor de build.
 
 ### Verifique se o servidor está acessível
 
-Um servidor local não precisa de nada: `ws://localhost:9030/rpc` funciona tanto
-no desktop quanto no navegador, porque os navegadores tratam o loopback como uma
-origem confiável.
+Um servidor local não precisa de nada: `ws://localhost:9030/rpc` funciona tanto no desktop quanto no navegador.
 
-Um servidor em outra máquina é diferente. `app.usectrl.dev` é servido por HTTPS,
-então o navegador só abrirá um socket `wss://` com um certificado em que já
-confie — e o `cc_server` se recusa desde o início a vincular um endereço que não
-seja de loopback sem TLS. Forneça a ele uma destas opções:
-
-- um certificado diretamente, com `--tls-cert` e `--tls-key`
-- um proxy reverso que termina o TLS na frente, com o servidor iniciado com `--insecure` (texto simples entre o proxy e o servidor no listener externo, somente em uma rede confiável; isso não desativa a sessão de cliente cifrada obrigatória)
-- um túnel ou VPN que forneça o certificado — Tailscale, cloudflared ou equivalente. **Configurações → Servidor → Conexão e status** traz o túnel integrado, com adesão opcional, em **Compartilhar este servidor**.
-
-Dois ajustes do lado do servidor passam fácil despercebidos. Atrás de um proxy,
-NAT ou túnel, defina `--public-url` como o endereço que os clientes devem
-realmente acessar — por padrão ele usa a vinculação local, então sem isso os
-clientes tentam o host errado. E se você hospeda sua própria cópia da build web,
-adicione a origem dela a `--allowed-origins`, que por padrão contém apenas
-`https://app.usectrl.dev`; clientes de loopback e nativos são sempre permitidos.
+Um servidor em outra máquina precisa ser acessível por `wss://` com um certificado em que o navegador confie: o certificado próprio, um proxy que termina o TLS ou um túnel. Atrás de um proxy, NAT ou túnel, ele também precisa de `--public-url` definido com o endereço que você acessa. Veja [Iniciar o servidor](/pt-BR/manual/guias/executar-servidor-headless/#iniciar-o-servidor).
 
 ## Conectar o aplicativo de desktop
 
@@ -55,71 +34,31 @@ Em um desktop que já executa o próprio servidor:
 2. Clique em **Adicionar servidor**. Informe a URL do servidor (`wss://host:9030/rpc`) e um código de convite ou, em **Usar uma chave de pareamento**, um ID do dispositivo e uma chave de emparelhamento. O botão de sufixo do campo de URL descobre instâncias de `cc_server` na sua LAN ou tailnet.
 3. Clique em **Conectar** e depois em **Alternar** na linha do novo servidor.
 
-A alternância é ao vivo: o aplicativo se reconstrói em torno da nova sessão no
-mesmo lugar, sem reiniciar. Se a conexão falhar, você permanece no servidor atual
-e vê o erro. A linha do servidor em que você está não tem a ação **Alternar**; o
-servidor local é a primeira linha, rotulada **Executar neste aplicativo**.
+A alternância é ao vivo: o aplicativo se reconstrói em torno da nova sessão no mesmo lugar, sem reiniciar. Se a conexão falhar, você permanece no servidor atual e vê o erro. O servidor local é a primeira linha, rotulada **Executar neste aplicativo**.
 
-Depois de alternar, o desktop não detém nenhum banco de dados. Todas as telas leem
-e gravam por meio do servidor remoto, por uma sessão WebSocket assinada e cifrada de
-ponta a ponta; a mesma proteção vale no loopback e pelo relay.
+O painel flutuante **Atividade do servidor** mostra o progresso da conexão e mantém ali uma etapa que falhou, com os seus **Detalhes técnicos**.
 
 ## Conectar o cliente web
 
-A build web é sempre remota.
-
 1. Abra [app.usectrl.dev](https://app.usectrl.dev), ou sua própria cópia da build web.
 2. Clique em **Conectar a um servidor** e informe a URL do servidor, mais um código de convite ou, em **Usar uma chave de pareamento**, um ID do dispositivo e uma chave de emparelhamento. **Colar um link de pareamento** aceita, em vez disso, um link de convite ou de emparelhamento.
-3. Clique em **Conectar**. O cliente se conecta ao servidor e renderiza a mesma interface que o desktop.
+3. Clique em **Conectar**.
 
-Se houver um link direto de emparelhamento na URL, a caixa de diálogo de conexão
-abre com os campos preenchidos, para que você possa conferir o servidor antes de
-clicar em **Conectar**. A chave de emparelhamento viaja no **fragmento** da URL, que os navegadores nunca
-enviam ao servidor que hospeda a página. Trate o link como um segredo e confie na
-página que serve o cliente web: o fragmento não protege contra código malicioso da
-página.
-
-:::note[Mídia, editores e segurança]
-A mídia (avatares, imagens do feed de notícias, capturas de tela de PR), as
-transferências de backup e o tráfego do editor incorporado usam o túnel de recursos
-cifrado, não rotas HTTP públicas legíveis. O editor de navegador confiável roda na
-origem própria do app web; o seu service worker conduz as requisições pela sessão
-cifrada autenticada até o backend code-server no `cc_server`. Hospede o
-cliente web por HTTPS ou em loopback seguro para que os service workers estejam
-disponíveis.
-Clientes nativos usam uma fachada de loopback com escopo de capacidade.
-
-Somente o proprietário do servidor pode abrir o editor incorporado code-server: ele roda no servidor como o próprio usuário do servidor. Uma sessão pertence ao dispositivo e à pessoa que a abriu. Ela abre com a confiança do espaço de trabalho do VS Code ativada, então o VS Code pergunta antes de confiar em uma pasta, e com tarefas automáticas desativadas. Todos os outros continuam com o editor de arquivo único integrado e as visualizações de arquivos.
-:::
-
-### O que o navegador não faz
-
-O cliente web lê e grava no mesmo servidor que o desktop, mas algumas superfícies
-precisam de uma janela nativa ou dos próprios dispositivos da máquina:
-
-- sem notificações pop-up do sistema operacional, sons de notificação nem faixa de banners ambiente (a central de notificações no aplicativo continua funcionando)
-- sem descoberta de servidores na LAN ou tailnet na caixa de diálogo **Adicionar servidor**
-- sem leitor de artigos no aplicativo — os artigos do feed de notícias abrem em uma nova aba
-- sem refazer um resumo de reunião e sem cancelar um que está sendo processado
-
-Dois se comportam de forma diferente em vez de estarem ausentes. A **gravação** de
-reuniões funciona no navegador, capturando seu microfone e um compartilhamento de
-tela que inclui uma faixa de áudio. O botão com o nome do seu editor (como **Abrir no VS Code**) pede ao servidor que inicie o
-editor na tela do _servidor_, então ele só é oferecido ao proprietário do servidor,
-e o botão se oculta diante de um host headless sem editores instalados.
+Se um link de emparelhamento abriu a página, a caixa de diálogo de conexão abre com os campos preenchidos, para que você possa conferir o servidor antes de clicar em **Conectar**. Trate o link como um segredo: ele carrega a chave de emparelhamento.
 
 ## Solução de problemas
 
-- **A conexão expira**: o servidor precisa estar acessível a partir do cliente. Verifique a vinculação (`--bind any`), se a porta está aberta e se `--public-url` indica o endereço que o cliente consegue realmente acessar. Na internet aberta, o TLS é obrigatório — uma vinculação em texto simples fora do loopback é recusada na inicialização, a menos que o servidor tenha sido iniciado com `--insecure` atrás de um proxy.
+- **A conexão atinge o tempo limite**: verifique a vinculação (`--bind any`), se a porta está aberta e se `--public-url` indica o endereço que o cliente consegue realmente acessar.
 - **O navegador se recusa a conectar, mas um cliente nativo funciona**: a origem do navegador não está na lista `--allowed-origins` do servidor. O padrão permite apenas `https://app.usectrl.dev` (além do loopback).
-- **A identidade do servidor mudou**: o cliente rejeita uma impressão digital diferente do pin salvo. Verifique a identidade do servidor fora de banda e emparelhe de novo por um canal confiável; não ignore o aviso nem mude para um cliente mais antigo ou em texto claro.
-- **Chave de emparelhamento rejeitada**: execute `cc_server pair` novamente no servidor para rotacionar a chave desse dispositivo e informe a nova. Um dispositivo revogado descobre que sua credencial sumiu e falha de forma segura; a revogação derruba uma sessão ativa em segundos.
-- **Espaço de trabalho errado**: o espaço de trabalho faz parte da URL (`/workspaces/:workspaceId/…`) e acompanha todas as chamadas, então trocar de espaço de trabalho em um cliente altera apenas a sua própria visão. Você só consegue acessar espaços de trabalho dos quais é membro — qualquer outro é recusado com "Not a member of this workspace". Consulte [Espaços de trabalho e isolamento](/pt-BR/manual/conceitos/espacos-de-trabalho/).
+- **A porta do servidor já está em uso**: outro `cc_server`, muitas vezes o servidor local do próprio desktop, ocupa a porta. Pare-o ou inicie o servidor em outra `--port`.
+- **A identidade do servidor mudou**: o cliente rejeita uma impressão digital diferente do pin salvo. Verifique a identidade do servidor fora de banda e emparelhe de novo por um canal confiável.
+- **Chave de emparelhamento rejeitada**: execute `cc_server pair` novamente no servidor para rotacionar a chave desse dispositivo e informe a nova. Uma credencial revogada ou expirada deixa de funcionar imediatamente.
+- **“Não é membro deste espaço de trabalho”**: você só consegue acessar espaços de trabalho dos quais é membro. Peça a um administrador do espaço de trabalho que convide você. Veja [Espaços de trabalho e isolamento](/pt-BR/manual/conceitos/espacos-de-trabalho/).
 
 ## Guias relacionados
 
 - [Executar um servidor headless](/pt-BR/manual/guias/executar-servidor-headless/)
-- [Emparelhar um dispositivo](/pt-BR/manual/guias/emparelhar-dispositivo/): o caminho do relay para o telefone
+- [Emparelhar um dispositivo](/pt-BR/manual/guias/emparelhar-dispositivo/)
 
 ## Conceitos relacionados
 

@@ -1,35 +1,61 @@
 ---
 title: Pipeline steps
-description: Reference for pipeline step kinds, step body keys, their configuration and step results.
+description: Reference for pipeline step kinds, the node library, step body keys, their configuration and step results.
 ---
 
 A pipeline step has two independent axes:
 
 - **Kind** (`StepKind`) — how the engine _schedules_ the step relative to its triggers.
-- **Body key** (`BuiltInBodyKeys`) — which registered body closure _executes_ the step's work.
+- **Body key** — which registered body _executes_ the step's work.
 
 ## Step kinds
 
-Defined in `packages/cc_domain/lib/features/pipelines/domain/entities/step_kind.dart`.
+| Kind       | Scheduling semantics |
+| ---------- | -------------------- |
+| `trigger`  | A start node, one per trigger (manual, schedule, webhook or event). Does no work; its body is the no-op `pipeline.trigger`. A run enters the start that matches what started it and ignores the wires of the others. |
+| `listen`   | Runs when every incoming step has completed. If an incoming step is skipped, or a router takes another branch, this step is skipped too. The editor calls it **Start when: Any incoming step finishes**. |
+| `join`     | Runs when every step it waits for has reached a terminal state, skipped included. The editor calls it **Start when: Every incoming step has finished**. |
+| `router`   | Conditional branching: the body returns a route key, only the outgoing edge with that key fires, and the other branches are skipped. |
+| `forEach`  | Scheduled like `listen`. The `flow.forEach` body does the iterating; the engine does not spawn one step per item. |
+| `terminal` | Scheduler sentinel with no body. The run completes when a terminal step is reached through a completed branch. The editor adds and wires it for you. |
 
-| Kind       | Scheduling semantics                                                                                                                                                                                                                     |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `trigger`  | Mandatory entry point — exactly one per template, always the first node. Does no work itself; what starts the run (manual / event / schedule) is tracked separately as `PipelineTrigger` rows. Its body is the no-op `pipeline.trigger`. |
-| `listen`   | Fires when all source steps (in `StepTrigger.sourceStepIds`) complete.                                                                                                                                                                   |
-| `join`     | Fires when all steps in `waitForStepIds` reach terminal state.                                                                                                                                                                           |
-| `router`   | Conditional branching — the body returns `StepResult.route(key)`, which fires only the downstream edge whose `routeKey` matches; unselected branches are marked skipped.                                                                 |
-| `forEach`  | Scheduled like `listen` (fires when all `sourceStepIds` complete). The registered `flow.forEach` body is what iterates; the engine does not spawn one child step per item.                                                               |
-| `terminal` | Scheduler sentinel with no body. The pipeline run completes when a terminal step finishes.                                                                                                                                               |
+## Node library
+
+The entries in the editor's **Node library**, with the kind and body each one adds. Triggers sit in their own **Triggers** section; see [Set up pipeline triggers](/manual/guides/pipeline-triggers/).
+
+| Palette id               | Name                          | Group        | Kind     | Body key |
+| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
+| `bash.script`            | Bash script                   | Code         | listen   | `pipeline.bashScript` |
+| `bash.clonePr`           | Clone PR branch               | PR review    | listen   | `pipeline.bashScript` (preset script: `gh pr view`, then `gh repo clone` of the head branch) |
+| `messaging.createSpace`  | Open conversation             | Messaging    | listen   | `messaging.createSpace` |
+| `prReview.comment`       | Post PR comment               | PR review    | listen   | `prReview.comment` |
+| `prompt.reviewer`        | Reviewer (prompt)             | PR review    | listen   | `conversation.promptAgent` (reviewer prompt preset) |
+| `prompt.join`            | Consolidate (join)            | Agents       | join     | `conversation.promptAgent` (consolidation prompt preset) |
+| `prompt.custom`          | Custom prompt                 | Agents       | listen   | `conversation.promptAgent` |
+| `goal.pursue`            | Pursue a goal                 | Agents       | listen   | `goal.pursue` |
+| `messaging.postSpace`    | Post to space                 | Messaging    | listen   | `messaging.postSpace` |
+| `pipeline.notify`        | Send notification             | Messaging    | listen   | `pipeline.notify` |
+| `pipeline.condition`     | Condition / switch (router)   | Flow & logic | router   | `pipeline.condition` (switch preset) |
+| `condition.fileExists`   | If file exists (router)       | Flow & logic | router   | `pipeline.condition` (one `fileExists` predicate) |
+| `condition.anyOf`        | Any file exists (OR router)   | Flow & logic | router   | `pipeline.condition` (`fileExists` over several paths) |
+| `condition.allOf`        | All conditions (AND router)   | Flow & logic | router   | `pipeline.condition` (`and` of `fileExists` predicates) |
+| `team.dispatch`          | Team dispatch                 | Agents       | listen   | `team.dispatch` |
+| `human.gate`             | Approval gate                 | Flow & logic | listen   | `human.gate` |
+| `flow.forEach`           | For each (map)                | Flow & logic | forEach  | `flow.forEach` |
+| `flow.callPipeline`      | Call sub-pipeline             | Flow & logic | listen   | `flow.callPipeline` |
+| `repos.cleanup`          | Clean up worktrees            | Flow & logic | listen   | `repos.cleanup` |
+| `backup.workspace`       | Back up workspace             | Flow & logic | listen   | `backup.workspace` |
+| `backup.deleteOlderThan` | Delete backups older than     | Flow & logic | listen   | `backup.deleteOlderThan` |
+
+The two bash entries are hidden on a public demo server. Only a workspace admin can save a pipeline with a bash step.
 
 ## Step bodies
 
-Registered body closures keyed by the constants in `BuiltInBodyKeys` (`packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart`). There are 25, all listed below. Configuration is read from the step's `PipelineNodeConfig` (see below) unless noted; "state keys" are read from pipeline state / trigger payload at execution time.
-
-A step whose `bodyKey` is not registered produces a warning at template load and then never executes — it does not fail the run. `trigger` and `terminal` steps are exempt from that warning: the trigger still runs the no-op `pipeline.trigger` body; a `terminal` step has no body.
+There are 34 registered bodies, all listed below. Configuration is read from the step's `PipelineNodeConfig` (see below) unless noted; "state keys" are read from pipeline state or the trigger payload at execution time. Saving a pipeline whose step names an unregistered body fails with `Step "<id>" uses unknown body "<key>".`
 
 ### `pipeline.trigger`
 
-No-op body of the mandatory `trigger` node — completes immediately so the engine fans out to downstream listeners. No configuration.
+No-op body of a `trigger` node: completes immediately so the engine fans out to that start's listeners. No configuration.
 
 ### `pipeline.bashScript`
 
@@ -40,26 +66,47 @@ Agentless shell step (`bash -c`). `{{key}}` placeholders in the script are subst
 | `script`     | Shell command to execute (required)              |
 | `outputKey`  | State key that receives trimmed stdout on exit 0 |
 
-Runs inside the host's OS sandbox with cwd `<cc_root>/pipelines/<pipelineRunId>/` (shared by all bash steps in a run); a host with no sandbox fails the step. The server's data directory and `.env` file are unreadable, git and `gh` see no host configuration, and `GH_TOKEN` / `GITHUB_TOKEN` hold a one-repository `read` token only when `repo_full_name` (state or trigger payload) names a GitHub repo linked to the workspace. Creating or editing a template with this step needs a workspace admin. Also writes `<stepId>_runDir` to state. Non-zero exit fails the step with the stderr tail.
+Runs inside the host's OS sandbox with cwd `<cc_root>/pipelines/<pipelineRunId>/` (shared by all bash steps in a run); a host with no sandbox fails the step. The server's data directory and `.env` file are unreadable, git and `gh` see no host configuration, and `GH_TOKEN` / `GITHUB_TOKEN` hold a one-repository `read` token only when `repo_full_name` (state or trigger payload) names a GitHub repo linked to the workspace. Creating or editing a pipeline with this step needs a workspace admin. Also writes `<stepId>_runDir` to state. Non-zero exit fails the step with the stderr tail.
+
+### `messaging.createSpace`
+
+Opens the space the run's agent steps work in and publishes its id under `outputKey` (built-ins and the palette use `pipeline_space_id`). Agent steps join a room and never open one, so an agent step with no room fails at dispatch.
+
+| Config field / extras         | Description |
+| ----------------------------- | ----------- |
+| `repoIds`                     | Repos to check out, as `<repoId>` or `<repoId>@<branch>`; `{{key}}` placeholders allowed. Empty means none |
+| `extras.allRepos`             | Check out every workspace repo |
+| `extras.agentIds`             | Agents the room opens with |
+| `extras.spaceName`            | Room name (default: the node's label); supports `{{key}}` |
+| `extras.mode`                 | `chat`, `plan` or `review` (default `review`): the mode of the room's standing conversation and of every stream a step opens there without naming its own |
+| `extras.createConversation`   | Also open a named conversation (`extras.conversationTitle`), published as `pipeline_conversation_id`. Off by default |
+| `extras.awaitReady`           | Wait for the checkout; then writes `repo_local_path` (one repo) and `space_repo_paths` |
+| `extras.readyTimeoutMs`       | How long to wait for the checkout (default 180 seconds) |
+| `extras.pathOutputKey`        | State key for the checkout path in place of `repo_local_path` |
+| `extras.spaceId`              | Reuse an existing space instead of opening one |
+| `extras.pr`                   | Use the pull request's own space, for the pull request the trigger payload names |
+| `extras.hidden`               | Keep the room out of the sidebar |
+
+The editor's **Repositories to clone** field treats an empty selection as every repo, while this body checks out none unless `extras.allRepos` is set. Selecting every repo with no branch typed also saves an empty selection.
 
 ### `conversation.promptAgent`
 
-Generic prompt-and-dispatch node: renders the prompt, dispatches the agent into a conversation and suspends until the run finishes. The agent's `submit_output` payload is harvested into state under `outputKey`.
+Generic prompt-and-dispatch node: renders the prompt, dispatches the agent into the room and suspends until the run finishes. The agent's `submit_output` payload is harvested into state under `outputKey`. A prompt placeholder that resolves to nothing fails the step and names the missing keys.
 
-| Config field       | Description                                                  |
-| ------------------ | ------------------------------------------------------------ |
-| `agentId`          | Workspace-scoped agent UUID to dispatch (required)           |
-| `prompt`           | Instruction text; supports `{{key}}` substitution (required) |
-| `outputKey`        | State key for the harvested output                           |
-| `outputSchema`     | JSON Schema the output must satisfy                          |
-| `label`            | Human label shown on the canvas                              |
-| `extras.spaceId`   | Existing conversation to work in (default: a hidden one)     |
-| `extras.conversationTitle` | Named stream inside that space (optional)             |
-| `extras.mode`      | Read on the node that *opens* the room (`messaging.createSpace`), not here. Default `review`. |
+| Config field               | Description                                                  |
+| -------------------------- | ------------------------------------------------------------ |
+| `agentId`                  | Workspace-scoped agent UUID to dispatch (required)           |
+| `prompt`                   | Instruction text; supports `{{key}}` substitution (required) |
+| `outputKey`                | State key for the harvested output                           |
+| `outputSchema`             | JSON Schema the output must satisfy                          |
+| `label`                    | Human label shown on the canvas                              |
+| `extras.spaceId`           | The room: `{{pipeline_space_id}}` for the run's own room, or an existing space id (required) |
+| `extras.conversationTitle` | Named stream inside that room (optional; without it the turn lands in the room's standing conversation) |
+| `extras.mode`              | Mode of the stream this step opens (`chat`, `plan` or `review`). Without it: the room's mode in the run's own room, else `review` |
 
 ### `goal.pursue`
 
-Starts a durable goal (see [Pursue a goal](/manual/guides/pursue-a-goal/)) and suspends until the goal ends. The editor shows it as **Pursue a goal**. Not one of the 25 seeded bodies above; registered beside them.
+Starts a durable goal (see [Pursue a goal](/manual/guides/pursue-a-goal/)) and suspends until the goal ends. The editor shows it as **Pursue a goal**.
 
 | Config field           | Description |
 | ---------------------- | ----------- |
@@ -88,12 +135,12 @@ Router body — reads `config.extras`, evaluates a condition and returns `StepRe
 
 - **Predicate tree** (`extras.predicate`) — a boolean tree that routes `"true"` / `"false"`. Each node is a map with a `type`:
   - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — true when any listed path exists on disk; `negate` flips it; `recursive` also searches sub-directories (skipping `.git`, `node_modules`, `build`, `.dart_tool`). Relative paths resolve against `state[baseKey]` (default `repo_local_path`), else the per-run workspace directory.
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — operators `equals`, `notEquals`, `contains`, `exists`, `notExists`, `gt`, `lt`; reads pipeline state, not the filesystem.
+  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — operators `equals`, `notEquals`, `contains`, `exists`, `notExists`, `empty`, `notEmpty`, `gt`, `lt`; reads pipeline state, not the filesystem.
   - `{"type": "and" | "or", "of": [<predicate>, ...]}` — boolean groups.
   - `{"type": "not", "of": <predicate>}` — negation.
 - **Switch** (`extras.switchKey`) — `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`; routes to the first case the state value case-insensitively contains, else `default`.
 
-Edges out of the node carry a `routeKey` that must match the returned key.
+Edges out of the node carry a `routeKey` that must match the returned key. The chosen key is also written to state as `<stepId>_route`.
 
 ### `prReview.comment`
 
@@ -119,7 +166,7 @@ Returns `StepResult.terminal` with `comment_review_id` and `commented_at` in sta
 
 ### `messaging.postSpace`
 
-Posts a message to a messaging space via `MessagingPort`.
+Posts a message to a messaging space.
 
 | State key   | Description                                       |
 | ----------- | ------------------------------------------------- |
@@ -127,6 +174,19 @@ Posts a message to a messaging space via `MessagingPort`.
 | `content`   | Message body, read verbatim from state (required) |
 
 Writes `posted_space_id` and `posted_at` to state.
+
+### `pipeline.notify`
+
+Sends a notification when the step runs: to the person who started the run, or to the workspace when nobody did (an event, schedule or webhook start). The editor shows it as **Send notification**, with **Title** and **Message** fields.
+
+| Config field / extras   | Description |
+| ----------------------- | ----------- |
+| `extras.title`          | Title; supports `{{key}}`. Falls back to `label`, then "Pipeline complete" |
+| `extras.body`           | Message; supports `{{key}}`. Falls back to `prompt` |
+| `extras.prTab`          | Opens this tab of the pull request named by `repo_owner` / `repo_name` (or `repo_full_name`) and `pr_number`, when the run carries one |
+| `extras.includeSpaceId` | Link the notification to `review_space_id` or `space_id` from state |
+
+Writes `notified`, `title` and `body` to state. A dry run sends nothing.
 
 ### `team.dispatch`
 
@@ -142,17 +202,41 @@ Dispatches a whole team instead of a single agent, then suspends until the membe
 
 ### `human.gate`
 
-Approval gate. Dispatches the approver agent into a conversation (review mode) with the gate prompt and a `{decision, reason}` output contract, then suspends until the approver submits via `submit_output`.
+Approval gate. Dispatches the approver agent into the room with the gate prompt and a `{decision, reason}` output contract, then suspends until the approver submits via `submit_output`.
 
 | Config field                | Description                                                                    |
 | --------------------------- | ------------------------------------------------------------------------------ |
 | `agentId`                   | The approver agent (required)                                                  |
 | `prompt`                    | Gate prompt (optional; a default is used when absent)                          |
-| `outputKey`                 | State key for the harvested `{decision, reason}` payload                       |
+| `outputKey`                 | State key for the harvested `{decision, reason}` payload (palette default `approval_decision`) |
 | `outputSchema`              | Defaults to an approval schema (`decision`: `approved` / `rejected`, `reason`) |
 | `label`, `extras.spaceId` | As for `conversation.promptAgent`                                                  |
 
-The gate resolves through `submit_output` only. `BuiltInBodyKeys.humanGate`, the node-type library and one built-in template's prompt text all name `approve_step` and `reject_step` MCP tools; **neither tool exists** in any package or registry.
+A switch router downstream can branch on `decision`.
+
+### `flow.forEach`
+
+Map / fan-out over a state collection: renders the prompt once per item, then dispatches the agent **once** with those prompts concatenated (`---` separators) and suspends until that run finishes. An empty collection completes immediately with an empty list. It is not one parallel dispatch per item.
+
+| Config field         | Description                                                     |
+| -------------------- | --------------------------------------------------------------- |
+| `agentId`            | Agent to dispatch per item (required)                           |
+| `prompt`             | Per-item prompt; supports `{{key}}` substitution (required)     |
+| `extras.iterableKey` | State key holding the collection (required)                     |
+| `extras.itemKey`     | Key the current item is bound to in the prompt (default `item`) |
+| `outputKey`          | State key for the harvested output (one dispatch, not a list) |
+| `extras.spaceId`     | As for `conversation.promptAgent`                               |
+
+### `flow.callPipeline`
+
+Runs another pipeline as a child run. The step suspends until the child reaches a terminal state, then the child's final state is merged under `outputKey`. A failed or cancelled child fails the step.
+
+| Config field        | Description                                                     |
+| ------------------- | --------------------------------------------------------------- |
+| `extras.pipelineId` | Child pipeline to run (required; a pipeline cannot call itself) |
+| `inputKeys`         | State keys copied into the child's trigger payload              |
+| `extras.inputs`     | Child inputs as name → template; a lone `{{key}}` passes the value unchanged. Wins over `inputKeys` of the same name |
+| `outputKey`         | State key for the child's merged final state (palette default `subflow_result`) |
 
 ### `repos.cleanup`
 
@@ -167,36 +251,30 @@ Removes stale isolated worktrees; picks its mode from the trigger payload. Honor
 
 `outputKey` (optional) receives a summary string.
 
-### `flow.forEach`
+### `backup.workspace`
 
-Map / fan-out over a state collection: renders the prompt once per item, then dispatches the agent **once** with those prompts concatenated (`---` separators) and suspends until that run finishes. An empty collection completes immediately with an empty list. It is not one parallel dispatch per item.
+Backs up the current workspace and writes the backup's path under `outputKey`. Fails on a host without workspace backups.
 
-| Config field         | Description                                                     |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId`            | Agent to dispatch per item (required)                           |
-| `prompt`             | Per-item prompt; supports `{{key}}` substitution (required)     |
-| `extras.iterableKey` | State key holding the collection (required)                     |
-| `extras.itemKey`     | Key the current item is bound to in the prompt (default `item`) |
-| `outputKey`          | State key for the harvested output (one dispatch, not a list) |
+### `backup.deleteOlderThan`
 
-### `flow.callPipeline`
-
-Runs another pipeline template as a nested sub-step (the sub-pipeline runs as a child run with `parentPipelineRunId` set). The step suspends until the child reaches a terminal state, then the child's final state is merged under `outputKey`.
-
-| Config field        | Description                                                     |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.templateId` | Child template to run (required; a pipeline cannot call itself) |
-| `inputKeys`         | State keys copied into the child's trigger payload              |
-| `outputKey`         | State key for the child's merged final state                    |
+Deletes this workspace's backups older than `extras.retentionDays` (a positive whole number, default 30) and writes what it removed under `outputKey`. It never touches another workspace's backups.
 
 ### `code.index`
 
-Background tree-sitter indexing: walks a repo, extracts symbols/edges in worker isolates and ingests them into the workspace code graph. Streams progress into the step-run row; supports dry-run. Tree-sitter and its grammars are required natives — a missing dylib means the server never booted, and a grammar that fails to resolve mid-run fails the step rather than skipping.
+Background tree-sitter indexing: walks a repo and ingests its symbols and edges into the workspace code graph, streaming progress into the step. A grammar that fails to load fails the step.
 
 | State key         | Description                           |
 | ----------------- | ------------------------------------- |
 | `repo_id`         | Repo to index (required)              |
 | `repo_local_path` | Local path of the checkout (required) |
+
+### `skills.analyze`
+
+Runs the skills supply-chain scan over the workspace's installed skills and records each verdict.
+
+### `meeting.inspect`
+
+Reads what a meeting's recording left behind and writes `meeting_has_audio`, `meeting_can_diarize` and `meeting_voice_profiles` to state for the `meeting_summary` routers. Changes nothing.
 
 ### `meeting.diarize`
 
@@ -212,6 +290,8 @@ Deterministic meeting-summary persist bodies. Each reads `meeting_id` and the ag
 
 ### Other built-in bodies
 
+These serve the built-in pipelines and generated orchestrations.
+
 | Body key                           | Description                                                                                                                                                                              |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `meeting.identifySpeakers`         | Cross-meeting speaker recognition: matches diarized speakers against saved voice profiles and auto-applies confident matches. No-op without profiles/embeddings.                         |
@@ -219,14 +299,29 @@ Deterministic meeting-summary persist bodies. Each reads `meeting_id` and the ag
 | `meeting.assemblePlayback`         | Assembles the meeting's mixed playback track from retained per-channel WAVs. No-op when no audio was retained.                                                                           |
 | `orchestration.markPhase`          | At the end of the work DAG, writes failure sentinels for sub-tickets with no output and flips the orchestration to `synthesizing`.                                                       |
 | `orchestration.persistDeliverable` | Writes the synthesis output to the parent ticket, completes it, posts the deliverable and marks the orchestration `completed`.                                                           |
-| `orchestration.awaitApproval`      | Partial-approval gate: completes immediately when the step's node key is in the orchestration's approved set, else suspends until a later approval resumes it. This is the only body that sets `extras.awaitApproval`, which exempts it from the 24-hour suspended-step timeout. |
-| `messaging.createSpace`            | Opens the conversation the rest of the template works in, published under the step's `outputKey` (built-ins use `pipeline_space_id`). An empty `repoIds` list checks out nothing; `extras['allRepos']` checks out every workspace repo. `extras['createConversation']` (off by default) also opens a named stream. An agent step JOINS a room and never opens one, so a fan-out without this node fails at dispatch — and wiring it once means the whole fan-out shares one checkout instead of provisioning one apiece. |
-| `prReview.finalize`                | The last step of the PR-review template: sorts the accumulated review nodes into consensus buckets and computes the per-PR verdict.                                                     |
-| `skills.analyze`                   | Runs the skills supply-chain scan over a workspace's installed skills and records each verdict.                                                                                          |
+| `orchestration.awaitApproval`      | Partial-approval gate: completes immediately when the step's node key is in the orchestration's approved set, else suspends until a later approval resumes it. Exempt from the 24-hour suspended-step timeout. |
+| `prReview.prepareContext`          | First step of the PR review: loads `REVIEW.md` and path rules, scopes the diff against earlier passes, runs the static diff rules and decides which specialist reviewers run.          |
+| `prReview.coverage`                | Lists what the first reviewers read and found and which changed files nobody opened, and decides whether the gap review runs.                                                           |
+| `prReview.collectDismissed`        | Lists the critical and major findings dismissed in this pass and decides whether the second check runs.                                                                                  |
+| `prReview.collectFindings`         | Lists every open finding in the review space for the verifying lead.                                                                                                                     |
+| `prReview.finalize`                | The last step of the PR-review pipeline: sorts the accumulated review nodes into consensus buckets and computes the per-PR verdict.                                                     |
+
+## Run and step statuses
+
+| Status        | Meaning |
+| ------------- | ------- |
+| **Pending**   | Created, not yet started |
+| **Queued**    | Runs only: held because the pipeline's **Max parallel runs** is full |
+| **Running**   | Executing |
+| **Suspended** | Waiting on an agent, a person, a goal or a child run; for a run, also held at its orchestration's cost cap |
+| **Completed** | Finished successfully |
+| **Failed**    | Ended with an error |
+| **Skipped**   | Steps only: a router took another branch, an upstream step was skipped, or `runWhen` was unmet |
+| **Cancelled** | Stopped by a person or by the system |
 
 ## Step results
 
-A step body returns a `StepResult` (`packages/cc_domain/lib/features/pipelines/domain/entities/step_result.dart`). All factories accept an optional `mutatedState` map merged into pipeline state, except `failed`.
+A step body returns a `StepResult`. All factories accept an optional `mutatedState` map merged into pipeline state, except `failed`.
 
 | Factory                     | Signature                                                       | Description                                                               |
 | --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -249,7 +344,7 @@ Retry behaviour for a failing node body (`PipelineNodeConfig.retryPolicy`; null 
 
 ## PipelineNodeConfig
 
-Per-node configuration carried inside the step definition (`packages/cc_domain/lib/features/pipelines/domain/entities/pipeline_node_config.dart`). Both built-in and custom nodes share this shape; each body reads only the fields it cares about.
+Per-node configuration carried inside the step definition. Both built-in and custom nodes share this shape; each body reads only the fields it cares about.
 
 | Field            | Type                    | Description                                                                                                                           |
 | ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -257,7 +352,7 @@ Per-node configuration carried inside the step definition (`packages/cc_domain/l
 | `script`         | `String?`               | Bash script body with `{{key}}` substitution                                                                                          |
 | `agentId`        | `String?`               | Workspace-scoped agent UUID to dispatch                                                                                               |
 | `inputKeys`      | `List<String>`          | State keys this node consumes as input                                                                                                |
-| `repoIds`        | `List<String>`          | Repos the `messaging.createSpace` node checks out (`<repoId>` or `<repoId>@<branch>`). Empty = none; `extras['allRepos']` = every workspace repo. Ignored on agent steps. |
+| `repoIds`        | `List<String>`          | Repos the `messaging.createSpace` node checks out. Saving it on an agent step is refused |
 | `outputKey`      | `String?`               | State key this node's output is written under                                                                                         |
 | `label`          | `String?`               | Human label shown on the canvas (defaults to the step ID)                                                                             |
 | `outputSchema`   | `Map<String, dynamic>?` | JSON Schema (subset) the output value must satisfy                                                                                    |
@@ -267,9 +362,15 @@ Per-node configuration carried inside the step definition (`packages/cc_domain/l
 | `timeoutMs`      | `int?`                  | Wall-clock timeout for the node body in milliseconds; null = no timeout                                                               |
 | `teamId`         | `String?`               | Team to dispatch (`team.dispatch` nodes); mutually exclusive with `agentId`                                                           |
 | `dispatchMode`   | `String?`               | Team execution mode: `allParallel` or `manager`                                                                                       |
-| `extras`         | `Map<String, dynamic>`  | Free-form body-specific config (e.g. `iterableKey`, `templateId`, condition trees)                                                    |
+| `extras`         | `Map<String, dynamic>`  | Free-form body-specific config (e.g. `iterableKey`, `pipelineId`, condition trees)                                                    |
 
-Derived accessors: `spaceId` (`extras['spaceId']` — existing conversation to work in), `createsConversation` (`extras['createConversation']`), `conversationTitle` (`extras['conversationTitle']`), `modeName` (`extras['mode']` — `chat` / `review` / `plan`, read on the space-opening node) and `runWhen` (`extras['runWhen']` — skip the node when unmet).
+Extras every body honours:
+
+| Key                    | Description |
+| ---------------------- | ----------- |
+| `extras.runWhen`       | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`. The step runs only when the key's value is in `in` (`null` in the list matches a missing key); otherwise it is recorded as skipped, with `skippedOutput` written under `outputKey` and `skippedReason` shown on the run |
+| `extras.failedOutput`  | With `continueOnFail`, the text left under `outputKey` when the step fails, in place of `{failed: true, error: …}` |
+| `extras.idempotent`    | `false` marks a step whose side effect must not be repeated: if the server stopped while it ran, the run fails instead of re-running it |
 
 ## See also
 
@@ -277,3 +378,4 @@ Derived accessors: `spaceId` (`extras['spaceId']` — existing conversation to w
 - [Create a pipeline](/manual/guides/create-pipeline/)
 - [Pipeline triggers](/manual/guides/pipeline-triggers/)
 - [Run a pipeline](/manual/guides/run-pipeline/)
+- [Domain events](/manual/reference/domain-events/): trigger events and the variables they send

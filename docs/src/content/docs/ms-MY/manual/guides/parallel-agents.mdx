@@ -2,19 +2,15 @@
 title: Jalankan ejen secara selari
 description: Hantar beberapa ejen serentak dan pastikan kerja mereka tidak berlanggar.
 slug: ms-MY/manual-pengguna/panduan-cara/ejen-selari
-sourceHash: a14be769d17ca7bcc63fc1c9c22645a1127209a5
+sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
 ---
-
-Panduan ini menunjukkan cara menjalankan beberapa ejen pada masa yang sama tanpa mereka menulis ganti kerja satu sama lain.
 
 ## Unit pengasingan ialah ruang, bukan ejen
 
-Apabila kerja bermula dalam sesuatu ruang, Control Center menyediakan satu checkout copy-on-write bagi setiap repo berdaftar di bawah akar ruang itu sendiri, pada cawangan yang diperoleh daripada templat cawangan ruang kerja. Setiap ejen dalam ruang itu kemudian mendapat direktori kerja overlay sendiri — tetapi lapisan overlay itu **berkongsi** direktori `repos/` ruang berkenaan.
+Setiap ruang mendapat checkout copy-on-write sendiri bagi repo-nya, pada cawangannya sendiri.
 
-Justeru:
-
-- Dua ejen dalam **ruang berbeza** bekerja dalam checkout berbeza, pada cawangan berbeza. Itulah pengasingan sebenar.
-- Dua ejen dalam **ruang yang sama** bekerja dalam checkout yang sama, pada cawangan yang sama. Laluan overlay mereka berbeza, jadi kunci laluan penghantaran (yang hanya menjadikan larian bersiri apabila ia meminta direktori kerja yang sama) juga tidak menjadikan mereka bersiri. Mereka boleh menulis fail yang sama pada masa yang sama.
+- Dua ejen dalam **ruang berbeza** bekerja dalam checkout berbeza, pada cawangan berbeza.
+- Dua ejen dalam **ruang yang sama** bekerja dalam checkout yang sama, pada cawangan yang sama. Mereka boleh menulis fail yang sama pada masa yang sama.
 
 Peraturan yang menyusul: **satu ruang bagi setiap tugas selari.**
 
@@ -22,9 +18,6 @@ Peraturan yang menyusul: **satu ruang bagi setiap tugas selari.**
 
 1. Buka ruang dengan ejen A dan hantar satu tugas kepadanya.
 2. Buka ruang kedua dengan ejen B dan hantar satu tugas yang berbeza kepadanya.
-3. Kedua-duanya dihantar serta-merta, masing-masing dalam checkout ruangnya sendiri pada cawangannya sendiri.
-
-Inilah resipi yang perlu digunakan apabila ejen akan menyunting fail.
 
 ## Bekerjasama dalam satu ruang — beberapa sebutan
 
@@ -38,49 +31,35 @@ Kedua-dua ejen dihantar secara selari dan menstrim ke dalam ruang yang sama, dit
 
 ## Lakukan fan-out daripada pipeline
 
-Templat `pr_review` terbina dalam ialah contoh fan-out yang disertakan: beberapa nod penyemak berjalan serentak daripada satu pencetus dan nod **Consolidate (join)** melipat penemuan mereka menjadi satu laporan. Jalankannya dari skrin Pipeline dan setiap penyemak dihantar secara selari.
-
-Editor pipeline menyembunyikan sentinel terminal dan menyambung semulanya untuk menunggu setiap sink yang ada apabila anda menambah atau menyambung langkah, jadi cabang yang anda lukis sendiri memang berjalan.
+Pipeline `pr_review` terbina dalam ialah contoh fan-out yang disertakan: beberapa nod penyemak berjalan serentak daripada satu pencetus, dan nod **Consolidate (join)** melipat penemuan mereka menjadi satu laporan. Jalankannya dari skrin pipeline dan setiap penyemak dihantar secara selari. Lihat [Cipta pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/) untuk melukis pipeline anda sendiri.
 
 :::caution[Menetapkan tiket tidak menghantar apa-apa]
-Menetapkan tiket kepada ejen merekodkan pemilikan. Tiada penghantar tiket — `TicketAssigned` ialah isyarat audit dan tiada kerja bermula daripadanya. Satu-satunya pengecualian ialah tiket yang ditetapkan kepada _pasukan_, yang membangunkan ketua pasukan itu.
+Menetapkan tiket kepada ejen merekodkan pemilikan. Satu-satunya pengecualian ialah tiket yang ditetapkan kepada _pasukan_, yang membangunkan ketua pasukan itu.
 :::
 
 ## Perhatikan mereka berjalan
 
-**Kebolehcerapan → Langsung** (pengaki bar sisi → Kebolehcerapan, kemudian tab Langsung) memaparkan senarai ejen ruang kerja ini, berdetik semula setiap saat: status (berjalan / terlengah / diparkir / digugurkan), apa yang sedang dilakukan oleh setiap ejen, token dan kos bagi larian terbaharunya serta kawalan henti paksa untuk proses yang sedang berjalan. Kawalan henti paksa hanya menghentikan larian ejen langsung dalam ruang kerja yang anda ahli; pemilik pelayan boleh menghentikan mana-mana. Memilih satu baris menambat laci transkrip langsung.
-
-**Tetapan → Ruang kerja → Ejen** memaparkan senarai yang sama dengan kosa kata status yang berbeza dan mengutamakan perhatian, diperoleh daripada sejarah larian setiap ejen — berjalan, disekat, gagal, terlengah, belum ada larian — disusun supaya apa-apa yang memerlukan perhatian muncul di atas. Tab **Log** setiap ejen menyimpan sejarah lariannya sendiri.
-
-Kedua-dua permukaan berskop kepada ruang kerja aktif.
+**Kebolehcerapan → Langsung** menunjukkan ejen ruang kerja ini ketika ia berjalan, dengan apa yang sedang dilakukan setiap satu, token dan kosnya, serta kawalan untuk menghentikannya.
 
 ## Tangani konflik
 
-Merentas ruang, setiap ruang berada pada cawangannya sendiri, jadi perlanggaran muncul sebagai konflik cantuman Git biasa apabila anda mencantumkan pull request kedua. Selesaikannya seperti mana-mana konflik cantuman.
+Merentas ruang, setiap ruang berada pada cawangannya sendiri, jadi perlanggaran muncul sebagai konflik cantuman Git biasa apabila anda mencantumkan pull request kedua.
 
-Di dalam satu ruang tiada sempadan cawangan dan tiada kunci: ejen-ejen menulis fail yang sama secara langsung dan yang tewas hanya ditulis ganti. Jika anda mendapati diri anda ingin dua ejen menyunting dalam satu ruang, pecahkan kerja itu kepada dua ruang sebaliknya.
+Di dalam satu ruang tiada sempadan cawangan dan tiada kunci: ejen-ejen menulis fail yang sama secara langsung dan yang tewas hanya ditulis ganti.
 
 Untuk mengurangkan perlanggaran dalam kedua-dua keadaan:
 
 - Berikan setiap ejen skop yang berbeza — fail berbeza, modul berbeza.
 - Gunakan graf kod untuk menyemak apa yang disentuh oleh sesuatu perubahan sebelum menghantar. Lihat [Cari kod dengan graf kod](/ms-MY/manual-pengguna/panduan-cara/cari-kod/).
-- Semak dan cantumkan pull request setiap ejen dengan segera.
 
-## Pertimbangan sumber
-
-Setiap ejen yang berjalan menelan kos:
-
-- Satu checkout ruang — boleh diabaikan pada cakera selagi copy-on-write tersedia; pada Windows, satu `git worktree`. Sistem fail yang tidak boleh melakukan reflink menggagalkan penyediaan itu dan bukannya menyalin.
-- Satu proses pada hos pelayan
-- Token model, yang terkumpul bagi setiap ejen
-
-Kos terkumpul dalam **Kebolehcerapan → Wawasan**. Perhatikan bahawa giliran interaktif biasa tiada siling perbelanjaan; lihat [Urus kos](/ms-MY/manual-pengguna/panduan-cara/urus-kos/) untuk dua perintah yang memilikinya.
+Setiap ejen yang berjalan membelanjakan token modelnya sendiri, dan giliran interaktif biasa tiada had perbelanjaan. Lihat [Urus kos](/ms-MY/manual-pengguna/panduan-cara/urus-kos/).
 
 ## Panduan berkaitan
 
 - [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
 - [Bina pasukan ejen](/ms-MY/manual-pengguna/panduan-cara/bina-pasukan-ejen/)
 - [Urus kos](/ms-MY/manual-pengguna/panduan-cara/urus-kos/)
+- [Baca Kebolehcerapan](/ms-MY/manual-pengguna/panduan-cara/kebolehcerapan/)
 - [Tambah repositori ke ruang kerja](/ms-MY/manual-pengguna/panduan-cara/tambah-repositori/)
 
 ## Konsep berkaitan

@@ -2,29 +2,8 @@
 title: Sandbox und Sicherheit
 description: Was einen Agenten in Control Center heute tatsächlich begrenzt, wie weit die Betriebssystem-Sandbox reicht und welche Grenzen auf einem Host ohne Backend halten.
 slug: de-DE/handbuch/konzepte/sandbox-und-sicherheit
-sourceHash: 7644c97911f685ef5084875fb16f1006f21ea940
+sourceHash: 164a663a9a3d86d3be956c302970fe7e04b67d8e
 ---
-
-:::note[Wo die Betriebssystem-Sandbox reicht und wo nicht]
-`cc_server` prüft den Host beim Start und umhüllt die Befehlsausführung des
-Agenten mit der nativen Sandbox des Betriebssystems, sobald eine da ist:
-Seatbelt unter macOS, bubblewrap unter Linux und WSL2 (dafür müssen `bwrap`
-und `socat` auf dem `PATH` liegen). Wo kein Backend existiert, also unter
-Windows oder auf einem Linux-Rechner ohne diese Werkzeuge, starten nur Läufe des Serverinhabers, unbegrenzt, und alle anderen werden abgelehnt. Der Serverinhaber kann stattdessen `--sandbox off` setzen, das alle Agentenläufe der Mitglieder auf diesem Rechner unbegrenzt laufen lässt. Das Startprotokoll sagt, in welchem Fall du bist; siehe [Agenten auf einem Host ohne Sandbox](#agenten-auf-einem-host-ohne-sandbox).
-
-Zwei Lücken bleiben auch mit Sandbox, und die solltest du im Blick behalten:
-
-- Die **prozessinternen Dateiwerkzeuge** des eingebauten Harness (`read`,
-  `write`, `edit`, `apply_patch`, `search`, `find`, `search_files`) laufen im
-  Serverprozess, umhüllt wird also nur `bash`. Was sie begrenzt, ist die
-  Pfadbeschränkung in den Werkzeugen selbst plus die Aktions-Schutzregeln.
-- **Claude Code startet mit `--dangerously-skip-permissions`**, weil ein nicht
-  interaktives `claude -p` sonst endlos an seiner eigenen Rückfrage hängen
-  bliebe. Seine Dateiaufrufe laufen deshalb nicht durch die Schutzregeln von Control Center, seine Shell-Befehle nur durch einen Hook, der die Befehlszeile liest. Die Grenze darum ist die
-  Betriebssystem-Sandbox.
-  :::
-
-## Warum Isolation hier zählt
 
 Ein Agent liest Dateien, führt Shell-Befehle aus und ruft in deinem Namen
 externe APIs auf. Der Fehler, um den es geht, ist selten Böswilligkeit. Es ist
@@ -42,7 +21,7 @@ dass der Host ein Backend anbietet, und unter Windows tut das kein Host. Wo sie 
 
 Der Server entscheidet beim Start einmal, wie Agenten auf seinem Rechner laufen, und behält diese Entscheidung bis zu seinem Neustart:
 
-- **Mit Sandbox.** Der Host hat ein Backend, und die Sandbox ist an. Jeder Lauf wird umhüllt.
+- **Mit Sandbox.** Der Host hat ein Backend (Seatbelt auf macOS, bubblewrap auf Linux und WSL2), und die Sandbox ist an. Jeder Lauf wird umhüllt.
 - **Aus.** Der Serverinhaber hat den Server mit `--sandbox off` gestartet. Jeder Agent der Mitglieder läuft auf diesem Rechner unbegrenzt. Das ist die Entscheidung des Inhabers für alle, die den Server nutzen, keine Einstellung für einen einzelnen Lauf.
 - **Nicht verfügbar.** Die Sandbox ist an, der Host hat aber kein Backend. Ein Lauf startet nur, wenn die Person, für die er verantwortlich ist, der [Serverinhaber](/de-DE/handbuch/konzepte/autorisierung/#der-serverinhaber) ist: die Person, die ihn angefragt hat, oder bei einem Zeitplan, Webhook oder einer anderen Automatisierung die Person, an die er gebunden ist. Der Lauf jeder anderen Person wird abgelehnt, bevor Zugangsdaten ausgestellt oder ein Prozess gestartet wird, mit der Meldung „Dieser Server hat keine Sandbox, daher kann hier nur der Serverinhaber Agenten ausführen. Der Inhaber kann die Sandbox installieren oder das Sandboxing für alle ausschalten.“
 
@@ -50,49 +29,18 @@ Der Grund ist die Eigentümerschaft des Rechners. Ein unbegrenzter Agent kann al
 
 Dasselbe gilt für die kleineren Dinge, die für dich einen Prozess starten:
 
-- **Schnelle Helfer, die über eine ACP-CLI laufen**: Unterhaltungstitel, `/btw`, `/handoff` und `/goal`. Wenn der Server Agenten sandboxt, laufen sie in der Sandbox, in einer eigenen Sitzung. Unter `--sandbox off` laufen sie unbegrenzt. Ohne verfügbare Sandbox laufen sie nur für Anfragen, für die der Serverinhaber verantwortlich ist; für alle anderen werden sie übersprungen: Es wird kein Titel erzeugt, und eine Nebenfrage meldet, dass dem Content synthesizer kein funktionierender Runner zur Verfügung steht. Helfer, die kein Werkzeug starten, sind nicht betroffen.
-- **Golden-Tests eines Pull Requests** in der visuellen Prüfung des Review Studios folgen derselben Regel.
+- **Visuelle Prüfung eines Pull Requests**, die die eigenen Golden-Tests des Pull Requests ausführt, läuft in der Sandbox, unbeschränkt unter `--sandbox off`, und ohne Sandbox nur für Anfragen, für die der Server-Eigentümer verantwortlich ist.
 - **Werkzeugprozesse und `bash`** in einem Lauf fallen nie auf den Host zurück. Ist der Server so eingestellt, dass er Agenten sandboxt, aber für einen Lauf keine Sandbox hat, werden sie abgelehnt.
 - **Die Prüfungen eines Ziels** laufen in einer einmaligen Sandbox über den Worktree der Unterhaltung, eingeschränkt wie das `bash` des Agenten selbst. Ohne Sandbox laufen sie nicht, und das Ziel wartet auf eine Person; unter `--sandbox off` laufen sie so, wie das `bash` des Agenten läuft.
-- **Das Review eines Ziels** läuft bei jedem Adapter nur lesend: nur Lesezugriff, Worktrees schreibgeschützt eingebunden, kein `bash`, keine Subagenten, kein Web. Ein Adapter, der einen Lauf nicht nur lesend halten kann (ein ACP-Agent), wird nicht als Reviewer verwendet.
+- **Das Review eines Ziels** läuft nur lesend: nur Lesezugriff, Worktrees schreibgeschützt eingebunden, kein `bash`, keine Subagenten, kein Web.
 
 ## Was einen Agenten tatsächlich begrenzt
 
-Fünf Dinge begrenzen einen Agentenlauf auf jedem Host, mit Sandbox und ohne.
-Keines davon ist eine Kernel-Grenze, und alle sind real. Wo der Host ein
-Backend anbietet, sitzt die Betriebssystem-Sandbox darüber, und „Was die
-Sandbox hinzufügt und wo sie aufhört“ weiter unten sagt, was sich dadurch
-ändert.
+Fünf Dinge begrenzen einen Agentenlauf auf jedem Host, mit Sandbox und ohne. Keines davon ist eine Kernel-Grenze, und alle sind real.
 
-**Ein eigener Copy-on-Write-Worktree.** Jede Unterhaltung stellt einen eigenen
-Checkout jedes verknüpften Repos bereit, per Copy-on-Write über das
-mitgelieferte `rift`-Native geklont und nicht Byte für Byte kopiert. Isolation
-ist dadurch billig genug, um Standard zu sein. Das registrierte Repository, das
-du dem Arbeitsbereich hinzugefügt hast, ist nicht das Verzeichnis, in dem der
-Agent arbeitet. Zwei Unterhaltungen, die dasselbe Repo anfassen, sehen die
-Änderungen der anderen nicht, und keine von beiden bearbeitet deinen Checkout.
+**Ein eigener Copy-on-Write-Worktree.** Jede Unterhaltung erhält einen eigenen Checkout jedes verknüpften Repos (ein `git worktree` unter Windows). Das registrierte Repository, das du dem Arbeitsbereich hinzugefügt hast, ist nicht das Verzeichnis, in dem der Agent arbeitet. Zwei Unterhaltungen, die dasselbe Repo berühren, können die Änderungen der jeweils anderen nicht sehen, und keine von beiden bearbeitet deinen Checkout.
 
-Die Körnung lohnt eine genaue Formulierung: **Der Worktree gehört zur
-Unterhaltung, nicht zum Agenten.** Zwei Agenten in derselben Unterhaltung
-bekommen getrennte Overlay-Arbeitsverzeichnisse, die sich das `repos/` dieser
-Unterhaltung _teilen_. Darum geht es, denn sie arbeiten gemeinsam an einer
-Änderung, während ihre privaten Agentenverzeichnisse getrennt bleiben.
-Copy-on-Write ist das einzige Backend, wo `rift` ausgeliefert wird. Ein
-Dateisystem ohne Reflink, oder ein Datenverzeichnis auf einem anderen Volume
-als das Repo, lässt die Bereitstellung scheitern, statt auf etwas anderes
-zurückzufallen. Windows ist die Ausnahme. Dort gibt es kein
-Copy-on-Write-Backend, also ist `git worktree` das Backend, kein stilles
-Herabstufen.
-
-**Pfadbeschränkung in den Dateiwerkzeugen des eingebauten Harness.** Die
-Werkzeuge `read`, `write`, `edit`, `apply_patch`, `search`, `find` und
-`search_files` des Harness lösen jeden Pfad gegen das Arbeitsverzeichnis des
-Laufs plus gemeinsame Wurzeln auf, das Verzeichnis `repos/` der Unterhaltung,
-in dem die Worktrees liegen, und das Anhängeverzeichnis des Bereichs, wenn es
-existiert, und lehnen alles ab, was außerhalb landet. Absolute Pfade werden nur
-akzeptiert, wenn sie bereits innerhalb lagen. Ein Symlink im Worktree, der
-hinauszeigt, wird aufgelöst und ebenfalls abgelehnt. Deshalb kann ein Agent
-auch ganz ohne Sandbox nicht mit `write` nach `~/.ssh` schreiben.
+**Pfadbeschränkung in den Dateiwerkzeugen des eingebauten Agenten.** Sie lösen jeden Pfad gegen das Arbeitsverzeichnis des Laufs, die Worktrees der Unterhaltung und die Anhänge des Bereichs auf und lehnen alles ab, was außerhalb landet, Symlinks eingeschlossen. Deshalb kann ein Agent auch ohne Sandbox nicht mit `write` nach `~/.ssh` schreiben.
 
 **Die Werkzeugfläche des Modus.** Der [Modus](/de-DE/handbuch/konzepte/modi/)
 einer Unterhaltung entscheidet, welche Werkzeuge für den Lauf überhaupt
@@ -110,43 +58,15 @@ verbundene zuständige Person wird _abgelehnt_. Eine Frage, die niemand
 beantworten kann, ist nie ein Ja. Das Auflösungsmodell steht unter
 [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/).
 
-**Vermittelte Zugangsdaten und eine bereinigte Umgebung.** Zugangsdaten werden bei jedem Start ausgegeben und widerrufen, wenn der Lauf endet, und das GitHub-Token eines Laufs kann lesen, aber nicht pushen — siehe „Pushes laufen durch Control Center“ weiter unten. ACP, das `bash` des Harness und
-Claude Code unter der nativen Umhüllung bekommen eine Umgebung, aus der die
-Vektoren für Dynamic-Linker- und Interpreter-Injektion (`LD_PRELOAD`,
-`DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` und ihresgleichen)
-entfernt sind, bevor der Prozess startet. Claude Code über `NoSandboxAdapter`
-erbt die Umgebung des Hosts.
+**Vermittelte Zugangsdaten und eine bereinigte Umgebung.** Zugangsdaten werden bei jedem Start ausgegeben und widerrufen, sobald der Lauf endet. Das GitHub-Token eines Laufs kann lesen, aber nicht pushen (siehe „Pushes laufen durch Control Center“ weiter unten). Das `bash` des eingebauten Agenten und Claude Code innerhalb der Sandbox starten mit einer Umgebung, aus der die Variablen für Injektion durch Dynamic Linker und Interpreter entfernt sind (`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` und ihresgleichen). Claude Code ohne Sandbox erbt die Umgebung des Servers.
 
 ### Wo diese Grenzen dünner werden
 
-Die Dateiwerkzeuge des Harness laufen _im Serverprozess_, nicht in einem
-Kindprozess. Kein Sandbox-Profil könnte sie begrenzen, auch wenn eines hinge.
-Nur `bash` geht durch den gekapselten Befehlsrunner. Ihre Beschränkung ist die
-Pfadprüfung von oben. Diese Prüfung trägt deshalb. Sie ist keine zweite
-Verteidigungslinie.
+Die Dateiwerkzeuge des eingebauten Agenten laufen im Serverprozess, daher kann keine Sandbox sie umhüllen: Nur `bash` läuft durch die Sandbox. Ihre Grenze ist die Pfadprüfung oben.
 
-Beim Werkzeug `bash` kommt es auf dieselbe Genauigkeit an. Seine Befehle werden
-gegen die Befehlsrichtlinie des Modus geprüft und dann mit bereinigter Umgebung
-und dem Worktree als Arbeitsverzeichnis gestartet. Wo ein Backend existiert,
-wird dieser Start umhüllt, und die Sandbox hindert einen Shell-Befehl daran,
-außerhalb des Worktrees zu schreiben. Wo keines existiert, also bei jedem Lauf unter `--sandbox off` und bei den eigenen Läufen des Inhabers unter Windows
-oder unter Linux ohne `bwrap` und `socat`, steht nur die Befehlsrichtlinie
-zwischen dem Befehl und dem Rest der Platte. Im Modus `chat` lehnt die
-Richtlinie eine feste Liste hart ab (Rechteausweitung, Zerstörung von System
-und Datenträger, Ausbruch aus Container und Namespace) und fragt bei Änderungen
-am entfernten Zustand nach (`git push`, `gh pr create`, Paketveröffentlichungen
-und -installationen). Was auf keiner der beiden Listen steht, läuft. Pipelines,
-Ketten und Subshells werden geparst, jeder Teilbefehl einzeln bewertet, und die
-strengste Entscheidung gewinnt.
+Wo kein Backend `bash` umhüllt (jeder Lauf unter `--sandbox off` und die eigenen Läufe des Eigentümers auf einem Host ohne Backend), ist die Befehlsrichtlinie das Einzige zwischen einem Shell-Befehl und dem Rest der Festplatte. Im Modus `chat` verweigert sie hart Rechteerweiterung, Zerstörung von System und Festplatte sowie das Ausbrechen aus einem Container oder Namespace, und sie fragt vorher nach bei Verlaufsumschreibungen (`git reset --hard`, `git clean`), Paketinstallationen und Veröffentlichungen, `docker run` sowie Änderungen an Releases, Repositories, Geheimnissen und Workflows über die GitHub CLI. Alles auf keiner der beiden Listen läuft. Verkettungen, Pipelines und Subshells werden Befehl für Befehl geprüft, und die strengste Antwort gewinnt.
 
-Claude Code als Adapter ist der Fall, in dem die Sandbox am meisten trägt.
-Control Center startet ihn mit `--dangerously-skip-permissions`, weil ein nicht
-interaktives `claude -p` sonst endlos an seiner eigenen Rückfrage hängen
-bliebe. Seine Aufrufe zum Lesen, Schreiben und Bearbeiten passieren in seinem eigenen Prozess, und Control Center sieht sie nie. Seine `Bash`-Aufrufe gehen vor der Ausführung an einen Hook auf dem Server, der die Befehlszeile einordnet und die passende Regel fragt, und die `mcp__*`-Werkzeuge, die Control Center bereitstellt, laufen wie gewohnt durch das Tor. Wo ein Backend existiert, passieren auch
-die ungesehenen Aufrufe innerhalb der Sandbox-Umhüllung, die Grenze darum ist
-also das Betriebssystem. Wo keines existiert, ist da nichts. Jeder Adapter hält
-das in seiner Durchsetzungsmatrix fest. Siehe [die Ehrlichkeitsmatrix der
-Adapter](/de-DE/handbuch/konzepte/schutzregeln/#die-ehrlichkeitsmatrix-der-adapter).
+Claude Code ist der Fall, in dem die Sandbox das meiste Gewicht trägt. Es wird mit `--dangerously-skip-permissions` gestartet, weil ein nicht interaktives `claude -p` sonst für immer an seiner eigenen Abfrage hängen würde. Bevor seine Werkzeuge `Bash`, Dateischreiben und Web laufen, fragt ein Hook die Regeln von Control Center; seine Lesezugriffe werden nie gesehen. Wo ein Backend existiert, läuft die gesamte CLI in der Sandbox; wo keines existiert, begrenzt nichts, was sie liest.
 
 ## Pushes laufen durch Control Center
 
@@ -156,167 +76,47 @@ erreichen darf, entscheiden die [Schutzregeln](/de-DE/handbuch/konzepte/schutzre
 zulassen, zuerst fragen oder verweigern —, und dieselben Regeln gelten, egal
 welcher Adapter den Agenten ausführt.
 
-Ein Push ist die Aktion, die auch gegen einen Agenten halten muss, der eine
-Regel umgehen will. Deshalb wird er über das durchgesetzt, was der Agent
-besitzt, nicht über das, was er ausführt. Ein Lauf hat beim Start kein Token für den Code-Host, und sein `git` bekommt nie eines. Braucht sein `gh` eines, gibt ihm Control Center ein Token für ein GitHub-Repository, mit dem der Lauf arbeitet, ausgestellt
-über die GitHub App des Arbeitsbereichs, die eigene App des Servers oder Control Center Connect.
-Es kann nur lesen: nicht pushen, kommentieren oder bearbeiten. Die Git-Konfiguration des Laufs schreibt jede GitHub-Push-URL
-(`https://github.com/`, `git@github.com:`, `ssh://git@github.com/`) auf das
-**Gateway für Agentenläufe** um, einen Loopback-Endpunkt auf `cc_server`. Das
-Gateway liest, welche Refs der Push aktualisiert, fragt die Regel **Zu einem
-Remote pushen** — eine auf Branches beschränkte Regel wie „Pushes auf `main`
-verweigern“ greift also — und leitet den Push erst dann an GitHub weiter, mit
-einem Schreib-Token, das es eigens dafür ausstellt und nie an den Agenten
-weitergibt. Ein abgelehnter Push erscheint in der Ausgabe von git selbst:
+Ein Push ist die Aktion, die auch gegen einen Agenten halten muss, der eine Regel umgehen will. Deshalb wird er über das durchgesetzt, was der Agent besitzt, nicht über das, was er ausführt. Das `git` eines Laufs hält kein Zugangsdatum, und das Token, das sein `gh` für das eigene Repository bekommt, kann nur lesen. Jeder GitHub-Push geht an das **Agent-Lauf-Gateway** auf `cc_server`, das liest, welche Refs der Push aktualisiert, die Regel **Push zu einem Remote** abfragt (sodass eine auf Branches beschränkte Regel wie „Pushes auf `main` verweigern“ greift) und den Push erst dann mit einem Token weiterleitet, das der Agent nie sieht. Das Gateway leitet nur an ein Repository weiter, das mit dem Arbeitsbereich verknüpft ist, auf dem die Person, für die der Lauf handelt, die Schreibberechtigung hält. Ein abgelehnter Push erscheint in der Ausgabe von git selbst:
 
 ```text
  ! [remote rejected] main -> main (Control Center policy: …)
 ```
 
-Das Gateway leitet Pushes nur an das eigene Repo des Worktrees oder an ein
-GitHub-Repo weiter, das mit dem Arbeitsbereich verknüpft ist. Fetches laufen ebenfalls über das Gateway, bei GitHub, GitLab und Bitbucket: Es holt die Repositories, mit denen der Lauf arbeitet, mit Zugangsdaten, die es selbst verwahrt und die der Lauf nie sieht. Bei GitLab und Bitbucket ist das dein eigenes Token, wenn du den Lauf angefragt hast, und das Automatisierungstoken des Repos, wenn niemand ihn angefragt hat. Ein Fetch fragt niemanden, und nur eine Verweigerung für **Auf das Netzwerk zugreifen** lehnt ihn ab.
+Abrufe (Fetches) laufen ebenfalls über das Gateway, bei GitHub, GitLab und Bitbucket, mit einem Zugangsdatum, das der Lauf nie sieht. Ein Abruf fragt niemanden, und nur ein Verbot der Regel **Auf das Netzwerk zugreifen** verweigert ihn.
 
-Andere Shell-Befehle treffen auf ein weicheres Tor. Das Werkzeug `bash` des
-Harness und, über einen Hook, das Werkzeug `Bash` von Claude Code ordnen jede
-Befehlszeile ein und fragen die Regel, unter die sie fällt: `git commit`,
-`merge`, `rebase`, `cherry-pick`, `revert` und `am` sind **Einen Commit
-erstellen**; `gh pr create` ist **Einen Pull Request öffnen**; `gh pr merge`,
-`review`, `comment` und `close` sind **Einen Pull Request aktualisieren oder zusammenführen**; `gh issue create`, `edit`, `comment` und `close` sind **In einen
-externen Tracker schreiben**; Paketinstallationen sind **Ein Paket
-installieren**; `curl` und `wget` sind **Auf das Netzwerk zugreifen**. Das Schreiben nach GitHub aus der Shell ist die Ausnahme: `gh pr create`, `gh pr comment`,
-`gh pr edit`, `gh pr merge` und `gh issue`-Schreibvorgänge funktionieren in einem Lauf nicht, dessen Token
-nur lesen kann, und der Agent wird auf die Werkzeuge von Control Center verwiesen, die diese
-Regeln abfragen. Das erkennt die übliche Schreibweise einer Aktion, und ein Agent, der eine
-verstecken will (`eval`, eine Skriptdatei, ein direkter API-Aufruf), schafft
-das. Pushes hängen nicht davon ab.
+Andere Shell-Befehle treffen auf ein weicheres Tor. Befehlszeilen aus dem `bash` des eingebauten Agenten und aus Claude Codes `Bash` werden eingeordnet und gegen die passende Regel geprüft: `git commit` und Verwandte fallen unter **Einen Commit erstellen**, Paketinstallationen unter **Ein Paket installieren**, `curl` und `wget` unter **Auf das Netzwerk zugreifen**. `gh pr`- und `gh issue`-Schreibvorgänge funktionieren in einem Lauf nicht, dessen Token nur lesen kann; der Agent wird stattdessen auf die Werkzeuge von Control Center verwiesen, die die Regeln für Pull Requests und Tracker abfragen. Ein Agent, der einen Befehl verbergen will (`eval`, eine Skriptdatei, ein direkter API-Aufruf), kann am Klassifizierer vorbeikommen. Pushes hängen nicht davon ab.
 
-Jedes GitHub-Token, das ein Lauf erhält, ist doppelt begrenzt: auf ein
-Repository und auf das, was das verantwortliche Mitglied (die Person, die
-gefragt hat, sonst der Besitzer des Arbeitsbereichs) dort tun darf. Es gibt
-keine Ersatz-Zugangsdaten. Lässt sich kein Token ausstellen, nennt der Befehl, der es angefordert hat, den Grund.
-
-In eine Sandbox wird kein Ticketing-API-Schlüssel gelegt. Agenten schreiben
-Tickets über die MCP-Werkzeuge von Control Center, die **In einen externen
-Tracker schreiben** fragen.
-
-Die Regel **Auf das Netzwerk zugreifen** wird einmal gelesen, wenn der Lauf
-startet. Das Netzwerk einer Sandbox ist entweder an oder aus, also schaltet
-Verweigern es ab, während Zulassen und Zuerst fragen es anlassen; `web_fetch`
-und `web_search` des Harness fragen weiterhin bei jedem Aufruf. Die Handles
-für die Zugangsdaten des Laufs werden freigegeben, wenn er abgebaut wird. Die
-Tokens dahinter werden je Mitglied und Repository geteilt und laufen nach etwa
-einer Stunde ab; meldet sich ein Mitglied bei GitHub ab oder verlässt es den
-Arbeitsbereich, fallen alle in seinem Namen ausgestellten Tokens auf einmal
-weg.
+Kein API-Schlüssel eines Ticketsystems wird in eine Sandbox gelegt. Die Regel **Auf das Netzwerk zugreifen** wird einmal gelesen, wenn der Lauf startet: Ein Verbot schaltet das Netz der Sandbox ab, während „zulassen“ und „vorher fragen“ es eingeschaltet lassen, und das `web_fetch` und `web_search` des eingebauten Agenten fragen trotzdem bei jedem Aufruf nach.
 
 ## Repositories, die ein Agent nur lesen kann
 
 Ein Agentenlauf darf nur die Checkouts von Repositories ändern, für die die Person, in deren Namen er handelt, den [Schreibzugriff](/de-DE/handbuch/konzepte/autorisierung/#code-ändern-braucht-den-schreibzugriff) hält. Workspace-Admins halten ihn für jedes verknüpfte Repository. Ein Lauf, den niemand angefordert hat, etwa ein Zeitplan oder eine andere Automatisierung, wird von derselben verantwortlichen Person beurteilt, an die das Automatisierungs-Token gebunden ist.
 
-In einem Space mit einem Repository, das diese Person nur lesen kann, kann der Agent dieses Repository weiterhin lesen und durchsuchen, seine Dateien aber nicht ändern. Seine Dateiwerkzeuge lehnen mit einer Meldung ab, die mit `<repo> is read-only for this run` beginnt und sagt, dass das Ändern des Checkouts den Schreibzugriff braucht, den die Person, für die der Lauf handelt, nicht hält, und dass ein Workspace-Admin ihn freigeben kann. In einer Sandbox ist der Checkout für jeden Prozess schreibgeschützt, daher schlägt ein Shell-Befehl, der dort schreibt, mit „Operation not permitted“ fehl. Dazu gehören `git commit` und ein Build oder Test, der seine Ausgabe im Checkout ablegt. Repositories, die die Person schreiben kann, verhalten sich wie gewohnt; Admins und alle mit Schreibzugriff auf jedes Repository des Space sehen daher keinen Unterschied.
+In einem Bereich mit einem Repository, das diese Person nur lesen kann, kann der Agent dieses Repository weiterhin lesen und durchsuchen, seine Dateien aber nicht ändern. Seine Dateiwerkzeuge lehnen mit einer Meldung ab, die mit `<repo> is read-only for this run` beginnt. In einer Sandbox ist der Checkout für jeden Prozess schreibgeschützt; ein Shell-Befehl, der dort schreibt, schlägt daher mit „Operation not permitted“ fehl. Dazu gehören `git commit` und ein Build oder Test, der seine Ausgabe im Checkout ablegt.
 
 Das wird einmal entschieden, wenn der Lauf startet. Eine Änderung des Zugriffs wirkt beim nächsten Lauf des Agenten, ebenso ein Repository, das während eines Laufs zum Space hinzugefügt wird.
 
-Wo der Serverinhaber die Sandbox ausgeschaltet hat, werden nur die eigenen Dateiwerkzeuge des Agenten und die Schreibwerkzeuge von Claude Code abgelehnt, und Shell-Befehle können den Checkout weiterhin ändern. Gepusht werden kann in beiden Fällen nichts ohne Schreibzugriff, weil jeder Push dagegen geprüft wird. Welche Prozesse die Sandbox auf jeder Plattform einschränkt, steht in [Sandbox-Backends](/de-DE/handbuch/referenz/sandbox-backends/).
+Wo der Serverinhaber die Sandbox ausgeschaltet hat, werden nur die eigenen Dateiwerkzeuge des Agenten und die Schreibwerkzeuge von Claude Code abgelehnt, und Shell-Befehle können den Checkout weiterhin ändern. Gepusht werden kann in beiden Fällen nichts ohne Schreibzugriff, weil jeder Push dagegen geprüft wird.
 
 ## Was die Sandbox hinzufügt und wo sie aufhört
 
-Das Enum `SandboxBackend` hat drei Werte: `native` (Seatbelt unter macOS,
-bubblewrap unter Linux und WSL2), `none` und `microvm`. Die Umhüllung von
-Agentenbefehlen nutzt nur die ersten beiden. `microvm` ist das Backend der
-gekapselten VM für interaktive Terminals und Rigs, kein stilles Hochstufen
-einer `bash`-Umhüllung. Die native Form erklärt, was du dort gewinnst, wo eine
-anliegt, und was sie dir nie geben sollte.
+Unter Linux baut `bubblewrap` einen Mount-Namespace, sodass der Agent tatsächlich nur sieht, was hineingebunden wurde. Unter macOS beginnt das Seatbelt-Profil mit „allow“ und nimmt Verbote heraus, denn ein vollständig standardmäßig verbietendes Profil macht eine interaktive Shell unbrauchbar: Der Agent kann weiterhin den größten Teil des Hosts _lesen_, und deine registrierten Checkouts sind durch ausdrückliche Verbote für Schreiben und Umbenennen geschützt, nicht durch Unsichtbarkeit. Beides ist Isolation auf Namespace-Ebene, keine Sicherheitsgrenze des Kernels. Wenn die Arbeit eine solche braucht, nutze ein [Rig](/de-DE/handbuch/konzepte/rigs/).
 
-`cc_server` prüft den Host einmal beim Start, und wo ein Backend antwortet,
-speist es beide Nahtstellen des Ausführungspfads, weil die Transporte sich
-keine teilen. Die erste (`SandboxPort`) umhüllt die Claude-Code-CLI. Die zweite
-(`SandboxManager`) umhüllt ACP-Adapter und das Werkzeug `bash` des eingebauten
-Harness. Nur eine zu speisen ließe die anderen unumhüllt starten. Genau das ist
-früher passiert. Unter `--sandbox off` starten alle unumhüllt; auf einem Host ohne Backend starten nur die Läufe des Inhabers, ebenfalls unumhüllt. Der Server sagt in seiner Startzeile, welcher Fall
-vorliegt. ACP und das `bash` des Harness bereinigen die Umgebung weiterhin.
-Claude Code über `NoSandboxAdapter` erbt die Umgebung des Hosts.
+Auf jedem Backend:
+
+- Ein Lauf sieht sein eigenes Arbeitsverzeichnis, die Worktrees der Unterhaltung, die Konfiguration seines Agenten (nur lesend) und die Anhänge des Bereichs (nur lesend). Das Verzeichnis eines anderen Agenten, das Datenverzeichnis des Servers, seine Datenbanken und Geheimnisse sind nie erreichbar.
+- Deine registrierten Checkouts, Geheimnisdateien (`~/.ssh`, `~/.aws`, Zugangsdaten für Cloud und Forges) und die Startdateien der Shell können nicht beschrieben werden.
+- Ein Lauf kann in den Ordnern, aus denen der Server Programme startet, keinen Befehl hinzufügen oder ersetzen. Globale Installationen schlagen daher mit „Operation not permitted“ fehl, während projektlokale Installationen und `npx`-artige Läufe weiter funktionieren. Siehe [Die Befehlsordner des Servers](/de-DE/handbuch/referenz/sandbox-backends/#die-befehlsordner-des-servers).
+- Das Netz erreicht nur eine Zulassungsliste von Domains (Modellanbieter, Git-Hosting, Paket-Registries), und nie Metadaten-Endpunkte der Cloud.
+- Unter macOS läuft unter deinem Home-Ordner nichts außer installierten Toolchains, den eigenen Worktrees des Laufs, Ordnern, die du freigegeben hast, und Programmen, die ein Lauf selbst baut; Letztere laufen aus seinem privaten temporären Verzeichnis. Beim ersten Mal, dass ein Agent ein Programm aus einem anderen Ordner braucht, erhältst du eine Karte. Die Entscheidungen sind unter [**Einstellungen → Server → Sandbox**](/de-DE/handbuch/anleitungen/sandbox-richtlinien/#ausführungsberechtigungen-prüfen-und-widerrufen) aufgelistet.
+
+Eine blockierte Operation erscheint im Transkript des Laufs und nennt, was versucht und was blockiert wurde. Sie stammt von der Sandbox, nicht von einer Schutzregel.
 
 Das servergehostete Terminal öffnet die Host-Shell nur für den [Serverinhaber](/de-DE/handbuch/konzepte/autorisierung/#der-serverinhaber). Alle anderen bekommen ein gekapseltes Terminal mit den Grenzen eines Agenten, in den eigenen Verzeichnissen des Arbeitsbereichs. Nur wer ein Terminal geöffnet hat, kann hineinschreiben, es lesen oder schließen.
 
-Unter Linux baut `bubblewrap` einen Mount-Namespace, der Agent sieht also
-wirklich nur, was hineingebunden wurde. Unter macOS legt `sandbox-exec` ein
-Seatbelt-Profil an, das **standardmäßig permissiv** ist. Ein Profil, das
-standardmäßig alles verweigert, macht eine interaktive Shell unbenutzbar, weil
-die Zahl der dyld-, XPC- und Mach-Aufrufe, die man aufzählen müsste, nicht
-praktikabel ist. Das macOS-Profil beginnt deshalb bei `(allow default)` und
-schneidet Verbote aus: Lesen geheimer Pfade, eine Schreibrichtlinie, die auf
-Verweigern zurückgesetzt wird und darüber ausdrückliche Erlaubnisse legt,
-Unlink-Sperren auf jedem verweigerten Pfad und seinen Vorfahren, damit ein
-Umbenennen ein Schreibverbot nicht umgeht, Exec-Verbote für dauerhaft
-gefährliche Binaries und für alles, was in ein beschreibbares Verzeichnis
-kopiert wurde, und das Netzwerk beschränkt auf die Loopback-Ports der Proxys
-plus DNS. Toolchain-Installationen in Ihrem Home-Verzeichnis (pnpm über corepack, Node-Versionsmanager, Playwright-Browser, rustup, fvm, uv und ähnliche) bleiben innerhalb dieser Exec-Verbote ausführbar, sodass Agenten sie ohne Umwege nutzen können. Die dauerhaft gefährlichen Verbote gelten innerhalb davon weiterhin. Jede Sitzung bekommt außerdem ein eigenes privates `TMPDIR`. Es ist das einzige temporäre Verzeichnis, in dem der Agent selbst gebaute Programme ausführen oder Unix-Sockets öffnen darf.
-
-Zwei weitere Schutzmechanismen gelten in jedem Modus. Eine Sandbox kann in den Ordnern, aus denen der Server Programme startet (jeder Ordner auf seinem `PATH` und die üblichen Werkzeugordner je Benutzer), keinen Befehl hinzufügen, ersetzen, löschen oder umbenennen. Ein sandboxierter Lauf kann so kein Programm einschleusen, das der Server später außerhalb der Sandbox startet. Globale Installationen und Wechsel der Standardversion aus einem Lauf heraus scheitern deshalb mit „Operation not permitted“, während projektlokale Installationen und `npx`-artige Läufe weiter funktionieren; installiere globale Werkzeuge auf dem Server selbst und starte ihn neu. Und jeder Heimatpfad, den eine Sandbox nicht lesen kann, kann sie auch nicht schreiben; die Startdateien der Shell und der Sitzung des Server-Benutzers sind nie beschreibbar. Details und Plattformgrenzen stehen in [Die Befehlsordner des Servers](/de-DE/handbuch/referenz/sandbox-backends/#die-befehlsordner-des-servers).
-
-Die Werkzeug-Sandboxes eines Laufs gehören zu diesem Lauf und werden mit seinem Ende freigegeben. Sprachserver starten bei jedem sandboxierten Lauf neu. Eine Debug-Sitzung behält ihre Sandbox über alle Züge hinweg, bis die Sitzung endet, höchstens 30 Minuten lang.
-
-Die praktische Folge: Unter Linux ist die Sicht des Agenten auf das
-Dateisystem verengt. Unter macOS kann der Agent den größten Teil des Hosts
-weiterhin _lesen_, und deine registrierten Checkouts sind durch ausdrückliche
-Verbote für Schreiben und Umbenennen geschützt, nicht durch Unsichtbarkeit.
-Beides ist Isolation auf Namespace-Ebene, keine Sicherheitsgrenze des Kernels.
-Die Backends sagen das selbst in ihren Hinweisen zu den Fähigkeiten.
-
-Die Menge der Bind-Mounts zieht die Grenze zwischen den Agenten.
-Overlay-Dispatch (Claude Code und ACP) mountet bis zu vier Pfade, je Lauf
-aufgelöst: das Overlay-Arbeitsverzeichnis des Agenten lesend und schreibend,
-das Konfigurationsverzeichnis des Agenten nur lesend, das gemeinsame
-Verzeichnis `repos/` der Unterhaltung lesend und schreibend, wenn es existiert,
-und das Anhängeverzeichnis des Bereichs nur lesend, wenn es existiert. Das
-Verzeichnis eines benachbarten Agenten wird nie eingehängt. Die
-`bash`-Umhüllung des Harness ist enger: Sie bind-mountet nur das
-Arbeitsverzeichnis des Laufs. Dieselbe Form erzwingt die prozessinterne
-Pfadprüfung des Harness in Software, die beiden decken sich also. Nur die
-Pfadprüfung erfasst aber die eigenen Dateiwerkzeuge des Harness, die einen
-Mount-Namespace überhaupt nie erreichen.
-
-Deine registrierten Checkouts kommen zusätzlich in die Menge der
-Schreibverbote, in jedem Modus und auf allen drei umhüllten Pfaden (Claude
-Code, ACP, `bash` des Harness), und jede Regel wird in beiden Schreibweisen
-ausgegeben, der wörtlichen und der über den Symlink aufgelösten. Die zweite
-Schreibweise ist keine Kür: Der Kernel prüft eine Verbotsregel gegen den
-aufgelösten Pfad, und unter macOS ist die Auflösung der Normalfall, nicht die
-Ausnahme. `/tmp` ist in Wahrheit `/private/tmp`, `/var/folders/…` ist in
-Wahrheit `/private/var/folders/…`. Ein Checkout, der über eine der beiden
-Formen erreicht wird, wäre sonst beschreibbar gewesen, während das Profil ihn
-zu verbieten schien.
-
-Netzwerk ist in einer Sandbox eine **Domain**-Zulassungsliste je Sitzung,
-durchgesetzt von prozessinternen Loopback-Proxys. Der Ausgang verweigert
-standardmäßig: Ist das Netzwerk aus, starten die Proxys trotzdem, ihre
-Zulassungsliste bleibt aber leer, also wird jede ausgehende Verbindung
-abgelehnt. Ist es an, baut der Resolver die Zulassungsliste aus einer
-kuratierten Basis, Anbieter von LLM-APIs, Git-Hosting, Paketregistries, der
-Modellkatalog, plus die Domains von GitHub, und prüft den Zielhost jeder
-Verbindung dagegen. Platzhalter funktionieren (`*.example.com` trifft
-Subdomains, nicht die Apex-Domain). Eine eigene Liste, die immer verweigert,
-gewinnt gegen die Zulassungsliste und umfasst Endpunkte für Cloud-Metadaten
-sowie Senken für Telemetrie. Was sich _nicht_ einstellen lässt, ist die Liste
-selbst: Die Spezifikation trägt ein Feld `egressAllowlist` für zusätzliche
-Domains, aber nichts im Ausführungspfad füllt es. In der Praxis bekommt also
-jeder Lauf die Basis plus GitHub, und nichts darüber hinaus.
-
-Verweigerungen sind unter macOS beobachtbar. Ein Monitor zapft das
-Systemprotokoll nach Sandbox-Verweigerungen an, filtert bekanntes Rauschen,
-dedupliziert Wiederholungsstürme und meldet jede als `SandboxViolation`, mit dem Versuch und dem, was blockiert wurde. Unter Linux parst
-der Umhüllungspfad stderr nach `EPERM`, `Operation not permitted` und
-`Permission denied` und gibt denselben Ereignistyp aus. Einen Abgriff am
-Systemprotokoll gibt es dort nicht. Sie kommen auf dem eigenen Ereignisstrom
-des Laufs an, ein abgelehnter Syscall erscheint also im Transkript, nicht nur
-in einem Log. Die Telemetrie gibt es nur, solange eine native Sandbox den
-Prozess wirklich umhüllt. Auf einem Host ohne Backend gibt es nichts zu
-beobachten. Mit den Schutzregeln hat sie außerdem nichts zu tun: Eine Verletzung kommt von einem abgelehnten Syscall, nie von einer Regelabfrage.
-
 ## Skripte im Code-Modus
 
-Skripte im [Code-Modus](/de-DE/handbuch/konzepte/code-modus/) sind ein eigener Fall und hängen überhaupt nicht von der Agenten-Sandbox ab. Ein Skript läuft nie im Server und nie in der Sandbox des Agenten. Es läuft in einem eigenen Prozess, `cc_codemode`, einem Programm, das mit dem Server ausgeliefert wird und sich abschirmt, bevor es das Skript liest, und meldet, wie weit die Abschirmung gekommen ist. Der Server schickt das Skript nur, wenn die Abschirmung vollständig ist.
+[Code-Modus](/de-DE/handbuch/konzepte/code-modus/#wie-skripte-eingegrenzt-werden)-Skripte hängen überhaupt nicht von der Agenten-Sandbox ab: Jedes läuft in seinem eigenen Prozess, `cc_codemode`, der sich selbst abriegelt, bevor er das Skript liest.
 
 | Host | Was der Runner an sich selbst anwendet |
 | --- | --- |
@@ -324,32 +124,11 @@ Skripte im [Code-Modus](/de-DE/handbuch/konzepte/code-modus/) sind ein eigener F
 | macOS | Ein standardmäßig verweigerndes Sandbox-Profil, das außerdem Prozessinformationen, Dateiexistenzprüfungen, System- und Hardwareinformationen sowie die zugehörigen Kernel-Aufrufe verweigert; keine Core-Dumps, keine Dateischreibvorgänge und eine harte Prozessorzeitgrenze. |
 | Windows | Ein neuer AppContainer für jedes Skript, in einem Job, der einen Prozess, 3 GiB Speicher und keine Benutzeroberfläche erlaubt, mit deaktiviertem dynamischem Code, Kindprozessen und win32k-Aufrufen. **Noch nicht auf Windows ausgeführt.** |
 
-Der Runner startet ohne Umgebungsvariablen, ohne offene Dateien außer seiner Ein- und Ausgabe und ohne Zugangsdaten. Alles, was er außerhalb seines eigenen Speichers tun kann, ist den Server zu bitten, ein Tool auszuführen. Der Server führt diesen Aufruf durch denselben Modus-Filter, dieselben [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/) und Genehmigungen aus wie einen direkten Aufruf.
-
-Der Server prüft all das beim Start: Er führt den Selbsttest des Runners aus, der die Abschirmung anwendet, versucht Dateien zu lesen und anzulegen, eine Netzwerkverbindung zu öffnen und einen Prozess zu starten (und mehr, je nach System), und führt echte Skripte darunter aus. Wird irgendetwas nicht verweigert, führt der Server auf diesem Rechner keine Skripte aus: Kein Lauf erhält `repl`, und der Server nennt den Grund beim Start und auf der Einstellungsseite des Code-Modus. Ein Runner, der kein Release-Build ist, wird auf dieselbe Weise abgelehnt. Eine schwächere Rückfalloption gibt es nicht.
-
-Der Runner meldet außerdem, wo im Skript jeder Aufruf gemacht wurde, damit das Gespräch die Struktur des Skripts zeigen kann. Der Server prüft diese Position gegen das Skript und nutzt sie nur zur Anzeige: Sie entscheidet nie, ob ein Aufruf erlaubt ist, und sie steht nicht im Prüfprotokoll der Schutzregeln.
-
 Was dies nicht abdeckt: Ein Skript kann weiterhin alles tun, was die Tools des Laufs erlauben, denn seine Tool-Aufrufe sind echte Tool-Aufrufe. Auf macOS kann es weiterhin erfahren, ob eine Prozess-ID existiert. Und ein Fehler in der JavaScript-Engine oder im Kernel wird durch die Abschirmung eingedämmt, nicht durch sie ausgeschlossen.
 
 ## Bestätigungen kommen von den Schutzregeln, nicht von der Sandbox
 
-Die Sandbox hat keinen Freigabepfad. Sie startet, führt aus, sendet Ereignisse
-und baut ab. Nirgends darin kann ein Mensch eine Frage beantworten. Siehst du
-in einem Bereich eine Bestätigung, diesen Push freizugeben oder dieses Löschen
-freizugeben, dann hat sie die Engine der Schutzregeln ausgelöst, oder die
-Befehlsrichtlinie des Harness, und zwar _bevor_ die Aktion die Laufzeit
-überhaupt erreicht hat.
-
-Diese Reihenfolge ist Absicht. Eine Freigabe nach dem Syscall wäre ein
-Audit-Eintrag, kein Tor. Genau deshalb sitzt die Regel fail-closed in den
-Schutzregeln: Ohne verbundene zuständige Person fällt die Entscheidung, bevor
-irgendetwas läuft, und sie lautet Ablehnung.
-
-## Diagnostik
-
-[Einen Agenten diagnostizieren](/de-DE/handbuch/anleitungen/agent-diagnostizieren/)
-ist die eine Stelle, an der steht, was sich von Hand prüfen lässt.
+Die Sandbox hat keinen Freigabepfad. Sie startet, führt aus, sendet Ereignisse und baut ab. Nirgends darin kann ein Mensch eine Frage beantworten. Siehst du in einem Bereich eine Bestätigung – diesen Push freizugeben oder dieses Löschen freizugeben –, dann hat sie die Engine der Schutzregeln oder die Befehlsrichtlinie des Harness ausgelöst, _bevor_ die Aktion die Laufzeit erreicht hat. Deshalb ist eine Frage ohne verbundenen Freigebenden eine Ablehnung: Die Entscheidung fällt, bevor irgendetwas läuft.
 
 ## Verwandte Konzepte
 
@@ -362,5 +141,5 @@ ist die eine Stelle, an der steht, was sich von Hand prüfen lässt.
 
 ## Verwandte Anleitungen
 
-- [Sandbox-Richtlinien konfigurieren](/de-DE/handbuch/anleitungen/sandbox-richtlinien/): Aktionsregeln, Push-Durchsetzung und die Dateisystemhaltung
+- [Sandbox-Richtlinien konfigurieren](/de-DE/handbuch/anleitungen/sandbox-richtlinien/): prüfen, ob Läufe in einer Sandbox laufen, und Ausführungsfreigaben durchsehen
 - [Einen Agenten diagnostizieren](/de-DE/handbuch/anleitungen/agent-diagnostizieren/): was die Prüfungen der Diagnose abdecken

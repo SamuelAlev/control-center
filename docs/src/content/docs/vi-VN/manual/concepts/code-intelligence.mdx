@@ -2,13 +2,13 @@
 title: Trí tuệ mã nguồn
 description: Vì sao một agent cần trình biên dịch, bộ so khớp cấu trúc và trình gỡ lỗi — và mỗi thứ trả lời được điều gì mà những thứ còn lại không thể.
 slug: vi-VN/so-tay/khai-niem/tri-tue-ma-nguon
-sourceHash: 36b332ff84e0bd8f70d0fe6e8cc1faad3ffca2ed
+sourceHash: bd5832dbc5150e064bd3bda41e4001af913f0d2c
 ---
 
 Control Center cho agent bốn cách để hiểu mã nguồn ngoài việc đọc nó. Chúng trả lời những câu hỏi thực sự khác nhau, và lý do có bốn cách chứ không phải một là vì không có cơ chế đơn lẻ nào trả lời được tất cả.
 
 | Cơ chế                | Trả lời                                          | Chi phí                                |
-| --------------------- | ------------------------------------------------ | -------------------------------------- |
+| -------------------- | ------------------------------------------------ | -------------------------------------- |
 | **Đồ thị mã**         | Có gì ở đây, và cái gì phụ thuộc vào nó          | Một lượt lập chỉ mục; truy vấn thì rẻ   |
 | **Máy chủ ngôn ngữ**  | Đoạn này có thực sự biên dịch được không, và kiểu này là gì | Một tiến trình máy chủ cho mỗi dự án    |
 | **Tìm kiếm cấu trúc** | HÌNH DẠNG này xuất hiện ở đâu                    | Một lần phân tích cú pháp cho mỗi tệp   |
@@ -22,17 +22,9 @@ Không có máy chủ ngôn ngữ, agent chỉ biết được điều đó khi 
 
 Vậy nên lợi ích thật sự không nằm ở công cụ `lsp`. Mà là ở chỗ `write`, `edit` và `apply_patch` được bọc lại: sau mỗi lần ghi, tệp đi qua máy chủ ngôn ngữ và những chẩn đoán **mới xuất hiện** được gộp vào kết quả công cụ. Agent biết mình vừa làm hỏng bản dựng ngay tại lúc nó làm hỏng, bất kể nó có nghĩ đến việc hỏi hay không.
 
-### Chỉ chẩn đoán mới
+Chỉ các chẩn đoán mới được báo cáo. Nhắc lại điều agent đã được cho biết sẽ lấp đầy kết quả bằng thứ nhiễu mà agent học cách lướt qua, và lỗi mới duy nhất cũng bị cuốn theo. Một chẩn đoán chỉ dịch xuống vài dòng thì không phải là mới.
 
-Nhắc lại điều agent đã được cho biết còn tệ hơn là không nói gì: nó lấp đầy kết quả bằng thứ nhiễu mà agent sẽ học cách lướt qua, và lỗi mới duy nhất cũng bị cuốn theo. Một sổ cái theo từng lần chạy ghi lại những gì đã được báo, khóa theo mức độ nghiêm trọng, mã và thông điệp — **không** theo vị trí, nên một chẩn đoán chỉ dịch xuống bốn dòng sẽ không bị báo lại như thể là mới.
-
-### Khởi động muộn, và trung thực khi không hiện diện
-
-Không có máy chủ nào khởi động cùng lúc bật máy. Một máy chủ chỉ khởi động ở yêu cầu đầu tiên cần đến nó — gần như luôn là lần sửa đầu tiên vào một tệp mà nó nhận quản lý — và những máy chủ nhàn rỗi sẽ bị dọn đi. Một máy không bao giờ đụng tới Dart sẽ không bao giờ khởi động trình phân tích.
-
-Việc phát hiện là một phép **giao**: dấu hiệu gốc phải tồn tại trong bản checkout *và* tệp nhị phân phải phân giải được. Chỉ riêng dấu hiệu thì nói rằng "dự án này là Python" và không nói gì về việc máy chủ đã được cài hay chưa; chỉ riêng tệp nhị phân phân giải được thì nói rằng máy này có bộ công cụ và không nói gì về bản checkout này. Chỉ khi cả hai cùng có thì một truy vấn mới có thể thành công, và một công cụ được đưa ra nhưng luôn thất bại thì tệ hơn một công cụ không hiện diện.
-
-Những gì một kho mã có thể ảnh hưởng được được giữ ở mức tối thiểu có chủ ý. Các máy chủ được lấy từ một bảng dựng sẵn, không bao giờ từ một tệp trong bản checkout, và một tệp nhị phân nằm trong dự án (`node_modules/.bin`) chỉ được dùng khi lần chạy nằm trong sandbox. Máy chủ ngôn ngữ là một chương trình chạy trên máy của máy chủ, nên một kho mã không được quyền chỉ định một máy chủ như vậy.
+Máy chủ ngôn ngữ khởi động ở yêu cầu đầu tiên cần đến nó, thường là lần sửa đầu tiên của một tệp mà nó phụ trách, và chỉ khi checkout có tệp đánh dấu của dự án và nhị phân của máy chủ đã được cài trên host. Các máy chủ rỗi sẽ bị dừng. Các máy chủ đến từ một danh sách dựng sẵn, không bao giờ từ một tệp trong checkout, và một nhị phân nằm trong dự án (`node_modules/.bin`) chỉ được dùng khi lần chạy nằm trong sandbox: một kho mã không được phép chỉ định một chương trình sẽ chạy trên máy của máy chủ.
 
 ## Vì sao cần tìm kiếm cấu trúc khi đã có grep
 
@@ -48,15 +40,7 @@ if ($X != null) $X.dispose()
 
 sẽ khớp với một điều kiện bảo vệ giải phóng đúng thứ nó vừa kiểm tra, và không khớp với một điều kiện giải phóng một thứ khác. Đó là một loại lỗi mà bạn hoàn toàn không thể diễn đạt bằng văn bản.
 
-### Nó chạy trên tree-sitter vốn đã được liên kết
-
-Không có bộ máy thứ hai. `cc_natives` vốn đã nạp tree-sitter cùng các ngữ pháp của nó cho đồ thị mã, kèm bộ nhớ đệm truy vấn đã biên dịch và một bảng ngôn ngữ. Bộ so khớp thuần Dart, chạy trên những cây cú pháp vốn dĩ đã được phân tích sẵn. Một bộ máy cấu trúc thứ hai sẽ đồng nghĩa với một trình phân tích cú pháp thứ hai, một bộ ngữ pháp thứ hai phải xây dựng và triển khai trên mọi nền tảng, và hai câu trả lời khác nhau cho câu hỏi "thế nào là một biểu thức gọi".
-
-### Một mảnh mã cần một chỗ để tồn tại
-
-Một ngữ pháp chỉ định nghĩa thế nào là một *tệp* hoàn chỉnh. Khi được phân tích trần trụi ở cấp cao nhất của Dart, `dispose(x)` là một **chữ ký hàm** hoàn toàn hợp lệ — một khai báo tên `dispose` nhận tham số `x` — và không có lỗi nào ở đâu để tiết lộ điều đó. Một bộ so khớp dựng trên cách phân tích đó sẽ đi tìm các khai báo, không thấy lời gọi nào, rồi báo "không khớp" cho một mẫu vốn chưa bao giờ được đọc theo đúng cách nó trông như vậy.
-
-Vì vậy, một mẫu được thử lần lượt qua một thang các khung bao — câu lệnh, biểu thức, thành viên lớp, cấp cao nhất — và khung đầu tiên chấp nhận nó sẽ thắng. Một mảnh mã không có ngữ cảnh nào chấp nhận sẽ được báo là không thể phân tích cú pháp, thay vì bị đem đi tìm rồi âm thầm không thấy gì.
+Một đoạn như `dispose(x)` có thể được đọc theo nhiều cách, nên một mẫu được thử lần lượt như một câu lệnh, một biểu thức, một thành viên lớp và một khai báo cấp cao nhất, và cách đọc đầu tiên phân tích cú pháp được sẽ thắng. Một đoạn không phân tích được theo cách nào thì được báo là không thể phân tích cú pháp, thay vì bị đem đi tìm và âm thầm không thấy gì.
 
 ## Vì sao thao tác viết lại phải tạm giữ thay vì ghi thẳng
 
@@ -72,15 +56,7 @@ Vòng lặp câu lệnh in là thế này: thêm một câu lệnh in, chạy l�
 
 Một khung đang dừng trả lời mọi câu hỏi về khoảnh khắc đó cùng lúc — mọi biến cục bộ, mọi nơi gọi, và một biểu thức được tính trong chính phạm vi của khung. Với một tiến trình bị kẹt hay một lỗi chỉ tái hiện một lần trong mười lần chạy, đó là khác biệt giữa cả một buổi chiều và một phút.
 
-### Bị giới hạn như một vòng bao kín, và vì cùng lý do
-
-Một bộ điều hợp gỡ lỗi sở hữu một **tiến trình bị dừng** đang giữ bất cứ thứ gì tiến trình đó giữ — một cổng, một khóa, một kết nối cơ sở dữ liệu. Một phiên không ai điều khiển là một rò rỉ tồn tại lâu hơn cả lượt đã khởi tạo nó. Vì vậy luôn có một TTL cứng, đúng một phiên cho mỗi cuộc hội thoại, và lệnh `launch` thứ hai sẽ bị từ chối thay vì âm thầm thay thế lệnh đầu tiên: một agent khởi tạo cái thứ hai mà không kết thúc cái thứ nhất gần như chắc chắn đã đánh mất dấu vết của cái thứ nhất.
-
-### Một giao vận, hai giao thức
-
-Debug Adapter Protocol dùng chung cách đóng khung `Content-Length` với Language Server Protocol và không chia sẻ gì ở tầng trên — khóa tương quan khác, dạng lỗi khác, và một loại thông điệp thứ ba (sự kiện) không có tương đương trong LSP. Phần đóng khung nằm ở một chỗ; các giao thức nằm riêng phía trên nó.
-
-Viết phần đóng khung hai lần sẽ đồng nghĩa với hai câu trả lời cho "một thông điệp trải dài qua hai khối", "một khối chứa ba thông điệp" và "máy chủ đã ghi một dòng biểu ngữ ra stdout trước khung đầu tiên", và chỉ một trong hai sẽ được sửa.
+Một phiên gỡ lỗi giữ một tiến trình đang dừng và mọi thứ nó giữ: một cổng, một khóa, một kết nối cơ sở dữ liệu. Một phiên không ai điều khiển sẽ tồn tại lâu hơn lượt đã khởi động nó, nên mỗi phiên kết thúc sau tối đa 30 phút.
 
 ## Liên quan
 

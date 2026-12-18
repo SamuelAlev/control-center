@@ -2,69 +2,45 @@
 title: Data verkennen in een persistente kernel
 description: Geef een agent een Python- of JavaScript-interpreter die zijn variabelen tussen aanroepen behoudt en grafieken in de chat tekent.
 slug: nl-NL/handleiding/gidsen/data-verkennen-in-kernel
-sourceHash: 8fcd77019bfae5088223822a12ef91c8a6879c5d
+sourceHash: 1bb64854d4f98456f34326e4483aa33bf718c864
 ---
 
-Deze gids laat zien hoe je een agent iets duurs één keer laat laden en er daarna meerdere vragen over laat stellen, in plaats van de laadtijd bij elke vraag opnieuw te betalen.
-
-De tool `eval` draait een **persistente interpreter**. Variabelen, imports en geladen data blijven tussen aanroepen behouden.
-
-## Waarom niet gewoon een script draaien
-
-Een eenmalige `python -c` betaalt de opzet bij elke vraag. Het laden van een dataframe kost seconden en honderd megabyte; er een grafiek van maken kost milliseconden. Wanneer elke vraag de laadtijd kost, stelt een agent minder vragen dan hij zou moeten — en elk antwoord komt terug als tekst die hij daarna opnieuw moet parsen.
+De tool `eval` draait een **persistente interpreter**: variabelen, imports en geladen data blijven tussen aanroepen behouden. Gebruik die wanneer een agent iets kostbaars één keer moet laden en daarna meerdere vragen erover wil stellen.
 
 ## Eén keer laden, dan vragen stellen
 
+1. Vraag de agent om de data te laden:
+
 > Laad `data/runs.csv` en vertel me de p95-duur per agent.
 
-```python
-import pandas as pd
-runs = pd.read_csv("data/runs.csv")
-len(runs)
-```
+   ```python
+   import pandas as pd
+   runs = pd.read_csv("data/runs.csv")
+   len(runs)
+   ```
 
 De laatste expressie wordt weergegeven zoals een notebook dat doet, zodat `len(runs)` het aantal rijen rapporteert zonder een `print`.
 
-Dan, in een **aparte aanroep**:
+2. Stel de volgende vraag. De agent voert die uit in een aparte aanroep, en `runs` is nog steeds geladen:
 
-```python
-runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
-```
+   ```python
+   runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
+   ```
 
-`runs` is nog steeds geladen. Een pandas-frame komt terug weergegeven als een tabel in plaats van als een repr.
+   Een pandas-frame komt terug als een weergegeven tabel.
 
-## Grafieken belanden in de chat
+3. Vraag om een grafiek:
 
-```python
-import matplotlib.pyplot as plt
-runs.groupby("agent")["duration_ms"].mean().plot.bar()
-```
+   ```python
+   import matplotlib.pyplot as plt
+   runs.groupby("agent")["duration_ms"].mean().plot.bar()
+   ```
 
-Figuren worden na de cel vastgelegd en als afbeeldingen teruggegeven, die het transcript weergeeft. Jij ziet de grafiek; de agent ook.
+   De figuur komt terug als afbeelding in het gesprek, die zowel jij als de agent ziet.
 
-Figuren worden na het vastleggen gesloten. Een niet-opgevangen figuur zou ook door de *volgende* cel opnieuw worden getekend en verzonden, waardoor een sessie van vijf cellen de eerste grafiek vijf keer zou uitsturen.
+Er is geen Jupyter en geen installatiestap: de kernel werkt op elke Python 3. De schrijfwijzen die je in een notebook zou gebruiken, werken ook: `%pip install x` (de volgende `import` ziet de nieuwe versie), `%cd path`, `!command`, `%%bash` en `%%timeit`.
 
-:::note[Geen Jupyter, geen pip, geen installatiestap]
-De runner is gewoon `python3 -u` die een regelprotocol over stdio spreekt. Hij implementeert `display()`, MIME-bundle-dispatch en het vastleggen van figuren zelf, dus hij werkt op elke Python 3 — ook in een sandbox waar installeren nu juist precies is wat de sandbox hoort te voorkomen.
-:::
-
-## De idiomen die je toch al zou typen
-
-Deze worden herschreven naar gewone code in plaats van een fout te geven:
-
-| Wat je typt     | Wat er gebeurt                                      |
-| --------------- | --------------------------------------------------- |
-| `%pip install x` | Draait pip en **leegt daarna de modulecache**, zodat de volgende `import` het ziet |
-| `%cd path`      | `os.chdir`                                          |
-| `!command`      | Een opgevangen subproces                            |
-| `%%bash`        | De rest van de cel als shellscript                  |
-| `%%timeit`      | 1000 getimede runs                                  |
-
-Het leegmaken van de `%pip`-cache is degene die ertoe doet: installeren in een levende interpreter doet niets voor een module die al is geïmporteerd, dus zonder dat is de versie die je net hebt geïnstalleerd niet de versie die draait.
-
-## Tools vanuit code aanroepen
-
-Een cel kan de tools van de agent niet aanroepen. Om in code over tools te lussen, schrijft de agent in plaats daarvan een [`repl`](/nl-NL/handleiding/concepten/codemodus/)-script. Een script kan ook `eval` niet aanroepen: de agent roept die direct aan.
+Een cel kan de tools van de agent niet aanroepen. Om in code over tools te lussen, schrijft de agent in plaats daarvan een [`repl`](/nl-NL/handleiding/concepten/codemodus/)-script.
 
 ## Opnieuw beginnen
 
@@ -72,25 +48,25 @@ Een cel kan de tools van de agent niet aanroepen. Om in code over tools te lusse
 eval(code: "…", reset: true, description: "Start a clean interpreter")
 ```
 
-Gooit de interpreter weg en start een schone. Alles wat geladen was, is weg — en dat is precies de bedoeling.
+Gooit de interpreter weg en start een schone. Alles wat geladen was, is weg.
 
 ## Waar de kernel draait
 
-In de **omhulling** van het gesprek als die er is, anders op de host.
-
-Een persistente interpreter die wordt aangestuurd door een model dat een niet-vertrouwde repo leest, is precies waarom uitvoering alleen binnen een omhulling bestaat: een eenmalige `bash`-aanroep eindigt tenminste, terwijl een kernel een shell is die dingen onthoudt.
-
-Hij start **geen** omhulling op om daar te komen — dezelfde regel die voorkomt dat een rigtab automatisch start. Wil je de kernel omhuld hebben, open dan eerst de shell van het gesprek. Zie [Een agent een testmachine geven](/nl-NL/handleiding/gidsen/rigs-gebruiken/).
+In een draaiende Linux-terminalrig van het gesprek die niet kan pushen, anders in de sandbox van de run op de server. Hij start nooit een rig om daar te komen. Zie [Een agent een machine geven om op te testen](/nl-NL/handleiding/gidsen/rigs-gebruiken/).
 
 ## Beperkingen
 
-- **Eén cel tegelijk per kernel.** Twee cellen die in één interpreter om het snelst racen, zijn twee helften van twee programma's die in één namespace door elkaar lopen.
-- **Uitvoer is begrensd.** Een cel in een print-lus wordt afgekapt in plaats van het contextvenster te mogen vullen.
-- **Vier afbeeldingen per cel.** Een plot-lus kan per iteratie een figuur uitsturen, en elke afbeelding is een grote vaste kostenpost in het request dat hem meedraagt.
-- **De kernel sterft mee met de run.** Een kernel die na het einde van het gesprek nog een dataframe vasthoudt, is een lek.
+- Één cel tegelijk per kernel.
+- De uitvoer is begrensd: een cel in een printlus behoudt het begin en het einde.
+- Vier afbeeldingen per cel.
+- De kernel eindigt met de run.
 
-## Gerelateerd
+## Gerelateerde concepten
 
-- [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/) — wat "omhuld" hier betekent
-- [Een agent een testmachine geven](/nl-NL/handleiding/gidsen/rigs-gebruiken/) — de omhulling openen
-- [Ingebouwde agenttools](/nl-NL/handleiding/referentie/agenttools/) — de argumenten
+- [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/)
+- [Codemodus](/nl-NL/handleiding/concepten/codemodus/)
+
+## Gerelateerde gidsen
+
+- [Een agent een testmachine geven](/nl-NL/handleiding/gidsen/rigs-gebruiken/)
+- [Ingebouwde agenttools](/nl-NL/handleiding/referentie/agenttools/#eval--persistente-interpreters): de argumenten

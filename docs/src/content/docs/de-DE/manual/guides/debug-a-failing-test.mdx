@@ -2,27 +2,20 @@
 title: Einen fehlgeschlagenen Test mit einem Agenten debuggen
 description: Lass einen Agenten einen Haltepunkt setzen, unter dem Debugger starten und einen echten Stack-Frame lesen, statt Print-Anweisungen einzufügen.
 slug: de-DE/handbuch/anleitungen/fehlgeschlagenen-test-debuggen
-sourceHash: 21948bc5ed504ad4cac22cbe6fb75ff116c45940
+sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
 ---
 
-Diese Anleitung zeigt, wie du einen Agenten dazu bringst, einen Debugger zu benutzen, wenn Print-Anweisungen einen Fehler nicht erklären.
-
-Das Tool `debug` steuert eine echte Sitzung des Debug Adapter Protocol. Ein angehaltener Frame beantwortet jede Frage zu diesem Moment auf einmal — jede lokale Variable, jeden Aufrufer und einen Ausdruck, der im eigenen Scope des Frames ausgewertet wird — während eine Print-Anweisung nur die Frage beantwortet, die du dir vor dem Lauf gestellt hast.
+Das Tool `debug` steuert eine echte Sitzung des Debug Adapter Protocol. Ein angehaltener Frame zeigt jede lokale Variable und jeden Aufrufer und lässt den Agenten einen Ausdruck im eigenen Scope des Frames auswerten, wo eine Print-Anweisung nur die Frage beantwortet, die du dir vor dem Lauf überlegt hast.
 
 ## Bevor du anfängst
 
-Das Tool bleibt an der Oberfläche, damit der Agent fragen kann, warum nichts brauchbar ist, statt zu raten. Ein Adapter kann tatsächlich erst starten, wenn **beides** gilt:
-
-- ein Projektmarker im Checkout, und
-- die Binärdatei des Adapters lässt sich auflösen.
-
-Bitte den Agenten, das zu prüfen:
+Ein Adapter startet nur, wenn der Checkout die Projektmarkierung **und** eine auflösbare Binärdatei des Adapters hat. Bitte den Agenten, das zu prüfen:
 
 ```
 debug(op: "adapters")
 ```
 
-Er antwortet mit dem, was er gefunden hat, oder erklärt, dass ein Adapter beide Hälften braucht.
+Er antwortet mit dem, was er gefunden hat, oder nennt die fehlende Hälfte.
 
 | Sprache         | Adapter                      | Marker                                          | Installation                       |
 | --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
@@ -31,15 +24,11 @@ Er antwortet mit dem, was er gefunden hat, oder erklärt, dass ein Adapter beide
 | Rust / C / C++  | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Kommt mit LLVM                     |
 | Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-:::note[Python nimmt den Interpreter des Projekts, wenn der Lauf in der Sandbox ist]
-Bei einem Lauf in der Sandbox wird `debugpy` in `.venv/bin` oder `venv/bin` gesucht, bevor `$PATH` drankommt. Ein Python aus `$PATH` ist eine andere Umgebung, und ein Attach aus der falschen scheitert so, dass es wie kaputter Code wirkt und nicht wie der falsche Interpreter. Ohne Sandbox nutzt es nur `$PATH`, sodass ein Repository nicht festlegen kann, welcher Interpreter auf der Maschine des Servers läuft.
-:::
+In einem Lauf mit Sandbox wird `debugpy` zuerst in `.venv/bin` oder `venv/bin` des Projekts gesucht, bevor `$PATH` geprüft wird; ohne Sandbox nur in `$PATH`.
 
 ## Erst den Haltepunkt setzen, dann starten
 
-Die Reihenfolge zählt, und das Tool erzwingt sie: Haltepunkte dürfen **vor** einer Sitzung gesetzt werden, weil das Protokoll genau diese Folge verlangt.
-
-Bitte den Agenten zum Beispiel so:
+Haltepunkte lassen sich **vor** dem Bestehen einer Sitzung setzen. Frag den Agenten etwa so:
 
 > Die Funktion `compute` in `bin/main.dart` liefert den falschen Wert. Setze einen Haltepunkt auf die Zeile, die `product` zuweist, starte es unter dem Debugger und sag mir, was `a` und `b` wirklich sind.
 
@@ -80,23 +69,13 @@ debug(op: "variables", reference: 12)
   product (int) = 42
 ```
 
-Ein Objekt mit Kindern meldet `[expand: reference N]` — aber nur, wenn wirklich etwas dahintersteckt, damit eine Aufklappung, die der Agent nicht brauchen kann, nie angeboten wird.
-
-Für alles, was nicht als lokale Variable sichtbar ist:
+Ein Objekt mit Kindern meldet `[expand: reference N]`. Für alles, was nicht als lokale Variable sichtbar ist:
 
 ```
 debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
 ```
 
-## Durchsteppen
-
-| Was du willst                  | Op          |
-| ------------------------------ | ----------- |
-| Bis zum nächsten Halt laufen   | `continue`  |
-| Nächste Zeile, derselbe Frame  | `step_over` |
-| In den Aufruf hinein           | `step_in`   |
-| Hinaus zum Aufrufer            | `step_out`  |
-| Ein laufendes Programm anhalten | `pause`     |
+Um weiterzugehen, nutzt der Agent `continue`, `step_over`, `step_in`, `step_out` oder `pause`.
 
 ## An einen laufenden Prozess anhängen
 
@@ -106,7 +85,7 @@ Für einen festgefahrenen Prozess, nicht für einen, den du selbst startest:
 debug(op: "attach", port: 5858)
 ```
 
-Der Port muss einer der eigenen weitergeleiteten Ports des Laufs sein. Jeder andere Port wird abgelehnt, bevor etwas startet, sodass ein Agent sich nicht an einen Prozess anhängen kann, der jemand anderem auf der Maschine des Servers gehört.
+Der Port muss einer der eigenen weitergeleiteten Ports des Laufs sein; jeder andere Port wird abgelehnt.
 
 ## Beenden
 
@@ -114,18 +93,15 @@ Der Port muss einer der eigenen weitergeleiteten Ports des Laufs sein. Jeder and
 debug(op: "terminate")
 ```
 
-Beende die Sitzung immer. Ein Debug-Adapter besitzt einen **angehaltenen Prozess**, der festhält, was dieser Prozess festhält — einen Port, eine Sperre, eine Datenbankverbindung.
+Beende die Sitzung immer: Ein angehaltener Prozess hält alles, was er hält, etwa einen Port, eine Sperre oder eine Datenbankverbindung. Eine Sitzung endet von selbst nach 30 Minuten oder wenn der Server stoppt, und es gibt eine pro Unterhaltung: Ein zweites `launch` wird abgelehnt, bis die erste endet.
 
-:::note[Es kann dir nicht davonlaufen]
-Jede Sitzung hat eine harte TTL von 30 Minuten, die sie nicht verlängern kann, es gibt genau eine pro Unterhaltung, und alles wird abgebaut, wenn der Server stoppt. Bei einem Lauf in der Sandbox behält die Sitzung ihre Sandbox über mehrere Antworten hinweg höchstens so lange. Ein zweites `launch` wird abgelehnt, statt das erste zu ersetzen: Ein Agent, der eines startet, ohne das andere zu beenden, hat das erste mit ziemlicher Sicherheit aus den Augen verloren.
-:::
+Die Ausgabe ist begrenzt: 50 Kinder je Scope, 400 Zeichen je Wert und 30 Stack-Frames.
 
-## Begrenzte Ausgabe
+## Verwandte Konzepte
 
-Eine `variables`-Aufklappung auf einem tiefen Objektgraphen ist von Natur aus unbegrenzt — ein Flutter-Widget reicht bis in den ganzen Elementbaum. Kinder je Scope sind auf 50 begrenzt, Werte auf 400 Zeichen und Stack-Frames auf 30. Ein Tool-Ergebnis, das das Kontextfenster füllt, ist ein Tool, das den Lauf beendet, dem es helfen sollte.
+- [Codeintelligenz](/de-DE/handbuch/konzepte/code-intelligenz/)
 
-## Verwandt
+## Verwandte Anleitungen
 
-- [Code-Intelligenz](/de-DE/handbuch/konzepte/code-intelligenz/) — warum ein Debugger, ein Compiler und ein Matcher verschiedene Fragen beantworten
-- [Eingebaute Agenten-Tools](/de-DE/handbuch/referenz/agenten-tools/) — jede `debug`-Operation und jedes Argument
-- [Einen Agenten diagnostizieren](/de-DE/handbuch/anleitungen/agent-diagnostizieren/) — wenn das Problem der Agent ist, nicht der Code
+- [Einen Agenten diagnostizieren](/de-DE/handbuch/anleitungen/agent-diagnostizieren/)
+- [Eingebaute Agenten-Tools](/de-DE/handbuch/referenz/agenten-tools/#debug--einen-debugger-steuern): jede `debug`-Operation und jedes Argument

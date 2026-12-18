@@ -2,24 +2,16 @@
 title: Concepts
 description: Comment Control Center fonctionne et pourquoi il est conçu ainsi — les lectures de fond qui sous-tendent les guides.
 slug: fr-FR/manuel/concepts
-sourceHash: 3e23df9ccb32aa3a751179a3ff5a2628b712f1b0
+sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
 ---
 
-Ces pages expliquent **comment Control Center fonctionne et pourquoi**. Elles servent à
-comprendre, et non à agir : aucune page ici n’est une procédure à suivre. Pour accomplir
-une tâche précise, consultez les [guides pratiques](/fr-FR/manuel/guides/). Pour vérifier
-un point de détail, consultez la [référence](/fr-FR/manuel/reference/).
-
-Lisez-les dans l’ordre que vous voulez. Si vous débutez, le modèle central est le point de
-départ.
+Ces pages expliquent **comment Control Center fonctionne et pourquoi**. Pour accomplir une tâche précise, consultez les [guides pratiques](/fr-FR/manuel/guides/). Pour vérifier un point de détail, consultez la [référence](/fr-FR/manuel/reference/).
 
 ## Modèle central
 
-Les quatre idées sur lesquelles tout le reste repose.
-
 - [Espaces de travail et isolation](/fr-FR/manuel/concepts/espaces-de-travail/) — la frontière entre locataires et pourquoi elle est imposée par la disposition de la base de données plutôt que par la discipline des requêtes
-- [Le modèle d’agent](/fr-FR/manuel/concepts/modele-agent/) — de quoi un agent est fait : identité, rôle, skills, adaptateur et modèle
-- [Cycle de vie du lancement d’un agent](/fr-FR/manuel/concepts/cycle-de-vie-du-lancement/) — ce qui se passe entre votre message et le premier jeton de l’agent
+- [Le modèle d’agent](/fr-FR/manuel/concepts/modele-agent/) : ce qu’est un agent, ses skills et ses permissions, et ce que son adaptateur peut imposer
+- [Cycle de vie du lancement d’un agent](/fr-FR/manuel/concepts/cycle-de-vie-du-lancement/) : ce qui se passe de votre message à la fin de l’exécution, et comment celle-ci est consignée
 - [Modes](/fr-FR/manuel/concepts/modes/) — comment `chat`, `plan`, `review` et `orchestrate` modifient ce qu’un agent peut faire
 - [Contexte des outils et cache de prompts](/fr-FR/manuel/concepts/contexte-des-outils/) — pourquoi un agent ne voit qu’un sous-ensemble de ses outils, comment il accède au reste et ce qui maintient le cache du fournisseur au chaud
 - [Mode code](/fr-FR/manuel/concepts/mode-code/) — les agents écrivant un court script qui appelle leurs outils, les limites auxquelles il est soumis et la façon dont le script est confiné et enregistré
@@ -32,7 +24,7 @@ Ce qu’un agent est autorisé à toucher et qui en décide.
 
 - [Bac à sable et sécurité](/fr-FR/manuel/concepts/bac-a-sable-et-securite/) — ce qui limite réellement une exécution d’agent aujourd’hui
 - [Garde-fous](/fr-FR/manuel/concepts/garde-fous/) — un seul moteur de politiques pour chaque action qui modifie l’état, et comment une règle est résolue
-- [Autorisation](/fr-FR/manuel/concepts/autorisation/) — les rôles, le catalogue de permissions et la piste d’audit
+- [Autorisation](/fr-FR/manuel/concepts/autorisation/) : les rôles, les accès aux dépôts, le partage, le propriétaire du serveur et la piste d’audit
 - [Rigs et enceintes](/fr-FR/manuel/concepts/rigs/) — pourquoi les agents obtiennent des VM jetables plutôt que votre machine, et ce qu’est réellement la frontière
 
 ## Diriger le travail
@@ -45,7 +37,7 @@ Transformer une intention en travail qui se réalise.
 - [Revue par IA](/fr-FR/manuel/concepts/revue-par-ia/) — comment une PR en vient à être revue : espaces de revue, consensus des pairs, axes et le verdict Ship/Hold/Block
 - [Conversations de PR](/fr-FR/manuel/concepts/conversations-de-pr/) — répondre à une mention GitHub ou à l’étiquette `ai-review` depuis la forge elle-même
 - [Mémoire et connaissances](/fr-FR/manuel/concepts/memoire-et-connaissances/) — les faits, les politiques et ce qu’un agent est autorisé à savoir
-- [Évaluations et qualité](/fr-FR/manuel/concepts/evaluations-et-qualite/) — les suites d’évaluation et l’onglet Qualité
+- [Évaluations et qualité](/fr-FR/manuel/concepts/evaluations-et-qualite/) : les suites d’évaluation, les campagnes de skills et la manière de lire leurs preuves
 
 ## Personnes et portée
 
@@ -55,13 +47,12 @@ Travailler avec d’autres humains et joindre la flotte depuis ailleurs.
 - [Connexion unique](/fr-FR/manuel/concepts/sso/) — les connexions SAML et OIDC
 - [Passerelles de chat](/fr-FR/manuel/concepts/passerelles-de-chat/) — pourquoi la passerelle Slack établit la connexion vers l’extérieur, et ce qui autorise un message venant du chat
 - [Contrôle à distance et mobile](/fr-FR/manuel/concepts/controle-a-distance/) — comment un téléphone joint votre serveur et le modèle de sécurité qui l’entoure
-- [Réunions et transcription](/fr-FR/manuel/concepts/reunions/) — l’enregistrement sur l’appareil, la transcription et le résumé
+- [Réunions et transcription](/fr-FR/manuel/concepts/reunions/) : la capture et la transcription sur vos propres machines, et le résumé, la seule étape qui sort de l’hôte
 - [Calendrier et planification](/fr-FR/manuel/concepts/calendrier/) — la synchronisation Google Calendar et les alertes de réunion
 
 ## Sous le capot
 
 La structure du système lui-même.
 
-- [Architecture](/fr-FR/manuel/concepts/architecture/) — la stratification, le noyau partagé, les ports et les adaptateurs
+- [Architecture](/fr-FR/manuel/concepts/architecture/) : un serveur et des clients légers, l’endroit où vivent vos données et vos identifiants, et ce qui quitte le serveur
 - [Déploiement et clients](/fr-FR/manuel/concepts/deploiement/) — comment les clients de bureau, web et mobile se rapportent à un seul serveur
-- [Événements de domaine](/fr-FR/manuel/concepts/evenements-de-domaine/) — le bus interne sur lequel les fonctionnalités communiquent

@@ -23,7 +23,12 @@ class McpCallScope {
     this.runId,
     this.runLogId,
     this.readOnly = false,
+    this.actingUserId,
   }) : assert(
+         actingUserId == null || attested,
+         'only a run grant names the person a run acts for',
+       ),
+       assert(
          personalMcpUserId == null || attested,
          'only a run grant can hand out a member\'s own MCP servers',
        ),
@@ -62,6 +67,16 @@ class McpCallScope {
   /// only when `ReadOnlyRunProfile.admits` it, and `tools/list` shows only
   /// those tools. Only an [attested] scope sets it, from the run's grant.
   final bool readOnly;
+
+  /// The member the run this scope proves acts for, or null: a run nobody
+  /// is accountable for (automation, a triggered pipeline), and every caller
+  /// that is not an attested run. Only an [attested] scope names one, from
+  /// the run's own grant, so the model never chooses it.
+  ///
+  /// No role rides along: a role read when the run started is stale the
+  /// moment the person is demoted, so whoever needs one reads membership at
+  /// the call.
+  final String? actingUserId;
 
   /// The run's `agent_run_logs` row, when it has one. What audit rows that
   /// cascade with the run (code executions) are keyed by; a run without a
@@ -236,7 +251,9 @@ class McpCallScope {
           personalMcpUserId == other.personalMcpUserId &&
           mcpServers == other.mcpServers &&
           runId == other.runId &&
-          runLogId == other.runLogId;
+          runLogId == other.runLogId &&
+          readOnly == other.readOnly &&
+          actingUserId == other.actingUserId;
 
   @override
   int get hashCode => Object.hash(
@@ -249,5 +266,7 @@ class McpCallScope {
     mcpServers,
     runId,
     runLogId,
+    readOnly,
+    actingUserId,
   );
 }

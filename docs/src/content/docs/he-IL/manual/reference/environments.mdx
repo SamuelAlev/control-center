@@ -1,0 +1,613 @@
+---
+title: הגדרת סביבה
+description: כל שדה בהגדרת סביבה, סוגי הרכיבים, הטריגרים של משימות, מציינים המיקום והמשתנים, פקודות סוכן, חוזה הסטטוס לכלים, קודי יציאה ומגבלות.
+slug: he-IL/מדריך-למשתמש/עזר/סביבות
+sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+---
+
+ה-JSON שמנהל כותב תחת **הגדרות → סביבת עבודה → סביבות**, בלשונית **JSON** או בקובץ מאגר מקושר. כדי לכתוב ולהתחיל אחת, יש לעקוב אחרי [הגדרת סביבות](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/סביבות/).
+
+שמירה בודקת הגדרה בקפדנות. שדה לא ידוע, ערך מסוג שגוי או בחירה עם שגיאת כתיב נדחים יחד עם הנתיב שלהם ועם השם החוקי הקרוב ביותר, למשל `repos.app.requird: Unknown field. Did you mean "required"?`. מותר `$schema` ברמה העליונה.
+
+## שדות ברמה העליונה
+
+| שדה | סוג | ברירת מחדל | משמעות |
+| --- | --- | --- | --- |
+| `contract` | מספר | נדרש | תמיד `1` |
+| `name` | מחרוזת | נדרש | שם לתצוגה |
+| `repos` | אובייקט | נדרש | [תפקידים](#תפקידים), לפחות אחד |
+| `components` | רשימה | נדרש | [רכיבים](#רכיבים), לפי סדר ההתחלה |
+| `naming` | אובייקט | | [שמות](#שמות) |
+| `routing` | אובייקט | `{"mode": "router"}` | [ניתוב](#ניתוב) |
+| `options` | רשימה | | [אפשרויות התחלה](#אפשרויות-התחלה) |
+| `env` | אובייקט | | משתנים למשימות, לתהליכים, לאפליקציות ולטרמינלים של מרחב. ראו [משתנים](#משתנים) לשמות שאי אפשר להגדיר |
+| `seedFiles` | רשימה | | נתיבים יחסיים שמועתקים מה-checkout הרשום לכל worktree חדש, בדרך כלל קבצים שב-gitignore כמו `.env`. לעולם לא מועתקים ל-fork |
+| `checks` | רשימה | | [בדיקות מארח](#בדיקות-מארח) |
+| `placement` | `host` או `rig` | `host` | היכן ה-stack רץ. ראו [מיקום ב-rig](#מיקום-ב-rig) |
+| `policy` | אובייקט | | [מדיניות](#מדיניות) |
+
+## תפקידים
+
+`repos` ממפה שם תפקיד (אותיות קטנות באנגלית, ספרות ו-`_`, שמתחיל באות) למאגר של סביבת העבודה.
+
+| שדה | סוג | ברירת מחדל | משמעות |
+| --- | --- | --- | --- |
+| `repoId` | מחרוזת | נדרש | המאגר של סביבת העבודה. קובץ מאגר מקושר משמיט אותו; סביבת העבודה קושרת כל תפקיד תחת **דריסות של סביבת העבודה** |
+| `anchor` | בוליאני | `false` | מרחב שמחזיק בתפקיד זה יכול להתחיל את הסביבה. הגדרה שיש בה מה להתחיל דורשת לפחות עוגן אחד. אם שתי הגדרות מתאימות למרחב, מי שמתחיל בוחר אחת מהן |
+| `required` | בוליאני | `false` | ה-stack אינו יכול לרוץ בלי המאגר הזה |
+| `whenMissing` | `addToSpace`, `useSource` או `skip` | `addToSpace` לתפקיד נדרש, אחרת `skip` | מה קורה כאשר למרחב חסר התפקיד. `addToSpace` מוסיף את המאגר בענף ברירת המחדל שלו. `useSource` מעביר את ה-checkout הרשום שלכם (יש להתייחס אליו כאל קריאה בלבד; נדחה עם מיקום ב-rig או עם `forkPrs: "rig"`). `skip` משאיר אותו לא מוגדר |
+
+פקודה רצה בתפקיד הראשון שמוגדר ב-`repos`, אלא אם `cwd` שלה מציין תפקיד אחר. כאשר התפקיד הראשון הזה עלול להיעדר ממרחב (הוא אינו `required` ואינו העוגן היחיד), כל רכיב חייב לציין את התפקיד שלו. רכיב שהתפקיד שלו אופציונלי וחסר במרחב מושמט: הוא אינו מתחיל ואין לו `{port.*}` או `{url.*}`, ולכן רכיב אחר שקורא אותם נכשל בהתחלה.
+
+## שמות
+
+| שדה | סוג | ברירת מחדל | משמעות |
+| --- | --- | --- | --- |
+| `template` | מחרוזת | `{branch}` | שם הסביבה. במרחב PR השם הוא `pr-<n>` |
+| `project` | מחרוזת | שם ההגדרה | תווית פרויקט בכתובות הראוטר. אותיות קטנות באנגלית, ספרות ומקפים |
+| `maxLength` | מספר | `31` | השם הארוך ביותר, בין 1 ל-63. שמות ארוכים יותר מקוצרים בעזרת hash |
+| `pool` | אובייקט | | קבוצה קבועה של שמות, לכתובות שרושמים מראש כמו הפניות OAuth: `{"names": "cc{n}", "size": 8}`. `names` חייב להכיל `{n}`, ו-`size` הוא לפחות 1 |
+
+## ניתוב
+
+| שדה | סוג | ברירת מחדל | משמעות |
+| --- | --- | --- | --- |
+| `mode` | `router` או `tool` | `router` | `router`: הראוטר של Control Center משרת כתובות `*.localhost`. `tool`: ה-proxy של הכלי עצמו משרת את שמות המארח שלו, שנקראים מהסטטוס שלו |
+| `domain` | מחרוזת | | נדרש עם `tool`. חייב להסתיים ב-`.test`, `.localhost` או `.internal`. כתובת מדווחת שמחוץ לו נמחקת |
+| `upstream` | מחרוזת | | רק עבור `tool`. `host:port` של loopback של ה-proxy של הכלי |
+| `tls` | בוליאני | `false` | רק עבור `tool`. האם `upstream` מדבר TLS |
+| `caFile` | מחרוזת | | רק עבור `tool`. רשות אישורים (CA) שמאמתת את `upstream`, תחת תיקיית הבית |
+
+Control Center לעולם אינו מפיק שמות מארח של כלי ואינו עורך את `/etc/hosts`.
+
+## אפשרויות התחלה
+
+כל אפשרות הופכת לשדה ב-**התחל**.
+
+| שדה | סוג | ברירת מחדל | משמעות |
+| --- | --- | --- | --- |
+| `key` | מחרוזת | נדרש | אותיות קטנות באנגלית, ספרות ו-`_`, עד 32 תווים |
+| `type` | `bool`, `enum`, `multi` או `string` | `string` | `enum` בוחר אחד מתוך `values`, `multi` כמה |
+| `label` | מחרוזת | המפתח | מה הטופס מציג |
+| `values` | רשימה | | נדרש עבור `enum` ו-`multi`, נדחה אחרת |
+| `default` | כל ערך | | ברירת המחדל |
+| `agentDefault` | כל ערך | | ברירת המחדל להתחלה על ידי סוכן |
+| `visibleWhen` | תנאי | | מציג את האפשרות רק כל עוד מתקיים תנאי על אפשרות שהוגדרה מעליה, למשל `opt.mode == desktop`. אפשרות מוסתרת מקבלת את ברירת המחדל שלה, לא משנה מה נשלח או נשמר |
+
+ערך `multi` נקרא כרשימה מופרדת בפסיקים.
+
+## בדיקות מארח
+
+שורות שמציינות אם המארח מוכן, מוצגות עם ההגדרה ולפני **התחל**. לכל שורה יש בדיוק אחד מ-`command` ו-`file`. פקודה רצה במארח ב-checkout של התפקיד הראשון, עד 30 שניות, ויכולה לקרוא את `{home}`, `{repo.<role>}` ו-`{source.<role>}` (שניהם ה-checkout). בדיקה שמריצה פקודה גורמת להגדרה [לרוץ על המארח](#מי-יכול-לשמור-הגדרה).
+
+| שדה                      | סוג            | משמעות                                                             |
+| --- | --- | --- |
+| `id` | מחרוזת | נדרש, ייחודי |
+| `label` | מחרוזת | מה להציג, ברירת המחדל היא ה-id |
+| `command` | פקודה | עוברת ביציאה 0, או כאשר `expectOutput` תואם |
+| `expectOutput` | מחרוזת | ביטוי רגולרי על stdout. רק עם `command` |
+| `file` | מחרוזת | עוברת כאשר הקובץ הזה קיים |
+| `hint` | מחרוזת | מה לעשות כאשר הבדיקה נכשלת |
+| `fix` | מחרוזת | פקודה שמוצעת להעתקה |
+
+## מדיניות
+
+| שדה | סוג | ברירת מחדל | משמעות |
+| --- | --- | --- | --- |
+| `autoCreate` | `off`, `prSpaces` או `allSpaces` | `off` | מתי סביבות מתחילות לבד |
+| `followPrHead` | בוליאני | `true` | מסנכרן ומרענן סביבת PR כאשר ה-head של ה-PR זז |
+| `idleStopMinutes` | מספר | `240` | עצירה לאחר זמן ללא פעילות כזה. `0` מכבה את העצירה בחוסר פעילות |
+| `maxRunning` | מספר | `6` | סביבות פועלות של ההגדרה הזו. בהגעה למגבלה, **התחל** מציע לעצור את הפחות בשימוש לאחרונה. `0` פירושו ללא מגבלה |
+| `forkPrs` | `rig`, `approval` או `deny` | ראו [בקשות משיכה מ-fork](#בקשות-משיכה-מ-forks) | איך מרחב של PR מ-fork רץ |
+| `rigTtlHours` | מספר | `24` | משך החיים של ה-VM במיקום rig, בין 1 ל-720 |
+
+## רכיבים
+
+רשימה מסודרת. כל רכיב ממתין עד שהקודם לו יהיה מוכן, אלא אם `after` מציין רכיבים אחרים, ועצירה רצה בסדר הפוך.
+
+| סוג | מי מריץ אותו | שימוש |
+| --- | --- | --- |
+| `compose` | מנהל ה-compose של Control Center | כל קובץ compose. אחד לכל סביבה |
+| `cli` | הכלי שלכם. Control Center קורא לפעלים ממופים וקורא JSON | כלי שמנהל בעצמו מחזור חיים, דומיינים ונתונים |
+| `process` | Control Center, בסשן מסוף מפוקח | שרתי פיתוח ו-workers |
+| `task` | Control Center, פעם אחת לכל טריגר | התקנות, מיגרציות, בדיקות |
+| `app` | Control Center, כשמישהו לוחץ על **הפעלת האפליקציה** | אפליקציית שולחן עבודה |
+
+### שדות שכל סוג מקבל
+
+| שדה                      | סוג            | משמעות                                                             |
+| --- | --- | --- |
+| `kind` | מחרוזת | נדרש |
+| `id` | מחרוזת | נדרש, ייחודי. אותיות קטנות באנגלית, ספרות, `_` ו-`-`, מתחיל באות, עד 48 תווים |
+| `label` | מחרוזת | מה להציג |
+| `enabledWhen` | תנאי | משמיט את הרכיב אלא אם התנאי מתקיים |
+| `after` | רשימה | רכיבים לחכות להם במקום הקודם: רכיבים קודמים שמתחילים עם ה-stack. לא ב-`app` |
+| `cwd` | אובייקט | `{"role": "e2e", "path": "packages/ui"}`. שניהם אופציונליים. `path` נשאר בתוך ה-worktree |
+| `env` | אובייקט | משתנים לרכיב הזה. הם דורסים את `env` של ההגדרה |
+
+גם `process`, `task` ו-`app` מקבלים `port` (שם פורט אחד, כמו `"web"`) או `ports` (רשימה). Control Center בוחר את המספרים. `compose` ו-`cli` דוחים את שניהם: פורטים של compose מגיעים מקובץ ה-compose, וכלי מדווח על שלו.
+
+### `compose`
+
+| שדה | סוג | ברירת מחדל | משמעות |
+| --- | --- | --- | --- |
+| `file` | מחרוזת | מזוהה אוטומטית | קובץ ה-compose, יחסית למאגר |
+| `services` | רשימה | כל שירות | שירותים להרצה |
+| `build` | בוליאני | `true` | בונה תמונות בהתחלה ובכל רענון |
+| `healthchecks` | אובייקט | | שם שירות ל-argv, למשל `{"postgres": ["pg_isready", "-U", "postgres"]}`. מאפשר לשירות ללא healthcheck משלו לחסום את הרכיב הבא. בלעדיו, מכולה שרצה נחשבת מוכנה |
+| `http` | רשימה | נבדק | שירותים שהפורטים שלהם הם HTTP |
+| `timeout` | מספר | `300` | שניות להמתנה למוכנות |
+
+כל התחלה ורענון מריצים `up` עם `--remove-orphans`, כך ששירות שהוסר מהקובץ נעצר ומשחרר את הפורט שלו. פורטים של compose נקשרים ל-`127.0.0.1` בלבד.
+
+### `cli`
+
+| שדה | סוג | ברירת מחדל | משמעות |
+| --- | --- | --- | --- |
+| `verbs` | אובייקט | נדרש | פעולה לפקודה. `create`, `status` ו-`destroy` נדרשים. כן `start`, `stop`, `reset`, `list`, `logs`, `exec` |
+| `statusMap` | אובייקט | | איך לקרוא את ה-JSON של `status` של הכלי. בלעדיו, `status` חייב להדפיס את [החוזה המקורי](#חוזה-סטטוס) |
+| `keepsDataOnStop` | בוליאני | `true` | `false` מכבה עצירה בחוסר פעילות ומוסיף אזהרת אובדן נתונים ל-**עצור** |
+| `readyTimeout` | מספר | `600` | שניות של בדיקת `status` למוכנות |
+| `timeouts` | אובייקט | | שניות לכל פעולה, למשל `{"create": 900}` |
+| `interactive` | רשימה | | פעולות, מתוך `create`, `start` ו-`reset`, שעשויות לבקש קלט בטרמינל. ראו [קודי יציאה](#קודי-יציאה) |
+| `agentPassthrough` | אובייקט | | פקודות כלי שסוכנים רשאים להריץ. ראו [העברה לסוכן](#העברה-ישירה-לסוכנים) |
+
+התנהגות הפעולות:
+
+- Control Center בוחר `create` או `start` לפי הסטטוס שהוא קורא: `missing` מוביל ל-`create`, ו-`stopped` ו-`failed` ל-`start`.
+- פעולת `destroy` שנכשלת עדיין מסירה את הסביבה כאשר `status` מדווח אז `missing`.
+- עם `list`, סביבה שהכלי איבד מסומנת כנעלמה כאשר שמה חסר מ-`list` ו-`status` אז מחזיר `missing`. פלט שאי אפשר לקרוא כרשימה אינו משנה דבר.
+- `logs` מקבל `{service}`, `{tail}` ו-`{follow}`. `exec` מקבל `{service}` ו-`{command}`. `{service}` חייב להיות מילה אחת שאינה מתחילה ב-`-`, ואחד השירותים שהכלי דיווח עליהם לאחרונה, אם דיווח על כאלה.
+
+`statusMap` קורא את ה-JSON של הכלי עם מצביעי JSON, כאשר `*` תואם לכל פריט:
+
+| שדה | משמעות |
+| --- | --- |
+| `state` | נדרש. כללים מסודרים, הראשון שמתאים מנצח: `{"when": <condition>, "state": "ready", "message": "…"}`. כלל בלי `when` תמיד מתאים |
+| `detail` | טקסט עם החלפות `{/pointer}` |
+| `warnings` | `{"when": <condition>, "message": "…"}` |
+| `endpoints` | `{"role", "label", "url" or "hostPort" (pointers), "primary"}` |
+| `services` | מצביע לשמות השירותים |
+| `list` | מצביע לשמות בפלט של `list` |
+| `missingErrorCodes` | קודי שגיאה שמשמעותם שהסביבה אינה קיימת |
+
+תנאי הוא `{"path": "/p", "equals": value}`, או `{"any": "/p", "where": {…}}` או `{"none": "/p", "where": {…}}`.
+
+### `process`
+
+| שדה | סוג | ברירת מחדל | משמעות |
+| --- | --- | --- | --- |
+| `command` או `script` | פקודה | נדרש | מה להריץ |
+| `endpoint` | אובייקט | | `{"role": "web", "label": "…", "primary": true}`. דורש פורט מוצהר. נותן לתהליך כתובת ומאפשר את `{url.<role>}`. ראשי אחד לכל סביבה |
+| `ready` | אובייקט | | `http` (כתובת מלאה), `tcp` (`host:port`) או `logMatch` (ביטוי רגולרי), וגם `expectBelow` (קוד HTTP שמתחתיו נחשב כפעיל, בין 200 ל-600, ברירת מחדל 500) ו-`timeout` (שניות, ברירת מחדל 120). בלעדיו, התחלה נחשבת מוכנות |
+| `restart` | `on-failure`, `always` או `never` | `on-failure` | `on-failure` מפעיל מחדש עם המתנה הולכת וגדלה, ומוותר אחרי כשלונות חוזרים |
+| `restartOn` | רשימה | | תבניות glob. סנכרון שמשנה נתיב תואם מפעיל מחדש את התהליך |
+
+לתהליך עם פורט יש גם `PORT` ו-`HOST=127.0.0.1`. כל תהליך הוא לשונית טרמינל; סגירת הלשונית אינה עוצרת אותו.
+
+### `task`
+
+| שדה | סוג | ברירת מחדל | משמעות |
+| --- | --- | --- | --- |
+| `command` או `script` | פקודה | נדרש | מה להריץ |
+| `when` | רשימה | נדרש | [טריגרים](#טריגרים-של-משימות) |
+| `onChange` | רשימה | | תבניות glob לטריגר `change` |
+| `timeout` | מספר | `300`, או `120` עם `archive` | שניות |
+
+### `app`
+
+| שדה | סוג | ברירת מחדל | משמעות |
+| --- | --- | --- | --- |
+| `command` או `script` | פקודה | נדרש | הקובץ הבינרי להפעלה. מפעילים אותו ישירות: `open -a` משאיר את עץ התהליכים והאפליקציה מוצגת ככושלת |
+| `prepare` | מחרוזת | | משימה להרצה לפני כל הפעלה, כמו בנייה |
+| `isolate` | `home` | | בית פרטי דרך `HOME`, `XDG_*` ו-`CFFIXED_USER_HOME`, כך שעותקים משני מרחבים יכולים לרוץ זה לצד זה. חל רק על התהליך שהופעל. `NSUserDefaults` אינו מבודד |
+| `input` | `background` או `foreground` | `background` | איך קלט הסוכן מגיע: נשלח לתהליך, או על ידי הפעלת החלון ולקיחת הסמן |
+
+אפליקציה מתחילה רק ב-**הפעלת האפליקציה** (או `environment_launch_app`). `enabledWhen` חל על האפליקציה ועל משימת ה-`prepare` שלה. היא נחשבת פועלת כל עוד תהליך כלשהו בקבוצת התהליכים שלה רץ. אם הכול יוצא תוך כ-5 שניות מההפעלה, היא מוצגת ככושלת עם שורות היומן האחרונות שלה; אחר כך, יציאה נקייה מוצגת כסגורה, וקריסה מציגה את שורות היומן האחרונות, ואף אחד מהם לא מפעיל אותה מחדש. הפעלה מחדש של השרת סוגרת אותה, ועצירה בחוסר פעילות אינה נוגעת בה.
+
+אפליקציות פועלות ב-macOS וב-Linux, לא ב-Windows. ב-macOS השרת צריך **הקלטת מסך** ו-**נגישות**, והמארח צריך הפעלה גרפית (GUI).
+
+## טריגרים של משימות
+
+| טריגר | מתי רץ |
+| --- | --- |
+| `provision` | כאשר ה-worktree של התפקיד נוצר, בכל מרחב, עם או בלי סביבה |
+| `create` | פעם אחת לכל סביבה, ושוב אחרי איפוס |
+| `start` | בכל הפעלה |
+| `change` | אחרי סנכרון, כשנתיב שהשתנה תואם ל-`onChange` |
+| `manual` | לפי בקשה: **הרצה**, `cc-env run <id>` או `environment_run_task` |
+| `archive` | רגע לפני שה-worktree של התפקיד נמחק |
+
+`provision` ו-`archive` עוקבים אחרי ה-worktree, לא אחרי הסביבה:
+
+| | `provision` | `archive` |
+| --- | --- | --- |
+| בכישלון | ההקצאה נכשלת ועץ העבודה מושמד | נרשם, אף פעם לא חוסם מחיקה |
+| זמן קצוב ברירת מחדל | 5 דקות | 2 דקות |
+| רואה | `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_REPO_NAME` | אותו דבר |
+
+- אי אפשר להשתמש ב-`{name}`, `{port.*}`, `{url.*}`, `{opt.*}` או `enabledWhen`, והם אינם מקבלים את `env` של ההגדרה.
+- רק הגדרה אחת רשאית להחזיק משימות `provision` ו-`archive` עבור מאגר.
+- משימה רצה עבור ה-worktree של תפקיד ה-`cwd` שלה.
+- **הרצת בדיקה** מגדיר `CC_SCRIPT_TEST=1`. ניסיון חוזר מתחיל מ-worktree נקי.
+- הן גורמות להגדרה [לרוץ על המארח](#מי-יכול-לשמור-הגדרה), לא משנה מה המיקום שלה.
+
+משימה שאין לה מה לעשות בהתחלה מוצגת כ-**לא פעיל** ואינה מופיעה ברשימת השלבים של אותה התחלה.
+
+## פקודות
+
+| צורה | מה רץ |
+| --- | --- |
+| `["pnpm", "dev", "--port", "{port.web}"]` | argv, בלי shell |
+| `{ "if": "<condition>", "args": [...] }` בתוך רשימת argv | הארגומנטים האלה רק כאשר התנאי מתקיים |
+| `"pnpm install && pnpm dev"` או `{ "shell": "…" }` | `bash -lc` |
+| `"script": ["line 1", "line 2"]` (במקום `command`) | `bash -lc`, שורה אחרי שורה |
+
+מציני מיקום מתרחבים רק ב-argv. מציין מיקום בתוך טקסט shell, או בתוך טקסט script inline (`sh -c`, `python -c`, `node -e` וכדומה), נדחה: יש לקרוא במקום את המשתנה `CC_ENV_*`. מציין מיקום לא ידוע ברכיב שמשתתף עוצר את ההתחלה לפני שמשהו רץ.
+
+תנאי הוא `opt.seed`, `!opt.seed`, `repo.web`, `opt.mode == desktop` או `opt.mode != desktop`. ערך חסר הוא שקר. בפעולות `cli`, `interactive` הוא אמת בזמן שהפעולה רצה בטרמינל, ו-`service` ו-`follow` הם הערכים ש-`logs` מקבל.
+
+## מציני מיקום
+
+| מציין מיקום | ערך |
+| --- | --- |
+| `{name}` | שם הסביבה |
+| `{id}` | מזהה הסביבה |
+| `{branch}` | הענף |
+| `{stateDir}` | תיקיית המצב של הסביבה |
+| `{home}` | תיקיית הבית של משתמש השרת |
+| `{repo.<role>}` | ה-worktree של התפקיד, או ה-checkout שלכם עם `useSource` |
+| `{source.<role>}` | ה-checkout הרשום של התפקיד |
+| `{port.<key>}` | פורט מוצהר |
+| `{port.<service>.<port>}` | פורט המארח של שירות compose, למשל `{port.postgres.5432}` |
+| `{url.<role>}` | כתובת נקודת הקצה של תהליך |
+| `{opt.<key>}` | אפשרות התחלה |
+
+## משתנים
+
+כל פקודה וכל טרמינל של מרחב מקבלים:
+
+| משתנה | ערך |
+| --- | --- |
+| `CC_ENV_NAME`, `CC_ENV_ID`, `CC_ENV_BRANCH`, `CC_ENV_STATE_DIR`, `CC_ENV_HOME` | כמו מציני המיקום |
+| `CC_ENV_URL` | כתובת נקודת הקצה הראשית |
+| `CC_ENV_PORT_<KEY>` | כל פורט, כמו `CC_ENV_PORT_WEB` או `CC_ENV_PORT_POSTGRES_5432` |
+| `CC_ENV_URL_<ROLE>` | כל כתובת נקודת קצה |
+| `CC_ENV_OPT_<KEY>` | כל אפשרות |
+| `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>` | ה-worktree וה-checkout של כל תפקיד |
+| `CC_WORKSPACE_PATH`, `CC_ROOT_PATH` | ה-worktree וה-checkout של הפקודה עצמה |
+| `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_SPACE_REPOS` | המרחב. `CC_SPACE_REPOS` הוא JSON |
+| `CC_PR_NUMBER`, `CC_PR_REPO`, `CC_PR_HEAD_SHA`, `CC_PR_IS_FORK` | במרחבי PR |
+| `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE` | עם רכיב compose, כך ש-`docker compose exec` במשימה מגיע לפרויקט הנכון |
+| `CC_ENV_INTERACTIVE=1` | בזמן שפעולה רצה בטרמינל |
+| `CC_ENV_TEST=1`, `CC_SCRIPT_TEST=1` | במהלך **הרצת בדיקה** |
+
+מפתחות נכתבים באותיות גדולות, וכל תו שאינו אות או ספרה הופך ל-`_`. ב-`env` אי אפשר להגדיר `PATH`, `HOME`, כל שם מסוג `CC_*`, או משתנה שמשנה איזה קוד תהליך טוען (`LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` וכדומה). `NODE_OPTIONS` מותר כאשר הוא מגדיר רק `--max-old-space-size` או `--max-semi-space-size`.
+
+## פורטים וכתובות URL
+
+- פורטי המארח מגיעים מ-42000 עד 49999, בבלוקים של 32 לכל מרחב, ונשארים זהים לאורך חיי הסביבה.
+- נקודות קצה HTTP מקבלות כתובת בראוטר של השרת, שמאזין לפורט loopback אחד: `http://<endpoint>--<name>--<project>.localhost:<router port>`, למשל `http://web--fix-login--shop.localhost:7355`. ב-Browser (VM), `https://web--fix-login--shop.localhost/` מגיע לאותו נתיב.
+- כל התווית נשארת עד 63 תווים; שמות ארוכים מקוצרים בעזרת hash.
+- לשתי נקודות הקצה אין דומיין אב משותף, ולכן עוגייה אחת אינה יכולה להתפרס על שתיהן.
+- סוכנים עם ארגז חול מגיעים אל הפורטים שלהם ישירות, ואל שמות המארחים של הסביבה שלהם דרך שרת המתווך של ההרצה.
+
+## מיקום ב-rig
+
+`"placement": "rig"` מריץ את הרכיבים `compose` ו-`task` ב-microVM ייעודי. הגדרה עם רכיבי `process`, `cli` או `app` נדחית. קובץ ה-compose רץ ללא שינוי, בלי שקע Docker של המארח ובלי פרטי גישה של המפעיל. עץ העבודה מותקן בזמן אמת.
+
+| מגבלה | ערך |
+| --- | --- |
+| ארכיטקטורה | אורחים מסוג arm64 ב-Apple Silicon; תמונות שמיועדות ל-amd64 בלבד לא ירוצו |
+| רישומים | הגישה לרשת מוגבלת לרישומים שהתמונות של הערימה צריכות. תמונה מחוץ לרישומים הציבוריים הידועים נדחית לפני שה-VM עולה; מאגר פרטי ברישום ציבורי נכשל במשיכה |
+| תמונות בסיס | Dockerfile שמציין את תמונת הבסיס שלו דרך משתנה לא ניתן לתכנון |
+| דיסק | 16 GiB לכל תמונה ולכל נפח, לא ניתן לשינוי |
+| זיכרון, מעבדים וירטואליים | 4096 MB, 4 |
+| משך חיים | `policy.rigTtlHours`, 24 שעות כברירת מחדל |
+| הפעלה ראשונה | מושכת כל תמונה; תחנה שנעצרה שומרת על הדיסק שלה |
+
+## בקשות משיכה מ-forks
+
+| `policy.forkPrs` | השפעה | ברירת מחדל עבור |
+| --- | --- | --- |
+| `rig` | קובץ ה-compose רץ ב-VM בלי שאלה | הגדרות עם רכיבי `compose` ו-`task` בלבד |
+| `approval` | כל הפעלה דורשת מנהל סביבת עבודה. אישור אחד מכסה commit ראש אחד; ראש fork שזז עוצר את הסביבה | כל הגדרה אחרת |
+| `deny` | נדחה | אף אחת |
+
+- `seedFiles` אף פעם לא מועתקים ל-fork. קובץ compose שמפנה אחד מהם מדווח על הקובץ החסר בשמו.
+- משימות `provision` ו-`archive` מדולגות אלא אם המדיניות היא `rig`, ואז הן רצות ב-VM.
+- במיקום במארח, קובץ compose של fork נדחה כשהוא מגיע מעבר לקונטיינרים שלו: `privileged`, מרחבי שמות של המארח או של `container:`, חיבור לשקע Docker, `devices`, `volumes_from`, חיבורי bind, הקשרי build או `env_file` מחוץ לעצי העבודה של המרחב, `build.ssh`, סודות וקונפיגורציות מקובץ, נפחים ורשתות חיצוניים, יכולות נוספות, `security_opt` שאינו `no-new-privileges`, `include` מרוחק וכל מפתח שאינו ברשימת ההיתרים. במרחבים אחרים אלה רק מזהירים.
+
+## מי יכול לשמור הגדרה
+
+הגדרה **רצה על המארח** כשיש לה מיקום במארח, בדיקה שמריצה פקודה, או משימת `provision` או `archive`.
+
+| פעולה | מי |
+| --- | --- |
+| שמירה או אישור של הגדרה שרצה על המארח, כולל גרסה חדשה של קובץ מקושר | [בעל השרת](/he-IL/מדריך-למשתמש/מושגים/הרשאות/#בעל-השרת) |
+| שמירה או אישור של הגדרה שרצה כולה בתוך תחנה | מנהל סביבת עבודה |
+| התחלה, עצירה, הפעלה מחדש, איפוס או מחיקה של סביבה, או פתיחת מסופי התהליכים שלה | חברים עם הרשאת כתיבה לכל מאגר שהמרחב חושף |
+| צפייה בסביבה | חברים עם הרשאת קריאה למרחב |
+
+הגדרה שרצה על המארח רצה רק אחרי שבעל השרת הנוכחי שמר או אישר אותה. הגדרה שבעל קודם שמר ממתינה לאישור.
+
+קובץ מקושר ב-repo נקרא מהענף הראשי בלבד. גרסה חדשה מציגה **עדכון זמין** ולא משנה דבר עד שהיא מאושרת.
+
+## סוכנים
+
+הרצה במרחב עם הגדרה כשירה מקבלת את `cc-env` ב-`PATH` שלה. המרחב נלקח מההרצה.
+
+| פקודה | כלי | פעולה |
+| --- | --- | --- |
+| `cc-env status` | `environment_status` | סטטוס, נקודות קצה ורכיבים |
+| `cc-env up` | `environment_up` | הפעלה |
+| `cc-env down` | `environment_down` | עצירה |
+| `cc-env reset` | `environment_reset` | איפוס נתונים |
+| `cc-env destroy` | `environment_destroy` | מחיקה |
+| `cc-env restart <process>` | `environment_restart` | הפעלה מחדש של תהליך או שירות |
+| `cc-env logs <name>` | `environment_logs` | קריאת יומנים |
+| `cc-env exec <service> -- <cmd>` | `environment_exec` | הרצת פקודה בשירות |
+| `cc-env run <task> -- <args>` | `environment_run_task` | הרצת משימה |
+| | `environment_launch_app` | הפעלת אפליקציה |
+| | `environment_stop_app` | עצירת אפליקציה |
+
+כל פקודה מלבד `status` ו-`logs` מצהירה על **הרצת פקודות במארח** (`hostExecution`), שנשאלת קודם כברירת מחדל ונדחית במצבים לקריאה בלבד. הפעלה, עצירה, איפוס, מחיקה והפעלה מחדש מצהירות גם על **שליטה במתחם מבודד (תחנה)** (`enclosureControl`). `cc-env` ו-shim של `docker` אינם זמינים ב-Windows.
+
+### ה-shim של `docker`
+
+עם רכיב compose, `docker compose` מגיע רק לפרויקט ה-compose של הסביבה הזו במארח, עם תתי-הפקודות והאפשרויות האלה. כל דבר אחר יוצא עם קוד 5 והודעה «לא זמין בהרצות של סוכני Control Center».
+
+| תת-פקודה | אפשרויות |
+| --- | --- |
+| `ps` | `-a`, `--all`, `-q`, `--quiet`, `--services`, `--no-trunc`, `--format`, `--status` |
+| `logs` | `-n`, `--tail`, `-t`, `--timestamps`, `--no-color`, `--no-log-prefix`, `--since`, `--until` |
+| `exec` | `-T`, `--no-tty`, `--no-TTY` (תמיד ללא TTY) |
+| `port` | `--protocol`, `--index` |
+| `restart` | `-t`, `--timeout`, `--no-deps` |
+| `top` | ללא |
+
+אף דגל לא יכול לבוא לפני תת-הפקודה, וכל אפשרות נכתבת בנפרד.
+
+### העברה ישירה לסוכנים
+
+בלוק `agentPassthrough` ברכיב `cli` מאפשר לסוכנים להריץ את הכלי ישירות. כל פקודה רצה על המארח ונושאת **הרצת פקודות במארח**.
+
+```jsonc
+"agentPassthrough": {
+  "binary": "acme",
+  "allow": [
+    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
+    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
+    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
+      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] }
+  ]
+}
+```
+
+| שדה | משמעות |
+| --- | --- |
+| `binary` | שם פקודה חשוף |
+| `allow[].argv` | הארגומנטים המובילים להתאמה. `a\|b` מתאים לאחד מהם |
+| `allow[].maps` | הפעולה שהמדיניות שלה חלה (`status`, `up`, `logs` …) |
+| `allow[].positionalName` | אינדקס הארגומנט שנכפה לשם הסביבה של המרחב |
+| `allow[].nameFilter` | סינון פלט JSON לסביבה הזו |
+| `allow[].pathFlags` | דגלים שהערכים שלהם חייבים להתפענח בתוך עצי העבודה של ההרצה |
+| `allow[].denyFlags` | דגלים שנדחים |
+
+פקודה שלא מתאימה לאף כלל מסתיימת עם קוד 5.
+
+## חוזה סטטוס
+
+רכיב `cli` ללא `statusMap` מצפה ל-`cc-env/1`. `status` מדפיס אובייקט JSON אחד ל-stdout:
+
+```json
+{
+  "state": "ready",
+  "detail": "migrations applied, HTTP 200",
+  "endpoints": [
+    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
+    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
+  ],
+  "services": ["server", "postgres"],
+  "needsRecreate": false,
+  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
+}
+```
+
+- `state` הוא `ready`, `starting`, `stopped`, `failed`, `missing` או `degraded`. מדווחים `missing` עם קוד יציאה 0: כשל של `status` נספר כ-`failed`.
+- נדרש רק `state`. שדות לא מוכרים מתעלמים מהם. פלט שלא ניתן לפענוח מוצג כ-degraded, עם הטקסט הגולמי כפרט.
+- כתובת URL חייבת להיות loopback, `*.localhost` או תחת `routing.domain`, אחרת היא נזרקת.
+- `needsRecreate: true` מציג את **יצירה מחדש**, שזורק נתונים. Control Center אף פעם לא פועל על כך בעצמו.
+- `list` מדפיס מערך JSON של שמות, או של אובייקטים עם `name`.
+
+### קודי יציאה
+
+אלה חלים על כל פעולה ועל כל משימה.
+
+| קוד | משמעות |
+| --- | --- |
+| 0 | תקין |
+| 3 | נדרשת תשובה בטרמינל, כמו סיסמת `sudo`. פעולה ב-`interactive` רצה שוב בלשונית טרמינל **הגדרת סביבה** עבור האדם שלחץ **התחל**, עם `CC_ENV_INTERACTIVE=1`, וההפעלה ממשיכה כשהוא יוצא עם קוד 0 (הטרמינל מוותר אחרי 20 דקות). אחרת **הרצה במסוף** פותח טרמינל של המרחב עם ה-`command` של הכלי מוקלד אך לא מופעל. Control Center לעולם אינו מריץ `sudo` ואינו עונה להנחיה |
+| 4 | נדרשת כניסה לחשבון. ה-`command` של הכלי מציין כיצד |
+| 5 | משהו שממנו הוא תלוי אינו זמין, כמו זמן ריצה של קונטיינרים שלא פועל |
+| אחר | כישלון |
+
+קודים 3, 4 ו-5 אינם כשלונות: הסביבה מציגה **נדרשת פעולה**, וההפעלה הבאה ממשיכה מהנקודה שבה עצרה הפעולה הקודמת. הפעלה על ידי סוכן, או הפעלה אוטומטית, לעולם אינה פותחת טרמינל.
+
+### שורות התקדמות
+
+התקדמות נשלחת ל-stderr כ-JSON מופרד בשורות:
+
+```json
+{"type":"step","id":"images","label":"Pull images","state":"running"}
+{"type":"log","stream":"stdout","line":"postgres Pulled"}
+{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
+{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
+{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
+```
+
+| סוג | השפעה |
+| --- | --- |
+| `step` | מוצג מתחת לשורה של הרכיב. `state` הוא `pending`, `running` (ברירת המחדל), `done` או `failed`. שלב עם אותו `id` (מחרוזת או מספר, או אותו `label` בלי מזהה) מחליף את הקודם; בלי מזהים, כל שלב חדש מסיים את הקודם. כשהפקודה מסתיימת, שלב שרץ מסתיים כפי שהפקודה הסתיימה |
+| `log` | שורת פלט פשוט אחת |
+| `note` | נכנס לפלט ההרצה. `"level": "warn"` משאיר גם אזהרה על הסביבה |
+| `error` | כשורה האחרונה, שגיאה מובנית עם `command` שמוצע להעתקה ועם 12 השורות האחרונות של הפלט. בלי כזו מוצגות 20 שורות ה-stderr האחרונות |
+
+כל מה שאינו JSON הוא פלט יומן רגיל.
+
+## דוגמאות
+
+### אפליקציית Compose
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Shop",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "naming": { "project": "shop" },
+  "seedFiles": [".env"],
+  "components": [
+    { "kind": "compose", "id": "stack",
+      "services": ["postgres", "web"],
+      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
+    { "kind": "task", "id": "migrate", "when": ["create", "change"],
+      "onChange": ["db/migrations/**"],
+      "command": "docker compose exec -T web bin/migrate" },
+    { "kind": "task", "id": "test", "when": ["manual"],
+      "command": "docker compose exec -T web bin/test" }
+  ]
+}
+```
+
+### CLI מותאם אישית
+
+כלי בדוי בשם `acme` שמנהל בעצמו את הקונטיינרים, הדומיינים וה-TLS שלו. Control Center מספק את `{name}` ולומד כל השאר מ-`status`.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Acme",
+  "repos": {
+    "server": { "repoId": "<server>", "anchor": true, "required": true },
+    "web": { "repoId": "<web>", "anchor": true }
+  },
+  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
+               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
+  "components": [
+    { "kind": "cli", "id": "acme",
+      "verbs": {
+        "create":  ["acme", "env", "create", "{name}",
+                    { "if": "!interactive", "args": ["--json"] },
+                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
+        "start":   ["acme", "env", "start", "{name}"],
+        "stop":    ["acme", "env", "stop", "{name}"],
+        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
+        "reset":   ["acme", "env", "reset-db", "{name}"],
+        "status":  ["acme", "env", "status", "{name}", "--json"],
+        "list":    ["acme", "env", "ls", "--json"],
+        "logs":    ["acme", "env", "logs", "{name}",
+                    { "if": "service", "args": ["{service}"] },
+                    "--tail", "{tail}",
+                    { "if": "follow", "args": ["--follow"] }],
+        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
+      },
+      "interactive": ["create"],
+      "keepsDataOnStop": false,
+      "statusMap": {
+        "state": [
+          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
+          { "when": { "none": "/status/containers", "where": { "state": "running" } },
+            "state": "stopped" },
+          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
+          { "state": "starting" }
+        ],
+        "detail": "phase: {/status/phase}",
+        "warnings": [
+          { "when": { "path": "/status/dnsWorking", "equals": false },
+            "message": "Not resolvable on this host" }
+        ],
+        "endpoints": [
+          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
+          { "role": "db", "hostPort": "/ports/db" }
+        ],
+        "services": "/status/containers/*/service",
+        "list": "/*/slug",
+        "missingErrorCodes": ["env.not-found"]
+      } }
+  ]
+}
+```
+
+### מונורפו של pnpm
+
+תהליכים ומשימות, בלי קונטיינרים. אפליקציית הווב מוצאת את ה-API דרך `{url.api}`.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Monorepo",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "naming": { "project": "mono" },
+  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
+  "components": [
+    { "kind": "task", "id": "install", "when": ["provision", "change"],
+      "onChange": ["pnpm-lock.yaml"],
+      "command": ["pnpm", "install", "--frozen-lockfile"] },
+    { "kind": "process", "id": "api", "label": "API", "port": "api",
+      "cwd": { "path": "apps/api" },
+      "command": ["pnpm", "dev"],
+      "endpoint": { "role": "api" },
+      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
+      "restartOn": ["pnpm-lock.yaml"] },
+    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
+      "cwd": { "path": "apps/api" },
+      "command": ["pnpm", "db:seed"] },
+    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
+      "cwd": { "path": "apps/web" },
+      "env": { "API_URL": "{url.api}" },
+      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
+      "endpoint": { "role": "web", "primary": true },
+      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
+    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
+  ]
+}
+```
+
+### אפליקציית שולחן העבודה
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Studio",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "components": [
+    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
+    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
+      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
+      "isolate": "home" }
+  ]
+}
+```
+
+### משימות עץ עבודה בלבד
+
+מאגר בלי ערימה לא צריך תפקיד עוגן.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Web",
+  "repos": { "app": { "repoId": "<id>" } },
+  "components": [
+    { "kind": "task", "id": "setup", "when": ["provision"],
+      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
+  ]
+}
+```
+
+## ראו גם
+
+- [הגדרת סביבות](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/סביבות/)
+- [מדריך עזר לתחנות](/he-IL/מדריך-למשתמש/עזר/תחנות/)
+- [הרשאות](/he-IL/מדריך-למשתמש/מושגים/הרשאות/)
+- [הגדרת מעקות בטיחות](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/הגדרת-מעקות-בטיחות/)

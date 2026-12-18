@@ -650,45 +650,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get guardrailProbeSource => '출처:';
 
   @override
-  String get guardrailAdapterMatrix => '규칙이 적용되는 위치';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      '정직한 참고 자료: 에이전트 러너별로 각 효과가 실제로 어디서 잡히는지 보여줍니다. 실제 동작을 문서화한 것이지 보장이 아닙니다 — 러너가 대역 밖에서 수행하는 효과는 가로챌 수 없습니다.';
-
-  @override
-  String get guardrailEffectColumn => '효과';
-
-  @override
   String get guardrailAdapterHarness => '기본 제공 하네스';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => '샌드박스 하한';
-
-  @override
-  String get guardrailEnforcementPolicyGate => '정책 게이트';
-
-  @override
-  String get guardrailEnforcementSandbox => '샌드박스만';
-
-  @override
-  String get guardrailEnforcementNone => '적용 불가';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp =>
-      '권한 결정은 효과가 실행되기 전에 확인되며 차단할 수 있습니다.';
-
-  @override
-  String get guardrailEnforcementSandboxHelp => '샌드박스만 제한하며, 권한 규칙은 참조되지 않습니다.';
-
-  @override
-  String get guardrailEnforcementNoneHelp => '결정은 참고용일 뿐입니다 — 여기서는 가로챌 수 없습니다.';
 
   @override
   String get obsStatCost => '비용';
@@ -1776,8 +1741,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get deletePipelineRun => '파이프라인 실행 삭제';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return '\"$template\"의 이 실행을 삭제할까요? 되돌릴 수 없습니다.';
+  String deletePipelineRunConfirm(String pipeline) {
+    return '\"$pipeline\"의 이 실행을 삭제할까요? 되돌릴 수 없습니다.';
   }
 
   @override
@@ -1821,9 +1786,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return '기호 $count개 인덱싱됨';
   }
-
-  @override
-  String get nodeConfigAdvanced => '고급';
 
   @override
   String get nodeConfigReducer => '리듀서';
@@ -1995,9 +1957,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => '파이프라인';
-
-  @override
-  String get activityTargetTemplate => '템플릿';
 
   @override
   String get activityTargetProvider => '공급자';
@@ -4191,6 +4150,14 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return '풀 리퀘스트 $pullRequest의 $location에 있는 내 스레드가 해결되었습니다.';
+  }
+
+  @override
   String get notificationGroupAgents => '에이전트';
 
   @override
@@ -4324,9 +4291,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => '다음에서 열기';
-
-  @override
-  String get prMenuEditors => '편집기';
 
   @override
   String get prMenuCopyPrompt => '프롬프트로';
@@ -5441,19 +5405,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notificationSoundChime => 'Chime';
 
   @override
-  String get notificationSoundPop => 'Pop';
+  String get notificationSoundSoftPing => '부드러운 Ping';
 
   @override
   String get notificationSoundDing => 'Ding';
 
   @override
-  String get notificationSoundWhoosh => 'Whoosh';
+  String get notificationSoundBell => '벨';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros (소프트)';
+  String get notificationSoundDeskBell => '데스크 벨';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros (하드)';
+  String get notificationSoundMessageLanded => '메시지 도착';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5723,17 +5690,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '파이프라인을 활성화하고 편집기에서 수동 실행을 켜면 여기에서 시작할 수 있습니다.';
 
   @override
-  String get pipelineRunManageTemplates => '파이프라인 관리';
-
-  @override
-  String get pipelineRunSettingsTitle => '수동 실행';
-
-  @override
-  String get pipelineRunSettingsAllow => '수동 실행 허용';
-
-  @override
-  String get pipelineRunSettingsAllowHelp =>
-      '실행 페이지에 이 파이프라인을 표시하여 직접 시작할 수 있게 합니다.';
+  String get pipelineRunManagePipelines => '파이프라인 관리';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => '동시 실행';
@@ -5807,10 +5764,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pipelineInputTypeSelect => '선택';
 
   @override
-  String get pipelinesEmpty => '아직 파이프라인 실행이 없습니다';
+  String get pipelineRunsEmpty => '아직 파이프라인 실행이 없습니다';
 
   @override
-  String get pipelinesEmptyHint => '\'파이프라인 실행\'을 눌러 시작하세요.';
+  String get pipelineRunsEmptyHint => '\'파이프라인 실행\'을 눌러 시작하세요.';
 
   @override
   String get pipelinesNoSteps => '아직 기록된 단계가 없습니다';
@@ -6112,34 +6069,53 @@ class AppLocalizationsKo extends AppLocalizations {
   String get teamHasLeaderTooltip => '리더가 있습니다';
 
   @override
-  String get pipelineTemplatesNav => '파이프라인 템플릿';
+  String get pipelinesNav => '파이프라인';
 
   @override
-  String get pipelineTemplatesTitle => '파이프라인 템플릿';
+  String get pipelinesTitle => '파이프라인';
 
   @override
-  String get pipelineTemplatesSubtitle => '에이전트를 조율하는 파이프라인을 드래그 앤 드롭으로 편집합니다.';
+  String get pipelinesSubtitle => '에이전트를 조율하는 파이프라인을 드래그 앤 드롭으로 편집합니다.';
 
   @override
-  String get pipelineTemplatesNew => '새 템플릿';
+  String get pipelinesNew => '새 파이프라인';
 
   @override
-  String get pipelineTemplatesEmpty => '파이프라인 템플릿이 없습니다. 새로 만들어 시작하세요.';
+  String get pipelinesEmpty => '파이프라인이 없습니다. 새로 만들어 시작하세요.';
 
   @override
-  String get pipelineTemplateBuiltInBadge => '기본 제공';
+  String get pipelineBuiltInBadge => '기본 제공';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => '템플릿을 삭제할까요?';
+  String get pipelineDuplicate => '복제';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return '파이프라인 템플릿 $name을 삭제할까요? 이 작업은 되돌릴 수 없습니다.';
+  String pipelineCopyName(String name) {
+    return '$name (복사본)';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle =>
-      '사이드바에서 노드 유형을 캔버스로 끌어다 놓은 뒤 서로 연결하세요.';
+  String get pipelineMoreActions => '추가 작업';
+
+  @override
+  String get pipelineReadOnlyNotice => '기본 제공 파이프라인은 읽기 전용입니다. 변경하려면 복제하세요.';
+
+  @override
+  String get pipelineAlwaysOn => '항상 켜져 있습니다. 다른 기능이 이 파이프라인에 의존합니다.';
+
+  @override
+  String get pipelineTriggerLabel => '트리거';
+
+  @override
+  String get pipelineDeleteConfirmTitle => '파이프라인을 삭제할까요?';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return '파이프라인 $name을 삭제할까요? 이 작업은 되돌릴 수 없습니다.';
+  }
+
+  @override
+  String get pipelineEditorSubtitle => '사이드바에서 노드 유형을 캔버스로 끌어다 놓은 뒤 서로 연결하세요.';
 
   @override
   String get unsavedChanges => '저장되지 않은 변경 사항';
@@ -6190,10 +6166,121 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nodeConfigTitle => '노드 설정';
 
   @override
-  String get nodeConfigKind => '종류';
+  String get nodeConfigLabel => '레이블';
 
   @override
-  String get nodeConfigLabel => '레이블';
+  String get nodeSectionSubPipeline => '서브 파이프라인';
+
+  @override
+  String get nodeConfigCallPipeline => '실행할 파이프라인';
+
+  @override
+  String get nodeConfigCallPipelineHint => '파이프라인을 선택하세요…';
+
+  @override
+  String get nodeConfigCallPipelineMissing => '이 단계에는 실행할 파이프라인이 필요합니다.';
+
+  @override
+  String get nodeConfigCallNoPipeline => '선택된 파이프라인 없음';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      '호출된 파이프라인이 시작할 때 받는 값입니다. 값을 입력하거나, 이 실행의 값을 넘기려면 이중 중괄호 플레이스홀더를 쓰세요. 플레이스홀더만 쓰면 값이 그대로 전달되므로 목록은 목록으로 유지됩니다. 같은 이름의 입력 키보다 우선합니다.';
+
+  @override
+  String get nodeConfigCallInputName => '입력 이름';
+
+  @override
+  String get nodeConfigCallInputValue => '값';
+
+  @override
+  String get nodeSectionTask => '에이전트 및 프롬프트';
+
+  @override
+  String get nodeSectionGoal => '예산 및 계약';
+
+  @override
+  String get nodeSectionData => '입력 및 출력';
+
+  @override
+  String get nodeSectionFlow => '실행 시점';
+
+  @override
+  String get nodeSectionFailure => '시간 제한 및 재시도';
+
+  @override
+  String get nodeSectionOutputRules => '출력 규칙';
+
+  @override
+  String get nodeSectionRetention => '보존 기간';
+
+  @override
+  String get nodeSectionFilter => '필터';
+
+  @override
+  String get triggerSectionTiming => '타이밍';
+
+  @override
+  String get triggerSectionEndpoint => '엔드포인트';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '$count개 설정됨';
+  }
+
+  @override
+  String get nodeConfigStartWhen => '시작 조건';
+
+  @override
+  String get nodeConfigStartWhenAny => '연결된 단계 중 하나가 끝나면';
+
+  @override
+  String get nodeConfigStartWhenAll => '연결된 모든 단계가 끝나면';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return '$node에서 열림';
+  }
+
+  @override
+  String get nodeConfigRoomHint => '스페이스를 선택하세요…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      '이 노드의 에이전트가 작업하는 곳입니다. 실행 시 Open conversation 노드가 여는 스페이스 또는 기존 스페이스입니다.';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      '이 노드에는 스페이스가 필요합니다. 앞에 Open conversation 노드를 추가하거나 기존 스페이스를 선택하세요.';
+
+  @override
+  String get nodeSectionNotification => '알림';
+
+  @override
+  String get nodeConfigNotifyTitle => '제목';
+
+  @override
+  String get nodeConfigNotifyTitleHint => '파이프라인 완료';
+
+  @override
+  String get nodeConfigNotifyMessage => '메시지';
+
+  @override
+  String get nodeSectionLoop => '루프';
+
+  @override
+  String get nodeConfigLoopList => '반복할 목록';
+
+  @override
+  String get nodeConfigLoopListHelp =>
+      '목록을 담고 있는 상태 키입니다. 노드는 항목마다 에이전트를 한 번씩 실행합니다.';
+
+  @override
+  String get nodeConfigLoopItem => '항목 이름';
+
+  @override
+  String get nodeConfigLoopItemHelp =>
+      '프롬프트에서 각 항목을 부르는 이름으로, 이중 중괄호 플레이스홀더로 씁니다. 비워 두면 item을 사용합니다.';
 
   @override
   String get nodeConfigAgent => '에이전트';
@@ -6265,6 +6352,90 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nodeConfigOutputKey => '출력 키';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return '이후 단계는 $reference 참조로 읽습니다.';
+  }
+
+  @override
+  String get variableInsert => '변수 삽입';
+
+  @override
+  String get variableNoMatch => '일치하는 변수가 없습니다';
+
+  @override
+  String get variableSourceStep => '단계 출력';
+
+  @override
+  String get variableSourceInput => '실행 입력';
+
+  @override
+  String get variableSourceTrigger => '트리거';
+
+  @override
+  String get variableSourceRun => '모든 실행';
+
+  @override
+  String get variableSourceLoop => '이 루프';
+
+  @override
+  String variableFromStep(String step) {
+    return '$step 단계에서 작성';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return '$trigger 트리거에서 전달';
+  }
+
+  @override
+  String get variableFromTriggerAny => '트리거에서 전달';
+
+  @override
+  String variableFromInput(String input) {
+    return '실행 입력 $input, 수동 실행 시 입력됨';
+  }
+
+  @override
+  String get variableFromRun => '모든 실행에 설정됨';
+
+  @override
+  String get variableFromLoop => '이 루프가 처리 중인 항목';
+
+  @override
+  String get variableMayBeMissing => '모든 실행에 있는 것은 아닙니다. 없으면 빈 값으로 읽힙니다.';
+
+  @override
+  String get variableUnknown => '이 단계 이전에 제공하는 항목이 없습니다. 빈 값으로 읽힙니다.';
+
+  @override
+  String get variableUnverified => '이 단계에 나열되지 않습니다. 트리거가 전달하지 않으면 빈 값으로 읽힙니다.';
+
+  @override
+  String variableNotUpstream(String step) {
+    return '$step 단계에서 작성하지만 이 단계보다 먼저 실행되지 않습니다. 그 단계를 상위에 연결하세요.';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return '여기서 사용할 수 없음: $names';
+  }
+
+  @override
+  String get variableTypeText => '텍스트';
+
+  @override
+  String get variableTypeNumber => '숫자';
+
+  @override
+  String get variableTypeBoolean => '참 또는 거짓';
+
+  @override
+  String get variableTypeList => '목록';
+
+  @override
+  String get variableTypeObject => '객체';
+
+  @override
   String get nodeConfigPrompt => '프롬프트 템플릿';
 
   @override
@@ -6276,9 +6447,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       'OS 샌드박스에서 bash -c로 실행됩니다. GH_TOKEN과 GITHUB_TOKEN에는 연결된 저장소에 대한 읽기 전용 토큰이 들어 있습니다. 플레이스홀더는 실행 전에 따옴표로 감싸져 치환됩니다.';
-
-  @override
-  String get nodeConfigRouteKeys => '라우트 키';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6371,9 +6539,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get syncHealthTitle => '동기화 상태';
-
-  @override
-  String get syncHealthNoConfigs => '동기화 연결이 아직 없습니다';
 
   @override
   String get syncHealthNeverSynced => '동기화한 적 없음';
@@ -7070,6 +7235,36 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => '누군가';
+
+  @override
+  String get prHiddenCommentAbuse => '이 댓글은 남용으로 표시되었습니다.';
+
+  @override
+  String get prHiddenCommentOffTopic => '이 댓글은 주제와 무관한 것으로 표시되었습니다.';
+
+  @override
+  String get prHiddenCommentOutdated => '이 댓글은 오래된 것으로 표시되었습니다.';
+
+  @override
+  String get prHiddenCommentResolved => '이 댓글은 해결됨으로 표시되었습니다.';
+
+  @override
+  String get prHiddenCommentDuplicate => '이 댓글은 중복으로 표시되었습니다.';
+
+  @override
+  String get prHiddenCommentSpam => '이 댓글은 스팸으로 표시되었습니다.';
+
+  @override
+  String get prHiddenCommentLowQuality => '이 댓글은 품질이 낮은 것으로 표시되었습니다.';
+
+  @override
+  String get prHiddenCommentOther => '이 댓글은 숨김으로 표시되었습니다.';
+
+  @override
+  String get prHiddenCommentShow => '댓글 표시';
+
+  @override
+  String get prHiddenCommentHide => '댓글 숨기기';
 
   @override
   String updatedAgo(String age) {
@@ -13248,9 +13443,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '좁은 범위가 넓은 범위보다 우선합니다. 여기서 설정한 규칙은 상속된 규칙 위에 적용됩니다.';
 
   @override
-  String get guardrailSetHere => '여기서 설정';
-
-  @override
   String get guardrailClearAllHere => '모두 지우기';
 
   @override
@@ -13418,9 +13610,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => '상주 메모리';
-
-  @override
-  String get installedLabel => '설치됨';
 
   @override
   String get notInstalledLabel => '설치되지 않음';
@@ -14403,7 +14592,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backupScheduledExplainer =>
-      '각 워크스페이스의 백업 파이프라인이 저장한 사본입니다. 일정과 보존 기간은 파이프라인 템플릿에서 설정합니다.';
+      '각 워크스페이스의 백업 파이프라인이 저장한 사본입니다. 일정과 보존 기간은 그 파이프라인에서 설정합니다.';
 
   @override
   String get backupScheduledNone => '아직 백업이 없습니다';
@@ -14838,13 +15027,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return '충돌 해결을 시작할 수 없습니다: $error';
   }
-
-  @override
-  String get settingsLinks => '링크';
-
-  @override
-  String get linksSettingsDescription =>
-      'Control Center 외부에서 열린 링크(예: GitHub에서 연 풀 리퀘스트)를 어디에서 열지 선택합니다.';
 
   @override
   String get repoLinkRememberedTitle => '기억된 워크스페이스';
@@ -16244,6 +16426,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get guardrailClassHostExecution => '호스트에서 명령 실행';
 
   @override
+  String get guardrailClassControlPlaneWrite => '스페이스, 대화, 실행 변경';
+
+  @override
+  String get guardrailClassControlPlaneDelete => '스페이스, 파이프라인, 실행 삭제';
+
+  @override
+  String get guardrailClassAutomationChange => '파이프라인, 트리거, 스케줄 변경';
+
+  @override
+  String get guardrailClassRunStart => '다른 스페이스와 파이프라인에서 실행 시작';
+
+  @override
+  String get guardrailAlwaysAsks => '항상 사람에게 확인';
+
+  @override
   String get environmentUrls => 'URL';
 
   @override
@@ -16843,18 +17040,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get connectFactMode => '로그인 앱';
-
-  @override
-  String get connectFactHealth => '상태';
-
-  @override
-  String get connectFactEpoch => '구성 버전';
-
-  @override
-  String get connectHealthOff => '사용 안 함';
-
-  @override
-  String get connectHealthOk => '작동 중';
 
   @override
   String get connectHealthDown => '작동하지 않음';
@@ -18890,19 +19075,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '에이전트는 도구를 하나씩 호출하는 대신, 도구를 호출하는 짧은 스크립트를 작성할 수 있습니다.';
 
   @override
-  String get codeModeStatusLabel => '상태';
-
-  @override
-  String get codeModeFactAvailability => '이 서버';
-
-  @override
-  String get codeModeAvailable => '사용 가능';
-
-  @override
   String get codeModeUnavailable => '사용 불가';
-
-  @override
-  String get codeModeFactRunner => '러너';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -22382,12 +22555,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reviewFindingReply => '답글';
 
   @override
-  String get settingsUserGeneral => '일반';
-
-  @override
-  String get settingsUserGeneralDescription => '뉴스피드와 외부 링크를 여는 방식을 설정합니다.';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -22520,4 +22687,302 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsSearchClear => '검색 지우기';
+
+  @override
+  String get scmMenuPull => '풀';
+
+  @override
+  String get scmMenuPush => '푸시';
+
+  @override
+  String get scmMenuFetch => '페치';
+
+  @override
+  String get scmMenuCommitStaged => '스테이징된 항목 커밋';
+
+  @override
+  String get scmMenuCommitAll => '모든 변경 사항 커밋';
+
+  @override
+  String get scmMenuUndoLastCommit => '마지막 커밋 되돌리기';
+
+  @override
+  String get scmMenuAmend => '수정';
+
+  @override
+  String get scmMenuAmendStaged => '스테이징된 항목으로 수정';
+
+  @override
+  String get scmMenuAmendAll => '모든 변경 사항으로 수정';
+
+  @override
+  String get scmMenuCopyPatch => '패치로 복사';
+
+  @override
+  String get scmMenuPullPush => '풀, 푸시';
+
+  @override
+  String get scmMenuSync => '동기화';
+
+  @override
+  String get scmMenuPullRebase => '풀 (리베이스)';
+
+  @override
+  String get scmMenuFetchPrune => '페치 (정리)';
+
+  @override
+  String get scmMenuBranch => '브랜치';
+
+  @override
+  String get scmMenuMerge => '병합…';
+
+  @override
+  String get scmMenuRebase => '리베이스…';
+
+  @override
+  String get scmMenuCreate => '만들기…';
+
+  @override
+  String get scmMenuRename => '이름 바꾸기…';
+
+  @override
+  String get scmMenuDelete => '삭제…';
+
+  @override
+  String get scmMenuDeleteRemote => '원격에서 삭제…';
+
+  @override
+  String get scmMenuStash => '스태시';
+
+  @override
+  String get scmMenuStashUntracked => '스태시 (추적되지 않은 파일 포함)';
+
+  @override
+  String get scmMenuStashStaged => '스테이징된 항목 스태시';
+
+  @override
+  String get scmMenuStashApplyLatest => '최신 항목 적용';
+
+  @override
+  String get scmMenuStashApply => '적용…';
+
+  @override
+  String get scmMenuStashPopLatest => '최신 항목 꺼내기';
+
+  @override
+  String get scmMenuStashPop => '꺼내기…';
+
+  @override
+  String get scmMenuStashDrop => '삭제…';
+
+  @override
+  String get scmMenuStashDropAll => '모두 삭제…';
+
+  @override
+  String get scmPickMergeBranch => '병합할 브랜치 선택';
+
+  @override
+  String get scmPickRebaseBranch => '리베이스할 브랜치 선택';
+
+  @override
+  String get scmRenameBranchTitle => '브랜치 이름 바꾸기';
+
+  @override
+  String get scmPickDeleteBranch => '삭제할 브랜치 선택';
+
+  @override
+  String get scmPickDeleteRemoteBranch => '삭제할 원격 브랜치 선택';
+
+  @override
+  String get scmCreateTagTitle => '태그 만들기';
+
+  @override
+  String get scmTagName => '태그 이름';
+
+  @override
+  String get scmTagMessage => '메시지 (선택 사항)';
+
+  @override
+  String get scmPickDeleteTag => '삭제할 태그 선택';
+
+  @override
+  String get scmPickDeleteRemoteTag => '원격에서 삭제할 태그 선택';
+
+  @override
+  String get scmPickStashApply => '적용할 스태시 선택';
+
+  @override
+  String get scmPickStashPop => '꺼낼 스태시 선택';
+
+  @override
+  String get scmPickStashDrop => '삭제할 스태시 선택';
+
+  @override
+  String get scmNoStashes => '스태시 없음';
+
+  @override
+  String get scmNothingToPick => '선택할 항목이 없음';
+
+  @override
+  String get scmDeleteUnmergedTitle => '병합되지 않은 브랜치를 삭제할까요?';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return '⁨$branch⁩에는 다른 브랜치에 없는 커밋이 있습니다. 삭제하면 이 커밋이 사라집니다.';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => '원격 브랜치를 삭제할까요?';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩이(가) 원격에서 모든 사용자에게 제거됩니다.';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => '원격의 태그를 삭제할까요?';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩이(가) 원격에서 모든 사용자에게 제거됩니다.';
+  }
+
+  @override
+  String get scmDropStashTitle => '스태시를 삭제할까요?';
+
+  @override
+  String get scmDropStashBody => '이 스태시의 변경 사항이 사라집니다.';
+
+  @override
+  String get scmDropAllStashesTitle => '모든 스태시를 삭제할까요?';
+
+  @override
+  String get scmDropAllStashesBody => '이 체크아웃의 모든 스태시에 있는 변경 사항이 사라집니다.';
+
+  @override
+  String get scmDrop => '삭제';
+
+  @override
+  String get scmPulled => '풀 완료';
+
+  @override
+  String get scmUpToDate => '이미 최신 상태입니다';
+
+  @override
+  String get scmPullFailed => '풀 실패';
+
+  @override
+  String get scmFetched => '페치 완료';
+
+  @override
+  String get scmCommitUndone => '마지막 커밋을 되돌렸습니다';
+
+  @override
+  String scmMerged(String ref) {
+    return '⁨$ref⁩ 병합됨';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return '⁨$ref⁩(으)로 리베이스됨';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return '⁨$branch⁩(으)로 이름 바뀜';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return '⁨$branch⁩ 삭제됨';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return '원격의 ⁨$branch⁩ 삭제됨';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return '태그 ⁨$tag⁩ 만들어짐';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return '태그 ⁨$tag⁩ 삭제됨';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return '원격의 태그 ⁨$tag⁩ 삭제됨';
+  }
+
+  @override
+  String get scmStashed => '스태시 완료';
+
+  @override
+  String get scmStashApplied => '스태시를 적용했습니다';
+
+  @override
+  String get scmStashDropped => '스태시를 삭제했습니다';
+
+  @override
+  String get scmStashesDropped => '모든 스태시를 삭제했습니다';
+
+  @override
+  String get scmStashConflict => '충돌과 함께 적용됨. 파일에서 충돌을 해결하세요. 스태시는 유지되었습니다.';
+
+  @override
+  String get scmCommitMessageNeeded => '먼저 커밋 메시지를 입력하세요';
+
+  @override
+  String get scmNoPatch => '복사할 변경 사항이 없음';
+
+  @override
+  String get scmActionFailed => 'Git이 작업을 수행하지 못했습니다';
+
+  @override
+  String get scmRefusalNoWorktree => '이 공간에는 저장소의 체크아웃이 없습니다';
+
+  @override
+  String get scmRefusalDetached => '먼저 브랜치를 체크아웃하세요';
+
+  @override
+  String get scmRefusalInvalidName => '사용할 수 없는 이름입니다';
+
+  @override
+  String get scmRefusalUnknownRef => '더 이상 존재하지 않습니다';
+
+  @override
+  String get scmRefusalExists => '이미 사용 중인 이름입니다';
+
+  @override
+  String get scmRefusalDirty => '먼저 변경 사항을 커밋하거나 버리세요';
+
+  @override
+  String get scmRefusalConflict => '충돌이 발생하므로 아무것도 변경하지 않았습니다';
+
+  @override
+  String get scmRefusalNothingToUndo => '되돌아갈 이전 커밋이 없습니다';
+
+  @override
+  String get scmRefusalCurrentBranch => '먼저 다른 브랜치로 전환하세요';
+
+  @override
+  String get scmRefusalNotMerged => '병합되지 않은 커밋이 있는 브랜치입니다';
+
+  @override
+  String get scmRefusalDefaultBranch => '기본 브랜치는 여기서 삭제할 수 없습니다';
+
+  @override
+  String get scmRefusalStackLayer => '이 브랜치는 스택의 일부입니다';
+
+  @override
+  String get scmRefusalNothingToStash => '스태시할 변경 사항이 없음';
+
+  @override
+  String get scmRefusalSharedStash => '이 체크아웃에서는 스태시를 사용할 수 없습니다';
+
+  @override
+  String get scmRefusalTooLarge => '변경 사항이 너무 커서 복사할 수 없습니다';
 }

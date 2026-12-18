@@ -2,12 +2,10 @@
 title: 機台
 description: 每一個機台表面、後端、動作動詞、生命週期狀態、連接埠、預設值與契約——完整的事實目錄。
 slug: zh-TW/手冊/參考/機台
-sourceHash: cd28747fa0c00558983cb4c8603e6a09a0c2f74a
+sourceHash: 8e336346711f6eeccbf187e8ddafdca50ee890be
 ---
 
-這裡只談事實。若要了解背後的概念模型，請參閱[機台與
-隔離艙](/zh-TW/手冊/概念/機台/)；要開啟一台機器，請參閱[這篇
-指南](/zh-TW/手冊/操作指南/使用機台/)。
+若要了解這些事實背後的概念模型，請閱讀[機台與隔離艙](/zh-TW/手冊/概念/機台/)；若要開啟一台機器，請依循[這篇指南](/zh-TW/手冊/操作指南/使用機台/)。
 
 ## 表面與後端
 
@@ -21,9 +19,7 @@ sourceHash: cd28747fa0c00558983cb4c8603e6a09a0c2f74a
 | 應用程式視窗 | 從環境啟動的桌面應用程式的視窗，透過作業系統存取 | 主機視窗 | `host-window` | **否**——應用程式在主機上以伺服器使用者的權限執行 |
 | 環境 | `rig` 配置下[環境](/zh-TW/手冊/操作指南/環境/)的 compose 堆疊和工作 | microVM | `smolvm` | 是 |
 
-終端機與 `computer_use` 表面共用 `computer` 這個表面值；終端機以其 exec
-映像標記作為區分，且永遠不會被當成可操控的桌面重複使用（反之亦然）。
-一次對話會重複使用同一台終端機機器。
+一個對話會重複使用同一台終端機機台。應用程式視窗機台會開啟一個正在執行的應用程式，且不含開機步驟；關閉它時，應用程式會繼續執行。
 
 ## 瀏覽器引擎
 
@@ -33,93 +29,47 @@ sourceHash: cd28747fa0c00558983cb4c8603e6a09a0c2f74a
 | Firefox | `firefox` | WebDriver BiDi | 輪詢式靜態畫面（BiDi 沒有螢幕串流），上限為 6 fps | JPEG |
 | WebKit | `webkit` | W3C WebDriver（經典版） | 輪詢式靜態畫面，由主機的 ffmpeg 轉碼 | PNG |
 
-一台機台終其一生只執行**一個**引擎。一次對話可以**每個引擎**各持有一台
-機台，這正是能並排比較的原因：把「Firefox (VM)」開在「Chromium (VM)」
-旁邊就是兩台機器，關掉其中一台，另一台仍會繼續執行。
+一台機台的整個生命週期只執行**一個**引擎。一個對話可以為**每個引擎**各持有一台機台；關閉其中一台不會影響其他機台。把 `engine` 傳給 `rig_open` 或 `browser_use` 工具。未知的名稱會被拒絕，而不是採用預設值。
 
-把 `engine` 傳給 `rig.open` 或 `browser_use` 工具。未知的名稱會被拒絕，
-而不是退回預設值——要求一種瀏覽器卻默默拿到另一種，等於是用錯誤的答案
-回答一個相容性問題。
+引擎專屬的限制：
 
-各引擎特有的限制，會被明說，而不是被繞過：
-
-- **Firefox** 沒有可略過快取的重新載入（它會直接拒絕 BiDi 的 `ignoreCache`），
-  因此硬性重新載入就等同一般重新載入。
-- **WebKit** 同樣沒有可略過快取的重新載入，也沒有主控台饋送（輸出是在每次
-  瀏覽之後藉由掛鉤 `console.*` 擷取，因此載入期間記錄的任何內容都會漏掉
-  ——每一次主控台擷取都會註明這一點），而且它的即時畫面需要主機上有
-  `ffmpeg`。
-- **兩者**都不會透過各自的協定暴露平台無障礙樹，因此 `extract (a11y)`
-  會傳回由 DOM 推導出的近似結果，並標明它只是近似。
+- **Firefox** 沒有可略過快取的重新載入，因此硬性重新載入就等同一般重新載入。
+- **WebKit** 同樣沒有可略過快取的重新載入，會漏掉頁面載入完成前記錄的主控台輸出（每一次主控台擷取都會說明這一點），而且其即時畫面需要主機上有 `ffmpeg`。
+- **兩者**都不會透過各自的協定暴露平台無障礙樹，因此 `extract (a11y)` 會傳回由 DOM 推導出的近似結果，並標明它只是近似。
 - **兩者**都無法接受真正的檔案置放；檔案輸入仍可指向機器內部的路徑。
 
 ## 機器映像
 
 | 表面 | 映像 | 取得方式 |
 | --- | --- | --- |
-| 終端機 | `ubuntu:24.04`，以摘要鎖定 | 首次開機時自動取得，經由機器自己受閘門管制的網路 |
-| 瀏覽器（Chromium、Firefox、WebKit） | `debian:trixie-slim`，以摘要鎖定，外加引擎自己的套件 | 首次開機時自動取得，之後快取為預熱套件 |
-| 電腦 | 一個 qcow2 桌面映像，內含 Chromium、Firefox、WebKit，以及終端機所預熱的同一套 GitHub 託管執行器 CLI 基準線 | 在 **設定 → 伺服器 → 機台** 下**匯入**（有發布的地方會採以總和檢查碼鎖定的下載） |
+| 終端機 | `ubuntu:26.04`，以摘要鎖定 | 首次開機時自動取得，經由機器自己受閘門管制的網路 |
+| 瀏覽器（Chromium、Firefox、WebKit） | `debian:trixie-slim`，以摘要鎖定，外加引擎自己的套件（`chromium`、`firefox-esr` 或 `webkit2gtk-driver`） | 首次開機時自動取得，之後快取為預熱套件 |
+| 電腦 | 一個 qcow2 桌面映像，內含 XFCE、Chromium、Firefox、WebKit，以及終端機所預熱的同一套 GitHub 託管執行器 CLI 基準線 | 在設定 → 伺服器 → 機台下**下載**或**匯入**（有發布的地方會採以總和檢查碼鎖定的下載） |
 | Android | Google 的系統映像 | 透過 Android SDK |
-| iOS | 一個 Xcode 模擬器執行環境，外加以總和檢查碼鎖定的 WebDriverAgent | 執行環境透過 Xcode；自動化橋接器從 **設定 → 伺服器 → 機台** 取得 |
+| iOS | 一個 Xcode 模擬器執行環境，外加以總和檢查碼鎖定的 WebDriverAgent | 執行環境透過 Xcode 取得；自動化橋接器從 設定 → 伺服器 → 機台 取得（僅限伺服器擁有者） |
 
-每一種 microVM 首次開機之後，伺服器會在資料目錄下快取一份預先解出的
-複本，之後每一台機器都從它開機——包括已預先預熱、套件已安裝好的映像。
-終端機會預熱一套 GitHub 託管執行器風格的 CLI 工具組（`git`、`gcc`、
-`python3`、`jq`、`rsync`、封存工具，以及 apt 基準線的其餘部分；不含
-Docker 或語言工具快取）。電腦的 qcow2 在映像建置時就把同樣的 CLI 名稱
-烘焙進去，與 XFCE 及三個瀏覽器並列。每個瀏覽器都會預熱自己的引擎。三個
-引擎共用一個 Debian 基底，但絕不共用同一個套件：快取是以映像、引擎**以及**
-音訊修訂版（`audio-v1-<engine>`）為索引鍵，因為為某個引擎預熱的機器——或
-在 PulseAudio 與 ffmpeg 成為工作負載一部分之前預熱的機器——裡面不會有
-另一個引擎的東西。基於同樣的理由，終端機套件是以工具組修訂版
-（`tools-v1`）為索引鍵：在編譯器尚未成為映像一部分之前預熱的套件，不得
-用來供應一台理應要有編譯器的機器。
+每種微型虛擬機（microVM）在首次開機後，伺服器會在資料目錄下快取一份預先解壓的副本，其中已安裝好套件，之後每台機器都從這份副本開機。終端機會預熱一套類似 GitHub 託管執行器的 CLI 工具集（`git`、`gcc`、`python3`、`jq`、`rsync`、封存工具，以及 apt 基準線中的其餘工具；不包含 Docker 或語言工具快取）。每個瀏覽器都會預熱其引擎，並在安裝期間連線到 Debian 套件庫（`deb.debian.org`、`security.debian.org`、`cloudfront.debian.net`）。每個引擎各有一份自己的預熱套件。
 
-沒有任何現成的自動化映像值得採用——Chromium 的
-`chromedp/headless-shell` 把 ALSA 與 PulseAudio 都編譯掉了，因此永遠發不
-出聲音；唯一有在維護的 Firefox 映像大小是 Debian 基底的 33 倍，而且仍未
-內附 `socat`；WebKit 則根本沒有有在維護的映像。因此每個引擎都會在首次
-啟動時安裝（`chromium`、`firefox-esr` 或 `webkit2gtk-driver`），並在
-過程中連上 Debian 封存站（`deb.debian.org`、`security.debian.org`、
-`cloudfront.debian.net`）。Chromium 採用的是發行版二進位檔，以
-`chromium --headless=new` 啟動。
+匯入的桌面映像必須由夠新的 `scripts/rigs/build_image.sh` 建置才能支援剪貼簿；較舊的映像會以錯誤回應剪貼簿與檔案請求，並要求重新建置。
 
-### 各工作區的自訂映像
+### 每個工作區的設定
 
-| 設定索引鍵 | 覆寫項目 |
-| --- | --- |
-| `rigs.smolvm.execImage` | 終端機 (VM) 映像 |
-| `rigs.smolvm.browserImage` | Chromium 瀏覽器 (VM) 映像 |
+由工作區管理員在 設定 → 伺服器 → 機台 下設定。新機台會採用變更；執行中的機台則保留開機時的設定。
 
-透過受管理員閘門管制的工作區設定儲存區寫入（設定 → 伺服器 → 機台 →
-自訂映像（此工作區））。該值必須是登錄庫參照——本機路徑、封存檔與類旗標
-字串都會被拒絕，在欄位輸入時會拒絕一次，開機時會再拒絕一次。無效的已
-儲存值會被明確地忽略，改為啟動預設值。映像自己的登錄庫（外加 Docker
-Hub、GHCR、Quay、GitLab 與 GCR 已知的 blob CDN 搭配主機）會為了拉取而
-獲准通過對外連線閘門。
+| 設定鍵 | 區段 | 值 |
+| --- | --- | --- |
+| `rigs.smolvm.execImage` | 自訂映像（此工作區） | 終端機 (VM) 映像 |
+| `rigs.smolvm.browserImage` | 自訂映像（此工作區） | Chromium 瀏覽器 (VM) 映像 |
+| `rigs.browser.egressHosts` | 瀏覽器對外連線（此工作區） | 瀏覽器可連線的額外主機，最多 100 個：精確主機（`api.example.com`）或子網域萬用字元（`*.example.com`） |
+
+映像必須是登錄庫參照：本機路徑、封存檔與類似旗標的字串都會被拒絕，在欄位輸入時拒絕一次，開機時再拒絕一次。無效的已儲存值會被忽略，改為開機預設值。映像自己的登錄庫（外加 Docker Hub、GHCR、Quay、GitLab 與 GCR 已知的 blob CDN 搭配主機）會為了拉取而通過對外連線閘門。無效的對外連線項目會被捨棄。
 
 **終端機映像契約**——必須有 `bash`；預先安裝 `git`、`curl`、`socat`，
 *或*具備 Debian/Ubuntu apt 基底（隔離艙會在首次啟動時安裝那三個，外加
 一套 GitHub 託管執行器風格的 CLI 工具組：編譯器、Python 3、`jq`、封存
 工具、`rsync`。語言工具快取與 Docker 則不安裝）。
 
-**瀏覽器映像契約**——具備 `bash` 與 `socat` 的 Debian/Ubuntu apt 基底
-（或已安裝的這些套件），外加一個 `chromium` 二進位檔，由伺服器自行以
-`chromium --headless=new` 啟動，DevTools 位於客體回送位址 `9223`，再轉送
-到客體連接埠 `9222`。PulseAudio 與 ffmpeg 會在首次啟動時為音訊通道安裝。
-請勿以 `FROM chromedp/headless-shell` 建置：上游的 `headless.gn` 把 ALSA
-與 PulseAudio 都編譯掉了，因此那個二進位檔發不出聲音。這項覆寫只適用於
-**Chromium 機台**——它所開機執行的工作負載命令是 Chromium 的，若交給
-Firefox 或 WebKit 就會啟動一個不存在的二進位檔。Firefox 或 WebKit 機台
-會明確地忽略它，並啟動自己以鎖定的映像。
-
-**自動化連接埠**——每一台瀏覽器機器都只把一個主機回送連接埠轉送到客體
-`9222`。在它背後：Chromium 的 DevTools 與 Firefox 的遠端代理位於客體
-回送位址 `9223`，前面有一道 `socat` 轉送（兩者都無條件綁定回送位址）；
-WebKit 的驅動程式則接受 `--host`，自行綁定客體網路介面。Firefox 還會拿
-`Host` 標頭與自己的連接埠比對驗證，因此用戶端送出的是客體端的授權位址，
-而不是它所撥接的那一個。
+**瀏覽器映像契約**：具備 `bash` 與 `socat` 的 Debian/Ubuntu apt 基底（或已安裝的這些套件），外加一個 `chromium` 二進位檔，由伺服器自行以 `chromium --headless=new` 啟動，DevTools 位於客體回送位址 `9223`，並轉送到客體連接埠 `9222`。PulseAudio 與 ffmpeg 會在首次啟動時為音訊通道安裝。請勿以 `FROM chromedp/headless-shell` 建置：該二進位檔無法發出聲音。這項覆寫只適用於 **Chromium 機台**；Firefox 或 WebKit 機台會明確地忽略它，並啟動自己鎖定的映像。
 
 ## 動作動詞
 
@@ -138,108 +88,92 @@ WebKit 的驅動程式則接受 `--host`，自行綁定客體網路介面。Fire
 座標是客體目前模式下的客體像素；每一張螢幕擷取畫面都會註明顯示器大小。
 按鍵組合採用 X11 的拼法（`ctrl+s`、`alt+Tab`、`Return`）。
 
-`clipboard_read` 接受一個 `selection`：`clipboard`（ctrl+C 所填入的內容，
-預設值）、`primary`（X11 的選取即複製）或 `xdnd`（正在進行中的拖曳）。
-三者傳回空結果都是正常的答案。`clipboard_write` 只接受 `text`——影像與
-檔案走的是檔案通道，因為動作的引數會被保存到稽核日誌，而影像位元組沒有
-理由出現在那裡。剪貼簿內容回來時會圍上柵欄，標示為不受信任的資料。
+`clipboard_read` 接受一個 `selection`：`clipboard`（ctrl+C 所填入的內容，預設值）、`primary`（X11 的選取即複製）或 `xdnd`（正在進行中的拖曳）。三者傳回空結果都是正常的答案。`clipboard_write` 只接受 `text`；影像與檔案走檔案通道。剪貼簿內容回來時會圍上柵欄，標示為不受信任的資料。
 
 ### `browser_use`
 
-`navigate`（僅限 http/https）, `reload`（`hard` 為選用）, `stop_loading`,
-`click`（選擇器或座標）, `fill`, `type`, `key`（DOM 按鍵名稱）,
-`scroll`, `mouse_move`, `drag`, `left_mouse_down`, `left_mouse_up`,
-`extract`○（`a11y` | `dom` | `console`）, `screenshot`○（`full_page`
-為選用）, `set_viewport`（最小 320×240）, `history`, `wait_for`○（選擇器，
-0.1–30 秒）, `clipboard_read`○, `clipboard_write`.
+`navigate`（僅限 http/https）、`reload`（`hard` 為選用）、`stop_loading`、`click`（選擇器或座標）、`fill`、`type`、`key`（DOM 按鍵名稱）、`scroll`、`mouse_move`、`drag`、`left_mouse_down`、`left_mouse_up`、`extract`○（`a11y` | `dom` | `console`）、`screenshot`○（`full_page` 為選用）、`set_viewport`（最小 320×240）、`history`、`wait_for`○（選擇器，0.1–30 秒）、`clipboard_read`○、`clipboard_write`、`evaluate`（在頁面中執行最多 12 KiB 的腳本並傳回其值）、`tabs`（列出，或以 `tab_id` 切換）、`network`（頁面最近的請求：方法、URL、類型與狀態，絕不包含標頭或內文；`limit` 為 1–200，預設 50）、`cookies_clear`、`permission_respond`（`request_id`、`allow`：回應網站的權限請求）。
 
-擷取到的頁面內容回來時也會圍上柵欄，標示為不受信任的資料。
+擷取的頁面內容會以圍欄包住，標示為不受信任的資料。Firefox 引擎會在第一次呼叫 `network` 時開始記錄，而 WebKit 列出的請求則不含方法或狀態。
 
-瀏覽器恰好只有一個剪貼簿，因此 `clipboard_read` 不接受 `selection`。
-兩個剪貼簿動詞都需要**安全情境**：以純 `http://` 提供的頁面根本沒有
-剪貼簿 API，而該動詞會明說這件事，而不是回報一個空的剪貼簿——在那裡請
-改用 `type`，它會在游標插入點直接輸入，不經過剪貼簿。
+兩個剪貼簿動作都需要**安全內容**：透過純 `http://` 提供的頁面沒有剪貼簿 API，動作會明確說明這一點。請改在該處使用 `type`。
+
+網站可以要求相機、麥克風、通知、位置、持久儲存、剪貼簿讀取、螢幕擷取或 MIDI。請求會停留在瀏覽器的**網站權限**選單中，直到人員或 `permission_respond` 回應為止；回應的效力會持續到機台存活期間。
 
 ### `mobile_use`
 
-`tap`, `swipe`（50–5000 毫秒）, `type`, `key`（別名 `back`, `home`,
-`recents`, `enter`, `delete`, `backspace`, `tab`, `escape`, `search`,
-`menu`, `volume_up`, `volume_down`, `power`，或任何 `KEYCODE_*`）,
-`screenshot`○, `ui_dump`○, `install_apk`
-（僅限於機台的工作樹與伺服器資料目錄）, `start_app`,
-`stop_app`, `clear_app_data`, `uninstall_app`, `open_url` 與 `shell`。
-`shell` 接受一個 argv 清單，並在 Android 內執行，絕不經過主機 shell；
-它涵蓋 `logcat`、`dumpsys` 與 `pm grant` 等開發者診斷工具。
+`tap`、`swipe`（50–5000 毫秒）、`type`、`key`（別名 `back`、`home`、`recents`、`enter`、`delete`、`backspace`、`tab`、`escape`、`search`、`menu`、`volume_up`、`volume_down`、`power`，或任何 `KEYCODE_*`）、`rotate`（`clockwise` 或 `counterclockwise`）、`screenshot`○（`full_resolution` 為選用）、`ui_dump`○、`install_apk`（僅限於機台的工作樹與伺服器資料目錄）、`start_app`、`stop_app`、`clear_app_data`、`uninstall_app`、`open_url`，以及 `shell`。`shell` 接受一個 argv 清單，並在 Android 內執行，絕不經過主機 shell；它涵蓋 `logcat`、`dumpsys` 與 `pm grant` 等開發者診斷工具。
 
 `mobile_use` 沒有剪貼簿動詞。自 Android 10 起，只有取得焦點的應用程式
 可以讀取剪貼簿。
 
 ### `ios_use`
 
-`tap`, `swipe`（50–5000 毫秒）, `type`, `key`（`enter`, `backspace`, `tab`,
-`escape`、方向鍵或一個可列印字元；可選用 `command`,
-`control`, `option` 與 `shift` 修飾鍵）, `home`, `lock`, `unlock`,
-`screenshot`○, `ui_dump`○, `install_app`（僅限於機台工作樹或伺服器資料目錄
-中的模擬器 `.app` 目錄）, `start_app`, `stop_app`,
-`uninstall_app`, `open_url` 與 `spawn`。`spawn` 接受 argv，並透過 `simctl`
-在模擬器內執行；它絕不會叫用主機 shell。
+`tap`、`swipe`（50–5000 毫秒）、`type`、`key`（`enter`、`backspace`、`tab`、`escape`、方向鍵或一個可列印字元；可選用 `command`、`control`、`option` 與 `shift` 修飾鍵）、`home`、`lock`、`unlock`、`rotate`（`clockwise` 或 `counterclockwise`）、`screenshot`○（`full_resolution` 為選用）、`ui_dump`○、`install_app`（僅限於機台工作樹或伺服器資料目錄中的模擬器 `.app` 目錄）、`start_app`、`stop_app`、`uninstall_app`、`open_url`，以及 `spawn`。`spawn` 接受 argv，並透過 `simctl` 在模擬器內執行；它絕不會叫用主機 shell。
 
-座標是 iOS 螢幕的**點**，不是螢幕擷取畫面的像素。即時串流會維持模擬器的
-固定大小，並在其周圍補上黑邊，而不是調整裝置大小。主機到模擬器與模擬器
-到主機的文字剪貼簿傳輸，採用與其他機台相同、依使用者且依方向的權限政策；
-檔案與影像不為 iOS 剪貼板通道所接受。
+座標是 iOS 螢幕的**點**，而不是螢幕擷取畫面的像素。即時串流會維持模擬器的固定大小，並加上黑邊（letterbox）。主機與模擬器之間雙向的文字剪貼簿傳輸，採用與其他機台相同、依使用者且依方向的權限；檔案與影像不被接受。
 
-每一台機台都會建立一個自己擁有的 CoreSimulator 裝置與 WebDriverAgent
-工作階段。關閉機台時會停止 WebDriverAgent、關閉並刪除該裝置，並移除它的
-登錄項目。iOS 機台只能在具備 Xcode、已安裝 iOS 執行環境與已鎖定自動化
-橋接器的 macOS 伺服器上執行。它們不提供音訊、麥克風、檔案置放、主機
-shell，也不保證封閉式網路。
+每台機台都會建立自己的 CoreSimulator 裝置與 WebDriverAgent 工作階段，關閉時會停止 WebDriverAgent，並刪除該裝置。iOS 機台只能在具備 Xcode、已安裝 iOS 執行環境與已鎖定自動化橋接器的 macOS 伺服器上執行。它們不提供音訊、麥克風、檔案置放、主機 shell，也不保證封閉式網路。
+
+### `app_use`
+
+從空間的[環境](/zh-TW/手冊/參考/環境/#app)啟動之桌面應用程式的視窗：`list_windows`○、`read_ui`○（視窗的無障礙樹）、`select_window`（`window_id` 來自 `list_windows`），以及除了 `set_display`、`clipboard_read` 與 `clipboard_write` 之外的每一個 `computer_use` 動作。擷取與輸入只會觸及該環境的程序樹，視窗會留在顯示器上。適用於 macOS 與 Linux。
 
 ### 管理工具
 
 | 工具 | 說明 |
 | --- | --- |
-| `rig_list` | 列出執行所在空間的機台，附帶表面、狀態、顯示器與控制者 |
+| `rig_list` | 列出執行所在空間的機台，包含表面、階段與其詳細資料、剩餘時間、記憶體、顯示器、開啟者、控制者及連接埠 |
+| `rig_open` | 在執行所在的空間中開啟瀏覽器、Linux 桌面或 Linux 終端機，或重用已存在的那一台。終端機會取得執行工作目錄的一份副本 |
+| `rig_open_device` | 在執行所在的空間中開啟 Android 模擬器或 iOS 模擬器 |
+| `rig_park` | 暫停執行可以操控的一台執行中機器；其記憶體仍保留 |
+| `rig_resume`   | 喚醒已停放的機台 |
+| `rig_exec` | 在代理開啟的 Linux 機器中執行指令（引數清單，絕不是 shell 字串）；傳回結束碼，以及每個串流最多 64 KiB 的內容 |
+| `rig_files` | 將執行工作目錄中的檔案推送到機器，或從機器拉出一個檔案。拉出的檔案會存放在工作目錄的 `rig-files/` 中，且絕不覆寫 |
+| `rig_ports` | 列出機器的轉送連接埠、新增或移除轉送、設定連接埠的開發網域 |
+| `rig_record` | 擷取機器螢幕的一小段連續影格 |
 | `rig_close` | 銷毀一台機台並捨棄其磁碟 |
 
-這些工具與四個 use 工具一樣，只供代理執行使用；其他呼叫者一律被拒絕。執行只能觸及為其租用之空間的機台：`space_id` 來自執行的授權，絕不來自呼叫本身。屬於其他空間或沒有空間的機台，回應與不存在的機台完全相同。
+代理只能透過 `rig_open` 或 `rig_open_device` 開啟機器；`mobile_use` 與 `ios_use` 會在空間沒有裝置時說明這一點。當記憶體預算已滿時，代理的開啟會被拒絕，並附上同一空間中可以關閉的閒置機器清單（`rig_budget_full`）；它絕不會像人員開啟那樣驅逐機器。停放不會釋出預算，關閉才會。
+
+這些工具與 use 工具一樣，只供代理執行使用；其他呼叫者一律被拒絕。執行只能觸及為其租用之空間的機台：`space_id` 來自執行的授權，絕不來自呼叫本身。屬於其他空間或沒有空間的機台，回應與不存在的機台完全相同。
 
 ## 生命週期
 
 | 階段 | 意義 |
 | --- | --- |
-| `provisioning` | 正在開機；狀態詳細資料會逐字帶有目前步驟 |
+| `provisioning` | 正在開機；狀態詳細資料會帶有目前步驟 |
 | `ready` | 可連線並接受動作 |
-| `parked` | 已閒置停放：vCPU 已停止，RAM 仍常駐；下一個動作會喚醒它 |
+| `parked` | 已閒置停放，或因環境停止而停放：vCPU 已停止，RAM 仍常駐；下一個動作會喚醒它 |
 | `closing` | 正在關閉 |
-| `closed` | 已消失；該列會為了稽核軌跡而保留下來 |
-| `failed` | 已死亡或從未啟動成功；可加以區別，讓 UI 能提供重試 |
+| `closed` | 已消失；該列會保留 30 天，供稽核軌跡使用 |
+| `failed` | 已死亡或從未啟動成功；UI 可以提供重試 |
 
 | 關閉原因 | 觸發時機 |
 | --- | --- |
 | `requested` | 有人或代理要求 |
-| `idleTimeout` | 閒置超過閒置時間窗的 2 倍，或因記憶體而被驅逐 |
+| `idleTimeout` | 閒置超過閒置時間窗的 2 倍 |
+| `memoryPressure` | 作為最近最少使用的機器被驅逐，以在記憶體預算內騰出空間 |
 | `ttlExpired` | 硬性存續時間用盡 |
-| `conversationEnded` | 擁有它的對話結束 |
+| `conversationEnded` | 擁有它的空間已不存在 |
 | `workspaceGone` | 工作區被刪除或失去成員資格 |
 | `serverShutdown` | 伺服器正在停止 |
 | `backendFailure` | 其下的 Hypervisor 死亡 |
 
 ## 預設值與上限
 
-| 值 | 終端機 | 瀏覽器 | 電腦 | 行動 |
-| --- | --- | --- | --- | --- |
-| 記憶體 | 512 MB | 2048 MB（Chromium）；2560 MB（Firefox、WebKit） | 4096 MB | 4096 MB |
-| vCPU | 2 | 2 | 4 | 4 |
-| 硬性 TTL | 8 小時 | 2 小時 | 2 小時 | 2 小時 |
-| 閒置時間窗 | 45 分鐘 | 15 分鐘 | 15 分鐘 | 15 分鐘 |
-| 開機顯示 | — | 1280×800 | 1280×800 | 1080×1920 |
+| 值 | 終端機 | 瀏覽器 | 電腦 | 行動 | 環境 |
+| --- | --- | --- | --- | --- | --- |
+| 記憶體 | 512 MB | 2048 MB（Chromium）；2560 MB（Firefox、WebKit） | 4096 MB | 4096 MB | 4096 MB |
+| vCPU | 2 | 2 | 4 | 4 | 4 |
+| 硬性 TTL | 8 小時 | 2 小時 | 2 小時 | 2 小時 | `policy.rigTtlHours`，24 小時 |
+| 閒置時間窗 | 45 分鐘 | 15 分鐘 | 15 分鐘 | 15 分鐘 | 無（由 TTL 結束） |
+| 開機顯示 | — | 1280×800 | 1280×800 | 1080×1920 | — |
+| 磁碟 | — | — | — | — | 16 GiB |
 
 - 代理通道的靜態畫面上限為 **1280×800**；人類通道則可協商到最高
   **2560×1600**。
-- 主機為所有機台設定的常駐記憶體預算預設為 **12 GB**，以常駐 MB 計算
-  （已停放的 VM 仍持有它的 RAM）。驅逐採最近最少使用，且絕不帶走有人正在
-  操控、觀看，或有終端機開啟的機器。
+- 主機為所有機台設定的常駐記憶體預算，預設為 **12 GB**，以常駐 MB 計算（已停放的 VM 仍持有它的 RAM）。驅逐採最近最少使用原則，且絕不帶走有人正在操控、觀看，或有終端機開啟的機器。應用程式視窗機台不計入。
 - 開啟的終端機或觀看通道會讓機台免於被停放與閒置回收；硬性 TTL 仍然
   適用。
 
@@ -251,12 +185,11 @@ shell，也不保證封閉式網路。
 | `9222`, `9223` | 瀏覽器客體 | 自動化轉送與端點（WebKit 直接綁定 `9222`，不使用轉送） |
 | `80`, `443` | 瀏覽器客體回送位址 | 開發網域的 HTTP/HTTPS 通道 |
 
-- 探索會在伺服器端每約 4 秒輪詢終端機客體正在監聽的 TCP 連接埠。
+- 探索會在伺服器端每約 4 秒輪詢終端機客體正在監聽的 TCP 連接埠。主機 shell 則從其自己的程序樹中輪詢。
 - 每台機台最多自動轉送 **16** 個連接埠；更多會列在日誌中，而不會轉送。
 - 主機端的轉送會綁定回送位址，並優先採用客體自己的連接埠號；**在區域
   網路分享**會加上一個由作業系統指派的區域網路連接埠。
-- 開發網域必須符合 `name.test` 或 `name.localhost`（小寫，標籤最長
-  63 個字元）。一個網域對應一個連接埠。
+- 開發網域必須符合 `name.test` 或 `name.localhost`（小寫，標籤最長 63 個字元）。一個網域對應一個連接埠，且名稱在伺服器上必須唯一。
 - 開發網域的 HTTPS 使用一個伺服器本機的 CA（EC P-256，位於
   `<dataDir>/rigs/tls/` 下，金鑰權限 0600 且絕不進入任何客體），並為
   `*.test` / `*.localhost` 帶上一張萬用字元葉憑證。主機上沒有 `openssl`
@@ -267,13 +200,16 @@ shell，也不保證封閉式網路。
 | 表面 | 預設允許清單 |
 | --- | --- |
 | 終端機 | 沙箱開發者基準線（程式碼託管平台、套件登錄庫、模型供應商）+ Ubuntu apt 鏡像站 + 工作樹自己的程式碼託管平台主機 |
-| 瀏覽器 | `usectrl.dev`（產品網站）——外加每個引擎首次開機時、安裝其套件期間的 Debian 封存站。首頁是本機的 `file://` 文件，不需要對外連線 |
-| 電腦 | 空——全部拒絕——直到呼叫端授予主機為止 |
+| 瀏覽器 | `usectrl.dev`（產品網站）與工作區的 `rigs.browser.egressHosts`，外加每個引擎首次開機時、安裝其套件期間的 Debian 封存站。首頁是本機的 `file://` 文件，不需要對外連線 |
+| 電腦 | 空白，全部拒絕 |
+| 環境 | 堆疊映像的登錄庫 |
 | 行動 | 未強制執行（由模擬器管理網路） |
 
 每個 microVM 另外還會取得其映像的登錄庫主機，且僅限於拉取之用。憑證仲介
 的允許主機集合也是從同一份允許清單推導而來：客體連不到的主機，不會為它
 簽發任何權杖。
+
+**以不受限模式重新啟動**（僅限伺服器擁有者，且位於已強制對外連線的機台上）會以一台可連到所有主機的機器取代目前機器，並捨棄其中尚未提交的工作。它會維持不受限，直到關閉為止。
 
 ## 剪貼簿與檔案傳輸
 
@@ -291,40 +227,32 @@ shell）。
 | 檔案 | `POST /rig/files/<rigId>` | 最多 64 個檔案，每個 ≤256 MB 且每次置放 ≤512 MB，可選擇附上以客體像素為單位的置放點 |
 | 檔案 | `GET /rig/files/<rigId>?p=<base64url path>` | 一個檔案的位元組，往外讀出 |
 
-- **走 HTTP，不是 RPC。** RPC 通訊端會在收到超過 256 KB 的輸入影格時
-  關閉連線——這道 DoS 防護對 JSON 命令是對的，但對一張貼上的螢幕擷取
-  畫面卻是致命的。位元組走的是機台影格與會議音訊早已使用的那類路由。
-- **驗證**用的是已簽署的目標 `rig-files:<workspaceId>/<rigId>`，加上
-  工作區成員資格——這是一個它自己的目標，因此為了*觀看*某台機器而簽發的
-  URL，無法同時把檔案寫入其中。對於在空間中開啟的機台，讀取剪貼簿或檔案也需要該空間的讀取權限，而寫入剪貼簿或置放檔案則需要其儲存庫的寫入授權。在擁有某人自己登入資訊的機台上，兩條通道（包括讀取）都只屬於該人；請參閱[誰能觀看、誰能操控](/zh-TW/手冊/操作指南/使用機台/#誰能觀看誰能操控)。
+- **驗證**使用已簽署的目標 `rig-files:<workspaceId>/<rigId>`，加上工作區成員資格——這是它自己的目標，因此為了*觀看*某台機器而簽發的 URL 無法同時把檔案寫入其中。對於在空間中開啟的機台，讀取剪貼簿或檔案也需要該空間的讀取權限，而寫入剪貼簿或置放檔案則需要其儲存庫的寫入授權。在載有某人自身登入資訊的機台上，兩條通道（包括讀取）都只屬於該人。請參閱[誰能觀看、誰能操控](/zh-TW/手冊/操作指南/使用機台/#誰能觀看誰能操控)。
 - **接手同樣適用。** 寫入剪貼簿與置放檔案都是變更型動作，在別人持有控制權
   時會被拒絕；讀取剪貼簿與讀出檔案則是觀察型動作，不受此限。
 - **置放的落點：** `~/Drops`（桌面）、`~/drops`（終端機——在工作樹旁，
   絕不放在其中，因此置放的檔案永遠不會以未追蹤變更的形式出現）、
   `/tmp/cc-drops`（瀏覽器）。目錄由伺服器挑選；呼叫端無法指定。現有檔案
   絕不會被覆寫——名稱衝突時會以 `2-name.ext` 落腳。
-- **告知客體的內容：** 瀏覽器頁面會在所要求的位置得到真正的置放事件
-  （`Input.dispatchDragEvent`）；桌面則在其剪貼簿上拿到這些檔案及其 URI，
-  因為沒有主機能在沒有客體內特權常駐程式的情況下，把 XDND 拖曳合成進
-  任意工具組。回覆會說明發生的是兩者中的哪一種。
-- **向外拖曳**僅限桌面，並在拖曳進行中讀取客體的 `XdndSelection`。若承載
-  內容與按下開始時客體早已持有的內容完全相同，就會被視為某次已完成拖曳
-  所留下的過期選取範圍，而不是新的選取範圍——X 沒有「拖曳結束了」這種
-  步驟。
-- **映像需求：** 桌面映像必須是協定 2 或更新版本（在剪貼簿支援推出之後
-  建置）。較舊的映像會回 404，應用程式會請你重建它，而不是回報機器壞了。
-- **稽核日誌記錄的是形狀，絕不是內容**：`clipboard_read`、
-  `clipboard_write`、`drop_files` 與 `read_file` 各列只帶有計數、大小與
-  路徑。剪貼簿正是憑證每次停留幾秒鐘的地方，而其中沒有任何內容會被寫
-  下來。
+- **告知客體的內容：** 瀏覽器頁面會在所要求的位置收到真正的置放事件；桌面則會在其剪貼簿上取得這些檔案及其 URI。回覆會說明發生的是兩者中的哪一種。
+- **拖出**僅限桌面，且在拖曳進行中時讀取客體的拖曳選取內容。
+- **稽核日誌記錄的是形狀，絕不是內容**：`clipboard_read`、`clipboard_write`、`drop_files` 與 `read_file` 各列只帶有計數、大小與路徑。
 
 ## 護欄、事件與儲存
 
-- 機台工具會宣告 **`enclosureControl`** 動作類別（使用類工具另會宣告
-  `networkEgress` 與 `processSpawn`；`mobile_use` 與 `ios_use` 也會宣告
-  `packageInstall`）。`rig_close` 宣告 `enclosureControl`；`rig_list`
-  不宣告任何類別。預設允許；唯讀模式會整批拒絕；各空間的自主性旋鈕可以
-  將它降級為先詢問。
+Rig 工具會宣告這些[動作類別](/zh-TW/手冊/概念/護欄/)。**操控 enclosure（rig）** （`enclosureControl`）預設為允許（**平衡**政策範本會先詢問），在唯讀模式中則拒絕；**在主機上執行指令**（`hostExecution`）預設會先詢問。
+
+| 工具 | 動作類別 |
+| --- | --- |
+| `computer_use`, `browser_use`, `rig_open` | `enclosureControl`, `networkEgress`, `processSpawn` |
+| `mobile_use`, `ios_use` | `enclosureControl`, `networkEgress`, `processSpawn`, `packageInstall` |
+| `app_use` | `enclosureControl`, `networkEgress`, `processSpawn`, `fileWriteOutsideWorktree`, `fileDelete` |
+| `rig_open_device` | `enclosureControl`, `networkEgress`, `processSpawn`, `hostExecution` |
+| `rig_exec` | `enclosureControl`, `processSpawn`, `packageInstall`, `networkEgress` |
+| `rig_ports` | `enclosureControl`, `networkEgress` |
+| `rig_park`, `rig_resume`, `rig_files`, `rig_record`, `rig_close` | `enclosureControl` |
+| `rig_list` | 無 |
+
 - 領域事件：`RigClosedEvent`（附其關閉原因）、
   `RigControlChanged`（接手／交還）、`RigReaped`（閒置、TTL 或記憶體
   驅逐，附帶操控中的代理）。開啟機台不是事件。
@@ -338,3 +266,10 @@ shell）。
   種子）。
 - 路由：即時畫面是空間或 PR 頁面上的一個分頁；
   `/settings/server/rigs` 是機台設定畫面。
+
+## 另請參閱
+
+- [Rig 與隔離環境](/zh-TW/手冊/概念/機台/)
+- [給代理一台用於測試的機器](/zh-TW/手冊/操作指南/使用機台/)
+- [從終端機轉送連接埠](/zh-TW/手冊/操作指南/vm-連接埠/)
+- [環境定義](/zh-TW/手冊/參考/環境/)

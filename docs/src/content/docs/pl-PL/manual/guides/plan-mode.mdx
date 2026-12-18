@@ -2,11 +2,8 @@
 title: Używaj trybu planu
 description: Przełącz rozmowę w tryb planu, uzyskaj typowany plan i zatwierdź go, aby ruszyła praca.
 slug: pl-PL/podrecznik/poradniki/tryb-planu
-sourceHash: 098a1780cc189fb2006674d2193e756335933f98
+sourceHash: 20f1adcc8aa45450ce55172eec6228d5c85ae68a
 ---
-
-Ten poradnik pokazuje, jak wydobyć z agenta ustrukturyzowany plan, zanim napisze
-on jakikolwiek kod.
 
 W trybie planu agent prowadzi badania tylko do odczytu, a jego jedynym rezultatem jest
 **typowany plan**: graf zależności kroków, który zatwierdzasz, a Control Center następnie
@@ -22,23 +19,7 @@ Każda z tych czynności przełącza tryb rozmowy, a zmiana jest utrwalana:
 - Wyślij `/plan`. Samo `/plan` tylko uzbraja tryb; `/plan <request>` uzbraja go
   i wysyła resztę jako Twoją wiadomość
 
-`/plan` nigdy nie jest wysyłane jako tekst — ustawia zapisany tryb, czyli to, co
-czytają powierzchnia narzędzi, preset guardrailów i prompt. Tryb obowiązuje więc w tej
-turze i w każdej kolejnej, dopóki go nie zmienisz z powrotem.
-
-Tryb jest przechowywany w rozmowie, więc ten sam agent może być w trybie planu tutaj,
-a w innej rozmowie tej samej przestrzeni w trybie agenta.
-
 ## Co tworzy agent
-
-1. Prowadzi badania tylko do odczytu — pamięć, indeks kodu, pliki
-2. Wywołuje `submit_plan` **raz**, z `goal` oraz `nodes`, z których każdy niesie
-   stały `key`, `title`, `description` i klucze węzłów, od których zależy
-   (`dependsOn`) — to właśnie pozwala niezależnej pracy biec równolegle
-3. Zatrzymuje się
-
-Narzędzie waliduje graf — zduplikowane klucze, wiszące zależności, cykle — i
-zwraca naruszenia do poprawienia przez agenta, zamiast przyjąć zepsuty plan.
 
 Plan pojawia się **w rozmowie** jako zwarty wiersz pokazujący cel, jego
 status i liczbę kroków. **Plan Studio** — graf zależności, inspektor węzłów
@@ -46,37 +27,11 @@ i szacunek kosztów — otwiera się jako karta obok rozmowy: naciśnij
 **Otwórz** na wierszu albo po prostu poczekaj, bo plan, który pojawi się w ciągu 30 sekund,
 gdy patrzysz na rozmowę, sam otwiera swoją kartę.
 
-:::note[Gwarancja tylko do odczytu jest strukturalna, ale tylko na wbudowanym harnessie]
-Własny harness Control Center buduje rejestr narzędzi agenta ze specyfikacji
-powierzchni trybu planu, więc po prostu nie ma tam żadnego narzędzia zapisu, edycji ani
-poleceń do wywołania — to ograniczenie nie jest instrukcją w prompcie, z której model
-mógłby się wyłgać.
+Uruchomienie, które kończy się bez wywołania `submit_plan`, publikuje w rozmowie widoczny wiersz "Ended without submitting a plan (no `submit_plan` call)." i oznacza uruchomienie jako takie, które nie dostarczyło swojego rezultatu. Status uruchomienia pozostaje _completed_, więc czytaj ten wiersz, a nie plakietkę statusu.
 
-Adapter Claude Code nie dostaje takiego filtrowania: tryb dociera do niego jako
-żądanie, które jego własny runner może, ale nie musi respektować, a Control Center widzi
-wyłącznie jego wywołania `mcp__*`. Plakietka egzekwowania obok listy rozwijanej trybów pojawia się
-dokładnie wtedy, gdy tak jest.
-:::
+## Popraw plan
 
-:::note[Agent może zadawać Ci pytania doprecyzowujące]
-Gdy żądanie jest niejednoznaczne, agent planu może się zatrzymać i zadać Ci maksymalnie trzy
-pytania blokujące narzędziem `ask_user`. Renderuje ono formularz w
-rozmowie — opcje albo dowolny tekst — a uruchomienie jest wstrzymane, dopóki nie odpowiesz.
-Narzędzie należy do poziomu odczytu, więc przetrwa powierzchnię tylko do odczytu trybu planu,
-i jest wyłączone z otoczki zatwierdzania (prośba o zatwierdzenie przed pytaniem domyślnie
-odmawia, gdy nie ma podłączonego zatwierdzającego, pozbawiając agenta samej możliwości
-zapytania).
-
-Potrzebuje przestrzeni, w której może się wyrenderować, więc jednorazowe wysłanie bez rozmowy
-go nie otrzymuje. Podanie z góry zakresu, docelowego repozytorium i kryteriów
-akceptacji w pierwszej wiadomości i tak jest szybsze niż dodatkowa runda pytań i odpowiedzi.
-:::
-
-Proza nie jest tu rezultatem. Uruchomienie, które kończy się bez wywołania `submit_plan`,
-publikuje w rozmowie widoczny wiersz "Ended without submitting a plan (no `submit_plan` call)."
-i oznacza uruchomienie jako takie, które nie dostarczyło swojego rezultatu. Status uruchomienia
-celowo pozostaje _completed_ — dzięki temu maszyny stanów potoków i zgłoszeń pozostają
-nietknięte — więc czytaj ten wiersz, a nie plakietkę statusu.
+Odpowiedz bezpośrednio pod planem, gdy czeka on na zatwierdzenie. Ta odpowiedź jest traktowana jako uwaga do planu, a agent, który go napisał, przesyła poprawioną wersję.
 
 ## Zatwierdź plan
 
@@ -86,33 +41,16 @@ wyłączone, dopóki graf ma błąd walidacji).
 
 Następnie:
 
-1. Control Center kompiluje plan do orkiestracji i materializuje go — czyli
-   zgłoszenia i uruchomienie. W tym kroku nie uczestniczy żaden model; jest deterministyczny
-2. Plan wykonuje się jako agent, który go napisał. To, czy włączyć kogoś jeszcze, jest
-   decyzją tego agenta w czasie uruchomienia — może on przez `delegate_task` przekazać krok
-   lepiej dopasowanemu członkowi zespołu, w granicach limitu głębokości delegowania obszaru roboczego
-3. Cel planu staje się **celem rozmowy**, a praca biegnie **w tej samej
-   rozmowie**: każdy krok publikuje to, o co poproszono agenta, i strumieniuje z powrotem jego
-   turę, więc śledzisz ją (i możesz zatrzymać turę) tam, gdzie już jesteś
-4. Wiersz celu w panelu bocznym **Ogólne** rozmowy (w sekcji Zadania) niesie
-   postęp uruchomienia jako `settled/total` oraz jego przycisk zatrzymania; Plan Studio pokazuje
-   stan poszczególnych węzłów na grafie i również tam pozwala anulować
+1. Cel planu staje się **celem rozmowy**, a praca biegnie **w tej samej rozmowie**: każdy krok publikuje to, o co poproszono agenta, i strumieniuje z powrotem jego turę, więc śledzisz ją (i możesz zatrzymać turę) tam, gdzie już jesteś
+2. Wiersz celu w panelu bocznym **Ogólne** rozmowy (w sekcji Zadania) niesie postęp uruchomienia jako `settled/total` oraz jego przycisk zatrzymania; Plan Studio pokazuje stan poszczególnych węzłów na grafie i również tam pozwala anulować
 
-## Pracuj dalej bez zatwierdzania
+Zatwierdzenie przełącza też rozmowę z powrotem w tryb agenta.
 
-Jeśli wolisz zostać w tej rozmowie, zamiast zatwierdzać plan, agent może
-wywołać `exit_plan_mode`. To jedyne sankcjonowane wyjście: otwiera trwałe
-żądanie zatwierdzenia powiązane z rozmową i zwraca `pending` — rozmowa
-pozostaje w trybie planu, a agent nie może działać. Gdy żądanie zostanie
-zatwierdzone, następne wywołanie `exit_plan_mode` przez agenta przełącza rozmowę z trybu planu
-na tryb agenta i odblokowuje jego narzędzia mutujące. Odrzucenie pozwala mu otworzyć nowe
-żądanie wobec zmienionego planu.
+## Wyjdź z trybu planu bez planu
 
-Aby opuścić tryb planu, przełącz listę rozwijaną w polu tworzenia wiadomości (albo Shift+Tab) lub zatwierdź przesłany plan. `exit_plan_mode` otwiera trwałe zatwierdzenie, które uruchomienie agenta rozstrzyga narzędziem MCP `decide_approval`. Nakładka guardrailów dla zablokowanych wywołań narzędzi to inna, trzymana w pamięci kolejka i nie przenosi żądań wyjścia z trybu planu.
+Przełącz listę rozwijaną pola wiadomości z powrotem na **Agent** albo naciśnij Shift+Tab.
 
-## Tryb planu w kroku potoku
-
-Węzeł potoku `messaging.createSpace` odczytuje tryb rozmowy z **extra** `mode` konfiguracji węzła — `extras['mode']: 'plan'`. Klucz wymaga dokładnego dopasowania: każda inna pisownia, w tym `conversationMode` lub `dispatchMode`, jest po cichu ignorowana, a pokój otrzymuje domyślną wartość treści, czyli tryb **przeglądu**, a nie czatu. Ten tryb dotyczy stałej rozmowy pokoju oraz każdej rozmowy, którą krok uruchomienia otwiera w tym pokoju, chyba że krok podaje własny tryb tym samym kluczem `extras['mode']`. Lista **Tryb wysyłania** w edytorze konfiguracji węzła (`allParallel` / `manager`) dotyczy węzłów wysyłania zespołu. Tryb rozmowy ustaw przez `extras['mode']` w szablonie, który otwiera przestrzeń, w kroku, który otwiera rozmowę, albo w konfiguracji tego węzła przez API.
+Aby uruchomić krok potoku w trybie planu, ustaw `extras['mode']` na `plan` w węźle; zobacz [Kroki potoku](/pl-PL/podrecznik/dokumentacja-referencyjna/kroki-potoku/).
 
 ## Powiązane poradniki
 

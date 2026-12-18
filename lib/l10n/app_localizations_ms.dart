@@ -659,47 +659,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get guardrailProbeSource => 'Sumber:';
 
   @override
-  String get guardrailAdapterMatrix => 'Di mana peraturan dikuatkuasakan';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      'Rujukan jujur: di mana setiap kesan sebenarnya ditangkap, mengikut pelari ejen. Ini mendokumentasikan realiti, bukan jaminan — kesan yang pelari lakukan di luar jalur tidak dapat dipintas.';
-
-  @override
-  String get guardrailEffectColumn => 'Kesan';
-
-  @override
   String get guardrailAdapterHarness => 'Harness terbina';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => 'Lantai kotak pasir';
-
-  @override
-  String get guardrailEnforcementPolicyGate => 'Pintu polisi';
-
-  @override
-  String get guardrailEnforcementSandbox => 'Kotak pasir sahaja';
-
-  @override
-  String get guardrailEnforcementNone => 'Tidak boleh dikuatkuasakan';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp =>
-      'Keputusan kebenaran diperiksa sebelum kesan dijalankan dan boleh menyekatnya.';
-
-  @override
-  String get guardrailEnforcementSandboxHelp =>
-      'Hanya kotak pasir yang menyekatnya; peraturan kebenaran tidak dirujuk.';
-
-  @override
-  String get guardrailEnforcementNoneHelp =>
-      'Keputusan ini nasihat sahaja — ia tidak dapat dipintas di sini.';
 
   @override
   String get obsStatCost => 'kos';
@@ -1818,8 +1781,8 @@ class AppLocalizationsMs extends AppLocalizations {
   String get deletePipelineRun => 'Padam larian pipeline';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return 'Padam larian \"$template\" ini? Ini tidak boleh dibuat asal.';
+  String deletePipelineRunConfirm(String pipeline) {
+    return 'Padam larian \"$pipeline\" ini? Ini tidak boleh dibuat asal.';
   }
 
   @override
@@ -1863,9 +1826,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return '$count simbol diindeks';
   }
-
-  @override
-  String get nodeConfigAdvanced => 'Lanjutan';
 
   @override
   String get nodeConfigReducer => 'Pengurang';
@@ -2041,9 +2001,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => 'pipeline';
-
-  @override
-  String get activityTargetTemplate => 'templat';
 
   @override
   String get activityTargetProvider => 'penyedia';
@@ -4285,6 +4242,14 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return 'Benang anda dalam $location pada pull request $pullRequest telah diselesaikan.';
+  }
+
+  @override
   String get notificationGroupAgents => 'Ejen';
 
   @override
@@ -4419,9 +4384,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => 'Buka dalam';
-
-  @override
-  String get prMenuEditors => 'Editor';
 
   @override
   String get prMenuCopyPrompt => 'Sebagai prompt';
@@ -5555,19 +5517,22 @@ class AppLocalizationsMs extends AppLocalizations {
   String get notificationSoundChime => 'Chime';
 
   @override
-  String get notificationSoundPop => 'Pop';
+  String get notificationSoundSoftPing => 'Ping lembut';
 
   @override
   String get notificationSoundDing => 'Ding';
 
   @override
-  String get notificationSoundWhoosh => 'Whoosh';
+  String get notificationSoundBell => 'Loceng';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros (lembut)';
+  String get notificationSoundDeskBell => 'Loceng meja';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros (kuat)';
+  String get notificationSoundMessageLanded => 'Mesej diterima';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5846,17 +5811,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Dayakan pipeline dan hidupkan larian manual dalam editornya untuk melancarkannya di sini.';
 
   @override
-  String get pipelineRunManageTemplates => 'Urus pipeline';
-
-  @override
-  String get pipelineRunSettingsTitle => 'Larian manual';
-
-  @override
-  String get pipelineRunSettingsAllow => 'Benarkan larian manual';
-
-  @override
-  String get pipelineRunSettingsAllowHelp =>
-      'Tunjukkan pipeline ini pada halaman larian supaya ia boleh dimulakan secara manual.';
+  String get pipelineRunManagePipelines => 'Urus pipeline';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => 'Keserentakan';
@@ -5931,10 +5886,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get pipelineInputTypeSelect => 'Pilih';
 
   @override
-  String get pipelinesEmpty => 'Belum ada larian pipeline';
+  String get pipelineRunsEmpty => 'Belum ada larian pipeline';
 
   @override
-  String get pipelinesEmptyHint =>
+  String get pipelineRunsEmptyHint =>
       'Klik \'Jalankan pipeline\' untuk memulakan satu.';
 
   @override
@@ -6243,35 +6198,56 @@ class AppLocalizationsMs extends AppLocalizations {
   String get teamHasLeaderTooltip => 'Ada ketua';
 
   @override
-  String get pipelineTemplatesNav => 'Templat pipeline';
+  String get pipelinesNav => 'Pipeline';
 
   @override
-  String get pipelineTemplatesTitle => 'Templat pipeline';
+  String get pipelinesTitle => 'Pipeline';
 
   @override
-  String get pipelineTemplatesSubtitle =>
+  String get pipelinesSubtitle =>
       'Editor seret-dan-lepas untuk pipeline yang mengorkestra ejen anda.';
 
   @override
-  String get pipelineTemplatesNew => 'Templat baharu';
+  String get pipelinesNew => 'Pipeline baharu';
 
   @override
-  String get pipelineTemplatesEmpty =>
-      'Belum ada templat pipeline. Cipta satu untuk bermula.';
+  String get pipelinesEmpty => 'Belum ada pipeline. Cipta satu untuk bermula.';
 
   @override
-  String get pipelineTemplateBuiltInBadge => 'Terbina';
+  String get pipelineBuiltInBadge => 'Terbina';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => 'Padam templat?';
+  String get pipelineDuplicate => 'Duplikasi';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return 'Padam templat pipeline $name? Ini tidak boleh dibuat asal.';
+  String pipelineCopyName(String name) {
+    return '$name (salinan)';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle =>
+  String get pipelineMoreActions => 'Tindakan lanjut';
+
+  @override
+  String get pipelineReadOnlyNotice =>
+      'Pipeline terbina hanya boleh dibaca. Duplikasikan yang ini untuk membuat perubahan.';
+
+  @override
+  String get pipelineAlwaysOn =>
+      'Sentiasa aktif. Ciri lain bergantung pada pipeline ini.';
+
+  @override
+  String get pipelineTriggerLabel => 'Pencetus';
+
+  @override
+  String get pipelineDeleteConfirmTitle => 'Padam pipeline?';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return 'Padam pipeline $name? Ini tidak boleh dibuat asal.';
+  }
+
+  @override
+  String get pipelineEditorSubtitle =>
       'Seret jenis nod dari bar sisi ke kanvas, kemudian sambungkannya.';
 
   @override
@@ -6325,10 +6301,122 @@ class AppLocalizationsMs extends AppLocalizations {
   String get nodeConfigTitle => 'Konfigurasi nod';
 
   @override
-  String get nodeConfigKind => 'Jenis';
+  String get nodeConfigLabel => 'Label';
 
   @override
-  String get nodeConfigLabel => 'Label';
+  String get nodeSectionSubPipeline => 'Sub-pipeline';
+
+  @override
+  String get nodeConfigCallPipeline => 'Pipeline untuk dijalankan';
+
+  @override
+  String get nodeConfigCallPipelineHint => 'Pilih pipeline…';
+
+  @override
+  String get nodeConfigCallPipelineMissing =>
+      'Langkah ini memerlukan pipeline untuk dijalankan.';
+
+  @override
+  String get nodeConfigCallNoPipeline => 'Tiada pipeline dipilih';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      'Nilai permulaan yang dihantar kepada pipeline yang dipanggil. Tulis nilai, atau pemegang tempat dalam kurungan berganda untuk menghantar nilai daripada larian ini. Pemegang tempat sahaja menghantar nilai tanpa perubahan, jadi senarai kekal sebagai senarai. Nilai ini mengatasi kunci input dengan nama yang sama.';
+
+  @override
+  String get nodeConfigCallInputName => 'Nama input';
+
+  @override
+  String get nodeConfigCallInputValue => 'Nilai';
+
+  @override
+  String get nodeSectionTask => 'Ejen dan prompt';
+
+  @override
+  String get nodeSectionGoal => 'Bajet dan kontrak';
+
+  @override
+  String get nodeSectionData => 'Input dan output';
+
+  @override
+  String get nodeSectionFlow => 'Bila ia dijalankan';
+
+  @override
+  String get nodeSectionFailure => 'Tamat masa dan percubaan semula';
+
+  @override
+  String get nodeSectionOutputRules => 'Peraturan output';
+
+  @override
+  String get nodeSectionRetention => 'Pengekalan';
+
+  @override
+  String get nodeSectionFilter => 'Penapis';
+
+  @override
+  String get triggerSectionTiming => 'Masa';
+
+  @override
+  String get triggerSectionEndpoint => 'Endpoint';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '$count ditetapkan';
+  }
+
+  @override
+  String get nodeConfigStartWhen => 'Mula apabila';
+
+  @override
+  String get nodeConfigStartWhenAny => 'Mana-mana langkah masuk tamat';
+
+  @override
+  String get nodeConfigStartWhenAll => 'Semua langkah masuk telah tamat';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return 'Dibuka oleh $node';
+  }
+
+  @override
+  String get nodeConfigRoomHint => 'Pilih ruang…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      'Tempat ejen nod ini bekerja: ruang yang dibuka oleh nod Open conversation untuk larian, atau ruang sedia ada.';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      'Nod ini memerlukan ruang. Tambah nod Open conversation sebelum nod ini, atau pilih ruang sedia ada.';
+
+  @override
+  String get nodeSectionNotification => 'Pemberitahuan';
+
+  @override
+  String get nodeConfigNotifyTitle => 'Tajuk';
+
+  @override
+  String get nodeConfigNotifyTitleHint => 'Pipeline selesai';
+
+  @override
+  String get nodeConfigNotifyMessage => 'Mesej';
+
+  @override
+  String get nodeSectionLoop => 'Gelung';
+
+  @override
+  String get nodeConfigLoopList => 'Senarai untuk digelung';
+
+  @override
+  String get nodeConfigLoopListHelp =>
+      'Kunci keadaan yang memegang senarai. Nod menjalankan ejennya sekali bagi setiap item.';
+
+  @override
+  String get nodeConfigLoopItem => 'Nama item';
+
+  @override
+  String get nodeConfigLoopItemHelp =>
+      'Nama bagi setiap item dalam prompt, sebagai pemegang tempat kurungan berganda. Biarkan kosong untuk guna item.';
 
   @override
   String get nodeConfigAgent => 'Ejen';
@@ -6400,6 +6488,93 @@ class AppLocalizationsMs extends AppLocalizations {
   String get nodeConfigOutputKey => 'Kunci output';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return 'Langkah kemudian membacanya sebagai $reference.';
+  }
+
+  @override
+  String get variableInsert => 'Masukkan pembolehubah';
+
+  @override
+  String get variableNoMatch => 'Tiada pembolehubah yang sepadan';
+
+  @override
+  String get variableSourceStep => 'Output langkah';
+
+  @override
+  String get variableSourceInput => 'Input larian';
+
+  @override
+  String get variableSourceTrigger => 'Pencetus';
+
+  @override
+  String get variableSourceRun => 'Setiap larian';
+
+  @override
+  String get variableSourceLoop => 'Gelung ini';
+
+  @override
+  String variableFromStep(String step) {
+    return 'Ditulis oleh langkah $step';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return 'Dihantar oleh pencetus $trigger';
+  }
+
+  @override
+  String get variableFromTriggerAny => 'Dihantar oleh pencetus';
+
+  @override
+  String variableFromInput(String input) {
+    return 'Input larian $input, diisi untuk larian manual';
+  }
+
+  @override
+  String get variableFromRun => 'Ditetapkan untuk setiap larian';
+
+  @override
+  String get variableFromLoop => 'Item yang sedang diproses oleh gelung ini';
+
+  @override
+  String get variableMayBeMissing =>
+      'Tidak setiap larian mempunyainya. Dibaca sebagai kosong jika tiada.';
+
+  @override
+  String get variableUnknown =>
+      'Tiada apa-apa sebelum langkah ini yang menyediakannya. Dibaca sebagai kosong.';
+
+  @override
+  String get variableUnverified =>
+      'Tidak disenaraikan untuk langkah ini. Dibaca sebagai kosong melainkan pencetus menghantarnya.';
+
+  @override
+  String variableNotUpstream(String step) {
+    return 'Langkah $step menulisnya, tetapi tidak dijalankan sebelum ini. Sambungkan langkah itu sebagai langkah hulu.';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return 'Tidak tersedia di sini: $names';
+  }
+
+  @override
+  String get variableTypeText => 'Teks';
+
+  @override
+  String get variableTypeNumber => 'Nombor';
+
+  @override
+  String get variableTypeBoolean => 'Benar atau palsu';
+
+  @override
+  String get variableTypeList => 'Senarai';
+
+  @override
+  String get variableTypeObject => 'Objek';
+
+  @override
   String get nodeConfigPrompt => 'Templat prompt';
 
   @override
@@ -6412,9 +6587,6 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       'Berjalan dengan bash -c dalam kotak pasir sistem pengendalian. GH_TOKEN dan GITHUB_TOKEN memegang token baca sahaja untuk repositori yang dipautkan. Pemegang tempat diletakkan dalam tanda petik dan diganti sebelum pelaksanaan.';
-
-  @override
-  String get nodeConfigRouteKeys => 'Kunci laluan';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6509,9 +6681,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get syncHealthTitle => 'Kesihatan segerak';
-
-  @override
-  String get syncHealthNoConfigs => 'Belum ada sambungan segerak';
 
   @override
   String get syncHealthNeverSynced => 'Tidak pernah disegerakkan';
@@ -7228,6 +7397,43 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => 'Seseorang';
+
+  @override
+  String get prHiddenCommentAbuse =>
+      'Komen ini telah ditandai sebagai salah laku.';
+
+  @override
+  String get prHiddenCommentOffTopic =>
+      'Komen ini telah ditandai sebagai tidak berkaitan.';
+
+  @override
+  String get prHiddenCommentOutdated =>
+      'Komen ini telah ditandai sebagai usang.';
+
+  @override
+  String get prHiddenCommentResolved =>
+      'Komen ini telah ditandai sebagai diselesaikan.';
+
+  @override
+  String get prHiddenCommentDuplicate =>
+      'Komen ini telah ditandai sebagai pendua.';
+
+  @override
+  String get prHiddenCommentSpam => 'Komen ini telah ditandai sebagai spam.';
+
+  @override
+  String get prHiddenCommentLowQuality =>
+      'Komen ini telah ditandai sebagai kualiti rendah.';
+
+  @override
+  String get prHiddenCommentOther =>
+      'Komen ini telah ditandai sebagai tersembunyi.';
+
+  @override
+  String get prHiddenCommentShow => 'Tunjukkan komen';
+
+  @override
+  String get prHiddenCommentHide => 'Sembunyikan komen';
 
   @override
   String updatedAgo(String age) {
@@ -13555,9 +13761,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Skop yang lebih sempit menang atas yang lebih luas. Peraturan yang ditetapkan di sini digunakan di atas apa yang diwarisi.';
 
   @override
-  String get guardrailSetHere => 'Tetapkan di sini';
-
-  @override
   String get guardrailClearAllHere => 'Kosongkan semua';
 
   @override
@@ -13727,9 +13930,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => 'Memori residen';
-
-  @override
-  String get installedLabel => 'Dipasang';
 
   @override
   String get notInstalledLabel => 'Tidak dipasang';
@@ -14732,7 +14932,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get backupScheduledExplainer =>
-      'Salinan yang disimpan oleh pipeline sandaran setiap ruang kerja. Tetapkan jadual dan tempoh simpanan dalam templat pipeline.';
+      'Salinan yang disimpan oleh pipeline sandaran setiap ruang kerja. Tetapkan jadual dan tempoh simpanan dalam pipeline itu.';
 
   @override
   String get backupScheduledNone => 'Belum ada sandaran';
@@ -15183,13 +15383,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return 'Tidak dapat memulakan pembetulan konflik: $error';
   }
-
-  @override
-  String get settingsLinks => 'Pautan';
-
-  @override
-  String get linksSettingsDescription =>
-      'Pilih tempat pautan dari luar Control Center dibuka, contohnya pull request yang dibuka dari GitHub.';
 
   @override
   String get repoLinkRememberedTitle => 'Ruang kerja yang diingati';
@@ -16630,6 +16823,25 @@ class AppLocalizationsMs extends AppLocalizations {
   String get guardrailClassHostExecution => 'Jalankan arahan pada hos';
 
   @override
+  String get guardrailClassControlPlaneWrite =>
+      'Tukar ruang, perbualan dan larian';
+
+  @override
+  String get guardrailClassControlPlaneDelete =>
+      'Padam ruang, pipeline dan larian';
+
+  @override
+  String get guardrailClassAutomationChange =>
+      'Ubah pipeline, pencetus dan jadual';
+
+  @override
+  String get guardrailClassRunStart =>
+      'Mula larian dalam ruang dan pipeline lain';
+
+  @override
+  String get guardrailAlwaysAsks => 'Sentiasa bertanya kepada seseorang';
+
+  @override
   String get environmentUrls => 'URL';
 
   @override
@@ -17246,18 +17458,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get connectFactMode => 'Aplikasi log masuk';
-
-  @override
-  String get connectFactHealth => 'Status';
-
-  @override
-  String get connectFactEpoch => 'Versi konfigurasi';
-
-  @override
-  String get connectHealthOff => 'Tidak digunakan';
-
-  @override
-  String get connectHealthOk => 'Berfungsi';
 
   @override
   String get connectHealthDown => 'Tidak berfungsi';
@@ -19360,19 +19560,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Ejen boleh menulis skrip pendek yang memanggil alatnya, bukannya memanggilnya satu demi satu.';
 
   @override
-  String get codeModeStatusLabel => 'Status';
-
-  @override
-  String get codeModeFactAvailability => 'Pada pelayan ini';
-
-  @override
-  String get codeModeAvailable => 'Tersedia';
-
-  @override
   String get codeModeUnavailable => 'Tidak tersedia';
-
-  @override
-  String get codeModeFactRunner => 'Pelari';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -22972,13 +23160,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get reviewFindingReply => 'Balas';
 
   @override
-  String get settingsUserGeneral => 'Umum';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      'Suapan berita anda dan tempat pautan dari luar Control Center dibuka.';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -23119,4 +23300,309 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get settingsSearchClear => 'Kosongkan carian';
+
+  @override
+  String get scmMenuPull => 'Pull';
+
+  @override
+  String get scmMenuPush => 'Push';
+
+  @override
+  String get scmMenuFetch => 'Fetch';
+
+  @override
+  String get scmMenuCommitStaged => 'Commit yang disediakan';
+
+  @override
+  String get scmMenuCommitAll => 'Commit semua';
+
+  @override
+  String get scmMenuUndoLastCommit => 'Buat asal commit terakhir';
+
+  @override
+  String get scmMenuAmend => 'Pinda';
+
+  @override
+  String get scmMenuAmendStaged => 'Pinda dengan perubahan yang disediakan';
+
+  @override
+  String get scmMenuAmendAll => 'Pinda dengan semua perubahan';
+
+  @override
+  String get scmMenuCopyPatch => 'Salin sebagai patch';
+
+  @override
+  String get scmMenuPullPush => 'Pull, push';
+
+  @override
+  String get scmMenuSync => 'Segerak';
+
+  @override
+  String get scmMenuPullRebase => 'Pull (rebase)';
+
+  @override
+  String get scmMenuFetchPrune => 'Fetch (prune)';
+
+  @override
+  String get scmMenuBranch => 'Cawangan';
+
+  @override
+  String get scmMenuMerge => 'Gabung…';
+
+  @override
+  String get scmMenuRebase => 'Rebase…';
+
+  @override
+  String get scmMenuCreate => 'Cipta…';
+
+  @override
+  String get scmMenuRename => 'Namakan semula…';
+
+  @override
+  String get scmMenuDelete => 'Padam…';
+
+  @override
+  String get scmMenuDeleteRemote => 'Padam jauh…';
+
+  @override
+  String get scmMenuStash => 'Stash';
+
+  @override
+  String get scmMenuStashUntracked => 'Stash (termasuk yang tidak dijejak)';
+
+  @override
+  String get scmMenuStashStaged => 'Stash yang disediakan';
+
+  @override
+  String get scmMenuStashApplyLatest => 'Guna yang terkini';
+
+  @override
+  String get scmMenuStashApply => 'Guna…';
+
+  @override
+  String get scmMenuStashPopLatest => 'Pop yang terkini';
+
+  @override
+  String get scmMenuStashPop => 'Pop…';
+
+  @override
+  String get scmMenuStashDrop => 'Buang…';
+
+  @override
+  String get scmMenuStashDropAll => 'Buang semua…';
+
+  @override
+  String get scmPickMergeBranch => 'Pilih cawangan untuk digabungkan';
+
+  @override
+  String get scmPickRebaseBranch => 'Pilih cawangan untuk di-rebase ke atasnya';
+
+  @override
+  String get scmRenameBranchTitle => 'Namakan semula cawangan';
+
+  @override
+  String get scmPickDeleteBranch => 'Pilih cawangan untuk dipadam';
+
+  @override
+  String get scmPickDeleteRemoteBranch => 'Pilih cawangan jauh untuk dipadam';
+
+  @override
+  String get scmCreateTagTitle => 'Cipta tag';
+
+  @override
+  String get scmTagName => 'Nama tag';
+
+  @override
+  String get scmTagMessage => 'Mesej (pilihan)';
+
+  @override
+  String get scmPickDeleteTag => 'Pilih tag untuk dipadam';
+
+  @override
+  String get scmPickDeleteRemoteTag => 'Pilih tag untuk dipadam pada jauh';
+
+  @override
+  String get scmPickStashApply => 'Pilih stash untuk diguna';
+
+  @override
+  String get scmPickStashPop => 'Pilih stash untuk di-pop';
+
+  @override
+  String get scmPickStashDrop => 'Pilih stash untuk dibuang';
+
+  @override
+  String get scmNoStashes => 'Tiada stash';
+
+  @override
+  String get scmNothingToPick => 'Tiada pilihan';
+
+  @override
+  String get scmDeleteUnmergedTitle => 'Padam cawangan yang belum digabungkan?';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return '⁨$branch⁩ mempunyai commit yang tiada di cawangan lain. Memadamnya akan kehilangan commit tersebut.';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => 'Padam cawangan pada jauh?';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩ dibuang daripada jauh untuk semua orang.';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => 'Padam tag pada jauh?';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩ dibuang daripada jauh untuk semua orang.';
+  }
+
+  @override
+  String get scmDropStashTitle => 'Buang stash?';
+
+  @override
+  String get scmDropStashBody => 'Perubahan dalam stash ini akan hilang.';
+
+  @override
+  String get scmDropAllStashesTitle => 'Buang semua stash?';
+
+  @override
+  String get scmDropAllStashesBody =>
+      'Perubahan dalam setiap stash bagi checkout ini akan hilang.';
+
+  @override
+  String get scmDrop => 'Buang';
+
+  @override
+  String get scmPulled => 'Di-pull';
+
+  @override
+  String get scmUpToDate => 'Sudah terkini';
+
+  @override
+  String get scmPullFailed => 'Pull gagal';
+
+  @override
+  String get scmFetched => 'Di-fetch';
+
+  @override
+  String get scmCommitUndone => 'Commit terakhir dibatalkan';
+
+  @override
+  String scmMerged(String ref) {
+    return 'Digabungkan ⁨$ref⁩';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return 'Di-rebase ke ⁨$ref⁩';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return 'Dinamakan semula kepada ⁨$branch⁩';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return 'Dipadam ⁨$branch⁩';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return 'Dipadam ⁨$branch⁩ pada jauh';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return 'Tag ⁨$tag⁩ dicipta';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return 'Tag ⁨$tag⁩ dipadam';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return 'Tag ⁨$tag⁩ dipadam pada jauh';
+  }
+
+  @override
+  String get scmStashed => 'Di-stash';
+
+  @override
+  String get scmStashApplied => 'Stash digunakan';
+
+  @override
+  String get scmStashDropped => 'Stash dibuang';
+
+  @override
+  String get scmStashesDropped => 'Semua stash dibuang';
+
+  @override
+  String get scmStashConflict =>
+      'Digunakan dengan konflik. Selesaikan dalam fail. Stash dikekalkan.';
+
+  @override
+  String get scmCommitMessageNeeded => 'Masukkan mesej commit dahulu';
+
+  @override
+  String get scmNoPatch => 'Tiada perubahan untuk disalin';
+
+  @override
+  String get scmActionFailed => 'Git tidak dapat melakukan itu';
+
+  @override
+  String get scmRefusalNoWorktree =>
+      'Ruang ini tidak mempunyai checkout repositori';
+
+  @override
+  String get scmRefusalDetached => 'Checkout cawangan dahulu';
+
+  @override
+  String get scmRefusalInvalidName => 'Nama itu tidak sah';
+
+  @override
+  String get scmRefusalUnknownRef => 'Ia tidak wujud lagi';
+
+  @override
+  String get scmRefusalExists => 'Nama itu sudah digunakan';
+
+  @override
+  String get scmRefusalDirty => 'Commit atau buang perubahan dahulu';
+
+  @override
+  String get scmRefusalConflict =>
+      'Ia akan berkonflik, jadi tiada apa yang diubah';
+
+  @override
+  String get scmRefusalNothingToUndo => 'Tiada commit sebelumnya untuk kembali';
+
+  @override
+  String get scmRefusalCurrentBranch => 'Tukar ke cawangan lain dahulu';
+
+  @override
+  String get scmRefusalNotMerged =>
+      'Cawangan mempunyai commit yang belum digabungkan';
+
+  @override
+  String get scmRefusalDefaultBranch =>
+      'Cawangan lalai tidak boleh dipadam di sini';
+
+  @override
+  String get scmRefusalStackLayer =>
+      'Cawangan ini sebahagian daripada timbunan';
+
+  @override
+  String get scmRefusalNothingToStash => 'Tiada perubahan untuk di-stash';
+
+  @override
+  String get scmRefusalSharedStash => 'Stash tidak tersedia dalam checkout ini';
+
+  @override
+  String get scmRefusalTooLarge => 'Perubahan terlalu besar untuk disalin';
 }

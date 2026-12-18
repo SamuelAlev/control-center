@@ -97,7 +97,7 @@ class SettingsNavItem {
   final String Function(String workspaceId) route;
 
   /// When true the item stays selected on `<route>/…` children (e.g. the
-  /// pipeline-template editor).
+  /// pipeline editor).
   final bool matchesSubroutes;
 
   /// Route patterns of the records this page opens. Each shares the page's
@@ -182,8 +182,8 @@ class SettingsNavGroup {
 ///
 /// A subject too small for a page of its own shares one with its neighbours
 /// in the same scope and is listed in that page's
-/// [SettingsNavItem.sections]: the newsfeed and links on You → General;
-/// diagnostics, backups and the build on Server → Maintenance.
+/// [SettingsNavItem.sections]: diagnostics, backups and the build on
+/// Server → Maintenance.
 ///
 /// The first item is where Settings opens (`settingsLandingRoute`).
 const List<SettingsNavGroup> kSettingsNav = [
@@ -245,25 +245,11 @@ const List<SettingsNavGroup> kSettingsNav = [
         label: _devicesLabel,
         route: settingsRemoteControlRoute,
       ),
-      // What does not belong to a page of its own: the reader's feeds and
-      // where links from outside the app open.
       SettingsNavItem(
-        id: 'you.general',
-        icon: AppIcons.slidersHorizontal,
-        label: _userGeneralLabel,
-        route: settingsGeneralRoute,
-        sections: [
-          SettingsNavSection(
-            id: 'newsfeed',
-            icon: AppIcons.newspaper,
-            label: _newsfeedLabel,
-          ),
-          SettingsNavSection(
-            id: 'links',
-            icon: AppIcons.link,
-            label: _linksLabel,
-          ),
-        ],
+        id: 'you.newsfeed',
+        icon: AppIcons.newspaper,
+        label: _newsfeedLabel,
+        route: settingsNewsfeedRoute,
       ),
       // Last: the one page whose contents are expected to come and go.
       SettingsNavItem(
@@ -513,9 +499,7 @@ String _audioSettingsLabel(AppLocalizations l) => l.settingsAudio;
 String _desktopAppLabel(AppLocalizations l) => l.navDesktopApp;
 String _devicesLabel(AppLocalizations l) => l.settingsYourDevices;
 String _newsfeedLabel(AppLocalizations l) => l.newsfeedLabel;
-String _linksLabel(AppLocalizations l) => l.settingsLinks;
 String _linkedAccountsLabel(AppLocalizations l) => l.linkedAccountsTitle;
-String _userGeneralLabel(AppLocalizations l) => l.settingsUserGeneral;
 String _labsLabel(AppLocalizations l) => l.settingsLabs;
 
 String _generalLabel(AppLocalizations l) => l.settingsWorkspaceGeneral;
@@ -531,7 +515,7 @@ String _memoryLabel(AppLocalizations l) => l.navMemory;
 String _permissionsLabel(AppLocalizations l) => l.agentPermissions;
 String _codeModeLabel(AppLocalizations l) => l.codeModeTitle;
 String _schedulesLabel(AppLocalizations l) => l.dispatchSettingsTitle;
-String _pipelinesLabel(AppLocalizations l) => l.pipelineTemplatesNav;
+String _pipelinesLabel(AppLocalizations l) => l.pipelinesNav;
 
 String _connectionLabel(AppLocalizations l) => l.settingsServerConnection;
 String _ssoLabel(AppLocalizations l) => l.settingsServerSso;

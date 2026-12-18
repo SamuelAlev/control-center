@@ -1070,6 +1070,7 @@ class _PrDetailBodyState extends ConsumerState<_PrDetailBody> {
       case PrTabKinds.reviewArtifact:
         return PrReviewArtifactTab(
           pr: widget.pr,
+          prRef: widget.prRef,
           onFixConversation: _showFixConversation,
         );
       default:
@@ -1101,11 +1102,14 @@ class _PrDetailBodyState extends ConsumerState<_PrDetailBody> {
         orElse: () => const <RigBrowserEngine>{},
       );
 
+  /// The rig surfaces the connected server can boot right now. A backend that
+  /// still needs setup names its surfaces too, and those are left out.
   Set<String> get _serverRigSurfaces => ref
       .read(rigCapabilitiesProvider)
       .maybeWhen(
         data: (backends) => {
-          for (final backend in backends) ...backend.surfaces,
+          for (final backend in backends)
+            if (backend.available) ...backend.surfaces,
         },
         orElse: () => const <String>{},
       );
@@ -1118,6 +1122,14 @@ class _PrDetailBodyState extends ConsumerState<_PrDetailBody> {
         data: (backends) => backends.any((b) => b.available && b.terminals),
         orElse: () => false,
       );
+
+  /// Whether the `[+]` menu has any machine row to show under its heading.
+  bool get _serverOffersMachines =>
+      _serverHostsVmTerminals ||
+      RigTabSurfaces.targets(
+        _serverBrowserEngines,
+        readySurfaces: _serverRigSurfaces,
+      ).isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -1363,14 +1375,18 @@ class _PrDetailBodyState extends ConsumerState<_PrDetailBody> {
                           );
                         },
                       ),
-                      const CcMenuItem.divider(),
                       // The heading is what lets every row under it drop the
                       // "(VM)" its label used to carry. It also puts the in-app
                       // webview ("Web browser", above) and a browser rig in
                       // visibly different groups, which is the confusion the
                       // suffix existed to prevent — structurally now, not by
                       // making the reader parse to the end of each line.
-                      CcMenuItem.section(l10n.ideMenuSectionMachines),
+                      // Only when a machine is set up: a heading over no rows
+                      // organizes nothing.
+                      if (_serverOffersMachines) ...[
+                        const CcMenuItem.divider(),
+                        CcMenuItem.section(l10n.ideMenuSectionMachines),
+                      ],
                       // A shell inside the PR conversation's enclosed VM. Only
                       // when the server can actually host one — otherwise the
                       // entry is a button whose sole outcome is a delayed error.
@@ -1398,7 +1414,7 @@ class _PrDetailBodyState extends ConsumerState<_PrDetailBody> {
                       // for.
                       for (final target in RigTabSurfaces.targets(
                         _serverBrowserEngines,
-                        advertisedSurfaces: _serverRigSurfaces,
+                        readySurfaces: _serverRigSurfaces,
                       ))
                         CcMenuItem(
                           label: RigTabSurfaces.menuLabelFor(l10n, target),

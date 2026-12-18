@@ -1,100 +1,40 @@
 ---
 title: Configurează trigger-ele pipeline-urilor
-description: Leagă un șablon ca să pornească la un eveniment de domeniu, după un program sau la un webhook de intrare — din biblioteca de noduri și din inspectorul trigger-ului selectat.
+description: Configurează un pipeline să pornească la un eveniment de domeniu, la un program sau la un webhook de intrare, din biblioteca de noduri și din inspectorul declanșatorului selectat.
 slug: ro-RO/manual/ghiduri-practice/triggere-pipeline
-sourceHash: b97903070a8b7975609ae2c287cdc71b20b39db6
+sourceHash: bdc2880e936e24b7f918f66f754b5faaa6ff527c
 ---
 
-Un trigger este ceea ce pornește un pipeline. Fiecare este un nod pe canvas, tras
-din secțiunea **Declanșatori** a bibliotecii de noduri. Selectarea acelui nod îi
-deschide inspectorul în dreapta — nu există o listă permanentă de trigger-e,
-nicio filă de trigger-e și niciun ecran de trigger-e.
-
-## Deschide inspectorul unui trigger
-
-1. Mergi la **Setări → Spațiu de lucru → Șabloane pipeline**.
-2. Apasă pictograma creion de pe rândul șablonului ca să deschizi editorul.
-3. Selectează un nod de trigger pe canvas. Panoul din dreapta apare cu setările
-   acelui trigger. Când nu este nimic selectat, panoul este ascuns.
+Un trigger este ceea ce pornește un pipeline. Fiecare este un nod pe canvas, tras din secțiunea **Declanșatori** a bibliotecii de noduri; setările sale sunt în panoul care se deschide când îl selectezi.
 
 ## Adaugă un trigger
 
-Secțiunea **Declanșatori** a bibliotecii de noduri listează fiecare tip de
-pornire ca nod propriu: manual, program, webhook și câte un card pentru fiecare
-eveniment de domeniu. Caută `merged`, `ticket` sau numele tipului (`PrMerged`)
-și trage cardul pe canvas. Un șablon nou afișează și o dală fantomă **Adaugă un
-declanșator** la ancora de intrare — alege din aceeași listă căutabilă.
+1. Mergi la **Setări → Spațiu de lucru → Pipeline-uri** și dă clic pe pipeline ca să deschizi editorul.
+2. În secțiunea **Declanșatori** a bibliotecii de noduri, caută declanșatorul (`merged`, `ticket`, `schedule`) și trage-l pe canvas.
+3. Conectează declanșatorul la primul pas pe care trebuie să-l pornească.
+4. Selectează declanșatorul și activează **Activat**. Un declanșator nou de program, webhook sau eveniment pornește dezactivat, ca să nu se poată declanșa înainte să-l configurezi.
 
-Trigger-ul este inserat imediat. Trigger-ele automate noi pornesc dezactivate,
-ca o plasare să nu declanșeze o rulare înainte să îl fi configurat. Folosește
-comutatorul **Activat** din inspector ca să îl activezi, sau pictograma coșului
-de gunoi ca să îl ștergi.
+Setările declanșatorului se salvează pe măsură ce le modifici. Ca să elimini un declanșator, selectează-l și apasă **Șterge** (pictograma coș de gunoi).
 
-:::note[Un trigger per tip de eveniment]
-`pipeline_triggers` este unic pe spațiu de lucru, tip de eveniment și șablon. Un
-tip de eveniment pe care l-ai legat deja dispare din selector. Toate trigger-ele
-de webhook împart tipul de eveniment sintetic `webhook`, așa că un șablon poate
-ține cel mult un webhook.
-:::
+- Un pipeline are câte un declanșator pentru fiecare tip de eveniment și cel mult un webhook.
+- Activarea unui declanșator de program, webhook sau eveniment necesită un admin al spațiului de lucru, cu excepția cazului în care fiecare pas al pipeline-ului doar direcționează, așteaptă o aprobare, trimite un mesaj sau o notificare ori indexează cod. O rulare pe care o pornește un astfel de declanșator acționează pentru spațiul de lucru, nu pentru o persoană.
+- Pe un pipeline integrat poți activa sau dezactiva declanșatorii și poți schimba un program sau un filtru, dar nu poți adăuga sau elimina declanșatori.
+
+Fiecare declanșator își are propriile fire: **Rulare manuală** poate trece printr-o condiție pe care **Program** o omite, înainte ca ambii să ajungă la aceeași lucrare.
 
 ## Permite rulările manuale
 
-Trage **Rulare manuală** (sau alege-o din dala fantomă) și activează **Activat**
-în inspectorul ei. Aceasta este ceea ce face șablonul să apară în lansatorul de
-rulări. Nu este un caz special — comutatorul scrie un rând de trigger obișnuit
-al cărui tip de eveniment este `manual`. Se persistă imediat; nu este nimic de
-salvat.
-
-Același comutator se află în spatele lui **Rulare manuală** din antetul
-editorului, unde stă alături de intrările declarate ale șablonului.
+Adaugă **Rulare manuală** și activează **Activat**. Pipeline-ul apare apoi în lansatorul de rulări. Un pipeline nou are deja unul. Panoul lui conține și **Intrările** pipeline-ului.
 
 ## La un eveniment
 
-Aceste evenimente pornesc o rulare:
+Adaugă declanșatorul evenimentului, cum ar fi **PR fuzionat**, **Tichet asignat** sau **Mediu pregătit**. [Referința evenimentelor de domeniu](/ro-RO/manual/referinta/evenimente-de-domeniu/) listează toate cele 24 de evenimente și variabilele pe care fiecare le transmite rulării ca `{{key}}`.
 
-| Etichetă în selector            | Eveniment                  |
-| ------------------------------- | -------------------------- |
-| PR extern deschis               | `ExternalPrDetected`       |
-| PR publicat                     | `PullRequestPublished`     |
-| Starea PR s-a schimbat          | `PullRequestStatusChanged` |
-| PR fuzionat                     | `PrMerged`                 |
-| Mesaj primit                    | `MessageReceived`          |
-| Tichet creat                    | `TicketCreated`            |
-| Starea tichetului s-a schimbat  | `TicketStatusChanged`      |
-| Tichet asignat                  | `TicketAssigned`           |
-| Tichet finalizat                | `TicketCompleted`          |
-| Tichet eșuat                    | `TicketFailed`             |
-| Tichet anulat                   | `TicketCancelled`          |
-| Prag de buget depășit           | `BudgetThresholdCrossed`   |
-| Depozit adăugat                 | `RepoAdded`                |
-| Înregistrarea întâlnirii s-a oprit | `MeetingRecordingStopped` |
-| Abilitate actualizată           | `SkillUpdated`             |
-| Spațiu șters                    | `SpaceDeleted`             |
-
-`SpaceDeleted` este evenimentul la care ascultă pipeline-ul integrat de curățare
-a worktree-urilor: el duce id-ul spațiului șters, așa că rularea recuperează
-exact worktree-urile acelui spațiu, în loc să măture tot spațiul de lucru.
-
-Pentru cheile de payload pe care le duce fiecare eveniment, vezi
-[referința pentru evenimentele de domeniu](/ro-RO/manual/referinta/evenimente-de-domeniu/).
-
-### Filtrează un trigger de eveniment
-
-Selectează nodul **Starea PR s-a schimbat**. Cipurile de stare din inspector
-sunt singurul filtru pe care îl poate scrie interfața. Atinge oricare dintre
-`merged`, `closed`, `approved`, `opened`, `reopened`; trigger-ul se declanșează
-apoi doar când `status`-ul evenimentului corespunde unuia dintre ele. Dacă lași
-toate cipurile neselectate, nu există filtru.
-
-Nu există un câmp de filtru JSON cu formă liberă. O cheie de filtru pe care
-payload-ul evenimentului nu o duce nu se potrivește niciodată, așa că nu scrie
-una manual împotriva unei chei pe care nu ai confirmat-o în referința pentru
-evenimentele de domeniu.
+Ca să restrângi **Starea PR s-a schimbat**, selectează-l și alege stările de sub **Doar când starea este**: `merged`, `closed`, `approved`, `opened`, `reopened`. Dacă nu alegi niciuna, se declanșează orice schimbare de stare. Niciun alt declanșator de eveniment nu are filtru.
 
 ## După un program
 
-Selectează nodul **Program** ca să editezi când se declanșează. Câmpurile
-inspectorului se persistă așa cum le lași:
+Selectează nodul **Program** ca să editezi când se declanșează. Unul nou rulează zilnic.
 
 | Câmp                                 | Descriere                                                                                                                                                                           |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -102,62 +42,26 @@ inspectorului se persistă așa cum le lași:
 | **Fus orar (opțional)**              | O zonă IANA, precum `Europe/Paris`. Implicit UTC.                                                                                                                                   |
 | **La rulări ratate**                 | Ce se face cu declanșările ratate cât timp serverul a fost oprit: **Rulează o dată** restrânge fiecare interval ratat într-o singură declanșare la repornire (implicit), **Sari** reia de la următorul interval viitor. |
 
-Linia de rezumat a dalei de pe canvas detaliază intervalul doar pentru forma
-`every:<seconds>`; o expresie cron apare doar ca „Program”.
-
 ## Printr-un webhook
 
-Tragerea lui **Webhook** generează un token aleatoriu. Selectează nodul ca să
-copiezi calea `POST /webhooks/<token>` din inspector.
+Adaugă **Webhook**. Serverul generează un token; selectează nodul și copiază **Calea webhook-ului**. Sistemele externe trimit un `POST` la `/webhooks/<token>` pe portul HTTP al serverului.
 
-Tokenul este și secretul HMAC: cererea trebuie să poarte
-`X-Hub-Signature-256: sha256=<hex>`, unde hex-ul este `HMAC-SHA256(body, token)`.
-O livrare care eșuează verificarea este respinsă și înregistrată în jurnal și nu
-poate fi reluată. Duplicatele sunt ignorate după cheia lor de deduplicare.
+Tokenul este și secretul HMAC: cererea trebuie să poarte `X-Hub-Signature-256: sha256=<hex>`, unde hex-ul este `HMAC-SHA256(body, token)`. O livrare care eșuează verificarea este respinsă cu `401 invalid signature`. Duplicatele sunt ignorate după cheia lor de deduplicare. Păstrează calea secretă.
 
-:::caution[Tokenul este în baza de date]
-Inspectorul afișează calea. Tokenul în sine este segmentul de cale; el este
-stocat și pe rândul `pipeline_triggers`.
-:::
+## Înainte să te bazezi pe un declanșator
 
-Fiecare start este propriul său nod în graf. Tragerea unui cablu din **Program**
-atașează doar Program; **Rulare manuală** poate urma o cale diferită (de exemplu
-un nod de condiție) înainte să se alăture aceleiași munci. O rulare intră prin
-startul care corespunde tipului ei de eveniment și sare peste subgrafurile care
-aparțin celorlalte porniri.
-
-## Cum ajunge un trigger la o rulare
-
-Un trigger activat al cărui tip de eveniment și filtru se potrivesc amândouă
-pornește o rulare cu payload-ul evenimentului ca payload de trigger al rulării —
-acesta este lucrul față de care se rezolvă `{{key}}` din promptul sau scriptul
-unui pas. Evenimentele care duc o cheie naturală sunt deduplicate, așa că același
-eveniment declanșat de două ori nu pornește două rulări.
-
-Un _șablon_ dezactivat este refuzat chiar și când trigger-ul lui se potrivește.
-Opt dintre cele treisprezece șabloane incluse vin dezactivate, așa că trigger-ele
-lor semănate se declanșează în gol până când activezi șablonul.
+Un _pipeline_ dezactivat refuză fiecare pornire, chiar dacă declanșatorul lui este activat. Opt din cele paisprezece pipeline-uri integrate sunt livrate dezactivate, așa că activează mai întâi pipeline-ul în **Setări → Spațiu de lucru → Pipeline-uri**.
 
 ## Tipare utile
 
-- **Condiționează doar calea manuală** — leagă **Rulare manuală** printr-un nod
-  de condiție, iar **Program** direct la muncă. Fiecare start își deține
-  propriile cabluri.
-- **Revizuiește fiecare PR nou** — evenimentul **PR publicat** pe șablonul
-  `pr_review`.
-- **Curăță după o fuzionare** — evenimentul **Starea PR s-a schimbat**, filtrat
-  pe `merged` / `closed` / `approved`. Șablonul integrat `pr_merged_cleanup`
-  ascultă deja astfel, plus tichet finalizat/anulat, `SpaceDeleted` și un
-  program zilnic care este activat forțat la fiecare resemănare pentru că este
-  colectare de gunoi.
-- **Baleiere nocturnă** — program `0 2 * * *` cu un fus orar, pe un șablon al
-  cărui prim nod este un script bash.
-- **Reacționează la un sistem extern** — un trigger de webhook, sistemul
-  apelant semnându-și corpul cererii ca mai sus.
+- **Revizuiește din nou după o împingere**: **Head-ul PR s-a schimbat** sau **Revizuirea a devenit învechită**, ca să acționezi doar când o revizuire AI finalizată este depășită.
+- **Redactează note de lansare la îmbinare**: **Starea PR s-a schimbat** filtrat după `merged`, ca în cazul integratului `release_notes`.
+- **Baleiere nocturnă**: program `0 2 * * *` cu un fus orar, pe un pipeline al cărui prim nod este un script bash.
+- **Reacționează la un sistem extern**: un declanșator de webhook, sistemul apelant semnându-și corpul cererii ca mai sus.
 
 ## Ghiduri conexe
 
-- [Creează un șablon de pipeline](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/)
+- [Creează un pipeline](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/)
 - [Rulează un pipeline manual](/ro-RO/manual/ghiduri-practice/ruleaza-pipeline/)
 - [Monitorizează rulările de pipeline](/ro-RO/manual/ghiduri-practice/monitorizeaza-pipeline-uri/)
 - [Referința pentru evenimentele de domeniu](/ro-RO/manual/referinta/evenimente-de-domeniu/)
@@ -165,4 +69,3 @@ lor semănate se declanșează în gol până când activezi șablonul.
 ## Concepte conexe
 
 - [Pipeline-uri](/ro-RO/manual/concepte/pipeline-uri/)
-- [Evenimente de domeniu](/ro-RO/manual/concepte/evenimente-de-domeniu/)

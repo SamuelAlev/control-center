@@ -2,197 +2,93 @@
 title: Sao lưu và khôi phục
 description: Tạo ảnh chụp bản cài đặt, chuyển một không gian làm việc giữa các máy, khôi phục một không gian làm việc hoặc toàn bộ, và giữ bản sao ở nơi khác.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/sao-luu-va-khoi-phuc
-sourceHash: 160f1a42f37ed2d333a54383ae79c30253943206
+sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
 ---
 
-Hướng dẫn này bao quát năm việc người ta thực sự làm với bản sao lưu: tạo một bản,
-thu nó về, chuyển một không gian làm việc, đặt một bản trở lại, và giữ bản sao ngoài
-máy. Để biết hình dạng chính xác của từng artifact và thao tác, xem
-[tham chiếu sao lưu](/vi-VN/so-tay/tham-chieu/sao-luu/).
-
-Mọi thứ ở đây nằm tại **Cài đặt → Máy chủ → Bảo trì**, trong mục **Sao lưu và khôi phục**.
+Mọi thứ ở đây nằm tại **Cài đặt → Máy chủ → Bảo trì**, trong mục **Sao lưu và khôi phục**. Mỗi tệp sao lưu chứa gì, mọi giới hạn và mọi từ chối đều có trong [tham chiếu sao lưu](/vi-VN/so-tay/tham-chieu/sao-luu/).
 
 ## Điều kiện tiên quyết
 
-- Một **máy khách đầy đủ** — ứng dụng desktop hoặc web. Một điện thoại đã ghép nối không kích hoạt được bất cứ phần nào trong số này, và đó là chủ đích.
-- Để tạo, liệt kê, tải xuống hoặc xóa một **ảnh chụp cài đặt**: **owner** của bản cài đặt.
-- Với các thao tác theo từng không gian làm việc: **admin** của không gian làm việc đó để xuất nó hoặc để liệt kê và tải xuống các bản sao lưu theo lịch của nó, **owner** để xóa nó hoặc để xóa một trong các bản sao lưu của nó.
-- Để **khôi phục** một không gian làm việc, từ một tệp đã tải lên, một bản sao lưu theo lịch hoặc một ảnh chụp: [chủ sở hữu máy chủ](/vi-VN/so-tay/khai-niem/uy-quyen/#chủ-sở-hữu-máy-chủ), người cũng phải là owner của không gian làm việc đó. Khôi phục khiến máy chủ nhận một tệp cơ sở dữ liệu làm của riêng nó, nên đó là quyết định của chủ sở hữu máy chủ. Những người khác thấy "Chỉ chủ sở hữu máy chủ mới có thể khôi phục bản sao lưu. Bạn vẫn có thể tải chúng xuống." thay cho các thao tác khôi phục.
-- Với tải xuống và tải lên: một máy khách đầy đủ đã ghép nối, trên kết nối trực tiếp hoặc qua relay được môi giới. Cả hai đường đều chở các byte của tệp qua cùng một đường hầm tài nguyên đã xác thực và mã hóa đầu-cuối; relay không thể đọc chúng.
+- Ứng dụng desktop hoặc web. Một điện thoại đã ghép nối không làm được điều nào trong số này.
+- Ảnh chụp cài đặt: [chủ sở hữu máy chủ](/vi-VN/so-tay/khai-niem/uy-quyen/#chủ-sở-hữu-máy-chủ).
+- Xuất một không gian làm việc và liệt kê hoặc tải xuống các bản sao lưu theo lịch của nó:
+  **quản trị viên** của không gian làm việc đó. Xóa một trong các bản sao lưu của nó: **chủ sở hữu**.
+- Khôi phục một không gian làm việc, từ bất kỳ nguồn nào: chủ sở hữu máy chủ, người cũng phải là chủ sở hữu của
+  không gian làm việc đó.
 
-::::caution[Ảnh chụp cài đặt là thao tác thủ công]
-**Sao lưu ngay** vẫn chỉ tạo ảnh chụp toàn bộ cài đặt khi có yêu cầu. Quy trình
-**Workspace backup** tích hợp thì có thể sao lưu cơ sở dữ liệu của một không gian
-làm việc mỗi tuần một lần và xóa các bản sao lưu của không gian làm việc đó cũ hơn
-30 ngày. Nó không sao chép `global.db`, các không gian làm việc khác, hay các tệp
-bên cạnh cơ sở dữ liệu. Hãy giữ bản sao ngoài máy ở nơi riêng.
-::::
-
-::::caution[Bản sao lưu không được mã hóa khi lưu trữ]
-Việc truyền tải đã mã hóa kết thúc tại máy khách của bạn và tại `cc_server`. Các
-thư mục ảnh chụp, bản xuất không gian làm việc, tệp đã tải xuống và cơ sở dữ liệu
-của máy chủ không được Control Center mã hóa khi lưu trữ. Hãy bảo vệ máy chủ, các
-tệp tải xuống và bản sao ngoài máy bằng mã hóa lưu trữ cùng các kiểm soát truy cập
-của riêng bạn.
-::::
-
-## Bản sao lưu bao gồm những gì
-
-Cả hai artifact đều **chỉ là cơ sở dữ liệu**:
-
-- Một **ảnh chụp cài đặt** là một thư mục có dấu thời gian: `manifest.json`, `global.db` và một `<workspaceId>/workspace.db` cho mỗi không gian làm việc.
-- Một **bản xuất không gian làm việc** là chính tệp `workspace.db` đó.
-
-Cơ sở dữ liệu của một không gian làm việc là toàn bộ không gian làm việc: các cuộc hội thoại, nhật ký chạy, liên kết kho mã, định nghĩa môi trường và thành viên. Nó không chứa bí mật: token webhook pipeline, bí mật webhook đồng bộ ticket, đăng nhập nhà cung cấp, khóa thiết bị và bí mật người dùng nằm trong cơ sở dữ liệu toàn cục và kho bí mật của máy chủ. Dù vậy, đó vẫn là toàn bộ những gì không gian làm việc đã nói và đã làm, nên hãy giữ bản sao lưu hoặc bản xuất đã tải về riêng tư như chính không gian làm việc. Chỉ mục mã là một tệp riêng nằm cạnh cơ sở dữ liệu, `code_index.db`. Không bản sao lưu nào mang theo tệp này; máy chủ sẽ tự dựng lại.
-
-Cả hai đều không mang theo phần còn lại của thư mục dữ liệu: `secrets.json` (khóa
-ghép nối, thông tin xác thực nhà cung cấp, bí mật webhook, SSO), `blobs/` của một không gian làm việc
-(ảnh được dán vào tin nhắn), `skills/`, `agents/`, `chat_credentials/`, âm thanh cuộc
-họp đã ghi hay ảnh rig. Phần nào trong đó có thể bỏ đi, phần nào thì không —
-[bảng đầy đủ nằm trong tham chiếu](/vi-VN/so-tay/tham-chieu/sao-luu/#ảnh-chụp-không-chứa-những-gì),
-và che phủ nó chính là việc mà [phần ngoài máy](#sao-chép-bản-sao-lưu-ra-khỏi-máy) hướng tới.
+:::caution[Sao lưu chỉ chứa cơ sở dữ liệu, không mã hóa]
+Một bản sao lưu không có `secrets.json` (khóa ghép nối, đăng nhập nhà cung cấp, bí mật webhook, cài đặt SSO) và không có tệp nào nằm cạnh cơ sở dữ liệu, như ảnh đã dán. Không có gì được mã hóa khi lưu trữ. Hãy giữ các bản sao đã tải xuống riêng tư ngang với không gian làm việc, và xem [Sao chép bản sao lưu ra khỏi máy](#sao-chép-bản-sao-lưu-ra-khỏi-máy) để biết phần còn lại.
+:::
 
 ## Tạo ảnh chụp toàn bộ bản cài đặt
 
-1. Mở **Cài đặt → Máy chủ → Bảo trì**, trong mục **Sao lưu và khôi phục**.
-2. Dưới **Ảnh chụp cài đặt**, nhấn **Sao lưu ngay**.
-3. Thông báo nổi nêu tên thư mục đã được ghi, trên máy chủ. Ảnh chụp mới xuất hiện ở đầu danh sách.
+1. Dưới **Ảnh chụp cài đặt**, nhấn **Sao lưu ngay**.
+2. Thông báo nổi nêu tên thư mục được ghi trên máy chủ, và
+   ảnh chụp xuất hiện ở đầu danh sách.
 
-Máy chủ vẫn chạy suốt quá trình. Mỗi tệp được ghi bằng `VACUUM INTO`, vốn nhất quán
-ngay cả với một cơ sở dữ liệu đang sống, nên không cần cửa sổ bảo trì và không cần
-dừng agent.
+Máy chủ vẫn tiếp tục chạy; không cần dừng agent. Ảnh chụp chỉ được tạo khi bạn yêu cầu. Một ảnh chụp hiện **Chưa xác minh** nếu nó chưa hoàn tất, có trước checksum, hoặc đã bỏ sót một không gian làm việc (khi đó hàng của nó ghi **_n_ không gian làm việc chưa được ghi lại**). Các tệp của không gian làm việc đó vẫn có thể được khôi phục từng cái một.
 
-Mỗi hàng trong danh sách hiển thị dấu thời gian, kích thước trên đĩa, số không gian làm việc đã được chụp và liệu ảnh chụp là **Hoàn tất** hay **Chưa xác minh**. Mỗi bản sao được kiểm tra sau khi ghi xong, và manifest ghi lại kích thước cùng checksum của nó. Chưa xác minh nghĩa là máy chủ không thể bảo đảm ảnh chụp: manifest của nó bị thiếu hoặc không đọc được, hoặc một tệp mà nó nêu tên không có mặt hoặc đã đổi kích thước. Đó là một bản sao lưu bị ngắt giữa chừng do sự cố hoặc đĩa đầy, hoặc một bản được tạo trước khi ảnh chụp bắt đầu ghi checksum. Những ảnh chụp đó vẫn được liệt kê là có chủ đích: một ảnh chụp bạn không nhìn thấy là một ảnh chụp bạn tưởng mình đang có. Một ảnh chụp chưa xác minh không thể khôi phục toàn bộ bản cài đặt, nhưng các tệp không gian làm việc mà nó có vẫn có thể được khôi phục từng cái một.
+## Lên lịch sao lưu không gian làm việc
 
-Một hàng cũng có thể ghi **_n_ không gian làm việc không được chụp**. Đó là một không
-gian làm việc đã đăng ký nhưng chưa từng được ghi vào (chưa có tệp), một không gian làm việc mà cơ sở dữ liệu bị hỏng (bản sao hỏng không bao giờ được tạo), hoặc một không
-gian làm việc mà bản sao của nó thất bại — hãy kiểm tra nhật ký máy chủ.
-
-Một ảnh chụp hoặc sao lưu theo lịch được đánh dấu **Bản sao tốt gần nhất** giữ bản sao tốt mới nhất của một không gian làm việc có cơ sở dữ liệu đã bị hỏng sau đó. Việc dọn dẹp theo lịch sẽ không đụng tới nó, và khi xóa nó sẽ yêu cầu bạn xác nhận, cho đến khi không gian làm việc đó được khôi phục.
-
-## Lên lịch sao lưu không gian làm việc và lưu giữ
-
-Mở **Cài đặt → Không gian làm việc → Mẫu quy trình** cho không gian làm việc và tìm
-**Workspace backup**. Lịch đã bật của nó chạy vào mỗi Chủ nhật lúc 03:00 UTC:
-**Back up workspace**, tiếp theo là **Delete backups older than** (mặc định 30 ngày).
-Nút thứ hai chỉ chạy sau khi bản sao lưu thành công. Bạn có thể đổi số ngày lưu giữ
-trên nút hoặc tắt lịch. Nếu máy chủ ngoại tuyến vào thời điểm đã lên lịch, lịch sẽ
-chạy bù một lần khi máy chủ trở lại, thay vì phát lại mọi tuần đã lỡ.
-
-Các bản sao lưu không gian làm việc nằm trên máy chủ tại
-`backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`. Nút lưu giữ chỉ
-xóa các bản sao lưu cũ của không gian làm việc này; nó không bao giờ xóa ảnh chụp cài
-đặt hay bản sao lưu của các không gian làm việc khác. Những tệp này chỉ chứa cơ sở dữ
-liệu. Để lưu giữ ngoài máy, hãy tải chúng xuống hoặc sao chép chúng một cách độc lập.
+Mở **Cài đặt → Không gian làm việc → Pipelines** và tìm **Workspace backup**. Lịch này chạy vào mỗi Chủ nhật lúc 03:00 UTC: **Back up workspace**, rồi **Delete backups older than** (mặc định 30 ngày). Bạn có thể đổi thời gian lưu giữ trên nút đó, hoặc tắt lịch. Lần chạy bị lỡ sẽ được bù một lần khi máy chủ hoạt động trở lại.
 
 ## Tìm và khôi phục một bản sao lưu theo lịch
 
-**Sao lưu theo lịch** nằm giữa **Ảnh chụp cài đặt** và **Dữ liệu không gian làm việc**,
-với một hàng cho mỗi không gian làm việc: lần sao lưu gần nhất chạy khi nào, đã giữ bao
-nhiêu bản và chúng chiếm bao nhiêu dung lượng. Không gian làm việc có quy trình chưa tạo
-ra gì sẽ hiện **Chưa có bản sao lưu**. Không gian làm việc mà bạn không phải admin sẽ nêu
-điều đó trong hàng của nó thay vì liệt kê các bản sao lưu.
+**Bản sao lưu theo lịch** có một hàng cho mỗi không gian làm việc. Mở rộng hàng đó để xem từng bản sao lưu, mới nhất trước, với **Khôi phục**, **Tải xuống**, **Sao chép đường dẫn** và **Xóa**. Khi xóa, bạn phải gõ tên của không gian làm việc.
 
-Mở rộng một hàng để xem từng bản sao lưu, mới nhất trước:
-
-- **Khôi phục** thay thế cơ sở dữ liệu hiện tại của không gian làm việc bằng bản sao lưu này. Cơ sở dữ liệu bị thay thế được giữ trong danh sách này, dưới một tên kết thúc bằng `-pre-restore`, để bạn có thể quay lại. Cần chủ sở hữu máy chủ, người cũng phải là owner của không gian làm việc đó.
-- **Tải xuống** lưu tệp trên máy bạn đang dùng. Bản sao lưu vẫn ở trên máy chủ.
-- **Sao chép đường dẫn** sao chép vị trí của nó trên máy chủ.
-- **Xóa** xóa vĩnh viễn bản sao lưu này, sau khi bạn nhập tên không gian làm việc. Cần **owner**.
-
-### Bản sao lưu của không gian làm việc đã xóa
-
-Xóa một không gian làm việc sẽ để lại các bản sao lưu theo lịch của nó trên máy chủ, và
-vì lịch của nó dừng cùng với nó nên việc dọn dẹp theo thời hạn lưu giữ cũng dừng: chúng ở
-đó cho đến khi có người xóa. **owner** của bản cài đặt thấy chúng trong cùng danh sách,
-được đánh dấu **Không gian làm việc đã xóa**, và có thể tải xuống hoặc xóa chúng tại đó.
-Không ai khác thấy những hàng đó.
-
-Chúng không có **Khôi phục**, vì không có không gian làm việc nào để khôi phục vào. Để
-đưa một bản trở lại, hãy tải nó xuống, tạo một không gian làm việc (chỉ chủ sở hữu máy chủ mới có thể) và tải tệp lên như mô
-tả trong
-[Chuyển một không gian làm việc sang bản cài đặt khác](#chuyển-một-không-gian-làm-việc-sang-bản-cài-đặt-khác).
+Bản sao lưu của một không gian làm việc đã xóa được giữ lại cho đến khi chủ sở hữu máy chủ xóa chúng; chúng được đánh dấu **Không gian làm việc đã xóa** và không có **Khôi phục**. Để đưa một bản trở lại, hãy tải nó xuống, tạo một không gian làm việc, rồi tải tệp lên như mô tả trong [Chuyển một không gian làm việc sang bản cài đặt khác](#chuyển-một-không-gian-làm-việc-sang-bản-cài-đặt-khác).
 
 ## Xóa một ảnh chụp cài đặt
 
-Dưới **Ảnh chụp cài đặt**, mở rộng ảnh chụp, kể cả ảnh chụp chưa xác minh, và dùng
-**Xóa ảnh chụp** trong vùng nguy hiểm. Xác nhận tên của nó. Toàn bộ thư mục ảnh chụp
-bị xóa vĩnh viễn khỏi máy chủ; hãy tải nó xuống trước nếu bạn cần một bản sao. Quy
-trình sao lưu không gian làm việc không bao giờ xóa những ảnh chụp này.
+Mở rộng ảnh chụp dưới **Ảnh chụp cài đặt** và dùng **Xóa ảnh chụp**. Toàn bộ thư mục sẽ bị xóa khỏi máy chủ; hãy tải nó xuống trước nếu bạn cần một bản sao. Ảnh chụp được đánh dấu **Bản sao tốt gần nhất** giữ bản sao tốt duy nhất của một không gian làm việc bị hỏng, và khi xóa nó, hệ thống sẽ yêu cầu bạn xác nhận.
 
 ## Thu một bản sao về máy của bạn
 
-Những đường dẫn mà trang này hiển thị nằm trên máy đang chạy `cc_server`. Khi đó không
-phải máy bạn đang ngồi, hãy dùng các nút **Tải xuống**:
+Các đường dẫn trên trang này nằm trên máy đang chạy `cc_server`. Để đưa một tệp về máy bạn đang dùng, hãy nhấn **Tải xuống**:
 
-- Bên cạnh mỗi **không gian làm việc** dưới **Dữ liệu không gian làm việc** → **Tải xuống**, để lấy một tệp `.db`.
-- Bên cạnh mỗi **ảnh chụp** dưới **Ảnh chụp cài đặt** → **Tải xuống**, để lấy toàn bộ ảnh chụp dưới dạng `.zip`.
-- Bên cạnh mỗi bản sao lưu dưới **Sao lưu theo lịch** → **Tải xuống**, để lấy tệp `.db` của bản sao lưu đó.
+- bên cạnh một không gian làm việc dưới **Dữ liệu không gian làm việc**, để lấy một tệp `.db`,
+- bên cạnh một ảnh chụp dưới **Ảnh chụp cài đặt**, để lấy một tệp `.zip` của
+  ảnh chụp,
+- bên cạnh một bản sao lưu theo lịch, để lấy tệp `.db` của nó.
 
-Trên desktop, bạn chọn nơi tệp hạ cánh và thông báo nổi nêu tên nó; trên web, tệp đi
-vào thư mục tải xuống của trình duyệt. Dù theo cách nào, cả ba đều báo tiến độ theo
-byte, bởi các payload này có thể lên tới hàng gigabyte.
-
-Các lần tải xuống không gian làm việc và ảnh chụp tạo một bản sao mới ngay lúc bạn nhấn
-nút, truyền phát nó, rồi xóa bản sao trên máy chủ sau đó — tải xuống không phải là "lấy
-tệp mà nút xuất đã tạo trước đó". Bản sao lưu theo lịch là ngoại lệ: bạn nhận được tệp đã
-lưu, và tệp đó vẫn ở trên máy chủ.
-
-Giải nén một tệp lưu trữ ảnh chụp tái tạo chính xác bố cục của ảnh chụp, và đó là
-điều khiến việc khôi phục nó chỉ còn là một thao tác sao chép trở lại.
+Trên desktop, bạn chọn nơi tệp sẽ được lưu; trên web, tệp đi vào thư mục tải xuống của trình duyệt.
 
 ## Chuyển một không gian làm việc sang bản cài đặt khác
-
-Một không gian làm việc là một tệp cơ sở dữ liệu, nên chuyển giao nó là một thao tác tệp.
 
 1. Trên máy chủ **nguồn**, **Cài đặt → Máy chủ → Bảo trì → Dữ liệu không gian làm việc**, mở rộng không gian làm việc và nhấn **Tải xuống**.
 2. Trên máy chủ **đích**, tạo (hoặc chọn) không gian làm việc sẽ nhận nó.
 3. Mở rộng không gian làm việc đó, và dưới **Khôi phục từ thiết bị này** nhấn **Chọn tệp và tải lên**. Chọn tệp `.db` bạn đã tải xuống.
 
-Bước 3 là một khôi phục, nên nó cần chủ sở hữu máy chủ đích, người cũng phải là owner của không gian làm việc đó.
-
-Nếu cả hai máy chủ đều là máy bạn đang ngồi, **Lưu trên máy chủ** ở nguồn, rồi đường dẫn của tệp trong **Tệp cơ sở dữ liệu không gian làm việc** và **Nhập** ở đích,
-làm đúng việc đó mà không cần đi vòng; đường dẫn đó
-được phân giải trên máy chủ.
+Nếu máy chủ là chính máy bạn đang ngồi, **Lưu trên máy chủ** ở nguồn và **Nhập** với đường dẫn tệp trong **Tệp cơ sở dữ liệu không gian làm việc** ở đích cũng làm được điều tương tự mà không cần đi vòng.
 
 :::caution[Nhập thay thế mọi thứ]
 Nhập sẽ thay thế mọi thứ mà không gian làm việc đích đang giữ. Cơ sở dữ liệu bị thay thế được giữ trong **Sao lưu theo lịch** với tên kết thúc bằng `-pre-restore`; hãy khôi phục bản đó để quay lại.
 :::
 
-Tệp từ không gian làm việc khác hoặc từ **bản cài đặt khác** đều được chấp nhận: đó là cách bạn nhân bản một không gian làm việc, khôi phục nó dưới một id mới hoặc trao nó cho người khác. Các id người dùng từ bản cài đặt khác sẽ không phân giải được ở bản cài đặt này — dữ liệu của chính không gian làm việc vẫn nguyên vẹn, nhưng hãy kiểm tra lại tư cách thành viên sau khi nhận nó.
+Sau khi nhập:
 
-Một tệp được khôi phục không thể tự cấp bất cứ quyền nào trên máy chủ này. Các quyền mà nó mang theo ngoài tư cách thành viên thông thường sẽ bị lấy ra và liệt kê dưới **Bị giữ lại từ các bản sao đã khôi phục** ở đầu trang: các quy tắc hành động cho phép agent hành động mà không cần phê duyệt hoặc sau khi được phê duyệt, các đường dẫn mà sandbox có thể chạy, quyền truy cập kho mã cao hơn quyền đọc, vai trò cao hơn thành viên và lời mời đang mở cho các vai trò đó. **Chấp nhận** cấp lại một quyền, còn **Từ chối** thì loại bỏ nó. Phê duyệt chạy một định nghĩa môi trường trên máy chủ sẽ bị xóa, nên hãy phê duyệt lại các định nghĩa đó. Người khôi phục giữ hoặc nhận vai trò chủ sở hữu.
-
-Token của bot chat, đăng nhập nhà cung cấp và bí mật webhook nằm ngoài cơ sở dữ liệu, nên bản cài đặt nhận sẽ tự kết nối lại bằng của mình. Trigger webhook và webhook đồng bộ ticket đến mà không kèm bí mật, và trên một máy chủ khác chúng sẽ không nhận gì cho tới khi bạn lưu lại chúng ở đó, điều này khiến mỗi trigger có một URL mới.
+- Xem lại **Bị giữ lại từ các bản sao đã khôi phục** ở đầu trang. Một tệp đã khôi phục
+  không thể tự cấp quyền nào trên máy chủ này: **Chấp nhận** cấp lại một quyền đang bị giữ, còn **Bỏ qua** sẽ loại bỏ quyền đó.
+- Phê duyệt lại các định nghĩa môi trường chạy trên máy chủ.
+- Kiểm tra lại tư cách thành viên: các id người dùng từ một bản cài đặt khác sẽ không được phân giải tại đây.
+- Kết nối lại các bot trò chuyện và nhà cung cấp, và lưu lại từng trigger webhook và kết nối
+  đồng bộ ticket. Mỗi cái nhận một URL mới để đưa cho bên gửi.
 
 ## Khôi phục một không gian làm việc từ ảnh chụp
-
-Bạn cần là chủ sở hữu máy chủ và owner của không gian làm việc đó.
 
 1. Dưới **Ảnh chụp cài đặt**, mở rộng ảnh chụp bạn muốn.
 2. Tìm hàng của không gian làm việc và nhấn **Khôi phục**.
 3. Xác nhận. Mọi việc không gian làm việc đó đã làm kể từ khi ảnh chụp được tạo sẽ mất.
 
-Đây là cùng thao tác như một lần nhập, trỏ vào bản sao trong ảnh chụp của tệp không
-gian làm việc đó — là có chủ đích, để không tồn tại cơ chế thứ hai có thể xử lý cùng
-một tệp theo cách khác. Bản sao trước hết được đối chiếu với checksum mà ảnh chụp đã ghi lại.
-
-Một hàng có thể ghi **Không còn trên máy chủ này**, với **Khôi phục** bị vô hiệu hóa:
-ảnh chụp chứa một không gian làm việc mà bản cài đặt này không còn nữa. Hãy đưa nó trở
-lại bằng tay — tạo một không gian làm việc (chỉ chủ sở hữu máy chủ), rồi dưới **Dữ liệu không gian làm việc**
-nhập đường dẫn `<snapshot path>/<old workspace id>/workspace.db` vào trường **Tệp cơ sở dữ liệu không gian làm việc** và nhấn **Nhập**. Ảnh chụp đã mở rộng
-hiển thị **Đường dẫn trên máy chủ** của chính nó trong một trường sao chép, và tiêu đề
-của hàng là id không gian làm việc cũ, nên bạn có cả hai nửa của đường dẫn đó ngay
-trước mắt.
+Một hàng ghi **Không còn trên máy chủ này** thì **Khôi phục** bị vô hiệu hóa. Hãy tạo một không gian làm việc, rồi dưới **Dữ liệu không gian làm việc**, nhập `<snapshot path>/<old workspace id>/workspace.db` vào trường **Tệp cơ sở dữ liệu không gian làm việc** và nhấn **Nhập**. Ảnh chụp đã mở rộng hiển thị **Đường dẫn trên máy chủ** của nó, còn tiêu đề của hàng chính là id không gian làm việc cũ.
 
 ## Khôi phục một không gian làm việc bị hỏng
 
-Một không gian làm việc có cơ sở dữ liệu không qua kiểm tra toàn vẹn sẽ chuyển sang chỉ đọc: mọi thứ vẫn đọc được, nhưng mọi thay đổi đều bị từ chối. Thành viên sẽ thấy **Không gian làm việc này chỉ đọc** ở đầu không gian làm việc, chủ sở hữu máy chủ thấy nó dưới **Cần bạn chú ý** trên trang này, và bản sao lưu mới nhất có một bản sao tốt được giữ lại là **Bản sao tốt gần nhất**. Hãy khôi phục không gian làm việc từ bản sao đó, như mô tả ở trên, để nó lại có thể ghi. Cơ sở dữ liệu bị hỏng được giữ lại dưới dạng một bản sao lưu `-pre-restore`.
+Một không gian làm việc có cơ sở dữ liệu không qua kiểm tra toàn vẹn sẽ chuyển sang chỉ đọc, và các thành viên sẽ thấy **Không gian làm việc này chỉ đọc**. Chủ sở hữu máy chủ thấy nó dưới **Cần bạn xử lý** trên trang này. Hãy khôi phục nó từ bản sao lưu được đánh dấu **Bản sao tốt gần nhất**, như mô tả ở trên, để nó có thể ghi lại.
 
 ## Khôi phục toàn bộ bản cài đặt
 
-Không có nút cho việc này, và cũng không nên có: nó thay thế những cơ sở dữ liệu mà
-máy chủ đang chạy giữ mở.
+Không có nút cho việc này: nó thay thế các cơ sở dữ liệu mà máy chủ đang chạy giữ mở.
 
 1. **Dừng `cc_server`.** Nếu bạn chạy ứng dụng desktop với máy chủ nhúng của nó, hãy thoát ứng dụng.
 2. Sao chép nội dung của ảnh chụp đè lên thư mục dữ liệu. Bố cục ảnh chụp phản chiếu bố cục đang chạy, nên đây chỉ là một thao tác sao chép đơn thuần:
@@ -213,23 +109,15 @@ máy chủ đang chạy giữ mở.
 3. Xóa mọi tệp `-wal` và `-shm` nằm cạnh những cơ sở dữ liệu bạn đã thay thế. Chúng thuộc về các tệp cũ, và một tệp cũ sót lại bên cạnh cơ sở dữ liệu đã khôi phục là một rủi ro hỏng dữ liệu.
 4. Khởi động lại máy chủ.
 
-Ảnh chụp không chứa `secrets.json`, nên một bản cài đặt được khôi phục lên một máy
-chủ **hoàn toàn mới** giữ được dữ liệu nhưng không giữ được thông tin xác thực: các
-thiết bị đã ghép nối, token nhà cung cấp và cài đặt SSO phải được thiết lập lại, hoặc
-khôi phục từ nơi bạn đã cất tệp đó. Khôi phục lên cùng máy chủ, nơi `secrets.json`
-chưa từng bị mất, giữ được mọi thứ.
+Trên máy chủ **mới**, cũng hãy khôi phục `secrets.json` từ nơi bạn đã lưu nó; nếu không có nó, các thiết bị đã ghép nối, đăng nhập nhà cung cấp và cài đặt SSO sẽ phải thiết lập lại.
 
 ## Sao chép bản sao lưu ra khỏi máy
 
-Một ảnh chụp nằm trên cùng đĩa với cơ sở dữ liệu mà nó đã sao chép bảo vệ bạn khỏi một
-lần nhập hỏng, chứ không khỏi hỏng đĩa. Không có gì trong Control Center tự gửi bản sao
-đi đâu cả, nên phần này là việc của bạn.
+Một ảnh chụp nằm trên cùng đĩa với cơ sở dữ liệu chỉ bảo vệ bạn khỏi một lần nhập hỏng, chứ không khỏi hỏng đĩa. Không có gì trong Control Center tự gửi bản sao đi nơi khác.
 
 ### Đồng bộ các ảnh chụp
 
-Ảnh chụp là bất biến sau khi được ghi và được đặt tên theo dấu thời gian, nên mọi công
-cụ đồng bộ đều xử lý chúng tốt. Hãy loại trừ `transfer/`, vốn là nơi làm việc cho các
-tải xuống và tải lên đang diễn ra:
+Ảnh chụp không bao giờ thay đổi sau khi được ghi, nên mọi công cụ đồng bộ đều xử lý được chúng. Hãy loại trừ `transfer/`, nơi làm việc dành cho các tải xuống và tải lên đang diễn ra:
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
@@ -250,18 +138,12 @@ restic backup --exclude 'transfer' "$DATA_DIR/backups"
 remote giữ ảnh chụp lâu hơn máy chủ.
 
 :::danger[Đừng bao giờ đồng bộ trực tiếp các cơ sở dữ liệu đang chạy]
-Đừng trỏ rsync, `aws s3 sync` hay một agent sao lưu cấp tệp vào `global.db` hoặc
-`<workspaceId>/workspace.db` khi máy chủ đang chạy. Một cơ sở dữ liệu SQLite đang sống
-có tệp phụ `-wal`, và một bản sao từng tệp một sẽ chụp hai thứ đó ở hai thời điểm khác
-nhau — kết quả là một tệp thường vẫn mở được nhưng âm thầm thiếu các ghi gần đây, hoặc
-không mở được chút nào. Hãy sao chép **ảnh chụp**, vốn được ghi trong một giao dịch
-đọc, hoặc tạo một ảnh chụp bằng `VACUUM INTO` như dưới đây.
+Đừng trỏ rsync, `aws s3 sync` hay một agent sao lưu cấp tệp vào `global.db` hoặc `<workspaceId>/workspace.db` khi máy chủ đang chạy: bản sao có thể âm thầm thiếu các ghi gần đây, hoặc không mở được chút nào. Hãy sao chép **ảnh chụp**, hoặc tạo một ảnh chụp bằng `VACUUM INTO` như bên dưới.
 :::
 
 ### Bổ sung những gì ảnh chụp bỏ sót
 
-Để có thể dựng lại cả bản cài đặt chứ không chỉ dữ liệu của nó, hãy sao chép cả những
-thứ này. Chúng là những tệp thông thường, sao chép an toàn trong khi máy chủ đang chạy:
+Để dựng lại bản cài đặt chứ không chỉ dữ liệu của nó, hãy sao chép cả những thứ này. Chúng là các tệp thông thường, sao chép an toàn trong khi máy chủ đang chạy:
 
 ```bash
 rsync -a \
@@ -276,21 +158,11 @@ rsync -a --relative \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-`secrets.json` có quyền `0600` và chứa mọi khóa ghép nối, thông tin xác thực nhà cung
-cấp và cài đặt SSO trên bản cài đặt. Nơi nó hạ cánh phải được bảo vệ ít nhất ngang với
-máy chủ — mã hóa khi lưu trữ, và không phải một bucket mà người khác đọc được.
-
-Bỏ qua `spaces/` (các worktree copy-on-write, được cấp phát lại từ kho mã của bạn),
-`pr_clones/` (một bộ đệm), `models/` (tải lại được), `media_cache/` và `rigs/` (trạng
-thái máy, và dung lượng lớn). Âm thanh cuộc họp đã ghi trong `meetings/` đáng để đưa
-vào nếu bạn có lưu cuộc họp.
+`secrets.json` chứa mọi khóa ghép nối, thông tin xác thực nhà cung cấp và cài đặt SSO của bản cài đặt. Hãy lưu trữ nó với mức bảo vệ ít nhất bằng máy chủ. Thêm `meetings/` nếu bạn giữ bản ghi âm cuộc họp.
 
 ### Lên lịch ảnh chụp toàn bộ cài đặt ngoài ứng dụng
 
-Quy trình tích hợp chỉ sao lưu một không gian làm việc. Với một ảnh chụp **toàn bộ cài
-đặt** không cần người trực, không có lệnh con CLI nào, và RPC ảnh chụp yêu cầu một máy
-khách đầy đủ đã ghép nối và chính là chủ sở hữu bản cài đặt. Một bộ hẹn giờ phía máy
-chủ có thể dùng `VACUUM INTO` trên các cơ sở dữ liệu đang sống:
+Không có lệnh CLI nào cho ảnh chụp. Một bộ hẹn giờ phía máy chủ có thể dùng `VACUUM INTO` trên các cơ sở dữ liệu đang chạy:
 
 ```bash
 #!/usr/bin/env bash
@@ -309,17 +181,11 @@ for db in "$DATA_DIR"/*/workspace.db; do
 done
 ```
 
-Hãy chạy nó bằng chính người dùng sở hữu thư mục dữ liệu, từ cron hoặc một bộ hẹn giờ
-systemd, rồi đồng bộ `DEST` ra khỏi máy chủ sau đó. `VACUUM INTO` cần SQLite 3.27 trở lên.
-
-Hãy ghi nó ra **bên ngoài** `<dataDir>/backups/`. Một thư mục do bạn tự tạo ở đó không
-có `manifest.json`, nên ứng dụng sẽ liệt kê nó như một ảnh chụp chưa xác minh và danh
-sách sẽ không còn là bản ghi trung thực về những gì chính máy chủ đã tạo.
+Hãy chạy nó bằng chính người dùng sở hữu thư mục dữ liệu, từ cron hoặc một bộ hẹn giờ systemd, rồi đồng bộ `DEST` ra khỏi máy chủ sau đó. `VACUUM INTO` cần SQLite 3.27 trở lên. Hãy ghi nó **bên ngoài** `<dataDir>/backups/`, nếu không ứng dụng sẽ liệt kê nó như một ảnh chụp chưa được xác minh.
 
 ### Dọn các ảnh chụp toàn bộ cài đặt cũ
 
-Bạn có thể xóa từng ảnh chụp cài đặt trong ứng dụng. Với một chính sách lưu giữ phía
-máy chủ, hãy giữ thư mục sao lưu không gian làm việc tách biệt khỏi các ảnh chụp cài đặt:
+Với chính sách lưu giữ phía máy chủ, hãy bỏ qua các thư mục không phải là ảnh chụp cài đặt:
 
 ```bash
 find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
@@ -327,51 +193,36 @@ find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
   -mtime +30 -exec rm -rf {} +
 ```
 
-Hãy kiểm tra đầu ra của một lần chạy `-print` trước khi thêm `-exec`. Giữ nhiều hơn một
-bản: thất bại mà bạn đang phòng ngừa thường là "bản sao lưu cuối cùng cũng dính vấn đề".
+Hãy kiểm tra đầu ra của một lần chạy `-print` trước khi thêm `-exec`. Giữ nhiều hơn một bản: bản sao lưu gần nhất thường cũng mắc cùng lỗi.
 
 ## Kiểm tra một bản sao lưu có tốt không
 
-Một bản sao lưu chưa từng được ai khôi phục chỉ là một giả thuyết.
-
-Cách kiểm tra rẻ — tệp mở được và các trang của nó nguyên vẹn:
+Kiểm tra nhanh: tệp mở được và các trang của nó còn nguyên vẹn:
 
 ```bash
 sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
 ```
 
-Cách kiểm tra thật — nhận nó về. Tạo một không gian làm việc tạm trên một bản cài đặt
-không phải production, nhập một tệp không gian làm việc vào đó, rồi xem các space, phiếu
-và tin nhắn bạn mong đợi có ở đó không. Thao tác này chạy đúng con đường mà một lần
-khôi phục thật đi qua, kể cả việc dựng lại FTS, và đây là cách kiểm tra duy nhất cho
-bạn biết bản sao lưu khôi phục được chứ không chỉ đọc được.
-
-Hãy làm việc này một lần khi bạn thiết lập sao lưu, và lặp lại mỗi khi bạn thay đổi nơi
-lưu chúng.
+Kiểm tra thực tế: trên một bản cài đặt không dùng cho sản xuất, hãy nhập một tệp không gian làm việc vào một không gian làm việc tạm thời và tìm các không gian, ticket và tin nhắn mà bạn kỳ vọng. Hãy làm việc này khi bạn thiết lập sao lưu, và bất cứ khi nào bạn thay đổi nơi chúng được lưu trữ.
 
 ## Khắc phục sự cố
 
 | Triệu chứng | Nguyên nhân và cách khắc phục |
-| --- | --- |
-| Tải xuống hoặc tải lên thất bại sau khi kết nối thay đổi | Hãy thử lại trên kết nối đã ghép nối đang hoạt động. Cả đường trực tiếp lẫn relay đều hỗ trợ truyền tệp đã mã hóa; không đường nào để lộ một lối lùi về HTTP bản rõ |
-| "Máy chủ từ chối. Tải xuống không gian làm việc cần vai trò admin của không gian làm việc. Khôi phục một không gian làm việc cần chủ sở hữu máy chủ, đồng thời người đó cũng phải sở hữu không gian làm việc đó. Toàn bộ snapshot cần chủ sở hữu máy chủ." | Vai trò. Tạo, liệt kê hoặc tải xuống một ảnh chụp cài đặt cần chủ sở hữu máy chủ. Tải xuống một không gian làm việc cần admin; khôi phục một không gian làm việc cần chủ sở hữu máy chủ, người cũng phải là owner của không gian làm việc đó |
-| "Chưa thiết lập truyền tệp cho kết nối này. Kết nối lại với máy chủ để tải xuống hoặc tải lên bản sao lưu." | Kết nối này tới máy chủ không có làn truyền tệp, nên **Tải xuống** và tải lên bị tắt. Hãy kết nối lại với máy chủ, rồi thử lại |
-| "Chỉ chủ sở hữu máy chủ mới có thể khôi phục bản sao lưu. Bạn vẫn có thể tải chúng xuống." | Khôi phục thay thế cơ sở dữ liệu của một không gian làm việc trên máy chủ, nên chỉ chủ sở hữu máy chủ mới khôi phục. Hãy tải bản sao lưu xuống và hỏi họ |
-| "Máy chủ này không có bề mặt sao lưu." | Máy chủ không có cổng sao lưu nào được nối — một máy chủ demo. Các thao tác vắng mặt thay vì bị từ chối |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| "Máy chủ từ chối. Tải xuống không gian làm việc cần vai trò admin của không gian làm việc. Khôi phục một không gian làm việc cần chủ sở hữu máy chủ, đồng thời người đó cũng phải sở hữu không gian làm việc đó. Toàn bộ snapshot cần chủ sở hữu máy chủ." | Vai trò của bạn không đủ; xem [Điều kiện tiên quyết](#điều-kiện-tiên-quyết) |
+| "Chưa thiết lập truyền tệp cho kết nối này. Kết nối lại với máy chủ để tải xuống hoặc tải lên bản sao lưu." | Kết nối lại với máy chủ, rồi thử lại |
+| "Chỉ chủ sở hữu máy chủ mới có thể khôi phục bản sao lưu. Bạn vẫn có thể tải chúng xuống." | Tải bản sao lưu xuống và nhờ chủ sở hữu máy chủ khôi phục nó |
+| "Máy chủ này không hỗ trợ sao lưu." | Máy chủ demo: sao lưu không khả dụng |
 | "Tệp lớn hơn mức máy chủ chấp nhận." | Tải lên bị giới hạn ở 8 GiB. Hãy đặt tệp lên máy chủ và nhập đường dẫn của nó vào **Tệp cơ sở dữ liệu không gian làm việc** |
-| Việc khôi phục bị từ chối và không có gì bị thay thế | Tệp không vượt qua một kiểm tra, và thông báo cho biết kiểm tra nào: không phải cơ sở dữ liệu không gian làm việc, bị hỏng, khác với checksum mà ảnh chụp đã ghi lại, một phiên bản máy chủ mới hơn đã ghi nó, hoặc webhook hay lời mời của nó đã thuộc về một không gian làm việc khác trên máy chủ này. Hãy dùng một bản sao khác, hoặc cập nhật máy chủ trước |
-| Một ảnh chụp được liệt kê là **Chưa xác minh** | Ảnh chụp chưa kết thúc, hoặc được tạo trước khi ảnh chụp bắt đầu ghi checksum. Hãy tạo một ảnh chụp mới; trong lúc chờ, hãy khôi phục từng tệp không gian làm việc từ nó |
-| Một ảnh chụp báo có không gian làm việc không được chụp | Những không gian làm việc đó chưa từng được ghi vào, bị hỏng, hoặc bản sao của chúng thất bại. Hãy kiểm tra nhật ký máy chủ |
-| Một không gian làm việc hiển thị **Không gian làm việc này chỉ đọc** | Cơ sở dữ liệu của nó không vượt qua kiểm tra toàn vẹn. Không có gì trong đó được thay đổi cho đến khi chủ sở hữu máy chủ khôi phục nó từ một bản sao lưu |
-| Webhook ngừng đến sau khi không gian làm việc chuyển sang máy chủ khác | Bí mật webhook không đi cùng cơ sở dữ liệu. Lưu lại từng trigger webhook và kết nối đồng bộ ticket trên máy chủ mới, rồi gửi URL mới cho bên gửi |
+| Lần khôi phục bị từ chối và không có gì bị thay thế | Thông báo cho biết kiểm tra nào đã thất bại ([tất cả các kiểm tra](/vi-VN/so-tay/tham-chieu/sao-luu/#kiểm-tra-hợp-lệ-của-workspaceimport)). Hãy dùng một bản sao khác, hoặc cập nhật máy chủ trước |
+| Webhook ngừng đến sau khi không gian làm việc chuyển sang máy chủ khác | Lưu lại từng trigger webhook và kết nối đồng bộ ticket trên máy chủ mới, rồi gửi URL mới cho bên gửi |
 | Một bản cài đặt đã khôi phục không có thông tin xác thực forge hay SSO | `secrets.json` không nằm trong ảnh chụp. Hãy khôi phục nó từ nơi bạn đã cất, hoặc kết nối lại các nhà cung cấp |
-| Một không gian làm việc đã khôi phục bị thiếu ảnh đã dán | Blob nằm bên cạnh cơ sở dữ liệu chứ không nằm trong đó. Hãy sao chép cả `<workspaceId>/blobs/` sang |
+| Một không gian làm việc đã khôi phục bị thiếu ảnh đã dán | Hãy sao chép cả `<workspaceId>/blobs/` sang luôn |
 
 ## Hướng dẫn liên quan
 
 - [Chạy máy chủ không giao diện](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/): thư mục dữ liệu đến từ đâu
 - [Kết nối máy chủ từ xa](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-tu-xa/): kết nối trực tiếp so với kết nối qua relay
-- [Ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/): thông tin xác thực của thiết bị đã ghép nối mà việc truyền đã mã hóa cùng các yêu cầu tài nguyên đã ký của nó dùng
 
 ## Khái niệm và tham chiếu liên quan
 

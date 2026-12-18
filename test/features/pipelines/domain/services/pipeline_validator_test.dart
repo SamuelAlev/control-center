@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 PipelineDefinition _def(List<PipelineStepDefinition> steps) =>
     PipelineDefinition(
-      templateId: 't',
+      pipelineId: 't',
       workspaceId: 'w',
       name: 'T',
       steps: steps,
@@ -65,6 +65,71 @@ void main() {
       ]);
       expect(ex.toString(), contains('err1'));
       expect(ex.toString(), contains('err2'));
+    });
+  });
+
+  group('a step that cannot run is refused', () {
+    List<String> errorsFor(String bodyKey, PipelineNodeConfig config) =>
+        const PipelineValidator()
+            .validate(
+              _def([
+                PipelineStepDefinition(
+                  id: 'n',
+                  kind: StepKind.listen,
+                  bodyKey: bodyKey,
+                  config: config,
+                ),
+              ]),
+            )
+            .where((i) => i.isError && i.stepId == 'n')
+            .map((i) => i.message)
+            .toList();
+
+    test('a sub-pipeline step with no pipeline, or its own', () {
+      expect(
+        errorsFor('flow.callPipeline', const PipelineNodeConfig()),
+        contains(contains('names none')),
+      );
+      expect(
+        errorsFor(
+          'flow.callPipeline',
+          const PipelineNodeConfig(extras: {'pipelineId': 't'}),
+        ),
+        contains(contains('cannot call itself')),
+      );
+      expect(
+        errorsFor(
+          'flow.callPipeline',
+          const PipelineNodeConfig(extras: {'pipelineId': 'other'}),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('an agent step with no agent or no prompt', () {
+      const room = {'spaceId': 'space-1'};
+      expect(
+        errorsFor(
+          'conversation.promptAgent',
+          const PipelineNodeConfig(extras: room),
+        ),
+        [contains('has no agent'), contains('has no prompt')],
+      );
+      expect(
+        errorsFor(
+          'conversation.promptAgent',
+          const PipelineNodeConfig(agentId: 'a', prompt: 'Do it', extras: room),
+        ),
+        isEmpty,
+      );
+      expect(
+        errorsFor('human.gate', const PipelineNodeConfig(extras: room)),
+        [contains('has no agent')],
+      );
+      expect(
+        errorsFor('team.dispatch', const PipelineNodeConfig(extras: room)),
+        [contains('has no team'), contains('has no prompt')],
+      );
     });
   });
 
@@ -1953,7 +2018,7 @@ void main() {
 
   group('PipelineValidator — agent steps need a room', () {
     // A room is a repo checkout. An agent step joins one and never opens one,
-    // so a template whose agent step names no conversation cannot run — and
+    // so a pipeline whose agent step names no conversation cannot run — and
     // that is worth saying when it is saved, not halfway through a run that
     // has already dispatched its earlier steps.
     PipelineStepDefinition trigger() => PipelineStepDefinition(
@@ -1990,6 +2055,7 @@ void main() {
           config: PipelineNodeConfig(
             label: 'Work',
             outputKey: 'result',
+            agentId: 'agent-1',
             prompt: 'Do it',
             extras: room == null ? const {} : {'spaceId': room},
           ),
@@ -2037,7 +2103,7 @@ void main() {
     });
 
     test('accepts a literal room id', () {
-      // A space authored outside this template (an operator's room, a plan's
+      // A space authored outside this pipeline (an operator's room, a plan's
       // conversation). Whether it still exists is a runtime question.
       final def = _def([
         trigger(),

@@ -1529,7 +1529,7 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
           PipelineRunCompleted(
             pipelineRunId: 'R-2',
             workspaceId: 'ws-1',
-            templateId: 'tpl-1',
+            pipelineId: 'tpl-1',
             occurredAt: now,
           ),
         )
@@ -1537,7 +1537,7 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
           PipelineRunCompleted(
             pipelineRunId: 'R-1',
             workspaceId: 'ws-1',
-            templateId: 'tpl-1',
+            pipelineId: 'tpl-1',
             occurredAt: now,
           ),
         );

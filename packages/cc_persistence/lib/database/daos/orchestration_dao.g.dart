@@ -13,8 +13,7 @@ mixin _$OrchestrationDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
       attachedDatabase.pipelineRunsTable;
   $SpacesTableTable get spacesTable => attachedDatabase.spacesTable;
   $TicketsTableTable get ticketsTable => attachedDatabase.ticketsTable;
-  $PipelineTemplatesTableTable get pipelineTemplatesTable =>
-      attachedDatabase.pipelineTemplatesTable;
+  $PipelinesTableTable get pipelinesTable => attachedDatabase.pipelinesTable;
   $OrchestrationsTableTable get orchestrationsTable =>
       attachedDatabase.orchestrationsTable;
   OrchestrationDaoManager get managers => OrchestrationDaoManager(this);
@@ -43,10 +42,10 @@ class OrchestrationDaoManager {
       $$SpacesTableTableTableManager(_db.attachedDatabase, _db.spacesTable);
   $$TicketsTableTableTableManager get ticketsTable =>
       $$TicketsTableTableTableManager(_db.attachedDatabase, _db.ticketsTable);
-  $$PipelineTemplatesTableTableTableManager get pipelineTemplatesTable =>
-      $$PipelineTemplatesTableTableTableManager(
+  $$PipelinesTableTableTableManager get pipelinesTable =>
+      $$PipelinesTableTableTableManager(
         _db.attachedDatabase,
-        _db.pipelineTemplatesTable,
+        _db.pipelinesTable,
       );
   $$OrchestrationsTableTableTableManager get orchestrationsTable =>
       $$OrchestrationsTableTableTableManager(

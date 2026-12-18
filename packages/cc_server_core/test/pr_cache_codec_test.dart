@@ -232,6 +232,68 @@ void main() {
       );
     });
 
+    test('the attachment HTML of a comment, an inline comment and a review', () {
+      const html =
+          '<img src="https://private-user-images.githubusercontent.com/1/'
+          '2-afc1ffe4-536f-444f-bc06-58aa9cd6bb6a.png?jwt=a.b.c">';
+      const user = PrUser(login: 'u', avatarUrl: '');
+      expect(
+        PrCacheCodec.issueCommentFromCache(
+          PrCacheCodec.issueCommentToCache(
+            IssueComment(
+              id: 1,
+              body: 'b',
+              user: user,
+              createdAt: DateTime.utc(2025),
+              bodyHtml: html,
+            ),
+          ),
+        ).bodyHtml,
+        html,
+      );
+      expect(
+        PrCacheCodec.reviewCommentFromCache(
+          PrCacheCodec.reviewCommentToCache(
+            PrCodeReviewComment(
+              id: 2,
+              body: 'b',
+              user: user,
+              path: 'a.dart',
+              position: 1,
+              createdAt: DateTime.utc(2025),
+              bodyHtml: html,
+            ),
+          ),
+        ).bodyHtml,
+        html,
+      );
+      expect(
+        PrCacheCodec.reviewFromCache(
+          PrCacheCodec.reviewToCache(
+            const PrReviewSubmission(
+              state: PrReviewSubmissionState.commented,
+              author: user,
+              body: 'b',
+              bodyHtml: html,
+            ),
+          ),
+        ).bodyHtml,
+        html,
+      );
+      // Absent stays absent: a comment without attachments adds no key.
+      expect(
+        PrCacheCodec.issueCommentToCache(
+          IssueComment(
+            id: 1,
+            body: 'b',
+            user: user,
+            createdAt: DateTime.utc(2025),
+          ),
+        ).containsKey('body_html'),
+        isFalse,
+      );
+    });
+
     test('a timeline event', () {
       final e = PrTimelineEvent(
         kind: PrTimelineEventKind.reviewRequested,

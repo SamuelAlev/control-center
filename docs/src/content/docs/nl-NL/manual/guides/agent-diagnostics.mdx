@@ -2,10 +2,8 @@
 title: Een agent diagnosticeren
 description: Loop het runlog, de adapterdetectie, de serverstatus en de hostdiagnose door wanneer een agent geen runs meer produceert.
 slug: nl-NL/handleiding/gidsen/agent-diagnosticeren
-sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
+sourceHash: 44fd765dfcbeaf3e331aea8975346f28d9c3da6a
 ---
-
-Deze gids laat zien hoe je erachter komt waarom een agent geen runs produceert.
 
 Werk van boven naar beneden: eerst de eigen runs van de agent, dan zijn backend,
 dan de server, dan de host.
@@ -14,127 +12,45 @@ dan de server, dan de host.
 
 **Instellingen → Werkruimte → Agenten** → selecteer de agent → **Logboeken**.
 
-Elke run toont een statusbadge, een duur ("Running…" zolang hij loopt), de begin-
-en eindtijd, de PID en de adapter die is gebruikt. **Bekijken** opent de ruwe
-gebeurtenissenstroom van die run. **Stoppen** beëindigt een lopend proces en zet
-de run op "Killed by user"; **Actieve stoppen** in de kop doet hetzelfde voor
-elke lopende run van die agent in deze werkruimte. Je kunt alleen actieve agentruns in werkruimtes waar je lid van bent zien en stoppen; de servereigenaar ziet en stopt ze allemaal.
+**Bekijken** opent de ruwe eventstroom van de run. **Stoppen** stopt een lopende run, en **Actieve stoppen** stopt elke actieve run van die agent in deze werkruimte.
 
 Lees het zo:
 
-- **Helemaal geen runs** — de dispatch heeft nooit plaatsgevonden. Vermeldingen
-  in de composer bestaan uit `@` plus woordtekens (letters, cijfers, underscore).
-  Resolutie is een exacte of prefixmatch op de agentnaam, dus `@code-reviewer`
-  wordt geparseerd als `code` en kan alsnog een agent met de naam
-  `code-reviewer` wekken. Een naam met een spatie kan niet als één token worden
-  vermeld. Ga dan naar stap 2.
-- **Een run die meteen met een fout eindigde** — open **Bekijken**. Een fout bij
-  het starten van de backend verschijnt hier als een procesfout. Bij de melding "Deze server heeft geen sandbox, dus alleen de serverbeheerder kan hier agents uitvoeren." betekent dat de machine van de server geen OS-sandbox heeft en dat jij niet de eigenaar bent; zie [Sandboxbeleid configureren](/nl-NL/handleiding/gidsen/sandboxbeleid/#mijn-agentrun-is-geweigerd-met-deze-server-heeft-geen-sandbox).
-- **Een run die blijft hangen op "Running…"** — stop hem en controleer daarna de
-  **Stilte-time-out (minuten)** van de agent op het tabblad **Instellingen**. Zonder
-  ingestelde time-out geldt de standaardwaarde per modus.
-- **Een voltooide run zonder bruikbare uitvoer** — de status in het runlog blijft
-  `completed` voor een run die eindigde zonder het resultaat dat zijn modus
-  vereiste; het eerlijke signaal is de samenvattingstekst, niet de badge.
-
-Het tabblad **Logboeken** toont geen kosten. Gebruik voor uitgaven de tabel per
-agent in **Observeerbaarheid → Overzicht**.
+- **Geen runs helemaal.** Het bericht heeft de agent nooit bereikt. Controleer of je bericht hem met `@` en zijn naam heeft genoemd, en ga dan naar stap 2.
+- **Een run die meteen met een fout eindigde.** Open **Bekijken**. Een fout bij het starten van de backend verschijnt hier als een procesfout. Het bericht "Deze server heeft geen sandbox, dus alleen de serverbeheerder kan hier agents uitvoeren." betekent dat de machine van de server geen OS-sandbox heeft en dat jij niet de eigenaar bent; zie [Sandboxbeleid configureren](/nl-NL/handleiding/gidsen/sandboxbeleid/#mijn-agentrun-is-geweigerd-met-deze-server-heeft-geen-sandbox).
+- **Een run die blijft hangen op running.** Stop hem en controleer daarna de **Stilte-time-out (minuten)** onder **Geavanceerd** op het tabblad **Instellingen** van de agent.
+- **Een voltooide run zonder bruikbare uitvoer.** De status zegt alleen dat de run is beëindigd; lees de samenvatting om te zien of hij het werk heeft gedaan.
 
 ## 2. Controleer de backend van de agent
 
-**Instellingen → Server → Modelaanbieders** (`/settings/server/providers`).
+**Instellingen → Server → Modelaanbieders**.
 
-De lijst **Gedetecteerde runners** toont elke adapter met zijn detectieresultaat —
-een geïnstalleerde versie, "Controleren…" of "Niet gevonden" — plus het gevonden
-pad en de chips met mogelijkheden voor een gevonden CLI. Druk in de paginakop op
-**Vernieuwen** om opnieuw te detecteren.
-
-De detectie draait op de machine die `cc_server` host, niet op de machine waarnaar
-je kijkt. Als je de webclient of een gekoppeld apparaat gebruikt, betekent "Niet
-gevonden" dat de CLI op de serverhost ontbreekt.
+De lijst **Gedetecteerde runners** toont het detectieresultaat van elke adapter (een geïnstalleerde versie, **Controleren…** of **Niet gevonden**) en het pad. Klik op **Vernieuwen** om opnieuw te detecteren. De detectie draait op de machine waarop de server draait, niet op de machine waar je naar kijkt: "Niet gevonden" in de webclient of op een gekoppeld apparaat betekent dat de CLI op de serverhost ontbreekt.
 
 Twee dingen om te controleren:
 
-- **Of de agent überhaupt een adapter heeft ingesteld.** Een agent met een lege
-  adapter wordt gedispatcht naar **Control Center (built-in)** en het runlog
-  registreert `cc-harness`, zodat het transcript vermeldt wat er werkelijk
-  draaide. Zonder model erbij vraagt hij Anthropic om zijn standaardmodel — wat
-  mislukt met `No credential for provider "anthropic"` tenzij je een
-  Anthropic-account hebt verbonden. De meegeleverde specialisten worden zonder
-  adapter geleverd.
-- **Of de ingebouwde adapter een model heeft.** Zijn modellenlijst wordt live
-  samengesteld uit de providers die verderop op deze pagina zijn verbonden, dus
-  een provider zonder opgeslagen referentie levert nul modellen.
+- **De agent heeft een adapter.** Een agent zonder adapter draait op **Control Center (built-in)**. Zonder model erbij vraagt hij Anthropic om zijn standaardmodel, wat faalt met `No credential for provider "anthropic"` tenzij je een Anthropic-account hebt verbonden.
+- **De ingebouwde adapter heeft een model.** Zijn modellijst komt van de providers die verderop op dezelfde pagina zijn verbonden, dus een provider zonder referentie levert geen modellen.
 
-De adaptercatalogus zelf ligt vast — je kunt geen nieuwe adapter registreren. Wat
-je hier per adapter kunt aanpassen, zijn de opstartargumenten en de
-omgevingsvariabelen. Let op: een omgevings-override per adapter verslaat stil een
-verbonden provideraccount wanneer referenties worden bepaald.
+De **Extra argumenten** en **Omgevingsvariabelen** die je per adapter op deze pagina kunt instellen, blijven op je apparaat en bereiken de runs niet.
 
 ## 3. Controleer de server
 
-**Instellingen → Server → Verbinding en status** (`/settings/server/connection`)
-laat zien met welke server deze client praat en wat die rapporteert.
+**Instellingen → Server → Verbinding en status** toont met welke server deze client praat en wat die rapporteert.
 
-Voor een headless server is `GET /healthz` dezelfde informatie zonder client. Het
-is bewust ongeauthenticeerd en CORS-open:
+Voor een headless server geeft `GET /healthz` dezelfde informatie zonder client, zonder aanmelding:
 
 ```
 curl http://localhost:9030/healthz
 ```
 
-Het retourneert de status van de server, de uptime in seconden, het aantal live
-verbindingen, de gebonden poort, de buildversie en git-SHA, de schemaversie van de
-werkruimte, de RPC-catalogusversie, de server-id, -naam en
-identiteitsvingerafdruk, of de binding onveilig is en een `codeGraph`-blok met
-tellers voor `watching` / `indexing` / `pending`. Als een cache verkeer heeft
-gezien, bevat het ook een `caches`-blok; een demoserver voegt `demo: true` toe.
-
-Twee dingen die je moet weten wanneer een wijziging "in tests werkt, maar niet in
-de app":
-
-- De desktop start bij voorkeur een **vooraf gebouwde** `cc_server`-binary in
-  plaats van de bron. Een nieuwe RPC-op of MCP-tool verschijnt pas nadat de binary
-  opnieuw is gebouwd, en het opstartlog waarschuwt wanneer de git-SHA van het
-  kindproces afwijkt van die van de app.
-- De desktop beëindigt een gestarte server die binnen 20 seconden zijn
-  gereedheidsbanner niet heeft geprint, en valt terug op een foutscherm.
-
 ## 4. Controleer de host
 
-**Instellingen → Server → Onderhoud** opent op **Diagnose en privacy** (`/settings/server/maintenance?section=diagnostics`)
-is het deel op hostniveau van de pagina. Die bevat:
+**Instellingen → Server → Onderhoud** opent op **Diagnose en privacy**:
 
-- **Sandboxing** — de hoofdschakelaar, de gedetecteerde backend en een installatiehint. Alleen de
-  gedetecteerde backend komt van de server; zie de waarschuwing hieronder.
-- **Semantisch zoeken** — de levenscyclus van het embeddingmodel op het apparaat:
-  geïnstalleerd, bezig met downloaden met een percentage, niet geïnstalleerd of
-  een installatiefout. Tot het is geïnstalleerd, blijven geheugen en codezoeken
-  alleen op trefwoorden.
-- **Systeemgedrag** — houd de computer wakker terwijl agenten draaien.
-- **Logniveau** — verhoog het voordat je een fout reproduceert.
-- **Privacy** — of ruwe diffinhoud naar het model van de agent mag worden
-  doorgestuurd en of crashrapporten worden verzonden.
-
-**Apparaatstandaarden herstellen**, naast de kop, zet terug wat dit apparaat opslaat voor dit deel van de pagina: sandboxing aan met de automatisch gekozen backend, wakker blijven aan, logging uit. De twee privacyschakelaars blijven staan zoals je ze hebt ingesteld, en de knop is uitgeschakeld zolang niets afwijkt van de standaarden.
-
-:::caution[Deze sectie rapporteert de host; de bedieningselementen zijn client-side]
-Detectie en handhaving komen overeen: waar de detector een native backend
-rapporteert, zijn agentruns op die host er echt in omhuld. Maar de detector is het
-enige live onderdeel in deze sectie. De hoofdschakelaar en de backendkiezer zijn voorkeuren die op jouw apparaat zijn opgeslagen, en de server leest ze geen van beide — de eigen schakelaar van de server is `--sandbox` (`on` standaard, `off` om af te zien van sandboxing).
-
-Een waarschuwing hier is dus het waard om er iets mee te doen. Op een host zonder backend is dat precies waarom iemand anders dan de servereigenaar helemaal geen agents kan draaien. Lees het opstartlog om te
-bevestigen in welke toestand de server verkeert: het print `agent sandbox ON` met
-de backendnotitie, `no OS-native agent sandbox on this host` met een
-installatiehint, of `agent sandbox DISABLED by --sandbox off`, en de blootstellingsregel bevat `sandbox=native`, `sandbox=unavailable` of `sandbox=off`. `GET /healthz`
-bevat geen sandboxveld.
-
-Waar geen backend is (altijd Windows, Linux of WSL2 zonder `bwrap` en `socat`),
-starten alleen runs waarvoor de servereigenaar verantwoordelijk is, en worden die van alle anderen geweigerd. De runs die daar starten, en elke run onder `--sandbox off`, worden **niet** gesandboxed, en wat ze begrenst is de eigen checkout van het
-gesprek, het forge-token met alleen leesrechten en de push-gateway, de
-actiebeveiligingen, het saneren van de omgeving en het tooloppervlak dat de modus
-van het gesprek toestaat.
-:::
+- **Sandboxing**: of deze host een OS-sandbox heeft, en welke backend. Om te controleren wat de server zelf afdwingt, zie [Controleren of je agentruns in een sandbox draaien](/nl-NL/handleiding/gidsen/sandboxbeleid/#controleren-of-je-agentruns-in-een-sandbox-draaien).
+- **Semantisch zoeken**: of het embeddingmodel op het apparaat is geïnstalleerd. Zolang dat niet zo is, zijn geheugen- en codezoekopdrachten alleen op trefwoorden.
+- **Logniveau**: verhoog het voordat je een fout reproduceert.
 
 ## Veelvoorkomende storingen
 
@@ -153,28 +69,19 @@ controleer **Naar een remote pushen** en **Een pull request openen** onder
 geen GitHub-inloggegevens heeft die kunnen pushen, installeer dan de GitHub App
 op die repo of koppel GitHub.
 
-### Semantisch zoeken levert niets bruikbaars op
-
-Controleer **Instellingen → Server → Onderhoud → Semantisch zoeken**. Tot
-het embeddingmodel is geïnstalleerd, gebeurt zoeken alleen op trefwoorden. Rijen
-die zijn geschreven voordat het model was geïnstalleerd, worden nooit bijgevuld en
-blijven dus ook daarna alleen op trefwoorden doorzoekbaar.
-
 ### De server start helemaal niet op
 
-Native bibliotheken zijn vereist en er is geen terugvalmodus. Een ontbrekende dylib, of een ontbrekende codemodus-runner (`bin/codemode/cc_codemode`), zorgt dat `cc_server` weigert te starten en noemt de boosdoener in de fout. Zet de natives klaar met `scripts/natives/build_natives.sh` en bouw de serverbinary opnieuw met `scripts/build_server.sh`.
+Een ontbrekende native bibliotheek of codemodus-runner zorgt dat de server weigert te starten en noemt het ontbrekende bestand. Er is geen terugvalmodus: installeer opnieuw, of zet voor een bronbuild de natives klaar met `scripts/natives/build_natives.sh` en bouw opnieuw met `scripts/build_server.sh`.
 
 ### Een script is mislukt, of codemodus wordt niet aangeboden
 
-Om te zien wat een [codemodus](/nl-NL/handleiding/concepten/codemodus/)-script heeft gedaan, open je de opname van het script via **Opname openen** op zijn rij in de conversatie, of via **Observeerbaarheid → Codeuitvoeringen**. De opname zegt in gewone woorden hoe het script eindigde (de tijd was op, de processortijd was op, de geheugenlimiet is bereikt, er is een fout gegooid), en somt elke toolaanroep op die het deed, met of de beveiligingen hem toestonden, een persoon hem goedkeurde of hij werd geweigerd.
+Om te zien wat een [codemodus](/nl-NL/handleiding/concepten/codemodus/)-script heeft gedaan, open je de opname van het script via **Opname openen** op zijn rij in het gesprek, of via **Codeuitvoeringen** op de pagina **Observeerbaarheid**.
 
-Als de agent helemaal geen `repl`-tool heeft, open je **Instellingen → Werkruimte → Codemodus**. Onder **Status** zegt **Op deze server** **Beschikbaar** of **Niet beschikbaar**; **Niet beschikbaar** betekent dat de server de scriptrunner op zijn host niet kan afsluiten, en de pagina noemt de reden. Het opstartlogboek van de server heeft dezelfde regel (`code_mode=…`). Een run zonder werkruimte, waarvan de limieten van de werkruimte niet konden worden gelezen of waarvan het runlogboek niet kon worden geschreven, krijgt ook geen `repl` en roept zijn tools direct aan.
+Als de agent helemaal geen `repl`-tool heeft, open je **Instellingen → Werkruimte → Codemodus**. **Niet beschikbaar** daar betekent dat de server geen scripts op zijn host kan draaien, en de pagina noemt de reden. Het opstartlogboek van de server heeft dezelfde regel (`code_mode=…`).
 
 ### Een actie wordt stil geweigerd
 
-Een `prompt`-beslissing van een beveiliging zonder verbonden goedkeurder wordt
-geweigerd, en dat is bewust. Controleer de regels van de werkruimte onder
-**Instellingen → Werkruimte → Agentmachtigingen**.
+Een goedkeuringsverzoek waarop niemand antwoordt, telt als geweigerd zodra de wachttijd afloopt. Controleer de regels van de werkruimte onder **Instellingen → Werkruimte → Agentmachtigingen**.
 
 ## Gerelateerde gidsen
 

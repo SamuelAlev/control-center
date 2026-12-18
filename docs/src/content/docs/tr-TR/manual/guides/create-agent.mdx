@@ -2,85 +2,61 @@
 title: Ajan oluşturma ve yapılandırma
 description: Bir çalışma alanına ajan ekleyin, ona bir adaptör, model, beceri ve izin verin ve çalıştığını doğrulayın.
 slug: tr-TR/kilavuz/nasil-yapilir/ajan-olusturma
-sourceHash: 58596a19e502ffa5156e2c256d7b456c8bd8d02b
+sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
 ---
 
-Bu kılavuz, bir çalışma alanına nasıl ajan ekleyeceğinizi ve onu gerçekten çalışana kadar nasıl yapılandıracağınızı gösterir.
-
-Her çalışma alanı altı ajanla birlikte gelir — bir CEO ile `qa`, `architect`, `engineer`, `librarian` ve `content-synthesizer` —, bu yüzden genellikle daha hiçbirini yapılandırmadan ajanlarınız olur. Aşağıdaki adımlar hazır gelen bir ajan için de yeni bir ajan için de aynı şekilde geçerlidir.
+Her çalışma alanı altı ajanla birlikte gelir — bir CEO ile `qa`, `architect`, `engineer`, `librarian` ve `content-synthesizer` — bu yüzden genellikle hiçbirini yapılandırmadan önce ajanlarınız olur.
 
 ## Başlamadan önce
 
-- Bir çalışma alanının içindesiniz. Bütün yüzey **Ayarlar → Çalışma alanı → Ajanlar** (`/settings/workspace/agents`) altında bulunur.
 - Ajanın bir arka uca ihtiyacı olacak. Ya **Ayarlar → Sunucu → Model sağlayıcıları** altından yerleşik harness için bir sağlayıcı bağlayın ya da `cc_server`'ı barındıran makineye Claude Code CLI'yi kurun.
 - Ajanın beceri taşımasını istiyorsanız, önce bunları **Ayarlar → Çalışma alanı → Beceriler** altından kurun. Ajan formu yalnızca çalışma alanında zaten var olan becerileri açıp kapatmanıza izin verir.
 
 ## Ajanı ekleyin
 
 1. **Ayarlar → Çalışma alanı → Ajanlar** yolunu açın.
-2. **Yeni**'a tıklayın.
+2. Ajan listesinin filtresinin yanındaki **Yeni**'ye tıklayın.
 
-Herhangi bir iletişim penceresi ya da rol seçici yoktur. "Adsız ajan" adlı bir ajan hemen oluşturulur ve sağdaki ayrıntı bölmesinde seçili gelir.
-
-Artık soldaki listede "Adsız ajan"ı görmelisiniz; ayrıntı bölmesinin **Ayarlar** sekmesi açık ve **Ad** alanında "Adsız ajan" yazıyor olmalı.
+**Adsız ajan** adında bir ajan oluşturulur ve seçilir; ayrıntı bölmesinin **Ayarlar** sekmesi açılır.
 
 ## Ad verin
 
-- **Ad** — @ ile anmalarda kullanılan kısa tanımlayıcı, örneğin `alice`. Anma ayrıştırması `@` ve ardından gelen sözcük karakterleriyle eşleşir; bu yüzden tire, nokta veya boşluk içeren bir ad asla anılamaz.
-- **Başlık** — insan tarafından okunabilen etiket, örneğin "Kıdemli geliştirici".
+- **Ad** — @ ile anmalarda kullanılan kısa tanımlayıcı, örneğin `alice`. Tek bir sözcük ya da alt çizgi kullanın: anma, tire, nokta ya da boşlukta durur; bu yüzden bunları içeren bir ad anılamaz.
 - **Sistem promptu** — isteğe bağlı ek talimatlar, bir Agent instructions bölümü olarak enjekte edilir; derlenen promptun geri kalanının yerini almaz.
+- **Bağlı olduğu kişi**: başka bir ajan. Bir ekip liderinin kime görev devredeceğine karar vermez.
 
-Formun altındaki **Değişiklikleri kaydet**'e tıklayın. Bu sayfadaki her alan o tek düğmeyle kaydedilir.
+Formun altındaki **Değişiklikleri kaydet**'e tıklayın. Hazır gelen bir ajanda, yanındaki **Varsayılana sıfırla** düğmesi hazır gelen unvanı, kişiliği, becerileri ve raporlama hattını geri getirir; siz kaydedene kadar hiçbir şey yazılmaz.
 
 ## Bir adaptör ve model verin
 
-**Adaptör** açılır menüsü, sunucu ana makinesinde gerçekten bulunan runner'ları listeler. Yerleşik adaptör her zaman bulunur (sunucunun kendisidir). Claude Code yalnızca CLI'si o ana makinede algılandığında görünür:
-
-| Adaptör                   | Arka uç                                     |
-| ------------------------- | ------------------------------------------- |
-| Control Center (built-in) | Süreç içi ajan döngüsü — harici CLI yok     |
-| Claude Code               | `claude -p --output-format stream-json`     |
-
-Modları, yönlendirmeyi, duraklatma/sürdürmeyi, tamamlanma sözleşmelerini ve alt ajanları yalnızca yerleşik adaptör uygular. Claude Code bunların hiçbirini sunmaz. Cursor, Codex ve diğer model sağlayıcıları ayrı runner'lar olarak değil, yerleşik adaptöre bağlanır.
+**Adaptör** açılır menüsü, sunucu ana makinesinde gerçekten bulunan çalıştırıcıları listeler: her zaman **Control Center (built-in)** ve Claude Code'un CLI'si o ana makinede algılandığında **Claude Code**. Anthropic, OpenAI ya da Cursor gibi model sağlayıcıları ayrı çalıştırıcılar olarak değil, yerleşik adaptöre bağlanır.
 
 :::note[Boş bir adaptör, yerleşik döngü anlamına gelir]
-Adaptörü ayarlanmamış bir ajan **Control Center (built-in)** adaptörüne, yani sunucunun içindeki döngüye gönderilir; böylece ana makineye hiçbir şey kurulması gerekmez. Model de ayarlanmamışsa varsayılanını Anthropic'ten ister; dolayısıyla tamamen ayarsız bir ajan yalnızca bir Anthropic hesabı bağladıysanız çalışır. Hazır gelen uzmanlar ikisiyle birlikte gelmez; kullanmayı düşündüğünüz her ajanda ikisini de ayarlayın.
+Model de ayarlanmamışsa Anthropic'ten varsayılanını ister; bu yüzden tamamen ayarlanmamış bir ajan yalnızca bir Anthropic hesabı bağladıysanız çalışır. Hazır gelen uzmanların ikisi de ayarlı gelmez; kullanmayı düşündüğünüz her ajanda ikisini de ayarlayın.
 :::
 
-**Model** açılır menüsü seçtiğiniz adaptöre göre çalışır. Yerleşik adaptörde liste, **Ayarlar → Sunucu → Model sağlayıcıları** altında bağladığınız sağlayıcılardan canlı olarak gelir; bu yüzden kayıtlı kimlik bilgisi olmayan bir sağlayıcı hiç model sağlamaz.
+Yerleşik adaptörde liste, **Ayarlar → Sunucu → Model sağlayıcıları** altında bağladığınız sağlayıcılardan canlı olarak gelir; bu yüzden kayıtlı kimlik bilgisi olmayan bir sağlayıcı hiç model sağlamaz.
 
 ## Beceri ekleyin
 
-**Beceriler**, bu çalışma alanında kurulu beceri paketleri üzerinde bir çip seçicidir. Bir çipi açıp kapatmak için ona dokunun; onay işareti simgesi seçili olanları belirtir. Çalışma alanında hiç beceri yoksa alan "No skills available. Create skills in Settings → Skills first." şeklinde görünür.
+**Beceriler** altında, bu çalışma alanına kurulu bir beceriyi açmak ya da kapatmak için bir çipe tıklayın.
 
-Bir deponun kendi becerilerini burada seçmezsiniz. Bunları içeren bir depo (`.agents/skills/`, `.claude/skills/` veya `.opencode/skills/` içinde), o depoda çalışan ajana bunları otomatik olarak kazandırır ve ajan başka bir depoya geçtiğinde de bunlar değişir — bkz. [Depo kapsamlı beceriler](/tr-TR/kilavuz/kavramlar/ajan-modeli/#depoya-özel-beceriler).
-
-## Raporlama zincirini ve personayı ayarlayın
-
-- **Bağlı olduğu kişi** — adına göre başka bir ajan seçin. Bu, sayfa başlığındaki **Organizasyon şeması** düğmesinin gösterdiği raporlama ağacını oluşturur. Bir ekip liderinin devrederken kullandığı kadro bu değildir — o, ekibin üyelerinden ve onların becerilerinden gelir.
-- **Persona** — üslubu ve davranışı biçimlendiren serbest metin, örneğin: "Basit ve okunabilir çözümleri tercih eder. Yeni yazılan tüm kodlar için test yazar."
+Bir deponun kendi becerilerini burada seçemezsiniz. Bkz. [Depoya özgü beceriler](/tr-TR/kilavuz/kavramlar/ajan-modeli/#depoya-özel-beceriler).
 
 ## Çalıştırmayı ayarlayın
 
-- **Akıl yürütme eforu** — seçenekler seçili modelin kendi yayımladığı düzeylerden gelir: Low / Medium / High; OpenAI tarzı modellerde ayrıca Extra High, Claude tarzı modellerde ise Extra High + Max. Seçili model hiç düşünme düzeyi bildirmiyorsa alan tamamen gizlenir ve modelin kendi varsayılanına döner.
-- **Bağlam penceresi boyutu** — modeli her değiştirdiğinizde modelin bağlam penceresinden önceden doldurulur; model varsayılanı, 200k, 500k ve 1M için tek dokunuşluk çipler bulunur. Modeli seçtikten sonra yazdığınız bir değer, bir sonraki model değişikliğine kadar geçerli olur.
-- **Sessizlik zaman aşımı (dakika)** — bu süre boyunca çıktı vermeyen bir çalıştırmayı sonlandırır. Moda özgü varsayılanı kullanmak için boş bırakın.
+- **Gelişmiş** altında:
+  - **Sessizlik zaman aşımı (dakika)**: bu süre boyunca çıktı vermeyen bir çalıştırmayı sonlandırır (1 ile 240 arası). Moda özgü varsayılanı kullanmak için boş bırakın.
 
 ## İzinleri verin
 
-Bir ajanın kendine ait izin anahtarları yoktur. Neyi push edebileceğini, açabileceğini, birleştirebileceğini ya da nereye erişebileceğini **Ayarlar → Çalışma alanı → Ajan izinleri** altındaki eylem kuralları belirler; burada bir kural bu ajanla sınırlandırılabilir. Varsayılan olarak bir push, bir pull request, bir inceleme ya da birleştirme ve bir takip sistemine yazma, her biri önce size sorar; ağ erişimine ise izin verilir.
-
-Ajanın GitHub belirteci her zaman salt okunurdur. Bir push, iletmeden önce **Uzak depoya push et** kuralına soran Control Center'dan geçer. Her kuralın bir çalıştırmaya nasıl ulaştığı için bkz. [Sandbox politikalarını yapılandırma](/tr-TR/kilavuz/nasil-yapilir/sandbox-politikalari/).
-
-:::note[Kurallar ve işletim sistemi sandbox'ı ayrı katmanlardır]
-Kurallar bir ajanın ne yapabileceğine karar verir; işletim sistemi sandbox'ı ise süreçlerinin nerede okuyup yazabileceğini ve nereye bağlanabileceğini sınırlar. `cc_server`, bulunduğu yerde ajan çalıştırmalarını ana makinenin sandbox'ına sarar — Windows'ta yerel bir arka uç yoktur; Linux ve WSL2 ise `bwrap` ve `socat` gerektirir. Hiçbirinin olmadığı yerde, sahip sandbox'ı herkes için kapatmadıysa yalnızca sunucu sahibinin çalıştırmaları başlar. Sınırların tamamı için bkz. [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/).
-:::
+Bir ajanın kendine ait izin anahtarları yoktur. Neyi push edebileceğini, açabileceğini, birleştirebileceğini ya da nereye erişebileceğini **Ayarlar → Çalışma alanı → Ajan izinleri** altındaki eylem kuralları belirler; burada bir kural bu ajanla sınırlandırılabilir. Bkz. [Eylem kurallarıyla korumaları yapılandırma](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/).
 
 ## Çalıştığını doğrulayın
 
 1. **Ayarlar → Sunucu → Model sağlayıcıları** yolunu açın ve seçtiğiniz adaptörün "Bulunamadı" yerine kurulu bir sürüm bildirdiğini doğrulayın. Yeniden yoklamak için **Yenile**'ye tıklayın — yoklama, baktığınız makinede değil `cc_server`'ı barındıran makinede çalışır.
 2. Ajanla birlikte bir alan açıp ona bir mesaj gönderin ya da mevcut bir alanda onu @ ile anın.
-3. **Ayarlar → Çalışma alanı → Ajanlar** sayfasına dönün, ajanı seçin ve **Loglar** sekmesini açın. Bir durum rozeti, bir süre, bir başlangıç zamanı ve kullandığı adaptörle birlikte bir çalıştırma görünmelidir. **Görünüm**, o çalıştırmanın olay akışını açar.
+3. **Ayarlar → Çalışma alanı → Ajanlar** sayfasına dönün, ajanı seçin ve **Loglar** sekmesini açın. Bir durum rozeti, bir süre, bir başlangıç zamanı ve kullandığı adaptörle birlikte bir çalıştırma görünmelidir.
 
 Hiç çalıştırma görünmüyorsa [Bir ajanı tanılama](/tr-TR/kilavuz/nasil-yapilir/ajan-tanilama/) sayfasını baştan sona uygulayın.
 

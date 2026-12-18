@@ -2,61 +2,37 @@
 title: Bygg et agentteam
 description: Grupper agenter under en leder, slik at tildelt arbeid rutes gjennom én koordinator.
 slug: nb-NO/handbok/slik-gjor-du/bygg-agentteam
-sourceHash: 55add2d16bf90650b7d4cbda7aa78f0fdf1b72e2
+sourceHash: b1fd549227e353419772387053eacfc1083d2d4a
 ---
-
-Denne veiledningen viser hvordan du oppretter et team, gir det en leder og ruter arbeid til det.
 
 Et team er en navngitt gruppe agenter i ett arbeidsområde, der én agent er utpekt som **leder**. Å tildele en sak til teamet vekker lederen, som bryter arbeidet ned og delegerer til medlemmene; når en kjøring for et medlem er ferdig, vekkes lederen igjen for å avgjøre hva som skal skje videre.
 
-Du oppretter, gir nytt navn til og bemannner team under **Innstillinger → Arbeidsområde → Agenter → Team**. Du ruter arbeid til et team på én av to måter: en agent kaller `assign_ticket` med teamets `team_id`, eller en pipeline-node av typen **Team dispatch** sender ut teamet (uten å tildele en sak). Velgeren for tildeling av saker viser deg og enkeltagenter.
-
 ## Opprett et team
 
-1. Åpne **Innstillinger → Arbeidsområde → Agenter** (`/settings/workspace/agents`).
+1. Åpne **Innstillinger → Arbeidsområde → Agenter**.
 2. Klikk på **Team** i sidehodet.
 3. Klikk på **Legg til team**.
 4. Skriv inn et **Teamnavn** (for eksempel «backend» eller «review squad») og en valgfri **Beskrivelse**, og klikk deretter på **Opprett**.
 
-Teamet opprettes og velges, og editoren åpnes i høyre rute.
-
 ## Angi lederen
 
-Dette er trinnet hele funksjonen avhenger av. I teamets editor:
-
-1. Under **Leder** velger du en agent. Hjelpeteksten beskriver det nøyaktig: «Koordinatoren som tar imot teamtildelt arbeid og delegerer til det best egnede medlemmet.»
+1. Under **Leder**, velg en agent: koordinatoren som tar imot teamtildelt arbeid og delegerer til det best egnede medlemmet.
 2. Fyll eventuelt inn **Driftsinstruksjoner** — fritekst som gis til lederen sammen med hver rutet sak.
 
-Å forfremme en agent til leder gjør den også til medlem hvis den ikke allerede var det. Et team som står på **Ingen leder**, er inaktivt: ingenting sendes ut når arbeid rutes til det, og hvis du fjerner den nåværende lederen fra medlemslisten, står teamet uten leder igjen.
+Et team som står på **Ingen leder**, er inaktivt: ingenting sendes ut når arbeid rutes til det, og hvis du fjerner den nåværende lederen fra medlemslisten, står teamet uten leder igjen.
 
 ## Legg til medlemmer
 
-I samme editor bruker du medlemskortet til å legge til agenter fra arbeidsområdet og til å fjerne dem. Medlemmene er listen lederen delegerer på tvers av.
+I samme editor bruker du **Legg til medlem** for å legge til agenter fra arbeidsområdet, og **Fjern fra team** for å ta dem av. En agents **Rapporterer til**-linje har ingen rolle i dette.
 
-Team er knyttet til ett arbeidsområde: bare agenter i dette arbeidsområdet kan bli med.
+## Send arbeid til teamet
 
-## Gi teamet et område
+Velgeren for ansvarlig i en sak har ingen teamvalg. Arbeid når et team på en av to måter:
 
-Det finnes ikke noe automatisk teamområde. Hvis du vil ha ett, oppretter du et vanlig område fra **Områder** og legger teamets agenter til i det. Et `Team` har et navn, en beskrivelse, en leder, instruksjoner og medlemmer — ingen kobling til et område.
+- En agent kaller `assign_ticket` med teamets `team_id`.
+- En pipeline-noden **Team dispatch** sender teamet ut med en prompt, uten en sak. Dispatch-modusen er `allParallel` (én oppgave per medlem, og den venter til hver kjøring er fullført) eller `manager` (bare lederen, som koordinerer i samtalen).
 
-## Rapporteringslinjer er en egen sak
-
-Hver agent har også et felt **Rapporterer til**, som angis i **Innstillinger → Arbeidsområde → Agenter**. Det bygger arbeidsområdets rapporteringstre, som du kan se med knappen **Organisasjonskart** på agentsiden.
-
-Det styrer ikke rutingen til team. En leder velger en delegat fra teamets medlemsliste basert på skills og rolle, ikke fra rapporteringskjeden. Tillatelser for minnetilgang er knyttet til agentens rolle, ikke til rapporteringskjeden, og ingen analyseflate aggregerer per team eller hierarki. Delegeringsvakter begrenser dybden og oppdager sykluser, men de krever aldri at målet er en underordnet.
-
-## Hva en rutet sak utløser
-
-Når en sak faktisk har en teamtildeling:
-
-1. Teamets leder sendes ut med saken, driftsinstruksjonene og medlemslisten.
-2. Lederen delegerer til medlemmene og registrerer vurderingen sin med verktøyet `record_team_activity` — `action` (delegert), `no_action` (ingenting mer å gjøre, noe som stopper videre gjenutløsninger) eller `failed`.
-3. En medlemskjøring lederen startet med en `@mention` eller en melding, vekker lederen igjen når den avsluttes, i samtalen lederen vekte den fra, avgrenset av vakten mot «ingen handling». Arbeid lederen overlot med `delegate_task`, vekker den når saken er avgjort, og et spørsmål den stilte med `ask_agent`, vekker den med svaret (se [Agenter som samarbeider](/nb-NO/handbok/slik-gjor-du/agenter-samarbeider/)).
-
-Pipeline-noden **Team dispatch** er det andre inngangspunktet. Den tar en team-id, en prompt og en utsendingsmodus:
-
-- `allParallel` — én oppgave per medlem i en delt, skjult samtale, som suspenderer til hver kjøring er fullført, der hvert medlems utdata samles under nodens utdataknøkkel
-- `manager` — sender bare ut lederen, som koordinerer i samtalen
+Et team har ikke et eget område. Hvis du vil ha ett, oppretter du et vanlig område fra **Områder** og legger teamets agenter til i det.
 
 ## Relaterte veiledninger
 

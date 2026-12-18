@@ -306,7 +306,7 @@ void main() {
       'isolated_repo.forTicketAcrossWorkspaces',
       'repos.add',
       'skills.install',
-      // Pipeline host-exec: start a run by hand. Template upsert and trigger
+      // Pipeline host-exec: start a run by hand. Pipeline upsert and trigger
       // rows are admitted (bash steps are refused in the handler). Plan/
       // orchestration approve and review hub are the same engine through
       // another door.
@@ -366,7 +366,7 @@ void main() {
     }
   });
 
-  test('template authoring is admitted; only processSpawn is exempt', () {
+  test('pipeline authoring is admitted; only processSpawn is exempt', () {
     RepoOp op(String name, {Set<ActionClass> classes = const {}}) => RepoOp(
       name: name,
       kind: RepoOpKind.mutate,
@@ -374,7 +374,7 @@ void main() {
       handler: (_) async => const <String, dynamic>{},
     );
     expect(DemoProfile.executionClassExempt, {
-      'pipeline_template.upsert',
+      'pipeline.upsert',
       'pipeline_trigger.insert',
       'pipeline_trigger.update',
     });

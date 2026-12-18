@@ -466,6 +466,7 @@ class _AgentSettingsFormState extends ConsumerState<AgentSettingsForm> {
               label: l10n.silenceTimeoutLabel,
               optional: true,
               controlWidth: 260,
+              trailingControl: true,
               child: CcTextField(
                 controller: _silenceTimeoutCtl,
                 hintText: l10n.silenceTimeoutHint,

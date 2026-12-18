@@ -2,12 +2,10 @@
 title: Repos zu einem Arbeitsbereich hinzufügen
 description: So registrierst du Git-Checkouts in einem Arbeitsbereich, damit Agenten daran arbeiten können.
 slug: de-DE/handbuch/anleitungen/repos-hinzufuegen
-sourceHash: 03b3fd3816fd0eeace58da71f38cbeaa46844f8b
+sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
 ---
 
-Diese Anleitung zeigt, wie du einen Git-Checkout in einem Arbeitsbereich registrierst, ihn neu indizierst und wieder entfernst. Ein Repository aus den Ordnern des Servers hinzuzufügen braucht den Serverinhaber; ein Repo zu entfernen braucht einen Administrator des Arbeitsbereichs.
-
-Repos sind **an den Arbeitsbereich gebunden**. Es gibt keine globale Registrierung und keinen eigenen Verknüpfungsschritt: Ein Repo hinzuzufügen und es in einen Arbeitsbereich zu legen sind derselbe Vorgang. Derselbe Checkout, in zwei Arbeitsbereichen registriert, wird zu zwei unabhängigen Zeilen mit zwei verschiedenen IDs — über Arbeitsbereiche hinweg ist die Identität eines Repos sein Dateisystempfad, nie seine ID.
+Ein Repository aus den Ordnern des Servers hinzuzufügen braucht den Serverinhaber; eines zu entfernen braucht einen Administrator des Arbeitsbereichs. Repos sind **an den Arbeitsbereich gebunden**: Derselbe Checkout, der in zwei Arbeitsbereichen registriert ist, wird zu zwei unabhängigen Repositories.
 
 ## Bevor du anfängst
 
@@ -19,9 +17,7 @@ Ein Ordner lässt sich nur registrieren, wenn alle drei Punkte gelten:
 
 Alles andere wird bei der Registrierung mit einer ausdrücklichen Meldung abgelehnt: "Folder is not inside a git work tree.", "No `origin` remote configured for this repository." oder "The `origin` remote is not hosted on a supported forge (github.com, gitlab.com, bitbucket.org).". Einen rein lokalen Modus gibt es nicht.
 
-Die Forge wird vom Remote gelesen und am Repo gespeichert — du wählst sie nie selbst. Ein Arbeitsbereich kann Repos von allen drei gleichzeitig halten, und jedes wird über seine eigene API mit seinen eigenen Zugangsdaten angesprochen. Verschachtelte GitLab-Namespaces bleiben erhalten, deshalb wird `gitlab.com/group/subgroup/project` als Besitzer `group/subgroup` und Name `project` registriert.
-
-Der Ordner muss außerdem auf der Maschine liegen, die `cc_server` hostet, in einem der `--repo-roots`-Verzeichnisse dieses Servers. Diese Zulassungsliste fällt standardmäßig auf das Home-Verzeichnis des Serverbenutzers zurück, und das Navigieren oberhalb einer Wurzel wird abgelehnt. Das Durchsuchen der Ordner des Servers wird nur dem [Serverinhaber](/de-DE/handbuch/konzepte/autorisierung/#der-serverinhaber) angeboten, weil es die eigenen Dateien der Maschine auflistet. Alle anderen sehen dort, wo die Schaltfläche **Repository hinzufügen** wäre, „Der Serverinhaber fügt Repositories aus den Ordnern des Servers hinzu.“, und ein Link zu einem Repository, das keiner ihrer Arbeitsbereiche hat, sagt, dass es in keinem ihrer Arbeitsbereiche verknüpft ist, und bittet darum, dass der Serverinhaber es hinzufügt.
+Der Ordner muss außerdem auf der Maschine liegen, die `cc_server` hostet, in einem der `--repo-roots`-Verzeichnisse dieses Servers. Diese Zulassungsliste fällt standardmäßig auf das Home-Verzeichnis des Serverbenutzers zurück, und das Navigieren oberhalb einer Wurzel wird abgelehnt. Das Durchsuchen der Ordner des Servers wird nur dem [Serverinhaber](/de-DE/handbuch/konzepte/autorisierung/#der-serverinhaber) angeboten, weil es die eigenen Dateien der Maschine auflistet. Alle anderen sehen dort, wo die Schaltfläche **Repository hinzufügen** wäre, „Der Serverinhaber fügt Repositories aus den Ordnern des Servers hinzu.“
 
 Wo der Checkout liegen darf, hängt davon ab, wer ihn verknüpft:
 
@@ -31,68 +27,37 @@ Wo der Checkout liegen darf, hängt davon ab, wer ihn verknüpft:
 
 Der `origin` des Checkouts muss das Repository sein, das du verknüpfst. Ein Ordner, dessen `origin` ein anderes Repository nennt, wird mit „Der Ursprung dieses Ordners ist ein anderes Repository.“ abgelehnt.
 
-### Ordner, die der Server noch nicht verwendet
-
-Ein Repo, dessen Ordner außerhalb des Speichers des Arbeitsbereichs liegt und das nicht vom Serverinhaber verknüpft wurde, etwa eines in einem importierten Arbeitsbereich, zeigt unter seiner Zeile „Dieser Ordner liegt außerhalb des Speichers des Workspaces. Bestätige, dass dieser Server ihn verwenden darf.“, bis der Serverinhaber es bestätigt. Alle anderen sehen stattdessen „Dieser Ordner liegt außerhalb des Speichers des Workspaces. Nur der Serverinhaber kann ihn bestätigen.“
-
-Der Serverinhaber bestätigt es einmal: **Bestätigen** an der Zeile oder **Alle bestätigen** in der Meldung über der Liste, wenn mehrere Repos warten. Jedes wird als Serverinhaber erneut geprüft, mit denselben Prüfungen wie beim Verknüpfen. Bis dahin bleibt es in der Liste, wird aber nicht geöffnet, bereitgestellt oder indiziert: Kein Editor, kein Terminal, keine Environment und kein Bereichs-Checkout nutzt es, und der Code-Graph überspringt es. Denselben Ordner als Serverinhaber erneut hinzuzufügen wirkt wie das Bestätigen und behält die ID des Repos bei.
-
-Ein Checkout, den ein symbolischer Link anderswohin verschoben hat, wird genauso behandelt: Er bleibt gelistet und ungenutzt, bis ihn jemand, der den Ordner verknüpfen darf, auf den er nun zeigt, erneut verknüpft.
-
 Du musst außerdem beim Forge des Repos angemeldet sein, und dein eigenes Konto muss das Repo sehen können.
 
 ## Einen Checkout registrieren
 
-Für diese Schritte musst du der Serverinhaber sein.
-
-1. Öffne **Einstellungen → Arbeitsbereich → Repositorys** (`/workspaces/<id>/settings/workspace/repositories`).
-2. Klicke auf **Repository hinzufügen**.
-
-Der Dialog ist ein navigierbarer Browser über das Dateisystem **des Servers**, nicht über deins. Der Ablauf ist auf Desktop, Web und Smartphone derselbe, weil ein nativer Ordnerdialog einen Ordner auf der falschen Maschine wählen würde.
-
+1. Öffne **Einstellungen → Arbeitsbereich → Repositorys**.
+2. Klicke auf **Repository hinzufügen**. Der Dialog durchsucht das Dateisystem des **Servers**, nicht deins.
 3. Navigiere innerhalb der konfigurierten Wurzeln des Servers. Ordner, die Git-Checkouts sind, sind gekennzeichnet.
 4. Hake beliebig viele davon an. Die Auswahl bleibt beim Navigieren erhalten, du kannst also Checkouts aus mehreren Ordnern sammeln.
 5. Registriere sie in einem Schwung.
 
-Ein fehlgeschlagener Eintrag verwirft nie den Rest des Schwungs — du bekommst die angelegten IDs plus einen Fehler je Pfad für jeden, der abgelehnt wurde. Einen Pfad erneut zu registrieren, der in diesem Arbeitsbereich schon vorhanden ist, liefert das bestehende Repo zurück, statt ein Duplikat anzulegen.
+Ein fehlgeschlagener Pfad verwirft nie den Rest der Auswahl; jeder abgelehnte Pfad zeigt seinen eigenen Fehler.
 
-Jedes registrierte Repo erscheint in der Liste mit seinem `owner/name`, einem Kennzeichen, das die Forge nennt, und seinem Pfad auf dem Server. GitHub-Repos zeigen außerdem den Avatar des Besitzers; die anderen Forges haben keine ableitbare URL für den Besitzer-Avatar, deshalb fallen sie auf Initialen zurück.
+Beim Registrieren eines Checkouts startet die Indizierung für den Code-Graphen. Mit der Schaltfläche **Code indizieren** in jeder Zeile startet man den Indexer erneut, mit Fortschritt und einem Abbrechen-Steuerelement während des Laufs. Siehe [Code mit dem Code-Graphen durchsuchen](/de-DE/handbuch/anleitungen/code-suche/).
 
-Das Forge-Kennzeichen zählt in einem gemischten Arbeitsbereich: Zwei Repos können auf verschiedenen Forges beide `acme/web` heißen, und sie verhalten sich unterschiedlich — was ein Review kann und wohin ein Link führt.
+Ziehe den Griff einer Zeile, um die Liste neu zu ordnen; jede Repo-Liste in der App folgt dieser Reihenfolge.
 
-## Was danach passiert
+## Ordner, die der Server noch nicht verwendet
 
-Die Registrierung löst ein `RepoAdded`-Ereignis aus, das auf diesen Arbeitsbereich begrenzt ist, und startet damit die Pipeline `index_code` für diesen Checkout. Das füllt den Code-Graph, damit Suche und Auswirkungsanalyse etwas zu antworten haben.
-
-Indiziert werden nur Dateien, deren Sprache eine mitgelieferte Grammatik hat (Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB und Ada). Siehe [Code mit dem Code-Graph suchen](/de-DE/handbuch/anleitungen/code-suche/).
-
-## Ein Repo neu indizieren
-
-Jede Zeile trägt eine Schaltfläche **Code indizieren**. Klicke sie, um die Indizierung für diesen Checkout erneut anzustoßen; während sie läuft, wird die Schaltfläche zur Fortschrittsanzeige mit erledigten Dateien gegenüber der Gesamtzahl, plus einer Steuerung zum Abbrechen. Ist sie fertig, wird daraus ein Häkchen mit der Symbolanzahl oder eine Warnung, wenn der Lauf fehlgeschlagen ist.
-
-## Repos umsortieren
-
-Ziehe den Griff an einer Zeile. Die Reihenfolge, die du festlegst, ist die Reihenfolge, die jede Repo-Liste in der App zurückliest.
+Ein Repository, dessen Ordner außerhalb des Speichers des Arbeitsbereichs liegt und nicht vom Serverinhaber verknüpft wurde, etwa eines in einem importierten Arbeitsbereich, zeigt unter seiner Zeile „Dieser Ordner liegt außerhalb des Speichers des Workspaces. Bestätige, dass dieser Server ihn verwenden darf.“ Bis der Serverinhaber in der Zeile auf **Bestätigen** klickt (oder oben in der Liste auf **Alle bestätigen**), bleibt es aufgeführt, wird aber nicht geöffnet, bereitgestellt oder indiziert. Dasselbe passiert, wenn ein symbolischer Link den Checkout woanders hin verschoben hat. Wenn du nicht der Serverinhaber bist, frag ihn.
 
 ## Den GitHub-Link korrigieren
 
-Das Link-Symbol an einer Zeile öffnet einen Editor für den GitHub-Besitzer und den Repository-Namen des Repos.
+Das Link-Symbol an einer Zeile bearbeitet den GitHub-Eigentümer und den Namen des Repositories. Du brauchst es selten: Ein Link folgt der dauerhaften ID des Repositories auf der Forge, daher werden Umbenennungen und Übertragungen automatisch nachverfolgt. Um zu ändern, auf welches Forge-Repository ein Link zeigt, braucht es einen Administrator des Arbeitsbereichs; geprüft wird das gegen die Forge mit dessen eigener Anmeldung.
 
-Du brauchst ihn selten. Eine Verknüpfung hängt an der dauerhaften ID des Repositorys beim Forge, daher wird eine Umbenennung oder Übertragung automatisch nachverfolgt.
-
-- Die Umbenennung eines Repos in Control Center ändert nur seinen Anzeigenamen.
-- Das Ändern, auf welches Forge-Repository eine Verknüpfung zeigt, braucht einen Administrator des Arbeitsbereichs und wird mit dessen eigener Anmeldung beim Forge geprüft, genau wie beim Verknüpfen.
-- Ein verknüpftes Repo lässt sich nicht in ein rein lokales umwandeln.
-
-Zeigt der Pfad später auf ein **anderes** Repository (das ursprüngliche wurde gelöscht und neu angelegt oder durch ein anderes ersetzt), sendet Control Center ihm nichts mehr: keine Tokens, Pushes, Kommentare oder Anfragen. Das betrifft auch die eigenen Aktionen einer Person: Ein Review, Merge oder Kommentar, den du zu einem solchen Repo machst, wird abgelehnt, bei GitHub, GitLab und Bitbucket gleichermaßen. Die Zeile und die Pull Requests des Repos zeigen „_repo_ zeigt jetzt auf ein anderes Repository“, bis ein Administrator des Arbeitsbereichs auf **Neu verknüpfen** klickt.
+Zeigt der Pfad später auf ein **anderes** Repository (das ursprüngliche wurde gelöscht und neu angelegt oder durch ein anderes ersetzt), sendet Control Center ihm nichts mehr: keine Tokens, Pushes, Kommentare oder Anfragen, auch nicht deine eigenen Reviews und Merges. Die Zeile und die Pull Requests des Repos zeigen „_repo_ zeigt jetzt auf ein anderes Repository“, bis ein Administrator des Arbeitsbereichs auf **Neu verknüpfen** klickt.
 
 ## Wer den Code öffnen darf
 
 Eine Repo-Freigabe allein öffnet die Dateien eines Repos nicht. Um Dateien, Diffs, Suche oder ein Terminal dafür zu öffnen, braucht ein Mitglied die Control-Center-Freigabe, und seine eigene Forge-Anmeldung muss das Repo lesen können. Administratoren des Arbeitsbereichs sind davon nicht ausgenommen; der Serverinhaber schon. Siehe [Code folgt dem Forge](/de-DE/handbuch/konzepte/autorisierung/#code-folgt-dem-code-host).
 
-Wenn du einem Mitglied ein Repo freigibst, dessen Forge-Konto es nicht lesen kann, wird die Freigabe gespeichert, und du siehst eine Warnung, etwa „Gespeichert. Ihr GitHub-Konto kann dieses Repository noch nicht lesen, daher bleibt es für die Person verborgen.“
-
-Dieselbe Regel entscheidet, wer einen Bereich öffnen kann. Ein Bereich öffnet sich nur für Mitglieder, die den Code jedes Repos lesen dürfen, das er nutzt, und ist für alle anderen verborgen, samt seinen Suchergebnissen, Lauf-Logs, Todos, Aktivität und Benachrichtigungen. Ein Bereich ohne Repos ist für jedes Mitglied offen. Siehe [Bereiche folgen ihren Repos](/de-DE/handbuch/konzepte/autorisierung/#bereiche-folgen-ihren-repositorys).
+Dieselbe Regel entscheidet, wer einen Space öffnen darf, der das Repository nutzt. Siehe [Spaces folgen ihren Repositories](/de-DE/handbuch/konzepte/autorisierung/#bereiche-folgen-ihren-repositorys). Um einem Mitglied Repositories freizugeben, siehe [Mitglieder einladen und verwalten](/de-DE/handbuch/anleitungen/mitglieder-verwalten/).
 
 ## Ein Repo entfernen
 
@@ -100,21 +65,13 @@ Dieselbe Regel entscheidet, wer einen Bereich öffnen kann. Ein Bereich öffnet 
 2. Klicke auf das Papierkorb-Symbol der Zeile.
 3. Bestätige „Repository aus dem Arbeitsbereich entfernen?“
 
-Der Dialog sagt, was er tut: „_name_ wird aus diesem Arbeitsbereich entfernt. Die lokalen Dateien auf der Festplatte bleiben unberührt.“
-
-Ein Repo zu entfernen braucht einen Administrator des Arbeitsbereichs. Dabei werden außerdem die Forge-Zugangsdaten vergessen, die für dieses Repo gespeichert sind, etwa ein Automatisierungstoken für GitLab oder Bitbucket.
-
-Das Entfernen löscht die Repo-Zeile aus diesem Arbeitsbereich und räumt kaskadierend ihre Code-Graph-Zeilen ab — Symbole, Kanten, Dateien und Index-Checkpoints — dazu jede Repo-Freigabe je Mitglied, ihre Verknüpfungen zwischen Bereich und Repo und ihre Datensätze isolierter Checkouts. Derselbe Checkout, in einem anderen Arbeitsbereich registriert, ist eine unabhängige Zeile und bleibt unberührt. Die Worktrees auf der Platte, auf die diese Datensätze zeigten, baut das Löschen nicht ab.
+Der Checkout auf dem Datenträger bleibt unberührt. Ein Repository zu entfernen braucht einen Administrator des Arbeitsbereichs. Dabei werden der Code-Index des Repositories, jede Freigabe eines Mitglieds dafür und die dafür gespeicherten Forge-Zugangsdaten gelöscht, etwa ein Automatisierungstoken für GitLab oder Bitbucket. Derselbe Checkout, der in einem anderen Arbeitsbereich registriert ist, bleibt unberührt.
 
 ## Fehlersuche
 
 ### Ich habe eine Freigabe, aber das Repository sagt, mein Konto kann es nicht lesen
 
 Dein eigenes Forge-Konto kann das Repo nicht lesen, daher hält Control Center seinen Code von dir fern, obwohl der Arbeitsbereich es freigegeben hat. Melde dich unter **Einstellungen → Du → Profil → Code-Hosting** beim Forge an, falls du es noch nicht getan hast, oder bitte den Besitzer des Repos im Forge um Zugriff. Das Repo öffnet sich, sobald dein Forge-Konto es lesen kann.
-
-### „Dieser Ordner liegt außerhalb des Speichers des Workspaces“
-
-Der Ordner des Repos liegt außerhalb des Speichers des Arbeitsbereichs, und der Serverinhaber hat ihn nicht verknüpft, oder ein symbolischer Link zeigt jetzt woanders hin. Es bleibt gelistet, aber ungenutzt, bis der Serverinhaber es bestätigt oder den Ordner erneut hinzufügt. Bist du nicht der Inhaber, frag ihn. Bist du es, drück an der Zeile **Bestätigen** oder über der Liste **Alle bestätigen**; siehe [Ordner, die der Server noch nicht verwendet](#ordner-die-der-server-noch-nicht-verwendet).
 
 ### „Unter diesem Pfad auf dem Server befindet sich nichts mehr“
 
@@ -131,6 +88,7 @@ Control Center konnte den Forge nicht erreichen, um zu prüfen, ob dein Konto da
 ## Verwandte Anleitungen
 
 - [Code mit dem Code-Graph suchen](/de-DE/handbuch/anleitungen/code-suche/)
+- [Mitglieder einladen und verwalten](/de-DE/handbuch/anleitungen/mitglieder-verwalten/)
 - [Agenten parallel ausführen](/de-DE/handbuch/anleitungen/parallele-agenten/)
 - [GitHub-Integration einrichten](/de-DE/handbuch/anleitungen/github-integration/)
 - [Dein erster Arbeitsbereich](/de-DE/handbuch/tutorials/erster-arbeitsbereich/)

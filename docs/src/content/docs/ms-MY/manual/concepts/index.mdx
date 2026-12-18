@@ -2,24 +2,16 @@
 title: Konsep
 description: Bagaimana Control Center berfungsi dan mengapa ia dibina sebegini — bacaan latar belakang di sebalik panduan.
 slug: ms-MY/manual-pengguna/konsep
-sourceHash: 3e23df9ccb32aa3a751179a3ff5a2628b712f1b0
+sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
 ---
 
-Halaman-halaman ini menerangkan **bagaimana Control Center berfungsi dan mengapa**. Ia
-bertujuan untuk pemahaman, bukan untuk tindakan: tiada halaman di sini merupakan prosedur
-yang perlu diikuti. Apabila anda mahu menyelesaikan tugas tertentu, pergi ke
-[panduan cara](/ms-MY/manual-pengguna/panduan-cara/); apabila anda mahu merujuk sesuatu,
-pergi ke [rujukan](/ms-MY/manual-pengguna/rujukan/).
-
-Bacalah mengikut sebarang urutan. Jika anda baharu, model teras ialah tempat untuk bermula.
+Halaman-halaman ini menerangkan **bagaimana Control Center berfungsi dan mengapa**. Apabila anda mahu menyelesaikan tugas tertentu, pergi ke [panduan cara](/ms-MY/manual-pengguna/panduan-cara/); apabila anda mahu merujuk sesuatu, pergi ke [rujukan](/ms-MY/manual-pengguna/rujukan/).
 
 ## Model teras
 
-Empat idea yang menjadi asas kepada semua yang lain.
-
 - [Ruang kerja dan pengasingan](/ms-MY/manual-pengguna/konsep/ruang-kerja/) — sempadan penyewa dan mengapa ia dikuatkuasakan oleh susun atur pangkalan data dan bukan oleh disiplin pertanyaan
-- [Model ejen](/ms-MY/manual-pengguna/konsep/model-ejen/) — apa yang membentuk ejen: identiti, peranan, kemahiran, penyesuai dan model
-- [Kitaran hayat penghantaran ejen](/ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran/) — apa yang berlaku antara mesej anda dan token pertama ejen
+- [Model ejen](/ms-MY/manual-pengguna/konsep/model-ejen/): apa itu ejen, kemahiran dan kebenarannya, serta apa yang boleh dikuatkuasakan oleh penyesuainya
+- [Kitaran hayat penghantaran ejen](/ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran/): apa yang berlaku dari mesej anda hingga akhir larian, dan cara larian itu direkodkan
 - [Modus](/ms-MY/manual-pengguna/konsep/modus/) — bagaimana `chat`, `plan`, `review` dan `orchestrate` mengubah apa yang boleh dilakukan oleh ejen
 - [Konteks alat dan caching prompt](/ms-MY/manual-pengguna/konsep/konteks-alat/) — mengapa ejen melihat sebahagian daripada alatnya, bagaimana ia mencapai selebihnya dan apa yang memastikan cache pembekal kekal panas
 - [Mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/) — ejen menulis skrip pendek yang memanggil alatnya, had yang dikenakan ke atasnya dan cara skrip itu dikurung serta direkodkan
@@ -32,7 +24,7 @@ Apa yang dibenarkan disentuh oleh ejen dan siapa yang memutuskan.
 
 - [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/) — apa yang sebenarnya membataskan larian ejen pada hari ini
 - [Guardrail](/ms-MY/manual-pengguna/konsep/guardrail/) — satu enjin polisi untuk setiap tindakan yang mengubah keadaan dan bagaimana sesuatu peraturan diselesaikan
-- [Kebenaran](/ms-MY/manual-pengguna/konsep/kebenaran/) — peranan, katalog kebenaran dan jejak audit
+- [Kebenaran](/ms-MY/manual-pengguna/konsep/kebenaran/): peranan, geran repositori, perkongsian, pemilik pelayan dan jejak audit
 - [Stesen dan persekitaran terasing](/ms-MY/manual-pengguna/konsep/stesen/) — mengapa ejen mendapat VM pakai buang dan bukan mesin anda, dan apakah sempadan sebenarnya
 
 ## Mengarahkan kerja
@@ -45,7 +37,7 @@ Menukar niat menjadi kerja yang disiapkan.
 - [Semakan AI](/ms-MY/manual-pengguna/konsep/semakan-ai/) — bagaimana sesuatu PR menjadi PR yang disemak: ruang semakan, konsensus rakan sebaya, paksi dan keputusan Ship/Hold/Block
 - [Perbualan PR](/ms-MY/manual-pengguna/konsep/perbualan-pr/) — menjawab sebutan GitHub atau label `ai-review` dari hos kod itu sendiri
 - [Memori dan pengetahuan](/ms-MY/manual-pengguna/konsep/memori-dan-pengetahuan/) — fakta, polisi dan apa yang dibenarkan diketahui oleh ejen
-- [Evals dan kualiti](/ms-MY/manual-pengguna/konsep/evals-dan-kualiti/) — suite eval dan tab Kualiti
+- [Evals dan kualiti](/ms-MY/manual-pengguna/konsep/evals-dan-kualiti/): suite eval, kempen kemahiran dan cara membaca buktinya
 
 ## Orang dan jangkauan
 
@@ -55,13 +47,12 @@ Bekerja dengan manusia lain dan menjangkau armada dari tempat lain.
 - [Daftar masuk tunggal](/ms-MY/manual-pengguna/konsep/daftar-masuk-tunggal/) — log masuk SAML dan OIDC
 - [Jambatan sembang](/ms-MY/manual-pengguna/konsep/jambatan-sembang/) — mengapa jambatan Slack menghubungi keluar dan apa yang memberi kebenaran kepada mesej dari sembang
 - [Kawalan jauh dan mudah alih](/ms-MY/manual-pengguna/konsep/kawalan-jauh/) — bagaimana telefon mencapai pelayan anda dan model keselamatan di sekelilingnya
-- [Mesyuarat dan transkripsi](/ms-MY/manual-pengguna/konsep/mesyuarat/) — rakaman pada peranti, transkripsi dan peringkasan
+- [Mesyuarat dan transkripsi](/ms-MY/manual-pengguna/konsep/mesyuarat/): rakaman dan transkripsi pada peranti anda sendiri, serta ringkasan, satu-satunya langkah yang keluar dari hos
 - [Kalendar dan penjadualan](/ms-MY/manual-pengguna/konsep/kalendar/) — penyegerakan Google Calendar dan makluman mesyuarat
 
 ## Di sebalik tabir
 
 Bentuk sistem itu sendiri.
 
-- [Seni bina](/ms-MY/manual-pengguna/konsep/seni-bina/) — pelapisan, kernel kongsi, port dan penyesuai
+- [Seni bina](/ms-MY/manual-pengguna/konsep/seni-bina/): satu pelayan dan klien ringan, tempat data dan kelayakan anda disimpan serta apa yang keluar dari pelayan
 - [Penerapan dan klien](/ms-MY/manual-pengguna/konsep/penerapan/) — bagaimana klien desktop, web dan telefon berkaitan dengan satu pelayan
-- [Acara domain](/ms-MY/manual-pengguna/konsep/acara-domain/) — bas dalam proses yang digunakan oleh ciri untuk berkomunikasi

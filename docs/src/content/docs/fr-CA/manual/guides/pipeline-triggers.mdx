@@ -1,104 +1,42 @@
 ---
 title: Configurer des déclencheurs de pipeline
-description: Reliez un modèle pour qu’il démarre sur un événement de domaine, une planification ou un webhook entrant — depuis la bibliothèque de nœuds et l’inspecteur du déclencheur sélectionné.
+description: Configurez un pipeline pour qu’il démarre sur un événement de domaine, une planification ou un webhook entrant, depuis la bibliothèque de nœuds et l’inspecteur du déclencheur sélectionné.
 slug: fr-CA/manuel/guides/declencheurs-de-pipeline
-sourceHash: b97903070a8b7975609ae2c287cdc71b20b39db6
+sourceHash: bdc2880e936e24b7f918f66f754b5faaa6ff527c
 ---
 
-Un déclencheur est ce qui démarre un pipeline. Chacun est un nœud sur le
-canevas, déposé depuis la section **Déclencheurs** de la bibliothèque de nœuds.
-Sélectionner ce nœud ouvre son inspecteur à droite — il n’y a pas de liste de
-déclencheurs toujours affichée, pas d’onglet Déclencheurs et pas d’écran des
-déclencheurs.
-
-## Ouvrir l’inspecteur d’un déclencheur
-
-1. Allez dans **Paramètres → Espace de travail → Modèles de pipeline**.
-2. Appuyez sur le crayon de la ligne du modèle pour ouvrir l’éditeur.
-3. Sélectionnez un nœud de déclencheur sur le canevas. Le panneau de droite
-   apparaît avec les paramètres de ce déclencheur. Lorsque rien n’est
-   sélectionné, le panneau est masqué.
+Un déclencheur est ce qui démarre un pipeline. Chacun est un nœud sur le canevas, déposé depuis la section **Déclencheurs** de la bibliothèque de nœuds ; ses réglages se trouvent dans le panneau qui s’ouvre lorsque vous le sélectionnez.
 
 ## Ajouter un déclencheur
 
-La section **Déclencheurs** de la bibliothèque de nœuds présente chaque type de
-départ comme son propre nœud : manuel, planification, webhook, et une carte par
-événement de domaine. Recherchez `merged`, `ticket` ou le nom du type
-(`PrMerged`) et glissez la carte sur le canevas. Un nouveau modèle affiche aussi
-une tuile fantôme **Ajouter un déclencheur** à l’ancre d’entrée — choisissez
-dans la même liste avec recherche.
+1. Allez dans **Paramètres → Espace de travail → Pipelines** et cliquez sur le pipeline pour ouvrir
+   l’éditeur.
+2. Dans la section **Déclencheurs** de la bibliothèque de nœuds, recherchez le déclencheur
+   (`merged`, `ticket`, `schedule`) et faites-le glisser sur le canevas.
+3. Reliez le déclencheur à la première étape qu’il doit démarrer.
+4. Sélectionnez le déclencheur et activez **Activé**. Un nouveau déclencheur de planification, de webhook ou d’événement démarre désactivé, afin qu’il ne puisse pas se déclencher avant que vous ne l’ayez configuré.
 
-Le déclencheur est inséré immédiatement. Les nouveaux déclencheurs automatiques
-sont désactivés au départ, de sorte qu’un dépôt sur le canevas ne lance pas une
-exécution avant que vous ne l’ayez configuré. Utilisez l’interrupteur **Activé** de
-l’inspecteur pour l’activer, ou l’icône de corbeille pour le supprimer.
+Les réglages du déclencheur s’enregistrent au fur et à mesure que vous les modifiez. Pour supprimer un déclencheur, sélectionnez-le et appuyez sur **Supprimer** (l’icône de corbeille).
 
-:::note[Un déclencheur par type d’événement]
-`pipeline_triggers` est unique par espace de travail, type d’événement et
-modèle. Un type d’événement que vous avez déjà relié disparaît du sélecteur.
-Tous les déclencheurs de webhook partagent le type d’événement synthétique
-`webhook`, donc un modèle ne peut contenir qu’un seul webhook.
-:::
+- Un pipeline ne contient qu’un déclencheur par type d’événement, et au plus un webhook.
+- Activer une planification, un webhook ou un déclencheur d’événement exige un admin de l’espace de travail, sauf si chaque étape du pipeline ne fait que router, attendre une approbation, publier un message ou une notification, ou indexer du code. Une exécution que ce type de déclencheur lance agit pour l’espace de travail, et non pour une personne.
+- Sur un pipeline intégré, vous pouvez activer ou désactiver ses déclencheurs, et modifier une planification ou un filtre, mais vous ne pouvez pas ajouter ni retirer de déclencheurs.
+
+Chaque déclencheur possède ses propres liaisons : **Exécution manuelle** peut passer par une condition que **Planification** ignore avant que les deux n’atteignent le même travail.
 
 ## Autoriser les exécutions manuelles
 
-Déposez **Exécution manuelle** (ou choisissez-le dans la tuile fantôme) et
-activez **Activé** dans son inspecteur. C’est ce qui fait apparaître le modèle
-dans le sélecteur d’exécution. Ce n’est pas un cas particulier — l’interrupteur
-écrit une ligne de déclencheur ordinaire dont le type d’événement est `manual`.
-La modification est enregistrée immédiatement; il n’y a rien à sauvegarder.
-
-Le même interrupteur se trouve derrière **Exécution manuelle** dans l’en-tête de
-l’éditeur, où il côtoie les entrées déclarées du modèle.
+Ajoutez **Exécution manuelle** et activez **Activé**. Le pipeline apparaît alors dans le lanceur d’exécution. Un nouveau pipeline en possède déjà un. Son panneau contient aussi les **Entrées** du pipeline.
 
 ## Sur un événement
 
-Ces événements démarrent une exécution :
+Ajoutez le déclencheur de l’événement, comme **PR fusionnée**, **Ticket assigné** ou **Environnement prêt**. La [référence des événements de domaine](/fr-CA/manuel/reference/evenements-de-domaine/) liste les 24 événements et les variables que chacun transmet à l’exécution sous forme de `{{key}}`.
 
-| Libellé dans le sélecteur | Événement                  |
-| ------------------------- | -------------------------- |
-| PR externe ouverte        | `ExternalPrDetected`       |
-| PR publiée                | `PullRequestPublished`     |
-| Statut de la PR modifié   | `PullRequestStatusChanged` |
-| PR fusionnée              | `PrMerged`                 |
-| Message reçu              | `MessageReceived`          |
-| Ticket créé               | `TicketCreated`            |
-| Statut du ticket modifié  | `TicketStatusChanged`      |
-| Ticket assigné            | `TicketAssigned`           |
-| Tâche terminée            | `TicketCompleted`          |
-| Tâche échouée             | `TicketFailed`             |
-| Tâche annulée             | `TicketCancelled`          |
-| Seuil de budget dépassé   | `BudgetThresholdCrossed`   |
-| Dépôt ajouté              | `RepoAdded`                |
-| Enregistrement de la réunion arrêté | `MeetingRecordingStopped` |
-| Compétence mise à jour    | `SkillUpdated`             |
-| Espace supprimé           | `SpaceDeleted`             |
-
-`SpaceDeleted` est ce sur quoi écoute le pipeline intégré de nettoyage des
-arbres de travail : il porte l’identifiant de l’espace supprimé, de sorte que
-l’exécution récupère exactement les arbres de travail de cet espace plutôt que
-de balayer tout l’espace de travail.
-
-Pour connaître les clés de charge utile que porte chaque événement, consultez la
-[référence des événements de domaine](/fr-CA/manuel/reference/evenements-de-domaine/).
-
-### Filtrer un déclencheur d’événement
-
-Sélectionnez le nœud **Statut de la PR modifié**. Les puces de statut de
-l’inspecteur sont le seul filtre que l’interface peut créer. Touchez l’une des
-valeurs `merged`, `closed`, `approved`, `opened`, `reopened`; le déclencheur ne
-se déclenche alors que lorsque le `status` de l’événement correspond à l’une
-d’elles. Si aucune puce n’est sélectionnée, il n’y a aucun filtre.
-
-Il n’y a pas de champ de filtre JSON libre. Une clé de filtre que la charge
-utile de l’événement ne porte pas ne correspond jamais; n’en rédigez donc pas
-une à la main contre une clé que vous n’avez pas confirmée dans la référence des
-événements de domaine.
+Pour restreindre **Statut de la PR modifié**, sélectionnez-le et choisissez des statuts sous **Uniquement quand le statut est** : `merged`, `closed`, `approved`, `opened`, `reopened`. Si aucun n’est choisi, chaque changement de statut déclenche. Aucun autre déclencheur d’événement n’a de filtre.
 
 ## Selon un calendrier
 
-Sélectionnez le nœud **Calendrier** pour modifier le moment du déclenchement.
-Les champs de l’inspecteur sont conservés tels que vous les laissez :
+Sélectionnez le nœud **Planification** pour modifier le moment où il se déclenche. Une nouvelle planification s’exécute chaque jour.
 
 | Champ                                | Description                                                                                                                                                                         |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -106,66 +44,26 @@ Les champs de l’inspecteur sont conservés tels que vous les laissez :
 | **Fuseau horaire (facultatif)**      | Un fuseau IANA tel que `Europe/Paris`. La valeur par défaut est UTC.                                                                                                                |
 | **En cas d’exécutions manquées**     | Quoi faire des déclenchements manqués pendant que le serveur était arrêté : **Exécuter une fois** regroupe tous les créneaux manqués en un seul déclenchement au redémarrage (valeur par défaut), **Ignorer** reprend au prochain créneau futur. |
 
-La ligne de résumé de la tuile du canevas n’explicite l’intervalle que pour la
-forme `every:<seconds>`; une expression cron s’affiche simplement comme
-« Calendrier ».
-
 ## Par un webhook
 
-Déposer **Webhook** génère un jeton aléatoire. Sélectionnez le nœud pour copier
-le chemin `POST /webhooks/<token>` depuis l’inspecteur.
+Ajoutez **Webhook**. Le serveur génère un jeton ; sélectionnez le nœud et copiez le **Chemin du webhook**. Les systèmes externes envoient une requête `POST` à `/webhooks/<token>` sur le port HTTP du serveur.
 
-Le jeton est aussi le secret HMAC : la requête doit porter
-`X-Hub-Signature-256: sha256=<hex>`, où le hex est `HMAC-SHA256(body, token)`.
-Une livraison qui échoue à la vérification est rejetée et consignée, et elle ne
-peut pas être rejouée. Les doublons sont ignorés selon leur clé de
-déduplication.
+Le jeton est aussi le secret HMAC : la requête doit porter `X-Hub-Signature-256: sha256=<hex>`, où le hex est `HMAC-SHA256(body, token)`. Une livraison qui échoue à la vérification est rejetée avec `401 invalid signature`. Les doublons sont ignorés selon leur clé de déduplication. Gardez le chemin secret.
 
-:::caution[Le jeton se trouve dans la base de données]
-L’inspecteur affiche le chemin. Le jeton lui-même est le segment du chemin; il
-est aussi stocké dans la ligne `pipeline_triggers`.
-:::
+## Avant de vous fier à un déclencheur
 
-Chaque départ est son propre nœud de graphe. Tirer un fil depuis **Calendrier**
-ne rattache que Calendrier; **Exécution manuelle** peut emprunter un chemin
-différent (par exemple un nœud de condition) avant de rejoindre le même travail.
-Une exécution entre par le départ qui correspond à son type d’événement et
-saute les sous-graphes qui appartiennent aux autres départs.
-
-## Comment un déclencheur mène à une exécution
-
-Un déclencheur activé dont le type d’événement et le filtre correspondent tous
-deux démarre une exécution avec la charge utile de l’événement comme charge
-utile de déclenchement de l’exécution — c’est à partir de quoi `{{key}}` se
-résout dans l’invite ou le script d’une étape. Les événements qui portent une
-clé naturelle sont dédupliqués, de sorte qu’un même événement qui se produit
-deux fois ne démarre pas deux exécutions.
-
-Un _modèle_ désactivé est refusé même lorsque son déclencheur correspond. Huit
-des treize modèles intégrés sont livrés désactivés, de sorte que leurs
-déclencheurs amorcés se déclenchent dans le vide tant que vous n’activez pas le
-modèle.
+Un _pipeline_ désactivé refuse tout démarrage, même si son déclencheur est activé. Huit des quatorze pipelines intégrés sont livrés désactivés : activez d’abord le pipeline dans **Paramètres → Espace de travail → Pipelines**.
 
 ## Patrons utiles
 
-- **Ne filtrer que le chemin manuel** — reliez **Exécution manuelle** à un nœud
-  de condition, et **Calendrier** directement au travail. Chaque départ possède
-  ses propres fils.
-- **Examiner chaque nouvelle PR** — événement **PR publiée** sur le modèle
-  `pr_review`.
-- **Nettoyer après une fusion** — événement **Statut de la PR modifié**, filtré
-  sur `merged` / `closed` / `approved`. Le modèle intégré `pr_merged_cleanup`
-  écoute déjà de cette façon, en plus de ticket terminé/annulé, `SpaceDeleted`,
-  et d’une planification quotidienne activée de force à chaque réamorçage parce
-  qu’il s’agit de la collecte des déchets.
-- **Balayage nocturne** — planification `0 2 * * *` avec un fuseau horaire, sur
-  un modèle dont le premier nœud est un script bash.
-- **Réagir à un système externe** — un déclencheur de webhook, le système
-  appelant signant le corps de sa requête comme ci-dessus.
+- **Revoir après un envoi** : **Head de la PR modifié**, ou **Revue obsolète**, pour n’agir que lorsqu’une revue IA terminée n’est plus à jour.
+- **Rédiger les notes de version à la fusion** : **Statut de la PR modifié** filtré sur `merged`, comme le fait le pipeline intégré `release_notes`.
+- **Balayage nocturne** : planification `0 2 * * *` avec un fuseau horaire, sur un pipeline dont le premier nœud est un script bash.
+- **Réagir à un système externe** : un déclencheur de webhook, le système appelant signant le corps de sa requête comme ci-dessus.
 
 ## Guides connexes
 
-- [Créer un modèle de pipeline](/fr-CA/manuel/guides/creer-pipeline/)
+- [Créer un pipeline](/fr-CA/manuel/guides/creer-pipeline/)
 - [Exécuter un pipeline manuellement](/fr-CA/manuel/guides/executer-pipeline/)
 - [Surveiller les exécutions de pipeline](/fr-CA/manuel/guides/surveiller-pipelines/)
 - [Référence des événements de domaine](/fr-CA/manuel/reference/evenements-de-domaine/)
@@ -173,4 +71,3 @@ modèle.
 ## Concepts connexes
 
 - [Pipelines et automatisation](/fr-CA/manuel/concepts/pipelines/)
-- [Événements de domaine](/fr-CA/manuel/concepts/evenements-de-domaine/)

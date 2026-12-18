@@ -2,31 +2,20 @@
 title: Uruchom workera floty
 description: Zbuduj, sparuj i uruchom headless wykonawcę cc_worker, aby zarejestrował się w cc_server i pojawił się w panelu floty.
 slug: pl-PL/podrecznik/poradniki/uruchamianie-workera-floty
-sourceHash: 1f16518b8e5edc9969f8d92e6f51ddd11eeaddc4
+sourceHash: e3869d6efd4d5c134690a3faeda5a1c733d5bd41
 ---
 
-Uruchom `cc_worker` na zapasowej maszynie, aby dodać swojej flocie moc
-obliczeniową. To binarium napisane w czystym Darcie — bez silnika Flutter —
-które paruje się z `cc_server`, deklaruje możliwości swojego hosta, wysyła puls,
-pobiera wydzierżawione zadania, wykonuje je i strumieniuje z powrotem zdarzenia
-procesów. Nie przechowuje żadnego trwałego stanu: nadzorca uruchamia je ponownie,
-a ono rejestruje się od nowa.
+Uruchom `cc_worker` na wolnej maszynie, aby dać serwerowi kolejną maszynę, do której może przydzielać zadania. Worker nie przechowuje własnego stanu: umieść go pod nadzorcą, a po restarcie ponownie się zarejestruje.
 
-Najpierw potrzebujesz działającego `cc_server` — zobacz [Uruchom serwer headless](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/).
-
-Sparowany worker rejestruje się, wysyła puls i czeka na wydzierżawione zadania.
-Pracę zgłaszaj przez `fleet.submitJob`. Wysyłanie agentów na tym serwerze nie
-przechodzi przez flotę; sygnałem powodzenia tego poradnika jest pojawienie się
-workera w panelu floty ze świeżym pulsem. Worker działający w tym samym procesie,
-zarejestrowany przy starcie, ma pustą mapę modułów wykonawczych, więc zadanie na
-nim umieszczone zwraca `No local runner for job kind …`.
+:::note[Co worker uruchamia obecnie]
+Zwykła wysyłka agentów nie przechodzi przez flotę. Worker wykonuje polecenie powłoki z `CC_JOB_COMMAND` przydzielonego zadania `agentRun` w świeżym klonie repozytorium i przesyła jego wyjście z powrotem; bez tej zmiennej tylko wypisuje prompt. Zadania `pipelineStep`, `codeIndex` i `goldenRender` uruchamiają wyłącznie sondę `git`, a zadania `benchmark` i `evalBatch` kończą się błędem jako nieobsługiwane. Worker nie umieszcza uruchamianych zadań w sandboxie.
+:::
 
 ## Wymagania wstępne
 
-- [SDK Dart](https://dart.dev/get-dart). To repozytorium przypina wersję swojego SDK za pomocą [fvm](https://fvm.app), więc poprzedzaj polecenia przedrostkiem `fvm`.
-- To repozytorium sklonowane na maszynie workera.
-- Osiągalny `cc_server` (loopback na potrzeby programowania, sieć LAN lub zdalny w środowisku produkcyjnym).
-- `git` w zmiennej `PATH` — worker materializuje repozytoria i uruchamia sondy `git`.
+- Działający `cc_server`, do którego możesz dotrzeć z maszyny workera. Zobacz [Uruchom serwer headless](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/).
+- [Dart SDK](https://dart.dev/get-dart) przez [fvm](https://fvm.app) oraz to repozytorium na maszynie workera.
+- `git` w `PATH`.
 
 ## Krok 1: Zbuduj binarium
 
@@ -35,37 +24,23 @@ cd apps/cc_worker
 fvm dart build cli
 ```
 
-W wyniku powstaje samodzielny pakiet w `./build/cli/<os_arch>/bundle/bin/cc_worker`.
+Plik wykonywalny trafia do `./build/cli/<os_arch>/bundle/bin/cc_worker`. Zbuduj go z tego samego wydania co serwer: worker z innym protokołem floty jest rejestrowany jako **Niekompatybilny** i kończy działanie komunikatem `Incompatible fleet protocol: worker speaks v… server speaks v…`.
 
 ## Krok 2: Wystaw poświadczenie workera
 
-`cc_server` akceptuje tylko workera, który przedstawi identyfikator sparowanego
-urządzenia i wstępnie współdzielony klucz — także w przypadku serwera loopback.
-Wystaw je na maszynie **serwera** (`pair` może działać, gdy serwer jest
-uruchomiony; nowe urządzenie zostanie wykryte bez restartu):
+Na maszynie serwera (serwer może dalej działać):
 
 ```bash
 cc_server pair --data-dir <dir> --device my-worker --label "Build box"
 ```
 
-Wypisuje `Device id` oraz `Pairing key` — to właśnie je przyjmują `--device-id`
-i `--psk` / `--psk-file` / `CC_WORKER_PSK`.
+Zapisz wydrukowany klucz parowania do pliku na maszynie workera, czytelnego tylko dla użytkownika workera.
 
 ## Krok 3: Uruchom workera
-
-Wobec sparowanego serwera:
 
 ```bash
 ./build/cli/<os_arch>/bundle/bin/cc_worker \
   --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
-```
-
-Wobec serwera loopback (nadal sparowanego — `cc_server` zawsze przeprowadza
-uzgadnianie PSK):
-
-```bash
-fvm dart run cc_worker --server ws://localhost:9030 \
-  --device-id my-worker --psk-file /path/to/worker.psk
 ```
 
 | Flaga                | Opis                                                                                             | Domyślnie   |
@@ -76,95 +51,23 @@ fvm dart run cc_worker --server ws://localhost:9030 \
 | `--psk-file <path>`  | Plik, którego pierwsza niepusta linia to klucz parowania. Preferowany zamiast `--psk`.           | —           |
 | `--psk <key>`        | Klucz parowania podany w wierszu polecenia. Widoczny w `ps` i historii powłoki — binarium ostrzega. | —           |
 | `--max-jobs <n>`     | Twardy limit liczby zadań wykonywanych współbieżnie przez ten proces (liczba całkowita dodatnia). | `4`         |
+| `--help`, `-h`       | Wypisuje sposób użycia.                                                                                    | —           |
 
-Kolejność ustalania klucza to `--psk-file` → `CC_WORKER_PSK` → `--psk`.
-Pominięcie wszystkich źródeł powoduje pominięcie uzgadniania uwierzytelniania
-workera; prawdziwy `cc_server` odrzuci wtedy sesję (`auth_denied`), zamiast
-zaakceptować nieuwierzytelnionego workera. Nieznane flagi to błąd użycia
-(`exit 64`) — w odróżnieniu od `cc_server` to binarium korzysta z `package:args`
-i nie ignoruje literówek.
+Klucz jest odczytywany z `--psk-file`, potem z `CC_WORKER_PSK`, a na końcu z `--psk`. Bez niego serwer odrzuca sesję. Nieznane flagi są błędem użycia (kod wyjścia `64`). `CC_WORKER_CACHE` zmienia miejsce, w którym klonowane są repozytoria (domyślnie: `cc_worker_cache` w katalogu tymczasowym systemu).
 
-`CC_WORKER_CACHE` zastępuje katalog pamięci podręcznej materializacji worktree
-(domyślnie: katalog `cc_worker_cache` w katalogu tymczasowym systemu).
+Worker działa do otrzymania `SIGINT`/`SIGTERM`. Umieść go pod systemd lub launchd, aby po awarii lub restarcie wrócił do działania.
 
-Worker rejestruje się przez `fleet.registerWorker`, a następnie co 20 s wysyła
-puls i co 2 s odpytuje o dzierżawy. Działa do momentu otrzymania
-`SIGINT`/`SIGTERM`; umieść go pod systemd lub launchd, aby po awarii lub restarcie
-wznowił działanie i zarejestrował się ponownie.
+## Krok 4: Sprawdź panel floty
 
-:::caution[Nie ma okna zgodności protokołów]
-Worker, którego wersja protokołu floty różni się od wersji serwera, zostaje
-zarejestrowany jako **niekompatybilny**, nigdy nie otrzymuje propozycji
-dzierżawy, a sam `cc_worker` przerywa działanie z komunikatem `Incompatible fleet protocol: worker speaks v… server speaks v… Upgrade cc_worker to match the server release`. Zbuduj workera z tego samego wydania co serwer.
-:::
+Otwórz **Obserwowalność**, przełącz się na kartę **Na żywo** i przewiń do sekcji **Workerzy**. Twój worker pojawia się wraz ze swoją platformą, rdzeniami i ostatnim pulsem. **Zadania** wyświetla zadania umieszczone we flocie.
 
-## Krok 4: Zweryfikuj go w panelu floty
+Z kafelka workera możesz użyć **Opróżnij** (dokończy bieżące zadania, ale nie przyjmie nowych), **Wznów**, **Cofnij** jego poświadczenie albo **Usuń**.
 
-Otwórz **Obserwowalność** w aplikacji desktopowej lub webowej, przełącz się na
-kartę **Na żywo** i przewiń na sam dół. Sekcja **Workerzy** wyświetla każdego
-zarejestrowanego workera wraz z jego platformą, liczbą rdzeni, kluczami
-możliwości i ostatnim pulsem; sekcja **Zadania** wyświetla zadania rozdzielone
-między nich.
-
-Pojawienie się tam Twojego workera z niedawnym pulsem potwierdza, że parowanie
-i rejestracja się powiodły.
-
-Z kafelka workera możesz go **opróżnić** (dokończy bieżące zadania, ale nie
-przyjmie nowych dzierżaw), **wznowić** workera w stanie opróżniania, **odwołać**
-jego poświadczenie lub **usunąć** wiersz.
-
-Wiersze workerów i zadań znajdują się w pliku `global.db` serwera — sam worker
-nie zapisuje na dysku niczego poza pamięcią podręczną materializacji.
-
-## Co ogłasza worker
-
-Przy rejestracji worker automatycznie wykrywa swoje możliwości, a harmonogram
-dopasowuje do nich zadania. Nie konfigurujesz ich ręcznie:
-
-- **System operacyjny i architektura** (`macos`/`linux`/`windows`, `arm64`/`x64`) — dokładne sondy, z mechanizmami awaryjnymi do `uname -m` / `PROCESSOR_ARCHITECTURE`
-- **Rdzenie i pamięć RAM** — dokładna liczba rdzeni; pamięć RAM spada do `0`, gdy nie da się jej wykryć
-- **`flutter`** — ustawiana, gdy dostępny jest zestaw Flutter SDK (najpierw samo `flutter`, potem `fvm flutter`); zadania renderowania golden wymagają tej możliwości
-- **`sandbox`** — `native-macos` w systemie macOS, `native-linux` w systemie Linux. To wskazówka umieszczania, a nie obietnica: worker ogłasza backend, który jego platforma _ma_, ale nie zamyka w nim uruchamianych zadań. W odróżnieniu od `cc_server` `cc_worker` uruchamia wydzierżawione zadanie bezpośrednio
-- **`always-on` i `parallel`** — dedykowany `cc_worker` zawsze ogłasza obie, dzięki czemu kwalifikuje się do partii ewaluacyjnych i innej jednorazowej równoległej mocy obliczeniowej
-
-Wykrywanie odbywa się w miarę możliwości: wszystko, czego nie da się wykryć,
-spada do bezpiecznej wartości domyślnej, zamiast powodować niepowodzenie startu.
-
-## Co worker mógłby wykonać
-
-Protokół dzierżawy niesie sześć rodzajów zadań:
-
-| Rodzaj         | Co to jest                                                  |
-| -------------- | ----------------------------------------------------------- |
-| `agentRun`     | Pojedyncze uruchomienie agenta (wysłanie)                   |
-| `pipelineStep` | Wykonanie kroku potoku                                      |
-| `codeIndex`    | Zbudowanie indeksu kodu repozytorium                        |
-| `goldenRender` | Wizualne renderowanie golden interfejsu (wymaga `flutter`)  |
-| `benchmark`    | Uruchomienie testu wydajnościowego                          |
-| `evalBatch`    | Partia ewaluacyjna (preferuje możliwość `parallel`)         |
-
-Wykonywanie to prawdziwa implementacja strumieniująca podprocesy, a nie pełne
-wbudowane środowisko uruchomieniowe agenta. Gdy dzierżawa niesie `repoRemote`,
-worker wykonuje `git clone --depth 1` do katalogu pamięci podręcznej kluczowanego
-zdalnym repozytorium i SHA, a następnie `git fetch` i `git checkout`. Dla
-`agentRun` uruchamia polecenie ze zmiennej `CC_JOB_COMMAND` środowiska dzierżawy
-w katalogu roboczym, strumieniując z powrotem stdout i stderr jako zdarzenia; bez
-`CC_JOB_COMMAND` powtarza prompt, aby transport nadal był testowany od początku
-do końca. Pozostałe rodzaje uruchamiają niewielkie prawdziwe polecenia
-(`git rev-parse HEAD`, `git --version`) jako uczciwe sondy. Poświadczenia
-o zasięgu zadania ze środowiska dzierżawy są wstrzykiwane do każdego podprocesu
-i nigdy nie trafiają do dziennika.
-
-Zdarzenia są grupowane i opróżniane co 250 ms lub co 32 zdarzenia; każde zadanie
-kończy się zdarzeniem ukończenia i raportem ukończenia. Model to puls plus
-dzierżawy o krótkim TTL: jeśli worker straci kontakt, jego dzierżawa wygasa,
-a serwer odzyskuje zadanie do ponownej próby. Worker nie przechowuje żadnego
-trwałego stanu, a między workerami nie ma konsensusu ani podkradania pracy.
+Worker zgłasza swój system operacyjny, architekturę, rdzenie, pamięć, to, czy Flutter SDK jest osiągalny, oraz backend sandboxa, który obsługuje jego platforma. Serwer rozmieszcza zadania według tych danych; nie konfigurujesz ich. Jeśli worker utraci kontakt, jego dzierżawa wygasa, a zadanie jest ponawiane gdzie indziej.
 
 ## Powiązane poradniki
 
 - [Uruchom serwer headless](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/)
-- [Połącz się ze zdalnym serwerem](/pl-PL/podrecznik/poradniki/laczenie-ze-zdalnym-serwerem/)
 - [Sparuj urządzenie](/pl-PL/podrecznik/poradniki/parowanie-urzadzenia/)
 
 ## Powiązane koncepcje

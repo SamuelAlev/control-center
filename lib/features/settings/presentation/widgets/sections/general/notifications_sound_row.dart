@@ -35,7 +35,10 @@ class _SoundRow extends ConsumerWidget {
                     CcSelectOption(value: s, label: _labelForSound(l10n, s)),
               ],
               value: sound,
+              // Each pick plays, so the list stays open to compare sounds.
+              closeOnSelect: false,
               onChanged: (v) async {
+                final player = ref.read(notificationSoundServiceProvider);
                 await ref
                     .read(notificationPreferencesProvider)
                     .setNotificationSound(v);
@@ -43,6 +46,11 @@ class _SoundRow extends ConsumerWidget {
                   return;
                 }
                 ref.invalidate(_soundProvider);
+                // `play` ignores "None", which would leave the last pick
+                // ringing.
+                await (v == NotificationSound.none
+                    ? player.stop()
+                    : player.play(v, volume: volume));
               },
             ),
           ),
@@ -105,11 +113,12 @@ class _SoundRow extends ConsumerWidget {
         NotificationSound.none => l10n.notificationSoundNone,
         NotificationSound.ping => l10n.notificationSoundPing,
         NotificationSound.chime => l10n.notificationSoundChime,
-        NotificationSound.pop => l10n.notificationSoundPop,
+        NotificationSound.softPing => l10n.notificationSoundSoftPing,
         NotificationSound.ding => l10n.notificationSoundDing,
-        NotificationSound.whoosh => l10n.notificationSoundWhoosh,
-        NotificationSound.migrosSoft => l10n.notificationSoundMigrosSoft,
-        NotificationSound.migrosHard => l10n.notificationSoundMigrosHard,
+        NotificationSound.bell => l10n.notificationSoundBell,
+        NotificationSound.deskBell => l10n.notificationSoundDeskBell,
+        NotificationSound.messageLanded => l10n.notificationSoundMessageLanded,
+        NotificationSound.migros => l10n.notificationSoundMigros,
         NotificationSound.sbb => l10n.notificationSoundSbb,
         NotificationSound.cff => l10n.notificationSoundCff,
         NotificationSound.ffs => l10n.notificationSoundFfs,

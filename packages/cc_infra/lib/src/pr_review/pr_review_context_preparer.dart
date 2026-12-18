@@ -4,13 +4,14 @@ import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart'
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart'
     show
         kReviewChangeIntentStateKey,
         kReviewChangeIntentUnknown,
         kReviewChangedFilesStateKey;
 import 'package:cc_domain/features/pr_review/domain/repositories/review_studio_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/services/finding_fingerprint.dart';
+import 'package:cc_domain/features/pr_review/domain/services/finding_thread_replies.dart';
 import 'package:cc_domain/features/pr_review/domain/services/review_context_sections.dart';
 import 'package:cc_domain/features/pr_review/domain/services/review_guidelines.dart';
 import 'package:cc_domain/features/pr_review/domain/services/review_routing_policy.dart';
@@ -25,6 +26,7 @@ import 'package:cc_infra/src/network/models/github_check_run.dart';
 import 'package:cc_infra/src/network/models/github_commit.dart';
 import 'package:cc_infra/src/network/models/github_pull_request.dart';
 import 'package:cc_infra/src/network/models/github_pull_request_file.dart';
+import 'package:cc_infra/src/network/models/github_review_comment.dart';
 import 'package:cc_infra/src/pr_review/dispatch_reviewers_service.dart'
     show ReviewGuidelineLookup;
 import 'package:cc_infra/src/pr_review/repo_review_instructions.dart';
@@ -53,7 +55,8 @@ class PrReviewContextPreparer {
   });
 
   /// The review space's messages, for what was decided about the findings
-  /// of earlier passes. Null → reviewers are told of no earlier decision.
+  /// of earlier passes and which finding a reply on the pull request is
+  /// about. Null → reviewers are told of no earlier decision and no reply.
   final MessagingRepository? messaging;
 
   /// Resolves the scoped PR client for `(workspaceId, owner)`.
@@ -131,6 +134,7 @@ class PrReviewContextPreparer {
         'review_context_pack': '',
         kReviewChangeIntentStateKey: kReviewChangeIntentUnknown,
         kReviewChangedFilesStateKey: const <String>[],
+        kReviewFindingRepliesStateKey: kNoReviewFindingReplies,
       };
     }
 
@@ -281,10 +285,29 @@ class PrReviewContextPreparer {
       const <String>[],
       'dismissedFindingTitles',
     );
-    final decisions = await _safe(
-      () => _earlierDecisions(workspaceId, spaceId),
-      const <EarlierDecision>[],
-      'earlierDecisions',
+    final spaceMessages = await _safe(
+      () async =>
+          await messaging?.getSpaceMessages(workspaceId, spaceId) ??
+          const <Message>[],
+      const <Message>[],
+      'spaceMessages',
+    );
+    final decisions = _earlierDecisions(spaceMessages);
+    // Not tied to the scope: a re-review asked for because the author
+    // answered, with no new commit, is the case these matter most in.
+    final findingReplies = renderFindingReplies(
+      await _safe(
+        () => _findingReplyThreads(
+          client: client,
+          owner: owner,
+          repo: repo,
+          prNumber: prNumber,
+          prAuthorLogin: pr?.userLogin ?? '',
+          spaceMessages: spaceMessages,
+        ),
+        const <FindingReplyThread>[],
+        'findingReplyThreads',
+      ),
     );
     final designDocs = await _safe(
       () => _designDocs(repoPath, changedFiles),
@@ -307,6 +330,7 @@ class PrReviewContextPreparer {
       dismissedTitles: dismissed,
       staticHeadlines: staticHeadlines,
       decisions: decisions,
+      findingReplies: findingReplies,
       designDocs: designDocs,
       changedPaths: changedFiles.toSet(),
       agentInstructions: agentInstructions,
@@ -321,21 +345,16 @@ class PrReviewContextPreparer {
           ? kReviewChangeIntentUnknown
           : renderChangeIntent(title: pr.title, body: pr.body),
       kReviewChangedFilesStateKey: changedFiles,
+      kReviewFindingRepliesStateKey: findingReplies.isEmpty
+          ? kNoReviewFindingReplies
+          : findingReplies,
       'static_findings_count': staticHeadlines.length,
     };
   }
 
   /// What was decided about the findings earlier passes filed in this
   /// space, newest decision first.
-  Future<List<EarlierDecision>> _earlierDecisions(
-    String workspaceId,
-    String spaceId,
-  ) async {
-    final repo = messaging;
-    if (repo == null) {
-      return const [];
-    }
-    final messages = await repo.getSpaceMessages(workspaceId, spaceId);
+  List<EarlierDecision> _earlierDecisions(List<Message> messages) {
     final decided = <({EarlierDecision decision, String at})>[];
     for (final m in messages) {
       if (m.messageType != MessageType.reviewNode) {
@@ -368,6 +387,93 @@ class PrReviewContextPreparer {
     }
     decided.sort((a, b) => b.at.compareTo(a.at));
     return [for (final d in decided) d.decision];
+  }
+
+  /// What people answered on the pull request to the findings this space
+  /// published there, one thread per finding.
+  ///
+  /// The review's own comments are left out (the bot, its attributed replies,
+  /// the published findings themselves): what a later pass is told comes from
+  /// people. A thread whose finding is no longer in the space is dropped.
+  Future<List<FindingReplyThread>> _findingReplyThreads({
+    required GitHubPrClient client,
+    required String owner,
+    required String repo,
+    required int prNumber,
+    required String prAuthorLogin,
+    required List<Message> spaceMessages,
+  }) async {
+    // The finding each fingerprint stands for. Filed again in a later pass,
+    // a finding shares its fingerprint with the settled one before it: the
+    // replies are about the one still standing.
+    final findings = <String, ({Message message, ReviewNodePayload payload})>{};
+    for (final m in spaceMessages) {
+      if (m.messageType != MessageType.reviewNode) {
+        continue;
+      }
+      final payload = ReviewNodePayload.fromMetadata(m.metadata);
+      if (payload == null || payload.isDuplicate) {
+        continue;
+      }
+      final fp = findingNodeFingerprint(content: m.content, payload: payload);
+      final known = findings[fp];
+      final isOpen =
+          payload.status == ReviewNodeStatus.open ||
+          payload.status == ReviewNodeStatus.consensusReady;
+      if (known == null || isOpen) {
+        findings[fp] = (message: m, payload: payload);
+      }
+    }
+    if (findings.isEmpty) {
+      return const [];
+    }
+    final comments = await client.listPullRequestReviewComments(
+      owner,
+      repo,
+      prNumber,
+    );
+    final grouped = groupFindingThreadReplies<GitHubReviewComment>(
+      comments,
+      idOf: (c) => c.id,
+      bodyOf: (c) => c.body,
+      parentOf: (c) => c.inReplyToId,
+      createdAtOf: (c) => c.createdAt,
+    );
+    final author = prAuthorLogin.toLowerCase();
+    final threads = <FindingReplyThread>[];
+    for (final entry in grouped.entries) {
+      final finding = findings[entry.key];
+      if (finding == null) {
+        continue;
+      }
+      final replies = [
+        for (final c in entry.value)
+          if (!isReviewBotComment(
+                authorLogin: c.user?.login ?? '',
+                body: c.body,
+              ) &&
+              c.body.trim().isNotEmpty)
+            FindingReply(
+              authorLogin: c.user?.login ?? '',
+              body: c.body,
+              isPrAuthor:
+                  author.isNotEmpty && c.user?.login.toLowerCase() == author,
+            ),
+      ];
+      if (replies.isEmpty) {
+        continue;
+      }
+      threads.add(
+        FindingReplyThread(
+          findingId: finding.message.id,
+          title: finding.message.content.trim().split('\n').first,
+          status: finding.payload.status,
+          filePath: finding.payload.anchor.filePath,
+          replies: replies,
+        ),
+      );
+    }
+    return threads;
   }
 
   /// The design documents in the checkout worth reading first.
@@ -503,6 +609,7 @@ class PrReviewContextPreparer {
     required List<String> dismissedTitles,
     required List<String> staticHeadlines,
     required List<EarlierDecision> decisions,
+    required String findingReplies,
     required List<String> designDocs,
     required Set<String> changedPaths,
     required ({String name, String content})? agentInstructions,
@@ -625,6 +732,10 @@ class PrReviewContextPreparer {
     final decided = renderEarlierDecisions(decisions);
     if (decided.isNotEmpty) {
       sections.add(decided);
+    }
+
+    if (findingReplies.isNotEmpty) {
+      sections.add(findingReplies);
     }
 
     if (staticHeadlines.isNotEmpty) {

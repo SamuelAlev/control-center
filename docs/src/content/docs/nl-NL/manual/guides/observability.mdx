@@ -1,0 +1,54 @@
+---
+title: Observeerbaarheid bekijken
+description: Bekijk hoeveel tokens je agents gebruiken, wat ze kosten, wat er nu draait, hoe goed ze presteren en wat hun scripts hebben gedaan.
+slug: nl-NL/handleiding/gidsen/observeerbaarheid
+sourceHash: b961468161b1bf7283db7bbfcc1db20845463d42
+---
+
+Open **Observeerbaarheid** in de voettekst van de zijbalk. Het toont de werkruimte waarin je zit, gelezen uit de nieuwste 2.000 agentruns op de server: op een drukke server tellen de oudere runs van een rustige werkruimte niet mee.
+
+## Gebruik: hoeveel, en hoe regelmatig
+
+De strook bovenaan toont het totaal aan tokens, de drukste dag, de langste afzonderlijke run, en de huidige en langste reeks actieve dagen. **Tokenactiviteit** is een kalender van het afgelopen jaar; schakel hem tussen **Dagelijks**, **Wekelijks** en **Cumulatief**.
+
+Kies onder **Tijdsbereik** **Laatste 7 dagen** of **Laatste 30 dagen** voor de **Dagelijkse tokentrend** per model en de verdeling **Gebruik per model**.
+
+## Inzichten: wat het kostte en waarom
+
+1. Kies een bereik: **Laatste 24 uur**, **Laatste 7 dagen**, **Laatste 30 dagen** of **Alles**.
+2. Beperk het met **Filter toevoegen** op **Agent**, **Model**, **Status** of **Rol**.
+
+De totalen, grafieken en tabellen volgen het bereik en de filters. [Kosten beheren](/nl-NL/handleiding/gidsen/kosten-beheren/#observeerbaarheid) legt de totalen, de agenttabel en de lijst met runs uit. Daarnaast splitst **Kosten per rol** de uitgaven tussen hoofdagents, subagents en adviseurs, splitst **Tokenmodel (5 assen)** de tokens in invoer, uitvoer, redenering, cache-lezen en cache-schrijven, en toont **Per model** de tokens en kosten per model.
+
+Onderaan worden signalen van frustratie (schreeuwen, vloeken, herhaling, de schuld geven en andere) geteld in de berichten van mensen binnen de werkruimte, met de gesprekken waar die het meest voorkomen. Ze worden op je apparaat berekend en er wordt niets ergens naartoe gestuurd.
+
+## Live: wat er nu draait
+
+- **Agenten** toont elke agent met wat hij doet. Selecteer er een voor zijn live transcript en **Agent stoppen**. Zie [Agents parallel laten draaien](/nl-NL/handleiding/gidsen/parallelle-agenten/#ze-aan-het-werk-zien).
+- **Geconfigureerde limieten** vergelijkt het gebruik met plafonds die je instelt met **Limiet toevoegen** (provider, een venster van 5 uur, dagelijks of wekelijks, en tokens, verzoeken of kosten). **Gebruiksvensters** toont dezelfde vensters zonder plafond.
+- **Workers** en **Jobs** tonen de vloot. Zie [Een fleet-worker draaien](/nl-NL/handleiding/gidsen/fleet-worker-draaien/#stap-4-controleer-het-fleetpaneel).
+
+De limieten en de doelkaart op dit tabblad (**Doel instellen**, een doelstelling met een tokenbudget) worden alleen op dit apparaat bewaard en stoppen niets. Om agents een budget te geven dat ze aanhouden, gebruik je [`/goal`](/nl-NL/handleiding/gidsen/doel-nastreven/) of de plafonds in [Kosten beheren](/nl-NL/handleiding/gidsen/kosten-beheren/#een-autonome-run-begrenzen).
+
+## Kwaliteit: hoe goed agents presteren
+
+- **Vaardigheidsevaluatie** toont vaardigheidscampagnes; zie [Vaardigheden installeren en beheren](/nl-NL/handleiding/gidsen/skills-beheren/).
+- De benchmark scoort de recente runs van de werkruimte: een voltooide run slaagt en een mislukte faalt. Hij toont het slagingspercentage, fouten, uitgaven en **Kosten / taak**, de **Pogingen**, en een **Rapport** waar je via **Markdown kopiëren** de markdown uit kunt halen.
+- Evaluatiesuites worden getoond met hun recente runs.
+
+Wat de campagnes en suites meten, staat in [Evaluaties en kwaliteit](/nl-NL/handleiding/concepten/evals-en-kwaliteit/).
+
+## Codeuitvoeringen: wat scripts deden
+
+**Codeuitvoeringen**, rechtsboven op de pagina, toont elk [codemodus](/nl-NL/handleiding/concepten/codemodus/)-script dat agents in de werkruimte hebben gedraaid, de nieuwste eerst. Filter op **Resultaat**. Vanuit een record beperken **Scripts in deze run** en **Scripts van deze agent** de lijst; **Alles tonen** wist het filter. Wat een record bevat, staat in [Het record](/nl-NL/handleiding/concepten/codemodus/#de-opname).
+
+## Gerelateerde gidsen
+
+- [Kosten beheren](/nl-NL/handleiding/gidsen/kosten-beheren/)
+- [Een agent diagnosticeren](/nl-NL/handleiding/gidsen/agent-diagnosticeren/)
+- [Agenten parallel uitvoeren](/nl-NL/handleiding/gidsen/parallelle-agenten/)
+
+## Gerelateerde concepten
+
+- [Evals en kwaliteit](/nl-NL/handleiding/concepten/evals-en-kwaliteit/)
+- [Codemodus](/nl-NL/handleiding/concepten/codemodus/)

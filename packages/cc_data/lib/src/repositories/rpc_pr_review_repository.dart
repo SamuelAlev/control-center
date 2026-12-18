@@ -6,6 +6,7 @@ import 'package:cc_domain/features/pr_review/domain/entities/commit_status.dart'
 import 'package:cc_domain/features/pr_review/domain/entities/issue_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/job_run_detail.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_comment_hidden_reason.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_commit.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_label.dart';
@@ -195,6 +196,8 @@ class RpcPrReviewRepository implements PrReviewRepository {
         state: _reviewStateFromName(d.state),
         author: _userFromDto(d.author),
         body: d.body,
+        bodyHtml: d.bodyHtml,
+        hiddenReason: PrCommentHiddenReason.fromName(d.hiddenReason),
         submittedAt: d.submittedAt == null
             ? null
             : DateTime.tryParse(d.submittedAt!),
@@ -224,6 +227,8 @@ class RpcPrReviewRepository implements PrReviewRepository {
       PrCodeReviewComment(
         id: d.id,
         body: d.body,
+        bodyHtml: d.bodyHtml,
+        hiddenReason: PrCommentHiddenReason.fromName(d.hiddenReason),
         user: _userFromDto(d.user),
         path: d.path,
         position: d.position,
@@ -245,6 +250,8 @@ class RpcPrReviewRepository implements PrReviewRepository {
   static IssueComment _issueCommentFromDto(IssueCommentDto d) => IssueComment(
     id: d.id,
     body: d.body,
+    bodyHtml: d.bodyHtml,
+    hiddenReason: PrCommentHiddenReason.fromName(d.hiddenReason),
     user: _userFromDto(d.user),
     createdAt: d.createdAt == null ? null : DateTime.tryParse(d.createdAt!),
     reactions: _reactionsFromDto(d.reactions),

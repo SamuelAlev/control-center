@@ -429,7 +429,7 @@ void main() {
     test('state is unmodifiable', () {
       final run = PipelineRun(
         id: 'r',
-        templateId: 't',
+        pipelineId: 't',
         workspaceId: 'w',
         status: PipelineRunStatus.pending,
         startedAt: start,
@@ -442,7 +442,7 @@ void main() {
     test('activeDurationAt folds the live segment when running', () {
       final running = PipelineRun(
         id: 'r',
-        templateId: 't',
+        pipelineId: 't',
         workspaceId: 'w',
         status: PipelineRunStatus.running,
         startedAt: start,
@@ -459,7 +459,7 @@ void main() {
     test('activeDurationAt ignores negative live', () {
       final running = PipelineRun(
         id: 'r',
-        templateId: 't',
+        pipelineId: 't',
         workspaceId: 'w',
         status: PipelineRunStatus.running,
         startedAt: start,
@@ -472,7 +472,7 @@ void main() {
     test('copyWith: lastResumedAt nullable-aware (keep / clear / set)', () {
       final running = PipelineRun(
         id: 'r',
-        templateId: 't',
+        pipelineId: 't',
         workspaceId: 'w',
         status: PipelineRunStatus.running,
         startedAt: start,
@@ -493,7 +493,7 @@ void main() {
     test('copyWith preserves untouched fields', () {
       final run = PipelineRun(
         id: 'r',
-        templateId: 't',
+        pipelineId: 't',
         workspaceId: 'w',
         status: PipelineRunStatus.running,
         startedAt: start,
@@ -506,7 +506,7 @@ void main() {
         errorStackTrace: 'est',
         parentPipelineRunId: 'ppr',
         parentStepId: 'psi',
-        templateVersion: 3,
+        pipelineVersion: 3,
         dryRun: true,
       );
       final next = run.copyWith(status: PipelineRunStatus.completed);
@@ -514,14 +514,14 @@ void main() {
       expect(next.totalTokens, 7);
       expect(next.triggerEventType, 'evt');
       expect(next.dedupKey, 'dk');
-      expect(next.templateVersion, 3);
+      expect(next.pipelineVersion, 3);
       expect(next.dryRun, isTrue);
     });
 
     test('equality + hashCode', () {
       final a = PipelineRun(
         id: 'r',
-        templateId: 't',
+        pipelineId: 't',
         workspaceId: 'w',
         status: PipelineRunStatus.pending,
         startedAt: start,
@@ -530,7 +530,7 @@ void main() {
       );
       final b = PipelineRun(
         id: 'r',
-        templateId: 't',
+        pipelineId: 't',
         workspaceId: 'w',
         status: PipelineRunStatus.pending,
         startedAt: DateTime(2030),
@@ -543,7 +543,7 @@ void main() {
         a ==
             PipelineRun(
               id: 'r',
-              templateId: 't',
+              pipelineId: 't',
               workspaceId: 'w',
               status: PipelineRunStatus.running,
               startedAt: start,
@@ -555,7 +555,7 @@ void main() {
     test('isTerminal getter', () {
       final run = PipelineRun(
         id: 'r',
-        templateId: 't',
+        pipelineId: 't',
         workspaceId: 'w',
         status: PipelineRunStatus.completed,
         startedAt: start,

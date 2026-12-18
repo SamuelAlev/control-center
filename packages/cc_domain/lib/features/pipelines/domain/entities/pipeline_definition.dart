@@ -16,7 +16,7 @@ const Object _kUnset = Object();
 class PipelineDefinition {
   /// Creates a [PipelineDefinition].
   PipelineDefinition({
-    required this.templateId,
+    required this.pipelineId,
     required this.workspaceId,
     required this.name,
     this.description,
@@ -27,8 +27,8 @@ class PipelineDefinition {
     this.maxParallelRuns,
     this.version = 1,
   }) {
-    if (templateId.isEmpty) {
-      throw ArgumentError('templateId must not be empty');
+    if (pipelineId.isEmpty) {
+      throw ArgumentError('pipelineId must not be empty');
     }
     if (workspaceId.isEmpty) {
       throw ArgumentError('workspaceId must not be empty');
@@ -45,19 +45,19 @@ class PipelineDefinition {
     }
   }
 
-  /// Rebuilds a definition from its [toJson] envelope (template import,
-  /// FINDINGS §7.5). [templateId] and [workspaceId] may be overridden so a
-  /// shared template can be imported into a different workspace / under a new
+  /// Rebuilds a definition from its [toJson] envelope (pipeline import,
+  /// FINDINGS §7.5). [pipelineId] and [workspaceId] may be overridden so a
+  /// shared pipeline can be imported into a different workspace / under a new
   /// id (they are the only workspace-bound fields; the graph itself is
-  /// portable). [isBuiltIn] is always cleared on import — an imported template
+  /// portable). [isBuiltIn] is always cleared on import — an imported pipeline
   /// is user-authored, never a re-seeded built-in.
   factory PipelineDefinition.fromJson(
     Map<String, dynamic> json, {
-    String? templateId,
+    String? pipelineId,
     String? workspaceId,
   }) {
     return PipelineDefinition(
-      templateId: templateId ?? json['template_id'] as String,
+      pipelineId: pipelineId ?? json['pipeline_id'] as String,
       workspaceId: workspaceId ?? json['workspace_id'] as String,
       name: json['name'] as String,
       description: json['description'] as String?,
@@ -81,13 +81,13 @@ class PipelineDefinition {
   static const int exportSchema = 1;
 
   /// Serializes this definition to a portable export envelope (FINDINGS §7.5).
-  /// Carries [exportSchema] and includes `template_id`/`workspace_id` for a
+  /// Carries [exportSchema] and includes `pipeline_id`/`workspace_id` for a
   /// same-workspace round-trip; a cross-workspace import overrides them via
   /// [PipelineDefinition.fromJson]. `isBuiltIn` is deliberately omitted — an
-  /// exported template is shared as user content.
+  /// exported pipeline is shared as user content.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'export_schema': exportSchema,
-    'template_id': templateId,
+    'pipeline_id': pipelineId,
     'workspace_id': workspaceId,
     'name': name,
     if (description != null) 'description': description,
@@ -98,14 +98,14 @@ class PipelineDefinition {
     'version': version,
   };
 
-  /// Template identifier (e.g. 'pr_review', 'hello'). Unique per workspace.
-  final String templateId;
+  /// Pipeline identifier (e.g. 'pr_review', 'hello'). Unique per workspace.
+  final String pipelineId;
 
-  /// Workspace this template belongs to. Per-workspace because per-node
+  /// Workspace this pipeline belongs to. Per-workspace because per-node
   /// config references workspace-scoped agent IDs.
   final String workspaceId;
 
-  /// Human-readable template name.
+  /// Human-readable pipeline name.
   final String name;
 
   /// Optional description of what this pipeline does.
@@ -121,20 +121,20 @@ class PipelineDefinition {
   /// payload.
   final List<PipelineInput> inputs;
 
-  /// Whether this template is a built-in (re-seeded on each app launch).
-  /// User-authored templates have this false.
+  /// Whether this pipeline is a built-in (re-seeded on each app launch).
+  /// User-authored pipelines have this false.
   final bool isBuiltIn;
 
-  /// Whether this template is enabled. Disabled templates cannot be started
+  /// Whether this pipeline is enabled. Disabled pipelines cannot be started
   /// and do not appear in trigger pickers. Defaults to true.
   final bool isEnabled;
 
-  /// How many runs of this template may execute at once, or null for
+  /// How many runs of this pipeline may execute at once, or null for
   /// unlimited (the default).
   ///
   /// A start requested while the cap is full is **queued**, not dropped:
   /// the run is persisted `PipelineRunStatus.queued` and the engine admits it
-  /// when a slot frees. Dropping would be wrong for the templates that need a
+  /// when a slot frees. Dropping would be wrong for the pipelines that need a
   /// cap in the first place — `index_code` is capped at 1 so N repos don't
   /// index concurrently, and a dropped index leaves that repo unindexed until
   /// something happens to trigger it again.
@@ -156,7 +156,7 @@ class PipelineDefinition {
 
   /// Returns the first [StepKind.trigger] step.
   ///
-  /// Built-in templates still have exactly one. User templates may have
+  /// Built-in pipelines still have exactly one. User pipelines may have
   /// several — one per start trigger. A run should enter through
   /// `pipelineStartStep`, which selects by `triggerEventType`.
   PipelineStepDefinition get entryStep {
@@ -165,7 +165,7 @@ class PipelineDefinition {
         return s;
       }
     }
-    throw StateError('PipelineDefinition "$templateId" has no trigger step');
+    throw StateError('PipelineDefinition "$pipelineId" has no trigger step');
   }
 
   /// Returns steps that listen to [sourceStepId].
@@ -194,7 +194,7 @@ class PipelineDefinition {
     int? version,
   }) {
     return PipelineDefinition(
-      templateId: templateId,
+      pipelineId: pipelineId,
       workspaceId: workspaceId,
       name: name ?? this.name,
       description: description ?? this.description,
@@ -213,7 +213,7 @@ class PipelineDefinition {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is PipelineDefinition &&
-          templateId == other.templateId &&
+          pipelineId == other.pipelineId &&
           workspaceId == other.workspaceId &&
           name == other.name &&
           description == other.description &&
@@ -225,7 +225,7 @@ class PipelineDefinition {
 
   @override
   int get hashCode => Object.hash(
-    templateId,
+    pipelineId,
     workspaceId,
     name,
     description,

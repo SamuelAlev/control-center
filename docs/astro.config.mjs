@@ -367,10 +367,6 @@ export default defineConfig({
                   label: "docs.sidebar.conceptsDeployment",
                   slug: "manual/concepts/deployment",
                 },
-                {
-                  label: "docs.sidebar.conceptsDomainEvents",
-                  slug: "manual/concepts/domain-events",
-                },
               ],
             },
           ],
@@ -411,6 +407,10 @@ export default defineConfig({
                   slug: "manual/guides/manage-costs",
                 },
                 {
+                  label: "docs.sidebar.guidesObservability",
+                  slug: "manual/guides/observability",
+                },
+                {
                   label: "docs.sidebar.guidesAgentDiagnostics",
                   slug: "manual/guides/agent-diagnostics",
                 },
@@ -438,6 +438,14 @@ export default defineConfig({
                 {
                   label: "docs.sidebar.guidesAddRepos",
                   slug: "manual/guides/add-repos",
+                },
+                {
+                  label: "docs.sidebar.guidesManageMembers",
+                  slug: "manual/guides/manage-members",
+                },
+                {
+                  label: "docs.sidebar.guidesDocuments",
+                  slug: "manual/guides/documents",
                 },
                 {
                   label: "docs.sidebar.guidesManageMemory",
@@ -483,10 +491,6 @@ export default defineConfig({
                 {
                   label: "docs.sidebar.guidesDispatchReviewers",
                   slug: "manual/guides/dispatch-reviewers",
-                },
-                {
-                  label: "docs.sidebar.guidesReviewCompute",
-                  slug: "manual/guides/review-compute",
                 },
               ],
             },
@@ -607,6 +611,10 @@ export default defineConfig({
                   slug: "manual/guides/pair-a-device",
                 },
                 {
+                  label: "docs.sidebar.guidesUsePhone",
+                  slug: "manual/guides/use-phone",
+                },
+                {
                   label: "docs.sidebar.guidesSsoOidc",
                   slug: "manual/guides/sso-oidc",
                 },
@@ -661,6 +669,14 @@ export default defineConfig({
               label: "docs.sidebar.guidesYourEnvironment",
               items: [
                 {
+                  label: "docs.sidebar.guidesDesktopApp",
+                  slug: "manual/guides/desktop-app",
+                },
+                {
+                  label: "docs.sidebar.guidesPersonalize",
+                  slug: "manual/guides/personalize",
+                },
+                {
                   label: "docs.sidebar.guidesNotifications",
                   slug: "manual/guides/notifications",
                 },
@@ -680,7 +696,6 @@ export default defineConfig({
                   label: "docs.sidebar.guidesConfigureGuardrails",
                   slug: "manual/guides/configure-guardrails",
                 },
-                { label: "docs.sidebar.guidesApiKeys", slug: "manual/guides/api-keys" },
               ],
             },
           ],
@@ -719,6 +734,10 @@ export default defineConfig({
               slug: "manual/reference/sandbox-backends",
             },
             { label: "docs.sidebar.referenceRigs", slug: "manual/reference/rigs" },
+            {
+              label: "docs.sidebar.referenceEnvironments",
+              slug: "manual/reference/environments",
+            },
             { label: "docs.sidebar.referenceChatBridge", slug: "manual/reference/chat-bridge" },
             { label: "docs.sidebar.referenceDomainEvents", slug: "manual/reference/domain-events" },
             {

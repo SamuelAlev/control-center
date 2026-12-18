@@ -2,19 +2,8 @@
 title: Falar com o Control Center a partir de uma PR do GitHub
 description: Peça ao Control Center uma revisão ou faça uma pergunta pela própria conversa da PR, sem webhook nem URL pública.
 slug: pt-BR/manual/guias/conversas-pr-github
-sourceHash: 0f83d861e944d9f637134360a608ad598cc99771
+sourceHash: 4a5a163dfa7817b9093474e3d44152b7e6a53704
 ---
-
-Este guia mostra como trabalhar com o Control Center sem sair do GitHub: peça
-uma revisão com IA na página da PR, faça uma pergunta ao bot em um comentário e
-continue a conversa nas threads de revisão dela.
-
-As respostas chegam pela faixa do GitHub do espaço de trabalho: o
-[GitHub App](/pt-BR/manual/guias/github-app/) do seu próprio servidor, ou o App
-compartilhado do Control Center pelo Connect. Nada novo é registrado, e nada
-precisa estar acessível pela internet: o servidor descobre o que foi dito no
-GitHub por polling, então um notebook atrás de um NAT se comporta exatamente
-como uma implantação pública.
 
 ## Pré-requisitos
 
@@ -24,36 +13,43 @@ como uma implantação pública.
   na conta dona do repositório. Um app próprio precisa de **Pull requests** e
   **Issues** com leitura e gravação, que **Criar meu app do GitHub** já concede
 - O repositório está vinculado a um espaço de trabalho no Control Center
-- Você [entrou no GitHub](/pt-BR/manual/guias/integracao-github/) neste servidor
-  e pode fazer push no repositório
-- Sem URL de webhook, sem túnel, sem callback — não há nada a configurar do
-  lado da rede
+- Você está [conectado ao GitHub](/pt-BR/manual/guias/integracao-github/) neste servidor em **Configurações → Você → Perfil → Hospedagem de código**, tem uma função de escrita (`member`, `admin` ou `owner`) no espaço de trabalho e pode fazer push no repositório
 
-## Descubra o nome do seu bot
-
-Mencione `@usectrl`, a conta dedicada do Control Center no GitHub. É o único acionamento: mencionar o login próprio do App não faz nada. A faixa do GitHub do seu espaço de trabalho continua processando a solicitação e publicando as respostas. Você não precisa das credenciais da conta `usectrl`.
+Qualquer outra pessoa é ignorada em silêncio: nada é publicado, e as palavras dela nunca entram no espaço de trabalho.
 
 ## Peça uma revisão pelo GitHub
+
+Mencione `@usectrl`, a conta dedicada do Control Center no GitHub. É o único nome que funciona: mencionar o login do próprio App não faz nada. Você não precisa de credenciais para a conta `usectrl`.
 
 Duas formas, e ambas iniciam o mesmo pipeline `pr_review` predefinido que o
 botão **Ask AI** inicia:
 
-- **Adicione o rótulo `ai-review`** à PR. É o mais próximo que o GitHub oferece
-  de atribuir o bot como revisor — contas de app não podem ocupar a vaga nativa
-  de revisor solicitado. A sua conta reage à PR com 👀 e a revisão começa no
-  Control Center; nenhum comentário é publicado
+- **Adicione o rótulo `ai-review`** à PR. O bot reage à PR com 👀 e a revisão começa no Control Center; nenhum comentário é publicado
 - **Comente `@usectrl review`** (ou apenas `@usectrl`) na conversa da PR. Um 👀
   aparece no seu comentário e, em seguida, uma resposta diz que a revisão
   começou (ou que uma já está em execução)
 
-Os revisores trabalham no espaço de revisão da PR; leia e publique os achados
-como em [Usar revisão com IA](/pt-BR/manual/guias/revisao-com-ia/). Publicar de
-volta no GitHub continua sendo uma decisão sua no Control Center — iniciar uma
-revisão pelo GitHub não publica nada no GitHub por conta própria.
+Os revisores trabalham no espaço de revisão da PR; leia e publique os achados como em [Usar revisão com IA](/pt-BR/manual/guias/revisao-com-ia/).
 
 O rótulo dispara uma vez por PR: adicioná-lo é o pedido, e ele não é rearmado ao
 ser removido e adicionado de novo. Para executar uma revisão de novo — depois de
 um push, digamos —, mencione o bot.
+
+## Dê um comando ao bot
+
+Uma menção seguida de uma destas palavras é um comando, e não uma pergunta:
+
+| Comentário | O que faz |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `@usectrl review` | Inicia uma revisão, cobrindo apenas os novos commits quando já existe uma revisão anterior |
+| `@usectrl full review` | Inicia uma revisão de toda a PR |
+| `@usectrl remember <rule>` | Salva uma regra de revisão para o repositório; `remember src/api/**: <rule>` limita a regra a um caminho |
+| `@usectrl ignore [reason]` | Em uma thread de um achado: descarta o achado, e as revisões seguintes aprendem com ele. `dismiss` também funciona |
+| `@usectrl resolve` | Em uma thread de um achado: marca o achado como resolvido |
+| `@usectrl summary` | Reescreve o comentário de resumo da revisão na PR |
+| `@usectrl fix <what>` | Pede ao agente que proponha uma correção mínima |
+
+Um 👎 em um dos comentários em linha da revisão também descarta esse achado.
 
 ## Faça uma pergunta
 
@@ -65,16 +61,11 @@ Comente na conversa da PR:
 
 O que acontece, em ordem:
 
-1. Um 👀 aparece no seu comentário, vindo da sua própria conta, para você saber
-   que o comentário foi visto
+1. O bot reage ao seu comentário com 👀, para você saber que ele foi visto
 2. A pergunta é publicada no espaço de revisão da PR **como você** — a mesma
    atribuição de se você a tivesse digitado no Control Center
-3. Um agente responde no espaço, e a resposta é publicada de volta na PR. Toda
-   resposta começa com `**Control Center** (for @your-login):`
-
-Uma pergunta em uma PR que ainda não tem revisão desperta o agente CEO do espaço
-de trabalho; depois que uma revisão já rodou, o agente que falou por último
-responde, então os acompanhamentos chegam a quem tem o contexto.
+3. Um agente responde no espaço, e a resposta é publicada de volta na PR,
+   começando com `**Control Center** (for @your-login):`
 
 ## Continue em uma thread de revisão
 
@@ -88,64 +79,17 @@ thread. Não é preciso mencionar; a thread **é** o endereçamento:
 what would the complexity be with the bounded queue instead?
 ```
 
-Os vários turnos funcionam do mesmo jeito: cada resposta é outra pergunta na
-mesma conversa, com o espaço de revisão como contexto, e a resposta volta na
-thread.
+Os comandos ainda exigem a menção.
 
 Um acompanhamento na linha do tempo da conversa da PR é um novo comentário de
 nível superior, então ainda precisa de uma menção com @.
-
-## Com quem o bot fala
-
-O servidor resolve o autor de um comentário, ou quem adicionou o rótulo
-`ai-review`, antes de fazer qualquer coisa:
-
-- **A conta do GitHub precisa ter entrado** neste servidor. A correspondência é
-  feita pelo id numérico da conta no GitHub, nunca pelo login. Entre em
-  **Configurações → Você → Perfil → Hospedagem de
-  código**
-- **A pessoa precisa ser um membro com um papel de escrita** (`member`, `admin`
-  ou `owner`) no espaço de trabalho que vincula o repositório
-- **A pessoa precisa poder fazer push** no repositório no GitHub. As respostas
-  usam um token limitado ao acesso dessa pessoa, então quem só pode ler não
-  recebe resposta
-
-Qualquer outra pessoa é ignorada em silêncio: nada é publicado, e as palavras
-dela nunca entram no espaço de trabalho. Comentários de bots, e as próprias
-respostas do Control Center, nunca são tratados como perguntas.
-
-### Dois servidores, uma PR
-
-O 👀 também é a forma de os servidores combinarem quem responde. Ele é
-adicionado com o próprio login do autor, e o GitHub informa ao servidor se essa
-reação é nova. Se você tiver entrado em dois servidores do Control Center que
-vinculam o repositório, o primeiro a reagir responde e o outro fica em
-silêncio. O mesmo vale para o rótulo.
-
-## O que esperar
-
-| Item                 | Comportamento                                                             |
-| -------------------- | ------------------------------------------------------------------------- |
-| Confirmação de recebimento | 👀 da sua conta no comentário (ou na PR, no caso do rótulo), dentro de uma varredura |
-| Respostas            | Publicadas no mesmo canal em que a pergunta foi feita, começando com `**Control Center** (for @your-login):`. O autor é o bot do app. No app compartilhado do Connect, uma resposta dentro de uma thread de revisão tem como autora a sua conta, a menos que o operador do Connect tenha listado esta instalação |
-| Atribuição no espaço | A pergunta é sua; o agente roda em seu nome, sob as configurações de autonomia do espaço |
-| Revisões             | Os achados chegam ao espaço de revisão; publicar no GitHub é manual       |
-
-Uma varredura roda a cada minuto com um app próprio e verifica até 25 pull
-requests; pelo Connect, ela roda a cada dois minutos e verifica até 10, porque
-essas chamadas compartilham a cota do GitHub de cada membro. Um espaço de
-trabalho com menos de 15% da cota do GitHub é pulado até se recuperar. A
-latência é o preço por não precisar de nenhum acesso de rede de entrada. Nada
-se perde enquanto o servidor está offline — um comentário que chega durante uma
-parada é capturado na próxima varredura.
 
 ## Solução de problemas
 
 **Nada acontece para um comentário que menciona o bot.**
 
 - O app está **instalado** na conta que é dona do repo, e o repo está
-  **vinculado** a um espaço de trabalho? Um repo não vinculado é ignorado antes
-  de qualquer coisa ser registrada, então vinculá-lo depois ainda entrega
+  **vinculado** a um espaço de trabalho? Vincular o repo depois ainda entrega o comentário
 - Você entrou no GitHub neste servidor, é um membro com um papel de escrita e
   pode fazer push no repo? O servidor ignora qualquer outra pessoa sem
   responder
@@ -155,11 +99,7 @@ parada é capturado na próxima varredura.
 
 **O rótulo não inicia uma revisão.**
 
-Ele dispara uma vez por PR, e quem o adicionou passa pelas mesmas verificações
-que o autor de um comentário. Se uma revisão já rodou, ou o rótulo foi
-adicionado antes de o servidor sequer ver a PR (a primeira varredura registra o
-acúmulo em silêncio, em vez de disparar tudo de uma vez), mencione o bot —
-`@usectrl review` sempre inicia uma, a menos que já haja uma revisão em andamento.
+Ele dispara uma vez por PR, e quem o adicionou passa pelas mesmas verificações que o autor de um comentário. Se uma revisão já foi executada, ou se o rótulo foi adicionado antes de o servidor sequer ver a PR, mencione o bot: `@usectrl review` sempre inicia uma, a menos que já haja uma revisão em andamento.
 
 **A resposta do bot nunca chegou ao GitHub.**
 
@@ -177,3 +117,7 @@ se for importante.
 - [Configurar a integração com o GitHub](/pt-BR/manual/guias/integracao-github/):
   vincular sua própria conta do GitHub, que é por onde o bot resolve você
 - [Usar espaços](/pt-BR/manual/guias/espacos/): a sala em que tudo isso chega
+
+## Conceitos relacionados
+
+- [Conversas de PR](/pt-BR/manual/conceitos/conversas-de-pr/)

@@ -257,6 +257,20 @@ List<EnvironmentDefinitionIssue> validateEnvironmentDefinition(
     if (!_optionKey.hasMatch(option.key)) {
       add('options[$index].key', 'Must match ${_optionKey.pattern}');
     }
+    // Read before this key joins the set, so only an option declared above
+    // counts: that rules out an option hiding itself, and every cycle.
+    final visibleWhen = option.visibleWhen;
+    if (visibleWhen != null) {
+      final read = environmentConditionKey(visibleWhen);
+      if (!read.startsWith('opt.') ||
+          !optionKeys.contains(read.substring('opt.'.length))) {
+        add(
+          'options[$index].visibleWhen',
+          'Must read an option declared above this one, such as '
+              'opt.mode == desktop',
+        );
+      }
+    }
     if (!optionKeys.add(option.key)) {
       add('options[$index].key', 'Duplicate option ${option.key}');
     }

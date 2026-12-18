@@ -177,21 +177,50 @@ class _ScalarRow extends StatelessWidget {
       final num n => ('$n', _scalar(tokens)),
       final other => ('$other', _scalar(tokens)),
     };
+    final keyed = label != null;
+    // A long or multi-line string beside its key is squeezed into whatever the
+    // key leaves over, a few characters wide in a narrow panel. Under the key it
+    // gets the row's whole width.
+    final stacked =
+        keyed &&
+        value is String &&
+        (text.length > _inlineValueLimit || text.contains('\n'));
+    final key = keyed
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: Text(label!, style: _keyStyle(tokens))),
+              Text(stacked ? ':' : ': ', style: _muted(tokens)),
+            ],
+          )
+        : null;
     return Padding(
       padding: const EdgeInsetsDirectional.only(start: 18),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (label != null) ...[
-            Text(label!, style: _keyStyle(tokens)),
-            Text(': ', style: _muted(tokens)),
-          ],
-          Flexible(child: Text(text, style: style)),
-        ],
-      ),
+      child: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                key!,
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 12),
+                  child: Text(text, style: style),
+                ),
+              ],
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ?key,
+                Flexible(child: Text(text, style: style)),
+              ],
+            ),
     );
   }
+
+  /// Longest string, quotes included, that still sits beside its key.
+  static const int _inlineValueLimit = 48;
 }
 
 class _RawFallback extends StatelessWidget {

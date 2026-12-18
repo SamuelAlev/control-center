@@ -2,155 +2,69 @@
 title: Nastavte guardraily
 description: Nastav pravidla Povolit, Nejdřív se zeptat a Zakázat pro akce agenta, vyzkoušej je sondou Co kdyby a vylaď autonomii na prostor.
 slug: cs-CZ/prirucka/navody/nastaveni-guardrailu
-sourceHash: 813ec225499d4a47a071bf30855e384471dd0a53
+sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
 ---
 
-Tenhle návod ukazuje, jak nastavit guardraily: pravidla, která rozhodují, jestli
-akce agenta proběhne, nejdřív si vyžádá schválení, nebo se odmítne.
+Guardraily rozhodují, zda akce agenta proběhne, nejdřív se zeptá na schválení, nebo bude odmítnuta. Vynucují se na serveru v okamžiku volání nástroje, nikdy instrukcí v promptu. Psát pravidlo potřebuje roli `admin`.
 
-Guardraily pokrývají čtrnáct tříd efektů, které deklaruje každý měnící nástroj.
-Vynucují se na serveru v okamžiku volání nástroje, ne instrukcí v promptu.
-
-## Nastav rozhodnutí pro třídu akce
+## Nastav rozhodnutí pro akci
 
 1. Jdi do **Nastavení → Pracovní prostor → Oprávnění agentů**
 2. Rozsah vyber segmentovaným přepínačem: **Pracovní prostor**, **Agent** (pak
    vyber agenta) nebo **Prostor** (pak vyber prostor)
-3. Na řádku třídy akce vyber **Povolit**, **Nejdřív se zeptat** nebo **Zakázat**
+3. Na řádku akce vyber **Povolit**, **Nejdřív se zeptat** nebo **Zakázat**
 4. Pravidlo, které jsi nastavil, zrušíš tlačítkem na konci toho řádku
    (**Obnovit zděděné**) — rozhodnutí spadne na širší rozsah
 
-Každý řádek ukáže nastavení akce jako štítek stavu a odznak, odkud přišlo:
-**Tento rozsah**, **Zděděno** nebo **Vestavěný výchozí**. Matice se vyhodnocuje
-v režimu Agent (`chat`), takže se tu **Předvolba režimu** nikdy neukáže. Tuhle
-vrstvu uvidíš v **Co kdyby?**, když vybereš režim jen pro čtení.
+Každý řádek ukazuje, odkud jeho nastavení pochází: **Tento rozsah**, **Zděděno** nebo **Vestavěný výchozí**. **Smazat prostory, pipeline a běhy** a **Změnit pipeline, spouštěče a rozvrhy** nenabízejí **Povolit**: na každou z nich odpovídá člověk. Akce a jejich výchozí hodnoty jsou vypsány v [Guardraily](/cs-CZ/prirucka/koncepty/guardraily/#actionclass-schválně-uzavřená-taxonomie).
 
-Zápis pravidla vyžaduje roli `admin`. Čtení matice ne.
+Užší rozsah vyhrává: pravidlo **Prostor** přebije pravidlo **Agent**, které přebije pravidlo **Pracovní prostor**, takže **Povolit** na úrovni pracovního prostoru nepřepíše **Zakázat** nastavené pro prostor. **Nejdřív se zeptat** bez připojeného člověka, který by odpověděl, se zamítne.
 
 Kontrolní bod: v rozsahu pracovního prostoru nastav **Odeslat na remote** na
 **Zakázat** a níž spusť **Co kdyby?** na `git push origin main`. Výsledek je
 `deny` se zdrojem `workspace`.
 
+## Začni od šablony
+
+1. Na téže stránce pod **Šablony politik** vyber **Přísná**, **Vyvážená**
+   nebo **Permisivní** a stiskni **Použít**
+2. Jednotlivé řádky v matici uprav jako výše
+
+Šablona zapisuje obyčejná pravidla pracovního prostoru a nahrazuje tvé nastavení pracovního prostoru pro každou akci, kterou jmenuje. Každá šablona zakazuje odesílání do `main`, `master`, `release/*` a `production`. **Kopírovat politiku** a **Vložit politiku** přenesou pravidla pracovního prostoru do jiného pracovního prostoru.
+
 ## Kontrola a odvolání schválení na čas
 
-Odpověď na kartu schválení volbou **Schválit na 8 hodin** zapíše schválení na čas: pravidlo, které pustí stejný druh akce bez dotazu, dokud neskončí. Každé z nich je uvedeno na této stránce pod akcí, ke které patří.
+Odpověď na kartu schválení volbou **Schválit na 8 hodin** zapíše schválení na čas: pravidlo, které pustí stejný druh akce bez dotazu, dokud neskončí.
 
 1. Jdi do **Nastavení → Pracovní prostor → Oprávnění agentů** a vyber rozsah. Schválení se zapíše pro prostor, ze kterého otázka přišla, takže vyber **Prostor** a pak ten prostor
-2. Pod řádkem akce přečti položku: co povoluje (například odeslání do větví odpovídajících `feature/**`), slova **Schválení na čas**, kdo ho udělil, pokud to byl někdo jiný, a kdy skončí
+2. Pod řádkem akce přečti položku: co povoluje (třeba odesílání do větví odpovídajících `feature/**`), kdo ji udělil a kdy skončí
 3. Chceš-li ho ukončit hned, najeď na položku a stiskni **Odvolat**. Agenti se ptají znovu od své další akce
 
-Řádek dál ukazuje vlastní nastavení akce a řádek pod ním počítá případy uvedené níže, které se přesto povolí. Podmíněná pravidla, která zapsala šablona, se objeví ve stejném seznamu a příkazová pravidla ve skupině **Příkazy** za poslední akcí. Na úrovni pracovního prostoru poznámka pod souhrnem počítá schválení na čas nastavená pro jednotlivé prostory nebo agenty. Na prostoru nebo u agenta počítá ta z pracovního prostoru, která tam také platí.
-
-Schválení na čas jen ušetří otázku. Nikdy nepřepisuje **Zakázat**: když nastavíš akci na **Zakázat**, zatímco nějaké schválení na čas ještě platí, jeho položka ukazuje **bez účinku, když je nastaveno Zakázat**, dokud neskončí nebo ho neodvoláš. Změna nastavení akce nechá její schválení na čas v platnosti a odvolání jednoho z nich nechá nastavení.
-
-## Pochop, jak se rozhodnutí vyhodnotí
-
-Vyhodnocení jde **nejdřív podle konkrétnosti, pak podle přísnosti**:
-
-1. Pravidla **Prostor**, pak **Agent**, pak **Pracovní prostor**. První rozsah
-   s odpovídajícím pravidlem rozhodne a vyhodnocení tam končí
-2. Když žádné pravidlo nesedí, platí **předvolba režimu** — režim jen pro čtení
-   (plan, review, orchestrate) odmítne dvanáct ze čtrnácti tříd
-3. Když režim nic neříká, platí **vestavěný výchozí**
-
-Uvnitř jednoho rozsahu se pravidlo příkazu vyhodnotí podle nejdelšího shodného
-prefixu a stejně konkrétní konflikt vyhraje **nejpřísnější** varianta —
-**Zakázat** přebije **Nejdřív se zeptat** a to přebije **Povolit**. Akce, která
-deklaruje několik tříd, vyhodnotí každou zvlášť a pak je složí nejpřísněji.
-
-:::caution[Povolit nepřebije Zakázat]
-Užší pravidlo vyhraje na konkrétnosti a remízu rozhodne přísnost, takže
-**Povolit** v rozsahu pracovního prostoru nepřepíše **Zakázat**, ať sedí
-kdekoli.
-:::
-
-Rozhodnutí **Nejdřív se zeptat** ukáže jednu výzvu ke schválení, která pokryje
-každou třídu vyhodnocenou jako `prompt`. **Bez připojeného schvalovatele se
-zamítne**, u příkazů shellu i u volání nástrojů harnessu. Je to schválně:
-nehlídaný běh je horší než odmítnutý.
-
-### Třídy akcí a vestavěné výchozí
-
-| Třída akce                            | Vestavěný výchozí |
-| ------------------------------------- | ----------------- |
-| Smazat soubor                         | Nejdřív se zeptat |
-| Zápis mimo worktree                   | Povolit           |
-| Vytvořit commit                       | Povolit           |
-| Odeslat na remote                     | Nejdřív se zeptat |
-| Otevřít pull request                  | Nejdřív se zeptat |
-| Aktualizovat nebo sloučit pull request | Nejdřív se zeptat |
-| Zápis do externího trackeru           | Nejdřív se zeptat |
-| Přístup k síti                        | Povolit           |
-| Číst tajemství                        | Povolit           |
-| Nainstalovat balíček                  | Povolit           |
-| Spustit proces                        | Povolit           |
-| Změnit strukturu pracovního prostoru  | Povolit           |
-| Ovládat izolované prostředí (stanici) | Povolit           |
-| Spouštět příkazy na hostiteli         | Nejdřív se zeptat |
-
-Taxonomie je uzavřená. Nový nástroj, který se dodá bez deklarace svých tříd,
-neprojde testem západky v CI, takže nic nepřijde s tiše prázdnou sadou efektů.
+Schválení na čas nikdy nepřepisuje **Zakázat**: když nastavíš akci na **Zakázat**, zatímco nějaké schválení ještě platí, jeho položka ukazuje **bez účinku, když je nastaveno Zakázat**, dokud neskončí nebo ho neodvoláš.
 
 ## Vyzkoušej pravidlo sondou Co kdyby
 
-Než pravidlo změníš, ověř, jak ho současná politika už vyhodnocuje.
-
 1. Na stejné stránce sjeď k **Co kdyby?**
-2. V **Akce** vyber jednu ze čtrnácti tříd
-3. Volitelně vyplň **Příkaz** (třeba `git push origin main`), **Agent**,
-   **Prostor** a **Režim**
+2. V poli **Akce** vyber akci
+3. Volitelně vyplň **Příkaz (volitelné)** (třeba `git push origin main`), **Agent (volitelné)**, **Prostor (volitelné)** a **Režim**
 4. Přečti výsledek: rozhodnutí, důvod a **Zdroj:**
 
-Sonda spustí stejný vyhodnocovač jako cesta vynucení, na tvých živých
-pravidlech, takže odpověď sedí přesně. Když rozhodne schválení na čas, zdroj ukáže **Schválení na čas** a za ním jeho rozsah. Když tě odpověď překvapí, změň pravidlo v matici výš a sondu spusť znovu.
+Sonda běží na stejném resolveru, proti kterému běží agenti, takže odpověď je přesná. Vyber režim jen pro čtení, abys viděl vrstvu **Předvolba režimu**, kterou matice nezobrazuje.
 
 ## Nastav volič autonomie prostoru
 
-Volič je na agenta a na prostor. S pravidly se skládá a nenahrazuje je.
-
 1. Otevři prostor
 2. Ze záhlaví prostoru otevři **Spravovat účastníky**
-3. Pod **Autonomie** na řádku agenta vyber úroveň:
+3. Pod **Autonomie** na řádku agenta vyber **Výchozí**, **Jen navrhovat**, **Jednat se schválením** nebo **Jednat volně**
 
-| Úroveň                  | Účinek                                                                                                |
-| ----------------------- | ----------------------------------------------------------------------------------------------------- |
-| **Výchozí**             | Žádné nastavení prostoru — chová se jako **Jednat se schválením**                                     |
-| **Jen navrhovat**       | Každý hlídaný nástroj se rovnou zakáže a zpráva agentovi řekne, ať akci místo toho navrhne            |
-| **Jednat se schválením** | Riskantní akce narazí na bránu schválení, která se při chybějícím schvalovateli uzavře               |
-| **Jednat volně**        | Předem schválí všechno, co nedopadlo jako tvrdé `deny`                                                |
-
-:::caution[Jednat volně spolkne každou výzvu]
-Pod **Jednat volně** se rozhodnutí **Nejdřív se zeptat** schválí samo, bez
-dotazu na tebe. Blokuje pořád jen `deny` — z pravidla, z předvolby režimu, nebo
-z vestavěného výchozího. Sáhni po něm, když prostor sleduješ, ne jako po
-výchozím.
-:::
-
-Volič sahá jen na vestavěný harness. Adaptér Claude Code pouští vlastní
-nástroje mimo tuhle bránu.
+**Jen navrhovat** odmítne každou akci pod kontrolou a agent ji místo toho navrhne ve zprávě. **Jednat volně** přeskočí jen otázky, na které se žádné pravidlo neptalo; pravidlo **Nejdřív se zeptat** se ptá dál. **Výchozí** se chová jako **Jednat se schválením**.
 
 ## Zjisti, kam guardraily nedosáhnou
 
-Tabulka **Kde se pravidla vynucují** dole na stejné stránce je verze tohohle
-v aplikaci: u každé třídy efektu říká, jestli ji daný runner chytí na bráně
-politiky, nechá na sandboxu, nebo ji vůbec neumí zachytit.
-
-- **Adaptér Claude Code** je na vlastních voláních nástrojů hlídaný jen zčásti.
-  Claude Code se spouští s `--dangerously-skip-permissions`, takže jeho volání
-  read, write a edit bránou nikdy neprojdou. Jeho příkazy bash se k ní dostanou
-  přes hook, který zařadí příkazový řádek, a jeho pushe jdou přes bránu pro
-  push jako u každého agenta. Hlídá se i plocha nástrojů MCP, kterou volá
-  zpátky, a příkaz shellu, kterým ho Control Center spouští.
-- **Vlastní výstupní sloveso režimu** (`submit_plan`, `propose_orchestration`)
-  je připnuté a nejde ho zakázat — jinak by režim strukturálně neuměl doručit
-  svůj jediný výstup.
-- **Jestli sandbox ta pravidla podpírá, záleží na hostiteli.** Kde `cc_server`
-  najde backend, obalí CLI Claude Code a nástroj `bash` harnessu, takže i
-  pravidlo, které jsi nenapsal, má pod sebou podlahu operačního systému. Na
-  **Windows žádná není** a na Linuxu nebo WSL2 bez `bwrap` a `socat` taky ne.
-  Tam jsou guardraily a plocha nástrojů režimu celé vynucení, ne jeho druhá
-  linie. Ve kterém případě jsi, zjistíš v
-  [Nastavte politiky sandboxu](/cs-CZ/prirucka/navody/politiky-sandboxu/).
+- **Čtení nástroje Claude Code** nikdy neprochází strážní vrstvou. Jeho shellové příkazy, zápisy do souborů a webová volání ano a jeho odesílání jde přes push bránu stejně jako u každého agenta.
+- **Vlastní výstupní sloveso režimu** (`submit_plan`, `propose_orchestration`) neblokuje **Jen navrhovat**, takže režim může stále doručit svůj výstup.
+- **Bez sandboxu** jsou tato pravidla celé vynucování, ne druhou linii. Který případ platí, zjistíš v
+  [Nastavení zásad sandboxu](/cs-CZ/prirucka/navody/politiky-sandboxu/#zkontroluj-jestli-jsou-běhy-agenta-v-sandboxu).
 
 ## Související návody
 

@@ -2558,6 +2558,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get permissionHostExecution => 'Chạy lệnh trên máy chủ';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'Thay đổi không gian, cuộc trò chuyện và lần chạy';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'Xóa không gian, pipeline và lần chạy';
+
+  @override
+  String get permissionAutomationChange => 'Thay đổi pipeline, trigger và lịch';
+
+  @override
+  String get permissionRunStart =>
+      'Bắt đầu lần chạy trong không gian và pipeline khác';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'Phiên đăng nhập $provider của bạn đã hết hạn. Hãy đăng nhập lại.';
   }

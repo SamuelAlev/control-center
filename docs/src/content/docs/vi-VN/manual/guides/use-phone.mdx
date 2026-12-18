@@ -1,0 +1,62 @@
+---
+title: Dùng Control Center trên điện thoại
+description: Cài ứng dụng Remote, bật thông báo, và phê duyệt các yêu cầu, theo dõi các cuộc trò chuyện, điều khiển các lần chạy và cập nhật phiếu từ điện thoại của bạn.
+slug: vi-VN/so-tay/huong-dan-thuc-hanh/dung-dien-thoai
+sourceHash: 2f2e505dbf6f3ba6a6b45ba0b500438055081639
+---
+
+Ứng dụng **Remote** là phiên bản điện thoại của Control Center. Ứng dụng kết nối với máy chủ của bạn qua cùng kết nối mã hóa như desktop, với cùng quyền mà tài khoản của bạn có. Ứng dụng này không có terminal, trình soạn thảo hay rig.
+
+## Điều kiện tiên quyết
+
+- Một điện thoại đã được ghép nối với máy chủ của bạn. Xem [Ghép nối một thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/).
+
+## Cài đặt ứng dụng
+
+1. Mở liên kết ghép nối trên điện thoại. Remote mở trong trình duyệt và hỏi **Kết nối tới máy chủ này?**. Hãy xác nhận.
+2. Thêm trang vào màn hình chính từ nút chia sẻ hoặc nút menu của trình duyệt. Trên iPhone và iPad, bước này bắt buộc để nhận thông báo: sau đó hãy mở ứng dụng từ màn hình chính.
+
+Các tab dưới cùng là **Hộp thư**, **Phiếu**, **Trò chuyện**, **PRs**, **Lịch** và **Tin tức**. Tên không gian làm việc ở trên cùng dùng để chuyển đổi không gian làm việc; lựa chọn trên điện thoại không làm thay đổi những gì desktop của bạn hiển thị.
+
+## Bật thông báo
+
+1. Nhấn nút cài đặt trên thanh trên cùng.
+2. Trong mục **Thông báo nền**, nhấn **Bật thông báo** và cho phép khi trình duyệt hỏi.
+3. Trong mục **Thông báo cho tôi về**, chọn các danh mục bạn muốn: **Agent**, **Tin nhắn**, **Phiếu**, **Pull requests**, **Lịch** và **Máy**.
+
+Để tạm tắt tiếng điện thoại này một lúc mà không mất cài đặt, hãy bật **Tạm dừng cảnh báo trên thiết bị này**. Cảnh báo không bao giờ chứa nội dung tin nhắn; mở một cảnh báo sẽ đưa bạn tới mục đó. Thông báo cần ứng dụng được phục vụ qua HTTPS, cùng với quyền thông báo của trình duyệt và của chính điện thoại.
+
+Biểu tượng chuông ở trên cùng mở **Hoạt động**, lịch sử thông báo của bạn, nơi bạn có thể đánh dấu đã đọc hoặc bỏ qua chúng.
+
+## Trả lời phê duyệt và câu hỏi
+
+Tab **Hộp thư** tập hợp những việc đang chờ bạn: các thẻ **Cần phê duyệt**, các thẻ **Câu hỏi dành cho bạn**, **Thông tin xác thực đang chặn lượt chạy** và các pull request cần bạn xem xét.
+
+- Nhấn **Phê duyệt** hoặc **Từ chối**. **Phê duyệt trong 8 giờ** cũng cho phép agent lặp lại hành động đó mà không cần hỏi.
+- Trả lời câu hỏi ngay tại chỗ, hoặc nhấn **Mở cuộc trò chuyện**.
+- Với một thông tin xác thực bị chặn, mở **Kết nối và thông tin xác thực** rồi đăng nhập lại.
+
+## Theo dõi cuộc trò chuyện và điều khiển lượt chạy
+
+1. Mở tab **Trò chuyện** và chọn một space, rồi chọn một cuộc trò chuyện. **Cuộc trò chuyện mới** sẽ tạo một cuộc mới.
+2. Nhập tin nhắn và gửi, kèm tệp đính kèm nếu cần. Tin nhắn bạn gửi khi một agent đang làm việc sẽ nằm trong **Tin nhắn đang chờ**, nơi bạn có thể sửa, sắp xếp lại hoặc xóa, hoặc nhấn **Điều hướng ngay** để chuyển nó cho agent đang chạy.
+3. Khi một lượt chạy đang diễn ra, cuộc trò chuyện hiển thị **Dừng chạy**, **Tạm dừng ở lượt tiếp theo** và **Tiếp tục**. **Tiến độ và ngữ cảnh** hiển thị mục tiêu, danh sách việc cần làm, chi phí và các thay đổi.
+
+## Làm việc với phiếu và pull request
+
+- **Phiếu**: tìm kiếm và lọc, nhấn **Phiếu mới** để tạo một phiếu, hoặc mở một phiếu để thay đổi trạng thái, mức ưu tiên hoặc người được giao, kể cả giao nó cho một agent.
+- **PRs**: mở một pull request để đọc diff, bình luận trên từng dòng, trả lời các luồng, nhấn **Phê duyệt** hoặc **Yêu cầu** thay đổi, và hợp nhất khi nó đã sẵn sàng.
+
+## Thêm trong cài đặt
+
+Màn hình cài đặt cũng mở **Kế hoạch** (xem xét và phê duyệt kế hoạch), **Mục tiêu có giám sát**, **Lịch**, **Quyền và nhật ký kiểm tra** và **Kết nối và thông tin xác thực**. **Ngắt kết nối thiết bị này** sẽ xóa máy chủ khỏi điện thoại này.
+
+## Hướng dẫn liên quan
+
+- [Ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/)
+- [Phân loại hộp thư](/vi-VN/so-tay/huong-dan-thuc-hanh/phan-loai-hop-thu/)
+- [Cấu hình thông báo](/vi-VN/so-tay/huong-dan-thuc-hanh/thong-bao/)
+
+## Khái niệm liên quan
+
+- [Điều khiển từ xa và di động](/vi-VN/so-tay/khai-niem/dieu-khien-tu-xa/)

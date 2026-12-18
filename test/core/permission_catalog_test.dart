@@ -51,7 +51,7 @@ void main() {
     'memory_fact', 'memory_policy', 'messaging', 'models',
     'newsfeed', 'notes', 'notifications', 'oauth',
     'openai', 'orchestration', 'pairing', 'pipeline',
-    'pipeline_run', 'pipeline_template', 'pipeline_trigger', 'plan',
+    'pipeline_run', 'pipeline_trigger', 'plan',
     'playbook', 'pr', 'pr_lifecycle', 'pr_review',
     'prefs', 'presence', 'process', 'project',
     'providerApps', 'provider_policy', 'providers', 'push', 'reactions',

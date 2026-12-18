@@ -2,22 +2,12 @@
 title: Slack hesabınızı bağlama
 description: Bir Slack kimliğinin size ait olduğunu kanıtlayın; böylece ajanlar iletileriniz üzerine iş yapar ve emeğiniz size atfedilir.
 slug: tr-TR/kilavuz/nasil-yapilir/sohbet-hesabini-baglama
-sourceHash: 792c9160ac1358a3166fae162976811f6f9925b1
+sourceHash: 3256ec4563d9fcbfc9c777b00c157188d614a6cf
 ---
 
-Bu kılavuz, sohbet kimliğinizi Control Center kullanıcınıza nasıl bağlayacağınızı ve bir bağlantıyı nasıl kaldıracağınızı gösterir.
-
-Her üye bunu, her sohbet sağlayıcısı için bir kez yapar. Bu, uygulamayı bağlamaktan ayrı bir iştir: uygulama bağlantısı botu tüm çalışma alanı için erişilebilir kılar; hesap bağlantısı ise _sizi_ o alanın içinde tanınabilir yapar.
-
-## Hesap bağlama neden zorunlu
-
-Köprü, bir çalışma alanı üyesine çözümleyemediği bir sohbet hesabı adına işlem yapmayı reddeder. Bu bilinçli bir tercihtir — bir hesap bağlantısı olmadan Slack'ten gelen her iletinin uygulamayı kuran kişiye atfedilmesi gerekirdi; denetim kaydı, principal başına hız sınırları ve bilet açanlar da yanlış kişiyi gösterirdi.
-
-Bağlantısı olmayan bir üye botu etiketlerse, o Slack dizisinde bağlanmanın nasıl yapıldığını açıklayan bir yanıt alır. Hiçbir şey gönderilmez.
+Her üye, her çalışma alanında, sohbet sağlayıcısı başına bunu bir kez yapar. Slack hesabınız bağlanana kadar bot iletilerinize göre işlem yapmaz; bunun yerine nasıl bağlanacağını size söyler. Nedeni için bkz. [Sohbet köprüleri](/tr-TR/kilavuz/kavramlar/sohbet-kopruleri/).
 
 ## Kodla bağlama
-
-Bağlama iki tarafı da gerektirir: Slack’ten bir kod göndermek Slack hesabını kanıtlar, onu Control Center’da onaylamak ise o hesabın size ait olduğunu kanıtlar.
 
 1. **Ayarlar → Siz → Profil** bölümüne gidin ve **Bağlı sohbet
    hesapları** kartını bulun
@@ -34,53 +24,31 @@ K7M2QP
 
 İletişim kutusunu kapatmak bir talebi kaybettirmez. Daha sonra gelen bir kod, **Bağlı sohbet hesapları** kartındaki **Slack hesabımı bağla** satırında aynı **Onayla** ve **Reddet** seçenekleriyle bekler.
 
-Onay adımı neden var: omzunuzun üzerinden okunup başka birinin Slack hesabından gönderilen bir kod, aksi halde o hesabın sizin adınıza hareket etmesini sağlardı. Yalnızca siz onaylayabilirsiniz ve yalnızca kodu gönderen profilin ta kendisini.
-
 Kod:
 
 - Tek kullanımlıktır ve üretilmesinden **15 dakika** sonra süresi dolar
-- Her zaman _sizin_ için üretilir, asla bir ekip arkadaşınız için değil
-- Yalnızca bota gönderilen bir doğrudan mesajda çalışır. Bir kanalda yalnızca bir iletidir
+- Yalnızca bota gönderilen doğrudan mesajda çalışır
 - Yalnızca botun kurulu olduğu Slack çalışma alanının tam üyesi tarafından talep edilebilir; bir misafir ya da başka bir kuruluştan biri tarafından değil
-- Elinizde bulunan kodu değiştirir; bu yüzden düğmeye yeniden basmak öncekini geçersiz kılar
-- Yalnızca bellekte tutulur; bu yüzden sunucunun yeniden başlatılması bekleyen kodları geçersiz kılar — düğmeye yeniden basın
-
-Bilinmeyen, süresi dolmuş, reddedilmiş veya farklı bir çalışma alanı için üretilmiş bir kod her seferinde aynı, ayırt edilemez biçimde başarısız olur: "That code is not valid (or has expired)."
+- Elinizde bulunan herhangi bir kodun yerini alır
+- Sunucu yeniden başladığında çalışmayı durdurur; düğmeye yeniden basın
 
 ## E-postayla otomatik bağlama
 
 Slack profilinizde **bu çalışma alanının zaten üyesi olan** bir Control Center kullanıcısının doğrulanmış e-postasıyla eşleşen onaylanmış bir e-posta varsa, köprü botla ilk konuştuğunuzda sizi bağlar. Kod gerekmez.
 
-Control Center tarafında bir adres, tek oturum açma veya SCIM tarafından ayarlanmışsa ya da sunucu sahibi bunu **Ayarlar → Sunucu → Kişiler** içinde onaylamışsa doğrulanmış sayılır. Kendi profilinize yazdığınız bir adres doğrulanmış değildir; sahip onaylayana kadar hiçbir şeye bağlanmaz, o zamana kadar kod akışını kullanın.
-
-İki yarı da önemlidir: e-posta eşleşmesi kimliği kanıtlar, ama erişimi yalnızca üyelik verir; bu yüzden e-postası tesadüfen sunucuda bulunan bir yabancı hiçbir şeye bağlanmaz. Liste, her bağlantının nasıl kurulduğunu gösterir ("e-postayla eşleşti" veya "kodla bağlandı").
-
-Otomatik bağlama `users:read.email` kapsamını gerektirir. Bu olmadan Slack adresi paylaşmaz ve tek yol kod akışıdır.
+Control Center tarafında bir adres, tek oturum açma veya SCIM tarafından ayarlanmışsa ya da sunucu sahibi bunu **Ayarlar → Sunucu → Kişiler** içinde onaylamışsa doğrulanmış sayılır. Kendi profilinize yazdığınız bir adres, sahip onaylayana kadar hiçbir şeye bağlanmaz; o zamana kadar kodu kullanın.
 
 ## Kimlerin bağlı olduğunu görme
 
-Liste çalışma alanı yönetimine aittir; bu yüzden yönetici kartında yer
-alır: **Ayarlar → Çalışma alanı → Entegrasyonlar → Sohbet köprüleri → Bağlı hesaplar**. Çalışma
-alanındaki her bağlı üyeyi, her birinin eşlendiği Slack hesabı ve bağlantının nasıl
-kurulduğuyla birlikte listeler.
+Kendi durumunuz **Ayarlar → Siz → Profil** bölümündedir: bağlandığınızda **Slack hesabımı bağla** satırı "_your-slack-id_ olarak bağlı" yazar.
 
-Kendi durumunuz **Ayarlar → Siz → Profil** bölümündedir: **Slack hesabımı bağla** satırı,
-bağlandığınızda "_your-slack-id_ olarak bağlı" yazar; bağlı değilseniz
-bağlanmanızı söyler.
-
-Liste ve talep canlı aboneliklerdir; çünkü değişiklik diğer tarafta gerçekleşir:
-kodu Slack'te siz gönderirsiniz, dolayısıyla uygulamadan gelen hiçbir istek yanıtı
-geri taşıyamaz.
+Tam liste **Ayarlar → Çalışma alanı → Entegrasyonlar → Sohbet köprüleri → Bağlı hesaplar** altındadır; her üyenin eşlendiği Slack hesabı ve bağlantının "e-postayla eşleştirildi" mi yoksa "kodla bağlandı" mı olduğu burada gösterilir.
 
 ## Bağlantıyı kaldırma
 
-Çalışma alanı listesindeki bir satırda **Bağlantıyı kaldır**'a tıklayın.
+Çalışma alanı listesinde kendi satırınızdaki **Bağlantıyı kaldır** düğmesine tıklayın. Herkes kendi bağlantısını kaldırabilir; başka bir üyenin bağlantısını yalnızca bir yönetici kaldırabilir.
 
-- Herkes kendi bağlantısını kaldırabilir
-- Başka bir üyenin bağlantısını yalnızca bir yönetici kaldırabilir
-- Bağlantıyı kaldırmak, o üye için bekleyen bağlantı kodunu da iptal eder
-
-Bağlantı kaldırıldıktan sonra o Slack hesabı, yeniden bağlanana kadar ajanları artık yönlendiremez. Var olan alanlar, transkriptler ve biletler özgün atıflarını korur — bağlantıyı kaldırmak geçmişteki işi geri almaz.
+Bağlantı kaldırıldıktan sonra o Slack hesabı, yeniden bağlanana kadar ajanları yönlendiremez. Mevcut alanlar, transkriptler ve biletler özgün atıflarını korur.
 
 ## Sorun giderme
 

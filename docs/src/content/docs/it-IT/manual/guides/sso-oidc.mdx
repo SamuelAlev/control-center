@@ -2,142 +2,45 @@
 title: Collega un provider OpenID Connect
 description: Collega qualsiasi issuer OIDC — Pocket ID, Keycloak, Auth0, Zitadel — all'accesso a Control Center.
 slug: it-IT/manuale/guide/sso-oidc
-sourceHash: 7136bc6a64e5a53d8e542a25bdef7e90ec0ced00
+sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Usa questa guida quando il tuo provider di identità parla **OpenID Connect**
-invece che SAML. Funziona qualsiasi issuer certificato OIDC — Pocket ID,
-Keycloak, Auth0, Zitadel, Google Workspace e simili seguono tutti gli stessi
-passaggi; cambia solo il punto in cui il tuo provider mostra i valori.
+Qualsiasi emittente OIDC certificato funziona: Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace e altri seguono gli stessi passaggi.
 
 ## Prerequisiti
 
-- un provider OIDC su cui puoi creare un client — annota l'**ID client** e
-  l'**URL dell'emittente** (la base sotto cui vive il documento
-  `.well-known/openid-configuration`), più il suo **segreto client** quando
-  il client è di tipo confidenziale (i client pubblici con PKCE non ne
-  hanno),
-- un server Control Center di cui sei amministratore (il **proprietario del
-  server**).
+- Un provider OIDC su cui puoi creare un client. Annota il suo **ID client** e il suo **URL dell'emittente** (la base sotto cui si trova il documento
+  `.well-known/openid-configuration`), più il suo **segreto client** se il client è riservato. Un client pubblico con PKCE non ne richiede nessuno; alcuni provider lo chiamano «SPA» o «nativo»
+- L'URL dell'emittente deve essere **https** (`http` solo per `localhost`, `127.0.0.1` o `::1`)
+- Sei il **proprietario del server**
 
 ## Passaggi
 
 1. Apri **Impostazioni → Server → Accesso single sign-on** e passa a
    **OpenID Connect**.
-2. Compila **URL dell'emittente**, **ID client** e **Segreto client
-   (opzionale)** quando il provider ne ha emesso uno. Control Center
-   individua gli endpoint dal documento di discovery standard dell'issuer —
-   nessuna configurazione per singolo provider.
-3. Presso il provider, registra su quel client il redirect
-   `https://<your-server>/oidc/callback`.
+2. Compila **URL dell'emittente** e **ID client**, e il **Segreto client (opzionale)** quando il provider ne ha emesso uno.
+3. Presso il provider, registra il redirect
+   `https://<your-server>/oidc/callback` su quel client, e consenti gli scope
+   `openid profile email`.
 4. Se i tuoi gruppi rientrano in un claim diverso da `groups`, imposta il
    nome del **Claim dei gruppi**; se vuoi, mappa i gruppi sui ruoli (l'SSO
    non può mai concedere il ruolo proprietario).
-5. Scegli la policy di appartenenza (aggiunta automatica a ogni spazio di
-   lavoro, oppure un invito per ogni spazio di lavoro), attiva **Usa
-   OpenID Connect per l'accesso** e premi **Salva connessione**.
-6. Premi **Testa connessione** — il server recupera il documento di
-   discovery dell'issuer e ne conferma gli endpoint, quindi un messaggio
-   verde significa che tutto funziona tranne il round-trip del browser. Per
-   verificare anche la registrazione del client, usa il
-   [verificatore qui sotto](#verifica-la-configurazione-da-questa-pagina).
-7. Esegui un accesso: la schermata di connessione web mostra **Accedi con
-   OpenID Connect**, oppure apri direttamente
-   `https://<your-server>/oidc/login`.
+5. Se le persone hanno già un account su questo server, conferma prima i loro indirizzi: vedi [Come gli accessi corrispondono agli account esistenti](#come-gli-accessi-associano-gli-account-esistenti).
+6. Scegli la policy di appartenenza (**Aggiungi gli utenti a ogni workspace al primo accesso**, oppure richiedi inviti per ogni workspace), attiva **Usa OpenID Connect per l’accesso** e premi **Salva connessione**.
+7. Premi **Testa connessione**. Verifica il documento di discovery dell'emittente, tutto tranne il giro del browser. Per verificare anche la registrazione del client, usa il [verificatore qui sotto](#verifica-la-configurazione-da-questa-pagina).
+8. Effettua un accesso: la schermata di connessione web mostra **Accedi con OpenID Connect**, oppure apri direttamente `https://<your-server>/oidc/login`.
+9. Facoltativo: per rendere l'SSO l'unico modo di accesso, disattiva **Consenti l'abbinamento manuale (codici invito e chiavi di abbinamento)** nella scheda **Abbinamento manuale**. Il server rifiuta finché non è attiva nessuna connessione SSO.
 
-I claim (email, nome, gruppi) vengono letti dall'endpoint del token
-dell'issuer su TLS dal tuo server — il browser non li fornisce mai, quindi
-non è coinvolta alcuna verifica locale della firma JWT. Al client va
-consentito di richiedere lo scope `openid profile email`, che è esattamente
-ciò che chiede Control Center.
-
-Poiché quel canale TLS è l'unica cosa che autentica i claim, l'URL
-dell'issuer deve essere **https** — un issuer in chiaro permetterebbe a
-chiunque si trovi sul percorso di rete di falsificare identità in blocco.
-`http` è accettato solo per gli issuer di loopback (`localhost`,
-`127.0.0.1`, `::1`), per lo sviluppo locale.
-
-:::note[Client pubblico o client confidenziale?]
-La forma predefinita — e consigliata — è un **client pubblico** che usa il
-flusso authorization code con **PKCE** (RFC 7636): il code verifier monouso
-detenuto dal server sostituisce il segreto e lo scambio del token è
-vincolato alla richiesta di autorizzazione che lo ha avviato. Non c'è alcun
-segreto da far trapelare e un authorization code rubato è inutile senza il
-verifier. Alcuni provider chiamano «SPA» o «native» questo tipo di client
-quando lo crei.
-
-Se invece il tuo provider ha emesso un client **confidenziale**,
-contrassegna il client come pubblico presso il provider (in entrambi i casi
-la PKCE resta attiva), oppure incolla il segreto client nel campo
-**Segreto client (opzionale)** della connessione. Il segreto è memorizzato
-nel file dei segreti del server con permessi 0600 (mai nel database),
-inviato all'endpoint del token come `client_secret_post` e non restituito
-mai via RPC; lasciando il campo vuoto al salvataggio, il segreto memorizzato
-resta invariato. Quando un accesso fallisce allo scambio del token, il log
-del server riporta l'errore del provider (`invalid_client` quasi sempre
-significa che il segreto manca o è sbagliato).
-:::
-
-:::note[Raggiungibilità]
-L'accesso stesso è mediato dal browser: l'issuer reindirizza soltanto il
-browser dell'utente verso `/oidc/callback` e il tuo server effettua una
-chiamata HTTPS in uscita all'endpoint del token — non serve alcuna
-connessione in ingresso dall'issuer, quindi un server dietro NAT funziona
-purché i browser degli utenti possano raggiungerlo (LAN, VPN, Tailscale o un
-tunnel). **Il provisioning SCIM è l'eccezione**: l'IdP chiama direttamente
-il tuo server, il che richiede un tunnel o un URL pubblico — vedi [esegui il
-provisioning degli utenti con SCIM](/it-IT/manuale/guide/sso-scim).
-:::
+I browser degli utenti devono poter raggiungere il server; l'emittente non lo chiama mai.
+[Provisioning SCIM](/it-IT/manuale/guide/sso-scim/) fa eccezione.
 
 ## Come gli accessi associano gli account esistenti
 
-Un accesso tramite il provider di identità trova il suo account in quest'ordine:
+Un accesso trova un account esistente tramite la sua identità SSO fissata, oppure tramite un indirizzo e-mail che sia il provider (`email_verified: true`) sia l'account confermano. Un indirizzo digitato da qualcuno nel proprio profilo o in un invito non corrisponde a nulla, quindi confermali prima: apri **Impostazioni → Server → Persone** e usa **Conferma e-mail** su ogni riga contrassegnata **E-mail non confermata**. Altrimenti ciascuna di quelle persone ottiene un secondo account al primo accesso SSO, oppure viene rifiutata quando **Esegui il provisioning degli utenti sconosciuti al primo accesso** è disattivato. Le regole complete sono nel [riferimento SSO](/it-IT/manuale/riferimento/sso/#corrispondenza-degli-account).
 
-1. **L'identità fissata.** Il primo accesso SSO associa il subject del provider (issuer
-   più `sub`) all'account. Ogni accesso successivo con quel subject è quell'account.
-2. **Un'e-mail verificata, da entrambe le parti.** Altrimenti l'accesso associa un account
-   tramite e-mail solo quando il provider invia `email_verified: true` e anche l'indirizzo
-   dell'account è verificato. Un indirizzo è verificato quando lo hanno impostato SSO o SCIM,
-   oppure quando il proprietario del server lo ha confermato. Conta anche l'indirizzo del
-   proprietario stesso.
-
-Gli indirizzi e-mail vengono memorizzati e mostrati in minuscolo, e la corrispondenza ignora
-le maiuscole. Un indirizzo verificato identifica un account solo quando un solo account lo
-possiede; se due account hanno lo stesso indirizzo verificato, non corrisponde a nessuno dei due.
-
-Un indirizzo inserito da qualcuno nel proprio profilo, o in un invito, non è verificato e non
-corrisponde a nulla. Modificare un indirizzo ne cancella lo stato di verificato finché qualcuno
-non lo conferma di nuovo. Un accesso non corrisponde mai tramite il nome utente.
-
-Quando nulla corrisponde, l'accesso crea un nuovo account se **Esegui il provisioning degli
-utenti sconosciuti al primo accesso** è attivo, ed è rifiutato se è disattivato.
-
-### Prima di attivare SSO per persone che hanno già un account
-
-Conferma prima i loro indirizzi. Apri **Impostazioni → Server → Persone**, dove ogni account
-mostra **E-mail non confermata** finché qualcuno non lo ha garantito, e usa **Conferma e-mail**
-sulla riga di ciascuna persona. Solo il proprietario del server vede questo elenco. Senza questo
-passaggio, ognuna di quelle persone ottiene al primo accesso SSO un secondo account, oppure viene
-rifiutata quando il provisioning degli utenti sconosciuti è disattivato.
-
-Finché il suo indirizzo non è confermato, una persona vede sotto il campo e-mail del proprio
-profilo un avviso: «Solo tu hai inserito questo indirizzo. L’accesso singolo non lo riconoscerà
-finché il proprietario del server non lo confermerà.»
-
-### Provider che non inviano `email_verified`
-
-Alcuni provider omettono l'attributo. Microsoft Entra ID lo fa per impostazione predefinita. Un
-attributo mancante non equivale a un sì: con un provider del genere un accesso corrisponde solo
-tramite l'identità fissata, quindi il primo accesso di una persona non può mai trovare il suo
-account esistente tramite e-mail. Anche il provisioning dell'account con SCIM non aiuta in quel
-primo accesso OIDC. Le strade pratiche sono:
-
-- lasciare attivo **Esegui il provisioning degli utenti sconosciuti al primo accesso** e far
-  creare l'account al primo accesso, oppure
-- configurare il provider perché emetta `email_verified`, poi confermare gli indirizzi
-  corrispondenti come sopra.
+Alcuni provider omettono `email_verified`; Microsoft Entra ID lo fa per impostazione predefinita. Con un provider del genere, un primo accesso non può mai trovare un account esistente tramite e-mail. Lascia che il primo accesso crei l'account, oppure configura il provider perché invii `email_verified` e conferma gli indirizzi.
 
 ## Verifica la configurazione da questa pagina
 
@@ -154,23 +57,24 @@ Non chiede mai il segreto client.
 
 ## Risoluzione dei problemi
 
+### Un accesso fallisce allo scambio del token
+
+Il log del server indica l'errore del provider. `invalid_client` significa quasi sempre che il client è riservato e il suo segreto manca o è errato: incollalo in **Segreto client (opzionale)**, oppure rendi il client pubblico presso il provider. Lasciare il campo vuoto al salvataggio conserva il segreto memorizzato.
+
 ### Qualcuno ha ottenuto un secondo account dopo l'attivazione di SSO
 
-Il suo account esistente aveva un indirizzo non verificato quando la persona ha effettuato per la
-prima volta l'accesso con SSO, quindi l'accesso non lo ha associato e ne ha creato uno nuovo. Succede
-quando l'indirizzo è stato inserito nel profilo o in un invito e il proprietario del server non lo
-aveva confermato, oppure quando il provider non ha inviato `email_verified: true`. Un nuovo account
-il cui provider garantisce per l'indirizzo lo prende, e l'account più vecchio che lo aveva solo
-inserito lo perde.
-
-Per evitarlo con la prossima persona, conferma gli indirizzi in **Impostazioni → Server → Persone**
-prima che accedano. Per chi ha già due account, il nuovo è fissato alla sua identità SSO, quindi è
-quello che i suoi accessi useranno da ora in poi.
+L'indirizzo del loro account esistente non era confermato, oppure il provider non ha inviato `email_verified: true`. Il nuovo account viene fissato alla loro identità SSO, quindi è quello che i loro accessi usano da ora in poi. Conferma gli indirizzi prima che la persona successiva acceda.
 
 ### "Questo account è già collegato a un'altra identità SSO"
 
-L'accesso ha associato un account tramite la sua e-mail verificata, ma quell'account è già fissato a
-un altro subject o a un altro issuer: un utente diverso presso il provider, la stessa persona con un
-nuovo provider, oppure un account creato da SCIM con il proprio identificativo. L'account fissato
-rifiuta ogni altra identità, quindi un indirizzo riassegnato dal provider non può prenderne il
-controllo. Accedi con l'identità a cui l'account era stato collegato per primo.
+L'accesso ha associato un account tramite la sua e-mail verificata, ma quell'account è già fissato a un altro subject o a un altro issuer: un utente diverso presso il provider, la stessa persona con un nuovo provider, oppure un account creato da SCIM con il proprio identificativo. Accedi con l'identità a cui l'account era stato collegato per primo.
+
+## Guide correlate
+
+- [Accedi al tuo team con l'SSO](/it-IT/manuale/tutorial/sso/)
+- [Esegui il provisioning degli utenti con SCIM](/it-IT/manuale/guide/sso-scim/)
+
+## Concetti correlati
+
+- [Accesso single sign-on](/it-IT/manuale/concetti/sso/)
+- [Riferimento della configurazione SSO](/it-IT/manuale/riferimento/sso/)

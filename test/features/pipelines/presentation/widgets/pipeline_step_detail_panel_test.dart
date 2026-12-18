@@ -846,7 +846,7 @@ void main() {
       completedAt: DateTime(2026, 6, 1, 10, 0, 30),
       status: RunStatus.completed,
       summary: 'Built the project and ran tests',
-      // The TEMPLATE step id, which is what a dispatched run records.
+      // The PIPELINE step id, which is what a dispatched run records.
       // `_stepRun`'s own id is `step-run-1`; a fixture carrying THAT would
       // agree with a panel matching on the wrong field and neither would
       // render in the real app.
@@ -927,7 +927,7 @@ void main() {
     // Matching the log's step id against the step-RUN row's uuid can never be
     // equal, so a step that HAS dispatched agents would show nothing. A fixture
     // reusing the row id hides that; this one states both ids and pins that
-    // only the template step id is consulted.
+    // only the pipeline step id is consulted.
     final foreign = AgentRunLog(
       id: 'log-2',
       agentId: 'agent-1',

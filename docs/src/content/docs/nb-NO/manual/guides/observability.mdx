@@ -1,0 +1,54 @@
+---
+title: Les Observability
+description: Se hvor mange tokens agentene dine bruker, hva de koster, hva som kjører akkurat nå, hvor godt de klarer seg, og hva skriptene deres gjorde.
+slug: nb-NO/handbok/slik-gjor-du/observability
+sourceHash: b961468161b1bf7283db7bbfcc1db20845463d42
+---
+
+Åpne **Observabilitet** fra bunnen av sidestolpen. Den viser arbeidsområdet du er i, lest fra de nyeste 2 000 agentkjøringene på serveren. På en travel server telles ikke eldre kjøringer i et rolig arbeidsområde med.
+
+## Bruk: hvor mye, og hvor jevnt
+
+Stripen øverst viser totalt antall tokens, den travleste dagen, den lengste enkeltkjøringen, og gjeldende og lengste rekke av aktive dager. **Tokenaktivitet** er en kalender for det siste året. Bytt mellom **Daglig**, **Ukentlig** og **Kumulativ**.
+
+Under **Tidsperiode** velger du **Siste 7 dager** eller **Siste 30 dager** for **Daglig tokentrend** per modell og fordelingen **Modellbruk**.
+
+## Innsikt: hva det kostet og hvorfor
+
+1. Velg et intervall: **Siste 24 timer**, **Siste 7 dager**, **Siste 30 dager** eller **All tid**.
+2. Snevr inn med **Legg til filter** etter **Agent**, **Modell**, **Status** eller **Rolle**.
+
+Summene, diagrammene og tabellene følger intervallet og filtrene. [Administrer kostnader](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/#observabilitet) forklarer summene, agenttabellen og kjøringslisten. Ved siden av dem deler **Kostnad etter rolle** utgiftene mellom hovedagenter, underagenter og rådgivere. **Tokenmodell (5 akser)** deler tokens inn i inndata, utdata, resonnering, cache-lesing og cache-skriving, og **Etter modell** viser tokens og kostnad per modell.
+
+Nederst telles frustrasjonssignaler (roping, banning, gjentakelser, skyld og andre) i folks meldinger på tvers av arbeidsområdet, sammen med samtalene som har flest. De beregnes på enheten din, og ingenting sendes noe sted.
+
+## Direkte: hva som kjører nå
+
+- **Agenter** lister hver agent med hva den gjør. Velg en for dens direkte transkripsjon og **Avslutt agent**. Se [Kjør agenter parallelt](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/#se-dem-kjøre).
+- **Konfigurerte grenser** sammenligner bruken med takene du setter med **Legg til grense** (leverandør, et 5-timers-, daglig- eller ukevindu, og tokens, forespørsler eller kostnad). **Bruksvinduer** viser de samme vinduene uten tak.
+- **Workere** og **Jobber** viser flåten. Se [Kjør en flåte-worker](/nb-NO/handbok/slik-gjor-du/kjor-fleet-worker/#trinn-4-sjekk-flåtepanelet).
+
+Grensene og målkortet på denne fanen (**Sett et mål**, et mål med et tokenbudsjett) lagres bare på denne enheten og stopper ingenting. For å gi agentene et budsjett de holder seg til, bruk [`/goal`](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/) eller takene i [Administrer kostnader](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/#sett-et-tak-på-en-autonom-kjøring).
+
+## Kvalitet: hvor godt agentene presterer
+
+- **Evaluering av ferdighet** lister opp ferdighetskampanjer. Se [Installer og administrer ferdigheter](/nb-NO/handbok/slik-gjor-du/administrer-skills/).
+- Benchmarken scorer de nylige kjøringene i arbeidsområdet: en fullført kjøring består, og en mislykket feiler. Den viser suksessraten, feilene, forbruket og **Kostnad / oppgave**, **Forsøk**, og en **Rapport** du kan **Kopier markdown** fra.
+- Evalueringssuiter listes med sine nylige kjøringer.
+
+Hva kampanjene og suitene måler, står i [Evalueringer og kvalitet](/nb-NO/handbok/konsepter/evals-og-kvalitet/).
+
+## Kodekjøringer: hva skriptene gjorde
+
+**Kodekjøringer**, øverst til høyre på siden, lister opp hvert [kodemodus](/nb-NO/handbok/konsepter/kodemodus/)-skript som agentene kjørte i arbeidsområdet, nyeste først. Filtrer med **Utfall**. Fra en post begrenser **Skript i denne kjøringen** og **Skript fra denne agenten** listen, og **Vis alle** fjerner filteret. Hva en post inneholder, står i [Posten](/nb-NO/handbok/konsepter/kodemodus/#opptaket).
+
+## Relaterte veiledninger
+
+- [Administrer kostnader](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/)
+- [Diagnostiser en agent](/nb-NO/handbok/slik-gjor-du/diagnostiser-agent/)
+- [Kjør agenter parallelt](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/)
+
+## Beslektede konsepter
+
+- [Evals og kvalitet](/nb-NO/handbok/konsepter/evals-og-kvalitet/)
+- [Kodemodus](/nb-NO/handbok/konsepter/kodemodus/)

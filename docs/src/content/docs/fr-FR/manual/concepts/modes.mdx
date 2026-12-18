@@ -2,22 +2,14 @@
 title: Modes
 description: Pourquoi un mode est porté par une conversation, et non par un agent ; ce que garantit chacun des quatre modes ; et où cette garantie est structurelle plutôt que simplement demandée dans le prompt.
 slug: fr-FR/manuel/concepts/modes
-sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
+sourceHash: d22bc646fcc1266dd9a70197341bddf391e0b7a9
 ---
 
 ## Ce qu’est un mode
 
-Un mode est une propriété d’une **conversation**, stocké dans une seule colonne de la ligne de la conversation. Les conversations d’un espace partagent son arbre de travail et peuvent pourtant se trouver dans des modes différents : les conversations de revue d’une demande de tirage restent en lecture seule, tandis que la conversation qui corrige leurs constats peut modifier, faire des commits et pousser. Un fil commence dans le mode de la conversation à laquelle il est rattaché, et une duplication garde le mode de sa source. Un même agent peut donc se trouver dans des modes différents dans des conversations différentes au même moment, et changer le mode d’une conversation modifie ce qui se passe à son tour suivant, sans toucher à l’agent ni aux autres conversations de l’espace.
+Un mode est une propriété d’une **conversation**. Les conversations d’un espace partagent son arbre de travail et peuvent néanmoins être dans des modes différents : les conversations de revue d’une demande de tirage restent en lecture seule, tandis que la conversation qui corrige leurs constats peut modifier, valider et pousser.
 
-Il en existe exactement quatre : `chat`, `review`, `plan`, `orchestrate`. L’énumération elle-même ne porte aucune politique. Tout ce qu’un mode garantit est déclaré une seule fois, dans un **profil de capacités**, à partir duquel chaque couche d’application projette :
-
-1. **Surface d’outils** — les outils qui existent tout court dans ce mode, exprimés sous forme de palier d’approbation maximal, de liste d’autorisation, de liste de refus et d’un ensemble de classes d’effets refusées.
-2. **Verbe de sortie requis** — ce que l’exécution doit appeler pour avoir livré quoi que ce soit.
-3. **Classes d’effets refusées** — ce que le garde-fou des actions refuse d’emblée.
-4. **Posture de l’arbre de travail** — si des écritures sont possibles dans l’arbre de travail. Elle est appliquée en retirant les outils de mutation de la surface, ce qui la fait tenir sur tous les hôtes. Lorsque l’hôte dispose d’un bac à sable du système d’exploitation, la même posture découpe aussi les règles d’écriture du système de fichiers — un mode en lecture seule monte l’arbre de travail en lecture seule — mais il s’agit d’une deuxième copie de la garantie, non de celle qui fait le travail.
-5. **Bloc de prompt système** — un préambule de capacités _généré_ à partir de la liste d’outils réellement matérialisée, plus des consignes rédigées à la main.
-
-Chaque couche d’application projette à partir de ce seul profil, de sorte que la surface d’outils, le garde-fou, la posture de l’arbre de travail et le prompt ne peuvent pas se contredire.
+Il n’en existe que quatre : `chat`, `review`, `plan` et `orchestrate`.
 
 ## Les quatre modes
 
@@ -25,63 +17,41 @@ Chaque couche d’application projette à partir de ce seul profil, de sorte que
 
 Le mode par défaut, et le seul sans contrainte supplémentaire : la surface d’outils complète jusqu’au palier d’exécution, un arbre de travail ouvert en écriture, aucune classe d’effets refusée et aucun contrat d’achèvement. Utilisez-le pour l’implémentation, les corrections de bogues, les questions sur la base de code et tout travail ponctuel.
 
-Notez l’intitulé : dans le compositeur, le mode s’affiche sous le nom **« Agent »**, et non « Discussion ».
-
 ### Plan — lecture seule, un seul livrable
 
 Le mode plan rend l’arbre de travail en lecture seule et retire complètement les outils d’écriture de la surface, de sorte que la restriction est structurelle plutôt qu’énoncée. L’agent lit, cherche et se documente, et livre exactement une chose : un appel `submit_plan` portant un graphe de dépendances typé — un objectif, plus des nœuds dotés de clés, de titres, de descriptions et des clés des nœuds dont chacun dépend.
 
-Le plan s’affiche sous forme de ligne compacte dans la conversation et ouvre Plan Studio dans un onglet à côté. L’approuver compile le graphe en une orchestration, exécute le travail généré et fait repasser la conversation à l’origine du plan en mode agent.
-
-Si une exécution en mode plan se termine sans jamais appeler `submit_plan`, la boucle injecte d’abord une relance indiquant que le plan n’existe pas tant que cet appel n’a pas abouti. La relance autorise explicitement une sortie honnête du type « aucun plan n’est nécessaire ici », parce que le mode plan est un réglage de conversation et qu’une simple question posée dans cette conversation ne devrait pas imposer un plan artificiel.
-
-:::note[Un contrat non rempli n’est pas une exécution échouée]
-Une exécution qui se termine sans son plan est tout de même consignée avec le statut `completed` — le processus s’est terminé proprement. La vérité repose sur la vivacité de l’exécution (`empty`), la famille d’erreurs (`silentRun`) et un résumé qui nomme ce qui n’a pas été produit. Voir [Cycle de vie du lancement d’un agent](/fr-FR/manuel/concepts/cycle-de-vie-du-lancement/).
-:::
-
-Il existe une deuxième sortie, distincte : `exit_plan_mode`. Il s’agit d’un contrôle d’approbation strict, et non d’un verbe de sortie — un agent qui l’appelle au lieu de `submit_plan` n’a rien livré. Le premier appel ouvre une approbation `plan_exit` durable et renvoie `pending`, et la conversation reste en lecture seule ; les appels répétés restent `pending` plutôt que d’ouvrir un second contrôle. Ce n’est qu’une fois l’approbation accordée qu’un appel ultérieur fait basculer la conversation en mode discussion. Un refus permet à l’agent d’ouvrir une nouvelle demande pour un plan révisé.
-
-Pour quitter vous-même le mode plan, changez le menu déroulant du compositeur (ou Shift+Tab). `exit_plan_mode` se décide par une exécution d’agent avec l’outil MCP `decide_approval`. Les lignes « approbation d’agent » de la boîte de réception sont autre chose : des demandes de confirmation par tour, émises par un agent en cours d’exécution.
-
 ### Revue — lecture seule, sans contrat
 
-Le mode revue sert à la revue de PR. Il rend l’arbre de travail en lecture seule, plafonne la surface d’outils sous le palier d’exécution et applique une liste d’autorisation restreinte d’outils de revue, de tickets et de communication. Un espace ouvert pour une demande de tirage démarre avec sa conversation permanente en mode revue, et les conversations des relecteurs y sont ouvertes aussi. Les conversations qui modifient la demande de tirage (correction des constats, résolution des conflits de fusion) sont ouvertes en mode discussion.
+Le mode revue sert à la revue des demandes de tirage. Un espace ouvert pour une demande de tirage démarre avec sa conversation permanente en mode revue, et les conversations des relecteurs y sont également ouvertes.
 
-La sortie de l’agent est constituée de constats structurés — les **nœuds de revue** — et, lorsqu’une revue est finalisée, d’un **verdict**. Un nœud porte un type (`bug`, `suggestion`, `recommendation`, `question` ou `ticket`), une priorité allant de P0 (bloque la publication) à P3 (facultatif), un niveau de confiance autoévalué, une ancre facultative (un fichier plus une plage de lignes ; les notes à l’échelle du dépôt n’en ont aucune) et un statut de cycle de vie qui passe de `open` à `consensusReady` dès qu’un pair — jamais l’auteur — le confirme. Un constat dont la priorité ou la confiance est absente ou hors limites est écarté à la frontière de lecture plutôt que de polluer le verdict.
-
-Le verdict est ship, hold ou block, et les résultats par axe qui y sont intégrés ne peuvent jamais que le rendre _plus_ sévère : un axe verrouillé qui a échoué force `block` et un axe verrouillé qui n’a pas pu s’exécuter force au moins `hold`. L’absence de preuve ne fait jamais passer un verrou au vert.
-
-Contrairement aux modes plan et orchestration, la revue ne comporte **aucun contrat d’achèvement**. Les constats s’accumulent via `add_review_node` et sont publiés par `finalize_review`, et les deux peuvent légitimement être appelés zéro fois — un agent de pipeline exécuté en mode revue peut être là pour mener un ticket à bien.
+La sortie de l’agent se compose de constats structurés et, lorsqu’une revue est finalisée, d’un verdict ; voir [Revue par IA](/fr-FR/manuel/concepts/revue-par-ia/).
 
 ### Orchestration — lecture seule, propose une équipe
 
-Le mode orchestration transforme un objectif en un plan pour toute une équipe. Comme le mode plan, il est en lecture seule et ne peut pas écrire de fichiers ; par-dessus la surface de recherche, il dispose d’un seul verbe privilégié, `propose_orchestration`, qui émet une proposition structurée : des rôles, une arborescence de sous-tickets, une étape de synthèse et un budget. Le prompt ne nomme que les outils présents sur la surface, de sorte que le modèle ne gaspille pas de tours à raconter des embauches ou du travail de tickets qu’il ne peut pas déclencher.
+Le mode orchestration transforme un objectif en un plan pour toute une équipe. Comme le mode plan, il est en lecture seule et ne peut pas écrire de fichiers ; par-dessus la surface de recherche, il dispose d’un seul verbe privilégié, `propose_orchestration`, qui émet une proposition structurée : des rôles, une arborescence de sous-tickets, une étape de synthèse et un budget.
 
-Rien dans la proposition ne s’exécute avant que vous l’approuviez. À l’approbation, un matérialiseur déterministe embauche les agents, crée les tickets et un projet et exécute un pipeline généré. L’approbation est réservée à l’opérateur : il n’existe aucun outil MCP pour cela, donc un agent peut proposer mais ne peut jamais approuver son propre plan. Les repropositions lancées par un agent sont limitées par un temps de refroidissement de deux minutes : les replanifications consécutives sont donc refusées et invitées à se regrouper. Voir [Orchestration](/fr-FR/manuel/concepts/orchestration/).
+Rien dans la proposition ne s’exécute tant que vous ne l’avez pas approuvée. L’approbation est réservée aux opérateurs : un agent peut proposer mais ne peut jamais approuver son propre plan. Voir [Orchestration](/fr-FR/manuel/concepts/orchestration/).
 
-## Deux règles à connaître
+## Règles à connaître
 
-**Le verbe de sortie d’un mode ne peut jamais être refusé.** `submit_plan` et `propose_orchestration` sont épinglés dans la surface d’outils et préapprouvés sans passer par le filtre d’outils, le contrôle d’approbation et le garde-fou des actions, de sorte que le curseur d’autonomie propre à l’espace ne peut pas faire taire le livrable d’un mode. L’outil `ask_user` du harnais est épinglé pour la même raison : c’est ainsi qu’une exécution atteint l’opérateur, donc le verrouiller provoquerait un interblocage d’une exécution qui doit poser une question. Il est du palier lecture, donc chaque mode en lecture seule le conserve, et il est exempté de l’enveloppe d’approbation — un prompt devant un prompt échoue en mode fermé lorsqu’aucun approbateur n’est connecté, ce qui priverait un agent de l’acte même de demander.
+**Le verbe de sortie d’un mode ne peut jamais être refusé.**
 
-**Les modes en lecture seule ne refusent ni l’accès réseau ni les secrets.** Les classes d’effets que refusent les modes revue, plan et orchestration sont celles qui changent le monde : la suppression de fichiers, les écritures hors de l’arbre de travail, les commits, les push, la création et la publication de PR, les écritures de synchronisation vers des outils de suivi externes, l’installation de paquets, le lancement de processus, la mutation de l’espace de travail et le contrôle d’enceinte. La sortie réseau et l’accès aux secrets restent volontairement à leurs valeurs par défaut — la recherche est toute la raison d’être d’un mode en lecture seule.
+**Les modes en lecture seule ne refusent ni l’accès réseau ni les secrets.** Les accès réseau sortants et l’accès aux secrets restent à leurs valeurs par défaut, délibérément : la recherche est toute la raison d’être d’un mode en lecture seule.
 
-**Le mode code n’élargit jamais un mode.** Le filtre d’outils du mode est appliqué en premier, et un script `repl` du [mode code](/fr-FR/manuel/concepts/mode-code/) ne peut appeler que les outils qui restent après lui, par la même porte que pour un appel direct. Les verbes épinglés du mode (son verbe de sortie, `exit_plan_mode`, `ask_user`) et sa propre boucle (les verbes des nœuds de revue en mode revue) sont toujours appelés directement, de sorte qu’une exécution n’a jamais besoin d’écrire un script pour remettre son livrable ou poser une question. Dans le [mode vibe](/fr-FR/manuel/guides/diriger-workers-arriere-plan/), l’exécution directrice ne conserve que les outils de lecture et aucun outil réservé aux scripts, si bien que ses scripts n’atteignent que ceux-là.
+**Le mode code n’élargit jamais un mode.** Le filtre d’outils du mode s’applique en premier, et un script `repl` du [mode code](/fr-FR/manuel/concepts/mode-code/) ne peut appeler que les outils restants, par le même contrôle que pour un appel direct.
 
 ## Choisir et changer de mode
 
-Le menu déroulant des modes du compositeur propose **trois** options : Agent (chat), Plan et Orchestrate. `review` n’est **pas sélectionnable par l’utilisateur** — il est défini par le système sur les conversations de revue d’une demande de tirage et par les étapes de pipeline. Une conversation que vous ouvrez vous-même démarre en mode Agent.
+Le menu déroulant des modes du compositeur propose **trois** options : Agent (chat), Plan et Orchestrate. `review` n’est **pas sélectionnable par l’utilisateur** — il est défini par le système sur les conversations de revue d’une demande de tirage et par les étapes de pipeline. Shift+Tab bascule entre Agent et Plan, et `/plan` passe en mode Plan. Le changement de mode prend effet à partir du tour suivant.
 
-Un nœud de pipeline définit un mode au moyen d’une clé `extras['mode']` (`chat`, `review` ou `plan`). La clé exige une correspondance exacte : toute autre graphie — y compris `orchestrate` — est ignorée en silence. Sur le nœud qui **ouvre un espace**, elle donne le mode de la conversation permanente du salon, ainsi que celui de chaque conversation qu’une étape de la même exécution ouvre dans ce salon sans mode propre ; lorsque le nœud n’en nomme aucun, ce mode est `review`. Sur une étape d’agent, elle donne le mode de la conversation que cette étape ouvre ; un même salon peut donc contenir une conversation de recherche en lecture seule à côté d’une conversation en écriture. Une étape qui ouvre une conversation dans un salon que son exécution n’a pas ouvert, comme celui d’une demande de tirage, reçoit `review`, sauf si elle nomme un mode. Une étape qui écrit dans une conversation qu’elle n’a pas ouverte ne modifie pas le mode de celle-ci, et une nouvelle exécution qui réutilise la conversation d’une étape la remet au mode de cette étape.
-
-La résolution elle-même est simple. Le répartiteur lit la colonne `mode` de la conversation de l’exécution ; une répartition sans conversation — une exécution ponctuelle, un appel de la CLI ou un identifiant de conversation provenant d’un autre espace de travail, qui n’est tout simplement pas dans le fichier de base de données de cet espace de travail — est résolue vers `chat`. Changer le mode prend effet à partir du tour suivant.
+Un pipeline définit le mode avec la clé `extras['mode']` du nœud (`chat`, `review` ou `plan` ; toute autre valeur, `orchestrate` compris, est ignorée). Voir [Étapes de pipeline](/fr-FR/manuel/reference/etapes-de-pipeline/).
 
 ## Où la garantie tient réellement
 
-La surface d’outils d’un mode est construite et appliquée par le **harnais intégré**. C’est le seul transport capable de rendre un outil invisible plutôt que simplement refusé, de contrôler chaque appel avant son exécution et d’observer un contrat d’achèvement.
+La surface d’outils d’un mode est construite et appliquée par le **harnais intégré**.
 
-Sur le transport Claude Code, un mode autre que le mode discussion est passé sous la forme `--permission-mode plan`. Claude le respecte par convention ; ses propres outils de lecture, d’écriture et de modification s’exécutent sans être vus, et ses commandes shell ne sont vérifiées que par un hook qui lit la ligne de commande. Pour ce transport, le mode est une indication, et non une frontière de Control Center — voir [Le modèle d’agent](/fr-FR/manuel/concepts/modele-agent/).
-
-Les listes d’autorisation contraignent les outils du palier écriture et des paliers supérieurs. Le palier lecture du harnais intégré atteint encore des outils qu’aucune liste ne nomme ; sur Claude Code, un outil que la liste d’autorisation omet est refusé, que le serveur le propose ou non.
+Sur le transport Claude Code, un mode autre que le mode discussion est passé sous la forme `--permission-mode plan`, que Claude respecte par convention. Ses outils shell, d’écriture de fichiers et web passent toujours les règles d’action par un hook, et ses lectures ne sont bornées que par le bac à sable du système d’exploitation, mais Control Center ne peut ni masquer un outil à Claude ni l’obliger à livrer un résultat. Dans ce cas, un badge à côté du menu déroulant des modes l’indique. Voir [Le modèle d’agent](/fr-FR/manuel/concepts/modele-agent/).
 
 ## Concepts liés
 

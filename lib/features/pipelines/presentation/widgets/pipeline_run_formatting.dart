@@ -115,19 +115,19 @@ String formatPipelineRelative(
 
 /// Queue position of every `queued` run in [runs], keyed by run id, where 1 is the run that
 /// will be admitted next.
-/// The cap is per `(workspace, template)`, so queues are counted per template; runs of
-/// other templates never share a position.
+/// The cap is per `(workspace, pipeline)`, so queues are counted per pipeline; runs of
+/// other pipelines never share a position.
 Map<String, int> pipelineQueuePositions(List<PipelineRun> runs) {
-  final queuedByTemplate = <String, List<String>>{};
+  final queuedByPipeline = <String, List<String>>{};
   for (final run in runs) {
     if (run.status != PipelineRunStatus.queued) {
       continue;
     }
-    (queuedByTemplate['${run.workspaceId}|${run.templateId}'] ??= <String>[])
+    (queuedByPipeline['${run.workspaceId}|${run.pipelineId}'] ??= <String>[])
         .add(run.id);
   }
   return {
-    for (final ids in queuedByTemplate.values)
+    for (final ids in queuedByPipeline.values)
       for (var i = 0; i < ids.length; i++) ids[i]: ids.length - i,
   };
 }

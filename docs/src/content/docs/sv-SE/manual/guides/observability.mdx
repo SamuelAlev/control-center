@@ -1,0 +1,54 @@
+---
+title: Läs Observability
+description: Se hur många tokens dina agenter använder, vad de kostar, vad som körs just nu, hur väl de presterar och vad deras skript gjorde.
+slug: sv-SE/handbok/how-to-guider/observerbarhet
+sourceHash: b961468161b1bf7283db7bbfcc1db20845463d42
+---
+
+Öppna **Observability** från sidopanelens fot. Den visar arbetsytan du befinner dig i, läst från de 2 000 senaste agentkörningarna på servern: på en upptagen server räknas inte en lugn arbetsytas äldre körningar.
+
+## Användning: hur mycket och hur jämnt
+
+Remsan överst visar totala tokens, den mest aktiva dagen, den längsta enskilda körningen och den nuvarande och längsta serien av aktiva dagar. **Tokenaktivitet** är en kalender över det senaste året; växla den mellan **Daglig**, **Veckovis** och **Kumulativ**.
+
+Under **Tidsintervall** väljer du **Senaste 7 dagarna** eller **Senaste 30 dagarna** för **Daglig tokentrend** per modell och fördelningen **Modellanvändning**.
+
+## Insikter: vad det kostade och varför
+
+1. Välj ett intervall: **Senaste 24 timmarna**, **Senaste 7 dagarna**, **Senaste 30 dagarna** eller **All tid**.
+2. Begränsa det med **Lägg till filter** efter **Agent**, **Modell**, **Status** eller **Roll**.
+
+Summorna, diagrammen och tabellerna följer intervallet och filtren. [Hantera kostnader](/sv-SE/handbok/how-to-guider/hantera-kostnader/#observability) förklarar summorna, agenttabellen och körningslistan. Bredvid dem delar **Kostnad per roll** upp utgifterna mellan huvudagenter, underagenter och rådgivare, **Tokenmodell (5 axlar)** delar upp tokens i input, output, resonemang, cache-läsning och cache-skrivning, och **Per modell** visar tokens och kostnad per modell.
+
+Längst ner räknas frustrationssignaler (skrik, svordomar, upprepningar, skuldbeläggning och andra) i människors meddelanden i hela arbetsytan, med de samtal som har flest. De räknas ut på din enhet, och ingenting skickas någonstans.
+
+## Live: vad som körs just nu
+
+- **Agenter** listar varje agent med vad den gör. Välj en för dess levande transkript och **Avsluta agent**. Se [Kör agenter parallellt](/sv-SE/handbok/how-to-guider/parallella-agenter/#se-dem-köra).
+- **Konfigurerade gränser** jämför användningen med tak du satt med **Lägg till gräns** (leverantör, ett 5-timmarsfönster, dagligt eller veckovist fönster, och tokens, anrop eller kostnad). **Användningsfönster** visar samma fönster utan tak.
+- **Workers** och **Jobb** visar flottan. Se [Kör en fleet-worker](/sv-SE/handbok/how-to-guider/kor-fleet-worker/#steg-4-kontrollera-flottpanelen).
+
+Gränserna och målkortet på den här fliken (**Sätt ett mål**, ett mål med en tokenbudget) sparas bara på den här enheten och stoppar ingenting. För att ge agenter en budget som de håller sig till, använd [`/goal`](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/) eller taken i [Hantera kostnader](/sv-SE/handbok/how-to-guider/hantera-kostnader/#sätt-ett-kostnadstak-för-en-autonom-körning).
+
+## Kvalitet: hur väl agenterna presterar
+
+- **Utvärdering av färdighet** listar färdighetskampanjer; se [Installera och hantera färdigheter](/sv-SE/handbok/how-to-guider/hantera-skills/).
+- Benchmarken poängsätter arbetsytans senaste körningar: en slutförd körning godkänns och en misslyckad underkänns. Den visar framgångsgraden, fel, utgifter och **Kostnad / uppgift**, **Försök** och en **Rapport** som du kan **Kopiera markdown** från.
+- Eval-sviter listas med sina senaste körningar.
+
+Vad kampanjerna och sviterna mäter finns i [Utvärderingar och kvalitet](/sv-SE/handbok/koncept/utvarderingar-och-kvalitet/).
+
+## Kodkörningar: vad skripten gjorde
+
+**Kodkörningar**, längst upp till höger på sidan, listar varje [kodläge](/sv-SE/handbok/koncept/kodlage/)-skript som agenter körde i arbetsytan, nyaste först. Filtrera med **Resultat**. Från en post förfinar **Skript i den här körningen** och **Skript av den här agenten** listan; **Visa alla** rensar den. Vad en post innehåller finns i [Posten](/sv-SE/handbok/koncept/kodlage/#posten).
+
+## Relaterade guider
+
+- [Hantera kostnader](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
+- [Felsök en agent](/sv-SE/handbok/how-to-guider/felsok-agent/)
+- [Kör agenter parallellt](/sv-SE/handbok/how-to-guider/parallella-agenter/)
+
+## Relaterade koncept
+
+- [Utvärderingar och kvalitet](/sv-SE/handbok/koncept/utvarderingar-och-kvalitet/)
+- [Kodläge](/sv-SE/handbok/koncept/kodlage/)

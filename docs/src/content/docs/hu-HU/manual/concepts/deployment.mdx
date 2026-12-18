@@ -2,297 +2,62 @@
 title: Telepítés és kliensek
 description: Hogyan választja szét a Control Center vékonykliens-architektúrája a headless szervert az asztali, webes és mobil klienseitől.
 slug: hu-HU/kezikonyv/fogalmak/telepites
-sourceHash: 11de961add7554abea134e7576ae894f3b991c1a
+sourceHash: 3ef90227755aa403f788b44e445e7a61d9eb29bd
 ---
 
-A Control Center nem egyetlen program. **Vékonykliens-architektúra**: egy
-headless szerver, amely az Ön adatait birtokolja, és kliensek egy csoportja,
-amelyek egyetlen, hozzá vezető RPC-kapcsolat fölött jelenítenek meg felületet.
-Ennek a kettéválasztásnak a megértése megmagyarázza, miért ott futnak a dolgok,
-ahol, és hogy az egyes kliensek mihez férnek hozzá és mihez nem.
-
-## Az adatokat a szerver birtokolja
-
-A **`cc_server`** nevű folyamat tartja az adatbázisokat — egy kicsi `global.db`-t
-a szerver szintű állapothoz, valamint [munkaterületenként](/hu-HU/kezikonyv/fogalmak/munkateruletek/)
-egy-egy SQLite-fájlt, amelyeket csak akkor nyit meg, amikor kell —, és a
-hosszú életű munkát végzi: pipeline-motorok, összehangolók, az
-MCP-eszközfelület és az orchestrációs figyelő. Minden, aminek túl kell élnie egy
-ablakot, vagy amit két kliensnek azonosan kell látnia, ott él.
-
-Egyetlen kliens sem nyitja meg maga az adatbázisfájlt. Helyette minden kliens
-egyetlen **`RemoteRpcClient`**-et tart fenn, és azon keresztül indít
-repóműveleteket és feliratkozásokat. A közvetlen és a relén átvezetett
-munkamenetek egyaránt aláírt Noise-kézfogást igényelnek: a párosított eszköz
-előre megosztott kulcsa hitelesíti a cserét, míg friss forgalmi kulcsok
-titkosítják az egyes munkameneteket. **Egy munkamenet nincs munkaterülethez
-kötve.** A dispatcher állapotmentes: minden munkaterület-hatókörű hívás a saját
-`workspace_id`-jét hordozza az argumentumaiban, és az olyan hívás, amelyből ez
-hiányzik, elutasításra kerül.
-
-Ez szándékos, és ez teszi lehetővé, hogy egy szerveren két kliens különböző
-munkaterületen üljön anélkül, hogy lenne egy szerveren tárolt „aktuális
-munkaterület”, amin összeveszhetnének. Az elszigetelést ehelyett hívásonként
-érvényesítjük, négy lépésben:
-
-1. A művelet deklarálja, hogy munkaterület-hatókörű-e; ha igen, és nem érkezett
-   `workspace_id`, a hívás elutasításra kerül.
-2. A megnevezett azonosítónak **regisztrált** munkaterületnek kell lennie, ezt
-   még az előtt ellenőrizzük, hogy bármi adatbázist nyitna — különben egy
-   ismeretlen azonosító minden kérésnél megtestesítene egy üres, kísértetjárta
-   `workspace.db`-t. Egy hiányzó találat nem található hibát ad.
-3. A hívó `WorkspaceRole` szerepének el kell érnie a művelet küszöbét, amely a
-   művelet fajtájából adódik: az olvasáshoz vendég, a módosításhoz tag, a
-   romboló művelethez admin szükséges.
-4. Az olyan művelet, amely repótartalmat tesz elérhetővé, emellett az általa
-   deklarált szinten repónkénti engedélyt is megkövetel — `none` / `read` /
-   `review` / `write` —, így a munkaterületi tagság soha nem előzi meg csendben
-   a kódhoszt jogosultságait.
-
-A lényeges mondat: **a párosítási kulcs birtoklása nem a hozzáférési határ; a
-tagság az.**
-
-## Miért választottuk szét így
-
-Három nyomás tolta a megoldást a szerver felé:
-
-1. **Egyetlen igazságforrás.** Az asztali gép és a telefon, illetve a laptop és
-   az asztali gép ugyanazt a flottaállapotot látja. Ha mindegyik a saját
-   adatbázisát birtokolná, eltávolodnának egymástól. Egyetlen szerverrel minden
-   kliens ugyanazt az élő adatot olvassa.
-2. **A web nem tudja magát kiszolgálni.** A böngésző nem indíthat alfolyamatot
-   és nem nyithat meg helyi fájlt, ezért egy webes build soha nem birtokolhatja
-   az adatbázist, és nem futtathat ügynököt. Olyan szerverrel kell beszélnie,
-   amely ezt megteszi. Ahelyett, hogy készült volna egy második, csak webes
-   adatút, az asztali alkalmazást is ugyanerre az útra állítottuk.
-3. **Headless működés.** Egy szerver, amelyet egy kicsi gépen futtathat —
-   elérhető a vonaton ülő telefonról vagy bárhonnan egy böngészőből —,
-   hasznosabb, mint egy grafikus felület, amelyet nyitva kell hagynia.
-
-A kompromisszum az, hogy a szerver mostantól függőség: ha nem fut, semmi sem
-működik. Az asztali alkalmazás alapértelmezett válasza erre, hogy **maga indít
-egyet**.
+A Control Center egy kezelőfelület nélküli szerver, a `cc_server`, plusz a kliensek, amelyek megjelenítik. Az, hogy hol fut a szerver, eldönti, hol élnek az adataid, hol futnak az ügynökök, és ki érheti el. A kliensek csak azt változtatják meg, hogyan látod mindezt.
 
 ## A kliensek
 
-Öt kliens éri el a szervert, mindegyik más formával és bizalmi profillal.
+| Kliens | Mi ez | Futtat szervert? |
+| --- | --- | --- |
+| **Asztali alkalmazás** (macOS, Windows, Linux) | A teljes alkalmazás | Opcionálisan: ugyanazon a gépen el tud indítani egyet, és felügyelheti |
+| **Webalkalmazás** ([app.usectrl.dev](https://app.usectrl.dev), vagy saját üzemeltetésben) | Ugyanaz az alkalmazás böngészőben | Nem: mindig egy általad futtatott szerverhez csatlakozik |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/), vagy saját üzemeltetésben) | A telefonos alkalmazás, egy telepíthető webalkalmazás | Nem |
+| **MCP-kliensek** | Szerkesztők, CLI-k és más ügynökök, amelyek a szerver [MCP-eszközeit](/hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver/) használják | Nem |
+| **Flotta-munkások** (`cc_worker`) | Extra gépek, amelyek a szervertől kiosztott feladatokat hajtanak végre | Nem |
 
-### Asztali alkalmazás
+Az asztali és a webalkalmazás ugyanazokat a képernyőket mutatja. Néhány dolog natív ablakot vagy a gép saját eszközeit igényli, ezért csak asztali maradt: az operációs rendszer értesítési felugró ablakai és hangjai, a lebegő fókuszmód-jelzés, a helyi hálózati szerverfelfedezés, a cikkolvasó az alkalmazáson belül (csak macOS-en és Windowson), valamint a rögzítés körüli találkozós kiegészítők (egy összefoglaló újrafuttatása vagy megszakítása, felvétel egy naptári eseményből). A webalkalmazás továbbra is rögzít találkozókat: a mikrofonodból és egy megosztott lapból vagy képernyőből hangzóval.
 
-A Flutter asztali alkalmazás (macOS, Windows, Linux) a teljes kliens. Első
-indításkor megkérdezi, hogyan működjön, majd megjegyzi a választást:
+A telefonos alkalmazás a mozgásban való használatra készült: a beérkezett üzenetek és jóváhagyások, a beszélgetések és futtatások, a jegyek, a pull-kérések átnézése, a tervek és célok. Nincs benne terminál, szerkesztő vagy rigek. Lásd: [Control Center használata telefonon](/hu-HU/kezikonyv/gyakorlati-utmutatok/hasznalat-telefonon/).
 
-- **Helyi**: egy `cc_server` indítása és felügyelete ezen a gépen — ez az
-  alapértelmezett, önmagában megálló, egyfelhasználós beállítás. Az asztali
-  alkalmazás elindítja a szervert, amely az alkalmazástámogatási könyvtár alatt
-  birtokolja az adatbázist, és loopbacken keresztül beszél vele.
-- **Távoli**: csatlakozás egy máshol futó `cc_server`-hez biztonságos
-  WebSocketen keresztül. Az adatok azon a szerveren élnek; ez az asztali
-  alkalmazás pusztán megjelenítő.
+## Működtetési módok
 
-Mindkét esetben az így létrejövő RPC-kliens felülírja az alkalmazás
-adatszolgáltatóját, így a teljes felület — minden képernyő, minden funkció — a
-szerveren keresztül olvas és ír. Az asztali alkalmazás soha nem nyúl
-közvetlenül az adatbázisfájlhoz.
+**Az asztalodon.** Az első indításkor válaszd a **Futtatás ebben az alkalmazásban** lehetőséget. Az asztali alkalmazás saját `cc_server`-t indít, és loopbacken keresztül beszél vele. Te vagy a szerver tulajdonosa, az ügynökök a gépeden futnak, a szerver pedig a kilépéskor leáll. Nincs mit beállítani.
 
-### Webes kliens
+**Egy mindig bekapcsolt gépen.** Futtasd a `cc_server`-t egy szerveren, otthoni gépen vagy felhőbeli VM-en, bináris fájlként vagy konténerben, és csatlakoztass hozzá asztali gépeket, böngészőket és telefonokat. A munka a laptopod lezárt állapotában is folytatódik, és egy csapat is megoszthatja. Az ügynökök ezen a gépen futnak, a(z) **Tároló hozzáadása** a gép mappáit böngészi, a külső ügynök-CLI-nek, például a Claude Code-nak pedig telepítve kell lennie ott. Lásd: [Fej nélküli szerver futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/).
 
-A webes build ugyanaz a Flutter-alkalmazás böngészőben futóra fordítva, az
-[app.usectrl.dev](https://app.usectrl.dev) címen üzemeltetve, így nincs mit
-telepíteni. A böngésző nem indíthat alfolyamatot, ezért a webes kliens **mindig**
-távoli: egy titkosított WebSocket-munkameneten tárcsáz egy `cc_server`-t, és a
-teljes asztali felületet rendereli. Csatlakozás után ugyanazokat a képernyőket
-mutatja ugyanazon flotta ellenében, mert ugyanazt a kódot használja ugyanazon az
-RPC-n. A hiányosságok azok a néhány hely, ahol olyan natív képesség kell, amivel
-a böngésző nem rendelkezik
-— ezek közül a legfontosabb a lentebb tárgyalt megbeszélésrögzítési minőségi
-réteg, és ide tartoznak az operációs rendszer értesítései is.
+**Mindkettő.** Az asztali gép szerverek listáját tarthatja, és a **Beállítások → Szerver → Kapcsolat és állapot** alatt helyben válthat köztük.
 
-Ezért nem ugyanaz az állítás, hogy „nincs letöltés”, és hogy „nincs szerver”. A
-webes kliens a telepítést szünteti meg; a szervert nem. Amit tárcsáz, lehet egy
-ugyanazon a laptopon futó `cc_server` — `ws://localhost:9030`, amelyhez nem
-kell tanúsítvány, mert a böngészők a loopbacket megbízhatónak tekintik —, vagy
-egy másik gépen futó, amelynek `wss://`-en keresztül elérhetőnek kell lennie, a
-böngésző által megbízhatónak tartott tanúsítvánnyal. A `cc_server` megtagadja,
-hogy TLS nélkül nem loopback címre kössön, ezért egy távoli szerver vagy a saját
-tanúsítványát jelenti, vagy egy TLS-t lezáró proxyt, vagy egy alagutat vagy
-VPN-t, amely biztosít egyet.
+A szerver első beállítója a [szerver tulajdonosa](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa): aki a gépszintű beállításokat kezeli. Sandbox nélküli gépen csak a tulajdonos ügynökfuttatásai indulhatnak, hacsak a tulajdonos ki nem kapcsolja a sandboxolást mindenki számára.
 
-Maga a csomag külön van üzemeltetve attól a szervertől, amellyel beszél. Egy
-önálló `cc_server` kiszolgálja az RPC-végpontot, az MCP-felületet és annak
-proxyit, de **nem** szolgál ki webes csomagot — a statikusfájl-útvonal létezik a
-szerverben, de az önálló binárison nincs webes gyökér beállítva, így nincs mit
-kiszolgálnia a `/` alatt. A közzétett `cc-webapp` konténerkép az, amely a
-csomagot üzemelteti, és a `scripts/build_web.sh` az, ami felépíti. A szerver csak
-az `--allowed-origins` listáján szereplő böngésző-origineket fogadja el, amely
-alapértelmezésben `https://app.usectrl.dev`, így a csomag saját üzemeltetése
-azt jelenti, hogy hozzá kell adni annak originjét.
+## Elérés a szerverhez
 
-A média (profilképek, hírfolyamképek, PR-képernyőképek), a feltöltések, a
-biztonsági mentések és a beágyazott szerkesztő HTTP/WebSocket-forgalma a
-titkosított erőforrás-alagúton halad, nem olvasható nyilvános HTTP-útvonalakon;
-az aláírt útvonalak továbbra is engedélyezést igényelnek. A megbízható
-szerkesztő-frontend a webalkalmazás saját originjén fut. A Service Workere az
-erőforrás-kéréseket a meglévő titkosított munkameneten keresztül a `cc_server`
-felé irányítja, amely a fájlokat és a code-server-hátteret birtokolja. A
-böngészőnek HTTPS-re vagy biztonságos loopback-környezetre van szüksége a
-Service Workerekhez. A natív kliensek egy képesség-hatókörű
-loopback-homlokzatot használnak.
+A böngészők a `localhost`-ot megbízhatónak tekintik, ezért a webalkalmazás tanúsítvány nélkül eléri az ugyanazon a gépen lévő szervert a `ws://localhost:9030` címen. Egy másik gépen lévő szervert `wss://` protokollon kell elérni, a kliens által megbízott tanúsítvánnyal: a saját tanúsítványával, fordított proxy tanúsítványával vagy egy alagút vagy VPN tanúsítványával. A `cc_server` ezek egyike nélkül nem hallgat a loopbacken kívül. Az a telefon, amely közvetlenül nem éri el a szervert, olyan közvetítőn (relay) keresztül kapcsolódik, amely a titkosított forgalmat továbbítja, de nem tudja elolvasni.
 
-Csak a [szerver tulajdonosa](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa) nyithatja meg a beágyazott code-server szerkesztőt: az a szerveren fut, a szerver saját felhasználójaként. A munkamenet ahhoz az eszközhöz és személyhez tartozik, amely megnyitotta. A VS Code a munkaterület megbízhatóságával indul, így a VS Code a mappa megbízása előtt kérdez, és az automatikus feladatok ki vannak kapcsolva. Mindenki más a beépített egyfájlos szerkesztőt és a fájlnézeteket használja.
-
-### Telefonos társalkalmazás (cc_remote)
-
-A **Remote** alkalmazás külön, könnyebb kliens — egy Flutter webes PWA a
-[remote.usectrl.dev](https://remote.usectrl.dev/) címen. Szándékosan **nem** a
-teljes alkalmazás. Ha lehetséges, közvetlenül csatlakozik, egyébként egy
-közvetített relén keresztül; mindkét útvonal végponttól végpontig terjedő
-titkosítást igényel. Az eszközfelületnek egy túlnyomórészt olvasásra szolgáló
-szeletét beszéli: jegyek, üzenetek és a hírfolyam olvasása; válasz küldése vagy
-jegy frissítése.
-
-A telefon **alacsonyabb jogosultságú szereplő**, mint egy helyi ügynök. Az
-alapértelmezés szerint tiltó eszközszabályzat, egy munkamenet-képesség, amely a
-kiemelt műveleteket (például a párosítást) kizárja a társügyfélből, a fenti
-hívásonkénti szerep- és repóengedély-ellenőrzések, valamint a
-sebességkorlátozás együtt megakadályozzák, hogy egy jóváhagyott (vagy
-kiszivárgott) párosítás teljes körű távoli vezérléssé váljon. Az átvitel
-titkosítása nem ad jogosultságokat. A teljes biztonsági modellt lásd a
-[Távoli vezérlés és mobil](/hu-HU/kezikonyv/fogalmak/tavoli-vezerles/) oldalon.
-
-### MCP-kliensek
-
-A külső eszközök — szerkesztők, más ügynökök, CLI-k —, amelyek a Model Context
-Protocolt beszélik, a szerver MCP-felületéhez csatlakoznak, és a típusos
-eszközregisztert használják. Ez a programozott integráció útja; nem grafikus
-felület. Lásd az [Az MCP-szerver használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver/)
-és az [MCP-eszközök](/hu-HU/kezikonyv/referencia/mcp-eszkozok/) oldalt.
-
-### Flotta-végrehajtók (cc_worker)
-
-A **`cc_worker`** egy headless, tisztán Dart bináris, amely párosít egy
-`cc_server`-rel, deklarálja a gazdagép képességeit, és lízingelt feladatokat húz
-le végrehajtásra. Ugyanazon az RPC-n keresztül streameli vissza a
-folyamateseményeket, és **nem tart fenn tartós állapotot**: nincs adatbázis,
-nincs hitelesítés, nincsenek jóváhagyások, nincsenek költségkeretek — ezek soha
-nem hagyják el a `cc_server`-t. A worker egy végtag, nem második agy. Egy
-mérvadó szerver, N buta végtag; nincs konszenzus, nincs worker–worker közötti
-forgalom.
-
-A lízingelt végrehajtás még mindig csak lízing-infrastruktúra. Az `agentRun` az
-egyetlen fajta, amely valódi parancsot futtat (`CC_JOB_COMMAND`, vagy egy
-visszhangzott prompt, ha nem adtak meg egyet). A `pipelineStep`, a `codeIndex`,
-a `goldenRender`, a `benchmark` és az `evalBatch` jelenleg a `git --version` /
-`rev-parse HEAD` parancsokkal próbálkozik, hogy a streamelési útvonal
-működjön, anélkül hogy úgy tennénk, mintha azok a feladatok lefutottak volna.
-
-Amit hirdet: az operációs rendszer, a CPU-architektúra, a magok száma, a RAM,
-hogy elérhető-e egy Flutter SDK, és hogy a gazdagép mely
-homokozó-háttérrendszerekkel rendelkezik (Windowson egyikkel sem). Egy dedikált
-worker emellett mindig hirdeti az `alwaysOn` és `acceptsParallel`
-tulajdonságokat is, amelyekhez a pin → prefer → spill ütemező helyez. Nincs
-GPU- vagy ML-próba.
-
-Egy önálló asztali telepítés ebből semmit sem vesz észre, mert a szokásos
-feladatkiosztás egyáltalán nem a flottán keresztül megy. Van ugyan egy
-implicit, folyamaton belüli worker regisztrálva a szerver gazdagépéhez, de ez
-egy regisztrációs illesztési pont, amelybe nincsenek futtatók bekötve — a helyi
-workerre ténylegesen ráhelyezett feladat végrehajtás helyett meghiúsul. Ma csak
-egy valódi `cc_worker` hajt végre lízingelt feladatokat.
+Bármilyen útvonalon is, minden kliens munkamenete végponttól végpontig titkosított a szerverrel. A kliens az eszközhitelesítő adatával azonosítja magát, amelyet a párosításkor vagy a meghívó beváltásakor kapott, és megjegyzi a szerver azonosító ujjlenyomatát; ha az identitás később megváltozik, a kliens nem csatlakozik. Az eszközhitelesítő adat birtoklása nem jelent hozzáférést egy munkaterülethez: a tagság az, ami számít. Lásd: [Távvezérlés és mobil](/hu-HU/kezikonyv/fogalmak/tavoli-vezerles/).
 
 ## Mi hol fut
 
-| Terület                                               | Szerver (`cc_server`)            | Flotta-végrehajtó (`cc_worker`)  | Asztali kliens | Webes / telefonos kliens                       |
-| ----------------------------------------------------- | -------------------------------- | -------------------------------- | -------------- | ---------------------------------------------- |
-| Adatbázisok (Drift/SQLite)                            | ezeket birtokolja                | —                                | —              | —                                              |
-| Hitelesítés, jóváhagyások, költségkeretek, identitás  | ezt birtokolja                   | —                                | —              | —                                              |
-| Pipeline-ok, összehangolók, orchestrációs figyelő     | futtatja                         | —                                | —              | —                                              |
-| MCP-eszközfelület                                     | kiszolgálja                      | —                                | —              | —                                              |
-| Ügynökvégrehajtás                                     | végrehajtja (vagy lízingbe adja) | lízingelt feladatokat hajt végre | —              | —                                              |
-| Felület renderelése                                   | —                                | —                                | teljes         | teljes (web) / túlnyomórészt olvasás (telefon) |
-| Megbeszélés rögzítése (mikrofon + megbeszélés hangja) | —                                | —                                | natív rögzítés | csak weben, képmegosztás hangján keresztül     |
-| Szolgáltatói bejelentkezések (GitHub, Google, Linear) | futtatja és tárolja őket         | —                                | —              | —                                              |
+| Terület | Szerver (`cc_server`) | Flotta-munkás (`cc_worker`) | Kliensek |
+| ---------------------------------------------- | -------------------------- | -------------------------- | -------------------------------------- |
+| Adatbázisok, fájlok és biztonsági mentések | birtokolja őket | — | — |
+| Személyek, szerepkörök, jóváhagyások és költségkeretek | birtokolja őket | — | — |
+| Ügynökök, folyamatok és ütemezések | futtatja őket | a kiosztott feladatokat hajtja végre | — |
+| Szolgáltatói bejelentkezések (GitHub, Google, Linear) | futtatja és tárolja őket | — | megnyitja a böngészőt |
+| Értekezlet-rögzítés (mikrofon és értekezleti hang) | átírja és összefoglalja | — | rögzít |
 
-A két szint homokozása nem egyforma. A `cc_server` az általa maga végrehajtott
-futásokat a gazdagép operációs rendszerének homokozójába csomagolja, ahol van
-ilyen háttérrendszer — Seatbelt macOS-en, bubblewrap Linuxon és WSL2-n. Windowson, vagy `bwrap` és `socat` hiányában csak azokat a futásokat indítja, amelyekért a szerver tulajdonosa felel, a többiekét elutasítja, kivéve ha a tulajdonos `--sandbox off` kapcsolóval indította, ami minden tag ügynökét korlátozás nélkül futtatja. **A
-`cc_worker` egyáltalán nem homokozó.** Hirdet egy `sandbox` képességet, hogy a
-szerver platform szerint helyezhesse el a feladatokat, de a workerben semmi nem
-alkalmaz ilyet: egy lízingelt feladat közvetlenül indul, csak a lízing környezete
-és a kapott worktree szab határt neki. A munka lízingbe adása ezért akkor is a
-homokozón kívülre viszi a végrehajtást, ha a gazdagépen van homokozó. Hogy mi
-szab határt egy futásnak az egyes esetekben, azt lásd a
-[Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/)
-oldalon.
-
-A szolgáltatói bejelentkezések a szerveren fejeződnek be, a saját alkalmazásain
-vagy a [Control Center Connecten](/hu-HU/kezikonyv/referencia/connect/)
-keresztül. Ez utóbbi egy opcionális szolgáltatás, amely a szolgáltatói OAuth-ot
-futtatja a saját alkalmazással nem rendelkező szerverek számára. A Connect olyan
-hitelesítő adatot ad vissza, amelyet csak ez a szerver használhat, és soha nem
-látja a repók tartalmát. A kliensek csak megnyitják a böngészőt, és Connect-es
-bejelentkezésnél visszaadják az általa mutatott kódot.
-
-A megbeszélés rögzítése egy kliensen történik, mert mikrofonra és a megbeszélés
-hangjára van szükség — egy szekrényben álló szerver nem tudja rögzíteni az Ön
-hívását. A felvételt ezután a szerver pipeline-ja összegzi, a jegyzeteket pedig
-ott tárolja, ahol minden kliens el tudja olvasni.
-
-A webes kliens is rögzít, amit a táblázat formája elfedhet: a böngészőben
-megfogja a mikrofont és egy képmegosztás hangpályát is, és 16 kHz-es PCM-et
-streamel a szervernek. Ez a hangpálya _kötelező_ számára, ezért ott, ahol a
-böngésző nem ad ilyet, explicit módon meghiúsul. Ami valóban csak asztali gépen
-érhető el, az a rögzítés körüli minőségi réteg — a natív processzoron keresztüli,
-jelszintű visszhangszűrés, a bemeneti szintmérő és a néma mikrofon
-figyelmeztetése, az összefoglaló újrafuttatása, a feldolgozás megszakítása és a
-naptár rögzítés és hivatkozás művelete.
-
-## Párosítás és bizalom
-
-Minden kliens egy **előre megosztott kulcsot** használ, amelyet egyszer kell
-kiadni ahhoz, hogy hitelesítse az aláírt Noise-kézfogását a `cc_server`-rel,
-loopbacken és a relén keresztül is:
-
-- Az asztali alkalmazás helyi módban minden indításkor friss kulcsot generál, és
-  környezeti változókon keresztül adja át az elindított szervernek, így az
-  asztali gépen nem tárolódik titok.
-- A távoli kliensek (távoli asztali, web, telefon) a szerver párosítási
-  folyamata vagy `pair` parancsa által kibocsátott kulcsot használják. A natív
-  kliensek az operációs rendszer kulcstárát használják; a böngészőkliensek
-  helyben tárolják a párosításukat.
-
-A kliens ellenőrzi a szerver aláírt identitását a mentett ujjlenyomat-pinjével
-szemben. Az első csatlakozáskor ellenőrizze ezt az ujjlenyomatot egy megbízható
-QR-kódon vagy más megbízható csatornán keresztül: egy aláírt első kapcsolat
-önmagában nem hitelesítheti, ki biztosította a kulcsot. Ha az identitás
-megváltozik, a kliens zártan hibázik; párosítson újra egy megbízható csatornán
-keresztül, ahelyett hogy figyelmen kívül hagyná az eltérést. A nyílt szöveges RPC-t nem fogadják el. A TLS továbbra is szükséges a
-böngésző-origineken, a bootstraphez és a nyilvános metaadatokhoz; a `--insecure`
-a szerver külső listenerjét érinti, nem a megkövetelt titkosított munkamenetet.
-
-A visszavonás **azonnali**, nem halasztott. A szerver figyeli a párosított
-eszközök tábláját, és másodperceken belül eldobja minden olyan nyitott
-munkamenetet, amelynek eszköze kikerült az aktív halmazból — a közvetlen
-WebSocket-úton és a reléúton egyaránt. Nem kell megvárnia, hogy az eszköz
-újracsatlakozzon ahhoz, hogy elvágja.
-
-Amikor a kulcs hivatkozással érkezik — a telefonon vagy egy böngészőben —, az
-**URL-töredékben** utazik, a `#` utáni részben, amelyet a böngészők nem küldenek
-el az oldalgazdagépnek küldött kérésben. Az oldal JavaScriptje így is el tudja
-olvasni, ezért bízzon meg abban a gazdagépben, és tartsa titokban a
-hivatkozást. A webes kliensnek van továbbá egy csatlakozási űrlapja, ahol
-közvetlenül beilleszti a szervert és a kulcsot, valamint egy meghívókód, amelyet
-egy kizárólag ahhoz a böngészőhöz kibocsátott hitelesítő adatra vált be.
+Egy flotta-munkás nem sandboxolja a futtatott feladatokat, a szokásos ügynökindítás pedig nem megy át a flottán. Lásd: [Flotta-munkás futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/flotta-worker-futtatasa/).
 
 ## Kapcsolódó fogalmak
 
-- [Munkaterületek és elszigetelés](/hu-HU/kezikonyv/fogalmak/munkateruletek/): miért hordozza minden RPC-hívás a saját munkaterület-azonosítóját, és hogyan teszi szerkezetivé az elszigetelést az adatbázis kettéválasztása
-- [Architektúra](/hu-HU/kezikonyv/fogalmak/architektura/): hogyan épül a kódbázis a szerver és kliensei köré
-- [Távoli vezérlés és mobil](/hu-HU/kezikonyv/fogalmak/tavoli-vezerles/): a telefonos párosítás és a biztonsági modell
+- [Architektúra](/hu-HU/kezikonyv/fogalmak/architektura/): hol élnek az adatok és a hitelesítő adatok, és mi hagyja el a szervert
+- [Munkaterületek és elszigetelés](/hu-HU/kezikonyv/fogalmak/munkateruletek/)
+- [Távoli vezérlés és mobil](/hu-HU/kezikonyv/fogalmak/tavoli-vezerles/)
 
 ## Kapcsolódó útmutatók
 
-- [Headless szerver futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/): indítson el egy `cc_server`-t, és párosítson egy klienst
-- [Csatlakozás távoli szerverhez](/hu-HU/kezikonyv/gyakorlati-utmutatok/csatlakozas-tavoli-szerverhez/): irányítsa az asztali vagy webes klienst egy máshol futó szerverre
-- [Eszköz párosítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/): adjon hozzá egy telefont, egy második böngészőt vagy egy másik asztali gépet
-- [Flotta-worker futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/flotta-worker-futtatasa/): adjon hozzá egy `cc_worker`-t, amely lízingelt feladatokat húz le
+- [Headless szerver futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/)
+- [Csatlakozás távoli szerverhez](/hu-HU/kezikonyv/gyakorlati-utmutatok/csatlakozas-tavoli-szerverhez/)
+- [Eszköz párosítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/)
+- [Flotta-worker futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/flotta-worker-futtatasa/)

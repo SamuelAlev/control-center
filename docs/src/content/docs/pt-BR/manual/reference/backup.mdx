@@ -2,36 +2,20 @@
 title: Backup, exportação e importação
 description: A estrutura do snapshot, o manifesto, cada operação de backup e rota de transferência, e exatamente quais arquivos um backup contém e não contém.
 slug: pt-BR/manual/referencia/backup
-sourceHash: d1feb53a97cf4654b956750e92bccb29d16af069
+sourceHash: 3223bad3acabbbe768eb900725d88161e553d788
 ---
 
-Tudo o que o Control Center consegue copiar, entregar ou adotar, e a forma exata de cada
-artefato. Para de fato fazer um backup, veja
-[Fazer backup e restaurar](/pt-BR/manual/guias/backup-e-restauracao/); para entender por
-que a persistência está dividida assim, veja
-[Espaços de trabalho e isolamento](/pt-BR/manual/conceitos/espacos-de-trabalho/).
+Tudo o que o Control Center consegue copiar, entregar ou adotar, e a forma exata de cada artefato. Para as tarefas, veja [Fazer backup e restaurar](/pt-BR/manual/guias/backup-e-restauracao/).
 
 ## Artefatos
 
-Existem três artefatos de cópia de banco de dados, com escopos e políticas de exclusão
-diferentes.
-
 | Artefato                          | Escrito por                    | Forma                                    | Cobre                              |
-| --------------------------------- | ------------------------------ | ---------------------------------------- | ---------------------------------- |
+| ----------------------- | ---------------------------- | ------------------------------------- | ----------------------------- |
 | **Snapshot da instalação**        | `server.backupNow`             | Um **diretório** com carimbo de data/hora | Todos os bancos de dados da instalação |
 | **Backup do espaço de trabalho**  | pipeline `Workspace backup`    | Diretório com carimbo de data/hora e um `.db` | O banco de dados de um espaço de trabalho |
 | **Exportação do espaço de trabalho** | `workspace.export`          | Um **arquivo** `.db` único               | O banco de dados de um espaço de trabalho |
 
-Todos são gravados com `VACUUM INTO` do SQLite, que é seguro em relação a um banco de
-dados WAL em uso: ele faz uma transação de leitura, produz uma cópia desfragmentada e
-transacionalmente consistente e nunca exige parar o servidor.
-
-Esses arquivos e as cópias baixadas **não são cifrados em repouso** pelo Control
-Center. A transferência cifrada de ponta a ponta protege os bytes em trânsito
-entre um cliente emparelhado e o seu `cc_server`, em conexões diretas ou pelo
-relay. Proteja separadamente o armazenamento local e as cópias fora da máquina; o
-servidor e qualquer destinatário autorizado conseguem ler os arquivos de banco de
-dados.
+Todos são gravados com `VACUUM INTO` do SQLite, uma cópia consistente de um banco de dados em uso, então o servidor nunca para. Nenhum é criptografado em repouso; apenas a transferência entre um cliente pareado e o servidor é.
 
 ## Estrutura do snapshot
 
@@ -42,24 +26,13 @@ dados.
   <workspaceId>/workspace.db      one directory per workspace
 ```
 
-O layout espelha exatamente o diretório de dados em uso, e é isso que faz restaurar uma
-instalação ser uma cópia de volta, e não uma tradução. O nome do diretório é o carimbo de
-data/hora UTC com `:` e `.` substituídos por `-`, então é seguro para sistemas de arquivos
-no Windows e ordena cronologicamente como uma string simples.
+A estrutura espelha o diretório de dados em uso, então restaurar uma instalação é copiar de volta. O nome do diretório é o carimbo de data/hora UTC com `:` e `.` substituídos por `-`.
 
-Os backups agendados de espaços de trabalho ficam separados em
-`<dataDir>/backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`.
-Cada um tem um `manifest.json` só para esse arquivo e não tem `global.db`; eles não são snapshots da instalação. Uma restauração mantém o banco de dados que ele substitui no mesmo lugar, como `<timestamp>-pre-restore`.
-A etapa de retenção do pipeline semanal remove apenas backups do próprio espaço de trabalho mais antigos que a idade configurada (30 dias por padrão); snapshots da instalação criados manualmente nunca são rotacionados por essa etapa. `server.listBackups` lista apenas snapshots da instalação, inclusive os não verificados; `workspace.listBackups` lista os backups agendados de um espaço de trabalho.
-
-Excluir um espaço de trabalho mantém este diretório no lugar. O agendamento do espaço de
-trabalho para junto com ele, então nada mais rotaciona esses backups, e eles ficam até o
-proprietário da instalação removê-los. `server.listOrphanedBackups` os informa.
-
+Os backups agendados de espaços de trabalho ficam separados em `<dataDir>/backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`. Cada um tem um `manifest.json` só para esse arquivo e nenhum `global.db`. Uma restauração mantém o banco de dados que ele substitui no mesmo lugar, como `<timestamp>-pre-restore`. A etapa de retenção do pipeline semanal remove apenas os backups do próprio espaço de trabalho mais antigos que a idade configurada (30 dias por padrão), e diretórios sem manifesto com mais de uma hora de idade. Excluir um espaço de trabalho interrompe a agenda dele, então os backups permanecem até que o proprietário da instalação os remova.
 
 ### `manifest.json`
 
-| Campo                      | Tipo            | Significado                                                         |
+| Campo | Tipo | Significado |
 | -------------------------- | --------------- | ------------------------------------------------------------------- |
 | `format`                   | int             | Formato do manifesto. Atualmente `2`                                |
 | `created_at`               | ISO-8601 UTC    | Quando o snapshot foi tirado                                        |
@@ -81,17 +54,11 @@ proprietário da instalação removê-los. `server.listOrphanedBackups` os infor
 | `user_version`   | int    | Versão do esquema da cópia                                                     |
 | `application_id` | int    | `application_id` do SQLite da cópia                                            |
 
-Um espaço de trabalho é ignorado quando está registrado, mas nunca foi gravado (`no_file`), quando o banco de dados dele falha na verificação de integridade (`damaged`; uma cópia danificada nunca é feita), ou quando a cópia dele, ou a verificação dessa cópia, falhou (`failed`). De qualquer forma o snapshot ainda é concluído e o manifesto nomeia o que está faltando. O manifesto é gravado por último.
+Um espaço de trabalho é ignorado quando está registrado, mas nunca foi gravado (`no_file`), quando o banco de dados dele falha na verificação de integridade (`damaged`; uma cópia danificada nunca é feita), ou quando a cópia dele, ou a verificação dessa cópia, falhou (`failed`). O manifesto é gravado por último.
 
 ### Completude
 
-`server.listBackups` informa um sinalizador `complete` por snapshot. Ele é falso quando o manifesto está ausente, não pode ser interpretado ou está em outro formato, quando um arquivo que ele nomeia está faltando ou tem outro tamanho, ou quando uma cópia não passou na verificação. O app mostra esse snapshot como **Não verificado**. Snapshots tirados antes do formato `2` estão nesse estado.
-
-Um snapshot não verificado ainda é listado, porque um snapshot que o operador não consegue ver
-é um snapshot que ele acredita ter. Quando o manifesto não pode ser lido, a listagem
-recorre ao próprio layout e informa os arquivos `<workspaceId>/workspace.db` que
-encontrar — eles continuam podendo ser adotados individualmente por `workspace.import`,
-ainda que o snapshot como um todo não consiga restaurar uma instalação.
+`server.listBackups` informa um sinalizador `complete` por snapshot. Ele é falso quando o manifesto está ausente, não pode ser interpretado ou está em outro formato, quando ele nomeia um espaço de trabalho ignorado, quando um arquivo que ele nomeia está faltando ou tem outro tamanho, ou quando uma cópia não passou na verificação. O app mostra esse snapshot como **Não verificado**. Snapshots tirados antes do formato `2` estão nesse estado. Um snapshot não verificado continua listado; quando o manifesto não pode ser lido, a listagem informa os arquivos `<workspaceId>/workspace.db` que encontrar, e cada um ainda pode ser restaurado por meio de `workspace.import`.
 
 Um snapshot listado ou um backup agendado traz `pinned_reason: "last_good_copy"` enquanto guarda a cópia verificada mais recente de um espaço de trabalho cujo banco de dados ativo está danificado. A etapa de retenção o ignora até que esse espaço de trabalho seja restaurado.
 
@@ -101,10 +68,11 @@ Os dois artefatos são **apenas bancos de dados**. Um diretório de espaço de t
 contém mais do que o banco de dados dele, e nada do restante viaja:
 
 | Caminho                             | Em um snapshot? | Em uma exportação de espaço de trabalho? |
-| ----------------------------------- | --------------- | ---------------------------------------- |
+| ----------------------------------- | -------------- | ---------------------- |
 | `global.db`                         | Sim             | Não                                      |
 | `<workspaceId>/workspace.db`        | Sim             | Sim (ele *é* o arquivo)                  |
 | `<workspaceId>/code_index.db`       | Não             | Não                     |
+| `<workspaceId>/cache.db`            | Não             | Não                     |
 | `<workspaceId>/blobs/`              | Não             | Não                                      |
 | `<workspaceId>/skills/`             | Não             | Não                                      |
 | `<workspaceId>/agents/`             | Não             | Não                                      |
@@ -117,27 +85,16 @@ contém mais do que o banco de dados dele, e nada do restante viaja:
 | `rigs/`                             | Não             | Não                                      |
 | `_agent_hooks/`                     | Não             | Não                                      |
 
-Parte disso é descartável — `spaces/` contém worktrees copy-on-write que são reprovisionados a partir dos repos, `pr_clones/` é um cache, `code_index.db` é reconstruído, `models/` é baixado de novo, `rigs/` é estado da máquina. Parte não é: `blobs/` contém imagens coladas para as quais linhas do banco de dados apontam, `skills/` e `agents/` contêm os arquivos com que um agente roda, e `secrets.json` contém todas as chaves de emparelhamento, credenciais de provedor e configurações de SSO da instalação. Veja [Fazer backup e restaurar](/pt-BR/manual/guias/backup-e-restauracao/#copiar-backups-para-fora-da-máquina) para cobrir o restante.
-:::note[Os segredos ficam fora dos bancos de dados]
-`workspace.db` é o espaço de trabalho inteiro: conversas, logs de execução, vínculos de repositórios, definições de ambiente e membros. Os tokens de webhook de pipeline e os segredos de webhook de sincronização de tickets ficam em `secrets.json`: o banco de dados guarda uma referência a cada um, e o índice de rotas guarda um hash com chave de cada token. Por isso, um espaço de trabalho restaurado em outra instalação não recebe webhooks até que os gatilhos sejam salvos de novo lá. Logins em provedores, chaves de dispositivo e segredos de usuário ficam em `global.db` e `secrets.json`.
-:::
+Descartáveis: `spaces/` (worktrees de copy-on-write, reprovisionados a partir dos repositórios), `pr_clones/`, `code_index.db` e `cache.db` (reconstruídos), `models/` (baixados novamente) e `rigs/` (estado da máquina). Não descartáveis: `blobs/` (imagens coladas para as quais o banco de dados aponta), `skills/` e `agents/` (os arquivos com que um agente roda), `chat_credentials/` (tokens de bots de chat) e `secrets.json` (cada chave de pareamento, credencial de provedor, segredo de webhook e configuração de SSO da instalação). Veja [Copiar backups para fora da máquina](/pt-BR/manual/guias/backup-e-restauracao/#copiar-backups-para-fora-da-máquina).
 
-:::note[Tokens de chat ficam deliberadamente de fora]
-O fato de `chat_credentials/` ficar ao lado do banco de dados, e não dentro dele, é o
-motivo de um espaço de trabalho entregue a outra pessoa não carregar nenhum token de bot
-ativo. Veja a
-[referência da ponte de chat](/pt-BR/manual/referencia/ponte-de-chat/).
-:::
+`workspace.db` é o espaço de trabalho inteiro: conversas, registros de execuções, vínculos de repositórios, definições de ambiente e membros. Ele não guarda segredo, então um espaço de trabalho restaurado em outra instalação não recebe webhooks até que os gatilhos sejam salvos de novo ali.
 
 ## Operações
 
-Os RPCs de backup da instalação e a exportação/importação de espaço de trabalho são
-exclusivos de `fullClient`: um telefone emparelhado não consegue acioná-los. Todos eles
-estão totalmente ausentes — não recusados, mas estruturalmente inexistentes — em um
-servidor sem porta de backup configurada, como o servidor de demonstração.
+Toda operação exige um cliente completo (desktop ou web); um celular pareado não pode chamá-las. Um servidor de demonstração não tem nenhuma delas.
 
 | Op                   | Tipo   | Escopo    | Função mínima | Argumentos     | Retorna                       |
-| -------------------- | ------ | --------- | ------------- | -------------- | ----------------------------- |
+| -------------------- | ------ | --------- | ------------ | ------------- | ----------------------------- |
 | `server.backupNow`   | mutate | Instalação | **proprietário** da instalação | nenhum | `{ok, path}`           |
 | `server.listBackups` | read   | Instalação | **proprietário** da instalação | nenhum | `{backups: [...]}`     |
 | `server.deleteBackup` | mutate | Instalação | **proprietário** da instalação | `name` | `{ok}`                |
@@ -151,37 +108,13 @@ servidor sem porta de backup configurada, como o servidor de demonstração.
 | `workspace.importHolds.resolve` | mutate | Espaço de trabalho | `owner`, e o proprietário do servidor | `hold_id`, `accept` | `{ok, applied}` |
 | `workspace.delete`   | mutate | Instalação* | `owner`      | `id`          | linha do registro marcada como excluída |
 
-* `workspace.delete` não tem escopo porque a linha que ele marca vive no registro
-global; o handler dele verifica a associação do chamador ao espaço de trabalho nomeado
-e exige `owner`.
+\* `workspace.delete` nomeia o espaço de trabalho em `id` e exige o seu `owner`.
 
-`path` em toda resposta é um caminho no **host do servidor**.
+**Proprietário da instalação** é o [proprietário do servidor](/pt-BR/manual/conceitos/autorizacao/#o-proprietário-do-servidor). Restaurar exige tanto o proprietário do servidor quanto o `owner` do espaço de trabalho; qualquer outra pessoa, e qualquer chamador em um host sem proprietário registrado, é recusado com `server_owner_required`. `path` em toda resposta é um caminho no **host do servidor**.
 
-`server.listOrphanedBackups` retorna uma entrada por espaço de trabalho que não está mais
-ativo: `workspace_id`, `workspace_name` quando o registro ainda o conhece, e `backups`. Um
-espaço de trabalho excluído não consegue mais passar por uma verificação de função do espaço
-de trabalho, então seus backups pertencem ao proprietário da instalação.
-`server.deleteOrphanedBackup` recusa um espaço de trabalho ativo, cujos backups continuam
-atrás de `workspace.deleteBackup` e das funções próprias desse espaço de trabalho. As duas
-ops de exclusão aceitam apenas um nome de diretório com carimbo de data/hora listado, não um
-caminho.
+`server.listOrphanedBackups` retorna uma entrada por espaço de trabalho que não está mais ativo: `workspace_id`, `workspace_name` quando o registro ainda o conhece, e `backups`. `server.deleteOrphanedBackup` recusa um espaço de trabalho ativo. Cada operação de exclusão aceita apenas um nome de diretório de carimbo de data/hora listado, não um caminho.
 
 `workspace.importHolds.list` retorna o que uma importação reteve. Cada retenção tem um `id`, um `kind` (`action_policy`, `sandbox_exec_grant`, `repo_grant`, `membership_role` ou `invite`), o `payload` que ela recolocaria, `imported_at` e `source_install_id`. `workspace.importHolds.resolve` com `accept: true` concede de novo e com `false` a descarta. `applied` é falso quando quem ou o que a concessão era para não está mais no espaço de trabalho.
-
-:::note[Um snapshot da instalação inteira exige o proprietário nas duas vias]
-`server.backupNow`, `server.listBackups` e `server.deleteBackup` exigem o
-**proprietário** da instalação (`ServerAuthority.serverOwner`), o mesmo portão de
-`GET /backup/snapshot`. Um snapshot captura o banco de dados de todos os espaços de
-trabalho, então ser admin de um espaço de trabalho não basta para gerenciar os
-outros. A exclusão aceita apenas o nome do diretório com carimbo de data/hora que
-consta na listagem, não um caminho arbitrário do servidor, e remove o snapshot
-inteiro (inclusive snapshots não verificados). A exportação e os downloads de backup agendado por espaço de
-trabalho continuam restritos ao admin do espaço de trabalho.
-:::
-
-:::note[A restauração é do proprietário do servidor]
-`workspace.import` e `POST /backup/restore` fazem o servidor adotar um arquivo de banco de dados cujas linhas ele passa a tratar como suas: vínculos de repositórios e quem os fez, definições de ambientes que rodam no host, caminhos de worktree e de logs. Por isso ambos exigem o proprietário do servidor (`ServerAuthority.serverOwner`), que também precisa ser o proprietário do espaço de trabalho. Qualquer outra pessoa, e todo chamador em um host sem proprietário registrado, é recusado com `server_owner_required`. Nenhum gatilho, visualização, coluna ou restrição trazida pelo arquivo é adotado.
-:::
 
 ### Resposta de `server.listBackups`
 
@@ -211,22 +144,14 @@ lido).
 }
 ```
 
-`created_at` é omitido quando o manifesto não pôde ser lido. O `bytes` do nível superior é
-o tamanho real em disco do diretório inteiro, e não a soma do próprio manifesto — a
-pergunta que um operador que faz poda de snapshots está fazendo é quanto o diretório ocupa,
-e não quanto o backup pretendia gravar.
-
-Cada `workspaces[].path` é exatamente o que `workspace.import` recebe como `source_path`.
-Isso é deliberado: “restaurar este espaço de trabalho a partir deste snapshot” *é* a
-operação de importação, então as duas não podem divergir em tratamentos diferentes do
-mesmo arquivo.
+`created_at` é omitido quando o manifesto não pôde ser lido. `bytes` no nível superior é o tamanho real em disco do diretório inteiro. Cada `workspaces[].path` é o que `workspace.import` recebe como `source_path`: restaurar a partir de um snapshot é uma importação.
 
 ### Validação de `workspace.import`
 
 Antes de qualquer coisa ser substituída, o arquivo candidato é copiado para um arquivo de preparação ao lado do destino e verificado ali. Uma recusa não toca em nada e leva o seu tipo em `data.kind`.
 
 | Condição                                          | Resultado                                                       |
-| ------------------------------------------------- | --------------------------------------------------------------- |
+| ------------------------------------------------ | ---------------------------------------------------------------- |
 | O arquivo não existe | Recusado, `import.missing_source` |
 | Não é um banco de dados SQLite legível, ou falha no `quick_check` | Recusado, `import.damaged` |
 | Vem de um snapshot e a SHA-256 dele difere da do manifesto | Recusado, `import.checksum_mismatch` |
@@ -237,34 +162,20 @@ Antes de qualquer coisa ser substituída, o arquivo candidato é copiado para um
 | Id de espaço de trabalho registrado ≠ o destino    | **Permitido**. As linhas dele são reassociadas ao destino. É assim que se duplica ou restaura um espaço de trabalho sob um id novo |
 | Id de instalação registrado ≠ esta instalação      | **Permitido**. Os ids de usuário dele pertencem àquela instalação e não serão resolvidos aqui |
 
-Ao ser aceito, o arquivo de preparação é levado ao esquema deste servidor e precisa então corresponder a ele exatamente. As concessões que um arquivo não pode dar a si mesmo são retiradas dele: as aprovações para executar uma definição de ambiente no host são limpas, e as regras de ação que permitem ou pedem confirmação, as concessões de execução em sandbox, as concessões de repositório acima de leitura, as funções acima de membro e os convites para essas funções se tornam retenções para o proprietário do servidor revisar. Quem importa mantém ou recebe a função de proprietário. O banco de dados substituído é mantido como um backup agendado chamado `<timestamp>-pre-restore`; o arquivo de preparação é renomeado para o seu lugar com as conexões do espaço de trabalho fechadas, `code_index.db` é excluído para ser reconstruído, e os índices de FTS são reconstruídos.
+Ao ser aceito, o arquivo de preparação é levado ao esquema deste servidor e precisa então corresponder a ele exatamente. As concessões que um arquivo não pode dar a si mesmo são retiradas dele: as aprovações para executar uma definição de ambiente no host são limpas, e as regras de ação que permitem ou pedem confirmação, as concessões de execução em sandbox, as concessões de repositório acima de leitura, as funções acima de membro e os convites para essas funções se tornam retenções para o proprietário do servidor revisar. Quem importa mantém ou recebe a função de proprietário. Nenhum gatilho, visão, coluna ou restrição que o arquivo traga é adotado. O banco de dados substituído é mantido como um backup agendado chamado `<timestamp>-pre-restore`, o arquivo de preparação é movido para o seu lugar, e `code_index.db` e `cache.db` são excluídos para serem reconstruídos.
 
 ## Rotas de transferência
 
-As operações de exportação/importação e de listagem de snapshots acima falam em
-caminhos do lado do servidor, o que é uma resposta completa apenas quando o
-servidor é a sua própria máquina. Estas rotas em formato HTTP carregam os bytes de
-backup **dentro do mesmo túnel de recursos autenticado e cifrado de ponta a
-ponta** de outros recursos sensíveis, quer a conexão RPC seja direta quer
-intermediada. Elas não são endpoints públicos de transferência de arquivos HTTP:
-uma requisição a uma delas no listener público retorna `426 Upgrade Required`,
-mesmo do loopback. No túnel cifrado, o dispositivo autenticado com Noise precisa
-corresponder a `d`; o handler ainda verifica a assinatura do dispositivo sobre a
-string de destino dele usando a sua PSK de emparelhamento e a função abaixo.
+Estas rotas levam os bytes do backup entre um cliente pareado e o servidor dentro do túnel de recursos criptografado de ponta a ponta, tanto em conexões diretas quanto retransmitidas; o relay não consegue lê-los. No listener HTTP público, elas respondem `426`. Cada requisição é assinada pelo dispositivo pareado `d` sobre a string do seu alvo.
 
 | Rota                    | Método | Query           | Destino assinado                 | Exige                   |
-| ----------------------- | ------ | --------------- | -------------------------------- | ----------------------- |
+| ----------------------- | ------ | --------------- | ------------------------------ | ----------------------- |
 | `/backup/workspace`     | GET    | `w`, `d`, `s`   | `backup-workspace:<workspaceId>` | **admin** do espaço de trabalho |
 | `/backup/snapshot`      | GET    | `n`, `d`, `s`   | `backup-snapshot:<name>`         | **proprietário** da instalação |
 | `/backup/stored`        | GET    | `w`, `n`, `d`, `s` | `backup-stored:<workspaceId>:<name>` | **admin** do espaço de trabalho; **proprietário** da instalação depois que o espaço de trabalho é excluído |
 | `/backup/restore`       | POST   | `w`, `d`, `s`   | `backup-restore:<workspaceId>`   | **proprietário** da instalação que também é **proprietário** do espaço de trabalho (`403` com `server_owner_required` caso contrário) |
 
-`w` é um id de espaço de trabalho, `n` é um nome de diretório de snapshot ou de backup
-agendado, `d` é o id do dispositivo que chama e `s` é a assinatura. Em `/backup/snapshot`,
-`n` é resolvido contra a listagem de backups em vez de ser concatenado à raiz de backups,
-então a rota não pode ser apontada para um diretório que a listagem não teria mostrado. Em
-`/backup/stored`, ele precisa ser um nome com carimbo de data/hora, e o arquivo precisa ser
-um arquivo real dentro do diretório de backups desse próprio espaço de trabalho.
+`w` é o id de um espaço de trabalho, `n` o nome de diretório de um snapshot ou backup agendado, `d` o id do dispositivo que chama, `s` a assinatura. `n` precisa ser um nome que a listagem de backups mostra.
 
 | Status | Causa                                                                              |
 | ------ | ----------------------------------------------------------------------------------- |
@@ -276,31 +187,7 @@ um arquivo real dentro do diretório de backups desse próprio espaço de trabal
 | `426`  | Qualquer requisição direta a uma rota de transferência no listener HTTP público; use o túnel de recursos cifrado de um cliente emparelhado |
 | `500`  | A exportação ou o arquivamento falhou no lado do servidor                            |
 
-Os três downloads respondem `Cache-Control: no-store` com `Accept-Ranges: none`.
-`/backup/workspace` e `/backup/snapshot` criam uma cópia **nova** por requisição e a excluem
-depois de transmitida, então uma resposta em cache ou retomada juntaria bytes de duas
-exportações diferentes em um único arquivo que parece válido e não é.
-
-`/backup/stored` é a exceção: transmite um backup agendado como `<workspaceId>-<name>.db` e
-mantém o arquivo no lugar, porque esse arquivo é o backup.
-
-`/backup/snapshot` retorna `<name>.zip`, com entradas relativas à raiz do snapshot, de modo
-que descompactar reproduz `manifest.json` + `global.db` + `<workspaceId>/workspace.db`.
-As entradas são gravadas em ordem classificada, então dois arquivos compactados do mesmo
-snapshot são o mesmo arquivo.
-
-`/backup/restore` transmite o corpo direto para um arquivo de preparação em vez de
-colocá-lo em buffer, limita o tamanho antes e durante a leitura, e exclui o arquivo
-preparado em **todas** as saídas, inclusive numa recusa.
-
-::::caution[A conexão direta e o relay usam a mesma transferência cifrada]
-O relay transporta requisições de recursos, respostas em streaming e bytes de
-upload como texto cifrado; ele não consegue ler o conteúdo dos backups. Um caminho
-do lado do servidor continua sendo um caminho no host do servidor, não um arquivo
-no relay. O acesso ainda exige o dispositivo emparelhado, a assinatura do destino
-e a função aplicável de espaço de trabalho ou instalação. Nenhum dos dois
-transportes cifra em repouso os arquivos de backup resultantes.
-::::
+Os downloads respondem `Cache-Control: no-store` e `Accept-Ranges: none`, então um download interrompido recomeça do zero. `/backup/workspace` e `/backup/snapshot` fazem uma cópia nova a cada requisição e a excluem assim que é transmitida. `/backup/stored` transmite um backup agendado como `<workspaceId>-<name>.db` e o mantém no lugar. `/backup/snapshot` retorna `<name>.zip`; ao descompactá-lo, reproduz a estrutura do snapshot. `/backup/restore` exclui o seu upload preparado em todos os caminhos de saída, inclusive uma recusa.
 
 ## Caminhos e limites
 
@@ -316,15 +203,10 @@ transportes cifra em repouso os arquivos de backup resultantes.
 | Teto de upload                 | 8 GiB por upload cifrado para `/backup/restore`              |
 | Retenção                       | Snapshots da instalação: exclusão manual. Backups de espaços de trabalho: pipeline semanal, 30 dias por padrão, ou exclusão manual. Backups de um espaço de trabalho excluído: apenas exclusão manual |
 
-Os diretórios `exports/`, `transfer/` e `workspace-backups/` não são snapshots da
-instalação e ficam excluídos de `server.listBackups`. Apenas o último diretório tem
-retenção agendada, e só enquanto seu espaço de trabalho existir; excluir um snapshot da
-instalação exige uma ação explícita do proprietário da instalação.
+Os diretórios `exports/`, `transfer/` e `workspace-backups/` não são snapshots da instalação e ficam fora de `server.listBackups`.
 
 ## Veja também
 
-- [Fazer backup e restaurar](/pt-BR/manual/guias/backup-e-restauracao/) — as receitas às quais estas operações pertencem
-- [Espaços de trabalho e isolamento](/pt-BR/manual/conceitos/espacos-de-trabalho/) — por que um espaço de trabalho é um arquivo
-- [CLI do `cc_server`](/pt-BR/manual/referencia/cc-server-cli/) — o diretório de dados em que estes caminhos ficam
-- [Mapa de rotas](/pt-BR/manual/referencia/mapa-de-rotas/) — onde a UI fica
-- [Arquitetura](/pt-BR/manual/conceitos/arquitetura/) — a divisão cliente/servidor que os caminhos seguem
+- [Fazer backup e restaurar](/pt-BR/manual/guias/backup-e-restauracao/): as tarefas às quais estas operações pertencem
+- [Espaços de trabalho e isolamento](/pt-BR/manual/conceitos/espacos-de-trabalho/): por que um espaço de trabalho é um arquivo
+- [CLI do `cc_server`](/pt-BR/manual/referencia/cc-server-cli/): o diretório de dados em que estes caminhos ficam

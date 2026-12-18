@@ -2,69 +2,45 @@
 title: Adatok feltárása tartós kernelben
 description: Adjon egy ügynöknek olyan Python- vagy JavaScript-értelmezőt, amely megtartja a változóit a hívások között és diagramokat rajzol a csevegésbe.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/adatok-feltarasa-kernelben
-sourceHash: 8fcd77019bfae5088223822a12ef91c8a6879c5d
+sourceHash: 1bb64854d4f98456f34326e4483aa33bf718c864
 ---
 
-Ez az útmutató bemutatja, hogyan érheti el, hogy egy ügynök egyszer betöltsön valami költséges dolgot, majd több kérdést is feltegyen róla, ahelyett hogy minden kérdésnél megfizetné a betöltés árát.
-
-Az `eval` eszköz egy **tartós értelmezőt** futtat. A változók, az importok és a betöltött adatok megmaradnak a hívások között.
-
-## Miért nem futtatni egyszerűen egy szkriptet
-
-Egy egyszeri `python -c` minden kérdésnél kifizeti az előkészítést. Egy dataframe betöltése másodpercekbe és száz megabájtba kerül; a diagrammá alakítása milliszekundumokba. Ha minden kérdés a betöltésbe kerül, az ügynök kevesebb kérdést tesz fel, mint amennyit kellene — és minden válasz szövegként jön vissza, amelyet aztán újra fel kell dolgoznia.
+Az `eval` eszköz egy **tartós értelmezőt** futtat. A változók, az importok és a betöltött adatok megmaradnak a hívások között. Akkor használja, ha egy ügynöknek egyszer kell betöltenie valami költségeset, majd több kérdést feltennie róla.
 
 ## Egyszer betölteni, aztán kérdezni
 
+1. Kérje meg az ügynököt, hogy töltse be az adatokat:
+
 > Töltse be a `data/runs.csv` fájlt, és mondja meg az ügynökönkénti p95 időtartamot.
 
-```python
-import pandas as pd
-runs = pd.read_csv("data/runs.csv")
-len(runs)
-```
+   ```python
+   import pandas as pd
+   runs = pd.read_csv("data/runs.csv")
+   len(runs)
+   ```
 
 Az utolsó kifejezés ugyanúgy visszhangzik, ahogy egy notebook teszi, így a `len(runs)` `print` nélkül is megadja a sorok számát.
 
-Aztán egy **külön hívásban**:
+2. Tegye fel a következő kérdést. Az ügynök egy külön hívásban futtatja, és a `runs` továbbra is be van töltve:
 
-```python
-runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
-```
+   ```python
+   runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
+   ```
 
-A `runs` még mindig be van töltve. A pandas frame nem repr formájában, hanem táblázatként renderelve jön vissza.
+   Egy pandas frame nem repr formában, hanem táblázatként jelenik meg.
 
-## A diagramok a csevegésben jelennek meg
+3. Kérjen diagramot:
 
-```python
-import matplotlib.pyplot as plt
-runs.groupby("agent")["duration_ms"].mean().plot.bar()
-```
+   ```python
+   import matplotlib.pyplot as plt
+   runs.groupby("agent")["duration_ms"].mean().plot.bar()
+   ```
 
-Az ábrák a cella után rögzítésre kerülnek, és képként jönnek vissza, amelyeket az átirat megjelenít. Ön látja a diagramot; az ügynök is.
+   Az ábra képként jelenik meg a beszélgetésben, amelyet Ön és az ügynök is lát.
 
-Az ábrák a rögzítés után bezáródnak. Egy össze nem gyűjtött ábrát a *következő* cella is újrarajzolna és újra elküldene, így egy ötcellás munkamenet ötször küldené el az első diagramot.
+Nincs Jupyter, és nincs telepítési lépés: a kernel bármely Python 3-on fut. Működnek azok a parancsok is, amelyeket egy notebookban gépelne: `%pip install x` (a következő `import` már az új verziót látja), `%cd path`, `!command`, `%%bash` és `%%timeit`.
 
-:::note[Nincs Jupyter, nincs pip, nincs telepítési lépés]
-A futtató egy egyszerű `python3 -u`, amely a stdio-n sorprotokollt beszél. A `display()`, a MIME-csomagok továbbítása és az ábrarögzítés a saját megvalósítása, így bármely Python 3-on működik — beleértve a homokozóban futást is, ahol a telepítést éppen az a homokozó hivatott megakadályozni.
-:::
-
-## Azok az idiómák, amelyeket egyébként is beírna
-
-Ezeket a rendszer egyszerű kódra írja át, ahelyett hogy hibát adna:
-
-| Amit beír      | Mi történik                                         |
-| -------------- | --------------------------------------------------- |
-| `%pip install x` | Lefuttatja a pipet, majd **törli a modulgyorsítótárat**, hogy a következő `import` lássa |
-| `%cd path`     | `os.chdir`                                          |
-| `!command`     | Egy rögzített alfolyamat                            |
-| `%%bash`       | A cella hátralévő része shellszkriptként            |
-| `%%timeit`     | 1000 időzített futás                                |
-
-A `%pip` gyorsítótár-ürítése a lényeges: egy már importált modul esetében a futó értelmezőbe telepítés nem tesz semmit, így enélkül nem az imént telepített verzió fut.
-
-## Eszközök hívása kódból
-
-Egy cella nem hívhatja az ügynök eszközeit. Ha eszközökön kell ciklust futtatni kódban, az ügynök ehelyett egy [`repl`](/hu-HU/kezikonyv/fogalmak/kodmod/) szkriptet ír. Egy szkript sem hívhatja az `eval`-t: azt az ügynök közvetlenül hívja.
+Egy cella nem hívhatja az ügynök eszközeit. Ha eszközökön kell ciklust futtatni kódban, az ügynök ehelyett egy [`repl`](/hu-HU/kezikonyv/fogalmak/kodmod/) szkriptet ír.
 
 ## Újrakezdés
 
@@ -72,25 +48,25 @@ Egy cella nem hívhatja az ügynök eszközeit. Ha eszközökön kell ciklust fu
 eval(code: "…", reset: true, description: "Start a clean interpreter")
 ```
 
-Eldobja az értelmezőt, és egy tisztát indít. Minden betöltött dolog eltűnik — éppen ez a lényeg.
+Eldobja az értelmezőt, és egy tisztát indít. Minden betöltött dolog eltűnik.
 
 ## Hol fut a kernel
 
-A beszélgetés **elszigetelt környezetében**, ha van neki ilyen, egyébként a gazdagépen.
-
-Egy tartós értelmező, amelyet egy nem megbízható repót olvasó modell vezérel, pontosan az az eset, amelyre a kizárólag elszigetelt környezetben való végrehajtás létezik: egy egyszeri `bash` hívás legalább véget ér, a kernel viszont egy emlékező shell.
-
-Ehhez **nem** indít elszigetelt környezetet — ugyanaz a szabály, amely megakadályozza, hogy egy állomásfül automatikusan elinduljon. Ha azt szeretné, hogy a kernel elszigetelt környezetben fusson, először nyissa meg a beszélgetés shelljét. Lásd: [Tesztgép adása egy ügynöknek](/hu-HU/kezikonyv/gyakorlati-utmutatok/allomasok-hasznalata/).
+A beszélgetés futó Linux-terminál rigjében, amely nem tud pusholni; egyébként a futás homokozójában a szerveren. Soha nem indít rigot, hogy oda eljusson. Lásd: [Egy gép adása az ügynöknek teszteléshez](/hu-HU/kezikonyv/gyakorlati-utmutatok/allomasok-hasznalata/).
 
 ## Korlátok
 
-- **Kernelenként egyszerre egy cella.** Két cella versengése egy értelmezőben két program két fele, egyetlen névtérben összefonva.
-- **A kimenet korlátozott.** Egy nyomtatási ciklusban lévő cella csonkolva lesz, ahelyett hogy megtölthetné a kontextusablakot.
-- **Cellánként négy kép.** Egy ábrázolási ciklus iterációnként egy ábrát bocsáthat ki, és minden kép nagy, fix költséget jelent abban a kérésben, amely szállítja.
-- **A kernel a futtatással együtt hal meg.** Az, amelyik a beszélgetés befejeződése után is fogva tart egy dataframe-et, szivárgás.
+- Egyszerre egy cella fut kernelenként.
+- A kimenet korlátozott: egy ciklust nyomtató cella az elejét és a végét tartja meg.
+- Cellánként négy kép.
+- A kernel a futtatással együtt ér véget.
 
-## Kapcsolódó
+## Kapcsolódó fogalmak
 
-- [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/) — mit jelent itt az „elszigetelt”
-- [Tesztgép adása egy ügynöknek](/hu-HU/kezikonyv/gyakorlati-utmutatok/allomasok-hasznalata/) — az elszigetelt környezet megnyitása
-- [Beépített ügynökeszközök](/hu-HU/kezikonyv/referencia/ugynokeszkozok/) — az argumentumok
+- [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/)
+- [Kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/)
+
+## Kapcsolódó útmutatók
+
+- [Tesztgép adása egy ügynöknek](/hu-HU/kezikonyv/gyakorlati-utmutatok/allomasok-hasznalata/)
+- [Beépített ügynökeszközök](/hu-HU/kezikonyv/referencia/ugynokeszkozok/#eval--tartós-értelmezők): az argumentumok

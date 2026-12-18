@@ -2,7 +2,7 @@
 title: Lancer votre premier agent
 description: Créez un agent, donnez-lui un espace et une tâche, puis regardez l’exécution se dérouler en direct.
 slug: fr-CA/manuel/tutoriels/premier-agent
-sourceHash: 626b1415789c11d385e7a32cac000ea3e8ca7278
+sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
 ---
 
 ## Ce que vous allez créer
@@ -11,25 +11,20 @@ sourceHash: 626b1415789c11d385e7a32cac000ea3e8ca7278
 
 - Un agent que vous avez créé et configuré vous-même
 - Un espace où vous et cet agent clavardez
-- Une exécution terminée, avec du travail commité dans un arbre de travail isolé et une ligne dans le journal d’exécution de l’agent
+- Une exécution terminée, avec le travail de l’agent dans un arbre de travail isolé et une ligne dans le journal d’exécution de l’agent
 
 Prérequis : [Votre premier espace de travail](/fr-CA/manuel/tutoriels/premier-espace-de-travail/) est terminé, de sorte que cet espace de travail compte un dépôt enregistré et au moins un fournisseur de modèles connecté.
 
 ## Étape 1 : Créer un agent
 
 1. Allez dans **Paramètres → Espace de travail → Agents**
-2. Cliquez sur **Nouveau**. Un agent appelé « Agent sans nom » est créé immédiatement et sélectionné dans la liste des agents — il n’y a ni boîte de dialogue de création ni rien à confirmer. Vous le configurez sur place.
+2. Cliquez sur **Nouveau**. Un agent appelé « Agent sans nom » est créé et sélectionné dans la liste des agents ; vous le configurez sur place.
 3. Dans l’onglet **Paramètres**, remplissez :
    - **Nom** : quelque chose de court et mémorable, comme `alice`. C’est ce que vous tapez après `@`.
    - **Titre** : ce qu’il fait, par ex. « Développeur backend »
-   - **Adaptateur** : `Control Center (built-in)`. Choisissez-le délibérément — seul le harnais intégré peut être piloté en cours d’exécution et mis en pause à une limite de tour, et il n’exige aucune CLI installée sur l’hôte du serveur.
+- **Adaptateur** : `Control Center (built-in)`
    - **Modèle** : choisissez dans la liste que sert le fournisseur connecté
-   - **Compétences** : attachez celles qui conviennent, par ex. `testing` ou `architecture`
 4. Appuyez sur **Enregistrer les modifications**
-
-:::note[Un agent sans adaptateur s’exécute sur la boucle intégrée]
-Lorsque le champ Adaptateur n’est pas défini, le lancement se rabat sur **Control Center (built-in)** — la boucle d’agent à l’intérieur du serveur, de sorte que rien n’a besoin d’être installé sur l’hôte. Il a tout de même besoin d’un modèle : sans aucun de défini, il demande à Anthropic sa valeur par défaut, ce qui fonctionne si vous avez connecté un compte Anthropic et échoue sinon avec `No credential for provider "anthropic"`. Définissez les deux explicitement de toute façon, sinon vous vous exécuterez sur un modèle que vous n’avez pas choisi.
-:::
 
 **Point de contrôle.** La ligne de l’agent dans la liste affiche son nom et un anneau d’état vide.
 
@@ -38,57 +33,33 @@ Lorsque le champ Adaptateur n’est pas défini, le lancement se rabat sur **Con
 1. Dans la barre latérale, repérez la section **Espaces** et cliquez sur le bouton **+**
 2. Donnez un nom à l’espace
 3. Sous **Ajouter des agents**, sélectionnez l’agent que vous venez de créer
-4. Si l’espace de travail compte des dépôts, choisissez ceux sur lesquels cet espace doit travailler
+4. Sous **Dépôts à inclure**, laissez sélectionné le dépôt que vous avez enregistré
 5. Cliquez sur **Créer**
 
-L’espace s’ouvre. En arrière-plan, Control Center provisionne un arbre de travail en copie sur écriture des dépôts sélectionnés pour cette conversation, sur sa propre branche. Votre checkout source n’est jamais modifié.
+L’espace s’ouvre. Control Center prépare une copie du dépôt pour cet espace, sur sa propre branche. Votre checkout n’est jamais modifié.
 
 ## Étape 3 : Envoyer une tâche
 
-Saisissez une tâche concrète et petite sur le dépôt que vous avez enregistré. Quelque chose dont le résultat est vérifiable fonctionne le mieux — ajoutez un test, corrigez un avertissement de lint, renommez un symbole.
+Saisissez une tâche concrète et petite sur le dépôt que vous avez enregistré. Une tâche dont le résultat est vérifiable fonctionne le mieux : ajoutez un test, corrigez un avertissement de lint, renommez un symbole.
 
-Appuyez sur Entrée. Vous n’avez pas besoin de mentionner quelqu’un avec `@` : avec un seul agent dans l’espace, un simple message le réveille. Dans un espace comptant plusieurs agents, `@name` en désigne un.
+Appuyez sur Entrée. Avec un seul agent dans l’espace, un message ordinaire le réveille ; vous n’avez pas besoin de le mentionner avec `@`.
 
-Control Center assemble l’invite à partir des instructions de l’agent, de sa persona, de ses compétences et du contexte de l’espace, puis lance l’exécution.
-
-**Point de contrôle.** Le bouton d’envoi du composeur devient un bouton d’arrêt — un agent travaille dans cette conversation — et le texte commence à arriver.
+**Point de contrôle.** Le bouton d’envoi du composeur devient un bouton d’arrêt, et la réponse de l’agent commence à arriver.
 
 ## Étape 4 : Le regarder travailler
 
-La conversation affiche l’exécution au fur et à mesure :
+La conversation affiche l’exécution au fur et à mesure : le raisonnement de l’agent, chaque appel d’outil (lectures et écritures de fichiers, recherches, commandes shell) avec son résultat, et son résumé.
 
-- **Raisonnement**, affiché en ligne pendant que l’agent réfléchit
-- **Appels d’outils** : lectures et écritures de fichiers, recherches, commandes shell, chacun avec son résultat
-- **Texte** : résumés, explications et questions qui vous sont adressées
-
-Si l’agent pose une question, répondez dans la conversation et il reprend.
-
-Pour les paramètres propres à une exécution et ses commandes de pause, de reprise et d’arrêt, repérez l’agent en cours dans la section **Agents** du panneau Général de l’espace et choisissez **Ouvrir l’activité**.
-
-Dans le volet d’activité, la pastille d’état affiche **En cours**, puis **Réussi** à la fin de l’exécution. Une exécution qui cale ou qui boucle affiche **Bloqué** ; une exécution qui se termine en erreur affiche **Échoué**. Dans le registre des agents, l’anneau de la liste est vide avant la première exécution et plein dès que l’agent redevient inactif.
-
-Ce qui encadre l’exécution : son propre arbre de travail en copie sur écriture, les identifiants délivrés par le courtier au lancement et révoqués au démontage, un environnement assaini, la surface d’outils que son mode autorise et les garde-fous d’action. Les effets comme pousser une branche ou ouvrir une demande de tirage sont contrôlés séparément — voir [Garde-fous](/fr-CA/manuel/concepts/garde-fous/).
+Si l’agent vous pose une question, répondez dans la conversation et il poursuit.
 
 ## Étape 5 : Vérifier le résultat
 
 1. Ouvrez **Paramètres → Espace de travail → Agents** et sélectionnez votre agent
 2. Ouvrez l’onglet **Journaux**
 
-**Point de contrôle.** Une ligne d’exécution, affichant son état, sa durée, ses heures de début et de fin et l’adaptateur utilisé.
+**Point de contrôle.** Une ligne d’exécution, affichant son état, sa durée, ses heures de début et de fin et l’adaptateur utilisé. L’anneau de l’agent dans la liste est maintenant plein.
 
-Les modifications de l’agent sont commitées sur la branche de la conversation, dans son arbre de travail. Comme c’est vous qui avez demandé l’exécution, les commits vous appartiennent : vous en êtes l’auteur et le committer, sous l’adresse vérifiée par votre forge (votre adresse noreply GitHub depuis votre connexion GitHub), et une ligne `Co-Authored-By:` crédite Control Center, sauf si vous l’avez désactivée. Si vous n’êtes pas connecté à la forge, les commits sont plutôt ceux du robot de Control Center, et les notes de l’exécution le disent.
-
-## Obtenir une demande de tirage
-
-Rien n’ouvre de demande de tirage de lui-même. Si vous en voulez une, demandez-la dans la même conversation :
-
-> Poussez cette branche et ouvrez une demande de tirage vers la branche par défaut.
-
-Le push (`gitPush`) et la création de PR (`prCreate`) demandent tous deux votre approbation par défaut, attendez-vous donc à une confirmation avant chacun. Si aucun approbateur n’est connecté au moment où l’invite se déclenche, l’action est refusée plutôt qu’autorisée — les garde-fous échouent en mode fermé.
-
-La PR est ouverte sous l’identité GitHub dont l’exécution a utilisé le jeton — la vôtre, si vous avez enregistré un jeton personnel — et non sous le nom de l’agent. La qualité d’auteur de l’agent apparaît sur les commits.
-
-Vous pouvez aussi l’ouvrir vous-même : le panneau **Contrôle de source** de l’espace comporte un bouton **Créer une demande de tirage** qui transporte la branche de la conversation dans l’écran de rédaction, et **Demandes de tirage → Nouvelle PR** ouvre le même écran vide. C’est là que le prochain tutoriel reprend.
+Lorsque vous voulez ce travail sous forme de demande d’extraction, demandez à l’agent, dans la même conversation, d’en ouvrir une. Il demande votre approbation avant de pousser et de nouveau avant d’ouvrir la demande d’extraction.
 
 ## Récapitulatif
 

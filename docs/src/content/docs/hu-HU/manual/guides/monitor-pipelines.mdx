@@ -2,172 +2,58 @@
 title: Pipeline-futtatások figyelése
 description: A futtatási várólista kezelése, egy futtatás gráfjának és lépéspaneljének elolvasása, valamint egy sikertelen vagy elakadt lépés helyreállítása.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-ok-figyelese
-sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
+sourceHash: 5a075274547e61600db20798be85b15659850540
 ---
 
-Ez az oldal mindarról szól, ami egy futtatás elindulása után következik:
-megkeresni a futtatást, elolvasni, mit tett az egyes lépések, és újraindítani egy
-sikertelen futtatást. Az elindításukhoz lásd:
-[Pipeline kézi futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-futtatasa/).
+A futtatás elindításához lásd: [Pipeline kézi futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-futtatasa/).
 
 ## Futtatás megkeresése
 
-1. Kattintson a **Pipeline-ok** elemre a munkaterület oldalsávjában. A képernyő a
-   munkaterület futtatási várólistája — minden futtatás, a legújabbal kezdve.
-2. A bal oldali sávval szűrhet. Pontosan három szűrő van, mindegyik élő
-   számlálóval: **Mind**, **Fut**, **Sikertelen**.
-3. Járja be a táblázatot a <kbd>↑</kbd>/<kbd>↓</kbd> (vagy <kbd>j</kbd>/<kbd>k</kbd>)
-   billentyűkkel, és nyomja meg az <kbd>Enter</kbd> billentyűt a kijelölt futtatás
-   megnyitásához. Egy sorra kattintva ugyanez történik.
+1. Kattintson a **Pipeline-ok** elemre a munkaterület oldalsávjában. Itt a munkaterület összes futtatása látható, a legújabbal kezdve.
+2. Szűrjön a bal oldalsávban a **Mind**, a **Fut** vagy a **Sikertelen** lehetőséggel.
+3. Járja be a táblázatot a <kbd>↑</kbd>/<kbd>↓</kbd> (vagy <kbd>j</kbd>/<kbd>k</kbd>) billentyűkkel, és a kijelölt futtatás megnyitásához nyomja meg az <kbd>Enter</kbd> billentyűt, vagy kattintson egy sorra.
 
-Minden sor egy jellel mutatja, hogyan indult a futtatás (lejátszás a kézi
-indításhoz; fájljel a kódgráf-figyeléshez; egyébként az automatikus
-eseményindító). Az elemleírás megnevezi az eseményindítót — **Kézi**, **PR
-közzétéve**, **Fájlváltozás** és így tovább —, egy figyelési futtatásnál pedig
-azt is, mely fájlok változtak. Ezután a pipeline neve, egy állapotjelvény, az
-aktív időtartam (vagy egy `queued` futtatás esetén a várólistán elfoglalt hely),
-és hogy mennyi ideje indult el ez a kísérlet. Az aktív időtartamból kimaradnak a
-tétlen leállási és újraindítási hézagok, tehát nem a valós időbeli hosszt adja
-meg.
+Vigye az egeret a sor elején lévő jel fölé, hogy lássa, mi indította el a futtatást. A sorban álló futtatás az időtartam helyett a várólistában elfoglalt helyét mutatja.
 
-Nincs szűrő a befejezett, felfüggesztett vagy megszakított futtatásokra, nincs
-sablononkénti szűrő, nincs időablak, és nincs sablononkénti futtatási előzmény
-nézet sem. Egy sablon futtatásainak összehasonlításához a neve után kell
-átfésülni a várólistát.
+## A futtatás megtekintése
 
-## A futtatás részleteinek elolvasása
+A futtatás oldalának tetején látható a kezdési idő, az aktív időtartam, a lépések előrehaladása („3 / 7 lépés”), az a lépés, amelynél meghiúsult, és az ok, valamint az **Újrapróbálás** és a **Törlés** gomb. Ha a futtatást már újrapróbálták, a mellettük lévő óra gomb felsorolja a kísérleteit; válasszon egyet, hogy a futtatást abban az állapotban lássa, ahogyan az a kísérletben maradt, a **Legutóbbi kísérlet** gombbal pedig visszatérhet.
 
-Egy futtatás oldala két egymásra helyezett részből áll.
+Alatta a gráf mutatja az egyes lépések állapotát és időtartamát, valamint azt, hogy az ügynökei eddig mennyibe kerültek. Válasszon ki egy lépést a panelje megnyitásához:
 
-**A metaadatsáv** tartalmazza a kezdési időt, az aktív időtartamot, a lépések
-haladását („3 / 7 lépés”), a sikertelenség összegzését, amely megnevezi, melyik
-lépés tört el és miért, valamint az **Újrapróbálás** és **Törlés** műveleteket.
-Ha egy futtatást újrapróbáltak, a mellette lévő órás gomb felsorolja a
-kísérleteit, a legutóbbi elöl, mindegyiket azzal, hogyan végződött, mikor
-kezdődött és meddig volt aktív. Válasszon egy korábbi kísérletet, hogy az oldalt
-úgy lássa, ahogy az az adott kísérletben állt: minden lépés megmutatja az ahhoz
-a kísérlethez tartozó futását, egy későbbi kísérlet által először elért lépés nem
-futóként jelenik meg, a költségek pedig el vannak rejtve. A **Legutóbbi kísérlet**
-visszaállítja a futtatást az aktuális állapotába. A kísérletek nyilvántartásának
-bevezetése előtti kísérletek nincsenek listázva.
+- Egy **Hiba** kiemelt doboz, ha sikertelen volt, vagy a **Kihagyva** állapot az indoklással.
+- **Elindítva**, **Befejezve**, **Időtartam**, és újrapróbálás után a **Korábbi kísérletek**.
+- **Bemenet** és **Kimenet**. Egy ügynöklépésnél a **Kimenet** az, amit az ügynök a `submit_output` paranccsal küldött be; bash-lépésnél a szkript stdout kimenete.
+- **Ügynöktevékenység**: egy kártya minden ügynökfuttatáshoz, az állapotával, költségével és élő átiratával az érvelésről, eszközhívásokról és válaszokról.
 
-**A gráfvászon** a sablont rajzolja ki az egyes csomópontok élő állapotával és
-időtartamával. Egy csomópont, amelynek lépése ügynököket indított, megmutatja,
-azok eddig mennyibe kerültek is, és ez az összeg a lépés futása közben változik.
-Egy csomópont kijelölése megnyitja a lépéspaneljét, amely felsorolja egy
-újrapróbált lépés korábbi kísérleteit.
-
-### Futtatás- és lépésállapotok
-
-| Állapot       | Jelentés                                          |
-| ------------- | ------------------------------------------------- |
-| **Függőben**  | Létrehozva, még nem indult el                     |
-| **Várólistán** | Felvéve, de várakozik: a sablon max. párhuzamossági korlátja betelt; még nincsenek lépéssorok |
-| **Fut**       | Végrehajtás alatt                                 |
-| **Felfüggesztve** | Valami külső dologra vár — normális, nem elakadt |
-| **Befejezve** | Sikeresen befejeződött                            |
-| **Sikertelen** | Hibával zárult                                   |
-| **Megszakítva** | Egy felhasználó vagy a rendszer állította le     |
-
-A lépéseknél ugyanezek az állapotok vannak a **Várólistán** nélkül, plusz a
-**Kihagyva** állapot, egy olyan ág esetében, amelyet egy router nem vett
-igénybe (és annak mára elérhetetlen leszármazottai esetében).
-
-A **Felfüggesztve** az az állapot, amelyben egy ügynöklépés az élete nagy részét
-tölti: egy elindított ügynök vagy egy jóváhagyási kapu tartja a lépést, amíg a
-munkája be nem fejeződik. A motor két védőintézkedése az egész futtatást
-buktatja el a folytatás helyett: a 24 óránál tovább felfüggesztett lépés
-(`extras.awaitApproval` — az `orchestration.awaitApproval` törzs — kivétel;
-a `human.gate` nem az), valamint az a nem idempotens lépés, amely éppen menet
-közben volt, amikor a szerver leállt.
-
-Egy **Pursue a goal** lépés a 24 órás tartalék alól is ki van véve: amíg a célja dolgozik, felfüggesztve marad, az oldala pedig a célra hivatkozik. Egy egész futtatás is lehet **Felfüggesztve**, mert az orkesztrációja elérte a költési plafonját; ilyenkor a futtatás oldala megmutatja, mennyit költöttek a plafonból, a futtatás kérőjének pedig a **Plafon emelése** gombot.
-
-## Egy lépés vizsgálata
-
-Jelöljön ki egy csomópontot a vásznon. A lépéspanel sorrendben a következőket
-mutatja:
-
-- Egy **Hiba** kiemelt doboz, ha a lépés sikertelen volt, vagy egy **Kihagyva**
-  kiemelt doboz az indoklással, ha kihagyták.
-- **Elindítva**, **Befejezve** és az időtartam.
-- **Ág** — az ág indexe, párhuzamos ágakhoz.
-- **Beszélgetés megtekintése** — arra a beszélgetésre ugrik, amelyben a lépés
-  futott. A pipeline-beszélgetések rejtve vannak az oldalsávban, így ez az
-  egyetlen mód a belépésre.
-- **Bemenet** és **Kimenet**, összecsukható JSON-ként.
-- **Ügynöktevékenység** — egy csempe a lépés által indított minden
-  ügynökfuttatáshoz, annak állapotával, összegzésével, időtartamával és
-  költségével.
-
-Ügynöklépésnél a **Kimenet** az a strukturált payload, amelyet az ügynök a
-`submit_output` hívással beküldött, nem a prózai szövege. A gondolatmenet az
-**Ügynöktevékenység** alatt és a **Beszélgetés megtekintése** mögötti
-beszélgetésben érhető el.
-
-Bash-lépésnél a **Kimenet** a szkript által 0-s kilépéssel kiírt, levágott
-stdout. A nem nulla kilépés a lépést a stderr végével mint hibaüzenettel
-buktatja el.
+A **Felfüggesztve** állapot normális: ügynöklépés vagy jóváhagyási kapu addig vár, amíg a munkája be nem fejeződik. Ha a lépés 24 óránál tovább van felfüggesztve, a futtatás meghiúsul, kivéve az orchestrációs jóváhagyást vagy a **Pursue a goal** lépést, amely a **Cél megnyitása** gombbal a céljához kapcsolódik. Az orchestrációja költségplafonjánál visszatartott futtatás mutatja, mennyit költött el; az általa képviselt személy megnyomhatja a **Plafon emelése** gombot. Az összes lépésállapotról lásd a [Pipeline-lépések](/hu-HU/kezikonyv/referencia/pipeline-lepesek/) oldalt.
 
 ## Sikertelen futtatás helyreállítása
 
-1. Olvassa el a sikertelenség összegzését a metaadatsávon; az megnevezi a hibás
-   lépést. A lépéspanel **Hiba** kiemelt dobozában van az üzenet.
-2. Ellenőrizze a lépés **Bemenet** mezőjét — a leggyakoribb ok egy hiányzó vagy
-   elgépelt állapotkulcs. A prompt-agent lépés azonnal elbukik, és megnevezi a
-   feloldatlan helyőrzőket; a bash-lépés üres sztringként jeleníti meg őket, és
-   mégis lefut, ami általában egy lépéssel később jelentkezik.
-3. Ügynöklépésnél nyissa meg a **Beszélgetés megtekintése** elemet, és olvassa
-   el, mit tett valójában az ügynök.
-4. Nyomja meg az **Újrapróbálás** gombot a metaadatsávon. A befejezett és
-   kihagyott lépések megtartják a kimeneteiket; minden más törlődik és újra
-   végrehajtódik, a futtatás pedig visszavált futóra. Az időtartam-számláló erre
-   a kísérletre újraindul, az újrapróbált kísérlet pedig továbbra is megjelenik a
-   kísérletek menüjében.
+1. Olvassa el a futtatás oldalán a sikertelenséget, valamint a lépés **Hiba** kiemelt dobozát.
+2. Ellenőrizze a lépés **Bemenet** mezőjét. A leggyakoribb ok egy elgépelt vagy hiányzó állapotkulcs: a prompt-lépés meghiúsul, és megnevezi a feloldatlan helyőrzőket, a bash-lépés pedig üres értékekkel fut tovább.
+3. Ügynöklépésnél olvassa el az **Ügynöktevékenység** részét.
+4. Szükség esetén javítsa ki a pipeline-t, majd nyomja meg az **Újrapróbálás** gombot. A befejezett és a kihagyott lépések megtartják a kimenetüket; a többi újra lefut.
 
-A leggyakrabban ellenőrizendő okok:
+Az **Újrapróbálás** gomb csak meghiúsult vagy megszakított futtatásnál jelenik meg. Gyakori okok:
 
-- **Időtúllépés** — a lépés túllépte az **Időtúllépés (ms)** értéket. Ne feledje,
-  a mező ezredmásodpercben van.
-- **Szkripthiba** — a bash-parancs nem nulla kóddal lépett ki, vagy a `bash`
-  nincs benne a szerverkiszolgáló `PATH`-jában.
-- **Sémavalidáció** — az ügynök `submit_output` payloadja nem felelt meg a lépés
-  kimeneti sémájának.
-- **Feloldatlan helyőrző** — egy `{{key}}`, amelyre egy prompt-agent lépés
-  hivatkozott, feljebb soha nem íródott ki. A hiba minden feloldatlan kulcsot
-  megnevez.
-- **Regisztrálatlan törzs** — az a lépés, amelynek törzskulcsa nincs regisztrálva,
-  figyelmeztet a sablon betöltésekor, majd egyszerűen soha nem hajtódik végre.
+- **Időtúllépés**: a lépés túllépte az **Időtúllépés (ms)** mezőben megadott értéket, amely ezredmásodpercben van.
+- **Szkripthiba**: a bash-parancs nem nulla kóddal lépett ki, vagy a `bash` nincs benne a szerver `PATH`-jában.
+- **Sémavalidáció**: az ügynök kimenete nem felelt meg a lépés **Kimeneti séma (JSON)** mezőjének.
+- **Nincs hely**: egy ügynöklépésnek nem volt tere a munkához; adjon hozzá előtte egy **Open conversation** csomópontot.
 
-:::caution[Az Újrapróbálás csak sikertelen vagy megszakított futtatásnál működik]
-Az **Újrapróbálás** gomb csak akkor jelenik meg, ha a futtatás `failed` vagy
-`cancelled` állapotú. A motor minden más állapotnál azonnal visszatér.
-:::
+## Futtatás leállítása
 
-## Elakadt lépés leállítása
-
-Jelölje ki a futó lépést, és nyomja meg a **Futó leállítása** gombot a lépéspanel
-fejlécében. Ez megöli a lépés folyamatát, sikertelennek jelöli a lépést, és
-ezáltal az egész futtatás sikertelen lesz — minden nyitott testvérág vele együtt
-zárul le.
-
-Ezen a képernyőn nincs futtatás megszakítására szolgáló vezérlő. A
-`pipeline.cancel` létezik RPC-műveletként, és a motor megvalósítja, de a
-pipeline-ok felületén semmi nem hívja meg; az egyetlen elérhető leállítási mód
-egy lépésen a **Futó leállítása**, vagy a futtatáson a **Törlés**.
+Nincs megszakító gomb. Jelölje ki a futó lépést, és a panelében nyomja meg a **Futó leállítása** gombot: a lépés meghiúsul, és vele a futtatás is. A **Törlés** gomb eltávolítja a futtatást.
 
 ## Költség követése
 
-A költség lépésenként jelenik meg, a lépés csomópontján a gráfban és az
-**Ügynöktevékenység** alatti csempéken. Egy lépés költsége az összes kísérletére
-kiterjed. A részletező oldalon nincs futtatási összesítés, és a futtatási
-várólistában sincs költségoszlop, így két futtatás költségének összehasonlításához
-össze kell adni a lépéseiket.
+A gráf minden lépése mutatja a költségét, az újrapróbálásokat is beleértve, és minden **Ügynöktevékenység** kártya megmutatja a futtatás költségét. A futtatások táblázatában nincs költségoszlop.
 
 ## Kapcsolódó útmutatók
 
 - [Pipeline kézi futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-futtatasa/)
-- [Pipeline-sablon létrehozása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/)
+- [Pipeline létrehozása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/)
 - [Költségek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
 - [Pipeline-lépések referenciája](/hu-HU/kezikonyv/referencia/pipeline-lepesek/)
 

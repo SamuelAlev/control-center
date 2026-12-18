@@ -2,7 +2,7 @@
 title: Nutzungsanalysen
 description: Was Control Center bei eingeschalteten Nutzungsanalysen erfasst, wer darüber entscheidet und was nie gesendet wird.
 slug: de-DE/handbuch/referenz/nutzungsanalysen
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center kann **pseudonyme Nutzungsereignisse** an eine [Umami](https://umami.is)-Instanz senden. Nutzungsanalysen sind **ausgeschaltet, bis der Serverbetreiber sie einschaltet**. Die Einstellung gehört zum Server und gilt für jeden damit verbundenen Client: die Desktop-App, die Web-App, das Smartphone und den Server selbst.
@@ -19,7 +19,7 @@ Nutzungsanalysen sind unabhängig von **Absturzberichte teilen**, einer Einstell
 | `DO_NOT_TRACK=1` | Umgebung von `cc_server` | Stoppt die eigene Übermittlung des Servers, egal was der Schalter sagt. Clients richten sich weiterhin nach dem Schalter |
 | Demo-Server | Automatisch | Der öffentliche Demo-Server sendet selbst nichts. Besucher können den Schalter nicht ändern |
 
-Clients lesen die Einstellung vom Server (`telemetry.config`, danach live über `telemetry.watch`). Bis die Antwort eintrifft, warten Ereignisse in einem kleinen Puffer im Arbeitsspeicher. Lautet die Antwort Nein, wird der Puffer verworfen. Wird der Schalter ausgeschaltet, verwirft jeder Client sofort alles, was noch in der Warteschlange liegt, und sendet nichts mehr.
+Bis ein Client die Einstellung vom Server gelesen hat, warten seine Ereignisse in einem kleinen Puffer im Arbeitsspeicher, der verworfen wird, wenn die Antwort Nein lautet. Das Ausschalten des Schalters verwirft alles, was noch in der Warteschlange liegt, und beendet das Senden sofort auf jedem Client.
 
 ## Was nie gesendet wird
 
@@ -91,7 +91,7 @@ Von der Desktop-App, der Web-App und dem Smartphone für Handlungen von Personen
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | Der Fokusmodus geendet hat, vorzeitig oder nach Ablauf seiner Zeit |
 | `dictation_started` |  | Das Diktat im Eingabefeld gestartet wurde |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | Das Diktat geendet hat. Erfasst wird nur die Länge des Transkripts |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | Die App den Server gebeten hat, eine Pipeline auszuführen |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | Die App hat den Server gebeten, eine Pipeline auszuführen |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | Ein fehlgeschlagener Lauf erneut versucht wurde |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | Ein Lauf in der App abgebrochen wurde |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | Ein laufender Schritt zwangsweise beendet wurde |
@@ -128,7 +128,7 @@ Von `cc_server` für Fakten erfasst, die kein einzelner Client genau einmal sieh
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | Ein Agentenlauf beendet wurde |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | Ein Agent angehalten hat, um auf eine Person zu warten |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | Die Aktionsrichtlinie eine Aktion eines Agenten abgelehnt hat |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Ein Pipeline-Lauf geendet hat. `trigger` ist `manual`, der Ereignistyp, der ihn gestartet hat, oder bei einem benannten Trigger nur dessen Art (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Ein Pipeline-Lauf ist beendet. `trigger` ist `manual`, der Ereignistyp, der ihn gestartet hat, oder bei einem benannten Trigger nur dessen Art (`webhook`) |
 | `pull_request_published` | `workspace_id`, `pr_id` | Ein Pull Request aus einem Bereich veröffentlicht wurde |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | Ein von einem Agenten eröffneter Pull Request gemergt wurde |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | Eine Besprechungsaufzeichnung gespeichert wurde |
@@ -153,11 +153,13 @@ Ereignisse werden einzeln an `<host>/api/send` gesendet, aus einer Warteschlange
 
 ## Einen Build auf eine andere Instanz richten
 
-Das Ziel wird beim Build festgelegt:
+Das Ziel wird beim Build festgelegt, mit diesen Build-Defines:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-Der Anbieter-Adapter liegt in `packages/cc_analytics`. Um einen anderen Analysedienst zu unterstützen, fügst du dort einen Adapter hinzu. Trackingplan und Datenschutzregeln bleiben gleich.
+## Siehe auch
+
+- [cc_server CLI](/de-DE/handbuch/referenz/cc-server-cli/#weitere-umgebungsvariablen): `DO_NOT_TRACK` und `CC_ANALYTICS_DEBUG`

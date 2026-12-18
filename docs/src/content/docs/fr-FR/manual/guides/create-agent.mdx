@@ -2,21 +2,13 @@
 title: Créer et configurer un agent
 description: Ajoutez un agent à un espace de travail, attribuez-lui un adaptateur, un modèle, des skills et des autorisations, puis vérifiez qu’il s’exécute.
 slug: fr-FR/manuel/guides/creer-agent
-sourceHash: 58596a19e502ffa5156e2c256d7b456c8bd8d02b
+sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
 ---
 
-Ce guide vous montre comment ajouter un agent à un espace de travail et le
-configurer jusqu’à ce qu’il puisse réellement s’exécuter.
-
-Chaque espace de travail est amorcé avec six agents — un CEO, plus `qa`,
-`architect`, `engineer`, `librarian` et `content-synthesizer` — vous disposez donc en général d’agents
-avant d’en avoir configuré un seul. Les étapes ci-dessous s’appliquent de la même
-façon à un agent amorcé qu’à un nouvel agent.
+Chaque espace de travail est amorcé avec six agents — un CEO, plus `qa`, `architect`, `engineer`, `librarian` et `content-synthesizer` — si bien que vous disposez en général d’agents avant d’avoir configuré quoi que ce soit.
 
 ## Avant de commencer
 
-- Vous êtes à l’intérieur d’un espace de travail. Toute cette surface se trouve
-  sous **Paramètres → Espace de travail → Agents** (`/settings/workspace/agents`).
 - L’agent aura besoin d’un backend. Soit vous connectez un fournisseur pour le
   harnais intégré sous **Paramètres → Serveur → Fournisseurs de modèles**, soit
   vous installez la CLI Claude Code sur la machine qui héberge `cc_server`.
@@ -27,124 +19,44 @@ façon à un agent amorcé qu’à un nouvel agent.
 ## Ajouter l’agent
 
 1. Ouvrez **Paramètres → Espace de travail → Agents**.
-2. Cliquez sur **Nouveau**.
+2. Cliquez sur **Nouveau** à côté du filtre de la liste.
 
-Il n’y a ni boîte de dialogue ni sélecteur de rôle. Un agent nommé « Agent sans
-nom » est créé immédiatement et sélectionné dans le volet de détail à droite.
-
-Vous devriez maintenant voir « Agent sans nom » dans la liste des agents à
-gauche, avec l’onglet **Paramètres** de son volet de détail ouvert et un champ
-**Nom** contenant « Agent sans nom ».
+Un agent nommé **Agent sans nom** est créé et sélectionné, avec l’onglet **Paramètres** de son volet de détail ouvert.
 
 ## Le nommer
 
-- **Nom** — l’identifiant court utilisé dans les mentions @, par exemple
-  `alice`. L’analyse des mentions reconnaît `@` suivi de caractères de mot : un
-  nom contenant un trait d’union, un point ou un espace ne peut donc jamais être
-  mentionné.
-- **Titre** — le libellé lisible par un humain, par exemple « Développeur
-  senior ».
+- **Nom** — l’identifiant court utilisé dans les mentions @, par exemple `alice`. Utilisez un seul mot, ou des tirets bas : une mention s’arrête au trait d’union, au point ou à l’espace, si bien qu’un nom qui en contient un ne peut pas être mentionné.
 - **Prompt système** — des instructions supplémentaires facultatives, injectées
   sous forme de section « Agent instructions » ; elles ne remplacent pas le reste
   du prompt assemblé.
+- **Rapporte à** : un autre agent. Il ne décide pas à qui un chef d’équipe délègue.
 
-Cliquez sur **Enregistrer les modifications** en bas du formulaire. Tous les
-champs de cette page sont enregistrés par ce seul bouton.
+Cliquez sur **Enregistrer les modifications** en bas du formulaire. Pour un agent amorcé, **Rétablir par défaut** à côté remet le titre, la persona, les compétences et la ligne hiérarchique d’origine ; rien n’est écrit tant que vous n’enregistrez pas.
 
 ## Lui attribuer un adaptateur et un modèle
 
-Le menu déroulant **Adaptateur** liste les exécuteurs dont dispose réellement
-l’hôte du serveur. L’adaptateur intégré est toujours détecté (c’est le serveur).
-Claude Code n’apparaît que si sa CLI a été détectée sur cet hôte :
-
-| Adaptateur                | Backend                                                     |
-| ------------------------- | ----------------------------------------------------------- |
-| Control Center (built-in) | La boucle d’agent interne au processus — aucune CLI externe |
-| Claude Code               | `claude -p --output-format stream-json`                     |
-
-Seul l’adaptateur intégré applique les modes, le pilotage, la pause et la
-reprise, les contrats d’achèvement et les sous-agents. Claude Code n’en fournit
-aucun. Cursor, Codex et les autres fournisseurs de modèles se rattachent à
-l’adaptateur intégré, et non à des exécuteurs distincts.
+La liste **Adaptateur** présente les exécuteurs réellement disponibles sur l’hôte du serveur : **Control Center (built-in)** toujours, et **Claude Code** lorsque sa CLI a été détectée sur cet hôte. Les fournisseurs de modèles tels qu’Anthropic, OpenAI ou Cursor se rattachent à l’adaptateur intégré, et non comme exécuteurs distincts.
 
 :::note[Un adaptateur vide signifie la boucle intégrée]
-Un agent dont l’adaptateur n’est pas défini est envoyé vers **Control Center
-(built-in)**, la boucle à l’intérieur du serveur, si bien que rien n’a besoin
-d’être installé sur l’hôte. Sans modèle défini non plus, il demande son modèle
-par défaut à Anthropic : un agent entièrement non configuré ne s’exécute donc que
-si vous avez connecté un compte Anthropic. Les spécialistes amorcés sont
-livrés sans ni l’un ni l’autre ; définissez les deux sur tout agent que vous
-comptez utiliser.
+Sans modèle défini non plus, il demande son modèle par défaut à Anthropic : un agent entièrement non configuré ne s’exécute donc que si vous avez connecté un compte Anthropic. Les spécialistes amorcés sont livrés sans ni l’un ni l’autre ; définissez les deux sur tout agent que vous comptez utiliser.
 :::
 
-Le menu déroulant **Modèle** est piloté par l’adaptateur que vous avez choisi.
-Pour l’adaptateur intégré, la liste provient en direct des fournisseurs que vous
-avez connectés sous **Paramètres → Serveur → Fournisseurs de modèles**, si bien
-qu’un fournisseur sans identifiant enregistré ne contribue aucun modèle.
+Pour l’adaptateur intégré, la liste provient en direct des fournisseurs que vous avez connectés sous **Paramètres → Serveur → Fournisseurs de modèles**, si bien qu’un fournisseur sans identifiant enregistré ne fournit aucun modèle.
 
 ## Ajouter des skills
 
-Le champ **Compétences** est un sélecteur de puces qui porte sur les ensembles de
-skills installés dans cet espace de travail. Cliquez sur une puce pour l’activer
-ou la désactiver ; le glyphe de coche marque celles qui sont sélectionnées. Si
-l’espace de travail n’a aucun skill, le champ affiche « No skills available.
-Create skills in Settings → Skills first. »
+Sous **Compétences**, cliquez sur une puce pour activer ou désactiver une compétence installée dans cet espace de travail.
 
-Vous ne choisissez pas ici les skills propres à un dépôt. Un dépôt qui en fournit
-(dans `.agents/skills/`, `.claude/skills/` ou `.opencode/skills/`) les apporte
-automatiquement à l’agent qui travaille dans ce dépôt, et ils sont échangés
-lorsqu’il passe à un autre — voir [Skills limités au
-dépôt](/fr-FR/manuel/concepts/modele-agent/#skills-limités-au-dépôt).
-
-## Définir la ligne hiérarchique et la persona
-
-- **Rapporte à** — choisissez un autre agent par son nom. Cela construit l’arbre
-  hiérarchique affiché par le bouton **Organigramme** dans l’en-tête de la page.
-  Ce n’est pas la liste des agents dont se sert un chef d’équipe lorsqu’il
-  délègue — celle-ci provient des membres de l’équipe et de leurs skills.
-- **Persona** — du texte libre qui façonne le ton et le comportement, par
-  exemple : « Préfère les solutions simples et lisibles. Écrit des tests pour
-  tout code nouveau. »
+Vous ne choisissez pas ici les compétences propres à un dépôt. Voir [Compétences limitées à un dépôt](/fr-FR/manuel/concepts/modele-agent/#skills-limités-au-dépôt).
 
 ## Ajuster l’exécution
 
-- **Effort de raisonnement** — les options proviennent des niveaux publiés par le
-  modèle sélectionné lui-même : Low / Medium / High, plus Extra High sur les
-  modèles de style OpenAI et Extra High + Max sur ceux de style Claude. Le champ
-  est entièrement masqué lorsque le modèle sélectionné ne déclare aucun niveau de
-  réflexion, et sa valeur par défaut est celle du modèle.
-- **Taille de la fenêtre de contexte** — pré-remplie à partir de la fenêtre de
-  contexte du modèle à chaque changement de modèle, avec des puces en un clic
-  pour la valeur par défaut du modèle, 200k, 500k et 1M. Une valeur que vous
-  saisissez après avoir choisi le modèle l’emporte jusqu’au prochain changement
-  de modèle.
-- **Délai de silence (minutes)** — arrête une exécution après ce délai sans
-  sortie. Laissez le champ vide pour utiliser la valeur par défaut du mode.
+- Sous **Avancé** :
+  - **Délai de silence (minutes)** : arrête une exécution après ce délai sans sortie (de 1 à 240). Laissez le champ vide pour utiliser la valeur par défaut du mode.
 
 ## Accorder des autorisations
 
-Un agent n’a aucun interrupteur d’autorisation qui lui soit propre. Ce qu’il
-peut pousser, ouvrir, fusionner ou atteindre est défini par les règles d’action
-sous **Paramètres → Espace de travail → Autorisations des agents**, où une
-règle peut être limitée à cet agent. Par défaut, un push, une pull request, une
-revue ou une fusion et une écriture dans un outil de suivi vous demandent
-chacun d’abord votre accord, et l’accès réseau est autorisé.
-
-Le jeton GitHub de l’agent est toujours en lecture seule. Un push passe par
-Control Center, qui interroge la règle **Pousser vers un dépôt distant** avant
-de le transmettre. Voir
-[Configurer les politiques de bac à sable](/fr-FR/manuel/guides/politiques-de-bac-a-sable/) pour
-savoir comment chaque règle atteint une exécution.
-
-:::note[Les règles et le bac à sable de l’OS sont des couches distinctes]
-Les règles décident de ce qu’un agent peut faire ; le bac à sable de l’OS borne
-l’endroit où ses processus peuvent lire, écrire et se connecter. `cc_server`
-enveloppe les exécutions d’agents dans le bac à sable de l’hôte lorsqu’il en
-existe un — Windows n’a aucun backend natif, et Linux et WSL2 ont besoin de
-`bwrap` et `socat`. Là où il n’en existe aucun, seules les exécutions du propriétaire du serveur démarrent, à moins que celui-ci n’ait désactivé le bac à sable pour tout le monde. Voir [Bac à sable et
-sécurité](/fr-FR/manuel/concepts/bac-a-sable-et-securite/) pour l’ensemble complet des
-frontières.
-:::
+Un agent n’a aucun interrupteur d’autorisation qui lui soit propre. Ce qu’il peut pousser, ouvrir, fusionner ou atteindre est défini par les règles d’action sous **Paramètres → Espace de travail → Autorisations des agents**, où une règle peut être limitée à cet agent. Voir [Configurer les garde-fous](/fr-FR/manuel/guides/configurer-garde-fous/).
 
 ## Vérifier qu’il s’exécute
 
@@ -154,10 +66,7 @@ frontières.
    machine qui héberge `cc_server`, et non sur celle que vous consultez.
 2. Ouvrez un espace avec l’agent et envoyez-lui un message, ou mentionnez-le avec
    @ dans un espace existant.
-3. Revenez à **Paramètres → Espace de travail → Agents**, sélectionnez l’agent et
-   ouvrez son onglet **Journaux**. Une exécution devrait apparaître avec un badge
-   d’état, une durée, une heure de début et l’adaptateur utilisé. **Vue** ouvre le
-   flux d’événements de cette exécution.
+3. Revenez à **Paramètres → Espace de travail → Agents**, sélectionnez l’agent et ouvrez son onglet **Journaux**. Une exécution devrait apparaître avec un badge d’état, une durée, une heure de début et l’adaptateur utilisé.
 
 Si aucune exécution n’apparaît du tout, suivez [Diagnostiquer un
 agent](/fr-FR/manuel/guides/diagnostiquer-agent/).

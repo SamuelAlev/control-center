@@ -2,196 +2,87 @@
 title: Backup și restaurare
 description: Fă un snapshot al instalării, mută un spațiu de lucru între mașini, restaurează un spațiu de lucru sau toate, și păstrează copii în altă parte.
 slug: ro-RO/manual/ghiduri-practice/backup-si-restaurare
-sourceHash: 160f1a42f37ed2d333a54383ae79c30253943206
+sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
 ---
 
-Acest ghid acoperă cele cinci lucruri pe care oamenii le fac de fapt cu backup-urile:
-să faci unul, să-l colectezi, să muți un spațiu de lucru, să-l pui la loc și să păstrezi
-copii în afara mașinii. Pentru forma exactă a fiecărui artefact și a fiecărei operațiuni,
-vezi [referința pentru backup](/ro-RO/manual/referinta/backup/).
-
-Tot ce este aici se află în **Setări → Server → Întreținere**, sub **Backup și restaurare**.
+Tot ce este aici se află la **Setări → Server → Întreținere**, sub **Backup și restaurare**. Ce conține fiecare artefact, fiecare limită și fiecare refuz sunt în [referința pentru copii de rezervă](/ro-RO/manual/referinta/backup/).
 
 ## Cerințe preliminare
 
-- Un **client complet** — aplicația desktop sau cea web. Un telefon asociat nu poate declanșa nimic din toate acestea, prin design.
-- Pentru a face, lista, descărca sau șterge un **snapshot de instalare**: **proprietarul** instalării.
-- Pentru acțiunile pe spațiu de lucru: **admin** al acelui spațiu de lucru pentru a-l exporta sau pentru a-i lista și descărca backup-urile programate, **proprietar** pentru a-l șterge sau pentru a șterge unul dintre backup-urile sale.
-- Pentru a **restaura** un spațiu de lucru, dintr-un fișier încărcat, dintr-un backup programat sau dintr-un snapshot: [proprietarul serverului](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului), care trebuie să fie și proprietarul acelui spațiu de lucru. O restaurare face ca serverul să adopte un fișier de bază de date drept al său, deci este decizia proprietarului serverului. Ceilalți văd „Doar proprietarul serverului poate restaura copiile de rezervă. Le poți descărca în continuare.” în locul acțiunilor de restaurare.
-- Pentru descărcări și încărcări: un client complet asociat, pe o conexiune directă sau prin releul intermediat. Ambele căi cară octeții fișierului prin același tunel de resurse autentificat și criptat cap la cap; releul nu îi poate citi.
+- Aplicația desktop sau cea web. Un telefon asociat nu poate face nimic din toate acestea.
+- Snapshot-urile de instalare: [proprietarul serverului](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului).
+- Exportarea unui spațiu de lucru și listarea sau descărcarea copiilor sale de rezervă programate: **admin** al acelui spațiu de lucru. Ștergerea uneia dintre copiile sale de rezervă: **proprietar**.
+- Restaurarea unui spațiu de lucru, din orice sursă: proprietarul serverului, care trebuie să fie și proprietarul acelui spațiu de lucru.
 
-:::caution[Snapshot-urile de instalare sunt manuale]
-**Fă backup acum** creează în continuare un snapshot al întregii instalări doar la cerere.
-Pipeline-ul integrat **Workspace backup** poate în schimb să facă o copie de rezervă a
-bazei de date a unui spațiu de lucru o dată pe săptămână și să elimine backup-urile acelui
-spațiu de lucru mai vechi de 30 de zile. Nu copiază `global.db`, alte spații de lucru sau
-fișierele de lângă baza de date. Păstrează copiile din afara mașinii separat.
-::::
-
-::::caution[Backup-urile nu sunt criptate în repaus]
-Transferul criptat se termină la clientul tău și la `cc_server`. Directoarele de
-snapshoturi, exporturile de spații de lucru, fișierele descărcate și bazele de date ale
-serverului nu sunt criptate în repaus de Control Center. Protejează gazda serverului,
-descărcările tale și copiile din afara mașinii cu propria criptare de stocare și propriile
-controale de acces.
-::::
-
-## Ce acoperă un backup
-
-Ambele artefacte sunt **doar baze de date**:
-
-- Un **snapshot de instalare** este un director cu marcă de timp: `manifest.json`, `global.db` și un `<workspaceId>/workspace.db` pentru fiecare spațiu de lucru.
-- Un **export de spațiu de lucru** este acel singur fișier `workspace.db`.
-
-Baza de date a unui spațiu de lucru este întregul spațiu de lucru: conversațiile, jurnalele rulărilor, legăturile cu repository-urile, definițiile de medii și membrii. Nu conține secrete: token-urile webhook ale pipeline-urilor, secretele webhook ale sincronizării de tichete, autentificările la provideri, cheile dispozitivelor și secretele utilizatorilor trăiesc în baza de date globală și în magazinul de secrete al serverului. Este totuși tot ce a spus și a făcut spațiul de lucru, așa că păstrează un backup sau un export descărcat la fel de privat ca spațiul de lucru însuși. Indexul de cod este un fișier separat, alături de baza de date, `code_index.db`. Niciun backup nu îl include; serverul îl reconstruiește.
-
-Niciunul nu include restul directorului de date: `secrets.json` (chei de asociere,
-acreditări de provider, secretele webhook, SSO), `blobs/` al unui spațiu de lucru (imagini lipite în mesaje),
-`skills/`, `agents/`, `chat_credentials/`, audio-ul întâlnirilor înregistrate sau
-imaginile de rig. O parte din asta este de unică folosință, iar o parte nu —
-[tabelul complet este în referință](/ro-RO/manual/referinta/backup/#ce-nu-conține-un-backup),
-iar acoperirea lui este scopul [secțiunii despre copiile din afara mașinii](#copiază-backup-urile-în-afara-mașinii).
+:::caution[Copiile de rezervă conțin doar baze de date, nenecriptate]
+O copie de rezervă nu are `secrets.json` (chei de asociere, autentificări ale providerilor, secrete de webhook, setări SSO) și niciunul dintre fișierele de lângă bazele de date, cum ar fi imaginile lipite. Nimic nu este criptat în repaus. Păstrează copiile descărcate la fel de private ca spațiul de lucru și vezi [Copiază copiile de rezervă în afara mașinii](#copiază-backup-urile-în-afara-mașinii) pentru restul.
+:::
 
 ## Fă un snapshot al întregii instalări
 
-1. Deschide **Setări → Server → Întreținere**, sub **Backup și restaurare**.
-2. La **Snapshot-uri de instalare**, apasă **Fă backup acum**.
-3. Notificarea indică directorul care a fost scris, pe hostul serverului. Noul snapshot apare în fruntea listei.
+1. Sub **Snapshot-uri de instalare**, apasă **Fă backup acum**.
+2. Notificarea indică directorul scris pe gazda serverului, iar noul snapshot apare în fruntea listei.
 
-Serverul rulează în tot acest timp. Fiecare fișier este scris cu `VACUUM INTO`, care este
-consistent față de o bază de date activă, așa că nu există fereastră de mentenanță și nu
-e nevoie să oprești agenții.
+Serverul continuă să ruleze; nu este nevoie să oprești agenții. Snapshot-urile se fac doar când le ceri. Un snapshot listat ca **Neverificat** nu s-a terminat niciodată, este anterior sumelor de control sau a lăsat afară un spațiu de lucru (rândul lui spune atunci **_n_ spații de lucru necaptate**). Fișierele spațiilor lui de lucru pot fi totuși restaurate unul câte unul.
 
-Fiecare rând din listă arată marca de timp, dimensiunea pe disc, câte spații de lucru au fost capturate și dacă snapshot-ul este **Complet** sau **Neverificat**. Fiecare copie este verificată după ce este scrisă, iar manifestul înregistrează dimensiunea și suma de control a acesteia. Neverificat înseamnă că serverul nu poate garanta snapshot-ul: manifestul lipsește sau nu poate fi citit, ori un fișier pe care îl numește lipsește sau are altă dimensiune. Acesta este un backup întrerupt de o cădere sau de un disc plin, ori unul făcut înainte ca snapshot-urile să înregistreze sumele de control. Acestea sunt totuși listate intenționat: un snapshot pe care nu îl vezi este unul despre care crezi că îl ai. Un snapshot neverificat nu poate restaura o instalare întreagă, dar fișierele de spațiu de lucru pe care le conține pot fi încă restaurate unul câte unul.
+## Programează copiile de rezervă ale spațiilor de lucru
 
-Un rând poate spune de asemenea **_n_ spații de lucru necaptate**. Acesta este un spațiu de lucru înregistrat, dar în care nu s-a scris niciodată (nu există încă un fișier), unul a cărui bază de date este deteriorată (o copie deteriorată nu se ia niciodată), sau unul a cărui copiere a eșuat — verifică jurnalul serverului.
-
-Un snapshot sau un backup programat marcat ca **Ultima copie bună** păstrează cea mai recentă copie bună a unui spațiu de lucru a cărui bază de date a fost între timp deteriorată. Curățarea programată nu îl atinge, iar ștergerea lui cere confirmare, până când spațiul de lucru respectiv este restaurat.
-
-## Programează backup-uri de spațiu de lucru și retenția
-
-Deschide **Setări → Spațiu de lucru → Șabloane pipeline** pentru spațiul de lucru și găsește
-**Workspace backup**. Programarea lui activată rulează în fiecare duminică la 03:00 UTC:
-**Back up workspace**, urmat de **Delete backups older than** (30 de zile implicit). Al
-doilea nod rulează doar după ce backup-ul reușește. Poți schimba zilele de retenție la
-nod sau dezactiva programarea. Dacă serverul este offline la ora programată, programarea
-se recuperează o dată când revine, în loc să reia fiecare săptămână ratată.
-
-Backup-urile de spațiu de lucru se află pe server sub
-`backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`. Nodul de retenție
-șterge doar backup-urile vechi pentru acest spațiu de lucru; nu șterge niciodată
-snapshot-uri de instalare sau backup-uri pentru alte spații de lucru. Aceste fișiere sunt
-doar baze de date. Pentru retenție în afara mașinii, descarcă-le sau copiază-le independent.
+Deschide **Setări → Spațiu de lucru → Pipeline-uri** și găsește **Workspace backup**. Rulează în fiecare duminică la 03:00 UTC: **Back up workspace**, apoi **Delete backups older than** (implicit 30 de zile). Poți schimba retenția de pe acel nod sau poți dezactiva programarea. O rulare ratată se recuperează o dată, când serverul revine.
 
 ## Găsește și restaurează un backup programat
 
-**Copii de rezervă programate** se află între **Snapshot-uri de instalare** și
-**Date spațiu de lucru**, cu câte un rând pentru fiecare spațiu de lucru: când a rulat
-ultimul backup, câte au fost păstrate și cât spațiu ocupă. Un spațiu de lucru al cărui
-pipeline nu a produs nimic afișează **Nu există încă copii de rezervă**. Un spațiu de
-lucru al cărui admin nu ești spune acest lucru în rândul său, în loc să-i listeze
-backup-urile.
+**Copii de rezervă programate** are câte un rând pentru fiecare spațiu de lucru. Extinde-l ca să vezi fiecare backup, cel mai nou primul, cu **Restaurează**, **Descarcă**, **Copiază calea** și **Șterge**. Ștergerea îți cere să scrii numele spațiului de lucru.
 
-Extinde un rând pentru a vedea fiecare backup, cele mai noi primele:
-
-- **Restaurează** înlocuiește baza de date actuală a spațiului de lucru cu acest backup. Baza de date înlocuită se păstrează în această listă, sub un nume care se termină în `-pre-restore`, ca să poți reveni. Necesită proprietarul serverului, care trebuie să fie și proprietarul spațiului de lucru.
-- **Descarcă** salvează fișierul pe mașina pe care o folosești. Backup-ul rămâne pe server.
-- **Copiază calea** copiază locația lui de pe server.
-- **Șterge** elimină definitiv acest backup, după ce tastezi numele spațiului de lucru. Necesită **proprietar**.
-
-### Backup-urile unui spațiu de lucru șters
-
-Ștergerea unui spațiu de lucru îi lasă backup-urile programate pe server și, pentru că
-programul lui se oprește odată cu el, se oprește și retenția: backup-urile rămân până
-când cineva le elimină. **Proprietarul** instalării le vede în aceeași listă, marcate
-**Spațiu de lucru șters**, și le poate descărca sau șterge de acolo. Nimeni altcineva nu
-vede acele rânduri.
-
-Nu au **Restaurează**, pentru că nu există un spațiu de lucru în care să fie restaurate.
-Pentru a aduce unul înapoi, descarcă-l, creează un spațiu de lucru (doar proprietarul serverului poate), și încarcă fișierul
-așa cum este descris în
-[Mută un spațiu de lucru într-o altă instalare](#mută-un-spațiu-de-lucru-într-o-altă-instalare).
+Backup-urile unui spațiu de lucru șters rămân până le șterge proprietarul serverului; sunt marcate **Spațiu de lucru șters** și nu au **Restaurează**. Ca să aduci unul înapoi, descarcă-l, creează un spațiu de lucru și încarcă fișierul ca în [Mută un spațiu de lucru într-o altă instalare](#mută-un-spațiu-de-lucru-într-o-altă-instalare).
 
 ## Șterge un snapshot de instalare
 
-La **Snapshot-uri de instalare**, extinde snapshot-ul, inclusiv unul neverificat, și
-folosește **Șterge snapshotul** în secțiunea de pericol. Confirmă-i numele. Întregul
-director al snapshot-ului este eliminat definitiv de pe server; descarcă-l mai întâi dacă
-ai nevoie de o copie. Un pipeline de backup de spațiu de lucru nu șterge niciodată aceste
-snapshot-uri.
+Extinde snapshot-ul de sub **Snapshot-uri de instalare** și folosește **Șterge snapshotul**. Întregul director este șters de pe server; descarcă-l mai întâi dacă ai nevoie de o copie. Un snapshot marcat **Ultima copie bună** conține singura copie bună a unui spațiu de lucru deteriorat, iar ștergerea lui cere confirmare.
 
 ## Colectează o copie pe propria mașină
 
-Căile pe care le arată pagina sunt pe mașina care rulează `cc_server`. Când aceea nu este
-mașina la care stai, folosește butoanele **Descarcă**:
+Căile de pe această pagină sunt pe mașina care rulează `cc_server`. Ca să aduci un fișier pe mașina la care lucrezi, apasă **Descarcă**:
 
-- Lângă fiecare **spațiu de lucru** de la **Date spațiu de lucru** → **Descarcă**, pentru un singur fișier `.db`.
-- Lângă fiecare **snapshot** de la **Snapshot-uri de instalare** → **Descarcă**, pentru întregul snapshot ca `.zip`.
-- Lângă fiecare backup de la **Copii de rezervă programate** → **Descarcă**, pentru fișierul `.db` al acelui backup.
+- lângă un spațiu de lucru de la **Date spațiu de lucru**, pentru un singur fișier `.db`,
+- lângă un snapshot de la **Snapshot-uri de instalare**, pentru un `.zip` al snapshot-ului,
+- lângă un backup programat, pentru fișierul său `.db`.
 
-Pe desktop alegi unde ajunge fișierul, iar notificarea îl indică; pe web ajunge în
-descărcările browserului. În ambele cazuri, toate trei raportează progresul în octeți,
-pentru că aceste payload-uri ajung la gigaocteți.
-
-Descărcările de spațiu de lucru și de snapshot creează o copie proaspătă în momentul în
-care apeși butonul, o transmit în flux și șterg copia serverului după aceea — o descărcare
-nu este „adu fișierul pe care l-a făcut butonul de export mai devreme”. Un backup
-programat este excepția: primești fișierul stocat, iar acesta rămâne pe server.
-
-Dezarhivarea unui snapshot reproduce exact structura snapshot-ului, ceea ce face ca
-restaurarea lui să fie o simplă copiere la loc.
+Pe desktop alegi unde ajunge fișierul; pe web ajunge în descărcările browserului.
 
 ## Mută un spațiu de lucru într-o altă instalare
-
-Un spațiu de lucru este un fișier de bază de date, așa că predarea lui este o operațiune
-pe fișiere.
 
 1. Pe serverul **sursă**, **Setări → Server → Întreținere → Date spațiu de lucru**, extinde spațiul de lucru și apasă **Descarcă**.
 2. Pe serverul **destinație**, creează (sau alege) spațiul de lucru care îl va primi.
 3. Extinde acel spațiu de lucru și, la **Restaurează de pe acest dispozitiv**, apasă **Alege un fișier și încarcă**. Alege `.db`-ul pe care l-ai descărcat.
 
-Pasul 3 este o restaurare, deci are nevoie de proprietarul serverului destinației, care trebuie să fie și proprietarul acelui spațiu de lucru.
-
-Dacă ambele servere sunt aceeași mașină la care stai, **Salvează pe server** plus
-**Salvează pe server** de pe sursă, apoi calea fișierului din **Fișier bază de date a spațiului de lucru** și **Importă** pe destinație fac același lucru fără drumul dus-întors; calea respectivă se rezolvă pe hostul serverului.
+Dacă serverul este mașina la care lucrezi, **Salvează pe server** de pe sursă și **Importă** pe destinație, cu calea fișierului din **Fișier bază de date a spațiului de lucru**, fac același lucru fără drumul dus-întors.
 
 :::caution[Importul înlocuiește tot]
 Importul înlocuiește tot ce conține în prezent spațiul de lucru țintă. Baza de date înlocuită se păstrează sub **Copii de rezervă programate**, cu un nume care se termină în `-pre-restore`; restaureaz-o ca să revii.
 :::
 
-Un fișier dintr-un alt spațiu de lucru sau dintr-o **altă instalare** este acceptat: așa duplici un spațiu de lucru, îl restaurezi sub un id nou sau îl predai altcuiva. Id-urile de utilizator dintr-o altă instalare nu se rezolvă pe aceasta — datele proprii ale spațiului de lucru sunt intacte, dar reverifică apartenența după ce îl adopți.
+După import:
 
-Un fișier restaurat nu poate acorda nimic singur pe acest server. Permisiunile pe care le transporta dincolo de apartenența obișnuită sunt scoase și listate sub **Reținute din copiile restaurate** în partea de sus a paginii: reguli de acțiune care permit agenților să acționeze fără aprobare sau după una, căi pe care o sandbox le poate rula, acces la repository-uri peste simplul citit, roluri peste membru și invitații deschise către aceste roluri. **Acceptă** le acordă din nou; **Respinge** le elimină. Aprobările de a rula o definiție de mediu pe gazdă sunt șterse, așa că aprobă din nou acele definiții. Cine restaurează păstrează sau primește rolul de proprietar.
-
-Token-urile botului de chat, autentificările la provideri și secretele webhook stau în afara bazei de date, deci instalarea primitoare le conectează pe ale sale. Trigger-ele webhook și webhook-urile de sincronizare a tichetelor sosesc fără secretele lor și nu primesc nimic pe alt server până nu le salvezi din nou acolo, ceea ce dă fiecărui trigger un URL nou.
+- Verifică **Reținute din copiile restaurate** din partea de sus a paginii. Un fișier restaurat nu poate acorda singur nimic pe acest server: **Acceptă** acordă din nou o permisiune reținută, iar **Închide** o elimină.
+- Aprobă din nou definițiile de mediu care rulează pe host.
+- Verifică din nou apartenența: id-urile de utilizator din altă instalare nu se rezolvă aici.
+- Conectează din nou botii și furnizorii de chat și salvează din nou fiecare trigger webhook și fiecare conexiune de sincronizare a tichetelor. Fiecare primește un URL nou, pe care trebuie să-l dai expeditorului.
 
 ## Restaurează un spațiu de lucru dintr-un snapshot
-
-Ai nevoie să fii proprietarul serverului și proprietarul spațiului de lucru.
 
 1. La **Snapshot-uri de instalare**, extinde snapshot-ul dorit.
 2. Găsește rândul spațiului de lucru și apasă **Restaurează**.
 3. Confirmă. Tot ce a făcut acel spațiu de lucru de la crearea snapshot-ului este pierdut.
 
-Aceasta este aceeași operațiune ca un import, îndreptată spre copia din snapshot a
-fișierului acelui spațiu de lucru — în mod deliberat, ca să nu existe un al doilea
-mecanism care ar putea trata diferit același fișier. Copia este mai întâi verificată după suma de control înregistrată de snapshot.
-
-Un rând poate spune **Nu mai e pe acest server**, cu **Restaurează** dezactivat:
-snapshot-ul conține un spațiu de lucru pe care această instalare nu îl mai are. Readu-l
-manual — creează un spațiu de lucru (doar proprietarul serverului poate), apoi, la **Date spațiu de lucru**, introdu în el, în câmpul **Fișier bază de date a spațiului de lucru**, calea
-`<snapshot path>/<old workspace id>/workspace.db` și apasă **Importă**. Snapshot-ul extins își arată propria
-**Cale pe server** într-un câmp de copiere, iar titlul rândului este id-ul vechiului
-spațiu de lucru, așa că ai ambele jumătăți ale acelei căi în față.
+Un rând care spune **Nu mai e pe acest server** are **Restaurează** dezactivat. Creează un spațiu de lucru, apoi, la **Date spațiu de lucru**, introdu `<snapshot path>/<old workspace id>/workspace.db` în câmpul **Fișier bază de date a spațiului de lucru** și apasă **Importă**. Snapshot-ul extins arată **Cale pe server**, iar titlul rândului este id-ul vechiului spațiu de lucru.
 
 ## Restaurarea unui spațiu de lucru deteriorat
 
-Un spațiu de lucru a cărui bază de date nu trece verificarea de integritate devine doar pentru citire: totul rămâne citibil, iar fiecare modificare este refuzată. Membrii văd **Acest spațiu de lucru este doar pentru citire** în partea de sus a spațiului de lucru, proprietarul serverului îl vede sub **Necesită atenția ta** pe această pagină, iar cel mai recent backup care conține o copie bună este păstrat ca **Ultima copie bună**. Restaurează spațiul de lucru din acea copie, așa cum este descris mai sus, ca să permită din nou modificări. Baza de date deteriorată este păstrată ca backup `-pre-restore`.
+Un spațiu de lucru a cărui bază de date nu trece verificarea de integritate devine doar pentru citire, iar membrii văd **Acest spațiu de lucru este doar pentru citire**. Proprietarul serverului îl vede sub **Necesită atenția ta** pe această pagină. Restaurează spațiul de lucru din backup-ul marcat **Ultima copie bună**, așa cum am arătat mai sus, ca să îl faci din nou modificabil.
 
 ## Restaurează o instalare întreagă
 
-Nu există niciun buton pentru asta și nici nu ar trebui să existe: înlocuiește bazele de
-date pe care serverul care rulează le ține deschise.
+Nu există niciun buton pentru asta: înlocuiește bazele de date pe care serverul care rulează le ține deschise.
 
 1. **Oprește `cc_server`.** Dacă rulezi aplicația desktop cu serverul ei încorporat, închide aplicația.
 2. Copiază conținutul snapshot-ului peste directorul de date. Structura snapshot-ului o oglindește pe cea activă, așa că este o simplă copiere:
@@ -212,23 +103,15 @@ date pe care serverul care rulează le ține deschise.
 3. Șterge orice fișiere `-wal` și `-shm` care stau lângă bazele de date pe care le-ai înlocuit. Aparțin fișierelor vechi, iar unul rămas în urmă alături de o bază de date restaurată este un risc de corupere.
 4. Pornește din nou serverul.
 
-Snapshot-ul nu conține `secrets.json`, așa că o instalare restaurată pe un host **nou**
-își păstrează datele, dar nu și acreditările: dispozitivele asociate, token-urile de
-provider și setările SSO trebuie re-stabilite sau restaurate din locul unde ai păstrat
-acel fișier. Restaurarea pe același host, unde `secrets.json` nu s-a pierdut niciodată,
-păstrează totul.
+Pe un host **nou**, restaurează și `secrets.json` de unde l-ai păstrat; fără el, asocierile dispozitivelor, autentificările la furnizori și setările SSO trebuie configurate din nou.
 
 ## Copiază backup-urile în afara mașinii
 
-Un snapshot aflat pe același disc ca baza de date pe care a copiat-o te protejează de un
-import prost, nu de disc. Nimic din Control Center nu trimite o copie nicăieri, așa că
-această parte îți revine.
+Un snapshot de pe același disc cu baza de date te protejează de un import prost, nu de un defect al discului. Nimic din Control Center nu trimite o copie în altă parte.
 
 ### Sincronizează snapshot-urile
 
-Snapshot-urile sunt imuabile după ce au fost scrise și sunt denumite după marca de timp,
-așa că orice instrument de sincronizare le gestionează bine. Exclude `transfer/`, care
-este un atelier pentru descărcările și încărcările în curs:
+Snapshot-urile nu se modifică după ce sunt scrise, așa că orice instrument de sincronizare le gestionează bine. Exclude `transfer/`, un atelier pentru descărcările și încărcările în curs:
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
@@ -249,19 +132,12 @@ restic backup --exclude 'transfer' "$DATA_DIR/backups"
 păstreze snapshot-urile mai mult decât hostul.
 
 :::danger[Nu sincroniza niciodată direct bazele de date active]
-Nu îndrepta rsync, `aws s3 sync` sau un agent de backup la nivel de fișier spre `global.db`
-sau `<workspaceId>/workspace.db` în timp ce serverul rulează. O bază de date SQLite
-activă are un fișier secundar `-wal`, iar o copiere fișier cu fișier le surprinde pe cele
-două în momente diferite — rezultatul este un fișier care deseori se deschide și în care
-lipsesc în tăcere scrierile recente sau care nu se deschide deloc. Copiază
-**snapshot-ul**, care a fost scris într-o tranzacție de citire, sau fă unul cu
-`VACUUM INTO`, ca mai jos.
+Nu îndrepta rsync, `aws s3 sync` sau un agent de backup la nivel de fișier spre `global.db` sau `<workspaceId>/workspace.db` cât timp serverul rulează: copia poate pierde în tăcere scrieri recente sau nu se poate deschide deloc. Copiază un **snapshot** sau fă unul cu `VACUUM INTO`, așa cum e descris mai jos.
 :::
 
 ### Include ce lasă pe dinafară un snapshot
 
-Ca să poți reconstrui instalarea, nu doar datele ei, copiază-le și pe acestea. Sunt
-fișiere obișnuite, sigure de copiat în timp ce serverul rulează:
+Ca să poți reconstrui instalarea, nu doar datele ei, copiază și acestea. Sunt fișiere obișnuite, sigure de copiat cât timp serverul rulează:
 
 ```bash
 rsync -a \
@@ -276,22 +152,11 @@ rsync -a --relative \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-`secrets.json` are modul `0600` și conține fiecare cheie de asociere, acreditare de
-provider și setare SSO din instalare. Oriunde ajunge trebuie să fie cel puțin la fel de
-protejat ca hostul serverului — criptat în repaus și nu un bucket pe care îl poate citi
-oricine altcineva.
-
-Omite `spaces/` (worktree-uri copy-on-write, reprovisionate din repo-urile tale),
-`pr_clones/` (un cache), `models/` (descărcate din nou), `media_cache/` și `rigs/` (stare
-de mașină și voluminoase). Audio-ul întâlnirilor înregistrate din `meetings/` merită
-inclus dacă păstrezi întâlniri.
+`secrets.json` conține fiecare cheie de asociere, acreditare de furnizor și setare SSO din instalare. Păstreaz-o cel puțin la fel de protejată ca hostul serverului. Adaugă `meetings/` dacă păstrezi înregistrările întâlnirilor.
 
 ### Programează un snapshot al întregii instalări în afara aplicației
 
-Pipeline-ul integrat face backup doar pentru un singur spațiu de lucru. Pentru un snapshot
-**al întregii instalări** nesupravegheat, nu există subcomandă CLI, iar RPC-ul de snapshot
-necesită un client complet asociat care este proprietarul instalării. Un timer de pe host
-poate folosi `VACUUM INTO` pe bazele de date active:
+Nu există nicio comandă CLI pentru un snapshot. Un timer de pe host poate folosi `VACUUM INTO` pe bazele de date active:
 
 ```bash
 #!/usr/bin/env bash
@@ -310,19 +175,11 @@ for db in "$DATA_DIR"/*/workspace.db; do
 done
 ```
 
-Rulează-l ca același utilizator care deține directorul de date, din cron sau dintr-un timer
-systemd, și sincronizează `DEST` în afara hostului după aceea. `VACUUM INTO` necesită
-SQLite 3.27 sau mai nou.
-
-Scrie-l **în afara** `<dataDir>/backups/`. Un director făcut manual acolo nu are
-`manifest.json`, așa că aplicația l-ar lista ca pe un snapshot neverificat, iar lista ar
-înceta să mai fie o evidență onestă a ceea ce a produs serverul însuși.
+Rulează-l ca utilizatorul care deține directorul de date, din cron sau dintr-un timer systemd, și sincronizează `DEST` în afara hostului după aceea. `VACUUM INTO` necesită SQLite 3.27 sau mai nou. Scrie-l **în afara** `<dataDir>/backups/`, altfel aplicația îl listează ca snapshot neverificat.
 
 ### Curăță snapshot-urile vechi ale întregii instalări
 
-Poți șterge snapshot-uri de instalare individuale din aplicație. Pentru o politică de
-retenție pe host, ține directorul de backup al spațiilor de lucru separat de
-snapshot-urile de instalare:
+Pentru o politică de retenție pe host, sari peste directoarele care nu sunt snapshot-uri de instalare:
 
 ```bash
 find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
@@ -330,52 +187,36 @@ find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
   -mtime +30 -exec rm -rf {} +
 ```
 
-Verifică rezultatul unei rulări cu `-print` înainte de a adăuga `-exec`. Păstrează mai
-mult de unul: defecțiunea de care te protejezi este adesea „și ultimul backup are
-problema”.
+Verifică rezultatul unei rulări cu `-print` înainte de a adăuga `-exec`. Păstrează mai multe: ultimul backup are adesea și el problema.
 
 ## Verifică dacă un backup este bun
 
-Un backup pe care nu l-a restaurat nimeni este o ipoteză.
-
-Verificare ieftină — fișierul se deschide și paginile lui sunt intacte:
+Verificare rapidă: fișierul se deschide și paginile lui sunt intacte:
 
 ```bash
 sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
 ```
 
-Verificarea reală — adoptă-l. Creează un spațiu de lucru de probă pe o instalare care nu
-este de producție, importă în el un fișier de spațiu de lucru și uită-te dacă spațiile,
-tichetele și mesajele pe care le aștepți sunt acolo. Aceasta exercită aceeași cale pe care
-o parcurge o restaurare reală, inclusiv reconstruirea FTS, și este singura verificare care
-îți spune că backup-ul este restaurabil, nu doar citibil.
-
-Fă asta o dată când configurezi backup-urile și din nou ori de câte ori schimbi locul unde
-sunt stocate.
+Verificare reală: pe o instalare care nu este de producție, importă un fișier de spațiu de lucru într-un spațiu de lucru de probă și caută spațiile, tichetele și mesajele pe care le aștepți. Fă asta când configurezi backup-urile și ori de câte ori schimbi unde sunt stocate.
 
 ## Depanare
 
 | Simptom                                                                  | Cauză și soluție                                                                                                            |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Descărcarea sau încărcarea eșuează după o schimbare de conexiune | Reîncearcă pe conexiunea asociată activă. Atât conexiunea directă, cât și cea prin releu acceptă transfer de fișiere criptat; niciuna nu expune o variantă de rezervă HTTP în clar |
-| „Serverul a refuzat. Descărcarea unui spațiu de lucru necesită rolul de admin al spațiului de lucru. Restaurarea unuia necesită proprietarul serverului, care trebuie să fie și proprietarul acelui spațiu de lucru. Un snapshot întreg necesită proprietarul serverului.” | Rol. Crearea, listarea sau descărcarea unui snapshot de instalare necesită proprietarul serverului. Descărcarea unui spațiu de lucru necesită admin; restaurarea unuia necesită proprietarul serverului, care trebuie să fie și proprietarul spațiului de lucru |
-| „Transferul de fișiere nu este configurat încă pentru această conexiune. Reconectează-te la server ca să descarci sau să încarci un backup.” | Această conexiune la server nu are o cale pentru transferul de fișiere, deci **Descarcă** și încărcarea sunt dezactivate. Reconectează-te la server, apoi încearcă din nou |
-| „Doar proprietarul serverului poate restaura copiile de rezervă. Le poți descărca în continuare.” | Restaurarea înlocuiește baza de date a unui spațiu de lucru pe hostul serverului, deci doar proprietarul serverului restaurează. Descarcă backup-ul și cere-i lui |
-| „Acest server nu are o suprafață de backup.”                              | Hostul nu are conectat niciun port de backup — un server demo. Operațiunile lipsesc, în loc să fie refuzate                          |
+| „Serverul a refuzat. Descărcarea unui spațiu de lucru necesită rolul de admin al spațiului de lucru. Restaurarea unuia necesită proprietarul serverului, care trebuie să fie și proprietarul acelui spațiu de lucru. Un snapshot întreg necesită proprietarul serverului.” | Rolul tău nu este suficient; vezi [Cerințe prealabile](#cerințe-preliminare) |
+| „Transferul de fișiere nu este configurat încă pentru această conexiune. Reconectează-te la server ca să descarci sau să încarci un backup.” | Reconectează-te la server, apoi încearcă din nou |
+| „Doar proprietarul serverului poate restaura copiile de rezervă. Le poți descărca în continuare.” | Descarcă backup-ul și cere proprietarului serverului să îl restaureze |
+| „Acest server nu are o suprafață de backup.” | Un server demo: backup-urile nu sunt disponibile |
 | „Fișierul e mai mare decât acceptă serverul.”                            | Încărcările sunt limitate la 8 GiB. Pune fișierul pe hostul serverului și introdu calea lui în **Fișier bază de date a spațiului de lucru**           |
-| Restaurarea este refuzată și nu se înlocuiește nimic | Fișierul nu a trecut o verificare, iar mesajul arată care: nu este o bază de date de spațiu de lucru, este deteriorat, diferă de suma de control înregistrată de snapshot-ul lui, l-a scris o versiune mai nouă a serverului, sau webhook-urile ori invitațiile lui aparțin deja altui spațiu de lucru de pe acest server. Folosește o altă copie sau actualizează mai întâi serverul |
-| Un snapshot este listat ca **Neverificat** | Nu s-a terminat niciodată, sau a fost făcut înainte ca snapshot-urile să înregistreze sumele de control. Fă unul nou; între timp, restaurează din el fișierele individuale de spațiu de lucru |
-| Un snapshot spune că nu au fost capturate spații de lucru                | În acele spații de lucru nu s-a scris niciodată, sunt deteriorate sau copierea lor a eșuat. Verifică jurnalul serverului                                  |
-| Un spațiu de lucru afișează **Acest spațiu de lucru este doar pentru citire** | Baza lui de date nu a trecut o verificare de integritate. Nimic din ea nu poate fi modificat până când proprietarul serverului nu o restaurează dintr-un backup |
-| Webhook-urile încetează să mai sosească după ce un spațiu de lucru trece pe alt server | Secretele webhook nu călătoresc odată cu baza de date. Salvează din nou fiecare trigger webhook și fiecare conexiune de sincronizare a tichetelor pe noul server, apoi trimite expeditorului noul URL |
+| Restaurarea este refuzată și nimic nu este înlocuit | Mesajul spune ce verificare a eșuat ([toate verificările](/ro-RO/manual/referinta/backup/#validarea-workspaceimport)). Folosește altă copie sau actualizează întâi serverul |
+| Webhook-urile încetează să mai sosească după ce un spațiu de lucru trece pe alt server | Salvează din nou fiecare trigger webhook și fiecare conexiune de sincronizare a tichetelor pe noul server, apoi trimite expeditorului noul URL |
 | O instalare restaurată nu are acreditări de forge sau SSO                | `secrets.json` nu este într-un snapshot. Restaurează-l de unde l-ai păstrat sau reconectează providerii                     |
-| Unui spațiu de lucru restaurat îi lipsesc imaginile lipite               | Blob-urile stau lângă baza de date, nu în ea. Copiază și `<workspaceId>/blobs/`                                     |
+| Unui spațiu de lucru restaurat îi lipsesc imaginile lipite | Copiază și `<workspaceId>/blobs/` |
 
 ## Ghiduri conexe
 
 - [Rulează un server headless](/ro-RO/manual/ghiduri-practice/ruleaza-server-headless/): de unde vine directorul de date
 - [Conectează-te la un server remote](/ro-RO/manual/ghiduri-practice/conectare-la-server-remote/): conexiuni directe versus prin releu
-- [Asociază un dispozitiv](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/): acreditarea dispozitivului asociat folosită de transferul criptat și de cererile sale de resurse semnate
 
 ## Concepte și referință conexe
 

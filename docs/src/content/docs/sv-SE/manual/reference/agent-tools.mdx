@@ -1,47 +1,61 @@
 ---
 title: Inbyggda agentverktyg
-description: Verktygsytan den inbyggda harnessen ger en agent – språkserver, strukturell sökning, felsökare, kernlar och workerstyrning – med varje operation och dess argument.
+description: Verktygen som den inbyggda harnessen ger en agent själv (filer, skal, webb, språkserver, strukturell sökning, felsökare, kernlar, skript, frågor och workerstyrning) med varje operation och dess argument.
 slug: sv-SE/handbok/referens/agentverktyg
-sourceHash: e99183fd4b257a60f94444101e1d39a7d6c77249
+sourceHash: b3cc1cf5d6f4329332b3bf539b36e3422edde156
 ---
 
-De här är de **serverbundna** verktyg som den inbyggda agentköraren registrerar direkt – språkserver, strukturell sökning, felsökare, kernlar, kodlägesskript, frågor och workerstyrning – till skillnad från de [MCP-verktyg](/sv-SE/handbok/referens/mcp-verktyg/) den bryggar in och de generiska fil-, sök- och shellverktygen från harnessens körare. De finns inte i MCP-registret: en extern MCP-klient ser dem inte, eftersom var och en är bunden till en levande resurs på serversidan – en språkserverprocess, en felsökningsadapter, en tolk – som hör till en enda körning.
+Det här är verktygen som den inbyggda agentköraren registrerar själv, i motsats till [MCP-verktygen](/sv-SE/handbok/referens/mcp-verktyg/) som den bryggar in. De finns inte i MCP-registret: en extern MCP-klient ser dem inte, eftersom var och en är bunden till en körnings filer, processer och kontext.
 
-Varje verktyg här registreras bara när dess underliggande resurs är inkopplad för körningen – en språkserver- eller felsökningsövervakare, en tree-sitter-parser, en kernelfabrik, en frågeport, en vibe-trupp. Detekteringen av en språkserver eller felsökningsadapter för *den här utcheckningen* är en separat, senare kontroll (`status` / `adapters`): de verktygen ligger kvar på ytan så att agenten kan fråga varför inget går att använda, i stället för att gissa.
+Ett verktyg som behöver en underliggande resurs (en språkserver, en tree-sitter-parser, en felsökningsadapter, en kernel, en frågekanal eller en vibe-trupp) registreras bara när körningen har den. Om en språkserver eller felsökningsadapter passar *den här utcheckningen* kontrolleras senare, vid anropstillfället (`status` / `adapters`), så att agenten kan fråga varför inget går att använda i stället för att gissa.
 
-## Godkännandenivåer
+## Alla verktyg
 
-Varje verktyg deklarerar en nivå, och nivån avgör **vilka ytor som ser det** – inte bara om det frågar först. Planläget och skrivskyddade subagenter begränsas till `read`, så ett verktyg på `write`- eller `exec`-nivån saknas helt i deras schema.
+Nivån avgör **vilka ytor som ser ett verktyg**, inte bara om det begär bekräftelse. Skrivskyddade lägen tar bort `exec`-verktyg, tar bort `write`, `edit` och `apply_patch` med namn och släpper bara in ett annat `write`-verktyg när lägets tillåtelselista nämner det.
 
-| Nivå    | Innebörd                               | Verktyg här                                        |
-| ------- | -------------------------------------- | -------------------------------------------------- |
-| `read`  | Inga sidoeffekter                      | `lsp`, `ast_grep`, `ask_user`, `repl`, de fem `vibe_*` |
-| `write` | Ändrar filer                           | `lsp_rename`, `ast_edit`, `resolve`                |
-| `exec`  | Startar eller styr en process          | `debug`, `eval`                                    |
+När servern kan köra skript anropar en körning sina direkta verktyg med namn och når resten från ett [`repl`](#repl--kör-ett-skript-som-anropar-dina-verktyg)-skript; ett verktyg som ett skript får anropa läses in vid första användning. Utan `repl` läses allt utanför den direkta uppsättningen in vid första användning. Se [Verktygskontext och promptcache](/sv-SE/handbok/koncept/verktygskontext/) för varför.
 
-## Direkt, bara från skript eller läses in vid första användning
+| Verktyg | Nivå | Argument | Med `repl` |
+| ---- | ---- | --------- | ----------- |
+| `read` | `read` | `path`, `offset`, `limit`, `sel` (ett radintervall, till exempel `50-200`) | Direkt |
+| `write` | `write` | `path`, `content` | Direkt |
+| `edit` | `write` | `path`, `old_text`, `new_text`, `replace_all`, eller en batch i `edits`; allt eller inget | Direkt |
+| `apply_patch` | `write` | `edits[]`: `path`, `file_hash` (från `read`-huvudet), `start_line`, `end_line`, `replacement` | Endast skript |
+| `search` | `read` | `pattern` (reguljärt uttryck), `path`, `glob` | Direkt |
+| `find` | `read` | `pattern` (glob), `path`; nyaste först | Direkt |
+| `search_files` | `read` | `query` (suddig filnamnsmatchning), `limit` | Endast skript |
+| `bash` | `exec` | `command`, `timeout`, `cwd`, och [i bakgrunden](#bash-i-bakgrunden) `run_in_background`, `timeout_seconds`, `notify` | Direkt |
+| `bash_output`, `bash_kill` | `exec` | `handle` | Endast skript |
+| `read_output` | `read` | `handle`, `offset`, `limit`: läser en verktygsutdata som är för stor för att visas helt | Direkt |
+| `web_fetch` | `exec` | `url`; följer körningens nätverkspolicy | Endast skript |
+| `web_search` | `exec` | `query`; följer körningens nätverkspolicy | Endast skript |
+| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort`: startar en subagent | Direkt |
+| `checkpoint` | `read` | `label`: markerar konversationen så att `rewind` kan återgå till den | Första användning |
+| `rewind` | `read` | `checkpoint`: tar bort turerna sedan den och behåller en sammanfattning | Första användning |
+| [`compact`](#compact--frigör-utrymme-i-kontextfönstret) | `read` | `focus` | Första användning |
+| `search_tools` | `read` | `query`, `limit`: hittar verktyg och läser in träffarna | Direkt, när något läses in vid första användning |
+| [`repl`](#repl--kör-ett-skript-som-anropar-dina-verktyg) | `read` | `code`, `description`, `timeout_ms`, `max_output_tokens` | Direkt (saknas utan skript) |
+| [`ask_user`](#ask_user--ställ-en-fråga-till-människan) | `read` | `question`, `context`, `options[]`, `allow_free_text`, `multi_select` | Direkt |
+| [`lsp`](#lsp--språkserverfrågor) | `read` | `action`, `file`, `line`, `symbol`, `query` | Endast skript |
+| [`lsp_rename`](#lsp_rename--namnbyte-i-hela-projektet) | `write` | `file`, `line`, `symbol`, `new_name` | Endast skript |
+| [`ast_grep`](#ast_grep--strukturell-sökning) | `read` | `pattern`, `path`, `language`, `max_results` | Endast skript |
+| [`ast_edit`](#ast_edit--strukturell-omskrivning-mellanlagrad) | `write` | `pattern`, `rewrite`, `path`, `language` | Endast skript |
+| [`resolve`](#resolve--committa-eller-kasta-en-mellanlagrad-ändring) | `write` | `edit_id`, `action` | Endast skript |
+| [`debug`](#debug--styr-en-felsökare) | `exec` | `op` och dess argument | Endast skript |
+| [`eval`](#eval--persistenta-tolkar) | `exec` | `code`, `description`, `language`, `reset` | Första användning |
+| [`vibe_*`](#vibe_--styra-bakgrundsworkers) | `read` | Se nedan | Direkt, endast i vibe-läge |
 
-När servern kan köra skript anropar en körning några få verktyg direkt och når resten från ett [`repl`](#repl--kör-ett-skript-som-anropar-dina-verktyg)-skript; se [Kodläge](/sv-SE/handbok/koncept/kodlage/#vilka-verktyg-agenten-anropar-direkt) för hela regeln. För verktygen på den här sidan:
-
-| Verktyg | Med `repl` | Utan `repl` |
-| ---- | ----------- | -------------- |
-| `repl` | Direkt | Finns inte |
-| `ask_user` | Direkt | Direkt |
-| `lsp`, `lsp_rename`, `ast_grep`, `ast_edit`, `resolve`, `debug` | Bara från ett skript | Läses in vid första användning |
-| `eval` | Läses in vid första användning (ett skript kan inte anropa det) | Läses in vid första användning |
-| `vibe_*` | Direkt i vibe-läge, aldrig från ett skript | Direkt i vibe-läge |
-
-Ett verktyg märkt ”Bara från ett skript” läses i stället in vid första användning när servern inte kan köra körningens skript ([När skript inte kan köras](/sv-SE/handbok/koncept/kodlage/#när-skript-inte-kan-köras)).
+Verktygen i en konversations läge läggs till i den direkta uppsättningen; [MCP-verktyg](/sv-SE/handbok/referens/mcp-verktyg/#direkt-enbart-i-skript-eller-inläst-vid-första-användning) listar dem. Ett verktyg markerat ”Endast skript” läses i stället in vid första användning när servern inte kan köra körningens skript ([När skript inte kan köras](/sv-SE/handbok/koncept/kodlage/#när-skript-inte-kan-köras)). Webbverktygen och `bash` följer körningens nätverkspolicy: ett nekat nätverk gör att de saknas.
 
 ---
 
 ## `lsp` — språkserverfrågor
 
-Registreras när körningen har en språkserverövervakare och en arbetskatalog. Huruvida en server faktiskt kan svara upptäcks vid anropstillfället, som en **skärning**: en rotmarkör måste finnas *och* serverns binärfil måste gå att slå upp. Bara en av dem betyder att ingen server startar – det säger `status` – i stället för en tyst gissning.
+Huruvida en server kan svara kontrolleras vid anropstillfället: en rotmarkör måste finnas *och* serverns binärfil måste gå att slå upp. Bara en av dem betyder att ingen server startar, och `status` säger det.
 
 Servrarna kommer bara från den inbyggda tabellen; en `lsp.json` i arkivet läses inte. I en sandlådad körning får varje körning en egen språkserversession, så servrarna startar på nytt med varje körning. Projektlokala binärfiler (`node_modules/.bin`) används bara när körningen är sandlådad, och projektroten löses aldrig upp utanför körningens arbetskatalog.
 
-Positioner anges med `line` plus en delsträng i `symbol`, aldrig med kolumn. En modell som ombeds ange en kolumn gissar, och en felaktig gissning pekar ut en annan symbol på samma rad – ett svar som ser rätt ut men handlar om något annat. Att utelämna `symbol` i en navigeringsåtgärd är ett fel, inte en gissning på första kolumnen.
+Positioner anges med `line` plus en `symbol`-delsträng, aldrig med kolumn. Att utelämna `symbol` på en navigeringsåtgärd är ett fel.
 
 | Åtgärd            | Argument                         | Returnerar                                 |
 | ----------------- | -------------------------------- | ------------------------------------------ |
@@ -58,16 +72,14 @@ Positioner anges med `line` plus en delsträng i `symbol`, aldrig med kolumn. En
 
 ### Diagnostik vid skrivning
 
-Vinsten är inte verktyget. `write`, `edit` och `apply_patch` är **omslutna**: efter skrivningen synkas och sparas filen genom språkservern, och bara **nyintroducerad** diagnostik vävs in i verktygets resultat. En agent får veta att den bröt bygget i samma stund som den bröt det, utan att behöva komma ihåg att fråga.
-
-Diagnostik som redan har rapporterats dämpas av en liggare per körning, nycklad på allvarlighetsgrad, kod och meddelande – positionen medvetet utesluten, så en diagnostik som bara flyttade ned fyra rader rapporteras inte om som ny.
+När körningen har en språkserver synkroniserar `write`, `edit` och `apply_patch` filen genom den och lägger bara till **nyintroducerade** diagnostiker i sitt resultat. En diagnostik som bara har flyttats rapporteras inte igen.
 
 ## `lsp_rename` — namnbyte i hela projektet
 
-Ett separat verktyg på `write`-nivån, av exakt en anledning: nivån avgör synligheten. Att lägga in namnbyte i `lsp` skulle antingen ge en skrivskyddad utforskare förmågan att skriva om repot, eller sätta varje `hover` bakom en godkännandeförfrågan.
+Ett separat verktyg på nivån `write`, så att skrivskyddade ytor behåller `lsp` utan att få en omskrivning av hela förrådet.
 
-| Argument   | Innebörd                               |
-| ---------- | -------------------------------------- |
+| Argument          | Innebörd                                |
+| -------- | ------------------------------------------ |
 | `file`     | Var symbolen finns                     |
 | `line`     | 1-indexerad rad                        |
 | `symbol`   | Delsträng som identifierar den på raden |
@@ -77,9 +89,7 @@ Ett separat verktyg på `write`-nivån, av exakt en anledning: nivån avgör syn
 
 ## `ast_grep` — strukturell sökning
 
-Hittar kod efter **form** i stället för efter text. `$NAME` matchar vilken nod som helst, `$$$NAME` matchar en följd av syskon, och `$_` är ett jokertecken som inte binder något.
-
-Egenskapen som gör det till en matchare i stället för ett regex med extra steg: en metavariabel som upprepas i ett mönster måste fånga samma text.
+Hittar kod efter **form** i stället för efter text. `$NAME` matchar vilken nod som helst, `$$$NAME` matchar en följd av syskon, och `$_` är ett jokertecken som inte binder något. En metavariabel som upprepas i ett och samma mönster måste fånga samma text.
 
 ```
 ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
@@ -87,20 +97,14 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 matchar ett skydd som frigör det det testade, och matchar **inte** ett som frigör något annat.
 
-| Argument      | Innebörd                                                    |
+| Argument          | Innebörd                                |
 | ------------- | ----------------------------------------------------------- |
 | `pattern`     | Ett kodfragment med metavariabler                           |
 | `path`        | Fil eller katalog att söka i; standard är hela arbetsytan   |
 | `language`    | Ett medföljande grammatik-id (`dart`, `python`, `rust`, `c`, …). Härleds när `path` anger en fil |
 | `max_results` | Standard 50                                                 |
 
-:::note[Mönstret parsas med samma grammatik som filen]
-Så `dispose(x)` matchar anropet hur det än är blankstegsindelat, omslutet eller kommenterat – och matchar aldrig samma tecken inne i en strängliteral eller en kommentar.
-:::
-
-:::caution[Ett fragment parsas i ett skal, inte bart]
-`dispose(x)` parsat på Dart:s toppnivå är en giltig *funktionssignatur*. Mönsterkompilatorn provar en stege av kontexter (sats, uttryck, klassmedlem, deklaration) och använder den första som accepterar fragmentet. Ett mönster som ingen kontext accepterar rapporteras som oparsbart i stället för att sökas efter och tyst inte hittas.
-:::
+Mönstret tolkas av samma grammatik som filen, så det matchar oavsett hur koden är formaterad eller radbruten och aldrig inuti en sträng eller kommentar. Ett mönster som ingen kontext (sats, uttryck, klassmedlem eller deklaration) accepterar rapporteras som oläsbart.
 
 ## `ast_edit` — strukturell omskrivning, mellanlagrad
 
@@ -111,7 +115,7 @@ ast_edit(pattern: "dispose($X)", rewrite: "$X.dispose()", language: "dart")
 → (proposed) 12 replacements in 4 files … call resolve with edit_id "edit_1"
 ```
 
-| Argument   | Innebörd                                            |
+| Argument          | Innebörd                                |
 | ---------- | --------------------------------------------------- |
 | `pattern`  | Vad som ska matchas                                 |
 | `rewrite`  | Vad som ska stå där i stället, med `$NAME` substituerat |
@@ -120,20 +124,20 @@ ast_edit(pattern: "dispose($X)", rewrite: "$X.dispose()", language: "dart")
 
 ## `resolve` — committa eller kasta en mellanlagrad ändring
 
-| Argument  | Innebörd                      |
-| --------- | ----------------------------- |
+| Argument          | Innebörd                                |
+| --------- | -------------------------------- |
 | `edit_id` | Från resultatet `(proposed)`  |
 | `action`  | `accept` eller `discard`      |
 
-Varje fil jämförs mot innehållet som fångades vid mellanlagringen, och **varje** avvikelse avvisar hela ändringen. En delvis tillämpad strukturell omskrivning lämnar ett träd som inte kompilerar i någon av formerna, varken den gamla eller den nya.
+Varje fil jämförs mot innehållet vid mellanlagringen, och **varje** avvikelse avvisar hela ändringen.
 
 ---
 
 ## `debug` — styr en felsökare
 
-Registreras när körningen har en övervakare för felsökningssessioner, en arbetskatalog och ett samtals-id. Huruvida en adapter faktiskt kan starta upptäcks vid anropstillfället, enligt samma skärningsregel som för språkservern (rotmarkör *och* binärfil). Nivån `exec`; inte parallellsäker (en session är tillstånd mellan anrop, så om `continue` kör om `stack` läses en ram som redan har flyttat sig).
+Registreras när körningen har en övervakare för felsökningssessioner, en arbetskatalog och en konversation. Huruvida en adapter kan starta kontrolleras vid anropstillfället, enligt samma regel som för språkservern (rotmarkör *och* binärfil). Inte parallellsäker.
 
-En session per samtal, med en hård TTL (30 minuter). En andra `launch` avvisas i stället för att tyst ersätta den första. I en sandlådad körning behåller sessionen sin sandlåda över turerna tills den tar slut, alltså under högst de 30 minuterna.
+En session per konversation, som avslutas efter högst 30 minuter. En andra `launch` avvisas i stället för att ersätta den första. I en sandlådad körning behåller sessionen sin sandlåda över turerna tills den avslutas.
 
 | Op            | Argument                      | Anmärkningar                                   |
 | ------------- | ----------------------------- | ---------------------------------------------- |
@@ -162,15 +166,15 @@ En session per samtal, med en hård TTL (30 minuter). En andra `launch` avvisas 
 | `lldb`    | `lldb-dap`                 | `Cargo.toml`, `CMakeLists.txt`                  |
 | `delve`   | `dlv dap`                  | `go.mod`                                        |
 
-`debugpy` föredrar ett projektlokalt `.venv/bin` eller `venv/bin` framför `$PATH` när körningen är sandlådad: en python från `$PATH` är en annan miljö, och att ansluta från fel miljö misslyckas på ett sätt som läses som trasig kod. Utan sandlåda använder den bara `$PATH`, så ett arkiv kan inte välja vilken tolk som körs på värden.
+I en sandlådad körning föredrar `debugpy` ett projektlokalt `.venv/bin` eller `venv/bin` framför `$PATH`. Utan sandlåda använder den bara `$PATH`, så ett arkiv kan inte välja vilken tolk som körs på värden.
 
 ---
 
 ## `repl` – kör ett skript som anropar dina verktyg
 
-Finns i varje körning när servern kan köra skript ([När en körning har `repl`](/sv-SE/handbok/koncept/kodlage/#när-en-körning-har-repl)). Skriptet är vanligt JavaScript, kroppen i en async-funktion, och det körs i en ny, låst tolk i sin egen process: ingen åtkomst till filsystem, nätverk, processer eller moduler. `repl` själv hör till `read`-nivån och skyddar sig själv, eftersom varje verktygsanrop som skriptet gör kontrolleras för sig. Finns också på MCP-slutpunkten, för agentkörningar på en server som kan köra skript.
+Finns i varje körning när servern kan köra skript ([När en körning har `repl`](/sv-SE/handbok/koncept/kodlage/#när-en-körning-har-repl)), och på MCP-slutpunkten för agentkörningar på en sådan server. Skriptet är vanlig JavaScript, kroppen i en async-funktion, och det körs i en ny, låst tolk i sin egen process. Varje verktygsanrop som skriptet gör kontrolleras för sig.
 
-| Argument | Innebörd |
+| Argument          | Innebörd                                |
 | ------------------- | --------------------------------------------------------------------------------------------- |
 | `code` | Skriptet. Högst 256 KiB |
 | `description` | Krävs. En kort etikett för transkriptraden |
@@ -186,54 +190,70 @@ return results
   .filter(Boolean);
 ```
 
-Beskrivningen av `repl` säger till agenten: ”Ett verktyg som inte är ett av dina direkta verktyg har ingen definition i den här förfrågan. Slå upp det med `describeTool(name)` eller `searchTools(query)` innan det första anropet till det, om dess exakta anropsform inte redan har visats för dig i den här konversationen.”
-
-`describeTool(name)` returnerar ett verktygs beskrivning, dess deklaration, dess in- och utdatascheman och dess resultatnot när det finns en: vad ett skript får från ett avslutat anrop, med verktygets egna ord. Beskrivningen av `repl` listar noterna för de direkta verktyg som ett skript får anropa. Ett resultat som är JSON-text kommer fram parsat, om det inte innehåller fler än 131 072 värden; då kommer det fram som texten, och skriptet parsar den med `JSON.parse`. Text i ett resultat från ett verktyg i en extern MCP-server klipps vid 262 144 tecken, och klippt text går inte att parsa längre.
+### Vad ett skript har
 
 - `tools.<name>(args)` anropar ett verktyg genom samma filter, samma räcken och samma godkännande som ett direkt anrop, och avvisas med ett fel när det nekas eller misslyckas. Läsanrop kan köras tillsammans; anrop som ändrar något körs ett i taget, i den ordning skriptet gjorde dem. Medan ett av dess anrop väntar på en person startar inget annat anrop från skriptet.
-- `ALL_TOOLS`, `searchTools(query, { limit, namespace })`, `describeTool(name)` och `describeNamespace(name)` hittar verktyg, även de från anslutna MCP-servrar. Ett verktyg utanför den direkta uppsättningen som ett skript får anropa går bara att anropa från ett skript; ett direkt anrop till ett sådant returnerar hur det anropas från `repl`. När servern inte kan köra körningens skript läses ett sådant verktyg i stället in vid första användning.
-- Uppslagen är begränsade: en fråga på högst 1 024 tecken, ett namn eller en namnrymd på högst 256, `limit` från 0 till 50, och högst 200 uppslag per skript som sammanlagt tar 2 sekunder av serverns tid, medan alla skript i en arbetsyta delar 2 sekunder uppslagstid, som återlämnas med en fjärdedels sekund per sekund; när någon av gränserna är förbrukad avvisas ytterligare uppslag. I en mycket stor katalog delar beskrivningarna i `ALL_TOOLS` på ungefär en miljon tecken lika, och en avkortad beskrivning slutar med `…`; `describeTool` returnerar alltid hela beskrivningen. En typ som är för stor för att visas läses `unknown /* too large to show */`, och ett okänt namn besvaras med de närmaste namnen.
-- Verktyg grupperas i namnrymder: `builtin` (harnessens egna verktyg), `control-center` (Control Centers verktyg) och en per ansluten MCP-server, namngiven efter servern. En server som heter `builtin`, `control-center` eller `script`, eller vars namn börjar med `external-`, i valfri blandning av stora och små bokstäver och med eller utan mellanslag runt om, visas som `external-` följt av sitt namn, och inget verktyg hamnar någonsin i `script`.
+- `ALL_TOOLS`, `searchTools(query, { limit, namespace })`, `describeTool(name)` och `describeNamespace(name)` hittar verktyg, även de från anslutna MCP-servrar. `describeTool` returnerar ett verktygs beskrivning, in- och utdatascheman samt vad ett skript får från det. Ett okänt namn besvaras med de närmaste namnen.
+- Namnrymder: `builtin` (harnessens egna verktyg), `control-center` (Control Centers verktyg), en per ansluten MCP-server, namngiven efter servern, och `script` för skriptets egna funktioner. En server som heter `builtin`, `control-center` eller `script`, eller börjar med `external-`, visas som `external-` följt av sitt namn.
+- Ett resultat som är JSON-text kommer tolkat, om det inte innehåller fler än 131 072 värden; då kommer det som text. Texten i ett resultat från ett externt MCP-serververktyg kapas vid 262 144 tecken.
 - Bara det skriptet returnerar, eller skickar till `text()`, `image()` eller `console.*`, kommer tillbaka till agenten. Utdata över budgeten behåller sin början och sitt slut, och `read_output` läser resten.
-- `store(key, value)` / `load(key)` sparar JSON-värden för senare skript i samma konversation och för samma agent, och sparas först när skriptet är klart. Ett subagents skript har ingen lagring.
-- `await tools.ask_user(...)` ställer en fråga; dess svar läggs också till i resultatet. `sleep(ms)`, `setTimeout`, `limits()` och `models.embed` / `rank` / `classify` (inbäddningar på enheten) finns också.
-- `describeTool(name)` och `searchTools(query)` svarar också för skriptets egna funktioner, som inte är verktyg: `text`, `image`, `store`, `load`, `sleep`, `setTimeout`, `clearTimeout`, `limits`, `exit` och `models.*`, under namnrymden `script`.
-- Kan inte anropas från ett skript: `repl`, `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools` och `vibe_*`-verben.
-- Ett skript läser sin egen körnings förflutna: `history({start, role, tool, limit})` bläddrar i konversationens avskrift (högst 50 rader per anrop; skicka föregående sidas `next_start` som `start`), `outputs()` listar verktygsutdata som lagrats för den här konversationen och agenten, och `loadOutput(handle)` läser 16 384 tecken från en av dem. `storedKeys()` listar de lagrade nycklarna med deras storlekar. `keep(value, label)` lagrar ett stort värde som en utdata som ett senare skript eller `read_output` kan läsa, sparad först när skriptet slutförs (1 MiB per värde, 64 värden och 16 MiB per körning). `limits().returnBudgetChars` anger hur mycket av utdatabudgeten som återstår. En skrivskyddad körning (en målgranskning) kan läsa men inte lagra eller använda keep. På Claude Code och ACP fungerar `history()`, medan `outputs()`, `loadOutput()` och `keep()` nekas, eftersom Control Center inte behåller några verktygsutdata från de körningarna.
+- `store(key, value)` / `load(key)` behåller JSON-värden för senare skript i samma konversation och för samma agent, sparade först när skriptet är klart; `storedKeys()` listar dem. Ett subagents skript har ingen lagring.
+- `history({start, role, tool, limit})` bläddrar i konversationens avskrift (högst 50 rader per anrop; skicka föregående sidas `next_start` som `start`). `outputs()` listar verktygsutdata som lagrats för den här konversationen och agenten, och `loadOutput(handle)` läser 16 384 tecken av en av dem. `keep(value, label)` lagrar ett stort värde som en utdata som ett senare skript eller `read_output` kan läsa, sparad när skriptet är klart (1 MiB per värde, 64 värden och 16 MiB per körning). En skrivskyddad körning (en målgranskning) kan läsa men inte lagra eller använda keep. På Claude Code fungerar `history()`, medan `outputs()`, `loadOutput()` och `keep()` nekas.
+- `await tools.ask_user(...)` ställer en fråga. `sleep(ms)`, `setTimeout`, `clearTimeout`, `exit`, `limits()` (med `returnBudgetChars`, den utdatabudget som återstår) och `models.embed` / `rank` / `classify` (inbäddningar på enheten) finns också.
+- Kan inte anropas från ett skript: `repl`, `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`-verben och MCP-verktygen som listas under [kan inte anropas från ett skript](/sv-SE/handbok/referens/mcp-verktyg/#direkt-enbart-i-skript-eller-inläst-vid-första-användning). `bash` nekar `run_in_background` från ett skript, och `create_ticket` nekar `assignee`.
 - Ett fel från en timeout, ett utdataöverflöde eller anropsgränsen säger hur det åtgärdas.
 
-En körning kör ett skript i taget. Gränserna och vad som händer vid var och en finns på sidan [Kodläge](/sv-SE/handbok/koncept/kodlage/#gränser); varje skript registreras under **Observability → Kodkörningar**.
+En körning kör ett skript i taget. Varje skript registreras under **Observability → Kodkörningar**.
+
+### Gränser
+
+En arbetsytsadministratör justerar sex gränser under **Inställningar → Arbetsyta → Kodläge** (**Justera gränser**). `timeout_ms` och `max_output_tokens` kan bara sänka dem för ett enskilt skript.
+
+| Gräns | Standard | Intervall | När den tar slut |
+| --- | --- | --- | --- |
+| Tid per skript | 5 min | 1 s till 25 min | Skriptet stoppas och agenten får veta att tiden tog slut. |
+| Processortid | 30 s | 1 s till 2 min | Skriptet stoppas. |
+| Minne | 256 MiB | 16 MiB till 1 GiB | Skriptet stoppas. Serverägaren kan sätta ett lägre tak för hela servern. |
+| Verktygsanrop per skript | 500 | 1 till 5 000 | Fler anrop nekas, och skriptet får veta varför. |
+| Anrop samtidigt | 8 | 1 till 32 | Skrivskyddade anrop över gränsen väntar på sin tur. Anrop som ändrar något körs alltid ett i taget. |
+| Utdata som agenten läser | 10 000 tokens | 100 till 50 000 | Utdata kortas till sin början och sitt slut, och agenten kan läsa resten på begäran. |
+
+Tid som går åt till att vänta på en person, på ett godkännande eller på en fråga, räknas inte mot tidsgränsen.
+
+Fasta gränser: ett skripts källkod är högst 256 KiB, argumenten till ett verktygsanrop 1 MiB och 16 384 värden, ett kommando som ett skript skickar till ett inbyggt verktyg som kör det 16 KiB, ett resultat som lämnas till skriptet 4 MiB, ett lagrat värde 256 KiB och allt en konversation och agent lagrar tillsammans 1 MiB. Upp till fyra bilder når modellen. Ett skript kan begära godkännande högst 10 gånger och ställa högst 10 frågor.
+
+Uppslagningar: en `searchTools`-fråga på högst 1 024 tecken, ett verktygs- eller namnrymdsnamn på högst 256, högst 50 resultat och högst 200 uppslagningar som tar 2 sekunder av serverns tid per skript; därefter avvisas ytterligare uppslagningar. Alla skript i en arbetsyta delar 2 sekunders uppslagningstid, som återlämnas med en fjärdedel sekund varje sekund.
+
+Serverägaren begränsar hur många skript som körs samtidigt och hur mycket minne ett skript får använda; se [`cc_server` CLI:n](/sv-SE/handbok/referens/cc-server-cli/#kodläge).
 
 ---
 
 ## `eval` — persistenta tolkar
 
-En Python- eller JavaScript-cell vars variabler, importer och inlästa data överlever mellan anrop. Nivån `exec`; inte parallellsäker. Kan inte anropas från ett `repl`-skript, och en cell kan inte anropa körningens verktyg: för att anropa verktyg från kod, använd [`repl`](#repl--kör-ett-skript-som-anropar-dina-verktyg).
+En Python- eller JavaScript-cell vars variabler, importer och inlästa data överlever mellan anrop. Inte parallellsäker. Kan inte anropas från ett `repl`-skript, och en cell kan inte anropa körningens verktyg.
 
-| Argument      | Innebörd                                        |
-| ------------- | ----------------------------------------------- |
+| Argument          | Innebörd                                |
+| ------------- | ------------------------------------------------ |
 | `code`        | Cellen                                          |
 | `description` | Obligatorisk. 5–10 ord för transkriptets etikett |
 | `language`    | `python` (standard) eller `javascript`          |
 | `reset`       | Kasta tolken och börja med en ren först         |
 
 - Det sista uttrycket skrivs ut på samma sätt som i en notebook.
-- `display()` fungerar, en pandas-DataFrame renderas som en tabell, och en matplotlib-figur kommer tillbaka som en **bild som transkriptet visar**.
-- IPython-idiomen som folk skriver per reflex – `%pip`, `%cd`, `!cmd`, `%%bash`, `%%timeit` – skrivs om till vanlig kod. `%pip` rensar också `sys.modules`, så nästa `import` ser det som just installerades.
-- En cell som skriver ut mer än sin utdatabudget behåller de första tre fjärdedelarna och den sista fjärdedelen, med en rad som säger hur många tecken och bilder som togs bort.
+- `display()` fungerar, en pandas-DataFrame renderas som en tabell, och en matplotlib-figur kommer tillbaka som en bild som transkriptet visar. Högst fyra bilder per cell.
+- `%pip`, `%cd`, `!cmd`, `%%bash` och `%%timeit` skrivs om till vanlig kod. Efter `%pip` ser nästa `import` det som just installerats.
+- En cell som skriver ut mer än sin utdatabudget behåller de första tre fjärdedelarna och den sista fjärdedelen, med en rad som säger hur mycket som togs bort.
 - När tolken dog utan att den bads om det får nästa cell en gång veta att dess tidigare variabler är borta.
 
-:::note[Var kerneln körs]
-I samtalets avskilda miljö när det har en, annars i körningens OS-sandlåda på värden. Med sandlådan avstängd eller otillgänglig körs den obegränsad, och `eval` begär godkännande för körning på värden. Den startar inte en avskild miljö för att komma dit – samma regel som hindrar en stationsflik från att starta automatiskt.
-:::
+Kerneln körs i en igångvarande Linux-terminalrigg i konversationen vars token inte kan pusha, annars i körningens sandlåda på servern. Med sandlådan avstängd eller otillgänglig körs den obegränsad, och `eval` begär godkännande för körning på värden. Den startar aldrig en rigg själv.
 
 ---
 
 ## `bash` i bakgrunden
 
-`bash` med `run_in_background: true` startar kommandot och returnerar direkt med ett handle (`b1`, `b2`, …) i stället för att vänta. Agenten fortsätter att arbeta, eller avslutar sin tur och väcks när kommandot slutar.
+`bash` med `run_in_background: true` startar kommandot och returnerar direkt med ett handle (`b1`, `b2`, …). Agenten fortsätter att arbeta, eller avslutar sin tur och väcks när kommandot slutar.
 
-| Argument | Innebörd |
+| Argument          | Innebörd                                |
 | ------------------- | ------- |
 | `run_in_background` | `true` för att starta och returnera direkt |
 | `timeout_seconds` | Sekunder innan kommandot avbryts: 600 som standard, högst 3 600 |
@@ -242,30 +262,30 @@ I samtalets avskilda miljö när det har en, annars i körningens OS-sandlåda p
 - Högst 4 bakgrundskommandon körs samtidigt i en körning. Varje avbryts vid sin timeout och när körningen tar slut, tillsammans med alla processer det startade.
 - När ett kommando avslutas får agenten ett besked med exitkoden, de sista 2 000 tecknen utdata och ett `read_output`-handle för resten.
 - En agent vars enda kvarvarande arbete är ett bakgrundskommando väntar utan att anropa modellen, och körningens tystnadsvakt pausar medan den väntar.
-- `bash_output(handle)` läser ett kommandos tillstånd och senaste utdata; `bash_kill(handle)` stoppar det. Båda säger när resultatet redan har levererats.
+- `bash_output(handle)` läser ett kommandos tillstånd och senaste utdata; `bash_kill(handle)` stoppar det.
 - Ett skript kan inte starta ett bakgrundskommando. Claude Code har sin egen bakgrunds-Bash; Control Center håller den körningen öppen högst 10 minuter efter den tur som lämnade en uppgift igång.
 
 ## `compact` – frigör utrymme i kontextfönstret
 
-Komprimerar konversationens äldre kontext före nästa modellanrop och behåller det som `focus` anger (högst 1 000 tecken). De senaste turerna står kvar ordagrant. Agentens budgetrad per tur visar kontextanvändningen vid 70, 80 och 90 %, och verktyget är värt att anropa efter cirka 70 % innan en lång ny arbetsfas. Serverägarens `preCompact`-hook kan lägga till i fokus ([Skalhookar](/sv-SE/handbok/referens/agentkonfiguration/#skalhookar)). Efter en komprimering lägger servern till ett block "Still in flight": målet, väntande väckningar, öppna frågor, bakgrundskommandon, checklistan och lagrade nycklar, var och en med anropet som återställer den.
+Komprimerar konversationens äldre kontext före nästa modellanrop och behåller det som `focus` anger (högst 1 000 tecken). De senaste turerna står kvar ordagrant. Agentens budgetrad per tur visar kontextanvändningen vid 70, 80 och 90 %. Serverägarens `preCompact`-hook kan lägga till i fokus ([Skalhookar](/sv-SE/handbok/referens/agentkonfiguration/#skalhookar)). Efter en komprimering lägger servern till ett block ”Still in flight”: målet, väntande väckningar, öppna frågor, bakgrundskommandon, checklistan och lagrade nycklar, var och en med anropet som återställer den.
 
 ---
 
 ## `ask_user` — ställ en fråga till människan
 
-Nivån `read`. Det **enda** sättet en körning frågar operatören något. Det visar ett numrerat kort i samtalet och blockerar tills någon svarar, hoppar över eller frågan når sin tidsgräns. Skriv aldrig frågan som ett chattmeddelande – det avslutar turen.
+Det **enda** sättet en körning frågar operatören något. Det visar ett numrerat kort i konversationen och blockerar tills någon svarar, hoppar över frågan eller frågans tidsgräns går ut.
 
 | Argument          | Innebörd                                |
-| ----------------- | --------------------------------------- |
+| -------------- | ------------------------------------------ |
 | `question`        | Vad du frågar                           |
 | `context`         | Valfritt: varför du frågar och vad som hänger på svaret |
 | `options[]`       | Alternativ, varje `{label, description?}` |
 | `allow_free_text` | Om ett skrivet svar accepteras          |
 | `multi_select`    | Om flera alternativ får väljas          |
 
-En överhoppning är framgång: fortsätt på ett uttalat antagande och fråga inte igen. En tidsgräns är ett fel med samma instruktion. Behörighetsförfrågningar (”får jag göra det här?”) är en egen grind och visas som samma kort i samtalet.
+En överhoppning är framgång: agenten fortsätter på ett uttalat antagande och frågar inte igen. En tidsgräns är ett fel med samma instruktion. Behörighetsförfrågningar visas som samma kort.
 
-Registreras bara när både en frågeport och en målyta finns. Utan en ansluten människa **misslyckas** anropet i stället för att blockera för evigt – samma hållning med stängning vid fel som en räckes-`prompt` intar när ingen godkännare är ansluten.
+Registreras bara när körningen har en frågekanal och en yta och konversation att fråga i. Utan en ansluten person **misslyckas** anropet i stället för att blockera för evigt.
 
 ---
 
@@ -282,3 +302,10 @@ Registreras bara medan [vibe-läget](/sv-SE/handbok/how-to-guider/styr-bakgrunds
 | `vibe_list`  | —                                        | Nivå, status, förfluten tid och senaste resultat |
 
 `tier` är `fast` (mekaniskt arbete med en tydlig specifikation) eller `good` (design, omdöme eller granskning av en `fast`-workers utdata).
+
+## Se även
+
+- [MCP-verktyg](/sv-SE/handbok/referens/mcp-verktyg/)
+- [Kodläge](/sv-SE/handbok/koncept/kodlage/)
+- [Verktygskontext och promptcachning](/sv-SE/handbok/koncept/verktygskontext/)
+- [`cc_server` CLI](/sv-SE/handbok/referens/cc-server-cli/)

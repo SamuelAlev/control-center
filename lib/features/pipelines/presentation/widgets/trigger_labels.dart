@@ -1,7 +1,7 @@
 import 'package:cc_domain/features/code_graph/domain/ports/code_index_run_reporter.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 
 /// Human-readable, localized display name for a trigger [eventType] (a domain
@@ -17,7 +17,7 @@ String triggerEventLabel(AppLocalizations l10n, String eventType) {
     'PullRequestPublished' => l10n.triggerEventPrPublished,
     'PrMerged' => l10n.triggerEventPrMerged,
     'RepoAdded' => l10n.triggerEventRepoAdded,
-    IndexCodeTemplate.watchTriggerEventType => l10n.triggerEventCodeGraphWatch,
+    IndexCodePipeline.watchTriggerEventType => l10n.triggerEventCodeGraphWatch,
     'MessageReceived' => l10n.triggerEventMessageReceived,
     'TicketCreated' => l10n.triggerEventTicketCreated,
     'TicketStatusChanged' => l10n.triggerEventTicketStatusChanged,
@@ -55,7 +55,7 @@ String triggerEventHelp(AppLocalizations l10n, String eventType) {
     'PullRequestPublished' => l10n.triggerPrPublishedHelp,
     'PrMerged' => l10n.triggerPrMergedHelp,
     'RepoAdded' => l10n.triggerRepoAddedHelp,
-    IndexCodeTemplate.watchTriggerEventType => l10n.triggerCodeGraphWatchHelp,
+    IndexCodePipeline.watchTriggerEventType => l10n.triggerCodeGraphWatchHelp,
     'MessageReceived' => l10n.triggerMessageReceivedHelp,
     'TicketCreated' => l10n.triggerTicketCreatedHelp,
     'TicketStatusChanged' => l10n.triggerTicketStatusChangedHelp,

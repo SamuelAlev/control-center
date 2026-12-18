@@ -2,38 +2,20 @@
 title: Emparelhar um dispositivo
 description: Emparelhe o seu telemóvel (ou um segundo navegador ou computador) com o seu servidor do Control Center para poder acompanhar a frota à distância.
 slug: pt-PT/manual/guias/emparelhar-dispositivo
-sourceHash: cdddda465f2b2cad0ec418e0f03e067f518b2bc1
+sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
 ---
 
-Este guia mostra-lhe como emparelhar um telemóvel com o Control Center, para que
-possa ler mensagens e tickets e responder de qualquer lugar. O mesmo fluxo
-emparelha um segundo navegador ou uma aplicação para computador. Consulte
-[Controlo remoto e telemóvel](/pt-PT/manual/conceitos/controlo-remoto/) para saber
-como a ligação funciona e qual é o seu modelo de segurança.
+Emparelhe um telemóvel, um segundo navegador ou outra aplicação de ambiente de trabalho com o seu servidor. Consulte [Controlo remoto e telemóvel](/pt-PT/manual/conceitos/controlo-remoto/) para saber como a ligação funciona e qual é o seu modelo de segurança.
 
 ## Pré-requisitos
 
-- Um cliente de computador ou web ligado ao seu servidor e um espaço de trabalho configurado. As operações de emparelhamento exigem um cliente completo, pelo que um telemóvel emparelhado nunca pode emparelhar — ou revogar — outro dispositivo.
-- O servidor acessível a partir do dispositivo que está a emparelhar. Na mesma rede isto funciona sem mais; a partir de mais longe, é o relay intermediado que transporta o tráfego. Se o painel responder **Inacessível** em vez de um código QR ou de credenciais, publique primeiro um caminho — a opção de túnel em **Definições → Servidor → Ligação e status** (**Partilhar este servidor**), ou o `--public-url` do servidor (ver [Executar um servidor headless](/pt-PT/manual/guias/executar-servidor-headless/)).
-- Para um telemóvel: não há nada para instalar. O código QR abre a aplicação web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) por predefinição).
-
-**Alojamento próprio.** O Remote e o broker do relay são de código aberto neste
-repo: a aplicação para telemóvel (`apps/cc_remote`, uma PWA Flutter para web que
-pode implementar no Cloudflare Pages através do seu `wrangler.jsonc`, na imagem
-nginx `docker/cc_remote`, ou em qualquer alojamento estático com HTTPS — os
-service workers e o IndexedDB exigem um contexto seguro) e o
-relay (`apps/cc_signaling_server`, um único binário Dart sem estado que não
-guarda dados da aplicação e não consegue decifrar registos cifrados nem ver o
-segredo de emparelhamento). Ainda assim, vê IPs, identificadores de
-encaminhamento, tamanhos e temporização, e pode descartar tráfego. Consulte os
-respetivos READMEs para os passos de compilação e execução.
+- Um cliente de ambiente de trabalho ou Web ligado ao seu servidor e um espaço de trabalho configurado. Um telemóvel emparelhado não pode emparelhar nem revogar dispositivos.
+- O servidor acessível a partir do dispositivo que está a emparelhar. Na mesma rede, isto funciona sem mais; a partir de mais longe, o relay transporta o tráfego. Se o painel responder **Inacessível** em vez de um código QR ou de credenciais, publique primeiro um caminho: **Partilhar este servidor** em **Definições → Servidor → Ligação e status**, ou o `--public-url` do servidor (consulte [Executar um servidor headless](/pt-PT/manual/guias/executar-servidor-headless/)).
+- Para um telemóvel: não há nada para instalar. O código QR abre a aplicação Web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) por predefinição, ou a sua própria cópia a partir da imagem `cc-remote`).
 
 ## Passo 1: Abrir o painel de emparelhamento
 
-Abra **Definições → Você → Seus dispositivos**. A secção **Seus dispositivos**
-lista os clientes emparelhados com a sua conta neste servidor. (O proprietário do
-servidor vê todos os dispositivos do servidor; todos os outros vêem apenas os
-seus.)
+Abra **Definições → Você → Seus dispositivos**. Lista os clientes emparelhados com a sua conta neste servidor.
 
 ## Passo 2: Emparelhar um novo cliente
 
@@ -42,68 +24,27 @@ rótulo (por exemplo, "O meu telemóvel"), escolha o tipo — **Navegador web**,
 **Aplicação para computador** ou **Telefone** — e clique em **Emparelhar**.
 
 - Para um **telemóvel**, aparece um código QR. Leia-o com a câmara do telemóvel, ou copie o link e abra-o em qualquer navegador. Este aponta a aplicação Remote ao seu servidor e transporta a credencial.
-- Para um **navegador** ou **computador**, copie antes o link apresentado (ou o id do dispositivo e a chave de emparelhamento) para o novo cliente. Abra o link num navegador ou cole-o em **Colar um link de emparelhamento** na aplicação para computador. Quando emparelha a partir do computador, o link é construído a partir do URL do próprio servidor, pelo que só aparece se o servidor tiver um URL acessível a outros dispositivos.
+- Para um **navegador** ou um **computador**, copie o link apresentado (ou o id do dispositivo e a chave de emparelhamento) para o novo cliente. Abra o link num navegador ou cole-o em **Colar um link de emparelhamento** na aplicação de ambiente de trabalho.
 
-O código QR do telemóvel e o link que `cc_server pair --client-url` imprime na CLI
-são **cargas úteis diferentes e não são intercambiáveis**: o link da CLI preenche
-a caixa de diálogo de ligação do cliente web ou é colado na aplicação para computador,
-enquanto este código QR transporta o
-descritor de ligação completo do servidor e a impressão digital de identidade
-para a PWA Remote.
-
-Do lado do telemóvel, abrir um link de emparelhamento não emparelha em silêncio.
-O Remote mostra o nome anunciado do servidor e pede-lhe que confirme antes de
-guardar seja o que for. Verifique a impressão digital do código QR contra uma
-fonte fidedigna: confirmar um nome não verificado ou um QR forjado não estabelece
-que o servidor é seu. O cliente fixa a identidade assinada e rejeita uma impressão
-digital alterada nas ligações seguintes.
+O telemóvel pergunta **Ligar a este servidor?** antes de guardar fosse o que fosse. Verifique a impressão digital do servidor numa fonte de confiança antes de confirmar.
 
 :::caution[Um código QR lido concede acesso imediatamente]
-Não existe um passo de pendente e depois aprovar: um dispositivo emitido fica
-ativo desde o momento em que é criado, e a verificação de ligação apenas confirma
-que a credencial está ativa e não expirou. Trate o código QR e a chave de
-emparelhamento como uma palavra-passe e revogue tudo o que não tencionava
-entregar. Tanto as sessões de cliente diretas como as que passam pelo relay exigem
-cifragem ponto a ponto; não existe RPC em texto simples.
+Não há um passo de aprovação: um dispositivo emitido fica ativo desde o momento em que é criado. Trate o código QR e a chave de emparelhamento como uma palavra-passe e revogue tudo o que não pretendia entregar.
 :::
+
+Para usar o telemóvel a partir daqui, consulte [Usar o Control Center no telemóvel](/pt-PT/manual/guias/utilizar-telemovel/).
 
 ## Gerir dispositivos emparelhados
 
-Em **Definições → Você → Seus dispositivos** pode:
+Em **Definições → Você → Seus dispositivos** pode **Renomear** um dispositivo ou **Revogar** um em que já não confie, como um telemóvel perdido. Revogar termina a sessão ativa em poucos segundos e não pode ser desfeito; emparelhe o dispositivo de novo para o restabelecer.
 
-- **Renomear** um dispositivo
-- **Revogar** um dispositivo em que já não confia. A revogação destrói a sua credencial e encerra a sua sessão ativa em segundos, pelo que falha de forma fechada na reconexão
-
-A revogação é a medida certa para um telemóvel perdido ou substituído. É imediata
-e irreversível do ponto de vista do dispositivo.
-
-As credenciais emitidas a partir deste painel têm prazo limitado: expiram 30 dias
-após a emissão e a verificação de ligação recusa-as de forma fechada a partir
-daí. Uma credencial emitida com `cc_server pair` na linha de comandos expira da mesma forma; execute `pair` de novo
-para emitir uma nova, e revogue-a manualmente quando a máquina a que se destinava
-for reformada.
-
-## Mudar de espaço de trabalho a partir do telemóvel
-
-Um telemóvel emparelhado pode alternar entre espaços de trabalho
-independentemente do computador. O telemóvel envia o espaço de trabalho em todas
-as chamadas e o servidor verifica a sua pertença e função nesse espaço de
-trabalho em cada uma delas — pelo que o telemóvel só alcança os espaços de
-trabalho de que é membro, e alternar aí nunca altera o que o computador mostra.
-
-Uma sessão de telemóvel está ainda restringida a uma pequena lista de permissões
-de ferramentas predominantemente de leitura: pode listar e ler tickets, agentes,
-espaços, mensagens e artigos do feed, e pode atualizar ou atribuir um ticket,
-enviar uma mensagem num espaço e marcar um artigo como lido ou guardado. Tudo o
-que fique fora desse conjunto é recusado antes de chegar ao despachante do
-servidor.
+As credenciais expiram 30 dias após a emissão, quer tenham sido emitidas aqui, quer com `cc_server pair`. Emparelhe de novo para emitir uma nova.
 
 ## Guias relacionados
 
+- [Use o Control Center no seu telemóvel](/pt-PT/manual/guias/utilizar-telemovel/)
 - [Executar um servidor headless](/pt-PT/manual/guias/executar-servidor-headless/): tornar o servidor alcançável antes de mais
 - [Ligar a um servidor remoto](/pt-PT/manual/guias/ligar-servidor-remoto/): apontar um cliente completo para ele
-- [Usar espaços](/pt-PT/manual/guias/espacos/): aquilo que fará sobretudo a partir do telemóvel
-- [Criar e gerir tickets](/pt-PT/manual/guias/gerir-tickets/): triagem em movimento
 
 ## Conceitos relacionados
 

@@ -2,7 +2,7 @@
 title: Perbualan PR
 description: Bagaimana komen PR GitHub menjadi giliran ejen tanpa webhook, apa yang memberi kebenaran kepada penulisnya, dan kepada siapa setiap pihak dalam perbualan itu diatribusikan.
 slug: ms-MY/manual-pengguna/konsep/perbualan-pr
-sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
+sourceHash: 64047750ec5d5a0076726e78095aff5a457bd6a3
 ---
 
 Pull request sudah pun menjadi tempat perbualan tentang kod berlaku. Perbualan
@@ -14,56 +14,22 @@ atribusi dan guardrail yang sama seperti apa-apa yang ditaip dalam aplikasi.
 Sesuatu komen dan label dikawal dengan cara yang sama: berdasarkan ahli yang menulis atau menambahnya.
 Jawapan bot kembali di GitHub, dalam lorong tempat soalan itu ditanya.
 
-Tiga keputusan membentuk ciri ini, dan setiap satunya ialah keputusan yang sama
-yang dibuat oleh jambatan sembang untuk sembang, dinyatakan semula untuk hos
-kod: **arah sambungan berjalan**, **apa yang memberi kebenaran kepada komen
-yang tiba dari luar** dan **kepada siapa setiap pihak diatribusikan**.
-
 ## Pengundian ialah pengangkutan
 
-Satu-satunya saluran tolak GitHub untuk sesuatu aplikasi ialah webhook, dan
-webhook memerlukan URL masuk — satu-satunya perkara yang sengaja tidak pernah
-diperlukan oleh permukaan ini. Jadi penemuan ialah sapuan: satu carian beralias bagi setiap
-pemasangan aplikasi meminta GitHub untuk PR yang menyebut `@usectrl` dan untuk PR
-terbuka yang membawa label semakan; PR yang sudah mempunyai ruang semakan akan dibaca benang
-komennya, dan semuanya dibezakan mengikut id komen terhadap apa yang dilihat pada sapuan lepas. Aplikasi
-milik sendiri menyapu setiap minit ke atas paling banyak 25 PR. Melalui Connect, panggilan menggunakan
-kuota GitHub setiap ahli, jadi sapuan berjalan setiap dua minit ke atas paling banyak 10 PR, dan ruang
-kerja yang kuota GitHubnya di bawah 15% dilangkau sehingga pulih. Connect sendiri tidak pernah melihat
-kandungan PR.
+Satu-satunya saluran tolak GitHub untuk sesuatu aplikasi ialah webhook, dan webhook memerlukan URL masuk, satu-satunya perkara yang tidak pernah diperlukan oleh permukaan ini. Jadi pelayan membuat sapuan: ia mencari di GitHub PR yang menyebut `@usectrl` dan PR terbuka yang membawa label semakan, membaca benang komen bagi PR yang sudah mempunyai ruang semakan, dan membandingkan id komen dengan apa yang dilihat pada sapuan terakhir. Aplikasi milik sendiri menyapu setiap minit ke atas paling banyak 25 PR. Melalui Connect, panggilan menggunakan kuota GitHub milik ahli, jadi sapuan berjalan setiap dua minit ke atas paling banyak 10 PR, dan ruang kerja yang kurang daripada 15% kuotanya dilangkau sehingga ia pulih.
 
-Kesan reka bentuknya wajar dinamakan:
+Akibatnya:
 
-- **Kependaman ialah selang sapuan, bukan peristiwa.** Pengakuan 👀 tiba dalam
-  satu sapuan. Tiada apa-apa yang mendesak bergantung padanya.
-- **Tepat sekali, bagi setiap komen.** Id komen adalah unik merentas GitHub;
-  setiap satu direkodkan pada saat ia dikelaskan sebagai layak, sebelum
-  apa-apa bertindak ke atasnya. Ranap boleh menghilangkan pengendalian sesuatu
-  komen, tetapi tidak pernah mencetuskannya dua kali.
-- **Masa luar talian disusuli, bukan dimainkan semula.** Set yang dilihat
-  disimpan secara berterusan, jadi permulaan semula menyampaikan apa yang tiba
-  semasa ia tidak beroperasi. Satu-satunya pengecualian ialah sapuan pertama
-  sekali: tanpa memori untuk dibezakan, semua yang tertunggak direkodkan secara
-  senyap — pengendali yang melabel dua puluh PR sebelum pelayan ini wujud tidak
-  boleh kembali kepada dua puluh semakan yang sedang berjalan.
+- **Kependaman ialah selang sapuan, bukan peristiwa.** Pengakuan 👀 tiba dalam satu sapuan.
+
 - **Label ialah set, bukan peristiwa.** Carian melaporkan _kehadiran_ label,
   jadi PR yang dilabel mencetuskan sekali sahaja, selamanya. Menambah semula
   label selepas membuangnya tidak kelihatan kepada sapuan; sebutan ialah laluan
   untuk menjalankan semula.
 
-Carian itu berjalan sekali bagi setiap akaun pemasangan pada klien pemilik itu
-sendiri, kerana token hanya melihat repositori pemasangannya sendiri — satu
-kelayakan seluruh pelayan akan terlepas secara senyap setiap PR di bawah
-pemasangan aplikasi yang lain.
-
 ## Keahlian memberi kebenaran, bukan komen
 
-Komen PR tiba dengan tidak lebih daripada satu log masuk penulis — identiti
-luaran yang belum disahkan sehingga dibuktikan. Pelayan menyelesaikan ID akaun GitHub berangka
-penulis yang tidak berubah (bukan log masuk, yang boleh dinamakan semula dan digunakan semula) terhadap
-log masuk GitHub ahli ruang kerja, dibina semula mengikut TTL kerana orang mendaftar masuk dan dijemput
-semasa pelayan berjalan. Untuk label `ai-review`, orang yang diselesaikan ialah sesiapa yang
-menambahnya paling baharu.
+Komen PR tiba dengan penulis yang dibawanya, iaitu identiti luaran yang tidak disahkan sehingga dibuktikan. Pelayan menyelesaikan ID akaun GitHub berangka penulis yang tidak berubah (bukan log masuk, yang boleh dinamakan semula dan digunakan semula) terhadap log masuk GitHub ahli ruang kerja. Untuk label `ai-review`, orang yang diselesaikan ialah sesiapa yang menambahnya paling baharu.
 
 Tiga semakan, mengikut urutan, dan kegagalan mana-mana satunya senyap — tiada apa-apa yang disiarkan:
 
@@ -73,48 +39,23 @@ Tiga semakan, mengikut urutan, dan kegagalan mana-mana satunya senyap — tiada 
 - **Akses tolak.** Balasan menggunakan token untuk repositori itu sahaja, dihadkan kepada akses ahli itu ke atasnya.
   Jika pelayan tidak dapat mencetak token, ia tidak meneruskan
 
-Setiap semakan berjalan sebelum sebarang pengakuan, jadi orang luar tidak mendapat reaksi atau balasan.
-Komen tidak pernah diatribusikan kepada seseorang yang tidak menghantarnya, dan kata-kata orang luar
-tidak pernah memasuki ruang kerja yang tidak dapat mereka lihat.
+Setiap semakan dijalankan sebelum sebarang pengakuan, jadi orang asing tidak mendapat sebarang reaksi dan tiada balasan.
 
 ### Tuntutan
 
-Langkah terakhir sebelum sebarang kerja ialah reaksi 👀, ditambah dengan log masuk GitHub penulis sendiri.
-GitHub menjawab `201` untuk reaksi baharu dan `200` untuk reaksi yang sudah wujud, jadi reaksi itu berfungsi
-sebagai kunci: apabila orang yang sama mendaftar masuk pada dua pelayan yang kedua-duanya memautkan repositori,
-hanya yang pertama bereaksi melakukan kerja. Komen yang boleh dilihat oleh beberapa ruang kerja pada satu
-pelayan ditawarkan kepada setiap satunya, dan tuntutan yang sama itulah yang memutuskannya.
+Langkah terakhir sebelum sebarang kerja ialah reaksi 👀 bot, menggunakan token yang dihadkan kepada penulis. GitHub menjawab `201` untuk reaksi baharu dan `200` untuk reaksi yang sudah wujud, jadi reaksi itu berfungsi sebagai kunci: apabila dua pelayan pada GitHub App yang sama kedua-duanya memautkan repositori, hanya yang pertama bereaksi melakukan kerja.
 
 ## Dua identiti, dengan sengaja
 
 Setiap pihak dalam perbualan membawa identiti yang berbeza, dan perbezaan itulah
 cirinya:
 
-- **Di GitHub, balasan ialah automasi bagi pihak anda.** Setiap balasan menggunakan token untuk
-  repositori itu sahaja, dihadkan kepada akses ahli yang bertanya, dan dikarang oleh akaun `[bot]` aplikasi itu.
-  Satu pengecualian: pada aplikasi Control Center Connect yang dikongsi, bot hanya menyiarkan dalam benang semakan
-  apabila operator Connect telah menyenaraikan pemasangan itu; jika tidak, balasan dalam benang semakan dikarang
-  oleh akaun ahli yang bertanya sendiri. Bagaimanapun caranya, setiap balasan bermula
-  dengan `**Control Center** (for @login):`, yang menyatakan siapa yang bertanya dan sekali gus berfungsi sebagai
-  pengawal gelung. @-sebutan dalam kata-kata ejen dinyahaktifkan, jadi balasan tidak memberitahu mana-mana pengguna atau pasukan.
-- **Dalam ruang, soalan itu milik anda.** Mesej itu diatribusikan kepada ahli
-  yang diselesaikan oleh penulis, dan larian ejen dilaksanakan bagi pihak
-  mereka: komitnya milik mereka, dan dail
-  autonomi serta guardrail tindakan ruang itu terpakai tepat seperti pada mesej
-  yang ditaip dalam aplikasi. Penulisan hos kod daripada larian menggunakan token satu-repo
-  yang dihadkan oleh ahli itu, bukan log masuk mereka yang diserahkan sepenuhnya.
-
-Menerbitkan penemuan semakan kembali ke GitHub kekal sebagai keputusan
-seseorang, dibuat dalam Control Center. Sebutan boleh _memulakan_ semakan; hanya
-manusia yang menerbitkannya.
+- **Di GitHub, balasan ialah automasi bagi pihak anda.** Setiap balasan dikarang oleh akaun `[bot]` aplikasi, menggunakan token untuk repositori itu sahaja yang dihadkan kepada akses ahli yang bertanya. Balasan pada garis masa perbualan bermula dengan `**Control Center** (for @login):`, yang menyatakan siapa yang bertanya; balasan dalam benang semakan berada di bawah soalan dan tidak mempunyai awalan. Sebutan @ dalam kata-kata ejen dinyahaktifkan, jadi balasan tidak memberitahu mana-mana pengguna atau pasukan.
+- **Dalam ruang, soalan itu milik anda.** Mesej itu diatribusikan kepada ahli yang diselesaikan oleh penulis, dan larian ejen dilaksanakan bagi pihak mereka: komitnya milik mereka, dan dail autonomi serta guardrail tindakan ruang itu terpakai tepat seperti pada mesej yang ditaip dalam aplikasi.
 
 ## Pengawal gelung
 
-Semua yang dikarang oleh akaun bot digugurkan sebelum sebarang get dijalankan —
-bot kita khususnya, dan setiap akhiran `[bot]`, supaya bot semakan aplikasi lain
-juga tidak boleh membangunkan bot kita — dan begitu juga setiap komen yang bermula dengan
-awalan `**Control Center** (for @`, kerana balasan benang semakan melalui Connect boleh dikarang oleh akaun seseorang.
-Tanpa ini, jawapan bot sendiri akan tiba sebagai komen baharu dan mencetusnya semula selama-lamanya.
+Semua yang dikarang oleh akaun bot digugurkan sebelum sebarang gerbang dijalankan: bot kita, dan setiap akaun `[bot]` lain, supaya bot semakan aplikasi lain juga tidak boleh membangunkan bot kita. Begitu juga setiap komen yang bermula dengan awalan `**Control Center** (for @` atau membawa penanda tersembunyi bagi penemuan yang diterbitkan. Tanpa ini, jawapan akan tiba sebagai komen baharu dan mencetuskan semula jambatan itu selama-lamanya.
 
 Hanya `@usectrl` memulakan kerja. Log masuk aplikasi itu sendiri (`<slug>[bot]`) dan slug
 kosongnya tidak menyeru apa-apa: GitHub tidak menawarkan autolengkap untuk akaun aplikasi,
@@ -122,21 +63,13 @@ dan slug kosong boleh tergolong kepada pengguna manusia.
 
 ## Apa yang sengaja tidak ditawarkan
 
-- **Tiada penerbitan automatik.** Penemuan mendarat dalam ruang semakan;
-  menerbitkan ke GitHub ialah tindakan manusia yang berasingan
-- **Tiada identiti kabur.** Penulis diselesaikan kepada tepat satu ahli atau
-  diabaikan — tiada atribusi tekaan terbaik
 - **Tiada kelulusan daripada perbualan.** Balasan boleh mengulas, tetapi semakan `APPROVE`
   ditolak sebelum dihantar. Hanya semakan AI yang diterbitkan dan berkata Ship meluluskan
-- **Tiada webhook GitHub App.** Permukaan ini tidak pernah mendaftarkannya, jadi
-  tiada URL masuk untuk didedahkan bagi komen PR. Webhook produk lain
-  (pipeline, penyegerakan tiket) ialah persediaan berasingan yang pilihan.
-
 ## Lihat juga
 
 - [Bercakap dengan Control Center dari PR GitHub](/ms-MY/manual-pengguna/panduan-cara/perbualan-pr-github/):
   panduan cara untuk semua ini
-- [Jambatan sembang](/ms-MY/manual-pengguna/konsep/jambatan-sembang/): tiga keputusan yang sama,
+- [Jambatan sembang](/ms-MY/manual-pengguna/konsep/jambatan-sembang/): model yang sama,
   dibuat untuk sembang
 - [Cipta GitHub App](/ms-MY/manual-pengguna/panduan-cara/github-app/): dari mana identiti bot aplikasi
   milik sendiri itu datang

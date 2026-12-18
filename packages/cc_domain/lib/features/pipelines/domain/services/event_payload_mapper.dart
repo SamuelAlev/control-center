@@ -7,6 +7,8 @@ import 'package:cc_domain/core/domain/events/pr_events.dart';
 import 'package:cc_domain/core/domain/events/repo_events.dart';
 import 'package:cc_domain/core/domain/events/skill_events.dart';
 import 'package:cc_domain/core/domain/events/ticketing_events.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart'
+    show IndexCodePipeline;
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.dart'
     show PipelineContext;
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_trigger_dispatcher.dart'
@@ -26,7 +28,7 @@ String _lastPathSegment(String path) {
 /// step bodies can read via [PipelineContext.triggerPayload].
 ///
 /// Compile-time curated — no reflection. Add new event types here as
-/// new pipeline templates are introduced.
+/// new pipelines are introduced.
 ///
 /// Every payload must carry `workspace_id`: [PipelineTriggerDispatcher] offers
 /// an event only to the triggers of that workspace and drops an event that
@@ -136,6 +138,10 @@ class EventPayloadMapper {
         // times over says nothing about which repo is being read.
         'repo_name': _lastPathSegment(event.path),
         'workspace_id': event.workspaceId,
+        // A repo is added once, so this is its first index: the one run of
+        // `index_code` that also studies the architecture. Every later index
+        // (the repo row's button, a manual run, the watcher) leaves it off.
+        IndexCodePipeline.analyzeInputKey: true,
       };
     }
     if (event is MeetingRecordingStopped) {

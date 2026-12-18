@@ -164,22 +164,21 @@ void main() {
   });
 
   group('LinearAccountStatusLine', () {
-    testWidgets('names the reader\'s Linear account', (tester) async {
+    testWidgets('says nothing while the reader\'s Linear account works', (
+      tester,
+    ) async {
       await pump(
         tester,
         const ContributedSection('ticketing.account-status'),
         linear: _linear(ForgeConnectionStatus.connected, account: 'sam'),
       );
-      final line = tester.widget<YourAccountLine>(find.byType(YourAccountLine));
-      expect(line.status, l10n.yourAccountEntry('Linear', 'sam'));
-      expect(line.attention, isFalse);
+      expect(find.byType(YourAccountLine), findsNothing);
     });
 
     testWidgets('says when the reader has not signed in', (tester) async {
       await pump(tester, const ContributedSection('ticketing.account-status'));
       final line = tester.widget<YourAccountLine>(find.byType(YourAccountLine));
       expect(line.status, l10n.yourAccountNotConnected('Linear'));
-      expect(line.attention, isTrue);
     });
 
     testWidgets('is absent while tickets are local', (tester) async {

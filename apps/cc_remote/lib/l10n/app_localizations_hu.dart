@@ -2573,6 +2573,22 @@ class AppLocalizationsHu extends AppLocalizations {
   String get permissionHostExecution => 'Parancsok futtatása a gazdagépen';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'Terek, beszélgetések és futtatások módosítása';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'Terek, pipeline-ok és futtatások törlése';
+
+  @override
+  String get permissionAutomationChange =>
+      'Pipeline-ok, triggerek és ütemezések módosítása';
+
+  @override
+  String get permissionRunStart =>
+      'Futtatások indítása más tereken és pipeline-okban';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'A(z) $provider bejelentkezésed lejárt. Jelentkezz be újra.';
   }

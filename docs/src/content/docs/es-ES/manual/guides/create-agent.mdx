@@ -2,85 +2,61 @@
 title: Crear y configurar un agente
 description: Añade un agente a un espacio de trabajo, dale un adaptador, un modelo, skills y permisos, y confirma que se ejecuta.
 slug: es-ES/manual/guias/crear-agente
-sourceHash: 58596a19e502ffa5156e2c256d7b456c8bd8d02b
+sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
 ---
 
-Esta guía te muestra cómo añadir un agente a un espacio de trabajo y configurarlo hasta que pueda ejecutarse de verdad.
-
-Cada espacio de trabajo crea de serie seis agentes —un CEO más `qa`, `architect`, `engineer`, `librarian` y `content-synthesizer`—, así que lo normal es tener ya agentes antes de haber configurado ninguno. Los pasos siguientes valen igual para un agente creado de serie que para uno nuevo.
+Cada espacio de trabajo crea de serie seis agentes —un CEO más `qa`, `architect`, `engineer`, `librarian` y `content-synthesizer`—, así que lo normal es tener ya agentes antes de haber configurado ninguno.
 
 ## Antes de empezar
 
-- Estás dentro de un espacio de trabajo. Toda la superficie está en **Ajustes → Espacio de trabajo → Agentes** (`/settings/workspace/agents`).
 - El agente necesitará un backend. O bien conectas un proveedor para el arnés integrado en **Ajustes → Servidor → Proveedores de modelos**, o bien instalas la CLI de Claude Code en la máquina que aloja `cc_server`.
 - Si quieres que el agente lleve skills, instálalas antes en **Ajustes → Espacio de trabajo → Habilidades**. El formulario del agente solo permite activar skills que ya existan en el espacio de trabajo.
 
 ## Añadir el agente
 
 1. Abre **Ajustes → Espacio de trabajo → Agentes**.
-2. Haz clic en **Nuevo**.
+2. Haz clic en **Nuevo** junto al filtro de la lista de agentes.
 
-No hay ningún diálogo ni selector de rol. Se crea al instante un agente llamado «Agente sin nombre» y queda seleccionado en el panel de detalle de la derecha.
-
-Ahora deberías ver «Agente sin nombre» en la lista de la izquierda, con la pestaña **Ajustes** de su panel de detalle abierta y un campo **Nombre** que contiene «Agente sin nombre».
+Se crea y se selecciona un agente llamado **Agente sin nombre**, con la pestaña **Ajustes** de su panel de detalle abierta.
 
 ## Darle nombre
 
-- **Nombre** — el identificador corto que se usa en las menciones con @, por ejemplo `alice`. El análisis de menciones busca un `@` seguido de caracteres de palabra, así que un nombre con guion, punto o espacio nunca se podrá mencionar.
-- **Título** — la etiqueta legible, por ejemplo «programador sénior».
+- **Nombre**: el identificador corto que se usa en las menciones con @, por ejemplo `alice`. Usa una sola palabra o guiones bajos: una mención se corta en un guion, un punto o un espacio, así que un nombre que contenga uno no se puede mencionar.
 - **Prompt del sistema** — instrucciones adicionales opcionales, que se inyectan como una sección «Agent instructions»; no sustituyen al resto del prompt ensamblado.
+- **Reporta a**: otro agente. No decide a quién delega un líder de equipo.
 
-Haz clic en **Guardar cambios** en la parte inferior del formulario. Ese único botón guarda todos los campos de esta página.
+Haz clic en **Guardar cambios** al final del formulario. En un agente creado de serie, **Restablecer valores** junto a él devuelve el título, la persona, las habilidades y la línea de reporte creados de serie; no se escribe nada hasta que guardes.
 
 ## Darle un adaptador y un modelo
 
-El desplegable **Adaptador** lista los ejecutores que el host del servidor tiene realmente. El adaptador integrado aparece siempre (es el servidor). Claude Code solo aparece cuando su CLI se ha detectado en ese host:
-
-| Adaptador                 | Backend                                                 |
-| ------------------------- | ------------------------------------------------------- |
-| Control Center (built-in) | El bucle de agente en proceso — sin CLI externa         |
-| Claude Code               | `claude -p --output-format stream-json`                 |
-
-Solo el adaptador integrado aplica los modos, la orientación, la pausa y la reanudación, los contratos de finalización y los subagentes. Claude Code no te da nada de eso. Cursor, Codex y los demás proveedores de modelos se conectan al adaptador integrado, no como ejecutores aparte.
+El desplegable **Adaptador** muestra los runners que el host del servidor tiene realmente: **Control Center (built-in)** siempre, y **Claude Code** cuando se detectó su CLI en ese host. Los proveedores de modelos como Anthropic, OpenAI o Cursor se asocian al adaptador integrado, no son runners separados.
 
 :::note[Un adaptador vacío significa el bucle integrado]
-Un agente con el adaptador sin definir se despacha a **Control Center (built-in)**, el bucle que vive dentro del servidor, así que no hay que instalar nada en el host. Si tampoco tiene modelo, le pide a Anthropic el suyo predeterminado, por lo que un agente totalmente sin configurar solo se ejecuta si has conectado una cuenta de Anthropic. Los especialistas creados de serie vienen sin ninguna de las dos cosas; define ambas en cualquier agente que tengas previsto usar.
+Si tampoco hay modelo definido, pide a Anthropic el suyo predeterminado, así que un agente totalmente sin configurar solo se ejecuta si has conectado una cuenta de Anthropic. Los especialistas creados de serie no traen ninguno de los dos; define ambos en cualquier agente que pienses usar.
 :::
 
-El desplegable **Modelo** depende del adaptador que hayas elegido. En el caso del adaptador integrado, la lista llega en vivo desde los proveedores que hayas conectado en **Ajustes → Servidor → Proveedores de modelos**, así que un proveedor sin credencial almacenada aporta cero modelos.
+Para el adaptador integrado, la lista llega en vivo desde los proveedores que hayas conectado en **Ajustes → Servidor → Proveedores de modelos**, así que un proveedor sin credencial almacenada aporta cero modelos.
 
 ## Añadir skills
 
-**Habilidades** es un selector de chips sobre los paquetes de skills instalados en este espacio de trabajo. Toca un chip para activarlo o desactivarlo; el glifo de verificación marca los seleccionados. Si el espacio de trabajo no tiene skills, el campo dice «No skills available. Create skills in Settings → Skills first.»
+En **Habilidades**, toca un chip para activar o desactivar una habilidad instalada en este espacio de trabajo.
 
-Aquí no eliges las skills propias de un repo. Un repo que las incluya (en `.agents/skills/`, `.claude/skills/` o `.opencode/skills/`) las aporta automáticamente al agente que esté trabajando en él, y se cambian cuando pasa a otro: consulta [Skills con alcance de repo](/es-ES/manual/conceptos/modelo-de-agentes/#skills-con-ámbito-de-repositorio).
-
-## Establecer la línea de reporte y la persona
-
-- **Reporta a** — elige otro agente por su nombre. Esto construye el árbol de reporte que muestra el botón **Organigrama** de la cabecera de la página. No es la lista que usa un líder de equipo cuando delega: esa sale de los miembros del equipo y de sus skills.
-- **Persona** — texto libre que da forma al tono y al comportamiento, por ejemplo: «Prefiere soluciones simples y legibles. Escribe tests para todo el código nuevo.»
+No puedes elegir aquí las habilidades propias de un repo. Consulta [Habilidades con alcance de repo](/es-ES/manual/conceptos/modelo-de-agentes/#skills-con-ámbito-de-repositorio).
 
 ## Ajustar la ejecución
 
-- **Esfuerzo de razonamiento** — las opciones vienen de los niveles que publica el propio modelo seleccionado: Low / Medium / High, más Extra High en los modelos de estilo OpenAI y Extra High + Max en los de estilo Claude. El campo se oculta por completo cuando el modelo seleccionado no declara niveles de pensamiento y, si los declara, su valor predeterminado es el del propio modelo.
-- **Tamaño de la ventana de contexto** — se rellena con la ventana de contexto del modelo cada vez que cambias de modelo, con chips de un toque para el valor predeterminado del modelo, 200k, 500k y 1M. Un valor que escribas después de elegir el modelo manda hasta el siguiente cambio de modelo.
-- **Tiempo de silencio (minutos)** — termina una ejecución tras ese tiempo sin salida. Déjalo vacío para usar el valor predeterminado de cada modo.
+- En **Avanzado**:
+  - **Tiempo de silencio (minutos)**: termina una ejecución si pasa este tiempo sin salida (de 1 a 240). Déjalo vacío para usar el valor predeterminado de cada modo.
 
 ## Conceder permisos
 
-Un agente no tiene interruptores de permisos propios. Lo que puede enviar, abrir, fusionar o alcanzar lo fijan las reglas de acciones de **Ajustes → Espacio de trabajo → Permisos de agentes**, donde una regla se puede limitar a este agente. De entrada, un push, una pull request, una revisión o fusión y una escritura en un rastreador te preguntan primero cada uno, y el acceso a la red está permitido.
-
-El token de GitHub del agente es siempre de solo lectura. Un push pasa por Control Center, que pregunta a la regla **Enviar a un remoto** antes de reenviarlo. Consulta [Configurar políticas del entorno aislado](/es-ES/manual/guias/politicas-de-entorno-aislado/) para ver cómo llega cada regla a una ejecución.
-
-:::note[Las reglas y el sandbox del sistema operativo son capas distintas]
-Las reglas deciden qué puede hacer un agente; el sandbox del sistema operativo acota dónde pueden leer, escribir y conectarse sus procesos. `cc_server` envuelve las ejecuciones de agentes en el sandbox del host cuando existe: Windows no tiene backend nativo, y Linux y WSL2 necesitan `bwrap` y `socat`. Donde no exista ninguno, solo arrancan las ejecuciones del propietario del servidor, salvo que el propietario haya desactivado el sandbox para todos. Consulta [Entorno aislado y seguridad](/es-ES/manual/conceptos/entorno-aislado-y-seguridad/) para ver el conjunto completo de fronteras.
-:::
+Un agente no tiene interruptores de permisos propios. Lo que puede enviar, abrir, fusionar o alcanzar lo fijan las reglas de acciones de **Ajustes → Espacio de trabajo → Permisos de agentes**, donde una regla puede limitarse a este agente. Consulta [Configurar barreras de protección](/es-ES/manual/guias/configurar-barandillas/).
 
 ## Comprobar que se ejecuta
 
 1. Abre **Ajustes → Servidor → Proveedores de modelos** y confirma que el adaptador que elegiste informa de una versión instalada, y no de «No encontrado». Haz clic en **Actualizar** para volver a probar: la prueba se ejecuta en la máquina que aloja `cc_server`, no en la máquina que estás mirando.
 2. Abre un espacio con el agente y envíale un mensaje, o menciónalo con @ en un espacio que ya exista.
-3. Vuelve a **Ajustes → Espacio de trabajo → Agentes**, selecciona el agente y abre su pestaña **Registros**. Debería aparecer una ejecución con una insignia de estado, una duración, su hora de inicio y el adaptador que utilizó. **Vista** abre el flujo de eventos de esa ejecución.
+3. Vuelve a **Ajustes → Espacio de trabajo → Agentes**, selecciona el agente y abre su pestaña **Registros**. Debería aparecer una ejecución con una insignia de estado, una duración, una hora de inicio y el adaptador que usó.
 
 Si no aparece ninguna ejecución, repasa [Diagnosticar un agente](/es-ES/manual/guias/diagnosticar-agente/).
 

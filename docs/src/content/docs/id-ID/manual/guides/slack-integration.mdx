@@ -2,24 +2,16 @@
 title: Siapkan integrasi Slack
 description: Hubungkan Slack ke ruang kerja Control Center, melalui app bersama Control Center atau salah satu app milik Anda, agar anggota dapat menjalankan agen dari Slack.
 slug: id-ID/panduan-pengguna/panduan-praktis/integrasi-slack
-sourceHash: 26029e147705d9405e85ccebaca1fdc1ad674c8c
+sourceHash: ff6ddb869f5210e1bde239c220e1f5d5a9c4b411
 ---
 
-Panduan ini menunjukkan cara menghubungkan Slack ke ruang kerja Control Center: dengan menambahkan app bersama Control Center, atau dengan app milik Anda yang dibuat Control Center untuk Anda atau yang Anda bangun sendiri.
-
 Untuk percobaan pertama yang terpandu, lihat [Jembatani Slack ke ruang kerja Anda](/id-ID/panduan-pengguna/tutorial/jembatan-chat-pertama/).
-
-:::note[Slack adalah satu-satunya penyedia chat]
-Jembatan ini sengaja dibangun tanpa memandang penyedia — UI yang digerakkan
-deskriptor di atas satu adapter per penyedia — tetapi Slack adalah satu-satunya
-adapter yang ada. Tidak ada implementasi Discord, Telegram, Teams, atau Matrix.
-:::
 
 ## Prasyarat
 
 - Peran `owner` atau `admin` di ruang kerja Control Center — menghubungkan aplikasi chat adalah perubahan pengaturan ruang kerja
 - Izin untuk membuat dan menginstal aplikasi di ruang kerja Slack
-- Tidak ada yang perlu dijangkau publik: app milik Anda terhubung keluar melalui Socket Mode, dan peristiwa app bersama sampai ke server melalui long poll ke Control Center Connect, jadi server tidak memerlukan port masuk, tunnel, atau domain
+- Tidak ada yang dapat dijangkau dari publik: server tidak memerlukan port masuk, tunnel, atau domain
 
 ## App bersama atau app Anda
 
@@ -30,24 +22,23 @@ Satu ruang kerja hanya berjalan pada salah satu dari dua mode ini dalam satu wak
 | **App bersama Control Center** | Aplikasi masuk ruang kerja berjalan lewat Control Center Connect (pilihan server di **Pengaturan → Server → Single sign-on**, atau pilihan ruang kerja di **Pengaturan → Ruang kerja → Integrasi**) dan Connect melayani Slack | Satu klik dan satu proses masuk Slack. Tidak perlu membuat app, tidak perlu menempel token, tidak ada yang perlu dirotasi |
 | **App Anda sendiri**          | Sebuah app Slack di ruang kerja Slack Anda, dibuat dengan salah satu dari tiga cara di bawah              | Nama bot, deskripsi, dan perintah slash Anda sendiri, dapat diedit dari Control Center |
 
+Untuk berpindah antar-mode, putuskan koneksi lalu hubungkan dengan arah sebaliknya.
+
 ### Tambahkan app bersama Control Center
 
-1. Di Control Center, buka **Pengaturan → Ruang kerja → Integrasi** dan gulir ke kartu **Jembatan chat**
+1. Buka **Pengaturan → Ruang kerja → Integrasi** dan gulir ke kartu **Jembatan chat**
 2. Pada blok Slack, cari baris **Tambahkan Control Center ke Slack** dan klik **Tambahkan ke Slack**
 3. Peramban Anda membuka Slack. Masuk dengan Slack, pilih ruang kerja Slack, dan setujui pemasangan
 4. Ketika peramban menampilkan kode, masukkan ke dialog yang tetap dibiarkan terbuka oleh Control Center. Jika peramban mengembalikan Anda ke aplikasi dengan sendirinya, tidak ada yang perlu diketik
 5. Sebuah notifikasi menyebut nama ruang kerja Slack tempat app ditambahkan, dan blok Slack menampilkan koneksi sebagai berjalan di app bersama Control Center
 
-Hanya admin ruang kerja yang dapat menambahkan app. Baris itu menyebutkan alasannya ketika tidak dapat dimulai: ketika app masuk ruang kerja ini adalah app sendiri alih-alih Connect, ketika Connect Anda tidak punya app Slack, atau ketika ruang kerja ini sudah memiliki app Slack sendiri yang terhubung.
+Hanya admin ruang kerja yang dapat menambahkan app. Pada saat pertama kali ruang kerja Slack terhubung, orang yang menyetujui di Slack harus merupakan admin atau pemilik ruang kerja Slack. Baris itu menyebutkan alasannya ketika tidak dapat dimulai: ketika app masuk ruang kerja ini adalah app sendiri alih-alih Connect, ketika Connect Anda tidak punya app Slack, atau ketika ruang kerja ini sudah memiliki app Slack sendiri yang terhubung.
 
 Berbeda dari app Anda sendiri:
 
-- Slack mengirim peristiwa app bersama ke Connect. Connect hanya menyimpan referensi (id team, kanal, dan pesan) dan membuang teks pesan; server melakukan long-poll ke Connect untuk referensi dan membaca setiap pesan dari Slack sendiri. Teks perintah slash ikut melewati Connect, itulah sebabnya [`/cc ticket`](#kirim-tiket-dari-slack) hanya membuat draf
-- Token bot dienkripsi untuk server ini dan diperbarui melalui Connect, sehingga tidak ada token untuk ditempel atau dirotasi
-- Nama, deskripsi, dan perintah slash bot adalah milik app bersama. Baris Slack menyatakan koneksi berjalan di app bersama dan tidak menawarkan **Sesuaikan bot**
-- Sebuah ruang kerja Slack hanya terikat ke satu server Control Center dalam satu waktu. Menambahkan app dari server lain akan memindahkannya ke sana dan koneksi server ini berhenti
-
-Untuk berpindah antar-mode, putuskan koneksi lalu hubungkan dengan arah sebaliknya.
+- Connect hanya menyimpan referensi ke setiap pesan Slack, bukan teksnya. Teks perintah slash ikut melewati Connect, itulah sebabnya [`/cc ticket`](#kirim-tiket-dari-slack) hanya membuat draf
+- Nama, deskripsi, dan perintah slash bot adalah milik app bersama. Tidak ada **Sesuaikan bot**
+- Satu ruang kerja Slack terhubung ke satu server Control Center pada satu waktu. Menambahkan app dari server kedua ditolak dengan pesan “Ruang kerja Slack ini sudah terhubung ke server Control Center lain.” Putuskan koneksinya di server pertama sebelum memindahkannya
 
 ### App Anda sendiri: tiga cara untuk mendapatkannya
 
@@ -57,9 +48,7 @@ Untuk berpindah antar-mode, putuskan koneksi lalu hubungkan dengan arah sebalikn
 | **Buat di Slack**   | Tidak ada                             | Membuka Slack dengan konfigurasi yang sama sudah terisi; Anda memilih ruang kerja dan mengonfirmasi                       |
 | **Secara manual**   | Token aplikasi yang sudah jadi        | Memverifikasinya dan menghubungkan                                                                                         |
 
-Jalur terpandu adalah satu-satunya yang juga membuat aplikasi tetap _dapat dikelola_ dari Control Center, dan itulah yang memungkinkan [Sesuaikan bot chat](/id-ID/panduan-pengguna/panduan-praktis/sesuaikan-bot-chat/). Aplikasi **Buat di Slack** dapat ditingkatkan menjadi aplikasi terkelola nanti dengan menempelkan token konfigurasi di dialog koneksi.
-
-Peristiwa app Slack milik Anda tidak pernah melewati Connect: Socket Mode mengirimkannya langsung ke server ini.
+Hanya jalur terpandu yang juga membuat app tetap dapat diedit dari Control Center ([Sesuaikan bot chat](/id-ID/panduan-pengguna/panduan-praktis/sesuaikan-bot-chat/)). Anda dapat menambahkannya nanti dengan menghubungkan ulang menggunakan token konfigurasi app.
 
 ## Opsi A: biarkan Control Center membuat aplikasinya
 
@@ -76,57 +65,25 @@ Token konfigurasi dirotasi setiap kali digunakan. Control Center menyimpan nilai
 
 ## Opsi B: buat di Slack dengan konfigurasi terisi
 
-Aplikasi yang sama, tanpa token konfigurasi — Slack membuka layar pembuatannya sendiri dengan seluruh manifes sudah terisi.
-
 1. Di Control Center, buka **Pengaturan → Ruang kerja → Integrasi** dan gulir ke kartu **Jembatan chat**
 2. Pada blok Slack, klik **Buatkan aplikasi**
 3. Sesuaikan nama aplikasi, nama bot, deskripsi, dan perintah slash — semuanya ikut terbawa lewat tautan
 4. Klik **Buat di Slack**. Browser Anda membuka halaman pembuatan aplikasi Slack dengan konfigurasi yang sudah terisi
-5. Pilih ruang kerja Slack dan konfirmasi. Scope, peristiwa, Socket Mode, dan perintah slash sudah benar
+5. Pilih ruang kerja Slack dan konfirmasi
 6. Kembali di Control Center, ikuti dua langkah tersisa yang ditampilkan dialog:
    - **Basic Information → App-Level Tokens**: buat token dengan scope `connections:write` (`xapp-…`)
    - **Install App**: instal ke ruang kerja dan salin **Bot User OAuth Token** (`xoxb-…`)
 7. Klik **Tempel kredensial** dan lanjutkan ke [Hubungkan](#hubungkan)
 
-Slack tidak melaporkan aplikasi mana yang dibuatnya, jadi Control Center tidak mengetahui id aplikasinya dan tautan di langkah 6 mengarah ke daftar aplikasi Anda, bukan langsung ke aplikasi itu. **Sesuaikan bot** memerlukan token konfigurasi.
-
 ## Opsi C: buat aplikasinya sendiri
 
-Buat aplikasi di [api.slack.com/apps](https://api.slack.com/apps), lalu siapkan sebagai berikut.
+Buat app di [api.slack.com/apps](https://api.slack.com/apps) dan siapkan dengan:
 
-**Socket Mode**: aktifkan dan biarkan setiap request URL kosong. Slack menolak manifes yang meminta Socket Mode sekaligus pengiriman webhook.
-
-**Scope token bot** (OAuth & Permissions):
-
-```text
-app_mentions:read
-assistant:write
-channels:history
-chat:write
-commands
-groups:history
-im:history
-users:read
-users:read.email
-```
-
-**Langganan peristiwa** (peristiwa bot):
-
-```text
-app_home_opened
-app_mention
-message.channels
-message.groups
-message.im
-```
-
-`message.channels` dan `message.groups` itulah yang membuat _balasan_ di dalam thread Slack yang sudah dijembatani bisa berfungsi. Tanpa keduanya, hanya sebutan pertama yang akan sampai.
-
-**Perintah slash**: `/cc` (nama apa pun bisa — jembatan memakai perintah apa pun yang terakhir dipakai untuk memanggilnya).
-
-**App Home**: aktifkan tab Messages dan biarkan tetap bisa ditulis, agar anggota dapat mengirim DM ke bot.
-
-**Token**: buat token tingkat aplikasi dengan `connections:write`, lalu instal aplikasi dan salin token OAuth pengguna bot.
+- **Socket Mode** diaktifkan dan setiap URL permintaan kosong
+- Cakupan token bot dan peristiwa bot yang tercantum di [Persyaratan app Slack](/id-ID/panduan-pengguna/referensi/jembatan-chat/#persyaratan-aplikasi-slack). Tanpa `message.channels` dan `message.groups`, balasan di dalam thread yang dijembatani tidak pernah sampai
+- Sebuah perintah slash, `/cc` secara bawaan (nama apa pun dapat dipakai)
+- **App Home**: tab Messages diaktifkan dan dapat ditulisi, sehingga anggota dapat mengirim DM ke bot
+- Sebuah token tingkat app dengan `connections:write`, lalu pasang app dan salin token OAuth pengguna bot
 
 ## Hubungkan
 
@@ -137,43 +94,16 @@ Inilah cara token app milik Anda sampai ke Control Center. App bersama tidak mem
 3. Isi kolom-kolomnya:
 
 | Kolom                                              | Nilai    | Letaknya di Slack                                          |
-| -------------------------------------------------- | -------- | ---------------------------------------------------------- |
-| **Token OAuth pengguna bot**                       | `xoxb-…` | OAuth & Permissions → Bot User OAuth Token                 |
+| ---------------------------------------------- | -------- | ---------------------------------------------------------- |
+| **Token bot**                                  | `xoxb-…` | OAuth & Permissions → Bot User OAuth Token                 |
 | **Token tingkat aplikasi**                         | `xapp-…` | Basic Information → App-Level Tokens (`connections:write`) |
-| **Token refresh konfigurasi aplikasi** (opsional)  | `xoxe-…` | Pasangan token konfigurasi aplikasi di api.slack.com/apps  |
-
-Awalan setiap nilai diperiksa di kedua sisi sebelum apa pun dikirim, jadi nilai
-yang ditempel ke kotak yang salah akan ditolak dengan kalimat yang sama di kedua
-kasus.
+| **Token konfigurasi app (opsional)**         | `xoxe-…` | Pasangan token konfigurasi app di api.slack.com/apps     |
 
 4. Klik **Hubungkan**
 
-Control Center memverifikasi token bot dengan `auth.test` milik Slack _sebelum_ menyimpan apa pun, jadi salah ketik akan dilaporkan kepada Anda, bukan menjadi socket yang diam-diam tidak pernah berfungsi. Token tingkat aplikasi hanya bisa dibuktikan dengan membuka socket, jadi token yang salah akan muncul sesaat kemudian sebagai kesalahan koneksi pada baris yang sama.
+Control Center memeriksa token bot dengan Slack sebelum menyimpan apa pun, sehingga salah ketik langsung dilaporkan. Token tingkat app yang salah akan muncul sesaat kemudian sebagai kesalahan koneksi pada baris yang sama.
 
-Tanpa token konfigurasi aplikasi yang opsional ini, koneksinya tetap berfungsi — Anda hanya tidak dapat mengedit bot dari Control Center.
-
-## Apa yang dilakukan saat menghubungkan
-
-- Menyimpan kredensial di direktori ruang kerja itu sendiri, di samping databasenya, dan hanya bisa dibaca pemilik. Kredensial tidak pernah dikirim kembali ke klien. Untuk app bersama, itu adalah hibah tersegel; token bot jangka pendek yang diperbarui darinya tetap berada di memori
-- Mulai menerima sebutan, balasan thread Slack, DM, dan perintah slash: melalui satu koneksi Socket Mode untuk app Anda sendiri, atau melalui satu long poll Connect milik server untuk app bersama
-- Menyiapkan ulang setiap thread Slack yang pernah dijembatani sebelumnya, sehingga koneksi ulang melanjutkan percakapan yang ada alih-alih menelantarkannya
-- Tidak memakan biaya untuk ruang kerja yang tidak punya aplikasi chat: tidak ada socket, tidak ada timer, tidak ada lalu lintas
-
-:::note[Di mana token disimpan dan mengapa bukan di keychain]
-Kredensial bot adalah satu file JSON biasa per penyedia di
-`<dataDir>/<workspaceId>/chat_credentials/`, ditulis secara atomik dan
-diperketat menjadi hanya pemilik. Itu disengaja, bukan kelalaian: menghapus
-ruang kerja akan menghapus tautan direktori tersebut sehingga tokennya ikut
-hilang, dan `workspace.export` serta cadangan menyalin `workspace.db` — bukan
-direktorinya — sehingga ruang kerja yang Anda serahkan kepada orang lain tidak
-pernah membawa token bot aktif di dalamnya. Konsekuensinya, memulihkan ruang
-kerja di tempat lain berarti menghubungkan ulang Slack di sana.
-
-Akses ke jembatan adalah **keanggotaan** ruang kerja, bukan kepemilikan token.
-Akun Slack harus ditautkan ke pengguna Control Center yang merupakan anggota
-dengan peran yang bisa menulis. Menghubungkan, memutuskan, pemasangan app bersama,
-penyiapan terpandu, tautan penyiapan, dan penyesuaian bot semuanya dibatasi admin.
-:::
+Menghubungkan juga mengaktifkan kembali setiap thread Slack yang sebelumnya dijembatani, sehingga koneksi ulang melanjutkan percakapan yang ada.
 
 ## Verifikasi
 
@@ -185,15 +115,7 @@ Baris Slack menampilkan tag status: **Aktif**, **Menghubungkan…**, **Kesalahan
 
 Setiap anggota yang ingin memakai jembatan ini lalu menautkan akunnya sendiri — lihat [Tautkan akun Slack Anda](/id-ID/panduan-pengguna/panduan-praktis/tautkan-akun-chat/).
 
-## Bagaimana balasan terlihat di Slack
-
-Di atas kata-kata yang dialirkan ada satu kartu terkelompok, dengan satu baris per langkah. Penyiapan adalah satu baris yang judulnya berpindah dari `Working on it…` ke `Cloning …` ke `Starting the agent…`. Penalaran menambahkan baris `Thinking…`; saat langkah itu selesai, pemikiran singkat dapat muncul di baris itu. Setiap alat memiliki barisnya sendiri (`Read lib/main.dart`). Jawabannya tiba sebagai teks biasa di bawah kartu. Kartu berubah menjadi selesai saat giliran berakhir, dan menjadi galat saat prosesnya gagal, terputus, atau mencapai batas gilirannya.
-
-Kartu mulai muncul begitu bot menerima sebutan — `Working on it…` — sehingga thread Slack tidak sepi selama ruang kerja masih dibangun. Sebutan pertama Anda di sebuah kanal Slack membuat percakapan, yang mengkloning repo tempat agen bekerja, sehingga baris penyiapan itu kemudian berbunyi `Cloning acme/widgets…`, lalu `Setting up Reviewer…`, lalu `Starting the agent…`, lalu baris `Thinking…` saat agen benar-benar bernalar. Pada repo besar, penyiapan pertama itu memerlukan waktu; kartu inilah cara Anda tahu bahwa bot sedang bekerja, bukan mengabaikan Anda. Sebutan berikutnya di thread Slack yang sama tetap dibuka dengan `Working on it…`, lalu melewati langkah kloning karena ruang kerjanya sudah ada.
-
-Penalaran berupa dinding teks dan keluaran alat tidak pernah keluar dari Control Center — pemikiran pada baris `Thinking…` adalah satu baris pendek, bukan transkrip. **View in Control Center** di kartu membuka percakapan lengkap di aplikasi desktop — tautannya mengarah ke server Control Center Anda sendiri, yang menyerahkan browser ke aplikasi tersebut.
-
-Jika tidak terjadi apa-apa saat Anda mengkliknya, server yang mengirim pesan itu tidak dapat dijangkau dari mesin tempat Anda mengklik (misalnya server yang hanya loopback diklik dari ponsel), atau Control Center tidak berjalan di sana. Server tanpa alamat yang dapat dijangkau mengirim kartu tanpa tombol, bukan tombol yang tidak menuju ke mana pun.
+Mention pertama di sebuah kanal membuat percakapan dan mengkloning repositori tempat agen bekerja, yang bisa memakan waktu pada repositori besar. Kartu di atas balasan menampilkan setiap langkah penyiapan, lalu **View in Control Center** membuka percakapan di app desktop.
 
 ## Kirim tiket dari Slack
 
@@ -203,70 +125,51 @@ Anggota mana pun yang sudah tertaut dengan peran tulis dapat mengusulkan tiket d
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Teks sebelum `|` adalah judulnya, teks sesudahnya deskripsinya. Bot membalas bahwa ia telah membuat
-drafnya. Belum ada tiket yang dibuat dan tidak ada otomatisasi tiket yang terpicu: draf menunggu Anda
-di **Pengaturan → Anda → Profil → Draf tiket dari chat**, tempat Anda dapat
-memperbaiki judul dan deskripsi, lalu mengklik **Buat tiket** atau **Buang**.
+Teks sebelum `|` adalah judulnya, teks sesudahnya deskripsinya. Bot membalas bahwa ia telah membuat draf tiket. Belum ada tiket yang dibuat: draf menunggu Anda di **Pengaturan → Anda → Profil → Draf tiket dari chat**, tempat Anda dapat memperbaiki judul dan deskripsi, lalu mengklik **Buat tiket** atau **Buang**.
 
 - Hanya anggota yang menjalankan perintah yang melihat draf
-- Draf yang Anda biarkan akan dihapus setelah sehari. Draf disimpan di memori, sehingga memulai ulang server juga menghapusnya
-- Kartunya hanya muncul selama Anda masih memiliki draf
-
-Teks perintah tidak dapat dibaca ulang dari Slack dan, pada app bersama, teks itu telah melewati Connect.
-Membuat tiket di Control Center adalah yang menjadikannya milik Anda.
+- Draf yang Anda tinggalkan akan dihapus setelah sehari, dan memulai ulang server menghapus semua draf
 
 ## Merotasi token
 
-Ini berlaku untuk app milik Anda. App bersama tidak memiliki token untuk dirotasi.
-
-Tempel kembali nilai baru di dialog koneksi dan klik **Hubungkan**. Menghubungkan akan menggantikan koneksi apa pun yang sedang berjalan untuk ruang kerja ini, jadi socket dipanggil ulang dengan kredensial baru.
-
-Dua token yang wajib harus ada pada setiap penghubungan. Token konfigurasi aplikasi yang opsional tetap menyimpan nilainya saat Anda membiarkan kotaknya kosong, jadi merotasi token bot tidak pernah menghilangkan kemampuan Anda untuk mengedit aplikasi.
+Ini berlaku untuk app Anda sendiri. Tempel ulang nilai baru di dialog koneksi dan klik **Hubungkan**. Kedua token wajib harus ada pada setiap koneksi; token konfigurasi app yang opsional tetap menyimpan nilainya saat kotaknya Anda biarkan kosong.
 
 ## Memutuskan
 
-Klik **Putuskan** pada baris Slack (hanya admin). Koneksi ditutup dan kredensialnya dilupakan. Untuk app bersama, Control Center juga menghapus bot dari ruang kerja Slack dan melepaskan ikatannya dengan server ini.
+Klik **Putuskan** pada baris Slack (hanya admin). Koneksi ditutup dan kredensialnya dilupakan. Untuk app bersama, Control Center juga menghapus bot dari ruang kerja Slack dan membebaskannya untuk terhubung ke server lain.
 
-Tautan space dan pengguna sengaja dipertahankan: menghubungkan kembali aplikasi yang sama akan memulihkan setiap thread Slack yang dijembatani. Itu adalah baris dengan cakupan ruang kerja, jadi menghapus ruang kerja tetap menghapusnya.
+Jembatan thread dan akun yang tertaut tetap ada: menghubungkan ulang app yang sama memulihkan setiap thread Slack yang dijembatani.
 
 ## Pemecahan masalah
 
 ### Baris menampilkan "Kesalahan koneksi"
 
-Baca galat yang ditampilkan di samping tag. Kredensial yang ditolak (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) bersifat final — jembatan berhenti mencoba ulang dan menunggu token baru, karena mencoba ulang token yang sudah dicabut selamanya hanya akan membuat Anda terkena pembatasan laju. Tempel kembali tokennya di dialog koneksi.
+Baca galat yang ditampilkan di samping tag. Kredensial yang ditolak (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) menghentikan jembatan sampai Anda menempelkan ulang token di dialog koneksi.
 
 Galat `missing_scope` berarti aplikasi diinstal dengan scope lebih sedikit daripada yang dibutuhkan jembatan. Tambahkan scope yang kurang, instal ulang aplikasi di Slack, lalu hubungkan kembali.
-
-Apa pun yang bersifat sementara (socket terputus, gangguan Slack) akan menyambung ulang sendiri dengan backoff eksponensial yang dibatasi maksimum 30 detik, dan rotasi socket rutin dari Slack tidak menaikkan backoff tersebut.
 
 ### Bot tidak menjawab sebutan
 
 - **Apakah bot ada di kanal?** Slack hanya mengirimkan pesan kanal ke aplikasi yang menjadi anggotanya. Jalankan `/invite @your-bot-name`
 - **Apakah Anda sudah tertaut?** Anggota yang belum tertaut akan menerima balasan di thread Slack itu yang menjelaskan cara menautkan. Lihat [Tautkan akun Slack Anda](/id-ID/panduan-pengguna/panduan-praktis/tautkan-akun-chat/)
-- **Apakah Anda anggota ruang kerja dengan peran yang bisa menulis?** `viewer` atau `guest` akan diberi tahu bahwa perannya hanya baca. Jembatan tidak pernah memulai pekerjaan atas nama seseorang yang tidak dapat diatribusikan
-- **Apakah ruang kerja punya agen?** Tanpa agen, pesannya disimpan tetapi tidak ada yang menjawabnya
+- **Apakah Anda anggota ruang kerja dengan peran yang bisa menulis?** `viewer` atau `guest` akan diberi tahu bahwa perannya hanya baca
+- **Apakah ruang kerja punya agen?** Percakapan baru membangunkan agen CEO ruang kerja, atau agen pertamanya. Tanpa agen, pesannya disimpan tetapi tidak ada yang menjawabnya
 
 ### Ia menjawab di kanal tetapi mengabaikan pesan biasa
 
-Itu memang disengaja. Di luar DM, jembatan hanya menanggapi pesan yang menyebut bot, atau balasan di dalam thread Slack yang sudah dimilikinya. Sisanya adalah percakapan orang lain.
+Itu memang disengaja. Di luar DM, jembatan hanya menanggapi pesan yang menyebut bot, atau balasan di dalam thread Slack yang sudah dimilikinya.
 
 ### Balasan tiba sebagai satu pesan besar alih-alih streaming
 
-Baris tersebut menampilkan "Streaming langsung nonaktif untuk aplikasi Slack ini — balasan tiba sebagai satu pesan." Balasan streaming dari Slack memerlukan fitur Agents & AI Apps pada paket berbayar; saat Slack menolaknya, jembatan berhenti memintanya selama sisa masa hidup koneksi itu dan mengirim balasan utuh sebagai gantinya. Tidak ada yang hilang — transkrip lengkapnya selalu ada di Control Center.
-
-Streaming juga memerlukan jangkar thread Slack, jadi balasan yang tidak punya thread Slack untuk tumbuh akan dikirim utuh. Kartu tugas tetap datang dalam kedua kasus: pada balasan utuh, kartu itu menumpang pesan yang sama dan sudah selesai.
-
-### Balasan tidak punya kartu di atasnya
-
-Kartu tugas Slack adalah bagian dari permukaan Agents & AI Apps baru yang sama dengan streaming, dan Slack hanya menolaknya pada saat pemanggilan. Saat itu terjadi, Control Center mempertahankan balasan dan membuang kartunya selama sisa masa hidup koneksi itu — jawaban tanpa baris status lebih baik daripada baris status tanpa jawaban.
+Baris tersebut menampilkan "Streaming langsung nonaktif untuk app Slack ini — balasan tiba sebagai satu pesan." Balasan streaming Slack memerlukan fitur Agents & AI Apps pada paket berbayar; saat Slack menolaknya, jembatan memposting balasan utuh untuk sisa masa hidup koneksi itu. Hal yang sama berlaku untuk kartu tugas di atas balasan. Transkrip lengkapnya selalu ada di Control Center.
 
 ### "Control Center memerlukan token konfigurasi aplikasi untuk mengedit bot"
 
-Baris **Sesuaikan bot** dinonaktifkan karena koneksinya tidak punya token konfigurasi aplikasi. (Pada app bersama tidak ada baris **Sesuaikan bot** sama sekali: bot adalah milik app bersama.) Ini wajar untuk aplikasi yang dibuat secara manual atau melalui **Buat di Slack** — Slack tidak pernah memberi tahu Control Center aplikasi mana itu. Buat pasangan token di api.slack.com/apps dan hubungkan kembali dengan token refresh yang sudah diisi.
+Baris **Sesuaikan bot** dinonaktifkan karena koneksinya tidak memiliki token konfigurasi app, yang wajar untuk app yang dibuat secara manual atau melalui **Buat di Slack**. Buat pasangan token di api.slack.com/apps lalu hubungkan ulang dengan token terisi.
 
 ### Jawaban panjang terpotong
 
-Slack membatasi satu pesan maksimum 40.000 karakter, jadi jembatan memotong pada 39.000 karakter dan menambahkan penunjuk ke Control Center — balasan yang dipersingkat lebih baik daripada balasan yang langsung ditolak Slack. Teks lengkapnya selalu ada di transkrip space.
+Slack membatasi satu pesan maksimum 40.000 karakter, sehingga jembatan memotong pada 39.000 karakter dan menambahkan penunjuk ke Control Center. Teks lengkapnya selalu ada di transkrip space.
 
 ## Panduan terkait
 

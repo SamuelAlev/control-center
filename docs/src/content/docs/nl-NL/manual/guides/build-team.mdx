@@ -2,61 +2,37 @@
 title: Een agententeam opbouwen
 description: Groepeer agenten onder één leider, zodat toegewezen werk via één coördinator loopt.
 slug: nl-NL/handleiding/gidsen/agententeam-opbouwen
-sourceHash: 55add2d16bf90650b7d4cbda7aa78f0fdf1b72e2
+sourceHash: b1fd549227e353419772387053eacfc1083d2d4a
 ---
-
-Deze gids laat je zien hoe je een team aanmaakt, er een leider aan geeft en werk erheen routeert.
 
 Een team is een benoemde groep agenten binnen één werkruimte, waarbij één agent als **leider** is aangewezen. Wijs je een ticket aan het team toe, dan wordt de leider gewekt; die splitst het werk op en delegeert aan de leden. Is de run van een lid klaar, dan wordt de leider weer gewekt om te bepalen wat er daarna komt.
 
-Teams maak je aan, hernoem je en stel je samen op **Instellingen → Werkruimte → Agenten → Teams**. Je routeert werk op twee manieren naar een team: een agent roept `assign_ticket` aan met de `team_id` van dat team, of een pipeline-node **Team dispatch** dispatcht het team (zonder een ticket toe te wijzen). De toewijzingskiezer van een ticket toont jou en individuele agenten.
-
 ## Een team aanmaken
 
-1. Open **Instellingen → Werkruimte → Agenten** (`/settings/workspace/agents`).
+1. Open **Instellingen → Werkruimte → Agenten**.
 2. Klik op **Teams** in de paginakop.
 3. Klik op **Add team**.
 4. Voer een **Teamnaam** in (bijvoorbeeld “backend” of “review squad”) en een optionele **Beschrijving**, en klik daarna op **Aanmaken**.
 
-Het team is aangemaakt en geselecteerd, en de editor opent in het rechterpaneel.
-
 ## De leider instellen
 
-Deze stap is waar de hele functie op rust. In de editor van het team:
-
-1. Kies onder **Leider** een agent. De helptekst zegt het precies: “De coördinator die aan het team toegewezen werk ontvangt en delegeert aan het best passende lid.”
+1. Kies onder **Leider** een agent: de coördinator die werk dat aan het team is toegewezen ontvangt en delegeert aan het best passende lid.
 2. Vul optioneel **Werkinstructies** in — vrije tekst die de leider bij elk gerouteerd ticket meekrijgt.
 
-Als je een agent tot leider promoveert, wordt die ook lid als dat nog niet zo was. Een team dat op **Geen leider** staat, is inactief: er wordt niets gedispatcht wanneer er werk naartoe wordt gerouteerd, en haal je de huidige leider uit de ledenlijst, dan staat het team weer zonder leider.
+Een team dat op **Geen leider** staat, is inactief: er wordt niets gedispatcht wanneer er werk naartoe wordt gerouteerd, en haal je de huidige leider uit de ledenlijst, dan staat het team weer zonder leider.
 
 ## Leden toevoegen
 
-Gebruik in dezelfde editor de ledenkaart om agenten uit de werkruimte toe te voegen en te verwijderen. De leden vormen de lijst waarover de leider delegeert.
+In dezelfde editor gebruik je **Lid toevoegen** om agenten uit de werkruimte toe te voegen en **Verwijderen uit team** om ze eruit te halen. De regel **Rapporteert aan** van een agent speelt hierbij geen rol.
 
-Teams zijn gebonden aan een werkruimte: alleen agenten in deze werkruimte kunnen lid worden.
+## Werk naar het team routeren
 
-## Het team een ruimte geven
+Er is geen teamoptie in de kiezer voor de toegewezen persoon van een ticket. Werk komt op een van twee manieren bij een team terecht:
 
-Er is geen automatische teamruimte. Wil je er een, maak dan een gewone ruimte aan via **Ruimtes** en voeg de agenten van het team daaraan toe. Een `Team` bevat een naam, beschrijving, leider, instructies en leden — geen koppeling met een ruimte.
+- Een agent roept `assign_ticket` aan met de `team_id` van het team.
+- Een pipelinenode **Team dispatch** stuurt het team aan met een prompt, zonder ticket. De dispatchmodus is `allParallel` (één taak per lid, wachtend tot elke run is voltooid) of `manager` (alleen de leider, die coördineert in het gesprek).
 
-## Rapportagelijnen staan los hiervan
-
-Elke agent heeft ook een veld **Rapporteert aan**, dat je instelt op **Instellingen → Werkruimte → Agenten**. Dat bouwt de rapportageboom van de werkruimte op, die je ziet via de knop **Organigram** op de agentenpagina.
-
-Die stuurt de teamroutering niet aan. Een leider kiest een gedelegeerde uit de ledenlijst van het team op basis van skills en rol, niet via de rapportageketen. Toegangsrechten voor geheugen zijn gekoppeld aan de rol van een agent, niet aan de rapportageketen, en geen enkel analyseoppervlak aggregeert per team of hiërarchie. Delegatiebeveiligingen begrenzen de diepte en detecteren cycli, maar ze vereisen nooit dat het doel een ondergeschikte is.
-
-## Wat een gerouteerd ticket doet
-
-Wanneer een ticket wél een teamtoewijzing heeft:
-
-1. De leider van het team wordt gedispatcht met het ticket, de werkinstructies en de ledenlijst.
-2. De leider delegeert aan leden en legt zijn evaluatie vast met de tool `record_team_activity` — `action` (gedelegeerd), `no_action` (niets meer te doen, wat verdere hertriggeringen stopt) of `failed`.
-3. Een lidrun die de leider met een `@mention` of een bericht heeft gestart, wekt de leider opnieuw wanneer die eindigt, in het gesprek waaruit de leider hem wekte, begrensd door de no-action-guard. Werk dat de leider met `delegate_task` heeft overgedragen, wekt hem wanneer het ticket is afgehandeld, en een vraag die hij met `ask_agent` heeft gesteld, wekt hem met het antwoord (zie [Agents laten samenwerken](/nl-NL/handleiding/gidsen/agents-laten-samenwerken/)).
-
-De pipeline-node **Team dispatch** is het andere toegangspunt. Die neemt een team-id, een prompt en een dispatchmodus:
-
-- `allParallel` — één taak per lid in een gedeeld verborgen gesprek, dat blijft wachten tot elke run is afgerond, waarbij de uitvoer van elk lid wordt verzameld onder de uitvoersleutel van de node
-- `manager` — dispatcht alleen de leider, die in het gesprek coördineert
+Een team heeft geen eigen ruimte. Wil je er een, maak dan een gewone ruimte aan via **Ruimtes** en voeg de agenten van het team daaraan toe.
 
 ## Gerelateerde gidsen
 

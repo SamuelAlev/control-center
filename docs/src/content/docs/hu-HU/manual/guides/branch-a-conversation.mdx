@@ -2,16 +2,10 @@
 title: Beszélgetés elágaztatása
 description: Próbáljon ki egy másik megközelítést egy korábbi ponttól anélkül, hogy elveszítené a már meglévőt, majd ágaztasson el vagy exportáljon, amit meg szeretne tartani.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/beszelgetes-elagaztatasa
-sourceHash: 2c64e4e499d6095eca7ee38ee3fbe490210ee4ec
+sourceHash: 376708fd513e2fc214383b1e05caece508b55e59
 ---
 
-Ez az útmutató megmutatja, hogyan térjen vissza egy beszélgetés egy korábbi pontjára, és vigye onnan máshová — közben megőrizve az elhagyott útvonalat.
-
-## Az egyetlen dolog, amit érdemes tudni
-
-**Az elágaztatás nem ír semmit.** A beszélgetés üzenetek fája, a csúcsán egy mutatóval, és a visszalépés a mutatót mozgatja. Semmi nem törlődik, semmi nem rejtőzik el, és a visszaváltás is csupán egy újabb mutatómozgatás.
-
-Ezért biztonságos itt egy prompt szerkesztése és újrafuttatása: a válasz, amelyhez hasonlított, még mindig ott van.
+**Az elágaztatás nem ír semmit.** A beszélgetés üzenetekből álló fa, amelynek csúcsán egy mutató áll, és a visszalépés ezt a mutatót mozgatja.
 
 ## Az ágak megtekintése
 
@@ -19,12 +13,10 @@ Ezért biztonságos itt egy prompt szerkesztése és újrafuttatása: a válasz,
 /tree
 ```
 
-A navigátor minden üzenetet felsorol, minden elágazásnál behúzva, az aktuális útvonalat pedig **Ezen az ágon** jelöléssel látja el. Egy soha el nem ágazott beszélgetés ugyanúgy lapos listaként jelenik meg, mint mindig — a navigátor ránézésre semmibe sem kerül, amíg nincs mit navigálni.
-
-Minden sor két műveletet kínál.
+A navigátor minden üzenetet felsorol, elágazásonként behúzva, az aktuális útvonalat pedig **Ezen az ágon** jelöléssel mutatja.
 
 | Művelet                          | Hatás                                                     |
-| -------------------------------- | --------------------------------------------------------- |
+| ------------------------------- | --------------------------------------------------------- |
 | **Folytatás innen**              | A mutatót mozgatja. A következő üzenete attól az üzenettől folytatódik. |
 | **Elágazás új beszélgetésbe**    | Az addig az üzenetig vezető útvonalat egy új beszélgetésbe másolja. |
 
@@ -35,48 +27,38 @@ Minden sor két műveletet kínál.
 3. **Folytatás innen.**
 4. Írja be az új promptot.
 
-A régi folytatás még mindig a fában van; a `/tree` mostantól két útvonalat mutat attól a ponttól, és szabadon válthat közöttük.
-
-:::note[Az elhagyott útvonal még mindig ott van]
-Az elágaztatás nem rejt el és nem töröl semmit. A `/tree` minden útvonalat felsorol, az aktuálisat **Ezen az ágon** jelöléssel látja el, és ezzel válthat.
-:::
-
 ## Elágazás: vigye máshová
 
-Az elágazás az útvonalat egy **új beszélgetésbe** másolja ugyanabban a térben. Akkor használja, amikor a két irány továbbra is szétválik, és inkább egymás mellett szeretné látni őket, mint váltogatni.
-
-A másolat friss üzenetazonosítókat kap. Két beszélgetés, amely osztozna a sorokon, mutatná egymás későbbi üzeneteit — pontosan ezt hivatott megakadályozni az elágazás.
+Az elágaztatás az útvonalat ugyanabban a térben lévő **új beszélgetésbe** másolja.
 
 ## Visszavonás és elágaztatás
 
-Két különböző eszköz, és a különbség számít.
-
 |                     | Visszavonás                                        | Elágaztatás                      |
-| ------------------- | -------------------------------------------------- | -------------------------------- |
+| ------------------- | -------------------------------------------------- | ------------------------------- |
 | A későbbi üzenetek  | Elrejtve az átiratból                              | Továbbra is láthatók a `/tree`-ben |
 | A **worktree**      | Visszaáll a kör pillanatképére                     | Érintetlen marad                 |
 | Visszavonás         | A **Visszavonás visszavonása** visszaállítja a köteget | A mutató visszahelyezése         |
 
-A visszavonás akkor a választás, amikor az ügynök olyan *fájlokat* módosított, amelyeket vissza szeretne kapni. Az elágaztatás akkor, amikor a beszélgetés rossz irányba ment, de a fájlok rendben vannak.
-
-A visszavonás az ág csúcsát is mozgatja, így a következő üzenete a megfelelő helyről folytatódik, nem egy olyan farokból, amelyet már senki sem lát.
+A visszavonás akkor a választás, amikor az ügynök olyan *fájlokat* módosított, amelyeket vissza szeretne kapni. Az elágaztatás akkor, amikor a beszélgetés rossz irányba ment, de a fájlok rendben vannak. Visszavonás üzenetből a **Visszaállítás ide** gombbal indítható; a küldött üzenet szerkesztése ugyanezt az utat kínálja (**Visszaállítás oda**), lásd: [Csevegés ügynökkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel/#elküldött-üzenet-szerkesztése).
 
 ## Vigye ki az alkalmazásból
 
 ### `/export`
 
-Egy **önálló HTML-fájlt** ír: a teljes beszélgetést összecsukható eszközkártyákkal, amelyek megmutatják, mit kapott és mit adott vissza az egyes hívások. Nincs stíluslap, nincs szkript, nincs képhoszt — működik pendrive-ról, és működni fog öt év múlva is.
+Egy **önálló HTML-fájlt** ír: a teljes beszélgetést összecsukható eszközkártyákkal, amelyek megmutatják, mit kapott és mit adott vissza az egyes hívások.
 
 - **Asztali alkalmazás:** `Documents/ControlCenter/exports/`, időbélyeggel ellátva, hogy egy második export ne írja felül az elsőt.
 - **Web:** a böngésző letöltése.
 
 ### `/dump`
 
-Az átiratot markdownként a vágólapra másolja, az eszközhívásokkal összecsukható blokkokban. Ezt érdemes egy hibajegybe beilleszteni.
+Az átiratot markdown formában a vágólapra másolja, az eszközhívásokat összecsukható blokkokban.
 
-A gondolatmenet szándékosan marad ki: az a modell piszkozatfelülete, egy hibajelentést pedig ember olvas.
+## Kapcsolódó útmutatók
 
-## Kapcsolódó
+- [Csevegés ügynökkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel/)
+- [Slash-parancsok](/hu-HU/kezikonyv/referencia/slash-parancsok/): `/tree`, `/export`, `/dump`
 
-- [Beszélgetési előzmények](/hu-HU/kezikonyv/fogalmak/beszelgetesi-elozmenyek/) — miért egy mutatómozgatás a fa, és mit állít vissza valójában a folytatás
-- [Slash-parancsok](/hu-HU/kezikonyv/referencia/slash-parancsok/) — `/tree`, `/export`, `/dump`
+## Kapcsolódó fogalmak
+
+- [Beszélgetési előzmények](/hu-HU/kezikonyv/fogalmak/beszelgetesi-elozmenyek/): miért egy mutatómozgatás a fa, és mit állít vissza valójában a folytatás

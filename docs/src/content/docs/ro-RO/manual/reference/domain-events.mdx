@@ -1,265 +1,107 @@
 ---
 title: Evenimente de domeniu
-description: Catalog complet al celor 54 de evenimente de domeniu, al payload-urilor lor și al abonaților din partea serverului care le consumă.
+description: Toate evenimentele de domeniu, care pot porni un pipeline și variabilele pe care le transmite fiecare declanșator unei rulări.
 slug: ro-RO/manual/referinta/evenimente-de-domeniu
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## Bus-ul de evenimente
+Ceva ce se întâmplă în Control Center (un pull request care este îmbinat, un tichet care este atribuit, un mediu care devine gata) este publicat ca eveniment de domeniu. Douăzeci și patru dintre ele pot porni un pipeline printr-un declanșator de eveniment; nimic altceva nu poate. O rulare citește datele evenimentului ca variabile `{{key}}` în prompturi, scripturi și condiții.
 
-`DomainEventBus` este un bus de publicare/abonare de tip broadcast, în proces. Publicatorii apelează `publish(event)`; abonații consumă un flux tipizat `on<T>()`. Fiecare eveniment implementează `DomainEvent` și poartă `occurredAt`.
+Cât timp o rulare pornită de un eveniment mai merge, același eveniment din nou nu pornește o a doua rulare a acelui pipeline. **Spațiu șters**, **Spațiu arhivat** și **Procesul mediului s-a încheiat** nu poartă nimic după care să se potrivească, deci fiecare livrare pornește o rulare.
 
-**Bus-ul rulează în interiorul `cc_server`.** Fiecare publicator și fiecare abonat activ se află acolo. Niciun client nu vede acest bus — serverul retransmite un subset selectat ca și cadre JSON-RPC `notifications/*`, filtrate per abonat după apartenența la spațiul de lucru.
+## Evenimente declanșatoare
 
-| Măsură                                                     | Număr                                       |
-| ----------------------------------------------------------- | --------------------------------------------- |
-| Clase concrete de evenimente                                | 54                                          |
-| Fișiere sursă (`packages/cc_domain/lib/core/domain/events/`) | 14 (plus `domain_event_bus.dart`)           |
-| Baze abstracte care nu sunt publicate niciodată direct       | 1 (`TaskLifecycleEvent`, o ierarhie sigilată) |
+Eticheta din selector este cea pe care o arată biblioteca de noduri a editorului; tipul evenimentului este ce se stochează pe declanșator.
 
-Fiecare eveniment din catalogul de mai jos se află în acel singur director; nu există evenimente de domeniu declarate în altă parte.
+### Pull requests
 
-## Evenimente de spațiu de lucru, agent și repo
+| Eticheta din selector | Tipul evenimentului | Se declanșează când | Variabile | Ascultător încorporat |
+| --- | --- | --- | --- | --- |
+| PR extern deschis | `ExternalPrDetected` | Un pull request deschis pe platforma de cod, nu din Control Center | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| PR publicat | `PullRequestPublished` | Un pull request deschis din Control Center sau de un agent | `pr_id`, `repo_owner`, `repo_name` | |
+| Starea PR s-a schimbat | `PullRequestStatusChanged` | Pull request-ul este îmbinat, închis, deschis, redeschis sau aprobat | `status`; `pr_id`, `repo_full_name`, `pr_number` când sunt cunoscute | `release_notes` (filtrat la `merged`) |
+| PR îmbinat | `PrMerged` | Pull request-ul este îmbinat, nu închis sau redeschis | `pr_id`, `agent_id` | |
+| Capul PR s-a schimbat | `PrHeadChanged` | Commit-uri noi sunt trimise pe un pull request deschis | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| Revizuirea a devenit învechită | `ReviewBecameStale` | Commit-urile noi mută pull request-ul dincolo de commit-ul pe care îl citise o revizuire AI terminată | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
 
-| Eveniment          | Payload                                                | Se declanșează când                                     |
-| ------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| `WorkspaceCreated`  | `workspaceId`                                          | Spațiul de lucru este creat                             |
-| `AgentRunCompleted` | `agentId`, `runId?`, `workspaceId?`, `conversationId?` | Fluxul procesului agentului se încheie, înainte ca starea finală să fie scrisă. Păstrat doar pentru puntea conversației PR și pentru analiză |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | Starea finală a unei rulări este scrisă; publicat exact o dată per rulare. `endReason` este `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` sau `serverStopped`. Rularea unui subagent nu publică nimic |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | Un obiectiv se încheie sau începe să aștepte revizuirea unei persoane |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | Un program sau o urmărire se încheie (și-a îndeplinit unica declanșare, a expirat, și-a consumat rulările sau costul, a fost anulat, obiectivul lui s-a încheiat, persoana lui a plecat) |
-| `AgentAwaitingInput` | `workspaceId`, `kind`, `summary`, `spaceId?`, `conversationId?`, `agentId?`, `agentName?` | Un agent începe să aștepte un om: o aprobare, o întrebare `ask_user` sau o rulare oprită din cauza credențialelor (`kind` este `approval`, `question` sau `credential`) |
-| `RepoAdded`         | `repoId`, `path`, `workspaceId`                        | Un repo este înregistrat; declanșează indexarea codului în fundal |
-| `SkillUpdated`      | `workspaceId`, `slug`, `origin`, `computedHash`, `scanVerdict?` | Un skill este instalat sau actualizat, purtând verdictul scanării lanțului de aprovizionare |
+**Starea PR s-a schimbat** este singurul declanșator de eveniment cu filtru în editor: alegeți una sau mai multe stări sub **Doar când starea este**.
 
-## Evenimente de PR și de revizuire
+### Tichete
 
-Primul bloc este chiar ciclul de viață al PR-ului. Al doilea este **urmărirea PR-urilor proprii**: semnale despre un PR pe care *l-ai* deschis tu, fiecare purtând `forUserId`, astfel încât interogarea periodică să le direcționeze către persoana vizată, în loc să le difuzeze tuturor.
+| Eticheta din selector | Tipul evenimentului | Se declanșează când | Variabile | Ascultător încorporat |
+| --- | --- | --- | --- | --- |
+| Tichet creat | `TicketCreated` | Un tichet este creat în acest spațiu de lucru | `ticket_id` | |
+| Starea tichetului s-a schimbat | `TicketStatusChanged` | Un tichet trece între stări | `ticket_id`, `from`, `to` | |
+| Tichet atribuit | `TicketAssigned` | Un tichet este atribuit unei persoane, unui agent sau unei echipe | `ticket_id`, `ticket_title`; `ticket_body`, `ticket_url` când sunt setate | `ticket_to_pr` |
+| Tichet finalizat | `TicketCompleted` | Un tichet se încheie cu succes | `ticket_id` | |
+| Tichet eșuat | `TicketFailed` | O rulare a agentului a eșuat, iar tichetul este marcat ca eșuat | `ticket_id`, `error_message` | |
+| Tichet anulat | `TicketCancelled` | Un tichet este anulat și nu va continua | `ticket_id` | |
 
-| Eveniment                  | Payload                                                                  | Se declanșează când                                                                                                                 |
-| -------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `PullRequestPublished`     | `prId`, `workspaceId`, `repoOwner`, `repoName`                           | Agentul deschide un PR                                                                                                              |
-| `PullRequestStatusChanged` | `status`, `workspaceId`, `prId?`, `repoFullName?`, `prNumber?`           | PR îmbinat/închis/deschis/redeschis/aprobat                                                                                         |
-| `PrMerged`                 | `prId`, `workspaceId`, `agentId`                                         | PR-ul este îmbinat — un semnal îngust, doar de îmbinare, păstrat pentru analitice/notificări                                        |
-| `PrReviewRequested`        | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | GitHub cere revizuirea din partea utilizatorului serverului (interogare periodică a notificărilor, `review_requested`)              |
-| `PrMentioned`              | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | Utilizatorul serverului este menționat într-un PR (interogare periodică a notificărilor, `mention`)                                 |
-| `ExternalPrMerged`         | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `mergedByLogin?` | Un PR urmărit extern (care nu vine de la un agent) a fost îmbinat, detectat de interogarea periodică a notificărilor GitHub; se mapează la categoria de notificări `prMerged` |
-| `ExternalPrDetected`       | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `author`, `workspaceId?` | PR care nu vine de la un agent, găsit prin interogare periodică — doar pentru pipeline-uri (conduce `external_pr_welcome`), nu generează nicio notificare |
-| `PrHeadChanged`            | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `previousHeadSha`, `headSha`, `workspaceId` | SHA-ul de vârf al PR-ului s-a schimbat — autorul a făcut push                                                        |
-| `ReviewBecameStale`        | `workspaceId`, `spaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `reviewedHeadSha`, `headSha` | O revizuire IA finalizată nu mai descrie PR-ul pe care l-a revizuit. Se declanșează doar când există o revizuire pentru commitul înlocuit, așa că rămâne un semnal, nu un ping la fiecare push |
+### Spații și mesaje
 
-### Urmărirea PR-urilor proprii
+| Eticheta din selector | Tipul evenimentului | Se declanșează când | Variabile | Ascultător încorporat |
+| --- | --- | --- | --- | --- |
+| Mesaj primit | `MessageReceived` | Un mesaj nou sosește într-un spațiu | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| Spațiu șters | `SpaceDeleted` | Un spațiu este șters | `space_id` | `pr_merged_cleanup` |
+| Spațiu arhivat | `SpaceArchived` | Un spațiu este arhivat | `space_id` | |
+| Provizionare spațiu modificată | `SpaceProvisioningChanged` | Configurarea arborilor de lucru ai unui spațiu începe, se termină sau eșuează | `space_id`, `status` | |
 
-Toate șase poartă `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle` și un `forUserId` opțional.
+### Medii
 
-| Eveniment                 | Payload suplimentar                                                                 | Se declanșează când                                                            |
-| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `PrMergeReadinessChanged` | `ready`, `reason`                                                                    | Un PR pe care l-ai creat tu a devenit îmbinabil sau a încetat să mai fie      |
-| `PrReviewDecisionChanged` | `decision`, `reviewersRemaining`, `approverLogin?`                                   | Un revizor a aprobat, a cerut modificări sau i-a fost respinsă o aprobare      |
-| `PrChecksStatusChanged`   | `failing`, `failingCheckName?`, `failingCheckUrl?`                                   | CI-ul a devenit roșu sau și-a revenit                                          |
-| `PrCommentMentioned`      | `commentId`, `authorLogin`, `bodyPreview`, `isReviewComment`, `threadId?`, `path?`, `line?` | Cineva te-a menționat într-un comentariu de PR sau într-un comentariu de revizuire |
-| `PrThreadReplied`         | `commentId`, `authorLogin`, `bodyPreview`, `threadId?`, `path?`, `line?`             | Cineva a răspuns într-un fir de revizuire în care te afli                     |
-| `PrThreadResolved`        | `threadId`, `commentId?`, `path?`, `line?`                                           | Cineva a marcat ca rezolvat un fir de revizuire în care te afli               |
+| Eticheta din selector | Tipul evenimentului | Se declanșează când | Variabile | Ascultător încorporat |
+| --- | --- | --- | --- | --- |
+| Stare mediu modificată | `EnvironmentStatusChanged` | Un mediu al unui spațiu trece într-o stare nouă | `space_id`, `environment_id`, `status` | |
+| Mediu pregătit | `EnvironmentReady` | Un mediu al unui spațiu a pornit și poate fi utilizat | `space_id`, `environment_id`; `url` când are o adresă | |
+| Mediu distrus | `EnvironmentDestroyed` | Un mediu al unui spațiu este demontat | `space_id`, `environment_id` | |
+| Proces de mediu încheiat | `EnvironmentProcessExited` | Un proces rulat de un mediu se încheie | `space_id`, `environment_id`, `component_id`, `exit_code` | |
 
-### Urmărirea pull request-ului
+### Spațiu de lucru
 
-Publicat de interogarea pull request-urilor deschise, pentru fiecare pull request pe care îl interoghează, indiferent cine l-a scris, pentru urmăririle `on:pr_*` ale agenților. Toate trei poartă `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `headRef` și `authorLogin`.
+| Eticheta din selector | Tipul evenimentului | Se declanșează când | Variabile | Ascultător încorporat |
+| --- | --- | --- | --- | --- |
+| Depozit adăugat | `RepoAdded` | Un depozit este legat de acest spațiu de lucru | `repo_id`, `repo_local_path`, `repo_name` (numele folderului copiei de lucru), `analyze_architecture` (întotdeauna adevărat) | `index_code` |
+| Skill actualizat | `SkillUpdated` | Un skill este instalat sau actualizat | `slug`, `origin`, `computed_hash`; `scan_verdict` când este scanat | `skill_analysis` |
+| Prag de buget depășit | `BudgetThresholdCrossed` | Se depășește o limită de cheltuieli a unui spațiu de lucru sau a unui agent | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| Înregistrare a unei întâlniri oprită | `MeetingRecordingStopped` | O înregistrare a unei întâlniri se încheie | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
 
-| Eveniment | Payload suplimentar | Se declanșează când |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | Fiecare verificare a capului pull request-ului s-a terminat |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | Pull request-ul a primit o revizuire sau comentarii noi |
-| `PrWatchClosed` | `merged` | Pull request-ul a fost îmbinat sau închis |
+## Alte porniri
 
-## Evenimente de mesagerie
+| Pornire | Variabile |
+| --- | --- |
+| Rulare manuală | Intrările declarate ale pipeline-ului, sub cheile lor. O intrare **Depozit** setează `repo_id`, `repo_local_path` și `repo_full_name`, plus `repo_owner` și `repo_name` când depozitul are un remote de forge |
+| Program | `trigger_id`, `planned_at` (momentul la care rularea trebuia să înceapă, ISO 8601) |
+| Webhook | `trigger_id`, `raw_body`; `payload` (corpul decodat, când este un obiect JSON) și `eventAction` (când expeditorul îl denumește) |
 
-| Eveniment                  | Payload                                                                                                                    | Se declanșează când                                                                                                                                                                         |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageReceived`          | `spaceId`, `messageId`, `senderName`, `contentPreview`, `isAgentMessage`, `workspaceId?`, `mentions`, `requestedByUserId?`, `senderUserId?` | Sosește un mesaj nou                                                                                                                                                        |
-| `SpaceCreated`             | `spaceId`, `workspaceId`                                                                                                   | Spațiul este creat                                                                                                                                                                          |
-| `SpaceDeleted`             | `spaceId`, `workspaceId`                                                                                                   | Spațiul este șters                                                                                                                                                                          |
-| `SpaceProvisioningChanged` | `workspaceId`, `spaceId`, `status`, `step?`                                                                                | Spațiul de lucru al spațiului intră în provisionare, ajunge la un pas (clonarea unui repo, checkout la un PR, configurarea unui agent) sau trece în ready/failed — puntea de chat îl povestește pe cardul său de sarcină |
+## Variabile pe care le are fiecare rulare
 
-## Evenimente de tichete
+| Variabilă | Descriere |
+| --- | --- |
+| `workspace_id` | Spațiul de lucru în care rulează pipeline-ul |
+| `pipeline_run_id` | Această rulare |
+| `step_id` | Pasul care o citește |
+| `requested_by_user_id` | Membrul care a pornit rularea; lipsește când rularea a fost pornită de un eveniment, un program sau un webhook |
 
-| Eveniment              | Payload                                                                                                                      | Se declanșează când                          |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `TicketCreated`        | `ticketId`, `workspaceId`                                                                                                    | Tichetul este creat                       |
-| `TicketAssigned`       | `ticketId`, `ticketTitle`, `ticketBody?`, `ticketUrl?`, `assignedAgentId?`, `assigneeType`, `assignedTeamId?`, `workspaceId` | Tichetul este atribuit unui principal sau unei echipe |
-| `TicketCompleted`      | `ticketId`                                                                                                                   | Munca se încheie (stare finală)           |
-| `TicketFailed`         | `ticketId`, `errorMessage`                                                                                                   | Agentul eșuează (stare finală)            |
-| `TicketCancelled`      | `ticketId`                                                                                                                   | Tichetul este anulat (stare finală)       |
-| `TicketStatusChanged`  | `ticketId`, `workspaceId`, `from`, `to`                                                                                      | Orice schimbare de stare                  |
-| `TicketReassigned`     | `ticketId`, `workspaceId`, `fromAgentId?`, `toAgentId?`                                                                      | Tichetul este reatribuit                  |
-| `TicketDetailsUpdated` | `ticketId`, `workspaceId`                                                                                                    | Titlul, descrierea sau prioritatea se schimbă |
+Fiecare pas își scrie și rezultatul sub propria **Cheie de ieșire**, pe care pașii următori o citesc în același mod. Lista **Inserează o variabilă** din editor arată ce poate citi un pas în acel punct al graficului.
 
-## Evenimente de ciclu de viață al sarcinilor
+## Alte evenimente
 
-Fluxul unificat al ciclului de viață al sarcinilor — o singură rulare de agent trimisă, identificată prin id-ul jurnalului ei de rulare. Fiecare eveniment poartă `taskId`, un `seq` monoton per sarcină, `workspaceId?`, `agentId?` și o `phase`; rândurile de mai jos enumeră doar câmpurile suplimentare.
+Acestea notifică persoane, trezesc agenți sau actualizează aplicația, dar nu pot porni un pipeline.
 
-| Eveniment                   | Payload                       | Se declanșează când                                                                              |
-| --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `TaskDispatched`            | —                             | Sarcina este predată unui backend pentru execuție                                                |
-| `TaskRunning`               | —                             | Sarcina a început să producă ieșire                                                              |
-| `TaskWaitingLocalDirectory` | `lockedPath`, `holderTaskId?` | Sarcina este parcată — o altă sarcină deține blocajul de cale de pe disc de care are nevoie      |
-| `TaskProgress`              | `note?`                       | Punct de control de progres în timpul rulării                                                    |
-| `TaskMessage`               | `messageType`, `content`      | Mesaj transmis în flux (text/thinking/tool_use/tool_result/error); raportat în faza `progress`   |
-| `TaskCompleted`             | `summary?`                    | Sarcina s-a încheiat cu succes                                                                   |
-| `TaskFailed`                | `errorMessage`                | Sarcina s-a încheiat cu o eroare                                                                 |
-| `TaskCancelled`             | —                             | Sarcina este anulată înainte de finalizare                                                       |
-
-Enumul `TaskPhase` are și un membru `queued`, dar nimic nu publică un eveniment de coadă — nu există clasa `TaskQueued`. Primul cadru observabil al unei sarcini este `TaskDispatched`.
-
-## Evenimente de pipeline
-
-| Eveniment              | Payload                                       | Se declanșează când                                                         |
-| ---------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
-| `PipelineRunCompleted` | `workspaceId`, `pipelineRunId`, `templateId`  | Rularea se încheie                                                          |
-| `PipelineRunCancelled` | `workspaceId`, `pipelineRunId`, `templateId`  | Rularea este anulată (de utilizator sau de sistem) — o oprire deliberată, nu o eroare |
-| `PipelineRunFailed`    | `workspaceId`, `pipelineRunId`, `templateId`, `errorMessage` | Rularea eșuează                                              |
-
-Sunt publicate doar tranzițiile finale. Nu există `PipelineRunStarted` și niciun eveniment per pas: progresul unui pas ajunge la clienți prin rândurile propriei rulări și prin fluxul ciclului de viață al sarcinilor al agentului pe care l-a trimis, nu prin bus.
-
-## Evenimente de observabilitate
-
-| Eveniment                | Payload                                                                                                  | Se declanșează când             |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `ActivityLogged`         | `id`, `actorType`, `actorId?`, `action`, `entityType`, `entityId?`, `details?`, `workspaceId?`, `runId?` | Se creează o intrare în pista de audit |
-| `BudgetThresholdCrossed` | `scopeType`, `scopeId`, `spentMicros`, `budgetMicros`, `isHardStop`                                        | Cheltuiala depășește pragul   |
-
-## Evenimente de identitate și apartenență
-
-| Eveniment                    | Payload                         | Se declanșează când                                                                                         |
-| ---------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `WorkspaceMemberAdded`       | `workspaceId`, `userId`, `role` | Un utilizator se alătură unui spațiu de lucru (folosirea unei invitații sau adăugarea de către un administrator) |
-| `WorkspaceMemberRemoved`     | `workspaceId`, `userId`         | Un membru este eliminat — sesiunile active ale acelui utilizator, limitate la spațiul de lucru, trebuie să reverifice imediat accesul |
-| `WorkspaceMemberRoleChanged` | `workspaceId`, `userId`, `role` | Rolul unui membru se schimbă                                                                                |
-
-Apartenența este întreaga suprafață de identitate de pe bus. Crearea utilizatorilor și revocarea dispozitivelor au loc, dar nu sunt publicate ca evenimente de domeniu — revocarea se aplică direct asupra sesiunilor active, în loc să treacă prin bus.
-
-## Evenimente de calendar și întâlniri
-
-| Eveniment                 | Payload                                                                                | Se declanșează când                                                                                          |
-| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `CalendarAuthExpired`     | `workspaceId`, `accountEmail`                                                          | Tokenul de reîmprospătare OAuth al unui cont conectat este invalid permanent (publicat o dată per episod de deconectare) |
-| `MeetingStartingSoon`     | `workspaceId`, `eventId`, `title`, `startTime`, `meetingUrl?`                          | Un eveniment de calendar începe în fereastra de anticipare configurată                                        |
-| `MeetingRecordingStopped` | `workspaceId`, `meetingId`, `title`, `userNotes`, `transcript`, `summaryInstructions?` | O înregistrare de întâlnire se încheie și declanșează pipeline-ul încorporat `meeting_summary`               |
-
-## Evenimente de stații
-
-| Eveniment           | Payload                                       | Se declanșează când                                                                                                                                                                                   |
-| ------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `RigClosedEvent`    | `workspaceId`, `rigId`, `reason`              | O stație a dispărut, împreună cu motivul închiderii; consumatorii acționează doar la `backendFailure` — orice alt motiv este cerut sau însoțit de un `RigReaped` |
-| `RigControlChanged` | `workspaceId`, `rigId`, `controller?`         | Un om a preluat controlul exclusiv asupra unei stații sau l-a predat înapoi (`controller` null la eliberare — evenimentul nu înregistrează cine a renunțat)  |
-| `RigReaped`         | `workspaceId`, `rigId`, `reason`, `agentId?`  | Sistemul a recuperat o mașină: inactivitate, TTL sau evacuare din cauza presiunii pe memorie (raportată ca `idleTimeout`), împreună cu agentul care o conducea |
-
-**Deschiderea** unei stații nu este un eveniment. Pornirea se încheie, iar rândul stației trece în ready; nu se publică nimic, așa că nu există niciun `RigOpened` la care să te abonezi.
-
-## Subdomenii fără niciun eveniment
-
-Mai multe subsisteme care par conduse de evenimente din exterior nu sunt. Sunt enumerate aici pentru că absența lor este o decizie de proiectare care merită cunoscută înainte de a porni în căutarea unui hook:
-
-| Subdomeniu          | Cum se propagă starea în schimb                                                                          |
-| ------------------- | --------------------------------------------------------------------------------------------------------- |
-| Memorie             | `propose_fact` și cele înrudite scriu și returnează; rechemarea citește. Nimic nu publică la un fapt sau un conflict |
-| Orchestrare         | Propunerea, aprobarea ei și rularea de pipeline generată sunt rânduri și apeluri RPC                     |
-| Documente de plan   | `submit_plan` scrie o revizie; aprobarea materializează o orchestrare. Niciuna nu este anunțată          |
-| Artefacte           | `publish_artifact` / `revise_artifact` scriu revizii direct                                              |
-| Aprobări            | Escaladarea este gestionată în interiorul serviciului de flux de aprobare                                |
-| Sincronizarea tichetelor | Coordonatorul de furnizori se abonează la evenimentele de tichet de mai sus; webhook-urile primite sunt aplicate direct |
-| Reîmprospătarea calendarului | O sincronizare inserează sau actualizează evenimente, iar clientul recitește; nu există nicio difuzare de reîmprospătare |
-
-## Abonați
-
-Fiecare abonat de mai jos este construit în interiorul `runCcServer` (sau al unui serviciu pe care acesta îl construiește). Nu există niciun abonat pe partea de client.
-
-| Abonat                              | Evenimentele pe care le consumă                                                                      |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `WorkspaceSeeder`                   | `WorkspaceCreated`                                                                                   |
-| Popularea suitei de eval-uri de început (inline) | `WorkspaceCreated`                                                                       |
-| Provisionarea spațiului de chat (inline) | `SpaceCreated`                                                                                   |
-| `PipelineTriggerDispatcher`         | Fiecare `DomainEvent`; fiecare trigger activ filtrează după propriul tip                             |
-| `SubPipelineResumeListener`         | `PipelineRunCompleted`, `PipelineRunFailed`                                                          |
-| `PipelineCostRollupListener`        | `AgentRunSettled`                                                                                    |
-| `BudgetEvaluationListener`          | `AgentRunSettled`                                                                                    |
-| `MeetingSummaryReconciler`          | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` (doar rulările `meeting_summary`) |
-| `PipelineStepResumeListener`        | `AgentRunSettled`                                                                                    |
-| `AgentRunTaskCompleter`             | `AgentRunSettled`                                                                                    |
-| `GoalSupervisor`                    | `AgentRunSettled` — decide următorul pas al obiectivului                                             |
-| `CheckerDispatchListener`           | `AgentRunSettled` — pune verificatorul în coadă ca trezire; sare peste segmentele și revizuirile obiectivului |
-| `TeamRoutingService`                | `AgentRunSettled`, `TicketAssigned`                                                                  |
-| `WakeQueueService` | `AgentRunSettled` — livrează treziri care au așteptat încheierea rulării |
-| `WakeRuleService` | `AgentRunSettled` (buclele care își stabilesc singure ritmul), `GoalSettled` (încheie programele unui obiectiv), `PrWatch*`, `EnvironmentProcessExited`, `EnvironmentReady`, încheierile de tichete și rulări de pipeline (urmăriri), `WorkspaceMemberRemoved` (încheie programele acelei persoane) |
-| `PeerAskService` | `AgentRunSettled` — răspunde la întrebările pe care și le-au pus agenții și trezește cel care a întrebat |
-| `LimitParkService` | `AgentRunSettled` cu `usageLimit` — așteaptă resetarea providerului |
-| `ImprovementReviewService` | `GoalSettled` (un obiectiv verificat) și `AgentRunSettled` — pune în coadă revizuirea de îmbunătățire și citește rezultatul ei |
-| Pas de obiectiv de pipeline (`goal.pursue`) | `GoalSettled`, `AgentRunSettled`, `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` — reia pasul, taxează orchestrarea și urmărește rularea de pipeline |
-| `OrchestrationRunListener`          | `PipelineRunCancelled`, `PipelineRunFailed`                                                          |
-| `MultiVendorTicketSyncCoordinator`  | `TicketCreated`, `TicketAssigned`, `TicketReassigned`, `TicketStatusChanged`, `TicketDetailsUpdated` |
-| `WorktreeGcListener`                | `TicketCompleted`, `TicketCancelled`, `SpaceDeleted`, `PrMerged`, `PullRequestStatusChanged`         |
-| `ChatBridgeService`                 | `MessageReceived`, `SpaceProvisioningChanged`                                                        |
-| `ActivityLogPersister`              | `ActivityLogged`                                                                                     |
-| `RigEventListener`                  | `RigControlChanged`, `RigReaped`, `RigClosedEvent` — injectează o notificare în limbaj simplu pe canalul de direcționare al agentului care conduce |
-| `StaleReviewWatcher`                | `PrHeadChanged` — publică `ReviewBecameStale` doar când există o revizuire finalizată pentru commitul înlocuit |
-| `GitHubPrConversationBridge`        | `AgentRunCompleted` — răspunsuri în conversațiile de PR, în ieșire                                   |
-| `NotificationFeedRecorder`          | Cele douăzeci și două de evenimente din clasa notificărilor de mai jos                                |
-| `RemoteEventForwarder`              | Aceleași douăzeci și două, plus `TicketReassigned` și fiecare `TaskLifecycleEvent`. Cele trei evenimente de apartenență doar îi invalidează cache-ul de apartenență per spațiu de lucru; ele nu sunt retransmise ca frame-uri |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved` — elimină abonamentele la spațiile de lucru atașate de acel utilizator; socketul rămâne deschis |
-
-`TicketAssigned` este un semnal de audit și de notificare și un trigger de pipeline. Atribuirea către un agent înregistrează proprietatea și nu pornește nicio rulare — nu există niciun dispecer de tichete. Atribuirea către o echipă (`assignedTeamId` setat) este excepția: `TeamRoutingService` trimite liderul echipei.
-
-Toast-urile live vin din cadrele JSON-RPC de mai jos.
-
-## Maparea notificărilor
-
-Pe server, `NotificationFeedRecorder` și `RemoteEventForwarder` transformă aceste evenimente în cadre JSON-RPC `notifications/*` (`notification_wire.dart`). Pe client, `RpcNotificationMapper` → `mapNotificationFrame` transformă un cadru într-o `AppNotification`.
-
-Există exact **șaptesprezece** categorii de notificări. Mai multe evenimente se mapează la mai mult de o metodă JSON-RPC, pentru că respectivul cadru poartă tranziția (eșuat versus revenit), în timp ce categoria poartă întrebarea („ce face CI-ul?”).
-
-| Categorie              | Eveniment sursă           | Metodă JSON-RPC                                                        |
-| ---------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| `newMessage`           | `MessageReceived`         | `notifications/message_received` (te menționează)                      |
-| `agentRunCompleted`    | `MessageReceived`         | `notifications/message_received` (`is_agent_message`, fără să te menționeze) |
-| `agentAwaitingInput`   | `AgentAwaitingInput`      | `notifications/agent_awaiting_input`                                   |
-| `ticketAssigned`       | `TicketAssigned`          | `notifications/ticket_assigned`                                        |
-| `ticketStatusChanged`  | `TicketStatusChanged`     | `notifications/ticket_status_changed`                                  |
-| `pullRequestPublished` | `PullRequestPublished`    | `notifications/pr_published`                                           |
-| `prMerged`             | `PrMerged`                | `notifications/pr_merged`                                              |
-| `prMerged`             | `ExternalPrMerged`        | `notifications/external_pr_merged`                                     |
-| `prMentioned`          | `PrMentioned`             | `notifications/pr_mentioned`                                           |
-| `prMentioned`          | `PrCommentMentioned`      | `notifications/pr_comment_mentioned`                                   |
-| `reviewRequested`      | `PrReviewRequested`       | `notifications/pr_review_requested`                                    |
-| `reviewStale`          | `ReviewBecameStale`       | `notifications/review_stale`                                           |
-| `prMergeReadiness`     | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked`                 |
-| `prReviewDecision`     | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus`       | `PrChecksStatusChanged`   | `notifications/pr_checks_failed` / `pr_checks_recovered`               |
-| `prThreadActivity`     | `PrThreadReplied`         | `notifications/pr_thread_replied`                                      |
-| `prThreadActivity`     | `PrThreadResolved`        | `notifications/pr_thread_resolved`                                     |
-| `meetingStartsSoon`    | `MeetingStartingSoon`     | `notifications/meeting_starting_soon`                                  |
-| `calendarAuthExpired`  | `CalendarAuthExpired`     | `notifications/calendar_auth_expired`                                  |
-| `rigStatusChanged`     | `RigControlChanged`       | `notifications/rig_control_changed`                                    |
-| `rigStatusChanged`     | `RigReaped`               | `notifications/rig_reaped`                                             |
-| `rigStatusChanged`     | `RigClosedEvent`          | `notifications/rig_closed`                                             |
-
-Cadrul de preluare a stației nu este livrat înapoi celui care a preluat controlul, o
-eliberare nu este filtrată (evenimentul nu înregistrează cine a renunțat), iar doar o
-închidere `backendFailure` produce un cadru `rig_closed` — celelalte motive sunt
-fie cerute, fie deja acoperite de cadrul de recuperare.
-
-`AgentAwaitingInput` este publicat de `AgentAwaitingInputPublisher`, care
-urmărește registrele de aprobări și de blocări pe credențiale pentru intrări noi
-și este anunțat de `AgentQuestionService` despre fiecare întrebare `ask_user`. O
-așteptare înseamnă un singur eveniment; când așteptarea se încheie, nu se
-publică nimic.
-
-Cele cinci categorii de PR-uri proprii poartă `forUserId`, așa că ajung la autor, nu la toată lumea din spațiul de lucru.
-
-Cinci cadre pentru munca de lungă durată, fiecare adresat persoanei căreia îi privește (`for_user_id`): `notifications/goal_settled` (din `GoalSettled`), `notifications/wake_rule_ended` (din `WakeRuleEnded`), `notifications/improvement_proposed`, `notifications/pipeline_run_held` (o rulare de pipeline reținută la plafonul de cost al orchestrării sale) și `notifications/waiting_digest` (o dată pe zi, ce așteaptă o persoană). Fiecare poartă `notification_kind`: `notify` corespunde lui `agentRunCompleted`, iar `question` și `review` corespund lui `agentAwaitingInput`. Fiecare cadru care notifică poartă acum `notification_kind`, iar un cadru cu `quiet: true` (un program care s-a încheiat, un obiectiv care s-a încheiat) ajunge în centrul de notificări fără toast, sunet sau notificare push zgomotoasă.
-
-`RemoteEventForwarder` retransmite în plus `TicketReassigned` ca `notifications/ticket_reassigned` și fiecare `TaskLifecycleEvent` ca `notifications/task_<phase>`. Niciuna nu se mapează la o categorie de notificări — ele conduc interfața live, nu centrul de notificări. Evenimentele de apartenență nu sunt retransmise ca frame-uri: ele invalidează cache-ul forwarder-ului, iar gazdele de sesiune elimină abonamentele la spațiile de lucru ale membrului eliminat.
+| Zonă | Evenimente |
+| --- | --- |
+| Rulările agenților | `AgentRunSettled` (starea finală a unei rulări este scrisă, o dată pentru fiecare rulare, cu un motiv de încheiere: `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` sau `serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, precum și evenimentele ciclului de viață al sarcinilor (`TaskDispatched`, `TaskRunning`, `TaskWaitingLocalDirectory`, `TaskProgress`, `TaskMessage`, `TaskCompleted`, `TaskFailed`, `TaskCancelled`) |
+| Obiective și programe | `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest` |
+| Pull request-uri | `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`; pentru pull request-urile pe care le-ați creat, `PrMergeReadinessChanged`, `PrReviewDecisionChanged`, `PrChecksStatusChanged`, `PrCommentMentioned`, `PrThreadReplied`, `PrThreadResolved`; pentru urmăririle pull request-urilor ale agenților, `PrWatchChecksSettled`, `PrWatchReviewActivity`, `PrWatchClosed` |
+| Pipeline-uri | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled`, `PipelineRunHeld` (reținută la plafonul de cost al orchestrării sale), `PipelineNotificationRequested` (un pas **Trimite notificare**) |
+| Tichete | `TicketReassigned`, `TicketDetailsUpdated` |
+| Spații și documente | `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged` |
+| Spațiu de lucru și membri | `WorkspaceCreated`, `WorkspaceRestored`, `ImportedAuthorityAccepted`, `WorkspaceMemberAdded`, `WorkspaceMemberRemoved`, `WorkspaceMemberRoleChanged`, `UserProfileChanged`, `ActivityLogged` |
+| Calendar | `CalendarAuthExpired`, `MeetingStartingSoon` |
+| Rig-uri | `RigControlChanged` (o persoană a preluat sau a eliberat controlul), `RigReaped` (sistemul a recuperat o mașină inactivă sau expirată), `RigClosedEvent` (un rig a dispărut) |
 
 ## Vezi și
 
-- [Evenimente de domeniu](/ro-RO/manual/concepte/evenimente-de-domeniu/)
-- [Trigger-e de pipeline](/ro-RO/manual/ghiduri-practice/triggere-pipeline/)
+- [Configurează trigger-ele pipeline-urilor](/ro-RO/manual/ghiduri-practice/triggere-pipeline/)
+- [Pipeline-uri](/ro-RO/manual/concepte/pipeline-uri/)
+- [Pași de pipeline](/ro-RO/manual/referinta/pasi-pipeline/)
 - [Notificări](/ro-RO/manual/ghiduri-practice/notificari/)

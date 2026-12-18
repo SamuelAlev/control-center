@@ -2,7 +2,7 @@
 title: Kódhoszt csatlakoztatása
 description: Csatlakoztassa a GitHubot, a GitLabot vagy a Bitbucketet, hogy a PR-felület, a repóregisztráció és az ügynökfutások működjenek — egy munkaterület mindhárom szolgáltatást használhatja.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/kodhoszt-csatlakoztatasa
-sourceHash: 6860edfcac8086c2cb6e3ab3052b3304f4ff3f29
+sourceHash: 60cabde8c75eea0202ab339b6ab209b8717aadf5
 ---
 
 A Control Center három kódhosztszolgáltatással működik, amelyeket az egész alkalmazásban **forge**-oknak neveznek: **GitHub**, **GitLab** és **Bitbucket Cloud**. Egyik sem az alapértelmezett. Csatlakoztasson egyet, és minden működik; csatlakoztasson többet, és egy munkaterület egyszerre tartalmazhat repókat mindhárom forge-ból.
@@ -15,22 +15,9 @@ A forge a repo **tulajdonsága**, amelyet a regisztrációkor az `origin` távol
 2. Keresse meg a **Kódtárhely** kártyát. Minden támogatott forge szerepel rajta, akár csatlakoztatva van, akár nem.
 3. A **GitHub** sorban nyomja meg a **Bejelentkezés: GitHub** gombot. A **GitLab** vagy **Bitbucket** sorban nyomja meg a **Token hozzáadása** gombot, és illesszen be egyet.
 
-**A GitHub kizárólag bejelentkezéssel működik.** A bejelentkezés a szerver saját GitHub Appján, a Control Center Connecten keresztül, vagy a munkaterület adminisztrátora által a **Beállítások → Munkaterület → Integrációk** oldalon ehhez a munkaterülethez kiválasztott alkalmazásokon keresztül fut (lásd [GitHub-integráció beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-integracio/)); nincs beillesztendő GitHub-token. A GitLab és a Bitbucket továbbra is személyes tokent fogad.
+A GitHub csak bejelentkezésre szolgál; lásd: [GitHub-integráció beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-integracio/). Minden hitelesítő adat az Öné, a szerveren tárolódik, és minden olyan eszközön használható, ahonnan bejelentkezik. Egy GitLab- vagy Bitbucket-token a szerveren lévő minden munkaterületen működik; a GitHub-bejelentkezése is, kivéve, ha egy munkaterületnek saját bejelentkezési alkalmazásai vannak, és ekkor a kártya ezt megnevezi.
 
-Akár így, akár úgy, a hitelesítő adat **az Öné, és a szerveren él**, a felhasználói azonosítójához rendelve: nem tárolódik token azon a gépen, amelyre beírta, minden eszköz, amelyről bejelentkezik, ugyanazt használja, és más tag nem tudja kiolvasni. A **következő kérésnél** lép életbe — nincs mit újraindítani, a leválasztás pedig azonnal leállítja a küldését.
-
-A kártya megmutatja, hol használják a fiókjait. A GitLab- vagy Bitbucket-token az Ön számára **a szerveren minden munkaterületen** érvényes, ezért egyszer kell beillesztenie. A GitHub-bejelentkezése is ilyen, kivéve ha egy munkaterületnek saját bejelentkezési alkalmazásai vannak: az a munkaterület saját GitHub-bejelentkezést tart fenn, és a kártya ezt megnevezi.
-
-Minden sor az Ön **saját** hitelesítő adatának állapotát mutatja. Csak az Ön saját hitelesítő adata válaszol Ön helyett; semmi más nem lép a helyébe:
-
-| A sor jelzi | Jelentés |
-| --- | --- |
-| `Bejelentkezve mint octocat` | Az Ön saját hitelesítő adata van használatban |
-| `Nincs csatlakoztatva` | Nincs hitelesítő adata ehhez a forge-hoz |
-| `A(z) GitHub bejelentkezésed (octocat) lejárt. Jelentkezz be újra.` | A bejelentkezése lejárt, vagy a forge visszavonta |
-| `Szüneteltetve: a munkaterület bejelentkezési szolgáltatása megváltozott` | A munkaterület másik bejelentkezési szolgáltatásra váltott. Az Ön bejelentkezése megmarad, és ha visszaváltanak, újra működik, ezért nincs bejelentkezés gomb |
-| `A(z) GitHub most nem érhető el. Újrapróbálkozás folyamatban.` | Átmeneti kimaradás. A Control Center tovább próbálkozik; nincs teendő |
-| Egy mondat, amely megmagyarázza, miért nem elérhető a bejelentkezés | Például `A(z) GitHub bejelentkezés nincs beállítva ehhez a munkaterülethez.` vagy `A munkaterület bejelentkezési szolgáltatása megváltoztatta az azonosságát. Egy adminnak meg kell erősítenie.` Az adminisztrátorok kapnak egy gombot a problémát megoldó beállításhoz |
+Az a sor, amelyen `Paused: this workspace's sign-in service changed` szerepel, megtartja az Ön bejelentkezését arra az esetre, ha a munkaterület visszavált, ezért nem kínál bejelentkezési gombot. Ha a bejelentkezés egyáltalán nem érhető el, a sor megmondja, miért, az adminisztrátorok pedig gombot kapnak a javító beállításhoz.
 
 ### Milyen tokent vár el az egyes forge-ok
 
@@ -41,14 +28,14 @@ Minden sor az Ön **saját** hitelesítő adatának állapotát mutatja. Csak az
 
 A Bitbucket az Ön **fiókjának e-mail-címét használja felhasználónévként**, a tokent pedig jelszóként, ezért a Bitbucket-párbeszédablak mindkettőt kéri. A Bitbucket munkaterület-, projekt- vagy repo-**hozzáférési token** nem tartozik senkihez, ezért ez a párbeszédablak elutasítja: helyette egy [automatizálási token](#automatizálási-token-hozzáadása) kell. Ugyanez vonatkozik a GitLab **projekt-** vagy **csoport-hozzáférési tokenjére**: mentés előtt a GitLabtól lekérdezzük, kihez tartozik a token, és a bot tokenjét itt elutasítjuk.
 
-A token soha nem kötődik egy munkaterülethez: forge-onként egy tartozik Önhöz, és a szerveren minden munkaterület ezt használja. A **Leválasztás** mindegyikből eltávolítja.
+A token cseréjéhez nyomja meg a **Token frissítése** gombot, és illessze be az újat, majd a régit vonja vissza a forge-on. A **Leválasztás** eltávolítja azt minden munkaterületről.
 
 ### Háttérmunka
 
-Az ember nélkül futó munkának (ügynökfutások, pipeline-ok, PR-lekérdezés) is kell hitelesítő adat, és ezt minden forge másképp oldja meg:
+A háttérben futó munkához, amelyhez nincs mögötte személy (pull request lekérdezés, AI-átnézési megjegyzések, ütemezett és webhook-alapú futtatások), saját hitelesítő adat kell:
 
-- **GitHub** — egyszerre egyetlen repóra szóló token, amelyet a szerver GitHub Appja vagy a Connect állít ki, és arra korlátozódik, amit egy felelős tag ott megtehet. Soha nem egy személy bejelentkezése adódik át egészben, és semmilyen környezeti változó vagy beillesztett token nem lép a helyébe. Lásd: [GitHub-integráció beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-integracio/#kinek-a-nevében-szól-a-hitelesítő-adata)
-- **GitLab** és **Bitbucket** — csak a repo **automatizálási tokenje**: a munkaterület adminisztrátora ehhez a repóhoz, vagy a munkaterület adott forge-jának minden repójához egy bot-hozzáférési tokent ad. A repo saját tokenje felülírja a munkaterületiét. A lekérdezett PR-ok, az MI-átnézési megjegyzések, valamint a senki által nem kért pushok és merge requestek ezt a tokent használják, ezért a forge-on ezek a bot nevén jelennek meg, soha nem egy tagén. Egyetlen tag személyes tokenje sem léphet a helyébe, és nincs szerverszintű vagy környezeti változós token. Automatizálási token nélkül a repo háttérmunkája szünetel, és a repó-hozzáférési értesítés ezt jelzi.
+- **GitHub** a szerver vagy a munkaterület GitHub Appját használja, vagy a Control Center Connectet. Lásd: [Kinek a nevében szól a hitelesítő adata](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-integracio/#kinek-a-nevében-szól-a-hitelesítő-adata).
+- **GitLab** és **Bitbucket** kizárólag a tároló **automatizálási tokenjét** használja. Ennek hiányában a tárolón futó háttérmunka szünetel, a repó-hozzáférési értesítés pedig ezt jelzi. Az Ön személyes tokenje nem helyettesíti.
 
 A tag által kért munka (megjegyzés, átnézés, egy ügynök által az ő nevében nyitott merge request) továbbra is az adott tag saját tokenjét használja.
 
@@ -59,7 +46,7 @@ Csak a munkaterület-adminisztrátorok látják és módosíthatják az automati
 - **Egy repóhoz:** nyissa meg a **Beállítások → Munkaterület → Tárolók** menüt. Az **Automatizálási tokenek** kártya minden GitLab- és Bitbucket-repót listáz, megmutatva a benne működő botot, a **A munkaterület tokenjét használja** üzenetet vagy a **Nincs token. Az automatizálás itt szünetel.** jelzést. Nyomja meg a **Token hozzáadása** gombot a repó sorában.
 - **Egy forge minden repójához:** nyissa meg a **Beállítások → Munkaterület → Integrációk** menüt, keresse meg az **Automatizálási tokenek** kártyát, és nyomja meg a **Token hozzáadása** gombot a GitLab vagy a Bitbucket sorában. A mentés után a token által nem olvasható repók megnevezésre kerülnek, és szünetelnek.
 
-Ha a háttérmunka már szünetel, az adminisztrátorok a repó-hozzáférési értesítésen is közvetlenül kapnak **Token hozzáadása** gombot. A **Token frissítése** lecseréli a tokent; a kuka gomb eltávolítja, és az a repó, amely így tokenje nélkül marad, szünetel. Ha a forge később visszautasít egy tárolt tokent (visszavont vagy lejárt), annak sora ezt jelzi, és az általa lefedett repók szünetelnek, amíg ki nem cseréli.
+A repó saját tokenje felülírja a munkaterület tokenjét. Ha a háttérmunka már szünetel, az adminisztrátorok a repó-hozzáférési értesítésen is közvetlenül kapnak **Token hozzáadása** gombot. A **Token frissítése** lecseréli a tokent; a kuka gomb eltávolítja, és az a repó, amely így tokenje nélkül marad, szünetel. Ha a forge később visszautasít egy tárolt tokent (visszavont vagy lejárt), annak sora ezt jelzi, és az általa lefedett repók szünetelnek, amíg ki nem cseréli.
 
 | Forge         | Automatizálási token                                                                                     | Hol hozza létre                                                |
 | ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
@@ -67,21 +54,6 @@ Ha a háttérmunka már szünetel, az adminisztrátorok a repó-hozzáférési �
 | **Bitbucket** | **Repo-, projekt- vagy workspace-hozzáférési token** repo-olvasási jogosultsággal, plusz pull request-írási jogosultsággal a megjegyzésekhez és pull requestekhez (repo-írási jogosultsággal a pushokhoz) | A repo, a projekt vagy a workspace → Settings → Access tokens  |
 
 A GitLab a munkát a token bot-felhasználója nevén mutatja; a Bitbucket a hozzáférési token nevén.
-
-### Bitbucket: hozzáférési token vagy API-token
-
-A Bitbucketnek kétféle tokenje van, és a Control Center szétválasztja őket:
-
-- Az **API-token** (id.atlassian.com) az Atlassian-fiókjához tartozik, és az e-mail-címével együtt használják. Ez **az Ön** hitelesítő adata, és a **Kódtárhely** alá tartozik a **Beállítások → Ön → Profil** oldalon.
-- A **hozzáférési token** (egy repo, projekt vagy workspace beállításaiban létrehozva) az adott repóhoz, projekthez vagy workspace-hez tartozik, nem egy személyhez. Ez egy **automatizálási token**, és az **Automatizálási tokenek** alá tartozik.
-
-Mindkét párbeszédablak elutasítja a másik típust, és megmondja, hová tartozik.
-
-## Ön minden forge-on más személy
-
-Ugyanaz az ember `octocat` a GitHubon, a GitLabon pedig teljesen más. A Control Center **forge-onként** oldja fel az Ön azonosságát, és repónként a megfelelőt használja; ettől lesz helyes a „átnézésre vár”, a „saját létrehozás” és az „Ön jóváhagyta ezt” jelzés egy vegyes munkaterületen.
-
-Ha egy forge azonossága nem oldódott fel, a repói semmit nem adnak a beérkezett üzenetekhez, ahelyett hogy mindenre illeszkednének. A beérkezett üzenetek ezt jelzik, ahelyett hogy azt állítanák, hogy mindennel végeztek.
 
 ## Csak azt látja, amit a saját fiókja láthat
 
@@ -92,32 +64,32 @@ Egy repo pull requestjei akkor jutnak el Önhöz, ha a munkaterületi szerepe en
 - **3 repo rejtve van, mert ebben a munkaterületben nincs hozzá hozzáférése**: kérjen hozzáférést egy munkaterület-adminisztrátortól
 - **Hozzáférésének ellenőrzése 3 további repóhoz…**: rövid ideig látszik, amíg a Control Center megerősíti, mit olvashat a fiókja
 
-A kódra ugyanez a szabály vonatkozik. Ha egy repó fájljait, diffjeit vagy keresését, illetve az azon futó terminált szeretné megnyitni, ahhoz szükséges a repóhoz tartozó jogosultság ebben a munkaterületben, és a saját forge-fiókjának is olvasnia kell tudnia a repót. A munkaterület-adminisztrátorokra is ez vonatkozik; csak a szerver tulajdonosa mentesül. Ha a forge-ot nem lehet elérni az ellenőrzéshez, ezt látja: „Nem sikerült igazolni a forge-hozzáférését. Próbálja újra.” (a forge nevével). Lásd: [A kód a forge-ot követi](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-kód-a-forge-ot-követi).
+A kódra ugyanez a szabály vonatkozik. Ha egy repó fájljait, diffjeit vagy keresését, illetve az azon futó terminált szeretné megnyitni, ahhoz szükséges a repóhoz tartozó jogosultság ebben a munkaterületben, és a saját forge-fiókjának is olvasnia kell tudnia a repót. A munkaterület-adminisztrátorokra is ez vonatkozik; csak a szerver tulajdonosa mentesül. A nem látható pull requesthez tartozó átnézési tereket és pipeline-futtatásokat Ön sem látja. Lásd: [A kód a forge-ot követi](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-kód-a-forge-ot-követi).
 
-Ugyanez a szabály vonatkozik mindarra, ami ezekből a pull requestekből készül. Egy áttekintési tér, az üzenetei és az ügynökfuttatásai addig tűnnek el, amíg nem látja annak a pull requestjét, a nyitva lévő áttekintési tér pedig bezárul, ha elveszíti a hozzáférést. A rejtett pull requesthez tartozó pipeline-futtatások kikerülnek a futtatáslistájából. Az Önnek dolgozó ügynökök sem tudják olvasni ezeket az áttekintési tereket. A munkaterület repólistája minden olyan repót megmutat, amelyhez ebben a munkaterületben hozzáfér, még akkor is, ha a forge-fiókja még nem éri el.
+## Vegyes munkaterületek
 
-Ha a forge korlátozza a kérések számát vagy nem elérhető, a Control Center néhány percig még mutatja, amit utoljára megerősített, majd elrejti ezeket a pull requestöket, amíg újra nem tudja ellenőrizni őket.
-
-## Egy Beérkezett, minden forge
-
-A beérkezett üzenetek és a PR-sor minden, a munkaterületen képviselt forge-ra szétágazik, és az eredményeket egyetlen folyamba egyesíti — egy GitHub-pull request és egy Bitbucket-pull request egymás mellett jelenik meg, időrend szerint rendezve, nem szállító szerint csoportosítva.
-
-A hibák elszigeteltek. Egy leállt vagy sebességkorlátozott forge nem érinti a többit, a repói pedig a legutóbbi ismert állapotukat őrzik, amíg helyre nem áll; soha nem üríti ki a teljes beérkezett üzenetek listáját. Egy repo, amelyet a szerver már nem ér el, kiesik ahelyett, hogy elavult pull requestöket mutatna, és a **repó-hozzáférési értesítés** megnevezi a megoldással együtt: telepítse a GitHub Appot a szervezetére, adja hozzá a repót az App repóihoz, folytassa a felfüggesztett telepítést, kérje meg a felelős tagot, hogy jelentkezzen be újra, vagy adjon automatizálási tokent egy GitLab- vagy Bitbucket-repóhoz. Az adminisztrátorok gombot kapnak a GitHub App lépéseihez és a token hozzáadásához.
+A Control Center **forge-onként** ismeri, kicsoda Ön, így a „Az én átnézésemre vár” és a „Általam létrehozott” jelölés minden repóra helyesen érvényes. Egy leállt, sebességkorlátozott vagy nem csatlakoztatott forge a többit nem érinti. Egy repo, amelyet a szerver már nem ér el, kiesik, a **repó-hozzáférési értesítés** pedig megnevezi a megoldással együtt: telepítse a GitHub Appot a szervezetére, adja hozzá a repót az App repóihoz, folytassa a felfüggesztett telepítést, kérje meg a felelős tagot, hogy jelentkezzen be újra, vagy adjon automatizálási tokent egy GitLab- vagy Bitbucket-repóhoz.
 
 ## Mire képes az egyes forge-ok
 
-Minden forge támogatja az alapciklust: pull requestek listázása és megnyitása, diffek olvasása, megjegyzés sorba és általánosan, átnézés, összefésülés és lezárás. Ezen túl valóban különböznek, és a Control Center elrejti azt, amit egy forge nem tud, ahelyett hogy olyan vezérlőt mutatna, amely csendben meghiúsul.
+Minden forge támogatja az alapciklust: pull requestek listázása és megnyitása, diffek olvasása, megjegyzések írása soron belül és általánosan, átnézés, összefésülés és lezárás. A GitLab a pull requestet **merge request**-nek nevezi. Ezen túl a forge-ok eltérnek egymástól, a Control Center pedig elrejti azt, amit egy forge nem tud:
 
 | Képesség                          | GitHub | GitLab | Bitbucket |
 | --------------------------------- | :----: | :----: | :-------: |
 | Kötegelt (függő) átnézések        |   ✓    |   ✓    |     —     |
 | Változtatások kérése              |   ✓    |   ✓    |     ✓     |
+| Átnézés újbóli kérése             |   ✓    |   —    |     —     |
+| Megjegyzésszálak feloldása        |   ✓    |   —    |     —     |
 | Fájlonkénti „megnézve” állapot szinkronizálva |   ✓    |   —    |     —     |
 | Emoji-reakciók                    |   ✓    |   ✓    |     —     |
 | Csapat- / csoport-átnézők         |   ✓    |   ✓    |     —     |
 | Javasolt átnézők                  |   ✓    |   —    |     ✓     |
+| Piszkozat / átnézésre kész        |   ✓    |   ✓    |     —     |
+| Címkék                            |   ✓    |   ✓    |     —     |
 | CI-eredmények egy PR-en           |   ✓    |   ✓    |     ✓     |
 | CI-feladat lépéseinek/naplóinak böngészése |   ✓    |   ✓    |     —     |
+| CI újrafuttatása                  |   ✓    |   —    |     —     |
+| Összefésülési ütközések feloldása |   ✓    |   —    |     —     |
 | Egymásra épülő pull requestek     |   ✓    |   —    |     —     |
 | PR-leírássablonok                 |   ✓    |   ✓    |     —     |
 | Értesítések lekérdezése           |   ✓    |   —    |     —     |
@@ -130,23 +102,15 @@ Ahol egy képesség hiányzik, a funkció becsületesen visszalép:
 - A **kötegelt átnézések** Bitbucketen megjegyzésenként küldik el a megjegyzéseket, így az átnézők egyenként, és nem egyszerre látják őket.
 - A **PR-fejreferencia hiánya** Bitbucketen azt jelenti, hogy a pull request kijelölésekor a forrásága név szerint töltődik le, ami meghiúsul, ha az ág már törlődött.
 
-## Szóhasználat
-
-A GitLab a pull requestet **merge request**-nek hívja. A Control Center a saját modelljében végig „pull request”-et mond, és az adott forge saját megnevezését használja, amikor arról a forge-ról beszél.
-
 ## Hibaelhárítás
-
-### A PR-lista üres, és azt írja, hogy egy forge nincs csatlakoztatva
-
-Nincs hitelesítő adata ehhez a forge-hoz. Jelentkezzen be a GitHubra, vagy illesszen be GitLab- vagy Bitbucket-tokent a **Beállítások → Ön → Profil → Kódtárhely** alatt. Más forge-ok repói nem érintettek.
-
-### Csatlakoztattam egy forge-ot, de a repói továbbra sem mutatnak semmit
-
-Ellenőrizze a sor állapotát, majd a PR-lista fölötti értesítéseket. A „Jelentkezzen be a GitHubra, hogy lássa 3 további repo pull requestjeit” azt jelenti, hogy a saját fiókja nincs csatlakoztatva ezekhez a repókhoz; a „3 repo rejtve van, mert a GitHub-fiókja nem látja őket” azt, hogy a forge nem ad hozzáférést. GitHubon a repó-hozzáférési értesítés megmondja, ha a GitHub App nincs telepítve a repó szervezetére, vagy nem tartalmazza a repót.
 
 ### A GitLab- vagy Bitbucket-repo háttérmunkája szünetel
 
 A repónak nincs olyan automatizálási tokenje, amely olvashatná. Egy munkaterület-adminisztrátor ad egyet a repóhoz vagy az egész munkaterülethez; lásd: [Automatizálási token hozzáadása](#automatizálási-token-hozzáadása). A saját személyes tokenje nem oldja fel: a háttérmunka soha nem használ tag tokenjét.
+
+### Egy GitLab- vagy Bitbucket-token elfogadott, de a későbbi kérések meghiúsulnak
+
+A mentés a token mögötti fiókot ellenőrzi, a jogköreit nem. A token jogköreit és lejárati idejét a forge-on ellenőrizze. Bitbucket esetén adja meg Atlassian-fiókja e-mail-címét az API-tokennel együtt.
 
 ### Egy repó nem regisztrálódik
 
@@ -163,10 +127,6 @@ A forge-ot nem lehetett elérni az ellenőrzéshez, ezért a Control Center ink�
 ### Egy repó most egy másik repóra mutat
 
 Az elérési út mögötti repó megváltozott: törölték és újra létrehozták, vagy áthelyezték és lecserélték. A Control Center addig nem küld neki semmit, amíg egy munkaterület-adminisztrátor nem nyomja meg az **Újrakapcsolás** gombot az értesítésen vagy a repó sorában. Az egyszerű átnevezést vagy átvitelt a rendszer önállóan követi, ezért ilyenkor ez soha nem jelenik meg.
-
-### Nagy használat után egy időre minden leáll
-
-Ez a sebességkorlát-megszakító. Ha egy forge jelzi az elsődleges korlátját, a kliens a további kéréseket helyben, hálózati hívás nélkül elutasítja, amíg az ablak le nem jár — így egy újrapróbálkozási lavina nem mélyítheti el a korlátot. Az átmeneti hibákat exponenciális visszalépéssel próbálja újra.
 
 ## Kapcsolódó útmutatók
 

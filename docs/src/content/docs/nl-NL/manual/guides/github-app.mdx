@@ -2,12 +2,10 @@
 title: De GitHub App maken
 description: Geef je server met één klik een eigen GitHub App, installeer hem waar je repository's staan zodat iedereen in de organisatie hem vanaf elke server kan gebruiken.
 slug: nl-NL/handleiding/gidsen/github-app
-sourceHash: e58a9f9ff53eb59fe1059dcd8898c41b284a1e85
+sourceHash: f79fbaf0af091786152b2100affe52c8300a18f7
 ---
 
-Deze gids laat zien hoe je je server een eigen GitHub App geeft. Het kost
-ongeveer twee minuten, alleen de servereigenaar doet het, en het hoeft maar
-één keer per server te gebeuren.
+Alleen de serverowner doet dit, eenmaal per server, en het duurt ongeveer twee minuten.
 
 :::note[Misschien heb je het niet nodig]
 Met Control Center Connect ingeschakeld melden mensen zich bij GitHub aan via
@@ -20,24 +18,7 @@ gebruiken** hebt gekozen: de app van de server geldt alleen in dat geval. Zie
 Voor het daarna aanmelden bij je eigen account, zie
 [GitHub-integratie instellen](/nl-NL/handleiding/gidsen/github-integratie/).
 
-## Wat de app doet
-
-Eén registratie beantwoordt twee verschillende taken:
-
-| Taak                    | Wat het beantwoordt                                     | Waarom het ertoe doet                                                                           |
-| ----------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| **Een persoon logt in** | De client-id en het client-secret van de app            | Iedereen krijgt eigen GitHub-inloggegevens, op de server, op elk apparaat                       |
-| **De server handelt**   | Het id en de privésleutel van de app                    | Agenten, pipelines, pollers en botantwoorden krijgen tokens voor telkens één repository         |
-
-De tweede taak leent nooit de inloggegevens van een persoon in hun geheel. Elk
-token dat de server uitgeeft, dekt één repository en is beperkt tot wat een
-verantwoordelijk lid daar mag doen. Een gekoppelde repository lezen vraagt alleen
-de app; alles wat schrijft, vraagt een lid dat mag pushen. Automatisering keurt
-nooit een pull request goed.
-
-De app van de server geldt alleen onder **Mijn eigen apps gebruiken**. Met de Connect van Control Center of een eigen Connect verzorgt Connect GitHub, en de app van de server blijft opgeslagen maar ongebruikt tot je terugschakelt. Een werkruimte op eigen apps ([Eén werkruimte een eigen app geven](#eén-werkruimte-een-eigen-app-geven)) gebruikt in plaats daarvan de eigen app, ongeacht de modus van de server. Een app waarvan
-velden ontbreken, is een fout en geen terugval: GitHub-aanmeldingen worden
-geweigerd tot elk veld is ingesteld.
+De app heeft twee taken: mensen melden zich er mee aan, en de server krijgt er tokens van voor agents, pipelines en polling, één repository tegelijk en nooit verder dan wat een verantwoordelijk lid daar kan doen. Een app waarvan velden ontbreken, is een fout en geen terugval: GitHub-aanmeldingen worden geweigerd tot elk veld is ingevuld.
 
 ## Vereisten
 
@@ -63,15 +44,13 @@ geweigerd tot elk veld is ingesteld.
    client-id en het client-secret opslaat en daarna de installatiepagina van de
    app opent
 
-Er wordt niets met de hand gekopieerd, en de conversiecode gaat rechtstreeks van
-GitHub naar je server. De link werkt één keer en verloopt na tien minuten; is hij
-verlopen, klik dan opnieuw op **Mijn GitHub-app maken**.
+De link werkt één keer en verloopt na tien minuten; is hij verlopen, klik dan opnieuw op **Mijn GitHub-app maken**.
 
 De app heet `Control Center <code>` en vraagt precies wat Control Center
 gebruikt:
 
 | Machtiging                                 | Toegang             |
-| ------------------------------------------ | ------------------- |
+| ------------------------------------------ | -------------- |
 | Metadata                                   | Lezen               |
 | Contents                                   | Lezen en schrijven  |
 | Pull requests                              | Lezen en schrijven  |
@@ -101,13 +80,7 @@ van de GitHub-app** op de kaart **GitHub-app** onder Codehosting en klikt op **G
 installeren**. De lijst toont elk account waarop de app is geïnstalleerd en
 markeert een opgeschorte installatie.
 
-## De installatie van een organisatie delen
-
-Een organisatie installeert de GitHub App één keer. Daarna kan iedereen in de organisatie die op een Control Center-server bij GitHub aanmeldt, de installatie gebruiken, welke server dat ook is: die van jou, die van een collega of een eigen server. Er hoeft per server niets geautoriseerd te worden.
-
-Elk token dat een server krijgt, is van de ingelogde persoon zelf, beperkt tot één repository en tot de rol van die persoon daarin, dus het reikt nooit verder dan wat die persoon op GitHub zelf zou kunnen. Het auditlogboek van GitHub toont die persoon, die via de app handelt.
-
-Om te voorkomen dat Control Center een organisatie bereikt, verwijdert een eigenaar van de organisatie de installatie of beperkt de repositories op GitHub. Iemand uit de organisatie verwijderen stopt ook zijn of haar toegang.
+Een organisatie installeert de app één keer; daarna kan iedereen erin die zich via de app aanmeldt de installatie gebruiken, vanaf elke server. Om te voorkomen dat Control Center een organisatie bereikt, verwijdert een eigenaar van de organisatie de installatie of beperkt hij de repositories ervan op GitHub.
 
 ## In plaats daarvan met de hand registreren
 
@@ -125,6 +98,8 @@ de kaart die toont, laat **Expire user authorization tokens** aan staan en ken d
 machtigingen uit de tabel hierboven toe. Klik op **Testen**: het vraagt GitHub op
 welke accounts de app is geïnstalleerd, zodat "opgeslagen" en "werkt" niet
 worden verward.
+
+Om de private key of het client secret van de app te vervangen, genereer je een nieuwe op de GitHub-pagina van de app, plak die in **Provider-apps** en klik op **Testen**.
 
 ## Configureren vanuit de `.env` van de server
 
@@ -154,7 +129,7 @@ Een werkruimte kan op een eigen app draaien in plaats van die van de server:
 2. Op de kaart **Control Center Connect** kiest die **Mijn eigen apps gebruiken** en klikt op **Toepassen**. Iedereen in de werkruimte meldt zich opnieuw aan via de apps van de werkruimte
 3. De kaart **GitHub-app** onder Codehosting bevat nu de velden van de app: **App-id** en **Privésleutel** onder **Handelt namens deze werkruimte**, **Client-id** en **Client-secret** onder **Mensen aanmelden**. Klik op **Testen** zodra ze zijn ingevuld
 
-Leden melden zich dan voor deze werkruimte bij die app aan. Een werkruimte met eigen apps valt nooit terug op de app van de server of op Connect: zolang de velden niet compleet zijn, wordt het GitHub-werk ervan geweigerd. Dezelfde keuze geldt voor Google Agenda, Linear en GIF-zoeken, elk met de eigen velden naast de provider op dezelfde pagina. Zie [Geef één werkruimte een eigen Linear-app](/nl-NL/handleiding/gidsen/linear-integratie/#geef-één-werkruimte-een-eigen-linear-app) en [Geef één werkruimte een eigen Google-client](/nl-NL/handleiding/gidsen/agenda-verbinden/#geef-één-werkruimte-een-eigen-google-client). De andere keuzes op die kaart, en wat elk ervan doet, staan in [Keuze per werkruimte](/nl-NL/handleiding/referentie/connect/#keuze-per-werkruimte).
+Leden melden zich dan voor deze werkruimte bij die app aan. Een werkruimte met eigen apps valt nooit terug op de app van de server of op Connect: zolang de velden niet compleet zijn, wordt het GitHub-werk ervan geweigerd. Dezelfde keuze geldt voor Google Agenda, Linear en GIF-zoeken; zie [Geef één werkruimte een eigen Linear-app](/nl-NL/handleiding/gidsen/linear-integratie/#geef-één-werkruimte-een-eigen-linear-app) en [Keuze per werkruimte](/nl-NL/handleiding/referentie/connect/#keuze-per-werkruimte).
 
 ## Probleemoplossing
 
@@ -196,4 +171,3 @@ Iemand heeft de installatie op GitHub opgeschort. Hef de opschorting op in
 - [Met Control Center praten vanuit een GitHub-PR](/nl-NL/handleiding/gidsen/github-pr-gesprekken/)
 - [Een codehost verbinden](/nl-NL/handleiding/gidsen/codehost-verbinden/)
 - [Een Connect-server draaien](/nl-NL/handleiding/gidsen/connect-server-draaien/)
-- [API-sleutels beheren](/nl-NL/handleiding/gidsen/api-sleutels/)

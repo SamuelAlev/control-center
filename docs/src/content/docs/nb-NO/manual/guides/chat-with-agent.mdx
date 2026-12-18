@@ -1,106 +1,51 @@
 ---
 title: Chat med en agent
-description: Opprett et område med en agent, send den arbeid, styr den midt i en kjøring og stopp den.
+description: Send en agent arbeid i et område, styr den midt i en kjøring, svar den og stopp den.
 slug: nb-NO/handbok/slik-gjor-du/chat-med-agent
-sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
+sourceHash: 231e36c7e8a0c7d988ea68ff3c3fd92155517631
 ---
 
-Denne veiledningen viser hvordan du jobber med en agent i et område.
-
-## Opprett et område
-
-1. Gå til **Områder** i sidestolpen
-2. Klikk **+**-knappen ved siden av overskriften Områder
-3. Skriv inn et **navn** — dette er påkrevd. Et tomt navn avvises;
-   dialogen blir stående åpen
-4. Legg eventuelt til agenter fra arbeidsområdet
-5. Hvis arbeidsområdet har noen repoer, vises en repovelger. Den starter med
-   alle repoer valgt; begrens den (også ved å velge bort et enkelt repo) til
-   repoene dette området skal klargjøre worktrees for
-6. Bekreft
-
-Control Center åpner området og begynner i bakgrunnen å klargjøre et
-copy-on-write-worktree per valgt repo.
+Du trenger et område med minst én agent i. Se [Bruk områder](/nb-NO/handbok/slik-gjor-du/omrader/) for å opprette ett.
 
 ## Send den første meldingen
 
 Skriv meldingen din i skrivefeltet og trykk Enter. Agenten sendes ut og
 begynner å strømme svaret sitt.
 
-Hvis området fortsatt klargjøres, parkeres meldingen din i stedet for å gå
-tapt — skrivefeltet holder på den og sender den automatisk så snart worktreene
-er klare.
+Hvis området fortsatt klargjøres, vises meldingen din som et kort over skrivefeltet, og den sendes i rekkefølge når området er klart, selv om du har flyttet deg til en annen skjerm. En sending som mislykkes, blir stående på kortet med årsaken.
 
-Mens agenten jobber, ser du turen strømme inn: resonneringssegmenter,
-verktøykall (fillag, skrivinger, skallkommandoer) og svartekst, alt inne i én
-melding for agentturen.
+For et langt utkast gir utvidelsesknappen eller `Cmd/Ctrl+Shift+E` skrivefeltet mesteparten av ruten. Et svært langt innlimt innhold blir et tekstvedlegg; `Cmd/Ctrl+Shift+V` limer det inn direkte i stedet.
+
+For å diktere trykker du på mikrofonknappen eller `Cmd/Ctrl+Shift+D`, og igjen for å stoppe. Med **Hold for å snakke** på i **Innstillinger → Du → Lyd**, holder du en av dem inne og slipper for å stoppe. Diktering krever en stemmemodell på serververten, satt opp i **Innstillinger → Server → Stemme- og møtemodeller**.
 
 ## Styr en kjørende agent
 
-Mens en agent jobber, kølegger vanlig samtaletekst **ikke** en ny tur. Den blir
-et kølagt styringskort i stripen over skrivefeltet og injiseres i den aktive
-kjøringen ved neste turgrense. Det kommer ingen toast — kortet er
-tilbakemeldingen.
+Mens en agent jobber, kølegger vanlig samtaletekst **ikke** en ny tur. Den blir et kølagt styringskort i stripen over skrivefeltet og injiseres i den aktive kjøringen ved neste turgrense.
 
-For å styre en kjøring som arbeider for noen andre trenger du skrivetilgang til områdets repositorier; uten den avvises meldingen og blir stående i skrivefeltet. En skrivebeskyttet kjøring, som et måls gjennomgang, tar ingen melding mens den kjører: når den avslutter, sendes meldingen som en vanlig, og etter et måls gjennomgang venter den i stedet på målets neste segment.
+For å styre en kjøring som arbeider for noen andre, trenger du skrivetilgang til områdets repositorier; uten den avvises meldingen og blir stående i skrivefeltet.
 
-Tre ting endrer denne atferden:
+Disse endrer den oppførselen:
 
 - En melding som inneholder en **@-omtale**, sendes alltid som en melding,
   aldri som styring
 - En melding som begynner med en **skråstrekkommando**, håndteres alltid som
   den kommandoen
-- En melding med et **vedlegg** sendes alltid som en melding — styringskøen er
-  bare tekst
-- Hvis hver aktive kjøring allerede er ferdig, faller teksten gjennom og sendes
-  som en vanlig melding
 
-:::note[Styring krever det innebygde harnesset]
-Bare det innebygde Control Center-harnesset injiserer midt i en kjøring. På
-Claude Code-adapteren kølegges teksten fortsatt som et styringskort; når
-kjøringen er slutt, gjøres alt som fortsatt står i kø, om til en vanlig
-melding.
-:::
+**Styr** på et kølagt kort sender det inn i kjøringen foran de andre. Når ingen kjørende agent kan ta det, leser knappen i stedet **Stopp og send**, og bare for den som skrev kortet: den stopper samtalens kjøringer og sender kortet som neste melding.
 
 ## Godkjenn en blokkert handling
 
-Når en agent treffer en handling som tillatelsesreglene setter bak porten — en
-destruktiv kommando, et privilegert verktøy — **blokkerer serveren kjøringen**
-og publiserer en godkjenningsforespørsel til hver tilkoblet klient. Hvis du har
-den samtalen åpen, vises forespørselen **i chatten**, over skrivefeltet, som det
-samme kortet med nummererte valg som brukes for `ask_user` (nekt, godkjenn og
-eventuelt godkjenn i åtte timer). Det finnes ingen «hopp over»: en blokkert
-agent venter på en beslutning.
+Når en agent treffer en handling som tillatelsesreglene setter bak porten — en destruktiv kommando, et privilegert verktøy — **blokkerer serveren kjøringen** og publiserer en godkjenningsforespørsel til hver tilkoblet klient. Hvis du har den samtalen åpen, vises forespørselen **i chatten**, over skrivefeltet: avslå, godkjenn, eller **Godkjenn i 8 timer** for å slippe å bli spurt om lignende handlinger i dette området.
 
-Hvis du er et annet sted i appen, viser et panel som alltid ligger øverst i
-skallet, fortsatt hva som venter, slik at du kan låse opp agenten uten å lete
-etter området. Overlegget skjuler en forespørsel i det øyeblikket områdets
-samtale er synlig på skjermen, så du svarer aldri på samme prompt to ganger.
-
-En kjøring du startet, venter en time på en godkjenning; deretter regnes godkjenningen som avslått. Den samme forespørselen vises også i oppmerksomhetsstripen i innboksen og i telefonklienten.
+En kjøring du startet, venter en time på en godkjenning; deretter regnes godkjenningen som avslått.
 
 En kjøring serveren startet (et segment i et mål, en tidsplan, et svar fra en annen agent) venter i stedet 72 timer som standard, satt av en arbeidsområdeadministrator; deretter regnes en godkjenning som avslått og et spørsmål som ubesvart. Se [Når ingen svarer](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/#når-ingen-svarer).
 
 ## Svar på et spørsmål fra en agent
 
-En agent som trenger en preferanse, et manglende krav eller et reelt veiskille,
-**må** kalle `ask_user`. Å skrive spørsmålet som en chatmelding avslutter turen,
-og du må prompte på nytt. Verktøyet viser et kort med nummererte valg i samtalen
-— alternativer, valgfri fritekst eller begge — og kjøringen venter på svaret
-ditt.
+Når en agent trenger en preferanse, et manglende krav eller en beslutning, spør den med et nummerert kort i samtalen (alternativer, valgfri fritekst, eller begge), og kjøringen venter på svaret ditt.
 
-Trykk på ett enkelt alternativ for å sende det (tallet bakerst blir en pil når
-du holder pekeren over). Flervalg og skrevne svar bruker **Fortsett** (`⌘↵` /
-`Ctrl↵`). **Hopp over** ber agenten velge et rimelig standardvalg og ikke spørre
-igjen.
-
-Det er en egen mekanisme, forskjellig fra godkjenningskortet over: en
-godkjenning er «får jeg lov til dette?», et spørsmål er «hvilken av disse mente
-du?». Å spørre er tilgjengelig på det innebygde harnesset i alle moduser, også
-de skrivebeskyttede (det endrer ingenting), og det er bevisst ikke pakket inn i
-en godkjenningsprompt — en dialog foran en dialog ville feile lukket når ingen
-godkjenner er tilkoblet. En kjøring uten en samtale å vise det i, får rett og
-slett ikke verktøyet.
+Flervalg og skrevne svar bruker **Fortsett** (`⌘↵` / `Ctrl↵`). **Hopp over** ber agenten velge et rimelig standardvalg og ikke spørre igjen.
 
 ## Stopp en agent
 
@@ -108,83 +53,40 @@ Mens kjøringer er aktive, blir sendeknappen i skrivefeltet en **stopp**-knapp.
 Tøm skrivefeltet og trykk på den — dette stopper hver agent som kjører i den
 samtalen.
 
-Det finnes ingen stoppekontroll i toppteksten til området og ingen
-tastatursnarvei for det. For å stoppe bare én kjøring når flere er aktive, åpne
-aktivitetsfanen til den kjøringen — toppteksten der har pause/fortsett og stopp
-avgrenset til kjøringen (stoppen ber deg bekrefte). **Observabilitet → Live**
-viser hver kjørende agent i arbeidsområdet med den samme kontrollen.
+For å stoppe bare én kjøring når flere er i gang, bruker du stopp-knappen på den kjøringens aktivitetsfane, eller **Observabilitet → Live**, som lister opp hver kjørende agent i arbeidsområdet.
 
-En stoppet kjøring merkes som stoppet. Send en ny melding for å sende ut på
-nytt.
+Stopp holder også det som er satt i kø for den agenten: styringskortene dine (**Send holdte meldinger** sender dem) og dens ventende vekkinger, som vises med vekkerbrikken i områdeheaderen (**1 holdt**) og i **Vekker**-delen i Generelt-panelet, der **Fortsett alle** frigjør dem. Et mål agenten arbeidet med, settes på pause til noen fortsetter det.
 
-Stopp holder også det som er satt i kø for den agenten: styringskortene dine (**Send holdte meldinger** sender dem) og dens ventende vekkinger (**Fortsett** i stripen over skrivefeltet). Et mål agenten arbeidet med, settes på pause til noen fortsetter det.
+## Les det en agent publiserer
+
+En agent kan publisere resultatet sitt som en artefakt: tekst, tabeller, diagrammer, kode eller JSON. Den vises som et kort i samtalen; **Åpne i fane** gir den hele ruten. Områdets panel **Artefakter** lister hver artefakt i samtalen. Der, eller i fanen, velger du en tidligere versjon under **Revisjon** og **Gjenopprett denne revisjonen** for å gjøre den gjeldende igjen.
+
+## Rediger en sendt melding
+
+Rediger en av dine egne meldinger fra handlingene som vises når du holder musepekeren over den. Når du sender den redigerte teksten, velger du **Tilbakestill dit** for å erstatte meldingen, skjule alt etter den og rulle agentens filendringer tilbake til den turen (du kan angre det), eller **Send som ny melding** for å la samtalen være som den er. Vil du prøve en annen retning og beholde den gamle, forgrener du i stedet; se [Forgrene en samtale](/nb-NO/handbok/slik-gjor-du/forgren-samtale/).
 
 ## Bruk skråstrekkommandoer
 
-Skriv `/` i skrivefeltet for å se kommandolisten. Disse endrer hvordan samtalen
-oppfører seg:
+Skriv `/` i skrivefeltet for å se kommandolisten: `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/todo` og flere, pluss dine ferdigheter under `/skill:`. Se [Referanse for skråstrekkommandoer](/nb-NO/handbok/referanse/skrastrekkommandoer/) for hver enkelt.
 
-| Kommando       | Hva den gjør                                                                                                                        |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `/plan`        | Bytter samtalen til planmodus. En bar `/plan` armer bare modusen; `/plan <request>` armer den og sender resten som meldingen din |
-| `/goal <text>` | Starter et varig mål som agenten fortsetter å arbeide med til det er verifisert ferdig ([Forfølg et mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/)) |
-| `/loop <text>` | Vekker agenten med teksten nå og da, med et intervall eller i sitt eget tempo ([Tidsplaner og vekkinger](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/)) |
-| `/schedule <when> <text>` | Vekker agenten senere, én gang eller etter et cron-uttrykk |
-| `/refine`      | Ber om en gjennomgang av samtalens arbeid, som kan foreslå forbedringer                                                              |
-| `/compact`     | Folder eldre historikk inn i et forankret sammendrag og fortsetter på den komprimerte konteksten                                     |
-| `/todo …`      | Viser og redigerer denne samtalens lagrede gjøremålsliste                                                                            |
+## Be en agent om å endre Control Center
 
-Skills vises i samme liste under sitt eget `skill:`-navnerom, så de kolliderer
-aldri med kommandoene over — en skill som heter `plan` eller `compact`, forblir
-tilgjengelig:
+En agent kan opprette, gi nytt navn til, dele, arkivere eller slette områder; opprette, gi nytt navn til eller arkivere samtaler og sette modusen deres; stoppe, pause eller gjenoppta andre agenters kjøringer; skrive, aktivere, starte eller slette pipelines; og opprette, pause eller slette tidsplaner. Be om det med vanlige ord, for eksempel «lag et privat område for billing-refaktoreringen med api-server-repoet».
 
-| Kommando                | Hva den kjører                                                     |
-| ----------------------- | ------------------------------------------------------------------ |
-| `/skill:<name>`         | En skill installert i arbeidsområdet, eller knyttet til agenten     |
-| `/skill:<repo>:<name>`  | En skill som leveres av ett av repoene som er sjekket ut i dette området |
+- Agenten handler som deg: den kan bare gjøre det du kan gjøre i appen.
+- Som standard viser hver endring et godkjenningskort, som besvares av deg eller en arbeidsområdeadministrator. Sletting av noe, og alt som kjører uten tilsyn (lagre eller aktivere en pipeline, skarpstille en utløser, opprette en tidsplan), spør hver gang og tilbyr ingen **Godkjenn i 8 timer**.
 
-Repo-skills merkes med repoet de kom fra, fordi et navn alene ikke sier hvilken
-tjenestes konvensjoner den koder, og to repoer kan hver levere en `testing`. Du
-trenger ikke skrive prefikset for å finne en: å skrive bare skill-navnet matcher
-også oppføringene med navnerom.
-
-En agent har bare skills fra repoet den jobber i akkurat nå — se
-[Repo-avgrensede skills](/nb-NO/handbok/konsepter/agentmodell/#repo-avgrensede-skills).
-Skrivefeltet er ikke avgrenset på den måten: du kan påkalle en skill fra hvilket
-som helst repo ved å navngi den.
-
-`/compact` og `/todo` fanges opp av klienten og lagres aldri som meldinger — en
-`/compact`-linje i transkriptet ville dyttet kuttet for neste komprimering én
-tur tilbake. `/plan` vipper samtalens lagrede modus i stedet for å reise som
-tekst. Så ingen av de tre er «en melding du sender agenten»; ikke forvent å se
-dem i historikken.
-
-## Be om en plan først
-
-Før en kompleks endring kan du bytte samtalen til planmodus med `/plan`,
-modusnedtrekksmenyen på verktøylinjen i skrivefeltet eller Shift+Tab. Agenten
-undersøker da i skrivebeskyttet modus og leverer en typet plan som du godkjenner
-før noe arbeid starter. Se [Bruk planmodus](/nb-NO/handbok/slik-gjor-du/planmodus/).
-
-## Nå en agent uten et eget område
-
-Du trenger ikke ett område per agent. I et hvilket som helst område:
-
-```
-@alice can you look at the failing tests in src/auth_test.dart?
-```
-
-Den omtalte agenten legges til i området og sendes ut med områdets kontekst. Se
-[@-nevn agenter](/nb-NO/handbok/slik-gjor-du/nevn-agenter/) for hvordan navn
-matches.
+Det virker bare i en kjøring som handler for en person, for eksempel en du startet, eller en som din egen tidsplan vekket. Et pipeline-steg ingen startet for hånd, eller en kjøring som en annen agent vekket, endrer ingenting. Verktøy for verktøy, se [Control Center-verktøy](/nb-NO/handbok/referanse/mcp-verktoy/#control-center-verktøy); for godkjenningsreglene, se [Klasser om Control Center selv](/nb-NO/handbok/konsepter/tillatelsesregler/#klasser-om-control-center-selv).
 
 ## Beslektede veiledninger
 
 - [Bruk områder](/nb-NO/handbok/slik-gjor-du/omrader/)
 - [@-nevn agenter](/nb-NO/handbok/slik-gjor-du/nevn-agenter/)
 - [Bruk planmodus](/nb-NO/handbok/slik-gjor-du/planmodus/)
+- [Forgren en samtale](/nb-NO/handbok/slik-gjor-du/forgren-samtale/)
 - [Sett opp Slack-integrasjon](/nb-NO/handbok/slik-gjor-du/slack-integrasjon/) for å gjøre det samme fra Slack
 
 ## Beslektede konsepter
 
 - [Moduser](/nb-NO/handbok/konsepter/moduser/)
+- [Samtalehistorikk](/nb-NO/handbok/konsepter/samtalehistorikk/)

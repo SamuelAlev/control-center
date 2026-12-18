@@ -2745,12 +2745,12 @@ class $PipelineRunsTableTable extends PipelineRunsTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _templateIdMeta = const VerificationMeta(
-    'templateId',
+  static const VerificationMeta _pipelineIdMeta = const VerificationMeta(
+    'pipelineId',
   );
   @override
-  late final GeneratedColumn<String> templateId = GeneratedColumn<String>(
-    'template_id',
+  late final GeneratedColumn<String> pipelineId = GeneratedColumn<String>(
+    'pipeline_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -2931,12 +2931,12 @@ class $PipelineRunsTableTable extends PipelineRunsTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _templateVersionMeta = const VerificationMeta(
-    'templateVersion',
+  static const VerificationMeta _pipelineVersionMeta = const VerificationMeta(
+    'pipelineVersion',
   );
   @override
-  late final GeneratedColumn<int> templateVersion = GeneratedColumn<int>(
-    'template_version',
+  late final GeneratedColumn<int> pipelineVersion = GeneratedColumn<int>(
+    'pipeline_version',
     aliasedName,
     false,
     type: DriftSqlType.int,
@@ -3023,7 +3023,7 @@ class $PipelineRunsTableTable extends PipelineRunsTable
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    templateId,
+    pipelineId,
     workspaceId,
     status,
     stateJson,
@@ -3039,7 +3039,7 @@ class $PipelineRunsTableTable extends PipelineRunsTable
     dedupKey,
     parentPipelineRunId,
     parentStepId,
-    templateVersion,
+    pipelineVersion,
     attemptCount,
     attemptHistory,
     totalCostMicros,
@@ -3064,13 +3064,13 @@ class $PipelineRunsTableTable extends PipelineRunsTable
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (data.containsKey('template_id')) {
+    if (data.containsKey('pipeline_id')) {
       context.handle(
-        _templateIdMeta,
-        templateId.isAcceptableOrUnknown(data['template_id']!, _templateIdMeta),
+        _pipelineIdMeta,
+        pipelineId.isAcceptableOrUnknown(data['pipeline_id']!, _pipelineIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_templateIdMeta);
+      context.missing(_pipelineIdMeta);
     }
     if (data.containsKey('workspace_id')) {
       context.handle(
@@ -3191,12 +3191,12 @@ class $PipelineRunsTableTable extends PipelineRunsTable
         ),
       );
     }
-    if (data.containsKey('template_version')) {
+    if (data.containsKey('pipeline_version')) {
       context.handle(
-        _templateVersionMeta,
-        templateVersion.isAcceptableOrUnknown(
-          data['template_version']!,
-          _templateVersionMeta,
+        _pipelineVersionMeta,
+        pipelineVersion.isAcceptableOrUnknown(
+          data['pipeline_version']!,
+          _pipelineVersionMeta,
         ),
       );
     }
@@ -3264,9 +3264,9 @@ class $PipelineRunsTableTable extends PipelineRunsTable
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
-      templateId: attachedDatabase.typeMapping.read(
+      pipelineId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}template_id'],
+        data['${effectivePrefix}pipeline_id'],
       )!,
       workspaceId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -3328,9 +3328,9 @@ class $PipelineRunsTableTable extends PipelineRunsTable
         DriftSqlType.string,
         data['${effectivePrefix}parent_step_id'],
       ),
-      templateVersion: attachedDatabase.typeMapping.read(
+      pipelineVersion: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}template_version'],
+        data['${effectivePrefix}pipeline_version'],
       )!,
       attemptCount: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -3370,12 +3370,12 @@ class PipelineRunsTableData extends DataClass
   /// Unique run identifier (UUID v4).
   final String id;
 
-  /// Which template this run instantiates.
+  /// Which pipeline this run instantiates.
   ///
-  /// No foreign key: a run is history and outlives its template (it carries
-  /// its own snapshot in `pipeline_run_snapshots`), so a template delete must neither remove its
-  /// runs nor be blocked by them, and `PipelineRun.templateId` is required.
-  final String templateId;
+  /// No foreign key: a run is history and outlives its pipeline (it carries
+  /// its own snapshot in `pipeline_run_snapshots`), so a pipeline delete must neither remove its
+  /// runs nor be blocked by them, and `PipelineRun.pipelineId` is required.
+  final String pipelineId;
 
   /// Workspace scope.
   final String workspaceId;
@@ -3384,7 +3384,7 @@ class PipelineRunsTableData extends DataClass
   ///
   /// Values: `pending` | `queued` | `running` | `suspended` | `completed` |
   /// `failed` | `cancelled`. A `queued` run was admitted but is waiting for a
-  /// slot under its template's `max_parallel_runs` cap: it owns no step rows
+  /// slot under its pipeline's `max_parallel_runs` cap: it owns no step rows
   /// and nothing executes for it until the engine promotes it.
   final String status;
 
@@ -3434,7 +3434,7 @@ class PipelineRunsTableData extends DataClass
   /// Idempotency key for event-triggered runs.
   ///
   /// When non-null, the engine refuses to start a new run if there is already
-  /// a non-terminal run with the same `(templateId, dedupKey)` tuple. Set by
+  /// a non-terminal run with the same `(pipelineId, dedupKey)` tuple. Set by
   /// the trigger dispatcher from event-specific extractors (e.g.
   /// `"$owner/$name#$prNumber"` for PR events).
   final String? dedupKey;
@@ -3448,8 +3448,8 @@ class PipelineRunsTableData extends DataClass
   /// [parentPipelineRunId]). Null for top-level runs.
   final String? parentStepId;
 
-  /// Template version this run was started against.
-  final int templateVersion;
+  /// Pipeline version this run was started against.
+  final int pipelineVersion;
 
   /// Which attempt of this run is current, 1-based.
   ///
@@ -3481,7 +3481,7 @@ class PipelineRunsTableData extends DataClass
   final bool isProjection;
   const PipelineRunsTableData({
     required this.id,
-    required this.templateId,
+    required this.pipelineId,
     required this.workspaceId,
     required this.status,
     required this.stateJson,
@@ -3497,7 +3497,7 @@ class PipelineRunsTableData extends DataClass
     this.dedupKey,
     this.parentPipelineRunId,
     this.parentStepId,
-    required this.templateVersion,
+    required this.pipelineVersion,
     required this.attemptCount,
     required this.attemptHistory,
     required this.totalCostMicros,
@@ -3509,7 +3509,7 @@ class PipelineRunsTableData extends DataClass
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['template_id'] = Variable<String>(templateId);
+    map['pipeline_id'] = Variable<String>(pipelineId);
     map['workspace_id'] = Variable<String>(workspaceId);
     map['status'] = Variable<String>(status);
     map['state_json'] = Variable<String>(stateJson);
@@ -3545,7 +3545,7 @@ class PipelineRunsTableData extends DataClass
     if (!nullToAbsent || parentStepId != null) {
       map['parent_step_id'] = Variable<String>(parentStepId);
     }
-    map['template_version'] = Variable<int>(templateVersion);
+    map['pipeline_version'] = Variable<int>(pipelineVersion);
     map['attempt_count'] = Variable<int>(attemptCount);
     map['attempt_history'] = Variable<String>(attemptHistory);
     map['total_cost_micros'] = Variable<int>(totalCostMicros);
@@ -3558,7 +3558,7 @@ class PipelineRunsTableData extends DataClass
   PipelineRunsTableCompanion toCompanion(bool nullToAbsent) {
     return PipelineRunsTableCompanion(
       id: Value(id),
-      templateId: Value(templateId),
+      pipelineId: Value(pipelineId),
       workspaceId: Value(workspaceId),
       status: Value(status),
       stateJson: Value(stateJson),
@@ -3594,7 +3594,7 @@ class PipelineRunsTableData extends DataClass
       parentStepId: parentStepId == null && nullToAbsent
           ? const Value.absent()
           : Value(parentStepId),
-      templateVersion: Value(templateVersion),
+      pipelineVersion: Value(pipelineVersion),
       attemptCount: Value(attemptCount),
       attemptHistory: Value(attemptHistory),
       totalCostMicros: Value(totalCostMicros),
@@ -3611,7 +3611,7 @@ class PipelineRunsTableData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PipelineRunsTableData(
       id: serializer.fromJson<String>(json['id']),
-      templateId: serializer.fromJson<String>(json['templateId']),
+      pipelineId: serializer.fromJson<String>(json['pipelineId']),
       workspaceId: serializer.fromJson<String>(json['workspaceId']),
       status: serializer.fromJson<String>(json['status']),
       stateJson: serializer.fromJson<String>(json['stateJson']),
@@ -3633,7 +3633,7 @@ class PipelineRunsTableData extends DataClass
         json['parentPipelineRunId'],
       ),
       parentStepId: serializer.fromJson<String?>(json['parentStepId']),
-      templateVersion: serializer.fromJson<int>(json['templateVersion']),
+      pipelineVersion: serializer.fromJson<int>(json['pipelineVersion']),
       attemptCount: serializer.fromJson<int>(json['attemptCount']),
       attemptHistory: serializer.fromJson<String>(json['attemptHistory']),
       totalCostMicros: serializer.fromJson<int>(json['totalCostMicros']),
@@ -3647,7 +3647,7 @@ class PipelineRunsTableData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'templateId': serializer.toJson<String>(templateId),
+      'pipelineId': serializer.toJson<String>(pipelineId),
       'workspaceId': serializer.toJson<String>(workspaceId),
       'status': serializer.toJson<String>(status),
       'stateJson': serializer.toJson<String>(stateJson),
@@ -3663,7 +3663,7 @@ class PipelineRunsTableData extends DataClass
       'dedupKey': serializer.toJson<String?>(dedupKey),
       'parentPipelineRunId': serializer.toJson<String?>(parentPipelineRunId),
       'parentStepId': serializer.toJson<String?>(parentStepId),
-      'templateVersion': serializer.toJson<int>(templateVersion),
+      'pipelineVersion': serializer.toJson<int>(pipelineVersion),
       'attemptCount': serializer.toJson<int>(attemptCount),
       'attemptHistory': serializer.toJson<String>(attemptHistory),
       'totalCostMicros': serializer.toJson<int>(totalCostMicros),
@@ -3675,7 +3675,7 @@ class PipelineRunsTableData extends DataClass
 
   PipelineRunsTableData copyWith({
     String? id,
-    String? templateId,
+    String? pipelineId,
     String? workspaceId,
     String? status,
     String? stateJson,
@@ -3691,7 +3691,7 @@ class PipelineRunsTableData extends DataClass
     Value<String?> dedupKey = const Value.absent(),
     Value<String?> parentPipelineRunId = const Value.absent(),
     Value<String?> parentStepId = const Value.absent(),
-    int? templateVersion,
+    int? pipelineVersion,
     int? attemptCount,
     String? attemptHistory,
     int? totalCostMicros,
@@ -3700,7 +3700,7 @@ class PipelineRunsTableData extends DataClass
     bool? isProjection,
   }) => PipelineRunsTableData(
     id: id ?? this.id,
-    templateId: templateId ?? this.templateId,
+    pipelineId: pipelineId ?? this.pipelineId,
     workspaceId: workspaceId ?? this.workspaceId,
     status: status ?? this.status,
     stateJson: stateJson ?? this.stateJson,
@@ -3728,7 +3728,7 @@ class PipelineRunsTableData extends DataClass
         ? parentPipelineRunId.value
         : this.parentPipelineRunId,
     parentStepId: parentStepId.present ? parentStepId.value : this.parentStepId,
-    templateVersion: templateVersion ?? this.templateVersion,
+    pipelineVersion: pipelineVersion ?? this.pipelineVersion,
     attemptCount: attemptCount ?? this.attemptCount,
     attemptHistory: attemptHistory ?? this.attemptHistory,
     totalCostMicros: totalCostMicros ?? this.totalCostMicros,
@@ -3739,9 +3739,9 @@ class PipelineRunsTableData extends DataClass
   PipelineRunsTableData copyWithCompanion(PipelineRunsTableCompanion data) {
     return PipelineRunsTableData(
       id: data.id.present ? data.id.value : this.id,
-      templateId: data.templateId.present
-          ? data.templateId.value
-          : this.templateId,
+      pipelineId: data.pipelineId.present
+          ? data.pipelineId.value
+          : this.pipelineId,
       workspaceId: data.workspaceId.present
           ? data.workspaceId.value
           : this.workspaceId,
@@ -3777,9 +3777,9 @@ class PipelineRunsTableData extends DataClass
       parentStepId: data.parentStepId.present
           ? data.parentStepId.value
           : this.parentStepId,
-      templateVersion: data.templateVersion.present
-          ? data.templateVersion.value
-          : this.templateVersion,
+      pipelineVersion: data.pipelineVersion.present
+          ? data.pipelineVersion.value
+          : this.pipelineVersion,
       attemptCount: data.attemptCount.present
           ? data.attemptCount.value
           : this.attemptCount,
@@ -3803,7 +3803,7 @@ class PipelineRunsTableData extends DataClass
   String toString() {
     return (StringBuffer('PipelineRunsTableData(')
           ..write('id: $id, ')
-          ..write('templateId: $templateId, ')
+          ..write('pipelineId: $pipelineId, ')
           ..write('workspaceId: $workspaceId, ')
           ..write('status: $status, ')
           ..write('stateJson: $stateJson, ')
@@ -3819,7 +3819,7 @@ class PipelineRunsTableData extends DataClass
           ..write('dedupKey: $dedupKey, ')
           ..write('parentPipelineRunId: $parentPipelineRunId, ')
           ..write('parentStepId: $parentStepId, ')
-          ..write('templateVersion: $templateVersion, ')
+          ..write('pipelineVersion: $pipelineVersion, ')
           ..write('attemptCount: $attemptCount, ')
           ..write('attemptHistory: $attemptHistory, ')
           ..write('totalCostMicros: $totalCostMicros, ')
@@ -3833,7 +3833,7 @@ class PipelineRunsTableData extends DataClass
   @override
   int get hashCode => Object.hashAll([
     id,
-    templateId,
+    pipelineId,
     workspaceId,
     status,
     stateJson,
@@ -3849,7 +3849,7 @@ class PipelineRunsTableData extends DataClass
     dedupKey,
     parentPipelineRunId,
     parentStepId,
-    templateVersion,
+    pipelineVersion,
     attemptCount,
     attemptHistory,
     totalCostMicros,
@@ -3862,7 +3862,7 @@ class PipelineRunsTableData extends DataClass
       identical(this, other) ||
       (other is PipelineRunsTableData &&
           other.id == this.id &&
-          other.templateId == this.templateId &&
+          other.pipelineId == this.pipelineId &&
           other.workspaceId == this.workspaceId &&
           other.status == this.status &&
           other.stateJson == this.stateJson &&
@@ -3878,7 +3878,7 @@ class PipelineRunsTableData extends DataClass
           other.dedupKey == this.dedupKey &&
           other.parentPipelineRunId == this.parentPipelineRunId &&
           other.parentStepId == this.parentStepId &&
-          other.templateVersion == this.templateVersion &&
+          other.pipelineVersion == this.pipelineVersion &&
           other.attemptCount == this.attemptCount &&
           other.attemptHistory == this.attemptHistory &&
           other.totalCostMicros == this.totalCostMicros &&
@@ -3890,7 +3890,7 @@ class PipelineRunsTableData extends DataClass
 class PipelineRunsTableCompanion
     extends UpdateCompanion<PipelineRunsTableData> {
   final Value<String> id;
-  final Value<String> templateId;
+  final Value<String> pipelineId;
   final Value<String> workspaceId;
   final Value<String> status;
   final Value<String> stateJson;
@@ -3906,7 +3906,7 @@ class PipelineRunsTableCompanion
   final Value<String?> dedupKey;
   final Value<String?> parentPipelineRunId;
   final Value<String?> parentStepId;
-  final Value<int> templateVersion;
+  final Value<int> pipelineVersion;
   final Value<int> attemptCount;
   final Value<String> attemptHistory;
   final Value<int> totalCostMicros;
@@ -3916,7 +3916,7 @@ class PipelineRunsTableCompanion
   final Value<int> rowid;
   const PipelineRunsTableCompanion({
     this.id = const Value.absent(),
-    this.templateId = const Value.absent(),
+    this.pipelineId = const Value.absent(),
     this.workspaceId = const Value.absent(),
     this.status = const Value.absent(),
     this.stateJson = const Value.absent(),
@@ -3932,7 +3932,7 @@ class PipelineRunsTableCompanion
     this.dedupKey = const Value.absent(),
     this.parentPipelineRunId = const Value.absent(),
     this.parentStepId = const Value.absent(),
-    this.templateVersion = const Value.absent(),
+    this.pipelineVersion = const Value.absent(),
     this.attemptCount = const Value.absent(),
     this.attemptHistory = const Value.absent(),
     this.totalCostMicros = const Value.absent(),
@@ -3943,7 +3943,7 @@ class PipelineRunsTableCompanion
   });
   PipelineRunsTableCompanion.insert({
     required String id,
-    required String templateId,
+    required String pipelineId,
     required String workspaceId,
     this.status = const Value.absent(),
     this.stateJson = const Value.absent(),
@@ -3959,7 +3959,7 @@ class PipelineRunsTableCompanion
     this.dedupKey = const Value.absent(),
     this.parentPipelineRunId = const Value.absent(),
     this.parentStepId = const Value.absent(),
-    this.templateVersion = const Value.absent(),
+    this.pipelineVersion = const Value.absent(),
     this.attemptCount = const Value.absent(),
     this.attemptHistory = const Value.absent(),
     this.totalCostMicros = const Value.absent(),
@@ -3968,11 +3968,11 @@ class PipelineRunsTableCompanion
     this.isProjection = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       templateId = Value(templateId),
+       pipelineId = Value(pipelineId),
        workspaceId = Value(workspaceId);
   static Insertable<PipelineRunsTableData> custom({
     Expression<String>? id,
-    Expression<String>? templateId,
+    Expression<String>? pipelineId,
     Expression<String>? workspaceId,
     Expression<String>? status,
     Expression<String>? stateJson,
@@ -3988,7 +3988,7 @@ class PipelineRunsTableCompanion
     Expression<String>? dedupKey,
     Expression<String>? parentPipelineRunId,
     Expression<String>? parentStepId,
-    Expression<int>? templateVersion,
+    Expression<int>? pipelineVersion,
     Expression<int>? attemptCount,
     Expression<String>? attemptHistory,
     Expression<int>? totalCostMicros,
@@ -3999,7 +3999,7 @@ class PipelineRunsTableCompanion
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (templateId != null) 'template_id': templateId,
+      if (pipelineId != null) 'pipeline_id': pipelineId,
       if (workspaceId != null) 'workspace_id': workspaceId,
       if (status != null) 'status': status,
       if (stateJson != null) 'state_json': stateJson,
@@ -4017,7 +4017,7 @@ class PipelineRunsTableCompanion
       if (parentPipelineRunId != null)
         'parent_pipeline_run_id': parentPipelineRunId,
       if (parentStepId != null) 'parent_step_id': parentStepId,
-      if (templateVersion != null) 'template_version': templateVersion,
+      if (pipelineVersion != null) 'pipeline_version': pipelineVersion,
       if (attemptCount != null) 'attempt_count': attemptCount,
       if (attemptHistory != null) 'attempt_history': attemptHistory,
       if (totalCostMicros != null) 'total_cost_micros': totalCostMicros,
@@ -4030,7 +4030,7 @@ class PipelineRunsTableCompanion
 
   PipelineRunsTableCompanion copyWith({
     Value<String>? id,
-    Value<String>? templateId,
+    Value<String>? pipelineId,
     Value<String>? workspaceId,
     Value<String>? status,
     Value<String>? stateJson,
@@ -4046,7 +4046,7 @@ class PipelineRunsTableCompanion
     Value<String?>? dedupKey,
     Value<String?>? parentPipelineRunId,
     Value<String?>? parentStepId,
-    Value<int>? templateVersion,
+    Value<int>? pipelineVersion,
     Value<int>? attemptCount,
     Value<String>? attemptHistory,
     Value<int>? totalCostMicros,
@@ -4057,7 +4057,7 @@ class PipelineRunsTableCompanion
   }) {
     return PipelineRunsTableCompanion(
       id: id ?? this.id,
-      templateId: templateId ?? this.templateId,
+      pipelineId: pipelineId ?? this.pipelineId,
       workspaceId: workspaceId ?? this.workspaceId,
       status: status ?? this.status,
       stateJson: stateJson ?? this.stateJson,
@@ -4073,7 +4073,7 @@ class PipelineRunsTableCompanion
       dedupKey: dedupKey ?? this.dedupKey,
       parentPipelineRunId: parentPipelineRunId ?? this.parentPipelineRunId,
       parentStepId: parentStepId ?? this.parentStepId,
-      templateVersion: templateVersion ?? this.templateVersion,
+      pipelineVersion: pipelineVersion ?? this.pipelineVersion,
       attemptCount: attemptCount ?? this.attemptCount,
       attemptHistory: attemptHistory ?? this.attemptHistory,
       totalCostMicros: totalCostMicros ?? this.totalCostMicros,
@@ -4090,8 +4090,8 @@ class PipelineRunsTableCompanion
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
-    if (templateId.present) {
-      map['template_id'] = Variable<String>(templateId.value);
+    if (pipelineId.present) {
+      map['pipeline_id'] = Variable<String>(pipelineId.value);
     }
     if (workspaceId.present) {
       map['workspace_id'] = Variable<String>(workspaceId.value);
@@ -4140,8 +4140,8 @@ class PipelineRunsTableCompanion
     if (parentStepId.present) {
       map['parent_step_id'] = Variable<String>(parentStepId.value);
     }
-    if (templateVersion.present) {
-      map['template_version'] = Variable<int>(templateVersion.value);
+    if (pipelineVersion.present) {
+      map['pipeline_version'] = Variable<int>(pipelineVersion.value);
     }
     if (attemptCount.present) {
       map['attempt_count'] = Variable<int>(attemptCount.value);
@@ -4171,7 +4171,7 @@ class PipelineRunsTableCompanion
   String toString() {
     return (StringBuffer('PipelineRunsTableCompanion(')
           ..write('id: $id, ')
-          ..write('templateId: $templateId, ')
+          ..write('pipelineId: $pipelineId, ')
           ..write('workspaceId: $workspaceId, ')
           ..write('status: $status, ')
           ..write('stateJson: $stateJson, ')
@@ -4187,7 +4187,7 @@ class PipelineRunsTableCompanion
           ..write('dedupKey: $dedupKey, ')
           ..write('parentPipelineRunId: $parentPipelineRunId, ')
           ..write('parentStepId: $parentStepId, ')
-          ..write('templateVersion: $templateVersion, ')
+          ..write('pipelineVersion: $pipelineVersion, ')
           ..write('attemptCount: $attemptCount, ')
           ..write('attemptHistory: $attemptHistory, ')
           ..write('totalCostMicros: $totalCostMicros, ')
@@ -10181,13 +10181,13 @@ class AgentRunLogsTableData extends DataClass
   /// NULL`: the run log (and its spend) outlives a pruned pipeline run.
   final String? pipelineRunId;
 
-  /// The TEMPLATE step this agent run served — `PipelineStepRuns.stepId`, not a
+  /// The PIPELINE step this agent run served — `PipelineStepRuns.stepId`, not a
   /// step-RUN row id. Runs are grouped by `(pipelineRunId, pipelineStepId)` for
   /// per-step cost rollup and for the pipeline engine's output harvest.
   ///
   /// The name matters: a reader that takes this for a step-RUN id compares it
   /// against a row uuid, which can never match, and renders nothing forever.
-  /// No foreign key: a template step id is not a row.
+  /// No foreign key: a pipeline step id is not a row.
   final String? pipelineStepId;
 
   /// When the agent last produced output.
@@ -15314,7 +15314,7 @@ class SpaceReposTableData extends DataClass
   /// Null (the default) means the repo's own default branch, resolved
   /// read-only from `origin/HEAD`. A value pins the checkout to that base —
   /// which is how a pipeline node says "review this against `release/1.2`"
-  /// without opening a second space, and how a template names a branch it
+  /// without opening a second space, and how a pipeline names a branch it
   /// only learns at run time (the entry is rendered before it is stored).
   ///
   /// It is the BASE, not the working branch: the worktree still gets its own
@@ -26269,20 +26269,20 @@ class $PipelineRunSnapshotsTableTable extends PipelineRunSnapshotsTable
       'REFERENCES pipeline_runs (id) ON DELETE CASCADE',
     ),
   );
-  static const VerificationMeta _templateSnapshotJsonMeta =
-      const VerificationMeta('templateSnapshotJson');
+  static const VerificationMeta _pipelineSnapshotJsonMeta =
+      const VerificationMeta('pipelineSnapshotJson');
   @override
-  late final GeneratedColumn<String> templateSnapshotJson =
+  late final GeneratedColumn<String> pipelineSnapshotJson =
       GeneratedColumn<String>(
-        'template_snapshot_json',
+        'pipeline_snapshot_json',
         aliasedName,
         false,
-        check: () => isJsonObject(templateSnapshotJson),
+        check: () => isJsonObject(pipelineSnapshotJson),
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       );
   @override
-  List<GeneratedColumn> get $columns => [runId, templateSnapshotJson];
+  List<GeneratedColumn> get $columns => [runId, pipelineSnapshotJson];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -26303,16 +26303,16 @@ class $PipelineRunSnapshotsTableTable extends PipelineRunSnapshotsTable
     } else if (isInserting) {
       context.missing(_runIdMeta);
     }
-    if (data.containsKey('template_snapshot_json')) {
+    if (data.containsKey('pipeline_snapshot_json')) {
       context.handle(
-        _templateSnapshotJsonMeta,
-        templateSnapshotJson.isAcceptableOrUnknown(
-          data['template_snapshot_json']!,
-          _templateSnapshotJsonMeta,
+        _pipelineSnapshotJsonMeta,
+        pipelineSnapshotJson.isAcceptableOrUnknown(
+          data['pipeline_snapshot_json']!,
+          _pipelineSnapshotJsonMeta,
         ),
       );
     } else if (isInserting) {
-      context.missing(_templateSnapshotJsonMeta);
+      context.missing(_pipelineSnapshotJsonMeta);
     }
     return context;
   }
@@ -26330,9 +26330,9 @@ class $PipelineRunSnapshotsTableTable extends PipelineRunSnapshotsTable
         DriftSqlType.string,
         data['${effectivePrefix}run_id'],
       )!,
-      templateSnapshotJson: attachedDatabase.typeMapping.read(
+      pipelineSnapshotJson: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}template_snapshot_json'],
+        data['${effectivePrefix}pipeline_snapshot_json'],
       )!,
     );
   }
@@ -26346,27 +26346,27 @@ class $PipelineRunSnapshotsTableTable extends PipelineRunSnapshotsTable
 class PipelineRunSnapshotsTableData extends DataClass
     implements Insertable<PipelineRunSnapshotsTableData> {
   /// The run this graph is pinned to. `CASCADE`: the snapshot is part of the
-  /// run and goes with it (a run delete, template retention).
+  /// run and goes with it (a run delete, pipeline retention).
   final String runId;
 
   /// The graph as `PipelineDefinition.toJson` wrote it: a JSON object.
-  final String templateSnapshotJson;
+  final String pipelineSnapshotJson;
   const PipelineRunSnapshotsTableData({
     required this.runId,
-    required this.templateSnapshotJson,
+    required this.pipelineSnapshotJson,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['run_id'] = Variable<String>(runId);
-    map['template_snapshot_json'] = Variable<String>(templateSnapshotJson);
+    map['pipeline_snapshot_json'] = Variable<String>(pipelineSnapshotJson);
     return map;
   }
 
   PipelineRunSnapshotsTableCompanion toCompanion(bool nullToAbsent) {
     return PipelineRunSnapshotsTableCompanion(
       runId: Value(runId),
-      templateSnapshotJson: Value(templateSnapshotJson),
+      pipelineSnapshotJson: Value(pipelineSnapshotJson),
     );
   }
 
@@ -26377,8 +26377,8 @@ class PipelineRunSnapshotsTableData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PipelineRunSnapshotsTableData(
       runId: serializer.fromJson<String>(json['runId']),
-      templateSnapshotJson: serializer.fromJson<String>(
-        json['templateSnapshotJson'],
+      pipelineSnapshotJson: serializer.fromJson<String>(
+        json['pipelineSnapshotJson'],
       ),
     );
   }
@@ -26387,25 +26387,25 @@ class PipelineRunSnapshotsTableData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'runId': serializer.toJson<String>(runId),
-      'templateSnapshotJson': serializer.toJson<String>(templateSnapshotJson),
+      'pipelineSnapshotJson': serializer.toJson<String>(pipelineSnapshotJson),
     };
   }
 
   PipelineRunSnapshotsTableData copyWith({
     String? runId,
-    String? templateSnapshotJson,
+    String? pipelineSnapshotJson,
   }) => PipelineRunSnapshotsTableData(
     runId: runId ?? this.runId,
-    templateSnapshotJson: templateSnapshotJson ?? this.templateSnapshotJson,
+    pipelineSnapshotJson: pipelineSnapshotJson ?? this.pipelineSnapshotJson,
   );
   PipelineRunSnapshotsTableData copyWithCompanion(
     PipelineRunSnapshotsTableCompanion data,
   ) {
     return PipelineRunSnapshotsTableData(
       runId: data.runId.present ? data.runId.value : this.runId,
-      templateSnapshotJson: data.templateSnapshotJson.present
-          ? data.templateSnapshotJson.value
-          : this.templateSnapshotJson,
+      pipelineSnapshotJson: data.pipelineSnapshotJson.present
+          ? data.pipelineSnapshotJson.value
+          : this.pipelineSnapshotJson,
     );
   }
 
@@ -26413,58 +26413,58 @@ class PipelineRunSnapshotsTableData extends DataClass
   String toString() {
     return (StringBuffer('PipelineRunSnapshotsTableData(')
           ..write('runId: $runId, ')
-          ..write('templateSnapshotJson: $templateSnapshotJson')
+          ..write('pipelineSnapshotJson: $pipelineSnapshotJson')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(runId, templateSnapshotJson);
+  int get hashCode => Object.hash(runId, pipelineSnapshotJson);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is PipelineRunSnapshotsTableData &&
           other.runId == this.runId &&
-          other.templateSnapshotJson == this.templateSnapshotJson);
+          other.pipelineSnapshotJson == this.pipelineSnapshotJson);
 }
 
 class PipelineRunSnapshotsTableCompanion
     extends UpdateCompanion<PipelineRunSnapshotsTableData> {
   final Value<String> runId;
-  final Value<String> templateSnapshotJson;
+  final Value<String> pipelineSnapshotJson;
   final Value<int> rowid;
   const PipelineRunSnapshotsTableCompanion({
     this.runId = const Value.absent(),
-    this.templateSnapshotJson = const Value.absent(),
+    this.pipelineSnapshotJson = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PipelineRunSnapshotsTableCompanion.insert({
     required String runId,
-    required String templateSnapshotJson,
+    required String pipelineSnapshotJson,
     this.rowid = const Value.absent(),
   }) : runId = Value(runId),
-       templateSnapshotJson = Value(templateSnapshotJson);
+       pipelineSnapshotJson = Value(pipelineSnapshotJson);
   static Insertable<PipelineRunSnapshotsTableData> custom({
     Expression<String>? runId,
-    Expression<String>? templateSnapshotJson,
+    Expression<String>? pipelineSnapshotJson,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (runId != null) 'run_id': runId,
-      if (templateSnapshotJson != null)
-        'template_snapshot_json': templateSnapshotJson,
+      if (pipelineSnapshotJson != null)
+        'pipeline_snapshot_json': pipelineSnapshotJson,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   PipelineRunSnapshotsTableCompanion copyWith({
     Value<String>? runId,
-    Value<String>? templateSnapshotJson,
+    Value<String>? pipelineSnapshotJson,
     Value<int>? rowid,
   }) {
     return PipelineRunSnapshotsTableCompanion(
       runId: runId ?? this.runId,
-      templateSnapshotJson: templateSnapshotJson ?? this.templateSnapshotJson,
+      pipelineSnapshotJson: pipelineSnapshotJson ?? this.pipelineSnapshotJson,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -26475,9 +26475,9 @@ class PipelineRunSnapshotsTableCompanion
     if (runId.present) {
       map['run_id'] = Variable<String>(runId.value);
     }
-    if (templateSnapshotJson.present) {
-      map['template_snapshot_json'] = Variable<String>(
-        templateSnapshotJson.value,
+    if (pipelineSnapshotJson.present) {
+      map['pipeline_snapshot_json'] = Variable<String>(
+        pipelineSnapshotJson.value,
       );
     }
     if (rowid.present) {
@@ -26490,7 +26490,7 @@ class PipelineRunSnapshotsTableCompanion
   String toString() {
     return (StringBuffer('PipelineRunSnapshotsTableCompanion(')
           ..write('runId: $runId, ')
-          ..write('templateSnapshotJson: $templateSnapshotJson, ')
+          ..write('pipelineSnapshotJson: $pipelineSnapshotJson, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -26859,7 +26859,7 @@ class PipelineStepRunsTableData extends DataClass
   /// Parent pipeline run. `CASCADE`: a step is part of its run.
   final String pipelineRunId;
 
-  /// Step definition ID from the template (e.g. 'setup', 'fetch_context').
+  /// Step definition ID from the pipeline (e.g. 'setup', 'fetch_context').
   final String stepId;
 
   /// Step lifecycle status.
@@ -26891,7 +26891,7 @@ class PipelineStepRunsTableData extends DataClass
   final int attemptCount;
 
   /// JSON list of archived previous attempts (`PipelineStepAttempt` maps,
-  /// oldest first), written by `PipelineDao.restartStepRun` just before it
+  /// oldest first), written by `PipelineRunDao.restartStepRun` just before it
   /// clears the previous outcome. This is what keeps a retry from erasing the
   /// failure it is retrying: the row moves on, the tries survive.
   final String attemptHistory;
@@ -27326,12 +27326,12 @@ class PipelineStepRunsTableCompanion
   }
 }
 
-class $PipelineTemplatesTableTable extends PipelineTemplatesTable
-    with TableInfo<$PipelineTemplatesTableTable, PipelineTemplatesTableData> {
+class $PipelinesTableTable extends PipelinesTable
+    with TableInfo<$PipelinesTableTable, PipelinesTableData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $PipelineTemplatesTableTable(this.attachedDatabase, [this._alias]);
+  $PipelinesTableTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -27508,10 +27508,10 @@ class $PipelineTemplatesTableTable extends PipelineTemplatesTable
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'pipeline_templates';
+  static const String $name = 'pipelines';
   @override
   VerificationContext validateIntegrity(
-    Insertable<PipelineTemplatesTableData> instance, {
+    Insertable<PipelinesTableData> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -27612,12 +27612,9 @@ class $PipelineTemplatesTableTable extends PipelineTemplatesTable
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  PipelineTemplatesTableData map(
-    Map<String, dynamic> data, {
-    String? tablePrefix,
-  }) {
+  PipelinesTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return PipelineTemplatesTableData(
+    return PipelinesTableData(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -27674,18 +27671,18 @@ class $PipelineTemplatesTableTable extends PipelineTemplatesTable
   }
 
   @override
-  $PipelineTemplatesTableTable createAlias(String alias) {
-    return $PipelineTemplatesTableTable(attachedDatabase, alias);
+  $PipelinesTableTable createAlias(String alias) {
+    return $PipelinesTableTable(attachedDatabase, alias);
   }
 }
 
-class PipelineTemplatesTableData extends DataClass
-    implements Insertable<PipelineTemplatesTableData> {
-  /// Template identifier (e.g. 'pr_review'). Unique in the workspace's file,
+class PipelinesTableData extends DataClass
+    implements Insertable<PipelinesTableData> {
+  /// Pipeline identifier (e.g. 'pr_review'). Unique in the workspace's file,
   /// used by triggers and `PipelineEngine.start`.
   final String id;
 
-  /// Workspace this template belongs to. Templates are per-workspace because
+  /// Workspace this pipeline belongs to. Pipelines are per-workspace because
   /// their node configs reference workspace-scoped agent IDs.
   final String workspaceId;
 
@@ -27707,13 +27704,13 @@ class PipelineTemplatesTableData extends DataClass
   /// options}]`. Empty for pipelines that take no user-supplied input.
   final String inputsJson;
 
-  /// Whether this template is enabled.
+  /// Whether this pipeline is enabled.
   final bool isEnabled;
 
-  /// Whether this template ships with the app.
+  /// Whether this pipeline ships with the app.
   final bool isBuiltIn;
 
-  /// How many runs of this template may execute at once. NULL means unlimited
+  /// How many runs of this pipeline may execute at once. NULL means unlimited
   /// (the default). A start requested while the cap is full is persisted as a
   /// `queued` run and admitted when a slot frees — never dropped.
   final int? maxParallelRuns;
@@ -27722,12 +27719,12 @@ class PipelineTemplatesTableData extends DataClass
   /// started against so an in-flight run isn't silently rewired by an edit.
   final int version;
 
-  /// When this template was first created.
+  /// When this pipeline was first created.
   final DateTime createdAt;
 
-  /// When this template was last edited.
+  /// When this pipeline was last edited.
   final DateTime updatedAt;
-  const PipelineTemplatesTableData({
+  const PipelinesTableData({
     required this.id,
     required this.workspaceId,
     required this.name,
@@ -27765,8 +27762,8 @@ class PipelineTemplatesTableData extends DataClass
     return map;
   }
 
-  PipelineTemplatesTableCompanion toCompanion(bool nullToAbsent) {
-    return PipelineTemplatesTableCompanion(
+  PipelinesTableCompanion toCompanion(bool nullToAbsent) {
+    return PipelinesTableCompanion(
       id: Value(id),
       workspaceId: Value(workspaceId),
       name: Value(name),
@@ -27787,12 +27784,12 @@ class PipelineTemplatesTableData extends DataClass
     );
   }
 
-  factory PipelineTemplatesTableData.fromJson(
+  factory PipelinesTableData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return PipelineTemplatesTableData(
+    return PipelinesTableData(
       id: serializer.fromJson<String>(json['id']),
       workspaceId: serializer.fromJson<String>(json['workspaceId']),
       name: serializer.fromJson<String>(json['name']),
@@ -27828,7 +27825,7 @@ class PipelineTemplatesTableData extends DataClass
     };
   }
 
-  PipelineTemplatesTableData copyWith({
+  PipelinesTableData copyWith({
     String? id,
     String? workspaceId,
     String? name,
@@ -27842,7 +27839,7 @@ class PipelineTemplatesTableData extends DataClass
     int? version,
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) => PipelineTemplatesTableData(
+  }) => PipelinesTableData(
     id: id ?? this.id,
     workspaceId: workspaceId ?? this.workspaceId,
     name: name ?? this.name,
@@ -27859,10 +27856,8 @@ class PipelineTemplatesTableData extends DataClass
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
-  PipelineTemplatesTableData copyWithCompanion(
-    PipelineTemplatesTableCompanion data,
-  ) {
-    return PipelineTemplatesTableData(
+  PipelinesTableData copyWithCompanion(PipelinesTableCompanion data) {
+    return PipelinesTableData(
       id: data.id.present ? data.id.value : this.id,
       workspaceId: data.workspaceId.present
           ? data.workspaceId.value
@@ -27889,7 +27884,7 @@ class PipelineTemplatesTableData extends DataClass
 
   @override
   String toString() {
-    return (StringBuffer('PipelineTemplatesTableData(')
+    return (StringBuffer('PipelinesTableData(')
           ..write('id: $id, ')
           ..write('workspaceId: $workspaceId, ')
           ..write('name: $name, ')
@@ -27926,7 +27921,7 @@ class PipelineTemplatesTableData extends DataClass
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is PipelineTemplatesTableData &&
+      (other is PipelinesTableData &&
           other.id == this.id &&
           other.workspaceId == this.workspaceId &&
           other.name == this.name &&
@@ -27942,8 +27937,7 @@ class PipelineTemplatesTableData extends DataClass
           other.updatedAt == this.updatedAt);
 }
 
-class PipelineTemplatesTableCompanion
-    extends UpdateCompanion<PipelineTemplatesTableData> {
+class PipelinesTableCompanion extends UpdateCompanion<PipelinesTableData> {
   final Value<String> id;
   final Value<String> workspaceId;
   final Value<String> name;
@@ -27958,7 +27952,7 @@ class PipelineTemplatesTableCompanion
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
-  const PipelineTemplatesTableCompanion({
+  const PipelinesTableCompanion({
     this.id = const Value.absent(),
     this.workspaceId = const Value.absent(),
     this.name = const Value.absent(),
@@ -27974,7 +27968,7 @@ class PipelineTemplatesTableCompanion
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  PipelineTemplatesTableCompanion.insert({
+  PipelinesTableCompanion.insert({
     required String id,
     required String workspaceId,
     required String name,
@@ -27992,7 +27986,7 @@ class PipelineTemplatesTableCompanion
   }) : id = Value(id),
        workspaceId = Value(workspaceId),
        name = Value(name);
-  static Insertable<PipelineTemplatesTableData> custom({
+  static Insertable<PipelinesTableData> custom({
     Expression<String>? id,
     Expression<String>? workspaceId,
     Expression<String>? name,
@@ -28026,7 +28020,7 @@ class PipelineTemplatesTableCompanion
     });
   }
 
-  PipelineTemplatesTableCompanion copyWith({
+  PipelinesTableCompanion copyWith({
     Value<String>? id,
     Value<String>? workspaceId,
     Value<String>? name,
@@ -28042,7 +28036,7 @@ class PipelineTemplatesTableCompanion
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
-    return PipelineTemplatesTableCompanion(
+    return PipelinesTableCompanion(
       id: id ?? this.id,
       workspaceId: workspaceId ?? this.workspaceId,
       name: name ?? this.name,
@@ -28110,7 +28104,7 @@ class PipelineTemplatesTableCompanion
 
   @override
   String toString() {
-    return (StringBuffer('PipelineTemplatesTableCompanion(')
+    return (StringBuffer('PipelinesTableCompanion(')
           ..write('id: $id, ')
           ..write('workspaceId: $workspaceId, ')
           ..write('name: $name, ')
@@ -28156,18 +28150,18 @@ class $PipelineTriggersTableTable extends PipelineTriggersTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _templateIdMeta = const VerificationMeta(
-    'templateId',
+  static const VerificationMeta _pipelineIdMeta = const VerificationMeta(
+    'pipelineId',
   );
   @override
-  late final GeneratedColumn<String> templateId = GeneratedColumn<String>(
-    'template_id',
+  late final GeneratedColumn<String> pipelineId = GeneratedColumn<String>(
+    'pipeline_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES pipeline_templates (id) ON DELETE CASCADE',
+      'REFERENCES pipelines (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _workspaceIdMeta = const VerificationMeta(
@@ -28319,7 +28313,7 @@ class $PipelineTriggersTableTable extends PipelineTriggersTable
   List<GeneratedColumn> get $columns => [
     id,
     eventType,
-    templateId,
+    pipelineId,
     workspaceId,
     enabled,
     cronExpression,
@@ -28358,13 +28352,13 @@ class $PipelineTriggersTableTable extends PipelineTriggersTable
     } else if (isInserting) {
       context.missing(_eventTypeMeta);
     }
-    if (data.containsKey('template_id')) {
+    if (data.containsKey('pipeline_id')) {
       context.handle(
-        _templateIdMeta,
-        templateId.isAcceptableOrUnknown(data['template_id']!, _templateIdMeta),
+        _pipelineIdMeta,
+        pipelineId.isAcceptableOrUnknown(data['pipeline_id']!, _pipelineIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_templateIdMeta);
+      context.missing(_pipelineIdMeta);
     }
     if (data.containsKey('workspace_id')) {
       context.handle(
@@ -28481,9 +28475,9 @@ class $PipelineTriggersTableTable extends PipelineTriggersTable
         DriftSqlType.string,
         data['${effectivePrefix}event_type'],
       )!,
-      templateId: attachedDatabase.typeMapping.read(
+      pipelineId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}template_id'],
+        data['${effectivePrefix}pipeline_id'],
       )!,
       workspaceId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -28550,9 +28544,9 @@ class PipelineTriggersTableData extends DataClass
   /// Fully-qualified domain event type (e.g. 'ExternalPrDetected').
   final String eventType;
 
-  /// Pipeline template to start. `CASCADE`: a trigger is part of its
-  /// template's configuration and means nothing without it.
-  final String templateId;
+  /// Pipeline to start. `CASCADE`: a trigger is part of its
+  /// pipeline's configuration and means nothing without it.
+  final String pipelineId;
 
   /// Workspace scope.
   final String workspaceId;
@@ -28605,7 +28599,7 @@ class PipelineTriggersTableData extends DataClass
   const PipelineTriggersTableData({
     required this.id,
     required this.eventType,
-    required this.templateId,
+    required this.pipelineId,
     required this.workspaceId,
     required this.enabled,
     this.cronExpression,
@@ -28624,7 +28618,7 @@ class PipelineTriggersTableData extends DataClass
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['event_type'] = Variable<String>(eventType);
-    map['template_id'] = Variable<String>(templateId);
+    map['pipeline_id'] = Variable<String>(pipelineId);
     map['workspace_id'] = Variable<String>(workspaceId);
     map['enabled'] = Variable<bool>(enabled);
     if (!nullToAbsent || cronExpression != null) {
@@ -28654,7 +28648,7 @@ class PipelineTriggersTableData extends DataClass
     return PipelineTriggersTableCompanion(
       id: Value(id),
       eventType: Value(eventType),
-      templateId: Value(templateId),
+      pipelineId: Value(pipelineId),
       workspaceId: Value(workspaceId),
       enabled: Value(enabled),
       cronExpression: cronExpression == null && nullToAbsent
@@ -28688,7 +28682,7 @@ class PipelineTriggersTableData extends DataClass
     return PipelineTriggersTableData(
       id: serializer.fromJson<String>(json['id']),
       eventType: serializer.fromJson<String>(json['eventType']),
-      templateId: serializer.fromJson<String>(json['templateId']),
+      pipelineId: serializer.fromJson<String>(json['pipelineId']),
       workspaceId: serializer.fromJson<String>(json['workspaceId']),
       enabled: serializer.fromJson<bool>(json['enabled']),
       cronExpression: serializer.fromJson<String?>(json['cronExpression']),
@@ -28711,7 +28705,7 @@ class PipelineTriggersTableData extends DataClass
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'eventType': serializer.toJson<String>(eventType),
-      'templateId': serializer.toJson<String>(templateId),
+      'pipelineId': serializer.toJson<String>(pipelineId),
       'workspaceId': serializer.toJson<String>(workspaceId),
       'enabled': serializer.toJson<bool>(enabled),
       'cronExpression': serializer.toJson<String?>(cronExpression),
@@ -28730,7 +28724,7 @@ class PipelineTriggersTableData extends DataClass
   PipelineTriggersTableData copyWith({
     String? id,
     String? eventType,
-    String? templateId,
+    String? pipelineId,
     String? workspaceId,
     bool? enabled,
     Value<String?> cronExpression = const Value.absent(),
@@ -28746,7 +28740,7 @@ class PipelineTriggersTableData extends DataClass
   }) => PipelineTriggersTableData(
     id: id ?? this.id,
     eventType: eventType ?? this.eventType,
-    templateId: templateId ?? this.templateId,
+    pipelineId: pipelineId ?? this.pipelineId,
     workspaceId: workspaceId ?? this.workspaceId,
     enabled: enabled ?? this.enabled,
     cronExpression: cronExpression.present
@@ -28770,9 +28764,9 @@ class PipelineTriggersTableData extends DataClass
     return PipelineTriggersTableData(
       id: data.id.present ? data.id.value : this.id,
       eventType: data.eventType.present ? data.eventType.value : this.eventType,
-      templateId: data.templateId.present
-          ? data.templateId.value
-          : this.templateId,
+      pipelineId: data.pipelineId.present
+          ? data.pipelineId.value
+          : this.pipelineId,
       workspaceId: data.workspaceId.present
           ? data.workspaceId.value
           : this.workspaceId,
@@ -28807,7 +28801,7 @@ class PipelineTriggersTableData extends DataClass
     return (StringBuffer('PipelineTriggersTableData(')
           ..write('id: $id, ')
           ..write('eventType: $eventType, ')
-          ..write('templateId: $templateId, ')
+          ..write('pipelineId: $pipelineId, ')
           ..write('workspaceId: $workspaceId, ')
           ..write('enabled: $enabled, ')
           ..write('cronExpression: $cronExpression, ')
@@ -28828,7 +28822,7 @@ class PipelineTriggersTableData extends DataClass
   int get hashCode => Object.hash(
     id,
     eventType,
-    templateId,
+    pipelineId,
     workspaceId,
     enabled,
     cronExpression,
@@ -28848,7 +28842,7 @@ class PipelineTriggersTableData extends DataClass
       (other is PipelineTriggersTableData &&
           other.id == this.id &&
           other.eventType == this.eventType &&
-          other.templateId == this.templateId &&
+          other.pipelineId == this.pipelineId &&
           other.workspaceId == this.workspaceId &&
           other.enabled == this.enabled &&
           other.cronExpression == this.cronExpression &&
@@ -28867,7 +28861,7 @@ class PipelineTriggersTableCompanion
     extends UpdateCompanion<PipelineTriggersTableData> {
   final Value<String> id;
   final Value<String> eventType;
-  final Value<String> templateId;
+  final Value<String> pipelineId;
   final Value<String> workspaceId;
   final Value<bool> enabled;
   final Value<String?> cronExpression;
@@ -28884,7 +28878,7 @@ class PipelineTriggersTableCompanion
   const PipelineTriggersTableCompanion({
     this.id = const Value.absent(),
     this.eventType = const Value.absent(),
-    this.templateId = const Value.absent(),
+    this.pipelineId = const Value.absent(),
     this.workspaceId = const Value.absent(),
     this.enabled = const Value.absent(),
     this.cronExpression = const Value.absent(),
@@ -28902,7 +28896,7 @@ class PipelineTriggersTableCompanion
   PipelineTriggersTableCompanion.insert({
     required String id,
     required String eventType,
-    required String templateId,
+    required String pipelineId,
     required String workspaceId,
     this.enabled = const Value.absent(),
     this.cronExpression = const Value.absent(),
@@ -28918,12 +28912,12 @@ class PipelineTriggersTableCompanion
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        eventType = Value(eventType),
-       templateId = Value(templateId),
+       pipelineId = Value(pipelineId),
        workspaceId = Value(workspaceId);
   static Insertable<PipelineTriggersTableData> custom({
     Expression<String>? id,
     Expression<String>? eventType,
-    Expression<String>? templateId,
+    Expression<String>? pipelineId,
     Expression<String>? workspaceId,
     Expression<bool>? enabled,
     Expression<String>? cronExpression,
@@ -28941,7 +28935,7 @@ class PipelineTriggersTableCompanion
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (eventType != null) 'event_type': eventType,
-      if (templateId != null) 'template_id': templateId,
+      if (pipelineId != null) 'pipeline_id': pipelineId,
       if (workspaceId != null) 'workspace_id': workspaceId,
       if (enabled != null) 'enabled': enabled,
       if (cronExpression != null) 'cron_expression': cronExpression,
@@ -28961,7 +28955,7 @@ class PipelineTriggersTableCompanion
   PipelineTriggersTableCompanion copyWith({
     Value<String>? id,
     Value<String>? eventType,
-    Value<String>? templateId,
+    Value<String>? pipelineId,
     Value<String>? workspaceId,
     Value<bool>? enabled,
     Value<String?>? cronExpression,
@@ -28979,7 +28973,7 @@ class PipelineTriggersTableCompanion
     return PipelineTriggersTableCompanion(
       id: id ?? this.id,
       eventType: eventType ?? this.eventType,
-      templateId: templateId ?? this.templateId,
+      pipelineId: pipelineId ?? this.pipelineId,
       workspaceId: workspaceId ?? this.workspaceId,
       enabled: enabled ?? this.enabled,
       cronExpression: cronExpression ?? this.cronExpression,
@@ -29005,8 +28999,8 @@ class PipelineTriggersTableCompanion
     if (eventType.present) {
       map['event_type'] = Variable<String>(eventType.value);
     }
-    if (templateId.present) {
-      map['template_id'] = Variable<String>(templateId.value);
+    if (pipelineId.present) {
+      map['pipeline_id'] = Variable<String>(pipelineId.value);
     }
     if (workspaceId.present) {
       map['workspace_id'] = Variable<String>(workspaceId.value);
@@ -29055,7 +29049,7 @@ class PipelineTriggersTableCompanion
     return (StringBuffer('PipelineTriggersTableCompanion(')
           ..write('id: $id, ')
           ..write('eventType: $eventType, ')
-          ..write('templateId: $templateId, ')
+          ..write('pipelineId: $pipelineId, ')
           ..write('workspaceId: $workspaceId, ')
           ..write('enabled: $enabled, ')
           ..write('cronExpression: $cronExpression, ')
@@ -38232,20 +38226,20 @@ class $OrchestrationsTableTable extends OrchestrationsTable
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _pipelineTemplateIdMeta =
-      const VerificationMeta('pipelineTemplateId');
+  static const VerificationMeta _pipelineIdMeta = const VerificationMeta(
+    'pipelineId',
+  );
   @override
-  late final GeneratedColumn<String> pipelineTemplateId =
-      GeneratedColumn<String>(
-        'pipeline_template_id',
-        aliasedName,
-        true,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'REFERENCES pipeline_templates (id) ON DELETE SET NULL',
-        ),
-      );
+  late final GeneratedColumn<String> pipelineId = GeneratedColumn<String>(
+    'pipeline_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES pipelines (id) ON DELETE SET NULL',
+    ),
+  );
   static const VerificationMeta _pipelineRunIdMeta = const VerificationMeta(
     'pipelineRunId',
   );
@@ -38390,7 +38384,7 @@ class $OrchestrationsTableTable extends OrchestrationsTable
     proposalJson,
     revision,
     approvedRevision,
-    pipelineTemplateId,
+    pipelineId,
     pipelineRunId,
     teamId,
     projectId,
@@ -38487,13 +38481,10 @@ class $OrchestrationsTableTable extends OrchestrationsTable
         ),
       );
     }
-    if (data.containsKey('pipeline_template_id')) {
+    if (data.containsKey('pipeline_id')) {
       context.handle(
-        _pipelineTemplateIdMeta,
-        pipelineTemplateId.isAcceptableOrUnknown(
-          data['pipeline_template_id']!,
-          _pipelineTemplateIdMeta,
-        ),
+        _pipelineIdMeta,
+        pipelineId.isAcceptableOrUnknown(data['pipeline_id']!, _pipelineIdMeta),
       );
     }
     if (data.containsKey('pipeline_run_id')) {
@@ -38631,9 +38622,9 @@ class $OrchestrationsTableTable extends OrchestrationsTable
         DriftSqlType.int,
         data['${effectivePrefix}approved_revision'],
       ),
-      pipelineTemplateId: attachedDatabase.typeMapping.read(
+      pipelineId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}pipeline_template_id'],
+        data['${effectivePrefix}pipeline_id'],
       ),
       pipelineRunId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -38719,8 +38710,8 @@ class OrchestrationsTableData extends DataClass
   /// The revision the user approved, if any.
   final int? approvedRevision;
 
-  /// Generated pipeline template id, set on approval. `SET NULL`.
-  final String? pipelineTemplateId;
+  /// Generated pipeline id, set on approval. `SET NULL`.
+  final String? pipelineId;
 
   /// Pipeline run id, set when execution starts. `SET NULL`.
   final String? pipelineRunId;
@@ -38767,7 +38758,7 @@ class OrchestrationsTableData extends DataClass
     required this.proposalJson,
     required this.revision,
     this.approvedRevision,
-    this.pipelineTemplateId,
+    this.pipelineId,
     this.pipelineRunId,
     this.teamId,
     this.projectId,
@@ -38800,8 +38791,8 @@ class OrchestrationsTableData extends DataClass
     if (!nullToAbsent || approvedRevision != null) {
       map['approved_revision'] = Variable<int>(approvedRevision);
     }
-    if (!nullToAbsent || pipelineTemplateId != null) {
-      map['pipeline_template_id'] = Variable<String>(pipelineTemplateId);
+    if (!nullToAbsent || pipelineId != null) {
+      map['pipeline_id'] = Variable<String>(pipelineId);
     }
     if (!nullToAbsent || pipelineRunId != null) {
       map['pipeline_run_id'] = Variable<String>(pipelineRunId);
@@ -38852,9 +38843,9 @@ class OrchestrationsTableData extends DataClass
       approvedRevision: approvedRevision == null && nullToAbsent
           ? const Value.absent()
           : Value(approvedRevision),
-      pipelineTemplateId: pipelineTemplateId == null && nullToAbsent
+      pipelineId: pipelineId == null && nullToAbsent
           ? const Value.absent()
-          : Value(pipelineTemplateId),
+          : Value(pipelineId),
       pipelineRunId: pipelineRunId == null && nullToAbsent
           ? const Value.absent()
           : Value(pipelineRunId),
@@ -38902,9 +38893,7 @@ class OrchestrationsTableData extends DataClass
       proposalJson: serializer.fromJson<String>(json['proposalJson']),
       revision: serializer.fromJson<int>(json['revision']),
       approvedRevision: serializer.fromJson<int?>(json['approvedRevision']),
-      pipelineTemplateId: serializer.fromJson<String?>(
-        json['pipelineTemplateId'],
-      ),
+      pipelineId: serializer.fromJson<String?>(json['pipelineId']),
       pipelineRunId: serializer.fromJson<String?>(json['pipelineRunId']),
       teamId: serializer.fromJson<String?>(json['teamId']),
       projectId: serializer.fromJson<String?>(json['projectId']),
@@ -38935,7 +38924,7 @@ class OrchestrationsTableData extends DataClass
       'proposalJson': serializer.toJson<String>(proposalJson),
       'revision': serializer.toJson<int>(revision),
       'approvedRevision': serializer.toJson<int?>(approvedRevision),
-      'pipelineTemplateId': serializer.toJson<String?>(pipelineTemplateId),
+      'pipelineId': serializer.toJson<String?>(pipelineId),
       'pipelineRunId': serializer.toJson<String?>(pipelineRunId),
       'teamId': serializer.toJson<String?>(teamId),
       'projectId': serializer.toJson<String?>(projectId),
@@ -38960,7 +38949,7 @@ class OrchestrationsTableData extends DataClass
     String? proposalJson,
     int? revision,
     Value<int?> approvedRevision = const Value.absent(),
-    Value<String?> pipelineTemplateId = const Value.absent(),
+    Value<String?> pipelineId = const Value.absent(),
     Value<String?> pipelineRunId = const Value.absent(),
     Value<String?> teamId = const Value.absent(),
     Value<String?> projectId = const Value.absent(),
@@ -38988,9 +38977,7 @@ class OrchestrationsTableData extends DataClass
     approvedRevision: approvedRevision.present
         ? approvedRevision.value
         : this.approvedRevision,
-    pipelineTemplateId: pipelineTemplateId.present
-        ? pipelineTemplateId.value
-        : this.pipelineTemplateId,
+    pipelineId: pipelineId.present ? pipelineId.value : this.pipelineId,
     pipelineRunId: pipelineRunId.present
         ? pipelineRunId.value
         : this.pipelineRunId,
@@ -39032,9 +39019,9 @@ class OrchestrationsTableData extends DataClass
       approvedRevision: data.approvedRevision.present
           ? data.approvedRevision.value
           : this.approvedRevision,
-      pipelineTemplateId: data.pipelineTemplateId.present
-          ? data.pipelineTemplateId.value
-          : this.pipelineTemplateId,
+      pipelineId: data.pipelineId.present
+          ? data.pipelineId.value
+          : this.pipelineId,
       pipelineRunId: data.pipelineRunId.present
           ? data.pipelineRunId.value
           : this.pipelineRunId,
@@ -39075,7 +39062,7 @@ class OrchestrationsTableData extends DataClass
           ..write('proposalJson: $proposalJson, ')
           ..write('revision: $revision, ')
           ..write('approvedRevision: $approvedRevision, ')
-          ..write('pipelineTemplateId: $pipelineTemplateId, ')
+          ..write('pipelineId: $pipelineId, ')
           ..write('pipelineRunId: $pipelineRunId, ')
           ..write('teamId: $teamId, ')
           ..write('projectId: $projectId, ')
@@ -39102,7 +39089,7 @@ class OrchestrationsTableData extends DataClass
     proposalJson,
     revision,
     approvedRevision,
-    pipelineTemplateId,
+    pipelineId,
     pipelineRunId,
     teamId,
     projectId,
@@ -39128,7 +39115,7 @@ class OrchestrationsTableData extends DataClass
           other.proposalJson == this.proposalJson &&
           other.revision == this.revision &&
           other.approvedRevision == this.approvedRevision &&
-          other.pipelineTemplateId == this.pipelineTemplateId &&
+          other.pipelineId == this.pipelineId &&
           other.pipelineRunId == this.pipelineRunId &&
           other.teamId == this.teamId &&
           other.projectId == this.projectId &&
@@ -39153,7 +39140,7 @@ class OrchestrationsTableCompanion
   final Value<String> proposalJson;
   final Value<int> revision;
   final Value<int?> approvedRevision;
-  final Value<String?> pipelineTemplateId;
+  final Value<String?> pipelineId;
   final Value<String?> pipelineRunId;
   final Value<String?> teamId;
   final Value<String?> projectId;
@@ -39176,7 +39163,7 @@ class OrchestrationsTableCompanion
     this.proposalJson = const Value.absent(),
     this.revision = const Value.absent(),
     this.approvedRevision = const Value.absent(),
-    this.pipelineTemplateId = const Value.absent(),
+    this.pipelineId = const Value.absent(),
     this.pipelineRunId = const Value.absent(),
     this.teamId = const Value.absent(),
     this.projectId = const Value.absent(),
@@ -39200,7 +39187,7 @@ class OrchestrationsTableCompanion
     required String proposalJson,
     this.revision = const Value.absent(),
     this.approvedRevision = const Value.absent(),
-    this.pipelineTemplateId = const Value.absent(),
+    this.pipelineId = const Value.absent(),
     this.pipelineRunId = const Value.absent(),
     this.teamId = const Value.absent(),
     this.projectId = const Value.absent(),
@@ -39226,7 +39213,7 @@ class OrchestrationsTableCompanion
     Expression<String>? proposalJson,
     Expression<int>? revision,
     Expression<int>? approvedRevision,
-    Expression<String>? pipelineTemplateId,
+    Expression<String>? pipelineId,
     Expression<String>? pipelineRunId,
     Expression<String>? teamId,
     Expression<String>? projectId,
@@ -39251,8 +39238,7 @@ class OrchestrationsTableCompanion
       if (proposalJson != null) 'proposal_json': proposalJson,
       if (revision != null) 'revision': revision,
       if (approvedRevision != null) 'approved_revision': approvedRevision,
-      if (pipelineTemplateId != null)
-        'pipeline_template_id': pipelineTemplateId,
+      if (pipelineId != null) 'pipeline_id': pipelineId,
       if (pipelineRunId != null) 'pipeline_run_id': pipelineRunId,
       if (teamId != null) 'team_id': teamId,
       if (projectId != null) 'project_id': projectId,
@@ -39280,7 +39266,7 @@ class OrchestrationsTableCompanion
     Value<String>? proposalJson,
     Value<int>? revision,
     Value<int?>? approvedRevision,
-    Value<String?>? pipelineTemplateId,
+    Value<String?>? pipelineId,
     Value<String?>? pipelineRunId,
     Value<String?>? teamId,
     Value<String?>? projectId,
@@ -39304,7 +39290,7 @@ class OrchestrationsTableCompanion
       proposalJson: proposalJson ?? this.proposalJson,
       revision: revision ?? this.revision,
       approvedRevision: approvedRevision ?? this.approvedRevision,
-      pipelineTemplateId: pipelineTemplateId ?? this.pipelineTemplateId,
+      pipelineId: pipelineId ?? this.pipelineId,
       pipelineRunId: pipelineRunId ?? this.pipelineRunId,
       teamId: teamId ?? this.teamId,
       projectId: projectId ?? this.projectId,
@@ -39352,8 +39338,8 @@ class OrchestrationsTableCompanion
     if (approvedRevision.present) {
       map['approved_revision'] = Variable<int>(approvedRevision.value);
     }
-    if (pipelineTemplateId.present) {
-      map['pipeline_template_id'] = Variable<String>(pipelineTemplateId.value);
+    if (pipelineId.present) {
+      map['pipeline_id'] = Variable<String>(pipelineId.value);
     }
     if (pipelineRunId.present) {
       map['pipeline_run_id'] = Variable<String>(pipelineRunId.value);
@@ -39408,7 +39394,7 @@ class OrchestrationsTableCompanion
           ..write('proposalJson: $proposalJson, ')
           ..write('revision: $revision, ')
           ..write('approvedRevision: $approvedRevision, ')
-          ..write('pipelineTemplateId: $pipelineTemplateId, ')
+          ..write('pipelineId: $pipelineId, ')
           ..write('pipelineRunId: $pipelineRunId, ')
           ..write('teamId: $teamId, ')
           ..write('projectId: $projectId, ')
@@ -95495,8 +95481,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
       $PipelineRunSnapshotsTableTable(this);
   late final $PipelineStepRunsTableTable pipelineStepRunsTable =
       $PipelineStepRunsTableTable(this);
-  late final $PipelineTemplatesTableTable pipelineTemplatesTable =
-      $PipelineTemplatesTableTable(this);
+  late final $PipelinesTableTable pipelinesTable = $PipelinesTableTable(this);
   late final $PipelineTriggersTableTable pipelineTriggersTable =
       $PipelineTriggersTableTable(this);
   late final $TicketLinksTableTable ticketLinksTable = $TicketLinksTableTable(
@@ -95943,11 +95928,11 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   );
   late final Index uqPipelineRunsActiveDedup = Index(
     'uq_pipeline_runs_active_dedup',
-    'CREATE UNIQUE INDEX uq_pipeline_runs_active_dedup ON pipeline_runs (template_id, dedup_key) WHERE dedup_key IS NOT NULL AND status IN (\'pending\', \'queued\', \'running\', \'suspended\')',
+    'CREATE UNIQUE INDEX uq_pipeline_runs_active_dedup ON pipeline_runs (pipeline_id, dedup_key) WHERE dedup_key IS NOT NULL AND status IN (\'pending\', \'queued\', \'running\', \'suspended\')',
   );
-  late final Index idxPipelineRunsTemplateStatus = Index(
-    'idx_pipeline_runs_template_status',
-    'CREATE INDEX idx_pipeline_runs_template_status ON pipeline_runs (template_id, status, started_at)',
+  late final Index idxPipelineRunsPipelineStatus = Index(
+    'idx_pipeline_runs_pipeline_status',
+    'CREATE INDEX idx_pipeline_runs_pipeline_status ON pipeline_runs (pipeline_id, status, started_at)',
   );
   late final Index idxPipelineRunsStarted = Index(
     'idx_pipeline_runs_started',
@@ -95971,7 +95956,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   );
   late final Index uqPipelineTriggers = Index(
     'uq_pipeline_triggers',
-    'CREATE UNIQUE INDEX uq_pipeline_triggers ON pipeline_triggers (template_id, event_type)',
+    'CREATE UNIQUE INDEX uq_pipeline_triggers ON pipeline_triggers (pipeline_id, event_type)',
   );
   late final Index idxPipelineTriggersEnabledEventType = Index(
     'idx_pipeline_triggers_enabled_eventType',
@@ -96121,9 +96106,9 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     'idx_orchestrations_orchestrator',
     'CREATE INDEX idx_orchestrations_orchestrator ON orchestrations (orchestrator_agent_id)',
   );
-  late final Index idxOrchestrationsTemplate = Index(
-    'idx_orchestrations_template',
-    'CREATE INDEX idx_orchestrations_template ON orchestrations (pipeline_template_id)',
+  late final Index idxOrchestrationsPipeline = Index(
+    'idx_orchestrations_pipeline',
+    'CREATE INDEX idx_orchestrations_pipeline ON orchestrations (pipeline_id)',
   );
   late final Index idxOrchestrationsTeam = Index(
     'idx_orchestrations_team',
@@ -96717,10 +96702,10 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   late final WorkingMemoryItemDao workingMemoryItemDao = WorkingMemoryItemDao(
     this as WorkspaceDatabase,
   );
-  late final PipelineDao pipelineDao = PipelineDao(this as WorkspaceDatabase);
-  late final PipelineTemplateDao pipelineTemplateDao = PipelineTemplateDao(
+  late final PipelineRunDao pipelineRunDao = PipelineRunDao(
     this as WorkspaceDatabase,
   );
+  late final PipelineDao pipelineDao = PipelineDao(this as WorkspaceDatabase);
   late final PipelineTriggerDao pipelineTriggerDao = PipelineTriggerDao(
     this as WorkspaceDatabase,
   );
@@ -96885,7 +96870,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     workingMemoryItemsTable,
     pipelineRunSnapshotsTable,
     pipelineStepRunsTable,
-    pipelineTemplatesTable,
+    pipelinesTable,
     pipelineTriggersTable,
     ticketLinksTable,
     spaceFoldersTable,
@@ -97046,7 +97031,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     uqEpisodicEdgesTriple,
     idxWorkingMemoryItemsAgent,
     uqPipelineRunsActiveDedup,
-    idxPipelineRunsTemplateStatus,
+    idxPipelineRunsPipelineStatus,
     idxPipelineRunsStarted,
     idxPipelineRunsStatus,
     idxPipelineRunsParent,
@@ -97090,7 +97075,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     idxOrchestrationsCreated,
     idxOrchestrationsSpace,
     idxOrchestrationsOrchestrator,
-    idxOrchestrationsTemplate,
+    idxOrchestrationsPipeline,
     idxOrchestrationsTeam,
     idxOrchestrationsProject,
     idxPlanDocumentsConversation,
@@ -97557,7 +97542,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
-        'pipeline_templates',
+        'pipelines',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('pipeline_triggers', kind: UpdateKind.delete)],
@@ -97650,7 +97635,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
-        'pipeline_templates',
+        'pipelines',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('orchestrations', kind: UpdateKind.update)],
@@ -102838,7 +102823,7 @@ typedef $$AgentsTableTableProcessedTableManager =
 typedef $$PipelineRunsTableTableCreateCompanionBuilder =
     PipelineRunsTableCompanion Function({
       required String id,
-      required String templateId,
+      required String pipelineId,
       required String workspaceId,
       Value<String> status,
       Value<String> stateJson,
@@ -102854,7 +102839,7 @@ typedef $$PipelineRunsTableTableCreateCompanionBuilder =
       Value<String?> dedupKey,
       Value<String?> parentPipelineRunId,
       Value<String?> parentStepId,
-      Value<int> templateVersion,
+      Value<int> pipelineVersion,
       Value<int> attemptCount,
       Value<String> attemptHistory,
       Value<int> totalCostMicros,
@@ -102866,7 +102851,7 @@ typedef $$PipelineRunsTableTableCreateCompanionBuilder =
 typedef $$PipelineRunsTableTableUpdateCompanionBuilder =
     PipelineRunsTableCompanion Function({
       Value<String> id,
-      Value<String> templateId,
+      Value<String> pipelineId,
       Value<String> workspaceId,
       Value<String> status,
       Value<String> stateJson,
@@ -102882,7 +102867,7 @@ typedef $$PipelineRunsTableTableUpdateCompanionBuilder =
       Value<String?> dedupKey,
       Value<String?> parentPipelineRunId,
       Value<String?> parentStepId,
-      Value<int> templateVersion,
+      Value<int> pipelineVersion,
       Value<int> attemptCount,
       Value<String> attemptHistory,
       Value<int> totalCostMicros,
@@ -103082,8 +103067,8 @@ class $$PipelineRunsTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get templateId => $composableBuilder(
-    column: $table.templateId,
+  ColumnFilters<String> get pipelineId => $composableBuilder(
+    column: $table.pipelineId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -103157,8 +103142,8 @@ class $$PipelineRunsTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get templateVersion => $composableBuilder(
-    column: $table.templateVersion,
+  ColumnFilters<int> get pipelineVersion => $composableBuilder(
+    column: $table.pipelineVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -103384,8 +103369,8 @@ class $$PipelineRunsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get templateId => $composableBuilder(
-    column: $table.templateId,
+  ColumnOrderings<String> get pipelineId => $composableBuilder(
+    column: $table.pipelineId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -103459,8 +103444,8 @@ class $$PipelineRunsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get templateVersion => $composableBuilder(
-    column: $table.templateVersion,
+  ColumnOrderings<int> get pipelineVersion => $composableBuilder(
+    column: $table.pipelineVersion,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -103530,8 +103515,8 @@ class $$PipelineRunsTableTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get templateId => $composableBuilder(
-    column: $table.templateId,
+  GeneratedColumn<String> get pipelineId => $composableBuilder(
+    column: $table.pipelineId,
     builder: (column) => column,
   );
 
@@ -103595,8 +103580,8 @@ class $$PipelineRunsTableTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get templateVersion => $composableBuilder(
-    column: $table.templateVersion,
+  GeneratedColumn<int> get pipelineVersion => $composableBuilder(
+    column: $table.pipelineVersion,
     builder: (column) => column,
   );
 
@@ -103851,7 +103836,7 @@ class $$PipelineRunsTableTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String> templateId = const Value.absent(),
+                Value<String> pipelineId = const Value.absent(),
                 Value<String> workspaceId = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String> stateJson = const Value.absent(),
@@ -103867,7 +103852,7 @@ class $$PipelineRunsTableTableTableManager
                 Value<String?> dedupKey = const Value.absent(),
                 Value<String?> parentPipelineRunId = const Value.absent(),
                 Value<String?> parentStepId = const Value.absent(),
-                Value<int> templateVersion = const Value.absent(),
+                Value<int> pipelineVersion = const Value.absent(),
                 Value<int> attemptCount = const Value.absent(),
                 Value<String> attemptHistory = const Value.absent(),
                 Value<int> totalCostMicros = const Value.absent(),
@@ -103877,7 +103862,7 @@ class $$PipelineRunsTableTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => PipelineRunsTableCompanion(
                 id: id,
-                templateId: templateId,
+                pipelineId: pipelineId,
                 workspaceId: workspaceId,
                 status: status,
                 stateJson: stateJson,
@@ -103893,7 +103878,7 @@ class $$PipelineRunsTableTableTableManager
                 dedupKey: dedupKey,
                 parentPipelineRunId: parentPipelineRunId,
                 parentStepId: parentStepId,
-                templateVersion: templateVersion,
+                pipelineVersion: pipelineVersion,
                 attemptCount: attemptCount,
                 attemptHistory: attemptHistory,
                 totalCostMicros: totalCostMicros,
@@ -103905,7 +103890,7 @@ class $$PipelineRunsTableTableTableManager
           createCompanionCallback:
               ({
                 required String id,
-                required String templateId,
+                required String pipelineId,
                 required String workspaceId,
                 Value<String> status = const Value.absent(),
                 Value<String> stateJson = const Value.absent(),
@@ -103921,7 +103906,7 @@ class $$PipelineRunsTableTableTableManager
                 Value<String?> dedupKey = const Value.absent(),
                 Value<String?> parentPipelineRunId = const Value.absent(),
                 Value<String?> parentStepId = const Value.absent(),
-                Value<int> templateVersion = const Value.absent(),
+                Value<int> pipelineVersion = const Value.absent(),
                 Value<int> attemptCount = const Value.absent(),
                 Value<String> attemptHistory = const Value.absent(),
                 Value<int> totalCostMicros = const Value.absent(),
@@ -103931,7 +103916,7 @@ class $$PipelineRunsTableTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => PipelineRunsTableCompanion.insert(
                 id: id,
-                templateId: templateId,
+                pipelineId: pipelineId,
                 workspaceId: workspaceId,
                 status: status,
                 stateJson: stateJson,
@@ -103947,7 +103932,7 @@ class $$PipelineRunsTableTableTableManager
                 dedupKey: dedupKey,
                 parentPipelineRunId: parentPipelineRunId,
                 parentStepId: parentStepId,
-                templateVersion: templateVersion,
+                pipelineVersion: pipelineVersion,
                 attemptCount: attemptCount,
                 attemptHistory: attemptHistory,
                 totalCostMicros: totalCostMicros,
@@ -125247,13 +125232,13 @@ typedef $$WorkingMemoryItemsTableTableProcessedTableManager =
 typedef $$PipelineRunSnapshotsTableTableCreateCompanionBuilder =
     PipelineRunSnapshotsTableCompanion Function({
       required String runId,
-      required String templateSnapshotJson,
+      required String pipelineSnapshotJson,
       Value<int> rowid,
     });
 typedef $$PipelineRunSnapshotsTableTableUpdateCompanionBuilder =
     PipelineRunSnapshotsTableCompanion Function({
       Value<String> runId,
-      Value<String> templateSnapshotJson,
+      Value<String> pipelineSnapshotJson,
       Value<int> rowid,
     });
 
@@ -125298,8 +125283,8 @@ class $$PipelineRunSnapshotsTableTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get templateSnapshotJson => $composableBuilder(
-    column: $table.templateSnapshotJson,
+  ColumnFilters<String> get pipelineSnapshotJson => $composableBuilder(
+    column: $table.pipelineSnapshotJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -125336,8 +125321,8 @@ class $$PipelineRunSnapshotsTableTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get templateSnapshotJson => $composableBuilder(
-    column: $table.templateSnapshotJson,
+  ColumnOrderings<String> get pipelineSnapshotJson => $composableBuilder(
+    column: $table.pipelineSnapshotJson,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -125374,8 +125359,8 @@ class $$PipelineRunSnapshotsTableTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get templateSnapshotJson => $composableBuilder(
-    column: $table.templateSnapshotJson,
+  GeneratedColumn<String> get pipelineSnapshotJson => $composableBuilder(
+    column: $table.pipelineSnapshotJson,
     builder: (column) => column,
   );
 
@@ -125447,21 +125432,21 @@ class $$PipelineRunSnapshotsTableTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> runId = const Value.absent(),
-                Value<String> templateSnapshotJson = const Value.absent(),
+                Value<String> pipelineSnapshotJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PipelineRunSnapshotsTableCompanion(
                 runId: runId,
-                templateSnapshotJson: templateSnapshotJson,
+                pipelineSnapshotJson: pipelineSnapshotJson,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String runId,
-                required String templateSnapshotJson,
+                required String pipelineSnapshotJson,
                 Value<int> rowid = const Value.absent(),
               }) => PipelineRunSnapshotsTableCompanion.insert(
                 runId: runId,
-                templateSnapshotJson: templateSnapshotJson,
+                pipelineSnapshotJson: pipelineSnapshotJson,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -126136,8 +126121,8 @@ typedef $$PipelineStepRunsTableTableProcessedTableManager =
       PipelineStepRunsTableData,
       PrefetchHooks Function({bool pipelineRunId, bool spaceId})
     >;
-typedef $$PipelineTemplatesTableTableCreateCompanionBuilder =
-    PipelineTemplatesTableCompanion Function({
+typedef $$PipelinesTableTableCreateCompanionBuilder =
+    PipelinesTableCompanion Function({
       required String id,
       required String workspaceId,
       required String name,
@@ -126153,8 +126138,8 @@ typedef $$PipelineTemplatesTableTableCreateCompanionBuilder =
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
-typedef $$PipelineTemplatesTableTableUpdateCompanionBuilder =
-    PipelineTemplatesTableCompanion Function({
+typedef $$PipelinesTableTableUpdateCompanionBuilder =
+    PipelinesTableCompanion Function({
       Value<String> id,
       Value<String> workspaceId,
       Value<String> name,
@@ -126171,14 +126156,14 @@ typedef $$PipelineTemplatesTableTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
-final class $$PipelineTemplatesTableTableReferences
+final class $$PipelinesTableTableReferences
     extends
         BaseReferences<
           _$WorkspaceDatabase,
-          $PipelineTemplatesTableTable,
-          PipelineTemplatesTableData
+          $PipelinesTableTable,
+          PipelinesTableData
         > {
-  $$PipelineTemplatesTableTableReferences(
+  $$PipelinesTableTableReferences(
     super.$_db,
     super.$_table,
     super.$_typedResult,
@@ -126191,7 +126176,7 @@ final class $$PipelineTemplatesTableTableReferences
   _pipelineTriggersTableRefsTable(_$WorkspaceDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.pipelineTriggersTable,
-        aliasName: 'pipeline_templates__id__pipeline_triggers__template_id',
+        aliasName: 'pipelines__id__pipeline_triggers__pipeline_id',
       );
 
   $$PipelineTriggersTableTableProcessedTableManager
@@ -126199,7 +126184,7 @@ final class $$PipelineTemplatesTableTableReferences
     final manager = $$PipelineTriggersTableTableTableManager(
       $_db,
       $_db.pipelineTriggersTable,
-    ).filter((f) => f.templateId.id.sqlEquals($_itemColumn<String>('id')!));
+    ).filter((f) => f.pipelineId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(
       _pipelineTriggersTableRefsTable($_db),
@@ -126216,18 +126201,14 @@ final class $$PipelineTemplatesTableTableReferences
   _orchestrationsTableRefsTable(_$WorkspaceDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.orchestrationsTable,
-        aliasName:
-            'pipeline_templates__id__orchestrations__pipeline_template_id',
+        aliasName: 'pipelines__id__orchestrations__pipeline_id',
       );
 
   $$OrchestrationsTableTableProcessedTableManager get orchestrationsTableRefs {
-    final manager =
-        $$OrchestrationsTableTableTableManager(
-          $_db,
-          $_db.orchestrationsTable,
-        ).filter(
-          (f) => f.pipelineTemplateId.id.sqlEquals($_itemColumn<String>('id')!),
-        );
+    final manager = $$OrchestrationsTableTableTableManager(
+      $_db,
+      $_db.orchestrationsTable,
+    ).filter((f) => f.pipelineId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(
       _orchestrationsTableRefsTable($_db),
@@ -126238,9 +126219,9 @@ final class $$PipelineTemplatesTableTableReferences
   }
 }
 
-class $$PipelineTemplatesTableTableFilterComposer
-    extends Composer<_$WorkspaceDatabase, $PipelineTemplatesTableTable> {
-  $$PipelineTemplatesTableTableFilterComposer({
+class $$PipelinesTableTableFilterComposer
+    extends Composer<_$WorkspaceDatabase, $PipelinesTableTable> {
+  $$PipelinesTableTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -126320,7 +126301,7 @@ class $$PipelineTemplatesTableTableFilterComposer
           composer: this,
           getCurrentColumn: (t) => t.id,
           referencedTable: $db.pipelineTriggersTable,
-          getReferencedColumn: (t) => t.templateId,
+          getReferencedColumn: (t) => t.pipelineId,
           builder:
               (
                 joinBuilder, {
@@ -126345,7 +126326,7 @@ class $$PipelineTemplatesTableTableFilterComposer
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.orchestrationsTable,
-      getReferencedColumn: (t) => t.pipelineTemplateId,
+      getReferencedColumn: (t) => t.pipelineId,
       builder:
           (
             joinBuilder, {
@@ -126364,9 +126345,9 @@ class $$PipelineTemplatesTableTableFilterComposer
   }
 }
 
-class $$PipelineTemplatesTableTableOrderingComposer
-    extends Composer<_$WorkspaceDatabase, $PipelineTemplatesTableTable> {
-  $$PipelineTemplatesTableTableOrderingComposer({
+class $$PipelinesTableTableOrderingComposer
+    extends Composer<_$WorkspaceDatabase, $PipelinesTableTable> {
+  $$PipelinesTableTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -126439,9 +126420,9 @@ class $$PipelineTemplatesTableTableOrderingComposer
   );
 }
 
-class $$PipelineTemplatesTableTableAnnotationComposer
-    extends Composer<_$WorkspaceDatabase, $PipelineTemplatesTableTable> {
-  $$PipelineTemplatesTableTableAnnotationComposer({
+class $$PipelinesTableTableAnnotationComposer
+    extends Composer<_$WorkspaceDatabase, $PipelinesTableTable> {
+  $$PipelinesTableTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -126503,7 +126484,7 @@ class $$PipelineTemplatesTableTableAnnotationComposer
           composer: this,
           getCurrentColumn: (t) => t.id,
           referencedTable: $db.pipelineTriggersTable,
-          getReferencedColumn: (t) => t.templateId,
+          getReferencedColumn: (t) => t.pipelineId,
           builder:
               (
                 joinBuilder, {
@@ -126529,7 +126510,7 @@ class $$PipelineTemplatesTableTableAnnotationComposer
           composer: this,
           getCurrentColumn: (t) => t.id,
           referencedTable: $db.orchestrationsTable,
-          getReferencedColumn: (t) => t.pipelineTemplateId,
+          getReferencedColumn: (t) => t.pipelineId,
           builder:
               (
                 joinBuilder, {
@@ -126548,46 +126529,37 @@ class $$PipelineTemplatesTableTableAnnotationComposer
   }
 }
 
-class $$PipelineTemplatesTableTableTableManager
+class $$PipelinesTableTableTableManager
     extends
         RootTableManager<
           _$WorkspaceDatabase,
-          $PipelineTemplatesTableTable,
-          PipelineTemplatesTableData,
-          $$PipelineTemplatesTableTableFilterComposer,
-          $$PipelineTemplatesTableTableOrderingComposer,
-          $$PipelineTemplatesTableTableAnnotationComposer,
-          $$PipelineTemplatesTableTableCreateCompanionBuilder,
-          $$PipelineTemplatesTableTableUpdateCompanionBuilder,
-          (PipelineTemplatesTableData, $$PipelineTemplatesTableTableReferences),
-          PipelineTemplatesTableData,
+          $PipelinesTableTable,
+          PipelinesTableData,
+          $$PipelinesTableTableFilterComposer,
+          $$PipelinesTableTableOrderingComposer,
+          $$PipelinesTableTableAnnotationComposer,
+          $$PipelinesTableTableCreateCompanionBuilder,
+          $$PipelinesTableTableUpdateCompanionBuilder,
+          (PipelinesTableData, $$PipelinesTableTableReferences),
+          PipelinesTableData,
           PrefetchHooks Function({
             bool pipelineTriggersTableRefs,
             bool orchestrationsTableRefs,
           })
         > {
-  $$PipelineTemplatesTableTableTableManager(
+  $$PipelinesTableTableTableManager(
     _$WorkspaceDatabase db,
-    $PipelineTemplatesTableTable table,
+    $PipelinesTableTable table,
   ) : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$PipelineTemplatesTableTableFilterComposer(
-                $db: db,
-                $table: table,
-              ),
+              $$PipelinesTableTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$PipelineTemplatesTableTableOrderingComposer(
-                $db: db,
-                $table: table,
-              ),
+              $$PipelinesTableTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$PipelineTemplatesTableTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
+              $$PipelinesTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -126604,7 +126576,7 @@ class $$PipelineTemplatesTableTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => PipelineTemplatesTableCompanion(
+              }) => PipelinesTableCompanion(
                 id: id,
                 workspaceId: workspaceId,
                 name: name,
@@ -126636,7 +126608,7 @@ class $$PipelineTemplatesTableTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => PipelineTemplatesTableCompanion.insert(
+              }) => PipelinesTableCompanion.insert(
                 id: id,
                 workspaceId: workspaceId,
                 name: name,
@@ -126655,11 +126627,8 @@ class $$PipelineTemplatesTableTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<
-                    $PipelineTemplatesTableTable,
-                    PipelineTemplatesTableData
-                  >(table),
-                  $$PipelineTemplatesTableTableReferences(db, table, e),
+                  e.readTable<$PipelinesTableTable, PipelinesTableData>(table),
+                  $$PipelinesTableTableReferences(db, table, e),
                 ),
               )
               .toList(),
@@ -126679,45 +126648,43 @@ class $$PipelineTemplatesTableTableTableManager
                     return [
                       if (pipelineTriggersTableRefs)
                         await $_getPrefetchedData<
-                          PipelineTemplatesTableData,
-                          $PipelineTemplatesTableTable,
+                          PipelinesTableData,
+                          $PipelinesTableTable,
                           PipelineTriggersTableData
                         >(
                           currentTable: table,
-                          referencedTable:
-                              $$PipelineTemplatesTableTableReferences
-                                  ._pipelineTriggersTableRefsTable(db),
+                          referencedTable: $$PipelinesTableTableReferences
+                              ._pipelineTriggersTableRefsTable(db),
                           managerFromTypedResult: (p0) =>
-                              $$PipelineTemplatesTableTableReferences(
+                              $$PipelinesTableTableReferences(
                                 db,
                                 table,
                                 p0,
                               ).pipelineTriggersTableRefs,
                           referencedItemsForCurrentItem:
                               (item, referencedItems) => referencedItems.where(
-                                (e) => e.templateId == item.id,
+                                (e) => e.pipelineId == item.id,
                               ),
                           typedResults: items,
                         ),
                       if (orchestrationsTableRefs)
                         await $_getPrefetchedData<
-                          PipelineTemplatesTableData,
-                          $PipelineTemplatesTableTable,
+                          PipelinesTableData,
+                          $PipelinesTableTable,
                           OrchestrationsTableData
                         >(
                           currentTable: table,
-                          referencedTable:
-                              $$PipelineTemplatesTableTableReferences
-                                  ._orchestrationsTableRefsTable(db),
+                          referencedTable: $$PipelinesTableTableReferences
+                              ._orchestrationsTableRefsTable(db),
                           managerFromTypedResult: (p0) =>
-                              $$PipelineTemplatesTableTableReferences(
+                              $$PipelinesTableTableReferences(
                                 db,
                                 table,
                                 p0,
                               ).orchestrationsTableRefs,
                           referencedItemsForCurrentItem:
                               (item, referencedItems) => referencedItems.where(
-                                (e) => e.pipelineTemplateId == item.id,
+                                (e) => e.pipelineId == item.id,
                               ),
                           typedResults: items,
                         ),
@@ -126729,18 +126696,18 @@ class $$PipelineTemplatesTableTableTableManager
       );
 }
 
-typedef $$PipelineTemplatesTableTableProcessedTableManager =
+typedef $$PipelinesTableTableProcessedTableManager =
     ProcessedTableManager<
       _$WorkspaceDatabase,
-      $PipelineTemplatesTableTable,
-      PipelineTemplatesTableData,
-      $$PipelineTemplatesTableTableFilterComposer,
-      $$PipelineTemplatesTableTableOrderingComposer,
-      $$PipelineTemplatesTableTableAnnotationComposer,
-      $$PipelineTemplatesTableTableCreateCompanionBuilder,
-      $$PipelineTemplatesTableTableUpdateCompanionBuilder,
-      (PipelineTemplatesTableData, $$PipelineTemplatesTableTableReferences),
-      PipelineTemplatesTableData,
+      $PipelinesTableTable,
+      PipelinesTableData,
+      $$PipelinesTableTableFilterComposer,
+      $$PipelinesTableTableOrderingComposer,
+      $$PipelinesTableTableAnnotationComposer,
+      $$PipelinesTableTableCreateCompanionBuilder,
+      $$PipelinesTableTableUpdateCompanionBuilder,
+      (PipelinesTableData, $$PipelinesTableTableReferences),
+      PipelinesTableData,
       PrefetchHooks Function({
         bool pipelineTriggersTableRefs,
         bool orchestrationsTableRefs,
@@ -126750,7 +126717,7 @@ typedef $$PipelineTriggersTableTableCreateCompanionBuilder =
     PipelineTriggersTableCompanion Function({
       required String id,
       required String eventType,
-      required String templateId,
+      required String pipelineId,
       required String workspaceId,
       Value<bool> enabled,
       Value<String?> cronExpression,
@@ -126769,7 +126736,7 @@ typedef $$PipelineTriggersTableTableUpdateCompanionBuilder =
     PipelineTriggersTableCompanion Function({
       Value<String> id,
       Value<String> eventType,
-      Value<String> templateId,
+      Value<String> pipelineId,
       Value<String> workspaceId,
       Value<bool> enabled,
       Value<String?> cronExpression,
@@ -126798,20 +126765,18 @@ final class $$PipelineTriggersTableTableReferences
     super.$_typedResult,
   );
 
-  static $PipelineTemplatesTableTable _templateIdTable(
-    _$WorkspaceDatabase db,
-  ) => db.pipelineTemplatesTable.createAlias(
-    'pipeline_triggers__template_id__pipeline_templates__id',
-  );
+  static $PipelinesTableTable _pipelineIdTable(_$WorkspaceDatabase db) => db
+      .pipelinesTable
+      .createAlias('pipeline_triggers__pipeline_id__pipelines__id');
 
-  $$PipelineTemplatesTableTableProcessedTableManager get templateId {
-    final $_column = $_itemColumn<String>('template_id')!;
+  $$PipelinesTableTableProcessedTableManager get pipelineId {
+    final $_column = $_itemColumn<String>('pipeline_id')!;
 
-    final manager = $$PipelineTemplatesTableTableTableManager(
+    final manager = $$PipelinesTableTableTableManager(
       $_db,
-      $_db.pipelineTemplatesTable,
+      $_db.pipelinesTable,
     ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_templateIdTable($_db));
+    final item = $_typedResult.readTableOrNull(_pipelineIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -126947,27 +126912,26 @@ class $$PipelineTriggersTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  $$PipelineTemplatesTableTableFilterComposer get templateId {
-    final $$PipelineTemplatesTableTableFilterComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.templateId,
-          referencedTable: $db.pipelineTemplatesTable,
-          getReferencedColumn: (t) => t.id,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
+  $$PipelinesTableTableFilterComposer get pipelineId {
+    final $$PipelinesTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pipelineId,
+      referencedTable: $db.pipelinesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PipelinesTableTableFilterComposer(
+            $db: $db,
+            $table: $db.pipelinesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
                 $removeJoinBuilderFromRootComposer,
-              }) => $$PipelineTemplatesTableTableFilterComposer(
-                $db: $db,
-                $table: $db.pipelineTemplatesTable,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
+          ),
+    );
     return composer;
   }
 
@@ -127102,27 +127066,26 @@ class $$PipelineTriggersTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  $$PipelineTemplatesTableTableOrderingComposer get templateId {
-    final $$PipelineTemplatesTableTableOrderingComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.templateId,
-          referencedTable: $db.pipelineTemplatesTable,
-          getReferencedColumn: (t) => t.id,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
+  $$PipelinesTableTableOrderingComposer get pipelineId {
+    final $$PipelinesTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pipelineId,
+      referencedTable: $db.pipelinesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PipelinesTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.pipelinesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
                 $removeJoinBuilderFromRootComposer,
-              }) => $$PipelineTemplatesTableTableOrderingComposer(
-                $db: $db,
-                $table: $db.pipelineTemplatesTable,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
+          ),
+    );
     return composer;
   }
 }
@@ -127192,27 +127155,26 @@ class $$PipelineTriggersTableTableAnnotationComposer
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
-  $$PipelineTemplatesTableTableAnnotationComposer get templateId {
-    final $$PipelineTemplatesTableTableAnnotationComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.templateId,
-          referencedTable: $db.pipelineTemplatesTable,
-          getReferencedColumn: (t) => t.id,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
+  $$PipelinesTableTableAnnotationComposer get pipelineId {
+    final $$PipelinesTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pipelineId,
+      referencedTable: $db.pipelinesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PipelinesTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.pipelinesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
                 $removeJoinBuilderFromRootComposer,
-              }) => $$PipelineTemplatesTableTableAnnotationComposer(
-                $db: $db,
-                $table: $db.pipelineTemplatesTable,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
+          ),
+    );
     return composer;
   }
 
@@ -127283,7 +127245,7 @@ class $$PipelineTriggersTableTableTableManager
           (PipelineTriggersTableData, $$PipelineTriggersTableTableReferences),
           PipelineTriggersTableData,
           PrefetchHooks Function({
-            bool templateId,
+            bool pipelineId,
             bool webhookDeliveriesTableRefs,
             bool cronExecutionsTableRefs,
           })
@@ -127314,7 +127276,7 @@ class $$PipelineTriggersTableTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> eventType = const Value.absent(),
-                Value<String> templateId = const Value.absent(),
+                Value<String> pipelineId = const Value.absent(),
                 Value<String> workspaceId = const Value.absent(),
                 Value<bool> enabled = const Value.absent(),
                 Value<String?> cronExpression = const Value.absent(),
@@ -127331,7 +127293,7 @@ class $$PipelineTriggersTableTableTableManager
               }) => PipelineTriggersTableCompanion(
                 id: id,
                 eventType: eventType,
-                templateId: templateId,
+                pipelineId: pipelineId,
                 workspaceId: workspaceId,
                 enabled: enabled,
                 cronExpression: cronExpression,
@@ -127350,7 +127312,7 @@ class $$PipelineTriggersTableTableTableManager
               ({
                 required String id,
                 required String eventType,
-                required String templateId,
+                required String pipelineId,
                 required String workspaceId,
                 Value<bool> enabled = const Value.absent(),
                 Value<String?> cronExpression = const Value.absent(),
@@ -127367,7 +127329,7 @@ class $$PipelineTriggersTableTableTableManager
               }) => PipelineTriggersTableCompanion.insert(
                 id: id,
                 eventType: eventType,
-                templateId: templateId,
+                pipelineId: pipelineId,
                 workspaceId: workspaceId,
                 enabled: enabled,
                 cronExpression: cronExpression,
@@ -127395,7 +127357,7 @@ class $$PipelineTriggersTableTableTableManager
               .toList(),
           prefetchHooksCallback:
               ({
-                templateId = false,
+                pipelineId = false,
                 webhookDeliveriesTableRefs = false,
                 cronExecutionsTableRefs = false,
               }) {
@@ -127421,17 +127383,17 @@ class $$PipelineTriggersTableTableTableManager
                           dynamic
                         >
                       >(state) {
-                        if (templateId) {
+                        if (pipelineId) {
                           state =
                               state.withJoin(
                                     currentTable: table,
-                                    currentColumn: table.templateId,
+                                    currentColumn: table.pipelineId,
                                     referencedTable:
                                         $$PipelineTriggersTableTableReferences
-                                            ._templateIdTable(db),
+                                            ._pipelineIdTable(db),
                                     referencedColumn:
                                         $$PipelineTriggersTableTableReferences
-                                            ._templateIdTable(db)
+                                            ._pipelineIdTable(db)
                                             .id,
                                   )
                                   as T;
@@ -127506,7 +127468,7 @@ typedef $$PipelineTriggersTableTableProcessedTableManager =
       (PipelineTriggersTableData, $$PipelineTriggersTableTableReferences),
       PipelineTriggersTableData,
       PrefetchHooks Function({
-        bool templateId,
+        bool pipelineId,
         bool webhookDeliveriesTableRefs,
         bool cronExecutionsTableRefs,
       })
@@ -133956,7 +133918,7 @@ typedef $$OrchestrationsTableTableCreateCompanionBuilder =
       required String proposalJson,
       Value<int> revision,
       Value<int?> approvedRevision,
-      Value<String?> pipelineTemplateId,
+      Value<String?> pipelineId,
       Value<String?> pipelineRunId,
       Value<String?> teamId,
       Value<String?> projectId,
@@ -133981,7 +133943,7 @@ typedef $$OrchestrationsTableTableUpdateCompanionBuilder =
       Value<String> proposalJson,
       Value<int> revision,
       Value<int?> approvedRevision,
-      Value<String?> pipelineTemplateId,
+      Value<String?> pipelineId,
       Value<String?> pipelineRunId,
       Value<String?> teamId,
       Value<String?> projectId,
@@ -134063,20 +134025,18 @@ final class $$OrchestrationsTableTableReferences
     );
   }
 
-  static $PipelineTemplatesTableTable _pipelineTemplateIdTable(
-    _$WorkspaceDatabase db,
-  ) => db.pipelineTemplatesTable.createAlias(
-    'orchestrations__pipeline_template_id__pipeline_templates__id',
-  );
+  static $PipelinesTableTable _pipelineIdTable(_$WorkspaceDatabase db) => db
+      .pipelinesTable
+      .createAlias('orchestrations__pipeline_id__pipelines__id');
 
-  $$PipelineTemplatesTableTableProcessedTableManager? get pipelineTemplateId {
-    final $_column = $_itemColumn<String>('pipeline_template_id');
+  $$PipelinesTableTableProcessedTableManager? get pipelineId {
+    final $_column = $_itemColumn<String>('pipeline_id');
     if ($_column == null) return null;
-    final manager = $$PipelineTemplatesTableTableTableManager(
+    final manager = $$PipelinesTableTableTableManager(
       $_db,
-      $_db.pipelineTemplatesTable,
+      $_db.pipelinesTable,
     ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_pipelineTemplateIdTable($_db));
+    final item = $_typedResult.readTableOrNull(_pipelineIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -134342,27 +134302,26 @@ class $$OrchestrationsTableTableFilterComposer
     return composer;
   }
 
-  $$PipelineTemplatesTableTableFilterComposer get pipelineTemplateId {
-    final $$PipelineTemplatesTableTableFilterComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.pipelineTemplateId,
-          referencedTable: $db.pipelineTemplatesTable,
-          getReferencedColumn: (t) => t.id,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
+  $$PipelinesTableTableFilterComposer get pipelineId {
+    final $$PipelinesTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pipelineId,
+      referencedTable: $db.pipelinesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PipelinesTableTableFilterComposer(
+            $db: $db,
+            $table: $db.pipelinesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
                 $removeJoinBuilderFromRootComposer,
-              }) => $$PipelineTemplatesTableTableFilterComposer(
-                $db: $db,
-                $table: $db.pipelineTemplatesTable,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
+          ),
+    );
     return composer;
   }
 
@@ -134638,27 +134597,26 @@ class $$OrchestrationsTableTableOrderingComposer
     return composer;
   }
 
-  $$PipelineTemplatesTableTableOrderingComposer get pipelineTemplateId {
-    final $$PipelineTemplatesTableTableOrderingComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.pipelineTemplateId,
-          referencedTable: $db.pipelineTemplatesTable,
-          getReferencedColumn: (t) => t.id,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
+  $$PipelinesTableTableOrderingComposer get pipelineId {
+    final $$PipelinesTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pipelineId,
+      referencedTable: $db.pipelinesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PipelinesTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.pipelinesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
                 $removeJoinBuilderFromRootComposer,
-              }) => $$PipelineTemplatesTableTableOrderingComposer(
-                $db: $db,
-                $table: $db.pipelineTemplatesTable,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
+          ),
+    );
     return composer;
   }
 
@@ -134870,27 +134828,26 @@ class $$OrchestrationsTableTableAnnotationComposer
     return composer;
   }
 
-  $$PipelineTemplatesTableTableAnnotationComposer get pipelineTemplateId {
-    final $$PipelineTemplatesTableTableAnnotationComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.pipelineTemplateId,
-          referencedTable: $db.pipelineTemplatesTable,
-          getReferencedColumn: (t) => t.id,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
+  $$PipelinesTableTableAnnotationComposer get pipelineId {
+    final $$PipelinesTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pipelineId,
+      referencedTable: $db.pipelinesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PipelinesTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.pipelinesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
                 $removeJoinBuilderFromRootComposer,
-              }) => $$PipelineTemplatesTableTableAnnotationComposer(
-                $db: $db,
-                $table: $db.pipelineTemplatesTable,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
+          ),
+    );
     return composer;
   }
 
@@ -135037,7 +134994,7 @@ class $$OrchestrationsTableTableTableManager
             bool parentTicketId,
             bool spaceId,
             bool orchestratorAgentId,
-            bool pipelineTemplateId,
+            bool pipelineId,
             bool pipelineRunId,
             bool teamId,
             bool projectId,
@@ -135075,7 +135032,7 @@ class $$OrchestrationsTableTableTableManager
                 Value<String> proposalJson = const Value.absent(),
                 Value<int> revision = const Value.absent(),
                 Value<int?> approvedRevision = const Value.absent(),
-                Value<String?> pipelineTemplateId = const Value.absent(),
+                Value<String?> pipelineId = const Value.absent(),
                 Value<String?> pipelineRunId = const Value.absent(),
                 Value<String?> teamId = const Value.absent(),
                 Value<String?> projectId = const Value.absent(),
@@ -135098,7 +135055,7 @@ class $$OrchestrationsTableTableTableManager
                 proposalJson: proposalJson,
                 revision: revision,
                 approvedRevision: approvedRevision,
-                pipelineTemplateId: pipelineTemplateId,
+                pipelineId: pipelineId,
                 pipelineRunId: pipelineRunId,
                 teamId: teamId,
                 projectId: projectId,
@@ -135123,7 +135080,7 @@ class $$OrchestrationsTableTableTableManager
                 required String proposalJson,
                 Value<int> revision = const Value.absent(),
                 Value<int?> approvedRevision = const Value.absent(),
-                Value<String?> pipelineTemplateId = const Value.absent(),
+                Value<String?> pipelineId = const Value.absent(),
                 Value<String?> pipelineRunId = const Value.absent(),
                 Value<String?> teamId = const Value.absent(),
                 Value<String?> projectId = const Value.absent(),
@@ -135146,7 +135103,7 @@ class $$OrchestrationsTableTableTableManager
                 proposalJson: proposalJson,
                 revision: revision,
                 approvedRevision: approvedRevision,
-                pipelineTemplateId: pipelineTemplateId,
+                pipelineId: pipelineId,
                 pipelineRunId: pipelineRunId,
                 teamId: teamId,
                 projectId: projectId,
@@ -135176,7 +135133,7 @@ class $$OrchestrationsTableTableTableManager
                 parentTicketId = false,
                 spaceId = false,
                 orchestratorAgentId = false,
-                pipelineTemplateId = false,
+                pipelineId = false,
                 pipelineRunId = false,
                 teamId = false,
                 projectId = false,
@@ -135251,17 +135208,17 @@ class $$OrchestrationsTableTableTableManager
                                   )
                                   as T;
                         }
-                        if (pipelineTemplateId) {
+                        if (pipelineId) {
                           state =
                               state.withJoin(
                                     currentTable: table,
-                                    currentColumn: table.pipelineTemplateId,
+                                    currentColumn: table.pipelineId,
                                     referencedTable:
                                         $$OrchestrationsTableTableReferences
-                                            ._pipelineTemplateIdTable(db),
+                                            ._pipelineIdTable(db),
                                     referencedColumn:
                                         $$OrchestrationsTableTableReferences
-                                            ._pipelineTemplateIdTable(db)
+                                            ._pipelineIdTable(db)
                                             .id,
                                   )
                                   as T;
@@ -135382,7 +135339,7 @@ typedef $$OrchestrationsTableTableProcessedTableManager =
         bool parentTicketId,
         bool spaceId,
         bool orchestratorAgentId,
-        bool pipelineTemplateId,
+        bool pipelineId,
         bool pipelineRunId,
         bool teamId,
         bool projectId,
@@ -174023,11 +173980,8 @@ class $WorkspaceDatabaseManager {
       );
   $$PipelineStepRunsTableTableTableManager get pipelineStepRunsTable =>
       $$PipelineStepRunsTableTableTableManager(_db, _db.pipelineStepRunsTable);
-  $$PipelineTemplatesTableTableTableManager get pipelineTemplatesTable =>
-      $$PipelineTemplatesTableTableTableManager(
-        _db,
-        _db.pipelineTemplatesTable,
-      );
+  $$PipelinesTableTableTableManager get pipelinesTable =>
+      $$PipelinesTableTableTableManager(_db, _db.pipelinesTable);
   $$PipelineTriggersTableTableTableManager get pipelineTriggersTable =>
       $$PipelineTriggersTableTableTableManager(_db, _db.pipelineTriggersTable);
   $$TicketLinksTableTableTableManager get ticketLinksTable =>

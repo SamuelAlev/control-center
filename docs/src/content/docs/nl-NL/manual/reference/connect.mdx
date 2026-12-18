@@ -2,7 +2,7 @@
 title: Referentie voor Control Center Connect
 description: Wat Connect wel en nooit ziet, de drie modi, de eigen keuze van een werkruimte, de installatie-identiteit, verzegelde inloggegevens, het vertrouwen in de configuratie en elke instelling, bewerking en statuscode.
 slug: nl-NL/handleiding/referentie/connect
-sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
+sourceHash: 0d36d409bcb2cc46c600ab1a350ca7c8d82743d2
 ---
 
 Control Center Connect voert provider-aanmeldingen uit voor servers die geen
@@ -20,7 +20,7 @@ Connect verzorgt Connect elke route die hij bedient: eigen apps van de server bl
 gebruikt voor aanmelding, servertaken of de status die de server meldt. Een werkruimte die zelf een keuze heeft gemaakt, draait elke route daarna volgens die keuze.
 
 | Route        | Eigen app heeft nodig                                | Via Connect                                                         |
-| ------------ | ---------------------------------------------------- | ------------------------------------------------------------------- |
+| ------------ | ------------------------------------------------ | --------------------------------------------------------- |
 | `github`     | App-id, privésleutel, client-id en client-secret     | Mensen melden zich aan bij de gedeelde GitHub App                   |
 | `google`     | Client-id en client-secret                           | Mensen verbinden Google Calendar                                    |
 | `linear`     | Client-id                                            | Mensen melden zich aan bij Linear                                   |
@@ -35,7 +35,8 @@ nooit een stille terugval op Connect. Een werkruimte op **Mijn eigen apps gebrui
 
 | Connect ziet                                                                                  | Connect ziet nooit                                                    |
 | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Het installatie-ID van de server en de aanvraagsignaturen                                     | Broncode, repositoryinhoud, diffs of tekst van pull requests          |
+| Het installatie-ID van de server en de aanvraagsignaturen                                     | Broncode, repositoryinhoud of diffs          |
+| De tekst en bestandspaden van reviews, reviewopmerkingen en antwoorden die het als bot plaatst, alleen in het geheugen: nooit opgeslagen of gelogd | Tekst van pull requests die het niet hoeft te plaatsen                              |
 | Het provideraccount dat zich aanmeldde, tijdens de aanmelding                                 | Tickets, transcripties of iets anders in een werkruimtedatabase       |
 | Bij welke werkruimte inloggegevens horen, als ondoorzichtig ID binnen het zegel               | De eigen app-geheimen van de server: die verlaten de server nooit |
 | De repository waarvoor een GitHub-token voor één repository wordt uitgegeven                  | Refreshtokens in rust: die bestaan alleen in zegels die de server bewaart |
@@ -48,7 +49,7 @@ Connect bewaart lopende aanmeldingen, nonces en caches hoogstens 10 minuten, en 
 ## Modi
 
 | Modus        | Instelling                          | Gedrag                                                                                                   |
-| ------------ | ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| -------- | --------------------------- | -------------------------------------------------------------------------------------------------------- |
 | Niet gekozen | Nieuwe server                       | Geen enkele route gebruikt Connect. De onboarding vraagt de servereigenaar te kiezen                     |
 | `hosted`     | **De apps van Control Center gebruiken** | `https://connect.usectrl.dev`, met een offline ondertekende configuratie. Eigen apps van de server worden niet gebruikt                            |
 | `custom`     | **Een eigen Connect-server gebruiken** | Een Connect op een HTTPS-URL (`http` alleen op loopback), vertrouwd bij het eerste gebruik. Eigen apps van de server worden niet gebruikt            |
@@ -57,12 +58,6 @@ Connect bewaart lopende aanmeldingen, nonces en caches hoogstens 10 minuten, en 
 `CC_CONNECT_URL` in de omgeving van de server of in `.env` vergrendelt de keuze:
 `hosted`, `off` of een Connect-URL. Instellingen toont dan de vergrendeling en kan
 de keuze niet wijzigen.
-
-Deze build bevat geen sleutel voor de gehoste configuratie, dus de gehoste modus
-meldt `hosted_unprovisioned` en bedient geen enkele route. Eigen apps en een
-eigen Connect werken wel.
-
-De gehoste Connect draait in één container. Zijn zegelsleutel en de privésleutel van de gedeelde GitHub App staan daar als omgevingsvariabelen, niet in een kluis die alleen ondertekent of ontsleutelt, zoals GitHub voor de privésleutel van een App aanraadt. Dat is een bekende tekortkoming van de huidige opzet.
 
 Een server leest de configuratie van Connect hoogstens elke 10 minuten en wacht
 hoogstens 5 seconden op elke aanroep. Is Connect onbereikbaar, dan blijft de
@@ -88,7 +83,7 @@ laatste goede configuratie in gebruik en markeert Instellingen die als verouderd
 ## Installatie-identiteit
 
 | Onderdeel            | Wat het is                                                                                                         |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Installatiesleutel   | Een seed van 32 bytes in het secretsbestand van de server (`connect_install_key`), los van de sleutels voor apparaatkoppeling |
 | Sleutel per Connect  | Een Ed25519-sleutel, afgeleid van de seed en het adres van de Connect. Elk verzoek aan Connect wordt ermee ondertekend (RFC 9421) |
 | Installatie-ID       | 26 tekens, afgeleid van die publieke sleutel. Getoond in Instellingen en door `cc_server connect status`           |
@@ -117,10 +112,9 @@ het provideraccount, de app en de secretgeneratie.
 
 Een installatie van de gedeelde GitHub App is bruikbaar vanaf elke server. Connect houdt niet bij welke server hem mag gebruiken.
 
-- **GitHub-app installeren** in **Instellingen → Werkruimte → Integraties** opent de installatiepagina van de app op GitHub. De server bouwt de link op uit de appnaam in de configuratie van Connect
+- **GitHub-app installeren** in **Instellingen → Werkruimte → Integraties** opent de installatiepagina van de app op GitHub
 - Een token voor één repository vereist dat de app is geïnstalleerd bij de eigenaar van de repository en dat de ingelogde persoon toegang heeft tot de repository. Het is het eigen token van die persoon, beperkt tot zijn of haar rol, nooit meer
 - Een organisatie beperkt Control Center op GitHub: door de installatie te verwijderen, de repositories te beperken of de persoon te verwijderen
-- Voor aanroepen die alleen de persoon kan doen, zoals het opvragen van zijn installaties, geeft Connect de server het eigen gebruikerstoken van de persoon voor de App, niet een token voor één repository. Aanmelden op een server betekent die server vertrouwen met dat token
 - Een organisatie die een GitHub-IP-toegangslijst afdwingt, kan de gehoste Connect niet gebruiken, omdat zijn adressen niet vastliggen. Ze registreert in plaats daarvan een eigen GitHub App, op haar eigen servers of op een Connect die zij draait
 - **Verbreken** trekt alleen die aanmelding in: Connect besteedt zijn refreshtoken één keer en verwijdert wat dat oplevert, verwijdert zijn gebruikerstoken en de tokens voor één repository die Connect er heeft uitgegeven. Een kopie van zijn zegel die ergens is bewaard, werkt daarna niet meer. De aanmeldingen van de persoon op andere servers en in andere werkruimten blijven werken. Om Control Center helemaal van een GitHub-account te verwijderen, trek je het in bij GitHub onder **Instellingen → Applications → Authorized GitHub Apps → Revoke**
 
@@ -129,16 +123,17 @@ Een installatie van de gedeelde GitHub App is bruikbaar vanaf elke server. Conne
 Tokens die als de bot van de App zijn uitgegeven (`as: app`), tonen op GitHub dezelfde bot voor elke server die dezelfde Connect gebruikt: GitHub kan die servers niet van elkaar onderscheiden.
 
 - Elke server mag de bot laten lezen en reageren: `read`, `review` en `comment` (opmerkingen, labels, toegewezenen en reacties op issues en pull requests)
-- Een pull request als de bot reviewen (`bot`, dat pull requests schrijft) is alleen toegestaan voor servers die de Connect-beheerder noemt in `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`. Elke andere server krijgt `needs_requester` als antwoord en publiceert de review met het eigen token van de verantwoordelijke persoon, dat GitHub tot die persoon beperkt: de review verschijnt onder zijn naam. Dit geldt voor het publiceren van AI-reviews, reviewopmerkingen en reviewerverzoeken
+- Voor elke server plaatst Connect zelf als bot: een gepubliceerde AI-review met zijn oordeel, inline reviewopmerkingen, antwoorden in een reviewthread en de 👀-claim op een reviewopmerking. Het controleert eerst of de persoon die erom vroeg naar de repository kan pushen
+- Een gepubliceerde AI-review keurt goed met **Ship** en vraagt wijzigingen aan bij **Block** met een kritieke bevinding; al het andere is een opmerking, die ook het eerdere oordeel van de bot intrekt. De bot keurt nooit een pull request goed dat een agent heeft geopend. Bij een gedeelde Connect kan een goedkeuring komen van elke server waar iemand die kan pushen is aangemeld; zet de bot daarom niet in de vereiste reviewers van een branch, of gebruik je eigen GitHub-app. Elke andere geautomatiseerde goedkeuring wordt geweigerd
+- Elke andere review-schrijfactie als de bot (`bot`, dat pull requests schrijft), zoals een reviewerverzoek, is alleen toegestaan voor servers die de Connect-beheerder noemt in `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`. Elke andere server krijgt `needs_requester` als antwoord en voert de wijziging uit met het eigen token van de verantwoordelijke persoon, onder zijn naam
 - Pushen, een branch maken en een pull request openen (`write`) worden nooit als de gedeelde bot uitgegeven. Die gebruiken altijd de eigen aanmelding van de aanvrager
-- Een pull request goedkeuren wordt nooit geautomatiseerd, met welk token ook
 - Een server of werkruimte met een eigen GitHub App houdt de bot voor dit alles, ook de reviews
 
 ### Wat organisatie-eigenaren en leden moeten weten
 
-- Een server waarop iemand zich aanmeldt, heeft het gebruikerstoken van de App van die persoon: tot 8 uur per token, vernieuwd tot hij verbreekt. Het kan namens hem handelen op elke repository waar de gedeelde App op is geïnstalleerd en die hij kan bereiken. Connect kan een server voorgoed afsnijden (een ingetrokken of geweigerde installatie), maar een token dat al is uitgegeven, blijft geldig tot het verloopt
+- Een server waarop iemand zich aanmeldt, heeft het gebruikerstoken van de App van die persoon, voor aanroepen die alleen de persoon kan doen: tot 8 uur per token, vernieuwd tot hij verbreekt. Het kan namens hem handelen op elke repository waar de gedeelde App op is geïnstalleerd en die hij kan bereiken. Connect kan een server voorgoed afsnijden (een ingetrokken of geweigerde installatie), maar een token dat al is uitgegeven, blijft geldig tot het verloopt
 - De gedeelde GitHub App op een organisatie installeren geeft toestemming voor elke Control Center-server waarop een lid zich aanmeldt, niet voor één server
-- De bot is gedeeld, zoals hierboven: een organisatie kan op GitHub niet zien welke server als de bot heeft gehandeld
+- De gehoste Connect bewaart zijn seal-sleutel en de privésleutel van de gedeelde GitHub-app in omgevingsvariabelen, niet in een sleutelkluis die alleen ondertekent of ontsleutelt
 - Een organisatie die een eigen grens wil, registreert een eigen GitHub App en draait een eigen Connect ([Een Connect-server draaien](/nl-NL/handleiding/gidsen/connect-server-draaien/)), of configureert de App op haar eigen servers
 
 ## Vertrouwen in de configuratie
@@ -153,7 +148,7 @@ Tokens die als de bot van de App zijn uitgegeven (`as: app`), tonen op GitHub de
 De Connect-instellingen van de server zijn alleen voor de servereigenaar.
 
 | Bewerking             | Doet                                                                                         |
-| --------------------- | -------------------------------------------------------------------------------------------- |
+| --------------------- | -------------------------------------------------------------------------------------- |
 | `connect.status`      | Modus, URL, vergrendeling, installatie-ID, gezondheid, configuratie-epoch en de bron van elke route |
 | `connect.configure`   | Stelt `hosted`, `custom` (met `url`) of `off` in                                             |
 | `connect.test`        | Haalt de configuratie opnieuw op en meldt de gezondheid                                      |
@@ -163,7 +158,7 @@ De Connect-instellingen van de server zijn alleen voor de servereigenaar.
 Een eigen keuze van een werkruimte heeft eigen bewerkingen, die elk de werkruimte noemen:
 
 | Bewerking                      | Wie                          | Doet                                                                                                |
-| ------------------------------ | ---------------------------- | --------------------------------------------------------------------------------------------------- |
+| ------------------------------ | ------------------ | ----------------------------------------------------------------------------------- |
 | `workspaceConnect.status`      | Elk lid                      | De keuze, waar ze op uitkomt, gezondheid en de bron van elke provider. Installatie-ID en wachtende pins alleen voor beheerders |
 | `workspaceConnect.set`         | Beheerder van de werkruimte  | Stelt `inherit`, `hosted`, `custom` (met `url`) of `own` in                                         |
 | `workspaceConnect.test`        | Beheerder van de werkruimte  | Haalt de Connect-configuratie van de werkruimte opnieuw op en meldt de gezondheid                   |
@@ -178,26 +173,28 @@ de aangemelde aanroeper.
 1. De server vraagt Connect de route te starten en krijgt de autorisatie-URL van
    de provider terug, die hij controleert voordat hij hem toont. GitHub toont altijd zijn accountkiezer.
 2. De persoon keurt goed in de browser. De provider keert terug naar Connect
-3. Connect toont wat de server die de aanmelding startte als de persoon kan doen, en voor hoelang. Connect kan niet zien wie die server draait, dus de pagina vraagt de persoon alleen door te gaan als hij de aanmelding zelf is begonnen, en haar te sluiten als iemand hem de link heeft gestuurd. Wanneer de browser op een ander netwerk zit dan waar de aanmelding is begonnen, zegt de pagina dat: dat is normaal voor een gehoste server of een ander apparaat, en het is ook hoe phishing eruitziet. **Annuleren** beëindigt de aanmelding: de code van de provider wordt nooit gebruikt. Elke pagina antwoordt één keer; een antwoord dat niet van de pagina kwam die Connect net toonde, wordt geweigerd
+3. Connect toont wat de server die de aanmelding startte als de persoon kan doen, en voor hoelang, en vraagt de persoon alleen door te gaan als hij de aanmelding zelf is begonnen. Het zegt ook wanneer de browser op een ander netwerk zit dan waar de aanmelding is begonnen. **Annuleren** beëindigt de aanmelding: de code van de provider wordt nooit gebruikt
 4. Na **Doorgaan** toont Connect een code van 8 tekens en een link `control-center://oauth-done`. Wie de code krijgt, krijgt de zojuist goedgekeurde toegang, dus hij gaat alleen naar de plek waar de aanmelding is begonnen
 5. De persoon typt de code in de app of volgt de link. De server claimt de
    aanmelding met de code en zijn eigen bewijs van het verzoek
 
-Een aanmelding verloopt na 10 minuten. Vijf foute codes beëindigen haar. Een link
-die deze app niet heeft gestart, wordt geweigerd met **Inloggen niet hier
-gestart**. Connect beperkt hoeveel aanmeldingen één netwerkadres kan starten, en hoe vaak GitHub-tokens worden uitgegeven per persoon en server, per persoon over servers heen, per adres en voor de hele app. Nieuwe aanmeldingen hebben een eigen budget, zodat ze nooit de vernieuwingen van andere mensen ophouden. Na een limiet wordt een aanroep geweigerd met `rate_limited`, en probeert de server het later opnieuw zonder iemand af te melden. Een aanmelding na de limiet van de persoon wordt bij GitHub ongedaan gemaakt en geweigerd.
+Een aanmelding verloopt na 10 minuten. Vijf foute codes beëindigen haar. Een link die deze app niet heeft gestart, wordt geweigerd met **Inloggen niet hier gestart**. Een aanroep die een van Connects [limieten](#configuratie-logs-en-limieten) overschrijdt, wordt geweigerd met `rate_limited`, en de server probeert het later opnieuw zonder iemand af te melden. Een aanmelding na de limiet van de persoon wordt bij GitHub ongedaan gemaakt en geweigerd.
 
 ## De installatiesleutel vervangen
 
-Alleen de servereigenaar kan de sleutel vervangen, met **Sleutel vervangen** op de kaart **Control Center Connect** onder **Instellingen → Server → Single sign-on**. Er is geen commando voor. Vervangen:
+Vernieuw hem wanneer het geheimenbestand van de server mogelijk is gelekt. Alleen de serverbeheerder kan dat, en alleen in de app:
+
+1. Open **Instellingen → Server → Single sign-on**, druk op de kaart **Control Center Connect** op **Sleutel vervangen** en bevestig
+2. Als **Connect kon de oude sleutel niet uitschakelen** verschijnt, probeer het dan eenmaal opnieuw zodra Connect bereikbaar is, of druk op **Toch vernieuwen**
+3. Stuur bij een eigen Connect de nieuwe **Installatie-ID** naar de beheerder ervan voor de allowlist
+
+Bij het vernieuwen:
 
 - Meldt iedereen af bij elke route die via Connect loopt. Voor elke Connect-server waarmee de oude sleutel werd gebruikt, trekt de server de GitHub- en Slack-aanmeldingen in die hij daarvandaan bewaart (een Google-aanmelding heeft niets om in te trekken en vervalt)
 - Trekt het oude installatie-ID in bij elk van die Connect-servers, ondertekend met de oude sleutel en bewezen met één zegel dat de server van die Connect bewaart. Vanaf dan weigert Connect elk verzoek met de oude sleutel, dus een zegel of een kopie van de oude sleutel die van deze server is genomen, is nutteloos, en de Slack-werkruimten die aan het oude ID waren gebonden, worden vrijgegeven zodat ze opnieuw kunnen verbinden. Tokens die al zijn uitgegeven, blijven geldig tot ze verlopen (een uur voor een bot-token, acht uur voor het token van een persoon). Een Connect-server waarvan deze server geen zegel heeft, heeft niets om in te trekken en wordt overgeslagen
 - Geeft daarna de server een nieuwe installatiesleutel en een nieuw installatie-ID
-- Als een Connect-server niet bereikbaar is, of weigert het oude ID in te trekken, stopt de server vóór het wisselen van sleutels en toont hij **Connect kon de oude sleutel niet uitschakelen**. **Toch vernieuwen** wisselt de sleutels hoe dan ook; het oude installatie-ID blijft dan bruikbaar bij die Connect tot zijn tokens verlopen, hoogstens 8 uur voor GitHub
+- Stopt vóór het wisselen van sleutels wanneer een Connect-server niet bereikbaar is of weigert het oude ID in te trekken. **Toch vernieuwen** wisselt de sleutels hoe dan ook; het oude installatie-ID blijft dan bruikbaar bij die Connect tot zijn tokens verlopen, hoogstens 8 uur voor GitHub
 - Laat aanmeldingen via de eigen apps van de server ongemoeid
-- Vereist dat het nieuwe installatie-ID wordt toegevoegd aan de toegestane lijst
-  van een eigen Connect
 
 ## Statuscodes
 
@@ -211,7 +208,113 @@ Alleen de servereigenaar kan de sleutel vervangen, met **Sleutel vervangen** op 
 | `pins_changed`         | Een eigen Connect kondigde andere app-identifiers aan                |
 | `protocol`             | Connect antwoordde in een vorm die deze server niet begrijpt         |
 
-## Gerelateerd
+## Configuratie van de Connect-server
+
+Een Connect die je zelf draait ([Een Connect-server draaien](/nl-NL/handleiding/gidsen/connect-server-draaien/)) haalt elke instelling uit een omgevingsvariabele. Elk geheim kan ook uit een gemount bestand komen: zet `NAME_FILE` in plaats van `NAME` (beide instellen wordt geweigerd). Connect leest het bestand hooguit elke 30 seconden opnieuw in en houdt de laatste goede waarde aan. Geheimen met de markering **dual** accepteren ook `NAME_PREVIOUS` (of `NAME_PREVIOUS_FILE`) tijdens een rotatie.
+
+Connect weigert te starten (afsluitcode `78`) wanneer de configuratie open, onveilig of half af is, en drukt af welke variabele fout is. Een provider waarvan de variabelen onvolledig zijn, wordt uit de configuratie gelaten en antwoordt met `provider_unavailable`.
+
+### Adres en toegang
+
+| Variabele                       | Standaard | Betekenis                                                                                                                        |
+| ------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `CONNECT_PUBLIC_URL`            | verplicht | De canonieke openbare URL. HTTPS, of `http` alleen op loopback. Een pad betekent inbouw. Geen query of fragment                  |
+| `CONNECT_ALLOWED_INSTALLS`      | verplicht  | Door komma's gescheiden installatie-ID's. `*` wordt alleen geaccepteerd samen met een ondertekende configuratie                                           |
+| `CONNECT_DENY_INSTALLS`         |           | Installatie-ID's die worden geweigerd, ook als ze zijn toegestaan                                                                |
+| `CONNECT_GITHUB_ALLOWED_OWNERS` |           | Numerieke GitHub-eigenaar-ID's. Als dit is ingesteld, worden repositorytokens alleen uitgegeven voor repository's die zij bezitten. Het beperkt niet wie zich aanmeldt: een persoon die deze Connect mag gebruiken, krijgt nog steeds zijn eigen App-gebruikerstoken. Om maar één organisatie te bedienen, houd je de App privé voor die organisatie |
+| `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` |      | Installatie-ID's die de bot van de App reviewschrijfacties mogen laten doen anders dan een gepubliceerde AI-review, reviewopmerkingen en antwoorden. Standaard leeg; `*` wordt geweigerd, en elk ID moet ook zijn toegestaan |
+| `CONNECT_HOST`, `CONNECT_PORT`  | `0.0.0.0`, `8790` | Bindadres en poort                                                                                                       |
+| `CONNECT_TRUST_PROXY`           | `0`       | Vertrouwde proxyhops in `X-Forwarded-For` (0 tot 8). Alleen gebruikt voor de limieten per adres, de netwerkhint van de aanmeldpagina en het gelogde adres. Achter een proxy telt `0` elke client als de proxy, en het log meldt dat één keer                                 |
+
+### Providerroutes
+
+| Variabele                       | Standaard | Betekenis                                                                                                                        |
+| --------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------- |
+| `CONNECT_GITHUB_APP_ID`, `CONNECT_GITHUB_APP_SLUG`, `CONNECT_GITHUB_CLIENT_ID` |           | De GitHub App                                                             |
+| `CONNECT_GITHUB_CLIENT_SECRET`                                              |           | Secret, dual                                                              |
+| `CONNECT_GITHUB_APP_PRIVATE_KEY`                                            |           | Secret. De privésleutel van de App (PEM)                                  |
+| `CONNECT_GOOGLE_CLIENT_ID`, `CONNECT_GOOGLE_CLIENT_SECRET`                  |           | De Google-client. Het secret is dual                                      |
+| `CONNECT_LINEAR_CLIENT_ID`                                                  |           | De Linear-applicatie. Geen secret                                         |
+| `CONNECT_SLACK_APP_ID`, `CONNECT_SLACK_CLIENT_ID`                           |           | De Slack-app                                                              |
+| `CONNECT_SLACK_CLIENT_SECRET`, `CONNECT_SLACK_SIGNING_SECRET`               |           | Secrets, dual                                                             |
+| `CONNECT_KLIPY_APP_KEY`                                                     |           | Sleutel voor GIF-zoeken van Klipy. Secret, dual                           |
+| `CONNECT_KLIPY_MODE`                                                        | `proxy`   | `proxy` houdt de sleutel in Connect; `key` geeft hem aan servers          |
+| `CONNECT_<LANE>_SECRET_GENERATION`                                          | `1`       | GitHub, Google en Slack: de generatie die in nieuwe zegels wordt vastgelegd |
+| `CONNECT_<LANE>_MIN_SEAL_GENERATION`                                        | `1`       | GitHub, Google en Slack: oudere zegels moeten zich opnieuw aanmelden      |
+| `CONNECT_<LANE>_ACCEPTS_NEW`                                                | `true`  | GitHub, Google, Linear en Slack: `false` stopt nieuwe aanmeldingen terwijl bestaande blijven vernieuwen |
+
+### Zegels, state en opslag
+
+| Variabele                       | Standaard | Betekenis                                                                                                                        |
+| --------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `CONNECT_SEAL_BACKEND`                                    | `local`                    | `local` of `gcp-kms`                                                                                       |
+| `CONNECT_SEAL_KEYS`                                       |                            | Secret, verplicht voor `local`. Kommagescheiden `kid:key`-items, nieuwste eerst; oudere items ontsleutelen nog steeds |
+| `CONNECT_KMS_KEY`                                         |                            | `projects/…/locations/…/keyRings/…/cryptoKeys/…`, verplicht voor `gcp-kms`                                 |
+| `CONNECT_STATE`                                           | `memory`                   | `memory` voor één instantie, `redis` voor meerdere. Een volle memorystore weigert nieuwe aanmeldingen en verzoeken in plaats van een actieve entry te vergeten |
+| `CONNECT_REDIS_URL`                                       |                            | Secret. `redis://` of `rediss://`. Redis 6.2 of later met `maxmemory-policy noeviction`, beide gecontroleerd bij het opstarten |
+| `CONNECT_REDIS_CA_FILE`                                   |                            | CA-bundel voor `rediss://`                                                                                 |
+| `CONNECT_BINDINGS`                                        | `file`                     | Waar bindingen van Slack-teams staan: `file` of `firestore`                                                |
+| `CONNECT_DATA_DIR`                                        | `data` (`/data` in de image) | Bevat `bindings.json` en `sightings.txt`. Vergrendeld door één Connect: een tweede op dezelfde map start niet |
+| `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | database `(default)`       | Voor `CONNECT_BINDINGS=firestore`. Connect start niet wanneer Firestore niet antwoordt |
+
+### Configuratie, logs en limieten
+
+| Variabele                       | Standaard | Betekenis                                                                                                                        |
+| --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
+| `CONNECT_SIGNED_CONFIG_FILE`            |                    | Een offline ondertekende configuratie, ongewijzigd doorgegeven en elke 30 seconden opnieuw gelezen. Gebruikt door de gehoste Connect van Control Center |
+| `CONNECT_SIGNED_CONFIG`                 |                    | Dezelfde ondertekende configuratie inline, één keer gelezen bij het opstarten. Beide instellen wordt geweigerd |
+| `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Sleutels waartegen de ondertekende configuratie moet verifiëren                                     |
+| `CONNECT_CONFIG_EPOCH`                  | `1`                | Het epoch van de configuratie die een zelf gehoste Connect genereert                                |
+| `CONNECT_LOG_HMAC_KEY`                  | willekeurig per proces | Secret. Stel het in om de tags die voor installatie-ID's staan stabiel te houden over herstarts en instanties heen |
+| `CONNECT_SENTRY_DSN`                    |                    | Secret. Een https-Sentry-DSN waarnaar foutregels en beveiligingssignalen worden gerapporteerd: het fouttype, stackframes, route en verzoek-id, nooit een bericht, body of header |
+| `CONNECT_SENTRY_ENVIRONMENT`            | `self-hosted`      | De Sentry-omgeving                                                                                  |
+| `CONNECT_LOG_PUSH_URL` | | Een `https`-adres waar elke logregel ook naartoe wordt gestuurd, in batches. Gewoon `http` alleen op loopback of een `.internal`-host |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Secret. De `Authorization`-header die bij elke batch wordt verstuurd, zoals `Basic …` of `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` verstuurt één array per batch, `ndjson` één regel per logregel |
+| `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | Gerapporteerd door `/v1/version`                                                                    |
+| `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Verzoeken per installatie                                                                           |
+| `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Verzoeken per adres (een IPv6-adres telt per /64)                                                   |
+| `CONNECT_RATE_GLOBAL_PER_SECOND`        | `500`              | Verzoeken voor de hele instantie                                                                     |
+| `CONNECT_RATE_SLACK_HOOK_IP_PER_MINUTE` | `600`              | Slack-gebeurtenis- en opdrachtaflevering per adres, apart van andere verzoeken geteld               |
+| `CONNECT_RATE_SLACK_HOOK_GLOBAL_PER_SECOND` | `100`          | Slack-gebeurtenis- en opdrachtaflevering voor de hele instantie                                     |
+| `CONNECT_RATE_SLACK_TEAM_PER_MINUTE`    | `600`              | Slack-gebeurtenissen per team                                                                       |
+| `CONNECT_RATE_KLIPY_PER_MINUTE`         | `120`              | GIF-zoekopdrachten per installatie                                                                  |
+| `CONNECT_RATE_KLIPY_IP_PER_MINUTE`      | `240`              | GIF-zoekopdrachten per adres, over alle servers heen                                                |
+| `CONNECT_RATE_LOGINS_IP_PER_10_MINUTES` | `60`               | Gestarte aanmeldingen per adres                                                                     |
+| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_PER_HOUR` | `30`         | GitHub-tokens uitgegeven per GitHub-account op één server (aanmeldingen, vernieuwingen, repositorytokens) |
+| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_CEILING_PER_HOUR` | 4 × het bovenstaande (`120`) | Hetzelfde per GitHub-account over alle servers                                |
+| `CONNECT_RATE_GITHUB_TOKENS_IP_PER_HOUR` | `600`             | GitHub-tokens uitgegeven per adres                                                                  |
+| `CONNECT_RATE_GITHUB_EXCHANGE_CEILING_PER_HOUR` | `500`      | Nieuwe GitHub-aanmeldingen voor de hele app                                                         |
+| `CONNECT_RATE_GITHUB_APP_MINTS_INSTALL_PER_HOUR` | `120`     | Bot-tokens per server                                                                               |
+| `CONNECT_RATE_GITHUB_APP_MINTS_ACCOUNT_PER_HOUR` | `240`     | Bot-tokens per vragend GitHub-account, over servers heen                                            |
+| `CONNECT_RATE_GITHUB_APP_CEILING_PER_HOUR` | `3000`          | Bot-tokens voor de hele app                                                                         |
+| `CONNECT_RATE_GITHUB_TOKEN_CEILING_PER_HOUR` | `1500`        | Vernieuwingen en repositorytokens voor de hele app. Nieuwe aanmeldingen hebben hun eigen limiet hierboven |
+| `CONNECT_GITHUB_TOKEN_CAP_WARN`         | `10`               | Live repositorytokens die één GitHub-account mag hebben voordat Connect een waarschuwing logt       |
+| `CONNECT_RATE_RETIRE_IP_PER_HOUR`       | `10`               | Uitgefaseerde installatie-ID's per adres (per /48 voor IPv6)                                        |
+
+De limieten per installatie, per adres en per instantie tellen per instantie; de andere worden gedeeld via de statusopslag.
+
+### Gezondheidseindpunten
+
+| Pad | Antwoordt met |
+| ------------- | ------------------------------------------------------------------------------------------------- |
+| `/healthz` | Het proces antwoordt. De healthcheck van de image (`cc-connect --healthcheck`) test dit |
+| `/readyz` | De state- en binding-opslag antwoorden, en Redis, als die gebruikt wordt, draait nog met `maxmemory-policy noeviction` |
+| `/v1/version` | Protocol, versie en image-digest |
+
+### Beveiligingslogboekgebeurtenissen
+
+| Gebeurtenis | Niveau | Betekent |
+| ------------------------------ | ----- | ---------------------------------------------------------------------------------------------------------- |
+| `security.refusals` | error | Een soort weigering die zich herhaalt. Een geblokkeerde of ingetrokken server die nog aanroept, of een aanmelding die door foute bevestigingscodes is verbruikt, telt meteen mee; ongeldige handtekeningen, replays en opgebruikte limieten na een uitbarsting |
+| `security.install_first_seen` | warn | Een server heeft voor het eerst iemand aangemeld |
+| `security.account_new_install` | error | Een account die al op één server was aangemeld, heeft zich op een andere aangemeld: iemand die is misleid om de server van een vreemde goed te keuren, of iemand met twee servers |
+| `security.sightings_unrecorded` | warn, error | Een eerste aanmelding kon niet worden vastgelegd (de opslag faalde, of bevat 200.000 digests). De aanmelding is wel doorgegaan |
+| `oauth.done_refused` | warn | Een antwoord op de toestemmingspagina is geweigerd. Reden `origin` of `no_origin` betekent dat de proxy `Origin` of `Sec-Fetch-Site` heeft weggelaten, of dat `CONNECT_PUBLIC_URL` niet het adres is dat browsers gebruiken |
+
+Om nieuw van bekend te onderscheiden, bewaart Connect hashes van installatie-ID's en account-ID's in `sightings.txt`, nooit de ID's zelf.
+
+## Zie ook
 
 - [Een Connect-server draaien](/nl-NL/handleiding/gidsen/connect-server-draaien/)
 - [De GitHub App maken](/nl-NL/handleiding/gidsen/github-app/)

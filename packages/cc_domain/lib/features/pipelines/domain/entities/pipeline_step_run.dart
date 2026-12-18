@@ -34,7 +34,7 @@ class PipelineStepRun {
   /// Parent pipeline run.
   final String pipelineRunId;
 
-  /// Step definition ID from the template (e.g. 'setup', 'fetch_context').
+  /// Step definition ID from the pipeline (e.g. 'setup', 'fetch_context').
   final String stepId;
 
   /// Current lifecycle status.

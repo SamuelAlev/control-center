@@ -3,19 +3,10 @@ title: Kurera ditt nyhetsflöde
 description: Lägg till och hantera RSS/Atom-flöden, läs artiklar med innehållsblockering och var trygg med att dina flöden följer med dig till varje arbetsyta.
 dateModified: 2026-09-19
 slug: sv-SE/handbok/how-to-guider/nyhetsflode
-sourceHash: c1da09f77eb9fd8d38fdc707694d567a7c6a8cd0
+sourceHash: 87b862081b9fe017e565ffb0bd88849540cd475c
 ---
 
-Den här guiden visar hur du formar nyhetsflödet: vilka källor det hämtar från,
-hur artiklar läses och vad innehållsblockering gör.
-
-:::caution[Nyhetsflödet är per användare, inte per arbetsyta]
-Flöden och artiklar tillhör den inloggade användaren: din flödeslista, lässtatus
-och bokmärken följer med dig till varje arbetsyta och varje enhet du loggar in
-från, och ingen annan användare ser dem. Flöden finns i serverns globala
-databas, så URL:en `/newsfeed` har ett arbetsyte-id bara för att varje rutt i
-appen har det.
-:::
+Dina flöden, lässtatus och bokmärken är enbart dina: de följer dig till varje arbetsyta och till varje enhet du loggar in på, och ingen annan medlem ser dem.
 
 ## Läs artiklar
 
@@ -24,16 +15,11 @@ appen har det.
 3. Begränsa listan med sökrutan eller källväljaren
 4. Växla mellan magasinsrutnätet och den kompakta listan med layoutknapparna
 
-När du öppnar en artikel markeras den som läst. Använd **Markera alla som
-lästa** i sidhuvudet — den visas bara när något är oläst — för att rensa hela
-eftersläpningen på en gång, och bokmärkeskontrollen på ett kort för att spara en
-artikel till senare.
-
-Layoutvalet finns kvar mellan starter.
+När du öppnar en artikel markeras den som läst. **Markera alla som lästa** i sidhuvudet rensar eftersläpningen; bokmärkeskontrollen på ett kort sparar en artikel till senare.
 
 ## Lägg till ett flöde
 
-1. Öppna **Inställningar → Du → Allmänt** (inställningsikonen i
+1. Öppna **Inställningar → Du → Nyhetsflöde** (inställningsikonen i
    nyhetsflödets sidhuvud öppnar den på **Nyhetsflöde**)
 2. Under kortet **Flöden** trycker du på **Lägg till flöde**
 3. Fyll i **namn** och **flödes-URL** (RSS eller Atom)
@@ -45,76 +31,36 @@ Kontrollpunkt: flödet visas i listan **Flöden** och dess artiklar dyker upp ef
 den första hämtningen. En URL som redan är prenumererad avvisas med "Ett flöde
 med den här URL:en finns redan."
 
-Fjorton flöden förinstalleras för varje användare vid första användningen:
-Control Center, The Verge, TechCrunch, Hacker News, ByteByteGo, Product Hunt,
-TLDR AI, Import AI, The Pragmatic Engineer, Martin Fowler, Will Larson's
-Irrational Exuberance, The Engineering Manager, Lea Verou och CSS-Tricks.
+Servern hämtar flöden, så ett flöde på ett privat nätverk eller på serverns egen maskin nekas. Fjorton flöden läggs upp för varje användare vid första användningen.
 
 ## Hantera flöden
 
-Varje rad i listan **Flöden** ger dig tre kontroller:
-
-| Kontroll     | Effekt                                                              |
-| ------------ | ------------------------------------------------------------------- |
-| Växel        | Inaktivera flödet. En inaktiverad rad dimmas och hämtas inte längre |
-| Uppdatera-ikonen | Hämta det här enskilda flödet nu                                |
-| Papperskorgsikonen | Ta bort flödet, efter en bekräftelse                          |
-
-**Uppdatera alla** högst upp i listan hämtar alla aktiverade flöden.
-
-En flödes underrubrik visar dess beskrivning och hur länge sedan den hämtades;
-ett flöde som misslyckades visar felet i stället, i varningsfärg.
+Varje rad i listan **Flöden** har en omkopplare för att sluta hämta det, en uppdateringsikon och en raderingsikon. **Uppdatera alla** hämtar varje aktiverat flöde; annars hämtar servern dem var 30:e minut. Ett flöde vars senaste hämtning misslyckades visar felet under sitt namn.
 
 Det finns ingen redigeringsfunktion — för att ändra ett flödes namn, URL eller
 user agent tar du bort det och lägger till det igen.
 
-Hämtningen körs helt på servern: en gång per användare vid start (och vid första
-användningen för konton som skapas senare), därefter var 30:e minut.
-
 ## Blockera annonser och spårare i läsaren
 
-1. Leta upp **Läsarpreferenser** i Inställningar → Du → Allmänt, under Nyhetsflöde
+1. Leta upp **Läsarpreferenser** i Inställningar → Du → Nyhetsflöde
 2. Låt **Öppna artiklar i appen** vara på för att använda den inbyggda läsaren,
    eller stäng av den för att lämna över artiklarna till systemwebbläsaren
 3. Låt **Blockera annonser, spårare och cookie-rutor** vara på
 
-Blockering är på som standard. Den inbäddade läsaren finns bara på macOS och
-Windows: i webbversionen och på Linux _är_ systemwebbläsaren läsaren och en
-artikel öppnas där (i en ny flik på webben). På webben visas blockeringsväxeln och korten **Filterlistor** och **Betrodda sajter**, men de går inte att ändra. Vardera säger att innehållsblockering fungerar i skrivbordsappen. Med blockeringen avstängd finns de två korten kvar på samma sätt och säger att du ska slå på den.
+Blockering är på som standard. Den inbyggda läsaren finns bara i skrivbordsappen på macOS och Windows; på Linux och i webben öppnas en artikel i din webbläsare, utan blockering.
 
-Läsaren i appen formaterar inte om artikeln. Den renderar utgivarens sida i en
-inbäddad webview och döljer annonser, spårare och cookie-rutor med hjälp av
-cachade filterlistor.
-
-### Kontrollera eller uppdatera filterlistorna
-
-Kortet **Filterlistor** visar hur många regler för att dölja cookies, dölja
-annonser och blockera nätverk som har lästs in, plus vilka spårningsparametrar
-som tas bort och när listorna senast uppdaterades. Tryck på **Sök efter
-uppdateringar** för att uppdatera dem.
-
-Källorna är EasyList, i-dont-care-about-cookies, Fanboy Cookiemonster, flera
-uBlock Origin-listor och uBO:s lista över spårningsparametrar. Tills en
-nedladdning lyckas märker kortet listorna som medföljande standardlistor som
-aldrig har uppdaterats — antalet annons-, cookie- och nätverksregler stannar på
-noll; borttagning av spårningsparametrar använder fortfarande en inbyggd
-standarduppsättning.
+Kortet **Filterlistor** visar hur många regler som lästs in och när listorna senast uppdaterades. Tryck på **Sök efter uppdateringar** för att uppdatera dem.
 
 ### Tillåt en sajt
 
 Vissa sajter slutar fungera när blockeringen är på.
 
-1. Gå till **Betrodda sajter** i Inställningar → Du → Allmänt, under Nyhetsflöde
+1. Gå till **Betrodda sajter** i Inställningar → Du → Nyhetsflöde
 2. Tryck på **Lägg till betrodd sajt** och ange domänen
 
 Blockeringen hoppas över där.
 
 ## Felsökning
-
-### Ett flöde jag lade till visas i en annan arbetsyta
-
-Förväntat. Nyhetsflödet är per användare, inte per arbetsyta — dina flöden
-följer med dig överallt där du är inloggad. Se varningen högst upp.
 
 ### En flödesrad visar ett fel i stället för en beskrivning
 

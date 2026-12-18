@@ -2,7 +2,7 @@
 title: Az első munkaterületed
 description: Hozzon létre egy munkaterületet, regisztráljon bele egy repót, és győződjön meg saját szemével az elszigetelési határról.
 slug: hu-HU/kezikonyv/oktatoanyagok/elso-munkaterulet
-sourceHash: d460acba4d4c2b430d91d55579c849037ff804b1
+sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
 ---
 
 ## Mit fog felépíteni
@@ -14,52 +14,35 @@ Az oktatóanyag végére a következőkkel fog rendelkezni:
 - Hat előre létrehozott ügynök, amelyek közül az egyiket már annyira beállította, hogy futni tud
 - Egy második, üres munkaterület, amely igazolja az elszigetelési határt
 
-A bevezető már létrehozott Önnek egy munkaterületet. Ez az oktatóanyag szándékosan egy újat készít, hogy a folyamat minden részét lássa.
+A bevezető már létrehozott Önnek egy munkaterületet. Ez az oktatóanyag egy újat készít, hogy a folyamat minden részét lássa.
 
-Munkaterület létrehozásához a szerver tulajdonosa kell, vagyis az, aki a szervert beállította. Saját szervert futtató asztali gépen ez Ön. Más valaki szerverén a **Munkaterület hozzáadása** gomb ezt írja: „Csak a szerver tulajdonosa hozhat létre munkaterületet. Kérje meg, hogy hozzon létre egyet, vagy kérjen meghívást egy munkaterület-adminisztrátortól.” Tegye meg valamelyiket, és kövesse a további lépéseket abban a munkaterületen. A tároló regisztrálásához a 2. lépésben munkaterület-adminisztrátor kell, a 4. lépés második munkaterületéhez pedig ismét a szerver tulajdonosa.
+Szervertulajdonosnak kell lennie, vagyis annak, aki a szervert beállította: csak ő hozhat létre munkaterületeket. Egy saját szervert futtató asztali kliensen ez Ön.
 
-Mielőtt elkezdi, válasszon egy olyan Git-checkoutot, amely mind a három feltételnek megfelel — a regisztrációs lépés minden mást elutasít:
-
-- egy git work tree-n belül van
-- rendelkezik `origin` remote-tal
-- az a remote a github.com, a gitlab.com vagy a bitbucket.org címre mutat
+Mielőtt elkezdené, válasszon egy Git-checkoutot a szervert futtató gépen, amelynek `origin` távoli tárolója a github.com, gitlab.com vagy bitbucket.org címre mutat.
 
 ## 1. lépés: Munkaterület létrehozása
 
 1. Kattintson a címsávban a munkaterület chipjére
 2. Válassza a **Munkaterület hozzáadása…** lehetőséget
 3. Adjon meg egy nevet, amely azonosítja a projektet, például „api-service” vagy „frontend-v2”
-4. Igény szerint válasszon logót
-5. Kattintson a **Munkaterület hozzáadása** gombra
+4. Kattintson a **Munkaterület hozzáadása** gombra
 
-A Control Center átvált az új munkaterületre, és annak beérkező üzenetein (`/workspaces/<id>/inbox`) köt ki.
+A Control Center átvált az új munkaterületre, és a bejövő elemek nézetére érkezik. A munkaterülethez tartozik egy CEO-ügynök, öt szakértő ügynök (`qa`, `architect`, `engineer`, `librarian` és `content-synthesizer`), valamint a beépített pipeline-ok.
 
-A háttérben a szerver közzétesz egy `WorkspaceCreated` eseményt, és feltölti a munkaterületet a következőkkel:
-
-- egy **CEO-ügynök**, amelynek perszónája a koordináció és a delegálás
-- öt szakértő — `qa`, `architect`, `engineer`, `librarian` és `content-synthesizer` —, mindegyik a saját utasításaival és készségeivel
-- a beépített pipeline-sablonok és azok eseményindító-sorai
-
-Minden létrehozott munkaterület mindezt megkapja, nem csak az első.
-
-Ellenőrizze: nyissa meg a **Beállítások → Munkaterület → Ügynökök** pontot. Hat ügynök szerepel a névsorban, mindegyik mellett egy üreges állapotgyűrű.
+Ellenőrizze: nyissa meg a **Beállítások → Munkaterület → Ügynökök** pontot. A névsorban hat ügynök szerepel, mindegyik mellett üreges állapotgyűrűvel, mert egyik sem futott még.
 
 ## 2. lépés: Tároló regisztrálása
 
 1. Lépjen a **Beállítások → Munkaterület → Tárolók** pontra
 2. Kattintson a **Tároló hozzáadása** gombra
-3. Tallózzon el a checkoutjáig. A párbeszédablak a `cc_server`-t futtató gépen lévő mappákat járja be — nem a kliensét —, és azokon a gyökereken belül marad, amelyeket az a szerver közzétesz (alapértelmezés szerint a felhasználója otthoni könyvtárát). A git checkout külön mappaikont és jelölőnégyzetet kap; a sima mappa egyiket sem, így csak checkoutokat lehet kijelölni.
-4. Jelöljön be egy vagy több checkoutot, és regisztrálja a köteget. A kijelölések navigálás közben is megmaradnak, így egyetlen menetben többet is összegyűjthet, és egy rossz választás soha nem ejti el a többit.
+3. Böngésszen a Git-checkoutjához. A párbeszédpanel a szervert futtató gépen lévő mappákat mutatja, nem a kliensen lévőket.
+4. Válassza ki a checkoutot, és kattintson a **Tároló hozzáadása** gombra
 
-A Control Center beolvassa az egyes checkoutok `origin` remote-ját, feloldja az ownert és a repót, és **ezen a munkaterületen belül** létrehozza a tárolósort. Nincs második lépés az összekapcsolásához: a hatókört maga a regisztráció adja.
-
-Ha ugyanazt a checkoutot később egy másik munkaterületbe regisztrálja, az egy második, független tárolósort hoz létre a saját azonosítójával. A munkaterületeken átnyúlva egy checkoutot a fájlrendszerbeli útvonala azonosít, soha nem az azonosítója.
-
-Ellenőrizze: a repó megjelenik a listában az `owner/repo` értékkel és az aktuális ággal.
+Ellenőrizze: a tároló megjelenik a listában az `owner/repo` nevével és a forrásszolgáltatójával.
 
 ## 3. lépés: Tegyen egy ügynököt futtathatóvá
 
-A hat ügynök, amelyet ez a munkaterület az imént létrehozott, adapter és modell nélkül jött létre. Az indítás a **Control Center (built-in)** adapteren futtatja őket, és mivel nincs beállított modell, az Anthropic alapértelmezett modelljét kéri — így csak akkor működnek, ha csatlakoztatott egy Anthropic-fiókot, és ha csatlakoztatott, akkor is egy Ön által nem választott modellen. Az első indítási bevezető egyszer rányomja a választását az első munkaterület minden ügynökére; az ezután létrehozott munkaterületen mind a hat ügynök beállítás nélkül indul. Most állítson be egyet.
+A munkaterület ügynökeinek még nincs adaptere és modellje: a bevezető csak az első munkaterületén állította be őket. Állítson be most egyet.
 
 1. Nyissa meg a **Beállítások → Munkaterület → Ügynökök** pontot
 2. Válassza ki az `engineer` ügynököt a névsorban
@@ -68,17 +51,15 @@ A hat ügynök, amelyet ez a munkaterület az imént létrehozott, adapter és m
 
 Ellenőrizze: nyissa meg újra az ügynököt, és a két mező a kiválasztott értékeket mutatja.
 
-Minden ügynök a saját adapterét és modelljét hordozza, ezért ismételje meg ezt minden más ügynöknél, amelyet használni kíván. Az [ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/) az űrlap többi részét ismerteti.
-
 ## 4. lépés: Nézze meg az elszigetelési határt
 
 Hozzon létre egy második munkaterületet a címsáv chipjéről, pontosan az 1. lépés szerint. Aztán vessen rá egy pillantást:
 
 - A **Beállítások → Munkaterület → Tárolók** üres. Az egy perccel ezelőtt regisztrált repó nincs ott.
-- A **Beállítások → Munkaterület → Ügynökök** hat ügynököt tartalmaz, de ezek más sorok — a 3. lépésben beállított adapter eltűnt.
+- A **Beállítások → Munkaterület → Ügynökök** hat ügynököt tartalmaz, de ezek mások: a 3. lépésben beállított adapter itt nincs beállítva.
 - A terek listája, a jegyek és a memória is üres.
 
-Semmi sem szivárgott ki, mert nincs honnan szivárogni: minden munkaterület sorai az adott munkaterület saját adatbázisfájljában élnek. A munkaterületeken átnyúló olvasás nem egy szűrt lekérdezés, hanem olyan lekérdezés, amelynek nincs hol lefutnia. Egy munkaterület törlése egy fájl leválasztása.
+Minden munkaterület saját adatbázisában tárolja az adatait, így az egyik semmilyen módon nem érhet el a másikat.
 
 Váltson vissza a címsáv chipjével, vagy nyissa meg a **Munkaterületek kezelése** pontot, hogy egymás mellett lássa őket.
 

@@ -2,36 +2,20 @@
 title: Mentés, exportálás és importálás
 description: A pillanatkép felépítése, a manifest, minden mentési művelet és átviteli útvonal, valamint pontosan azok a fájlok, amelyeket egy biztonsági mentés tartalmaz, és amelyeket nem.
 slug: hu-HU/kezikonyv/referencia/mentes
-sourceHash: d1feb53a97cf4654b956750e92bccb29d16af069
+sourceHash: 3223bad3acabbbe768eb900725d88161e553d788
 ---
 
-Minden, amit a Control Center másolni, átadni vagy átvenni képes, és az egyes
-artefaktumok pontos felépítése. Ha ténylegesen biztonsági mentést készítene, lásd a
-[Mentés és visszaállítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/mentes-es-visszaallitas/) oldalt; arról,
-hogy miért oszlik meg így az adatmegőrzés, a
-[Munkaterületek és elszigetelés](/hu-HU/kezikonyv/fogalmak/munkateruletek/) oldalon olvashat.
+Minden, amit a Control Center másolni, átadni vagy átvenni képes, és az egyes artefaktumok pontos felépítése. A feladatokhoz lásd: [Mentés és visszaállítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/mentes-es-visszaallitas/).
 
 ## Artefaktumok
 
-Három adatbázist másoló artefaktum létezik, eltérő hatókörrel és törlési szabályzattal.
-
 | Artefaktum                 | Ki írja                     | Forma                                               | Mit fed le                     |
-| -------------------------- | --------------------------- | --------------------------------------------------- | ------------------------------ |
+| ----------------------- | ---------------------------- | ------------------------------------- | ----------------------------- |
 | **Telepítési pillanatkép** | `server.backupNow`          | Időbélyeggel ellátott **könyvtár**                  | A telepítés minden adatbázisa  |
 | **Munkaterület-mentés**    | `Workspace backup` pipeline | Időbélyeggel ellátott könyvtár egyetlen `.db` fájllal | Egy munkaterület adatbázisa  |
 | **Munkaterület-export**    | `workspace.export`          | Egyetlen `.db` **fájl**                             | Egy munkaterület adatbázisa    |
 
-Mindegyik SQLite `VACUUM INTO` utasítással íródik, amely egy futó WAL-adatbázissal
-szemben is biztonságos: olvasási tranzakciót indít, töredezettségmentesített és
-tranzakcionálisan konzisztens másolatot készít, és soha nem teszi szükségessé a szerver
-leállítását.
-
-Ezeket a fájlokat és a letöltött másolatokat a Control Center **nem titkosítja
-nyugalmi állapotban**. A végponttól végpontig titkosított átvitel a bájtokat a
-párosított kliens és a `cc_server` közötti menet közben védi, akár közvetlen,
-akár közvetített relés kapcsolaton. A helyi tárolót és a gépen kívüli másolatokat
-külön védje; az adatbázisfájlokat a szerver és minden jogosult címzett el tudja
-olvasni.
+Mindegyik SQLite `VACUUM INTO` módszerrel íródik, amely egy élő adatbázis konzisztens másolata, így a szerver soha nem áll le. Egyik sem titkosított nyugalmi állapotban; csak a párosított kliens és a szerver közötti átvitel az.
 
 ## A pillanatkép felépítése
 
@@ -42,30 +26,14 @@ olvasni.
   <workspaceId>/workspace.db      one directory per workspace
 ```
 
-A felépítés pontosan tükrözi az élő adatkönyvtárat, és éppen ez teszi egy telepítés
-visszaállítását visszamásolássá, nem pedig átalakítássá. A könyvtárnév az UTC-időbélyeg,
-amelyben a `:` és a `.` helyére `-` kerül, így fájlrendszer-biztos Windows alatt, és
-egyszerű szövegként is kronologikusan rendeződik.
+Az elrendezés tükrözi az élő adatkönyvtárat, így a telepítés visszaállítása visszamásolás. A könyvtárnév az UTC-időbélyeg, amelyben a `:` és a `.` helyére `-` kerül.
 
-Az ütemezett munkaterület-mentések külön helyen élnek:
-`<dataDir>/backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`.
-Mindegyikben van egy `manifest.json`, amely csak ezt az egy fájlt írja le, és nincs bennük `global.db`; nem telepítési pillanatképek. A visszaállítás a lecserélt adatbázist ugyanitt megtartja, `<timestamp>-pre-restore` néven.
-A heti pipeline megőrzési lépése csak a saját munkaterületének a beállított életkornál
-(alapértelmezésben 30 napnál) régebbi mentéseit törli; a kézzel készített telepítési
-pillanatképeket ez a lépés soha nem törli. A `server.listBackups` csak telepítési
-pillanatképeket listáz, a nem ellenőrzötteket is beleértve; a `workspace.listBackups` egy
-munkaterület ütemezett mentéseit listázza.
-
-Egy munkaterület törlése a helyén hagyja ezt a könyvtárat. A munkaterület ütemezése vele
-együtt leáll, így ezeket a mentéseket többé semmi nem törli a megőrzés szerint, és addig
-maradnak, amíg a telepítés tulajdonosa el nem távolítja őket. A
-`server.listOrphanedBackups` jelenti őket.
-
+Az ütemezett munkaterület-mentések külön, ezen a helyen élnek: `<dataDir>/backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`. Mindegyikben van egy `manifest.json`, amely csak ezt az egy fájlt írja le, és nincs bennük `global.db`. A visszaállítás a lecserélt adatbázist ugyanitt megtartja, `<timestamp>-pre-restore` néven. A heti pipeline megőrzési lépése csak a saját munkaterületének a beállított életkornál (alapértelmezés szerint 30 napnál) régebbi mentéseit törli, valamint a manifest nélküli könyvtárakat, amelyek már legalább egy órásak. Munkaterület törlése leállítja az ütemezését, így a mentései megmaradnak, amíg a telepítés tulajdonosa el nem távolítja őket.
 
 ### `manifest.json`
 
-| Mező                        | Típus                 | Jelentés                                                                             |
-| --------------------------- | --------------------- | ------------------------------------------------------------------------------------ |
+| Mező | Típus | Jelentés |
+| -------------------------- | --------------- | ------------------------------------------------------------------- |
 | `format`                   | egész szám            | A manifest formátuma. Jelenleg `2`                                            |
 | `created_at`                | ISO-8601 UTC          | A pillanatkép készítésének időpontja                                                 |
 | `global` | objektum | A `global.db` bejegyzése. Az ütemezett munkaterület-mentésekből hiányzik |
@@ -86,18 +54,11 @@ A `global` és a `workspaces[]` minden bejegyzése egy-egy másolt fájlt ír le
 | `user_version` | egész szám | A másolat sémaverziója |
 | `application_id` | egész szám | A másolat SQLite `application_id` értéke |
 
-Egy munkaterület kimarad, ha regisztrálva van, de soha nem írtak bele (`no_file`), ha az adatbázisa nem ment át az integritásellenőrzésen (`damaged`; sérült másolat soha nem készül), vagy ha a másolása vagy annak ellenőrzése meghiúsult (`failed`). Mindkét esetben a pillanatkép elkészül, a manifest pedig megnevezi, mi hiányzik. A manifestet utoljára írják ki.
+Egy munkaterület kimarad, ha regisztrálva van, de soha nem írtak bele (`no_file`), ha az adatbázisa nem ment át az integritásellenőrzésen (`damaged`; sérült másolat soha nem készül), vagy ha a másolása vagy annak ellenőrzése meghiúsult (`failed`). A manifestet utoljára írják ki.
 
 ### Teljesség
 
-A `server.listBackups` pillanatképenként egy `complete` jelzőt ad vissza. Ez hamis, ha a manifest hiányzik, nem értelmezhető vagy másik formátumú, ha a benne megnevezett fájl hiányzik vagy más a mérete, vagy ha egy másolat nem ment át az ellenőrzésen. Az alkalmazás az ilyen pillanatképet **Nem ellenőrzött** állapotban mutatja. A `2`-es formátum előtt készült pillanatképek ebben az állapotban vannak.
-
-Egy nem ellenőrzött pillanatkép is szerepel a listán, mert az a pillanatkép, amelyet az
-üzemeltető nem lát, olyan, amelyről azt hiszi, hogy megvan. Ha a manifest olvashatatlan,
-a listázás magára a felépítésre esik vissza, és minden megtalált
-`<workspaceId>/workspace.db` fájlt jelenti — ezek egyenként továbbra is átvehetők a
-`workspace.import` művelettel, még ha a pillanatkép egésze nem is tud visszaállítani egy
-telepítést.
+A `server.listBackups` pillanatképenként egy `complete` jelzőt ad vissza. Ez akkor hamis, ha a manifest hiányzik, nem értelmezhető vagy másik formátumú, ha kihagyott munkaterületet nevez meg, ha a benne megnevezett fájl hiányzik vagy más a mérete, vagy ha egy másolat nem ment át az ellenőrzésen. Az alkalmazás az ilyen pillanatképet **Nem ellenőrzött** állapotban mutatja. A `2`-es formátum előtt készült pillanatképek ebben az állapotban vannak. A nem ellenőrzött pillanatkép továbbra is listázódik; ha a manifestje olvashatatlan, a lista azokat a `<workspaceId>/workspace.db` fájlokat jelzi, amelyeket talál, és mindegyik még visszaállítható a `workspace.import` révén.
 
 Egy listázott pillanatkép vagy ütemezett mentés `pinned_reason: "last_good_copy"` jelzést visel, amíg a munkaterület élő adatbázisa sérült, és ő tartja a legfrissebb ellenőrzött másolatot. A megőrzési lépés addig nem törli, amíg a munkaterület vissza nem áll.
 
@@ -107,10 +68,11 @@ Mindkét artefaktum **kizárólag adatbázis**. Egy munkaterület könyvtára t�
 az adatbázisánál, és a többi semmi nem utazik vele:
 
 | Útvonal                           | Szerepel egy pillanatképben? | Szerepel egy munkaterület-exportban? |
-| --------------------------------- | ---------------------------- | ------------------------------------ |
+| ----------------------------------- | -------------- | ---------------------- |
 | `global.db`                       | Igen                         | Nem                                  |
 | `<workspaceId>/workspace.db`      | Igen                         | Igen (ez *maga* a fájl)              |
 | `<workspaceId>/code_index.db` | Nem | Nem |
+| `<workspaceId>/cache.db`            | Nem            | Nem                     |
 | `<workspaceId>/blobs/`            | Nem                          | Nem                                  |
 | `<workspaceId>/skills/`           | Nem                          | Nem                                  |
 | `<workspaceId>/agents/`           | Nem                          | Nem                                  |
@@ -123,27 +85,16 @@ az adatbázisánál, és a többi semmi nem utazik vele:
 | `rigs/`                           | Nem                          | Nem                                  |
 | `_agent_hooks/`                   | Nem                          | Nem                                  |
 
-Ennek egy része eldobható — a `spaces/` másolás-írás munkakönyvtárakat tartalmaz, amelyek a repókból újra előállnak, a `pr_clones/` gyorsítótár, a `code_index.db` újjáépül, a `models/` újra letöltődik, a `rigs/` gépállapot. Egy másik része viszont nem az: a `blobs/` azokat a beillesztett képeket tartalmazza, amelyekre az adatbázis sorai hivatkoznak, a `skills/` és az `agents/` azokat a fájlokat, amelyekkel egy ügynök fut, a `secrets.json` pedig a telepítés minden párosítási kulcsát, szolgáltatói hitelesítő adatát és SSO-beállítását. A többi lefedéséről a [Mentés és visszaállítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/mentes-es-visszaallitas/#biztonsági-mentések-másolása-a-gépen-kívülre) oldal szól.
-:::note[A titkok nincsenek az adatbázisokban]
-A `workspace.db` a teljes munkaterület: beszélgetések, futtatási naplók, tárolókapcsolatok, környezetdefiníciók és tagok. A pipeline-webhook-tokenek és a ticket-szinkronizálási webhook-titkok a `secrets.json`-ban vannak: az adatbázis mindegyikre hivatkozást tartalmaz, az útvonalindex pedig minden token kulcsolt hash-ét. Egy másik telepítésen visszaállított munkaterület ezért addig nem kap webhookokat, amíg a triggereit ott újra el nem mentik. A szolgáltatói bejelentkezések, az eszközkulcsok és a felhasználói titkok a `global.db`-ben és a `secrets.json`-ban vannak.
-:::
+Eldobható: `spaces/` (copy-on-write munkafák, a repókból újra előkészítve), `pr_clones/`, `code_index.db` és `cache.db` (újraépülnek), `models/` (újra letöltődik) és `rigs/` (gépi állapot). Nem eldobható: `blobs/` (beillesztett képek, amelyekre az adatbázis mutat), `skills/` és `agents/` (azok a fájlok, amelyekkel egy ügynök fut), `chat_credentials/` (csetbot-tokenek) és `secrets.json` (a telepítésen lévő összes párosítási kulcs, szolgáltatói hitelesítő adat, webhook-titok és SSO-beállítás). Lásd: [Biztonsági mentések átmásolása a gépről](/hu-HU/kezikonyv/gyakorlati-utmutatok/mentes-es-visszaallitas/#biztonsági-mentések-másolása-a-gépen-kívülre).
 
-:::note[A csevegőtokenek szándékosan kimaradnak]
-Az, hogy a `chat_credentials/` az adatbázis mellett van, nem pedig benne, azért van, hogy
-egy másvalakinek átadott munkaterület ne vigyen magával élő bot-tokeneket. Lásd a
-[csevegőhíd-referenciát](/hu-HU/kezikonyv/referencia/csevegohid/).
-:::
+A `workspace.db` a teljes munkaterület: a beszélgetések, a futtatási naplók, a repókapcsolatok, a környezetdefiníciók és a tagok. Nem tartalmaz titkot, így egy másik telepítésen visszaállított munkaterület nem kap webhookot addig, amíg a triggereit ott újra nem menti.
 
 ## Műveletek
 
-A telepítési mentés RPC-műveletei, valamint a munkaterület exportálása/importálása
-kizárólag `fullClient`-tel érhetők el: egy párosított telefon nem tudja elindítani őket.
-Ezek egy olyan szerveren, ahol nincs bekötve mentési port — például a demószerveren —,
-teljesen hiányoznak: nem arról van szó, hogy elutasítanák őket, hanem szerkezetileg
-nincsenek ott.
+Minden művelethez teljes kliens (asztali vagy webes) kell; a párosított telefon nem hívhatja őket. A demószerveren ezek közül egyik sincs.
 
 | Művelet               | Fajta   | Hatókör      | Legkisebb szerepkör         | Argumentumok  | Visszatérés                                            |
-| --------------------- | ------- | ------------ | --------------------------- | ------------- | ------------------------------------------------------ |
+| -------------------- | ------ | --------- | ------------ | ------------- | ----------------------------- |
 | `server.backupNow`    | Írás    | Telepítés    | a telepítés **tulajdonosa** | nincs         | `{ok, path}`                                           |
 | `server.listBackups`  | Olvasás | Telepítés    | a telepítés **tulajdonosa** | nincs         | `{backups: [...]}`                                     |
 | `server.deleteBackup` | Írás    | Telepítés    | a telepítés **tulajdonosa** | `name`        | `{ok}`                                                 |
@@ -157,35 +108,13 @@ nincsenek ott.
 | `workspace.importHolds.resolve` | Írás | Munkaterület | `owner`, és a szerver tulajdonosa | `hold_id`, `accept` | `{ok, applied}` |
 | `workspace.delete`    | Írás    | Telepítés*   | `owner`                     | `id`          | a nyilvántartási sor töröltként megjelölve             |
 
-* A `workspace.delete` azért hatókör nélküli, mert a sor, amelyet megjelöl, a globális
-nyilvántartásban él; a kezelője ellenőrzi a hívó tagságát a megnevezett munkaterületben,
-és `owner` szerepkört követel.
+\* A `workspace.delete` az `id` mezőben nevezi meg a munkaterületet, és a munkaterület `owner` szerepkörét igényli.
 
-A `path` minden válaszban a **szervergép** egy útvonala.
+A **telepítés tulajdonosa** a [szerver tulajdonosa](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa). A visszaállításhoz a szerver tulajdonosa és a munkaterület `owner` szerepkörű tagja is kell; mindenki mást, valamint minden hívót olyan gépen, amelyen nincs rögzített tulajdonos, a `server_owner_required` hibával utasítunk el. A `path` minden válaszban a **szervergépen** lévő útvonal.
 
-A `server.listOrphanedBackups` egy-egy bejegyzést ad vissza minden olyan munkaterülethez,
-amely már nem él: `workspace_id`, `workspace_name`, ha a nyilvántartás még ismeri, és
-`backups`. Egy törölt munkaterület már nem tud megfelelni a munkaterületi szerepkör-ellenőrzésnek,
-ezért a mentései a telepítés tulajdonosához tartoznak. A `server.deleteOrphanedBackup`
-elutasít egy élő munkaterületet, amelynek mentései a `workspace.deleteBackup` és az adott
-munkaterület saját szerepkörei mögött maradnak. Mindkét törlő művelet csak listázott
-időbélyeg-könyvtárnevet fogad el, útvonalat nem.
+A `server.listOrphanedBackups` munkaterületenként egy bejegyzést ad vissza, amely már nem él: `workspace_id`, a `workspace_name`, ha a nyilvántartás még ismeri, és `backups`. A `server.deleteOrphanedBackup` elutasít egy élő munkaterületet. Minden törlőművelet csak a listázott időbélyeg-könyvtárnevet fogadja el, útvonalat nem.
 
 A `workspace.importHolds.list` azt adja vissza, amit egy import visszatartott. Minden visszatartásnak van `id`-je, `kind`-ja (`action_policy`, `sandbox_exec_grant`, `repo_grant`, `membership_role` vagy `invite`), a `payload`, amelyet visszatenne, az `imported_at` és a `source_install_id`. A `workspace.importHolds.resolve` az `accept: true` értékkel újra megadja, a `false` értékkel eldobja. Az `applied` értéke hamis, ha az a személy vagy dolog, akinek a jogosultság szólt, már nincs a munkaterületen.
-
-:::note[A teljes telepítésről készült pillanatkép mindkét útvonalon tulajdonosi kapu mögött van]
-A `server.backupNow`, a `server.listBackups` és a `server.deleteBackup` a telepítés
-**tulajdonosát** igényli (`ServerAuthority.serverOwner`) — ugyanazt a kaput, mint a
-`GET /backup/snapshot`. Egy pillanatkép minden munkaterület adatbázisát rögzíti, így
-önmagában attól, hogy valaki egy munkaterület adminja, még nem kezelheti a többit. A
-törlés kizárólag a listázott időbélyeg-könyvtárnevet fogadja el, nem tetszőleges
-szerverútvonalat, és a teljes pillanatképet eltávolítja (a nem ellenőrzötteket is). A
-munkaterületenkénti exportálás és az ütemezett mentések letöltése továbbra is a munkaterület adminjánál marad.
-:::
-
-:::note[A visszaállítás a szerver tulajdonosáé]
-A `workspace.import` és a `POST /backup/restore` olyan adatbázisfájlt fogad be a szerverbe, amelynek sorait a szerver a sajátjaként kezeli: a tárolókapcsolatokat és azok létrehozóit, a gépen futó környezetdefiníciókat, valamint a munkakönyvtár- és naplóútvonalakat. Ezért mindkettőhöz a szerver tulajdonosa kell (`ServerAuthority.serverOwner`), aki egyben a munkaterület tulajdonosa is. Bárki mást, és minden hívót olyan gépen, ahol nincs rögzített tulajdonos, `server_owner_required` hibával elutasít. A fájl által hozott triggert, nézetet, oszlopot vagy megkötést nem veszi át.
-:::
 
 ### A `server.listBackups` válasza
 
@@ -214,22 +143,14 @@ sorrend akkor is tartja magát, ha egy pillanatkép manifestjét nem sikerült b
 }
 ```
 
-A `created_at` kimarad, ha a manifestet nem sikerült beolvasni. A legfelső szintű `bytes`
-a teljes könyvtár valódi lemezmérete, nem a manifest saját összege — egy pillanatképeket
-ritkító üzemeltető azt a kérdést teszi fel, hogy mennyibe kerül a könyvtár, nem azt, hogy
-a mentés mennyit szándékozott írni.
-
-Minden `workspaces[].path` pontosan az, amit a `workspace.import` `source_path`
-értékként elfogad. Ez szándékos: a „munkaterület visszaállítása ebből a pillanatképből”
-*maga* az importálási művelet, így a kettő nem csúszhat el egymástól úgy, hogy ugyanazt a
-fájlt másképp kezelje.
+A `created_at` kimarad, ha a manifestet nem sikerült beolvasni. A legfelső szintű `bytes` a teljes könyvtár valódi lemezmérete. Minden `workspaces[].path` az, amit a `workspace.import` a `source_path` értékeként vesz át: pillanatképről való visszaállítás egy importálás.
 
 ### A `workspace.import` érvényesítése
 
 Mielőtt bármi lecserélődne, a jelölt fájlt átmásolják a cél mellett lévő átmeneti fájlba, és ott ellenőrzik. Az elutasítás semmihez nem nyúl, a típusát a `data.kind` hordozza.
 
 | Feltétel                                                    | Eredmény                                                                                                              |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| ------------------------------------------------ | ---------------------------------------------------------------- |
 | A fájl nem létezik | Elutasítva, `import.missing_source` |
 | Nem olvasható SQLite-adatbázis, vagy nem megy át a `quick_check` ellenőrzésen | Elutasítva, `import.damaged` |
 | Pillanatképből származik, és SHA-256 értéke eltér a manifestben szereplőtől | Elutasítva, `import.checksum_mismatch` |
@@ -240,38 +161,23 @@ Mielőtt bármi lecserélődne, a jelölt fájlt átmásolják a cél mellett l�
 | A rögzített munkaterület-azonosító ≠ a cél                  | **Engedélyezve**. Sorai a célhoz kulcsolódnak újra. Így duplikálódik vagy áll vissza egy munkaterület új azonosító alatt                       |
 | A rögzített telepítés-azonosító ≠ ez a telepítés            | **Engedélyezve**. A felhasználóazonosítói ahhoz a telepítéshez tartoznak, és itt nem oldódnak fel |
 
-A jóváhagyáskor az átmeneti fájlt hozzák ennek a szervernek a sémájára, és utána pontosan meg kell egyeznie vele. A fájl azokat a jogosultságokat, amelyeket magának nem adhat meg, kikerül belőle: a gépen futó környezetdefiníciók jóváhagyásai törlődnek, az engedélyező vagy megerősítést kérő műveletszabályok, a sandbox-végrehajtási jogosultságok, az olvasásnál magasabb tárolójogosultságok, a tagnál magasabb szerepkörök és az ezekre szóló meghívók pedig a szerver tulajdonosa által átnézendő visszatartásokká válnak. Az importáló megtartja vagy megkapja a tulajdonosi szerepkört. A lecserélt adatbázis `<timestamp>-pre-restore` nevű ütemezett mentésként marad meg, az átmeneti fájl a munkaterület kapcsolatainak lezárása után a helyére kerül, a `code_index.db` törlődik, hogy újra épüljön, és az FTS-indexek újjáépülnek.
+Elfogadáskor az átmeneti fájlt a szerver sémájára hozzák, és utána pontosan meg kell egyeznie vele. A fájl azokat a jogosultságokat, amelyeket magának nem adhat meg, kikerül belőle: a gépen futó környezetdefiníciók jóváhagyásai törlődnek, az engedélyező vagy megerősítést kérő műveletszabályok, a sandbox-végrehajtási jogosultságok, az olvasásnál magasabb tárolójogosultságok, a tagnál magasabb szerepkörök és az ezekre szóló meghívók pedig a szerver tulajdonosa által átnézendő visszatartásokká válnak. Az importáló megtartja vagy megkapja a tulajdonosi szerepkört. A fájl által hozott triggert, nézetet, oszlopot vagy megszorítást nem veszi át. A lecserélt adatbázis `<timestamp>-pre-restore` nevű ütemezett mentésként marad meg, az átmeneti fájl a helyére kerül, a `code_index.db` és a `cache.db` pedig törlődik, hogy újraépüljön.
 
 ## Átviteli útvonalak
 
-A fenti exportálási/importálási és pillanatkép-listázási műveletek szerveroldali
-útvonalakkal dolgoznak, ami csak akkor teljes válasz, ha a szerver a saját gépe.
-Ezek a HTTP formájú útvonalak **ugyanazon a hitelesített, végponttól végpontig
-titkosított erőforrás-alagúton** belül szállítják a biztonsági mentési bájtokat,
-mint más bizalmas erőforrások, akár közvetlen, akár közvetített az RPC-kapcsolat.
-Nem nyilvános HTTP-fájlátviteli végpontok: egy rájuk irányuló kérés a nyilvános
-listeneren `426 Upgrade Required` választ ad, loopbackről is. A titkosított
-alagúton belül a Noise által hitelesített eszköznek meg kell egyeznie `d`-vel; a
-kezelő ezenfelül a kliens célkarakterlánc feletti aláírását is ellenőrzi a
-párosítási PSK-jával, valamint az alábbi szerepkört.
+Ezek az útvonalak a mentési bájtokat a párosított kliens és a szerver között viszik, a végponttól végpontig titkosított erőforrás-alagúton belül, közvetlen és továbbított kapcsolaton egyaránt; a továbbító nem tudja olvasni őket. A nyilvános HTTP-hallgatón a `426` választ adják. Minden kérést a párosított eszköz (`d`) ír alá a célsztringen.
 
 | Útvonal             | Metódus | Lekérdezés    | Aláírt cél                       | Szükséges                 |
-| ------------------- | ------- | ------------- | -------------------------------- | ------------------------- |
+| ----------------------- | ------ | --------------- | ------------------------------ | ----------------------- |
 | `/backup/workspace` | GET     | `w`, `d`, `s` | `backup-workspace:<workspaceId>` | Munkaterület **admin**    |
 | `/backup/snapshot`  | GET     | `n`, `d`, `s` | `backup-snapshot:<name>`         | Telepítés **tulajdonosa** |
 | `/backup/stored` | GET | `w`, `n`, `d`, `s` | `backup-stored:<workspaceId>:<name>` | Munkaterület **admin**; a munkaterület törlése után a telepítés **tulajdonosa** |
 | `/backup/restore`   | POST    | `w`, `d`, `s` | `backup-restore:<workspaceId>`   | Telepítés **tulajdonosa**, aki a munkaterület **tulajdonosa** is (egyébként `403` a `server_owner_required` hibával) |
 
-A `w` egy munkaterület-azonosító, az `n` egy pillanatkép vagy ütemezett mentés
-könyvtárneve, a `d` a hívó eszköz azonosítója, az `s` pedig az aláírás. A
-`/backup/snapshot` esetén az `n` a mentéslistázás alapján oldódik fel, nem a mentések
-gyökérkönyvtárához fűzve, így az útvonal nem irányítható olyan könyvtárra, amelyet a
-listázás nem mutatott volna. A `/backup/stored` esetén időbélyeg-névnek kell lennie, a
-fájlnak pedig valódi fájlnak kell lennie az adott munkaterület saját mentéskönyvtárán
-belül.
+A `w` munkaterület-azonosító, `n` egy pillanatkép vagy ütemezett mentés könyvtárneve, `d` a hívó eszköz azonosítója, `s` az aláírás. Az `n`-nek olyan névnek kell lennie, amelyet a mentéslista mutat.
 
 | Állapot | Ok                                                                                                                     |
-| ------- | ---------------------------------------------------------------------------------------------------------------------- |
+| ------ | ----------------------------------------------------------------------------------- |
 | `400` | Hiányzik egy kötelező lekérdezési paraméter, érvénytelen egy mentésnév, üres a feltöltés törzse, vagy a feltöltött fájlt elutasították (a törzs `{error, kind}` alakú, `import.*` típussal) |
 | `403`   | Ismeretlen vagy visszavont eszköz, hibás aláírás, vagy a hívónak nincs meg a szerepköre                                |
 | `404`   | Nincs mentési port ezen a gazdagépen, vagy a megnevezett pillanatkép-, mentés- vagy munkaterület-fájl nem létezik      |
@@ -280,37 +186,12 @@ belül.
 | `426`   | Bármely közvetlen kérés egy átviteli útvonalra a nyilvános HTTP-listeneren; használja egy párosított kliens titkosított erőforrás-alagútját |
 | `500`   | Az exportálás vagy az archiválás szerveroldalon meghiúsult                                                             |
 
-Mindhárom letöltés `Cache-Control: no-store`, illetve `Accept-Ranges: none` fejléccel
-válaszol. A `/backup/workspace` és a `/backup/snapshot` kérésenként egy **friss** másolatot
-készít, és a streamelés után törli, így egy gyorsítótárazott vagy folytatott válasz két
-különböző exportálás bájtjait fűzné össze egyetlen, érvényesnek látszó, de nem az fájlba.
-
-A `/backup/stored` a kivétel: az ütemezett mentést `<workspaceId>-<name>.db` néven
-streameli, és a fájlt a helyén hagyja, mert maga a fájl a mentés.
-
-A `/backup/snapshot` `<name>.zip` fájlt ad vissza, a bejegyzések a pillanatkép gyökeréhez
-képes relatívak, így a kicsomagolás a `manifest.json` + `global.db` +
-`<workspaceId>/workspace.db` szerkezetet állítja elő. A bejegyzések rendezett sorrendben
-íródnak, így ugyanannak a pillanatképnek a két archívuma ugyanaz az archívum.
-
-A `/backup/restore` a törzset egyenesen egy előkészítő fájlba streameli, ahelyett hogy
-pufferelné, a beolvasás előtt és közben is korlátot szab neki, és **minden** kivezető úton
-törli az előkészített fájlt, az elutasítást is beleértve.
-
-::::caution[A közvetlen és a relés átvitel ugyanazt a titkosítást használja]
-A relé titkosított szövegként szállítja az erőforráskéréseket, a streamelt
-válaszokat és a feltöltési bájtokat; a biztonsági mentés tartalmát nem tudja
-elolvasni. Egy szerveroldali útvonal továbbra is a szervergépen lévő útvonal
-marad, nem egy fájl a relén. A hozzáféréshez továbbra is a párosított eszköz, a
-célaláírás és az alkalmazandó munkaterület- vagy telepítési szerepkör kell. Egyik
-átviteli mód sem titkosítja nyugalmi állapotban az elkészült biztonsági mentési
-fájlokat.
-::::
+A letöltési válaszok `Cache-Control: no-store` és `Accept-Ranges: none` fejlécűek, így a megszakadt letöltés elölről kezdődik. A `/backup/workspace` és a `/backup/snapshot` kérésenként új másolatot készít, és azt a streamelés után törli. A `/backup/stored` ütemezett mentést streamel `<workspaceId>-<name>.db` néven, és a helyén hagyja. A `/backup/snapshot` a `<name>.zip` fájlt adja vissza; kicsomagolása visszaadja a pillanatkép elrendezését. A `/backup/restore` minden kilépési útvonalon törli a feltöltött átmeneti fájlt, az elutasítást is beleértve.
 
 ## Útvonalak és korlátok
 
 | Dolog                           | Érték                                                                                 |
-| ------------------------------- | ------------------------------------------------------------------------------------- |
+| ------------------------------ | ------------------------------------------------------------ |
 | Pillanatképek                   | `<dataDir>/backups/<timestamp>/`                                                      |
 | Ütemezett munkaterület-mentések | `<dataDir>/backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`          |
 | Munkaterület-exportok           | `<dataDir>/backups/exports/<workspaceId>-<timestamp>.db`                              |
@@ -321,15 +202,10 @@ fájlokat.
 | Feltöltési felső korlát         | 8 GiB titkosított `/backup/restore`-feltöltésenként                                    |
 | Megőrzés                        | Telepítési pillanatképek: kézi törlés. Munkaterület-mentések: heti pipeline, alapértelmezésben 30 nap, vagy kézi törlés. Törölt munkaterület mentései: csak kézi törlés |
 
-Az `exports/`, a `transfer/` és a `workspace-backups/` könyvtár nem telepítési
-pillanatkép, és ki van zárva a `server.listBackups` listájából. Csak az utolsó
-könyvtárnak van ütemezett megőrzése, és csak addig, amíg a munkaterülete létezik; egy
-telepítési pillanatkép törléséhez a telepítés tulajdonosának kifejezett művelete kell.
+Az `exports/`, `transfer/` és `workspace-backups/` könyvtárak nem telepítési pillanatképek, és kimaradnak a `server.listBackups` listából.
 
 ## Lásd még
 
-- [Mentés és visszaállítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/mentes-es-visszaallitas/) — azok a receptek, amelyekhez ezek a műveletek tartoznak
-- [Munkaterületek és elszigetelés](/hu-HU/kezikonyv/fogalmak/munkateruletek/) — miért jelent egy munkaterület egyetlen fájlt
-- [`cc_server` CLI](/hu-HU/kezikonyv/referencia/cc-server-cli/) — az az adatkönyvtár, amelyben ezek az útvonalak vannak
-- [Útvonaltérkép](/hu-HU/kezikonyv/referencia/utvonalterkep/) — hol él a felhasználói felület
-- [Architektúra](/hu-HU/kezikonyv/fogalmak/architektura/) — az az ügyfél/szerver felosztás, amelyet az útvonalak követnek
+- [Mentés és visszaállítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/mentes-es-visszaallitas/): azok a feladatok, amelyekhez ezek a műveletek tartoznak
+- [Munkaterületek és elszigetelés](/hu-HU/kezikonyv/fogalmak/munkateruletek/): miért egyetlen fájl egy munkaterület
+- [`cc_server` CLI](/hu-HU/kezikonyv/referencia/cc-server-cli/): az adatkönyvtár, amelyben ezek az útvonalak vannak

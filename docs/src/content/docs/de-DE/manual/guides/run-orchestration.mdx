@@ -2,117 +2,45 @@
 title: Eine Orchestrierung ausführen
 description: Bitte einen Orchestrator um einen Plan, prüfe und bearbeite ihn in Plan Studio, gib ihn einmal frei und lass eine erzeugte Pipeline die Arbeit erledigen.
 slug: de-DE/handbuch/anleitungen/orchestrierung-ausfuehren
-sourceHash: 551c61fa3c5c540de1e9eabdd94511c8ab324a4b
+sourceHash: 5c79a43b4578f8f39ca71a51b8c12d41f4ce183f
 ---
 
-Diese Anleitung zeigt, wie du aus einem großen Ziel einen Plan für das ganze
-Team machst, der von selbst läuft. Wie das funktioniert, steht unter
-[Orchestrierung](/de-DE/handbuch/konzepte/orchestrierung/).
-
-## Wann du eine Orchestrierung nutzt
-
-Nimm eine Orchestrierung, wenn die Bitte größer ist als ein Agent und du die
-genauen Schritte noch nicht kennst. Für eine einzelne Aufgabe schreibst du
-einem Agenten in einem
-[Bereich](/de-DE/handbuch/anleitungen/mit-agent-chatten/); für einen Ablauf,
-den du von Hand festhalten kannst, baust du eine
-[Pipeline-Vorlage](/de-DE/handbuch/anleitungen/pipeline-erstellen/).
+Nimm eine Orchestrierung, wenn die Bitte größer ist als ein Agent und du die genauen Schritte noch nicht kennst. Für eine einzelne Aufgabe schreibst du einem Agenten in einem [Bereich](/de-DE/handbuch/anleitungen/mit-agent-chatten/); für einen Ablauf, den du von Hand festhalten kannst, baust du eine [Pipeline](/de-DE/handbuch/anleitungen/pipeline-erstellen/). Wie Orchestrierung funktioniert, steht unter [Orchestrierung](/de-DE/handbuch/konzepte/orchestrierung/).
 
 ## Schritt 1: Den Plan anfordern
 
-1. Öffne (oder lege an) einen Bereich und ein **Anker-Ticket**. Jeder Vorschlag
-   braucht eins (`propose_orchestration` verlangt `ticket_id`); der gemeinsame
-   Bereich ergibt sich aus diesem Ticket.
-2. Stell das Modus-Dropdown im Composer optional auf **Orchestrate**. Dieser
-   Modus beschränkt den Agenten auf Lesen und Vorschlagen — Gedächtnis, den
-   Code-Graph, Lesezugriffe auf Repo und Tickets, `propose_orchestration` und
-   die Playbook-Werkzeuge —, damit er nicht anfängt, Code zu schreiben, statt
-   zu planen.
+1. Öffne (oder lege an) einen Bereich und ein **Anker-Ticket**. Jeder Vorschlag wird an eines davon gebunden, und der gemeinsame Bereich ergibt sich aus diesem Ticket.
+2. Optional wechselst du den Modus des Gesprächs auf **Orchestrate**, sodass der Agent plant, statt Code zu schreiben (siehe [Modi](/de-DE/handbuch/konzepte/modi/)).
 3. Erwähne deinen Orchestrator mit @ (meist der CEO-Agent) und nenne das Ziel
    in klaren Worten:
 
 > @ceo Recherchiere das Wettbewerbsumfeld für einen offline-first Meeting-Recorder und schreib ein einseitiges Positionierungspapier.
 
-Der Orchestrator antwortet im Bereich mit einer strukturierten
-**Vorschlagskarte**: die Rollen, die er braucht, die Arbeit aufgeteilt in
-untergeordnete Tickets, eine optionale Recherche- und Diskussionsphase, einen
-Syntheseschritt, der das Lieferergebnis erzeugt, und ein Budget.
-
-Weil der Vorschlag ein typisiertes Objekt ist, prüft die App ihn, bevor
-irgendetwas läuft: wohlgeformte Rollen, deklarierte Ausgabeschemata, ein DAG
-ohne Zyklen. Ein Vorschlag, der die Prüfung nicht besteht, lässt sich nicht
-freigeben.
-
 ## Schritt 2: Den Vorschlag prüfen und bearbeiten
 
-Die Karte im Gespräch bietet drei Aktionen: **Plan genehmigen**, **Ablehnen**
-und **Öffnen** — das öffnet den Plan in Plan Studio als Editor-Tab. Die Karte
-selbst lässt sich nicht bearbeiten.
+Die Karte bietet **Plan genehmigen**, **Ablehnen** und **Offen**.
 
-Um etwas zu ändern, drücke **Öffnen** und arbeite im Knoteninspektor rechts:
-
-- **Titel**, **Beschreibung**, **Rolle**, **Hängt ab von** und
-  **Ausgabeschema (JSON)** jedes Arbeitsschritts. Rolle meint hier, welcher
-  der vorhandenen Rollenschlüssel des Plans den Schritt besitzt — eine Rolle
-  lässt sich im Inspektor nicht an einen namentlich genannten Agenten binden,
-  die Einstellungsliste lässt sich dort nicht bearbeiten, und das Budget auch
-  nicht.
-
-Zwei Dinge sind schreibgeschützt: Strukturknoten (Recherche, Diskussion,
-Synthese) und jeder Knoten, dessen Arbeit schon gelaufen ist. Bearbeiten geht
-nur, solange die Orchestrierung noch `proposed` ist.
-
-Drücke **Schätzen** in der Freigabeleiste, um vor der Festlegung Bereiche für
-Kosten, Dauer und Wirkungsradius zu sehen. Den ganzen Editor beschreibt
-[In Plan Studio arbeiten](/de-DE/handbuch/anleitungen/plan-studio/).
-
-:::note[Das Budget hält den Lauf an]
-Das Budget eines Vorschlags wird mit der _Schätzung_ in der Freigabeleiste verglichen: Übersteigt das obere Ende der Schätzung das Budget, wird die Summe rot und zeigt die Warnung „über Budget“. Während der Plan läuft, prüft der Server vor jedem neuen Schritt die Ausgaben. Beim Budget wird der Lauf angehalten, und nichts Neues startet; bereits laufende Schritte werden fertig. Wer den Lauf angestoßen hat, erhält eine Benachrichtigung und drückt auf der Seite des Pipeline-Laufs auf **Grenze erhöhen**, um fortzufahren. Siehe [Kosten verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/).
-:::
+Drücke in der Freigabeleiste auf **Schätzung**, um vor der Festlegung Bereiche für Kosten, Dauer und Wirkungsradius zu sehen. Den ganzen Editor beschreibt [In Plan Studio arbeiten](/de-DE/handbuch/anleitungen/plan-studio/).
 
 ## Schritt 3: Freigeben
 
-Gib den Plan frei, von der Karte im Gespräch oder von der Freigabeleiste in Plan Studio. **Das ist die einzige Entscheidung, die du triffst.** Die Freigabe ist Menschen vorbehalten — ein MCP-Tool dafür gibt es nicht, ein Agent kann also vorschlagen und überarbeiten, seinen eigenen Plan aber nie freigeben. Das Freigeben braucht Schreibzugriff auf die Repositories des Bereichs, und der Lauf handelt danach für die Person, die freigegeben hat.
-
-Ab hier wandelt ein deterministischer Materialisierer (eine reine Funktion,
-kein LLM) den Vorschlag in eine echte
-[Pipeline](/de-DE/handbuch/konzepte/pipelines/) um und legt das Gerüst an:
-
-- stellt neue Rollen ein (und speichert die IDs der eingestellten Agenten,
-  damit ein Absturz mitten in der Freigabe ohne doppelte Einstellungen
-  weiterlaufen kann)
-- bündelt die Rollen zu einem **Team**
-- legt ein **Projekt** an und ordnet das übergeordnete Ticket darunter ein
-- startet den **Pipeline-Lauf**, der alles antreibt
-
-Der Status wechselt auf `approved`, dann auf `executing`.
+Drücke **Plan genehmigen** auf der Karte oder in der Freigabeleiste von Plan Studio. Zum Genehmigen braucht es Schreibzugriff auf die Repositorys des Bereichs, und der Lauf handelt dann in deinem Namen.
 
 ## Schritt 4: Den Lauf beobachten
 
-Die untergeordneten Tickets laufen als Pipeline-Schritte; hast du eine
-Diskussionsrunde eingeschaltet, schreibt jede Rolle zuerst eine Position. Der
-Fortschritt erscheint dort, wo du schon hinsiehst:
+Den Fortschritt verfolgst du hier:
 
 - dem **übergeordneten Ticket**, an dem die Orchestrierung hängt
-- dem gemeinsamen **Bereich**, in dem das Team spricht und die Planzeile den
-  Zustand jedes Knotens führt
-- der Detailansicht des **Pipeline-Laufs**, mit dem gewohnten Graphen und
-  den Kosten je Schritt — siehe
-  [Pipeline-Läufe überwachen](/de-DE/handbuch/anleitungen/pipelines-ueberwachen/)
-- dem **Projekt**, unter dem das übergeordnete Ticket liegt
+- dem gemeinsamen **Bereich**, in dem das Team spricht und die Planzeile den Zustand jedes Knotens führt
+- der Seite des **Pipeline-Runs** mit Graph und Kosten je Schritt (siehe [Pipeline-Läufe überwachen](/de-DE/handbuch/anleitungen/pipelines-ueberwachen/))
 
-Sind die untergeordneten Tickets fertig, wechselt der Status auf
-`synthesizing`, und der Syntheseschritt erzeugt das Lieferergebnis. Dieser
-Text erscheint im gemeinsamen Bereich, das übergeordnete Ticket wird
-abgeschlossen, danach `completed`.
+Erreicht der Lauf das Budget des Plans, wird er angehalten, nicht als fehlgeschlagen markiert: Du bekommst eine Benachrichtigung und drückst auf der Seite des Pipeline-Runs auf **Grenze erhöhen**, um fortzufahren (siehe [Kosten verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/#einen-autonomen-lauf-begrenzen)).
 
 ## Vorzeitig stoppen
 
-Drücke **Orchestrierung abbrechen** auf der Karte im Gespräch oder **Lauf
-abbrechen** in der Freigabeleiste von Plan Studio. Der Abbruch räumt die noch
-laufende Arbeit ab.
+Drücke **Orchestrierung abbrechen** auf der Karte oder **Lauf abbrechen** in der Freigabeleiste von Plan Studio.
 
-Eine Orchestrierung schlägt fehl, wenn die Materialisierung scheitert oder wenn der Lauf der erzeugten Pipeline scheitert (Recherche, Diskussion, Synthese oder Persistieren — diese Schritte laufen bei Fehler nicht weiter). Erzeugte Schritte vom Typ **Arbeit** laufen bei Fehler immer weiter, ein fehlgeschlagenes untergeordnetes Ticket lässt den Lauf also nicht scheitern. Das Erreichen des Budgets hält den Lauf an, statt ihn scheitern zu lassen, und es gibt keine Schwelle „jedes untergeordnete Ticket fehlgeschlagen“.
+Ein fehlgeschlagenes Unter-Ticket lässt den Lauf nicht scheitern: Arbeitsschritte laufen nach einem Fehler weiter.
 
 ## Verwandte Anleitungen
 

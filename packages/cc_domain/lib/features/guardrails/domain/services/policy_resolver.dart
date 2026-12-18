@@ -96,7 +96,31 @@ class PolicyResolver {
       mode,
       request,
     );
-    return _withStandingApproval(base, cls, live, chain, request);
+    return _personAnswers(
+      cls,
+      _withStandingApproval(base, cls, live, chain, request),
+    );
+  }
+
+  /// [resolved] for [cls], never an allow for a class a person answers every
+  /// time ([ActionClass.personAnswersEveryTime]).
+  ///
+  /// Applied to the finished resolution, so no rule at any scope, no preset
+  /// and no standing approval gets around it: a stored `allow` for such a
+  /// class reads as an ask, and a deny stays a deny.
+  PolicyResolution _personAnswers(ActionClass cls, PolicyResolution resolved) {
+    if (resolved.decision != ActionDecision.allow ||
+        !ActionClass.personAnswersEveryTime.contains(cls)) {
+      return resolved;
+    }
+    return PolicyResolution(
+      decision: ActionDecision.prompt,
+      source: 'floor',
+      reason:
+          'Policy: ${cls.wire} always asks a person; no rule or standing '
+          'approval allows it.',
+      actionClass: cls,
+    );
   }
 
   /// What [cls] is set to at a scope before any condition is looked at: the
@@ -366,6 +390,7 @@ class PolicyResolver {
           prompting.every(
             (r) =>
                 r.actionClass != null &&
+                !ActionClass.personAnswersEveryTime.contains(r.actionClass) &&
                 r.rule?.decision != ActionDecision.deny,
           ),
     );

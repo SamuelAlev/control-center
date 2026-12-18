@@ -2,112 +2,47 @@
 title: Chạy một điều phối
 description: Hỏi agent điều phối để lấy một kế hoạch, xem xét và chỉnh sửa nó trong Plan Studio, phê duyệt một lần rồi để một quy trình đã sinh làm nốt công việc.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/chay-dieu-phoi
-sourceHash: 551c61fa3c5c540de1e9eabdd94511c8ab324a4b
+sourceHash: 5c79a43b4578f8f39ca71a51b8c12d41f4ce183f
 ---
 
-Hướng dẫn này chỉ cho bạn cách biến một mục tiêu lớn thành một kế hoạch cho cả
-nhóm tự vận hành. Xem [Điều phối](/vi-VN/so-tay/khai-niem/dieu-phoi/) để hiểu
-cách nó hoạt động.
-
-## Khi nào nên dùng điều phối
-
-Hãy dùng điều phối khi yêu cầu lớn hơn một agent và bạn chưa biết chính xác các
-bước. Với một tác vụ đơn lẻ, hãy nhắn cho một agent trong một
-[space](/vi-VN/so-tay/huong-dan-thuc-hanh/chat-voi-agent/); với một quy trình bạn có thể tự
-viết ra bằng tay, hãy dựng một [mẫu quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/).
+Hãy dùng điều phối khi yêu cầu lớn hơn một agent và bạn chưa biết chính xác các bước. Với một tác vụ đơn lẻ, hãy nhắn cho một agent trong một [space](/vi-VN/so-tay/huong-dan-thuc-hanh/chat-voi-agent/); với một quy trình bạn có thể tự viết ra bằng tay, hãy dựng một [quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/). Về cách điều phối hoạt động, xem [Điều phối](/vi-VN/so-tay/khai-niem/dieu-phoi/).
 
 ## Bước 1: Yêu cầu kế hoạch
 
-1. Mở (hoặc tạo) một space và một **phiếu neo**. Mọi đề xuất đều cần một phiếu
-   như vậy (`propose_orchestration` nhận `ticket_id`); space dùng chung được lấy
-   từ phiếu đó.
-2. Tùy chọn, chuyển hộp chọn chế độ của trình soạn sang **Điều phối**. Chế độ
-   đó thu hẹp agent vào việc đọc và đề xuất — bộ nhớ, đồ thị mã, việc đọc repo và
-   phiếu, `propose_orchestration` cùng các công cụ playbook — nên nó không thể
-   bắt đầu viết mã thay vì lập kế hoạch.
+1. Mở (hoặc tạo) một space và một **phiếu neo**. Mọi đề xuất đều được đưa ra trên một phiếu như vậy, và space dùng chung được lấy từ phiếu đó.
+2. Tùy chọn, chuyển chế độ của cuộc hội thoại sang **Điều phối**, để agent lập kế hoạch thay vì viết mã (xem [Chế độ](/vi-VN/so-tay/khai-niem/che-do/)).
 3. @-mention agent điều phối của bạn (thường là agent CEO) và nêu mục tiêu bằng
    ngôn ngữ thường ngày:
 
 > @ceo Nghiên cứu bối cảnh cạnh tranh cho một ứng dụng ghi cuộc họp ưu tiên
 > ngoại tuyến và viết một tài liệu định vị dài một trang.
 
-Agent điều phối trả lời bằng một thẻ **đề xuất** có cấu trúc trong space: các
-vai trò cần thiết, công việc được chia thành các phiếu con, một giai đoạn nghiên
-cứu và thảo luận tùy chọn, một bước tổng hợp tạo ra kết quả bàn giao và một
-ngân sách.
-
-Vì đề xuất là một đối tượng có kiểu, ứng dụng kiểm tra tính hợp lệ của nó (các
-vai trò đúng dạng, lược đồ đầu ra được khai báo, một DAG không có chu trình)
-trước khi bất cứ thứ gì chạy. Một đề xuất không vượt qua kiểm tra hợp lệ thì
-không thể được phê duyệt.
-
 ## Bước 2: Xem xét và chỉnh sửa đề xuất
 
-Thẻ trong cuộc hội thoại đưa ra ba hành động: **Duyệt kế hoạch**, **Từ chối**
-và **Mở** — nút Mở sẽ mở kế hoạch trong Plan Studio dưới dạng một tab trình
-chỉnh sửa. Bản thân thẻ thì không thể chỉnh sửa.
+Thẻ cung cấp **Phê duyệt kế hoạch**, **Từ chối** và **Mở**.
 
-Để thay đổi bất cứ điều gì, hãy nhấn **Mở** và làm việc trong trình kiểm tra
-bên phải:
-
-- **Tiêu đề**, **mô tả**, **vai trò**, **phụ thuộc** và **lược đồ đầu ra** của
-  bất kỳ bước công việc nào. Vai trò ở đây nghĩa là bước đó thuộc về khóa vai
-  trò nào trong số các khóa vai trò đã có của kế hoạch — bạn không thể ghim một
-  vai trò vào một agent có tên hay sửa danh sách tuyển dụng từ trình kiểm tra,
-  và bạn cũng không thể sửa ngân sách.
-
-Hai thứ ở dạng chỉ đọc: các nút cấu trúc (nghiên cứu, thảo luận, tổng hợp) và
-bất kỳ nút nào có công việc đã chạy. Chỉ có thể chỉnh sửa khi điều phối vẫn
-đang ở trạng thái `proposed`.
-
-Nhấn **Ước tính** trên thanh phê duyệt để xem khoảng chi phí, thời lượng và
-phạm vi ảnh hưởng trước khi bạn chốt. Xem
-[Làm việc trong Plan Studio](/vi-VN/so-tay/huong-dan-thuc-hanh/plan-studio/) để biết đầy đủ về trình chỉnh sửa.
-
-:::note[Ngân sách giữ lại lần chạy]
-Ngân sách của một đề xuất được so với _ước tính_ trên thanh phê duyệt: khi mức cao nhất của ước tính vượt quá ngân sách, tổng số chuyển đỏ kèm cảnh báo vượt ngân sách. Khi kế hoạch đang thực thi, máy chủ kiểm tra chi tiêu trước mỗi bước mới. Khi chạm ngân sách, lần chạy bị giữ và không có gì mới bắt đầu; các bước đang chạy sẽ hoàn tất. Người đã yêu cầu lần chạy sẽ nhận một thông báo và nhấn **Tăng giới hạn** trên trang lần chạy quy trình để tiếp tục. Xem [Quản lý chi phí](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/).
-:::
+Nhấn **Ước tính** trên thanh phê duyệt để xem khoảng chi phí, thời lượng và phạm vi ảnh hưởng trước khi bạn cam kết. Xem [Làm việc trong Plan Studio](/vi-VN/so-tay/huong-dan-thuc-hanh/plan-studio/) để biết về trình chỉnh sửa.
 
 ## Bước 3: Phê duyệt
 
-Hãy phê duyệt kế hoạch, từ thẻ trong cuộc hội thoại hoặc từ thanh phê duyệt của Plan Studio. **Đây là quyết định duy nhất bạn đưa ra.** Việc phê duyệt chỉ dành cho người vận hành — không có công cụ MCP nào cho việc đó, nên một agent có thể đề xuất và sửa đổi nhưng không bao giờ tự phê duyệt kế hoạch của mình. Phê duyệt cần quyền ghi vào các kho mã của không gian, và khi đó lần chạy hành động thay cho người đã phê duyệt.
-
-Từ đây, một bộ hiện thực hóa tất định (một hàm thuần túy, không dùng LLM) biến
-đề xuất thành một [quy trình](/vi-VN/so-tay/khai-niem/quy-trinh/) thật và tạo bộ
-khung:
-
-- tuyển bất kỳ vai trò mới nào (và ghi lại id của các agent được tuyển để một sự
-  cố giữa chừng lúc phê duyệt có thể chạy tiếp mà không tuyển trùng)
-- gom các vai trò vào một **nhóm**
-- tạo một **dự án** và xếp phiếu cha vào dự án đó
-- khởi chạy **lần chạy quy trình** điều khiển tất cả
-
-Trạng thái chuyển sang `approved`, rồi `executing`.
+Nhấn **Phê duyệt kế hoạch** trên thẻ hoặc trên thanh phê duyệt của Plan Studio. Phê duyệt cần quyền ghi vào các kho mã của space, và lần chạy sau đó hành động thay bạn.
 
 ## Bước 4: Theo dõi khi nó chạy
 
-Các phiếu con thực thi dưới dạng các bước quy trình; nếu bạn đã bật một vòng
-thảo luận, mỗi vai trò đăng quan điểm của mình trước. Tiến độ hiện ra ở những
-nơi bạn vẫn thường xem:
+Theo dõi tiến độ tại:
 
 - **phiếu cha** mà điều phối được neo vào
-- **space** dùng chung nơi nhóm trao đổi, với hàng của kế hoạch theo dõi trạng
-  thái của từng nút
-- chi tiết **lần chạy quy trình**, với khung vẽ đồ thị quen thuộc và chi phí
-  theo từng bước — xem
-  [Theo dõi lần chạy quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-doi-quy-trinh/)
-- **dự án** mà phiếu cha được xếp vào
+- **space** dùng chung, nơi hàng của kế hoạch theo dõi trạng thái của từng bước
+- trang **lần chạy quy trình**, với đồ thị và chi phí theo từng bước (xem
+  [Theo dõi lần chạy quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-doi-quy-trinh/))
 
-Khi các phiếu con hoàn tất, trạng thái chuyển sang `synthesizing` và bước tổng
-hợp tạo ra kết quả bàn giao. Văn bản đó được đăng trong space dùng chung và
-phiếu cha được đánh dấu hoàn tất, rồi trạng thái chuyển sang `completed`.
+Khi lần chạy đạt giới hạn ngân sách của kế hoạch, nó bị giữ lại chứ không thất bại: bạn sẽ nhận được thông báo và nhấn **Tăng giới hạn** trên trang lần chạy quy trình để tiếp tục (xem [Quản lý chi phí](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/#giới-hạn-một-lượt-chạy-tự-chủ)).
 
 ## Dừng sớm
 
-Nhấn **Hủy điều phối** trên thẻ trong cuộc hội thoại, hoặc **Hủy lần chạy**
-trên thanh phê duyệt của Plan Studio. Việc hủy sẽ dỡ bỏ công việc đang chạy.
+Nhấn **Hủy điều phối** trên thẻ, hoặc **Hủy lần chạy** trên thanh phê duyệt của Plan Studio.
 
-Một điều phối thất bại khi bước hiện thực hóa thất bại, hoặc khi lần chạy quy trình đã sinh của nó thất bại (nghiên cứu, thảo luận, tổng hợp hoặc persist — những bước này không tiếp tục khi thất bại). Các bước **công việc** đã sinh thì luôn tiếp tục khi thất bại, nên một phiếu con thất bại không làm cả lần chạy thất bại. Chạm ngân sách giữ lần chạy lại chứ không làm nó thất bại, và không có ngưỡng “mọi phiếu con đều thất bại”.
+Một phiếu con bị lỗi không làm thất bại lần chạy: các bước công việc tiếp tục sau một lỗi.
 
 ## Hướng dẫn liên quan
 

@@ -2,82 +2,54 @@
 title: Nyahpepijat ujian yang gagal dengan ejen
 description: Minta ejen menetapkan titik henti, melancarkan di bawah penyahpepijat dan membaca bingkai tindanan sebenar dan bukannya menambah pernyataan cetak.
 slug: ms-MY/manual-pengguna/panduan-cara/nyahpepijat-ujian-gagal
-sourceHash: 21948bc5ed504ad4cac22cbe6fb75ff116c45940
+sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
 ---
 
-Panduan ini menunjukkan cara membuat ejen menggunakan penyahpepijat pada
-kegagalan yang tidak dapat dijelaskan oleh pernyataan cetak.
-
-Alat `debug` memandu sesi Debug Adapter Protocol sebenar. Bingkai yang dihentikan
-menjawab setiap soalan tentang saat itu sekali gus — setiap pembolehubah
-setempat, setiap pemanggil, dan satu ungkapan yang dinilai dalam skop bingkai
-itu sendiri — manakala pernyataan cetak hanya menjawab soalan yang anda terfikir
-untuk tanyakan sebelum menjalankannya.
+Alat `debug` memacu sesi Debug Adapter Protocol yang sebenar. Bingkai yang dihentikan memaparkan setiap pembolehubah tempatan dan setiap pemanggil, dan membolehkan ejen menilai ungkapan dalam skop bingkai itu sendiri, tempat pernyataan cetak hanya menjawab soalan yang anda fikirkan untuk ditanya sebelum menjalankan program.
 
 ## Sebelum anda bermula
 
-Alat ini kekal di permukaan supaya ejen boleh bertanya mengapa tiada apa yang
-boleh digunakan, dan bukannya meneka. Penyesuai hanya boleh bermula apabila
-**kedua-dua** perkara berikut dipenuhi:
-
-- penanda projek dalam checkout, dan
-- binari penyesuai itu dapat diselesaikan.
-
-Minta ejen menyemak:
+Penyesuai hanya bermula apabila checkout mempunyai penanda projek **dan** binari penyesuai dapat diselesaikan. Minta ejen menyemaknya:
 
 ```
 debug(op: "adapters")
 ```
 
-Ia menjawab dengan apa yang dijumpainya, atau menerangkan bahawa penyesuai
-memerlukan kedua-dua bahagian itu.
+Ia menjawab dengan apa yang dijumpainya, atau bahagian mana yang hilang.
 
-| Bahasa          | Penyesuai                    | Penanda                                         | Pemasangan                        |
+| Bahasa          | Penyesuai                    | Penanda                      | Pemasangan                         |
 | --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter  | `dart debug_adapter`         | `pubspec.yaml`                                   | Disertakan dengan SDK — tiada apa-apa perlu dilakukan |
+| Dart / Flutter  | `dart debug_adapter`         | `pubspec.yaml`                                   | Datang bersama SDK — tiada apa yang perlu dibuat |
 | Python          | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
-| Rust / C / C++  | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Disertakan dengan LLVM             |
+| Rust / C / C++  | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Datang bersama LLVM                    |
 | Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-:::note[Python memilih jurubahasa projek apabila larian berada dalam kotak pasir]
-Dalam larian berkotak pasir, `debugpy` dicari dalam `.venv/bin` atau `venv/bin` sebelum `$PATH`. Python `$PATH`
-ialah persekitaran yang berbeza, dan melampirkan daripada yang salah akan gagal
-dengan cara yang kelihatan seperti kod rosak dan bukan seperti jurubahasa yang
-salah. Dalam larian tanpa kotak pasir ia hanya menggunakan `$PATH`, jadi sesuatu repositori tidak boleh memilih jurubahasa yang berjalan pada mesin pelayan.
-:::
+Dalam larian sandbox, `debugpy` dicari dalam `.venv/bin` atau `venv/bin` projek sebelum `$PATH`; tanpa sandbox, pada `$PATH` sahaja.
 
 ## Tetapkan titik henti dahulu, kemudian lancarkan
 
-Urutan itu penting dan alat ini menguatkuasakannya: titik henti boleh ditetapkan
-**sebelum** sesi wujud, kerana itulah urutan yang dikehendaki oleh protokol.
+Titik henti boleh ditetapkan **sebelum** sesi wujud. Minta ejen sesuatu seperti:
 
-Tanyakan kepada ejen sesuatu seperti:
+> Fungsi `compute` dalam `bin/main.dart` memulangkan nilai yang salah. Tetapkan titik henti pada baris yang memberikan `product`, lancarkannya di bawah penyahpepijat dan beritahu saya apa sebenarnya `a` dan `b`.
 
-> Fungsi `compute` dalam `bin/main.dart` mengembalikan nilai yang salah.
-> Tetapkan titik henti pada baris yang menetapkan `product`, lancarkannya di
-> bawah penyahpepijat dan beritahu saya apakah sebenarnya `a` dan `b`.
-
-Ia akan menjalankan lebih kurang:
+Ia akan menjalankan kira-kira:
 
 ```
 debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
 debug(op: "launch", program: "bin/main.dart")
 ```
 
-Pelancaran melaporkan tempat ia berhenti:
+Pelancaran melaporkan di mana ia berhenti:
 
 ```
 Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
 ```
 
-:::caution[Jika ia sebaliknya melaporkan program keluar]
-Titik henti itu tidak terikat. Baris yang kosong, ulasan, atau tidak dikompil ke
-dalam binaan tidak boleh memegangnya. Memanggil `breakpoints` terhadap sesi yang
-hidup melaporkan berapa banyak titik henti yang anda tetapkan benar-benar
-diletakkan.
+:::caution[Jika ia melaporkan program keluar sebaliknya]
+Titik henti tidak terikat. Baris yang kosong, komen, atau yang tidak dikompil ke dalam binaan tidak boleh memegangnya. Memanggil `breakpoints` terhadap sesi yang sedang berjalan melaporkan berapa banyak yang anda tetapkan benar-benar diletakkan.
 :::
 
-## Baca bingkai itu
+## Baca bingkai
 
 ```
 debug(op: "stack")
@@ -97,63 +69,39 @@ debug(op: "variables", reference: 12)
   product (int) = 42
 ```
 
-Objek yang mempunyai anak melaporkan `[expand: reference N]` — tetapi hanya
-apabila benar-benar ada sesuatu di belakangnya, jadi pengembangan yang tidak
-boleh digunakan oleh ejen tidak pernah ditawarkan.
-
-Untuk apa-apa yang tidak kelihatan sebagai pembolehubah setempat:
+Objek yang mempunyai anak melaporkan `[expand: reference N]`. Bagi apa-apa yang tidak kelihatan sebagai pembolehubah tempatan:
 
 ```
 debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
 ```
 
-## Melangkah melalui
+Untuk meneruskan, ejen menggunakan `continue`, `step_over`, `step_in`, `step_out` atau `pause`.
 
-| Apa yang anda mahu            | Op          |
-| ----------------------------- | ----------- |
-| Jalankan ke hentian seterusnya | `continue` |
-| Baris seterusnya, bingkai sama | `step_over` |
-| Masuk ke dalam panggilan      | `step_in`   |
-| Keluar ke pemanggil           | `step_out`  |
-| Hentikan program yang sedang berjalan | `pause` |
+## Lampirkan pada sesuatu yang sedang berjalan
 
-## Lampirkan pada sesuatu yang sudah berjalan
-
-Untuk proses yang tersekat dan bukan proses yang anda mulakan:
+Bagi proses yang tersekat, bukan yang anda mulakan:
 
 ```
 debug(op: "attach", port: 5858)
 ```
 
-Port itu mesti salah satu port yang diteruskan bagi larian itu. Mana-mana port lain ditolak sebelum apa-apa bermula, supaya ejen tidak boleh melampirkan diri pada proses yang dimiliki orang lain pada mesin pelayan.
+Port mesti salah satu port yang diteruskan sendiri oleh larian itu; mana-mana port lain ditolak.
 
-## Tamatkan
+## Selesai
 
 ```
 debug(op: "terminate")
 ```
 
-Sentiasa tamatkan sesi. Penyesuai nyahpepijat memiliki **proses yang
-dihentikan** yang memegang apa sahaja yang dipegang oleh proses itu — satu port,
-satu kunci, satu sambungan pangkalan data.
+Sentiasa tamatkan sesi: proses yang dihentikan memegang apa sahaja yang dipeganginya, seperti port, kunci atau sambungan pangkalan data. Sesi tamat dengan sendirinya selepas 30 minit atau apabila pelayan berhenti, dan terdapat satu setiap perbualan: `launch` kedua ditolak sehingga yang pertama tamat.
 
-:::note[Ia tidak boleh lari daripada anda]
-Setiap sesi mempunyai TTL keras (30 minit) yang tidak boleh dipanjangkannya, terdapat tepat
-satu sesi bagi setiap perbualan, dan semuanya dibongkar apabila pelayan berhenti. Dalam larian berkotak pasir, sesi itu mengekalkan kotak pasirnya merentas giliran selama tempoh itu sahaja.
-`launch` kedua ditolak dan tidak menggantikan yang pertama: ejen yang memulakan
-satu tanpa menamatkan yang lain hampir pasti telah hilang jejak yang pertama.
-:::
+Output dihadkan: 50 anak setiap skop, 400 aksara setiap nilai dan 30 bingkai timbunan.
 
-## Output terbatas
+## Konsep berkaitan
 
-Pengembangan `variables` pada graf objek yang dalam memang tidak terbatas secara
-semula jadi — satu widget Flutter mencapai keseluruhan pokok elemen. Anak bagi
-setiap skop dihadkan pada 50, nilai pada 400 aksara dan bingkai tindanan pada
-30. Hasil alat yang memenuhi tetingkap konteks ialah alat yang menamatkan larian
-yang dibantunya.
+- [Kecerdasan kod](/ms-MY/manual-pengguna/konsep/kepintaran-kod/)
 
-## Berkaitan
+## Panduan berkaitan
 
-- [Kepintaran kod](/ms-MY/manual-pengguna/konsep/kepintaran-kod/) — mengapa penyahpepijat, pengkompil dan pemadan menjawab soalan yang berbeza
-- [Alat ejen terbina](/ms-MY/manual-pengguna/rujukan/alat-ejen/) — setiap operasi dan argumen `debug`
-- [Diagnosis ejen](/ms-MY/manual-pengguna/panduan-cara/diagnosis-ejen/) — apabila masalahnya ialah ejen, bukan kod
+- [Diagnosis ejen](/ms-MY/manual-pengguna/panduan-cara/diagnosis-ejen/)
+- [Alat ejen terbina](/ms-MY/manual-pengguna/rujukan/alat-ejen/#debug--memandu-penyahpepijat): setiap operasi `debug` dan argumennya

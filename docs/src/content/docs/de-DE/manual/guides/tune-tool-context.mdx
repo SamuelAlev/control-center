@@ -1,77 +1,50 @@
 ---
 title: Den Tool-Kontext eines Agenten abstimmen
-description: Sieh nach, was ein Lauf wirklich schickt, ändere, welche Tools von Anfang an geladen werden, und kläre, ob eine schlechte Tool-Wahl ein Fehltreffer beim Nachschlagen oder ein Prompt-Problem war.
+description: Prüfe, was ein Lauf tatsächlich sendet, finde heraus, ob eine schlechte Tool-Wahl ein Abrufproblem oder ein Prompt-Problem war, und prüfe, ob der Prompt-Cache funktioniert.
 slug: de-DE/handbuch/anleitungen/tool-kontext-abstimmen
-sourceHash: 22a4306a97aa8da0332f8e3e20e06ed86119f1d5
+sourceHash: 35071cb461088cb22fa2d65b517cdfa1dd68c5b8
 ---
 
-Diese Anleitung behandelt die praktische Arbeit an der zweistufigen Tool-Oberfläche: nachsehen, was ein Lauf schickt, das ändern und einen Agenten diagnostizieren, der zum falschen Tool gegriffen hat. Warum es so funktioniert, liest du unter [Tool-Kontext und Prompt-Caching](/de-DE/handbuch/konzepte/tool-kontext/).
+Warum ein Agent zu Beginn nur einige Tools sieht, erklärt [Tool-Kontext und Prompt-Caching](/de-DE/handbuch/konzepte/tool-kontext/).
 
 ## Nachsehen, was ein Lauf wirklich schickt
 
-Öffne eine Unterhaltung und tippe auf die Anzeige **Kontextnutzung** in der Kopfzeile. Sie baut genau die Oberfläche nach, die der nächste Dispatch schicken würde, ohne etwas auszuführen. **Mehr anzeigen** (oder der Befehl `/context`) öffnet den vollständigen **Kontext**, in dem du jedes Tool prüfen kannst.
+1. Öffne eine Konversation und wähle die Anzeige der Kontextnutzung in der Kopfzeile der Konversation. Sie baut die Oberfläche neu auf, die der nächste Lauf senden würde, ohne etwas auszuführen.
+2. Wähle **Mehr anzeigen** (oder gib `/context` ein), um den Kontext-Explorer zu öffnen.
+3. Lies die Tool-Segmente:
+   - **Tool-Definitionen** und **MCP & dynamische Tools**: die direkte Menge, mit den echten Tokenkosten jedes Tools.
+   - **Bei Bedarf geladene Tools**: der zurückgestellte Index. Jeder Eintrag kostet nur seinen Namen; öffnest du einen, siehst du das Schema, das er *kosten würde*, wenn der Lauf es geladen hätte.
 
-Zwei Segmente zählen hier:
-
-- **Tool-Definitionen** und **MCP & dynamische Tools** — die direkte Menge, mit den echten Tokenkosten jedes Tools.
-- **Bei Bedarf geladene Tools** — der zurückgestellte Index. Jeder Eintrag kostet nur seinen Namen, denn die Anfrage trägt nur den Namen; öffnest du einen, siehst du trotzdem die volle Beschreibung und das Schema, also was er *kosten würde*, wenn der Lauf ihn nachzieht.
-
-In einem Lauf mit `repl` werden die Tools, die ein Skript erreicht, im Systemprompt genannt und erscheinen in keinem der beiden Segmente.
-
-Ist das zurückgestellte Segment leer, ist die Zurückstellung auf diesem Server aus. Prüfe `--tool-deferral` in der [`cc_server` CLI](/de-DE/handbuch/referenz/cc-server-cli/).
-
-## Festlegen, welche Tools von Anfang an geladen werden
-
-Die direkte Menge ist Richtlinie, keine Konfiguration — sie liegt in `ModeToolPolicy` (`packages/cc_domain/lib/features/mcp/domain/value_objects/mode_tool_policy.dart`) und gilt für jeden Lauf:
-
-- `directTools` — die zwölf Tools, die jeder Lauf direkt aufruft: `read`, `write`, `edit`, `search`, `find`, `bash` und `read_output`; `ask_user` und `task`; `todo_write`, `search_memory` und `send_message`.
-- `residentDiscovery` — `search_tools` und `list_my_tools`. Die nimmst du nicht heraus; über sie erreicht ein Agent alles andere. Ein Lauf mit `repl` erhält `search_tools`, sobald ein Tool beim ersten Gebrauch geladen wird, und kein `list_my_tools`.
-- `directNamesFor(mode)` — die Tools, die ein bestimmter [Modus](/de-DE/handbuch/konzepte/modi/) für seine eigene Schleife hinzufügt: die Review-Verben im Review-Modus, `submit_plan` im Plan-Modus und `propose_orchestration` im Orchestrate-Modus.
-
-Zwei Regeln, wenn du sie bearbeitest:
-
-**Nimm ein Tool nur auf, wenn die meisten Läufe es benutzen.** Jeder Name kostet sein Schema bei jeder Anfrage jedes Laufs, und das dauerhaft. Ein Tool, das wichtig ist, sobald es gebraucht wird, insgesamt aber selten vorkommt, gehört außerhalb der direkten Menge — der Agent erreicht es trotzdem, aus einem Skript oder indem er es beim ersten Gebrauch lädt.
-
-**Nimm den echten Namen des Tools.** Ein direkter Name, der auf kein Tool passt, bleibt wirkungslos: kein Fehler, keine Warnung, das Tool bleibt einfach außerhalb der direkten Menge. `test/tooling/resident_tool_names_test.dart` fängt das ab, hält die direkte Menge jedes Modus auf höchstens 20 Tools und jeden Modus auf höchstens 40 Tools, die vorab gesendet werden. Genau das ist der Sinn — jenseits dieses Bandes wird die Tool-Auswahl messbar schlechter.
-
-Die erforderlichen und verankerten Verben eines Modus kommen automatisch dazu, du musst das eigene Ausgabe-Verb eines Modus also nie selbst eintragen.
+In einem Lauf mit `repl` werden die Tools, die ein Skript erreicht, im System-Prompt genannt und erscheinen in keinem der beiden Segmente. Ist **Bei Bedarf geladene Tools** leer, ist die Zurückstellung auf diesem Server aus: Prüfe `--tool-deferral` in der [`cc_server` CLI](/de-DE/handbuch/referenz/cc-server-cli/).
 
 ## Eine schlechte Tool-Wahl diagnostizieren
 
-Hat ein Agent das falsche Tool benutzt oder behauptet, etwas gehe nicht, kläre, welches von drei Dingen passiert ist.
+Wenn ein Agent das falsche Tool benutzt oder behauptet hat, etwas nicht tun zu können:
 
-### 1. Hat er nachgesehen?
-
-Jeder Lauf zeichnet die zurückgestellten Tools auf, die er geladen hat, und wodurch — ein direkter Aufruf über den Namen oder eine Abfrage mit `search_tools`. Öffne den Ereignisstrom des Laufs (**Einstellungen → Arbeitsbereich → Agenten** → der Agent → **Protokolle** → **Ansicht**) und such nach `[harness] loaded N deferred tool(s)`.
-
-- **Nichts protokolliert, und der Agent sagte, die Fähigkeit fehle** — er hat nie nachgesehen. Das ist ein Prompt-Problem, kein Nachschlageproblem: Der zurückgestellte Index steht in seinem System-Prompt, mit der Anweisung, eine Fähigkeit nicht als fehlend zu erklären, bevor eine Suche leer zurückgekommen ist.
-- **Eine Suche protokolliert, aber nichts geladen** — ein echter Fehltreffer beim Nachschlagen. Weiter mit Schritt 2.
-- **Tools geladen, das falsche benutzt** — die gefundenen Tools sind sich zu ähnlich. Weiter mit Schritt 3.
-
-### 2. Einen Fehltreffer beim Nachschlagen beheben
-
-`search_tools` sucht in Namen, Beschreibungen und Argumentnamen. Ein Fehltreffer heißt fast immer, dass die Beschreibung die Wörter nicht enthält, die der Agent benutzt hat.
-
-Ergänze sie. Beschreibungen sind der Abrufindex, also **verlängere sie, statt sie zu kürzen** — schreib das Vokabular, das ein Operator wirklich eintippen würde („assign“, „hand off“, „give to“), nicht nur das interne Nomen. Eine Beschreibung zu kürzen, um Token zu sparen, kostet dich den Suchtreffer und die Auswahlgenauigkeit und spart neben dem Schema fast nichts.
-
-Steht das richtige Tool weit unten, ist das Argument `limit` genau dafür da; die eigene Beschreibung des Tools sagt dem Agenten, eine Suche zu verbreitern, die nah wirkt, aber danebenliegt.
-
-### 3. Doppelgänger zusammenlegen
-
-Lesen sich zwei Tools für jemanden gleich, der den Unterschied nicht schon kennt, rät das Modell. Fasse sie zu einem Tool mit einem unterscheidenden Argument zusammen.
-
-`ticket_relation` und `ticket_pr_link` folgen diesem Muster: Jedes übernimmt Verknüpfen und Lösen über ein unterscheidendes Argument. Eine Wahl *innerhalb* eines Aufrufs, mit dem vollen Kontext der Anfrage, ist zuverlässiger als eine Wahl zwischen zwei Beschreibungen, die sich gleichen.
-
-Lass Tools getrennt, wenn sie unterschiedliche Freigabe, unterschiedliches Audit oder unterschiedliche Darstellung brauchen — ein Zusammenlegen würde dich dann etwas Echtes kosten.
+1. Öffne das Protokoll des Laufs: **Einstellungen → Arbeitsbereich → Agenten**, wähle den Agenten, dann **Protokolle** und bei dem Lauf **Ansicht**.
+2. Suche nach `[harness] loaded N deferred tool(s)` und lies, was passiert ist:
+   - **Nichts protokolliert, und der Agent sagte, die Fähigkeit fehle**: Er hat nie nachgesehen. Das ist ein Prompt-Problem, kein Abrufproblem; sag ihm, er soll nach dem Tool suchen.
+   - **Eine Suche protokolliert, aber nichts geladen**: ein Fehltreffer beim Abruf. Weiter mit Schritt 3.
+   - **Tools geladen, das falsche benutzt**: Die gefundenen Tools sind sich zu ähnlich. Weiter mit Schritt 4.
+3. Einen Trefferfehler beheben. `search_tools` gleicht Namen, Beschreibungen und Argumentnamen ab. Ein fehlender Treffer bedeutet deshalb fast immer, dass der Beschreibung die Wörter fehlen, die der Agent verwendet hat. Ergänze bei einem Tool eines verbundenen MCP-Servers diese Wörter in seiner Beschreibung („zuweisen“, „übergeben“, „geben an“). Verlängere Beschreibungen, statt sie zu kürzen: Sie sind der Suchindex.
+4. Ähnlich aussehende Tools beheben. Wenn zwei Tools deines Servers für jemanden, der den Unterschied nicht schon kennt, gleich klingende Beschreibungen haben, führe sie zu einem Tool mit einem Argument zusammen, das sie unterscheidet. Halte sie getrennt, wenn sie unterschiedliche Freigaben brauchen.
 
 ## Prüfen, ob der Prompt-Cache arbeitet
 
-Die Cache-Trefferquote erscheint unter **Observability → Übersicht** als **Cache-Rate**. Eine gesunde, lang laufende Unterhaltung liegt hoch; bleibt der Wert dauerhaft niedrig, schreibt etwas das Präfix bei jedem Turn um.
+1. Öffne **Observability → Übersicht** und lies **Cache-Rate** ab. Eine lang laufende Unterhaltung sollte hoch liegen.
+2. Wenn sie dauerhaft niedrig ist, schreibt etwas den Anfang des Prompts bei jedem Zug neu. Häufige Ursachen:
+   - **Ein Wechsel von Modell oder Aufwand mitten in der Unterhaltung.** Beides ändert das Präfix. Subagenten mit niedrigerem Aufwand laufen zu lassen, um Geld zu sparen, kann durch das verlorene gemeinsame Präfix mehr kosten, als es spart.
+   - **Häufige Verdichtung.** Verdichtung schreibt den Verlauf um, also verdichte selten und tief statt oft und flach.
+   - **Text, der sich früh im Prompt ändert**, etwa ein Zeitstempel in den Anweisungen oder Regeln eines Agenten.
 
-Häufige Ursachen, nach Wahrscheinlichkeit geordnet:
+Um zu prüfen, ob eine Verhaltensänderung von der aufgeschobenen Tool-Oberfläche kommt, starte den Server mit `--tool-deferral=off` neu und vergleiche. Besteht das Verhalten weiter, liegt das Aufschieben nicht daran.
 
-- **Alles Nichtdeterministische früh im Prompt.** Ein Zeitstempel, eine Anfrage-ID oder eine Menge, die in wechselnder Reihenfolge durchlaufen wird, reicht schon.
-- **Ein Wechsel von Modell oder Aufwand mitten in der Unterhaltung.** Beides ändert das Präfix. Bei Subagenten geht das besonders leicht schief: Kinder mit niedrigerem Aufwand laufen zu lassen, um Geld zu sparen, kann durch das verlorene gemeinsame Präfix mehr kosten, als es spart.
-- **Häufige Verdichtung.** Verdichtung schreibt den Verlauf absichtlich um, die Kosten sind also echt; die Abhilfe ist, selten und tief zu verdichten statt oft und flach.
+## Verwandte Konzepte
 
-Die Zurückstellung mit `--tool-deferral=off` auszuschalten ist ein gültiger A/B-Vergleich, um zu isolieren, ob eine Verhaltensänderung von der zweistufigen Oberfläche kam. Ohne sie sendet ein Lauf die Definition jedes zugelassenen Tools vorab, außer dass ein Lauf mit `repl` weiterhin die Tools, die ein Skript aufrufen darf, aus Skripten aufruft. Bleibt das Verhalten bei ausgeschalteter Zurückstellung bestehen, ist die Zurückstellung nicht die Ursache.
+- [Werkzeugkontext und Prompt-Caching](/de-DE/handbuch/konzepte/tool-kontext/)
+- [Code-Modus](/de-DE/handbuch/konzepte/code-modus/)
+
+## Verwandte Anleitungen
+
+- [Den MCP-Server nutzen](/de-DE/handbuch/anleitungen/mcp-server/)
+- [Einen Agenten diagnostizieren](/de-DE/handbuch/anleitungen/agent-diagnostizieren/)

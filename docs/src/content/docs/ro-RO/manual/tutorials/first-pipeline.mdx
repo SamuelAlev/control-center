@@ -1,101 +1,74 @@
 ---
 title: Construiește primul pipeline
-description: Creează un șablon de pipeline, configurează-i pasul, permite rulările manuale și pornește una.
+description: Creează un pipeline, adaugă un spațiu și un pas de agent, apoi pornește o rulare.
 slug: ro-RO/manual/tutoriale/primul-pipeline
-sourceHash: 242b89933f53d247be8ed31007e625df4a043d73
+sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
 ---
 
 ## Ce vei construi
 
 La finalul acestui tutorial, vei avea:
 
-- Un șablon de pipeline salvat care trimite un agent cu un prompt
-- Rulări manuale activate pe el, ca să poată fi pornit manual
-- O rulare finalizată, cu intrarea și ieșirea pasului vizibile
+- Un pipeline salvat care deschide o conversație pe unul dintre depozitele tale și trimite un agent în ea
+- O rulare finalizată, cu munca agentului vizibilă pas cu pas
 
-Cerințe preliminare: [Trimite primul agent](/ro-RO/manual/tutoriale/primul-agent/) finalizat, astfel încât să ai un agent cu un adaptor și un model.
+Cerințe preliminare: [Trimite primul agent](/ro-RO/manual/tutoriale/primul-agent/) finalizat, astfel încât să ai un agent cu un adaptor și un model, precum și un depozit legat de spațiul de lucru.
 
-Un pipeline este un DAG de pași. Șabloanele definesc graful; rulările sunt execuții. Pentru modelul din spate, citește [Pipeline-uri și automatizare](/ro-RO/manual/concepte/pipeline-uri/); pentru vocabularul complet al pașilor, [Tipuri de pași din pipeline](/ro-RO/manual/referinta/pasi-pipeline/).
+## Pasul 1: Creează un pipeline
 
-## Pasul 1: Creează un șablon
+1. Mergi la **Setări → Spațiu de lucru → Pipeline-uri**
+2. Fă clic pe **Pipeline nou**
+3. Apasă **Redenumește** (creionul de lângă titlu) și numește-l `code_quality_check`
 
-1. Mergi la **Setări → Spațiu de lucru → Șabloane pipeline**
-2. Apasă **Șablon nou**
+**Punct de control.** Canvasul conține un singur declanșator **Rulare manuală**. Este deja activat, așa că pipeline-ul poate fi pornit manual.
 
-Editorul se deschide pe un schelet precompletat numit **Pipeline nou** (id `pipeline_N`).
-Fă clic pe titlul din antet și redenumește-l — pentru acest tutorial,
-`code_quality_check` este un nume bun. Nu există niciun dialog pentru id și
-niciun câmp de descriere.
+## Pasul 2: Deschide o conversație
 
-Pânza nu este goală. Un șablon nou vine deja cablat ca **Trigger → Step →
-terminal**, unde „Step” este un nod de agent cu prompt, iar terminalul este o
-sentinelă invizibilă pe care editorul o recablează către fiecare destinație
-accesibilă.
+Pașii de agent funcționează într-un spațiu pe care rularea îl deschide mai întâi.
 
-Configurezi nodul **Step** care este deja acolo.
+1. Trage **Open conversation** din **Bibliotecă de noduri** pe canvas
+2. Trage de la portul de ieșire din marginea dreaptă a **Rulare manuală** spre noul nod
+3. Selectează **Open conversation** și, sub **Depozite de clonat**, alege depozitul tău și scrie ramura implicită a acestuia, cum ar fi `main`, în **Ramură (implicit)**
 
-## Pasul 2: Configurează pasul
+**Punct de control.** Un fir leagă **Rulare manuală** de **Open conversation**.
 
-1. Fă clic pe nodul **Step** de pe pânză
-2. În panoul **Configurare nod** din dreapta, setează:
+## Pasul 3: Adaugă pasul de agent
+
+1. Trage **Custom prompt** pe canvas
+2. Trage de la portul de ieșire al **Open conversation** spre el
+3. Selectează **Custom prompt** și setează:
    - **Agent**: agentul tău din tutorialul anterior
-   - **Șablon de prompt**: „Revizuiește codul de pe ramura curentă pentru probleme de calitate. Listează ce găsești.”
-3. Lasă **Declanșatoare de la** așa cum este — nodul este deja cablat ca să se declanșeze după Trigger
+   - **Șablon de prompt**: „Revizuiește codul din acest depozit pentru probleme de calitate. Listează ce găsești.”
 
-## Pasul 3: Salvează
+**Punct de control.** Câmpul **Spațiu** al nodului arată **Deschis de Open conversation**.
+
+## Pasul 4: Salvează
 
 Apasă **Salvează** în antetul editorului.
 
-**Punct de control.** Textul „Modificări nesalvate” dispare.
-
-## Pasul 4: Permite rulările manuale
-
-1. Fă clic pe plăcuța cu linie punctată **Adaugă un declanșator** de pe pânză
-   (sau trage **Rulare manuală** din secțiunea Declanșatori a bibliotecii de
-   noduri) și alege **Rulare manuală**.
-2. Selectează acel nod. În inspectorul din dreapta, activează **Activat** —
-   „Afișează pe pagina de rulare și pornește manual.”
-
-Acest lucru nu este opțional și este ușor de ratat. Un șablon nou este creat **fără niciun rând de declanșator**, așa că până nu activezi asta, pagina de rulare nu îl listează și nu există nimic de pornit. Comutatorul scrie declanșatorul imediat; nu așteaptă o altă salvare.
-
-Același comutator se află în spatele butonului **Rulare manuală** din antetul editorului, unde stă alături de intrările declarate ale șablonului.
+**Punct de control.** Mesajul **Modificări nesalvate** dispare.
 
 ## Pasul 5: Rulează-l
 
 1. Fă clic pe **Pipeline-uri** în bara laterală
 2. Fă clic pe **Rulează pipeline** în antet
 3. Alege `code_quality_check` în șina din stânga
-4. Fă clic pe **Rulează pipeline** în formular — șablonul tău nu declară nicio intrare, așa că nu este nimic de completat
+4. Fă clic pe **Rulează pipeline** din formular — pipeline-ul tău nu declară nicio intrare, așa că nu este nimic de completat
 
 **Punct de control.** O notificare confirmă că rularea a pornit, iar Control Center deschide detaliile rulării.
 
-Motorul creează înregistrarea rulării, finalizează declanșatorul, planifică pasul, trimite agentul și încheie rularea când se termină ramura de intrare a terminalului.
+## Pasul 6: Urmărește agentul
 
-## Pasul 6: Inspectează rezultatul
+Fă clic pe pasul **Custom prompt** din grafic ca să-i deschizi panoul:
 
-Fă clic pe pasul din rulare ca să-i deschizi panoul de detalii:
+- **Activitate agent** arată rularea agentului, cu o transcriere live a ceea ce citește și scrie
+- **Ieșire** conține ce a trimis după ce se termină
 
-- Marcaje temporale **Pornit** și **Terminat**, plus **Durată**
-- **Intrare**: starea transmisă în pas
-- **Ieșire**: ce a produs — aici, răspunsul agentului
-- **Activitate agent**, cu un link către conversația pe care a condus-o pasul
-
-**Punct de control.** Pasul apare ca finalizat, iar ieșirea lui conține revizuirea agentului.
-
-## Adaugă mai mulți pași
-
-Nodurile se adaugă trăgând o intrare din biblioteca de noduri din stânga pe
-pânză, sau apăsând **Adaugă pas** (`+`) imediat după un nod. Trage de la portul
-de ieșire al unui nod pe alt nod ca să le conectezi, sau selectează nodul nou și
-bifează pasul lui din amonte la **Declanșatoare de la**.
-
-Nodul terminal nu este desenat și nu poate fi selectat. Editorul îl recablează
-către fiecare destinație accesibilă, așa că un nod adăugat după **Step**-ul
-precompletat rulează oricum.
+**Punct de control.** Fiecare pas apare ca finalizat, iar ieșirea pasului conține revizuirea agentului.
 
 ## Recapitulare
 
-Ai creat un șablon, ai configurat nodul de agent cu prompt cu care a fost precompletat, l-ai salvat, l-ai făcut să poată rula manual, ai pornit o rulare și ai citit intrarea și ieșirea pasului.
+Ai creat un pipeline, i-ai dat un spațiu pe depozitul tău, ai adăugat un pas de agent, l-ai salvat, ai pornit o rulare și ai urmărit agentul lucrând.
 
 Pipeline-urile devin mult mai mari decât atât — rutere condiționale, ramuri paralele, noduri de îmbinare, fan-out de tip for-each, porți umane — dar forma nu se schimbă niciodată: pași într-un DAG, care transmit stare.
 

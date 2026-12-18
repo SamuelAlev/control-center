@@ -76,7 +76,7 @@ class _FakeHost {
   final List<Map<String, dynamic>> sentCalendarMeetingOps = [];
   final List<Map<String, dynamic>> sentTicketLinks = [];
   final List<Map<String, dynamic>> sentPipelineRuns = [];
-  final List<Map<String, dynamic>> sentTemplates = [];
+  final List<Map<String, dynamic>> sentPipelines = [];
   final List<Map<String, dynamic>> sentTriggers = [];
   final List<Map<String, dynamic>> sentTeams = [];
   final List<Map<String, dynamic>> sentTeamMembers = [];
@@ -508,7 +508,7 @@ class _FakeHost {
         _replyData(id, op, {
           'run': _pipelineRunJson(
             'pr-dedup',
-            args['template_id'] as String,
+            args['pipeline_id'] as String,
             dedupKey: args['dedup_key'] as String?,
           ),
         });
@@ -525,24 +525,24 @@ class _FakeHost {
             'pr1',
           ),
         });
-      case 'pipeline_template.forWorkspace':
+      case 'pipeline.forWorkspace':
         _replyData(id, op, {
-          'templates': [
-            _pipelineTemplateJson('pt1', 'PR review', isBuiltIn: true),
+          'pipelines': [
+            _pipelineJson('pt1', 'PR review', isBuiltIn: true),
           ],
         });
-      case 'pipeline_template.getById':
+      case 'pipeline.getById':
         _replyData(id, op, {
-          'template': _pipelineTemplateJson(
-            args['template_id'] as String,
+          'pipeline': _pipelineJson(
+            args['pipeline_id'] as String,
             'PR review',
           ),
         });
-      case 'pipeline_template.upsert':
-        sentTemplates.add(args);
+      case 'pipeline.upsert':
+        sentPipelines.add(args);
         _replyData(id, op, {'ok': true});
-      case 'pipeline_template.deleteById':
-        sentTemplates.add(args);
+      case 'pipeline.deleteById':
+        sentPipelines.add(args);
         _replyData(id, op, {'deleted': 1});
       case 'pipeline_trigger.forWorkspace':
         _replyData(id, op, {
@@ -892,9 +892,9 @@ class _FakeHost {
       'pipeline_run.watchStepRunsForPipeline' => {
         'step_runs': [_pipelineStepRunJson('sr1', 'pr1')],
       },
-      'pipeline_template.watchForWorkspace' => {
-        'templates': [
-          _pipelineTemplateJson('pt1', 'PR review', isBuiltIn: true),
+      'pipeline.watchForWorkspace' => {
+        'pipelines': [
+          _pipelineJson('pt1', 'PR review', isBuiltIn: true),
         ],
       },
       'pipeline_trigger.watchForWorkspace' => {
@@ -1209,12 +1209,12 @@ class _FakeHost {
     'pipeline_step_id': ?pipelineStepId,
   };
 
-  Map<String, dynamic> _pipelineTemplateJson(
-    String templateId,
+  Map<String, dynamic> _pipelineJson(
+    String pipelineId,
     String name, {
     bool isBuiltIn = false,
   }) => {
-    'template_id': templateId,
+    'pipeline_id': pipelineId,
     'workspace_id': 'ws1',
     'name': name,
     'is_built_in': isBuiltIn,
@@ -1247,18 +1247,18 @@ class _FakeHost {
 
   Map<String, dynamic> _pipelineRunJson(
     String id,
-    String templateId, {
+    String pipelineId, {
     String status = 'running',
     String? dedupKey,
   }) => {
     'id': id,
-    'template_id': templateId,
+    'pipeline_id': pipelineId,
     'workspace_id': 'ws1',
     'status': status,
     'state': {'k': 'v'},
     'dedup_key': ?dedupKey,
     'started_at': '2026-01-01T00:00:00.000Z',
-    'template_version': 1,
+    'pipeline_version': 1,
     'total_cost_micros': 7,
     'total_tokens': 42,
     'dry_run': false,
@@ -1336,7 +1336,7 @@ class _FakeHost {
   }) => {
     'id': id,
     'event_type': eventType,
-    'template_id': 'tmpl-1',
+    'pipeline_id': 'tmpl-1',
     'workspace_id': workspaceId,
     'enabled': enabled,
     'cron_expression': ?cronExpression,
@@ -2123,12 +2123,12 @@ void main() {
   });
 
   test(
-    'RpcPipelineTemplateRepository round-trips reads/watch/upsert/delete',
+    'RpcPipelineRepository round-trips reads/watch/upsert/delete',
     () async {
-      final repo = RpcPipelineTemplateRepository(client);
+      final repo = RpcPipelineRepository(client);
 
       final live = await repo.watchForWorkspace('ws1').first;
-      expect(live.single.templateId, 'pt1');
+      expect(live.single.pipelineId, 'pt1');
       expect(live.single.workspaceId, 'ws1');
       expect(live.single.name, 'PR review');
       expect(live.single.isBuiltIn, isTrue);
@@ -2143,14 +2143,14 @@ void main() {
       expect(live.single.inputs.single.required, isTrue);
 
       final all = await repo.forWorkspace('ws1');
-      expect(all.single.templateId, 'pt1');
+      expect(all.single.pipelineId, 'pt1');
 
       final one = await repo.getById('ws1', 'pt1');
       expect(one, isNotNull);
       expect(one!.name, 'PR review');
 
       final definition = PipelineDefinition(
-        templateId: 'pt9',
+        pipelineId: 'pt9',
         workspaceId: 'ws1',
         name: 'Hello',
         maxParallelRuns: 3,
@@ -2173,21 +2173,21 @@ void main() {
       );
       await repo.upsert(definition);
       expect(
-        (host.sentTemplates.last['template'] as Map)['template_id'],
+        (host.sentPipelines.last['pipeline'] as Map)['pipeline_id'],
         'pt9',
       );
       expect(
-        (host.sentTemplates.last['template'] as Map)['max_parallel_runs'],
+        (host.sentPipelines.last['pipeline'] as Map)['max_parallel_runs'],
         3,
       );
       expect(
-        ((host.sentTemplates.last['template'] as Map)['steps'] as List).length,
+        ((host.sentPipelines.last['pipeline'] as Map)['steps'] as List).length,
         2,
       );
 
       final deleted = await repo.deleteById('ws1', 'pt9');
       expect(deleted, 1);
-      expect(host.sentTemplates.last['template_id'], 'pt9');
+      expect(host.sentPipelines.last['pipeline_id'], 'pt9');
     },
   );
 
@@ -2485,10 +2485,10 @@ void main() {
 
     final run = await repo.getRun('pr1');
     expect(run, isNotNull);
-    expect(run!.templateId, 'tmpl-1');
+    expect(run!.pipelineId, 'tmpl-1');
 
     final active = await repo.activeForDedupKey(
-      templateId: 'tmpl-1',
+      pipelineId: 'tmpl-1',
       workspaceId: 'ws1',
       dedupKey: 'dk-1',
     );
@@ -2527,7 +2527,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 'pt9',
         eventType: 'PrMerged',
-        templateId: 'tmpl-1',
+        pipelineId: 'tmpl-1',
         workspaceId: 'ws1',
         enabled: true,
         match: const {'status': 'merged'},

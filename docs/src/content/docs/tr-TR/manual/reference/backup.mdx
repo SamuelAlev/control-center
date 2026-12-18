@@ -2,34 +2,20 @@
 title: Yedekleme, dışa ve içe aktarma
 description: Anlık görüntü düzeni, manifest, her yedekleme işlemi ve aktarım rotası ile bir yedeğin hangi dosyaları içerdiği ve içermediği.
 slug: tr-TR/kilavuz/referans/yedekleme
-sourceHash: d1feb53a97cf4654b956750e92bccb29d16af069
+sourceHash: 3223bad3acabbbe768eb900725d88161e553d788
 ---
 
-Control Center'ın kopyalayabileceği, devredebileceği ya da devralabileceği her şey ve
-her yapıtın tam biçimi. Gerçekten bir yedek almak için
-[Yedekleme ve geri yükleme](/tr-TR/kilavuz/nasil-yapilir/yedekleme-ve-geri-yukleme/) sayfasına bakın;
-kalıcılığın neden bu şekilde bölündüğünü görmek için de
-[Çalışma alanları ve yalıtım](/tr-TR/kilavuz/kavramlar/calisma-alanlari/).
+Control Center'ın kopyalayabileceği, devredebileceği ya da devralabileceği her şey ve her yapıtın tam biçimi. Adımlar için [Yedekleme ve geri yükleme](/tr-TR/kilavuz/nasil-yapilir/yedekleme-ve-geri-yukleme/) sayfasına bakın.
 
 ## Yapıtlar
 
-Farklı kapsamlara ve silme politikalarına sahip üç veritabanı kopyası yapıtı vardır.
-
 | Yapıt                       | Yazan                        | Biçim                                 | Kapsadığı                     |
-| --------------------------- | ---------------------------- | ------------------------------------- | ----------------------------- |
+| ----------------------- | ---------------------------- | ------------------------------------- | ----------------------------- |
 | **Kurulum anlık görüntüsü** | `server.backupNow`           | Zaman damgalı bir **dizin**           | Kurulumdaki her veritabanı    |
 | **Çalışma alanı yedeği**    | `Workspace backup` pipeline'ı | Tek `.db` içeren zaman damgalı dizin | Bir çalışma alanının veritabanı |
 | **Çalışma alanı dışa aktarımı** | `workspace.export`       | Tek bir `.db` **dosyası**             | Bir çalışma alanının veritabanı |
 
-Hepsi SQLite `VACUUM INTO` ile yazılır; bu, canlı bir WAL veritabanına karşı güvenlidir:
-bir okuma işlemi alır, parçalanması giderilmiş ve işlemsel olarak tutarlı bir kopya
-üretir ve sunucunun durdurulmasını hiçbir zaman gerektirmez.
-
-Bu dosyalar ve indirilen kopyalar Control Center tarafından **durağan hâlde
-şifrelenmez**. Uçtan uca şifrelenmiş aktarım, eşleştirilmiş bir istemci ile onun
-`cc_server`'ı arasındaki baytları yol boyunca korur; ister doğrudan ister aracılı
-aktarıcı üzerinden bir bağlantıda. Yerel depolamayı ve makine dışı kopyaları ayrıca
-koruyun; sunucu ve yetkili herhangi bir alıcı veritabanı dosyalarını okuyabilir.
+Hepsi SQLite `VACUUM INTO` ile yazılır; bu, canlı bir veritabanının tutarlı bir kopyasıdır, bu yüzden sunucu hiç durmaz. Hiçbiri durağan hâlde şifrelenmez; yalnızca eşleştirilmiş bir istemci ile sunucu arasındaki aktarım şifrelenir.
 
 ## Anlık görüntü düzeni
 
@@ -40,28 +26,13 @@ koruyun; sunucu ve yetkili herhangi bir alıcı veritabanı dosyalarını okuyab
   <workspaceId>/workspace.db      one directory per workspace
 ```
 
-Düzen, canlı veri dizinini tam olarak yansıtır; bir kurulumu geri yüklemeyi bir çeviriye
-değil, geri kopyalamaya dönüştüren de budur. Dizin adı, `:` ve `.` karakterleri `-` ile
-değiştirilmiş UTC zaman damgasıdır; böylece Windows'ta dosya sistemi açısından güvenlidir
-ve düz bir dize olarak kronolojik sıralanır.
+Düzen, canlı veri dizinini yansıtır; bu yüzden bir kurulumu geri yüklemek, geri kopyalamaktan ibarettir. Dizin adı, `:` ve `.` karakterleri `-` ile değiştirilmiş UTC zaman damgasıdır.
 
-Zamanlanmış çalışma alanı yedekleri ayrı bir yerde,
-`<dataDir>/backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db` yolunda
-yaşar. Her biri yalnızca o dosya için bir `manifest.json` içerir, `global.db` içermez; kurulum anlık görüntüsü değildirler. Bir geri yükleme, yerine geçtiği veritabanını aynı yerde, `<timestamp>-pre-restore` olarak tutar.
-Haftalık pipeline'ın saklama adımı, yalnızca kendi çalışma alanının yapılandırılmış
-yaşından (varsayılan olarak 30 gün) eski yedeklerini kaldırır; elle oluşturulan kurulum
-anlık görüntüleri o adım tarafından hiçbir zaman rotasyona tabi tutulmaz.
-`server.listBackups` yalnızca kurulum anlık görüntülerini listeler, doğrulanmamış olanlar dahil;
-`workspace.listBackups` bir çalışma alanının zamanlanmış yedeklerini listeler.
-
-Bir çalışma alanını silmek bu dizini yerinde bırakır. Çalışma alanının programı onunla
-birlikte durur; bu nedenle bu yedekleri artık hiçbir şey rotasyona tabi tutmaz ve kurulum
-sahibi kaldırana kadar kalırlar. `server.listOrphanedBackups` bunları bildirir.
-
+Zamanlanmış çalışma alanı yedekleri ayrı bir yerde, `<dataDir>/backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db` yolunda yaşar. Her birinde yalnızca o dosya için bir `manifest.json` bulunur ve `global.db` bulunmaz. Bir geri yükleme, yerine geçtiği veritabanını aynı yerde, `<timestamp>-pre-restore` olarak tutar. Haftalık pipeline'ın saklama adımı, yalnızca kendi çalışma alanının yapılandırılmış yaşından (varsayılan olarak 30 gün) eski yedeklerini kaldırır ve orada, bir saatlik olup manifesti olmayan dizinleri de kaldırır. Bir çalışma alanını silmek zamanlamasını durdurur; bu nedenle yedekleri, kurulum sahibi onları kaldırana kadar kalır.
 
 ### `manifest.json`
 
-| Alan                       | Tür             | Anlamı                                                              |
+| Alan             | Tür    | Anlamı                                                                         |
 | -------------------------- | --------------- | ------------------------------------------------------------------- |
 | `format`                   | int             | Manifest biçimi. Şu anda `2`                                        |
 | `created_at`               | ISO-8601 UTC    | Anlık görüntünün alındığı zaman                                     |
@@ -83,17 +54,11 @@ sahibi kaldırana kadar kalırlar. `server.listOrphanedBackups` bunları bildiri
 | `user_version`             | int             | Kopyanın şema sürümü                                                |
 | `application_id`           | int             | Kopyanın SQLite `application_id` değeri                             |
 
-Bir çalışma alanı, kayıtlı olduğu hâlde hiç yazılmamışsa (`no_file`), veritabanı bütünlük denetimini geçemiyorsa (`damaged`; hasarlı bir kopya asla alınmaz) ya da kopyası veya o kopyanın denetimi başarısız olduysa (`failed`) atlanır. Her durumda anlık görüntü yine tamamlanır ve manifest neyin eksik olduğunu adlandırır. Manifest en son yazılır.
+Bir çalışma alanı, kayıtlı olduğu hâlde hiç yazılmamışsa (`no_file`), veritabanı bütünlük denetimini geçemiyorsa (`damaged`; hasarlı bir kopya asla alınmaz) ya da kopyası veya o kopyanın denetimi başarısız olduysa (`failed`) atlanır. Manifest en son yazılır.
 
 ### Tamlık
 
-`server.listBackups` her anlık görüntü için bir `complete` bayrağı bildirir. Bu bayrak, manifest yoksa, ayrıştırılamıyorsa ya da başka bir biçimdeyse, adlandırdığı bir dosya eksikse ya da farklı bir boyuttaysa veya bir kopya denetimini geçemediyse false olur. Uygulama böyle bir anlık görüntüyü **Doğrulanmadı** olarak gösterir. Biçim `2`’den önce alınan anlık görüntüler bu durumdadır.
-
-Doğrulanmamış bir anlık görüntü yine de listelenir; çünkü bir operatörün göremediği bir anlık
-görüntü, sahip olduğuna inandığı anlık görüntüdür. Manifest okunamadığında liste, düzenin
-kendisine geri düşer ve bulduğu `<workspaceId>/workspace.db` dosyalarını bildirir —
-anlık görüntü bir bütün olarak bir kurulumu geri yükleyemese de bunlar `workspace.import`
-üzerinden tek tek sahiplenilebilir.
+`server.listBackups` her anlık görüntü için bir `complete` bayrağı bildirir. Bu bayrak; manifest yoksa, ayrıştırılamıyorsa ya da başka bir biçimdeyse, atlanmış bir çalışma alanını adlandırıyorsa, adlandırdığı bir dosya eksikse ya da farklı bir boyuttaysa veya bir kopya denetimini geçemediyse false olur. Uygulama böyle bir anlık görüntüyü **Doğrulanmadı** olarak gösterir. Biçim `2`’den önce alınan anlık görüntüler bu durumdadır. Doğrulanmamış bir anlık görüntü yine listelenir; manifesti okunamazsa liste, bulduğu `<workspaceId>/workspace.db` dosyalarını bildirir ve her biri yine `workspace.import` ile geri yüklenebilir.
 
 Listelenen bir anlık görüntü ya da zamanlanmış yedek, canlı veritabanı hasarlı olan bir çalışma alanının en yeni doğrulanmış kopyasını tuttuğu sürece `pinned_reason: "last_good_copy"` taşır. Saklama adımı, o çalışma alanı geri yüklenene kadar onu atlar.
 
@@ -103,10 +68,11 @@ Her iki yapıt da **yalnızca veritabanlarıdır**. Bir çalışma alanı dizini
 fazlasını tutar ve geri kalanın hiçbiri taşınmaz:
 
 | Yol                                 | Anlık görüntüde? | Çalışma alanı dışa aktarımında? |
-| ----------------------------------- | ---------------- | ------------------------------- |
+| ----------------------------------- | -------------- | ---------------------- |
 | `global.db`                         | Evet             | Hayır                           |
 | `<workspaceId>/workspace.db`        | Evet             | Evet (dosyanın *kendisi* odur)  |
 | `<workspaceId>/code_index.db`       | Hayır           | Hayır                  |
+| `<workspaceId>/cache.db`            | Hayır          | Hayır                  |
 | `<workspaceId>/blobs/`              | Hayır            | Hayır                           |
 | `<workspaceId>/skills/`             | Hayır            | Hayır                           |
 | `<workspaceId>/agents/`             | Hayır            | Hayır                           |
@@ -119,26 +85,16 @@ fazlasını tutar ve geri kalanın hiçbiri taşınmaz:
 | `rigs/`                             | Hayır            | Hayır                           |
 | `_agent_hooks/`                     | Hayır            | Hayır                           |
 
-Bunların bir kısmı gözden çıkarılabilir — `spaces/` depolar üzerinden yeniden sağlanan kopyala-üzerine-yaz çalışma ağaçlarını tutar, `pr_clones/` bir önbellektir, `code_index.db` yeniden oluşturulur, `models/` yeniden indirilir, `rigs/` makine durumudur. Bir kısmı ise değildir: `blobs/` veritabanındaki satırların işaret ettiği yapıştırılmış görselleri tutar, `skills/` ve `agents/` bir ajanın çalıştığı dosyaları tutar ve `secrets.json` kurulumdaki her eşleme anahtarını, sağlayıcı kimlik bilgisini ve SSO ayarını tutar. Geri kalanı kapsamak için [Yedekleme ve geri yükleme](/tr-TR/kilavuz/nasil-yapilir/yedekleme-ve-geri-yukleme/#yedekleri-makinenin-dışına-kopyalama) sayfasına bakın.
-:::note[Sırlar veritabanlarının dışında kalır]
-`workspace.db` çalışma alanının bütünüdür: sohbetler, çalıştırma günlükleri, depo bağlantıları, ortam tanımları ve üyeler. Pipeline webhook token’ları ve ticket-sync webhook sırları `secrets.json` içindedir: veritabanı her birine bir referans tutar, yönlendirme dizini ise her token’ın anahtarlı bir özetini (hash) tutar. Bu yüzden başka bir kurulumda geri yüklenen bir çalışma alanı, tetikleyicileri orada yeniden kaydedilene kadar hiçbir webhook almaz. Sağlayıcı oturum açmaları, cihaz anahtarları ve kullanıcı sırları `global.db` ve `secrets.json` içindedir.
-:::
+Kullanılıp atılabilir: `spaces/` (copy-on-write worktree'ler, depolardan yeniden sağlanır), `pr_clones/`, `code_index.db` ve `cache.db` (yeniden oluşturulur), `models/` (yeniden indirilir) ve `rigs/` (makine durumu). Atılamaz olanlar: `blobs/` (veritabanının işaret ettiği yapıştırılmış görseller), `skills/` ve `agents/` (bir ajanın çalıştığı dosyalar), `chat_credentials/` (sohbet botu belirteçleri) ve `secrets.json` (kurulumdaki her eşleştirme anahtarı, sağlayıcı kimlik bilgisi, webhook sırrı ve SSO ayarı). Bkz. [Yedekleri makine dışına kopyalama](/tr-TR/kilavuz/nasil-yapilir/yedekleme-ve-geri-yukleme/#yedekleri-makinenin-dışına-kopyalama).
 
-:::note[Sohbet token'ları bilinçli olarak geride kalır]
-`chat_credentials/` dizininin veritabanının içinde değil de yanında durması, başkasına
-devredilen bir çalışma alanının canlı bot token'ı taşımamasının nedenidir.
-[Sohbet köprüsü referansına](/tr-TR/kilavuz/referans/sohbet-koprusu/) bakın.
-:::
+`workspace.db` çalışma alanının tamamıdır: konuşmalar, çalıştırma günlükleri, depo bağlantıları, ortam tanımları ve üyeler. Hiç sır içermez; bu nedenle başka bir kurulumda geri yüklenen bir çalışma alanı, tetikleyicileri orada yeniden kaydedilene kadar webhook almaz.
 
 ## İşlemler
 
-Kurulum yedekleme RPC'leri ile çalışma alanı dışa/içe aktarma yalnızca `fullClient`
-içindir: eşlenmiş bir telefon bunları tetikleyemez. Demo sunucu gibi yedekleme portu
-bağlanmamış bir sunucuda ise bunların tümü tamamen yoktur — reddedilmezler, yapısal
-olarak eksiktirler.
+Her işlem tam bir istemci (masaüstü ya da web) gerektirir; eşleştirilmiş bir telefon bunları çağıramaz. Demo sunucusunda bunların hiçbiri yoktur.
 
 | İşlem                 | Tür    | Kapsam         | Asgari rol             | Argümanlar    | Döndürdüğü                    |
-| --------------------- | ------ | -------------- | ---------------------- | ------------- | ----------------------------- |
+| -------------------- | ------ | --------- | ------------ | ------------- | ----------------------------- |
 | `server.backupNow`    | mutate | Kurulum        | kurulum **sahibi**     | yok           | `{ok, path}`                  |
 | `server.listBackups`  | read   | Kurulum        | kurulum **sahibi**     | yok           | `{backups: [...]}`            |
 | `server.deleteBackup` | mutate | Kurulum        | kurulum **sahibi**     | `name`        | `{ok}`                        |
@@ -152,41 +108,13 @@ olarak eksiktirler.
 | `workspace.importHolds.resolve` | mutate | Çalışma alanı | `owner`, ayrıca kurulum sahibi | `hold_id`, `accept` | `{ok, applied}` |
 | `workspace.delete`    | mutate | Kurulum*       | `owner`                | `id`          | kayıt defteri satırı silinmiş olarak işaretlenir |
 
-* `workspace.delete` kapsamsızdır; çünkü işaretlediği satır genel kayıt defterinde yaşar.
-İşleyicisi, çağıranın adı geçen çalışma alanındaki üyeliğini denetler ve `owner`
-gerektirir.
+\* `workspace.delete` çalışma alanını `id` içinde adlandırır ve `owner` gerektirir.
 
-Her yanıttaki `path`, **sunucu makinesindeki** bir yoldur.
+**Kurulum sahibi**, [sunucu sahibi](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi) kişidir. Geri yüklemek hem sunucu sahibini hem de çalışma alanının `owner`’ını gerektirir; başkaları ve kayıtlı sahibi olmayan bir ana makinedeki her çağıran, `server_owner_required` ile reddedilir. Her yanıttaki `path`, **sunucu ana makinesinde** bir yoldur.
 
-`server.listOrphanedBackups`, artık etkin olmayan her çalışma alanı için bir girdi
-döndürür: `workspace_id`, kayıt defteri hâlâ biliyorsa `workspace_name` ve `backups`.
-Silinmiş bir çalışma alanı artık çalışma alanı rol denetiminden geçemez; bu nedenle
-yedekleri kurulum sahibine aittir. `server.deleteOrphanedBackup` etkin bir çalışma alanını
-reddeder; onun yedekleri `workspace.deleteBackup` ve o çalışma alanının kendi rollerinin
-arkasında kalır. Her iki silme işlemi de yol değil, yalnızca listelenmiş bir zaman damgası
-dizin adı kabul eder.
+`server.listOrphanedBackups`, artık etkin olmayan her çalışma alanı için bir girdi döndürür: `workspace_id`, kayıt defteri hâlâ biliyorsa `workspace_name` ve `backups`. `server.deleteOrphanedBackup` etkin bir çalışma alanını reddeder. Her silme işlemi yalnızca listelenmiş bir zaman damgası dizin adı kabul eder, yol kabul etmez.
 
 `workspace.importHolds.list`, bir içe aktarmanın geri tuttuklarını döndürür. Her tutulanın bir `id`’si, bir `kind` değeri (`action_policy`, `sandbox_exec_grant`, `repo_grant`, `membership_role` veya `invite`), geri koyacağı `payload`, `imported_at` ve `source_install_id` vardır. `accept: true` ile çağrılan `workspace.importHolds.resolve` onu yeniden verir, `false` ile çağrıldığında düşürür. `applied`, verilen yetkinin hedefi olan kişi ya da şey artık çalışma alanında değilse false olur.
-
-:::note[Tüm kurulumun anlık görüntüsü her iki hatta da sahip kapısından geçer]
-`server.backupNow`, `server.listBackups` ve `server.deleteBackup`, `GET /backup/snapshot`
-ile aynı kapıdan, yani kurulum **sahibi** (`ServerAuthority.serverOwner`) koşulundan
-geçer. Bir anlık görüntü her çalışma alanının veritabanını yakalar; dolayısıyla bir
-çalışma alanının yöneticisi olmak diğerlerini yönetmeye yetmez. Silme, rastgele bir
-sunucu yolunu değil, yalnızca listede görünen zaman damgalı dizin adını kabul eder ve
-anlık görüntünün tamamını (doğrulanmamış olanlar dahil) kaldırır. Çalışma alanı başına
-dışa aktarma ve zamanlanmış yedek indirmeleri yalnızca çalışma alanı yöneticisinde kalır.
-:::
-
-:::note[Geri yükleme kurulum sahibinindir]
-`workspace.import` ve `POST /backup/restore`, sunucunun satırlarını kendi saydığı
-bir veritabanı dosyasını benimsemesini sağlar: depo bağlantıları ve bunları kimin
-yaptığı, ana makinede çalışan ortam tanımları, worktree ve log yolları. Bu yüzden
-ikisi de kurulum sahibini (`ServerAuthority.serverOwner`) gerektirir; sahibin aynı
-zamanda çalışma alanının sahibi de olması gerekir. Başkaları ve kaydedilmiş bir
-sahibi olmayan ana makinedeki her çağıran `server_owner_required` ile reddedilir.
-Dosyanın getirdiği hiçbir tetikleyici, görünüm, sütun veya kısıt benimsenmez.
-:::
 
 ### `server.listBackups` yanıtı
 
@@ -215,15 +143,7 @@ sıralama manifesti okunamayan bir anlık görüntü için bile geçerli kalır)
 }
 ```
 
-Manifest okunamadığında `created_at` atlanır. En üst düzeydeki `bytes`, manifestin kendi
-toplamı değil, dizinin tamamının diskteki gerçek boyutudur — anlık görüntüleri budayan bir
-operatörün sorduğu soru, dizinin ne kadar yer kapladığıdır; yedeğin ne yazmayı amaçladığı
-değil.
-
-Her `workspaces[].path`, `workspace.import` işleminin `source_path` olarak aldığı şeyin
-tam kendisidir. Bu bilinçlidir: "bu çalışma alanını bu anlık görüntüden geri yükle" *içe
-aktarma* işleminin ta kendisidir; böylece ikisi aynı dosyaya yönelik farklı davranışlara
-sapamaz.
+Manifest okunamadığında `created_at` atlanır. En üst düzeydeki `bytes`, tüm dizinin diskteki gerçek boyutudur. Her `workspaces[].path`, `workspace.import` işleminin `source_path` olarak aldığı değerdir: bir anlık görüntüden geri yükleme bir içe aktarma işlemidir.
 
 ### `workspace.import` doğrulaması
 
@@ -241,36 +161,23 @@ Herhangi bir şeyin yerine yenisi konmadan önce aday dosya, hedefin yanında bi
 | Kayıtlı çalışma alanı kimliği ≠ hedef            | **İzin verilir**. Satırları hedefe göre yeniden anahtarlanır. Bir çalışma alanı yeni bir kimlik altında böyle çoğaltılır ya da geri yüklenir |
 | Kayıtlı kurulum kimliği ≠ bu kurulum             | **İzin verilir**. Kullanıcı kimlikleri o kuruluma aittir ve burada çözümlenmez |
 
-Kabul edildiğinde hazırlık dosyası bu sunucunun şemasına getirilir ve sonra tam olarak onunla eşleşmelidir. Bir dosyanın kendisine veremeyeceği yetkiler ondan çıkarılır: ana makinede bir ortam tanımını çalıştırma onayları temizlenir; izin veren ya da onay isteyen eylem kuralları, sandbox çalıştırma yetkileri, okumanın ötesindeki depo yetkileri, üyeden yüksek roller ve bu rollere davetler, sunucu sahibinin gözden geçirmesi için tutulanlara dönüşür. İçe aktarıcı, sahip rolünü korur ya da alır. Yerine konan veritabanı `<timestamp>-pre-restore` adıyla bir zamanlanmış yedek olarak tutulur, hazırlık dosyası çalışma alanının bağlantıları kapalıyken yerine taşınır, yeniden oluşturulmak üzere `code_index.db` silinir ve FTS dizinleri yeniden oluşturulur.
+Dosya kabul edildiğinde hazırlık dosyası bu sunucunun şemasına getirilir ve sonra tam olarak onunla eşleşmelidir. Bir dosyanın kendisine veremeyeceği yetkiler ondan çıkarılır: ana makinede bir ortam tanımını çalıştırma onayları temizlenir; izin veren ya da onay isteyen eylem kuralları, sandbox çalıştırma yetkileri, okumanın ötesindeki depo yetkileri, üyeden yüksek roller ve bu rollere davetler, sunucu sahibinin gözden geçirmesi için tutulanlara dönüşür. İçe aktarıcı, sahip rolünü korur ya da alır. Dosyanın getirdiği hiçbir tetikleyici, görünüm, sütun ya da kısıt benimsenmez. Yerine konan veritabanı `<timestamp>-pre-restore` adıyla zamanlanmış bir yedek olarak tutulur, hazırlık dosyası yerine taşınır ve yeniden oluşturulmak üzere `code_index.db` ile `cache.db` silinir.
 
 ## Aktarım rotaları
 
-Yukarıdaki dışa aktarma/içe aktarma ve anlık görüntü listeleme işlemleri sunucu
-tarafındaki yollarla konuşur; bu da yalnızca sunucu kendi makinenizse eksiksiz bir
-yanıttır. HTTP biçimli bu rotalar, yedek baytlarını diğer hassas kaynaklarla **aynı
-kimliği doğrulanmış ve uçtan uca şifrelenmiş kaynak tünelinin içinde** taşır; RPC
-bağlantısı ister doğrudan ister aracılı olsun. Bunlar genel HTTP dosya aktarımı uç
-noktaları değildir: genel dinleyicide bunlardan birine yapılan istek, loopback'ten
-bile `426 Upgrade Required` döndürür. Şifrelenmiş tünelde, Noise ile doğrulanmış
-cihaz `d` ile eşleşmelidir; işleyici ayrıca cihazın hedef dizesi üzerindeki imzasını
-eşleştirme PSK'si ve aşağıdaki rolle denetler.
+Bu yollar, yedek baytlarını eşleştirilmiş bir istemci ile sunucu arasında uçtan uca şifrelenmiş kaynak tüneli içinde taşır; bu, doğrudan ve aktarılmış bağlantılar için aynıdır. Aktarıcı bunları okuyamaz. Genel HTTP dinleyicisinde `426` yanıtı verirler. Her istek, hedef dizgesi üzerinden eşleştirilmiş cihaz `d` tarafından imzalanır.
 
 | Rota                | Yöntem | Sorgu         | İmzalanan hedef                | Gerektirdiği              |
-| ------------------- | ------ | ------------- | ------------------------------ | ------------------------- |
+| ----------------------- | ------ | --------------- | ------------------------------ | ----------------------- |
 | `/backup/workspace` | GET    | `w`, `d`, `s` | `backup-workspace:<workspaceId>` | Çalışma alanı **yöneticisi** |
 | `/backup/snapshot`  | GET    | `n`, `d`, `s` | `backup-snapshot:<name>`         | Kurulum **sahibi**        |
 | `/backup/stored`    | GET    | `w`, `n`, `d`, `s` | `backup-stored:<workspaceId>:<name>` | Çalışma alanı **yöneticisi**; çalışma alanı silindikten sonra kurulum **sahibi** |
 | `/backup/restore`   | POST   | `w`, `d`, `s` | `backup-restore:<workspaceId>`   | Kurulum **sahibi** ve aynı zamanda çalışma alanı **sahibi** (aksi halde `403` ile `server_owner_required`) |
 
-`w` bir çalışma alanı kimliği, `n` bir anlık görüntü veya zamanlanmış yedek dizini adı,
-`d` çağıran cihazın kimliği, `s` ise imzadır. `/backup/snapshot` üzerinde `n`, yedekleme
-köküne eklenmek yerine yedekleme listesine karşı çözümlenir; böylece rota, listenin
-göstermeyeceği bir dizine yöneltilemez. `/backup/stored` üzerinde bir zaman damgası adı
-olmalıdır ve dosya, o çalışma alanının kendi yedek dizini içinde gerçek bir dosya
-olmalıdır.
+`w` bir çalışma alanı kimliği, `n` bir anlık görüntü ya da zamanlanmış yedek dizin adı, `d` çağıran cihazın kimliği, `s` imzadır. `n`, yedek listesinin gösterdiği bir ad olmalıdır.
 
 | Durum | Neden                                                                              |
-| ----- | ----------------------------------------------------------------------------------- |
+| ------ | ----------------------------------------------------------------------------------- |
 | `400`  | Gerekli bir sorgu parametresi eksik, bir yedek adı geçersiz, bir yükleme gövdesi boş ya da yüklenen dosya reddedildi (gövde `{error, kind}` biçiminde, `import.*` türünde bir kind ile) |
 | `403` | Bilinmeyen ya da iptal edilmiş cihaz, hatalı imza veya çağıranda gerekli rolün olmaması |
 | `404` | Bu makinede yedekleme portu yok ya da adı geçen anlık görüntü, yedek veya çalışma alanı dosyası mevcut değil |
@@ -279,36 +186,12 @@ olmalıdır.
 | `426` | Genel HTTP dinleyicisindeki bir aktarım rotasına yapılan her doğrudan istek; eşleştirilmiş bir istemcinin şifrelenmiş kaynak tünelini kullanın |
 | `500` | Dışa aktarma ya da arşivleme sunucu tarafında başarısız oldu                        |
 
-Üç indirme de `Cache-Control: no-store` ve `Accept-Ranges: none` ile yanıt verir.
-`/backup/workspace` ve `/backup/snapshot` her istekte **yeni** bir kopya üretir ve
-akıtıldıktan sonra onu siler; dolayısıyla önbelleğe alınmış ya da kaldığı yerden devam
-eden bir yanıt, iki farklı dışa aktarımın baytlarını geçerli görünen ama geçerli olmayan
-tek bir dosyada birleştirirdi.
-
-`/backup/stored` bunun istisnasıdır: zamanlanmış bir yedeği `<workspaceId>-<name>.db`
-olarak akıtır ve dosyayı yerinde bırakır, çünkü yedek o dosyanın kendisidir.
-
-`/backup/snapshot`, `<name>.zip` döndürür; girdiler anlık görüntü köküne göre göreli
-olduğundan arşivi açmak `manifest.json` + `global.db` +
-`<workspaceId>/workspace.db` yapısını yeniden üretir. Girdiler sıralı olarak yazılır;
-böylece aynı anlık görüntünün iki arşivi aynı arşivdir.
-
-`/backup/restore`, gövdeyi arabelleğe almak yerine doğrudan bir hazırlama dosyasına
-akıtır, okuma öncesinde ve sırasında boyutunu sınırlar ve hazırlanan dosyayı bir ret
-dahil **her** çıkış yolunda siler.
-
-::::caution[Doğrudan bağlantı ve aktarıcı aynı şifrelenmiş aktarımı kullanır]
-Aktarıcı kaynak isteklerini, akıtılan yanıtları ve yükleme baytlarını şifreli metin
-olarak taşır; yedek içeriğini okuyamaz. Sunucu tarafındaki bir yol, ana makinede bir
-yol olarak kalır; aktarıcıdaki bir dosya değildir. Erişim yine de eşleştirilmiş
-cihazı, hedef imzasını ve geçerli çalışma alanı ya da kurulum rolünü gerektirir.
-İki taşıma da ortaya çıkan yedek dosyalarını durağan hâlde şifrelemez.
-::::
+İndirmeler `Cache-Control: no-store` ve `Accept-Ranges: none` yanıtı verir; böylece kesintiye uğrayan bir indirme baştan başlar. `/backup/workspace` ve `/backup/snapshot` her istekte yeni bir kopya oluşturur ve akıtıldıktan sonra siler. `/backup/stored` bir zamanlanmış yedeği `<workspaceId>-<name>.db` olarak akıtır ve yerinde bırakır. `/backup/snapshot` `<name>.zip` döndürür; açıldığında anlık görüntü düzeni yeniden oluşur. `/backup/restore` her çıkış yolunda, reddetme dahil, yüklediği hazırlık dosyasını siler.
 
 ## Yollar ve sınırlar
 
 | Öğe                        | Değer                                                        |
-| -------------------------- | ------------------------------------------------------------ |
+| ------------------------------ | ------------------------------------------------------------ |
 | Anlık görüntüler           | `<dataDir>/backups/<timestamp>/`                             |
 | Zamanlanmış çalışma alanı yedekleri | `<dataDir>/backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db` |
 | Çalışma alanı dışa aktarımları | `<dataDir>/backups/exports/<workspaceId>-<timestamp>.db` |
@@ -319,15 +202,10 @@ cihazı, hedef imzasını ve geçerli çalışma alanı ya da kurulum rolünü g
 | Yükleme üst sınırı         | `/backup/restore` rotasına yapılan her şifrelenmiş yükleme başına 8 GiB |
 | Saklama                    | Kurulum anlık görüntüleri: elle silme. Çalışma alanı yedekleri: haftalık pipeline, varsayılan 30 gün, ya da elle silme. Silinmiş bir çalışma alanının yedekleri: yalnızca elle silme |
 
-`exports/`, `transfer/` ve `workspace-backups/` dizinleri kurulum anlık görüntüsü
-değildir ve `server.listBackups` dışında tutulur. Zamanlanmış saklama yalnızca son
-dizin için ve yalnızca çalışma alanı var olduğu sürece geçerlidir; bir kurulum anlık görüntüsünü silmek, kurulum sahibinin açık
-eylemini gerektirir.
+`exports/`, `transfer/` ve `workspace-backups/` dizinleri kurulum anlık görüntüsü değildir ve `server.listBackups` çıktısının dışında bırakılır.
 
 ## Ayrıca bakınız
 
-- [Yedekleme ve geri yükleme](/tr-TR/kilavuz/nasil-yapilir/yedekleme-ve-geri-yukleme/) — bu işlemlerin ait olduğu tarifler
-- [Çalışma alanları ve yalıtım](/tr-TR/kilavuz/kavramlar/calisma-alanlari/) — bir çalışma alanı neden tek bir dosyadır
-- [`cc_server` CLI](/tr-TR/kilavuz/referans/cc-server-cli/) — bu yolların içinde bulunduğu veri dizini
-- [Rota haritası](/tr-TR/kilavuz/referans/rota-haritasi/) — arayüzün yaşadığı yer
-- [Mimari](/tr-TR/kilavuz/kavramlar/mimari/) — yolların izlediği istemci/sunucu bölünmesi
+- [Yedekleme ve geri yükleme](/tr-TR/kilavuz/nasil-yapilir/yedekleme-ve-geri-yukleme/): bu işlemlerin ait olduğu görevler
+- [Çalışma alanları ve yalıtım](/tr-TR/kilavuz/kavramlar/calisma-alanlari/): bir çalışma alanı neden tek bir dosyadır
+- [`cc_server` CLI](/tr-TR/kilavuz/referans/cc-server-cli/): bu yolların içinde bulunduğu veri dizini

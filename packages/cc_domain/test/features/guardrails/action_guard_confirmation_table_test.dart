@@ -66,6 +66,10 @@ void main() {
     ActionClass.workspaceMutation: ConfirmationSeverity.warning,
     ActionClass.enclosureControl: ConfirmationSeverity.warning,
     ActionClass.hostExecution: ConfirmationSeverity.warning,
+    ActionClass.controlPlaneWrite: ConfirmationSeverity.warning,
+    ActionClass.controlPlaneDelete: ConfirmationSeverity.destructive,
+    ActionClass.automationChange: ConfirmationSeverity.warning,
+    ActionClass.runStart: ConfirmationSeverity.warning,
   };
 
   const kind = <ActionClass, ConfirmationKind>{
@@ -83,6 +87,10 @@ void main() {
     ActionClass.workspaceMutation: ConfirmationKind.command,
     ActionClass.enclosureControl: ConfirmationKind.command,
     ActionClass.hostExecution: ConfirmationKind.command,
+    ActionClass.controlPlaneWrite: ConfirmationKind.command,
+    ActionClass.controlPlaneDelete: ConfirmationKind.command,
+    ActionClass.automationChange: ConfirmationKind.command,
+    ActionClass.runStart: ConfirmationKind.command,
   };
 
   test('the tables name every action class', () {
@@ -108,10 +116,93 @@ void main() {
         ]),
         confirmationPort: approver,
       );
-      await guard.check(workspaceId: 'ws', classes: {cls});
+      // A class that changes Control Center itself is asked of the person
+      // the run acts for, so the check names one.
+      await guard.check(
+        workspaceId: 'ws',
+        classes: {cls},
+        onBehalfOfUserId: 'alice',
+      );
       final prompt = approver.requests.single;
+      expect(
+        prompt.answeredByActingPersonOrAdmin,
+        ActionClass.controlPlane.contains(cls),
+      );
       expect(prompt.severity, severity[cls]);
       expect(prompt.kind, kind[cls]);
     });
   }
+
+  test(
+    'a class that changes Control Center is refused with nobody to ask',
+    () async {
+      for (final cls in ActionClass.controlPlane) {
+        final approver = _Approver();
+        final guard = ActionGuardService(
+          repository: _Rules(const []),
+          confirmationPort: approver,
+        );
+        final verdict = await guard.check(workspaceId: 'ws', classes: {cls});
+        expect(verdict.allowed, isFalse, reason: cls.wire);
+        expect(verdict.source, kRequesterRequiredSource);
+        expect(approver.requests, isEmpty, reason: cls.wire);
+      }
+    },
+  );
+
+  test('nothing allows a class a person answers every time', () async {
+    for (final cls in ActionClass.personAnswersEveryTime) {
+      final approver = _Approver();
+      final guard = ActionGuardService(
+        repository: _Rules([
+          ActionPolicyRule(
+            id: 'r1',
+            workspaceId: 'ws',
+            scopeType: ActionScopeType.workspace,
+            scopeId: '',
+            actionClass: cls,
+            decision: ActionDecision.allow,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ]),
+        confirmationPort: approver,
+      );
+      await guard.check(
+        workspaceId: 'ws',
+        classes: {cls},
+        onBehalfOfUserId: 'alice',
+      );
+      expect(approver.requests, hasLength(1), reason: cls.wire);
+      expect(approver.requests.single.actingUserId, 'alice');
+    }
+  });
+
+  test('an allow rule lets a change or a run start through unasked', () async {
+    for (final cls in [ActionClass.controlPlaneWrite, ActionClass.runStart]) {
+      final approver = _Approver();
+      final guard = ActionGuardService(
+        repository: _Rules([
+          ActionPolicyRule(
+            id: 'r1',
+            workspaceId: 'ws',
+            scopeType: ActionScopeType.workspace,
+            scopeId: '',
+            actionClass: cls,
+            decision: ActionDecision.allow,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ]),
+        confirmationPort: approver,
+      );
+      final verdict = await guard.check(
+        workspaceId: 'ws',
+        classes: {cls},
+        onBehalfOfUserId: 'alice',
+      );
+      expect(verdict.allowed, isTrue, reason: cls.wire);
+      expect(approver.requests, isEmpty, reason: cls.wire);
+    }
+  });
 }

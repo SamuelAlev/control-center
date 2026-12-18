@@ -2,7 +2,7 @@
 title: Csapat bejelentkeztetése SSO-val
 description: Kapcsolja össze az Okta (SAML) szolgáltatást a Control Center szerverével, és vigyen végig egy bejelentkezést az elejétől a végéig.
 slug: hu-HU/kezikonyv/oktatoanyagok/sso
-sourceHash: c2f12a9e11571d40cdfad8797038e018a994f922
+sourceHash: 3f70434479bf7da79cca953cfe45922d41f9b717
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
@@ -17,20 +17,11 @@ Az oktatóanyag végére a következőkkel rendelkezik majd:
 - egy munkaterület-tagsági szabályzat, amelyet Ön választott meg
   szándékosan.
 
-Szüksége lesz egy szerverre, amelyet Ön igazgat (a **szervertulajdonos** — a
-telepítés üzemeltetője), valamint egy IdP-alkalmazásra, amelyet be tud
-állítani. Szánjon rá 20 percet.
+Szükséges, hogy Ön legyen a **szerver tulajdonosa**, és legyen egy Okta-alkalmazása, amelyet be tud állítani. Szánjon rá 20 percet.
 
 ## 1. Nyissa meg az egyszeri bejelentkezés beállításait
 
-Jelentkezzen be a Control Centerbe, majd nyissa meg a
-**Beállítások → Szerver → Egyszeri bejelentkezés** oldalt. A képernyő a
-**SAML** és az **OpenID Connect** között vált, és van rajta egy
-**Felhasználó-provisioning (SCIM)** kártya is. Maradjon a SAML-nál.
-
-Az ezen a képernyőn látható beállítások a teljes szerverre érvényesek:
-egyetlen IdP hitelesíti az összes munkaterület felhasználóit, ezért csak a
-szervertulajdonos szerkesztheti őket.
+Jelentkezzen be a Control Centerbe, majd nyissa meg a **Beállítások → Szerver → Egyszeri bejelentkezés** oldalt. Maradjon a **SAML** fülön.
 
 ## 2. Illessze be az IdP metaadatait
 
@@ -39,16 +30,7 @@ metaadat XML-t (vagy töltse le, és illessze be a fájl tartalmát). A Control
 Centerben illessze be az **IdP-metaadat XML** mezőbe, majd nyomja meg a
 **Kapcsolat tesztelése** gombot.
 
-A felugró értesítés az IdP bejelentkezési végpontját közli — ami azt
-bizonyítja, hogy a metaadat feldolgozása sikerült, a tanúsítvány beolvasható,
-és a szerver képes bejelentkezési kérést építeni rá (a teszt a böngészős
-körfordulón kívül mindent lefed). Ha meghiúsul, az XML nem volt teljes
-`EntityDescriptor` (az Okta SAML fülén ezt „Metadata URL” néven találja;
-nyissa meg az URL-t, és másolja le, amit kiszolgál). Ugyanez a gomb az
-**OpenID Connect** esetében helyette a kibocsátó felfedezési dokumentumát
-ellenőrzi. Ha a lejáróban lévő tanúsítványt is el szeretné kapni, és látni
-szeretné, hogy az IdP egyáltalán felismeri-e a Control Centert, használja a
-[6. lépés ellenőrzőjét](#6-ellenőrzés-erről-az-oldalról).
+Az értesítés jelzi az IdP bejelentkezési végpontját. Ha hibát jelez, az XML nem volt teljes `EntityDescriptor`: nyissa meg az Okta „Metadata URL” elemét, és másolja ki, amit szolgáltat.
 
 ## 3. Regisztrálja a Control Centert az IdP-nél
 
@@ -58,72 +40,23 @@ oldalt konfigurálja (vagy olvassa fel a két értéket, amit kérdez):
 - **ACS URL**: `https://<your-server>/saml/acs`
 - **Entity ID**: `https://<your-server>/saml`
 
-Az URL-ek abból az originből származnak, amelyet a felhasználók böngészője
-elér. Ha a szerver alagút vagy fordított proxy mögött fut, ügyeljen rá, hogy
-az origin stabil legyen
-(Beállítások → Szerver → Kapcsolat és állapot → Szerver megosztása mutatja a nyilvános URL-t) — vagy rögzítse az
-entity ID-t kifejezetten az **SP entity ID** mezőben.
-
-:::note[NAT mögött?]
-A SAML-bejelentkezéshez **nem** kell nyilvános IP-cím vagy domain: az IdP
-soha nem kapcsolódik a szerveréhez — a körfordulót a felhasználó böngészője
-viszi, így a localhost, a LAN, a VPN, a Tailscale vagy egy alagút is működik.
-Két dolgot érdemes szem előtt tartani:
-
-- a böngésző által használt originnek **egyeznie kell** az IdP-nél
-  regisztrált ACS URL-lel / entity ID-vel (rögzítse az entity ID-t, ha a
-  felhasználók több origon keresztül érik el a szervert),
-- **a SCIM-provisionálás a kivétel** — az IdP közvetlenül hívja a szerverét,
-  ezért alagútra vagy nyilvános URL-re van szüksége
-  ([felhasználók provisionálása SCIM-mel](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-scim)).
-  :::
+Az URL-ek abból a címből származnak, amelyet a felhasználók böngészői elérnek. Ha az emberek a szervert több címen is elérik, töltse ki az **SP entity ID** mezőt, hogy az érték rögzített maradjon.
 
 ## 4. Válassza ki, mit engedélyez egy bejelentkezés
 
-Két szabályzat dönti el, mit tesz az első bejelentkezés:
+Egyetlen csapat esetén hagyja bekapcsolva a **Felhasználók hozzáadása minden munkaterülethez az első bejelentkezéskor** lehetőséget. Kapcsolja ki, ha több csapat vagy ügyfél használja a szervert: ilyenkor minden újonnan érkezőnek munkaterület-meghívóra van szüksége. Hagyja bekapcsolva az **Ismeretlen felhasználók provisionálása az első bejelentkezéskor** lehetőséget.
 
-- **Felhasználók hozzáadása minden munkaterülethez az első bejelentkezéskor** —
-  hagyja bekapcsolva egyetlen csapatot kiszolgáló telepítésnél, ahol az SSO
-  a bizalmat jelenti. Kapcsolja ki, ha több csapat vagy ügyfél osztozik a
-  szerveren: ilyenkor minden új belépőnek kifejezett munkaterület-meghívóra
-  van szüksége, ami a biztonságosabb alapértelmezés.
-- **Ismeretlen felhasználók provisionálása az első bejelentkezéskor** —
-  alapértelmezés szerint be van kapcsolva; kapcsolja ki, ha el szeretné
-  utasítani mindazokat, akiknek még nincs fiókjuk.
-
-Ha az embereknek már van fiókjuk ezen a szerveren, erősítsék meg e-mail-címüket, mielőtt bárki SSO-val bejelentkezne: nyissa meg a **Beállítások → Szerver → Emberek** oldalt, és minden olyan sornál, amelyet **E-mail nincs megerősítve** jelöl, használja az **E-mail megerősítése** gombot. Egy bejelentkezés csak akkor párosul e-mail alapján a meglévő fiókhoz, ha ez a cím meg van erősítve (vagy SSO vagy SCIM állította be). Az a cím, amelyet valaki a saját profiljában vagy egy meghívóban adott meg, senkihez sem párosul, ezért e lépés nélkül második fiókot kapnak, vagy visszautasítják őket, ha az ismeretlen felhasználók provisionálása ki van kapcsolva. Lásd: [Hogyan párosulnak a bejelentkezések a meglévő fiókokhoz](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-oidc/#hogyan-párosulnak-a-bejelentkezések-a-meglévő-fiókokhoz).
-
-Opcionálisan leképezhet egy csoportneveket hordozó attribútumot (az Okta
-esetében ez általában a `groups`), és a leképezéssel csoportokat fordíthat
-szerepekre — például `{"platform-leads": "admin"}`. Az SSO soha nem adhatja
-meg a tulajdonos szerepet.
+Ha az embereknek már van fiókjuk ezen a szerveren, nyissa meg a **Beállítások → Szerver → Emberek** oldalt, és minden olyan sornál, amelyet **E-mail nincs megerősítve** jelöl, használja az **E-mail megerősítése** műveletet. Különben az első SSO-bejelentkezés második fiókot hoz létre ([miért](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-oidc/#hogyan-párosulnak-a-bejelentkezések-a-meglévő-fiókokhoz)).
 
 ## 5. Kapcsolja be, és vigyen végig egy bejelentkezést
 
-Kapcsolja be az **SAML használata a bejelentkezéshez** lehetőséget, nyomja meg
-a **Kapcsolat mentése** gombot, majd nyisson egy privát böngészőablakot a
-`https://<your-server>/saml/login` címen. Jelentkezzen be az Oktánál, és
-visszakerül a webes kliensre — bejelentkezve, a fiókja létrejött, a tagsága
-pedig a választott szabályzat szerint megadva.
+Kapcsolja be a **SAML használata a bejelentkezéshez** lehetőséget, nyomja meg a **Kapcsolat mentése** gombot, majd nyisson egy privát böngészőablakot a `https://<your-server>/saml/login` címen. Jelentkezzen be az Oktánál, és visszakerül a webes kliensre, bejelentkezve; a fiókja létrejött, a tagsága pedig a választott szabályzat szerint került megadásra.
 
-Ugyanez a belépési pont jelenik meg a webes csatlakozási képernyőn
-(**Bejelentkezés ezzel: SAML**), amint beírja a szerver címét — az űrlap
-alkalmazkodik ahhoz, amit a szerver kínál (OpenID Connect esetén a
-**Bejelentkezés ezzel: OpenID Connect** jelenik meg). A gomb **új lapon**
-nyitja meg a bejelentkezést; amikor a körforduló befejeződik, a várakozó lap
-automatikusan átveszi a munkamenetet. Az asztali szerverbeállító képernyő
-ugyanezt teszi: írja be a szerver URL-jét, megjelenik egy **Bejelentkezés
-ezzel: SAML** gomb, amely megnyitja a böngészőt, és az alkalmazás
-bejelentkezik, amikor a körforduló befejeződik.
+A webes kapcsolódási képernyő és az asztali szerverbeállító képernyő most a **Bejelentkezés ezzel: SAML** feliratot mutatja, amikor beírja a szerver címét.
 
 ## 6. Ellenőrzés erről az oldalról
 
-Mielőtt bevezetné az SSO-t, vagy amikor egy bejelentkezés meghiúsul,
-ellenőrizze itt az egyes elemeket. Az ellenőrző teljes egészében a
-böngészőjében fut: beolvassa az ezen a lapon beillesztett metaadatot, és
-ugyanazokat a szabályokat alkalmazza, mint a szerver. Ha megadja a szerver
-címét, azt is megkérdezi a szervertől, hogy be van-e kapcsolva a
-SAML-bejelentkezés.
+Az ellenőrző teljes egészében a böngészőben fut: beolvassa az ezen a lapon beillesztett metaadatot, és ugyanazokat a szabályokat alkalmazza, mint a szerver. Ha megadja a szerver címét, azt is megkérdezi a szervertől, hogy be van-e kapcsolva a SAML-bejelentkezés.
 
 Azokat is elkapja, amelyeket az alkalmazás **Kapcsolat tesztelése** funkciója
 nem lát: a lejárathoz közeli aláíró tanúsítványt, a szigorúan aláírt kéréseket
@@ -132,11 +65,8 @@ felismeri-e a Control Centert.
 
 <SsoCheck kind="saml" />
 
-## Következő lépések
+## Összefoglaló
 
-- Adjon életciklus-vezérlést az IdP-jének is:
-  [felhasználók provisionálása és deprovisionálása SCIM-mel](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-scim).
-- Az IdP-je inkább OpenID Connectet beszél a SAML helyett?
-  [OpenID Connect szolgáltató csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-oidc).
-- Kíváncsi, mit ellenőriz valójában a böngészős körforduló?
-  [Hogyan működik az egyszeri bejelentkezés](/hu-HU/kezikonyv/fogalmak/egyszeri-bejelentkezes).
+Csatlakoztatta az Oktát SAML-en keresztül, kiválasztotta, mit biztosítson az első bejelentkezés, végrehajtott egy olyan bejelentkezést, amely fiókot hozott létre, és ezen az oldalon ellenőrizte a kapcsolatot.
+
+**Következő:** [felhasználók kiépítése és megszüntetése SCIM-mel](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-scim/).

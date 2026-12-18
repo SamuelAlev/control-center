@@ -2,18 +2,10 @@
 title: Delegujte práci agentům
 description: Předáš ticket agentovi v konverzaci a necháš agenty delegovat si podúkoly pod stropem hloubky a detekcí cyklu.
 slug: cs-CZ/prirucka/navody/delegovani-ticketu
-sourceHash: ad9e6a607552fea8b06f386ab610c48ac9abba6f
+sourceHash: df81a87edbd904bebb84a44bd8d2e4cf9e5ceb45
 ---
 
-Tenhle návod popisuje, jak práci předat agentovi, a co se stane, když si ji
-agenti předávají mezi sebou.
-
-:::caution[Přiřazení ticketu agentovi nic neodešle]
-Pro přiřazeného agenta žádný dispečer ticketů není. Přiřazení zapíše
-vlastnictví a nic víc: nevznikne prostor, nezmění se stav a nespustí se agent.
-Výjimka je ticket přiřazený **týmu**, který probudí vedoucího toho týmu. Práce
-pro jmenovitě přiřazeného agenta žije v konverzacích, takže ji začneš tam.
-:::
+Přiřazení ticketu agentovi zapíše vlastnictví, ale nic nespustí. Práce agentů žije v konverzacích, takže tam ji také spustíš.
 
 ## Předej ticket agentovi
 
@@ -26,100 +18,31 @@ pro jmenovitě přiřazeného agenta žije v konverzacích, takže ji začneš t
 
 Agent práci vezme z konverzace. Průběh se do toho prostoru vypisuje živě.
 
-## Co agent dostane
-
-- Tvoji zprávu, včetně zmínky ticketu, kterou jsi přidal.
-- Prostor, ve kterém pracuje a podává zprávu.
-- Izolovaný worktree z repozitářů propojených s pracovním prostorem.
-- **Režim** prostoru, který řídí plochu nástrojů běhu.
-
-Režim je vlastnost prostoru, ne ticketu. Ticket režim nemá. Jeden agent proto
-může být v jednom prostoru v `chat` a v jiném v `plan`. Vybereš ho v
-rozbalovací nabídce režimu v composeru (**Agent**, **Plán** nebo
-**Orchestrace**); `review` nastavují prostory kontroly PR a vybrat nejde.
-Viz [Režimy](/cs-CZ/prirucka/koncepty/rezimy/).
-
-## Vyžaduj strukturovaný výsledek
-
-Výstupní kontrakt se deklaruje na odeslání, ne na ticketu:
-`expected_output_schema` plus `output_contract_mode` (výchozí je strict).
-Agent ho splní voláním `submit_output`, které payload ověří proti schématu a
-nevyhovující odmítne.
-
-Přijatý výstup i každé odmítnutí skončí na **záznamu běhu agenta**. Vlastní
-stav ticketu se tím nemění: nesplněný kontrakt ticket neoznačí jako
-neúspěšný.
-
-## Sleduj postup
-
-- **Prostor** — živá aktivita agenta, hlavní pohled.
-- **Ticket** — jeho stav, tak jak ho nastaví ten, kdo ho posune.
-- **Observabilita → Živé** (`/workspaces/<workspace-id>/observability`) — živá
-  sestava agentů.
-- **Observabilita → Přehledy** — záznam běhu, s nákladem a dobou trvání.
-
-Nástěnka tu není. Holá URL pracovního prostoru přesměruje na doručenou poštu.
+Ticket přiřazený **týmu** je jiný: probudí vedoucího týmu, který práci předá členovi. Viz [Sestavte tým](/cs-CZ/prirucka/navody/sestaveni-tymu-agentu/).
 
 ## Nech agenty delegovat mezi sebou
 
-Agent, který narazí na dílčí problém, deleguje nástrojem MCP `delegate_task`.
-Založí podticket přiřazený jinému agentovi a když předáš `parent_ticket_id`,
-zapíše řetězec, aby ho pojistky viděly.
+Agent, který narazí na dílčí problém, deleguje nástrojem `delegate_task`. Založí podticket přiřazený jinému agentovi; když práce patří pod existující ticket, předá se jako `parent_ticket_id`. Když se podticket dokončí, selže nebo bude zrušen, probudí se delegující agent v konverzaci, ze které delegoval.
 
-Dvě strukturální pojistky běží vždy v kontrolním bodě ticketů, nikdy podle
-pokynu v promptu:
-
-- **Strop hloubky** — řetězec hlubší než 3 skoky se odmítne.
-- **Detekce cyklu** — skok zpět k agentovi, který už v řetězci je, se odmítne.
-
-Když předáš `from_agent_id`, běží další dvě pojistky (produkce porty resolverů
-dodává vždy):
-
-- **Strop autonomie** — účinná úroveň delegáta v prostoru nesmí přesáhnout
-  úroveň toho, kdo deleguje.
-- **Obálka rozpočtu** — delegování se účtuje ze zbývajícího rozpočtu do
-  tvrdého zastavení toho, kdo deleguje, a další rozpočet nevyrobí. Bez
-  politiky, nebo s neomezenou politikou, kontrola projde.
-
-Odmítnutí je hlasité: nástroj vrátí důvod pojistky doslova, takže delegující
-agent vidí přesně proč. Pole `delegatedByAgentId` zapíše, kdo delegoval, a
-složí strom delegování.
-
-:::caution[`delegate_ticket` přeskočí všechny pojistky]
-Starší nástroj `delegate_ticket` je pořád registrovaný a volá `createTicket`
-přímo: žádný strop hloubky, žádná kontrola cyklu, žádný strop autonomie, žádná
-obálka rozpočtu. Používej `delegate_task`.
-:::
-
-Strop hloubky delegování 3 je jiný limit než strop zanoření podagentů ve
-vestavěném harnessu, který je 2. Jeden omezuje tickety mezi agenty, druhý
-omezuje podagenty uvnitř jednoho běhu.
+Server odmítne delegování, které jde hlouběji než 3 agenty, vrací se k agentovi, který už v řetězci je, dává delegátovi víc autonomie, než má delegující, nebo překračuje rozpočet delegujícího. Delegující agent vidí důvod. Viz [Hlídané delegování](/cs-CZ/prirucka/koncepty/tickety/#hlídané-delegování).
 
 ## Dej na jeden ticket víc agentů
 
-Přidej je na ticket jako **spolupracovníky** (role: assignee, collaborator,
-reviewer). To je sestava, záznam toho, kdo je zapojený, a sama o sobě nic
-neuděluje.
+Přidej je na ticket jako **spolupracovníky**. To je seznam toho, kdo je zapojený, a sám o sobě nic neuděluje.
 
 Aby agenti opravdu byli v jedné konverzaci, přidej je jako účastníky ze
 záhlaví prostoru. Pak se tam můžou navzájem zmiňovat přes @. Viz
 [Prostory](/cs-CZ/prirucka/navody/prostory/).
 
-## Automatické zakládání ticketů
+## Automatické rozdělení práce na podtickety
 
-Žádný uzel v paletě pipeline tickety nezakládá, takže pipeline neumí práci
-rozvětvit do přiřazených ticketů.
-
-Cesta, která existuje, je orchestace: schválení návrhu založí projekt a tým,
-zkompiluje DAG podticketů z návrhu do **šablony pipeline** (jeden krok
-`promptAgent` na každý podticket, ne řádek `Ticket` pro každý) a ten běh
-spustí. Viz
-[Spusťte orchestaci](/cs-CZ/prirucka/navody/spusteni-orchestrace/).
+Schválení návrhu orchestrace založí projekt a tým a podtickety návrhu spustí jako pipeline. Viz [Spusťte orchestraci](/cs-CZ/prirucka/navody/spusteni-orchestrace/).
 
 ## Související návody
 
 - [Vytvářejte a spravujte tickety](/cs-CZ/prirucka/navody/sprava-ticketu/)
 - [Chatujte s agentem](/cs-CZ/prirucka/navody/chat-s-agentem/)
+- [Agenti spolupracují](/cs-CZ/prirucka/navody/agenti-spolupracuji/)
 - [Spusťte orchestaci](/cs-CZ/prirucka/navody/spusteni-orchestrace/)
 - [Organizujte práci v projektech](/cs-CZ/prirucka/navody/projekty/)
 - [Životní cyklus ticketu](/cs-CZ/prirucka/referencni-prirucka/zivotni-cyklus-ticketu/)
@@ -128,4 +51,3 @@ spustí. Viz
 
 - [Tickety a delegování](/cs-CZ/prirucka/koncepty/tickety/)
 - [Životní cyklus odeslání agenta](/cs-CZ/prirucka/koncepty/zivotni-cyklus-odeslani/)
-- [Režimy](/cs-CZ/prirucka/koncepty/rezimy/)

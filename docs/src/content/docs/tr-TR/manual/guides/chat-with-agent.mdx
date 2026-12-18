@@ -1,104 +1,50 @@
 ---
 title: Bir ajanla sohbet etme
-description: Bir ajanla alan oluşturun, ona iş gönderin, çalışırken yönlendirin ve durdurun.
+description: Bir alanda bir ajana iş gönderin, çalışırken yönlendirin, yanıtlayın ve durdurun.
 slug: tr-TR/kilavuz/nasil-yapilir/ajanla-sohbet
-sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
+sourceHash: 231e36c7e8a0c7d988ea68ff3c3fd92155517631
 ---
 
-Bu kılavuz, bir alanda bir ajanla nasıl çalışacağınızı gösterir.
-
-## Alan oluşturma
-
-1. Kenar çubuğunda **Alanlar**'a gidin
-2. Alanlar başlığının yanındaki **+** düğmesine tıklayın
-3. Bir **ad** yazın — bu zorunludur. Boş bir ad reddedilir; iletişim kutusu
-   açık kalır
-4. İsteğe bağlı olarak çalışma alanından ajan ekleyin
-5. Çalışma alanında herhangi bir depo varsa bir depo seçici görünür. Tüm
-   depolar seçili olarak başlar; bu alanın çalışma ağacı hazırlayacağı depolara
-   daraltın (tek bir deponun seçimini kaldırmak dâhil)
-6. Onaylayın
-
-Control Center alanı açar ve arka planda seçilen her depo için
-kopyala-üzerine-yaz bir çalışma ağacı hazırlamaya başlar.
+Bunun için en az bir ajanın bulunduğu bir alana ihtiyacınız var. Bir tane oluşturmak için [Alanları kullanma](/tr-TR/kilavuz/nasil-yapilir/alanlar/) bölümüne bakın.
 
 ## İlk mesajı gönderme
 
 Mesajınızı yazı alanına yazın ve Enter'a basın. Ajan gönderilir ve yanıtını
 akıtmaya başlar.
 
-Alan hâlâ hazırlanıyorsa mesajınız kaybolmak yerine beklemeye alınır — yazı
-alanı onu tutar ve çalışma ağaçları hazır olduğunda otomatik olarak gönderir.
+Alan hâlâ hazırlanıyorsa iletiniz yazı alanının üstünde bir kart olarak görünür ve alan hazır olduğunda, başka bir ekrana geçmiş olsanız bile sırayla gönderilir. Başarısız bir gönderim, nedeniyle birlikte kartta kalır.
 
-Ajan çalışırken turunun akışını görürsünüz: akıl yürütme segmentleri, araç
-çağrıları (dosya okumaları, yazmaları, shell komutları) ve yanıt metni — hepsi
-tek bir ajan turu mesajının içinde.
+Uzun bir taslak için genişletme düğmesi ya da `Cmd/Ctrl+Shift+E`, yazma alanına bölmenin büyük kısmını verir. Çok uzun bir yapıştırma metin eki olur; bunun yerine `Cmd/Ctrl+Shift+V` yapıştırmayı satır içine alır.
+
+Diktelemek için mikrofon düğmesine ya da `Cmd/Ctrl+Shift+D` tuşlarına basın, durdurmak için yeniden basın. **Ayarlar → Siz → Ses** içinde **Konuşmak için basılı tut** açıkken, ikisinden birini basılı tutup bırakarak durdurabilirsiniz. Diktelemek için sunucu ana makinesinde bir ses modeli gerekir; bu model **Ayarlar → Sunucu → Ses ve toplantı modelleri** bölümünde kurulur.
 
 ## Çalışan bir ajanı yönlendirme
 
-Bir ajan çalışırken sıradan konuşma metni yeni bir turu kuyruğa **almaz**. Yazı
-alanının üstündeki şeritte kuyruğa alınmış bir yönlendirme kartına dönüşür ve
-bir sonraki tur sınırında canlı çalıştırmaya enjekte edilir. Kısa bildirim
-yoktur — geri bildirim kartın kendisidir.
+Bir ajan çalışırken sıradan konuşma metni yeni bir turu kuyruğa **almaz**. Yazı alanının üstündeki şeritte kuyruğa alınmış bir yönlendirme kartına dönüşür ve bir sonraki tur sınırında canlı çalıştırmaya enjekte edilir.
 
-Başkası adına çalışan bir çalıştırmayı yönlendirmek için alanın depolarına yazma erişimine ihtiyacınız vardır; erişiminiz yoksa ileti reddedilir ve yazı alanında kalır. Bir hedefin incelemesi gibi salt okunur bir çalıştırma çalışırken hiçbir ileti almaz: bittiğinde ileti sıradan bir ileti olarak gönderilir; bir hedefin incelemesinden sonra ise hedefin bir sonraki bölümünü bekler.
+Başkası adına çalışan bir çalıştırmayı yönlendirmek için alanın depolarına yazma erişimine ihtiyacınız vardır; erişiminiz yoksa ileti reddedilir ve yazı alanında kalır.
 
-Bu davranışı değiştiren üç şey vardır:
+Bunlar bu davranışı değiştirir:
 
 - **@ ile anma** içeren bir mesaj her zaman mesaj olarak gönderilir, asla
   yönlendirme olarak değil
 - **Slash komutu** ile başlayan bir mesaj her zaman o komut olarak ele alınır
-- **Ek** içeren bir mesaj her zaman mesaj olarak gönderilir — yönlendirme
-  kuyruğu yalnızca metindir
-- Tüm canlı çalıştırmalar çoktan bitmişse metin doğrudan geçer ve normal bir
-  mesaj olarak gönderilir
 
-:::note[Yönlendirme yerleşik harness gerektirir]
-Çalıştırma sırasında yalnızca yerleşik Control Center harness'ı enjekte eder.
-Claude Code adaptöründe metin yine de bir yönlendirme kartı olarak kuyruğa
-alınır; çalıştırma bittiğinde hâlâ kuyrukta olan her şey normal bir mesaja
-dönüştürülür.
-:::
+Kuyruğa alınmış bir karttaki **Yönlendir**, iletiyi diğerlerinden önce çalıştırmaya gönderir. Bunu alabilecek çalışan bir ajan yoksa düğme bunun yerine yalnızca kartın yazarı için **Durdur ve gönder** yazar: konuşmanın çalıştırmalarını durdurur ve kartı sonraki ileti olarak gönderir.
 
 ## Engellenen bir eylemi onaylama
 
-Bir ajan, korumalarının kapıladığı bir eylemle karşılaştığında — yıkıcı bir
-komut, ayrıcalıklı bir araç — sunucu **çalıştırmayı engeller** ve bağlı her
-istemciye bir onay isteği yayımlar. O konuşma açıksa istek, `ask_user` için
-kullanılan aynı numaralandırılmış seçenek kartı olarak **sohbette**, yazı
-alanının üstünde görünür (reddet, onayla ve isteğe bağlı olarak sekiz saat
-boyunca onayla). Atla seçeneği yoktur: engellenen bir ajan bir karar
-beklemektedir.
+Bir ajan, korumalarının kapıladığı bir eylemle — yıkıcı bir komut, ayrıcalıklı bir araç — karşılaştığında sunucu **çalıştırmayı engeller** ve bağlı her istemciye bir onay isteği yayımlar. O konuşma açıksa istek **sohbette**, yazı alanının üstünde görünür: reddedin, onaylayın ya da bu alanda benzer eylemler için bir daha sorulmamak üzere **8 saatliğine onayla** seçeneğini kullanın.
 
-Uygulamada başka bir yerdeyseniz, kabuktaki her zaman üstte kalan bir panel
-bekleyenleri yine de listeler; böylece alanı aramadan ajanın engelini
-kaldırabilirsiniz. Kaplama, o alanın konuşması ekrana geldiği anda bir isteği
-gizler, böylece aynı istemi asla iki kez yanıtlamazsınız.
-
-Sizin başlattığınız bir çalıştırma bir onay için bir saat bekler; ardından onay reddedilmiş sayılır. Aynı istek gelen kutusunun dikkat şeridinde ve telefon istemcisinde de görünür.
+Sizin başlattığınız bir çalıştırma bir onay için bir saat bekler; ardından onay reddedilmiş sayılır.
 
 Sunucunun başlattığı bir çalıştırma (bir hedefin bölümü, bir zamanlama, başka bir ajanın yanıtı) bunun yerine varsayılan olarak 72 saat bekler; bu süreyi bir çalışma alanı yöneticisi ayarlar. Sonra bir onay reddedilmiş, bir soru yanıtsız sayılır. Bkz. [Kimse yanıtlamadığında](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/#kimse-yanıtlamadığında).
 
 ## Bir ajanın sorusunu yanıtlama
 
-Bir tercihe, eksik bir gereksinime veya gerçek bir çatallanmaya ihtiyaç duyan
-bir ajan **mutlaka** `ask_user` çağırmalıdır. Soruyu sohbet mesajı olarak yazmak
-turu bitirir ve ajana yeniden istem göndermeniz gerekir. Araç konuşmada
-numaralandırılmış bir kart oluşturur — seçenekler, isteğe bağlı serbest metin
-veya her ikisi — ve çalıştırma yanıtınızı bekler.
+Bir ajan bir tercihe, eksik bir gereksinime ya da bir karara ihtiyaç duyduğunda, konuşmada numaralandırılmış bir kartla sorar (seçenekler, isteğe bağlı serbest metin ya da ikisi birden) ve çalıştırma yanıtınızı bekler.
 
-Tek bir seçeneği göndermek için ona dokunun (sondaki sayı, üzerine gelindiğinde
-oka dönüşür). Çoklu seçim ve yazılan yanıtlar **Devam et** kullanır
-(`⌘↵` / `Ctrl↵`). **Atla**, ajana makul bir varsayılan seçmesini ve bir daha
-sormamasını söyler.
-
-Yukarıdaki onay kartından ayrı bir mekanizmadır: onay "bunu yapabilir miyim?",
-soru ise "bunlardan hangisini kastettiniz?" demektir. Sorma, yerleşik harness
-üzerinde salt okunur olanlar da dâhil her modda kullanılabilir (hiçbir şeyi
-değiştirmez) ve kasten bir onay istemine sarılmamıştır — bir iletişim kutusunun
-önüne konan başka bir iletişim kutusu, bağlı bir onaylayıcı yokken kapalı
-başarısız olurdu. Kartı oluşturacak bir konuşması olmayan bir çalıştırma bu
-aracı hiç almaz.
+Çoklu seçim ve yazılan yanıtlar **Devam et** kullanır (`⌘↵` / `Ctrl↵`). **Atla**, ajana makul bir varsayılan seçmesini ve bir daha sormamasını söyler.
 
 ## Bir ajanı durdurma
 
@@ -106,83 +52,40 @@ aracı hiç almaz.
 dönüşür. Yazı alanını temizleyin ve ona basın — bu, o konuşmada çalışan her
 ajanı durdurur.
 
-Alan başlığında durdurma denetimi ve bunun için klavye kısayolu yoktur. Birkaç
-çalıştırma canlıyken yalnızca birini durdurmak için o çalıştırmanın etkinlik
-sekmesini açın — başlığında çalıştırmaya özel bir duraklat/sürdür ve durdur
-bulunur (durdur sizden onay ister). **Gözlemlenebilirlik → Canlı**, çalışma
-alanındaki her çalışan ajanı aynı denetimle listeler.
+Birden fazla çalışma canlıyken yalnızca birini durdurmak için, o çalıştırmanın etkinlik sekmesindeki durdurma düğmesini ya da çalışma alanındaki çalışan her ajanı listeleyen **Gözlemlenebilirlik → Canlı** bölümünü kullanın.
 
-Durdurulan bir çalıştırma durduruldu olarak işaretlenir. Yeniden göndermek için
-yeni bir mesaj gönderin.
+Durdurmak, o ajan için kuyruğa alınmış olanları da tutar: yönlendirme kartlarınız (**Tutulan iletileri gönder** bunları gönderir) ve bekleyen uyandırmalar. Uyandırmalar alan başlığındaki rozette (**1 held**) ve Genel panelinin **Uyandırdığı** bölümünde görünür; orada **Tümünü sürdür** bunları serbest bırakır. Ajanın üzerinde çalıştığı bir hedef, biri onu sürdürene kadar duraklar.
 
-Durdurma, o ajan için kuyruğa alınmış şeyleri de tutar: yönlendirme kartlarınız (**Tutulan iletileri gönder** bunları gönderir) ve bekleyen uyandırmaları (yazma alanının üstündeki şeritte **Sürdür**). Ajanın üzerinde çalıştığı bir hedef, biri onu sürdürene kadar duraklar.
+## Bir ajanın yayımladıklarını okuma
+
+Bir ajan sonucunu bir artifakt olarak yayımlayabilir: metin, tablolar, grafikler, diyagramlar, kod ya da JSON. Konuşmada bir kart olarak görünür; **Sekmede aç** onu tüm bölmeye yayar. Alanın **Artifaktlar** paneli, konuşmanın her artifaktını listeler. Orada ya da sekmesinde, daha önceki bir sürümü **Revizyon** altından seçip **Bu revizyonu geri yükle** ile yeniden geçerli hâle getirebilirsiniz.
+
+## Gönderilmiş bir iletiyi düzenleme
+
+Kendi iletilerinizden birini, üzerine geldiğinizde görünen eylemlerden düzenleyin. Düzenlenmiş metni gönderdiğinizde, iletiyi değiştirmek, sonrasındaki her şeyi gizlemek ve ajanın dosya değişikliklerini o tura geri almak için **Oraya geri al** seçeneğini seçebilirsiniz (bunu geri alabilirsiniz); konuşmayı olduğu gibi bırakmak için ise **Yeni mesaj olarak gönder** seçeneğini kullanabilirsiniz. Eskisini koruyarak başka bir yöne gitmek için bunun yerine dallandırın; bkz. [Bir konuşmayı dallandırma](/tr-TR/kilavuz/nasil-yapilir/konusmayi-dallandirma/).
 
 ## Slash komutlarını kullanma
 
-Komut listesini görmek için yazı alanına `/` yazın. Konuşmanın davranışını
-değiştirenler:
+Komut listesini görmek için yazma alanına `/` yazın: `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/todo` ve daha fazlası; ayrıca `/skill:` altındaki becerileriniz. Her biri için [Slash komutları başvurusuna](/tr-TR/kilavuz/referans/slash-komutlari/) bakın.
 
-| Komut          | Ne yapar                                                                                                                            |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `/plan`        | Konuşmayı plan moduna geçirir. Yalın bir `/plan` yalnızca modu hazırlar; `/plan <request>` modu hazırlar ve geri kalanını mesajınız olarak gönderir |
-| `/goal <text>` | Ajanın biri tarafından doğrulanana kadar üzerinde çalışmaya devam ettiği kalıcı bir hedef başlatır ([Bir hedefi yürütme](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/)) |
-| `/loop <text>` | Ajanı metinle zaman zaman, bir aralıkta ya da kendi hızında uyandırır ([Zamanlamalar ve uyandırmalar](/tr-TR/kilavuz/nasil-yapilir/zamanlamalar-ve-uyandirmalar/)) |
-| `/schedule <when> <text>` | Ajanı daha sonra, bir kez ya da bir cron ile uyandırır |
-| `/refine`      | Konuşmanın işinin, iyileştirme önerebilecek bir incelemesini ister                                                                  |
-| `/compact`     | Eski geçmişi bağlanmış bir özete katlar ve sıkıştırılmış bağlam üzerinde devam eder                                                 |
-| `/todo …`      | Bu konuşmanın kalıcılaştırılmış todo listesini görüntüler ve düzenler                                                               |
+## Bir ajandan Control Center'ı değiştirmesini isteme
 
-Beceriler aynı listede kendi `skill:` ad alanları altında görünür, böylece
-yukarıdaki komutlarla asla çakışmazlar — `plan` veya `compact` adlı bir beceri
-erişilebilir kalır:
+Bir ajan alanlar oluşturabilir, yeniden adlandırabilir, paylaşabilir, arşivleyebilir ya da silebilir; konuşmalar oluşturabilir, yeniden adlandırabilir veya arşivleyebilir ve modlarını ayarlayabilir; diğer ajanların çalıştırmalarını durdurabilir, duraklatabilir ya da sürdürebilir; pipeline'ları yazabilir, etkinleştirebilir, başlatabilir veya silebilir; zamanlamaları oluşturabilir, duraklatabilir veya silebilir. Düz sözlerle sorun; örneğin "api-server deposuyla faturalandırma yeniden düzenlemesi için özel bir alan oluştur".
 
-| Komut                       | Ne çalıştırır                                                       |
-| --------------------------- | ------------------------------------------------------------------- |
-| `/skill:<name>`             | Çalışma alanında kurulu veya ajana bağlı bir beceri                 |
-| `/skill:<repo>:<name>`      | Bu alanda çıkarılan depolardan birinin sunduğu bir beceri           |
+- Ajan sizin adınıza hareket eder: yalnızca uygulamada yapabileceğiniz işleri yapabilir.
+- Varsayılan olarak her değişiklik bir onay kartı gösterir; bunu siz ya da bir çalışma alanı yöneticisi yanıtlar. Bir şeyi silmek ve kendiliğinden çalışan her şey (bir pipeline'ı kaydetmek veya etkinleştirmek, bir tetikleyiciyi kurmak, bir zamanlama oluşturmak) her seferinde sorar ve **8 saatliğine onayla** seçeneği sunmaz.
 
-Depo becerileri, geldikleri deponun rozetini taşır; çünkü tek başına bir ad,
-hangi servisin kurallarını kodladığını söylemez ve iki depo da birer `testing`
-sunabilir. Bir beceriyi bulmak için öneki yazmak zorunda değilsiniz: çıplak
-beceri adını yazmak, ad alanlı girdilerle de eşleşir.
-
-Bir ajan yalnızca o anda çalıştığı deponun becerilerini taşır — bkz.
-[Depoya özel beceriler](/tr-TR/kilavuz/kavramlar/ajan-modeli/#depoya-özel-beceriler).
-Yazı alanı bu şekilde kapsamlanmaz: adını vererek herhangi bir deponun
-becerisini çağırabilirsiniz.
-
-`/compact` ve `/todo` istemci tarafından yakalanır ve hiçbir zaman mesaj olarak
-kalıcılaştırılmaz — transkriptteki bir `/compact` satırı, sonraki sıkıştırmanın
-kesimini bir tur geriye iter. `/plan` metin olarak yolculuk etmek yerine konuşmanın
-depolanan modunu değiştirir. Yani üçü de "ajana gönderdiğiniz bir mesaj"
-değildir; bunları geçmişte görmeyi beklemeyin.
-
-## Önce bir plan isteyin
-
-Karmaşık bir değişiklikten önce konuşmayı `/plan`, yazı alanı araç çubuğundaki mod
-açılır menüsü veya Shift+Tab ile plan moduna geçirin. Ajan ardından salt okunur
-araştırma yapar ve herhangi bir iş başlamadan önce onayladığınız tipli bir plan
-sunar. Bkz. [Plan modunu kullanma](/tr-TR/kilavuz/nasil-yapilir/plan-modu/).
-
-## Ayrılmış bir alan olmadan bir ajana ulaşma
-
-Her ajan için bir alan gerekmez. Herhangi bir alanda:
-
-```
-@alice can you look at the failing tests in src/auth_test.dart?
-```
-
-Anılan ajan alana eklenir ve o alanın bağlamıyla gönderilir. Adların nasıl
-eşleştirildiğini görmek için bkz.
-[Ajanları @ ile anma](/tr-TR/kilavuz/nasil-yapilir/ajanlari-anma/).
+Bu yalnızca sizin adınıza hareket eden bir çalıştırmada çalışır; örneğin sizin başlattığınız ya da kendi zamanlamanızın uyandırdığı bir çalıştırmada. Elle kimsenin başlatmadığı bir pipeline adımı ya da başka bir ajanın uyandırdığı bir çalıştırma hiçbir şeyi değiştirmez. Araç araç bakmak için [Control Center araçları](/tr-TR/kilavuz/referans/mcp-araclari/#control-center-araçları) bölümüne; onay kuralları için [Control Center'ın kendisine ilişkin sınıflar](/tr-TR/kilavuz/kavramlar/korumalar/#control-centerın-kendisiyle-ilgili-sınıflar) bölümüne bakın.
 
 ## İlgili kılavuzlar
 
 - [Alanları kullanma](/tr-TR/kilavuz/nasil-yapilir/alanlar/)
 - [Ajanları @ ile anma](/tr-TR/kilavuz/nasil-yapilir/ajanlari-anma/)
 - [Plan modunu kullanma](/tr-TR/kilavuz/nasil-yapilir/plan-modu/)
+- [Bir konuşmayı dallandırma](/tr-TR/kilavuz/nasil-yapilir/konusmayi-dallandirma/)
 - Slack'ten aynısını yapmak için [Slack entegrasyonunu kurma](/tr-TR/kilavuz/nasil-yapilir/slack-entegrasyonu/)
 
 ## İlgili kavramlar
 
 - [Modlar](/tr-TR/kilavuz/kavramlar/modlar/)
+- [Konuşma geçmişi](/tr-TR/kilavuz/kavramlar/konusma-gecmisi/)

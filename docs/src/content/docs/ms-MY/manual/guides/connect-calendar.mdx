@@ -2,11 +2,10 @@
 title: Sambungkan Google Calendar
 description: Sambungkan Google Calendar ke ruang kerja, urus berbilang akaun dan sambung semula apabila log masuk luput.
 slug: ms-MY/manual-pengguna/panduan-cara/sambungkan-kalendar
-sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
+sourceHash: 47569c6debc3f4a12ce801ec2bc43902178c8850
 ---
 
-Panduan ini menunjukkan cara menyambungkan Google Calendar ke ruang kerja. Sifatnya bagi setiap
-ruang kerja dan setiap ahli: ia menyegerakkan acara anda untuk ruang kerja itu ke Control Center, di mana anda juga boleh menjawab jemputan, menempah, mengalih dan memadamkan acara. Lihat [Kalendar dan penjadualan](/ms-MY/manual-pengguna/konsep/kalendar/) untuk gambaran penuh.
+Kalendar akaun adalah bagi setiap ruang kerja dan setiap ahli: ia menyegerakkan acara anda untuk ruang kerja itu ke Control Center, di mana anda juga boleh menjawab jemputan, menempah, mengalih dan memadamkan acara. Lihat [Kalendar dan penjadualan](/ms-MY/manual-pengguna/konsep/kalendar/) untuk gambaran penuh.
 
 ## Prasyarat
 
@@ -29,58 +28,20 @@ Cara ia selesai bergantung pada pihak yang menjalankan log masuk:
 - **Control Center Connect:** halaman pelayar memaparkan kod 8 aksara. Taip kod itu ke dalam dialog, atau
   biarkan pelayar membuka Control Center melalui pautan `control-center://` dan langkau menaip kod
 
-Acara anda mula disegerakkan serta-merta. Pelayan, bukan peranti anda, yang melengkapkan pertukaran ini
-dan menyimpan kelayakan.
-
-Akaun itu disambungkan **hanya pada ruang kerja aktif**, dan ia milik anda: dua ahli yang menyambungkan
-alamat Google yang sama akan mendapat akaun yang berasingan. Tukar ruang kerja dan anda akan melihat
-kalendar ruang kerja itu sebaliknya.
-
-Aliran sambungan meminta `calendar.events` dan `calendar.calendarlist.readonly` serta `openid email`, tanpa mengira klien yang menjalankannya. Akaun yang disambungkan sebelum Control Center boleh menulis ke Google hanya mempunyai skop baca sahaja; ia akan meminta anda menyambung semula, dan log masuk baharu memberikan selebihnya.
+Acara anda mula disegerakkan serta-merta, dan setiap dua minit selepas itu. Ulang langkah untuk menambah akaun Google lain; semua akaun digabungkan ke dalam paparan yang sama. Sembunyikan kalendar yang tidak mahu anda lihat daripada bar sisi kalendar.
 
 ## Tempah, alih, jawab dan padam acara
 
 - **Tempah acara:** dalam paparan minggu atau hari, seret grid masa untuk melukis julat (dalam paparan bulan, seret merentasi hari untuk acara sepanjang hari). Kad dibuka di sebelah dengan tajuk, masa, tetamu, pautan Google Meet, lokasi, huraian dan kalendar tempat anda menempah. **Simpan** menempahnya pada Google dan membuka acara itu. Butang **+** pada pengepala kalendar membuka kad yang sama untuk sukuan jam kosong seterusnya. Tekan Esc untuk membatalkannya
-- **Alih acara:** seret acara ke masa atau hari lain, atau seret tepi bawahnya untuk menukar masa tamat. Acara itu muncul pada masa baharu selepas Google menerimanya; jika Google menolak, ia kembali ke tempat asal. Hanya acara anda sendiri dan acara yang anda anjurkan boleh dialih; jemputan kekal di tempat penganjurnya meletakkannya
+- **Alih acara:** seret ke masa atau hari lain, atau seret tepi bawahnya untuk menukar masa tamatnya. Jika Google menolak, ia kembali ke tempat asal. Anda boleh mengalih acara anda sendiri dan acara yang anda anjurkan; jemputan kekal di tempat penganjurnya meletakkannya
 - **Jawab jemputan:** buka acara dan pilih **Ya**, **Mungkin** atau **Tidak**
-- **Padam acara:** buka dan klik ikon tong sampah. Pengesahan menunjukkan siapa yang terjejas: tetamu dimaklumkan bahawa acara yang anda anjurkan dibatalkan, manakala memadam jemputan hanya mengeluarkannya daripada kalendar anda. Memadam satu kejadian acara berulang tidak memadam baki siri itu
+- **Padam acara:** buka dan klik ikon tong sampah. Pengesahan menunjukkan siapa yang terjejas: tetamu dimaklumkan bahawa acara yang anda anjurkan dibatalkan, manakala memadam jemputan hanya mengeluarkannya daripada kalendar anda sahaja
 
-Tetamu menerima jemputan, kemas kini atau pembatalan e-mel Google sendiri. Mengalih satu kejadian acara berulang tidak memadam baki siri itu. Anda hanya boleh menempah pada kalendar yang akaun anda dibenarkan tulis, dan hanya dengan akaun anda sendiri: kalendar yang disambungkan milik ahli lain tidak sekali-kali ditawarkan.
-
-## Bagaimana penyegerakan berfungsi
-
-**Pelayan** yang memiliki jadual itu: ia menyapu akaun bersambung setiap ruang kerja setiap dua minit dan
-menulis acara itu ke dalam pangkalan data ruang kerja. Klien tidak pernah bercakap dengan Google — klien
-membaca apa yang ditulis oleh pelayan.
-
-Sapuan itu bersifat inkremental. Lintasan pertama bagi setiap kalendar mengambil tetingkap bergolek (90 hari
-ke belakang, 90 hari ke hadapan) dan menangkap token segerak Google; lintasan seterusnya membentangkan token
-itu dan hanya menerima apa yang berubah, dan itulah yang menjadikan irama dua minit ini berpatutan. Tetingkap
-itu ditambat semula dengan penyegerakan penuh setiap 24 jam dan setiap kali Google membatalkan token itu.
-
-Hanya tetingkap itu yang disimpan. Sekali sehari pelayan mengeluarkan acara di
-luar tetingkap itu, kecuali acara yang dipautkan kepada mesyuarat yang
-dirakam. Apabila anda membuka bulan di luar tetingkap, pelayan mengambilnya
-daripada Google untuk akaun anda sendiri, jadi bulan yang lebih awal dan yang
-lebih lewat masih dipaparkan; cuma ia mengambil sedikit masa untuk muncul.
-
-Kelayakan hidup di sisi pelayan dalam `secrets.json` di bawah direktori data pelayan, ditulis untuk pemilik
-sahaja (`0600`) — bukan dalam keychain OS dan tidak pernah pada peranti klien. Log masuk melalui Connect hanya
-menyimpan kelayakan bermeterai yang Connect boleh buka untuk pelayan ini sahaja; access token-nya hanya kekal
-dalam memori pelayan.
-
-## Sambungkan berbilang akaun
-
-Satu ruang kerja boleh menyambungkan beberapa akaun Google (contohnya kerja dan peribadi). Ulangi langkah
-sambungan untuk setiap satu; acara mereka digabungkan ke dalam paparan bulan / minggu / agenda yang sama.
-Setiap akaun menyegerak dan menyegar secara berasingan dan setiap satu boleh diputuskan sendiri.
+Memindahkan atau memadam satu kejadian acara berulang meninggalkan baki siri itu. Tetamu menerima e-mel Google sendiri.
 
 ## Sambung semula akaun yang luput
 
-Jika Google membatalkan log masuk sesuatu akaun secara kekal (sesi yang ditarik balik atau lama luput),
-penyegerakan berhenti dan Control Center memaparkan banner **Sambung semula** pada kalendar, serta
-pemberitahuan desktop. Klik **Sambung semula** dan daftar masuk semula; banner itu hilang pada penyegerakan
-berjaya yang seterusnya.
+Jika Google membatalkan log masuk sesuatu akaun secara kekal (sesi yang ditarik balik atau lama luput), penyegerakan berhenti dan Control Center memaparkan banner **Sambung semula** pada kalendar, serta pemberitahuan **Kalendar terputus**. Klik **Sambung semula** dan daftar masuk semula; banner itu hilang pada penyegerakan berjaya yang seterusnya.
 
 Banner yang sama juga muncul apabila pelayan ini tidak lagi dapat menggunakan log masuk itu: pemilik pelayan
 bertukar kepada pelayan Connect yang lain atau memutar kunci Connect, klien Google milik pelayan berubah, atau
@@ -93,38 +54,35 @@ Ini memadamkan acara yang disegerakkannya dan membersihkan kelayakan tersimpanny
 
 ## Bawa klien Google anda sendiri
 
-Jalankan klien Google sendiri hanya apabila anda memilih **Gunakan aplikasi saya sendiri**. Klien pelayan hanya terpakai dalam kes itu: dengan Connect Control Center atau Connect tersuai, Connect menjalankan setiap lorong, termasuk Google, dan klien pelayan kekal disimpan tetapi tidak digunakan. Untuk menjadikan skrin persetujuan menamakan projek anda sambil pelayan menggunakan Connect, letakkan ruang kerja itu pada apl sendiri dan berikan klien sendirinya ([di bawah](#berikan-satu-ruang-kerja-klien-google-sendiri)); ini terpakai walau apa pun mod pelayan.
+Klien pelayan sendiri hanya terpakai apabila pemilik pelayan memilih **Gunakan aplikasi saya sendiri**. Dengan Connect, Connect menjalankan log masuk Google dan klien pelayan kekal disimpan tetapi tidak digunakan. Untuk menjadikan skrin persetujuan menamakan projek anda sendiri sambil pelayan menggunakan Connect, berikan satu ruang kerja klien sendiri ([di bawah](#berikan-satu-ruang-kerja-klien-google-sendiri)).
 
 1. Dalam [Google Cloud Console](https://console.cloud.google.com/apis/credentials), dayakan **Google Calendar API** dan konfigurasikan **skrin persetujuan OAuth**, sambil menambah skop `calendar.events`, `calendar.calendarlist.readonly`, `openid` dan `email`. Selagi apl belum disahkan, tambah diri anda sebagai **pengguna ujian**
 2. Cipta **ID klien OAuth** dengan jenis aplikasi **Web application**.
 3. Tambah URI ubah hala yang dibenarkan `<server origin>/oauth/google/callback`. **Tetapan → Pelayan → Daftar masuk tunggal → Apl penyedia → Google** memaparkan URL tepat di bawah **Callback URLs**; salin persis seperti ia.
 4. Tampal **Client id** dan **Client secret** ke dalam blok Google yang sama, atau letakkannya dalam fail `.env` pelayan sebagai `GOOGLE_OAUTH_CLIENT_ID` dan `GOOGLE_OAUTH_CLIENT_SECRET`.
 
-Pelayan enggan bermula apabila `GOOGLE_OAUTH_CLIENT_SECRET` dieksport dalam persekitaran prosesnya; simpan
-dalam fail `.env` (dalam Docker, lekapkannya pada `/app/bin/.env`). Secret tidak pernah meninggalkan pelayan:
-tiada respons RPC yang membawanya. Client id tanpa secret ialah persediaan yang belum siap, dan log masuk
-Google ditolak sehingga kedua-duanya ditetapkan.
+Pelayan enggan bermula apabila `GOOGLE_OAUTH_CLIENT_SECRET` dieksport dalam persekitaran prosesnya; simpannya dalam fail `.env` (dalam Docker, lekapkannya pada `/app/bin/.env`). Client id tanpa secret-nya ialah persediaan yang belum siap, dan log masuk Google ditolak sehingga kedua-duanya ditetapkan.
 
 Menukar kepada klien yang berbeza akan mengeluarkan semua orang daripada Google Calendar: log masuk milik
 klien yang menerbitkannya.
 
 ## Berikan satu ruang kerja klien Google sendiri
 
-Ruang kerja boleh menyambungkan Google Calendar melalui klien sendiri dan bukannya klien pelayan. Hanya pentadbir atau pemilik ruang kerja boleh menyediakannya.
+Hanya pentadbir atau pemilik ruang kerja boleh menyediakannya.
 
 1. Cipta klien Google **Web application** seperti langkah 1 dan 2 di atas
 2. Buka **Tetapan → Ruang kerja → Integrasi**. Pada kad **Control Center Connect**, pilih **Gunakan aplikasi saya sendiri** dan klik **Terapkan**
 3. Di bawah Kalendar, kad **Apl Google Calendar** muncul. Tambahkan URI ubah hala yang dipaparkannya di bawah **URL panggil balik** ke klien, betul-betul seperti yang tertera
 4. Tampal **ID klien** dan **Rahsia klien**
 
-Akaun kalendar yang disambungkan dalam ruang kerja ini melalui klien itu, tanpa mengira cara pelayan mendaftar masuk orang. Ia tidak sekali-kali jatuh kembali kepada klien pelayan atau Connect: sehingga kedua-dua medan diisi, Google Calendar dimatikan dalam ruang kerja ini dan kad itu menyatakan apa yang tiada. Rahsia tidak sekali-kali meninggalkan pelayan.
+Akaun kalendar yang disambungkan dalam ruang kerja ini kemudiannya melalui klien itu, tanpa mengira cara pelayan mendaftar masuk orang. Sehingga kedua-dua medan ditetapkan, Google Calendar dimatikan dalam ruang kerja ini dan kad itu menyatakan apa yang tiada.
 
-**Gunakan aplikasi saya sendiri** meliputi setiap pembekal sekaligus: GitHub, Linear dan carian GIF juga hanya berjalan pada apl ruang kerja itu. Menukar apl log masuk ruang kerja, atau menukar ID klien ruang kerja, menandakan setiap akaun Google dalam ruang kerja ini untuk disambung semula. Medan yang disimpan kekal apabila ruang kerja kembali kepada pilihan lain, tetapi hanya digunakan di bawah **Gunakan aplikasi saya sendiri**. Ruang kerja lain pada pelayan tidak terjejas.
+**Gunakan aplikasi saya sendiri** meliputi setiap pembekal sekaligus: GitHub, Linear dan carian GIF juga hanya berjalan pada apl ruang kerja itu. Menukar apl log masuk ruang kerja, atau menukar ID klien ruang kerja, menandakan setiap akaun Google dalam ruang kerja itu untuk disambung semula. Ruang kerja lain pada pelayan tidak terjejas.
 
 ## Penyelesaian masalah
 
 | Gejala | Punca kemungkinan |
-| --- | --- |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | **Sambung Google Calendar** memaklumkan log masuk belum disediakan | Pelayan tiada klien Google sendiri mahupun Connect. Pemilik pelayan memilih salah satu dalam **Tetapan → Pelayan → Daftar masuk tunggal** |
 | Google memaparkan `redirect_uri_mismatch` | Ubah hala yang didaftarkan pada klien tidak sepadan tepat dengan nilai **Callback URLs**, atau URL awam pelayan telah berubah |
 | `invalid_client` daripada Google | Id dan secret daripada dua klien yang berbeza, atau klien itu telah dipadamkan |

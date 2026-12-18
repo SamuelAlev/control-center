@@ -2,12 +2,10 @@
 title: cc_server CLI
 description: A headless szerver minden kapcsolója, környezeti változója, alparancsa és adatkönyvtár-útvonala.
 slug: hu-HU/kezikonyv/referencia/cc-server-cli
-sourceHash: ee71514a1721599da299a81b5702bc7cdb372330
+sourceHash: 3dc6f24d4878d50543aa20e3952ed9ca091ebe55
 ---
 
-Minden folyamatszintű beállítás megadható parancssori kapcsolóként vagy környezeti
-változóként; ilyenkor a kapcsoló nyer, aztán a környezet, végül az alapértelmezett érték. A
-szolgáltatói hitelesítő adatok kivételt képeznek — lásd: [Szolgáltatói alkalmazások és Connect](#szolgáltatói-alkalmazások-és-connect).
+Minden folyamatszintű beállítás parancssori kapcsolóval vagy környezeti változóval adható meg; a kapcsoló nyer, aztán a környezet, majd a `.env` fájl, végül az alapértelmezett érték. A szolgáltatói hitelesítő adatok kivételt képeznek — lásd: [Szolgáltatói alkalmazások és Connect](#szolgáltatói-alkalmazások-és-connect).
 
 :::caution[Az ismeretlen kapcsolókat csendben figyelmen kívül hagyja]
 Az argumentumelemző kézzel írt, és mindent kihagy, amit nem ismer fel, ezért egy elírás (`--tls-key-file`, `--bindany`) nem ad hibát — a szerver egyszerűen az alapértelmezéssel indul el. Ha úgy tűnik, hogy egy kapcsolónak nincs hatása, ellenőrizze az indítási napló sorait. A [kódmód-kapcsoló](#kódmód) más: ha olyan értéket kap, amelyet nem fogad el, a szerver nem indul el.
@@ -15,8 +13,8 @@ Az argumentumelemző kézzel írt, és mindent kihagy, amit nem ismer fel, ezér
 
 ## Alapvető
 
-| Kapcsoló       | Környezeti változó     | Alapértelmezés                                    | Jelentés                                                                                                        |
-| --------------- | ---------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Kapcsoló                 | Környezeti változó              | Alapértelmezés                        | Jelentés                                                                                                                     |
+| --------------- | ---------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | `--data-dir`    | `CC_SERVER_DATA_DIR`   | az operációs rendszer felhasználónkénti alkalmazásadat-könyvtára (lásd alább) | Adatbázisok, titkok, modellek és gyorsítótárazott média                                                         |
 | `--port`        | `CC_SERVER_PORT`       | `9030`                                            | TCP-port (`0` = ideiglenes)                                                                                     |
 | `--bind`        | `CC_SERVER_BIND`       | `loopback`                                        | `loopback`, vagy `any`/`all`/`0.0.0.0` minden interfészhez (TLS-t vagy `--insecure`-t igényel)                  |
@@ -26,8 +24,8 @@ Az argumentumelemző kézzel írt, és mindent kihagy, amit nem ismer fel, ezér
 
 ## Elérhetőség és TLS
 
-| Kapcsoló            | Környezeti változó          | Alapértelmezés                 | Jelentés                                                                                                                                                     |
-| ------------------- | --------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Kapcsoló                 | Környezeti változó              | Alapértelmezés                        | Jelentés                                                                                                                     |
+| ------------------- | --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `--tls-cert`        | `CC_SERVER_TLS_CERT`        | nincs beállítva                | PEM-tanúsítványlánc. A kulccsal együtt beállítva a folyamaton belül `wss://`-t szolgál ki                                                                    |
 | `--tls-key`         | `CC_SERVER_TLS_KEY`         | nincs beállítva                | A tanúsítványhoz tartozó PEM privát kulcs                                                                                                                    |
 | `--insecure`        | `CC_SERVER_INSECURE`        | kikapcsolva                    | Engedélyezi a titkosítás nélküli, nem loopback kötést. Csak megbízható hálózaton, TLS-t lezáró proxy mögött; TLS beállítása esetén figyelmen kívül marad      |
@@ -99,7 +97,7 @@ döntés egyszer születik meg, és a szerver újraindításáig érvényes. Há
 van, mindegyik megjelenik az indítási kitettségi sorban:
 
 | `sandbox=`    | Mikor                                    | Kinek az ügynökfuttatásai indulnak el                                                                                                                                 |
-| ------------- | ---------------------------------------- | -------------------------------------------------------------------------------- |
+| ------------- | --------------------------------------- | -------------------------------------------------------------------------------- |
 | `native`      | Van háttérrendszer, és a `--sandbox` értéke `on` | Mindenkiéi, becsomagolva                                                                                                                 |
 | `off`         | `--sandbox off`                          | Mindenkiéi, homokozó nélkül ezen a gazdagépen                                                                                              |
 | `unavailable` | `--sandbox on`, és nincs háttérrendszer (Windows, vagy Linux `bwrap` és `socat` nélkül) | Csak azoké, amelyekért a szerver tulajdonosa felel, homokozó nélkül. A többieket visszautasítjuk: „Ezen a szerveren nincs homokozó, ezért itt csak a tulajdonosa futtathat ügynököket.” |
@@ -109,35 +107,19 @@ rögzített szerver-tulajdonos, `unavailable` gazdagépen egyetlen futtatás sem
 Linuxon és WSL2-n, ha a bubblewrap telepítve van, a natív indítás jelenleg minden
 futtatásra hibával zár; lásd: [Homokozó-háttérrendszerek](/hu-HU/kezikonyv/referencia/homokozo-hatterrendszerek/#linux-bubblewrap).
 
-A `--sandbox off` a szerver tulajdonosának döntése mindenki számára, aki a szervert
-használja: ilyenkor minden tag ügynöke homokozó nélkül fut ezen a gépen. Akkor
-használja, ha a homokozóprofil hibásan viselkedik egy gazdagépen, vagy ha a tagok
-háttérrendszer nélküli gazdagépen szeretnének ügynököket futtatni. Nem igényel
-újraépítést, és a szerver a folyamat teljes élettartama alatt figyelmeztetést naplóz,
-így az állapot soha nem marad csendben.
+A `--sandbox off` minden tag ügynökét korlátozás nélkül futtatja ezen a gépen. Ezt olyan gépen használja, amelyen a homokozóprofil hibásan viselkedik, vagy ha a tagok olyan gépen szeretnének ügynököket futtatni, amelyen nincs háttérrendszer. A szerver figyelmeztetést naplóz, amíg így fut.
 
 ### `--tool-deferral`
 
-A beépített harnessfuttatások az eszközdefiníciók egy kis közvetlen készletét küldik el, a többihez pedig egy csak neveket tartalmazó indexet; ezek a sémáikat az első használatkor töltik be, vagy egy `repl` szkriptből hívják őket. Így az állandóan látható készlet abban a tartományban marad, ahol a modellek megbízhatóan választanak eszközt. A tesztek által épített regiszteren mérve a beépített ügynök szokásos csevegőeszközei 14 definíciót tesznek ki: nagyjából 16,5 KB `repl`-lel (ebből nagyjából 4 KB a `repl`-é, amelynek definíciója legfeljebb 4 096 bájt lehet), és nagyjából 13 KB olyan szerveren, amely nem tud szkripteket futtatni. A halasztott eszközök végig név szerint hívhatók maradnak, a `search_tools` pedig szándék alapján megtalálja őket. Lásd: [Eszközkontextus és promptgyorsítótár](/hu-HU/kezikonyv/fogalmak/eszkozkontextus/).
+A beépített harness-futtatások eszközdefiníciók egy kis közvetlen készletét küldik el, a többi eszközhöz pedig csak nevüket tartalmazó indexet. Ezek sémáit az első használatkor töltik be, vagy egy `repl` szkriptből hívják őket. A halasztott eszközök végig név szerint hívhatók maradnak, a `search_tools` pedig szándék alapján megtalálja őket. Lásd: [Eszközkontextus és promptgyorsítótár](/hu-HU/kezikonyv/fogalmak/eszkozkontextus/).
 
-A `--tool-deferral off` minden beengedett eszköz definícióját előre elküldi, kivéve, hogy a `repl`-es futtatás továbbra is szkriptből hívja azokat az eszközöket, amelyeket a szkript hívhat. Ez a vészkapcsoló arra a modellre, amely rosszul kezeli a kétszintű felületet — egy kapcsoló, nem pedig újraépítés. Csak a beépített harnessre hat; az MCP `tools/list`, amelyet a külső kliensek látnak, a teljes katalógus, kivéve egy olyan ügynökfuttatásnál, amely olyan szerveren fut, ahol a [kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/) szkriptek futtathatók.
+A `--tool-deferral off` minden beengedett eszköz definícióját előre elküldi, azzal a kivétellel, hogy a `repl`-es futtatás továbbra is szkriptből hívja azokat az eszközöket, amelyeket egy szkript hívhat. Olyan modellhez használja, amely rosszul kezeli a kétszintű felületet. Csak a beépített harnessre hat.
 
 ### `--credential-gate`
 
-Egy futás, amelynek szolgáltatói hitelesítő adata hiányzik vagy elfogyott, **parkol**,
-nem pedig meghiúsul: az üzemeltető kap egy felszólítást a javítására, és a futás
-folytatódik, ha megteszi. Az alapértelmezett határidő 900 másodperc (15 perc), 0–3600
-közé szorítva.
+Az a futás, amelynek szolgáltatói hitelesítő adata hiányzik vagy elfogyott, **várakozásba kerül**, nem pedig meghiúsul: az üzemeltető kap egy felszólítást a javítására, és a futás folytatódik, ha megteszi. Az alapértelmezett határidő 900 másodperc (15 perc), 0–3600 közé szorítva. Ha lejár, a futás azzal az üzenettel hiúsul meg, amellyel egyébként is meghiúsult volna.
 
-A határidő szándékosan sokkal hosszabb, mint a jóváhagyási kérésé: egy jóváhagyás olyan
-döntés, amelyet valaki másodpercek alatt meghoz, míg egy hitelesítő adat kijavítása
-terminál megnyitását, bejelentkezést és visszatérést jelent. A felső korlát az, ami
-megakadályozza, hogy egy felügyelet nélküli futás — egy pipeline-lépés, egy
-cron-eseményindító, egy webhook — olyasvalakire várjon, aki alszik. Amikor lejár, a futás
-ugyanazzal az üzenettel hiúsul meg, amellyel egyébként is meghiúsult volna.
-
-A `--credential-gate=0` a vészkapcsoló: semmi sem parkol soha, és egy hibás hitelesítő
-adat pontosan úgy zárja le a kört, ahogy a kapu létezése előtt tette.
+A `--credential-gate=0` kikapcsolja a parkolást: rossz hitelesítő adat esetén a kör azonnal véget ér.
 
 ### Kódmód
 
@@ -152,37 +134,34 @@ cc_server: code_mode=unavailable (<reason>) — runs on this host get no repl to
 
 Az `unavailable` azt jelenti, hogy a program nem tudja lezárni magát ezen a gépen, például egy olyan konténerben, amelynek biztonsági profilja megtagadja valamelyik lépését, vagy ha a program nem kiadási build. A szerver normálisan fut, egyetlen futtatás sem kap `repl`-t, a munkaterület kódmód-beállítási oldala pedig megmutatja az okot.
 
-A szerver futás közben is folyamatosan ellenőriz. Ha a program a szkripttől független okból nem tud elindulni, a szerver percenként legfeljebb egyszer újra lefuttatja az önellenőrzést. Ha az meghiúsul, a szerver kiírja az `unavailable` sort az okával, és nem futtat szkripteket: az addig induló futtatások nem kapnak `repl`-t, a már meglévő futtatás pedig közvetlenül hívja az eszközeit ([Amikor a szkriptek nem futtathatók](/hu-HU/kezikonyv/fogalmak/kodmod/#amikor-a-szkriptek-nem-futtathatók)). Percenként legfeljebb egyszer továbbra is ellenőriz, és amikor az önellenőrzés ismét sikeres, kiírja az `available` sort, és újra futtat szkripteket. Csak az indításkor meghiúsult önellenőrzés igényel újraindítást. A munkaterület beállításaiban megjelenő ok ki van szedve a gépen lévő útvonalakból; a naplósor teljes egészében tartalmazza.
+Ha a program később olyan okból nem indul el, amely nem a szkripthez kötődik, a szerver legfeljebb percenként egyszer újrafuttatja az önellenőrzést, és az eredmény változásakor kiírja az `unavailable` vagy az `available` sort; addig a futások nem kapnak `repl`-t ([Mikor nem futhatnak a szkriptek](/hu-HU/kezikonyv/fogalmak/kodmod/#amikor-a-szkriptek-nem-futtathatók)). Csak az indításkor meghiúsult önellenőrzéshez kell újraindítás.
 
-A két kódmód-kapcsoló korlátozza, mit használhatnak a szkriptek. A `--code-mode-max-processes` az egyszerre futó szkriptek számát korlátozza az összes munkaterületen (alapértelmezés: a processzormagok számának kétszerese, legfeljebb 16; elfogadott értékek: 1–64). Ha a korlát 2 vagy annál nagyobb, egy munkaterület legfeljebb a korlát mínusz annak egynegyedét használhatja, így egyetlen munkaterület sem foglalhatja el az összes helyet, és a várakozó szkriptek munkaterületek között sorban kapnak helyet. Egy személy jóváhagyására vagy válaszára váró szkript átadja a helyét egy másik szkriptnek, és addig nem indít el eszközhívást, amíg választ nem kap; az ilyen várakozó szkriptekből legfeljebb a korlát négyszeresét tartják meg, ezek legfeljebb háromnegyede ugyanabból a munkaterületből származhat, és mindegyik a saját feldolgozási időkorlátján belül még számolhat. A `--code-mode-max-heap-mb` az egyes szkriptek által használható legnagyobb memória.
+A `--code-mode-max-processes` az egyszerre futó szkriptek számát korlátozza az összes munkaterületen (alapértelmezés: a processzormagok számának kétszerese, legfeljebb 16; elfogadott értékek: 1–64). Ha a korlát 2 vagy annál nagyobb, egy munkaterület legfeljebb a korlát mínusz annak egynegyedét használhatja. Egy személy jóváhagyására vagy válaszára váró szkript átadja a helyét egy másik szkriptnek; az ilyen várakozó szkriptekből legfeljebb a korlát négyszeresét tartják meg. A `--code-mode-max-heap-mb` az egyes szkriptek által használható legnagyobb memória.
 
 Ha ezek a kapcsolók nem fogadnak el egy értéket (tartományon kívüli szám vagy nem szám), a szerver indításkor leáll (kilépési kód: `78`), és egy üzenetet ír ki, amely megnevezi az elfogadott értékeket. Soha nem értelmezik alapértelmezettként.
 
 ## Alparancsok
 
-| Parancs                                       | Mit tesz                                                                                            |
+| Parancs                         | Mit tesz                                                                                                         |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `cc_server`                                   | Addig futtatja a szervert, amíg `SIGINT`/`SIGTERM` nem érkezik                                       |
 | `cc_server pair`                              | Provisionál egy eszközt, és kiírja annak azonosítóját és párosítási kulcsát. Biztonságos olyan adatkönyvtárral szemben, amelyet egy szerver már kiszolgál — a futó szerver újraindítás nélkül felveszi az eszközt |
 | `cc_server connect <command>`                 | Megmutatja vagy módosítja, melyik Control Center Connectet használja ez a szerver, elindítása nélkül |
 | `cc_server update`                            | Ellenőrzi, letölti és hitelesíti az újabb önálló kiadást                                            |
-| `cc_server --version`                         | Kiírja a build verzióját és a git SHA-t — ugyanazt az azonosságot, amelyet a `/healthz` és az RPC-kézfogás hirdet |
+| `cc_server --version`, `-v`                   | Kiírja a build verzióját és a git SHA-t — ugyanazt az azonosságot, amelyet a `/healthz` és az RPC-kézfogás hirdet |
+| `cc_server --help`, `-h`                      | Kiírja a használatot |
+| `cc_server agent-run`                         | Belső: az ügyfél, amelyet egy ügynökfutás shimjei a futás homokozóján belül indítanak. Nem közvetlen használatra |
 
 ### `pair`
 
 | Kapcsoló       | Alapértelmezés                                            | Jelentés                                                                                                                                                             |
 | -------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--device`     | `web-client`                                              | Az eszköz azonosítója. A platform ebből következtethető, így a `--device desktop` egy asztali sort hoz létre, a `--device ios`/`android` pedig egy telefonosat; minden más webként kezelődik |
+| `--device`     | `web-client`                                              | Az eszköz azonosítója. A platform ebből következtethető: a `desktop` vagy `desktop-…` asztali sort hoz létre, az `ios`, `ios-…`, `iphone…`, `android` vagy `android-…` telefonsort; minden más webként kezelődik |
 | `--label`      | a platform neve és e gép hosztneve                        | Az eszközlistában megjelenő név                                                                                                                                      |
 | `--host`       | `localhost`, vagy `<this-host>` bármely interfészre kötve | A kiírt URL-be ágyazandó hoszt. Állítsa arra a LAN IP-re vagy alagúthosztra, amelyet egy kliens valóban hívni fog                                                       |
 | `--client-url` | nincs beállítva                                           | A hosztolt **webes** kliens originje. Beolvasható deep linket és terminál-QR-kódot ad hozzá                                                                          |
 
-A `pair` elfogadja az alapvető `--data-dir`, `--port` és `--bind` kapcsolókat is: ezek
-választják ki az írandó adatkönyvtárat, és alakítják a kiírt szerver-URL-t (`ws`
-loopbacken, `wss` `--bind any` esetén). Ha ugyanarra a `--device` értékre újra lefuttatja
-a `pair` parancsot, az lecseréli annak kulcsát, és eldobja az eszköz élő munkameneteit. Az
-itt kiállított hitelesítő adatnak **nincs lejárata**, ellentétben az alkalmazáson belüli
-párosítás által beállított 30 nappal.
+A `pair` elfogadja az alapvető `--data-dir`, `--port` és `--bind` kapcsolókat is: ezek választják ki az írandó adatkönyvtárat, és alakítják a kiírt szerver-URL-t (`ws` loopbacken, `wss` `--bind any` esetén). Az eszköz a szerver tulajdonosáé; üres adatkönyvtárban a `pair` rögzíti a tulajdonost. Ha ugyanarra a `--device` értékre újra lefuttatja a `pair` parancsot, az lecseréli annak kulcsát. Az itt kiállított hitelesítő adat 30 nap múlva lejár, az alkalmazáson belüli párosításhoz hasonlóan.
 
 :::caution[A `--client-url` QR-kód nem a telefon QR-kódja]
 A `pair --client-url` a **webes** kliens csatlakozási űrlapját tölti ki (szerver-URL,
@@ -193,10 +172,7 @@ kapcsolatleírójával és egy lejárattal. A kettő nem felcserélhető — lá
 
 ### `connect`
 
-Ugyanazokat a beállításokat olvassa és írja az adatkönyvtárból, mint a **Control
-Center Connect** kártya a **Beállítások → Szerver → Egyszeri bejelentkezés**
-helyen. Egy futó szerver 10 percen belül vagy újraindításkor veszi fel a
-változást.
+Ugyanazokat a beállításokat olvassa és írja az adatkönyvtárból, mint a **Control Center Connect** kártya a **Beállítások → Szerver → Egyszeri bejelentkezés** helyen. A futó szerver a Connect következő használatakor veszi fel a változást.
 
 | Parancs                         | Mit tesz                                                                                                         |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -220,26 +196,37 @@ A parancs azonnal megtagadja — hibaszöveg helyett magyarázattal — azokat a
 telepítéseket, amelyek nem a sajátjai:
 
 | Környezet                          | Felismerés módja                            | Mit mond                                                     |
-| ---------------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
+| ----------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
 | Az asztali alkalmazás beágyazott szervere | `CC_EMBEDDED=1` vagy `CC_BOOTSTRAP_DEVICE_ID` | Inkább az alkalmazást frissítse — a telepítő a teljes fát lecseréli |
 | Egy `dart run` forrás-munkapéldány | a szkript útvonala `.dart`-ra végződik      | Frissítse gittel                                            |
 | Docker                             | konténerjelzők                              | Húzzon le egy újabb image-et                                |
 
-## Folyamat életciklusa
+## Egyéb környezeti változók
 
-A `cc_server` addig fut, amíg `SIGINT` / `SIGTERM` nem érkezik. Ezt egyetlen extra
-környezeti változó szabályozza, amelyet nem Ön, hanem az asztali alkalmazás állít be:
+Ezeknek nincs kapcsolójuk. Az első öt a `.env` fájlból is származhat; a többinek a folyamat környezetében kell lennie.
 
 | Változó                 | Hatás                                                                                                                                      |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CC_EXIT_WITH_PARENT=1` | A szerver akkor lép ki, amikor a szülőfolyamata is kilép; ezt a szülő azt jelezve érzékeli, hogy lezárja a stdin-cső írási végét. Az asztali alkalmazás azért állítja be, hogy egy összeomlott app soha ne hagyjon maga után árva szervert, amely fogva tartja az adatkönyvtárat |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CC_SERVER_MANAGED_POLICY` | Egy JSON-fájl elérési útja, amely [kezelt műveletszabályzási szabályokat](/hu-HU/kezikonyv/fogalmak/korlatok/#a-felügyelt-szint) tartalmaz, és amelyeket egyetlen munkaterület sem enyhíthet |
+| `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` | A Jira-webhely és a fiók, amelyet a jegyszinkronizálás használ |
+| `CLICKUP_API_TOKEN`        | A ClickUp személyes token, amelyet a jegyszinkronizálás használ |
+| `DO_NOT_TRACK`             | Az üres, a `0` és a `false` értéktől eltérő bármely érték leállítja a szerver saját [használati elemzését](/hu-HU/kezikonyv/referencia/hasznalati-statisztikak/) akkor is, ha a szerverszintű kapcsoló be van kapcsolva. Az ügyfelek továbbra is követik a kapcsolót |
+| `CC_ANALYTICS_DEBUG=1`     | Lehetővé teszi, hogy a hibakereső és profilozó buildek tesztelés céljából használati elemzést küldjenek |
+| `DART_VM_OPTIONS`          | Állítsa `--new_gen_semi_max_size=8` értékre a kézzel vagy szolgáltatásegységből indított szerverhez; körülbelül 25 MB üresjárati memóriát takarít meg. Az asztali alkalmazás és a konténerkép beállítja |
+| `CC_EXIT_WITH_PARENT=1`    | A szerver kilép, amikor a szülőfolyamata lezárja a stdin-csövének írási végét. Az asztali alkalmazás ezt állítja be, hogy egy összeomlott app soha ne hagyjon maga után árva szervert; ezt csak akkor állítsa be maga, ha a `cc_server`-t gyermekfolyamatként felügyeli |
+| `CC_NATIVE_LIB_DIR`        | Ahol a natív könyvtárakat keresi, a csomag helyett |
+| `CC_MEDIA_TOOLS_DIR`       | Ahol a csomagolt médiaeszközöket keresi, a `bin/media/` helyett |
+| `CC_CODEMODE_RUNNER`       | A kódmód-futtató elérési útja, a `bin/codemode/` helyett |
 
-Csak akkor állítsa be saját maga, ha gyermekfolyamatként felügyeli a `cc_server`-t, és
-ugyanezt a garanciát szeretné.
+## Kilépési kódok
 
-A `DO_NOT_TRACK=1` (bármely érték, ami nem üres, `0` vagy `false`) leállítja a szerver saját
-[használati statisztikáit](/hu-HU/kezikonyv/referencia/hasznalati-statisztikak/) akkor is, ha a szerverszintű kapcsoló
-be van kapcsolva. A kliensek továbbra is a kapcsolót követik.
+| Kód | Jelentés |
+| ---- | ---------------------------------------------------------------------------------------------------------- |
+| `0`  | Tiszta leállás, vagy sikeres parancs |
+| `1`  | A port már foglalt (másik `cc_server`, gyakran az asztali alkalmazás saját példánya), a `connect` elutasított egy értéket, vagy az `update` nem történt meg |
+| `64` | Ismeretlen `connect` parancs |
+| `70` | Bármely más hiba, mielőtt a szerver készen állt, vagy sikertelen parancs |
+| `78` | Elutasítva: a szerver által nem elfogadott érték, hiányzó natív könyvtár, exportált szolgáltatói titok, használhatatlan `CC_CONNECT_URL` vagy adatkönyvtár |
 
 ## Az adatkönyvtár felépítése
 
@@ -253,15 +240,26 @@ A szerver az adatkönyvtárat csak a saját fiókja számára tartja hozzáférh
 | Útvonal                           | Tartalom                                                                        |
 | --------------------------------- | ------------------------------------------------------------------------------- |
 | `global.db`                       | A munkaterület-nyilvántartás, a felhasználók, a párosított eszközök, a hírfolyam és a flottasor |
+| `server_identity.json`            | A szerver identitáskulcsa, amely mögött az ügyfelek által rögzített ujjlenyomat áll. Ha elvész, minden ügyfélnek újra párosítania kell |
 | `<workspaceId>/workspace.db`      | Munkaterületenként egy adatbázis — ügynökök, terek, jegyek, memória   |
 | `<workspaceId>/code_index.db` | Az adott munkaterület kódgráfja. Hiány esetén újraépül, soha nem mentik |
+| `<workspaceId>/cache.db`          | Eldobható gyorsítótárak az adott munkaterülethez. Soha nem készül róluk biztonsági mentés |
+| `<workspaceId>/blobs/`            | Feltöltött fájlok és képek |
 | `pre_upgrade/`, `<workspaceId>/pre_upgrade/` | Egy adatbázis két legfrissebb másolata abból az időből, mielőtt egy frissítés megváltoztatta a formátumát |
 | `<workspaceId>/chat_credentials/` | Csevegőbot-tokenek egyszerű JSON-ként, hogy a munkaterülettel együtt mozogjanak  |
 | `secrets.json`                    | Párosítási kulcsok, a Connect telepítési kulcsa, szolgáltatói alkalmazások, az emberek bejelentkezései (lepecsételve, ha a Connecten keresztül jöttek létre), webhook-titkok, SSO (`0600`) |
 | `backups/<timestamp>/`            | Egy telepítési pillanatkép — `manifest.json`, `global.db` és minden munkaterület egy másolata |
+| `backups/workspace-backups/<workspaceId>/<timestamp>/` | Egy-egy munkaterület biztonsági mentései |
 | `backups/exports/`                | Egyetlen munkaterület exportjai, `<workspaceId>-<timestamp>.db`                  |
 | `backups/transfer/`               | Átmeneti terület a mentések letöltéséhez és feltöltéséhez; az azt író útvonal takarítja |
 | `models/`                         | Eszközön futó beágyazási, diarizációs és beszédmodellek                          |
+| `models_dev/`                     | Gyorsítótárazott modellárak és kontextusablakok |
+| `logs/`                           | A forgó szerver-naplófájl |
+| `claude-accounts/`                | A Claude Code bejelentkezések, könyvtáranként egy |
+| `code-server/<workspaceId>/`      | A beágyazott kódszerkesztő állapota |
+| `_agent_hooks/<workspaceId>/<agent>/` | A szerver tulajdonosa által kézzel írt ügynök-shell hookok. Lásd: [Ügynökkonfiguráció](/hu-HU/kezikonyv/referencia/ugynokkonfiguracio/#shell-hookok) |
+| `wip_rescues/`                    | Commitolatlan munka, amelyet egy beszélgetés munkafájának eltávolítása előtt rögzítettek |
+| `media_cache/`, `font_cache/`, `filter_lists/` | Gyorsítótárak, amelyeket a szerver hiány esetén újra letölt |
 | `codemode/` | A kódmód-futtató fejlesztői példánya, amelyet a `scripts/natives/build_codemode.sh` telepít; a kiadási csomagok a `bin/codemode/` mappában tartalmazzák |
 | `meetings/<meetingId>/`           | Megőrzött megbeszélés-hanganyag                                                  |
 | `rigs/images/`                    | Importált állomáslemezképek (a QEMU asztali felülete)                            |

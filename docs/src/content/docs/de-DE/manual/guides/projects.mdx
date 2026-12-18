@@ -2,96 +2,50 @@
 title: Arbeit mit Projekten organisieren
 description: Fasse Tickets über die Seitenleiste zu Projekten zusammen, verfolge den Fortschritt und archiviere ein Projekt, wenn die Arbeit fertig ist.
 slug: de-DE/handbuch/anleitungen/projekte
-sourceHash: 394b9c3be7489ad1a8ad1dd2d5d1156952e7e7d0
+sourceHash: 126dec989df9b961be7f4f9fe3112b75c1e707ec
 ---
 
-Ein Projekt ist eine an den Arbeitsbereich gebundene Gruppierung von Tickets
-auf ein gemeinsames Ziel hin. Projekte gibt es nur in Control Center — sie
-werden nie mit einem externen Anbieter wie Linear synchronisiert.
+Ein Projekt ist eine arbeitsbereichsbezogene Gruppierung von Tickets auf ein gemeinsames Ziel. Projekte gibt es nur in Control Center. Sie werden nie mit einem externen Anbieter wie Linear synchronisiert.
 
-## Ein Projekt anlegen
+## Ein Projekt erstellen
 
-1. Klappe die Gruppe **Tickets** in der Seitenleiste des Arbeitsbereichs auf.
-   Sie listet **Alle Tickets**, je eine Zeile pro nicht archiviertem Projekt
-   und danach **Neues Projekt**.
+1. Klappe die Gruppe **Tickets** in der Seitenleiste des Arbeitsbereichs auf. Sie listet **Alle Tickets**, eine Zeile pro nicht archiviertem Projekt, und dann **Neues Projekt** auf.
 2. Klicke auf **Neues Projekt**.
-3. Trag **Projektname** ein, optional eine **Beschreibung**, und wähle eine
-   **Farbe**.
+3. Fülle **Projektname**, optional **Beschreibung** aus und wähle eine **Farbe**.
 4. Drücke **Projekt erstellen**.
 
-Die Übersicht des neuen Projekts öffnet sich, und das Projekt erscheint als
-Zeile unter **Tickets**.
+Du landest in der Übersicht des neuen Projekts, und das Projekt erscheint als Zeile der Seitenleiste unter **Tickets**.
 
 ## Tickets einem Projekt hinzufügen
 
-Projekt ist ein Feld am einzelnen Ticket. Du setzt es an einer von zwei
-Stellen:
+Projekt ist ein Feld für ein einzelnes Ticket, das an einer von zwei Stellen gesetzt wird:
 
-- Öffne das Ticket und setze **Projekt** in der Leiste **Eigenschaften**.
-- Öffne mit Rechtsklick auf das Ticket in der Liste das Untermenü **Projekt**.
+- Öffne das Ticket und setze **Projekt** in seiner Eigenschaftsleiste.
+- Klicke mit der rechten Maustaste auf das Ticket in der Liste und nutze das Untermenü **Projekt**.
 
-Die Auswahl in der Leiste **Eigenschaften** bietet auch **Neues Projekt**,
-damit du ein Ticket einem Projekt zuordnen kannst, das du gerade anlegst.
-**Kein Projekt** leert das Feld.
+Die Auswahl in der Eigenschaftsleiste bietet außerdem **Neues Projekt** an, damit du ein Ticket in einem Projekt ablegen kannst, das du gerade erst anlegst. **Kein Projekt** leert das Feld.
 
-Ein Ticket gehört höchstens einem Projekt.
+Ein Ticket gehört zu höchstens einem Projekt. Die Leiste für mehrere ausgewählte Tickets hat keine Projektaktion, also lege sie einzeln ab.
 
-:::note[Projekt ist keine Sammelaktion]
-Die schwebende Leiste, die bei der Auswahl mehrerer Tickets erscheint, deckt
-Status, Priorität, Zugewiesen an, Labels und Löschen ab. Einen Projekt-Chip
-hat sie nicht, also ordnest du viele Tickets einzeln zu.
-:::
+Du kannst auch vom Projekt aus starten: **Neues Ticket** in der Übersicht des Projekts legt ein Ticket an und legt es dort ab.
 
-Du kannst auch vom Projekt aus starten: **Neues Ticket** in der
-Projektübersicht legt ein Ticket an und ordnet es dort zu.
+## Den Fortschritt eines Projekts lesen
 
-## Den Projektfortschritt lesen
+Öffne ein Projekt über seine Zeile in der Seitenleiste oder rufe `/workspaces/<workspace-id>/projects/<project-id>` auf.
 
-Öffne ein Projekt über seine Zeile in der Seitenleiste, oder geh zu
-`/workspaces/<workspace-id>/projects/<project-id>`.
+Die Übersicht zeigt einen Fortschrittsbalken „erledigt von gesamt“ und die Tickets des Projekts, gruppiert nach Status. Für Aufschlüsselungen nach Bearbeiter oder Priorität filterst du stattdessen die Hauptliste der Tickets.
 
-Die Übersicht zeigt das Symbol und den Namen des Projekts, ein Status-Badge,
-die Beschreibung und einen Fortschrittsbalken, der zeigt, wie viele von allen
-Tickets erledigt sind. Darunter sind die Tickets des Projekts nach Status
-gruppiert.
+## Den Status eines Projekts ändern
 
-Mehr fasst die Übersicht nicht zusammen: keine Aufschlüsselung nach
-Zugewiesenen und keine Verteilung der Prioritäten. Dafür filterst du die
-Ticketliste.
+Nutze das Menü **⋯** im Kopf des Projekts, um **Als abgeschlossen markieren** / **Als aktiv markieren**, **Archivieren** / **Wiederherstellen**, **Projekt bearbeiten** oder **Projekt löschen** zu wählen. Beim Löschen eines Projekts bleiben seine Tickets erhalten, werden aber aus dem Projekt herausgenommen.
 
-## Den Projektstatus ändern
+Archivieren blendet das Projekt in der Seitenleistenliste und in den Ticket-Auswahlen aus. Das ist umkehrbar, denn **Wiederherstellen** setzt das Projekt wieder auf aktiv. Im archivierten Zustand ist das Projekt aber nur über seine URL erreichbar.
 
-Projekte haben drei Zustände:
+## Für dich angelegte Projekte
 
-| Status            | Bedeutung                   |
-| ----------------- | --------------------------- |
-| **Aktiv**         | Die Arbeit läuft            |
-| **Abgeschlossen** | Die ganze Arbeit ist fertig |
-| **Archiviert**    | Nur zur Nachschau           |
+Eine genehmigte Orchestrierung legt ein Projekt an und legt das übergeordnete Ticket darunter ab. Die dabei erzeugten Arbeitseinheiten sind Pipeline-Schritte, keine Tickets, daher erscheinen sie nicht auf dem Projektboard. Siehe [Eine Orchestrierung ausführen](/de-DE/handbuch/anleitungen/orchestrierung-ausfuehren/).
 
-Nutze das Menü **⋯** in der Kopfzeile des Projekts. Es bietet **Projekt
-bearbeiten**, **Als abgeschlossen markieren** / **Als aktiv markieren**,
-**Archivieren** / **Wiederherstellen** und **Projekt löschen**.
-
-Archivieren blendet das Projekt aus der Liste in der Seitenleiste und aus den
-Auswahlen am Ticket aus. Das lässt sich rückgängig machen —
-**Wiederherstellen** setzt das Projekt wieder auf **Aktiv** —, solange es
-archiviert ist, erreichst du es aber nur über die URL.
-
-## Projekte, die für dich entstehen
-
-Gibst du eine Orchestrierung frei, entsteht ein Projekt, und das übergeordnete
-Ticket wird darunter eingeordnet, zusammen mit allem, was du von Hand
-zugeordnet hast. Erzeugte Arbeitseinheiten sind Pipeline-Schritte, keine
-Ticketzeilen, deshalb erscheinen sie nicht auf dem Projektboard. Das ist der
-einzige automatische Weg: Kein Pipeline-Knoten legt Tickets an, also kann
-eine Pipeline ein Projekt nicht füllen. Siehe
-[Eine Orchestrierung ausführen](/de-DE/handbuch/anleitungen/orchestrierung-ausfuehren/).
-
-:::note[Projekte sind eine Bedienoberfläche]
-Projekte legst, listest, aktualisierst und löschst du in der App. Agenten
-haben keine Projekt-Werkzeuge.
-:::
+Agenten haben keine Projekt-Tools. Projekte verwaltet man in der App.
 
 ## Verwandte Anleitungen
 

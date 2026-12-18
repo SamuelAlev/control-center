@@ -2,7 +2,7 @@
 title: Giới thiệu
 description: Control Center là buồng lái cho phát triển phần mềm đa agent.
 slug: vi-VN/so-tay
-sourceHash: 23a8e4fad783961ca840345b87b52d56fa793945
+sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
 ---
 
 import { LinkButton, LinkCard } from '@astrojs/starlight/components';
@@ -16,33 +16,22 @@ Control Center cho bạn quyền chỉ huy cả một đội máy agent lập tr
 
 ## Bạn có thể làm gì
 
-- **Nhắn tin cho agent**: space là cách chính để điều khiển đội máy. @-mention một agent và nó được điều phối vào worktree copy-on-write riêng, nên nhiều agent có thể lập trình và rà soát song song mà không đụng đến bản checkout của bạn
+- **Nhắn tin cho agent**: space là cách chính để điều khiển đội máy. @-mention một agent và nó làm việc trên bản sao riêng của các kho mã của bạn, nên nhiều agent có thể lập trình và rà soát song song mà không đụng đến bản checkout của bạn
 - **Điều phối những yêu cầu lớn**: giao cho bộ điều phối một mục tiêu, phê duyệt một lần kế hoạch toàn đội mà nó đề xuất và một [quy trình](/vi-VN/so-tay/khai-niem/quy-trinh/) đã tạo sẽ chạy kế hoạch đó
 - **Rà soát và merge PR** bằng trình xem diff tích hợp, bình luận nội tuyến và đánh giá hỗ trợ AI
-- **Giao cho agent những cỗ máy dùng một lần**: một [rig](/vi-VN/so-tay/huong-dan-thuc-hanh/su-dung-rigs/) là một VM dùng một lần — trình duyệt, desktop, điện thoại hay terminal khép kín — do agent điều khiển trong khi bạn xem trực tiếp và có thể tiếp quản; các máy chủ dev bên trong được chuyển tiếp tới `localhost`, trình duyệt của agent và `https://myapp.test`
+- **Giao cho agent những cỗ máy dùng một lần**: một [rig](/vi-VN/so-tay/huong-dan-thuc-hanh/su-dung-rigs/) là một VM dùng một lần (trình duyệt, desktop, điện thoại hay terminal khép kín) do agent điều khiển trong khi bạn xem trực tiếp và có thể tiếp quản.
 - **Tự động hóa luồng việc** bằng các quy trình dựa trên DAG, được kích hoạt bởi sự kiện hoặc lịch
 - **Quản lý tri thức** bằng bộ nhớ, dữ kiện và chính sách theo phạm vi không gian làm việc
 - **Theo dõi công việc** bằng phiếu, dự án và ủy thác không phụ thuộc nhà cung cấp
-- **Ghi lại cuộc họp** bằng cách thu ngay trên thiết bị, phiên âm và phân tách người nói, rồi tóm tắt thành ghi chú, việc cần làm và quyết định
+- **Ghi lại cuộc họp** bằng cách thu, phiên âm và phân tách người nói trên chính các máy của bạn, rồi tóm tắt thành ghi chú, việc cần làm và quyết định
 - **Nhìn bao quát ngày của bạn** với đồng bộ Google Calendar, RSVP, nhắc nhở cuộc họp cùng ghi và liên kết
-- **Theo dõi đội máy từ điện thoại**: ghép nối thiết bị với máy chủ rồi đọc tin nhắn, trả lời và phân loại phiếu. Điện thoại chọn đường đi tốt nhất mà nó tiếp cận được — loopback, LAN, tailnet hoặc TLS — và dự phòng sang relay khi cần. Cả kết nối trực tiếp lẫn qua relay đều dùng mã hóa đầu-cuối; relay chỉ chuyển tiếp lưu lượng mà nó không thể giải mã
+- **Thao tác từ điện thoại**: [ghép nối điện thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/) với máy chủ của bạn để trả lời phê duyệt, theo dõi và điều hướng cuộc trò chuyện, phân loại phiếu và xem xét PR, cùng thông báo khi có việc cần bạn.
 - **Điều khiển agent từ Slack**: nối một không gian làm việc với ứng dụng chat rồi nhắc đến bot, trả lời trong một luồng Slack, hoặc tạo phiếu bằng lệnh slash — qua một kết nối hướng ra ngoài, nên không cần endpoint công khai
-- **Tích hợp** với GitHub, Linear, Slack, Google Calendar và hơn 100 công cụ MCP
+- **Tích hợp** với GitHub, GitLab, Bitbucket, Linear, Slack và Google Calendar, và để các agent khác truy cập các công cụ riêng của Control Center qua MCP
 
 ## Bạn không nhất thiết phải cài đặt
 
-Ứng dụng tương tự cũng chạy trong trình duyệt của bạn tại
-[app.usectrl.dev](https://app.usectrl.dev), với đầy đủ tính năng như vậy.
-
-Mọi máy khách — desktop, web và điện thoại — đều chỉ là một lớp hiển thị mỏng trên
-một máy chủ không giao diện, thứ sở hữu dữ liệu của bạn và làm mọi công việc. Ứng dụng
-desktop có thể khởi chạy máy chủ đó thay bạn; một tab trình duyệt thì không, nên ứng
-dụng web kết nối tới máy chủ do bạn chạy. Máy chủ đó có thể nằm trên chính máy của bạn
-(`ws://localhost:9030`, không cần chứng chỉ) hoặc trên một máy chủ từ xa truy cập được
-qua TLS, VPN hoặc đường hầm.
-
-Xem [Cài đặt](/vi-VN/so-tay/cai-dat/#dùng-trong-trình-duyệt-của-bạn) để biết cách dùng trên trình duyệt và
-[Triển khai và máy khách](/vi-VN/so-tay/khai-niem/trien-khai/) để hiểu ba máy khách liên hệ với nhau ra sao.
+Cùng ứng dụng này chạy trong trình duyệt của bạn tại [app.usectrl.dev](https://app.usectrl.dev). Mỗi máy khách chỉ là một trình hiển thị mỏng trên một máy chủ sở hữu dữ liệu của bạn và thực hiện công việc: desktop có thể chạy máy chủ đó cho bạn, còn ứng dụng web kết nối tới một máy chủ mà bạn tự chạy. Xem [Cài đặt](/vi-VN/so-tay/cai-dat/#dùng-trong-trình-duyệt-của-bạn) và [Triển khai và máy khách](/vi-VN/so-tay/khai-niem/trien-khai/).
 
 ## Các bước tiếp theo
 
@@ -52,5 +41,5 @@ Xem [Cài đặt](/vi-VN/so-tay/cai-dat/#dùng-trong-trình-duyệt-của-bạn)
   <LinkCard title="Hướng dẫn" href="/vi-VN/so-tay/huong-dan/" description="Các bài học dài hơn, theo thứ tự, bắt đầu với không gian làm việc đầu tiên của bạn." />
   <LinkCard title="Hướng dẫn thực hành" href="/vi-VN/so-tay/huong-dan-thuc-hanh/" description="Công thức cho từng tác vụ một: thêm kho mã, cấu hình rào chắn hoặc ghép nối điện thoại." />
   <LinkCard title="Khái niệm" href="/vi-VN/so-tay/khai-niem/" description="Vì sao sản phẩm hoạt động theo cách này, bắt đầu với triển khai và máy khách." />
-  <LinkCard title="Tham chiếu" href="/vi-VN/so-tay/tham-chieu/" description="Bảng đầy đủ về tuyến, công cụ MCP, phím tắt và sự kiện miền." />
+  <LinkCard title="Tham chiếu" href="/vi-VN/so-tay/tham-chieu/" description="Bảng đầy đủ về tuyến, công cụ MCP, phím tắt và CLI của máy chủ." />
 </div>

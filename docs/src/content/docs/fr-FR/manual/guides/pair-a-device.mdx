@@ -2,38 +2,20 @@
 title: Associer un appareil
 description: Associez votre téléphone (ou un second navigateur ou poste de bureau) à votre serveur Control Center pour suivre la flotte à distance.
 slug: fr-FR/manuel/guides/associer-appareil
-sourceHash: cdddda465f2b2cad0ec418e0f03e067f518b2bc1
+sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
 ---
 
-Ce guide explique comment associer un téléphone à Control Center, afin de lire
-vos messages et vos tickets et d’y répondre depuis n’importe où. Le même parcours
-permet d’associer un second navigateur ou une application de bureau. Voir
-[Contrôle à distance et mobile](/fr-FR/manuel/concepts/controle-a-distance/) pour le
-fonctionnement de la liaison et son modèle de sécurité.
+Associez un téléphone, un second navigateur ou une autre application de bureau à votre serveur. Voir [Contrôle à distance et mobile](/fr-FR/manuel/concepts/controle-a-distance/) pour le fonctionnement de la liaison et son modèle de sécurité.
 
 ## Prérequis
 
-- Un client de bureau ou web connecté à votre serveur, et un espace de travail configuré. Les opérations d’appairage exigent un client complet : un téléphone associé ne peut donc jamais associer — ni révoquer — un autre appareil.
-- Un serveur joignable depuis l’appareil que vous associez. Sur le même réseau, cela fonctionne directement ; à distance, c’est le relais à courtage qui achemine le trafic. Si le panneau répond **Inaccessible** au lieu d’un QR code ou d’identifiants, publiez d’abord un chemin — l’activation du tunnel dans **Paramètres → Serveur → Connexion et état** (**Partager ce serveur**), ou l’option `--public-url` du serveur (voir [Exécuter un serveur sans interface](/fr-FR/manuel/guides/executer-serveur-sans-interface/)).
-- Pour un téléphone : rien à installer. Le QR code ouvre l’application web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) par défaut).
-
-**Auto-hébergement.** Remote et le courtier relais sont open source dans ce
-dépôt : l’application téléphone (`apps/cc_remote`, une PWA web Flutter que vous
-pouvez déployer sur Cloudflare Pages via son `wrangler.jsonc`, sur l’image nginx
-`docker/cc_remote`, ou sur n’importe quel hébergeur statique avec HTTPS — les
-service workers et IndexedDB exigent un contexte sécurisé) et le relais
-(`apps/cc_signaling_server`, un binaire Dart unique et sans état qui ne détient
-aucune donnée applicative et ne peut pas déchiffrer d’enregistrements chiffrés ni
-voir le secret d’appairage). Il voit malgré tout les IP, les identifiants de
-routage, les tailles et le minutage, et peut abandonner du trafic. Voir leurs
-README pour les étapes de compilation et d’exécution.
+- Un client de bureau ou web connecté à votre serveur, et un espace de travail configuré. Un téléphone associé ne peut ni associer ni révoquer des appareils.
+- Le serveur joignable depuis l’appareil que vous associez. Sur le même réseau, cela fonctionne directement ; à distance, c’est le relais qui achemine le trafic. Si le panneau répond **Inaccessible** au lieu d’un QR code ou d’identifiants, publiez d’abord un chemin : **Partager ce serveur** à **Paramètres → Serveur → Connexion et état**, ou l’option `--public-url` du serveur (voir [Exécuter un serveur sans interface](/fr-FR/manuel/guides/executer-serveur-sans-interface/)).
+- Pour un téléphone : rien à installer. Le QR code ouvre l’application web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) par défaut, ou votre propre copie issue de l’image `cc-remote`).
 
 ## Étape 1 : Ouvrir le panneau d’appairage
 
-Ouvrez **Paramètres → Vous → Vos appareils**. La section **Vos appareils**
-répertorie les clients associés à votre compte sur ce serveur. (Le propriétaire du
-serveur voit tous les appareils du serveur ; tous les autres ne voient que les
-leurs.)
+Ouvrez **Paramètres → Vous → Vos appareils**. Elle répertorie les clients associés à votre compte sur ce serveur.
 
 ## Étape 2 : Associer un nouveau client
 
@@ -42,65 +24,27 @@ un libellé (ex. « Mon téléphone »), choisissez le type — **Navigateur w
 **Application de bureau** ou **Téléphone** — puis cliquez sur **Associer**.
 
 - Pour un **téléphone**, un QR code s’affiche. Scannez-le avec l’appareil photo du téléphone, ou copiez le lien et ouvrez-le dans n’importe quel navigateur. Il pointe l’application Remote vers votre serveur et transporte l’identifiant.
-- Pour un **navigateur** ou un **poste de bureau**, copiez plutôt le lien affiché (ou l’identifiant d’appareil et la clé d’appairage) dans le nouveau client. Ouvrez le lien dans un navigateur, ou collez-le dans **Coller un lien d’appairage** dans l’application de bureau. Si vous associez depuis le bureau, le lien est construit à partir de l’URL du serveur lui-même, de sorte qu’il n’apparaît que si le serveur en a une que les autres appareils peuvent joindre.
+- Pour un **navigateur** ou un **poste de bureau**, copiez plutôt le lien affiché (ou l’identifiant d’appareil et la clé d’appairage) dans le nouveau client. Ouvrez le lien dans un navigateur, ou collez-le dans **Coller un lien d’appairage** dans l’application de bureau.
 
-Le QR code du téléphone et le lien qu’imprime `cc_server pair --client-url` en
-ligne de commande sont **des charges utiles différentes et non interchangeables** :
-le lien de la CLI remplit la boîte de dialogue de connexion du client web ou se
-colle dans l’application de bureau, tandis que ce
-QR code transporte le descripteur de connexion complet du serveur et l’empreinte
-d’identité pour la PWA Remote.
-
-Côté téléphone, ouvrir un lien d’appairage n’associe pas silencieusement. Remote
-affiche le nom annoncé du serveur et vous demande de confirmer avant d’enregistrer
-quoi que ce soit. Vérifiez l’empreinte du QR code par rapport à une source fiable :
-confirmer un nom non vérifié ou un QR code falsifié n’établit pas que le serveur est
-le vôtre. Le client épingle l’identité signée et rejette une empreinte modifiée
-lors des connexions ultérieures.
+Le téléphone demande **Se connecter à ce serveur ?** avant de stocker quoi que ce soit. Vérifiez l’empreinte du serveur auprès d’une source de confiance avant de confirmer.
 
 :::caution[Un QR code scanné accorde immédiatement l’accès]
-Il n’y a pas d’étape en attente puis d’approbation : un appareil émis est actif dès
-sa création et la barrière de connexion vérifie uniquement que l’identifiant est
-actif et non expiré. Traitez le QR code et la clé d’appairage comme un mot de passe
-et révoquez tout ce que vous ne vouliez pas distribuer. Les sessions client
-directes comme relayées exigent le chiffrement de bout en bout ; il n’existe pas de RPC en clair.
+Il n’y a pas d’étape d’approbation : un appareil émis est actif dès sa création. Traitez le QR code et la clé d’appairage comme un mot de passe et révoquez tout ce que vous ne vouliez pas distribuer.
 :::
+
+Pour utiliser le téléphone ensuite, voir [Utiliser Control Center sur votre téléphone](/fr-FR/manuel/guides/utiliser-telephone/).
 
 ## Gérer les appareils associés
 
-Depuis **Paramètres → Vous → Vos appareils**, vous pouvez :
+Depuis **Paramètres → Vous → Vos appareils**, vous pouvez **Renommer** un appareil ou **Révoquer** celui auquel vous ne faites plus confiance, comme un téléphone perdu. La révocation coupe sa session en direct en quelques secondes et ne peut pas être annulée ; associez à nouveau l’appareil pour le rétablir.
 
-- **Renommer** un appareil
-- **Révoquer** un appareil auquel vous ne faites plus confiance. La révocation détruit son identifiant et coupe sa session active en quelques secondes, si bien qu’il échoue en mode fermé à la reconnexion
-
-La révocation est la bonne réaction pour un téléphone perdu ou remplacé. Elle est
-immédiate et irréversible du point de vue de l’appareil.
-
-Les identifiants émis depuis ce panneau sont à durée limitée : ils expirent
-30 jours après leur émission et la barrière de connexion les refuse ensuite en
-mode fermé. Un identifiant émis avec `cc_server pair` en ligne de commande expire de la même manière ; relancez `pair` pour en émettre un nouveau, et révoquez-le à la main lorsque la machine à laquelle il était destiné est retirée du service.
-
-## Changer d’espace de travail depuis le téléphone
-
-Un téléphone associé peut changer d’espace de travail indépendamment du poste de
-bureau. Le téléphone transmet l’espace de travail à chaque appel et le serveur
-vérifie votre appartenance et votre rôle dans cet espace à chaque fois — le
-téléphone n’atteint donc que les espaces de travail dont vous êtes membre, et y
-changer d’espace ne modifie jamais ce qu’affiche le poste de bureau.
-
-Une session téléphone est en outre limitée à une courte liste d’autorisations
-d’outils fortement orientés lecture : elle peut lister et lire les tickets, les
-agents, les espaces, les messages et les articles du fil d’actualités, et elle
-peut mettre à jour ou assigner un ticket, envoyer un message dans un espace et
-marquer un article comme lu ou enregistré. Tout ce qui sort de cet ensemble est
-refusé avant d’atteindre le répartiteur du serveur.
+Les identifiants expirent 30 jours après leur émission, qu’ils soient créés ici ou avec `cc_server pair`. Associez de nouveau l’appareil pour en émettre un nouveau.
 
 ## Guides connexes
 
+- [Utiliser Control Center sur votre téléphone](/fr-FR/manuel/guides/utiliser-telephone/)
 - [Exécuter un serveur sans interface](/fr-FR/manuel/guides/executer-serveur-sans-interface/) : rendez d’abord le serveur joignable
 - [Se connecter à un serveur distant](/fr-FR/manuel/guides/connecter-serveur-distant/) : pointez un client complet vers lui
-- [Utiliser les espaces](/fr-FR/manuel/guides/espaces/) : ce que vous ferez surtout depuis le téléphone
-- [Créer et gérer des tickets](/fr-FR/manuel/guides/gerer-tickets/) : triez vos tickets en déplacement
 
 ## Concepts connexes
 

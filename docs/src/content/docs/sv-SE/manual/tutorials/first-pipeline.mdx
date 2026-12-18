@@ -1,98 +1,74 @@
 ---
 title: Bygg din första pipeline
-description: Skapa en pipelinemall, konfigurera dess steg, tillåt manuella körningar och starta en.
+description: Skapa en pipeline, ge den ett rum och ett agentsteg, och starta en körning.
 slug: sv-SE/handbok/guider/forsta-pipeline
-sourceHash: 242b89933f53d247be8ed31007e625df4a043d73
+sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
 ---
 
 ## Det här bygger du
 
 När du är klar med den här guiden har du:
 
-- En sparad pipelinemall som skickar ut en agent med en prompt
-- Manuella körningar påslagna, så att den kan startas för hand
-- En slutförd körning, med stegets indata och utdata synliga
+- En sparad pipeline som öppnar ett samtal i ett av dina arkiv och skickar in en agent i det
+- En slutförd körning, med agentens arbete synligt steg för steg
 
-Förkunskaper: [Starta din första agent](/sv-SE/handbok/guider/forsta-agent/) slutförd, så att du har en agent med en adapter och en modell.
+Förkunskaper: [Starta din första agent](/sv-SE/handbok/guider/forsta-agent/) slutförd, så att du har en agent med en adapter och en modell, och ett arkiv kopplat till arbetsytan.
 
-En pipeline är en DAG av steg. Mallar definierar grafen, körningar är exekveringar. Läs [Pipelines och automatisering](/sv-SE/handbok/koncept/pipelines/) om modellen bakom, och [Pipeline-stegtyper](/sv-SE/handbok/referens/pipeline-steg/) för hela stegvokabuläret.
+## Steg 1: Skapa en pipeline
 
-## Steg 1: Skapa en mall
+1. Gå till **Inställningar → Arbetsyta → Pipelines**
+2. Klicka på **Ny pipeline**
+3. Tryck på **Byt namn** (pennan bredvid titeln) och ge den namnet `code_quality_check`
 
-1. Gå till **Inställningar → Arbetsyta → Pipelinemallar**
-2. Klicka på **Ny mall**
+**Kontrollpunkt.** Canvasen innehåller en utlösare **Manuell körning**. Den är redan aktiverad, så pipelinen kan startas för hand.
 
-Redigeraren öppnas med ett förberett skelett som heter **Ny pipeline** (id `pipeline_N`).
-Klicka på titeln i sidhuvudet och byt namn på den – för den här guiden
-fungerar `code_quality_check` bra. Det finns ingen id-dialog och inget
-beskrivningsfält.
+## Steg 2: Öppna ett samtal
 
-Duken är inte tom. En ny mall är förkopplad som **Trigger → Step →
-terminal**, där "Step" är en prompt-agentnod och terminalen är en
-osynlig vaktpost som redigeraren kopplar om till varje nåbar sänka.
+Agentsteg fungerar i ett rum som körningen öppnar först.
 
-Du konfigurerar **Step**-noden som redan finns.
+1. Dra **Öppna samtal** från **Nodbibliotek** till canvasen
+2. Dra från utgångsporten på högra kanten av **Manuell körning** till den nya noden
+3. Markera **Öppna samtal** och välj under **Arkiv att klona** ditt arkiv, och skriv in dess standardgren, till exempel `main`, i **Gren (standard)**
 
-## Steg 2: Konfigurera steget
+**Kontrollpunkt.** En tråd går från **Manuell körning** till **Öppna samtal**.
 
-1. Klicka på noden **Step** på duken
-2. Ange följande i panelen **Nodkonfiguration** till höger:
+## Steg 3: Lägg till agentsteget
+
+1. Dra **Anpassad prompt** till canvasen
+2. Dra från utgångsporten på **Öppna samtal** till den
+3. Markera **Anpassad prompt** och ange:
    - **Agent**: din agent från föregående guide
-   - **Promptmall**: "Granska koden på den aktuella grenen efter kvalitetsproblem. Lista vad du hittar."
-3. Låt **Triggrar från** vara – noden är redan kopplad så att den utlöses efter Trigger
+   - **Promptmall**: ”Granska koden i det här arkivet efter kvalitetsproblem. Lista vad du hittar.”
 
-## Steg 3: Spara
+**Kontrollpunkt.** Fältet **Yta** på noden visar **Öppnat av Öppna samtal**.
+
+## Steg 4: Spara
 
 Tryck på **Spara** i redigerarens sidhuvud.
 
-**Kontrollpunkt.** Texten "Osparade ändringar" försvinner.
-
-## Steg 4: Tillåt manuella körningar
-
-1. Klicka på den streckade rutan **Lägg till en trigger** på duken (eller dra **Manuell körning**
-   från avsnittet Triggrar i nodbiblioteket) och välj **Manuell körning**.
-2. Markera den noden. Slå på **Aktiverad** i inspektören till höger –
-   "Visa på körningssidan och starta för hand."
-
-Det här är inte valfritt och det är lätt att missa. En ny mall skapas med **ingen triggerrad alls**, så förrän du slår på det här listar körningssidan den inte och det finns inget att starta. Växeln skriver triggern direkt, den väntar inte på att du sparar igen.
-
-Samma växel ligger bakom **Manuell körning** i redigerarens sidhuvud, bredvid mallens deklarerade indata.
+**Kontrollpunkt.** Texten **Osparade ändringar** försvinner.
 
 ## Steg 5: Kör den
 
 1. Klicka på **Pipelines** i sidofältet
 2. Klicka på **Kör pipeline** i sidhuvudet
 3. Välj `code_quality_check` i vänsterlisten
-4. Klicka på **Kör pipeline** i formuläret – din mall deklarerar inga indata, så det finns inget att fylla i
+4. Klicka på **Kör pipeline** i formuläret – din pipeline deklarerar inga indata, så det finns inget att fylla i
 
 **Kontrollpunkt.** En toast bekräftar att körningen startade och Control Center öppnar körningens detaljsida.
 
-Motorn skapar körningsposten, slutför triggern, schemalägger steget, skickar ut agenten och slutför körningen när terminalens inkommande gren är klar.
+## Steg 6: Övervaka agenten
 
-## Steg 6: Granska resultatet
+Klicka på steget **Anpassad prompt** i grafen för att öppna dess panel:
 
-Klicka på steget i körningen för att öppna dess detaljpanel:
+- **Agentaktivitet** visar agentens körning, med ett liveflöde över vad den läser och skriver
+- **Utdata** innehåller det den skickade in när den är klar
 
-- Tidsstämplarna **Startad** och **Avslutad** samt **Varaktighet**
-- **Indata**: tillståndet som skickades in i steget
-- **Utdata**: vad det producerade – här agentens svar
-- **Agentaktivitet**, med en länk vidare till samtalet som steget drev
-
-**Kontrollpunkt.** Steget visas som slutfört och dess utdata innehåller agentens granskning.
-
-## Lägga till fler steg
-
-Noder lägger du till genom att dra en post från nodbiblioteket till vänster till
-duken, eller genom att trycka på **Lägg till steg** (`+`) strax efter en nod. Dra
-från en nods utport till en annan nod för att koppla ihop dem, eller markera den
-nya noden och bocka för dess uppströmssteg under **Triggrar från**.
-
-Terminalnoden ritas inte och kan inte markeras. Redigeraren kopplar om den
-till varje nåbar sänka, så en nod du lägger till efter den förberedda **Step** körs ändå.
+**Kontrollpunkt.** Varje steg visas som slutfört och stegets utdata innehåller agentens granskning.
 
 ## Sammanfattning
 
-Du skapade en mall, konfigurerade prompt-agentnoden som den skapades med, sparade den, gjorde den manuellt körbar, startade en körning och läste stegets indata och utdata.
+Du skapade en pipeline, gav den ett rum i ditt arkiv, lade till ett agentsteg, sparade den, startade en körning och såg agenten arbeta.
 
 Pipelines blir mycket större än så här – villkorade routrar, parallella grenar, join-noder, for-each-utspridning, mänskliga grindar – men formen ändras aldrig: steg i en DAG som skickar vidare tillstånd.
 

@@ -2,73 +2,34 @@
 title: "Historial de conversación"
 description: "Cómo una ejecución conserva, pliega, ramifica y reanuda su contexto: estrategias de compactación, el árbol de la sesión y qué significa realmente «reanudar»."
 slug: es-ES/manual/conceptos/historial-de-conversacion
-sourceHash: 0286acc57acbef978c7556ea86c700cae29d966e
+sourceHash: cbb235899621cc9934cc053d33621d21cb0338c8
 ---
 
-Una conversación larga acaba chocando con un muro infranqueable: la ventana de contexto del modelo. Todo lo que hay en esta página existe por culpa de ese muro, y lo interesante es qué se descarta, qué se conserva y qué se puede recuperar.
+Una conversación larga choca con un muro duro: la ventana de contexto del modelo.
 
-## Cuatro formas de recuperar contexto
-
-Más que alternativas, son una escalera, empezando por lo más barato.
+## Formas de recuperar contexto
 
 | Mecanismo      | Coste          | Conserva                             | Pierde                            |
 | -------------- | -------------- | ------------------------------------ | --------------------------------- |
 | **Elisión**    | Nada           | Cada palabra de la narración         | Resultados de herramientas antiguos sin incidencias |
 | **Descarte de imágenes** | Nada | El texto que las rodea               | Capturas de pantalla antiguas     |
-| **Instantáneas** | Nada         | Cada palabra, como píxeles           | Legibilidad para un modelo sin visión |
 | **Resumen**    | Una llamada al modelo | Una narración                | Los detalles que no eligió        |
 
-La elisión y el descarte se ejecutan primero porque son gratis y sin pérdidas en lo que importa: eliminan volumen que nadie iba a releer.
+Un resumen es el único que **gasta una llamada al modelo** y el único que **decide por ti** qué fue importante. La compactación se produce antes del muro al llegar a un umbral, después de que el proveedor rechace una petición por ser demasiado grande, cuando escribes `/compact`, y cuando el agente llama a su propia herramienta `compact` con un foco. Cada mensaje que escribiste sobrevive a una compactación literalmente, y después el agente recibe un bloque breve con lo que sigue en curso: su objetivo, sus activaciones, las preguntas abiertas y los comandos en segundo plano.
 
-### Por qué resumir es el último recurso
-
-Un resumen es el único de los cuatro que **gasta una llamada al modelo** y el único que **decide por ti** qué importaba. Ambos son costes reales. La llamada es la más interesante, por cuándo ocurre.
-
-La compactación suele ejecutarse *por delante* del muro, con un umbral. Pero también se ejecuta **de forma reactiva**, después de que el propio proveedor rechace una petición por ser demasiado grande: la estimación heurística subestimó lo que el proveedor midió en realidad. En esa situación, un compactador que resume tiene que hacer una petición para reducir el contexto, y la petición que hace es justo la que se acaba de desbordar.
-
-### Instantáneas
-
-La compactación por instantáneas representa el historial descartado en páginas densas de glifos en píxeles y lo devuelve como imágenes.
-
-La premisa es una peculiaridad de la facturación: un modelo con visión cobra por una imagen a un precio fijo o proporcional al área, que no tiene nada que ver con cuántos caracteres contiene. Doce mil caracteres de conversación descartada cuestan el equivalente a doce mil caracteres en tokens de texto. Esos mismos caracteres representados en una sola página cuestan una imagen.
-
-Lo que hace que merezca la pena, y no sea solo una astucia, es que no necesita **ni llamada al modelo, ni clave, ni red**. Es la única estrategia siempre disponible durante la recuperación de un desbordamiento.
-
-La forma de la reconstrucción es cabecera literal, parte central como imagen y cola literal. La cabecera es la tarea y las restricciones a las que remite todo lo que viene después; la cola es donde está el trabajo en ese momento. La parte central es lo que menos se relee y más cuesta.
-
-:::note[Se degrada con honestidad]
-Un modelo sin visión no puede leer páginas de píxeles, y representar texto que nadie puede mirar no es una compactación degradada: es una conversación eliminada. Así que decide la capacidad del lector, y un modelo sin visión siempre recibe el resumen.
-:::
-
-:::caution[La forma de la página se tarifa para la API, no para los pesos]
-Gemini cobra una tarifa fija por imagen, así que cada carácter extra en la página es gratis y sus páginas son las más anchas. OpenAI y Anthropic cobran por área, así que una página más grande no aporta nada. Algunos procesadores reducen la escala a partir de cierto umbral, lo que destruye en silencio los glifos de 5 píxeles, así que sus páginas se mantienen por debajo de ese umbral. Un Claude servido a través de una pasarela se factura según la pasarela, así que la forma sigue el id del modelo tal y como lo nombra la ruta.
-:::
-
-Las instantáneas se vuelven a representar a partir del **texto de origen conservado** en cada pasada, nunca a partir de los píxeles de la pasada anterior. Representar como imagen una imagen ya existente degrada los glifos una generación por compactación, hasta que nadie puede leerlos.
+En el arnés integrado, dos estrategias más se activan de forma opcional por repositorio o agente en `.agents/harness.json` (véase la [referencia de configuración del agente](/es-ES/manual/referencia/configuracion-de-agentes/#configuración-del-arnés)): **enmascaramiento**, que sustituye los resultados de herramientas obsoletos por un identificador que el agente puede volver a leer, y **instantáneas**, que convierten el historial descartado en imágenes para que un modelo con visión lo lea en lugar de resumirlo. Un modelo sin visión siempre recibe el resumen. Claude Code compacta sus propias sesiones; se configura en **Compactación** en su página de **Ajustes → Servidor → Proveedores de modelos**.
 
 ## De qué reanuda realmente una ejecución
 
-Históricamente, cada ejecución del arnés partía de un historial vacío y reconstruía la continuidad a partir de un bloque `<context>` del prompt: un *resumen* de la conversación en lugar de la conversación. De ahí se derivaban tres cosas:
+Una ejecución en el arnés integrado se reanuda desde su transcripción guardada, no desde un relato: el modelo ve su propio razonamiento anterior y los bytes reales que devolvieron sus herramientas.
 
-- **Reanudar era volver a contarlo.** El modelo nunca veía su propio razonamiento anterior ni los bytes reales que devolvían sus herramientas, solo una descripción de ellos.
-- **Rebobinar moría con el proceso.** Un `checkpoint` es un índice dentro de la lista de mensajes activos, así que un reinicio perdía todas las etiquetas que el modelo había puesto.
-- **Reintentar no distinguía «no hay nada que reintentar» de «no se cargó nada».** Tras un reinicio, el turno fallido desaparece del estado activo en ambos casos.
-
-Los tres se resuelven persistiendo la transcripción. Se guarda en cada **límite de turno** y nunca a mitad de turno: un historial capturado entre una llamada a una herramienta y su resultado es uno que ningún proveedor aceptará, así que un fallo en ese instante restaura el turno *anterior* en lugar de un medio turno que no se puede reproducir.
-
-Una ejecución reanudada se recorta a sus mensajes más recientes, cortando en un límite que no sea el resultado huérfano de una herramienta: un resultado cuya llamada se recortó es una petición que los proveedores rechazan de plano, y una transcripción que no se puede enviar es peor que una corta.
-
-:::note[Dónde vive]
-Un archivo JSON por cada conversación y agente, dentro del propio directorio del espacio de trabajo, junto a su base de datos. Dos agentes en una misma conversación tienen dos historiales: vieron resultados de herramientas distintos y recibieron prompts de sistema distintos, así que fusionarlos le entregaría a cada uno el razonamiento del otro como si fuera propio.
-:::
+Dos agentes en una misma conversación mantienen dos historiales: vieron resultados de herramientas distintos y recibieron prompts de sistema distintos, así que fusionarlos le entregaría a cada uno el razonamiento del otro como si fuera propio.
 
 ## El árbol de la sesión
 
-Cada mensaje registra aquel del que continúa, y cada conversación nombra su **extremo de rama** actual. Esa única decisión es toda la función.
+Cada mensaje registra aquel del que continúa, y cada conversación nombra su **extremo de rama** actual.
 
-**Ramificar no escribe nada.** Mueve el puntero. El camino que dejaste sigue ahí, así que volver a cambiar es otro movimiento de puntero en lugar de una restauración, y editar un prompt para volver a ejecutarlo deja de costarte la respuesta con la que estabas comparando.
-
-Sin esto, cualquier forma de volver atrás tiene que ocultar o eliminar mensajes, y ocultar es una mentira que el siguiente lector no puede descubrir.
+**Ramificar no escribe nada.** Mueve el puntero. El camino que dejaste sigue ahí, así que volver a cambiar es otro movimiento de puntero en lugar de una restauración.
 
 ### Rama frente a bifurcación
 
@@ -78,11 +39,9 @@ Sin esto, cualquier forma de volver atrás tiene que ocultar o eliminar mensajes
 | Dónde va       | La misma conversación | Una conversación nueva    |
 | Coste          | Nada                | Una copia de la rama        |
 
-Una bifurcación copia con **ids nuevos** en lugar de compartir filas. Dos conversaciones que compartieran filas se mostrarían los mensajes posteriores de la otra, que es justo lo único que una bifurcación no debe hacer.
-
 ### Rebobinar usa el mismo puntero
 
-El par `checkpoint` / `rewind` dentro de la ejecución marca un límite de turno limpio y vuelve a él después de una exploración, conservando un resumen. Como los checkpoints se persisten junto a la transcripción, una etiqueta que el modelo puso antes de un reinicio sigue aterrizando donde se puso. Un checkpoint cuyo destino no sobrevivió a un recorte se **descarta**, no se ajusta: rebobinar «hasta la etiqueta» y aterrizar en otro sitio es exactamente el fallo que una etiqueta existe para evitar.
+El par `checkpoint` / `rewind` dentro de una ejecución marca un límite de turno limpio y vuelve a él tras una exploración, conservando un resumen.
 
 ## Relacionado
 

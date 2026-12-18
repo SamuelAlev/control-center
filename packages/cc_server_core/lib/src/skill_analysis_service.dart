@@ -1,6 +1,6 @@
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_domain/features/skills/domain/ports/skill_analysis_port.dart';
 import 'package:cc_domain/features/skills/domain/ports/skill_bundle_port.dart';
 import 'package:cc_domain/features/skills/domain/scanner/skill_scan_types.dart';
@@ -8,7 +8,7 @@ import 'package:cc_server_core/src/skill_analysis_run_reporter.dart';
 import 'package:cc_server_core/src/skill_quarantine_guard.dart';
 
 /// The outcome of a recorded analysis pass: the scan results plus the id of
-/// the pipeline run that recorded them (null when the template is disabled,
+/// the pipeline run that recorded them (null when the pipeline is disabled,
 /// absent, deduplicated away, or nothing was scanned — the scan itself always
 /// ran).
 class RecordedSkillAnalysis {
@@ -31,14 +31,14 @@ class SkillAnalysisService implements SkillAnalysisPort {
     required this._bundles,
     required this._quarantineGuard,
     required this._reporter,
-    required this._templates,
+    required this._pipelines,
     required this._runs,
   });
 
   final SkillBundlePort _bundles;
   final SkillQuarantineGuard _quarantineGuard;
   final SkillAnalysisRunReporter _reporter;
-  final PipelineTemplateRepository _templates;
+  final PipelineRepository _pipelines;
   final PipelineRunRepository _runs;
 
   @override
@@ -85,7 +85,7 @@ class SkillAnalysisService implements SkillAnalysisPort {
   }
 
   /// Analyzes and records the pass as a projection run. Recording is skipped
-  /// (the scan still runs) when: the template is disabled or absent — the
+  /// (the scan still runs) when: the pipeline is disabled or absent — the
   /// user's off-switch; or a run is already active for the workspace — the
   /// dedup marker the reporter pins, so a burst of scans doesn't litter rows.
   Future<RecordedSkillAnalysis> runRecorded({
@@ -95,16 +95,16 @@ class SkillAnalysisService implements SkillAnalysisPort {
     Map<String, dynamic>? triggerPayload,
     bool runLlmReview = false,
   }) async {
-    final template = await _templates.getById(
+    final pipeline = await _pipelines.getById(
       workspaceId,
-      SkillAnalysisTemplate.id,
+      SkillAnalysisPipeline.id,
     );
     final active = await _runs.activeForDedupKey(
-      templateId: SkillAnalysisTemplate.id,
+      pipelineId: SkillAnalysisPipeline.id,
       workspaceId: workspaceId,
       dedupKey: 'skill_analysis:$workspaceId',
     );
-    final record = template != null && template.isEnabled && active == null;
+    final record = pipeline != null && pipeline.isEnabled && active == null;
     if (!record) {
       return RecordedSkillAnalysis(
         outcome: await analyze(

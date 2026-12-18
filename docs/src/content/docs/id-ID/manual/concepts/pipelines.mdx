@@ -1,8 +1,8 @@
 ---
 title: Pipeline dan otomatisasi
-description: Mengapa pipeline memisahkan penjadwalan dari pekerjaan, apa yang sebenarnya memulai sebuah eksekusi, dan templat bawaan mana yang langsung aktif sejak awal.
+description: Mengapa pipeline memisahkan penjadwalan dari pekerjaan, apa yang memulainya, di mana agen-agennya bekerja, dan pipeline bawaan mana yang langsung aktif.
 slug: id-ID/panduan-pengguna/konsep/pipeline
-sourceHash: 7dbf33c34398c6e55e8d706db7822a8a8d165756
+sourceHash: a575d482a5aab7ed922975f5936c12e1adbaf5ae
 ---
 
 Pipeline adalah separuh deterministik dari Control Center. Agen memutuskan apa
@@ -17,177 +17,59 @@ dari banyak langkah, untuk mengoordinasikan beberapa agen secara berurutan atau
 paralel, dan untuk bereaksi terhadap sesuatu yang terjadi tanpa ada manusia yang
 hadir.
 
-## Templat dan eksekusi
+## Pipeline dan run
 
-Sebuah **templat** (`PipelineDefinition`) adalah DAG deklaratif: langkah-langkah,
-input yang dideklarasikan, dan konfigurasi. Ia tersimpan di basis data milik
-ruang kerja itu sendiri. Sebuah **eksekusi** (`PipelineRun`) adalah satu kali
-menjalankan templat tersebut, yang membawa wadah state yang dapat diubah, total
-biaya dan token, serta status per langkah.
+Sebuah **pipeline** adalah grafnya: langkah, input yang dideklarasikan, dan konfigurasi, yang disimpan di ruang kerja. Sebuah **run** adalah satu eksekusinya, dengan state, biaya, dan status per langkahnya sendiri. Run bertahan melewati mulai ulang server dan melanjutkan dari tempat ia berhenti.
 
-Satu templat memiliki banyak eksekusi. Eksekusi bertahan melewati proses mulai
-ulang: mesin memuat ulang eksekusi yang sedang berjalan dan melanjutkannya dari
-tempat ia berhenti.
-
-Dua jaring pengaman sengaja menggagalkan seluruh eksekusi alih-alih melanjutkan
-sebuah langkah, karena melanjutkan akan lebih buruk daripada berhenti:
-
-- Langkah yang sudah `suspended` lebih lama daripada `suspendedStepTimeout`
-  (bawaannya 24 jam) sedang menunggu tiket yang tidak akan pernah mencapai status
-  terminal, sehingga langkah itu digagalkan untuk membebaskan eksekusi.
-  Pengecualiannya adalah `extras['awaitApproval'] == true` — itulah gerbang
-  persetujuan sebagian `orchestration.awaitApproval`. `human.gate` tidak
-  dikecualikan.
-- Langkah yang dideklarasikan `extras: {'idempotent': false}` dan sedang
-  berjalan ketika server berhenti mungkin sudah menerapkan efek sampingnya
-  (backup ruang kerja, pembersihan worktree). Menjalankannya ulang dapat
-  menerapkannya dua kali, jadi mesin menggagalkannya dan menyerahkan percobaan
-  ulang kepada Anda.
+Dua pengaman menggagalkan run alih-alih melanjutkannya, karena melanjutkan akan lebih buruk daripada berhenti: sebuah langkah yang ditangguhkan lebih dari 24 jam (gerbang persetujuan sebuah orkestrasi, atau langkah yang mengejar sebuah tujuan, boleh menunggu lebih lama), dan sebuah langkah yang ditandai non-idempoten, seperti backup, yang sedang berjalan saat server berhenti. Menjalankannya kembali dapat menerapkan efek sampingnya dua kali, sehingga percobaan ulang sepenuhnya menjadi keputusan Anda.
 
 ## Jenis menjadwalkan, badan mengerjakan
 
-Sebuah langkah memiliki dua bagian yang ortogonal, dan memisahkan keduanya
-itulah yang membuat mesin tetap kecil.
+Sebuah langkah memiliki dua bagian. **Jenis**-nya memberi tahu mesin _kapan_ ia boleh berjalan relatif terhadap langkah sebelumnya: setelah semuanya selesai, setelah semuanya berakhir dalam status apa pun, atau sebagai satu cabang yang dipilih router. **Badan**-nya adalah _pekerjaannya_: mengirim agen, menjalankan skrip, memposting komentar. Banyak node dalam pustaka berbagi satu badan dengan preset yang berbeda. Lihat [Langkah pipeline](/id-ID/panduan-pengguna/referensi/langkah-pipeline/) untuk kedua katalog.
 
-**Jenis** (`StepKind`) memberi tahu mesin _kapan_ sebuah langkah menjadi dapat
-dijalankan relatif terhadap langkah-langkah di hulunya — hanya itu yang perlu
-diketahui penjadwal. Ada enam jenis: `trigger`, `listen`, `join`, `router`,
-`forEach`, dan `terminal`. **Badan** (`bodyKey`) adalah _pekerjaan_ yang
-dilakukan langkah setelah dijadwalkan. Badan adalah closure yang didaftarkan
-berdasarkan kunci saat server dimulai, sehingga banyak langkah dari jenis
-berbeda dapat berbagi satu badan: misalnya beberapa langkah `listen` yang
-semuanya menjalankan `conversation.promptAgent`.
+## Di mana agen bekerja
 
-Karena semantik penjadwalan berada di enam jenis, katalog perilaku dapat
-bertambah tanpa perlu menyentuh penjadwal. Lihat
-[Jenis langkah pipeline](/id-ID/panduan-pengguna/referensi/langkah-pipeline/)
-untuk katalog lengkap jenis, badan, dan konfigurasinya.
+Langkah agen tidak pernah membuka percakapan sendiri. Langkah **Open conversation** membuka satu space untuk run, dengan repositori yang di-checkout, dan langkah agen setelahnya bergabung ke ruang itu. Setiap langkah agen bekerja di percakapan bernama miliknya sendiri di sana (langkah yang diberi nama sama berbagi satu percakapan), sehingga fan-out para peninjau berbagi satu checkout sementara masing-masing tetap memiliki utas yang mudah dibaca. Sebuah langkah juga dapat menunjuk ke space yang sudah ada sebagai gantinya.
 
-Ada dua konsekuensi dari desain registri yang perlu Anda ketahui sebelum menulis
-templat dengan tangan:
-
-- Langkah yang `bodyKey`-nya tidak terdaftar menghasilkan **peringatan saat
-  templat dimuat** lalu tidak pernah dijalankan. Tidak ada yang gagal secara
-  mencolok saat runtime. Langkah `trigger` dan `terminal` dikecualikan dari
-  peringatan itu: pemicu tetap menjalankan badan `pipeline.trigger` yang tidak
-  melakukan apa-apa agar pemantau di hilir terpicu; langkah `terminal` tidak
-  punya badan dan merupakan sentin penjadwal.
-- Kunci di peta `extras` sebuah node **harus cocok persis dan jika tidak akan
-  diabaikan secara diam-diam**. Hanya `extras['spaceId']` yang menempatkan
-  pekerjaan langkah agen ke dalam percakapan yang sudah ada. `extras['mode']`
-  (`chat` / `plan` / `review`) dibaca pada node yang *membuka* ruang tersebut
-  (`messaging.createSpace`, bawaannya `review`) — langkah agen yang datang
-  belakangan tidak dapat mengubah izin percakapan yang telah diikutinya.
-  Penulisan lain apa pun untuk salah satu kunci itu akan diabaikan.
+Mode ruang berlaku untuk setiap percakapan di dalamnya kecuali sebuah langkah menamai modenya sendiri: sebuah langkah riset dapat tetap hanya-baca di samping langkah yang melakukan commit.
 
 ## State dan aliran data
 
-Langkah-langkah tidak memanggil satu sama lain. Mereka membaca dari dan menulis
-ke wadah state bersama pada eksekusi: sebuah langkah membaca input-nya
-berdasarkan kunci, menjalankan tugasnya, lalu menulis kembali output-nya di bawah
-`outputKey` miliknya sendiri. `StateReducer` menggabungkan tulisan yang
-bersamaan ketika cabang paralel menargetkan kunci yang sama, dan
-`TemplateRenderer` menggantikan placeholder `{{...}}` di prompt dan skrip dari
-state yang sama itu.
+Langkah-langkah tidak saling memanggil. Mereka membaca dari dan menulis ke sebuah state bersama pada run: sebuah langkah membaca input-nya berdasarkan kunci, mengeksekusi, lalu menulis outputnya kembali di bawah kunci output-nya sendiri. Ketika cabang paralel menulis ke kunci yang sama, reducer langkah menggabungkannya, dan placeholder `{{...}}` di prompt dan skrip diisi dari state yang sama itu.
 
 Inilah sebabnya pipeline dapat diperiksa setelah kejadian — wadah state adalah
 keseluruhan kisah eksekusi tersebut.
 
 ## Apa yang memulai sebuah eksekusi
 
-Baris `PipelineTrigger` mendeklarasikan kapan sebuah templat mulai secara
-otomatis. Ada empat jenis:
+Sebuah pipeline dimulai secara manual (pemicu **Run manual** menempatkannya di halaman run), sesuai jadwal, pada webhook masuk, atau pada salah satu dari 24 [peristiwa domain](/id-ID/panduan-pengguna/referensi/peristiwa-domain/) seperti pull request yang digabung atau tiket yang ditugaskan. Setiap pemicu adalah node awal tersendiri, sehingga run manual dan run terjadwal dapat mengambil jalur yang berbeda menuju pekerjaan yang sama.
 
-| Pemicu            | Memulai eksekusi ketika                                                                                                   |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Peristiwa domain** | [Peristiwa domain](/id-ID/panduan-pengguna/konsep/peristiwa-domain/) yang cocok terpicu — misalnya `PullRequestPublished` atau `TicketAssigned` |
-| **Jadwal**        | Ekspresi cron/interval jatuh tempo                                                                                        |
-| **Manual**        | Anda menjalankannya dengan tangan; keberadaan pemicu manual yang aktif itulah yang menempatkan templat di pemilih eksekusi |
-| **Webhook**       | Sistem eksternal melakukan POST ke `/webhooks/<token>` pada port HTTP server                                              |
+Run yang dimulai oleh jadwal, webhook, atau peristiwa tidak memiliki siapa pun di baliknya, sehingga ia bertindak untuk ruang kerja, bukan untuk seseorang. Itulah sebabnya menyalakan pemicu semacam itu memerlukan admin ruang kerja, kecuali setiap langkah yang dijangkaunya hanya mengarahkan, menunggu seseorang, memposting pesan atau notifikasi, atau mengindeks kode.
 
-Pemicu peristiwa adalah himpunan tertutup: 16 jenis peristiwa dikenali
-dispatcher dan ditawarkan di pemilih (`EventPayloadMapper.knownEventTypes`), dan
-tidak ada hal lain yang dapat memulai pipeline. Empat belas dari 16 jenis itu
-memiliki pemetaan payload. Dua — `TicketCreated` dan `TicketStatusChanged` —
-tidak memilikinya, sehingga pemicu pada salah satunya akan tetap aktif dan tidak
-pernah terpicu. Lihat
-[Peristiwa domain](/id-ID/panduan-pengguna/konsep/peristiwa-domain/) untuk
-daftar lengkapnya.
+Pipeline menulis ke GitHub hanya dari server: langkah **Post PR comment** memposting komentar, dan langkah agen mendorong serta membuka pull request melalui gateway run-nya. Token GitHub langkah skrip hanya membaca. Tidak ada langkah yang menggabungkan; seseorang yang melakukannya. Pada Control Center Connect, run yang tidak dimulai oleh siapa pun, seperti `ticket_to_pr` yang dipicu oleh **Ticket assigned**, tidak dapat mendorong atau membuka pull request.
 
-Token webhook sekaligus berfungsi sebagai secret HMAC: header
-`X-Hub-Signature-256: sha256=<hex>` dari permintaan diverifikasi terhadap
-`HMAC-SHA256(body, token)`, pengiriman yang tidak terverifikasi ditolak dan
-tidak dapat diputar ulang, dan duplikat dibuang oleh `dedupe_key`. Karena baris
-pemicu unik pada (ruang kerja, jenis peristiwa, templat), sebuah templat hanya
-dapat memiliki paling banyak satu pemicu webhook dan satu pemicu per jenis
-peristiwa domain.
+## Pipeline bawaan
 
-Templat bawaan menyemai **pemicu manual dan peristiwanya dalam keadaan aktif**;
-**pemicu terjadwal disemai dalam keadaan nonaktif**, jadi sapuan berulang selalu
-harus Anda aktifkan sendiri.
+Setiap ruang kerja mendapat empat belas pipeline bawaan. Pipeline ini hanya-baca: untuk mengubah salah satunya, duplikat dan sunting salinannya. Pemicunya tetap milik Anda untuk dinyalakan atau dimatikan, dijadwal ulang atau difilter, dan pilihan tersebut bertahan melewati pembaruan.
 
-## Templat yang dikirim dalam keadaan nonaktif
+- Selalu aktif, tidak dapat dimatikan: **PR review** (`pr_review`), **Ringkasan rapat** (`meeting_summary`), **Indeks kode repositori** (`index_code`), **Pembersihan worktree usang** (`pr_merged_cleanup`, harian dan saat sebuah space dihapus), dan **Analisis skill** (`skill_analysis`).
+- Aktif secara default: **Workspace backup** (`workspace_backup`, mingguan).
+- Nonaktif sampai Anda menyalakannya: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, dan `pr_digest`.
 
-Tiga belas templat pipeline disemai ke setiap ruang kerja dan **delapan di
-antaranya dikirim dalam keadaan nonaktif**: `external_pr_welcome`,
-`cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`,
-`dep_audit`, dan `pr_digest`.
-
-Bagian inilah yang mengejutkan orang. Pemicunya disemai dalam keadaan _aktif_,
-tetapi `PipelineEngine.start` menolak templat yang nonaktif dan mengembalikan
-null — sehingga pemicu terpicu tanpa hasil dan tidak ada eksekusi yang muncul.
-**Templatlah yang menjadi sakelarnya, bukan pemicunya.** Aktifkan templat di
-Pengaturan → Ruang kerja → Template pipeline sebelum mengharapkan kedelapan
-templat itu melakukan sesuatu.
-
-Penyemaian ulang sebuah ruang kerja mempertahankan apa pun yang Anda pilih:
-setelan `isEnabled` Anda dan baris pemicu yang sudah ada tetap bertahan. Ada
-tepat satu pengecualian yang disengaja — jadwal harian `pr_merged_cleanup`
-dipaksa aktif bahkan jika sebelumnya nonaktif, karena jadwal itu adalah
-pengumpulan sampah. Tanpa itu, baris worktree, partisi graf kode, dan salinan
-copy-on-write akan menumpuk, dan hal itu memang tidak pernah dimaksudkan sebagai
-pilihan pengguna.
-
-Satu lagi asimetri yang perlu diketahui: bawaan `pr_review` sengaja tidak lagi memposting ke GitHub. Memublikasikan tinjauan adalah langkah terpisah yang digrebangi pengguna, dan pipeline yang memposting langsung akan memublikasikan ganda. `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, dan `external_pr_welcome` tetap memposting komentar ke GitHub saat dijalankan.
-
-Mereka memposting dari server, melalui langkah **Post PR comment** (`prReview.comment`), tidak pernah dari skrip shell: langkah shell pipeline dan sandbox agennya memegang token GitHub yang hanya dapat membaca. Aturan yang sama berlaku untuk sisanya:
-
-- `external_pr_welcome` memposting sapaannya sebagai `message` langkah tersebut.
-- `ticket_to_pr` meminta agen coder mendorong `agent/<ticket_id>` (melalui gateway run) dan membuka draft PR dengan `open_pull_request`, memakai sign-in GitHub orang yang memulai run, atau sebagai bot jika tidak ada yang memulai. Keduanya mengikuti aturan **Push ke remote** dan **Buka pull request** di ruang kerja. Di Control Center Connect, run yang tidak diminta siapa pun, seperti yang dipicu `TicketAssigned`, tidak dapat melakukan push atau membuka PR: bot aplikasi bersama hanya dapat membaca dan berkomentar.
-- `pre_merge_gate` tidak pernah menggabungkan. Menyetujui di gerbangnya memposting bahwa PR siap digabungkan oleh maintainer; menolak memposting bahwa perubahan diminta. Orang menggabungkan dari halaman PR.
-
-## Apa yang diketahui mesin
-
-`PipelineEngine` membuat catatan eksekusi, menjadwalkan node awal yang cocok
-dengan jenis peristiwa eksekusi tersebut, lalu menelusuri DAG: saat langkah
-selesai, ia mengevaluasi pemicu di hilir, menyelesaikan cabang router, menunggu
-pada join, menerapkan kebijakan percobaan ulang dan perilaku lanjut meski gagal,
-serta mempersistenkan state, biaya, dan error pada setiap langkah. Sisi yang
-keluar dari titik awal lain diabaikan untuk eksekusi itu, sehingga pemicu jadwal
-tidak menunggu kondisi yang hanya berlaku untuk pemicu manual.
-
-Apa yang _tidak_ diketahuinya adalah segala hal tentang tiket, pengiriman,
-GitHub, atau perpesanan. Satu-satunya titik ekstensinya adalah
-`PipelineBodyRegistry`. Badan yang terdaftar di sana itulah yang memegang
-`AgentDispatchPort`, `MessagingPort`, dan port sejenisnya — itulah sebabnya
-menambahkan kemampuan ke pipeline tidak pernah berarti mengubah penjadwal.
+**Pipeline, bukan pemicu, adalah sakelarnya.** Pemicu dari kedelapan pipeline yang dikirim dalam keadaan mati sudah diaktifkan, tetapi pipeline yang dinonaktifkan menolak setiap start, sehingga tidak ada yang berjalan sampai Anda menyalakan pipeline di **Pengaturan → Ruang kerja → Pipeline**. Pemicu terjadwal pada pipeline tersebut juga dikirim dalam keadaan mati.
 
 ## Penanganan error
 
-Langkah yang gagal mencatat pesan error-nya dan berpindah ke `failed`. Jika
-langkah mendeklarasikan `continueOnFail`, langkah-langkah di hilir berlanjut dan
-error-nya disimpan di state eksekusi; jika tidak, eksekusi gagal. Langkah dengan
-`StepRetryPolicy` akan dicoba ulang terlebih dahulu, dengan backoff linear atau
-eksponensial, sebelum salah satu dari dua aturan itu diterapkan.
+Langkah yang gagal mencatat pesan error-nya dan berpindah ke `failed`. Jika langkah mendeklarasikan `continueOnFail`, langkah-langkah hilir tetap berlanjut dan error-nya disimpan di state run; jika tidak, run gagal. Langkah dengan kebijakan percobaan ulang dicoba ulang lebih dulu, dengan backoff linear atau eksponensial, sebelum salah satu dari dua aturan itu berlaku.
 
 ## Lihat juga
 
-- [Peristiwa domain](/id-ID/panduan-pengguna/konsep/peristiwa-domain/): apa yang didengarkan oleh pemicu peristiwa
+- [Peristiwa domain](/id-ID/panduan-pengguna/referensi/peristiwa-domain/): apa yang didengarkan oleh pemicu peristiwa
 - [Orkestrasi](/id-ID/panduan-pengguna/konsep/orkestrasi/): rencana yang Anda setujui, yang dikompilasi menjadi salah satu pipeline ini
 - [Tiket dan delegasi](/id-ID/panduan-pengguna/konsep/tiket/): apa yang dibuat dan diselesaikan oleh langkah pipeline
 - [Jenis langkah pipeline](/id-ID/panduan-pengguna/referensi/langkah-pipeline/): katalog lengkap jenis, badan, dan konfigurasi
 - [Bangun pipeline pertama Anda](/id-ID/panduan-pengguna/tutorial/pipeline-pertama/)
-- [Buat templat pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/)
+- [Buat pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/)
 - [Jalankan pipeline secara manual](/id-ID/panduan-pengguna/panduan-praktis/jalankan-pipeline/)
 - [Pantau eksekusi pipeline](/id-ID/panduan-pengguna/panduan-praktis/pantau-pipeline/)
 - [Siapkan pemicu pipeline](/id-ID/panduan-pengguna/panduan-praktis/pemicu-pipeline/)

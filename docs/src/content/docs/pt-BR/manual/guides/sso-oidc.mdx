@@ -2,144 +2,54 @@
 title: Conectar um provedor OpenID Connect
 description: Conecte qualquer emissor OIDC — Pocket ID, Keycloak, Auth0, Zitadel — ao login do Control Center.
 slug: pt-BR/manual/guias/sso-oidc
-sourceHash: 7136bc6a64e5a53d8e542a25bdef7e90ec0ced00
+sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Use este guia quando o seu provedor de identidade fala **OpenID Connect**
-em vez de SAML. Qualquer emissor certificado para OIDC funciona — Pocket ID,
-Keycloak, Auth0, Zitadel, Google Workspace e afins seguem os mesmos passos;
-só muda o lugar onde o seu provedor exibe os valores.
+Qualquer emissor certificado pela OIDC funciona: Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace e outros seguem os mesmos passos.
 
 ## Pré-requisitos
 
-- um provedor OIDC onde você possa criar um cliente — anote o **ID de
-  cliente** e a **URL do emissor** (a base sob a qual fica o documento
-  `.well-known/openid-configuration`), além do **segredo do cliente** quando
-  o cliente for do tipo confidencial (clientes públicos com PKCE não têm
-  nenhum),
-- um servidor do Control Center que você administre (o **proprietário do
-  servidor**).
+- Um provedor OIDC em que você possa criar um cliente. Anote o seu **ID de cliente** e a sua **URL do emissor** (a base sob a qual fica o documento
+  `.well-known/openid-configuration`), além do **segredo do cliente**, se for um cliente confidencial. Um cliente público com PKCE não precisa de nenhum; alguns provedores o chamam de "SPA"
+  ou "native"
+- A URL do emissor precisa ser **https** (`http` somente para `localhost`,
+  `127.0.0.1` ou `::1`)
+- Você é o **proprietário do servidor**
 
 ## Etapas
 
 1. Abra **Configurações → Servidor → Início de sessão único** e mude para
    **OpenID Connect**.
-2. Preencha a **URL do emissor**, o **ID de cliente** e o **Segredo do
-   cliente (opcional)** quando o provedor tiver emitido um. O Control Center
-   descobre os endpoints a partir do documento de descoberta padrão do
-   emissor — sem configuração por provedor.
+2. Preencha a **URL do emissor** e o **ID de cliente**, e o
+   **Segredo do cliente (opcional)** quando o provedor tiver emitido um.
 3. No provedor, registre o redirecionamento
-   `https://<your-server>/oidc/callback` nesse cliente.
+   `https://<your-server>/oidc/callback` nesse cliente e permita os escopos
+   `openid profile email`.
 4. Se os seus grupos estiverem sob uma declaração diferente de `groups`,
    defina o nome do **Claim de grupos**; mapeie grupos para papéis se quiser
    (o SSO nunca consegue conceder o papel de proprietário).
-5. Escolha a política de associação (adicionar automaticamente a todos os
-   espaços de trabalho ou exigir convites por espaço de trabalho), ative
+5. Se as pessoas já têm contas neste servidor, confirme os endereços delas
+   primeiro: veja [Como os logins correspondem a contas existentes](#como-os-logins-correspondem-a-contas-existentes).
+6. Escolha a política de associação (**Adicionar utilizadores a todos os espaços na primeira sessão**, ou exigir convites por espaço de trabalho), ative
    **Usar OpenID Connect para entrar** e pressione **Salvar conexão**.
-6. Pressione **Testar ligação** — o servidor busca o documento de descoberta
-   do emissor e confirma os endpoints dele, então um toast verde significa
-   que tudo, exceto a ida e volta pelo navegador, funciona. Para verificar
-   também o registro do cliente, use o
-   [verificador abaixo](#verifique-sua-configuração-nesta-página).
-7. Faça um login: a tela de conexão web mostra **Entrar com OpenID
-   Connect**, ou abra `https://<your-server>/oidc/login` diretamente.
+7. Pressione **Testar ligação**. Ele verifica o documento de descoberta do emissor, tudo exceto a ida e volta pelo navegador. Para verificar
+   também o registro do cliente, use o [verificador abaixo](#verifique-sua-configuração-nesta-página).
+8. Faça um login: a tela de conexão web mostra
+   **Entrar com OpenID Connect**, ou abra `https://<your-server>/oidc/login` diretamente.
+9. Opcional: para tornar o SSO a única forma de entrar, desative **Permitir emparelhamento manual
+   (códigos de convite e chaves de emparelhamento)** no cartão **Emparelhamento manual**. O
+   servidor recusa enquanto nenhuma conexão SSO estiver ativa.
 
-As declarações (e-mail, nome, grupos) são lidas do endpoint de token do
-emissor por TLS, pelo seu servidor — o navegador nunca as fornece, então não
-há verificação local de assinatura JWT envolvida. O cliente deve poder
-solicitar o escopo `openid profile email`, que é exatamente o que o Control
-Center pede.
-
-Como esse canal TLS é a única coisa que autentica as declarações, a URL do
-emissor precisa ser **https** — um emissor em texto simples permitiria que
-qualquer atacante no caminho forjasse identidades em massa. `http` é aceito
-apenas para emissores de loopback (`localhost`, `127.0.0.1`, `::1`), para
-desenvolvimento local.
-
-:::note[Cliente público ou cliente confidencial?]
-O formato padrão — e recomendado — é um **cliente público** usando o fluxo
-de código de autorização com **PKCE** (RFC 7636): o verificador de código de
-uso único que o servidor guarda substitui o segredo, e a troca de token fica
-vinculada à solicitação de autorização que a iniciou. Não há segredo a
-vazar, e um código de autorização roubado é inútil sem o verificador. Alguns
-provedores chamam esse tipo de cliente de "SPA" ou "native" na hora de
-criá-lo.
-
-Se o seu provedor tiver emitido um cliente **confidencial**, marque o
-cliente como público no provedor (o PKCE continua ativo de qualquer forma)
-ou cole o segredo do cliente no campo **Segredo do cliente (opcional)** da
-conexão. O segredo é guardado no arquivo de segredos 0600 do servidor (nunca
-no banco de dados), enviado ao endpoint de token como `client_secret_post` e
-nunca devolvido por RPC; deixar o campo em branco ao salvar mantém o segredo
-guardado. Quando um login falha na troca de token, o log do servidor informa
-o erro do próprio provedor (`invalid_client` quase sempre significa que o
-segredo está ausente ou incorreto).
-:::
-
-:::note[Alcançabilidade]
-O login em si é mediado pelo navegador: o emissor apenas redireciona o
-navegador do usuário de volta para `/oidc/callback`, e o seu servidor faz uma
-chamada HTTPS de saída ao endpoint de token — nenhuma conexão de entrada
-vinda do emissor é necessária, então um servidor atrás de NAT funciona desde
-que os navegadores dos usuários consigam alcançá-lo (LAN, VPN, Tailscale ou
-um túnel). **O provisionamento por SCIM é a exceção**: o IdP chama o seu
-servidor diretamente, o que exige um túnel ou uma URL pública — veja
-[provisionar usuários com SCIM](/pt-BR/manual/guias/sso-scim).
-:::
+Os navegadores das pessoas precisam alcançar o servidor; o emissor nunca o chama.
+[Provisionamento SCIM](/pt-BR/manual/guias/sso-scim/) é a exceção.
 
 ## Como os logins correspondem a contas existentes
 
-Um login por meio do provedor de identidade encontra a conta dele nesta ordem:
+Um login encontra uma conta existente pela identidade SSO fixada nela, ou por um endereço de e-mail que tanto o provedor (`email_verified: true`) quanto a conta atestam. Um endereço que alguém digitou no próprio perfil ou em um convite não corresponde a nada, então confirme esses primeiro: abra **Configurações → Servidor → Pessoas** e use **Confirmar e-mail** em cada linha marcada como **E-mail não confirmado**. Caso contrário, cada uma dessas pessoas recebe uma segunda conta no primeiro login SSO, ou é recusada quando **Provisionar utilizadores desconhecidos na primeira sessão** está desativado. As regras completas estão na [referência de SSO](/pt-BR/manual/referencia/sso/#correspondência-de-contas).
 
-1. **A identidade fixada.** O primeiro login por SSO fixa o subject do provedor
-   (emissor mais `sub`) à conta. Todo login posterior com esse subject é essa
-   conta.
-2. **Um e-mail verificado dos dois lados.** Do contrário, o login corresponde a
-   uma conta pelo e-mail somente quando o provedor envia `email_verified: true` e
-   o endereço da conta também está verificado. Um endereço é verificado quando o
-   SSO ou o SCIM o definiram, ou quando o proprietário do servidor o confirmou. O
-   endereço do próprio proprietário conta.
-
-Endereços de e-mail são armazenados e exibidos em minúsculas, e a correspondência
-ignora maiúsculas. Um endereço verificado identifica uma conta somente quando
-exatamente uma conta o possui; se duas contas tiverem o mesmo endereço verificado,
-ele não corresponde a nenhuma.
-
-Um endereço que alguém digitou no próprio perfil, ou em um convite, não é
-verificado e não corresponde a nada. Editar um endereço limpa o estado verificado
-dele até que alguém o confirme de novo. Um login nunca corresponde pelo nome de
-usuário.
-
-Quando nada corresponde, o login cria uma nova conta se **Provisionar
-utilizadores desconhecidos na primeira sessão** estiver ativado, e é recusado se
-estiver desativado.
-
-### Antes de ativar o SSO para pessoas que já têm contas
-
-Confirme os endereços delas primeiro. Abra **Configurações → Servidor → Pessoas**,
-em que cada conta mostra **E-mail não confirmado** até que alguém a tenha
-confirmado, e use **Confirmar e-mail** na linha de cada pessoa. Somente o
-proprietário do servidor vê esta lista. Sem isso, cada uma dessas pessoas recebe
-uma segunda conta no primeiro login por SSO, ou é recusada quando o provisionamento
-de utilizadores desconhecidos está desativado.
-
-Uma pessoa vê "Só você informou este endereço. O login único não o reconhecerá até que o proprietário do servidor o confirme." abaixo do campo
-de e-mail do próprio perfil enquanto o endereço não estiver confirmado.
-
-### Provedores que não enviam `email_verified`
-
-Alguns provedores omitem essa declaração. O Microsoft Entra ID omite por padrão.
-Uma declaração ausente não é um sim; por isso, com esse tipo de provedor, um login
-corresponde somente pela identidade fixada, e o primeiro login de uma pessoa nunca
-encontra a conta existente dela pelo e-mail. Provisionar a conta com SCIM não ajuda
-nesse primeiro login por OIDC. Os caminhos práticos são:
-
-- deixar **Provisionar utilizadores desconhecidos na primeira sessão** ativado e
-  deixar o primeiro login criar a conta, ou
-- configurar o provedor para emitir `email_verified`, e então confirmar os
-  endereços correspondentes como descrito acima.
+Alguns provedores omitem `email_verified`; o Microsoft Entra ID faz isso por padrão. Com esse tipo de provedor, um primeiro login nunca encontra uma conta existente pelo e-mail. Ou deixe o primeiro login criar a conta, ou configure o provedor para enviar `email_verified` e confirme os endereços.
 
 ## Verifique sua configuração nesta página
 
@@ -156,25 +66,24 @@ cliente.
 
 ## Solução de problemas
 
+### Um login falha na troca de token
+
+O log do servidor informa o erro do provedor. `invalid_client` quase sempre significa que o cliente é confidencial e que o segredo dele está ausente ou errado: cole-o em **Segredo do cliente (opcional)**, ou torne o cliente público no provedor. Deixar o campo em branco ao salvar mantém o segredo armazenado.
+
 ### Alguém ganhou uma segunda conta depois que o SSO foi ativado
 
-A conta existente dessa pessoa não tinha o endereço verificado quando ela fez o
-primeiro login por SSO, então o login não a encontrou e criou uma nova. Isso
-acontece quando o endereço foi digitado no perfil ou em um convite e o proprietário
-do servidor não o tinha confirmado, ou quando o provedor não enviou
-`email_verified: true`. Uma nova conta cujo provedor atestou o endereço fica com
-esse endereço, e a conta mais antiga que só o tinha digitado o perde.
-
-Para evitar isso com a próxima pessoa, confirme os endereços em **Configurações →
-Servidor → Pessoas** antes de elas fazerem login. Para quem já tem duas contas, a
-nova fica fixada à identidade SSO dela, então é a que os logins dela usarão daqui
-em diante.
+O endereço da conta existente dessa pessoa não foi confirmado, ou o provedor não enviou `email_verified: true`. A nova conta fica fixada à identidade SSO dela, então é ela que os logins dela usam daqui em diante. Confirme os endereços antes que a próxima pessoa entre.
 
 ### "Esta conta já está vinculada a uma identidade de SSO diferente"
 
-O login correspondeu a uma conta pelo e-mail verificado dela, mas essa conta já
-está fixada a outro subject ou a outro emissor: um usuário diferente no provedor, a
-mesma pessoa sob um novo provedor, ou uma conta que o SCIM criou sob o próprio
-identificador. A conta fixada recusa todas as outras identidades, então um
-endereço reciclado no provedor não consegue tomá-la. Faça login com a identidade à
-qual a conta foi vinculada pela primeira vez.
+O login correspondeu a uma conta pelo e-mail verificado dela, mas essa conta já está fixada a outro subject ou a outro emissor: um usuário diferente no provedor, a mesma pessoa sob um novo provedor, ou uma conta que o SCIM criou sob o próprio identificador. Faça login com a identidade à qual a conta foi vinculada pela primeira vez.
+
+## Guias relacionados
+
+- [Faça login na sua equipe com SSO](/pt-BR/manual/tutoriais/sso/)
+- [Provisionar usuários com SCIM](/pt-BR/manual/guias/sso-scim/)
+
+## Conceitos relacionados
+
+- [Login único](/pt-BR/manual/conceitos/sso/)
+- [Referência de configuração do SSO](/pt-BR/manual/referencia/sso/)

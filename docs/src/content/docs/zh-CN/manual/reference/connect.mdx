@@ -2,7 +2,7 @@
 title: Control Center Connect 参考
 description: Connect 能看到什么、永远看不到什么，三种模式、工作区自己的选择、安装身份、封存的凭据、配置信任，以及每一项配置、操作与状态代码。
 slug: zh-CN/手册/参考/connect
-sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
+sourceHash: 0d36d409bcb2cc46c600ab1a350ca7c8d82743d2
 ---
 
 Control Center Connect 会为尚未注册自己应用的服务器执行提供商登录。服务器可以使用
@@ -29,7 +29,8 @@ Control Center 托管的 Connect、其组织自行运行的 Connect（[运行 Co
 
 | Connect 能看到                                                                                | Connect 永远看不到                                                    |
 | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| 服务器的安装 ID 与请求签名                                                                    | 源代码、仓库内容、差异或 pull request 文本                            |
+| 服务器的安装 ID 与请求签名                                                                    | 源代码、仓库内容或差异                                                  |
+| 它以机器人身份发布的审查、审查评论和回复的文本与文件路径，仅保存在内存中：从不存储或记录 | 它未被要求发布的 pull request 文本                              |
 | 登录期间，完成登录的那个提供商账户                                                            | 工单、转录稿，或工作区数据库中的任何内容                              |
 | 某份凭据属于哪个工作区，以封存内的不透明 ID 形式呈现                                          | 服务器自己的应用密钥：它们永远不会离开服务器                          |
 | 仅适用于单个仓库的 GitHub 令牌是为哪个仓库签发的                                              | 静态存储的刷新令牌：它们只存在于服务器保存的封存之内                  |
@@ -51,11 +52,6 @@ Connect 对进行中的登录、nonce 和缓存最多保留 10 分钟，对每�
 服务器环境或 `.env` 中的 `CC_CONNECT_URL` 会锁定这一选择：`hosted`、`off` 或某个
 Connect 地址。之后的设置会显示这一锁定，且无法更改它。
 
-本构建版本没有内置任何托管配置密钥，因此托管模式会报告 `hosted_unprovisioned`，
-且不提供任何通道。自有应用与自定义 Connect 都可以正常工作。
-
-托管的 Connect 运行在单个容器中。其封存密钥和共享 GitHub App 的私钥是那里的环境变量，而不是 GitHub 对 App 私钥所建议的、仅用于签名或解密的密钥库中的密钥。这是当前配置中已知的一个缺口。
-
 服务器最多每 10 分钟读取一次 Connect 的配置，每次调用最多等待 5 秒。当 Connect 无法
 连接时，它会继续使用最后一份有效的配置，并由设置将其标记为过期。
 
@@ -64,7 +60,7 @@ Connect 地址。之后的设置会显示这一锁定，且无法更改它。
 **设置 → 工作区 → 集成 → Control Center Connect** 会为某个工作区覆盖服务器的选择。每位成员都能看到它以及每次登录在哪里运行；只有工作区管理员可以更改。
 
 | 选项                          | 行为                                                                                                                                                                 |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | **与此服务器相同**            | 默认值。工作区运行服务器所有者选定的任何配置；选项会写明该配置                                                                                                        |
 | **使用 Control Center 的应用** | Control Center 托管的 Connect，无论服务器使用什么                                                                                                                    |
 | **使用我自己的应用**          | 仅使用工作区自己的应用：其 GitHub App、Google 客户端、Linear 应用、Klipy 密钥与 Slack 应用。没有对应应用的提供商在此处关闭；只配置了一部分则是设置错误                |
@@ -78,9 +74,8 @@ Connect 地址。之后的设置会显示这一锁定，且无法更改它。
 
 ## 安装身份
 
-
 | 项目            | 说明                                                                                                             |
-| --------------- | ---------------------------------------------------------------------------------------------------------------- |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
 | 安装密钥        | 服务器机密文件中的一个 32 字节种子（`connect_install_key`），与设备配对密钥分开                                   |
 | 每个 Connect 的密钥 | 由种子与该 Connect 的地址派生出的 Ed25519 密钥。每个发往 Connect 的请求都用它签名（RFC 9421）                 |
 | 安装 ID         | 由该公钥派生出的 26 个字符。显示在设置中，以及 `cc_server connect status` 的输出里                               |
@@ -103,12 +98,10 @@ Connect 地址。之后的设置会显示这一锁定，且无法更改它。
 
 共享 GitHub App 的安装可以从每台服务器使用。Connect 不记录哪台服务器可以使用它。
 
-- **设置 → 工作区 → 集成** 中的**安装 GitHub 应用**会打开该应用在 GitHub 上的安装页面。
-  服务器会根据 Connect 配置中的应用名称生成链接
+- **设置 → 工作区 → 集成** 中的**安装 GitHub 应用**会打开该应用在 GitHub 上的安装页面
 - 单个仓库的令牌需要应用已安装在仓库所有者账户上，并且登录的人有权访问该仓库。
   这是该人自己的令牌，受其角色限制，绝不会更多
 - 组织可以在 GitHub 上限制 Control Center：移除安装、缩小仓库范围或移除该成员
-- 对于只有此人能进行的调用（例如列出他们的安装），Connect 会把此人自己的 App 用户令牌交给服务器，而不是仅限单个仓库的令牌。在某台服务器上登录，就意味着信任该服务器持有这份令牌
 - 强制执行 GitHub IP 允许列表的组织无法使用托管 Connect，因为其地址并不固定。它应改为注册自己的 GitHub App，部署在自己的服务器上，或部署在它运行的 Connect 上
 - **断开连接**只撤销那一次登录：Connect 只使用一次其刷新令牌，并删除返回的内容，删除其用户令牌以及 Connect 为其签发的仅限单个仓库的令牌。保存在任何地方的该封存副本都会失效。此人在其他服务器和工作区上的登录会继续工作。若要完全从某个 GitHub 账户中移除 Control Center，请在 GitHub 的 **Settings → Applications → Authorized GitHub Apps → Revoke** 中将其吊销
 
@@ -117,16 +110,17 @@ Connect 地址。之后的设置会显示这一锁定，且无法更改它。
 以应用机器人身份（`as: app`）签发的令牌，在 GitHub 上对同一 Connect 下的每台服务器都显示为同一个机器人：GitHub 无法区分这些服务器。
 
 - 每台服务器都可以让机器人读取和评论：`read`、`review` 与 `comment`（issue 和 pull request 上的评论、标签、负责人和反应）
-- 仅允许 Connect 运营方在 `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` 中列出的服务器，才可以以机器人身份审查 pull request（`bot`，该令牌会写入 pull request）。其他每台服务器都会收到 `needs_requester`，并改由负责任的人自己的令牌发布审查，而 GitHub 会将其限制在该人身上：审查会以其名义出现。这涵盖 AI 审查发布、审查评论和请求审查者
+- 对每台服务器，Connect 本身都会以机器人身份发布：带有结论的已发布 AI 审查、行内审查评论、审查线程中的回复，以及对审查评论的 👀 认领。它会先检查提出请求的人是否有权推送到该仓库
+- 已发布的 AI 审查在结论为 **Ship** 时批准，在带有严重问题的 **Block** 结论下请求修改；其他任何结论都只是评论，并会撤回机器人先前的结论。机器人绝不会批准由智能体创建的 pull request。在共享的 Connect 上，批准可以来自任何一台有能够推送的人登录过的服务器，因此请不要将机器人列入分支的必需审查者，或改用你自己的 GitHub 应用。其他所有自动化批准均会被拒绝
+- 以机器人身份（`bot`，该令牌会写入 pull request）进行的其他任何审查写入（例如请求审查者），仅允许 Connect 运营方在 `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` 中列出的服务器使用。其他每台服务器都会收到 `needs_requester` 应答，并改由负责任的人以其自己的令牌、以其名义进行该变更
 - 推送、创建分支和打开 pull request（`write`）从不以共享机器人身份签发，它们总是使用请求者自己的登录
-- 在任何令牌上，批准 pull request 都绝不自动化
 - 拥有自己 GitHub App 的服务器或工作区在所有这些事情上都保留机器人，包括审查
 
 ### 组织所有者和成员应当了解的事项
 
-- 有人登录的服务器持有其 App 用户令牌：每个令牌最长 8 小时，并一直续期直到他们断开连接。该令牌可以代表他们，在他们能访问的、共享 App 所安装的每个仓库上行事。Connect 可以彻底切断某台服务器（已退役或被拒绝的安装），但已交出的令牌在过期前仍然有效
+- 有人登录的服务器持有其 App 用户令牌，用于只有该人才能发起的调用：每个令牌最长 8 小时，并一直续期直到他们断开连接。该令牌可以代表他们，在他们能访问的、共享 App 所安装的每个仓库上行事。Connect 可以彻底切断某台服务器（已退役或被拒绝的安装），但已交出的令牌在过期前仍然有效
 - 在组织上安装共享 GitHub App，即是为每位成员登录的每台 Control Center 服务器授予同意，而不只是某一台服务器
-- 如上所述，机器人是共享的：组织无法在 GitHub 上分辨出是哪台服务器以机器人身份行事
+- 托管的 Connect 将其密封密钥和共享 GitHub App 的私钥保存在环境变量中，而不是仅用于签名或解密的密钥保管库中
 - 希望拥有自己边界的组织应注册自己的 GitHub App 并运行自己的 Connect（[运行 Connect 服务器](/zh-CN/手册/操作指南/运行-connect-服务器/)），或在自己的服务器上配置该应用
 
 ## 配置信任
@@ -151,7 +145,7 @@ Connect 地址。之后的设置会显示这一锁定，且无法更改它。
 工作区自己的选择有独立的操作，每个操作都会指明工作区：
 
 | 操作                           | 谁                 | 作用                                                                                                       |
-| ------------------------------ | ------------------ | ---------------------------------------------------------------------------------------------------------- |
+| ------------------------------ | ------------------ | ----------------------------------------------------------------------------------- |
 | `workspaceConnect.status`      | 任何成员           | 选择、它解析为什么、健康状态以及每个提供商的来源。安装 ID 与待处理的固定项仅限管理员                         |
 | `workspaceConnect.set`         | 工作区管理员       | 设置 `inherit`、`hosted`、`custom`（配合 `url`）或 `own`                                                    |
 | `workspaceConnect.test`        | 工作区管理员       | 重新获取该工作区的 Connect 配置并报告健康状态                                                              |
@@ -164,23 +158,27 @@ Connect 地址。之后的设置会显示这一锁定，且无法更改它。
 
 1. 服务器请求 Connect 开始该通道，并获得提供商的授权地址，在显示之前会先检查它。GitHub 始终会显示其账户选择器
 2. 用户在浏览器中批准。提供商返回 Connect
-3. Connect 会显示发起登录的服务器将能够以该用户身份做什么，以及持续多久。Connect 无法判断是谁在运行该服务器，因此页面只会在用户自己发起了登录时请其继续，如果是别人发给他们的链接则请其关闭页面。当浏览器所在的网络与发起登录的网络不同时，页面会说明这一点：对于托管服务器或其他设备来说这是正常的，但它也正是网络钓鱼的样子。**取消**会结束登录：提供商的代码永远不会被使用。每个页面只会应答一次：若应答不是来自 Connect 刚刚显示的那个页面，则会被拒绝
+3. Connect 会显示发起登录的服务器将能够以该用户身份做什么，以及持续多久，并且仅在用户自己发起了登录时才请其继续。当浏览器所在的网络与发起登录时的网络不同时，页面也会说明这一点。**取消**会结束登录：提供商的代码永远不会被使用
 4. 点击**继续**后，Connect 显示一组 8 个字符的代码，以及一个 `control-center://oauth-done` 链接。任何拿到该代码的人都会获得刚刚批准的访问权限，因此它只应送往发起登录的地方
 5. 用户把代码输入应用，或点开链接。服务器凭该代码以及它自己对本次请求的证明认领这次登录
 
-登录会在 10 分钟后过期。输错五次代码会使其结束。不是由此应用发起的链接会以
-**登录并非从这里发起**拒绝。Connect 会限制一个网络地址能发起多少次登录，以及 GitHub 令牌按人与服务器、按人跨服务器、按地址以及对整个应用的签发频率。新登录有其自己的预算，因此它们绝不会拖慢其他人所需的续期。超过限制时，调用会以 `rate_limited` 被拒绝，服务器稍后会再试，且不会让任何人登出。超过该人限制的登录会在 GitHub 上被撤销并遭到拒绝。
+登录会在 10 分钟后过期。输错五次代码会使其结束。不是由此应用发起的链接会以**登录并非从这里发起**被拒绝。调用超过 Connect 的某项[限制](#配置日志与限制)时，会以 `rate_limited` 被拒绝，服务器稍后会再试，且不会让任何人登出。超过该人限制的登录会在 GitHub 上被撤销并遭到拒绝。
 
 ## 轮换安装密钥
 
-只有服务器所有者可以轮换密钥，方法是在 **设置 → 服务器 → 单点登录** 中的 **Control Center Connect** 卡片上点击**轮换密钥**。没有对应的命令。轮换会：
+当服务器的机密文件可能已泄露时，请轮换它。只有服务器所有者可以轮换，且只能在应用中进行：
+
+1. 打开 **设置 → 服务器 → 单点登录**，在 **Control Center Connect** 卡片上点击 **轮换密钥**，然后确认
+2. 如果出现 **Connect 无法停用旧密钥**，请在 Connect 可连接后重试一次，或点击 **仍然轮换**
+3. 若使用自定义 Connect，请将新的 **安装 ID** 发送给其运营方，以加入允许列表
+
+轮换时：
 
 - 让每一条经由 Connect 的通道上的所有人登出。对于旧密钥曾被使用过的每台 Connect 服务器，服务器会撤销它从该处持有的 GitHub 与 Slack 登录（Google 登录没有可撤销的内容，会自行失效）
 - 在每台这样的 Connect 服务器上退役旧的安装 ID。该请求以旧密钥签名，并以服务器从该 Connect 持有的一份凭据封存作为证明。此后 Connect 会拒绝所有使用旧密钥发出的请求，因此从本服务器获取的封存或旧密钥副本都将无用；绑定到旧 ID 的 Slack 工作区会被释放，以便它们可以重新连接。已经交出的令牌在过期前仍然有效（机器人令牌为一小时，个人令牌为八小时）。若服务器没有持有某台 Connect 的任何封存，则该 Connect 无可退役，会被跳过
 - 然后为服务器分配新的安装密钥和新的安装 ID
-- 若某台 Connect 服务器无法连接，或拒绝退役旧 ID，则会在切换密钥前停止，并显示 **Connect 无法停用旧密钥**。**仍然轮换**会无论如何切换密钥；此时旧安装 ID 在那台 Connect 上仍可使用，直到其令牌过期，对于 GitHub 最长为 8 小时
+- 若某台 Connect 服务器无法连接，或拒绝退役旧 ID，则会在切换密钥前停止。**仍然轮换**会无论如何切换密钥；此时旧安装 ID 在那台 Connect 上仍可使用，直到其令牌过期，对于 GitHub 最长为 8 小时
 - 不影响通过服务器自有应用的登录
-- 需要把新的安装 ID 加入自定义 Connect 的允许列表
 
 ## 状态代码
 
@@ -194,7 +192,113 @@ Connect 地址。之后的设置会显示这一锁定，且无法更改它。
 | `pins_changed`         | 自定义 Connect 公布了不同的应用标识符                                |
 | `protocol`             | Connect 的响应格式是这台服务器无法理解的                             |
 
-## 相关内容
+## Connect 服务器配置
+
+你自行运行的 Connect（[运行 Connect 服务器](/zh-CN/手册/操作指南/运行-connect-服务器/)）从环境变量获取所有设置。任何机密都可以改为从挂载的文件中读取：用 `NAME_FILE` 代替 `NAME`（同时设置两者会被拒绝）。Connect 最多每 30 秒重新读取一次文件，并保留最后一个有效值。标记为 **dual** 的机密在轮换期间还接受 `NAME_PREVIOUS`（或 `NAME_PREVIOUS_FILE`）。
+
+当 Connect 的配置开放、不安全或只完成了一半时，它会拒绝启动（退出代码为 `78`），并打印出哪个变量有误。变量不完整的提供方会被排除在其配置之外，并回复 `provider_unavailable`。
+
+### 地址与访问
+
+| 变量                            | 默认值    | 含义                                                                                                                             |
+| ------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `CONNECT_PUBLIC_URL`            | 必填      | 规范的公开地址。HTTPS，或仅限回环地址的 `http`。带路径表示挂载。不得包含查询字符串或片段                                           |
+| `CONNECT_ALLOWED_INSTALLS`      | 必需      | 以逗号分隔的安装 ID。仅当与已签名的配置一起使用时才接受 `*`                                           |
+| `CONNECT_DENY_INSTALLS`         |           | 即使已被允许也会被拒绝的安装 ID                                                                                                  |
+| `CONNECT_GITHUB_ALLOWED_OWNERS` |           | 数字形式的 GitHub 所有者 ID。设置后，只为这些所有者拥有的仓库签发仓库令牌。它不限制谁可以登录：获准使用此 Connect 的人仍会收到他们自己的 App 用户令牌。若只为一个组织服务，请让 App 仅限该组织使用                                                         |
+| `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` |      | 允许让 App 的机器人执行除已发布 AI 审查、审查评论和回复之外的其他审查写入操作的安装 ID。默认为空；拒绝 `*`，且每个 ID 也必须已被允许 |
+| `CONNECT_HOST`, `CONNECT_PORT`  | `0.0.0.0`, `8790` | 绑定地址与端口                                                                                                           |
+| `CONNECT_TRUST_PROXY`           | `0`       | `X-Forwarded-For` 中受信任的代理跳数（0 到 8）。仅用于按地址的限制、登录页面的网络提示以及日志中记录的地址。在代理之后时，`0` 会把每个客户端都视为代理，并且日志会对此提示一次                                                           |
+
+### 提供商通道
+
+| 变量                            | 默认值    | 含义                                                                                                                             |
+| --------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------- |
+| `CONNECT_GITHUB_APP_ID`, `CONNECT_GITHUB_APP_SLUG`, `CONNECT_GITHUB_CLIENT_ID` |         | GitHub App                                                                  |
+| `CONNECT_GITHUB_CLIENT_SECRET`                                              |         | 密钥，双值                                                                  |
+| `CONNECT_GITHUB_APP_PRIVATE_KEY` |  | 密钥。App 的私钥（PEM） |
+| `CONNECT_GOOGLE_CLIENT_ID`, `CONNECT_GOOGLE_CLIENT_SECRET`                  |         | Google 客户端。密钥为双值                                                   |
+| `CONNECT_LINEAR_CLIENT_ID`                                                  |         | Linear 应用。没有密钥                                                       |
+| `CONNECT_SLACK_APP_ID`, `CONNECT_SLACK_CLIENT_ID`                           |         | Slack 应用                                                                  |
+| `CONNECT_SLACK_CLIENT_SECRET`, `CONNECT_SLACK_SIGNING_SECRET`               |         | 密钥，双值                                                                  |
+| `CONNECT_KLIPY_APP_KEY`                                                     |         | Klipy GIF 搜索密钥。密钥，双值                                              |
+| `CONNECT_KLIPY_MODE`                                                        | `proxy` | `proxy` 会把密钥留在 Connect 中；`key` 会把它交给服务器                     |
+| `CONNECT_<LANE>_SECRET_GENERATION`                                          | `1`     | GitHub、Google 与 Slack：记录在新封存中的世代                               |
+| `CONNECT_<LANE>_MIN_SEAL_GENERATION`                                        | `1`     | GitHub、Google 与 Slack：较旧的封存必须重新登录                             |
+| `CONNECT_<LANE>_ACCEPTS_NEW`                                                | `true`  | GitHub、Google、Linear 和 Slack：设为 `false` 会停止新的登录，而已有的登录会继续刷新                       |
+
+### 封存、状态与存储
+
+| 变量                            | 默认值    | 含义                                                                                                                             |
+| --------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `CONNECT_SEAL_BACKEND`                                    | `local`                    | `local` 或 `gcp-kms`                                                                                       |
+| `CONNECT_SEAL_KEYS`                                       |                            | 密钥，`local` 时必填。以逗号分隔的 `kid:key` 条目，最新的在前；较旧的条目仍可解密                          |
+| `CONNECT_KMS_KEY`                                         |                            | `projects/…/locations/…/keyRings/…/cryptoKeys/…`，`gcp-kms` 时必填                                         |
+| `CONNECT_STATE`                                           | `memory`                   | 单实例使用 `memory`，多实例使用 `redis`。内存存储已满时会拒绝新的登录与请求，而不是遗忘一个仍然有效的条目                                                                    |
+| `CONNECT_REDIS_URL`                                       |                            | 密钥。`redis://` 或 `rediss://`。Redis 6.2 或更高版本，且 `maxmemory-policy noeviction`，两者都会在启动时检查                                                                            |
+| `CONNECT_REDIS_CA_FILE`                                   |                            | `rediss://` 使用的 CA 证书包                                                                               |
+| `CONNECT_BINDINGS`                                        | `file`                     | Slack 团队绑定的存放位置：`file` 或 `firestore`                                                           |
+| `CONNECT_DATA_DIR`                                        | `data`（镜像中为 `/data`） | 存放 `bindings.json` 与 `sightings.txt`。由一个 Connect 独占锁定：第二个指向同一目录的 Connect 无法启动 |
+| `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | `(default)` 数据库         | 用于 `CONNECT_BINDINGS=firestore`。Firestore 无响应时 Connect 不会启动                                                                          |
+
+### 配置、日志与限制
+
+| 变量                            | 默认值    | 含义                                                                                                                             |
+| --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
+| `CONNECT_SIGNED_CONFIG_FILE`            |                    | 离线签名的配置，按原样提供，并每 30 秒重新读取一次。由 Control Center 的托管 Connect 使用 |
+| `CONNECT_SIGNED_CONFIG`                 |                    | 同一份内联的签名配置，在启动时读取一次。同时设置两者会被拒绝                 |
+| `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | 签名配置必须通过验证的密钥                                                                          |
+| `CONNECT_CONFIG_EPOCH`                  | `1`                | 自托管 Connect 所生成配置的世代号                                                                   |
+| `CONNECT_LOG_HMAC_KEY`                  | 每个进程随机生成   | 密钥。设置它，可使代替安装 ID 的标记在重启与不同实例之间保持稳定                                    |
+| `CONNECT_SENTRY_DSN` |  | 密钥。一个 https Sentry DSN，错误行与安全信号会报告到该处：错误类型、堆栈帧、路由与请求 ID，绝不包括消息、正文或请求头 |
+| `CONNECT_SENTRY_ENVIRONMENT` | `self-hosted` | Sentry 环境 |
+| `CONNECT_LOG_PUSH_URL` | | 一个 `https` 地址，每条日志行也会分批发送到该处。仅在环回地址或 `.internal` 主机上才允许明文 `http` |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | 密钥。每批随请求发送的 `Authorization` 请求头，例如 `Basic …` 或 `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` 每批发送一个数组，`ndjson` 每条日志行发送一行 |
+| `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | 由 `/v1/version` 报告                                                                               |
+| `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | 每个安装的请求数                                                                                    |
+| `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | 每个地址的请求数（IPv6 地址按 /64 计算）                                                                                    |
+| `CONNECT_RATE_GLOBAL_PER_SECOND`        | `500`              | 整个实例的请求数                                                                                    |
+| `CONNECT_RATE_SLACK_HOOK_IP_PER_MINUTE` | `600` | 每个地址的 Slack 事件与命令投递数，与其他请求分开计算 |
+| `CONNECT_RATE_SLACK_HOOK_GLOBAL_PER_SECOND` | `100` | 整个实例的 Slack 事件与命令投递数 |
+| `CONNECT_RATE_SLACK_TEAM_PER_MINUTE`    | `600`              | 每个团队的 Slack 事件数                                                                             |
+| `CONNECT_RATE_KLIPY_PER_MINUTE`         | `120`              | 每个安装的 GIF 搜索次数                                                                             |
+| `CONNECT_RATE_KLIPY_IP_PER_MINUTE`      | `240`              | 每个地址的 GIF 搜索数（跨服务器）                                                                   |
+| `CONNECT_RATE_LOGINS_IP_PER_10_MINUTES` | `60`               | 每个地址发起的登录数                                                                                |
+| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_PER_HOUR` | `30`         | 每个 GitHub 账户在一台服务器上签发的 GitHub 令牌数（登录、刷新、仓库令牌）                          |
+| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_CEILING_PER_HOUR` | 上述值的 4 倍（`120`） | 同一 GitHub 账户在所有服务器上的上限                                                    |
+| `CONNECT_RATE_GITHUB_TOKENS_IP_PER_HOUR` | `600`             | 每个地址签发的 GitHub 令牌数                                                                        |
+| `CONNECT_RATE_GITHUB_EXCHANGE_CEILING_PER_HOUR` | `500`      | 整个应用的新 GitHub 登录数                                                                          |
+| `CONNECT_RATE_GITHUB_APP_MINTS_INSTALL_PER_HOUR` | `120`     | 每台服务器的机器人令牌数                                                                            |
+| `CONNECT_RATE_GITHUB_APP_MINTS_ACCOUNT_PER_HOUR` | `240`     | 每个提出请求的 GitHub 账户的机器人令牌数（跨服务器）                                                |
+| `CONNECT_RATE_GITHUB_APP_CEILING_PER_HOUR` | `3000`          | 整个应用的机器人令牌数                                                                              |
+| `CONNECT_RATE_GITHUB_TOKEN_CEILING_PER_HOUR` | `1500`        | 整个应用的刷新与仓库令牌数。新登录有上面单独的限制                                                  |
+| `CONNECT_GITHUB_TOKEN_CAP_WARN`         | `10`               | 一个 GitHub 账户在 Connect 记录警告之前可持有的有效仓库令牌数                                       |
+| `CONNECT_RATE_RETIRE_IP_PER_HOUR`       | `10`               | 每个地址退役的安装 ID 数（IPv6 按 /48 计算）                                                        |
+
+按安装、按地址以及按实例的请求限制按实例计数；其他限制通过状态存储共享。
+
+### 健康检查端点
+
+| 路径          | 返回内容                                                                                          |
+| ------------- | ------------------------------------------------------------------------------------------------- |
+| `/healthz`    | 进程正常响应。镜像的健康检查（`cc-connect --healthcheck`）会探测该端点              |
+| `/readyz`     | 状态存储和绑定存储正常响应，且 Redis（若使用）仍运行 `maxmemory-policy noeviction` |
+| `/v1/version` | 协议、版本和镜像摘要                                                                |
+
+### 安全日志事件
+
+| 事件                           | 级别  | 含义                                                                                                       |
+| ------------------------------ | ----- | ---------------------------------------------------------------------------------------------------------- |
+| `security.refusals`            | error | 同一类拒绝反复出现。被封锁或已退役的服务器仍在调用，或因确认码错误而作废的登录，会立即计入；错误签名、重放以及突发之后耗尽的限制 |
+| `security.install_first_seen`  | warn  | 服务器首次为某人完成登录                                                                                   |
+| `security.account_new_install` | error | 一个已在某台服务器上登录的账户又在另一台服务器上登录：可能是某人被骗批准了陌生人的服务器，也可能是某人拥有两台服务器 |
+| `security.sightings_unrecorded` | warn, error | 首次登录无法记录（存储失败，或已存满 200,000 条摘要）。该登录仍已完成 |
+| `oauth.done_refused`           | warn  | 同意页面的回答被拒绝。原因为 `origin` 或 `no_origin` 表示代理丢弃了 `Origin` 或 `Sec-Fetch-Site`，或者 `CONNECT_PUBLIC_URL` 不是浏览器使用的地址 |
+
+为了区分新旧，Connect 在 `sightings.txt` 中保存安装 ID 与账户 ID 的哈希值，从不保存 ID 本身。
+
+## 另请参阅
 
 - [运行 Connect 服务器](/zh-CN/手册/操作指南/运行-connect-服务器/)
 - [创建 GitHub App](/zh-CN/手册/操作指南/github-app/)

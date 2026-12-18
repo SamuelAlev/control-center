@@ -2564,6 +2564,22 @@ class AppLocalizationsNl extends AppLocalizations {
   String get permissionHostExecution => 'Opdrachten uitvoeren op de host';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'Ruimtes, gesprekken en runs wijzigen';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'Ruimtes, pipelines en runs verwijderen';
+
+  @override
+  String get permissionAutomationChange =>
+      'Pipelines, triggers en schema\'s wijzigen';
+
+  @override
+  String get permissionRunStart =>
+      'Runs starten in andere ruimtes en pipelines';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'Je login bij $provider is verlopen. Log opnieuw in.';
   }

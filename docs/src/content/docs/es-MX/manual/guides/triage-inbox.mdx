@@ -2,13 +2,10 @@
 title: "Clasificar tu bandeja de entrada"
 description: "Trabaja con la bandeja de entrada unificada: despeja lo que te bloquea, revisa lo que te espera y sigue tus propias PR."
 slug: es-MX/manual/guias/clasificar-bandeja-de-entrada
-sourceHash: 78a60272d46bc865d25bd7bc98796a89978e3e7c
+sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
 ---
 
-Esta guía te muestra cómo trabajar con la bandeja de entrada: la superficie que
-reúne en un solo lugar todo lo que te bloquea o te pide explícitamente a ti —
-aprobaciones de agentes pendientes, sincronizaciones de tickets fallidas y cada
-pull request en la que participas como revisor o autor.
+La bandeja de entrada reúne todo lo que te bloquea o te pide explícitamente a ti: aprobaciones de agentes pendientes, objetivos y propuestas que esperan una decisión, sincronizaciones de tickets fallidas, y cada pull request en el que participas como revisor o autor.
 
 ## Abre la bandeja de entrada
 
@@ -17,53 +14,12 @@ pull request en la que participas como revisor o autor.
    PR abiertas que esperan tu revisión.
 2. O presiona <kbd>⌘K</kbd> y ejecuta el comando de navegación **Bandeja de
    entrada**.
-3. O abre directamente un enlace profundo a
-   `/workspaces/<workspace-id>/inbox`.
 
-La entrada de la barra lateral siempre muestra el conteo en vivo, así que puedes
-ver cómo se acumula el trabajo de clasificación sin abrir la página.
+## Lee la bandeja de entrada
 
-## Lee la severidad de un vistazo
+La franja fijada **Requiere tu atención** se ubica encima de los pull requests, la más urgente primero, y luego la que lleva más tiempo esperando. Debajo, los pull requests se agrupan según lo que pasa a continuación: **Esperan tu revisión**, **Devueltas a ti**, **Aprobado**, **Borradores**, **Esperando revisores**, **Fusionándose y fusionadas recientemente**, **Esperando al autor**. Las secciones superiores son las que requieren _tu_ atención; el resto muestra en qué estado están _tus_ pull requests. **Esperan tu revisión** incluye los pull requests que todavía piden un equipo al que perteneces.
 
-Recorre de arriba a abajo; la bandeja de entrada ya está ordenada por urgencia:
-
-1. La franja fijada **Requiere tu atención** está encima de las secciones de PR.
-   Cada tarjeta lleva un chip de severidad. Las fuentes registradas (un agente
-   atascado en una solicitud de confirmación, una sincronización de tickets cuyo
-   espejo del proveedor está desactualizado) emiten **Bloqueado**.
-2. Dentro de la franja, la severidad más urgente va primero; en caso de empate,
-   gana el elemento que lleva más tiempo esperando.
-3. Debajo de la franja, las PR se agrupan en secciones fijas del ciclo de vida
-   de revisión — **Esperan tu revisión**, **Devueltas a ti**, **Aprobadas**,
-   **Borradores**, **Esperando revisores**, **Fusionándose y fusionadas
-   recientemente**, **Esperando al autor**. Las secciones de arriba son lo que
-   te necesita _a ti_; el resto es donde están _tus_ PR. **Esperan tu revisión**
-   incluye las PR que aún solicitan un equipo al que perteneces en los hosts que
-   los tienen (GitHub quita el equipo en cuanto algún compañero revisa).
-
-Un elemento solo llega a la bandeja de entrada cuando bloquea algo o te solicita
-explícitamente. Una franja vacía más una lista de secciones vacía muestra
-**Estás al día** solo cuando ese vacío es confiable.
-
-## Una sola bandeja de entrada en todos los hosts de código
-
-Si el espacio de trabajo tiene repos en más de un host de código, la bandeja de
-entrada los fusiona en un solo flujo: una pull request de GitHub y una de
-Bitbucket quedan en la misma sección, ordenadas por hora en lugar de agruparse
-por proveedor. El metadato `repo #number` de la fila es lo que permite
-distinguirlas.
-
-«Tuyo» se resuelve **por host**, porque eres una cuenta distinta en cada uno. Una
-pull request solo cuenta como tuya, o como que solicita tu revisión, cuando
-coincide con tu identidad en el host donde realmente vive ese repo.
-
-Un host caído o no conectado no aporta nada y deja intacto el resto de la
-bandeja de entrada: una conexión rota nunca vacía toda la lista. El estado vacío
-nombra una salvedad en lugar de **Estás al día** cuando todavía no se resuelve el
-inicio de sesión en ningún host (**No se pudo confirmar tu cuenta de GitHub** —
-el texto sigue nombrando a GitHub), cuando githubstatus.com reporta un incidente,
-o cuando está suspendida una instalación de GitHub App que cubre repos
-vinculados.
+Los pull requests de todos los hosts de código del espacio de trabajo aparecen en las mismas secciones. Un host caído o sin conectar deja intacto el resto; consulta [Conectar un host de código](/es-MX/manual/guias/conectar-host-de-codigo/#espacios-de-trabajo-mixtos). **Estás al día** aparece solo cuando la bandeja puede confiar en que está vacía. De lo contrario, indica por qué podría estar mal, por ejemplo **No se pudo confirmar tu cuenta de GitHub** o **GitHub podría estar caído**.
 
 ## Despeja la franja de atención
 
@@ -73,31 +29,10 @@ Cada tarjeta de la franja tiene una sola acción siguiente:
    **Revisar**: llegas al espacio de ese agente con su confirmación pendiente.
    Aprueba o rechaza ahí (consulta
    [Chatear con un agente](/es-MX/manual/guias/chatear-con-agente/)).
-2. Si una tarjeta dice **Error de sincronización** de un proveedor, haz clic en
-   **Abrir**: llegas a **Ajustes → Espacio de trabajo → Integraciones**, cuya tarjeta
-   **Estado de sincronización** muestra la última sincronización de cada
-   conexión, su racha de fallas consecutivas y su resultado más reciente. En la
-   bandeja de entrada solo aparece la última falla de cada proveedor, así que una
-   sincronización recuperada limpia la tarjeta.
-3. Si una tarjeta dice **El objetivo espera revisión** o **El objetivo te necesita**, haz clic en **Revisar**: llegarás a la página del objetivo, donde lo apruebas, lo reanudas o respondes lo que espera. Reanudar es para la persona que inició el objetivo. Aprobar un objetivo que inició un pipeline es para la persona que inició esa ejecución (consulta [Perseguir un objetivo](/es-MX/manual/guias/perseguir-un-objetivo/)). Solo aparecen los objetivos en los que puedes actuar: uno que espera revisión, o uno que iniciaste y que necesita a una persona.
+2. Si una tarjeta dice **Error de sincronización** de un proveedor, haz clic en **Abrir**: llegas a **Ajustes → Espacio de trabajo → Integraciones**, cuya tarjeta **Estado de sincronización** muestra la última sincronización de cada conexión y ofrece **Sincronizar ahora**.
+3. Si una tarjeta dice **El objetivo espera revisión** o **El objetivo te necesita**, haz clic en **Revisar**: llegarás a la página del objetivo, donde lo apruebas, lo reanudas o respondes lo que espera (consulta [Perseguir un objetivo](/es-MX/manual/guias/perseguir-un-objetivo/)). Solo se listan los objetivos sobre los que puedes actuar.
 4. Si una tarjeta dice **Mejora propuesta**, haz clic en **Revisar**: llegarás a la propuesta, donde la aceptas o la rechazas.
 3. Las tarjetas desaparecen solas una vez que se resuelve el estado subyacente (se responde al agente, se recupera la sincronización, el objetivo avanza, se decide la propuesta): no hay nada que descartar manualmente.
-
-:::note[Estas son confirmaciones por turno, no aprobaciones de gobernanza]
-Una tarjeta de «aprobación de agente» es un agente en ejecución que se detiene a
-pedir permiso para una acción, en su propia conversación. Es algo distinto del
-registro `Approval` de gobernanza que los agentes crean con las herramientas MCP
-de aprobación: esos no tienen ninguna pantalla humana en la app y nunca aparecen
-aquí.
-:::
-
-:::caution[El estado de sincronización es de solo lectura]
-La tarjeta informa sobre las conexiones de sincronización de tickets; aparte de
-un botón **Sincronizar**, no puede crear, editar ni reconectar ninguna, y no hay
-otra pantalla que pueda hacerlo tampoco. Sin ninguna conexión configurada,
-simplemente dice «Aún no hay conexiones de sincronización», que es lo que muestra
-un espacio de trabajo recién creado.
-:::
 
 ## Filtra hasta lo que te bloquea
 
@@ -109,16 +44,7 @@ un espacio de trabajo recién creado.
    coinciden con cada opción.
 3. Los filtros activos aparecen como chips en la barra sobre la lista; haz clic
    en la ✕ de un chip para quitar ese criterio.
-4. Usa el riel izquierdo para saltar entre secciones: cada entrada muestra su
-   conteo en vivo y el resaltado sigue tu posición de desplazamiento. Haz clic en
-   el encabezado de una sección para contraer las secciones que no clasificas
-   (por ejemplo, **Borradores** mientras despejas revisiones).
-5. Haz clic en el encabezado de una columna (título, cambios o actualizado) para
-   ordenar todas las secciones; haz clic otra vez en la columna activa para
-   invertir la dirección. El botón de opciones de visualización controla la
-   visibilidad de borradores, la ventana de fusionadas recientemente, las
-   propiedades de fila, el orden y la agrupación (solo agrupar por autor cambia
-   el diseño de la bandeja de entrada).
+4. Usa el riel izquierdo para saltar entre secciones, y haz clic en el encabezado de una sección para contraer una que no clasificas (por ejemplo, **Borradores** mientras despejas revisiones).
 
 Los filtros de aquí son independientes de la cola de PR: acotar la bandeja de
 entrada nunca cambia los filtros de la cola, y viceversa.
@@ -132,44 +58,9 @@ entrada nunca cambia los filtros de la cola, y viceversa.
    sube las correcciones desde tu checkout o delega el seguimiento a un agente.
 4. Si la PR está en **Aprobadas**, fusíonala desde la página de detalle.
 5. Si prefieres delegar una revisión en lugar de hacerla tú, consulta
-   [Despachar revisores](/es-MX/manual/guias/despachar-revisores/) y
-   [el ciclo de vida del despacho](/es-MX/manual/conceptos/ciclo-de-vida-del-despacho/).
+   [Despachar revisores](/es-MX/manual/guias/despachar-revisores/).
 
-Cuando cambia el estado subyacente (tu revisión llega, la PR se fusiona), el
-clasificador vuelve a colocar la PR en su nueva sección automáticamente.
-
-## Deshaz una acción equivocada
-
-1. Presiona <kbd>⌘Z</kbd> para deshacer la última acción y <kbd>⌘⇧Z</kbd> para
-   rehacerla.
-2. Si hay un campo de texto enfocado, ⌘Z edita el texto del campo en su lugar:
-   haz clic fuera del campo primero para deshacer una acción de la app.
-
-## Consulta los atajos sin salir de la página
-
-Presiona <kbd>?</kbd> (sin ningún campo de texto enfocado) para abrir la hoja de
-referencia de atajos de teclado. Enlista todos los atajos activos en la ruta
-actual, incluido el atajo de filtro <kbd>f</kbd> de la bandeja de entrada. El
-mapa completo está en la
-[referencia de atajos de teclado](/es-MX/manual/referencia/atajos-de-teclado/).
-
-## Contrólala desde la paleta de comandos
-
-1. Presiona <kbd>⌘K</kbd> en cualquier lugar para abrir la paleta de comandos.
-2. Escribe **Bandeja de entrada** para saltar a la página, o escribe el título
-   de una PR: la paleta lista las pull requests que coinciden y abre la que
-   elijas.
-3. Mientras la bandeja de entrada está abierta, ejecuta **Copiar enlace de esta
-   página** para copiar esa URL y compartirla. El comando copia la ruta actual,
-   así que es la URL de la bandeja de entrada solo cuando estás en esta página.
-
-## Actualiza a petición
-
-La bandeja de entrada se actualiza en vivo, pero si sospechas que los datos están
-desactualizados, haz clic en el control de actualización de la barra de
-herramientas: fuerza un barrido inmediato en el servidor de cada host conectado y
-vuelve a obtener las capas de fusionadas/revisadas. El icono gira hasta que se
-completa cada solicitud.
+La bandeja de entrada se actualiza en vivo. Si sospechas que los datos están desactualizados, haz clic en el control de actualización de la barra de herramientas para comprobar ahora cada host de código conectado.
 
 ## Guías relacionadas
 

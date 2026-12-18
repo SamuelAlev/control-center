@@ -2,19 +2,15 @@
 title: SSO 配置参考
 description: 单点登录的每一项配置、端点、操作与错误码。
 slug: zh-CN/手册/参考/sso
-sourceHash: 7b68f50058dc584dfb53d5cc3cf6c01c9f97e3ff
+sourceHash: 87f052a4d084392b09e7971f10720b87efac9561
 ---
 
-关于单点登录的一切可配置项都集中在这里。取值存放在 `global.db` 的
-`sso_connections` 行中（按设计属于服务器范围），可通过 **设置 → 服务器 →
-单点登录** 或 `sso.*` RPC 操作来编辑。已保存的行是唯一的事实来源——不存在
-`CC_SAML_*` / `CC_OIDC_*` 环境变量路径（如果一条连接可以从两个地方抵达，
-设置界面就可能与之不一致）。
+单点登录的全部可配置项。服务器范围内共用一个 SAML 连接和一个 OIDC 连接，可在 **设置 → 服务器 → 单点登录** 中编辑，也可通过 `sso.*` RPC 操作编辑。没有任何环境变量能配置连接。
 
 ## 连接字段
 
 | 字段                   | 适用范围 | 默认值          | 含义                                                                                                                                                 |
-| ---------------------- | -------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------------- | ---------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `enabled`              | 两者     | 关闭            | 登录可以使用此连接                                                                                                                                   |
 | `idpMetadataXml`       | SAML     | —               | IdP 的 `EntityDescriptor` XML（启用前必填）                                                                                                          |
 | `spEntityId`           | SAML     | `<origin>/saml` | 我们的实体 ID；源发生变化时固定                                                                                                                      |
@@ -35,27 +31,25 @@ sourceHash: 7b68f50058dc584dfb53d5cc3cf6c01c9f97e3ff
 
 ## 账户匹配
 
-`SsoProvisioner` 按以下顺序解析一次登录，且从不按用户名匹配：
+登录按以下顺序解析为一个账户，且绝不按用户名匹配：
 
-1. `(users.sso_issuer, users.sso_subject)` 与该登录的签发者和主体相等（SAML NameID / OIDC `sub`）。
-2. 某个账户的邮箱与该登录的邮箱相等，且仅当两端都为其担保时：提供方（OIDC `email_verified: true`；缺少该声明不算担保；已签名的 SAML 断言始终算作担保）以及账户（`users.email_verified`）。邮箱以去除首尾空白并转为小写的形式存储和比较；已验证的邮箱只有在恰好一个账户已验证持有它时才会匹配；如果有两个持有者，则什么都不匹配（日志中不含该邮箱）；另一账户已验证持有的邮箱，其大小写变体也不能由任何账户验证。
+1. 固定到该登录的签发者和主体的账户（SAML NameID、OIDC `sub`）。
+2. 邮箱与该登录的邮箱相等的账户，且仅当两端都为其担保时才匹配：提供方（OIDC `email_verified: true`；缺少该声明不算担保；已签名的 SAML 断言始终算作担保）以及账户（其邮箱已验证）。邮箱以去除首尾空白并转为小写的形式存储和比较；已验证的邮箱只有在恰好一个账户已验证持有它时才会匹配；如果有两个持有者，则什么都不匹配（日志中不含该邮箱）；另一账户已验证持有的邮箱，其大小写变体也不能由任何账户验证。
 3. 否则，`allowJit` 开启时创建新账户；关闭时拒绝。
 
-`users.email_verified` 由携带该邮箱的 SSO 登录或 SCIM 推送设置，或由服务器所有者通过 `users.vouchEmail` 设置（**设置 → 服务器 → 人员 → 确认邮箱**，审计记录为 `user.email_vouched`）。所有者自己编辑个人资料时，会为自己的邮箱担保。其他任何个人资料编辑，以及邀请中输入的任何邮箱，都保持未验证，而编辑邮箱会清除该标志。经担保的登录若创建新账户，会从仅仅输入过该邮箱的账户上取得它（审计记录为 `user.email_unvouched_cleared`），但绝不会从已验证持有该邮箱的账户上取得；在这种情况下，新账户不会获得任何邮箱地址。
+账户的邮箱由携带该邮箱的 SSO 登录或 SCIM 推送验证，或由服务器所有者通过 `users.vouchEmail` 验证（**设置 → 服务器 → 人员 → 确认邮箱**，审计记录为 `user.email_vouched`）。所有者自己的个人资料编辑会为其本人邮箱担保。其他任何个人资料编辑，以及邀请中输入的任何邮箱，都保持未验证，而编辑邮箱会清除该标志。经担保的登录若创建账户，会从仅输入过该邮箱的账户上取得它（审计记录为 `user.email_unvouched_cleared`），但绝不会从已验证持有该邮箱的账户上取得；在这种情况下，新账户不会获得邮箱地址。
 
-已固定到不同主体或签发者的匹配账户会拒绝该登录，并显示 `This account is already linked to a different SSO identity`。已停用的账户会拒绝登录，并显示 `This account has been deactivated`。
+已固定到不同主体或签发者的匹配账户会拒绝该登录，并显示 `This account is already linked to a different SSO identity`。已停用的账户会拒绝登录，并显示 `This account has been deactivated`。当 `allowJit` 关闭时，未知身份会被拒绝，并显示 `This identity has no account on this server — ask an admin to provision or invite you first`。
 
 ## 进程配置
 
-SSO 连接不会从环境变量中初始化。仅剩的一个进程标志决定 SSO 回调后浏览器在哪里打开
-Web 客户端：
+一个进程标志决定 SSO 回调后浏览器在哪里打开 Web 客户端：
 
 | 变量 / 标志                                      | 含义                                                                                                                 |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `--web-client-url` / `CC_SERVER_WEB_CLIENT_URL`  | 用于密封凭据交接的 Web 客户端 URL；未设置时，交接保持同源（仅当 Web 客户端在该源上提供服务时才有用）。对于 `web-popup` 登录，发起标签页中允许的 `client_origin` 优先。 |
 
-签发者 URL 本身必须是 `https`（仅对回环签发者 `localhost`、`127.0.0.1` 和
-`::1` 接受 `http`）。请为 IdP 回调和 Web 客户端主机使用可信的 TLS：生成接收方密钥的页面及其投递的 JavaScript 都属于信任边界。HTTPS 保护这段引导过程；配对之后，直连和经中继的 `/rpc` 会话都要求 Noise 加密和固定的服务器身份。
+签发者 URL 本身必须是 `https`（仅对回环签发者 `localhost`、`127.0.0.1` 和 `::1` 接受 `http`）。请通过可信的 TLS 提供回调和 Web 客户端：接收凭据的页面属于信任边界。
 
 ## HTTP 端点
 
@@ -68,12 +62,12 @@ Web 客户端：
 | `GET /oidc/login?relay=…&handoff_key=…` / `GET /oidc/callback` | 无      | OIDC 往返；登录需要由客户端持有的接收方密钥；`relay=desktop` 交接给应用，`relay=web-popup` 交接给等待中的连接标签页（采用同样的 `client_origin` 约定）                                                                                             |
 | `GET /auth/providers`                            | 无，CORS `*`        | 连接界面的探测：所提供的 SSO 连接（`id`/`kind`/`label`）+ `pairingEnabled`                                                                                                                                      |
 | `/scim/v2/Users…`                                | Bearer（SCIM token） | Users 的创建/读取/列表+过滤/PUT/PATCH/DELETE                                                                                                                                                                    |
-| `/scim/v2/Groups`                                | Bearer              | 只读；按设计，组推送会返回 501                                                                                                                                                                                  |
+| `/scim/v2/Groups`                                | Bearer              | 只读；组推送会返回 501                                                                                                                                                                                  |
 | `/scim/v2/ServiceProviderConfig`                 | Bearer              | 能力文档                                                                                                                                                                                                        |
 
-对于 SP 发起的 SAML 和 OIDC，登录起始 URL 需要一个有效的 `handoff_key`（发起客户端的 X25519 公钥）。服务器会把这个密钥与待处理的登录一并保留，并在回调时用临时的 X25519、HKDF-SHA256 和 AES-256-GCM，把它签发的设备凭据密封、并绑定到服务器源。桌面端交接使用 `control-center://pair`，同标签页的 Web 交接使用 URL 片段，而 `web-popup`（如果提供了）会 postMessage 到被允许的 `client_origin`，否则发送到所配置的 Web 客户端 URL 或回调源。在那个片段或弹窗消息中传递的是密封信封，而不是明文配对密钥。发起客户端保留对应的私钥以便打开它。这个信封不同于配对后建立的强制性 Noise 会话。
+从某个应用或标签页发起的登录会携带该客户端的公钥（`handoff_key`）；服务器会用它密封新的设备凭据，只有该客户端能打开它。桌面端交接使用 `control-center://pair`，同标签页的 Web 交接使用 URL 片段，`web-popup` 则向等待中的标签页发送消息。
 
-IdP 发起的 SAML 响应（在启用时）没有发起方接收者。作为替代，ACS 会设置一个五分钟有效的 HttpOnly、SameSite=Strict 浏览器 cookie，并给出 **打开 Web 客户端** / **打开桌面应用** 的选择。该页面会生成一个新的接收方密钥，并从同一源把它的公钥部分和 grant 句柄 POST 到 `POST /saml/claim`。认领需要匹配的 cookie 和源（一道 CSRF 边界），一次性消费该 grant，并只返回一个为接收方密封的信封。随后的 Web/桌面片段会携带那个信封以及接收方的私钥材料，使目标客户端能够打开它，**而不是**明文设备凭据。另一个浏览器或已过期的 grant 无法兑换它。目标 Web 客户端源可以访问该片段并解密它；被攻陷的回调页面或 Web 客户端源可以窃取凭据。加密并不能让不受信任的、被投递的代码变得安全。
+IdP 发起的 SAML 响应（如果允许）没有此类密钥。ACS 会设置一个五分钟有效的浏览器 cookie，并提供 **打开 Web 客户端** 或 **打开桌面应用**；该页面通过 `POST /saml/claim` 一次性领取凭据。其他浏览器或已过期的授权都无法兑换它。
 
 ## RPC 操作
 
@@ -88,14 +82,14 @@ IdP 发起的 SAML 响应（在启用时）没有发起方接收者。作为替�
 | `sso.status`              | 启用/已配置标志、SCIM token 是否存在、规范源                                                                                                                  |
 | `sso.testConnection`      | 在不进行浏览器往返的情况下测试连接（SAML：解析元数据 + 构建 AuthnRequest；OIDC：签发者发现），可选用界面上尚未保存的值                                        |
 | `sso.spMetadata`          | 为某个源输出 SP `EntityDescriptor`                                                                                                                            |
-| `sso.setPairingEnabled`   | 允许/禁止手动配对（邀请码、配对密钥）；在尚无可用 SSO 连接时拒绝禁用它，可防止被锁在门外                                                                      |
-| `sso.sessionPolicy`       | 读取该安装的设备凭据最长有效期与空闲超时（分钟；`0` = 未设置）                                                                                                |
-| `sso.setSessionPolicy`    | 设置这些界限；在设备检查时强制执行，不向客户端公布                                                                                                            |
+| `sso.setPairingEnabled`   | 允许或禁止手动配对（**允许手动配对（邀请码和配对密钥）**）；在未启用且未配置任何 SSO 连接时会被拒绝           |
+| `sso.sessionPolicy`       | 读取该安装的设备凭据最长有效期与空闲超时（分钟；`0` = 未设置）。没有任何设置界面会设置它们                                                                              |
+| `sso.setSessionPolicy`    | 设置这些上限；在设备检查时强制执行                                                                                                                |
 | `sso.scimRegenerateToken` | 生成并返回 SCIM bearer token（仅一次）                                                                                                                        |
 
 ## 校验错误码
 
-`cc_saml_verify_response` 的失败会带有一个稳定的错误码：
+SAML 响应验证失败时会带有以下代码之一；浏览器只会看到通用错误：
 
 | 代码                   | 含义                                                                             |
 | ---------------------- | -------------------------------------------------------------------------------- |
@@ -110,12 +104,12 @@ IdP 发起的 SAML 响应（在启用时）没有发起方接收者。作为替�
 | `status`               | IdP 报告的状态不是 Success                                                       |
 | `invalid` / `internal` | 其他任何情况 / 接缝失败                                                          |
 
-## 数据库层面
+## 存储的机密
 
-- `sso_connections`（global.db）——每种一行，按设计即跨工作区。
-- `users.sso_subject` + `users.sso_issuer`——提供方主体的固定，通过部分索引
-  保证每个 `(issuer, subject)` 唯一。
-- `users.email_verified`：该账户的邮箱能否与 SSO 登录或 SCIM 推送匹配（见[账户匹配](#账户匹配)）。
-- `users.deactivated_at`——SCIM 停用时间戳。
-- SCIM bearer token 与 OIDC 客户端密钥存放在 0600 密钥文件中，绝不会存入
-  数据库。
+SCIM 承载令牌和 OIDC 客户端密钥保存在服务器的 `0600` 机密文件中，绝不保存在数据库里，也绝不会通过 RPC 返回。
+
+## 另请参阅
+
+- [单点登录](/zh-CN/手册/概念/单点登录/)
+- [连接 OpenID Connect 提供方](/zh-CN/手册/操作指南/sso-oidc/)
+- [用 SCIM 预配用户](/zh-CN/手册/操作指南/sso-scim/)

@@ -1,8 +1,8 @@
 ---
 title: Pipeline-ok és automatizálás
-description: Miért választja el a pipeline az ütemezést a munkától, mi indít el valójában egy futtatást, és mely beépített sablonok működnek rögtön a telepítés után.
+description: Miért választják el a pipeline-ok az ütemezést a munkától, mi indítja el őket, hol dolgoznak az ügynökeik, és mely beépített pipeline-ok élnek azonnal.
 slug: hu-HU/kezikonyv/fogalmak/pipeline-ok
-sourceHash: 7dbf33c34398c6e55e8d706db7822a8a8d165756
+sourceHash: a575d482a5aab7ed922975f5936c12e1adbaf5ae
 ---
 
 A pipeline a Control Center determinisztikus fele. Az ügynök eldönti, mit
@@ -16,193 +16,62 @@ Három okból léteznek: hogy összefűzzenek egy ismétlődő, több lépésbő
 folyamatot, hogy több ügynököt hangoljanak össze sorban vagy párhuzamosan, és
 hogy reagáljanak valamire, ami ember jelenléte nélkül történt.
 
-## Sablonok és futtatások
+## Pipeline-ok és futások
 
-A **sablon** (`PipelineDefinition`) a deklaratív DAG: lépések, deklarált
-bemenetek és konfiguráció. A munkaterület saját adatbázisában él. Egy
-**futtatás** (`PipelineRun`) a sablon egyetlen végrehajtása, amely egy
-módosítható állapottárat, költség- és tokenösszegeket, valamint lépésenkénti
-állapotot hordoz.
+A **pipeline** a gráf: lépések, deklarált bemenetek és konfiguráció, a munkaterületen tárolva. A **futás** annak egy végrehajtása, saját állapottal, költséggel és lépésenkénti státusszal. A futások túlélik a szerver újraindítását, és ott folytatódnak, ahol abbamaradtak.
 
-Egy sablonhoz sok futtatás tartozik. A futtatások túlélik az újraindítást: a
-motor újratölti a folyamatban lévő futtatásokat, és onnan folytatja őket, ahol
-abbamaradtak.
-
-Két biztosíték szándékosan inkább megbuktatja a teljes futtatást, mintsem
-folytatna egy lépést, mert a folytatás rosszabb lenne a leállásnál:
-
-- Egy lépés, amely a `suspendedStepTimeout`-nál hosszabb ideig van `suspended`
-  állapotban (alapértelmezés szerint 24 óra), olyan jegyekre vár, amelyek soha
-  nem jutnak végállapotba, ezért a rendszer megbuktatja, hogy felszabadítsa a
-  futtatást. A kivétel az `extras['awaitApproval'] == true` — ez az
-  `orchestration.awaitApproval` részleges jóváhagyási kapuja. A `human.gate`
-  nem kivétel.
-- Egy lépés, amely `extras: {'idempotent': false}` beállítással van
-  deklarálva, és éppen futott, amikor a szerver leállt, már alkalmazhatta a
-  mellékhatását (egy munkaterület-biztonsági mentés, egy worktree-takarítás). Az újrafuttatása
-  kétszer alkalmazhatná, ezért a motor megbuktatja, és az újrapróbálkozást
-  Önre hagyja.
+Két biztosíték megbuktatja a futást ahelyett, hogy folytatná, mert a folytatás rosszabb lenne a leállításnál: egy 24 óránál tovább felfüggesztett lépés (egy orchestráció jóváhagyó kapuja vagy egy célt követő lépés tovább is várhat), valamint egy nem idempotensnek jelölt lépés, például egy biztonsági mentés, amely a szerver leállásakor futott. Az újrafuttatás kétszer alkalmazhatná a mellékhatását, ezért az újrapróbálkozásról Ön dönt.
 
 ## A fajta ütemez, a törzs dolgozik
 
-Egy lépésnek két egymástól független része van, és éppen a szétválasztásuk
-teszi lehetővé, hogy a motor kicsi maradjon.
+Egy lépésnek két része van. A **fajta** megmondja a motornak, _mikor_ futhat az előtte lévő lépésekhez képest: miután mindegyik sikeresen lezárult, miután mindegyik bármilyen állapotban befejeződött, vagy a router által kiválasztott egyik ágként. A **törzs** maga a _munka_: ügynök indítása, szkript futtatása, megjegyzés közzététele. A könyvtár sok csomópontja ugyanazt a törzset osztja meg, eltérő előbeállításokkal. Mindkét katalógusról lásd: [Pipeline-lépések](/hu-HU/kezikonyv/referencia/pipeline-lepesek/).
 
-A **fajta** (`StepKind`) mondja meg a motornak, hogy egy lépés _mikor_ válik
-futtathatóvá a felette lévő lépésekhez képest — az ütemezőnek csak ezt kell
-tudnia. Hat van belőle: `trigger`, `listen`, `join`, `router`, `forEach` és
-`terminal`. A **törzs** (`bodyKey`) az a _munka_, amelyet a lépés az ütemezés
-után elvégez. A törzsek a szerver indításakor kulcs szerint regisztrált
-closure-ök, így sok különböző fajtájú lépés osztozhat egy törzsön: például
-több `listen` lépés is ugyanazt a `conversation.promptAgent` törzset futtatja.
+## Ahol az ügynökök dolgoznak
 
-Mivel az ütemezési szemantika hat fajtában él, a viselkedések katalógusa
-bővülhet anélkül, hogy bárkinek hozzá kellene nyúlnia az ütemezőhöz. A fajták,
-törzsek és konfigurációjuk teljes katalógusát lásd a
-[Pipeline-lépésfajták](/hu-HU/kezikonyv/referencia/pipeline-lepesek/) oldalon.
+Az ügynöklépések soha nem nyitnak saját beszélgetést. Egy **Open conversation** lépés egy teret nyit a futásnak, azokkal a tárolókkal, amelyeket letölt, és az utána következő ügynöklépések ebbe a térbe csatlakoznak. Minden ügynöklépés a saját, elnevezett beszélgetésében dolgozik ott (az azonos nevet kapott lépések egy beszélgetést osztanak meg), így egy átnézőkből álló szétágazás egy munkamásolatot oszt meg, miközben mindegyikük olvasható szálat tart fenn. Egy lépés ehelyett egy meglévő térre is mutathat.
 
-A regisztrérium kialakításának két következményét érdemes ismerni, mielőtt
-kézzel sablont ír:
-
-- Egy lépés, amelynek `bodyKey`-je nincs regisztrálva, **figyelmeztetést ad a
-  sablon betöltésekor**, majd soha nem fut le. Futásidőben semmi nem jelez
-  hangosan hibát. A `trigger` és `terminal` lépések mentesülnek ez alól a
-  figyelmeztetés alól: a trigger továbbra is lefuttatja a semmittevő
-  `pipeline.trigger` törzset, hogy a további figyelők elinduljanak; egy
-  `terminal` lépésnek nincs törzse, és az ütemező őrszeme.
-- Egy csomópont `extras` leképezésében lévő kulcsok **pontos egyezést
-  igényelnek, és minden más esetben csendben figyelmen kívül maradnak**. Csak
-  az `extras['spaceId']` teszi egy ügynöklépés munkáját egy létező
-  beszélgetésbe. Az `extras['mode']` (`chat` / `plan` / `review`) annál a
-  csomópontnál olvasódik, amelyik *megnyitja* a szobát (`messaging.createSpace`,
-  alapértelmezés: `review`) — egy későbbi ügynöklépés nem tudja újra
-  jogosultságolni azt a beszélgetést, amelyhez csatlakozott. Mindkét kulcs
-  bármely más írásmódja figyelmen kívül marad.
+A tér módja minden benne lévő beszélgetésre érvényes, hacsak egy lépés nem nevez meg sajátot: egy kutatási lépés csak olvasható maradhat egy commitoló lépés mellett.
 
 ## Állapot és adatáramlás
 
-A lépések nem hívják egymást. Egy közös állapottárba írnak és abból olvasnak a
-futtatáson belül: egy lépés kulcs szerint olvassa be a bemeneteit, végrehajt,
-majd a kimenetét a saját `outputKey`-je alá írja vissza. Ha párhuzamos ágak
-ugyanazt a kulcsot célozzák, egy `StateReducer` fésüli össze az egyidejű
-írásokat, egy `TemplateRenderer` pedig ugyanabból az állapotból helyettesíti be
-a `{{...}}` helyőrzőket a promptokban és a szkriptekben.
+A lépések nem hívják egymást. A futás közös állapottárába írnak és abból olvasnak: egy lépés kulcs szerint olvassa be a bemeneteit, végrehajt, majd a kimenetét a saját kimeneti kulcsa alá írja vissza. Ha párhuzamos ágak ugyanazt a kulcsot írják, a lépés összevonó függvénye fésüli össze őket, a promptokban és szkriptekben álló `{{...}}` helyőrzőket pedig ugyanebből az állapotból töltjük ki.
 
 Éppen ezért vizsgálható meg egy pipeline utólag — az állapottár a futtatás
 teljes története.
 
 ## Mi indít el egy futtatást
 
-A `PipelineTrigger` sorok deklarálják, mikor indul el automatikusan egy sablon.
-Négy fajtájuk van:
+A pipeline kézzel indul (a **Kézi futtatás** indító a futás oldalára helyezi), ütemezés szerint, bejövő webhookon, vagy a 24 [domainesemény](/hu-HU/kezikonyv/referencia/domainesemenyek/) egyikén, például egy összefésült pull requesten vagy egy hozzárendelt jegyen. Minden indító saját kezdőcsomópont, így a kézi futtatás és az ütemezett futtatás eltérő úton juthat el ugyanahhoz a munkához.
 
-| Eseményindító    | Akkor indít futtatást, amikor                                                                                             |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Domainesemény** | Egy illeszkedő [domainesemény](/hu-HU/kezikonyv/fogalmak/domainesemenyek/) elsül — például `PullRequestPublished` vagy `TicketAssigned` |
-| **Ütemezés**     | Egy cron-/intervallumkifejezés esedékessé válik                                                                           |
-| **Kézi**         | Ön kézzel futtatja; az, hogy létezik egy engedélyezett kézi eseményindító, az teszi be a sablont a futtatásválasztóba     |
-| **Webhook**      | Egy külső rendszer POST kérést küld a szerver HTTP-portján a `/webhooks/<token>` végpontra                                |
+Az ütemezés, webhook vagy esemény által indított futásnak nincs mögötte senki, így nem egy személy, hanem a munkaterület nevében jár el. Ezért egy ilyen indító bekapcsolásához munkaterület-adminisztrátor kell, kivéve ha minden lépés, amelyet elér, csak irányít, személyre vár, üzenetet vagy értesítést küld, vagy kódot indexel.
 
-Az eseményindítók zárt halmazt alkotnak: a diszpécser 16 eseménytípust ismer, és
-ennyit kínál fel a választóban (`EventPayloadMapper.knownEventTypes`), más nem
-indíthat pipeline-t. Ebből a 16-ból tizennégyhez tartozik payload-leképezés.
-Kettőhöz — a `TicketCreated` és a `TicketStatusChanged` eseményhez — nem
-tartozik, így az ezekre állított eseményindító engedélyezve marad, de soha nem
-sül el. A teljes listát lásd a
-[Domainesemények](/hu-HU/kezikonyv/fogalmak/domainesemenyek/) oldalon.
+A pipeline-ok csak a szerverről írnak a GitHubra: a **Post PR comment** lépés megjegyzést fűz hozzá, az ügynöklépés pedig a futása átjáróján (gateway) keresztül pusholja és nyitja meg a pull requesteket. Egy szkriptlépés GitHub-tokenje csak olvas. Egy lépés sem fésül össze; ezt egy személy teszi. A Control Center Connecten egy olyan futás, amelyet senki sem indított, például a **Jegy hozzárendelve** által indított `ticket_to_pr`, nem pusholhat és nem nyithat pull requestet.
 
-A webhook token egyben a HMAC titkos kulcs is: a kérés
-`X-Hub-Signature-256: sha256=<hex>` fejlécét a rendszer a
-`HMAC-SHA256(body, token)` értékkel ellenőrzi, az ellenőrizetlen kézbesítéseket
-elutasítja, és azok nem játszhatók újra, a duplikátumokat pedig a `dedupe_key`
-dobja el. Mivel az eseményindító-sorok egyediek (munkaterület, eseménytípus,
-sablon) szerint, egy sablonhoz legfeljebb egy webhook-eseményindító és
-eseménytípusonként egy eseményindító tartozhat.
+## Beépített pipeline-ok
 
-A beépített sablonok **kézi és eseményindítóit engedélyezve** telepítik; **az
-ütemezett eseményindítók letiltva kerülnek be**, így az ismétlődő átvizsgálás
-mindig kifejezett bekapcsolást igényel.
+Minden munkaterület tizennégy beépített pipeline-t kap. Ezek csak olvashatók: a módosításhoz másolja le az egyiket, és szerkessze a másolatot. Az indítóik az Ön kezében maradnak: be- vagy kikapcsolhatja, átütemezheti vagy szűrheti őket, és ezek a választások a frissítések után is megmaradnak.
 
-## A letiltva érkező sablonok
+- Mindig bekapcsolva, nem kapcsolható ki: **PR-átnézés** (`pr_review`), **Értekezlet-összefoglalás** (`meeting_summary`), **Tároló kódjának indexelése**
+  (`index_code`), **Elavult worktree-tisztítás** (`pr_merged_cleanup`, naponta, valamint egy tér törlésekor), és **Készségelemzés** (`skill_analysis`).
+- Alapértelmezésben bekapcsolva: **Workspace backup** (`workspace_backup`, hetente).
+- Kikapcsolva, amíg Ön be nem kapcsolja őket: `external_pr_welcome`, `cross_review`,
+  `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`
+  és `pr_digest`.
 
-Tizenhárom pipeline-sablont telepít a rendszer minden munkaterületre, és **ezek
-közül nyolc letiltva érkezik**: `external_pr_welcome`, `cross_review`,
-`ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` és
-`pr_digest`.
-
-Ez az a rész, amely meglepi az embereket. Az eseményindítóik _engedélyezve_
-kerülnek be, a `PipelineEngine.start` viszont elutasítja a letiltott sablont, és
-null-t ad vissza — így az eseményindító a semmibe sül el, és nem jelenik meg
-futtatás. **A kapcsoló a sablon, nem az eseményindító.** Kapcsolja be a
-**Beállítások → Munkaterület → Pipeline-sablonok** alatt, mielőtt azt várná,
-hogy az a nyolc bármit is tegyen.
-
-Egy munkaterület újratelepítése megőrzi, amit Ön választott: az `isEnabled`
-beállítása és a meglévő eseményindító-sorai megmaradnak. Pontosan egy szándékos
-kivétel van — a `pr_merged_cleanup` napi ütemezése akkor is kényszerítetten
-engedélyezett, ha korábban ki volt kapcsolva, mert ez szemétgyűjtés. Enélkül a
-worktree-sorok, a kódgráf-partíciók és a copy-on-write másolatok halmozódnak
-fel, és ez soha nem is volt felhasználói döntés tárgya.
-
-Még egy aszimmetria, amit érdemes tudni: a beépített `pr_review` szándékosan már
-nem tesz közzé semmit a GitHubon. Egy átnézés közzététele külön, felhasználói
-jóváhagyáshoz kötött lépés, és egy közvetlenül posztoló pipeline kétszer tenné
-közzé. A `cross_review`, a `ticket_to_pr`, a `pr_triage`, a `pre_merge_gate` és az
-`external_pr_welcome` viszont futásukkor továbbra is tesz közzé egy hozzászólást a
-GitHubon.
-
-Ezt a szerver teszi meg, a **Post PR comment** lépésen (`prReview.comment`)
-keresztül, soha nem shell-szkriptből: a pipeline shell-lépéseinek és az ügynökei
-homokozóinak csak olvasási jogú GitHub-tokenjük van. Ugyanez a szabály határozza
-meg a többit is:
-
-- Az `external_pr_welcome` az üdvözlő szövegét a lépés `message` mezőjeként teszi
-  közzé.
-- A `ticket_to_pr` azt kéri a kódoló ügynöktől, hogy a `agent/<ticket_id>` ágat (a
-  futtatási átjárón keresztül) tolja fel, majd a `open_pull_request` eszközzel
-  nyisson vázlat PR-t, a futtatást elindító személy GitHub-bejelentkezésével, vagy
-  botként, ha senki nem indította. Mindkét lépésre vonatkoznak a munkaterület
-  **Küldés távoli tárolóra** és **Pull request megnyitása** szabályai. A Control
-  Center Connectben egy senki által nem kért futtatás, például a `TicketAssigned`
-  által indított, nem tud pusholni vagy PR-t nyitni: a megosztott alkalmazás botja
-  csak olvas és hozzászól.
-- A `pre_merge_gate` soha nem olvaszt össze. A kapuján tett jóváhagyás közzéteszi,
-  hogy a PR készen áll arra, hogy egy karbantartó összefésülje; az elutasítás azt,
-  hogy módosítások szükségesek. Az összefésülést egy személy végzi a PR oldalán.
-
-## Mit tud a motor
-
-A `PipelineEngine` létrehozza a futtatás rekordját, ütemezi a futtatás
-eseménytípusához illeszkedő indítócsomópontot, majd bejárja a DAG-ot: ahogy a
-lépések befejeződnek, kiértékeli a további eseményindítókat, feloldja a router
-elágazásait, vár a join lépésekre, alkalmazza az újrapróbálkozási szabályokat és
-a hiba utáni folytatást, valamint minden lépésnél menti az állapotot, a
-költséget és a hibákat. Azokat az éleket, amelyek egy másik indítócsomópontból
-indulnak, erre a futtatásra nézve figyelmen kívül hagyja, így egy ütemezett
-indítás nem vár egy csak kézi feltételre.
-
-Mit _nem_ tud: semmit a jegyrendszerről, az ügynökindításról, a GitHubról vagy
-az üzenetküldésről. Egyetlen bővítési pontja a `PipelineBodyRegistry`. Az ott
-regisztrált törzsek azok, amelyek az `AgentDispatchPort`, a `MessagingPort` és
-testvéreik hordozói — ezért nem jelenti soha az ütemező módosítását, ha új
-képességet adunk a pipeline-okhoz.
+**A kapcsoló a pipeline, nem az indító.** A nyolc, kikapcsoltan szállított pipeline indítói már engedélyezettek, de a letiltott pipeline minden indítást elutasít, így semmi nem fut, amíg a pipeline-t be nem kapcsolja a **Beállítások → Munkaterület → Pipeline-ok** menüpontban. Ezeknek a pipeline-oknak az ütemezett indítói is kikapcsoltan érkeznek.
 
 ## Hibakezelés
 
-Egy hibát adó lépés rögzíti a hibaüzenetét, és `failed` állapotba kerül. Ha a
-lépés `continueOnFail` beállítást deklarál, a további lépések folytatódnak, és a
-hiba a futtatás állapotában tárolódik; különben a futtatás megbukik. Egy
-`StepRetryPolicy`-val rendelkező lépést előbb újrapróbál a rendszer, lineáris
-vagy exponenciális backoff-fal, mielőtt bármelyik fenti eset érvénybe lépne.
+Egy hibát adó lépés rögzíti a hibaüzenetét, és `failed` állapotba kerül. Ha a lépés `continueOnFail` beállítást deklarál, a további lépések folytatódnak, és a hiba a futtatás állapotában tárolódik; különben a futtatás megbukik. Egy újrapróbálási szabályzattal rendelkező lépést előbb újrapróbál a rendszer, lineáris vagy exponenciális backoff-fal, mielőtt bármelyik fenti eset érvénybe lépne.
 
 ## Lásd még
 
-- [Domainesemények](/hu-HU/kezikonyv/fogalmak/domainesemenyek/): mire figyel egy eseményindító
+- [Domainesemények](/hu-HU/kezikonyv/referencia/domainesemenyek/): mire figyel egy eseményindító
 - [Orchestráció](/hu-HU/kezikonyv/fogalmak/orchestracio/): egy terv, amelyet jóváhagy, és amelyet ezen pipeline-ok egyikévé fordítunk le
 - [Jegyek és delegálás](/hu-HU/kezikonyv/fogalmak/jegyek/): mit hoznak létre és fejeznek be a pipeline-lépések
 - [Pipeline-lépésfajták](/hu-HU/kezikonyv/referencia/pipeline-lepesek/): a fajták, törzsek és konfiguráció teljes katalógusa
 - [Az első pipeline felépítése](/hu-HU/kezikonyv/oktatoanyagok/elso-pipeline/)
-- [Pipeline-sablon létrehozása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/)
+- [Pipeline létrehozása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/)
 - [Pipeline kézi futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-futtatasa/)
 - [Pipeline-futtatások figyelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-ok-figyelese/)
 - [Pipeline-eseményindítók beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-esemenyinditok/)

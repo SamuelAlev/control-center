@@ -2,7 +2,7 @@
 title: Inicio rápido
 description: Instala Control Center, configura un agente y míralo trabajar en tu repositorio.
 slug: es-MX/manual/inicio-rapido
-sourceHash: 37fbb567fbd28ec3a5d85ee2790d86239cca2b4c
+sourceHash: 910aa01b74e06022434e3f964791e0d525846656
 ---
 
 Esta es la ruta completa más corta desde cero hasta tener un agente trabajando sobre tu propio código. Síguela en orden; cada paso depende del anterior.
@@ -13,55 +13,39 @@ Necesitas Git, una cuenta de GitHub y, o bien una cuenta de proveedor de modelos
 
 Instala Control Center como se describe en [Instalar](/es-MX/manual/instalar/) y luego ábrelo.
 
-En el primer arranque, la aplicación de escritorio muestra **Te damos la bienvenida a Control Center**. Elige **Ejecutar en esta aplicación**. Control Center lanza un `cc_server` headless en este equipo, que es dueño de tus datos y hace todo el trabajo. Tú nunca lo ves; en su lugar se abre la pantalla de incorporación inicial.
+En el primer arranque, el escritorio muestra **Te damos la bienvenida a Control Center**. Elige **Ejecutar en esta aplicación**. Control Center inicia su propio servidor en esta máquina; el panel **Actividad del servidor** muestra su progreso, y luego se abre la incorporación.
 
 :::note[¿Prefieres no instalar nada?]
-La misma aplicación funciona en el navegador en [app.usectrl.dev](https://app.usectrl.dev) con las
-mismas funciones. Sin embargo, una pestaña del navegador no puede alojar el servidor, así que
-tendrás que aportar uno: ejecuta `cc_server` en local y conéctate a `ws://localhost:9030`, o
-apúntalo a un servidor en otra máquina. Este inicio rápido sigue la ruta de escritorio porque no
-necesita configurar ningún servidor; consulta [Instalar](/es-MX/manual/instalar/#úsalo-en-tu-navegador) para la ruta del navegador.
+La misma aplicación se ejecuta en el navegador en [app.usectrl.dev](https://app.usectrl.dev), pero una pestaña del navegador no puede alojar el servidor, así que ejecutas uno tú mismo. Consulta [Instalar](/es-MX/manual/instalar/#úsalo-en-tu-navegador).
 :::
 
 ## Paso 2: Completar la incorporación inicial
 
-La incorporación inicial ejecuta sus pasos en orden: no se puede saltar ninguno. El primero solo aparece para el propietario del servidor, que en un escritorio que ejecuta su propio servidor eres tú.
+La incorporación ejecuta sus pasos en orden. En un escritorio que ejecuta su propio servidor, eres el propietario del servidor, así que los ves todos:
 
-1. **Inicio de sesión** (solo el propietario del servidor): elige cómo inicia este servidor la sesión de las personas en GitHub, Google Calendar y Linear: **Usar las apps de Control Center**, **Usar mis propias apps** o **Usar un servidor Connect propio**. Con tus propias apps, **Crear mi app de GitHub** configura GitHub en un solo paso. Puedes cambiarlo después en **Ajustes → Servidor → Inicio de sesión único**.
-2. **Conectar**: inicia sesión en GitHub, o pega un token de GitLab o Bitbucket. La credencial se guarda en el servidor, asociada a tu cuenta.
-3. **Espacio de trabajo** (solo el propietario del servidor): ponle nombre a tu primer espacio de trabajo y, si quieres, elige un logotipo. Al crearlo se siembran seis agentes —un CEO más `qa`, `architect`, `engineer`, `librarian` y `content-synthesizer`— y las plantillas de pipeline integradas. Los demás esperan en **Todavía no estás en un espacio de trabajo** hasta que el propietario cree uno para ellos o un administrador del espacio de trabajo los invite.
-4. **Entorno aislado**: registra una preferencia de aislamiento. Cualquiera de las dos opciones te permite continuar.
-5. **Adaptador**: elige el adaptador y el modelo que los agentes deben usar de forma predeterminada. Selecciona **Control Center (built-in)** y luego usa el selector de proveedores que aparece para iniciar sesión en un proveedor de modelos: la lista de modelos permanece vacía hasta que haya uno conectado. Completar este paso también fija el adaptador y el modelo en el agente CEO del espacio de trabajo.
-6. **Voz (opcional)**: instala un modelo de voz en el dispositivo para el dictado, u omítelo.
+1. **Tú**: elige tu nombre de usuario.
+2. **Inicio de sesión**: elige cómo inicia este servidor la sesión de las personas en GitHub, Google Calendar y Linear: **Usar las apps de Control Center**, **Usar mis propias apps** o **Usar un servidor Connect propio**. Con tus propias apps, **Crear mi app de GitHub** configura GitHub en un solo paso. Puedes cambiarlo después en **Ajustes → Servidor → Inicio de sesión único**.
+3. **Conectar**: inicia sesión en GitHub, o pega un token de GitLab o Bitbucket.
+4. **Espacio de trabajo**: pon nombre a tu primer espacio de trabajo y, si quieres, elige un logotipo. Al crearlo se siembran seis agentes —un CEO más `qa`, `architect`, `engineer`, `librarian` y `content-synthesizer`— y los pipelines integrados.
+5. **Entorno aislado**: registra una preferencia de aislamiento. Cualquiera de las dos opciones te permite continuar.
+6. **Adaptador**: elige el adaptador y el modelo que los agentes deben usar de forma predeterminada. Selecciona **Control Center (built-in)** y luego usa el selector de proveedores que aparece para iniciar sesión en un proveedor de modelos: la lista de modelos permanece vacía hasta que haya uno conectado. Tu elección se fija en cada agente sembrado.
+7. **Voz (opcional)**: instala un modelo de voz en el dispositivo para el dictado, u omítelo.
 
 Después, Control Center abre la bandeja de entrada de tu espacio de trabajo.
 
 :::note[Qué limita una ejecución de agente]
-Los comandos de los agentes se envuelven en el sandbox nativo del sistema operativo del host cuando hay uno disponible —Seatbelt en macOS, bubblewrap en Linux—. Windows no tiene backend. En un host sin uno, solo se inician las ejecuciones de agentes del propietario del servidor, y quedan limitadas únicamente por las demás capas: el worktree propio de la conversación (`git worktree` en Windows; copy-on-write donde se distribuye `rift`), las credenciales negociadas en cada lanzamiento y revocadas al desmontar, y las barandillas de acción. Las ejecuciones de los demás se rechazan hasta que el propietario instale el sandbox o desactive el sandboxing para todos. Consulta [Sandbox y seguridad](/es-MX/manual/conceptos/sandbox-y-seguridad/).
+Los comandos del agente se ejecutan en el entorno aislado del sistema operativo del host cuando hay uno disponible. Cada conversación trabaja en su propia copia de tus repositorios. Consulta [Entorno aislado y seguridad](/es-MX/manual/conceptos/sandbox-y-seguridad/) para ver lo que soporta cada plataforma.
 :::
 
 ## Paso 3: Agregar un repositorio
 
 Ve a **Ajustes → Espacio de trabajo → Repositorios** y haz clic en **Añadir repositorio**.
 
-El cuadro de diálogo explora las carpetas de la máquina que ejecuta el servidor, no las de tu cliente, y se mantiene dentro de las raíces que ese servidor está configurado para exponer (el directorio personal de su usuario, de forma predeterminada). Solo los checkouts de git obtienen una casilla. Marca el tuyo y regístralo.
+El diálogo explora las carpetas de la máquina que ejecuta el servidor, a partir del directorio personal de su usuario. Marca tu checkout y regístralo. Debe ser un checkout de git cuyo remoto `origin` apunte a github.com, gitlab.com o bitbucket.org.
 
-Un checkout solo se acepta si está dentro de un árbol de trabajo de git, tiene un remoto `origin` y ese remoto apunta a un host de código compatible: github.com, gitlab.com o bitbucket.org. Cualquier otra cosa se rechaza con el motivo.
+## Paso 4: Revisa el adaptador y el modelo del agente
 
-Los repos tienen alcance de espacio de trabajo: registrar un checkout aquí lo coloca en _este_ espacio de trabajo. No hay ningún paso de vinculación aparte.
-
-## Paso 4: Dar a un agente un adaptador y un modelo
-
-Ve a **Ajustes → Espacio de trabajo → Agentes**. Selecciona el agente `engineer` en la lista.
-
-En la pestaña **Ajustes**, define:
-
-- **Adaptador**: `Control Center (built-in)`
-- **Modelo**: elige uno del proveedor que conectaste en la incorporación inicial
-
-Presiona **Guardar cambios**.
-
-Este paso no es opcional en la práctica. El paso de adaptador de la incorporación inicial define su adaptador y su modelo en cada agente que existía en ese momento; un espacio de trabajo creado después siembra los seis sin definir. Un agente sin uno recurre a **Control Center (built-in)** con el modelo predeterminado de Anthropic, así que solo se ejecutan si conectaste una cuenta de Anthropic, y lo hacen con un modelo que no elegiste.
+Ve a **Ajustes → Espacio de trabajo → Agentes** y selecciona el agente `engineer`. En la pestaña **Ajustes**, comprueba que **Adaptador** y **Modelo** muestren lo que elegiste en la incorporación. Los agentes de un espacio de trabajo que crees después empiezan sin ellos: define ambos aquí y pulsa **Guardar cambios**.
 
 ## Paso 5: Enviar una tarea al agente
 
@@ -69,7 +53,7 @@ Este paso no es opcional en la práctica. El paso de adaptador de la incorporaci
 2. Ponle nombre al espacio, agrega el agente `engineer` en **Añadir agentes** y créalo.
 3. Escribe una tarea concreta y pequeña contra el repositorio que registraste y presiona Enter.
 
-Control Center aprovisiona un worktree con copy-on-write de los repos del espacio de trabajo para esta conversación, arma un prompt con el rol, la persona y las skills del agente y el contexto del espacio, y despacha la ejecución. Tu checkout de origen no se toca nunca.
+Control Center da a esta conversación su propia copia de los repos del espacio de trabajo y despacha la ejecución. Tu checkout de origen no se toca nunca.
 
 ## Paso 6: Míralo trabajar
 
@@ -79,7 +63,7 @@ Deberías ver, en este orden:
 - El razonamiento del agente, sus llamadas a herramientas y su texto llegando en streaming a la transcripción
 - Que el botón de enviar reaparezca cuando termina la ejecución
 
-Luego abre **Ajustes → Espacio de trabajo → Agentes**, selecciona el agente y consulta la pestaña **Registros**: una fila de ejecución, con su estado, su duración, sus horas de inicio y fin y el adaptador con el que se ejecutó.
+Después, abre **Ajustes → Espacio de trabajo → Agentes**, selecciona el agente y consulta la pestaña **Registros**: una fila de ejecución, con su estado, su duración y el adaptador con el que se ejecutó.
 
 Ese es el bucle. Todo lo demás de Control Center —revisión de pull requests, pipelines, tickets, reuniones, Slack— cuelga de él.
 

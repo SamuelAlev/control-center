@@ -128,7 +128,7 @@ class ScmCommitBox extends StatelessWidget {
   final bool dense;
 
   /// Padding around the field + button pair.
-  final EdgeInsets padding;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
@@ -184,7 +184,7 @@ class ScmCommitBox extends StatelessWidget {
                   }
                 },
               ),
-              SizedBox(height: dense ? AppSpacing.xs : AppSpacing.sm),
+              const SizedBox(height: AppSpacing.sm),
               if (idle != null)
                 CcButton(
                   variant: CcButtonVariant.primary,

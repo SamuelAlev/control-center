@@ -22,6 +22,10 @@ String guardrailClassLabel(AppLocalizations l10n, ActionClass cls) =>
       ActionClass.workspaceMutation => l10n.guardrailClassWorkspaceMutation,
       ActionClass.enclosureControl => l10n.guardrailClassEnclosureControl,
       ActionClass.hostExecution => l10n.guardrailClassHostExecution,
+      ActionClass.controlPlaneWrite => l10n.guardrailClassControlPlaneWrite,
+      ActionClass.controlPlaneDelete => l10n.guardrailClassControlPlaneDelete,
+      ActionClass.automationChange => l10n.guardrailClassAutomationChange,
+      ActionClass.runStart => l10n.guardrailClassRunStart,
     };
 
 /// Localized decision label (allow / ask first / deny).
@@ -42,16 +46,22 @@ CcStatusTone guardrailDecisionTone(ActionDecision decision) =>
     };
 
 /// The allow / ask-first / deny options for a [CcSelect].
+///
+/// [forClass] drops allow for a class a person answers every time
+/// ([ActionClass.personAnswersEveryTime]): the server refuses that rule.
 List<CcSelectOption<ActionDecision>> guardrailDecisionOptions(
-  AppLocalizations l10n,
-) => [
+  AppLocalizations l10n, {
+  ActionClass? forClass,
+}) => [
   for (final d in ActionDecision.values)
-    CcSelectOption(value: d, label: guardrailDecisionLabel(l10n, d)),
+    if (d != ActionDecision.allow ||
+        !ActionClass.personAnswersEveryTime.contains(forClass))
+      CcSelectOption(value: d, label: guardrailDecisionLabel(l10n, d)),
 ];
 
-/// The fourteen action classes, grouped by the kind of damage they do.
+/// The eighteen action classes, grouped by the kind of damage they do.
 ///
-/// A flat list of fourteen is a list you read; four families of two to five are
+/// A flat list of eighteen is a list you read; four families of two to six are
 /// something you scan. The families also carry the real distinction: "can it
 /// touch my files" and "can it reach the network" are different questions an
 /// operator answers with different appetites, and interleaving them in wire
@@ -86,7 +96,14 @@ kGuardrailFamilies = [
   ),
   (
     label: _familyControl,
-    classes: [ActionClass.secretAccess, ActionClass.workspaceMutation],
+    classes: [
+      ActionClass.secretAccess,
+      ActionClass.workspaceMutation,
+      ActionClass.controlPlaneWrite,
+      ActionClass.controlPlaneDelete,
+      ActionClass.automationChange,
+      ActionClass.runStart,
+    ],
   ),
 ];
 

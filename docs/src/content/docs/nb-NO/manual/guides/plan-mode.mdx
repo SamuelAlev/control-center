@@ -2,11 +2,8 @@
 title: Bruk planmodus
 description: Bytt en samtale til planmodus, få en typet plan og godkjenn den til arbeid som kjører.
 slug: nb-NO/handbok/slik-gjor-du/planmodus
-sourceHash: 098a1780cc189fb2006674d2193e756335933f98
+sourceHash: 20f1adcc8aa45450ce55172eec6228d5c85ae68a
 ---
-
-Denne veiledningen viser deg hvordan du får en strukturert plan ut av en agent før
-den skriver noe kode.
 
 I planmodus undersøker agenten i skrivebeskyttet modus, og den eneste leveransen
 er en **typet plan**: en avhengighetsgraf av steg du godkjenner, som Control Center
@@ -24,23 +21,7 @@ Hvilken som helst av disse bytter modusen til samtalen, og endringen lagres:
 - Send `/plan`. En bar `/plan` armer bare modusen; `/plan <request>` armer den og
   sender resten som meldingen din
 
-`/plan` reiser aldri som tekst – den setter den lagrede modusen, som er autoriteten
-verktøyflaten, forhåndsvalget av tillatelsesregler og prompten alle leser. Modusen
-holder derfor for denne turen og hver tur etter den, til du bytter den tilbake.
-
-Modusen lagres på samtalen, så den samme agenten kan være i planmodus her og i
-agentmodus i en annen samtale i samme område.
-
 ## Hva agenten produserer
-
-1. Den undersøker i skrivebeskyttet modus – minne, kodeindeksen, filer
-2. Den kaller `submit_plan` **én gang**, med en `goal` pluss `nodes`, der hver
-   bærer en stabil `key`, en `title`, en `description` og node-nøklene den
-   `dependsOn` (det er dette som lar uavhengig arbeid kjøre parallelt)
-3. Den stopper
-
-Verktøyet validerer grafen – dupliserte nøkler, hengende avhengigheter, sykluser –
-og returnerer regelbrudd som agenten må rette, i stedet for å godta en ødelagt plan.
 
 Planen vises **i samtalen** som en kompakt rad som viser målet, statusen og antall
 steg. **Plan Studio** – avhengighetsgrafen, nodeinspektøren og kostnadsestimatet –
@@ -48,36 +29,11 @@ steg. **Plan Studio** – avhengighetsgrafen, nodeinspektøren og kostnadsestima
 for en plan som lander innen 30 sekunder mens du ser på samtalen, åpner fanen sin
 selv.
 
-:::note[Den skrivebeskyttede garantien er strukturell, men bare på det innebygde harnesset]
-Control Centers eget harness bygger agentens verktøyregister fra spesifikasjonen for
-planmodusens flate, så det finnes rett og slett ingen skrive-, redigerings- eller
-kommandoverktøy å kalle – begrensningen er ikke en promptinstruks modellen kan
-snakke seg ut av.
+En kjøring som avsluttes uten å kalle `submit_plan`, legger inn en synlig linje «Ended without submitting a plan (no `submit_plan` call).» i samtalen og markerer kjøringen som en som har gått glipp av leveransen sin. Statusen til kjøringen forblir _completed_, så les linjen, ikke statusmerket.
 
-Claude Code-adapteren får ingen slik filtrering: modusen når den som en forespørsel
-dens egen kjører kanskje eller kanskje ikke etterlever, og Control Center ser bare
-`mcp__*`-kallene dens. Håndhevingsmerket ved siden av modusnedtrekksmenyen vises
-nettopp når det er tilfellet.
-:::
+## Revider planen
 
-:::note[Agenten kan stille deg avklarende spørsmål]
-Når forespørselen er tvetydig, kan en planagent ta en pause og stille deg opptil tre
-blokkerende spørsmål med verktøyet `ask_user`. Det viser et skjema i samtalen –
-alternativer eller fritekst – og kjøringen blokkerer til du svarer. Verktøyet er på
-lesenivå, så det overlever planmodusens skrivebeskyttede flate, og det er unntatt
-fra godkjenningsinnpakningen (en prompt foran en prompt ville feile lukket uten en
-tilkoblet godkjenner, og dermed nekte agenten selve handlingen å spørre).
-
-Det trenger et område å vises i, så en engangsutsending uten samtale får det ikke.
-Å legge inn omfanget, målrepoet og akseptansekriteriene allerede i den første
-meldingen er fortsatt raskere enn en tur-retur.
-:::
-
-Prosa er ingen leveranse her. En kjøring som avsluttes uten å kalle `submit_plan`,
-legger inn en synlig linje «Ended without submitting a plan (no `submit_plan`
-call).» i samtalen og markerer kjøringen som en som har gått glipp av leveransen
-sin. Statusen til kjøringen forblir bevisst _completed_ – det holder
-tilstandsmaskinene for pipeline og saker urørt – så les linjen, ikke statusmerket.
+Svar direkte etter planen mens den venter på godkjenning. Svaret tas som tilbakemelding på planen, og agenten som skrev den sender inn en revidert plan.
 
 ## Godkjenn planen
 
@@ -87,34 +43,16 @@ godkjenning er deaktivert så lenge grafen har en valideringsfeil).
 
 Deretter:
 
-1. Control Center kompilerer planen til en orkestrering og materialiserer den –
-   sakene og kjøringen. Ingen modell er involvert i dette steget; det er
-   deterministisk
-2. Planen kjøres som agenten som skrev den. Om noen andre skal trekkes inn, er opp
-   til den agenten ved kjøretid – den kan `delegate_task` et steg til en bedre egnet
-   kollega, innenfor arbeidsområdets grense for delegeringsdybde
-3. Målet til planen blir **målet til samtalen**, og arbeidet kjører **i den samme
-   samtalen**: hvert steg legger inn hva agenten ble bedt om og strømmer turen
-   tilbake, så du følger det (og kan stoppe en tur) der du allerede er
-4. Målraden i samtalens **Generelt**-sidepanel (under Gjøremål) viser kjøringens
-   framdrift som `settled/total` og har stoppknappen; Plan Studio viser tilstanden
-   per node på grafen og avbryter der også
+1. Planens mål blir **samtalens mål**, og arbeidet kjører **i den samme samtalen**: hvert steg legger inn det agenten ble bedt om og strømmer turen tilbake, slik at du følger den (og kan stoppe en tur) der du allerede er
+2. Målraden i samtalens **Generelt**-sidepanel (under Gjøremål) viser kjøringens framdrift som `settled/total` og har stoppknappen; Plan Studio viser tilstanden per node på grafen og avbryter der også
 
-## Fortsett å jobbe uten å godkjenne
+Godkjenning bytter også samtalen tilbake til agentmodus.
 
-Hvis du heller vil bli i denne samtalen enn å godkjenne planen, kan agenten kalle
-`exit_plan_mode`. Det er den eneste godkjente utveien: den åpner en varig
-godkjenningsforespørsel knyttet til samtalen og returnerer `pending` – samtalen
-forblir i planmodus, og agenten må ikke handle. Når forespørselen er godkjent,
-bytter agentens neste `exit_plan_mode`-kall samtalen fra plan- til agentmodus og
-låser opp de muterende verktøyene. En avvisning lar den åpne en ny forespørsel mot
-en revidert plan.
+## Forlat planmodus uten en plan
 
-For å forlate planmodus bytter du nedtrekksmenyen i skrivefeltet (eller Shift+Tab), eller godkjenner den innsendte planen. `exit_plan_mode` åpner en varig godkjenning, som en agentkjøring avgjør med MCP-verktøyet `decide_approval`. Overlegget for tillatelsesregler for blokkerte verktøykall er en annen kø i minnet og bærer ikke plan-utgangsforespørsler.
+Bytt rullegardinen i skrivefeltet tilbake til **Agent**, eller trykk Shift+Tab.
 
-## Planmodus i et pipeline-steg
-
-En `messaging.createSpace`-pipeline-node leser samtalemodusen fra **extras**-oppføringen `mode` i nodekonfigurasjonen – `extras['mode']: 'plan'`. Nøkkelen krever eksakt samsvar: enhver annen stavemåte, inkludert `conversationMode` eller `dispatchMode`, ignoreres i stillhet, og rommet faller tilbake til kroppens standard, som er **gjennomgang**, ikke chat. Modusen gjelder rommets varige samtale og hver samtale et steg i kjøringen åpner der, med mindre steget angir sin egen med samme `extras['mode']`-nøkkel. **Dispatch-modus**-velgeren i nodekonfigurasjonseditoren (`allParallel` / `manager`) gjelder noder for teamutsending. Angi samtalemodus med `extras['mode']` på en mal som åpner området, på steget som åpner samtalen, eller på konfigurasjonen til den noden via API-et.
+For å kjøre et pipelinesteg i planmodus setter du `extras['mode']` til `plan` på noden; se [Pipeline-steg](/nb-NO/handbok/referanse/pipeline-steg/).
 
 ## Relaterte guider
 

@@ -78,26 +78,26 @@ class _History implements PipelineRunHistoryReader {
 /// A minimal pipeline run for testing.
 PipelineRun _run({
   String id = 'run-1',
-  String templateId = 'hello',
+  String pipelineId = 'hello',
   PipelineRunStatus status = PipelineRunStatus.completed,
   DateTime? startedAt,
 }) {
   return PipelineRun(
     id: id,
-    templateId: templateId,
+    pipelineId: pipelineId,
     workspaceId: _workspaceId,
     status: status,
     startedAt: startedAt ?? DateTime(2026, 1, 1),
   );
 }
 
-/// A minimal pipeline definition for template name lookup.
-PipelineDefinition _template({
-  String templateId = 'hello',
+/// A minimal pipeline definition for pipeline name lookup.
+PipelineDefinition _pipeline({
+  String pipelineId = 'hello',
   String name = 'Hello Pipeline',
 }) {
   return PipelineDefinition(
-    templateId: templateId,
+    pipelineId: pipelineId,
     workspaceId: _workspaceId,
     name: name,
     steps: [
@@ -114,11 +114,11 @@ PipelineDefinition _template({
 /// Wraps [PipelinesScreen] with provider overrides.
 ///
 /// [runs] drives [workspacePipelineRunsProvider].
-/// [templates] drives [pipelineTemplatesProvider].
+/// [pipelines] drives [pipelinesProvider].
 /// [workspaceId] drives [activeWorkspaceIdProvider]; pass null for no workspace.
 Widget _wrap({
   required AsyncValue<List<PipelineRun>> runs,
-  AsyncValue<List<PipelineDefinition>> templates = const AsyncValue.data([]),
+  AsyncValue<List<PipelineDefinition>> pipelines = const AsyncValue.data([]),
   String? workspaceId,
   _History? history,
   Stream<List<PipelineRun>>? liveRuns,
@@ -140,8 +140,8 @@ Widget _wrap({
             error: (e, _) => Stream.error(e),
           ),
     ),
-    pipelineTemplatesProvider(_workspaceId).overrideWith(
-      (ref) => templates.when(
+    pipelinesProvider(_workspaceId).overrideWith(
+      (ref) => pipelines.when(
         data: Stream.value,
         loading: () => const Stream.empty(),
         error: (e, _) => Stream.error(e),
@@ -261,12 +261,12 @@ void main() {
       tester,
     ) async {
       final runs = [_run(id: 'run-1'), _run(id: 'run-2'), _run(id: 'run-3')];
-      final templates = [_template(templateId: 'hello', name: 'Hello')];
+      final pipelines = [_pipeline(pipelineId: 'hello', name: 'Hello')];
 
       await tester.pumpWidget(
         _wrap(
           runs: AsyncValue.data(runs),
-          templates: AsyncValue.data(templates),
+          pipelines: AsyncValue.data(pipelines),
           workspaceId: _workspaceId,
         ),
       );
@@ -305,7 +305,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           runs: AsyncValue.data(runs),
-          templates: AsyncValue.data([_template()]),
+          pipelines: AsyncValue.data([_pipeline()]),
           workspaceId: _workspaceId,
         ),
       );
@@ -332,7 +332,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           runs: AsyncValue.data(runs),
-          templates: AsyncValue.data([_template()]),
+          pipelines: AsyncValue.data([_pipeline()]),
           workspaceId: _workspaceId,
         ),
       );
@@ -357,7 +357,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           runs: AsyncValue.data(runs),
-          templates: AsyncValue.data([_template()]),
+          pipelines: AsyncValue.data([_pipeline()]),
           workspaceId: _workspaceId,
         ),
       );
@@ -383,7 +383,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           runs: AsyncValue.data(runs),
-          templates: AsyncValue.data([_template()]),
+          pipelines: AsyncValue.data([_pipeline()]),
           workspaceId: _workspaceId,
         ),
       );
@@ -411,7 +411,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           runs: AsyncValue.data(runs),
-          templates: AsyncValue.data([_template()]),
+          pipelines: AsyncValue.data([_pipeline()]),
           workspaceId: _workspaceId,
         ),
       );
@@ -556,7 +556,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           runs: AsyncValue.data(runs),
-          templates: AsyncValue.data([_template()]),
+          pipelines: AsyncValue.data([_pipeline()]),
           workspaceId: _workspaceId,
         ),
       );
@@ -589,7 +589,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           runs: AsyncValue.data(runs),
-          templates: AsyncValue.data([_template()]),
+          pipelines: AsyncValue.data([_pipeline()]),
           workspaceId: _workspaceId,
         ),
       );
@@ -625,7 +625,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           runs: AsyncValue.data(runs),
-          templates: AsyncValue.data([_template()]),
+          pipelines: AsyncValue.data([_pipeline()]),
           workspaceId: _workspaceId,
         ),
       );

@@ -2,7 +2,7 @@
 title: Introduktion
 description: Control Center är cockpit för programvaruutveckling med flera agenter.
 slug: sv-SE/handbok
-sourceHash: 23a8e4fad783961ca840345b87b52d56fa793945
+sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
 ---
 
 import { LinkButton, LinkCard } from '@astrojs/starlight/components';
@@ -16,32 +16,22 @@ Control Center ger dig kommandot över en flotta av AI-kodningsagenter. Starta a
 
 ## Vad du kan göra
 
-- **Skicka meddelanden till agenter**: ytor är det främsta sättet att styra flottan. @-nämn en agent så dispatcheras den till sin egen copy-on-write-worktree, så att flera kan koda och granska parallellt utan att röra din arbetskopia
+- **Skicka meddelanden till agenter**: ytor är det främsta sättet att styra flottan. @-nämn en agent så arbetar den i sin egen kopia av dina repositorier, så att flera kan koda och granska parallellt utan att röra din arbetskopia
 - **Orkestrera de stora uppgifterna**: ge orkestratorn ett mål, godkänn planen för hela teamet som den föreslår en gång, och en genererad [pipeline](/sv-SE/handbok/koncept/pipelines/) kör den
 - **Granska och slå ihop PR:er** med en inbyggd diff-visare, kommentarer i raden och AI-driven granskning
-- **Ge agenter engångsmaskiner**: en [station](/sv-SE/handbok/how-to-guider/anvand-stationer/) är en engångs-VM — en webbläsare, ett skrivbord, en telefon eller en sluten terminal — som agenten styr medan du tittar live och kan ta över; dev-servrar inuti vidarebefordras till `localhost`, agentens webbläsare och `https://myapp.test`
+- **Ge agenter engångsmaskiner**: en [station](/sv-SE/handbok/how-to-guider/anvand-stationer/) är en engångs-VM — en webbläsare, ett skrivbord, en telefon eller en sluten terminal — som agenten styr medan du tittar live och kan ta över
 - **Automatisera arbetsflöden** med DAG-baserade pipelines som utlöses av händelser eller scheman
 - **Hantera kunskap** med minne, fakta och policyer per arbetsyta
 - **Följ arbetet** med leverantörsneutrala ärenden, projekt och delegering
-- **Spela in möten** med inspelning på enheten, transkribering och diarisering, som sedan sammanfattas till anteckningar, åtgärdspunkter och beslut
+- **Spela in möten** med inspelning, transkribering och diarisering på dina egna maskiner, och sammanfattas sedan till anteckningar, åtgärdspunkter och beslut
 - **Se din dag** med synk mot Google Calendar, RSVP, mötesaviseringar och spela in och länka
-- **Följ flottan från telefonen**: parkoppla en enhet med din server och läs meddelanden, svara och triagea ärenden. Telefonen tar den bästa vägen den når — loopback, LAN, tailnet eller TLS — och faller vid behov tillbaka på ett relä. Både direkta och reläade anslutningar använder änd-till-änd-kryptering; reläet vidarebefordrar trafik det inte kan dekryptera
+- **Agera från din telefon**: [parkoppla den](/sv-SE/handbok/how-to-guider/para-enhet/) med din server för att besvara godkännanden, följa och styra samtal, sortera ärenden och granska PR:er, med aviseringar när något behöver dig
 - **Styr agenter från Slack**: brygga en arbetsyta till en chattapp och nämn boten, svara i en Slack-tråd eller registrera ett ärende med ett slash-kommando — över en utgående anslutning, så ingen publik ändpunkt behövs
-- **Integrera** med GitHub, Linear, Slack, Google Calendar och över 100 MCP-verktyg
+- **Integrera** med GitHub, GitLab, Bitbucket, Linear, Slack och Google Calendar, och nå Control Centers egna verktyg från andra agenter via MCP
 
 ## Du behöver inte installera det
 
-Samma program körs i din webbläsare på
-[app.usectrl.dev](https://app.usectrl.dev), med samma funktioner.
-
-Varje klient — skrivbord, webb och telefon — är en tunn renderare ovanpå en
-headless-server som äger dina data och gör arbetet. Skrivbordsappen kan starta den
-servern åt dig; en webbläsarflikt kan inte, så webbappen ansluter till en som du kör.
-Den servern kan ligga på din egen maskin (`ws://localhost:9030`, inget certifikat
-behövs) eller på en fjärrvärd som nås över TLS, ett VPN eller en tunnel.
-
-Se [Installera](/sv-SE/handbok/installera/#använd-den-i-webbläsaren) för vägen via webbläsaren och
-[Driftsättning och klienter](/sv-SE/handbok/koncept/driftsattning/) för hur de tre klienterna hänger ihop.
+Samma program körs i din webbläsare på [app.usectrl.dev](https://app.usectrl.dev). Varje klient är en tunn renderare över en server som äger din data och utför arbetet: skrivbordet kan köra den servern åt dig, medan webbappen ansluter till en som du kör. Se [Installera](/sv-SE/handbok/installera/#använd-den-i-webbläsaren) och [Driftsättning och klienter](/sv-SE/handbok/koncept/driftsattning/).
 
 ## Nästa steg
 
@@ -51,5 +41,5 @@ Se [Installera](/sv-SE/handbok/installera/#använd-den-i-webbläsaren) för väg
   <LinkCard title="Guider" href="/sv-SE/handbok/guider/" description="Längre lektioner, i ordning, med start i din första arbetsyta." />
   <LinkCard title="How-to-guider" href="/sv-SE/handbok/how-to-guider/" description="Recept för en uppgift i taget: lägg till repos, konfigurera räcken eller parkoppla din telefon." />
   <LinkCard title="Koncept" href="/sv-SE/handbok/koncept/" description="Varför produkten fungerar som den gör, med start i driftsättning och klienter." />
-  <LinkCard title="Referens" href="/sv-SE/handbok/referens/" description="Kompletta tabeller för rutter, MCP-verktyg, tangentbordsgenvägar och domänhändelser." />
+  <LinkCard title="Referens" href="/sv-SE/handbok/referens/" description="Kompletta tabeller för rutter, MCP-verktyg, tangentbordsgenvägar och serverns CLI." />
 </div>

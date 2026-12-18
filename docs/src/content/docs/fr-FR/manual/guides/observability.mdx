@@ -1,0 +1,54 @@
+---
+title: Consulter l’observabilité
+description: Voyez combien de jetons vos agents utilisent, ce qu’ils coûtent, ce qui tourne en ce moment, leurs performances et ce qu’ont fait leurs scripts.
+slug: fr-FR/manuel/guides/observabilite
+sourceHash: b961468161b1bf7283db7bbfcc1db20845463d42
+---
+
+Ouvrez **Observabilité** depuis le pied de la barre latérale. Elle affiche l’espace de travail dans lequel vous vous trouvez, à partir des 2 000 exécutions d’agents les plus récentes sur le serveur : sur un serveur chargé, les exécutions plus anciennes d’un espace de travail peu actif ne sont pas comptées.
+
+## Utilisation : quelle quantité, et avec quelle régularité
+
+La bande en haut affiche le total des jetons, le jour le plus chargé, l’exécution unique la plus longue, et la série actuelle et la plus longue de jours actifs. **Activité des jetons** est un calendrier de l’année écoulée ; basculez-le entre **Quotidien**, **Hebdomadaire** et **Cumulé**.
+
+Sous **Période**, choisissez **7 derniers jours** ou **30 derniers jours** pour la **Tendance quotidienne des jetons** par modèle et la répartition **Utilisation par modèle**.
+
+## Analyses : ce que cela a coûté et pourquoi
+
+1. Choisissez une période : **Dernières 24 heures**, **7 derniers jours**, **30 derniers jours** ou **Tout**.
+2. Affinez-la avec **Ajouter un filtre** par **Agent**, **Modèle**, **Statut** ou **Rôle**.
+
+Les totaux, les graphiques et les tableaux suivent la période et les filtres. [Gérer les coûts](/fr-FR/manuel/guides/gerer-couts/#observabilité) explique les totaux, le tableau des agents et la liste des exécutions. À côté, **Coût par rôle** répartit les dépenses entre agents principaux, sous-agents et conseillers, **Modèle de jetons (5 axes)** répartit les jetons entre entrée, sortie, raisonnement, lecture de cache et écriture de cache, et **Par modèle** affiche les jetons et le coût par modèle.
+
+En bas, les signaux de frustration (cris, grossièretés, répétitions, reproches et autres) sont comptés dans les messages des personnes à l’échelle de l’espace de travail, avec les conversations qui en comptent le plus. Ils sont calculés sur votre appareil et rien n’est envoyé nulle part.
+
+## En direct : ce qui tourne maintenant
+
+- **Agents** liste chaque agent avec ce qu’il fait. Sélectionnez-en un pour sa transcription en direct et **Arrêter l'agent**. Voir [Exécuter des agents en parallèle](/fr-FR/manuel/guides/agents-en-parallele/#surveiller-leur-exécution).
+- **Limites configurées** compare l’utilisation aux plafonds que vous définissez avec **Ajouter une limite** (fournisseur, fenêtre de 5 heures, quotidienne ou hebdomadaire, et jetons, requêtes ou coût). **Fenêtres d'utilisation** affiche les mêmes fenêtres, sans plafond.
+- **Exécuteurs** et **Travaux** affichent la flotte. Voir [Lancer un exécuteur de flotte](/fr-FR/manuel/guides/executer-worker-de-flotte/#étape-4--vérifier-le-panneau-de-la-flotte).
+
+Les limites et la carte d’objectif de cet onglet (**Définir un objectif**, un objectif assorti d’un budget de jetons) ne sont conservées que sur cet appareil et n’arrêtent rien. Pour donner aux agents un budget qu’ils respectent, utilisez [`/goal`](/fr-FR/manuel/guides/poursuivre-objectif/) ou les plafonds de [Gérer les coûts](/fr-FR/manuel/guides/gerer-couts/#plafonner-une-exécution-autonome).
+
+## Qualité : la performance des agents
+
+- **Évaluation de la compétence** liste les campagnes de compétences ; voir [Installer et gérer les compétences](/fr-FR/manuel/guides/gerer-skills/).
+- Le benchmark évalue les exécutions récentes de l’espace de travail : une exécution terminée réussit et une exécution échouée échoue. Il affiche le taux de réussite, les erreurs, les dépenses et le **Coût / tâche**, les **Essais**, ainsi qu’un **Rapport** dont vous pouvez **Copier le markdown**.
+- Les suites d’évaluation sont listées avec leurs exécutions récentes.
+
+Ce que mesurent les campagnes et les suites est décrit dans [Évaluations et qualité](/fr-FR/manuel/concepts/evaluations-et-qualite/).
+
+## Exécutions de code : ce qu’ont fait les scripts
+
+Les **Exécutions de code**, en haut à droite de la page, listent chaque script du [mode code](/fr-FR/manuel/concepts/mode-code/) que les agents ont exécuté dans l’espace de travail, du plus récent au plus ancien. Filtrez par **Résultat**. Depuis un enregistrement, **Scripts de cette exécution** et **Scripts de cet agent** restreignent la liste ; **Tout afficher** la réinitialise. Ce que contient un enregistrement est décrit dans [L’enregistrement](/fr-FR/manuel/concepts/mode-code/#lenregistrement).
+
+## Guides pratiques
+
+- [Gérer les coûts](/fr-FR/manuel/guides/gerer-couts/)
+- [Diagnostiquer un agent](/fr-FR/manuel/guides/diagnostiquer-agent/)
+- [Exécuter des agents en parallèle](/fr-FR/manuel/guides/agents-en-parallele/)
+
+## Concepts connexes
+
+- [Évaluations et qualité](/fr-FR/manuel/concepts/evaluations-et-qualite/)
+- [Mode code](/fr-FR/manuel/concepts/mode-code/)

@@ -2,13 +2,10 @@
 title: Gestisci la posta in arrivo
 description: Usa la posta in arrivo unificata — risolvi ciò che ti blocca, esamina ciò che ti attende e tieni traccia delle tue PR.
 slug: it-IT/manuale/guide/gestisci-posta-in-arrivo
-sourceHash: 78a60272d46bc865d25bd7bc98796a89978e3e7c
+sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
 ---
 
-Questa guida mostra come usare la posta in arrivo: l'unica superficie che
-raccoglie tutto ciò che ti blocca o richiede esplicitamente il tuo intervento —
-approvazioni degli agenti in sospeso, sincronizzazioni dei ticket non riuscite e
-ogni pull request che ti coinvolge come revisore o autore.
+La posta in arrivo raccoglie tutto ciò che ti blocca o ti chiede esplicitamente un'azione: approvazioni degli agenti in sospeso, sincronizzazioni dei ticket non riuscite, obiettivi e proposte che attendono una decisione, e ogni pull request che ti coinvolge come revisore o autore.
 
 ## Apri la posta in arrivo
 
@@ -16,53 +13,12 @@ ogni pull request che ti coinvolge come revisore o autore.
    approvazioni degli agenti in sospeso, le sincronizzazioni non riuscite e le
    PR aperte in attesa della tua revisione.
 2. Oppure premi <kbd>⌘K</kbd> ed esegui il comando di navigazione **Posta in arrivo**.
-3. Oppure usa un deep link diretto a `/workspaces/<workspace-id>/inbox`.
 
-La voce della barra laterale mostra sempre il conteggio in tempo reale, così
-puoi vedere il lavoro di triage accumularsi senza aprire la pagina.
+## Leggi la posta in arrivo
 
-## Leggi la gravità a colpo d'occhio
+La barra fissata **Richiede la tua attenzione** sta sopra le pull request, dalla più urgente alla più in attesa da più tempo. Sotto, le PR sono raggruppate in base a cosa succede dopo: **In attesa della tua revisione**, **Restituite a te**, **Approvato**, **Bozze**, **In attesa di revisori**, **In fusione e unite di recente**, **In attesa dell'autore**. Le sezioni in alto sono quelle che richiedono _te_; le altre mostrano a che punto si trovano le _tue_ PR. **In attesa della tua revisione** include le PR che richiedono ancora un team di cui fai parte.
 
-Scorri dall'alto verso il basso; la posta in arrivo è già ordinata per urgenza:
-
-1. La striscia fissata **Richiede la tua attenzione** si trova sopra le sezioni
-   delle PR. Ogni scheda riporta un chip di gravità. Le origini registrate (un
-   agente bloccato su un prompt di conferma, una sincronizzazione dei ticket la
-   cui copia del fornitore è obsoleta) emettono **Bloccato**.
-2. All'interno della striscia, la gravità più urgente viene per prima; in caso
-   di parità vince la voce in attesa da più tempo.
-3. Sotto la striscia, le PR sono raggruppate in sezioni fisse del ciclo di vita
-   della revisione — **In attesa della tua revisione**, **Restituite a te**,
-   **Approvate**, **Bozze**, **In attesa di revisori**, **In fusione e unite di
-   recente**, **In attesa dell'autore**. Le sezioni in alto sono ciò che serve a
-   _te_; le altre indicano dove si trovano _le tue_ PR. **In attesa della tua
-   revisione** include le PR che richiedono ancora un team a cui appartieni,
-   sugli host di codice che li supportano (GitHub rimuove il team non appena un
-   compagno di squadra revisiona).
-
-Una voce finisce nella posta in arrivo solo quando blocca qualcosa o ti
-richiede esplicitamente. Una striscia vuota insieme a un elenco di sezioni
-vuoto mostra **Sei in pari** solo quando quel vuoto è attendibile.
-
-## Una sola posta in arrivo su ogni host di codice
-
-Se lo spazio di lavoro contiene repository su più di un host di codice, la posta
-in arrivo le unisce in un unico flusso: una pull request di GitHub e una di
-Bitbucket stanno nella stessa sezione, ordinate per data anziché raggruppate per
-fornitore. È il meta `repo #number` della riga a distinguerle.
-
-Il concetto di "tue" viene risolto **per singolo host di codice**, perché su
-ciascuno sei un account diverso. Una pull request è considerata tua, o come
-richiedente la tua revisione, solo quando corrisponde alla tua identità
-sull'host di codice in cui la repository risiede davvero.
-
-Un host di codice non raggiungibile o non collegato non contribuisce in alcun
-modo e lascia intatto il resto della posta in arrivo: una connessione interrotta
-non svuota mai l'intero elenco. Lo stato vuoto segnala un'avvertenza anziché
-**Sei in pari** quando ogni accesso agli host di codice è ancora irrisolto
-(**Impossibile confermare il tuo account GitHub**: il testo nomina comunque
-GitHub), quando githubstatus.com segnala un incidente o quando un'installazione
-della GitHub App che copre repository collegate è sospesa.
+Le pull request di ogni forge nello spazio di lavoro compaiono nelle stesse sezioni. Un forge non raggiungibile o non collegato lascia intatto il resto; vedi [Collega un host di codice](/it-IT/manuale/guide/collega-host-di-codice/#spazi-di-lavoro-misti). **Sei al passo con tutto** compare solo quando la posta in arrivo può fidarsi del proprio vuoto. Altrimenti indica perché potrebbe essere errato, per esempio **Impossibile confermare il tuo account GitHub** o **GitHub potrebbe essere offline**.
 
 ## Svuota la striscia dell'attenzione
 
@@ -71,31 +27,10 @@ Ogni scheda della striscia ha una sola azione successiva:
 1. Se una scheda è una conferma di agente in sospeso, clicca **Esamina** — ti
    ritrovi nello spazio di quell'agente con la sua conferma in sospeso. Approva
    o rifiuta lì (vedi [Chatta con un agente](/it-IT/manuale/guide/chatta-con-agente/)).
-2. Se una scheda segnala **Sincronizzazione non riuscita** per un fornitore,
-   clicca **Apri** — arrivi a **Impostazioni → Spazio di lavoro → Integrazioni**, la
-   cui scheda **Stato sincronizzazione** mostra l'ultima sincronizzazione di ogni
-   connessione, la serie di errori consecutivi e l'esito più recente. Nella
-   posta in arrivo compare solo l'errore più recente per fornitore, quindi una
-   sincronizzazione ripristinata cancella la scheda.
-3. Se una scheda dice **L'obiettivo attende la revisione** o **L'obiettivo ha bisogno di te**, clicca su **Esamina**: arrivi alla pagina dell'obiettivo, dove lo approvi, lo riprendi o rispondi a ciò che attende. Riprendere è per la persona che ha avviato l'obiettivo. Approvare un obiettivo avviato da una pipeline è per la persona che ha avviato quell'esecuzione (vedi [Persegui un obiettivo](/it-IT/manuale/guide/persegui-obiettivo/)). Sono elencati solo gli obiettivi su cui puoi agire: un obiettivo in attesa di revisione, o uno che hai avviato e che richiede una persona.
+2. Se una scheda dice **Sincronizzazione non riuscita** per un fornitore, clicca **Aperta** — arrivi a **Impostazioni → Spazio di lavoro → Integrazioni**, la cui scheda **Stato sincronizzazione** mostra l'ultima sincronizzazione di ogni connessione e offre **Sincronizza ora**.
+3. Se una scheda dice **L'obiettivo attende la revisione** o **L'obiettivo ha bisogno di te**, clicca **Revisione** — arrivi alla pagina dell'obiettivo, dove lo approvi, lo riprendi o rispondi a ciò che attende (vedi [Persegui un obiettivo](/it-IT/manuale/guide/persegui-obiettivo/)). Sono elencati solo gli obiettivi su cui puoi agire.
 4. Se una scheda dice **Miglioramento proposto**, clicca su **Esamina**: arrivi alla proposta, dove la accetti o la rifiuti.
 3. Le schede scompaiono da sole quando lo stato sottostante si risolve (l'agente riceve una risposta, la sincronizzazione si ripristina, l'obiettivo va avanti, la proposta viene decisa) — non c'è nulla da chiudere manualmente.
-
-:::note[Queste sono conferme per singolo turno, non approvazioni di governance]
-Una scheda di "approvazione dell'agente" è un agente in esecuzione che si mette
-in pausa per chiedere il permesso di una singola azione, nella propria
-conversazione. È cosa diversa dal record `Approval` di governance che gli agenti
-creano con gli strumenti MCP di approvazione: quelli non hanno alcuna schermata
-umana nell'app e non compaiono mai qui.
-:::
-
-:::caution[Lo stato di sincronizzazione è di sola lettura]
-La scheda riporta lo stato delle connessioni di sincronizzazione dei ticket; a
-parte un pulsante **Sincronizza**, non può crearne, modificarne o ricollegarne
-una, e nessun'altra schermata può farlo. Senza connessioni configurate mostra
-semplicemente "Nessuna connessione di sincronizzazione", che è ciò che appare in
-uno spazio di lavoro appena creato.
-:::
 
 ## Filtra ciò che ti blocca
 
@@ -107,17 +42,7 @@ uno spazio di lavoro appena creato.
    in arrivo corrisponde ogni opzione.
 3. I filtri attivi compaiono come chip nella barra sopra l'elenco; clicca la ✕
    di un chip per rimuovere quel criterio.
-4. Usa la barra laterale sinistra per saltare da una sezione all'altra — ogni
-   voce mostra il conteggio in tempo reale e l'evidenziazione segue la posizione
-   di scorrimento. Clicca l'intestazione di una sezione per comprimere le
-   sezioni che non gestisci (ad esempio **Bozze** mentre smaltisci le
-   revisioni).
-5. Clicca l'intestazione di una colonna (titolo, modifiche o aggiornato) per
-   ordinare tutte le sezioni; clicca di nuovo la colonna attiva per invertire il
-   verso. Il pulsante delle opzioni di visualizzazione controlla la visibilità
-   delle bozze, la finestra delle PR unite di recente, le proprietà delle righe,
-   l'ordinamento e il raggruppamento (solo il raggruppamento per autore cambia
-   il layout della posta in arrivo).
+4. Usa la barra laterale sinistra per saltare da una sezione all'altra, e clicca l'intestazione di una sezione per comprimere quelle che non gestisci (ad esempio **Bozze** mentre smaltisci le revisioni).
 
 I filtri qui sono indipendenti dalla coda delle PR — restringere la posta in
 arrivo non cambia mai i filtri della coda e viceversa.
@@ -130,47 +55,9 @@ arrivo non cambia mai i filtri della coda e viceversa.
 3. Se la PR è in **Restituite a te** (modifiche richieste o CI non riuscita),
    invia le correzioni dal tuo checkout o affida il seguito a un agente.
 4. Se la PR è in **Approvate**, uniscila dalla pagina di dettaglio.
-5. Se preferisci delegare una revisione invece di farla tu, vedi
-   [Invia agenti revisori](/it-IT/manuale/guide/invia-revisori/) e
-   [il ciclo di vita dell'invio](/it-IT/manuale/concetti/ciclo-di-vita-invio/).
+5. Se preferisci delegare una revisione invece di farla tu, vedi [Invia agenti revisori](/it-IT/manuale/guide/invia-revisori/).
 
-Quando lo stato sottostante cambia (la tua revisione viene registrata, la PR
-viene unita), il classificatore ricolloca automaticamente la PR nella sua nuova
-sezione.
-
-## Annulla un'azione per errore
-
-1. Premi <kbd>⌘Z</kbd> per annullare l'ultima azione, <kbd>⌘⇧Z</kbd> per
-   ripeterla.
-2. Se è attivo un campo di testo, ⌘Z modifica invece il testo del campo — clicca
-   fuori dal campo per annullare un'azione a livello di app.
-
-## Consulta le scorciatoie senza uscire dalla pagina
-
-Premi <kbd>?</kbd> (con nessun campo di testo attivo) per aprire il riepilogo
-delle scorciatoie da tastiera. Elenca ogni associazione attiva nella route
-corrente, inclusa la scorciatoia <kbd>f</kbd> dei filtri della posta in arrivo.
-La mappa completa è nel
-[riferimento delle scorciatoie da tastiera](/it-IT/manuale/riferimento/scorciatoie-da-tastiera/).
-
-## Azionala dalla palette dei comandi
-
-1. Premi <kbd>⌘K</kbd> in qualsiasi punto per aprire la palette dei comandi.
-2. Digita **Posta in arrivo** per saltare alla pagina, oppure digita il titolo
-   di una PR — la palette elenca le pull request corrispondenti e apre quella
-   che scegli.
-3. Mentre la posta in arrivo è aperta, esegui **Copia il link di questa
-   pagina** per copiare quell'URL e condividerlo. Il comando copia la route
-   corrente, quindi è l'URL della posta in arrivo solo quando ti trovi su questa
-   pagina.
-
-## Aggiorna su richiesta
-
-La posta in arrivo si aggiorna in tempo reale, ma se sospetti dati obsoleti,
-clicca il controllo di aggiornamento nella barra degli strumenti — forza una
-scansione immediata lato server di ogni host di codice collegato e riscarica gli
-overlay relativi a unioni e revisioni. L'icona gira finché ogni richiesta non si
-conclude.
+La posta in arrivo si aggiorna in tempo reale. Se sospetti dati obsoleti, clicca il controllo di aggiornamento nella barra degli strumenti per verificare subito ogni forge collegato.
 
 ## Guide correlate
 

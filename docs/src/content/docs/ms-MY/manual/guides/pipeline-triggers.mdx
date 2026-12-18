@@ -1,99 +1,41 @@
 ---
 title: Sediakan pencetus pipeline
-description: Sambungkan templat supaya bermula pada acara domain, jadual, atau webhook masuk — daripada pustaka nod dan pemeriksa pencetus yang dipilih.
+description: Wayarkan saluran supaya bermula pada peristiwa domain, jadual, atau webhook masuk — dari pustaka nod dan pemeriksa pencetus yang dipilih.
 slug: ms-MY/manual-pengguna/panduan-cara/pencetus-pipeline
-sourceHash: b97903070a8b7975609ae2c287cdc71b20b39db6
+sourceHash: bdc2880e936e24b7f918f66f754b5faaa6ff527c
 ---
 
-Pencetus ialah apa yang memulakan sesuatu pipeline. Setiap satu ialah nod pada
-kanvas, yang dijatuhkan daripada bahagian **Pencetus** dalam pustaka nod.
-Memilih nod itu membuka pemeriksanya di sebelah kanan — tiada senarai pencetus
-yang sentiasa wujud, tiada tab pencetus, dan tiada skrin pencetus.
-
-## Buka pemeriksa pencetus
-
-1. Pergi ke **Tetapan → Ruang kerja → Templat pipeline**.
-2. Tekan ikon pensel pada baris templat itu untuk membuka editor.
-3. Pilih nod pencetus pada kanvas. Panel kanan muncul dengan tetapan pencetus
-   itu. Apabila tiada apa yang dipilih, panel itu tersembunyi.
+Pencetus ialah apa yang memulakan sesuatu pipeline. Setiap satu ialah nod pada kanvas, yang dijatuhkan daripada bahagian **Pencetus** dalam pustaka nod. Panel yang dibuka apabila anda memilihnya mengandungi tetapannya.
 
 ## Tambah pencetus
 
-Bahagian **Pencetus** dalam pustaka nod menyenaraikan setiap jenis permulaan
-sebagai nod tersendiri: manual, jadual, webhook, dan satu kad bagi setiap acara
-domain. Cari `merged`, `ticket`, atau nama jenisnya (`PrMerged`) dan seret kad
-itu ke atas kanvas. Templat baharu juga menunjukkan jubin hantu **Tambah
-pencetus** pada sauh kemasukan — pilih daripada senarai boleh cari yang sama.
+1. Pergi ke **Tetapan → Ruang kerja → Pipeline** dan klik pipeline itu untuk membuka
+   penyunting.
+2. Dalam bahagian **Pencetus** pustaka nod, cari pencetus (`merged`, `ticket`, `schedule`) dan seret ke kanvas.
+3. Sambungkan pencetus ke langkah pertama yang patut dimulakannya.
+4. Pilih pencetus dan hidupkan **Didayakan**. Pencetus jadual, webhook atau peristiwa yang baharu bermula dalam keadaan dilumpuhkan supaya ia tidak boleh tercetus sebelum anda mengkonfigurasinya.
 
-Pencetus itu dimasukkan serta-merta. Pencetus automatik baharu bermula dalam
-keadaan dilumpuhkan supaya perbuatan menjatuhkan kad itu tidak memicu sesuatu
-larian sebelum anda mengkonfigurasinya. Gunakan suis **Didayakan** dalam
-pemeriksa untuk menghidupkannya, atau ikon tong sampah untuk memadamkannya.
+Tetapan pencetus disimpan semasa anda menukarnya. Untuk membuang pencetus, pilih ia dan tekan **Padam** (ikon tong sampah).
 
-:::note[Satu pencetus bagi setiap jenis peristiwa]
-`pipeline_triggers` adalah unik pada ruang kerja, jenis peristiwa dan templat.
-Jenis peristiwa yang sudah anda sambungkan akan hilang daripada pemilih. Setiap
-pencetus webhook berkongsi jenis peristiwa sintetik `webhook`, jadi sesuatu
-templat boleh memegang paling banyak satu webhook.
-:::
+- Sebuah pipeline mengandungi satu pencetus bagi setiap jenis peristiwa dan paling banyak satu webhook.
+- Menghidupkan jadual, webhook atau pencetus peristiwa memerlukan pentadbir ruang kerja, melainkan setiap langkah pipeline hanya membuat penghalaan, menunggu kelulusan, menghantar mesej atau pemberitahuan, atau mengindeks kod. Larian yang dimulakan oleh pencetus sebegitu bertindak untuk ruang kerja, bukan untuk seseorang.
+- Pada pipeline terbina dalam, anda boleh menghidupkan atau mematikan pencetusnya, menukar jadual atau penapis, tetapi tidak menambah atau membuang pencetus.
+
+Setiap pencetus memiliki wayarnya sendiri: **Larian manual** boleh melalui syarat yang **Jadual** langkau sebelum kedua-duanya sampai ke kerja yang sama.
 
 ## Benarkan larian manual
 
-Jatuhkan **Larian manual** (atau pilihnya daripada jubin hantu) dan hidupkan
-**Didayakan** dalam pemeriksanya. Itulah yang menjadikan templat itu muncul
-dalam pelancar larian. Ia bukan kes khas — suis itu menulis baris pencetus
-biasa yang jenis peristiwanya ialah `manual`. Ia kekal serta-merta; tiada apa
-yang perlu disimpan.
-
-Suis yang sama berada di sebalik **Larian manual** dalam pengepala editor,
-tempat ia duduk bersebelahan input yang diisytiharkan oleh templat.
+Tambah **Larian manual** dan hidupkan **Didayakan**. Pipeline itu kemudian muncul dalam pelancar larian. Pipeline yang baharu sudah mempunyai satu. Panelnya juga memuatkan **Input** pipeline.
 
 ## Pada peristiwa
 
-Peristiwa ini memulakan satu larian:
+Tambah pencetus peristiwa itu, seperti **PR dicantum**, **Tiket ditugaskan** atau **Persekitaran sedia**. [Rujukan peristiwa domain](/ms-MY/manual-pengguna/rujukan/acara-domain/) menyenaraikan semua 24 peristiwa dan pembolehubah yang diserahkan setiap satu kepada larian sebagai `{{key}}`.
 
-| Label pemilih                | Peristiwa                  |
-| ---------------------------- | -------------------------- |
-| PR luaran dibuka             | `ExternalPrDetected`       |
-| PR diterbitkan               | `PullRequestPublished`     |
-| Status PR berubah            | `PullRequestStatusChanged` |
-| PR dicantum                  | `PrMerged`                 |
-| Mesej diterima               | `MessageReceived`          |
-| Tiket dicipta                | `TicketCreated`            |
-| Status tiket berubah         | `TicketStatusChanged`      |
-| Tiket ditugaskan             | `TicketAssigned`           |
-| Tiket selesai                | `TicketCompleted`          |
-| Tiket gagal                  | `TicketFailed`             |
-| Tiket dibatalkan             | `TicketCancelled`          |
-| Ambang bajet dilampaui       | `BudgetThresholdCrossed`   |
-| Repositori ditambah          | `RepoAdded`                |
-| Rakaman mesyuarat dihentikan | `MeetingRecordingStopped`  |
-| Kemahiran dikemas kini       | `SkillUpdated`             |
-| Ruang dipadam                | `SpaceDeleted`             |
-
-`SpaceDeleted` ialah peristiwa yang didengari oleh pipeline pembersihan worktree
-terbina dalam: ia membawa id ruang yang dipadam itu, jadi larian tersebut
-menuntut semula worktree ruang itu sahaja dan bukan menyapu seluruh ruang kerja.
-
-Untuk kunci muatan yang dibawa oleh setiap peristiwa, lihat
-[rujukan acara domain](/ms-MY/manual-pengguna/rujukan/acara-domain/).
-
-### Tapis pencetus peristiwa
-
-Pilih nod **Status PR berubah**. Cip status dalam pemeriksa ialah satu-satunya
-penapis yang boleh dihasilkan oleh UI. Ketik mana-mana antara `merged`,
-`closed`, `approved`, `opened`, `reopened`; pencetus itu kemudian terpicu hanya
-apabila `status` peristiwa sepadan dengan salah satu daripadanya. Membiarkan
-setiap cip tidak dipilih bermakna tiada penapis.
-
-Tiada medan penapis JSON bebas. Kunci penapis yang tidak dibawa oleh muatan
-peristiwa itu tidak akan pernah sepadan, jadi jangan tulis sendiri satu terhadap
-kunci yang belum anda sahkan dalam rujukan acara domain.
+Untuk mempersempit **Status PR berubah**, pilih ia dan pilih status di bawah **Hanya apabila status ialah**: `merged`, `closed`, `approved`, `opened`, `reopened`. Jika tiada yang dipilih, setiap perubahan status akan tercetus. Tiada pencetus peristiwa lain mempunyai penapis.
 
 ## Pada jadual
 
-Pilih nod **Jadual** untuk menyunting bila ia terpicu. Medan pemeriksa kekal
-seperti yang anda tinggalkan:
+Pilih nod **Jadual** untuk menyunting bila ia tercetus. Yang baharu berjalan setiap hari.
 
 | Medan                                | Keterangan                                                                                                                                                                          |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -101,65 +43,26 @@ seperti yang anda tinggalkan:
 | **Zon waktu (pilihan)**              | Zon IANA seperti `Europe/Paris`. Lalai kepada UTC.                                                                                                                                  |
 | **Pada larian terlepas**             | Apa yang perlu dilakukan dengan picuan yang terlepas semasa pelayan tidak berjalan: **Jalankan sekali** menggabungkan setiap slot yang terlepas menjadi satu picuan semasa mula semula (lalai), **Langkau** menyambung semula pada slot masa hadapan yang berikutnya. |
 
-Baris ringkasan jubin kanvas hanya menyatakan selang bagi bentuk
-`every:<seconds>`; ungkapan cron dipaparkan sebagai "Jadual" sahaja.
-
 ## Melalui webhook
 
-Menjatuhkan **Webhook** menghasilkan token rawak. Pilih nod itu untuk menyalin
-laluan `POST /webhooks/<token>` daripada pemeriksa.
+Tambah **Webhook**. Pelayan menjana token; pilih nod dan salin **Laluan webhook**. Sistem luaran menghantar `POST` ke `/webhooks/<token>` pada port HTTP pelayan.
 
-Token itu juga ialah rahsia HMAC: permintaan mesti membawa
-`X-Hub-Signature-256: sha256=<hex>`, dengan hex itu ialah
-`HMAC-SHA256(body, token)`. Penghantaran yang gagal pengesahan akan ditolak dan
-direkodkan serta tidak boleh dimainkan semula. Pendua diabaikan melalui kunci
-nyahpenduanya.
+Token itu juga ialah rahsia HMAC: permintaan mesti membawa `X-Hub-Signature-256: sha256=<hex>`, di mana hex ialah `HMAC-SHA256(body, token)`. Penghantaran yang gagal pengesahan ditolak dengan `401 invalid signature`. Pendua diabaikan mengikut kunci nyahpendua mereka. Rahsiakan laluan ini.
 
-:::caution[Token itu berada dalam pangkalan data]
-Pemeriksa menunjukkan laluan itu. Token itu sendiri ialah segmen laluan; ia juga
-disimpan pada baris `pipeline_triggers`.
-:::
+## Sebelum anda bergantung pada pencetus
 
-Setiap permulaan ialah nod graf tersendiri. Menarik wayar daripada **Jadual**
-hanya menyambungkan Jadual; **Larian manual** boleh melalui laluan berbeza
-(contohnya nod syarat) sebelum ia menyertai kerja yang sama. Sesuatu larian
-memasuki permulaan yang sepadan dengan jenis peristiwanya dan melangkau subgraf
-yang dimiliki oleh permulaan lain.
-
-## Bagaimana pencetus sampai kepada satu larian
-
-Pencetus yang didayakan dan yang jenis peristiwa serta penapisnya kedua-duanya
-sepadan akan memulakan satu larian dengan muatan peristiwa itu sebagai muatan
-pencetus larian tersebut — itulah yang diselesaikan oleh `{{key}}` dalam prompt
-atau skrip sesuatu langkah. Peristiwa yang membawa kunci semula jadi
-dinyahpendua, jadi peristiwa yang sama terpicu dua kali tidak memulakan dua
-larian.
-
-Sesuatu _templat_ yang dilumpuhkan akan ditolak walaupun pencetusnya sepadan.
-Lapan daripada tiga belas templat terbina dalam disertakan dalam keadaan
-dilumpuhkan, jadi pencetus yang disemai bagi templat itu tidak memicu apa-apa
-sehingga anda menghidupkan templat tersebut.
+Sebuah _pipeline_ yang dilumpuhkan menolak setiap permulaan, walaupun pencetusnya didayakan. Lapan daripada empat belas pipeline terbina dalam dihantar dalam keadaan dilumpuhkan, jadi hidupkan pipeline dalam **Tetapan → Ruang kerja → Pipeline** dahulu.
 
 ## Corak yang berguna
 
-- **Pintukan laluan manual sahaja** — salurkan **Larian manual** melalui nod
-  syarat, dan **Jadual** terus ke kerja itu. Setiap permulaan memiliki wayarnya
-  sendiri.
-- **Semak setiap PR baharu** — peristiwa **PR diterbitkan** pada templat
-  `pr_review`.
-- **Bersihkan selepas cantuman** — peristiwa **Status PR berubah**, ditapis
-  kepada `merged` / `closed` / `approved`. Templat terbina dalam
-  `pr_merged_cleanup` sudah mendengar dengan cara ini, tambah tiket
-  selesai/dibatalkan, `SpaceDeleted`, dan jadual harian yang dipaksa didayakan
-  pada setiap penyemaian semula kerana ia ialah pengumpulan sampah.
-- **Sapuan malam** — jadual `0 2 * * *` dengan zon waktu, pada templat yang nod
-  pertamanya ialah skrip bash.
-- **Bertindak balas terhadap sistem luar** — pencetus webhook, dengan sistem
-  pemanggil menandatangani badan permintaannya seperti di atas.
+- **Semak semula selepas push**: **Head PR berubah**, atau **Semakan menjadi lapuk** untuk bertindak hanya apabila semakan AI yang siap sudah lapuk.
+- **Draf nota keluaran semasa penggabungan**: **Status PR berubah** ditapis kepada `merged`, seperti yang dilakukan oleh `release_notes` terbina dalam.
+- **Sapuan malam**: jadual `0 2 * * *` dengan zon waktu, pada pipeline yang nod pertamanya ialah skrip bash.
+- **Bertindak balas terhadap sistem luaran**: pencetus webhook, dengan sistem pemanggil menandatangani badan permintaannya seperti di atas.
 
 ## Panduan berkaitan
 
-- [Cipta templat pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/)
+- [Cipta pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/)
 - [Jalankan pipeline secara manual](/ms-MY/manual-pengguna/panduan-cara/jalankan-pipeline/)
 - [Pantau larian pipeline](/ms-MY/manual-pengguna/panduan-cara/pantau-pipeline/)
 - [Rujukan acara domain](/ms-MY/manual-pengguna/rujukan/acara-domain/)
@@ -167,4 +70,3 @@ sehingga anda menghidupkan templat tersebut.
 ## Konsep berkaitan
 
 - [Pipeline](/ms-MY/manual-pengguna/konsep/pipeline/)
-- [Acara domain](/ms-MY/manual-pengguna/konsep/acara-domain/)

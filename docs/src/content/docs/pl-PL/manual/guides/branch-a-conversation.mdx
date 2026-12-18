@@ -2,16 +2,10 @@
 title: Rozgałęź rozmowę
 description: Wypróbuj inne podejście od wcześniejszego punktu, nie tracąc tego, które już masz, a następnie rozwidlij lub wyeksportuj to, co chcesz zachować.
 slug: pl-PL/podrecznik/poradniki/rozgalezianie-rozmowy
-sourceHash: 2c64e4e499d6095eca7ee38ee3fbe490210ee4ec
+sourceHash: 376708fd513e2fc214383b1e05caece508b55e59
 ---
 
-Ten poradnik pokazuje, jak wrócić do wcześniejszego punktu rozmowy i poprowadzić ją gdzie indziej — zachowując przy tym ścieżkę, którą opuściłeś.
-
-## Jedna rzecz, którą warto wiedzieć
-
-**Rozgałęzianie nic nie zapisuje.** Rozmowa to drzewo wiadomości ze wskaźnikiem na końcu, a powrót przesuwa ten wskaźnik. Nic nie zostaje usunięte, nic nie jest ukryte, a przełączenie z powrotem to kolejne przesunięcie wskaźnika.
-
-Dlatego edycja promptu i ponowne uruchomienie jest tu bezpieczna: odpowiedź, z którą porównywałeś, wciąż tam jest.
+**Rozgałęzianie nic nie zapisuje.** Rozmowa to drzewo wiadomości ze wskaźnikiem na końcu, a powrót przesuwa wskaźnik.
 
 ## Zobacz gałęzie
 
@@ -19,12 +13,10 @@ Dlatego edycja promptu i ponowne uruchomienie jest tu bezpieczna: odpowiedź, z 
 /tree
 ```
 
-Nawigator wyświetla każdą wiadomość, wciętą w każdym rozwidleniu, a bieżąca ścieżka jest oznaczona jako **Na tej gałęzi**. Rozmowa, która nigdy się nie rozwidliła, renderuje się jako płaska lista, którą zawsze była — patrzenie na nawigator nic nie kosztuje, dopóki nie ma czego nawigować.
-
-Każdy wiersz oferuje dwie akcje.
+Nawigator wymienia każdą wiadomość, wciętą na każdym rozgałęzieniu, a bieżąca ścieżka jest oznaczona **Na tej gałęzi**.
 
 | Akcja                            | Efekt                                                                     |
-| -------------------------------- | ------------------------------------------------------------------------- |
+| ------------------------------- | --------------------------------------------------------- |
 | **Kontynuuj stąd**               | Przesuwa wskaźnik. Twoja następna wiadomość jest kontynuacją od tej wiadomości. |
 | **Rozwidlij do nowej rozmowy**   | Kopiuje ścieżkę aż do tej wiadomości do nowej rozmowy.                     |
 
@@ -35,48 +27,38 @@ Każdy wiersz oferuje dwie akcje.
 3. **Kontynuuj stąd.**
 4. Wpisz nowy prompt.
 
-Stara kontynuacja wciąż jest w drzewie; `/tree` pokaże teraz dwie ścieżki od tego punktu i możesz swobodnie przełączać się między nimi.
-
-:::note[Ścieżka, którą opuściłeś, wciąż tam jest]
-Rozgałęzianie niczego nie ukrywa ani nie usuwa. `/tree` wyświetla każdą ścieżkę, oznacza bieżącą jako **Na tej gałęzi** i to za jego pomocą się przełączasz.
-:::
-
 ## Rozwidlenie: przenieś ją gdzie indziej
 
-Rozwidlanie kopiuje ścieżkę do **nowej rozmowy** w tej samej przestrzeni. Użyj go, gdy oba kierunki będą się dalej rozchodzić i chcesz mieć je obok siebie, a nie przełączać się między nimi.
-
-Kopia ma nowe identyfikatory wiadomości. Dwie rozmowy współdzielące wiersze pokazywałyby sobie nawzajem późniejsze wiadomości, a temu właśnie rozwidlenie ma zapobiegać.
+Rozgałęzienie kopiuje ścieżkę do **nowej rozmowy** w tej samej przestrzeni.
 
 ## Przywracanie a rozgałęzianie
 
-To różne narzędzia i ta różnica ma znaczenie.
-
 |                      | Przywracanie                                       | Rozgałęzianie                    |
-| -------------------- | -------------------------------------------------- | -------------------------------- |
+| ------------------- | -------------------------------------------------- | ------------------------------- |
 | Późniejsze wiadomości | Ukryte w transkrypcie                              | Wciąż widoczne w `/tree`         |
 | **Worktree**         | Wycofany do migawki z tej tury                      | Nietknięty                       |
 | Cofnięcie            | **Cofnij przywrócenie** przywraca całą partię       | Przesuwa wskaźnik z powrotem     |
 
-Przywracanie jest tym, czego chcesz, gdy agent zmienił *pliki*, które chcesz odzyskać. Rozgałęzianie jest tym, czego chcesz, gdy rozmowa poszła w złym kierunku, ale pliki są w porządku.
-
-Przywracanie przesuwa też wierzchołek gałęzi, więc Twoja następna wiadomość jest kontynuacją od właściwego miejsca, a nie od ogona, którego nikt już nie widzi.
+Przywracanie jest tym, czego chcesz, gdy agent zmienił *pliki*, które chcesz odzyskać. Rozgałęzianie jest tym, czego chcesz, gdy rozmowa poszła w złym kierunku, ale pliki są w porządku. Przywróć z wiadomości przyciskiem **Przywróć do tego miejsca**; edycja jednej z wysłanych wiadomości daje tę samą ścieżkę (**Przywróć do tamtego miejsca**); zobacz [Rozmowa z agentem](/pl-PL/podrecznik/poradniki/czat-z-agentem/#edycja-wysłanej-wiadomości).
 
 ## Wyciągnij ją z aplikacji
 
 ### `/export`
 
-Zapisuje **samodzielny plik HTML**: całą rozmowę ze zwijanymi kartami narzędzi pokazującymi, co otrzymało każde wywołanie i co zwróciło. Bez arkusza stylów, bez skryptu, bez hostingu obrazów — działa z pamięci USB i będzie działać za pięć lat.
+Zapisuje **samodzielny plik HTML**: całą rozmowę ze zwijanymi kartami narzędzi pokazującymi, co otrzymało każde wywołanie i co zwróciło.
 
 - **Aplikacja desktopowa:** `Documents/ControlCenter/exports/`, z sygnaturą czasu, żeby drugi eksport nie nadpisał pierwszego.
 - **Klient web:** pobieranie w przeglądarce.
 
 ### `/dump`
 
-Kopiuje transkrypt do schowka jako markdown, z wywołaniami narzędzi w zwijanych blokach. Ten właśnie wkleja się do zgłoszenia.
+Kopiuje transkrypt do schowka jako markdown, z wywołaniami narzędzi w zwijanych blokach.
 
-Rozumowanie jest celowo pomijane: to przestrzeń robocza modelu, a zgłoszenie błędu czyta człowiek.
+## Powiązane poradniki
 
-## Powiązane
+- [Czatuj z agentem](/pl-PL/podrecznik/poradniki/czat-z-agentem/)
+- [Polecenia slash](/pl-PL/podrecznik/dokumentacja-referencyjna/polecenia-slash/): `/tree`, `/export`, `/dump`
 
-- [Historia rozmów](/pl-PL/podrecznik/koncepcje/historia-rozmow/) — dlaczego drzewo to przesunięcie wskaźnika i co faktycznie przywraca wznowienie
-- [Polecenia slash](/pl-PL/podrecznik/dokumentacja-referencyjna/polecenia-slash/) — `/tree`, `/export`, `/dump`
+## Powiązane koncepcje
+
+- [Historia rozmów](/pl-PL/podrecznik/koncepcje/historia-rozmow/): dlaczego drzewo to przesunięcie wskaźnika i co faktycznie przywraca wznowienie

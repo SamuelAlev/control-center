@@ -2,7 +2,7 @@
 title: Đánh giá và chất lượng
 description: Các bộ đánh giá và chiến dịch kỹ năng ghim theo bản sửa đổi, và cách diễn giải bằng chứng của chúng.
 slug: vi-VN/so-tay/khai-niem/danh-gia-va-chat-luong
-sourceHash: b9a6769a12328e128f46d51deb2ac66dd401e00f
+sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
 ---
 
 **Quan sát → Chất lượng** chứa cả các bộ đánh giá cho một tác vụ đơn lẻ lẫn các
@@ -18,21 +18,9 @@ lập tùy chọn, một fixture tùy chọn với SHA được ghim và một d
 chấm điểm. Các bộ chấm điểm mang tính tất định trước tiên; một giám khảo LLM
 theo bảng tiêu chí sẽ đảm nhận những gì mà các kiểm tra đó không thể diễn đạt.
 
-Năm bộ khởi đầu được gieo sẵn khi tạo một không gian làm việc. Chúng bao quát
-các đề xuất điều phối, một lượt đánh giá tìm ra lỗi đã gieo sẵn, chế độ Kế hoạch
-giữ nguyên chỉ đọc, chế độ Kế hoạch tạo ra một kế hoạch và một vòng khứ hồi của
-phiếu. Việc gieo sẵn lắng nghe `WorkspaceCreated` (được phát bởi
-`workspace.create`), bỏ qua tên đã tồn tại và không điền bù cho các không gian
-làm việc cũ.
+Năm bộ khởi đầu được gieo sẵn khi tạo một không gian làm việc. Chúng bao quát các đề xuất điều phối, một lượt đánh giá tìm ra lỗi đã gieo sẵn, chế độ Kế hoạch giữ nguyên chỉ đọc, chế độ Kế hoạch tạo ra một kế hoạch và một vòng khứ hồi của phiếu. Các không gian làm việc cũ sẽ không được gieo bù.
 
-### Nơi chúng xuất hiện
-
-**Quan sát → Chất lượng** (`/workspaces/<id>/observability`) liệt kê từng bộ
-đánh giá trong không gian làm việc.
-
-Tạo, liệt kê, sửa và xóa bộ đánh giá qua `evals.upsertSuite`,
-`evals.deleteSuite` và `evals.watchSuites`. Tab Chất lượng chính là danh sách;
-còn những thao tác đó chính là trình biên tập.
+Tab Chất lượng liệt kê từng bộ kèm các lượt chạy gần đây. Máy chủ không thể thực thi một bộ: **Chạy** kết thúc với thông báo "Không thể chạy bộ kiểm thử".
 
 ## Chiến dịch kỹ năng
 
@@ -44,104 +32,30 @@ Những lựa chọn này trả lời các câu hỏi khác nhau; buộc tải l
 [Hướng dẫn về kỹ năng](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-skill/#đánh-giá-một-kỹ-năng)
 giải thích cách chọn một phép so sánh và cho phép một lượt chạy có ngân sách.
 
-Bằng chứng thuộc về một **hash chính xác của toàn bộ gói**: `SKILL.md`, siêu dữ
-liệu, script, tài liệu tham chiếu và tài nguyên. Máy chủ ghi lại các gói bất
-biến đã quét và ghim tập tác vụ, bộ điều hợp, định danh nhà cung cấp/mô hình
-gốc, giao thức, lược đồ công cụ và bộ kỹ năng nền. Các chiến dịch Claude gốc
-cũng ghim tài khoản được quản lý và phiên bản CLI quan sát được. Sửa một tài
-liệu tham chiếu làm bằng chứng hiện tại mất hiệu lực, kể cả khi `SKILL.md`
-không đổi. Bí danh mô hình ghi lại điều đã được yêu cầu, không phải trọng số
-bất biến của nhà cung cấp.
+Bằng chứng thuộc về một **hash chính xác của toàn bộ gói**: `SKILL.md`, siêu dữ liệu, script, tài liệu tham chiếu và tài nguyên. Máy chủ cũng ghim tập tác vụ, bộ điều hợp, nhà cung cấp và mô hình. Sửa một tài liệu tham chiếu làm bằng chứng hiện tại mất hiệu lực, kể cả khi `SKILL.md` không đổi. Bí danh mô hình ghi lại điều đã được yêu cầu, không phải trọng số bất biến của nhà cung cấp.
 
-Mỗi lượt thử nhận được ngữ cảnh, thư mục home và trạng thái fixture mới. Các
-nhánh theo cặp dùng cùng chính sách và cùng điều kiện tác vụ, trừ can thiệp kỹ
-năng đã khai báo. Việc không có đích nghĩa là siêu dữ liệu và tệp của ứng viên
-không khả dụng, chứ không phải mọi chỉ dẫn hay kỹ năng nền đã bị gỡ bỏ. Prompt
-của tác vụ không được nêu tên ứng viên trong một phép so sánh về phát hiện thông
-thường.
+Mỗi lượt thử nhận được ngữ cảnh, thư mục home và trạng thái fixture mới. Các nhánh theo cặp dùng cùng chính sách và cùng điều kiện tác vụ, trừ can thiệp kỹ năng đã khai báo. Việc không có đích nghĩa là siêu dữ liệu và tệp của ứng viên không khả dụng, chứ không phải mọi chỉ dẫn hay kỹ năng nền đã bị gỡ bỏ.
 
-Máy chủ nắm quyền cấp phép, thực thi, ngân sách và lưu trữ vào không gian làm
-việc. Ứng dụng khách chọn cài đặt và hiển thị bằng chứng. Tiến độ tồn tại qua
-các lần kết nối lại; việc hủy giữ lại kết quả một phần, và một lần khởi động
-lại đánh dấu công việc chưa xong là bị gián đoạn thay vì âm thầm lặp lại những
-cuộc gọi tính phí. Những chiến dịch này không cung cấp hợp đồng trình thực thi
-riêng cho các bộ đánh giá tùy ý.
+Tiến độ được giữ lại qua các lần kết nối lại; hủy bỏ sẽ giữ các kết quả một phần, và khi khởi động lại, công việc chưa hoàn tất được đánh dấu là bị gián đoạn thay vì âm thầm lặp lại các lệnh gọi đã tốn phí.
 
 ## Đọc bằng chứng một cách thận trọng
 
-- **Kết quả quyết định tính đúng đắn.** Những bộ xác minh có kiểu dữ liệu độc
-  lập kiểm tra hiện vật và hành vi tạo ra, chứ không kiểm tra lời tuyên bố thành
-  công của agent. Các câu trả lời mong đợi nằm ngoài vùng bao của ứng viên; mã
-  sinh ra được chấm trong một bản sao được bao riêng.
-- **Tải và tính hữu ích là hai chuyện khác nhau.** Tính sẵn có, các lần tải
-  phần thân/tham chiếu và việc dùng script quan sát được giải thích quá trình
-  thực thi. Việc một tệp được đọc không chứng minh mô hình đã tuân theo chỉ dẫn
-  của nó; truy cập không quan sát được vẫn là chưa biết.
-- **Giữ đường cơ sở tương ứng.** Một lượt chạy thành công của ứng viên, chỉ
-  riêng nó, không thiết lập được lợi ích. Hãy gồm cả những lượt thử mà một kỹ
-  năng sẵn có bị bỏ qua, những lượt thất bại và chi phí của chúng; đừng chỉ giữ
-  lần chạy lại tốt nhất.
-- **Các lần lặp lại không phải tác vụ mới.** Báo cáo nhóm độ bất định theo tác
-  vụ. Mẫu nhỏ, thiếu độ bao phủ, trôi dạt danh tính và chi phí chưa biết không
-  thể biện minh cho một khuyến nghị áp dụng. Một chiến dịch đã hoàn tất vẫn có
-  thể chưa thể kết luận; việc không cho thấy cải thiện không phải bằng chứng về
-  sự tương đương hay thoái bộ.
-- **Xem xét từng hồi quy riêng lẻ.** Lợi ích tổng hợp không được che khuất một
-  tác vụ bị tổn hại hay một tác dụng phụ không được phép. Quét bảo mật, quan sát
-  an toàn khi chạy và tính hữu ích vẫn tách biệt; thực thi rẻ hơn không thể bù
-  đắp cho bằng chứng thiếu về chất lượng hay an toàn.
-- **Đừng gộp các kết quả không tương thích.** Một mô hình, harness, chính sách,
-  fixture hay tổ hợp kỹ năng khác là một cấu hình khác. Hãy giữ bằng chứng về
-  chuyển giao và thành phần trên các tập giữ lại riêng, tách khỏi các ca phát
-  triển.
+- **Kết quả quyết định tính đúng đắn.** Các bộ xác minh độc lập kiểm tra hiện vật và hành vi kết quả, chứ không kiểm tra lời tuyên bố thành công của agent.
+- **Tải và tính hữu ích là hai chuyện khác nhau.** Việc một tệp được đọc không chứng minh mô hình đã tuân theo chỉ dẫn của nó; truy cập không quan sát được vẫn là chưa biết.
+- **Giữ đường cơ sở tương ứng.** Một lượt chạy thành công của ứng viên, chỉ riêng nó, không thiết lập được lợi ích. Hãy tính cả những lượt bỏ qua kỹ năng, các lượt thất bại và chi phí của chúng; đừng chỉ giữ lần thử lại tốt nhất.
+- **Các lần lặp lại không phải tác vụ mới.** Mẫu nhỏ, thiếu độ bao phủ, trôi dạt danh tính và chi phí chưa biết không thể biện minh cho việc áp dụng một bản sửa đổi. Một chiến dịch đã hoàn tất vẫn có thể chưa thể kết luận; việc không cho thấy cải thiện không phải bằng chứng về sự tương đương hay thoái bộ.
+- **Xem xét từng hồi quy riêng lẻ.** Lợi ích tổng hợp không được che khuất một tác vụ bị tổn hại hay một tác dụng phụ không được phép. Quét bảo mật, quan sát an toàn khi chạy và tính hữu ích là các bằng chứng tách biệt.
+- **Đừng gộp các kết quả không tương thích.** Một mô hình, harness, chính sách, fixture hay tổ hợp kỹ năng khác là một cấu hình khác.
 
-Chín tập tác vụ thí điểm do nội bộ soạn có 108 mục tác vụ, trải trên tính hữu
-ích, định tuyến/an toàn theo họ và chuyển giao/thành phần trên các tập giữ lại.
-Hãy chọn một họ khớp với mục đích của kỹ năng. Các lời giải tham chiếu và đầu ra
-đã biết là xấu dùng để kiểm tra các bộ xác minh; những fixture này không phải
-bản sao chép của một benchmark công khai, cũng không phải bằng chứng rằng bất kỳ
-kỹ năng đã cài nào là hữu ích. Các lượt chạy khói của phần triển khai với phản
-hồi nhà cung cấp được viết sẵn không phải là phép đo chất lượng kỹ năng trên mô
-hình thật.
+Các tập tác vụ đi kèm là chín thử nghiệm thí điểm do đội ngũ tự viết, bao quát tiện ích, định tuyến và an toàn cho một vài họ kỹ năng, cùng chuyển giao và thành phần trên tập giữ lại. Hãy chọn một bản khớp với mục đích của kỹ năng. Chúng không phải một benchmark công khai, cũng không phải bằng chứng rằng bất kỳ kỹ năng đã cài đặt nào là hữu ích.
 
 ## Giới hạn về thực thi và bằng chứng
 
-Hai bộ điều hợp được kiểm soát **harness tích hợp** và **Claude Code** được hỗ
-trợ. Vùng bao và thông tin xác thực đang hoạt động phải đạt trước khi thực thi.
-Các nhà cung cấp tích hợp yêu cầu hỗ trợ công cụ, giới hạn token và giá được ghi
-lại; Codex OAuth tự xác thực tài khoản của mình thay vì đòi một khóa API OpenAI
-riêng. Claude Code dùng tài khoản được quản lý mặc định, một mã mô hình cụ thể và
-báo cáo chi phí tương đương API gốc của nó.
-
-Claude Code và Codex OAuth dùng một **ngưỡng dừng mức sử dụng**: một lượt gọi
-đang chạy có thể vượt ngân sách, sau đó các lượt gọi tiếp theo dừng lại. Đây
-không phải chi tiêu đăng ký được lập hóa đơn và cũng không phải trần hóa đơn
-cứng. Các nhà cung cấp dùng khóa API giữ khoản đặt trước thận trọng trước lượt
-gọi. Chi phí quan sát được nhưng chưa biết sẽ dừng các lượt gọi tiếp theo với mọi
-bộ điều hợp; độ bao phủ chưa đầy đủ vẫn là dang dở hoặc chưa thể kết luận.
-
-Claude chạy vòng lặp mô hình gốc của mình trong một thư mục bộ điều khiển riêng,
-với các công cụ tích hợp và kỹ năng nền bị tắt. Công cụ duy nhất của nó là cầu
-MCP đã xác thực, do máy chủ sở hữu, dẫn vào đúng khách bị giam hãm mà harness
-tích hợp dùng. Thông tin xác thực nằm ngoài vị khách đó. Danh tính CLI hay bề mặt
-công cụ thay đổi sẽ làm lượt thử mất hiệu lực thay vì âm thầm đổi trình thực
-thi. Đánh giá theo đội máy và Windows không được hỗ trợ; một phép dò Git thành
-công của worker hay việc prompt được dội lại không được tính là đánh giá.
-
-Vùng bao trên macOS từ chối mạng của khách và truy cập hệ thống tệp bên ngoài,
-chặn tách tiến trình, giới hạn CPU/tệp/đầu ra và dọn dẹp các tiến trình con
-thuộc sở hữu, nhưng **không áp đặt hạn mức bộ nhớ cứng**. Linux cần bubblewrap và
-áp một giới hạn không gian địa chỉ. Lần xác thực vùng bao đầu tiên đã thử trên
-macOS, không phải Linux. Việc thiếu vùng bao không bao giờ chuyển sang shell của
-máy chủ. Thông tin xác thực nhà cung cấp ở lại trên máy chủ, ngoài các công cụ
-của khách.
-
-Bằng chứng của các lượt thử được ẩn thông tin và giới hạn ở 256 KiB; một bản xuất
-bị giới hạn ở 16 MiB. Các bản xuất lớn giữ những tóm tắt kết quả/chi phí gọn nhẹ
-cho mọi lượt thử được chấp nhận và báo cáo rõ nội dung vết bị bỏ qua hay được
-tóm tắt. Cả bản xuất lẫn báo cáo đều không chứa gói phát lại đầy đủ của nguồn
-riêng tư. Các kiểm tra an toàn tổng hợp không thiết lập khả năng chống rò rỉ
-thực tế, không vô hiệu hóa cách ly và không chứng nhận một kỹ năng là an toàn.
+- Các bộ điều hợp **harness tích hợp** và **Claude CLI** được hỗ trợ. Worker của fleet và Windows thì không.
+- Mỗi lượt thử chạy trong một khách (guest) bị giới hạn, không có mạng và không truy cập được ra ngoài fixture của nó; thông tin xác thực nhà cung cấp luôn ở trên máy chủ. Một máy chủ không có cơ chế cô lập sẽ từ chối chạy thay vì quay về shell của máy chủ. macOS **không áp dụng hạn mức bộ nhớ cứng**; Linux yêu cầu bubblewrap.
+- Claude CLI chạy với các công cụ và kỹ năng nền của chính nó bị tắt, chỉ tiếp cận khách qua cầu nối của Control Center. Một phiên bản CLI hoặc bề mặt công cụ đã thay đổi sẽ làm lượt thử không còn hợp lệ.
+- Bằng chứng của lượt thử được che thông tin nhạy cảm và giới hạn ở 256 KiB; một bản xuất được giới hạn ở 16 MiB và không phải là bản phát lại đầy đủ của các nguồn riêng tư.
+- Các kiểm tra an toàn tổng hợp không chứng minh được khả năng chống lại việc rò rỉ dữ liệu thực tế, không ghi đè một cách ly, cũng không chứng nhận một kỹ năng là an toàn.
 
 ## Khái niệm liên quan
 
@@ -152,3 +66,4 @@ thực tế, không vô hiệu hóa cách ly và không chứng nhận một k�
 - [Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/): núm tự chủ
 - [Quản lý chi phí và ngân sách](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/): chi phí được ghi lại
   song song với một lần chạy
+- [Đọc Observability](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-sat/): vị trí của tab **Chất lượng**

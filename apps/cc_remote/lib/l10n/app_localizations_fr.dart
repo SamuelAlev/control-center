@@ -2588,6 +2588,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get permissionHostExecution => 'Exécuter des commandes sur l\'hôte';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'Modifier espaces, conversations et exécutions';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'Supprimer espaces, pipelines et exécutions';
+
+  @override
+  String get permissionAutomationChange =>
+      'Modifier pipelines, déclencheurs et planifications';
+
+  @override
+  String get permissionRunStart =>
+      'Démarrer des exécutions dans d\'autres espaces et pipelines';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'Votre connexion à $provider a expiré. Reconnectez-vous.';
   }

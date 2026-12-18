@@ -2,22 +2,12 @@
 title: Lier votre compte Slack
 description: Prouvez qu’une identité Slack est la vôtre afin que les agents agissent sur vos messages et que votre travail vous soit attribué.
 slug: fr-FR/manuel/guides/lier-compte-chat
-sourceHash: 792c9160ac1358a3166fae162976811f6f9925b1
+sourceHash: 3256ec4563d9fcbfc9c777b00c157188d614a6cf
 ---
 
-Ce guide vous montre comment lier votre identité de chat à votre utilisateur Control Center et comment délier une liaison.
-
-Chaque membre effectue cette opération une fois par fournisseur de chat. Elle est distincte de la connexion de l’application : la connexion rend le bot joignable pour tout l’espace de travail, la liaison vous rend _vous_ reconnaissable à l’intérieur.
-
-## Pourquoi la liaison est requise
-
-La passerelle refuse d’agir pour un compte de chat qu’elle ne peut pas rattacher à un membre de l’espace de travail. C’est délibéré — sans liaison, chaque message venu de Slack devrait être attribué à la personne qui a installé l’application, et la piste d’audit, les limites de débit par principal et les auteurs de tickets nommeraient tous la mauvaise personne.
-
-Un membre non lié qui mentionne le bot reçoit une réponse dans ce fil Slack expliquant comment lier son compte. Rien n’est lancé.
+Chaque membre le fait une fois par fournisseur de messagerie, dans chaque espace de travail. Tant que votre compte Slack n’est pas lié, le bot n’agit pas sur vos messages ; il vous indique plutôt comment établir la liaison. Voir [Ponts de messagerie](/fr-FR/manuel/concepts/passerelles-de-chat/) pour la raison.
 
 ## Lier avec un code
-
-La liaison demande les deux côtés : envoyer un code depuis Slack prouve le compte Slack, et le confirmer dans Control Center prouve que ce compte est le vôtre.
 
 1. Allez dans **Paramètres → Vous → Profil** et repérez la carte **Comptes de messagerie liés**
 2. Dans le bloc Slack, cliquez sur **Lier mon compte Slack**. La boîte de dialogue affiche un code à usage unique, par exemple :
@@ -33,46 +23,31 @@ K7M2QP
 
 Fermer la boîte de dialogue ne fait pas perdre une revendication. Un code qui arrive plus tard attend sur la ligne **Lier mon compte Slack** de cette carte, avec les mêmes boutons **Confirmer** et **Refuser**.
 
-Pourquoi cette étape de confirmation : sans elle, un code lu par-dessus votre épaule et envoyé depuis le compte Slack de quelqu’un d’autre ferait agir ce compte en votre nom. Vous seul pouvez confirmer, et uniquement le profil exact qui a envoyé le code.
-
 Le code :
 
 - Est à usage unique et expire **15 minutes** après sa génération
-- Est toujours généré pour _vous_, jamais pour un coéquipier
-- Ne fonctionne que dans un message direct au bot. Dans un canal, ce n’est qu’un message
+- Ne fonctionne que dans un message direct adressé au bot
 - Ne peut être revendiqué que par un membre à part entière de l’espace de travail Slack où le bot est installé, pas par un invité ni par quelqu’un d’une autre organisation
-- Remplace tout code que vous détenez déjà : appuyer de nouveau sur le bouton invalide le précédent
-- Ne vit qu’en mémoire : un redémarrage du serveur invalide les codes en cours — appuyez de nouveau sur le bouton
-
-Un code inconnu, expiré, refusé ou généré pour un autre espace de travail échoue de la même façon indiscernable : « That code is not valid (or has expired). »
+- Remplace tout code que vous détenez déjà
+- Cesse de fonctionner au redémarrage du serveur ; appuyez de nouveau sur le bouton
 
 ## Liaison automatique par e-mail
 
 Si votre profil Slack comporte une adresse e-mail confirmée qui correspond à l’adresse e-mail vérifiée d’un utilisateur Control Center qui est **déjà membre de cet espace de travail**, la passerelle vous lie la première fois que vous lui parlez. Aucun code n’est nécessaire.
 
-Le côté Control Center est réputé vérifié lorsque l’authentification unique ou SCIM a défini l’adresse, ou lorsque le propriétaire du serveur l’a confirmée dans **Paramètres → Serveur → Personnes**. Une adresse que vous avez saisie dans votre propre profil n’est pas vérifiée : elle ne lie rien tant que le propriétaire ne l’a pas confirmée. Utilisez en attendant le parcours par code.
-
-Les deux moitiés comptent : la correspondance d’e-mail prouve l’identité, mais seule l’appartenance accorde l’accès, donc un inconnu dont l’adresse e-mail existe par hasard sur le serveur ne se lie à rien. La liste des comptes liés indique comment chaque liaison a été établie (« associé par e-mail » ou « lié avec un code »).
-
-La liaison automatique exige la portée `users:read.email`. Sans elle, Slack ne divulguera pas l’adresse et le parcours par code est la seule voie.
+Le côté Control Center est réputé vérifié lorsque l’authentification unique ou SCIM ont défini l’adresse, ou lorsque le propriétaire du serveur l’a confirmée dans **Paramètres → Serveur → Personnes**. Une adresse que vous saisissez dans votre propre profil ne lie rien tant que le propriétaire ne l’a pas confirmée ; utilisez le code en attendant.
 
 ## Voir qui est lié
 
-La liste des comptes liés relève de l’administration de l’espace de travail, elle se trouve donc dans la carte d’administration : **Paramètres → Espace de travail → Intégrations → Ponts de messagerie → Comptes liés**. Elle répertorie chaque membre lié de l’espace de travail, avec le compte Slack auquel il correspond et la façon dont la liaison a été établie.
+Votre propre état figure dans **Paramètres → Vous → Profil** : la ligne **Lier mon compte Slack** affiche « Lié à _votre-identifiant-slack_ » une fois la liaison faite.
 
-Votre propre état figure dans **Paramètres → Vous → Profil** : la ligne **Lier mon compte Slack** affiche « Lié à _votre-identifiant-slack_ » une fois la liaison faite, et vous invite à établir la liaison dans le cas contraire.
-
-La liste et la revendication sont des abonnements en direct, car le changement se produit de l’autre côté : vous envoyez le code dans Slack, donc aucune requête de l’application ne peut rapporter la réponse.
+La liste complète figure dans **Paramètres → Espace de travail → Intégrations → Ponts de messagerie → Comptes liés**, avec le compte Slack auquel chaque membre correspond et la façon dont la liaison a été établie : « correspondance par e-mail » ou « liée avec un code ».
 
 ## Délier
 
-Cliquez sur **Délier** sur une ligne de la liste de l’espace de travail.
+Cliquez sur **Délier** sur votre ligne dans la liste de l’espace de travail. Chacun peut se délier lui-même ; seul un administrateur peut délier un autre membre.
 
-- Chacun peut se délier lui-même
-- Seul un administrateur peut délier un autre membre
-- Délier révoque aussi tout code de liaison en cours pour ce membre
-
-Après la dissociation, ce compte Slack ne peut plus piloter d’agents tant qu’il n’est pas de nouveau lié. Les espaces, transcriptions et tickets existants conservent leur attribution d’origine — délier n’est pas une rétractation du travail passé.
+Après la dissociation, ce compte Slack ne peut plus piloter d’agents tant qu’il n’est pas de nouveau lié. Les espaces, transcriptions et tickets existants conservent leur attribution d’origine.
 
 ## Dépannage
 

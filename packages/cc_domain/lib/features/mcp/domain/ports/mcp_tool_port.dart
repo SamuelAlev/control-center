@@ -231,6 +231,21 @@ abstract class McpTool {
   ApprovalPayload? buildConfirmationRequest(Map<String, dynamic> arguments) =>
       null;
 
+  /// What the approval card says when policy asks about this call, written
+  /// by the server from what [arguments] name (a space's own name, what a
+  /// delete takes with it, a pipeline's changed steps), or null for the
+  /// generic copy of the call's effect classes.
+  ///
+  /// [scope] is the calling run's, so a lookup is made as the person the run
+  /// acts for; a target they may not see is described by nothing more than
+  /// the arguments already say. Never the model's own wording: a person
+  /// approves what the server says will happen. Asked on both lanes, only
+  /// when a card is about to go up.
+  Future<ApprovalPayload?> describeForApproval(
+    Map<String, dynamic> arguments,
+    McpCallScope? scope,
+  ) async => null;
+
   /// The capability tier of this tool for the given [arguments].
   ///
   /// This is the per-args approval primitive (PRD 01 phase 1.5): the same tool

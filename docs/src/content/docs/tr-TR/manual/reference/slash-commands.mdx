@@ -2,13 +2,13 @@
 title: Slash komutları
 description: Yazı alanına yazabileceğiniz her komut; ne yaptığı ve nerede çalıştığı.
 slug: tr-TR/kilavuz/referans/slash-komutlari
-sourceHash: 38430a6315b112c92a7806d1c28dff8a0285e363
+sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
 ---
 
 Bir alanın yazı alanına yazılan komutlar. Etki ettikleri yere göre üç gruba ayrılırlar ve bu fark önemlidir: **yerel** bir komut hiçbir zaman mesaj olarak iletilmez; bu yüzden ne transkriptte görünür ne de bir ajana ulaşır.
 
 | Nerede çalışır | Bu ne demek                                                                                         |
-| -------------- | --------------------------------------------------------------------------------------------------- |
+| ------------- | ---------------------------------------------------------------------------------- |
 | **Yerel**      | İstemcide (veya istemcinin başlattığı bir sunucu işleminde) ele alınır. Komut hiçbir zaman mesaj olarak iletilmez; bu yüzden onu hiçbir ajan görmez. |
 | **Yanal**      | Konuşma hakkında sunucu tarafında tek bir model çağrısı. Konuşma değişmez.                          |
 | **Gönderim**   | Mesajın başlattığı çalıştırma için bir mod veya yönerge belirler.                                   |
@@ -19,27 +19,21 @@ Bir alanın yazı alanına yazılan komutlar. Etki ettikleri yere göre üç gru
 
 ### `/plan`
 
-**Yerel → gönderim.** Konuşmada plan modunu devreye alır: tamamen salt okunur bir çalışma ağacı ve `read` ile sınırlanmış bir araç yüzeyi. Ajanın teslimatı bir düzenleme değil, bir plandır. Yalın bir `/plan` yalnızca modu değiştirir ve hiçbir zaman mesaj olarak iletilmez; bir istemle birlikte verildiğinde çalıştırmayı başlatan şey satırın geri kalanıdır.
+**Yerel → gönderim.** Konuşmada plan modunu etkinleştirir: tamamen salt okunur bir çalışma ağacı ve `read` ile sınırlanmış bir araç yüzeyi. Yalın bir `/plan` yalnızca modu değiştirir ve asla mesaj olarak iletilmez; bir istemle birlikte yazıldığında satırın geri kalanı çalıştırmayı başlatır.
 
 ### `/goal [flags] <objective>`
 
 **Gönderim.** Dayanıklı bir hedef başlatır: ajan amacı bölümler halinde, yeniden başlatmalar boyunca üzerinde çalışır; sunucu tamamlandığını doğrulayana, bir kişi kapatana ya da bir sınıra ulaşana kadar. Bkz. [Bir hedefi yürütme](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/).
 
-`/goal` komutunu önce metinle yazmak **Hedefi netleştir** görüşmesini açar — bir değerlendiricinin yargıya başvurmadan karara bağlayabileceği başarı ölçütlerini, geçmesi gereken kontrolleri, kapsam sınırlarını ve durma koşullarını soran kısa bir geçiş; ardından ayrı bir denetleyici, taze bölümler ve kendi sorularını yanıtlama seçeneklerini sunar. Her adım *Atla ve yazıldığı gibi çalıştır* seçeneğini sunar: bu görüşme bir varsayılan, kapı değil.
+`/goal` komutunu önce metinle yazmak **hedefi netleştir** görüşmesini açar — bir değerlendiricinin yargıya başvurmadan karara bağlayabileceği başarı ölçütlerini, geçmesi gereken kontrolleri, kapsam sınırlarını ve durma koşullarını soran kısa bir geçiş; ardından ayrı bir denetleyici, taze bölümler ve kendi sorularını yanıtlama seçeneğini sunar. Her adım **Atla ve yazıldığı gibi çalıştır** seçeneğini sunar.
 
-Bayraklar mesajın herhangi bir yerinde durabilir: `--budget <dollars>` (hedefin bütçesi, varsayılan 50), `--max <N>` (bir bölüm sınırı), `--days <N>` (bir son tarih), `--check "<command>"` (en fazla 5), `--checker <agent>`, `--fresh` ve `--unattended wait|assume`. Bilinmeyen ya da tekrarlanan bir bayrak reddedilir ve taslak yazı alanında kalır. Amacın başındaki bir sayı amacın parçasıdır. `## Success criteria`, `## Boundaries`, `## Stop conditions` ve `## Checks` bölümleri hedefin sözleşmesi olur.
+Bayraklar mesajın herhangi bir yerinde durabilir: `--budget <dollars>` (hedefin bütçesi, varsayılan 50), `--max <N>` (bir bölüm sınırı), `--days <N>` (bir son tarih), `--check "<command>"` (en fazla 5), `--checker <agent>`, `--fresh` ve `--unattended wait|assume`; [Bir hedef başlatma](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/#hedef-başlatma) her birinin ne yaptığını açıklar. Bilinmeyen ya da tekrarlanan bir bayrak reddedilir ve taslak yazı alanında kalır. `## Success criteria`, `## Boundaries`, `## Stop conditions` ve `## Checks` bölümleri hedefin sözleşmesi olur.
 
-`/goal pause`, `/goal resume` ve `/goal drop` slash komutları değildir. Duraklatma, devam etme ve durdurma, konuşmanın **Genel** panelindeki hedef kartında ve hedefin sayfasında bulunur (kenar çubuğu → **Hedefler**). Devam ettirmek ve bütçeyi artırmak, hedefi başlatan kişiye aittir.
-
-:::note[Neden araya giriyor]
-Özerk bir hedef, belirsiz bir brifingin gerçekten pahalıya mal olduğu tek yerdir. Çalıştırma, “bitti”nin ne demek olduğunu kimsenin tanımlamadığı bir hedef üzerinde saatlerce çalışır ve ardından başarıyı kendi ölçütlerine göre bildirir. Beş soru, kendini ne zaman bitmiş hissettiyse o zaman biten bir gece boyu çalıştırmadan daha ucuzdur.
-:::
+`/goal pause`, `/goal resume` ve `/goal drop` slash komutu değildir. Duraklatma, devam ettirme ve durdurma, konuşmanın **Genel** panelindeki hedef kartında ve hedefin sekmesinde bulunur.
 
 ### `/loop [every <interval>] [flags] <prompt>`
 
 **Gönderim.** Ajanı istemle şimdi ve ardından yeniden uyandıran bir zamanlama oluşturur: her aralıkta (en az 60 saniye) ya da `every` yoksa ajanın her seferinde seçtiği bir gecikmeden sonra (1 ila 60 dakika). `--max <N>` çalıştırmaları sınırlar, `--days <N>` sonlandırır (varsayılan 30 gün), `--budget <dollars>` harcamasını sınırlar. Bkz. [Zamanlamalar ve uyandırmalar](/tr-TR/kilavuz/nasil-yapilir/zamanlamalar-ve-uyandirmalar/).
-
-`/loop` artık bir hedef başlatmaz ve baştaki bir sayı bir çalıştırma sayısı değildir.
 
 ### `/schedule <when> [flags] <prompt>`
 
@@ -47,15 +41,13 @@ Bayraklar mesajın herhangi bir yerinde durabilir: `--budget <dollars>` (hedefin
 
 ### `/refine`
 
-**Gönderim.** Konuşmanın işi üzerine kısa, salt okunur bir inceleme ister; inceleme bellek, politikalar, ajan notları ya da skill’ler için iyileştirmeler önerebilir. Öneriler, biri kabul edene kadar **İyileştirmeler** sayfasında bekler. Konuşma başına her 20 dakikada en fazla bir inceleme.
+**Gönderim.** Konuşmanın çalışması üzerine kısa, salt okunur bir inceleme ister; inceleme bellek, politikalar, ajan notları veya skill’ler için iyileştirmeler önerebilir. Öneriler, biri kabul edene kadar [**Ayarlar → Çalışma alanı → Bellek**](/tr-TR/kilavuz/nasil-yapilir/bellegi-yonetme/#i̇yileştirmelere-karar-verin) sayfasındaki **İyileştirmeler** sekmesinde bekler. Her konuşma için 20 dakikada en fazla bir inceleme yapılır.
 
-`/goal`, `/loop`, `/schedule` ve `/refine` yalnızca kendi yazdığınız bir mesajda etki eder; bir ajandan, bir pipeline’dan ya da bir uyandırmadan gelen aynı metin sıradan bir mesajdır. `/goal`, `/loop` veya `/schedule` olarak okunamayan bir komut taslağınızı tutar; yazı alanındaki metnin üstündeki bir satır neyin yanlış olduğunu söyler.
+`/goal`, `/loop`, `/schedule` ve `/refine` yalnızca kendi yazdığınız bir mesajda, her iki adaptörde de etkinleşir; bir ajandan, bir pipeline’dan veya bir uyandırmadan gelen aynı metin sıradan bir mesajdır. Okunamayan bir `/goal`, `/loop` veya `/schedule` taslağınızı korur; yazı alanındaki metnin üstündeki bir satır neyin yanlış olduğunu söyler.
 
 ### `/vibe [task]`
 
-**Gönderim.** Oturumu bir **yönlendirici**ye dönüştürür: kendi araçları `read` artı beş worker fiiline düşer ve düzenlemeleri arka plan worker'ları yapar. Bkz. [Arka plan worker'larını yönetme](/tr-TR/kilavuz/nasil-yapilir/arka-plan-workerlarini-yonetme/).
-
-Worker'lar moddan daha uzun yaşamaz — moddan çıkmak hepsini öldürür.
+**Gönderim. Yalnızca yerleşik harness.** Oturumu bir **yönlendirici**ye dönüştürür: kendi araçları `read` ve beş worker fiiline iner; düzenlemeleri arka plan worker'ları yapar. Bkz. [Arka plan worker'larını doğrudan yönetme](/tr-TR/kilavuz/nasil-yapilir/arka-plan-workerlarini-yonetme/).
 
 ---
 
@@ -63,7 +55,7 @@ Worker'lar moddan daha uzun yaşamaz — moddan çıkmak hepsini öldürür.
 
 ### `/compact`
 
-**Yerel → sunucu.** Daha eski geçmişi bağlanmış bir özete katlar ve sıkıştırılmış bağlam üzerinde devam eder. Modele dönük hiçbir argümanı yoktur: komut hiçbir zaman mesaj olarak iletilmez ve sıkıştırma geçişi bir odak ipucu almaz.
+**Yerel → sunucu.** Daha eski geçmişi bağlanmış bir özete katlar ve sıkıştırılmış bağlam üzerinde devam eder. Argüman almaz. Bir ajan hâlâ çalışırken “Bir ajan hâlâ çalışıyor. Tur bittiğinde sıkıştırın.” mesajıyla reddedilir.
 
 ### `/shake [target]`
 
@@ -75,8 +67,6 @@ Worker'lar moddan daha uzun yaşamaz — moddan çıkmak hepsini öldürür.
 | `images`      | Eski ekran görüntüleri; metinleri korunur |
 | `all`         | Her ikisi                         |
 
-Bu, “bağlamım şişti ama özet istemiyorum” diyenler için kaçış kapısıdır.
-
 ### `/context [agent]`
 
 **Yerel.** Bu konuşmanın ajanı için bağlam gezginini kendi sekmesinde açar:
@@ -84,27 +74,13 @@ bağlam penceresinin her segmenti ve her parçası — sistem istemi, beceriler,
 bağlam dosyaları, araç şemaları, geçmiş ve görüntüler — her birinin maliyeti ve
 arkasındaki birebir içerikle birlikte.
 
-Sekme (alan, ajan) çiftine göre anahtarlanır; bu yüzden komutu iki kez çalıştırmak
-aynı dökümün kopyalarını üst üste yığmak yerine tek sekmeye yeniden odaklanır.
-
-**Birden fazla ajanı** olan bir alanda yalın bir `/context`, başlıktaki bağlam
-kullanımı göstergesinin okuduğu pencereyi açar — burada en son çalışmış olan ajan,
-yani iletisi iletiler dizisinin en altında duran ajan — ve sekme `Bağlam · <name>`
-olarak etiketlenir, böylece kimin bağlamı olduğu anlaşılır. Değiştirmek için başka
-bir ad verin: `/context qa` (`@` isteğe bağlıdır). Yazılan bir ad tam olarak
-çözümlenir, asla bulanık biçimde değil: iki ajan iki farklı pencere tutar;
-dolayısıyla diğerini açan bir yakın isabet, sormadığınız bir soruya makul görünen
-bir yanıt olurdu.
-
-Aynı gezgin, alan başlığındaki ve aynı ajanı izleyen bağlam kullanımı göstergesi
-çipinin arkasındadır — komut ile çip, burada “bağlam”ın ne anlama geldiği
-konusunda asla ayrı düşemez.
+**Birden fazla ajan** içeren bir alanda, yalın bir `/context` üstbilgideki bağlam göstergesinin okuduğu pencereyi açar — yani burada en son çalışan ajanın, izdeki en alttaki iletisi olan ajanın penceresini — ve sekme `Context · <name>` olarak etiketlenir; böylece kimin olduğu belli olur. Başka bir ajana geçmek için adını verin: `/context qa` (`@` isteğe bağlıdır). Yazılan ad tam olarak eşleşmelidir.
 
 ---
 
 ## Konuşma hakkında soru sorma
 
-Bunlar bir model çağrısı harcar ve **konuşmayı asla değiştirmez**. Ajanın bir sonraki gerçek turu, zaten göreceği şeyin tam olarak aynısını görür; sormanın bütün değeri de budur.
+Bunlar bir model çağrısı harcar ve **konuşmayı asla değiştirmez**.
 
 ### `/handoff [focus]`
 
@@ -113,10 +89,6 @@ Bunlar bir model çağrısı harcar ve **konuşmayı asla değiştirmez**. Ajan�
 ### `/btw <question>`
 
 **Yanal.** Şimdiye kadarki işle ilgili bir soruyu, soruyu da yanıtı da transkripte eklemeden yanıtlar.
-
-:::note[İki komut, tek uygulama]
-İkisi de aynı biçimdedir — konuşmayı olduğu gibi al, ona dair tek bir soru sor, iki tarafı da kalıcı hale getirme. “Şimdiye kadarki bağlam” konusunda iki farklı anlayışa kaymasınlar diye tek kez uygulandılar.
-:::
 
 ---
 
@@ -132,7 +104,7 @@ Bunlar bir model çağrısı harcar ve **konuşmayı asla değiştirmez**. Ajan�
 
 ### `/dump`
 
-**Yerel.** Transkripti, araç çağrıları katlanabilir bloklar hâlinde olacak şekilde panoya markdown olarak kopyalar. Akıl yürütme bilinçli olarak dışarıda bırakılır: bir hata bildirimine yapıştırılan transkripti bir insan okur.
+**Yerel.** Transkripti, araç çağrılarını katlanabilir bloklar hâlinde içererek markdown olarak panoya kopyalar. Akıl yürütme dışarıda bırakılır.
 
 ---
 
@@ -144,27 +116,30 @@ Bunlar bir model çağrısı harcar ve **konuşmayı asla değiştirmez**. Ajan�
 
 ### `/skill:<name> [args]`
 
-**Gönderim.** Kurulu bir beceriyi uygular. Beceriler kendi `skill:` önekleri altında yaşar; böylece yerleşiklerle aynı ad alanını paylaşmazlar — bu olmasaydı `plan` adlı bir beceri kalıcı olarak erişilemez olurdu.
+**Gönderim. Yalnızca yerleşik harness.** Yüklü bir skill'i uygular.
 
 ### `/<your-command> [args]`
 
-**Gönderim.** Depoda `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` veya `.opencode/commands` altındaki herhangi bir markdown dosyası. İç içe bir `foo/bar.md` dosyasına `foo:bar` olarak da ulaşılır.
+**Gönderim. Yalnızca yerleşik harness.** Depodaki `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` veya `.opencode/commands` altındaki herhangi bir markdown dosyası. İç içe bir `foo/bar.md` dosyası `foo:bar` olarak da erişilebilir.
 
-Şablonlama: `$1`, `$@`, `$@[start:length]` ve `$ARGUMENTS`. Frontmatter `description` ayarlayabilir (yazı alanı otomatik tamamlaması). `allowed-tools` ve `model` dosyadan ayrıştırılır, ancak bir kullanıcı komutu çağrısı şu anda yalnızca argümanları gövdeye yerleştirir — çalıştırmanın modelini veya araç yüzeyini değiştirmezler.
-
-Becerilere yalnızca `/skill:<name>` olarak ulaşılır; bu yüzden kullanıcının yazdığı bir komut hiçbiriyle çakışmaz.
+Şablonlama: `$1`, `$@`, `$@[start:length]` ve `$ARGUMENTS`; yer tutucu yoksa argümanlar gövdenin sonuna eklenir. Komutun gövdesi mesajınızın yerini alır; ön madde (frontmatter) içindeki `allowed-tools` veya `model` gibi alanlar çalıştırmanın modelini ya da araç yüzeyini değiştirmez. Depo komutları, yazı alanının otomatik tamamlamasında görünmez.
 
 ---
 
 ## Sihirli anahtar sözcükler
 
-Komut değildirler. Bir istemin herhangi bir yerinde tek başına duran küçük harfli bir sözcük, o tura gizli bir yönerge ekler.
+Komut değildirler. Yerleşik harness'te, bir istemin herhangi bir yerinde tek başına duran küçük harfli bir sözcük, o tur için gizli bir yönerge ekler.
 
 | Sözcük        | Etki                                                             |
-| ------------- | ---------------------------------------------------------------- |
+| ------------- | ------------------------------------------------------------------ |
 | `ultrathink`  | Tur için azami akıl yürütme çabası                              |
 | `orchestrate` | Bağımsız işleri paralel olarak devretme ve her aşamayı doğrulama  |
 
-Eşleştirici, sınırlar konusunda bilinçli olarak katıdır. `orchestrate,` eşleşir; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` ve `orchestrate()` eşleşmez; ayrıca çitli kod blokları, satır içi aralıklar ve XML bölümleri önce maskelenir. Bu olmasaydı, bir yığın izini yapıştırmak ajanın nasıl davrandığını değiştirirdi.
+`orchestrate,` eşleşir; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` ve `orchestrate()` eşleşmez; çitli kod bloklarının, satır içi kodun ve XML bölümlerinin içindeki sözcükler yok sayılır.
 
----
+## Ayrıca bakınız
+
+- [Bir ajanla sohbet etme](/tr-TR/kilavuz/nasil-yapilir/ajanla-sohbet/)
+- [Plan modunu kullanma](/tr-TR/kilavuz/nasil-yapilir/plan-modu/)
+- [Bir hedefi yürütme](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/)
+- [Konuşma geçmişi](/tr-TR/kilavuz/kavramlar/konusma-gecmisi/)

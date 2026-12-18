@@ -2,59 +2,34 @@
 title: Modelul agenților
 description: Ce este de fapt un agent în Control Center, care dintre câmpurile lui schimbă comportamentul și cum decide adaptorul pe care rulează ce anume poate fi impus.
 slug: ro-RO/manual/concepte/modelul-agentilor
-sourceHash: 67b0923ca68ffc61dd43d37b01d5f5aca82fc9a1
+sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
 ---
 
 ## Ce este un agent?
 
 Un agent este un actor numit, cu o persona, un set de skill-uri și un adaptor pe care să ruleze. Agenții sunt actori cu drepturi depline în același sens în care sunt și oamenii: redactează mesaje, dețin tichete, lasă revizuiri și apar în aceeași listă. Ei sunt cei care fac munca.
 
-Fiecare agent aparține exact unui singur spațiu de lucru. Acesta este un invariant strict — `agent.workspaceId` nu este niciodată nul, spațiul de lucru al agentului este cel care alege fișierul de bază de date în care ajung rândurile lui, iar crearea unui agent fără spațiu de lucru este refuzată.
+Fiecare agent aparține exact unui singur spațiu de lucru.
 
-Un agent este și un director. Definiția lui se află la `agents/<slug>/AGENTS.md`, sub directorul de date al spațiului de lucru, iar skill-urile pe care le deține sunt legate simbolic în `agents/<slug>/.agents/skills`. Rândul din baza de date și fișierul sunt scrise împreună. Popularea este idempotentă: dacă rândul agentului există deja, fișierele de pe disc și legăturile de skill-uri sunt rescrise oricum. Apelantul din producție este crearea spațiului de lucru, nu fiecare pornire a serverului.
-
-## Ce poartă un agent
-
-| Atribut                 | Ce face                                                                                |
-| ----------------------- | -------------------------------------------------------------------------------------- |
-| `name`                  | Identificator scurt, de tip slug (`architect`, `qa`). Este și numele față de care se rezolvă `@mentions` |
-| `title`                 | Titlu de post lizibil pentru oameni                                                    |
-| `persona`               | Instrucțiuni de personalitate și comportament în text liber, injectate ca secțiune de prompt |
-| `systemPrompt`          | Instrucțiuni suplimentare opționale, injectate ca secțiune „Agent instructions" — nu înlocuiesc restul promptului asamblat |
-| `skills`                | Set de nume de skill-uri insensibil la majuscule și minuscule, oglindit pe disc ca legături de skill-uri |
-| `adapterId`             | Runner-ul către care trimite agentul. **O valoare nulă retombe pe bucla încorporată**  |
-| `modelId`               | Modelul din cadrul acelui adaptor                                                      |
-| `effort`                | Nivel de raționament, preluat din vocabularul propriu al modelului selectat            |
-| `contextSize`           | Suprascrierea ferestrei de context                                                     |
-| `silenceTimeoutMinutes` | Suprascriere per agent (1–240) pentru monitorizarea tăcerii                            |
-| `reportsTo`             | Id-ul agentului părinte — lanțul ierarhic pe care îl desenează organigrama             |
-
-Toate acestea se editează în Setări → Spațiu de lucru → Agenți. **Nou** creează un agent fără nume pe care îl completezi apoi.
+Lista completă a câmpurilor se află în [referința de configurare a agenților](/ro-RO/manual/referinta/configurarea-agentilor/).
 
 ## Skill-uri
 
-Skill-urile sunt nume insensibile la majuscule și minuscule atașate entității de agent. Cu ele se întâmplă două lucruri distincte:
-
-- Numele sunt listate în promptul asamblat sub un titlu „Skills". Atât face setul entității de unul singur — nu există o bibliotecă de prompturi per skill care să depindă de el.
-- Directorul fiecărui skill numit (`skills/<slug>/SKILL.md` din spațiul de lucru) este legat în dosarul propriu al agentului. Pe harness-ul încorporat, frontmatter-ul skill-urilor legate este încărcat automat în promptul de sistem, iar agentul citește un corp la cerere; tastarea `/skill:<name>` într-o conversație încarcă acel corp ca directivă pentru tura respectivă.
-
-Skill-urile aduse din exterior trec printr-o scanare a lanțului de aprovizionare cu eșec închis, între descărcare și scriere — niciun conținut de skill nu ajunge pe disc sau într-un prompt fără un verdict. Exteriorul înseamnă repo-uri GitHub pe care le înregistrezi singur ca surse de skill-uri: nu există un magazin curatoriat, așa că metadatele proprii ale repo-ului (descrierea lui, numărul de stele, numele skill-ului) sunt date de afișare neîncrezute, iar verdictul scanării este singurul semnal de siguranță. O instalare aduce întregul director al skill-ului, îl fixează la commit-ul din care provine în `skills-lock.json`, iar o actualizare ulterioară trece din nou prin poartă înainte de a înlocui ceva. Ghidul practic se află în [instalează și gestionează skill-uri](/ro-RO/manual/ghiduri-practice/gestioneaza-skill-uri/).
+Competențele pe care le instalezi dintr-un depozit GitHub trec printr-o scanare de securitate a lanțului de aprovizionare înainte să ajungă pe disc sau într-un prompt și sunt fixate la commit-ul din care provin. Vezi [instalarea și gestionarea competențelor](/ro-RO/manual/ghiduri-practice/gestioneaza-skill-uri/).
 
 ### Skill-uri limitate la repo
 
 Un repo își poate livra propriile skill-uri, în oricare dintre locurile convenționale (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`). Un spațiu extrage fiecare repo legat unul lângă altul, sub `repos/<name>/`, dar un agent lucrează într-un singur repo o dată — așa că poartă **doar skill-urile acelui repo**, iar acestea se schimbă când se mută.
 
-Repo-ul activ este dedus din fișierele pe care le atinge agentul: scrierea unui fișier sub `repos/<name>/` face din acesta repo-ul activ, în timp ce simpla citire dintr-un repo în altul nu, așa că urmărirea unui simbol până într-un serviciu vecin nu schimbă niciodată setul de sub o sarcină. Într-un spațiu cu un singur repo, răspunsul este cunoscut înainte de prima tură.
+Repo-ul activ este dedus din fișierele pe care le atinge agentul: scrierea unui fișier sub `repos/<name>/` face din acesta repo-ul activ, în timp ce simpla citire dintr-un repo în altul nu, așa că urmărirea unui simbol până într-un serviciu vecin nu schimbă niciodată setul de sub o sarcină.
 
-Limitarea este o decizie de buget de context. Indexul de skill-uri stă în prompt la fiecare tură, în timp ce corpurile nu, așa că listarea deodată a skill-urilor tuturor repo-urilor costă tokenuri în mod continuu — iar un skill `testing` dintr-un serviciu induce activ în eroare când munca se desfășoară în altul. Același raționament explică de ce indexul unui agent conține un singur repo, dar compozitorul nu este limitat la fel: numirea unui skill de către tine este un act explicit, așa că `/skill:<repo>:<name>` ajunge la orice repo din spațiu.
+Numele unei competențe îl alegi tu, și lucrurile stau altfel: `/skill:<repo>:<name>` ajunge la orice repo din spațiu de lucru.
 
-Skill-urile de repo sunt încărcate pentru **fiecare** adaptor, nu doar pentru harness-ul încorporat. Skill-urile repo-ului activ sunt materializate în directorul de lucru al agentului, care este calea pe care Claude Code o scanează deja; același index este compus în `AGENTS.md`, pe care îl citește harness-ul încorporat. Skill-urile unui repo trec prin aceeași scanare cu eșec închis ca un skill instalat, înainte să se întâmple oricare dintre acestea — un repo extras este conținut clonat, iar frontmatter-ul lui ajunge într-un prompt.
+Competențele de repo sunt încărcate pe ambii adaptori și trec prin aceeași scanare ca o competență instalată.
 
 ## Permisiuni
 
 Un agent nu are indicatori de permisiune proprii. Dacă poate crea un commit, face push, deschide un pull request, scrie într-un tracker sau ajunge la rețea decid [guardrail-urile de acțiune](/ro-RO/manual/concepte/guardrail-uri/) — permite, întreabă întâi sau refuză, la nivelul spațiului de lucru, al agentului sau al spațiului — iar aceleași reguli se aplică indiferent de adaptorul care îl rulează.
-
-Ce _primește_ o rulare nu se schimbă odată cu aceste reguli. O rulare poate citi întotdeauna depozitele GitHub cu care lucrează, cu un token doar pentru citire, iar despre un push se întreabă în momentul în care are loc: configurația git a agentului trimite fiecare push către GitHub prin Control Center, care aplică regula **Push către un remote** înainte de a-l transmite mai departe.
 
 Vezi [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/) pentru cum funcționează asta, inclusiv ce se impune și ce nu la nivel de sistem de fișiere.
 
@@ -63,40 +38,23 @@ Vezi [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/) pen
 Cel mai important câmp al unui agent este adaptorul, pentru că transportul adaptorului determină cât din politica Control Center poate fi impusă efectiv.
 
 | Transport        | Adaptoare                 | Ce impune Control Center                                                                                                                                                                                                                                                    |
-| ---------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------- | ------------------------- | ---------------------------- |
 | Harness încorporat | Control Center (built-in) | Totul. Suprafața de instrumente este _construită_ din mod, așa că un instrument nepermis este invizibil, nu doar refuzat; fiecare apel trece prin poarta de aprobare și prin guardrail-urile de acțiune; contractul de finalizare poate îndemna și apoi poate marca drept eșuată o rulare care se termină fără livrabilul ei |
-| Claude CLI       | Claude Code               | Instrumentele `mcp__*` care îi sunt puse la dispoziție, plus comenzile lui `Bash`, pe care un hook le trimite politicii de acțiuni înainte să ruleze. Instrumentele proprii de citire, scriere și editare ale Claude trăiesc în procesul lui și rulează nevăzute — iar el este lansat cu `--dangerously-skip-permissions`, pentru că un `claude -p` neinteractiv s-ar bloca altfel la nesfârșit pe propriul prompt |
+| Claude CLI       | Claude Code               | Instrumentele `mcp__*` care îi sunt puse la dispoziție, plus comenzile de shell, de scriere a fișierelor și instrumentele web ale lui, pe care un hook le trimite regulilor de acțiune înainte să ruleze. Instrumentele lui proprii de citire rulează nevăzute, limitate doar de sandbox-ul sistemului de operare. Este lansat cu `--dangerously-skip-permissions`, pentru că un `claude -p` neinteractiv s-ar bloca altfel pe propriul prompt |
 
-Concret, **doar harness-ul încorporat suportă subagenți, dirijare pe parcursul rulării, pauză și reluare (și, prin urmare, preluarea controlului) și impunerea structurală a modului.** Claude Code nu beneficiază de nimic din toate acestea.
+Ambii adaptori acceptă dirijare pe parcursul rulării. **Doar harness-ul încorporat suportă pauză și reluare (și, prin urmare, preluarea controlului), impunerea structurală a modului și contractul de finalizare.**
 
-:::caution[Sandbox-ul sistemului de operare este un minim garantat, nu un mecanism care impune modurile, și nu orice gazdă are unul]
-Matricea de mai sus se referă la ce poate Control Center să _vadă și să filtreze_. Dedesubt, `cc_server` învelește CLI-ul Claude Code în sandbox-ul de sistem de operare al gazdei, acolo unde există unul — Seatbelt pe macOS, bubblewrap pe Linux și WSL2 — așa că un `rm` nevăzut sau o scriere nevăzută rămân totuși limitate de sistemul de operare. Pe **Windows nu există niciun backend**, iar pe Linux sau WSL2 fără `bwrap` și `socat` sonda nu raportează niciunul. Acolo pornesc doar rulările proprietarului serverului, iar ale tuturor celorlalți sunt refuzate, cu excepția cazului în care proprietarul a pornit serverul cu `--sandbox off`. O rulare care pornește fără sandbox retombe pe sanitizarea mediului, pe acreditările puse la dispoziție de broker, pe guardrail-urile apelurilor pe care Control Center le poate vedea și pe worktree-ul propriu al conversației (copy-on-write acolo unde vine `rift`; `git worktree` pe Windows).
-
-Ceea ce sandbox-ul nu este: o _poartă_. El limitează unde poate citi, scrie și conecta un proces — chiar și un mod doar-citire ajunge la el, sub formă de montări bind doar-citire — dar nu poate intercepta un apel, nu poate ridica o aprobare și nu-ți poate spune ulterior ce a încercat CLI-ul. Asta, plus cele patru capacități numite imediat mai sus, este tot ceea ce are harness-ul încorporat și ceilalți nu. Vezi [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/).
-:::
-
-Un agent **fără** niciun adaptor retombe pe **Control Center (built-in)** — bucla din interiorul serverului, așa că nu există niciun CLI de instalat — iar jurnalul lui de rulare consemnează `cc-harness`. Fiecare agent populat este creat fără adaptor și fără model, așa că cei șase agenți ai unui spațiu de lucru nou rulează cu toții acolo, pe modelul implicit al Anthropic, până când setezi un adaptor și un model pentru fiecare agent. Finalizarea pasului de adaptor din asistentul de început setează perechea adaptor–model pe fiecare agent care nu o are încă, în spațiile de lucru existente în acel moment; nu există un runner implicit al spațiului de lucru.
+Un agent **fără** adaptor revine la **Control Center (built-in)** — bucla din interiorul serverului, deci nu există niciun CLI de instalat — iar jurnalul lui de rulare consemnează `cc-harness`. Fiecare agent din setul inițial este creat fără adaptor și fără model, așa că toți cei șase agenți ai unui spațiu de lucru nou rulează acolo, pe modelul implicit al Anthropic, până când setezi un adaptor și un model pentru fiecare agent.
 
 ## De unde vin agenții
 
 - **Populare odată cu spațiul de lucru.** Fiecare spațiu de lucru — nu doar primul — primește un CEO plus cinci specialiști (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`) care raportează acestuia, creați idempotent în fundal la crearea spațiului de lucru. Vezi [Spații de lucru și izolare](/ro-RO/manual/concepte/spatii-de-lucru/).
-- **Adăugare manuală** din Setări → Spațiu de lucru → Agenți. Faptul că ceri unui agent să angajeze un coleg nu creează un rând; folosește acel ecran.
+- **Adăugat manual** în Setări → Spațiu de lucru → Agenți.
+- **Angajat de o orchestrare aprobată**, pentru un rol din propunere pe care niciun agent existent nu îl ocupă. Vezi [Orchestrare](/ro-RO/manual/concepte/orchestrare/).
 
 ## Stare în timp real
 
-Un agent nu are o coloană de stare stocată. Starea lui în timp real este derivată din cele mai recente jurnale de rulare de fiecare dată când este citit:
-
-| Stare      | Semnificație                                                                    |
-| ---------- | ------------------------------------------------------------------------------- |
-| `neverRun` | Nu există niciun jurnal de rulare                                               |
-| `running`  | Cel puțin o rulare este în curs                                                 |
-| `failed`   | Ultima rulare a dat eroare, sau starea ei de funcționare este eșuată ori moartă |
-| `blocked`  | Starea de funcționare a ultimei rulări este blocată, împotmolită sau în buclă   |
-| `idle`     | Orice altceva — agentul a rulat înainte și nu are nimic în desfășurare          |
-
-Încă două stări, `queued` și `succeeded`, există pentru rulările individuale din arborele de rulări al conversației; lista nu le produce niciodată, pentru că faptul că o rulare încheiată este verde este un lucru despre rulare, nu despre agent.
-
-Lista de prezență arată o imagine paralelă, mai grosieră, sintetizată pe server din evenimentele de rulare în direct — se gândește, rulează, blocat la aprobare, gata — și tocmai de aceea agenții apar alături de oameni. Vezi [Multiplayer](/ro-RO/manual/concepte/multiplayer/).
+Un agent nu are o stare stocată. Valorile sunt enumerate în [referința de configurare a agenților](/ro-RO/manual/referinta/configurarea-agentilor/#agentlivestate-derivat).
 
 ## Concepte conexe
 

@@ -655,47 +655,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get guardrailProbeSource => 'แหล่งที่มา:';
 
   @override
-  String get guardrailAdapterMatrix => 'จุดที่บังคับใช้กฎ';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      'ข้อมูลอ้างอิงตามจริง: แต่ละผลกระทบถูกจับที่ใด ต่อตัวรันเอเจนต์ นี่คือสภาพจริง ไม่ใช่การรับประกัน — ผลกระทบที่ตัวรันทำนอกแถบจะสกัดไม่ได้';
-
-  @override
-  String get guardrailEffectColumn => 'ผลกระทบ';
-
-  @override
   String get guardrailAdapterHarness => 'ฮาร์เนสในตัว';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => 'พื้นแซนด์บ็อกซ์';
-
-  @override
-  String get guardrailEnforcementPolicyGate => 'ประตูนโยบาย';
-
-  @override
-  String get guardrailEnforcementSandbox => 'เฉพาะแซนด์บ็อกซ์';
-
-  @override
-  String get guardrailEnforcementNone => 'บังคับใช้ไม่ได้';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp =>
-      'ตรวจการตัดสินสิทธิ์ก่อนให้ผลกระทบทำงาน และสามารถบล็อกได้';
-
-  @override
-  String get guardrailEnforcementSandboxHelp =>
-      'มีแค่แซนด์บ็อกซ์ที่จำกัด ไม่ได้ปรึกษากฎสิทธิ์';
-
-  @override
-  String get guardrailEnforcementNoneHelp =>
-      'การตัดสินเป็นเพียงคำแนะนำ — สกัดที่นี่ไม่ได้';
 
   @override
   String get obsStatCost => 'ค่าใช้จ่าย';
@@ -1798,8 +1761,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get deletePipelineRun => 'ลบรันไปป์ไลน์';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return 'ลบรันนี้ของ \"$template\" หรือไม่? เลิกทำไม่ได้';
+  String deletePipelineRunConfirm(String pipeline) {
+    return 'ลบรันนี้ของ \"$pipeline\" หรือไม่? เลิกทำไม่ได้';
   }
 
   @override
@@ -1843,9 +1806,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return 'จัดทำดัชนีสัญลักษณ์แล้ว $count รายการ';
   }
-
-  @override
-  String get nodeConfigAdvanced => 'ขั้นสูง';
 
   @override
   String get nodeConfigReducer => 'ตัวลดทอน';
@@ -2019,9 +1979,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => 'ไปป์ไลน์';
-
-  @override
-  String get activityTargetTemplate => 'เทมเพลต';
 
   @override
   String get activityTargetProvider => 'ผู้ให้บริการ';
@@ -4244,6 +4201,14 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return 'เธรดของคุณใน $location ใน pull request $pullRequest ถูกปิดแล้ว';
+  }
+
+  @override
   String get notificationGroupAgents => 'เอเจนต์';
 
   @override
@@ -4378,9 +4343,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => 'เปิดใน';
-
-  @override
-  String get prMenuEditors => 'ตัวแก้ไข';
 
   @override
   String get prMenuCopyPrompt => 'เป็นพรอมต์';
@@ -5504,19 +5466,22 @@ class AppLocalizationsTh extends AppLocalizations {
   String get notificationSoundChime => 'Chime';
 
   @override
-  String get notificationSoundPop => 'Pop';
+  String get notificationSoundSoftPing => 'Ping นุ่ม';
 
   @override
   String get notificationSoundDing => 'Ding';
 
   @override
-  String get notificationSoundWhoosh => 'Whoosh';
+  String get notificationSoundBell => 'กระดิ่ง';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros (เบา)';
+  String get notificationSoundDeskBell => 'กระดิ่งโต๊ะ';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros (หนัก)';
+  String get notificationSoundMessageLanded => 'ข้อความเข้า';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5792,17 +5757,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'เปิดใช้ไปป์ไลน์และเปิดการรันด้วยตนเองในตัวแก้ไขเพื่อเริ่มที่นี่';
 
   @override
-  String get pipelineRunManageTemplates => 'จัดการไปป์ไลน์';
-
-  @override
-  String get pipelineRunSettingsTitle => 'รันด้วยตนเอง';
-
-  @override
-  String get pipelineRunSettingsAllow => 'อนุญาตการรันด้วยตนเอง';
-
-  @override
-  String get pipelineRunSettingsAllowHelp =>
-      'แสดงไปป์ไลน์นี้ในหน้ารันเพื่อเริ่มด้วยตนเองได้';
+  String get pipelineRunManagePipelines => 'จัดการไปป์ไลน์';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => 'การทำงานพร้อมกัน';
@@ -5877,10 +5832,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pipelineInputTypeSelect => 'เลือก';
 
   @override
-  String get pipelinesEmpty => 'ยังไม่มีรันไปป์ไลน์';
+  String get pipelineRunsEmpty => 'ยังไม่มีรันไปป์ไลน์';
 
   @override
-  String get pipelinesEmptyHint => 'คลิก \'รันไปป์ไลน์\' เพื่อเริ่ม';
+  String get pipelineRunsEmptyHint => 'คลิก \'รันไปป์ไลน์\' เพื่อเริ่ม';
 
   @override
   String get pipelinesNoSteps => 'ยังไม่มีขั้นตอนที่บันทึก';
@@ -6185,35 +6140,56 @@ class AppLocalizationsTh extends AppLocalizations {
   String get teamHasLeaderTooltip => 'มีหัวหน้า';
 
   @override
-  String get pipelineTemplatesNav => 'เทมเพลตไปป์ไลน์';
+  String get pipelinesNav => 'ไปป์ไลน์';
 
   @override
-  String get pipelineTemplatesTitle => 'เทมเพลตไปป์ไลน์';
+  String get pipelinesTitle => 'ไปป์ไลน์';
 
   @override
-  String get pipelineTemplatesSubtitle =>
+  String get pipelinesSubtitle =>
       'ตัวแก้ไขลากแล้ววางสำหรับไปป์ไลน์ที่ประสานเอเจนต์ของคุณ';
 
   @override
-  String get pipelineTemplatesNew => 'เทมเพลตใหม่';
+  String get pipelinesNew => 'ไปป์ไลน์ใหม่';
 
   @override
-  String get pipelineTemplatesEmpty =>
-      'ยังไม่มีเทมเพลตไปป์ไลน์ สร้างหนึ่งรายการเพื่อเริ่มต้น';
+  String get pipelinesEmpty => 'ยังไม่มีไปป์ไลน์ สร้างหนึ่งรายการเพื่อเริ่มต้น';
 
   @override
-  String get pipelineTemplateBuiltInBadge => 'ในตัว';
+  String get pipelineBuiltInBadge => 'ในตัว';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => 'ลบเทมเพลตหรือไม่?';
+  String get pipelineDuplicate => 'ทำสำเนา';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return 'ลบเทมเพลตไปป์ไลน์ $name หรือไม่? เลิกทำไม่ได้';
+  String pipelineCopyName(String name) {
+    return '$name (สำเนา)';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle =>
+  String get pipelineMoreActions => 'การกระทำเพิ่มเติม';
+
+  @override
+  String get pipelineReadOnlyNotice =>
+      'ไปป์ไลน์ในตัวเป็นแบบอ่านอย่างเดียว ทำสำเนาอันนี้เพื่อแก้ไข';
+
+  @override
+  String get pipelineAlwaysOn =>
+      'เปิดตลอดเวลา ฟีเจอร์อื่นขึ้นอยู่กับไปป์ไลน์นี้';
+
+  @override
+  String get pipelineTriggerLabel => 'ตัวกระตุ้น';
+
+  @override
+  String get pipelineDeleteConfirmTitle => 'ลบไปป์ไลน์หรือไม่?';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return 'ลบไปป์ไลน์ $name หรือไม่? เลิกทำไม่ได้';
+  }
+
+  @override
+  String get pipelineEditorSubtitle =>
       'ลากชนิดโหนดจากแถบข้างลงบนแคนวาส แล้วต่อเข้าด้วยกัน';
 
   @override
@@ -6266,10 +6242,124 @@ class AppLocalizationsTh extends AppLocalizations {
   String get nodeConfigTitle => 'การตั้งค่าโหนด';
 
   @override
-  String get nodeConfigKind => 'ชนิด';
+  String get nodeConfigLabel => 'ป้าย';
 
   @override
-  String get nodeConfigLabel => 'ป้าย';
+  String get nodeSectionSubPipeline => 'ไปป์ไลน์ย่อย';
+
+  @override
+  String get nodeConfigCallPipeline => 'ไปป์ไลน์ที่จะรัน';
+
+  @override
+  String get nodeConfigCallPipelineHint => 'เลือกไปป์ไลน์…';
+
+  @override
+  String get nodeConfigCallPipelineMissing =>
+      'ขั้นตอนนี้ต้องมีไปป์ไลน์ที่จะรัน';
+
+  @override
+  String get nodeConfigCallNoPipeline => 'ยังไม่ได้เลือกไปป์ไลน์';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      'ค่าเริ่มต้นที่ส่งให้ไปป์ไลน์ที่เรียก พิมพ์ค่า หรือพิมพ์ตัวยึดในวงเล็บปีกกาคู่เพื่อส่งค่าหนึ่งจากการรันนี้ ตัวยึดที่อยู่โดยลำพังจะส่งค่าโดยไม่เปลี่ยนแปลง รายการจึงยังเป็นรายการ ค่าเหล่านี้มีความสำคัญกว่าคีย์อินพุตที่มีชื่อเดียวกัน';
+
+  @override
+  String get nodeConfigCallInputName => 'ชื่ออินพุต';
+
+  @override
+  String get nodeConfigCallInputValue => 'ค่า';
+
+  @override
+  String get nodeSectionTask => 'เอเจนต์และพรอมต์';
+
+  @override
+  String get nodeSectionGoal => 'งบประมาณและนิยาม';
+
+  @override
+  String get nodeSectionData => 'อินพุตและเอาต์พุต';
+
+  @override
+  String get nodeSectionFlow => 'การเริ่มทำงาน';
+
+  @override
+  String get nodeSectionFailure => 'หมดเวลาและลองใหม่';
+
+  @override
+  String get nodeSectionOutputRules => 'กฎเอาต์พุต';
+
+  @override
+  String get nodeSectionRetention => 'การเก็บรักษา';
+
+  @override
+  String get nodeSectionFilter => 'ตัวกรอง';
+
+  @override
+  String get triggerSectionTiming => 'การกำหนดเวลา';
+
+  @override
+  String get triggerSectionEndpoint => 'เอนด์พอยต์';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return 'ตั้งค่าแล้ว $count';
+  }
+
+  @override
+  String get nodeConfigStartWhen => 'เริ่มทำงานเมื่อ';
+
+  @override
+  String get nodeConfigStartWhenAny =>
+      'ขั้นตอนที่เชื่อมเข้ามาขั้นใดขั้นหนึ่งเสร็จสิ้น';
+
+  @override
+  String get nodeConfigStartWhenAll =>
+      'ขั้นตอนที่เชื่อมเข้ามาทุกขั้นเสร็จสิ้นแล้ว';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return 'เปิดโดย $node';
+  }
+
+  @override
+  String get nodeConfigRoomHint => 'เลือกสเปซ…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      'เอเจนต์ของโหนดนี้ทำงานที่ไหน: สเปซที่โหนด Open conversation เปิดไว้สำหรับการรัน หรือสเปซที่มีอยู่แล้ว.';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      'โหนดนี้ต้องใช้สเปซ เพิ่มโหนด Open conversation ไว้ก่อนหน้า หรือเลือกสเปซที่มีอยู่แล้ว';
+
+  @override
+  String get nodeSectionNotification => 'การแจ้งเตือน';
+
+  @override
+  String get nodeConfigNotifyTitle => 'ชื่อเรื่อง';
+
+  @override
+  String get nodeConfigNotifyTitleHint => 'ไปป์ไลน์เสร็จสมบูรณ์';
+
+  @override
+  String get nodeConfigNotifyMessage => 'ข้อความ';
+
+  @override
+  String get nodeSectionLoop => 'ลูป';
+
+  @override
+  String get nodeConfigLoopList => 'รายการที่จะวนซ้ำ';
+
+  @override
+  String get nodeConfigLoopListHelp =>
+      'คีย์สถานะที่เก็บรายการ โหนดจะรันเอเจนต์หนึ่งครั้งต่อหนึ่งรายการ';
+
+  @override
+  String get nodeConfigLoopItem => 'ชื่อของรายการ';
+
+  @override
+  String get nodeConfigLoopItemHelp =>
+      'ชื่อที่แต่ละรายการใช้ในพรอมต์ ในรูปตัวยึดวงเล็บปีกกาคู่ เว้นว่างไว้เพื่อใช้ item';
 
   @override
   String get nodeConfigAgent => 'เอเจนต์';
@@ -6341,6 +6431,93 @@ class AppLocalizationsTh extends AppLocalizations {
   String get nodeConfigOutputKey => 'คีย์เอาต์พุต';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return 'ขั้นตอนถัดไปจะอ่านค่านี้เป็น $reference.';
+  }
+
+  @override
+  String get variableInsert => 'แทรกตัวแปร';
+
+  @override
+  String get variableNoMatch => 'ไม่มีตัวแปรที่ตรงกัน';
+
+  @override
+  String get variableSourceStep => 'เอาต์พุตของขั้นตอน';
+
+  @override
+  String get variableSourceInput => 'อินพุตของการรัน';
+
+  @override
+  String get variableSourceTrigger => 'ทริกเกอร์';
+
+  @override
+  String get variableSourceRun => 'ทุกการรัน';
+
+  @override
+  String get variableSourceLoop => 'ลูปนี้';
+
+  @override
+  String variableFromStep(String step) {
+    return 'เขียนโดยขั้นตอน $step';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return 'ส่งโดยทริกเกอร์ $trigger';
+  }
+
+  @override
+  String get variableFromTriggerAny => 'ส่งโดยทริกเกอร์';
+
+  @override
+  String variableFromInput(String input) {
+    return 'อินพุตของการรัน $input กรอกเมื่อรันด้วยตนเอง';
+  }
+
+  @override
+  String get variableFromRun => 'ตั้งค่าในทุกการรัน';
+
+  @override
+  String get variableFromLoop => 'รายการที่ลูปนี้กำลังประมวลผล';
+
+  @override
+  String get variableMayBeMissing =>
+      'ไม่ใช่ทุกการรันที่มีค่านี้ เมื่อไม่มีจะอ่านเป็นค่าว่าง.';
+
+  @override
+  String get variableUnknown =>
+      'ไม่มีขั้นตอนก่อนหน้าให้ค่านี้ อ่านเป็นค่าว่าง.';
+
+  @override
+  String get variableUnverified =>
+      'ไม่ได้ระบุไว้สำหรับขั้นตอนนี้ จะอ่านเป็นค่าว่าง เว้นแต่ทริกเกอร์จะส่งค่านี้มา.';
+
+  @override
+  String variableNotUpstream(String step) {
+    return 'ขั้นตอน $step เขียนค่านี้ แต่ไม่ได้ทำงานก่อนขั้นตอนนี้ เชื่อมขั้นตอนนั้นไว้ก่อนหน้า.';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return 'ใช้งานที่นี่ไม่ได้: $names';
+  }
+
+  @override
+  String get variableTypeText => 'ข้อความ';
+
+  @override
+  String get variableTypeNumber => 'ตัวเลข';
+
+  @override
+  String get variableTypeBoolean => 'จริงหรือเท็จ';
+
+  @override
+  String get variableTypeList => 'รายการ';
+
+  @override
+  String get variableTypeObject => 'ออบเจกต์';
+
+  @override
   String get nodeConfigPrompt => 'เทมเพลตพรอมต์';
 
   @override
@@ -6353,9 +6530,6 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       'รันด้วย bash -c ในแซนด์บ็อกซ์ของระบบปฏิบัติการ GH_TOKEN และ GITHUB_TOKEN มีโทเค็นแบบอ่านอย่างเดียวสำหรับรีโพที่ลิงก์ไว้ ตัวยึดจะถูกใส่เครื่องหมายคำพูดและแทนที่ก่อนรัน';
-
-  @override
-  String get nodeConfigRouteKeys => 'คีย์เส้นทาง';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6448,9 +6622,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get syncHealthTitle => 'สุขภาพการซิงค์';
-
-  @override
-  String get syncHealthNoConfigs => 'ยังไม่มีการเชื่อมต่อซิงค์';
 
   @override
   String get syncHealthNeverSynced => 'ยังไม่ได้ซิงค์';
@@ -7159,6 +7330,43 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => 'ใครบางคน';
+
+  @override
+  String get prHiddenCommentAbuse =>
+      'ความคิดเห็นนี้ถูกทำเครื่องหมายว่าเป็นการละเมิด';
+
+  @override
+  String get prHiddenCommentOffTopic =>
+      'ความคิดเห็นนี้ถูกทำเครื่องหมายว่าไม่เกี่ยวข้องกับหัวข้อ';
+
+  @override
+  String get prHiddenCommentOutdated =>
+      'ความคิดเห็นนี้ถูกทำเครื่องหมายว่าล้าสมัยแล้ว';
+
+  @override
+  String get prHiddenCommentResolved =>
+      'ความคิดเห็นนี้ถูกทำเครื่องหมายว่าแก้ไขแล้ว';
+
+  @override
+  String get prHiddenCommentDuplicate =>
+      'ความคิดเห็นนี้ถูกทำเครื่องหมายว่าซ้ำกัน';
+
+  @override
+  String get prHiddenCommentSpam => 'ความคิดเห็นนี้ถูกทำเครื่องหมายว่าเป็นสแปม';
+
+  @override
+  String get prHiddenCommentLowQuality =>
+      'ความคิดเห็นนี้ถูกทำเครื่องหมายว่าเป็นคุณภาพต่ำ';
+
+  @override
+  String get prHiddenCommentOther =>
+      'ความคิดเห็นนี้ถูกทำเครื่องหมายว่าซ่อนไว้แล้ว';
+
+  @override
+  String get prHiddenCommentShow => 'แสดงความคิดเห็น';
+
+  @override
+  String get prHiddenCommentHide => 'ซ่อนความคิดเห็น';
 
   @override
   String updatedAgo(String age) {
@@ -13419,9 +13627,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'ขอบเขตที่แคบกว่ามีผลเหนือที่กว้างกว่า กฎที่ตั้งที่นี่ใช้ทับสิ่งที่สืบทอด';
 
   @override
-  String get guardrailSetHere => 'ตั้งที่นี่';
-
-  @override
   String get guardrailClearAllHere => 'ล้างทั้งหมด';
 
   @override
@@ -13590,9 +13795,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => 'หน่วยความจำที่ใช้อยู่';
-
-  @override
-  String get installedLabel => 'ติดตั้งแล้ว';
 
   @override
   String get notInstalledLabel => 'ยังไม่ได้ติดตั้ง';
@@ -14585,7 +14787,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get backupScheduledExplainer =>
-      'สำเนาที่บันทึกโดยไปป์ไลน์สำรองข้อมูลของแต่ละเวิร์กสเปซ ตั้งกำหนดเวลาและระยะเวลาเก็บรักษาได้ในเทมเพลตของไปป์ไลน์';
+      'สำเนาที่บันทึกโดยไปป์ไลน์สำรองข้อมูลของแต่ละเวิร์กสเปซ ตั้งกำหนดเวลาและระยะเวลาเก็บรักษาได้ในไปป์ไลน์นั้น';
 
   @override
   String get backupScheduledNone => 'ยังไม่มีข้อมูลสำรอง';
@@ -15027,13 +15229,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return 'ไม่สามารถเริ่มการแก้ไขข้อขัดแย้งได้: $error';
   }
-
-  @override
-  String get settingsLinks => 'ลิงก์';
-
-  @override
-  String get linksSettingsDescription =>
-      'เลือกว่าลิงก์จากภายนอก Control Center จะเปิดที่ใด เช่น pull request ที่เปิดจาก GitHub';
 
   @override
   String get repoLinkRememberedTitle => 'เวิร์กสเปซที่จดจำไว้';
@@ -16462,6 +16657,23 @@ class AppLocalizationsTh extends AppLocalizations {
   String get guardrailClassHostExecution => 'รันคำสั่งบนโฮสต์';
 
   @override
+  String get guardrailClassControlPlaneWrite =>
+      'เปลี่ยนแปลงสเปซ การสนทนา และรัน';
+
+  @override
+  String get guardrailClassControlPlaneDelete => 'ลบสเปซ ไปป์ไลน์ และรัน';
+
+  @override
+  String get guardrailClassAutomationChange =>
+      'เปลี่ยนไปป์ไลน์ ทริกเกอร์ และตารางเวลา';
+
+  @override
+  String get guardrailClassRunStart => 'เริ่มรันในสเปซและไปป์ไลน์อื่น';
+
+  @override
+  String get guardrailAlwaysAsks => 'ถามบุคคลเสมอ';
+
+  @override
   String get environmentUrls => 'URL';
 
   @override
@@ -17074,18 +17286,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get connectFactMode => 'แอปลงชื่อเข้าใช้';
-
-  @override
-  String get connectFactHealth => 'สถานะ';
-
-  @override
-  String get connectFactEpoch => 'เวอร์ชันการกำหนดค่า';
-
-  @override
-  String get connectHealthOff => 'ไม่ได้ใช้งาน';
-
-  @override
-  String get connectHealthOk => 'ทำงานปกติ';
 
   @override
   String get connectHealthDown => 'ไม่ทำงาน';
@@ -19175,19 +19375,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'เอเจนต์สามารถเขียนสคริปต์สั้น ๆ ที่เรียกใช้เครื่องมือของตน แทนการเรียกทีละอย่าง';
 
   @override
-  String get codeModeStatusLabel => 'สถานะ';
-
-  @override
-  String get codeModeFactAvailability => 'บนเซิร์ฟเวอร์นี้';
-
-  @override
-  String get codeModeAvailable => 'พร้อมใช้';
-
-  @override
   String get codeModeUnavailable => 'ไม่พร้อมใช้';
-
-  @override
-  String get codeModeFactRunner => 'ตัวรัน';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -22741,13 +22929,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get reviewFindingReply => 'ตอบกลับ';
 
   @override
-  String get settingsUserGeneral => 'ทั่วไป';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      'ฟีดข่าวของคุณ และที่ที่ลิงก์จากภายนอก Control Center จะเปิด';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -22888,4 +23069,305 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get settingsSearchClear => 'ล้างการค้นหา';
+
+  @override
+  String get scmMenuPull => 'ดึง';
+
+  @override
+  String get scmMenuPush => 'พุช';
+
+  @override
+  String get scmMenuFetch => 'ดึงข้อมูล';
+
+  @override
+  String get scmMenuCommitStaged => 'คอมมิตที่สเตจไว้';
+
+  @override
+  String get scmMenuCommitAll => 'คอมมิตทั้งหมด';
+
+  @override
+  String get scmMenuUndoLastCommit => 'ย้อนการคอมมิตล่าสุด';
+
+  @override
+  String get scmMenuAmend => 'แก้ไขคอมมิตล่าสุด';
+
+  @override
+  String get scmMenuAmendStaged => 'แก้ไขคอมมิตล่าสุดด้วยที่สเตจไว้';
+
+  @override
+  String get scmMenuAmendAll => 'แก้ไขคอมมิตล่าสุดด้วยการเปลี่ยนแปลงทั้งหมด';
+
+  @override
+  String get scmMenuCopyPatch => 'คัดลอกเป็นแพตช์';
+
+  @override
+  String get scmMenuPullPush => 'ดึงและพุช';
+
+  @override
+  String get scmMenuSync => 'ซิงค์';
+
+  @override
+  String get scmMenuPullRebase => 'ดึง (rebase)';
+
+  @override
+  String get scmMenuFetchPrune => 'ดึงข้อมูล (prune)';
+
+  @override
+  String get scmMenuBranch => 'สาขา';
+
+  @override
+  String get scmMenuMerge => 'รวมสาขา…';
+
+  @override
+  String get scmMenuRebase => 'Rebase…';
+
+  @override
+  String get scmMenuCreate => 'สร้าง…';
+
+  @override
+  String get scmMenuRename => 'เปลี่ยนชื่อ…';
+
+  @override
+  String get scmMenuDelete => 'ลบ…';
+
+  @override
+  String get scmMenuDeleteRemote => 'ลบบนระยะไกล…';
+
+  @override
+  String get scmMenuStash => 'สแตช';
+
+  @override
+  String get scmMenuStashUntracked => 'สแตช (รวมไฟล์ที่ไม่ได้ติดตาม)';
+
+  @override
+  String get scmMenuStashStaged => 'สแตชที่สเตจไว้';
+
+  @override
+  String get scmMenuStashApplyLatest => 'นำสแตชล่าสุดมาใช้';
+
+  @override
+  String get scmMenuStashApply => 'นำมาใช้…';
+
+  @override
+  String get scmMenuStashPopLatest => 'ป็อปสแตชล่าสุด';
+
+  @override
+  String get scmMenuStashPop => 'ป็อป…';
+
+  @override
+  String get scmMenuStashDrop => 'ทิ้ง…';
+
+  @override
+  String get scmMenuStashDropAll => 'ทิ้งทั้งหมด…';
+
+  @override
+  String get scmPickMergeBranch => 'เลือกสาขาที่จะรวม';
+
+  @override
+  String get scmPickRebaseBranch => 'เลือกสาขาที่จะ rebase ไปยัง';
+
+  @override
+  String get scmRenameBranchTitle => 'เปลี่ยนชื่อสาขา';
+
+  @override
+  String get scmPickDeleteBranch => 'เลือกสาขาที่จะลบ';
+
+  @override
+  String get scmPickDeleteRemoteBranch => 'เลือกสาขาระยะไกลที่จะลบ';
+
+  @override
+  String get scmCreateTagTitle => 'สร้างแท็ก';
+
+  @override
+  String get scmTagName => 'ชื่อแท็ก';
+
+  @override
+  String get scmTagMessage => 'ข้อความ (ไม่บังคับ)';
+
+  @override
+  String get scmPickDeleteTag => 'เลือกแท็กที่จะลบ';
+
+  @override
+  String get scmPickDeleteRemoteTag => 'เลือกแท็กที่จะลบบนระยะไกล';
+
+  @override
+  String get scmPickStashApply => 'เลือกสแตชที่จะนำมาใช้';
+
+  @override
+  String get scmPickStashPop => 'เลือกสแตชที่จะป็อป';
+
+  @override
+  String get scmPickStashDrop => 'เลือกสแตชที่จะทิ้ง';
+
+  @override
+  String get scmNoStashes => 'ไม่มีสแตช';
+
+  @override
+  String get scmNothingToPick => 'ไม่มีรายการให้เลือก';
+
+  @override
+  String get scmDeleteUnmergedTitle => 'ลบสาขาที่ยังไม่ได้รวมหรือไม่?';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return '⁨$branch⁩ มีคอมมิตที่ไม่อยู่ในสาขาอื่นเลย การลบจะทำให้คอมมิตเหล่านั้นหายไป';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => 'ลบสาขาบนระยะไกลหรือไม่?';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩ จะถูกลบออกจากระยะไกลสำหรับทุกคน';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => 'ลบแท็กบนระยะไกลหรือไม่?';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩ จะถูกลบออกจากระยะไกลสำหรับทุกคน';
+  }
+
+  @override
+  String get scmDropStashTitle => 'ทิ้งสแตชหรือไม่?';
+
+  @override
+  String get scmDropStashBody => 'การเปลี่ยนแปลงในสแตชนี้จะหายไป';
+
+  @override
+  String get scmDropAllStashesTitle => 'ทิ้งสแตชทั้งหมดหรือไม่?';
+
+  @override
+  String get scmDropAllStashesBody =>
+      'การเปลี่ยนแปลงในสแตชทุกรายการของเช็คเอาต์นี้จะหายไป';
+
+  @override
+  String get scmDrop => 'ทิ้ง';
+
+  @override
+  String get scmPulled => 'ดึงแล้ว';
+
+  @override
+  String get scmUpToDate => 'อัปเดตล่าสุดแล้ว';
+
+  @override
+  String get scmPullFailed => 'ดึงไม่สำเร็จ';
+
+  @override
+  String get scmFetched => 'ดึงข้อมูลแล้ว';
+
+  @override
+  String get scmCommitUndone => 'ย้อนการคอมมิตล่าสุดแล้ว';
+
+  @override
+  String scmMerged(String ref) {
+    return 'รวม ⁨$ref⁩ แล้ว';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return 'Rebase ไปยัง ⁨$ref⁩ แล้ว';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return 'เปลี่ยนชื่อเป็น ⁨$branch⁩ แล้ว';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return 'ลบ ⁨$branch⁩ แล้ว';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return 'ลบ ⁨$branch⁩ บนระยะไกลแล้ว';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return 'สร้างแท็ก ⁨$tag⁩ แล้ว';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return 'ลบแท็ก ⁨$tag⁩ แล้ว';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return 'ลบแท็ก ⁨$tag⁩ บนระยะไกลแล้ว';
+  }
+
+  @override
+  String get scmStashed => 'สแตชแล้ว';
+
+  @override
+  String get scmStashApplied => 'นำสแตชมาใช้แล้ว';
+
+  @override
+  String get scmStashDropped => 'ทิ้งสแตชแล้ว';
+
+  @override
+  String get scmStashesDropped => 'ทิ้งสแตชทั้งหมดแล้ว';
+
+  @override
+  String get scmStashConflict =>
+      'นำมาใช้แล้วแต่มีความขัดแย้ง แก้ไขในไฟล์ สแตชยังคงอยู่';
+
+  @override
+  String get scmCommitMessageNeeded => 'กรุณาใส่ข้อความคอมมิตก่อน';
+
+  @override
+  String get scmNoPatch => 'ไม่มีการเปลี่ยนแปลงให้คัดลอก';
+
+  @override
+  String get scmActionFailed => 'Git ไม่สามารถทำการนั้นได้';
+
+  @override
+  String get scmRefusalNoWorktree => 'พื้นที่นี้ไม่มีเช็คเอาต์ของที่เก็บ';
+
+  @override
+  String get scmRefusalDetached => 'เช็คเอาต์สาขาก่อน';
+
+  @override
+  String get scmRefusalInvalidName => 'ชื่อนั้นไม่ถูกต้อง';
+
+  @override
+  String get scmRefusalUnknownRef => 'ไม่มีอยู่แล้ว';
+
+  @override
+  String get scmRefusalExists => 'ชื่อนั้นถูกใช้ไปแล้ว';
+
+  @override
+  String get scmRefusalDirty => 'คอมมิตหรือทิ้งการเปลี่ยนแปลงก่อน';
+
+  @override
+  String get scmRefusalConflict =>
+      'จะเกิดความขัดแย้ง จึงไม่มีการเปลี่ยนแปลงใด ๆ';
+
+  @override
+  String get scmRefusalNothingToUndo => 'ไม่มีคอมมิตก่อนหน้าให้ย้อนกลับไป';
+
+  @override
+  String get scmRefusalCurrentBranch => 'สลับไปยังสาขาอื่นก่อน';
+
+  @override
+  String get scmRefusalNotMerged => 'สาขานี้มีคอมมิตที่ยังไม่ได้รวม';
+
+  @override
+  String get scmRefusalDefaultBranch => 'ลบสาขาหลักจากที่นี่ไม่ได้';
+
+  @override
+  String get scmRefusalStackLayer => 'สาขานี้เป็นส่วนหนึ่งของสแตก';
+
+  @override
+  String get scmRefusalNothingToStash => 'ไม่มีการเปลี่ยนแปลงให้สแตช';
+
+  @override
+  String get scmRefusalSharedStash => 'ไม่สามารถใช้สแตชในเช็คเอาต์นี้ได้';
+
+  @override
+  String get scmRefusalTooLarge => 'การเปลี่ยนแปลงใหญ่เกินไปที่จะคัดลอก';
 }

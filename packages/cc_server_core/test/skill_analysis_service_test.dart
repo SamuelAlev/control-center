@@ -2,14 +2,14 @@ import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
 import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_domain/features/skills/domain/entities/skill_lock.dart';
 import 'package:cc_domain/features/skills/domain/ports/skill_bundle_port.dart';
 import 'package:cc_domain/features/skills/domain/scanner/installed_skill_status.dart';
@@ -21,20 +21,20 @@ import 'package:test/test.dart';
 
 /// The skills antivirus as a pipeline run (PRD 23 §2/§6): the service runs
 /// the scans + enforcement and `runRecorded` publishes projection runs that
-/// the generic pipeline UI shows — governed by the template's isEnabled
+/// the generic pipeline UI shows — governed by the pipeline's isEnabled
 /// switch and a one-active-per-workspace dedup.
 void main() {
   late _FakeBundles bundles;
   late _FakeAgents agents;
   late _FakeFs fs;
-  late _FakeTemplates templates;
+  late _FakePipelines pipelines;
   late _FakeRunRepo runs;
 
   setUp(() {
     bundles = _FakeBundles();
     agents = _FakeAgents();
     fs = _FakeFs();
-    templates = _FakeTemplates();
+    pipelines = _FakePipelines();
     runs = _FakeRunRepo();
   });
 
@@ -46,7 +46,7 @@ void main() {
     );
     final reporter = SkillAnalysisRunReporter(
       runs,
-      templates,
+      pipelines,
       idFactory: () => 'id-${runs.seq++}',
       now: () => DateTime(2026, 1, 1, 12),
     );
@@ -54,7 +54,7 @@ void main() {
       bundles: bundles,
       quarantineGuard: guard,
       reporter: reporter,
-      templates: templates,
+      pipelines: pipelines,
       runs: runs,
     );
   }
@@ -101,7 +101,7 @@ void main() {
 
   group('SkillAnalysisService.runRecorded', () {
     test('records a completed projection run with per-skill results', () async {
-      templates.definition = skillAnalysisTemplate('ws');
+      pipelines.definition = skillAnalysisPipeline('ws');
       bundles.installed = ['a', 'b'];
       bundles.verdicts['a'] = SkillScanVerdict.pass;
       bundles.verdicts['b'] = SkillScanVerdict.warn;
@@ -109,12 +109,12 @@ void main() {
       final recorded = await buildService().runRecorded(
         workspaceId: 'ws',
         triggerEventType:
-            SkillAnalysisTemplate.manualProjectionTriggerEventType,
+            SkillAnalysisPipeline.manualProjectionTriggerEventType,
       );
 
       expect(recorded.runId, isNotNull);
       final run = runs.runs[recorded.runId!]!;
-      expect(run.templateId, SkillAnalysisTemplate.id);
+      expect(run.pipelineId, SkillAnalysisPipeline.id);
       expect(run.status, PipelineRunStatus.completed);
       expect(run.isProjection, isTrue, reason: 'it must hold no engine slot');
       expect(run.dedupKey, 'skill_analysis:ws');
@@ -123,19 +123,19 @@ void main() {
       final steps = runs.stepsFor(recorded.runId!);
       expect(
         steps
-            .firstWhere((s) => s.stepId == SkillAnalysisTemplate.triggerStepId)
+            .firstWhere((s) => s.stepId == SkillAnalysisPipeline.triggerStepId)
             .status,
         PipelineStepStatus.completed,
       );
       final scanStep = steps.firstWhere(
-        (s) => s.stepId == SkillAnalysisTemplate.scanStepId,
+        (s) => s.stepId == SkillAnalysisPipeline.scanStepId,
       );
       expect(scanStep.status, PipelineStepStatus.completed);
       expect(scanStep.outputJson, contains('"warn":1'));
     });
 
-    test('a disabled template scans but writes no run rows', () async {
-      templates.definition = skillAnalysisTemplate(
+    test('a disabled pipeline scans but writes no run rows', () async {
+      pipelines.definition = skillAnalysisPipeline(
         'ws',
       ).copyWith(isEnabled: false);
       bundles.installed = ['a'];
@@ -144,7 +144,7 @@ void main() {
       final recorded = await buildService().runRecorded(
         workspaceId: 'ws',
         triggerEventType:
-            SkillAnalysisTemplate.manualProjectionTriggerEventType,
+            SkillAnalysisPipeline.manualProjectionTriggerEventType,
       );
 
       expect(recorded.runId, isNull);
@@ -153,12 +153,12 @@ void main() {
       expect(recorded.outcome.passCount, 1);
     });
 
-    test('an absent template scans but writes no run rows', () async {
+    test('an absent pipeline scans but writes no run rows', () async {
       bundles.installed = ['a'];
       final recorded = await buildService().runRecorded(
         workspaceId: 'ws',
         triggerEventType:
-            SkillAnalysisTemplate.manualProjectionTriggerEventType,
+            SkillAnalysisPipeline.manualProjectionTriggerEventType,
       );
       expect(recorded.runId, isNull);
       expect(runs.runs, isEmpty);
@@ -166,10 +166,10 @@ void main() {
     });
 
     test('skips recording while a run is already active (dedup)', () async {
-      templates.definition = skillAnalysisTemplate('ws');
+      pipelines.definition = skillAnalysisPipeline('ws');
       runs.activeDedup = PipelineRun(
         id: 'active',
-        templateId: SkillAnalysisTemplate.id,
+        pipelineId: SkillAnalysisPipeline.id,
         workspaceId: 'ws',
         status: PipelineRunStatus.running,
         triggerEventType: 'manual',
@@ -180,7 +180,7 @@ void main() {
       final recorded = await buildService().runRecorded(
         workspaceId: 'ws',
         triggerEventType:
-            SkillAnalysisTemplate.manualProjectionTriggerEventType,
+            SkillAnalysisPipeline.manualProjectionTriggerEventType,
       );
       expect(recorded.runId, isNull);
       expect(runs.runs.values.where((r) => r.id != 'active'), isEmpty);
@@ -193,24 +193,24 @@ void main() {
       () async {
         runs.runs['mine'] = PipelineRun(
           id: 'mine',
-          templateId: SkillAnalysisTemplate.id,
+          pipelineId: SkillAnalysisPipeline.id,
           workspaceId: 'ws',
           status: PipelineRunStatus.running,
           isProjection: true,
           triggerEventType:
-              SkillAnalysisTemplate.manualProjectionTriggerEventType,
+              SkillAnalysisPipeline.manualProjectionTriggerEventType,
           startedAt: DateTime(2026, 1, 1),
         );
         runs.steps['step'] = PipelineStepRun(
           id: 'step',
           pipelineRunId: 'mine',
-          stepId: SkillAnalysisTemplate.scanStepId,
+          stepId: SkillAnalysisPipeline.scanStepId,
           status: PipelineStepStatus.running,
           startedAt: DateTime(2026, 1, 1),
         );
         runs.runs['engine'] = PipelineRun(
           id: 'engine',
-          templateId: SkillAnalysisTemplate.id,
+          pipelineId: SkillAnalysisPipeline.id,
           workspaceId: 'ws',
           status: PipelineRunStatus.running,
           triggerEventType: 'SkillUpdated',
@@ -220,17 +220,17 @@ void main() {
         // engine's: the flag decides, not the string.
         runs.runs['engine-marker'] = PipelineRun(
           id: 'engine-marker',
-          templateId: SkillAnalysisTemplate.id,
+          pipelineId: SkillAnalysisPipeline.id,
           workspaceId: 'ws',
           status: PipelineRunStatus.running,
           triggerEventType:
-              SkillAnalysisTemplate.manualProjectionTriggerEventType,
+              SkillAnalysisPipeline.manualProjectionTriggerEventType,
           startedAt: DateTime(2026, 1, 1),
         );
 
         final reporter = SkillAnalysisRunReporter(
           runs,
-          templates,
+          pipelines,
           idFactory: () => 'id',
           now: () => DateTime(2026, 1, 1, 12),
         );
@@ -344,14 +344,14 @@ class _FakeFs implements WorkspaceFilesystemPort {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _FakeTemplates implements PipelineTemplateRepository {
+class _FakePipelines implements PipelineRepository {
   PipelineDefinition? definition;
 
   @override
   Future<PipelineDefinition?> getById(
     String workspaceId,
-    String templateId,
-  ) async => definition == null || definition!.templateId != templateId
+    String pipelineId,
+  ) async => definition == null || definition!.pipelineId != pipelineId
       ? null
       : definition;
 
@@ -433,7 +433,7 @@ class _FakeRunRepo implements PipelineRunRepository {
 
   @override
   Future<PipelineRun?> activeForDedupKey({
-    required String templateId,
+    required String pipelineId,
     required String workspaceId,
     required String dedupKey,
   }) async => activeDedup;

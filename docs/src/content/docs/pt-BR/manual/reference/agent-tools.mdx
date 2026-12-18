@@ -1,47 +1,61 @@
 ---
 title: Ferramentas de agente integradas
-description: A superfície de ferramentas que o harness integrado oferece a um agente — servidor de linguagem, busca estrutural, depurador, kernels e controle de workers — com cada operação e seus argumentos.
+description: As ferramentas que o harness integrado oferece ao próprio agente (arquivos, shell, web, servidor de linguagem, busca estrutural, depurador, kernels, scripts, perguntas e controle de workers), com cada operação e seus argumentos.
 slug: pt-BR/manual/referencia/ferramentas-de-agente
-sourceHash: e99183fd4b257a60f94444101e1d39a7d6c77249
+sourceHash: b3cc1cf5d6f4329332b3bf539b36e3422edde156
 ---
 
-Estas são as ferramentas **vinculadas ao servidor** que o runtime de agente integrado registra diretamente — servidor de linguagem, busca estrutural, depurador, kernels, scripts do modo de código, perguntas e controle de workers —, em oposição às [ferramentas MCP](/pt-BR/manual/referencia/ferramentas-mcp/) que ele conecta por ponte e às ferramentas genéricas de arquivo, busca e shell do runtime do harness. Elas não estão no registro MCP: um cliente MCP externo não as verá, porque cada uma está vinculada a um recurso vivo do lado do servidor — um processo de servidor de linguagem, um adaptador de depuração, um interpretador — que pertence a uma execução.
+Estas são as ferramentas que o próprio runtime do agente integrado registra, em oposição às [ferramentas MCP](/pt-BR/manual/referencia/ferramentas-mcp/) que ele conecta por ponte. Elas não estão no registro MCP: um cliente MCP externo não as verá, porque cada uma está vinculada aos arquivos, processos e contexto de uma única execução.
 
-Toda ferramenta aqui só é registrada quando o recurso que a sustenta está conectado para a execução — um supervisor de servidor de linguagem ou de depuração, um analisador tree-sitter, uma fábrica de kernels, uma porta de perguntas, uma lista de workers de vibe. A detecção de um servidor de linguagem ou de um adaptador de depuração para *este checkout* é uma verificação separada e posterior (`status` / `adapters`): essas ferramentas permanecem na superfície para que o agente possa perguntar por que nada está utilizável, em vez de adivinhar.
+Uma ferramenta que precisa de um recurso de apoio (um servidor de linguagem, um analisador tree-sitter, um adaptador de depuração, um kernel, um canal de perguntas, uma lista de workers de vibe) só é registrada quando a execução o tem. Se um servidor de linguagem ou um adaptador de depuração serve *a este checkout* é verificado depois, no momento da chamada (`status` / `adapters`), para que o agente possa perguntar por que nada está utilizável em vez de adivinhar.
 
-## Níveis de aprovação
+## Todas as ferramentas
 
-Cada ferramenta declara um nível, e o nível decide **quais superfícies a veem** — não apenas se ela pede aprovação. O modo plano e os subagentes somente leitura têm como teto o `read`, então uma ferramenta de nível `write` ou `exec` está totalmente ausente do esquema deles.
+O nível decide **quais superfícies veem uma ferramenta**, e não apenas se ela pede confirmação. Modos somente leitura removem as ferramentas de nível `exec`, removem `write`, `edit` e `apply_patch` pelo nome, e admitem outra ferramenta de nível `write` somente quando a lista de permissões do modo a nomeia.
 
-| Nível   | Significado                        | Ferramentas aqui                                  |
-| ------- | ---------------------------------- | ------------------------------------------------- |
-| `read`  | Sem efeitos colaterais             | `lsp`, `ast_grep`, `ask_user`, `repl`, as cinco `vibe_*` |
-| `write` | Altera arquivos                    | `lsp_rename`, `ast_edit`, `resolve`                |
-| `exec`  | Inicia ou controla um processo     | `debug`, `eval`                                    |
+Quando o servidor consegue rodar scripts, uma execução chama suas ferramentas diretas pelo nome e alcança as demais a partir de um script [`repl`](#repl--executar-um-script-que-chama-as-suas-ferramentas); uma ferramenta que um script não pode chamar é carregada no primeiro uso. Sem `repl`, tudo fora do conjunto direto é carregado no primeiro uso. Veja [Contexto de ferramentas e cache de prompts](/pt-BR/manual/conceitos/contexto-de-ferramentas/) para o motivo.
 
-## Direta, somente de script ou carregada no primeiro uso
+| Ferramenta | Nível | Argumentos | Com `repl` |
+| ---- | ---- | --------- | ----------- |
+| `read` | `read` | `path`, `offset`, `limit`, `sel` (um intervalo de linhas, como `50-200`) | Direta |
+| `write` | `write` | `path`, `content` | Direta |
+| `edit` | `write` | `path`, `old_text`, `new_text`, `replace_all`, ou um lote em `edits`; tudo ou nada | Direta |
+| `apply_patch` | `write` | `edits[]`: `path`, `file_hash` (do cabeçalho de `read`), `start_line`, `end_line`, `replacement` | Somente em script |
+| `search` | `read` | `pattern` (expressão regular), `path`, `glob` | Direta |
+| `find` | `read` | `pattern` (glob), `path`; mais recentes primeiro | Direta |
+| `search_files` | `read` | `query` (nome de arquivo aproximado), `limit` | Somente em script |
+| `bash` | `exec` | `command`, `timeout`, `cwd`, e [em segundo plano](#bash-em-segundo-plano) `run_in_background`, `timeout_seconds`, `notify` | Direta |
+| `bash_output`, `bash_kill` | `exec` | `handle` | Somente em script |
+| `read_output` | `read` | `handle`, `offset`, `limit`: lê uma saída de ferramenta grande demais para ser exibida por inteiro | Direta |
+| `web_fetch` | `exec` | `url`; segue a política de rede da execução | Somente em script |
+| `web_search` | `exec` | `query`; segue a política de rede da execução | Somente em script |
+| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort`: inicia um subagente | Direta |
+| `checkpoint` | `read` | `label`: marca a conversa para que `rewind` possa voltar a ela | No primeiro uso |
+| `rewind` | `read` | `checkpoint`: descarta os turnos desde ele, mantendo um resumo | No primeiro uso |
+| [`compact`](#compact--liberar-espaço-na-janela-de-contexto) | `read` | `focus` | No primeiro uso |
+| `search_tools` | `read` | `query`, `limit`: encontra ferramentas e carrega as correspondências | Direta, quando algo é carregado no primeiro uso |
+| [`repl`](#repl--executar-um-script-que-chama-as-suas-ferramentas) | `read` | `code`, `description`, `timeout_ms`, `max_output_tokens` | Direta (ausente sem scripts) |
+| [`ask_user`](#ask_user--fazer-uma-pergunta-ao-humano) | `read` | `question`, `context`, `options[]`, `allow_free_text`, `multi_select` | Direta |
+| [`lsp`](#lsp--consultas-ao-servidor-de-linguagem) | `read` | `action`, `file`, `line`, `symbol`, `query` | Somente em script |
+| [`lsp_rename`](#lsp_rename--renomeação-em-todo-o-projeto) | `write` | `file`, `line`, `symbol`, `new_name` | Somente em script |
+| [`ast_grep`](#ast_grep--busca-estrutural) | `read` | `pattern`, `path`, `language`, `max_results` | Somente em script |
+| [`ast_edit`](#ast_edit--reescrita-estrutural-preparada) | `write` | `pattern`, `rewrite`, `path`, `language` | Somente em script |
+| [`resolve`](#resolve--confirmar-ou-descartar-uma-alteração-preparada) | `write` | `edit_id`, `action` | Somente em script |
+| [`debug`](#debug--conduzir-um-depurador) | `exec` | `op` e os argumentos dele | Somente em script |
+| [`eval`](#eval--interpretadores-persistentes) | `exec` | `code`, `description`, `language`, `reset` | No primeiro uso |
+| [`vibe_*`](#vibe_--dirigir-workers-em-segundo-plano) | `read` | Veja abaixo | Direta, somente no modo vibe |
 
-Quando o servidor consegue rodar scripts, uma execução chama algumas ferramentas diretamente e alcança as demais a partir de um script [`repl`](#repl--executar-um-script-que-chama-as-suas-ferramentas); veja [Modo de código](/pt-BR/manual/conceitos/modo-de-codigo/#quais-ferramentas-o-agente-chama-diretamente) para a regra completa. Para as ferramentas desta página:
-
-| Ferramenta | Com `repl` | Sem `repl` |
-| ---- | ----------- | -------------- |
-| `repl` | Direta | Não presente |
-| `ask_user` | Direta | Direta |
-| `lsp`, `lsp_rename`, `ast_grep`, `ast_edit`, `resolve`, `debug` | Somente a partir de um script | Carregada no primeiro uso |
-| `eval` | Carregada no primeiro uso (um script não pode chamá-la) | Carregada no primeiro uso |
-| `vibe_*` | Direta no modo vibe, nunca a partir de um script | Direta no modo vibe |
-
-Uma ferramenta marcada como “Somente a partir de um script” passa a ser carregada no primeiro uso assim que o servidor não consegue rodar os scripts da execução ([Quando os scripts não podem rodar](/pt-BR/manual/conceitos/modo-de-codigo/#quando-os-scripts-não-podem-rodar)).
+As ferramentas do modo de uma conversa são acrescentadas ao conjunto direto; as [ferramentas MCP](/pt-BR/manual/referencia/ferramentas-mcp/#direta-somente-de-script-ou-carregada-no-primeiro-uso) as listam. Uma ferramenta marcada como «Somente em script» passa a ser carregada no primeiro uso quando o servidor não consegue rodar os scripts da execução ([Quando scripts não podem rodar](/pt-BR/manual/conceitos/modo-de-codigo/#quando-os-scripts-não-podem-rodar)). As ferramentas da web e o `bash` seguem a política de rede da execução: uma rede negada as deixa sem ela.
 
 ---
 
 ## `lsp` — consultas ao servidor de linguagem
 
-Registrada quando a execução tem um supervisor de servidor de linguagem e um diretório de trabalho. Se um servidor consegue de fato responder é detectado no momento da chamada, como uma **interseção**: um marcador de raiz precisa existir *e* o binário do servidor precisa resolver. Qualquer um dos dois sozinho significa que nenhum servidor inicia — o `status` diz isso —, em vez de um chute silencioso.
+Se um servidor consegue de fato responder é verificado no momento da chamada: um marcador de raiz precisa existir *e* o binário do servidor precisa ser resolvido. Qualquer um dos dois sozinho significa que nenhum servidor inicia, e `status` informa isso.
 
 Os servidores vêm somente da tabela embutida; um `lsp.json` do repositório não é lido. Em uma execução em sandbox, cada execução tem a sua própria sessão de servidor de linguagem, então os servidores iniciam de novo a cada execução. Binários locais do projeto (`node_modules/.bin`) são usados apenas quando a execução está em sandbox, e a raiz do projeto nunca se resolve acima do diretório de trabalho da execução.
 
-As posições são endereçadas por `line` mais uma substring `symbol`, nunca por coluna. Um modelo a quem se pede uma coluna chuta, e um chute errado resolve para outro símbolo na mesma linha — uma resposta que parece certa e trata de outra coisa. Omitir `symbol` em uma ação de navegação é um erro, não um chute para a primeira coluna.
+As posições são endereçadas por `line` mais um trecho de `symbol`, nunca por coluna. Omitir `symbol` em uma ação de navegação é um erro.
 
 | Ação              | Argumentos                       | Retorna                                    |
 | ----------------- | -------------------------------- | ------------------------------------------ |
@@ -58,16 +72,14 @@ As posições são endereçadas por `line` mais uma substring `symbol`, nunca po
 
 ### Diagnósticos ao escrever
 
-O ganho não está na ferramenta. `write`, `edit` e `apply_patch` são **envolvidos**: depois da escrita, o arquivo é sincronizado e salvo pelo servidor de linguagem, e apenas os diagnósticos **introduzidos recentemente** são incorporados ao resultado da ferramenta. O agente descobre que quebrou a build no momento em que a quebrou, sem precisar lembrar de perguntar.
-
-Os diagnósticos já reportados são suprimidos por um registro por execução com chave em gravidade, código e mensagem — posição deliberadamente excluída, de modo que um diagnóstico que apenas desceu quatro linhas não é reportado de novo como novo.
+Quando a execução tem um servidor de linguagem, `write`, `edit` e `apply_patch` sincronizam o arquivo por ele e acrescentam ao resultado apenas os diagnósticos **introduzidos pela alteração**. Um diagnóstico que apenas mudou de lugar não é informado de novo.
 
 ## `lsp_rename` — renomeação em todo o projeto
 
-Uma ferramenta separada, de nível `write`, por exatamente um motivo: o nível decide a visibilidade. Juntar a renomeação ao `lsp` ou daria a um explorador somente leitura a capacidade de reescrever o repo, ou colocaria todo `hover` atrás de uma solicitação de aprovação.
+Uma ferramenta separada, de nível `write`, para que as superfícies somente leitura mantenham `lsp` sem ganhar uma reescrita em todo o repositório.
 
-| Argumento  | Significado                                |
-| ---------- | ------------------------------------------ |
+| Argumento         | Significado                                |
+| -------- | ------------------------------------------ |
 | `file`     | Onde o símbolo está                        |
 | `line`     | Linha indexada a partir de 1               |
 | `symbol`   | Substring que o identifica naquela linha   |
@@ -77,9 +89,7 @@ Uma ferramenta separada, de nível `write`, por exatamente um motivo: o nível d
 
 ## `ast_grep` — busca estrutural
 
-Encontra código por **forma**, e não por texto. `$NAME` casa qualquer nó, `$$$NAME` casa uma sequência de irmãos, e `$_` é um curinga que não captura nada.
-
-A propriedade que faz dele um comparador, e não uma regex com etapas extras: uma metavariável repetida em um mesmo padrão precisa capturar o mesmo texto.
+Encontra código pela **forma**, e não pelo texto. `$NAME` casa com qualquer nó, `$$$NAME` casa com uma sequência de irmãos, e `$_` é um curinga que não captura nada. Uma metavariável repetida em um mesmo padrão precisa capturar o mesmo texto.
 
 ```
 ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
@@ -87,20 +97,14 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 casa com uma guarda que descarta o que ela testou e **não** casa com uma que descarta outra coisa.
 
-| Argumento     | Significado                                                 |
+| Argumento         | Significado                                |
 | ------------- | ----------------------------------------------------------- |
 | `pattern`     | Um fragmento de código com metavariáveis                    |
 | `path`        | Arquivo ou diretório a pesquisar; o padrão é todo o espaço de trabalho |
 | `language`    | Um id de gramática distribuído (`dart`, `python`, `rust`, `c`, …). Inferido quando `path` nomeia um arquivo |
 | `max_results` | Padrão 50                                                   |
 
-:::note[O padrão é analisado pela mesma gramática do arquivo]
-Então `dispose(x)` casa com a chamada de qualquer jeito que esteja espaçada, quebrada em várias linhas ou comentada — e nunca casa os mesmos caracteres dentro de um literal de string ou de um comentário.
-:::
-
-:::caution[Um fragmento é analisado em um andaime, e não isolado]
-Analisado no nível superior do Dart, `dispose(x)` é uma *assinatura de função* válida. O compilador de padrões tenta uma escada de contextos (instrução, expressão, membro de classe, declaração) e usa o primeiro que aceita o fragmento. Um padrão que nenhum contexto aceita é reportado como não analisável, em vez de ser procurado e silenciosamente não encontrado.
-:::
+O padrão é analisado pela mesma gramática do arquivo, então casa independentemente de como o código é espaçado ou quebrado em linhas, e nunca dentro de uma string ou comentário. Um padrão que nenhum contexto (instrução, expressão, membro de classe, declaração) aceita é informado como não analisável.
 
 ## `ast_edit` — reescrita estrutural, preparada
 
@@ -111,7 +115,7 @@ ast_edit(pattern: "dispose($X)", rewrite: "$X.dispose()", language: "dart")
 → (proposed) 12 replacements in 4 files … call resolve with edit_id "edit_1"
 ```
 
-| Argumento  | Significado                                         |
+| Argumento         | Significado                                |
 | ---------- | --------------------------------------------------- |
 | `pattern`  | O que casar                                         |
 | `rewrite`  | O que colocar no lugar, com `$NAME` substituído     |
@@ -120,20 +124,20 @@ ast_edit(pattern: "dispose($X)", rewrite: "$X.dispose()", language: "dart")
 
 ## `resolve` — confirmar ou descartar uma alteração preparada
 
-| Argumento | Significado                      |
+| Argumento         | Significado                                |
 | --------- | -------------------------------- |
 | `edit_id` | Do resultado `(proposed)`        |
 | `action`  | `accept` ou `discard`            |
 
-Cada arquivo é comparado com o conteúdo capturado no momento da preparação, e **qualquer** divergência recusa a alteração inteira. Uma reescrita estrutural aplicada em parte deixa uma árvore que não compila na forma antiga nem na nova.
+Cada arquivo é comparado com o seu conteúdo no momento da preparação, e **qualquer** divergência recusa a alteração inteira.
 
 ---
 
 ## `debug` — conduzir um depurador
 
-Registrada quando a execução tem um supervisor de sessão de depuração, um diretório de trabalho e um id de conversa. Se um adaptador consegue de fato iniciar é detectado no momento da chamada, pela mesma regra de interseção do servidor de linguagem (marcador de raiz *e* binário). Nível `exec`; não é segura para paralelismo (uma sessão é estado entre chamadas, então um `continue` que ultrapassasse o `stack` leria um frame que já se moveu).
+Registrada quando a execução tem um supervisor de sessão de depuração, um diretório de trabalho e uma conversa. Se um adaptador pode iniciar é verificado no momento da chamada, pela mesma regra do servidor de linguagem (marcador de raiz *e* binário). Não é segura para paralelismo.
 
-Uma sessão por conversa, com um TTL rígido (30 minutos). Um segundo `launch` é recusado em vez de substituir silenciosamente o primeiro. Em uma execução em sandbox, a sessão mantém o sandbox entre os turnos até terminar, então por no máximo esses 30 minutos.
+Uma sessão por conversa, encerrada em no máximo 30 minutos. Um segundo `launch` é recusado em vez de substituir o primeiro. Em uma execução em sandbox, a sessão mantém o sandbox entre os turnos até terminar.
 
 | Operação      | Argumentos                    | Observações                                    |
 | ------------- | ----------------------------- | ---------------------------------------------- |
@@ -162,15 +166,15 @@ Uma sessão por conversa, com um TTL rígido (30 minutos). Um segundo `launch` �
 | `lldb`    | `lldb-dap`                 | `Cargo.toml`, `CMakeLists.txt`                  |
 | `delve`   | `dlv dap`                  | `go.mod`                                        |
 
-O `debugpy` prefere um `.venv/bin` ou `venv/bin` local do projeto ao `$PATH` quando a execução está em sandbox: um python do `$PATH` é outro ambiente, e anexar a partir do errado falha de um jeito que se lê como código quebrado. Fora do sandbox, ele usa apenas o `$PATH`, então um repositório não consegue escolher o interpretador que roda no host.
+Em uma execução em sandbox, `debugpy` prefere um `.venv/bin` ou `venv/bin` local do projeto a `$PATH`. Fora do sandbox, ele usa somente o `$PATH`, então um repositório não consegue escolher o interpretador que roda no host.
 
 ---
 
 ## `repl` — executar um script que chama as suas ferramentas
 
-Presente em toda execução quando o servidor consegue rodar scripts ([Quando uma execução tem `repl`](/pt-BR/manual/conceitos/modo-de-codigo/#quando-uma-execução-tem-repl)). O script é JavaScript simples, o corpo de uma função assíncrona, e roda em um interpretador novo e bloqueado, em um processo próprio: sem acesso a sistema de arquivos, rede, processos ou módulos. A própria `repl` pertence ao nível `read` e se protege, porque cada chamada de ferramenta que o script faz é verificada por conta própria. Também disponível no endpoint MCP, para execuções de agente em um servidor que consegue rodar scripts.
+Presente em toda execução quando o servidor consegue rodar scripts ([Quando uma execução tem `repl`](/pt-BR/manual/conceitos/modo-de-codigo/#quando-uma-execução-tem-repl)), e no endpoint MCP para execuções de agentes em um servidor assim. O script é JavaScript simples, o corpo de uma função assíncrona, e roda em um interpretador novo e bloqueado, em um processo próprio. Cada chamada de ferramenta que o script faz é verificada por conta própria.
 
-| Argumento | Significado |
+| Argumento         | Significado                                |
 | ------------------- | --------------------------------------------------------------------------------------------- |
 | `code` | O script. No máximo 256 KiB |
 | `description` | Obrigatório. Um rótulo curto para a linha da transcrição |
@@ -186,31 +190,49 @@ return results
   .filter(Boolean);
 ```
 
-A descrição de `repl` diz ao agente: “Uma ferramenta que não é uma das suas ferramentas diretas não tem definição nesta requisição. Antes da primeira chamada a uma delas, consulte-a com `describeTool(name)` ou `searchTools(query)`, a menos que o formato exato da chamada já tenha sido mostrado a você nesta conversa.”
-
-`describeTool(name)` devolve a descrição de uma ferramenta, a declaração dela, os esquemas de entrada e de saída e a sua nota de resultado, quando houver: o que um script recebe de uma chamada concluída, nas próprias palavras da ferramenta. A descrição de `repl` lista as notas das ferramentas diretas que um script pode chamar. Um resultado que é texto JSON chega já analisado, a menos que tenha mais de 131.072 valores: nesse caso, chega como texto, e o script o analisa com `JSON.parse`. O texto de um resultado de uma ferramenta de um servidor MCP externo é cortado em 262.144 caracteres, e o texto cortado deixa de poder ser analisado.
+### O que um script tem
 
 - `tools.<name>(args)` chama uma ferramenta pelo mesmo filtro, pelas mesmas barreiras e pela mesma aprovação de uma chamada direta, e é rejeitada com um erro quando é recusada ou falha. Chamadas somente de leitura podem rodar juntas; chamadas que alteram algo rodam uma por vez, na ordem em que o script as fez. Enquanto uma das chamadas espera uma pessoa, nenhuma outra chamada do script começa.
-- `ALL_TOOLS`, `searchTools(query, { limit, namespace })`, `describeTool(name)` e `describeNamespace(name)` encontram ferramentas, inclusive as dos servidores MCP conectados. Uma ferramenta fora do conjunto direto que um script pode chamar só é chamável a partir de um script; chamar uma delas diretamente retorna como chamá-la a partir de `repl`. Quando o servidor não consegue rodar os scripts da execução, essa ferramenta passa a ser carregada no primeiro uso.
-- As consultas têm limite: uma consulta de no máximo 1.024 caracteres, um nome ou namespace de no máximo 256, `limit` de 0 a 50, e no máximo 200 consultas que, por script, levem 2 segundos do tempo do servidor no total, enquanto todos os scripts de um mesmo espaço de trabalho compartilham 2 segundos de tempo de consulta, devolvidos à razão de um quarto de segundo a cada segundo; uma vez esgotado qualquer um dos dois, novas consultas são rejeitadas. Em um catálogo muito grande, as descrições em `ALL_TOOLS` dividem igualmente cerca de um milhão de caracteres, e uma descrição cortada termina em `…`; `describeTool` sempre retorna a descrição inteira. Um tipo grande demais para exibir aparece como `unknown /* too large to show */`, e um nome desconhecido recebe como resposta os nomes mais próximos.
-- As ferramentas são agrupadas em namespaces: `builtin` (as ferramentas do próprio harness), `control-center` (as ferramentas do Control Center) e uma para cada servidor MCP conectado, com o nome do servidor. Um servidor chamado `builtin`, `control-center` ou `script`, ou cujo nome começa com `external-`, em qualquer combinação de maiúsculas e minúsculas e com ou sem espaços ao redor, é listado como `external-` seguido do seu nome, e nenhuma ferramenta fica em `script`.
+- `ALL_TOOLS`, `searchTools(query, { limit, namespace })`, `describeTool(name)` e `describeNamespace(name)` encontram ferramentas, inclusive as dos servidores MCP conectados. `describeTool` retorna a descrição de uma ferramenta, seus esquemas de entrada e de saída e o que um script recebe dela. Um nome desconhecido recebe como resposta os nomes mais próximos.
+- Namespaces: `builtin` (as ferramentas do próprio harness), `control-center` (as ferramentas do Control Center), um para cada servidor MCP conectado, com o nome dele, e `script` para as funções do próprio script. Um servidor chamado `builtin`, `control-center` ou `script`, ou que comece com `external-`, é listado como `external-` seguido do seu nome.
+- Um resultado que é texto JSON chega já interpretado, a menos que tenha mais de 131.072 valores; nesse caso chega como texto. O texto do resultado de uma ferramenta de um servidor MCP externo é cortado em 262.144 caracteres.
 - Só o que o script retorna, ou passa para `text()`, `image()` ou `console.*`, volta. A saída além do orçamento mantém o início e o fim, e `read_output` lê o restante.
-- `store(key, value)` / `load(key)` guardam valores JSON para scripts seguintes da mesma conversa e do mesmo agente, salvos somente quando o script termina. Os scripts de um subagente não têm armazenamento.
-- `await tools.ask_user(...)` faz uma pergunta; a resposta também é acrescentada ao resultado. `sleep(ms)`, `setTimeout`, `limits()` e `models.embed` / `rank` / `classify` (embeddings no dispositivo) também estão disponíveis.
-- `describeTool(name)` e `searchTools(query)` também respondem pelas funções próprias do script, que não são ferramentas: `text`, `image`, `store`, `load`, `sleep`, `setTimeout`, `clearTimeout`, `limits`, `exit` e `models.*`, sob o namespace `script`.
-- Não chamável a partir de um script: `repl`, `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools` e os verbos `vibe_*`.
-- Um script lê o passado da própria execução: `history({start, role, tool, limit})` pagina a transcrição da conversa (no máximo 50 linhas por chamada; passe o `next_start` da página anterior como `start`), `outputs()` lista as saídas de ferramentas armazenadas para esta conversa e este agente, e `loadOutput(handle)` lê 16.384 caracteres de uma delas. `storedKeys()` lista as chaves armazenadas com seus tamanhos. `keep(value, label)` armazena um valor grande como uma saída que um script posterior ou `read_output` pode ler, salva apenas quando o script termina (1 MiB por valor, 64 valores e 16 MiB por execução). `limits().returnBudgetChars` informa quanto do orçamento de saída ainda resta. Uma execução somente leitura (uma revisão de objetivo) pode ler, mas não armazenar nem usar keep. No Claude Code e no ACP, `history()` funciona, e `outputs()`, `loadOutput()` e `keep()` recusam, porque o Control Center não guarda saídas de ferramentas dessas execuções.
+- `store(key, value)` / `load(key)` guardam valores JSON para os scripts seguintes da mesma conversa e do mesmo agente, salvos somente quando o script termina; `storedKeys()` lista as chaves. Os scripts de um subagente não têm armazenamento.
+- `history({start, role, tool, limit})` pagina a transcrição da conversa (no máximo 50 linhas por chamada; passe o `next_start` da página anterior como `start`). `outputs()` lista as saídas de ferramentas armazenadas para esta conversa e este agente, e `loadOutput(handle)` lê 16.384 caracteres de uma delas. `keep(value, label)` armazena um valor grande como uma saída que um script posterior ou `read_output` pode ler, salva quando o script termina (1 MiB por valor, 64 valores e 16 MiB por execução). Uma execução somente leitura (uma revisão de objetivo) pode ler, mas não armazenar nem usar keep. No Claude Code, `history()` funciona, e `outputs()`, `loadOutput()` e `keep()` são recusados.
+- `await tools.ask_user(...)` faz uma pergunta. `sleep(ms)`, `setTimeout`, `clearTimeout`, `exit`, `limits()` (com `returnBudgetChars`, o orçamento de saída que resta) e `models.embed` / `rank` / `classify` (embeddings no dispositivo) também estão disponíveis.
+- Não chamáveis a partir de um script: `repl`, `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, os verbos `vibe_*` e as ferramentas MCP listadas em [não chamáveis a partir de um script](/pt-BR/manual/referencia/ferramentas-mcp/#direta-somente-de-script-ou-carregada-no-primeiro-uso). `bash` recusa `run_in_background` a partir de um script, e `create_ticket` recusa `assignee`.
 - Um erro de timeout, de estouro de saída ou de limite de chamadas diz como corrigi-lo.
 
-Uma execução roda um script por vez. Os limites e o que acontece em cada um estão na página do [modo de código](/pt-BR/manual/conceitos/modo-de-codigo/#limites); todo script é registrado em **Observabilidade → Execuções de código**.
+Uma execução roda um script por vez. Todo script é registrado em **Observabilidade → Execuções de código**.
+
+### Limites
+
+Um administrador do espaço de trabalho ajusta seis limites em **Configurações → Espaço de trabalho → Modo de código** (**Ajustar limites**). `timeout_ms` e `max_output_tokens` só podem reduzi-los para um script.
+
+| Limite | Padrão | Intervalo | Quando se esgota |
+| --- | --- | --- | --- |
+| Tempo por script | 5 min | 1 s a 25 min | O script é interrompido e o agente é informado de que o tempo esgotou. |
+| Tempo de processador | 30 s | 1 s a 2 min | O script é interrompido. |
+| Memória | 256 MiB | 16 MiB a 1 GiB | O script é interrompido. O proprietário do servidor pode definir um teto mais baixo para o servidor inteiro. |
+| Chamadas de ferramentas por script | 500 | 1 a 5.000 | As chamadas seguintes são recusadas, e o script é informado do motivo. |
+| Chamadas simultâneas | 8 | 1 a 32 | Chamadas somente de leitura além desse limite esperam a vez. Chamadas que alteram algo sempre rodam uma por vez. |
+| Saída que o agente lê | 10.000 tokens | 100 a 50.000 | A saída é encurtada para o início e o fim, e o agente pode ler o restante sob pedido. |
+
+O tempo gasto esperando uma pessoa, em uma aprovação ou uma pergunta, não conta para o limite de tempo.
+
+Limites fixos: o código-fonte de um script tem no máximo 256 KiB, os argumentos de uma chamada de ferramenta 1 MiB e 16.384 valores, um comando que um script passa a uma ferramenta integrada que o executa 16 KiB, um resultado entregue ao script 4 MiB, um valor armazenado 256 KiB, e tudo o que uma conversa e um agente armazenam juntos 1 MiB. Até quatro imagens chegam ao modelo. Um script pode pedir aprovação no máximo 10 vezes e fazer no máximo 10 perguntas.
+
+Consultas: uma consulta de `searchTools` de no máximo 1.024 caracteres, um nome de ferramenta ou de namespace de no máximo 256, no máximo 50 resultados e no máximo 200 consultas que levem 2 segundos do tempo do servidor por script; além disso, consultas adicionais são rejeitadas. Todos os scripts de um espaço de trabalho compartilham 2 segundos de tempo de consulta, devolvidos à razão de um quarto de segundo a cada segundo.
+
+O proprietário do servidor limita quantos scripts rodam ao mesmo tempo e a memória que cada um pode usar; veja a [CLI do `cc_server`](/pt-BR/manual/referencia/cc-server-cli/#modo-de-código).
 
 ---
 
 ## `eval` — interpretadores persistentes
 
-Uma célula de Python ou JavaScript cujas variáveis, importações e dados carregados sobrevivem entre chamadas. Nível `exec`; não é segura para paralelismo. Não é chamável a partir de um script `repl`, e uma célula não pode chamar as ferramentas da execução: para chamar ferramentas a partir de código, use [`repl`](#repl--executar-um-script-que-chama-as-suas-ferramentas).
+Uma célula de Python ou JavaScript cujas variáveis, importações e dados carregados sobrevivem entre as chamadas. Não é segura para paralelismo. Não é chamável a partir de um script `repl`, e uma célula não pode chamar as ferramentas da execução.
 
-| Argumento     | Significado                                      |
+| Argumento         | Significado                                |
 | ------------- | ------------------------------------------------ |
 | `code`        | A célula                                         |
 | `description` | Obrigatório. 5–10 palavras para o rótulo da transcrição |
@@ -218,22 +240,20 @@ Uma célula de Python ou JavaScript cujas variáveis, importações e dados carr
 | `reset`       | Descarta o interpretador e começa do zero        |
 
 - A última expressão é ecoada como um notebook faz.
-- `display()` funciona, um frame do pandas é renderizado como tabela e uma figura do matplotlib volta como uma **imagem que a transcrição mostra**.
-- As expressões idiomáticas do IPython que as pessoas digitam por reflexo — `%pip`, `%cd`, `!cmd`, `%%bash`, `%%timeit` — são reescritas como código comum. O `%pip` também esvazia o `sys.modules`, então o próximo `import` vê o que acabou de ser instalado.
-- Uma célula que imprime mais do que o seu orçamento de saída mantém os primeiros três quartos e o último quarto, com uma linha dizendo quantos caracteres e imagens foram descartados.
+- `display()` funciona, um frame do pandas é renderizado como tabela e uma figura do matplotlib volta como uma imagem que a transcrição mostra. No máximo quatro imagens por célula.
+- `%pip`, `%cd`, `!cmd`, `%%bash` e `%%timeit` são reescritos como código comum. Depois de `%pip`, o próximo `import` enxerga o que acabou de ser instalado.
+- Uma célula que imprime mais do que o seu orçamento de saída mantém os primeiros três quartos e o último quarto, com uma linha dizendo quanto foi descartado.
 - Quando o interpretador morreu sem ser pedido, a próxima célula é avisada uma vez de que as variáveis anteriores se perderam.
 
-:::note[Onde o kernel roda]
-No recinto da conversa quando ela tem um; caso contrário, no sandbox do sistema operacional da execução, no host. Com o sandbox desligado ou indisponível, ele roda sem confinamento e `eval` pede aprovação de execução no host. Ele não inicializa um recinto para chegar até lá — a mesma regra que impede uma aba de rig de iniciar automaticamente.
-:::
+O kernel roda em um rig de terminal Linux em execução da conversa cujo token não consegue fazer push; caso contrário, roda no sandbox da execução, no servidor. Com o sandbox desligado ou indisponível, ele roda sem confinamento e `eval` pede aprovação de execução no host. Ele nunca inicia um rig por conta própria.
 
 ---
 
 ## `bash` em segundo plano
 
-`bash` com `run_in_background: true` inicia o comando e retorna na hora com um identificador (`b1`, `b2`, …) em vez de esperar. O agente continua trabalhando, ou encerra o turno e é acordado quando o comando termina.
+`bash` com `run_in_background: true` inicia o comando e retorna na hora com um identificador (`b1`, `b2`, …). O agente continua trabalhando, ou encerra o turno e é acordado quando o comando termina.
 
-| Argumento | Significado |
+| Argumento         | Significado                                |
 | ------------------- | ------- |
 | `run_in_background` | `true` para iniciar e retornar na hora |
 | `timeout_seconds` | Segundos até o comando ser encerrado: 600 por padrão, no máximo 3.600 |
@@ -242,36 +262,36 @@ No recinto da conversa quando ela tem um; caso contrário, no sandbox do sistema
 - No máximo 4 comandos em segundo plano rodam ao mesmo tempo em uma execução. Cada um é encerrado no seu timeout e quando a execução termina, junto com todo processo que ele iniciou.
 - Quando um comando termina, o agente recebe um aviso com o código de saída, os últimos 2.000 caracteres da saída e um identificador de `read_output` para o restante.
 - Um agente cujo único trabalho restante é um comando em segundo plano espera sem chamar o modelo, e o watchdog de silêncio da execução fica pausado enquanto ele espera.
-- `bash_output(handle)` lê o estado de um comando e a saída recente; `bash_kill(handle)` o interrompe. Ambos dizem quando o resultado já foi entregue.
+- `bash_output(handle)` lê o estado de um comando e a saída recente; `bash_kill(handle)` o interrompe.
 - Um script não pode iniciar um comando em segundo plano. O Claude Code tem o seu próprio Bash em segundo plano; o Control Center mantém essa execução aberta por no máximo 10 minutos depois do turno que deixou uma tarefa rodando.
 
 ## `compact` — liberar espaço na janela de contexto
 
-Compacta o contexto mais antigo da conversa antes da próxima chamada ao modelo, mantendo o que `focus` nomeia (no máximo 1.000 caracteres). Os turnos mais recentes permanecem literalmente. A linha de orçamento por turno do agente mostra o uso do contexto em 70, 80 e 90%, e vale chamar a ferramenta depois de cerca de 70% antes de uma nova fase longa de trabalho. O hook `preCompact` do proprietário do servidor pode acrescentar ao foco ([Hooks de shell](/pt-BR/manual/referencia/configuracao-de-agentes/#hooks-de-shell)). Após uma compactação, o servidor acrescenta um bloco "Still in flight": o objetivo, os despertares pendentes, as perguntas abertas, os comandos em segundo plano, a lista de verificação e as chaves armazenadas, cada um com a chamada que o recupera.
+Compacta o contexto mais antigo da conversa antes da próxima chamada ao modelo, mantendo o que `focus` nomeia (no máximo 1.000 caracteres). Os turnos mais recentes permanecem literalmente. A linha de orçamento por turno do agente mostra o uso do contexto em 70, 80 e 90%. O hook `preCompact` do proprietário do servidor pode acrescentar ao foco ([Hooks de shell](/pt-BR/manual/referencia/configuracao-de-agentes/#hooks-de-shell)). Após uma compactação, o servidor acrescenta um bloco «Still in flight»: o objetivo, os despertares pendentes, as perguntas abertas, os comandos em segundo plano, a lista de verificação e as chaves armazenadas, cada um com a chamada que o recupera.
 
 ---
 
 ## `ask_user` — fazer uma pergunta ao humano
 
-Nível `read`. A **única** forma de uma execução perguntar algo ao operador. Ela renderiza um cartão numerado na conversa e bloqueia até que alguém responda, pule ou a pergunta expire. Nunca escreva a pergunta como mensagem de chat — isso encerra o turno.
+A **única** forma de uma execução perguntar algo ao operador. Ela renderiza um cartão numerado na conversa e bloqueia até que alguém responda, pule a pergunta ou ela expire.
 
 | Argumento         | Significado                                |
-| ----------------- | ------------------------------------------ |
+| -------------- | ------------------------------------------ |
 | `question`        | O que perguntar                            |
 | `context`         | Opcional: por que você está perguntando e o que depende da resposta |
 | `options[]`       | Escolhas, cada uma `{label, description?}` |
 | `allow_free_text` | Se uma resposta digitada é aceita          |
 | `multi_select`    | Se várias opções podem ser escolhidas      |
 
-Pular é sucesso: prossiga com uma suposição declarada e não pergunte de novo. Um tempo esgotado é um erro com a mesma instrução. As solicitações de permissão ("posso fazer isso?") são um portão separado e são renderizadas como o mesmo cartão na conversa.
+Pular é sucesso: o agente segue com uma suposição declarada e não pergunta de novo. Um tempo esgotado é um erro com a mesma instrução. Os pedidos de permissão são renderizados como o mesmo cartão.
 
-Registrada apenas quando existem tanto uma porta de perguntas quanto um espaço de destino. Sem um humano conectado, a chamada **falha** em vez de bloquear para sempre — a mesma postura de falha fechada que um `prompt` de guardrail adota quando não há aprovador conectado.
+Registrada somente quando a execução tem um canal de perguntas e um espaço e uma conversa onde perguntar. Sem uma pessoa conectada, a chamada **falha** em vez de bloquear para sempre.
 
 ---
 
 ## `vibe_*` — dirigir workers em segundo plano
 
-Registradas apenas enquanto o [modo vibe](/pt-BR/manual/guias/dirigir-workers-em-segundo-plano/) está ligado. As cinco são de nível `read`: o portão pertence às ferramentas do worker, onde a edição de fato acontece.
+Registradas somente enquanto o [modo vibe](/pt-BR/manual/guias/dirigir-workers-em-segundo-plano/) estiver ativado. As cinco são de nível `read`: o portão pertence às ferramentas do worker, onde a edição acontece.
 
 | Ferramenta   | Argumentos                               | Observações                                 |
 | ------------ | ---------------------------------------- | ------------------------------------------- |
@@ -282,3 +302,10 @@ Registradas apenas enquanto o [modo vibe](/pt-BR/manual/guias/dirigir-workers-em
 | `vibe_list`  | —                                        | Nível, status, tempo decorrido e último resultado |
 
 O `tier` é `fast` (trabalho mecânico com especificação clara) ou `good` (design, julgamento ou revisão do que um worker `fast` produziu).
+
+## Veja também
+
+- [Ferramentas MCP](/pt-BR/manual/referencia/ferramentas-mcp/)
+- [Modo de código](/pt-BR/manual/conceitos/modo-de-codigo/)
+- [Contexto das ferramentas e cache de prompts](/pt-BR/manual/conceitos/contexto-de-ferramentas/)
+- [CLI do `cc_server`](/pt-BR/manual/referencia/cc-server-cli/)

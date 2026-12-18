@@ -3,20 +3,10 @@ title: Haber akışınızı düzenleme
 description: RSS/Atom akışları ekleyin ve yönetin, makaleleri içerik engellemeyle okuyun ve akışlarınızın her çalışma alanında sizinle geldiğini bilin.
 dateModified: 2026-09-19
 slug: tr-TR/kilavuz/nasil-yapilir/haber-akisi
-sourceHash: c1da09f77eb9fd8d38fdc707694d567a7c6a8cd0
+sourceHash: 87b862081b9fe017e565ffb0bd88849540cd475c
 ---
 
-Bu kılavuz haber akışını nasıl şekillendireceğinizi gösterir: hangi
-kaynaklardan beslendiğini, makalelerin nasıl okunduğunu ve içerik engellemenin
-ne yaptığını.
-
-:::caution[Haber akışı kullanıcıya özeldir, çalışma alanına değil]
-Akışlar ve makaleler oturum açmış kullanıcıya aittir: akış listeniz, okundu
-durumunuz ve yer imleriniz her çalışma alanına ve oturum açtığınız her cihaza
-sizinle gelir; onları başka hiçbir kullanıcı görmez. Akışlar sunucunun küresel
-veritabanında yaşar; bu nedenle `/newsfeed` URL’sinin bir çalışma alanı kimliği
-taşımasının tek nedeni, uygulama içindeki her rotanın taşımasıdır.
-:::
+Akışlarınız, okunma durumunuz ve yer imleriniz yalnızca size aittir: oturum açtığınız her çalışma alanına ve her cihaza sizi takip eder; başka hiçbir üye bunları görmez.
 
 ## Makaleleri okuma
 
@@ -26,16 +16,11 @@ taşımasının tek nedeni, uygulama içindeki her rotanın taşımasıdır.
 3. Listeyi arama kutusuyla veya kaynak seçiciyle daraltın
 4. Düzen düğmeleriyle dergi ızgarası ile yoğun liste arasında geçiş yapın
 
-Bir makaleyi açmak onu okundu olarak işaretler. Birikmişleri tek seferde
-temizlemek için sayfa başlığındaki **Tümünü okundu olarak işaretle**’yi
-kullanın — yalnızca okunmamış bir şey varken görünür — ve bir makaleyi sonrası
-için kaydetmek üzere karttaki yer imi denetimini kullanın.
-
-Düzen seçimi, uygulamanın her açılışında korunur.
+Bir makaleyi açmak onu okundu olarak işaretler. Sayfa başlığındaki **Tümünü okundu olarak işaretle**, birikmişleri temizler; karttaki yer imi denetimi ise bir makaleyi sonrası için kaydeder.
 
 ## Akış ekleme
 
-1. **Ayarlar → Siz → Genel** yolunu açın (haber akışı başlığındaki
+1. **Ayarlar → Siz → Haber akışı** yolunu açın (haber akışı başlığındaki
    ayarlar simgesi onu doğrudan **Haber akışı** bölümünde açar)
 2. **Akışlar** kartında **Akış ekle**’ye basın
 3. Bir **ad** ve bir **akış URL’si** (RSS veya Atom) girin
@@ -47,78 +32,37 @@ Kontrol noktası: akış **Akışlar** listesinde görünür ve makaleleri ilk
 getirmeden sonra düşer. Zaten abone olunmuş bir URL, “Bu URL'ye sahip bir akış
 zaten var.” mesajıyla reddedilir.
 
-İlk kullanımda her kullanıcı için on dört akış hazırlanır: Control Center, The
-Verge, TechCrunch, Hacker News, ByteByteGo, Product Hunt, TLDR AI, Import AI,
-The Pragmatic Engineer, Martin Fowler, Will Larson’ın Irrational Exuberance’ı,
-The Engineering Manager, Lea Verou ve CSS-Tricks.
+Sunucu akışları çeker; bu nedenle özel bir ağdaki ya da sunucunun kendi makinesindeki bir akış reddedilir. İlk kullanımda her kullanıcı için on dört akış eklenir.
 
 ## Akışları yönetme
 
-**Akışlar** listesindeki her satır size üç denetim sunar:
-
-| Denetim            | Etkisi                                                                      |
-| ------------------ | --------------------------------------------------------------------------- |
-| Anahtar            | Akışı devre dışı bırakır. Devre dışı bir satır soluklaşır ve artık getirilmez |
-| Yenileme simgesi   | Yalnızca bu akışı şimdi getirir                                             |
-| Çöp kutusu simgesi | Bir onaydan sonra akışı siler                                               |
-
-Listenin üst kısmındaki **Tümünü yenile**, etkinleştirilmiş her akışı getirir.
-
-Bir akışın alt başlığı açıklamasını ve en son ne kadar önce getirildiğini
-gösterir; başarısız olan bir akış ise açıklamanın yerine hatayı uyarı renginde
-gösterir.
+**Akışlar** listesindeki her satırda, çekmeyi durdurmak için bir anahtar, bir yenileme simgesi ve bir silme simgesi bulunur. **Tümünü yenile**, etkin her akışı çeker; aksi hâlde sunucu bunları her 30 dakikada bir çeker. Son çekmesi başarısız olan bir akışın adının altında hata gösterilir.
 
 Düzenleme olanağı yoktur — bir akışın adını, URL’sini veya user agent’ını
 değiştirmek için onu silip yeniden ekleyin.
 
-Getirme işlemi tamamen sunucuda çalışır: her kullanıcı için açılışta bir kez
-(ve sonradan oluşturulan hesaplar için ilk kullanımda), ardından her 30 dakikada
-bir.
-
 ## Okuyucuda reklamları ve izleyicileri engelleme
 
-1. Ayarlar → Siz → Genel bölümünde, Haber akışı altında **Okuyucu tercihleri**’ni bulun
+1. Ayarlar → Siz → Haber akışı bölümünde **Okuyucu tercihleri**’ni bulun
 2. Yerleşik okuyucuyu kullanmak için **Makaleleri uygulamada aç** seçeneğini
    açık bırakın, makaleleri sistem tarayıcınıza devretmek için kapatın
 3. **Reklamları, izleyicileri ve çerez bildirimlerini engelle** seçeneğini açık
    bırakın
 
-Engelleme varsayılan olarak açıktır. Gömülü okuyucu yalnızca macOS ve
-Windows’ta bulunur: web yapımında ve Linux’ta okuyucu _sistem tarayıcısının
-kendisidir_ ve makale orada açılır (web’de yeni bir sekmede). Web’de engelleme anahtarı ile **Listeleri filtrele** ve **Güvenilir siteler** kartları görünür ama değiştirilemez; her biri içerik engellemenin masaüstü uygulamasında çalıştığını belirtir. Engelleme kapalıyken iki kart aynı biçimde görünür kalır ve açmanızı söyler.
+Engelleme varsayılan olarak açıktır. Yerleşik okuyucu yalnızca macOS ve Windows’taki masaüstü uygulamasında bulunur; Linux’ta ve web’de bir makale, engelleme olmadan tarayıcınızda açılır.
 
-Uygulama içi okuyucu makaleyi yeniden biçimlendirmez. Yayıncının sayfasını
-gömülü bir web görünümünde işler ve önbelleğe alınmış filtre listelerini
-kullanarak reklamları, izleyicileri ve çerez bildirimlerini bastırır.
-
-### Filtre listelerini denetleme veya güncelleme
-
-**Listeleri filtrele** kartı kaç çerez gizleme, reklam gizleme ve ağ engelleme
-kuralının yüklendiğini, ayrıca kaldırdığı izleme parametrelerini ve listelerin
-en son ne zaman güncellendiğini gösterir. Bunları yenilemek için
-**Güncellemeleri denetle**’ye basın.
-
-Kaynaklar EasyList, i-dont-care-about-cookies, Fanboy Cookiemonster, birkaç
-uBlock Origin listesi ve uBO’nun izleme parametresi listesidir. Bir indirme
-başarılı olana kadar kart listeleri hiç güncellenmemiş paketlenmiş varsayılanlar
-olarak etiketler — reklam, çerez ve ağ kuralı sayıları sıfırda kalır; izleme
-parametresi kaldırma yine de yerleşik bir varsayılan kümesini kullanır.
+**Listeleri filtrele** kartı, kaç kuralın yüklendiğini ve listelerin en son ne zaman güncellendiğini gösterir. Bunları yenilemek için **Güncellemeleri denetle**’ye basın.
 
 ### Bir siteyi izin listesine ekleme
 
 Bazı siteler engelleme altında bozulur.
 
-1. Ayarlar → Siz → Genel bölümünde, Haber akışı altında **Güvenilir siteler**’e gidin
+1. Ayarlar → Siz → Haber akışı bölümünde **Güvenilir siteler**’e gidin
 2. **Güvenilir site ekle**’ye basın ve alan adını girin
 
 Orada engelleme atlanır.
 
 ## Sorun giderme
-
-### Eklediğim bir akış başka bir çalışma alanında görünüyor
-
-Beklenen bir durumdur. Haber akışı çalışma alanına değil, kullanıcıya özeldir —
-akışlarınız oturum açtığınız her yere sizinle gelir. Yukarıdaki uyarıya bakın.
 
 ### Bir akış satırı açıklama yerine hata gösteriyor
 

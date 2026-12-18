@@ -2,19 +2,10 @@
 title: Deleger arbeid til agenter
 description: Gi en sak til en agent i en samtale, og la agenter delegere deloppgaver til hverandre innenfor dybde- og syklusbeskyttelsen.
 slug: nb-NO/handbok/slik-gjor-du/deleger-saker
-sourceHash: ad9e6a607552fea8b06f386ab610c48ac9abba6f
+sourceHash: df81a87edbd904bebb84a44bd8d2e4cf9e5ceb45
 ---
 
-Denne veiledningen handler om å få arbeid bort fra tallerkenen din og over til
-en agent, og om hva som skjer når agenter sender arbeid mellom seg.
-
-:::caution[Å tildele en sak til en agent sender den ikke ut]
-Det finnes ingen utsender for saker når mottakeren er en agent. Tildeling
-registrerer eierskap og ingenting mer — det opprettes ikke noe område, ingen
-status endres, ingen agent starter. Unntaket er en sak som er tildelt et
-**team**, som vekker teamlederen. Agentarbeid for en navngitt mottaker lever i
-samtaler, så det er der du starter det.
-:::
+Å tildele en sak til en agent registrerer eierskap, men starter ingenting. Agentarbeid foregår i samtaler, så det er der du starter det.
 
 ## Gi en sak til en agent
 
@@ -28,104 +19,31 @@ samtaler, så det er der du starter det.
 Agenten plukker opp arbeidet fra samtalen. Fremdriften strømmes inn i det
 området.
 
-## Hva agenten mottar
-
-- Meldingen din, inkludert sakreferansen du tagget.
-- Området den skal jobbe og rapportere i.
-- Et isolert worktree fra arbeidsområdets koblede repoer.
-- **Modusen** til området, som er det som styrer verktøyflaten til kjøringen.
-
-Modus er en egenskap ved området, ikke ved saken — en sak har ingen
-modus. Én agent kan derfor være i `chat` i ett område og `plan` i et
-annet. Velg den fra modusvelgeren i skrivefeltet (**Agent**, **Plan** eller
-**Orkestrer**); `review` settes av PR-gjennomgangsområder og kan ikke velges.
-Se [Moduser](/nb-NO/handbok/konsepter/moduser/).
-
-## Krev et strukturert resultat
-
-En utdatakontrakt deklareres på utsendingen, ikke på saken:
-`expected_output_schema` pluss `output_contract_mode` (streng som standard).
-Agenten oppfyller den ved å kalle `submit_output`, som validerer nyttelasten
-mot skjemaet og avviser en som ikke samsvarer.
-
-Både den godtatte utdataen og eventuelle avvisninger havner i **kjøreloggen
-til agenten**. Saken sin egen status røres ikke av dette — en mislykket
-kontrakt gjør ikke saken mislykket.
-
-## Overvåk fremdriften
-
-- **Området** — aktivitet fra agenter i sanntid, hovedvisningen.
-- **Saken** — statusen, slik den som flytter den, setter den.
-- **Observabilitet → Live** (`/workspaces/<workspace-id>/observability`) —
-  oversikten over aktive agenter.
-- **Observabilitet → Innsikt** — kjøreloggen, med kostnad og varighet.
-
-Det finnes ingen dashbordskjerm; en arbeidsområde-URL alene omdirigeres til
-innboksen.
+En sak tildelt et **team** er noe annet: den vekker teamlederen, som gir arbeidet til et medlem. Se [Bygg et team](/nb-NO/handbok/slik-gjor-du/bygg-agentteam/).
 
 ## La agenter delegere til hverandre
 
-En agent som støter på et delproblem, delegerer med MCP-verktøyet
-`delegate_task`. Det oppretter en underordnet sak tildelt en annen agent, og —
-når du oppgir `parent_ticket_id` — registrerer kjeden slik at beskyttelsene kan
-se den.
+En agent som støter på et delproblem, delegerer med verktøyet `delegate_task`. Det oppretter en underordnet sak tildelt en annen agent, under `parent_ticket_id` når arbeidet hører hjemme under en eksisterende sak. Når den underordnede saken fullføres, feiler eller avbrytes, vekkes den delegerende agenten i samtalen den delegerte fra.
 
-To strukturelle beskyttelser kjører alltid ved knutepunktet for saker, aldri
-etter promptinstruksjon:
-
-- **Dybdemaksimum** — en kjede som er dypere enn 3 hopp, avvises.
-- **Syklusdeteksjon** — et hopp tilbake til en agent som allerede er i kjeden,
-  avvises.
-
-Når du oppgir `from_agent_id`, kjører to beskyttelser til (produksjon leverer
-alltid resolverportene):
-
-- **Autonomitak** — delegatens effektive nivå i området må ikke overskride
-  delegatorens.
-- **Budsjettramme** — delegering belaster delegatorens gjenværende
-  hardstopp-budsjett og kan ikke lage mer. Ingen policy, eller en ubegrenset
-  policy, går gjennom.
-
-En avvisning er høylytt: verktøyet returnerer begrunnelsen fra beskyttelsen
-ordrett, slik at den delegerende agenten ser nøyaktig hvorfor. Feltet
-`delegatedByAgentId` registrerer hvem som delegerte, og danner et
-delegeringstre.
-
-:::caution[`delegate_ticket` hopper over hver beskyttelse]
-Det eldre verktøyet `delegate_ticket` er fortsatt registrert og kaller
-`createTicket` direkte — ingen dybdemaksimum, ingen syklussjekk, ingen
-autonomitak, ingen budsjettramme. Foretrekk `delegate_task`.
-:::
-
-Dette dybdemaksimumet på 3 for delegering er en annen grense enn grensen på 2
-for subagentnesting i det innebygde harnesset — den ene begrenser saker mellom
-agenter, den andre begrenser subagenter inne i én enkelt kjøring.
+Serveren avviser en delegering som går dypere enn 3 agenter, sløyfer tilbake til en agent som allerede er i kjeden, gir delegaten mer autonomi enn den delegerende agenten, eller overskrider den delegerendes budsjett. Den delegerende agenten ser årsaken. Se [Delegering med vern](/nb-NO/handbok/konsepter/saker/#beskyttet-delegering).
 
 ## Sett flere agenter på én sak
 
-Legg dem til som **samarbeidspartnere** på saken (roller: tildelt,
-samarbeidspartner, reviewer). Det er en oversikt — en registrering av hvem som
-er involvert — og gir ingenting i seg selv.
+Legg dem til som **samarbeidspartnere** på saken. Det er en oversikt over hvem som er involvert, og gir ingenting i seg selv.
 
 For å faktisk sette agenter i den samme samtalen, legger du dem til som
 deltakere fra områdeoverskriften. De kan da @-nevne hverandre der. Se
 [Bruk områder](/nb-NO/handbok/slik-gjor-du/omrader/).
 
-## Automatisk oppretting av saker
+## Del arbeid i undersaker automatisk
 
-Ingen node i pipeline-paletten oppretter saker, så en pipeline kan ikke spre
-arbeid ut som tildelte saker.
-
-Veien som faktisk finnes, er orkestrering: å godkjenne et forslag oppretter et
-prosjekt og et team, kompilerer DAG-en av undersaker i forslaget til en
-**pipeline-mal** (ett `promptAgent`-steg per undersak, ikke én `Ticket`-rad
-hver) og starter den kjøringen. Se
-[Kjør en orkestrering](/nb-NO/handbok/slik-gjor-du/kjor-orkestrering/).
+Å godkjenne et orkestreringsforslag oppretter et prosjekt og et team, og kjører forslagets undersaker som en pipeline. Se [Kjør en orkestrering](/nb-NO/handbok/slik-gjor-du/kjor-orkestrering/).
 
 ## Relaterte guider
 
 - [Opprett og administrer saker](/nb-NO/handbok/slik-gjor-du/administrer-saker/)
 - [Chat med en agent](/nb-NO/handbok/slik-gjor-du/chat-med-agent/)
+- [Agenter som samarbeider](/nb-NO/handbok/slik-gjor-du/agenter-samarbeider/)
 - [Kjør en orkestrering](/nb-NO/handbok/slik-gjor-du/kjor-orkestrering/)
 - [Organiser arbeid med prosjekter](/nb-NO/handbok/slik-gjor-du/prosjekter/)
 - [Livssyklus for saker](/nb-NO/handbok/referanse/livssyklus-for-saker/)
@@ -134,4 +52,3 @@ hver) og starter den kjøringen. Se
 
 - [Saker og delegering](/nb-NO/handbok/konsepter/saker/)
 - [Livssyklus for agentutsending](/nb-NO/handbok/konsepter/livssyklus-agentutsending/)
-- [Moduser](/nb-NO/handbok/konsepter/moduser/)

@@ -2,15 +2,15 @@
 title: Configuration des agents
 description: Tous les champs de l’entité agent et les énumérations qu’elle utilise.
 slug: fr-CA/manuel/reference/configuration-des-agents
-sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
+sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
 ---
 
-Cette référence énumère tous les champs de l’entité agent, ainsi que les énumérations et les indicateurs qu’elle utilise. Pour un guide pas à pas de la création ou de la modification d’un agent dans l’application, consultez [Créer et configurer un agent](/fr-CA/manuel/guides/creer-agent/).
+Pour un guide pas à pas de la création ou de la modification d’un agent dans l’application, consultez [Créer et configurer un agent](/fr-CA/manuel/guides/creer-agent/).
 
 ## Champs de l’entité agent
 
 | Champ                   | Type                   | Obligatoire | Description                                                                                                                                                                                         |
-| ----------------------- | ---------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                    | `String`               | Oui         | Identifiant unique de l’agent                                                                                                                                                                       |
 | `name`                  | `String`               | Oui         | Identifiant court pour les @mentions                                                                                                                                                                |
 | `title`                 | `String`               | Oui         | Titre de poste lisible par un humain                                                                                                                                                                |
@@ -19,68 +19,85 @@ Cette référence énumère tous les champs de l’entité agent, ainsi que les 
 | `reportsTo`             | `String?`              | Non         | Identifiant de l’agent parent                                                                                                                                                                       |
 | `skills`                | `AgentSkills`          | Oui         | Ensemble d’identifiants de skills                                                                                                                                                                   |
 | `persona`               | `String?`              | Non         | Instructions comportementales en texte libre                                                                                                                                                        |
-| `systemPrompt`          | `String?`              | Non         | Remplacement du prompt système par défaut                                                                                                                                                           |
-| `adapterId`             | `String?`              | Non         | Identifiant de l’adaptateur d’inférence                                                                                                                                                             |
+| `systemPrompt`          | `String?`              | Non      | Instructions supplémentaires, ajoutées à l’invite assemblée dans une section « Instructions de l’agent ». Ne remplace pas le reste de l’invite                                                       |
+| `adapterId`             | `String?`              | Non      | Identifiant de l’adaptateur d’inférence : `cc-harness` (Control Center, built-in) ou `claude-code`. Une valeur null s’exécute sur `cc-harness`                                                    |
 | `modelId`               | `String?`              | Non         | Identifiant du modèle au sein de l’adaptateur                                                                                                                                                       |
-| `strictMode`            | `bool`                 | Non         | Valeur par défaut : `false`. Écrit dans la ligne et dans le fichier `AGENTS.md` de l’agent                                                                                                          |
+| `strictMode`            | `bool`                 | Non      | Valeur par défaut : `false`. Affiché sous le nom **Vérification stricte d'identité**. Écrit dans la ligne et dans le fichier `AGENTS.md` de l’agent ; rien ne le lit à l’exécution                |
 | `effort`                | `String?`              | Non         | Identifiant du niveau de raisonnement (p. ex. `'low'`, `'xhigh'`), tiré des `thinkingLevels` du modèle sélectionné                                                                                  |
-| `contextSize`           | `int?`                 | Non         | Taille maximale de la fenêtre de contexte                                                                                                                                                           |
+| `contextSize`           | `int?`                 | Non      | Taille maximale de la fenêtre de contexte, en jetons. Le harnais intégré plafonne sa fenêtre ici ; pour Claude Code, l’identifiant du modèle détermine la fenêtre, et c’est la valeur à laquelle se compare le compteur de contexte |
 | `role`                  | `AgentRole?`           | Non         | Rôle de l’agent                                                                                                                                                                                     |
 | `monthlyBudgetMicros`    | `int`                  | Non         | Plafond de dépenses mensuelles en micro-dollars (valeur par défaut : `0`, illimité)                                                                                                                         |
-| `silenceTimeoutMinutes` | `int?`                 | Non         | Remplacement du délai d’inactivité en minutes; doit être nul ou compris entre 1 et 240 (vérifié par le constructeur)                                                                               |
+| `silenceTimeoutMinutes` | `int?`                 | Non      | Remplacement du délai d’inactivité, en minutes ; doit être null ou compris entre 1 et 240                                                                                                           |
 | `maxConcurrentTasks`    | `int`                  | Non         | Valeur par défaut : `1`. Chiffre de capacité que rapporte le modèle de présence (les décomptes d’exécutions en cours et en attente y sont comparés)                                                 |
 | `visibility`            | `AgentVisibility`      | Non         | Valeur par défaut : `workspace`                                                                                                                                                                     |
-| `lifecycleStatus`       | `AgentLifecycleStatus` | Non         | Statut de gouvernance (valeur par défaut : `active`). Écrit par l’arrêt ferme du budget et affiché dans l’organigramme et la liste de présence. Le lancement accepte tout de même du travail provenant d’un agent `paused` |
+| `lifecycleStatus`       | `AgentLifecycleStatus` | Non      | Statut de gouvernance (par défaut `active`). Écrit par l’arrêt ferme du budget et affiché dans l’organigramme et la liste de présence                                                               |
 | `budgetPolicyId`        | `String?`              | Non         | Identifiant de la politique budgétaire partagée; lorsque la valeur est nulle, `monthlyBudgetMicros` s’applique directement                                                                            |
 | `createdAt`             | `DateTime`             | Oui         | Horodatage de création                                                                                                                                                                              |
 
-`name` et `title` doivent tous deux être non vides (vérifié par le constructeur). La
-valeur par défaut `0` de `monthlyBudgetMicros` signifie illimité. Définissez un plafond avec `agents.upsert`.
+`name` et `title` doivent tous deux être non vides. Le formulaire d’agent ne comporte aucun champ pour `monthlyBudgetMicros`, `budgetPolicyId`, `role`, `visibility` ou `maxConcurrentTasks`.
 
 ## Énumération AgentRole
 
 | Rôle       | Libellé  | Description                                              |
-| ---------- | -------- | -------------------------------------------------------- |
-| `ceo`      | CEO      | Coordination et délégation                               |
-| `coder`    | Coder    | Implémentation de code                                   |
-| `reviewer` | Reviewer | Révision et analyse de PR                                |
+| ---------- | -------- | ------------------------------------ |
+| `ceo`      | CEO      | Orientation stratégique et gouvernance   |
+| `coder`    | Coder    | Rédaction et révision de code           |
+| `reviewer` | Reviewer | Révision de PR et de code                   |
 | `qa`       | QA       | Tests et assurance de la qualité                         |
-| `designer` | Designer | Implémentation d’interface et d’expérience utilisateur   |
-| `security` | Security | Révision et audit de sécurité                            |
+| `designer` | Designer | Conception UX/UI                         |
+| `security` | Security | Évaluation des vulnérabilités             |
 | `devops`   | DevOps   | Infrastructure et déploiement                            |
-| `pm`       | PM       | Gestion de produit                                       |
-| `general`  | General  | Polyvalent et flexible                                   |
+| `pm`       | PM       | Exigences et priorisation      |
+| `general`  | General  | Usage général, sans spécialité        |
 
 ## Énumération AgentVisibility
 
-| Valeur      | Description                                                                |
-| ----------- | -------------------------------------------------------------------------- |
+| Valeur     | Description                                                                                        |
+| ----------- | ------------------------------------------------------- |
 | `workspace` | Valeur par défaut; les valeurs stockées inconnues ou nulles s’y résolvent  |
 | `private`   | Privé, pour l’utilisateur qui l’a créé                                     |
 
 ## Énumération AgentLifecycleStatus
 
 | Valeur     | Description                                                                                        |
-| ---------- | -------------------------------------------------------------------------------------------------- |
-| `active`   | Valeur par défaut. `isDispatchable` est vrai uniquement pour cette valeur                          |
-| `paused`   | Défini par l’arrêt ferme du budget. Affiché dans la liste de présence; le lancement accepte tout de même du travail |
-| `archived` | Retiré et masqué des listes de présence actives                                                    |
+| ---------- | ------------------------------------------------------------------------------------- |
+| `active`   | Valeur par défaut. Le seul statut pour lequel les réveils sont remis                                  |
+| `paused`   | Défini par l’arrêt ferme du budget. Les messages que vous envoyez sont toujours transmis; les réveils attendent, pendant 7 jours au plus |
+| `archived` | Retiré et masqué des listes de présence actives. Ses réveils sont ignorés                          |
 
 ## Autorisations
 
-Un agent ne porte aucun indicateur d’autorisation. Pousser, ouvrir et publier des pull requests, écrire dans un outil de suivi et la sortie réseau sont des classes d’action (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`) que les [garde-fous](/fr-CA/manuel/concepts/garde-fous/) résolvent à la portée de l’espace de travail, de l’agent ou de l’espace. Le jeton GitHub d’une exécution est toujours limité à la lecture ; les push passent par la passerelle d’exécution d’agent, qui interroge la règle `gitPush` avant de les transmettre.
+Un agent ne porte aucun indicateur d’autorisation. Pousser, ouvrir et publier des pull requests, écrire dans un outil de suivi et la sortie réseau sont des classes d’action (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`) que les [garde-fous](/fr-CA/manuel/concepts/garde-fous/) résolvent à la portée de l’espace de travail, de l’agent ou de l’espace.
 
 ## AgentSkills
 
-Un ensemble immuable et insensible à la casse d’identifiants de skills. Au lancement, ces slugs sont synchronisés sous forme de liens de skills dans le dossier propre à l’agent; le harnais charge ensuite automatiquement le frontmatter des skills liés dans le prompt.
+Un ensemble immuable d’identifiants de compétences, insensible à la casse.
 
 ```
 {'flutter', 'dart', 'rest-api'}
 ```
 
+## Paramètres du harnais
+
+Sur le harnais intégré, un fichier `.agents/harness.json` règle l’exécution. Il est lu d’abord dans le répertoire de travail de l’exécution, puis dans le dossier propre à l’agent (`agents/<slug>/`); le premier fichier trouvé l’emporte, et un fichier qui ne peut pas être analysé donne les valeurs par défaut. Toutes les clés sont facultatives.
+
+| Clé | Valeurs | Effet |
+| --- | --- | --- |
+| `streamRules` | Liste de `{pattern, reminder}` | Lorsque la sortie diffusée du modèle correspond à l’expression régulière `pattern`, le tour est abandonné et relancé avec `reminder` ajouté comme message système. Chaque règle ne se déclenche qu’une fois par exécution |
+| `advisor.enabled` | `true` / `false` (par défaut) | Active un second modèle qui examine la progression de l’exécution |
+| `advisor.model` | Identifiant de modèle | Le modèle du conseiller, parmi ceux que sert le fournisseur de l’exécution. Par défaut, le modèle de l’exécution |
+| `advisor.everyTurns` | Nombre entier, au moins 1 (par défaut `3`) | Fréquence, en tours qui appellent des outils, à laquelle le conseiller est sollicité |
+| `advisor.instructions` | Texte | Ajouté aux instructions du conseiller |
+| `compaction.policy` | `current` (par défaut), `masking`, `hybrid` | `masking` remplace les anciens résultats d’outils par un descripteur que l’agent peut relire, et ne résume que lorsque cela ne suffit pas; `hybrid` masque et résume |
+| `compaction.snapshots` | `true` / `false` (par défaut) | Replie l’ancien historique en images plutôt qu’en résumé lorsque le modèle lit les images |
+| `toolExecution.maxParallel` | Nombre entier (par défaut `4`) | Nombre maximal d’appels d’outils exécutés simultanément |
+| `toolExecution.overlapReadOnly` | `true` / `false` (par défaut) | Lance les appels d’outils en lecture seule pendant que le modèle diffuse encore sa réponse |
+
+Un bloc `hooks` dans ce fichier est ignoré; les crochets ne sont lus que dans le dossier de crochets du serveur (ci-dessous).
+
 ## Crochets de shell
 
-Les crochets de shell permettent au propriétaire du serveur d’exécuter ses propres scripts autour d’une exécution d’agent : une fois au démarrage de la session, avant chaque appel d’outil, après chaque appel d’outil, lorsque l’agent s’apprêterait à terminer son tour, et avant une compaction. Un crochet est du code arbitraire; les crochets relèvent donc de la configuration de l’hôte. Seul le propriétaire du serveur les configure, à la main, sur la machine du serveur. Il n’existe aucun réglage dans l’application ni aucune opération qui les écrit.
+Les crochets de shell permettent au propriétaire du serveur d’exécuter ses propres scripts autour d’une exécution d’agent : une fois au démarrage de la session, avant chaque appel d’outil, après chaque appel d’outil, lorsque l’agent s’apprêterait à terminer son tour, et avant une compaction. Seul le propriétaire du serveur les configure, à la main, sur la machine du serveur. Il n’existe aucun réglage dans l’application ni aucune opération qui les écrit.
 
 Pour un agent, les crochets se trouvent dans son propre dossier, sous le répertoire de données du serveur :
 
@@ -88,12 +105,12 @@ Pour un agent, les crochets se trouvent dans son propre dossier, sous le répert
 <data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
 ```
 
-`<agent slug>` est le nom du dossier de l’agent dans l’espace de travail (`agents/<slug>/`). Ce dossier se trouve hors du stockage de chaque espace de travail, et chaque bac à sable masque le répertoire de données, de sorte qu’aucun membre, aucune exécution et aucun terminal ne peut l’écrire.
+`<agent slug>` est le nom du dossier de l’agent dans l’espace de travail (`agents/<slug>/`).
 
 `hooks.json` associe l’une de cinq clés à un script, par un chemin relatif au dossier des crochets :
 
 | Clé            | Moment d’exécution          | Signification du code de sortie                                |
-| -------------- | --------------------------- | -------------------------------------------------------------- |
+| -------------- | ------------------------- | -------------------------------------------------------------- |
 | `sessionStart` | Une fois, au démarrage de l’exécution | Rien; le crochet ne fait qu’observer                 |
 | `preTool`      | Avant chaque appel d’outil  | `0` autorise l’appel; toute autre valeur le refuse             |
 | `postTool`     | Après chaque appel d’outil  | Rien; le crochet ne fait qu’observer                           |
@@ -105,7 +122,6 @@ Pour un agent, les crochets se trouvent dans son propre dossier, sous le répert
 - Chaque crochet dispose de 30 secondes. La sortie de `sessionStart`, `preTool` et `postTool` est lue puis ignorée.
 - `preTool` échoue en mode fermé. Un code de sortie non nul, un dépassement de délai ou un script qui ne peut pas démarrer refuse l’appel d’outil.
 - Un chemin absolu, absent, ou qui sort du dossier des crochets (liens résolus) est refusé, et le journal de l’exécution indique quel crochet a été refusé et pourquoi. Un crochet `preTool` refusé ou illisible refuse chaque appel d’outil tant qu’il n’est pas corrigé.
-- Un bloc `hooks` dans `.agents/harness.json`, qu’il se trouve dans un dépôt ou dans le dossier propre à l’agent, est ignoré. Un dépôt appartient souvent à quelqu’un d’autre, et le dossier de l’agent peut être écrit par les membres et par les exécutions. Le journal de l’exécution indique que le bloc a été ignoré et d’où les crochets sont lus à la place.
 
 ### Les crochets stop et preCompact
 
@@ -118,10 +134,10 @@ Les crochets de shell s’appliquent au harnais intégré. Avec Claude Code, les
 
 ## AgentLiveState (dérivé)
 
-Non stocké. Sept valeurs. L’ordre de déclaration est l’ordre de priorité (`sortPriority`, figé par un test), soit l’ordre selon lequel la liste de présence trie :
+Non stocké. Sept valeurs, dans l’ordre de tri de la liste de présence :
 
 | État        | `sortPriority` | Condition                                                                                                          |
-| ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------ |
+| ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `running`   | 0              | Un journal d’exécution a le statut `running`                                                                       |
 | `blocked`   | 1              | La vitalité de la dernière exécution est `blocked`, `stalled` ou `looping`                                         |
 | `failed`    | 2              | Le statut de la dernière exécution est `error`, ou sa vitalité est `failed` ou `dead`                              |
@@ -130,7 +146,7 @@ Non stocké. Sept valeurs. L’ordre de déclaration est l’ordre de priorité 
 | `idle`      | 5              | L’agent a déjà été exécuté et n’a rien en cours                                                                    |
 | `neverRun`  | 6              | Aucun journal d’exécution n’existe                                                                                 |
 
-`queued` et `succeeded` sont **propres à une exécution**. `deriveAgentLiveState`, qui calcule l’état de présence d’un agent, ne produit jamais l’un ou l’autre — il renvoie `neverRun`, `running`, `failed`, `blocked` ou `idle`.
+`queued` et `succeeded` sont **propres à une exécution**, affichés dans l’arbre d’exécutions d’une conversation. L’état de présence d’un agent est toujours `neverRun`, `running`, `failed`, `blocked` ou `idle`.
 
 ## Voir aussi
 

@@ -30,12 +30,12 @@ enum SettingsSlot {
   /// 50 chat.
   userAccounts,
 
-  /// Settings → You → General, under its Newsfeed heading: the reader's feeds
-  /// and how articles open. Every card is the `newsfeed` feature's.
+  /// Settings → You → Newsfeed: the reader's feeds and how articles open.
+  /// Every card is the `newsfeed` feature's.
   userNewsfeed,
 
-  /// Settings → You → General, under its Links heading: where links from
-  /// outside Control Center open. Every card is the `repos` feature's.
+  /// Settings → You → Desktop app, after the page's own cards: where links
+  /// from outside Control Center open. Every card is the `repos` feature's.
   userLinks,
 
   /// Settings → Workspace → Integrations: what this workspace decides about

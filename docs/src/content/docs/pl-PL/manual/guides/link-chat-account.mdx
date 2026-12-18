@@ -2,22 +2,12 @@
 title: Połącz swoje konto Slack
 description: Potwierdź, że tożsamość w Slacku należy do Ciebie, aby agenci działali na Twoich wiadomościach, a Twoja praca była przypisywana Tobie.
 slug: pl-PL/podrecznik/poradniki/laczenie-konta-czatu
-sourceHash: 792c9160ac1358a3166fae162976811f6f9925b1
+sourceHash: 3256ec4563d9fcbfc9c777b00c157188d614a6cf
 ---
 
-Ten poradnik pokazuje, jak połączyć tożsamość czatu z użytkownikiem Control Center i jak ją odłączyć.
-
-Każdy członek robi to raz na dostawcę czatu. Jest to odrębne od połączenia aplikacji: połączenie aplikacji czyni bota osiągalnym dla całego obszaru roboczego, a połączenie konta czyni rozpoznawalnym w nim _Ciebie_.
-
-## Dlaczego połączenie jest wymagane
-
-Most odmawia działania w imieniu konta czatu, którego nie potrafi rozwiązać do członka obszaru roboczego. To celowe — bez połączenia każda wiadomość ze Slacka musiałaby być przypisywana temu, kto zainstalował aplikację, a dziennik audytu, limity szybkości na Principal i autorzy zgłoszeń wskazywałyby niewłaściwą osobę.
-
-Niepołączony członek, który wspomni bota, otrzymuje w tym wątku Slacka odpowiedź wyjaśniającą, jak połączyć konto. Żadna praca nie zostaje zlecona.
+Każdy członek robi to raz na dostawcę czatu, w każdym obszarze roboczym. Dopóki Twoje konto Slack nie jest połączone, bot nie działa na Twoich wiadomościach; zamiast tego podpowiada, jak się połączyć. Zobacz [Mostki czatu](/pl-PL/podrecznik/koncepcje/mosty-czatu/), aby dowiedzieć się dlaczego.
 
 ## Połącz za pomocą kodu
-
-Łączenie wymaga obu stron: wysłanie kodu ze Slacka dowodzi konta Slack, a potwierdzenie go w Control Center dowodzi, że to konto jest Twoje.
 
 1. Przejdź do **Ustawienia → Ty → Profil** i znajdź kartę **Połączone konta czatu**
 2. W bloku Slack kliknij **Połącz moje konto Slack**. Okno dialogowe pokazuje jednorazowy kod, na przykład:
@@ -33,53 +23,31 @@ K7M2QP
 
 Zamknięcie okna dialogowego nie powoduje utraty zgłoszenia. Kod, który dotrze później, czeka w wierszu **Połącz moje konto Slack** na tej karcie, z tymi samymi przyciskami **Potwierdź** i **Odrzuć**.
 
-Po co krok potwierdzenia: kod podejrzany przez ramię i wysłany z cudzego konta Slack sprawiłby inaczej, że to konto działałoby jako Ty. Potwierdzić możesz tylko Ty i tylko dokładnie ten profil, który wysłał kod.
-
 Kod:
 
 - Jest jednorazowy i wygasa **15 minut** po wygenerowaniu
-- Jest zawsze generowany dla _Ciebie_, nigdy dla współpracownika
-- Działa tylko w wiadomości prywatnej do bota. Na kanale jest zwykłą wiadomością
+- Działa tylko w wiadomości prywatnej do bota
 - Może go zgłosić tylko pełny członek obszaru roboczego Slack, w którym zainstalowano bota, a nie gość ani ktoś z innej organizacji
-- Zastępuje każdy kod, który już posiadasz, więc ponowne naciśnięcie przycisku unieważnia poprzedni
-- Przechowywany wyłącznie w pamięci, więc restart serwera unieważnia oczekujące kody — naciśnij przycisk ponownie
-
-Kod nieznany, wygasły, odrzucony lub wygenerowany dla innego obszaru roboczego kończy się nieodróżnialnie tak samo: „Ten kod jest nieprawidłowy (lub wygasł).”
+- Zastępuje wszelki kod, który już masz
+- Przestaje działać po restarcie serwera; naciśnij przycisk ponownie
 
 ## Automatyczne łączenie po adresie e-mail
 
 Jeśli Twój profil Slacka zawiera potwierdzony adres e-mail zgodny ze zweryfikowanym adresem e-mail użytkownika Control Center, który **jest już członkiem tego obszaru roboczego**, most połączy Cię przy pierwszej rozmowie z nim. Kod nie jest potrzebny.
 
-Po stronie Control Center adres uznaje się za zweryfikowany, gdy ustawiło go logowanie jednokrotne (SSO) lub SCIM albo gdy właściciel serwera potwierdził go w **Ustawienia → Serwer → Osoby**. Adres, który wpisałeś w swoim profilu, nie jest zweryfikowany, więc nic nie łączy, dopóki właściciel go nie potwierdzi; do tego czasu użyj przepływu z kodem.
-
-Liczą się obie połowy: dopasowanie adresu e-mail dowodzi tożsamości, ale dostęp daje wyłącznie członkostwo, więc obcy, którego adres przypadkiem istnieje na serwerze, nie zostaje z niczym połączony. Lista pokazuje, jak powstało każde połączenie („dopasowano po e-mailu” albo „połączono kodem”).
-
-Automatyczne łączenie wymaga zakresu `users:read.email`. Bez niego Slack nie ujawni adresu i jedyną drogą pozostaje ścieżka z kodem.
+Po stronie Control Center adres uznaje się za zweryfikowany, gdy ustawiło go logowanie jednokrotne (SSO) lub SCIM albo gdy właściciel serwera potwierdził go w **Ustawienia → Serwer → Osoby**. Adres, który wpisałeś w swoim profilu, nie łączy niczego, dopóki właściciel go nie potwierdzi; do tego czasu użyj kodu.
 
 ## Zobacz, kto jest połączony
 
-Lista należy do administracji obszaru roboczego, więc znajduje się na karcie administracyjnej:
-**Ustawienia → Obszar roboczy → Integracje → Mostki czatu → Połączone konta**.
-Wymienia każdego połączonego członka obszaru roboczego wraz z kontem Slack, do
-którego jest przypisany, oraz sposobem, w jaki powstało połączenie.
+Twój własny stan widać w **Ustawienia → Ty → Profil**: wiersz **Połącz moje konto Slack** po połączeniu brzmi „Połączono z _twoj-slack-id_”.
 
-Twój własny stan widać w **Ustawienia → Ty → Profil**: wiersz **Połącz moje konto Slack** po
-połączeniu brzmi „Połączono z _twoj-slack-id_”, a gdy konto nie jest połączone,
-informuje, że należy je połączyć.
-
-Lista i zgłoszenie to subskrypcje na żywo, bo zmiana zachodzi po drugiej stronie:
-kod wysyłasz w Slacku, więc żadne żądanie z aplikacji nie może przynieść
-odpowiedzi z powrotem.
+Pełna lista znajduje się w **Ustawienia → Obszar roboczy → Integracje → Mostki czatu → Połączone konta**, z kontem Slack, do którego przypisany jest każdy członek, oraz tym, czy powiązanie nastąpiło „dopasowane po adresie e-mail” czy „połączone kodem”.
 
 ## Odłącz
 
-Kliknij **Odłącz** w wierszu na liście obszaru roboczego.
+Kliknij **Odłącz** w swoim wierszu na liście członków obszaru roboczego. Każdy może odłączyć siebie; tylko administrator może odłączyć innego członka.
 
-- Każdy może odłączyć własne konto
-- Tylko administrator może odłączyć konto innego członka
-- Odłączenie unieważnia też każdy oczekujący kod połączenia tego członka
-
-Po odłączeniu to konto Slacka nie może już kierować agentami, dopóki nie zostanie ponownie połączone. Istniejące przestrzenie, transkrypcje i zgłoszenia zachowują pierwotne przypisanie — odłączenie nie wycofuje wcześniejszej pracy.
+Po odłączeniu to konto Slack nie może już kierować agentami, dopóki nie zostanie ponownie połączone. Istniejące przestrzenie, transkrypcje i zgłoszenia zachowują pierwotne przypisanie.
 
 ## Rozwiązywanie problemów
 

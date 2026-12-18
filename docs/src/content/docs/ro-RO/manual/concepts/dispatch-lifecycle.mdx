@@ -2,153 +2,55 @@
 title: Ciclul de viață al trimiterii agenților
 description: Ce se întâmplă între sosirea unui mesaj și închiderea unui jurnal de rulare — asamblarea promptului, worktree-urile, identitatea, ce limitează o rulare și cum este înregistrat cu onestitate rezultatul ei.
 slug: ro-RO/manual/concepte/ciclul-de-viata-al-trimiterii
-sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
+sourceHash: 39173002a1890cc2063bac8f2dbc258a6eaab2a3
 ---
 
 ## Ce este o trimitere
 
 O trimitere este o rulare a unui agent, într-o conversație, pe un adaptor. Tot ce ține de ea se întâmplă pe `cc_server`: clientul trimite un mesaj și apoi urmărește cum vin evenimentele înapoi. Nu există nicio cale de trimitere în vreun client.
 
-Fiecare rulare poartă un **context de trezire** care spune _de ce_ este trezit agentul. O rulare pe care o pornești trimițând un mesaj este `userMessage`; fiecare rulare pornită de server din proprie inițiativă începe ca o **trezire** durabilă în coada spațiului de lucru și poartă motivul trezirii (vezi [Programe și treziri](/ro-RO/manual/ghiduri-practice/programe-si-treziri/)):
-
-| Motiv de trezire | Declanșator                                                  |
-| -------------------- | ------- |
-| `userMessage`    | Cineva a trimis un mesaj într-un spațiu                         |
-| `assignment`     | Un tichet a fost atribuit agentului                          |
-| `pipelineStep`   | Un pas de pipeline l-a trimis                                |
-| `childCompleted` | Un tichet delegat sau copil s-a terminat, sau s-a încheiat rularea unui membru al echipei |
-| `schedule` | Un program sau o buclă a pornit |
-| `watch` | Ceva ce ascultă o urmărire s-a întâmplat (verificările unui pull request, o revizuire, un mediu, un tichet, o rulare de pipeline) |
-| `goalContinuation` | Următorul segment al unui obiectiv |
-| `goalVerification` | Verificările sau revizuirea unui obiectiv au constatat că nu este încă terminat |
-| `goalReview` | Revizuirea doar în citire a afirmației unui obiectiv că este terminat |
-| `peerMessage` | Un alt agent i-a trimis un mesaj sau o întrebare, sau a fost menționat cu @, sau este verificatorul spațiului |
-| `peerReply`      | Răspunsul la o întrebare pe care a adresat-o unui alt agent  |
-| `limitReset` | Limita de utilizare a providerului la care s-a oprit s-a resetat |
-| `improvementReview` | Revizuirea după un obiectiv verificat, sau `/refine` |
-| `recovery` | Munca întreruptă de o repornire a serverului sau de un eșec |
-
-O trezire este livrată într-o rulare activă a agentului din acea conversație când rularea primește input și acționează pentru aceeași persoană; altfel, așteaptă ca rularea respectivă să se încheie și pornește una proprie. Comenzile slash sunt citite doar dintr-un mesaj scris de o persoană; în orice altă rulare același text este un mesaj obișnuit.
-
-Contextul de trezire poartă identificatorii care însoțesc motivul — tichet, spațiu, mesaj, rulare de pipeline — iar aceștia sunt injectați în mediul și în promptul agentului.
+Fiecare rulare poartă un **context de trezire** care spune _de ce_ este trezit agentul.
 
 ## Asamblarea promptului
 
-Promptul este construit pe straturi, fiecare fiind o secțiune etichetată:
+Promptul este construit în straturi etichetate: identitatea și spațiul de lucru ale agentului, catalogul de instrumente, promptul său de sistem, persona, briefingul echipei și abilitățile, contractul pentru modul curent, de ce s-a trezit și cine l-a menționat, memoria recuperată și istoricul recent al propriei conversații (niciodată al unei alte conversații din același spațiu).
 
-- **Identitate** — id-ul, numele și id-ul spațiului de lucru ale agentului, cu instrucțiunea explicită de a transmite acele UUID-uri exacte instrumentelor limitate la spațiul de lucru. Spațiul de lucru este intrinsec agentului, așa că este mereu prezent.
-- **Catalogul de instrumente și protocoalele de resurse**, apoi **structura spațiului de lucru**.
-- **Suprascrierea promptului de sistem**, dacă agentul are una, apoi **persona** (parametrizată după rol) și **prezentarea echipei**.
-- **Skill-urile** — numele atașate agentului.
-- **Contractul de execuție și procedura** pentru modul curent.
-- **Contextul de trezire** și **contextul de mențiune**: cine a convocat agentul și lista celor din jurul lui.
-- **Blocul de mod** — generat din profilul de capabilități al modului _și din lista lui de instrumente materializate_, așa că un prompt nu poate numi niciodată un instrument pe care rularea nu îl are de fapt.
-- **Contextul de memorie** — fapte recuperate pentru sarcină.
-- **Contextul conversației** — istoricul recent al conversației căreia îi aparține rularea, niciodată al altei conversații din același spațiu, plafonat la o fereastră verbatim de 50.000 de caractere, indiferent de dimensiunea contextului configurată pentru agent. Istoricul mai vechi nu este eliminat: agentul îl recuperează la cerere cu `get_messages`, iar mesajele mai vechi relevante semantic ies în continuare la suprafață.
-
-:::note[Comenzile slash sunt analizate din textul brut al utilizatorului]
-Promptul pe straturi începe cu un bloc de context, deci nu începe cu un slash. Comenzile sunt analizate verbatim din mesajul utilizatorului și apoi eliminate din coada promptului pe straturi, ca fiecare strat de context să supraviețuiască.
-:::
-
-Comenzile sunt împărțite în două locuri. `/todo` și `/compact` sunt interceptate în composer și, în mod deliberat, nu sunt niciodată salvate ca mesaje și nici trimise agentului — salvarea `/compact` ar împinge tăietura de compactare înapoi cu un tur și ar polua transcrierea. `/plan` este gestionată în ambele: composerul comută modul conversației, ceea ce face ca suprafața de instrumente, presetarea de guardrail-uri și promptul să fie de acord pentru acest tur și pentru fiecare tur de după el. `/goal`, `/loop` și `/skill:<name>` sunt gestionate în interiorul rulării înseși și doar pe harnessul încorporat — `/goal` și `/loop` pornesc muncă autonomă cu un buget de cost, iar un nume prefixat cu `skill:` este căutat ca skill al cărui corp din `SKILL.md` devine directiva turului. Spațiul de nume ține cele două vocabularuri separate: un skill este atins doar ca `/skill:<name>`, așa că o comandă încorporată nu umbrește niciodată un skill numit `plan` sau `compact`. Un nume nerecunoscut pur și simplu trece mai departe ca text simplu.
+Fereastra de conversație este limitată la 50.000 de caractere, oricare ar fi dimensiunea contextului agentului. Ca să vezi fiecare strat al unei ferestre de context active și ce costă, scrie `/context` în conversație.
 
 ## Provisionarea worktree-ului
 
-Înainte ca ceva să ruleze, conversația primește propria rădăcină de lucru, cu un worktree izolat copy-on-write pentru fiecare repo dedesubt. Implicit, aceasta înseamnă fiecare repo legat de spațiul de lucru; un spațiu PR — sau un spațiu creat cu o selecție explicită — provisionează doar repo-urile din lista permisă, iar o conversație de revizuire PR fixează singurul ei repo pe head ref-ul pull request-ului, în timp ce celelalte rămân pe ramura lor implicită. Checkout-ul sursă nu este niciodată modificat, iar întregul director al conversației este recuperat când spațiul este șters.
-
-Copy-on-write este **singura** implementare oriunde `rift` este livrat, susținută de binarul nativ inclus. Un sistem de fișiere care nu poate face reflink — sau un director de date aflat pe alt volum decât repo-ul — face ca provisionarea să eșueze, în loc să revină la altă variantă. `git worktree` este backendul pe Windows, unde nu există niciun backend copy-on-write de construit, și nu este o degradare silențioasă pe alte gazde. Un `rift` lipsă pe o platformă care îl livrează înseamnă o instalare defectă — serverul refuză să pornească în loc să revină silențios, pentru că o revenire silențioasă ascunde defectul în spatele unei căi mai lente pentru totdeauna.
+Înainte ca ceva să ruleze, spațiul primește câte o copie de lucru izolată, copiere la scriere, pentru fiecare depozit pe care îl acoperă, iar fiecare rulare a agentului lucrează în propriul director, cu depozitele spațiului legate în el. Conversațiile unui spațiu împart aceleași copii de lucru. Checkout-ul sursă nu este atins niciodată, iar copiile de lucru sunt recuperate când spațiul este șters.
 
 ## Identitate și date de autentificare
 
-Două identități sunt rezolvate pentru fiecare rulare, înainte de lansarea oricărui proces.
-
-**Paternitatea Git.** Cine a pornit lucrarea decide ale cui sunt commiturile, atât în `GIT_AUTHOR_*`, cât și în `GIT_COMMITTER_*`. O rulare cerută de o persoană face commit ca acea persoană, folosind doar o adresă pe care forge-ul ei a verificat-o: adresa ei GitHub noreply, din autentificarea ei pe GitHub, sau, pe GitLab și Bitbucket, adresa de e-mail pe care o raportează autentificarea ei acolo. Un profil setat de utilizator sau adresa Git a spațiului de lucru nu sunt folosite niciodată; fără o adresă verificată, rularea face commit ca agent, iar notele ei spun de ce. O rulare pe care nimeni nu a solicitat-o (un program sau un webhook) face commit ca agent: pe GitHub, botul aplicației GitHub a spațiului de lucru, `<app>[bot]`, cu adresa lui GitHub noreply; fără o aplicație GitHub, sau pe GitLab sau Bitbucket, `Control Center <hi@usectrl.dev>`. Setarea **Creditează Control Center ca co-autor** (sau **Credit de co-autor** al spațiului de lucru) adaugă un trailer `Co-Authored-By:` pentru cealaltă parte: Control Center pentru commiturile unei persoane, iar pentru commiturile agentului fiecare persoană care a armat declanșatorul din spatele rulării. Commiturile unei persoane sunt semnate cu propria cheie de semnare a commiturilor, dacă și-a creat una (GitHub și GitLab); commiturile agentului și toate etichetele nu sunt semnate niciodată. Un push este refuzat când un commit numește alt autor sau committer, lipsește una dintre liniile de coautor ale rulării sau conține alta, conține `Signed-off-by:` ori nu este semnat exact cum spune identitatea rulării. Aceeași verificare acoperă straturile de stack pe care le trimite `stack_publish`. Liniile proprii de atribuire ale Claude Code pentru commituri și PR-uri sunt întotdeauna dezactivate. Setările de mediu ale solicitantului și adaptorului nu pot înlocui identitatea stabilită; o rulare solicitată al cărei membru nu mai există se oprește.
-
-**Identitatea pe hostul de cod.** Datele de autentificare GitHub ale rulării sunt mereu doar ale brokerului: un token pentru singurul depozit al rulării, emis din GitHub App a spațiului de lucru, din aplicația proprie a serverului sau prin Control Center Connect. `actingUserId` numește omul responsabil (solicitantul, cât timp este încă membru, altfel proprietarul spațiului de lucru) și restrânge tokenul la ce poate face acea persoană în depozit. Nu este niciodată autentificarea proprie a membrului predată în întregime și nu există nicio soluție de rezervă: o emitere refuzată lasă rularea fără token și spune de ce în notele ei.
-
-**Datele de autentificare ale furnizorului de model** se rezolvă într-o ordine fixă, iar ordinea contează:
-
-1. o suprascriere de mediu per adaptor,
-2. mediul apelantului,
-3. depozitul de date de autentificare al serverului (reîmprospătând un token OAuth dacă este aproape de expirare),
-4. mediul procesului.
-
-Deoarece suprascrierea per adaptor vine prima, ea învinge în mod silențios un cont de furnizor conectat în aplicație. Dacă o rulare facturează pe contul greșit, acea suprascriere este primul loc de căutat. Datele de autentificare ale furnizorului sunt globale la nivel de gazdă — partajate între toate spațiile de lucru de pe instalare.
-
-Tokenul GitHub al rulării vine de la brokerul de date de autentificare: un token doar pentru citire, limitat la depozitul worktree-ului. Un push trece prin gateway-ul rulărilor de agenți, care întreabă regula **Push către un remote** înainte de a-l transmite, și nu este injectată nicio cheie de tichete. Vezi [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/).
+Lucrul început de o persoană este al ei: rularea comite sub numele acelei persoane, folosind o adresă verificată de host-ul ei de cod. O rulare pe care nu a cerut-o nimeni (o programare sau un webhook) comite ca botul Control Center. Vezi [Configurează creditarea și semnarea commit-urilor](/ro-RO/manual/ghiduri-practice/integrare-github/#configurează-creditarea-și-semnarea-commit-urilor) pentru creditul de co-autor și semnarea commit-urilor.
 
 ## Lansare
 
-Rularea este pornită cu worktree-ul ei ca director de lucru și — pentru Claude Code — cu o configurație MCP generată, ca agentul să poată ajunge la suprafața de instrumente a Control Center. ACP și `bash` din harness primesc un mediu sanitizat; Claude Code prin `NoSandboxAdapter` moștenește mediul gazdă.
-
-:::note[Sandbox-ul de sistem învelește o rulare doar acolo unde gazda are un backend]
-`cc_server` sondează gazda o dată la pornire și, când un backend este disponibil, învelește procesele agentului în el — Seatbelt pe macOS, bubblewrap pe Linux și WSL2. Ambele cusături de trimitere sunt învelite, pentru că nu împart una singură: CLI-ul Claude Code trece prin portul de sandbox; adaptoarele ACP și instrumentul `bash` al harnessului încorporat trec prin managerul de sandbox. Tot el este cel care aplică și căile protejate ale rulării: checkout-urile de repo înregistrate sunt cu scriere interzisă în interiorul sandbox-ului, în orice mod.
-
-Acolo unde nu există backend, o rulare pornește doar când persoana responsabilă de ea este proprietarul serverului (persoana care a cerut-o sau, pentru automatizare, persoana de care este legată), iar acea rulare **nu** este pusă în sandbox. Rularea oricui altcuiva este refuzată imediat după deschiderea jurnalului ei de rulare, înainte ca o acreditare să fie emisă sau un proces să pornească: „Acest server nu are sandbox, deci doar proprietarul lui poate rula aici agenți.” Asta înseamnă Windows mereu (fără înveliș nativ; `microvm` este o cale separată, condiționată de sondare, pentru terminale și stații) și Linux sau WSL2 fără `bwrap` și `socat` în `PATH`. Sub `--sandbox off`, pe care doar proprietarul îl poate seta la pornirea serverului, pornesc toate rulările membrilor, neizolate. Serverul indică în ce stare se află pe linia lui de jurnal de pornire. Vezi [Agenți pe o gazdă fără sandbox](/ro-RO/manual/concepte/sandbox-si-securitate/#agenți-pe-o-gazdă-fără-sandbox).
-
-Două lacune supraviețuiesc sandbox-ului chiar și acolo unde acesta este activ. Instrumentele de fișiere în proces ale harnessului (read, write, edit, apply patch, search, find, search_files) rulează în interiorul procesului serverului, așa că niciun profil nu le constrânge — limita lor este confinarea de cale proprie instrumentelor plus guardrail-urile. Iar Claude Code este lansat cu `--dangerously-skip-permissions`, așa că propriile lui apeluri de fișiere nu sunt controlate de Control Center, iar comenzile de shell doar de un hook care citește linia de comandă; sandbox-ul de sistem este granița din jurul lor.
-
-Limitele rămase se aplică pe orice gazdă, cu sau fără sandbox: worktree-ul propriu al rulării (copy-on-write acolo unde `rift` este livrat; `git worktree` pe Windows), un token de forge doar pentru citire, intermediat per lansare și revocat la desființare, push-uri care trebuie să treacă regula de push la gateway-ul rulărilor de agenți, guardrail-urile unificate de acțiune (cu eșec închis — o decizie `prompt` fără niciun aprobator conectat este refuzată) și suprafața de instrumente pe care o permite modul conversației. ACP și `bash` din harness tot sanitizează mediul; Claude Code prin `NoSandboxAdapter` moștenește mediul gazdă.
-:::
-
-## Transmiterea în flux
-
-Rularea transmite înapoi o secvență tipizată de evenimente, pe care procesorul de flux o persistă ca delta-uri de mesaje, o pliază în segmente de transcriere și o transformă în evenimente de mesagerie:
-
-| Eveniment          | Ce transportă                                                                                                    |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `thinking`         | Ieșire de raționament, redată inline                                                                             |
-| `text`             | Ieșire vizibilă                                                                                                  |
-| `toolCall`         | O invocare de instrument, cu id-ul și argumentele ei structurate                                                 |
-| `toolResult`       | Rezultatul corespunzător, marcat când a eșuat sau este un flux parțial                                           |
-| `usage`            | Număr de tokeni și cost pentru o fereastră de măsurare                                                           |
-| `error`            | O eroare, cu codul structurat al adaptorului când acesta a raportat unul                                         |
-| `sandboxViolation` | Sistemul de operare a refuzat un apel de sistem. Emis doar acolo unde un sandbox învelește efectiv procesul — vezi nota de mai sus |
-| `debug`            | Diagnostice de rulare (marcaje de lansare, decizii de gardă, îndemnuri de contract)                              |
-| `done`             | Rularea s-a terminat                                                                                             |
+Unde gazda are un sandbox al sistemului de operare, rularea este învelită în el, iar checkout-urile tale de depozite înregistrate sunt protejate la scriere în interiorul lui, în fiecare mod. Unde nu are niciunul, pornesc doar rulările pentru care răspunde proprietarul serverului; orice altă rulare este refuzată cu mesajul „Acest server nu are sandbox, așa că doar proprietarul lui poate rula agenți aici.” Vezi [Agenți pe o gazdă fără sandbox](/ro-RO/manual/concepte/sandbox-si-securitate/#agenți-pe-o-gazdă-fără-sandbox).
 
 ## Ce limitează o rulare
 
-Nu există în mod deliberat **niciun plafon de tururi nicăieri**. Un număr fix de iterații ucide munca lungă legitimă (migrări, curățare de tip fan-out) și nu prinde nimic ce gardurile de mai jos nu prind mai devreme. O rulare se termină când:
+Nu există **niciun plafon de tururi nicăieri**. O rulare se încheie când:
 
 - **modelul se oprește** de la sine;
 - **un om o oprește** sau preia conversația (ceea ce pune pe pauză harnessul încorporat la următoarea limită de tur curată — o rulare Claude Code, care nu are o limită sigură, este oprită în schimb);
-- **se declanșează supraveghetorul de tăcere.** Fără nicio ieșire pe durata pragului, iar sesiunea este terminată cu o eroare `silentRun`. Valoarea implicită este de 15 minute, coborând la 10 în modurile predominant de citire (revizuire și plan); un agent o poate suprascrie între 1 și 240 de minute. Supraveghetorul este armat când un proces copil își raportează PID-ul, așa că acoperă CLI-ul Claude Code — **nu** harnessul încorporat, care nu generează niciun proces;
+- **se declanșează supraveghetorul de tăcere.** Fără nicio ieșire pe durata pragului, iar sesiunea este terminată cu o eroare `silentRun`. Valoarea implicită este de 15 minute, coborând la 10 în modurile predominant de citire (revizuire și plan); un agent o poate suprascrie între 1 și 240 de minute.
 - **intervine un plafon de cost** — la segmentele și revizuirile obiectivelor, la rulările programelor și urmăririlor, la revizuirea de îmbunătățire și la rulările de pipeline sub o orchestrare plafonată.
 
-Gardul împotriva buclei fatale nu este un terminator: trei apeluri identice de instrument la rând și bucla _direcționează_ agentul să schimbe abordarea.
-
-:::note[Un tur normal nu are plafon de cost]
-O rulare pe care o pornești cu un mesaj nu are buget. Un segment de obiectiv poate cheltui 5 dolari, sau ce a rămas din bugetul obiectivului (50 de dolari implicit), dacă e mai puțin; o revizuire a obiectivului 2 dolari; o rulare pornită de un program sau de o urmărire 5 dolari; revizuirea de îmbunătățire 1 dolar. La 90%, harnessul încorporat și Claude Code îndrumă agentul să încheie curat înainte de oprirea fermă; un agent ACP este anulat la plafon. Vezi [Gestionează costurile](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/#plafonează-o-rulare-autonomă).
-:::
-
-Puse împreună, un tur interactiv obișnuit pe harnessul încorporat nu are plafon de tururi, plafon de cost sau supraveghetor de tăcere. Se termină când modelul se oprește sau când îl oprești tu. Acesta este un compromis deliberat — alternativele ucid toate munca lungă legitimă — dar înseamnă că o rulare interactivă nesupravegheată nu este limitată de nimic altceva decât de judecata modelului însuși.
-
-La mijlocul rulării, un mesaj trimis unui agent aflat în rulare este pus în coadă ca **direcționare** și consumat la următoarea limită de tur, așa că poți îndrepta o rulare fără să o omori. O rulare doar în citire, cum este revizuirea unui obiectiv, nu primește niciun mesaj cât timp rulează, iar direcționarea unei rulări care lucrează pentru altcineva necesită acces de scriere la depozitele spațiului. Direcționarea, pauzarea, subagenții și contractul de finalizare sunt funcții ale harnessului încorporat; Claude Code nu are niciuna dintre ele.
+O rulare pe care o pornești cu un mesaj nu are plafon de cost. Puse împreună, un tur interactiv obișnuit pe harnessul încorporat nu are plafon de tururi, plafon de cost sau supraveghetor de tăcere. Se termină când modelul se oprește sau când îl oprești tu. Vezi [Gestionarea costurilor](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/#plafonează-o-rulare-autonomă).
 
 ## Cum este înregistrată o rulare
 
-Fiecare trimitere scrie un `AgentRunLog`: ora de început și de sfârșit, rezumat, număr de tokeni și cost estimat (inclusiv costul cumulat din subagenți), adaptor și model, id de proces și cale de jurnal, conversația și orice tichet sau rulare de pipeline din care face parte, plus două câmpuri de clasificare care poartă cea mai mare parte a adevărului.
-
-- **Starea** este grosieră: `pending`, `running`, `completed`, `error`.
-- **Vitalitatea** este citirea mai fină: `alive`, `productive`, `completed`, `blocked`, `empty`, `looping`, `failed`, `stalled`, `dead`.
-- **Familia de erori** grupează util eșecurile: `transientUpstream`, `sandboxInfrastructure`, `budgetExceeded`, `processLost`, `silentRun`, `unknown`.
-
 :::note[`completed` nu înseamnă „livrat”]
-Când o rulare se termină fără livrabilul cerut de modul ei — o rulare în modul plan care nu a apelat niciodată `submit_plan`, o rulare de orchestrare care nu a propus niciodată — starea rămâne `completed`, pentru că procesul chiar s-a încheiat curat. Semnalul onest stă pe vitalitate (`empty`), pe familia de erori (`silentRun`) și pe un rezumat care spune exact ce nu a fost produs. Acel rezumat este protejat: finalizarea nu îl va suprascrie cu ultima pălăvrăgeală a modelului.
-
-Acest lucru este deliberat. Schimbarea stării ar mișca mașini de stări de tichete și pipeline-uri care nu au nimic de-a face cu artefactul lipsă. Înseamnă și că „stare: completed” singur nu este niciodată suficient pentru a concluziona că o rulare a reușit — citește rezumatul.
+Când o rulare se termină fără livrabilul cerut de modul ei — o rulare în modul plan care nu a apelat niciodată `submit_plan`, o rulare de orchestrare care nu a propus niciodată — starea rămâne `completed`, pentru că procesul chiar s-a încheiat curat. Semnalul onest stă pe vitalitate (`empty`), pe familia de erori (`silentRun`) și pe un rezumat care spune exact ce nu a fost produs.
 :::
 
-Odată ce starea finală a rulării este scrisă, serverul publică `AgentRunSettled` exact o dată, cu motivul pentru care rularea s-a încheiat (`completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` sau `serverStopped`), iar de el depind multe: cumulul de cost al pipeline-ului, reluarea unui pas de pipeline care aștepta rularea, finalizarea tichetului suport, maparea unei orchestrări către o stare terminală, decizia de continuare sau oprire a supraveghetorului de obiective, răspunsul la o întrebare pe care a pus-o un alt agent, următoarea pornire a unei bucle care își stabilește singură ritmul, pauza la limita de utilizare, rolul de verificator și evaluarea bugetului de după rulare. O rulare întreruptă de o oprire a serverului (`serverStopped`) nu este tratată niciodată ca un eșec; lucrul reia după repornire. `AgentRunCompleted` este publicat în continuare, mai devreme, doar pentru puntea pull request-urilor și analiză. Lista de prezență urmează separat, urmărind jurnalele de rulare recente, nu evenimentul. Notificarea „Agentul a terminat” nu se află pe această listă: evenimentul se declanșează când se încheie fluxul procesului, înainte ca răspunsul să fie scris, așa că notificarea este `MessageReceived` al turei, publicat după ce mesajul este persistat.
+O rulare pe care o întrerupe o oprire a serverului nu este tratată niciodată drept eșec; lucrul reia după repornire.
 
 ## Bugete, după fapt
 
-Aplicarea bugetului este o _reacție_, nu o poartă. Când o rulare se încheie, evaluatorul compară cheltuiala agentului de la începutul lunii cu plafonul lui efectiv (o politică de buget legată, dacă există, altfel cifra lunară proprie a agentului; zero înseamnă nelimitat). Depășirea pragului soft înregistrează un incident de avertizare; epuizarea bugetului înregistrează un incident sever și comută starea ciclului de viață al agentului în `paused` pe organigramă. Trimiterea acceptă în continuare lucrul pe care îl trimiți acelui agent, dar trezirile pentru el (programe, segmente de obiective, răspunsuri) așteaptă cât timp este pus pe pauză, cel mult 7 zile. Un trigger de pipeline `BudgetThresholdCrossed` poate porni muncă de continuare din același eveniment.
-
-## Descendența reîncercărilor
-
-Fiecare jurnal de rulare poate purta descendența reîncercărilor — un id de rulare părinte, un contor de încercări și un rezumat de continuare. Arborele de rulări al conversației afișează numărul încercării când acesta este diferit de zero. Un „mai încearcă” din chat este o trimitere nouă, cu un jurnal de rulare nou.
+Aplicarea bugetului este o _reacție_, nu o poartă. Când o rulare se încheie, cheltuiala agentului de la începutul lunii este comparată cu plafonul lui lunar (zero înseamnă nelimitat). Depășirea pragului soft înregistrează un avertisment; epuizarea bugetului pune agentul pe pauză pe organigramă. Trimiterea acceptă în continuare lucrul pe care îl trimiți acelui agent, dar trezirile pentru el (programe, segmente de obiective, răspunsuri) așteaptă cât timp este pus pe pauză, cel mult 7 zile.
 
 ## Concepte conexe
 
@@ -157,5 +59,4 @@ Fiecare jurnal de rulare poate purta descendența reîncercărilor — un id de 
 - [Guardrail-uri](/ro-RO/manual/concepte/guardrail-uri/): politica de clase de efect prin care trece fiecare apel controlat
 - [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/): povestea izolării, în întregime
 - [Multiplayer](/ro-RO/manual/concepte/multiplayer/): direcționare, preluare și cadranul de autonomie
-- [Evenimente de domeniu](/ro-RO/manual/concepte/evenimente-de-domeniu/): ce declanșează `AgentRunSettled`
 - [Urmărește un obiectiv](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/) și [Programe și treziri](/ro-RO/manual/ghiduri-practice/programe-si-treziri/): rulări pe care serverul le pornește singur

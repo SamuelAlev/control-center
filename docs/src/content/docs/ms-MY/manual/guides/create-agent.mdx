@@ -2,85 +2,61 @@
 title: Cipta dan konfigurasikan ejen
 description: Tambah ejen ke ruang kerja, berikan penyesuai, model, kemahiran dan kebenaran, kemudian sahkan ia berjalan.
 slug: ms-MY/manual-pengguna/panduan-cara/cipta-ejen
-sourceHash: 58596a19e502ffa5156e2c256d7b456c8bd8d02b
+sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
 ---
 
-Panduan ini menunjukkan cara menambah ejen ke ruang kerja dan mengkonfigurasikannya sehingga ia benar-benar boleh berjalan.
-
-Setiap ruang kerja disemai dengan enam ejen — seorang CEO serta `qa`, `architect`, `engineer`, `librarian` dan `content-synthesizer` — jadi anda biasanya sudah mempunyai ejen sebelum mengkonfigurasikan mana-mana satu. Langkah di bawah terpakai sama rata kepada ejen yang disemai dan ejen baharu.
+Setiap ruang kerja disemai dengan enam ejen — seorang CEO serta `qa`, `architect`, `engineer`, `librarian` dan `content-synthesizer` — jadi anda biasanya sudah mempunyai ejen sebelum mengkonfigurasikan mana-mana satu.
 
 ## Sebelum anda mula
 
-- Anda berada di dalam sesuatu ruang kerja. Keseluruhan permukaannya terletak di **Tetapan → Ruang kerja → Ejen** (`/settings/workspace/agents`).
 - Ejen itu memerlukan bahagian belakang. Sama ada sambungkan penyedia untuk harness terbina di bawah **Tetapan → Pelayan → Penyedia model**, atau pasang CLI Claude Code pada mesin yang menghoskan `cc_server`.
 - Jika anda mahu ejen itu membawa kemahiran, pasangnya dahulu di bawah **Tetapan → Ruang kerja → Kemahiran**. Borang ejen hanya membenarkan anda menogol kemahiran yang sudah wujud dalam ruang kerja.
 
 ## Tambah ejen
 
 1. Buka **Tetapan → Ruang kerja → Ejen**.
-2. Klik **Baharu**.
+2. Klik **Baharu** di sebelah penapis senarai ejen.
 
-Tiada dialog dan tiada pemilih peranan. Ejen bernama "Ejen tanpa nama" dicipta serta-merta dan dipilih dalam panel butiran di sebelah kanan.
-
-Anda sekarang sepatutnya melihat "Ejen tanpa nama" dalam senarai ejen di sebelah kiri, dengan tab **Tetapan** panel butirannya terbuka dan medan **Nama** yang mengandungi "Ejen tanpa nama".
+Ejen bernama **Ejen tanpa nama** dicipta dan dipilih, dengan tab **Tetapan** panel butirannya terbuka.
 
 ## Namakannya
 
-- **Nama** — pengecam pendek yang digunakan dalam @-sebutan, contohnya `alice`. Penghuraian sebutan memadankan `@` diikuti aksara perkataan, jadi nama yang mengandungi sengkang, titik atau ruang tidak boleh disebut.
-- **Tajuk** — label yang boleh dibaca manusia, contohnya "Pengekod kanan".
+- **Nama** — pengecam pendek yang digunakan dalam @-sebutan, contohnya `alice`. Gunakan satu perkataan, atau garis bawah: sebutan berhenti pada sengkang, titik atau ruang, jadi nama yang mengandungi salah satu daripadanya tidak boleh disebut.
 - **Prompt sistem** — arahan tambahan pilihan, disuntik sebagai bahagian Agent instructions; ia tidak menggantikan baki prompt yang dihimpunkan.
+- **Melapor kepada**: ejen lain. Ia tidak menentukan kepada siapa ketua pasukan mewakilkan kerja.
 
-Klik **Simpan perubahan** di bahagian bawah borang. Setiap medan pada halaman ini disimpan oleh satu butang itu.
+Klik **Simpan perubahan** di bahagian bawah borang. Pada ejen yang disemai, **Tetapkan semula ke lalai** di sebelahnya memulihkan tajuk, persona, kemahiran dan talian pelaporan yang disemai; tiada apa yang ditulis sehingga anda menyimpan.
 
 ## Berikan penyesuai dan model
 
-Menu lungsur **Penyesuai** menyenaraikan pelari yang benar-benar ada pada hos pelayan. Penyesuai terbina sentiasa ditemui (ia ialah pelayan itu). Claude Code muncul hanya apabila CLI-nya dikesan pada hos itu:
-
-| Penyesuai                | Bahagian belakang                           |
-| ------------------------ | ------------------------------------------- |
-| Control Center (built-in) | Gelung ejen dalam proses — tiada CLI luaran |
-| Claude Code              | `claude -p --output-format stream-json`     |
-
-Hanya penyesuai terbina yang menguatkuasakan modus, pengemudian, jeda/sambung semula, kontrak penyiapan dan subejen. Claude Code tidak memberikan mana-mana daripadanya. Cursor, Codex dan penyedia model lain menyertai penyesuai terbina, bukan sebagai pelari yang berasingan.
+Menu juntai **Penyesuai** menyenaraikan runner yang benar-benar ada pada hos pelayan: **Control Center (built-in)** sentiasa ada, dan **Claude Code** apabila CLInya dikesan pada hos itu. Penyedia model seperti Anthropic, OpenAI atau Cursor dilampirkan pada penyesuai terbina, bukan sebagai runner berasingan.
 
 :::note[Penyesuai kosong bermaksud gelung terbina]
-Ejen yang penyesuainya tidak ditetapkan akan dihantar ke **Control Center (built-in)**, gelung di dalam pelayan, jadi tiada apa yang perlu dipasang pada hos. Dengan tiada model juga ditetapkan, ia meminta model lalai daripada Anthropic, jadi ejen yang langsung tidak ditetapkan hanya berjalan jika anda telah menyambungkan akaun Anthropic. Pakar yang disemai disertakan tanpa kedua-duanya; tetapkan kedua-duanya pada mana-mana ejen yang anda mahu gunakan.
+Dengan tiada model ditetapkan juga, ia meminta model lalai daripada Anthropic, jadi ejen yang langsung tidak ditetapkan hanya berjalan jika anda telah menyambungkan akaun Anthropic. Pakar yang disemai disertakan tanpa kedua-duanya; tetapkan kedua-duanya pada mana-mana ejen yang anda mahu gunakan.
 :::
 
-Menu lungsur **Model** dipacu oleh penyesuai yang anda pilih. Bagi penyesuai terbina, senarai itu datang secara langsung daripada penyedia yang anda sambungkan di bawah **Tetapan → Pelayan → Penyedia model**, jadi penyedia yang tiada kelayakan tersimpan menyumbang sifar model.
+Bagi penyesuai terbina, senarai itu datang secara langsung daripada penyedia yang anda sambungkan di bawah **Tetapan → Pelayan → Penyedia model**, jadi penyedia yang tiada kelayakan tersimpan menyumbang sifar model.
 
 ## Tambah kemahiran
 
-**Kemahiran** ialah pemilih cip bagi himpunan kemahiran yang dipasang dalam ruang kerja ini. Ketik satu cip untuk menogolnya; glif tanda semak menandakan cip yang dipilih. Jika ruang kerja tiada kemahiran, medan itu berbunyi "No skills available. Create skills in Settings → Skills first."
+Di bawah **Kemahiran**, ketik cip untuk menogol kemahiran yang dipasang dalam ruang kerja ini.
 
-Anda tidak memilih kemahiran milik repositori di sini. Repositori yang menyertakannya (dalam `.agents/skills/`, `.claude/skills/` atau `.opencode/skills/`) menyumbangnya secara automatik kepada mana-mana ejen yang bekerja dalam repositori itu, dan ia bertukar ganti apabila ejen berpindah ke repositori lain — lihat [Kemahiran berskop repositori](/ms-MY/manual-pengguna/konsep/model-ejen/#kemahiran-berskop-repositori).
-
-## Tetapkan garis pelaporan dan persona
-
-- **Melapor kepada** — pilih ejen lain mengikut nama. Ini membina pokok pelaporan yang dipaparkan oleh butang **Carta organisasi** dalam pengepala halaman. Ia bukan senarai ejen yang digunakan oleh ketua pasukan semasa mewakilkan kerja — senarai itu datang daripada ahli pasukan dan kemahiran mereka.
-- **Persona** — teks bebas yang membentuk nada dan tingkah laku, contohnya: "Mengutamakan penyelesaian yang ringkas dan mudah dibaca. Menulis ujian untuk semua kod baharu."
+Anda tidak boleh memilih kemahiran sendiri repo di sini. Lihat [Kemahiran berskop repo](/ms-MY/manual-pengguna/konsep/model-ejen/#kemahiran-berskop-repositori).
 
 ## Laraskan larian
 
-- **Usaha penaakulan** — pilihannya datang daripada tahap yang diterbitkan oleh model yang dipilih sendiri: Low / Medium / High, serta Extra High pada model gaya OpenAI dan Extra High + Max pada model gaya Claude. Medan ini disembunyikan sepenuhnya apabila model yang dipilih tidak mengisytiharkan tahap pemikiran, dan ia menggunakan lalai model itu sendiri.
-- **Saiz tetingkap konteks** — diisi awal daripada tetingkap konteks model setiap kali anda menukar model, dengan cip satu ketikan untuk lalai model, 200k, 500k dan 1M. Nilai yang anda taip selepas memilih model mengalah sehingga perubahan model seterusnya.
-- **Tamat masa senyap (minit)** — tamatkan larian selepas tempoh ini tanpa output. Biarkan kosong untuk menggunakan lalai setiap modus.
+- Di bawah **Lanjutan**:
+  - **Tamat masa senyap (minit)**: tamatkan larian selepas tempoh ini tanpa output (1 hingga 240). Biarkan kosong untuk menggunakan lalai setiap modus.
 
 ## Berikan kebenaran
 
-Ejen tidak mempunyai togol kebenaran sendiri. Apa yang boleh di-push, dibuka, dicantum atau dicapainya ditetapkan oleh peraturan tindakan di **Tetapan → Ruang kerja → Kebenaran ejen**, tempat sesuatu peraturan boleh dihadkan kepada ejen ini. Secara lalai, push, pull request, semakan atau cantuman dan penulisan ke penjejak masing-masing bertanya kepada anda terlebih dahulu, dan akses rangkaian dibenarkan.
-
-Token GitHub ejen sentiasa baca sahaja. Push melalui Control Center, yang bertanya kepada peraturan **Push ke remote** sebelum memajukannya. Lihat [Konfigurasikan polisi kotak pasir](/ms-MY/manual-pengguna/panduan-cara/polisi-kotak-pasir/) untuk cara setiap peraturan sampai kepada sesuatu larian.
-
-:::note[Peraturan dan kotak pasir OS ialah lapisan yang berasingan]
-Peraturan menentukan apa yang boleh dilakukan ejen; kotak pasir OS membatasi di mana prosesnya boleh membaca, menulis dan menyambung. `cc_server` membalut larian ejen dalam kotak pasir hos jika ia wujud — Windows tiada bahagian belakang natif, dan Linux serta WSL2 memerlukan `bwrap` dan `socat`. Jika tiada langsung, hanya larian pemilik pelayan dimulakan melainkan pemilik mematikan kotak pasir untuk semua orang. Lihat [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/) untuk set sempadan yang lengkap.
-:::
+Ejen tidak mempunyai togol kebenaran sendiri. Apa yang boleh di-push, dibuka, digabung atau dicapainya ditetapkan oleh peraturan tindakan di **Tetapan → Ruang kerja → Kebenaran ejen**, tempat sesuatu peraturan boleh diskopkan kepada ejen ini. Lihat [Konfigurasikan garis panduan](/ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail/).
 
 ## Sahkan ia berjalan
 
 1. Buka **Tetapan → Pelayan → Penyedia model** dan sahkan penyesuai yang anda pilih melaporkan versi yang dipasang dan bukan "Tidak dijumpai". Klik **Muat semula** untuk memeriksa semula — pemeriksaan itu berjalan pada mesin yang menghoskan `cc_server`, bukan pada mesin yang anda sedang lihat.
 2. Buka ruang bersama ejen itu dan hantar mesej kepadanya, atau @-sebut ia dalam ruang yang sedia ada.
-3. Kembali ke **Tetapan → Ruang kerja → Ejen**, pilih ejen itu dan buka tab **Log** padanya. Satu larian sepatutnya muncul dengan lencana status, tempoh, masa mula dan penyesuai yang digunakannya. **Lihat** membuka strim peristiwa larian itu.
+3. Kembali ke **Tetapan → Ruang kerja → Ejen**, pilih ejen itu dan buka tab **Log** padanya. Satu larian sepatutnya muncul dengan lencana status, tempoh, masa mula dan penyesuai yang digunakannya.
 
 Jika tiada larian langsung muncul, telusuri [Diagnosis ejen](/ms-MY/manual-pengguna/panduan-cara/diagnosis-ejen/).
 

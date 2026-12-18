@@ -1,8 +1,8 @@
 ---
 title: Autorizzazione — chi può fare cosa e come lo dimostri
-description: Il catalogo dei permessi alla base dei ruoli di Control Center, il registro di controllo a prova di manomissione in cui finisce ogni decisione di autorizzazione e i controlli a livello di installazione che un operatore può fissare.
+description: I ruoli, le concessioni sui repository e la condivisione per oggetto alla base delle decisioni di accesso di Control Center, il posto del proprietario del server al di sopra di esse e i registri di audit in cui confluisce ogni decisione.
 slug: it-IT/manuale/concetti/autorizzazione
-sourceHash: 87b5e5f05a3125350b68ff4f941b019de6eb8989
+sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
 ---
 
 Control Center risponde a due domande di autorizzazione, e sono davvero
@@ -11,56 +11,13 @@ persone, i ruoli e i repository. **«Questo agente può causare questo effetto?�
 riguarda le azioni, gli argomenti e il raggio d'impatto — e quella è competenza
 dei [Guardrail](/it-IT/manuale/concetti/guardrail/).
 
-Questa pagina affronta la prima domanda, più la traccia che entrambe lasciano
-dietro di sé.
-
-## Un unico punto di decisione
-
-Ogni decisione di autorizzazione dal lato umano si risolve attraverso un'unica
-funzione:
-
-```
-can(principal, permission, resource) → allow | deny + why
-```
-
-Un **permesso** è `<domain>:<tier>` — `tickets:write`, `members:administer`,
-`repos:read`. Il catalogo è **derivato**, non scritto a mano: viene calcolato
-dalla superficie delle operazioni stessa (il prefisso del nome dell'operazione
-dà il dominio, il ruolo minimo che essa già applica dà il livello), così tutte
-le ~550 operazioni portano un permesso senza che nessuno ne digiti uno.
-
-Quella derivazione è la proprietà che vale la pena proteggere. Significa che una
-operazione NUOVA è soggetta al controllo per impostazione predefinita — il modo
-in cui fallisce un modello annotato a mano è che qualcuno se ne dimentica, e ciò
-di cui si dimentica è proprio il controllo. Un test a cricchetto fissa l'insieme
-dei domini risultante, così aggiungere un'operazione sotto un nuovo prefisso è
-una decisione di denominazione presa da una persona, non un incidente.
-
-I quattro livelli corrispondono esattamente ai ruoli integrati:
-
-| Livello | Ruolo minimo | Esempio |
-|---|---|---|
-| `read` | Ospite | `tickets:read` |
-| `write` | Membro | `tickets:write` |
-| `administer` | Admin | `members:administer` |
-| `own` | Proprietario | `workspace:own` |
+Questa pagina risponde alla prima domanda, più la traccia che entrambe lasciano dietro di sé. Ogni decisione viene presa sul server; un client si limita a nascondere i controlli che verrebbero rifiutati.
 
 ## Ruoli
 
-Cinque ruoli integrati — **proprietario, admin, membro, osservatore, ospite** —
-sono preimpostazioni su quel catalogo. La proprietà è un unico posto per spazio
-di lavoro, ceduto in modo esplicito con **Trasferisci la proprietà** (altrimenti
-un proprietario che se ne va non è rimovibile: il deprovisioning SCIM rifiuta
-qualsiasi proprietario di spazio di lavoro — prima trasferisci la proprietà).
+Cinque ruoli integrati, **proprietario, admin, membro, osservatore, ospite**, stabiliscono cosa una persona può fare in uno spazio di lavoro (vedi [Gestire i membri](/it-IT/manuale/guide/gestisci-membri/#cambia-ruolo-o-accesso-ai-repository)). La proprietà è un unico posto per spazio di lavoro, ceduto in modo esplicito con **Trasferisci la proprietà**; il deprovisioning tramite single sign-on rifiuta un proprietario di spazio di lavoro, quindi prima trasferisci la proprietà.
 
-**I ruoli personalizzati sono sottrattivi.** Un ruolo personalizzato indica una
-preimpostazione di base (`admin`, `member`, `viewer` o `guest` — mai `owner`) e
-un insieme di permessi RIMOSSI da essa — «admin, ma non può gestire i membri».
-Non può mai concedere più della sua base, ed è questo che li rende sicuri da
-introdurre in un'installazione esistente: ogni controllo già presente resta un
-limite superiore valido. I membri li detengono come `custom:<id>`, e un client
-troppo vecchio per capire quel valore ricade su ospite invece di tirare a
-indovinare.
+**I ruoli personalizzati sono sottrattivi.** Un ruolo personalizzato indica una preimpostazione di base (`admin`, `member`, `viewer` o `guest` — mai `owner`) e un insieme di permessi RIMOSSI da essa — «admin, ma non può gestire i membri». Non può mai concedere più della sua base. L'app non ha ancora un editor per i ruoli personalizzati: un ruolo si crea tramite l'operazione `roles.upsert` del server, e poi l'elenco dei membri può assegnarlo.
 
 Sotto i ruoli stanno le **concessioni per repository** (`none` / `read` /
 `review` / `write`, vedi [Modificare il codice richiede la concessione di scrittura](#modificare-il-codice-richiede-la-concessione-di-scrittura)): l'appartenenza a uno spazio di lavoro non concede mai
@@ -114,7 +71,15 @@ server sì.
 Per una conversazione che tutti devono poter leggere, crea lo spazio senza repository, oppure solo
 con repository che tutti possono leggere.
 
-Una [cartella condivisa della barra laterale](/it-IT/manuale/guide/spazi/#condividi-una-cartella) trasmette il proprio ruolo agli spazi che contiene, e nient'altro: sostituisce l'essere invitati a ciascuno spazio, mai la concessione sul repository o la lettura sul forge.
+## Condividere documenti, cartelle e spazi
+
+Alcune cose vengono condivise una alla volta, con un ruolo su quell'unico oggetto:
+
+- **Documenti** sono privati per il loro creatore finché non vengono condivisi. **Osservatore** legge, **Editor** anche modifica, **Responsabile** anche condivide ed elimina. Un documento può essere condiviso con persone, agenti, team o con ogni membro dello spazio di lavoro.
+- **Cartelle della barra laterale** sono private per il loro creatore finché non vengono condivise con persone o con l'intero spazio di lavoro, con gli stessi tre ruoli. Il ruolo di una cartella si trasmette agli spazi archiviati al suo interno (vedi [Condividere una cartella](/it-IT/manuale/guide/spazi/#condividi-una-cartella)).
+- **Uno spazio privato** è aperto solo alle persone che vi sono assegnate. Il suo proprietario assegna altre persone ed elimina lo spazio. Un amministratore dello spazio di lavoro può consegnarlo o eliminarlo, ma non può leggerlo.
+
+La condivisione non sostituisce mai la parte relativa ai repository: uno spazio con repository richiede ancora la concessione di lettura al lettore e l'accesso in lettura al forge per ciascuno di essi. Quando un membro viene rimosso, l'amministratore indica chi prende in carico i documenti che solo lui possedeva.
 
 ## Il proprietario del server
 
@@ -135,9 +100,7 @@ proprietario del server può:
   le sue attività ed estensioni.
 - Aprire una pull request o il worktree di una conversazione in un editor nativo. L'editor si avvia
   sullo schermo del server, come utente del server.
-- Salvare o approvare una definizione di [ambiente](/it-IT/manuale/guide/ambienti/) che esegue qualcosa
-  sull'host: posizionamento sull'host, un controllo che esegue un comando, oppure un'attività di
-  provisioning o di archiviazione.
+- Salvare o approvare una definizione di [ambiente](/it-IT/manuale/riferimento/ambienti/#chi-può-salvare-una-definizione) che esegue qualcosa sull'host: posizionamento sull'host, un controllo che esegue un comando, oppure un'attività di provisioning o di archiviazione.
 - Eseguire agenti su un server la cui macchina non ha una sandbox. Le esecuzioni di tutti gli altri
   vengono rifiutate lì, a meno che il proprietario non abbia avviato il server con `--sandbox off`, che
   esegue gli agenti di ogni membro senza confinamento (vedi
@@ -151,67 +114,28 @@ proprietario del server può:
 - Approva un server MCP dello spazio di lavoro che esegue un comando sulla macchina del server o che raggiunge la sua rete privata (vedi [Server dello spazio di lavoro](/it-IT/manuale/guide/server-mcp/#server-dello-spazio-di-lavoro)).
 - Confermare l'indirizzo e-mail di una persona, perché il single sign-on possa associarlo (vedi
   [Collega un provider OpenID Connect](/it-IT/manuale/guide/sso-oidc/#come-gli-accessi-associano-gli-account-esistenti)).
-- Modificare le impostazioni a livello di installazione: SSO, credenziali dei provider, endpoint MCP e
-  il suo token, gestione dei modelli, Connect e backup dell'intera installazione. Queste operazioni
-  dichiarano **autorità del server** e vengono rifiutate a chiunque altro.
-
-Di proposito esistono una sola identità di operatore e una sola definizione della stessa.
+- Modificare le impostazioni a livello di installazione: SSO, credenziali dei provider, endpoint MCP e il suo token, gestione dei modelli, Connect e backup dell'intera installazione.
 
 ## Il registro di controllo
 
-Ogni decisione di autorizzazione — **consenso e rifiuto** — viene aggiunta a un
-registro di controllo concatenato tramite hash, per singolo spazio di lavoro.
+Ogni decisione dei guardrail, **consentita e negata**, viene aggiunta a un registro di controllo per spazio di lavoro concatenato con hash, mostrato come **Registro di controllo delle autorizzazioni** in **Impostazioni → Spazio di lavoro → Autorizzazioni degli agenti**. Ogni voce registra chi ha agito, la persona per cui ha agito, l'azione, la decisione e **la regola che ha deciso**, così risponde alla domanda «cosa ha fatto davvero questo agente, e chi lo ha autorizzato?», non solo «cosa abbiamo bloccato?».
 
-Un registro delle sole negazioni risponde a «cosa abbiamo bloccato?» ma non a
-«cosa ha fatto davvero questo agente, e chi lo ha autorizzato?», che è la
-domanda da cui parte la revisione di un incidente. Perciò ogni voce registra
-l'intera catena di attribuzione: il principale che agisce, la persona per conto
-della quale ha agito, la delega attraverso cui è arrivato, l'azione e i suoi
-argomenti (come digest), la decisione e **la regola che ha deciso**.
+Le voci sono concatenate: l'hash di ciascuna copre quello della precedente, quindi modificare, eliminare o riordinare una riga rompe tutti gli hash successivi. **Verifica la catena** ricalcola l'intero insieme e indica il primo anello che non regge.
 
-Le voci sono concatenate: l'hash di ciascuna copre quello della precedente,
-quindi modificare, eliminare o riordinare una riga rompe tutti gli hash
-successivi. **Verifica la catena** ricalcola l'intero insieme e indica il primo
-anello che non regge. Un registro di controllo che non puoi verificare è un
-registro; uno che puoi ricalcolare è una prova.
+Il registro viene conservato per 180 giorni. Le voci più vecchie vengono sostituite da un checkpoint che riporta l'hash dell'ultima voce rimossa, così ciò che resta continua a verificarsi.
 
-Due conseguenze che vale la pena conoscere:
+### Il registro di controllo
 
-- La tabella di controllo è **esente dalla pulizia basata sull'età**. Una catena
-  di hash non si può tagliare dal mezzo. La conservazione consiste
-  nell'esportare e poi nel troncare, e il troncamento lascia un punto di
-  controllo che porta l'hash terminale del segmento rimosso, così ciò che
-  sopravvive si verifica comunque fino all'inizio.
-- Sta **accanto** alla cronologia delle attività, non sopra di essa. La
-  cronologia è ciò che le persone hanno fatto; questo è ciò che è stato
-  autorizzato e rifiutato. Un id di correlazione condiviso permette di leggere
-  una stessa chiamata in entrambi.
+**Impostazioni → Server → Registro di controllo** risponde a una domanda diversa: chi ha cambiato cosa, dove e con quale esito. Legge due tracce in un'unica tabella. Il proprietario del server vede le operazioni del server stesso (impostazioni del server, SSO, backup e simili), registrate con i nomi dei loro argomenti ma mai con i valori. Ogni amministratore di spazio di lavoro vede l'attività di ogni spazio di lavoro che amministra. Filtra per **Autore**, **Spazio di lavoro**, **Esito** (**Completato**, **Negato**, **Failed**) e **Ora**, oppure cerca; i rifiuti compaiono come **Negato**. La pagina è mostrata solo al proprietario del server e agli amministratori dello spazio di lavoro.
 
-Viene esportato come JSON delimitato da ritorni a capo e può essere inviato in
-streaming a un SIEM (Splunk, Elastic, Sentinel — un endpoint HTTP con un token
-bearer). La trasmissione in streaming è, per scelta progettuale, senza garanzie
-di consegna: un SIEM spento non deve mai bloccare la chiamata a uno strumento da
-parte di un agente, e in ogni caso la copia durevole e verificabile è su disco.
+## Concetti correlati
 
-## Sessioni
+- [Guardrail](/it-IT/manuale/concetti/guardrail/): cosa può fare un agente e le regole alla base di ogni decisione
+- [Sandbox e sicurezza](/it-IT/manuale/concetti/sandbox-e-sicurezza/): ciò che trattiene un'esecuzione di agente sulla macchina del server
+- [Spazi di lavoro](/it-IT/manuale/concetti/spazi-di-lavoro/): il confine in cui vivono tutti i ruoli e le concessioni
 
-Un'installazione può impostare un'**età massima della sessione** e un **timeout
-di inattività**. Entrambi vengono applicati al controllo delle credenziali del
-dispositivo da cui passa ogni canale autenticato — un limite di sessione che un
-client può ignorare risponde a un questionario, non a un attaccante.
-Un'installazione può anche richiedere l'SSO, che disattiva l'associazione
-manuale per i nuovi dispositivi (con una protezione anti-blocco: la richiesta
-viene rifiutata finché non esiste una connessione SSO funzionante).
+## Guide correlate
 
-## Cosa non è questo
-
-- **Non sono ACL per oggetto.** Non esiste un permesso per ticket o per
-  messaggio, di proposito. La separazione a livello di repository è ciò che i
-  team chiedono davvero, ed esiste; la condivisione per oggetto è una superficie
-  combinatoria senza domanda dimostrata qui.
-- **Non è un motore di policy che configuri in un DSL.** Il vocabolario è chiuso
-  di proposito, così l'intera policy può essere rappresentata, spiegata ed
-  enumerata.
-- **Non è applicato da nessuna parte se non sul server.** I controlli lato
-  client esistono solo per non offrire un comando che verrà rifiutato. La
-  decisione che fa fede è sempre quella del server.
+- [Gestire i membri](/it-IT/manuale/guide/gestisci-membri/): ruoli e accesso ai repository
+- [Scrivere documenti e canvas](/it-IT/manuale/guide/documenti/#condividi-un-documento): condividere un documento
+- [Configura i guardrail](/it-IT/manuale/guide/configura-guardrail/)

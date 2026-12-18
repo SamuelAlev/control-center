@@ -2,7 +2,7 @@
 title: 사용 분석
 description: 사용 분석이 켜져 있을 때 Control Center가 기록하는 내용, 누가 결정하는지, 그리고 절대 전송되지 않는 항목.
 slug: ko-KR/매뉴얼/레퍼런스/사용-분석
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center는 **가명 처리된 사용 이벤트**를 [Umami](https://umami.is) 인스턴스로 보낼 수 있습니다. 사용 분석은 **서버 운영자가 켜기 전까지 꺼져 있습니다**. 이 설정은 서버에 속하며 서버에 연결된 모든 클라이언트, 즉 데스크톱 앱, 웹 앱, 휴대폰, 그리고 서버 자체에 적용됩니다.
@@ -19,7 +19,7 @@ Control Center는 **가명 처리된 사용 이벤트**를 [Umami](https://umami
 | `DO_NOT_TRACK=1` | `cc_server` 환경 | 스위치 값과 관계없이 서버 자체의 전송을 중지합니다. 클라이언트는 계속 스위치를 따릅니다 |
 | 데모 서버 | 자동 | 공개 데모 서버는 자체적으로 아무것도 보내지 않습니다. 방문자는 스위치를 변경할 수 없습니다 |
 
-클라이언트는 서버에서 설정을 읽습니다(`telemetry.config`로 읽은 뒤 `telemetry.watch`로 실시간 반영). 응답이 도착할 때까지 이벤트는 작은 메모리 버퍼에서 대기합니다. 응답이 '아니요'이면 버퍼는 폐기됩니다. 스위치를 끄면 아직 대기열에 있는 항목이 모두 폐기되고, 모든 클라이언트에서 전송이 즉시 중지됩니다.
+클라이언트가 서버에서 설정을 읽기 전까지 이벤트는 작은 메모리 버퍼에서 대기하며, 응답이 '아니요'이면 폐기됩니다. 스위치를 끄면 아직 대기열에 남아 있는 항목이 모두 폐기되며, 모든 클라이언트에서 즉시 전송이 중지됩니다.
 
 ## 절대 전송되지 않는 항목
 
@@ -91,7 +91,7 @@ Umami는 이 밖에도 요청의 IP 주소(주소를 저장하지 않고 국가�
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | 포커스 모드가 일찍 또는 시간이 다 되어 끝났을 때 |
 | `dictation_started` | | 작성기에서 받아쓰기가 시작되었을 때 |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | 받아쓰기가 끝났을 때. 전사본의 길이만 기록됩니다 |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | 앱이 서버에 파이프라인 실행을 요청했을 때 |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | 앱이 서버에 파이프라인 실행을 요청했을 때 |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | 실패한 실행을 다시 시도했을 때 |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | 앱에서 실행을 취소했을 때 |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | 실행 중인 단계를 강제 종료했을 때 |
@@ -128,7 +128,7 @@ Umami는 이 밖에도 요청의 IP 주소(주소를 저장하지 않고 국가�
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | 에이전트 실행이 끝났을 때 |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | 에이전트가 멈추고 사람을 기다릴 때 |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | 액션 정책이 에이전트의 작업을 거부했을 때 |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | 파이프라인 실행이 끝났을 때. `trigger`는 `manual`, 실행을 시작한 이벤트 유형, 또는 이름 있는 트리거의 경우 그 종류(`webhook`)만 담습니다 |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | 파이프라인 실행이 끝났을 때. `trigger`는 `manual`, 실행을 시작한 이벤트 유형, 또는 이름 있는 트리거의 경우 그 종류(`webhook`)만 담습니다 |
 | `pull_request_published` | `workspace_id`, `pr_id` | 스페이스에서 풀 리퀘스트를 게시했을 때 |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | 에이전트가 연 풀 리퀘스트가 병합되었을 때 |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | 회의 녹음이 저장되었을 때 |
@@ -153,11 +153,13 @@ Umami는 이 밖에도 요청의 IP 주소(주소를 저장하지 않고 국가�
 
 ## 빌드가 다른 인스턴스를 가리키게 하기
 
-전송 대상은 빌드 시점에 고정됩니다.
+전송 대상은 다음 빌드 정의와 함께 빌드 시점에 고정됩니다:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-제공업체 어댑터는 `packages/cc_analytics`에 있습니다. 다른 분석 서비스를 지원하려면 그곳에 어댑터를 추가하면 됩니다. 추적 계획과 개인정보 보호 규칙은 그대로 유지됩니다.
+## 함께 보기
+
+- [cc_server CLI](/ko-KR/매뉴얼/레퍼런스/cc-server-cli/#그-밖의-환경-변수): `DO_NOT_TRACK`과 `CC_ANALYTICS_DEBUG`

@@ -12,7 +12,7 @@ import 'package:control_center/shared/widgets/section_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings → You → General, under Newsfeed: the signed-in user's feed registry — enable,
+/// Settings → You → Newsfeed: the signed-in user's feed registry — enable,
 /// remove and add feeds, and refresh them all. The list is per-user; another user's feeds
 /// are never visible here.
 class NewsfeedFeedsSection extends ConsumerWidget {

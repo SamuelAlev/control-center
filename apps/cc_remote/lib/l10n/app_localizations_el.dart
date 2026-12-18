@@ -2591,6 +2591,22 @@ class AppLocalizationsEl extends AppLocalizations {
       'Εκτέλεση εντολών στον κεντρικό υπολογιστή';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'Αλλαγή χώρων, συνομιλιών και εκτελέσεων';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'Διαγραφή χώρων, pipelines και εκτελέσεων';
+
+  @override
+  String get permissionAutomationChange =>
+      'Αλλαγή pipelines, ενεργοποιητών και προγραμματισμών';
+
+  @override
+  String get permissionRunStart =>
+      'Έναρξη εκτελέσεων σε άλλους χώρους και pipelines';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'Η σύνδεσή σας στο $provider έληξε. Συνδεθείτε ξανά.';
   }

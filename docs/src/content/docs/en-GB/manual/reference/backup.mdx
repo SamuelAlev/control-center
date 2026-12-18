@@ -2,17 +2,14 @@
 title: Backup, export and import
 description: The snapshot layout, the manifest, every backup operation and transfer route, and exactly which files a backup does and does not contain.
 slug: en-GB/manual/reference/backup
-sourceHash: d1feb53a97cf4654b956750e92bccb29d16af069
+sourceHash: 3223bad3acabbbe768eb900725d88161e553d788
 ---
 
 Everything Control Center can copy, hand over or adopt, and the exact shape of each
-artefact. To actually take a backup, see
-[Back up and restore](/en-GB/manual/guides/back-up-and-restore/); for why persistence is
-split this way, see [Workspaces and isolation](/en-GB/manual/concepts/workspaces/).
+artifact. For the tasks, see
+[Back up and restore](/en-GB/manual/guides/back-up-and-restore/).
 
 ## Artefacts
-
-There are three database-copy artefacts, with different scopes and deletion policies.
 
 | Artefact                | Written by                   | Shape                                 | Covers                        |
 | ----------------------- | ---------------------------- | ------------------------------------- | ----------------------------- |
@@ -20,15 +17,9 @@ There are three database-copy artefacts, with different scopes and deletion poli
 | **Workspace backup**    | `Workspace backup` pipeline  | Timestamped directory with one `.db`  | One workspace's database      |
 | **Workspace export**    | `workspace.export`           | A single `.db` **file**               | One workspace's database      |
 
-All are written with SQLite `VACUUM INTO`, which is safe against a live WAL database:
-it takes a read transaction, produces a defragmented and transactionally consistent
-copy, and never requires stopping the server.
-
-These files and downloaded copies are **not encrypted at rest** by Control Center.
-The end-to-end encrypted transfer protects bytes in transit between a paired client
-and its `cc_server`, on either direct or brokered-relay connections. Protect local
-storage and off-machine copies separately; the server and any authorised recipient
-can read the database files.
+All are written with SQLite `VACUUM INTO`, a consistent copy of a live database, so
+the server never stops. None is encrypted at rest; only the transfer between a paired
+client and the server is.
 
 ## Snapshot layout
 
@@ -39,30 +30,21 @@ can read the database files.
   <workspaceId>/workspace.db      one directory per workspace
 ```
 
-The layout mirrors the live data directory exactly, which is what makes restoring an
-install a copy back rather than a translation. The directory name is the UTC timestamp
-with `:` and `.` replaced by `-`, so it is filesystem-safe on Windows and sorts
-chronologically as a plain string.
+The layout mirrors the live data directory, so restoring an install is a copy back.
+The directory name is the UTC timestamp with `:` and `.` replaced by `-`.
 
 Scheduled workspace backups live separately at
 `<dataDir>/backups/workspace-backups/<workspaceId>/<timestamp>/workspace.db`.
-Each has a `manifest.json` for that one file and no `global.db`; they are not install
-snapshots. A restore keeps the database it replaces in the same place, as
-`<timestamp>-pre-restore`.
-The weekly pipeline's retention step removes only backups of its own workspace
-older than its configured age (30 days by default); manually created install
-snapshots are never rotated by that step. `server.listBackups` lists only install
-snapshots, including unverified ones; `workspace.listBackups` lists one workspace's
-scheduled backups.
-
-Deleting a workspace leaves this directory in place. The workspace's schedule stops with
-it, so nothing rotates those backups any more, and they stay until the install owner
-removes them. `server.listOrphanedBackups` reports them.
-
+Each has a `manifest.json` for that one file and no `global.db`. A restore keeps the
+database it replaces in the same place, as `<timestamp>-pre-restore`. The weekly
+pipeline's retention step removes only backups of its own workspace older than its
+configured age (30 days by default), and a directory there without a manifest once it
+is an hour old. Deleting a workspace stops its schedule, so its backups stay until the
+install owner removes them.
 
 ### `manifest.json`
 
-| Field                      | Type            | Meaning                                                             |
+| Field            | Type   | Meaning                                                                        |
 | -------------------------- | --------------- | ------------------------------------------------------------------- |
 | `format`                   | int             | Manifest format. Currently `2`                                      |
 | `created_at`               | ISO-8601 UTC    | When the snapshot was taken                                         |
@@ -87,21 +69,18 @@ after it was written:
 
 A workspace is skipped when it is registered but has never been written to (`no_file`),
 when its database fails the integrity check (`damaged`; a damaged copy is never taken),
-or when its copy or the check of that copy failed (`failed`). Either way the snapshot
-still completes and the manifest names what is missing. The manifest is written last.
+or when its copy or the check of that copy failed (`failed`). The manifest is written
+last.
 
 ### Completeness
 
 `server.listBackups` reports a `complete` flag per snapshot. It is false when the
-manifest is absent, unparseable or of another format, when a file it names is missing
-or has another size, or when a copy did not pass its check. The app shows such a
-snapshot as **Unverified**. Snapshots taken before format `2` are in that state.
-
-An unverified snapshot is still listed, because a snapshot an operator cannot see is a
-snapshot they believe they have. When the manifest is unreadable the listing falls back
-to the layout itself and reports whichever `<workspaceId>/workspace.db` files it finds —
-those remain individually adoptable through `workspace.import` even though the snapshot
-as a whole cannot restore an install.
+manifest is absent, unparseable or of another format, when it names a skipped
+workspace, when a file it names is missing or has another size, or when a copy did not
+pass its check. The app shows such a snapshot as **Unverified**. Snapshots taken before
+format `2` are in that state. An unverified snapshot is still listed; when its manifest
+is unreadable, the listing reports whichever `<workspaceId>/workspace.db` files it
+finds, and each can still be restored through `workspace.import`.
 
 A listed snapshot or scheduled backup carries `pinned_reason: "last_good_copy"` while
 it holds the newest verified copy of a workspace whose live database is damaged. The
@@ -117,6 +96,7 @@ database, and none of the rest travels:
 | `global.db`                         | Yes            | No                     |
 | `<workspaceId>/workspace.db`        | Yes            | Yes (it *is* the file) |
 | `<workspaceId>/code_index.db`       | No             | No                     |
+| `<workspaceId>/cache.db`            | No             | No                     |
 | `<workspaceId>/blobs/`              | No             | No                     |
 | `<workspaceId>/skills/`             | No             | No                     |
 | `<workspaceId>/agents/`             | No             | No                     |
@@ -129,33 +109,22 @@ database, and none of the rest travels:
 | `rigs/`                             | No             | No                     |
 | `_agent_hooks/`                     | No             | No                     |
 
-Some of that is disposable — `spaces/` holds copy-on-write worktrees that are
-re-provisioned from the repos, `pr_clones/` is a cache, `code_index.db` is rebuilt,
-`models/` re-downloads, `rigs/` is machine state. Some of it is not: `blobs/` holds pasted images that rows in the
-database point at, `skills/` and `agents/` hold the files an agent runs with, and
-`secrets.json` holds every pairing key, provider credential and SSO setting on the
-install. See [Back up and restore](/en-GB/manual/guides/back-up-and-restore/#copy-backups-off-the-machine)
-for covering the rest.
-:::note[Secrets stay out of the databases]
-`workspace.db` is the whole workspace: conversations, run logs, repository links,
-environment definitions and members. Pipeline webhook tokens and ticket-sync webhook
-secrets are in `secrets.json`: the database holds a reference to each, and the route
-index holds a keyed hash of each token. A workspace restored on another install
-therefore receives no webhooks until its triggers are saved again there. Provider
-sign-ins, device keys and user secrets are in `global.db` and `secrets.json`.
-:::
+Disposable: `spaces/` (copy-on-write worktrees, re-provisioned from the repos),
+`pr_clones/`, `code_index.db` and `cache.db` (rebuilt), `models/` (re-downloaded) and
+`rigs/` (machine state). Not disposable: `blobs/` (pasted images the database points
+at), `skills/` and `agents/` (the files an agent runs with), `chat_credentials/` (chat
+bot tokens) and `secrets.json` (every pairing key, provider credential, webhook secret
+and SSO setting on the install). See [Copy backups off the
+machine](/en-GB/manual/guides/back-up-and-restore/#copy-backups-off-the-machine).
 
-:::note[Chat tokens deliberately stay behind]
-`chat_credentials/` sitting beside the database rather than inside it is why a workspace
-handed to somebody else carries no live bot tokens. See the
-[chat bridge reference](/en-GB/manual/reference/chat-bridge/).
-:::
+`workspace.db` is the whole workspace: conversations, run logs, repository links,
+environment definitions and members. It holds no secret, so a workspace restored on
+another install receives no webhooks until its triggers are saved again there.
 
 ## Operations
 
-Install backup RPCs and workspace export/import are `fullClient`-only: a paired
-phone cannot trigger them. All are absent entirely — not refused, structurally
-missing — on a server with no backup port wired, such as the demo server.
+Every operation needs a full client (desktop or web); a paired phone cannot call
+them. A demo server has none of them.
 
 | Op                   | Kind   | Scope     | Minimum role | Arguments     | Returns                       |
 | -------------------- | ------ | --------- | ------------ | ------------- | ----------------------------- |
@@ -172,18 +141,17 @@ missing — on a server with no backup port wired, such as the demo server.
 | `workspace.importHolds.resolve` | mutate | Workspace | `owner`, and the server owner | `hold_id`, `accept` | `{ok, applied}` |
 | `workspace.delete`   | mutate | Install*  | `owner`      | `id`          | registry row marked deleted   |
 
-* `workspace.delete` is unscoped because the row it marks lives in the global
-registry; its handler checks the caller's membership of the named workspace
-and requires `owner`.
+\* `workspace.delete` names the workspace in `id` and requires its `owner`.
 
-`path` in every response is a path on the **server host**.
+**Install owner** is the [server owner](/en-GB/manual/concepts/authorisation/#the-server-owner).
+Restoring needs both the server owner and the workspace's `owner`; anyone else, and
+every caller on a host with no recorded owner, is refused with
+`server_owner_required`. `path` in every response is a path on the **server host**.
 
 `server.listOrphanedBackups` returns one entry per workspace that is no longer live:
 `workspace_id`, `workspace_name` when the registry still knows it, and `backups`.
-A deleted workspace can no longer pass a workspace role check, so its backups belong to
-the install owner. `server.deleteOrphanedBackup` refuses a live workspace, whose
-backups stay behind `workspace.deleteBackup` and that workspace's own roles. Both delete
-ops accept only a listed timestamp directory name, not a path.
+`server.deleteOrphanedBackup` refuses a live workspace. Every delete op accepts only a
+listed timestamp directory name, not a path.
 
 `workspace.importHolds.list` returns what an import held back. Each hold has an `id`,
 a `kind` (`action_policy`, `sandbox_exec_grant`, `repo_grant`, `membership_role` or
@@ -191,26 +159,6 @@ a `kind` (`action_policy`, `sandbox_exec_grant`, `repo_grant`, `membership_role`
 `workspace.importHolds.resolve` with `accept: true` grants it again and with `false`
 drops it. `applied` is false when whoever or whatever the grant was for is no longer in
 the workspace.
-
-:::note[A whole-install snapshot is owner-gated on both lanes]
-`server.backupNow`, `server.listBackups`, and `server.deleteBackup` require the
-install **owner** (`ServerAuthority.serverOwner`), the same gate as
-`GET /backup/snapshot`. A snapshot captures every workspace's database, so
-being an admin of one workspace is not enough to manage the others. Deletion
-accepts only the listed timestamp directory name, not an arbitrary server
-path, and removes the whole snapshot (including unverified snapshots).
-Per-workspace export and scheduled-backup downloads stay on workspace admin.
-:::
-
-:::note[Restore is the server owner's]
-`workspace.import` and `POST /backup/restore` make the server adopt a database
-file whose rows it then treats as its own: repository links and who made them,
-environment definitions that run on the host, worktree and log paths. So both
-need the server owner (`ServerAuthority.serverOwner`), who must also be the
-workspace's owner. Anyone else, and every caller on a host with no recorded owner,
-is refused with `server_owner_required`. No trigger, view, column or constraint the
-file brings is adopted.
-:::
 
 ### `server.listBackups` response
 
@@ -240,13 +188,8 @@ for a snapshot whose manifest could not be read).
 ```
 
 `created_at` is omitted when the manifest could not be read. `bytes` at the top level is
-the real size on disk of the whole directory, not the manifest's own sum — the question
-an operator pruning snapshots is asking is what the directory costs, not what the backup
-meant to write.
-
-Each `workspaces[].path` is exactly what `workspace.import` takes as `source_path`. That
-is deliberate: "restore this workspace from this snapshot" *is* the import op, so the two
-cannot drift into different treatments of the same file.
+the real size on disk of the whole directory. Each `workspaces[].path` is what
+`workspace.import` takes as `source_path`: restoring from a snapshot is an import.
 
 ### `workspace.import` validation
 
@@ -270,22 +213,17 @@ exactly. Grants a file may not give itself are taken out of it: approvals to run
 environment definition on the host are cleared, and action rules that allow or prompt,
 sandbox exec grants, repository grants above read, roles above member and invites to
 those roles become holds for the server owner to review. The importer keeps or gets the
-owner role. The database being replaced is kept as a scheduled backup named
-`<timestamp>-pre-restore`, the staged file is renamed into place with the workspace's
-connections closed, `code_index.db` is deleted to be rebuilt, and the FTS indexes are
-rebuilt.
+owner role. No trigger, view, column or constraint the file brings is adopted. The
+database being replaced is kept as a scheduled backup named `<timestamp>-pre-restore`,
+the staged file is moved into place, and `code_index.db` and `cache.db` are deleted to
+be rebuilt.
 
 ## Transfer routes
 
-The export/import and snapshot listing operations above speak in server-side
-paths, which is a complete answer only when the server is your own machine.
-These HTTP-shaped routes carry backup bytes **inside the same authenticated,
-end-to-end encrypted resource tunnel** as other sensitive resources,
-whether the RPC connection is direct or brokered. They are
-not public HTTP file-transfer endpoints: a request to one on the public listener
-returns `426 Upgrade Required`, even from loopback. In the encrypted tunnel, the
-Noise-authenticated device must match `d`; the handler additionally checks the
-device's signature over its target string using its pairing PSK and the role below.
+These routes carry backup bytes between a paired client and the server inside the
+end-to-end encrypted resource tunnel, on direct and relayed connections alike; the
+relay cannot read them. On the public HTTP listener they answer `426`. Each request is
+signed by the paired device `d` over its target string.
 
 | Route                   | Method | Query           | Signed target                  | Requires                |
 | ----------------------- | ------ | --------------- | ------------------------------ | ----------------------- |
@@ -295,10 +233,7 @@ device's signature over its target string using its pairing PSK and the role bel
 | `/backup/restore`       | POST   | `w`, `d`, `s`   | `backup-restore:<workspaceId>`   | Install **owner** who is also workspace **owner** (`403` with `server_owner_required` otherwise) |
 
 `w` is a workspace id, `n` a snapshot or scheduled backup directory name, `d` the calling
-device id, `s` the signature. On `/backup/snapshot`, `n` is resolved against the backup
-listing rather than joined onto the backups root, so the route cannot be aimed at a
-directory the listing would not have shown. On `/backup/stored` it must be a timestamp
-name, and the file must be a real file inside that workspace's own backup directory.
+device id, `s` the signature. `n` must be a name the backup listing shows.
 
 | Status | Cause                                                                              |
 | ------ | ----------------------------------------------------------------------------------- |
@@ -310,30 +245,12 @@ name, and the file must be a real file inside that workspace's own backup direct
 | `426`  | Any direct request to a transfer path on the public HTTP listener; use a paired client's encrypted resource tunnel |
 | `500`  | The export or archive failed server-side                                            |
 
-All three downloads respond `Cache-Control: no-store` with `Accept-Ranges: none`.
-`/backup/workspace` and `/backup/snapshot` mint a **fresh** copy per request and delete it
-once streamed, so a cached or resumed response would splice bytes from two different
-exports into one file that looks valid and is not.
-
-`/backup/stored` is the exception: it streams a scheduled backup as `<workspaceId>-<name>.db`
-and leaves the file in place, because that file is the backup.
-
-`/backup/snapshot` returns `<name>.zip`, entries relative to the snapshot root so
-unpacking reproduces `manifest.json` + `global.db` + `<workspaceId>/workspace.db`.
-Entries are written in sorted order, so two archives of the same snapshot are the same
-archive.
-
-`/backup/restore` streams the body straight to a staging file rather than buffering it,
-bounds it before and during the read, and deletes the staged file on **every** path out
-including a refusal.
-
-::::caution[Direct and relay use the same encrypted transfer]
-The relay carries resource requests, streamed responses and upload bytes as
-ciphertext; it cannot read backup contents. A server-side path remains a path
-on the server host, not a file on the relay. Access still requires the paired
-device, target signature and applicable workspace or install role. Neither
-transport encrypts the resulting backup files at rest.
-::::
+Downloads answer `Cache-Control: no-store` and `Accept-Ranges: none`, so an interrupted
+download starts over. `/backup/workspace` and `/backup/snapshot` make a fresh copy per
+request and delete it once streamed. `/backup/stored` streams a scheduled backup as
+`<workspaceId>-<name>.db` and leaves it in place. `/backup/snapshot` returns
+`<name>.zip`; unpacking it reproduces the snapshot layout. `/backup/restore` deletes its
+staged upload on every path out, a refusal included.
 
 ## Paths and limits
 
@@ -349,15 +266,11 @@ transport encrypts the resulting backup files at rest.
 | Upload ceiling                 | 8 GiB per encrypted `/backup/restore` upload                |
 | Retention                      | Install snapshots: manual deletion. Workspace backups: weekly pipeline, 30-day default, or manual deletion. Backups of a deleted workspace: manual deletion only |
 
-The `exports/`, `transfer/`, and `workspace-backups/` directories are not
-install snapshots and are excluded from `server.listBackups`. Only the last
-directory has scheduled retention, and only while its workspace exists; deleting an
-install snapshot requires the install owner's explicit action.
+The `exports/`, `transfer/` and `workspace-backups/` directories are not install
+snapshots and are left out of `server.listBackups`.
 
 ## See also
 
-- [Back up and restore](/en-GB/manual/guides/back-up-and-restore/) — the recipes these operations belong to
-- [Workspaces and isolation](/en-GB/manual/concepts/workspaces/) — why one workspace is one file
-- [`cc_server` CLI](/en-GB/manual/reference/cc-server-cli/) — the data directory these paths sit in
-- [Route map](/en-GB/manual/reference/route-map/) — where the UI lives
-- [Architecture](/en-GB/manual/concepts/architecture/) — the client/server split the paths follow
+- [Back up and restore](/en-GB/manual/guides/back-up-and-restore/): the tasks these operations belong to
+- [Workspaces and isolation](/en-GB/manual/concepts/workspaces/): why one workspace is one file
+- [`cc_server` CLI](/en-GB/manual/reference/cc-server-cli/): the data directory these paths sit in

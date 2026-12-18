@@ -2,31 +2,12 @@
 title: Instal dan kelola skill
 description: Pasang dan perbarui skill ruang kerja melalui gerbang pemindaian, lalu bandingkan revisi tersimpan dengan evaluasi skill yang beranggaran.
 slug: id-ID/panduan-pengguna/panduan-praktis/kelola-skill
-sourceHash: 09e63b389de7b11987195a8554c734f244899f03
+sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
 ---
 
-Panduan ini menunjukkan cara mengisi ruang kerja dengan skill dari GitHub:
-tambahkan sebuah repositori sebagai sumber, pasang skill yang Anda inginkan
-darinya, dan jaga agar semuanya tetap mutakhir seiring waktu. Anda juga dapat
-mengevaluasi revisi tersimpan terhadap baseline yang diselaraskan sebelum
-memutuskan apakah akan mempertahankannya.
+Skill berada di **Pengaturan → Ruang kerja → Skill**, dalam dua tab: **Terpasang** (skill ruang kerja ini, termasuk editor **Skill baru**) dan **Sumber** (repositori GitHub tempat memasang). Skill yang Anda pasang hanya milik ruang kerja ini.
 
-Hal penting yang perlu diketahui sebelum memulai: **repositori sumber tidak
-tepercaya.** Nama, deskripsi, dan jumlah bintangnya ditulis oleh siapa pun yang
-memilikinya. Setiap pemasangan melewati gerbang pemindaian antivirus sebelum
-apa pun mencapai disk atau prompt agen. Putusan itu adalah pemeriksaan
-penerimaan, bukan bukti bahwa sebuah skill aman atau berguna. Baca
-[bagian skill di model agen](/id-ID/panduan-pengguna/konsep/model-agen/) untuk
-model pemasangannya, dan
-[Evaluasi dan kualitas](/id-ID/panduan-pengguna/konsep/evaluasi-dan-kualitas/)
-untuk memahami bagaimana bukti perilaku berbeda dari sebuah pemindaian.
-
-Skill berada di **Pengaturan → Ruang kerja → Skill**
-(`/workspaces/<id>/settings/workspace/skills`). Skill bercakupan ruang kerja:
-skill yang Anda pasang di sini hanya milik ruang kerja ini. Halaman ini memiliki
-dua tab: **Terpasang** (skill lokal, termasuk penyunting **Skill baru**) dan
-**Sumber** (katalog GitHub). Kedua operasi tulis melewati gerbang pemindaian
-yang sama.
+Repositori sumber tidak tepercaya: nama, deskripsi, dan jumlah bintangnya ditulis oleh siapa pun yang memilikinya. Setiap pemasangan dan setiap penyimpanan melewati pemindaian antivirus sebelum apa pun mencapai disk atau prompt agen. Pemindaian yang lulus hanyalah pemeriksaan penerimaan, bukan bukti bahwa sebuah skill aman atau berguna. Lihat [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/#skill).
 
 ## Tambahkan repositori skill
 
@@ -35,93 +16,31 @@ yang sama.
 3. Tempelkan URL repositori GitHub, misalnya `https://github.com/anthropics/skills`,
    lalu konfirmasi.
 
-Server memeriksa bahwa repositori itu ada dan terlihat dengan kredensialnya,
-lalu menambahkannya ke bilah kiri. Tidak ada toko terkurasi di tengahnya:
-repositori GitHub mana pun bisa dipakai, yang berarti reputasinya menjadi
-penilaian Anda sendiri — jumlah bintang hanyalah bukti, bukan jaminan.
-
-Skill sebuah repositori adalah direktori yang berisi `SKILL.md` (hingga tiga
-tingkat kedalaman, ditambah tata letak marketplace plugin Claude
-`plugins/<plugin>/skills/<skill>`, dengan pohon dependensi dan vendor
-dilewati). Jika kisinya nanti menyatakan repositori itu tidak punya skill,
-itulah artinya: tidak ada direktori di dalamnya yang cocok dengan konvensi
-skill.
-
-## Periksa skill sebelum memasang
-
-Pilih sebuah repositori di bilah; skill-nya muncul sebagai kisi di sebelah
-kanan, dengan kolom filter di atasnya yang mempersempit katalog berdasarkan
-nama, deskripsi, atau slug. Klik sebuah kartu untuk membuka tampilan detailnya.
-Tampilan itu menunjukkan tiga hal:
-
-- **README**, yang dirender sebagai markdown — `README.md` direktori skill,
-  atau isi `SKILL.md` saat tidak ada README.
-- **Pratinjau pemindaian** — putusan (`pass`, `warn`, atau `quarantine`),
-  kemampuan yang dideklarasikan konten skill (menjalankan shell, menulis file,
-  akses jaringan…), dan setiap temuan yang dicatat pemindai.
-- **Jumlah file** — instalasi menulis seluruh direktori skill, bukan hanya
-  `SKILL.md`-nya.
-
-Pratinjau memindai byte persis yang akan ditulis oleh instalasi, jadi putusan
-yang Anda lihat adalah putusan yang akan diterima instalasi; tidak ada yang
-dinilai ulang di belakang Anda.
+Skill sebuah repositori adalah direktori yang berisi `SKILL.md`. Jika repositori tidak menampilkan skill, tidak ada direktori di dalamnya yang sesuai dengan konvensi itu.
 
 ## Pasang skill
 
-1. Buka tampilan detail skill.
-2. Baca putusan pemindaiannya. Untuk putusan `warn` atau `pass`, tekan
-   **Pasang**.
-3. Untuk putusan `quarantine`, tombol pasang tetap nonaktif sampai Anda
-   mencentang **Saya paham risikonya — instal saja**. Penimpaan itu dicatat,
-   bukan diasumsikan.
+1. Pilih repositori di rel, lalu klik kartu sebuah skill. Tampilan detail menunjukkan README-nya, **Putusan pemindaian** (**Lulus**, **Peringatan**, atau **Dikarantina**) beserta kapabilitas dan temuan di baliknya, serta jumlah file yang ditulisnya.
+2. Tekan **Pasang**.
+3. Untuk skill **Dikarantina**, tombol pasang tetap nonaktif sampai Anda mencentang **Saya paham risikonya — instal saja**. Penimpaan itu dicatat.
 
-Instalasi menulis direktori skill ke dalam ruang kerja, mencatat pin di
-`skills-lock.json` (repositori sumber, path, commit asalnya, dan hash konten),
-lalu skill itu menjadi tersedia bagi agen di ruang kerja. Kartu bertanda
-**Nama sudah digunakan** berarti skill lain sudah memakai nama itu secara lokal
-— copot dulu skill tersebut.
+Pratinjau memindai file yang tepat akan ditulis oleh pemasangan, sehingga putusan yang Anda lihat adalah putusan yang didapat pemasangan. Pemasangan menyematkan skill ke commit asalnya di `skills-lock.json`. Kartu yang bertanda **Nama sudah digunakan** berarti skill lain yang berbeda sudah memiliki nama itu secara lokal; copot pemasangan yang itu terlebih dahulu.
 
 ## Perbarui skill dari waktu ke waktu
 
-Kartu untuk skill yang terinstal membawa lencana: **Terinstal**, atau
-**Pembaruan tersedia** saat repositori sudah bergerak melewati commit yang Anda
-sematkan. Buka tampilan detail dan tekan **Perbarui** untuk mengambil ulang
-pada commit baru. Pembaruan melewati gerbang pemindaian yang sama seperti
-instalasi — skill yang versi barunya dikarantina akan ditolak dan versi yang
-Anda miliki tetap bertahan. Hash versi lama disimpan sebagai rujukan rollback di
-kunci.
+Kartu menampilkan **Pembaruan tersedia** saat repositori sudah bergerak melewati commit yang Anda sematkan. Buka tampilan detail dan tekan **Perbarui**. Pembaruan melewati pemindaian yang sama; versi baru yang dikarantina akan ditolak dan versi yang Anda miliki tetap bertahan.
 
 ## Evaluasi skill
 
 1. Buka **Pengaturan → Ruang kerja → Skill**, pilih skill yang terpasang, dan
    simpan setiap perubahan. Di **Evaluasi skill**, periksa hash paketnya.
-2. Pilih **Mulai evaluasi**. Pilih **Kumpulan tugas** yang sesuai dengan tujuan
-   skill dan sebuah **Adapter**. Harness bawaan memakai penyedia yang telah
-   dikonfigurasi dan model yang mendukung alat. **Claude Code** memakai akun
-   Claude terkelola bawaan dan pengenal model yang konkret; masuk dulu di
-   **Pengaturan → Server → Penyedia model → Akun Claude Code**. Ini tidak meminjam login pribadi operator server.
+2. Pilih **Mulai evaluasi**. Pilih **Kumpulan tugas** yang sesuai dengan tujuan skill dan sebuah **Adapter**: **Harness bawaan** menggunakan penyedia yang telah dikonfigurasi dan model yang mendukung alat; **Claude CLI** menggunakan akun Claude terkelola bawaan dan pengenal model yang konkret (masuk terlebih dahulu di **Pengaturan → Server → Penyedia model → Akun Claude Code**).
 3. Pilih **Perbandingan** dari tabel di bawah.
 4. Atur **Pengulangan per tugas** (1–20) dan **Anggaran (sen AS)**. Misalnya,
    `100` berarti US$1. Pilih **Mulai evaluasi** untuk mengotorisasi pekerjaan
    penyedia berbayar.
 5. Ikuti kampanyenya di **Observabilitas → Kualitas**, atau kembali melalui
    **Buka Kualitas** di panel skill.
-
-Untuk langganan **Claude Code** dan **Codex OAuth**, anggaran adalah **ambang
-penghentian penggunaan yang setara API**, bukan batas faktur atau ukuran kuota
-langganan. `100` memungkinkan ambang US$1: panggilan yang sedang berjalan dapat
-melampauinya, tetapi tidak ada panggilan berikutnya yang dimulai begitu
-penggunaan yang dilaporkan mencapainya. Penggunaan yang tidak diketahui juga
-menghentikan panggilan berikutnya. Anggaran yang kecil dapat membuat
-perbandingan menjadi sebagian; ini tidak menjanjikan penyelesaian kumpulan
-tugas yang dipilih.
-
-Penyedia berbasis kunci API tetap menyimpan reservasi per panggilan yang
-konservatif berdasarkan batas token dan harga yang terdokumentasi. Penyedia ini
-dapat menolak `100` sebelum berbelanja ketika satu panggilan yang direservasi
-secara aman membutuhkan lebih banyak. Galatnya mengidentifikasi model yang
-dipilih dan reservasi minimum; pilih model yang lebih murah atau tingkatkan
-anggaran tersebut.
 
 | Perbandingan | Gunakan untuk menjawab |
 | --- | --- |
@@ -134,56 +53,23 @@ anggaran tersebut.
 sebuah revisi sebelum menggantinya jika Anda ingin memakainya sebagai baseline;
 riwayat Git sembarang tidak diimpor.
 
-Perubahan yang belum disimpan, hash yang tidak tersedia, dan mode demo hanya-baca
-menonaktifkan peluncuran. Server juga memeriksa akses ruang kerja/repositori,
-karantina pemindaian, kebijakan tindakan, dukungan model, harga, dan isolasi
-eksekusi. Selesaikan pemeriksaan yang gagal alih-alih mengabaikannya. Identitas
-penyedia/model dicatat, tetapi alias model jarak jauh tidak membekukan bobot
-dasar penyedia.
+Pada langganan Claude atau Codex, anggaran adalah ambang berhenti atas penggunaan setara API, bukan batas tagihan: sebuah panggilan yang sedang berjalan dapat melampauinya, lalu tidak ada panggilan lanjutan yang dimulai. Anggaran kecil dapat membuat perbandingan menjadi parsial. Penyedia dengan kunci API memesan biaya setiap panggilan di muka dan dapat menolak mulai ketika satu panggilan memerlukan lebih dari anggaran; galatnya menyebut model dan minimumnya. Pilih model yang lebih murah atau naikkan anggarannya.
 
-### Periksa, batalkan, dan ekspor
+Perubahan yang belum disimpan, hash yang tidak tersedia, dan mode demo hanya-baca menonaktifkan peluncuran. Server juga memeriksa akses ruang kerja/repositori, karantina pemindaian, kebijakan tindakan, dukungan model, harga, dan isolasi eksekusi. Selesaikan pemeriksaan yang gagal alih-alih melewatinya.
 
-Baca cakupan dan pengeluaran bersama hasil per tugas dan regresi. Buka setiap
-percobaan untuk memeriksa pemuatan skill yang teramati, peristiwa alat, galat,
-dan bukti pemverifikasi. Hasil **sebagian**, **kedaluwarsa**, dan **belum dapat
-disimpulkan** bukan rekomendasi untuk menerapkan sebuah revisi. Hash sebuah
-laporan mengidentifikasi paket yang ditangkap, belum tentu paket yang sedang
-terpasang.
+### Baca, batalkan, dan ekspor
 
-Gunakan **Batalkan proses** untuk pekerjaan yang mengantre atau aktif.
-Percobaan yang selesai tetap terlihat; pembatalan tidak mengembalikan pekerjaan
-penyedia yang sudah dilakukan. **Salin JSON yang disamarkan** menyalin ekspor
-bukti yang terbatas ke papan klip, bukan bundel pemutaran ulang sumber privat
-yang lengkap. Lihat
-[Evaluasi dan kualitas](/id-ID/panduan-pengguna/konsep/evaluasi-dan-kualitas/)
-untuk batas bukti dan platform.
+Hasil parsial, usang, dan yang belum diputuskan (**Tidak ada keputusan (bukti belum cukup)**) bukan rekomendasi untuk mengadopsi revisi. Buka percobaan individual untuk melihat pemuatan skill, peristiwa alat, galat, dan bukti verifikator. **Batalkan eksekusi** menghentikan pekerjaan yang mengantre atau aktif; percobaan yang sudah selesai tetap ada dan belanja yang sudah terpakai tidak dikembalikan. **Salin JSON yang disamarkan** menyalin ekspor bukti yang dibatasi. Lihat [Evaluasi dan kualitas](/id-ID/panduan-pengguna/konsep/evaluasi-dan-kualitas/) untuk cara membaca buktinya.
 
 ### Evaluasi ulang setelah pembaruan
 
-Evaluasi ulang berbayar otomatis **nonaktif secara default**. Setelah
-mengevaluasi revisi saat ini, pilih kampanye di **Konfigurasi kebijakan
-pembaruan** lalu pilih **Aktifkan evaluasi pembaruan**. Mengubah kebijakan ini
-memerlukan izin administrator ruang kerja. Kampanye yang dipilih memasok
-kumpulan tugas, adapter, penyedia/model, perbandingan, pengulangan, dan
-anggaran.
-
-Perubahan konten yang diterima setelahnya menjadwalkan pekerjaan beranggaran;
-hash yang tidak berubah dideduplikasi. **Nonaktifkan evaluasi pembaruan**
-mencegah penerimaan otomatis di masa mendatang. Gunakan **Batalkan proses**
-untuk kampanye yang sudah diterima. Laporan historis tetap melekat pada hash
-paket aslinya; evaluasi ulang tidak menerbitkan, mengaktifkan, atau menulis
-ulang sebuah skill.
+Evaluasi ulang berbayar **nonaktif secara default**. Setelah mengevaluasi revisi saat ini, admin ruang kerja memilih sebuah kampanye di bawah **Konfigurasi kebijakan pembaruan** dan mengaktifkan **Evaluasi pembaruan**. Setiap perubahan konten berikutnya kemudian memulai run dengan anggaran menggunakan pengaturan kampanye tersebut. Mematikannya menghentikan run mendatang; **Batalkan eksekusi** menghentikan satu run yang sudah dimulai.
 
 ## Copot skill, hapus repositori
 
-**Copot** (di tampilan detail skill yang terinstal, atau hapus di tab
-Terpasang) menghapus direktori skill dan pin kuncinya sekaligus — skill yang
-dicopot tidak meninggalkan apa pun.
+**Copot** (di tampilan detail skill yang terpasang, atau hapus di tab Terpasang) menghapus direktori skill dan pin kuncinya sekaligus.
 
-**Menghapus repositori** dari bilah hanya menghapus katalognya: skill yang Anda
-pasang darinya tetap terinstal dan tetap diperbarui, karena pin mencatat
-repositori berdasarkan nama, bukan berdasarkan rujukan ke entri sumbernya.
-Tambahkan kembali repositori itu jika Anda ingin menelusurinya lagi.
+**Menghapus repositori** dari bilah hanya menghapus katalognya: skill yang Anda pasang darinya tetap terpasang dan tetap diperbarui.
 
 ## Memanggil skill
 
@@ -195,21 +81,9 @@ dengan perintah slash bawaan (`/plan`, `/goal`, `/loop`, `/compact`):
 - `/skill:<repo>:<name>` — skill yang disertakan repo yang di-checkout di space
   ini
 
-`/skill:plan` adalah yang menjangkau skill bernama
-`plan`; `/plan` selalu merupakan bawaan.
-
 ## Skill bercakupan repo
 
-Repo yang di-checkout dapat menyertakan skill-nya sendiri, di `.agents/skills/`,
-`.agent/skills/`, `.claude/skills/`, `.opencode/skills/`, atau `skills/`. Skill
-itu **tidak** dipasang melalui halaman ini. Agen hanya membawa skill repo
-tempatnya sedang bekerja; skill itu berganti saat agen berpindah. Composer
-tidak dibatasi seperti itu: `/skill:<repo>:<name>` menjangkau repo mana pun di
-space.
-
-Skill repo melewati pemindaian yang menolak secara default yang sama (`pass` /
-`warn` / `quarantine`) sebelum frontmatter-nya mencapai prompt. `warn` diterima;
-`quarantine` ditahan, tanpa penimpaan operator di jalur itu.
+Repositori yang sudah di-checkout dapat menyertakan skill-nya sendiri, di `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/`, atau `skills/`. Skill itu **tidak** dipasang melalui halaman ini. Agen hanya membawa skill repo tempatnya sedang bekerja; skill itu berganti saat agen berpindah. Skill repo melewati pemindaian yang sama; skill yang dikarantina ditahan, tanpa penimpaan.
 
 Lihat [Skill dengan cakupan
 repo](/id-ID/panduan-pengguna/konsep/model-agen/#skill-dengan-cakupan-repo) dan
@@ -219,6 +93,7 @@ repo](/id-ID/panduan-pengguna/konsep/model-agen/#skill-dengan-cakupan-repo) dan
 
 - [Chat dengan agen](/id-ID/panduan-pengguna/panduan-praktis/chat-dengan-agen/)
 - [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
+- [Kelola memori ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-memori/): perubahan skill yang diusulkan agen
 
 ## Konsep terkait
 

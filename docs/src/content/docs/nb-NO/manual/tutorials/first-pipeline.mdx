@@ -1,99 +1,74 @@
 ---
 title: Bygg din første pipeline
-description: Opprett en pipeline-mal, konfigurer steget i den, tillat manuelle kjøringer og start en.
+description: Opprett en pipeline, gi den et rom og et agentsteg, og start en kjøring.
 slug: nb-NO/handbok/veiledninger/forste-pipeline
-sourceHash: 242b89933f53d247be8ed31007e625df4a043d73
+sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
 ---
 
 ## Dette skal du bygge
 
 Når du er ferdig med denne veiledningen, har du:
 
-- En lagret pipeline-mal som sender ut en agent med en prompt
-- Manuelle kjøringer slått på for den, slik at den kan startes for hånd
-- Én fullført kjøring, der stegets inndata og utdata er synlige
+- En lagret pipeline som åpner en samtale på et av repoene dine og sender ut en agent i den
+- Én fullført kjøring, der agentens arbeid er synlig steg for steg
 
-Forutsetninger: [Send ut din første agent](/nb-NO/handbok/veiledninger/forste-agent/) er fullført, slik at du har en agent med en adapter og en modell.
+Forutsetninger: [Send ut din første agent](/nb-NO/handbok/veiledninger/forste-agent/) er fullført, slik at du har en agent med en adapter og en modell, og et repo koblet til arbeidsområdet.
 
-En pipeline er en DAG av steg. Maler definerer grafen; kjøringer er utførelser. For modellen bak, les [Pipelines og automatisering](/nb-NO/handbok/konsepter/pipelines/); for hele stegvokabularet, [Pipeline-stegtyper](/nb-NO/handbok/referanse/pipeline-steg/).
+## Steg 1: Opprett en pipeline
 
-## Steg 1: Opprett en mal
+1. Gå til **Innstillinger → Arbeidsområde → Pipelines**
+2. Klikk **Ny pipeline**
+3. Trykk **Gi nytt navn** (blyanten ved siden av tittelen) og gi den navnet `code_quality_check`
 
-1. Gå til **Innstillinger → Arbeidsområde → Pipeline-maler**
-2. Trykk **Ny mal**
+**Sjekkpunkt.** Lerretet har én utløser av typen **Manuell kjøring**. Den er allerede aktivert, slik at pipelinen kan startes manuelt.
 
-Editoren åpnes på et forhåndsutfylt skjelett som heter **Ny pipeline** (id `pipeline_N`).
-Klikk på tittelen i toppteksten og gi den nytt navn — i denne veiledningen
-er `code_quality_check` et godt navn. Det finnes ingen id-dialog og ingen
-beskrivelsesfelt.
+## Steg 2: Åpne en samtale
 
-Lerretet er ikke tomt. En ny mal kommer ferdig koblet som **Trigger → Step →
-terminal**, der «Step» er en promptagentnode og terminalen er en usynlig
-vaktpost som editoren kobler på nytt til hver nåbar mottaker.
+Agentsteg fungerer i et rom som kjøringen åpner først.
 
-Du konfigurerer Step-noden som allerede ligger der.
+1. Dra **Open conversation** fra **Nodebibliotek** over på lerretet
+2. Dra fra utgangsporten på høyre kant av **Manuell kjøring** over på den nye noden
+3. Velg **Open conversation** og velg under **Arkiv som skal klones** repoet ditt, og skriv standardgrenen, for eksempel `main`, i **Gren (standard)**
 
-## Steg 2: Konfigurer steget
+**Sjekkpunkt.** En ledning går fra **Manuell kjøring** til **Open conversation**.
 
-1. Klikk på **Step**-noden på lerretet
-2. I panelet **Nodekonfig** til høyre angir du:
+## Steg 3: Legg til agentsteget
+
+1. Dra **Custom prompt** over på lerretet
+2. Dra fra utgangsporten til **Open conversation** over på den
+3. Velg **Custom prompt** og sett:
    - **Agent**: agenten din fra forrige veiledning
-   - **Promptmal**: «Se gjennom koden på gjeldende gren for kvalitetsproblemer. List opp det du finner.»
-3. La **Triggers from** stå urørt — noden er allerede koblet til å fyre etter Trigger
+   - **Promptmal**: «Se gjennom koden i dette repoet for kvalitetsproblemer. List opp det du finner.»
 
-## Steg 3: Lagre
+**Sjekkpunkt.** Feltet **Område** på noden viser **Opened by Open conversation**.
+
+## Steg 4: Lagre
 
 Trykk **Lagre** i toppteksten til editoren.
 
-**Sjekkpunkt.** Teksten «Ulagrede endringer» forsvinner.
-
-## Steg 4: Tillat manuelle kjøringer
-
-1. Klikk på den stiplede flisen **Legg til en utløser** på lerretet (eller dra
-   **Manuell kjøring** fra Utløsere-delen av nodebiblioteket) og velg **Manuell kjøring**.
-2. Velg den noden. I panelet til høyre slår du på **På** —
-   «Vis på kjøringssiden og start for hånd.»
-
-Dette er ikke valgfritt, og det er lett å overse. En ny mal opprettes **uten noen utløserrad i det hele tatt**, så før du slår dette på, vil ikke kjøringssiden vise den, og det finnes ingenting å starte. Bryteren skriver utløseren umiddelbart; den venter ikke på nok en lagring.
-
-Den samme bryteren ligger bak **Manuell kjøring** i toppteksten til editoren, der den står sammen med malens erklærte inndata.
+**Sjekkpunkt.** Teksten **Ulagrede endringer** forsvinner.
 
 ## Steg 5: Kjør den
 
 1. Klikk **Pipelines** i sidepanelet
 2. Klikk **Kjør pipeline** i toppteksten
 3. Velg `code_quality_check` i listen til venstre
-4. Klikk **Kjør pipeline** på skjemaet — malen din erklærer ingen inndata, så det er ingenting å fylle ut
+4. Klikk **Kjør pipeline** på skjemaet — pipelinen din erklærer ingen inndata, så det er ingenting å fylle ut
 
 **Sjekkpunkt.** Et varsel bekrefter at kjøringen er startet, og Control Center åpner kjøringsdetaljene.
 
-Motoren oppretter kjøringsoppføringen, fullfører utløseren, planlegger steget, sender ut agenten og fullfører kjøringen når den innkommende grenen til terminalnoden er ferdig.
+## Steg 6: Følg agenten
 
-## Steg 6: Undersøk resultatet
+Klikk på steget **Custom prompt** i grafen for å åpne detaljpanelet:
 
-Klikk på steget i kjøringen for å åpne detaljpanelet:
+- **Agentaktivitet** viser agentens kjøring, med en direkte transkripsjon av hva den leser og skriver
+- **Utdata** inneholder det den leverte når den er ferdig
 
-- Tidsstemplene **Startet** og **Ferdig** og **Varighet**
-- **Inndata**: tilstanden som sendes inn i steget
-- **Utdata**: det steget produserte — her agentens svar
-- **Agentaktivitet**, med en lenke videre til samtalen steget drev
-
-**Sjekkpunkt.** Steget står som fullført, og utdataene inneholder agentens gjennomgang.
-
-## Legge til flere steg
-
-Noder legges til ved å dra en oppføring fra nodebiblioteket til venstre ut på
-lerretet, eller ved å trykke **Legg til steg** (`+`) rett etter en node. Dra fra
-en nodes utgangsport til en annen node for å koble dem sammen, eller velg den
-nye noden og huk av for oppstrømssteget under **Triggers from**.
-
-Terminalnoden tegnes ikke og kan ikke velges. Editoren kobler den på nytt til
-hver nåbar mottaker, slik at en node du legger til etter den forhåndsplasserte
-Step-noden, fortsatt kjører.
+**Sjekkpunkt.** Alle steg står som fullført, og utdataene inneholder agentens gjennomgang.
 
 ## Oppsummering
 
-Du opprettet en mal, konfigurerte promptagentnoden den ble opprettet med, lagret den, gjorde den kjørbar manuelt, startet en kjøring og leste stegets inndata og utdata.
+Du opprettet en pipeline, ga den et rom i repoet ditt, la til et agentsteg, lagret den, startet en kjøring og fulgte med på agenten mens den arbeidet.
 
 Pipelines blir mye større enn dette — betingede rutere, parallelle grener, join-noder, for-each-fan-out, menneskelige porter — men formen endres aldri: steg i en DAG som fører tilstand videre.
 

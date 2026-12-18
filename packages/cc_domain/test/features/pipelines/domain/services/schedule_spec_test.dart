@@ -30,7 +30,7 @@ void main() {
     final trigger = PipelineTrigger(
       id: 't',
       eventType: 'schedule',
-      templateId: 'tpl',
+      pipelineId: 'tpl',
       workspaceId: 'ws',
       cronExpression: '*/20 * * * *',
     );

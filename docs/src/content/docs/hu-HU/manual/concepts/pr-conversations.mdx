@@ -2,7 +2,7 @@
 title: PR-beszélgetések
 description: Hogyan lesz egy GitHub PR-hozzászólásból ügynökkör webhook nélkül, mi jogosítja fel a szerzőt, és kihez van rendelve a beszélgetés mindkét oldala.
 slug: hu-HU/kezikonyv/fogalmak/pr-beszelgetesek
-sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
+sourceHash: 64047750ec5d5a0076726e78095aff5a457bd6a3
 ---
 
 Egy pull request már önmagában is az a hely, ahol a kód körüli beszélgetés
@@ -14,60 +14,22 @@ attribúció és korlátok mellett, mint bármi, amit az alkalmazásban gépelne
 hozzászólás és a címke ugyanúgy kapuzott: azon a tagon, aki írta vagy hozzáadta.
 A válaszok a GitHubon jönnek vissza, abban a szálban, ahol a kérdést feltették.
 
-Három döntés alakítja a funkciót, és mindegyik ugyanaz a döntés, amelyet a
-csevegőhíd a csevegéshez hozott, kódhosztra átfogalmazva: **melyik irányban fut a
-kapcsolat**, **mi jogosít fel egy kívülről érkező hozzászólást**, és **kihez van
-rendelve a beszélgetés mindkét oldala**.
-
 ## A szállítás módja a lekérdezés
 
-A GitHub egyetlen push-csatornája egy alkalmazás számára a webhook, a webhookhoz
-pedig bejövő URL kell — pont az, amit ez a felület szándékosan soha nem igényel.
-A felderítés ezért pásztázás: alkalmazástelepítésenként egy
-aliasolt keresés megkérdezi a GitHubot a `@usectrl` nevet említő
-PR-ekről és az átnézési címkét viselő nyitott PR-ekről, azoknak a PR-eknek,
-amelyeknek már van átnézési terük, beolvassuk a hozzászólásszálait, és mindent a
-hozzászólás azonosítója alapján vetünk össze azzal, amit az előző pásztázás
-látott. Saját alkalmazás percenként pásztáz, legfeljebb 25 PR-t. A Connecten
-keresztül a hívások a tagok saját GitHub-kvótáját használják, ezért a pásztázás
-kétpercenként fut, legfeljebb 10 PR-rel, és az a munkaterület, amely a kvótája
-15%-a alá esik, kimarad, amíg helyre nem áll. Maga a Connect soha nem látja a PR
-tartalmát.
+A GitHub egyetlen push-csatornája egy alkalmazás számára a webhook, a webhookhoz pedig bejövő URL kell – pont az, amit ez a felület soha nem igényel. Ezért a szerver pásztáz: lekérdezi a GitHubot a `@usectrl` nevet említő PR-ekről és az átnézési címkét viselő nyitott PR-ekről, beolvassa azoknak a PR-eknek a hozzászólásszálait, amelyeknek már van átnézési terük, és a hozzászólás-azonosítókat összeveti azzal, amit az utolsó pásztázáskor látott. Saját alkalmazás percenként pásztáz, legfeljebb 25 PR-t. A Connecten keresztül a hívások a tagok saját GitHub-kvótáját használják, ezért a pásztázás kétpercenként fut, legfeljebb 10 PR-rel, és az a munkaterület, amely a kvótája 15%-a alá esik, kimarad, amíg helyre nem áll.
 
-A tervezési következményeket érdemes megnevezni:
+A következmények:
 
-- **A késleltetés egy pásztázási intervallum, nem egy esemény.** A 👀
-  visszaigazolás egy pásztázáson belül megérkezik. Semmi sürgős nem múlik
-  rajta.
-- **Pontosan egyszer, hozzászólásonként.** A hozzászólás-azonosítók a GitHubon
-  egyediek; mindegyiket abban a pillanatban rögzítjük, amikor jogosultként
-  osztályozzuk, mielőtt bármi hatna rá. Egy összeomlás elveszítheti egy
-  hozzászólás feldolgozását, de soha nem indítja el kétszer.
-- **Az offline időt behozzuk, nem újrajátsszuk.** A látottak halmaza tartósan
-  tárolódik, így egy újraindulás leszállítja azt, ami a leállás alatt érkezett.
-  Az egyetlen kivétel a legelső pásztázás: mivel nincs mihez hasonlítani, minden
-  függőben lévő elem csendben rögzítésre kerül — egy üzemeltető, aki húsz PR-t
-  címkézett fel, mielőtt ez a szerver létezett, nem térhet vissza húsz futó
-  átnézéshez.
+- **A késleltetés egy pásztázási intervallum, nem egy esemény.** A 👀 visszaigazolás egy pásztázáson belül megérkezik.
+
 - **A címke egy halmaz, nem egy esemény.** A keresés a címke _jelenlétét_
   jelenti, így egy felcímkézett PR egyszer, és csakis egyszer indul el. Egy
   címke eltávolítás utáni újbóli hozzáadása láthatatlan a pásztázás számára; az
   újrafuttatás útja az említés.
 
-A keresés telepítési fiókonként egyszer fut, az adott tulajdonos saját kliensén,
-mert egy token csak a saját telepítése repóit látja — egyetlen, a
-teljes szerverre érvényes hitelesítő adat csendben elszalasztaná az alkalmazás
-összes többi telepítése alá tartozó PR-t.
-
 ## A tagság jogosít fel, nem a hozzászólás
 
-Egy PR-hozzászólás egy szerzőt hoz magával — egy hitelesítetlen külső
-identitást, amíg be nem bizonyosodik. A szerver a szerző megváltoztathatatlan,
-numerikus GitHub-fiókazonosítóját (soha nem a bejelentkezési nevét, amely
-átnevezhető és újrahasznosítható) veti össze a munkaterület tagjainak
-GitHub-bejelentkezéseivel, amelyeket TTL szerint építünk újra, mert az emberek
-bejelentkeznek és meghívót kapnak, miközben a szerver fut. Az `ai-review`
-címkénél az a személy kerül feloldásra, aki legutóbb hozzáadta.
+Egy PR-hozzászólás egy szerzőt hoz magával – egy hitelesítetlen külső identitást, amíg be nem bizonyosodik. A szerver a szerző megváltoztathatatlan, numerikus GitHub-fiókazonosítóját (soha nem a bejelentkezési nevét, amely átnevezhető és újrahasznosítható) veti össze a munkaterület tagjainak GitHub-bejelentkezéseivel. Az `ai-review` címkénél az a személy kerül feloldásra, aki legutóbb hozzáadta.
 
 Három ellenőrzés, sorrendben, és bármelyik bukása csendes — semmi nem kerül
 közzétételre:
@@ -79,76 +41,36 @@ közzétételre:
   amely a tag hozzáférésére korlátozódik. Ha a szerver nem tud ilyet kiállítani, nem
   folytatja
 
-Minden ellenőrzés bármilyen visszaigazolás előtt lefut, így egy idegen sem
-reakciót, sem választ nem kap. Egy hozzászólást soha nem tulajdonítunk
-olyasvalakinek, aki nem ő küldte, és egy idegen szavai soha nem lépnek be olyan
-munkaterületre, amelyet nem láthat.
+Minden ellenőrzés a bármilyen visszaigazolás előtt fut le, így egy idegen nem kap reakciót és nem kap választ.
 
 ### A lefoglalás
 
-Minden munka előtti utolsó lépés egy 👀 reakció, amelyet a szerző saját
-GitHub-bejelentkezésével adunk hozzá. A GitHub új reakcióra `201`, már létezőre
-`200` választ ad, így a reakció zárként is szolgál: ha ugyanaz a személy két
-olyan szerveren is be van jelentkezve, amely egyaránt kapcsolja a repót, csak az
-elsőként reagáló végzi el a munkát. Egy olyan hozzászólást, amelyet egy szerver
-több munkaterülete is lát, mindegyiknek felkínálunk, és ugyanez a lefoglalás
-dönt.
+Minden munka előtti utolsó lépés a bot 👀 reakciója, a szerzőhöz kötött tokennel. A GitHub új reakcióra `201`, már létezőre `200` választ ad, így a reakció zárként is szolgál: ha két szerver ugyanazon a GitHub-alkalmazáson keresztül kapcsolja a tárolót, csak az elsőként reagáló végzi el a munkát.
 
 ## Két identitás, szándékosan
 
 A beszélgetés mindkét oldala más identitást visel, és épp a különbség maga a
 funkció:
 
-- **A GitHubon a válasz az Ön nevében végzett automatizálás.** Minden válasz egy
-  erre az egy repóra szóló tokennel megy ki, amely a kérdező tag hozzáférésére
-  korlátozódik, és az alkalmazás `[bot]` fiókja írja. Egy kivétel van: a megosztott
-  Control Center Connect alkalmazásnál a bot csak akkor posztol átnézési szálakban,
-  ha a Connect üzemeltetője felvette a telepítést a listájára. Ellenkező esetben
-  az átnézési szálon belüli válasz a kérdező tag saját fiókja nevében jelenik meg. Így vagy úgy, minden válasz
-  `**Control Center** (for @login):` kezdettel indul, ami megmondja, ki kérdezett,
-  és egyben hurokvédelemként is szolgál. Az ügynök szövegében lévő @-említések
-  inaktívak, így a válasz soha nem értesít felhasználót vagy csapatot.
-- **A térben a kérdés az Öné.** Az üzenet ahhoz a taghoz van rendelve, akivé a
-  szerző feloldódott, és az ügynökfuttatás az ő nevében történik: a commitjai
-  az övéi, a tér autonómiatárcsája és műveletkorlátai pedig pontosan úgy érvényesek, mint egy az alkalmazásban beírt üzenetre. A
-  futtatásból származó kódhoszt-írások az adott tag által korlátozott, egyetlen
-  repóra szóló tokeneket használnak, soha nem a tag egészben átadott
-  bejelentkezését.
-
-Az átnézési megállapítások visszaközzététele a GitHubra továbbra is egy személy
-döntése marad, amelyet a Control Centerben hoz meg. Egy említés _elindíthat_ egy
-átnézést; közzétenni csak ember tud egyet.
+- **A GitHubon a válasz az Ön nevében végzett automatizálás.** Minden választ az alkalmazás `[bot]` fiókja ír, egy olyan tokennel, amely csak arra az egy tárolóra szól, és a kérdező tag hozzáférésére korlátozódik. A beszélgetési idővonalon a válasz `**Control Center** (for @login):` kezdettel indul, ami megmondja, ki kérdezett; az átnézési szálon belüli válasz a kérdés alatt áll, és nincs előtagja. Az ügynök szövegében lévő @-említések inaktívak, így a válasz soha nem értesít felhasználót vagy csapatot.
+- **A térben a kérdés az Öné.** Az üzenet ahhoz a taghoz van rendelve, akivé a szerző feloldódott, és az ügynökfuttatás az ő nevében történik: a commitjai az övéi, a tér autonómiaszabályzója és műveletkorlátai pedig pontosan úgy érvényesek, mint egy az alkalmazásban beírt üzenetre.
 
 ## A hurok elleni védelem
 
-Minden, amit botfiók írt, még azelőtt kiesik, hogy bármelyik kapu lefutna —
-konkrétan a miénk, és minden `[bot]` utótag, így egy másik alkalmazás átnéző
-botja sem ébresztheti fel a miénket —, és ugyanígy minden olyan hozzászólás,
-amely a `**Control Center** (for @` előtaggal kezdődik, mivel a Connecten
-keresztüli, átnézési szálbeli válasz szerzője egy személy fiókja lehet. E nélkül a válaszok új
-hozzászólásként érkeznének meg, és a végtelenségig újraaktiválnák a hidat.
+Minden, amit botfiók írt, még azelőtt kiesik, hogy bármelyik kapu lefutna: a miénk, és minden más `[bot]` fiók, így egy másik alkalmazás átnéző botja sem ébreszthet fel a miénket. Ugyanígy kiesik minden olyan hozzászólás, amely a `**Control Center** (for @` előtaggal kezdődik, vagy közzétett megállapítás rejtett jelölőjét hordozza. E nélkül a válaszok új hozzászólásként érkeznének meg, és a végtelenségig újraaktiválnák a hidat.
 
 Csak a `@usectrl` indít munkát. Az App saját bejelentkezése (`<slug>[bot]`) és a csupasz slugja semmire sem vonatkozik: a GitHub nem kínál automatikus kiegészítést egy alkalmazásfiókhoz, a csupasz slug pedig egy emberi felhasználóhoz is tartozhat.
 
 ## Ami szándékosan nincs felkínálva
 
-- **Nincs automatikus közzététel.** A megállapítások az átnézési térbe kerülnek;
-  a GitHubra való közzététel külön, emberi művelet
-- **Nincs homályos identitás.** A szerző pontosan egy tagra oldódik fel, vagy
-  figyelmen kívül marad — nincs találgatáson alapuló attribúció
-- **Nincs jóváhagyás beszélgetésből.** Egy válasz hozzászólhat, de az
-  `APPROVE` átnézést elküldés előtt elutasítjuk.
+- **Nincs jóváhagyás beszélgetésből.** Egy válasz hozzászólhat, de az `APPROVE` átnézést elküldés előtt elutasítjuk.
   Csak a közzétett AI-átnézés, amely Ship ítéletet mond, hagy jóvá
-- **Nincs GitHub App webhook.** Ez a felület soha nem regisztrál egyet sem, így
-  nincs PR-hozzászólásokhoz kitett bejövő URL. A termék egyéb webhookjai
-  (pipeline-ok, jegyszinkronizáció) külön, opcionális beállítást jelentenek.
-
 ## Lásd még
 
 - [Beszélgetés a Control Centerrel GitHub PR-ből](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-pr-beszelgetesek/):
   a gyakorlati útmutató mindehhez
-- [Csevegőhidak](/hu-HU/kezikonyv/fogalmak/csevegohidak/): ugyanaz a három
-  döntés, a csevegéshez meghozva
+- [Csevegőhidak](/hu-HU/kezikonyv/fogalmak/csevegohidak/): ugyanaz a modell,
+  csevegéshez igazítva
 - [GitHub App létrehozása](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-app/):
   honnan származik egy saját alkalmazás botidentitása
 - [Többszereplős mód — identitás, tagság és jelenlét](/hu-HU/kezikonyv/fogalmak/tobbszereplos-mod/):

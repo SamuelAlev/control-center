@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:cc_domain/core/logging/cc_domain_log.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigger_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/cron_execution_ledger.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_cron_scheduler.dart';
@@ -116,7 +116,7 @@ class PipelineSchedulerService {
     if (claimed) {
       try {
         await _engine.start(
-          trigger.templateId,
+          trigger.pipelineId,
           workspaceId: trigger.workspaceId,
           triggerEventType: PipelineTrigger.scheduleEventType,
           triggerPayload: {
@@ -127,8 +127,8 @@ class PipelineSchedulerService {
           dedupKey: '${trigger.id}:${plannedAt.toIso8601String()}',
           armedByUserIds: trigger.armedByUserIds,
         );
-      } on PipelineTemplateNotFoundError {
-        // Retrying can't help: template deletion leaves its triggers behind.
+      } on PipelineNotFoundError {
+        // Retrying can't help: pipeline deletion leaves its triggers behind.
         rethrow;
       } on Object {
         // No run exists for this slot. Keeping the claim would make the next
@@ -141,7 +141,7 @@ class PipelineSchedulerService {
         rethrow;
       }
       CcDomainLog.info(
-        'PipelineScheduler: fired ${trigger.templateId} for slot '
+        'PipelineScheduler: fired ${trigger.pipelineId} for slot '
         '${plannedAt.toIso8601String()} (workspace ${trigger.workspaceId}).',
       );
     }

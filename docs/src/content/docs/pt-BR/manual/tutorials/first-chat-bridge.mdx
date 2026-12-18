@@ -2,7 +2,7 @@
 title: Conecte o Slack ao seu espaço de trabalho
 description: Crie o app do Slack, conecte-o, vincule sua conta e faça um agente responder em um thread do Slack.
 slug: pt-BR/manual/tutoriais/primeira-ponte-de-chat
-sourceHash: b931620bd7316840e4a326fd7bc9b0573c99e967
+sourceHash: 1c5b6ab67b3b4f00e7028f0b0494daf034476d46
 ---
 
 ## O que você vai construir
@@ -12,7 +12,7 @@ Ao final deste tutorial, você terá:
 - Um app do Slack criado para o seu espaço de trabalho, com as permissões e os eventos corretos já definidos
 - Uma conexão ativa entre o Slack e o Control Center
 - Sua própria conta do Slack vinculada ao seu usuário do Control Center
-- Um agente respondendo a você em um thread do Slack e um ticket aberto a partir de um comando slash
+- Um agente respondendo a você em um thread do Slack e um ticket rascunhado a partir de um comando slash
 
 Pré-requisitos:
 
@@ -67,23 +67,15 @@ O Control Center verifica o token do bot com o Slack antes de armazenar qualquer
 
 ## Etapa 5: Vincule sua própria conta do Slack
 
-A conexão torna o bot alcançável; o vínculo torna _você_ reconhecível. Enquanto sua identidade do Slack não estiver vinculada, o bot não agirá sobre suas mensagens — ele nunca atribui uma mensagem a quem instalou o app.
-
-O vínculo é pessoal, então ele fica em uma página diferente da conexão de todo o espaço de trabalho.
+A conexão torna o bot alcançável; o vínculo torna _você_ reconhecível. Enquanto a sua identidade do Slack não estiver vinculada, o bot não agirá sobre as suas mensagens.
 
 1. Vá em **Configurações → Você → Perfil** e encontre o cartão **Contas de chat vinculadas**
-2. Clique em **Vincular minha conta do Slack**
-3. Copie o comando que ele mostra, por exemplo `/cc link K7M2QP`
-4. No Slack, envie esse comando ao bot em uma DM
-5. O bot responde "Vinculado — você é …"
+2. Clique em **Vincular minha conta do Slack**. O diálogo mostra um código de seis caracteres, por exemplo `K7M2QP`
+3. No Slack, envie esse código ao bot em uma mensagem direta: somente o código
+4. O bot responde “Recebido. Confirme esta conta do Slack no Control Center para concluir o vínculo.” e o diálogo mostra o seu nome no Slack
+5. Clique em **Confirmar**. O bot responde “Vinculado — você é … no Control Center.”
 
 O código é de uso único e expira em 15 minutos. Se o seu e-mail do Slack corresponder a um usuário do Control Center que já é membro deste espaço de trabalho, a ponte vincula você automaticamente na primeira vez que você falar com ela, e você pode pular esta etapa.
-
-Se você mencionar o bot antes de concluir isso, ele recusa e diz por quê. As três recusas são distintas, então veja qual você recebeu:
-
-- **Remetente sem vínculo**: o bot explica como vincular. Volte a esta etapa.
-- **Vinculado, mas não é membro deste espaço de trabalho**: peça a um admin para convidar você.
-- **Membro com uma função somente leitura** (viewer ou guest): o bot não iniciará trabalho em seu nome.
 
 ## Etapa 6: Encarregue um agente de algo
 
@@ -98,20 +90,20 @@ A ponte:
 2. Acorda o agente de porta de entrada do espaço de trabalho (o agente CEO, quando houver um; caso contrário, o primeiro agente)
 3. Transmite a resposta do agente de volta para o thread do Slack conforme ela é escrita
 
-Responda no mesmo thread do Slack para continuar — nenhuma menção adicional é necessária, porque o thread do Slack agora está conectado pela ponte. Ou mande uma DM ao bot em vez de usar um canal; cada conversa por DM conduz o próprio espaço no Control Center, com um título e uma linha de status "está pensando…" enquanto o agente trabalha.
+Responda no mesmo thread do Slack para continuar — não são necessárias mais menções, porque o thread do Slack agora está conectado à ponte.
 
-O streaming precisa da API de streaming do Slack, que nem todo plano tem. Se o seu app for recusado por ela, a ponte para de tentar para toda a conexão e publica cada resposta como uma única mensagem, e o cartão Pontes de chat mostra "O streaming ao vivo está desligado para este app do Slack — as respostas chegam numa única mensagem." Todo o resto funciona igual.
+Se o seu plano do Slack não tiver respostas em streaming, cada resposta chega como uma única mensagem. Todo o resto funciona da mesma forma.
 
-## Etapa 7: Abra um ticket sem sair do Slack
+## Etapa 7: Rascunhe um ticket sem sair do Slack
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-O bot responde com a chave do ticket que abriu. O ticket é um ticket local comum do Control Center, reportado por você, pronto para ser atribuído a um agente. `/cc help` lista tudo que o comando pode fazer.
+O bot responde que rascunhou o ticket. De volta ao Control Center, vá em **Configurações → Você → Perfil**, encontre **Rascunhos de tickets do chat** e clique em **Criar ticket**. O ticket é um ticket local comum do Control Center, reportado por você, pronto para ser atribuído a um agente. `/cc help` lista tudo o que o comando pode fazer.
 
 ## Recapitulação
 
-Você criou um app do Slack a partir do Control Center, conectou-o por um socket de saída, vinculou sua identidade do Slack ao seu usuário do Control Center e comandou um agente a partir de um thread do Slack. Tudo o que aconteceu no Slack também existe no Control Center: o thread do Slack é um espaço, a resposta é uma transcrição, o ticket é um ticket.
+Você criou um app do Slack a partir do Control Center, conectou-o por um socket de saída, vinculou sua identidade do Slack ao seu usuário do Control Center, comandou um agente a partir de um thread do Slack e transformou um comando slash em um ticket. Tudo o que aconteceu no Slack também existe no Control Center: o thread do Slack é um espaço, a resposta é uma transcrição, o ticket é um ticket.
 
 **A seguir:** [Configurar a integração com o Slack](/pt-BR/manual/guias/integracao-slack/) cobre o caminho manual, a rotação de tokens e a solução de problemas. Para entender o modelo por trás disso, leia [Pontes de chat](/pt-BR/manual/conceitos/pontes-de-chat/).

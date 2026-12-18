@@ -2,23 +2,21 @@
 title: Peta rute
 description: Setiap rute yang didaftarkan Control Center, beserta layar dan parameter kuerinya.
 slug: id-ID/panduan-pengguna/referensi/peta-rute
-sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
+sourceHash: 9cffb1bb71f35701d8737c6235ffb84792afc7b6
 ---
 
 ## Shell aplikasi
 
-Shell aplikasi (`ControlCenterLayout`) membungkus setiap rute di dalam ruang kerja melalui `ShellRoute`. **Setiap tujuan di dalam shell diberi prefiks ruang kerja — `/workspaces/:workspaceId/…` — dan id ruang kerja di URL adalah satu-satunya sumber kebenaran untuk ruang kerja aktif.** Hanya permukaan pra-konteks yang tidak berprefiks: `/splash`, `/onboarding`, dan pemilih `/workspaces` kosong, semuanya layar penuh dan berada di luar shell.
+Setiap layar dalam aplikasi berada di bawah `/workspaces/:workspaceId/…`, dan id ruang kerja di URL adalah ruang kerja yang aktif. Hanya `/splash`, `/onboarding` dan pemilih `/workspaces` polos yang tidak memiliki prefiks; ketiganya layar penuh dan berada di luar shell.
 
-Gerbangnya selesai ketika setidaknya satu forge terhubung **untuk pengguna yang sudah masuk** dan setidaknya satu ruang kerja ada.
-
-Kredensial yang hilang dan penyiapan yang belum selesai diperlakukan berbeda, dan pembedanya adalah `users.onboarding_finished_at` yang dibaca dari `identity.me` milik pemanggil itu sendiri — bukan "ruang kerja ada", yang langsung keliru begitu seseorang diundang ke ruang kerja yang tidak pernah ia buat. Tanpa forge yang terhubung, akun yang sudah menyelesaikan onboarding tetap berada di aplikasi, dan shell ruang kerja menampilkan peringatan dengan tautan ke Pengaturan → Anda → Profil, tempat proses masuk berada; akun yang belum menuju `/onboarding`. Selama flag itu masih belum diketahui, penjaga menahan splash alih-alih menebak, karena ia tidak pernah mengalihkan kembali keluar dari onboarding.
+Sampai Anda menyelesaikan onboarding sekali, setiap rute mengarahkan Anda ke `/onboarding`. Setelah itu, proses masuk forge yang kedaluwarsa menampilkan peringatan di dalam ruang kerja.
 
 ## Rute tanpa prefiks
 
-| Jalur                      | Layar                                            |
+| Jalur                          | Layar                                                                                 |
 | -------------------------- | ------------------------------------------------ |
 | `/splash`                  | Splash awal yang menyelesaikan gerbang onboarding |
-| `/onboarding`              | Hubungkan forge, buat atau gabung ruang kerja, sandbox, adapter bawaan, lalu suara. Langkah ruang kerja dilewati jika akun sudah menjadi anggota salah satunya |
+| `/onboarding`              | Setup pertama kali: **Anda**, **Masuk** (hanya pemilik server), **Hubungkan**, **Ruang kerja**, **Sandbox**, **Adapter**, **Suara**. Hanya langkah yang masih Anda perlukan yang ditampilkan |
 | `/workspaces`              | Daftar dan pemilih ruang kerja                   |
 | `/workspaces/:workspaceId` | Dialihkan ke `/workspaces/:workspaceId/inbox`    |
 
@@ -27,41 +25,42 @@ Kredensial yang hilang dan penyiapan yang belum selesai diperlakukan berbeda, da
 Jalur di bawah ini menghilangkan prefiks `/workspaces/:workspaceId`.
 
 | Jalur                                   | Parameter kueri                           | Layar                                                                                                                                                                          |
-| --------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| --------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `/inbox`                                | —                                         | Kotak masuk terpadu: PR yang diklasifikasikan menurut siklus hidup tinjauan plus pekerjaan non-PR yang memblokir operator. Rute pendaratan pasca-penjaga; `/workspaces/:workspaceId` kosong dialihkan ke sini |
 | `/spaces`                               | —                                         | Permukaan space, tanpa space yang dipilih                                                                                                                                      |
 | `/spaces/:spaceId`                      | `?m=<messageId>`, `?tab=<key>`            | Satu space; `m` menautkan dalam ke sebuah pesan dan dikonsumsi sekali saat dibuka                                                                                              |
+| `/documents` | — | Hub dokumen, **Terbaru** |
+| `/documents/mine` | — | **Dokumen saya** |
+| `/documents/shared` | — | **Dibagikan dengan saya** |
+| `/documents/trash` | — | **Baru dihapus** |
+| `/documents/:documentId` | — | Satu dokumen atau kanvas |
 | `/tickets`                              | —                                         | Papan tiket                                                                                                                                                                   |
 | `/tickets/:ticketId`                    | —                                         | Master-detail tiket                                                                                                                                                            |
 | `/projects/:projectId`                  | —                                         | Ringkasan proyek                                                                                                                                                               |
 | `/pull-requests`                        | `?repo=<owner/name>`                      | Daftar PR; `repo` memilih repositori itu di rel kiri                                                                                                                           |
 | `/pull-requests/compose`                | `?space=<spaceId>`                        | Susun pull request baru; `space` menamai space yang worktree terisolasinya memasok branch                                                                                       |
-| `/pull-requests/:owner/:repo/:prNumber` | `?tab=<key>`, `?comment=<id>`             | Detail PR dengan penampil diff; `comment` adalah id REST numerik dari sebuah komentar                                                                                          |
+| `/pull-requests/:owner/:repo/:prNumber` | `?tab=<key>`, `?comment=<id>`, `?commits=<sha,sha>`, `?forge=<forge>` | Detail PR dengan penampil diff; `comment` adalah id REST numerik dari satu komentar, `commits` membatasi diff ke commit tersebut, `forge` (`gitlab` atau `bitbucket`) diisi untuk selain GitHub |
 | `/pipelines`                            | —                                         | Daftar eksekusi pipeline                                                                                                                                                       |
-| `/pipelines/run`                        | `?templateId=<id>`                        | Peluncur eksekusi manual                                                                                                                                                       |
-| `/pipelines/:runId`                     | —                                         | Detail eksekusi pipeline (linimasa langkah)                                                                                                                                    |
+| `/pipelines/run`                        | `?pipelineId=<id>`                        | Peluncur eksekusi manual                                                                                                                                                       |
+| `/pipelines/:runId`                     | `?attempt=<n>`                            | Detail eksekusi pipeline; `attempt` membuka percobaan sebelumnya dari run yang dicoba ulang (berbasis 1) |
 | `/plans`                                | —                                         | Pusat Plan Studio: rencana aktif, dokumen rencana, playbook                                                                                                                    |
 | `/plans/:kind/:id`                      | —                                         | Plan Studio untuk satu rencana; `kind` adalah `orchestration` atau `document`                                                                                                   |
 | `/meetings`                             | —                                         | Daftar rapat                                                                                                                                                                   |
 | `/meetings/record`                      | —                                         | Layar perekaman rapat langsung                                                                                                                                                 |
 | `/meetings/:meetingId`                  | —                                         | Detail rapat: catatan, transkrip, item tindakan, keputusan                                                                                                                      |
 | `/calendar`                             | —                                         | Kalender: tampilan bulan, minggu, dan agenda                                                                                                                                   |
-| `/calendar/:eventId`                    | —                                         | Detail acara kalender (rute saudara; berbagi kunci halaman kalender)                                                                                                           |
+| `/calendar/:eventId`                    | —                                         | Detail acara kalender |
 | `/newsfeed`                             | —                                         | Daftar umpan berita                                                                                                                                                            |
 | `/newsfeed/article/:articleId`          | —                                         | Pembaca artikel                                                                                                                                                                |
-| `/observability`                        | —                                         | Pusat observabilitas: tab Penggunaan, Wawasan, Langsung, dan Kualitas di atas umpan log eksekusi ruang kerja. Secara bawaan membuka tab Penggunaan                              |
+| `/observability`                        | `?tab=<tab>`                              | Pusat observabilitas: tab Penggunaan, Wawasan, Langsung dan Kualitas; `tab` adalah `usage` (bawaan), `insights`, `live` atau `quality` |
+| `/observability/code-executions` | `?run=<runId>`, `?conversation=<id>`, `?agent=<agentId>`, `?status=<status,status>` | Skrip yang dijalankan run ruang kerja, terbaru lebih dulu; parameter mempersempit daftar ke satu run, percakapan atau agen, atau ke beberapa hasil |
+| `/observability/code-executions/:executionId` | — | Catatan satu eksekusi kode |
 | `/users/:login`                         | —                                         | Profil pengguna GitHub                                                                                                                                                         |
 | `/teams/:organization/:slug`            | —                                         | Profil tim organisasi GitHub                                                                                                                                                   |
 | `/api-keys`                             | —                                         | Manajemen kunci API. **Tidak ada titik masuk navigasi** — hanya dapat dijangkau lewat URL                                                                                       |
 | `/settings/…`                           | —                                         | Layar Pengaturan (di bawah)                                                                                                                                                    |
 
-Percakapan dan thread **tidak punya rute sendiri** — thread adalah percakapan di dalam `/spaces/:spaceId`, yang dibuka sebagai tab editor alih-alih dialamatkan lewat URL.
-
-Tidak ada **rute `/dashboard`** dan tidak ada layar dasbor. Permukaan analitiknya adalah `/observability`, yang dicapai dari footer bilah sisi.
-
-Tidak ada **item bilah sisi "Plans"**. Plan Studio terbuka sebagai tab editor dari baris rencana di percakapan yang menghasilkannya; `/plans` dan `/plans/:kind/:id` adalah tautan dalam. Halaman tujuan juga tidak ada: sebuah tujuan terbuka sebagai tab di space yang memilikinya.
-
-`/observability` dan `/pull-requests/compose` tidak punya entri di registri judul rute atau breadcrumb, sehingga keduanya menampilkan nama aplikasi saja di judul jendela dan tanpa jejak breadcrumb.
+Percakapan, thread dan goal tidak memiliki rute sendiri: masing-masing dibuka sebagai tab editor di space-nya (`?tab=`). Rencana juga dibuka sebagai tab; `/plans` dan `/plans/:kind/:id` adalah tautan langsung. Sidebar mencantumkan **Kotak masuk**, **Tiket**, **Pull requests**, **Dokumen**, **Kalender**, **Rapat** dan **Pipeline**, lalu space Anda; **Umpan berita**, **Observabilitas** dan **Pengaturan** berada di footer-nya.
 
 ## Rute Pengaturan
 
@@ -71,7 +70,7 @@ Jalur Pengaturan diberi ruang nama berdasarkan **cakupan** — `you/`, `workspac
 
 ### Anda
 
-| Jalur                         | Layar                                                                      |
+| Jalur                          | Layar                                                                                 |
 | ----------------------------- | -------------------------------------------------------------------------- |
 | `/settings/you/profile`       | Akun Anda di server ini: nama, nama pengguna, foto, dan proses masuk (halaman pendaratan Pengaturan) |
 | `/settings/you/profile?section=accounts` | Akun terhubung: proses masuk pribadi Anda ke hosting kode, tiket, kalender, dan chat, serta draf tiket dari chat |
@@ -79,14 +78,14 @@ Jalur Pengaturan diberi ruang nama berdasarkan **cakupan** — `you/`, `workspac
 | `/settings/you/audio`         | Mikrofon, dikte, deteksi rapat, dan keluaran soundscape                      |
 | `/settings/you/notifications` | Toggle per peristiwa, jam tenang                                            |
 | `/settings/you/commits`       | Siapa yang dicantumkan pada commit dari pekerjaan yang Anda mulai, dan kunci penandatanganan commit Anda |
-| `/settings/you/desktop`       | Hanya aplikasi desktop: ikon tray, menutup jendela, dan membuka saat login  |
+| `/settings/you/desktop`       | Hanya aplikasi desktop: ikon tray, menutup jendela, membuka saat login dan tempat tautan dari luar Control Center dibuka  |
 | `/settings/you/devices`       | Ponsel yang dipasangkan dan kontrol jarak jauh                              |
-| `/settings/you/general`       | Dua bagian, masing-masing di bawah judulnya sendiri. `?section=newsfeed`: feed, cara artikel dibuka, pemblokiran konten. `?section=links`: tempat tautan dari luar Control Center dibuka |
+| `/settings/you/newsfeed`      | Feed, cara artikel dibuka, dan pemblokiran konten |
 | `/settings/you/labs`          | Fitur yang bisa dicoba sebelum selesai. Kosong jika versi ini tidak memilikinya |
 
 ### Ruang kerja
 
-| Jalur                              | Layar                                                                                               |
+| Jalur                          | Layar                                                                                 |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `/settings/workspace/profile`      | Profil dan identitas di ruang kerja ini: nama, email, penulis git |
 | `/settings/workspace/general`      | Nama, logo, glob rahasia, konkurensi tinjauan, penamaan branch, zona berbahaya |
@@ -95,46 +94,40 @@ Jalur Pengaturan diberi ruang nama berdasarkan **cakupan** — `you/`, `workspac
 | `/settings/workspace/members`      | Daftar anggota dan undangan                                                                          |
 | `/settings/workspace/repositories` | Repositori yang terdaftar di ruang kerja ini                                                         |
 | `/settings/workspace/environments` | Definisi lingkungan: apa yang dapat dimulai space dan tugas yang dijalankan worktree-nya |
+| `/settings/workspace/environments/:definitionId` | Satu definisi lingkungan; `new` membuka yang belum disimpan |
 | `/settings/workspace/agents`       | Identitas agen yang terdaftar                                                                        |
 | `/settings/workspace/skills`       | Konfigurasi skill                                                                                    |
 | `/settings/memory`                 | Memori ruang kerja: fakta, kebijakan, usulan perbaikan (`?tab=improvements`) dan graf pengetahuan |
+| `/settings/memory/facts/:factId` | Satu fakta |
+| `/settings/memory/policies/:policyId` | Satu kebijakan |
 | `/settings/memory/improvements/:proposalId` | Satu usulan: apa yang berubah, bukti, evaluasi dan keputusan |
 | `/settings/workspace/permissions`  | Izin agen: matriks pagar pengaman dan uji “Bagaimana jika?”                                          |
+| `/settings/workspace/code-mode` | Code mode: apakah server ini menjalankan skrip, dan batas yang berlaku pada skrip |
 | `/settings/workspace/schedules` | Jadwal dan pantauan, dikelompokkan menurut status, dengan **Jadwal baru**; lalu batas jadwal, zona waktu untuk jadwal cron dan ringkasan, dan berapa lama run yang dimulai server menunggu jawaban (admin mengubah; anggota membaca) |
-| `/settings/workspace/schedules/:ruleId` | Satu jadwal: catatan, detail, pengingat dan run terbaru |
-| `/settings/pipelines`              | Templat pipeline                                                                                     |
-| `/settings/pipelines/:templateId`  | Editor templat pipeline (kanvas seret-lepas)                                                         |
+| `/settings/workspace/schedules/:recordId` | Satu jadwal: catatan, detail, pengingat dan run terbaru |
+| `/settings/pipelines`              | Pipeline                                                                                  |
+| `/settings/pipelines/:pipelineId`  | Editor pipeline (kanvas seret-lepas)                                                     |
 
 ### Server
+
+Halaman yang ditandai *owner* hanya ditampilkan kepada pemilik server; *owner, admins* juga ditampilkan kepada admin ruang kerja.
 
 | Jalur                          | Layar                                                                                 |
 | ------------------------------ | ------------------------------------------------------------------------------------- |
 | `/settings/server/connection`  | Koneksi dan status                                                                     |
-| `/settings/server/sso`         | Masuk tunggal (SAML, OIDC, provisi SCIM)                                              |
-| `/settings/server/providers`   | Penyedia model dan adapter                                                            |
-| `/settings/server/mcp`         | Server MCP bawaan dan eksternal                                                       |
+| `/settings/server/sso`         | Masuk tunggal (SAML, OIDC, provisi SCIM). *Owner*                               |
+| `/settings/server/providers`   | Penyedia model dan adapter; `?adapter=<id>` membuka satu runner, seperti `claude-code` |
+| `/settings/server/mcp`         | Server MCP bawaan dan eksternal. *Owner, admins*                                    |
 | `/settings/server/voice`       | Model suara dan rapat (ASR, diarisasi)                                                |
 | `/settings/server/rigs`        | Rigs: apa yang dapat di-boot host ini, image dasar, image kustom, mesin yang berjalan  |
 | `/settings/server/sandbox`     | Hibah eksekusi sandbox: program yang boleh dijalankan agen dari salinan kerja repositori Anda |
-| `/settings/server/people`      | Orang di server ini dan apakah tiap alamat sudah dikonfirmasi (hanya pemilik server)       |
-| `/settings/server/audit`       | Log audit: milik server dan ruang kerja yang Anda administrasikan                            |
+| `/settings/server/people`      | Orang di server ini dan apakah tiap alamat sudah dikonfirmasi. *Owner*                  |
+| `/settings/server/audit`       | Log audit: milik server dan ruang kerja yang Anda administrasikan; `?cursor=` membuka halaman sebelumnya. *Owner, admins* |
 | `/settings/server/maintenance` | Tiga bagian, masing-masing di bawah judulnya sendiri. `?section=diagnostics`: sandboxing, embedding, logging, pelaporan crash. `?section=backup`: snapshot instalasi, ekspor per ruang kerja, impor, dan penghapusan. `?section=about`: build dan pembaruannya |
 
 Halaman yang memuat beberapa bagian dibuka di salah satunya dengan `?section=<id>`; tanpa itu, halaman dibuka dari atas. Palet perintah mencantumkan setiap bagian dengan namanya sendiri, sehingga **Cadangan & pemulihan** atau **Umpan berita** tetap menemukan tempatnya.
 
 Kolom pencarian di bagian atas sidebar pengaturan (tekan `/`) menemukan halaman berdasarkan namanya, salah satu bagiannya, atau kartu dan baris di dalamnya: mengetik nama model suara menampilkan **Model suara & rapat**.
-
-`kSettingsNav` di `lib/features/settings/settings_nav.dart` adalah satu-satunya sumber kebenaran untuk daftar ini, termasuk bagian setiap halaman. `settings_nav_test.dart` mematok id unik, rute unik, urutan J/K yang diratakan, ketiga cakupan, dan tautan bagian. Pengujian itu tidak menelusuri setiap `GoRoute` yang terdaftar.
-
-## Konfigurasi rute
-
-| Aspek               | Berkas                                                  |
-| ------------------- | ------------------------------------------------------- |
-| Router              | `lib/router/app_router.dart`                            |
-| Pembangun rute      | `lib/router/routes.dart`                                |
-| Penjaga autentikasi | `lib/router/guards.dart`                                |
-| Gerbang onboarding  | `lib/features/auth/providers/onboarding_providers.dart` |
-| Navigasi Pengaturan | `lib/features/settings/settings_nav.dart`               |
 
 ## Lihat juga
 

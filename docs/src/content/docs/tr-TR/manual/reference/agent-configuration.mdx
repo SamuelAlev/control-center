@@ -2,15 +2,15 @@
 title: Ajan yapılandırması
 description: Ajan varlığındaki her alan ve kullandığı enum'lar.
 slug: tr-TR/kilavuz/referans/ajan-yapilandirmasi
-sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
+sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
 ---
 
-Bu referans, ajan varlığındaki her alanı ve ajanın kullandığı enum'ları ve bayrakları listeler. Uygulamada bir ajan oluşturma ya da düzenlemenin adım adım anlatımı için [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/) sayfasına bakın.
+Uygulamada bir ajan oluşturma ya da düzenlemenin adım adım anlatımı için [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/) sayfasına bakın.
 
 ## Ajan varlığı alanları
 
 | Alan                    | Tür                    | Zorunlu | Açıklama                                                                                                                                                                                      |
-| ----------------------- | ---------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                    | `String`               | Evet    | Benzersiz ajan tanımlayıcısı                                                                                                                                                                  |
 | `name`                  | `String`               | Evet    | @ ile anmalar için kısa tanımlayıcı                                                                                                                                                           |
 | `title`                 | `String`               | Evet    | İnsan tarafından okunabilir görev unvanı                                                                                                                                                      |
@@ -19,68 +19,85 @@ Bu referans, ajan varlığındaki her alanı ve ajanın kullandığı enum'ları
 | `reportsTo`             | `String?`              | Hayır   | Üst ajan kimliği                                                                                                                                                                              |
 | `skills`                | `AgentSkills`          | Evet    | Beceri tanımlayıcıları kümesi                                                                                                                                                                 |
 | `persona`               | `String?`              | Hayır   | Serbest metin davranış talimatları                                                                                                                                                            |
-| `systemPrompt`          | `String?`              | Hayır   | Varsayılan sistem istemini geçersiz kılar                                                                                                                                                     |
-| `adapterId`             | `String?`              | Hayır   | Çıkarım adaptörü kimliği                                                                                                                                                                      |
+| `systemPrompt`          | `String?`              | Hayır    | Ek talimatlar, derlenen isteme "Ajan talimatları" bölümü olarak eklenir. Geri kalan istemi değiştirmez                                                                                              |
+| `adapterId`             | `String?`              | Hayır    | Çıkarım adaptörü kimliği: `cc-harness` (Control Center, yerleşik) veya `claude-code`. Null ise `cc-harness` üzerinde çalışır                                                                      |
 | `modelId`               | `String?`              | Hayır   | Adaptör içindeki model kimliği                                                                                                                                                                |
-| `strictMode`            | `bool`                 | Hayır   | Varsayılan `false`. Satıra ve ajanın `AGENTS.md` dosyasına yazılır                                                                                                                            |
+| `strictMode`            | `bool`                 | Hayır    | Varsayılan `false`. **Katı kimlik denetimi** olarak gösterilir. Satıra ve ajanın `AGENTS.md` dosyasına yazılır; çalıştırma sırasında hiçbir şey bunu okumaz                                        |
 | `effort`                | `String?`              | Hayır   | Akıl yürütme düzeyi kimliği (örn. `'low'`, `'xhigh'`), seçilen modelin `thinkingLevels` değerinden alınır                                                                                     |
-| `contextSize`           | `int?`                 | Hayır   | En büyük bağlam penceresi boyutu                                                                                                                                                              |
+| `contextSize`           | `int?`                 | Hayır    | Token cinsinden en büyük bağlam penceresi boyutu. Yerleşik harness pencereyi burada sınırlar; Claude Code için pencereyi model kimliği belirler ve bağlam göstergesi bunu ölçer                       |
 | `role`                  | `AgentRole?`           | Hayır   | Ajan rolü                                                                                                                                                                                     |
 | `monthlyBudgetMicros`    | `int`                  | Hayır   | Mikrodolar cinsinden aylık harcama üst sınırı (varsayılan `0`, sınırsız)                                                                                                                            |
-| `silenceTimeoutMinutes` | `int?`                 | Hayır   | Dakika cinsinden sessizlik zaman aşımı geçersiz kılması; null olmalı ya da 1–240 arasında bulunmalıdır (kurucu tarafından doğrulanır)                                                         |
+| `silenceTimeoutMinutes` | `int?`                 | Hayır    | Dakika cinsinden sessizlik zaman aşımı geçersiz kılması; null olmalı veya 1–240 arasında bulunmalıdır                                                                                              |
 | `maxConcurrentTasks`    | `int`                  | Hayır   | Varsayılan `1`. Varlık modelinin bildirdiği kapasite rakamı (çalışan ve kuyruktaki sayımlar bununla karşılaştırılır)                                                                          |
 | `visibility`            | `AgentVisibility`      | Hayır   | Varsayılan `workspace`                                                                                                                                                                        |
-| `lifecycleStatus`       | `AgentLifecycleStatus` | Hayır   | Yönetişim durumu (varsayılan `active`). Bütçe katı durdurması tarafından yazılır ve organizasyon şemasında ve varlık listesinde gösterilir. Gönderim, `paused` bir ajandan hâlâ iş kabul eder |
+| `lifecycleStatus`       | `AgentLifecycleStatus` | Hayır    | Yönetişim durumu (varsayılan `active`). Bütçe katı durdurması tarafından yazılır ve organizasyon şemasında ve varlık listesinde gösterilir                                                           |
 | `budgetPolicyId`        | `String?`              | Hayır   | Paylaşılan bütçe politikası kimliği; null olduğunda doğrudan `monthlyBudgetMicros` uygulanır                                                                                                   |
 | `createdAt`             | `DateTime`             | Evet    | Oluşturma zaman damgası                                                                                                                                                                       |
 
-`name` ve `title` ikisi de boş olmamalıdır (kurucu tarafından doğrulanır). Varsayılan
-`monthlyBudgetMicros` değeri `0` sınırsız anlamına gelir. `agents.upsert` ile bir üst sınır yazın.
+`name` ve `title` ikisi de boş olmamalıdır. Ajan formunda `monthlyBudgetMicros`, `budgetPolicyId`, `role`, `visibility` veya `maxConcurrentTasks` için bir alan yoktur.
 
 ## AgentRole enum
 
 | Rol        | Etiket   | Açıklama                        |
-| ---------- | -------- | ------------------------------- |
-| `ceo`      | CEO      | Koordinasyon ve devretme        |
-| `coder`    | Coder    | Kod uygulaması                  |
-| `reviewer` | Reviewer | PR incelemesi ve analiz         |
+| ---------- | -------- | ------------------------------------ |
+| `ceo`      | CEO      | Stratejik yön ve yönetişim           |
+| `coder`    | Coder    | Kod yazma ve inceleme                |
+| `reviewer` | Reviewer | PR ve kod incelemesi                 |
 | `qa`       | QA       | Test ve kalite güvencesi        |
-| `designer` | Designer | UI/UX uygulaması                |
-| `security` | Security | Güvenlik incelemesi ve denetimi |
+| `designer` | Designer | UX/UI tasarımı                       |
+| `security` | Security | Güvenlik açığı değerlendirmesi       |
 | `devops`   | DevOps   | Altyapı ve dağıtım              |
-| `pm`       | PM       | Ürün yönetimi                   |
-| `general`  | General  | Esnek, çok amaçlı               |
+| `pm`       | PM       | Gereksinimler ve önceliklendirme     |
+| `general`  | General  | Genel amaçlı, özel uzmanlığı yok     |
 
 ## AgentVisibility enum
 
-| Değer       | Açıklama                                                         |
-| ----------- | ---------------------------------------------------------------- |
+| Değer      | Açıklama                                                                                              |
+| ----------- | ------------------------------------------------------- |
 | `workspace` | Varsayılan; bilinmeyen ve null saklanan değerler buna çözümlenir |
 | `private`   | Oluşturan kullanıcıya özel                                       |
 
 ## AgentLifecycleStatus enum
 
 | Değer      | Açıklama                                                                                              |
-| ---------- | ----------------------------------------------------------------------------------------------------- |
-| `active`   | Varsayılan. `isDispatchable` yalnızca bu değer için true'dur                                          |
-| `paused`   | Bütçe katı durdurması tarafından ayarlanır. Varlık listesinde gösterilir; gönderim hâlâ iş kabul eder |
-| `archived` | Kullanımdan kaldırıldı ve etkin varlık listelerinden gizlendi                                         |
+| ---------- | ------------------------------------------------------------------------------------- |
+| `active`   | Varsayılan durum. Uyandırmalar yalnızca bu durumdaki ajanlara iletilir                                  |
+| `paused`   | Bütçe katı durdurması tarafından ayarlanır. Gönderdiğiniz mesajlar yine de gönderilir; uyandırmalar en fazla 7 gün bekler |
+| `archived` | Kullanımdan kaldırıldı ve etkin varlık listelerinden gizlendi. Uyandırmaları atlanır                    |
 
 ## İzinler
 
-Bir ajanın izin bayrakları yoktur. Push, pull request açma ve yayınlama, bir takip sistemine yazma ve ağ çıkışı; [korumaların](/tr-TR/kilavuz/kavramlar/korumalar/) çalışma alanı, ajan veya alan kapsamında çözümlediği eylem sınıflarıdır (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`). Bir çalıştırmanın GitHub belirteci her zaman okuma kapsamlıdır; push'lar, iletmeden önce `gitPush` kuralına soran ajan çalıştırma ağ geçidinden geçer.
+Bir ajanın izin bayrakları yoktur. Push, pull request açma ve yayınlama, bir takip sistemine yazma ve ağ çıkışı; çalışma alanı, ajan veya alan kapsamında [korumaların](/tr-TR/kilavuz/kavramlar/korumalar/) çözümlediği eylem sınıflarıdır (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`).
 
 ## AgentSkills
 
-Değişmez, büyük/küçük harf duyarsız bir beceri tanımlayıcıları kümesi. Gönderimde bu slug'lar ajanın overlay'inde beceri bağlantıları olarak senkronize edilir; ardından harness, bağlı becerilerin frontmatter'ını isteme otomatik yükler.
+Değiştirilemez, büyük-küçük harf duyarsız bir beceri tanımlayıcı kümesi.
 
 ```
 {'flutter', 'dart', 'rest-api'}
 ```
 
+## Harness ayarları
+
+Yerleşik harness üzerinde, çalıştırmayı ayarlayan bir `.agents/harness.json` dosyası bulunur. Önce çalıştırmanın çalışma dizininden, ardından ajanın kendi klasöründen (`agents/<slug>/`) okunur; bulunan ilk dosya geçerlidir ve ayrıştırılamayan bir dosya varsayılan değerleri kullanır. Tüm anahtarlar isteğe bağlıdır.
+
+| Anahtar | Değerler | Etki |
+| --- | --- | --- |
+| `streamRules` | `{pattern, reminder}` listesi | Modelin akış çıktısı `pattern` düzenli ifadesiyle eşleştiğinde tur iptal edilir ve `reminder` bir sistem iletisi olarak eklenerek yeniden başlatılır. Her kural bir çalıştırmada en fazla bir kez tetiklenir |
+| `advisor.enabled` | `true` / `false` (varsayılan) | Çalıştırmanın ilerlemesini inceleyen ikinci bir modeli açar |
+| `advisor.model` | Model kimliği | Danışmanın modeli; çalıştırmanın sağlayıcısının sunduğu bir model. Varsayılan olarak çalıştırmanın kendi modeli |
+| `advisor.everyTurns` | Tam sayı, en az 1 (varsayılan `3`) | Araç çağıran turlarda danışmana ne sıklıkla sorulacağı |
+| `advisor.instructions` | Metin | Danışmanın talimatlarına eklenir |
+| `compaction.policy` | `current` (varsayılan), `masking`, `hybrid` | `masking`, eski araç sonuçlarını ajanın geri okuyabileceği bir tutamaçla değiştirir ve yalnızca bu yeterli olmadığında özetler; `hybrid` hem maskeler hem özetler |
+| `compaction.snapshots` | `true` / `false` (varsayılan) | Model görüntüleri okuduğunda eski geçmişi özet yerine görüntülere katlar |
+| `toolExecution.maxParallel` | Tam sayı (varsayılan `4`) | Çoğu araç çağrısı aynı anda çalışır                                                                              |
+| `toolExecution.overlapReadOnly` | `true` / `false` (varsayılan) | Model hâlâ akış yaparken salt okunur araç çağrılarını başlatır                                                   |
+
+Bu dosyadaki bir `hooks` bloğu yok sayılır; hook’lar yalnızca sunucunun hook klasöründen (aşağıda) okunur.
+
 ## Shell hook’ları
 
-Shell hook’ları, sunucu sahibinin bir ajan çalıştırması etrafında kendi betiklerini çalıştırmasına izin verir: oturum başında bir kez, her araç çağrısından önce, her araç çağrısından sonra, ajan turunu bitirecekken ve bir sıkıştırmadan (compaction) önce. Bir hook rastgele koddur; bu yüzden hook’lar ana makine yapılandırmasıdır. Yalnızca sunucu sahibi, bunları sunucunun makinesinde elle kurar. Uygulamada bunun için bir ayar yoktur ve bunları yazan bir işlem de yoktur.
+Shell hook’ları, sunucu sahibinin bir ajan çalıştırması etrafında kendi betiklerini çalıştırmasına izin verir: oturum başında bir kez, her araç çağrısından önce, her araç çağrısından sonra, ajan turunu bitirecekken ve bir sıkıştırmadan (compaction) önce. Yalnızca sunucu sahibi, bunları sunucunun makinesinde elle kurar. Uygulamada bunun için bir ayar yoktur ve bunları yazan bir işlem de yoktur.
 
 Bir ajan için hook’lar, sunucunun veri dizini altındaki kendi klasöründe durur:
 
@@ -88,12 +105,12 @@ Bir ajan için hook’lar, sunucunun veri dizini altındaki kendi klasöründe d
 <data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
 ```
 
-`<agent slug>`, ajanın çalışma alanındaki klasörünün adıdır (`agents/<slug>/`). Bu klasör her çalışma alanının depolama alanının dışında durur ve her sandbox veri dizinini gizler; bu yüzden hiçbir üye, çalıştırma ya da terminal onu yazamaz.
+`<agent slug>`, çalışma alanındaki ajanın klasörünün adıdır (`agents/<slug>/`).
 
 `hooks.json`, beş anahtardan herhangi birini, hook klasörüne göre bir yolla bir betiğe eşler:
 
 | Anahtar        | Ne zaman çalışır            | Çıkış kodunun anlamı                                           |
-| -------------- | --------------------------- | -------------------------------------------------------------- |
+| -------------- | ------------------------- | -------------------------------------------------------------- |
 | `sessionStart` | Bir kez, çalıştırma başladığında | Hiçbir şey; hook yalnızca gözlemler                       |
 | `preTool`      | Her araç çağrısından önce   | `0` çağrıya izin verir; başka her değer reddeder               |
 | `postTool`     | Her araç çağrısından sonra  | Hiçbir şey; hook yalnızca gözlemler                            |
@@ -105,7 +122,6 @@ Bir ajan için hook’lar, sunucunun veri dizini altındaki kendi klasöründe d
 - Her hook’un 30 saniyesi vardır. `sessionStart`, `preTool` ve `postTool` çıktısı okunur ve atılır.
 - `preTool` kapalı başarısız olur. Sıfır olmayan bir çıkış, bir zaman aşımı ya da başlatılamayan bir betik araç çağrısını reddeder.
 - Mutlak, eksik ya da hook klasöründen çıkan bir yol (bağlantılar çözümlenerek) reddedilir; çalıştırmanın günlüğü hangi hook’un neden reddedildiğini söyler. Reddedilen ya da okunamayan bir `preTool` hook’u, düzeltilene kadar her araç çağrısını reddeder.
-- `.agents/harness.json` içindeki bir `hooks` bloğu, ister bir depoda ister ajanın kendi klasöründe olsun, yok sayılır. Bir depo çoğu zaman başkasının kodudur ve ajanın klasörü üyeler ve çalıştırmalar tarafından yazılabilir. Çalıştırmanın günlüğü bloğun yok sayıldığını ve hook’ların bunun yerine nereden okunduğunu söyler.
 
 ### stop ve preCompact hook’ları
 
@@ -118,10 +134,10 @@ Shell hook’ları yerleşik harness için geçerlidir. Claude Code üzerinde `s
 
 ## AgentLiveState (türetilmiş)
 
-Saklanmaz. Yedi değer. Bildirim sırası öncelik sırasıdır (`sortPriority`, bir testle sabitlenmiştir) ve kadronun sıraladığı sıra da budur:
+Saklanmaz. Kadronun sıraladığı sırayla yedi değer:
 
 | Durum       | `sortPriority` | Koşul                                                                                                                                             |
-| ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `running`   | 0              | Herhangi bir çalıştırma günlüğünün durumu `running`                                                                                               |
 | `blocked`   | 1              | En son çalıştırmanın canlılığı `blocked`, `stalled` veya `looping`                                                                                |
 | `failed`    | 2              | En son çalıştırmanın durumu `error` ya da canlılığı `failed` veya `dead`                                                                          |
@@ -130,7 +146,7 @@ Saklanmaz. Yedi değer. Bildirim sırası öncelik sırasıdır (`sortPriority`,
 | `idle`      | 5              | Ajan daha önce çalıştı ve uçuşta hiçbir şeyi yok                                                                                                  |
 | `neverRun`  | 6              | Hiç çalıştırma günlüğü yok                                                                                                                        |
 
-`queued` ve `succeeded` **yalnızca çalıştırma başına**dır. Bir ajan için kadro durumunu hesaplayan `deriveAgentLiveState` ikisini de asla üretmez — `neverRun`, `running`, `failed`, `blocked` veya `idle` döndürür.
+`queued` ve `succeeded` **yalnızca çalıştırma başına**dır ve bir konuşmanın çalıştırma ağacında gösterilir. Bir ajanın kadro durumu her zaman `neverRun`, `running`, `failed`, `blocked` veya `idle` olur.
 
 ## Ayrıca bakınız
 

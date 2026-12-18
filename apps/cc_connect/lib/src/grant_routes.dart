@@ -1132,6 +1132,97 @@ final class GrantRoutes {
     },
   );
 
+  /// `POST /v1/github/review_reply`: posts one reply inside an existing
+  /// inline review-comment thread as the App's bot, through the same
+  /// short-lived single-repo `pull_requests: write` installation token, which
+  /// never leaves Connect and is revoked as soon as the reply is answered.
+  Future<Object?> githubReviewReply(
+    ConnectCaller caller,
+    Map<String, Object?> body,
+  ) async {
+    final request = _parse(() => GitHubReviewReplyRequest.fromJson(body));
+    try {
+      return await _asReviewBot(
+        caller,
+        seal: request.seal,
+        workspaceId: request.workspaceId,
+        repoId: request.repoId,
+        repoOwner: request.repoOwner,
+        repoName: request.repoName,
+        (bot) async {
+          final result = await bot.api.replyToPullRequestReviewComment(
+            installationToken: bot.token,
+            owner: request.repoOwner,
+            name: request.repoName,
+            prNumber: request.prNumber,
+            parentCommentId: request.parentCommentId,
+            body: neutralizeConnectMentions(request.body),
+          );
+          ctx.log.event('github.review_reply', {
+            'outcome': result.posted ? 'ok' : 'failed',
+            ...bot.logFields,
+          });
+          return GitHubReviewReplyResponse(
+            posted: result.posted,
+            commentId: result.commentId,
+            updatedSeal: bot.updatedSeal,
+          ).toJson();
+        },
+      );
+    } on ConnectException catch (error) {
+      ctx.log.event('github.review_reply', {
+        'outcome': 'refused',
+        'error': error.code.wire,
+        if (error.reason.isNotEmpty) 'reason': error.reason,
+      }, ConnectLogLevel.warn);
+      rethrow;
+    }
+  }
+
+  /// `POST /v1/github/review_reaction`: leaves the bot's claim reaction (👀)
+  /// on one inline review comment, through the same short-lived single-repo
+  /// `pull_requests: write` installation token, which never leaves Connect
+  /// and is revoked as soon as the reaction is answered.
+  Future<Object?> githubReviewReaction(
+    ConnectCaller caller,
+    Map<String, Object?> body,
+  ) async {
+    final request = _parse(() => GitHubReviewReactionRequest.fromJson(body));
+    try {
+      return await _asReviewBot(
+        caller,
+        seal: request.seal,
+        workspaceId: request.workspaceId,
+        repoId: request.repoId,
+        repoOwner: request.repoOwner,
+        repoName: request.repoName,
+        (bot) async {
+          final status = await bot.api.reactToPullRequestReviewComment(
+            installationToken: bot.token,
+            owner: request.repoOwner,
+            name: request.repoName,
+            commentId: request.commentId,
+          );
+          ctx.log.event('github.review_reaction', {
+            'outcome': status.wire,
+            ...bot.logFields,
+          });
+          return GitHubReviewReactionResponse(
+            status: status,
+            updatedSeal: bot.updatedSeal,
+          ).toJson();
+        },
+      );
+    } on ConnectException catch (error) {
+      ctx.log.event('github.review_reaction', {
+        'outcome': 'refused',
+        'error': error.code.wire,
+        if (error.reason.isNotEmpty) 'reason': error.reason,
+      }, ConnectLogLevel.warn);
+      rethrow;
+    }
+  }
+
   /// `POST /v1/github/review`: submits one pull-request review (summary
   /// body, inline comments and a verdict: a comment, an approval or a
   /// request for changes) through

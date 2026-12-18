@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:control_center/features/pipelines/providers/pipeline_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,7 +17,7 @@ final repoIndexProgressProvider =
           .map((steps) {
             for (final step in steps) {
               final output = step.outputJson;
-              if (step.stepId == IndexCodeTemplate.indexStepId &&
+              if (step.stepId == IndexCodePipeline.indexStepId &&
                   output != null) {
                 try {
                   final json = jsonDecode(output) as Map<String, dynamic>;

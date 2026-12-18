@@ -14,7 +14,7 @@ const List<SettingsBody> reposSettingsBodies = [
   SettingsBody(navItemId: 'workspace.repositories', builder: _buildRepos),
 ];
 
-/// What `repos` puts onto You → General, under Links: the remembered
+/// What `repos` puts onto You → Desktop app: the remembered
 /// workspaces that a repository's external links open in.
 const List<SettingsSectionContribution> reposSettingsSections = [
   SettingsSectionContribution(
@@ -25,7 +25,7 @@ const List<SettingsSectionContribution> reposSettingsSections = [
 ];
 
 /// What the settings search finds on the repositories page, and of the
-/// links card on You → General.
+/// links card on You → Desktop app.
 const List<SettingsSearchEntry> reposSettingsSearchEntries = [
   SettingsSearchEntry(
     pageId: 'workspace.repositories',
@@ -36,8 +36,7 @@ const List<SettingsSearchEntry> reposSettingsSearchEntries = [
     title: _githubLinkLabel,
   ),
   SettingsSearchEntry(
-    pageId: 'you.general',
-    sectionId: 'links',
+    pageId: 'you.desktop',
     title: _rememberedLabel,
     detail: _rememberedLabelDetail,
   ),
@@ -48,8 +47,7 @@ const List<SettingsSearchEntry> reposSettingsSearchEntries = [
 const List<SettingsSearchSource> reposSettingsSearchSources = [
   SettingsSearchSource(pageId: 'workspace.repositories', names: _repoNames),
   SettingsSearchSource(
-    pageId: 'you.general',
-    sectionId: 'links',
+    pageId: 'you.desktop',
     names: _rememberedRepoNames,
   ),
 ];

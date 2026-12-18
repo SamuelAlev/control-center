@@ -2488,6 +2488,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get permissionHostExecution => '호스트에서 명령 실행';
 
   @override
+  String get permissionControlPlaneWrite => '스페이스, 대화, 실행 변경';
+
+  @override
+  String get permissionControlPlaneDelete => '스페이스, 파이프라인, 실행 삭제';
+
+  @override
+  String get permissionAutomationChange => '파이프라인, 트리거, 스케줄 변경';
+
+  @override
+  String get permissionRunStart => '다른 스페이스와 파이프라인에서 실행 시작';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return '$provider 로그인이 만료되었습니다. 다시 로그인하세요.';
   }

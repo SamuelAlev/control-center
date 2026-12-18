@@ -2,7 +2,7 @@
 title: Gjennomgå din første pull request
 description: Åpne en PR i arbeidsbenken, les diffen, kommenter, godkjenn og slå sammen.
 slug: nb-NO/handbok/veiledninger/forste-pr
-sourceHash: 8a87867db559fb398e6581fac38c22ddaaa57795
+sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
 ---
 
 ## Det du skal bygge
@@ -14,86 +14,60 @@ Ved slutten av denne veiledningen har du:
 - Sendt inn et vedtak i en gjennomgang
 - Slått sammen PR-en
 
-Forutsetninger: [Send ut din første agent](/nb-NO/handbok/veiledninger/forste-agent/) er fullført, og det finnes en åpen pull request i et repo som er registrert i dette arbeidsområdet. For gjennomgangsstegene bør du velge en PR du ikke har åpnet selv — **Gjennomgang**-knappen er skjult på dine egne PR-er. Sammenslåing fungerer likevel på en PR du selv har skrevet.
+Forutsetninger: [Send ut din første agent](/nb-NO/handbok/veiledninger/forste-agent/) er fullført, og det finnes en åpen pull request i et repo som er registrert i dette arbeidsområdet, og som noen andre har åpnet: **Gjennomgang**-knappen er skjult på dine egne PR-er. For å slå sammen trenger du skrivetilgang til repoet.
 
 ## Steg 1: Åpne pull requesten
 
 1. Klikk **Pull requests** i sidepanelet
 2. Finn PR-en din og klikk på den
 
-**Sjekkpunkt.** PR-en åpnes som en arbeidsbenk med faner — Oversikt, Diff, Kildekontroll, Chat, Handlinger — med **Oversikt** i fokus: tittelen og handlingene, beskrivelsen og aktivitetsloggen, og et sidepanel med status, reviewere, tildelte, sjekker og endrede filer. Klikker du på en fil der, hopper du til den i Diff-fanen. **PR-gjennomgang**-fanen åpnes ikke før noen ber om en AI-gjennomgang.
-
-:::note[Tom kø med en «koble til GitHub»-melding]
-Den tilstanden betyr at du ikke er logget inn på GitHub på _serveren_ — klienten din har aldri noen påloggingsinformasjon. Klikk **Logg inn på GitHub** under **Innstillinger → Deg → Profil → Kodehosting**, og oppdater deretter listen.
-:::
+**Sjekkpunkt.** PR-en åpnes på fanen **Oversikt**, ved siden av **Diff**, **Kildekontroll**, **Chat** og **Handlinger**. Panelet på siden viser **Gjennomgang** og **Slå sammen** øverst, deretter PR-ens status, gjennomgåere, sjekker og endrede filer.
 
 ## Steg 2: Les diffen
 
-Åpne **Diff**-fanen. En sammenleggbar filstruktur ligger til venstre, og stripen over diffen har en velger for commit-intervall — begrens diffen til én commit eller et intervall av dem — i tillegg til antall filer og de løpende tallene for tilføyde og slettede linjer.
+Åpne fanen **Diff**. Trykk `J` og `K` for å gå fra fil til fil, og `V` for å markere filen du har lest som sett.
 
-Innstillingsknappen i verktøylinjen for diffen styrer hvordan den vises:
-
-- **Delt** eller **samlet** visning
-- **Bryt linjer** eller rull lange linjer
-- **Kodeskift-ligaturer**
-
-Merk en fil som sett for å holde oversikt over hvor langt du har kommet i en stor diff. Tastaturnavigasjon finnes i [Tastatursnarveier](/nb-NO/handbok/referanse/tastatursnarveier/).
+**Sjekkpunkt.** Filene du markerte blekner i filtreet til venstre.
 
 ## Steg 3: Legg igjen en innebygd kommentar
 
-1. Hold markøren over en linje i diffen — en liten `+`-pille vises i margen
-2. Klikk på den for å kommentere linjen, eller dra den loddrett først for å velge et intervall
-3. Skriv tilbakemeldingen din. Komponisten tilbyr to måter å sende inn:
-   - **Start en gjennomgang** (eller **Legg til i gjennomgang** hvis en gjennomgang allerede pågår) setter kommentaren i kø. Tråden viser **Ventende gjennomgang** til du sender inn et vedtak i steg 4.
-   - **Legg til enkeltkommentar** legger den ut på GitHub med en gang. Tråden viser **Sender…**, deretter **Synkronisert**, og tilbyr et nytt forsøk hvis publiseringen mislykkes.
+1. Hold markøren over en linje i diffen: en liten `+` vises i margen
+2. Klikk på den for å kommentere på den linjen
+3. Skriv tilbakemeldingen din og klikk **Start en gjennomgang**
 
-I denne veiledningen bruker du **Start en gjennomgang**, slik at kommentaren sendes ut sammen med vedtaket.
+**Sjekkpunkt.** Tråden viser **Ventende gjennomgang**.
 
-:::caution[En kommentar i kø er ennå ikke på GitHub]
-**Start en gjennomgang** / **Legg til i gjennomgang** holder kommentaren lokalt til du sender inn et vedtak. Bare **Legg til enkeltkommentar** legger den ut umiddelbart. _Brødteksten_ i gjennomgangen du skriver i steg 4, er et eget utkast.
+:::caution[En køet kommentar er ikke på GitHub ennå]
+En kommentar lagt til med **Start en gjennomgang** sendes først når du sender inn gjennomgangen i steg 4.
 :::
 
 ## Steg 4: Send inn en gjennomgang
 
-1. Klikk **Gjennomgang** i handlingsraden i Oversikt — den samme knappen finnes også i verktøylinjen i Diff-fanen. Den er skjult på PR-er du har skrevet selv, og på en lukket eller sammenslått PR.
+1. Klikk **Gjennomgang** øverst i panelet
 2. Skriv et sammendrag i komponisten. Det lagres automatisk som utkast, så du kan lukke overlegget og komme tilbake senere.
-3. Velg et vedtak:
-   - **Be om endringer**
-   - **Kommentar**
-   - **Godkjenn**
+3. Klikk **Godkjenn**
 
-Vedtaket er knappen. Etter **Godkjenn** eller **Be om endringer** får knappen ny etikett: **Godkjent** eller **Ba om endringer**. Et **Kommentar**-vedtak lar den beholde etiketten **Gjennomgang**.
-
-**Sjekkpunkt.** Knappen viser «Godkjent» eller «Ba om endringer» hvis du valgte ett av de to.
+**Sjekkpunkt.** Knappen viser nå **Godkjent**, og den innebygde kommentaren din er publisert sammen med gjennomgangen.
 
 ## Steg 5: Slå sammen
 
-**Slå sammen**-knappen vises når GitHub melder at PR-en kan slås sammen — den er ikke avhengig av at du selv har godkjent den. Fargen viser beredskap, ikke tillatelse: primærfarge når påkrevde godkjenninger og sjekker er grønne, sekundærfarge mens en sjekk fortsatt kjører, og en destruktiv farge når en forespurt reviewer ikke har godkjent, eller en sjekk feiler.
+1. Klikk **Slå sammen** øverst i panelet
+2. Velg **Squash og slå sammen**
+3. Rediger den forhåndsutfylte commit-tittelen og -beskrivelsen hvis du vil
+4. Klikk **Slå sammen pull request**
 
-1. Klikk **Slå sammen**
-2. Velg en metode: **Squash og slå sammen**, **Opprett en merge-commit** eller **Rebase og slå sammen**
-3. For de to første kan du redigere den forhåndsutfylte commit-tittelen og -meldingen
-4. Bekreft
-
-Eventuelle gjenstående problemer — «Sjekker feiler», «Noen gjennomganger venter» — listes opp i sprettoppanelet før du bekrefter.
+Alt som fortsatt står i veien, for eksempel «Sjekker feiler» eller «Noen gjennomganger venter», listes opp før du bekrefter.
 
 :::caution[Sammenslåing kan ikke angres]
-Sammenslåing pusher commits til GitHub. Den havner aldri i angrestabelen til Control Center og kan ikke angres herfra.
+Sammenslåing endrer repoet på GitHub og kan ikke angres fra Control Center.
 :::
 
-Etter sammenslåingen utløses en `PrMerged`-domenehendelse; analysefunksjoner og varsler bruker den. Se [Domenehendelser](/nb-NO/handbok/referanse/domenehendelser/) for hva mer som lytter.
+**Sjekkpunkt.** Meldingen «Pull request slått sammen» vises, og statusen til PR-en viser **Sammenslått**.
 
-## Gjennomgang med AI
-
-Control Center kan sette en reviewer-pipeline på en åpen PR, men bare når du ber om det: malen `pr_review` har en manuell utløser og ingenting annet.
-
-1. Åpne overflytsmenyen i handlingsraden i Oversikt og velg **Spør AI**. Control Center starter kjøringen og åpner **PR-gjennomgang**-fanen, slik at du kan følge med på hvordan spesialistene arbeider.
-2. Reviewer-agenter registrerer funnene sine som gjennomgangsnoder i området til PR-en; et siste steg samler dem i én rapport.
-
-Pipelinen legger bevisst ikke ut noe på GitHub — den avsluttes etter samlingen. Publisering er et eget steg du gjør selv, med **Publiser til GitHub**-knappen på **PR-gjennomgang**-fanen. Se [Bruk AI-drevet gjennomgang](/nb-NO/handbok/slik-gjor-du/ai-gjennomgang/).
+For å la agenter gjennomgå en pull request for deg, se [Bruk AI-drevet gjennomgang](/nb-NO/handbok/slik-gjor-du/ai-gjennomgang/).
 
 ## Oppsummering
 
-Du åpnet en PR i arbeidsbenken, leste diffen med syntaksutheving, la igjen en innebygd kommentar, sendte inn et vedtak og slo sammen — uten å forlate appen.
+Du åpnet en PR i arbeidsbenken, leste diffen, la igjen en innebygd kommentar, godkjente den og slo den sammen uten å forlate appen.
 
 **Neste:** [Bygg din første pipeline](/nb-NO/handbok/veiledninger/forste-pipeline/) for å automatisere arbeidsflyter med flere steg.

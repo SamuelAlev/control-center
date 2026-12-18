@@ -2,7 +2,7 @@
 title: נתוני שימוש
 description: מה Control Center מתעד כשנתוני השימוש מופעלים, מי מחליט על כך ומה אף פעם לא נשלח.
 slug: he-IL/מדריך-למשתמש/עזר/נתוני-שימוש
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center יכול לשלוח **אירועי שימוש בשמות בדויים** למופע של [Umami](https://umami.is). נתוני השימוש **כבויים עד שמפעיל השרת מדליק אותם**. ההגדרה שייכת לשרת וחלה על כל לקוח שמחובר אליו: אפליקציית המחשב, אפליקציית הרשת, הטלפון והשרת עצמו.
@@ -19,7 +19,7 @@ Control Center יכול לשלוח **אירועי שימוש בשמות בדוי
 | `DO_NOT_TRACK=1` | הסביבה של `cc_server` | עוצר את הדיווח של השרת עצמו, בלי קשר למצב המתג. הלקוחות ממשיכים לפעול לפי המתג |
 | שרת הדמו | אוטומטי | שרת הדמו הציבורי לא שולח שום דבר משלו. מבקרים לא יכולים לשנות את המתג |
 
-הלקוחות קוראים את ההגדרה מהשרת (`telemetry.config`, ואחר כך בזמן אמת דרך `telemetry.watch`). עד שהתשובה מגיעה, האירועים ממתינים במאגר זמני קטן בזיכרון. אם התשובה שלילית, המאגר נזרק. כיבוי המתג זורק את כל מה שעדיין ממתין בתור ועוצר את השליחה מיד, בכל הלקוחות.
+עד שלקוח קרא את ההגדרה מהשרת, האירועים שלו ממתינים במאגר קטן בזיכרון, שנזרק אם התשובה היא לא. כיבוי המתג זורק כל מה שעדיין ממתין בתור ועוצר את השליחה מיד, בכל הלקוחות.
 
 ## מה אף פעם לא נשלח
 
@@ -91,7 +91,7 @@ Control Center יכול לשלוח **אירועי שימוש בשמות בדוי
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | מצב ריכוז הסתיים, מוקדם או כשהזמן שלו נגמר |
 | `dictation_started` |  | התחילה הכתבה בתיבת הכתיבה |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | ההכתבה הסתיימה. מתועד רק אורך התמלול |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | האפליקציה ביקשה מהשרת להריץ פייפליין |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | האפליקציה ביקשה מהשרת להריץ פייפליין |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | הרצה שנכשלה נוסתה שוב |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | הרצה בוטלה מהאפליקציה |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | שלב שרץ הופסק בכוח |
@@ -128,7 +128,7 @@ Control Center יכול לשלוח **אירועי שימוש בשמות בדוי
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | הרצה של סוכן הסתיימה |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | סוכן עצר כדי להמתין לאדם |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | מדיניות הפעולות דחתה פעולה של סוכן |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | הרצה של פייפליין הסתיימה. `trigger` הוא `manual`, סוג האירוע שהתחיל אותה, או רק הסוג של טריגר בעל שם (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | הרצה של פייפליין הסתיימה. `trigger` הוא `manual`, סוג האירוע שהתחיל אותה, או רק הסוג של טריגר בעל שם (`webhook`) |
 | `pull_request_published` | `workspace_id`, `pr_id` | בקשת משיכה פורסמה ממרחב |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | בקשת משיכה שסוכן פתח מוזגה |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | הקלטה של פגישה נשמרה |
@@ -153,11 +153,13 @@ Control Center יכול לשלוח **אירועי שימוש בשמות בדוי
 
 ## הפניית build למופע אחר
 
-היעד נקבע בזמן הבנייה:
+היעד נקבע בזמן הבנייה, עם ההגדרות האלה של הבנייה:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-המתאם של הספק נמצא ב-`packages/cc_analytics`. תמיכה בשירות ניתוח אחר פירושה הוספת מתאם שם. תוכנית המעקב וכללי הפרטיות נשארים אותו דבר.
+## ראו גם
+
+- [CLI של cc_server](/he-IL/מדריך-למשתמש/עזר/cc-server-cli/#משתני-סביבה-נוספים): `DO_NOT_TRACK` ו-`CC_ANALYTICS_DEBUG`

@@ -88,7 +88,7 @@ class PipelineEditorViewport extends StatelessWidget {
   /// Palette.
   final NodeTypeLibrary library;
 
-  /// Template start triggers.
+  /// Pipeline start triggers.
   final List<PipelineTrigger> triggers;
 
   /// Selected body step, or null.
@@ -186,9 +186,15 @@ class PipelineEditorViewport extends StatelessWidget {
             animation: transform,
             builder: (context, _) {
               final m = transform.value;
+              final scale = m.getMaxScaleOnAxis();
+              // Anchored to the definition origin, not the scene's: the
+              // scene shift moves when a node goes above or left of it, and
+              // the dots must not slide with it.
               return DotGridBackground(
-                offset: Offset(m.getTranslation().x, m.getTranslation().y),
-                scale: m.getMaxScaleOnAxis(),
+                offset:
+                    Offset(m.getTranslation().x, m.getTranslation().y) +
+                    scene.shift * scale,
+                scale: scale,
               );
             },
           ),

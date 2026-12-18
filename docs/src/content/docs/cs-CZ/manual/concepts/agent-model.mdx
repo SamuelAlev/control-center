@@ -2,59 +2,34 @@
 title: Model agentů
 description: Co agent v Control Center skutečně je, která jeho pole mění chování a jak adaptér, na kterém běží, rozhoduje, co se dá vynutit.
 slug: cs-CZ/prirucka/koncepty/model-agentu
-sourceHash: 67b0923ca68ffc61dd43d37b01d5f5aca82fc9a1
+sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
 ---
 
 ## Co je agent?
 
 Agent je pojmenovaný aktér s personou, sadou skillů a adaptérem, na kterém běží. Agenti jsou principálové ve stejném smyslu jako lidé: píší zprávy, vlastní tickety, odevzdávají revize a objevují se na stejném seznamu. Práci dělají oni.
 
-Každý agent patří právě do jednoho pracovního prostoru. To je tvrdý invariant: `agent.workspaceId` není null, vlastní pracovní prostor agenta vybírá databázový soubor, do kterého spadnou jeho řádky, a vytvoření agenta bez pracovního prostoru se odmítne.
+Každý agent patří právě do jednoho pracovního prostoru.
 
-Agent je také adresář. Jeho definice leží v `agents/<slug>/AGENTS.md` v datovém adresáři pracovního prostoru a skilly, které drží, jsou do `agents/<slug>/.agents/skills` připojené symbolickými odkazy. Řádek v databázi a soubor se zapisují společně. Naplnění je idempotentní: když řádek agenta už existuje, soubory na disku a odkazy na skilly se stejně přepíšou. V produkci to spouští vytvoření pracovního prostoru, ne každé spuštění serveru.
-
-## Co agent nese
-
-| Atribut                 | K čemu slouží                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------- |
-| `name`                  | Krátký identifikátor ve tvaru slugu (`architect`, `qa`). Podle něj se také rozpoznávají `@mentions` |
-| `title`                 | Lidsky čitelný název pozice                                                           |
-| `persona`               | Volný text osobnosti a pokynů k chování, vložený jako sekce promptu                  |
-| `systemPrompt`          | Volitelné další pokyny, vložené jako sekce „Agent instructions“. Zbytek složeného promptu nenahrazují |
-| `skills`                | Množina názvů skillů bez rozlišení velikosti písmen, na disku zrcadlená jako odkazy na skilly |
-| `adapterId`             | Na který runner se agent odesílá. **Null spadne zpět na vestavěnou smyčku**           |
-| `modelId`               | Který model v rámci daného adaptéru                                                   |
-| `effort`                | Úroveň uvažování podle slovníku vybraného modelu                                     |
-| `contextSize`           | Přepsání velikosti kontextového okna                                                 |
-| `silenceTimeoutMinutes` | Přepsání pro tohoto agenta (1–240) u watchdogu ticha                                  |
-| `reportsTo`             | Id nadřízeného agenta: řetězec podřízenosti, který kreslí organizační schéma         |
-
-Tohle všechno upravujete v Nastavení → Pracovní prostor → Agenti. **Nový** založí nepojmenovaného agenta, kterého pak doplníte.
+Úplný seznam polí je v [referenci konfigurace agenta](/cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu/).
 
 ## Skilly
 
-Skilly jsou na entitě agenta názvy bez rozlišení velikosti písmen. Dějí se s nimi dvě oddělené věci:
-
-- Názvy se vypíšou ve složeném promptu pod nadpisem „Skills“. To je vše, co sada na entitě sama dělá. Knihovna promptů po jednotlivých skillech, která by se z ní odvozovala, neexistuje.
-- Adresář každého pojmenovaného skillu (`skills/<slug>/SKILL.md` v pracovním prostoru) se nalinkuje do vlastní složky agenta. Ve vestavěném harnessi se frontmatter nalinkovaných skillů automaticky načte do systémového promptu a tělo si agent přečte, až ho potřebuje. Zadání `/skill:<name>` v konverzaci načte toto tělo jako pokyn pro daný tah.
-
-Skilly stažené zvenčí procházejí mezi stažením a zápisem kontrolou dodavatelského řetězce, která bez verdiktu nic nepropustí: žádný obsah skillu se nedostane na disk ani do promptu. Tím vnějškem jsou repozitáře na GitHubu, které sami zaregistrujete jako zdroje skillů. Spravovaný katalog neexistuje, takže vlastní metadata repozitáře (popis, hvězdičky, název skillu) jsou nedůvěryhodná data k zobrazení a verdikt kontroly je jediný bezpečnostní signál. Instalace stáhne celý adresář skillu, v `skills-lock.json` ho připne ke commitu, ze kterého přišel, a pozdější aktualizace znovu projde branou, než cokoli nahradí. Postup popisuje stránka [Instalujte a spravujte skilly](/cs-CZ/prirucka/navody/sprava-skillu/).
+Dovednosti, které nainstaluješ z repozitáře GitHub, projdou kontrolou bezpečnosti dodavatelského řetězce dřív, než se dostanou na disk nebo do promptu, a jsou připnuté ke commitu, ze kterého pocházejí. Viz [instalace a správa dovedností](/cs-CZ/prirucka/navody/sprava-skillu/).
 
 ### Skilly vázané na repozitář
 
 Repozitář si může vézt vlastní skilly, v kterémkoli z obvyklých míst (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`). Prostor si všechny propojené repozitáře vycheckoutuje vedle sebe pod `repos/<name>/`, ale agent pracuje vždy v jednom repozitáři. Nese tedy **jen skilly tohoto repozitáře** a při přesunu se vymění.
 
-Aktivní repozitář se pozná podle souborů, kterých se agent dotkne: zápis souboru pod `repos/<name>/` z něj udělá aktivní repozitář, pouhé čtení napříč repozitáři ne. Dohledání symbolu v sousední službě proto sadu pod rozpracovaným úkolem nikdy nevymění. V prostoru s jedním repozitářem je to jasné ještě před prvním tahem.
+Aktivní repozitář se pozná podle souborů, kterých se agent dotkne: zápis souboru pod `repos/<name>/` z něj udělá aktivní repozitář, pouhé čtení napříč repozitáři ne. Dohledání symbolu v sousední službě proto sadu pod rozpracovaným úkolem nikdy nevymění.
 
-Omezení na jeden repozitář je rozhodnutí o rozpočtu kontextu. Index skillů je v promptu při každém tahu, těla ne. Vypsat skilly všech repozitářů najednou proto stojí tokeny pořád. Skill `testing` z jedné služby navíc mate, když práce probíhá v jiné. Ze stejného důvodu nese index agenta jeden repozitář, composer takto omezený není: sami skill pojmenovat je jeden výslovný krok, takže `/skill:<repo>:<name>` dosáhne na libovolný repozitář v prostoru.
+Pojmenovat dovednost sami je něco jiného: `/skill:<repo>:<name>` se dostane do libovolného repozitáře v prostoru.
 
-Skilly repozitáře se načítají pro **každý** adaptér, nejen pro vestavěný harness. Skilly aktivního repozitáře se zapíšou do pracovního adresáře agenta. To je cesta, kterou Claude Code už prochází. Stejný index se složí do `AGENTS.md`, který čte vestavěný harness. Než k tomu dojde, skilly repozitáře projdou stejnou kontrolou jako nainstalovaný skill, která bez verdiktu nic nepropustí. Repozitář po checkoutu je naklonovaný obsah a jeho frontmatter se dostane do promptu.
+Dovednosti repozitáře se načítají u obou adaptérů a procházejí stejnou kontrolou jako nainstalovaná dovednost.
 
 ## Oprávnění
 
 Agent nemá vlastní příznaky oprávnění. Jestli smí vytvořit commit, pushovat, otevřít pull request, zapisovat do trackeru nebo sahat na síť, rozhodují [guardraily akcí](/cs-CZ/prirucka/koncepty/guardraily/) — povolit, nejdřív se zeptat nebo zakázat, v rozsahu pracovního prostoru, agenta nebo prostoru — a stejná pravidla platí bez ohledu na to, který adaptér ho spouští.
-
-To, co se běhu _předá_, se s těmi pravidly nemění. Běh může vždy číst repozitáře GitHubu, se kterými pracuje, na tokenu jen pro čtení a na push se ptá ve chvíli, kdy nastane: konfigurace gitu agenta posílá každý push na GitHub přes Control Center, které před předáním dál uplatní pravidlo **Odeslat na remote**.
 
 Jak to funguje, včetně toho, co se na úrovni souborového systému vynucuje a co ne, popisuje [Sandbox a zabezpečení](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/).
 
@@ -63,40 +38,23 @@ Jak to funguje, včetně toho, co se na úrovni souborového systému vynucuje a
 Pole s největšími důsledky je adaptér, protože jeho transport určuje, kolik z politiky Control Center se skutečně dá vynutit.
 
 | Transport          | Adaptéry                  | Co Control Center vynucuje                                                                                                                                                                                                                                                 |
-| ------------------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------- | ------------------------- | ---------------------------- |
 | Vestavěný harness  | Control Center (built-in) | Všechno. Plocha nástrojů se z režimu _sestaví_, takže zakázaný nástroj je neviditelný a nestačí ho jen odmítnout. Každé volání projde bránou schválení a guardraily akcí. Kontrakt dokončení umí běh pobídnout a pak ho ukončit chybou, když skončí bez požadovaného výstupu |
-| Claude CLI         | Claude Code               | Nástroje `mcp__*`, které dostane, a jeho příkazy `Bash`, které hook před spuštěním pošle politice akcí. Vlastní nástroje Claude pro čtení, zápis a úpravy žijí v jeho procesu a běží mimo dohled. Spouští se s `--dangerously-skip-permissions`, protože neinteraktivní `claude -p` by jinak navždy čekalo na vlastní výzvu          |
+| Claude CLI       | Claude Code               | Nástroje `mcp__*`, které dostane, plus jeho shellové, zápisové a webové nástroje, které hook před spuštěním pošle pravidlům akcí. Vlastní nástroje pro čtení běží bez dohledu, omezené jen operačním sandboxem. Spouští se s `--dangerously-skip-permissions`, protože neinteraktivní `claude -p` by jinak čekalo na vlastní výzvu |
 
-Konkrétně **jen vestavěný harness umí subagenty, řízení uprostřed běhu, pozastavení a obnovení (a tedy převzetí) a strukturální vynucení režimu.** Claude Code z toho neumí nic.
+Oba adaptéry přijímají řízení uprostřed běhu. **Pozastavení a obnovení (a tedy převzetí), strukturální vynucení režimu a kontrakt dokončení podporuje jen vestavěný harness.**
 
-:::caution[Sandbox operačního systému je spodní hranice, režim nevynucuje a ne každý hostitel ho má]
-Matice výše je o tom, co Control Center _vidí a brání_. Pod ní `cc_server` obalí CLI Claude Code sandboxem operačního systému hostitele, pokud tam nějaký je: Seatbelt na macOS, bubblewrap na Linuxu a ve WSL2. Neviděné `rm` i neviděný zápis proto pořád omezuje operační systém. **Na Windows backend vůbec není** a na Linuxu nebo WSL2 bez `bwrap` a `socat` sonda nehlásí žádný. Tam startují jen běhy vlastníka serveru a ostatní běhy se odmítnou, pokud vlastník nespustil server s `--sandbox off`. Běh, který se spustí bez sandboxu, spadne na sanitizaci prostředí, zprostředkované přihlašovací údaje, guardraily na voláních, která Control Center vidí, a vlastní worktree konverzace (copy-on-write tam, kde se dodává `rift`; `git worktree` na Windows).
-
-Sandbox _bránou_ není. Omezuje, kde proces smí číst, zapisovat a kam se smí připojit. Režim jen pro čtení k němu dospěje, a to jako bind mounty jen pro čtení, ale zachytit volání, vyvolat schválení ani potom říct, co CLI zkusilo, nedokáže. Tohle a čtyři schopnosti pojmenované těsně výše má vestavěný harness. Ostatní ne. Viz [Sandbox a zabezpečení](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/).
-:::
-
-Agent **bez** adaptéru spadne zpět na **Control Center (built-in)**, smyčku uvnitř serveru, takže není žádné CLI k instalaci, a záznam běhu zapíše `cc-harness`. Každý takto založený agent vznikne bez adaptéru i modelu, takže šest agentů v novém pracovním prostoru tam běží všichni, na výchozím modelu Anthropic, dokud u každého nenastavíte adaptér a model. Dokončení kroku s adaptérem v úvodním nastavení nastaví jeho dvojici na každém agentovi, který ještě žádnou nemá, ve všech pracovních prostorech, které v tu chvíli existují; žádný výchozí runner pracovního prostoru neexistuje.
+Agent **bez** adaptéru spadne zpět na **Control Center (built-in)**, smyčku uvnitř serveru, takže není žádné CLI k instalaci, a záznam běhu zapíše `cc-harness`. Každý takto založený agent vznikne bez adaptéru i modelu, takže šest agentů v novém pracovním prostoru tam běží všichni, na výchozím modelu Anthropic, dokud u každého nenastavíš adaptér a model.
 
 ## Odkud se agenti berou
 
 - **Založeni s pracovním prostorem.** Každý pracovní prostor, nejen první, dostane CEO a pět specialistů (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), kteří jsou mu podřízeni. Vzniknou idempotentně na pozadí při vytvoření pracovního prostoru. Viz [Pracovní prostory a izolace](/cs-CZ/prirucka/koncepty/pracovni-prostory/).
-- **Přidaní ručně** v Nastavení → Pracovní prostor → Agenti. Požádat agenta, aby najal kolegu, řádek nevytvoří. Použijte tuto obrazovku.
+- **Přidáno ručně** v Nastavení → Pracovní prostor → Agenti.
+- **Najatý schváleným orchestrováním** pro roli v návrhu, kterou žádný stávající agent neobsadí. Viz [Orchestrace](/cs-CZ/prirucka/koncepty/orchestrace/).
 
 ## Živý stav
 
-Agent nemá uložený sloupec stavu. Při každém čtení se jeho živý stav odvodí z nejnovějších záznamů běhů:
-
-| Stav       | Význam                                                               |
-| ---------- | -------------------------------------------------------------------- |
-| `neverRun` | Neexistuje žádný záznam běhu                                         |
-| `running`  | Alespoň jeden běh právě probíhá                                      |
-| `failed`   | Poslední běh skončil chybou, nebo je jeho liveness failed či dead    |
-| `blocked`  | Liveness posledního běhu je blocked, stalled nebo looping            |
-| `idle`     | Všechno ostatní: agent už dříve běžel a nic nemá rozběhnuté          |
-
-Další dva stavy, `queued` a `succeeded`, existují pro jednotlivé běhy ve stromu běhů konverzace. Seznam je nikdy neukáže, protože zelený dokončený běh je fakt o běhu, ne o agentovi.
-
-Přehled přítomnosti ukazuje souběžný, hrubší obraz sestavený na serveru ze živých událostí běhu: přemýšlí, běží, blokováno na schválení, hotovo. Díky tomu se agenti objevují vedle lidí. Viz [Multiplayer a přítomnost](/cs-CZ/prirucka/koncepty/multiplayer/).
+Agent nemá uložený stav. Hodnoty jsou uvedeny v [referenci konfigurace agenta](/cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu/#agentlivestate-odvozený).
 
 ## Související koncepty
 

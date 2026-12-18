@@ -2,19 +2,10 @@
 title: Wakilkan kerja kepada ejen
 description: Serahkan tiket kepada ejen dalam perbualan dan biarkan ejen mewakilkan sub-tugas antara satu sama lain di bawah pengawal kedalaman dan kitaran.
 slug: ms-MY/manual-pengguna/panduan-cara/wakilkan-tiket
-sourceHash: ad9e6a607552fea8b06f386ab610c48ac9abba6f
+sourceHash: df81a87edbd904bebb84a44bd8d2e4cf9e5ceb45
 ---
 
-Panduan ini merangkumi cara melepaskan kerja daripada tangan anda kepada ejen
-dan apa yang berlaku apabila ejen memindahkan kerja sesama sendiri.
-
-:::caution[Menugaskan tiket kepada ejen tidak mencetuskan penghantaran]
-Tiada penghantar tiket bagi penerima tugasan ejen. Penugasan merekod pemilikan
-dan tidak lebih daripada itu — tiada ruang dicipta, tiada status berubah, tiada
-ejen bermula. Pengecualiannya ialah tiket yang ditugaskan kepada **pasukan**,
-yang membangunkan ketua pasukan itu. Kerja ejen bagi penerima tugasan bernama
-hidup dalam perbualan, jadi di situlah anda memulakannya.
-:::
+Menugaskan tiket kepada ejen merekodkan pemilikan tetapi tidak memulakan apa-apa. Kerja ejen tinggal dalam perbualan, jadi di situlah anda memulakannya.
 
 ## Serahkan tiket kepada ejen
 
@@ -30,105 +21,32 @@ hidup dalam perbualan, jadi di situlah anda memulakannya.
 Ejen mengambil kerja itu daripada perbualan. Kemajuannya distrim ke dalam ruang
 itu.
 
-## Apa yang diterima oleh ejen
-
-- Mesej anda, termasuk rujukan tiket yang anda tandakan.
-- Ruang untuk bekerja dan melaporkan.
-- Worktree terasing daripada repo yang dipautkan pada ruang kerja.
-- **Modus** ruang itu, yang mengawal permukaan alat larian.
-
-Modus ialah sifat bagi ruang, bukan tiket — tiket tiada modus. Jadi satu ejen
-boleh berada dalam `chat` di satu ruang dan `plan` di ruang yang lain. Pilihnya
-daripada menu lungsur modus komposer (**Ejen**, **Rancang** atau
-**Orkestrakan**); `review` ditetapkan oleh ruang semakan PR dan tidak boleh
-dipilih. Lihat [Modus](/ms-MY/manual-pengguna/konsep/modus/).
-
-## Perlukan hasil berstruktur
-
-Kontrak output diisytiharkan pada penghantaran, bukan pada tiket:
-`expected_output_schema` serta `output_contract_mode` (ketat secara lalai).
-Ejen memenuhinya dengan memanggil `submit_output`, yang mengesahkan muatan
-terhadap skema dan menolak muatan yang tidak mematuhinya.
-
-Output yang diterima dan sebarang penolakan kedua-duanya masuk ke **log larian
-ejen**. Status tiket sendiri tidak terjejas oleh ini — kontrak yang gagal tidak
-menggagalkan tiket.
-
-## Pantau kemajuan
-
-- **Ruang itu** — aktiviti ejen secara langsung, paparan utama.
-- **Tiket itu** — statusnya, seperti yang ditetapkan oleh sesiapa yang
-  menggerakkannya.
-- **Kebolehcerapan → Langsung** (`/workspaces/<workspace-id>/observability`) —
-  senarai ejen secara langsung.
-- **Kebolehcerapan → Wawasan** — log larian, dengan kos dan tempoh.
-
-Tiada skrin papan pemuka; URL ruang kerja kosong mengalihkan ke peti masuk.
+Tiket yang ditugaskan kepada **pasukan** adalah berbeza: ia membangkitkan ketua pasukan, yang menyerahkan kerja kepada ahli. Lihat [Bina pasukan](/ms-MY/manual-pengguna/panduan-cara/bina-pasukan-ejen/).
 
 ## Biarkan ejen mewakilkan antara satu sama lain
 
-Ejen yang menemui sub-masalah mewakilkan dengan alat MCP `delegate_task`. Ia
-mencipta tiket anak yang ditugaskan kepada ejen lain dan — apabila anda
-memberikan `parent_ticket_id` — merekod rantaian itu supaya pengawal dapat
-melihatnya.
+Ejen yang menemui sub-masalah mewakilkan dengan alat `delegate_task`. Ia mencipta tiket anak yang ditugaskan kepada ejen lain, di bawah `parent_ticket_id` apabila kerja itu tergolong di bawah tiket sedia ada. Apabila tiket anak selesai, gagal atau dibatalkan, ejen yang mewakilkan dibangkitkan dalam perbualan tempat ia mewakilkan.
 
-Dua pengawal struktur sentiasa berjalan di titik tunggal penetapan tiket, tidak
-pernah melalui arahan prompt:
-
-- **Had kedalaman** — rantaian yang lebih dalam daripada 3 lompatan ditolak.
-- **Pengesanan kitaran** — lompatan kembali kepada ejen yang sudah berada dalam
-  rantaian ditolak.
-
-Apabila anda memberikan `from_agent_id`, dua lagi pengawal berjalan (pengeluaran
-sentiasa membekalkan port penyelesai):
-
-- **Siling autonomi** — tahap berkesan ejen yang diwakilkan dalam ruang tidak
-  boleh melebihi tahap ejen yang mewakilkan.
-- **Sampul bajet** — perwakilan mengebilkan baki bajet hentian keras ejen yang
-  mewakilkan dan tidak boleh mencipta lebih. Tiada polisi, atau polisi tanpa
-  had, akan lulus.
-
-Penolakan bersifat lantang: alat itu memulangkan sebab pengawal secara verbatim,
-jadi ejen yang mewakilkan melihat dengan tepat mengapa. Medan
-`delegatedByAgentId` merekodkan siapa yang mewakilkan, membentuk pokok
-perwakilan.
-
-:::caution[`delegate_ticket` melangkau setiap pengawal]
-Alat `delegate_ticket` yang lebih lama masih didaftarkan dan memanggil
-`createTicket` secara langsung — tiada had kedalaman, tiada semakan kitaran,
-tiada siling autonomi, tiada sampul bajet. Utamakan `delegate_task`.
-:::
-
-Had kedalaman perwakilan 3 ini berbeza daripada had bersarang subejen harness
-terbina, iaitu 2 — satu mengehadkan tiket antara ejen, satu lagi mengehadkan
-subejen dalam satu larian.
+Pelayan menolak perwakilan yang lebih dalam daripada 3 ejen, kembali ke ejen yang sudah ada dalam rantaian, memberi wakil lebih autonomi daripada pewakil, atau melebihi bajet pewakil. Ejen yang mewakilkan melihat sebabnya. Lihat [Perwakilan berpandu](/ms-MY/manual-pengguna/konsep/tiket/#perwakilan-yang-dikawal).
 
 ## Letakkan beberapa ejen pada satu tiket
 
-Tambah mereka sebagai **rakan kolaborasi** pada tiket (peranan: penerima
-tugasan, rakan kolaborasi, penyemak). Itu hanyalah senarai — rekod siapa yang
-terlibat — dan tidak memberikan apa-apa dengan sendirinya.
+Tambahkan mereka sebagai **rakan kolaborasi** pada tiket. Itu ialah senarai siapa yang terlibat dan tidak memberikan apa-apa kebenaran dengan sendirinya.
 
 Untuk benar-benar meletakkan ejen dalam perbualan yang sama, tambah mereka
 sebagai peserta daripada pengepala ruang. Mereka kemudiannya boleh @-sebut
 antara satu sama lain di sana. Lihat
 [Ruang](/ms-MY/manual-pengguna/panduan-cara/ruang/).
 
-## Penciptaan tiket secara automatik
+## Pecahkan kerja kepada sub-tiket secara automatik
 
-Tiada nod dalam palet pipeline mencipta tiket, jadi pipeline tidak boleh
-menyebarkan kerja sebagai tiket yang ditugaskan.
-
-Laluan yang ada ialah orkestrasi: meluluskan cadangan mencipta projek dan
-pasukan, menyusun DAG sub-tiket cadangan itu menjadi **templat pipeline** (satu
-langkah `promptAgent` bagi setiap sub-tiket, bukan satu baris `Ticket` setiap
-satu) dan memulakan larian itu. Lihat
-[Jalankan orkestrasi](/ms-MY/manual-pengguna/panduan-cara/jalankan-orkestrasi/).
+Meluluskan cadangan orkestrasi mencipta projek dan pasukan serta menjalankan sub-tiket cadangan itu sebagai pipeline. Lihat [Jalankan orkestrasi](/ms-MY/manual-pengguna/panduan-cara/jalankan-orkestrasi/).
 
 ## Panduan berkaitan
 
 - [Cipta dan urus tiket](/ms-MY/manual-pengguna/panduan-cara/urus-tiket/)
 - [Sembang dengan ejen](/ms-MY/manual-pengguna/panduan-cara/sembang-dengan-ejen/)
+- [Ejen bekerja bersama](/ms-MY/manual-pengguna/panduan-cara/ejen-bekerja-bersama/)
 - [Jalankan orkestrasi](/ms-MY/manual-pengguna/panduan-cara/jalankan-orkestrasi/)
 - [Susun kerja dengan projek](/ms-MY/manual-pengguna/panduan-cara/projek/)
 - [Rujukan kitaran hayat tiket](/ms-MY/manual-pengguna/rujukan/kitaran-hayat-tiket/)
@@ -137,4 +55,3 @@ satu) dan memulakan larian itu. Lihat
 
 - [Tiket](/ms-MY/manual-pengguna/konsep/tiket/)
 - [Kitaran hayat penghantaran](/ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran/)
-- [Modus](/ms-MY/manual-pengguna/konsep/modus/)

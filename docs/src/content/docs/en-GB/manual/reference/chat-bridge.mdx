@@ -2,53 +2,49 @@
 title: Chat bridge
 description: Providers, commands, credentials, capabilities, RPC operations and storage for the chat bridge.
 slug: en-GB/manual/reference/chat-bridge
-sourceHash: 0d2a6d4f5890ef44f6a957dbb37621e9801a6dfb
+sourceHash: d72fa1f232e7efe4a5f98b7c4449a1ceac5d5e6c
 ---
 
 ## Providers
 
 | Provider | Wire value | Transport                  | Space kind |
-| -------- | ---------- | -------------------------- | -------------- |
-| Slack    | `slack`    | Socket Mode (outbound WSS) | `slack`        |
+| -------- | ---------- | ------------------------------------------------------------------------- | ---------- |
+| Slack    | `slack`    | Own app: Socket Mode (outbound WSS). Shared app: long poll to Control Center Connect | `slack`    |
 
-**Slack is the only provider.** `ChatProvider` is a single-valued enum and `cc_server` registers one plugin. The schema, every lookup and every unique index are keyed by `provider`, so ids never cross providers and adding one is a server-only change.
-
-One provider-side app per **workspace × provider**.
+Slack is the only provider. One provider-side app per **workspace × provider**, either the workspace's own app or the shared Control Center app.
 
 ## Chat commands
 
 The command name is per app (`cc` by default, so `/cc`). An admin can rename it; the bridge then uses whatever it was last invoked with.
 
 | Command                               | Effect                                                        |
-| ------------------------------------- | ------------------------------------------------------------- |
+| ------------------------------------- | --------------------------------------------------------------------------------------- |
 | `/cc help` (or `/cc` with no verb)    | Lists what the bot can do                                     |
-| `/cc link <code>`                     | Redeems a one-time code and links the sender's chat identity  |
-| `/cc ticket <title>`                  | Files a local ticket reported by the linked member            |
+| `/cc ticket <title>`                  | Drafts a ticket for the sender; they create it in **Settings → You → Profile → Ticket drafts from chat** |
 | `/cc ticket <title> \| <description>` | Same, with everything after the first `\|` as the description |
 | Unknown verb                          | Reports the unknown verb plus the help text                   |
 
 Ways to reach an agent:
 
 | Gesture                    | Behaviour                                                                                                              |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `@bot …` in a channel      | Opens a Slack thread and a matching Control Center space; the agent replies in the Slack thread                        |
 | Reply in a bridged Slack thread | Continues the same Control Center space — no mention needed                                                       |
 | Plain message in a channel | Ignored (not addressed to the bot and not in a bridged Slack thread)                                                   |
 | DM to the bot              | One Control Center space per DM conversation; sets a Slack thread title and an "is thinking…" status while the agent works   |
+| Link code in a DM to the bot    | Claims the code; the member confirms the sender's profile in Control Center                                                 |
 
 ## Credential fields (Slack)
 
-Declared by the provider descriptor, which is what generates the connect dialog and validates the submission.
-
-| Field id             | Label                           | Required | Prefix  | Where it lives                                                  |
-| -------------------- | ------------------------------- | -------- | ------- | --------------------------------------------------------------- |
-| `botToken`           | Bot user OAuth token            | Yes      | `xoxb-` | OAuth & Permissions                                             |
-| `appToken`           | App-level token                 | Yes      | `xapp-` | Basic Information → App-Level Tokens, scope `connections:write` |
-| `configRefreshToken` | App configuration refresh token | No       | `xoxe`  | App configuration tokens on api.slack.com/apps                  |
+| Field id             | Label in the dialog                    | Required | Prefix  | Where it lives                                                  |
+| -------------------- | -------------------------------------- | -------- | ------- | --------------------------------------------------------------- |
+| `botToken`           | **Bot token**                          | Yes      | `xoxb-` | OAuth & Permissions                                             |
+| `appToken`           | **App-level token**                    | Yes      | `xapp-` | Basic Information → App-Level Tokens, scope `connections:write` |
+| `configRefreshToken` | **App configuration token (optional)** | No       | `xoxe`  | App configuration tokens on api.slack.com/apps                  |
 
 `configRefreshToken` is the app-management credential: without it the connection works, but the bot cannot be created or edited from Control Center. It rotates on every use and the rotated value is stored immediately.
 
-Values are trimmed, undeclared keys are dropped and a prefix mismatch is refused with the same sentence on the client and the server. Required fields must be present on every connect; an optional field left empty keeps whatever was already stored.
+Values are trimmed, undeclared keys are dropped and a prefix mismatch is refused. Required fields must be present on every connect; an optional field left empty keeps whatever was already stored.
 
 ## Slack app requirements
 
@@ -76,7 +72,7 @@ message.groups
 message.im
 ```
 
-Structural settings Control Center asserts when it creates or edits the app: Socket Mode enabled, no request URL, Messages tab enabled and writable, bot `always_online`, the required scopes and events merged into whatever the app already has (never subtracted) and one slash command carrying the description `File a ticket or link your Control Center account` — the marker that identifies Control Center's own command in an exported manifest.
+Settings Control Center asserts when it creates or edits the app: Socket Mode enabled, no request URL, Messages tab enabled and writable, bot `always_online`, the required scopes and events merged into whatever the app already has (never subtracted) and one slash command carrying the description `Draft a Control Center ticket`, which marks it as Control Center's own command.
 
 ## Connection states
 
@@ -87,11 +83,9 @@ Structural settings Control Center asserts when it creates or edits the app: Soc
 | Live             | `connected`    | Transport up and receiving events                               |
 | Connection error | `error`        | Stored but failing; the provider's own error is shown alongside |
 
-Reconnection is exponential backoff with jitter, capped at 30 seconds. A provider-initiated socket rotation reconnects promptly without escalating backoff. A rejected credential (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`, `token_expired`, `invalid_app_id`) or a missing scope is terminal: the bridge stops retrying until new credentials arrive.
+Reconnection is exponential backoff with jitter, capped at 30 seconds. A provider-initiated socket rotation reconnects promptly without escalating backoff. A rejected credential (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`, `token_expired`, `invalid_app_id`) or a missing scope stops retrying until new credentials arrive.
 
 ## Provider capabilities (Slack)
-
-The bridge is written against the richest surface and degrades per capability.
 
 | Capability                | Slack  | Effect when absent                                                                             |
 | ------------------------- | ------ | ---------------------------------------------------------------------------------------------- |
@@ -105,33 +99,24 @@ The bridge is written against the richest surface and degrades per capability.
 | `maxMessageLength`        | 39,000 | Longer replies are truncated with a pointer to Control Center                                  |
 | `maxStreamChunkLength`    | 3,800  | Appends are split at a paragraph, line, or space boundary                                      |
 
-Streaming advertised is not streaming promised: Slack's needs the Agents & AI Apps feature on a paid plan. A refusal at call time (`streaming_not_supported`, `feature_not_enabled`, `paid_only`, …) is remembered for the life of the connection and surfaced as `streamingAvailable: false`. Slack's task cards ride the same call, so a Slack that refuses the card's display mode keeps its stream and loses only the card, once, for the life of the connection.
+Slack's streaming needs the Agents & AI Apps feature on a paid plan. A refusal at call time (`streaming_not_supported`, `feature_not_enabled`, `paid_only`, …) is remembered for the life of the connection and surfaced as `streamingAvailable: false`. A Slack that refuses task cards keeps its stream and loses only the card, for the life of the connection.
 
-A stream also has to name the reader it is for. Slack requires both a recipient user and their team to open one in a **channel** (a DM does not) and refuses with `missing_recipient_user_id` / `missing_recipient_team_id` otherwise — a per-call refusal, so the bridge keeps trying and the turn arrives as one posted reply meanwhile. The recipient is whoever asked, taken from the inbound message (their team, not the app's, so a Slack Connect channel resolves correctly). For a turn nobody started from chat — work kicked off in Control Center on an already-bridged conversation — it is the member whose link created the bridge; if they have since unlinked their chat account, that turn posts whole rather than streaming.
+In a **channel**, Slack opens a stream only for a named recipient user and team; a DM needs neither. The recipient is whoever asked. For a turn started in Control Center on an already-bridged conversation it is the member whose link created the bridge; if they have since unlinked, that turn posts whole.
 
 ## Task cards
 
-One grouped card per agent turn (`task_display_mode: plan`), with a row per step. Each row is a `task_update` of `id` + `title` + `status`, plus a one-shot `details` when the thought is ready. Same-id `details` and `output` concatenate with no separator, so `details` are sent once and `output` is never streamed. The plan's title is the request; the answer is a separate later append carrying a `markdown_text` chunk.
+One grouped card per agent turn, with a row per step:
 
 | Part           | Content                                                                                                                                                       |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Plan title     | What was asked                                                                                                                                                |
-| Setup row      | `Working on it…`, then `Cloning …`, then `Starting the agent…` — one row, title replaced                                                                      |
-| Thinking row   | `Thinking…`, added when the agent starts reasoning; the thought is this row's `details`, sent once when reasoning finishes                                    |
-| Tool rows      | One per tool (`Bash which swift`), unique id so they sit side by side                                                                                         |
+| Setup row      | `Working on it…`, then the setup narration below — one row, title replaced                                                                                    |
+| Thinking row   | `Thinking…`, added when the agent starts reasoning; a short thought (up to 256 characters) is added when reasoning finishes                                   |
+| Tool rows      | One per tool (`Bash which swift`)                                                                                                                             |
 | Status         | In progress while that row runs; complete when the next row starts or the turn finishes; error for failed, interrupted and turn-limit                         |
 | Call to action | `View in Control Center` as a trailing row when the turn finishes — absent while work is still running and absent when the server has no reachable public URL |
 
-What a card never carries: tool output, an argument outside that allow-list, or anything read from the database. Reasoning prose is only the `Thinking…` row's details (capped at 256 characters), not the message body. A card that would say nothing new is not resent. A mention opens the stream immediately so the Slack thread is not silent; a turn that then produced no text at all finishes that same card with a short note rather than posting a second message. A wordless turn on a space that never opened a stream (no cards, or streaming already refused) still posts one message carrying the finished card and the note.
-
-Streamed and posted cards are different payloads:
-
-| Form     | Shape                                                | Prose                                            |
-| -------- | ---------------------------------------------------- | ------------------------------------------------ |
-| Streamed | `plan_update` plus `task_update` chunks keyed `id`   | Plain string, capped at 256 characters per chunk |
-| Posted   | A `plan` block wrapping `task_card`s keyed `task_id` | Rich text                                        |
-
-Failure handling:
+A card never carries tool output. A turn that produced no text finishes the card with a short note (run failed, interrupted, or stopped at its turn limit).
 
 | Situation                                    | Behaviour                                                                                                                   |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -139,11 +124,9 @@ Failure handling:
 | Provider refuses the prose too               | The stream is closed and the reply is posted whole                                                                          |
 | Stream breaks after part of the reply landed | The stream is closed and nothing is re-posted                                                                               |
 
-See [Chat bridges](/en-GB/manual/concepts/chat-bridges/) for why the payload is split this way.
+### Setup narration
 
-### Setup, before there is a turn
-
-The card opens when a mention is accepted, before clone and before the first token; the turn that follows adopts the same card and stream. Narration after that comes from `SpaceProvisioningChanged` on the domain event bus — the same progress the desktop's provisioning banner reads off the space row.
+The card opens when a mention is accepted, before clone and before the first token; the turn that follows adopts the same card.
 
 | Provisioning state          | Narration                                                      |
 | --------------------------- | -------------------------------------------------------------- |
@@ -158,41 +141,30 @@ The card opens when a mention is accepted, before clone and before the first tok
 | `failed`                    | `Workspace setup failed — details are in Control Center.`      |
 | `cancelled`                 | `Workspace setup was stopped — details are in Control Center.` |
 
-Setup narration requires all four conditions:
-
-| Condition                                 |
-| ----------------------------------------- |
-| The provider renders cards                |
-| Streaming is available on this connection |
-| The space has a chat request in flight    |
-| No card is already reporting a turn there |
-
-The request stays in flight until a turn starts or setup fails. A `ready` event with no card already open is a warm space and is left quiet and provisioning nobody in chat is waiting for — a conversation opened in the app, a stranded one resumed at boot — produces no card at all.
+Setup is narrated only when the provider renders cards, streaming is available on the connection, and a chat request is waiting on that space. Setup nobody in chat is waiting for (a conversation opened in the app, a stranded one resumed at boot) produces no card.
 
 ## The `/open` bounce page
 
-Chat products accept `http(s)` in a link and nothing else, so a call to action cannot name the desktop's scheme directly.
-
-| Property   | Value                                                                                                                                       |
+| Property | Value                                                                                    |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Route      | `GET /open/workspaces/<workspaceId>/(spaces\|tickets)/<id>`                                                                                 |
 | Origin     | Derived from the server's public URL (`ws` → `http`, `wss` → `https`); loopback is kept                                                     |
 | Response   | A small no-store HTML page that navigates to `control-center://workspaces/<workspaceId>/(spaces\|tickets)/<id>` and shows a manual button |
 | Validation | Ids must match `[A-Za-z0-9_.-]{1,128}`; anything else is a 404                                                                              |
-| Access     | Public and inert — it reads no database, so it is not an existence oracle; the app it opens does the authorisation                          |
+| Access     | Public and inert — it reads no database; the app it opens does the authorization                                                           |
 
 ## Bot profile fields
 
-| Field              | Limit       | Notes                                                                                             |
-| ------------------ | ----------- | ------------------------------------------------------------------------------------------------- |
-| `appName`          | 1–35 chars  | Defaults to `Control Center · <workspace name>`                                                   |
-| `botDisplayName`   | 1–80 chars  | Defaults to `control-center`                                                                      |
-| `description`      | ≤ 140 chars |                                                                                                   |
-| `agentDescription` | ≤ 300 chars | Shown above a DM with the bot                                                                     |
-| `command`          | ≤ 32 chars  | Normalised: leading slashes stripped, lowercased, `[^a-z0-9_-]` removed, empty falls back to `cc` |
-| `agentEnabled`     | —           | Whether the DM/agent experience is exposed                                                        |
+| Field              | Label in the dialog                      | Limit       | Notes                                                                                             |
+| ------------------ | ---------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------- |
+| `appName`          | **App name**                             | 1–35 chars  | Defaults to `Control Center · <workspace name>`                                                   |
+| `botDisplayName`   | **Bot name (what members type after @)** | 1–80 chars  | Defaults to `control-center`                                                                      |
+| `description`      | **Short description**                    | ≤ 140 chars |                                                                                                   |
+| `agentDescription` | **What the bot says it can do**          | ≤ 300 chars | Shown above a DM with the bot                                                                     |
+| `command`          | **Slash command**                        | ≤ 32 chars  | Normalised: leading slashes stripped, lowercased, `[^a-z0-9_-]` removed, empty falls back to `cc` |
+| `agentEnabled`     | **Direct messages**                      | —           | Whether the DM/agent experience is exposed                                                        |
 
-An empty box means "leave it alone", not "clear it". Limits are Slack's, which are the tightest of the products modelled.
+An empty box means "leave it alone", not "clear it".
 
 ## Link codes
 
@@ -202,79 +174,92 @@ An empty box means "leave it alone", not "clear it". Limits are Slack's, which a
 | Alphabet | `23456789ABCDEFGHJKLMNPQRSTVWXYZ` (no `0`/`O`, `1`/`I`, `U`)                             |
 | Lifetime | 15 minutes                                                                               |
 | Uses     | One                                                                                      |
+| Redeemed | Sent alone in a direct message to the bot, then confirmed or declined in Control Center |
+| Claimant | A full member of the connected Slack workspace (no guests, no other organisations)       |
 | Storage  | In memory — a server restart invalidates outstanding codes                               |
 | Scope    | One workspace and one provider; minting a new code invalidates the member's previous one |
 
-Redemption is matched case-insensitively. Unknown, expired, foreign-workspace and wrong-provider codes all fail identically on purpose.
+Unknown, expired, declined, foreign-workspace and wrong-provider codes all fail with the same reply.
 
 ## Link methods
 
 | Method | Wire    | How                                                                            |
-| ------ | ------- | ------------------------------------------------------------------------------ |
-| Code   | `code`  | The member redeemed `/cc link <code>`                                          |
-| Email  | `email` | The provider's verified email matched a user who is already a workspace member |
+| ------ | ------- | -------------------------------------------------------------------------------------------- |
+| Code   | `code`  | The member sent a link code to the bot and confirmed the profile in Control Center           |
+| Email  | `email` | The provider's confirmed email matched the verified email of a user who is already a workspace member |
+
+## Ticket drafts
+
+| Property | Value                                                                                    |
+| -------- | ------------------------------------------------------------- |
+| Created  | `/cc ticket …`, by a linked member with a writing role        |
+| Visible  | Only to the member who ran the command                        |
+| Lifetime | 24 hours                                                      |
+| Limit    | 200 per workspace; the oldest are dropped first               |
+| Storage  | In memory; a server restart drops every draft                |
+| Becomes  | A local ticket reported by that member, on **Create ticket**  |
 
 ## RPC operations
 
-All are workspace-scoped. The server is stateless, so each call carries its own `workspace_id` in args; the dispatcher refuses a workspace-scoped op that omits it, before any database opens. Credentials travel _in_ only — status reads never return them.
+All are workspace-scoped. Credentials travel _in_ only; status reads never return them.
 
 | Operation               | Kind        | Min role                                       | Action classes                  |
-| ----------------------- | ----------- | ---------------------------------------------- | ------------------------------- |
+| ------------------------- | ----------- | ---------------------------------------------- | ------------------------------- |
 | `chat.providers`        | read        | `guest`                                        | —                               |
 | `chat.status`           | read        | `guest`                                        | —                               |
 | `chat.connect`          | mutate      | `admin`                                        | `secretAccess`, `networkEgress` |
 | `chat.disconnect`       | destructive | `admin`                                        | `secretAccess`                  |
 | `chat.listUserLinks`    | read        | `guest`                                        | —                               |
-| `chat.beginUserLink`    | mutate      | `member`                                       | —                               |
+| `chat.beginUserLink`      | mutate      | `viewer`                                       | —                               |
+| `chat.pendingUserLink`    | read        | `viewer`                                       | —                               |
+| `chat.confirmUserLink`    | mutate      | `viewer`                                       | —                               |
+| `chat.declineUserLink`    | mutate      | `viewer`                                       | —                               |
 | `chat.unlinkUser`       | mutate      | `member` for yourself, `admin` for anyone else | —                               |
+| `chat.ticketDrafts`       | read        | `member`                                       | —                               |
+| `chat.confirmTicketDraft` | mutate      | `member`                                       | —                               |
+| `chat.discardTicketDraft` | mutate      | `member`                                       | —                               |
 | `chat.createApp`        | mutate      | `admin`                                        | `secretAccess`, `networkEgress` |
 | `chat.setupLink`        | read        | `admin`                                        | —                               |
 | `chat.botProfile`       | read        | `admin`                                        | `networkEgress`                 |
 | `chat.updateBotProfile` | mutate      | `admin`                                        | `networkEgress`                 |
 
-Read operations inherit the `guest` floor from their kind; mutations without an explicit floor require `member`.
+`chat.beginUserLink` always mints a code for the caller's own identity, and the link and draft operations act only on the caller's own code and drafts. `chat.updateBotProfile` returns a `remaining_step` only when a step is left (typically a reinstall). Adding the shared Control Center app goes through the Connect sign-in flow, not a `chat.*` operation.
 
-`chat.setupLink` composes a provider app-creation URL from the bot profile. It declares no action class because it reads no secret and dials nothing — the user's own browser makes the only call.
+Reactive queries:
 
-One reactive query completes the surface:
-
-| Query                 | Kind  | Emits                                                    |
-| --------------------- | ----- | -------------------------------------------------------- |
-| `chat.watchUserLinks` | watch | The roster, re-pushed whenever a link is made or removed |
-
-It exists because the linking happens on the _other_ side: a member types the one-time code into the bot, so no client response can carry the answer back. The settings roster and the open "link my account" dialog both follow it and the dialog switches to a confirmation the moment the member's own link lands.
-
-`chat.beginUserLink` always mints a code for the caller's own identity. `chat.updateBotProfile` returns a `remaining_step` only when a step is left (typically a reinstall); its absence means the edit is live.
-
-`chat.providers` returns one entry per offered provider — the descriptor plus, when there is one, the connection status. Everything the settings UI renders comes from that payload, which is why adding a provider is a server-only change.
+| Query                       | Min role | Emits                                                        |
+| --------------------------- | -------- | ------------------------------------------------------------ |
+| `chat.watchUserLinks`       | `guest`  | The roster, re-pushed whenever a link is made or removed     |
+| `chat.watchPendingUserLink` | `viewer` | The caller's outstanding code, including a claim to confirm  |
+| `chat.watchTicketDrafts`    | `member` | The caller's ticket drafts                                   |
 
 ## Storage
 
 | What                       | Where                                                                                                        |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| -------------------------- | ---------------------------------------------------------------- |
 | Connection credentials     | `<dataDir>/<workspaceId>/chat_credentials/<provider>.json`                                                   |
 | Half-finished guided setup | `<dataDir>/<workspaceId>/chat_credentials/<provider>_setup.json`                                             |
 
-Credentials live beside the workspace's database, not inside it: deleting a workspace takes its chat tokens with it and `workspace.export` or a backup copies `workspace.db` — so a workspace handed to somebody else carries no live bot tokens. Writes are atomic (temp file plus rename) and tightened to owner-only.
+Both are written atomically and owner-only, beside the workspace database rather than inside it, so a database export or backup carries no live bot tokens.
 
 ## Database tables
 
-Both live in the workspace database, so a cross-workspace read does not compile.
+Both live in the workspace database.
 
 `chat_space_links` — one external conversation ↔ one Control Center space:
 
-| Column                                                 | Notes                                                                      |
-| ------------------------------------------------------ | -------------------------------------------------------------------------- |
-| `id`                                                   | UUID v4                                                                    |
-| `workspace_id`                                         | Workspace scope                                                            |
-| `provider`                                             | `ChatProvider.wire`                                                        |
+| Column                                 | Notes                                           |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `id`                                   | UUID v4                                         |
+| `workspace_id`                         | Workspace scope                                 |
+| `provider`                                             | Provider wire value                                                              |
 | `external_team_id`                                     | Slack team `T…`, empty for providers without the concept                   |
 | `external_channel_id`                                  | Slack channel `C…`, group `G…`, DM `D…`                                    |
 | `external_thread_id`                                   | Slack thread anchor, or null when the whole conversation is the anchor (bot DMs) |
 | `cc_space_id`                                          | `REFERENCES spaces(id) ON DELETE CASCADE`                                  |
 | `created_by_user_id`, `created_at`, `last_activity_at` |                                                                            |
 
-Unique on `(workspace_id, provider, external_channel_id, external_thread_id)`, with a partial index enforcing the same for null thread ids (SQLite treats NULLs as distinct).
+Unique on `(provider, external_channel_id, external_thread_id)`, with a partial index enforcing the same for null thread ids.
 
 `chat_user_links` — one external member ↔ one Control Center user:
 
@@ -282,49 +267,25 @@ Unique on `(workspace_id, provider, external_channel_id, external_thread_id)`, w
 | -------------------------------------- | ----------------------------------------------- |
 | `id`                                   | UUID v4                                         |
 | `workspace_id`                         | Workspace scope                                 |
-| `provider`                             | `ChatProvider.wire`                             |
+| `provider`                                             | Provider wire value                                                              |
 | `external_team_id`, `external_user_id` | Slack member `U…`                               |
 | `user_id`                              | Control Center user (global, so no foreign key) |
 | `method`                               | `code` or `email`                               |
 | `linked_at`                            |                                                 |
 
-Unique on `(workspace_id, provider, external_team_id, external_user_id)` and on `(workspace_id, provider, user_id)` — single-valued attribution in both directions, while one person can be linked on several providers.
-
-A link is identity resolution, **not** an access grant: membership is re-checked on every inbound event, so a link to a member who has since been removed resolves to a refusal.
-
-## Space kind and message metadata
-
-A bridged space is created with the provider's `SpaceKind` (`slack`). It behaves like an ordinary human-facing space — notified and sectioned like `topic` — and `isExternalChat` is the check every behaviour (mirroring, badging, retention) goes through.
-
-Every message the bridge brings in carries a `metadata['chat']` stamp:
-
-```json
-{
-  "chat": {
-    "provider": "slack",
-    "teamId": "T024BE7LD",
-    "channelId": "C0G9QF9GW",
-    "threadId": "1700000000.000100",
-    "messageId": "1700000000.000200",
-    "userId": "U024BE7LH",
-    "userLabel": "sam"
-  }
-}
-```
-
-The stamp is also the echo guard: the outbound mirror skips any message that carries it, which is what stops an inbound chat message from being posted straight back.
+Unique on `(provider, external_team_id, external_user_id)` and on `(provider, user_id)`: one chat account per user and one user per chat account, per provider.
 
 ## Relay behaviour
 
 | Behaviour                              | Detail                                                                                                         |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| What is relayed out                    | Agent **text** only, plus the task card's status line. Reasoning prose and tool output stay in Control Center  |
-| Streaming cadence                      | Throttled to one flush per second while a turn runs; the card and the text it explains travel in the same call |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| What is relayed out                    | Agent **text** only, plus the task card. Tool output stays in Control Center                                       |
+| Streaming cadence                      | One flush per second while a turn runs                                                                             |
 | Human messages typed in Control Center | Mirrored to the linked thread, prefixed with the author's display name                                         |
-| Empty turns                            | Reported as a short note (run failed, interrupted, or stopped at its turn limit) rather than silence           |
+| Echo guard                             | Messages that came in from chat are marked and never mirrored back out                                             |
 | Deduplication                          | Keyed on the provider's own event id; the last 512 are remembered                                              |
 | Front-door agent                       | A new bridged conversation wakes the workspace's CEO agent, else its first agent, else nobody                  |
-| Space naming                           | `#channel · <request>` for a Slack channel thread, `Slack DM · <request>` for a DM, titles capped at 48 characters |
+| Space naming                           | `#channel · <request>` for a Slack channel thread, `Slack DM · <request>` for a DM; the request part is capped at 48 characters |
 | Failure isolation                      | One bad event never takes the bridge down; the connection keeps serving every other conversation               |
 
 ## See also

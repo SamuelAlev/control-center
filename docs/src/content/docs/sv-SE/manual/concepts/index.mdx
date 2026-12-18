@@ -2,23 +2,16 @@
 title: Koncept
 description: Hur Control Center fungerar och varför det är byggt så här – bakgrundsläsningen bakom guiderna.
 slug: sv-SE/handbok/koncept
-sourceHash: 3e23df9ccb32aa3a751179a3ff5a2628b712f1b0
+sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
 ---
 
-De här sidorna förklarar **hur Control Center fungerar och varför**. De är till för att
-förstå, inte för att göra: ingen sida här är en procedur att följa. När du vill utföra en
-bestämd uppgift går du till [how-to-guiderna](/sv-SE/handbok/how-to-guider/); när du vill slå
-upp något går du till [referensen](/sv-SE/handbok/referens/).
-
-Läs dem i valfri ordning. Är du ny är kärnmodellen rätt ställe att börja på.
+De här sidorna förklarar **hur Control Center fungerar och varför**. När du vill utföra en bestämd uppgift går du till [how-to-guiderna](/sv-SE/handbok/how-to-guider/); när du vill slå upp något går du till [referensen](/sv-SE/handbok/referens/).
 
 ## Kärnmodell
 
-De fyra idéerna som allt annat bygger på.
-
 - [Arbetsytor och isolering](/sv-SE/handbok/koncept/arbetsytor/) — tenant-gränsen och varför den upprätthålls av databasens layout i stället för av disciplin i frågorna
-- [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/) — vad en agent består av: identitet, roll, skills, adapter och modell
-- [Livscykel för agentdispatch](/sv-SE/handbok/koncept/livscykel-agentdispatch/) — vad som händer mellan ditt meddelande och agentens första token
+- [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/): vad en agent är, dess skills och behörigheter, och vad dess adapter kan upprätthålla
+- [Livscykel för agentdispatch](/sv-SE/handbok/koncept/livscykel-agentdispatch/): vad som händer från ditt meddelande till slutet av körningen, och hur körningen registreras
 - [Lägen](/sv-SE/handbok/koncept/lagen/) — hur `chat`, `plan`, `review` och `orchestrate` förändrar vad en agent får göra
 - [Verktygskontext och promptcache](/sv-SE/handbok/koncept/verktygskontext/) — varför en agent bara ser en delmängd av sina verktyg, hur den når resten och vad som håller leverantörens cache varm
 - [Kodläge](/sv-SE/handbok/koncept/kodlage/): agenter som skriver ett kort skript som anropar deras verktyg, gränserna det körs under och hur skriptet begränsas och registreras
@@ -31,7 +24,7 @@ Vad en agent får röra och vem som bestämmer.
 
 - [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/) — vad som faktiskt begränsar en agentkörning i dag
 - [Räcken](/sv-SE/handbok/koncept/racken/) — en gemensam policymotor för varje muterande åtgärd och hur en regel avgörs
-- [Auktorisering](/sv-SE/handbok/koncept/auktorisering/) — roller, behörighetskatalogen och granskningskedjan
+- [Auktorisering](/sv-SE/handbok/koncept/auktorisering/): roller, repository-behörigheter, delning, serverägaren och granskningsspåret
 - [Stationer och avskilda miljöer](/sv-SE/handbok/koncept/stationer/) — varför agenter får engångs-VM:er i stället för din maskin, och vad gränsen faktiskt är
 
 ## Styra arbetet
@@ -44,7 +37,7 @@ Att omvandla avsikt till arbete som blir gjort.
 - [AI-granskning](/sv-SE/handbok/koncept/ai-granskning/) — hur en PR blir granskad: granskningsytor, kollegornas samsyn, axlar och utlåtandet Ship/Hold/Block
 - [PR-samtal](/sv-SE/handbok/koncept/pr-samtal/) — att svara på en GitHub-omnämning eller etiketten `ai-review` direkt från forgen
 - [Minne och kunskap](/sv-SE/handbok/koncept/minne-och-kunskap/) — fakta, policyer och vad en agent får känna till
-- [Utvärderingar och kvalitet](/sv-SE/handbok/koncept/utvarderingar-och-kvalitet/) — utvärderingssviter och fliken Kvalitet
+- [Utvärderingar och kvalitet](/sv-SE/handbok/koncept/utvarderingar-och-kvalitet/): utvärderingssviter, skill-kampanjer och hur du läser deras underlag
 
 ## Människor och räckvidd
 
@@ -54,13 +47,12 @@ Att arbeta med andra människor och nå flottan från andra håll.
 - [Enkel inloggning](/sv-SE/handbok/koncept/sso/) — inloggning med SAML och OIDC
 - [Chattbryggor](/sv-SE/handbok/koncept/chattbryggor/) — varför Slack-bryggan kopplar upp utåt och vad som auktoriserar ett meddelande från chatten
 - [Fjärrstyrning och mobil](/sv-SE/handbok/koncept/fjarrstyrning/) — hur en telefon når din server och säkerhetsmodellen runt den
-- [Möten och transkription](/sv-SE/handbok/koncept/moten/) — inspelning, transkription och sammanfattning på enheten
+- [Möten och transkription](/sv-SE/handbok/koncept/moten/): inspelning och transkription på dina egna maskiner, och sammanfattningen, det enda steg som lämnar värddatorn
 - [Kalender och schemaläggning](/sv-SE/handbok/koncept/kalender/) — synk med Google Calendar och mötesaviseringar
 
 ## Under huven
 
 Hur systemet självt är uppbyggt.
 
-- [Arkitektur](/sv-SE/handbok/koncept/arkitektur/) — lagerindelning, den delade kärnan, portar och adaptrar
+- [Arkitektur](/sv-SE/handbok/koncept/arkitektur/): en server och tunna klienter, var dina data och autentiseringsuppgifter finns och vad som lämnar servern
 - [Driftsättning och klienter](/sv-SE/handbok/koncept/driftsattning/) — hur klienterna för dator, webb och telefon förhåller sig till en server
-- [Domänhändelser](/sv-SE/handbok/koncept/domanhandelser/) — den processinterna buss som funktioner kommunicerar över

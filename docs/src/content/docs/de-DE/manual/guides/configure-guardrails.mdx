@@ -2,176 +2,73 @@
 title: Schutzregeln konfigurieren
 description: Setze Regeln für Zulassen, Zuerst fragen und Verweigern bei Agentenaktionen, prüfe sie mit „Was wäre wenn?“ und stelle die Autonomie je Bereich ein.
 slug: de-DE/handbuch/anleitungen/schutzregeln-konfigurieren
-sourceHash: 813ec225499d4a47a071bf30855e384471dd0a53
+sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
 ---
 
-Diese Anleitung zeigt, wie du Schutzregeln konfigurierst: die Regeln, die
-entscheiden, ob die Aktion eines Agenten läuft, zuerst um Freigabe fragt oder
-abgelehnt wird.
+Schutzregeln entscheiden, ob die Aktion eines Agenten läuft, vorher um Freigabe fragt oder abgelehnt wird. Durchgesetzt werden sie serverseitig an der Stelle, an der das Werkzeug aufgerufen wird, nie durch eine Anweisung im Prompt. Eine Regel zu schreiben braucht die Rolle `admin`.
 
-Die Schutzregeln decken die vierzehn Effektklassen ab, die jedes verändernde
-Werkzeug deklariert. Durchgesetzt werden sie serverseitig an der Stelle, an
-der das Werkzeug aufgerufen wird, nie durch eine Anweisung im Prompt.
-
-## Eine Entscheidung für eine Aktionsklasse setzen
+## Eine Entscheidung für eine Aktion festlegen
 
 1. Öffne **Einstellungen → Arbeitsbereich → Agent-Berechtigungen**.
 2. Wähle einen Geltungsbereich über die Segmentsteuerung: **Arbeitsbereich**,
    **Agent** (dann den Agenten) oder **Bereich** (dann den Bereich).
-3. Wähle in der Zeile der Aktionsklasse **Zulassen**, **Zuerst fragen** oder
-   **Verweigern**.
+3. Wähle in der Zeile der Aktion **Zulassen**, **Zuerst fragen** oder **Verweigern**
 4. Um eine gesetzte Regel zu verwerfen, drücke die Zurücksetzen-Schaltfläche
    am Ende dieser Zeile (**Auf geerbten Wert zurücksetzen**) — die
    Entscheidung fällt auf den weiteren Geltungsbereich zurück.
 
-Jede Zeile zeigt die Einstellung der Aktion als Status-Tag und ein Badge für
-die Herkunft: **Dieser Bereich**, **Geerbt** oder **Standardwert**. Die Matrix
-löst im Modus Agent (`chat`) auf, deshalb erscheint **Modus-Voreinstellung**
-hier nie — nimm die Prüfung „Was wäre wenn?“ mit einem ausgewählten
-Nur-Lese-Modus, um diese Schicht zu sehen.
+Jede Zeile zeigt, woher ihre Einstellung stammt: **Dieser Bereich**, **Geerbt** oder **Standardwert**. **Bereiche, Pipelines und Läufe löschen** und **Pipelines, Trigger und Zeitpläne ändern** bieten kein **Zulassen** an: Eine Person entscheidet jeweils. Die Aktionen und ihre Standardwerte sind unter [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/#actionclass-eine-bewusst-geschlossene-taxonomie) aufgelistet.
 
-Zum Schreiben einer Regel brauchst du die Rolle `admin`. Zum Lesen der Matrix
-nicht.
+Der engere Bereich gewinnt: Eine Regel für **Bereich** schlägt eine für **Agent**, die wiederum eine für **Arbeitsbereich** schlägt. Ein **Zulassen** im Arbeitsbereich überschreibt also kein für einen Bereich gesetztes **Verweigern**. Ein **Zuerst fragen**, bei dem niemand verbunden ist, der antworten kann, wird verweigert.
 
 Kontrollpunkt: Setze **Zu einem Remote pushen** im Geltungsbereich
 Arbeitsbereich auf **Verweigern** und führe danach die Prüfung „Was wäre
 wenn?“ unten für `git push origin main` aus. Das Ergebnis lautet `deny` mit
 Herkunft `workspace`.
 
+## Mit einer Vorlage beginnen
+
+1. Auf derselben Seite wählst du unter **Richtlinienvorlagen** **Streng**, **Ausgewogen** oder **Freizügig** und drückst **Anwenden**
+2. Passe einzelne Zeilen in der Matrix wie oben an
+
+Eine Vorlage schreibt gewöhnliche Arbeitsbereichsregeln und ersetzt deine Arbeitsbereichseinstellung für jede Aktion, die sie nennt. Jede Vorlage verweigert Pushes auf `main`, `master`, `release/*` und `production`. **Richtlinie kopieren** und **Richtlinie einfügen** verschieben die Regeln eines Arbeitsbereichs in einen anderen.
+
 ## Dauerfreigaben prüfen und widerrufen
 
-Wenn du eine Freigabekarte mit **Für 8 Stunden freigeben** beantwortest, wird eine Dauerfreigabe geschrieben: eine Regel, die dieselbe Art von Aktion ohne Nachfrage durchlässt, bis sie endet. Jede steht auf dieser Seite, unter der Aktion, zu der sie gehört.
+Wenn du eine Freigabekarte mit **Für 8 Stunden freigeben** beantwortest, wird eine Dauerfreigabe geschrieben: eine Regel, die dieselbe Art von Aktion ohne Nachfrage durchlässt, bis sie endet.
 
 1. Öffne **Einstellungen → Arbeitsbereich → Agent-Berechtigungen** und wähle den Geltungsbereich. Eine Freigabe wird für den Bereich geschrieben, aus dem die Frage kam, also wähle **Bereich** und danach diesen Bereich
-2. Lies unter der Zeile der Aktion den Eintrag: was er erlaubt (zum Beispiel Pushes auf Branches, die `feature/**` entsprechen), das Wort **Dauerfreigabe**, wer ihn gegeben hat, wenn es jemand anderes war, und wann er endet
+2. Lies unter der Zeile der Aktion den Eintrag: was er erlaubt (zum Beispiel Pushes
+   auf Branches, die `feature/**` entsprechen), wer ihn gegeben hat und wann er endet
 3. Um ihn sofort zu beenden, bewege den Mauszeiger auf den Eintrag und drücke **Widerrufen**. Die Agenten fragen ab ihrer nächsten Aktion wieder nach
 
-Die Zeile zeigt weiter die eigene Einstellung der Aktion, und eine Zeile darunter zählt, wie viele der unten aufgeführten Fälle trotzdem erlaubt sind. Bedingte Regeln, die eine Vorlage geschrieben hat, erscheinen in derselben Liste, und Befehlsregeln in einer Gruppe **Befehle** nach der letzten Aktion. Auf Arbeitsbereichsebene zählt ein Hinweis unter der Zusammenfassung die Dauerfreigaben, die für einzelne Bereiche oder Agenten gesetzt sind. Auf Bereichs- oder Agentenebene zählt er die des Arbeitsbereichs, die dort ebenfalls gelten.
-
-Eine Dauerfreigabe erspart nur eine Nachfrage. Sie überschreibt nie **Verweigern**: Setzt du eine Aktion auf **Verweigern**, während eine läuft, zeigt ihr Eintrag **ohne Wirkung bei Verweigern**, bis sie endet oder du sie widerrufst. Eine Änderung der Einstellung einer Aktion lässt ihre Dauerfreigaben bestehen, und das Widerrufen einer Dauerfreigabe lässt die Einstellung bestehen.
-
-## Wie eine Entscheidung aufgelöst wird
-
-Die Auflösung geht **zuerst nach Spezifität, dann nach Strenge**:
-
-1. **Bereich**, dann **Agent**, dann **Arbeitsbereich**. Der erste
-   Geltungsbereich mit einer passenden Regel entscheidet, und die Auflösung
-   endet dort.
-2. Trifft keine Regel, gilt die **Modus-Voreinstellung** — ein Nur-Lese-Modus
-   (Plan, Review, Orchestrate) verweigert zwölf der vierzehn Klassen.
-3. Hat der Modus nichts zu sagen, gilt der **Standardwert**.
-
-Innerhalb eines einzelnen Geltungsbereichs trifft eine Befehlsregel auf den
-längsten passenden Präfix, und ein gleich spezifischer Konflikt löst sich
-**am strengsten** auf — Verweigern schlägt Zuerst fragen, Zuerst fragen
-schlägt Zulassen. Eine Aktion, die mehrere Klassen deklariert, löst jede
-einzeln auf und verbindet sie dann auf die strengste Weise.
-
-:::caution[Zulassen schlägt Verweigern nicht]
-Eine engere Regel gewinnt nach Spezifität, und ein Gleichstand wird nach
-Strenge entschieden — ein **Zulassen** im Geltungsbereich Arbeitsbereich
-überschreibt also nirgends ein **Verweigern**.
-:::
-
-Eine Entscheidung **Zuerst fragen** zeigt eine Freigabeanfrage, die jede
-Klasse abdeckt, die auf `prompt` aufgelöst wurde. **Ohne verbundene
-freigebende Person wird sie abgelehnt**, für Shell-Befehle und für
-Werkzeugaufrufe des Harness. Das ist Absicht: Ein Lauf ohne Tor ist schlimmer
-als ein abgelehnter.
-
-### Aktionsklassen und eingebaute Standards
-
-| Aktionsklasse                           | Eingebauter Standard |
-| --------------------------------------- | -------------------- |
-| Eine Datei löschen                      | Zuerst fragen        |
-| Außerhalb des Arbeitsbaums schreiben    | Zulassen             |
-| Einen Commit erstellen                  | Zulassen             |
-| Zu einem Remote pushen                  | Zuerst fragen        |
-| Einen Pull Request öffnen               | Zuerst fragen        |
-| Einen Pull Request aktualisieren oder zusammenführen | Zuerst fragen        |
-| In einen externen Tracker schreiben     | Zuerst fragen        |
-| Auf das Netzwerk zugreifen              | Zulassen             |
-| Ein Geheimnis lesen                     | Zulassen             |
-| Ein Paket installieren                  | Zulassen             |
-| Einen Prozess ausführen                 | Zulassen             |
-| Arbeitsbereichsstruktur ändern          | Zulassen             |
-| Eine Kapsel (Rig) steuern               | Zulassen             |
-| Befehle auf dem Host ausführen          | Zuerst fragen        |
-
-Die Taxonomie ist geschlossen. Ein neues Werkzeug, das ohne deklarierte
-Klassen ausgeliefert wird, fällt in der CI durch einen Ratchet-Test, deshalb
-kommt nichts mit einer still leeren Effektmenge an.
+Eine Dauerfreigabe überschreibt nie **Verweigern**: Setzt du eine Aktion auf **Verweigern**, während eine läuft, zeigt ihr Eintrag **ohne Wirkung bei Verweigern**, bis sie endet oder du sie widerrufst.
 
 ## Eine Regel mit der Prüfung „Was wäre wenn?“ testen
 
-Bevor du eine Regel änderst, prüfe, wie die aktuelle Richtlinie sie schon
-auflöst.
-
 1. Scrolle auf derselben Seite zu **Was wäre wenn?**.
-2. Wähle eine **Aktion** (eine der vierzehn Klassen).
-3. Fülle bei Bedarf **Befehl (optional)** aus (zum Beispiel
-   `git push origin main`), dazu **Agent (optional)**, **Bereich (optional)**
-   und **Modus**.
+2. Wähle eine **Aktion**
+3. Fülle optional **Befehl (optional)** aus (zum Beispiel `git push origin main`),
+   **Agent (optional)**, **Bereich (optional)** und **Modus**
 4. Lies das Ergebnis: die Entscheidung, den Grund und **Quelle:**.
 
-Die Prüfung läuft über dieselbe Auflösung wie der Durchsetzungspfad, gegen
-deine geltenden Regeln, deshalb ist die Antwort exakt. Wenn eine Dauerfreigabe entscheidet, lautet die Herkunft **Dauerfreigabe** mit ihrem Geltungsbereich. Überrascht dich die Antwort,
-ändere eine Regel in der Matrix darüber und prüfe erneut.
+Der Test nutzt denselben Resolver, gegen den die Agenten laufen, daher ist die Antwort genau. Wähle einen rein lesenden Modus, um die Ebene **Modus-Voreinstellung** zu sehen, die die Matrix nicht zeigt.
 
 ## Den Autonomieregler eines Bereichs setzen
 
-Der Regler gilt je Agent und je Bereich und setzt sich mit den Regeln
-zusammen, statt sie zu ersetzen.
-
 1. Öffne den Bereich.
 2. Öffne **Teilnehmer verwalten** in der Kopfzeile des Bereichs.
-3. Wähle unter **Autonomie** in der Zeile des Agenten eine Stufe:
+3. Wähle unter **Autonomie** in der Zeile des Agenten **Standard**, **Nur vorschlagen**,
+   **Mit Genehmigung handeln** oder **Frei handeln**
 
-| Stufe                        | Wirkung                                                                                                            |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| **Standard**                 | Keine Einstellung am Bereich — verhält sich wie **Mit Genehmigung handeln**                                       |
-| **Nur vorschlagen**          | Jedes durch das Tor laufende Werkzeug wird rundweg abgelehnt, mit der Aufforderung, die Aktion stattdessen vorzuschlagen |
-| **Mit Genehmigung handeln**  | Riskante Aktionen treffen das Fail-closed-Freigabetor                                                              |
-| **Frei handeln**             | Gibt im Voraus alles frei, was nicht auf ein hartes deny aufgelöst wurde                                           |
-
-:::caution[Frei handeln verschluckt jede Nachfrage]
-Unter **Frei handeln** wird eine Entscheidung **Zuerst fragen** gewährt, ohne
-dich zu fragen. Nur ein `deny` — aus einer Regel, aus der
-Modus-Voreinstellung oder aus einem Standardwert — blockiert noch. Nimm die
-Stufe, wenn du den Bereich beobachtest, nicht als Vorgabe.
-:::
-
-Der Regler erreicht nur den eingebauten Harness. Der Adapter Claude Code
-führt seine eigenen Werkzeuge außerhalb dieses Tors aus.
+**Nur vorschlagen** verweigert jede gesperrte Aktion, und der Agent schlägt sie stattdessen in einer Nachricht vor. **Frei handeln** überspringt nur die Fragen, die keine Regel gestellt hat; eine Regel **Zuerst fragen** fragt weiterhin. **Standard** verhält sich wie **Mit Genehmigung handeln**.
 
 ## Wo die Schutzregeln nicht hinreichen
 
-Die Tabelle **Wo Regeln durchgesetzt werden** unten auf derselben Seite ist
-die Fassung in der App: je Effektklasse sagt sie, ob jeder Runner sie an der
-Richtlinienkontrolle fängt, sie der Sandbox überlässt oder sie gar nicht
-abfangen kann.
-
-- **Der Adapter Claude Code** ist an seinen eigenen Werkzeugaufrufen nur zum
-  Teil durch ein Tor gebunden. Claude Code wird mit
-  `--dangerously-skip-permissions` gestartet, deshalb laufen seine Aufrufe zum
-  Lesen, Schreiben und Bearbeiten nie durch die Schutzregel. Seine
-  Shell-Befehle erreichen sie über einen Hook, der die Befehlszeile einordnet,
-  und seine Pushes laufen wie die jedes Agenten durch das Push-Gateway. Durch
-  das Tor laufen außerdem die MCP-Werkzeugfläche, in die er zurückruft, und der
-  Shell-Befehl, mit dem Control Center ihn startet.
-- **Das eigene Ausgabe-Verb eines Modus** (`submit_plan`,
-  `propose_orchestration`) ist fest verankert und lässt sich nie verweigern —
-  sonst wäre ein Modus strukturell unfähig, sein einziges Lieferergebnis zu
-  erzeugen.
-- **Ob die Sandbox diese Regeln unterfüttert, hängt vom Host ab.** Wo
-  `cc_server` ein Backend findet, umhüllt es die Claude-Code-CLI und das
-  `bash`-Werkzeug des Harness, sodass eine Regel, die du nicht geschrieben
-  hast, trotzdem eine Betriebssystem-Untergrenze unter sich hat. Unter
-  **Windows gibt es keine**, und unter Linux oder WSL2 ohne `bwrap` und
-  `socat` ebenfalls keine — dort sind die Schutzregeln plus die
-  Werkzeugfläche des Modus die gesamte Durchsetzung, nicht eine zweite Linie
-  davon. In welchem Fall du bist, siehst du unter
-  [Sandbox-Richtlinien konfigurieren](/de-DE/handbuch/anleitungen/sandbox-richtlinien/).
+- **Die Lesezugriffe von Claude Code** laufen nie durch die Schutzregeln. Seine Shell-Befehle, Dateischreibvorgänge und Web-Aufrufe tun es, und seine Pushes laufen wie bei jedem Agenten über das Push-Gateway.
+- **Das eigene Ausgabe-Verb eines Modus** (`submit_plan`, `propose_orchestration`) wird von **Nur vorschlagen** nicht blockiert, sodass der Modus trotzdem liefern kann.
+- **Ohne Sandbox** sind diese Regeln die gesamte Durchsetzung, nicht eine zweite Verteidigungslinie. Prüfe, in welchem Fall du bist, mit
+  [Sandbox-Richtlinien konfigurieren](/de-DE/handbuch/anleitungen/sandbox-richtlinien/#prüfen-ob-deine-agentenläufe-in-der-sandbox-laufen).
 
 ## Verwandte Anleitungen
 

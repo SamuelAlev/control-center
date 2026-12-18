@@ -2,85 +2,61 @@
 title: Creează și configurează un agent
 description: Adaugă un agent într-un spațiu de lucru, dă-i un adaptor, un model, abilități și permisiuni și confirmă că rulează.
 slug: ro-RO/manual/ghiduri-practice/creeaza-agent
-sourceHash: 58596a19e502ffa5156e2c256d7b456c8bd8d02b
+sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
 ---
 
-Acest ghid arată cum să adaugi un agent într-un spațiu de lucru și să îl configurezi până când poate rula cu adevărat.
-
-Fiecare spațiu de lucru este populat cu șase agenți — un CEO plus `qa`, `architect`, `engineer`, `librarian` și `content-synthesizer` — așa că de obicei ai agenți înainte să fi configurat vreunul. Pașii de mai jos se aplică în egală măsură unui agent populat și unuia nou.
+Fiecare spațiu de lucru este populat cu șase agenți — un CEO plus `qa`, `architect`, `engineer`, `librarian` și `content-synthesizer` — așa că de obicei ai agenți înainte să fi configurat vreunul.
 
 ## Înainte de a începe
 
-- Te afli într-un spațiu de lucru. Întreaga suprafață se află la **Setări → Spațiu de lucru → Agenți** (`/settings/workspace/agents`).
 - Agentul va avea nevoie de un backend. Fie conectezi un provider pentru harness-ul încorporat la **Setări → Server → Provideri de modele**, fie instalezi CLI-ul Claude Code pe mașina care găzduiește `cc_server`.
 - Dacă vrei ca agentul să poarte abilități, instalează-le mai întâi la **Setări → Spațiu de lucru → Abilități**. Formularul agentului îți permite doar să comuți abilitățile care există deja în spațiul de lucru.
 
 ## Adaugă agentul
 
 1. Deschide **Setări → Spațiu de lucru → Agenți**.
-2. Apasă **Nou**.
+2. Dă clic pe **Nou**, lângă filtrul listei de agenți.
 
-Nu există niciun dialog și niciun selector de rol. Un agent numit „Agent fără nume" este creat imediat și selectat în panoul de detalii din dreapta.
-
-Ar trebui să vezi acum „Agent fără nume" în lista din stânga, cu fila **Setări** a panoului său de detalii deschisă și un câmp **Nume** care conține „Agent fără nume".
+Un agent numit **Agent fără nume** este creat și selectat, cu fila **Setări** a panoului său de detalii deschisă.
 
 ## Dă-i un nume
 
-- **Nume** — identificatorul scurt folosit în mențiunile cu @, de exemplu `alice`. Analizarea mențiunilor potrivește `@` urmat de caractere de cuvânt, așa că un nume care conține o cratimă, un punct sau un spațiu nu poate fi niciodată menționat.
-- **Titlu** — eticheta lizibilă pentru oameni, de exemplu „Programator senior".
+- **Nume** — identificatorul scurt folosit în mențiunile cu @, de exemplu `alice`. Folosește un singur cuvânt sau caractere de subliniere: o mențiune se oprește la o cratimă, un punct sau un spațiu, așa că un nume care conține unul dintre acestea nu poate fi menționat.
 - **Prompt de sistem** — instrucțiuni suplimentare opționale, injectate ca o secțiune „Agent instructions"; ele nu înlocuiesc restul promptului compus.
+- **Raportează către**: un alt agent. Acesta nu decide cui delegă un lider de echipă.
 
-Apasă **Salvează modificările** în partea de jos a formularului. Toate câmpurile de pe această pagină sunt salvate de acel singur buton.
+Dă clic pe **Salvează modificările** din partea de jos a formularului. Pentru un agent populat, **Resetează la implicit** de lângă el readuce titlul, persona, competențele și linia de raportare populate; nimic nu se scrie până nu salvezi.
 
 ## Dă-i un adaptor și un model
 
-Lista derulantă **Adaptor** enumeră runnerii pe care îi are efectiv gazda serverului. Adaptorul încorporat este întotdeauna găsit (este serverul). Claude Code apare doar când CLI-ul său a fost detectat pe acea gazdă:
-
-| Adaptor                   | Backend                                       |
-| ------------------------- | --------------------------------------------- |
-| Control Center (built-in) | Bucla de agent din proces — niciun CLI extern |
-| Claude Code               | `claude -p --output-format stream-json`       |
-
-Doar adaptorul încorporat impune moduri, dirijare, pauză/reluare, contracte de finalizare și subagenți. Claude Code nu îți oferă niciunul dintre ele. Cursor, Codex și ceilalți provideri de modele se atașează la adaptorul încorporat, nu ca runneri separați.
+Lista **Adaptor** arată rulerele pe care gazda serverului le are efectiv: **Control Center (built-in)** mereu, și **Claude Code** atunci când CLI-ul său a fost detectat pe gazda respectivă. Furnizorii de modele precum Anthropic, OpenAI sau Cursor se atașează adaptorului încorporat, nu sunt rulere separate.
 
 :::note[Un adaptor gol înseamnă bucla încorporată]
-Un agent al cărui adaptor nu este setat este trimis către **Control Center (built-in)**, bucla din interiorul serverului, așa că nu trebuie instalat nimic pe gazdă. Dacă nici modelul nu este setat, cere de la Anthropic valoarea lui implicită, așa că un agent complet nesetat rulează doar dacă ai conectat un cont Anthropic. Specialiștii populați vin fără niciunul dintre ele; setează-le pe amândouă pe orice agent pe care intenționezi să îl folosești.
+Fără model setat nici el, agentul cere de la Anthropic valoarea implicită, așa că un agent complet nesetat rulează doar dacă ai conectat un cont Anthropic. Specialiștii populați nu vin cu niciunul dintre ele; setează-le pe amândouă pe orice agent pe care intenționezi să îl folosești.
 :::
 
-Lista derulantă **Model** este determinată de adaptorul pe care l-ai ales. Pentru adaptorul încorporat, lista vine în timp real de la providerii pe care i-ai conectat la **Setări → Server → Provideri de modele**, așa că un provider fără acreditare stocată contribuie cu zero modele.
+Pentru adaptorul încorporat, lista vine live de la furnizorii pe care i-ai conectat în **Setări → Server → Provideri de modele**, așa că un furnizor fără credențial stocat nu aduce niciun model.
 
 ## Adaugă abilități
 
-**Abilități** este un selector cu cipuri pentru pachetele de abilități instalate în acest spațiu de lucru. Atinge un cip pentru a-l comuta; simbolul de bifă le marchează pe cele selectate. Dacă spațiul de lucru nu are abilități, câmpul afișează „No skills available. Create skills in Settings → Skills first."
+La **Abilități**, apasă pe un cip ca să activezi sau să dezactivezi o abilitate instalată în acest spațiu de lucru.
 
-Aici nu alegi abilitățile proprii ale unui repo. Un repo care le livrează (în `.agents/skills/`, `.claude/skills/` sau `.opencode/skills/`) le contribuie automat agentului care lucrează în acel repo, iar ele se schimbă când acesta se mută în altul — vezi [Skill-uri limitate la repo](/ro-RO/manual/concepte/modelul-agentilor/#skill-uri-limitate-la-repo).
-
-## Setează linia de raportare și personajul
-
-- **Raportează către** — alege un alt agent după nume. Astfel se construiește arborele de raportare afișat de butonul **Organigramă** din antetul paginii. Nu este lista pe care o folosește un lider de echipă când deleagă — aceea provine din membrii echipei și abilitățile lor.
-- **Personaj** — text liber care modelează tonul și comportamentul, de exemplu: „Preferă soluții simple și lizibile. Scrie teste pentru tot codul nou."
+Aici nu alegi abilitățile proprii ale unui depozit. Vezi [Abilități limitate la depozit](/ro-RO/manual/concepte/modelul-agentilor/#skill-uri-limitate-la-repo).
 
 ## Ajustează rularea
 
-- **Efort de raționament** — opțiunile provin din nivelurile publicate ale modelului selectat: Low / Medium / High, plus Extra High la modelele în stil OpenAI și Extra High + Max la cele în stil Claude. Câmpul este ascuns complet când modelul selectat nu declară niveluri de gândire și folosește valoarea implicită a modelului.
-- **Dimensiunea ferestrei de context** — precompletată din fereastra de context a modelului ori de câte ori schimbi modelul, cu cipuri de un singur clic pentru valoarea implicită a modelului, 200k, 500k și 1M. O valoare tastată după ce alegi modelul are prioritate până la următoarea schimbare de model.
-- **Timeout de tăcere (minute)** — încheie o rulare după acest interval fără nicio ieșire. Lasă-l gol pentru a folosi valoarea implicită pentru fiecare mod.
+- La **Avansat**:
+  - **Timeout de tăcere (minute)**: oprește o rulare după acest interval fără nicio ieșire (de la 1 la 240). Lasă-l gol pentru a folosi valoarea implicită pentru fiecare mod.
 
 ## Acordă permisiuni
 
-Un agent nu are comutatoare de permisiuni proprii. Ce poate trimite, deschide, fuziona sau accesa stabilesc regulile de acțiune din **Setări → Spațiu de lucru → Permisiuni agent**, unde o regulă poate fi limitată la acest agent. Implicit, un push, un pull request, o revizuire sau fuziune și o scriere într-un tracker te întreabă fiecare mai întâi, iar accesul la rețea este permis.
-
-Tokenul GitHub al agentului este întotdeauna doar pentru citire. Un push trece prin Control Center, care întreabă regula **Push către un remote** înainte de a-l transmite. Vezi [Configurează politicile de sandbox](/ro-RO/manual/ghiduri-practice/politici-sandbox/) pentru cum ajunge fiecare regulă la o rulare.
-
-:::note[Regulile și sandbox-ul sistemului de operare sunt straturi separate]
-Regulile decid ce poate face un agent; sandbox-ul sistemului de operare limitează unde pot citi, scrie și se pot conecta procesele lui. `cc_server` învelește rulările agenților în sandbox-ul gazdei acolo unde există unul — Windows nu are niciun backend nativ, iar Linux și WSL2 au nevoie de `bwrap` și `socat`. Acolo unde nu există niciunul, pornesc doar rulările proprietarului serverului, dacă proprietarul nu a dezactivat sandbox-ul pentru toată lumea. Vezi [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/) pentru setul complet de granițe.
-:::
+Un agent nu are comutatoare de permisiuni proprii. Ce poate trimite, deschide, fuziona sau accesa stabilesc regulile de acțiune din **Setări → Spațiu de lucru → Permisiuni agent**, unde o regulă poate fi limitată la acest agent. Vezi [Configurează măsurile de protecție](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/).
 
 ## Verifică dacă rulează
 
 1. Deschide **Setări → Server → Provideri de modele** și confirmă că adaptorul pe care l-ai ales raportează o versiune instalată, nu „Negăsit". Apasă **Reîmprospătează** pentru a re-sonda — sondarea rulează pe mașina care găzduiește `cc_server`, nu pe mașina la care te uiți.
 2. Deschide un spațiu cu agentul și trimite-i un mesaj, sau menționează-l cu @ într-un spațiu existent.
-3. Revino la **Setări → Spațiu de lucru → Agenți**, selectează agentul și deschide fila **Jurnale**. Ar trebui să apară o rulare cu un ecuson de stare, o durată, o oră de începere și adaptorul folosit. **Vizualizează** deschide fluxul de evenimente al acelei rulări.
+3. Revino la **Setări → Spațiu de lucru → Agenți**, selectează agentul și deschide fila **Jurnale**. Ar trebui să apară o rulare cu un ecuson de stare, o durată, o oră de începere și adaptorul folosit.
 
 Dacă nu apare nicio rulare, parcurge [Diagnostichează un agent](/ro-RO/manual/ghiduri-practice/diagnosticare-agent/).
 

@@ -2,7 +2,7 @@
 title: Kalender und Terminplanung
 description: Wie Control Center Google Calendar auf dem Server synchronisiert, wie die Anmeldung im Browser einen Headless-Server erreicht und was sie bei Google ändern darf.
 slug: de-DE/handbuch/konzepte/kalender
-sourceHash: 3c42cdaa11fe6a3b9404ef1705f5be46f4a149d9
+sourceHash: a841a2da50abbfc140f6a6331d5469f1e98d9e0e
 ---
 
 Control Center verbindet sich mit Google Calendar, damit dein Tag neben deiner
@@ -14,145 +14,45 @@ aus jedem Termin eine aufgezeichnete, zusammengefasste
 
 ## Was sich bei Google ändert
 
-Nur, was du selbst tust. Du kannst auf eine Einladung antworten, einen Termin
-buchen (über das Zeitraster ziehen oder den Button **+**) , einen Termin verschieben oder in der Dauer ändern und einen Termin
-löschen. Jede Änderung führt der Server mit deiner eigenen Anmeldung auf deinen
-eigenen Kalendern aus. Er lehnt einen Termin auf dem Konto eines anderen
-Mitglieds oder auf einem Kalender ab, der dir nur schreibgeschützt geteilt wurde.
-Google schickt den Gästen E-Mails, wie es auch in Google Calendar geschieht. Nur deine eigenen Termine und die, die du organisierst, lassen sich verschieben: Die Änderung eines Gastes würde alle anderen auf der alten Zeit lassen.
-Das Verschieben oder Löschen eines einzelnen Vorkommens eines wiederkehrenden Termins lässt den
-Rest der Serie bestehen.
+Nur, was du selbst tust. Du kannst auf eine Einladung antworten, einen Termin buchen, einen Termin auf dem Raster verschieben oder in der Länge ziehen und einen Termin löschen. Nur deine eigenen Termine und die, die du organisierst, lassen sich verschieben: Die Änderung eines Gastes würde alle anderen auf der alten Zeit lassen. Jede Änderung führt der Server mit deiner eigenen Anmeldung aus, und er lehnt einen Termin auf dem Konto eines anderen Mitglieds oder auf einem Kalender ab, der dir nur schreibgeschützt geteilt wurde. Google schickt den Gästen E-Mails, wie es auch aus Google Calendar geschieht.
 
-Jede Verbindung, ob über Connect oder den eigenen Google-Client des Servers,
-fordert `calendar.events` (Termine lesen und ändern) und
-`calendar.calendarlist.readonly` (sehen, welche Kalender das Konto hat) sowie
-`openid email` an. Der Server lehnt eine Anmeldung ab, die mit einer anderen
-Menge zurückkommt; ein Konto, das mit dem früheren schreibgeschützten Scope
-verbunden wurde, muss daher erneut verbunden werden.
-
-Termine werden **auf dem Server** in die eigene Datenbank des Arbeitsbereichs
-synchronisiert (`<dataDir>/<workspaceId>/workspace.db`) und von jedem Client
-über RPC dargestellt. Kein Client verfügt über ein Google-Zugangsdatum.
+Jede Anmeldung fordert `calendar.events` (Termine lesen und ändern), `calendar.calendarlist.readonly` (sehen, welche Kalender das Konto hat) und `openid email` an. Der Server lehnt eine Anmeldung ab, die mit einer anderen Menge zurückkommt; ein Konto, das mit dem älteren schreibgeschützten Scope verbunden wurde, muss daher erneut verbunden werden.
 
 ## Konten pro Arbeitsbereich
 
-Kalenderkonten sind an den Arbeitsbereich gebunden, wie alles andere in Control
-Center, und jedes gehört dem Mitglied, das es verbunden hat. Jeder
-[Arbeitsbereich](/de-DE/handbuch/konzepte/arbeitsbereiche/) verbindet seine
-eigenen Google-Konten, und Termine sowie Zugangsdaten eines Arbeitsbereichs sind
-aus einem anderen nie sichtbar. Verbinden zwei Mitglieder dieselbe
-Google-Adresse, entstehen zwei Konten. Mit dem Arbeitsbereich wechseln auch die
-Kalender, die du siehst.
+Kalenderkonten gehören zu einem [Arbeitsbereich](/de-DE/handbuch/konzepte/arbeitsbereiche/) und zu dem Mitglied, das sie verbunden hat. Termine und Zugangsdaten eines Arbeitsbereichs sind aus einem anderen nie sichtbar, und zwei Mitglieder, die dieselbe Google-Adresse verbinden, erhalten zwei Konten. Mit dem Arbeitsbereich wechseln auch die Kalender, die du siehst.
 
-Ein Arbeitsbereich kann **mehrere** Google-Konten verbinden, etwa ein
-Arbeitskonto und ein privates, und ihre Termine fließen in dieselben Ansichten.
+Ein Arbeitsbereich kann **mehrere** Google-Konten verbinden, etwa ein Arbeitskonto und ein privates, und ihre Termine werden in dieselben Ansichten zusammengeführt.
 
 ## Wie die Anmeldung den Server erreicht
 
-Das Verbinden ist eine Anmeldung im Browser, und der Server schließt sie ab.
-Welcher Client sie ausführt, entscheidet der Server-Eigentümer:
+Das Verbinden ist eine Anmeldung im Browser, und der Server schließt sie ab. Welcher Google-Client sie ausführt, entscheidet der Server-Eigentümer:
 
-- **Der eigene Google-Client des Servers.** Ein Client vom Typ
-  Webanwendung, registriert mit dem Redirect
-  `<server origin>/oauth/google/callback`. Google schickt den Browser direkt
-  zum Server zurück, der Browser muss ihn also erreichen können
-- **Control Center Connect.** Google schickt den Browser zu Connect zurück, das
-  einen 8-stelligen Code und einen `control-center://`-Link anzeigt. Die Person
-  tippt den Code in die App ein oder folgt dem Link, und der Server übernimmt
-  die Anmeldung damit. Dafür braucht der Server keine öffentliche Adresse. So
-  verbindet ein Headless-Server in einem privaten Netzwerk Kalender
+- **Der eigene Google-Client des Servers.** Google schickt den Browser direkt zum Server zurück, daher muss der Browser ihn erreichen können
+- **Control Center Connect.** Google schickt den Browser zurück zu Connect, das einen 8-stelligen Code und einen `control-center://`-Link anzeigt. Der Server übernimmt die Anmeldung mit diesem Code, daher braucht er keine öffentliche Adresse. So verbindet ein Server ohne Oberfläche in einem privaten Netzwerk Kalender
 
-Ein eigener Client hat immer Vorrang. Eine Client-ID ohne ihr Secret ist eine
-unfertige Einrichtung und lehnt Anmeldungen ab, statt auf Connect
-zurückzufallen.
+Ein Arbeitsbereich kann auch einen eigenen Google-Client verwenden. Zugangsdaten verlassen den Server nie: Kein Client hält eine Google-Anmeldung, und jeder Client liest die Termine, die der Server synchronisiert hat. Der Server erneuert den Zugriff selbst. Wenn Google ein Konto dauerhaft ungültig macht (eine widerrufene oder lange abgelaufene Sitzung) oder die Anmeldung von einem Client stammt, den dieser Server nicht mehr nutzt, zeigt der Kalender ein Banner **Erneut verbinden** statt eines stillen Fehlers.
 
-Zugangsdaten verlassen den Server nie. Sie stehen in der `secrets.json` des
-Servers in seinem Datenverzeichnis, unter dem Schlüssel
-`google_google:<workspaceId>:<userId>:<email>`, neben den Datenbanken und
-innerhalb derselben Vertrauensgrenze des Host-Dateisystems. Eine Anmeldung über
-den eigenen Client speichert ihr Access- und ihr Refresh-Token. Eine Anmeldung
-über Connect speichert nur ein versiegeltes Zugangsdatum, das Connect allein für
-diesen Server öffnet; das Access-Token bleibt im Arbeitsspeicher. Der Server
-erneuert den Zugriff automatisch und veröffentlicht, wenn Google ein Konto
-dauerhaft für ungültig erklärt (eine widerrufene oder lange abgelaufene
-Sitzung), `CalendarAuthExpired`. Dazu zeigt er das Banner **Erneut verbinden**,
-statt still zu scheitern. Eine Anmeldung, die dieser Server nicht mehr nutzen
-kann (von einem anderen eigenen Client ausgestellt oder für eine andere
-Installation oder ein anderes Connect versiegelt), wird beim nächsten Lesen
-gelöscht und zeigt dasselbe Banner.
-
-Kein Build bringt Google-Zugangsdaten mit. Der Client des Servers kommt aus
-**Einstellungen → Server → Single sign-on → Anbieter-Apps** oder aus der
-`.env`-Datei des Servers (`GOOGLE_OAUTH_CLIENT_ID`,
-`GOOGLE_OAUTH_CLIENT_SECRET`). Absichtlich gibt es kein Befehlszeilen-Flag: Ein
-Secret auf der Befehlszeile lässt sich über `ps` lesen, und der Server
-verweigert den Start, wenn das Secret in seiner Prozessumgebung exportiert ist.
-
-Für ein eigenes Google-Projekt siehe
-[Einen Google Calendar verbinden](/de-DE/handbuch/anleitungen/kalender-verbinden/).
+Zum Einrichten eines eigenen Google-Clients siehe [Einen Google Calendar verbinden](/de-DE/handbuch/anleitungen/kalender-verbinden/).
 
 ## Synchronisierung
 
-Der Server holt ein gleitendes Fenster der Termine jedes verbundenen Kontos,
-jeden Kalender des Kontos, nicht nur den primären, **alle zwei Minuten**, und
-zusätzlich bei Bedarf (Start, Verbinden, manuelles Aktualisieren). Das kurze
-Intervall bleibt vertretbar, weil der Durchlauf inkrementell ist: Jeder
-Kalender trägt ein eigenes Sync-Token. Ein unveränderter Kalender braucht damit
-nur eine fast leere Antwort, statt ein Fenster von sechs Monaten erneut zu laden.
-
-Wiederkehrende Termine werden auf dem Server expandiert, sodass kein Client je
-eine Wiederholungsregel auswertet. Ein Monat außerhalb des aktuellen Fensters
-wird erst geladen, wenn du dorthin navigierst. Gelöschte Termine und solche, die
-aus dem Fenster verschoben wurden, fallen bei der nächsten Synchronisierung weg.
-
-## Ansichten
-
-| Ansicht    | Was sie zeigt                                           |
-| ---------- | ------------------------------------------------------- |
-| **Monat**  | Ein volles Monatsraster (über das Paket `kalender`)     |
-| **Woche**  | Termine mit Uhrzeit einer Woche im Zeitraster           |
-| **Tag**    | Termine mit Uhrzeit eines Tages im Zeitraster           |
-| **Agenda** | Eine scrollbar durchlaufbare Liste anstehender Termine  |
-
-Den Kalender öffnest du unter `/calendar`. Wählst du einen Termin, öffnet sich
-seine Detailansicht unter `/calendar/:eventId`. Die Ansicht, die du wählst,
-liegt in den eigenen Einstellungen dieses Clients und folgt dir nicht auf ein
-anderes Gerät.
+Der Server holt die Termine jedes verbundenen Kontos aus jedem Kalender des Kontos **alle zwei Minuten** und außerdem auf Abruf, wenn du ein Konto verbindest oder **Jetzt synchronisieren** drückst. Der Abgleich ist inkrementell, daher kostet ein unveränderter Kalender fast nichts. Er hält ein Fenster von 90 Tagen zurück und 90 Tage voraus; das Öffnen eines Monats außerhalb davon holt diesen Monat für deine eigenen Konten von Google. Wiederkehrende Termine werden auf dem Server aufgelöst.
 
 ## Hinweise vor Besprechungen
 
-Ein Scheduler prüft minütlich, ob Termine innerhalb eines einstellbaren Vorlaufs beginnen, und löst die Benachrichtigung **„Meeting beginnt bald“** aus (ein `MeetingStartingSoon`-[Domain-Ereignis](/de-DE/handbuch/konzepte/domain-ereignisse/)). Liegt eine Beitritts-URL vor, hängt sie an der Benachrichtigung, und ein Klick öffnet die Termindetails. Ihre Aktionen **Meeting beitreten** und **Beitreten und aufnehmen** öffnen auf dem Hinweis in der App und auf der Betriebssystem-Benachrichtigung gleichermaßen die Besprechung, ohne zuerst den Termin zu öffnen; ein Termin ohne Beitrittslink bietet stattdessen **Besprechung aufnehmen** an. Hinweise werden anhand von `alertedAt` des Termins nur einmal zugestellt. Dieselbe Besprechung warnt damit nie zweimal, auch nicht über Neustarts hinweg, und ein Termin, dessen Beginn verstrich, während die App geschlossen war, wird nicht nachgeholt.
-
-Zwei Grenzen sind leicht zu übersehen. Der Scheduler läuft **clientseitig auf
-dem Desktop** und nur für den Arbeitsbereich, den du gerade geöffnet hast. Ein
-Arbeitsbereich, den du nicht geöffnet hast, löst keinen Hinweis aus. Der
-Web-Build hat keine Pipeline für Betriebssystembenachrichtigungen und löst
-deshalb ebenfalls keine aus.
+Der Server zeigt eine Benachrichtigung **Meeting beginnt bald**, wenn einer deiner Termine in deine Vorlaufzeit fällt (5, 10, 15 oder 30 Minuten, eingestellt unter **Einstellungen → Du → Benachrichtigungen**). Das gilt für jeden Arbeitsbereich, ob ein Client offen ist oder nicht, sodass die Meldung auch dein Telefon erreicht. Jeder Termin meldet sich einmal, und eine Besprechung, die begann, während der Server ausgefallen war, meldet sich nie verspätet. Die Aktionen **Meeting beitreten** und **Beitreten und aufnehmen** der Meldung öffnen den Anruf, ohne zuerst den Termin zu öffnen; ein Termin ohne Anruflink bietet stattdessen **Besprechung aufnehmen** an.
 
 ## Aufnehmen und verknüpfen
 
-Von einem Kalendertermin aus kannst du eine
-[Besprechungsaufnahme](/de-DE/handbuch/konzepte/besprechungen/) starten, die den
-Titel des Termins übernimmt. Control Center speichert eine
-Eins-zu-eins-Verknüpfung zwischen Aufnahme und Termin. Die Notizen der
-Besprechung und der Kalendereintrag bleiben so verbunden, ohne dass eine der
-beiden Funktionen die andere voraussetzt.
+Von einem Kalendertermin aus kannst du eine [Besprechungsaufnahme](/de-DE/handbuch/konzepte/besprechungen/) starten, die mit dem Titel des Termins vorbelegt ist, und die Aufnahme bleibt mit dem Termin verknüpft. Du kannst auch nachträglich eine bestehende Besprechung mit einem Termin verknüpfen oder umgekehrt. Aufnehmen aus einem Termin geht nur in der Desktop-App.
 
-**Beitreten und aufnehmen** gibt es nur auf dem Desktop. Im Web-Client meldet
-die Aktion, dass die Aufnahme nicht verfügbar ist, obwohl der Aufnahmeablauf
-des Besprechungsbildschirms selbst im Browser funktioniert.
-
-:::note[Agenten können deinen Kalender nicht lesen]
-Es gibt keine MCP-Tools für den Kalender. Ein Agent kann keine Termine
-auflisten, keine Einzelheiten eines Termins lesen und nicht in deinem Namen buchen, verschieben,
-löschen oder zu- oder absagen. Die Oberfläche `calendar.*` ist RPC und steht nur
-menschlichen Clients zur Verfügung.
-:::
+Agenten haben keine Kalender-Werkzeuge: Sie können Termine in deinem Namen nicht auflisten, buchen, verschieben, löschen oder beantworten.
 
 ## Siehe auch
 
 - [Besprechungen und Transkription](/de-DE/handbuch/konzepte/besprechungen/): was passiert, nachdem du eine Aufnahme startest
 - [Arbeitsbereiche und Isolation](/de-DE/handbuch/konzepte/arbeitsbereiche/): warum Kalenderkonten pro Arbeitsbereich gelten
-- [Domain-Ereignisse](/de-DE/handbuch/konzepte/domain-ereignisse/): `MeetingStartingSoon` und `CalendarAuthExpired`
 - [Einen Google Calendar verbinden](/de-DE/handbuch/anleitungen/kalender-verbinden/)
 - [Eine Besprechung aufzeichnen und zusammenfassen](/de-DE/handbuch/anleitungen/besprechung-aufzeichnen/)
+- [Benachrichtigungen konfigurieren](/de-DE/handbuch/anleitungen/benachrichtigungen/)

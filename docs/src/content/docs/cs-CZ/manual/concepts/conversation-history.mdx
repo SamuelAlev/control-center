@@ -2,87 +2,46 @@
 title: Historie konverzací
 description: Jak běh drží, sbaluje, větví a obnovuje kontext — strategie komprimace, strom sezení a co „obnovení“ opravdu znamená.
 slug: cs-CZ/prirucka/koncepty/historie-konverzaci
-sourceHash: 0286acc57acbef978c7556ea86c700cae29d966e
+sourceHash: cbb235899621cc9934cc053d33621d21cb0338c8
 ---
 
-Dlouhá konverzace narazí na tvrdou zeď: kontextové okno modelu. Tahle stránka je tu kvůli té zdi. Zajímavé je, co se zahodí, co zůstane a co se dá dostat zpátky.
+Dlouhá konverzace narazí na tvrdou zeď: kontextové okno modelu.
 
-## Čtyři způsoby, jak uvolnit kontext
-
-Nejsou to alternativy. Je to žebřík a začíná se nejlevnějším.
+## Způsoby, jak uvolnit kontext
 
 | Mechanismus | Cena | Ponechá | Ztratí |
-| --- | --- | --- | --- |
+| -------------- | -------------- | ------------------------------------ | --------------------------------- |
 | **Elize** | Nic | Každé slovo vyprávění | Starší výsledky nástrojů, ve kterých se nic nestalo |
 | **Odhození obrázků** | Nic | Text kolem nich | Staré snímky obrazovky |
-| **Snímky** | Nic | Každé slovo, jako pixely | Čitelnost pro model bez vidění |
 | **Shrnutí** | Jedno volání modelu | Vyprávění | Podrobnosti, které nevybralo |
 
-Elize a odhození obrázků jdou první, protože jsou zadarmo a bezeztrátové tam, kde na tom záleží: zahodí objem, ke kterému se už nikdo nevrátí.
+Shrnutí je jediný způsob, který **spotřebuje volání modelu**, a jediný, který **rozhodne za tebe**, co bylo důležité. Komprimace se spouští před zdí podle prahu, poté co poskytovatel odmítne požadavek jako příliš velký, když napíšete `/compact`, a když agent zavolá svůj vlastní nástroj `compact` se zaměřením. Každá vaše zpráva přežije komprimaci doslova a poté agent dostane krátký blok toho, co je stále rozpracované: jeho cíl, probuzení, otevřené dotazy a běžící příkazy na pozadí.
 
-### Proč je shrnutí až poslední možnost
-
-Shrnutí je z těch čtyř jediné, které **spotřebuje volání modelu**, a jediné, které **rozhodne za tebe**, co bylo podstatné. Obojí je skutečná cena. Zajímavější je to volání, kvůli chvíli, kdy k němu dojde.
-
-Komprimace obvykle běží *před* zdí, na prahu. Běží ale i **reaktivně**, až když poskytovatel sám odmítne požadavek jako příliš velký: heuristický odhad podhodnotil to, co poskytovatel skutečně naměřil. V té situaci musí komprimace shrnutím poslat požadavek, který kontext zmenší, a ten požadavek je právě ten, který přetekl.
-
-### Snímky
-
-Komprimace snímky vykreslí zahozenou historii na husté stránky pixelových glyfů a vrátí je jako obrázky.
-
-Stojí to na zvláštnosti účtování: vizuální model účtuje obrázek paušálem nebo úměrně ploše, bez ohledu na to, kolik je v něm znaků. Dvanáct tisíc znaků zahozené konverzace stojí dvanáct tisíc znaků v textových tokenech. Tytéž znaky vykreslené na jednu stránku stojí jeden obrázek.
-
-Není to jen chytrý trik. Vyplatí se to proto, že nepotřebuje **žádné volání modelu, žádný klíč a žádnou síť**. Je to jediná strategie, která je při zotavení z přetečení vždy po ruce.
-
-Tvar rekonstrukce je doslovný začátek, střed jako obrázek a doslovný konec. Začátek je úkol a omezení, na která se odvolává všechno, co následuje. Konec je tam, kde práce právě je. Střed se čte znovu nejmíň a stojí nejvíc.
-
-:::note[Zhoršuje se poctivě]
-Model bez vidění nepřečte stránky pixelů. Vykreslit text, na který se nikdo nepodívá, není zhoršená komprimace, ale smazaná konverzace. Rozhoduje tedy schopnost čtenáře a model bez vidění dostane vždy shrnutí.
-:::
-
-:::caution[Tvar stránky se cení podle API, ne podle vah]
-Gemini účtuje za obrázek paušál, takže každý znak navíc na stránce je zadarmo a stránky Gemini jsou nejširší. OpenAI a Anthropic účtují podle plochy, takže větší stránka nic nekoupí. Některé procesory po překročení prahu sníží rozlišení a potichu tím zničí glyfy o velikosti 5 pixelů, proto stránky zůstávají pod prahem. Claude servírovaný přes bránu účtuje brána, takže tvar sleduje id modelu tak, jak ho pojmenuje trasa.
-:::
-
-Snímky se při každém průchodu vykreslují znovu z **uchovaného zdrojového textu**, nikdy z pixelů předchozího průchodu. Snímek ze snímku kazí glyfy o jednu generaci s každou komprimací, dokud je nepřečte vůbec nic.
+Ve vestavěném harnessu jsou dvě další strategie volitelné pro každý repozitář nebo agenta v `.agents/harness.json` (viz [referenční příručka konfigurace agenta](/cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu/#nastavení-harnessu)): **maskování**, které nahrazuje zastaralé výsledky nástrojů odkazem, který agent může přečíst zpět, a **snímky**, které vykreslí zahozenou historii na obrázky, aby ji model s vizí mohl přečíst místo shrnutí. Model bez vize vždy dostane shrnutí. Claude Code komprimuje své vlastní relace; nastavuje se v části **Komprimace** na jeho stránce v **Nastavení → Server → Poskytovatelé modelů**.
 
 ## Z čeho se běh vlastně obnovuje
 
-Historicky každý běh harnessu začínal s prázdnou historií a návaznost skládal z bloku `<context>` v promptu, tedy ze *shrnutí* konverzace, ne z konverzace samotné. Z toho plynuly tři věci:
+Běh ve vestavěném harnessu naváže z uloženého přepisu, ne z převyprávění: model vidí své vlastní dřívější uvažování a skutečné bajty, které jeho nástroje vrátily.
 
-- **Obnovení bylo převyprávění.** Model nikdy neviděl vlastní dřívější uvažování ani skutečné bajty, které vrátily nástroje, jen jejich popis.
-- **Přetočení zemřelo s procesem.** `checkpoint` je index do živého seznamu zpráv, takže restart ztratil každý štítek, který model nastavil.
-- **Opakování nerozeznalo „není co opakovat“ od „nic se nenačetlo“.** Po restartu je neúspěšný tah z živého stavu pryč v obou případech.
-
-Všechny tři řeší uložený přepis. Ukládá se na každé **hranici tahu** a nikdy uprostřed tahu: historie zachycená mezi voláním nástroje a jeho výsledkem je historie, kterou žádný poskytovatel nepřijme. Pád v tu chvíli proto obnoví tah *předtím*, ne půltah, který nejde přehrát.
-
-Obnovený běh se ořízne na nejnovější zprávy a řez jde po hranici, která není osiřelý výsledek nástroje. Výsledek, jehož volání ořez odstranil, poskytovatelé rovnou odmítnou, a přepis, který nejde poslat, je horší než krátký.
-
-:::note[Kde je to uložené]
-Jeden soubor JSON na dvojici konverzace a agenta, ve vlastním adresáři pracovního prostoru vedle jeho databáze. Dva agenti v jedné konverzaci drží dvě historie: viděli jiné výsledky nástrojů a dostali jiné systémové prompty. Sloučení by každému podstrčilo uvažování toho druhého jako jeho vlastní.
-:::
+Dva agenti v jedné konverzaci drží dvě historie: viděli jiné výsledky nástrojů a dostali jiné systémové prompty, takže by jejich sloučení podstrčilo každému uvažování toho druhého jako jeho vlastní.
 
 ## Strom sezení
 
-Každá zpráva si pamatuje tu, na kterou navazuje, a každá konverzace pojmenuje aktuální **špičku větve**. Tohle jediné rozhodnutí je celá funkce.
+Každá zpráva si pamatuje tu, na kterou navazuje, a každá konverzace pojmenuje svou aktuální **špičku větve**.
 
-**Větvení nic nezapisuje.** Posune ukazatel. Cesta, kterou jsi opustil, tam pořád je, takže návrat je další posun ukazatele, ne obnova. A úprava promptu kvůli novému běhu tě už nestojí odpověď, se kterou jsi porovnával.
-
-Bez toho se každá cesta zpátky musí schovat nebo smazat zprávy a schování je lež, kterou další čtenář neprohlédne.
+**Větvení nic nezapisuje.** Posune ukazatel. Cesta, kterou jsi opustil, tam pořád je, takže návrat je další posun ukazatele, ne obnova.
 
 ### Větev a fork
 
 | | Větev | Fork |
-| --- | --- | --- |
+| -------------- | ------------------- | --------------------------- |
 | Co se stane | Ukazatel se posune | Cesta se zkopíruje |
 | Kam to jde | Stejná konverzace | Nová konverzace |
 | Cena | Nic | Jedna kopie větve |
 
-Fork kopíruje s **novými id** a řádky nesdílí. Dvě konverzace se sdílenými řádky by si navzájem ukazovaly pozdější zprávy, a právě to fork nesmí.
-
 ### Přetočení jede po stejném ukazateli
 
-Dvojice `checkpoint` / `rewind` uvnitř běhu označí čistou hranici tahu a po průzkumu se na ni vrátí, i s výtahem. Checkpointy se ukládají spolu s přepisem, takže štítek, který model nastavil před restartem, pořád sedí tam, kde byl nastaven. Checkpoint, jehož cíl ořez nepřežil, se **zahodí**, nepřipne se na nejbližší zbylou zprávu. Přetočit „na štítek“ a přistát jinde je přesně ta chyba, které má štítek zabránit.
+Dvojice `checkpoint` / `rewind` uvnitř běhu označí čistou hranici tahu, po průzkumu se k ní vrátí a zachová shrnutí.
 
 ## Související
 

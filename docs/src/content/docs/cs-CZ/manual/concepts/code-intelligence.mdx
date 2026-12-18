@@ -2,13 +2,13 @@
 title: Inteligence kódu
 description: Proč agent potřebuje překladač, strukturální porovnávač a debugger a na co každý z nich umí odpovědět, když to ostatní neumí.
 slug: cs-CZ/prirucka/koncepty/inteligence-kodu
-sourceHash: 36b332ff84e0bd8f70d0fe6e8cc1faad3ffca2ed
+sourceHash: bd5832dbc5150e064bd3bda41e4001af913f0d2c
 ---
 
 Control Center dává agentovi čtyři způsoby, jak kódu rozumět i jinak než čtením. Každý odpovídá na jinou otázku. Jsou čtyři právě proto, že žádný jeden mechanismus nezodpoví všechny.
 
 | Mechanismus | Na co odpovídá | Co stojí |
-| --- | --- | --- |
+| -------------------- | ------------------------------------------------ | -------------------------------------- |
 | **Graf kódu** | Co tu je a co na tom závisí | Průchod indexem; dotaz je levný |
 | **Jazykový server** | Přeloží se to opravdu a jaký je to typ | Proces serveru na každý projekt |
 | **Strukturální hledání** | Kde se objevuje tento TVAR | Rozbor na soubor |
@@ -22,17 +22,9 @@ Bez jazykového serveru se to agent dozví až při testech, nebo se to nedozví
 
 Přínos proto není samotný nástroj `lsp`. `write`, `edit` a `apply_patch` jsou obalené: po každém zápisu soubor projde jazykovým serverem a k výsledku nástroje se připojí **nově zavedené** diagnostiky. Agent se dozví, že rozbil sestavení, v okamžiku, kdy ho rozbil, ať se zeptal, nebo ne.
 
-### Jen nové diagnostiky
+Hlásí se jen nová diagnostika. Opakování toho, co agent už dostal, zaplní výsledek šumem, který se agent naučí přeskakovat, a jediná nová chyba zmizí s ním. Diagnostika, která jen sjela o několik řádků níž, není nová.
 
-Opakovat, co už agent slyšel, je horší než mlčet. Výsledek se zaplní šumem, který se naučí přeskakovat, a jediná nová chyba odejde s ním. Evidence daného běhu si vede, co už bylo nahlášeno, podle závažnosti, kódu a textu zprávy, **ne** podle pozice. Diagnostika, která jen sjela o čtyři řádky níž, se proto nehlásí znovu jako nová.
-
-### Líně a upřímně o tom, že chybí
-
-Při startu se nespouští žádný server. Spustí se až s prvním požadavkem, který ho potřebuje, skoro vždy při první úpravě souboru, o který se hlásí. Nečinné servery se odklízejí. Hostitel, který se Dartu nikdy nedotkne, nespustí analyzátor.
-
-Detekce je **průnik**: v checkoutu musí ležet kořenová značka *a zároveň* se musí najít binárka. Značka sama říká „tohle je projekt v Pythonu“ a nic o tom, jestli je server nainstalovaný. Binárka, kterou jde najít, sama říká, že hostitel má toolchain, a nic o tomto checkoutu. Teprve obojí dohromady znamená, že dotaz může projít. Nástroj, který se nabízí a pokaždé selže, je horší než ten, který v nabídce není.
-
-Co může repozitář ovlivnit, je záměrně malé. Servery pocházejí z vestavěné tabulky, nikdy ze souboru v checkoutu, a binárka uvnitř projektu (`node_modules/.bin`) se použije jen tehdy, když je běh v sandboxu. Jazykový server je program běžící na stroji serveru, takže repozitář nemůže žádný pojmenovat.
+Jazykový server se spustí při prvním požadavku, který ho potřebuje, obvykle při první úpravě souboru, který si nárokuje, a jen tehdy, když checkout obsahuje rozlišovací soubor projektu a binárka serveru je nainstalovaná na hostiteli. Nečinné servery se zastavují. Servery pocházejí z vestavěného seznamu, nikdy ze souboru v checkoutu, a binárka uvnitř projektu (`node_modules/.bin`) se použije jen tehdy, když běh běží v sandboxu: repozitář nesmí moct pojmenovat program, který běží na stroji serveru.
 
 ## Proč strukturální hledání, když už je tu grep
 
@@ -48,15 +40,7 @@ if ($X != null) $X.dispose()
 
 sedí na guard, který zavolá dispose na to, co právě otestoval, a nesedí na guard, který dispose zavolá na něco jiného. Taková třída chyb se textem vyjádřit nedá.
 
-### Běží na tree-sitter, který už je nalinkovaný
-
-Druhý engine tu není. `cc_natives` už pro graf kódu načítá tree-sitter a jeho gramatiky, s cache zkompilovaných dotazů a tabulkou jazyků. Porovnávač je čistý Dart nad stromy, které se tak jako tak parsovaly. Druhý strukturální engine by znamenal druhý parser, druhou sadu gramatik, kterou je třeba sestavit a připravit na každé platformě, a dvě odpovědi na otázku „co je výraz volání“.
-
-### Fragment potřebuje, kam ho zasadit
-
-Gramatika říká jen to, čím je celý *soubor*. Když se `dispose(x)` parsuje holé na nejvyšší úrovni Dartu, je to úplně platná **signatura funkce**: deklarace pojmenovaná `dispose` s parametrem `x`. Nikde není chyba, která by to prozradila. Porovnávač postavený na takovém rozboru hledá deklarace, volání nenajde a u vzoru, který se nikdy nečetl tak, jak vypadá, ohlásí „žádné shody“.
-
-Vzor se proto zkouší po žebříčku opor: příkaz, výraz, člen třídy, nejvyšší úroveň. První, která ho přijme, vyhrává. Fragment, který nepřijme žádný kontext, se nahlásí jako nerozparsovatelný. Nehledá se a pak tiše nenajde.
+Fragment jako `dispose(x)` lze číst několika způsoby, takže se vzor zkouší jako příkaz, výraz, člen třídy a deklarace nejvyšší úrovně a vyhrává první čtení, které se rozparsuje. Fragment, který se nerozparsuje žádným způsobem, se nahlásí jako nerozparsovatelný, místo aby se hledal a tiše nenašel.
 
 ## Proč se přepis připraví, místo aby se zapsal
 
@@ -72,15 +56,7 @@ Smyčka s příkazem print je: přidej print, spusť to celé znovu, přečti v�
 
 Zastavený rámec odpoví najednou na každou otázku o tom okamžiku: každá lokální proměnná, každý volající a výraz vyhodnocený ve vlastním rozsahu rámce. U zaseknutého procesu, nebo u chyby, která se ukáže jednou z deseti běhů, je to rozdíl mezi odpolednem a minutou.
 
-### Ohraničený jako izolované prostředí, a ze stejného důvodu
-
-Adaptér debuggeru vlastní **zastavený proces**, který drží všechno, co ten proces drží: port, zámek, spojení s databází. Relace, kterou nikdo neřídí, je únik, který přežije tah, v němž vznikla. Proto je tu tvrdá TTL, přesně jedna relace na konverzaci a druhý `launch` se odmítne, místo aby první tiše nahradil. Agent, který spustí druhou, aniž první ukončil, o té první skoro jistě ztratil přehled.
-
-### Jeden transport, dva protokoly
-
-Debug Adapter Protocol sdílí s Language Server Protocol rámování `Content-Length` a nic nad ním. Korelační klíče jsou jiné, tvar selhání je jiný a třetí typ zprávy (události) nemá v LSP protějšek. Rámování je na jednom místě, protokoly na něm sedí každý zvlášť.
-
-Napsat rámování dvakrát by znamenalo dvě odpovědi na „zpráva sahá přes dva chunky“, „chunk nese tři zprávy“ a „server zapsal banner na stdout ještě před prvním rámcem“. Opravu by dostala jen jedna z nich.
+Ladicí relace drží zastavený proces a vše, co drží: port, zámek, připojení k databázi. Relace, o kterou se nikdo nestará, by přežila tah, který ji spustil, proto každá skončí nejpozději po 30 minutách.
 
 ## Související
 

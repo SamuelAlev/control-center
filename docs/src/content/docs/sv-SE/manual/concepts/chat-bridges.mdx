@@ -2,62 +2,31 @@
 title: Chattbryggor
 description: Varför Slack-integrationen kopplar upp utåt i stället för att lyssna, vad som faktiskt auktoriserar ett meddelande som kommer in från chatten och hur en enda brygga kan betjäna vilken chattprodukt som helst.
 slug: sv-SE/handbok/koncept/chattbryggor
-sourceHash: ee6f53efdb43f53c70c6e267108813985fb39a91
+sourceHash: ee1de391177a565d77906c8c1a84363f7b167f3c
 ---
 
-En chattbrygga gör en extern chattprodukt — i dag Slack — till en
-förstklassig väg in i en arbetsyta i Control Center. Nämn boten och en agent
-vaknar; svara i Slack-tråden och samtalet fortsätter; skriv ett slash-kommando
-och ett ärende skapas. Under ytan ligger samma ytor, avskrifter, ärenden och
-tillskrivning som skrivbordsappen använder. Chatten är en _yta_ på arbetsytan,
-inte en kopia av den.
+En chattbrygga gör en extern chattprodukt — i dag Slack — till en förstklassig väg in i en Control Center-arbetsyta. Nämn boten så vaknar en agent; svara i Slack-tråden så fortsätter konversationen; skriv ett snedstreckskommando så utarbetas ett ärende. Under ytan ligger samma ytor, avskrifter, ärenden och tillskrivning som skrivbordsappen använder. Chatten är en _yta_ på arbetsytan, inte en kopia av den.
 
-**Slack är den enda leverantör som levereras.** Det finns ingen implementering
-för Discord, Telegram, Teams eller Matrix någonstans i produkten. Funktionen
-är medvetet skriven leverantörsblind — att lägga till en andra produkt är ett
-enum-värde, en adapter och en plugin — men i dag betyder ”chatt” Slack.
+Slack är den enda chattprodukt som stöds i dag.
 
 Två ytor täcker det, och de tillhör olika personer. Att ansluta en arbetsyta till Slack
 och att anpassa boten är **admin**-åtgärder på kortet **Chattbryggor** i Inställningar → Arbetsyta → Integrationer. Att
 länka sitt eget chattkonto till sin identitet i Control Center är en **medlems**åtgärd på kortet **Länkade chattkonton** i Inställningar → Du → Profil.
 
-Tre beslut formar hela funktionen: **vilken riktning anslutningen går i**,
-**vad som auktoriserar ett meddelande som kommer utifrån** och **var den
-produktspecifika kunskapen får bo**.
-
 ## Medvetet utgående
 
-Bryggan lyssnar aldrig på leverantören. Slack nås över **Socket Mode**:
-servern frågar Slack efter en socket-URL och kopplar upp utåt och tar sedan
-emot omnämningar, direktmeddelanden och slash-kommandon över den
-anslutningen.
+Bryggan lyssnar aldrig efter Slack, så servern behöver ingen offentlig adress. Den når Slack på ett av två sätt:
 
-Konsekvensen är själva poängen. En bärbar dator bakom NAT, en hemmaserver utan
-domän, en maskin som flyttar mellan nätverk — alla kan köra bryggan utan
-inkommande port, utan tunnel, utan TLS-certifikat och utan en publik URL att
-rotera när den ändras. Det finns ingen webhook-slutpunkt att säkra, eftersom
-det inte finns någon webhook-slutpunkt. När Control Center sätter ihop
-appdefinitionen framtvingar det Socket Mode och tar bort varje request-URL,
-för en app som är konfigurerad för båda vore en app som bara fungerar till
-hälften.
+- **Din egen Slack-app** använder Socket Mode: servern ringer ut till Slack och tar emot omnämnanden, DM:er och snedstreckskommandon över den anslutningen.
+- **Den delade Control Center-appen** skickar sina händelser till Control Center Connect, som bara behåller en referens till varje meddelande. Servern gör long polling mot Connect och läser meddelandet från Slack själv.
 
-Priset är en anslutning som måste hållas vid liv, och det är serverns uppgift:
-återanslutningen är exponentiell backoff med jitter, begränsad till 30
-sekunder, en socketrotation som leverantören initierar återansluter utan att
-trappa upp den backoffen, och en _avvisad inloggningsuppgift_ är slutgiltig —
-att försöka igen med en återkallad token i evighet skulle bara ge en
-hastighetsbegränsning, så bryggan stannar och väntar på nya tokens medan den
-rapporterar leverantörens eget fel ordagrant i inställningarna.
+I båda fallen kan en bärbar dator bakom NAT eller en hemserver utan domän köra bryggan utan inkommande port, tunnel eller certifikat. En arbetsyta utan chattapp kostar ingenting: ingen socket, inga timers, ingen trafik.
 
-En arbetsyta utan chattapp kostar ingenting alls: ingen socket, inga timers,
-ingen trafik. Och hela saken startar _efter_ serverns ready-banner, för en
-chattapp som är långsam att svara får aldrig fördröja uppstarten.
+När en anslutning bryts återansluter servern av sig själv. En avvisad autentiseringsuppgift är något annat: bryggan stoppar och väntar på nya token, och inställningarna visar Slacks eget felmeddelande.
 
 ## Medlemskapet auktoriserar, inte innehavet av en token
 
-Personen som installerade appen är inte personen som skickar meddelandet.
-Därför löses varje inkommande händelse upp till en **principal** innan något
-händer, och svaret blir ett nej med en förklaring:
+Personen som installerade appen är inte personen som skickar meddelandet. Därför löses varje inkommande händelse upp till en Control Center-användare innan något händer, och svaret blir ett nej med en förklaring:
 
 - **Ett olänkat chattkonto** får veta hur det länkar, i den Slack-tråd det
   skrev i.
@@ -72,195 +41,45 @@ hastighetsbegränsningarna per principal och ärendenas avsändare ärliga. Se
 [Multiplayer – identitet, medlemskap och närvaro](/sv-SE/handbok/koncept/multiplayer/)
 för den medlemskapsmodell som detta lutar sig mot.
 
-Länkning är identitetsuppslagning, **inte** en åtkomstbeviljning.
-Medlemskapet kontrolleras på nytt vid varje händelse, så en länk som tillhör
-någon som sedan dess tagits bort leder till ett nej i stället för till dennes
-gamla privilegier. Två vägar upprättar en länk: en kortlivad engångskod som
-medlemmen skriver i chatten, eller en automatisk matchning mot leverantörens
-_verifierade_ e-post — och e-postvägen kräver fortfarande att den matchade
-användaren redan är medlem, så en främling vars adress råkar finnas på
-servern länkas till ingenting.
+Länkning är identitetsuppslagning, **inte** en åtkomstbeviljning. Medlemskapet kontrolleras på nytt vid varje händelse, så en länk som tillhör någon som sedan dess tagits bort leder till ett nej i stället för till dennes gamla privilegier. Två vägar upprättar en länk. En medlem skickar en engångskod till boten i ett direktmeddelande och bekräftar sedan i Control Center att Slack-profilen som skickade den tillhör dem. Eller så matchar bryggan den bekräftade e-postadressen i Slack-profilen mot den verifierade e-postadressen för en användare som redan är medlem i arbetsytan.
 
-Koderna hålls medvetet i minnet, med en livstid på 15 minuter. Att spara en
-skulle skapa en varaktig rad formad som en inloggningsuppgift för något som är
-tänkt att försvinna, och att en serveromstart ogiltigförklarar varje
-utestående kod är rätt beteende, inte en regression — medlemmen trycker på
-”länka” igen.
+## Kommandon skapar utkast, personer skapar dem
 
-Ett nej besvaras **i den Slack-tråd som meddelandet öppnade**, som ett riktigt
-svar. Ett svar i tråden märker meddelandet det svarar på, når fram till just
-den person som behöver det och håller ändå ”you are not linked” borta från
-själva kanalen. Att skicka ett meddelande är dessutom den enda förmåga som
-varje leverantör har, så förklaringen hänger aldrig på en funktion som appen
-kanske inte bär.
+Texten i ett snedstreckskommando går inte att läsa tillbaka från Slack senare, och i den delade appen passerar den Connect. Så `/cc ticket` skapar bara ett utkast: utkastet väntar i avsändarens egna inställningar tills den personen skapar det där, och först då blir det ett ärende som de har rapporterat.
 
 ## Härkomst och ekoproblemet
 
-En brygga som speglar åt båda hållen hamnar i en loop om inget skiljer de två
-riktningarna åt. Varje meddelande som bryggan tar in stämplas med
-`metadata['chat']` — leverantör, team, samtal, tråd, meddelande och avsändare.
-Den utgående speglingen hoppar över varje meddelande som bär den stämpeln.
+En brygga som speglar åt båda hållen går runt i en slinga om inte något skiljer riktningarna åt. Varje meddelande som bryggan tar emot markeras som kommande från chatten, och den utgående spegeln hoppar över markerade meddelanden. Ett mänskligt meddelande som skrivs i Control Center vidarebefordras ut till den länkade tråden (med författarens namn framför), medan ett meddelande som kom _från_ chatten stannar där det kom in.
 
-Den enda regeln är vad som gör dubbelriktad spegling säker: ett mänskligt
-meddelande som skrivs i Control Center vidarebefordras ut till den länkade
-tråden (med författarens namn framför), medan ett meddelande som kom _från_
-chatten stannar där det kom in.
-
-Det som går utåt är medvetet smalt. Agentens **svar** vidarebefordras som
-vanlig chattext. En kort tanke kan synas på kortets `Thinking…`-rad.
-Verktygsutdata är en vägg av diffar och stannar i Control Center, vilket också
-är dit ett avkortat svar pekar.
+Det som går utåt är smalt. Agentens **svar** vidarebefordras som vanlig chattext. Verktygsutdata stannar i Control Center, vilket också är dit ett avkortat svar pekar.
 
 ## Ett kort rapporterar arbetet; texten är fortfarande meddelandet
 
-Där leverantören kan visa dem bär en tur **ett uppgiftskort**, som redigeras på
-plats så länge turen pågår och ligger ovanför det svar det förklarar.
+Där Slack visar dem har en tur **ett uppgiftskort**, som redigeras på plats medan turen pågår och sitter ovanför svaret. Det öppnas i samma ögonblick som en omnämning accepteras (`Working on it…`), rapporterar uppsättningen med samma ord som skrivbordsappen visar (`Cloning acme/widgets…`, `Starting the agent…`), lägger till en `Thinking…`-rad och en rad per verktyg, och slutar med en länk **Visa i Control Center** till konversationen. En första omnämning i en kanal klonar de arkiv som agenten arbetar i, vilket kan ta minuter; kortet är hur du märker att den arbetar.
 
-Kortet är en grupperad plan, inte ett ihopmosat stycke. Slack sammanfogar
-`details` och `output` på samma uppgift, så en rads detaljer skickas en gång
-(tanken på `Thinking…`) och `output` strömmas aldrig. Uppsättningen är en rad
-vars titel byts ut (`Working on it…`, `Cloning …`). Resonemanget lägger till en
-`Thinking…`-rad. Varje verktyg är en egen rad (`Read lib/main.dart`). Svaret
-är vanlig text under kortet — Slacks planvy läser det från ett senare
-markdown-tillägg, inte från en bit inblandad bland uppgifterna. Inget annat:
-ingen verktygsutdata och bara ett verktygsargument från en kort
-tillåtelselista, för ett okänt verktygs argument kan vara en hel fil och en
-rad är en rad.
-
-Kortet täcker också väntan _före_ turen. En första omnämning skapar samtalet,
-och att skapa det klonar varje repo som agenten ska arbeta i — vilket på ett
-riktigt repo är minuter där agenten ännu inte har fått någon fråga och tråden
-ser ut som om boten ignorerade begäran. Därför öppnas kortet i samma stund som
-omnämningen accepteras (`Working on it…`), och sedan uppdateras
-uppsättningsraden med samma ord som skrivbordsappen visar — `Cloning acme/widgets…`, `Setting up
-Reviewer…`, `Starting the agent…` — därefter en
-`Thinking…`-rad så fort agenten börjar resonera, sedan en rad per verktyg. Ett
-kort, ett meddelande, från ”jag hörde dig” hela vägen till svaret som vanlig
-text under. Uppsättningen rapporteras bara där någon i chatten väntar på den:
-ett samtal som förbereds i appen, eller ett strandat som återupptas vid
-serverns uppstart, förbereds helt utan kort.
-
-Det bär det enda som chatten inte kan ge läsaren: en länk
-**View in Control Center** till samtalet bakom svaret. Chattprodukter
-accepterar `http(s)` i en länk och inget annat, så knappen pekar på en liten
-sida som den här servern levererar, vilken skickar vidare webbläsaren till
-skrivbordsappens `control-center://`-länk. Den sidan läser ingenting och löser
-upp ingenting — id:na i dess URL ekar in i en djuplänk och ingen annanstans —
-och en server utan nåbar publik URL ger helt enkelt ett kort utan knapp i
-stället för ett trasigt.
-
-Kort är en förmåga som vilken annan som helst. En leverantör utan dem beter
-sig precis som förut, bara text, och en leverantör som nekar ett kort vid
-anropstillfället behåller sin ström: svaret går alltid före kortet som
-beskriver det. När strömning är helt av åker det färdiga kortet med i det enda
-postade meddelandet i stället. Ett skapat ärende får samma behandling —
-bekräftelsen för `/cc ticket` är ett slutfört kort vars enda skäl att finnas är
-länken till ärendet som just skapades.
+Chattprodukter accepterar bara `http(s)`-länkar, så **Visa i Control Center** pekar på en liten sida på din server som överlämnar webbläsaren till skrivbordsappen. En server utan någon nåbar publik URL skickar kortet utan knappen.
 
 ## Förmågor förhandlas fram och behålls
 
-Chattprodukter skiljer sig åt i vad de kan rendera, så bryggan är skriven mot
-den rikaste ytan — ett svar som växer live inne i en tråd, en tillfällig
-status ”is thinking…”, en tråd med titel, ett efemärt svar på ett
-slash-kommando — och trappar ned en förmåga i taget. En leverantör utan något
-av detta fungerar ändå; svaren kommer helt enkelt som ett meddelande.
-
-Att annonsera en förmåga är inte att lova den. Slacks strömmande svar kräver
-en funktion i ett betalt abonnemang, och Slack nekar först vid
-anropstillfället. Ett nej som markerats som permanent kommer ihåg under **hela
-anslutningens livstid**: bryggan slutar fråga och postar hela svar från och med
-då, och inställningarna säger det rakt ut, för ”mina svar slutade strömmas”
-ska gå att få svar på utan att läsa en logg. Uppgiftskort släpps på samma sätt
-om Slack nekar ett.
-
-Varje gräns tillhör leverantören och inte vidarebefordran: taket för
-meddelanden, taket för strömmade bitar och huruvida en ström behöver ett
-trådankare deklareras alla av adaptern, och ett långt svar delas vid en
-stycke-, rad- eller ordgräns i stället för mitt i ett ord.
+Bryggan är skriven mot den rikaste ytan (ett svar som strömmar in i en tråd, en "is thinking…"-status och uppgiftskort) och släpper varje funktion som Slack vägrar. Slacks strömmande svar och uppgiftskort kräver dess funktion Agents & AI Apps på en betald plan. När Slack vägrar en av dem slutar bryggan be om den under resten av den anslutningens livstid, och inställningarna säger det tydligt. Utan strömning kommer ett svar som ett enda meddelande. Svaret väger alltid tyngre än kortet som beskriver det.
 
 ## En brygga, en adapter per produkt
 
-Allt som är produktspecifikt ligger bakom en port. Den generiska kärnan känner
-till markdown, chattsamtal, chatt-trådar och medlemmar; den vet ingenting om
-Slack-kuvert, `mrkdwn` eller gateway-intents. Tre delar får det att fungera:
-
-- **Adaptern** normaliserar en produkt: dess transport, dess API-anrop, dess
-  text-codec och dess egenheter i kuverten. Slacks är lärorika — en
-  kanalomnämning kommer in två gånger (som `app_mention` _och_ som `message`),
-  och de flesta meddelandetyper är dekoration snarare än nya förfrågningar.
-  Båda löses upp i adaptern, så kärnan får aldrig veta att Slack levererar
-  dubbelt.
-- **Deskriptorn** är leverantörens publika form: vilka inloggningsuppgifter
-  den behöver, vilka format de har, vilka URL:er som hjälper en användare att
-  hitta dem, vad den kan och huruvida dess app kan skapas eller redigeras
-  härifrån. Inställningskortet, anslutningsdialogen och valideringen av
-  argument _genereras_ alla från den — klienten skickar tillbaka en leverantör
-  plus en map med fält-id:n som nycklar.
-- **Pluginen** är kompositionen på serversidan: hur inloggningsuppgifter blir
-  en verifierad anslutning, hur en adapter byggs och hur appen hos leverantören
-  hanteras.
-
-Att lägga till en produkt är alltså ett enum-värde, en adapter och en plugin.
-Ingen ny RPC-operation, ingen schemaändring, ingen klientändring — och
-klienten förblir ärlig, för ett fält den aldrig har hört talas om renderas
-ändå med den etikett som servern angav.
-
-Två detaljer hindrar abstraktionen från att läcka uppåt. De apphanteringssteg
-som en leverantör inte har något API för (generera en token, installera appen,
-installera om efter en behörighetsändring) returneras som **namngivna steg med
-egna länkar**, så skärmen för att slutföra uppsättningen visar dem utan att
-veta vilken leverantör det gäller. Och varje instruktion som bryggan skriver
-namnger leverantören och det kommando som appen faktiskt använder, så ett
-omdöpt kommando eller en andra leverantör läses korrekt utan någon ny sträng.
-
-:::caution[Installera om efter en behörighetsändring]
-Att redigera botens namn, beskrivning eller ikon får effekt direkt. En ändring
-av **behörigheterna** kräver en ominstallation: Slack tillämpar det nya
-manifestet men behåller beviljandet vid det som installerades. Redigeringen
-returnerar ett återstående steg med en länk till Slacks sida
-”Reinstall to Workspace”.
-:::
+Allt produktspecifikt (transport, API-anrop, textformatering, vilka uppgifter en leverantör behöver och hur anslutningsdialogen frågar efter dem) ligger bakom en adapter per leverantör. Inställningskortet och anslutningsdialogen genereras utifrån det servern beskriver, så en andra chattprodukt skulle inte kräva någon ändring i klienten.
 
 ## Var inloggningsuppgifterna finns
 
-En arbetsytas chatt-tokens ligger i arbetsytans **egen katalog, bredvid dess
-databas** — som vanlig JSON på
-`<dataDir>/<workspaceId>/chat_credentials/<provider>.json`, inte i databasen
-och medvetet inte i operativsystemets nyckelring. Två konsekvenser är lätta
-att tappa bort senare: att ta bort en arbetsyta avlänkar katalogen och dess
-tokens följer med, och att exportera eller säkerhetskopiera en arbetsyta
-kopierar `workspace.db`, så en arbetsyta som lämnas till någon annan bär inte
-levande bottokens inuti sig. Filen ärver filsystemets förtroendegräns på
-servervärden — allt med läsåtkomst till datakatalogen kan läsa en bottoken,
-vilket är samma gräns som databaserna ligger bakom.
-
-En fil per leverantör, skriven atomiskt och endast åtkomlig för ägaren: en
-återkallad app raderas genom att en fil avlänkas, och en trasig fil kostar en
-leverantör i stället för alla. Inloggningsuppgifter färdas _in_ via
-anslutningsoperationen och kommer aldrig ut igen — statusläsningar svarar bara
-med anslutningsmetadata.
-
-## Det som medvetet inte erbjuds
-
-- **Strukturella appinställningar.** Transport, behörighetsomfång och
-  händelseprenumerationer framtvingas, de exponeras inte. En app som kan
-  konfigureras till tystnad från en inställningsskärm är en supportbiljett,
-  inte en funktion.
-- **Samtal plus slash-kommandon.** Slack-ytan är meddelanden, svar i trådar
-  och slash-kommandon.
-- **En andra källa till sanning.** Chatten är inte en plats där arbete lagras.
-  Slack-tråden är en yta, svaret är en avskrift, ärendet är ett ärende — allt i
-  arbetsytan, nåbart från varje klient.
+En arbetsytas chatt-tokens ligger i arbetsytans egen katalog på servern, bredvid dess databas, som en fil per leverantör med ägarbehörighet endast. Att radera en arbetsyta tar med sig dess tokens, och en export eller säkerhetskopia av arbetsytans databas innehåller inte några aktiva bot-tokens. Att återställa en arbetsyta någon annanstans innebär att man ansluter Slack på nytt där. Uppgifter går _in_ via anslutningsoperationen och kommer aldrig tillbaka ut till en klient.
 
 ## Se även
 
 - [Multiplayer – identitet, medlemskap och närvaro](/sv-SE/handbok/koncept/multiplayer/): de principaler och roller som bryggan löser upp genom
 - [Arbetsytor och isolering](/sv-SE/handbok/koncept/arbetsytor/): varför länkar och inloggningsuppgifter är per arbetsyta
 - [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/): vad som vaknar när en omnämning kommer in
-- [Ärenden och delegering](/sv-SE/handbok/koncept/arenden/): vad `/cc ticket` skapar
+- [Ärenden och delegering](/sv-SE/handbok/koncept/arenden/): vad `/cc ticket` skapar som utkast
 - [Arkitektur](/sv-SE/handbok/koncept/arkitektur/): var bryggan sitter mellan server och klienter
 - [Koppla Slack till din arbetsyta](/sv-SE/handbok/guider/forsta-chattbrygga/)
 - [Konfigurera Slack-integration](/sv-SE/handbok/how-to-guider/slack-integration/)
 - [Länka ditt Slack-konto](/sv-SE/handbok/how-to-guider/lanka-chattkonto/)
 - [Anpassa chattboten](/sv-SE/handbok/how-to-guider/anpassa-chattbot/)
-- [PR-samtal](/sv-SE/handbok/koncept/pr-samtal/): samma tre beslut, fattade för en forge
+- [PR-samtal](/sv-SE/handbok/koncept/pr-samtal/): samma frågor, besvarade för en forge

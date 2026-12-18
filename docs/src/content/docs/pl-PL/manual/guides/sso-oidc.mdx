@@ -2,120 +2,45 @@
 title: Połącz dostawcę OpenID Connect
 description: Podłącz dowolnego wystawcę OIDC — Pocket ID, Keycloak, Auth0, Zitadel — do logowania w Control Center.
 slug: pl-PL/podrecznik/poradniki/sso-oidc
-sourceHash: 7136bc6a64e5a53d8e542a25bdef7e90ec0ced00
+sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Skorzystaj z tego poradnika, jeśli Twój dostawca tożsamości obsługuje
-**OpenID Connect**, a nie SAML. Każdy certyfikowany wystawca OIDC zadziała —
-Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace i podobne przechodzą te
-same kroki; różni się tylko miejsce, w którym dostawca pokazuje wartości.
+Każdy certyfikowany wystawca OIDC się sprawdzi: Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace i inni przechodzą te same kroki.
 
 ## Wymagania wstępne
 
-- dostawca OIDC, u którego możesz utworzyć klienta — zanotuj jego
-  **identyfikator klienta** oraz **adres URL wystawcy** (bazę, pod którą
-  znajduje się dokument `.well-known/openid-configuration`), a także
-  **sekret klienta**, jeśli klient jest typu poufnego (publiczni klienci
-  PKCE go nie mają),
-- serwer Control Center, którym administrujesz (**właściciel serwera**).
+- dostawca OIDC, u którego możesz utworzyć klienta — zanotuj jego **identyfikator klienta** oraz **adres URL wystawcy** (bazę, pod którą znajduje się dokument `.well-known/openid-configuration`), a także **sekret klienta**, jeśli klient jest typu poufnego. Klient publiczny z PKCE go nie potrzebuje; niektórzy dostawcy nazywają go „SPA” albo „native”
+- Adres URL wystawcy musi być **https** (`http` tylko dla `localhost`,
+  `127.0.0.1` lub `::1`)
+- Jesteś **właścicielem serwera**
 
 ## Kroki
 
 1. Otwórz **Ustawienia → Serwer → Logowanie jednokrotne** i przełącz na
    **OpenID Connect**.
-2. Wypełnij pola **Adres URL wystawcy**, **Identyfikator klienta** oraz
-   **Sekret klienta (opcjonalnie)**, jeśli dostawca go wydał. Control Center
-   sam wykrywa punkty końcowe na podstawie standardowego dokumentu discovery
-   wystawcy — bez konfiguracji dla poszczególnych dostawców.
+2. Wypełnij pola **Adres URL wystawcy** i **Identyfikator klienta**, a także
+   **Sekret klienta (opcjonalnie)**, jeśli dostawca go wydał.
 3. U dostawcy zarejestruj dla tego klienta adres przekierowania
-   `https://<your-server>/oidc/callback`.
+   `https://<your-server>/oidc/callback` i zezwól na zakresy
+   `openid profile email`.
 4. Jeśli Twoje grupy znajdują się w claime o nazwie innej niż `groups`,
    ustaw nazwę **Claim grup**; w razie potrzeby zmapuj grupy na role
    (SSO nigdy nie może przyznać roli właściciela).
-5. Wybierz politykę członkostwa (automatyczne dodawanie do każdego obszaru
-   roboczego albo wymaganie zaproszeń do poszczególnych obszarów), włącz
-   **Użyj OpenID Connect do logowania** i naciśnij **Zapisz połączenie**.
-6. Naciśnij **Przetestuj połączenie** — serwer pobiera dokument discovery
-   wystawcy i potwierdza jego punkty końcowe, więc zielone powiadomienie
-   oznacza, że wszystko poza samą rundą przez przeglądarkę działa. Aby
-   sprawdzić także rejestrację klienta, użyj
-   [weryfikatora poniżej](#sprawdź-konfigurację-z-tej-strony).
-7. Wykonaj logowanie: ekran łączenia w przeglądarce pokazuje **Zaloguj się
-   przez OpenID Connect**, albo otwórz bezpośrednio
-   `https://<your-server>/oidc/login`.
+5. Jeśli ludzie mają już konta na tym serwerze, najpierw potwierdź ich adresy: zobacz [How sign-ins match existing accounts](#jak-logowania-dopasowują-istniejące-konta).
+6. Wybierz politykę członkostwa (**Dodawaj użytkowników do każdego obszaru roboczego przy pierwszym logowaniu** albo wymaganie zaproszeń do poszczególnych obszarów), włącz **Użyj OpenID Connect do logowania** i naciśnij **Zapisz połączenie**.
+7. Naciśnij **Przetestuj połączenie**. Sprawdza dokument discovery wystawcy, czyli wszystko poza rundą przez przeglądarkę. Aby sprawdzić także rejestrację klienta, użyj [weryfikatora poniżej](#sprawdź-konfigurację-z-tej-strony).
+8. Wykonaj logowanie: ekran łączenia w przeglądarce pokazuje **Zaloguj się przez OpenID Connect**, albo otwórz bezpośrednio `https://<your-server>/oidc/login`.
+9. Opcjonalnie: aby SSO było jedynym sposobem wejścia, wyłącz **Zezwól na parowanie ręczne (kody zaproszeń i klucze parowania)** na karcie **Parowanie ręczne**. Serwer odmawia, dopóki nie ma aktywnego połączenia SSO.
 
-Claims (e-mail, nazwa, grupy) są odczytywane przez Twój serwer z punktu
-końcowego tokenów wystawcy przez TLS — przeglądarka nigdy ich nie dostarcza,
-więc nie ma tu lokalnej weryfikacji podpisu JWT. Klient powinien mieć prawo
-do żądania zakresu `openid profile email`, o który dokładnie prosi Control
-Center.
-
-Ponieważ ten kanał TLS jest jedynym elementem uwierzytelniającym claims,
-adres URL wystawcy musi używać **https** — wystawca działający jawnym
-tekstem pozwoliłby każdemu atakującemu po drodze masowo podrabiać
-tożsamości. Protokół `http` jest akceptowany wyłącznie dla wystawców
-działających na interfejsie loopback (`localhost`, `127.0.0.1`, `::1`), do
-lokalnego rozwoju.
-
-:::note[Klient publiczny czy poufny?]
-Domyślnym — i zalecanym — wariantem jest **klient publiczny** korzystający
-z przepływu kodu autoryzacji z **PKCE** (RFC 7636): jednorazowy weryfikator
-kodu, który przechowuje serwer, zastępuje sekret, a wymiana tokenu jest
-powiązana z żądaniem autoryzacji, które ją rozpoczęło. Nie ma sekretu,
-który mógłby wyciec, a skradziony kod autoryzacji jest bezużyteczny bez
-weryfikatora. Niektórzy dostawcy nazywają ten typ klienta „SPA” lub
-„native” przy jego tworzeniu.
-
-Jeśli dostawca wydał Ci klienta **poufnego**, albo oznacz klienta jako
-publicznego u dostawcy (PKCE pozostaje włączone w obu przypadkach), albo
-wklej sekret klienta w pole **Sekret klienta (opcjonalnie)** w połączeniu.
-Sekret jest przechowywany w pliku sekretów serwera z uprawnieniami 0600
-(nigdy w bazie danych), wysyłany do punktu końcowego tokenów jako
-`client_secret_post` i nigdy nie jest zwracany przez RPC; pozostawienie
-pola pustego przy zapisie zachowuje zapisany sekret. Gdy logowanie nie
-powiedzie się na etapie wymiany tokenu, log serwera podaje błąd samego
-dostawcy (`invalid_client` prawie zawsze oznacza brakujący lub błędny
-sekret).
-:::
-
-:::note[Osiągalność]
-Samo logowanie odbywa się za pośrednictwem przeglądarki: wystawca tylko
-przekierowuje przeglądarkę użytkownika z powrotem na `/oidc/callback`, a Twój
-serwer wykonuje wychodzące wywołanie HTTPS do punktu końcowego tokenów — żadne
-połączenie przychodzące od wystawcy nie jest potrzebne, więc serwer za NAT-em
-działa, o ile przeglądarki użytkowników mogą go osiągnąć (LAN, VPN, Tailscale
-lub tunel). **Aprowizacja SCIM jest wyjątkiem**: IdP wywołuje Twój serwer
-bezpośrednio, co wymaga tunelu lub publicznego adresu URL — zobacz
-[Provisionuj użytkowników przez SCIM](/pl-PL/podrecznik/poradniki/sso-scim).
-:::
+Przeglądarki użytkowników muszą mieć dostęp do serwera; wystawca nigdy go nie wywołuje. Wyjątkiem jest [provisioning SCIM](/pl-PL/podrecznik/poradniki/sso-scim/).
 
 ## Jak logowania dopasowują istniejące konta
 
-Logowanie przez dostawcę tożsamości znajduje swoje konto w tej kolejności:
+Logowanie znajduje istniejące konto po przypiętej tożsamości SSO albo po adresie e-mail, który potwierdzają zarówno dostawca (`email_verified: true`), jak i konto. Adres wpisany przez kogoś we własnym profilu albo w zaproszeniu nie pasuje do niczego, więc najpierw go potwierdź: otwórz **Ustawienia → Serwer → Osoby** i użyj **Potwierdź e-mail** w każdym wierszu oznaczonym **E-mail niepotwierdzony**. W przeciwnym razie każda z tych osób dostaje drugie konto przy pierwszym logowaniu SSO albo zostaje odrzucona, gdy opcja **Zakładaj konta nieznanym użytkownikom przy pierwszym logowaniu** jest wyłączona. Pełne zasady znajdziesz w [dokumentacji SSO](/pl-PL/podrecznik/dokumentacja-referencyjna/sso/#dopasowywanie-kont).
 
-1. **Przypięta tożsamość.** Pierwsze logowanie SSO przypina subject dostawcy (issuer plus `sub`) do konta. Każde kolejne logowanie z tym subject trafia na to konto.
-2. **Zweryfikowany e-mail po obu stronach.** W przeciwnym razie logowanie dopasowuje konto po e-mailu tylko wtedy, gdy dostawca wysyła `email_verified: true` i adres konta też jest zweryfikowany. Adres jest zweryfikowany, gdy ustawiło go SSO lub SCIM albo potwierdził go właściciel serwera. Adres samego właściciela też się liczy.
-
-Adresy e-mail są przechowywane i pokazywane małymi literami, a dopasowanie ignoruje wielkość liter. Zweryfikowany adres identyfikuje konto tylko wtedy, gdy dokładnie jedno konto go posiada; jeśli dwa konta mają ten sam zweryfikowany adres, nie pasuje on do żadnego z nich.
-
-Adres wpisany przez kogoś we własnym profilu albo w zaproszeniu nie jest zweryfikowany i do niczego nie pasuje. Zmiana adresu czyści jego stan weryfikacji, dopóki ktoś znów go nie poręczy. Logowanie nigdy nie dopasowuje po nazwie użytkownika.
-
-Gdy nic nie pasuje, logowanie tworzy nowe konto, jeśli **Zakładaj konta nieznanym użytkownikom przy pierwszym logowaniu** jest włączone, a jest odrzucane, gdy jest wyłączone.
-
-### Zanim włączysz SSO dla osób, które już mają konta
-
-Najpierw potwierdź ich adresy. Otwórz **Ustawienia → Serwer → Osoby**, gdzie każde konto pokazuje **E-mail niepotwierdzony**, dopóki ktoś go nie poręczy, i użyj **Potwierdź e-mail** w wierszu każdej osoby. Tę listę widzi tylko właściciel serwera. Bez tego każda z tych osób albo dostanie drugie konto przy pierwszym logowaniu SSO, albo zostanie odrzucona, gdy zakładanie kont nieznanym użytkownikom jest wyłączone.
-
-Osoba widzi pod polem e-mail we własnym profilu komunikat „Tylko ty wpisałeś ten adres. Logowanie jednokrotne go nie dopasuje, dopóki właściciel serwera go nie potwierdzi.”, dopóki jej adres nie jest potwierdzony.
-
-### Dostawcy, którzy nie wysyłają `email_verified`
-
-Niektórzy dostawcy pomijają tę wartość. Microsoft Entra ID robi tak domyślnie. Brakująca wartość nie oznacza zgody, więc przy takim dostawcy logowanie dopasowuje wyłącznie przypiętą tożsamość, a pierwsze logowanie osoby nigdy nie znajdzie jej istniejącego konta po e-mailu. Zakładanie konta przez SCIM nie pomaga przy tym pierwszym logowaniu OIDC. Praktyczne drogi to:
-
-- zostaw włączone **Zakładaj konta nieznanym użytkownikom przy pierwszym logowaniu** i pozwól pierwszemu logowaniu utworzyć konto, albo
-- skonfiguruj dostawcę tak, aby wysyłał `email_verified`, a następnie potwierdź pasujące adresy, jak wyżej.
+Niektórzy dostawcy pomijają `email_verified`; Microsoft Entra ID robi tak domyślnie. Przy takim dostawcy pierwsze logowanie nigdy nie znajdzie istniejącego konta po e-mailu. Albo pozwól, by pierwsze logowanie utworzyło konto, albo skonfiguruj dostawcę tak, by wysyłał `email_verified`, i potwierdź adresy.
 
 ## Sprawdź konfigurację z tej strony
 
@@ -132,12 +57,24 @@ klienta.
 
 ## Rozwiązywanie problemów
 
+### Logowanie kończy się błędem na wymianie tokenu
+
+Dziennik serwera nazywa błąd dostawcy. `invalid_client` niemal zawsze oznacza, że klient jest poufny, a jego sekret brakuje albo jest błędny: wklej go w pole **Sekret klienta (opcjonalnie)** albo ustaw klienta jako publicznego u dostawcy. Pozostawienie pola pustego przy zapisie zachowuje zapisany sekret.
+
 ### Ktoś dostał drugie konto po włączeniu SSO
 
-Istniejący adres konta tej osoby nie był zweryfikowany, gdy po raz pierwszy logowała się przez SSO, więc logowanie go nie dopasowało i utworzyło nowe konto. Dzieje się tak, gdy adres został wpisany w profilu lub w zaproszeniu, a właściciel serwera go nie potwierdził, albo gdy dostawca nie wysłał `email_verified: true`. Nowe konto, którego dostawca poręczył za adres, przejmuje ten adres, a starsze konto, które miało go tylko wpisanego, traci go.
-
-Aby uniknąć tego u następnej osoby, potwierdzaj adresy w **Ustawienia → Serwer → Osoby**, zanim się zaloguje. Dla osoby, która ma już dwa konta, nowe jest przypięte do jej tożsamości SSO, więc to ono będzie od tej pory używane przy jej logowaniach.
+Adres e-mail ich istniejącego konta nie został potwierdzony albo dostawca nie wysłał `email_verified: true`. Nowe konto jest przypięte do ich tożsamości SSO, więc to ono będzie używane przy ich kolejnych logowaniach. Potwierdź adresy, zanim zaloguje się kolejna osoba.
 
 ### „To konto jest już powiązane z inną tożsamością SSO”
 
-Logowanie dopasowało konto po zweryfikowanym e-mailu, ale to konto jest już przypięte do innego subject lub innego issuera: innego użytkownika u dostawcy, tej samej osoby pod nowym dostawcą albo konta utworzonego przez SCIM pod własnym identyfikatorem. Przypięte konto odrzuca każdą inną tożsamość, więc ponownie przydzielony adres u dostawcy nie może go przejąć. Zaloguj się tożsamością, z którą konto zostało pierwotnie powiązane.
+Logowanie dopasowało konto po zweryfikowanym e-mailu, ale to konto jest już przypięte do innego subject lub innego issuera: innego użytkownika u dostawcy, tej samej osoby pod nowym dostawcą albo konta utworzonego przez SCIM pod własnym identyfikatorem. Zaloguj się tożsamością, z którą konto zostało pierwotnie powiązane.
+
+## Powiązane poradniki
+
+- [Zaloguj swój zespół przez SSO](/pl-PL/podrecznik/samouczki/sso/)
+- [Provisionuj użytkowników przez SCIM](/pl-PL/podrecznik/poradniki/sso-scim/)
+
+## Powiązane koncepcje
+
+- [Logowanie jednokrotne](/pl-PL/podrecznik/koncepcje/logowanie-jednokrotne/)
+- [Dokumentacja konfiguracji SSO](/pl-PL/podrecznik/dokumentacja-referencyjna/sso/)

@@ -120,6 +120,61 @@ void main() {
     },
     'rig_close': {'enclosureControl'}, // destroys a machine
     'rig_list': <String>{}, // read-only
+    'rig_open': {'enclosureControl', 'networkEgress', 'processSpawn'},
+    'rig_open_device': {
+      'enclosureControl',
+      'networkEgress',
+      'processSpawn',
+      'hostExecution',
+    },
+    'rig_park': {'enclosureControl'},
+    'rig_resume': {'enclosureControl'},
+    'rig_exec': {
+      'enclosureControl',
+      'processSpawn',
+      'packageInstall',
+      'networkEgress',
+    },
+    'rig_files': {'enclosureControl'},
+    'rig_ports': {'enclosureControl', 'networkEgress'},
+    'rig_record': {'enclosureControl'},
+    // Control Center itself, as the person the run acts for. Every write
+    // asks that person or an admin; deleting always does.
+    'get_space': <String>{}, // read-only
+    'list_runs': <String>{}, // read-only
+    'show_in_app': <String>{}, // resolves a page to a link, changes nothing
+    // Pipelines and schedules, as the person the run acts for.
+    'list_pipelines': <String>{}, // read-only
+    'get_pipeline': <String>{}, // read-only
+    'validate_pipeline': <String>{}, // read-only
+    'list_pipeline_runs': <String>{}, // read-only
+    'get_pipeline_run': <String>{}, // read-only
+    'list_schedules': <String>{}, // read-only
+    'save_pipeline': {'automationChange'},
+    'enable_pipeline': {'automationChange'},
+    'save_pipeline_trigger': {'automationChange'},
+    'arm_pipeline_trigger': {'automationChange'},
+    'save_schedule': {'automationChange'},
+    'disable_pipeline': {'controlPlaneWrite'},
+    'disarm_pipeline_trigger': {'controlPlaneWrite'},
+    'cancel_pipeline_run': {'controlPlaneWrite'},
+    'pause_schedule': {'controlPlaneWrite'},
+    'delete_pipeline': {'controlPlaneDelete'},
+    'delete_pipeline_trigger': {'controlPlaneDelete'},
+    'delete_pipeline_run': {'controlPlaneDelete'},
+    'delete_schedule': {'controlPlaneDelete'},
+    'start_pipeline': {'runStart', 'processSpawn'},
+    'retry_pipeline_run': {'runStart', 'processSpawn'},
+    'create_space': {'controlPlaneWrite'},
+    'update_space': {'controlPlaneWrite'},
+    'share_space': {'controlPlaneWrite'},
+    'delete_space': {'controlPlaneDelete'},
+    'create_conversation': {'controlPlaneWrite'},
+    'update_conversation': {'controlPlaneWrite'},
+    'stop_run': {'controlPlaneWrite'},
+    'pause_run': {'controlPlaneWrite'},
+    'resume_run': {'runStart'}, // the run spends again
+    'message_agent_in_space': {'runStart', 'processSpawn'},
     // Environments: lifecycle runs commands on the host and controls Docker or
     // a VM; exec and tasks run code; status and logs only read.
     'environment_status': <String>{},
@@ -495,6 +550,16 @@ void main() {
     'stack.publish': {'gitPush', 'prCreate'},
     'worktree.syncBranch': {'networkEgress', 'gitPush'},
     'worktree.syncToPrHead': {'networkEgress'}, // fetches before it checks out
+    // The Source Control menu's git actions (catalog/worktree_git_ops.dart).
+    // Merge, rebase, a merging pull and an annotated tag write git objects
+    // under the acting person's identity.
+    'worktree.fetch': {'networkEgress'},
+    'worktree.pull': {'networkEgress', 'gitCommit'},
+    'worktree.mergeBranch': {'gitCommit'},
+    'worktree.rebaseBranch': {'gitCommit'},
+    'worktree.createTag': {'gitCommit'},
+    'worktree.deleteRemoteBranch': {'networkEgress', 'gitPush'},
+    'worktree.deleteRemoteTag': {'networkEgress', 'gitPush'},
     // Files outside any worktree (agent/skill definitions on disk).
     'fs.writeAgentFile': {'fileWriteOutsideWorktree'},
     // The rest of the on-disk layout surface. Every one of these writes on the
@@ -544,7 +609,7 @@ void main() {
     // An agent run on the host resolving a PR's merge conflicts.
     'pr_review.fixMergeConflicts': {'processSpawn'},
     // Pipeline execution: start/retry spawn bash (and other step bodies);
-    // cancel/kill interrupt a live process. Template upsert and trigger
+    // cancel/kill interrupt a live process. Pipeline upsert and trigger
     // writes schedule that spawn by proxy, the same claim as
     // `environments.setDefinition`. Plan/orchestration approve is the same engine
     // reached through another door.
@@ -552,7 +617,7 @@ void main() {
     'pipeline.cancel': {'processSpawn'},
     'pipeline.retry': {'processSpawn'},
     'pipeline.killStep': {'processSpawn'},
-    'pipeline_template.upsert': {'processSpawn'},
+    'pipeline.upsert': {'processSpawn'},
     'pipeline_trigger.insert': {'processSpawn'},
     'pipeline_trigger.update': {'processSpawn'},
     'orchestration.approve': {'processSpawn'},
@@ -600,6 +665,39 @@ void main() {
         'or write the source checkout, so none of the git or filesystem '
         'classes name what it does — the same containment as '
         '`worktree.writeFile`.',
+    'worktree.undoLastCommit':
+        'Moves HEAD back one commit and keeps its changes staged, INSIDE '
+        'the isolated conversation worktree\'s own git: no fetch, no push, '
+        'no new commit and no write to the source checkout, the same '
+        'containment as `worktree.checkout`.',
+    'worktree.renameBranch':
+        'Renames the checked-out branch and its stored name, INSIDE the '
+        'isolated conversation worktree\'s own git: no fetch, no push, no '
+        'new commit and no write to the source checkout, the same '
+        'containment as `worktree.checkout`.',
+    'worktree.deleteBranch':
+        'Deletes a local branch that is not checked out, INSIDE the '
+        'isolated conversation worktree\'s own git: no fetch, no push, no '
+        'new commit and no write to the source checkout, the same '
+        'containment as `worktree.checkout`.',
+    'worktree.deleteTag':
+        'Deletes a local tag, INSIDE the isolated conversation worktree\'s '
+        'own git: no fetch, no push, no new commit and no write to the '
+        'source checkout, the same containment as `worktree.checkout`.',
+    'worktree.stashSave':
+        'Moves uncommitted changes into a stash, INSIDE the isolated '
+        'conversation worktree\'s own git: no fetch, no push, no new commit '
+        'and no write to the source checkout, the same containment as '
+        '`worktree.checkout`.',
+    'worktree.stashApply':
+        'Puts a stash back into the tree, INSIDE the isolated conversation '
+        'worktree\'s own git: no fetch, no push, no new commit and no write '
+        'to the source checkout, the same containment as '
+        '`worktree.checkout`.',
+    'worktree.stashDrop':
+        'Drops stashes, INSIDE the isolated conversation worktree\'s own '
+        'git: no fetch, no push, no new commit and no write to the source '
+        'checkout, the same containment as `worktree.checkout`.',
     'terminal.resize':
         'Changes the PTY window geometry and nothing else. It runs no command '
         'and writes no byte to the shell — declaring `processSpawn` here would '
@@ -795,10 +893,29 @@ Map<String, Set<String>> _scanTools({
   // the highest-privilege tools in the app. So the scan runs twice: once to
   // learn which intermediates exist and what they declare, then again to pick
   // up their subclasses with the inherited set.
-  final intermediates = {
-    for (final d in [dir, ...intermediateDirs])
-      ..._findIntermediates(dir: d, base: base),
-  };
+  // To a fixpoint: an intermediate may itself extend an intermediate
+  // (`RigUseTool` on `RigRunTool` on `McpScopedTool`), and one that declares
+  // no classes inherits its parent's.
+  final intermediates = <String, Set<String>>{};
+  var grew = true;
+  while (grew) {
+    grew = false;
+    for (final parent in [base, ...intermediates.keys.toList()]) {
+      for (final d in [dir, ...intermediateDirs]) {
+        final found = _findIntermediates(
+          dir: d,
+          base: parent,
+          inherited: intermediates[parent] ?? const {},
+        );
+        for (final entry in found.entries) {
+          if (!intermediates.containsKey(entry.key)) {
+            intermediates[entry.key] = entry.value;
+            grew = true;
+          }
+        }
+      }
+    }
+  }
   final bases = <String>[base, ...intermediates.keys];
   final classRe = RegExp(
     'class\\s+(\\w+)\\s+extends\\s+(${bases.join('|')})\\b',
@@ -919,6 +1036,7 @@ void _assertMatches(
 Map<String, Set<String>> _findIntermediates({
   required String dir,
   required String base,
+  Set<String> inherited = const {},
 }) {
   final re = RegExp('abstract\\s+class\\s+(\\w+)\\s+extends\\s+$base\\b');
   final out = <String, Set<String>>{};
@@ -936,7 +1054,7 @@ Map<String, Set<String>> _findIntermediates({
       );
       final override = _overrideRe.firstMatch(body);
       out[match.group(1)!] = override == null
-          ? <String>{}
+          ? {...inherited}
           : _memberRe
                 .allMatches(override.group(1)!)
                 .map((m) => m.group(1)!)

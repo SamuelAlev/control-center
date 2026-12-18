@@ -2,7 +2,7 @@
 title: Αναλυτικά χρήσης
 description: Τι καταγράφει το Control Center όταν τα αναλυτικά χρήσης είναι ενεργά, ποιος αποφασίζει και τι δεν αποστέλλεται ποτέ.
 slug: el-GR/εγχειρίδιο/αναφορά/αναλυτικά-χρήσης
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Το Control Center μπορεί να στέλνει **ψευδωνυμοποιημένα συμβάντα χρήσης** σε μια εγκατάσταση του [Umami](https://umami.is). Τα αναλυτικά χρήσης είναι **απενεργοποιημένα μέχρι να τα ενεργοποιήσει ο διαχειριστής του διακομιστή**. Η ρύθμιση ανήκει στον διακομιστή και ισχύει για κάθε πρόγραμμα-πελάτη που συνδέεται σε αυτόν: την εφαρμογή υπολογιστή, την εφαρμογή web, το τηλέφωνο και τον ίδιο τον διακομιστή.
@@ -19,7 +19,7 @@ sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
 | `DO_NOT_TRACK=1` | Περιβάλλον του `cc_server` | Σταματά τις αναφορές του ίδιου του διακομιστή, ό,τι κι αν δείχνει ο διακόπτης. Τα προγράμματα-πελάτες εξακολουθούν να ακολουθούν τον διακόπτη |
 | Διακομιστής επίδειξης | Αυτόματα | Ο δημόσιος διακομιστής επίδειξης δεν στέλνει τίποτα δικό του. Οι επισκέπτες δεν μπορούν να αλλάξουν τον διακόπτη |
 
-Τα προγράμματα-πελάτες διαβάζουν τη ρύθμιση από τον διακομιστή (`telemetry.config` και στη συνέχεια σε πραγματικό χρόνο μέσω `telemetry.watch`). Μέχρι να έρθει η απάντηση, τα συμβάντα περιμένουν σε μια μικρή προσωρινή μνήμη. Αν η απάντηση είναι αρνητική, η προσωρινή μνήμη απορρίπτεται. Όταν απενεργοποιείται ο διακόπτης, ό,τι βρίσκεται ακόμη σε αναμονή απορρίπτεται και η αποστολή σταματά αμέσως, σε κάθε πρόγραμμα-πελάτη.
+Μέχρι ένας πελάτης να διαβάσει τη ρύθμιση από τον διακομιστή, τα συμβάντα του περιμένουν σε μια μικρή προσωρινή μνήμη στη μνήμη, που απορρίπτεται αν η απάντηση είναι αρνητική. Όταν απενεργοποιείται ο διακόπτης, ό,τι βρίσκεται ακόμη σε αναμονή απορρίπτεται και η αποστολή σταματά αμέσως, σε κάθε πελάτη.
 
 ## Τι δεν αποστέλλεται ποτέ
 
@@ -91,7 +91,7 @@ sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | Τελείωσε η λειτουργία εστίασης, νωρίτερα ή όταν έληξε ο χρόνος της |
 | `dictation_started` |  | Ξεκίνησε υπαγόρευση στο πεδίο σύνταξης |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | Τελείωσε η υπαγόρευση. Καταγράφεται μόνο το μήκος της μεταγραφής |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | Η εφαρμογή ζήτησε από τον διακομιστή να εκτελέσει ένα pipeline |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | Η εφαρμογή ζήτησε από τον διακομιστή να εκτελέσει ένα pipeline |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | Επαναλήφθηκε μια αποτυχημένη εκτέλεση |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | Ακυρώθηκε μια εκτέλεση από την εφαρμογή |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | Τερματίστηκε βίαια ένα βήμα σε εξέλιξη |
@@ -128,7 +128,7 @@ sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | Ολοκληρώθηκε μια εκτέλεση πράκτορα |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | Ένας πράκτορας σταμάτησε για να περιμένει ένα άτομο |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | Η πολιτική ενεργειών απέρριψε μια ενέργεια πράκτορα |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Τελείωσε μια εκτέλεση pipeline. Το `trigger` είναι `manual`, ο τύπος του συμβάντος που την ξεκίνησε ή, για έναν επώνυμο trigger, μόνο το είδος του (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Τελείωσε μια εκτέλεση pipeline. Το `trigger` είναι `manual`, ο τύπος του συμβάντος που την ξεκίνησε ή, για έναν επώνυμο trigger, μόνο το είδος του (`webhook`) |
 | `pull_request_published` | `workspace_id`, `pr_id` | Δημοσιεύτηκε pull request από έναν χώρο |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | Συγχωνεύτηκε ένα pull request που άνοιξε πράκτορας |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | Αποθηκεύτηκε η καταγραφή μιας σύσκεψης |
@@ -153,11 +153,13 @@ sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
 
 ## Στόχευση ενός build σε άλλη εγκατάσταση
 
-Ο προορισμός ορίζεται κατά το build:
+Ο προορισμός ορίζεται κατά το build, με αυτά τα build defines:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-Ο προσαρμογέας παρόχου βρίσκεται στο `packages/cc_analytics`. Η υποστήριξη άλλης υπηρεσίας αναλυτικών σημαίνει προσθήκη ενός προσαρμογέα εκεί. Το σχέδιο παρακολούθησης και οι κανόνες απορρήτου παραμένουν ίδιοι.
+## Δείτε επίσης
+
+- [CLI του cc_server](/el-GR/εγχειρίδιο/αναφορά/cc-server-cli/#άλλες-μεταβλητές-περιβάλλοντος): `DO_NOT_TRACK` και `CC_ANALYTICS_DEBUG`

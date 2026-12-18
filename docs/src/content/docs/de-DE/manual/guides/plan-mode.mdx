@@ -2,11 +2,8 @@
 title: Planmodus nutzen
 description: Schalte eine Unterhaltung in den Plan-Modus, hol einen typisierten Plan und gib ihn frei, damit daraus laufende Arbeit wird.
 slug: de-DE/handbuch/anleitungen/planmodus
-sourceHash: 098a1780cc189fb2006674d2193e756335933f98
+sourceHash: 20f1adcc8aa45450ce55172eec6228d5c85ae68a
 ---
-
-Diese Anleitung zeigt, wie du von einem Agenten einen strukturierten Plan
-bekommst, bevor er irgendeinen Code schreibt.
 
 Im Plan-Modus recherchiert der Agent nur lesend, und sein einziges
 Lieferergebnis ist ein **typisierter Plan**: ein Abhängigkeitsgraph aus
@@ -25,26 +22,7 @@ gespeichert:
 - Sende `/plan`. Ein bloßes `/plan` schaltet den Modus nur ein; `/plan <request>`
   schaltet ihn ein und schickt den Rest als deine Nachricht
 
-`/plan` reist nie als Text. Es setzt den gespeicherten Modus, und genau den
-lesen die Werkzeugfläche, die Modus-Voreinstellung der Schutzregeln und der
-Prompt. Der Modus gilt für diesen Zug und für jeden Zug danach, bis du ihn
-wieder umschaltest.
-
-Der Modus liegt an der Unterhaltung. Derselbe Agent kann hier im Plan-Modus und
-in einer anderen Unterhaltung desselben Bereichs im Agent-Modus sein.
-
 ## Was der Agent liefert
-
-1. Er recherchiert nur lesend: Gedächtnis, der Code-Index, Dateien
-2. Er ruft `submit_plan` **einmal** auf, mit einem `goal` und `nodes`. Jeder
-   Knoten trägt einen stabilen `key`, einen `title`, eine `description` und
-   die Knotenschlüssel, von denen er `dependsOn` (genau das lässt unabhängige
-   Arbeit parallel laufen)
-3. Er hält an
-
-Das Werkzeug prüft den Graphen (doppelte Schlüssel, hängende Abhängigkeiten,
-Zyklen) und gibt Verstöße zurück, die der Agent beheben soll, statt einen
-kaputten Plan anzunehmen.
 
 Der Plan erscheint **in der Unterhaltung** als kompakte Zeile mit dem Ziel,
 seinem Status und der Schrittzahl. **Plan-Studio** (der Abhängigkeitsgraph,
@@ -53,39 +31,11 @@ der Unterhaltung: drücke **Öffnen** in der Zeile, oder warte einfach. Ein
 Plan, der innerhalb von 30 Sekunden eintrifft, während du die Unterhaltung
 ansiehst, öffnet seinen Tab von selbst.
 
-:::note[Die Nur-Lese-Zusicherung ist strukturell und gilt nur auf dem eingebauten Harness]
-Der eigene Harness von Control Center baut die Werkzeugregistrierung des
-Agenten aus der Flächenspezifikation des Plan-Modus. Ein Schreib-, Bearbeitungs-
-oder Befehlswerkzeug gibt es dort schlicht nicht. Die Einschränkung ist keine
-Prompt-Anweisung, aus der sich das Modell herausreden könnte.
+Ein Lauf, der endet, ohne `submit_plan` aufzurufen, schreibt eine sichtbare Zeile „Ended without submitting a plan (no `submit_plan` call).“ in die Unterhaltung und kennzeichnet den Lauf als einen, der sein Lieferergebnis verfehlt hat. Der Status des Laufs bleibt _completed_, also lies die Zeile, nicht das Statusabzeichen.
 
-Der Adapter Claude Code bekommt diese Filterung nicht. Der Modus erreicht ihn
-als Anfrage, an die sich sein eigener Runner halten kann oder auch nicht, und
-Control Center sieht davon immer nur die Aufrufe `mcp__*`. Genau dann erscheint
-das Abzeichen **Eingeschränkt** neben dem Modus-Dropdown.
-:::
+## Den Plan überarbeiten
 
-:::note[Der Agent kann dir klärende Fragen stellen]
-Ist die Anfrage mehrdeutig, kann ein Plan-Agent anhalten und dir mit dem
-Werkzeug `ask_user` bis zu drei blockierende Fragen stellen. Es zeichnet ein
-Formular in die Unterhaltung (Optionen oder freien Text), und der Lauf
-blockiert, bis du antwortest. Das Werkzeug liegt auf der Lesestufe, übersteht
-also die Nur-Lese-Fläche des Plan-Modus, und es ist vom Freigabe-Wrapper
-ausgenommen. Eine Rückfrage vor der Rückfrage wird abgelehnt, wenn niemand
-zum Freigeben verbunden ist, und nähme dem Agenten genau das Fragen.
-
-Es braucht einen Bereich, in den es zeichnen kann. Ein One-Shot ohne
-Unterhaltung bekommt es deshalb nicht. Umfang, Ziel-Repo und
-Abnahmekriterien gleich in die erste Nachricht zu packen bleibt schneller als
-eine Extra-Runde.
-:::
-
-Prosa ist hier kein Lieferergebnis. Ein Lauf, der endet, ohne `submit_plan`
-aufzurufen, schreibt eine sichtbare Zeile „Ended without submitting a plan
-(no `submit_plan` call).“ in die Unterhaltung und kennzeichnet den Lauf als
-einen, der sein Lieferergebnis verfehlt hat. Der Status des Laufs bleibt
-absichtlich _completed_, damit die Zustandsmaschinen von Pipeline und Ticket
-unberührt bleiben. Was gilt, steht in der Zeile.
+Antworte direkt nach dem Plan, solange er auf Genehmigung wartet. Diese Antwort gilt als Feedback zum Plan, und der Agent, der ihn geschrieben hat, reicht einen überarbeiteten ein.
 
 ## Den Plan freigeben
 
@@ -96,38 +46,16 @@ Validierungsfehler hat).
 
 Danach:
 
-1. Control Center kompiliert den Plan zu einer Orchestrierung und
-   materialisiert sie, also die Tickets und den Lauf. An diesem Schritt ist
-   kein Modell beteiligt. Er ist deterministisch
-2. Der Plan läuft als der Agent, der ihn geschrieben hat. Ob noch jemand
-   dazukommt, entscheidet dieser Agent zur Laufzeit. Er kann einen Schritt
-   mit `delegate_task` an einen besser geeigneten Agenten geben, innerhalb
-   der Tiefenobergrenze der Delegation im Arbeitsbereich
-3. Das Ziel des Plans wird **das Ziel der Unterhaltung**, und die Arbeit läuft
-   **in derselben Unterhaltung**: jeder Schritt schreibt, worum der Agent
-   gebeten wurde, und streamt seinen Zug zurück. Du folgst ihm dort, wo du
-   schon bist, und kannst einen Zug auch dort stoppen
-4. Die Zielzeile im Seitenpanel **Allgemein** der Unterhaltung (unter
-   Aufgaben) trägt den Fortschritt des Laufs als `settled/total` und seine
-   Stopp-Schaltfläche. Plan-Studio zeigt den Zustand je Knoten am Graphen und
-   bricht dort ebenfalls ab
+1. Das Ziel des Plans wird **das Ziel der Unterhaltung**, und die Arbeit läuft **in derselben Unterhaltung**: jeder Schritt schreibt, worum der Agent gebeten wurde, und streamt seinen Zug zurück. Du folgst ihm dort, wo du schon bist, und kannst einen Zug auch dort stoppen
+2. Die Zielzeile im Seitenpanel **Allgemein** der Unterhaltung (unter Aufgaben) trägt den Fortschritt des Laufs als `settled/total` und seine Stopp-Schaltfläche. Plan-Studio zeigt den Zustand je Knoten am Graphen und bricht dort ebenfalls ab
 
-## Weiterarbeiten, ohne freizugeben
+Das Genehmigen wechselt die Unterhaltung auch wieder in den Agentenmodus.
 
-Willst du in dieser Unterhaltung bleiben, statt den Plan freizugeben, kann
-der Agent `exit_plan_mode` aufrufen. Das ist der einzige vorgesehene Ausgang:
-er öffnet eine dauerhafte Freigabeanfrage, die an der Unterhaltung hängt, und
-gibt `pending` zurück. Die Unterhaltung bleibt im Plan-Modus, und der Agent darf
-nicht handeln. Ist die Anfrage freigegeben, schaltet der nächste Aufruf von
-`exit_plan_mode` die Unterhaltung vom Plan-Modus in den Agent-Modus und gibt seine
-verändernden Werkzeuge frei. Eine Ablehnung lässt ihn eine neue Anfrage gegen
-einen überarbeiteten Plan öffnen.
+## Den Planmodus ohne Plan verlassen
 
-Den Plan-Modus verlässt du über das Dropdown im Composer (oder Umschalt+Tab) oder indem du den eingereichten Plan freigibst. `exit_plan_mode` öffnet eine dauerhafte Freigabe, die ein Agentenlauf mit dem MCP-Tool `decide_approval` entscheidet. Das Overlay der Schutzregeln für blockierte Werkzeugaufrufe ist eine andere Warteschlange im Speicher und trägt keine Plan-Ausstiegsanfragen.
+Stelle das Dropdown des Composers zurück auf **Agent**, oder drücke Umschalt+Tab.
 
-## Plan-Modus in einem Pipeline-Schritt
-
-Ein Pipeline-Knoten `messaging.createSpace` liest den Unterhaltungsmodus aus dem **Extra** `mode` der Knotenkonfiguration: `extras['mode']: 'plan'`. Der Schlüssel muss exakt passen. Jede andere Schreibweise, auch `conversationMode` oder `dispatchMode`, wird stillschweigend ignoriert, und der Raum fällt auf die Vorgabe des Bodys zurück. Das ist der Modus **review**, nicht Chat. Dieser Modus gilt für die dauerhafte Unterhaltung des Raums und für jede Unterhaltung, die ein Schritt des Laufs dort öffnet, sofern der Schritt nicht selbst einen Modus mit demselben Schlüssel `extras['mode']` nennt. Die Auswahl **Verteilungsmodus** im Editor der Knotenkonfiguration (`allParallel` / `manager`) gilt für Knoten **Team dispatch**. Den Unterhaltungsmodus setzt du mit `extras['mode']` an einer Vorlage, die den Bereich öffnet, oder am Schritt, der die Unterhaltung öffnet, oder über die API an der Konfiguration dieses Knotens.
+Um einen Pipeline-Schritt im Planmodus auszuführen, setze `extras['mode']` am Knoten auf `plan`; siehe [Pipeline-Schritte](/de-DE/handbuch/referenz/pipeline-schritte/).
 
 ## Verwandte Anleitungen
 

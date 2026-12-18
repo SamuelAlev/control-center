@@ -2,21 +2,15 @@
 title: Referanse for SSO-konfigurasjon
 description: Alle innstillinger, endepunkter, operasjoner og feilkoder for enkel pålogging.
 slug: nb-NO/handbok/referanse/sso
-sourceHash: 7b68f50058dc584dfb53d5cc3cf6c01c9f97e3ff
+sourceHash: 87f052a4d084392b09e7971f10720b87efac9561
 ---
 
-Alt som kan konfigureres for enkel pålogging, på ett sted. Verdiene ligger i
-radene i `sso_connections` i `global.db` (serveromfattende med vilje), og
-redigeres via **Innstillinger → Server → Enkel pålogging** eller
-RPC-operasjonene `sso.*`. Den lagrede raden er den eneste sannhetskilden —
-det finnes ingen miljøvariabelvei inn via `CC_SAML_*` / `CC_OIDC_*` (en
-tilkobling som kan komme fra to steder, er en tilkobling
-innstillingsskjermen kan være uenig i).
+Alt som kan konfigureres for enkel pålogging. Én SAML- og én OIDC-tilkobling gjelder for hele serveren, og redigeres under **Innstillinger → Server → Enkel pålogging** eller med `sso.*`-RPC-operasjonene. Ingen miljøvariabel konfigurerer en tilkobling.
 
 ## Tilkoblingsfelter
 
 | Felt                   | Gjelder for | Standard        | Betydning                                                                                                                                            |
-| ---------------------- | ----------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------------- | ---------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `enabled`              | begge       | av              | innlogginger kan bruke denne tilkoblingen                                                                                                            |
 | `idpMetadataXml`       | SAML        | —               | IdP-ens `EntityDescriptor`-XML (må være satt for å kunne slås på)                                                                                    |
 | `spEntityId`           | SAML        | `<origin>/saml` | vår entitets-ID, festet når origin varierer                                                                                                          |
@@ -37,31 +31,26 @@ innstillingsskjermen kan være uenig i).
 
 ## Kontomatching
 
-`SsoProvisioner` finner en innlogging i denne rekkefølgen, og aldri etter brukernavn:
+En innlogging finner en konto i denne rekkefølgen, og aldri etter brukernavn:
 
-1. `(users.sso_issuer, users.sso_subject)` lik innloggingens utsteder og subjectet (SAML NameID / OIDC `sub`).
-2. En konto der adressen er lik innloggingens e-post, bare når begge sider bekrefter den: leverandøren (OIDC `email_verified: true`; et manglende claim er ikke en bekreftelse; en signert SAML-påstand er alltid det) og kontoen (`users.email_verified`). Adresser lagres trimmet og med små bokstaver, og sammenlignes slik. En verifisert adresse matcher bare når nøyaktig én konto har den verifisert; to innehavere matcher ingenting (logges uten adressen), og ingen konto kan verifiseres for en variant av store/små bokstaver av en adresse som en annen konto har verifisert.
+1. Kontoen som er festet til innloggingens utsteder og subjektet (SAML NameID, OIDC
+   `sub`).
+2. En konto der adressen er lik innloggingens e-post, bare når begge sider bekrefter den: leverandøren (OIDC `email_verified: true`; et manglende claim er ikke en bekreftelse; en signert SAML-påstand er alltid det) og kontoen (adressen er verifisert). Adresser lagres trimmet og med små bokstaver, og sammenlignes slik. En verifisert adresse matcher bare når nøyaktig én konto har den verifisert; to innehavere matcher ingenting (logges uten adressen), og ingen konto kan verifiseres for en variant av store/små bokstaver av en adresse som en annen konto har verifisert.
 3. Ellers en ny konto når `allowJit` er på; en avvisning når den er av.
 
-`users.email_verified` settes av en SSO-innlogging eller en SCIM-push som bærer adressen, eller av serverens eier med `users.vouchEmail` (**Innstillinger → Server → Personer → Bekreft e-post**, revisjonslogget som `user.email_vouched`). Eierens egen profilredigering bekrefter eierens egen adresse. Enhver annen profilredigering, og enhver adresse som skrives inn på en invitasjon, lar den stå ubekreftet, og redigering av en adresse fjerner flagget. En bekreftet innlogging som oppretter en konto, tar adressen fra kontoer som bare skrev den inn (revisjonslogget som `user.email_unvouched_cleared`), aldri fra en som har den verifisert; i så fall får den nye kontoen ingen adresse.
+Adressen til en konto verifiseres av en SSO-innlogging eller en SCIM-push som bærer adressen, eller av serverens eier med `users.vouchEmail` (**Innstillinger → Server → Personer → Bekreft e-post**, revisjonslogget som `user.email_vouched`). Eierens egen profilredigering bekrefter eierens egen adresse. Enhver annen profilredigering, og enhver adresse som skrives inn på en invitasjon, lar den stå ubekreftet, og redigering av en adresse fjerner flagget. En bekreftet innlogging som oppretter en konto, tar adressen fra kontoer som bare skrev den inn (revisjonslogget som `user.email_unvouched_cleared`), aldri fra en som har den verifisert; i så fall får den nye kontoen ingen adresse.
 
-En konto som ble funnet, og som allerede er festet til et annet subject eller en annen utsteder, avviser innloggingen med `This account is already linked to a different SSO identity`. En deaktivert konto avviser med `This account has been deactivated`.
+En konto som ble funnet, og som allerede er festet til et annet subject eller en annen utsteder, avviser innloggingen med `This account is already linked to a different SSO identity`. En deaktivert konto avviser med `This account has been deactivated`. Med `allowJit` av avvises en ukjent identitet med `This identity has no account on this server — ask an admin to provision or invite you first`.
 
 ## Prosesskonfigurasjon
 
-SSO-tilkoblinger blir ikke sådd fra miljøet. Ett gjenstående prosessflagg velger
-hvor nettleseren åpner nettklienten etter en SSO-callback:
+Ett prosessflagg velger hvor nettleseren åpner nettklienten etter en SSO-callback:
 
 | Variabel / flagg                                 | Betydning                                                                                                            |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `--web-client-url` / `CC_SERVER_WEB_CLIENT_URL`  | nettklient-URL for en forseglet overlevering av legitimasjon; hvis den ikke er satt, holder overleveringen seg på samme origin (bare nyttig hvis nettklienten betjenes der). For en `web-popup`-innlogging har en tillatt `client_origin` fra fanen som startet den, forrang. |
 
-Selve utsteder-URL-en må være `https` (`http` godtas bare for
-loopback-utstedere som `localhost`, `127.0.0.1` og `::1`). Bruk klarert TLS for
-IdP-callbacken og nettklientverten: siden som genererer mottakernøkkelen, og
-JavaScriptet den leverer, er en del av tillitsgrensen. HTTPS beskytter den
-oppstarten; etter paring krever både direkte og reléerte `/rpc`-økter
-Noise-kryptering og en festet serveridentitet.
+Utsteder-URL-en må være `https` (`http` godtas bare for loopback-utstedere `localhost`, `127.0.0.1` og `::1`). Server callbacken og nettklienten over klarert TLS: siden som tar imot legitimasjonen, er en del av tillitsgrensen.
 
 ## HTTP-endepunkter
 
@@ -74,36 +63,12 @@ Noise-kryptering og en festet serveridentitet.
 | `GET /oidc/login?relay=…&handoff_key=…` / `GET /oidc/callback` | ingen | OIDC-rundturen; innloggingen krever mottakernøkkelen klienten holder; `relay=desktop` overlater til appen, `relay=web-popup` til koble-fanen som venter (samme `client_origin`-konvensjon) |
 | `GET /auth/providers`                            | ingen, CORS `*`     | sonden i koble-skjermen: tilbudte SSO-tilkoblinger (`id`/`kind`/`label`) + `pairingEnabled`                                                                                                                      |
 | `/scim/v2/Users…`                                | Bearer (SCIM-token) | Users create/get/list+filter/PUT/PATCH/DELETE                                                                                                                                                                   |
-| `/scim/v2/Groups`                                | Bearer              | skrivebeskyttet; gruppepush svarer 501 med vilje                                                                                                                                                                |
+| `/scim/v2/Groups`                                | Bearer              | skrivebeskyttet; en gruppepush svarer 501                                                                                                                                                                       |
 | `/scim/v2/ServiceProviderConfig`                 | Bearer              | kapabilitetsdokument                                                                                                                                                                                            |
 
-For SP-initiert SAML og OIDC krever innloggingsstart-URL-en en gyldig
-`handoff_key` (den startende klientens offentlige X25519-nøkkel). Serveren
-beholder den nøkkelen sammen med den ventende innloggingen og forsegler den
-utstedte enhetslegitimasjonen ved callbacken ved hjelp av efemær X25519,
-HKDF-SHA256 og AES-256-GCM bundet til serverens origin. Overlevering til
-skrivebordet bruker `control-center://pair`, overlevering til nett i samme fane
-bruker et URL-fragment, og `web-popup` sender postMessage til den tillatte
-`client_origin` hvis oppgitt (ellers den konfigurerte nettklient-URL-en eller
-callback-originen). Den forseglede konvolutten, ikke en klartekst-paringsnøkkel,
-følger i det fragmentet eller popup-meldingen. Den startende klienten beholder
-den tilhørende private nøkkelen for å åpne den. Denne konvolutten er forskjellig
-fra den obligatoriske Noise-økten som etableres etter paring.
+En innlogging startet fra en app eller fane bærer den klientens offentlige nøkkel (`handoff_key`); serveren forseglet den nye enhetslegitimasjonen til den, og bare den klienten kan åpne den. Skrivebordsoverlevering bruker `control-center://pair`, webbasert overlevering i samme fane bruker et URL-fragment, og `web-popup` bruker en melding til den ventende fanen.
 
-En IdP-initiert SAML-respons (når aktivert) har ingen mottaker som startet den.
-I stedet setter ACS en fem minutter lang, HttpOnly, SameSite=Strict
-nettleserinformasjonskapsel og viser valget **Åpne nettklient** / **Åpne
-skrivebordsapp**. Den siden genererer en fersk mottakernøkkel og sender dens
-offentlige halvdel og grant-håndtaket til `POST /saml/claim` fra samme origin.
-Innløsing krever den samsvarende informasjonskapselen og originen (en
-CSRF-grense), forbruker granten én gang og returnerer bare en konvolutt forseglet
-for mottakeren. Det påfølgende nett-/skrivebordsfragmentet frakter den
-konvolutten og mottakerens private nøkkelmateriale, slik at målklienten kan åpne
-den, **ikke** en klartekst-enhetslegitimasjon. En annen nettleser eller en utløpt
-grant kan ikke løse den inn. Målets nettklient-origin kan få tilgang til
-fragmentet og dekryptere det; en kompromittert callback-side eller
-nettklient-origin kan stjele legitimasjon. Kryptering gjør ikke ikke-klarert
-levert kode trygg.
+Et IdP-initiert SAML-svar (når det er tillatt) har ingen slik nøkkel. ACS setter en informasjonskapsel i nettleseren med fem minutters varighet, og tilbyr **Åpne nettklient** eller **Åpne skrivebordsapp**; den siden henter legitimasjonen én gang gjennom `POST /saml/claim`. En annen nettleser eller en utløpt tilgangsgrant kan ikke innløse den.
 
 ## RPC-operasjoner
 
@@ -118,14 +83,14 @@ nok å eie et arbeidsområde; paring alene gir dem aldri tilgang.
 | `sso.status`              | flagg for aktivert/konfigurert, om SCIM-tokenet finnes, kanonisk origin                                                                                       |
 | `sso.testConnection`      | test en tilkobling uten nettleserrundturen (SAML: tolking av metadata + bygging av AuthnRequest; OIDC: utsteder-oppdagelse), med valgfrie verdier fra skjermen som ikke er lagret |
 | `sso.spMetadata`          | generer SP-`EntityDescriptor` for en origin                                                                                                                   |
-| `sso.setPairingEnabled`   | tillat/forby manuell paring (invitasjonskoder, paringsnøkler); å nekte å slå det av mens ingen fungerende SSO-tilkobling finnes, verner mot utestenging        |
-| `sso.sessionPolicy`       | les installasjonens maksalder og inaktivitetsgrense for enhetslegitimasjon (minutter; `0` = ikke satt)                                                         |
-| `sso.setSessionPolicy`    | sett disse grensene; håndheves ved enhetssjekken, annonseres ikke til klienter                                                                                |
+| `sso.setPairingEnabled`   | tillat eller forby manuell paring (**Tillat manuell paring (invitasjonskoder og paringsnøkler)**); avvises mens ingen SSO-tilkobling er aktivert og konfigurert           |
+| `sso.sessionPolicy`       | les installasjonens maksalder og inaktivitetsgrense for enhetslegitimasjon (minutter; `0` = ikke satt). Ingen innstillingsskjerm setter dem                                           |
+| `sso.setSessionPolicy`    | sett disse grensene; håndheves ved enhetssjekken                                                                                                                |
 | `sso.scimRegenerateToken` | generer og returner SCIM-bearer-tokenet (én gang)                                                                                                             |
 
 ## Feilkoder for validering
 
-Feil i `cc_saml_verify_response` har en stabil kode:
+En SAML-respons som ikke består verifiseringen, bærer en av disse kodene; nettleseren ser bare en generisk feil:
 
 | Kode                   | Betydning                                                                        |
 | ---------------------- | -------------------------------------------------------------------------------- |
@@ -140,13 +105,12 @@ Feil i `cc_saml_verify_response` har en stabil kode:
 | `status`               | statusen IdP-en rapporterte, var ikke Success                                    |
 | `invalid` / `internal` | alt annet / feil ved skjøten                                                     |
 
-## Databaseflater
+## Lagrede hemmeligheter
 
-- `sso_connections` (global.db) — én rad per type, PÅ TVERS AV
-  ARBEIDSOMRÅDER MED VILJE.
-- `users.sso_subject` + `users.sso_issuer` — festingen av
-  leverandørsubjectet, unik per `(issuer, subject)` via en delvis indeks.
-- `users.email_verified`: om kontoens adresse kan matche en SSO-innlogging eller en SCIM-push (se [Kontomatching](#kontomatching)).
-- `users.deactivated_at` — SCIM-tidsstempelet for deaktivering.
-- SCIM-bearer-tokenet og OIDC-klienthemmeligheten ligger i
-  hemmelighetsfilen med 0600-rettigheter, aldri i databasen.
+SCIM-bærertokenet og OIDC-klienthemmeligheten lagres i serverens `0600`-hemmelighetsfil, aldri i databasen, og returneres aldri over RPC.
+
+## Se også
+
+- [Enkel pålogging](/nb-NO/handbok/konsepter/sso/)
+- [Koble til en OpenID Connect-leverandør](/nb-NO/handbok/slik-gjor-du/sso-oidc/)
+- [Provisioner brukere med SCIM](/nb-NO/handbok/slik-gjor-du/sso-scim/)

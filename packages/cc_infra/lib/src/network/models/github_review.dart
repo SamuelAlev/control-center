@@ -31,6 +31,7 @@ class GitHubReview {
     required this.body,
     required this.submittedAt,
     this.user,
+    this.bodyHtml,
   });
 
   /// Creates a [GitHubReview] from JSON.
@@ -40,6 +41,7 @@ class GitHubReview {
       id: (json['id'] as num?)?.toInt() ?? 0,
       state: _stateFromString(json['state'] as String?),
       body: json['body'] as String? ?? '',
+      bodyHtml: json['body_html'] as String?,
       submittedAt: parseDate(json['submitted_at']),
       user: user is Map<String, dynamic> ? GitHubUser.fromJson(user) : null,
     );
@@ -50,6 +52,7 @@ class GitHubReview {
     'id': id,
     'state': _stateToString(state),
     'body': body,
+    if (bodyHtml != null) 'body_html': bodyHtml,
     'submitted_at': submittedAt?.toIso8601String(),
     'user': user?.toJson(),
   };
@@ -62,6 +65,10 @@ class GitHubReview {
 
   /// Review body text.
   final String body;
+
+  /// Review body rendered to HTML by GitHub (`full+json` media type).
+  /// Carries the pre-signed URLs of private user attachments.
+  final String? bodyHtml;
 
   /// When the review was submitted.
   final DateTime? submittedAt;

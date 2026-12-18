@@ -14,7 +14,7 @@ class StepTrigger {
   /// Creates a [StepTrigger].
   const StepTrigger({required this.sourceStepIds, this.routeKey});
 
-  /// Rebuilds a [StepTrigger] from its [toJson] map (template import).
+  /// Rebuilds a [StepTrigger] from its [toJson] map (pipeline import).
   factory StepTrigger.fromJson(Map<String, dynamic> json) => StepTrigger(
     sourceStepIds: [
       for (final s in (json['source_step_ids'] as List? ?? const []))
@@ -30,7 +30,7 @@ class StepTrigger {
   /// upstream router chose this key. Null means an unconditional edge.
   final String? routeKey;
 
-  /// Serializes this trigger for template export.
+  /// Serializes this trigger for pipeline export.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'source_step_ids': sourceStepIds,
     if (routeKey != null) 'route_key': routeKey,

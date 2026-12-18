@@ -2,62 +2,24 @@
 title: Installer
 description: Utilisez Control Center dans le navigateur ou installez l’application de bureau, configurez un backend d’agent et choisissez où s’exécute son serveur.
 slug: fr-CA/manuel/installer
-sourceHash: e7cc66ce4e16b07ac90236bbeab47c1e97d56845
+sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
 ---
 
-Control Center s’exécute de deux façons : comme **application Web** à l’adresse
-[app.usectrl.dev](https://app.usectrl.dev), sans rien à télécharger, ou comme
-**application de bureau** que vous installez. Il s’agit de la même application, avec les
-mêmes fonctionnalités. La seule différence est l’endroit où s’exécute le serveur — et
-l’application Web ne peut pas en exécuter un pour vous.
+Control Center fonctionne de deux façons : comme **application Web** à l’adresse [app.usectrl.dev](https://app.usectrl.dev), sans rien à télécharger, ou comme **application de bureau** que vous installez. Il s’agit de la même application. La différence tient à l’endroit où s’exécute le serveur : le bureau peut en exécuter un pour vous, l’application Web ne le peut pas.
 
 ## L’utiliser dans votre navigateur
 
-[app.usectrl.dev](https://app.usectrl.dev) est cette application compilée pour le
-navigateur. Rien à installer, rien à mettre à jour. Ouvrez-la et connectez-vous.
+Ouvrez [app.usectrl.dev](https://app.usectrl.dev) et connectez-le à un serveur que vous exploitez :
 
-Ce qu’un onglet de navigateur ne peut pas faire, c’est _être_ le serveur. Chaque client —
-bureau, Web, téléphone — est un simple moteur de rendu au-dessus d’un `cc_server` sans
-interface qui possède la base de données et fait le travail. L’application Web parle donc
-toujours à un serveur que vous exécutez. Deux façons de lui en fournir un :
+- **Sur votre propre machine** : lancez `cc_server` et connectez-vous à `ws://localhost:9030`. Aucun certificat ni tunnel n’est nécessaire, et vos données ne quittent jamais votre machine.
+- **Sur une autre machine** : le serveur doit être joignable par `wss://` avec un certificat approuvé. Voir [Exécuter un serveur sans interface](/fr-CA/manuel/guides/executer-serveur-sans-interface/).
 
-**Un serveur sur votre propre machine.** Démarrez `cc_server` localement et pointez
-l’application Web vers `ws://localhost:9030`. Les navigateurs considèrent `localhost`
-comme fiable : aucun certificat ni tunnel n’est nécessaire. C’est la façon la plus rapide
-d’essayer l’application Web, et vos données ne quittent jamais votre machine.
-
-**Un serveur sur une autre machine.** Comme `app.usectrl.dev` est servi par HTTPS, un
-serveur non local doit être joignable par `wss://` avec un certificat auquel le navigateur
-fait déjà confiance. `cc_server` refuse de se lier à une adresse autre que la boucle
-locale sans TLS ; choisissez donc l’une des options suivantes :
-
-- lui fournir directement un certificat, avec `--tls-cert` et `--tls-key`
-- le placer derrière un proxy inverse qui termine TLS et le démarrer avec `--insecure`
-- l’exposer par un tunnel ou un VPN qui fournit le certificat — Tailscale,
-  cloudflared ou autre. **Paramètres → Serveur → Connexion et état** propose
-  l’option intégrée d’adhésion au tunnel sous **Partager ce serveur**.
-
-Quand le serveur se trouve derrière un proxy, un NAT ou un tunnel, définissez
-`--public-url` sur l’adresse que les clients doivent réellement joindre. La valeur par
-défaut est la liaison locale ; sans cette option, les clients essaient le mauvais hôte.
-
-:::note[Vous hébergez votre propre copie du client Web ?]
-`cc_server` n’accepte que les origines de navigateur figurant dans sa liste
-`--allowed-origins`, qui vaut par défaut `https://app.usectrl.dev`. Ajoutez-y votre propre
-origine si vous hébergez vous-même la version Web. Les clients en boucle locale et les
-clients natifs sont toujours autorisés, quelle que soit cette liste.
-:::
-
-Quelques éléments restent réservés au bureau, parce qu’ils ont besoin d’une fenêtre native ou des périphériques audio de la machine : la pastille flottante du mode concentration, les notifications système éphémères (le centre de notifications intégré fonctionne partout), “Rejoindre et enregistrer” à partir d’un événement de calendrier, et le fait de relancer le résumé d’une réunion. Tout le reste — les espaces, les agents, la révision des demandes de tirage, les pipelines, les tickets, la mémoire et l’enregistrement des réunions lui-même — se comporte de la même façon.
-
-Pour connecter l’application Web à un serveur, suivez
-[Se connecter à un serveur distant](/fr-CA/manuel/guides/connecter-serveur-distant/). Pour héberger le serveur,
-suivez [Exécuter un serveur sans interface](/fr-CA/manuel/guides/executer-serveur-sans-interface/).
+Suivez ensuite [Se connecter à un serveur distant](/fr-CA/manuel/guides/connecter-serveur-distant/). Quelques fonctionnalités exigent une fenêtre native et restent réservées au bureau ; voir [Déploiement et clients](/fr-CA/manuel/concepts/deploiement/#les-clients).
 
 ## Configuration système requise pour le bureau
 
 | Exigence      | macOS                                                 | Windows     | Linux                                                      |
-| ------------- | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
+| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
 | Version du système | macOS 13+ (Ventura)                              | Windows 10+ | Ubuntu 22.04+ ou une autre distribution avec glibc 2.35+ et GTK 3 |
 | Architecture  | Apple Silicon (arm64)                                 | x64, ARM64  | x86_64                                                     |
 | Git           | Requis                                                | Requis      | Requis                                                     |
@@ -66,20 +28,7 @@ suivez [Exécuter un serveur sans interface](/fr-CA/manuel/guides/executer-serve
 Les Mac Intel n’ont pas de téléchargement précompilé. [Compilez à partir du code
 source](#compiler-à-partir-du-code-source) à la place.
 
-Le répertoire de données du serveur dépasse l’application en taille. À son premier
-démarrage, `cc_server` installe d’office les modèles locaux — les embeddings de texte
-(~90 MB), la diarisation des locuteurs (~35 MB) et le modèle vocal sélectionné (Parakeet
-TDT v3 par défaut, ~600 MB ; les variantes Whisper de 198–626 MB) — plus une version
-intégrée de code-server, et chaque conversation d’agent obtient un arbre de travail en
-copie sur écriture des dépôts sur lesquels elle travaille (un simple `git worktree` sous
-Windows). La reconnaissance vocale n’est pas facultative : sans le modèle ASR, les
-opérations de réunion et de dictée ne sont pas prises en charge. Le premier téléchargement
-du modèle vocal exige tout de même un redémarrage avant que l’enregistrement soit
-disponible.
-
-Le bureau pointe son serveur vers le répertoire de prise en charge des applications par
-utilisateur du système d’exploitation. Un `cc_server` démarré à la main sans `--data-dir`
-utilise par défaut `<application data>/control-center` — `~/Library/Application Support/control-center` sous macOS, `%APPDATA%\control-center` sous Windows, `$XDG_DATA_HOME/control-center` (ou `~/.local/share/control-center`) sous Linux.
+Le répertoire de données du serveur occupe plus d’espace que l’application : au premier démarrage, il télécharge les modèles d’intégration, de locuteur et de reconnaissance vocale sur l’appareil (plusieurs centaines de mégaoctets), et chaque conversation d’agent reçoit sa propre copie des dépôts sur lesquels elle travaille. L’enregistrement de réunions et la dictée ne fonctionnent qu’après le prochain redémarrage du serveur, une fois le modèle vocal téléchargé.
 
 ## Téléchargement
 
@@ -87,9 +36,7 @@ Chaque artefact ci-dessous provient de [GitHub Releases](https://github.com/Samu
 
 ### macOS (Apple Silicon)
 
-Téléchargez `Control-Center-<version>-arm64.dmg`, ouvrez-le et glissez Control Center dans
-Applications. La version est signée avec un Developer ID et notarisée par Apple ; elle
-s’ouvre donc normalement.
+Téléchargez `Control-Center-<version>-arm64.dmg`, ouvrez-le et glissez Control Center dans Applications. La version est signée et notarisée par Apple ; elle s’ouvre donc normalement.
 
 ### Windows (x64, ARM64)
 
@@ -98,23 +45,12 @@ s’ouvre donc normalement.
 - `Control-Center-<version>-arm64-setup.exe` : un programme d’installation par utilisateur.
 - `Control-Center-<version>-windows-arm64.zip` : une archive ZIP portable.
 
-Windows utilise `git worktree` pour les extractions d’espaces (aucune copie sur écriture).
-
 ### Linux (x86_64)
 
 - `Control-Center-<version>-x86_64.AppImage`
 - `Control-Center-<version>-linux-x64.tar.gz`
 
-L’AppImage contient de l’information de mise à jour, de sorte qu’[AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) ou appimaged peut la porter à la dernière version sur place, en ne téléchargeant que ce qui a changé.
-
-Les deux sont compilés sur Ubuntu 22.04 et s’exécutent sur cette version ou une plus
-récente (Debian 12, Fedora 36 et versions ultérieures) : ils se lient à glibc 2.35 et à la
-libstdc++ de GCC 12, et prennent GTK 3 du système. Les quelques bibliothèques qui peuvent
-manquer à un bureau standard voyagent à l’intérieur, donc rien d’autre n’est à installer.
-Le son — la lecture des réunions, les ambiances sonores, l’audio des rigs et les carillons
-de notification — passe par la libmpv du système (`libmpv1` sur Ubuntu 22.04, `libmpv2`
-sur les Ubuntu et Debian plus récents, `mpv-libs` sur Fedora) ; sans elle, l’application
-démarre avec ces commandes masquées.
+Les deux s’exécutent sur Ubuntu 22.04 ou une version plus récente (Debian 12, Fedora 36 et versions ultérieures). Le son (lecture des réunions, ambiances sonores, audio des rigs et carillons de notification) nécessite la libmpv du système (`libmpv1` sur Ubuntu 22.04, `libmpv2` sur les Ubuntu et Debian plus récents, `mpv-libs` sur Fedora) ; sans elle, l’application démarre avec ces commandes masquées.
 
 ### Serveur autonome
 
@@ -123,122 +59,54 @@ Chaque version comprend aussi le serveur sans interface livré séparément —
 `cc_server-<version>-windows-arm64.zip` — en plus des images `cc-server`, `cc-webapp` et
 `cc-remote` sur GHCR. Consultez [Exécuter un serveur sans interface](/fr-CA/manuel/guides/executer-serveur-sans-interface/).
 
-L’archive Linux est compilée sur Ubuntu 22.04 et ses bibliothèques natives incluses se
-lient à glibc 2.35 et à la libstdc++ de GCC 12 ; elle exige donc un hôte au moins aussi
-récent (Ubuntu 22.04, Debian 12, Fedora 36 ou une version ultérieure). Sur une
-distribution plus ancienne, exécutez plutôt l’image `cc-server` — un conteneur apporte son
-propre espace utilisateur, donc seul le noyau doit être le vôtre.
+L’archive Linux exige glibc 2.35 ou une version plus récente, comme l’application. Sur une distribution plus ancienne, utilisez plutôt l’image `cc-server`.
 
-## Backend d’agent
+## Premier lancement
 
-Control Center achemine les agents par l’entremise d’**adaptateurs**. Il y en a deux, la
-liste est fixe et ils sont détectés automatiquement — il n’existe aucun moyen d’en
-enregistrer un autre.
+Au premier lancement, le bureau affiche **Bienvenue dans Control Center**. Le bouton des paramètres, dans le coin, permet de changer la langue et le thème.
 
-L’adaptateur **Control Center (built-in)** n’exige aucune CLI externe : la boucle d’agent
-s’exécute à l’intérieur du serveur et communique avec les fournisseurs de modèles par
-HTTP, il est donc toujours disponible. Connectez un fournisseur sous **Paramètres →
-Serveur → Fournisseurs de modèles**. OpenAI, Codex, Cursor et Kimi Code offrent une
-connexion par le navigateur ; Anthropic, OpenRouter, Google Gemini, DeepSeek,
-Mistral, xAI, z.ai et Moonshot prennent une clé API. Codex et Cursor sont des fournisseurs
-de cet exécuteur, et non des CLI distinctes. z.ai est listé deux fois à dessein :
-**z.ai** est la plateforme ouverte à facturation à l’usage, facturée sur le solde de votre
-compte, tandis que **z.ai GLM Coding Plan** est l’abonnement. Il s’agit de la même clé de
-compte, mais z.ai sert le forfait depuis un autre hôte — collez une clé de forfait de
-codage dans la tuile z.ai ordinaire et chaque requête revient avec `429 … "Insufficient balance or no resource package"`, parce que le forfait n’a aucun solde à dépenser. Un abonnement Claude Pro/Max n’est pas une connexion à l’API Anthropic ; accédez plutôt à ce forfait par l’adaptateur Claude Code. Ce que vous _pouvez_ ajouter sur cette page, c’est un **fournisseur personnalisé** — tout point de terminaison compatible avec OpenAI ou Anthropic (Ollama, LM Studio, vLLM, un déploiement privé) sous **Fournisseurs personnalisés → Ajouter un fournisseur**.
-
-L’autre adaptateur encapsule une CLI externe :
-
-- **Claude Code** (`claude`) : `npm install -g @anthropic-ai/claude-code`
-
-La détection sonde le `PATH` de la machine qui exécute `cc_server` — la même machine quand
-le bureau exécute son propre serveur, l’hôte distant autrement. Installez-y la CLI Claude
-Code, et non sur le client. Le bouton **Actualiser** de cette page relance la détection.
-
-Les listes de modèles sont servies en direct par chaque fournisseur connecté ;
-[models.dev](https://models.dev) ne fournit que les métadonnées de prix et de fenêtre de
-contexte. Consultez [Gérer les adaptateurs et les modèles](/fr-CA/manuel/guides/adaptateurs/).
-
-## Authentification GitHub
-
-Un identifiant GitHub est **le vôtre et réside sur le serveur**, indexé par votre
-identifiant d’utilisateur — et non dans le trousseau du système d’exploitation du client.
-Chaque appareil depuis lequel vous vous connectez utilise le même, et aucun autre membre
-ne peut le lire.
-
-Pour GitHub, on ne fait que se connecter : **Paramètres → Vous → Profil → Hébergement de code** propose **Se connecter à GitHub**, et il n’y a aucun jeton à coller. La connexion passe par la GitHub App propre au serveur ([Créer la GitHub App](/fr-CA/manuel/guides/github-app/)) ou par Control Center Connect, selon le choix du propriétaire du serveur, sauf si un administrateur de l’espace de travail a choisi d’autres applications de connexion pour cet espace dans **Paramètres → Espace de travail → Intégrations**. Avec l’app propre au serveur, le navigateur revient de lui-même au serveur ; par Connect, vous tapez le code de 8 caractères qu’affiche le navigateur, ou vous le laissez ouvrir Control Center. Consultez [Configurer l’intégration GitHub](/fr-CA/manuel/guides/integration-github/).
-
-L’intégration initiale demande cette connexion. Par la suite, la même carte sert à
-vous reconnecter ou à vous déconnecter. GitLab et Bitbucket utilisent la même carte, avec un jeton personnel collé ; consultez
-[Connecter un hébergeur de code](/fr-CA/manuel/guides/connecter-hebergeur-de-code/).
-
-## Choisir où s’exécute le serveur
-
-Control Center est un client léger au-dessus d’un processus `cc_server` sans interface qui
-possède la base de données et fait tout le travail ; [Déploiement et clients](/fr-CA/manuel/concepts/deploiement/) explique ce que cette séparation implique pour le bureau, le Web et le téléphone.
-
-Au premier lancement, le bureau affiche **Bienvenue dans Control Center** et propose trois façons de commencer. Le bouton des paramètres dans le coin change la langue et le thème.
-
-- **Exécuter dans cette application** : le bureau lance et supervise un `cc_server` sur
-  cette machine et communique avec lui par la boucle locale. Rien d’autre à configurer.
-  C’est la configuration que suppose le [démarrage express](/fr-CA/manuel/demarrage-express/).
-- **Se connecter à un serveur** : pointez le bureau vers un `cc_server`
-  exécuté ailleurs avec son URL WebSocket, puis connectez-vous par authentification unique
-  si le serveur la propose, ou saisissez un code d’invitation à usage unique, ou encore un
-  identifiant d’appareil et une clé d’appairage sous **Utiliser une clé d’appairage**. Ce
-  serveur possède les données ; ce bureau ne fait que les afficher.
+- **Exécuter dans cette application** : le bureau démarre son propre serveur sur cette machine. Rien d’autre à configurer. C’est la configuration que suppose le [démarrage express](/fr-CA/manuel/demarrage-express/).
+- **Se connecter à un serveur** : connectez-vous à un `cc_server` exécuté ailleurs, avec son URL et un code d’invitation ou une clé d’association. Voir [Se connecter à un serveur distant](/fr-CA/manuel/guides/connecter-serveur-distant/).
 - **Coller un lien d’appairage** : collez un lien d’invitation ou d’appairage. La boîte de
   dialogue indique vers quel serveur mène le lien et ne se connecte que lorsque vous cliquez
   sur **Se connecter**.
 
-Ajoutez ou changez de serveur plus tard sous **Paramètres → Serveur → Connexion et
-état**. Le changement reconnecte sur place — aucun redémarrage. Un navigateur ne peut pas
-exécuter de serveur, donc le client Web est toujours distant ; consultez [Se connecter à
-un serveur distant](/fr-CA/manuel/guides/connecter-serveur-distant/).
+Pendant que le serveur démarre, se connecte ou télécharge ses modèles, un panneau flottant **Activité du serveur** affiche la progression. Une étape en échec conserve là ses **Détails techniques**, avec **Réessayer** lorsqu’elle peut être relancée. Vous pouvez ajouter ou changer de serveur plus tard sous **Paramètres → Serveur → Connexion et état**.
 
-Pour héberger vous-même un serveur, suivez [Exécuter un serveur sans interface](/fr-CA/manuel/guides/executer-serveur-sans-interface/). Il traite de la compilation du binaire, de la création d’une clé d’appairage avant le premier démarrage et des options `--data-dir` / `--port` / `--bind`.
+Le bouton **Aide**, en bas de la barre latérale, ouvre les **Raccourcis clavier**, les **Nouveautés** (les notes de version), **Diagnostics et confidentialité**, **Créer un ticket GitHub** pour signaler un problème, ainsi que la version, qui ouvre **À propos**.
+
+## Mises à jour
+
+Sous macOS et Windows, l’application vérifie les mises à jour peu après son démarrage puis une fois par jour, et n’interrompt jamais un enregistrement de réunion. Pour vérifier maintenant, utilisez **Vérifier les mises à jour** dans **Paramètres → Serveur → Maintenance**, sous **À propos** ; sous Linux, elle ouvre la page des versions, et l’AppImage peut se mettre à jour sur place avec [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). La première fois que vous ouvrez une nouvelle version, **Nouveautés** affiche ses notes de version. Un serveur autonome se met à jour avec `cc_server update` ; un conteneur, en tirant une image plus récente.
+
+## Backend d’agent
+
+Les agents s’exécutent par l’un de deux adaptateurs. **Control Center (built-in)** n’exige rien d’installer : connectez un fournisseur de modèles sous **Paramètres → Serveur → Fournisseurs de modèles**. **Claude Code** encapsule la CLI `claude`, qui doit se trouver dans le `PATH` de la machine qui exécute le serveur (`npm install -g @anthropic-ai/claude-code`). Voir [Gérer les adaptateurs et les modèles](/fr-CA/manuel/guides/adaptateurs/).
+
+## Authentification GitHub
+
+Votre connexion GitHub est conservée sur le serveur, sous votre compte, de sorte que chaque appareil sur lequel vous vous connectez l’utilise. L’écran d’accueil la demande ; ensuite, elle se trouve sous **Paramètres → Vous → Profil**, dans **Hébergement de code**. GitLab et Bitbucket acceptent un jeton personnel sur la même carte. Voir [Configurer l’intégration GitHub](/fr-CA/manuel/guides/integration-github/) et [Connecter un hébergeur de code](/fr-CA/manuel/guides/connecter-hebergeur-de-code/).
 
 ## Vérifier votre configuration
 
-1. **Paramètres → Serveur → Fournisseurs de modèles** liste les deux adaptateurs. “Control Center (built-in)” est indiqué comme trouvé, avec la version `built-in` ; Claude Code est indiqué comme trouvé si sa CLI se trouve dans le `PATH` de l’hôte du serveur. Appuyez sur **Actualiser** s’il est absent.
+1. **Paramètres → Serveur → Fournisseurs de modèles** liste les deux adaptateurs. Claude Code est indiqué comme trouvé si sa CLI se trouve dans le `PATH` de l’hôte du serveur. Appuyez sur **Actualiser** s’il est absent.
 2. **Paramètres → Espace de travail → Dépôts** liste les dépôts de cet espace de travail, et **Ajouter un dépôt** parcourt les dossiers de l’hôte du serveur.
-3. **Paramètres → Espace de travail → Agents** liste les six agents créés au départ par votre premier espace de travail. Chacun doit avoir un **Adaptateur** et un **Modèle** définis avant de pouvoir s’exécuter.
+3. **Paramètres → Espace de travail → Agents** liste les six agents créés par votre premier espace de travail, chacun avec un **Adaptateur** et un **Modèle**.
 4. **Paramètres → Serveur → Maintenance**, sous **Diagnostics et confidentialité**, indique les backends de bac à sable offerts par cet hôte, l’état du modèle d’embedding et la journalisation.
 
 ## Compiler à partir du code source
 
-Les bibliothèques natives sont obligatoires et il n’existe pas de mode dégradé : une
-bibliothèque manquante est un échec de démarrage définitif, et non un chemin plus lent.
-Préparez-les avant tout le reste. Chaque commande Flutter et Dart passe par `fvm`, parce
-que la version du SDK est épinglée par le dépôt.
+Toutes les commandes Flutter et Dart passent par [fvm](https://fvm.app). Les bibliothèques natives sont requises ; un build sans elles ne démarre pas.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
 cd control-center
 scripts/natives/build_natives.sh
 fvm flutter pub get
-fvm flutter pub run build_runner build --delete-conflicting-outputs
+fvm dart run patchwork apply
+fvm dart run build_runner build --delete-conflicting-outputs
 fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-Sous macOS, le stockage sécurisé (connexion à GitHub, Linear et Google) exige que
-l’application soit signée par une équipe Apple — un identifiant Apple gratuit suffit, et
-il s’agit d’une configuration unique décrite sous [signature pour le développement local](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Sans cela, l’application démarre quand même ; seul le stockage sécurisé est indisponible. Windows et Linux n’exigent aucune signature.
-
-Pour compiler le binaire du serveur sans interface, préparez d’abord les bibliothèques
-natives de la même façon, puis :
-
-```bash
-cd apps/cc_server
-fvm dart build cli
-```
-
-Le crochet de compilation copie tout ce qui se trouve déjà dans `build/natives/` dans le
-paquet ; compiler avant de préparer les bibliothèques natives produit donc un paquet sans
-natives et un serveur qui refuse de démarrer.
-
-Pour le client Web, utilisez `scripts/build_web.sh` (`--target remote` pour la PWA du
-téléphone). C’est ce que la CI exécute : un simple `flutter build web` saute l’estampille
-d’identité de compilation, la régénération des Web Workers, le manifeste de déploiement et
-la vérification du budget des ressources.
+Sous macOS, le stockage sécurisé exige que l’application soit signée par une équipe Apple ; un identifiant Apple gratuit suffit, comme décrit sous [signature pour le développement local](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Pour le serveur sans interface, exécutez `scripts/build_server.sh` après avoir préparé les bibliothèques natives. Pour les clients Web, utilisez `scripts/build_web.sh` (`--target remote` pour l’application téléphone).

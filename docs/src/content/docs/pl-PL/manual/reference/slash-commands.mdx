@@ -2,13 +2,13 @@
 title: Polecenia slash
 description: Wszystkie polecenia, które możesz wpisać w kompozytorze — co robią i gdzie działają.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna/polecenia-slash
-sourceHash: 38430a6315b112c92a7806d1c28dff8a0285e363
+sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
 ---
 
 Polecenia wpisywane w kompozytorze przestrzeni. Dzielą się na trzy grupy według tego, gdzie działają, a ta różnica ma znaczenie: polecenie **lokalne** nigdy nie wędruje jako wiadomość, więc nie pojawia się w transkrypcie ani nie dociera do agenta.
 
 | Gdzie działa | Co to oznacza                                                                       |
-| ------------ | ----------------------------------------------------------------------------------- |
+| ------------- | ---------------------------------------------------------------------------------- |
 | **Lokalne**  | Obsługiwane w kliencie (albo w operacji serwera zainicjowanej przez klienta). Polecenie nigdy nie wędruje jako wiadomość, więc żaden agent go nie widzi. |
 | **Boczne**   | Jedno wywołanie modelu po stronie serwera dotyczące rozmowy. Rozmowa się nie zmienia. |
 | **Wysyłka**  | Ustawia tryb lub dyrektywę dla uruchomienia, które rozpoczyna wiadomość.            |
@@ -19,27 +19,21 @@ Polecenia wpisywane w kompozytorze przestrzeni. Dzielą się na trzy grupy wedł
 
 ### `/plan`
 
-**Lokalne → wysyłka.** Uzbraja tryb planu w rozmowie: worktree działające w pełni w trybie tylko do odczytu i powierzchnia narzędzi ograniczona do `read`. Rezultatem agenta jest plan, a nie edycja. Samo `/plan` tylko przełącza tryb i nigdy nie wędruje jako wiadomość; z promptem to reszta wiersza rozpoczyna uruchomienie.
+**Lokalne → wysyłka.** Uzbraja tryb planu w rozmowie: worktree w pełni tylko do odczytu i powierzchnia narzędzi ograniczona do `read`. Samo `/plan` tylko przełącza tryb i nigdy nie wędruje jako wiadomość; z promptem to reszta wiersza rozpoczyna uruchomienie.
 
 ### `/goal [flags] <objective>`
 
 **Wysyłka.** Rozpoczyna trwały cel: agent pracuje nad celem w segmentach, przez restarty, aż serwer zweryfikuje, że jest gotowy, osoba go zamknie albo osiągnie on limit. Zobacz [Realizuj cel](/pl-PL/podrecznik/poradniki/realizuj-cel/).
 
-Wpisanie `/goal` z tekstem otwiera najpierw **wywiad dotyczący celu** — krótkie przejście, które pyta o kryteria sukcesu, które oceniający rozstrzygnie bez własnego osądu, o sprawdzenia, które muszą przejść, o granice zakresu i warunki zatrzymania, a potem proponuje osobnego kontrolera, świeże segmenty i odpowiadanie na własne pytania. Każdy krok oferuje *Pomiń i uruchom jak napisano*: wywiad jest ustawieniem domyślnym, a nie bramką.
+Wpisanie `/goal` z tekstem otwiera najpierw **wywiad dotyczący celu** — krótkie przejście, które pyta o kryteria sukcesu, które oceniający rozstrzygnie bez własnego osądu, o sprawdzenia, które muszą przejść, o granice zakresu i warunki zatrzymania, a potem proponuje osobnego kontrolera, świeże segmenty i odpowiadanie na własne pytania. Każdy krok oferuje **Pomiń i uruchom jak napisano**.
 
-Flagi mogą stać w dowolnym miejscu wiadomości: `--budget <dollars>` (budżet celu, domyślnie 50), `--max <N>` (limit segmentów), `--days <N>` (termin), `--check "<command>"` (do 5), `--checker <agent>`, `--fresh` i `--unattended wait|assume`. Nieznana albo powtórzona flaga jest odrzucana, a szkic zostaje w polu wiadomości. Liczba na początku celu jest częścią celu. Sekcje `## Success criteria`, `## Boundaries`, `## Stop conditions` i `## Checks` stają się kontraktem celu.
+Flagi mogą stać w dowolnym miejscu wiadomości: `--budget <dollars>` (budżet celu, domyślnie 50), `--max <N>` (limit segmentów), `--days <N>` (termin), `--check "<command>"` (do 5), `--checker <agent>`, `--fresh` i `--unattended wait|assume`; [Rozpocznij cel](/pl-PL/podrecznik/poradniki/realizuj-cel/#rozpocznij-cel) opisuje, co robi każda z nich. Nieznana albo powtórzona flaga jest odrzucana, a szkic zostaje w polu wiadomości. Sekcje `## Success criteria`, `## Boundaries`, `## Stop conditions` i `## Checks` stają się kontraktem celu.
 
-`/goal pause`, `/goal resume` i `/goal drop` nie są poleceniami slash. Pauza, wznowienie i zatrzymanie znajdują się na karcie celu w panelu **Ogólne** rozmowy oraz na stronie celu (pasek boczny → **Cele**). Wznawianie i podnoszenie budżetu należą do osoby, która uruchomiła cel.
-
-:::note[Dlaczego w ogóle przerywa]
-Autonomiczny cel to jedyne miejsce, w którym niejasne zlecenie naprawdę dużo kosztuje. Uruchomienie pracuje godzinami nad celem, którego „gotowe” nikt nie zdefiniował, a potem melduje sukces według własnych kryteriów. Pięć pytań kosztuje mniej niż jedno nocne uruchomienie, które skończyło się wtedy, kiedy uznało, że już się skończyło.
-:::
+`/goal pause`, `/goal resume` i `/goal drop` nie są poleceniami slash. Pauza, wznowienie i zatrzymanie znajdują się na karcie celu w panelu **Ogólne** rozmowy oraz na zakładce celu.
 
 ### `/loop [every <interval>] [flags] <prompt>`
 
 **Wysyłka.** Tworzy harmonogram, który budzi agenta z promptem teraz, a potem znowu: co interwał (co najmniej 60 sekund) albo, bez `every`, po opóźnieniu, które agent wybiera za każdym razem (od 1 do 60 minut). `--max <N>` ogranicza uruchomienia, `--days <N>` kończy go (domyślnie 30 dni), `--budget <dollars>` ogranicza jego wydatki. Zobacz [Harmonogramy i wybudzenia](/pl-PL/podrecznik/poradniki/harmonogramy-i-wybudzenia/).
-
-`/loop` nie rozpoczyna już celu, a wiodąca liczba nie jest liczbą uruchomień.
 
 ### `/schedule <when> [flags] <prompt>`
 
@@ -47,15 +41,13 @@ Autonomiczny cel to jedyne miejsce, w którym niejasne zlecenie naprawdę dużo 
 
 ### `/refine`
 
-**Wysyłka.** Prosi o krótką recenzję tylko do odczytu pracy w rozmowie, która może zaproponować usprawnienia pamięci, polityk, notatek agentów lub umiejętności. Propozycje czekają na stronie **Usprawnienia**, aż ktoś je zaakceptuje. Co najwyżej jedna recenzja na rozmowę co 20 minut.
+**Wysyłka.** Prosi o krótką recenzję tylko do odczytu pracy w rozmowie, która może zaproponować usprawnienia pamięci, polityk, notatek agentów lub umiejętności. Propozycje czekają na zakładce **Usprawnienia** w [**Ustawienia → Obszar roboczy → Pamięć**](/pl-PL/podrecznik/poradniki/zarzadzanie-pamiecia/#decyduj-o-usprawnieniach), aż ktoś je zaakceptuje. Co najwyżej jedna recenzja na rozmowę co 20 minut.
 
-`/goal`, `/loop`, `/schedule` i `/refine` działają tylko w wiadomości, którą sam wpisujesz; od agenta, potoku albo wybudzenia ten sam tekst jest zwykłą wiadomością. Polecenie `/goal`, `/loop` lub `/schedule`, którego nie można odczytać, zachowuje twój szkic, a wiersz nad tekstem w kompozytorze mówi, co jest nie tak.
+`/goal`, `/loop`, `/schedule` i `/refine` działają tylko w wiadomości, którą wpisujesz sam, na obu adapterach; od agenta, potoku albo wybudzenia ten sam tekst jest zwykłą wiadomością. Polecenie `/goal`, `/loop` lub `/schedule`, którego nie można odczytać, zachowuje twój szkic, a wiersz nad tekstem w kompozytorze mówi, co jest nie tak.
 
 ### `/vibe [task]`
 
-**Wysyłka.** Zamienia sesję w **dyrektora**: jego własne narzędzia spadają do `read` plus pięciu czasowników workerów, a edycją zajmują się workerzy działający w tle. Zob. [Kieruj workerami w tle](/pl-PL/podrecznik/poradniki/kierowanie-workerami-w-tle/).
-
-Workerzy nie przeżywają trybu — wyjście z niego kończy każdego z nich.
+**Wysyłka. Tylko wbudowany harness.** Zamienia sesję w **dyrektora**: jej własne narzędzia spadają do `read` plus pięciu czasowników workerów, a edycją zajmują się workerzy działający w tle. Zob. [Kieruj workerami w tle](/pl-PL/podrecznik/poradniki/kierowanie-workerami-w-tle/).
 
 ---
 
@@ -63,7 +55,7 @@ Workerzy nie przeżywają trybu — wyjście z niego kończy każdego z nich.
 
 ### `/compact`
 
-**Lokalne → serwer.** Składa starszą historię w zakotwiczone podsumowanie i kontynuuje na skompaktowanym kontekście. Żadnego argumentu widocznego dla modelu: polecenie nigdy nie wędruje jako wiadomość, a przebieg kompakcji nie przyjmuje wskazówki o fokusie.
+**Lokalne → serwer.** Składa starszą historię w zakotwiczone podsumowanie i kontynuuje na skompaktowanym kontekście. Nie przyjmuje argumentu. Gdy agent nadal pracuje, odmawia z komunikatem „Agent nadal pracuje. Skompaktuj, gdy tura się zakończy.”
 
 ### `/shake [target]`
 
@@ -75,8 +67,6 @@ Workerzy nie przeżywają trybu — wyjście z niego kończy każdego z nich.
 | `images`      | Stare zrzuty ekranu, z zachowaniem ich tekstu |
 | `all`         | Oba                               |
 
-To wyjście awaryjne dla sytuacji „mój kontekst jest gruby, ale nie chcę podsumowania”.
-
 ### `/context [agent]`
 
 **Lokalne.** Otwiera eksplorator kontekstu agenta tej rozmowy w osobnej
@@ -84,26 +74,13 @@ karcie: każdy segment i część jego okna kontekstu — prompt systemowy, skil
 pliki kontekstu, schematy narzędzi, historię i obrazy — wraz z tym, ile każda z
 nich kosztuje, i dosłowną treścią, która za nią stoi.
 
-Karta jest powiązana z parą (przestrzeń, agent), więc dwukrotne uruchomienie
-skupia tę samą kartę, zamiast piętrzyć kopie tego samego rozbicia.
-
-W przestrzeni z **więcej niż jednym agentem** samo `/context` otwiera okno,
-które właśnie czyta wskaźnik kontekstu w nagłówku — tego agenta, który pracował
-tu ostatnio, czyli tego, którego wiadomość jest na dole historii — a karta jest
-oznaczona jako `Kontekst · <name>`, żeby było widać, czyja jest. Aby przełączyć, wskaż innego: `/context qa` (`@` jest opcjonalny). Wpisana nazwa
-dopasowuje się dokładnie, nigdy przybliżenie: dwóch agentów trzyma dwa różne okna, więc
-prawie-trafienie, które otworzyłoby inne, byłoby wiarygodnie wyglądającą odpowiedzią na
-pytanie, którego nie zadałeś.
-
-Ten sam eksplorator stoi za wskaźnikiem kontekstu w nagłówku przestrzeni, który
-podąża za tym samym agentem — polecenie i wskaźnik nigdy nie mogą się
-nie zgodzić co do tego, co oznacza tu „kontekst”.
+W przestrzeni z **więcej niż jednym agentem** samo `/context` otwiera okno, które właśnie czyta wskaźnik kontekstu w nagłówku — tego agenta, który pracował tu ostatnio, czyli tego, którego wiadomość jest na dole historii — a karta jest oznaczona jako `Context · <name>`, żeby było widać, czyja jest. Aby przełączyć, wskaż innego: `/context qa` (`@` jest opcjonalny). Wpisana nazwa musi pasować dokładnie.
 
 ---
 
 ## Pytanie o rozmowę
 
-Zużywają jedno wywołanie modelu i **nigdy nie zmieniają rozmowy**. Następna prawdziwa tura agenta widzi dokładnie to, co i tak by zobaczyła — i w tym tkwi cała wartość pytania.
+Te wywołania zużywają jedno wywołanie modelu i **nigdy nie zmieniają rozmowy**.
 
 ### `/handoff [focus]`
 
@@ -112,10 +89,6 @@ Zużywają jedno wywołanie modelu i **nigdy nie zmieniają rozmowy**. Następna
 ### `/btw <question>`
 
 **Boczne.** Odpowiada na pytanie o dotychczasową pracę, nie dopisując pytania ani odpowiedzi do transkryptu.
-
-:::note[Dwa polecenia, jedna implementacja]
-Oba mają ten sam kształt — biorą rozmowę taką, jaka jest, zadają jedno pytanie na jej temat i nie zapisują żadnej ze stron. Zaimplementowane raz, aby nie rozjechały się w dwie różne wizje „dotychczasowego kontekstu”.
-:::
 
 ---
 
@@ -131,7 +104,7 @@ Oba mają ten sam kształt — biorą rozmowę taką, jaka jest, zadają jedno p
 
 ### `/dump`
 
-**Lokalne.** Kopiuje transkrypt do schowka jako markdown, z wywołaniami narzędzi w zwijanych blokach. Rozumowanie jest celowo wykluczone: transkrypt wklejony do zgłoszenia błędu czyta człowiek.
+**Lokalne.** Kopiuje transkrypt do schowka jako markdown, z wywołaniami narzędzi w zwijanych blokach. Rozumowanie jest pomijane.
 
 ---
 
@@ -143,27 +116,30 @@ Oba mają ten sam kształt — biorą rozmowę taką, jaka jest, zadają jedno p
 
 ### `/skill:<name> [args]`
 
-**Wysyłka.** Stosuje zainstalowany skill. Skille żyją pod własnym prefiksem `skill:`, więc nie dzielą przestrzeni nazw z poleceniami wbudowanymi — bez tego skill o nazwie `plan` byłby trwale nieosiągalny.
+**Wysyłka. Tylko wbudowany harness.** Stosuje zainstalowaną umiejętność.
 
 ### `/<your-command> [args]`
 
-**Wysyłka.** Dowolny plik markdown w repozytorium pod `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` lub `.opencode/commands`. Zagnieżdżony `foo/bar.md` jest też osiągalny jako `foo:bar`.
+**Wysyłka. Tylko wbudowany harness.** Dowolny plik markdown w repozytorium pod `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` lub `.opencode/commands`. Zagnieżdżony `foo/bar.md` jest też osiągalny jako `foo:bar`.
 
-Szablony: `$1`, `$@`, `$@[start:length]` i `$ARGUMENTS`. Frontmatter może ustawić `description` (autouzupełnianie w kompozytorze). `allowed-tools` i `model` są odczytywane z pliku, ale wywołanie polecenia użytkownika na razie tylko podstawia argumenty do treści — nie zmieniają modelu ani powierzchni narzędzi uruchomienia.
-
-Do skilli dociera się tylko jako `/skill:<name>`, więc polecenie napisane przez użytkownika nigdy z żadnym nie koliduje.
+Szablony: `$1`, `$@`, `$@[start:length]` i `$ARGUMENTS`; bez symbolu zastępczego argumenty są dołączane na końcu treści. Treść polecenia zastępuje twoją wiadomość; frontmatter, taki jak `allowed-tools` czy `model`, nie zmienia modelu ani powierzchni narzędzi uruchomienia. Polecenia z repozytorium nie pojawiają się w autouzupełnianiu kompozytora.
 
 ---
 
 ## Magiczne słowa kluczowe
 
-To nie polecenia. Samodzielne słowo pisane małymi literami w dowolnym miejscu promptu dołącza ukrytą instrukcję na tę turę.
+Nie są to polecenia. W wbudowanym harnessie samodzielne słowo pisane małymi literami w dowolnym miejscu promptu dołącza ukrytą instrukcję na tę turę.
 
 | Słowo         | Efekt                                                              |
 | ------------- | ------------------------------------------------------------------ |
 | `ultrathink`  | Maksymalny wysiłek rozumowania w tej turze                         |
 | `orchestrate` | Deleguj niezależną pracę równolegle i weryfikuj każdy etap         |
 
-Dopasowanie jest celowo rygorystyczne, jeśli chodzi o granice. `orchestrate,` pasuje; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` i `orchestrate()` już nie, a bloki kodu w ogrodzeniu, fragmenty w linii i sekcje XML są najpierw maskowane. Bez tego wklejenie stosu wywołań zmieniałoby zachowanie agenta.
+`orchestrate,` pasuje; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` i `orchestrate()` nie pasują, a słowa wewnątrz ogrodzonych bloków kodu, kodu w linii i sekcji XML są ignorowane.
 
----
+## Zobacz też
+
+- [Czatuj z agentem](/pl-PL/podrecznik/poradniki/czat-z-agentem/)
+- [Używaj trybu planu](/pl-PL/podrecznik/poradniki/tryb-planu/)
+- [Realizuj cel](/pl-PL/podrecznik/poradniki/realizuj-cel/)
+- [Historia rozmów](/pl-PL/podrecznik/koncepcje/historia-rozmow/)

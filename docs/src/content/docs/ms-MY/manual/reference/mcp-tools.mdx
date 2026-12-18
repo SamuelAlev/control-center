@@ -2,37 +2,17 @@
 title: Alat MCP
 description: Katalog lengkap alat MCP yang didaftarkan oleh cc_server, mengikut keluarga.
 slug: ms-MY/manual-pengguna/rujukan/alat-mcp
-sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
+sourceHash: 4e47911d75eabba382de36fe0347348d7986bf4e
 ---
 
-`cc_server` mengehoskan satu daftar alat MCP (JSON-RPC 2.0), disajikan pada port pelayan utama (lalai `9030`) di `POST /mcp` dan `GET /sse`, versi protokol `2024-11-05`. Setiap klien mencapai daftar yang sama: desktop, binaan web, klien MCP luaran dan masa jalan ejen terbina. Pelayan MCP luaran dijembatani ke dalam daftar yang sama dalam lapisannya sendiri: satu bagi setiap ruang kerja untuk pelayan yang dikonfigurasi oleh adminnya, dan satu untuk pelayan sendiri setiap ahli di dalamnya. Titik akhir ini hanya menyenaraikan, memanggil dan mencarinya untuk larian ejen: pelayan ruang kerja tersebut sendiri, serta pelayan sendiri ahli yang memulakan larian itu. Token MCP dan peranti yang dipasangkan tidak pernah melihatnya (lihat [Pelayan MCP yang digunakan oleh ejen anda](/ms-MY/manual-pengguna/panduan-cara/pelayan-mcp/#pelayan-mcp-yang-digunakan-oleh-ejen-anda)).
+`cc_server` menghoskan satu daftar alat MCP (JSON-RPC 2.0), dihidangkan pada port pelayan utama (lalai `9030`) di `POST /mcp` dan `GET /sse`, versi protokol `2024-11-05`. Setiap klien mencapai daftar yang sama: klien MCP luaran, masa jalan ejen terbina dan larian Claude Code. Pelayan MCP luaran dijembatani ke dalam daftar yang sama dalam lapisannya sendiri: satu bagi setiap ruang kerja untuk pelayan yang dikonfigurasi oleh adminnya, dan satu untuk pelayan sendiri setiap ahli di dalamnya. Titik akhir ini hanya menyenaraikan, memanggil dan mencarinya untuk larian ejen: pelayan ruang kerja tersebut sendiri, serta pelayan sendiri ahli yang memulakan larian itu. Token MCP dan peranti yang dipasangkan tidak pernah melihatnya (lihat [Pelayan MCP yang digunakan oleh ejen anda](/ms-MY/manual-pengguna/panduan-cara/pelayan-mcp/#pelayan-mcp-yang-digunakan-oleh-ejen-anda)).
 
-## Saiz daftar
-
-| Ukuran                                                                   | Kiraan |
-| ------------------------------------------------------------------------ | ------ |
-| Alat yang didaftarkan oleh `cc_server`                                    | 118    |
-| Daripada `packages/cc_mcp`                                                | 116    |
-| Daripada `packages/cc_mcp_client` (penemuan alat)                         | 2      |
-| Didaftarkan dalam daftar asas (`server_mcp_registry.dart`)                | 64     |
-| Didaftarkan selepas boot apabila perkhidmatannya muncul (`cc_server_runtime.dart`) | 54 |
-| Daripada 64 dalam daftar asas, bersyarat pada repositori graf kod         | 5      |
-| Daripada 64 pendaftaran asas, bersyarat kepada pelari mod kod (`repl`) | 1 |
-
-Kelima-limanya alat graf kod didaftarkan hanya apabila hos menghantar repositori graf kod kepada `buildServerMcpRegistry`, dan `repl` hanya apabila ia menghantar pelari mod kod. `cc_server` sentiasa menghantar kedua-duanya (ia tidak bermula tanpa pelari), jadi kesemua 118 didaftarkan dalam binari yang dihantar; pelayan demo awam tidak mendaftarkan `repl`.
-
-Daftar penuh diiklankan dalam `tools/list` tanpa pengawalan penemuan, kecuali larian ejen yang boleh menjalankan skrip (di bawah). Suntingan tiket ialah alat bertaip.
+Pelayan penuh mendaftarkan 184 alat. Lima [alat graf kod](#alat-graf-kod) memerlukan indeks graf kod, dan `repl` memerlukan pelari mod kod; `cc_server` bermula dengan kedua-duanya.
 
 :::note[Klien luaran sentiasa melihat keseluruhan katalog]
-`tools/list` tidak pernah dipangkas, kecuali pelayan MCP sendiri setiap ahli, yang hanya dibawanya untuk larian yang dimulakan pemiliknya, dan [mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/): `repl` disenaraikan hanya kepada larian ejen pada pelayan yang boleh menjalankan skrip, dan larian itu disenaraikan `repl`, alat langsung (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` dan kata kerja modus sendiri, di mana pendaftaran mempunyainya) dan alat yang tidak boleh dipanggil oleh skrip. Ia memanggil selebihnya daripada skrip; panggilan langsung kepada salah satu daripadanya dijawab dengan cara memanggilnya daripada `repl`. Klien MCP mengesahkan nama alat terhadap salinan senarai itu yang dicache sendiri dan menolak apa-apa yang tidak tersenarai tanpa bertanya kepada pelayan, jadi alat yang tersembunyi di situ tidak dapat dicapai dan bukan sekadar senyap.
+`tools/list` tidak pernah dipangkas, dengan dua pengecualian. Pelayan MCP sendiri setiap ahli hanya disenaraikan kepada larian yang dimulakan pemiliknya. Larian ejen pada pelayan yang boleh menjalankan skrip [mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/) disenaraikan sebagai `repl`, [alat langsung](#langsung-khusus-skrip-atau-dimuatkan-pada-penggunaan-pertama) dan alat yang tidak boleh dipanggil oleh skrip; ia memanggil selebihnya daripada skrip, dan panggilan langsung kepada salah satu daripadanya dijawab dengan cara memanggilnya daripada `repl`. Klien MCP menolak sebarang nama yang tiada dalam senarai cache mereka, jadi alat yang tersembunyi di situ tidak akan dapat dicapai.
 
-**Harness terbina** berbeza: ia memuatkan hanya set langsung takrifan bagi setiap permintaan dan mencapai selebihnya daripada skrip atau memuatkannya pada penggunaan pertama, iaitu tingkah laku di sisi harness dan tidak mengubah daftar ini. Lihat [Konteks alat dan caching prompt](/ms-MY/manual-pengguna/konsep/konteks-alat/).
-:::
-
-:::note[Setiap kelas alat didaftarkan]
-Fail sumber di bawah `packages/cc_mcp/lib/src/tools/` ialah alat yang boleh
-dipanggil oleh ejen. `packages/cc_server_core/test/mcp_tool_registration_ratchet_test.dart`
-menggagalkan binaan jika sesuatu kelas alat baharu tidak dibina oleh apa-apa.
+**Harness terbina** menghantar hanya set langsung kecil takrifan bagi setiap permintaan dan mencapai selebihnya daripada skrip atau memuatkannya pada penggunaan pertama. Itu tidak mengubah daftar ini. Lihat [Konteks alat dan caching prompt](/ms-MY/manual-pengguna/konsep/konteks-alat/).
 :::
 
 ## Parameter biasa
@@ -43,26 +23,36 @@ menggagalkan binaan jika sesuatu kelas alat baharu tidak dibina oleh apa-apa.
 
 ## Penemuan alat
 
-Kedua-duanya datang daripada `cc_mcp_client`, bukan `cc_mcp`, dan kedua-duanya merujuk pengawal modus supaya ia melaporkan apa yang boleh dipanggil dalam modus perbualan _semasa_.
+Kedua-duanya merujuk pengawal modus, supaya ia melaporkan apa yang boleh dipanggil dalam modus perbualan _semasa_.
 
-| Alat               | Huraian                                                                                                                     |
+| Alat           | Huraian                                                                                          |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | `search_tool_bm25` | Cari katalog alat mengikut kata kunci; mengembalikan alat yang sepadan, skema argumennya dan sama ada setiap satu boleh dipanggil sekarang |
 | `list_my_tools`    | Senaraikan alat yang boleh dipanggil sekarang dalam perbualan ini, ditapis mengikut modusnya                                |
 
-Alat penemuan ketiga, **`search_tools`**, wujud hanya di dalam harness terbina dan bukan sebahagian daripada daftar MCP ini. Ia menyusun kedudukan permukaan alat larian itu sendiri dan, tidak seperti `search_tool_bm25`, **memuatkan** skema apa yang ditemuinya supaya ejen boleh memanggil padanan pada giliran seterusnya. Ejen pada harness wajar mengutamakannya; klien MCP mempunyai `search_tool_bm25`.
+Alat penemuan ketiga, **`search_tools`**, wujud hanya di dalam harness terbina dan bukan sebahagian daripada daftar MCP ini. Tidak seperti `search_tool_bm25`, ia **memuatkan** skema apa yang ditemuinya supaya ejen boleh memanggil padanan pada giliran seterusnya.
 
 ## Mod kod
 
-| Alat | Huraian |
+| Alat           | Huraian                                                                                          |
 | ------ | ----------- |
 | `repl` | Jalankan skrip JavaScript yang memanggil alat lain larian sebagai `tools.<id>(args)` dan memulangkan hanya apa yang diperlukan. Disenaraikan hanya kepada larian ejen pada pelayan yang boleh menjalankan skrip [mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/). Setiap panggilan bersarang melalui gate yang sama seperti `tools/call`. Menerima `code`, `description`, `timeout_ms?`, `max_output_tokens?`         |
 
-Skrip tidak boleh memanggil `repl`, `search_tool_bm25`, `list_my_tools`, atau mana-mana alat yang memulakan atau menghantar mesej kepada larian ejen lain, menugaskan atau mengulas tiket, menghantar mesej, mencipta, memutuskan atau mengulas kelulusan, mencadang atau menukar polisi, memasang atau menukar kemahiran, mencipta profil masa jalan, menghantar pelan atau keluar daripada mod pelan, melengkapkan matlamat perbualan atau menghantar output larian saluran paip. Alat-alat itu mengisytiharkan `scriptCallable` sebagai false dan sentiasa dipanggil secara langsung; dalam harness terbina, alat di luar set langsung dimuatkan pada penggunaan pertama. `create_ticket` hanya boleh dipanggil daripada skrip tanpa `assignee`.
+### Langsung, khusus skrip atau dimuatkan pada penggunaan pertama
+
+Bagi larian dengan `repl` (harness terbina atau titik akhir MCP), alat langsung dipanggil mengikut nama, alat yang tidak boleh dipanggil oleh skrip dimuatkan pada penggunaan pertama melainkan ia langsung, dan setiap alat lain dipanggil daripada skrip:
+
+| Kumpulan | Alat |
+| ----- | ----- |
+| Langsung: definisi penuh dalam setiap permintaan | `send_message`, `todo_write`, `search_memory` dan `ask_user` daripada daftar ini, serta `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output` dan `task` milik harness itu sendiri. Setiap modus menambah kata kerjanya sendiri: `add_review_node`, `confirm_review_node`, `dismiss_review_node` dan `resolve_review_node` dalam modus semakan, `submit_plan` dan `exit_plan_mode` dalam modus rancang, `propose_orchestration` dalam modus orkestrasi |
+| Tidak boleh dipanggil daripada skrip | `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill` |
+| Dari skrip sahaja | Setiap alat lain, termasuk alat pelayan MCP yang bersambung |
+
+`create_ticket` boleh dipanggil daripada skrip sahaja tanpa `assignee`. Apabila pelayan tidak dapat menjalankan skrip larian, alat yang hanya untuk skrip dimuatkan apabila pertama kali digunakan ([Apabila skrip tidak dapat dijalankan](/ms-MY/manual-pengguna/konsep/mod-kod/#apabila-skrip-tidak-boleh-dijalankan)).
 
 ## Alat ejen
 
-| Alat          | Huraian                                   |
+| Alat           | Huraian                                                                                          |
 | ------------- | ----------------------------------------- |
 | `list_agents` | Senaraikan ejen yang terdaftar dalam sesuatu ruang kerja |
 
@@ -70,7 +60,7 @@ Skrip tidak boleh memanggil `repl`, `search_tool_bm25`, `list_my_tools`, atau ma
 
 Ejen bercakap antara satu sama lain melalui ruang (tahan lama, kelihatan pada senarai). `ask_agent` sama ada menunggu balasan (`mode: wait`, 600 saat secara lalai, 1,800 paling tinggi) atau kembali serta-merta (`mode: background`); dalam kedua-dua keadaan, penanya dibangunkan sekali dengan jawapan apabila ia tidak kembali secara sebaris. `send_to_agent`, `ask_agent`, `consult_agent`, `request_peer_review` dan `delegate_task` melalui pintu pelayan yang sama: kedalaman (3), pengesanan kitaran, sampul bajet, siling autonomi, dan had kadar bagi setiap pasangan ejen. Identiti penghantar sentiasa datang daripada larian yang memanggil. Lihat [Ejen bekerja bersama](/ms-MY/manual-pengguna/panduan-cara/ejen-bekerja-bersama/).
 
-| Alat            | Huraian                                                                                        |
+| Alat           | Huraian                                                                                          |
 | --------------- | ---------------------------------------------------------------------------------------------- |
 | `send_to_agent` | Hantar mesej sehala kepada ejen lain, dialamatkan melalui `to_agent_id` atau `to_agent_name` yang tepat; jawapannya `delivery_status` ialah `woken`, `queued_behind_run` atau `refused` |
 | `ask_agent`     | Tanyakan soalan kepada ejen lain; tunggu balasan atau teruskan dan dibangunkan apabila ia tiba |
@@ -83,7 +73,7 @@ Ejen bercakap antara satu sama lain melalui ruang (tahan lama, kelihatan pada se
 
 Ejen menggunakan ini dan bukannya tidur atau meninjau. Setiap satu bertindak hanya untuk ejen yang memanggil dalam perbualannya sendiri; ejen tidak pernah menjadi argumen. Lihat [Jadual dan panggilan bangun](/ms-MY/manual-pengguna/panduan-cara/jadual-panggilan-bangun/) dan [Kejar matlamat](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/).
 
-| Alat | Huraian |
+| Alat           | Huraian                                                                                          |
 | ------------- | ----------- |
 | `wake_me` | Atur untuk dibangunkan kemudian: pada masa (`in:20m`, `at:<ISO time>`), pada sela (`every:30m`), pada cron (`cron:0 9 * * 1-5`, dengan `tz`), pada kadar sendiri dalam gelung dijadualkan sendiri (`next`, dengan `delay` dari 1 hingga 60 minit), atau apabila sesuatu berlaku (`on:pr_checks`, `on:pr_review`, `on:pr_merged`, `on:environment`, `on:ticket:<id>`, `on:pipeline_run:<id>`). Pilihan `note`, `max_runs`, `expires_in`, `when_busy` (`skip` atau `queue`) dan `deliver` (`run` atau `notify`) |
 | `list_wakes` | Senaraikan apa yang ejen tunggu dalam perbualan ini: jadual, pantauan, panggilan bangun yang menunggu dan soalan yang belum dijawab |
@@ -96,7 +86,7 @@ Ejen menggunakan ini dan bukannya tidur atau meninjau. Setiap satu bertindak han
 
 Setiap pemasangan dan kemas kini melalui get imbasan yang gagal secara tertutup sebelum sebarang kandungan kemahiran sampai ke cakera atau prompt ejen.
 
-| Alat                 | Huraian                                                                   |
+| Alat           | Huraian                                                                                          |
 | -------------------- | ------------------------------------------------------------------------- |
 | `list_skills`        | Senaraikan slug kemahiran yang tersedia dalam sesuatu ruang kerja         |
 | `create_skill`       | Cipta kemahiran baharu daripada kandungan markdown                        |
@@ -108,7 +98,7 @@ Setiap pemasangan dan kemas kini melalui get imbasan yang gagal secara tertutup 
 
 ## Alat pelan, buku panduan dan artifak
 
-| Alat               | Huraian                                                                                                               |
+| Alat           | Huraian                                                                                          |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | `submit_plan`      | Kontrak output modus pelan: keluarkan `PlanDocument` bertaip yang terbuka dalam Plan Studio                           |
 | `create_playbook`  | Simpan pelan sebagai templat bernama dan berversi dengan pemegang tempat `{{param}}` bertaip                          |
@@ -119,43 +109,146 @@ Setiap pemasangan dan kemas kini melalui get imbasan yang gagal secara tertutup 
 | `get_artifact`     | Baca satu artifak                                                                                                      |
 | `complete_goal` | Dakwa matlamat aktif ejen telah dicapai, dengan bukti bagi setiap kriteria; pelayan kemudian menjalankan semakan dan kajian |
 
+## Alat dokumen
+
+[Dokumen ruang kerja](/ms-MY/manual-pengguna/panduan-cara/dokumen/) ialah teks Markdown atau kanvas. Setiap panggilan disemak terhadap perkongsian dokumen itu sendiri, dengan ejen sebagai subjek: ia hanya melihat dan mengubah dokumen yang dikongsi dengannya.
+
+| Alat           | Huraian                                                                                          |
+| ----------------- | ----------- |
+| `list_documents`  | Senaraikan dokumen yang boleh dilihat oleh pemanggil, secara pilihan mengikut pertanyaan carian, jenis atau induk |
+| `read_document`   | Baca metadata, kebenaran dan kandungan dokumen (Markdown, atau sumber kanvas dan PNG apabila ada) |
+| `create_document` | Cipta dokumen teks atau kanvas, secara pilihan disarangkan di bawah induk atau dikongsi secara baca sahaja dengan ruang kerja. Ejen dan orang yang meminta larian menjadi pemilik |
+| `edit_document`   | Sunting dokumen dengan penggantian tepat `old_text`/`new_text` atau kandungan penuh, dan/atau tajuknya. Memerlukan `base_revision_id` daripada `read_document` |
+| `delete_document` | Alihkan dokumen yang dimiliki pemanggil ke Baru Dipadam |
+
 ## Alat ruang kerja
 
-| Alat              | Huraian                                                                  |
+| Alat           | Huraian                                                                                          |
 | ----------------- | ------------------------------------------------------------------------ |
 | `list_workspaces` | Senaraikan semua ruang kerja berserta id dan namanya (global; tiada `workspace_id`) |
 
 ## Alat repo
 
-| Alat         | Huraian                                                                                                                                                   |
+| Alat           | Huraian                                                                                          |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `list_repos` | Senaraikan repo yang terdaftar dalam sesuatu ruang kerja. Pemanggil ejen menerima laluan worktree salin-semasa-tulis terasing perbualannya, tidak pernah checkout asal |
+| `render_media` | Render imej, sehingga empat bingkai video atau animasi, atau sehingga empat halaman PDF daripada fail sebagai imej yang boleh dibaca model |
+
+## Alat permintaan tarik dan timbunan
+
+Ini bertindak ke atas ruang larian itu sendiri dan cawangan yang ditolaknya. Permintaan tarik dibuka dan disunting sebagai orang yang meminta larian.
+
+| Alat           | Huraian                                                                                          |
+| ------------------------- | ----------- |
+| `open_pull_request`       | Buka permintaan tarik daripada cawangan yang ditolak larian, atau cawangan ruangnya, ke dalam cawangan asas (`repo`, `head`, `base`, `title`, `body`, `draft`). Menjawab nombor dan URL |
+| `update_pull_request`     | Tukar tajuk dan/atau penerangan permintaan tarik terbuka milik larian. Penerangan menggantikan keseluruhan penerangan semasa |
+| `comment_on_pull_request` | Komen pada permintaan tarik milik larian, sebagai bot Control Center |
+| `stack_status`            | Senaraikan cawangan bertimbun ruang, dari bawah ke atas, dengan yang semasa ditandai |
+| `stack_cut`               | Mulakan bahagian bertimbun seterusnya: cawangan baharu pada HEAD, atau pada nenek moyang (`at`) supaya cawangan baharu mengekalkan commit di atasnya. Menolak pokok kerja kotor |
+| `stack_checkout`          | Semak keluar cawangan yang sudah ada dalam timbunan ruang. Menolak pokok kerja kotor |
+| `stack_publish`           | Tolak setiap lapisan dan buka permintaan tarik draf bagi setiap lapisan yang belum ada; setiap satu menyasarkan cawangan di bawahnya (`draft: false` membukanya untuk semakan) |
 
 ## Alat pemesejan
 
-| Alat                   | Huraian                                                                    |
-| ---------------------- | -------------------------------------------------------------------------- |
+| Alat           | Huraian                                                                                          |
+| ---------------------- | --------------------------------------------------------------------------- |
 | `list_spaces`        | Senaraikan ruang pemesejan dalam sesuatu ruang kerja                       |
 | `get_messages` | Ambil mesej daripada sesuatu ruang                                         |
-| `send_message` | Hantar mesej ke sesuatu ruang sebagai ejen pengirim yang bernama           |
+| `send_message` | Hantar mesej ke ruang sebagai ejen yang memanggil. Ditolak untuk ruang yang orang yang diwakili larian tidak boleh baca, dan untuk ruang selain ruang larian itu melainkan orang itu boleh menghantar di sana |
 | `get_space_notes`    | Baca dokumen serahan bersama sesuatu ruang                                 |
 | `update_space_notes` | Gantikan dokumen serahan bersama sesuatu ruang                             |
 | `todo_write`           | Gantikan senarai semak tugasan perbualan ini dalam satu panggilan (hantar senarai penuh) |
+| `ask_user`             | Tanya orang itu soalan dalam perbualan larian dan tunggu jawapan (`question`, `context`, `options`, `allow_free_text`, `multi_select`). Perbualan dan ejen datang daripada larian |
 
 ### Folder bar sisi
 
 Folder mengumpulkan ruang dalam bar sisi. Kedua-dua alat bertindak untuk orang yang memulakan larian dan menolak larian yang tidak bertindak untuk seorang individu. Sesuatu perubahan dipaparkan dalam aplikasi orang itu semasa ia dibuat.
 
-| Alat | Penerangan |
-|---|---|
+| Alat           | Huraian                                                                                          |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `list_space_folders` | Senaraikan folder orang itu beserta ruang di dalamnya, ruang tanpa folder, serta isihan, sematan dan susunan milik orang itu sendiri |
 | `organize_space_folders` | Gunakan perubahan folder mengikut urutan (cipta, namakan semula dan tukar gaya, padam, masukkan ruang) dan tetapkan isihan, folder yang disematkan dan susunan milik orang itu sendiri |
 
 `organize_space_folders` berhenti pada operasi pertama yang ditolak dan melaporkan operasi mana yang telah digunakan. Folder yang dicipta olehnya adalah persendirian bagi orang itu. Ia tidak pernah berkongsi folder dan tidak pernah memadam ruang, dan ia menolak pemindahan yang akan menukar siapa yang boleh membaca sesuatu ruang: memasukkan ruang persendirian ke dalam folder, atau mengeluarkan satu ruang daripada folder yang dikongsi, ialah keputusan orang itu dalam aplikasi.
 
+## Alat Control Center
+
+Dengan alat ini ejen mengendalikan Control Center itu sendiri: ruang, perbualan, larian di dalamnya, saluran paip dan jadual. Semuanya mengikut peraturan yang sama:
+
+- **Ejen bertindak sebagai orang yang dibantunya.** Orang itu datang daripada larian, bukan daripada argumen, dan setiap semakan yang dilalui oleh klik orang itu sendiri turut terpakai pada panggilan. Apa yang orang itu tidak boleh lihat dijawab seolah-olah ia tidak wujud.
+- **Larian yang tidak bertindak untuk sesiapa tidak mengubah apa-apa.** Langkah saluran paip yang tidak dimulakan secara manual oleh sesiapa dan larian yang dikejutkan oleh ejen lain ditolak untuk setiap alat di bawah yang mengubah sesuatu. Larian yang dimulakan oleh jadual seseorang bertindak untuk orang itu, bertanya kepada mereka, dan ditolak apabila tiada siapa menjawab dalam masa yang ditetapkan.
+- **Orang ditanya dahulu.** Setiap perubahan menunjukkan kad kelulusan yang teksnya ditulis oleh pelayan daripada apa yang dicarinya (nama ruang, berapa banyak perbualan yang dipadamkan oleh pemadaman), bukan daripada kata-kata ejen. Hanya orang yang diwakili larian, atau pentadbir ruang kerja, boleh menjawabnya. Memadam, dan mengubah apa yang berjalan tanpa pengawasan, sentiasa bertanya; lihat [empat kelas tentang Control Center](/ms-MY/manual-pengguna/konsep/guardrail/#kelas-tentang-control-center-sendiri).
+
+### Ruang dan perbualan
+
+| Alat                     | Diminta sebagai      | Penerangan |
+| ------------------------ | -------------------- | ----------- |
+| `get_space`              | (baca)               | Satu ruang: namanya, ejen dan orang di dalamnya, repositorinya dan perbualannya dengan mod masing-masing |
+| `create_space`           | `controlPlaneWrite`  | Cipta ruang untuk orang itu, tempatkan ejen yang dinamakan dan semak keluar repositori yang dinamakan; `private` menjadikannya milik mereka seorang |
+| `update_space`           | `controlPlaneWrite`  | Namakan semula, arkibkan atau pulihkan ruang, tetapkan repositorinya, tempatkan atau nyahtempatkan ejen. Berhenti pada perubahan ditolak pertama dan melaporkan apa yang telah digunakan |
+| `share_space`            | `controlPlaneWrite`  | Beri orang, ejen atau pasukan peranan pemerhati, penyunting atau pemilik pada ruang, atau tarik balik. Orang itu mesti dibenarkan berkongsi ruang tersebut |
+| `delete_space`           | `controlPlaneDelete` | Padam ruang bersama perbualan, mesej dan pokok kerjanya. Ditolak untuk ruang larian itu sendiri dan untuk ruang yang mempunyai larian sedang berjalan |
+| `create_conversation`    | `controlPlaneWrite`  | Cipta perbualan kosong dengan tajuk dan mod. Tidak memulakan larian |
+| `update_conversation`    | `controlPlaneWrite`  | Namakan semula perbualan, tetapkan modnya, arkibkan atau buka semula. Perbualan tidak pernah dipadamkan |
+
+### Larian
+
+| Alat                     | Diminta sebagai      | Penerangan |
+| ------------------------ | -------------------- | ----------- |
+| `list_runs`              | (baca)               | Larian yang sedang berjalan dalam ruang: ejen, perbualan, masa mula |
+| `stop_run`               | `controlPlaneWrite`  | Hentikan larian ejen lain; ia direkodkan sebagai terganggu |
+| `pause_run`              | `controlPlaneWrite`  | Jeda larian ejen lain pada sempadan giliran seterusnya (ejen terbina dalam sahaja; hasilnya memberitahu bila larian tidak boleh dijeda) |
+| `resume_run`             | `runStart`           | Sambung semula larian yang dijeda, yang akan berbelanja semula |
+| `message_agent_in_space` | `runStart`           | Hantar mesej sebagai ejen yang memanggil dalam perbualan ruang lain dan kejutkan ejen yang ditempatkan di sana. Orang itu mesti boleh menghantar dalam ruang itu |
+
+Tiada satu pun daripada tiga kawalan larian bertindak ke atas larian yang memanggilnya. `message_agent_in_space` melalui pintu delegasi dan had kadar setiap pasangan yang sama seperti [`send_to_agent`](#pemesejan-rakan-sebaya-dan-perwakilan-ejen), dan larian yang dimulakannya tidak bertindak untuk sesiapa, jadi ia tidak boleh menggunakan alat bahagian ini sendiri.
+
+### Saluran paip
+
+| Alat                     | Diminta sebagai      | Penerangan |
+| ------------------------- | -------------------- | ----------- |
+| `list_pipelines`          | (baca)               | Saluran paip dengan ringkasan langkahnya, sama ada setiap satu didayakan, dan pencetusnya dengan keadaan diarmkan |
+| `get_pipeline`            | (baca)               | Takrif penuh satu saluran paip |
+| `validate_pipeline`       | (baca)               | Semak takrif tepat seperti simpanan dan kembalikan ralat serta perubahan langkah berbanding saluran paip tersimpan, tanpa menulis apa-apa |
+| `save_pipeline`           | `automationChange`   | Cipta atau sunting saluran paip. Kad itu menunjukkan perubahan langkah. Saluran paip baharu bermula dalam keadaan dilumpuhkan, dan simpanan tidak pernah menukar sama ada ia didayakan |
+| `enable_pipeline`         | `automationChange`   | Dayakan saluran paip supaya pencetus yang diarmkannya terpicu |
+| `disable_pipeline`        | `controlPlaneWrite`  | Lumpuhkan saluran paip |
+| `delete_pipeline`         | `controlPlaneDelete` | Padam saluran paip bersama pencetusnya. Ditolak semasa salah satu lariannya beratur atau sedang berjalan; larian yang selesai kekal dalam sejarah |
+| `save_pipeline_trigger`   | `automationChange`   | Cipta atau sunting pencetus. Ia sentiasa disimpan dalam keadaan tidak diarmkan, dan URL webhook tidak pernah dikembalikan kepada ejen: orang itu menyalinnya daripada halaman pencetus |
+| `arm_pipeline_trigger`    | `automationChange`   | Armkan pencetus, di bawah peraturan yang sama seperti orang yang mengarmkannya |
+| `disarm_pipeline_trigger` | `controlPlaneWrite`  | Nyahkan arm pencetus |
+| `delete_pipeline_trigger` | `controlPlaneDelete` | Padam pencetus |
+| `list_pipeline_runs`      | (baca)               | Larian terkini dengan statusnya |
+| `get_pipeline_run`        | (baca)               | Satu larian dengan langkahnya dan penghujung output setiap langkah |
+| `start_pipeline`          | `runStart`           | Mulakan larian secara manual, dengan input |
+| `retry_pipeline_run`      | `runStart`           | Cuba semula larian |
+| `cancel_pipeline_run`     | `controlPlaneWrite`  | Batalkan larian |
+| `delete_pipeline_run`     | `controlPlaneDelete` | Padam larian yang selesai |
+
+Setiap peraturan yang dipatuhi oleh simpanan atau arm seseorang berlaku tanpa perubahan: siapa yang boleh mengarmkan pencetus ke atas langkah yang mana, langkah shell untuk pentadbir sahaja, dan saluran paip terbina dalam. Larian yang dimulakan oleh saluran paip tidak pernah menyimpan, mendayakan, mengarmkan, memulakan atau mencuba semula saluran paip yang sama itu, atau yang memulakannya (`self_modifying_automation`). Memadam saluran paip semasa salah satu lariannya beratur atau sedang berjalan ditolak juga untuk orang.
+
+### Jadual
+
+| Alat                     | Diminta sebagai      | Penerangan |
+| ----------------- | -------------------- | ----------- |
+| `list_schedules`  | (baca)               | Jadual ruang kerja yang boleh dilihat oleh orang itu |
+| `save_schedule`   | `automationChange`   | Cipta jadual yang mengejutkan ejen dalam perbualan, sebagai orang itu. Ia membawa setiap had jadual yang dibuat ejen: had larian atau tarikh tamat, 30 hari paling lama, had kos lalai |
+| `pause_schedule`  | `controlPlaneWrite`  | Jeda jadual |
+| `delete_schedule` | `controlPlaneDelete` | Padam jadual |
+
+Ejen tidak boleh menyambung semula jadual, menyuntingnya atau menaikkan hadnya; semua itu kekal dengan orang itu di [halaman jadual](/ms-MY/manual-pengguna/panduan-cara/jadual-panggilan-bangun/). `wake_me` kekal sebagai alat untuk perbualan ejen itu sendiri.
+
+### Menghantar orang ke halaman
+
+| Alat           | Huraian                                                                                          |
+| ------------- | ----------- |
+| `show_in_app` | Selesaikan halaman aplikasi (ruang, perbualan, tiket, larian saluran paip, halaman tetapan) kepada pautan yang diletakkan ejen dalam balasannya. Jika dipanggil tanpa halaman, ia menyenaraikan halaman dan menandakan yang mengandungi apa yang hanya dilakukan oleh orang |
+
+Pautan daripada `show_in_app` dibuka dalam aplikasi apabila diklik. Aplikasi hanya membuka pautan yang sepadan dengan senarai halaman ini; mana-mana laluan dalam aplikasi lain dalam mesej diabaikan. Menyambungkan akaun, ahli dan peranan, peraturan kebenaran, kunci pembekal, pelayan MCP dan sandbox tidak mempunyai alat ejen: ejen memautkan ke halaman itu sebagai gantinya.
+
 ## Alat semakan
 
-| Alat                       | Huraian                                                                                                |
+| Alat           | Huraian                                                                                          |
 | -------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `start_ai_review`          | Mulakan semakan AI untuk sesuatu PR: kira kawasan semakan, sebarkan ejen penyemak pakar ke ruang PR, karang penerangan berpandu dan akhirkan |
 | `add_review_node`          | Tambah penemuan semakan berstruktur (fail, baris, keutamaan P0–P3) pada ruang semakan                   |
@@ -172,7 +265,7 @@ Folder mengumpulkan ruang dalam bar sisi. Kedua-dua alat bertindak untuk orang y
 
 ## Alat memori
 
-| Alat                    | Huraian                                                                                             |
+| Alat           | Huraian                                                                                          |
 | ----------------------- | --------------------------------------------------------------------------------------------------- |
 | `search_memory`         | Cari fakta dan polisi (kata kunci, semantik atau hibrid — hibrid ialah lalai)                        |
 | `propose_fact`          | Simpan fakta markdown pendek dalam sesuatu domain                                                    |
@@ -191,8 +284,8 @@ Folder mengumpulkan ruang dalam bar sisi. Kedua-dua alat bertindak untuk orang y
 
 ## Alat tadbir urus
 
-| Alat                         | Huraian                                                                                              |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Alat           | Huraian                                                                                          |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `create_goal`                | Cipta matlamat organisasi (peringkat syarikat, pasukan, ejen atau tugasan)                            |
 | `list_goals`                 | Senaraikan matlamat berserta peringkat, status dan kemajuan terkumpul                                 |
 | `update_goal_progress`       | Tetapkan kemajuan sesuatu matlamat                                                                    |
@@ -212,9 +305,9 @@ Folder mengumpulkan ruang dalam bar sisi. Kedua-dua alat bertindak untuk orang y
 
 ## Alat graf kod
 
-Didaftarkan hanya apabila hos membekalkan repositori graf kod. Indeks itu merangkumi set tatabahasa yang dibundelkan (Dart, JS/TS, PHP, Python, Rust, Zig, C/C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, Ada); simbol dalam mana-mana bahasa lain tidak hadir.
+Didaftarkan hanya apabila pelayan mempunyai indeks graf kod. Indeks itu merangkumi set tatabahasa yang dibundelkan (Dart, JS/TS, PHP, Python, Rust, Zig, C/C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, Ada); simbol dalam mana-mana bahasa lain tidak hadir.
 
-| Alat           | Huraian                                                                            |
+| Alat           | Huraian                                                                                          |
 | -------------- | ---------------------------------------------------------------------------------- |
 | `search_code`  | Cari simbol yang diindeks mengikut nama, tandatangan dan komen dok (hibrid BM25 + semantik) |
 | `code_symbol`  | Cari simbol mengikut nama tepat; mengembalikan `file:line` dan tandatangan         |
@@ -224,7 +317,7 @@ Didaftarkan hanya apabila hos membekalkan repositori graf kod. Indeks itu merang
 
 ## Alat penetikan
 
-| Alat                      | Huraian                                                                                                                      |
+| Alat           | Huraian                                                                                          |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `create_ticket`           | Cipta tiket pada pembekal yang dikonfigurasikan                                                                               |
 | `get_ticket`              | Ambil satu tiket mengikut id                                                                                                 |
@@ -243,7 +336,7 @@ Didaftarkan hanya apabila hos membekalkan repositori graf kod. Indeks itu merang
 
 ## Alat pasukan dan pipeline
 
-| Alat                   | Huraian                                                                                                                        |
+| Alat           | Huraian                                                                                          |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `record_team_activity` | Rekod entri aktiviti ketua pasukan terhadap sesuatu tiket                                                                      |
 | `preview_trigger`      | Jalankan cubaan kering untuk melihat larian pipeline yang akan dimulakan oleh peristiwa hipotetikal, tanpa melakukan sebarang komit |
@@ -251,14 +344,14 @@ Didaftarkan hanya apabila hos membekalkan repositori graf kod. Indeks itu merang
 
 ## Alat orkestrasi
 
-| Alat                    | Huraian                                                                                                         |
+| Alat           | Huraian                                                                                          |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `propose_orchestration` | Keluarkan rancangan orkestrasi berbilang ejen yang berstruktur untuk satu kelulusan awal; mengesahkan dan mengembalikan sebarang pelanggaran |
 
 ## Alat suapan berita
 
-| Alat                | Huraian                                                          |
-| ------------------- | ---------------------------------------------------------------- |
+| Alat           | Huraian                                                                                          |
+| ------------------- | ------------------------------------------------------------ |
 | `list_feeds`        | Senaraikan suapan RSS/Atom yang terdaftar                        |
 | `list_articles`     | Senaraikan artikel, dengan penapisan pilihan mengikut suapan, belum dibaca atau disimpan |
 | `get_article`       | Ambil satu artikel                                               |
@@ -266,22 +359,28 @@ Didaftarkan hanya apabila hos membekalkan repositori graf kod. Indeks itu merang
 | `set_article_saved` | Simpan atau nyahsimpan artikel                                   |
 | `refresh_feeds`     | Ambil semula setiap suapan yang diaktifkan sekarang              |
 
+## Alat persekitaran
+
+Ini bertindak ke atas persekitaran ruang larian itu; ruang dan ejen datang daripada larian, dan token MCP sahaja tidak boleh memanggilnya. Alat yang menjalankan sesuatu pada hos mengisytiharkan `hostExecution`, yang bertanya secara lalai dan ditolak dalam mod baca sahaja. Lihat [Ejen](/ms-MY/manual-pengguna/rujukan/persekitaran/#ejen) dalam rujukan definisi persekitaran.
+
+| Alat           | Huraian                                                                                          |
+| ------------------------ | ----------- |
+| `environment_status`     | Keadaan persekitaran, komponen, titik akhir dan port |
+| `environment_logs`       | Baris terakhir satu proses atau perkhidmatan, dipagari sebagai data tidak dipercayai |
+| `environment_up`         | Mulakan persekitaran, atau guna semula jika ia sudah hidup; kembali apabila setiap komponen sudah sedia atau satu gagal |
+| `environment_down`       | Hentikan persekitaran |
+| `environment_restart`    | Mulakan semula satu proses atau perkhidmatan |
+| `environment_reset`      | Kembalikan data persekitaran ke garis dasarnya |
+| `environment_destroy`    | Musnahkan persekitaran dan semua yang ada di dalamnya |
+| `environment_exec`       | Jalankan arahan dalam satu perkhidmatan |
+| `environment_run_task`   | Jalankan tugas bernama definisi, seperti `test` atau `lint`, dan tunggu |
+| `environment_launch_app` | Bina dan buka aplikasi desktop ruang itu pada skrin pelayan |
+| `environment_stop_app`   | Tutup aplikasi desktop ruang itu |
+| `app_use`                | Pandu tetingkap aplikasi desktop yang dilancarkan dalam ruang, terus pada hos. Turut mengisytiharkan `fileWriteOutsideWorktree` dan `fileDelete` |
+
 ## Alat persekitaran terasing (stesen)
 
-Kawal mesin pakai buang — penyemak imbas atau desktop Linux terasing, emulator
-Android, atau iOS Simulator — dari dalam sesuatu larian. Didaftarkan selepas
-boot, tanpa syarat: sama ada sesuatu mesin benar-benar boleh boot ialah soalan
-siasatan yang dijawab oleh alat itu pada setiap panggilan. Panggilan berulang
-dalam satu perbualan menggunakan semula satu mesin; tangkapan skrin dikembalikan
-sebagai kandungan imej dengan bajet satu imej bagi setiap hasil, dan kandungan
-halaman/UI yang diekstrak dipagari sebagai data tidak dipercayai. Empat alat
-penggunaan serta `rig_close` mengisytiharkan `enclosureControl` [kelas tindakan](/ms-MY/manual-pengguna/konsep/guardrail/)
-(alat penggunaan itu juga mengisytiharkan `networkEgress` dan `processSpawn`;
-`mobile_use` dan `ios_use` juga mengisytiharkan `packageInstall`), jadi modus
-baca sahaja menolaknya. `rig_list` tidak mengisytiharkan apa-apa — ia hanya
-membaca keadaan ruang kerja. Perbendaharaan kata kata kerja penuh bagi setiap
-permukaan ada dalam
-[rujukan stesen](/ms-MY/manual-pengguna/rujukan/stesen/#kata-kerja-tindakan).
+Pandu mesin pakai buang (penyemak imbas atau desktop Linux terasing, emulator Android, atau iOS Simulator) dari dalam larian. Sama ada mesin boleh boot dijawab bagi setiap panggilan. Panggilan berulang dalam satu perbualan menggunakan semula satu mesin; tangkapan skrin dikembalikan sebagai kandungan imej dengan bajet satu imej bagi setiap hasil, dan kandungan halaman/UI yang diekstrak dipagari sebagai data tidak dipercayai. Empat alat penggunaan serta `rig_close` mengisytiharkan `enclosureControl` [kelas tindakan](/ms-MY/manual-pengguna/konsep/guardrail/) (alat penggunaan itu juga mengisytiharkan `networkEgress` dan `processSpawn`; `mobile_use` dan `ios_use` juga mengisytiharkan `packageInstall`), jadi modus baca sahaja menolaknya. `rig_list` tidak mengisytiharkan apa-apa — ia hanya membaca keadaan ruang kerja. Perbendaharaan kata kerja penuh bagi setiap permukaan ada dalam [rujukan stesen](/ms-MY/manual-pengguna/rujukan/stesen/#kata-kerja-tindakan).
 
 | Alat           | Huraian                                                                                          |
 | -------------- | ------------------------------------------------------------------------------------------------ |
@@ -289,20 +388,24 @@ permukaan ada dalam
 | `browser_use`  | Kawal Chromium, Firefox atau WebKit tanpa kepala (`engine`): navigasi, klik, isi, ekstrak (a11y/DOM/konsol), papan keratan, tangkapan skrin |
 | `mobile_use`   | Kawal Android melalui ADB: periksa/masukkan input, tangkapan skrin, pasang/mula/henti/set semula/nyahpasang apl, pautan mendalam dan perintah peranti berbentuk argv |
 | `ios_use`      | Kawal iOS Simulator melalui WebDriverAgent/CoreSimulator: periksa/masukkan input, tangkapan skrin, pasang/mula/henti/nyahpasang apl, pautan mendalam dan proses simulator berbentuk argv |
-| `rig_list`     | Senaraikan stesen bagi ruang larian ini berserta permukaan, status, saiz paparan dan pengawal   |
+| `rig_list`     | Senaraikan stesen bagi ruang larian ini berserta permukaan, fasa, masa yang tinggal, memori, saiz paparan, pengawal dan port |
+| `rig_open`     | Buka penyemak imbas, desktop Linux atau terminal Linux dalam ruang larian, atau guna semula yang ada di sana |
+| `rig_open_device` | Buka emulator Android atau iOS Simulator (turut mengisytiharkan `hostExecution`) |
+| `rig_park`     | Gantung mesin yang sedang berjalan |
+| `rig_resume`   | Kejutkan mesin yang digantung |
+| `rig_exec`     | Jalankan arahan berbentuk senarai argumen dalam mesin Linux yang dibuka oleh ejen |
+| `rig_files`    | Tolak fail dari direktori kerja larian ke dalam mesin, atau tarik satu fail keluar |
+| `rig_ports`    | Senaraikan, tambah dan alih keluar port yang dimajukan bagi mesin dan tetapkan domain pembangunan |
+| `rig_record`   | Rakam satu siri pendek bingkai skrin |
 | `rig_close`    | Musnahkan sesuatu stesen dan buang keadaan mesin yang dimilikinya                                |
+
+Alat pengurusan diterangkan dalam [rujukan stesen](/ms-MY/manual-pengguna/rujukan/stesen/#alat-pengurusan). Pembukaan oleh ejen tidak pernah menyingkirkan mesin lain: apabila bajet memori penuh, ia ditolak dan diberitahu mesin melahu mana dalam ruangnya yang boleh ditutup.
 
 Hanya larian ejen boleh memanggil alat ini; mana-mana pemanggil lain ditolak. Sesuatu larian hanya mencapai stesen bagi ruang yang diberikan kepadanya: `space_id` datang daripada geran larian, bukan daripada panggilan, dan stesen bagi ruang lain, atau tiada ruang, dijawab sama seperti stesen yang tiada.
 
-`app_use` ialah alat use kelima: ia memandu tetingkap apl desktop yang dilancarkan dalam ruang, terus pada hos dan bukan dalam VM, dan juga mengisytiharkan `fileWriteOutsideWorktree` dan `fileDelete`. Alat ini dan alat `environment_*` diterangkan dalam [Sediakan persekitaran](/ms-MY/manual-pengguna/panduan-cara/persekitaran/).
-
-## Tidak didedahkan melalui MCP
-
-Kalendar dan mesyuarat tiada alat MCP. Ejen tidak boleh membaca kalendar, mesyuarat, transkrip, item tindakan atau keputusan anda. Ringkasan yang menghasilkan item tindakan dan keputusan berjalan sebagai [pipeline `meeting_summary`](/ms-MY/manual-pengguna/konsep/mesyuarat/) terbina, bukan sebagai alat yang boleh dipanggil oleh ejen.
-
 ## Pengawalan alat mengikut modus
 
-Pengawalan dikuatkuasakan dua kali daripada satu jadual (`ModeToolPolicy`): sekali dalam penghantar MCP untuk penyesuai Claude Code dan sekali dalam daftar harness terbina. Panggilan yang disekat mengembalikan sebabnya.
+Setiap mod perbualan mempunyai senarai benar. Satu jadual melayani kedua-dua titik akhir MCP dan harness terbina dalam, dan panggilan yang disekat mengembalikan sebabnya.
 
 | Modus         | Permukaan alat                                                                                                                                                                                                                      |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -315,15 +418,15 @@ Dibenarkan dalam setiap modus tanpa mengira senarai kebenaran:
 
 | Set                  | Alat                                                                                                                                                                                                                                                              |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Memori dan artifak   | `search_memory`, `propose_fact`, `propose_policy`, `supersede_fact`, `supersede_policy`, `record_observation`, `update_my_notes`, `get_my_notes`, `list_memory_domains`, `list_policies`, `publish_artifact`, `revise_artifact`, `list_artifacts`, `get_artifact` |
+| Memori, artifak dan dokumen | `search_memory`, `propose_fact`, `propose_policy`, `supersede_fact`, `supersede_policy`, `record_observation`, `update_my_notes`, `get_my_notes`, `list_memory_domains`, `list_policies`, `publish_artifact`, `revise_artifact`, `list_artifacts`, `get_artifact`, `list_documents`, `read_document`, `create_document`, `edit_document`, `delete_document` |
 | Graf kod             | `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`                                                                                                                                                                                       |
-| Mekanik larian       | `search_tool_bm25`, `list_my_tools`, `todo_write`, `todo_read`                                                                                                                                                                                                    |
+| Mekanik larian | `search_tool_bm25`, `list_my_tools`, `todo_write`, `todo_read`, `ask_user`, `repl`, `wake_me`, `list_wakes`, `cancel_wake` |
 
-Berada dalam senarai kebenaran tidak menjadikan sesuatu alat boleh dipanggil, dan sebaliknya juga begitu: keupayaan menyoal pengendali ialah alat **harness** (`ask_user`), jadi ia tidak pernah muncul sama sekali dalam katalog MCP ini.
+Mod perancangan dan semakan juga membenarkan `environment_status` dan `environment_logs`. `repl` tidak melebarkan apa-apa: setiap panggilan yang dibuat oleh skrip disemak terhadap senarai benar yang sama di bawah namanya sendiri.
 
 ## Alat berpagar kelulusan
 
-Sesuatu alat boleh mengisytiharkan `requiresApproval`. Penghantar kemudian membina `ApprovalPayload` dan menampilkannya melalui `ConfirmationPort` sebelum alat itu berjalan; `cc_server` menyambungkan port itu, jadi get itu hidup.
+Alat boleh mengisytiharkan `requiresApproval`: orang itu ditanya sebelum ia berjalan.
 
 Alat terdaftar yang mengisytiharkannya: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
@@ -331,21 +434,19 @@ Secara berasingan, guardrail tindakan bersatu mengawal mana-mana alat yang mengi
 
 ## Keupayaan yang tiada alat di belakangnya
 
-Bukan setiap keupayaan dalam produk ini boleh dicapai oleh ejen. Yang berikut tiada
-alat sama sekali, jadi nama yang mungkin anda lihat dirujuk di tempat lain
-mengembalikan "unknown tool":
+Yang berikut tidak mempunyai alat, jadi nama yang mungkin anda lihat dirujuk di tempat lain mengembalikan "unknown tool":
 
 | Keupayaan                               | Di mana ia berada sebaliknya                                                                  |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| -------------------------------------- | -------------------------------------------------------------------------------------------- |
 | Mengambil pekerja, memecat atau menyunting ejen | UI ejen. Tiada alat `hire_agent` / `fire_agent` / `update_agent`                       |
-| Mencipta ruang kerja                    | `workspace.create` melalui RPC, pemilik pelayan sahaja, yang menyemai dan mengecop pemilikan   |
+| Mencipta ruang kerja                    | Aplikasi, pemilik pelayan sahaja                                                             |
 | Projek (cipta / senarai / kemas kini / failkan) | UI tiket. Projek ialah permukaan pengendali — lihat [Projek](/ms-MY/manual-pengguna/panduan-cara/projek/) |
-| Menanyakan soalan yang menyekat kepada pengendali | Alat `ask_user` **harness**, bukan MCP. Ia merender borang dalam perbualan dan menyekat sehingga jawapan diterima |
 | Diagnosis bagi setiap ejen              | Tiada apa-apa. Tiada `doctor` — lihat [Diagnosis ejen](/ms-MY/manual-pengguna/panduan-cara/diagnosis-ejen/) |
-| Kalendar dan mesyuarat                  | RPC untuk klien manusia sahaja (lihat di atas)                                                  |
+| Kalendar dan mesyuarat                   | Aplikasi sahaja. Ejen tidak boleh membaca kalendar, mesyuarat, transkrip, item tindakan atau keputusan anda; ringkasan datang daripada [saluran paip `meeting_summary` terbina dalam](/ms-MY/manual-pengguna/konsep/mesyuarat/) |
 
 ## Lihat juga
 
 - [Gunakan Control Center sebagai pelayan MCP](/ms-MY/manual-pengguna/panduan-cara/pelayan-mcp/)
+- [Alat ejen terbina](/ms-MY/manual-pengguna/rujukan/alat-ejen/)
 - [Modus](/ms-MY/manual-pengguna/konsep/modus/)
 - [Guardrail](/ms-MY/manual-pengguna/konsep/guardrail/)

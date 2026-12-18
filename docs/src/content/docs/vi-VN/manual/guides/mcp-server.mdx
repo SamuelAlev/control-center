@@ -1,23 +1,18 @@
 ---
 title: Dùng máy chủ MCP
-description: Trỏ một máy khách MCP bên ngoài vào máy chủ công cụ của Control Center, gửi bearer token của nó và hiểu bề mặt này phơi ra những gì.
+description: Trỏ một máy khách MCP bên ngoài vào máy chủ công cụ của Control Center, gửi bearer token của nó, và cấp cho các agent của bạn công cụ từ máy chủ MCP khác.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/may-chu-mcp
-sourceHash: eb032b11d779e012f558c7244ea52d9eafb04a4b
+sourceHash: 08b563a4103a7cb452769af2cdf0515f7aba1fdd
 ---
 
-Hướng dẫn này chỉ bạn cách kết nối một máy khách MCP bên ngoài — Claude Code, một
-trình soạn thảo, MCP Inspector — với máy chủ công cụ của chính Control Center.
-
-Control Center đăng ký **110** công cụ và phục vụ chúng qua Model Context Protocol
-ở phiên bản giao thức `2024-11-05`. Có những họ công cụ bạn có thể mong đợi nhưng
-lại vắng mặt: không có công cụ họp hay lịch, và không có công cụ dự án.
+Hướng dẫn này chỉ bạn cách kết nối một máy khách MCP bên ngoài (Claude Code, một trình soạn thảo, MCP Inspector) với máy chủ công cụ của chính Control Center, và cách kết nối các máy chủ MCP khác có công cụ mà agent của bạn sử dụng.
 
 ## Tìm điểm cuối
 
 Bề mặt MCP dùng chung trình lắng nghe `cc_server` chính. Không có cổng MCP riêng.
 
 | Điểm cuối | Phương thức | Mục đích                                                 |
-| --------- | ----------- | -------------------------------------------------------- |
+| -------- | -------- | -------------------------------------------------------- |
 | `/mcp`    | `POST`      | Transport Streamable HTTP — đây là thứ mà máy khách nói  |
 | `/mcp`    | `DELETE`    | Kết thúc một phiên                                        |
 | `/sse`    | `GET`       | Luồng thông báo server-sent                               |
@@ -28,30 +23,21 @@ Vậy một bản cài đặt cục bộ mặc định nằm tại `http://127.0
 2. Đọc thẻ **Máy chủ MCP** — thẻ này cho biết đang chạy hay đã dừng và cổng mà nó
    đang lắng nghe
 
-Bề mặt này mặc định bật trên một bản cài đặt mới. Chỉ chủ sở hữu máy chủ thấy token trên
-thẻ, và chỉ họ mới có thể bắt đầu hoặc dừng điểm cuối. **Khởi động khi mở ứng dụng** quyết định
-liệu nó có trở lại sau khi khởi động lại hay không; **Bắt đầu** / **Dừng** là các
-điều khiển theo phiên, không làm thay đổi tùy chọn đó.
+Bề mặt này được bật mặc định. Chỉ chủ máy chủ mới thấy token và có thể khởi động hoặc dừng điểm cuối.
 
-Máy chủ mặc định bind loopback, nên điểm cuối chỉ với tới được từ máy đang chạy
-`cc_server`, trừ khi bạn khởi động nó với `--bind any`.
+Máy chủ mặc định bind loopback, nên điểm cuối chỉ với tới được từ máy đang chạy `cc_server`, trừ khi bạn khởi động nó với `--bind any`. Khi đó, hãy gửi token từ máy khác và địa chỉ máy chủ bằng tên máy công khai của nó.
 
 ## Lấy token
 
-Mọi yêu cầu đều cần token MCP của máy chủ, từ bất kỳ máy nào, kể cả loopback. Máy chủ tạo
-nó lần đầu tiên nó khởi động. Không có cách nào để tắt nó và cũng không có cách nào để xóa nó.
+Mọi yêu cầu đều cần token MCP của máy chủ, từ bất kỳ máy nào, kể cả loopback. Máy chủ tạo token lần đầu tiên nó khởi động, và token này không thể tắt đi.
 
 1. Vào **Cài đặt → Máy chủ → Máy chủ MCP**, tìm hàng **Token xác thực**
 2. Nhấn **Hiện token** rồi sao chép nó
-3. Để thay thế nó, nhấn **Đổi token**. Máy chủ chuyển sang token mới ngay lập tức, và mọi
-   máy khách vẫn dùng token cũ sẽ bị từ chối cho tới khi bạn đưa cho nó token mới
+3. Để thay thế nó, nhấn **Đổi token**. Mọi máy khách vẫn dùng token cũ sẽ bị từ chối cho đến khi bạn đưa cho nó token mới
 
 ## Kết nối một máy khách
 
-Trỏ máy khách của bạn vào điểm cuối Streamable HTTP và gửi token dưới dạng
-`Authorization: Bearer <token>` trong mọi yêu cầu, kể cả `GET /sse`. Không có cách nào khác
-để gửi nó: một token trong URL không được chấp nhận. Hình dạng cấu hình cụ thể là việc của
-máy khách.
+Trỏ máy khách của bạn vào điểm cuối Streamable HTTP và gửi token dưới dạng `Authorization: Bearer <token>` trong mọi yêu cầu, kể cả `GET /sse`. Token trong URL không được chấp nhận.
 
 ```json
 {
@@ -65,42 +51,26 @@ máy khách.
 }
 ```
 
-### Claude Code
-
-Claude Code sẽ không nhận cấu hình này từ tệp `.mcp.json` của dự án — nó chặn các
-máy chủ MCP theo phạm vi dự án sau một lời nhắc phê duyệt mà lệnh `claude -p` phi
-tương tác không bao giờ trả lời. Hãy truyền cấu hình một cách tường minh:
+Với một lượt chạy Claude Code không tương tác, hãy truyền cấu hình một cách tường minh:
 
 ```bash
 claude --mcp-config /path/to/mcp.json --strict-mcp-config
 ```
 
-`--strict-mcp-config` khiến Claude chỉ dùng tệp đó, nên cùng một máy chủ không bị
-phát hiện thêm từ dự án rồi đăng ký hai lần.
+Điểm kiểm tra: yêu cầu máy khách liệt kê các công cụ của nó. Bạn sẽ thấy các công cụ của Control Center cho phiếu, space, bộ nhớ, đồ thị mã và đánh giá.
 
-Điểm kiểm tra: yêu cầu máy khách liệt kê các công cụ của nó. Bạn sẽ thấy các mục
-`mcp__*` bao gồm phiếu, space, bộ nhớ, đồ thị mã và đánh giá.
-
-## Điểm cuối từ chối những gì
-
-Token mở mọi công cụ trên máy chủ, nên điểm cuối cũng từ chối bất cứ thứ gì một trang web
-có thể đã gửi, trước khi nó xem token:
+Điểm cuối từ chối, trước khi xem token, bất kỳ thứ gì mà một trang web có thể đã gửi:
 
 | Yêu cầu                                                                 | Phản hồi |
-| ----------------------------------------------------------------------- | -------- |
+| ----------------------------------------------------------------------- | ------ |
 | Một header `Origin` không phải là trang trên máy này (`http://localhost`, `http://127.0.0.1` hoặc `http://[::1]`, bất kỳ cổng nào) | `403`, "Không chấp nhận yêu cầu cross-origin" |
 | Một header `Host` không phải địa chỉ loopback và cổng của trình lắng nghe này, cũng không phải tên máy chủ công khai của máy chủ | `403`, "Không rõ máy chủ" |
 | Một `POST` mà phần thân không phải `application/json`                   | `415`    |
 | Không có token, hoặc sai token                                          | `401`    |
 
-Để phục vụ MCP ngoài máy chủ nhà, hãy khởi động máy chủ với `--bind any`, rồi gửi token từ
-máy khác và gọi máy chủ bằng tên máy chủ công khai của nó.
-
 ## Giới hạn mọi lời gọi trong một không gian làm việc
 
-Mọi công cụ chạm đến dữ liệu theo phạm vi không gian làm việc đều yêu cầu
-`workspace_id`, và một lời gọi thiếu nó sẽ bị từ chối thay vì được phân giải dựa
-vào một không gian làm việc "hiện tại" nào đó:
+Mọi công cụ chạm đến dữ liệu theo phạm vi không gian làm việc đều yêu cầu `workspace_id`; một lời gọi thiếu nó sẽ bị từ chối:
 
 ```json
 {
@@ -110,46 +80,33 @@ vào một không gian làm việc "hiện tại" nào đó:
 }
 ```
 
-Id chính là id trong URL trình duyệt hoặc ứng dụng của bạn:
-`/workspaces/<workspace_id>/…`. Ngoại lệ duy nhất là những công cụ thực sự trải
-khắp các không gian làm việc, chẳng hạn `list_workspaces` và các công cụ bảng tin
-— bảng tin là theo từng người dùng và một agent không có người dùng riêng, nên
-những công cụ đó thao tác trên bảng tin của chủ máy chủ.
-
-Các công cụ theo phạm vi kho mã còn kiểm tra thêm rằng kho đó được liên kết với
-không gian làm việc ấy.
+Id là id trong URL trình duyệt hoặc ứng dụng của bạn: `/workspaces/<workspace_id>/…`. Các ngoại lệ duy nhất là những công cụ trải khắp các không gian làm việc, chẳng hạn `list_workspaces` và các công cụ bảng tin, chúng thao tác trên bảng tin của chủ máy chủ. Công cụ theo kho mã cũng kiểm tra kho đã được liên kết với không gian làm việc đó.
 
 ## Biết bề mặt sẽ từ chối những gì
 
-- **Chặn theo chế độ.** Một lời gọi được phân giải theo chế độ của space chứa agent
-  đang gọi, ở phía máy chủ. Một agent trong chế độ chỉ đọc không thể với tới công
-  cụ ghi bằng cách bỏ `space_id` — thay vào đó, chế độ được tra từ lượt chạy đang
-  hoạt động của nó.
-- **Rào chắn hành động.** Các công cụ biến đổi khai báo lớp hiệu ứng của mình và đi
-  qua đúng chính sách mà phần còn lại của sản phẩm dùng. Xem
-  [Cấu hình rào chắn](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/).
-- **Xác nhận.** Một số công cụ phá hủy tạo ra một payload xác nhận phải được phê
-  duyệt trước khi lời gọi tiếp tục.
+- **Chặn theo chế độ.** Một lời gọi có nêu một cuộc hội thoại sẽ được kiểm tra theo [chế độ](/vi-VN/so-tay/khai-niem/che-do/) của cuộc hội thoại đó. Agent không thể thoát khỏi chế độ của nó bằng cách bỏ qua cuộc hội thoại: chế độ được tra từ lượt chạy đang hoạt động của nó.
+- **Bảo vệ và xác nhận.** Các công cụ thay đổi dữ liệu đi qua cùng [chính sách hành động](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/) như phần còn lại của sản phẩm, và một số công cụ hỏi người dùng trước khi chạy.
+- **Phê duyệt công cụ.** Chủ máy chủ chọn, dưới **Phê duyệt công cụ** trên cùng trang, những lời gọi công cụ của chính Control Center, qua điểm cuối này hoặc bởi các agent của nó, sẽ chạy mà không hỏi: **Luôn hỏi**, **Tự phê duyệt ghi** hoặc **Tự phê duyệt tất cả**. Các thao tác đọc luôn được phép. Máy chủ MCP bên trong một lượt chạy tuân theo chính sách hành động của lượt chạy đó.
 
-Toàn bộ danh mục được quảng bá trong `tools/list` mà không có chặn khám phá — một
-máy khách MCP bên ngoài từ chối gọi công cụ không nằm trong danh sách đã lưu của
-nó, nên việc ẩn công cụ làm chúng hỏng chứ không phải dọn dẹp chúng.
+`tools/list` liệt kê toàn bộ danh mục công cụ. Xem [Công cụ MCP](/vi-VN/so-tay/tham-chieu/cong-cu-mcp/).
 
 ## Máy chủ MCP mà các agent của bạn sử dụng
 
-Hướng dẫn này nói về điểm cuối riêng của Control Center. Chiều ngược lại là các máy chủ MCP mà Control Center kết nối và giao cho các agent nó chạy. Bạn thiết lập chúng trong **Cài đặt → Máy chủ → Máy chủ MCP**, ở hai cấp: cho toàn bộ không gian làm việc, hoặc cho riêng bạn. Dù theo cách nào, Control Center cũng kết nối tới chính máy chủ đó và chuyển các công cụ của nó cho lượt chạy, nên harness tích hợp và Claude Code nhận được cùng công cụ và cùng các yêu cầu phê duyệt. Lượt chạy Claude Code thấy chúng dưới máy chủ `control-center`, dưới dạng `mcp__control-center__mcp__<server>__<tool>`.
+Chiều ngược lại là các máy chủ MCP mà Control Center kết nối và giao cho các agent nó chạy. Bạn thiết lập chúng trong **Cài đặt → Máy chủ → Máy chủ MCP**, ở hai cấp: cho toàn bộ không gian làm việc, hoặc cho riêng bạn. Dù theo cách nào, Control Center cũng kết nối tới chính máy chủ đó và chuyển các công cụ của nó cho lượt chạy, nên harness tích hợp và Claude Code nhận được cùng công cụ và cùng các yêu cầu phê duyệt. Công cụ xuất hiện dưới dạng `mcp__<name>__<tool>`.
 
 ### Máy chủ của không gian làm việc
 
 Quản trị viên không gian làm việc thêm các máy chủ này trong **Máy chủ MCP của không gian làm việc**. Mọi lượt chạy agent trong không gian làm việc đều nhận công cụ của họ, còn lượt chạy ở các không gian làm việc khác thì không.
 
-1. Chọn **Thêm máy chủ** và đặt một tên ngắn: chữ cái, chữ số, `-` và `_`, tối đa 24 ký tự. Công cụ xuất hiện dưới dạng `mcp__<name>__<tool>`.
-2. Chọn cách kết nối tới máy chủ:
-   - **Lệnh (stdio):** một tệp thực thi và đối số của nó, cùng mọi biến môi trường cần thiết.
-   - **URL (HTTP hoặc SSE):** điểm cuối, cùng mọi tiêu đề cần thiết, chẳng hạn `Authorization: Bearer …`.
+1. Chọn **Thêm máy chủ** và đặt một tên ngắn: chữ cái, chữ số, `-` và
+   `_`, tối đa 24 ký tự.
+2. Chọn **Giao thức**:
+   - **Lệnh:** một tệp thực thi và các đối số của nó, cùng mọi biến môi trường mà nó cần.
+   - **HTTP** hoặc **SSE:** URL, cùng mọi tiêu đề cần thiết, chẳng hạn
+     `Authorization: Bearer …`.
 3. Lưu. Kiểm tra: máy chủ hiển thị **Đã kết nối** kèm số lượng công cụ.
 
-Giá trị biến môi trường và tiêu đề được lưu trong tệp bí mật của máy chủ và không bao giờ hiển thị lại. Muốn đổi giá trị thì thay thế; muốn bỏ thì xóa tên.
+Giá trị biến môi trường và tiêu đề được lưu dưới dạng bí mật và không bao giờ hiển thị lại. Muốn đổi giá trị thì thay thế; muốn bỏ thì xóa tên.
 
 Lệnh chạy trên máy của máy chủ dưới tên người dùng của chính máy chủ, nên nó không khởi động cho tới khi chủ sở hữu máy chủ phê duyệt. Trước đó, trạng thái hiển thị là **Đang chờ phê duyệt**. Máy chủ URL hoạt động ngay, nhưng chỉ truy cập được các địa chỉ công cộng cho tới khi chủ sở hữu máy chủ phê duyệt, và việc phê duyệt này cũng cho phép `localhost` và mạng riêng. Khi chủ sở hữu máy chủ lưu một máy chủ, việc đó được tính là phê duyệt. Nếu người khác thay đổi cách máy chủ khởi chạy hoặc nơi nó kết nối, máy chủ cần được phê duyệt lại. Bật hoặc tắt máy chủ không làm mất phê duyệt.
 
@@ -157,12 +114,11 @@ Lệnh chạy trên máy của máy chủ dưới tên người dùng của chí
 
 Mỗi thành viên thêm máy chủ riêng của mình trong **Máy chủ MCP của bạn**, dùng cùng biểu mẫu. Chúng chỉ thuộc về bạn trong không gian làm việc này: các thành viên khác không thấy chúng, và một máy chủ mà bạn đăng nhập sẽ hoạt động với danh tính của bạn.
 
-- Chỉ các lượt chạy bạn khởi động trong không gian làm việc này mới nhận được công cụ của chúng. Điều này áp dụng cho cả lượt chạy harness tích hợp lẫn lượt chạy Claude Code.
-- Lượt chạy của thành viên khác, tự động hóa không ai khởi động, và lượt chạy của bạn trong các không gian làm việc khác không nhận được công cụ nào trong số đó. Ở đó công cụ không được liệt kê, không thể gọi, và không xuất hiện trong tìm kiếm công cụ.
+- Chỉ các lượt chạy bạn khởi động trong không gian làm việc này mới nhận được công cụ, dù là lượt chạy harness tích hợp hay lượt chạy Claude Code. Lượt chạy của thành viên khác, tự động hóa không ai khởi động, và các lượt chạy của bạn trong không gian làm việc khác đều không nhận được công cụ nào trong số này.
 - Máy chủ riêng của bạn có thể trùng tên với một máy chủ của không gian làm việc. Trong các lượt chạy của bạn, máy chủ riêng là máy chủ được dùng.
 - Máy chủ riêng được truy cập qua URL và chỉ kết nối tới địa chỉ công khai. Chỉ chủ sở hữu máy chủ mới có thể thêm một máy chủ riêng chạy lệnh.
 
-Cả máy chủ riêng lẫn máy chủ của không gian làm việc đều không được cung cấp cho token MCP hay thiết bị đã ghép nối, và tài nguyên cùng prompt của chúng không được chuyển tiếp.
+Cả máy chủ riêng lẫn máy chủ của không gian làm việc đều không được cung cấp cho token MCP hay thiết bị đã ghép nối.
 
 ### Đăng nhập vào một máy chủ
 
@@ -172,7 +128,7 @@ Máy chủ dạng URL yêu cầu đăng nhập sẽ hiển thị **Cần ủy qu
 2. Phê duyệt yêu cầu tại đó. Trình duyệt quay lại Control Center và hiển thị một mã.
 3. Nhập mã vào ứng dụng. Điểm kiểm tra: máy chủ hiển thị **Đã kết nối**.
 
-Phiên đăng nhập được lưu cùng máy chủ mà nó được tạo cho. Đăng nhập vào máy chủ của không gian làm việc cần quản trị viên của không gian làm việc, khi đó mọi lượt chạy trong không gian làm việc sẽ hoạt động với tài khoản đã đăng nhập. Đăng nhập vào máy chủ riêng chỉ ảnh hưởng đến các lượt chạy của bạn. Xóa máy chủ cũng xóa phiên đăng nhập của nó.
+Đăng nhập vào máy chủ của không gian làm việc cần quản trị viên của không gian làm việc, và khi đó mọi lượt chạy trong không gian làm việc sẽ hoạt động với tài khoản đã đăng nhập. Đăng nhập vào máy chủ riêng của bạn chỉ ảnh hưởng đến các lượt chạy của bạn. Xóa máy chủ cũng xóa phiên đăng nhập của nó.
 
 ## Khắc phục sự cố
 
@@ -182,36 +138,13 @@ Phiên đăng nhập được lưu cùng máy chủ mà nó được tạo cho. 
 - Kiểm tra cổng khớp với cổng `cc_server` của bạn
 - Trên Claude Code, kiểm tra bạn đã truyền `--mcp-config` và `--strict-mcp-config`
 
-### 401 Unauthorized
-
-Yêu cầu không mang token, hoặc mang một token cũ. Sao chép token hiện tại từ hàng **Token xác
-thực** và gửi nó dưới dạng `Authorization: Bearer <token>`. Một token trong URL bị bỏ qua.
-
-### 403 từ một máy khách từng hoạt động
-
-Yêu cầu mang một `Origin` từ một trang web, hoặc một `Host` mà máy chủ không trả lời. Hãy gọi
-điểm cuối từ một máy khách thay vì một trang trình duyệt, bằng địa chỉ loopback của máy chủ hoặc
-tên máy chủ công khai của nó.
-
-### 415 Unsupported Media Type
-
-Gửi nội dung `POST /mcp` dưới dạng `application/json`.
-
-### Một lời gọi công cụ thất bại với "Missing or invalid argument: workspace_id"
-
-Thêm `workspace_id`. Không có không gian làm việc ngầm định.
-
-### Một lời gọi công cụ bị từ chối là không rõ
-
-[Công cụ MCP](/vi-VN/so-tay/tham-chieu/cong-cu-mcp/) liệt kê danh mục. Hãy gọi tên
-đúng chính xác như nó xuất hiện ở đó.
-
 ## Hướng dẫn liên quan
 
-- [Công cụ MCP](/vi-VN/so-tay/tham-chieu/cong-cu-mcp/)
 - [Cấu hình rào chắn](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/)
 - [Chạy máy chủ không giao diện](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/)
+- [Công cụ MCP](/vi-VN/so-tay/tham-chieu/cong-cu-mcp/)
 
 ## Khái niệm liên quan
 
 - [Kiến trúc](/vi-VN/so-tay/khai-niem/kien-truc/)
+- [Ngữ cảnh công cụ và bộ nhớ đệm prompt](/vi-VN/so-tay/khai-niem/ngu-canh-cong-cu/)

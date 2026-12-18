@@ -2,7 +2,7 @@
 title: Jambatkan Slack ke ruang kerja anda
 description: Cipta apl Slack, sambungkannya, pautkan akaun anda dan dapatkan ejen yang menjawab dalam utas Slack.
 slug: ms-MY/manual-pengguna/tutorial/jambatan-sembang-pertama
-sourceHash: b931620bd7316840e4a326fd7bc9b0573c99e967
+sourceHash: 1c5b6ab67b3b4f00e7028f0b0494daf034476d46
 ---
 
 ## Apa yang akan anda bina
@@ -12,7 +12,7 @@ Menjelang akhir tutorial ini, anda akan mempunyai:
 - Apl Slack yang dicipta untuk ruang kerja anda, dengan kebenaran dan peristiwa yang betul sudah ditetapkan
 - Sambungan hidup antara Slack dan Control Center
 - Akaun Slack anda sendiri dipautkan kepada pengguna Control Center anda
-- Ejen yang menjawab anda dalam utas Slack dan tiket yang difailkan daripada perintah slash
+- Ejen yang menjawab anda dalam utas Slack dan tiket yang dirangka daripada perintah slash
 
 Prasyarat:
 
@@ -67,23 +67,15 @@ Control Center mengesahkan token bot dengan Slack sebelum ia menyimpan apa-apa, 
 
 ## Langkah 5: Pautkan akaun Slack anda sendiri
 
-Sambungan itu menjadikan bot boleh dihubungi; memautkan menjadikan _anda_ boleh dikenali. Sehingga identiti Slack anda dipautkan, bot itu tidak akan bertindak atas mesej anda — ia tidak pernah mengatribusikan mesej kepada sesiapa yang memasang apl itu.
-
-Memautkan bersifat peribadi, jadi ia terletak pada halaman yang berbeza daripada sambungan seluruh ruang kerja.
+Sambungan itu menjadikan bot boleh dihubungi; memautkan menjadikan _anda_ boleh dikenali. Sehingga identiti Slack anda dipautkan, bot itu tidak akan bertindak atas mesej anda.
 
 1. Pergi ke **Tetapan → Anda → Profil** dan cari kad **Akaun sembang dipautkan**
-2. Klik **Pautkan akaun Slack saya**
-3. Salin perintah yang ditunjukkannya, contohnya `/cc link K7M2QP`
-4. Dalam Slack, hantar perintah itu kepada bot dalam DM
-5. Bot menjawab "Dipautkan — anda ialah …"
+2. Klik **Pautkan akaun Slack saya**. Dialog itu menunjukkan kod enam aksara, contohnya `K7M2QP`
+3. Dalam Slack, hantar kod itu kepada bot dalam mesej langsung: kod itu sahaja
+4. Bot membalas "Diterima. Sahkan akaun Slack ini dalam Control Center untuk menamatkan pautan." dan dialog itu memaparkan nama Slack anda
+5. Klik **Sahkan**. Bot menjawab "Dipautkan — anda ialah … dalam Control Center."
 
-Kod itu sekali guna dan tamat tempoh dalam 15 minit. Jika e-mel Slack anda sepadan dengan pengguna Control Center yang sudah menjadi ahli ruang kerja ini, jambatan itu memautkan anda secara automatik kali pertama anda bercakap dengannya dan anda boleh langkau langkah ini.
-
-Jika anda menyebut bot itu sebelum ini selesai, ia menolak dan menyatakan sebabnya. Ketiga-tiga penolakan itu berbeza, jadi baca yang mana satu anda terima:
-
-- **Penghantar belum dipautkan**: bot memberitahu anda cara memautkannya. Kembali ke langkah ini.
-- **Dipautkan, tetapi bukan ahli ruang kerja ini**: minta pentadbir menjemput anda.
-- **Ahli dengan peranan hanya baca** (viewer atau guest): bot tidak akan memulakan kerja bagi pihak anda.
+Kod itu berfungsi sekali sahaja dan tamat tempoh dalam 15 minit. Jika e-mel Slack anda sepadan dengan pengguna Control Center yang sudah menjadi ahli ruang kerja ini, jambatan itu memautkan anda secara automatik kali pertama anda bercakap dengannya dan anda boleh langkau langkah ini.
 
 ## Langkah 6: Serahkan sesuatu kepada ejen
 
@@ -98,20 +90,20 @@ Jambatan itu:
 2. Membangunkan ejen pintu depan ruang kerja itu (ejen CEO apabila ada, jika tidak ejen pertama)
 3. Menstrim jawapan ejen itu kembali ke dalam utas Slack semasa ia ditulis
 
-Balas dalam utas Slack yang sama untuk teruskan — tidak perlu sebut lagi, kerana utas Slack itu kini dijambatkan. Atau hantar DM kepada bot dan bukan menggunakan saluran; setiap perbualan DM memandu ruang Control Center tersendiri, dengan tajuk dan baris status "is thinking…" semasa ejen bekerja.
+Balas dalam utas Slack yang sama untuk meneruskan — tiada sebutan tambahan diperlukan, kerana utas Slack itu kini telah dijambatkan.
 
-Penstriman memerlukan API penstriman Slack, yang tidak dimiliki oleh setiap pelan. Jika apl anda ditolak aksesnya, jambatan itu berhenti mencuba untuk keseluruhan sambungan itu dan menyiarkan setiap balasan sebagai satu mesej, dan kad **Jambatan sembang** memaparkan "Penstriman langsung dimatikan untuk apl Slack ini — balasan tiba sebagai satu mesej." Segala-galanya yang lain berfungsi sama.
+Jika pelan Slack anda tidak mempunyai balasan penstriman, setiap balasan tiba sebagai satu mesej. Semua yang lain berfungsi sama.
 
-## Langkah 7: Failkan tiket tanpa meninggalkan Slack
+## Langkah 7: Draf tiket tanpa meninggalkan Slack
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Bot menjawab dengan kunci tiket yang difailkannya. Tiket itu ialah tiket Control Center tempatan biasa, dilaporkan oleh anda, sedia untuk diberikan kepada ejen. `/cc help` menyenaraikan segala yang boleh dilakukan oleh perintah itu.
+Bot menjawab bahawa ia telah mendraf tiket itu. Kembali dalam Control Center, pergi ke **Tetapan → Anda → Profil**, cari **Draf tiket daripada sembang** dan klik **Cipta tiket**. Tiket itu ialah tiket Control Center tempatan biasa, dilaporkan oleh anda, sedia untuk diberikan kepada ejen. `/cc help` menyenaraikan segala yang boleh dilakukan oleh perintah itu.
 
 ## Ringkasan
 
-Anda mencipta apl Slack daripada Control Center, menyambungkannya melalui soket keluar, memautkan identiti Slack anda kepada pengguna Control Center anda dan memandu ejen daripada utas Slack. Segala yang berlaku dalam Slack juga wujud dalam Control Center: utas Slack ialah ruang, balasan itu ialah transkrip, tiket itu ialah tiket.
+Anda mencipta apl Slack daripada Control Center, menyambungkannya melalui soket keluar, memautkan identiti Slack anda kepada pengguna Control Center anda, memandu ejen daripada utas Slack dan menukar arahan slash kepada tiket. Segala yang berlaku dalam Slack juga wujud dalam Control Center: utas Slack ialah ruang, balasan itu ialah transkrip, tiket itu ialah tiket.
 
 **Seterusnya:** [Sediakan integrasi Slack](/ms-MY/manual-pengguna/panduan-cara/integrasi-slack/) merangkumi laluan manual, memutar token dan penyelesaian masalah. Untuk model di sebaliknya, baca [Jambatan sembang](/ms-MY/manual-pengguna/konsep/jambatan-sembang/).

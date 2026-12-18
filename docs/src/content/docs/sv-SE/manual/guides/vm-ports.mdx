@@ -2,16 +2,13 @@
 title: Vidarebefordra portar från en terminal
 description: Nå en dev-server som startats i en Terminal (VM) eller ett värdskal – från din maskin, från Webbläsare (VM), från Android, i ditt nätverk eller under en dev-domän med HTTPS.
 slug: sv-SE/handbok/how-to-guider/vm-portar
-sourceHash: e16a504a8231bef7838099ba3ab2650e7342a31c
+sourceHash: 280bebe3e1fb7d4d1fcb42a9b5fea1d27bf92fb6
 ---
 
 En server som du startar i ett samtals terminal publiceras bara för **den
 ytan**. Portpanelen upptäcker lyssnare som den här appen har startat där,
 mappar dem och ger dig en adress för varje plats du kan tänkas nå dem från.
 Två ytor kan båda lyssna på `5173`; deras mappningar blandas aldrig.
-
-Ingenting här öppnar upp maskinen: varje väg skapas av servern, på begäran,
-och dör med terminalen eller stationen.
 
 ## Se vad som lyssnar
 
@@ -25,10 +22,6 @@ Panelen listar varje lyssnande port med processen som äger den, som
 svarar på lokalt till höger (samma nummer närhelst den var ledig på din
 maskin). Varje rad säger också om `localhost` på skrivbordet, Webbläsare (VM)
 och Android kan nå den.
-
-Upptäckten är avgränsad: en Terminal (VM) avfrågas inuti den gästen; ett
-värdskal avfrågas från den sessionens PTY-processträd. Andra ytor, och andra
-processer på din Mac, listas inte.
 
 Nya portar i **den här** terminalen vidarebefordras automatiskt. Stäng av
 **Vidarebefordra portar automatiskt** i samma panel om du bara vill ha dem du
@@ -44,34 +37,11 @@ Om två ytor båda exponerar gästporten `5173` och din maskin redan har
 `127.0.0.1:5173`, behåller den andra ytan gästporten `5173` och får en
 tillfällig lokal port. Kopiera lokal URL använder siffran till höger.
 
-I ett värdskal finns processen redan på din maskin. Att mappa samma lokala
-port har ingen effekt; väljer du en **annan** lokal port binds en
-loopback-proxy till den du valde.
-
-`--host` (eller att binda `0.0.0.0`) gör **inte** att en avskild Webbläsare
-(VM) kan nå en server på Macen. Gästen har sin egen loopback; servern
-planterar en tunnel in i den gästen när fliken Webbläsare finns i **samma
-yta**.
-
 ## Nå den från Webbläsare (VM)
 
-Öppna den avskilda webbläsaren i **samma samtal**. Skriv
-`localhost:<left-hand port>` – numret som processen band till. En ommappning
-(`5173 → 3000`) svarar också på numret till höger i den webbläsaren, så
-Kopiera lokal URL fungerar där också. En agents `browser_use` kan navigera
-till någon av dem. En server i yta A visas aldrig som `localhost:5173` i yta
-B:s webbläsare.
+Öppna den avskilda webbläsaren i **samma samtal**. Skriv `localhost:<left-hand port>` – numret som processen band till. En ommappning (`5173 → 3000`) svarar också på numret till höger i den webbläsaren, så Kopiera lokal URL fungerar där också. En agents `browser_use` kan navigera till någon av dem.
 
-Använd `localhost`, inte en LAN-IP och inte `--host`. Gästen har sin egen
-loopback; tunneln lyssnar där på både IPv4 och IPv6.
-
-Sidor som öppnar många anslutningar på en gång (dussintals resurser, en live
-reload-socket) delar samma tunnel. Webbläsare (VM) multiplexar dem över en
-enda persistent exec, så en skur av hämtningar startar inte en process per
-anslutning och slår inte i tidsgränsen som en vit sida.
-
-Inom en yta vinner en vidarebefordran från Terminal (VM) över ett värdskal på
-samma nummer. Mellan ytor finns ingen prioritet – de är åtskilda mappningar.
+Använd `localhost`, inte en LAN-IP och inte `--host`. Gästen har sin egen loopback, och att binda `0.0.0.0` på värden når den inte.
 
 ## Nå den från Android
 
@@ -85,15 +55,7 @@ fortfarande en LAN-delning.
 
 ## Dela den i ditt nätverk
 
-**⋯ → Dela på det lokala nätverket** publicerar porten på
-`<server-ip>:<random port>` – användbart för att öppna sidan i telefonen,
-eller när servern körs på en annan maskin.
-
-- LAN-porten tilldelas alltid av operativsystemet, aldrig gästens nummer, så
-  exponeringen är en avsiktlig, synlig adress i stället för en som går att
-  gissa.
-- Den förblir privat (endast loopback) tills du slår om den, och
-  **⋯ → Endast lokalt** tar den av nätverket igen.
+**⋯ → Dela på det lokala nätverket** publicerar porten på `<server-ip>:<random port>` – användbart för att öppna sidan i telefonen, eller när servern körs på en annan maskin. Porten på nätverket tilldelas alltid av systemet, aldrig gästens nummer. **⋯ → Endast lokalt** tar bort den från nätverket igen.
 
 ## Ge den ett namn – med HTTPS
 
@@ -108,11 +70,6 @@ OAuth-callbackar).
   webbplats.
 - Domän**namn** är unika på servern; port**nummer** är det inte. Två ytor får
   båda använda `5173`, men de kan inte båda göra anspråk på `myapp.test`.
-- Certifikatet kommer från en lokal certifikatutfärdare som skapas på din
-  server första gången det behövs. Dess nycklar ligger under serverns
-  datakatalog och hamnar aldrig i någon gäst; den avskilda webbläsaren litar
-  på exakt den enda nyckeln, så TLS mot det riktiga internet valideras
-  fortfarande normalt.
 - Domänen löses **bara inuti Webbläsare (VM)**. Din egen webbläsare på värden
   använder `localhost:<port>` i stället.
 - Även vanlig `http://myapp.test` fungerar.
@@ -125,27 +82,16 @@ medan din server startar om – raden visar *lyssnar inte* tills den är tillbak
 – medan automatiska vidarebefordringar försvinner när deras port gör det. I
 ett värdskal kan du också ange en annan lokal port.
 
-Att ändra vidarebefordringar kräver en skrivbehörighet på varje repo som ytan exponerar. Med läsbehörighet ser du fortfarande portarna, och panelen säger "Att ändra dessa portar kräver skrivåtkomst till alla arkiv i den här ytan." i stället för **Lägg till port**. Se [Vem kan titta och vem kan styra](/sv-SE/handbok/how-to-guider/anvand-stationer/#vem-kan-titta-och-vem-kan-styra).
+Att ändra vidarebefordringar kräver en skrivbehörighet på varje repo som ytan exponerar. Med läsbehörighet ser du fortfarande portarna. Se [Vem kan titta och vem kan styra](/sv-SE/handbok/how-to-guider/anvand-stationer/#vem-kan-titta-och-vem-kan-styra).
 
-En terminal som någon öppnat för sig själv behåller sina portar för sig: för alla andra svarar dess portlista och portändringar som om sessionen inte fanns, precis som sessionen själv. Terminaler som delas i en yta följer ytregeln ovan.
+En terminal som någon öppnade för sig själv behåller sina portar för dem. Reserverade portar, gränser och reglerna för dev-domäner finns i [stationsreferensen](/sv-SE/handbok/referens/stationer/#portar-och-dev-domäner).
 
-## Hur det hålls avgränsat
+## Relaterade guider
 
-Portar är nycklade efter arbetsyta och yta. Hypervisorns egen portmappning är
-fast när en maskin startar, så en Terminal (VM) färdas över två smala kanaler
-som servern styr: en i förväg skapad inkommande bana in i gästen som vägrar
-ansluta till någon port som gästen faktiskt inte lyssnar på, och omvända
-tunnlar som servern håller öppna för Webbläsare (VM) och Android. Ett
-värdskal skannar aldrig hela maskinen. Ingen lyssnare skapas någonsin inuti en
-gäst som servern inte själv har satt dit, och allt rivs ned med terminalen
-eller stationen. Designen förklaras i [Stationer och avskilda
-miljöer](/sv-SE/handbok/koncept/stationer/#portar-utan-hål); de exakta
-reserverade portarna och domänreglerna finns i
-[stationsreferensen](/sv-SE/handbok/referens/stationer/#portar-och-dev-domäner).
+- [Ge en agent en maskin att testa på](/sv-SE/handbok/how-to-guider/anvand-stationer/)
+- [Konfigurera miljöer](/sv-SE/handbok/how-to-guider/miljoer/): en stacks egna portar och `*.localhost`-URL:er
 
-## Relaterat
+## Relaterade koncept
 
-- [Ge en agent en maskin att testa på](/sv-SE/handbok/how-to-guider/anvand-stationer/) – att öppna,
-  övervaka och ta över stationer
-- [Stationsreferens](/sv-SE/handbok/referens/stationer/) – reserverade portar, dev-toppdomäner,
-  standardvärden
+- [Stationer och hölje](/sv-SE/handbok/koncept/stationer/#portar-utan-hål)
+- [Referens för stationer](/sv-SE/handbok/referens/stationer/)

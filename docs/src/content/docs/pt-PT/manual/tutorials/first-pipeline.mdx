@@ -1,105 +1,74 @@
 ---
 title: Crie o seu primeiro pipeline
-description: Crie um modelo de pipeline, configure o respetivo passo, permita execuções manuais e inicie uma execução.
+description: Crie um pipeline, atribua-lhe uma sala e um passo de agente, e inicie uma execução.
 slug: pt-PT/manual/tutoriais/primeiro-pipeline
-sourceHash: 242b89933f53d247be8ed31007e625df4a043d73
+sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
 ---
 
 ## O que vai criar
 
 No final deste tutorial, terá:
 
-- Um modelo de pipeline guardado que despacha um agente com um prompt
-- Execuções manuais ativadas nele, para que possa ser iniciado à mão
-- Uma execução concluída, com a entrada e a saída do passo visíveis
+- Um pipeline guardado que abre uma conversa num dos seus repositórios e despacha um agente nela
+- Uma execução concluída, com o trabalho do agente visível passo a passo
 
-Pré-requisitos: [Despache o seu primeiro agente](/pt-PT/manual/tutoriais/primeiro-agente/) concluído, para ter um agente com um adaptador e um modelo.
+Pré-requisitos: [Despache o seu primeiro agente](/pt-PT/manual/tutoriais/primeiro-agente/) concluído, para ter um agente com um adaptador e um modelo, e um repositório ligado ao espaço de trabalho.
 
-Um pipeline é um DAG de passos. Os modelos definem o grafo; as execuções são concretizações dele. Para o modelo conceptual subjacente, leia [Pipelines e automatização](/pt-PT/manual/conceitos/pipelines/); para o vocabulário completo dos passos, [Tipos de passo de pipeline](/pt-PT/manual/referencia/passos-de-pipeline/).
+## Passo 1: Criar um pipeline
 
-## Passo 1: Criar um modelo
+1. Aceda a **Definições → Espaço de trabalho → Pipelines**
+2. Clique em **Novo pipeline**
+3. Prima **Renomear** (o lápis ao lado do título) e dê-lhe o nome `code_quality_check`
 
-1. Aceda a **Definições → Espaço de trabalho → Modelos de pipeline**
-2. Prima **Novo modelo**
+**Ponto de verificação.** A tela tem um acionador **Execução manual**. Já está ativado, por isso o pipeline pode ser iniciado manualmente.
 
-O editor abre num esqueleto pré-preenchido chamado **Novo pipeline** (id `pipeline_N`).
-Clique no título no cabeçalho e renomeie-o — para este tutorial,
-`code_quality_check` é um bom nome. Não existe nenhuma caixa de diálogo de id
-nem nenhum campo de descrição.
+## Passo 2: Abrir uma conversa
 
-O canvas não está vazio. Um novo modelo vem pré-ligado como **Trigger → Step →
-terminal**, em que «Step» é um nó de agente de prompt e o terminal é um
-sentinela invisível que o editor volta a ligar a todos os sumidouros
-alcançáveis.
+Os passos de agente funcionam numa sala que a execução abre primeiro.
 
-Configure o Step que já lá está.
+1. Arraste **Open conversation** da **Biblioteca de nós** para a tela
+2. Arraste da porta de saída, no bordo direito de **Execução manual**, para o novo nó
+3. Selecione **Open conversation** e, em **Repositórios a clonar**, escolha o seu repositório e escreva o ramo predefinido, como `main`, em **Ramo (predefinido)**
 
-## Passo 2: Configurar o passo
+**Ponto de verificação.** Uma linha liga **Execução manual** a **Open conversation**.
 
-1. Clique no nó **Step** no canvas
-2. No painel **Configuração do nó**, à direita, defina:
+## Passo 3: Adicionar o passo do agente
+
+1. Arraste **Custom prompt** para a tela
+2. Arraste da porta de saída de **Open conversation** para ele
+3. Selecione **Custom prompt** e defina:
    - **Agente**: o seu agente do tutorial anterior
-   - **Modelo de prompt**: «Verifica o código no branch atual quanto a problemas de qualidade. Lista o que encontrares.»
-3. Deixe **Gatilhos de** como está — o nó já está ligado para disparar depois do Trigger
+   - **Modelo de prompt**: «Verifica o código deste repositório quanto a problemas de qualidade. Lista o que encontrares.»
 
-## Passo 3: Guardar
+**Ponto de verificação.** O campo **Espaço** do nó indica **Aberto por Open conversation**.
+
+## Passo 4: Guardar
 
 Prima **Guardar** no cabeçalho do editor.
 
-**Ponto de verificação.** A legenda «Alterações não guardadas» desaparece.
-
-## Passo 4: Permitir execuções manuais
-
-1. Clique no mosaico tracejado **Adicionar um gatilho** no canvas (ou arraste
-   **Execução manual** da secção Gatilhos da biblioteca de nós) e escolha
-   **Execução manual**.
-2. Selecione esse nó. No inspetor à direita, ative **Ativado** —
-   «Mostrar na página de execução e iniciar manualmente.»
-
-Isto não é opcional e é fácil de deixar passar. Um modelo novo é criado **sem
-nenhuma linha de disparador**, por isso, enquanto não ativar isto, a página de
-execução não o lista e não há nada para iniciar. O interruptor escreve o
-disparador de imediato; não espera por outra gravação.
-
-O mesmo interruptor está por trás de **Execução manual** no cabeçalho do editor,
-onde fica ao lado das entradas declaradas do modelo.
+**Ponto de verificação.** A legenda **Alterações não guardadas** desaparece.
 
 ## Passo 5: Executar
 
 1. Clique em **Pipelines** na barra lateral
 2. Prima **Executar pipeline** no cabeçalho
 3. Escolha `code_quality_check` na barra lateral esquerda
-4. Prima **Executar pipeline** no formulário — o seu modelo não declara entradas, por isso não há nada para preencher
+4. Prima **Executar pipeline** no formulário — o seu pipeline não declara entradas, por isso não há nada para preencher
 
 **Ponto de verificação.** Uma notificação temporária confirma que a execução arrancou e o Control Center abre o detalhe da execução.
 
-O motor cria o registo da execução, conclui o disparador, agenda o passo, despacha o agente e conclui a execução quando o ramo de entrada do terminal termina.
+## Passo 6: Observar o agente
 
-## Passo 6: Inspecionar o resultado
+Clique no passo **Custom prompt** do grafo para abrir o respetivo painel de detalhe:
 
-Clique no passo da execução para abrir o respetivo painel de detalhe:
+- **Atividade do agente** mostra a execução do agente, com uma transcrição em direto do que lê e escreve
+- **Saída** contém o que foi submetido quando termina
 
-- As marcas temporais **Iniciado** e **Concluído** e a **Duração**
-- **Entrada**: o estado passado para o passo
-- **Saída**: o que o passo produziu — aqui, a resposta do agente
-- **Atividade do agente**, com uma ligação para a conversa que o passo conduziu
-
-**Ponto de verificação.** O passo aparece como concluído e a sua saída contém a revisão do agente.
-
-## Adicionar mais passos
-
-Os nós adicionam-se arrastando uma entrada da biblioteca de nós à esquerda para
-o canvas, ou premindo **Adicionar passo** (`+`) logo a seguir a um nó. Arraste
-da porta de saída de um nó para outro nó para os ligar, ou selecione o novo nó e
-marque o respetivo passo a montante em **Gatilhos de**.
-
-O nó terminal não é desenhado e não pode ser selecionado. O editor volta a
-ligá-lo a todos os sumidouros alcançáveis, pelo que um nó que adicione depois do
-Step pré-preenchido continua a ser executado.
+**Ponto de verificação.** Todos os passos aparecem como concluídos e a saída do passo contém a revisão do agente.
 
 ## Resumo
 
-Criou um modelo, configurou o nó de agente de prompt com que ele foi pré-preenchido, guardou-o, tornou-o executável à mão, iniciou uma execução e leu a entrada e a saída do passo.
+Criou um pipeline, atribuiu-lhe uma sala no seu repositório, adicionou um passo de agente, guardou-o, iniciou uma execução e observou o agente a trabalhar.
 
 Os pipelines tornam-se muito maiores do que isto — routers condicionais, ramos paralelos, nós de junção, fan-out de tipo for each, portões humanos —, mas a forma nunca muda: passos num DAG, a passar estado.
 

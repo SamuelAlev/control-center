@@ -2,12 +2,10 @@
 title: Teruskan port dari terminal
 description: Jangkau server dev yang dijalankan di Terminal (VM) atau shell host — dari mesin Anda, dari Browser (VM), dari Android, di jaringan Anda, atau di bawah domain dev dengan HTTPS.
 slug: id-ID/panduan-pengguna/panduan-praktis/port-vm
-sourceHash: e16a504a8231bef7838099ba3ab2650e7342a31c
+sourceHash: 280bebe3e1fb7d4d1fcb42a9b5fea1d27bf92fb6
 ---
 
 Server yang Anda jalankan di terminal sebuah percakapan hanya dipublikasikan untuk **space itu**. Panel port mendeteksi pendengar yang dijalankan aplikasi ini di sana, memetakannya, dan memberi Anda alamat untuk setiap tempat yang mungkin Anda gunakan untuk menjangkaunya. Dua space dapat sama-sama mendengarkan di `5173`; peta keduanya tidak pernah tercampur.
-
-Tidak ada apa pun di sini yang membuka mesinnya: setiap jalur dibuat oleh server, atas permintaan, dan mati bersama terminal atau rig.
 
 ## Lihat apa yang sedang mendengarkan
 
@@ -21,10 +19,6 @@ dalam bentuk `3000 → 3000`: port yang diikat proses di sebelah kiri, port yang
 dijawabnya secara lokal di sebelah kanan (nomor yang sama bila port itu bebas di
 mesin Anda). Setiap baris juga menyatakan apakah `localhost` desktop, Browser (VM),
 dan Android dapat menjangkaunya.
-
-Penemuan dibatasi: Terminal (VM) di-polling di dalam sistem tamu itu; shell host
-di-polling dari pohon proses PTY sesi tersebut. Space lain, dan proses lain di
-Mac Anda, tidak dicantumkan.
 
 Port baru di terminal **ini** diteruskan secara otomatis. Matikan
 **Teruskan port otomatis** di panel yang sama jika Anda hanya ingin port yang
@@ -40,33 +34,11 @@ Jika dua space sama-sama mengekspos `5173` milik sistem tamu dan mesin Anda suda
 memakai `127.0.0.1:5173`, space kedua tetap memakai `5173` sistem tamu dan
 mendapat port lokal efemeral. Salin URL memakai nomor di sebelah kanan.
 
-Pada shell host, prosesnya sudah ada di mesin Anda. Memetakan port lokal yang
-sama tidak melakukan apa pun; memilih port lokal yang **berbeda** akan mengikat
-proxy loopback ke port yang Anda pilih.
-
-`--host` (atau mengikat `0.0.0.0`) **tidak** membuat Browser (VM) terkurung
-dapat menjangkau server di Mac. Sistem tamu punya loopback sendiri; server
-menanam tunnel ke sistem tamu itu saat tab Browser berada di **space yang sama**.
-
 ## Jangkau dari Browser (VM)
 
-Buka browser terkurung di **percakapan yang sama**. Ketik
-`localhost:<left-hand port>` — nomor yang diikat proses. Pemetaan ulang
-(`5173 → 3000`) juga menjawab di nomor sebelah kanan di browser itu, sehingga
-Salin URL berfungsi di sana juga. `browser_use` milik agen dapat menavigasi ke
-salah satunya. Server di Space A tidak pernah muncul sebagai `localhost:5173`
-di browser Space B.
+Buka browser terkurung di **percakapan yang sama**. Ketik `localhost:<left-hand port>` — nomor yang diikat proses. Pemetaan ulang (`5173 → 3000`) juga menjawab di nomor sebelah kanan di browser itu, sehingga Salin URL berfungsi di sana juga. `browser_use` milik agen dapat menavigasi ke salah satunya.
 
-Gunakan `localhost`, bukan IP LAN dan bukan `--host`. Sistem tamu punya
-loopback sendiri; tunnel mendengarkan di sana pada IPv4 maupun IPv6.
-
-Halaman yang membuka banyak koneksi sekaligus (puluhan aset, soket live
-reload) berbagi tunnel yang sama itu. Browser (VM) memultipleksnya ke satu
-exec persisten, sehingga semburan permintaan tidak menjadi satu spawn proses
-per koneksi dan tidak habis waktu sebagai halaman putih.
-
-Di dalam satu space, penerusan Terminal (VM) menang atas shell host pada nomor
-yang sama. Di antara space tidak ada prioritas — keduanya peta yang terpisah.
+Gunakan `localhost`, bukan IP LAN dan bukan `--host`. Sistem tamu punya loopback sendiri, dan pengikatan `0.0.0.0` di host tidak menjangkaunya.
 
 ## Jangkau dari Android
 
@@ -80,15 +52,7 @@ tetap memerlukan berbagi LAN.
 
 ## Bagikan di jaringan Anda
 
-**⋯ → Bagikan di jaringan lokal** mempublikasikan port di
-`<server-ip>:<random port>` — berguna untuk membuka halaman itu di ponsel Anda,
-atau saat server berjalan di mesin lain.
-
-- Port LAN selalu ditetapkan oleh OS, bukan nomor sistem tamu, sehingga
-  paparannya adalah alamat yang disengaja dan terlihat, bukan alamat yang bisa
-  ditebak.
-- Port itu tetap privat (hanya loopback) sampai Anda mengaktifkannya, dan
-  **⋯ → Hanya lokal** menariknya kembali dari jaringan.
+**⋯ → Bagikan di jaringan lokal** mempublikasikan port di `<server-ip>:<random port>` — berguna untuk membuka halaman itu di ponsel Anda, atau saat server berjalan di mesin lain. Port LAN selalu ditetapkan oleh sistem, bukan nomor tamu. **⋯ → Hanya lokal** menariknya kembali dari jaringan.
 
 ## Beri nama — dengan HTTPS
 
@@ -103,11 +67,6 @@ pada origin bernama atau konteks aman (cookie, service worker, callback OAuth).
 - **Nama** domain unik di server; **nomor** port tidak. Dua space boleh
   sama-sama memakai `5173`, tetapi keduanya tidak dapat sama-sama mengklaim
   `myapp.test`.
-- Sertifikatnya berasal dari otoritas lokal yang dicetak di server Anda saat
-  pertama kali dibutuhkan. Kuncinya berada di bawah direktori data server dan
-  tidak pernah masuk ke sistem tamu mana pun; browser terkurung hanya
-  memercayai kunci yang satu itu, sehingga TLS ke internet nyata tetap
-  tervalidasi seperti biasa.
 - Domain itu hanya di-resolve **di dalam Browser (VM)**. Browser Anda sendiri
   di host justru memakai `localhost:<port>`.
 - `http://myapp.test` biasa juga berfungsi.
@@ -121,30 +80,16 @@ mendengarkan* sampai server kembali — sedangkan penerusan otomatis menghilang
 ketika portnya hilang. Pada shell host Anda juga dapat menetapkan port lokal
 yang berbeda.
 
-Mengubah penerusan memerlukan izin tulis di setiap repositori yang diekspos
-space. Dengan akses baca, Anda tetap dapat melihat port-portnya, dan panel
-menampilkan "Mengubah port ini memerlukan akses tulis ke setiap repositori di ruang ini." sebagai pengganti **Tambah port**. Lihat
-[Siapa yang bisa menonton dan siapa yang bisa mengendalikan](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/#siapa-yang-dapat-menonton-dan-siapa-yang-dapat-mengemudikan).
+Mengubah penerusan memerlukan izin tulis di setiap repositori yang diekspos space. Dengan akses baca, Anda tetap dapat melihat port-portnya. Lihat [Siapa yang bisa menonton dan siapa yang bisa mengendalikan](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/#siapa-yang-dapat-menonton-dan-siapa-yang-dapat-mengemudikan).
 
-Terminal yang dibuka seseorang untuk dirinya sendiri tetap hanya miliknya: bagi orang lain, daftar port dan perubahan port pada terminal itu dijawab seolah sesinya tidak ada, sama seperti sesinya sendiri. Terminal yang dibagikan dalam space mengikuti aturan space di atas.
+Terminal yang dibuka seseorang untuk dirinya sendiri tetap hanya memakai port-nya untuk orang itu. Port yang dicadangkan, batas, dan aturan domain dev ada di [referensi rig](/id-ID/panduan-pengguna/referensi/rigs/#port-dan-domain-dev).
 
-## Bagaimana semuanya tetap terkurung
+## Panduan terkait
 
-Port dikunci berdasarkan ruang kerja dan space. Peta port milik hypervisor
-ditetapkan saat mesin boot, sehingga Terminal (VM) menumpang dua kanal sempit
-yang dikendalikan server: satu jalur masuk yang sudah dibuat sebelumnya ke
-sistem tamu yang menolak terhubung ke port yang tidak benar-benar didengarkan
-sistem tamu, dan tunnel balik yang dijaga server tetap terbuka untuk Browser
-(VM) dan Android. Shell host tidak pernah memindai seluruh mesin. Tidak ada
-pendengar yang pernah dibuat di dalam sistem tamu yang tidak diletakkan server
-di sana, dan semuanya dibongkar bersama terminal atau rig. Desainnya dijelaskan
-di [Rigs dan lingkungan terisolasi](/id-ID/panduan-pengguna/konsep/rigs/#port-tanpa-lubang);
-port yang dicadangkan dan aturan domain yang tepat ada di
-[referensi rigs](/id-ID/panduan-pengguna/referensi/rigs/#port-dan-domain-dev).
+- [Berikan agen mesin untuk menguji](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/)
+- [Siapkan environment](/id-ID/panduan-pengguna/panduan-praktis/lingkungan/): port milik sebuah stack sendiri dan URL `*.localhost`
 
-## Terkait
+## Konsep terkait
 
-- [Berikan agen mesin untuk menguji](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/) — membuka,
-  mengamati, dan mengambil alih rig
-- [Referensi rigs](/id-ID/panduan-pengguna/referensi/rigs/) — port yang dicadangkan,
-  TLD dev, nilai default
+- [Rig dan enklosur](/id-ID/panduan-pengguna/konsep/rigs/#port-tanpa-lubang)
+- [Referensi rig](/id-ID/panduan-pengguna/referensi/rigs/)

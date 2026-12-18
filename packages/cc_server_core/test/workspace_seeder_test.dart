@@ -11,13 +11,13 @@ import 'helpers/native_staging.dart';
 import 'helpers/test_database.dart';
 
 /// Proves the server-side workspace bootstrap: [WorkspaceSeeder] seeds the CEO +
-/// specialist agents AND the built-in pipeline templates/triggers for a new
+/// specialist agents AND the built-in pipelines/triggers for a new
 /// workspace. This is what `runCcServer` runs on `WorkspaceCreated` so a thin
 /// client's freshly created workspace comes up with pipelines (the old in-process
 /// desktop seeder no longer runs on a thin client).
 void main() {
   test(
-    'WorkspaceSeeder seeds CEO + specialists + built-in pipeline templates',
+    'WorkspaceSeeder seeds CEO + specialists + built-in pipelines',
     () async {
       final tmp = Directory.systemTemp.createTempSync('cc_seeder');
       // The boot preflight refuses to start without the native libraries;
@@ -39,7 +39,7 @@ void main() {
       await dbs.create(workspaceId);
 
       final agentRepo = DaoAgentRepository(dbs);
-      final templateRepo = PipelineTemplateRepositoryImpl(dbs);
+      final pipelineRepo = PipelineRepositoryImpl(dbs);
       final triggerRepo = PipelineTriggerRepositoryImpl(
         dbs,
         global.workspaceRouteDao,
@@ -49,7 +49,7 @@ void main() {
       final seeder = WorkspaceSeeder(
         agentRepository: agentRepo,
         filesystem: WorkspaceFilesystemService(CcPaths(tmp.path)),
-        templateRepository: templateRepo,
+        pipelineRepository: pipelineRepo,
         triggerRepository: triggerRepo,
       );
 
@@ -68,29 +68,30 @@ void main() {
         ]),
       );
 
-      // Built-in pipeline templates are seeded — the agentless index_code AND
+      // Built-in pipelines are seeded — the agentless index_code AND
       // the agent-bearing ones (specialists exist, so they aren't skipped).
-      final templates = await templateRepo.forWorkspace(workspaceId);
+      final pipelines = await pipelineRepo.forWorkspace(workspaceId);
       expect(
-        templates.any((t) => t.templateId == 'index_code'),
+        pipelines.any((t) => t.pipelineId == 'index_code'),
         isTrue,
-        reason: 'the agentless index_code template must always seed',
+        reason: 'the agentless index_code pipeline must always seed',
       );
       expect(
-        templates.length,
+        pipelines.length,
         greaterThan(1),
-        reason: 'agent-bearing templates seed once specialists exist',
+        reason: 'agent-bearing pipelines seed once specialists exist',
       );
 
       // Idempotent: a second seed (e.g. an event re-fire) does not duplicate.
       await seeder.seed(workspaceId);
       final agentsAfter = await agentRepo.watchByWorkspace(workspaceId).first;
       expect(agentsAfter.length, agents.length);
-      final templatesAfter = await templateRepo.forWorkspace(workspaceId);
-      expect(templatesAfter.length, templates.length);
+      final pipelinesAfter = await pipelineRepo.forWorkspace(workspaceId);
+      expect(pipelinesAfter.length, pipelines.length);
     },
   );
-  test('a deleted built-in trigger stays deleted across reseeds', () async {
+  test('a built-in trigger deleted when that was possible comes back, '
+      'switched off', () async {
     final tmp = Directory.systemTemp.createTempSync('cc_seeder_tomb');
     await stageServerNatives(tmp.path);
     addTearDown(() => deleteDirBestEffort(tmp));
@@ -108,7 +109,7 @@ void main() {
     );
     await dbs.create(workspaceId);
 
-    final templateRepo = PipelineTemplateRepositoryImpl(dbs);
+    final pipelineRepo = PipelineRepositoryImpl(dbs);
     final triggerRepo = PipelineTriggerRepositoryImpl(
       dbs,
       global.workspaceRouteDao,
@@ -117,30 +118,28 @@ void main() {
     final seeder = WorkspaceSeeder(
       agentRepository: DaoAgentRepository(dbs),
       filesystem: WorkspaceFilesystemService(CcPaths(tmp.path)),
-      templateRepository: templateRepo,
+      pipelineRepository: pipelineRepo,
       triggerRepository: triggerRepo,
       settingsRepository: DaoWorkspaceSettingsRepository(dbs),
     );
 
     await seeder.seed(workspaceId);
     final seeded = await triggerRepo.forWorkspace(workspaceId);
-    final victim = seeded.firstWhere((t) => t.templateId == 'index_code');
+    final victim = seeded.firstWhere((t) => t.pipelineId == 'index_code');
     await triggerRepo.deleteById(workspaceId, victim.id);
 
-    await seeder.reseedTemplates(workspaceId);
+    await seeder.reseedPipelines(workspaceId);
     await seeder.seed(workspaceId);
 
     final after = await triggerRepo.forWorkspace(workspaceId);
-    expect(
-      after.where(
-        (t) =>
-            t.templateId == victim.templateId &&
-            t.eventType == victim.eventType,
-      ),
-      isEmpty,
-      reason: 'the seeder must not resurrect a trigger the user deleted',
+    final restored = after.where(
+      (t) =>
+          t.pipelineId == victim.pipelineId && t.eventType == victim.eventType,
     );
-    // Every other built-in trigger is untouched.
-    expect(after.length, seeded.length - 1);
+    // The set is the seed's, so the row returns; deleting it was how it was
+    // stopped, so it returns off, and exactly once.
+    expect(restored, hasLength(1));
+    expect(restored.single.enabled, isFalse);
+    expect(after.length, seeded.length);
   });
 }

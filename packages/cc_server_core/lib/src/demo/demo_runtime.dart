@@ -76,7 +76,7 @@ Future<DemoWiring> buildDemoWiring(DemoRuntimeContext context) async {
       context.workspaceDbs,
       context.globalDb.workspaceRouteDao,
     ),
-    pipelineTemplateRepository: PipelineTemplateRepositoryImpl(
+    pipelineRepository: PipelineRepositoryImpl(
       context.workspaceDbs,
     ),
     workProductRepository: DaoWorkProductRepository(context.workspaceDbs),

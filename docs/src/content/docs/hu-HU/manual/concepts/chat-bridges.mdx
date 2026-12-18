@@ -2,21 +2,12 @@
 title: Csevegőhidak
 description: Miért kifelé tárcsáz a Slack-integráció a hallgatózás helyett, mi jogosít fel egy csevegésből érkező üzenetet, és hogyan szolgál ki egyetlen híd bármely csevegőterméket.
 slug: hu-HU/kezikonyv/fogalmak/csevegohidak
-sourceHash: ee6f53efdb43f53c70c6e267108813985fb39a91
+sourceHash: ee1de391177a565d77906c8c1a84363f7b167f3c
 ---
 
-A csevegőhíd egy külső csevegőterméket — ma a Slacket — első osztályú belépési
-úttá tesz egy Control Center-munkaterületre. Ha megemlíti a botot, felébred egy
-ügynök; ha a Slack szálában válaszol, folytatódik a beszélgetés; ha beír egy
-slash-parancsot, létrejön egy jegy. Alatta ugyanazok a terek, átiratok, jegyek
-és ugyanaz a hozzárendelés, amelyeket az asztali alkalmazás használ. A csevegés
-_felület_ a munkaterületen, nem annak másolata.
+Egy csevegőhíd egy külső csevegőterméket — ma a Slacket — első osztályú belépési úttá tesz egy Control Center-munkaterületre. Ha megemlíti a botot, felébred egy ügynök; ha a Slack szálában válaszol, folytatódik a beszélgetés; ha beír egy slash-parancsot, létrejön egy jegy vázlata. Alatta ugyanazok a terek, átiratok, jegyek és ugyanaz a hozzárendelés, amelyeket az asztali alkalmazás használ. A csevegés _felület_ a munkaterületen, nem annak másolata.
 
-**A Slack az egyetlen szállított szolgáltató.** A termékben sehol sincs
-Discord-, Telegram-, Teams- vagy Matrix-implementáció. A funkció szándékosan
-szolgáltatófüggetlenül íródott — egy második termék hozzáadása egyetlen
-enumérték, egy adapter és egy plugin —, ma azonban a „csevegés” a Slacket
-jelenti.
+A Slack a jelenleg támogatott egyetlen csevegőtermék.
 
 Két felület fedi le, és ezek különböző emberekhez tartoznak. A munkaterület
 Slackhez csatlakoztatása és a bot testreszabása **admin** művelet a **Csevegőhidak**
@@ -24,44 +15,20 @@ kártyán, a Beállítások → Munkaterület → Integrációk útvonalon. A sa
 összekapcsolása a Control Center-identitással **tagi** művelet az **Összekapcsolt
 csevegőfiókok** kártyán, a Beállítások → Ön → Profil útvonalon.
 
-Három döntés alakítja az egész funkciót: **melyik irányban fut a kapcsolat**,
-**mi jogosít fel egy kívülről érkező üzenetet**, és **hol élhet a
-termékspecifikus tudás**.
-
 ## Szándékosan kifelé irányuló
 
-A híd soha nem figyeli a szolgáltatót. A Slack **Socket Mode**-on keresztül
-érhető el: a szerver socket URL-t kér a Slacktől, és kifelé tárcsáz, majd ezen
-a kapcsolaton keresztül fogadja az említéseket, a közvetlen üzeneteket és a
-slash-parancsokat.
+A híd soha nem figyel a Slackre, így a szervernek nincs szüksége nyilvános címre. Kétféleképpen éri el a Slacket:
 
-A következmény a lényeg. Egy NAT mögötti laptop, egy domain nélküli otthoni
-szerver, egy hálózatok között vándorló gép — mindegyik futtathatja a hidat
-bejövő port, alagút és TLS-tanúsítvány nélkül, és anélkül, hogy nyilvános URL-t
-kellene cserélni, amikor az megváltozik. Nincs biztosítandó webhookvégpont,
-mert nincs webhookvégpont. Amikor a Control Center összeállítja az
-alkalmazásdefiníciót, kikényszeríti a Socket Mode-ot, és eltávolít minden
-kérési URL-t, mert egy mindkettőre beállított alkalmazás félig működő
-alkalmazás lenne.
+- **Saját Slack-alkalmazás** a Socket Mode-ot használja: a szerver kimenő kapcsolatot épít a Slack felé, és ezen keresztül kapja a megemlítéseket, a közvetlen üzeneteket és a slash-parancsokat.
+- **A megosztott Control Center alkalmazás** az eseményeit a Control Center Connectre küldi, amely minden üzenetből csak egy hivatkozást tart meg. A szerver hosszú lekérdezéssel (long-poll) figyeli a Connectet, és maga olvassa be az üzenetet a Slackből.
 
-Az ára egy életben tartandó kapcsolat, ami a szerver dolga: az újracsatlakozás
-exponenciális visszakapcsolás (exponential backoff) jitterrel, legfeljebb
-30 másodpercre korlátozva; a szolgáltató által kezdeményezett socket-rotáció
-újracsatlakozik, anélkül hogy fokozná ezt a visszakapcsolást; egy _elutasított
-hitelesítő adat_ pedig végleges — egy visszavont token végtelen újrapróbálása
-csak sebességkorlátot hozna, ezért a híd leáll, és új tokenekre vár, miközben a
-szolgáltató saját hibáját szó szerint jelenti a beállításokban.
+Mindkét módon futtathatja a hidat egy NAT mögötti laptop vagy egy domain nélküli otthoni szerver bejövő port, alagút vagy tanúsítvány nélkül. Egy olyan munkaterület, amelyhez nincs csevegőalkalmazás csatlakoztatva, semmibe sem kerül: nincs socket, nincs időzítő, nincs forgalom.
 
-Egy csevegőalkalmazás nélküli munkaterület semmibe sem kerül: nincs socket,
-nincsenek időzítők, nincs forgalom. És az egész csak _azután_ indul el, hogy a
-szerver jelzi a kész állapotot, mert egy lassan válaszoló csevegőalkalmazás
-soha nem késleltetheti az indítást.
+Ha a kapcsolat megszakad, a szerver magától újracsatlakozik. A visszautasított hitelesítő adat más: a híd leáll, és új tokenekre vár, a beállításokban pedig a Slack saját hibaüzenete látszik.
 
 ## A tagság jogosít fel, nem a token birtoklása
 
-Az alkalmazást telepítő személy nem azonos az üzenetet küldő személlyel. Ezért
-minden bejövő esemény **Principal**ra oldódik fel, mielőtt bármi megtörténne,
-és minden esetben elutasítással zárul, magyarázattal együtt:
+Az alkalmazást telepítő személy nem azonos az üzenetet küldő személlyel. Ezért minden bejövő eseményt a rendszer egy Control Center-felhasználóhoz old fel, mielőtt bármi megtörténne, és minden esetben elutasítással zárul, magyarázattal együtt:
 
 - **Egy nem összekapcsolt csevegőfiók** abban a Slack szálban, amelybe írt,
   útmutatást kap az összekapcsolásra.
@@ -77,204 +44,45 @@ amelyre ez támaszkodik, lásd a
 [Többszereplős mód és jelenlét](/hu-HU/kezikonyv/fogalmak/tobbszereplos-mod/)
 oldalon.
 
-Az összekapcsolás identitásfeloldás, **nem** hozzáférési jogosultság megadása.
-A tagság minden eseménynél újraellenőrzésre kerül, így egy olyan valakihez
-tartozó kapcsolat, akit azóta eltávolítottak, elutasítást eredményez a régi
-kiváltságai helyett. Két útvonal hoz létre kapcsolatot: egy rövid életű, egyszer
-használatos kód, amelyet a tag a csevegésben beír, vagy automatikus egyezés a
-szolgáltató _ellenőrzött_ e-mail-címére — és az e-mailes útvonal továbbra is
-megköveteli, hogy az egyező felhasználó már tag legyen, így egy idegen, akinek a
-címe véletlenül létezik a szerveren, semmihez sem kapcsolódik.
+Az összekapcsolás identitásfeloldás, **nem** hozzáférési jogosultság megadása. A tagság minden eseménynél újra ellenőrzésre kerül, így egy olyan valakihez tartozó kapcsolat, akit azóta eltávolítottak, elutasítást eredményez a régi jogosultságai helyett. Kétféleképpen jöhet létre kapcsolat. Egy tag közvetlen üzenetben elküldi a botnak az egyszer használatos kódot, majd a Control Centerben megerősíti, hogy az azt küldő Slack-profil az övé. Vagy a híd a Slack-profil megerősített e-mail-címét egy olyan felhasználó ellenőrzött e-mail-címéhez illeszti, aki már tagja a munkaterületnek.
 
-A kódok szándékosan a memóriában maradnak, 15 perces élettartammal. Egy kód
-tartósítása egy tartós, hitelesítő adatra hasonlító sort hozna létre valami
-olyasmihez, aminek el kell párolognia, és az, hogy a szerver újraindítása minden
-függőben lévő kódot érvénytelenít, helyes viselkedés, nem visszaesés — a tag
-ismét az „A Slack fiókom összekapcsolása” gombra kattint.
+## A parancs vázlatot készít, a létrehozást a személy végzi
 
-Az elutasításra **abban a Slack szálban érkezik válasz, amelyet az üzenet
-megnyitott**, valódi válaszként. A szálban küldött válasz megjelöli azt az
-üzenetet, amelyre válaszol, eléri az egyetlen személyt, akinek szüksége van rá,
-és közben a „nincs összekapcsolva” üzenetet is távol tartja magától a
-csatornától. Az üzenetküldés ráadásul az az egyetlen képesség, amellyel minden
-szolgáltató rendelkezik, így a magyarázat soha nem függ olyan funkciótól,
-amelyet az alkalmazás esetleg nem hordoz.
+A perjel-parancs szövegét később nem lehet visszaolvasni a Slackből, a megosztott alkalmazásnál pedig átmegy a Connecten. Ezért a `/cc ticket` csak vázlatot készít: a vázlat a küldő saját beállításai között vár, amíg ő maga létre nem hozza ott, és csak utána lesz belőle jegy, amelyet ő jelentett.
 
 ## Eredet és az echóprobléma
 
-Egy híd, amely mindkét irányba tükröz, hurkolódni fog, hacsak valami meg nem
-különbözteti a két irányt. Minden üzenet, amelyet a híd behoz, `metadata['chat']`
-bélyegzőt kap — szolgáltató, csapat, beszélgetés, szál, üzenet és küldő. A
-kifelé irányuló tükrözés kihagy minden ilyen bélyegzőt viselő üzenetet.
+Egy kétirányúan tükröző híd hurkot képezne, hacsak valami meg nem különbözteti a két irányt. A híd által behozott minden üzenet jelölést kap, hogy csevegőből érkezett, a kimenő tükör pedig a jelölt üzeneteket kihagyja. Egy Control Centerben beírt emberi üzenet továbbítódik a csatolt szálba (az író nevével az élen), míg egy _csevegésből_ érkező üzenet ott áll meg, ahol belépett.
 
-Ez az egyetlen szabály teszi biztonságossá a kétirányú tükrözést: egy Control
-Centerben beírt emberi üzenet továbbítódik a csatolt szálba (az író nevével az
-élen), míg egy _csevegésből_ érkező üzenet ott áll meg, ahol belépett.
-
-Ami kifelé átmegy, szándékosan szűk. Az ügynök **válasza** közönséges
-csevegőszövegként továbbítódik. Egy rövid gondolat megjelenhet a kártya
-`Thinking…` sorában. Az eszközkimenet diffek falát alkotja, és a Control
-Centerben marad, ahová egy csonkolt válasz is mutat.
+Ami kifelé átmegy, szűk. Az ügynök **válasza** közönséges csevegőszövegként továbbítódik. Az eszközkimenet a Control Centerben marad, ahová a csonkolt válasz is mutat.
 
 ## A kártya a munkáról számol be; a szöveg továbbra is az üzenet
 
-Ahol a szolgáltató megjeleníti őket, egy kör **egyetlen feladatkártyát** hordoz,
-amelyet a kör futásának teljes ideje alatt a helyén szerkesztenek, és amely az
-általa magyarázott válasz felett helyezkedik el.
+Ahol a Slack megjeleníti őket, a kör **egyetlen feladatkártyát** kap, amelyet a kör futása közben helyben szerkesztünk, és a válasz fölött ül. Abban a pillanatban nyílik meg, amint egy megemlítést elfogadnak (`Working on it…`), a beállítást ugyanazokkal a szavakkal jelenti, mint az asztali alkalmazás (`Cloning acme/widgets…`, `Starting the agent…`), egy `Thinking…` sort és soronként egy-egy eszközsort ad hozzá, majd a **View in Control Center** hivatkozással zárul a beszélgetésre. Egy csatornában az első megemlítés klónozza azokat a tárolókat, amelyekkel az ügynök dolgozik, ez percekig is eltarthat; a kártyából látszik, hogy a munka folyik.
 
-A kártya egy csoportosított terv, nem összegyúrt bekezdés. A Slack ugyanahhoz a
-feladathoz fűzi a `details` és az `output` mezőt, ezért egy sor részletei egyszer
-mennek ki (a gondolat a `Thinking…` sorban), az `output` pedig soha nem
-streamelődik. A beállítás egyetlen sor, amelynek címe cserélődik
-(`Working on it…`, `Cloning …`). Az érvelés hozzáad egy `Thinking…` sort. Minden
-eszköz a saját sorát kapja (`Read lib/main.dart`). A válasz közönséges szöveg a
-kártya alatt — a Slack tervnézete egy későbbi markdown-hozzáfűzésből olvassa ki,
-nem a feladatok közé keveredett darabból. Semmi más: eszközkimenet nem, és az
-eszköz argumentumai közül is csak egy rövid engedélylistáról, mert egy ismeretlen
-eszköz argumentumai egy egész fájl törzsét is jelenthetik, egy sor pedig egyetlen
-sor.
-
-A kártya a kör _előtti_ várakozást is lefedi. Az első említés létrehozza a
-beszélgetést, annak létrehozása pedig minden repót klónoz, amelyben az ügynök
-dolgozni fog — ami egy valódi tárolónál perceket jelent, amikor az ügynöktől még
-senki sem kért semmit, a szál pedig úgy néz ki, mintha a bot figyelmen kívül
-hagyta volna a kérést. A kártya ezért abban a pillanatban nyílik meg, amikor az
-említést elfogadják (`Working on it…`), majd ez a beállítási sor ugyanazokkal a
-szavakkal frissül, amelyeket az asztali alkalmazás mutat —
-`Cloning acme/widgets…`, `Setting up Reviewer…`, `Starting the agent…` —, aztán
-egy `Thinking…` sor, amint az ügynök elkezd gondolkodni, majd soronként egy-egy
-eszköz. Egy kártya, egy üzenet, a „hallottalak” pillanattól a válaszig, amely
-alatta közönséges szövegként jelenik meg. A beállítás csak ott kerül
-jelentésre, ahol valaki a csevegésben vár rá: egy alkalmazásban éppen
-előkészített beszélgetés vagy egy szerverindításkor folytatott, elakadt
-beszélgetés kártya nélkül provisionálódik.
-
-Azt az egyetlen dolgot hordozza, amelyet a csevegés nem adhat meg az olvasónak:
-egy **View in Control Center** hivatkozást a válasz mögötti beszélgetésre. A
-csevegőtermékek egy hivatkozásban `http(s)`-t fogadnak el, mást nem, ezért a
-gomb egy kis oldalra mutat, amelyet ez a szerver szolgál ki, és amely a
-böngészőt az asztali alkalmazás `control-center://` hivatkozására irányítja. Az
-az oldal semmit nem olvas és semmit nem old fel — az URL-jében lévő azonosítók
-egy deep linkbe csengenek vissza, máshová nem —, és egy elérhető nyilvános URL
-nélküli szerver egyszerűen gomb nélküli kártyát állít elő, nem pedig egy
-hibásat.
-
-A kártyák olyan képességek, mint bármelyik másik. Egy szolgáltató nélkülük
-pontosan úgy viselkedik, mint korábban, csak szöveggel, és egy szolgáltató,
-amely egy kártyát a hívás pillanatában elutasít, megtartja a streamjét: a válasz
-mindig megelőzi az őt leíró kártyát. Amikor a streamelés teljesen ki van
-kapcsolva, a kész kártya helyette az egyetlen elküldött üzenetre kerül rá. Egy
-létrehozott jegy ugyanezt a bánásmódot kapja — a `/cc ticket` visszaigazolása egy
-befejezett kártya, amelynek létezésének oka a nemrég létrehozott jegyre mutató
-hivatkozás.
+A csevegőtermékek csak `http(s)` hivatkozásokat fogadnak el, ezért a **View in Control Center** egy kis oldalra mutat a szerveren, amely a böngészőt átadja az asztali alkalmazásnak. Ha a szerver nem érhető el nyilvánosan, a kártya gomb nélkül megy ki.
 
 ## A képességekről tárgyalunk, majd megjegyezzük őket
 
-A csevegőtermékek abban különböznek, hogy mit tudnak megjeleníteni, ezért a híd
-a leggazdagabb felületre íródott — egy válasz, amely élőben növekszik egy
-szálban, egy átmeneti „gondolkodik…” állapot, egy címmel ellátott szál, egy
-efemer válasz egy slash-parancsra —, és képességenként egyesével degradálódik.
-Egy szolgáltató, amelyből mindez hiányzik, akkor is működik; a válaszok
-egyszerűen egyetlen üzenetként érkeznek meg.
-
-Egy képesség hirdetése nem ígéret annak meglétére. A Slack streamelő
-válaszaihoz egy fizetős csomag funkciója kell, és a Slack csak a hívás
-pillanatában utasít el. A véglegesként megjelölt elutasítást **a kapcsolat
-teljes élettartamára** megjegyezzük: a híd felhagy a kéréssel, és onnantól
-teljes válaszokat tesz közzé, a beállítások pedig ezt egyértelműen kiírják, mert
-a „leállt a válaszaim streamelése” kérdésre napló olvasása nélkül is válaszolni
-kell. A feladatkártyákat ugyanígy elhagyjuk, ha a Slack elutasít egyet.
-
-Minden korlát a szolgáltatóhoz tartozik, nem a továbbítóhoz: az üzenetplafont, a
-streamdarabok plafonját és azt, hogy egy streamhez kell-e szálhorgony, mind az
-adapter deklarálja, és egy hosszú válasz bekezdés-, sor- vagy szóhatáron
-tördelődik, nem szó közben.
+A híd a leggazdagabb felületre épül (a válasz szálba folyik, „gondolkodik…” állapot, feladatkártyák), és minden olyan képességet elhagy, amelyet a Slack elutasít. A Slack folyamatos válaszai és feladatkártyái a Slack Agents & AI Apps funkciójához fizetős csomagon járnak. Ha a Slack elutasít egy képességet, a híd az adott kapcsolat hátralévő élettartamára nem kéri újra, és a beállítások ezt világosan kimondják. Folyamatos válasz nélkül a válasz egyetlen üzenetként érkezik. A válasz mindig felülírja a kártyát, amely leírja.
 
 ## Egy híd, termékenként egy adapter
 
-Minden termék alakú dolog egy port mögött él. Az általános mag ismeri a
-markdownt, a csevegőbeszélgetéseket, a csevegőszálakat és a tagokat; semmit nem
-tud a Slack borítékjairól, a `mrkdwn`-ről vagy a gateway-intentekről. Három
-darab működteti ezt:
-
-- **Az adapter** normalizál egy terméket: annak szállítási módját, API-hívásait,
-  szövegkodekjét és borítékjainak sajátosságait. A Slackéi tanulságosak — egy
-  csatornamegjelölés kétszer érkezik meg (mint `app_mention` _és_ mint `message`),
-  és a legtöbb üzenet-altípus díszítés, nem új kérés. Mindkettőt az adapter oldja
-  fel, így a mag soha nem tudja meg, hogy a Slack kétszer kézbesít.
-- **A deskriptor** a szolgáltató nyilvános alakja: milyen hitelesítő adatokra van
-  szüksége, milyen formátumúak azok, mely URL-ek segítenek a felhasználónak
-  megtalálni őket, mire képes, és hogy az alkalmazása létrehozható vagy
-  szerkeszthető-e innen. A beállítási kártya, a csatlakozási párbeszédablak és az
-  argumentumok érvényesítése mind ebből _generálódik_ — a kliens egy szolgáltatót
-  küld vissza, valamint egy mezőazonosítóval kulcsolt leképezést.
-- **A plugin** a szerveroldali összeállítás: hogyan lesz a hitelesítő adatokból
-  ellenőrzött kapcsolat, hogyan épül fel egy adapter, és hogyan kezeljük a
-  szolgáltató oldali alkalmazást.
-
-Így egy termék hozzáadása egyetlen enumérték, egy adapter és egy plugin. Nincs új
-RPC-művelet, nincs sémaváltozás, nincs kliensváltozás — és a kliens korrekt
-marad, mert egy általa soha nem hallott mező is a szerver által szolgáltatott
-címkével jelenik meg.
-
-Két részlet akadályozza meg, hogy az absztrakció felfelé szivárogjon. Azokat az
-alkalmazáskezelési lépéseket, amelyekhez a szolgáltatónak nincs API-ja (token
-generálása, az alkalmazás telepítése, újratelepítés jogosultságváltozás után),
-**saját hivatkozásokkal rendelkező, elnevezett lépésekként** adjuk vissza, így a
-beállítás befejezése képernyő anélkül jeleníti meg őket, hogy tudná, melyik
-szolgáltatóról van szó. A híd által írt minden utasítás megnevezi a szolgáltatót
-és az alkalmazás által ténylegesen használt parancsot, így egy átnevezett
-parancs vagy egy második szolgáltató is helyesen olvasható új szöveg hozzáadása
-nélkül.
-
-:::caution[Újratelepítés jogosultságváltozás után]
-A bot nevének, leírásának vagy ikonjának szerkesztése azonnal életbe lép. A
-**jogosultságok** módosítása újratelepítést igényel: a Slack alkalmazza az új
-manifesztet, de a megadott jogosultságot az eredetileg telepített szinten
-tartja. A szerkesztés egy hátralévő lépést ad vissza, amely a Slack „Reinstall
-to Workspace” oldalára mutató hivatkozást tartalmaz.
-:::
+Minden termékspecifikus rész (a szállítási mód, az API-hívások, a szöveg formázása, az, hogy egy szolgáltatónak mely hitelesítő adatok kellenek, és a csatlakozási párbeszédpanel hogyan kéri el őket) szolgáltatónként egy-egy adapter mögött van. A beállítási kártyát és a csatlakozási párbeszédpanelt abból generáljuk, amit a szerver leír, így egy második csevegőtermékhez nem kellene kliensoldali módosítás.
 
 ## Hol élnek a hitelesítő adatok
 
-A munkaterület csevegési tokenjei a munkaterület **saját könyvtárában, az
-adatbázisa mellett** találhatók — egyszerű JSON-ként itt:
-`<dataDir>/<workspaceId>/chat_credentials/<provider>.json`, nem az adatbázisban,
-és szándékosan nem az operációs rendszer kulcstárában. Két következmény könnyen
-elvész később: egy munkaterület törlése leválasztja a könyvtárat, és a tokenek
-vele mennek; egy munkaterület exportálása vagy mentése pedig átmásolja a
-`workspace.db`-t, így egy másnak átadott munkaterület nem hordoz magában élő
-bottokeneket. A fájl a szervert futtató hoszt fájlrendszerének bizalmi határát
-örökli — bármi, aminek olvasási hozzáférése van az adatkönyvtárhoz, olvashat egy
-bottokent, és ugyanezen határ mögött vannak az adatbázisok is.
-
-Szolgáltatónként egy fájl, atomikusan és csak a tulajdonos számára olvashatóan
-írva: egy visszavont alkalmazás egyetlen fájl leválasztásával törlődik, egy
-sérült fájl pedig egyetlen szolgáltatóba kerül, nem az összesbe. A hitelesítő
-adatok a csatlakozási műveleten keresztül _bemennek_, és soha nem jönnek ki — az
-állapotlekérdezések csak kapcsolati metaadatokat adnak vissza.
-
-## Amit szándékosan nem kínálunk
-
-- **Szerkezeti alkalmazásbeállítások.** A szállítást, a hatóköröket és az
-  eseményfeliratkozásokat nem tesszük közzé, hanem kikényszerítjük. Egy
-  alkalmazás, amelyet egy beállítási képernyőről el lehet hallgattatni,
-  támogatási jegy, nem funkció.
-- **Beszélgetés és slash-parancsok.** A Slack-felület üzenetekből, szálválaszokból
-  és slash-parancsokból áll.
-- **Egy második igazságforrás.** A csevegés nem hely, ahol a munkát tárolják. A
-  Slack szál egy tér, a válasz egy átirat, a jegy egy jegy — mindegyik a
-  munkaterületen, minden klienstől elérhetően.
+Egy munkaterület csevegőtokenjei a munkaterület saját könyvtárában, az adatbázisa mellett vannak, szolgáltatónként egy-egy csak a tulajdonos által olvasható fájlban. A munkaterület törlésekor a tokenjei is törlődnek, a munkaterület-adatbázis exportja vagy biztonsági mentése pedig nem tartalmaz élő bottokeneket. A munkaterület más helyen történő visszaállításakor a Slackhez ott újra kell csatlakozni. A hitelesítő adatok a csatlakoztatási művelettel _érkeznek be_, és soha nem jönnek vissza kliensnek.
 
 ## Lásd még
 
 - [Többszereplős mód és jelenlét](/hu-HU/kezikonyv/fogalmak/tobbszereplos-mod/): a Principalok és szerepkörök, amelyeken keresztül a híd felold
 - [Munkaterületek és elszigetelés](/hu-HU/kezikonyv/fogalmak/munkateruletek/): miért munkaterületenkéntiek a kapcsolatok és a hitelesítő adatok
 - [Az ügynökmodell](/hu-HU/kezikonyv/fogalmak/ugynokmodell/): mi ébred fel, amikor megérkezik egy említés
-- [Jegyek és delegálás](/hu-HU/kezikonyv/fogalmak/jegyek/): mit hoz létre a `/cc ticket`
+- [Jegyek és delegálás](/hu-HU/kezikonyv/fogalmak/jegyek/): mit készít vázlatként a `/cc ticket`
 - [Architektúra](/hu-HU/kezikonyv/fogalmak/architektura/): hol helyezkedik el a híd a szerver és a kliensek között
 - [Slack összekötése a munkaterülettel](/hu-HU/kezikonyv/oktatoanyagok/elso-csevegohid/)
 - [Slack-integráció beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/slack-integracio/)
 - [Slack-fiók összekapcsolása](/hu-HU/kezikonyv/gyakorlati-utmutatok/csevegofiok-osszekapcsolasa/)
 - [Csevegőbot testreszabása](/hu-HU/kezikonyv/gyakorlati-utmutatok/csevegobot-testreszabasa/)
-- [PR-beszélgetések](/hu-HU/kezikonyv/fogalmak/pr-beszelgetesek/): ugyanaz a három döntés, kódhosztra alkalmazva
+- [PR-beszélgetések](/hu-HU/kezikonyv/fogalmak/pr-beszelgetesek/): ugyanazok a kérdések, megválaszolva kódhosztra

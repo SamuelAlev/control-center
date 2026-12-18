@@ -2,72 +2,31 @@
 title: Eine Pipeline manuell ausführen
 description: Starte einen Pipeline-Lauf von der Ausführungsseite, fülle die Eingaben aus und gelange zur Detailseite des Laufs.
 slug: de-DE/handbuch/anleitungen/pipeline-ausfuehren
-sourceHash: 0c659063f3bb31367aad6022dfeba7c9c66c2c19
+sourceHash: 8efa41b29c4900824a4b1ca737b13fdf3563a606
 ---
-
-Diese Anleitung beschreibt, wie du einen Lauf von Hand startest. Zum Beobachten,
-zum Lesen der Schrittausgabe und zum Wiederherstellen nach einem Fehler siehe
-[Pipeline-Läufe überwachen](/de-DE/handbuch/anleitungen/pipelines-ueberwachen/).
 
 ## Einen Lauf starten
 
 1. Klicke in der Seitenleiste des Arbeitsbereichs auf **Pipelines**.
-2. Drücke **Pipeline ausführen** in der Kopfzeile. Du gelangst zur
-   Ausführungsseite (`/workspaces/<workspace-id>/pipelines/run`).
-3. Wähle eine Vorlage aus der linken Leiste. Jede Karte zeigt den Namen der
-   Vorlage, ihre Beschreibung und ob sie Eingaben hat.
-4. Fülle das Eingabeformular rechts aus. Erforderliche Felder blockieren die
-   Schaltfläche, bis sie einen Wert haben; eine Vorlage ohne Eingaben zeigt
-   „Diese Pipeline benötigt keine Eingaben.“
+2. Drücke im Header auf **Pipeline ausführen**.
+3. Wähle eine Pipeline aus der linken Leiste. Jede Karte zeigt den Namen der Pipeline, ihre Beschreibung und ob sie Eingaben hat.
+4. Fülle das Eingabeformular rechts aus. Erforderliche Felder blockieren die Schaltfläche, bis sie einen Wert haben.
 5. Drücke **Pipeline ausführen**.
 
-Du gelangst zur Detailseite des Laufs, und die Graph-Zeichenfläche aktualisiert sich live.
+Du landest auf der Detailseite des Laufs, und die Graph-Zeichenfläche ist live. Um ihn zu verfolgen, siehe [Pipeline-Läufe überwachen](/de-DE/handbuch/anleitungen/pipelines-ueberwachen/).
 
 ## Wenn die Leiste leer ist
 
-Die Ausführungsseite zeigt eine Vorlage nur, wenn **beides** gilt:
+Die Ausführungsseite zeigt eine Pipeline nur, wenn **beides** gilt:
 
-- Der Schalter der Vorlage ist unter **Einstellungen → Arbeitsbereich →
-  Pipeline-Vorlagen** an.
-- **Manuelle Ausführung zulassen** ist im Dialog **Manuelle Ausführung** des
-  Vorlageneditors an — dieser Schalter legt den Trigger `manual` an, den die
-  Ausführungsseite liest.
+- Der Schalter der Pipeline ist unter **Einstellungen → Arbeitsbereich → Pipelines** an.
+- Die Pipeline hat einen Auslöser **Manueller Lauf** mit eingeschaltetem **Aktiviert** im Pipeline-Editor.
 
-Acht der dreizehn mitgelieferten Vorlagen werden deaktiviert ausgeliefert:
-`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`,
-`pre_merge_gate`, `release_notes`, `dep_audit` und `pr_digest`. Die Engine
-startet eine deaktivierte Vorlage nicht, schalte ihren Schalter also ein, bevor
-du sie hier suchst.
-
-In der Vorlagenliste gibt es keine Aktion **Ausführen** je Vorlage und im
-Editor keine Startschaltfläche — die Ausführungsseite ist der einzige manuelle
-Einstieg.
-
-## Eine Repository-Eingabe ausfüllen
-
-Eine Eingabe vom Typ **Repository** zeigt eine Auswahl über die registrierten
-Repos des Arbeitsbereichs. Die Wahl schreibt `repo_id`, `repo_local_path`,
-`repo_full_name` und — wenn das Repo ein GitHub-Remote hat — `repo_owner` und
-`repo_name` in die Nutzlast des Laufs, sodass nachgelagerte Schritte den Wert
-lesen können, den sie brauchen.
-
-## Den Lauf beobachten
-
-Die Detailseite des Laufs hat zwei Teile: eine Metaleiste (Startzeit, aktive
-Dauer, Schrittfortschritt, eine Fehlerzusammenfassung, **Erneut versuchen** und
-**Löschen**) und die Graph-Zeichenfläche, auf der jeder Knoten seinen Status,
-die Dauer und die Kosten zeigt. Wählst du einen Knoten, öffnet sich das
-Schrittpanel dieses Schritts.
-
-[Pipeline-Läufe überwachen](/de-DE/handbuch/anleitungen/pipelines-ueberwachen/)
-deckt das alles ab, auch wie du einen Schritt im Status Suspended liest und was
-du tust, wenn einer scheitert.
-
-Jeder Lauf, den du aus der App startest, ist ein echter Lauf.
+Acht der vierzehn mitgelieferten Pipelines werden deaktiviert ausgeliefert: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` und `pr_digest`. Schalte den Schalter einer Pipeline ein, bevor du sie hier suchst.
 
 ## Verwandte Anleitungen
 
-- [Eine Pipeline-Vorlage erstellen](/de-DE/handbuch/anleitungen/pipeline-erstellen/)
+- [Eine Pipeline erstellen](/de-DE/handbuch/anleitungen/pipeline-erstellen/)
 - [Pipeline-Trigger einrichten](/de-DE/handbuch/anleitungen/pipeline-trigger/)
 - [Pipeline-Läufe überwachen](/de-DE/handbuch/anleitungen/pipelines-ueberwachen/)
 

@@ -1,47 +1,61 @@
 ---
 title: Eingebaute Agenten-Tools
-description: Die Tool-Oberfläche, die der eingebaute Harness einem Agenten gibt — Sprachserver, strukturelle Suche, Debugger, Kernel und Worker-Steuerung — mit jeder Operation und ihren Argumenten.
+description: Die Werkzeuge, die der eingebaute Harness dem Agenten selbst gibt (Dateien, Shell, Web, Sprachserver, strukturelle Suche, Debugger, Kernel, Skripte, Fragen und Worker-Steuerung), mit jeder Operation und ihren Argumenten.
 slug: de-DE/handbuch/referenz/agenten-tools
-sourceHash: e99183fd4b257a60f94444101e1d39a7d6c77249
+sourceHash: b3cc1cf5d6f4329332b3bf539b36e3422edde156
 ---
 
-Das sind die **servergebundenen** Tools, die die eingebaute Agentenlaufzeit direkt registriert — Sprachserver, strukturelle Suche, Debugger, Kernel, Code-Modus-Skripte, Fragen und Worker-Steuerung — im Unterschied zu den [MCP-Tools](/de-DE/handbuch/referenz/mcp-tools/), die sie einbindet, und den generischen Datei-, Such- und Shell-Tools aus der Laufzeit des Harness. Sie stehen nicht in der MCP-Registrierung: Ein externer MCP-Client sieht sie nicht, weil jedes an eine laufende serverseitige Ressource gebunden ist, die zu einem Lauf gehört — einen Sprachserver-Prozess, einen Debug-Adapter, einen Interpreter.
+Das sind die Tools, die die eingebaute Agentenlaufzeit selbst registriert, im Unterschied zu den [MCP-Tools](/de-DE/handbuch/referenz/mcp-tools/), die sie einbindet. Sie stehen nicht in der MCP-Registrierung: Ein externer MCP-Client sieht sie nicht, weil jedes an die Dateien, Prozesse und den Kontext eines Laufs gebunden ist.
 
-Jedes Tool hier wird nur registriert, wenn die Ressource dahinter für den Lauf angeschlossen ist — ein Supervisor für Sprachserver oder Debugger, ein tree-sitter-Parser, eine Kernel-Fabrik, ein Frage-Port, ein Vibe-Roster. Ob ein Sprachserver oder Debug-Adapter für *diesen Checkout* da ist, ist eine eigene, spätere Prüfung (`status` / `adapters`): Diese Tools bleiben an der Oberfläche, damit der Agent fragen kann, warum nichts brauchbar ist, statt zu raten.
+Ein Tool, das eine Trägerressource braucht (einen Sprachserver, einen tree-sitter-Parser, einen Debug-Adapter, einen Kernel, einen Fragekanal oder ein Vibe-Roster), wird nur registriert, wenn der Lauf sie hat. Ob ein Sprachserver oder Debug-Adapter zu *diesem Checkout* passt, wird erst beim Aufruf geprüft (`status` / `adapters`), damit der Agent nachfragen kann, warum nichts brauchbar ist, statt zu raten.
 
-## Freigabestufen
+## Alle Tools
 
-Jedes Tool deklariert eine Stufe, und die Stufe entscheidet, **welche Oberflächen es sehen** — nicht bloß, ob es eine Freigabe verlangt. Planmodus und schreibgeschützte Subagenten sind auf `read` begrenzt, deshalb fehlt ein Tool der Stufe `write` oder `exec` in ihrem Schema vollständig.
+Die Stufe bestimmt, **welche Oberflächen ein Tool sieht**, nicht nur, ob es nachfragt. Nur-Lese-Modi lassen `exec`-Tools weg, entfernen `write`, `edit` und `apply_patch` nach Namen und lassen ein weiteres Tool der Stufe `write` nur zu, wenn die Erlaubnisliste des Modus es nennt.
 
-| Stufe   | Bedeutung                    | Tools hier                                       |
-| ------- | ---------------------------- | ------------------------------------------------ |
-| `read`  | Keine Seiteneffekte          | `lsp`, `ast_grep`, `ask_user`, `repl`, die fünf `vibe_*` |
-| `write` | Ändert Dateien               | `lsp_rename`, `ast_edit`, `resolve`              |
-| `exec`  | Startet oder steuert einen Prozess | `debug`, `eval`                            |
+Wenn der Server Skripte ausführen kann, ruft ein Lauf seine direkten Tools unter ihrem Namen auf und erreicht den Rest über ein [`repl`](#repl--ein-skript-ausführen-das-deine-tools-aufruft)-Skript. Ein Tool, das ein Skript nicht aufrufen darf, wird beim ersten Gebrauch geladen. Ohne `repl` wird alles außerhalb der direkten Menge beim ersten Gebrauch geladen. Warum, steht unter [Tool-Kontext und Prompt-Caching](/de-DE/handbuch/konzepte/tool-kontext/).
 
-## Direkt, nur aus Skripten oder beim ersten Gebrauch geladen
+| Tool | Stufe | Argumente | Mit `repl` |
+| ---- | ---- | --------- | ----------- |
+| `read` | `read` | `path`, `offset`, `limit`, `sel` (ein Zeilenbereich wie `50-200`) | Direkt |
+| `write` | `write` | `path`, `content` | Direkt |
+| `edit` | `write` | `path`, `old_text`, `new_text`, `replace_all`, oder ein Stapel in `edits`; alles oder nichts | Direkt |
+| `apply_patch` | `write` | `edits[]`: `path`, `file_hash` (aus dem Kopf von `read`), `start_line`, `end_line`, `replacement` | Nur Skript |
+| `search` | `read` | `pattern` (regulärer Ausdruck), `path`, `glob` | Direkt |
+| `find` | `read` | `pattern` (Glob), `path`; neueste zuerst | Direkt |
+| `search_files` | `read` | `query` (unscharfer Dateiname), `limit` | Nur Skript |
+| `bash` | `exec` | `command`, `timeout`, `cwd`, und [im Hintergrund](#bash-im-hintergrund) `run_in_background`, `timeout_seconds`, `notify` | Direkt |
+| `bash_output`, `bash_kill` | `exec` | `handle` | Nur Skript |
+| `read_output` | `read` | `handle`, `offset`, `limit`: liest eine Tool-Ausgabe, die zu groß ist, um sie ganz anzuzeigen | Direkt |
+| `web_fetch` | `exec` | `url`; folgt der Netzwerkrichtlinie des Laufs | Nur Skript |
+| `web_search` | `exec` | `query`; folgt der Netzwerkrichtlinie des Laufs | Nur Skript |
+| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort`: startet einen Subagenten | Direkt |
+| `checkpoint` | `read` | `label`: markiert die Unterhaltung, damit `rewind` dorthin zurückkehren kann | Beim ersten Gebrauch |
+| `rewind` | `read` | `checkpoint`: verwirft die Züge seit ihm und behält eine Zusammenfassung | Beim ersten Gebrauch |
+| [`compact`](#compact--platz-im-kontextfenster-freimachen) | `read` | `focus` | Beim ersten Gebrauch |
+| `search_tools` | `read` | `query`, `limit`: findet Tools und lädt die Treffer | Direkt, wenn etwas beim ersten Gebrauch geladen wird |
+| [`repl`](#repl--ein-skript-ausführen-das-deine-tools-aufruft) | `read` | `code`, `description`, `timeout_ms`, `max_output_tokens` | Direkt (ohne Skripte nicht vorhanden) |
+| [`ask_user`](#ask_user--dem-menschen-eine-frage-stellen) | `read` | `question`, `context`, `options[]`, `allow_free_text`, `multi_select` | Direkt |
+| [`lsp`](#lsp--sprachserver-abfragen) | `read` | `action`, `file`, `line`, `symbol`, `query` | Nur Skript |
+| [`lsp_rename`](#lsp_rename--projektweites-umbenennen) | `write` | `file`, `line`, `symbol`, `new_name` | Nur Skript |
+| [`ast_grep`](#ast_grep--strukturelle-suche) | `read` | `pattern`, `path`, `language`, `max_results` | Nur Skript |
+| [`ast_edit`](#ast_edit--strukturelle-umschreibung-im-staging) | `write` | `pattern`, `rewrite`, `path`, `language` | Nur Skript |
+| [`resolve`](#resolve--eine-änderung-im-staging-übernehmen-oder-verwerfen) | `write` | `edit_id`, `action` | Nur Skript |
+| [`debug`](#debug--einen-debugger-steuern) | `exec` | `op` und seine Argumente | Nur Skript |
+| [`eval`](#eval--persistente-interpreter) | `exec` | `code`, `description`, `language`, `reset` | Beim ersten Gebrauch |
+| [`vibe_*`](#vibe_--hintergrund-worker-steuern) | `read` | Siehe unten | Direkt, nur im Vibe-Modus |
 
-Wenn der Server Skripte ausführen kann, ruft ein Lauf einige Tools direkt auf und erreicht den Rest aus einem [`repl`](#repl--ein-skript-ausführen-das-deine-tools-aufruft)-Skript; die ganze Regel steht unter [Code-Modus](/de-DE/handbuch/konzepte/code-modus/#welche-tools-der-agent-direkt-aufruft). Für die Tools auf dieser Seite:
-
-| Tool | Mit `repl` | Ohne `repl` |
-| ---- | ----------- | -------------- |
-| `repl` | Direkt | Nicht vorhanden |
-| `ask_user` | Direkt | Direkt |
-| `lsp`, `lsp_rename`, `ast_grep`, `ast_edit`, `resolve`, `debug` | Nur aus einem Skript | Beim ersten Gebrauch geladen |
-| `eval` | Beim ersten Gebrauch geladen (ein Skript kann es nicht aufrufen) | Beim ersten Gebrauch geladen |
-| `vibe_*` | Direkt im Vibe-Modus, nie aus einem Skript | Direkt im Vibe-Modus |
-
-Ein als „Nur aus einem Skript“ markiertes Tool wird beim ersten Gebrauch geladen, sobald der Server die Skripte des Laufs nicht mehr ausführen kann ([Wenn Skripte nicht laufen können](/de-DE/handbuch/konzepte/code-modus/#wenn-skripte-nicht-laufen-können)).
+Die Tools des Modus einer Unterhaltung kommen zur direkten Menge hinzu; [MCP-Tools](/de-DE/handbuch/referenz/mcp-tools/#direkt-nur-über-skript-oder-beim-ersten-gebrauch-geladen) listet sie auf. Ein Tool mit der Angabe „Nur Skript“ wird stattdessen beim ersten Gebrauch geladen, sobald der Server die Skripte des Laufs nicht ausführen kann ([Wenn Skripte nicht laufen können](/de-DE/handbuch/konzepte/code-modus/#wenn-skripte-nicht-laufen-können)). Die Web-Tools und `bash` folgen der Netzwerkrichtlinie des Laufs: Ist das Netzwerk gesperrt, fehlen sie.
 
 ---
 
 ## `lsp` — Sprachserver-Abfragen
 
-Registriert, wenn der Lauf einen Sprachserver-Supervisor und ein Arbeitsverzeichnis hat. Ob ein Server wirklich antworten kann, wird beim Aufruf erkannt, als **Schnittmenge**: Ein Wurzelmarker muss existieren, *und* die Binärdatei des Servers muss sich auflösen lassen. Liegt nur eines von beiden vor, startet kein Server — `status` sagt das — statt einer stillen Vermutung.
+Ob ein Server antworten kann, wird beim Aufruf geprüft: Ein Wurzelmarker muss existieren *und* die Binärdatei des Servers muss sich auflösen lassen. Schon eines allein bedeutet, dass kein Server startet, und `status` sagt es.
 
 Server kommen nur aus der eingebauten Tabelle; eine `lsp.json` im Repository wird nicht gelesen. In einem Lauf in der Sandbox bekommt jeder Lauf seine eigene Sitzung des Sprachservers, daher starten die Server mit jedem Lauf neu. Projektlokale Binärdateien (`node_modules/.bin`) werden nur benutzt, wenn der Lauf in der Sandbox läuft, und die Projektwurzel löst nie über das Arbeitsverzeichnis des Laufs hinaus auf.
 
-Positionen werden über `line` plus eine Teilzeichenkette `symbol` adressiert, nie über die Spalte. Fragt man ein Modell nach einer Spalte, rät es, und ein falscher Tipp trifft ein anderes Symbol in derselben Zeile — eine Antwort, die richtig aussieht und von etwas anderem handelt. `symbol` bei einer Navigationsaktion wegzulassen ist ein Fehler, keine Vermutung auf die erste Spalte.
+Positionen werden über `line` plus einen Teilstring von `symbol` angesprochen, nie über die Spalte. Fehlt `symbol` bei einer Navigationsaktion, ist das ein Fehler.
 
 | Aktion            | Argumente                        | Liefert                                    |
 | ----------------- | -------------------------------- | ------------------------------------------ |
@@ -58,16 +72,14 @@ Positionen werden über `line` plus eine Teilzeichenkette `symbol` adressiert, n
 
 ### Diagnosen beim Schreiben
 
-Der Gewinn ist nicht das Tool. `write`, `edit` und `apply_patch` sind **umhüllt**: Nach dem Schreiben wird die Datei über den Sprachserver synchronisiert und gespeichert, und nur **neu hinzugekommene** Diagnosen fließen ins Tool-Ergebnis ein. Der Agent erfährt in dem Moment, in dem er den Build bricht, dass er ihn gebrochen hat, ohne nachfragen zu müssen.
-
-Schon gemeldete Diagnosen unterdrückt ein Protokoll je Lauf, geschlüsselt nach Schweregrad, Code und Meldung — die Position bleibt absichtlich außen vor, damit eine Diagnose, die bloß vier Zeilen nach unten gerutscht ist, nicht noch einmal als neu gemeldet wird.
+Wenn der Lauf einen Sprachserver hat, synchronisieren `write`, `edit` und `apply_patch` die Datei über ihn und fügen ihrem Ergebnis nur **neu hinzugekommene** Diagnosen hinzu. Eine Diagnose, die sich nur verschoben hat, wird nicht erneut gemeldet.
 
 ## `lsp_rename` — projektweites Umbenennen
 
-Ein eigenes Tool der Stufe `write`, aus genau einem Grund: Die Stufe entscheidet die Sichtbarkeit. Nähme man das Umbenennen in `lsp` auf, bekäme ein schreibgeschützter Explorer die Möglichkeit, das Repo umzuschreiben, oder jedes `hover` stünde hinter einer Freigabeaufforderung.
+Ein eigenes Tool der Stufe `write`, damit Oberflächen nur mit Leserechten `lsp` behalten, ohne ein repoweites Umschreiben zu bekommen.
 
-| Argument   | Bedeutung                                 |
-| ---------- | ----------------------------------------- |
+| Argument          | Bedeutung                              |
+| -------- | ------------------------------------------ |
 | `file`     | Wo das Symbol steht                       |
 | `line`     | 1-indizierte Zeile                        |
 | `symbol`   | Teilzeichenkette, die es in dieser Zeile kennzeichnet |
@@ -77,9 +89,7 @@ Ein eigenes Tool der Stufe `write`, aus genau einem Grund: Die Stufe entscheidet
 
 ## `ast_grep` — strukturelle Suche
 
-Findet Code nach der **Form** statt nach dem Text. `$NAME` trifft jeden Knoten, `$$$NAME` eine Folge von Geschwistern, und `$_` ist ein Platzhalter, der nichts bindet.
-
-Die Eigenschaft, die daraus einen Matcher macht und nicht einen Regex mit Extra-Schritten: Eine Metavariable, die in einem Muster wiederholt wird, muss denselben Text erfassen.
+Findet Code nach der **Form** statt nach dem Text. `$NAME` trifft jeden Knoten, `$$$NAME` eine Folge von Geschwistern, und `$_` ist ein Platzhalter, der nichts bindet. Eine Metavariable, die in einem Muster wiederholt wird, muss denselben Text erfassen.
 
 ```
 ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
@@ -87,20 +97,14 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 trifft eine Absicherung, die `dispose` auf genau dem aufruft, was sie geprüft hat, und **nicht** eine, die `dispose` auf etwas anderem aufruft.
 
-| Argument      | Bedeutung                                                   |
+| Argument          | Bedeutung                              |
 | ------------- | ----------------------------------------------------------- |
 | `pattern`     | Ein Codefragment mit Metavariablen                          |
 | `path`        | Datei oder Verzeichnis für die Suche; Standard ist der ganze Arbeitsbereich |
 | `language`    | Eine mitgelieferte Grammatik-Id (`dart`, `python`, `rust`, `c`, …). Wird erschlossen, wenn `path` eine Datei nennt |
 | `max_results` | Standard 50                                                 |
 
-:::note[Das Muster wird mit derselben Grammatik geparst wie die Datei]
-Deshalb trifft `dispose(x)` den Aufruf, egal wie er gesetzt, umbrochen oder kommentiert ist — und dieselben Zeichen nie in einem Zeichenkettenliteral oder einem Kommentar.
-:::
-
-:::caution[Ein Fragment wird in einem Gerüst geparst, nicht nackt]
-`dispose(x)` auf Darts oberster Ebene geparst ist eine gültige *Funktionssignatur*. Der Muster-Compiler probiert eine Leiter von Kontexten (Anweisung, Ausdruck, Klassenmember, Deklaration) und nimmt den ersten, der das Fragment annimmt. Ein Muster, das kein Kontext annimmt, wird als nicht parsebar gemeldet, statt gesucht und stillschweigend nicht gefunden zu werden.
-:::
+Das Muster wird von derselben Grammatik geparst wie die Datei. Es trifft daher unabhängig davon, wie der Code gesetzt oder umbrochen ist, und nie innerhalb einer Zeichenkette oder eines Kommentars. Ein Muster, das kein Kontext (Anweisung, Ausdruck, Klassenmitglied, Deklaration) akzeptiert, wird als nicht parsebar gemeldet.
 
 ## `ast_edit` — strukturelle Umschreibung, im Staging
 
@@ -111,8 +115,8 @@ ast_edit(pattern: "dispose($X)", rewrite: "$X.dispose()", language: "dart")
 → (proposed) 12 replacements in 4 files … call resolve with edit_id "edit_1"
 ```
 
-| Argument   | Bedeutung                                       |
-| ---------- | ----------------------------------------------- |
+| Argument          | Bedeutung                              |
+| ---------- | --------------------------------------------------- |
 | `pattern`  | Was getroffen werden soll                       |
 | `rewrite`  | Was dort stehen soll, mit eingesetztem `$NAME` |
 | `path`     | Umfang; Standard ist der ganze Arbeitsbereich  |
@@ -120,20 +124,20 @@ ast_edit(pattern: "dispose($X)", rewrite: "$X.dispose()", language: "dart")
 
 ## `resolve` — eine Änderung im Staging übernehmen oder verwerfen
 
-| Argument  | Bedeutung                      |
-| --------- | ------------------------------ |
+| Argument          | Bedeutung                              |
+| --------- | -------------------------------- |
 | `edit_id` | Aus dem Ergebnis `(proposed)`  |
 | `action`  | `accept` oder `discard`        |
 
-Jede Datei wird mit dem Inhalt verglichen, der beim Staging festgehalten wurde, und **jede** Abweichung lehnt die ganze Änderung ab. Eine nur teilweise angewendete strukturelle Umschreibung hinterlässt einen Baum, der weder unter der alten noch unter der neuen Form kompiliert.
+Jede Datei wird mit dem Inhalt verglichen, der beim Staging festgehalten wurde, und **jede** Abweichung lehnt die ganze Änderung ab.
 
 ---
 
 ## `debug` — einen Debugger steuern
 
-Registriert, wenn der Lauf einen Supervisor für die Debug-Sitzung, ein Arbeitsverzeichnis und eine Unterhaltungs-Id hat. Ob ein Adapter wirklich starten kann, wird beim Aufruf erkannt, nach derselben Schnittmengenregel wie beim Sprachserver (Wurzelmarker *und* Binärdatei). Stufe `exec`; nicht parallel-sicher (eine Sitzung ist Zustand über die Aufrufe hinweg, deshalb läse ein `continue`, das `stack` überholt, einen Frame, der sich schon bewegt hat).
+Registriert, wenn der Lauf einen Supervisor für eine Debug-Sitzung, ein Arbeitsverzeichnis und eine Unterhaltung hat. Ob ein Adapter starten kann, wird beim Aufruf geprüft, nach derselben Regel wie beim Sprachserver (Wurzelmarker *und* Binärdatei). Nicht parallel-sicher.
 
-Eine Sitzung pro Unterhaltung, mit einer harten TTL (30 Minuten). Ein zweites `launch` wird abgelehnt, statt das erste stillschweigend zu ersetzen. In einem Lauf in der Sandbox behält die Sitzung ihre Sandbox über alle Züge hinweg, bis sie endet, und damit höchstens diese 30 Minuten lang.
+Eine Sitzung pro Unterhaltung, die spätestens nach 30 Minuten endet. Ein zweites `launch` wird abgelehnt, statt das erste zu ersetzen. In einem Lauf in der Sandbox behält die Sitzung ihre Sandbox über alle Züge hinweg, bis sie endet.
 
 | Operation     | Argumente                     | Hinweise                                       |
 | ------------- | ----------------------------- | ---------------------------------------------- |
@@ -162,15 +166,15 @@ Eine Sitzung pro Unterhaltung, mit einer harten TTL (30 Minuten). Ein zweites `l
 | `lldb`    | `lldb-dap`                 | `Cargo.toml`, `CMakeLists.txt`                  |
 | `delve`   | `dlv dap`                  | `go.mod`                                        |
 
-`debugpy` bevorzugt ein projektlokales `.venv/bin` oder `venv/bin` gegenüber `$PATH`, wenn der Lauf in der Sandbox läuft: Ein Python aus `$PATH` ist eine andere Umgebung, und ein Attach aus der falschen scheitert so, dass es wie kaputter Code wirkt. Ohne Sandbox benutzt er nur `$PATH`, sodass ein Repository nicht bestimmen kann, welcher Interpreter auf dem Host läuft.
+In einem Lauf in der Sandbox bevorzugt `debugpy` ein projektlokales `.venv/bin` oder `venv/bin` vor `$PATH`. Ohne Sandbox nutzt es nur `$PATH`, sodass ein Repository nicht bestimmen kann, welcher Interpreter auf dem Host läuft.
 
 ---
 
 ## `repl` — ein Skript ausführen, das deine Tools aufruft
 
-Auf jedem Lauf vorhanden, wenn der Server Skripte ausführen kann ([Wann ein Lauf `repl` hat](/de-DE/handbuch/konzepte/code-modus/#wann-ein-lauf-repl-hat)). Das Skript ist einfaches JavaScript, der Rumpf einer async-Funktion, und läuft in einem frischen, abgeschirmten Interpreter in einem eigenen Prozess: ohne Zugriff auf Dateisystem, Netzwerk, Prozesse oder Module. `repl` selbst gehört zur Stufe `read` und sichert sich selbst ab, weil jeder Tool-Aufruf, den das Skript macht, für sich geprüft wird. Auch am MCP-Endpunkt, für Agentenläufe auf einem Server, der Skripte ausführen kann, verfügbar.
+Auf jedem Lauf vorhanden, wenn der Server Skripte ausführen kann ([Wann ein Lauf `repl` hat](/de-DE/handbuch/konzepte/code-modus/#wann-ein-lauf-repl-hat)), und am MCP-Endpunkt für Agentenläufe auf einem Server, der Skripte ausführen kann. Das Skript ist einfaches JavaScript, der Rumpf einer async-Funktion, und läuft in einem frischen, abgeschirmten Interpreter in einem eigenen Prozess. Jeder Tool-Aufruf, den das Skript macht, wird einzeln geprüft.
 
-| Argument | Bedeutung |
+| Argument          | Bedeutung                              |
 | ------------------- | --------------------------------------------------------------------------------------------- |
 | `code` | Das Skript, höchstens 256 KiB |
 | `description` | Pflichtangabe. Eine kurze Bezeichnung für die Zeile in der Unterhaltung |
@@ -186,31 +190,49 @@ return results
   .filter(Boolean);
 ```
 
-Die Beschreibung von `repl` sagt dem Agenten: „Ein Tool, das keines deiner direkten Tools ist, hat in dieser Anfrage keine Definition. Bevor du es zum ersten Mal aufrufst, schlage es mit `describeTool(name)` oder `searchTools(query)` nach, es sei denn, seine genaue Aufrufform wurde dir in dieser Unterhaltung bereits gezeigt.“
-
-`describeTool(name)` liefert die Beschreibung eines Tools, seine Deklaration, seine Eingabe- und Ausgabeschemas und seine Ergebnisnotiz, falls es eine gibt: was ein Skript von einem abgeschlossenen Aufruf erhält, in den eigenen Worten des Tools. Die Beschreibung von `repl` listet die Notizen der direkten Tools auf, die ein Skript aufrufen darf. Ein Ergebnis, das JSON-Text ist, kommt geparst an, außer es enthält mehr als 131.072 Werte: Dann kommt es als Text an, und das Skript parst es mit `JSON.parse`. Der Text eines Ergebnisses von einem Tool eines externen MCP-Servers wird nach 262.144 Zeichen abgeschnitten, und abgeschnittener Text lässt sich nicht mehr parsen.
+### Was ein Skript hat
 
 - `tools.<name>(args)` ruft ein Tool über denselben Filter, dieselben Schutzregeln und dieselbe Genehmigung wie ein direkter Aufruf auf und wird mit einem Fehler abgelehnt, wenn der Aufruf abgelehnt wird oder fehlschlägt. Lesende Aufrufe können gleichzeitig laufen; Aufrufe, die etwas ändern, laufen nacheinander in der Reihenfolge, in der das Skript sie gemacht hat. Während einer seiner Aufrufe auf eine Person wartet, startet das Skript keinen weiteren Aufruf.
-- `ALL_TOOLS`, `searchTools(query, { limit, namespace })`, `describeTool(name)` und `describeNamespace(name)` finden Tools, auch die verbundener MCP-Server. Ein Tool außerhalb der direkten Menge, das ein Skript aufrufen darf, ist nur aus einem Skript aufrufbar; ein direkter Aufruf liefert den Hinweis, wie man es aus `repl` aufruft. Sobald der Server die Skripte des Laufs nicht mehr ausführen kann, wird ein solches Tool stattdessen beim ersten Gebrauch geladen.
-- Abfragen sind begrenzt: eine Anfrage von höchstens 1.024 Zeichen, ein Name oder Namensraum von höchstens 256 Zeichen, `limit` von 0 bis 50 und pro Skript höchstens 200 Abfragen, die insgesamt 2 Sekunden der Serverzeit beanspruchen; zugleich teilen sich alle Skripte eines Arbeitsbereichs 2 Sekunden Abfragezeit, die mit einer Viertelsekunde pro Sekunde zurückgegeben wird. Ist eines der beiden Limits aufgebraucht, werden weitere Abfragen abgewiesen. In einem sehr großen Katalog teilen sich die Beschreibungen in `ALL_TOOLS` etwa eine Million Zeichen gleichmäßig, und eine gekürzte endet in `…`; `describeTool` liefert immer die vollständige Beschreibung. Ein Typ, der zu groß zum Anzeigen ist, lautet `unknown /* too large to show */`, und ein unbekannter Name wird mit den nächstliegenden Namen beantwortet.
-- Tools sind in Namensräumen gruppiert: `builtin` (die eigenen Tools des Harness), `control-center` (die Tools von Control Center) und einer pro verbundenem MCP-Server, benannt nach dem Server. Ein Server, der `builtin`, `control-center` oder `script` heißt oder dessen Name mit `external-` beginnt, in beliebiger Groß- und Kleinschreibung und mit oder ohne Leerzeichen drumherum, wird als `external-` gefolgt von seinem Namen aufgeführt, und kein Tool liegt jemals in `script`.
+- `ALL_TOOLS`, `searchTools(query, { limit, namespace })`, `describeTool(name)` und `describeNamespace(name)` finden Tools, auch die verbundener MCP-Server. `describeTool` liefert Beschreibung, Eingabe- und Ausgabeschemas eines Tools und was ein Skript von ihm erhält. Ein unbekannter Name wird mit den nächstliegenden Namen beantwortet.
+- Namensräume: `builtin` (die eigenen Tools des Harness), `control-center` (die Tools von Control Center), je einer pro verbundenem MCP-Server, nach diesem benannt, und `script` für die eigenen Funktionen des Skripts. Ein Server namens `builtin`, `control-center` oder `script` bzw. ein Server, dessen Name mit `external-` beginnt, wird als `external-` gefolgt von seinem Namen aufgeführt.
+- Ein Ergebnis, das JSON-Text ist, kommt geparst an, außer es enthält mehr als 131.072 Werte; dann kommt es als Text an. Der Text eines Ergebnisses aus dem Tool eines externen MCP-Servers wird bei 262.144 Zeichen abgeschnitten.
 - Nur was das Skript zurückgibt oder an `text()`, `image()` oder `console.*` übergibt, kommt zurück. Ausgabe über dem Budget behält Anfang und Ende, und `read_output` liest den Rest.
-- `store(key, value)` / `load(key)` behalten JSON-Werte für spätere Skripte derselben Unterhaltung und desselben Agenten; gespeichert werden sie erst, wenn das Skript abgeschlossen ist. Die Skripte eines Subagenten haben keinen Speicher.
-- `await tools.ask_user(...)` stellt eine Frage; ihre Antwort wird außerdem dem Ergebnis hinzugefügt. `sleep(ms)`, `setTimeout`, `limits()` sowie `models.embed` / `rank` / `classify` (Einbettungen auf dem Gerät) sind ebenfalls verfügbar.
-- `describeTool(name)` und `searchTools(query)` antworten auch für die eigenen Funktionen des Skripts, die keine Tools sind: `text`, `image`, `store`, `load`, `sleep`, `setTimeout`, `clearTimeout`, `limits`, `exit` und `models.*`, unter dem Namensraum `script`.
-- Aus einem Skript nicht aufrufbar: `repl`, `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools` und die `vibe_*`-Verben.
-- Ein Skript liest die Vergangenheit seines eigenen Laufs: `history({start, role, tool, limit})` blättert im Transkript der Unterhaltung (höchstens 50 Zeilen pro Aufruf; übergib das `next_start` der vorherigen Seite als `start`), `outputs()` listet die Tool-Ausgaben auf, die für diese Unterhaltung und diesen Agenten gespeichert sind, und `loadOutput(handle)` liest 16.384 Zeichen einer davon. `storedKeys()` listet die gespeicherten Schlüssel mit ihrer Größe. `keep(value, label)` speichert einen großen Wert als Ausgabe, die ein späteres Skript oder `read_output` lesen kann; gespeichert wird sie erst, wenn das Skript abgeschlossen ist (1 MiB pro Wert, 64 Werte und 16 MiB pro Lauf). `limits().returnBudgetChars` sagt, wie viel vom Ausgabebudget noch übrig ist. Ein nur lesender Lauf (ein Review eines Ziels) kann lesen, aber weder speichern noch behalten. Bei Claude Code und ACP funktioniert `history()`, während `outputs()`, `loadOutput()` und `keep()` abgelehnt werden, weil Control Center für diese Läufe keine Tool-Ausgaben speichert.
+- `store(key, value)` / `load(key)` behalten JSON-Werte für spätere Skripte derselben Unterhaltung und desselben Agenten und werden erst gespeichert, wenn das Skript abgeschlossen ist. `storedKeys()` listet sie auf. Die Skripte eines Subagenten haben keinen Speicher.
+- `history({start, role, tool, limit})` blättert im Transkript der Unterhaltung (höchstens 50 Zeilen pro Aufruf; übergib das `next_start` der vorherigen Seite als `start`). `outputs()` listet die Tool-Ausgaben auf, die für diese Unterhaltung und diesen Agenten gespeichert sind, und `loadOutput(handle)` liest 16.384 Zeichen einer davon. `keep(value, label)` speichert einen großen Wert als Ausgabe, die ein späteres Skript oder `read_output` lesen kann; gespeichert wird sie erst, wenn das Skript abgeschlossen ist (1 MiB pro Wert, 64 Werte und 16 MiB pro Lauf). Ein nur lesender Lauf (ein Review eines Ziels) kann lesen, aber weder speichern noch behalten. Bei Claude Code funktioniert `history()`, während `outputs()`, `loadOutput()` und `keep()` abgelehnt werden.
+- `await tools.ask_user(...)` stellt eine Frage. `sleep(ms)`, `setTimeout`, `clearTimeout`, `exit`, `limits()` (mit `returnBudgetChars`, dem verbleibenden Ausgabebudget) und `models.embed` / `rank` / `classify` (Einbettungen auf dem Gerät) sind ebenfalls verfügbar.
+- Nicht aus einem Skript aufrufbar: `repl`, `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, die `vibe_*`-Verben und die MCP-Tools, die unter [nicht aus einem Skript aufrufbar](/de-DE/handbuch/referenz/mcp-tools/#direkt-nur-über-skript-oder-beim-ersten-gebrauch-geladen) stehen. `bash` lehnt `run_in_background` aus einem Skript ab, und `create_ticket` lehnt `assignee` ab.
 - Ein Fehler wegen Timeout, Ausgabe-Überlauf oder Aufruflimit sagt, wie man ihn behebt.
 
-Ein Lauf führt immer nur ein Skript gleichzeitig aus. Die Grenzwerte und was bei jedem geschieht, stehen auf der Seite [Code-Modus](/de-DE/handbuch/konzepte/code-modus/#grenzwerte); jedes Skript wird unter **Observability → Code-Ausführungen** aufgezeichnet.
+Ein Lauf führt immer nur ein Skript gleichzeitig aus. Jedes Skript wird unter **Observability → Code-Ausführungen** aufgezeichnet.
+
+### Grenzwerte
+
+Ein Admin des Arbeitsbereichs passt sechs Grenzwerte unter **Einstellungen → Arbeitsbereich → Code-Modus** an (**Grenzwerte anpassen**). `timeout_ms` und `max_output_tokens` können sie für ein einzelnes Skript nur senken.
+
+| Grenzwert | Standard | Bereich | Wenn er erschöpft ist |
+| --- | --- | --- | --- |
+| Zeit pro Skript | 5 min | 1 s bis 25 min | Das Skript wird angehalten, und der Agent wird darüber informiert, dass die Zeit abgelaufen ist. |
+| Prozessorzeit | 30 s | 1 s bis 2 min | Das Skript wird angehalten. |
+| Speicher | 256 MiB | 16 MiB bis 1 GiB | Das Skript wird angehalten. Der Serverinhaber kann für den ganzen Server eine niedrigere Obergrenze setzen. |
+| Werkzeugaufrufe pro Skript | 500 | 1 bis 5.000 | Weitere Aufrufe werden abgelehnt, und das Skript erfährt den Grund. |
+| Aufrufe gleichzeitig | 8 | 1 bis 32 | Schreibgeschützte Aufrufe darüber hinaus warten, bis sie an der Reihe sind. Aufrufe, die etwas ändern, laufen immer nacheinander. |
+| Ausgabe, die der Agent liest | 10.000 Tokens | 100 bis 50.000 | Die Ausgabe wird auf ihren Anfang und ihr Ende gekürzt, und der Rest kann vom Agenten auf Anfrage gelesen werden. |
+
+Zeit, in der auf eine Person gewartet wird, etwa auf eine Freigabe oder eine Frage, zählt nicht gegen das Zeitlimit.
+
+Feste Grenzwerte: Der Quelltext eines Skripts ist höchstens 256 KiB groß, die Argumente eines Tool-Aufrufs 1 MiB und 16.384 Werte, ein Befehl, den ein Skript an ein eingebautes Tool übergibt, das ihn ausführt, 16 KiB, ein Ergebnis, das an das Skript übergeben wird, 4 MiB, ein gespeicherter Wert 256 KiB, und alles, was eine Unterhaltung und ein Agent zusammen speichern, 1 MiB. Bis zu vier Bilder erreichen das Modell. Ein Skript kann höchstens 10-mal um Freigabe bitten und höchstens 10 Fragen stellen.
+
+Nachschlagen: eine Abfrage für `searchTools` mit höchstens 1.024 Zeichen, ein Tool- oder Namensraumname mit höchstens 256 Zeichen, höchstens 50 Treffer und höchstens 200 Nachschlagevorgänge, die je Skript 2 Sekunden der Serverzeit beanspruchen; darüber hinaus werden weitere Nachschlagevorgänge abgelehnt. Alle Skripte eines Arbeitsbereichs teilen sich 2 Sekunden Nachschlagezeit, die jede Sekunde um eine Viertelsekunde zurückkommt.
+
+Der Serverinhaber begrenzt, wie viele Skripte gleichzeitig laufen und wie viel Speicher eines davon nutzen darf; siehe die [`cc_server`-CLI](/de-DE/handbuch/referenz/cc-server-cli/#code-modus).
 
 ---
 
 ## `eval` — persistente Interpreter
 
-Eine Python- oder JavaScript-Zelle, deren Variablen, Importe und geladene Daten zwischen den Aufrufen erhalten bleiben. Stufe `exec`; nicht parallel-sicher. Nicht aus einem `repl`-Skript aufrufbar, und eine Zelle kann die Tools des Laufs nicht aufrufen: Um Tools aus Code aufzurufen, nutze [`repl`](#repl--ein-skript-ausführen-das-deine-tools-aufruft).
+Eine Python- oder JavaScript-Zelle, deren Variablen, Importe und geladene Daten zwischen den Aufrufen erhalten bleiben. Nicht parallel-sicher. Nicht aus einem `repl`-Skript aufrufbar, und eine Zelle kann die Tools des Laufs nicht aufrufen.
 
-| Argument      | Bedeutung                                        |
+| Argument          | Bedeutung                              |
 | ------------- | ------------------------------------------------ |
 | `code`        | Die Zelle                                        |
 | `description` | Pflicht. 5–10 Wörter für die Beschriftung im Transkript |
@@ -218,22 +240,20 @@ Eine Python- oder JavaScript-Zelle, deren Variablen, Importe und geladene Daten 
 | `reset`       | Verwirft den Interpreter und startet zuerst sauber |
 
 - Der letzte Ausdruck wird wie in einem Notebook zurückgegeben.
-- `display()` funktioniert, ein pandas-Frame wird als Tabelle dargestellt, und eine matplotlib-Figure kommt als **Bild zurück, das das Transkript anzeigt**.
-- Die IPython-Idiome, die du reflexartig tippst — `%pip`, `%cd`, `!cmd`, `%%bash`, `%%timeit` — werden in gewöhnlichen Code umgeschrieben. `%pip` leert außerdem `sys.modules`, damit der nächste `import` sieht, was gerade installiert wurde.
-- Eine Zelle, die mehr ausgibt als ihr Ausgabebudget, behält das erste Dreiviertel und das letzte Viertel, mit einer Zeile, die sagt, wie viele Zeichen und Bilder verworfen wurden.
+- `display()` funktioniert, ein pandas-Frame wird als Tabelle dargestellt, und eine matplotlib-Figure kommt als Bild zurück, das das Transkript anzeigt. Höchstens vier Bilder pro Zelle.
+- `%pip`, `%cd`, `!cmd`, `%%bash` und `%%timeit` werden in gewöhnlichen Code umgeschrieben. Nach `%pip` sieht der nächste `import`, was gerade installiert wurde.
+- Eine Zelle, die mehr ausgibt als ihr Ausgabebudget, behält das erste Dreiviertel und das letzte Viertel, mit einer Zeile, die sagt, wie viel verworfen wurde.
 - Ist der Interpreter beendet worden, ohne dass es verlangt wurde, erfährt die nächste Zelle einmal, dass ihre früheren Variablen weg sind.
 
-:::note[Wo der Kernel läuft]
-In der Kapsel der Unterhaltung, wenn sie eine hat, sonst in der OS-Sandbox des Laufs auf dem Host. Ohne Sandbox oder mit einer Sandbox, die nicht verfügbar ist, läuft er unbegrenzt, und `eval` fragt nach der Freigabe für die Ausführung auf dem Host. Er bootet dafür keine Kapsel — dieselbe Regel, die einen Rig-Tab am automatischen Start hindert.
-:::
+Der Kernel läuft in einem laufenden Linux-Terminal-Rig der Unterhaltung, dessen Token nicht pushen kann; sonst in der Sandbox des Laufs auf dem Server. Ist die Sandbox aus oder nicht verfügbar, läuft er ohne Einschränkung, und `eval` fragt nach der Freigabe für die Ausführung auf dem Host. Er startet nie selbst ein Rig.
 
 ---
 
 ## `bash` im Hintergrund
 
-`bash` mit `run_in_background: true` startet den Befehl und kehrt sofort mit einem Handle (`b1`, `b2`, …) zurück, statt zu warten. Der Agent arbeitet weiter oder beendet seinen Zug und wird geweckt, wenn der Befehl endet.
+`bash` mit `run_in_background: true` startet den Befehl und kehrt sofort mit einem Handle (`b1`, `b2`, …) zurück. Der Agent arbeitet weiter oder beendet seinen Zug und wird geweckt, wenn der Befehl endet.
 
-| Argument | Bedeutung |
+| Argument          | Bedeutung                              |
 | ------------------- | ------- |
 | `run_in_background` | `true`, um zu starten und sofort zurückzukehren |
 | `timeout_seconds` | Sekunden, bis der Befehl beendet wird: standardmäßig 600, höchstens 3.600 |
@@ -242,36 +262,36 @@ In der Kapsel der Unterhaltung, wenn sie eine hat, sonst in der OS-Sandbox des L
 - Höchstens 4 Hintergrundbefehle laufen gleichzeitig in einem Lauf. Jeder wird bei seinem Timeout und am Ende des Laufs beendet, zusammen mit jedem Prozess, den er gestartet hat.
 - Wenn ein Befehl endet, erhält der Agent eine Mitteilung mit dem Exit-Code, den letzten 2.000 Zeichen der Ausgabe und einem `read_output`-Handle für den Rest.
 - Ein Agent, dessen einzige verbleibende Arbeit ein Hintergrundbefehl ist, wartet, ohne das Modell aufzurufen, und der Watchdog für Stille des Laufs pausiert, während er wartet.
-- `bash_output(handle)` liest den Zustand und die letzte Ausgabe eines Befehls; `bash_kill(handle)` stoppt ihn. Beide sagen, wenn das Ergebnis schon zugestellt wurde.
+- `bash_output(handle)` liest den Zustand und die letzte Ausgabe eines Befehls; `bash_kill(handle)` stoppt ihn.
 - Ein Skript kann keinen Hintergrundbefehl starten. Claude Code hat seine eigene Hintergrund-Bash; Control Center hält diesen Lauf höchstens 10 Minuten offen, nachdem der Zug beendet wurde, der eine Aufgabe laufen gelassen hat.
 
 ## `compact` — Platz im Kontextfenster freimachen
 
-Verdichtet den älteren Kontext der Unterhaltung vor dem nächsten Modellaufruf und behält, was `focus` nennt (höchstens 1.000 Zeichen). Die neuesten Züge bleiben wörtlich erhalten. Die Budgetzeile des Agenten pro Zug zeigt die Kontextnutzung bei 70, 80 und 90 %, und das Tool lohnt sich ab etwa 70 % vor einer langen neuen Arbeitsphase. Der Hook `preCompact` des Serverinhabers kann den Fokus ergänzen ([Shell-Hooks](/de-DE/handbuch/referenz/agentenkonfiguration/#shell-hooks)). Nach einer Verdichtung fügt der Server einen Block „Still in flight“ hinzu: das Ziel, ausstehende Weckrufe, offene Anfragen, Hintergrundbefehle, die Checkliste und gespeicherte Schlüssel, jeweils mit dem Aufruf, der sie wiederherstellt.
+Verdichtet den älteren Kontext der Unterhaltung vor dem nächsten Modellaufruf und behält, was `focus` nennt (höchstens 1.000 Zeichen). Die neuesten Züge bleiben wörtlich erhalten. Die Budgetzeile des Agenten pro Zug zeigt die Kontextnutzung bei 70, 80 und 90 %. Der Hook `preCompact` des Serverinhabers kann den Fokus ergänzen ([Shell-Hooks](/de-DE/handbuch/referenz/agentenkonfiguration/#shell-hooks)). Nach einer Verdichtung fügt der Server einen Block „Still in flight“ hinzu: das Ziel, ausstehende Weckrufe, offene Anfragen, Hintergrundbefehle, die Checkliste und gespeicherte Schlüssel, jeweils mit dem Aufruf, der sie wiederherstellt.
 
 ---
 
 ## `ask_user` — dem Menschen eine Frage stellen
 
-Stufe `read`. Der **einzige** Weg, auf dem ein Lauf den Betreiber etwas fragt. Es zeichnet eine nummerierte Karte in die Unterhaltung und blockiert, bis jemand antwortet, überspringt oder die Frage ins Timeout läuft. Schreib die Frage nie als Chat-Nachricht — das beendet den Zug.
+Der **einzige** Weg, auf dem ein Lauf den Betreiber etwas fragt. Er zeichnet eine nummerierte Karte in die Unterhaltung und blockiert, bis jemand antwortet, überspringt oder die Frage ins Timeout läuft.
 
 | Argument          | Bedeutung                              |
-| ----------------- | -------------------------------------- |
+| -------------- | ------------------------------------------ |
 | `question`        | Was gefragt werden soll                |
 | `context`         | Optional: warum du fragst und was an der Antwort hängt |
 | `options[]`       | Auswahlmöglichkeiten, jede `{label, description?}` |
 | `allow_free_text` | Ob eine getippte Antwort angenommen wird |
 | `multi_select`    | Ob mehrere Optionen gewählt werden dürfen |
 
-Ein Überspringen ist Erfolg: Mach auf einer genannten Annahme weiter und frag nicht noch einmal. Ein Timeout ist ein Fehler mit derselben Anweisung. Freigabeaufforderungen („darf ich das tun?“) sind ein eigenes Tor und erscheinen als dieselbe Karte in der Unterhaltung.
+Ein Überspringen ist ein Erfolg: Der Agent macht mit einer genannten Annahme weiter und fragt nicht erneut. Ein Timeout ist ein Fehler mit derselben Anweisung. Freigabe-Abfragen („darf ich das tun?“) erscheinen als dieselbe Karte.
 
-Registriert nur, wenn ein Frage-Port und ein Zielbereich beide da sind. Ohne angeschlossenen Menschen **schlägt** der Aufruf **fehl**, statt für immer zu blockieren — dieselbe fail-closed-Haltung, die ein Schutzregel-`prompt` ohne verbundene zuständige Person einnimmt.
+Nur registriert, wenn der Lauf einen Fragekanal sowie einen Bereich und eine Unterhaltung hat, in denen gefragt werden kann. Ohne angeschlossene Person schlägt der Aufruf **fehl**, statt für immer zu blockieren.
 
 ---
 
 ## `vibe_*` — Hintergrund-Worker steuern
 
-Registriert nur, solange der [Vibe-Modus](/de-DE/handbuch/anleitungen/hintergrund-worker-steuern/) an ist. Alle fünf liegen auf der Stufe `read`: Das Tor gehört auf die Tools des Workers, dort, wo die Bearbeitung wirklich geschieht.
+Nur registriert, solange der [Vibe-Modus](/de-DE/handbuch/anleitungen/hintergrund-worker-steuern/) an ist. Alle fünf haben die Stufe `read`: Das Tor gehört auf die Tools des Workers, dort, wo die Bearbeitung tatsächlich geschieht.
 
 | Tool         | Argumente                                | Hinweise                                    |
 | ------------ | ---------------------------------------- | ------------------------------------------- |
@@ -282,3 +302,10 @@ Registriert nur, solange der [Vibe-Modus](/de-DE/handbuch/anleitungen/hintergrun
 | `vibe_list`  | —                                        | Stufe, Status, verstrichene Zeit und letztes Ergebnis |
 
 `tier` ist `fast` (mechanische Arbeit mit klarer Vorgabe) oder `good` (Entwurf, Einschätzung oder die Prüfung dessen, was ein `fast`-Worker erzeugt hat).
+
+## Siehe auch
+
+- [MCP-Tools](/de-DE/handbuch/referenz/mcp-tools/)
+- [Code-Modus](/de-DE/handbuch/konzepte/code-modus/)
+- [Werkzeugkontext und Prompt-Caching](/de-DE/handbuch/konzepte/tool-kontext/)
+- [`cc_server` CLI](/de-DE/handbuch/referenz/cc-server-cli/)

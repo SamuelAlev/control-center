@@ -2,122 +2,15 @@
 title: Configurar políticas del entorno aislado
 description: Qué limita una ejecución de agente, cómo saber si el entorno aislado del sistema operativo la está envolviendo y cómo deciden las reglas de acciones lo que un agente puede enviar o alcanzar.
 slug: es-ES/manual/guias/politicas-de-entorno-aislado
-sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
+sourceHash: caf1812603510780a43b28215704ee5f91a5d630
 ---
 
-Que una ejecución de agente esté en un entorno aislado se decide en el servidor,
-al arrancar (`--sandbox`). El interruptor **Activar sandboxing** y el selector
-**Backend** de **Ajustes → Servidor → Mantenimiento** son
-preferencias que se guardan en tu dispositivo. La detección de host de la
-tarjeta **Aislamiento** informa de qué puede envolver el host del servidor.
-
-Dos controles llegan a una ejecución y esta guía cubre ambos: las reglas de
-acciones de **Ajustes → Espacio de trabajo → Permisos de agentes**, que deciden
-qué puede enviar, abrir o alcanzar un agente, y el propio flag `--sandbox` del
-servidor.
-
-## Qué limita una ejecución de agente
-
-Seis cosas sujetan a un agente. La primera es el entorno aislado del sistema
-operativo y es la única condicional: las otras cinco se aplican en cualquier
-host.
-
-| Frontera                 | Qué hace                                                                                                                                                                                      |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| El entorno aislado del sistema operativo | Seatbelt en macOS, bubblewrap en Linux y WSL2. Envuelve la CLI de Claude Code, los adaptadores ACP y la herramienta `bash` del arnés. **Ausente en Windows y en Linux sin `bwrap` y `socat`, donde solo arrancan las ejecuciones del propietario del servidor** |
-| Su propio worktree         | Cada conversación recibe un checkout con copia en escritura. El checkout original se incorpora a la ejecución como ruta de denegación de escritura, y es el entorno aislado quien lo aplica                                            |
-| Credenciales del bróker     | El bróker de credenciales emite un entorno por ejecución y lo revoca al desmontar. Su token de GitHub puede leer pero no hacer push: un push pasa por Control Center, que primero pregunta a la regla de push |
-| Barandillas de acciones        | Cada herramienta mutadora declara sus clases de efecto y la barandilla las resuelve antes de que se ejecute la llamada. Un `prompt` sin ningún aprobador conectado se deniega                                                 |
-| Saneamiento del entorno | ACP y la herramienta `bash` del arnés reciben un entorno filtrado. Claude Code a través de `NoSandboxAdapter` hereda el entorno del host                                                                  |
-| La superficie de herramientas del modo  | Un modo de solo lectura elimina por completo las herramientas que mutan el worktree y fija el propio verbo de salida del modo para que este siga pudiendo entregar                                                                         |
-
-Tres cosas son más débiles de lo que parecen:
-
-- Solo el **arnés integrado** aplica la puerta de herramientas, los contratos de
-  finalización y las reglas estructurales del modo. El adaptador de Claude Code
-  no. En particular, Claude Code se lanza con `--dangerously-skip-permissions`,
-  porque un `claude -p` no interactivo se quedaría bloqueado para siempre en su
-  propio prompt; así que Control Center ni ve ni pone puertas a las propias llamadas de lectura, escritura y edición de Claude, y sus comandos de bash solo los comprueba un hook que lee la línea de comandos. Donde el entorno
-  aislado está activado, es la frontera que los rodea.
-- Las herramientas de archivos en proceso del arnés (read, write, edit, apply
-  patch, search, find, search_files) se ejecutan dentro del proceso del servidor,
-  así que ningún perfil de entorno aislado las limita. Solo la herramienta `bash`
-  pasa por el ejecutor de comandos aislado. Esas herramientas están acotadas por
-  su propio confinamiento de rutas y por las barandillas de acciones.
-- En un host sin backend, solo arrancan las ejecuciones de las que es responsable el propietario del servidor, y para ellas la primera fila no se aplica. Las ejecuciones de los demás se rechazan. Con `--sandbox off`, todas las ejecuciones de los miembros arrancan sin la primera fila. En cualquier caso, ACP y la herramienta `bash` del arnés recurren al saneamiento del entorno más la política de comandos, y Claude Code hereda el entorno del host a través de `NoSandboxAdapter`. El servidor indica en qué caso estás en su registro de arranque. Consulta el tuyo más abajo.
-
-## Decidir qué puede enviar un agente
-
-No hay ningún interruptor por agente para git push, GitHub, tickets o la red.
-Cada uno es una regla de acción:
-
-| Regla                                  | Valor predeterminado | Qué cubre                                                                         |
-| -------------------------------------- | -------------------- | --------------------------------------------------------------------------------- |
-| **Enviar a un remoto**                 | Preguntar primero    | Cada `git push` a GitHub, sea cual sea el adaptador                               |
-| **Abrir una pull request**             | Preguntar primero    | Las herramientas de pull request de Control Center. `gh pr create` no funciona en una ejecución                                |
-| **Actualizar o fusionar una pull request** | Preguntar primero    | Los comentarios de un agente en su pull request, las ediciones de su título o descripción y las revisiones publicadas, mediante las herramientas de Control Center. `gh pr comment`, `gh pr edit`, `gh pr review`, `gh pr merge` y `gh pr close` no funcionan en una ejecución                     |
-| **Escribir en un rastreador externo**  | Preguntar primero    | Escrituras de tickets con las herramientas de Control Center y `gh issue`         |
-| **Acceder a la red**                   | Permitir             | Si el entorno aislado tiene red, y las herramientas web del arnés                 |
-
-1. Ve a **Ajustes → Espacio de trabajo → Permisos de agentes**
-2. Elige el ámbito —**Espacio de trabajo**, **Agente** o **Espacio**— y, en la
-   fila de la regla, elige **Permitir**, **Preguntar primero** o **Denegar**
-
-Las reglas de push limitadas a ramas, como una que deniega los push a `main`,
-también se aplican: consulta [Barandillas](/es-ES/manual/conceptos/barandillas/).
-
-Punto de control: pide al agente que haga push de una rama. Con **Preguntar
-primero** recibes una aprobación que indica el repositorio y las refs; con
-**Denegar**, git muestra
-`! [remote rejected] <ref> (Control Center policy: …)`.
-
-Cómo llega cada regla a la ejecución:
-
-- **El push** se aplica por lo que tiene la ejecución. Su token de GitHub cubre
-  el único repositorio de la ejecución y no puede hacer push: puede leer
-  contenido y, cuando el miembro responsable puede hacer push, comentar en pull
-  requests. Su configuración de git envía cada push a GitHub
-  a una pasarela de loopback en `cc_server`, que pregunta a la regla y solo
-  entonces reenvía el push con un token de escritura que el agente nunca ve. La
-  pasarela solo reenvía al repositorio propio del worktree o a un repositorio
-  de GitHub vinculado al espacio de trabajo. Esto vale para todos los
-  adaptadores.
-- **Las pull requests y las issues desde un shell** se reconocen por la línea
-  de comandos, en la herramienta `bash` del arnés y, mediante un hook, en la
-  herramienta `Bash` de Claude Code. Un agente que oculte el comando (un
-  script, `eval`, una llamada directa a la API) se salta esta comprobación,
-  pero no la pasarela de push.
-- **Las claves de tickets** nunca se colocan en el entorno aislado. Los agentes
-  escriben tickets con las herramientas MCP de Control Center, que preguntan a
-  la regla.
-- **La red** se resuelve una sola vez, cuando arranca la ejecución.
-  **Denegar** desactiva la red del entorno aislado; **Permitir** y **Preguntar
-  primero** la dejan activada, y con **Preguntar primero** las herramientas
-  `web_fetch` y `web_search` del arnés siguen preguntando en cada llamada.
-  Mientras la red está activada, GitHub siempre está en la lista de permitidos
-  de salida.
-
-:::note[De dónde sale el token de GitHub de la ejecución]
-El token se emite para la ejecución desde la GitHub App del espacio de trabajo,
-la app propia del servidor o Control Center Connect, y se limita a lo que el
-miembro responsable (quien lo pidió o, si no, el propietario del espacio de
-trabajo) puede hacer en ese repositorio. Nunca es el propio inicio de sesión de
-un miembro entregado por completo, y no hay ningún token de respaldo: cuando no
-se puede emitir ninguno, la ejecución arranca sin él y sus notas explican por
-qué.
-:::
+Si las ejecuciones de agentes están aisladas en un sandbox lo decide el servidor, al arrancar. Lo que un agente puede enviar, abrir o alcanzar lo deciden las reglas de acción en **Ajustes → Espacio de trabajo → Permisos de agentes**. Lo que contiene cada capa se explica en [Sandbox y seguridad](/es-ES/manual/conceptos/entorno-aislado-y-seguridad/).
 
 ## Comprobar si tus ejecuciones de agente están en un entorno aislado
 
-Lo deciden dos cosas, ambas en el servidor: si el host ofrece un backend y si
-`--sandbox` está activado. Compruébalas en ese orden.
-
 1. Ve a **Ajustes → Servidor → Mantenimiento**
-2. Consulta la tarjeta **Aislamiento**. El dato **Host** es la máquina en la que
-   se ejecuta `cc_server`, no la que estás mirando. El campo **Backend** muestra
-   **Native sandbox** (Seatbelt en macOS, bubblewrap en Linux y WSL2) o
-   **No isolation**. El dato **En vigor** es la preferencia de este dispositivo,
-   no el envoltorio que usa realmente el servidor.
+2. Lee la tarjeta **Aislamiento**. **Host** es la máquina en la que se ejecuta `cc_server`, no la que estás mirando, y el backend que detectó es **Native sandbox** (Seatbelt en macOS, bubblewrap en Linux y WSL2) o **No isolation**. El interruptor **Activar sandboxing** y el selector de backend son preferencias de este dispositivo; no cambian la forma en que el servidor ejecuta los agentes.
 3. Consulta el registro de arranque del servidor. Imprime exactamente una de estas tres líneas:
    - `agent sandbox ON` más la nota del backend: las ejecuciones van envueltas
    - `no OS-native agent sandbox on this host` más una indicación de instalación
@@ -125,108 +18,52 @@ Lo deciden dos cosas, ambas en el servidor: si el host ofrece un backend y si
      propietario del servidor, sin envolver, y las de los demás se rechazan
    - `agent sandbox DISABLED by --sandbox off`: arrancan las ejecuciones de todos
      los miembros, sin envolver
-4. La línea de exposición que se imprime al arrancar dice lo mismo en una palabra:
-   `sandbox=native`, `sandbox=off` o `sandbox=unavailable`.
 
-`GET /healthz` no informa del estado del entorno aislado, así que el registro de
-arranque es la comprobación.
+La línea de exposición que se imprime al arrancar dice lo mismo en una palabra: `sandbox=native`, `sandbox=off` o `sandbox=unavailable`.
 
-Solo el propietario del servidor decide ejecutar sin entorno aislado. Para hacerlo
-para todos, inicia el servidor con `--sandbox off` o define `CC_SERVER_SANDBOX=off`.
-Entonces las ejecuciones de agentes de todos los miembros se ejecutan sin confinar
-en esa máquina, así que es una decisión sobre todos los que usan el servidor, tomada
-una vez al arrancar. El valor predeterminado es `on`: envuelve cada ejecución cuando
-el host tiene un backend y, cuando no lo tiene, arranca solo las ejecuciones del
-propietario.
+Solo el propietario del servidor decide ejecutar sin entorno aislado. Para hacerlo para todos, inicia el servidor con `--sandbox off` o define `CC_SERVER_SANDBOX=off`. Entonces las ejecuciones de agentes de todos los miembros se ejecutan sin confinar en esa máquina.
 
-Hay dos situaciones que nunca reciben un envoltorio de entorno aislado nativo. En
-**Windows**, la sonda nativa siempre informa de que no está disponible y no hay
-nada que instalar, así que solo arrancan las ejecuciones del propietario del servidor salvo que el propietario pase `--sandbox off`. El backend `microvm` es
-aparte (terminales interactivas y rigs) y está sujeto a sonda según su propio
-runtime. En **Linux y WSL2**, tanto `bwrap` como `socat` deben estar en el
-`PATH`; sin ellos, la sonda informa de que no está disponible y nombra los
-paquetes que faltan, y solo arrancan las ejecuciones del propietario.
+:::caution[Linux y WSL2]
+Con bubblewrap instalado y el sandbox activado, cada ejecución de agente falla de forma cerrada, incluida la del propietario. Consulta [Backends de sandbox](/es-ES/manual/referencia/backends-de-entorno-aislado/#linux-bubblewrap).
+:::
 
-En Linux/WSL2 con bubblewrap instalado, los globs de archivos de secretos de la
-política estándar no se pueden aplicar a los archivos que un agente cree después,
-así que cada ejecución nativa falla en lugar de ignorar las reglas en silencio, también
-las del propietario. Por tanto, una sonda de arranque positiva no significa que un
-despacho en Linux pueda iniciarse: hoy, un servidor Linux ejecuta agentes con
-`--sandbox off`, o sin bubblewrap solo para el propietario. `--sandbox off` es una
-exclusión deliberada sin confinamiento, no una frontera de seguridad sustitutiva.
+## Decidir qué puede enviar un agente
 
-## Saber qué prohíbe ya un modo
-
-El modo se guarda por espacio y alimenta al resolutor de barandillas como la capa
-de **preajuste del modo**. Tres de los cuatro modos son de solo lectura, y un
-modo de solo lectura rechaza doce clases de efecto de plano:
-
-| Modo               | Worktree  | Rechazadas por el preajuste                                                                                                                                                            |
-| ------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Agent** (`chat`) | Se puede escribir  | Ninguna: se aplican los valores predeterminados integrados                                                                                                                                            |
-| **Plan**           | Solo lectura | Eliminar un archivo, escribir fuera del worktree, hacer commit, hacer push, abrir una PR, publicar o fusionar, escribir en un proveedor externo de tickets, instalar un paquete, lanzar un proceso, cambiar la estructura del espacio de trabajo, arrancar o controlar un recinto, ejecutar comandos en el host |
-| **Review**         | Solo lectura | Las mismas doce. No lo puede seleccionar el usuario: el compositor solo ofrece Agent, Plan y Orchestrate                                                                                         |
-| **Orchestrate**    | Solo lectura | Las mismas doce                                                                                                                                                                     |
-
-Los modos de solo lectura no rechazan a propósito el acceso a la red ni a los
-secretos: la investigación es justo su objetivo.
-
-## Exigir aprobación antes de que se ejecute una acción
-
-La aprobación es una decisión de las barandillas, no un ajuste del entorno
-aislado.
+No hay un interruptor por agente para git push, GitHub, tickets o la red. Cada uno es una regla de acción: **Enviar a un remoto**, **Abrir una pull request**, **Actualizar o fusionar una pull request**, **Escribir en un rastreador externo** y **Acceder a la red**.
 
 1. Ve a **Ajustes → Espacio de trabajo → Permisos de agentes**
-2. Define la clase de acción como **Preguntar primero** en el ámbito de espacio de trabajo, agente o espacio
+2. Elige el ámbito —**Espacio de trabajo**, **Agente** o **Espacio**— y, en la
+   fila de la regla, elige **Permitir**, **Preguntar primero** o **Denegar**
 
-Una decisión **Preguntar primero** interrumpe la ejecución y te pregunta. Si no
-hay ningún aprobador conectado, falla en cerrado y la acción se deniega. Consulta
-[Configurar barandillas](/es-ES/manual/guias/configurar-barandillas/) para ver el
-orden de resolución completo.
+Punto de control: pide al agente que haga push de una rama. Con **Preguntar
+primero** recibes una aprobación que indica el repositorio y las refs; con
+**Denegar**, git muestra
+`! [remote rejected] <ref> (Control Center policy: …)`.
+
+**Acceder a la red** se lee al iniciar la ejecución: **Denegar** desactiva la red del sandbox para esa ejecución. Todas las plantillas de política deniegan los push a `main`, `master`, `release/*` y `production`; consulta [Empezar desde una plantilla](/es-ES/manual/guias/configurar-barandillas/#empezar-desde-una-plantilla).
+
+## Revisar y revocar permisos de ejecución
+
+En macOS, el sandbox no ejecuta programas de carpetas dentro de tu directorio personal, salvo que sean toolchains instaladas o los worktrees propios de la ejecución. Cuando un agente necesita uno de otra carpeta, aparece una tarjeta que pregunta si los agentes pueden ejecutar programas desde ella. Tu respuesta se guarda para el espacio de trabajo, como **Permitido** o **Bloqueado**, y la tarjeta no vuelve a mostrarse para esa carpeta.
+
+1. Ve a **Ajustes → Servidor → Sandbox**
+2. Lee **Permisos de ejecución**: cada carpeta, si está permitida o bloqueada,
+   y cuándo decidiste
+3. Para deshacer una decisión, pulsa **Revocar** y confirma. Se te volverá a preguntar la próxima vez que un agente necesite un programa de esa carpeta
+
+Cualquier miembro que reciba la tarjeta puede responderla, y todos ven la lista; revocar necesita el rol `admin`. Un permiso se concede solo al responder la tarjeta, nunca desde esta página.
 
 ## Solución de problemas
 
 ### Un agente no puede hacer push y yo nunca lo denegué
 
-Lee lo que ha mostrado git. `Control Center policy: …` significa que una regla
-denegó el push o que un **Preguntar primero** quedó sin respuesta.
-`… is not linked to this workspace` significa que el push apunta a un
-repositorio que no es el del worktree ni está vinculado al espacio de trabajo.
-`Control Center has no GitHub credential that can push …` significa que no se pudo emitir
-ningún token de push: instala la GitHub App en ese repositorio o inicia sesión en GitHub.
+Lee lo que ha mostrado git. `Control Center policy: …` significa que una regla denegó el push o que un **Preguntar primero** quedó sin respuesta. `… is not linked to this workspace` significa que el push apunta a un repositorio que no es el del worktree ni está vinculado al espacio de trabajo. `Control Center has no GitHub credential that can push …` significa que no se pudo emitir ningún token de push: instala la GitHub App en ese repositorio o inicia sesión en GitHub. Un push también necesita el permiso de escritura en el repositorio para la persona en cuyo nombre actúa la ejecución.
 
 ### Mi ejecución de agente fue rechazada con «Este servidor no tiene sandbox»
 
-La ejecución muestra **Los agentes necesitan un sandbox en este servidor** con «Este servidor no tiene sandbox, así que solo su propietario puede ejecutar agentes aquí. El propietario puede instalar el sandbox o desactivar el sandboxing para todos.» El host del servidor no tiene sandbox del sistema operativo, y la persona responsable de la ejecución no es el propietario del servidor, así que no se arrancó nada. En una programación, un webhook u otra automatización, la persona responsable es aquella a la que está vinculada la automatización, no quien la mire.
+La ejecución muestra **Los agentes necesitan un sandbox en este servidor**. El host del servidor no tiene sandbox del sistema operativo, y la persona responsable de la ejecución no es el propietario del servidor, así que no se arrancó nada. En una programación, un webhook u otra automatización, la persona responsable es aquella a la que está vinculada la automatización, no quien la mire.
 
-Solo el propietario del servidor puede cambiarlo. En Linux y WSL2 instala `bubblewrap` y `socat` y reinicia el servidor (pero lee antes la nota de Linux de arriba). En Windows no hay ningún backend que instalar. La otra opción es reiniciar el servidor con `--sandbox off`, que ejecuta los agentes de todos los miembros sin confinar en esa máquina.
-
-### La tarjeta Aislamiento informa de que no hay entorno aislado nativo
-
-Entonces las ejecuciones de agente en ese host no van envueltas por Seatbelt ni
-bubblewrap: solo arrancan las ejecuciones del propietario del servidor, y las
-fronteras restantes son las que tienen. En Linux y WSL2,
-instala las dos herramientas que faltan —`sudo apt-get install bubblewrap socat`—
-y reinicia el servidor; el registro de arranque debería indicar entonces que el
-entorno aislado está activado. En Windows no hay ningún backend nativo que
-instalar, así que ajusta mejor las barandillas de las ejecuciones del propio propietario: consulta
-[Configurar barandillas](/es-ES/manual/guias/configurar-barandillas/).
-
-### Un agente llegó a un archivo fuera de su worktree
-
-La herramienta con la que llegó decide si esto es lo esperado.
-
-Las herramientas de archivos en proceso del arnés (read, write, edit, apply
-patch, search, find, search_files) se ejecutan en el proceso del servidor, así
-que no se les aplica ningún perfil de entorno aislado: su límite es su propio
-confinamiento de rutas más las barandillas. Un comando `bash` o la CLI de Claude
-Code _sí_ van envueltos donde existe un backend, y tus checkouts registrados
-tienen la escritura denegada dentro de ese envoltorio en todos los modos,
-incluidas sus grafías resueltas por enlaces simbólicos (en macOS, una ruta a la
-que se llega a través de `/tmp` o `/var/folders` se resuelve bajo `/private`, y
-se deniegan ambas grafías). Con `--sandbox off`, o para las ejecuciones del propietario en un host sin backend, nada de eso se aplica.
-En cualquier caso, las barandillas pueden rechazar **Escribir fuera del árbol de
-trabajo** de plano.
+Solo el propietario del servidor puede cambiarlo. En Linux y WSL2 instala `bubblewrap` y `socat` (`sudo apt-get install bubblewrap socat`) y reinicia el servidor (pero lee antes la nota de Linux de arriba). En Windows no hay ningún backend que instalar. La otra opción es reiniciar el servidor con `--sandbox off`, que ejecuta los agentes de todos los miembros sin confinar en esa máquina.
 
 ## Guías relacionadas
 

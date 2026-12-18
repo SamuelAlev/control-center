@@ -2,70 +2,31 @@
 title: Bir pipeline’ı elle çalıştırın
 description: Başlatıcıdan bir pipeline çalıştırması başlatın, girdilerini doldurun ve çalıştırma ayrıntısına ulaşın.
 slug: tr-TR/kilavuz/nasil-yapilir/pipeline-calistirma
-sourceHash: 0c659063f3bb31367aad6022dfeba7c9c66c2c19
+sourceHash: 8efa41b29c4900824a4b1ca737b13fdf3563a606
 ---
-
-Bu kılavuz bir çalıştırmayı elle başlatmayı ele alır. Bir çalıştırmayı izlemek,
-adım çıktısını okumak ve bir hatadan kurtulmak için
-[Pipeline çalıştırmalarını izleyin](/tr-TR/kilavuz/nasil-yapilir/pipeline-izleme/)
-sayfasına bakın.
 
 ## Bir çalıştırma başlatın
 
 1. Çalışma alanı kenar çubuğunda **Pipelines**’a tıklayın.
-2. Başlıktaki **Pipeline çalıştır** düğmesine basın. Başlatıcıya
-   (`/workspaces/<workspace-id>/pipelines/run`) gelirsiniz.
-3. Sol raydan bir şablon seçin. Her kart şablonun adını, açıklamasını ve girdi
-   alıp almadığını gösterir.
-4. Sağdaki girdi formunu doldurun. Zorunlu alanlar bir değere sahip olana kadar
-   düğmeyi engeller; girdisi olmayan bir şablon bunu belirtir.
+2. Üst bilgideki **Pipeline çalıştır** düğmesine basın.
+3. Sol raydan bir pipeline seçin. Her kart pipeline’ın adını, açıklamasını ve girdi alıp almadığını gösterir.
+4. Sağdaki girdi formunu doldurun. Zorunlu alanlar bir değere sahip olana kadar düğmeyi engeller.
 5. **Pipeline çalıştır** düğmesine basın.
 
-Çalıştırmanın ayrıntı sayfasına gelirsiniz; grafik tuvali canlıdır.
+Çalıştırmanın ayrıntı sayfasına gelirsiniz; grafik tuvali canlıdır. Takip etmek için [Pipeline çalıştırmalarını izleme](/tr-TR/kilavuz/nasil-yapilir/pipeline-izleme/) bölümüne bakın.
 
 ## Ray boşsa
 
-Başlatıcı bir şablonu yalnızca **ikisi de** doğru olduğunda gösterir:
+Başlatıcı bir pipeline’ı yalnızca **ikisi de** doğru olduğunda gösterir:
 
-- Şablonun anahtarı **Ayarlar → Çalışma alanı → Pipeline şablonları** altında
-  açıktır.
-- Şablon düzenleyicisinin **Manuel çalıştırma** iletişim kutusunda **Manuel
-  çalıştırmaya izin ver** açıktır — başlatıcının okuduğu `manual`
-  tetikleyicisini oluşturan şey bu anahtardır.
+- Pipeline’ın anahtarı **Ayarlar → Çalışma alanı → Pipelines** altında açıktır.
+- Pipeline düzenleyicisinde **Etkin** açık olan bir **Elle çalıştırma** tetikleyicisi vardır.
 
-Yerleşik on üç şablonun sekizi devre dışı olarak gelir: `external_pr_welcome`,
-`cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`,
-`dep_audit` ve `pr_digest`. Motor devre dışı bir şablonu başlatmayı reddeder;
-bu yüzden burada onu aramadan önce anahtarını açın.
-
-Şablonlar listesinde şablon başına bir **Çalıştır** eylemi yoktur ve
-düzenleyicinin içinde çalıştır düğmesi bulunmaz — tek elle giriş noktası
-başlatıcıdır.
-
-## Bir depo girdisini doldurun
-
-**Depo** türünde bir girdi, çalışma alanının kayıtlı depoları üzerinde bir
-seçici görüntüler. Birini seçmek, çalıştırma yüküne `repo_id`,
-`repo_local_path`, `repo_full_name` ve — deponun GitHub uzak deposu varsa —
-`repo_owner` ile `repo_name` değerlerini doldurur; böylece alt adımlar ihtiyaç
-duyduklarını okuyabilir.
-
-## Çalışmasını izleyin
-
-Çalıştırma ayrıntı sayfasının iki bölümü vardır: bir meta şerit (başlangıç
-zamanı, etkin süre, adım ilerlemesi, bir başarısızlık başlığı, **Yeniden dene**
-ve **Sil**) ile her düğümün durumunu, süresini ve maliyetini gösterdiği grafik tuvali.
-Bir düğüm seçmek, o adımın ayrıntı panelini açar.
-
-[Pipeline çalıştırmalarını izleyin](/tr-TR/kilavuz/nasil-yapilir/pipeline-izleme/)
-bunların hepsini ele alır; askıya alınmış bir adımın nasıl okunacağı ve bir adım
-başarısız olduğunda ne yapılacağı dahil.
-
-Uygulamadan başlattığınız her çalıştırma gerçek bir çalıştırmadır.
+Yerleşik on dört pipeline’ın sekizi devre dışı olarak gelir: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` ve `pr_digest`. Burada aramadan önce pipeline’ın anahtarını açın.
 
 ## İlgili kılavuzlar
 
-- [Bir pipeline şablonu oluşturun](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/)
+- [Bir pipeline oluşturun](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/)
 - [Pipeline tetikleyicilerini kurun](/tr-TR/kilavuz/nasil-yapilir/pipeline-tetikleyicileri/)
 - [Pipeline çalıştırmalarını izleyin](/tr-TR/kilavuz/nasil-yapilir/pipeline-izleme/)
 

@@ -36,7 +36,7 @@ class RpcOrchestrationRepository
     status: OrchestrationStatus.fromStorage(d.status),
     revision: d.revision,
     approvedRevision: d.approvedRevision,
-    pipelineTemplateId: d.pipelineTemplateId,
+    pipelineId: d.pipelineId,
     pipelineRunId: d.pipelineRunId,
     teamId: d.teamId,
     projectId: d.projectId,

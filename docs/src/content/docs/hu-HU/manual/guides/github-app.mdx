@@ -2,12 +2,10 @@
 title: GitHub App létrehozása
 description: Adjon a szerverének saját GitHub Appot egyetlen kattintással, telepítse oda, ahol a repói vannak, hogy a szervezet bármely tagja bármely szerverről használhassa.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/github-app
-sourceHash: e58a9f9ff53eb59fe1059dcd8898c41b284a1e85
+sourceHash: f79fbaf0af091786152b2100affe52c8300a18f7
 ---
 
-Ez az útmutató bemutatja, hogyan adhat a szerverének saját GitHub Appot.
-Körülbelül két percet vesz igénybe, csak a szerver tulajdonosa végzi el, és
-szerverenként csak egyszer kell megtenni.
+Ezt csak a szerver tulajdonosa végzi el, szerverenként egyszer, nagyjából két perc alatt.
 
 :::note[Lehet, hogy nincs rá szüksége]
 Bekapcsolt Control Center Connect mellett az emberek a Control Center megosztott
@@ -21,27 +19,7 @@ A saját fiókjába való későbbi bejelentkezésről lásd a
 [GitHub-integráció beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-integracio/)
 oldalt.
 
-## Mit csinál az alkalmazás
-
-Egyetlen regisztráció két különböző feladatot lát el:
-
-| Feladat                      | Mi szolgálja ki                                 | Miért fontos                                                                                    |
-| ---------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| **Egy személy bejelentkezik** | Az alkalmazás kliens-ID-ja és kliens titka      | Mindenki saját GitHub-hitelesítő adatot kap, a szerveren, minden eszközén                       |
-| **A szerver cselekszik**     | Az alkalmazás azonosítója és privát kulcsa      | Az ügynökök, a pipeline-ok, a lekérdezők és a botválaszok egyszerre egyetlen repóra szóló tokeneket kapnak |
-
-A második feladat soha nem kölcsönzi el egészben egy személy hitelesítő adatát.
-Minden token, amelyet a szerver kiállít, egyetlen repóra szól, és arra
-korlátozódik, amit egy felelős tag ott megtehet. Egy kapcsolt repó olvasásához
-elég az alkalmazás; bármihez, ami ír, olyan tag kell, aki pusholhat. Az
-automatizálás soha nem hagy jóvá pull requestet.
-
-A szerver saját alkalmazása csak a **Saját alkalmazások használata** esetén érvényes. A
-Control Center vagy egyéni Connect esetén a Connect kezeli az összes sávot, a GitHubot is,
-a szerver alkalmazása pedig mentve marad, de nincs használatban, amíg vissza nem vált. A
-saját alkalmazásokat használó munkaterület ([Egy munkaterület saját alkalmazása](#egy-munkaterület-saját-alkalmazása))
-a saját alkalmazását használja a szerver módjától függetlenül. Az az alkalmazás, amelynek egyes mezői hiányoznak, hiba, nem
-tartalékra váltás: a GitHub-bejelentkezések elutasításra kerülnek, amíg minden mező be nincs állítva.
+Az alkalmazás két feladatot lát el: az emberek ezen keresztül jelentkeznek be, a szerver pedig tokeneket kap tőle ügynökök, pipeline-ok és lekérdezések számára, tárolónként egyet, és soha nem többet annál, amit egy felelős tag ott megtehet. Ha egy alkalmazásból hiányzik valamelyik mező, az hiba, nem visszaesés: a GitHub-bejelentkezések addig elutasításra kerülnek, amíg minden mező be nincs állítva.
 
 ## Előfeltételek
 
@@ -67,15 +45,13 @@ tartalékra váltás: a GitHub-bejelentkezések elutasításra kerülnek, amíg 
    azonosítóját, a privát kulcsot, a kliens-ID-t és a kliens titkot, majd
    megnyitja az alkalmazás telepítési oldalát
 
-Semmit nem kell kézzel másolni, és a konverziós kód közvetlenül a GitHubról jut
-a szerverére. A hivatkozás egyszer működik, és tíz perc után lejár; ha lejár,
-kattintson újra a **Saját GitHub-alkalmazás létrehozása** elemre.
+A hivatkozás egyszer működik, és tíz perc után lejár; ha lejár, kattintson újra a **Saját GitHub-alkalmazás létrehozása** elemre.
 
 Az alkalmazás neve `Control Center <code>`, és pontosan azt kéri, amit a
 Control Center használ:
 
 | Jogosultság                                | Hozzáférés        |
-| ------------------------------------------ | ----------------- |
+| ------------------------------------------ | -------------- |
 | Metadata                                   | Olvasás           |
 | Contents                                   | Olvasás és írás   |
 | Pull requests                              | Olvasás és írás   |
@@ -107,13 +83,7 @@ kártyán (a Kódtárhely alatt) megkeresi a **GitHub-alkalmazás telepítései*
 **GitHub-alkalmazás telepítése** elemre kattint. A lista minden fiókot mutat,
 amelyre az alkalmazás telepítve van, és jelöli a felfüggesztett telepítést.
 
-## Egy szervezet telepítésének megosztása
-
-Egy szervezet egyszer telepíti a GitHub Appot. Ezután a szervezet bármely tagja, aki bejelentkezik a GitHubra egy Control Center szerveren, használhatja a telepítést, bárhol is legyen az a szerver: az Öné, egy munkatársáé vagy a sajátja. Szerverenként nincs mit engedélyezni.
-
-A szerver minden tokenje a bejelentkezett személyé, egyetlen repóra és az ott betöltött szerepére korlátozva, így soha nem terjedhet tovább annál, mint amit a GitHubon maga is megtehetne. A GitHub naplója ezt a személyt mutatja, aki az alkalmazáson keresztül jár el.
-
-Hogy a Control Center ne érhessen el egy szervezetet, a szervezet tulajdonosa eltávolítja a telepítést a GitHubon, vagy szűkíti a repóit. A személy szervezetből való eltávolítása az ő hozzáférését is megszünteti.
+Egy szervezet egyszer telepíti az alkalmazást; ezután bárki a szervezeten belül, aki az alkalmazáson keresztül jelentkezik be, bármely szerverről használhatja a telepítést. Ha azt szeretné, hogy a Control Center ne érje el a szervezetet, a szervezet bármely tulajdonosa eltávolíthatja a telepítést, vagy a GitHubon szűkítheti a tárolóit.
 
 ## Regisztrálás inkább kézzel
 
@@ -121,7 +91,7 @@ A **Szolgáltatói alkalmazások** kártya az értékeket közvetlenül is elfog
 olyan alkalmazáshoz, amelyet saját maga regisztrált:
 
 | Csoport                          | Mezők                                                                                           |
-| -------------------------------- | ----------------------------------------------------------------------------------------------- |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- |
 | **A szerverként viselkedés**     | **Alkalmazás-ID** és **Privát kulcs** (a teljes `.pem`, a `BEGIN` és `END` sorokkal együtt)      |
 | **Emberek bejelentkeztetése**    | **Kliens-ID** és **Kliens titok**. A **Visszahívási URL-ek** szó szerint mutatják a regisztrálandó URL-t |
 | **Pull request beszélgetések**   | **Bot bejelentkezési név**, a kapcsolat tesztelésekor feloldva                                  |
@@ -131,6 +101,8 @@ pontosan úgy, ahogy a kártya mutatja, hagyja bekapcsolva az **Expire user
 authorization tokens** beállítást, és adja meg a fenti táblázat jogosultságait.
 Kattintson a **Teszt** elemre: megkérdezi a GitHubot, mely fiókokra van
 telepítve az alkalmazás, így a „mentve” és a „működik” nem keveredik össze.
+
+Az alkalmazás privát kulcsának vagy kliens titkának cseréjéhez generáljon újat az alkalmazás GitHub-oldalán, illessze be a **Szolgáltatói alkalmazások** részbe, és kattintson a **Teszt** gombra.
 
 ## Beállítás a szerver `.env` fájljából
 
@@ -160,13 +132,7 @@ Egy munkaterület a szerver alkalmazása helyett saját alkalmazást is használ
 2. A **Control Center Connect** kártyán a **Saját alkalmazások használata** lehetőséget választja, majd az **Alkalmazás** gombra kattint. Mindenki a munkaterületen ezután a munkaterület alkalmazásain keresztül jelentkezik be
 3. A **GitHub-alkalmazás** kártya a Kódtárhely alatt mostantól tartalmazza az alkalmazás mezőit: az **Alkalmazás-ID** és a **Privát kulcs** az **Ennek a munkaterületnek nevében jár el** alatt, a **Kliens-ID** és a **Kliens titok** az **Emberek bejelentkeztetése** alatt. Miután ezek be vannak állítva, kattintson a **Teszt** gombra
 
-A tagok ezután ehhez a munkaterülethez ebbe az alkalmazásba jelentkeznek be. A saját alkalmazásokat
-használó munkaterület soha nem vált a szerver alkalmazására vagy a Connectre: amíg a mezői nem
-teljesek, a GitHub-munkája elutasításra kerül.
-Ugyanez a választás vonatkozik a Google Calendarra, a Linearra és a GIF-keresésre is, mindegyik a
-saját mezőivel a szolgáltatója mellett ugyanazon az oldalon. Lásd: [Egy munkaterület saját Linear-alkalmazásának beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/linear-integracio/#egy-munkaterület-saját-linear-alkalmazásának-beállítása)
-és [Egy munkaterület saját Google-kliensének beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/naptar-csatlakoztatasa/#egy-munkaterület-saját-google-kliensének-beállítása).
-A többi választást és azok hatását a [Munkaterületenkénti választás](/hu-HU/kezikonyv/referencia/connect/#munkaterületenkénti-választás) szakasz írja le.
+A tagok ezután ehhez a munkaterülethez ebbe az alkalmazásba jelentkeznek be. A saját alkalmazásokat használó munkaterület soha nem vált a szerver alkalmazására vagy a Connectre: amíg a mezői nem teljesek, a GitHub-munkája elutasításra kerül. Ugyanez a választás vonatkozik a Google Calendarra, a Linearra és a GIF-keresésre is. Lásd: [Egy munkaterület saját Linear-alkalmazásának beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/linear-integracio/#egy-munkaterület-saját-linear-alkalmazásának-beállítása) és [Munkaterületenkénti választás](/hu-HU/kezikonyv/referencia/connect/#munkaterületenkénti-választás).
 
 ## Hibaelhárítás
 
@@ -209,4 +175,3 @@ az adott fiók **Settings → Applications → Installed GitHub Apps** oldalán.
 - [Beszélgetés a Control Centerrel GitHub PR-ből](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-pr-beszelgetesek/)
 - [Kódhoszt csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodhoszt-csatlakoztatasa/)
 - [Connect-szerver futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/connect-szerver-futtatasa/)
-- [API-kulcsok kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/api-kulcsok/)

@@ -2,42 +2,29 @@
 title: Kod grafiğiyle kod arama
 description: Bir depoyu indeksleyin, kod grafiği araçlarıyla sembolleri bulun ve bir değişikliğin neleri bozacağını görün.
 slug: tr-TR/kilavuz/nasil-yapilir/kod-arama
-sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
+sourceHash: 2034e4f72759883b0c8ef9b82755f9e411a867dc
 ---
 
-Bu kılavuz, bir depoyu kod grafiğine nasıl alacağınızı ve ardından bir yeniden düzenlemeden önce gerçekten sorduğunuz soruyu yanıtlamak için ondan nasıl yararlanacağınızı gösterir: buna ne bağlı?
-
-Kod grafiği, kayıtlı checkout'larınızın tree-sitter ile ayrıştırılmasıyla oluşturulan bir sembol ve kenar veritabanıdır. Araçları **ajana yöneliktir** — onlara bir ajandan isteyerek ulaşırsınız.
+Kod grafiği, kayıtlı checkout'larınızın ayrıştırılmasıyla oluşturulan, sembollerden ve aralarındaki kenarlardan oluşan bir veritabanıdır. Araçları **ajana yöneliktir**: onlara bir ajana sorarak ulaşırsınız.
 
 ## Başlamadan önce
 
 Grafik; Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB ve Ada dillerini indeksler. Başka bir dildeki dosyalar ayrıştırılmaz, bu yüzden `search_code`, `code_symbol`, `code_callers`, `code_callees` veya `code_impact` sonuçlarında görünmezler.
 
-İndekslenenleri belirleyen iki etken daha var:
+`.gitignore` dosyanızın dışarıda bıraktığı dosyalar dizinlenmez; oluşturulmuş Dart kodu da dizinlenmez.
 
-- Bir git çalışma ağacında numaralandırma `git ls-files --cached --others --exclude-standard` komutuna bırakılır; böylece her `.gitignore`, iç içe ignore dosyası, `.git/info/exclude` ve genel excludes dosyası dikkate alınır. `node_modules` ile derleme çıktısını graftan uzak tutan şey budur.
-- Üretilmiş Dart dosyaları ise her durumda dışarıda bırakılır. Üretilmiş dosyalar genellikle commit'lenir, dolayısıyla git tek başına onları dışlamaz ve her kod üretimi çalıştırmasında değişip dururlar.
+Anlama göre arama için, dizinlemeden önce **Ayarlar → Sunucu → Bakım → Anlamsal arama** bölümünden cihaz içi gömme modelini kurun. Bu yapılmazsa arama yalnızca anahtar kelimeyle yapılır.
 
 ## Bir depoyu indeksletme
 
-Bir checkout kaydettiğinizde `RepoAdded` olayı tetiklenir ve bu olay onun için `index_code` pipeline'ını otomatik olarak başlatır. Bkz. [Bir çalışma alanına depo ekleme](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/).
+Bir checkout kaydettiğinizde otomatik olarak dizinlenir. Bkz. [Bir çalışma alanına depo ekleme](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/).
 
 Elle yeniden indekslemek için:
 
 1. **Ayarlar → Çalışma alanı → Depolar** yolunu açın.
 2. Deponun satırındaki **Kodu indeksle** düğmesine tıklayın.
-3. Çalışırken düğme, tamamlanan dosya sayısını toplam dosya sayısı üzerinden gösterir ve yanında bir iptal denetimi bulunur. İş bittiğinde düğme, sembol sayısını gösteren bir onay işaretine dönüşür.
 
-Grafik; çalışma alanına, depoya ve checkout'a göre bölümlenir: bağlantılı checkout tek bir bölümdür ve her alan worktree'si kendi bölümüne sahiptir (yalıtılmış depo kimliğiyle anahtarlanır).
-
-Takılmış gibi görünen bir bekleyişi açıkladıkları için bilmeye değer iki kısıtlama var:
-
-- Dosya izleyici, ana makinede aynı anda yalnızca **bir** indeks çalıştırmasına izin verir — ikinci bir checkout bekler. `index_code` pipeline'ı ayrıca çalışma alanı başına bir çalıştırmayla sınırlıdır, dolayısıyla aynı çalışma alanındaki iki depo kuyruğa girer; farklı çalışma alanları paralel indekslenebilir. İndeksleyicinin kendisi **aynı** checkout'un iki çalıştırmasını sıraya sokar; böylece bir pipeline başlangıcı ile bir izleyici taraması onu iki kez ayrıştıramaz.
-- **Uyku durumundaki alanlara** (son bir haftada hiç mesaj almamış olanlara) ait worktree'ler ne izlenir ne de indekslenir. Bağlantılı checkout'lar izlenmeye devam eder. Atlama kararı beş dakika sonra yeniden denetlenir; böylece yeniden etkinleşen bir alan yakalanır.
-
-:::caution[Eksik bir gramer sunucuyu durdurur, aramayı değil]
-Tree-sitter ve gramerleri gerekli yerel bileşenlerdir. Biri eksikse `cc_server` açılmayı reddeder ve eksik dylib'in adını verir — belirti, başlatılamayan bir sunucudur; asla bozulmuş bir arama değil. Bunları `scripts/natives/build_natives.sh` ile hazırlayın ve sunucu ikili dosyasını yeniden derleyin.
-:::
+Her alanın worktree'si, bağlı checkout'tan ayrı olarak dizinlenir. Sunucu, arka planda aynı anda yalnızca bir checkout'u dizinler; bu nedenle ikincisi bekler. Bu bir kuyruktur, donma değildir. Uzun süredir kimsenin kullanmadığı alanların worktree'leri, alan yeniden etkin olana kadar atlanır.
 
 ## Bir sembol bulma
 
@@ -47,9 +34,9 @@ Aramayı bir ajandan isteyin. Araç `search_code`'tur ve hem bir çalışma alan
 search_code(workspace_id: "...", repo_id: "...", query: "authentication middleware")
 ```
 
-Depo kimlikleri `list_repos`'tan gelir. İsteğe bağlı `mode` argümanı `keyword`, `semantic` veya `hybrid` değerlerini alır ve varsayılanı `hybrid`'dir — adlar, imzalar ve doküman yorumları üzerinde BM25'in vektör benzerliğiyle kaynaştırılması.
+Depo kimlikleri `list_repos`'tan gelir. İsteğe bağlı `mode` argümanı `keyword`, `semantic` veya `hybrid` değerlerini alır ve varsayılanı hybrid'dir.
 
-Her sonuç, sembolün kimliğini, adını, nitelikli adını, türünü, dosya yolunu, başlangıç ve bitiş satırını ve varsa imzasını taşır. **id**, bu sayfadaki diğer tüm araçlara verdiğiniz tanıtıcıdır.
+Her sonuç, sembolün kimliğini, adını, türünü, dosyasını ve satırlarını taşır. **id**, bu sayfadaki diğer tüm araçlara verdiğiniz tanıtıcıdır.
 
 Tam adı biliyorsanız, bunun yerine doğrudan ona bakın:
 
@@ -70,52 +57,24 @@ code_callees(workspace_id: "...", symbol_id: "...")
 
 ## Bir değişikliğin neleri bozacağını denetleme
 
-Bu sayfanın var olma sebebi olan araç şudur:
-
 ```
 code_impact(workspace_id: "...", symbol_id: "...", depth: 3)
 ```
 
-**Ters** bağımlılık yarıçapını hesaplar: `calls`, `extends` ve `implements` kenarları boyunca sembole doğrudan ya da dolaylı olarak bağlı olan her şey (imports, mixes-in ve generic referanslar grafta saklanır ama burada dolaşılmaz). `depth`, en fazla atlama sayısıdır; 1 ile 6 arasında bir değer alır ve varsayılanı 2'dir.
-
-Sonuç üç alandan oluşur:
-
-- `root` — hakkında soru sorduğunuz sembol
-- `impacted` — ulaşılabilen küme; kök 0. derinlikte olacak şekilde kümeye dahildir ve her öğe kökten uzaklığını `depth` olarak taşır
-- `edgeCount` — dolaşmanın kaç kenardan geçtiği; kenarların kendisi değil, sayısı
+Sembole çağrılar, kalıtım ve arayüz uygulaması yoluyla doğrudan ya da dolaylı olarak bağlı olan her şeyi, her birinin sembole uzaklığıyla birlikte döndürür. `depth`, en fazla atlama sayısıdır; 1 ile 6 arasında bir değer alır ve varsayılanı 2'dir.
 
 Bir adı ya da bir imzayı değiştirmeden önce bunu çalıştırın ve etkilenenler listesini ajanın kapsamı olarak verin.
 
-## Sonuçlar çağıranın kendi çalışma kopyasına göre denetlenir
-
-Çağıran bir ajansa alan kimliği otomatik olarak eklenir ve sonuçlar **o alanın** çalışma kopyasına göre doğrulanır. Dosyası çağıranın ağacında artık bulunmayan bir sembol atlanır; yanıt, bir `staleOmitted` sayısı ve bu semboller için indeksin bayat olduğunu belirten bir not taşır.
-
-Hem sizinle bir ajanın aynı sorguya farklı yanıtlar alabilmesinin hem de bir alandaki ajanın başka bir alandaki ajandan farklı yanıt alabilmesinin nedeni budur. Bir alandaki her konuşma o tek worktree'yi paylaşır. Doğrulama, hata durumunda kabul yönünde başarısız olur: boş bir yanıt yerine bayat bir yanıt tercih edilir.
-
-Bir değişikliğin etki yarıçapını istediğinizde bir ajandan `code_impact` (veya `review_studio.blastRadius`) çalıştırmasını isteyin. Bkz. [İnceleme hesaplaması](/tr-TR/kilavuz/nasil-yapilir/inceleme-hesaplamasi/).
-
-## Anlamsal arama için gömme modeli gerekir
-
-Semboller ve olgular, yazma anında ve yalnızca cihazdaki gömme modeli kuruluysa gömülür. Model kurulana kadar `mode: "semantic"` ile hybrid'in anlamsal yarısının eşleştirecek bir şeyi yoktur ve arama fiilen yalnızca anahtar sözcükle çalışır.
-
-İndekslemeden önce modeli **Ayarlar → Sunucu → Bakım → Anlamsal arama** yolundan kurun. Semboller, dosyaları içeri alındığında bir vektör edinir.
-
-Ayrıca sunucu ikili dosyasının her yeniden derlenmesinin gramer dylib'lerini yeniden hazırladığını ve mtime'larını değiştirdiğini unutmayın; bu, her indeks denetim noktasını geçersiz kılar ve bir sonraki çalıştırmada her checkout için tam bir yeniden tarama zorunlu kılar. Yeniden karma hesaplanır, ancak değişmemiş dosyalar yeniden çıkarılmaz.
-
-## Grafta neler var
-
-**Sembol türleri:** function, method, class, field, enum, constructor, getter, setter, typedef, extension, mixin, variable.
-
-**Kenar türleri:** calls, imports, extends, implements, mixes in, references.
-
-Bu araçların kurallı imzaları [MCP araçları](/tr-TR/kilavuz/referans/mcp-araclari/) sayfasındadır.
+Bir ajanın sonuçları, kendi alanının çalışma kopyasına karşı denetlenir; bu nedenle dosyası orada olmayan bir sembol dışarıda bırakılır ve yanıt, dizinin onun için eski olduğunu söyler. Bu nedenle siz ve bir ajan ya da iki alandaki ajanlar aynı sorguya farklı yanıtlar alabilir.
 
 ## İlgili kılavuzlar
 
 - [Bir çalışma alanına depo ekleme](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/)
-- [İnceleme hesaplaması (kohortlar ve eksenler)](/tr-TR/kilavuz/nasil-yapilir/inceleme-hesaplamasi/)
+- [Kodu yapısal olarak yeniden düzenleme](/tr-TR/kilavuz/nasil-yapilir/yapisal-yeniden-duzenleme/)
 - [MCP sunucusunu kullanma](/tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu/)
 
 ## İlgili kavramlar
 
-- [Çalışma alanları ve yalıtım](/tr-TR/kilavuz/kavramlar/calisma-alanlari/)
+- [Kod zekâsı](/tr-TR/kilavuz/kavramlar/kod-zekasi/)
+- [Yapay zekâ incelemesi](/tr-TR/kilavuz/kavramlar/yz-incelemesi/): bir incelemenin değişiklikleri etki yarıçapına göre nasıl sıraladığı
+- [MCP araçları](/tr-TR/kilavuz/referans/mcp-araclari/): kanonik imzalar

@@ -2,36 +2,20 @@
 title: Spárujte zařízení
 description: Spáruj telefon (nebo druhý prohlížeč či desktop) se serverem Control Center, ať flotilu sleduješ na dálku.
 slug: cs-CZ/prirucka/navody/parovani-zarizeni
-sourceHash: cdddda465f2b2cad0ec418e0f03e067f518b2bc1
+sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
 ---
 
-Tenhle návod ukazuje, jak spárovat telefon s Control Center, ať odkudkoli čteš
-zprávy a tickety a odpovídáš. Stejný postup spáruje i druhý prohlížeč nebo
-desktopovou aplikaci. Jak spojení funguje a jaký má model zabezpečení, je na
-stránce
-[Vzdálené ovládání a mobil](/cs-CZ/prirucka/koncepty/vzdalene-ovladani/).
+Spáruj telefon, druhý prohlížeč nebo jinou desktopovou aplikaci se svým serverem. Jak spojení funguje a jaký má model zabezpečení, viz [Vzdálené ovládání a mobil](/cs-CZ/prirucka/koncepty/vzdalene-ovladani/).
 
 ## Předpoklady
 
-- Desktopový nebo webový klient připojený k tvému serveru a založený pracovní prostor. Operace párování vyžadují plného klienta, takže spárovaný telefon nikdy nemůže spárovat — ani odvolat — jiné zařízení.
-- Server dosažitelný ze zařízení, které páruješ. Ve stejné síti to funguje samo; z větší dálky provoz vozí zprostředkované relé. Když panel místo QR nebo pověření odpoví **Nedostupné**, nejdřív zveřejni cestu — zapnutí tunelu v **Nastavení → Server → Připojení a stav** (**Sdílet tento server**), nebo `--public-url` serveru (viz [Spusťte headless server](/cs-CZ/prirucka/navody/spusteni-headless-serveru/)).
-- U telefonu: nic neinstaluješ. QR otevře webovou aplikaci **Remote** (ve výchozím stavu [remote.usectrl.dev](https://remote.usectrl.dev/)).
-
-**Vlastní hosting.** Remote i zprostředkovatel relé jsou v tomhle repozitáři
-s otevřeným zdrojovým kódem: telefonní aplikace (`apps/cc_remote`, Flutter web
-PWA, kterou nasadíš na Cloudflare Pages přes její `wrangler.jsonc`, do nginx
-image `docker/cc_remote`, nebo na libovolný statický hostitel s HTTPS —
-service workery a IndexedDB fungují jen v zabezpečeném kontextu) a relé
-(`apps/cc_signaling_server`, jeden bezstavový binární soubor v Dartu, který
-nedrží data aplikace a neumí dešifrovat šifrované záznamy ani uvidět tajemství
-párování). Pořád však vidí IP adresy, směrovací identifikátory, velikosti
-a časování a může provoz zahazovat. Postup sestavení a spuštění je v jejich README.
+- Desktopový nebo webový klient připojený k tvému serveru a nastavený pracovní prostor. Spárovaný telefon nemůže párovat ani odvolávat zařízení.
+- Server dosažitelný ze zařízení, které páruješ. Ve stejné síti to funguje samo; z větší dálky provoz vede přes relé. Pokud panel místo QR nebo přihlašovacích údajů odpoví **Nedostupné**, nejdřív zveřejni cestu: **Sdílet tento server** v **Nastavení → Server → Připojení a stav**, nebo `--public-url` serveru (viz [Spuštění headless serveru](/cs-CZ/prirucka/navody/spusteni-headless-serveru/)).
+- U telefonu nic neinstaluješ. QR otevře webovou aplikaci **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) ve výchozím stavu, nebo tvoji vlastní kopii z obrazu `cc-remote`).
 
 ## Krok 1: Otevři panel párování
 
-Otevři **Nastavení → Vy → Vaše zařízení**. Sekce **Vaše zařízení** vypisuje
-klienty spárované s tvým účtem na tomhle serveru. (Vlastník serveru vidí každé
-zařízení na serveru; ostatní vidí jen svoje.)
+Otevři **Nastavení → Vy → Vaše zařízení**. Vypisuje klienty spárované s tvým účtem na tomto serveru.
 
 ## Krok 2: Spáruj nového klienta
 
@@ -40,60 +24,27 @@ V záhlaví stránky klikni na **Spárovat nového klienta**, dej mu popisek (na
 **Telefon** — a klikni na **Spárovat**.
 
 - U **telefonu** se objeví QR kód. Naskenuj ho kamerou telefonu, nebo odkaz zkopíruj a otevři v libovolném prohlížeči. Namíří aplikaci Remote na tvůj server a veze pověření.
-- U **prohlížeče** nebo **desktopu** místo toho zkopíruj zobrazený odkaz (nebo id zařízení a párovací klíč) do nového klienta. Otevři odkaz v prohlížeči, nebo ho v desktopové aplikaci vlož do **Vložit párovací odkaz**. Při párování z desktopu se odkaz sestaví z vlastní URL serveru, takže se objeví jen tehdy, když server má takovou, na kterou ostatní zařízení dosáhnou.
+- U **prohlížeče** nebo **desktopu** místo toho zkopíruj zobrazený odkaz (nebo id zařízení a párovací klíč) do nového klienta. Otevři odkaz v prohlížeči, nebo ho v desktopové aplikaci vlož do **Vložit párovací odkaz**.
 
-QR telefonu a odkaz, který na CLI vypíše `cc_server pair --client-url`, jsou
-**jiné payloady a nejdou zaměnit**: odkaz z CLI vyplní dialog připojení
-webového klienta nebo se vloží do desktopové aplikace, zatímco tenhle QR veze úplný deskriptor spojení serveru
-a otisk identity pro PWA Remote.
-
-Na straně telefonu otevření párovacího odkazu nespáruje potichu. Remote ukáže
-inzerovaný název serveru a než cokoli uloží, požádá o potvrzení. Otisk v QR
-zkontroluj proti důvěryhodnému zdroji: potvrzení neověřeného názvu nebo
-podvrženého QR nedokazuje, že server je tvůj. Klient si podepsanou identitu
-připne a při dalších připojeních změněný otisk odmítne.
+Než telefon cokoli uloží, zeptá se **Připojit k tomuto serveru?** Porovnej otisk serveru s důvěryhodným zdrojem, než potvrdíš.
 
 :::caution[Naskenovaný QR udělí přístup hned]
-Krok čekání na schválení tu není: vydané zařízení je aktivní od okamžiku
-vytvoření a brána připojení kontroluje jen to, že pověření je aktivní
-a nevypršelo. S QR i s párovacím klíčem zacházej jako s heslem a odvolej
-všechno, co jsi předat nechtěl. Přímé i zprostředkované klientské relace
-vyžadují šifrování od konce ke konci; otevřené RPC neexistuje.
+Krok čekání na schválení tu není: vydané zařízení je aktivní od okamžiku vytvoření. S QR i s párovacím klíčem zacházej jako s heslem a odvolej všechno, co jsi předat nechtěl.
 :::
+
+Chceš-li telefon používat odteď dál, viz [Používání Control Center v telefonu](/cs-CZ/prirucka/navody/pouziti-telefonu/).
 
 ## Správa spárovaných zařízení
 
-V **Nastavení → Vy → Vaše zařízení** můžeš:
+V **Nastavení → Vy → Vaše zařízení** můžeš zařízení **Přejmenovat**, nebo **Odvolat**, když mu už nedůvěřuješ, například u ztraceného telefonu. Odvolání během několika sekund ukončí jeho živou relaci a nedá se vzít zpět; zařízení znovu spáruj, když ho chceš obnovit.
 
-- **Přejmenovat** zařízení
-- **Odvolat** zařízení, kterému už nedůvěřuješ. Odvolání zničí jeho pověření a do několika sekund shodí živou relaci, takže se při opětovném připojení uzavře
-
-Odvolání je správný krok u ztraceného nebo vyměněného telefonu. Z pohledu
-zařízení je okamžité a nevratné.
-
-Pověření vydaná z tohohle panelu jsou časově omezená: vyprší 30 dní po vydání
-a brána připojení je potom uzavře. Pověření vydané přes `cc_server pair` na příkazovém řádku vyprší stejně; když chceš nové, spusť `pair` znovu. Odvolej ho ručně, až se stroj, pro který bylo, vyřadí.
-
-## Přepínání pracovních prostorů z telefonu
-
-Spárovaný telefon umí přepínat pracovní prostory nezávisle na desktopu. Telefon
-posílá pracovní prostor s každým voláním a server u každého zkontroluje tvoje
-členství a roli v tom pracovním prostoru — takže telefon dosáhne jen na
-pracovní prostory, ve kterých jsi členem, a přepnutí tam nikdy nezmění to, co
-ukazuje desktop.
-
-Relace telefonu je navíc omezená na malý seznam povolených nástrojů, převážně
-ke čtení: umí vypsat a číst tickety, agenty, prostory, zprávy a články kanálu
-novinek a umí aktualizovat nebo přidělit ticket, poslat zprávu v prostoru
-a označit článek jako přečtený nebo uložený. Cokoli mimo tuhle sadu se odmítne
-ještě předtím, než se dostane k dispečeru serveru.
+Přihlašovací údaje vypršejí 30 dní po vydání, ať jsou vydány tady, nebo příkazem `cc_server pair`. Spáruj znovu, čímž vydáš nové.
 
 ## Související návody
 
+- [Používání Control Center v telefonu](/cs-CZ/prirucka/navody/pouziti-telefonu/)
 - [Spusťte headless server](/cs-CZ/prirucka/navody/spusteni-headless-serveru/): aby byl server vůbec dosažitelný
 - [Připojte se ke vzdálenému serveru](/cs-CZ/prirucka/navody/pripojeni-ke-vzdalenemu-serveru/): namiř na něj plného klienta
-- [Používejte prostory](/cs-CZ/prirucka/navody/prostory/): to, co z telefonu budeš dělat nejčastěji
-- [Vytvářejte a spravujte tickety](/cs-CZ/prirucka/navody/sprava-ticketu/): třídění na cestách
 
 ## Související koncepty
 

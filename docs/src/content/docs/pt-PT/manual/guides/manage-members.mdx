@@ -1,0 +1,67 @@
+---
+title: Convidar e gerir membros
+description: Convide pessoas para um espaço de trabalho, defina a sua função e o acesso aos repositórios, transfira a propriedade e remova um membro.
+slug: pt-PT/manual/guias/gerir-membros
+sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+---
+
+Precisa de ser administrador do espaço de trabalho para tudo nesta página, exceto **Perfil e identidade**. Os membros estão em **Definições → Espaço de trabalho → Membros**.
+
+## Convidar alguém
+
+1. Abra **Definições → Espaço de trabalho → Membros** e clique em **Convidar membro**.
+2. Escolha uma **Função**: **Membro**, **Admin**, **Observador** ou **Convidado**.
+3. Escolha o prazo em que o convite **Expira em**: **1 dia**, **7 dias** ou **30 dias**.
+4. Em **Acesso aos repositórios**, marque cada repositório a partilhar e escolha **Leitura**, **Revisão** ou **Escrever**. Os repositórios que deixar desmarcados continuam ocultos para eles.
+5. Clique em **Criar convite**.
+6. Envie o **Link de convite** ou o **Código de uso único**, ou deixe-os ler o código QR. O código só é mostrado uma vez.
+
+A pessoa abre o link, ou cola o código em **Código de convite** quando se liga ao seu servidor. Isso cria a conta dela e associa o respetivo dispositivo.
+
+Se o diálogo disser **O convite aponta para um endereço local**, as pessoas noutras máquinas ainda não conseguem chegar ao seu servidor. Veja [Garantir que o servidor é acessível](/pt-PT/manual/guias/ligar-servidor-remoto/#certifique-se-de-que-o-servidor-está-acessível).
+
+Os convites continuam listados sob a lista de membros, com o respetivo estado. **Revogar** cancela um convite em aberto.
+
+## Alterar uma função ou o acesso aos repositórios
+
+Na linha de um membro, escolha uma nova função no menu de funções, ou clique em **Acesso aos repositórios** para definir o nível de cada repositório.
+
+| Papel    | Pode                                                                                                        |
+| --- | --- |
+| **Responsável** | Tudo, incluindo eliminar o espaço de trabalho. Um por espaço de trabalho. |
+| **Admin** | Gerir membros, convites, definições e operações destrutivas. |
+| **Membro** | Trabalho do dia a dia: mensagens, tickets, execuções de agentes. |
+| **Observador**, **Convidado** | Apenas leitura. Os ficheiros que parecem segredos, como `.env`, ficam ocultos para eles. |
+
+Apenas o responsável pode alterar a função de outro admin. Uma concessão de repositório só abre o código se a conta do próprio fornecedor de código do membro também puder ler o repositório. Se não puder, a concessão é guardada com um aviso, como «Guardado. A conta do GitHub deles ainda não consegue ler este repositório, por isso continua oculto para eles». Veja [Autorização](/pt-PT/manual/conceitos/autorizacao/#código-segue-a-forja).
+
+## Transferir a propriedade
+
+O responsável entrega o espaço de trabalho a um admin existente: primeiro defina-o como **Admin**, depois clique em **Transferir a propriedade** na linha dele e confirme. Passa a ser admin.
+
+## Remover um membro
+
+Clique em **Remover** na linha dele e confirme. Perde o acesso de imediato, juntamente com as suas concessões de repositório. Neste espaço de trabalho:
+
+- as execuções que atuam em nome dele são paradas,
+- os despertares pendentes são cancelados e os objetivos ativos são pausados,
+- as mensagens de orientação em fila são eliminadas.
+
+Se for o único responsável por alguns documentos, o diálogo pede que escolha um **Novo proprietário** para eles; sem um, a remoção é recusada.
+
+O responsável não pode ser removido (transfira a propriedade primeiro), e apenas o responsável pode remover um admin.
+
+## Definir o seu perfil neste espaço de trabalho
+
+**Definições → Espaço de trabalho → Perfil e identidade** guarda o seu **Nome de exibição**, o seu **E-mail**, o seu **Nome do autor no git** e o seu **E-mail do autor no git** neste espaço de trabalho. Os campos vazios usam os valores da sua conta. O autor do git só é usado nos seus commits quando o início de sessão no fornecedor de código não fornece um endereço verificado.
+
+## Guias relacionados
+
+- [Emparelhar um dispositivo](/pt-PT/manual/guias/emparelhar-dispositivo/)
+- [Adicionar repos a um espaço de trabalho](/pt-PT/manual/guias/adicionar-repos/)
+- [Escrever documentos e telas](/pt-PT/manual/guias/documentos/)
+
+## Conceitos relacionados
+
+- [Autorização](/pt-PT/manual/conceitos/autorizacao/)
+- [Multijogador](/pt-PT/manual/conceitos/multijogador/)

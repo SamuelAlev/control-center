@@ -2,113 +2,46 @@
 title: Executar uma orquestração
 description: Peça um plano a um orquestrador, reveja-o e edite-o no Plan Studio, aprove-o uma única vez e deixe um pipeline gerado fazer o trabalho.
 slug: pt-PT/manual/guias/executar-orquestracao
-sourceHash: 551c61fa3c5c540de1e9eabdd94511c8ab324a4b
+sourceHash: 5c79a43b4578f8f39ca71a51b8c12d41f4ce183f
 ---
 
-Este guia mostra-lhe como transformar um único grande objetivo num plano de toda
-a equipa que se executa sozinho. Consulte
-[Orquestração](/pt-PT/manual/conceitos/orquestracao/) para saber como funciona.
-
-## Quando usar uma orquestração
-
-Recorra a uma orquestração quando o pedido é maior do que um único agente e
-ainda não conhece os passos exatos. Para uma tarefa isolada, envie uma mensagem a
-um agente num [espaço](/pt-PT/manual/guias/conversar-com-agente/); para um
-processo que consegue descrever à mão, crie um
-[modelo de pipeline](/pt-PT/manual/guias/criar-pipeline/).
+Recorra a uma orquestração quando o pedido é maior do que um único agente e ainda não conhece os passos exatos. Para uma tarefa isolada, envie uma mensagem a um agente num [espaço](/pt-PT/manual/guias/conversar-com-agente/); para um processo que consegue descrever à mão, crie um [pipeline](/pt-PT/manual/guias/criar-pipeline/). Para saber como funciona a orquestração, consulte [Orquestração](/pt-PT/manual/conceitos/orquestracao/).
 
 ## Passo 1: Pedir o plano
 
-1. Abra (ou crie) um espaço e um **ticket de âncora**. Todas as propostas exigem
-   um (`propose_orchestration` recebe `ticket_id`); o espaço partilhado vem desse
-   ticket.
-2. Opcionalmente, mude o seletor de modo do compositor para **Orchestrate**. Esse
-   modo restringe o agente a ler e a propor — memória, o grafo de código, leituras
-   de repos e de tickets, `propose_orchestration` e as ferramentas de playbook —,
-   pelo que não pode começar a escrever código em vez de planear.
+1. Abra (ou crie) um espaço e um **ticket de âncora**. Cada proposta é feita sobre um, e o espaço partilhado vem desse ticket.
+2. Opcionalmente, mude o modo da conversa para **Orquestrar**, para que o agente planeie em vez de escrever código (veja [Modos](/pt-PT/manual/conceitos/modos/)).
 3. Mencione o seu orquestrador com @ (normalmente o agente CEO) e indique o
    objetivo em linguagem simples:
 
 > @ceo Investigue o panorama competitivo de um gravador de reuniões com
 > prioridade offline e escreva um documento de posicionamento de uma página.
 
-O orquestrador responde com um **cartão de proposta** estruturado no espaço: as
-funções de que precisa, o trabalho dividido em subtarefas, uma fase opcional de
-investigação e discussão, um passo de síntese que produz o entregável e um
-orçamento.
-
-Como a proposta é um objeto tipado, a aplicação valida-a (funções bem formadas,
-esquemas de saída declarados, um DAG sem ciclos) antes de algo ser executado. Uma
-proposta que não passe na validação não pode ser aprovada.
-
 ## Passo 2: Rever e editar a proposta
 
-O cartão na conversa oferece três ações: **Aprovar plano**, **Rejeitar** e
-**Abrir** — que abre o plano no Plan Studio como um separador de editor. O
-próprio cartão não pode ser editado.
+O cartão oferece **Aprovar plano**, **Rejeitar** e **Aberto**.
 
-Para alterar o que quer que seja, prima **Abrir** e trabalhe no inspetor à
-direita:
-
-- **Título**, **descrição**, **função**, **dependências** e **esquema de saída**
-  de qualquer passo de trabalho. Aqui, função significa qual das chaves de função
-  existentes no plano detém o passo — não pode fixar uma função a um agente
-  específico com nome nem editar a lista de contratações a partir do inspetor, e
-  não pode editar o orçamento.
-
-Duas coisas são só de leitura: os nós estruturais (investigação, discussão,
-síntese) e qualquer nó cujo trabalho já tenha sido executado. A edição só é
-possível enquanto a orquestração ainda estiver `proposed`.
-
-Prima **Estimar** na barra de aprovação para ver intervalos de custo, duração e
-raio de impacto antes de confirmar. Consulte
-[Trabalhar no Plan Studio](/pt-PT/manual/guias/plan-studio/) para conhecer o
-editor completo.
-
-:::note[O orçamento retém a execução]
-O orçamento de uma proposta é comparado com a _estimativa_ da barra de aprovação: quando o limite superior da estimativa o ultrapassa, o total fica vermelho com um aviso de orçamento excedido. Enquanto o plano é executado, o servidor verifica os gastos antes de cada novo passo. Ao atingir o orçamento, a execução fica retida e nada novo começa; os passos já em curso terminam. Quem pediu a execução recebe uma notificação e carrega em **Aumentar limite** na página da execução do pipeline para continuar. Consulte [Gerir custos](/pt-PT/manual/guias/gerir-custos/).
-:::
+Prima **Estimativa** na barra de aprovação para ver intervalos de custo, duração e raio de impacto antes de confirmar. Consulte [Trabalhar no Plan Studio](/pt-PT/manual/guias/plan-studio/) para conhecer o editor.
 
 ## Passo 3: Aprovar
 
-Aprove o plano, a partir do cartão da conversa ou da barra de aprovação do Plan Studio. **Esta é a única decisão que toma.** A aprovação é exclusiva do operador — não existe nenhuma ferramenta MCP para isso, pelo que um agente pode propor e rever, mas nunca aprovar o seu próprio plano. Aprovar exige acesso de escrita aos repositórios do espaço, e a execução passa então a agir em nome da pessoa que o aprovou.
-
-A partir daí, um materializador determinístico (uma função pura, sem LLM)
-transforma a proposta num [pipeline](/pt-PT/manual/conceitos/pipelines/) real e
-cria a estrutura de apoio:
-
-- contrata todas as funções novas (e regista os identificadores dos agentes
-  contratados, para que uma falha a meio da aprovação possa ser retomada sem
-  contratações duplicadas)
-- agrupa as funções numa **equipa**
-- cria um **projeto** e arquiva o ticket principal nele
-- inicia a **execução do pipeline** que impulsiona tudo isto
-
-O estado passa para `approved` e depois para `executing`.
+Prima **Aprovar plano** no cartão ou na barra de aprovação do Plan Studio. Aprovar exige acesso de escrita aos repositórios do espaço, e a execução passa então a agir em seu nome.
 
 ## Passo 4: Acompanhar a execução
 
-As subtarefas são executadas como passos de pipeline; se ativou uma ronda de
-discussão, cada função publica primeiro uma posição. O progresso aparece onde já
-olha:
+Acompanhe o progresso em:
 
 - o **ticket principal** em que a orquestração foi ancorada
-- o **espaço** partilhado onde a equipa conversa, em que a linha do plano
-  acompanha o estado de cada nó
-- o detalhe da **execução do pipeline**, com o seu habitual grafo e o custo por passo — consulte
-  [Monitorizar execuções de pipeline](/pt-PT/manual/guias/monitorizar-pipelines/)
-- o **projeto** em que o ticket principal foi arquivado
+- o **espaço** partilhado, onde a linha do plano acompanha o estado de cada passo
+- a página de detalhe de **uma execução de pipeline**, com o grafo e o custo por passo (veja [Monitorizar execuções de pipeline](/pt-PT/manual/guias/monitorizar-pipelines/))
 
-Quando as subtarefas terminarem, o estado passa para `synthesizing` e o passo de
-síntese produz o entregável. Esse texto é publicado no espaço partilhado e o
-ticket principal é marcado como concluído e, em seguida, como `completed`.
+Quando a execução atinge o orçamento do plano, fica retida, e não falhada: recebe uma notificação e prima **Aumentar limite** na página da execução do pipeline para continuar (veja [Gerir custos](/pt-PT/manual/guias/gerir-custos/#limitar-uma-execução-autónoma)).
 
 ## Interromper antecipadamente
 
-Prima **Cancelar orquestração** no cartão da conversa ou **Cancelar execução** na
-barra de aprovação do Plan Studio. O cancelamento desmancha o trabalho em curso.
+Prima **Cancelar orquestração** no cartão, ou **Cancelar execução** na barra de aprovação do Plan Studio.
 
-Uma orquestração falha quando a materialização falha, ou quando falha a execução do pipeline gerado (investigação, discussão, síntese ou persistência — esses passos não continuam em caso de falha). Os passos de **trabalho** gerados continuam sempre em caso de falha, pelo que uma subtarefa com falha não faz falhar a execução. Atingir o orçamento retém a execução em vez de a fazer falhar, e não existe um limiar de «todas as subtarefas falharam».
+Um sub-ticket com falha não faz falhar a execução: os passos de trabalho continuam depois de uma falha.
 
 ## Guias relacionados
 

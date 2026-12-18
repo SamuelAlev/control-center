@@ -2575,6 +2575,22 @@ class AppLocalizationsPl extends AppLocalizations {
   String get permissionHostExecution => 'Uruchamiaj polecenia na hoście';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'Zmiana przestrzeni, rozmów i uruchomień';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'Usunięcie przestrzeni, pipeline\'ów i uruchomień';
+
+  @override
+  String get permissionAutomationChange =>
+      'Zmiana pipeline\'ów, wyzwalaczy i harmonogramów';
+
+  @override
+  String get permissionRunStart =>
+      'Uruchamianie w innych przestrzeniach i pipeline\'ach';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'Twoje logowanie do $provider wygasło. Zaloguj się ponownie.';
   }

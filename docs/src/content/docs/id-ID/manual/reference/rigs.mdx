@@ -2,12 +2,10 @@
 title: Rigs
 description: Setiap permukaan rig, backend, verb tindakan, status siklus hidup, port, default, dan kontrak — katalog faktual yang lengkap.
 slug: id-ID/panduan-pengguna/referensi/rigs
-sourceHash: cd28747fa0c00558983cb4c8603e6a09a0c2f74a
+sourceHash: 8e336346711f6eeccbf187e8ddafdca50ee890be
 ---
 
-Hanya fakta. Untuk model di baliknya, baca [Rigs dan
-lingkungan terisolasi](/id-ID/panduan-pengguna/konsep/rigs/); untuk membuka mesin, ikuti
-[panduannya](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/).
+Untuk model di balik fakta ini, baca [Rigs dan lingkungan terisolasi](/id-ID/panduan-pengguna/konsep/rigs/); untuk membuka mesin, ikuti [panduannya](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/).
 
 ## Permukaan dan backend
 
@@ -21,10 +19,7 @@ lingkungan terisolasi](/id-ID/panduan-pengguna/konsep/rigs/); untuk membuka mesi
 | Jendela aplikasi | Jendela aplikasi desktop yang diluncurkan dari lingkungan, melalui OS | Jendela host | `host-window` | **Tidak** — aplikasi berjalan di host dengan akses pengguna server |
 | Lingkungan | Stack compose dan tugas dari [lingkungan](/id-ID/panduan-pengguna/panduan-praktis/lingkungan/) dengan penempatan `rig` | microVM | `smolvm` | Ya |
 
-Terminal dan permukaan `computer_use` berbagi nilai permukaan `computer`;
-terminal dibedakan oleh penanda image exec-nya dan tidak pernah dipakai ulang
-sebagai desktop yang dapat dikemudikan (atau sebaliknya). Satu percakapan
-menggunakan ulang satu mesin terminal.
+Satu percakapan menggunakan ulang satu mesin terminal. Jendela aplikasi rig membuka aplikasi yang sedang berjalan tanpa langkah boot, dan menutupnya membiarkan aplikasi tetap berjalan.
 
 ## Engine browser
 
@@ -34,29 +29,13 @@ menggunakan ulang satu mesin terminal.
 | Firefox | `firefox` | WebDriver BiDi | Gambar diam yang di-poll (BiDi tidak punya screencast), dibatasi 6 fps | JPEG |
 | WebKit | `webkit` | W3C WebDriver (klasik) | Gambar diam yang di-poll, ditranskode oleh ffmpeg host | PNG |
 
-Sebuah rig menjalankan **satu** engine sepanjang masa hidupnya. Satu percakapan
-dapat memuat satu rig **per engine**, dan itulah yang memungkinkan perbandingan
-berdampingan: membuka "Firefox (VM)" di samping "Chromium (VM)" berarti dua
-mesin, dan menutup salah satunya membiarkan yang lain tetap berjalan.
+Satu rig menjalankan **satu** engine sepanjang hidupnya. Satu percakapan dapat memegang satu rig **per engine**; menutup satu rig membiarkan yang lain tetap berjalan. Berikan `engine` ke `rig_open` atau ke alat `browser_use`. Nama yang tidak dikenal ditolak, bukan diberi nilai bawaan.
 
-Teruskan `engine` ke `rig.open` atau ke alat `browser_use`. Nama yang tidak
-dikenal ditolak alih-alih dijadikan default — meminta satu browser lalu
-diam-diam mendapat browser lain berarti menjawab pertanyaan kompatibilitas
-dengan jawaban yang salah.
+Batasan khusus engine:
 
-Batas khusus tiap engine, dinyatakan apa adanya alih-alih diakali:
-
-- **Firefox** tidak punya muat ulang yang melewati cache (ia menolak
-  `ignoreCache` milik BiDi mentah-mentah), sehingga muat ulang keras sama
-  dengan muat ulang biasa.
-- **WebKit** juga tidak punya muat ulang yang melewati cache maupun umpan
-  konsol (keluarannya ditangkap dengan mengaitkan `console.*` setelah setiap
-  navigasi, sehingga apa pun yang dicatat selama pemuatan terlewat — setiap
-  ekstraksi konsol menyatakan hal itu), dan membutuhkan `ffmpeg` di host
-  untuk tampilan langsungnya.
-- **Keduanya tidak** mengekspos pohon aksesibilitas platform melalui
-  protokolnya, sehingga `extract (a11y)` mengembalikan hampiran turunan DOM,
-  yang diberi label demikian.
+- **Firefox** tidak punya muat ulang yang melewati cache, sehingga muat ulang keras sama dengan muat ulang biasa.
+- **WebKit** juga tidak punya muat ulang yang melewati cache, melewatkan keluaran konsol yang dicatat sebelum halaman selesai dimuat (setiap ekstraksi konsol menyatakan hal itu), dan membutuhkan `ffmpeg` di host untuk tampilan langsungnya.
+- **Keduanya tidak** mengekspos pohon aksesibilitas platform, sehingga `extract (a11y)` mengembalikan hampiran turunan DOM, yang diberi label demikian.
 - **Keduanya tidak** dapat menerima penyeretan berkas sungguhan; input berkas
   tetap dapat diarahkan ke path di dalam mesin.
 
@@ -64,53 +43,27 @@ Batas khusus tiap engine, dinyatakan apa adanya alih-alih diakali:
 
 | Permukaan | Image | Cara memperoleh |
 | --- | --- | --- |
-| Terminal | `ubuntu:24.04`, dipin dengan digest | Otomatis saat boot pertama, melalui jaringan bergerbang milik mesin itu sendiri |
-| Browser (Chromium, Firefox, WebKit) | `debian:trixie-slim`, dipin dengan digest, plus paket milik engine itu sendiri | Otomatis saat boot pertama, lalu di-cache sebagai paket yang dihangatkan |
-| Computer | Image desktop qcow2 dengan Chromium, Firefox, WebKit, dan baseline CLI ala runner yang dihosting GitHub yang sama dengan yang dihangatkan terminal | **Impor** di Pengaturan → Server → Rigs (unduhan yang dipin checksum jika dipublikasikan) |
+| Terminal | `ubuntu:26.04`, dipin dengan digest | Otomatis saat boot pertama, melalui jaringan bergerbang milik mesin itu sendiri |
+| Browser (Chromium, Firefox, WebKit) | `debian:trixie-slim`, dipin dengan digest, plus paket milik engine itu sendiri (`chromium`, `firefox-esr` atau `webkit2gtk-driver`) | Otomatis saat boot pertama, lalu di-cache sebagai paket yang dihangatkan |
+| Computer | Image desktop qcow2 dengan XFCE, Chromium, Firefox, WebKit dan baseline CLI ala runner yang dihosting GitHub yang sama dengan yang dihangatkan terminal | **Unduh** atau **Impor** di Pengaturan → Server → Rigs (unduhan yang dipin checksum jika dipublikasikan) |
 | Android | Image sistem Google | Melalui Android SDK |
-| iOS | Runtime Xcode Simulator plus WebDriverAgent yang dipin checksum | Runtime melalui Xcode; jembatan otomasi dari Pengaturan → Server → Rigs |
+| iOS | Runtime Xcode Simulator plus WebDriverAgent yang dipin checksum | Runtime melalui Xcode; jembatan otomasi dari Pengaturan → Server → Rigs (pemilik server) |
 
-Setelah boot pertama setiap jenis microVM, server menyimpan salinan yang sudah
-diekstrak di bawah direktori data dan mem-boot setiap mesin berikutnya dari
-salinan itu — termasuk image yang sudah dihangatkan dengan paket yang telah
-terpasang. Terminal menghangatkan toolset CLI ala runner yang dihosting GitHub
-(`git`, `gcc`, `python3`, `jq`, `rsync`, alat arsip, dan sisa baseline apt;
-bukan Docker atau toolcache bahasa). Qcow2 Komputer menanamkan nama CLI yang
-sama pada waktu build image, di samping XFCE dan ketiga browser. Setiap browser
-menghangatkan engine-nya. Ketiga engine berbagi basis Debian tetapi tidak
-pernah berbagi paket: cache-nya dikunci pada image, engine **dan** revisi audio
-(`audio-v1-<engine>`), karena mesin yang dihangatkan untuk satu engine — atau
-sebelum PulseAudio dan ffmpeg menjadi bagian dari beban kerjanya — tidak memuat
-engine lain di dalamnya. Paket terminal dikunci pada revisi toolset
-(`tools-v1`) dengan alasan yang sama: paket yang dihangatkan sebelum compiler
-menjadi bagian dari image tidak boleh melayani mesin yang seharusnya
-memilikinya.
+Setelah boot pertama setiap jenis microVM, server menyimpan salinan yang sudah diekstrak sebelumnya, dengan paket yang sudah terpasang, di bawah direktori data dan mem-boot setiap mesin berikutnya darinya. Terminal menghangatkan toolset CLI bergaya runner yang dihosting GitHub (`git`, `gcc`, `python3`, `jq`, `rsync`, alat arsip, dan sisa baseline apt; bukan Docker atau toolcache bahasa). Setiap browser menghangatkan engine-nya, dan menjangkau arsip Debian (`deb.debian.org`, `security.debian.org`, `cloudfront.debian.net`) saat memasang. Setiap engine memiliki paketnya sendiri.
 
-Tidak ada image otomasi siap pakai yang layak diambil — `chromedp/headless-shell`
-milik Chromium mengompilasi ALSA dan PulseAudio keluar, sehingga ia tidak akan
-pernah bisa mengeluarkan suara; satu-satunya image Firefox yang dipelihara
-ukurannya 33× basis Debian dan tetap tidak menyertakan `socat`; image WebKit
-yang dipelihara tidak ada sama sekali. Jadi setiap engine memasang dirinya saat
-mulai pertama (`chromium`, `firefox-esr`, atau `webkit2gtk-driver`) dan
-menjangkau arsip Debian (`deb.debian.org`, `security.debian.org`,
-`cloudfront.debian.net`) saat melakukannya. Chromium adalah biner distribusi
-yang diluncurkan sebagai `chromium --headless=new`.
+Image desktop yang diimpor harus dibangun oleh `scripts/rigs/build_image.sh` yang cukup baru untuk mendukung papan klip; yang lebih lama menjawab permintaan papan klip dan berkas dengan galat yang meminta agar dibangun ulang.
 
-### Image kustom per ruang kerja
+### Pengaturan per ruang kerja
 
-| Kunci pengaturan | Menimpa |
-| --- | --- |
-| `rigs.smolvm.execImage` | Image Terminal (VM) |
-| `rigs.smolvm.browserImage` | Image Browser Chromium (VM) |
+Diatur oleh admin ruang kerja di Pengaturan → Server → Rigs. Mesin baru menerapkan perubahan; mesin yang sedang berjalan tetap memakai apa yang dipakainya saat boot.
 
-Ditulis melalui penyimpanan pengaturan ruang kerja yang bergerbang admin
-(Pengaturan → Server → Rigs → Image kustom (ruang kerja ini)). Nilainya harus
-berupa referensi registry — path lokal, arsip, dan string mirip flag ditolak,
-baik di kolomnya maupun sekali lagi saat boot. Nilai tersimpan yang tidak
-valid diabaikan dengan berisik dan default-nya yang di-boot. Registry milik
-image itu sendiri (plus pendamping blob-CDN yang dikenal untuk Docker Hub,
-GHCR, Quay, GitLab, dan GCR) diizinkan melewati gerbang egress untuk
-penarikannya.
+| Kunci pengaturan | Bagian | Nilai |
+| --- | --- | --- |
+| `rigs.smolvm.execImage` | Image kustom (ruang kerja ini) | Image Terminal (VM) |
+| `rigs.smolvm.browserImage` | Image kustom (ruang kerja ini) | Image Browser Chromium (VM) |
+| `rigs.browser.egressHosts` | Egress browser (ruang kerja ini) | Hingga 100 host tambahan yang boleh dijangkau browser: host persis (`api.example.com`) atau wildcard subdomain (`*.example.com`) |
+
+Image harus berupa referensi registry: path lokal, arsip, dan string mirip flag ditolak, baik di kolomnya maupun sekali lagi saat boot. Nilai tersimpan yang tidak valid diabaikan dan default-nya yang di-boot sebagai gantinya. Registry milik image itu sendiri (plus pendamping blob-CDN yang dikenal untuk Docker Hub, GHCR, Quay, GitLab dan GCR) diizinkan melewati gerbang egress untuk penarikannya. Entri egress yang tidak valid dibuang.
 
 **Kontrak image Terminal** — `bash` tersedia; `git`, `curl`, `socat` terpasang
 sebelumnya *atau* basis apt Debian/Ubuntu (enclosure memasang ketiga paket itu
@@ -118,25 +71,7 @@ plus toolset CLI ala runner yang dihosting GitHub saat mulai pertama:
 compiler, Python 3, `jq`, alat arsip, `rsync`. Toolcache bahasa dan Docker
 tidak dipasang).
 
-**Kontrak image Browser** — basis apt Debian/Ubuntu (atau paket yang sudah
-terpasang) dengan `bash` dan `socat`, plus biner `chromium` yang diluncurkan
-server sendiri sebagai `chromium --headless=new` dengan DevTools pada loopback
-sistem tamu `9223`, diteruskan ke port sistem tamu `9222`. PulseAudio dan
-ffmpeg dipasang saat mulai pertama untuk jalur audio. Jangan membuat image
-`FROM chromedp/headless-shell`: `headless.gn` hulu mengompilasi ALSA dan
-PulseAudio keluar, sehingga biner itu tidak dapat mengeluarkan suara. Penimpaan
-berlaku untuk **rig Chromium saja** — perintah beban kerja yang di-boot adalah
-milik Chromium, dan menyerahkannya ke Firefox atau WebKit akan meluncurkan
-biner yang tidak ada di sana. Rig Firefox atau WebKit mengabaikannya dengan
-berisik dan mem-boot image yang dipin.
-
-**Port otomasi** — setiap mesin browser meneruskan tepat satu port loopback
-host ke sistem tamu `9222`. Di baliknya: DevTools milik Chromium dan agen jarak
-jauh milik Firefox berada pada loopback sistem tamu `9223` dengan relai `socat`
-di depannya (keduanya mengikat loopback tanpa syarat); driver WebKit menerima
-`--host` dan mengikat NIC sistem tamu sendiri. Firefox juga memvalidasi header
-`Host` terhadap port-nya sendiri, sehingga klien mengirim otoritas sisi sistem
-tamu, bukan otoritas yang dihubunginya.
+**Kontrak image Browser** — basis apt Debian/Ubuntu (atau paket yang sudah terpasang) dengan `bash` dan `socat`, plus biner `chromium` yang diluncurkan server sendiri sebagai `chromium --headless=new` dengan DevTools pada loopback sistem tamu `9223`, diteruskan ke port sistem tamu `9222`. PulseAudio dan ffmpeg dipasang saat mulai pertama untuk jalur audio. Jangan membuat image `FROM chromedp/headless-shell`: biner itu tidak dapat mengeluarkan suara. Penimpaan berlaku untuk **rig Chromium saja**; rig Firefox atau WebKit mengabaikannya dan mem-boot image yang dipin.
 
 ## Verb tindakan
 
@@ -156,120 +91,92 @@ Koordinat adalah piksel sistem tamu dalam mode sistem tamu saat itu; setiap
 tangkapan layar menyatakan ukuran tampilan. Kombinasi tombol memakai ejaan X11
 (`ctrl+s`, `alt+Tab`, `Return`).
 
-`clipboard_read` menerima `selection`: `clipboard` (yang diisi oleh ctrl+C,
-default), `primary` (pilih-untuk-salin X11), atau `xdnd` (penyeretan yang
-sedang berlangsung). Hasil kosong adalah jawaban normal untuk ketiganya.
-`clipboard_write` hanya menerima `text` — gambar dan berkas melintas di jalur
-berkas, karena argumen sebuah tindakan disimpan permanen di log audit dan byte
-gambar tidak layak berada di sana. Konten papan klip kembali dipagari sebagai
-data yang tidak tepercaya.
+`clipboard_read` menerima `selection`: `clipboard` (yang diisi oleh ctrl+C, default), `primary` (pilih-untuk-salin X11), atau `xdnd` (penyeretan yang sedang berlangsung). Hasil kosong adalah jawaban normal untuk ketiganya. `clipboard_write` hanya menerima `text`; gambar dan berkas melintas di jalur berkas. Konten papan klip kembali dipagari sebagai data yang tidak tepercaya.
 
 ### `browser_use`
 
-`navigate` (hanya http/https), `reload` (`hard` opsional), `stop_loading`,
-`click` (selector atau koordinat), `fill`, `type`, `key` (nama tombol DOM),
-`scroll`, `mouse_move`, `drag`, `left_mouse_down`, `left_mouse_up`,
-`extract`○ (`a11y` | `dom` | `console`), `screenshot`○ (`full_page`
-opsional), `set_viewport` (min 320×240), `history`, `wait_for`○ (selector,
-0,1–30 detik), `clipboard_read`○, `clipboard_write`.
+`navigate` (hanya http/https), `reload` (`hard` opsional), `stop_loading`, `click` (selector atau koordinat), `fill`, `type`, `key` (nama tombol DOM), `scroll`, `mouse_move`, `drag`, `left_mouse_down`, `left_mouse_up`, `extract`○ (`a11y` | `dom` | `console`), `screenshot`○ (`full_page` opsional), `set_viewport` (min 320×240), `history`, `wait_for`○ (selector, 0,1–30 detik), `clipboard_read`○, `clipboard_write`, `evaluate` (jalankan skrip hingga 12 KiB di halaman dan kembalikan nilainya), `tabs` (daftar, atau ganti dengan `tab_id`), `network` (permintaan terbaru halaman: metode, URL, tipe dan status, tidak pernah header atau body; `limit` 1–200, default 50), `cookies_clear`, `permission_respond` (`request_id`, `allow`: menjawab permintaan izin situs).
 
-Konten halaman yang diekstrak kembali dipagari sebagai data yang tidak
-tepercaya.
+Konten halaman yang diekstrak dikembalikan dipagari sebagai data yang tidak tepercaya. Engine Firefox mulai merekam pada panggilan `network` pertama, dan WebKit mendaftarkan permintaan tanpa metode atau status.
 
-Browser hanya punya satu papan klip, sehingga `clipboard_read` tidak menerima
-`selection`. Kedua verb papan klip membutuhkan **konteks aman**: halaman yang
-disajikan melalui `http://` polos sama sekali tidak punya API papan klip, dan
-verb-nya menyatakan hal itu alih-alih melaporkan papan klip yang kosong —
-gunakan `type` di sana, yang menyisipkan di posisi kursor tanpa melewati
-papan klip.
+Kedua verba papan klip memerlukan **konteks aman**: halaman yang disajikan melalui `http://` biasa tidak memiliki API papan klip, dan verba itu menyatakannya. Gunakan `type` di sana.
+
+Situs dapat meminta kamera, mikrofon, notifikasi, lokasi, penyimpanan persisten, pembacaan papan klip, penangkapan layar, atau MIDI. Permintaan menunggu di menu **Izin situs** browser hingga orang atau `permission_respond` menjawabnya; jawabannya berlaku selama rig itu ada.
 
 ### `mobile_use`
 
-`tap`, `swipe` (50–5000 ms), `type`, `key` (alias `back`, `home`,
-`recents`, `enter`, `delete`, `backspace`, `tab`, `escape`, `search`,
-`menu`, `volume_up`, `volume_down`, `power`, atau `KEYCODE_*` apa pun),
-`screenshot`○, `ui_dump`○, `install_apk`
-(terbatas pada worktree rig dan direktori data server), `start_app`,
-`stop_app`, `clear_app_data`, `uninstall_app`, `open_url`, dan `shell`.
-`shell` menerima daftar argv dan berjalan di dalam Android, tidak pernah
-melalui shell host; ia mencakup diagnosis pengembang seperti `logcat`,
-`dumpsys`, dan `pm grant`.
+`tap`, `swipe` (50–5000 ms), `type`, `key` (alias `back`, `home`, `recents`, `enter`, `delete`, `backspace`, `tab`, `escape`, `search`, `menu`, `volume_up`, `volume_down`, `power`, atau `KEYCODE_*` apa pun), `rotate` (`clockwise` atau `counterclockwise`), `screenshot`○ (`full_resolution` opsional), `ui_dump`○, `install_apk` (terbatas pada worktree rig dan direktori data server), `start_app`, `stop_app`, `clear_app_data`, `uninstall_app`, `open_url`, dan `shell`. `shell` menerima daftar argv dan berjalan di dalam Android, tidak pernah melalui shell host; ia mencakup diagnosis pengembang seperti `logcat`, `dumpsys` dan `pm grant`.
 
 `mobile_use` tidak punya verb papan klip. Sejak Android 10, hanya aplikasi
 yang sedang difokuskan yang boleh membaca papan klip.
 
 ### `ios_use`
 
-`tap`, `swipe` (50–5000 ms), `type`, `key` (`enter`, `backspace`, `tab`,
-`escape`, tombol panah, atau satu karakter yang dapat dicetak; pengubah
-`command`, `control`, `option`, dan `shift` bersifat opsional), `home`, `lock`,
-`unlock`, `screenshot`○, `ui_dump`○, `install_app` (direktori `.app` simulator
-yang terbatas pada worktree rig atau direktori data server), `start_app`,
-`stop_app`, `uninstall_app`, `open_url`, dan `spawn`. `spawn` menerima argv dan
-menjalankannya di dalam simulator melalui `simctl`; ia tidak pernah memanggil
-shell host.
+`tap`, `swipe` (50–5000 ms), `type`, `key` (`enter`, `backspace`, `tab`, `escape`, tombol panah atau satu karakter yang dapat dicetak; pengubah opsional `command`, `control`, `option` dan `shift`), `home`, `lock`, `unlock`, `rotate` (`clockwise` atau `counterclockwise`), `screenshot`○ (`full_resolution` opsional), `ui_dump`○, `install_app` (direktori `.app` simulator yang terbatas pada worktree rig atau direktori data server), `start_app`, `stop_app`, `uninstall_app`, `open_url`, dan `spawn`. `spawn` menerima argv dan menjalankannya di dalam simulator melalui `simctl`; ia tidak pernah memanggil shell host.
 
-Koordinat adalah **point** layar iOS, bukan piksel tangkapan layar. Aliran
-langsung mempertahankan ukuran tetap simulator dan memberinya letterbox
-alih-alih mengubah ukuran perangkat. Transfer papan klip teks dari host ke
-simulator dan sebaliknya memakai kebijakan izin per pengguna, per arah yang
-sama dengan rig lain; berkas dan gambar tidak diterima oleh jalur papan klip
-iOS.
+Koordinat adalah **point** layar iOS, bukan piksel tangkapan layar. Aliran langsung mempertahankan ukuran tetap simulator dan memberinya letterbox. Transfer papan klip teks di kedua arah memakai izin per pengguna, per arah yang sama dengan rig lain; berkas dan gambar tidak diterima.
 
-Setiap rig membuat perangkat CoreSimulator dan sesi WebDriverAgent yang
-dimilikinya. Menutupnya menghentikan WebDriverAgent, mematikan dan menghapus
-perangkat tersebut, serta menghapus entri registrinya. Rig iOS hanya berjalan
-di server macOS dengan Xcode, runtime iOS yang terpasang, dan jembatan otomasi
-yang dipin. Rig ini tidak menyediakan audio, mikrofon, penyeretan berkas, shell
-host, maupun jaminan jaringan yang terkurung.
+Setiap rig membuat perangkat CoreSimulator dan sesi WebDriverAgent miliknya sendiri, dan menutupnya menghentikan WebDriverAgent serta menghapus perangkat itu. Rig iOS hanya berjalan di server macOS dengan Xcode, runtime iOS yang terpasang, dan jembatan otomasi yang dipin. Rig ini tidak menyediakan audio, mikrofon, penyeretan berkas, shell host, maupun jaminan jaringan yang terkurung.
+
+### `app_use`
+
+Jendela aplikasi desktop yang diluncurkan dari [lingkungan](/id-ID/panduan-pengguna/referensi/lingkungan/#app) space: `list_windows`○, `read_ui`○ (pohon aksesibilitas jendela), `select_window` (`window_id` dari `list_windows`), dan setiap verba `computer_use` kecuali `set_display`, `clipboard_read` dan `clipboard_write`. Penangkapan dan input hanya menjangkau pohon proses lingkungan itu, dan jendela tetap berada di layar. Berfungsi di macOS dan Linux.
 
 ### Alat pengelolaan
 
 | Alat | Deskripsi |
 | --- | --- |
-| `rig_list` | Daftar rig dari space run ini beserta permukaan, status, tampilan, dan pengendalinya |
+| `rig_list` | Daftar rig dari space run ini beserta permukaan, fase dan detailnya, sisa waktu, memori, tampilan, siapa yang membukanya, siapa yang mengendalikannya, dan port-nya |
+| `rig_open` | Buka browser, desktop Linux atau terminal Linux di space run, atau gunakan ulang yang sudah ada. Terminal mendapat salinan direktori kerja run |
+| `rig_open_device` | Buka emulator Android atau iOS Simulator di space run |
+| `rig_park` | Tangguhkan mesin yang berjalan dan dapat dikendalikan run; memorinya tetap dicadangkan |
+| `rig_resume`   | Bangunkan mesin yang ditangguhkan |
+| `rig_exec` | Jalankan perintah (daftar argumen, bukan string shell) di mesin Linux yang dibuka agen; mengembalikan kode keluar dan hingga 64 KiB dari setiap aliran |
+| `rig_files` | Dorong berkas dari direktori kerja run ke dalam mesin, atau tarik satu berkas keluar. Berkas yang ditarik masuk ke `rig-files/` di direktori kerja dan tidak pernah menimpa |
+| `rig_ports` | Daftar port mesin yang diteruskan, tambah atau hapus teruskan, atur domain dev sebuah port |
+| `rig_record` | Tangkap rangkaian bingkai singkat dari layar mesin |
 | `rig_close` | Hancurkan rig dan buang disknya |
 
-Alat-alat ini, seperti empat alat use, hanya untuk run agen; pemanggil lain ditolak. Sebuah run hanya menjangkau rig dari space yang diberikan kepadanya: `space_id` berasal dari grant run, tidak pernah dari pemanggilan. Rig dari space lain, atau dari tanpa space, dijawab sama persis seperti rig yang tidak ada.
+Agen hanya membuka mesin dengan `rig_open` atau `rig_open_device`; `mobile_use` dan `ios_use` menyatakan demikian ketika space tidak memiliki perangkat. Ketika anggaran memori penuh, pembukaan oleh agen ditolak dengan daftar mesin idle dari space-nya sendiri yang dapat ditutup (`rig_budget_full`); agen tidak pernah menggusur mesin seperti cara pembukaan oleh orang. Memarkir tidak membebaskan anggaran; menutup membebaskannya.
+
+Alat-alat ini, seperti alat use, hanya untuk run agen; pemanggil lain ditolak. Sebuah run hanya menjangkau rig dari space yang diberikan kepadanya: `space_id` berasal dari grant run, tidak pernah dari pemanggilan. Rig dari space lain, atau dari tanpa space, dijawab sama persis seperti rig yang tidak ada.
 
 ## Siklus hidup
 
 | Fase | Arti |
 | --- | --- |
-| `provisioning` | Sedang boot; detail status memuat langkah saat itu apa adanya |
+| `provisioning` | Sedang boot; detail status memuat langkah saat ini |
 | `ready` | Dapat dijangkau dan menerima tindakan |
-| `parked` | Diparkir karena idle: vCPU dihentikan, RAM tetap residen; tindakan berikutnya membangunkannya |
+| `parked` | Diparkir karena idle, atau diparkir oleh penghentian lingkungan: vCPU dihentikan, RAM tetap residen; tindakan berikutnya membangunkannya |
 | `closing` | Sedang dimatikan |
-| `closed` | Sudah hilang; barisnya tetap ada untuk jejak audit |
+| `closed` | Sudah hilang; barisnya disimpan 30 hari untuk jejak audit |
 | `failed` | Mati atau tidak pernah menyala; dapat dibedakan agar UI dapat menawarkan coba lagi |
 
 | Alasan penutupan | Dipicu saat |
 | --- | --- |
 | `requested` | Seseorang atau agen memintanya |
-| `idleTimeout` | Idle melewati 2× jendela idle, atau digusur karena memori |
+| `idleTimeout` | Idle melewati 2× jendela idle |
+| `memoryPressure` | Digusur sebagai mesin yang paling lama tidak digunakan untuk memberi ruang di bawah anggaran memori |
 | `ttlExpired` | Masa hidup kerasnya habis |
-| `conversationEnded` | Percakapan pemiliknya berakhir |
+| `conversationEnded` | Space yang memilikinya sudah tidak ada |
 | `workspaceGone` | Ruang kerja dihapus atau keanggotaan hilang |
 | `serverShutdown` | Server sedang berhenti |
 | `backendFailure` | Hypervisor di bawahnya mati |
 
 ## Default dan batas atas
 
-| Nilai | Terminal | Browser | Computer | Mobile |
-| --- | --- | --- | --- | --- |
-| Memori | 512 MB | 2048 MB (Chromium); 2560 MB (Firefox, WebKit) | 4096 MB | 4096 MB |
-| vCPU | 2 | 2 | 4 | 4 |
-| TTL keras | 8 jam | 2 jam | 2 jam | 2 jam |
-| Jendela idle | 45 menit | 15 menit | 15 menit | 15 menit |
-| Tampilan saat boot | — | 1280×800 | 1280×800 | 1080×1920 |
+| Nilai | Terminal | Browser | Computer | Mobile | Environment |
+| --- | --- | --- | --- | --- | --- |
+| Memori | 512 MB | 2048 MB (Chromium); 2560 MB (Firefox, WebKit) | 4096 MB | 4096 MB | 4096 MB |
+| vCPU | 2 | 2 | 4 | 4 | 4 |
+| TTL keras | 8 jam | 2 jam | 2 jam | 2 jam | `policy.rigTtlHours`, 24 jam |
+| Jendela idle | 45 menit | 15 menit | 15 menit | 15 menit | Tidak ada (TTL yang mengakhirinya) |
+| Tampilan saat boot | — | 1280×800 | 1280×800 | 1080×1920 | — |
+| Disk | — | — | — | — | 16 GiB |
 
 - Gambar diam di jalur agen dibatasi pada **1280×800**; jalur manusia
   menegosiasikan hingga **2560×1600**.
-- Anggaran memori residen host untuk semua rig default-nya **12 GB**, dihitung
-  dalam megabyte residen (VM yang diparkir tetap memegang RAM-nya). Penggusuran
-  memakai kebijakan paling lama tidak digunakan dan tidak pernah mengambil
-  mesin yang sedang dikemudikan seseorang, sedang ditonton, atau yang di
-  dalamnya ada terminal terbuka.
+- Anggaran memori residen host untuk semua rig default-nya **12 GB**, dihitung dalam megabyte residen (VM yang diparkir tetap memegang RAM-nya). Penggusuran memakai kebijakan paling lama tidak digunakan dan tidak pernah mengambil mesin yang sedang dikemudikan seseorang, sedang ditonton, atau yang di dalamnya ada terminal terbuka. Aplikasi jendela rig tidak dihitung.
 - Terminal atau jalur tontonan yang terbuka menahan rig agar tidak diparkir dan
   tidak disapu karena idle; TTL keras tetap berlaku.
 
@@ -281,15 +188,13 @@ Alat-alat ini, seperti empat alat use, hanya untuk run agen; pemanggil lain dito
 | `9222`, `9223` | Sistem tamu browser | Relai dan endpoint otomasi (WebKit mengikat `9222` secara langsung dan tidak memakai relai) |
 | `80`, `443` | Loopback sistem tamu browser | Jalur HTTP/HTTPS domain dev |
 
-- Penemuan melakukan polling port TCP yang didengarkan sistem tamu terminal
-  setiap ~4 detik, di sisi server.
+- Penemuan melakukan polling port TCP yang didengarkan sistem tamu terminal setiap ~4 detik, di sisi server. Shell host di-polling dari pohon prosesnya sendiri.
 - Paling banyak **16** port diteruskan otomatis per rig; selebihnya dicatat di
   log, tidak diteruskan.
 - Penerusan di sisi host mengikat loopback, dan mengutamakan nomor port milik
   sistem tamu; **Bagikan di jaringan lokal** menambahkan port LAN yang
   ditetapkan OS.
-- Domain dev harus cocok dengan `name.test` atau `name.localhost` (huruf kecil,
-  label maksimal 63 karakter). Satu domain memetakan ke satu port.
+- Domain dev harus cocok dengan `name.test` atau `name.localhost` (huruf kecil, label maksimal 63 karakter). Satu domain memetakan ke satu port, dan nama harus unik di server.
 - HTTPS domain dev memakai CA lokal server (EC P-256, di bawah
   `<dataDir>/rigs/tls/`, kunci 0600 dan tidak pernah masuk ke sistem tamu mana
   pun) dengan satu leaf wildcard untuk `*.test` / `*.localhost`. Tanpa
@@ -300,14 +205,17 @@ Alat-alat ini, seperti empat alat use, hanya untuk run agen; pemanggil lain dito
 | Permukaan | Daftar izin default |
 | --- | --- |
 | Terminal | Baseline pengembang sandbox (forge, registry paket, penyedia model) + mirror apt Ubuntu + host forge milik worktree itu sendiri |
-| Browser | `usectrl.dev` (situs produk) — plus arsip Debian pada boot pertama setiap engine, selama ia memasang paketnya. Halaman berandanya adalah dokumen `file://` lokal dan tidak membutuhkan egress |
-| Computer | Kosong — tolak semuanya — sampai pemanggil memberikan host |
+| Browser | `usectrl.dev` (situs produk) dan `rigs.browser.egressHosts` milik ruang kerja — plus arsip Debian pada boot pertama setiap engine, selama ia memasang paketnya. Halaman berandanya adalah dokumen `file://` lokal dan tidak membutuhkan egress |
+| Computer | Kosong — tolak semuanya |
+| Environment | Registry image milik stack |
 | Mobile | Tidak ditegakkan (jaringan dikelola emulator) |
 
 Setiap microVM juga mendapat host registry milik image-nya, hanya untuk
 penarikan. Himpunan host yang diizinkan milik broker kredensial diturunkan dari
 daftar izin yang sama: tidak ada token yang dicetak untuk host yang tidak dapat
 dijangkau sistem tamu.
+
+**Mulai ulang tanpa batasan** (khusus pemilik server, pada rig dengan egress yang diterapkan) menggantikan mesin dengan yang dapat menjangkau setiap host, dan membuang pekerjaan yang belum di-commit di dalamnya. Mesin tetap tanpa batasan sampai ditutup.
 
 ## Papan klip dan transfer berkas
 
@@ -328,17 +236,7 @@ ruang kerja.
 | Berkas | `POST /rig/files/<rigId>` | Hingga 64 berkas, ≤256 MB masing-masing dan ≤512 MB per penyeretan, dengan titik jatuh dalam piksel sistem tamu yang opsional |
 | Berkas | `GET /rig/files/<rigId>?p=<base64url path>` | Byte satu berkas, ke luar |
 
-- **HTTP, bukan RPC.** Soket RPC menutup koneksi pada frame masuk yang
-  melebihi 256 KB — penjaga DoS yang tepat untuk perintah JSON dan fatal untuk
-  tangkapan layar yang ditempel. Byte melintas di jenis rute yang sama dengan
-  yang sudah dipakai frame rig dan audio rapat.
-- **Autentikasi** adalah target bertanda tangan `rig-files:<workspaceId>/<rigId>`
-  plus keanggotaan ruang kerja — target tersendiri, sehingga URL yang dicetak
-  untuk *menonton* sebuah mesin tidak dapat sekaligus menulis berkas ke
-  dalamnya. Untuk rig yang dibuka di sebuah space, membaca papan klip atau berkas
-  juga memerlukan akses baca ke space itu, dan menulis papan klip atau menjatuhkan
-  berkas memerlukan izin tulis atas repositorinya. Pada rig yang membawa proses masuk milik satu orang, kedua jalur, termasuk membaca, hanya milik orang itu. Lihat
-  [Siapa yang dapat menonton dan siapa yang dapat mengemudikan](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/#siapa-yang-dapat-menonton-dan-siapa-yang-dapat-mengemudikan).
+- **Autentikasi** adalah target bertanda tangan tersendiri (`rig-files:<workspaceId>/<rigId>`) plus keanggotaan ruang kerja, sehingga URL yang dicetak untuk *menonton* sebuah mesin tidak dapat sekaligus menulis berkas ke dalamnya. Untuk rig yang dibuka di sebuah space, membaca papan klip atau berkas juga memerlukan akses baca ke space itu, dan menulis papan klip atau menjatuhkan berkas memerlukan izin tulis atas repositorinya. Pada rig yang membawa proses masuk milik satu orang, kedua jalur, termasuk membaca, hanya milik orang itu. Lihat [Siapa yang dapat menonton dan siapa yang dapat mengemudikan](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/#siapa-yang-dapat-menonton-dan-siapa-yang-dapat-mengemudikan).
 - **Pengambilalihan berlaku.** Menulis papan klip dan menjatuhkan berkas
   bersifat memutasi dan ditolak selama orang lain memegang kendali; membaca
   papan klip dan membaca berkas keluar bersifat pengamatan dan tidak ditolak.
@@ -348,34 +246,25 @@ ruang kerja.
   `/tmp/cc-drops` (browser). Server yang memilih direktorinya; pemanggil tidak
   dapat menamainya. Berkas yang sudah ada tidak pernah ditimpa — nama yang
   bentrok mendarat sebagai `2-name.ext`.
-- **Apa yang diberitahukan ke sistem tamu:** halaman browser menerima
-  peristiwa drop sungguhan pada titik yang diminta
-  (`Input.dispatchDragEvent`); desktop menerima berkasnya plus URI-nya di
-  papan klipnya, karena tidak ada host yang dapat menyintesis penyeretan XDND
-  ke toolkit sembarang tanpa daemon berhak istimewa di dalam sistem tamu.
-  Balasannya menyatakan mana dari keduanya yang terjadi.
-- **Menyeret keluar** hanya untuk desktop dan membaca `XdndSelection` milik
-  sistem tamu selama penyeretan berlangsung. Payload yang identik dengan yang
-  sudah dipegang sistem tamu saat penekanan dimulai diperlakukan sebagai
-  seleksi basi dari penyeretan yang sudah selesai, bukan seleksi baru — X tidak
-  punya langkah "penyeretan selesai".
-- **Persyaratan image:** image desktop harus berprotokol 2 atau lebih baru
-  (dibangun setelah dukungan papan klip ada). Image yang lebih lama menjawab
-  404 dan aplikasi menyuruh membangunnya ulang alih-alih melaporkan mesin yang
-  rusak.
-- **Log audit mencatat bentuknya, tidak pernah isinya**: baris
-  `clipboard_read`, `clipboard_write`, `drop_files`, dan `read_file` membawa
-  jumlah, ukuran, dan path. Papan klip adalah tempat kredensial hidup selama
-  beberapa detik setiap kalinya, dan tidak satu pun dari itu yang dicatat.
+- **Apa yang diberitahukan ke sistem tamu:** halaman browser menerima peristiwa drop sungguhan pada titik yang diminta; desktop menerima berkasnya plus URI-nya di papan klipnya. Balasannya menyatakan mana dari keduanya yang terjadi.
+- **Menyeret keluar** hanya untuk desktop dan membaca pilihan seret tamu selagi penyeretan berlangsung.
+- **Log audit mencatat bentuknya, tidak pernah isinya**: baris `clipboard_read`, `clipboard_write`, `drop_files` dan `read_file` membawa jumlah, ukuran dan path.
 
 ## Pagar pengaman, peristiwa, penyimpanan
 
-- Alat rig mendeklarasikan kelas aksi **`enclosureControl`** (plus
-  `networkEgress` dan `processSpawn` pada alat use; `mobile_use` dan `ios_use`
-  juga mendeklarasikan `packageInstall`). `rig_close` mendeklarasikan
-  `enclosureControl`; `rig_list` tidak mendeklarasikan apa pun. Diizinkan
-  secara default; mode hanya-baca menolaknya sepenuhnya; dial otonomi per space
-  dapat menurunkannya menjadi minta persetujuan lebih dulu.
+Alat rig mendeklarasikan [kelas tindakan](/id-ID/panduan-pengguna/konsep/pagar-pengaman/) ini. **Kendalikan enclosure (rig)** (`enclosureControl`) diizinkan secara bawaan (templat kebijakan **Seimbang** meminta persetujuan terlebih dahulu) dan ditolak dalam mode baca-saja; **Jalankan perintah di host** (`hostExecution`) meminta persetujuan terlebih dahulu secara bawaan.
+
+| Alat | Kelas tindakan |
+| --- | --- |
+| `computer_use`, `browser_use`, `rig_open` | `enclosureControl`, `networkEgress`, `processSpawn` |
+| `mobile_use`, `ios_use` | `enclosureControl`, `networkEgress`, `processSpawn`, `packageInstall` |
+| `app_use` | `enclosureControl`, `networkEgress`, `processSpawn`, `fileWriteOutsideWorktree`, `fileDelete` |
+| `rig_open_device` | `enclosureControl`, `networkEgress`, `processSpawn`, `hostExecution` |
+| `rig_exec` | `enclosureControl`, `processSpawn`, `packageInstall`, `networkEgress` |
+| `rig_ports` | `enclosureControl`, `networkEgress` |
+| `rig_park`, `rig_resume`, `rig_files`, `rig_record`, `rig_close` | `enclosureControl` |
+| `rig_list` | tidak ada |
+
 - Peristiwa domain: `RigClosedEvent` (beserta alasan penutupannya),
   `RigControlChanged` (pengambilalihan / pengembalian), `RigReaped` (penggusuran
   karena idle, TTL, atau memori, beserta agen yang mengemudikannya). Membuka
@@ -389,3 +278,10 @@ ruang kerja.
   diekstrak), `rigs/tls/` (CA domain dev), `rigs/run/` (overlay dan seed QEMU).
 - Rute: tampilan langsung adalah tab di halaman space atau PR;
   `/settings/server/rigs` adalah layar pengaturan Rigs.
+
+## Lihat juga
+
+- [Rig dan enclosure](/id-ID/panduan-pengguna/konsep/rigs/)
+- [Berikan agen mesin untuk menguji](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/)
+- [Teruskan port dari terminal](/id-ID/panduan-pengguna/panduan-praktis/port-vm/)
+- [Definisi lingkungan](/id-ID/panduan-pengguna/referensi/lingkungan/)

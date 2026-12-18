@@ -131,7 +131,7 @@ void _expectNoPayload(AgentRunLog run) {
 }
 
 PipelineDefinition _graph() => PipelineDefinition(
-  templateId: 'tpl-1',
+  pipelineId: 'tpl-1',
   workspaceId: _ws,
   name: 'Pinned',
   version: 1,
@@ -153,13 +153,13 @@ PipelineRun _pipelineRun({
   bool withSnapshot = true,
 }) => PipelineRun(
   id: id,
-  templateId: 'tpl-1',
+  pipelineId: 'tpl-1',
   workspaceId: _ws,
   status: status,
   dedupKey: dedupKey,
   startedAt: startedAt ?? DateTime.utc(2026, 1, 1),
   finishedAt: finishedAt,
-  templateSnapshot: withSnapshot ? _graph() : null,
+  pipelineSnapshot: withSnapshot ? _graph() : null,
 );
 
 void main() {
@@ -382,29 +382,29 @@ void main() {
           _pipelineRun(id: 'prun-q', status: PipelineRunStatus.queued),
         );
 
-        expect((await repo.getRun('prun-1'))!.templateSnapshot, _graph());
+        expect((await repo.getRun('prun-1'))!.pipelineSnapshot, _graph());
         expect(
-          (await repo.watchRun('prun-1').first)!.templateSnapshot,
+          (await repo.watchRun('prun-1').first)!.pipelineSnapshot,
           _graph(),
         );
         expect(
-          (await repo.nonTerminalRuns()).map((r) => r.templateSnapshot),
+          (await repo.nonTerminalRuns()).map((r) => r.pipelineSnapshot),
           everyElement(_graph()),
         );
         expect(
           (await repo.activeForDedupKey(
-            templateId: 'tpl-1',
+            pipelineId: 'tpl-1',
             workspaceId: _ws,
             dedupKey: 'key',
-          ))!.templateSnapshot,
+          ))!.pipelineSnapshot,
           _graph(),
         );
-        final next = await repo.nextQueuedRunForTemplate(
+        final next = await repo.nextQueuedRunForPipeline(
           workspaceId: _ws,
-          templateId: 'tpl-1',
+          pipelineId: 'tpl-1',
         );
         expect(next!.id, 'prun-q');
-        expect(next.templateSnapshot, _graph());
+        expect(next.pipelineSnapshot, _graph());
       },
     );
 
@@ -421,7 +421,7 @@ void main() {
         final all = await repo.watchAll().first;
 
         expect(
-          [...listed, ...all].map((r) => r.templateSnapshot),
+          [...listed, ...all].map((r) => r.pipelineSnapshot),
           everyElement(isNull),
         );
         expect(listed.map((r) => r.id), ['prun-1', 'prun-0']);
@@ -452,7 +452,7 @@ void main() {
 
         expect(await _writesTo(db, 'pipeline_runs'), 3);
         expect(await _writesTo(db, 'pipeline_run_snapshots'), 0);
-        expect((await repo.getRun('prun-1'))!.templateSnapshot, _graph());
+        expect((await repo.getRun('prun-1'))!.pipelineSnapshot, _graph());
       },
     );
 
@@ -460,7 +460,7 @@ void main() {
       await repo.insertRun(_pipelineRun(withSnapshot: false));
 
       expect(await _count(db, 'pipeline_run_snapshots'), 0);
-      expect((await repo.getRun('prun-1'))!.templateSnapshot, isNull);
+      expect((await repo.getRun('prun-1'))!.pipelineSnapshot, isNull);
     });
 
     test('deleting a run deletes its snapshot row', () async {
@@ -482,8 +482,8 @@ void main() {
       await repo.deleteRun(_ws, 'prun-1');
       expect(await _count(db, 'pipeline_run_snapshots'), 1);
 
-      await db.pipelineDao.deleteFinishedRunsForTemplate(
-        templateId: 'tpl-1',
+      await db.pipelineRunDao.deleteFinishedRunsForPipeline(
+        pipelineId: 'tpl-1',
         cutoff: DateTime.utc(2026),
         keepAtLeast: 0,
       );

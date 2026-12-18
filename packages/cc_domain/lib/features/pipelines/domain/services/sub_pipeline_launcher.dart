@@ -11,7 +11,7 @@ class SubPipelineLauncher {
 
   /// Starts a child run parented to [parentPipelineRunId]/[parentStepId].
   Future<PipelineRun?> startChild(
-    String templateId, {
+    String pipelineId, {
     required String workspaceId,
     Map<String, dynamic>? triggerPayload,
     required String parentPipelineRunId,
@@ -24,7 +24,7 @@ class SubPipelineLauncher {
       throw StateError('SubPipelineLauncher used before the engine was wired');
     }
     return e.start(
-      templateId,
+      pipelineId,
       workspaceId: workspaceId,
       triggerPayload: triggerPayload,
       parentPipelineRunId: parentPipelineRunId,

@@ -1,0 +1,85 @@
+---
+title: Read Observability
+description: See how many tokens your agents use, what they cost, what runs right now, how well they do and what their scripts did.
+slug: en-GB/manual/guides/observability
+sourceHash: b961468161b1bf7283db7bbfcc1db20845463d42
+---
+
+Open **Observability** from the sidebar footer. It shows the workspace you are
+in, read from the newest 2,000 agent runs on the server: on a busy server, a
+quiet workspace's older runs are not counted.
+
+## Usage: how much, and how steadily
+
+The strip at the top shows total tokens, the busiest day, the longest single
+run, and the current and longest streak of active days. **Token activity** is a
+calendar of the past year; switch it between **Daily**, **Weekly** and
+**Cumulative**.
+
+Under **Time range**, pick **Last 7 days** or **Last 30 days** for the **Daily
+token trend** per model and the **Model usage** split.
+
+## Insights: what it cost and why
+
+1. Pick a range: **Last 24 hours**, **Last 7 days**, **Last 30 days** or **All
+   time**.
+2. Narrow it with **Add filter** by **Agent**, **Model**, **Status** or **Role**.
+
+The totals, charts and tables follow the range and the filters.
+[Manage costs](/en-GB/manual/guides/manage-costs/#observability) explains the totals,
+the agent table and the run list. Beside them, **Cost by role** splits spend
+between main agents, subagents and advisors, **Token model (5 axes)** splits
+tokens into input, output, reasoning, cache read and cache write, and **By
+model** shows tokens and cost per model.
+
+At the bottom, frustration signals (yelling, profanity, repetition, blame and
+others) are counted in people's messages across the workspace, with the
+conversations that have the most. They are worked out on your device and
+nothing is sent anywhere.
+
+## Live: what is running now
+
+- **Agents** lists every agent with what it is doing. Select one for its live
+  transcript and **Kill agent**. See
+  [Run agents in parallel](/en-GB/manual/guides/parallel-agents/#watch-them-run).
+- **Configured limits** compares usage with ceilings you set with **Add limit**
+  (provider, a 5-hour, daily or weekly window, and tokens, requests or cost).
+  **Usage windows** shows the same windows with no ceiling.
+- **Workers** and **Jobs** show the fleet. See
+  [Run a fleet worker](/en-GB/manual/guides/run-fleet-worker/#step-4-check-the-fleet-panel).
+
+The limits and the goal card on this tab (**Set a goal**, an objective with a
+token budget) are kept on this device only and stop nothing. To give agents a
+budget they keep to, use [`/goal`](/en-GB/manual/guides/pursue-a-goal/) or the caps in
+[Manage costs](/en-GB/manual/guides/manage-costs/#cap-an-autonomous-run).
+
+## Quality: how well agents do
+
+- **Skill evaluation** lists skill campaigns; see
+  [Install and manage skills](/en-GB/manual/guides/manage-skills/).
+- The benchmark scores the workspace's recent runs: a completed run passes and
+  a failed one fails. It shows the success rate, errors, spend and **Cost /
+  task**, the **Trials**, and a **Report** you can **Copy markdown** from.
+- Eval suites are listed with their recent runs.
+
+What the campaigns and suites measure is in
+[Evals and quality](/en-GB/manual/concepts/evals-and-quality/).
+
+## Code executions: what scripts did
+
+**Code executions**, at the top right of the page, lists every
+[code mode](/en-GB/manual/concepts/code-mode/) script agents ran in the workspace,
+newest first. Filter by **Outcome**. From a record, **Scripts in this run** and
+**Scripts by this agent** narrow the list; **Show all** clears it. What a
+record holds is in [The record](/en-GB/manual/concepts/code-mode/#the-record).
+
+## Related guides
+
+- [Manage costs](/en-GB/manual/guides/manage-costs/)
+- [Diagnose an agent](/en-GB/manual/guides/agent-diagnostics/)
+- [Run agents in parallel](/en-GB/manual/guides/parallel-agents/)
+
+## Related concepts
+
+- [Evals and quality](/en-GB/manual/concepts/evals-and-quality/)
+- [Code mode](/en-GB/manual/concepts/code-mode/)

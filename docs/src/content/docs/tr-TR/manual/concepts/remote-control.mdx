@@ -2,234 +2,47 @@
 title: Uzaktan kontrol ve mobil
 description: Telefonun sunucunuza, doğrudan ya da aracılı, uçtan uca şifrelenmiş bağlantılar üzerinden nasıl ulaştığı ve bu erişimi dar tutan katmanlı erişim modeli.
 slug: tr-TR/kilavuz/kavramlar/uzaktan-kontrol
-sourceHash: cb6a1ecae8bc1c410e872649d26d3cae127003f6
+sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
 ---
 
-Control Center bir masaüstü uygulamasıdır, ancak izlediği iş siz masanızdan
-uzaklaştığınızda durmaz. **Uzaktan kontrol**, remote.usectrl.dev adresindeki
-yardımcı uygulama **[Remote](https://remote.usectrl.dev/)** ile telefonunuzu
-`cc_server`'ınıza eşleştirir; böylece filoyu oradan izleyebilirsiniz: mesajları
-ve biletleri okuyun, bir ajana yanıt verin, haber akışınızı uçtan uca şifrelenmiş
-bir bağlantı üzerinden triyaj edin. Telefon ve `cc_server` güvenilir düz metin uç
-noktalarıdır; aktarıcı yalnızca şifrelenmiş uygulama kayıtlarını taşır.
+**Uzaktan kontrol**, telefonunuzu `cc_server`'ınızla eşleştirir; bunu remote.usectrl.dev adresindeki yardımcı uygulama **[Remote](https://remote.usectrl.dev/)** ile yapar. Böylece onayları yanıtlayabilir, ajanları izleyip yönlendirebilir, biletleri ayıklayabilir ve pull request'leri masanızdan uzakta inceleyebilirsiniz. Orada neler yapabileceğiniz [Control Center'ı telefonunuzda kullanın](/tr-TR/kilavuz/nasil-yapilir/telefonda-kullanim/) sayfasında anlatılır. Bu sayfa bağlantının nasıl çalıştığını ve neyin onu güvende tuttuğunu açıklar.
 
-Onu, Control Center'ın ağırlıklı olarak okuma amaçlı bir yardımcısı olarak
-düşünün. Tam masaüstü istemcisinin yerini alması amaçlanmamıştır.
+## Telefon sunucuya nasıl ulaşır
 
-:::note[İki farklı uzak istemci]
-Telefon yardımcı istemcisi ile tam **web yapısı** (ya da uzak bir sunucuya
-yönlendirilmiş bir masaüstü) ya doğrudan `cc_server`'a bağlanabilir ya da aracılı
-bir WebSocket aktarıcısı kullanabilir. Her iki yol da aynı şifrelenmiş oturumu
-gerektirir; telefon, tam istemciden daha küçük bir işlem kümesi sunar. İstemcilerin
-nasıl farklılaştığını [Dağıtım ve istemciler](/tr-TR/kilavuz/kavramlar/dagitim/)
-sayfasında görün.
-:::
+Bir eşleştirme bir **bağlantı tanımlayıcısı** taşır: sunucuya giden her yol (LAN, tailnet, genel `wss://`, röle) ile sunucunun kimlik parmak izi. Telefon bunların hepsini dener ve ulaşabildiği en iyisini kullanır. Hiçbiri ulaşılabilir değilse bir **röleden** geçer: sunucu, bir röle aracısında davetle korunan bir odaya katılır ve eşleştirilmiş istemciler kısa ömürlü giriş belirteçleriyle bu odaya katılır.
 
-## Aktarım
+Doğrudan ya da röle üzerinden, her oturum telefon ile sunucu arasında uçtan uca şifrelenir. Röle, çözemediği kayıtları iletir; yine de IP adreslerini, boyutları ve zamanlamayı görür ve trafiği bırakabilir ya da geciktirebilir. Sunucu ve onun konuştuğu hizmetler içeriğinizi yine görür; aktarım sırasındaki şifreleme, sunucuda saklanan verileri şifrelemez.
 
-Telefon `cc_server`'a bir WebSocket üzerinden ulaşır: ya doğrudan bir bağlantı
-(loopback, LAN, tailnet veya `wss://`) ya da bir sinyal aracısındaki davetle
-korunan bir oda. Her iki yol da kimliği doğrulanmış ve uçtan uca şifrelenmiş bir
-oturum gerektirir; aracı yalnızca şifrelenmiş kayıtlarını iletir. Eşten eşe bir
-veri kanalı yoktur.
-
-## Telefon neler yapabilir
-
-Eşleştirilmiş telefon, sunucunun yüzeyinin küçük ve kasıtlı bir dilimine
-ulaşır:
-
-- **Okuma**: biletler, ajanlar, alanlar ve bunların mesajları ile haber
-  akışınız
-- **Yanıt verme**: bir alanda mesaj gönderin, bir bileti güncelleyin veya
-  atayın, bir makaleyi okundu ya da kaydedildi olarak işaretleyin
-- **Bir playbook çalıştırma**: kaydedilmiş bir plan şablonunu parametreleriyle
-  örnekleyin. Bu yalnızca bir plan _önerir_; bir operatör tam istemcide Plan
-  Studio'da onaylayana kadar hiçbir şey yürütülmez ve hiçbir harcama yapılmaz
-- **Çalışma alanlarını değiştirme**: telefonun kendi seçicisinden
-
-Neredeyse hepsi bu kadardır. Telefon, tam bir istemciden **daha düşük
-ayrıcalıklı bir principal**'dır. Süreç başlatamaz, LLM bütçesi harcayamaz,
-GitHub'a push yapamaz veya çalışma alanı oluşturamaz. Bunun yalnızca
-amaçlanmadığını, nasıl uygulandığını
-[erişim modelinde](#erişim-modeli) görün.
-
-## Bağlantı nasıl kurulur
-
-Telefon sunucuya doğrudan ulaşamadığında bağlantı **aracılı bir aktarıcı**
-kullanır: sunucu, bir `wss://` aracısındaki davetle korunan tek bir odaya sahibi
-olarak katılır ve eşleştirilmiş istemciler süreyle sınırlı giriş belirteçleriyle
-katılır. Üç parça bir araya gelir:
-
-| Parça                          | Rol                                                                                                                                                                                                                                                                                                                            |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Remote (telefon uygulaması)** | Varsayılan olarak `remote.usectrl.dev` adresinde ya da kendi sunucunuzda barındırılan yardımcı web uygulaması. Tarayıcıda yüklenir, eşleştirme kaydını IndexedDB'de tutar.                                                                                                                                                     |
-| **Aktarma aracısı**            | N yönlü odalar barındıran durumsuz bir `wss://` aktarıcısı (`cc_signaling_server`). Eşleştirme sırrı veya uygulama düz metni olmadan şifrelenmiş kayıtları iletir, ancak yönlendirme tanımlayıcılarını, IP'leri, kayıt boyutlarını ve zamanlamayı görür. |
-| **`cc_server`**                | Odanın sahibi. Telefonun çağrılarını, diğer tüm istemcilerin kullandığı aynı dağıtıcı üzerinden yanıtlar.                                                                                                                                                                                                                       |
-
-Bir eşleştirme teklifi, sunucuya giden her yolu (LAN, tailnet, genel `wss://`,
-aktarıcı) ve kimlik parmak izini listeleyen bir **bağlantı tanımlayıcısı**
-taşır. Telefonun çözümleyicisi erişilebilen en iyi yolu seçer. Sunucu, şifrelenmiş
-el sıkışmayı imzalar ve istemci parmak izini sabitler. İlk bağlantıda parmak izini
-güvenilir bir QR ya da başka bir güvenilir kaynakla karşılaştırın: tek başına ilk
-imzalı kimlik, hangi sunucuya ulaştığınızı kanıtlamaz. Değişen bir sabitleme sessizce
-yeniden güvenilmek yerine reddedilir. Aktarıcı, doğrudan yol yokken şifreli metni
-taşır, ancak yine de bağlantıyı kesebilir ya da geciktirebilir.
-
-## Eşleştirme yükü nedir
-
-Eşleştirme uygulamadan üretilir ve bir derin bağlantı olarak iletilir; yordam
-için [Bir cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/)
-sayfasına bakın. Burada önemli olan yapısıdır.
+## Eşleştirme bağlantısı
 
 ```
 https://<pwa-host>/#<payload>
 ```
 
-Yük, URL **parçasında** — `#` sonrasındaki ve tarayıcıların PWA ana makinesine HTTP
-isteğinde göndermediği bölümde — ilerler. Telefonun sunucuya ulaşmak ve kim
-olduğunu kanıtlamak için ihtiyaç duyduğu her şeyi taşır: bağlantı tanımlayıcısı
-(her yol artı kimlik parmak izi), yeni üretilmiş bir cihaz kimliği, 32 baytlık bir
-ön paylaşımlı anahtar ve bir son kullanma damgası. Telefon bunu çözer, yerel olarak
-bir eşleştirme kaydı saklar ve parçayı URL'den kaldırır. Web uygulamasının kodu
-parçayı okuyabilir; bu yüzden güvenilir bir uygulama ana makinesi kullanın ve
-bağlantıyı bir sır olarak görün.
+Yük, URL **parçasında** taşınır: tarayıcıların sayfanın ana makinesine göndermediği `#` işaretinden sonraki kısımda. Bunun içinde bağlantı tanımlayıcısı, yeni bir cihaz kimliği, eşleştirme anahtarı ve bir son kullanma tarihi bulunur. Telefon eşleştirmeyi cihazda saklar ve adres çubuğundaki parçayı kaldırır. Uygulamanın kendi kodu parçayı okuyabilir; bu yüzden güvenilir bir uygulama ana makinesi kullanın ve bağlantıyı bir sır gibi görün.
 
-İki yük biçimi vardır ve bunlar **birbirinin yerine geçmez**. Uygulama içi
-eşleştirme panelinden üretilen telefon QR'ı, Remote PWA ana makinesine
-yöneltilmiş yukarıdaki v2 `PairingPayload`'dır. `cc_server pair --client-url`
-ise **web** ve **masaüstü** istemcileri için bir v1 bağlantısı üretir
-(`{s, i, k}` — sunucu URL'si, cihaz kimliği, anahtar): bunu bir tarayıcıda açın ya da
-masaüstünde **Eşleme bağlantısı yapıştır** ile yapıştırın. Bunlar eşleştirme veri
-biçimleridir, aktarım yedekleri değil: her iki istemci de güncel şifrelenmiş
-oturum protokolünü desteklemek zorundadır.
+İki bağlantı biçimi vardır ve **birbirinin yerine kullanılamaz**. **Ayarlar → Siz → Cihazlarınız** bölümündeki telefon QR kodu, Remote uygulaması için yukarıdaki tam tanımlayıcıdır. `cc_server pair --client-url` ise **web** ve **masaüstü** istemcileri için daha basit bir bağlantı (sunucu URL'si, cihaz kimliği ve anahtar) yazdırır. Her iki kimlik bilgisi de 30 gün sonra sona erer; sunucu genelindeki cihaz yaşı ve boşta kalma zaman aşımı politikaları bunları daha erken sonlandırabilir.
 
-Ayrıca ömürleri de farklıdır ve bu kolayca yanlış anlaşılır:
-
-| Üreten                                | Kimlik bilgisinin son kullanma süresi        |
-| ------------------------------------- | -------------------------------------------- |
-| Uygulama içi eşleştirme paneli (`pairing.mint`) | Her zaman 30 gün                    |
-| Komut satırında `cc_server pair`      | Süre kodlanmamıştır; sunucu ilkeleri yine de geçerlidir |
-
-Sunucu genelindeki azami cihaz yaşı ve boşta kalma zaman aşımı ilkeleri, her iki
-kimlik bilgisini de daha erken reddedebilir. Hiçbir eşleştirme biçimi bu ilkeleri
-atlamaz.
+İlk kullanımda telefon sunucuyu onaylamanızı ister, ardından parmak izini sabitler. Kimliği sonradan değişen bir sunucu reddedilir; gerçekten değiştirdiyseniz güvenilir bir kanal üzerinden yeniden eşleştirin.
 
 ## Erişim modeli
 
-Eşleştirilmiş bir cihazın kimliği doğrulanır ama **güvenilmez**. Birkaç
-bağımsız kapı, onaylanmış (ya da sızdırılmış) bir eşleştirmenin sunucunun tam
-denetimine dönüşmesini engeller.
+Eşleştirilmiş bir cihaz **kimliği doğrulanmış, ancak güvenilir değil**. Birkaç bağımsız kontrol, sızdırılmış ya da onaylanmış bir eşleştirmenin sunucunun tam denetimine dönüşmesini engeller:
 
-### 1. Sınır eşleştirme değil, üyeliktir
-
-Geçerli bir eşleştirme anahtarı, _hangi cihaz_ olduğunuzu kanıtlar. Neyi
-okuyabileceğinize veya değiştirebileceğinize **çalışma alanı rolünüz** karar
-verir; rol her bir çağrıda yeniden çözümlenir ve depo içeriğini açığa çıkaran
-her şeyde depo başına yetkiler geçerlidir. Sağlam bir anahtar taşıyan ancak adı
-verilen çalışma alanının üyesi olmayan bir kullanıcıya ait cihaz, "Not a member
-of this workspace" ile reddedilir.
-
-Rol tabanı, işlem kendi tabanını bildirmediği sürece türünden türetilir:
-okumalar `guest`, değişiklikler `member`, yıkıcı işlemler `admin` gerektirir.
-
-### 2. Telefon daha düşük bir oturum katmanıdır
-
-Rol denetiminin ötesinde, bir telefon oturumu masaüstü veya web oturumundan
-daha düşük bir yetenek taşır. Yalnızca tam istemciye açık olduğu bildirilen
-işlemler, arkasındaki kullanıcı ne kadar ayrıcalıklı olursa olsun, işleyici
-çalışmadan önce telefon için reddedilir: cihaz eşleştirmelerini üretme,
-listeleme, yeniden adlandırma ve iptal etme; tünel bağlantısını okuma ve
-ayarlama; sunucu yedekleme ve çalışma alanı dışa/içe aktarma; süreç algılama ve
-sonlandırma; adaptör yoklamaları; sunucu ayarları; SSO yönetimi; filo denetimi;
-ve çalışan bir ajanı devralma veya geri verme.
-
-### 3. Varsayılanı ret olan bir araç izin listesi
-
-Özellikle MCP araç yüzeyi için (`tools/call`), telefonun hangi araçları
-çağırabileceğini varsayılanı ret olan bir izin listesi belirler. Listede
-olmayan her şey, çalışmadan önce reddedilir. Liste ağırlıklı olarak okuma ve
-gözlem ağırlıklıdır; buna LLM bütçesi harcamayan, süreç başlatmayan ve hiçbir
-dış sisteme dokunmayan birkaç **yalnızca yerel** yazma eklenir — bir mesaj, bir
-bilet güncellemesi, bir makale işareti.
-
-Örneğin reddedilenler: bir ajana danışmak, bir YZ incelemesi başlatmak, bir
-ajanı sonlandırmak, bir incelemeyi GitHub'a yayımlamak, ajanları işe almak veya
-işten çıkarmak, bir çalışma alanı oluşturmak.
-
-### 4. Çağrı başına çalışma alanı kapsamı
-
-Sunucu **hiçbir** "geçerli çalışma alanı" tutmaz. Tasarımı gereği
-durumsuzdur: çalışma alanı kapsamlı her çağrı, hedefini bağımsız
-değişkenlerinde `workspace_id` olarak adlandırmak zorundadır; bu eksikse ya da
-sunucunun kayıtlı olmadığı bir çalışma alanını adlandırıyorsa, herhangi bir şey
-veritabanı açmadan önce dağıtıcı çağrıyı doğrudan reddeder. Dolayısıyla telefon,
-başka bir istemcinin kapsamını asla devralamaz veya oraya kayamaz; yabancı bir
-çalışma alanını adlandırmak da işe yaramaz, çünkü 1. kapıdaki üyelik denetimi
-yine geçerlidir. Bu, ürünün geri kalanının uyguladığı aynı
-[çalışma alanı yalıtımı](/tr-TR/kilavuz/kavramlar/calisma-alanlari/)
-değişmezidir.
-
-### 5. Doğrudan ve aktarıcı üzerinden bağlantılarda uçtan uca şifreleme
-
-Doğrudan ya da aktarıcı üzerinden her istemci oturumu imzalı bir Noise el sıkışması
-gerektirir. Eşleştirme anahtarı bu el sıkışmayı doğrular; her çerçeveyi eşleştirme
-anahtarıyla mühürlemek yerine yeni geçici anahtarlar trafik anahtarlarını türetir.
-Sunucu kimliğini bu değiş tokuşa imzalar ve istemci kayıtlı parmak izi sabitlemesini
-denetler. Düz metne ya da eski istemciye dönüş yoktur. Aktarıcının giriş belirteci
-yalnızca bir istemciyi odaya sokar; kayıtların şifresini çözemez.
-
-Uygulamanın ürettiği kimlik bilgisi 30 günle sınırlıdır; bu süreden sonra
-bağlantı kapısı onu geçersiz kılar ve telefonun yeniden eşleştirmesi gerekir.
-İptal canlıdır: sunucu cihaz tablosunu izler ve iptal edilmiş bir cihazın açık
-oturumlarını, bir sonraki bağlantısını beklemeden saniyeler içinde düşürür.
-
-### 6. Principal başına hız sınırlama
-
-Kayan pencereli bir sınırlayıcı, uzak araç trafiğini dakikada 120 çağrıyla
-sınırlar; değişiklik yapan fiiller için daha sıkı, dakikada 30'luk bir alt sınır
-vardır. Bütçe **oturuma değil, principal'a** aittir: üç cihazınız tek bir
-ödenekten çeker; böylece ele geçirilmiş bir istemci daha fazla oturum açarak
-kendine pay satın alamaz ve gürültücü bir üye diğerlerini aç bırakamaz.
-
-### 7. Uygulama içeriğini okuyamayan bir aracı
-
-Aktarma aracısı geçici, davetle korunan odalar barındırır ve şifrelenmiş kayıtları
-uygulama düz metni ya da eşleştirme anahtarları olmadan iletir. Ancak yine de IP
-adreslerini, oda ve eş tanımlayıcılarını, kayıt boyutlarını, zamanlamayı ve
-bağlantı ömrünü görür; trafiği düşürebilir ya da geciktirebilir. Eşleştirilmiş
-istemci ve seçilen `cc_server` düz metin uç noktalarıdır; sunucu operatörü ve
-sunucunun içerik gönderdiği hizmetler bu içeriği görebilir. Aktarım sırasındaki
-şifreleme, sunucu verisini durağan hâlde şifrelemez.
+- **Üyelik sınırdır.** Eşleştirme, hangi cihaz olduğunuzu kanıtlar. Okuyabileceğiniz ya da değiştirebileceğiniz şey, her istekte adı geçen çalışma alanındaki rolünüzden gelir ve her çağrıda denetlenir; kod gösteren herhangi bir şey için de depo yetkilerinizden gelir. Kullanıcısı üye olmayan bir cihaz “Bu çalışma alanının üyesi değilsiniz” mesajıyla reddedilir.
+- **Telefon daha alt bir katmandır.** Tam istemciler için ayrılmış işlemler, kullanıcının rolü ne olursa olsun telefonda reddedilir: eşleştirilmiş cihazları yönetme, yedekler ve dışa aktarımlar, tek oturum açma, MCP sunucuları, ortamlar, süreç ve filo denetimi ve çalışan bir ajanı devralma.
+- **Az sayıda MCP aracı.** Telefon MCP araçlarını çağırırsa yalnızca bilet, ajan, alan ve ileti araçlarından oluşan kısa bir izin listesi sunulur.
+- **Kişi başına hız sınırları.** Remote trafiği dakikada 120 çağrıyla sınırlıdır; bunların 30'u değişikliktir ve bu sınır bir kişinin tüm cihazları arasında paylaşılır.
+- **Canlı iptal.** Bir cihazı iptal etmek, açık oturumlarını birkaç saniye içinde düşürür.
 
 ## Canlı güncellemeler
 
-Eşleştirildikten sonra telefon, masaüstünün kendi bildirimlerini yansıtan
-bildirim çerçeveleri biçiminde **canlı güncellemeler** alır — yeni ajan
-mesajları, size atanan biletler, durum değişiklikleri. Sunucu bir olayı bir
-oturuma iletmeden önce çalışma alanı üyeliğini denetler. Ardından istemci, bu
-yetkilendirilmiş olayları baktığınız çalışma alanına göre filtreler; bu görüntüleme
-filtresi erişim sınırı değildir.
-
-## Nerede bulunur
-
-| Yüzey                                                                               | Ne gösterir                                                                                                 |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Ayarlar → Siz → Cihazlarınız** (`/workspaces/:workspaceId/settings/you/devices`) | Canlı durumlarıyla eşleştirilmiş istemciler, ayrıca **Yeni istemci eşle** (web tarayıcısı, masaüstü uygulaması veya telefon) ve iptal etme |
-
-Aynı panel, yalnızca telefonlar için değil, ikinci bir tarayıcı ya da masaüstü
-uygulaması için de eşleştirme üretir — akış aynıdır, yalnızca derin bağlantı
-farklıdır.
-
-::::note
-Uzaktan kontrol sunucu tarafındadır ve MCP üzerinden **sunulmaz**. Telefon,
-sunucunun kendi dağıtıcısıyla şifrelenmiş doğrudan ya da aktarıcılı bağlantısı
-üzerinden konuşur; harici bir sunucunun MCP istemcisi değildir.
-::::
+Eşleştirilmiş bir telefon, masaüstüyle aynı canlı güncellemeleri alır: yeni ajan iletileri, size atanan biletler ve bekleyen onaylar. Sunucu yalnızca üyesi olduğunuz bir çalışma alanına ait bir olayı iletir. Arka plan bildirimleri açıksa telefon uygulama kapalıyken de uyarı alır; bu uyarılar ileti metni taşımaz.
 
 ## İlgili kavramlar
 
+- [Control Center'ı telefonunuzda kullanın](/tr-TR/kilavuz/nasil-yapilir/telefonda-kullanim/)
+- [Bir cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/)
+- [Dağıtım ve istemciler](/tr-TR/kilavuz/kavramlar/dagitim/): telefonun istemci katmanları arasındaki yeri
 - [Çalışma alanları ve yalıtım](/tr-TR/kilavuz/kavramlar/calisma-alanlari/): bu sayfanın dayandığı çağrı başına kapsam
 - [Çok oyunculu — kimlik, üyelik ve varlık](/tr-TR/kilavuz/kavramlar/cok-oyunculu/): roller, üyelik ve depo yetkileri
-- [Dağıtım ve istemciler](/tr-TR/kilavuz/kavramlar/dagitim/): uzaktan kontrolün istemci katmanları arasındaki yeri
-- [Mimari](/tr-TR/kilavuz/kavramlar/mimari/): uzaktan kontrolün yığındaki yeri
-- [Bir cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/)

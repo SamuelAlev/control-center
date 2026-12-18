@@ -16,6 +16,56 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   setUp(MarkdownMediaMetrics.reset);
 
+  group('githubRawContentUri', () {
+    const raw = 'https://raw.githubusercontent.com/acme/shop-ui';
+
+    Uri map(String url) => githubRawContentUri(Uri.parse(url));
+
+    test('a blob URL with raw=true maps to the raw content host', () {
+      expect(
+        map(
+          'https://github.com/acme/shop-ui/blob/19662e9b/shots/card.jpg?raw=true',
+        ),
+        Uri.parse('$raw/19662e9b/shots/card.jpg'),
+      );
+      expect(
+        map('https://github.com/acme/shop-ui/blob/main/a.png?raw=1'),
+        Uri.parse('$raw/main/a.png'),
+      );
+    });
+
+    test('a /raw/ URL maps to the raw content host', () {
+      expect(
+        map('https://github.com/acme/shop-ui/raw/main/docs/a.png'),
+        Uri.parse('$raw/main/docs/a.png'),
+      );
+    });
+
+    test('a ref with slashes and an encoded path are copied verbatim', () {
+      expect(
+        map(
+          'https://github.com/acme/shop-ui/blob/feat/new-form/my%20shots/a%23b.png?raw=true',
+        ).toString(),
+        '$raw/feat/new-form/my%20shots/a%23b.png',
+      );
+    });
+
+    test('anything that is not a raw repository file is left alone', () {
+      for (final url in [
+        // A blob page without raw=true is HTML on GitHub too.
+        'https://github.com/acme/shop-ui/blob/main/a.png',
+        'https://github.com/acme/shop-ui/blob/main/a.png?raw=false',
+        'https://github.com/user-attachments/assets/3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+        'https://github.com/acme/shop-ui/raw/main',
+        'http://github.com/acme/shop-ui/raw/main/a.png',
+        'https://example.com/acme/shop-ui/raw/main/a.png',
+        'https://raw.githubusercontent.com/acme/shop-ui/main/a.png',
+      ]) {
+        expect(map(url), Uri.parse(url), reason: url);
+      }
+    });
+  });
+
   group('markdownMediaKey', () {
     // The two forms of the same attachment. The raw one is what the markdown
     // body carries; the pre-signed one is what the body_html splice rewrites it

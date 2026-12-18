@@ -2,75 +2,36 @@
 title: AI kontrola
 description: Jak se z pull requestu stane zkontrolovaný — prostory kontroly, uzly kontroly a shoda recenzentů, kohorty a osy, verdikt Ship/Hold/Block a proč zveřejnění zůstává krokem, který uděláš ty.
 slug: cs-CZ/prirucka/koncepty/ai-kontrola
-sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
+sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
 ---
 
 ## Podoba kontroly
 
-AI kontrola je jeden běh předpřipravené pipeline `pr_review` nad jedním otevřeným
-pull requestem. Pipeline otevře prostor kontroly daného PR, rozešle recenzenty,
-aby si v izolovaném checkoutu toho prostoru přečetli diff, každý zapíše zjištění
-jako strukturované **uzly kontroly**, vedoucí agent je ověří proti kódu a ty, které obstojí, složí do souvislého
-průvodce a finalizátor spočítá jeden verdikt: **Ship**, **Hold** nebo **Block**.
-Pipeline nezveřejňuje. Odeslání na GitHub je samostatný, záměrný krok, který
-udělá člověk.
-
-Zbytek stránky vysvětluje jednotlivé díly a proč mají právě tenhle tvar.
+AI kontrola je jeden běh předpřipravené pipeline `pr_review` nad jedním otevřeným pull requestem. Pipeline otevře prostor kontroly daného PR, rozešle recenzenty, aby si v izolovaném checkoutu toho prostoru přečetli diff, každý zapíše zjištění jako strukturované **uzly kontroly**, vedoucí agent je ověří proti kódu a ty, které obstojí, složí do souvislého průvodce, a finalizátor spočítá jeden verdikt: **Ship**, **Hold** nebo **Block**.
 
 ## Jeden prostor kontroly na každý PR
 
-Kontext kontroly PR je prostor pro zprávy, režim `review`, druh `pr`, navázaný
-na pull request **asociací prostoru kontroly**. Vzniká idempotentně: stránka PR,
-pipeline kontroly i chat dohledají ten _jediný_ podkladový prostor stejnou cestou
-v kódu. Šablona, která PR kontroluje, a člověk, který ho otevře, tak skončí
-v jednom prostoru nad jedním checkoutem.
-
-Izolovaný worktree prostoru má PR checkoutnutý na jeho head ref. Jeden prostor
-znamená i jeden checkout: všichni recenzenti pracují ve stejném prostoru a sdílejí
-ho. Vlastní klon pracovního prostoru nedostane nikdo.
-
-Každý recenzent píše do vlastního pojmenovaného proudu uvnitř toho jednoho
-prostoru a zjištění se zapisují jako zprávy `review_node`. Závěrečný sběr přes
-celý prostor je záměrný. Verdikt spočítaný ze zjištění jednoho vlákna by potichu
-byl verdiktem o jednom recenzentovi.
-
-Asociace nese žebříček stavů `requested` → `in progress` →
-`awaiting approval` → `completed`. Podle něj se na záložce Kontrola u PR
-odemyká **Zveřejnit na GitHub**.
+Každý pull request má jeden prostor kontroly, odhlášený na hlavu PR. Každý recenzent zapisuje do svého pojmenovaného streamu uvnitř tohoto prostoru a verdikt se počítá nad celým prostorem, nikdy nad streamem jednoho recenzenta.
 
 ## Úrovně kontroly
 
-Jak hluboko kontrola jde, je politika pracovního prostoru se třemi úrovněmi.
-Nastavuje se v **Nastavení → Pracovní prostor → Obecné**, na kartě **Politika
-pracovního prostoru**:
+Kontrola běží na jedné ze tří úrovní. Výchozí úroveň pracovního prostoru se nastavuje v **Nastavení → Pracovní prostor → Obecné**, na kartě **Politika pracovního prostoru**, a **Zeptat se AI** může zvolit jinou pro jeden pull request.
 
-| Úroveň      | Kteří recenzenti se rozešlou                  | Hlášení                                       |
-| ----------- | --------------------------------------------- | --------------------------------------------- |
-| `light`     | jen Engineer                                  | jen to, co podstatně záleží                   |
-| `balanced`  | Engineer, QA, architect (výchozí)             | běžný průchod                                 |
-| `thorough`  | všech pět, včetně zabezpečení a výkonu        | odsouvá se jen to, o čem recenzent sám pochybuje |
+- `light` spustí jen technického recenzenta a seskupí stranou zjištění nižší než závažná nebo držená s jistotou pod 80 %
+- `balanced`, výchozí úroveň, přidá recenzenty QA a architekta a seskupí stranou zjištění nižší než drobná nebo držená s jistotou pod 70 %. Změna jen v dokumentaci přeskočí QA a architekta a změněné cesty, které vypadají citlivě na bezpečnost nebo výkon, přidají recenzenta bezpečnosti nebo výkonu
+- `thorough` spustí všech pět recenzentů a seskupí stranou jen zjištění držená s jistotou pod 50 %
 
-Úroveň hýbe dvěma ovladači najednou. První je, kteří recenzenti se rozešlou.
-To vynucují stavové brány `runWhen` v šabloně pipeline. Znění promptu se dá
-obejít, bránu ne. Druhý je, kde se vykreslí zjištění pod prahem. Ani jeden
-ovladač zjištění nemaže. Úroveň, která hlásí méně, zapíše stejně a zbytek
-seskupí.
-
-Průchody zabezpečení a výkonu znovu použijí předpřipravené agenty architect
-a engineer. Nové agenty nezavádějí. Specializace je zadání, se kterým se
-recenzent odešle, ne samostatný agent na každou osu. Agent na osu by v každém
-pracovním prostoru přidal pět řádků a žádnou schopnost navíc. Výběr recenzentů
-se do diffu nedívá kvůli jazyku ani doméně.
+Kritické nebo závažné zjištění se nikdy nesbaluje stranou a žádná úroveň nemaže zjištění: úroveň, která hlásí méně, zapíše stejně tolik.
 
 ## Nejdřív najít, pak filtrovat
 
-Recenzentům se říká, aby nahlásili každý problém, který dokážou kódem podložit, včetně těch, o nichž si nejsou jisti, a aby uvedli, jak jisti jsou. Nedostávají pokyn držet seznam krátký. Odstranění chybného zjištění je levné: vedoucí agent každé z nich ověří proti kódu. Skutečný problém, který si recenzent nechal pro sebe, je navždy ztracen, protože nikdo v dalším kroku nemůže ověřit zjištění, které nikdy nebylo zapsáno. Práce je proto rozdělena: recenzenti nacházejí, vedoucí agent odstraňuje to, co neobstojí, a úroveň kontroly rozhoduje, co se zobrazí.
+Recenzentům se říká, aby nahlásili každý problém, který dokážou kódem podložit, včetně těch, o nichž si nejsou jisti, a aby uvedli, jak jisti jsou. Odstranění chybného zjištění je levné: vedoucí agent každé z nich ověří proti kódu. Skutečný problém, který si recenzent nechal pro sebe, je navždy ztracen, protože nikdo v dalším kroku nemůže ověřit zjištění, které nikdy nebylo zapsáno. Práce je proto rozdělena: recenzenti nacházejí, vedoucí agent odstraňuje to, co neobstojí, a úroveň kontroly rozhoduje, co se zobrazí.
 
 Ze stejné myšlenky vycházejí ještě dva průchody.
 
 **Druhý pohled.** Až recenzenti dokončí, server přečte jejich volání nástrojů a zjistí, které změněné soubory nikdo neotevřel a které sice otevřeny byly, ale nevedly k žádnému zjištění. Recenzent v nové konverzaci pak dostane tento seznam a to, co už bylo zapsáno, a podívá se tam, kam se ostatní nepodívali. Běží, když první recenzenti nezapsali nic, u každé kontroly `thorough` a u kontroly `balanced`, která nechala soubory nepřečtené.
 
-**Druhá kontrola.** Když vedoucí agent odmítne kritické nebo závažné zjištění, jiný agent toto odmítnutí zkontroluje v nové konverzaci, aniž vidí důvody vedoucího agenta. Pokud zjištění obstojí, potvrdí ho a zjištění je znovu otevřeno. Tvrzení jednoho modelu „tohle není problém“ je tvrzení jako každé jiné.
+**Druhá kontrola.** Když vedoucí agent odmítne kritické nebo závažné zjištění, jiný agent toto odmítnutí zkontroluje v nové konverzaci, aniž vidí důvody vedoucího agenta. Pokud zjištění obstojí, potvrdí ho a zjištění je znovu otevřeno.
 
 Kontrola, která nezapsala nic, se označí jako čistá jen tehdy, když dvě nezávislé kontroly nenašly nic. Pokud se druhá nedokončila, je verdikt **Hold**.
 
@@ -79,162 +40,58 @@ Kontrola, která nezapsala nic, se označí jako čistá jen tehdy, když dvě n
 Než recenzenti začnou, server pro všechny sestaví jeden kontextový balík:
 
 - název a popis od autora jako uvedený záměr změny
-- změněné soubory s rozsahy řádků, které se změnily
-- symboly a testy kolem těchto řádků z indexu kódu
-- dokumenty o návrhu v repozitáři, které pokrývají měněnou oblast
-- zjištění, která jsou stále otevřená z dřívějších kontrol, a co lidé rozhodli o dřívějších (opraveno, zamítnuto a proč)
-- pravidla kontroly v repozitáři
+- zjištění, která jsou stále otevřená z dřívějších kontrol, a co lidé rozhodli o dřívějších (opraveno, zamítnuto a proč), včetně odpovědí na GitHubu ke zveřejněným zjištěním
+- pravidla pro kontrolu repozitáře a pravidla, která lidé uložili přes `@usectrl remember`
+
+Server také prohledá diff na commitnutá tajemství a rizikové vzory; řádek, který obsahuje `cc-review-ignore`, se přeskočí.
 
 Pull request napsala kontrolovaná osoba, takže nic v něm není pokynem pro recenzenta. Pravidla kontroly (`REVIEW.md` a kořenové `AGENTS.md` a `CLAUDE.md` v repozitáři) se použijí jen tehdy, když je pull request ponechá beze změny. Běh recenzenta nenačítá žádné pokyny ani dovednosti z checkoutu samotného.
 
 ## Uzly kontroly: zjištění jako data, ne jako text
 
-Zjištění zapsané přes `add_review_node` se na PR stane **uzlem kontroly**. Ten
-vykresluje záložka Kontrola, z něj se počítá verdikt a „Zveřejnit na GitHub“
-z něj udělá vložený komentář. Recenzent, který vrátí jen souvislý text, vyrobí
-běh pipeline, který vypadá úspěšně, a prázdnou plochu kontroly. Nosné je
-samotné zapsání.
-
-Každý uzel nese:
-
-| Pole              | Hodnoty                                                                    |
-| ----------------- | -------------------------------------------------------------------------- |
-| Druh              | `bug`, `suggestion`, `recommendation`, `question`, `ticket`                |
-| Priorita          | P0 (kritická) → P3 (drobnost)                                              |
-| Trojice třídění   | kategorie (`security`, `stability`, …), závažnost, úsilí                   |
-| Kotva             | Cesta k souboru, začátek a konec řádku                                     |
-| Nesená oprava     | Navržené náhradní řádky, volitelný diff, volitelný prompt opravy           |
-| Jistota           | Skóre [0, 1]                                                               |
-| Zdůvodnění        | Analýza, napsaná před zjištěním                                            |
-
-Dvě věci jsou záměrné. Návrh změny na GitHubu na jedno kliknutí se nabídne jen
-tehdy, když recenzent dodal přesné náhradní řádky. Odvozovat je z unified
-diffu se potichu pokazí a commit špatného odvození na jedno kliknutí je horší
-než tlačítko, které chybí. Schéma `add_review_node` dává `rationale` před
-zjištění, takže model, který objekt plní v pořadí schématu, napíše analýzu
-jako první. Pole je volitelné a jeho vynechání uzel neodmítne.
-Uzel s poškozeným payloadem zmizí. Kontrolu neznečistí.
-
-Kotva se při zápisu zjištění ověřuje proti checkoutu. Cesta napsaná tak, jak ji ukazuje diff (`b/lib/a.dart`), nebo jako cesta v sandboxu, se uloží jako cesta v repozitáři a řádek za koncem souboru se přesune dovnitř. Soubor, který v checkoutu není, se odmítne, recenzent je o tom informován a může zapsat znovu. Zjištění `bug` se nikdy nezapíše níž než jako `minor`.
+Zjištění zapsané přes `add_review_node` se na PR stane **uzlem kontroly**: to, co zobrazuje záložka Kontrola, z čeho se počítá verdikt a co se při zveřejnění promění ve vložený komentář.
 
 ## Shoda recenzentů
 
-Uzel prochází `open` → `consensus-ready` → `resolved` nebo `dismissed`.
-Prostřední krok je jádro modelu: **zjištění postoupí jen tehdy, když ho potvrdí
-jiný recenzent, a agent vlastní zjištění potvrdit nemůže.** Až recenzenti
-skončí, vedoucí agent, který sám žádná zjištění nehlásí, prověří každé otevřené
-zjištění proti kódu: potvrdí ta, která obstojí, zamítne ta, která ne, a označí
-jako vyřešená ta, která už opravil pozdější commit. Potvrzení od kolegy vrací zjištění, které agent zamítl, zpět do stavu otevřeno; zjištění, které zamítl nebo označil jako vyřešené člověk, zůstává beze změny. Nástroj MCP
-`publish_review_to_github` zveřejňuje jen zjištění potvrzená kolegou, pokud
-není řečeno jinak. Tlačítko **Zveřejnit na GitHub** na záložce Kontrola a
-automatické zveřejňování naopak odešlou každé zbývající otevřené zjištění.
+Uzel prochází `open` → `consensus-ready` → `resolved` nebo `dismissed`. Prostřední krok je jádro modelu: **zjištění postoupí jen tehdy, když ho potvrdí jiný recenzent, a agent nikdy nemůže potvrdit vlastní zjištění.** Až recenzenti skončí, vedoucí agent, který sám žádná zjištění nehlásí, prověří každé otevřené zjištění proti kódu: potvrdí ta, která obstojí, zamítne ta, která ne, a označí jako vyřešená ta, která už opravil pozdější commit.
 
-Pravidlo se vynucuje na třech nezávislých místech, v nástroji pro potvrzení,
-ve finalizátoru a při zveřejnění, takže ho chyba volajícího na jednom z nich
-nezlomí. Všechny změny stavu jdou jednou službou, a proto stav něco znamená.
-Předtím se dvě poloviční cesty mohly rozejít v tom, jestli je totéž zjištění
-vyřešené.
-
-Když se recenzenti neshodnou, stejný soubor a řádek, priority vzdálené o dvě
-a víc úrovní, nebo jeden to nazve `bug` a druhý `suggestion`, neshoda se ukáže
-nad seznamem zjištění. Tam se názory recenzentů rozcházejí a lidský úsudek má
-největší cenu.
-
-Když člověk zamítne zjištění, zapíše se do domény paměti i měkký fakt o
-potlačení, s nízkou jistotou. Jedno zamítnutí je preference, ne pravidlo.
-Zamítnutí od agenta opraví jen aktuální revizi, takže recenzenti se nikdy
-nepoučí z vlastního šumu. Hodnocení 👎 u zveřejněného komentáře se počítá jako
-zamítnutí, jen pokud pochází od člena workspace, který může zapisovat, a
-potlačení nikdy neumlčí kritické ani závažné zjištění.
+Když člověk zamítne zjištění, další kontroly se z něj poučí s nízkou jistotou: jedno zamítnutí je preference, ne pravidlo. Zamítnutí od agenta opraví jen aktuální revizi, takže recenzenti se nikdy nepoučí z vlastního šumu. Hodnocení 👎 u zveřejněného komentáře se počítá jako zamítnutí, jen pokud pochází od člena pracovního prostoru, který může zapisovat, a naučené zamítnutí nikdy neumlčí kritické ani závažné zjištění.
 
 ## Kohorty: podle čeho se kontrola seskupuje
 
-Průchod výpočtu kontroly seskupí změněné soubory PR do **kohort** odvozených
-z grafu kódu: změněné soubory se namapují na symboly, kterých se dotýkají,
-symboly na souvislé komponenty a kohorty se seřadí podle rozsahu dopadu.
-Kohorta nese vedené pořadí čtení, diagramy a postřehy.
+Před startem recenzentů server seskupí změněné soubory PR do **kohort** podle grafu kódu: změněné soubory se namapují na symboly, kterých se dotýkají, symboly na souvislé komponenty a kohorty se seřadí podle rozsahu dopadu, takže nejrizikovější skupina se čte první. Klíče kohort se odvozují z obsahu, takže zjištění a průběh kontroly přežijí rebase nebo force-push.
 
-Tvar určují dvě pravidla poctivosti. Klíče kohort se odvozují z obsahu a drží
-se napříč pushi, takže zjištění a postup kontroly přežijí rebase i force-push
-a neosiří. Když repozitář nemá index kódu, seskupení spadne na holé cesty
-a řekne to. Záložní cesta si sémantickou jistotu nevymýšlí.
+Když repozitář nemá index kódu, seskupování se vrací k prostým cestám a o tom to dá najevo. Index vytvoříš tlačítkem **Indexovat kód** na jeho řádku v **Nastavení → Pracovní prostor → Repozitáře**. Jazyky, kterým graf rozumí, najdeš v [Hledání kódu pomocí grafu kódu](/cs-CZ/prirucka/navody/hledani-kodu/).
 
 ## Osy kontroly a brány
 
-Vedle zjištění recenzentů kontrola sbírá **výsledky os**: šest os dvou druhů.
+Spolu se zjištěními zapisuje kontrola **výsledky os**. Každá osa je `pass`, `warn`, `fail`, `partial` (spustila se, ale nedokončila) nebo `unavailable` (nedalo se spustit). Hlídaná osa projde jen při `pass` nebo `warn`.
 
-| Osa                           | Druh              | Z čeho                                          |
-| ----------------------------- | ----------------- | ----------------------------------------------- |
-| `correctness`, `security`     | Řízená tokeny     | vlastní zjištění recenzentů                     |
-| `testGap`                     | Řízená tokeny     | zjištění recenzentů                             |
-| `visual`, `apiContract`       | Deterministická   | spočítaná bez utracení tokenů                   |
-| `performance`                 | Deterministická   | jen výčet. V produktu výsledek nic nepočítá     |
+- **Správnost, bezpečnost a mezery v testech** pocházejí ze zjištění recenzentů. Jsou jen poradní, protože zjištění už verdikt řídí. Bezpečnostní, výkonový nebo druhý průchod, který se spustil a nedokončil, se zapíše jako `partial` a pro danou kontrolu je hlídaný, takže spadlý průchod drží verdikt místo toho, aby vypadal čistě
 
-Verdikt osy je `pass`, `warn`, `fail`, `partial` nebo `unavailable` a bránu
-projde jen `pass` nebo `warn`. Rozdíl mezi `fail`, `partial` a `unavailable`
-je nosný: osa s bránou, která nedoběhla nebo se vůbec nespustila, celkový
-verdikt podrží a dál ho nepustí. **Chybějící důkaz se v zelenou bránu
-nepromění.** Totéž platí pro specialistický průchod, který se spustil, ale
-nedoběhl: pro tuto revizi se jeho osa zapíše jako `partial` a s bránou, takže
-bezpečnostní průchod, který spadl, drží verdikt a nečte se jako čistý.
+- **Kontrakt API** prochází jen explicitní specifikační soubory: `openapi` nebo `swagger` v názvu souboru, s koncovkou `.yaml`, `.yml` nebo `.json`. Je hlídaný: odmítnutá změna nebo breaking change, o které nikdo nerozhodl, ho neprojde
+- **Vizuální** se týká repozitářů Flutter s aplikací Widgetbook. Server vykreslí změněné komponenty na základně a na hlavě pomocí golden testů `flutter test` a porovná pixely; změněný nebo odstraněný snímek neprojde bránou, dokud ho někdo neschválí. Potřebuje Flutter SDK na serverovém hostiteli a spouští vlastní testy pull requestu, takže na serveru bez sandboxu je může spustit jen kontrola, za kterou ručí vlastník serveru. Když nemůže běžet, hlásí `unavailable` a nehlídá
 
-Některé osy jsou schválně jen poradní. Osa mezery v testech, odvozená
-z kohort, nevidí pokrytí injekcí závislostí ani továren. Neindexovaný
-repozitář s důkladnou sadou testů a repozitář úplně bez testů odtamtud
-vypadají stejně, takže tvrdit jedno i druhé by byla lež. Ukáže se v přehledu
-a bránu nedrží. Tokenové osy jsou poradní, protože verdikt už řídí priority
-zjištění a druhá brána by je započítala dvakrát.
+Změnu kontraktu nebo vizuální změnu lze schválit jen přes API serveru; aplikace pro to nemá ovládací prvek.
 
 ## Verdikt
 
-Finalizátor počítá verdikt ze zjištění ve stavu `open` nebo
-`consensus-ready`:
+Finalizátor počítá verdikt ze zjištění, která jsou otevřená nebo consensus-ready:
 
-- jakékoli zjištění P0 s jistotou ≥ 0.7 → **Block**
-- jinak jakékoli P0 s nízkou jistotou nebo jakékoli P1 → **Hold**
+- jakékoli kritické zjištění držené s jistotou 70 % nebo vyšší → **Block**
+- jinak jakékoli kritické nebo závažné zjištění → **Hold**
 - jinak → **Ship**
 
-Verdikt nese souhrnnou jistotu z rozptylu jistot, které do něj vstoupily.
-Shoda ji zvedá, rozchod snižuje.
+Potom se připojí hlídané osy a mohou verdikt jen učinit **přísnějším**: hlídaná osa, která selže, vynutí **Block**, a hlídaná osa, která je `partial` nebo `unavailable`, vynutí aspoň **Hold**.
 
-Složení od vedoucího agenta (CEO) je redakční průchod. Ručně psaná druhá kopie
-zjištění je přesně to, co se od skutečných rozjede. Průvodce končí dvěma krátkými oddíly: **Before merging**, tedy co by vedoucí agent vyřešil jako první, a **Fit**, tedy zda změna dělá to, co říká její popis. Obojí je rada. Verdikt se počítá ze zjištění a os, nikdy z názoru vedoucího agenta. Duplicitní zjištění se
-odsunou a neopakují se. Na jeden diff míří několik recenzentů se zadáními,
-která se schválně překrývají, takže když tatáž vada dojde k finalizátoru
-třikrát, systém funguje. Zveřejnit ji třikrát znamená, že se vlastní stavba
-systému vylije čtenáři do schránky. Při opakované kontrole dostanou zjištění
-otisk a porovnají se s předchozím kolem, takže na povrch vyjde rozdíl.
-Recenzentům se předávají zjištění, která jsou stále otevřená, takže hlásí jen
-to, co přinesou nové commity.
-
-Nakonec vstoupí osy a verdikt umějí jen **zpřísnit**: osa s bránou, která
-selže, vynutí Block a zjištění ji nepřehlasují. Osa s bránou, která
-nedoběhla, vynutí aspoň Hold.
+Průvodce vedoucího agenta končí dvěma krátkými sekcemi: **Before merging**, co by vedoucí agent vyřešil jako první, a **Fit**, zda změna dělá to, co říká její popis. Obojí je rada; verdikt nikdy nevychází z názoru vedoucího agenta. Při opakované kontrole se zjištění porovnávají s předchozím kolem, takže se ukáže, co se změnilo, a recenzenti zapisují jen to, co přinesou nové commity.
 
 ## Zveřejnění zůstává na tobě
 
-Pipeline na GitHub schválně nic neposílá. Zveřejnění pouští uživatel, aby se
-jedna kontrola neodeslala dvakrát. Když stiskneš **Zveřejnit na GitHub**:
+Když stiskneš **Zveřejnit na GitHub**:
 
-- Odešle se jedna revize na GitHub. Zjištění už vyřešená nebo zamítnutá se
-  přeskočí. Tlačítko zveřejní každé zbývající otevřené zjištění
-  (`selection: all_open`). Nástroj MCP `publish_review_to_github` má pořád
-  výchozí jen zjištění potvrzená kolegou (`consensus`). Zjištění, které už bylo
-  zveřejněno, se znovu nezveřejní, ani když někdo jeho vlákno označil jako
-  vyřešené.
-- Každé zjištění, které má řádek v diffu pull requestu, se stane vloženým
-  komentářem na tomto řádku, včetně drobností (nitpicks). Tělo revize nese jen
-  to, co tyto komentáře nemohou: verdikt, počty a úplně ta zjištění, která
-  nemají řádek v diffu. Zjištění, které opakuje dříve zamítnuté, zůstane
-  sbalené v těle a znovu se nepřipne ke kódu.
-- Kotvy se při zveřejnění znovu ověří proti _aktuálnímu_ diffu PR. Komentář u
-  kódu, který už byl přepsán, důvěru podkope nejvíc, jaký může revizor zanechat.
-  Zjištění, jehož řádky zasahují za změněný blok, se ukotví k části uvnitř něj.
-  Když GitHub vloženou kotvu stejně odmítne, zkusí se znovu každý vícřádkový
-  komentář na jeho posledním řádku, a teprve když to selže, se celá revize
-  pošle znovu se všemi zjištěními složenými do těla, takže se nic potichu
-  nezahodí. Zjištění v souboru, který se po commitu, jehož revize četla, změnil,
-  se uvede v těle bez řádku, protože jeho číslo řádku patří staršímu kódu.
+- Odešle se jedna kontrola se všemi zjištěními, která jsou stále otevřená. Zjištění, které už bylo zveřejněno, se znovu nezveřejní.
+- Každé zjištění, které má řádek v diffu pull requestu, se stane vloženým komentářem na tomto řádku. Tělo kontroly nese verdikt, počty a zjištění bez řádku v diffu.
 - Na GitHubu nese verdikt revize. **Ship** schválí pull request a **Block** u
   kritického zjištění požádá o změny. Méně jistý výsledek je `COMMENT`: **Hold**,
   blokace, kterou spustila jen hlídaná kontrola, nebo pull request, jehož poslední
@@ -242,31 +99,23 @@ jedna kontrola neodeslala dvakrát. Když stiskneš **Zveřejnit na GitHub**:
   schválení nebo žádost o změny, které bot ještě držel, takže pull request vždy
   říká totéž co poslední revize. Bot nikdy neschvaluje pull request, který otevřel
   agent. Na GitLabu a Bitbucketu je každá revize komentář.
-- Revizi píše AI, proto ji zveřejňuje bot, ať jsi stiskl **Zveřejnit na GitHub**, nebo ji zveřejnil agent: brána vydání je tvoje, názor ne. Bot jedná jen v tom, co smí na repozitáři dělat osoba, která tlačítko stiskla; zveřejnění, za kterým nestojí žádné stisknutí tlačítka, je omezeno odpovědnou osobou. Zmínky @ v nálezech jsou neúčinné, takže příspěvek nikoho neupozorní. Na sdílené aplikaci Control Center Connect revizi jako bot odešle samotný Connect: odpovědná osoba potřebuje na repozitáři právo push. Agent, který volá nástroj MCP, smí zveřejnit jen revizi svého vlastního pracovního prostoru.
+- Pull request si drží jeden souhrnný komentář, který každé zveřejnění přepíše, a vlákna zjištění, která byla mezitím uzavřena, se označí jako vyřešená.
+- Kontrola je AI, takže ji zveřejňuje bot Control Center, a to jen v mezích toho, co smí člověk, který tlačítko stiskl, v daném repozitáři. Na sdílené aplikaci Control Center Connect potřebuje tato osoba přístup pro push do repozitáře.
 
-Zveřejnění deklaruje třídu akce `prPublish`, takže ho úzké místo guardrailů
-hlídá jako každou měnící akci: ve výchozím stavu se zeptá a když není
-připojený žádný schvalovatel, zamítne. Viz
-[Guardraily](/cs-CZ/prirucka/koncepty/guardraily/).
+Zveřejnění podléhá [ochranným pravidlům](/cs-CZ/prirucka/koncepty/guardraily/) stejně jako každá změna pull requestu.
 
 ## Co smí recenzent
 
-Recenzenti běží v režimu `review`: sandbox jen ke čtení a sestavený seznam
-povolených nástrojů na zjištění, komentáře, tickety a kontrolu mezi sebou,
-bez změn. Berou pokyny z Control Center a ze základní větve, nikdy z pull requestu. Recenzent nemůže opravit kód, který kritizuje. Může přiložit
-navrženou opravu a tu použije člověk. Zpráva, kterou režim při odmítnutí
-vrátí, řekne agentovi, který se přesto pokusí jednat, ať kontrolu dokončí
-a ať podle zveřejněného shrnutí jedná uživatel.
+Recenzenti běží v režimu `review`: sandbox jen pro čtení a nástroje pro zjištění, komentáře, tickety a kontrolu mezi sebou, ale nic, co mění kód. Pokyny berou z Control Center a ze základní větve, nikdy z pull requestu. Recenzent nemůže opravit kód, který kritizuje; může přiložit navrženou opravu, kterou použije člověk.
 
 ## Související koncepty
 
 - [Guardraily](/cs-CZ/prirucka/koncepty/guardraily/) — motor politik, který hlídá zveřejnění
 - [Režimy](/cs-CZ/prirucka/koncepty/rezimy/) — co režim `review` u agenta mění
 - [Pipelines a automatizace](/cs-CZ/prirucka/koncepty/pipelines/) — motor, na kterém kontrola běží
-- [Životní cyklus odeslání agenta](/cs-CZ/prirucka/koncepty/zivotni-cyklus-odeslani/) — odkud se bere izolovaný worktree
+- [Konverzace u PR](/cs-CZ/prirucka/koncepty/konverzace-v-pr/): spouštění a řízení kontroly z GitHubu
 
 ## Související návody
 
 - [Používejte AI kontrolu](/cs-CZ/prirucka/navody/ai-kontrola/) — spusť kontrolu a zveřejni ji
 - [Odešlete review agenty](/cs-CZ/prirucka/navody/odeslani-review-agentu/) — recenzenty si vybereš sám
-- [Výpočet kontroly](/cs-CZ/prirucka/navody/vypocet-kontroly/) — kohorty, osy a diffy

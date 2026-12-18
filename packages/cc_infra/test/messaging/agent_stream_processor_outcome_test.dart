@@ -177,6 +177,27 @@ void main() {
   });
 
   group('completion notification', () {
+    test('a run a person stopped notifies no one', () async {
+      await emit(TextEvent(content: 'Prototyping a two-build setup.'));
+      await emit(ErrorEvent(content: 'Stopped by user'));
+      await emit(DoneEvent(endReason: RunEndReason.stoppedByUser));
+      await finish();
+      await pumpEventQueue();
+
+      expect(repo.lastMetadata?['endReason'], 'stopped_by_user');
+      expect(notifications, isEmpty);
+    });
+
+    test('a failed run still notifies', () async {
+      await emit(TextEvent(content: 'Looking into it.'));
+      await emit(ErrorEvent(content: 'claude exited with code 1'));
+      await emit(DoneEvent());
+      await finish();
+      await pumpEventQueue();
+
+      expect(notifications, hasLength(1));
+    });
+
     test(
       'previews the conclusion without dropping the earlier transcript',
       () async {

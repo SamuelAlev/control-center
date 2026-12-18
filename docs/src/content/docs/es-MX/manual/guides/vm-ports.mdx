@@ -2,7 +2,7 @@
 title: Reenviar puertos desde un terminal
 description: Llega a un servidor de desarrollo iniciado en una Terminal (VM) o en un shell del host — desde tu máquina, desde el Navegador (VM), desde Android, en tu red o bajo un dominio de desarrollo con HTTPS.
 slug: es-MX/manual/guias/puertos-vm
-sourceHash: e16a504a8231bef7838099ba3ab2650e7342a31c
+sourceHash: 280bebe3e1fb7d4d1fcb42a9b5fea1d27bf92fb6
 ---
 
 Un servidor que inicias en la terminal de una conversación se publica solo para
@@ -10,9 +10,6 @@ Un servidor que inicias en la terminal de una conversación se publica solo para
 app inició allí, los asigna y te da una dirección para cada lugar desde el que
 quieras llegar a ellos. Dos espacios pueden escuchar ambos en `5173`; sus mapas
 nunca se mezclan.
-
-Nada de esto abre la máquina: cada ruta la crea el servidor, a petición, y muere
-con la terminal o el rig.
 
 ## Ver qué está escuchando
 
@@ -31,11 +28,6 @@ derecha, el puerto en el que responde localmente (el mismo número siempre que
 estuviera libre en tu máquina). Cada fila también indica si el `localhost` de
 escritorio, el Navegador (VM) y Android pueden llegar a él.
 
-La detección está contenida: a una Terminal (VM) se la sondea dentro de ese
-huésped; a un shell del host se lo sondea desde el árbol de procesos del PTY de
-esa sesión. Los demás espacios, y los demás procesos de tu Mac, no aparecen en
-la lista.
-
 Los puertos nuevos de **esta** terminal se reenvían automáticamente. Desactiva
 **Reenvío automático de puertos** en el mismo panel si quieres solo los que
 agregues tú.
@@ -49,36 +41,11 @@ Si dos espacios exponen ambos el `5173` del huésped y tu máquina ya ocupa
 `127.0.0.1:5173`, el segundo espacio conserva el `5173` del huésped y recibe un
 puerto local efímero. Copiar URL local usa el número de la derecha.
 
-En un shell del host, el proceso ya está en tu máquina. Asignar el mismo puerto
-local no hace nada; elegir un puerto local **distinto** vincula un proxy de
-loopback al que elegiste.
-
-`--host` (o vincularse a `0.0.0.0`) **no** hace que un Navegador (VM) con
-recinto pueda llegar a un servidor en la Mac. El huésped tiene su propio
-loopback; el servidor planta un túnel dentro de ese huésped cuando la pestaña
-del Navegador está en el **mismo espacio**.
-
 ## Llegar desde el Navegador (VM)
 
-Abre el navegador con recinto en la **misma conversación**. Escribe
-`localhost:<left-hand port>` — el número al que se vinculó el proceso. Una
-reasignación (`5173 → 3000`) también responde en el número de la derecha en ese
-navegador, así que Copiar URL local funciona allí también. El `browser_use` de
-un agente puede navegar a cualquiera de los dos. Un servidor del Espacio A nunca
-aparece como `localhost:5173` en el navegador del Espacio B.
+Abre el navegador con recinto en la **misma conversación**. Escribe `localhost:<left-hand port>` — el número al que se vinculó el proceso. Una reasignación (`5173 → 3000`) también responde en el número de la derecha en ese navegador, así que Copiar URL local funciona allí también. El `browser_use` de un agente puede navegar a cualquiera de los dos.
 
-Usa `localhost`, no una IP de LAN ni `--host`. El huésped tiene su propio
-loopback; el túnel escucha allí tanto en IPv4 como en IPv6.
-
-Las páginas que abren muchas conexiones a la vez (decenas de recursos, un
-socket de recarga en vivo) comparten ese mismo túnel. El Navegador (VM) las
-multiplexa sobre un único exec persistente, así que una ráfaga de peticiones no
-es un proceso lanzado por conexión y no termina en una página en blanco por
-tiempo de espera agotado.
-
-Dentro de un mismo espacio, un reenvío de la Terminal (VM) gana sobre uno de un
-shell del host en el mismo número. Entre espacios no hay precedencia: son mapas
-separados.
+Usa `localhost`, no una IP de LAN ni `--host`. El huésped tiene su propio loopback, y vincular `0.0.0.0` en el host no llega a él.
 
 ## Llegar desde Android
 
@@ -93,15 +60,7 @@ compartirlo en la LAN.
 
 ## Compartirlo en tu red
 
-**⋯ → Compartir en la red local** publica el puerto en
-`<server-ip>:<random port>` — útil para abrir la página en tu teléfono, o
-cuando el servidor corre en otra máquina.
-
-- El puerto de LAN siempre lo asigna el sistema operativo, nunca es el número
-  del huésped, así que la exposición es una dirección deliberada y visible, no
-  una adivinable.
-- Permanece privado (solo loopback) hasta que lo activas, y **⋯ → Solo local**
-  lo saca de nuevo de la red.
+**⋯ → Compartir en la red local** publica el puerto en `<server-ip>:<random port>` — útil para abrir la página en tu teléfono, o cuando el servidor corre en otra máquina. El puerto de LAN siempre lo asigna el sistema, nunca es el número del huésped. **⋯ → Solo local** lo quita de la red.
 
 ## Darle un nombre — con HTTPS
 
@@ -117,11 +76,6 @@ seguro (cookies, service workers, callbacks de OAuth).
 - Los **nombres** de dominio son únicos en el servidor; los **números** de
   puerto no. Dos espacios pueden usar ambos `5173`, pero no pueden reclamar
   ambos `myapp.test`.
-- El certificado proviene de una autoridad local acuñada en tu servidor la
-  primera vez que se necesita. Sus claves viven bajo el directorio de datos del
-  servidor y nunca entran en ningún huésped; el navegador con recinto confía
-  exactamente en esa clave, así que el TLS hacia la internet real sigue
-  validándose con normalidad.
 - El dominio se resuelve **solo dentro del Navegador (VM)**. Tu propio
   navegador en el host usa `localhost:<port>` en su lugar.
 - El `http://myapp.test` sin más también funciona.
@@ -135,31 +89,16 @@ que vuelve—, mientras que los reenvíos automáticos desaparecen cuando
 desaparece su puerto. En un shell del host también puedes establecer un puerto
 local distinto.
 
-Cambiar los reenvíos requiere acceso de escritura a cada repositorio que expone
-el espacio. Con acceso de lectura sigues viendo los puertos, y el panel muestra
-"Cambiar estos puertos requiere acceso de escritura a todos los repositorios de este espacio." en lugar de **Añadir puerto**. Consulta
-[Quién puede ver y quién puede manejar](/es-MX/manual/guias/usar-rigs/#quién-puede-observar-y-quién-puede-dirigir).
+Cambiar los reenvíos requiere acceso de escritura a cada repositorio que expone el espacio. Con acceso de lectura sigues viendo los puertos. Consulta [Quién puede observar y quién puede dirigir](/es-MX/manual/guias/usar-rigs/#quién-puede-observar-y-quién-puede-dirigir).
 
-Una terminal que alguien abrió para sí mismo mantiene sus puertos solo para esa persona: para cualquier otra, su lista de puertos y sus cambios de puertos responden como si la sesión no existiera, igual que la sesión misma. Las terminales compartidas en un espacio siguen la regla del espacio de arriba.
+Una terminal que alguien abrió para sí mismo conserva sus puertos solo para esa persona. Los puertos reservados, los límites y las reglas de dominio de desarrollo están en la [referencia de rigs](/es-MX/manual/referencia/rigs/#puertos-y-dominios-de-desarrollo).
 
-## Cómo se mantiene contenido
-
-Los puertos se indexan por espacio de trabajo y espacio. El mapa de puertos
-propio del hipervisor se fija cuando arranca una máquina, así que una
-Terminal (VM) viaja por dos canales estrechos que controla el servidor: un
-carril de entrada creado de antemano hacia el huésped que se niega a conectar
-con cualquier puerto en el que el huésped no esté escuchando realmente, y
-túneles inversos que el servidor mantiene abiertos para el Navegador (VM) y
-Android. Un shell del host nunca escanea toda la máquina. Nunca se crea un
-servicio a la escucha dentro de un huésped que el servidor no haya puesto allí,
-y todo se desmonta con la terminal o el rig. El diseño se explica en
-[Rigs y recintos](/es-MX/manual/conceptos/rigs/#puertos-sin-agujeros);
-los puertos reservados exactos y las reglas de dominios están en la
-[referencia de rigs](/es-MX/manual/referencia/rigs/#puertos-y-dominios-de-desarrollo).
-
-## Relacionado
+## Guías relacionadas
 
 - [Dar a un agente una computadora para probar](/es-MX/manual/guias/usar-rigs/)
-  — abrir, observar y tomar el control de los rigs
-- [Referencia de rigs](/es-MX/manual/referencia/rigs/) — puertos reservados,
-  TLD de desarrollo, valores predeterminados
+- [Configurar entornos](/es-MX/manual/guias/entornos/): los puertos propios de un stack y las URL `*.localhost`
+
+## Conceptos relacionados
+
+- [Rigs y recintos](/es-MX/manual/conceptos/rigs/#puertos-sin-agujeros)
+- [Referencia de rigs](/es-MX/manual/referencia/rigs/)

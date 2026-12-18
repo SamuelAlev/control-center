@@ -1,258 +1,107 @@
 ---
 title: 領域事件
-description: 完整列出全部 54 個領域事件、它們的承載內容，以及消費它們的伺服器端訂閱者。
+description: 每個領域事件、哪些事件能啟動管線，以及每種觸發條件交給執行的變數。
 slug: zh-TW/手冊/參考/領域事件
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## 事件匯流排
+在 Control Center 中發生的事件（例如 pull request 被合併、工單被指派、環境就緒）會以領域事件發布。其中二十四個可透過事件觸發器啟動管線；其他事件都不行。執行會將事件資料讀取為提示、腳本與條件中的 `{{key}}` 變數。
 
-`DomainEventBus` 是一條行程內的廣播式發佈／訂閱匯流排。發佈方呼叫 `publish(event)`；訂閱者消費帶型別的 `on<T>()` 串流。每個事件都實作 `DomainEvent`，並攜帶 `occurredAt`。
+在某個事件啟動的執行仍在進行時，同一事件再次出現不會啟動該管線的第二次執行。**空間已刪除**、**空間已封存**與**環境程序已結束**不攜帶可供比對的內容，因此每次送達都會啟動一次執行。
 
-**這條匯流排執行於 `cc_server` 內部。** 每個發佈方與每個存活的訂閱者都在其中。沒有任何用戶端看得見這條匯流排——伺服器會把精選的子集轉送為 `notifications/*` JSON-RPC 訊框，並依工作區成員資格為每個訂閱者篩選。
+## 觸發事件
 
-| 指標                                                        | 數量                                        |
-| ----------------------------------------------------------- | --------------------------------------------- |
-| 具體的事件類別                                              | 54                                          |
-| 原始碼檔案（`packages/cc_domain/lib/core/domain/events/`）  | 14（加上 `domain_event_bus.dart`）          |
-| 從未直接發佈的抽象基底                                      | 1（`TaskLifecycleEvent`，一個密封階層）     |
+選擇器標籤是編輯器節點庫所顯示的文字；事件類型則是儲存在觸發器上的內容。
 
-下文目錄中的每個事件都位於這一個目錄；沒有在其他地方宣告的領域事件。
+### Pull request
 
-## 工作區、代理與儲存庫事件
+| 選擇器標籤 | 事件類型 | 觸發時機 | 變數 | 內建監聽器 |
+| --- | --- | --- | --- | --- |
+| 外部 PR 已開啟 | `ExternalPrDetected` | 在程式碼託管平台上開啟的 pull request，而非從 Control Center 開啟 | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| PR 已發布 | `PullRequestPublished` | 從 Control Center 或由代理開啟的 pull request | `pr_id`, `repo_owner`, `repo_name` | |
+| PR 狀態變更 | `PullRequestStatusChanged` | pull request 被合併、關閉、開啟、重新開啟或核准 | `status`；已知時為 `pr_id`、`repo_full_name`、`pr_number` | `release_notes`（僅限 `merged`） |
+| PR 已合併 | `PrMerged` | pull request 被合併（而非關閉或重新開啟） | `pr_id`, `agent_id` | |
+| PR head 已變更 | `PrHeadChanged` | 新的提交被推送至開啟中的 pull request | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| 審查已過時 | `ReviewBecameStale` | 新的提交使 pull request 超過已完成 AI 審查所讀取的提交 | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
 
-| 事件                | 承載內容                                               | 觸發時機                                                |
-| ------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| `WorkspaceCreated`  | `workspaceId`                                          | 建立工作區                                              |
-| `AgentRunCompleted` | `agentId`, `runId?`, `workspaceId?`, `conversationId?` | 代理的行程串流結束，早於最終狀態寫入。僅保留供 PR 對話橋接與分析使用     |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | 執行的最終狀態寫入後發布，每次執行只發布一次。`endReason` 為 `completed`、`error`、`stoppedByUser`、`budget`、`silence`、`usageLimit` 或 `serverStopped`。子代理的執行不會發布此事件。 |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | 目標結束，或開始等待人員檢閱時 |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | 排程或監看結束（一次性觸發已完成、已過期、已用完執行次數或費用、已取消、其目標已結束，或其人員已離開） |
-| `AgentAwaitingInput` | `workspaceId`, `kind`, `summary`, `spaceId?`, `conversationId?`, `agentId?`, `agentName?` | 代理開始等待人員處理：一項核准、一個 `ask_user` 問題，或一次因憑證而遭擱置的執行（`kind` 為 `approval`、`question` 或 `credential`） |
-| `RepoAdded`         | `repoId`, `path`, `workspaceId`                        | 註冊儲存庫；觸發背景程式碼索引                          |
-| `SkillUpdated`      | `workspaceId`, `slug`, `origin`, `computedHash`, `scanVerdict?` | 安裝或更新技能，並附帶其供應鏈掃描判定          |
+**PR 狀態變更**是編輯器中唯一具有篩選器的事件觸發器：在 **僅當狀態為** 下選擇一或多個狀態。
 
-## PR 與審查事件
+### 工單
 
-第一組是 PR 自身的生命週期。第二組是**自己撰寫的 PR 監看**：關於*你*開啟的 PR 的訊號，每個都攜帶 `forUserId`，讓輪詢能把訊號路由給它們所關乎的人，而不是廣播出去。
+| 選擇器標籤 | 事件類型 | 觸發時機 | 變數 | 內建監聽器 |
+| --- | --- | --- | --- | --- |
+| 工單已建立 | `TicketCreated` | 在此工作區中建立工單 | `ticket_id` | |
+| 工單狀態已變更 | `TicketStatusChanged` | 工單在不同狀態之間移動 | `ticket_id`, `from`, `to` | |
+| 工單已指派 | `TicketAssigned` | 工單被指派給某人、代理或團隊 | `ticket_id`, `ticket_title`；設定時為 `ticket_body`、`ticket_url` | `ticket_to_pr` |
+| 工單已完成 | `TicketCompleted` | 工單成功完成 | `ticket_id` | |
+| 工單失敗 | `TicketFailed` | 代理程式執行失敗，工單標示為失敗 | `ticket_id`, `error_message` | |
+| 工單已取消 | `TicketCancelled` | 工單被取消，不會繼續執行 | `ticket_id` | |
 
-| 事件                       | 承載內容                                                                 | 觸發時機                                                                                                                            |
-| -------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `PullRequestPublished`     | `prId`, `workspaceId`, `repoOwner`, `repoName`                           | 代理開啟 PR                                                                                                                         |
-| `PullRequestStatusChanged` | `status`, `workspaceId`, `prId?`, `repoFullName?`, `prNumber?`           | PR 合併／關閉／開啟／重新開啟／已核准                                                                                               |
-| `PrMerged`                 | `prId`, `workspaceId`, `agentId`                                         | PR 已合併——僅限合併的狹隘訊號，保留給分析與通知之用                                                                                 |
-| `PrReviewRequested`        | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | GitHub 要求伺服器使用者審查（通知輪詢，`review_requested`）                                                                         |
-| `PrMentioned`              | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | 伺服器使用者在 PR 上被提及（通知輪詢，`mention`）                                                                                   |
-| `ExternalPrMerged`         | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `mergedByLogin?` | 外部追蹤的（非代理）PR 已合併，由 GitHub 通知輪詢偵測到；對應至 `prMerged` 通知類別                                           |
-| `ExternalPrDetected`       | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `author`, `workspaceId?` | 輪詢找到的非代理 PR——僅供管線使用（驅動 `external_pr_welcome`），不會產生通知                                                       |
-| `PrHeadChanged`            | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `previousHeadSha`, `headSha`, `workspaceId` | PR 的 head SHA 變動——作者推送了內容                                                                          |
-| `ReviewBecameStale`        | `workspaceId`, `spaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `reviewedHeadSha`, `headSha` | 已完成的 AI 審查不再符合它所審查的 PR。只有在被取代的提交有審查存在時才會觸發，因此它維持為一個訊號，而不是每次推送都發一次提醒 |
+### 空間與訊息
 
-### 自己撰寫的 PR 監看
+| 選擇器標籤 | 事件類型 | 觸發時機 | 變數 | 內建監聽器 |
+| --- | --- | --- | --- | --- |
+| 收到訊息 | `MessageReceived` | 空間中有新訊息抵達 | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| 空間已刪除 | `SpaceDeleted` | 空間被刪除 | `space_id` | `pr_merged_cleanup` |
+| 空間已封存 | `SpaceArchived` | 空間被封存 | `space_id` | |
+| 空間佈建狀態變更 | `SpaceProvisioningChanged` | 空間工作樹的設定開始、完成或失敗 | `space_id`, `status` | |
 
-以下六個都攜帶 `workspaceId`、`repoOwner`、`repoName`、`prNumber`、`prTitle`，以及選用的 `forUserId`。
+### 環境
 
-| 事件                      | 額外的承載內容                                                                      | 觸發時機                                                                      |
-| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `PrMergeReadinessChanged` | `ready`, `reason`                                                                    | 你撰寫的 PR 變成可合併，或不再可合併                                          |
-| `PrReviewDecisionChanged` | `decision`, `reviewersRemaining`, `approverLogin?`                                   | 審查者核准、要求變更，或某個核准遭到撤銷                                      |
-| `PrChecksStatusChanged`   | `failing`, `failingCheckName?`, `failingCheckUrl?`                                   | CI 轉紅，或恢復正常                                                            |
-| `PrCommentMentioned`      | `commentId`, `authorLogin`, `bodyPreview`, `isReviewComment`, `threadId?`, `path?`, `line?` | 有人在 PR 留言或審查留言中提及你                                        |
-| `PrThreadReplied`         | `commentId`, `authorLogin`, `bodyPreview`, `threadId?`, `path?`, `line?`             | 有人在你參與的審查討論串中回覆                                                |
-| `PrThreadResolved`        | `threadId`, `commentId?`, `path?`, `line?`                                           | 有人將你參與的審查討論串標為已解決                                            |
+| 選擇器標籤 | 事件類型 | 觸發時機 | 變數 | 內建監聽器 |
+| --- | --- | --- | --- | --- |
+| 環境狀態變更 | `EnvironmentStatusChanged` | 空間環境轉為新狀態 | `space_id`, `environment_id`, `status` | |
+| 環境已就緒 | `EnvironmentReady` | 空間環境已啟動，可以使用 | `space_id`, `environment_id`；有位址時另有 `url` | |
+| 環境已銷毀 | `EnvironmentDestroyed` | 空間環境被拆除 | `space_id`, `environment_id` | |
+| 環境程序已結束 | `EnvironmentProcessExited` | 環境執行的程序結束 | `space_id`, `environment_id`, `component_id`, `exit_code` | |
 
-### PR 監看
+### 工作區
 
-開啟中的 PR 輪詢器會為它輪詢的每個拉取要求發布這些事件，無論作者是誰，供代理的 `on:pr_*` 監看使用。三者都帶有 `workspaceId`、`repoOwner`、`repoName`、`prNumber`、`prTitle`、`headRef` 與 `authorLogin`。
+| 選擇器標籤 | 事件類型 | 觸發時機 | 變數 | 內建監聽器 |
+| --- | --- | --- | --- | --- |
+| 已新增存放庫 | `RepoAdded` | 存放庫連結到此工作區 | `repo_id`, `repo_local_path`, `repo_name`（本機副本的資料夾名稱）, `analyze_architecture`（一律為 true） | `index_code` |
+| 技能已更新 | `SkillUpdated` | 技能已安裝或更新 | `slug`, `origin`, `computed_hash`；掃描後另有 `scan_verdict` | `skill_analysis` |
+| 超過預算門檻 | `BudgetThresholdCrossed` | 工作區或代理程式的支出超過閾值 | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| 會議錄音已停止 | `MeetingRecordingStopped` | 會議錄音結束 | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
 
-| 事件 | 額外的承載內容 | 觸發時機 |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | 拉取要求頭部的每一項驗證都已結束 |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | 拉取要求收到了檢閱或新留言 |
-| `PrWatchClosed` | `merged` | 拉取要求已合併或關閉 |
+## 其他啟動方式
 
-## 訊息事件
+| 開始 | 變數 |
+| --- | --- |
+| 手動執行 | 流程宣告的輸入，以其鍵名列出。 **存放庫** 輸入會設定 `repo_id`、`repo_local_path` 與 `repo_full_name`；存放庫有程式碼託管平台遠端時，另會加上 `repo_owner` 與 `repo_name` |
+| 排程 | `trigger_id`、`planned_at`（應執行的時間，ISO 8601 格式） |
+| Webhook | `trigger_id`、`raw_body`；`payload`（解碼後的內文，為 JSON 物件時才有）與 `eventAction`（寄件者提供時才有） |
 
-| 事件                       | 承載內容                                                                                                                   | 觸發時機                                                                                                                                                                                    |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageReceived`          | `spaceId`, `messageId`, `senderName`, `contentPreview`, `isAgentMessage`, `workspaceId?`, `mentions`, `requestedByUserId?`, `senderUserId?` | 有新訊息送達                                                                                                                                                                |
-| `SpaceCreated`             | `spaceId`, `workspaceId`                                                                                                   | 建立空間                                                                                                                                                                                    |
-| `SpaceDeleted`             | `spaceId`, `workspaceId`                                                                                                   | 刪除空間                                                                                                                                                                                    |
-| `SpaceProvisioningChanged` | `workspaceId`, `spaceId`, `status`, `step?`                                                                                | 空間的工作區進入佈建、抵達某個步驟（複製儲存庫、簽出 PR、設定代理），或轉為就緒／失敗——聊天橋接會在任務卡片上敘述這些進展                                                                   |
+## 每次執行都有的變數
 
-## 工單事件
+| 變數 | 說明 |
+| --- | --- |
+| `workspace_id` | 管線執行所在的工作區 |
+| `pipeline_run_id` | 此次執行 |
+| `step_id` | 讀取此變數的步驟 |
+| `requested_by_user_id` | 啟動執行的成員；由事件、排程或 Webhook 啟動時不會有此值 |
 
-| 事件                   | 承載內容                                                                                                                      | 觸發時機                                 |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `TicketCreated`        | `ticketId`, `workspaceId`                                                                                                    | 建立工單                                 |
-| `TicketAssigned`       | `ticketId`, `ticketTitle`, `ticketBody?`, `ticketUrl?`, `assignedAgentId?`, `assigneeType`, `assignedTeamId?`, `workspaceId` | 工單指派給主體或團隊                     |
-| `TicketCompleted`      | `ticketId`                                                                                                                   | 工作完成（終態）                         |
-| `TicketFailed`         | `ticketId`, `errorMessage`                                                                                                   | 代理失敗（終態）                         |
-| `TicketCancelled`      | `ticketId`                                                                                                                   | 工單取消（終態）                         |
-| `TicketStatusChanged`  | `ticketId`, `workspaceId`, `from`, `to`                                                                                      | 任何狀態變更                             |
-| `TicketReassigned`     | `ticketId`, `workspaceId`, `fromAgentId?`, `toAgentId?`                                                                      | 工單改派                                 |
-| `TicketDetailsUpdated` | `ticketId`, `workspaceId`                                                                                                    | 標題、描述或優先順序變更                 |
+每個步驟也會把結果寫入其自己的 **輸出鍵** ，後續步驟以相同方式讀取。編輯器的 **插入變數** 清單會顯示此節點位置可以讀取的內容。
 
-## 任務生命週期事件
+## 其他事件
 
-統一的任務生命週期串流——一次派送的代理執行，以其執行記錄 id 為鍵。每個事件都攜帶 `taskId`、每個任務單調遞增的 `seq`、`workspaceId?`、`agentId?` 與 `phase`；下表只列出額外的欄位。
+這些事件會通知成員、喚醒代理程式或更新應用程式，但無法啟動管線。
 
-| 事件                        | 承載內容                      | 觸發時機                                                                                         |
-| --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `TaskDispatched`            | —                             | 任務交給後端執行                                                                                 |
-| `TaskRunning`               | —                             | 任務開始產生輸出                                                                                 |
-| `TaskWaitingLocalDirectory` | `lockedPath`, `holderTaskId?` | 任務已停放——另一個任務持有它所需的磁碟路徑鎖                                                     |
-| `TaskProgress`              | `note?`                       | 執行中途的進度檢查點                                                                             |
-| `TaskMessage`               | `messageType`, `content`      | 串流訊息（text／thinking／tool_use／tool_result／error）；回報於 `progress` 階段之下             |
-| `TaskCompleted`             | `summary?`                    | 任務成功完成                                                                                     |
-| `TaskFailed`                | `errorMessage`                | 任務因錯誤而結束                                                                                 |
-| `TaskCancelled`             | —                             | 任務在完成前取消                                                                                 |
-
-`TaskPhase` 列舉也有一個 `queued` 成員，但沒有任何東西發佈佇列事件——並不存在 `TaskQueued` 類別。任務第一個可觀察到的訊框是 `TaskDispatched`。
-
-## 管線事件
-
-| 事件                   | 承載內容                                      | 觸發時機                                                                    |
-| ---------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
-| `PipelineRunCompleted` | `workspaceId`, `pipelineRunId`, `templateId`  | 執行完成                                                                    |
-| `PipelineRunCancelled` | `workspaceId`, `pipelineRunId`, `templateId`  | 執行取消（由使用者或系統發起）——刻意的停止，而非錯誤                        |
-| `PipelineRunFailed`    | `workspaceId`, `pipelineRunId`, `templateId`, `errorMessage` | 執行失敗                                                     |
-
-只會發佈終態轉換。沒有 `PipelineRunStarted`，也沒有逐步事件：步驟的進度是透過執行本身的資料列，以及它派送之代理的任務生命週期串流送達用戶端，而不是透過匯流排。
-
-## 可觀測性事件
-
-| 事件                     | 承載內容                                                                                                 | 觸發時機                  |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `ActivityLogged`         | `id`, `actorType`, `actorId?`, `action`, `entityType`, `entityId?`, `details?`, `workspaceId?`, `runId?` | 建立稽核軌跡項目          |
-| `BudgetThresholdCrossed` | `scopeType`, `scopeId`, `spentMicros`, `budgetMicros`, `isHardStop`                                        | 支出超過閾值              |
-
-## 身分與成員資格事件
-
-| 事件                         | 承載內容                        | 觸發時機                                                                                                  |
-| ---------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `WorkspaceMemberAdded`       | `workspaceId`, `userId`, `role` | 使用者加入工作區（兌換邀請或由管理員加入）                                                                |
-| `WorkspaceMemberRemoved`     | `workspaceId`, `userId`         | 成員遭到移除——該使用者在此工作區範圍內的存活工作階段必須立即重新檢查存取權                                |
-| `WorkspaceMemberRoleChanged` | `workspaceId`, `userId`, `role` | 成員的角色變更                                                                                            |
-
-成員資格是匯流排上涵蓋的完整身分範圍。使用者建立與裝置撤銷都會發生，但不會發佈為領域事件——撤銷是直接對存活的工作階段強制執行，而不是透過匯流排路由。
-
-## 日曆與會議事件
-
-| 事件                      | 承載內容                                                                               | 觸發時機                                                                                                    |
-| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `CalendarAuthExpired`     | `workspaceId`, `accountEmail`                                                          | 已連接帳號的 OAuth 重新整理權杖永久失效（每次中斷連線事件發佈一次）                                         |
-| `MeetingStartingSoon`     | `workspaceId`, `eventId`, `title`, `startTime`, `meetingUrl?`                          | 日曆活動將在設定的提前時間範圍內開始                                                                        |
-| `MeetingRecordingStopped` | `workspaceId`, `meetingId`, `title`, `userNotes`, `transcript`, `summaryInstructions?` | 會議錄製結束，並觸發內建的 `meeting_summary` 管線                                                           |
-
-## 機台事件
-
-| 事件                | 承載內容                                      | 觸發時機                                                                                                                         |
-| ------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `RigClosedEvent`    | `workspaceId`, `rigId`, `reason`              | 機台消失，並附帶其關閉原因；消費者只對 `backendFailure` 採取行動——其他每個原因都是被要求的，或伴隨一個 `RigReaped`              |
-| `RigControlChanged` | `workspaceId`, `rigId`, `controller?`         | 有人取得機台的獨佔控制權，或交還控制權（釋出時 `controller` 為 null——事件不會記錄是誰放手的）                                    |
-| `RigReaped`         | `workspaceId`, `rigId`, `reason`, `agentId?`  | 系統回收了一台機器：閒置、TTL 或記憶體壓力驅逐（回報為 `idleTimeout`），並附帶正在操作它的代理                                   |
-
-機台**開啟**不是事件。開機完成後，機台的資料列轉為就緒；沒有任何東西被發佈，因此沒有 `RigOpened` 可以訂閱。
-
-## 完全沒有事件的子領域
-
-有幾個從外部看起來像是事件驅動的子系統，其實並不是。這裡列出它們，是因為它們的缺席是一項設計決策，值得你在尋找某個掛鉤之前先了解：
-
-| 子領域              | 狀態改以何種方式流動                                                                                    |
-| ------------------- | --------------------------------------------------------------------------------------------------------- |
-| 記憶                | `propose_fact` 等函式寫入後就回傳；回想則是讀取。無論是事實或衝突，都沒有任何東西會發佈            |
-| 編排                | 提案、其核准，以及產生的管線執行，都是資料列與 RPC 呼叫                                                 |
-| 計畫文件            | `submit_plan` 寫入一個修訂版本；核准則具體化為一次編排。兩者都不會公告                                  |
-| 成品                | `publish_artifact` / `revise_artifact` 直接寫入修訂版本                                                 |
-| 核准                | 升級是在核准工作流程服務內部處理                                                                        |
-| 工單同步            | 供應商協調器訂閱上述工單事件；傳入的 webhook 則直接套用                                                  |
-| 日曆重新整理        | 同步會 upsert 活動，用戶端再重新讀取；沒有重新整理的廣播                                                |
-
-## 訂閱者
-
-以下每個訂閱者都是在 `runCcServer` 內建構（或由它建構的服務建構）。沒有用戶端訂閱者。
-
-| 訂閱者                              | 消費的事件                                                                                           |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `WorkspaceSeeder`                   | `WorkspaceCreated`                                                                                   |
-| 入門評測套件植入（內嵌）            | `WorkspaceCreated`                                                                                   |
-| 聊天空間佈建（內嵌）                | `SpaceCreated`                                                                                       |
-| `PipelineTriggerDispatcher`         | 每個 `DomainEvent`；每個已啟用的觸發器會篩選自己的型別                                               |
-| `SubPipelineResumeListener`         | `PipelineRunCompleted`, `PipelineRunFailed`                                                          |
-| `PipelineCostRollupListener`        | `AgentRunSettled`                                                                                    |
-| `BudgetEvaluationListener`          | `AgentRunSettled`                                                                                    |
-| `MeetingSummaryReconciler`          | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled`（僅限 `meeting_summary` 執行）   |
-| `PipelineStepResumeListener`        | `AgentRunSettled`                                                                                    |
-| `AgentRunTaskCompleter`             | `AgentRunSettled`                                                                                    |
-| `GoalSupervisor`                    | `AgentRunSettled` — 決定目標的下一步                                                                         |
-| `CheckerDispatchListener`           | `AgentRunSettled` — 把檢查者排入喚醒佇列；略過目標分段與檢閱                                                             |
-| `TeamRoutingService`                | `AgentRunSettled`, `TicketAssigned`                                                                  |
-| `WakeQueueService` | `AgentRunSettled` — 傳遞等待該次執行結束的喚醒 |
-| `WakeRuleService` | `AgentRunSettled`（自行調節節奏的迴圈）、`GoalSettled`（結束目標的排程）、`PrWatch*`、`EnvironmentProcessExited`、`EnvironmentReady`、工單與管線執行的結束（監看），以及 `WorkspaceMemberRemoved`（結束該人員的排程） |
-| `PeerAskService` | `AgentRunSettled` — 結案代理之間互相提出的問題，並喚醒提問者 |
-| `LimitParkService` | `AgentRunSettled` 且 `usageLimit` — 等待供應商的重設 |
-| `ImprovementReviewService` | `GoalSettled`（已通過驗證的目標）與 `AgentRunSettled` — 把改進檢閱排入佇列並讀取其結果 |
-| 管線目標步驟（`goal.pursue`） | `GoalSettled`、`AgentRunSettled`、`PipelineRunCompleted`、`PipelineRunFailed`、`PipelineRunCancelled` — 恢復該步驟、向編排計費，並追蹤管線執行 |
-| `OrchestrationRunListener`          | `PipelineRunCancelled`, `PipelineRunFailed`                                                          |
-| `MultiVendorTicketSyncCoordinator`  | `TicketCreated`, `TicketAssigned`, `TicketReassigned`, `TicketStatusChanged`, `TicketDetailsUpdated` |
-| `WorktreeGcListener`                | `TicketCompleted`, `TicketCancelled`, `SpaceDeleted`, `PrMerged`, `PullRequestStatusChanged`         |
-| `ChatBridgeService`                 | `MessageReceived`, `SpaceProvisioningChanged`                                                        |
-| `ActivityLogPersister`              | `ActivityLogged`                                                                                     |
-| `RigEventListener`                  | `RigControlChanged`, `RigReaped`, `RigClosedEvent`——在操作中代理的引導通道注入一則平實的提示        |
-| `StaleReviewWatcher`                | `PrHeadChanged`——只有在被取代的提交已有完成的審查時，才發佈 `ReviewBecameStale`                     |
-| `GitHubPrConversationBridge`        | `AgentRunCompleted`——對外的 PR 對話回覆                                                              |
-| `NotificationFeedRecorder`          | 下列二十二個通知類事件                                                                               |
-| `RemoteEventForwarder`              | 那二十二個，再加上 `TicketReassigned` 與每個 `TaskLifecycleEvent`。三個成員資格事件只會使其每個工作區的成員資格快取失效；它們不會以訊框轉送 |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved`——捨棄該使用者已附加的工作區訂閱；socket 保持開啟                            |
-
-`TicketAssigned` 是稽核與通知訊號，也是管線觸發器。指派給代理會記錄擁有權，但不會啟動任何執行——沒有工單派送器。指派給團隊（已設定 `assignedTeamId`）是例外：`TeamRoutingService` 會派送團隊領導者。
-
-即時快顯通知來自下列的線上訊框。
-
-## 通知對應
-
-在伺服器上，`NotificationFeedRecorder` 與 `RemoteEventForwarder` 把這些事件轉成 `notifications/*` 線上訊框（`notification_wire.dart`）。在用戶端，`RpcNotificationMapper` → `mapNotificationFrame` 會把訊框轉成 `AppNotification`。
-
-通知類別正好有**十七個**。有幾個事件會對應到多個線上方法，因為訊框承載的是轉折（失敗還是已恢復），而類別承載的是問題（「CI 現在怎麼了？」）。
-
-| 類別                   | 來源事件                  | 線上方法                                                                 |
-| ---------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| `newMessage`           | `MessageReceived`         | `notifications/message_received`（提及你）                                  |
-| `agentRunCompleted`    | `MessageReceived`         | `notifications/message_received`（`is_agent_message`，未提及你）              |
-| `agentAwaitingInput`   | `AgentAwaitingInput`      | `notifications/agent_awaiting_input`                                   |
-| `ticketAssigned`       | `TicketAssigned`          | `notifications/ticket_assigned`                                        |
-| `ticketStatusChanged`  | `TicketStatusChanged`     | `notifications/ticket_status_changed`                                  |
-| `pullRequestPublished` | `PullRequestPublished`    | `notifications/pr_published`                                           |
-| `prMerged`             | `PrMerged`                | `notifications/pr_merged`                                              |
-| `prMerged`             | `ExternalPrMerged`        | `notifications/external_pr_merged`                                     |
-| `prMentioned`          | `PrMentioned`             | `notifications/pr_mentioned`                                           |
-| `prMentioned`          | `PrCommentMentioned`      | `notifications/pr_comment_mentioned`                                   |
-| `reviewRequested`      | `PrReviewRequested`       | `notifications/pr_review_requested`                                    |
-| `reviewStale`          | `ReviewBecameStale`       | `notifications/review_stale`                                           |
-| `prMergeReadiness`     | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked`                 |
-| `prReviewDecision`     | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus`       | `PrChecksStatusChanged`   | `notifications/pr_checks_failed` / `pr_checks_recovered`               |
-| `prThreadActivity`     | `PrThreadReplied`         | `notifications/pr_thread_replied`                                      |
-| `prThreadActivity`     | `PrThreadResolved`        | `notifications/pr_thread_resolved`                                     |
-| `meetingStartsSoon`    | `MeetingStartingSoon`     | `notifications/meeting_starting_soon`                                  |
-| `calendarAuthExpired`  | `CalendarAuthExpired`     | `notifications/calendar_auth_expired`                                  |
-| `rigStatusChanged`     | `RigControlChanged`       | `notifications/rig_control_changed`                                    |
-| `rigStatusChanged`     | `RigReaped`               | `notifications/rig_reaped`                                             |
-| `rigStatusChanged`     | `RigClosedEvent`          | `notifications/rig_closed`                                             |
-
-機台的接管訊框不會送回給接下方向盤的人，釋出則不受篩選（事件不會記錄是誰放手的），而且只有 `backendFailure` 關閉會產生 `rig_closed` 訊框——其他原因不是被要求的，就是已由回收訊框涵蓋。
-
-`AgentAwaitingInput` 由 `AgentAwaitingInputPublisher` 發佈：它會監看核准登錄與憑證封鎖登錄中的新項目，並由 `AgentQuestionService` 告知每個 `ask_user` 問題。一次等待就是一個事件；等待結束時不會發佈任何事件。
-
-五個自己撰寫的 PR 類別都攜帶 `forUserId`，因此它們會送達作者，而不是工作區中的每個人。
-
-長期執行工作的五種框架，各自傳給與其相關的人員（`for_user_id`）：`notifications/goal_settled`（來自 `GoalSettled`）、`notifications/wake_rule_ended`（來自 `WakeRuleEnded`）、`notifications/improvement_proposed`、`notifications/pipeline_run_held`（因其編排的費用上限而被保留的管線執行）與 `notifications/waiting_digest`（每天一次，彙整等待人員處理的事項）。每個都帶有 `notification_kind`：`notify` 對應 `agentRunCompleted`，`question` 與 `review` 對應 `agentAwaitingInput`。每一則會發出通知的框架現在都帶有 `notification_kind`，而帶有 `quiet: true` 的框架（已結束的排程、已結束的目標）會進入通知中心，不附 Toast、聲音或大聲的推播。
-
-`RemoteEventForwarder` 另外會把 `TicketReassigned` 轉送為 `notifications/ticket_reassigned`，並把每個 `TaskLifecycleEvent` 轉送為 `notifications/task_<phase>`。兩者都不對應到任何通知類別——它們驅動的是即時 UI，而不是通知中心。成員資格事件不會以訊框轉送：它們會使轉送器的快取失效，而工作階段主機則會捨棄被移除成員的工作區訂閱。
+| 範圍 | 事件 |
+| --- | --- |
+| 代理程式執行 | `AgentRunSettled`（執行的最終狀態寫入後發出，每次執行一次，並附上結束原因：`completed`、`error`、`stoppedByUser`、`budget`、`silence`、`usageLimit` 或 `serverStopped`）、`AgentRunCompleted`、`AgentAwaitingInput`、`AgentInputResolved`、`AgentActionBlocked`，以及任務生命週期事件（`TaskDispatched`、`TaskRunning`、`TaskWaitingLocalDirectory`、`TaskProgress`、`TaskMessage`、`TaskCompleted`、`TaskFailed`、`TaskCancelled`） |
+| 目標與排程 | `GoalSettled`、`WakeRuleEnded`、`ImprovementProposed`、`WaitingDigest` |
+| 拉取請求 | `PrReviewRequested`、`PrMentioned`、`ExternalPrMerged`、`PrReminderDue`；對於您建立的拉取請求，另有 `PrMergeReadinessChanged`、`PrReviewDecisionChanged`、`PrChecksStatusChanged`、`PrCommentMentioned`、`PrThreadReplied`、`PrThreadResolved`；對於代理程式的拉取請求監看，另有 `PrWatchChecksSettled`、`PrWatchReviewActivity`、`PrWatchClosed` |
+| 管線 | `PipelineRunCompleted`、`PipelineRunFailed`、`PipelineRunCancelled`、`PipelineRunHeld`（在其編排的成本上限處被暫停）、`PipelineNotificationRequested`（**傳送通知** 步驟） |
+| 工單 | `TicketReassigned`、`TicketDetailsUpdated` |
+| 空間與文件 | `SpaceCreated`、`DocumentChanged`、`RebacTupleChanged` |
+| 工作區與成員 | `WorkspaceCreated`、`WorkspaceRestored`、`ImportedAuthorityAccepted`、`WorkspaceMemberAdded`、`WorkspaceMemberRemoved`、`WorkspaceMemberRoleChanged`、`UserProfileChanged`、`ActivityLogged` |
+| 行事曆 | `CalendarAuthExpired`、`MeetingStartingSoon` |
+| Rig | `RigControlChanged`（成員取得或釋放控制權）、`RigReaped`（系統回收閒置或逾時的機器）、`RigClosedEvent`（Rig 已離線） |
 
 ## 另請參閱
 
-- [領域事件](/zh-TW/手冊/概念/領域事件/)
-- [管線觸發器](/zh-TW/手冊/操作指南/管線觸發器/)
+- [設定管線觸發器](/zh-TW/手冊/操作指南/管線觸發器/)
+- [管線](/zh-TW/手冊/概念/管線/)
+- [管線步驟](/zh-TW/手冊/參考/管線步驟/)
 - [通知](/zh-TW/手冊/操作指南/通知/)

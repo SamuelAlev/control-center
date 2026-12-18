@@ -2,16 +2,12 @@
 title: Refaktor kod secara struktur
 description: Minta ejen mencari dan menulis semula kod mengikut bentuk dan bukan mengikut teks, serta semak perubahan itu sebelum ia mendarat.
 slug: ms-MY/manual-pengguna/panduan-cara/refaktor-struktur
-sourceHash: 8cc7571ce28b592247a814fe3603f4776347d3e4
+sourceHash: cae1e5df3741e4a75eb52a4b8679307fc27cc1af
 ---
 
-Panduan ini menunjukkan cara meminta ejen membuat perubahan mekanikal yang luas — codemod, penghijrahan API secara pukal, corak yang anda mahu hapuskan — menggunakan carian dan penulisan semula struktur, dengan perubahan itu diperingkatkan untuk semakan sebelum apa-apa ditulis.
+Gunakan ini untuk perubahan mekanikal yang luas: codemod, migrasi API secara pukal, atau corak yang anda mahu lenyapkan. `ast_grep` memadankan kod mengikut **bentuk**. `ast_edit` menulis semulanya. `resolve` mengkomit atau membuangnya.
 
-`ast_grep` memadankan kod mengikut **bentuk**. `ast_edit` menulis semulanya. `resolve` mengkomit atau membuangnya.
-
-## Sebelum anda bermula
-
-Alat struktur merangkumi bahasa yang dihuraikan oleh graf kod: Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB dan Ada. Ia memerlukan tatabahasa tree-sitter disediakan, dan ia sentiasa begitu dalam binaan yang dikeluarkan — tatabahasa yang hilang menghentikan pelayan dan bukannya merendahkan carian.
+Alat struktur meliputi bahasa yang diurai oleh [graf kod](/ms-MY/manual-pengguna/panduan-cara/cari-kod/#sebelum-anda-bermula).
 
 ## Cari bentuk dahulu
 
@@ -25,25 +21,15 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 Outputnya ialah `file:line` serta sumber yang dipadankan bagi setiap tapak.
 
-### Apa yang sintaks corak berikan kepada anda
-
 | Token      | Padanan                                    |
 | ---------- | ------------------------------------------ |
 | `$NAME`    | Sebarang nod tunggal, ditangkap                  |
 | `$$$NAME`  | Sebarang jujukan nod bersaudara — argumen, penyataan |
 | `$_`       | Apa-apa sahaja, ditangkap tanpa nama            |
 
-Yang paling penting: **`$NAME` yang berulang mesti menangkap teks yang sama**.
+Satu `$NAME` yang berulang mesti menangkap teks yang sama, jadi corak di atas **tidak** menemui `if (a != null) b.dispose()`. Kod di dalam rentetan dan ulasan tidak pernah dipadankan.
 
-```
-if ($X != null) $X.dispose()
-```
-
-menemui pengawal yang melupuskan apa yang diujinya. Ia **tidak** menemui `if (a != null) b.dispose()` — yang selalunya menjadi pepijat yang anda cari. Tiada carian teks dapat menyatakan perkara itu.
-
-:::note[Ia tidak boleh memadankan di dalam rentetan atau komen]
-Corak itu dihuraikan oleh tatabahasa yang sama seperti fail itu, jadi `dispose(x)` yang ditulis dalam komen doc atau literal rentetan bukanlah satu panggilan dan tidak dipadankan. Itulah sebab utama untuk menggunakan ini berbanding `grep`.
-:::
+Jika sebahagian padanan ialah konstruk berbeza dengan bentuk yang sama, skopkan `path` kepada direktori yang memiliki yang anda maksudkan dan bukannya merumitkan corak.
 
 ### Apabila corak tidak menemui apa-apa
 
@@ -64,66 +50,27 @@ ast_edit(
 )
 ```
 
-Hasilnya ialah satu **cadangan**:
-
-```
-(proposed) ast_edit: if ($X != null) $X.dispose() → $X?.dispose()
-12 replacements in 4 files:
-  lib/features/a/x.dart (3)
-  lib/features/b/y.dart (5)
-  …
-Nothing has been written. Call resolve with edit_id "edit_1" and action
-"accept" to apply it, or "discard" to drop it.
-```
-
-Belum ada apa-apa di cakera. Baca senarai itu, semak beberapa tapak yang dilaporkan oleh carian, kemudian:
+Hasilnya ialah **cadangan**: bilangan penggantian, fail dan `edit_id`. Belum ada apa-apa di cakera. Baca senarai, semak beberapa tapak yang dilaporkan oleh carian, kemudian:
 
 ```
 resolve(edit_id: "edit_1", action: "accept")
 ```
 
-atau
+atau `action: "discard"` untuk membuangnya.
 
-```
-resolve(edit_id: "edit_1", action: "discard")
-```
-
-:::caution[Komit itu semua-atau-tiada]
-Setiap fail dibandingkan dengan kandungan yang ditangkap semasa perubahan itu diperingkatkan. Jika mana-mana satu daripadanya berubah — ejen menyuntingnya secara manual, pemformat dijalankan, satu laluan diagnostik menulis semulanya — **keseluruhan** perubahan itu ditolak dan dibuang. Penulisan semula struktur yang hanya sebahagiannya digunakan meninggalkan pokok yang tidak dikompil di bawah bentuk lama mahupun bentuk baharu.
-
-Jalankan semula alat itu terhadap fail semasa; jangan cuba semula id yang lapuk.
+:::caution[Komit ialah semua-atau-tiada]
+Jika mana-mana fail berubah sejak suntingan dipentaskan (suntingan tangan, pemformat, atau laluan diagnostik), perubahan **keseluruhan** ditolak dan dibuang. Jalankan semula alat itu terhadap fail semasa; jangan cuba semula id yang lapuk.
 :::
 
 ## Semak kerja anda dengan pengkompil
 
-Tujuan melakukannya secara struktur ialah kerana ia luas. Perubahan luas ialah tempat yang tepat apabila penulisan semula yang kelihatan munasabah memecahkan sesuatu jenis. Minta diagnostik selepas melakukan resolve:
+Minta diagnostik selepas menyelesaikan:
 
 ```
 lsp(action: "diagnostics", file: "*")
 ```
 
 `file: "*"` menjalankan pemeriksa projek itu sendiri (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`) dan bukannya pertanyaan bagi setiap fail — bentuk soalan yang betul selepas perubahan yang menyentuh empat puluh fail.
-
-## Contoh amali: menghijrahkan satu panggilan
-
-Katakan `log(msg, level)` sedang bertukar menjadi `log(level: level, message: msg)`.
-
-```
-ast_grep(pattern: "log($MSG, $LEVEL)", language: "dart")
-```
-
-Lihat padanan yang ditemui. Jika sebahagian daripadanya ialah `log` dua argumen yang *berbeza*, sempitkan corak itu dengan menskopkan `path` kepada direktori yang memiliki `log` yang anda maksudkan, dan bukannya cuba menyatakan perbezaan itu dalam corak.
-
-```
-ast_edit(
-  pattern: "log($MSG, $LEVEL)",
-  rewrite: "log(level: $LEVEL, message: $MSG)",
-  path: "lib/features/telemetry",
-  language: "dart",
-)
-```
-
-Kemudian `resolve`, kemudian `lsp(action: "diagnostics", file: "*")`.
 
 ## Bila perlu guna sesuatu yang lain
 
@@ -134,8 +81,11 @@ Kemudian `resolve`, kemudian `lsp(action: "diagnostics", file: "*")`.
 | "Apa yang pecah jika saya ubah ini?"           | [Graf kod](/ms-MY/manual-pengguna/panduan-cara/cari-kod/) |
 | Bahasa yang tidak diliputi oleh tatabahasa      | `search` bersama `edit`                 |
 
-## Berkaitan
+## Panduan berkaitan
+
+- [Cari kod dengan graf kod](/ms-MY/manual-pengguna/panduan-cara/cari-kod/) — bahagian simbol dan kesan
+
+## Konsep berkaitan
 
 - [Kepintaran kod](/ms-MY/manual-pengguna/konsep/kepintaran-kod/) — mengapa padanan struktur bukan satu regex dengan beberapa langkah tambahan
 - [Alat ejen terbina](/ms-MY/manual-pengguna/rujukan/alat-ejen/) — senarai penuh argumen
-- [Cari kod dengan graf kod](/ms-MY/manual-pengguna/panduan-cara/cari-kod/) — bahagian simbol dan kesan

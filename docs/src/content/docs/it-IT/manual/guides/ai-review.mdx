@@ -2,58 +2,23 @@
 title: Usa la revisione basata sull'IA
 description: Esegui la pipeline pr_review su una PR, leggi i rilievi e il verdetto, poi pubblica la revisione su GitHub.
 slug: it-IT/manuale/guide/revisione-ia
-sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
+sourceHash: ad7d5682a1d9750660e9645961935541a0ece487
 ---
-
-Questa guida mostra come far revisionare una pull request agli agenti revisori e
-come pubblicare il risultato su GitHub.
 
 ## Avvia una revisione IA
 
-1. Apri la PR e vai nella sua scheda **Panoramica**
-2. Apri il menu a comparsa ⋯ nella riga delle azioni e scegli **Ask AI**
+1. Apri la PR
+2. Apri il menu della PR nella barra del titolo, dopo il breadcrumb, scegli **Ask AI**
+   e seleziona un livello: **Chiaro**, **Bilanciata** o **Approfondita**
 
-La voce compare solo mentre la PR è aperta: è un'azione pre-merge. Lo stesso
-pulsante è offerto come **Ask AI** nello stato vuoto della scheda **Revisione**,
-prima che esista una revisione.
+Si può revisionare solo una PR aperta.
 
-Control Center avvia la pipeline `pr_review` preconfigurata e apre la scheda
-**Revisione** della PR così puoi seguirla. La pipeline:
+Control Center avvia la pipeline `pr_review` predefinita e apre la scheda
+**Revisione** della PR così puoi seguirla.
 
-1. Apre lo spazio di revisione della PR, il cui worktree isolato ha la PR in
-   checkout al suo head ref
-2. Distribuisce i revisori in base al livello di revisione dello spazio di
-   lavoro — tre per impostazione predefinita (gli agenti preconfigurati **qa**,
-   **architect** e **engineer**, in parallelo). Non c'è alcun rilevamento per
-   linguaggio o dominio
-3. Fa un secondo sguardo, in un flusso denominato **Gap review**, sui file modificati che i primi revisori non hanno aperto. Viene eseguito quando questi non hanno depositato nulla, in una revisione `thorough` e in una revisione `balanced` che ha lasciato dei file non letti
-4. Fa verificare dall'agente lead (CEO) ogni rilievo rispetto al codice — confermarlo, scartarlo o segnarlo come corretto
-5. Fa verificare da un altro agente, in un flusso denominato **Second check**, i rilievi critici e maggiori scartati dal lead. Un rilievo che regge torna aperto
-6. Fa consolidare dall'agente lead ciò che resta in un percorso guidato
-7. Finalizza: ordina i rilievi in gruppi di consenso e calcola il verdetto.
-   Quando l'associazione raggiunge `awaiting approval`, nella scheda Revisione
-   compare **Pubblica su GitHub**
+Il livello predefinito dello spazio di lavoro si imposta in **Impostazioni → Spazio di lavoro → Generale**, nella scheda **Criteri dello spazio di lavoro**. Vedi [Revisione con IA](/it-IT/manuale/concetti/revisione-ia/) per ciò che riporta ciascun livello e come viene calcolato il verdetto.
 
-Una revisione che non trova nulla richiede un po' più di tempo di prima: viene riportata come pulita solo dopo che anche il secondo sguardo non ha trovato nulla.
-
-Quanto è profonda la revisione dipende dal **Livello di revisione** dello spazio
-di lavoro — `light` (un revisore), `balanced` (tre, il valore predefinito) o
-`thorough` (tutti e cinque, con l'aggiunta degli specialisti di sicurezza e
-prestazioni) — impostato in **Impostazioni → Spazio di lavoro → Generale**, sulla
-scheda **Criteri dello spazio di lavoro**. Un livello più leggero deposita
-esattamente altrettanti rilievi; ne mette in evidenza meno.
-
-Tutti i revisori pubblicano nell'unico spazio di revisione della PR, ed è ciò che
-rende confrontabili i loro rilievi. Vedi
-[Revisione IA](/it-IT/manuale/concetti/revisione-ia/) per capire come si
-combinano i vari pezzi.
-
-`pr_review` viene fornita solo con un trigger manuale. Per farla scattare su ogni
-PR pubblicata, aggiungi tu stesso un trigger — vedi
-[Invia agenti revisori](/it-IT/manuale/guide/invia-revisori/). Puoi anche
-avviarne una da GitHub stesso, senza bisogno di un trigger di pipeline: menziona
-il bot del server sulla PR oppure aggiungi l'etichetta `ai-review` — vedi
-[Parla con Control Center da una PR GitHub](/it-IT/manuale/guide/conversazioni-pr-github/).
+`pr_review` viene fornita solo con un trigger manuale. Per farla scattare su ogni nuova PR, aggiungi tu stesso un trigger; vedi [Invia agenti revisori](/it-IT/manuale/guide/invia-revisori/). Puoi anche avviarne una da GitHub stesso, senza bisogno di un trigger di pipeline: menziona il bot del server sulla PR oppure aggiungi l'etichetta `ai-review` — vedi [Parla con Control Center da una PR GitHub](/it-IT/manuale/guide/conversazioni-pr-github/).
 
 Se un avviso dice che per questa pull request è già in corso una revisione, ce
 n'è già una in volo; resta nella scheda **Revisione** oppure apri **Pipelines**
@@ -61,106 +26,31 @@ per trovarla.
 
 ## Leggi i rilievi
 
-I revisori registrano i rilievi come **nodi di revisione** nello spazio di
-revisione. Ciascuno porta con sé:
+La scheda **Revisione** mostra il rapporto del lead accanto all'elenco dei rilievi, che puoi filtrare per tipo e stato. Il rapporto si apre con il verdetto, **Ship**, **Hold** o **Block**; vedi [Il verdetto](/it-IT/manuale/concetti/revisione-ia/#il-verdetto) per come viene calcolato.
 
-| Campo           | Descrizione                                                   |
-| --------------- | ------------------------------------------------------------- |
-| Tipo            | `bug`, `suggestion`, `recommendation`, `question` o `ticket`  |
-| Priorità        | P0 (critico) → P3 (dettaglio)                                 |
-| Categoria       | `security`, `stability`, `data_integrity`, `correctness`, `performance` o `maintainability` |
-| File e riga     | Dove è ancorato il rilievo                                    |
-| Codice originale | Il codice a cui si riferisce il rilievo                      |
-| Codice suggerito | La correzione proposta                                       |
-| Confidenza      | Quanto è sicuro il revisore                                   |
-| Stato           | `open` → `consensus-ready` → `resolved` o `dismissed`         |
+Quando due revisori valutano la stessa riga in modo molto diverso, sopra l'elenco dei rilievi compare un avviso di disaccordo tra revisori. Leggili per primi: sono i punti in cui il tuo giudizio vale di più.
 
-Un rilievo raggiunge **consensus-ready** solo quando un revisore _pari_ lo
-conferma. Un agente non può confermare un proprio rilievo, quindi l'opinione di
-un singolo revisore non viene mai promossa da sola.
+Quando la pull request procede dopo la revisione, un banner dice **Questa revisione non è aggiornata**. **Rivedi di nuovo** avvia un nuovo passaggio che registra solo ciò che introducono i nuovi commit, e il rapporto dice cosa è stato risolto, aggiunto e resta aperto dall'ultima revisione.
 
-La scheda **Revisione** mostra l'elenco dei rilievi, filtrabile per tipo e stato,
-con un interruttore per i rilievi scartati, accanto all'artefatto pubblicato
-dall'agente di consolidamento. La vista deterministica — coorti, dashboard
-multi-asse, diff di contratto e visivi — è calcolata lato server ma non ha alcuna
-superficie nell'app; vedi
-[Calcolo della revisione (coorti e assi)](/it-IT/manuale/guide/calcolo-revisione/)
-per ciò che produce la passata.
+## Agire sui rilievi
 
-## Controlla il pannello dei disaccordi
-
-Quando due revisori ancorano rilievi allo stesso file e alla stessa riga ma li
-valutano in modo molto diverso — priorità distanti due o più livelli, oppure uno
-che lo chiama `bug` e l'altro che lo chiama `suggestion` — sopra l'elenco dei
-rilievi compare un pannello dei disaccordi. Leggili per primi: sono i punti in
-cui le opinioni dei revisori divergono e in cui il tuo giudizio vale di più.
-
-## Leggi il verdetto
-
-Quando l'agente lead finalizza, calcola un **verdetto**:
-
-| Verdetto  | Significato                                  |
-| --------- | -------------------------------------------- |
-| **Ship**  | Nessun problema bloccante rilevato           |
-| **Hold**  | Problemi da risolvere prima del merge        |
-| **Block** | Problemi critici che devono essere corretti  |
-
-Il verdetto porta con sé un punteggio di confidenza aggregato e il conteggio dei
-rilievi per priorità.
-
-Le sezioni **Before merging** e **Fit** del percorso guidato sono i consigli dell'agente lead: cosa sistemerebbe per primo, e se la modifica fa ciò che dice la sua descrizione. Non cambiano il verdetto.
-
-Gli assi di revisione poi vi confluiscono e possono solo renderlo **più** severo.
-Un asse con gate che fallisce forza **Block**; un asse con gate che non ha potuto
-completarsi (`partial`) o non ha potuto essere eseguito affatto (`unavailable`)
-forza almeno **Hold**. L'assenza di prove non supera mai un gate.
+- **Invia _n_ rilievi all'agente** scrive una richiesta di correzione per i rilievi critici, importanti
+  e minori aperti, oppure per quelli che hai selezionato, in una conversazione con l'agente nello spazio della PR. Leggila o modificala, poi inviala: l'agente
+  corregge i rilievi sul branch della PR e fa il push
+- **Commenta _n_ selezionati** pubblica i rilievi selezionati come commenti in linea, senza
+  verdetto
 
 ## Pubblica la revisione su GitHub
-
-La pubblicazione è un passaggio separato, deliberatamente soggetto al controllo
-dell'utente. La pipeline `pr_review` mantiene la revisione in Control Center; non
-la pubblica su GitHub.
 
 1. Nella scheda **Revisione**, attendi che compaia **Pubblica su GitHub**
 2. Premi **Pubblica su GitHub**
 
-Control Center invia **una sola** revisione GitHub. I rilievi già risolti o scartati vengono saltati.
-Il pulsante include ogni rilievo ancora aperto. (Lo strumento MCP `publish_review_to_github` usa come
-impostazione predefinita solo i rilievi confermati dai pari.) I rilievi ancorati a un file e a una riga
-diventano commenti inline; tutto il resto si ripiega nel corpo del riepilogo. Su GitHub la revisione porta il verdetto: **Ship** approva la pull
-request, **Block** per un rilievo critico richiede modifiche, e tutto ciò che
-sta in mezzo è un commento. Poi un avviso recita **Pubblicato**.
-
-La revisione è dell'IA, quindi a pubblicarla è il bot di Control Center, non tu. Il bot agisce entro ciò che puoi fare tu sul repository, mentre le @-menzioni nei rilievi vengono rese inerti, così il post non notifica nessuno. Sull'app condivisa Control Center Connect la revisione è inviata da Connect stesso, e ti serve l'accesso in push al repository.
-
-Se GitHub rifiuta un ancoraggio inline perché la riga non fa parte del diff,
-l'intera revisione viene inviata di nuovo con ogni rilievo ripiegato nel corpo,
-così nulla viene perso in silenzio.
-
-:::caution[La pubblicazione è soggetta ai guardrail]
-`pr_review.publishReview` dichiara la classe di azione `prPublish` e passa dal
-punto di strozzatura dei guardrail. Se la decisione risolta è `prompt` e non è
-connesso alcun approvatore, la pubblicazione viene negata: i guardrail
-falliscono in modo restrittivo. Imposta una regola esplicita in
-Impostazioni → Spazio di lavoro → Autorizzazioni degli agenti se vuoi che venga
-eseguita senza supervisione.
-:::
-
-Altre pipeline integrate pubblicano invece direttamente su GitHub: `cross_review`, `pr_triage`, `ticket_to_pr` e `pre_merge_gate` terminano ciascuna con un passaggio di commento, che viene pubblicato dal server. Solo `pr_review` trattiene il proprio output per te. Nessuna di esse esegue il merge né approva.
-
-## Invia tu stesso i revisori
-
-Per controllare quali ruoli revisionano la PR e quali file esamina ciascuno, usa
-lo strumento MCP `dispatch_reviewers` dentro uno spazio di revisione esistente,
-oppure aggiungi nodi revisori a una pipeline. Entrambi i percorsi, con la firma
-esatta dello strumento, sono in
-[Invia agenti revisori](/it-IT/manuale/guide/invia-revisori/).
+Control Center invia **una** revisione con ogni rilievo aperto, pubblicata dal bot di Control Center. Su GitHub, **Ship** approva la pull request, **Block** su un rilievo critico richiede modifiche, e tutto ciò che sta in mezzo è un commento. Vedi [La pubblicazione resta a te](/it-IT/manuale/concetti/revisione-ia/#la-pubblicazione-resta-nelle-tue-mani) per i dettagli.
 
 ## Guide correlate
 
 - [Revisiona e unisci una PR](/it-IT/manuale/guide/revisiona-e-unisci-pr/)
 - [Invia agenti revisori](/it-IT/manuale/guide/invia-revisori/)
-- [Calcolo della revisione (coorti e assi)](/it-IT/manuale/guide/calcolo-revisione/)
 
 ## Concetti correlati
 

@@ -2,28 +2,24 @@
 title: Pintasan papan kekunci
 description: Daftar penuh ikatan kekunci, mengikut skop, dengan syarat setiap pintasan berfungsi.
 slug: ms-MY/manual-pengguna/rujukan/pintasan-papan-kekunci
-sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
+sourceHash: 5a45035405e3d06f77de1bc53678888bc5d8d2e6
 ---
 
-Pintasan datang daripada satu daftar `const`, `KeybindingRegistry` dalam `lib/core/constants/keybindings.dart`. Ia mengandungi **50 ikatan**. Dialog **Pintasan papan kekunci** (tekan `?`, atau bukanya dari menu Bantuan) memaparkan pintasan global dan pintasan untuk skrin semasa. Ia ialah **rujukan baca sahaja**: tiada UI pengikatan semula dan tiada fail ikatan kekunci pengguna.
+Dialog **Pintasan papan kekunci** (tekan `?`, atau bukanya dari menu bantuan) menunjukkan pintasan global dan pintasan bagi skrin semasa. Pintasan tidak boleh diikat semula.
 
-`Cmd` di bawah ialah pengubah arahan utama — ⌘ pada macOS, Ctrl pada Windows dan Linux. Sesuatu ikatan hanya berfungsi apabila perintahnya mempunyai pengendali berdaftar pada skrin semasa dan klausa `when`-nya dipenuhi; `!textInputFocus` bermaksud kekunci itu diserahkan kepada medan teks yang difokuskan.
+`Cmd` di bawah ialah pengubah suai arahan utama: ⌘ pada macOS, Ctrl pada Windows dan Linux. "Tidak menaip dalam medan" bermaksud kekunci itu pergi ke medan teks yang difokuskan sebaliknya. Apabila skrin dan jadual global mengikat kekunci yang sama, ikatan skrin itu yang diutamakan.
 
-Tiada pintasan navigasi kekunci angka. Peti masuk, tiket, pull request dan yang lain dicapai daripada bar sisi atau ⌘K. Kebolehcerapan juga tiada pintasan.
+## Global
 
-## Global (19)
+Boleh digunakan di mana-mana dalam apl.
 
-Skop `global`, jadi ia aktif di mana-mana dalam shell.
-
-### Sistem
-
-| Pintasan                                    | Tindakan                                         | Syarat                                                     |
+| Pintasan               | Tindakan               | Syarat                |
 | ------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
 | `Cmd/Ctrl + K`                              | Palet perintah                                   | —                                                          |
 | `Shift + /` (`?`)                           | Helaian pintasan papan kekunci                   | Bukan sedang menaip dalam medan                           |
 | `Cmd/Ctrl + Z`                              | Buat asal                                        | Bukan sedang menaip dalam medan (medan yang difokuskan menyimpan buat asal sendiri) |
 | `Cmd/Ctrl + Shift + Z`                      | Buat semula                                      | Bukan sedang menaip dalam medan                           |
-| `Cmd/Ctrl + Shift + T`                      | Togol tema                                       | —                                                          |
+| `Cmd/Ctrl + Shift + T`                      | Togol tema                                       | Bukan dalam ruang atau pada permintaan tarik, di mana ia membuka semula tab yang ditutup |
 | `Cmd/Ctrl + ,`                              | Buka tetapan (berakhir pada `/settings/you/profile`) | —                                                          |
 | `Cmd/Ctrl + Shift + Alt + F`                | Togol modus fokus                                | —                                                          |
 | `Cmd/Ctrl + Shift + W`                      | Togol penukar ruang kerja                        | —                                                          |
@@ -31,79 +27,78 @@ Skop `global`, jadi ia aktif di mana-mana dalam shell.
 | `Cmd/Ctrl + [`                              | Ruang kerja sebelumnya                           | —                                                          |
 | `Cmd/Ctrl + Alt + 1` … `Cmd/Ctrl + Alt + 9` | Tukar ke ruang kerja 1–9                         | —                                                          |
 
-## Senarai pull request (3)
+## Peti masuk
 
-Skop `/pull-requests`. Semuanya memerlukan `route == '/pull-requests'` dan tiada medan teks yang difokuskan, jadi ia tidak berfungsi semasa laluan butiran PR dibuka di atas senarai.
-
-| Pintasan | Tindakan         |
+| Pintasan        | Tindakan                                             |
 | -------- | ---------------- |
-| `R`      | Muat semula      |
+| `F`      | Buka menu penapis |
+
+Tidak menaip dalam medan.
+
+## Senarai permintaan tarik
+
+Semua ini memerlukan senarai itu sendiri (bukan permintaan tarik yang dibuka di atasnya) dan tiada medan teks yang difokuskan.
+
+| Pintasan        | Tindakan                                             |
+| -------- | ---------------- |
+| `R`            | Muat semula  |
 | `Enter`  | Buka PR          |
 | `F`      | Buka menu penapis |
 
-`Enter` (`pr.list-open`) diisytiharkan dalam daftar dan muncul dalam dialog **Pintasan papan kekunci**, tetapi **skrin senarai tidak mendaftarkan pengendali untuknya**, jadi ia tidak berfungsi buat masa ini. `F` membuka menu penapis (`pr.list-open-filter`), bukan carian.
+`Enter` membuka baris yang difokuskan.
 
-## Butiran pull request (2)
+## Butiran permintaan tarik
 
-Skop `/pull-requests/`. Muat semula memerlukan tiada medan teks yang difokuskan. Tutup tab tiada pengawal input teks (ketukan yang diubah suai dengan ⌘ tidak sekali-kali teks biasa) dan mempunyai regex laluan supaya ia tidak berfungsi pada senarai.
-
-| Pintasan       | Tindakan  | Syarat                             |
-| -------------- | --------- | ---------------------------------- |
+| Pintasan               | Tindakan               | Syarat                |
+| ---------------------- | ----------------- | --------------------- |
 | `R`            | Muat semula | Bukan sedang menaip dalam medan  |
-| `Cmd/Ctrl + W` | Tutup tab | Pada lokasi `/pull-requests/<…>`   |
+| `Cmd/Ctrl + W`         | Tutup tab         | —                     |
+| `Cmd/Ctrl + Shift + T` | Buka semula tab yang ditutup | —                     |
+| `Cmd/Ctrl + P`         | Pergi ke fail     | —                     |
 
-Pertukaran tab (`1`/`2`/`3`), fail dilihat/kuncup (`V`/`C`), senarai fail (`T`) dan cari dalam diff (`Cmd/Ctrl + F`) dimiliki oleh pengendali paparan diff sendiri — lihat [Kekunci paparan diff di luar daftar](#kekunci-paparan-diff-di-luar-daftar).
+Diff mempunyai kekunci sendiri: lihat [Pemapar diff](#pemapar-diff).
 
-## Peti masuk (1)
+## Profil pengguna dan pasukan GitHub
 
-| Pintasan | Tindakan         |
-| -------- | ---------------- |
-| `F`      | Buka menu penapis |
+Pada `/users/<login>` dan `/teams/<organization>/<slug>`, tanpa menaip dalam medan.
 
-Memerlukan `route == '/inbox'` dan tiada medan teks yang difokuskan.
-
-## Profil pengguna dan pasukan GitHub (3)
-
-Skop `/users/`. Klausa `when` ialah regex terhadap `/users/<login>` **atau** `/teams/<organization>/<slug>`, serta tiada medan teks yang difokuskan.
-
-| Pintasan       | Tindakan     |
+| Pintasan        | Tindakan                                             |
 | -------------- | ------------ |
 | `R`            | Muat semula  |
 | `/`            | Fokus carian |
 | `Cmd/Ctrl + F` | Fokus carian |
 
-## Ruang (9)
+## Ruang
 
-Skop `/spaces`. Klausa `when` menggunakan regex supaya ia berfungsi pada senarai ruang (`/spaces`) dan ruang yang dipilih (`/spaces/<id>`).
+Pada senarai ruang dan dalam ruang.
 
 | Pintasan               | Tindakan               | Syarat                |
 | ---------------------- | ---------------------- | --------------------- |
-| `Enter`                | Hantar mesej           | —                     |
-| `Cmd/Ctrl + N`         | Ruang baharu           | Pada laluan `/spaces` |
+| `Enter`                | Hantar mesej           | Dalam penulis mesej   |
+| `Cmd/Ctrl + N`         | Ruang baharu           | —                     |
 | `J`                    | Ruang seterusnya       | Bukan sedang menaip dalam medan |
 | `K`                    | Ruang sebelumnya       | Bukan sedang menaip dalam medan |
 | `Cmd/Ctrl + Shift + D` | Dikte tekan untuk bercakap | —                 |
-| `Cmd/Ctrl + T`         | Buka tab editor        | Pada laluan `/spaces` |
-| `Cmd/Ctrl + W`         | Tutup tab editor       | Pada laluan `/spaces` |
-| `Cmd/Ctrl + B`         | Togol bar sisi editor  | Pada laluan `/spaces` |
-| `Cmd/Ctrl + P`         | Pergi ke fail          | Pada laluan `/spaces` |
+| `Cmd/Ctrl + T`         | Buka editor            | —                     |
+| `Cmd/Ctrl + W`         | Tutup tab editor       | —                     |
+| `Cmd/Ctrl + Shift + T` | Buka semula tab yang ditutup | —                     |
+| `Cmd/Ctrl + B`         | Togol bar sisi editor  | —                     |
+| `Cmd/Ctrl + P`         | Pergi ke fail     | —                     |
 
-Pergi ke fail membuka pemilih bagi fail perbualan. Tanpa menaip apa-apa, ia menyenaraikan fail yang paling baru anda buka; menaip akan mencari setiap fail dalam worktree perbualan. `Enter` membuka fail yang dipilih dalam tab baharu, `Cmd/Ctrl + Enter` atau butang pisah pada baris membukanya dalam anak tetingkap di sebelah kanan, dan `×` pada baris fail terbaru mengalih keluarnya daripada senarai.
+**Buka semula tab yang ditutup** membawa kembali tab yang terakhir ditutup ke anak tetingkap lamanya dan kedudukannya, sehingga 20 ke belakang. **Pergi ke fail** menyenaraikan fail yang baru anda buka dan mencari fail pokok kerja semasa anda menaip; `Enter` membuka pilihan dalam tab baharu, `Cmd/Ctrl + Enter` dalam anak tetingkap di sebelah kanan.
 
-Hantar dengan Enter dimiliki oleh medan teks komposer; tekan untuk bercakap dimiliki oleh butang mikrofon komposer (pengendali papan kekunci perkakasan tersendiri). Kedua-duanya disenaraikan dalam daftar supaya dialog **Pintasan papan kekunci** boleh memaparkannya.
+## Pemilih ruang kerja
 
-## Pemilih ruang kerja (2)
+Pada `/workspaces`.
 
-Skop `/workspaces`, aktif hanya pada pemilih itu sendiri.
-
-| Pintasan       | Tindakan                |
+| Pintasan        | Tindakan                                             |
 | -------------- | ----------------------- |
 | `Cmd/Ctrl + N` | Ruang kerja baharu      |
 | `Enter`        | Buka ruang kerja yang dipilih |
 
 `Enter` memerlukan tiada medan teks yang difokuskan.
 
-## Tetapan (6)
+## Tetapan
 
 | Pintasan       | Tindakan               | Skrin                               |
 | -------------- | ---------------------- | ----------------------------------- |
@@ -114,11 +109,11 @@ Skop `/workspaces`, aktif hanya pada pemilih itu sendiri.
 | `Cmd/Ctrl + N` | Tambah repositori      | Tetapan → Ruang kerja → Repositori  |
 | `R`            | Imbas semula untuk penyesuai | Tetapan → Pelayan → Penyedia model |
 
-## Suapan berita (5)
+## Suapan berita
 
-Skop `/newsfeed`. Semuanya memerlukan `route == '/newsfeed'` dan tiada medan teks yang difokuskan.
+Pada senarai artikel, tanpa menaip dalam medan.
 
-| Pintasan | Tindakan         |
+| Pintasan        | Tindakan                                             |
 | -------- | ---------------- |
 | `J`      | Artikel seterusnya |
 | `K`      | Artikel sebelumnya |
@@ -126,9 +121,9 @@ Skop `/newsfeed`. Semuanya memerlukan `route == '/newsfeed'` dan tiada medan tek
 | `S`      | Togol penanda buku |
 | `R`      | Muat semula suapan |
 
-## Kekunci paparan diff di luar daftar
+## Pemapar diff
 
-Paparan diff PR mengendalikannya sendiri (`PrDiffKeyboardHandler`). Carian/dilihat/kuncup hanya dicatatkan dalam komen daftar: tiada pengendali penghantar berdaftar, jadi penghantar menyerahkannya kepada paparan diff. Ia tidak muncul sebagai baris tersendiri dalam dialog **Pintasan papan kekunci**.
+Diff permintaan tarik mengendalikan kekunci ini sendiri. Ia tidak muncul dalam dialog **Pintasan papan kekunci**.
 
 | Pintasan        | Tindakan                                             |
 | --------------- | ---------------------------------------------------- |
@@ -144,9 +139,20 @@ Paparan diff PR mengendalikannya sendiri (`PrDiffKeyboardHandler`). Carian/dilih
 
 ## Kombinasi yang ditempah penyemak imbas
 
-Pada binaan web, penyemak imbas menggunakan sesetengah pemecut sebelum halaman melihatnya, jadi ikatan yang sepadan tidak sekali-kali boleh berfungsi di situ. Ia berfungsi seperti biasa pada desktop. Ditempah apabila digabungkan dengan pengubah arahan utama: `T`, `W`, `N` dan digit `1`–`9`.
+Dalam apl web, penyemak imbas mengambil `Cmd/Ctrl` dengan `T`, `W`, `N` atau digit `1`–`9`, dengan atau tanpa Shift atau Alt, sebelum halaman melihatnya. Dialog **Pintasan papan kekunci** menandakannya sebagai **Ditempah penyemak imbas**. Ia berfungsi seperti biasa dalam apl desktop.
 
-Itu merangkumi pertukaran ruang kerja `Cmd/Ctrl + Alt + 1`–`9`, `Cmd/Ctrl + N` (ruang baharu, ruang kerja baharu, ejen baharu, tambah repositori) dan `Cmd/Ctrl + T` / `Cmd/Ctrl + W` dalam ruang dan butiran PR.
+Itu merangkumi pertukaran ruang kerja dengan `Cmd/Ctrl + Alt + 1`–`9`, pemilih ruang kerja (`Cmd/Ctrl + Shift + W`), `Cmd/Ctrl + Shift + T`, `Cmd/Ctrl + N` (ruang baharu, ruang kerja baharu, ejen baharu, tambah repositori) dan `Cmd/Ctrl + T` / `Cmd/Ctrl + W` dalam ruang dan pada permintaan tarik.
+
+## Kebolehcapaian
+
+- **Setiap kawalan dari papan kekunci.** Tab bergerak antara kawalan; mengklik kawalan juga memfokuskannya, jadi Tab diteruskan dari situ. Tab, togol tersegmen, kumpulan radio dan bulan mini kalendar masing-masing ialah satu henti Tab, dengan kekunci anak panah, Home dan End di dalamnya. Menaip huruf dalam menu atau pemilih akan melompat ke baris yang sepadan.
+- **Menu dan dialog.** Ia mengambil fokus apabila dibuka, mengekalkan Tab di dalamnya, ditutup dengan `Escape` dan mengembalikan fokus kepada apa yang membukanya. `Shift + F10` atau kekunci menu membuka menu konteks pada tab editor, baris ejen dan baris tiket.
+- **Toast.** `F6` bergerak ke toast terbaru dan kembali; toast yang difokuskan berhenti mengira detik ke bawah.
+- **Pemisah dan gelangsar.** Pemisah berbahagi ialah henti Tab: kekunci anak panah menggerakkannya, `Shift` + anak panah menggerakkannya lebih jauh, dan Home serta End menggerakkannya ke mana-mana hujung. Gelangsar menerima kekunci anak panah, Page Up, Page Down, Home dan End.
+- **Pembaca skrin.** Kawalan mengumumkan nama dan keadaannya, medan teks mengumumkan label, petunjuk dan ralatnya, dan toast diumumkan apabila tiba.
+- **Gerakan dikurangkan.** Dengan tetapan gerakan dikurangkan sistem dihidupkan, animasi seperti membuka pemisah editor terus terpasang di tempatnya.
+- **Saiz teks.** Butang, baris bar sisi dan togol membesar mengikut saiz teks sistem.
+- **Leret ke belakang dan ke hadapan.** Dalam apl desktop, leret dua jari pada pad jejak bergerak ke belakang dan ke hadapan melalui halaman yang telah anda lawati. Pada macOS ia mengikut tetapan sistem **Leret antara halaman**.
 
 ## Lihat juga
 

@@ -2,7 +2,7 @@
 title: İşleri projelerle düzenleme
 description: Biletleri kenar çubuğundan projelerde gruplayın, ilerlemeyi izleyin ve bir proje bittiğinde arşivleyin.
 slug: tr-TR/kilavuz/nasil-yapilir/projeler
-sourceHash: 394b9c3be7489ad1a8ad1dd2d5d1156952e7e7d0
+sourceHash: 126dec989df9b961be7f4f9fe3112b75c1e707ec
 ---
 
 Proje, ortak bir hedefe yönelik biletlerin çalışma alanına kapsanmış bir
@@ -33,13 +33,7 @@ Proje, tek bir bilete ait bir alandır ve iki yerden birinde ayarlanır:
 anında oluşturduğunuz bir projeye yerleştirebilirsiniz. **Proje yok** alanı
 temizler.
 
-Bir bilet en fazla bir projeye ait olur.
-
-:::note[Proje bir toplu işlem değildir]
-Birkaç bilet seçtiğinizde görünen yüzen çubuk; durum, öncelik, atanan kişi,
-etiketler ve silmeyi kapsar. İçinde proje çipi yoktur, dolayısıyla çok sayıda
-bileti yerleştirmek bunları tek tek yapmak anlamına gelir.
-:::
+Bir bilet en fazla bir projeye aittir. Birden fazla seçili bilet için çubukta proje eylemi yoktur; bu yüzden biletleri tek tek yerleştirin.
 
 Projeden de başlayabilirsiniz: proje genel bakışındaki **Yeni bilet** bir bilet
 oluşturur ve onu oraya yerleştirir.
@@ -49,26 +43,11 @@ oluşturur ve onu oraya yerleştirir.
 Bir projeyi kenar çubuğu satırından açın ya da
 `/workspaces/<workspace-id>/projects/<project-id>` adresine gidin.
 
-Genel bakış; projenin simgesini ve adını, bir durum rozetini, açıklamayı ve
-tamamlanan/toplam ilerleme çubuğunu gösterir. Altında, projenin biletleri
-duruma göre gruplanır.
-
-Başka hiçbir şeyi toplamaz — atanan kişi dökümü ve öncelik dağılımı yoktur.
-Bunlar için ana bilet listesini filtreleyin.
+Genel bakış, tamamlanan / toplam ilerleme çubuğunu ve projenin biletlerini duruma göre gruplanmış olarak gösterir. Atanan kişiye veya önceliğe göre dağılım için bunun yerine ana bilet listesini filtreleyin.
 
 ## Proje durumunu değiştirme
 
-Projelerin üç durumu vardır:
-
-| Durum          | Anlam             |
-| -------------- | ----------------- |
-| **Aktif**      | İş sürüyor        |
-| **Tamamlandı** | Tüm işler bitti   |
-| **Arşivlendi** | Tarihsel referans |
-
-Proje başlığındaki **⋯** menüsünü kullanın. **Projeyi düzenle**, **Tamamlandı
-olarak işaretle** / **Aktif olarak işaretle**, **Arşivle** / **Geri yükle** ve
-**Projeyi sil** seçeneklerini sunar.
+Proje başlığındaki **⋯** menüsünü kullanarak **Tamamlandı olarak işaretle** / **Aktif olarak işaretle**, **Arşivle** / **Geri yükle**, **Projeyi düzenle** veya **Projeyi sil** seçeneklerine erişin. Bir projeyi silmek biletlerini korur ve onları projeden çıkarır.
 
 Arşivlemek, projeyi kenar çubuğu listesinden ve bilet seçicilerinden gizler.
 Geri alınabilir — **Geri yükle** projeyi yeniden aktif hâle getirir — ancak
@@ -76,16 +55,9 @@ arşivlendiği sürece projeye yalnızca URL üzerinden ulaşılabilir.
 
 ## Sizin için oluşturulan projeler
 
-Bir orkestrasyonu onaylamak bir proje oluşturur ve üst bileti, elle
-yerleştirdiklerinizin yanı sıra onun altına yerleştirir. Üretilen iş öğeleri
-bilet satırları değil, pipeline adımlarıdır; bu yüzden proje panosunda
-görünmezler. Otomatik tek yol budur: hiçbir pipeline düğümü bilet oluşturmaz,
-dolayısıyla bir pipeline bir projeyi dolduramaz. Bkz.
-[Bir orkestrasyon çalıştırma](/tr-TR/kilavuz/nasil-yapilir/orkestrasyon-calistirma/).
+Bir orkestrasyonu onaylamak bir proje oluşturur ve üst bileti altına yerleştirir. Üretilen iş öğeleri bilet değil, pipeline adımlarıdır; bu yüzden proje panosunda görünmezler. Bkz. [Bir orkestrasyon çalıştırma](/tr-TR/kilavuz/nasil-yapilir/orkestrasyon-calistirma/).
 
-:::note[Projeler bir operatör yüzeyidir]
-Projeleri uygulamada oluşturun, listeleyin, güncelleyin ve silin. Ajanların
-proje araçları yoktur.
+Ajanların proje araçları yoktur; projeler uygulamada yönetilir.
 
 ## İlgili kılavuzlar
 

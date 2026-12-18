@@ -1,266 +1,107 @@
 ---
 title: Acara domain
-description: Katalog lengkap 54 acara domain, muatannya dan pelanggan di pihak pelayan yang menggunakannya.
+description: Setiap peristiwa domain, peristiwa mana yang boleh memulakan saluran paip dan pembolehubah yang diserahkan oleh setiap pencetus kepada larian.
 slug: ms-MY/manual-pengguna/rujukan/acara-domain
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## Bas acara
+Sesuatu yang berlaku dalam Control Center (pull request digabungkan, tiket ditugaskan, persekitaran sedia) diterbitkan sebagai peristiwa domain. Dua puluh empat daripadanya boleh memulakan saluran paip melalui pencetus peristiwa; tiada yang lain boleh. Larian membaca data peristiwa sebagai pembolehubah `{{key}}` dalam gesaan, skrip dan syarat.
 
-`DomainEventBus` ialah bas terbit/langgan siaran dalam proses. Penerbit memanggil `publish(event)`; pelanggan menggunakan strim `on<T>()` yang bertaip. Setiap acara melaksanakan `DomainEvent` dan membawa `occurredAt`.
+Semasa larian yang dimulakan oleh peristiwa masih berjalan, peristiwa yang sama sekali lagi tidak memulakan larian kedua bagi saluran paip itu. **Ruang dipadam**, **Ruang diarkibkan** dan **Proses persekitaran tamat** tidak membawa apa-apa untuk dipadankan, jadi setiap penghantaran memulakan larian.
 
-**Bas ini berjalan dalam `cc_server`.** Setiap penerbit dan setiap pelanggan yang hidup berada di situ. Tiada klien melihat bas ini — pelayan memajukan subset terpilih sebagai bingkai JSON-RPC `notifications/*`, ditapis bagi setiap pelanggan mengikut keahlian ruang kerja.
+## Peristiwa pencetus
 
-| Ukuran                                                     | Bilangan                                    |
-| ----------------------------------------------------------- | --------------------------------------------- |
-| Kelas acara konkrit                                         | 54                                          |
-| Fail sumber (`packages/cc_domain/lib/core/domain/events/`)  | 14 (serta `domain_event_bus.dart`)          |
-| Asas abstrak yang tidak pernah diterbitkan secara langsung  | 1 (`TaskLifecycleEvent`, satu hierarki tertutup) |
+Label pemilih ialah apa yang ditunjukkan oleh pustaka nod penyunting; jenis peristiwa ialah apa yang disimpan pada pencetus.
 
-Setiap acara dalam katalog di bawah berada dalam direktori yang sama itu; tiada acara domain diisytiharkan di tempat lain.
+### Permintaan tarik
 
-## Acara ruang kerja, ejen dan repo
+| Label pemilih | Jenis peristiwa | Dicetuskan apabila | Pembolehubah | Pendengar terbina dalam |
+| --- | --- | --- | --- | --- |
+| PR luaran dibuka | `ExternalPrDetected` | Pull request dibuka pada hos kod, bukan daripada Control Center | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| PR diterbitkan | `PullRequestPublished` | Pull request dibuka daripada Control Center atau oleh ejen | `pr_id`, `repo_owner`, `repo_name` | |
+| Status PR berubah | `PullRequestStatusChanged` | PR digabungkan, ditutup, dibuka, dibuka semula atau diluluskan | `status`; `pr_id`, `repo_full_name`, `pr_number` apabila diketahui | `release_notes` (ditapis kepada `merged`) |
+| PR digabungkan | `PrMerged` | PR digabungkan, tidak ditutup atau dibuka semula | `pr_id`, `agent_id` | |
+| Kepala PR berubah | `PrHeadChanged` | Komit baharu ditolak ke PR yang terbuka | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| Semakan menjadi lapuk | `ReviewBecameStale` | Komit baharu mengalihkan PR melepasi komit yang dibaca oleh semakan AI yang selesai | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
 
-| Acara               | Muatan                                                 | Tercetus apabila                                         |
-| ------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| `WorkspaceCreated`  | `workspaceId`                                          | Ruang kerja dicipta                                     |
-| `AgentRunCompleted` | `agentId`, `runId?`, `workspaceId?`, `conversationId?` | Aliran peristiwa proses ejen tamat, sebelum keadaan akhir ditulis. Disimpan untuk jambatan perbualan PR dan analitik sahaja |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | Keadaan akhir larian ditulis; diterbitkan tepat sekali bagi setiap larian. `endReason` ialah `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` atau `serverStopped`. Larian subejen tidak menerbitkan apa-apa |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | Matlamat tamat, atau mula menunggu kajian seseorang |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | Jadual atau pantauan tamat (telah dicetuskan sekali, luput, telah menggunakan larian atau kosnya, dibatalkan, matlamatnya tamat, atau orangnya keluar) |
-| `AgentAwaitingInput` | `workspaceId`, `kind`, `summary`, `spaceId?`, `conversationId?`, `agentId?`, `agentName?` | Ejen mula menunggu manusia: kelulusan, soalan `ask_user` atau larian yang tertahan pada kelayakan (`kind` ialah `approval`, `question` atau `credential`) |
-| `RepoAdded`         | `repoId`, `path`, `workspaceId`                        | Repo didaftarkan; mencetuskan pengindeksan kod latar belakang |
-| `SkillUpdated`      | `workspaceId`, `slug`, `origin`, `computedHash`, `scanVerdict?` | Kemahiran dipasang atau dikemas kini, sambil membawa keputusan imbasan rantaian bekalan |
+**Status PR berubah** ialah satu-satunya pencetus acara dengan penapis dalam editor: pilih satu atau lebih status di bawah **Hanya apabila status ialah**.
 
-## Acara PR dan semakan
+### Tiket
 
-Blok pertama ialah kitaran hayat PR itu sendiri. Blok kedua ialah **pemantauan PR yang ditulis sendiri**: isyarat tentang PR yang *anda* buka, setiap satu membawa `forUserId` supaya pengundian boleh menghalakannya kepada orang yang berkenaan dan bukan menyiarkannya kepada semua orang.
+| Label pemilih | Jenis peristiwa | Dicetuskan apabila | Pembolehubah | Pendengar terbina dalam |
+| --- | --- | --- | --- | --- |
+| Tiket dicipta | `TicketCreated` | Tiket dicipta dalam ruang kerja ini | `ticket_id` | |
+| Status tiket berubah | `TicketStatusChanged` | Tiket beralih antara status | `ticket_id`, `from`, `to` | |
+| Tiket diberikan | `TicketAssigned` | Tiket diberikan kepada seseorang, ejen atau pasukan | `ticket_id`, `ticket_title`; `ticket_body`, `ticket_url` apabila ditetapkan | `ticket_to_pr` |
+| Tiket selesai | `TicketCompleted` | Tiket selesai dengan jayanya | `ticket_id` | |
+| Tiket gagal | `TicketFailed` | Satu larian ejen gagal dan tiket ditandai gagal | `ticket_id`, `error_message` | |
+| Tiket dibatalkan | `TicketCancelled` | Tiket dibatalkan dan tidak akan diteruskan | `ticket_id` | |
 
-| Acara                      | Muatan                                                                   | Tercetus apabila                                                                                                                    |
-| -------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `PullRequestPublished`     | `prId`, `workspaceId`, `repoOwner`, `repoName`                           | Ejen membuka satu PR                                                                                                                |
-| `PullRequestStatusChanged` | `status`, `workspaceId`, `prId?`, `repoFullName?`, `prNumber?`           | PR dicantum/ditutup/dibuka/dibuka semula/diluluskan                                                                                 |
-| `PrMerged`                 | `prId`, `workspaceId`, `agentId`                                         | PR dicantum — isyarat khusus cantuman yang disimpan untuk analitik/pemberitahuan                                                    |
-| `PrReviewRequested`        | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | GitHub meminta semakan daripada pengguna pelayan (pengundian pemberitahuan, `review_requested`)                                     |
-| `PrMentioned`              | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | Pengguna pelayan disebut pada satu PR (pengundian pemberitahuan, `mention`)                                                         |
-| `ExternalPrMerged`         | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `mergedByLogin?` | PR yang dipantau secara luaran (bukan ejen) dicantum, dikesan oleh pengundian pemberitahuan GitHub; memetakan kepada kategori pemberitahuan `prMerged` |
-| `ExternalPrDetected`       | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `author`, `workspaceId?` | PR bukan ejen ditemui melalui pengundian — untuk pipeline sahaja (memacu `external_pr_welcome`), tidak menimbulkan sebarang pemberitahuan |
-| `PrHeadChanged`            | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `previousHeadSha`, `headSha`, `workspaceId` | SHA kepala PR berubah — penulis membuat push                                                 |
-| `ReviewBecameStale`        | `workspaceId`, `spaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `reviewedHeadSha`, `headSha` | Semakan AI yang sudah selesai tidak lagi menerangkan PR yang disemaknya. Hanya tercetus apabila wujud semakan bagi commit yang digantikan, jadi ia kekal sebagai isyarat dan bukan ping bagi setiap push |
+### Ruang dan mesej
 
-### Pemantauan PR yang ditulis sendiri
+| Label pemilih | Jenis peristiwa | Dicetuskan apabila | Pembolehubah | Pendengar terbina dalam |
+| --- | --- | --- | --- | --- |
+| Mesej diterima | `MessageReceived` | Mesej baharu tiba dalam ruang | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| Ruang dipadamkan | `SpaceDeleted` | Ruang dipadamkan | `space_id` | `pr_merged_cleanup` |
+| Ruang diarkibkan | `SpaceArchived` | Ruang diarkibkan | `space_id` | |
+| Peruntukan ruang berubah | `SpaceProvisioningChanged` | Persediaan pokok kerja ruang bermula, selesai atau gagal | `space_id`, `status` | |
 
-Kesemua enam membawa `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle` dan `forUserId` yang pilihan.
+### Persekitaran
 
-| Acara                     | Muatan tambahan                                                                      | Tercetus apabila                                                              |
-| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `PrMergeReadinessChanged` | `ready`, `reason`                                                                    | PR yang anda tulis menjadi boleh dicantum, atau tidak lagi                    |
-| `PrReviewDecisionChanged` | `decision`, `reviewersRemaining`, `approverLogin?`                                   | Penyemak meluluskan, meminta perubahan, atau kelulusannya ditolak             |
-| `PrChecksStatusChanged`   | `failing`, `failingCheckName?`, `failingCheckUrl?`                                   | CI menjadi merah, atau pulih semula                                           |
-| `PrCommentMentioned`      | `commentId`, `authorLogin`, `bodyPreview`, `isReviewComment`, `threadId?`, `path?`, `line?` | Seseorang menyebut anda dalam ulasan PR atau ulasan semakan            |
-| `PrThreadReplied`         | `commentId`, `authorLogin`, `bodyPreview`, `threadId?`, `path?`, `line?`             | Seseorang membalas dalam benang semakan yang anda sertai                      |
-| `PrThreadResolved`        | `threadId`, `commentId?`, `path?`, `line?`                                           | Seseorang menyelesaikan benang semakan yang anda sertai                       |
+| Label pemilih | Jenis peristiwa | Dicetuskan apabila | Pembolehubah | Pendengar terbina dalam |
+| --- | --- | --- | --- | --- |
+| Status persekitaran berubah | `EnvironmentStatusChanged` | Persekitaran ruang beralih ke status baharu | `space_id`, `environment_id`, `status` | |
+| Persekitaran sedia | `EnvironmentReady` | Persekitaran ruang telah dimulakan dan boleh digunakan | `space_id`, `environment_id`; `url` apabila ia mempunyai alamat | |
+| Persekitaran dimusnahkan | `EnvironmentDestroyed` | Persekitaran ruang dirobohkan | `space_id`, `environment_id` | |
+| Proses persekitaran tamat | `EnvironmentProcessExited` | Satu proses yang dijalankan oleh persekitaran tamat | `space_id`, `environment_id`, `component_id`, `exit_code` | |
 
-### Pantauan permintaan tarik
+### Ruang kerja
 
-Diterbitkan oleh pemungut undian permintaan tarik terbuka bagi setiap permintaan tarik yang diundinya, tanpa mengira penulisnya, untuk pantauan `on:pr_*` ejen. Ketiga-tiganya membawa `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `headRef` dan `authorLogin`.
+| Label pemilih | Jenis peristiwa | Dicetuskan apabila | Pembolehubah | Pendengar terbina dalam |
+| --- | --- | --- | --- | --- |
+| Repositori ditambah | `RepoAdded` | Satu repositori dipautkan kepada ruang kerja ini | `repo_id`, `repo_local_path`, `repo_name` (nama folder semakan), `analyze_architecture` (sentiasa benar) | `index_code` |
+| Kemahiran dikemas kini | `SkillUpdated` | Satu kemahiran dipasang atau dikemas kini | `slug`, `origin`, `computed_hash`; `scan_verdict` apabila diimbas | `skill_analysis` |
+| Ambang belanjawan dilepasi | `BudgetThresholdCrossed` | Had perbelanjaan ruang kerja atau ejen dilepasi | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| Rakaman mesyuarat dihentikan | `MeetingRecordingStopped` | Rakaman mesyuarat tamat | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
 
-| Acara | Muatan tambahan | Tercetus apabila |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | Setiap semakan pada kepala permintaan tarik telah selesai |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | Permintaan tarik menerima kajian atau komen baharu |
-| `PrWatchClosed` | `merged` | Permintaan tarik digabungkan atau ditutup |
+## Permulaan lain
 
-## Acara pemesejan
+| Permulaan | Pembolehubah |
+| --- | --- |
+| Larian manual | Input yang diisytiharkan oleh pipeline, di bawah kuncinya. Input **Repositori** menetapkan `repo_id`, `repo_local_path` dan `repo_full_name`, serta `repo_owner` dan `repo_name` apabila repo mempunyai remote forge |
+| Jadual | `trigger_id`, `planned_at` (bila larian sepatutnya berjalan, ISO 8601) |
+| Webhook | `trigger_id`, `raw_body`; `payload` (badan yang dinyahkod, apabila ia objek JSON) dan `eventAction` (apabila penghantar menamakannya) |
 
-| Acara                      | Muatan                                                                                                                     | Tercetus apabila                                                                                                                                                                            |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageReceived`          | `spaceId`, `messageId`, `senderName`, `contentPreview`, `isAgentMessage`, `workspaceId?`, `mentions`, `requestedByUserId?`, `senderUserId?` | Mesej baharu tiba                                                                                                                                                           |
-| `SpaceCreated`             | `spaceId`, `workspaceId`                                                                                                   | Ruang dicipta                                                                                                                                                                               |
-| `SpaceDeleted`             | `spaceId`, `workspaceId`                                                                                                   | Ruang dipadam                                                                                                                                                                               |
-| `SpaceProvisioningChanged` | `workspaceId`, `spaceId`, `status`, `step?`                                                                                | Ruang kerja bagi ruang itu memasuki penyediaan, mencapai satu langkah (mengklon repo, checkout PR, menyediakan ejen), atau bertukar kepada sedia/gagal — jambatan sembang menceritakannya pada kad tugasnya |
+## Pembolehubah yang ada dalam setiap larian
 
-## Acara penetikan
+| Pembolehubah | Penerangan |
+| --- | --- |
+| `workspace_id` | Ruang kerja tempat pipeline berjalan |
+| `pipeline_run_id` | Larian ini |
+| `step_id` | Langkah yang membacanya |
+| `requested_by_user_id` | Ahli yang memulakan larian; tiada apabila acara, jadual atau webhook memulakannya |
 
-| Acara                  | Muatan                                                                                                                       | Tercetus apabila                          |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `TicketCreated`        | `ticketId`, `workspaceId`                                                                                                    | Tiket dicipta                             |
-| `TicketAssigned`       | `ticketId`, `ticketTitle`, `ticketBody?`, `ticketUrl?`, `assignedAgentId?`, `assigneeType`, `assignedTeamId?`, `workspaceId` | Tiket ditugaskan kepada prinsipal atau pasukan |
-| `TicketCompleted`      | `ticketId`                                                                                                                   | Kerja selesai (terminal)                  |
-| `TicketFailed`         | `ticketId`, `errorMessage`                                                                                                   | Ejen gagal (terminal)                     |
-| `TicketCancelled`      | `ticketId`                                                                                                                   | Tiket dibatalkan (terminal)               |
-| `TicketStatusChanged`  | `ticketId`, `workspaceId`, `from`, `to`                                                                                      | Sebarang perubahan status                 |
-| `TicketReassigned`     | `ticketId`, `workspaceId`, `fromAgentId?`, `toAgentId?`                                                                      | Tiket ditugaskan semula                   |
-| `TicketDetailsUpdated` | `ticketId`, `workspaceId`                                                                                                    | Tajuk, perihalan, atau keutamaan berubah  |
+Setiap langkah juga menulis hasilnya di bawah **Kunci output** sendiri, yang dibaca oleh langkah seterusnya dengan cara yang sama. Senarai **Masukkan pembolehubah** dalam editor menunjukkan apa yang boleh dibaca oleh langkah pada titik itu dalam graf.
 
-## Acara kitaran hayat tugas
+## Acara lain
 
-Strim kitaran hayat tugas yang bersatu — satu larian ejen yang dihantar, dikunci oleh id log lariannya. Setiap acara membawa `taskId`, `seq` monotonik bagi setiap tugas, `workspaceId?`, `agentId?` dan satu `phase`; baris di bawah menyenaraikan medan tambahan sahaja.
+Acara ini memberitahu orang, membangunkan ejen atau mengemas kini aplikasi, tetapi tidak boleh memulakan pipeline.
 
-| Acara                       | Muatan                        | Tercetus apabila                                                                                 |
-| --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `TaskDispatched`            | —                             | Tugas diserahkan kepada bahagian belakang untuk dilaksanakan                                     |
-| `TaskRunning`               | —                             | Tugas mula menghasilkan output                                                                   |
-| `TaskWaitingLocalDirectory` | `lockedPath`, `holderTaskId?` | Tugas diletakkan — tugas lain memiliki kunci laluan pada cakera yang diperlukannya               |
-| `TaskProgress`              | `note?`                       | Titik semak kemajuan pertengahan larian                                                          |
-| `TaskMessage`               | `messageType`, `content`      | Mesej yang distrim (text/thinking/tool_use/tool_result/error); dilaporkan di bawah fasa `progress` |
-| `TaskCompleted`             | `summary?`                    | Tugas selesai dengan jayanya                                                                     |
-| `TaskFailed`                | `errorMessage`                | Tugas tamat dengan ralat                                                                         |
-| `TaskCancelled`             | —                             | Tugas dibatalkan sebelum selesai                                                                 |
-
-Enum `TaskPhase` juga mempunyai ahli `queued`, tetapi tiada apa-apa menerbitkan acara queued — tiada kelas `TaskQueued`. Bingkai pertama yang boleh diperhatikan bagi sesuatu tugas ialah `TaskDispatched`.
-
-## Acara pipeline
-
-| Acara                  | Muatan                                        | Tercetus apabila                                                             |
-| ---------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
-| `PipelineRunCompleted` | `workspaceId`, `pipelineRunId`, `templateId`  | Larian selesai                                                              |
-| `PipelineRunCancelled` | `workspaceId`, `pipelineRunId`, `templateId`  | Larian dibatalkan (oleh pengguna atau sistem) — hentian yang disengajakan, bukan ralat |
-| `PipelineRunFailed`    | `workspaceId`, `pipelineRunId`, `templateId`, `errorMessage` | Larian gagal                                               |
-
-Hanya peralihan terminal diterbitkan. Tiada `PipelineRunStarted` dan tiada acara bagi setiap langkah: kemajuan sesuatu langkah sampai kepada klien melalui baris larian itu sendiri dan strim kitaran hayat tugas bagi mana-mana ejen yang dihantarnya, bukan melalui bas.
-
-## Acara kebolehcerapan
-
-| Acara                    | Muatan                                                                                                   | Tercetus apabila           |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `ActivityLogged`         | `id`, `actorType`, `actorId?`, `action`, `entityType`, `entityId?`, `details?`, `workspaceId?`, `runId?` | Entri jejak audit dicipta  |
-| `BudgetThresholdCrossed` | `scopeType`, `scopeId`, `spentMicros`, `budgetMicros`, `isHardStop`                                        | Perbelanjaan melebihi ambang |
-
-## Acara identiti dan keahlian
-
-| Acara                        | Muatan                          | Tercetus apabila                                                                                            |
-| ---------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `WorkspaceMemberAdded`       | `workspaceId`, `userId`, `role` | Pengguna menyertai ruang kerja (penebusan jemputan atau penambahan oleh pentadbir)                          |
-| `WorkspaceMemberRemoved`     | `workspaceId`, `userId`         | Ahli dibuang — sesi hidup pengguna itu yang berskop kepada ruang kerja mesti menyemak semula akses dengan segera |
-| `WorkspaceMemberRoleChanged` | `workspaceId`, `userId`, `role` | Peranan ahli berubah                                                                                        |
-
-Keahlian ialah keseluruhan permukaan identiti pada bas ini. Penciptaan pengguna dan pembatalan peranti berlaku, tetapi ia tidak diterbitkan sebagai acara domain — pembatalan dikuatkuasakan secara terus terhadap sesi hidup dan bukan dialihkan melalui bas.
-
-## Acara kalendar dan mesyuarat
-
-| Acara                     | Muatan                                                                                 | Tercetus apabila                                                                                             |
-| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `CalendarAuthExpired`     | `workspaceId`, `accountEmail`                                                          | Token penyegaran OAuth bagi akaun yang bersambung menjadi tidak sah secara kekal (diterbitkan sekali bagi setiap episod pemutusan sambungan) |
-| `MeetingStartingSoon`     | `workspaceId`, `eventId`, `title`, `startTime`, `meetingUrl?`                          | Acara kalendar akan bermula dalam tetingkap amaran awal yang dikonfigurasikan                                |
-| `MeetingRecordingStopped` | `workspaceId`, `meetingId`, `title`, `userNotes`, `transcript`, `summaryInstructions?` | Rakaman mesyuarat tamat dan mencetuskan pipeline `meeting_summary` terbina                                   |
-
-## Acara stesen
-
-| Acara               | Muatan                                        | Tercetus apabila                                                                                                                 |
-| ------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `RigClosedEvent`    | `workspaceId`, `rigId`, `reason`              | Sebuah stesen hilang, berserta sebab penutupannya; pelanggan bertindak hanya pada `backendFailure` — setiap sebab lain diminta atau disertai oleh `RigReaped` |
-| `RigControlChanged` | `workspaceId`, `rigId`, `controller?`         | Seorang manusia mengambil kawalan eksklusif ke atas stesen atau memulangkannya (`controller` null apabila dilepaskan — acara ini tidak merekod siapa yang melepaskannya) |
-| `RigReaped`         | `workspaceId`, `rigId`, `reason`, `agentId?`  | Sistem menuntut semula sebuah mesin: melahu, TTL, atau penyingkiran akibat tekanan memori (dilaporkan sebagai `idleTimeout`), berserta ejen pemandunya |
-
-**Pembukaan** stesen bukan satu acara. But selesai dan baris stesen bertukar kepada sedia; tiada apa-apa diterbitkan, jadi tiada `RigOpened` untuk dilanggan.
-
-## Subdomain yang langsung tiada acara
-
-Beberapa subsistem yang kelihatan dipacu acara dari luar sebenarnya tidak. Ia disenaraikan di sini kerana ketiadaannya ialah keputusan reka bentuk yang wajar diketahui sebelum anda mencari sebarang cangkuk:
-
-| Subdomain           | Bagaimana keadaan bergerak sebaliknya                                                                    |
-| ------------------- | --------------------------------------------------------------------------------------------------------- |
-| Memori              | `propose_fact` dan rakan-rakannya menulis dan kembali; dapatan semula membaca. Tiada apa-apa menerbitkan tentang sesuatu fakta atau konflik |
-| Orkestrasi          | Cadangan, kelulusannya dan larian pipeline yang dijana ialah baris dan panggilan RPC                    |
-| Dokumen pelan       | `submit_plan` menulis satu revisi; kelulusan mewujudkan satu orkestrasi. Kedua-duanya tidak diumumkan  |
-| Artifak             | `publish_artifact` / `revise_artifact` menulis revisi secara terus                                     |
-| Kelulusan           | Eskalasi dikendalikan dalam perkhidmatan aliran kerja kelulusan                                         |
-| Penyegerakan tiket  | Penyelaras vendor melanggan acara tiket di atas; webhook masuk digunakan secara terus                   |
-| Penyegaran kalendar | Satu penyegerakan upsert acara dan klien membaca semula; tiada siaran penyegaran                        |
-
-## Pelanggan
-
-Setiap pelanggan di bawah dibina dalam `runCcServer` (atau perkhidmatan yang dibinanya). Tiada pelanggan di pihak klien.
-
-| Pelanggan                           | Acara yang digunakannya                                                                              |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `WorkspaceSeeder`                   | `WorkspaceCreated`                                                                                   |
-| Penyemaian suite eval permulaan (sebaris) | `WorkspaceCreated`                                                                              |
-| Penyediaan ruang sembang (sebaris)  | `SpaceCreated`                                                                                       |
-| `PipelineTriggerDispatcher`         | Setiap `DomainEvent`; setiap pencetus yang didayakan menapis mengikut jenisnya sendiri               |
-| `SubPipelineResumeListener`         | `PipelineRunCompleted`, `PipelineRunFailed`                                                          |
-| `PipelineCostRollupListener`        | `AgentRunSettled`                                                                                    |
-| `BudgetEvaluationListener`          | `AgentRunSettled`                                                                                    |
-| `MeetingSummaryReconciler`          | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` (larian `meeting_summary` sahaja) |
-| `PipelineStepResumeListener`        | `AgentRunSettled`                                                                                    |
-| `AgentRunTaskCompleter`             | `AgentRunSettled`                                                                                    |
-| `GoalSupervisor`                    | `AgentRunSettled` — menentukan langkah seterusnya matlamat                                           |
-| `CheckerDispatchListener`           | `AgentRunSettled` — beratur penyemak sebagai panggilan bangun; melangkau segmen matlamat dan kajian  |
-| `TeamRoutingService`                | `AgentRunSettled`, `TicketAssigned`                                                                  |
-| `WakeQueueService` | `AgentRunSettled` — menghantar panggilan bangun yang menunggu larian tamat |
-| `WakeRuleService` | `AgentRunSettled` (gelung yang dijadualkan sendiri), `GoalSettled` (menamatkan jadual sesuatu matlamat), `PrWatch*`, `EnvironmentProcessExited`, `EnvironmentReady`, penamatan tiket dan larian pipeline (pantauan), `WorkspaceMemberRemoved` (menamatkan jadual orang itu) |
-| `PeerAskService` | `AgentRunSettled` — menyelesaikan soalan yang ditanya ejen antara satu sama lain dan membangunkan penanya |
-| `LimitParkService` | `AgentRunSettled` dengan `usageLimit` — menunggu penetapan semula penyedia |
-| `ImprovementReviewService` | `GoalSettled` (matlamat yang disahkan) dan `AgentRunSettled` — beratur kajian penambahbaikan dan membaca hasilnya |
-| Langkah matlamat pipeline (`goal.pursue`) | `GoalSettled`, `AgentRunSettled`, `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` — menyambung semula langkah, mengecas orkestrasi dan mengikut larian pipeline |
-| `OrchestrationRunListener`          | `PipelineRunCancelled`, `PipelineRunFailed`                                                          |
-| `MultiVendorTicketSyncCoordinator`  | `TicketCreated`, `TicketAssigned`, `TicketReassigned`, `TicketStatusChanged`, `TicketDetailsUpdated` |
-| `WorktreeGcListener`                | `TicketCompleted`, `TicketCancelled`, `SpaceDeleted`, `PrMerged`, `PullRequestStatusChanged`         |
-| `ChatBridgeService`                 | `MessageReceived`, `SpaceProvisioningChanged`                                                        |
-| `ActivityLogPersister`              | `ActivityLogged`                                                                                     |
-| `RigEventListener`                  | `RigControlChanged`, `RigReaped`, `RigClosedEvent` — menyuntik notis dalam bahasa mudah ke lorong pemanduan ejen pemandunya |
-| `StaleReviewWatcher`                | `PrHeadChanged` — menerbitkan `ReviewBecameStale` hanya apabila wujud semakan selesai bagi commit yang digantikan |
-| `GitHubPrConversationBridge`        | `AgentRunCompleted` — balasan perbualan PR keluar                                                    |
-| `NotificationFeedRecorder`          | Kedua puluh dua acara kelas pemberitahuan di bawah                                                  |
-| `RemoteEventForwarder`              | Kedua puluh dua itu serta `TicketReassigned` dan setiap `TaskLifecycleEvent`. Tiga acara keahlian itu hanya membatalkan kesahihan cache keahlian bagi setiap ruang kerjanya; ia tidak dimajukan sebagai bingkai |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved` — menggugurkan langganan ruang kerja yang dilampirkan oleh pengguna itu; soket kekal terbuka |
-
-`TicketAssigned` ialah isyarat audit dan pemberitahuan serta pencetus pipeline. Penugasan kepada ejen merekodkan pemilikan dan tidak memulakan sebarang larian — tiada penghantar tiket. Penugasan kepada pasukan (`assignedTeamId` ditetapkan) ialah pengecualiannya: `TeamRoutingService` menghantar ketua pasukan.
-
-Toast langsung datang daripada bingkai wayar di bawah.
-
-## Pemetaan pemberitahuan
-
-Di pelayan, `NotificationFeedRecorder` dan `RemoteEventForwarder` menukar acara ini menjadi bingkai wayar `notifications/*` (`notification_wire.dart`). Di klien, `RpcNotificationMapper` → `mapNotificationFrame` menukar bingkai menjadi `AppNotification`.
-
-Terdapat tepat **tujuh belas** kategori pemberitahuan. Beberapa acara memetakan kepada lebih daripada satu kaedah wayar, kerana bingkai membawa tepi itu (gagal berbanding pulih) manakala kategori membawa soalan ("apa yang sedang CI lakukan?").
-
-| Kategori               | Acara sumber              | Kaedah wayar                                                            |
-| ---------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| `newMessage`           | `MessageReceived`         | `notifications/message_received` (menyebut anda)                       |
-| `agentRunCompleted`    | `MessageReceived`         | `notifications/message_received` (`is_agent_message`, tidak menyebut anda) |
-| `agentAwaitingInput`   | `AgentAwaitingInput`      | `notifications/agent_awaiting_input`                                   |
-| `ticketAssigned`       | `TicketAssigned`          | `notifications/ticket_assigned`                                        |
-| `ticketStatusChanged`  | `TicketStatusChanged`     | `notifications/ticket_status_changed`                                  |
-| `pullRequestPublished` | `PullRequestPublished`    | `notifications/pr_published`                                           |
-| `prMerged`             | `PrMerged`                | `notifications/pr_merged`                                              |
-| `prMerged`             | `ExternalPrMerged`        | `notifications/external_pr_merged`                                     |
-| `prMentioned`          | `PrMentioned`             | `notifications/pr_mentioned`                                           |
-| `prMentioned`          | `PrCommentMentioned`      | `notifications/pr_comment_mentioned`                                   |
-| `reviewRequested`      | `PrReviewRequested`       | `notifications/pr_review_requested`                                    |
-| `reviewStale`          | `ReviewBecameStale`       | `notifications/review_stale`                                           |
-| `prMergeReadiness`     | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked`                 |
-| `prReviewDecision`     | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus`       | `PrChecksStatusChanged`   | `notifications/pr_checks_failed` / `pr_checks_recovered`               |
-| `prThreadActivity`     | `PrThreadReplied`         | `notifications/pr_thread_replied`                                      |
-| `prThreadActivity`     | `PrThreadResolved`        | `notifications/pr_thread_resolved`                                     |
-| `meetingStartsSoon`    | `MeetingStartingSoon`     | `notifications/meeting_starting_soon`                                  |
-| `calendarAuthExpired`  | `CalendarAuthExpired`     | `notifications/calendar_auth_expired`                                  |
-| `rigStatusChanged`     | `RigControlChanged`       | `notifications/rig_control_changed`                                    |
-| `rigStatusChanged`     | `RigReaped`               | `notifications/rig_reaped`                                             |
-| `rigStatusChanged`     | `RigClosedEvent`          | `notifications/rig_closed`                                             |
-
-Bingkai pengambilalihan stesen tidak dihantar kembali kepada sesiapa yang
-mengambil alihnya, pelepasan tidak ditapis (acara tidak merekod siapa yang
-melepaskannya), dan hanya penutupan `backendFailure` menghasilkan bingkai
-`rig_closed` — sebab-sebab lain sama ada diminta atau sudah diliputi oleh
-bingkai penuaian.
-
-`AgentAwaitingInput` diterbitkan oleh `AgentAwaitingInputPublisher`, yang
-memerhati daftar kelulusan dan daftar sekatan kelayakan untuk entri baharu, dan
-dimaklumkan tentang setiap soalan `ask_user` oleh `AgentQuestionService`. Satu
-penantian ialah satu acara; tiada apa-apa diterbitkan apabila penantian
-berakhir.
-
-Kelima-lima kategori PR yang ditulis sendiri membawa `forUserId`, jadi ia sampai kepada penulis dan bukan kepada semua orang dalam ruang kerja.
-
-Lima bingkai untuk kerja jangka panjang, setiap satu dialamatkan kepada orang yang berkenaan (`for_user_id`): `notifications/goal_settled` (daripada `GoalSettled`), `notifications/wake_rule_ended` (daripada `WakeRuleEnded`), `notifications/improvement_proposed`, `notifications/pipeline_run_held` (larian pipeline yang ditahan pada had kos orkestrasinya) dan `notifications/waiting_digest` (sekali sehari, apa yang menunggu seseorang). Setiap satu membawa `notification_kind`: `notify` dipetakan kepada `agentRunCompleted`, `question` dan `review` kepada `agentAwaitingInput`. Setiap bingkai pemberitahuan kini membawa `notification_kind`, dan bingkai dengan `quiet: true` (jadual yang tamat, matlamat yang tamat) pergi ke pusat pemberitahuan tanpa toast, bunyi atau push yang kuat.
-
-`RemoteEventForwarder` turut memajukan `TicketReassigned` sebagai `notifications/ticket_reassigned` dan setiap `TaskLifecycleEvent` sebagai `notifications/task_<phase>`. Kedua-duanya tidak memetakan kepada mana-mana kategori pemberitahuan — ia memacu UI langsung, bukan pusat pemberitahuan. Acara keahlian tidak dimajukan sebagai bingkai: ia membatalkan kesahihan cache pemaju itu, dan hos sesi menggugurkan langganan ruang kerja ahli yang dibuang.
+| Kawasan | Acara |
+| --- | --- |
+| Larian ejen | `AgentRunSettled` (keadaan akhir larian ditulis, sekali bagi setiap larian, dengan sebab tamat: `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` atau `serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, dan acara kitaran hayat tugas (`TaskDispatched`, `TaskRunning`, `TaskWaitingLocalDirectory`, `TaskProgress`, `TaskMessage`, `TaskCompleted`, `TaskFailed`, `TaskCancelled`) |
+| Matlamat dan jadual | `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest` |
+| Permintaan tarik | `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`; bagi PR yang anda tulis, `PrMergeReadinessChanged`, `PrReviewDecisionChanged`, `PrChecksStatusChanged`, `PrCommentMentioned`, `PrThreadReplied`, `PrThreadResolved`; bagi pantauan PR ejen, `PrWatchChecksSettled`, `PrWatchReviewActivity`, `PrWatchClosed` |
+| Pipeline | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled`, `PipelineRunHeld` (ditahan pada had kos orkestrasi), `PipelineNotificationRequested` (langkah **Hantar pemberitahuan**) |
+| Tiket | `TicketReassigned`, `TicketDetailsUpdated` |
+| Ruang dan dokumen | `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged` |
+| Ruang kerja dan ahli | `WorkspaceCreated`, `WorkspaceRestored`, `ImportedAuthorityAccepted`, `WorkspaceMemberAdded`, `WorkspaceMemberRemoved`, `WorkspaceMemberRoleChanged`, `UserProfileChanged`, `ActivityLogged` |
+| Kalendar | `CalendarAuthExpired`, `MeetingStartingSoon` |
+| Rig | `RigControlChanged` (seseorang mengambil atau melepaskan kawalan), `RigReaped` (sistem menuntut semula mesin terbiar atau tamat tempoh), `RigClosedEvent` (rig telah hilang) |
 
 ## Lihat juga
 
-- [Acara domain](/ms-MY/manual-pengguna/konsep/acara-domain/)
-- [Pencetus pipeline](/ms-MY/manual-pengguna/panduan-cara/pencetus-pipeline/)
+- [Sediakan pencetus pipeline](/ms-MY/manual-pengguna/panduan-cara/pencetus-pipeline/)
+- [Pipeline](/ms-MY/manual-pengguna/konsep/pipeline/)
+- [Langkah pipeline](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/)
 - [Pemberitahuan](/ms-MY/manual-pengguna/panduan-cara/pemberitahuan/)

@@ -4,6 +4,7 @@ import 'package:cc_domain/features/rigs/domain/ports/rig_port.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/enclosure_backend.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_action.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_action_result.dart';
+import 'package:cc_domain/features/rigs/domain/value_objects/rig_budget.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_spec.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_status.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_surface.dart';
@@ -179,6 +180,7 @@ class _FakeRigs implements RigPort {
     required String workspaceId,
     required RigSpec spec,
     required Principal openedBy,
+    required RigBudgetPolicy budget,
   }) async {
     opened.add(spec);
     throw StateError('app_use must never open a rig.');

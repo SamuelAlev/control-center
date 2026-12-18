@@ -2,11 +2,8 @@
 title: Usa la modalità piano
 description: Porta una conversazione in modalità piano, ottieni un piano tipizzato e approvalo per trasformarlo in lavoro in esecuzione.
 slug: it-IT/manuale/guide/modalita-piano
-sourceHash: 098a1780cc189fb2006674d2193e756335933f98
+sourceHash: 20f1adcc8aa45450ce55172eec6228d5c85ae68a
 ---
-
-Questa guida mostra come ottenere da un agente un piano strutturato prima che scriva
-una sola riga di codice.
 
 In modalità piano l'agente conduce la ricerca in sola lettura e il suo unico
 risultato è un **piano tipizzato**: un grafo delle dipendenze di passaggi che tu
@@ -25,26 +22,7 @@ salvata:
 - Invia `/plan`. Un `/plan` da solo si limita ad attivare la modalità; `/plan <request>`
   la attiva e invia il resto come tuo messaggio
 
-`/plan` non viaggia mai come testo — imposta la modalità memorizzata, che è
-l'autorità da cui leggono la superficie degli strumenti, la preimpostazione della
-guardia e il prompt. La modalità vale quindi per questo turno e per ogni turno
-successivo, finché non la cambi di nuovo.
-
-La modalità è memorizzata sulla conversazione, quindi lo stesso agente può trovarsi in
-modalità piano qui e in modalità agente in un'altra conversazione dello stesso spazio.
-
 ## Che cosa produce l'agente
-
-1. Conduce la ricerca in sola lettura: memoria, indice del codice, file
-2. Chiama `submit_plan` **una sola volta**, con un `goal` più dei `nodes`, ognuno
-   con una `key` stabile, un `title`, una `description` e le chiavi dei nodi da cui
-   `dependsOn` (ed è questo che permette al lavoro indipendente di procedere in
-   parallelo)
-3. Si ferma
-
-Lo strumento convalida il grafo — chiavi duplicate, dipendenze pendenti, cicli — e
-restituisce le violazioni perché l'agente le corregga, anziché accettare un piano
-rotto.
 
 Il piano compare **nella conversazione** come una riga compatta che mostra
 l'obiettivo, il suo stato e il numero di passaggi. **Plan Studio** — il grafo delle
@@ -53,40 +31,11 @@ accanto alla conversazione: premi **Apri** sulla riga, oppure aspetta e basta,
 perché un piano che arriva entro 30 secondi mentre stai guardando la conversazione
 apre da sé la sua scheda.
 
-:::note[La garanzia di sola lettura è strutturale, ma solo sull'harness integrato]
-L'harness di Control Center costruisce il registro degli strumenti dell'agente a
-partire dalla specifica di superficie della modalità piano, quindi non esiste
-proprio alcuno strumento di scrittura, modifica o comando da chiamare: la
-restrizione non è un'istruzione del prompt dalla quale il modello possa uscire con
-le parole.
+Un'esecuzione che termina senza chiamare `submit_plan` pubblica nella conversazione una riga visibile "Ended without submitting a plan (no `submit_plan` call)." e segnala l'esecuzione come una che non ha consegnato il proprio risultato. Lo stato dell'esecuzione resta _completed_, quindi leggi la riga, non il badge di stato.
 
-L'adattatore Claude Code non riceve alcun filtro del genere: la modalità gli arriva
-come una richiesta che il suo runner può rispettare o meno, e Control Center vede
-soltanto le sue chiamate `mcp__*`. Il badge di applicazione accanto al menu a
-discesa della modalità compare esattamente quando è così.
-:::
+## Rivedi il piano
 
-:::note[L'agente può farti domande di chiarimento]
-Quando la richiesta è ambigua, un agente in modalità piano può mettersi in pausa e
-farti fino a tre domande bloccanti con lo strumento `ask_user`. Visualizza un
-modulo nella conversazione — opzioni oppure testo libero — e l'esecuzione resta
-bloccata finché non rispondi. Lo strumento è di livello lettura, quindi sopravvive
-alla superficie di sola lettura della modalità piano, ed è esente dal wrapper di
-approvazione (un prompt davanti a un prompt fallirebbe chiuso senza alcun
-approvatore collegato, negando all'agente il gesto stesso di chiedere).
-
-Ha bisogno di uno spazio in cui visualizzarsi, quindi un invio one-shot senza
-conversazione non ne dispone. Anticipare ambito, repo di destinazione e criteri di
-accettazione nel primo messaggio resta comunque più rapido di un giro di andata e
-ritorno.
-:::
-
-La prosa qui non è un risultato. Un'esecuzione che termina senza chiamare
-`submit_plan` pubblica nella conversazione una riga visibile "Ended without
-submitting a plan (no `submit_plan` call)." e segnala l'esecuzione come una che non
-ha consegnato il proprio risultato. Lo stato dell'esecuzione resta deliberatamente
-_completed_ — così le macchine a stati di pipeline e ticket non vengono toccate —
-quindi leggi la riga, non il badge di stato.
+Rispondi direttamente dopo il piano mentre è in attesa di approvazione. Quella risposta viene considerata un feedback sul piano, e l'agente che lo ha scritto invia una versione rivista.
 
 ## Approva il piano
 
@@ -96,37 +45,16 @@ l'approvazione è disabilitata finché il grafo presenta un errore di convalida)
 
 Poi:
 
-1. Control Center compila il piano in un'orchestrazione e la materializza: i ticket
-   e l'esecuzione. In questo passaggio non è coinvolto alcun modello; è
-   deterministico
-2. Il piano viene eseguito dall'agente che lo ha scritto. Se coinvolgere qualcun
-   altro è una decisione che spetta a quell'agente al momento dell'esecuzione: può
-   `delegate_task` un passaggio a un collega più adatto, entro il limite di
-   profondità di delega dello spazio di lavoro
-3. L'obiettivo del piano diventa **l'obiettivo della conversazione** e il lavoro
-   viene eseguito **in quella stessa conversazione**: ogni passaggio pubblica ciò
-   che è stato chiesto all'agente e trasmette in streaming il suo turno, così lo
-   segui (e puoi fermare un turno) da dove ti trovi già
-4. La riga dell'obiettivo nel pannello laterale **Generale** della conversazione
-   (sotto Attività) riporta l'avanzamento dell'esecuzione come `settled/total` e il
-   suo pulsante di arresto; Plan Studio mostra lo stato di ogni nodo sul grafo e
-   consente di annullare anche da lì
+1. L'obiettivo del piano diventa **l'obiettivo della conversazione** e il lavoro viene eseguito **in quella stessa conversazione**: ogni passaggio pubblica ciò che è stato chiesto all'agente e trasmette in streaming il suo turno, così lo segui (e puoi fermare un turno) da dove ti trovi già
+2. La riga dell'obiettivo nel pannello laterale **Generale** della conversazione (sotto Attività) riporta l'avanzamento dell'esecuzione come `settled/total` e il suo pulsante di arresto; Plan Studio mostra lo stato di ogni nodo sul grafo e consente di annullare anche da lì
 
-## Continua a lavorare senza approvare
+Approvare riporta anche la conversazione alla modalità agente.
 
-Se preferisci restare in questa conversazione invece di approvare il piano, l'agente
-può chiamare `exit_plan_mode`. È l'unica uscita consentita: apre una richiesta di
-approvazione durevole collegata alla conversazione e restituisce `pending` — la
-conversazione resta in modalità piano e l'agente non deve agire. Una volta approvata la
-richiesta, la successiva chiamata a `exit_plan_mode` dell'agente porta la conversazione
-dalla modalità piano alla modalità agente e sblocca i suoi strumenti che mutano. Un
-rifiuto gli permette di aprire una nuova richiesta su un piano rivisto.
+## Esci dalla modalità piano senza un piano
 
-Per uscire dalla modalità piano, cambia il menu a discesa del composer (oppure Shift+Tab), o approva il piano inviato. `exit_plan_mode` apre un'approvazione durevole, che un'esecuzione di agente decide con lo strumento MCP `decide_approval`. L'overlay dei guardrail per le chiamate agli strumenti bloccate è una coda diversa, in memoria, e non trasporta le richieste di uscita dal piano.
+Riporta il menu a tendina del compositore su **Agente**, oppure premi Shift+Tab.
 
-## La modalità piano in un passaggio di pipeline
-
-Un nodo di pipeline `messaging.createSpace` legge la modalità della conversazione dall'**extra** `mode` della configurazione del nodo: `extras['mode']: 'plan'`. La chiave richiede una corrispondenza esatta: qualsiasi altra grafia, comprese `conversationMode` o `dispatchMode`, viene ignorata in silenzio e la stanza ricade sul valore predefinito del body, che è la modalità **Revisione**, non chat. Quella modalità vale per la conversazione permanente della stanza e per ogni conversazione che un passaggio dell'esecuzione apre lì, a meno che il passaggio non indichi una propria modalità con la stessa chiave `extras['mode']`. Il select **Modalità di invio** dell'editor di configurazione del nodo (`allParallel` / `manager`) serve per i nodi che inviano un team. Imposta la modalità della conversazione con `extras['mode']` su un modello che apre lo spazio, sul passaggio che apre la conversazione, oppure sulla configurazione di quel nodo tramite l'API.
+Per eseguire un passaggio di pipeline in modalità piano, imposta `extras['mode']` su `plan` sul nodo; vedi [Passaggi della pipeline](/it-IT/manuale/riferimento/passaggi-pipeline/).
 
 ## Guide correlate
 

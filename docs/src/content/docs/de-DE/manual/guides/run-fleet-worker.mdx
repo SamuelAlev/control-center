@@ -2,32 +2,20 @@
 title: Einen Fleet-Worker betreiben
 description: Baue, kopple und starte den headless Executor cc_worker, damit er sich bei einem cc_server registriert und im Flottenbereich erscheint.
 slug: de-DE/handbuch/anleitungen/fleet-worker-betreiben
-sourceHash: 1f16518b8e5edc9969f8d92e6f51ddd11eeaddc4
+sourceHash: e3869d6efd4d5c134690a3faeda5a1c733d5bd41
 ---
 
-Starte `cc_worker` auf einer freien Maschine, um deiner Flotte Ausführungskapazität
-zu geben. Es ist eine Binärdatei in reinem Dart — ohne Flutter-Engine —, die sich
-mit einem `cc_server` koppelt, die Fähigkeiten des Hosts meldet, Heartbeats
-schickt, befristet zugewiesene Jobs abholt, sie ausführt und Prozessereignisse
-zurückstreamt. Sie hält keinen dauerhaften Zustand: Ein Supervisor startet sie
-neu, und sie registriert sich wieder.
+Führe `cc_worker` auf einem freien Rechner aus, damit dein Server einen weiteren Rechner hat, dem er Jobs per Lease übergibt. Der Worker hat keinen eigenen Zustand: Lege ihn unter einen Supervisor, dann registriert er sich nach einem Neustart erneut.
 
-Zuerst brauchst du einen laufenden `cc_server` — siehe [Einen Headless-Server betreiben](/de-DE/handbuch/anleitungen/headless-server-betreiben/).
-
-Ein gekoppelter Worker registriert sich, schickt Heartbeats und wartet auf
-befristet zugewiesene Jobs. Arbeit reichst du mit `fleet.submitJob` ein. Das
-Dispatch von Agenten auf diesem Server läuft nicht über die Flotte; das Zeichen,
-dass diese Anleitung geklappt hat, ist der Worker im Flottenbereich mit einem
-frischen Heartbeat. Der Worker, der beim Start im Prozess registriert wird, hat
-eine leere Runner-Map, deshalb liefert ein Job, der auf ihm landet, `No local runner for
-job kind …`.
+:::note[Was ein Worker heute ausführt]
+Das normale Agenten-Dispatching läuft nicht über die Flotte. Ein Worker führt den `CC_JOB_COMMAND` eines geleasten `agentRun`-Jobs als Shell-Befehl in einem frischen Klon des Repositorys aus und streamt seine Ausgabe zurück; ohne diese Variable gibt er nur den Prompt aus. Jobs `pipelineStep`, `codeIndex` und `goldenRender` führen nur eine `git`-Prüfung aus, und `benchmark`- und `evalBatch`-Jobs schlagen als nicht unterstützt fehl. Ein Worker sandboxt die Jobs, die er ausführt, nicht.
+:::
 
 ## Voraussetzungen
 
-- Das [Dart SDK](https://dart.dev/get-dart). Dieses Repo pinnt sein SDK mit [fvm](https://fvm.app), deshalb stellst du den Befehlen `fvm` voran.
-- Dieses Repository, ausgecheckt auf der Worker-Maschine.
-- Ein erreichbarer `cc_server` (Loopback für die Entwicklung, LAN oder entfernt für den Betrieb).
-- `git` auf dem `PATH` — der Worker materialisiert Repos und führt `git`-Sonden aus.
+- Ein laufender `cc_server`, den du vom Worker-Rechner aus erreichst. Siehe [Einen Headless-Server betreiben](/de-DE/handbuch/anleitungen/headless-server-betreiben/).
+- Das [Dart SDK](https://dart.dev/get-dart) über [fvm](https://fvm.app) und dieses Repository auf dem Worker-Rechner.
+- `git` im `PATH`.
 
 ## Schritt 1: Die Binärdatei bauen
 
@@ -36,140 +24,51 @@ cd apps/cc_worker
 fvm dart build cli
 ```
 
-Das erzeugt ein eigenständiges Bundle unter `./build/cli/<os_arch>/bundle/bin/cc_worker`.
+Die ausführbare Datei landet unter `./build/cli/<os_arch>/bundle/bin/cc_worker`. Baue sie aus demselben Release wie den Server: Ein Worker mit einem anderen Fleet-Protokoll wird als **Inkompatibel** registriert und beendet sich mit `Incompatible fleet protocol: worker
+speaks v… server speaks v…`.
 
 ## Schritt 2: Die Zugangsdaten des Workers ausstellen
 
-Ein `cc_server` nimmt nur einen Worker an, der eine ID eines gekoppelten Geräts
-und einen vorab geteilten Schlüssel vorlegt — das gilt auch für einen
-Loopback-Server. Stelle
-sie auf der **Server**-Maschine aus (`pair` kann laufen, während der Server
-läuft; das neue Gerät wird ohne Neustart übernommen):
+Auf dem Server-Rechner (der Server kann weiterlaufen):
 
 ```bash
 cc_server pair --data-dir <dir> --device my-worker --label "Build box"
 ```
 
-Ausgegeben werden `Device id` und `Pairing key` — das sind die Werte für
-`--device-id` und `--psk` / `--psk-file` / `CC_WORKER_PSK`.
+Speichere den ausgegebenen Kopplungsschlüssel in einer Datei auf dem Worker-Rechner, die nur der Benutzer des Workers lesen kann.
 
 ## Schritt 3: Den Worker starten
-
-Gegen einen gekoppelten Server:
 
 ```bash
 ./build/cli/<os_arch>/bundle/bin/cc_worker \
   --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
 ```
 
-Gegen einen Loopback-Server (trotzdem gekoppelt — `cc_server` führt den
-PSK-Handshake immer aus):
-
-```bash
-fvm dart run cc_worker --server ws://localhost:9030 \
-  --device-id my-worker --psk-file /path/to/worker.psk
-```
-
 | Flag                 | Beschreibung                                                                                          | Vorgabe     |
-| -------------------- | ----------------------------------------------------------------------------------------------------- | ----------- |
+| -------------------- | ------------------------------------------------------------------------------------------------ | ----------- |
 | `--server <url>`     | URL von cc_server (`ws://`/`wss://`; `http(s)` und ein fehlender Pfad `/rpc` werden angepasst). **Pflicht.** | —           |
 | `--name <name>`      | Name des Workers, wie du ihn als Betreiber siehst.                                                    | Hostname    |
 | `--device-id <id>`   | Stabile ID des gekoppelten Geräts, zugleich die Worker-ID.                                            | `cc-worker` |
 | `--psk-file <path>`  | Datei, deren erste nicht leere Zeile der Kopplungsschlüssel ist. Bevorzugt gegenüber `--psk`.         | —           |
 | `--psk <key>`        | Kopplungsschlüssel auf der Kommandozeile. Sichtbar in `ps` und in der Shell-Historie — die Binärdatei warnt. | —           |
 | `--max-jobs <n>`     | Harte Obergrenze der Jobs, die dieser Prozess gleichzeitig ausführt (positive Ganzzahl).              | `4`         |
+| `--help`, `-h`       | Gibt die Verwendung aus.    | —           |
 
-Der Schlüssel wird in dieser Reihenfolge aufgelöst: `--psk-file` → `CC_WORKER_PSK`
-→ `--psk`. Lässt du jede Quelle weg, überspringt der Worker seinen
-Auth-Handshake; ein echter `cc_server` lehnt die Sitzung dann ab
-(`auth_denied`), statt einen nicht authentifizierten Worker anzunehmen.
-Unbekannte Flags sind ein Verwendungsfehler (`exit 64`) — anders als
-`cc_server` nutzt diese Binärdatei `package:args` und ignoriert Tippfehler nicht.
+Der Schlüssel wird aus `--psk-file` gelesen, dann aus `CC_WORKER_PSK`, dann aus `--psk`. Ohne einen Schlüssel verweigert der Server die Sitzung. Unbekannte Flags sind ein Nutzungsfehler (Exit-Code `64`). `CC_WORKER_CACHE` überschreibt, wo Repositorys geklont werden (Standard: `cc_worker_cache` im temporären Verzeichnis des Systems).
 
-`CC_WORKER_CACHE` überschreibt das Cache-Verzeichnis der Worktree-Materialisierung
-(Vorgabe: ein Verzeichnis `cc_worker_cache` unter dem temporären Verzeichnis des
-Systems).
+Der Worker läuft, bis `SIGINT`/`SIGTERM` kommt. Lege ihn unter systemd oder launchd, damit er nach einem Absturz oder Neustart wieder hochkommt.
 
-Der Worker registriert sich mit `fleet.registerWorker`, schickt danach alle 20s
-einen Heartbeat und fragt alle 2s nach Leases. Er läuft bis `SIGINT`/`SIGTERM`;
-lege ihn unter systemd oder launchd, damit er nach einem Absturz oder Neustart
-neu startet und sich erneut registriert.
+## Schritt 4: Das Flotten-Panel prüfen
 
-:::caution[Es gibt kein Kompatibilitätsfenster für das Protokoll]
-Ein Worker, dessen Fleet-Protokollversion von der des Servers abweicht, wird als
-**Inkompatibel** registriert und bekommt nie eine Lease angeboten, und `cc_worker`
-selbst bricht ab mit
-`Incompatible fleet protocol: worker speaks v… server speaks v… Upgrade cc_worker
-to match the server release`. Baue den Worker aus demselben Release wie den Server.
-:::
+Öffne **Observability**, wechsle auf den Tab **Live** und scrolle zu **Worker**. Dein Worker erscheint mit seiner Plattform, seinen Kernen und einem aktuellen Heartbeat. **Jobs** listet die Jobs, die auf der Flotte platziert sind.
 
-## Schritt 4: Im Flottenbereich prüfen
+Über die Kachel eines Workers kannst du ihn **Entleeren** (laufende Jobs zu Ende führen, keine neuen annehmen), **Fortsetzen**, seine Zugangsdaten **Widerrufen** oder ihn **Entfernen**.
 
-Öffne **Observability** in der Desktop- oder Web-App, wechsle auf den Tab
-**Live** und scrolle nach unten. **Worker** listet jeden registrierten Worker
-mit Plattform, Kernen, Fähigkeitsschlüsseln und letztem Heartbeat; **Jobs**
-listet die Jobs, die darüber verteilt sind.
-
-Erscheint dein Worker dort mit einem aktuellen Heartbeat, haben Kopplung und
-Registrierung funktioniert.
-
-Von der Kachel eines Workers kannst du ihn **Entleeren** (laufende Jobs zu Ende
-führen, keine neuen Leases annehmen), einen Worker, der geleert wird,
-**Fortsetzen**, seine Zugangsdaten **Widerrufen** oder die Zeile **Entfernen**.
-
-Die Zeilen von Workern und Jobs liegen in der `global.db` des Servers — der
-Worker selbst schreibt außer dem Materialisierungs-Cache nichts auf die Platte.
-
-## Was der Worker meldet
-
-Bei der Registrierung erkennt der Worker seine Fähigkeiten von selbst, und der
-Scheduler gleicht die Jobs damit ab. Von Hand stellst du das nicht ein:
-
-- **Betriebssystem und Architektur** (`macos`/`linux`/`windows`, `arm64`/`x64`) — genaue Sonden, mit Rückfall auf `uname -m` / `PROCESSOR_ARCHITECTURE`
-- **Kerne und RAM** — genaue Kernzahl; der RAM fällt auf `0`, wenn er sich nicht sondieren lässt
-- **`flutter`** — gesetzt, wenn ein Flutter-SDK erreichbar ist (bloßes `flutter`, dann `fvm flutter`); Golden-Render-Jobs brauchen es
-- **`sandbox`** — `native-macos` unter macOS, `native-linux` unter Linux. Das ist ein Platzierungshinweis, kein Versprechen: Der Worker meldet das Backend, das seine Plattform _hat_, hüllt die Jobs, die er ausführt, aber nicht darin. Anders als `cc_server` startet `cc_worker` einen per Lease zugewiesenen Job direkt
-- **`always-on` und `parallel`** — ein dedizierter `cc_worker` meldet immer beide, deshalb ist er für Eval-Batches und andere parallele Wegwerfkapazität geeignet
-
-Die Erkennung ist ein Best-Effort: Was sich nicht sondieren lässt, fällt auf
-einen sicheren Vorgabewert zurück, statt den Start scheitern zu lassen.
-
-## Was der Worker ausführen würde
-
-Das Lease-Protokoll trägt sechs Job-Arten:
-
-| Art            | Was es ist                                          |
-| -------------- | --------------------------------------------------- |
-| `agentRun`     | Ein einzelner Agentenlauf (Dispatch)                |
-| `pipelineStep` | Ausführung eines Pipeline-Schritts                  |
-| `codeIndex`    | Aufbau eines Code-Index für ein Repo                |
-| `goldenRender` | Ein visuelles Golden-Rendering der Oberfläche (braucht `flutter`) |
-| `benchmark`    | Ein Performance-Benchmark                          |
-| `evalBatch`    | Ein Eval-Batch (bevorzugt Kapazität mit `parallel`) |
-
-Die Ausführung ist eine echte Implementierung, die Subprozesse streamt, und
-keine voll eingebaute Agentenlaufzeit. Trägt eine Lease `repoRemote`, führt der
-Worker `git clone --depth 1` in ein Cache-Verzeichnis aus, das nach Remote und
-SHA geschlüsselt ist, danach `git fetch` und `git checkout`. Bei `agentRun`
-führt er den Befehl aus `CC_JOB_COMMAND` in der Umgebung der Lease im
-Arbeitsverzeichnis aus und streamt stdout und stderr als Ereignisse zurück;
-fehlt `CC_JOB_COMMAND`, spiegelt er den Prompt zurück, damit der Transport
-trotzdem Ende zu Ende durchlaufen wird. Die anderen Arten führen kleine echte
-Befehle aus (`git rev-parse HEAD`, `git --version`), als ehrliche Sonden. Auf
-den Job begrenzte Zugangsdaten in der Lease-Umgebung werden in jeden
-Subprozess injiziert und nie in ein Log geschrieben.
-
-Ereignisse werden gesammelt und alle 250ms oder alle 32 Ereignisse abgeschickt;
-jeder Job endet mit einem Done-Ereignis und einem Abschlussbericht. Das Modell
-sind Heartbeats plus Leases mit kurzer TTL: Verliert ein Worker den Kontakt,
-läuft seine Lease ab, und der Server nimmt den Job zur Wiederholung zurück. Auf
-dem Worker liegt kein dauerhafter Zustand, und zwischen den Workern gibt es
-weder Konsens noch Work-Stealing.
+Der Worker meldet sein Betriebssystem, seine Architektur, seine Kerne, seinen Speicher, ob ein Flutter SDK erreichbar ist und welches Sandbox-Backend seine Plattform hat. Der Server platziert Jobs anhand dessen; du konfigurierst das nicht. Verliert ein Worker den Kontakt, läuft sein Lease ab und der Job wird anderswo erneut versucht.
 
 ## Verwandte Anleitungen
 
 - [Einen Headless-Server betreiben](/de-DE/handbuch/anleitungen/headless-server-betreiben/)
-- [Mit einem Remote-Server verbinden](/de-DE/handbuch/anleitungen/remote-server-verbinden/)
 - [Ein Gerät koppeln](/de-DE/handbuch/anleitungen/geraet-koppeln/)
 
 ## Verwandte Konzepte

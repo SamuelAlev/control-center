@@ -2,24 +2,28 @@
 title: Sandlådebackends
 description: Sandlådebackendarna, var de tillämpas och varje värdeobjekt som sandlådans körtid använder.
 slug: sv-SE/handbok/referens/sandladebackends
-sourceHash: d444360f4c728b29953c3b0ef715281f950b77ee
+sourceHash: d05acb8cb0acce63980d68d0af4559d76f9cefaf
 ---
 
-:::caution[Om en körning är sandlådad beror på värden]
-`cc_server` avgör en gång vid start hur agenter körs på den här värden, och beslutet gäller tills den startas om:
+Varför varje lager finns förklaras i [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/). Den här sidan listar vad varje backend gör och hur servern väljer.
 
-- **Sandlådad** (`native`): sonderingen hittade en backend och `--sandbox` är inte `off`. Båda dispatchskarvarna lindas in: Claude Code-CLI:n via sandlådeporten, och ACP plus den inbyggda harnessens `bash`-verktyg via sandlådehanteraren.
-- **Av** (`off`): serverägaren startade den med `--sandbox off`. Varje medlems agent körs obegränsat på den här maskinen, vem som än startade den.
-- **Otillgänglig** (`unavailable`): sandlådan är på men sonderingen hittade ingen backend (**alltid Windows**, och Linux eller WSL2 utan `bwrap` och `socat`). En körning startar bara när personen som ansvarar för den är serverns [ägare](/sv-SE/handbok/koncept/auktorisering/#serverägaren): personen som bad om den, eller för automatisering personen den är bunden till. Andras körningar nekas innan en autentiseringsuppgift utfärdas, ett lease tas eller en process startar. Utan registrerad ägare startar ingens körning.
+## Lägen
+
+`cc_server` avgör en gång vid start hur agenter körs på den här värden, och beslutet gäller tills den startas om.
+
+| Läge | När | Agentkörningar | Startrad |
+| --- | --- | --- | --- |
+| `native` | Sonden hittade en backend och `--sandbox` är inte `off` | Varje körning omsluts: Claude Code CLI och den inbyggda agentens `bash` och verktygsprocesser | `agent sandbox ON` plus backendnoten |
+| `off` | Serverägaren startade den med `--sandbox off` | Varje medlems körningar startar obegränsade på den här värden | `agent sandbox DISABLED by --sandbox off` |
+| `unavailable` | Sandlådan är på men sonden hittade ingen backend (**Windows alltid**, och Linux eller WSL2 utan `bwrap` och `socat`) | Bara körningar vars ansvariga person är serverns [ägare](/sv-SE/handbok/koncept/auktorisering/#serverägaren) startar, obegränsade; andras nekas innan en autentiseringsuppgift utfärdas eller en process startar. Utan registrerad ägare startar ingens körning | `no OS-native agent sandbox on this host` plus installationstipset |
+
+Exponeringsraden som skrivs vid start bär samma beslut som `sandbox=native`, `sandbox=off` eller `sandbox=unavailable`. `GET /healthz` bär inget sandboxfält.
 
 En nekad körning misslyckas med koden `sandbox_unavailable`. Appen visar den som **Agenter behöver en sandlåda på den här servern**: "Den här servern har ingen sandlåda, så bara dess ägare kan köra agenter här. Ägaren kan installera sandlådan eller stänga av sandlådan för alla."
 
-En körning som startar utan sandlåda (under `off`, eller ägarens egen körning under `unavailable`) körs direkt på värden. ACP och harnessens `bash`-verktyg startar fortfarande med sanerad miljö; Claude Code går via `NoSandboxAdapter` och ärver värdmiljön. De återstående gränserna är körningens egen worktree (copy-on-write där `rift` finns; `git worktree` på Windows), en kodvärdstoken som bara kan läsa, förmedlad per start och återkallad vid nedrivning, pushar som måste passera pushregeln i agentkörningsgatewayen, kommandopolicyen per läge, de enhetliga [åtgärdsräckena](/sv-SE/handbok/koncept/racken/) (fail-closed), miljösaneringen på ACP- och harnessens `bash`-vägar, och den verktygsyta som läget tillåter.
+`--sandbox` / `CC_SERVER_SANDBOX` accepterar `on` (standard) eller `off`.
 
-Harnessens filverktyg i processen (read, write, edit, apply patch, search, find, search_files) ligger utanför sandlådan på varje värd: de körs i serverprocessen, så bara `bash` lindas in.
-
-Värden är aldrig en reservväg för en sandlådad server. Om servern sandlådar agenter men inte har någon sandlåda att ge en körning, nekas dess verktygsprocesser och `bash`-kommandon i stället för att startas på värden. Samma hållning avgör de små processerna runt en körning: ACP-engångshjälpare (konversationstitlar, `/btw`, `/handoff`, `/goal`) och en pull requests golden-tester i Review Studio körs i sandlådan när servern sandlådar agenter, obegränsat under `off`, och under `unavailable` bara för en begäran som serverägaren svarar för; annars hoppas de över.
-:::
+Värden är aldrig en reserv för en sandlådad server: om den inte har någon sandlåda att ge en körning nekas dess verktygsprocesser och `bash`-kommandon. Den inbyggda agentens filverktyg i processen (read, write, edit, apply patch, search, find, search_files) ligger utanför sandlådan på alla värdar.
 
 ## Backendöversikt
 
@@ -27,79 +31,46 @@ Värden är aldrig en reservväg för en sandlådad server. Om servern sandlåda
 | ----------- | --------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Avskild VM  | `microvm` | macOS, Linux, Windows (microVM-hypervisor)    | Sondstyrd på microVM-körtiden; gäller interaktiva terminaler — skalet körs inuti en [station](/sv-SE/handbok/koncept/stationer/), inte på värden |
 | Inbyggd     | `native`  | macOS (Seatbelt), Linux och WSL2 (bubblewrap) | Sonderas vid start; Linux vägrar en körning som kräver skrivnekanden för filnamnsglober, vilket bubblewrap inte kan framtvinga |
-| Ingen       | `none`    | Alla                                          | Standard för parsern och terminalens standard; agentdispatchen använder den under `--sandbox off`, och för ägarens egna körningar när ingen backend finns |
+| Ingen       | `none`    | Alla                                          | Terminalens standard; agentdispatchen använder den under `--sandbox off`, och för ägarens egna körningar när ingen backend finns |
 
-`SandboxBackend.fromName` returnerar `none` för ett nullvärde eller ett okänt sparat värde.
-
-**`microvm` är den enda backenden med en kärngräns** — arbetslasten körs
-verkligen inte på värden. Den är aldrig en tyst reservväg i någon riktning: att
-uttryckligen begära den på en värd som inte kan starta en VM misslyckas högt
-(”jag bad om en VM och fick min laptop” är den enda försämring avskiljningen
-inte har råd med), och bara en *ospecificerad standard* trappas ner till
-`native`, med en loggrada som säger det. Sessionens faktiska backend rapporteras
-tillbaka till klienten och märks upp, så en terminal kan aldrig påstå sig vara
-avskild medan den körs på värden. Livscykel, avbilder och utgående trafik för
-själva VM:en täcks av [stationsreferensen](/sv-SE/handbok/referens/stationer/).
-
-**Windows har ingen inbyggd sandlåda.** `NativeSandboxAdapter.probe` returnerar `available: false` på varje värd som inte är macOS eller Linux/WSL2. Därmed är en Windows-server `unavailable`: bara serverägarens agentkörningar startar, obegränsat, och alla andras nekas. För att låta varje medlem köra agenter där startar ägaren servern med `--sandbox off`, vilket kör alla obegränsat. Backenden `microvm` är separat: den är sondstyrd på microVM-körtiden och gäller interaktiva terminaler och stationer, inte inlindning av `bash` på värden.
+**`microvm` är den enda backenden med en kärngräns** — arbetslasten körs verkligen inte på värden. Om man uttryckligen begär den på en värd som inte kan starta en VM misslyckas det; bara en ospecificerad standard trappas ner till `native`, med en loggrad som säger det. Sessionens faktiska backend märks upp, så en terminal påstår aldrig att den är avskild medan den körs på värden. Livscykel, avbilder och utgående trafik för själva VM:en täcks av [stationsreferensen](/sv-SE/handbok/referens/stationer/).
 
 ## Sonderingens resultat
 
-Det är sonderingen som avgör om tvånget tillämpas. Den körs en gång, vid serverns start.
+Sonden körs en gång, vid serverstart.
 
 | Värd                                    | `available` | Not / ledtråd                                                              |
-| --------------------------------------- | ----------- | -------------------------------------------------------------------------- |
+| -------------------------------------- | ----------- | ------------------------------------------------------------------------- |
 | macOS                                   | `true`      | `sandbox-exec` (Seatbelt) — namnrymdsisolering, ingen kärngräns            |
 | Linux eller WSL2 med `bwrap` och `socat` | `true`      | bubblewrap — namnrymdsisolering, ingen kärngräns                          |
 | Linux eller WSL2 som saknar något av verktygen | `false` | `requiresInstall: true`, med en installationsledtråd som namnger de saknade paketen |
 | Annan plattform                          | `false`     | Inbyggd sandlåda erbjuds inte på den här plattformen                       |
 
-Servern loggar resultatet på en enda startrad: `agent sandbox ON` plus noten; `no OS-native agent sandbox on this host` plus ledtråden, som lägger till att bara körningar som serverägaren svarar för startar; eller `agent sandbox DISABLED by --sandbox off`. Exponeringsraden som skrivs ut vid start bär samma beslut som `sandbox=native`, `sandbox=off` eller `sandbox=unavailable`. `GET /healthz` innehåller inget sandlådefält.
-
-`--sandbox` / `CC_SERVER_SANDBOX` accepterar `on` (standard) eller `off`. `on` lindar in varje körning när värden erbjuder en backend och släpper bara igenom ägarens körningar när den inte gör det. `off` kör varje medlems agenter obegränsat på den här värden; det är ägarens val för alla, inte en inställning per körning.
-
 ## Inbyggd backend
 
 ### macOS: Seatbelt
 
-Använder Apples sandlådemekanism Seatbelt (samma system som macOS App Sandbox använder).
+Den genererade profilen är **tillåtande som standard** (`(allow default)`) och skär ut nekanden, eftersom en helt neka-som-standard-profil gör ett interaktivt skal obrukbart. En agent kan fortfarande läsa det mesta av värden; dina registrerade utcheckningar skyddas av uttryckliga skriv- och namnändringsnekanden, inte av osynlighet.
 
-Den genererade profilen är **tillåtande som standard** (`(allow default)`) och skär ut nekanden, eftersom en helt neka-som-standard-profil gör ett interaktivt skal obrukbart — det finns för många dyld-, XPC- och Mach-anrop att räkna upp. Den praktiska konsekvensen är att en agent fortfarande kan läsa det mesta av värden; dina registrerade utcheckningar skyddas av uttryckliga skriv- och namnändringsnekanden, inte av osynlighet.
-
-- **Filsystemsläsningar**: nekade för de hemliga sökvägarna (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/Library/Keychains` och resten av läsmängden som nekas)
-- **Filsystemsskrivningar**: återställs till neka, därefter uttryckliga tillåtanden för undersökvägar, med de obligatoriska neka-sökvägarna (skalets rc-filer, `.git/hooks`, Claude-konfiguration, skyddade utcheckningar) blockerade även inuti en skrivbar rot. `file-write-unlink` nekas på varje nekad sökväg och dess förfäder, så en namnändring kan inte kringgå ett skrivnekande
-- **Process**: `process-exec`-nekanden för de alltid farliga binärerna, plus ett block mot att köra något från en skrivbar katalog. Kända verktygsinstallationer under ditt hem (corepack, npx- och `pnpm dlx`-cacher, nodeversionshanterare, Playwright-webbläsare, rustup och cargo, Go, fvm och pub-cachen, pyenv, uv och pipx, rbenv, sdkman, mise, asdf och `~/.local/bin`) öppnas åter under blocket. De delade temporära katalogerna blockeras också. Varje session får i stället en privat `TMPDIR` under `/private/tmp`, där program den bygger (en `go test`-binär, en cargo-byggnad) kan köras. `process-exec`-nekandena för de alltid farliga binärerna tillämpas efter dessa tillåtelser
-- **Nätverk**: begränsat till proxyportarna i processen plus DNS — loopback är inte generellt tillåtet och TCP-lyssning nekas. Unix-socketar tillåts bara inom sessionens privata `TMPDIR`, vilket täcker verktyg som tsx och Chrome som håller en IPC-socket där; din SSH-agent och andra socketar förblir onåbara. Proxyservrarna framtvingar sessionens domän-allowlist (se [Utgående nätverkstrafik](#utgående-nätverkstrafik))
-- **Konfiguration**: profiler genereras per start utifrån `SandboxSpec`
-- **Serverns egna kommandon**: inget direkt underordnat i en mapp som servern kör program från (varje `PATH`-post och de vanliga verktygsmapparna per användare, som `~/.local/bin`, med versionshanterarnas länkar som `~/fvm/default` upplösta) kan skapas, ersättas, tas bort eller döpas om, inte heller det installerade paket som ett länkat kommando pekar in i. Se [Serverns kommandomappar](#serverns-kommandomappar)
+- **Filsystemsläsningar**: nekade för de hemliga sökvägarna (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/Library/Keychains` och resten av läsmängden som nekas), serverns datakatalog och `.env`
+- **Filsystemsskrivningar**: återställs till neka, därefter uttryckliga tillåtelser, med de obligatoriska nekade sökvägarna (skalets rc-filer, `.git/hooks`, Claude-konfigurationen, skyddade utcheckningar och git:s globala konfiguration) blockerade även inuti en skrivbar rot. Namnändringar och borttagningar nekas på varje nekad sökväg och dess förfäder, så en namnändring kan inte kringgå ett skrivnekande
+- **Process**: de alltid farliga binärerna kan inte köras, och inget under `$HOME` eller i de delade temporära katalogerna körs, utom kända verktygsinstallationsträd (corepack, npx- och `pnpm dlx`-cacher, nodeversionshanterare, Playwright-webbläsare, rustup och cargo, Go, fvm och pub-cachen, pyenv, uv och pipx, rbenv, sdkman, mise, asdf och `~/.local/bin`), körningens egna git-worktrees, mappar som godkänts under **Inställningar → Server → Sandlåda** och sessionens privata `TMPDIR` under `/private/tmp`, där program som den bygger kan köras
+- **Nätverk**: begränsat till sessionens proxyportar, serverns egna agentändpunkt och DNS; TCP-lyssning nekas. Unix-socketar tillåts bara inom sessionens privata `TMPDIR`, så din SSH-agent och andra socketar förblir onåbara
+- **Serverns egna kommandon**: se [Serverns kommandomappar](#serverns-kommandomappar)
 - **Startfiler**: varje hemsökväg som profilen nekar läsning nekas också skrivning, och startfilerna för serveranvändarens skal och sessioner (`.zshenv`, `.zlogin`, `.bash_login`, fish-konfigurationen, systemd-användarenheter, autostartposter och liknande) är skrivnekade i varje läge
 
-Krav:
-
-- `sandbox-exec` (`/usr/bin/sandbox-exec`), en del av varje macOS-installation — inga ytterligare verktyg krävs
+Kräver `/usr/bin/sandbox-exec`, som ingår i varje macOS-installation.
 
 ### Linux: bubblewrap
 
-Använder bubblewrap (`bwrap`) för att skapa monterings- och PID-namnrymder.
-
-- **Filsystem**: skapar en monteringsnamnrymd där bara de inbundna sökvägarna syns
-- **Nätverk**: körs i en osharead nätverksnamnrymd; trafiken når värdens proxyservrar via `socat`-bryggor över Unix-socketar
+- **Filsystem**: en monteringsnamnrymd där bara de inbundna sökvägarna syns; serverns datakatalog är en dold tom katalog
+- **Nätverk**: en ej delad nätverksnamnrymd; trafiken når värdens proxyservrar via `socat`-bryggor över Unix-socketar
 - **Process**: PID-namnrymdsisolering
 - **Serverns egna kommandon och startfiler**: samma skydd som på macOS, uttryckt som bubblewrap-bindningar. De är ännu inte verifierade på Linux, och en saknad kommandomapp där kan fortfarande skapas
 
-Krav:
+Kräver att `bubblewrap` och `socat` är installerade (`sudo apt-get install bubblewrap socat` på Debian/Ubuntu) samt stöd för kärnans namnrymder.
 
-- `bubblewrap` och `socat` installerade (`sudo apt-get install bubblewrap socat` på Debian/Ubuntu)
-- Stöd för namnrymder i kärnan (standard på modern Linux)
-
-Bubblewrap kan skugga en befintlig sökväg men kan inte förbjuda en *ny* `.env`-,
-`*.key`- eller `*.pem`-fil inuti en skrivbar bind-montering. Standardpolicyn för
-dispatch kräver dessa filnamnsglobnekanden, så inbyggd agentdispatch **faller
-för närvarande stängt på Linux/WSL2 även när sonderingen hittar bubblewrap**.
-Den kör inte med en tyst svagare policy. En backend med filnamnsregler vid
-skapandet krävs för att återställa inbyggd dispatch på Linux. Att stänga av
-sandlådan är en uttrycklig opt-out utan begränsningar, inte en likvärdig
-kringgång.
+Bubblewrap kan skugga en befintlig sökväg men kan inte förbjuda en *ny* `.env`-, `*.key`- eller `*.pem`-fil inuti en skrivbar bind-montering. Standardpolicyn för dispatch kräver dessa filnamnsglobnekanden, så inbyggd agentdispatch **faller för närvarande stängt på Linux/WSL2 även när sonderingen hittar bubblewrap**. Den kör inte med en tyst svagare policy.
 
 I praktiken kör en Linux- eller WSL2-server agenter idag på ett av två sätt. Startad med `--sandbox off` kör den varje medlems agenter obegränsat. Utan bubblewrap eller `socat` installerat är den `unavailable` och kör bara serverägarens agenter, obegränsat. Med båda verktygen installerade och sandlådan på, nekas varje körning, även ägarens.
 
@@ -119,7 +90,7 @@ Tillämpas och testat på macOS. På Linux är samma regler bubblewrap-bindninga
 
 ## Backenden utan isolering
 
-Ingen sandlåda. Processen körs direkt på värden med värdens filsystem, nätverk och processåtkomst. ACP och harnessens `bash`-verktyg får fortfarande sanerad miljö och kommandopolicyen; Claude Code via `NoSandboxAdapter` ärver värdmiljön. Agentdispatchen använder den för varje körning under `--sandbox off`, och på en värd utan tillgänglig backend bara för serverägarens egna körningar; andras körningar nekas där. För en terminal är det värdskalet, som bara serverägaren får öppna.
+Ingen sandlåda. Processen körs direkt på värden med värdens filsystem, nätverk och processåtkomst. Den inbyggda agentens `bash` får fortfarande sanerad miljö och kommandopolicyn; Claude Code ärver serverns miljö. Agentdispatchen använder den för varje körning under `--sandbox off`, och på en värd utan tillgänglig backend bara för serverägarens egna körningar. För en terminal är det värdskalet, som bara serverägaren får öppna.
 
 ## Serverdriven terminal
 
@@ -128,7 +99,7 @@ Den serverdrivna terminalen öppnar värdskalet bara för serverns [ägare](/sv-
 Så väljs backenden för en session:
 
 | Begärt | Serverägare | Alla andra |
-| ------ | ----------- | ---------- |
+| --- | --- | --- |
 | Inget | Serverns standardbackend | Standarden, med `none` ersatt av `native` |
 | `none` (värdskalet) | Värdskal | Nekas: värdskalet körs på servern utan sandlåda |
 | `native` | Inbyggd sandlåda, ägarprofil | Inbyggd sandlåda, agentprofil |
@@ -136,29 +107,27 @@ Så väljs backenden för en session:
 | Ett okänt namn | Nekas | Nekas |
 
 - **Ägarprofil.** `$HOME` och sessionens arbetskatalog är skrivbara, nätverket är öppet, och `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh` och `~/Library/Keychains` är läsnekade.
-- **Agentprofil** (`memberTerminalSandboxConfig`). Samma policy som en agent i den arbetsytan körs under: skrivningar stannar i arbetskatalogen, en privat körkatalog, `/tmp` och de delar av `$HOME` som en agent får skriva i; hemligheter är läsnekade; nätverket är agentens utgående allowlist; program körs bara från arbetskatalogen och installerade verktygskedjor.
+- **Agentprofil.** Samma policy som en agent i den arbetsytan körs under: skrivningar stannar i arbetskatalogen, en privat körkatalog, `/tmp` och de delar av `$HOME` som en agent får skriva i; hemligheter är läsnekade; nätverket är agentens utgående allowlist; program körs bara från arbetskatalogen och installerade verktygskedjor.
 - En terminal öppnas bara inom arbetsytans egna mappar. En arbetskatalog utanför dem nekas, aldrig bytt mot en annan.
 - Bara den som öppnade en terminal kan läsa, skriva till, ändra storlek på eller stänga den. För alla andra ser dess id ut som okänt.
-- `microvm` begärt uttryckligen på en värd utan stationstjänst misslyckas i stället för att falla tillbaka. En `microvm`-standard på en sådan värd trappas ner till `native` och säger det i loggen.
 
-Den skrivskyddade forge-tokenen och pushgatewayen gäller inte terminaler: de hör till dispatch. Om inlindningen inte stöds misslyckas sessionen i stället för att visa en sandlådemärkning på en session med värdskal.
+Den skrivskyddade forge-token och push-gatewayen gäller inte för terminaler.
 
 ## Utgående nätverkstrafik
 
-När en sandlåda startas framtvingas utgående nätverksåtkomst av proxyservrar i processen, inte av brandväggsregler i kärnan. En körning som inte är sandlådad (varje körning under `--sandbox off`, eller ägarens körning på en värd utan backend) får inget av detta: en process den startar når nätverket precis som serveranvändaren skulle göra.
+När en sandlåda startas framtvingas utgående nätverksåtkomst av proxyservrar i `cc_server`, inte av brandväggsregler i kärnan. En körning som inte är sandlådad får inget av detta: en process den startar når nätverket precis som serveranvändaren skulle göra.
 
-- Sandlådans körtid kör en HTTP/HTTPS-proxy och en SOCKS5-proxy på `127.0.0.1` inuti `cc_server`-processen, **ett par per begränsad session** (`http_proxy.dart`, `socks_proxy.dart`). Samtidiga körningar delar inte ett par.
-- Sandlådade processer får proxyvariabler i miljön (`HTTP_PROXY`/`HTTPS_PROXY` → HTTP-proxyn, `ALL_PROXY` → SOCKS-proxyn; `GIT_SSH_COMMAND` dirigerar git-over-SSH genom SOCKS-proxyn). På Linux är nätverksnamnrymden osharead, så proxyservrarna är enda vägen ut; på macOS delar sandlådan värdens loopback och talar med dem direkt.
+- Varje sandlådad session får sin egen HTTP/HTTPS- och SOCKS5-proxypar på `127.0.0.1`, och dess processer får `HTTP_PROXY`, `HTTPS_PROXY` och `ALL_PROXY`; git över SSH går via SOCKS-proxyn. På Linux är proxyservrarna den enda vägen ut; på macOS tillåter profilen inget annat.
 - Varje anslutnings målvärd matchas mot sessionens domän-allowlist; allt annat nekas. Två jokerteckenformer, var och en med exakt en `*`: ett inledande `*.example.com` matchar vilken underdomän som helst (inklusive `a.b.example.com`) men inte toppdomänen själv; ett jokertecken i mitten, `bedrock.*.amazonaws.com`, matchar exakt en etikett (`bedrock.us-east-1.amazonaws.com`, inte `bedrock.evil.attacker.amazonaws.com`).
-- Allowlisten löses per session utifrån den kurerade baslinjen (`kBaselineAllowedDomains`: LLM-leverantörer, Git-hostning, paketregister), plus GitHub-domänerna (`kGithubDomains`), plus `SandboxSpec.egressAllowlist`. Dispatchvägen skickar aldrig med extra poster i `egressAllowlist`, så i praktiken får varje körning baslinjen plus GitHub.
-- En fast nekalista (`kBaselineDeniedDomains`: molnmetadatanslutningar, telemetrimottagare) har företräde framför alla tillåtanden.
-- `networkEnabled: false` startar fortfarande sessionsproxyservrarna, men allowlisten är tom så varje utgående anslutning nekas. Dispatch sätter värdet när körningen startar utifrån regeln **Använd nätverket**: neka stänger av nätverket, tillåt och fråga först lämnar det på.
+- Allowlisten är en kurerad baslinje (LLM-leverantörer, git-hosting, paketregister) plus GitHubs domäner. Den går inte att konfigurera.
+- En fast nekalista (molnmetadataslutpunkter, telemetrimottagare) har företräde framför alla tillåtanden.
+- Med nätverket avstängt startar proxyservrarna fortfarande men tillåter inget. Dispatchen stänger av det när regeln **Använd nätverket** löses till **Neka** vid körningens start; **Tillåt** och **Fråga först** låter det vara på.
 
 ## SandboxSpec
 
 Specifikationen som skickas till `SandboxPort.launch`:
 
-| Fält              | Typ                                         | Beskrivning                                                                                                                                 |
+| Fält                  | Typ       | Beskrivning                                                                 |
 | ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `sessionId`       | `String`                                    | Stabil sessionsidentifierare (vanligtvis ytans id)                                                                                          |
 | `workspaceId`     | `String`                                    | Id för den ägande arbetsytan                                                                                                                |
@@ -171,6 +140,10 @@ Specifikationen som skickas till `SandboxPort.launch`:
 | `protectedPaths`  | `List<String>` (standard `[]`)              | Värdsökvägar som aldrig får vara skrivbara inuti sandlådan, i något läge                                                                     |
 | `runnerStateDirs` | `List<String>` (standard `[]`)              | Värdkataloger där köraren håller sitt eget tillstånd, skrivbara i varje läge (en Control Center-hanterad `CLAUDE_CONFIG_DIR` är den nuvarande) |
 | `execGrantRoots`  | `List<String>` (standard `[]`)              | Operatörsgodkända katalogträd som öppnar exec-blocket för skrivbara kataloger igen på macOS. Linux ignorerar dem — bwrap har inget `$HOME`-exec-block att öppna igen |
+| `toolDirs`        | `List<String>` (standard `[]`)               | Kataloger med verktyg som servern skriver för körningen (dess git-signerare och miljökommando-shims): körbara, aldrig skrivbara             |
+| `loopbackPorts`   | `List<int>` (standard `[]`)                  | Värdens loopback-portar som sandlådan når oavsett nätverksinställning: serverns egna agentändpunkt och push-gatewayen                     |
+| `environmentScope` | `String?`                                  | `<workspaceId>/<spaceId>` när ytan har en miljödefinition, så att körningens proxy släpper igenom den miljöns värdnamn             |
+| `superviseProcessGroup` | `bool` (standard `false`)              | Kör varje `exec` i sin egen processgrupp, så att stopp stoppar allt den startat                                                       |
 
 `protectedPaths` innehåller de ursprungliga registrerade repo-utcheckningarna, lösta per dispatch utifrån arbetsytans repos. Agenter arbetar uteslutande i copy-on-write-worktrees per samtal, så originalen får aldrig vara skrivbara inifrån sandlådan — på macOS skulle Seatbelts generella skrivtillåtelse för `$HOME` annars lämna dem skrivbara via `bash`. De ansluter till skrivförbudsuppsättningen för hemligheter i varje läge, även `chat`.
 
@@ -178,8 +151,8 @@ Varje läsmekad och skrivnekad sökväg skrivs ut i både sin bokstavliga och si
 
 ## SandboxBindMount
 
-| Fält        | Typ                      | Beskrivning                                                                                              |
-| ----------- | ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| Fält                  | Typ       | Beskrivning                                                                 |
+| ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
 | `hostPath`  | `String`                 | Absolut sökväg på värden                                                                                 |
 | `guestPath` | `String`                 | Sökväg inuti sandlådan (med den inbyggda sandlådan är den lika med `hostPath`; behålls för adapter-symmetri) |
 | `readOnly`  | `bool` (standard `false`) | Montera skrivskyddat när sant                                                                           |
@@ -188,7 +161,7 @@ Varje läsmekad och skrivnekad sökväg skrivs ut i både sin bokstavliga och si
 
 Returneras av `SandboxPort.launch`:
 
-| Fält        | Typ                    | Beskrivning                                                              |
+| Fält                  | Typ       | Beskrivning                                                                 |
 | ----------- | ---------------------- | ------------------------------------------------------------------------ |
 | `sessionId` | `String`               | Sessionsidentifierare                                                    |
 | `backend`   | `SandboxBackend`       | Vilken backend som körs                                                  |
@@ -199,7 +172,7 @@ Returneras av `SandboxPort.launch`:
 ### SandboxState
 
 | Tillstånd   | Beskrivning                                  |
-| ----------- | -------------------------------------------- |
+| ----------- | ------------------------------------------- |
 | `created`   | Specifikationen är skapad men VM:en har inte startat än |
 | `warm`      | Kör och är redo att köra kommandon           |
 | `active`    | Kör för närvarande ett kommando              |
@@ -210,7 +183,7 @@ Returneras av `SandboxPort.launch`:
 ## Sandlådehändelser
 
 | Händelsetyp | Beskrivning                                                 |
-| ----------- | ----------------------------------------------------------- |
+| ----------- | ------------------------------------------------------------ |
 | `stdout`    | Standardutdata från sandlådan                               |
 | `stderr`    | Standardfel från sandlådan                                  |
 | `exit`      | Sandlådeprocessen avslutades (bär `exitCode`)               |
@@ -222,10 +195,13 @@ Returneras av `SandboxPort.launch`:
 ## SandboxViolation
 
 | Fält                  | Typ       | Beskrivning                                                                 |
-| --------------------- | --------- | --------------------------------------------------------------------------- |
+| --------------------- | --------- | -------------------------------------------------------------------------- |
 | `action`              | `String`  | Verbet som nekades (t.ex. `file-read*`, `network-outbound`)                 |
 | `target`              | `String`  | Sökväg eller värd som var mål för den nekade åtgärden                       |
 | `raw`                 | `String?` | Rå loggrada, användbar vid felsökning                                       |
+| `pid`                 | `int?`    | Processen som nekades, när den är känd                                        |
+
+Överträdelser visas i körningens transkript. macOS läser dem från systemloggen; Linux känner igen "Operation not permitted" och "Permission denied" i ett kommandos felutdata.
 
 ## Se även
 

@@ -2,7 +2,7 @@
 title: Percakapan PR
 description: Bagaimana komentar PR GitHub menjadi giliran agen tanpa webhook, apa yang mengotorisasi penulisnya, dan siapa yang diatribusikan pada tiap sisi percakapan.
 slug: id-ID/panduan-pengguna/konsep/percakapan-pr
-sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
+sourceHash: 64047750ec5d5a0076726e78095aff5a457bd6a3
 ---
 
 Pull request sudah menjadi tempat percakapan tentang kode berlangsung.
@@ -15,57 +15,22 @@ pagar pengaman yang sama seperti apa pun yang diketik di aplikasi. Komentar dan
 label digerbangi dengan cara yang sama: pada anggota yang menulis atau
 menambahkannya. Jawaban bot kembali di GitHub, di jalur tempat pertanyaan diajukan.
 
-Tiga keputusan membentuk fitur ini, dan masing-masing adalah keputusan yang
-sama yang dibuat jembatan chat untuk chat, dinyatakan kembali untuk forge:
-**ke arah mana koneksinya berjalan**, **apa yang mengotorisasi komentar yang
-datang dari luar**, dan **siapa yang diatribusikan pada tiap sisinya**.
-
 ## Polling adalah transportnya
 
-Satu-satunya kanal push GitHub untuk sebuah app adalah webhook, dan webhook
-memerlukan URL masuk — satu hal yang sengaja tidak pernah diwajibkan oleh
-permukaan ini. Jadi penemuannya berupa penyapuan: satu pencarian ber-alias per
-instalasi app meminta GitHub mencari PR yang menyebut `@usectrl`
-dan PR terbuka yang membawa label tinjauan; PR yang sudah punya space tinjauan
-akan dibaca utas komentarnya; dan semuanya dibandingkan berdasarkan id komentar
-terhadap apa yang terlihat pada penyapuan sebelumnya. App milik sendiri menyapu
-setiap menit atas paling banyak 25 PR. Lewat Connect, panggilan menggunakan kuota
-GitHub milik masing-masing anggota, sehingga penyapuan berjalan setiap dua menit
-atas paling banyak 10 PR, dan ruang kerja yang kuota GitHub-nya di bawah 15%
-dilewati hingga pulih. Connect sendiri tidak pernah melihat konten PR.
+Kanal push satu-satunya GitHub untuk sebuah app adalah webhook, dan webhook memerlukan URL masuk, satu hal yang tidak pernah diwajibkan oleh permukaan ini. Jadi server melakukan polling: ia mencari di GitHub PR yang menyebut `@usectrl` dan PR terbuka yang membawa label tinjauan, membaca utas komentar PR yang sudah memiliki space tinjauan, lalu membandingkan id komentar dengan yang terlihat pada penyapuan terakhir. Sebuah app milik sendiri menyapu setiap menit atas paling banyak 25 PR. Melalui Connect, panggilan menggunakan kuota GitHub milik anggota, sehingga penyapuan berjalan setiap dua menit atas paling banyak 10 PR, dan ruang kerja yang kuota GitHub-nya di bawah 15% dilewati hingga pulih.
 
-Konsekuensi desainnya layak disebutkan:
+Konsekuensinya:
 
-- **Latensi adalah interval penyapuan, bukan peristiwa.** Pengakuan 👀 tiba
-  dalam satu penyapuan. Tidak ada hal mendesak yang bergantung padanya.
-- **Tepat sekali, per komentar.** Id komentar unik di seluruh GitHub; setiap id
-  dicatat begitu diklasifikasikan sebagai memenuhi syarat, sebelum apa pun
-  menindaklanjutinya. Crash dapat menghilangkan penanganan sebuah komentar,
-  tetapi tidak akan pernah memicunya dua kali.
-- **Waktu offline dikejar, bukan diputar ulang.** Himpunan yang sudah terlihat
-  dipersistenkan, sehingga mulai ulang akan mengantarkan apa yang tiba saat
-  server mati. Satu-satunya pengecualian adalah penyapuan pertama yang pernah
-  terjadi: tanpa memori untuk dibandingkan, semua yang tertunda dicatat secara
-  senyap — operator yang melabeli dua puluh PR sebelum server ini ada tidak
-  boleh mendapati dua puluh tinjauan berjalan saat kembali.
+- **Latensi adalah interval penyapuan, bukan peristiwa.** Pengakuan 👀 tiba dalam satu penyapuan.
+
 - **Label adalah himpunan, bukan peristiwa.** Pencarian melaporkan _keberadaan_
   label, jadi PR yang dilabeli memicu sekali saja, selamanya. Menambahkan
   kembali label setelah menghapusnya tidak terlihat oleh penyapuan; sebutan
   adalah jalur untuk menjalankan ulang.
 
-Pencarian berjalan sekali per akun instalasi pada klien milik pemilik itu
-sendiri, karena token hanya melihat repo instalasinya sendiri — satu kredensial
-tingkat server akan diam-diam melewatkan setiap PR di bawah instalasi app yang lain.
-
 ## Keanggotaan yang mengotorisasi, bukan komentarnya
 
-Komentar PR datang hanya membawa login penulis — identitas eksternal yang belum
-terautentikasi sampai terbukti. Server menyelesaikan ID akun GitHub numerik dan
-tidak dapat berubah milik penulis (tidak pernah login, yang bisa diganti nama dan
-dipakai ulang) terhadap proses masuk GitHub anggota ruang kerja, yang dibangun
-ulang berdasarkan TTL karena orang-orang masuk dan diundang saat server berjalan.
-Untuk label `ai-review`, orang yang diselesaikan adalah siapa pun yang menambahkannya
-paling baru.
+Komentar PR datang dengan membawa penulis, sebuah identitas eksternal yang belum terautentikasi sampai terbukti. Server menyelesaikan ID akun GitHub numerik milik penulis yang tidak dapat berubah (bukan login, yang dapat diganti nama dan dipakai ulang) terhadap proses masuk GitHub anggota ruang kerja. Untuk label `ai-review`, orang yang diselesaikan adalah siapa pun yang menambahkannya paling baru.
 
 Tiga pemeriksaan, berurutan, dan kegagalan di salah satunya diam saja — tidak ada yang diposting:
 
@@ -74,76 +39,34 @@ Tiga pemeriksaan, berurutan, dan kegagalan di salah satunya diam saja — tidak 
 - **Peran tulis.** `viewer` dan `guest` tidak dapat memulai pekerjaan
 - **Akses push.** Balasan memakai token untuk satu repositori itu saja, dibatasi pada akses anggota tersebut ke repositori itu. Jika server tidak dapat mencetak token, ia tidak melanjutkan
 
-Setiap pemeriksaan berjalan sebelum pengakuan apa pun, sehingga orang asing tidak
-mendapat reaksi maupun balasan. Komentar tidak pernah diatribusikan kepada orang yang
-tidak mengirimnya, dan kata-kata orang asing tidak pernah masuk ke ruang kerja yang
-tidak dapat mereka lihat.
+Setiap pemeriksaan berjalan sebelum pengakuan apa pun, sehingga orang asing tidak mendapat reaksi dan tidak mendapat balasan.
 
 ### Klaim
 
-Langkah terakhir sebelum pekerjaan apa pun adalah reaksi 👀, ditambahkan dengan proses
-masuk GitHub penulis sendiri. GitHub menjawab `201` untuk reaksi baru dan `200` untuk
-reaksi yang sudah ada, sehingga reaksi itu berfungsi sebagai kunci: ketika orang yang
-sama masuk di dua server yang sama-sama menautkan repositori, hanya yang pertama bereaksi
-yang mengerjakan. Komentar yang dapat dilihat beberapa ruang kerja di satu server
-ditawarkan ke masing-masing, dan klaim yang sama yang memutuskannya.
+Langkah terakhir sebelum pekerjaan apa pun adalah reaksi 👀 dari bot, dengan token yang dibatasi oleh penulisnya. GitHub menjawab `201` untuk reaksi baru dan `200` untuk reaksi yang sudah ada, sehingga reaksi itu berfungsi sebagai kunci: ketika dua server pada GitHub App yang sama sama-sama menautkan repositori, hanya yang pertama bereaksi yang mengerjakan pekerjaannya.
 
 ## Dua identitas, dengan sengaja
 
 Tiap sisi percakapan membawa identitas yang berbeda, dan perbedaan itulah
 fiturnya:
 
-- **Di GitHub, balasan adalah otomatisasi atas nama Anda.** Setiap balasan memakai
-  token untuk repositori tersebut saja, dibatasi pada akses anggota yang bertanya,
-  dan ditulis oleh akun `[bot]` milik app itu. Satu pengecualian: di app bersama
-  Control Center Connect, bot hanya memposting di utas tinjauan ketika operator
-  Connect telah mendaftarkan instalasi tersebut; jika tidak, balasan di dalam utas
-  tinjauan ditulis oleh akun milik anggota yang bertanya.
-  Bagaimanapun caranya, setiap balasan dimulai dengan
-  `**Control Center** (for @login):`, yang menyatakan siapa yang bertanya dan sekaligus
-  berfungsi sebagai penjaga loop. @-mention dalam kata-kata agen dibuat tidak aktif,
-  sehingga balasan tidak pernah memberi notifikasi kepada pengguna atau tim.
-- **Di space, pertanyaannya milik Anda.** Pesan diatribusikan kepada anggota yang
-  menjadi hasil penyelesaian penulisnya, dan run agen dieksekusi atas nama mereka:
-  commit-nya milik mereka, dan dial otonomi serta pagar pengaman
-  tindakan milik space berlaku persis seperti pada pesan yang diketik di aplikasi.
-  Penulisan ke forge dari run memakai token satu-repositori yang dibatasi oleh anggota
-  tersebut, bukan proses masuk mereka yang diserahkan utuh.
-
-Menerbitkan temuan tinjauan kembali ke GitHub tetap merupakan keputusan seseorang,
-yang dibuat di Control Center. Sebutan dapat _memulai_ sebuah tinjauan; hanya manusia
-yang menerbitkannya.
+- **Di GitHub, balasan adalah otomatisasi atas nama Anda.** Setiap balasan ditulis oleh akun `[bot]` milik app, dengan token untuk repositori itu saja, dibatasi pada akses anggota yang bertanya. Balasan pada linimasa percakapan dimulai dengan `**Control Center** (for @login):`, yang menyatakan siapa yang bertanya; balasan di dalam utas tinjauan berada di bawah pertanyaan dan tidak memiliki awalan. @-mention dalam kata-kata agen dibuat tidak aktif, sehingga balasan tidak pernah memberi notifikasi kepada pengguna atau tim.
+- **Di space, pertanyaannya milik Anda.** Pesan diatribusikan kepada anggota yang diselesaikan penulisnya, dan run agen dieksekusi atas nama mereka: commit-nya milik mereka, dan dial otonomi serta pagar pengaman tindakan milik space berlaku persis seperti pada pesan yang diketik di aplikasi.
 
 ## Penjaga loop
 
-Semua yang ditulis oleh akun bot dibuang sebelum gerbang mana pun berjalan — milik
-kita secara khusus, dan setiap akhiran `[bot]`, sehingga bot peninjau milik app lain
-juga tidak dapat membangunkan bot kita — dan begitu pula setiap komentar yang diawali
-prefiks `**Control Center** (for @`, karena balasan utas tinjauan lewat Connect dapat ditulis oleh akun
-seseorang. Tanpa ini, jawaban bot sendiri akan datang sebagai komentar baru dan
-memicunya berulang tanpa henti.
+Segala yang ditulis oleh akun bot dibuang sebelum gerbang apa pun berjalan: milik kita, dan setiap akun `[bot]` lain, sehingga bot peninjau milik app lain pun tidak dapat membangunkan bot kita. Begitu pula setiap komentar yang diawali prefiks `**Control Center** (for @` atau membawa penanda tersembunyi dari temuan yang dipublikasikan. Tanpa ini, jawaban akan datang sebagai komentar baru dan memicu ulang jembatan itu tanpa henti.
 
 Hanya `@usectrl` yang memulai pekerjaan. Login milik App sendiri (`<slug>[bot]`) dan slug telanjangnya tidak menyapa apa pun: GitHub tidak menyediakan autocomplete untuk akun app, dan slug telanjang bisa milik pengguna manusia.
 
 ## Apa yang sengaja tidak ditawarkan
 
-- **Tanpa publikasi otomatis.** Temuan mendarat di space tinjauan; menerbitkan ke
-  GitHub adalah tindakan manusia yang terpisah
-- **Tanpa identitas kabur.** Penulis diselesaikan ke tepat satu anggota atau diabaikan
-  — tidak ada atribusi berdasarkan dugaan terbaik
-- **Tanpa persetujuan dari percakapan.** Balasan dapat berkomentar, tetapi
-  tinjauan `APPROVE` ditolak sebelum dikirim. Hanya tinjauan AI yang dipublikasikan
-  dan menyatakan Ship yang menyetujui
-- **Tanpa webhook GitHub App.** Permukaan ini tidak pernah mendaftarkannya, jadi tidak
-  ada URL masuk yang perlu diekspos untuk komentar PR. Webhook produk lain (pipeline,
-  sinkronisasi tiket) merupakan penyiapan terpisah yang opsional.
-
+- **Tanpa persetujuan dari percakapan.** Balasan dapat berkomentar, tetapi tinjauan `APPROVE` ditolak sebelum dikirim. Hanya tinjauan AI yang dipublikasikan dan menyatakan Ship yang menyetujui
 ## Lihat juga
 
 - [Bicara ke Control Center dari PR GitHub](/id-ID/panduan-pengguna/panduan-praktis/percakapan-pr-github/):
   panduan praktis untuk semua ini
-- [Jembatan chat](/id-ID/panduan-pengguna/konsep/jembatan-chat/): tiga keputusan
-  yang sama, dibuat untuk chat
+- [Jembatan chat](/id-ID/panduan-pengguna/konsep/jembatan-chat/): model yang sama, dibuat untuk chat
 - [Buat GitHub App](/id-ID/panduan-pengguna/panduan-praktis/github-app/): dari
   mana identitas bot app milik sendiri berasal
 - [Multiplayer — identitas, keanggotaan dan kehadiran](/id-ID/panduan-pengguna/konsep/multiplayer/):

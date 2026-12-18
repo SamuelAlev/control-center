@@ -2,7 +2,7 @@
 title: Sambungkan hos kod
 description: Sambungkan GitHub, GitLab atau Bitbucket supaya permukaan PR, pendaftaran repositori dan larian ejen berfungsi — satu ruang kerja boleh menggunakan ketiga-tiganya.
 slug: ms-MY/manual-pengguna/panduan-cara/sambungkan-hos-kod
-sourceHash: 6860edfcac8086c2cb6e3ab3052b3304f4ff3f29
+sourceHash: 60cabde8c75eea0202ab339b6ab209b8717aadf5
 ---
 
 Control Center berfungsi dengan tiga hos kod, yang dipanggil **forge** sepanjang apl: **GitHub**, **GitLab** dan **Bitbucket Cloud**. Tiada satu pun daripadanya menjadi lalai. Sambungkan satu dan semuanya berfungsi; sambungkan beberapa dan satu ruang kerja boleh memegang repositori daripada kesemuanya sekali gus.
@@ -15,40 +15,27 @@ Forge ialah sifat bagi setiap **repo**, dibaca daripada remote `origin`-nya apab
 2. Cari kad **Hos kod**. Setiap forge yang disokong disenaraikan, sama ada disambungkan atau tidak.
 3. Pada **GitHub**, tekan **Log masuk ke GitHub**. Pada **GitLab** atau **Bitbucket**, tekan **Tambah token** dan tampal satu.
 
-**GitHub hanya menggunakan log masuk.** Log masuk berjalan melalui GitHub App pelayan itu sendiri atau melalui Control Center Connect, bergantung pada persediaan pemilik pelayan, atau melalui apl yang dipilih pentadbir ruang kerja untuk ruang kerja ini dalam **Tetapan → Ruang kerja → Integrasi** (lihat [Sediakan integrasi GitHub](/ms-MY/manual-pengguna/panduan-cara/integrasi-github/)); tiada token GitHub untuk ditampal. GitLab dan Bitbucket masih menerima token peribadi.
+GitHub hanya untuk log masuk; lihat [Sediakan integrasi GitHub](/ms-MY/manual-pengguna/panduan-cara/integrasi-github/). Setiap kelayakan ialah milik anda, disimpan pada pelayan, dan digunakan dari setiap peranti yang anda log masuk daripadanya. Token GitLab atau Bitbucket berfungsi dalam setiap ruang kerja pada pelayan; log masuk GitHub anda juga berfungsi, melainkan ruang kerja mempunyai apl log masuk sendiri, dan ketika itu kad itu menamakannya.
 
-Sama ada cara, kelayakan itu **milik anda dan berada pada pelayan**, dikunci mengikut id pengguna anda: tiada token disimpan pada mesin yang anda taipkannya, setiap peranti yang anda daftar masuk menggunakannya yang sama, dan tiada ahli lain boleh membacanya. Ia berkuat kuasa pada **permintaan seterusnya** — tiada apa yang perlu dimulakan semula, dan memutuskan sambungan menghentikannya dihantar serta-merta.
-
-Kad itu memberitahu tempat akaun anda digunakan. Token GitLab atau Bitbucket ialah milik anda dalam **setiap ruang kerja pada pelayan**, jadi anda menampalnya sekali sahaja. Log masuk GitHub anda juga begitu, melainkan sesebuah ruang kerja mempunyai apl log masuk sendiri: ruang kerja itu mengekalkan log masuk GitHub sendiri, dan kad itu menamakannya.
-
-Setiap baris menunjukkan keadaan kelayakan **anda**. Hanya kelayakan anda sendiri yang menjawab untuk anda; tiada yang lain menggantikannya:
-
-| Baris memaparkan                                              | Maksud                                                                                                                                                                                         |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Log masuk sebagai octocat`                                   | Kelayakan anda sendiri sedang digunakan                                                              |
-| `Tidak disambungkan`                                          | Anda tiada kelayakan untuk forge ini                                                                                                                                                           |
-| `Log masuk GitHub anda sebagai octocat telah tamat. Log masuk semula.` | Log masuk anda tamat tempoh atau dibatalkan pada forge                                                                                                                                |
-| `Dijeda: perkhidmatan log masuk ruang kerja ini telah berubah` | Ruang kerja ini telah beralih ke perkhidmatan log masuk yang berbeza. Log masuk anda dikekalkan dan berfungsi semula jika ia beralih kembali, jadi tiada butang log masuk                      |
-| `GitHub tidak dapat dihubungi sekarang. Mencuba semula.`   | Gangguan sementara. Control Center terus mencuba semula; tiada apa yang perlu dilakukan                                                                                                        |
-| Ayat yang menerangkan mengapa log masuk tidak tersedia        | Contohnya `Log masuk dengan GitHub belum disediakan untuk ruang kerja ini.` atau `Perkhidmatan log masuk ruang kerja ini telah menukar identitinya. Pentadbir perlu mengesahkannya.` Pentadbir mendapat butang ke tetapan yang membetulkannya |
+Baris yang berbunyi `Paused: this workspace's sign-in service changed` menyimpan log masuk anda untuk apabila ruang kerja kembali, jadi ia tidak menawarkan butang log masuk. Apabila log masuk tidak tersedia langsung, baris itu menyatakan sebabnya, dan pentadbir mendapat butang ke tetapan yang membetulkannya.
 
 ### Token yang dikehendaki oleh setiap forge
 
 | Forge         | Token                                                     | Di mana menciptanya                                        |
-| ------------- | --------------------------------------------------------- | ---------------------------------------------------------- |
+| ------------- | --------------------------------------------------------- | --------------------------------------------------------- |
 | **GitLab**    | Token akses peribadi dengan `api`                        | gitlab.com → User settings → Access tokens                 |
 | **Bitbucket** | Token API Atlassian, serta e-mel akaun anda              | id.atlassian.com → Security → API tokens                   |
 
 Bitbucket mengesahkan dengan **e-mel akaun anda sebagai nama pengguna** dan token API sebagai kata laluan, jadi dialog Bitbucket meminta kedua-duanya. Token akses ruang kerja, projek atau repositori Bitbucket ialah **token akses** yang tidak dimiliki oleh mana-mana individu, jadi dialog ini menolaknya: ia ialah [token automasi](#tambah-token-automasi) dan bukannya. Perkara yang sama berlaku untuk token akses projek atau kumpulan GitLab: GitLab ditanya siapa token itu sebelum ia disimpan, dan token bot ditolak di sini.
 
-Token tidak pernah terikat kepada satu ruang kerja sahaja: anda memegang satu bagi setiap forge, dan setiap ruang kerja pada pelayan menggunakannya. **Putuskan** mengeluarkannya untuk semua ruang kerja tersebut.
+Untuk memutar token, tekan **Kemas kini token** dan tampal yang baharu, kemudian batalkan yang lama pada pembekal kod. **Putuskan** membuangnya daripada setiap ruang kerja.
 
 ### Kerja latar belakang
 
-Kerja tanpa manusia di belakangnya (larian ejen, pipeline, pengundian PR) juga memerlukan kelayakan, dan setiap forge menjawabnya secara berbeza:
+Kerja tanpa individu di belakangnya (tinjauan pull request, ulasan semakan AI, larian berjadual dan larian berasaskan webhook) memerlukan kelayakan tersendiri:
 
-- **GitHub** — satu token bagi satu repositori pada satu masa, dicetak daripada GitHub App pelayan atau melalui Connect dan dihadkan kepada apa yang boleh dilakukan oleh ahli yang bertanggungjawab di sana. Ia tidak pernah log masuk seseorang yang diserahkan sepenuhnya, dan tiada pemboleh ubah persekitaran atau token yang ditampal yang menggantikannya. Lihat [Sediakan integrasi GitHub](/ms-MY/manual-pengguna/panduan-cara/integrasi-github/#siapa-yang-diwakili-kelayakan-anda)
-- **GitLab** dan **Bitbucket** — hanya **token automasi** repo: token akses bot yang ditambah oleh pentadbir ruang kerja untuk repo itu, atau untuk setiap repo pada forge tersebut dalam ruang kerja. Token milik repo itu sendiri mengatasi token ruang kerja. Pengundian PR, komen semakan AI, serta push dan permintaan gabungan yang tiada sesiapa minta semuanya menggunakannya, jadi pada forge ia kelihatan sebagai bot itu, bukan sebagai ahli. Tiada token peribadi ahli yang menggantikannya, dan tiada token peringkat pelayan atau pemboleh ubah persekitaran. Tanpa token itu, kerja latar belakang pada repo dijeda dan notis akses repo akan memaklumkannya.
+- **GitHub** menggunakan GitHub App pelayan atau ruang kerja, atau Control Center Connect. Lihat [Kepada siapa kelayakan anda mewakili](/ms-MY/manual-pengguna/panduan-cara/integrasi-github/#siapa-yang-diwakili-kelayakan-anda).
+- **GitLab** dan **Bitbucket** hanya menggunakan **token automasi** repo. Tanpanya, kerja latar belakang pada repo itu dijeda dan notis akses repo memaklumkannya. Token peribadi anda tidak pernah menggantikannya.
 
 Kerja yang diminta oleh ahli (komen, semakan, atau permintaan gabungan ejen yang dibuka untuknya) masih menggunakan token ahli itu sendiri.
 
@@ -59,7 +46,7 @@ Hanya pentadbir ruang kerja boleh melihat atau menukar token automasi. Setiap sa
 - **Untuk satu repo:** buka **Tetapan → Ruang kerja → Repositori**. Kad **Token automasi** menyenaraikan setiap repo GitLab dan Bitbucket dengan bot yang bertindak di situ, **Menggunakan token ruang kerja**, atau **Tiada token. Automasi dijeda di sini.** Tekan **Tambah token** pada baris repo itu.
 - **Untuk setiap repo pada sesuatu forge:** buka **Tetapan → Ruang kerja → Integrasi**, cari kad **Token automasi** dan tekan **Tambah token** pada baris GitLab atau Bitbucket. Repo yang token itu tidak dapat baca dinamakan selepas anda menyimpan dan kekal dijeda.
 
-Apabila kerja latar belakang sudah dijeda, pentadbir juga mendapat **Tambah token** terus pada notis akses repo. **Kemas kini token** menggantikan token; butang tong sampah mengeluarkannya, dan mana-mana repo yang tinggal tanpa token akan dijeda. Jika forge kemudian menolak token yang disimpan (dibatalkan atau tamat tempoh), barisnya memaklumkannya dan repo yang dilindunginya dijeda sehingga anda menggantikannya.
+Token repo sendiri diutamakan berbanding token ruang kerja. Apabila kerja latar belakang sudah dijeda, pentadbir juga mendapat **Tambah token** terus pada notis akses repo. **Kemas kini token** menggantikan token; butang tong sampah mengeluarkannya, dan mana-mana repo yang tinggal tanpa token akan dijeda. Jika forge kemudian menolak token yang disimpan (dibatalkan atau tamat tempoh), barisnya memaklumkannya dan repo yang dilindunginya dijeda sehingga anda menggantikannya.
 
 | Forge         | Token automasi                                                                                           | Di mana menciptanya                                            |
 | ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
@@ -67,21 +54,6 @@ Apabila kerja latar belakang sudah dijeda, pentadbir juga mendapat **Tambah toke
 | **Bitbucket** | **Token akses repositori**, **projek** atau **ruang kerja** dengan bacaan repositori, serta tulis pull request untuk komen dan pull request (tulis repositori untuk push) | Repositori, projek atau ruang kerja → Settings → Access tokens |
 
 GitLab menunjukkan kerja itu sebagai pengguna bot token tersebut; Bitbucket menunjukkannya di bawah nama token akses.
-
-### Bitbucket: token akses atau token API
-
-Bitbucket mempunyai dua jenis token, dan Control Center mengasingkannya:
-
-- **Token API** (id.atlassian.com) tergolong dalam akaun Atlassian anda dan digunakan bersama e-mel anda. Ia ialah kelayakan **anda** dan diletakkan di bawah **Hos kod** dalam **Tetapan → Anda → Profil**.
-- **Token akses** (dicipta dalam tetapan repositori, projek atau ruang kerja) tergolong dalam repositori, projek atau ruang kerja itu, bukan kepada seseorang. Ia ialah **token automasi** dan diletakkan di bawah **Token automasi**.
-
-Setiap dialog menolak jenis yang satu lagi dan memberitahu anda di mana ia patut diletakkan.
-
-## Anda ialah orang yang berbeza pada setiap forge
-
-Manusia yang sama ialah `octocat` di GitHub dan sesuatu yang sama sekali berbeza di GitLab. Control Center meleraikan identiti anda **bagi setiap forge** dan menggunakan yang betul untuk setiap repositori, itulah yang menjadikan "perlu semakan saya", "dicipta oleh saya" dan "anda meluluskan ini" betul dalam ruang kerja bercampur.
-
-Jika identiti sesuatu forge belum dileraikan, repositorinya tidak menyumbang apa-apa kepada peti masuk dan bukannya memadankan semuanya. Peti masuk menyatakannya dan bukannya mendakwa anda sudah mengejar semuanya.
 
 ## Anda hanya melihat apa yang boleh dilihat oleh akaun anda sendiri
 
@@ -92,32 +64,32 @@ Pull request bagi sesuatu repo hanya sampai kepada anda apabila peranan ruang ke
 - **3 repositori disembunyikan kerana anda tiada akses kepadanya dalam ruang kerja ini**: minta pentadbir ruang kerja untuk akses
 - **Menyemak akses anda kepada 3 lagi repositori…**: ditunjukkan seketika semasa Control Center mengesahkan apa yang boleh dibaca oleh akaun anda
 
-Kod mengikut peraturan yang sama. Untuk membuka fail, diff atau carian sesuatu repositori, atau terminal padanya, anda perlu geran bagi repositori itu dalam ruang kerja ini dan akaun forge anda sendiri mesti boleh membacanya; admin ruang kerja juga, hanya pemilik pelayan yang dikecualikan. Apabila forge tidak dapat dihubungi untuk menyemak, anda melihat "Tidak dapat mengesahkan akses forge anda. Cuba lagi." (dengan menamakan forge) Lihat [Kod mengikut forge](/ms-MY/manual-pengguna/konsep/kebenaran/#kod-mengikut-forge).
+Kod mengikut peraturan yang sama. Untuk membuka fail, diff atau carian sesuatu repositori, atau terminal padanya, anda perlu geran bagi repositori itu dalam ruang kerja ini dan akaun forge anda sendiri mesti boleh membacanya; admin ruang kerja juga, hanya pemilik pelayan yang dikecualikan. Ruang semakan dan larian pipeline tentang pull request yang anda tidak boleh lihat juga disembunyikan daripada anda. Lihat [Kod mengikut forge](/ms-MY/manual-pengguna/konsep/kebenaran/#kod-mengikut-forge).
 
-Peraturan yang sama terpakai kepada setiap perkara yang dibuat daripada pull request tersebut. Ruang semakan, mesejnya dan larian ejen hilang selagi anda tidak dapat melihat pull request itu, dan ruang semakan yang sedang dibuka tertutup jika anda kehilangan akses. Larian pipeline tentang pull request yang tersembunyi tidak lagi muncul dalam senarai larian anda. Ejen yang bekerja untuk anda juga tidak dapat membaca ruang semakan tersebut. Senarai repositori ruang kerja memaparkan setiap repo yang anda ada akses dalam ruang kerja ini, walaupun yang akaun forge anda belum boleh capai.
+## Ruang kerja bercampur
 
-Jika forge sedang mengehadkan kadar atau tidak berfungsi, Control Center terus memaparkan apa yang terakhir disahkannya selama beberapa minit, kemudian menyembunyikan pull request itu sehingga ia boleh menyemak semula.
-
-## Satu peti masuk, setiap forge
-
-Peti masuk dan baris gilir PR menyebar merentas setiap forge yang diwakili dalam ruang kerja dan menggabungkan hasilnya menjadi satu aliran — pull request GitHub dan pull request Bitbucket duduk bersebelahan, disusun mengikut masa dan bukannya dikelompokkan mengikut vendor.
-
-Kegagalan diasingkan. Forge yang tidak berfungsi atau dihadkan kadarnya tidak menjejaskan yang lain, dan repositorinya kekal dengan keadaan terakhir yang diketahui sehingga ia pulih; ia tidak pernah mengosongkan keseluruhan peti masuk. Repo yang tidak lagi boleh dicapai oleh pelayan akan keluar daripada senarai dan bukannya memaparkan PR lapuk, dan **notis akses repo** menamakannya beserta penyelesaiannya: pasang GitHub App pada organisasinya, tambahkan repo ke repositori App, sambung semula pemasangan yang digantung, minta ahli yang bertanggungjawab log masuk semula, atau tambah token automasi untuk repo GitLab atau Bitbucket. Pentadbir mendapat butang untuk langkah GitHub App dan untuk menambah token.
+Control Center mengenali anda **bagi setiap forge**, jadi "perlu semakan saya" dan "dicipta oleh saya" adalah betul bagi setiap repo. Forge yang tidak berfungsi, dihadkan kadarnya atau tidak disambungkan tidak menjejaskan yang lain. Repo yang tidak lagi boleh dicapai oleh pelayan akan keluar daripada senarai, dan **notis akses repo** menamakannya beserta penyelesaiannya: pasang GitHub App pada organisasinya, tambahkan repo ke repositori App, sambung semula pemasangan yang digantung, minta ahli yang bertanggungjawab log masuk semula, atau tambah token automasi untuk repo GitLab atau Bitbucket.
 
 ## Apa yang boleh dilakukan oleh setiap forge
 
-Setiap forge menyokong gelung teras: menyenaraikan dan membuka pull request, membaca diff, mengomen secara sebaris dan pada peringkat atas, menyemak, mencantum dan menutup. Selebihnya ia benar-benar berbeza, dan Control Center menyembunyikan apa yang tidak boleh dilakukan oleh sesuatu forge dan bukannya menunjukkan kawalan yang gagal secara senyap.
+Setiap forge menyokong gelung teras: menyenaraikan dan membuka pull request, membaca diff, mengulas secara sebaris dan di peringkat atas, menyemak, menggabung dan menutup. GitLab memanggil pull request sebagai **merge request**. Selain itu, forge berbeza antara satu sama lain, dan Control Center menyembunyikan apa yang tidak dapat dilakukan oleh sesuatu forge:
 
 | Keupayaan                          | GitHub | GitLab | Bitbucket |
-| ---------------------------------- | :----: | :----: | :-------: |
+| --------------------------------- | :----: | :----: | :-------: |
 | Semakan berkumpulan (tertunda)     |   ✓    |   ✓    |     —     |
 | Minta perubahan                    |   ✓    |   ✓    |     ✓     |
+| Minta semula semakan                |   ✓    |   —    |     —     |
+| Selesaikan urutan ulasan            |   ✓    |   —    |     —     |
 | Keadaan "dilihat" setiap fail disegerakkan |   ✓    |   —    |     —     |
 | Tindak balas emoji                 |   ✓    |   ✓    |     —     |
 | Penyemak pasukan / kumpulan        |   ✓    |   ✓    |     —     |
 | Penyemak dicadangkan               |   ✓    |   —    |     ✓     |
+| Draf / sedia untuk semakan          |   ✓    |   ✓    |     —     |
+| Label                               |   ✓    |   ✓    |     —     |
 | Hasil CI pada PR                   |   ✓    |   ✓    |     ✓     |
 | Telusuri langkah/log sesuatu kerja CI |   ✓    |   ✓    |     —     |
+| Jalankan semula CI                  |   ✓    |   —    |     —     |
+| Selesaikan konflik gabungan         |   ✓    |   —    |     —     |
 | Pull request bertindan             |   ✓    |   —    |     —     |
 | Templat perihalan PR               |   ✓    |   ✓    |     —     |
 | Pengundian pemberitahuan           |   ✓    |   —    |     —     |
@@ -130,23 +102,15 @@ Apabila sesuatu keupayaan tiada, ciri itu merosot dengan jujur:
 - **Semakan berkumpulan** pada Bitbucket disiarkan komen demi komen, jadi penyemak melihatnya tiba satu per satu dan bukannya sekaligus.
 - **Tiada ref kepala PR** pada Bitbucket bermakna checkout sesuatu pull request mengambil cawangan sumbernya mengikut nama, yang gagal sebaik sahaja cawangan itu dipadam.
 
-## Istilah
-
-GitLab memanggil pull request sebagai **merge request**. Control Center menyebut "pull request" sepanjang modelnya sendiri, dan menggunakan kata nama setiap forge sendiri apabila ia bercakap tentang forge itu.
-
 ## Penyelesaian masalah
-
-### Senarai PR kosong dan menyatakan sesuatu forge tidak disambungkan
-
-Anda tiada kelayakan untuk forge itu. Log masuk ke GitHub, atau tampal token GitLab atau Bitbucket, dalam **Tetapan → Anda → Profil → Hos kod**. Repositori forge lain tidak terjejas.
-
-### Saya menyambungkan forge tetapi repositorinya masih tidak menunjukkan apa-apa
-
-Semak keadaan baris itu, kemudian notis di atas senarai PR. «Log masuk ke … untuk melihat pull request daripada … lagi repositori» bermaksud akaun anda belum disambungkan untuk repo tersebut; «… disembunyikan kerana akaun … anda tidak dapat melihatnya» bermaksud forge tidak memberi anda akses. Pada GitHub, notis akses repo memberitahu anda apabila GitHub App tidak dipasang pada organisasi repo itu atau tidak merangkumi repo tersebut.
 
 ### Kerja latar belakang pada repo GitLab atau Bitbucket dijeda
 
 Repo itu tidak mempunyai token automasi yang boleh membacanya. Pentadbir ruang kerja menambah satu untuk repo itu atau untuk keseluruhan ruang kerja; lihat [Tambah token automasi](#tambah-token-automasi). Token peribadi anda sendiri tidak menyahjedanya: kerja latar belakang tidak pernah menggunakan token ahli.
+
+### Token GitLab atau Bitbucket diterima tetapi permintaan kemudiannya gagal
+
+Menyimpan menyemak akaun di sebalik token, bukan skopnya. Semak skop dan tarikh luput token pada forge. Bagi Bitbucket, masukkan e-mel akaun Atlassian anda bersama token API.
 
 ### Sesuatu repo tidak boleh didaftarkan
 
@@ -163,10 +127,6 @@ Forge tidak dapat dihubungi untuk menyemak akses anda, jadi Control Center menol
 ### Sesuatu repo kini menunjuk kepada repositori yang berbeza
 
 Repositori di sebalik laluan itu telah berubah: ia dipadam dan dicipta semula, atau dipindahkan dan digantikan. Control Center tidak menghantar apa-apa kepadanya sehingga pentadbir ruang kerja mengklik **Pautkan semula** pada notis atau baris repositori itu. Penamaan semula atau pemindahan biasa diikuti secara automatik dan tidak pernah menunjukkan ini.
-
-### Semuanya berhenti berfungsi untuk seketika selepas penggunaan berat
-
-Itulah pemutus litar had kadar. Forge yang memberi isyarat had utamanya menyebabkan klien menggagalkan permintaan selanjutnya secara setempat, tanpa panggilan rangkaian, sehingga tetingkap itu berlalu — jadi ribut cuba semula tidak boleh mendalamkan had itu. Kegagalan sementara dicuba semula dengan undur eksponen.
 
 ## Panduan berkaitan
 

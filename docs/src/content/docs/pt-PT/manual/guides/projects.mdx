@@ -2,7 +2,7 @@
 title: Organizar o trabalho com projetos
 description: Agrupe tickets em projetos a partir da barra lateral, acompanhe o progresso e arquive um projeto quando este estiver concluído.
 slug: pt-PT/manual/guias/projetos
-sourceHash: 394b9c3be7489ad1a8ad1dd2d5d1156952e7e7d0
+sourceHash: 126dec989df9b961be7f4f9fe3112b75c1e707ec
 ---
 
 Um projeto é um agrupamento de tickets com âmbito de espaço de trabalho em
@@ -33,14 +33,7 @@ O seletor do painel de propriedades também oferece **Novo projeto**, para que
 possa colocar um ticket num projeto que crie na hora. **Sem projeto** limpa o
 campo.
 
-Um ticket pertence a, no máximo, um projeto.
-
-:::note[O projeto não é uma ação em massa]
-A barra flutuante que aparece quando seleciona vários tickets abrange o estado,
-a prioridade, o responsável, as etiquetas e a eliminação. Não tem nenhum chip
-de projeto, por isso colocar muitos tickets num projeto obriga a fazê-lo um a
-um.
-:::
+Um ticket pertence a, no máximo, um projeto. A barra de um conjunto de tickets selecionados não tem nenhuma ação de projeto, por isso associe-os um a um.
 
 Também pode começar pelo projeto: **Novo ticket** na visão geral do projeto
 cria um ticket e coloca-o aí.
@@ -50,26 +43,11 @@ cria um ticket e coloca-o aí.
 Abra um projeto a partir da respetiva linha na barra lateral ou aceda a
 `/workspaces/<workspace-id>/projects/<project-id>`.
 
-A visão geral mostra o glifo e o nome do projeto, um distintivo de estado, a
-descrição e uma barra de progresso de concluídos em relação ao total. Abaixo,
-os tickets do projeto são agrupados por estado.
-
-Não agrega mais nada — não há decomposição por responsável nem distribuição por
-prioridade. Para isso, filtre antes a lista principal de tickets.
+A vista geral mostra uma barra de progresso de concluídos face ao total e os tickets do projeto agrupados por estado. Para repartições por responsável ou prioridade, filtre antes a lista principal de tickets.
 
 ## Alterar o estado do projeto
 
-Os projetos têm três estados:
-
-| Estado        | Significado                     |
-| ------------- | ------------------------------- |
-| **Ativo**     | O trabalho está em curso        |
-| **Concluído** | Todo o trabalho está concluído  |
-| **Arquivado** | Referência histórica            |
-
-Use o menu **⋯** no cabeçalho do projeto. Este oferece **Editar projeto**,
-**Marcar como concluído** / **Marcar como ativo**, **Arquivar** / **Restaurar**
-e **Eliminar projeto**.
+Use o menu **⋯** no cabeçalho do projeto para **Marcar como concluído** / **Marcar como ativo**, **Arquivar** / **Restaurar**, **Editar projeto** ou **Eliminar projeto**. Eliminar um projeto mantém os respetivos tickets e retira-os do projeto.
 
 Arquivar oculta o projeto da lista da barra lateral e dos seletores de tickets.
 É reversível — **Restaurar** repõe o projeto como ativo —, mas, enquanto está
@@ -77,16 +55,9 @@ arquivado, o projeto só é acessível por URL.
 
 ## Projetos criados por si
 
-Aprovar uma orquestração cria um projeto e coloca nele o ticket ascendente, a
-par de tudo o que colocou manualmente. Os itens de trabalho gerados são passos
-de pipeline, não linhas de ticket, pelo que não aparecem no quadro do projeto.
-É o único percurso automatizado: nenhum nó de pipeline cria tickets, por isso
-um pipeline não consegue preencher um projeto. Consulte
-[Executar uma orquestração](/pt-PT/manual/guias/executar-orquestracao/).
+Aprovar uma orquestração cria um projeto e coloca nele o ticket ascendente. Os itens de trabalho gerados são passos de pipeline, não tickets, por isso não aparecem no quadro do projeto. Consulte [Executar uma orquestração](/pt-PT/manual/guias/executar-orquestracao/).
 
-:::note[Os projetos são uma superfície de operador]
-Crie, liste, atualize e elimine projetos na aplicação. Os agentes não têm
-ferramentas de projeto.
+Os agentes não têm ferramentas de projeto; os projetos são geridos na aplicação.
 
 ## Guias relacionados
 

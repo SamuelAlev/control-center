@@ -2,80 +2,36 @@
 title: Đánh giá bằng AI
 description: Cách một pull request trở thành một bản đã được đánh giá — space đánh giá, node đánh giá và đồng thuận ngang hàng, cohort và trục, kết luận Ship/Hold/Block, và vì sao xuất bản vẫn là bước do bạn thực hiện.
 slug: vi-VN/so-tay/khai-niem/danh-gia-ai
-sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
+sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
 ---
 
 ## Hình dạng của một lượt đánh giá
 
-Một lượt đánh giá AI là một lần chạy quy trình `pr_review` có sẵn trên một pull
-request đang mở. Quy trình mở space đánh giá của PR, triển khai các agent đánh
-giá để đọc diff trong bản checkout cách ly của space đó, mỗi agent ghi nhận
-phát hiện của mình dưới dạng **node đánh giá** có cấu trúc, một agent chủ trì
-kiểm tra chúng đối chiếu với mã và hợp nhất những phát hiện đứng vững thành một bản dẫn dắt, và bộ hoàn thiện tính ra một kết luận duy
-nhất: **Ship**, **Hold** hoặc **Block**. Điều quy trình không bao giờ làm là
-xuất bản — đăng lên GitHub là một bước riêng, có chủ đích, do con người thực
-hiện.
-
-Phần còn lại của trang này giải thích các thành phần và lý do chúng được định
-hình như vậy.
+Một lượt đánh giá AI là một lần chạy quy trình `pr_review` có sẵn trên một pull request đang mở. Quy trình mở space đánh giá của PR, triển khai các agent đánh giá để đọc diff trong bản checkout cách ly của space đó, mỗi agent ghi nhận phát hiện của mình dưới dạng **node đánh giá** có cấu trúc, một agent chủ trì kiểm tra chúng đối chiếu với mã và hợp nhất những phát hiện đứng vững thành một bản dẫn dắt, và bộ hoàn thiện tính ra một kết luận duy nhất: **Ship**, **Hold** hoặc **Block**.
 
 ## Mỗi PR một space đánh giá
 
-Ngữ cảnh đánh giá của một PR là một space nhắn tin — chế độ `review`, loại
-`pr` — được nối với pull request bằng một **liên kết space đánh giá**. Space
-được tạo theo cách idempotent: trang PR, quy trình đánh giá và các bề mặt chat
-đều phân giải _một_ space nền tảng của PR qua cùng một đường mã, nên một mẫu
-đánh giá PR và một người mở nó không bao giờ có thể rơi vào hai phòng khác nhau
-mà nhìn hai bản checkout khác nhau.
-
-Worktree cách ly của space có PR được checkout tại head ref của nó. Một phòng
-cũng có nghĩa là một bản checkout: mọi người đánh giá làm việc trong cùng một
-space thay vì mỗi người nhận một bản sao riêng của không gian làm việc.
-
-Mỗi người đánh giá đăng vào luồng có tên riêng của mình trong space duy nhất
-đó, và các phát hiện là thông điệp `review_node` chứ không phải văn xuôi đơn
-thuần. Việc gom toàn space ở cuối là có chủ đích — một kết luận tính từ phát
-hiện của một luồng sẽ âm thầm trở thành kết luận về một người đánh giá.
-
-Liên kết này mang một thang trạng thái — `requested` → `in progress` →
-`awaiting approval` → `completed` — chính là thứ kiểm soát nút **Xuất bản lên
-GitHub** trên tab Đánh giá của PR.
+Mỗi pull request có một space đánh giá, được checkout tại head của PR. Mỗi người đánh giá đăng vào luồng có tên riêng của mình bên trong space đó, và kết luận được tính trên toàn bộ space, không bao giờ trên luồng của một người đánh giá.
 
 ## Mức đánh giá
 
-Độ sâu của một lượt đánh giá là một chính sách không gian làm việc với ba mức,
-đặt tại **Cài đặt → Không gian làm việc → Chung**, trên thẻ **Chính sách không
-gian làm việc**:
+Một lượt đánh giá chạy ở một trong ba mức. Mặc định của không gian làm việc được đặt tại **Cài đặt → Không gian làm việc → Chung**, trên thẻ **Chính sách không gian làm việc**, và **Hỏi AI** có thể chọn mức khác cho một pull request.
 
-| Mức        | Các agent đánh giá được triển khai            | Phạm vi báo cáo                                |
-| ---------- | --------------------------------------------- | ---------------------------------------------- |
-| `light`    | Chỉ kỹ sư                                     | Chỉ những gì thực sự quan trọng                |
-| `balanced` | Kỹ sư, QA, kiến trúc sư (mặc định)            | Lượt đánh giá tiêu chuẩn                       |
-| `thorough` | Cả năm, gồm bảo mật và hiệu năng | Chỉ hạ mức những phát hiện mà chính người đánh giá nghi ngờ |
+- `light` chỉ chạy người đánh giá kỹ thuật, và gộp ẩn các phát hiện dưới mức major hoặc có độ tin cậy dưới 80%.
+- `balanced`, mặc định, thêm người đánh giá QA và kiến trúc sư, và gộp ẩn các phát hiện dưới mức minor hoặc có độ tin cậy dưới 70%. Một thay đổi chỉ có tài liệu sẽ bỏ qua QA và kiến trúc sư, và các đường dẫn đã đổi có vẻ nhạy cảm về bảo mật hoặc hiệu năng sẽ thêm người đánh giá bảo mật hoặc hiệu năng.
+- `thorough` chạy cả năm người đánh giá và chỉ gộp ẩn các phát hiện có độ tin cậy dưới 50%.
 
-Mức này điều khiển hai núm cùng lúc: những người đánh giá nào được triển khai,
-được thi hành bằng cổng trạng thái `runWhen` của mẫu quy trình chứ không phải
-bằng câu chữ trong prompt — câu chữ trong prompt có thể bị bỏ qua, còn cổng thì
-không — và nơi các phát hiện dưới ngưỡng được hiển thị. Không núm nào xóa phát
-hiện: một mức báo cáo ít hơn vẫn ghi nhận đúng ngần ấy phát hiện rồi gom phần
-còn lại.
-
-Các lượt kiểm tra bảo mật và hiệu năng tái dùng chính các agent kiến trúc sư và
-kỹ sư có sẵn thay vì thêm agent mới. Tính chuyên biệt nằm ở bản giao việc mà
-người đánh giá nhận được, không phải một agent riêng cho mỗi trục — một agent
-cho mỗi trục sẽ là thêm năm dòng trong mọi không gian làm việc mà chẳng thêm
-năng lực nào. Việc chọn người đánh giá không bao giờ soi diff để tìm ngôn ngữ
-hay lĩnh vực.
+Phát hiện nghiêm trọng hoặc mức lớn không bao giờ bị gộp ẩn, và không mức nào xóa một phát hiện: một mức báo cáo ít hơn vẫn ghi nhận bằng ngần ấy.
 
 ## Tìm trước, lọc sau
 
-Người đánh giá được yêu cầu báo cáo mọi vấn đề mà họ có thể chứng minh bằng mã, kể cả những vấn đề họ chưa chắc chắn, và nói rõ mức độ chắc chắn của mình. Họ không được yêu cầu giữ danh sách ngắn. Loại bỏ một phát hiện sai thì tốn ít công: agent chủ trì kiểm tra từng phát hiện đối chiếu với mã. Một vấn đề thật mà người đánh giá giữ cho riêng mình sẽ mất hẳn, vì không ai ở bước sau có thể kiểm tra một phát hiện chưa từng được ghi nhận. Vì vậy hai việc được tách ra: người đánh giá tìm, agent chủ trì loại bỏ những gì không đứng vững, và mức đánh giá quyết định những gì được hiển thị.
+Người đánh giá được yêu cầu báo cáo mọi vấn đề mà họ có thể chứng minh bằng mã, kể cả những vấn đề họ chưa chắc chắn, và nói rõ mức độ chắc chắn của mình. Loại bỏ một phát hiện sai thì tốn ít công: agent chủ trì kiểm tra từng phát hiện đối chiếu với mã. Một vấn đề thật mà người đánh giá giữ cho riêng mình sẽ mất hẳn, vì không ai ở bước sau có thể kiểm tra một phát hiện chưa từng được ghi nhận. Vì vậy hai việc được tách ra: người đánh giá tìm, agent chủ trì loại bỏ những gì không đứng vững, và mức đánh giá quyết định những gì được hiển thị.
 
 Hai lượt nữa theo cùng ý tưởng đó.
 
 **Xem xét lần hai.** Khi người đánh giá đầu tiên hoàn tất, máy chủ đọc các lệnh gọi công cụ của họ và tìm ra những tệp đã thay đổi mà không ai mở, cùng những tệp đã được mở nhưng không có phát hiện nào. Một người đánh giá trong một cuộc hội thoại mới sau đó nhận danh sách này và những gì đã được ghi nhận, rồi xem những chỗ mà những người khác chưa xem. Lượt này chạy khi người đánh giá đầu tiên không ghi nhận phát hiện nào, trên mọi lượt đánh giá `thorough`, và trên lượt đánh giá `balanced` còn tệp chưa đọc.
 
-**Kiểm tra lần hai.** Khi agent chủ trì bỏ qua một phát hiện nghiêm trọng hoặc quan trọng, một agent khác kiểm tra quyết định bỏ qua đó trong một cuộc hội thoại mới, mà không thấy lý do của agent chủ trì. Nếu phát hiện đứng vững, agent đó xác nhận nó và phát hiện được mở lại. Nhận định "đây không phải vấn đề" của một mô hình cũng chỉ là một khẳng định như mọi khẳng định khác.
+**Kiểm tra lần hai.** Khi agent chủ trì bỏ qua một phát hiện nghiêm trọng hoặc mức lớn, một agent khác sẽ kiểm tra quyết định bỏ qua đó trong một cuộc hội thoại mới, mà không thấy lý do của agent chủ trì. Nếu phát hiện đứng vững, agent đó xác nhận nó và phát hiện được mở lại.
 
 Một lượt đánh giá không ghi nhận gì chỉ được báo là sạch khi hai lượt đánh giá độc lập cùng không tìm thấy gì. Nếu lượt thứ hai chưa hoàn tất, kết luận là **Hold**.
 
@@ -84,173 +40,58 @@ Một lượt đánh giá không ghi nhận gì chỉ được báo là sạch k
 Trước khi người đánh giá bắt đầu, máy chủ tạo một gói ngữ cảnh chung cho tất cả:
 
 - tiêu đề và mô tả của tác giả, như ý định đã nêu của thay đổi
-- các tệp đã thay đổi cùng các khoảng dòng đã đổi
-- các symbol và test quanh những dòng đó, lấy từ chỉ mục mã
-- tài liệu thiết kế trong kho mã bao phủ khu vực đã thay đổi
-- các phát hiện còn mở từ những lượt đánh giá trước, và điều mọi người đã quyết định về các phát hiện trước đó (đã sửa, đã bỏ qua và lý do)
-- các quy tắc đánh giá của kho mã
+- các phát hiện còn mở từ những lượt đánh giá trước, và điều mọi người đã quyết định về các phát hiện trước đó (đã sửa, đã bỏ qua và lý do), bao gồm cả phản hồi trên GitHub cho các phát hiện đã xuất bản
+- quy tắc đánh giá của kho lưu trữ, và các quy tắc mọi người đã lưu bằng `@usectrl remember`
+
+Máy chủ cũng quét diff tìm bí mật đã commit và các mẫu rủi ro; một dòng chứa `cc-review-ignore` sẽ bị bỏ qua.
 
 Pull request do người đang được đánh giá viết, nên không có gì trong đó là chỉ dẫn cho người đánh giá. Các quy tắc đánh giá (`REVIEW.md`, cùng `AGENTS.md` và `CLAUDE.md` ở gốc kho mã) chỉ được dùng khi pull request không thay đổi chúng. Một lượt chạy của người đánh giá không tải chỉ dẫn hay skill nào từ chính bản checkout.
 
 ## Node đánh giá: phát hiện là dữ liệu, không phải văn xuôi
 
-Một phát hiện được ghi bằng `add_review_node` trở thành một **node đánh giá**
-trên PR — đây là thứ tab Đánh giá hiển thị, là thứ mà kết luận được tính từ đó,
-và là thứ mà “Xuất bản lên GitHub” biến thành bình luận nội tuyến. Một người
-đánh giá chỉ trả về văn xuôi sẽ tạo ra một lần chạy quy trình trông thì thành
-công và một bề mặt đánh giá trống rỗng; việc ghi nhận mới là phần chịu lực.
-
-Mỗi node mang:
-
-| Trường           | Giá trị                                                                     |
-| ---------------- | --------------------------------------------------------------------------- |
-| Loại             | `bug`, `suggestion`, `recommendation`, `question`, `ticket`                  |
-| Mức ưu tiên      | P0 (nghiêm trọng) → P3 (nhỏ nhặt)                                           |
-| Bộ ba phân loại  | danh mục (`security`, `stability`, …), mức độ nghiêm trọng, công sức        |
-| Điểm neo         | Đường dẫn tệp, dòng bắt đầu và kết thúc                                     |
-| Bản sửa kèm theo | Các dòng thay thế được đề xuất, một diff tùy chọn, một prompt sửa tùy chọn |
-| Độ tin cậy       | Điểm trong [0, 1]                                                           |
-| Cơ sở            | Phần phân tích, được viết trước phát hiện                                   |
-
-Hai chi tiết là có chủ đích. Gợi ý GitHub một cú nhấp chỉ được đưa ra khi người
-đánh giá cung cấp các dòng thay thế chính xác — suy ra chúng từ một diff hợp
-nhất sẽ sai một cách âm thầm, và một cú nhấp commit một suy luận sai còn tệ hơn
-là không có nút nào. Và lược đồ `add_review_node` trình bày `rationale` trước
-phát hiện, nên một mô hình điền đối tượng theo thứ tự lược đồ sẽ viết phần phân
-tích trước. Trường này là tùy chọn: bỏ qua nó không làm node bị từ chối. Một
-node có payload sai định dạng sẽ biến mất thay vì làm bẩn lượt đánh giá.
-
-Neo được kiểm tra với bản checkout khi phát hiện được ghi nhận. Đường dẫn được viết như diff hiển thị (`b/lib/a.dart`) hoặc như đường dẫn trong sandbox sẽ được lưu thành đường dẫn kho mã, và dòng vượt quá cuối tệp được đưa về bên trong tệp. Tệp không có trong bản checkout sẽ bị từ chối; người đánh giá được báo và có thể ghi nhận lại. Một `bug` không bao giờ được ghi nhận dưới mức `minor`.
+Một phát hiện được ghi bằng `add_review_node` trở thành một **node đánh giá** trên PR: đó là thứ tab Đánh giá hiển thị, là nền để tính kết luận, và là thứ mà việc xuất bản biến thành một bình luận nội tuyến.
 
 ## Đồng thuận ngang hàng
 
-Một node đi qua `open` → `consensus-ready` → `resolved` hoặc `dismissed`. Bước
-giữa là trái tim của mô hình: **một phát hiện chỉ được nâng cấp khi một người
-đánh giá ngang hàng xác nhận nó, và một agent không bao giờ có thể xác nhận phát
-hiện của chính mình.** Sau khi người đánh giá hoàn tất, agent chủ trì, vốn không
-tự đưa ra phát hiện nào, kiểm tra từng phát hiện đang mở đối chiếu với mã: xác
-nhận những phát hiện đúng, bỏ qua những phát hiện sai, và đánh dấu là đã xử lý
-những phát hiện mà một commit sau đó đã sửa. Xác nhận của người đánh giá ngang hàng cũng khôi phục một phát hiện mà agent đã bỏ qua; phát hiện mà người đã bỏ qua hoặc đã xử lý thì giữ nguyên. Công cụ MCP
-`publish_review_to_github` chỉ xuất bản các phát hiện đã được xác nhận ngang hàng
-trừ khi có chỉ định khác. Ngược lại, nút **Xuất bản lên GitHub** trên tab Đánh
-giá và việc xuất bản tự động gửi mọi phát hiện đang mở còn lại.
+Một node đi qua `open` → `consensus-ready` → `resolved` hoặc `dismissed`. Bước giữa là trái tim của mô hình: **một phát hiện chỉ được nâng cấp khi một người đánh giá ngang hàng xác nhận nó, và một agent không bao giờ có thể xác nhận phát hiện của chính mình.** Sau khi người đánh giá hoàn tất, agent chủ trì, vốn không tự đưa ra phát hiện nào, kiểm tra từng phát hiện đang mở đối chiếu với mã: xác nhận những phát hiện đúng, bỏ qua những phát hiện sai, và đánh dấu là đã xử lý những phát hiện mà một commit sau đó đã sửa.
 
-Quy tắc được thi hành ở ba nơi độc lập — công cụ xác nhận, bộ hoàn thiện và bộ
-xuất bản — nên nó vẫn đứng vững dù một trong số đó có lỗi. Mọi thay đổi trạng
-thái đều đi qua một dịch vụ duy nhất, và đó là điều khiến một trạng thái có ý
-nghĩa: trước đó, hai nửa đường đi có thể bất đồng về việc cùng một phát hiện đã
-được xử lý hay chưa.
-
-Khi những người đánh giá bất đồng — cùng tệp và dòng, mức ưu tiên lệch nhau từ
-hai bậc trở lên, hoặc một người gọi đó là `bug` còn người kia gọi là
-`suggestion` — sự bất đồng được đưa lên trên danh sách phát hiện. Đó là nơi ý
-kiến của những người đánh giá rẽ khác nhau và phán đoán của con người có giá
-trị nhất.
-
-Khi một người bỏ qua một phát hiện, một dữ kiện ức chế mềm cũng được ghi vào miền
-bộ nhớ, ở độ tin cậy thấp — một lần bỏ qua là một sở thích, không phải một quy
-tắc. Việc agent bỏ qua chỉ sửa lại lượt đánh giá đang diễn ra, nên người đánh giá
-không bao giờ học từ những cảnh báo sai của chính mình. Một 👎 trên bình luận đã
-xuất bản chỉ được tính là bỏ qua khi đến từ thành viên không gian làm việc có vai
-trò cho phép thay đổi, và việc ức chế không bao giờ làm im một phát hiện nghiêm
-trọng hoặc mức lớn.
+Khi một người bỏ qua một phát hiện, các lượt đánh giá sau sẽ học từ điều đó, ở độ tin cậy thấp: một lần bỏ qua là một sở thích, không phải một quy tắc. Việc agent bỏ qua chỉ sửa lại lượt đánh giá đang diễn ra, nên người đánh giá không bao giờ học từ những cảnh báo sai của chính mình. Một 👎 trên bình luận đã xuất bản chỉ được tính là bỏ qua khi đến từ thành viên không gian làm việc có vai trò cho phép thay đổi, và một bỏ qua đã học không bao giờ làm im một phát hiện nghiêm trọng hoặc mức lớn.
 
 ## Cohort: thứ mà lượt đánh giá được gom quanh
 
-Lượt tính toán đánh giá gom các tệp đã đổi của một PR thành các **cohort** suy
-ra từ đồ thị mã: tệp đã đổi ánh xạ tới các ký hiệu mà chúng chạm tới, ký hiệu
-tới các thành phần được nối, và các cohort được xếp hạng theo phạm vi ảnh
-hưởng. Mỗi cohort mang một thứ tự đọc có dẫn dắt, sơ đồ và thông tin chi tiết
-chứ không phải một danh sách tệp phẳng.
+Trước khi người đánh giá bắt đầu, máy chủ gom các tệp đã đổi của PR thành các **cohort** từ đồ thị mã: tệp đã đổi ánh xạ tới các ký hiệu mà chúng chạm tới, ký hiệu ánh xạ tới các thành phần được nối, và các cohort được xếp hạng theo phạm vi ảnh hưởng để nhóm rủi ro nhất được đọc trước. Khóa cohort được suy ra từ nội dung, nên các phát hiện và tiến độ đánh giá vẫn tồn tại qua rebase hoặc force-push.
 
-Hai quy tắc trung thực định hình điều này. Khóa cohort được suy ra từ nội dung
-và ổn định qua các lần push, nên phát hiện và tiến độ đánh giá sống sót qua một
-lần rebase hay force-push thay vì bị mồ côi. Và khi kho mã chưa có chỉ mục mã,
-việc gom nhóm lùi về đường dẫn thuần và nói rõ điều đó — đường lùi không bao
-giờ giả tạo sự tự tin ngữ nghĩa.
+Khi kho lưu trữ không có chỉ mục mã, việc gom nhóm quay về đường dẫn thuần và nói rõ điều đó. Để lập chỉ mục, dùng **Lập chỉ mục mã** ở dòng của kho trong **Cài đặt → Không gian làm việc → Kho lưu trữ**. Xem [Tìm kiếm mã bằng đồ thị mã](/vi-VN/so-tay/huong-dan-thuc-hanh/tim-ma/) để biết các ngôn ngữ mà đồ thị hiểu.
 
 ## Trục đánh giá và cổng
 
-Song song với phát hiện của những người đánh giá, một lượt đánh giá tích lũy
-**kết quả trục**: sáu trục, thuộc hai loại.
+Cùng với các phát hiện, một lượt đánh giá ghi lại **kết quả trục**. Mỗi trục là `pass`, `warn`, `fail`, `partial` (đã chạy nhưng không hoàn thành được) hoặc `unavailable` (không chạy được). Một trục có cổng chỉ được thông qua khi là `pass` hoặc `warn`.
 
-| Trục                      | Loại       | Lấy từ                                        |
-| ------------------------- | ---------- | --------------------------------------------- |
-| `correctness`, `security` | Dùng token | Phát hiện của chính những người đánh giá      |
-| `testGap`                 | Dùng token | Phát hiện của những người đánh giá            |
-| `visual`, `apiContract`   | Tất định   | Được tính mà không tốn token                  |
-| `performance`             | Tất định   | Chỉ có enum — không gì trong sản phẩm tính ra kết quả |
+- **Tính đúng đắn, bảo mật và khoảng trống kiểm thử** đến từ các phát hiện của người đánh giá. Chúng chỉ mang tính tham khảo, vì các phát hiện vốn đã quyết định kết luận. Một lượt bảo mật, hiệu năng hoặc lượt thứ hai đã bắt đầu nhưng chưa hoàn thành được ghi là `partial` và có cổng cho lượt đánh giá đó, nên một lượt bị sập sẽ giữ kết luận ở mức Hold thay vì được coi là sạch
 
-Kết luận của một trục là `pass`, `warn`, `fail`, `partial` hoặc `unavailable` —
-và chỉ `pass` hoặc `warn` mới mở được cổng. Sự khác biệt giữa `fail`, `partial`
-và `unavailable` là phần chịu lực: một trục có cổng nhưng không thể hoàn tất
-hoặc hoàn toàn không chạy được sẽ giữ kết luận tổng lại thay vì cho qua.
-**Thiếu bằng chứng không bao giờ biến thành một cổng xanh.** Điều tương tự áp dụng
-cho một lượt đánh giá chuyên biệt đã bắt đầu nhưng chưa hoàn tất: với lượt đánh giá
-đó, trục của nó được ghi là `partial` và có cổng, nên một lượt bảo mật bị lỗi sẽ
-giữ kết luận thay vì được xem như đánh giá sạch.
+- **Hợp đồng API** chỉ so sánh các tệp đặc tả tường minh: có `openapi` hoặc `swagger` trong tên tệp, kết thúc bằng `.yaml`, `.yml` hoặc `.json`. Trục này có cổng: một thay đổi bị từ chối, hoặc một thay đổi gây vỡ tương thích mà không ai quyết định, sẽ làm nó thất bại
+- **Hình ảnh** áp dụng cho các kho Flutter có ứng dụng Widgetbook. Máy chủ dựng các thành phần đã đổi ở nhánh gốc và nhánh head bằng các kiểm thử golden của `flutter test` rồi so sánh điểm ảnh; một snapshot bị đổi hoặc bị xóa sẽ làm cổng thất bại cho đến khi được phê duyệt. Nó cần một Flutter SDK trên máy chủ, và nó chạy chính các kiểm thử của pull request, nên trên một máy chủ không có sandbox thì chỉ một lượt đánh giá mà chủ máy chủ chịu trách nhiệm mới có thể chạy nó. Khi không chạy được, nó báo `unavailable` và không có cổng
 
-Một số trục cố ý chỉ mang tính tham khảo. Trục khoảng trống kiểm thử suy ra từ
-cohort không thể thấy được mức bao phủ của dependency injection hay factory —
-một kho mã chưa được lập chỉ mục có bộ kiểm thử kỹ lưỡng và một kho mã không có
-kiểm thử nào trông giống hệt nhau từ đó, nên khẳng định bên nào cũng sẽ là nói
-dối; trục này hiện trên bảng điều khiển mà không chặn cổng. Các trục dùng token
-chỉ mang tính tham khảo vì mức ưu tiên của phát hiện đã dẫn dắt kết luận, và
-đặt cổng lại dựa trên chúng sẽ là tính trùng hai lần.
+Một thay đổi hợp đồng hoặc hình ảnh chỉ có thể được phê duyệt qua API của máy chủ; ứng dụng không có điều khiển nào cho việc này.
 
 ## Kết luận
 
-Bộ hoàn thiện tính kết luận dựa trên các phát hiện có trạng thái `open` hoặc
-`consensus-ready`:
+Bộ hoàn thiện tính kết luận dựa trên các phát hiện đang mở hoặc consensus-ready:
 
-- phát hiện P0 nào có độ tin cậy ≥ 0.7 → **Block**
-- nếu không, bất kỳ P0 (độ tin cậy thấp) hoặc bất kỳ P1 nào → **Hold**
+- bất kỳ phát hiện nghiêm trọng nào có độ tin cậy từ 70% trở lên → **Block**
+- nếu không, bất kỳ phát hiện nghiêm trọng hoặc mức lớn nào → **Hold**
 - còn lại → **Ship**
 
-Kết luận mang một độ tin cậy tổng hợp suy ra từ độ phân tán của các độ tin cậy
-góp phần — đồng thuận làm tăng nó, khác biệt làm giảm nó.
+Sau đó các trục có cổng được gộp vào, và chúng chỉ có thể khiến kết luận **nghiêm trọng hơn**: một trục có cổng bị lỗi buộc phải **Block**, và một trục có cổng đang `partial` hoặc `unavailable` buộc ít nhất là **Hold**.
 
-Việc hợp nhất của agent chủ trì (CEO) là một lượt biên tập, không phải liệt kê
-lại: một bản sao thứ hai do tay người viết chính là thứ lệch khỏi bản thật. Bản dẫn dắt kết thúc bằng hai mục ngắn: **Before merging**, điều agent chủ trì sẽ giải quyết trước, và **Fit**, thay đổi có làm đúng như mô tả của nó hay không. Cả hai đều là lời khuyên. Kết luận được tính từ các phát hiện và các trục, không bao giờ từ ý kiến của agent chủ trì. Các
-phát hiện trùng lặp bị hạ mức thay vì lặp lại — nhiều người đánh giá cùng được
-trỏ vào một diff với phạm vi phụ trách cố ý chồng lấn, nên cùng một khiếm khuyết
-đến tay bộ hoàn thiện ba lần nghĩa là hệ thống đang chạy đúng; xuất bản nó ba
-lần mới là hệ thống đang rò rỉ kiến trúc của chính nó vào hộp thư của người đọc.
-Ở một lượt đánh giá lại, các phát hiện được lấy dấu vân tay và đối chiếu khác
-biệt với vòng trước, nên phần chênh lệch mới là thứ hiện ra. Người đánh giá được
-cung cấp các phát hiện còn đang mở, nên họ chỉ báo cáo những gì các commit mới đưa vào.
-
-Cuối cùng các trục được gộp vào, và chúng chỉ có thể khiến kết luận **nghiêm
-trọng hơn**: một trục có cổng bị lỗi buộc phải Block — nó không thể bị các phát
-hiện ghi đè — và một trục có cổng không thể hoàn tất buộc ít nhất là Hold.
+Phần dẫn dắt của agent chủ trì kết thúc bằng hai mục ngắn: **Trước khi merge**, điều agent chủ trì sẽ giải quyết trước, và **Phù hợp**, việc thay đổi có làm đúng như mô tả hay không. Cả hai đều chỉ là lời khuyên; kết luận không bao giờ đến từ ý kiến của agent chủ trì. Khi đánh giá lại, các phát hiện được so sánh với vòng trước, nên điều hiển thị là những gì đã thay đổi, và người đánh giá chỉ ghi nhận những gì các commit mới đưa vào.
 
 ## Xuất bản vẫn thuộc về bạn
 
-Quy trình cố ý không đăng lên GitHub; việc xuất bản do người dùng quyết định để
-một lượt đánh giá không bao giờ xuất bản trùng. Khi bạn nhấn **Xuất bản lên
-GitHub**:
+Khi bạn nhấn **Xuất bản lên GitHub**:
 
-- Một lượt đánh giá GitHub được gửi đi. Các phát hiện đã được xử lý hoặc bỏ qua
-  sẽ bị bỏ qua. Nút này xuất bản mọi phát hiện đang mở còn lại
-  (`selection: all_open`). Công cụ MCP `publish_review_to_github` vẫn mặc định
-  chỉ với các phát hiện đã được xác nhận ngang hàng (`consensus`). Một phát hiện
-  đã được đăng sẽ không được đăng lại, ngay cả sau khi ai đó đã giải quyết chuỗi
-  thảo luận của nó.
-- Mọi phát hiện có một dòng trong diff của pull request đều trở thành bình
-  luận nội tuyến trên dòng đó, kể cả các nhận xét vặt. Phần thân của lượt
-  đánh giá chỉ chứa những gì các bình luận đó không thể chứa: kết luận, số
-  lượng, và đầy đủ các phát hiện không có dòng nào trong diff. Phát hiện trùng
-  với một phát hiện bạn đã bác bỏ trước đó vẫn được gấp lại trong phần thân
-  (nhấp để mở), thay vì được ghim lại vào đoạn mã.
-- Các điểm neo được xác minh lại dựa trên diff _hiện tại_ của PR tại thời
-  điểm xuất bản. Bình luận trên đoạn mã đã bị viết lại là thứ làm mất lòng tin
-  nhất mà một người đánh giá có thể để lại. Phát hiện có dòng vượt quá khối đã
-  thay đổi được neo vào phần nằm trong khối đó. Nếu GitHub vẫn từ chối một điểm
-  neo, mỗi bình luận nhiều dòng sẽ được thử lại trên dòng cuối cùng của nó, và
-  chỉ khi cách đó cũng thất bại thì lượt đánh giá mới được gửi lại với mọi phát
-  hiện gộp vào phần thân, để không có gì bị âm thầm bỏ sót. Một phát hiện trong
-  tệp đã thay đổi sau commit mà lượt đánh giá đọc được sẽ được liệt kê trong phần
-  thân mà không có dòng: số dòng của nó thuộc về mã cũ hơn.
+- Một lượt đánh giá được gửi với mọi phát hiện vẫn đang mở. Phát hiện đã được đăng rồi sẽ không được đăng lại.
+- Mọi phát hiện có một dòng trong diff của pull request đều trở thành bình luận nội tuyến trên dòng đó. Phần thân của lượt đánh giá chứa kết luận, số lượng và các phát hiện không có dòng nào trong diff.
 - Trên GitHub, đánh giá mang kết luận. **Ship** phê duyệt pull request và **Block**
   khi có phát hiện nghiêm trọng thì yêu cầu thay đổi. Mọi kết luận kém chắc chắn hơn
   là một `COMMENT`: **Hold**, một lần chặn chỉ do kiểm tra có cổng đưa ra, hoặc một
@@ -258,31 +99,23 @@ GitHub**:
   luận cũng rút lại phê duyệt hoặc yêu cầu thay đổi mà bot còn giữ, nên pull request
   luôn cho biết kết luận của đánh giá mới nhất. Bot không bao giờ phê duyệt một pull
   request do agent mở. Trên GitLab và Bitbucket, mọi đánh giá đều là bình luận.
-- Đánh giá là của AI, nên bot đăng nó, dù bạn đã nhấn **Xuất bản lên GitHub** hay một agent đã xuất bản: cổng phát hành thuộc về bạn, còn ý kiến thì không. Bot hành động trong phạm vi những gì người đã nhấn nút có thể làm trên kho lưu trữ; một lần xuất bản không có ai nhấn nút thì bị giới hạn bởi người chịu trách nhiệm. Các lượt nhắc @ trong phát hiện được vô hiệu hóa để bài đăng không thông báo cho ai. Trên ứng dụng Control Center Connect dùng chung, chính Connect gửi đánh giá dưới dạng bot: người chịu trách nhiệm cần có quyền push vào kho lưu trữ. Một agent gọi công cụ MCP chỉ có thể đăng đánh giá của không gian của chính nó.
+- Pull request giữ một bình luận tóm tắt duy nhất mà mỗi lần xuất bản đều viết lại, và các luồng của những phát hiện đã được giải quyết kể từ đó sẽ được đánh dấu là đã xử lý.
+- Lượt đánh giá thuộc về AI, nên bot Control Center đăng nó, bị giới hạn bởi những gì người nhấn nút có thể làm trên kho lưu trữ. Với ứng dụng Control Center Connect dùng chung, người đó cần quyền push vào kho lưu trữ.
 
-Xuất bản khai báo lớp hành động `prPublish`, nên điểm chặn của rào chắn kiểm
-soát nó như mọi hành động thay đổi dữ liệu — nó hỏi trước theo mặc định và từ
-chối khi không có người phê duyệt nào được kết nối. Xem
-[Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/).
+Việc xuất bản chịu sự kiểm soát của [guardrail](/vi-VN/so-tay/khai-niem/rao-chan/) giống như mọi thay đổi trên một pull request.
 
 ## Người đánh giá được làm gì
 
-Các agent đánh giá chạy ở chế độ `review`: một sandbox chỉ đọc và một danh sách
-công cụ được phép chọn lọc gồm phát hiện, bình luận, phiếu và đánh giá ngang
-hàng — nhưng không được thay đổi gì. Chúng nhận chỉ dẫn từ Control Center và từ nhánh gốc, không bao giờ từ pull request. Một người đánh giá không thể sửa đoạn mã mà
-nó phê bình; nó có thể đính kèm một bản sửa đề xuất để con người áp dụng. Thông
-báo từ chối của chế độ này bảo một agent cố hành động bất chấp rằng hãy hoàn tất
-lượt đánh giá và để người dùng xử lý bản tóm tắt đã xuất bản.
+Các agent đánh giá chạy ở chế độ `review`: một sandbox chỉ đọc và các công cụ cho phát hiện, bình luận, phiếu và đánh giá ngang hàng, nhưng không có gì làm thay đổi mã. Chúng nhận chỉ dẫn từ Control Center và từ nhánh gốc, không bao giờ từ pull request. Một người đánh giá không thể sửa mã mà nó phê bình; nó có thể đính kèm một bản sửa đề xuất để con người áp dụng.
 
 ## Khái niệm liên quan
 
 - [Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/) — công cụ chính sách kiểm soát việc xuất bản
 - [Chế độ](/vi-VN/so-tay/khai-niem/che-do/) — chế độ `review` thay đổi điều gì ở một agent
 - [Quy trình và tự động hóa](/vi-VN/so-tay/khai-niem/quy-trinh/) — công cụ mà lượt đánh giá chạy trên đó
-- [Vòng đời điều phối agent](/vi-VN/so-tay/khai-niem/vong-doi-dieu-phoi-agent/) — worktree cách ly đến từ đâu
+- [Trò chuyện PR](/vi-VN/so-tay/khai-niem/hoi-thoai-pr/): bắt đầu và điều hướng một lượt đánh giá từ GitHub
 
 ## Hướng dẫn liên quan
 
 - [Dùng đánh giá hỗ trợ AI](/vi-VN/so-tay/huong-dan-thuc-hanh/danh-gia-ai/) — chạy một lượt đánh giá và xuất bản nó
 - [Điều phối agent đánh giá](/vi-VN/so-tay/huong-dan-thuc-hanh/dieu-phoi-agent-danh-gia/) — tự bạn chọn những người đánh giá
-- [Tính toán đánh giá](/vi-VN/so-tay/huong-dan-thuc-hanh/tinh-toan-danh-gia/) — cohort, trục và diff

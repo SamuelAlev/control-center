@@ -2,57 +2,22 @@
 title: KI-gestützte Review nutzen
 description: Führe die Pipeline pr_review auf einem PR aus, lies die Befunde und das Verdikt und veröffentliche das Review auf GitHub.
 slug: de-DE/handbuch/anleitungen/ki-review
-sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
+sourceHash: ad7d5682a1d9750660e9645961935541a0ece487
 ---
-
-Diese Anleitung zeigt, wie Reviewer-Agenten einen Pull Request prüfen und wie du
-das Ergebnis auf GitHub veröffentlichst.
 
 ## Ein KI-Review starten
 
-1. Öffne den PR und wechsle auf den Tab **Übersicht**
-2. Öffne in der Aktionszeile das Menü ⋯ und wähle **Ask AI**
+1. Öffne den PR
+2. Öffne das Menü des PR in der Titelleiste, nach der Pfadangabe, und wähle **Ask AI**
+   und eine Stufe: **Hell**, **Ausgewogen** oder **Gründlich**
 
-Der Eintrag erscheint nur, solange der PR offen ist. Es ist eine Aktion vor dem
-Merge. Dieselbe Schaltfläche steht als **Ask AI** im Leerzustand des Tabs
-**Review**, bevor ein Review existiert.
+Nur ein offener PR kann geprüft werden.
 
-Control Center startet die mitgelieferte Pipeline `pr_review` und öffnet den Tab
-**Review** des PR, damit du zusehen kannst. Die Pipeline:
+Control Center startet die mitgelieferte Pipeline `pr_review` und öffnet den Tab **Review** des PR, damit du zusehen kannst.
 
-1. Öffnet den eigenen Review-Bereich des PR. Dessen isolierter Worktree hat den
-   PR an seinem Head ausgecheckt
-2. Schickt die Reviewer für die Review-Stufe des Arbeitsbereichs los,
-   standardmäßig drei (die mitgelieferten Agenten **qa**, **architect** und
-   **engineer**, parallel). Es gibt keine Sprach- oder Domänenerkennung
-3. Lässt in einem Thread namens **Gap review** die geänderten Dateien, die die ersten Reviewer nicht geöffnet haben, ein zweites Mal ansehen. Dies läuft, wenn sie nichts gemeldet haben, bei einem `thorough`-Review und bei einem `balanced`-Review, das Dateien ungelesen ließ
-4. Lässt den Lead-Agenten (CEO) jeden Befund am Code prüfen – ihn bestätigen, ablehnen oder als behoben markieren
-5. Lässt einen anderen Agenten in einem Thread namens **Second check** die kritischen und schwerwiegenden Befunde prüfen, die der Lead-Agent verworfen hat. Ein zutreffender Befund wird wieder geöffnet
-6. Lässt den Lead-Agenten das Übrige zu einem Walkthrough zusammenfassen
-7. Finalisiert: sortiert die Befunde in Konsens-Gruppen und berechnet das
-   Verdikt. Erreicht die Zuordnung `awaiting approval`, erscheint **Auf GitHub
-   veröffentlichen** auf dem Tab **Review**
+Die Standardstufe des Arbeitsbereichs legst du unter **Einstellungen → Arbeitsbereich → Allgemein** fest, auf der Karte **Arbeitsbereichs-Richtlinien**. Siehe [KI-Review](/de-DE/handbuch/konzepte/ki-review/), was jede Stufe meldet und wie das Urteil berechnet wird.
 
-Ein Review, das nichts findet, dauert etwas länger als früher: Es gilt erst dann als sauber, wenn auch der zweite Blick nichts gefunden hat.
-
-Wie tief das Review geht, ist die **Review-Stufe** des Arbeitsbereichs: `light`
-(ein Reviewer), `balanced` (drei, der Standard) oder `thorough` (alle fünf,
-dazu die Spezialisten für Sicherheit und Performance). Eingestellt wird sie
-unter **Einstellungen → Arbeitsbereich → Allgemein**, auf der Karte
-**Arbeitsbereichs-Richtlinien**. Eine leichtere Stufe erfasst genauso viele
-Befunde und stellt weniger davon in den Vordergrund.
-
-Alle Reviewer schreiben in den einen Review-Bereich des PR. Genau das macht
-ihre Befunde vergleichbar. Siehe
-[KI-Review](/de-DE/handbuch/konzepte/ki-review/) dafür, wie die Teile
-zusammenpassen.
-
-`pr_review` bringt nur einen manuellen Trigger mit. Damit sie bei jedem
-veröffentlichten PR startet, legst du selbst einen Trigger an. Siehe
-[Reviewer-Agenten starten](/de-DE/handbuch/anleitungen/reviewer-starten/). Du
-kannst eines auch direkt von GitHub aus starten, ohne Pipeline-Trigger: erwähne
-den Bot des Servers auf dem PR oder setze das Label `ai-review`. Siehe
-[Aus einem GitHub-PR mit Control Center sprechen](/de-DE/handbuch/anleitungen/github-pr-unterhaltungen/).
+`pr_review` bringt nur einen manuellen Trigger mit. Damit sie bei jedem neuen PR startet, legst du selbst einen Trigger an; siehe [Reviewer-Agenten starten](/de-DE/handbuch/anleitungen/reviewer-starten/). Du kannst eine auch direkt von GitHub aus starten, ohne Pipeline-Trigger: Erwähne den Bot des Servers im PR oder setze das Label `ai-review` — siehe [Aus einem GitHub-PR mit Control Center sprechen](/de-DE/handbuch/anleitungen/github-pr-unterhaltungen/).
 
 Sagt ein Toast „Für diesen Pull-Request läuft bereits ein Review“, ist schon
 eines unterwegs. Bleib auf dem Tab **Review** oder öffne **Pipelines**, um es
@@ -60,108 +25,28 @@ zu finden.
 
 ## Die Befunde lesen
 
-Reviewer erfassen Befunde als **Review-Knoten** im Review-Bereich. Jeder trägt:
+Der Tab **Review** zeigt den Bericht des Leads neben der Befundliste, die du nach Art und Status filtern kannst. Der Bericht beginnt mit dem Urteil, **Ship**, **Hold** oder **Block**; siehe [Das Urteil](/de-DE/handbuch/konzepte/ki-review/#das-verdikt), wie es berechnet wird.
 
-| Feld                 | Beschreibung                                                                                       |
-| -------------------- | -------------------------------------------------------------------------------------------------- |
-| Art                  | `bug`, `suggestion`, `recommendation`, `question` oder `ticket`                                    |
-| Priorität            | P0 (kritisch) → P3 (Kleinigkeit)                                                                   |
-| Kategorie            | `security`, `stability`, `data_integrity`, `correctness`, `performance` oder `maintainability`     |
-| Datei und Zeile      | Wo der Befund verankert ist                                                                        |
-| Ursprünglicher Code  | Der Code, um den es im Befund geht                                                                 |
-| Vorgeschlagener Code | Die vorgeschlagene Korrektur                                                                       |
-| Konfidenz            | Wie sicher sich der Reviewer ist                                                                   |
-| Status               | `open` → `consensus-ready` → `resolved` oder `dismissed`                                           |
+Wenn zwei Reviewer dieselbe Zeile sehr unterschiedlich bewerten, erscheint über der Befundliste ein Hinweis auf eine Meinungsverschiedenheit der Reviewer. Lies die zuerst: Dort ist deine Einschätzung am meisten wert.
 
-Ein Befund erreicht **consensus-ready** erst, wenn ein _Peer_-Reviewer ihn
-bestätigt. Ein Agent kann den eigenen Befund nicht bestätigen, also steigt die
-Einschätzung eines einzelnen Reviewers nie von allein auf.
+Wenn der Pull Request nach der Prüfung weitergeht, zeigt ein Banner **Diese Prüfung ist veraltet**. **Erneut reviewen** startet einen neuen Durchgang, der nur erfasst, was die neuen Commits einbringen, und der Bericht sagt, was seit der letzten Prüfung behoben, ergänzt und noch offen ist.
 
-Der Tab **Review** zeigt die Befundliste, filterbar nach Art und Status, mit
-einem Schalter für verworfene Befunde, neben dem Artefakt, das der
-konsolidierende Agent veröffentlicht hat. Die deterministische Ansicht, Kohorten,
-das Dashboard über mehrere Achsen, Vertrags- und visuelle Diffs, berechnet der
-Server. In der App hat sie keine Oberfläche. Siehe
-[Review-Compute](/de-DE/handbuch/anleitungen/review-compute/) dafür, was der
-Durchgang erzeugt.
+## Auf die Befunde reagieren
 
-## Das Widerspruchs-Panel prüfen
-
-Wenn zwei Reviewer Befunde an derselben Datei und Zeile verankern, sie aber
-sehr unterschiedlich bewerten, Prioritäten um mindestens zwei Stufen
-auseinander oder einer sagt `bug` und der andere `suggestion`, erscheint ein
-Widerspruchs-Panel über der Befundliste. Lies die zuerst: dort laufen die
-Einschätzungen auseinander, und dein Urteil ist am meisten wert.
-
-## Das Verdikt lesen
-
-Wenn der Lead-Agent finalisiert, berechnet er ein **Verdikt**:
-
-| Verdikt   | Bedeutung                                        |
-| --------- | ------------------------------------------------ |
-| **Ship**  | Nichts Blockierendes gefunden                    |
-| **Hold**  | Punkte, die vor dem Merge behoben werden sollten |
-| **Block** | Kritische Punkte, die behoben werden müssen      |
-
-Das Verdikt trägt eine aggregierte Konfidenz und die Befundzahlen je Priorität.
-
-Die Abschnitte **Before merging** und **Fit** des Walkthroughs sind die Empfehlungen des Lead-Agenten: was er zuerst klären würde und ob die Änderung tut, was ihre Beschreibung sagt. Sie ändern das Verdikt nicht.
-
-Danach fließen die Review-Achsen ein, und sie können das Verdikt nur
-**strenger** machen. Eine Achse mit Gate, die fehlschlägt, erzwingt **Block**.
-Eine Achse mit Gate, die nicht zu Ende kam (`partial`) oder gar nicht laufen
-konnte (`unavailable`), erzwingt mindestens **Hold**. Fehlende Evidenz hebt ein
-Gate nie auf.
+- **Sende _n_ Befunde an den Agenten** schreibt eine Korrekturanfrage für die offenen kritischen, wichtigen und geringfügigen Befunde oder für die, die du angehakt hast, in eine Agent-Konversation im Space des PR. Lies oder ändere sie und sende sie dann: Der Agent behebt die Befunde im PR-Branch und pusht.
+- **Kommentiere _n_ ausgewählte** postet die angehakten Befunde als Inline-Kommentare, ohne Urteil.
 
 ## Das Review auf GitHub veröffentlichen
-
-Veröffentlichen ist ein eigener Schritt, den du bewusst auslöst. Die Pipeline
-`pr_review` behält das Review in Control Center. Nach GitHub postet sie nicht.
 
 1. Warte auf dem Tab **Review**, bis **Auf GitHub veröffentlichen** erscheint
 2. Drücke **Auf GitHub veröffentlichen**
 
-Control Center sendet **ein** GitHub-Review. Schon erledigte oder abgelehnte
-Befunde werden übersprungen. Die Schaltfläche nimmt jeden verbleibenden offenen
-Befund mit. (Das MCP-Tool `publish_review_to_github` bleibt standardmäßig bei nur
-von einem Peer bestätigten Befunden.) Befunde mit Anker auf Datei und Zeile
-werden Inline-Kommentare. Alles andere wandert in den Text der Zusammenfassung. Auf GitHub trägt das Review das Verdikt: **Ship** genehmigt den Pull Request,
-**Block** fordert bei einem kritischen Befund Änderungen an, und alles dazwischen
-ist ein Kommentar. Ein Toast zeigt danach **Veröffentlicht**.
-
-Das Review stammt von der KI, daher postet es der Bot von Control Center und nicht du. Der Bot handelt im Rahmen dessen, was du im Repository darfst. @-Erwähnungen in den Befunden werden entschärft, damit der Beitrag niemanden benachrichtigt. Auf der gemeinsamen App Control Center Connect reicht Connect das Review selbst ein, dafür brauchst du Push-Zugriff auf das Repository.
-
-Lehnt GitHub einen Inline-Anker ab, weil die Zeile nicht zum Diff gehört, wird
-das gesamte Review erneut gesendet und jeder Befund in den Text genommen, damit
-nichts stillschweigend verloren geht.
-
-:::caution[Veröffentlichen ist an Schutzregeln gebunden]
-`pr_review.publishReview` deklariert die Aktionsklasse `prPublish` und läuft durch
-den Engpass der Schutzregeln. Ist die aufgelöste Entscheidung `prompt` und keine
-freigebende Person verbunden, wird das Veröffentlichen abgelehnt. Schutzregeln
-fallen geschlossen aus. Lege unter Einstellungen → Arbeitsbereich →
-Agent-Berechtigungen eine ausdrückliche Regel an, wenn es unbeaufsichtigt laufen
-soll.
-:::
-
-Andere mitgelieferte Pipelines posten direkt nach GitHub: `cross_review`,
-`pr_triage`, `ticket_to_pr` und `pre_merge_gate` enden jeweils in einem
-Kommentarschritt, den der Server postet. Nur `pr_review` hält die Ausgabe für
-dich zurück. Keine von ihnen führt einen Merge aus oder genehmigt den PR.
-
-## Reviewer selbst starten
-
-Wenn du steuern willst, welche Rollen den PR prüfen und welche Dateien jede
-davon ansieht, nutze das MCP-Tool `dispatch_reviewers` in einem bestehenden
-Review-Bereich oder füge einer Pipeline Reviewer-Knoten hinzu. Beide Wege, mit
-der genauen Signatur des Tools, stehen in
-[Reviewer-Agenten starten](/de-DE/handbuch/anleitungen/reviewer-starten/).
+Control Center sendet **einen** Review mit jedem offenen Befund, veröffentlicht vom Bot von Control Center. Auf GitHub genehmigt **Ship** den Pull Request, **Block** bei einem kritischen Befund fordert Änderungen an, und alles dazwischen ist ein Kommentar. Siehe [Veröffentlichung bleibt bei dir](/de-DE/handbuch/konzepte/ki-review/#das-veröffentlichen-bleibt-bei-dir) für die Details.
 
 ## Verwandte Anleitungen
 
 - [Einen PR prüfen und mergen](/de-DE/handbuch/anleitungen/pr-pruefen-und-mergen/)
 - [Reviewer-Agenten starten](/de-DE/handbuch/anleitungen/reviewer-starten/)
-- [Review-Compute (Kohorten und Achsen)](/de-DE/handbuch/anleitungen/review-compute/)
 
 ## Verwandte Konzepte
 

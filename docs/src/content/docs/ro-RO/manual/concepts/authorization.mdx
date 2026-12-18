@@ -1,8 +1,8 @@
 ---
 title: Autorizare — cine poate face ce și cum o dovedești
-description: Catalogul de permisiuni din spatele rolurilor din Control Center, jurnalul de audit cu detectarea modificărilor în care ajunge fiecare decizie de autorizare și controalele la nivel de instalare pe care le poate fixa un operator.
+description: Rolurile, accesele la depozite și partajarea pe obiecte din spatele deciziilor de acces ale Control Center, locul proprietarului serverului deasupra lor și jurnalele de audit în care ajunge fiecare decizie.
 slug: ro-RO/manual/concepte/autorizare
-sourceHash: 87b5e5f05a3125350b68ff4f941b019de6eb8989
+sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
 ---
 
 Control Center răspunde la două întrebări de autorizare, iar ele sunt cu adevărat
@@ -11,53 +11,13 @@ roluri și repository-uri. **„Poate acest agent să producă acest efect?”**
 acțiuni, argumente și raza de impact — aceea este
 [Guardrail-uri](/ro-RO/manual/concepte/guardrail-uri/).
 
-Această pagină tratează prima întrebare, plus urma pe care o lasă amândouă.
-
-## Un singur punct de decizie
-
-Fiecare decizie de autorizare din partea oamenilor se rezolvă printr-o singură
-funcție:
-
-```
-can(principal, permission, resource) → allow | deny + why
-```
-
-O **permisiune** este `<domain>:<tier>` — `tickets:write`,
-`members:administer`, `repos:read`. Catalogul este **derivat**, nu scris manual:
-este calculat din însăși suprafața operațiunilor (prefixul numelui operațiunii dă
-domeniul, pragul de rol pe care îl impune deja dă nivelul), astfel încât toate
-cele ~550 de operațiuni poartă o permisiune fără ca cineva să tasteze vreuna.
-
-Această derivare este proprietatea care merită protejată. Înseamnă că o operațiune
-NOUĂ este blocată implicit — modul de eșec al unui model adnotat manual este că
-cineva uită, iar lucrul pe care îl uită este poarta. Un test de tip ratchet
-fixează setul de domenii rezultat, astfel încât adăugarea unei operațiuni sub un
-prefix nou este o decizie de denumire pe care o ia un om, nu un accident.
-
-Cele patru niveluri corespund exact rolurilor predefinite:
-
-| Nivel | Prag de rol | Exemplu |
-|---|---|---|
-| `read` | Invitat | `tickets:read` |
-| `write` | Membru | `tickets:write` |
-| `administer` | Admin | `members:administer` |
-| `own` | Proprietar | `workspace:own` |
+Această pagină tratează prima întrebare, plus înregistrarea pe care o lasă în urmă amândouă. Fiecare decizie se ia pe server; un client ascunde doar comenzile care ar fi refuzate oricum.
 
 ## Roluri
 
-Cinci roluri predefinite — **Proprietar, Admin, Membru, Vizualizator, Invitat** —
-sunt presetări peste acel catalog. Proprietatea este un singur loc per spațiu de
-lucru, cedat explicit prin **Transferă proprietatea** (un proprietar care pleacă
-nu mai poate fi eliminat altfel: deprovisionarea SCIM refuză orice proprietar de
-spațiu de lucru — transferă mai întâi).
+Cinci roluri predefinite, **Proprietar, Admin, Membru, Vizualizator, Invitat**, stabilesc ce poate face o persoană într-un spațiu de lucru (vezi [Gestionarea membrilor](/ro-RO/manual/ghiduri-practice/gestioneaza-membrii/#schimbă-un-rol-sau-accesul-la-depozite)). Proprietatea este un singur loc per spațiu de lucru, cedat explicit prin **Transferă proprietatea**; deprovisionarea prin single sign-on refuză un proprietar de spațiu de lucru, așa că transferă mai întâi.
 
-**Rolurile personalizate sunt substractive.** Un rol personalizat numește o
-presetare de bază (`admin`, `member`, `viewer` sau `guest` — niciodată `owner`) și
-un set de permisiuni ELIMINATE din ea — „admin, dar nu poate gestiona membri”. Nu
-poate acorda niciodată mai mult decât baza sa, ceea ce le face sigure de introdus
-într-o instalare existentă: fiecare verificare existentă rămâne o limită
-superioară validă. Membrii le dețin ca `custom:<id>`, iar un client prea vechi ca
-să înțeleagă acea valoare revine la Invitat în loc să ghicească.
+**Rolurile personalizate sunt substractive.** Un rol personalizat numește o presetare de bază (`admin`, `member`, `viewer` sau `guest` — niciodată `owner`) și un set de permisiuni ELIMINATE din ea — „admin, dar nu poate gestiona membri”. Nu poate acorda niciodată mai mult decât baza sa. Aplicația nu are încă un editor pentru rolurile personalizate: un rol se creează prin operațiunea `roles.upsert` a serverului, iar lista membrilor îi poate atribui apoi rolul.
 
 Sub roluri stau **permisiunile per repo** (`none` / `read` / `review` /
 `write`, vezi [Modificarea codului necesită grantul de scriere](#modificarea-codului-necesită-grantul-de-scriere)):
@@ -94,7 +54,18 @@ Un spațiu pe care cineva nu îl poate deschide nu este listat pentru el nicăie
 
 Pentru o conversație pe care toți ar trebui să o poată citi, creează spațiul fără repository-uri sau doar cu repository-uri pe care toți le pot citi.
 
-Un [dosar partajat din bara laterală](/ro-RO/manual/ghiduri-practice/spatii/#partajează-un-dosar) își transmite rolul spațiilor așezate în el, și nimic mai mult: ține loc de invitația în fiecare spațiu, niciodată de acordul pentru repository sau de citirea de pe forge.
+## Partajarea documentelor, dosarelor și spațiilor
+
+Unele lucruri se partajează câte unul, cu un rol pe obiectul respectiv:
+
+- **Documente** sunt private pentru creatorul lor până la partajare. **Vizualizator** citește, **Editor** modifică, de asemenea, iar **Proprietar** partajează și șterge. Un document poate fi partajat cu persoane, agenți, echipe sau cu fiecare membru al spațiului de lucru.
+- **Dosarele din bara laterală** sunt private pentru creatorul lor până când sunt partajate cu persoane sau cu
+  întregul spațiu de lucru, cu aceleași trei roluri. Rolul unui dosar se transmite spațiilor așezate în el
+  (vezi [Partajarea unui dosar](/ro-RO/manual/ghiduri-practice/spatii/#partajează-un-dosar)).
+- **Un spațiu privat** este deschis doar persoanelor așezate în el. Proprietarul lui adaugă alte persoane și
+  îl șterge. Un administrator al spațiului de lucru îl poate preda sau șterge, dar nu îl poate citi.
+
+Partajarea nu ține locul jumătății care ține de depozite: un spațiu cu depozite are nevoie în continuare de acordarea de cititor și de accesul de citire la platforma de cod pentru fiecare dintre ele. Când un membru este eliminat, administratorul numește cine preia documentele pe care doar el le deținea.
 
 ## Proprietarul serverului
 
@@ -106,71 +77,37 @@ Persoana care a configurat serverul este **proprietarul** lui. Serverul o înreg
 - Să deschidă shell-ul gazdei în terminalul găzduit pe server. Ceilalți primesc un terminal în sandbox, cu limitele unui agent, în directoarele spațiului de lucru.
 - Să deschidă editorul de cod încorporat. Rulează ca utilizatorul propriu al serverului, cu terminalul, sarcinile și extensiile lui.
 - Să deschidă un pull request sau worktree-ul unei conversații într-un editor nativ. Editorul pornește pe ecranul serverului, ca utilizatorul serverului.
-- Să salveze sau să aprobe o definiție de [mediu](/ro-RO/manual/ghiduri-practice/medii/) care rulează ceva pe gazdă: plasare pe gazdă, o verificare care rulează o comandă sau o sarcină de provisionare ori de arhivare.
+- Să salveze sau să aprobe o definiție de [mediu](/ro-RO/manual/referinta/medii/#cine-poate-salva-o-definiție) care rulează ceva pe gazdă:
+  plasare pe gazdă, o verificare care rulează o comandă sau o sarcină de provizionare ori de arhivare.
 - Să ruleze agenți pe un server a cărui mașină nu are sandbox. Rulările celorlalți sunt refuzate acolo, dacă proprietarul nu a pornit serverul cu `--sandbox off`, caz în care agenții fiecărui membru rulează fără izolare (vezi [Agenții pe o gazdă fără sandbox](/ro-RO/manual/concepte/sandbox-si-securitate/#agenți-pe-o-gazdă-fără-sandbox)).
 - Să lege un checkout de repository care se află în afara spațiului de stocare al spațiului de lucru, să confirme unul legat înainte de această regulă și să răsfoiască folderele serverului când adaugă un repository (vezi [Adaugă repository-uri](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/)).
 - Să vadă și să oprească fiecare proces de agent aflat în rulare pe server. Ceilalți văd și opresc doar rulările live ale agenților din spațiile de lucru din care fac parte.
 - Adaugă un server MCP propriu care rulează o comandă pe mașina serverului. Serverele proprii ale celorlalți membri se conectează prin URL (vezi [Serverele tale proprii](/ro-RO/manual/ghiduri-practice/server-mcp/#serverele-tale-proprii)).
 - Aprobă un server MCP al spațiului de lucru care rulează o comandă pe mașina serverului sau ajunge la rețeaua lui privată (vezi [Servere din spațiul de lucru](/ro-RO/manual/ghiduri-practice/server-mcp/#servere-din-spațiul-de-lucru)).
 - Să confirme adresa de e-mail a unei persoane, ca autentificarea unică să o poată potrivi (vezi [Conectează un furnizor OpenID Connect](/ro-RO/manual/ghiduri-practice/sso-oidc/#cum-se-potrivesc-autentificările-cu-conturile-existente)).
-- Să schimbe setările la nivel de instalare: SSO, credențialele providerilor, endpoint-ul MCP și tokenul lui, gestionarea modelelor, Connect și backupurile întregii instalări. Aceste operațiuni declară **autoritate de server** și sunt refuzate pentru toți ceilalți.
-
-Există în mod deliberat o singură identitate de operator și o singură definiție a acesteia.
+- Să schimbe setările la nivel de instalare: SSO, credențialele providerilor, endpoint-ul MCP
+  și tokenul lui, gestionarea modelelor, Connect și backupurile întregii instalări.
 
 ## Jurnalul de audit
 
-Fiecare decizie de autorizare — **permis și refuzat** — este adăugată într-un
-jurnal de audit înlănțuit prin hash, per spațiu de lucru.
+Fiecare decizie a garanțiilor, **permis și refuzat**, se adaugă la un jurnal de audit pentru fiecare spațiu de lucru, cu lanț de hash-uri, afișat ca **Jurnal de audit al autorizărilor** în **Setări → Spațiu de lucru → Permisiuni agent**. Fiecare înregistrare consemnează cine a acționat, în numele cui a acționat, acțiunea, decizia și **regula care a decis**, astfel încât răspunde la întrebarea „ce a făcut de fapt acest agent și cine l-a autorizat?”, nu doar „ce am blocat?”.
 
-Un jurnal doar cu refuzuri răspunde la „ce am blocat?”, dar nu la „ce a făcut de
-fapt acest agent și cine a autorizat?”, care este întrebarea de la care pornește o
-analiză de incident. Așa că fiecare înregistrare consemnează întregul lanț de
-atribuire: principalul care acționează, persoana în numele căreia a acționat,
-delegarea prin care a ajuns, acțiunea și argumentele ei (ca digest), decizia și
-**regula care a decis**.
+Înregistrările sunt înlănțuite: hash-ul fiecăreia îl acoperă pe cel al precedentei, astfel încât editarea, ștergerea sau reordonarea oricărui rând rupe fiecare hash de după el. **Verifică lanțul** rederivă totul și numește prima verigă care nu se susține.
 
-Înregistrările sunt înlănțuite: hash-ul fiecăreia îl acoperă pe cel al precedentei,
-astfel încât editarea, ștergerea sau reordonarea oricărui rând rupe fiecare hash
-de după el. **Verifică lanțul** rederivă totul și numește prima verigă care nu se
-susține. Un jurnal de audit pe care nu îl poți verifica este un jurnal; unul pe
-care îl poți rederiva este o dovadă.
+Jurnalul se păstrează 180 de zile. Înregistrările mai vechi sunt înlocuite cu un punct de control care poartă hash-ul ultimei înregistrări eliminate, astfel încât ce rămâne se verifică în continuare.
 
-Două consecințe care merită știute:
+### Jurnalul de audit
 
-- Tabelul de audit este **exceptat de la curățarea bazată pe vechime**. Un lanț de
-  hash-uri nu poate fi scurtat din mijloc. Retenția este export-apoi-trunchiere, iar
-  trunchierea lasă un punct de control care poartă hash-ul terminal al segmentului
-  eliminat, astfel încât ce supraviețuiește se verifică în continuare până la
-  început.
-- Stă **alături** de cronologia activității, nu peste ea. Cronologia arată ce au
-  făcut oamenii; aceasta arată ce a fost autorizat și refuzat. Un id de corelare
-  comun permite citirea unui apel în ambele.
+**Setări → Server → Jurnal de audit** răspunde la o altă întrebare: cine a schimbat ce, unde și cum s-a încheiat. Citește două jurnale într-un singur tabel. Proprietarul serverului vede operațiunile proprii ale serverului (setările serverului, SSO, backupurile și altele asemenea), consemnate cu numele argumentelor lor, dar niciodată cu valorile lor. Fiecare administrator de spațiu de lucru vede activitatea fiecărui spațiu de lucru pe care îl administrează. Filtrează după **Utilizator**, **Spațiu de lucru**, **Rezultat** (**Reușit**, **Refuzat**, **Eșuat**) și **Oră** sau caută; refuzurile apar ca **Refuzat**. Pagina este afișată doar proprietarului serverului și administratorilor de spațiu de lucru.
 
-Se exportă ca JSON delimitat prin linii noi și poate transmite în flux către un SIEM
-(Splunk, Elastic, Sentinel — un endpoint HTTP cu un bearer token). Transmiterea în
-flux este, prin proiectare, fără garanții: un SIEM picat nu trebuie să blocheze
-niciodată apelul unui instrument de către un agent, iar copia durabilă și
-verificabilă este oricum pe disc.
+## Concepte conexe
 
-## Sesiuni
+- [Garanții](/ro-RO/manual/concepte/guardrail-uri/): ce poate face un agent și regulile din spatele fiecărei decizii
+- [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/): ce ține o rulare de agent pe mașina serverului
+- [Spații de lucru](/ro-RO/manual/concepte/spatii-de-lucru/): granița în care trăiesc toate rolurile și acordările
 
-O instalare poate stabili o **vârstă maximă a sesiunii** și un **timeout de
-inactivitate**. Ambele sunt impuse la verificarea credențialului de dispozitiv
-prin care trece fiecare cale autentificată — o sesiune pe care un client ar putea
-să o ignore răspunde la un chestionar, nu unui atacator. O instalare poate cere și
-SSO, ceea ce dezactivează asocierea manuală pentru dispozitivele noi (cu o
-protecție împotriva blocării: refuză cât timp nu există nicio conexiune SSO
-funcțională).
+## Ghiduri conexe
 
-## Ce nu este
-
-- **Nu sunt ACL-uri per obiect.** Nu există în mod deliberat o permisiune per
-  tichet sau per mesaj. Separarea la nivel de repository este ceea ce cer de fapt
-  echipele și ea există; partajarea per obiect este o suprafață combinatorie fără
-  cerere demonstrată aici.
-- **Nu este un motor de politici pe care îl configurezi într-un DSL.** Vocabularul
-  este închis intenționat, astfel încât întreaga politică poate fi redată, explicată
-  și enumerată.
-- **Nu este impusă nicăieri în afară de server.** Verificările din partea
-  clientului există doar pentru a evita oferirea unui control care va fi refuzat.
-  Decizia autoritativă este întotdeauna a serverului.
+- [Gestionarea membrilor](/ro-RO/manual/ghiduri-practice/gestioneaza-membrii/): roluri și acces la depozite
+- [Scrie documente și tablouri](/ro-RO/manual/ghiduri-practice/documente/#partajează-un-document): partajează un document
+- [Configurează guardrail-urile](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/)

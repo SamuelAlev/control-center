@@ -2,51 +2,24 @@
 title: Tickets et délégation
 description: Pourquoi un ticket suit le travail sans le lancer, comment la délégation est encadrée et ce que le miroir du fournisseur gère ou non.
 slug: fr-FR/manuel/concepts/tickets
-sourceHash: e139984223b114246514863db4a564b44d6d4e6d
+sourceHash: ad969fc4de5312f9018e01dd70ec17987fa23571
 ---
 
-Un ticket est l’unité de travail que Control Center suit. C’est délibérément un
-artefact _bête_ : un titre, un corps, un statut, un responsable et une place
-dans une arborescence. Ce n’est pas l’objet sur lequel les agents s’exécutent —
-le travail des agents vit dans les conversations et la sortie structurée d’une
-exécution vit dans le journal d’exécution.
+Un ticket est l’unité de travail que Control Center suit : un titre, un corps, un statut, un responsable et une place dans une arborescence. Ce n’est pas l’objet sur lequel les agents s’exécutent : le travail des agents vit dans les conversations, et la sortie structurée d’une exécution vit dans le journal d’exécution.
 
 ## L’attribution consigne la propriété ; elle ne lance rien
 
-C’est la chose la plus importante à bien comprendre au sujet des tickets.
+Assigner un ticket à un agent enregistre son responsable et publie un [événement de domaine](/fr-FR/manuel/reference/evenements-de-domaine/#tickets) **Ticket assigné**. Cela ne démarre aucune exécution. Si vous voulez qu’un agent précis travaille sur un ticket, vous le lui demandez dans une conversation, ou une étape de pipeline le lance, ou un autre agent le lui délègue.
 
-Définir `assignedAgentId` écrit un champ et publie un `TicketAssigned`
-[événement de domaine](/fr-FR/manuel/concepts/evenements-de-domaine/). Cet
-événement est un signal d’audit et de notification, ainsi qu’un déclencheur de
-pipeline. **L’attribution à un agent ne démarre aucune exécution.** Aucun
-répartiteur de tickets ne surveille `assignedAgentId` pour réveiller cet agent.
-
-L’exception est une équipe : lorsque `assignedTeamId` est défini,
-`TeamRoutingService` lance le chef d’équipe avec le protocole d’exploitation et
-la composition de l’équipe.
-
-Si vous voulez qu’un agent précis travaille sur un ticket, vous le lui demandez
-dans une conversation, ou une étape de pipeline le lance, ou un autre agent lui
-délègue la tâche. Attribuer un ticket à un agent et attendre est la seule chose
-qui ne produira jamais de travail.
+Deux choses réagissent à une assignation. Un ticket assigné à une **équipe** réveille le leader de l’équipe avec sa liste de membres, afin qu’il confie le travail à un membre. Et tout pipeline doté d’un déclencheur **Ticket assigné** démarre.
 
 ## Miroir et surcouche
 
-Un ticket peut être purement local ou adossé à un outil de suivi externe, et il
-porte les deux sur une même ligne.
+Un ticket peut être purement local ou adossé à un outil de suivi externe tel que Linear, et il porte les deux sur une même ligne.
 
-Le **miroir** — fournisseur, clé externe, URL, titre, description, priorité,
-étiquettes, statut brut et normalisé, horodatages — est un cache lorsque le
-ticket est distant. La source distante y fait alors autorité, et une
-actualisation réécrit le miroir intégralement.
+Le **miroir** (titre, description, priorité, libellés, statut, ainsi que la clé et l’URL propres à l’outil de suivi) appartient à l’outil de suivi lorsque le ticket est distant, et une actualisation le réécrit. La **surcouche** (affectation, délégation, lien vers l’espace, parent, projet, pull requests liées) relève uniquement de Control Center : l’outil de suivi n’en sait rien, et une actualisation ne la touche jamais. C’est cette séparation qui rend la synchronisation sûre.
 
-La **surcouche** — attribution, délégation, lien d’espace, parent, projet, PR
-liées — est propre à Control Center. L’outil de suivi n’en sait rien et une
-actualisation n’y touche jamais.
-
-Cette séparation est précisément ce qui rend la synchronisation sûre : une
-récupération chez le fournisseur peut écraser le miroir sans jamais perdre les
-métadonnées d’orchestration superposées.
+Le ticket de Control Center fait foi pour la suppression : supprimer un ticket est **local uniquement**, si bien qu’un ticket adossé à un fournisseur que vous supprimez peut réapparaître à la prochaine synchronisation.
 
 ## Le graphe de cycle de vie s’impose aux agents, pas à vous
 
@@ -54,122 +27,33 @@ Les statuts s’enchaînent `backlog → open → inProgress → inReview → do
 `blocked` comme boucle latérale et `failed` / `cancelled` comme autres états
 terminaux.
 
-Le graphe de transitions n’est appliqué **que sur le chemin des agents et de
-l’automatisation** — les outils MCP et les réconciliateurs. Une transition
-illégale y est journalisée et ignorée, de sorte qu’un agent confus ne peut pas
-faire reculer un ticket hors d’un état terminal.
-
-Toute modification déclenchée par un utilisateur dans l’interface passe
-`force: true` et contourne entièrement le graphe. Un humain peut déplacer un
-ticket vers n’importe quel statut proposé par le sélecteur — y compris rouvrir un
-ticket terminal. Le sélecteur ne propose pas `failed` ; les agents le
-définissent via `fail_ticket`. Le graphe est un garde-fou pour l’automatisation,
-pas une règle sur la façon dont le travail a le droit de progresser.
-
-`TicketWorkflowService` détient chaque mutation via un point de passage unique
-qui charge la ligne, vérifie qu’elle appartient à l’espace de travail de
-l’appelant et écrit avec une `version` attendue, de sorte que deux modifications
-concurrentes ne peuvent pas s’écraser silencieusement.
-
-Pour le tableau complet des statuts, les transitions, la liste des champs et les
-types de relations, consultez
-[Cycle de vie des tickets](/fr-FR/manuel/reference/cycle-de-vie-des-tickets/).
-
-## Provenance : comment un ticket vient à exister
-
-Chaque ticket possède un `originKind`. L’énumération compte cinq valeurs —
-`manual`, `pipelineStep`, `agentDelegation`, `externalSync`, `recovery` — mais
-seules deux sont écrites aujourd’hui : `manual` (la valeur par défaut de
-`createTicket`, y compris pour les tickets enfants délégués) et `externalSync`
-(le moteur de synchronisation, lors d’une récupération chez le fournisseur).
-`TicketWorkflowService.createTicket` ne prend pas d’argument d’origine, donc
-`pipelineStep`, `agentDelegation` et `recovery` n’atterrissent jamais sur une
-ligne.
+Le graphe de transitions n’est appliqué qu’aux agents et à l’automatisation, si bien qu’un agent confus ne peut pas faire reculer un ticket depuis un état terminal. Une personne peut déplacer un ticket vers n’importe quel statut proposé par le sélecteur, y compris rouvrir un ticket terminé. Le graphe est un garde-fou pour l’automatisation, et non une règle sur la manière dont le travail doit avancer. Voir [Cycle de vie des tickets](/fr-FR/manuel/reference/cycle-de-vie-des-tickets/).
 
 ## Délégation encadrée
 
-La délégation est le moment où un agent crée du travail pour un autre agent, et
-c’est l’endroit où un privilège pourrait fuir ; les gardes vivent donc côté
-serveur, à un point de passage unique, plutôt que dans des instructions de
-prompt.
+La délégation est le moment où un agent crée du travail pour un autre agent, et c’est l’endroit où un privilège pourrait fuir ; les gardes s’exécutent donc côté serveur, plutôt que dans des instructions de prompt. Chaque passage de relais (`delegate_task`, `delegate_ticket`, `ask_agent`) passe les mêmes contrôles avant que quoi que ce soit ne soit créé :
 
-`delegate_task` passe par `TicketWorkflowService.delegateGuarded`, qui calcule la
-profondeur et la racine de l’enfant à partir de la chaîne des parents, puis
-exécute les quatre contrôles de `DelegationGuards` : un saut qui dépasserait
-un **plafond de profondeur de 3**, un saut vers un agent déjà présent dans la
-chaîne (**détection de cycle**), un **plafond d’autonomie** (le niveau effectif
-du délégué dans l’espace ne doit pas dépasser celui du délégant) et une
-**enveloppe budgétaire** (la délégation est facturée au budget d’arrêt strict
-restant du délégant et ne peut pas en créer davantage). Le câblage de production
-fournit les deux ports de résolution. L’autonomie et le budget sont ignorés
-lorsque `from_agent_id` est omis (un budget illimité ou sans politique passe
-aussi). Un refus est levé sous forme de `DelegationRefusedException`, dont le
-message parvient tel quel à l’agent délégant — un refus explicite, jamais un
-no-op silencieux.
+- **Profondeur** : une chaîne de plus de 3 agents est refusée
+- **Cycle** : un passage de relais vers un agent déjà présent dans la chaîne, ou vers un agent qui attend le délégant, est refusé
+- **Plafond d’autonomie** : l’autonomie de l’agent délégué dans l’espace ne doit pas dépasser celle du délégant.
+- **Enveloppe budgétaire** : la délégation consomme le budget restant à arrêt ferme du délégant et ne peut pas en créer davantage.
 
-`delegate_ticket` est le frère aîné, **non gardé** : il appelle
-`createTicket` directement et saute tous les gardes. Préférez `delegate_task`.
-
-Ne confondez pas le plafond de profondeur de délégation (3, sur les chaînes
-`delegate_task`) avec le plafond d’imbrication des sous-agents du harnais intégré
-(2). Ce sont des limites différentes, sur des mécanismes différents.
+Un refus parvient à l’agent délégant avec sa raison. Lorsqu’un ticket délégué se termine, échoue ou est annulé, l’agent qui l’a délégué est réveillé dans la conversation depuis laquelle il l’a délégué.
 
 ## Hiérarchie, liens et projets
 
-Les relations parent et sous-ticket vivent sur `tickets.parent_ticket_id`, gérées
-par `setParent` / `clearParent`. Ce ne sont **pas** des lignes `ticket_links`,
-donc tout ce qui lit les relations d’un ticket doit fusionner les deux sources.
-
-`ticket_links` contient les arêtes orientées entre des tickets par ailleurs sans
-lien :
-
-| Type de lien  | Signification                           |
-| ------------- | --------------------------------------- |
-| `blocks`      | La source bloque la cible               |
-| `relatesTo`   | Les deux tickets sont liés (symétrique) |
-| `duplicateOf` | La source est un doublon de la cible    |
+Un ticket peut avoir un parent et des sous-tickets, et peut bloquer, être lié à ou dupliquer un autre ticket. Supprimer un parent laisse ses sous-tickets comme tickets de premier niveau.
 
 Un **projet** est un regroupement de tickets à l’échelle de l’espace de travail,
 autour d’un objectif commun. Les projets sont propres à Control Center et ne se
 synchronisent jamais avec un fournisseur externe.
-
-## Collaborateurs
-
-Les lignes `TicketCollaborator` permettent de rattacher plus d’un principal à un
-ticket, avec un rôle `assignee`, `collaborator` ou `reviewer`. Humains et agents
-sont des lignes égales en droit — un `principalId` et un `collaboratorType` —
-sans valeur sentinelle pour « l’utilisateur » et sans clé étrangère
-vers l’une ou l’autre table.
-
-## Synchronisation externe
-
-Le ticket de Control Center fait foi. Supprimer un ticket est **local
-uniquement** : un ticket adossé à un fournisseur que vous supprimez n’est
-pas supprimé dans l’outil de suivi et peut réapparaître à la prochaine
-synchronisation. Les collaborateurs et les tickets enfants suivent en cascade.
-
-Les identifiants d’adaptateur sont résolus à chaque appel sur le serveur : la
-connexion Linear ou GitHub propre à une personne pour ce qu’elle fait, et
-l’automatisation Linear de l’espace de travail (ou la clé de service Linear du
-serveur) ou un jeton GitHub limité à un dépôt pour la synchronisation des
-tickets. Une nouvelle connexion est prise en compte dès la requête suivante.
-
-## Tickets et pipelines
-
-Aucun nœud de pipeline ne crée, ne termine ni n’annule de ticket — la palette ne
-contient aucune étape de ce type et le moteur n’appelle pas
-`TicketWorkflowService`. Un déclencheur de pipeline peut néanmoins se déclencher
-sur `TicketAssigned`, `TicketCompleted`, `TicketFailed` ou `TicketCancelled` (ces
-quatre sont les événements de ticket que `EventPayloadMapper` mappe réellement).
-Il n’existe pas de colonne `pipelineRunId` sur le ticket ; le couplage avec
-les pipelines vit dans le journal d’exécution de l’agent.
 
 ## Voir aussi
 
 - [Pipelines et automatisation](/fr-FR/manuel/concepts/pipelines/) : les événements de ticket peuvent déclencher un pipeline
 - [Orchestration](/fr-FR/manuel/concepts/orchestration/) : d’où vient un DAG de sous-tickets
 - [Le modèle d’agent](/fr-FR/manuel/concepts/modele-agent/) : à qui un ticket est attribué
-- [Événements de domaine](/fr-FR/manuel/concepts/evenements-de-domaine/) : les événements du cycle de vie des tickets
+- [Événements de domaine](/fr-FR/manuel/reference/evenements-de-domaine/#tickets) : les événements du cycle de vie des tickets
 - [Cycle de vie des tickets](/fr-FR/manuel/reference/cycle-de-vie-des-tickets/) : statuts, champs, transitions, relations
 - [Créer et gérer des tickets](/fr-FR/manuel/guides/gerer-tickets/)
 - [Déléguer du travail aux agents](/fr-FR/manuel/guides/deleguer-tickets/)

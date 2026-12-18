@@ -2,37 +2,20 @@
 title: Gandingkan peranti
 description: Gandingkan telefon anda (atau pelayar atau desktop kedua) dengan pelayan Control Center anda supaya anda boleh mengikuti armada dari jauh.
 slug: ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti
-sourceHash: cdddda465f2b2cad0ec418e0f03e067f518b2bc1
+sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
 ---
 
-Panduan ini menunjukkan cara menggandingkan telefon dengan Control Center,
-supaya anda boleh membaca mesej dan tiket serta membalas dari mana-mana sahaja.
-Aliran yang sama turut menggandingkan pelayar atau aplikasi desktop kedua. Lihat
-[Kawalan jauh dan mudah alih](/ms-MY/manual-pengguna/konsep/kawalan-jauh/) untuk
-cara pautan ini berfungsi dan model keselamatannya.
+Gandingkan telefon, pelayar kedua atau aplikasi desktop lain dengan pelayan anda. Lihat [Kawalan jauh dan mudah alih](/ms-MY/manual-pengguna/konsep/kawalan-jauh/) untuk cara pautan ini berfungsi dan model keselamatannya.
 
 ## Prasyarat
 
-- Klien desktop atau web yang bersambung ke pelayan anda serta ruang kerja yang telah disediakan. Operasi penggandingan memerlukan klien penuh, jadi telefon yang sudah berganding tidak boleh menggandingkan — atau menarik balik — peranti lain.
-- Pelayan boleh dicapai dari peranti yang anda gandingkan. Dalam rangkaian yang sama, ia berfungsi begitu sahaja; dari tempat yang lebih jauh, geganti berperantara membawa trafik tersebut. Jika panel menunjukkan **Tidak boleh dicapai** dan bukan kod QR atau kelayakan, terbitkan laluan terlebih dahulu — pilihan masuk terowong di **Tetapan → Pelayan → Sambungan & status** (**Kongsi pelayan ini**), atau `--public-url` pelayan (lihat [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/)).
-- Untuk telefon: tiada apa-apa untuk dipasang. Kod QR tersebut membuka aplikasi web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) secara lalai).
-
-**Pengehosan sendiri.** Remote dan broker geganti ialah sumber terbuka dalam repo
-ini: aplikasi telefon (`apps/cc_remote`, PWA web Flutter yang boleh anda terapkan
-ke Cloudflare Pages melalui `wrangler.jsonc`-nya, ke imej nginx `docker/cc_remote`,
-atau ke mana-mana hos statik dengan HTTPS — pekerja perkhidmatan dan IndexedDB
-terikat konteks selamat) dan geganti (`apps/cc_signaling_server`, satu binari Dart
-tanpa keadaan yang tidak menyimpan sebarang data aplikasi dan tidak boleh
-menyahsulit rekod tersulit atau melihat rahsia penggandingan). Namun ia tetap
-melihat IP, pengecam penghalaan, saiz dan masa, serta boleh menggugurkan trafik.
-Lihat README masing-masing untuk langkah binaan dan larian.
+- Klien desktop atau web yang bersambung ke pelayan anda dan ruang kerja yang telah disediakan. Telefon yang sudah digandingkan tidak boleh menggandingkan atau menarik balik peranti.
+- Pelayan boleh dicapai dari peranti yang anda gandingkan. Dalam rangkaian yang sama, ia berfungsi begitu sahaja; dari tempat yang lebih jauh, geganti membawa trafik tersebut. Jika panel menunjukkan **Tidak boleh dicapai** dan bukan kod QR atau kelayakan, terbitkan laluan dahulu: **Kongsi pelayan ini** di **Tetapan → Pelayan → Sambungan & status**, atau `--public-url` pelayan (lihat [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/)).
+- Untuk telefon: tiada apa-apa untuk dipasang. Kod QR tersebut membuka aplikasi web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) secara lalai, atau salinan anda sendiri daripada imej `cc-remote`).
 
 ## Langkah 1: Buka panel penggandingan
 
-Buka **Tetapan → Anda → Peranti anda**. Bahagian **Peranti anda** menyenaraikan
-klien yang berganding dengan akaun anda pada pelayan ini. (Pemilik pelayan
-melihat setiap peranti pada pelayan; orang lain hanya melihat peranti mereka
-sendiri.)
+Buka **Tetapan → Anda → Peranti anda**. Ia menyenaraikan klien yang digandingkan dengan akaun anda pada pelayan ini.
 
 ## Langkah 2: Gandingkan klien baharu
 
@@ -41,64 +24,27 @@ Klik **Pasangkan klien baharu** dalam pengepala halaman, berikannya label (cth.
 **Telefon** — dan klik **Pasangkan**.
 
 - Untuk **telefon**, kod QR akan muncul. Imbasnya dengan kamera telefon, atau salin pautan itu dan buka dalam mana-mana pelayar. Ia mengarahkan aplikasi Remote ke pelayan anda dan membawa kelayakan tersebut.
-- Untuk **pelayar** atau **desktop**, salin pautan yang dipaparkan (atau id peranti dan kunci penggandingan) ke dalam klien baharu itu. Buka pautan itu dalam pelayar, atau tampalkannya ke dalam **Tampal pautan pasangan** pada aplikasi desktop. Jika digandingkan dari desktop, pautan itu dibina daripada URL pelayan sendiri, jadi ia hanya muncul apabila pelayan mempunyai URL yang boleh dicapai oleh peranti lain.
+- Untuk **pelayar** atau **desktop**, salin pautan yang dipaparkan (atau id peranti dan kunci penggandingan) ke dalam klien baharu itu. Buka pautan itu dalam pelayar, atau tampalkannya ke dalam **Tampal pautan pasangan** pada aplikasi desktop.
 
-Kod QR telefon dan pautan yang dicetak oleh `cc_server pair --client-url` pada CLI
-ialah **muatan yang berbeza dan tidak boleh ditukar ganti**: pautan CLI mengisi
-dialog sambungan klien web atau ditampal ke dalam aplikasi desktop, manakala kod QR ini membawa deskriptor sambungan
-penuh pelayan dan cap jari identiti untuk PWA Remote.
-
-Di sisi telefon, membuka pautan penggandingan tidak menggandingkan secara senyap.
-Remote menunjukkan nama pelayan yang diiklankan dan meminta anda mengesahkan
-sebelum ia menyimpan apa-apa. Semak cap jari dalam kod QR terhadap sumber
-dipercayai: mengesahkan nama yang belum disahkan atau kod QR palsu tidak
-membuktikan bahawa pelayan itu milik anda. Klien menyematkan identiti
-bertandatangan dan menolak cap jari yang berubah pada sambungan berikutnya.
+Telefon meminta **Sambung ke pelayan ini?** sebelum ia menyimpan apa-apa. Semak cap jari pelayan dengan sumber yang dipercayai sebelum anda mengesahkan.
 
 :::caution[Kod QR yang diimbas memberikan akses serta-merta]
-Tiada langkah menunggu-kemudian-lulus: peranti yang dijana sudah aktif dari saat
-ia dicipta dan gerbang sambungan hanya memeriksa bahawa kelayakan itu aktif dan
-belum tamat tempoh. Anggap kod QR dan kunci penggandingan seperti kata laluan dan
-tarik balik apa-apa yang tidak sepatutnya anda serahkan. Sesi klien langsung dan
-melalui geganti kedua-duanya memerlukan penyulitan hujung ke hujung; tiada RPC teks biasa.
+Tiada langkah kelulusan: peranti yang dijana aktif sebaik sahaja ia dicipta. Anggap kod QR dan kunci penggandingan seperti kata laluan, dan tarik balik apa-apa yang tidak anda maksudkan untuk diserahkan.
 :::
+
+Untuk menggunakan telefon dari sini, lihat [Gunakan Control Center pada telefon anda](/ms-MY/manual-pengguna/panduan-cara/guna-telefon/).
 
 ## Urus peranti yang berganding
 
-Dari **Tetapan → Anda → Peranti anda** anda boleh:
+Dari **Tetapan → Anda → Peranti anda**, anda boleh **Namakan semula** peranti atau **Tarik balik** yang tidak lagi anda percayai, seperti telefon yang hilang. Menarik balik akan menggugurkan sesi langsungnya dalam beberapa saat dan tidak boleh dibatalkan; gandingkan peranti itu semula untuk memulihkannya.
 
-- **Namakan semula** sesuatu peranti
-- **Tarik balik** peranti yang tidak lagi anda percayai. Menarik balik memusnahkan kelayakannya dan menggugurkan sesi langsungnya dalam beberapa saat, jadi ia gagal secara tertutup apabila menyambung semula
-
-Menarik balik ialah tindakan yang betul untuk telefon yang hilang atau sudah
-diganti. Ia serta-merta dan tidak boleh dipulihkan dari perspektif peranti
-tersebut.
-
-Kelayakan yang dijana dari panel ini dibatasi masa: ia tamat tempoh 30 hari
-selepas dikeluarkan dan gerbang sambungan menggagalkannya secara tertutup selepas
-itu. Kelayakan yang dijana dengan `cc_server pair` pada baris perintah turut tamat tempoh dengan cara yang sama; jalankan `pair` semula untuk mengeluarkan yang baharu, dan tarik balik secara manual apabila mesin
-yang dimaksudkannya sudah dinyahaktifkan.
-
-## Tukar ruang kerja dari telefon
-
-Telefon yang berganding boleh bertukar antara ruang kerja secara bebas daripada
-desktop. Telefon menghantar ruang kerja itu dengan setiap panggilan dan pelayan
-memeriksa keahlian serta peranan anda dalam ruang kerja tersebut pada setiap
-panggilan — jadi telefon hanya mencapai ruang kerja yang anda anggotai dan
-pertukaran di situ tidak pernah mengubah apa yang dipaparkan oleh desktop.
-
-Sesi telefon juga dihadkan kepada senarai izin kecil alat berat baca: ia boleh
-menyenaraikan dan membaca tiket, ejen, ruang, mesej dan artikel suapan serta
-boleh mengemas kini atau menetapkan tiket, menghantar mesej dalam ruang dan
-menandai artikel sebagai telah dibaca atau disimpan. Apa-apa di luar set itu
-ditolak sebelum ia sampai ke dispatcher pelayan.
+Kelayakan tamat tempoh 30 hari selepas dikeluarkan, sama ada dijana di sini atau dengan `cc_server pair`. Gandingkan semula untuk mengeluarkan yang baharu.
 
 ## Panduan berkaitan
 
+- [Gunakan Control Center pada telefon anda](/ms-MY/manual-pengguna/panduan-cara/guna-telefon/)
 - [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/): pastikan pelayan boleh dicapai terlebih dahulu
 - [Sambung ke pelayan jauh](/ms-MY/manual-pengguna/panduan-cara/sambung-ke-pelayan-jauh/): arahkan klien penuh kepadanya
-- [Gunakan ruang](/ms-MY/manual-pengguna/panduan-cara/ruang/): apa yang paling kerap anda lakukan dari telefon
-- [Cipta dan urus tiket](/ms-MY/manual-pengguna/panduan-cara/urus-tiket/): lakukan triage semasa dalam perjalanan
 
 ## Konsep berkaitan
 

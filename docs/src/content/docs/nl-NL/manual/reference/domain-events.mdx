@@ -1,265 +1,107 @@
 ---
 title: Domeingebeurtenissen
-description: Volledige catalogus van de 54 domeingebeurtenissen, hun payloads en de abonnees aan de serverkant die ze consumeren.
+description: Elk domeinevent, welke events een pipeline kunnen starten en de variabelen die elke trigger aan een run meegeeft.
 slug: nl-NL/handleiding/referentie/domeingebeurtenissen
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## Gebeurtenissenbus
+Iets dat in Control Center gebeurt (een pull request dat wordt samengevoegd, een ticket dat wordt toegewezen, een omgeving die gereed komt) wordt gepubliceerd als domeinevent. Vierentwintig ervan kunnen een pipeline starten via een eventtrigger; niets anders kan dat. Een run leest de gegevens van het event als `{{key}}`-variabelen in prompts, scripts en voorwaarden.
 
-De `DomainEventBus` is een broadcast-publish/subscribe-bus die binnen één proces draait. Uitgevers roepen `publish(event)` aan; abonnees consumeren een getypeerde `on<T>()`-stream. Elke gebeurtenis implementeert `DomainEvent` en draagt `occurredAt`.
+Zolang een run die een event startte nog loopt, start hetzelfde event opnieuw geen tweede run van die pipeline. **Ruimte verwijderd**, **Ruimte gearchiveerd** en **Omgevingsproces beëindigd** dragen niets waarop gematcht kan worden, dus elke levering start een run.
 
-**De bus draait in `cc_server`.** Elke uitgever en elke actieve abonnee leeft daar. Geen enkele client ziet deze bus — de server stuurt een zorgvuldig samengestelde subset door als `notifications/*` JSON-RPC-frames, per abonnee gefilterd op werkruimtelidmaatschap.
+## Triggerevents
 
-| Onderdeel                                                   | Aantal                                      |
-| ----------------------------------------------------------- | --------------------------------------------- |
-| Concrete gebeurtenisklassen                                 | 54                                          |
-| Bronbestanden (`packages/cc_domain/lib/core/domain/events/`) | 14 (plus `domain_event_bus.dart`)           |
-| Abstracte bases die nooit rechtstreeks worden gepubliceerd  | 1 (`TaskLifecycleEvent`, een sealed hiërarchie) |
+Het label in de kiezer is wat de node-bibliotheek van de editor toont; het eventtype is wat bij de trigger wordt opgeslagen.
 
-Elke gebeurtenis in de catalogus hieronder woont in die ene map; er zijn nergens anders domeingebeurtenissen gedeclareerd.
+### Pull requests
 
-## Gebeurtenissen rond werkruimtes, agenten en repo's
+| Labelkiezer | Eventtype | Wordt geactiveerd wanneer | Variabelen | Ingebouwde listener |
+| --- | --- | --- | --- | --- |
+| Externe PR geopend | `ExternalPrDetected` | Een pull request is geopend op de codehost, niet vanuit Control Center | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| PR gepubliceerd | `PullRequestPublished` | Een pull request is geopend vanuit Control Center of door een agent | `pr_id`, `repo_owner`, `repo_name` | |
+| PR-status gewijzigd | `PullRequestStatusChanged` | De pull request is samengevoegd, gesloten, geopend, heropend of goedgekeurd | `status`; `pr_id`, `repo_full_name`, `pr_number` wanneer bekend | `release_notes` (gefilterd op `merged`) |
+| PR samengevoegd | `PrMerged` | De pull request is samengevoegd, niet gesloten of heropend | `pr_id`, `agent_id` | |
+| PR-head gewijzigd | `PrHeadChanged` | Nieuwe commits worden gepusht naar een open pull request | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| Review verouderd | `ReviewBecameStale` | Nieuwe commits schuiven de pull request voorbij de commit die een afgeronde AI-review las | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
 
-| Gebeurtenis         | Payload                                                | Wordt gepubliceerd wanneer                               |
-| ------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| `WorkspaceCreated`  | `workspaceId`                                          | Werkruimte wordt aangemaakt                             |
-| `AgentRunCompleted` | `agentId`, `runId?`, `workspaceId?`, `conversationId?` | De processtroom van de agent eindigt, voordat de eindtoestand is geschreven. Alleen bewaard voor de PR-gesprekbrug en analytics |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | De eindtoestand van een run is geschreven; per run precies één keer gepubliceerd. `endReason` is `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` of `serverStopped`. De run van een subagent publiceert er geen |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | Een doel eindigt, of begint te wachten op de review van een persoon |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | Een schema of bewaking eindigt (één keer aangeroepen, verlopen, het aantal runs of de kosten op, geannuleerd, het doel is geëindigd, de persoon is vertrokken) |
-| `AgentAwaitingInput` | `workspaceId`, `kind`, `summary`, `spaceId?`, `conversationId?`, `agentId?`, `agentName?` | Een agent begint op een mens te wachten: een goedkeuring, een `ask_user`-vraag of een run die stilstaat op inloggegevens (`kind` is `approval`, `question` of `credential`) |
-| `RepoAdded`         | `repoId`, `path`, `workspaceId`                        | Een repo wordt geregistreerd; start code-indexering op de achtergrond |
-| `SkillUpdated`      | `workspaceId`, `slug`, `origin`, `computedHash`, `scanVerdict?` | Een skill wordt geïnstalleerd of bijgewerkt, met het oordeel van de toeleveringsketenscan erbij |
+**PR-status gewijzigd** is de enige eventtrigger met een filter in de editor: kies een of meer statussen onder **Alleen wanneer de status is**.
 
-## PR- en reviewgebeurtenissen
+### Tickets
 
-Het eerste blok is de eigen levenscyclus van de PR. Het tweede is de **bewaking van eigen PR's**: signalen over een PR die *jij* hebt geopend, elk met `forUserId`, zodat de poll ze naar de persoon in kwestie kan sturen in plaats van ze breed uit te zenden.
+| Labelkiezer | Eventtype | Wordt geactiveerd wanneer | Variabelen | Ingebouwde listener |
+| --- | --- | --- | --- | --- |
+| Ticket aangemaakt | `TicketCreated` | Er wordt een ticket aangemaakt in deze werkruimte | `ticket_id` | |
+| Ticketstatus gewijzigd | `TicketStatusChanged` | Een ticket verplaatst zich tussen statussen | `ticket_id`, `from`, `to` | |
+| Ticket toegewezen | `TicketAssigned` | Een ticket wordt toegewezen aan een persoon, agent of team | `ticket_id`, `ticket_title`; `ticket_body`, `ticket_url` wanneer ingesteld | `ticket_to_pr` |
+| Ticket voltooid | `TicketCompleted` | Een ticket wordt succesvol afgerond | `ticket_id` | |
+| Ticket mislukt | `TicketFailed` | Een agentrun is mislukt en het ticket is als mislukt gemarkeerd | `ticket_id`, `error_message` | |
+| Ticket geannuleerd | `TicketCancelled` | Een ticket wordt geannuleerd en wordt niet voortgezet | `ticket_id` | |
 
-| Gebeurtenis                | Payload                                                                  | Wordt gepubliceerd wanneer                                                                                                          |
-| -------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `PullRequestPublished`     | `prId`, `workspaceId`, `repoOwner`, `repoName`                           | Agent opent een PR                                                                                                                  |
-| `PullRequestStatusChanged` | `status`, `workspaceId`, `prId?`, `repoFullName?`, `prNumber?`           | PR wordt samengevoegd/gesloten/geopend/heropend/goedgekeurd                                                                         |
-| `PrMerged`                 | `prId`, `workspaceId`, `agentId`                                         | PR wordt samengevoegd — een smal signaal dat alleen merges betreft, bewaard voor analytics/meldingen                                |
-| `PrReviewRequested`        | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | GitHub vraagt om een review van de servergebruiker (meldingenpoll, `review_requested`)                                              |
-| `PrMentioned`              | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | De servergebruiker wordt vermeld bij een PR (meldingenpoll, `mention`)                                                              |
-| `ExternalPrMerged`         | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `mergedByLogin?` | Een extern gevolgde (niet-agent-)PR wordt samengevoegd, gedetecteerd door de GitHub-meldingenpoll; komt overeen met de meldingscategorie `prMerged` |
-| `ExternalPrDetected`       | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `author`, `workspaceId?` | Niet-agent-PR gevonden via polling — alleen voor pipelines (stuurt `external_pr_welcome` aan), levert geen melding op                 |
-| `PrHeadChanged`            | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `previousHeadSha`, `headSha`, `workspaceId` | De head-SHA van de PR is verschoven — de auteur heeft gepusht                                      |
-| `ReviewBecameStale`        | `workspaceId`, `spaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `reviewedHeadSha`, `headSha` | Een afgeronde AI-review beschrijft de PR die hij heeft gereviewd niet meer. Gaat alleen af wanneer er een review bestaat voor de vervangen commit, zodat het een signaal blijft in plaats van een ping bij elke push |
+### Spaces en berichten
 
-### De bewaking van eigen PR's
+| Labelkiezer | Eventtype | Wordt geactiveerd wanneer | Variabelen | Ingebouwde listener |
+| --- | --- | --- | --- | --- |
+| Bericht ontvangen | `MessageReceived` | Er komt een nieuw bericht binnen in een space | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| Space verwijderd | `SpaceDeleted` | Een space wordt verwijderd | `space_id` | `pr_merged_cleanup` |
+| Space gearchiveerd | `SpaceArchived` | Een space wordt gearchiveerd | `space_id` | |
+| Provisioning van space gewijzigd | `SpaceProvisioningChanged` | De opzet van de worktrees van een space begint, eindigt of mislukt | `space_id`, `status` | |
 
-Alle zes dragen `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle` en een optionele `forUserId` mee.
+### Omgevingen
 
-| Gebeurtenis               | Aanvullende payload                                                                 | Wordt gepubliceerd wanneer                                                     |
-| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `PrMergeReadinessChanged` | `ready`, `reason`                                                                    | Een PR van jou werd samenvoegbaar, of is dat niet meer                        |
-| `PrReviewDecisionChanged` | `decision`, `reviewersRemaining`, `approverLogin?`                                   | Een reviewer keurde goed, vroeg wijzigingen of zag een goedkeuring ingetrokken worden |
-| `PrChecksStatusChanged`   | `failing`, `failingCheckName?`, `failingCheckUrl?`                                   | CI werd rood, of herstelde                                                    |
-| `PrCommentMentioned`      | `commentId`, `authorLogin`, `bodyPreview`, `isReviewComment`, `threadId?`, `path?`, `line?` | Iemand vermeldde je in een PR-opmerking of reviewopmerking                |
-| `PrThreadReplied`         | `commentId`, `authorLogin`, `bodyPreview`, `threadId?`, `path?`, `line?`             | Iemand antwoordde in een reviewthread waarin je zit                           |
-| `PrThreadResolved`        | `threadId`, `commentId?`, `path?`, `line?`                                           | Iemand markeerde een reviewthread waarin je zit als opgelost                  |
+| Labelkiezer | Eventtype | Wordt geactiveerd wanneer | Variabelen | Ingebouwde listener |
+| --- | --- | --- | --- | --- |
+| Omgevingsstatus gewijzigd | `EnvironmentStatusChanged` | Een omgeving van een space gaat naar een nieuwe status | `space_id`, `environment_id`, `status` | |
+| Omgeving gereed | `EnvironmentReady` | Een omgeving van een space is gestart en kan worden gebruikt | `space_id`, `environment_id`; `url` wanneer er een adres is | |
+| Omgeving opgeruimd | `EnvironmentDestroyed` | Een omgeving van een space wordt afgebroken | `space_id`, `environment_id` | |
+| Omgevingsproces beëindigd | `EnvironmentProcessExited` | Een proces dat door een omgeving wordt uitgevoerd, wordt beëindigd | `space_id`, `environment_id`, `component_id`, `exit_code` | |
 
-### De pull-requestbewaking
+### Werkruimte
 
-Gepubliceerd door de poller van open pull requests voor elke pull request die hij pollt, wie hem ook schreef, voor de `on:pr_*`-bewakingen van agenten. Alle drie dragen `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `headRef` en `authorLogin`.
+| Labelkiezer | Eventtype | Wordt geactiveerd wanneer | Variabelen | Ingebouwde listener |
+| --- | --- | --- | --- | --- |
+| Repository toegevoegd | `RepoAdded` | Een repository wordt aan deze werkruimte gekoppeld | `repo_id`, `repo_local_path`, `repo_name` (de mapnaam van de checkout), `analyze_architecture` (altijd waar) | `index_code` |
+| Skill bijgewerkt | `SkillUpdated` | Een skill wordt geïnstalleerd of bijgewerkt | `slug`, `origin`, `computed_hash`; `scan_verdict` wanneer gescand | `skill_analysis` |
+| Budgetdrempel overschreden | `BudgetThresholdCrossed` | De uitgaven van een werkruimte of agent overschrijden de drempel | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| Meeropname gestopt | `MeetingRecordingStopped` | Een meeropname wordt afgerond | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
 
-| Gebeurtenis | Aanvullende payload | Wordt gepubliceerd wanneer |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | Elke controle van de head van de pull request is afgerond |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | De pull request kreeg een review of nieuwe opmerkingen |
-| `PrWatchClosed` | `merged` | De pull request is samengevoegd of gesloten |
+## Overige starts
 
-## Berichtengebeurtenissen
+| Start | Variabelen |
+| --- | --- |
+| Handmatige run | De invoer die de pipeline heeft gedeclareerd, onder hun sleutels. Een **Repository**-invoer zet `repo_id`, `repo_local_path` en `repo_full_name`, plus `repo_owner` en `repo_name` wanneer de repo een forge-remote heeft |
+| Planning | `trigger_id`, `planned_at` (wanneer de run gepland stond, ISO 8601) |
+| Webhook | `trigger_id`, `raw_body`; `payload` (de body gedecodeerd, wanneer het een JSON-object is) en `eventAction` (wanneer de afzender er een opgeeft) |
 
-| Gebeurtenis                | Payload                                                                                                                    | Wordt gepubliceerd wanneer                                                                                                                                                                  |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageReceived`          | `spaceId`, `messageId`, `senderName`, `contentPreview`, `isAgentMessage`, `workspaceId?`, `mentions`, `requestedByUserId?`, `senderUserId?` | Er komt een nieuw bericht binnen                                                                                                                                          |
-| `SpaceCreated`             | `spaceId`, `workspaceId`                                                                                                   | Ruimte wordt aangemaakt                                                                                                                                                                      |
-| `SpaceDeleted`             | `spaceId`, `workspaceId`                                                                                                   | Ruimte wordt verwijderd                                                                                                                                                                      |
-| `SpaceProvisioningChanged` | `workspaceId`, `spaceId`, `status`, `step?`                                                                                | De werkruimte die bij de ruimte hoort gaat provisioneren, bereikt een stap (een repo klonen, een PR uitchecken, een agent opzetten) of klapt om naar gereed/mislukt — de chatbrug vertelt dat op zijn taakkaart |
+## Variabelen die elke run heeft
 
-## Ticketgebeurtenissen
+| Variabele | Beschrijving |
+| --- | --- |
+| `workspace_id` | De werkruimte waarin de pipeline draait |
+| `pipeline_run_id` | Deze run |
+| `step_id` | De stap die het leest |
+| `requested_by_user_id` | Het lid dat de run is gestart; ontbreekt wanneer een gebeurtenis, een planning of een webhook de run heeft gestart |
 
-| Gebeurtenis            | Payload                                                                                                                      | Wordt gepubliceerd wanneer               |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `TicketCreated`        | `ticketId`, `workspaceId`                                                                                                    | Ticket wordt aangemaakt                  |
-| `TicketAssigned`       | `ticketId`, `ticketTitle`, `ticketBody?`, `ticketUrl?`, `assignedAgentId?`, `assigneeType`, `assignedTeamId?`, `workspaceId` | Ticket toegewezen aan een principaal of team |
-| `TicketCompleted`      | `ticketId`                                                                                                                   | Het werk is klaar (eindtoestand)         |
-| `TicketFailed`         | `ticketId`, `errorMessage`                                                                                                   | Agent mislukt (eindtoestand)             |
-| `TicketCancelled`      | `ticketId`                                                                                                                   | Ticket geannuleerd (eindtoestand)        |
-| `TicketStatusChanged`  | `ticketId`, `workspaceId`, `from`, `to`                                                                                      | Elke statuswijziging                     |
-| `TicketReassigned`     | `ticketId`, `workspaceId`, `fromAgentId?`, `toAgentId?`                                                                      | Ticket opnieuw toegewezen                |
-| `TicketDetailsUpdated` | `ticketId`, `workspaceId`                                                                                                    | Titel, beschrijving of prioriteit verandert |
+Elke stap schrijft zijn resultaat ook onder zijn eigen **Uitvoersleutel**, die latere stappen op dezelfde manier lezen. De lijst **Variabele invoegen** in de editor toont wat een stap op dat punt in de graaf kan lezen.
 
-## Gebeurtenissen in de taaklevenscyclus
+## Overige gebeurtenissen
 
-De uniforme stream van de taaklevenscyclus — één gedispatchte agentrun, gesleuteld op het id van zijn runlog. Elke gebeurtenis draagt `taskId`, een monotone `seq` per taak, `workspaceId?`, `agentId?` en een `phase`; de rijen hieronder vermelden alleen de extra velden.
+Deze gebeurtenissen informeren mensen, wekken agents of werken de app bij, maar ze kunnen geen pipeline starten.
 
-| Gebeurtenis                 | Payload                       | Wordt gepubliceerd wanneer                                                                       |
-| --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `TaskDispatched`            | —                             | Taak wordt aan een backend overgedragen voor uitvoering                                          |
-| `TaskRunning`               | —                             | Taak begon uitvoer te produceren                                                                 |
-| `TaskWaitingLocalDirectory` | `lockedPath`, `holderTaskId?` | Taak wordt geparkeerd — een andere taak bezit het padslot op schijf dat hij nodig heeft         |
-| `TaskProgress`              | `note?`                       | Voortgangscontrolepunt halverwege de run                                                         |
-| `TaskMessage`               | `messageType`, `content`      | Gestreamd bericht (text/thinking/tool_use/tool_result/error); gerapporteerd onder de fase `progress` |
-| `TaskCompleted`             | `summary?`                    | Taak is geslaagd                                                                                 |
-| `TaskFailed`                | `errorMessage`                | Taak is met een fout afgerond                                                                    |
-| `TaskCancelled`             | —                             | Taak geannuleerd voordat hij klaar was                                                           |
-
-De enum `TaskPhase` heeft ook een lid `queued`, maar niets publiceert een queued-gebeurtenis — er is geen klasse `TaskQueued`. Het eerste waarneembare frame van een taak is `TaskDispatched`.
-
-## Pipelinegebeurtenissen
-
-| Gebeurtenis            | Payload                                       | Wordt gepubliceerd wanneer                                                  |
-| ---------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
-| `PipelineRunCompleted` | `workspaceId`, `pipelineRunId`, `templateId`  | Run is klaar                                                                |
-| `PipelineRunCancelled` | `workspaceId`, `pipelineRunId`, `templateId`  | Run geannuleerd (door de gebruiker of het systeem) — een bewuste stop, geen fout |
-| `PipelineRunFailed`    | `workspaceId`, `pipelineRunId`, `templateId`, `errorMessage` | Run mislukt                                                 |
-
-Alleen eindovergangen worden gepubliceerd. Er is geen `PipelineRunStarted` en geen gebeurtenis per stap: de voortgang van een stap bereikt clients via de eigen rijen van de run en de stream van de taaklevenscyclus van de agent die hij heeft gedispatcht, niet via de bus.
-
-## Observability-gebeurtenissen
-
-| Gebeurtenis              | Payload                                                                                                  | Wordt gepubliceerd wanneer    |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `ActivityLogged`         | `id`, `actorType`, `actorId?`, `action`, `entityType`, `entityId?`, `details?`, `workspaceId?`, `runId?` | Er wordt een regel in het auditspoor aangemaakt |
-| `BudgetThresholdCrossed` | `scopeType`, `scopeId`, `spentMicros`, `budgetMicros`, `isHardStop`                                        | Uitgaven overschrijden de drempel |
-
-## Gebeurtenissen rond identiteit en lidmaatschap
-
-| Gebeurtenis                  | Payload                         | Wordt gepubliceerd wanneer                                                                                |
-| ---------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `WorkspaceMemberAdded`       | `workspaceId`, `userId`, `role` | Een gebruiker komt bij een werkruimte (uitnodiging inwisselen of toevoegen door een beheerder)            |
-| `WorkspaceMemberRemoved`     | `workspaceId`, `userId`         | Een lid wordt verwijderd — actieve sessies van die gebruiker binnen de werkruimte moeten de toegang onmiddellijk opnieuw controleren |
-| `WorkspaceMemberRoleChanged` | `workspaceId`, `userId`, `role` | De rol van een lid verandert                                                                               |
-
-Lidmaatschap is het hele identiteitsoppervlak op de bus. Het aanmaken van gebruikers en het intrekken van apparaten gebeuren wel, maar ze worden niet als domeingebeurtenissen gepubliceerd — intrekking wordt rechtstreeks tegen actieve sessies afgedwongen in plaats van via de bus te lopen.
-
-## Agenda- en vergadergebeurtenissen
-
-| Gebeurtenis               | Payload                                                                                | Wordt gepubliceerd wanneer                                                                                  |
-| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `CalendarAuthExpired`     | `workspaceId`, `accountEmail`                                                          | De OAuth-refresh token van een gekoppeld account is permanent ongeldig (één keer gepubliceerd per verbreking) |
-| `MeetingStartingSoon`     | `workspaceId`, `eventId`, `title`, `startTime`, `meetingUrl?`                          | Een agenda-afspraak begint binnen het geconfigureerde voorloopvenster                                       |
-| `MeetingRecordingStopped` | `workspaceId`, `meetingId`, `title`, `userNotes`, `transcript`, `summaryInstructions?` | Een vergaderopname is klaar en start de ingebouwde pipeline `meeting_summary`                                |
-
-## Riggebeurtenissen
-
-| Gebeurtenis         | Payload                                       | Wordt gepubliceerd wanneer                                                                                                       |
-| ------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `RigClosedEvent`    | `workspaceId`, `rigId`, `reason`              | Een rig is verdwenen, met zijn sluitingsreden; consumenten reageren alleen op `backendFailure` — elke andere reden is aangevraagd of gaat gepaard met een `RigReaped` |
-| `RigControlChanged` | `workspaceId`, `rigId`, `controller?`         | Een mens nam de exclusieve controle over een rig over of gaf die terug (`controller` is null bij vrijgave — de gebeurtenis legt niet vast wie heeft losgelaten) |
-| `RigReaped`         | `workspaceId`, `rigId`, `reason`, `agentId?`  | Het systeem heeft een machine teruggeëist: idle, TTL of geheugendrukevictie (gerapporteerd als `idleTimeout`), met de aansturende agent |
-
-Een rig die **opent** is geen gebeurtenis. De boot rondt af en de rij van de rig klapt om naar gereed; er wordt niets gepubliceerd, dus er is geen `RigOpened` om je op te abonneren.
-
-## Subdomeinen zonder enige gebeurtenis
-
-Verschillende subsystemen die van buitenaf gebeurtenisgestuurd lijken, zijn dat niet. Ze staan hier omdat hun afwezigheid een ontwerpbeslissing is die je wilt kennen voordat je op zoek gaat naar een hook:
-
-| Subdomein           | Hoe de status wél verandert                                                                             |
-| ------------------- | --------------------------------------------------------------------------------------------------------- |
-| Geheugen            | `propose_fact` en vrienden schrijven en geven terug; recall leest. Niets publiceert bij een feit of conflict |
-| Orkestratie         | Het voorstel, de goedkeuring ervan en de gegenereerde pipelinerun zijn rijen en RPC-aanroepen           |
-| Plandocumenten      | `submit_plan` schrijft een revisie; goedkeuring materialiseert een orkestratie. Geen van beide wordt aangekondigd |
-| Artefacten          | `publish_artifact` / `revise_artifact` schrijven revisies rechtstreeks                                  |
-| Goedkeuringen       | Escalatie wordt binnen de goedkeuringsworkflowservice afgehandeld                                       |
-| Ticketsynchronisatie | De leverancierscoördinator abonneert zich op de ticketgebeurtenissen hierboven; inkomende webhooks worden rechtstreeks toegepast |
-| Agendaverversing    | Een sync upsert afspraken en de client leest opnieuw; er is geen verversingsbroadcast                   |
-
-## Abonnees
-
-Elke abonnee hieronder wordt geconstrueerd in `runCcServer` (of in een service die het opbouwt). Er is geen abonnee aan de clientkant.
-
-| Abonnee                             | Gebeurtenissen die hij consumeert                                                                     |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `WorkspaceSeeder`                   | `WorkspaceCreated`                                                                                   |
-| Seeden van starter-evalsuites (inline) | `WorkspaceCreated`                                                                                |
-| Provisioneren van chatruimtes (inline) | `SpaceCreated`                                                                                    |
-| `PipelineTriggerDispatcher`         | Elke `DomainEvent`; elke ingeschakelde trigger filtert op zijn eigen type                            |
-| `SubPipelineResumeListener`         | `PipelineRunCompleted`, `PipelineRunFailed`                                                          |
-| `PipelineCostRollupListener`        | `AgentRunSettled`                                                                                    |
-| `BudgetEvaluationListener`          | `AgentRunSettled`                                                                                    |
-| `MeetingSummaryReconciler`          | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` (alleen runs van `meeting_summary`) |
-| `PipelineStepResumeListener`        | `AgentRunSettled`                                                                                    |
-| `AgentRunTaskCompleter`             | `AgentRunSettled`                                                                                    |
-| `GoalSupervisor`                    | `AgentRunSettled` — bepaalt de volgende stap van het doel                                            |
-| `CheckerDispatchListener`           | `AgentRunSettled` — zet de checker in de wachtrij als wekbeurt; slaat doelsegmenten en reviews over  |
-| `TeamRoutingService`                | `AgentRunSettled`, `TicketAssigned`                                                                  |
-| `WakeQueueService` | `AgentRunSettled` — levert wekbeurten af die wachtten tot de run eindigde |
-| `WakeRuleService` | `AgentRunSettled` (zelf-getimede lussen), `GoalSettled` (beëindigt de schema's van een doel), `PrWatch*`, `EnvironmentProcessExited`, `EnvironmentReady`, het eindigen van tickets en pipeline-runs (bewakingen), `WorkspaceMemberRemoved` (beëindigt de schema's van die persoon) |
-| `PeerAskService` | `AgentRunSettled` — beslecht vragen die agenten elkaar stelden en wekt de vrager |
-| `LimitParkService` | `AgentRunSettled` met `usageLimit` — wacht op de reset door de provider |
-| `ImprovementReviewService` | `GoalSettled` (een geverifieerd doel) en `AgentRunSettled` — zet de verbeteringsreview in de wachtrij en leest het resultaat |
-| Pipeline-doelstap (`goal.pursue`) | `GoalSettled`, `AgentRunSettled`, `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` — hervat de stap, belast de orkestratie en volgt de pipeline-run |
-| `OrchestrationRunListener`          | `PipelineRunCancelled`, `PipelineRunFailed`                                                          |
-| `MultiVendorTicketSyncCoordinator`  | `TicketCreated`, `TicketAssigned`, `TicketReassigned`, `TicketStatusChanged`, `TicketDetailsUpdated` |
-| `WorktreeGcListener`                | `TicketCompleted`, `TicketCancelled`, `SpaceDeleted`, `PrMerged`, `PullRequestStatusChanged`         |
-| `ChatBridgeService`                 | `MessageReceived`, `SpaceProvisioningChanged`                                                        |
-| `ActivityLogPersister`              | `ActivityLogged`                                                                                     |
-| `RigEventListener`                  | `RigControlChanged`, `RigReaped`, `RigClosedEvent` — injecteert een bericht in gewone taal op de stuurbaan van de aansturende agent |
-| `StaleReviewWatcher`                | `PrHeadChanged` — publiceert `ReviewBecameStale` alleen wanneer er een afgeronde review bestaat voor de vervangen commit |
-| `GitHubPrConversationBridge`        | `AgentRunCompleted` — uitgaande antwoorden in PR-gesprekken                                          |
-| `NotificationFeedRecorder`          | De tweeëntwintig gebeurtenissen van de meldingsklasse hieronder                                       |
-| `RemoteEventForwarder`              | Die tweeëntwintig plus `TicketReassigned` en elke `TaskLifecycleEvent`. De drie lidmaatschapsgebeurtenissen maken alleen de lidmaatschapscache per werkruimte ongeldig; ze worden niet als frames doorgestuurd |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved` — laat de gekoppelde werkruimte-abonnementen van die gebruiker vallen; de socket blijft open |
-
-`TicketAssigned` is een audit- en meldingssignaal en een pipelinetrigger. Toewijzing aan een agent legt eigenaarschap vast en start geen run — er is geen ticketdispatcher. Toewijzing aan een team (`assignedTeamId` ingesteld) is de uitzondering: `TeamRoutingService` dispatcht de teamleider.
-
-Live toasts komen uit de wire frames hieronder.
-
-## Meldingstoewijzing
-
-Op de server zetten `NotificationFeedRecorder` en `RemoteEventForwarder` deze gebeurtenissen om in `notifications/*` wire frames (`notification_wire.dart`). Op de client zet `RpcNotificationMapper` → `mapNotificationFrame` een frame om in een `AppNotification`.
-
-Er zijn precies **zeventien** meldingscategorieën. Verschillende gebeurtenissen komen overeen met meer dan één wire-methode, omdat het frame de overgang draagt (mislukt versus hersteld) terwijl de categorie de vraag draagt ("wat doet CI?").
-
-| Categorie              | Brongebeurtenis           | Wire-methode                                                           |
-| ---------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| `newMessage`           | `MessageReceived`         | `notifications/message_received` (vermeldt jou)                        |
-| `agentRunCompleted`    | `MessageReceived`         | `notifications/message_received` (`is_agent_message`, zonder vermelding van jou) |
-| `agentAwaitingInput`   | `AgentAwaitingInput`      | `notifications/agent_awaiting_input`                                   |
-| `ticketAssigned`       | `TicketAssigned`          | `notifications/ticket_assigned`                                        |
-| `ticketStatusChanged`  | `TicketStatusChanged`     | `notifications/ticket_status_changed`                                  |
-| `pullRequestPublished` | `PullRequestPublished`    | `notifications/pr_published`                                           |
-| `prMerged`             | `PrMerged`                | `notifications/pr_merged`                                              |
-| `prMerged`             | `ExternalPrMerged`        | `notifications/external_pr_merged`                                     |
-| `prMentioned`          | `PrMentioned`             | `notifications/pr_mentioned`                                           |
-| `prMentioned`          | `PrCommentMentioned`      | `notifications/pr_comment_mentioned`                                   |
-| `reviewRequested`      | `PrReviewRequested`       | `notifications/pr_review_requested`                                    |
-| `reviewStale`          | `ReviewBecameStale`       | `notifications/review_stale`                                           |
-| `prMergeReadiness`     | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked`                 |
-| `prReviewDecision`     | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus`       | `PrChecksStatusChanged`   | `notifications/pr_checks_failed` / `pr_checks_recovered`               |
-| `prThreadActivity`     | `PrThreadReplied`         | `notifications/pr_thread_replied`                                      |
-| `prThreadActivity`     | `PrThreadResolved`        | `notifications/pr_thread_resolved`                                     |
-| `meetingStartsSoon`    | `MeetingStartingSoon`     | `notifications/meeting_starting_soon`                                  |
-| `calendarAuthExpired`  | `CalendarAuthExpired`     | `notifications/calendar_auth_expired`                                  |
-| `rigStatusChanged`     | `RigControlChanged`       | `notifications/rig_control_changed`                                    |
-| `rigStatusChanged`     | `RigReaped`               | `notifications/rig_reaped`                                             |
-| `rigStatusChanged`     | `RigClosedEvent`          | `notifications/rig_closed`                                             |
-
-Het frame voor rig-overname wordt niet terugbezorgd aan wie het stuur overnam, een
-vrijgave wordt niet gefilterd (de gebeurtenis legt niet vast wie heeft losgelaten), en alleen een
-sluiting met `backendFailure` levert een `rig_closed`-frame op — de andere redenen zijn
-aangevraagd of al gedekt door het reap-frame.
-
-`AgentAwaitingInput` wordt gepubliceerd door `AgentAwaitingInputPublisher`, die
-de registers voor goedkeuringen en geblokkeerde inloggegevens in de gaten houdt
-voor nieuwe items en door `AgentQuestionService` op de hoogte wordt gebracht van
-elke `ask_user`-vraag. Eén wachtmoment is één gebeurtenis; er wordt niets
-gepubliceerd wanneer het wachten eindigt.
-
-De vijf categorieën voor eigen PR's dragen `forUserId` mee, zodat ze de auteur bereiken in plaats van iedereen in de werkruimte.
-
-Vijf frames voor langlopend werk, elk gericht aan de persoon die het aangaat (`for_user_id`): `notifications/goal_settled` (van `GoalSettled`), `notifications/wake_rule_ended` (van `WakeRuleEnded`), `notifications/improvement_proposed`, `notifications/pipeline_run_held` (een pipeline-run die bij het kostenplafond van zijn orkestratie is vastgehouden) en `notifications/waiting_digest` (eens per dag, wat op een persoon wacht). Elk draagt `notification_kind`: `notify` wordt `agentRunCompleted`, `question` en `review` worden `agentAwaitingInput`. Elk meldingsframe draagt nu `notification_kind`, en een frame met `quiet: true` (een schema dat eindigde, een doel dat eindigde) gaat naar het meldingscentrum zonder toast, geluid of luide push.
-
-`RemoteEventForwarder` stuurt daarnaast `TicketReassigned` door als `notifications/ticket_reassigned` en elke `TaskLifecycleEvent` als `notifications/task_<phase>`. Geen van beide komt overeen met een meldingscategorie — ze sturen live UI aan, niet het meldingencentrum. Lidmaatschapsgebeurtenissen worden niet als frames doorgestuurd: ze maken de cache van de forwarder ongeldig, en de sessiehosts laten de werkruimte-abonnementen van het verwijderde lid vallen.
+| Gebied | Gebeurtenissen |
+| --- | --- |
+| Agentruns | `AgentRunSettled` (de eindstatus van een run wordt geschreven, één keer per run, met een reden voor het einde: `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` of `serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, en de levenscyclusgebeurtenissen van taken (`TaskDispatched`, `TaskRunning`, `TaskWaitingLocalDirectory`, `TaskProgress`, `TaskMessage`, `TaskCompleted`, `TaskFailed`, `TaskCancelled`) |
+| Doelen en planningen | `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest` |
+| Pull requests | `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`; voor pull requests die je zelf hebt aangemaakt, `PrMergeReadinessChanged`, `PrReviewDecisionChanged`, `PrChecksStatusChanged`, `PrCommentMentioned`, `PrThreadReplied`, `PrThreadResolved`; voor de pull request-watches van agents, `PrWatchChecksSettled`, `PrWatchReviewActivity`, `PrWatchClosed` |
+| Pipelines | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled`, `PipelineRunHeld` (vastgehouden bij de kostenlimiet van de orchestratie), `PipelineNotificationRequested` (een stap **Melding versturen**) |
+| Tickets | `TicketReassigned`, `TicketDetailsUpdated` |
+| Spaces en documenten | `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged` |
+| Werkruimte en leden | `WorkspaceCreated`, `WorkspaceRestored`, `ImportedAuthorityAccepted`, `WorkspaceMemberAdded`, `WorkspaceMemberRemoved`, `WorkspaceMemberRoleChanged`, `UserProfileChanged`, `ActivityLogged` |
+| Agenda | `CalendarAuthExpired`, `MeetingStartingSoon` |
+| Rigs | `RigControlChanged` (een persoon heeft de besturing overgenomen of losgelaten), `RigReaped` (het systeem heeft een inactieve of verlopen machine teruggevorderd), `RigClosedEvent` (een rig is verdwenen) |
 
 ## Zie ook
 
-- [Domeingebeurtenissen](/nl-NL/handleiding/concepten/domeingebeurtenissen/)
-- [Pipeline-triggers](/nl-NL/handleiding/gidsen/pipeline-triggers/)
+- [Pipeline-triggers instellen](/nl-NL/handleiding/gidsen/pipeline-triggers/)
+- [Pipelines](/nl-NL/handleiding/concepten/pipelines/)
+- [Pipeline-stappen](/nl-NL/handleiding/referentie/pipeline-stappen/)
 - [Meldingen](/nl-NL/handleiding/gidsen/meldingen/)

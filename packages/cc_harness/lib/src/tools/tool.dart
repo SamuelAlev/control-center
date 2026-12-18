@@ -442,6 +442,13 @@ abstract class HarnessTool {
   /// wraps.
   String? executedContent(Map<String, dynamic> args) => null;
 
+  /// The title and detail of the approval card for this call, written by the
+  /// host from what [args] name, or null for the generic copy of the call's
+  /// effect classes. Asked only when a card is about to be shown.
+  Future<({String title, String detail})?> describeApproval(
+    Map<String, dynamic> args,
+  ) async => null;
+
   /// JSON Schema of [HarnessToolResult.structured], or null when the tool
   /// returns no structured value.
   ///

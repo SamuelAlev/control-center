@@ -955,7 +955,7 @@ void main() {
         ),
       ),
     );
-    expect(_triggerVariant(tester), CcButtonVariant.secondary);
+    expect(_triggerVariant(tester), CcButtonVariant.destructive);
     expect(_triggerLabel(tester), 'Bypass and merge');
 
     await _openFlyout(tester);
@@ -975,7 +975,7 @@ void main() {
         ),
       ),
     );
-    expect(_triggerVariant(tester), CcButtonVariant.secondary);
+    expect(_triggerVariant(tester), CcButtonVariant.destructive);
     expect(_triggerLabel(tester), 'Bypass and merge');
 
     await _openFlyout(tester);
@@ -1009,7 +1009,7 @@ void main() {
         ),
       ),
     );
-    expect(_triggerVariant(tester), CcButtonVariant.secondary);
+    expect(_triggerVariant(tester), CcButtonVariant.destructive);
     expect(_triggerLabel(tester), 'Bypass and merge');
   });
 
@@ -1071,7 +1071,7 @@ void main() {
         ),
       ),
     );
-    expect(_triggerVariant(tester), CcButtonVariant.secondary);
+    expect(_triggerVariant(tester), CcButtonVariant.destructive);
     expect(_triggerLabel(tester), 'Bypass and merge');
   });
 

@@ -2,41 +2,37 @@
 title: Administrar costos
 description: Consulta cuánto gastan tus agentes, pon un tope a una ejecución autónoma y reduce el uso de tokens.
 slug: es-MX/manual/guias/administrar-costos
-sourceHash: 040176a3840653a57c823ce4ff7e3ed9cf071c07
+sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
 ---
 
-Esta guía muestra cómo ver cuánto cuestan las ejecuciones de un agente y cómo poner un tope a una ejecución autónoma.
-
-## Cómo se registran los costos
-
-Cada ejecución de un agente escribe un registro de ejecución que incluye sus tokens de entrada, tokens de salida, tokens de razonamiento, tokens de lectura en caché y de escritura en caché, un costo estimado en microdólares (millonésimas de dólar estadounidense) y el costo de los subagentes que haya lanzado.
-
-Los precios provienen del catálogo de models.dev, que se usa solo para enriquecer la lista de modelos con el precio y la ventana de contexto, nunca como fuente de identificadores de modelos. Un modelo al que el catálogo no puede asignar precio registra **$0**, y las ejecuciones sin costo quedan excluidas del resumen de **Uso y coste**. Un modelo local de Ollama, por lo tanto, no muestra ningún gasto, aunque sus conteos de tokens sí se registran. Un plan de tarifa plana (kimi-code, una suscripción de Claude) se comporta igual solo cuando el catálogo no tiene precio para el modelo que sirvió la ejecución; si lo tiene, la ejecución se estima de todos modos con esas tarifas. En una cadena de respaldo, la ejecución se cotiza según el modelo que realmente la sirvió, no el que se solicitó.
+Cada ejecución de agente registra sus tokens y un costo estimado. Los precios provienen del
+catálogo de models.dev; un modelo que el catálogo no puede valorar, como un modelo local,
+registra **$0** mientras sus conteos de tokens se registran igualmente.
 
 ## Consulta cuánto estás gastando
 
-### Observabilidad → Resumen
+### Observabilidad
 
-Llega desde el pie de la barra lateral → **Observabilidad**. La pestaña **Uso** se abre primero (totales de tokens de todo el historial); cambia a **Resumen** —la segunda pestaña— para ver la superficie principal de costos:
+Abre **Observabilidad** desde el pie de la barra lateral. La pestaña **Uso** muestra los
+totales de tokens y la actividad a lo largo del tiempo. La pestaña **Resumen** es la vista
+principal de costos:
 
-- Un selector de rango de tiempo: últimas 24 horas, últimos 7 días, últimos 30 días o todo el tiempo
-- Filtros facetados por agente, modelo, estado y rol, como chips que puedes descartar
-- Una franja de KPI: ejecuciones totales, costo total, tasa de error, tasa de caché, tokens por segundo, latencia media y tiempo hasta el primer token, cada uno con su variación respecto al período anterior (oculta en «Todo»)
-- Gráficas de actividad y de costos, más un desglose de **Costo por rol** que reparte el gasto entre el agente principal, sus subagentes y su asesor
-- Una tabla por agente ordenada por costo, con los diez primeros y un botón para mostrar todos. Al tocar una fila, todas las demás superficies se filtran a ese agente
-- El registro de ejecución detallado, que ancla un panel de transcripción para una ejecución seleccionada
+- Gráficas de actividad y de costos, y el reparto del costo entre el agente principal, sus subagentes y su asesor
+- Los agentes con mayor costo (los diez primeros, con un interruptor para ver todos). Selecciona uno para filtrar el resto de la pestaña a ese agente
 
-:::note[«Todo» no lo abarca todo]
-El feed de ejecuciones se suscribe a los 2000 registros de ejecución más recientes de todos los espacios de trabajo y luego filtra al que está activo. En un servidor ocupado con varios espacios de trabajo, el historial más antiguo de un espacio tranquilo queda fuera de esa ventana.
-:::
+Las demás pestañas, y qué ejecuciones lee el hub, están en [Lee Observabilidad](/es-MX/manual/guias/observabilidad/).
 
-### Ajustes → Servidor → Proveedores de modelos
+### Uso de los planes de proveedores
 
-La tarjeta **Uso y coste** de esta página muestra los últimos siete días de gasto observado como una sola cifra en dólares, con un desglose por proveedor y, cuando el proveedor lo publica, el tiempo que falta para que se reinicie la próxima ventana de cuota.
+El chip de uso en la barra de título muestra cuánto has usado de cada plan de proveedor conectado,
+o el saldo que queda en una cuenta prepagada. Ábrelo para ver las ventanas de uso de cada cuenta
+y cuándo se reinician. La página de un proveedor en **Ajustes → Servidor → Proveedores de modelos**
+y el panel de la bandeja muestran lo mismo.
 
 ### Las ejecuciones de un solo agente
 
-**Ajustes → Espacio de trabajo → Agentes** → selecciona un agente → **Registros** enumera sus ejecuciones con el estado, la duración, las horas de inicio y finalización, el PID y el adaptador. Esta pestaña **no** muestra el costo: para eso, usa la tabla por agente en Observabilidad → Resumen.
+**Ajustes → Espacio de trabajo → Agentes** → selecciona un agente → **Registros** enumera sus ejecuciones.
+Esta pestaña no muestra el costo; para eso, usa la tabla por agente en la pestaña **Resumen**.
 
 ## Pon un tope a una ejecución autónoma
 
@@ -55,47 +51,20 @@ Estas ejecuciones tienen un tope de gasto. Una ejecución que inicias enviando u
 | Una ejecución que inicia una programación o una vigilancia | 5 dólares; la programación se detiene en su propio límite de costo (50 dólares, a menos que pases `--budget`, o el valor por defecto del espacio de trabajo) |
 | La revisión tras un objetivo, o `/refine` | 1 dólar |
 
-- Una ejecución con tope se detiene cuando su gasto cotizado alcanza el tope, en el arnés integrado, en Claude Code y en los agentes ACP. Al 90 %, el arnés integrado y Claude Code primero orientan al agente para que cierre y deje un traspaso limpio, de modo que no muera a mitad de la tarea. Un agente ACP se cancela al llegar al tope.
-- El presupuesto _restante_ del objetivo se inyecta en cada segmento, así que un presupuesto explícito nunca se excede en un segmento entero.
-- `--days N` agrega una fecha límite y `--max N` un techo de segmentos. Ambos son opcionales; sin ellos, el objetivo queda acotado por el costo y por su parada por falta de progreso.
+- Una ejecución con límite se detiene cuando su gasto con precio alcanza el límite.
 - Un objetivo que llega a su presupuesto se detiene en **Presupuesto agotado** y solo se reanuda con un presupuesto mayor, que solo puede dar la persona que lo inició.
-- Una ejecución de pipeline detenida en el tope de su orquestación espera hasta que quien la pidió presione **Subir límite** en la página de la ejecución del pipeline. El nuevo tope debe ser mayor que el anterior y que lo gastado, como máximo 1,000 dólares, y un tope nunca se elimina.
-
-Como el tope se calcula con precios, un modelo al que el catálogo no puede asignar precio nunca lo alcanza. Esa ejecución queda acotada, en cambio, por la protección contra bucles repetitivos, la parada de un objetivo por falta de progreso y su abandono tras tres fallas consecutivas y tú.
-
-Un mensaje en un espacio, una mención con @ o un paso de pipeline fuera de una orquestación con tope no tienen tope de gasto propio. La ejecución termina cuando el modelo se detiene, cuando tú la detienes o cuando la protección contra bucles la orienta.
+- Una ejecución de pipeline detenida en el tope de su orquestación espera hasta que quien la pidió presione **Subir límite** en la página de la ejecución del pipeline.
 
 ## Reduce el uso de tokens
 
-### Compacta una conversación larga
-
-Escribe `/compact` en el compositor del espacio. El comando se intercepta en el cliente y nunca llega a la transcripción; el servidor pliega el historial más antiguo en un resumen anclado y la conversación continúa sobre el contexto compactado.
-
-La compactación se rechaza mientras un agente está a mitad de turno y cuando no hay nada lo bastante antiguo para plegar. El arnés integrado también compacta por su cuenta a medida que el historial se acerca a la ventana de contexto del modelo.
-
-### Elige el nivel de esfuerzo de forma deliberada
-
-El **Esfuerzo de razonamiento** de un agente (Ajustes → Espacio de trabajo → Agentes) ofrece los niveles que publique el modelo seleccionado. Los niveles más altos gastan más tokens de razonamiento. Reserva los niveles más altos para el trabajo que los necesite.
-
-### Elige el modelo de cada agente
-
-El modelo es un campo por agente, así que un agente de formato o de clasificación puede ejecutarse en un modelo barato mientras que un agente de arquitectura lo hace en uno caro. Filtra por modelo la tabla por agente en Observabilidad → Resumen para ver qué combinación te está costando de verdad.
-
-### Busca ejecuciones con conteos de tokens desproporcionados
-
-Abre el registro de ejecución de Resumen (las 50 ejecuciones filtradas más recientes) y el panel de transcripción en cualquier cosa inusual. Las causas habituales son un prompt de sistema o una persona demasiado largos, un contexto que debería haberse compactado y una tarea que debería haber sido varias tareas más pequeñas.
-
-## Qué ocurre si un presupuesto se define fuera de banda
-
-Para ser exhaustivos, si `monthlyBudgetMicros` o una política de presupuesto se escriben directamente en la fila de un agente:
-
-- Los presupuestos se evalúan **después** de que termina una ejecución, no antes del despacho. Un listener al completarse la ejecución compara el gasto del agente en lo que va del mes con su techo.
-- Cruzar el umbral suave (80 % de forma predeterminada) registra un incidente de advertencia y dispara un evento `BudgetThresholdCrossed` al que puedes enganchar un disparador de pipeline.
-- Agotar el presupuesto registra un incidente grave, dispara el mismo evento y cambia el estado del ciclo de vida del agente a `paused`.
-- El bloque previo al despacho existe, pero solo lo consultan el recolector de ejecuciones huérfanas y el conciliador de tickets varados al programar una recuperación; un despacho normal nunca llega a él y nada en la ruta de despacho revisa el estado `paused`. La única señal visible es la insignia del ciclo de vida en el organigrama.
+- **Compacta una conversación larga.** Escribe `/compact` para plegar el historial más antiguo en un resumen. Consulta [Historial de conversación](/es-MX/manual/conceptos/historial-de-conversacion/).
+- **Elige el nivel de esfuerzo.** El **Esfuerzo de razonamiento** de un agente (**Ajustes → Espacio de trabajo → Agentes**) ofrece los niveles que publica su modelo.
+- **Elige el modelo por agente.** Un agente de triaje puede ejecutarse con un modelo económico mientras un agente de arquitectura usa uno caro.
+- **Busca ejecuciones con conteos de tokens desproporcionados.** Abre la transcripción de cualquier caso inusual en la lista de ejecuciones de **Resumen**. Las causas comunes son un prompt de sistema o una persona demasiado largos, una conversación que debió compactarse y una tarea que debió dividirse en varias.
 
 ## Guías relacionadas
 
+- [Lee Observabilidad](/es-MX/manual/guias/observabilidad/)
 - [Crear y configurar un agente](/es-MX/manual/guias/crear-agente/)
 - [Administrar adaptadores y modelos](/es-MX/manual/guias/adaptadores/)
 - [Diagnosticar un agente](/es-MX/manual/guias/diagnosticar-agente/)

@@ -2,30 +2,12 @@
 title: Készségek telepítése és kezelése
 description: Telepítsen és frissítsen munkaterületi készségeket a vizsgálati kapun keresztül, majd hasonlítson össze mentett verziókat költségkerethez kötött készségértékelésekkel.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/keszsegek-kezelese
-sourceHash: 09e63b389de7b11987195a8554c734f244899f03
+sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
 ---
 
-Ez az útmutató bemutatja, hogyan töltsön fel egy munkaterületet GitHubról
-származó készségekkel: adjon hozzá egy tárolót forrásként, telepítse belőle a
-kívánt készségeket, és tartsa őket naprakészen. Egy mentett verziót össze is
-vethet egy illesztett alapszinttel, mielőtt eldönti, hogy megtartja-e.
+A készségek a **Beállítások → Munkaterület → Készségek** menüpontban érhetők el, két lapon: **Telepítve** (a munkaterület készségei, köztük egy **Új készség** szerkesztővel) és **Források** (GitHub-tárolók, amelyekből telepíteni lehet). Az Ön által telepített készségek csak ehhez a munkaterülethez tartoznak.
 
-A legfontosabb, amit kezdés előtt tudnia kell: **a forrástároló nem
-megbízható.** A nevét, a leírását és a csillagszámát az írja, aki birtokolja.
-Minden telepítés átmegy az antivírus-vizsgálati kapun, mielőtt bármi eljutna a
-lemezre vagy egy ügynökpromptba. Ez a verdikt beengedési ellenőrzés, nem
-bizonyíték arra, hogy a készség biztonságos vagy hasznos. A telepítési modellről
-olvassa el az [ügynökmodell készségekről szóló
-szakaszát](/hu-HU/kezikonyv/fogalmak/ugynokmodell/), arról pedig, hogy a
-viselkedési bizonyíték miben tér el egy vizsgálattól, a [Kiértékelések és
-minőség](/hu-HU/kezikonyv/fogalmak/kiertekelesek-es-minoseg/) oldalt.
-
-A készségek a **Beállítások → Munkaterület → Készségek** helyen találhatók
-(`/workspaces/<id>/settings/workspace/skills`). Munkaterület-hatókörűek: az itt
-telepített készségek csak ehhez a munkaterülethez tartoznak. Az oldalon két lap
-van: a **Telepítve** (helyi készségek, köztük az **Új készség** szerkesztő) és a
-**Források** (GitHub-katalógusok). Mindkét írás ugyanazon a vizsgálati kapun
-megy át.
+A forrástároló nem megbízható. A nevét, a leírását és a csillagszámát az írja, aki birtokolja. Minden telepítés és minden mentés átmegy az antivírus-vizsgálati kapun, mielőtt bármi eljutna a lemezre vagy egy ügynökpromptba. A vizsgálat sikeressége beengedési ellenőrzés, nem bizonyíték arra, hogy a készség biztonságos vagy hasznos. Lásd: [Az ügynökmodell – készségek](/hu-HU/kezikonyv/fogalmak/ugynokmodell/#készségek).
 
 ## Készségtároló hozzáadása
 
@@ -35,73 +17,26 @@ megy át.
 3. Illessze be egy GitHub-tároló URL-jét, például
    `https://github.com/anthropics/skills`, és erősítse meg.
 
-A szerver ellenőrzi, hogy a tároló létezik, és a hitelesítő adataival látható-e,
-majd hozzáadja a bal oldali sávhoz. Nincs középen gondozott tár: bármely
-GitHub-tároló működik, ami azt is jelenti, hogy a hírnevet Önnek kell
-megítélnie — a csillagszám bizonyíték, soha nem garancia.
-
-Egy tároló készségei azok a könyvtárak, amelyek `SKILL.md` fájlt tartalmaznak
-(legfeljebb három szint mélységig, valamint a Claude plugin-piactéri elrendezés
-`plugins/<plugin>/skills/<skill>`, a függőségi és vendor-fákat kihagyva). Ha a
-rács később azt írja, hogy a tárolóban nincsenek készségek, az pontosan ezt
-jelenti: egyetlen könyvtár sem felel meg benne a készségkonvenciónak.
-
-## Készség megvizsgálása telepítés előtt
-
-Válasszon ki egy tárolót a sávban; a készségei rácsként jelennek meg a jobb
-oldalon, felette egy szűrőmezővel, amely név, leírás vagy slug szerint szűkíti
-a katalógust. Kattintson egy kártyára a részletes nézet megnyitásához. A
-részletes nézet három dolgot mutat:
-
-- **A README**, markdownként megjelenítve — a készségkönyvtár `README.md`
-  fájlja, vagy a `SKILL.md` törzse, ha nincs README.
-- **A vizsgálati előnézet** — az ítélet (`pass`, `warn` vagy `quarantine`), a
-  készség tartalma által bejelentett képességek (shell futtatása, fájlok írása,
-  hálózati hozzáférés…) és a vizsgáló által rögzített összes megállapítás.
-- **A fájlszám** — a telepítés a készség teljes könyvtárát kiírja, nem csak a
-  `SKILL.md` fájlt.
-
-Az előnézet pontosan azokat a bájtokat vizsgálja, amelyeket a telepítés kiírna,
-így az Ön által látott ítélet az, amelyet a telepítés kap; semmit nem ítélnek
-újra a háta mögött.
+Egy tároló készségei azok a könyvtárak, amelyek `SKILL.md` fájlt tartalmaznak. Ha a tároló nem mutat készségeket, a benne lévő egyik könyvtár sem felel meg ennek a konvenciónak.
 
 ## Készség telepítése
 
-1. Nyissa meg a készség részletes nézetét.
-2. Olvassa el a vizsgálati ítéletet. `warn` vagy `pass` ítélet esetén nyomja meg
-   a **Telepítés** gombot.
-3. `quarantine` ítélet esetén a telepítés letiltva marad, amíg be nem jelöli a
-   **Megértem a kockázatot — telepítés ennek ellenére** lehetőséget. Ezt a
-   felülírást rögzítik, nem feltételezik.
+1. Válassza ki a tárolót a sávban, és kattintson a készség kártyájára. A részletes nézet megmutatja a README-jét, a **Vizsgálati ítélet** értékét (**Sikeres**, **Figyelmeztetés** vagy **Karanténban**) a mögötte álló képességekkel és megállapításokkal, valamint azt, hogy hány fájlt ír.
+2. Nyomja meg a **Telepítés** gombot.
+3. A **Karanténban** készség esetén a telepítés letiltva marad, amíg be nem jelöli a **Megértem a kockázatot — telepítés ennek ellenére** lehetőséget. Ezt a felülírást rögzítik.
 
-A telepítés beírja a készség könyvtárát a munkaterületre, rögzít egy pint a
-`skills-lock.json` fájlban (forrástároló, útvonal, a commit, amelyből származik,
-és egy tartalomhash), és a készség elérhetővé válik a munkaterület ügynökei
-számára. Ha egy kártyán **A név foglalt** felirat szerepel, az azt jelenti, hogy
-helyben már egy másik készség birtokolja ezt a nevet — először távolítsa el azt.
+Az előnézet pontosan azokat a fájlokat vizsgálja, amelyeket a telepítés írna, így a látott ítélet megegyezik azzal, amelyet a telepítés kap. A telepítés a készséget ahhoz a commithez rögzíti a `skills-lock.json` fájlban, amelyből származik. Ha a kártyán **A név foglalt** jelzés látszik, a nevet helyben már egy másik készség birtokolja: azt előbb távolítsa el.
 
 ## Készségek naprakészen tartása
 
-A telepített készségek kártyái jelvényeket viselnek: **Telepítve**, vagy
-**Frissítés elérhető**, ha a tároló túllépett a rögzített commiten. Nyissa meg a
-részletes nézetet, és nyomja meg a **Frissítés** gombot az új commiton való
-újralekéréshez. A frissítés ugyanazon a vizsgálati kapun megy át, mint a
-telepítés — egy olyan készséget, amelynek az új verziója karanténba kerül,
-elutasítanak, és a meglévő verzió a helyén marad. A régi verzió hashét
-visszaállítási hivatkozásként megőrzik a lockban.
+A kártyán a **Frissítés elérhető** jelzés látszik, ha a tároló túllépte a rögzített commitot. Nyissa meg a részletes nézetet, és nyomja meg a **Frissítés** gombot. A frissítés ugyanazon a vizsgálaton megy át; ha az új verzió karanténba kerül, a frissítést elutasítják, és a korábbi verzió a helyén marad.
 
 ## Készség értékelése
 
 1. Nyissa meg a **Beállítások → Munkaterület → Készségek** oldalt, válassza ki a
    telepített készséget, és mentse a módosításokat. A
    **Készségértékelés** részben ellenőrizze a csomag hashét.
-2. Válassza az **Értékelés indítása** lehetőséget. Válasszon a készség céljához
-   illő **Feladatkészletet** és egy **Adaptert**. A beépített harness egy
-   beállított szolgáltatót és egy eszközhasználatra képes modellt használ. A
-   **Claude Code** az alapértelmezett felügyelt Claude-fiókot és egy konkrét
-   modellazonosítót használ; először jelentkezzen be a **Beállítások → Szerver → Modellszolgáltatók →
-   Claude Code-fiókok** alatt. Nem kölcsönzi a szerverüzemeltető személyes
-   bejelentkezését.
+2. Válassza az **Értékelés indítása** lehetőséget. Válasszon a készség céljához illő **Feladatkészlet**-et és egy **Adapter**-t: a **Beépített harness** egy beállított szolgáltatót és eszközhasználatra képes modellt használ; a **Claude CLI** az alapértelmezett felügyelt Claude-fiókot és egy konkrét modellazonosítót használ (először jelentkezzen be a **Beállítások → Szerver → Modellszolgáltatók → Claude Code-fiókok** menüpontban).
 3. Válasszon **Összehasonlítást** az alábbi táblázatból.
 4. Állítsa be az **Ismétlések feladatonként** (1–20) és a
    **Keret (amerikai cent)** értékét. A `100` például 1 amerikai dollárt jelent.
@@ -109,20 +44,6 @@ visszaállítási hivatkozásként megőrzik a lockban.
    **Értékelés indítása** lehetőséget.
 5. Kövesse a kampányt a **Megfigyelhetőség → Minőség** oldalon, vagy térjen
    vissza a készségpanel **Minőség megnyitása** elemén keresztül.
-
-A **Claude Code** és a **Codex OAuth** előfizetéseknél a keret egy
-**API-egyenértékű használati küszöbérték**, nem számlázási korlát és nem az
-előfizetési kvóta mértéke. A `100` 1 amerikai dolláros küszöböt enged meg: egy
-futó hívás túllépheti, de amint a jelentett használat eléri, több hívás nem
-indul. Az ismeretlen használat szintén leállítja a további hívásokat. Egy kis
-keret részlegessé teheti az összehasonlítást; nem ígéri meg a kiválasztott
-feladatkészlet befejezését.
-
-Az API-kulcsos szolgáltatók konzervatív, hívásonkénti foglalásokat tartanak
-fenn a dokumentált tokenkorlátok és árazás alapján. Előfordulhat, hogy a `100`
-keretet még a költés előtt elutasítják, ha egy biztonságosan fenntartott hívás
-többet igényel. A hiba azonosítja a kiválasztott modellt és a minimális
-foglalást; válasszon olcsóbb modellt, vagy növelje a keretet.
 
 | Összehasonlítás | Mire használható |
 | --- | --- |
@@ -135,57 +56,23 @@ Az **Előző és jelenlegi** összehasonlításhoz a kampányelőzményekből sz
 csomaghash kell. Ha alapszintként szeretné használni, a lecserélése előtt
 értékelje a verziót; tetszőleges Git-előzményeket nem importálnak.
 
-Nem mentett módosítások, egy nem elérhető hash és az írásvédett demómód letiltja
-az indítást. A szerver a munkaterület-/tárolóhozzáférést, a vizsgálati karantént,
-a műveleti szabályzatot, a modelltámogatást, az árazást és a végrehajtási
-elszigetelést is ellenőrzi. A sikertelen ellenőrzést inkább oldja meg, mintsem
-megkerülje. A szolgáltató és a modell azonosítóját rögzítik, de egy távoli
-modellálnév nem rögzíti a szolgáltató mögöttes súlyait.
+Claude- vagy Codex-előfizetés esetén a keret az API-ekvivalens használaton alapuló leállási küszöb, nem számlakorlát: a folyamatban lévő hívás túllépheti, utána viszont már nem indul újabb hívás. Egy kis keret miatt az összehasonlítás hiányos lehet. Az API-kulcsos szolgáltatók előre lefoglalják minden hívás költségét, és megtagadhatják az indítást, ha egy hívás többet igényel a keretnél; a hibaüzenet megnevezi a modellt és a minimumot. Válasszon olcsóbb modellt, vagy emelje meg a keretet.
 
-### Vizsgálat, megszakítás és exportálás
+A nem mentett módosítások, egy nem elérhető hash és az írásvédett demómód letiltja az indítást. A szerver emellett ellenőrzi a munkaterület- és tárolóhozzáférést, a vizsgálati karantént, a műveleti szabályzatot, a modelltámogatást, az árazást és a végrehajtási elszigetelést. A sikertelen ellenőrzést inkább oldja meg, mintsem megkerülje.
 
-A lefedettséget és a költést a feladatonkénti eredményekkel és a
-visszaesésekkel együtt olvassa. Nyissa meg az egyes próbálkozásokat a megfigyelt
-készségbetöltések, eszközesemények, hibák és ellenőrző bizonyítékok
-vizsgálatához. A **Részleges**, **Elavult** és **Nem dönthető el** eredmények
-nem jelentenek ajánlást egy verzió átvételére. Egy jelentés hashé a rögzített
-csomagot azonosítja, nem feltétlenül a jelenleg telepítettet.
+### Olvasás, megszakítás és exportálás
 
-Kézben lévő vagy aktív munkához használja a **Futtatás megszakítása**
-lehetőséget. A befejezett próbálkozások láthatók maradnak; a megszakítás nem
-téríti vissza a már elvégzett szolgáltatói munkát. Az **Anonimizált JSON
-másolása** egy korlátozott bizonyítékexportot másol a vágólapra, nem egy teljes,
-privát forrású visszajátszási csomagot. A bizonyítékokról és a platform
-korlátairól lásd a [Kiértékelések és
-minőség](/hu-HU/kezikonyv/fogalmak/kiertekelesek-es-minoseg/) oldalt.
+A részleges, elavult és döntés nélküli eredmények (**Nincs döntés (nincs elég bizonyíték)**) nem ajánlanak egy változat átvételét. Nyissa meg az egyes kísérleteket, és láthatja a készségbetöltéseket, az eszközeseményeket, a hibákat és az ellenőrző bizonyítékokat. A **Futtatás megszakítása** leállítja a sorban álló vagy aktív munkát; a befejezett kísérletek megmaradnak, az elköltött használat pedig nem térítődik vissza. Az **Anonimizált JSON másolása** egy korlátos bizonyítékexportot másol. A bizonyítékok értelmezéséhez lásd: [Kiértékelések és minőség](/hu-HU/kezikonyv/fogalmak/kiertekelesek-es-minoseg/).
 
 ### Újraértékelés frissítések után
 
-Az automatikus fizetős újraértékelés **alapértelmezés szerint ki van kapcsolva**.
-Miután értékelte a jelenlegi verziót, válasszon egy kampányt a **Frissítési
-szabályzat beállítása** részben, és válassza a **Frissítések értékelésének
-bekapcsolása** lehetőséget. Ennek a szabályzatnak a megváltoztatásához
-munkaterület-rendszergazdai jogosultság szükséges. A kiválasztott kampány adja a
-feladatkészletet, az adaptert, a szolgáltatót/modellt, az összehasonlítást, az
-ismétléseket és a keretet.
-
-A későbbi, beengedett tartalommódosítások költségkerethez kötött munkát
-ütemeznek; a változatlan hasheket deduplikálják. A **Frissítések értékelésének
-kikapcsolása** megakadályozza a jövőbeli automatikus beengedéseket. Egy már
-beengedett kampányhoz használja a **Futtatás megszakítása** lehetőséget. Az
-előzményjelentések az eredeti csomaghashjeikhez kapcsolódva maradnak; az
-újraértékelés nem tesz közzé, nem engedélyez és nem ír át egy készséget.
+A fizetett újraértékelés **alapértelmezés szerint ki van kapcsolva**. A jelenlegi változat értékelése után a munkaterület-adminisztrátor a **Frissítési szabályzat beállítása** alatt kiválaszt egy kampányt, és bekapcsolja a **Frissítések értékelése** opciót. Minden későbbi tartalmi változás ekkor egy költségkerettel rendelkező futtatást indít az adott kampány beállításaival. A kikapcsolás a további futtatásokat állítja le; a **Futtatás megszakítása** egy már elindult futtatást állít le.
 
 ## Készség eltávolítása, tároló eltávolítása
 
-Az **Eltávolítás** (egy telepített készség részletes nézetében, vagy a
-Telepítve lapon a törlés) a készség könyvtárát és a lockpinjét együtt távolítja
-el — egy eltávolított készség nem hagy maga után semmit.
+Az **Eltávolítás** (egy telepített készség részletes nézetében, vagy a Telepítve lapon a törlés) a készség könyvtárát és a lockpinjét együtt távolítja el.
 
-**Egy tároló eltávolítása** a sávból csak a katalógust távolítja el: az abból
-telepített készségek telepítve maradnak, és továbbra is frissülnek, mert a pin a
-tárolót név szerint rögzíti, nem a forrásbejegyzésre való hivatkozással. Adja
-vissza a tárolót, ha újra böngészni szeretné.
+**Egy tároló eltávolítása** a sávból csak a katalógust távolítja el: az abból telepített készségek telepítve maradnak, és továbbra is frissülnek.
 
 ## Készség meghívása
 
@@ -197,22 +84,9 @@ beépített slash-parancsokkal (`/plan`, `/goal`, `/loop`, `/compact`):
 - `/skill:<repo>:<name>` — egy a térben checkoutolt repó által szállított
   készség
 
-A `plan` nevű készséget a `/skill:plan` éri el; a `/plan`
-mindig a beépített.
-
 ## Repóhoz kötött készségek
 
-Egy checkoutolt repó saját készségeket is szállíthat, a `.agents/skills/`,
-`.agent/skills/`, `.claude/skills/`, `.opencode/skills/` vagy `skills/`
-könyvtárban. Ezeket **nem** ezen az oldalon telepíti. Az ügynök csak annak a
-repónak a készségeit hordozza, amelyben éppen dolgozik; ezek cserélődnek, amikor
-továbbáll. A beviteli mező viszont nincs így leszűkítve: a
-`/skill:<repo>:<name>` a tér bármely repóját eléri.
-
-A repókészségek ugyanazon a hiba esetén elutasító vizsgálaton esnek át (`pass` /
-`warn` / `quarantine`), mielőtt a frontmatterjük egy promptba kerülne. A `warn`
-beengedett; a `quarantine` visszatartott, ezen az útvonalon operátori felülírás
-nélkül.
+Egy lekérdezett (checkoutolt) tároló saját készségeket is szállíthat a `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` vagy `skills/` könyvtárban. Ezeket **nem** ezen az oldalon keresztül telepítik. Egy ügynök csak annak a tárolónak a készségeit hordozza, amelyen éppen dolgozik; amikor átvált, ezek is cserélődnek. A tárolók készségei ugyanazon a vizsgálaton mennek át; a karanténba került készség visszatartásra kerül, felülírási lehetőség nélkül.
 
 Lásd a [Repóhoz kötött
 készségek](/hu-HU/kezikonyv/fogalmak/ugynokmodell/#repóhoz-kötött-készségek) és
@@ -222,6 +96,7 @@ a [Slash-parancsok](/hu-HU/kezikonyv/referencia/slash-parancsok/) oldalt.
 
 - [Csevegés ügynökkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel/)
 - [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
+- [Munkaterület memóriájának kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/memoria-kezelese/): az ügynökök által javasolt készségváltoztatások
 
 ## Kapcsolódó fogalmak
 

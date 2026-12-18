@@ -2,42 +2,29 @@
 title: Søk i kode med kodegrafen
 description: Indekser et repo og bruk kodegraf-verktøyene til å finne symboler og se hva en endring vil bryte.
 slug: nb-NO/handbok/slik-gjor-du/kodesok
-sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
+sourceHash: 2034e4f72759883b0c8ef9b82755f9e411a867dc
 ---
 
-Denne veiledningen viser deg hvordan du får et repo inn i kodegrafen og deretter bruker den til å svare på spørsmålet du faktisk har før en refaktorering: hva er det som avhenger av dette?
-
-Kodegrafen er en database over symboler og kanter, bygget ved å parse de registrerte checkout-ene dine med tree-sitter. Verktøyene er **agentvendte** – du når dem ved å spørre en agent.
+Kodegrafen er en database over symboler og kanter mellom dem, bygget ved å parse de registrerte checkout-ene dine. Verktøyene er **agentvendte**: du når dem ved å spørre en agent.
 
 ## Før du begynner
 
 Grafen indekserer Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB og Ada. Filer i andre språk parses ikke, og vises derfor ikke i `search_code`, `code_symbol`, `code_callers`, `code_callees` eller `code_impact`.
 
-To ting til er med på å avgjøre hva som blir indeksert:
+Filer som `.gitignore` utelater, indekseres ikke, og det gjelder heller ikke generert Dart.
 
-- I et git-arbeidstre overlates oppramsingen til `git ls-files --cached --others --exclude-standard`, så alle `.gitignore`-filer, nøstede ignore-filer, `.git/info/exclude` og den globale exclude-filen respekteres. Det er dette som holder `node_modules` og byggeutdata ute av grafen.
-- Generert Dart droppes uansett. Genererte filer er som regel sjekket inn, så git alene ville ikke utelate dem, og de endres ved hver kodegen-kjøring.
+For søk etter betydning installerer du den lokale embedding-modellen under **Innstillinger → Server → Vedlikehold → Semantisk søk** før du indekserer. Uten den er søket bare nøkkelord.
 
 ## Få indeksert et repo
 
-Å registrere en checkout utløser `RepoAdded`, som starter `index_code`-pipelinen for den automatisk. Se [Legg til repoer i et arbeidsområde](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/).
+Å registrere en checkout indekserer den automatisk. Se [Legg til repoer i et arbeidsområde](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/).
 
 Slik reindekserer du manuelt:
 
 1. Åpne **Innstillinger → Arbeidsområde → Arkiv**.
 2. Klikk på **Indekser kode**-knappen på raden til repoet.
-3. Mens den kjører, viser knappen antall ferdige filer av totalen, med en avbryt-kontroll. Når den er ferdig, går den over til en hake med antall symboler.
 
-Grafen er partisjonert etter arbeidsområde, repo og checkout: den koblede checkout-en er én partisjon, og hvert område-arbeidstre får sin egen (med nøkkel fra id-en til det isolerte repoet).
-
-Det er verdt å kjenne til to begrensninger, fordi de forklarer en ventetid som ser ut som at noe har hengt seg:
-
-- Filvokteren slipper inn bare **én** indekseringskjøring om gangen på verten – en andre checkout må vente. `index_code`-pipelinen er i tillegg begrenset til én kjøring per arbeidsområde, så to repoer i samme arbeidsområde stiller seg i kø; ulike arbeidsområder kan indeksere parallelt. Indeksereren serialiserer selv to kjøringer av **samme** checkout, slik at en pipelinestart og en gjennomgang fra vokteren ikke kan parse den to ganger.
-- Arbeidstrær som tilhører **dvalende områder** (ingen melding den siste uken), blir verken overvåket eller indeksert. Koblede checkout-er overvåkes fortsatt. En beslutning om å hoppe over noe vurderes på nytt etter fem minutter, så et område som blir aktivt igjen, blir fanget opp.
-
-:::caution[En manglende grammatikk stopper serveren, ikke søket]
-Tree-sitter og grammatikkene er påkrevde native-biblioteker. Hvis én mangler, nekter `cc_server` å starte og navngir den manglende dylib-en – symptomet er en server som ikke vil starte, aldri et svekket søk. Legg dem på plass med `scripts/natives/build_natives.sh` og bygg serverbinæren på nytt.
-:::
+Hvert områdes arbeidskopi indekseres separat fra den koblede checkouten. Serveren indekserer én checkout om gangen i bakgrunnen, så en andre venter; det er en kø, ikke en hengning. Arbeidskopier av områder ingen har brukt nylig, hoppes over til området er aktivt igjen.
 
 ## Finn et symbol
 
@@ -47,9 +34,9 @@ Be en agent om å søke. Verktøyet er `search_code`, og det trenger både et ar
 search_code(workspace_id: "...", repo_id: "...", query: "authentication middleware")
 ```
 
-Repo-id-er kommer fra `list_repos`. Det valgfrie `mode`-argumentet er `keyword`, `semantic` eller `hybrid` og har `hybrid` som standard – BM25 over navn, signaturer og dokumentasjonskommentarer, slått sammen med vektorlikhet.
+Repo-id-er kommer fra `list_repos`. Det valgfrie argumentet `mode` er `keyword`, `semantic` eller `hybrid`, og det er hybrid som standard.
 
-Hvert resultat inneholder symbolets id, navn, kvalifiserte navn, art, filsti, start- og sluttlinje og signaturen hvis det har en. **id-en** er håndtaket du gir til alle andre verktøy på denne siden.
+Hvert resultat inneholder symbolets id, navn, art, fil og linjer. **id-en** er håndtaket du gir til alle andre verktøy på denne siden.
 
 Når du kjenner det eksakte navnet, slå det opp direkte i stedet:
 
@@ -70,52 +57,24 @@ code_callees(workspace_id: "...", symbol_id: "...")
 
 ## Sjekk hva en endring vil bryte
 
-Dette er verktøyet hele siden finnes for:
-
 ```
 code_impact(workspace_id: "...", symbol_id: "...", depth: 3)
 ```
 
-Det beregner radiusen for **omvendte** avhengigheter: alt som direkte eller transitivt avhenger av symbolet langs `calls`-, `extends`- og `implements`-kanter (imports, mixes-in og generiske referanser lagres i grafen, men det gås ikke langs dem her). `depth` er maksimalt antall hopp, mellom 1 og 6, med 2 som standard.
-
-Resultatet er tre felt:
-
-- `root` – symbolet du spurte om
-- `impacted` – det nåbare settet, inkludert roten på dybde 0, der hvert element bærer sin `depth` fra roten
-- `edgeCount` – hvor mange kanter gjennomgangen krysset, som et antall i stedet for kantene selv
+Det returnerer alt som direkte eller transitivt avhenger av symbolet gjennom kall, arv og implementering av grensesnitt, hver med sin avstand fra symbolet. `depth` er det maksimale antallet hopp, mellom 1 og 6, og standard er 2.
 
 Kjør det før du gir nytt navn til noe eller endrer en signatur, og gi agenten listen over påvirkede symboler som omfang.
 
-## Resultatene verifiseres mot kallerens egen arbeidskopi
-
-For en agent som kaller, injiseres område-id-en automatisk, og resultatene verifiseres mot arbeidskopien til **det området**. Et symbol der filen ikke lenger finnes i kallerens tre, utelates, og svaret inneholder et `staleOmitted`-antall pluss en merknad om at indeksen er utdatert for disse symbolene.
-
-Det er derfor du og en agent kan få ulike svar på det samme søket, og derfor en agent i ett område kan få et annet svar enn en agent i et annet. Hver samtale i et område deler det samme arbeidstreet. Verifiseringen feiler åpent: et utdatert svar foretrekkes framfor et tomt.
-
-Be en agent kjøre `code_impact` (eller `review_studio.blastRadius`) når du vil ha påvirkningsradiusen til en endring. Se [Gjennomgangsberegning](/nb-NO/handbok/slik-gjor-du/gjennomgangsberegning/).
-
-## Semantisk søk krever embedding-modellen
-
-Symboler og fakta embeddes ved skrivetidspunktet, og bare når embedding-modellen på enheten er installert. Inntil da har `mode: "semantic"` og den semantiske halvdelen av hybrid ingenting å matche mot, og søket er i praksis kun nøkkelord.
-
-Installer modellen under **Innstillinger → Server → Vedlikehold → Semantisk søk** før du indekserer. Symboler får en vektor når filen deres leses inn.
-
-Merk også at enhver ny bygging av serverbinæren legger ut grammatikk-dylib-ene på nytt og endrer mtime-ene deres, noe som ugyldiggjør alle indekssjekkpunkter og tvinger en full ny gjennomgang av hver checkout ved neste kjøring. Den hasher på nytt, men trekker ikke ut uendrede filer på nytt.
-
-## Hva som ligger i grafen
-
-**Symboltyper:** function, method, class, field, enum, constructor, getter, setter, typedef, extension, mixin, variable.
-
-**Kanttyper:** calls, imports, extends, implements, mixes in, references.
-
-De kanoniske signaturene for disse verktøyene finnes i [MCP-verktøy](/nb-NO/handbok/referanse/mcp-verktoy/).
+Agentens resultater sjekkes mot arbeidskopien til sitt eget område, så et symbol hvis fil er borte der, utelates, og svaret sier at indeksen er utdatert for det. Derfor kan du og en agent, eller agenter i to områder, få ulike svar på samme spørring.
 
 ## Relaterte guider
 
 - [Legg til repoer i et arbeidsområde](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/)
-- [Gjennomgangsberegning (kohorter og akser)](/nb-NO/handbok/slik-gjor-du/gjennomgangsberegning/)
+- [Refaktorer kode strukturelt](/nb-NO/handbok/slik-gjor-du/strukturell-refaktorering/)
 - [Bruk MCP-serveren](/nb-NO/handbok/slik-gjor-du/mcp-server/)
 
 ## Relaterte konsepter
 
-- [Arbeidsområder og isolasjon](/nb-NO/handbok/konsepter/arbeidsomrader/)
+- [Kodeintelligens](/nb-NO/handbok/konsepter/kodeintelligens/)
+- [AI-gjennomgang](/nb-NO/handbok/konsepter/ai-gjennomgang/): hvordan en gjennomgang rangerer endringer etter påvirkningsomfang
+- [MCP-verktøy](/nb-NO/handbok/referanse/mcp-verktoy/): de kanoniske signaturene

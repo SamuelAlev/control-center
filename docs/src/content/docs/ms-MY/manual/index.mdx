@@ -2,7 +2,7 @@
 title: Pengenalan
 description: Control Center ialah kokpit untuk pembangunan perisian berbilang ejen.
 slug: ms-MY/manual-pengguna
-sourceHash: 23a8e4fad783961ca840345b87b52d56fa793945
+sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
 ---
 
 import { LinkButton, LinkCard } from '@astrojs/starlight/components';
@@ -16,33 +16,22 @@ Control Center memberi anda kawalan penuh ke atas armada ejen pengekodan AI. Lah
 
 ## Apa yang boleh anda lakukan
 
-- **Hantar mesej kepada ejen**: ruang ialah cara utama untuk menggerakkan armada. @-sebut ejen dan ia dihantar ke worktree copy-on-write-nya sendiri, jadi beberapa ejen boleh mengekod dan menyemak secara selari tanpa menyentuh checkout anda
+- **Hantar mesej kepada ejen**: ruang ialah cara utama untuk menggerakkan armada. @-sebut ejen dan ia bekerja dalam salinan repositori anda sendiri, jadi beberapa ejen boleh mengekod dan menyemak secara selari tanpa menyentuh checkout anda
 - **Orkestrasi permintaan besar**: beri orkestrator satu matlamat, luluskan pelan seluruh pasukan yang dicadangkannya sekali dan [pipeline](/ms-MY/manual-pengguna/konsep/pipeline/) yang dijana akan menjalankannya
 - **Semak dan cantumkan PR** dengan pemapar diff terbina dalam, ulasan sebaris dan semakan berkuasa AI
-- **Berikan ejen mesin boleh buang**: [stesen](/ms-MY/manual-pengguna/panduan-cara/gunakan-stesen/) ialah VM sekali guna — pelayar, desktop, telefon, atau terminal tertutup — yang dipandu oleh ejen sementara anda menonton secara langsung dan boleh mengambil alih; pelayan dev di dalamnya dimajukan ke `localhost`, pelayar ejen dan `https://myapp.test`
+- **Berikan ejen mesin boleh buang**: [stesen](/ms-MY/manual-pengguna/panduan-cara/gunakan-stesen/) ialah VM sekali guna (pelayar, desktop, telefon, atau terminal terkurung) yang dipandu oleh ejen sementara anda menonton secara langsung dan boleh mengambil alih
 - **Automasikan aliran kerja** dengan pipeline berasaskan DAG yang dicetuskan oleh acara atau jadual
 - **Urus pengetahuan** dengan memori, fakta dan polisi berskop ruang kerja
 - **Jejak kerja** dengan tiket, projek dan perwakilan yang tidak terikat pada vendor
-- **Rakam mesyuarat** dengan tangkapan pada peranti, transkripsi dan diarisasi, kemudian diringkaskan menjadi nota, item tindakan dan keputusan
+- **Rakam mesyuarat** dengan tangkapan, transkripsi dan diarisasi pada peranti anda sendiri, kemudian diringkaskan menjadi nota, item tindakan dan keputusan
 - **Lihat hari anda** dengan penyegerakan Google Calendar, RSVP, makluman mesyuarat dan rakam-dan-paut
-- **Ikuti armada daripada telefon anda**: gandingkan peranti dengan pelayan anda dan baca mesej, balas serta triage tiket. Telefon memilih laluan terbaik yang dapat dicapainya — loopback, LAN, tailnet, atau TLS — dan berpatah balik kepada geganti apabila perlu. Sambungan langsung dan melalui geganti sama-sama menggunakan penyulitan hujung-ke-hujung; geganti hanya memajukan trafik yang tidak dapat dinyahsulitnya
+- **Bertindak daripada telefon anda**: [gandingkan](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/) dengan pelayan anda untuk menjawab kelulusan, mengikuti dan mengemudi perbualan, menapis tiket dan menyemak PR, dengan pemberitahuan apabila sesuatu memerlukan anda
 - **Pandu ejen daripada Slack**: jambatkan ruang kerja ke aplikasi sembang dan sebut bot, balas dalam utas Slack, atau failkan tiket dengan perintah slash — melalui sambungan keluar, jadi tiada titik akhir awam diperlukan
-- **Berintegrasi** dengan GitHub, Linear, Slack, Google Calendar dan lebih 100 alat MCP
+- **Berintegrasi** dengan GitHub, GitLab, Bitbucket, Linear, Slack dan Google Calendar, dan mencapai alat Control Center sendiri daripada ejen lain melalui MCP
 
 ## Anda tidak perlu memasangnya
 
-Aplikasi yang sama berjalan dalam pelayar anda di
-[app.usectrl.dev](https://app.usectrl.dev), dengan ciri yang sama.
-
-Setiap klien — desktop, web dan telefon — ialah pemapar nipis di atas pelayan tanpa
-kepala yang memiliki data anda dan melakukan kerja itu. Desktop boleh melahirkan
-pelayan itu untuk anda; tab pelayar tidak boleh, jadi aplikasi web menyambung kepada
-pelayan yang anda jalankan. Pelayan itu boleh berada pada mesin anda sendiri
-(`ws://localhost:9030`, tiada sijil diperlukan) atau pada hos jauh yang boleh dicapai
-melalui TLS, VPN, atau terowong.
-
-Lihat [Pasang](/ms-MY/manual-pengguna/pasang/#gunakan-dalam-penyemak-imbas-anda) untuk laluan pelayar dan
-[Penerapan dan klien](/ms-MY/manual-pengguna/konsep/penerapan/) untuk cara ketiga-tiga klien ini berkaitan.
+Aplikasi yang sama berjalan dalam pelayar anda di [app.usectrl.dev](https://app.usectrl.dev). Setiap klien ialah perender ringan ke atas pelayan yang memiliki data anda dan melakukan kerja: desktop boleh menjalankan pelayan itu untuk anda, manakala apl web menyambung ke satu yang anda jalankan. Lihat [Pasang](/ms-MY/manual-pengguna/pasang/#gunakan-dalam-penyemak-imbas-anda) dan [Penerapan dan klien](/ms-MY/manual-pengguna/konsep/penerapan/).
 
 ## Langkah seterusnya
 
@@ -52,5 +41,5 @@ Lihat [Pasang](/ms-MY/manual-pengguna/pasang/#gunakan-dalam-penyemak-imbas-anda)
   <LinkCard title="Tutorial" href="/ms-MY/manual-pengguna/tutorial/" description="Pelajaran lebih panjang, mengikut urutan, bermula dengan ruang kerja pertama anda." />
   <LinkCard title="Panduan cara" href="/ms-MY/manual-pengguna/panduan-cara/" description="Resipi untuk satu tugasan pada satu masa: tambah repositori, konfigurasikan guardrail atau gandingkan telefon anda." />
   <LinkCard title="Konsep" href="/ms-MY/manual-pengguna/konsep/" description="Sebab produk ini berfungsi seperti ini, bermula dengan penerapan dan klien." />
-  <LinkCard title="Rujukan" href="/ms-MY/manual-pengguna/rujukan/" description="Jadual lengkap untuk laluan, alat MCP, pintasan papan kekunci dan acara domain." />
+  <LinkCard title="Rujukan" href="/ms-MY/manual-pengguna/rujukan/" description="Jadual lengkap untuk laluan, alat MCP, pintasan papan kekunci dan CLI pelayan." />
 </div>

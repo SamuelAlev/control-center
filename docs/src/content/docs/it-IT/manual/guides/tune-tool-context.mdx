@@ -1,77 +1,50 @@
 ---
 title: Regola il contesto degli strumenti di un agente
-description: Ispeziona che cosa invia davvero un'esecuzione, cambia quali strumenti vengono caricati in anticipo e stabilisci se una scelta di strumento sbagliata è stato un recupero mancato o un problema di prompt.
+description: Ispeziona cosa invia davvero un'esecuzione, stabilisci se una scelta sbagliata di uno strumento dipende da un mancato recupero o da un problema del prompt, e verifica che la cache del prompt funzioni.
 slug: it-IT/manuale/guide/regola-contesto-strumenti
-sourceHash: 22a4306a97aa8da0332f8e3e20e06ed86119f1d5
+sourceHash: 35071cb461088cb22fa2d65b517cdfa1dd68c5b8
 ---
 
-Questa guida copre il lavoro pratico attorno alla superficie degli strumenti a due livelli: vedere che cosa invia un'esecuzione, cambiarlo e diagnosticare un agente che ha puntato allo strumento sbagliato. Per capire perché funziona così, leggi [Contesto degli strumenti e cache dei prompt](/it-IT/manuale/concetti/contesto-strumenti).
+Per capire perché un agente vede solo alcuni strumenti all'inizio, leggi [Contesto degli strumenti e cache del prompt](/it-IT/manuale/concetti/contesto-strumenti/).
 
 ## Guarda che cosa invia davvero un'esecuzione
 
-Apri una conversazione e tocca l'indicatore di utilizzo del contesto nell'intestazione della conversazione. Ricostruisce esattamente la superficie che manderebbe l'invio successivo, senza eseguire nulla. **Vedi altro** (o il comando `/context`) apre l'esploratore completo del contesto, dove puoi ispezionare ogni strumento.
+1. Apri una conversazione e seleziona l'indicatore di utilizzo del contesto nell'intestazione della conversazione. Ricostruisce la superficie che la prossima esecuzione invierebbe, senza eseguire nulla.
+2. Seleziona **Vedi altro** (oppure digita `/context`) per aprire l'esploratore del contesto.
+3. Leggi i segmenti degli strumenti:
+   - **Definizioni degli strumenti** e **MCP e strumenti dinamici**: l'insieme diretto, con il costo reale in token di ogni strumento.
+   - **Strumenti caricati su richiesta**: l'indice differito. Ogni voce costa solo il suo nome; aprine una per vedere lo schema che *costerebbe* se l'esecuzione la caricasse.
 
-Qui contano due segmenti:
-
-- **Definizioni degli strumenti** e **MCP e strumenti dinamici** — l'insieme diretto, con il costo reale in token di ogni strumento.
-- **Strumenti caricati su richiesta** — l'indice differito. Ogni voce paga solo il proprio nome, perché un nome è tutto ciò che la richiesta porta con sé; aprirne una mostra comunque la descrizione e lo schema completi, così puoi vedere quanto *costerebbe* se l'esecuzione la caricasse.
-
-In un'esecuzione con `repl`, gli strumenti che uno script raggiunge sono nominati nel prompt di sistema e non compaiono in nessuno dei due segmenti.
-
-Se il segmento dei differiti è vuoto, il differimento è disattivato su questo server. Controlla `--tool-deferral` nella [CLI di `cc_server`](/it-IT/manuale/riferimento/cc-server-cli).
-
-## Cambia quali strumenti vengono caricati in anticipo
-
-L'insieme diretto è una politica, non una configurazione: vive in `ModeToolPolicy` (`packages/cc_domain/lib/features/mcp/domain/value_objects/mode_tool_policy.dart`) e vale per ogni esecuzione:
-
-- `directTools` — i dodici strumenti che ogni esecuzione chiama direttamente: `read`, `write`, `edit`, `search`, `find`, `bash` e `read_output`; `ask_user` e `task`; `todo_write`, `search_memory` e `send_message`.
-- `residentDiscovery` — `search_tools` e `list_my_tools`. Non rimuoverli: sono il modo in cui un agente raggiunge tutto il resto. Un'esecuzione con `repl` riceve `search_tools` quando qualche strumento viene caricato al primo uso, e non `list_my_tools`.
-- `directNamesFor(mode)` — gli strumenti che una data [modalità](/it-IT/manuale/concetti/modalita/) aggiunge al proprio ciclo: i verbi di revisione in modalità revisione, `submit_plan` in modalità piano e `propose_orchestration` in modalità orchestrazione.
-
-Due regole quando lo modifichi:
-
-**Aggiungi uno strumento solo se lo usa la maggior parte delle esecuzioni.** Ogni nome costa il proprio schema a ogni richiesta di ogni esecuzione, per sempre. Uno strumento importante quando serve ma raro nel complesso deve restare fuori dall'insieme diretto: l'agente potrà comunque raggiungerlo, da uno script o caricandolo al primo uso.
-
-**Usa il nome reale dello strumento.** Un nome diretto che non corrisponde ad alcuno strumento è inerte: nessun errore, nessun avviso, lo strumento semplicemente resta fuori dall'insieme diretto. `test/tooling/resident_tool_names_test.dart` se ne accorge, tiene l'insieme diretto di ogni modalità entro 20 strumenti e tiene ogni modalità entro 40 strumenti inviati in anticipo, che è poi il punto dell'esercizio: oltre quella soglia, la selezione degli strumenti peggiora in modo misurabile.
-
-I verbi richiesti e fissati di una modalità vengono aggiunti automaticamente, quindi non devi mai elencare il verbo di output della modalità stessa.
+In un'esecuzione con `repl`, gli strumenti che uno script raggiunge sono indicati nel prompt di sistema e non compaiono in nessuno dei due segmenti. Se **Strumenti caricati su richiesta** è vuoto, il differimento è disattivato su questo server: controlla `--tool-deferral` nella [CLI di `cc_server`](/it-IT/manuale/riferimento/cc-server-cli/).
 
 ## Diagnostica una scelta di strumento sbagliata
 
-Quando un agente ha usato lo strumento sbagliato o ha sostenuto di non poter fare qualcosa, stabilisci quale di queste tre cose è successa.
+Quando un agente ha usato lo strumento sbagliato o ha sostenuto di non poter fare qualcosa:
 
-### 1. Ha guardato?
-
-Ogni esecuzione registra gli strumenti differiti che ha caricato e che cosa li ha innescati: una chiamata diretta per nome o una query di `search_tools`. Apri il flusso di eventi dell'esecuzione (**Impostazioni → Spazio di lavoro → Agenti** → l'agente → **Log** → **Visualizza**) e cerca `[harness] loaded N deferred tool(s)`.
-
-- **Nessuna voce registrata e l'agente ha detto che la capacità mancava** — non ha mai guardato. È un problema di prompt, non di recupero: l'indice differito è nel suo prompt di sistema con l'istruzione di non dichiarare mancante una capacità finché una ricerca non è tornata vuota.
-- **Una ricerca registrata, ma nulla di caricato** — un vero recupero mancato. Passa al punto 2.
-- **Strumenti caricati, ma usato quello sbagliato** — gli strumenti che ha trovato si somigliano troppo. Passa al punto 3.
-
-### 2. Correggi un recupero mancato
-
-`search_tools` cerca per nomi, descrizioni e nomi degli argomenti. Un mancato recupero significa quasi sempre che la descrizione non contiene le parole usate dall'agente.
-
-Aggiungile. Le descrizioni sono l'indice di recupero, quindi **allungale invece di accorciarle** — scrivi il vocabolario che un operatore digiterebbe davvero («assign», «hand off», «give to»), non solo il sostantivo interno. Accorciare una descrizione per risparmiare token ti costa sia il successo della ricerca sia la precisione nella selezione, e rispetto allo schema non fa risparmiare quasi nulla.
-
-Se lo strumento giusto esiste ma è classificato in basso, è a questo che serve l'argomento `limit`; la descrizione dello strumento stesso dice all'agente di ampliare una ricerca che sembra vicina ma non trova nulla.
-
-### 3. Correggi gli strumenti che si somigliano
-
-Se due strumenti hanno descrizioni che suonerebbero identiche a chi non conosce già la differenza, il modello sta tirando a indovinare. Uniscili in un unico strumento con un argomento discriminante.
-
-`ticket_relation` e `ticket_pr_link` seguono questo schema: ciascuno gestisce collegamento e scollegamento tramite un argomento discriminante. Una scelta fatta *dentro* una chiamata, con il contesto completo della richiesta, è più affidabile di una scelta fatta tra due descrizioni che si somigliano.
-
-Tieni separati gli strumenti quando richiedono approvazioni diverse, audit diversi o rendering diversi: sono motivi per cui un'unione ti costerebbe qualcosa di reale.
+1. Apri il log dell'esecuzione: **Impostazioni → Spazio di lavoro → Agenti**, seleziona l'agente, poi **Log** e **Visualizza** sull'esecuzione.
+2. Cerca `[harness] loaded N deferred tool(s)` e leggi cosa è successo:
+   - **Nessuna voce registrata e l'agente ha detto che la capacità mancava**: non ha mai guardato. È un problema del prompt, non di recupero: digli di cercare lo strumento.
+   - **Una ricerca registrata, ma nulla di caricato**: un vero mancato recupero. Vai al punto 3.
+   - **Strumenti caricati, ma usato quello sbagliato**: gli strumenti trovati si somigliano troppo. Vai al punto 4.
+3. Correggi un mancato recupero. `search_tools` confronta nomi, descrizioni e nomi degli argomenti, quindi un mancato recupero significa quasi sempre che la descrizione non contiene le parole usate dall'agente. Per uno strumento di un server MCP che hai collegato, aggiungi quelle parole alla sua descrizione («assegna», «passa a», «dai a»). Allunga le descrizioni invece di accorciarle: sono l'indice di ricerca.
+4. Correggi gli strumenti simili. Se due strumenti del tuo server hanno descrizioni che sembrano identiche a chi non conosce già la differenza, uniscili in un unico strumento con un argomento che li distingua. Tienili separati quando richiedono approvazioni diverse.
 
 ## Verifica che la cache dei prompt funzioni
 
-Il tasso di successo della cache compare in **Osservabilità → Panoramica** come **Tasso di cache**. Una conversazione lunga e in salute se ne sta su valori alti; se resta stabilmente basso, qualcosa riscrive il prefisso a ogni turno.
+1. Apri **Osservabilità → Panoramica** e leggi **Tasso di cache**. Una conversazione di lunga durata dovrebbe restare alta.
+2. Se è persistentemente basso, qualcosa riscrive l'inizio del prompt a ogni turno. Cause comuni:
+   - **Un cambio di modello o di sforzo di ragionamento a conversazione avviata.** Entrambi cambiano il prefisso. Eseguire i subagent a uno sforzo più basso per risparmiare può costare, in condivisione di cache persa, più di quanto faccia risparmiare.
+   - **Compattazione frequente.** La compattazione riscrive la cronologia per sua natura, quindi compatta raramente e in profondità, non spesso e in superficie.
+   - **Testo che cambia all'inizio del prompt**, come un timestamp nelle istruzioni o nelle regole di un agente.
 
-Cause comuni, in ordine di probabilità:
+Per verificare se un cambiamento di comportamento deriva dalla superficie degli strumenti differiti, riavvia il server con `--tool-deferral=off` e confronta. Se il comportamento persiste, il differimento non è la causa.
 
-- **Qualunque elemento non deterministico all'inizio del prompt.** Bastano un timestamp, un id di richiesta o un insieme iterato in ordine variabile.
-- **Un cambio di modello o di sforzo di ragionamento a conversazione avviata.** Entrambi cambiano il prefisso. Con i subagent è particolarmente facile sbagliare: eseguire i figli a uno sforzo di ragionamento più basso per risparmiare può costare, in condivisione di cache persa, più di quanto faccia risparmiare.
-- **Compattazione frequente.** La compattazione riscrive la cronologia per sua stessa natura, quindi il suo costo è reale; la soluzione è compattare di rado e in profondità, non spesso e in superficie.
+## Concetti correlati
 
-Disattivare il differimento con `--tool-deferral=off` è un A/B valido per isolare se un cambiamento di comportamento deriva dalla superficie a due livelli. Con il differimento disattivato, un'esecuzione invia la definizione di ogni strumento ammesso, tranne che un'esecuzione con `repl` continua a chiamare da script gli strumenti che uno script può chiamare; quindi se il comportamento persiste con il differimento disattivato, il differimento non è la causa.
+- [Contesto degli strumenti e caching dei prompt](/it-IT/manuale/concetti/contesto-strumenti/)
+- [Modalità codice](/it-IT/manuale/concetti/modalita-codice/)
+
+## Guide correlate
+
+- [Usa il server MCP](/it-IT/manuale/guide/server-mcp/)
+- [Diagnostica un agente](/it-IT/manuale/guide/diagnostica-agente/)

@@ -2,25 +2,25 @@
 title: チケットのライフサイクル
 description: チケットのフィールド、ステータス、遷移、関連、そして変更操作のチョークポイント。
 slug: ja-JP/マニュアル/リファレンス/チケットライフサイクル
-sourceHash: a1a2da0284f1d87384b7f3b498af011e68d52d45
+sourceHash: ab8ff2af70dedde5755b45c9482a8333f175b2fd
 ---
 
 ## チケットのステータス
 
-| ステータス   | 保存文字列     | 説明                                             |
-| ------------ | -------------- | ------------------------------------------------ |
-| `backlog`    | `backlog`      | 記録済みだが、まだアクティブなキューへトリアージされていない |
-| `open`       | `open`         | トリアージ済みで作業可能だが、未着手             |
-| `inProgress` | `inProgress`   | 現在作業中                                       |
-| `blocked`    | `blocked`      | 着手済みだが、外部要因でブロックされている       |
-| `inReview`   | `inReview`     | 作業は完了し、レビュー待ち                       |
-| `done`       | `done`         | 正常に完了（終端）                               |
-| `failed`     | `failed`       | エラーで終了（終端）                             |
-| `cancelled`  | `cancelled`    | 放棄（終端）                                     |
+| ステータス | 表示名 | 説明 |
+| ------------ | ----------- | ----------------------------------------------- |
+| `backlog` | バックログ | 記録済みだが、まだアクティブなキューへトリアージされていない |
+| `open` | 未対応 | トリアージ済みで、作業可能な状態だが、未着手 |
+| `inProgress` | 進行中 | 現在作業中 |
+| `blocked` | ブロック中 | 着手済みだが、外部要因でブロックされている |
+| `inReview` | レビュー中 | 作業は完了し、レビュー待ち |
+| `done` | 完了 | 正常に完了（終端） |
+| `failed` | 失敗 | エラーで終了（終端） |
+| `cancelled` | キャンセル | 放棄（終端） |
 
 ステータス値は camelCase（`inProgress`、`inReview`）で保存され、`in_progress` になることはありません。保存値が null の場合は `open` としてパースされ、不明な値は強制変換されずに例外をスローします。
 
-`tryParseLoose` はエージェントが指定した別名を受け付け、大文字小文字と `-` / `_` / スペースを無視します:
+エージェントのツールは、これらの別名を受け付けます。大文字と小文字、および `-` / `_` / スペースは無視されます:
 
 | ステータス   | 受け付ける別名                                |
 | ------------ | --------------------------------------------- |
@@ -34,16 +34,7 @@ sourceHash: a1a2da0284f1d87384b7f3b498af011e68d52d45
 
 ## ステータスの遷移
 
-```
-backlog ──→ open ──→ inProgress ──→ inReview ──→ done
-                     │    │           │
-                     │    └──→ failed ┘
-                     └──→ blocked ──→ inProgress
-
-Any non-terminal status ──→ cancelled; inReview ──→ failed
-```
-
-**このグラフが縛るのはエージェントと自動化だけです。** `TicketWorkflowService.transitionStatus` は `force` が false のときにこれをチェックします — MCP ツールとリコンサイラーです。そこで不正な遷移が行われるとログに記録されて無視されます。UI でのユーザー操作によるステータス変更はすべて `force: true` を渡してグラフを完全に迂回するため、人間はピッカーに並ぶ任意のステータス（`failed` を除くすべてのステータス）へチケットを移動でき、終端状態のチケットを再び開くこともできます。エージェントは `fail_ticket` で `failed` にします。
+**このグラフが縛るのはエージェントと自動化だけです**: エージェントのツールまたはリコンサイラーからの不正な遷移は、ログに記録されて無視されます。UI で人が操作する場合は、ピッカーに並ぶ任意のステータス（`failed` を除くすべて）へチケットを移動できます。終端状態のチケットを再び開くことも含みます。エージェントは `fail_ticket` で `failed` にします。
 
 ステータスは常にそれ自身へ遷移できます。終端状態には外向きのエッジがありません。
 
@@ -60,10 +51,10 @@ Any non-terminal status ──→ cancelled; inReview ──→ failed
 
 ## チケットの優先度
 
-整数として Linear のネイティブな 0〜4 スケールで保存されます。不明な値は `none` にパースされます。
+整数として Linear のネイティブな 0〜4 スケールで保存されます。不明な値は `none` にパースされます。`create_ticket` ツールは整数を受け取ります。
 
 | 優先度   | 保存値 |
-| -------- | ------ |
+| -------- | --------- |
 | `none`   | `0`    |
 | `urgent` | `1`    |
 | `high`   | `2`    |
@@ -72,40 +63,37 @@ Any non-terminal status ──→ cancelled; inReview ──→ failed
 
 ## チケットのプロバイダー
 
-保存値が不明または null の場合は `local` にパースされます。
+ワークスペースのチケットプロバイダーは、**設定 → ワークスペース → 連携 → チケット管理** で設定します。不明な値または null の保存値は `local` にパースされます。
 
 | プロバイダー | ステータス                                             |
-| ------------ | ------------------------------------------------------ |
+| -------- | ------------------------------------------------------ |
 | `local`      | ワークスペースデータベースに完全に保存される。既定     |
 | `linear`     | リモートが所有し、ローカルにミラーリングされる         |
+| `jira`   | 近日公開として表示されています。選択することはできません              |
+| `clickup` | 近日公開として表示されています。選択することはできません              |
 
-同期アダプターは `packages/cc_infra/lib/src/tickets/sync/` 配下にあり、Linear、
-GitHub Issues、Jira Cloud、ClickUp に対応します。GitHub Issues はあくまで同期
-アダプターのベンダー（`vendorId: github`）であり、`TicketProvider` の値ではあり
-ません。そのため、プルされた GitHub イシューは `originKind: externalSync` と
-既定の `provider: local` で保存されます。ベンダーのマッピングは
-`ticket_sync_links` にあります。
+チケット同期アダプターは、Linear、GitHub Issues、Jira Cloud、ClickUp に対応しています。GitHub Issues は同期のベンダーにすぎず、プロバイダーではありません。プルされた GitHub イシューは、`provider: local` と `originKind: externalSync` で保存されます。
 
 ## チケットのオリジン
 
-`createTicket` は `manual` を書き込みます。ベンダーからのプルは `externalSync` を
-書き込みます。委任された子チケットは `manual` のままです。
-
 | 値             | 意味                                                         |
-| -------------- | ------------------------------------------------------------ |
-| `manual`       | `createTicket` の既定（人間、エージェント、委任された行）     |
-| `externalSync` | ベンダーからのプル時に `TicketSyncEngine` が設定              |
+| ----------------- | ------------------------------------------------------------ |
+| `manual` | 作成されたすべてのチケットの既定（人間、エージェント、委任） |
+| `externalSync` | ベンダーからのプル時に設定される |
+| `pipelineStep` | 宣言済み。何も書き込みません |
+| `agentDelegation` | 宣言済み。何も書き込みません |
+| `recovery` | 宣言済み。何も書き込みません |
 
 ## チケットのフィールド
 
-この集約は 1 つの行に 2 つの関心事をまたがって持ちます。**ミラー**（プロバイダー、キー、タイトル、説明、優先度、ラベル、ステータス、タイムスタンプ）はリモートプロバイダーのキャッシュであり、リフレッシュによって丸ごと書き換えられます。**オーバーレイ**（割り当て、委任、スペース、親、プロジェクト、リンクされた PR）は Control Center だけのものであり、リフレッシュが触れることはありません。
+**ミラー**（プロバイダー、キー、タイトル、説明、優先度、ラベル、ステータス、タイムスタンプ）は、リモートプロバイダーのキャッシュであり、リフレッシュによって丸ごと書き換えられます。**オーバーレイ**（割り当て、委任、スペース、親、プロジェクト、リンクされた PR）は Control Center だけのものであり、リフレッシュが触れることはありません。
 
 | フィールド               | 型                         | 説明                                                                                       |
 | ------------------------ | -------------------------- | ------------------------------------------------------------------------------------------ |
 | `id`                     | `String`                   | UUID v4                                                                                    |
 | `workspaceId`            | `String`                   | 所有するワークスペース                                                                     |
 | `provider`               | `TicketProvider`           | 正規データを所有するバックエンド（既定は `local`）                                         |
-| `externalKey`            | `String?`                  | プロバイダー固有のキー（例: `LIN-123`）。ローカルの `createTicket` はここに*別の* UUID を書き込み、行の `id` は書き込みません |
+| `externalKey` | `String?` | プロバイダー固有のキー（例: `LIN-123`）。ローカルのチケットには、ここに行の `id` ではなく*別の* UUID が設定されます |
 | `url`                    | `String?`                  | リモートプロバイダー上の Web URL                                                           |
 | `title`                  | `String`                   | 短い要約。空にできません                                                                   |
 | `description`            | `String?`                  | 長めの Markdown 本文                                                                       |
@@ -113,16 +101,16 @@ GitHub Issues、Jira Cloud、ClickUp に対応します。GitHub Issues はあ�
 | `labels`                 | `List<String>`             | 自由形式のラベル                                                                           |
 | `status`                 | `TicketStatus`             | 正規化された正規のステータス                                                               |
 | `rawStatus`              | `String?`                  | リモートプロバイダーのネイティブな状態名。ロスレス表示のために保持される                   |
-| `externalSyncedAt`       | `DateTime?`                | 最後のマルチベンダー同期。初回までは null。ベンダーごとのマッピングは `ticket_sync_links` にあります |
-| `parentTicketId`         | `String?`                  | 委任／分解ツリーの親                                                                       |
+| `parentTicketId` | `String?` | 委任／分解ツリーの親。親を削除すると、これは null に設定されます |
 | `projectId`              | `String?`                  | 所有するプロジェクト。リモートへプッシュされることはありません                             |
 | `assignedAgentId`        | `String?`                  | 割り当てられたプリンシパルの id（メタデータのみ — 割り当てても何もディスパッチされません） |
 | `assigneeType`           | `PrincipalType`            | `assignedAgentId` が指すプリンシパルの種類 — `user` または `agent`（既定は `agent`）      |
 | `createdByType`          | `PrincipalType?`           | チケットを作成したプリンシパルの種類（`user` または `agent`）。システムが作成した行では null |
 | `createdById`            | `String?`                  | 作成したプリンシパルの id                                                                  |
-| `assignedTeamId`         | `String?`                  | 割り当てられたチーム（メタデータのみ）                                                     |
+| `assignedTeamId` | `String?` | 割り当てられたチーム。割り当てると、そのチームのリーダーが起動します |
 | `delegatedByAgentId`     | `String?`                  | このチケットを委任したエージェント                                                         |
-| `delegationDepth`        | `int`                      | 委任チェーン内の深さ。ルートは `0` で、最大深度の上限と照合される                          |
+| `delegatedFromConversationId` | `String?` | このチケットが確定したときに、委任したエージェントが起動する会話 |
+| `delegationDepth` | `int` | 委任チェーン内の深さ。委任されていないチケットは `0`、ルート委任は `1` |
 | `delegationRootTicketId` | `String?`                  | 委任チェーンのルート。ルートチケットでは null                                              |
 | `spaceId`                | `String?`                  | チケットの元になった会話、または委任したエージェントのスペース                             |
 | `errorMessage`           | `String?`                  | `status` が `failed` のときに設定される                                                    |
@@ -137,7 +125,7 @@ GitHub Issues、Jira Cloud、ClickUp に対応します。GitHub Issues はあ�
 | `updatedAt`              | `DateTime`                 | 最後の変更（ミラーのリフレッシュまたはオーバーレイの変更）                                 |
 | `version`                | `int`                      | 楽観的同時実行のカウンター。変更のたびにインクリメントされる                               |
 | `originKind`             | `TicketOriginKind`         | チケットがどのように作成されたか（既定は `manual`）                                        |
-| `collaborators`          | `List<TicketCollaborator>` | リポジトリによってオンデマンドでハイドレートされる                                         |
+| `collaborators` | `List<TicketCollaborator>` | `assignee`、`collaborator`、`reviewer` として付けられたエージェントと人 |
 
 派生: `isTerminal`、`isRemote`（`provider != local`）、`isAssignedToUser`、`displayKey`（`externalKey ?? id` — そのためローカルチケットは、行の `id` ではなく、作成時に付与された別の UUID を表示します）。
 
@@ -146,53 +134,41 @@ GitHub Issues、Jira Cloud、ClickUp に対応します。GitHub Issues はあ�
 保存されるエッジは `ticket_links` 内の方向性を持つ行です:
 
 | 種類          | 保存文字列     | 意味                             |
-| ------------- | -------------- | -------------------------------- |
+| ------------- | -------------- | ------------------------------- |
 | `blocks`      | `blocks`       | ソースがターゲットをブロックする |
 | `relatesTo`   | `relates_to`   | 対称な関連                       |
 | `duplicateOf` | `duplicate_of` | ソースはターゲットの重複         |
 
-UI と `ticket_relation` が扱う語彙は `TicketRelationKind` で、保存されたエッジと、対象がどちらの端点に位置するかから導出されます:
+UI と `ticket_relation` ツールは関係の種類で扱います。関係の種類は、保存されたエッジと、チケットがどちらの端にあるかから導出されます:
 
-| 種類           | 導出元                                                     |
-| -------------- | ---------------------------------------------------------- |
-| `blockedBy`    | 対象がターゲットである `blocks` 行                         |
-| `blocking`     | 対象がソースである `blocks` 行                             |
-| `relatedTo`    | `relates_to` 行（対称）                                    |
-| `duplicateOf`  | 対象がソースである `duplicate_of` 行                       |
-| `duplicatedBy` | 対象がターゲットである `duplicate_of` 行                   |
-| `subIssueOf`   | 対象側の `tickets.parent_ticket_id`                        |
-| `parentOf`     | もう一方のチケット側の `tickets.parent_ticket_id`          |
-
-親とサブイシューのリンクは `ticket_links` の行では**ありません** — これらは `tickets.parent_ticket_id` にあります。
+| 種類 | 表示名 | 導出元 |
+| -------------- | ------------- | ---------------------------------------------------- |
+| `blockedBy` | ブロックされている | 対象がターゲットである `blocks` 行 |
+| `blocking` | ブロックしている | 対象がソースである `blocks` 行 |
+| `relatedTo` | 関連 | `relates_to` 行（対称） |
+| `duplicateOf` | 重複元 | 対象がソースである `duplicate_of` 行 |
+| `duplicatedBy` | 重複先 | 対象がターゲットである `duplicate_of` 行 |
+| `subIssueOf` | 親 | 対象の `parentTicketId` |
+| `parentOf` | サブイシュー | もう一方のチケットの `parentTicketId` |
 
 ## ドメインイベント
 
-これら 8 つのクラスは `packages/cc_domain/lib/core/domain/events/ticketing_events.dart` にあります。`TicketStarted`、`TicketDelegated`、`TicketCollaboratorAdded`、`ExternalTicketWebhookReceived` は存在しません。
+| イベント | 発行されるタイミング | パイプラインのトリガー |
+| ------------------------- | -------------------------------------------------- | :--------------: |
+| `TicketCreated` | チケットが作成されたとき | ✓ |
+| `TicketAssigned` | チケットがプリンシパルまたはチームに割り当てられたとき | ✓ |
+| `TicketCompleted` | 作業が正常に完了したとき | ✓ |
+| `TicketFailed` | 作業が失敗したとき | ✓ |
+| `TicketCancelled` | チケットがキャンセルされたとき | ✓ |
+| `TicketStatusChanged` | ステータスが変更されたとき | ✓ |
+| `TicketReassigned` | チケットが再割り当てされたとき | — |
+| `TicketDetailsUpdated` | タイトル、説明、優先度、またはラベルが変更されたとき | — |
 
-| イベント                  | 発行されるタイミング                                       |
-| ------------------------- | ---------------------------------------------------------- |
-| `TicketCreated`           | チケットが作成されたとき                                   |
-| `TicketAssigned`          | チケットがプリンシパルまたはチームに割り当てられたとき     |
-| `TicketCompleted`         | 作業が正常に完了したとき                                   |
-| `TicketFailed`            | 作業が失敗したとき                                         |
-| `TicketCancelled`         | チケットがキャンセルされたとき                             |
-| `TicketStatusChanged`     | ステータスが変更されたとき                                 |
-| `TicketReassigned`        | チケットが再割り当てされたとき                             |
-| `TicketDetailsUpdated`    | タイトル、説明、優先度、またはラベルが変更されたとき       |
-
-`TicketAssigned` は監査と通知のシグナルであり、パイプラインのトリガーでもあります。エージェントへの割り当ては実行を開始しません — `assignedAgentId` を監視するチケットディスパッチャーは存在しません。例外はチームへの割り当てです: `TeamRoutingService` がチームリーダーをディスパッチします。コラボレーターの追加は行を書き込むだけで、何も発行しません。ベンダーの Webhook は `TicketSyncEngine` を通じて適用され、ドメインイベントは伴いません。
+共同作業者の追加はイベントを発行せず、ウェブフックによる変更もイベントなしで適用されます。
 
 ## 変更操作のチョークポイント
 
-`TicketWorkflowService` がすべての変更操作を所有します。
-
-| 仕組み                 | 詳細                                                                                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 単一のチョークポイント | すべての変更は `_mutate` を経由し、`_mutate` は行をロードして適用前に `_assertWorkspace` を呼び出す                                              |
-| ワークスペース分離     | ロードした行の `workspaceId` が呼び出し元のものと一致しない場合、`_assertWorkspace` は `WorkspaceMismatchException` をスローする                  |
-| 楽観的同時実行         | `_mutate` は、読み取ったばかりの `version` を `expectedVersion` に設定して書き込み、`ConcurrencyConflictException` では最新の状態を再読み取りして再試行する |
-| 排他的なチェックアウト | `tryCheckout` / `releaseCheckout`。チェックアウト済みのチケットを別のエージェントが要求すると `CheckoutConflictException` を受け取る              |
-| 遷移ガード             | `canTransitionTo`。`force` が false のときにのみ適用される                                                                                        |
+チケットへのすべての変更は `TicketWorkflowService` を通ります。サービスは、チケットが呼び出し元のワークスペースに属することを確認します（そうでなければ `WorkspaceMismatchException`）。直前に読み取った `version` で書き込み、同時変更があった場合は再試行します。遷移グラフは、変更が強制されていない場合にのみ適用されます。
 
 ## 関連項目
 

@@ -2,7 +2,7 @@
 title: Bruksanalyse
 description: Hva Control Center registrerer når bruksanalyse er slått på, hvem som bestemmer, og hva som aldri sendes.
 slug: nb-NO/handbok/referanse/bruksanalyse
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center kan sende **pseudonyme brukshendelser** til en [Umami](https://umami.is)-instans. Bruksanalyse er **av til serveroperatøren slår den på**. Innstillingen hører til serveren og gjelder for alle klienter som er koblet til den: skrivebordsappen, nettappen, telefonen og selve serveren.
@@ -19,7 +19,7 @@ Bruksanalyse er atskilt fra **Del krasjrapporter**, som er en innstilling per en
 | `DO_NOT_TRACK=1` | Miljøet til `cc_server` | Stopper serverens egen rapportering, uansett hva bryteren står på. Klientene følger fortsatt bryteren |
 | Demoserver | Automatisk | Den offentlige demoserveren sender ingenting selv. Besøkende kan ikke endre bryteren |
 
-Klientene leser innstillingen fra serveren (`telemetry.config`, deretter fortløpende gjennom `telemetry.watch`). Til svaret kommer, venter hendelsene i en liten buffer i minnet. Er svaret nei, forkastes bufferen. Slår du av bryteren, forkastes alt som fortsatt står i kø, og sendingen stopper umiddelbart, på alle klienter.
+Til en klient har lest innstillingen fra serveren, venter hendelsene i en liten buffer i minnet, som forkastes hvis svaret er nei. Slår du av bryteren, forkastes alt som fortsatt står i kø, og sendingen stopper umiddelbart, på alle klienter.
 
 ## Hva som aldri sendes
 
@@ -91,7 +91,7 @@ Registreres av skrivebordsappen, nettappen og telefonen for ting en person gjør
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | Fokusmodus ble avsluttet, tidlig eller da tiden var ute |
 | `dictation_started` | | Diktering i skrivefeltet startet |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | Dikteringen ble avsluttet. Bare lengden på transkripsjonen registreres |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | Appen ba serveren om å kjøre en pipeline |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | Appen ba serveren om å kjøre en pipeline |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | En mislykket kjøring ble forsøkt på nytt |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | En kjøring ble avbrutt fra appen |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | Et kjørende trinn ble tvangsavsluttet |
@@ -128,7 +128,7 @@ Registreres av `cc_server` for hendelser som ingen enkelt klient ser nøyaktig �
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | En agentkjøring ble avsluttet |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | En agent stoppet for å vente på en person |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | Handlingspolicyen avviste en handling fra en agent |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | En pipelinekjøring ble avsluttet. `trigger` er `manual`, hendelsestypen som startet den, eller bare typen til en navngitt utløser (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | En pipelinekjøring ble avsluttet. `trigger` er `manual`, hendelsestypen som startet den, eller bare typen til en navngitt utløser (`webhook`) |
 | `pull_request_published` | `workspace_id`, `pr_id` | En pull request ble publisert fra et rom |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | En pull request som en agent åpnet, ble flettet |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | Et møteopptak ble lagret |
@@ -153,11 +153,13 @@ Hendelsene sendes én om gangen til `<host>/api/send` fra en kø i minnet med pl
 
 ## Peke et bygg mot en annen instans
 
-Målet bestemmes når bygget lages:
+Målet bestemmes når bygget lages, med disse byggdefinisjonene:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-Leverandøradapteren ligger i `packages/cc_analytics`. Støtte for en annen analysetjeneste betyr å legge til en adapter der. Sporingsplanen og personvernreglene forblir de samme.
+## Se også
+
+- [cc_server CLI](/nb-NO/handbok/referanse/cc-server-cli/#andre-miljøvariabler): `DO_NOT_TRACK` og `CC_ANALYTICS_DEBUG`

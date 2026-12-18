@@ -2,28 +2,24 @@
 title: Scurtături de tastatură
 description: Registrul complet de scurtături, pe domenii de aplicare, cu condițiile în care se declanșează fiecare scurtătură.
 slug: ro-RO/manual/referinta/scurtaturi-de-tastatura
-sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
+sourceHash: 5a45035405e3d06f77de1bc53678888bc5d8d2e6
 ---
 
-Scurtăturile provin dintr-un singur registru `const`, `KeybindingRegistry` din `lib/core/constants/keybindings.dart`. El conține **50 de scurtături**. Dialogul **Scurtături de tastatură** (apasă `?` sau deschide-l din meniul Ajutor) afișează scurtăturile globale și pe cele ale ecranului curent. Este o **referință doar în citire**: nu există interfață de reatribuire și niciun fișier de scurtături al utilizatorului.
+Dialogul **Scurtături de tastatură** (apasă `?`, sau deschide-l din meniul de ajutor) arată scurtăturile globale și pe cele ale ecranului curent. Scurtăturile nu pot fi reatribuite.
 
-`Cmd` de mai jos este modificatorul principal de comandă — ⌘ pe macOS, Ctrl pe Windows și Linux. O scurtătură se declanșează doar când comanda ei are un handler înregistrat pe ecranul curent și clauza ei `when` este îndeplinită; `!textInputFocus` înseamnă că tasta este transmisă mai departe unui câmp de text focusat.
+`Cmd` de mai jos este tasta principală de comandă: ⌘ pe macOS, Ctrl pe Windows și Linux. „Nu tastezi într-un câmp” înseamnă că tasta ajunge într-un câmp de text focalizat. Acolo unde un ecran și tabelul global leagă aceleași taste, legarea ecranului câștigă.
 
-Nu există nicio scurtătură de navigare cu taste numerice. Inbox-ul, tichetele, pull request-urile și restul se ating din bara laterală sau cu ⌘K. Nici Observabilitate nu are scurtătură.
+## Global
 
-## Global (19)
+Activ oriunde în aplicație.
 
-Domeniul `global`, deci sunt active oriunde în shell.
-
-### Sistem
-
-| Scurtătură                                  | Acțiune                                          | Condiție                                                   |
+| Scurtătură             | Acțiune                        | Condiție              |
 | ------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
 | `Cmd/Ctrl + K`                              | Paletă de comenzi                                | —                                                          |
 | `Shift + /` (`?`)                           | Fișă de referință cu scurtăturile de tastatură   | Nu tastezi într-un câmp                                    |
 | `Cmd/Ctrl + Z`                              | Anulează                                         | Nu tastezi într-un câmp (un câmp focusat își păstrează propria anulare) |
 | `Cmd/Ctrl + Shift + Z`                      | Refă                                             | Nu tastezi într-un câmp                                    |
-| `Cmd/Ctrl + Shift + T`                      | Comută tema                                      | —                                                          |
+| `Cmd/Ctrl + Shift + T` | Comută tema | Nu într-un spațiu sau pe un pull request, unde redeschide o filă închisă |
 | `Cmd/Ctrl + ,`                              | Deschide setările (ajunge la `/settings/you/profile`) | —                                                          |
 | `Cmd/Ctrl + Shift + Alt + F`                | Comută modul focus                               | —                                                          |
 | `Cmd/Ctrl + Shift + W`                      | Comută selectorul de spații de lucru             | —                                                          |
@@ -31,82 +27,81 @@ Domeniul `global`, deci sunt active oriunde în shell.
 | `Cmd/Ctrl + [`                              | Spațiul de lucru anterior                        | —                                                          |
 | `Cmd/Ctrl + Alt + 1` … `Cmd/Ctrl + Alt + 9` | Comută la spațiul de lucru 1–9                   | —                                                          |
 
-## Lista de pull request-uri (3)
+## Inbox
 
-Domeniul `/pull-requests`. Toate cer `route == '/pull-requests'` și niciun câmp de text focusat, așa că nu se declanșează cât timp ruta de detaliu PR este deschisă peste listă.
+| Scurtătură      | Acțiune                                              |
+| -------- | ---------------- |
+| `F`        | Deschide meniul de filtre |
 
-| Scurtătură | Acțiune                  |
-| ---------- | ------------------------ |
-| `R`        | Reîmprospătează          |
+Când nu tastezi într-un câmp.
+
+## Lista pull request-urilor
+
+Toate necesită chiar lista (nu un pull request deschis peste ea) și niciun câmp de text focalizat.
+
+| Scurtătură      | Acțiune                                              |
+| -------- | ---------------- |
+| `R`            | Reîmprospătează   |
 | `Enter`    | Deschide PR              |
 | `F`        | Deschide meniul de filtre |
 
-`Enter` (`pr.list-open`) este declarat în registru și apare în dialogul **Scurtături de tastatură**, dar **ecranul de listă nu înregistrează un handler pentru el**, așa că momentan nu se declanșează. `F` deschide meniul de filtre (`pr.list-open-filter`), nu căutarea.
+`Enter` deschide rândul focalizat.
 
-## Detaliu de pull request (2)
+## Detaliul pull request-ului
 
-Domeniul `/pull-requests/`. Reîmprospătarea nu cere niciun câmp de text focusat. Închiderea filei nu are gardă de introducere de text (o combinație cu ⌘ nu este niciodată text simplu) și are o expresie regulată de rută, ca să nu se declanșeze în listă.
-
-| Scurtătură     | Acțiune   | Condiție                           |
-| -------------- | --------- | ---------------------------------- |
+| Scurtătură             | Acțiune                        | Condiție              |
+| ---------------------- | ----------------- | --------------------- |
 | `R`            | Reîmprospătează | Nu tastezi într-un câmp       |
-| `Cmd/Ctrl + W` | Închide fila | Pe o locație `/pull-requests/<…>` |
+| `Cmd/Ctrl + W`         | Închide fila      | —                     |
+| `Cmd/Ctrl + Shift + T` | Redeschide fila închisă | —                 |
+| `Cmd/Ctrl + P`         | Accesează fișierul | —                    |
 
-Comutarea filelor (`1`/`2`/`3`), marcarea ca vizualizat și plierea fișierului (`V`/`C`), lista de fișiere (`T`) și căutarea în diff (`Cmd/Ctrl + F`) aparțin handlerului propriu al vizualizatorului de diff — vezi [Scurtături ale vizualizatorului de diff din afara registrului](#scurtături-ale-vizualizatorului-de-diff-din-afara-registrului).
+Diff-ul are taste proprii: vezi [Vizualizatorul de diff-uri](#vizualizatorul-de-diff-uri).
 
-## Inbox (1)
+## Profilurile utilizatorilor și echipelor GitHub
 
-| Scurtătură | Acțiune                  |
-| ---------- | ------------------------ |
-| `F`        | Deschide meniul de filtre |
+Pe `/users/<login>` și `/teams/<organization>/<slug>`, când nu tastezi într-un câmp.
 
-Cere `route == '/inbox'` și niciun câmp de text focusat.
-
-## Profiluri de utilizator și de echipă GitHub (3)
-
-Domeniul `/users/`. Clauza `when` este o expresie regulată care se potrivește cu `/users/<login>` **sau** cu `/teams/<organization>/<slug>`, plus absența unui câmp de text focusat.
-
-| Scurtătură     | Acțiune           |
-| -------------- | ----------------- |
+| Scurtătură      | Acțiune                                              |
+| -------------- | ------------ |
 | `R`            | Reîmprospătează   |
 | `/`            | Focalizează căutarea |
 | `Cmd/Ctrl + F` | Focalizează căutarea |
 
-## Spații (9)
+## Spații
 
-Domeniul `/spaces`. Clauzele `when` folosesc o expresie regulată, așa că se declanșează atât în lista de spații (`/spaces`), cât și într-un spațiu selectat (`/spaces/<id>`).
+În lista de spații și într-un spațiu.
 
 | Scurtătură             | Acțiune                        | Condiție              |
-| ---------------------- | ------------------------------ | --------------------- |
-| `Enter`                | Trimite mesajul                | —                     |
-| `Cmd/Ctrl + N`         | Spațiu nou                     | Pe o rută `/spaces`   |
+| ---------------------- | ---------------------- | --------------------- |
+| `Enter`                | Trimite mesajul        | În compozitor         |
+| `Cmd/Ctrl + N`         | Spațiu nou             | —                     |
 | `J`                    | Spațiul următor                | Nu tastezi într-un câmp |
 | `K`                    | Spațiul anterior               | Nu tastezi într-un câmp |
 | `Cmd/Ctrl + Shift + D` | Dictare cu apăsare pentru a vorbi | —                  |
-| `Cmd/Ctrl + T`         | Deschide fila editorului       | Pe o rută `/spaces`   |
-| `Cmd/Ctrl + W`         | Închide fila editorului        | Pe o rută `/spaces`   |
-| `Cmd/Ctrl + B`         | Comută bara laterală a editorului | Pe o rută `/spaces` |
-| `Cmd/Ctrl + P`         | Accesează fișierul                | Pe o rută `/spaces` |
+| `Cmd/Ctrl + T`         | Deschide editorul      | —                     |
+| `Cmd/Ctrl + W`         | Închide fila editorului | —                    |
+| `Cmd/Ctrl + Shift + T` | Redeschide fila închisă | —                 |
+| `Cmd/Ctrl + B`         | Comută bara laterală a editorului | —          |
+| `Cmd/Ctrl + P`         | Accesează fișierul | —                    |
 
-„Accesează fișierul” deschide un selector peste fișierele conversației. Fără text introdus, listează fișierele deschise cel mai recent; tastarea caută în toate fișierele din worktree-urile conversației. `Enter` deschide fișierul selectat într-o filă nouă, `Cmd/Ctrl + Enter` sau butonul de împărțire de pe rând îl deschide într-un panou în dreapta, iar `×` de pe un rând recent îl elimină din listă.
+**Redeschide fila închisă** readuce ultima filă închisă în panoul și poziția ei vechi, până la 20 în urmă. **Accesează fișierul** listează fișierele deschise recent și caută în fișierele worktree-ului pe măsură ce scrii; `Enter` deschide alegerea într-o filă nouă, `Cmd/Ctrl + Enter` într-un panou din dreapta.
 
-Trimiterea cu Enter aparține câmpului de text al compozitorului; apăsarea pentru a vorbi aparține butonului de microfon al compozitorului (care are propriul handler de tastatură hardware). Ambele sunt listate în registru pentru ca dialogul **Scurtături de tastatură** să le poată afișa.
+## Selectorul de spații de lucru
 
-## Selectorul de spații de lucru (2)
+Pe `/workspaces`.
 
-Domeniul `/workspaces`, active doar în selectorul propriu-zis.
-
-| Scurtătură     | Acțiune                        |
-| -------------- | ------------------------------ |
+| Scurtătură      | Acțiune                                              |
+| -------------- | ----------------------- |
 | `Cmd/Ctrl + N` | Spațiu de lucru nou            |
 | `Enter`        | Deschide spațiul de lucru selectat |
 
 `Enter` nu cere niciun câmp de text focusat.
 
-## Setări (6)
+## Setări
 
 | Scurtătură     | Acțiune                    | Ecran                               |
-| -------------- | -------------------------- | ----------------------------------- |
+| -------------- | ---------------------- | ----------------------------------- |
 | `J`            | Pagina de setări următoare | Orice rută `/settings`, fără tastare |
 | `K`            | Pagina de setări anterioară | Orice rută `/settings`, fără tastare |
 | `/`            | Caută în setări | Orice rută `/settings`, fără tastare |
@@ -114,21 +109,21 @@ Domeniul `/workspaces`, active doar în selectorul propriu-zis.
 | `Cmd/Ctrl + N` | Adaugă depozit             | Setări → Spațiu de lucru → Depozite |
 | `R`            | Rescanează adaptorii       | Setări → Server → Provideri de modele |
 
-## Flux de știri (5)
+## Fluxul de știri
 
-Domeniul `/newsfeed`. Toate cer `route == '/newsfeed'` și niciun câmp de text focusat.
+Pe lista de articole, când nu tastezi într-un câmp.
 
-| Scurtătură | Acțiune                |
-| ---------- | ---------------------- |
+| Scurtătură      | Acțiune                                              |
+| -------- | ---------------- |
 | `J`        | Articolul următor      |
 | `K`        | Articolul anterior     |
 | `Enter`    | Deschide articolul     |
 | `S`        | Comută marcajul        |
 | `R`        | Reîmprospătează fluxurile |
 
-## Scurtături ale vizualizatorului de diff din afara registrului
+## Vizualizatorul de diff-uri
 
-Vizualizatorul de diff pentru PR le gestionează singur (`PrDiffKeyboardHandler`). Căutarea, marcarea ca vizualizat și plierea sunt doar menționate în comentariile registrului: nu este înregistrat niciun handler în dispatcher, așa că dispatcherul le lasă în seama vizualizării de diff. Ele nu apar ca rânduri separate în dialogul **Scurtături de tastatură**.
+Diff-ul pull request-ului gestionează singur aceste taste. Ele nu apar în dialogul **Scurtături de tastatură**.
 
 | Scurtătură      | Acțiune                                              |
 | --------------- | ---------------------------------------------------- |
@@ -144,9 +139,20 @@ Vizualizatorul de diff pentru PR le gestionează singur (`PrDiffKeyboardHandler`
 
 ## Combinații rezervate de browser
 
-În versiunea web, browserul consumă unele acceleratoare înainte ca pagina să le vadă, așa că scurtăturile corespunzătoare nu se pot declanșa niciodată acolo. Pe desktop funcționează normal. Sunt rezervate când sunt combinate cu modificatorul principal de comandă: `T`, `W`, `N` și cifrele `1`–`9`.
+În aplicația web, browserul preia `Cmd/Ctrl` împreună cu `T`, `W`, `N` sau o cifră `1`–`9`, cu sau fără Shift ori Alt, înainte ca pagina să le vadă. Dialogul **Scurtături de tastatură** le marchează ca **Rezervat browserului**. Ele funcționează normal în aplicația desktop.
 
-Asta acoperă comutarea între spațiile de lucru cu `Cmd/Ctrl + Alt + 1`–`9`, `Cmd/Ctrl + N` (spațiu nou, spațiu de lucru nou, agent nou, adaugă depozit) și `Cmd/Ctrl + T` / `Cmd/Ctrl + W` în spații și în detaliul PR-ului.
+Asta acoperă comutarea între spațiile de lucru cu `Cmd/Ctrl + Alt + 1`–`9`, comutatorul de spații de lucru (`Cmd/Ctrl + Shift + W`), `Cmd/Ctrl + Shift + T`, `Cmd/Ctrl + N` (spațiu nou, spațiu de lucru nou, agent nou, adaugă depozit) și `Cmd/Ctrl + T` / `Cmd/Ctrl + W` în spații și pe pull request-uri.
+
+## Accesibilitate
+
+- **Fiecare control de la tastatură.** Tab trece între controale; un clic pe un control îl și focalizează, așa că Tab continuă de acolo. Taburile, comutatoarele segmentate, grupurile radio și mini-calendarul sunt fiecare câte un singur loc de oprire Tab, cu tastele săgeți, Home și End în interior. Tastând o literă într-un meniu sau un select, sari la rândul potrivit.
+- **Meniuri și dialoguri.** Preiau focalizarea când se deschid, păstrează Tab în interior, se închid la `Escape` și returnează focalizarea la elementul care le-a deschis. `Shift + F10` sau tasta de meniu deschide meniul contextual pe filele editorului, pe rândurile agenților și pe rândurile tichetelor.
+- **Notificări.** `F6` trece la cea mai nouă notificare și înapoi; o notificare focalizată nu mai numără invers.
+- **Separatoare și glisoare.** Un separator de panou este un loc de oprire Tab: tastele săgeți îl mută, `Shift` + săgeată îl mută mai departe, iar Home și End îl duc la oricare capăt. Glisoarele iau tastele săgeți, Page Up, Page Down, Home și End.
+- **Cititoare de ecran.** Controalele anunță numele și starea, câmpurile de text eticheta, indiciul și eroarea, iar notificările la apariție.
+- **Mișcare redusă.** Cu setarea sistemului pentru mișcare redusă activă, animațiile precum deschiderea unei diviziuni a editorului se fixează direct în poziție.
+- **Dimensiunea textului.** Butoanele, rândurile din bara laterală și comutatoarele cresc odată cu dimensiunea textului din sistem.
+- **Swipe înapoi și înainte.** În aplicația desktop, un swipe cu două degete pe trackpad mută înapoi și înainte prin paginile vizitate. Pe macOS urmează setarea sistemului **Trecere între pagini**.
 
 ## Vezi și
 

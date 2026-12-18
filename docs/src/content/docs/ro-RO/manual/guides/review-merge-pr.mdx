@@ -2,125 +2,53 @@
 title: Revizuiește și îmbină un PR
 description: Deschide un banc de lucru pentru un PR, citește diff-ul, lasă comentarii inline, trimite o revizuire și îmbină.
 slug: ro-RO/manual/ghiduri-practice/revizuieste-si-imbina-pr
-sourceHash: 82ef6685ad6cd93eff18902346ba77abd8292299
+sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
 ---
-
-Acest ghid îți arată cum să revizuiești și să îmbini un pull request.
 
 ## Deschide bancul de lucru al PR-ului
 
 1. Navighează la **Pull request-uri** în bara laterală
 2. Selectează un PR din listă
 
-Un PR se deschide ca un banc de lucru cu tab-uri, nu ca o singură pagină. Cinci
-tab-uri se deschid implicit, în această ordine: **Prezentare**, **Diff**,
-**Control sursă**, **Chat** și **Acțiuni** (verificările CI grupate după
-workflow). **Revizuire** — progresul pipeline-ului de revizuire, apoi artefactul
-pe care l-a publicat, cu coloana sa de constatări — nu este în mod deliberat
-unul dintre ele: un PR nu are revizuire până când cineva nu cere una, așa că
-**Întreabă AI** îl deschide. Un terminal, un editor pentru un singur fișier, un
-code-server integrat și un browser în aplicație se deschid la cerere; tab-urile
-de previzualizare a implementării sunt injectate automat când este detectată o
-adresă URL de previzualizare pe PR. Aranjarea tab-urilor este reținută pentru
-fiecare PR.
+Lista grupează PR-urile deschise pe depozit: alege unul din bara din stânga și restrânge lista cu butonul de filtrare și cu **Opțiuni de afișare**.
 
-Code-server-ul integrat este oferit doar proprietarului serverului, pentru că
-rulează pe server ca utilizatorul propriu al serverului. O sesiune aparține
-dispozitivului și persoanei care a deschis-o, se deschide cu încrederea în
-spațiul de lucru a VS Code pornită (VS Code întreabă înainte să aibă încredere
-într-un folder) și nu rulează nicio sarcină automat. Ceilalți păstrează
-editorul de fișier unic și vizualizările de fișiere.
+Pentru a acționa asupra mai multor pull request-uri deodată, bifează rândurile lor (caseta din antetul coloanei unui repository le bifează pe toate) și alege o acțiune din bara care apare: **Închide**, **Asignează către…** sau **Cere revizuire…**. Pe GitHub, **Creează stivă** grupează două sau mai multe pull request-uri ale aceluiași repository ale căror ramuri se înlănțuie, fiecare bazată pe cea dinaintea ei.
 
-Tab-ul Prezentare conține metadatele PR-ului (autor, ramură, etichete, persoane
-asignate, reacții, commit-uri, starea verificărilor) și rândul de acțiuni:
-reîmprospătare, **Revizuire**, **Fuzionează**, un buton numit după editorul tău (cum este **Deschide în VS Code**) și un meniu
-flotant ⋯.
-
-Butonul de editor pornește un editor nativ pe **ecranul serverului**,
-ca utilizatorul serverului și în afara oricărui sandbox, deci este oferită doar
-[proprietarului serverului](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului). Pe
-un desktop care își găzduiește propriul server, asta înseamnă persoana de la
-birou. Același lucru este valabil și pentru deschiderea worktree-ului unei
-conversații într-un editor. Ceilalți folosesc vizualizările de editor integrate.
-Chiar și pentru proprietar, un pull request se deschide doar dintr-un repository
-legat de spațiul de lucru.
+Vezi un pull request doar dacă autentificarea ta în forge poate citi depozitul lui; vezi [Codul urmează forge-ul](/ro-RO/manual/concepte/autorizare/#codul-urmează-forge-ul).
 
 ### Deschide un PR dintr-o stivă a spațiului
 
-Secțiunea **General → Pull request-uri** a spațiului grupează PR-urile legate și
-pe cele cu ramuri potrivite, pe depozit. Când ramura de bază a unui PR este
-ramura head a PR-ului anterior, ele apar într-o stivă care poate fi restrânsă.
-Antetul ei identifică PR-ul de jos, ramura țintă și numărul; rândurile
-numerotate merg de la PR-ul de jos (1) spre vârf. Numerele descriu ordinea de
-dependență, nu gradul de pregătire pentru îmbinare.
+Panoul **Control sursă** al unui spațiu listează PR-urile legate și cele potrivite după ramură, sub **Pull request-uri**, grupate pe depozit. Când ramura de bază a unui PR este ramura head a PR-ului anterior, ele apar într-o stivă care poate fi restrânsă, numerotată de la PR-ul de jos (1) spre vârf. **Publică stiva** apare acolo când cel puțin o parte nu are încă un PR.
 
-Fiecare rând afișează titlul, numărul PR-ului și starea. Treci cu mouse-ul peste
-un rând sau focalizează-l ca să citești titlul complet și numele ramurilor; dă
-clic sau apasă Enter pentru a deschide bancul de lucru al PR-ului. Focalizează
-antetul unei stive și apasă Enter sau Space pentru a o restrânge sau extinde.
-PR-urile fără legătură rămân separate, iar legăturile de ramuri incomplete sau
-ambigue nu sunt prezentate ca o stivă ordonată.
+Pentru a construi singur o stivă, fă commit la partea curentă, deschide meniul ramurii din antetul repository-ului, în **Control sursă**, și alege **Începe partea următoare**. Noua ramură pornește de la ultimul tău commit, iar commit-urile ulterioare ajung doar pe ea. Același meniu listează părțile sub **Stivă** pentru a comuta între ele; fă commit sau renunță mai întâi la modificările tale. **Publică stiva**, sub `+` de lângă **Pull request-uri**, trimite fiecare parte și deschide un pull request ciornă pentru fiecare parte care nu are unul, fiecare bazat pe partea de sub ea.
 
-În antetul PR-ului, insigna de stivă (o pictogramă de straturi cu numărul de pull request-uri din stivă) deschide **Pull request-uri stivuite**, un selector cu
-părțile publicate ale stivei, de jos în sus. Fiecare intrare arată numărul
-PR-ului, eticheta părții și poziția; partea la care s-a făcut checkout este
-marcată. Selectează o intrare pentru a deschide bancul de lucru al PR-ului ei.
-**Publică stiva** apare doar când descoperirea PR-urilor s-a încheiat și cel
-puțin o parte nu are PR. Acest lucru se aplică și meniului de ramuri. PR-urile
-create în afara Control Center contează și ele ca publicate. Stivele publicate
-parțial oferă ambele acțiuni; munca pe o singură ramură păstrează acțiunile
-individuale de creare/vizualizare a PR-ului.
+În antetul PR-ului, insigna stivei (o pictogramă cu straturi și numărul de pull request-uri din stivă) deschide **Pull request-uri stivuite**, un selector al părților publicate ale stivei, cea de jos prima.
 
 ### Commit și push din Control sursă
 
-Un commit pe care îl faci în panoul **Control sursă** este al tău: tu ești
-autorul și committer-ul, sub adresa pe care forge-ul tău a verificat-o pentru
-autentificarea ta. Când ai creat o cheie de semnare sub **Commit-uri verificate** din **Setări** → **Tu** → **Commit-uri**, serverul
-îl semnează cu cheia ta proprie de semnare înainte să fie împins. Un push poartă
-autentificarea ta proprie, restrânsă la acel singur repository.
+Commit-urile sunt atribuite ție și semnate dacă ai configurat o cheie de semnare în **Setări → Tu → Commits** (vezi [Configurează creditarea și semnarea commit-urilor](/ro-RO/manual/ghiduri-practice/integrare-github/#configurează-creditarea-și-semnarea-commit-urilor)).
 
-Serverul rulează Git pe propria lui mașină, într-un arbore pe care îl poate
-schimba un agent sau un pull request, deci nu rulează niciunul dintre programele
-pe care le poate alege un repository:
-
-- Commit-urile sar peste hook-urile Git ale repository-ului, la fel ca
-  `git commit --no-verify`. Un hook pre-commit, un hook commit-msg sau un hook
-  pre-push nu rulează
-- Helperii de credențiale, editoarele, uneltele externe de diff și programele de
-  semnare pe care le configurează repository-ul sunt ignorate
-
-Rulează singur verificările înainte de commit, sau în CI.
+Commit-urile făcute aici sar peste hook-urile Git ale depozitului; rulează verificările tale singur sau în CI.
 
 Modificarea codului necesită [grantul de scriere](/ro-RO/manual/concepte/autorizare/#modificarea-codului-necesită-grantul-de-scriere) pe depozit: salvarea sau anularea fișierelor în editor, **Fă pull la ultimele commit-uri PR**, commit-ul și push-ul, publicarea unui branch și acțiunile de stack care taie, fac checkout sau publică o parte. Cu doar acces de citire sau de revizuire vezi fișierele și diff-urile, iar aceste acțiuni răspund „Poți citi acest depozit, dar nu îl poți modifica. Un administrator al spațiului de lucru poate acorda accesul de scriere.”
 
-**Fă pull la ultimele commit-uri PR** aduce worktree-ul de revizuire la cele mai
-noi commit-uri ale pull request-ului. Face fetch cu propria ta autentificare
-GitHub și îți cere să te autentifici când nu ai niciuna. Fă commit sau renunță la
-modificările tale mai întâi: un worktree cu modificări necommitate nu este
-sincronizat.
+**Fă pull la ultimele commit-uri PR** aduce worktree-ul de revizuire la cele mai noi commit-uri ale pull request-ului. Fă commit sau renunță la modificările tale mai întâi: un worktree cu modificări necommitate nu este sincronizat.
+
+### Deschide un pull request nou
+
+**PR nou** din lista de pull request-uri sau **Creează pull request** de sub `+` din **Pull request-uri**, din panoul **Control sursă** al unui spațiu, deschide un formular. Alege ramurile de bază și de comparare, scrie un titlu și o descriere și dă clic pe **Creează pull request** sau **Creează ca ciornă**. Dintr-un spațiu compară ramura spațiului; publică întâi ramura dacă forge-ul nu a văzut-o încă. Control sursă o oferă doar pentru un depozit de pe un forge a cărui ramură are modificări sau commit-uri înaintea bazei și încă nu are niciun pull request.
 
 ## Citește diff-ul
 
 Deschide tab-ul **Diff** ca să vezi tot diff-ul PR-ului dintr-o dată, cu un
 arbore de fișiere pentru a sări de la un fișier la altul.
 
-- Butonul de setări din bara de instrumente a diff-ului comută între
-  vizualizarea **împărțită** (una lângă alta) și cea **unificată** și activează
-  sau dezactivează trecerea automată la linia următoare și ligaturile fontului
-  de cod.
-- Antetele de hunk `@@` sunt înlocuite de controalele **Show N lines** /
-  **Show end of file**, care inserează contextul din jur la clic.
 - Apasă `j` / `k` pentru a trece de la un fișier la altul, `c` pentru a restrânge
   sau extinde fișierul focalizat, `t` pentru a readuce bara laterală la arborele
   de fișiere și `⌘F` pentru a căuta în tot diff-ul (`Enter` / `Shift+Enter`
   parcurg potrivirile).
-- Apasă `v` pentru a marca fișierul focalizat ca vizualizat, iar cursorul
-  avansează la fișierul următor. Pe GitHub starea „vizualizat” este stocată pe
-  forge, așa că te urmează între clienți; GitLab și Bitbucket nu au o astfel de
-  API, așa că acolo este reținută doar pe acest dispozitiv.
-
-Tragerea cu mouse-ul în zona de cod selectează textul până la coloana exactă,
-iar `⌘C` copiază sursa brută, nu marcajele de diff afișate.
+- Apasă `v` ca să marchezi fișierul focalizat ca văzut, iar cursorul trece la fișierul următor.
+- Pe GitHub, un scut marchează fișierele pe care le deții prin `CODEOWNERS` depozitului, după login-ul tău sau după una dintre echipele tale. Meniul de filtrare al arborelui de fișiere îl restrânge la **Doar fișierele pentru care sunt code owner**.
 
 ## Lasă comentarii inline
 
@@ -130,102 +58,49 @@ iar `⌘C` copiază sursa brută, nu marcajele de diff afișate.
 2. Scrie-ți observațiile în Markdown
 3. Trimite
 
-Pe GitHub și GitLab, caseta de comentariu oferă două moduri de trimitere:
-**Adaugă un singur comentariu** publică imediat, iar **Pornește o revizuire** /
-**Adaugă la revizuire** pune comentariul într-o revizuire în așteptare, care se
-trimite cu **Aprobă**, **Cere modificări** sau **Comentează**. Bitbucket nu are
-gruparea în revizuiri în așteptare, așa că acolo fiecare trimitere publică
-imediat. O publicare imediată afișează o stare în așteptare până când forge-ul o
-confirmă, apoi trece la sincronizat. Dacă publicarea eșuează, firul este marcat
-cu eroarea și oferă o reîncercare.
+Pe GitHub și GitLab, caseta de comentariu oferă două moduri de trimitere: **Adaugă un singur comentariu** publică imediat, iar **Pornește o revizuire** / **Adaugă la revizuire** pune comentariul într-o revizuire în așteptare, care se trimite cu **Aprobă**, **Cere modificări** sau **Comentează**. Bitbucket nu are gruparea în revizuiri în așteptare, așa că acolo fiecare trimitere publică imediat.
 
-Doar _corpul_ revizuirii este o ciornă: este salvat pe server sub cheia
-(proprietar, repo, număr de PR) la scurt timp după ce te oprești din tastat, așa
-că supraviețuiește unei reîncărcări și te urmează între clienții desktop și web.
+Ca să comentezi PR-ul în ansamblu, folosește câmpul **Lasă un comentariu…** de sub cronologia Prezentării.
 
 ## Trimite o revizuire
 
-1. Apasă **Revizuire** în rândul de acțiuni din Prezentare (este ascuns pe
-   PR-urile proprii și pe un PR închis sau îmbinat)
-2. Scrie corpul revizuirii. Poți atașa o imagine, insera un emoji sau un GIF și
-   comuta între scriere și previzualizare
+1. Apasă **Revizuire** în bara PR-ului (este ascunsă pe PR-urile tale și pe un PR închis sau îmbinat)
+2. Scrie corpul revizuirii
 3. Apasă **Cere modificări**, **Comentează** sau **Aprobă**
 
-Verdictul _este_ butonul — nu există un selector separat de verdict. După
-**Aprobă** sau **Cere modificări**, butonul se redenumește în **Aprobat** sau
-**Modificări solicitate**, iar corpul ciornei este golit. Un verdict
-**Comentează** lasă butonul etichetat **Revizuire**.
+Ca să aprobi fără un corp, folosește **Aprobă** pe rândul tău din **Recenzenți**.
 
 :::caution[Trimiterea este ireversibilă]
-`pr_review.submitReview` publică pe forge și nu intră niciodată în stiva de
-anulare. Nu există nicio „anulare a trimiterii” din Control Center.
+O revizuire trimisă este publicată pe forge. Din Control Center nu există nicio „anulare a trimiterii”.
 :::
 
 ## Îmbină
 
-Butonul **Fuzionează** apare când ai acces de scriere, iar PR-ul este deschis și
-nu este ciornă. Culoarea lui este un semnal de disponibilitate derivat din
-aprobările obligatorii și din starea verificărilor (gata / în așteptare /
-blocat) — este doar orientativ. Butonul nu este niciodată dezactivat de starea
-revizuirii; protecția ramurilor a forge-ului este cea care impune regulile.
+Butonul **Fuzionează** apare când ai acces de scriere, iar PR-ul este deschis și nu este ciornă. Afișează **Rezolvă conflictele** când ramura intră în conflict cu baza ei și **Ocolește și fuzionează** când PR-ul nu îndeplinește regulile ramurii; forge-ul decide dacă contul tău le poate ocoli.
 
 1. Apasă **Fuzionează** pentru a deschide panoul flotant de îmbinare
 2. Alege o metodă de îmbinare: **squash**, **merge commit** sau **rebase**
    (squash este implicit). Bitbucket nu are o îmbinare reală prin rebase, așa că
    rebase se mapează pe strategia sa fast-forward și eșuează pe o ramură
    divergentă
-3. Pentru squash și merge commit, editează titlul și descrierea precompletate
-   ale commit-ului. Rebase nu le preia pe niciuna și ascunde ambele câmpuri
-4. Citește panoul de avertismente — numește verificările eșuate și revizuirile
-   în așteptare, dar nu te blochează
+3. Pentru squash și merge commit, editează titlul și descrierea precompletate ale commit-ului
+4. Citește avertismentele, precum verificările eșuate sau revizuirile în așteptare. Ele nu te blochează
 5. Apasă butonul de îmbinare din panoul flotant pentru a confirma
 
-Îmbinarea este ireversibilă: împinge commit-uri pe forge, așa că primește un pas
-de confirmare în loc de o intrare de anulare. După aceea, cache-ul PR-ului este
-invalidat, starea lui devine **Fuzionat** și se declanșează un eveniment
-`PullRequestStatusChanged` cu starea `merged`. Acel eveniment eliberează
-worktree-ul efemer deschis de butonul de editor și pornește două pipeline-uri
-predefinite: **Stale repository cleanup**, care elimină worktree-urile și
-folderele de conversație învechite ale PR-ului, și **Release notes**, care
-redactează o intrare de changelog.
+Fuzionarea este ireversibilă și nu poate fi anulată.
 
-:::note[Spațiul de revizuire al PR-ului nu este arhivat automat]
-Arhivarea automată a conversațiilor din spațiul de revizuire este legată de un
-eveniment de domeniu `PrMerged` separat, pe care nimic din produs nu îl emite în
-prezent, așa că spațiul rămâne așa cum l-ai lăsat după o îmbinare. Măturarea
-zilnică de curățenie îi recuperează totuși worktree-ul; șterge singur spațiul
-dacă vrei să dispară din bara laterală.
-:::
+Când ramura intră în conflict, panoul listează fișierele în conflict, iar **Cere AI-ului să rezolve conflictele** le predă unui agent din chatul PR-ului.
+
+## Acționează asupra verificărilor eșuate
+
+**Rulează din nou** pornește din nou o sarcină GitHub Actions eșuată sau anulată din ultimul commit; are nevoie de acces de scriere la depozit și de un GitHub App cu acces de citire și scriere la Actions. **Repară toate cu agentul** scrie în compozitorul PR-ului un prompt despre fiecare verificare eșuată, pe care îl trimiți tu.
 
 ## Predă PR-ul agenților revizori
 
-Meniul flotant ⋯ din tab-ul Prezentare conține **Întreabă AI**, care pornește
-pipeline-ul predefinit `pr_review` pentru acest PR. Apare doar cât timp PR-ul
-este deschis. Vezi
-[Folosește revizuirea bazată pe IA](/ro-RO/manual/ghiduri-practice/revizuire-ia/) pentru ce face
-pipeline-ul și cum să îi publici constatările, și
-[Calculul revizuirii](/ro-RO/manual/ghiduri-practice/calculul-revizuirii/) pentru modelul
-determinist de cohorte și axe.
-
-## Revizuiește un PR extern
-
-Control Center importă și PR-uri deschise de oameni din afara aplicației. Fluxul
-de revizuire de mai sus este identic. PR-urile externe sunt detectate de
-serviciul de interogare periodică a PR-urilor.
-
-## Depanare
-
-### Hook-ul meu pre-commit nu a rulat
-
-Commit-urile făcute în panoul **Control sursă** al aplicației sar peste hook-urile
-Git ale repository-ului, la fel ca `git commit --no-verify`. Serverul rulează Git
-pe propria lui mașină, într-un arbore pe care îl pot schimba agenții și
-pull request-urile, deci nu rulează niciodată un program ales de repository.
-Rulează singur verificările hook-ului sau bazează-te pe CI.
+**Întreabă AI** din meniul PR-ului pornește o revizuire AI a unui PR deschis, la nivelul de revizuire pe care îl alegi. Vezi [Folosește revizuirea cu AI](/ro-RO/manual/ghiduri-practice/revizuire-ia/) pentru ce face revizuirea și cum îți publici constatările.
 
 ## Ghiduri conexe
 
 - [Folosește revizuirea bazată pe IA](/ro-RO/manual/ghiduri-practice/revizuire-ia/)
 - [Trimite agenți revizori](/ro-RO/manual/ghiduri-practice/trimite-agenti-revizori/)
-- [Calculul revizuirii (cohorte și axe)](/ro-RO/manual/ghiduri-practice/calculul-revizuirii/)
 - [Conectează un host de cod](/ro-RO/manual/ghiduri-practice/conecteaza-host-de-cod/)

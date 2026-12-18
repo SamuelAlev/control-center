@@ -1,8 +1,8 @@
 ---
 title: Pipelines och automatisering
-description: Varför pipelines skiljer schemaläggning från arbete, vad som faktiskt startar en och vilka av de inbyggda mallarna som är aktiva direkt.
+description: Varför pipelines skiljer schemaläggning från arbete, vad som startar en, var deras agenter arbetar och vilka inbyggda pipelines som är aktiva direkt.
 slug: sv-SE/handbok/koncept/pipelines
-sourceHash: 7dbf33c34398c6e55e8d706db7822a8a8d165756
+sourceHash: a575d482a5aab7ed922975f5936c12e1adbaf5ae
 ---
 
 Pipelines är den deterministiska halvan av Control Center. En agent bestämmer vad
@@ -15,180 +15,59 @@ De finns av tre skäl: att kedja ihop en repetitiv process med flera steg, att
 samordna flera agenter i följd eller parallellt och att reagera på något som har
 hänt utan att en människa är närvarande.
 
-## Mallar och körningar
+## Pipelines och körningar
 
-En **mall** (`PipelineDefinition`) är den deklarativa DAG:en: steg, deklarerade
-indata och konfiguration. Den bor i arbetsytans egen databas. En **körning**
-(`PipelineRun`) är en enskild körning av den mallen, och bär en föränderlig
-tillståndsbehållare, summor för kostnad och tokens samt status per steg.
+En **pipeline** är grafen: steg, deklarerade indata och konfiguration, lagrade i arbetsytan. En **körning** är en exekvering av den, med egen status, kostnad och status per steg. Körningar överlever en serveromstart och fortsätter där de slutade.
 
-En mall har många körningar. Körningar överlever en omstart: motorn läser in
-pågående körningar igen och plockar upp dem där de stannade.
-
-Två skyddsnät låter avsiktligt hela körningen misslyckas i stället för att
-återuppta ett steg, eftersom en återupptagning skulle vara värre än att stoppa:
-
-- Ett steg som har varit `suspended` längre än `suspendedStepTimeout` (24 timmar
-  som standard) väntar på ärenden som aldrig når ett terminalt tillstånd, och
-  därför misslyckas det för att frigöra körningen. Undantaget är
-  `extras['awaitApproval'] == true` – det är grinden för delgodkännande,
-  `orchestration.awaitApproval`. `human.gate` omfattas inte av undantaget.
-- Ett steg som deklarerats med `extras: {'idempotent': false}` och som var mitt i
-  körningen när servern stoppades kan redan ha tillämpat sin sidoeffekt (en
-  säkerhetskopia av arbetsytan, en worktree-städning). Att köra om det skulle kunna tillämpa
-  effekten två gånger, så motorn låter det misslyckas och lämnar återförsöket
-  till dig.
+Två spärrar misslyckar en körning i stället för att återuppta den, eftersom återupptagning vore värre än att stanna: ett steg som vilat i mer än 24 timmar (en godkännandespärr i en orkestrering, eller ett steg som driver ett mål, kan vänta längre), och ett steg markerat som icke-idempotent, till exempel en säkerhetskopia, som kördes när servern stoppades. Att köra det igen kunde tillämpa dess sidoeffekt två gånger, så omkörningen är din.
 
 ## Typen schemalägger, kroppen arbetar
 
-Ett steg har två ortogonala delar, och att hålla dem åtskilda är det som gör att
-motorn kan förbli liten.
+Ett steg har två delar. Dess **typ** avgör _när_ det får köras i förhållande till stegen före det: efter att alla slutförts, efter att alla avslutats i valfri status, eller som en gren som en router valt. Dess **kropp** är _arbetet_: skicka en agent, köra ett skript, publicera en kommentar. Många noder i biblioteket delar en kropp med olika förinställningar. Se [Pipelinesteg](/sv-SE/handbok/referens/pipeline-steg/) för båda katalogerna.
 
-**Typen** (`StepKind`) talar om för motorn _när_ ett steg blir körbart i
-förhållande till sina uppströmssteg – det är det enda schemaläggaren behöver
-veta. Det finns sex stycken: `trigger`, `listen`, `join`, `router`, `forEach` och
-`terminal`. **Kroppen** (`bodyKey`) är det _arbete_ steget utför när det väl har
-schemalagts. Kroppar är closures som registreras per nyckel vid serverstart, så
-många steg av olika typ kan dela på en kropp: flera `listen`-steg som alla kör
-`conversation.promptAgent`, till exempel.
+## Var agenter arbetar
 
-Eftersom schemaläggningssemantiken bor i sex typer kan katalogen av beteenden
-växa utan att någon rör schemaläggaren. Se
-[Pipeline-stegtyper](/sv-SE/handbok/referens/pipeline-steg/) för den fullständiga
-katalogen över typer, kroppar och deras konfiguration.
+Agentsteg öppnar aldrig ett eget samtal. Ett steg **Öppna samtal** öppnar en yta för körningen, med de förråd den checkar ut, och agentstegen efter det går med i det rummet. Varje agentsteg arbetar i sitt eget namngivna samtal där (steg som ges samma namn delar ett), så att en parallell uppdelning av granskare delar en utcheckning medan var och en behåller en läsbar tråd. Ett steg kan också peka på en befintlig yta i stället.
 
-Två konsekvenser av registerdesignen är värda att känna till innan du skriver en
-mall för hand:
-
-- Ett steg vars `bodyKey` inte är registrerad ger en **varning vid inläsning av
-  mallen** och körs sedan aldrig. Inget misslyckas högljutt vid körning.
-  `trigger`- och `terminal`-steg omfattas inte av den varningen: triggern kör
-  fortfarande den verkanslösa kroppen `pipeline.trigger` så att nedströms
-  lyssnare utlöses; ett `terminal`-steg har ingen kropp och är en markör för
-  schemaläggaren.
-- Nycklar i en nods `extras`-mapp matchas **exakt och ignoreras i övrigt tyst**.
-  Bara `extras['spaceId']` placerar ett agentstegs arbete i ett befintligt
-  samtal. `extras['mode']` (`chat` / `plan` / `review`) läses på den nod som
-  *öppnar* rummet (`messaging.createSpace`, standard `review`) – ett senare
-  agentsteg kan inte ändra behörigheterna för ett samtal det har anslutit till.
-  Varje annan stavning av någon av nycklarna ignoreras.
+Rummets läge gäller för varje samtal i det om inte ett steg anger sitt eget: ett researchsteg kan förbli skrivskyddat bredvid ett steg som committar.
 
 ## Tillstånd och dataflöde
 
-Steg anropar inte varandra. De läser från och skriver till en delad
-tillståndsbehållare på körningen: ett steg läser sina indata per nyckel, kör och
-skriver tillbaka sin utdata under sin egen `outputKey`. En `StateReducer` slår
-ihop samtidiga skrivningar när parallella grenar riktar sig mot samma nyckel, och
-en `TemplateRenderer` ersätter `{{...}}`-platshållare i prompter och skript med
-värden från samma tillstånd.
+Steg anropar inte varandra. De läser från och skriver till en delad tillståndsbehållare på körningen: ett steg läser sina indata per nyckel, kör och skriver tillbaka sin utdata under sin egen utdatanyckel. När parallella grenar riktar sig mot samma nyckel slår stegets reducerare ihop dem, och `{{...}}`-platshållare i prompter och skript fylls från samma tillstånd.
 
 Det är därför en pipeline går att granska i efterhand – tillståndsbehållaren är
 hela historien om körningen.
 
 ## Vad som startar en körning
 
-Rader av typen `PipelineTrigger` deklarerar när en mall startar automatiskt. Det
-finns fyra typer:
+En pipeline startar för hand (en trigger **Manuell körning** placerar den på körningssidan), enligt schema, via ett inkommande webhook-anrop eller på en av 24 [domänhändelser](/sv-SE/handbok/referens/domanhandelser/), till exempel en sammanslagen pull request eller ett tilldelat ärende. Varje trigger är en egen startnod, så en manuell körning och en schemalagd kan ta olika vägar in i samma arbete.
 
-| Trigger           | Startar en körning när                                                                                                                     |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Domänhändelse** | En matchande [domänhändelse](/sv-SE/handbok/koncept/domanhandelser/) utlöses – till exempel `PullRequestPublished` eller `TicketAssigned` |
-| **Schema**        | Ett cron- eller intervalluttryck blir dags                                                                                                 |
-| **Manuell körning** | Du kör den för hand; förekomsten av en aktiverad manuell trigger är det som gör att mallen dyker upp i körningsväljaren                  |
-| **Webhook**       | Ett externt system gör en POST till `/webhooks/<token>` på serverns HTTP-port                                                              |
+En körning som startas av ett schema, en webhook eller en händelse har ingen person bakom sig, så den agerar för arbetsytan i stället för för en person. Därför kräver det att en arbetsytadmin slår på en sådan trigger, om inte varje steg den når bara dirigerar, väntar på en person, publicerar ett meddelande eller en avisering, eller indexerar kod.
 
-Händelsetriggers är en sluten uppsättning: 16 händelsetyper är kända för
-dispatcharen och erbjuds i väljaren (`EventPayloadMapper.knownEventTypes`), och
-inget annat kan starta en pipeline. Fjorton av de 16 har en nyttolastsmappning.
-Två – `TicketCreated` och `TicketStatusChanged` – har ingen, så en trigger på
-någon av dem ligger aktiverad och utlöses aldrig. Se
-[Domänhändelser](/sv-SE/handbok/koncept/domanhandelser/) för hela listan.
+Pipelines skriver bara till GitHub från servern: steget **Post PR comment** kommenterar, och ett agentsteg pushar och öppnar pull requests via sin körnings gateway. Ett skriptstegs GitHub-token kan bara läsa. Inget steg slår ihop; en person gör det. I Control Center Connect kan en körning som ingen startat, till exempel `ticket_to_pr` utlöst av **Ärende tilldelat**, inte pusha eller öppna en pull request.
 
-Webhook-token fungerar även som HMAC-hemligheten: begärans header
-`X-Hub-Signature-256: sha256=<hex>` verifieras mot `HMAC-SHA256(body, token)`,
-overifierade leveranser avvisas och kan inte spelas upp igen, och dubbletter
-filtreras bort med `dedupe_key`. Eftersom triggerrader är unika på (arbetsyta,
-händelsetyp, mall) kan en mall ha högst en webhook-trigger och en trigger per
-domänhändelsetyp.
+## Inbyggda pipelines
 
-De inbyggda mallarna sås med **manuella och händelsebaserade triggers
-aktiverade**; **schemalagda triggers sås inaktiverade**, så ett återkommande svep
-är alltid opt-in.
+Varje arbetsyta får fjorton inbyggda pipelines. De är skrivskyddade: för att ändra en, duplicera den och redigera kopian. Deras triggers är dina att slå på eller av, schemalägga om eller filtrera, och dessa val överlever uppdateringar.
 
-## Mallarna som levereras inaktiverade
+- Alltid på, kan inte stängas av: **PR-granskning** (`pr_review`), **Mötessammanfattning** (`meeting_summary`), **Indexera förrådskod** (`index_code`), **Städning av gamla worktrees** (`pr_merged_cleanup`, dagligen och när en yta tas bort) och **Skill-analys** (`skill_analysis`).
+- Påslagen som standard: **Säkerhetskopia av arbetsyta** (`workspace_backup`, varje vecka).
+- Av tills du slår på dem: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` och `pr_digest`.
 
-Tretton pipelinemallar sås in i varje arbetsyta och **åtta av dem levereras
-inaktiverade**: `external_pr_welcome`, `cross_review`, `ticket_to_pr`,
-`pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` och `pr_digest`.
-
-Det här är delen som förvånar folk. Deras triggers sås _aktiverade_, men
-`PipelineEngine.start` vägrar en inaktiverad mall och returnerar null – så
-triggern utlöses i tomma intet och ingen körning dyker upp. **Det är mallen, inte
-triggern, som är strömbrytaren.** Aktivera den under Inställningar → Arbetsyta →
-Pipelinemallar innan du förväntar dig att någon av de åtta ska göra något.
-
-Att så om en arbetsyta bevarar det du har valt: din inställning `isEnabled` och
-dina befintliga triggerrader överlever. Det finns exakt ett medvetet undantag –
-`pr_merged_cleanup`s dagliga schema tvingas aktiverat även om det tidigare var
-avstängt, eftersom det är skräpsamling. Worktree-rader, kodgrafspartitioner och
-copy-on-write-kopior ackumuleras utan det, och det var aldrig tänkt som ett
-användarval.
-
-Ännu en asymmetri värd att känna till: den inbyggda `pr_review` publicerar
-medvetet inte längre till GitHub. Att publicera en granskning är ett separat steg
-som en användare styr, och en pipeline som publicerade direkt skulle
-dubbelpublicera. `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate` och
-`external_pr_welcome` publicerar fortfarande en kommentar till GitHub när de körs.
-
-De publicerar den från servern, genom steget **Post PR comment**
-(`prReview.comment`), aldrig från ett shell-skript: ett pipelines shell-steg och
-agenternas sandlådor håller en GitHub-token som bara kan läsa. Samma regel formar
-resten:
-
-- `external_pr_welcome` publicerar sin hälsning som stegets `message`.
-- `ticket_to_pr` låter kodagenten pusha `agent/<ticket_id>` (via körgatewayen) och
-  öppna utkast-PR:en med `open_pull_request`, på GitHub-inloggningen för personen
-  som startade körningen, eller som boten när ingen gjorde det. Båda möter
-  arbetsytans regler **Pusha till en remote** och **Öppna en pull request**. På
-  Control Center Connect kan en körning som ingen bett om, till exempel en som
-  utlöses av `TicketAssigned`, inte pusha eller öppna PR:en: den delade appens bot
-  kan bara läsa och kommentera.
-- `pre_merge_gate` slår aldrig ihop. Ett godkännande vid sin grind publicerar att PR:en
-  är redo för en underhållare att slå ihop; ett avslag publicerar att ändringar
-  begärs. En person slår ihop från PR-sidan.
-
-## Vad motorn känner till
-
-`PipelineEngine` skapar körningsposten, schemalägger startnoden som matchar
-körningens händelsetyp och vandrar sedan genom DAG:en: i takt med att steg
-slutförs utvärderar den nedströms triggers, löser upp routergrenar, väntar på
-joins, tillämpar återförsökspolicyer och continue-on-fail samt sparar tillstånd,
-kostnad och fel vid varje steg. Kanter som lämnar en annan start ignoreras för
-den körningen, så en schemautlösning väntar inte på ett villkor som bara gäller
-manuell körning.
-
-Vad den _inte_ känner till är något om ärenden, dispatch, GitHub eller
-meddelanden. Dess enda utökningssöm är `PipelineBodyRegistry`. Det är kropparna
-som registreras där som håller `AgentDispatchPort`, `MessagingPort` och deras
-syskon – vilket är varför en ny förmåga i pipelines aldrig innebär att
-schemaläggaren behöver ändras.
+**Pipelinen, inte triggern, är omkopplaren.** Triggerna för de åtta som levereras avstängda är redan aktiverade, men en avstängd pipeline vägrar varje start, så inget körs förrän du slår på pipelinen i **Inställningar → Arbetsyta → Pipelines**. Schemalagda triggers på de pipelinerna levereras också avstängda.
 
 ## Felhantering
 
-Ett steg som misslyckas registrerar sitt felmeddelande och går till `failed`. Om
-steget deklarerar `continueOnFail` fortsätter nedströms steg och felet sparas
-undan i körningens tillstånd; annars misslyckas körningen. Ett steg med en
-`StepRetryPolicy` görs om först, med linjär eller exponentiell backoff, innan
-något av det andra träder in.
+Ett steg som misslyckas registrerar sitt felmeddelande och går till `failed`. Om steget deklarerar `continueOnFail` fortsätter nedströmssteg och felet sparas i körningens tillstånd; annars misslyckas körningen. Ett steg med en återförsöksregel görs om först, med linjär eller exponentiell backoff, innan något av det andra träder in.
 
 ## Se även
 
-- [Domänhändelser](/sv-SE/handbok/koncept/domanhandelser/): vad en händelsetrigger lyssnar på
+- [Domänhändelser](/sv-SE/handbok/referens/domanhandelser/): vad en händelsetrigger lyssnar på
 - [Orkestrering](/sv-SE/handbok/koncept/orkestrering/): en plan du godkänner, kompilerad till en pipeline av det här slaget
 - [Ärenden och delegering](/sv-SE/handbok/koncept/arenden/): vad pipeline-steg skapar och slutför
 - [Pipeline-stegtyper](/sv-SE/handbok/referens/pipeline-steg/): den fullständiga katalogen över typer, kroppar och konfiguration
 - [Bygg din första pipeline](/sv-SE/handbok/guider/forsta-pipeline/)
-- [Skapa en pipelinemall](/sv-SE/handbok/how-to-guider/skapa-pipeline/)
+- [Skapa en pipeline](/sv-SE/handbok/how-to-guider/skapa-pipeline/)
 - [Kör en pipeline manuellt](/sv-SE/handbok/how-to-guider/kor-pipeline/)
 - [Övervaka pipelinekörningar](/sv-SE/handbok/how-to-guider/overvaka-pipelines/)
 - [Ställ in pipelinetriggers](/sv-SE/handbok/how-to-guider/pipelinetriggers/)

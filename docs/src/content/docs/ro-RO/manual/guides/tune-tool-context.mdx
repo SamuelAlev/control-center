@@ -1,77 +1,50 @@
 ---
 title: Ajustează contextul de instrumente al unui agent
-description: Inspectează ce trimite de fapt o rulare, schimbă ce instrumente se încarcă de la început și stabilește dacă o alegere proastă de instrument a fost o ratare de recuperare sau o problemă de prompt.
+description: Inspectează ce trimite efectiv o rulare, stabilește dacă o alegere slabă de instrument a fost o ratare de recuperare sau o problemă de prompt și verifică dacă cache-ul promptului funcționează.
 slug: ro-RO/manual/ghiduri-practice/ajusteaza-contextul-instrumentelor
-sourceHash: 22a4306a97aa8da0332f8e3e20e06ed86119f1d5
+sourceHash: 35071cb461088cb22fa2d65b517cdfa1dd68c5b8
 ---
 
-Acest ghid acoperă munca practică din jurul suprafeței de instrumente pe două niveluri: să vezi ce trimite o rulare, să o schimbi și să diagnostichezi un agent care a apucat instrumentul greșit. Pentru explicația din spate, citește [Contextul instrumentelor și cache-ul prompturilor](/ro-RO/manual/concepte/contextul-instrumentelor).
+Pentru motivul pentru care un agent vede doar unele instrumente la început, citește [Contextul instrumentelor și cache-ul promptului](/ro-RO/manual/concepte/contextul-instrumentelor/).
 
 ## Uită-te la ce trimite de fapt o rulare
 
-Deschide o conversație și apasă indicatorul de utilizare a contextului din antetul conversației. Acesta reconstruiește exact suprafața pe care ar trimite-o următoarea trimitere, fără să ruleze nimic. **Vezi mai mult** (sau comanda `/context`) deschide exploratorul complet de context, unde poți inspecta fiecare instrument.
+1. Deschide o conversație și selectează indicatorul de utilizare a contextului din antetul conversației. Acesta reconstruiește suprafața pe care ar trimite-o următoarea rulare, fără să ruleze nimic.
+2. Selectează **Vezi mai mult** (sau scrie `/context`) ca să deschizi exploratorul de context.
+3. Citește segmentele de instrumente:
+   - **Definiții de instrumente** și **Instrumente MCP și dinamice**: setul direct, cu costul real în tokeni al fiecărui instrument.
+   - **Instrumente încărcate la cerere**: indexul amânat. Fiecare intrare costă doar numele; deschide una ca să vezi cât *ar* costa schema ei dacă rularea ar încărca-o.
 
-Două segmente contează aici:
-
-- **Definiții de instrumente** și **Instrumente MCP și dinamice** — setul direct, cu costul real în tokeni al fiecărui instrument.
-- **Instrumente încărcate la cerere** — indexul amânat. Fiecărei intrări i se percepe doar numele, pentru că doar numele este tot ce cară cererea; deschiderea unei intrări arată totuși descrierea și schema completă, ca să vezi cât *ar* costa dacă rularea ar trage instrumentul înăuntru.
-
-Într-o rulare cu `repl`, instrumentele la care ajunge un script sunt numite în promptul de sistem și nu apar în niciunul dintre cele două segmente.
-
-Dacă segmentul amânat este gol, amânarea este dezactivată pentru acest server. Verifică `--tool-deferral` la [CLI-ul `cc_server`](/ro-RO/manual/referinta/cc-server-cli).
-
-## Schimbă ce instrumente se încarcă de la început
-
-Setul direct este politică, nu configurare — trăiește în `ModeToolPolicy` (`packages/cc_domain/lib/features/mcp/domain/value_objects/mode_tool_policy.dart`) și se aplică fiecărei rulări:
-
-- `directTools` — cele douăsprezece instrumente pe care fiecare rulare le apelează direct: `read`, `write`, `edit`, `search`, `find`, `bash` și `read_output`; `ask_user` și `task`; `todo_write`, `search_memory` și `send_message`.
-- `residentDiscovery` — `search_tools` și `list_my_tools`. Nu le elimina; ele sunt calea prin care un agent ajunge la orice altceva. O rulare cu `repl` primește `search_tools` atunci când ceva se încarcă la prima utilizare, și nu primește `list_my_tools`.
-- `directNamesFor(mode)` — instrumentele pe care le adaugă un [mod](/ro-RO/manual/concepte/moduri/) pentru propria sa buclă: verbele de revizuire în modul revizuire, `submit_plan` în modul plan și `propose_orchestration` în modul orchestrare.
-
-Două reguli când îl editezi:
-
-**Adaugă un instrument doar dacă majoritatea rulărilor îl folosesc.** Fiecare nume costă schema lui la fiecare cerere a fiecărei rulări, pentru totdeauna. Un instrument care este important când este folosit, dar rar în ansamblu, aparține în afara setului direct — agentul îl va ajunge oricum, dintr-un script sau încărcându-l la prima utilizare.
-
-**Folosește numele real al instrumentului.** Un nume direct care nu se potrivește cu niciun instrument este inert: fără eroare, fără avertisment, instrumentul rămâne pur și simplu în afara setului direct. `test/tooling/resident_tool_names_test.dart` prinde asta, ține setul direct al fiecărui mod la cel mult 20 de instrumente și ține fiecare mod la cel mult 40 de instrumente trimise din față, ceea ce este chiar scopul exercițiului — dincolo de acel interval, selecția instrumentelor se degradează măsurabil.
-
-Verbele obligatorii și fixate ale unui mod sunt adăugate automat, așa că nu trebuie niciodată să listezi verbul de ieșire propriu al unui mod.
+Într-o rulare cu `repl`, instrumentele pe care le atinge un script sunt numite în promptul de sistem și nu apar în niciunul dintre segmente. Dacă **Instrumente încărcate la cerere** este gol, amânarea este dezactivată pe acest server: verifică `--tool-deferral` la [CLI-ul `cc_server`](/ro-RO/manual/referinta/cc-server-cli/).
 
 ## Diagnostichează o alegere greșită de instrument
 
-Când un agent a folosit instrumentul greșit sau a susținut că nu poate face ceva, stabilește care dintre trei lucruri s-a întâmplat.
+Când un agent a folosit instrumentul greșit sau a susținut că nu poate face ceva:
 
-### 1. S-a uitat?
-
-Fiecare rulare înregistrează instrumentele amânate pe care le-a încărcat și ce le-a declanșat — un apel direct pe nume sau o interogare `search_tools`. Deschide fluxul de evenimente al rulării (**Setări → Spațiu de lucru → Agenți** → agentul → **Jurnale** → **Vizualizează**) și caută `[harness] loaded N deferred tool(s)`.
-
-- **Nimic consemnat, iar agentul a spus că îi lipsește capacitatea** — nu s-a uitat niciodată. Aceasta este o problemă de prompt, nu una de recuperare: indexul amânat se află în promptul lui de sistem, cu instrucțiunea de a nu declara o capacitate lipsă până când o căutare nu s-a întors goală.
-- **O căutare consemnată, dar nimic încărcat** — o ratare de recuperare autentică. Treci la pasul 2.
-- **Instrumente încărcate, dar folosit unul greșit** — instrumentele găsite seamănă prea mult. Treci la pasul 3.
-
-### 2. Repară o ratare de recuperare
-
-`search_tools` potrivește pe nume, descrieri și nume de argumente. O ratare înseamnă aproape întotdeauna că descrierea nu conține cuvintele pe care le-a folosit agentul.
-
-Adaugă-le. Descrierile sunt indexul de recuperare, așa că **lungește-le în loc să le scurtezi** — scrie vocabularul pe care un operator l-ar tasta de fapt („atribuie", „predă", „dă-i"), nu doar substantivul intern. Scurtarea unei descrieri pentru a economisi tokeni te costă atât potrivirea la căutare, cât și acuratețea selecției, și economisește aproape nimic în comparație cu schema.
-
-Dacă instrumentul potrivit există, dar se clasează jos, pentru asta este argumentul `limit`; descrierea instrumentului însuși îi spune agentului să lărgească o căutare care pare apropiată, dar ratează.
-
-### 3. Repară instrumentele care seamănă
-
-Dacă două instrumente au descrieri care s-ar citi la fel pentru cineva care nu cunoaște deja diferența, modelul ghicește. Contopește-le într-un singur instrument cu un argument discriminatoriu.
-
-`ticket_relation` și `ticket_pr_link` urmează acest tipar: fiecare se ocupă de legare și dezlegare printr-un argument discriminatoriu. O alegere făcută *în interiorul* unui singur apel, cu contextul complet al cererii, este mai fiabilă decât o alegere făcută între două descrieri care seamănă.
-
-Ține instrumentele separate atunci când au nevoie de reguli de aprobare diferite, de auditare diferită sau de randare diferită — acestea sunt motive pentru care o contopire te-ar costa ceva real.
+1. Deschide jurnalul rulării: **Setări → Spațiu de lucru → Agenți**, selectează agentul, apoi **Jurnale** și **Vizualizează** pentru rulare.
+2. Caută `[harness] loaded N deferred tool(s)` și citește ce s-a întâmplat:
+   - **Nimic consemnat, iar agentul a spus că îi lipsește capacitatea**: nu s-a uitat niciodată. Aceasta este o problemă de prompt, nu una de recuperare; spune-i să caute instrumentul.
+   - **O căutare consemnată, dar nimic încărcat**: o ratare de recuperare. Treci la pasul 3.
+   - **Instrumente încărcate, dar folosit unul greșit**: instrumentele găsite seamănă prea mult. Treci la pasul 4.
+3. Remediază o ratare de recuperare. `search_tools` potrivește după nume, descrieri și nume de argumente, așa că o ratare înseamnă aproape întotdeauna că descrierea nu conține cuvintele pe care le-a folosit agentul. Pentru un instrument al unui server MCP conectat, adaugă acele cuvinte în descriere („atribuie”, „predă”, „dă către”). Lungește descrierile în loc să le scurtezi: ele sunt indexul de căutare.
+4. Remediază instrumentele care se aseamănă. Dacă două instrumente ale serverului tău au descrieri care par la fel pentru cineva care nu cunoaște deja diferența, unește-le într-un singur instrument cu un argument care le deosebește. Păstrează-le separate când au nevoie de aprobări diferite.
 
 ## Verifică dacă funcționează cache-ul de prompturi
 
-Rata de potrivire în cache apare în **Observabilitate → Insights** ca **Rată cache**. O conversație lungă sănătoasă stă sus; dacă este constant scăzută, ceva rescrie prefixul la fiecare tură.
+1. Deschide **Observabilitate → Insights** și citește **Rată cache**. O conversație lungă ar trebui să stea sus.
+2. Dacă este constant scăzută, ceva rescrie începutul promptului la fiecare tură. Cauze frecvente:
+   - **O schimbare de model sau de efort la mijlocul conversației.** Ambele schimbă prefixul. Rularea subagenților la un efort mai mic ca să economisești bani poate costa mai mult prin partajarea pierdută a cache-ului decât economisește.
+   - **Compactare frecventă.** Compactarea rescrie istoricul, așa că compactează rar și profund, nu des și superficial.
+   - **Text care se schimbă la începutul promptului**, cum ar fi o marcă de timp în instrucțiunile sau regulile unui agent.
 
-Cauze frecvente, în ordinea probabilității:
+Ca să verifici dacă o schimbare de comportament vine de la suprafața de instrumente amânată, repornește serverul cu `--tool-deferral=off` și compară. Dacă comportamentul persistă, amânarea nu este cauza.
 
-- **Orice lucru nedeterminist devreme în prompt.** O marcă de timp, un id de cerere sau o mulțime iterată într-o ordine variabilă fac asta.
-- **O schimbare de model sau de efort la mijlocul conversației.** Ambele schimbă prefixul. Subagenții sunt deosebit de ușor de greșit aici: rularea copiilor la un efort mai mic pentru a economisi bani poate costa mai mult prin partajarea pierdută a cache-ului decât economisește.
-- **Compactare frecventă.** Compactarea rescrie istoricul prin concepție, așa că costul ei este real; soluția este să compactezi rar și profund, nu des și superficial.
+## Concepte conexe
 
-Dezactivarea amânării cu `--tool-deferral=off` este un A/B valid pentru a izola dacă o schimbare de comportament a venit de la suprafața pe două niveluri. Cu ea oprită, o rulare trimite definiția fiecărui instrument admis, cu excepția faptului că o rulare cu `repl` apelează în continuare din scripturi instrumentele pe care un script le poate apela; deci dacă comportamentul persistă cu ea oprită, amânarea nu este cauza.
+- [Contextul uneltelor și cache-ul de prompturi](/ro-RO/manual/concepte/contextul-instrumentelor/)
+- [Mod de cod](/ro-RO/manual/concepte/mod-cod/)
+
+## Ghiduri conexe
+
+- [Folosește serverul MCP](/ro-RO/manual/ghiduri-practice/server-mcp/)
+- [Diagnostichează un agent](/ro-RO/manual/ghiduri-practice/diagnosticare-agent/)

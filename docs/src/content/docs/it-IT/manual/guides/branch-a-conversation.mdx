@@ -2,16 +2,10 @@
 title: Ramifica una conversazione
 description: Prova un approccio diverso da un punto precedente senza perdere quello che hai già, poi biforca o esporta ciò che vuoi conservare.
 slug: it-IT/manuale/guide/ramifica-conversazione
-sourceHash: 2c64e4e499d6095eca7ee38ee3fbe490210ee4ec
+sourceHash: 376708fd513e2fc214383b1e05caece508b55e59
 ---
 
-Questa guida mostra come tornare a un punto precedente di una conversazione e portarla altrove, senza perdere il percorso che hai lasciato.
-
-## L'unica cosa che vale la pena sapere
-
-**Ramificare non scrive nulla.** Una conversazione è un albero di messaggi con un puntatore sulla punta, e tornare indietro sposta il puntatore. Non viene eliminato nulla, non viene nascosto nulla, e anche tornare indietro è un altro spostamento del puntatore.
-
-Ecco perché qui modificare un prompt e rieseguirlo è sicuro: la risposta con cui lo stavi confrontando è ancora lì.
+**Ramificare non scrive nulla.** Una conversazione è un albero di messaggi con un puntatore sulla punta, e tornare indietro sposta il puntatore.
 
 ## Vedi i rami
 
@@ -19,9 +13,7 @@ Ecco perché qui modificare un prompt e rieseguirlo è sicuro: la risposta con c
 /tree
 ```
 
-Il navigatore elenca ogni messaggio, indentato a ogni biforcazione, con il percorso corrente contrassegnato come **Su questo ramo**. Una conversazione che non è mai stata biforcata viene mostrata come la lista piatta che è sempre stata: guardare il navigatore non costa nulla finché non c'è qualcosa da navigare.
-
-Ogni riga offre due azioni.
+Il navigatore elenca ogni messaggio, rientrato a ogni biforcazione, con il percorso attuale contrassegnato come **Su questo ramo**.
 
 | Azione                          | Effetto                                                    |
 | ------------------------------- | --------------------------------------------------------- |
@@ -35,21 +27,11 @@ Ogni riga offre due azioni.
 3. **Continua da qui.**
 4. Scrivi il nuovo prompt.
 
-Il vecchio seguito è ancora nell'albero; ora `/tree` mostrerà due percorsi da quel punto e puoi passare liberamente dall'uno all'altro.
-
-:::note[Il percorso che hai lasciato è ancora lì]
-Ramificare non nasconde né elimina nulla. `/tree` elenca ogni percorso, contrassegna quello corrente come **Su questo ramo** ed è il modo in cui si passa da un percorso all'altro.
-:::
-
 ## Biforca: portala altrove
 
-La biforcazione copia il percorso in una **nuova conversazione** nello stesso spazio. Usala quando le due direzioni continueranno a divergere e le vuoi affiancate invece che passare dall'una all'altra.
-
-La copia ha ID dei messaggi nuovi. Due conversazioni che condividono le righe mostrerebbero l'una i messaggi successivi dell'altra, ed è esattamente ciò che una biforcazione deve impedire.
+Creare una biforcazione copia il percorso in una **nuova conversazione** nello stesso spazio.
 
 ## Ripristino o ramificazione
-
-Sono strumenti diversi e la differenza conta.
 
 |                     | Ripristino                                          | Ramificazione                    |
 | ------------------- | -------------------------------------------------- | ------------------------------- |
@@ -57,26 +39,26 @@ Sono strumenti diversi e la differenza conta.
 | Il **worktree**     | Riportato allo snapshot di quel turno                  | Non toccato                      |
 | Annullamento        | **Annulla ripristino** ripristina il batch           | Sposta indietro il puntatore     |
 
-Vuoi il ripristino quando l'agente ha modificato *file* che ti servono di nuovo. Vuoi la ramificazione quando la conversazione ha preso la strada sbagliata ma i file sono a posto.
-
-Anche il ripristino sposta la punta del ramo, quindi il tuo prossimo messaggio prosegue dal punto giusto anziché da una coda che nessuno può più vedere.
+Il ripristino serve quando l'agente ha modificato *file* che vuoi riavere. La ramificazione serve quando la conversazione ha preso la strada sbagliata ma i file sono a posto. Ripristina da un messaggio con **Torna qui**; modificare uno dei tuoi messaggi inviati offre lo stesso percorso (**Torna lì**); vedi [Chat con un agente](/it-IT/manuale/guide/chatta-con-agente/#modifica-un-messaggio-inviato).
 
 ## Portala fuori dall'app
 
 ### `/export`
 
-Scrive un **file HTML autonomo**: l'intera conversazione con schede degli strumenti comprimibili che mostrano cosa è stato passato a ogni chiamata e cosa ha restituito. Nessun foglio di stile, nessuno script, nessun host di immagini: funziona da una chiavetta USB e funzionerà ancora tra cinque anni.
+Scrive un **file HTML autonomo**: l'intera conversazione con schede degli strumenti comprimibili che mostrano cosa è stato passato a ogni chiamata e cosa ha restituito.
 
 - **Desktop:** `Documents/ControlCenter/exports/`, con un timestamp in modo che una seconda esportazione non sovrascriva la prima.
 - **Web:** un download dal browser.
 
 ### `/dump`
 
-Copia la trascrizione negli appunti in formato markdown, con le chiamate agli strumenti in blocchi comprimibili. È quella da incollare in una issue.
+Copia la trascrizione negli appunti in formato markdown, con le chiamate agli strumenti in blocchi comprimibili.
 
-Il ragionamento è deliberatamente escluso: è l'area di lavoro temporanea del modello, e una segnalazione di bug la legge una persona.
+## Guide correlate
 
-## Correlati
+- [Chatta con un agente](/it-IT/manuale/guide/chatta-con-agente/)
+- [Comandi slash](/it-IT/manuale/riferimento/comandi-slash/): `/tree`, `/export`, `/dump`
 
-- [Cronologia delle conversazioni](/it-IT/manuale/concetti/cronologia-conversazioni/) — perché l'albero è uno spostamento del puntatore e cosa ripristina davvero la ripresa
-- [Comandi slash](/it-IT/manuale/riferimento/comandi-slash/) — `/tree`, `/export`, `/dump`
+## Concetti correlati
+
+- [Cronologia delle conversazioni](/it-IT/manuale/concetti/cronologia-conversazioni/): perché l'albero è uno spostamento del puntatore e cosa ripristina davvero la ripresa

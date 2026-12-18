@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigger_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/trigger_preview_service.dart';
 
@@ -16,12 +16,12 @@ class PreviewTriggerTool extends McpTool {
   /// Creates a [PreviewTriggerTool].
   PreviewTriggerTool({
     required PipelineTriggerRepository triggerRepository,
-    required PipelineTemplateRepository templateRepository,
+    required PipelineRepository pipelineRepository,
   }) : _triggers = triggerRepository,
-       _templates = templateRepository;
+       _pipelines = pipelineRepository;
 
   final PipelineTriggerRepository _triggers;
-  final PipelineTemplateRepository _templates;
+  final PipelineRepository _pipelines;
   final TriggerPreviewService _preview = const TriggerPreviewService();
 
   @override
@@ -73,12 +73,12 @@ class PreviewTriggerTool extends McpTool {
         : <String, dynamic>{};
 
     final triggers = await _triggers.forWorkspace(workspaceId);
-    final templates = await _templates.forWorkspace(workspaceId);
+    final pipelines = await _pipelines.forWorkspace(workspaceId);
     final preview = _preview.preview(
       eventType: eventType,
       payload: payload,
       triggers: triggers,
-      templates: templates,
+      pipelines: pipelines,
     );
 
     return CallResult.success(
@@ -89,8 +89,8 @@ class PreviewTriggerTool extends McpTool {
           for (final item in preview.items)
             {
               'trigger_id': item.triggerId,
-              'template_id': item.templateId,
-              'template_name': item.templateName,
+              'pipeline_id': item.pipelineId,
+              'pipeline_name': item.pipelineName,
               'will_enqueue': item.willEnqueue,
               'reason': item.reason,
               'handoff_supported': item.handoffSupported,

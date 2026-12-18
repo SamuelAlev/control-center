@@ -8,7 +8,7 @@ import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 ///
 /// The run-detail canvas is read-only — the operator can't drag nodes — so we
 /// ignore the stored editor coordinates there (which can overlap, e.g. the
-/// built-in templates pack columns closer than the node width) and derive
+/// built-in pipelines pack columns closer than the node width) and derive
 /// positions from the graph structure instead. Edges come from each step's
 /// [PipelineStepDefinition.triggers] sources plus a join's
 /// [PipelineStepDefinition.waitForStepIds]. Nodes are placed in columns by

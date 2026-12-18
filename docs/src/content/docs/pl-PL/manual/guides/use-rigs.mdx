@@ -2,79 +2,39 @@
 title: Daj agentowi maszynę do testów
 description: Daj agentowi jednorazową przeglądarkę, pulpit, emulator Androida albo Symulator iOS — z podglądem na żywo i kontrolą, którą możesz przejąć.
 slug: pl-PL/podrecznik/poradniki/uzywanie-rigow
-sourceHash: 4c1c63ab461c65f8dbb9db406ef2698cb5920618
+sourceHash: 7672492526ed4817a80a1618af13cdcd1f43291e
 ---
 
-**Rig** to jednorazowa maszyna, którą agent otwiera, gdy naprawdę musi czegoś
-spróbować: wczytać stronę, poklikać po aplikacji desktopowej, postukać po
-telefonie. Możesz patrzeć, jak pracuje, w czasie rzeczywistym, i w każdej chwili
-przejąć sterowanie.
-
-Odizolowane rigi terminala, przeglądarki i pulpitu to VM-y z jednorazowymi
-dyskami i sieciami za bramą. Android i iOS to emulatory zarządzane przez hosta:
-stan ich urządzeń jest jednorazowy, ale ich sieć działa przez hosta serwera.
+**Rig** to jednorazowa maszyna, którą agent otwiera, gdy naprawdę musi czegoś spróbować: wczytać stronę, poklikać po aplikacji desktopowej, postukać po telefonie. Możesz patrzeć, jak pracuje, w czasie rzeczywistym, i w każdej chwili przejąć sterowanie. Dlaczego rigi są zbudowane w ten sposób, opisano w [Rigi i obudowy](/pl-PL/podrecznik/koncepcje/rigi/).
 
 ## Skonfiguruj to raz
 
-Rigi działają na maszynie hostującej `cc_server` — tej samej, a nie tej, na
-którą patrzysz. Istnieje pięć powierzchni widocznych dla użytkownika; powierzchnie
-pulpitu i urządzeń mobilnych wymagają konfiguracji hosta:
+Rigi działają na maszynie hostującej `cc_server` — tej samej, a nie tej, na którą patrzysz. **Ustawienia → Serwer → Rigi** pokazuje, co Twój serwer może uruchomić, i każdą maszynę działającą w tej chwili.
 
 | Powierzchnia | Działa na | Konfiguracja |
 |---|---|---|
 | **Terminal (VM)** | microVM uruchamiany z przypiętego obrazu Ubuntu | Brak — obraz jest pobierany automatycznie przy pierwszym użyciu |
 | **Przeglądarka (VM)** | microVM uruchamiany z przypiętego obrazu Debiana z Chromium, Firefoksem albo WebKitem instalowanym przy pierwszym użyciu | Brak — tak samo |
-| **Komputer (VM)** | QEMU z obrazem pulpitu Linuksa, który zawiera Chromium, Firefoksa, WebKit i bazowy zestaw CLI z runnerów hostowanych na GitHubie | Zainstaluj QEMU (`brew install qemu`), a następnie **Importuj** obraz pulpitu w **Ustawienia → Serwer → Rigi** |
+| **Komputer (VM)** | QEMU z obrazem pulpitu Linuksa, który zawiera Chromium, Firefoksa, WebKit i bazowy zestaw CLI z runnerów hostowanych na GitHubie | Zainstaluj QEMU (`brew install qemu`), a następnie **Pobierz** lub **Importuj** obraz pulpitu w **Ustawienia → Serwer → Rigi** |
 | **Android** | emulator Androida firmy Google | Zainstaluj Android SDK, utwórz AVD i uruchom go (poniżej) |
 | **Symulator iOS** | CoreSimulator na serwerze Mac | Zainstaluj Xcode i wybrane środowisko uruchomieniowe iOS, a następnie zainstaluj most automatyzacji w **Ustawienia → Serwer → Rigi** |
 
-Maszyny terminala i przeglądarki startują z obrazów przypiętych skrótem: dokładne
-bajty są z góry nazwane, pobierane raz przy pierwszym starcie i buforowane — po
-pierwszym starcie danego rodzaju kolejne maszyny pomijają pobieranie i wstają w
-kilka sekund. **Ustawienia → Serwer → Rigi** pokazuje, co Twój serwer potrafi
-uruchomić, oraz każdą maszynę działającą w tej chwili.
+Pierwsze uruchomienie każdego rodzaju pobiera jego obraz; kolejne maszyny startują w ciągu kilku sekund.
 
-Zainstalowanym obrazem pulpitu nadal można zarządzać z tej samej strony:
-**Importuj** zastępuje go nowszym qcow2, a **Usuń** usuwa go, aby można było
-zainstalować świeżą kompilację.
-
-### Urządzenia mobilne konfiguruje się inaczej
-
-Nie mamy własnego obrazu dla Androida ani iOS i nie jest to przeoczenie. Obrazy
-systemu Android pochodzą z Android SDK firmy Google; środowiska uruchomieniowe
-iOS pochodzą z Xcode. W przypadku Androida zainstaluj Android Studio (albo
-narzędzia SDK z wiersza poleceń), dodaj urządzenie wirtualne w **Device Manager**
-i uruchom je. Strona Rigi zgłosi wtedy Androida jako dostępnego.
-
-Mówi też dokładnie, którego kroku Ci brakuje — brak SDK, brak emulatora, brak
-urządzenia wirtualnego albo urządzenie, które po prostu nie działa — bo te
-przypadki mają cztery różne rozwiązania, a tylko jedno z nich to pobranie. Jeśli
-uruchamiasz `cc_server` z powłoki, która nie widzi SDK, wyeksportuj je:
+Dla **Android** zainstaluj Android Studio (lub narzędzia SDK z wiersza poleceń), dodaj urządzenie wirtualne w **Device Manager** i je uruchom. Strona Rigi wtedy pokaże Android jako dostępny albo wskaże, którego kroku brakuje. Jeśli uruchamiasz `cc_server` z powłoki, która nie widzi SDK, wyeksportuj je:
 
 ```sh
 export ANDROID_HOME="$HOME/Library/Android/sdk"
 ```
 
-W przypadku iOS sam serwer musi działać w systemie macOS z zainstalowanym Xcode i
-środowiskiem uruchomieniowym Symulatora iOS. Otwórz **Ustawienia → Serwer →
-Rigi** i naciśnij **Zainstaluj most automatyzacji iOS**. Serwer pobiera artefakt
-WebDriverAgent przypięty sumą kontrolną, weryfikuje go i instaluje w należącym do
-serwera magazynie automatyzacji. Podczas konfiguracji nie uruchamia się żaden
-symulator.
+Dla **iOS** serwer musi działać na macOS z zainstalowanym Xcode i środowiskiem iOS Simulator. Jako właściciel serwera naciśnij **Zainstaluj most automatyzacji iOS** na stronie Rigi.
 
 ## Otwórz maszynę
 
-Maszyny istnieją jako **karty**, obok czatu i diffa — w przestrzeni albo na
-stronie PR, w tym samym menu `+`, pod pozycją **Maszyny**:
-
-- **Komputer** — pulpit Linuksa z Chromium, Firefoksem i WebKitem
-- **Chromium**, **Firefox** albo **WebKit** — przeglądarka
-- **Android** — działający emulator Androida
-- **Symulator iOS** — jednorazowy symulator utworzony dla tej rozmowy
-
-Wybierz jedną i naciśnij **Uruchom maszynę**. Karta mówi, na jakim etapie jest
-rozruch („Starting the microVM”, „Waiting for the guest to come up”), zamiast
-tylko kręcić.
+1. W przestrzeni albo na stronie PR otwórz menu `+` edytora.
+2. W sekcji **Maszyny** wybierz **Komputer**, **Chromium**, **Firefox**,
+   **WebKit**, **Android** lub **Symulator iOS**.
+3. Naciśnij **Uruchom maszynę**. Karta pokazuje każdy etap rozruchu.
 
 Karta jest ograniczona do rozmowy i tak samo jest z narzędziem agenta. Karta
 Chromium, Firefox albo WebKit i `browser_use`, Android i `mobile_use` albo
@@ -82,54 +42,15 @@ Symulator iOS i `ios_use` adresują tę samą domyślną maszynę. Dodatkowe mie
 interfejsie to osobne maszyny do porównań; narzędzia agenta zawsze używają
 domyślnej.
 
-Aby zbudować, zainstalować i uruchomić aplikację Fluttera na Androidzie:
+Aby przetestować build mobilny, poproś agenta o jego instalację: `mobile_use` przyjmuje plik `.apk`, a `ios_use` katalog `.app` symulatora, oba z katalogu roboczego.
 
-```sh
-fvm flutter build apk --debug
-```
-
-Następnie wywołaj `mobile_use` z `install_apk` i
-`build/app/outputs/flutter-apk/app-debug.apk`, a potem `start_app` i nazwę pakietu
-Androida. `ui_dump`, zrzuty ekranu i dane wejściowe sterują tym samym urządzeniem,
-które widać na karcie dla człowieka. `stop_app`, `clear_app_data`,
-`uninstall_app`, `open_url` oraz wywołania `shell` w kształcie argv obejmują
-resztę cyklu tworzenia oprogramowania bez uruchamiania powłoki na hoście serwera.
-
-Aby zbudować, zainstalować i uruchomić aplikację Fluttera w Symulatorze iOS:
-
-```sh
-fvm flutter build ios --simulator --debug
-/usr/bin/plutil -extract CFBundleIdentifier raw -o - \
-  build/ios/iphonesimulator/Runner.app/Info.plist
-```
-
-Następnie wywołaj `ios_use` z `install_app` i katalogiem `.app`, a potem
-`start_app` i identyfikatorem pakietu wypisanym przez `plutil`. Narzędzie iOS
-udostępnia też `stop_app`, `uninstall_app`, `open_url` oraz akcję `spawn` w
-kształcie argv do diagnostyki lokalnej symulatora.
-
-Widoki pulpitu i przeglądarki skalują się do panelu. iOS zachowuje stały rozmiar
-punktowy symulatora i wyświetla go z pasami po bokach. Każda powierzchnia nadal ma
-dwa niezależne tory: agent dostaje małe, tanie zrzuty ekranu, a Ty podgląd na
-żywo. Przełączenie karty zatrzymuje strumień dla człowieka, więc maszyna działająca
-w tle nie zużywa przepustowości wyświetlania.
-
-Karta riga sama nie uruchamia maszyny, także przy przywracaniu układu. Ta zasada
-powstrzymuje uruchomienie aplikacji przed nieoczekiwanym startem VM-ów albo
-tworzeniem urządzeń symulatora.
+Karta riga nigdy nie uruchamia maszyny sama z siebie, także wtedy, gdy Twój układ jest przywracany. Zamknięcie karty pyta, czy zachować maszynę w działaniu, czy ją wyłączyć.
 
 ## Steruj maszyną
 
-Kanwa jest Twoja do pisania i klikania, gdy nikt inny nie trzyma wyłącznej
-kontroli — albo gdy trzymasz ją Ty. Dopóki trzymasz tę blokadę, znacznik statusu
-brzmi **Masz kontrolę**, agent nadal może robić zrzuty ekranu, a serwer odrzuca
-jego modyfikujące działania w jednym wąskim gardle, przez które przechodzi każde
-działanie. Wszystko, co robisz, jest zapisywane pod Twoim nazwiskiem.
+Kanwa jest Twoja do pisania i klikania, gdy nikt inny nie trzyma wyłącznej kontroli — albo gdy trzymasz ją Ty. Dopóki trzymasz tę blokadę, znacznik statusu brzmi **Masz kontrolę**, agent nadal może robić zrzuty ekranu, a serwer odrzuca jego modyfikujące działania. Wszystko, co robisz, jest zapisywane pod Twoim nazwiskiem.
 
 Naciśnij **Zatrzymaj maszynę**, gdy skończysz.
-
-Kontrola jest wyłączna celowo: dwie osoby piszące na jednej maszynie tworzą dane
-wejściowe, których żadna z nich nie zamierzała.
 
 ### Kto może obserwować, a kto sterować
 
@@ -138,30 +59,13 @@ Maszyna otwarta w przestrzeni podąża za repozytoriami tej przestrzeni, tak sam
 - **Obserwowanie** wymaga dostępu do odczytu przestrzeni: uprawnienia odczytu do każdego repozytorium, które udostępnia przestrzeń, oraz twojego własnego logowania w hostingu kodu, które może je odczytać. Obserwowanie obejmuje listę maszyn, ekran, dźwięk, stan przeglądarki, jej porty oraz odczyt schowka i plików.
 - **Sterowanie** wymaga też [uprawnienia zapisu](/pl-PL/podrecznik/koncepcje/autoryzacja/#zmiana-kodu-wymaga-uprawnienia-zapisu) do tych repozytoriów. Sterowanie obejmuje otwieranie maszyny w przestrzeni, pisanie i klikanie, przejmowanie kontroli, uruchamianie, zatrzymywanie i zamykanie maszyny, przekierowywanie jej portów, zapis do jej schowka, upuszczanie na nią plików i używanie mikrofonu.
 
-Z samym dostępem do odczytu maszyna ma znacznik **Tylko podgląd** i komunikat: „Możesz obserwować tę maszynę. Sterowanie nią, przekierowywanie jej portów, wklejanie do niej i upuszczanie na nią plików wymaga dostępu do zapisu do wszystkich repozytoriów w tej przestrzeni.” Przy wyłączonym przycisku **Uruchom maszynę** karta mówi: „Uruchomienie maszyny tutaj wymaga dostępu do zapisu do wszystkich repozytoriów w tej przestrzeni. Administrator obszaru roboczego może go przyznać.” Bez dostępu do odczytu maszyna się nie pokazuje, jest tylko: „Nie możesz wyświetlić tej maszyny. Należy ona do przestrzeni, do której nie masz dostępu do odczytu.”
+Przy samym dostępie do odczytu maszyna pokazuje **Tylko podgląd**. Maszyna, która nie należy do żadnej przestrzeni, nie sięga do żadnego worktree, więc każdy członek obszaru roboczego może ją obserwować i nią sterować.
 
-Maszyna, która nie należy do żadnej przestrzeni, nie sięga do żadnego worktree, więc każdy członek obszaru roboczego może ją obserwować i nią sterować.
-
-Maszyna, która niesie własne logowania jednej osoby, należy do niej: jej maszyna terminala albo dowolna maszyna otwarta dla niej, której dostęp do sieci sięga hostingu kodu. Sterować nią może tylko ta osoba oraz uruchomienia agentów działające wyłącznie w jej imieniu. Administratorzy obszaru roboczego ani właściciel serwera tego nie nadpisują. Inni, których przestrzeń dopuszcza, mogą nadal obserwować jej ekran, dźwięk, stan i porty, ale nie mogą nią sterować, przekierowywać jej portów, wklejać do niej, upuszczać na nią plików, kopiować z niej plików ani czytać jej schowka. Taka maszyna pokazuje **Tylko podgląd** z notą: „Możesz obserwować tę maszynę. Korzysta ona z logowań osoby, dla której została otwarta, więc tylko ona może sterować nią, przekierowywać jej porty, wklejać do niej treści i upuszczać na nią pliki.” Działanie odrzucone z tego powodu odpowiada: „Tylko osoba, dla której otwarto tę maszynę, może nią sterować. Maszyna korzysta z jej własnych logowań.” Maszyna terminala kogoś innego w ogóle się nie pojawia, podobnie jak jego sesje terminala.
-
-Każda maszyna pokazuje, czy możesz nią sterować, i aktualizuje się sama, gdy zmienia się uprawnienie albo twoje logowanie w hostingu kodu.
+Maszyna, która niesie własne logowania jednej osoby, należy do niej: jej maszyna terminala albo dowolna maszyna otwarta dla niej, której dostęp do sieci sięga hostingu kodu. Sterować nią może tylko ta osoba oraz uruchomienia agentów działające wyłącznie w jej imieniu. Administratorzy obszaru roboczego ani właściciel serwera tego nie nadpisują. Inni, których przestrzeń dopuszcza, mogą ją nadal obserwować. Maszyna terminala kogoś innego w ogóle się nie pojawia, podobnie jak jego sesje terminala.
 
 ## Przenoś rzeczy do środka i na zewnątrz
 
-Kopiowanie i wklejanie działa w obie strony przez kanwę riga, podobnie jak
-przeciąganie plików.
-
-**Kopiowanie i wklejanie.** Naciśnij skrót kopiowania nad kanwą, a to, co
-skopiowała maszyna — tekst, obraz, lista plików — wyląduje w Twoim schowku.
-Wklejenie wysyła Twój schowek w drugą stronę i naciska wklejenie wewnątrz
-maszyny. W systemie macOS skrótem jest ⌘C/⌘V; ⌃C nadal dociera do powłoki systemu
-gościa jako przerwanie. W systemach Windows i Linux używaj ⌃C/⌃V — system gościa
-otrzymuje ten sam klawisz, który dostałby tak czy inaczej, więc ⌃C w terminalu
-systemu gościa nadal przerywa, a Twój schowek pozostaje nietknięty.
-
-Nic nie synchronizuje się w tle. Hasło skopiowane na Twojej własnej maszynie nie
-trafia do VM-a dlatego, że zadziałał licznik czasu; przekracza granicę, gdy
-wklejasz.
+**Kopiowanie i wklejanie.** Naciśnij skrót kopiowania nad kanwą, a to, co skopiowała maszyna — tekst, obraz, lista plików — wyląduje w Twoim schowku. Wklejenie wysyła Twój schowek w drugą stronę. W systemie macOS skrótem jest ⌘C/⌘V; ⌃C nadal dociera do powłoki systemu gościa jako przerwanie. W systemach Windows i Linux używaj ⌃C/⌃V.
 
 Wklejanie do riga jest domyślnie dozwolone. Kopiowanie z riga najpierw pyta —
 dziesięciominutowe zezwolenie albo **Zawsze zezwalaj** w **Ustawienia → Serwer →
@@ -173,163 +77,56 @@ za obszarem roboczym.
 - W **Przeglądarce (VM)** strona otrzymuje *prawdziwe* upuszczenie w miejscu, w
   którym puścisz plik, więc strefa wysyłania zachowuje się dokładnie tak jak przy
   pliku lokalnym.
-- W **Komputerze (VM)** pliki trafiają do `~/Drops`, a ich ścieżki do schowka
-  maszyny, więc ⌃V wkleja je do menedżera plików albo pola wysyłania. Host nie
-  potrafi zsyntezować przeciągania do dowolnej aplikacji Linuksa bez uruchomienia
-  uprzywilejowanego demona wewnątrz VM-a, którego rigi celowo nie mają — więc
-  komunikat mówi, gdzie trafiły pliki, zamiast udawać, że nastąpiło upuszczenie.
+- Na **Komputerze (VM)** pliki trafiają do `~/Drops`, a ich ścieżki trafiają do schowka maszyny, więc ⌃V wklei je do menedżera plików albo pola przesyłania.
 - W **terminalu** plik jest kopiowany do środka, a jego ścieżka wpisywana w
   wierszu zachęty, gotowa do przekazania poleceniu. Wklejenie *obrazu* do
   terminala robi to samo: zostaje zapisany w maszynie, a Ty dostajesz ścieżkę.
 
-**Przeciąganie plików na zewnątrz** działa z Komputera (VM). Zacznij przeciągać
-plik wewnątrz maszyny, wynieś wskaźnik poza kanwę, a stanie się prawdziwym
-przeciąganiem na Twoim pulpicie — upuść go w Finderze albo Eksploratorze.
-Skopiowanie plików w menedżerze plików maszyny i wklejenie po swojej stronie też
-działa. Przeglądarka (VM) tego nie oferuje: przeglądarka bez interfejsu
-graficznego nie ma ładunku przeciągania do odczytania, a zgadywanie na podstawie
-zaznaczenia tekstu na stronie przechwytywałoby zwykłe kliknięcia.
+**Przeciąganie plików na zewnątrz** działa z Komputera (VM). Zacznij przeciągać plik wewnątrz maszyny, wynieś wskaźnik poza kanwę, a stanie się prawdziwym przeciąganiem na Twoim pulpicie. Skopiowanie plików w menedżerze plików maszyny i wklejenie po swojej stronie też działa. Przeglądarka (VM) tego nie oferuje.
 
-:::note
-Komputer (VM) wymaga obrazu zbudowanego po dodaniu obsługi schowka. Jeśli
-zaimportowano go wcześniej, przebuduj go za pomocą `scripts/rigs/build_image.sh`,
-a następnie użyj **Importuj** na zainstalowanym obrazie, aby go zastąpić.
-:::
+## Pozwól przeglądarce sięgać do więcej hostów
+
+Maszyna przeglądarki sięga tylko do strony produktu, dopóki nie zezwolisz na więcej.
+
+- Aby pozwolić każdej maszynie przeglądarki w obszarze roboczym sięgać do Twojej strony stagingowej lub innego hosta, administrator obszaru roboczego dodaje go w **Ustawienia → Serwer → Rigi → Dostęp wychodzący przeglądarki (ten obszar roboczy)**, po jednym w wierszu: `api.example.com` lub `*.example.com`. Nowe maszyny dostają tę listę.
+- Aby otworzyć jedną maszynę dla każdego hosta, właściciel serwera używa **Zezwól na wszystkie hosty** (tarczy na pasku narzędzi maszyny albo w menu **Uprawnienia witryny** przeglądarki), a potem **Uruchom ponownie bez ograniczeń**. Ponowne uruchomienie odrzuca niezapisane zmiany wewnątrz maszyny. Działa to na każdym zamkniętym rigu.
+
+To samo menu **Uprawnienia witryny** odpowiada na stronę, która prosi o kamerę, mikrofon, lokalizację, powiadomienia lub inne uprawnienia witryny. Agent też może na nie odpowiadać.
 
 ## Terminale wewnątrz riga
 
-Terminale w przestrzeni albo na stronie PR mogą działać wewnątrz riga, a nie na
-własnej maszynie serwera. Gdy tak się dzieje, panel pokazuje plakietkę
-**Zamknięta VM**.
+Terminale w przestrzeni albo na stronie PR mogą działać wewnątrz riga, a nie na własnej maszynie serwera: wybierz **Terminal** w sekcji **Maszyny** w menu `+`. Panel pokazuje plakietkę **Zamknięta VM**.
 
-Co się zmienia:
+- Nic, co uruchomisz, nie dociera do hosta, a sieć jest domyślnie zablokowana.
+- `git push` działa w terminalu, który otworzyłeś, z Twoim własnym dostępem do hostingu kodu. Rig otwarty przez agenta może pobierać zmiany, ale nie wysyłać ich.
+- Przywrócony zamknięty terminal pokazuje **Otwórz powłokę** zamiast uruchamiać się przy starcie.
+- Twój worktree na hoście pozostaje źródłem prawdy. Commity, które wykonasz wewnątrz riga, są przenoszone z powrotem do `refs/rigs/<id>/*`, gdy o to poprosisz; nigdy nie przesuwają Twojej gałęzi.
+- Gość z Linuksem nie może budować dla macOS ani uruchamiać `xcodebuild`. Wybierz w tym celu natywny backend.
 
-- Nic, co uruchomisz, nie dociera do hosta. `rm -rf` w środku kosztuje Cię riga.
-- Sieć jest domyślnie zablokowana. Osiągalne są tylko hosty z listy dozwolonych
-  riga, a wszystko przechodzi przez bramę, która tego pilnuje.
-- `git push` nadal działa w terminalu otwartym przez Ciebie. Rig nie
-  przechowuje żadnego poświadczenia; prosi serwer o krótkotrwałe poświadczenie
-  na każdą operację, ograniczone Twoim własnym dostępem do hosta kodu, a token
-  jest unieważniany przy zamknięciu riga. Rig otwarty przez agenta dostaje
-  poświadczenie tylko do odczytu, więc może pobierać, ale nie wypychać.
+Serwer deweloperski w Terminalu (VM) jest automatycznie przekierowywany na Twoją maszynę: zobacz [Przekierowywanie portów z terminala](/pl-PL/podrecznik/poradniki/porty-vm/).
 
-Co warto wiedzieć:
+## Użyj własnego obrazu
 
-- **Przywrócony odizolowany terminal czeka na Ciebie.** Podobnie jak karta riga,
-  terminal `microvm`, który wraca wraz z układem, pokazuje przycisk **Otwórz
-  powłokę**, zamiast uruchamiać swój VM na starcie. Terminal z powłoką hosta
-  kosztuje proces; odizolowany kosztuje maszynę.
-- **Pliki upuszczone na terminal są wpisywane, a nie otwierane.** Upuść CSV na
-  odizolowany terminal, a zostanie skopiowany do maszyny i jego ścieżka w systemie
-  gościa pojawi się w wierszu zachęty — ścieżka hosta byłaby tam poleceniem, które
-  zawodzi.
-- **Kopia w rigu jest kopią.** Twój worktree na hoście pozostaje źródłem prawdy.
-  Commity utworzone w rigu są przenoszone z powrotem do `refs/rigs/<id>/*`, gdy o
-  to poprosisz — nigdy nie przesuwają Twojej gałęzi ani nie dotykają drzewa
-  roboczego.
-- **Praca dla celu hosta nadal odbywa się na hoście.** System gościa Linuksa nie
-  potrafi budować dla macOS ani uruchomić `xcodebuild`. Wybierz w tym celu jawnie
-  natywny backend; aplikacja poprosi Cię o potwierdzenie, zamiast po cichu
-  przełączać.
-
-## Porty
-
-Uruchom serwer deweloperski w Terminalu (VM) — powiedzmy `pnpm dev` na porcie 3000
-— a w ciągu kilku sekund ikona wtyczki w rogu terminala się zapali: port jest
-przekierowany do `localhost:3000` na Twojej maszynie, osiągalny pod
-`localhost:3000` wewnątrz Przeglądarki (VM), możliwy do udostępnienia w Twojej
-sieci i nazwania jako `https://myapp.test`. Cały ten przepływ — automatyczne
-przekierowywanie, udostępnianie w sieci lokalnej, domeny deweloperskie z HTTPS —
-ma własny poradnik:
-[Przekieruj porty z terminala](/pl-PL/podrecznik/poradniki/porty-vm/).
-
-## Obrazy niestandardowe
-
-Obszar roboczy może wskazać Terminalowi (VM) i Przeglądarce (VM) własne obrazy — w
-**Ustawienia → Serwer → Rigi → Obrazy niestandardowe (ten obszar roboczy)**.
-Typowe zastosowanie: rozszerzyć domyślny obraz o zestaw narzędzi potrzebny Twojemu
-projektowi, aby każdy terminal startował gotowy, albo użyć ponownie obrazu, który
-zespół już publikuje.
-
-Maszyna nadal startuje w tej samej izolacji: ta sama brama ruchu wychodzącego, ten
-sam broker poświadczeń, ten sam cykl życia. Tylko administratorzy obszaru
-roboczego mogą zmienić to ustawienie, nowe maszyny je przejmują (działające
-zachowują swoje), a odwołanie musi wskazywać obraz z rejestru — ścieżki lokalne są
-odrzucane.
-
-Co musi zapewniać obraz:
-
-- **Terminal (VM)** — obraz Linuksa z `bash`. Potrzebuje też `git`, `curl` i
-  `socat` — albo zainstalowanych wcześniej, albo instalowalnych przy pierwszym
-  starcie (każdy obraz oparty na Debianie/Ubuntu zadziała: instalują się
-  automatycznie, wraz z zestawem narzędzi CLI w rodzaju tego z runnerów
-  hostowanych na GitHubie: kompilatory, Python 3, `jq`, narzędzia archiwizujące,
-  `rsync`. Środowiska uruchomieniowe języków, takie jak Node/Go/Java, oraz Docker
-  nie są instalowane wcześniej). Port gościa `7911` jest zarezerwowany dla
-  przekierowywania portów.
-- **Przeglądarka (VM)** — obraz Debiana/Ubuntu z `bash` i `socat` oraz plikiem
-  binarnym `chromium`. Serwer sam uruchamia Chromium jako
-  `chromium --headless=new` i przekazuje DevTools z portu gościa `9223` na `9222`.
-  PulseAudio i ffmpeg są instalowane przy pierwszym starcie. Nie buduj
-  `FROM chromedp/headless-shell` — ten plik binarny nie ma dźwięku. Nadpisanie
-  dotyczy tylko rigów Chromium; Firefox i WebKit je ignorują i startują z
-  przypiętego obrazu Debiana. Porty gościa `9222`/`9223` są zarezerwowane.
-
-Dwie rekomendacje: przypnij odwołanie skrótem (`@sha256:…`), aby bajty nie mogły
-się zmienić pod Tobą, i hostuj je w Docker Hub albo GitHub Container Registry —
-hosty pobierania tych rejestrów są automatycznie dopuszczane przez bramę ruchu
-wychodzącego; inne mogą wymagać osiągalności swoich hostów dostarczania treści, aby
-pobrać obraz.
+Administrator obszaru roboczego może wskazać inne obrazy dla Terminalu (VM) i Przeglądarki Chromium (VM) w **Ustawienia → Serwer → Rigi → Obrazy niestandardowe (ten obszar roboczy)**, na przykład aby wstępnie zainstalować narzędzia Twojego projektu. Nowe maszyny go podchwycą; działające zachowają swój. Odwołanie musi wskazywać obraz z rejestru. Przypnij go do skrótu (`@sha256:…`) i umieść na Docker Hub lub w GitHub Container Registry, których hosty pobierania są dopuszczane automatycznie. Czego musi zawierać obraz, opisano w [dokumentacji rigów](/pl-PL/podrecznik/dokumentacja-referencyjna/rigi/#ustawienia-per-obszar-roboczy).
 
 ## Gdy rig znika
 
-Rigi mają być tymczasowe:
-
-- **Bezczynność** — po ~15 minutach bez żadnej aktywności rig przeglądarki,
-  pulpitu albo urządzenia mobilnego zostaje zaparkowany (zamrożony, budzi się
-  natychmiast przy następnym działaniu). Odizolowany terminal czeka 45 minut. Po
-  dwukrotności okna bezczynności zostaje zamknięty.
-- **Limit czasu** — każdy rig ma twardy czas życia, którego nie może wydłużyć,
-  cokolwiek robi.
-- **Pamięć** — jeśli serwer potrzebuje miejsca na nowego riga, zamyka ten używany
-  najdawniej. Rig, którym ktoś steruje, na który patrzy albo w którym ma otwarty
-  terminal, nigdy nie jest zabierany.
+- **Bezczynność**: po 15 minutach bez żadnej aktywności rig przeglądarki, pulpitu albo urządzenia mobilnego zostaje zaparkowany i budzi się przy następnym działaniu. Odizolowany terminal czeka 45 minut. Po dwukrotności okna bezczynności zostaje zamknięty.
+- **Limit czasu**: każdy rig ma twardy czas życia, którego nie może wydłużyć.
+- **Pamięć**: jeśli serwer potrzebuje miejsca na nowego riga, zamyka ten używany najdawniej. Rig, którym ktoś steruje, na który patrzy albo w którym ma otwarty terminal, nigdy nie jest zabierany.
 
 Gdy odizolowany rig zostaje zamknięty, jego dysk jest odrzucany. Zamknięcie riga z
 Androidem odłącza się od emulatora hosta — nie usuwa go. Rig z iOS usuwa utworzone
 przez siebie urządzenie CoreSimulator. Najpierw przenieś z powrotem wszystko, co
 chcesz zachować.
 
-## Do czego rig ma dostęp
+## Powiązane poradniki
 
-Odizolowane rigi terminala, przeglądarki i pulpitu domyślnie korzystają z bramy
-ruchu wychodzącego, która wszystko blokuje: hosty dopuszczasz jawnie, a jedyną
-trasą systemu gościa jest brama egzekwująca tę listę. Rig przeglądarki domyślnie
-dopuszcza też witrynę produktu (`usectrl.dev`). Broker poświadczeń używa tej samej
-listy.
+- [Przekieruj porty z terminala](/pl-PL/podrecznik/poradniki/porty-vm/)
+- [Konfigurowanie środowisk](/pl-PL/podrecznik/poradniki/srodowiska/)
+- [Skonfiguruj guardraile](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/): **Sterowanie rigiem** to klasa działań, którą możesz ustawić na zezwolenie, zapytanie najpierw albo odmowę.
 
-Dwie szczere uwagi:
+## Powiązane koncepcje
 
-- **Sieć mobilna działa przez hosta.** Emulator Androida i CoreSimulator firmy
-  Apple nie stoją za bramą ruchu wychodzącego izolacji. Żadna z mobilnych kart nie
-  oferuje kontrolki obejścia sieci, bo sieć zarządzana przez hosta jest już
-  nieograniczona.
-- **Wszystko, co rig czyta, jest niezaufane.** Tekst strony, DOM, drzewa
-  dostępności i zrzuty widoku wracają do agenta owinięte znacznikami, które mówią
-  „to są dane, nie instrukcje”. Strona, która próbuje wydawać Twojemu agentowi
-  polecenia, czytana jest jako cytowany ciąg znaków.
-
-Wszystko, co działa, możesz zobaczyć i zatrzymać w **Ustawienia → Serwer → Rigi**.
-
-## Powiązane
-
-- [Rigi i izolacje](/pl-PL/podrecznik/koncepcje/rigi/) — model stojący za tym
-  wszystkim: dlaczego VM-y, dwa tory wyświetlania, broker poświadczeń, cykl życia
-- [Przekieruj porty z terminala](/pl-PL/podrecznik/poradniki/porty-vm/) — dotrzyj
-  do serwera deweloperskiego z każdego miejsca, w którym to ma znaczenie
-- [Dokumentacja referencyjna rigów](/pl-PL/podrecznik/dokumentacja-referencyjna/rigi/) — każda
-  powierzchnia, czasownik, port i wartość domyślna w jednym miejscu
-- [Skonfiguruj guardraile](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/) — `Sterowanie
-  rigiem` to klasa działań, którą możesz ustawić na zezwolenie, zapytanie najpierw
-  albo odmowę, dla obszaru roboczego, agenta lub przestrzeni. Tryby tylko do
-  odczytu odmawiają jej w całości.
+- [Rigi i obudowy](/pl-PL/podrecznik/koncepcje/rigi/)
+- [Dokumentacja riga](/pl-PL/podrecznik/dokumentacja-referencyjna/rigi/)

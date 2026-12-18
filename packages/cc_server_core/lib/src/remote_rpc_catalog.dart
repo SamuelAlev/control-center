@@ -11,7 +11,6 @@ import 'package:cc_domain/core/domain/entities/run_transcript.dart';
 import 'package:cc_domain/core/domain/entities/user.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/identity_events.dart';
-import 'package:cc_domain/core/domain/events/messaging_events.dart';
 import 'package:cc_domain/core/domain/ports/activity_log_reader.dart';
 import 'package:cc_domain/core/domain/ports/agent_question_port.dart'
     show AgentQuestionAnswer;
@@ -46,6 +45,7 @@ import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
 import 'package:cc_domain/core/domain/services/secret_exclusion.dart';
 import 'package:cc_domain/core/domain/services/slugify.dart';
 import 'package:cc_domain/core/domain/value_objects/account_pool.dart';
+import 'package:cc_domain/core/domain/value_objects/gated_role.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/core/domain/value_objects/permission.dart';
@@ -85,16 +85,13 @@ import 'package:cc_domain/features/memory/domain/repositories/memory_domain_repo
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
-import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/ports/conversation_title_port.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/ports/space_stack_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/space_stack_repository.dart';
-import 'package:cc_domain/features/messaging/domain/services/space_factory.dart';
 import 'package:cc_domain/features/messaging/domain/services/stack_branch_names.dart';
-import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_token_totals.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/message_page.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_activity.dart';
@@ -106,15 +103,14 @@ import 'package:cc_domain/features/notifications/domain/repositories/notificatio
 import 'package:cc_domain/features/orchestration/domain/entities/orchestration_proposal.dart';
 import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
 import 'package:cc_domain/features/orchestration/domain/usecases/save_orchestration_revision_use_case.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart'
+    show SkillAnalysisPipeline;
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_history.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigger_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/services/pipeline_template_removal.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart'
-    show SkillAnalysisTemplate;
 import 'package:cc_domain/features/plan_studio/domain/entities/plan_document.dart';
 import 'package:cc_domain/features/plan_studio/domain/entities/playbook.dart';
 import 'package:cc_domain/features/plan_studio/domain/repositories/plan_studio_repositories.dart';
@@ -185,6 +181,7 @@ import 'package:cc_server_core/src/catalog/calendar_account_visibility.dart';
 import 'package:cc_server_core/src/catalog/calendar_read_ops.dart';
 import 'package:cc_server_core/src/catalog/catalog_wire.dart';
 import 'package:cc_server_core/src/catalog/code_server_file_ops.dart';
+import 'package:cc_server_core/src/catalog/confirmation_audience.dart';
 import 'package:cc_server_core/src/catalog/conversation_scope.dart';
 import 'package:cc_server_core/src/catalog/demo_review_ops.dart';
 import 'package:cc_server_core/src/catalog/document_ops.dart';
@@ -207,7 +204,6 @@ import 'package:cc_server_core/src/catalog/owned_terminal_access.dart';
 import 'package:cc_server_core/src/catalog/pending_question_watch.dart';
 import 'package:cc_server_core/src/catalog/person_goal_dispatch.dart';
 import 'package:cc_server_core/src/catalog/pipeline_run_history_ops.dart';
-import 'package:cc_server_core/src/catalog/pipeline_shell_guard.dart';
 import 'package:cc_server_core/src/catalog/pr_data_gate.dart';
 import 'package:cc_server_core/src/catalog/pr_repo_visibility.dart';
 import 'package:cc_server_core/src/catalog/pr_review_ops.dart';
@@ -230,6 +226,7 @@ import 'package:cc_server_core/src/catalog/ticket_collaborator_access.dart';
 import 'package:cc_server_core/src/catalog/user_profile_ops.dart';
 import 'package:cc_server_core/src/catalog/workspace_settings_ops.dart';
 import 'package:cc_server_core/src/catalog/worktree_branch_ops.dart';
+import 'package:cc_server_core/src/catalog/worktree_git_ops.dart';
 import 'package:cc_server_core/src/collab/takeover_service.dart';
 import 'package:cc_server_core/src/connect/sign_in_service.dart'
     show providerOAuthHttpOrigin, providerOAuthRedirectUri;
@@ -250,14 +247,21 @@ import 'package:cc_server_core/src/identity/workspace_github_app_settings.dart';
 import 'package:cc_server_core/src/identity/workspace_invite_service.dart';
 import 'package:cc_server_core/src/identity/workspace_profile.dart';
 import 'package:cc_server_core/src/paired_device_secrets_port.dart';
+import 'package:cc_server_core/src/pipelines/control_plane_caller.dart';
+import 'package:cc_server_core/src/pipelines/pipeline_authoring_service.dart';
+import 'package:cc_server_core/src/pipelines/pipeline_run_control_service.dart';
 import 'package:cc_server_core/src/pr_review/open_pr_polling_service.dart';
 import 'package:cc_server_core/src/pr_review/review_ci_signal_service.dart';
 import 'package:cc_server_core/src/push/web_push_ops.dart';
 import 'package:cc_server_core/src/push/web_push_service.dart';
+import 'package:cc_server_core/src/repo_ide_data_service.dart'
+    show RepoIdeDataService;
 import 'package:cc_server_core/src/repo_path_guard.dart';
 import 'package:cc_server_core/src/run_log_reader.dart';
 import 'package:cc_server_core/src/skill_analysis_service.dart';
 import 'package:cc_server_core/src/skills/installed_skills_list.dart';
+import 'package:cc_server_core/src/spaces/run_control_service.dart';
+import 'package:cc_server_core/src/spaces/space_control_service.dart';
 import 'package:cc_server_core/src/usage/harness_usage_accounts.dart';
 import 'package:cc_server_core/src/workspace_run_teardown.dart';
 import 'package:cc_server_core/src/workspaces/workspace_logo.dart';
@@ -474,7 +478,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
   // The whole run history (counts, older pages) behind the runs list. Absent:
   // the list is its live newest rows only.
   PipelineRunHistoryStore? pipelineRunHistory,
-  required PipelineTemplateRepository pipelineTemplateRepository,
+  required PipelineRepository pipelineRepository,
   required PipelineTriggerRepository pipelineTriggerRepository,
   required TeamRepository teamRepository,
   required OrchestrationRepository orchestrationRepository,
@@ -832,6 +836,19 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
   // A public demo creates chat-only rooms. Omitted selection normally means
   // "all repos", so normalize it to none and refuse explicit checkouts.
   bool repoLessSpacesOnly = false,
+  // Spaces and conversations as one person: the gates and the writes the
+  // `messaging.*` and `conversation.*` ops share with the agent tools. The
+  // host passes the instance its tools hold; null builds one from this
+  // catalog's own repositories.
+  SpaceControlService? spaceControl,
+  RunControlService? runControl,
+  // Pipelines, triggers and runs as one person: the gates and the
+  // writes the `pipeline.*`, `pipeline_trigger.*`, `pipeline.*` and
+  // `pipeline_run.deleteRun` ops share with the agent tools. The host passes
+  // the instances its tools hold; null builds them from this catalog's own
+  // repositories.
+  PipelineAuthoringService? pipelineAuthoring,
+  PipelineRunControlService? pipelineRunControl,
   // Working-tree diff (vs HEAD, incl. untracked) WITH patches for a linked
   // repo, computed SERVER-SIDE via `git diff HEAD` on the owned checkout. The
   // messaging IDE's Source Control panel renders these `PrFile`s. Absent on a
@@ -890,6 +907,9 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
   // inside the isolated worktree (no fetch). Null ⇒ the ops are omitted.
   WorktreeListBranchesFn? worktreeListBranches,
   WorktreeCheckoutFn? worktreeCheckout,
+  // The Source Control menu's git actions on a space worktree (pull, fetch,
+  // merge, stashes, tags, …). Null ⇒ the ops are omitted.
+  RepoIdeDataService? worktreeGit,
   // Stacked branches inside a space's one checkout. Always registered; a null
   // port answers an empty list and refuses mutations.
   SpaceStackPort? spaceStack,
@@ -1233,7 +1253,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
   // the op is structurally absent, exactly like every other null-port family.
   // Null leaves the op absent.
   Future<int?> Function()? demoRepoStars,
-  // Public demo: template saves are a database write, but a
+  // Public demo: pipeline saves are a database write, but a
   // `pipeline.bashScript` step is `bash -c` on this host. Production leaves
   // this false so shell nodes author as usual. The op stays classified as
   // processSpawn either way — that is the production worst case.
@@ -1258,17 +1278,71 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     rebacChanges: rebacRepository.watchChanges,
   );
 
-  /// An indexed point lookup, NOT a materialize-then-scan.
-  ///
-  /// This gates every messaging op and every messaging/notes/reactions/autonomy
-  /// watch attach, so it runs on the hot path of a message send. Reading the
-  /// whole workspace's space list through a throwaway drift watch and
-  /// scanning it in Dart made each of those O(all spaces) rows + entity
-  /// mapping + a stream subscription, to answer a primary-key question.
-  Future<bool> spaceInWorkspace(String workspaceId, String spaceId) async {
-    final space = await messagingRepository.getSpaceById(workspaceId, spaceId);
-    return space != null;
-  }
+  final spaces =
+      spaceControl ??
+      SpaceControlService(
+        messaging: messagingRepository,
+        spaceData: prData,
+        spaceRepoAccess: spaceRepoAccess,
+        rebac: rebacEngine,
+        rebacRepository: rebacRepository,
+        conversations: conversationRepository,
+        documents: documentRepository,
+        eventBus: eventBus,
+        repoLessSpacesOnly: repoLessSpacesOnly,
+      );
+  // After a space's repository selection is stored: repos the selection
+  // DROPS lose their worktree folder through the provisioner's ordinary
+  // destroy path (uncommitted work is rescued, never silently deleted), and
+  // added ones get their worktree (idempotent reuse). Without the second the
+  // folder never appears until a later dispatch. Unawaited like
+  // `SpaceCreated`: clone is slow; `provision` writes its own terminal
+  // status. Kicked before answering so `provisioning` is in flight when the
+  // dialog closes.
+  spaces.reposChanged ??=
+      ({
+        required workspaceId,
+        required spaceId,
+        required before,
+        required repoIds,
+      }) async {
+        await provisioner?.releaseSpaceReposOutside(
+          workspaceId: workspaceId,
+          spaceId: spaceId,
+          keepRepoIds: repoIds?.toSet(),
+        );
+        if (retrySpaceProvisioning != null &&
+            spaceReposChanged(before, repoIds)) {
+          unawaited(
+            retrySpaceProvisioning(
+              workspaceId: workspaceId,
+              spaceId: spaceId,
+            ).catchError((Object e, StackTrace st) {
+              CcHostLog.error(
+                'space provisioning: re-provision after repo edit failed '
+                'for $spaceId: $e',
+                e,
+                st,
+              );
+            }),
+          );
+        }
+      };
+
+  // A run's controls as one person, shared with the agent tools.
+  final runs =
+      runControl ??
+      RunControlService(
+        runLogs: agentRunLogRepository,
+        spaceData: prData,
+        dispatch: () => messagingDispatch,
+        conversations: conversationRepository,
+      );
+
+  /// An indexed point lookup, NOT a materialize-then-scan: it gates every
+  /// messaging op and every messaging/notes/reactions/autonomy watch attach.
+  Future<bool> spaceInWorkspace(String workspaceId, String spaceId) =>
+      spaces.spaceInWorkspace(workspaceId, spaceId);
 
   /// Whether [userId]'s view of this conversation's agent traces must be
   /// redacted: true when any repo linked to the conversation carries no
@@ -1574,25 +1648,44 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     );
   }
 
+  // Pipelines as one person, shared with the agent tools: every rule a
+  // pipeline, trigger or run write is subject to lives in these two.
+  final pipelineRoleOf = effectiveRoleOf(
+    members: membershipRepository,
+    roles: workspaceRoleRepository,
+  );
+  final pipelineAuthor =
+      pipelineAuthoring ??
+      PipelineAuthoringService(
+        pipelines: pipelineRepository,
+        triggers: pipelineTriggerRepository,
+        runs: pipelineRunRepository,
+        runLogs: agentRunLogRepository,
+        roleOf: pipelineRoleOf,
+        rejectBashNodes: rejectBashNodes,
+      );
+  final pipelineRuns =
+      pipelineRunControl ??
+      PipelineRunControlService(
+        runs: pipelineRunRepository,
+        runData: prData,
+        engine: () => pipelineEngine,
+        pipelines: pipelineRepository,
+        runLogs: agentRunLogRepository,
+        roleOf: pipelineRoleOf,
+      );
+
   // A run of [workspaceId] that [userId] may see (not about a pull request
   // they cannot see, [PrDataGate.requireRun]).
   Future<PipelineRun> loadOwnedPipelineRun(
     String workspaceId,
     String runId,
     String userId,
-  ) async {
-    final run = await pipelineRunRepository.getRun(runId);
-    if (run == null) {
-      throw const NotFoundException('Pipeline run not found');
-    }
-    if (run.workspaceId != workspaceId) {
-      throw const WorkspaceMismatchException(
-        'Pipeline run belongs to a different workspace',
-      );
-    }
-    await prData.requireRun(workspaceId, userId, run);
-    return run;
-  }
+  ) => pipelineRuns.readableRun(
+    workspaceId: workspaceId,
+    userId: userId,
+    runId: runId,
+  );
 
   // PR-lifecycle ownership chokepoint: the id-keyed mutations (`updateDraft` /
   // `publishToForge` / `delete`) take only a record id, which is NOT a boundary
@@ -1864,43 +1957,17 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     await visibility.requireForgeAccess(workspaceId, userId, repo);
   }
 
-  // The space gate: [ws]'s, a review space only for a caller who may see its
-  // pull request, and any space only for a caller who may read every
-  // repository it exposes ([PrDataGate.requireSpace]).
-  Future<void> assertSpaceOwned(String ws, String spaceId, String user) async {
-    if (!await spaceInWorkspace(ws, spaceId)) {
-      throw const WorkspaceMismatchException(
-        'Space belongs to a different workspace',
-      );
-    }
-    await prData.requireSpace(ws, user, spaceId);
-  }
+  // The space gate and the space's own permissions, as the service decides
+  // them ([SpaceControlService.requireSpace], `.requirePermission`).
+  Future<void> assertSpaceOwned(String ws, String spaceId, String user) =>
+      spaces.requireSpace(ws, spaceId, user);
 
-  // One of the space's own permissions: reading a space (`view`) is not
-  // posting to it (`post`), handing it to someone (`share`) or removing it
-  // (`delete`).
-  //
-  // Posting is also reading, so it passes the whole space gate first.
-  // Managing is not: a workspace admin may hand over or remove a private
-  // space they cannot read (the schema gives them `share` and `delete`, not
-  // `view`), and neither op returns the space's content.
   Future<void> assertSpacePermission(
     String ws,
     String spaceId,
     String user,
     String permission,
-  ) async {
-    if (permission == 'share' || permission == 'delete') {
-      if (!await spaceInWorkspace(ws, spaceId)) {
-        throw const WorkspaceMismatchException(
-          'Space belongs to a different workspace',
-        );
-      }
-    } else {
-      await assertSpaceOwned(ws, spaceId, user);
-    }
-    await spaceRepoAccess.requirePermission(ws, user, spaceId, permission);
-  }
+  ) => spaces.requirePermission(ws, spaceId, user, permission);
 
   // Who is on a team decides what its members reach (anything shared with
   // `team#member`), so changing a team is its manager's or an admin's.
@@ -1967,18 +2034,9 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     });
   }
 
-  // Putting an agent to work needs `run` on it: a private agent is its
-  // owner's (and the admins'), not something to seat by knowing its id.
-  Future<void> requireAgentRun(String ws, String agentId, String user) async {
-    if (!await rebacEngine.check(
-      ws,
-      RebacSubject.user(user),
-      RebacObject.agent(agentId),
-      'run',
-    )) {
-      throw const AuthException('You cannot run this agent.');
-    }
-  }
+  // Putting an agent to work needs `run` on it.
+  Future<void> requireAgentRun(String ws, String agentId, String user) =>
+      spaces.requireAgentRun(ws, agentId, user);
 
   // Steering a live run that acts for someone else needs the write grant.
   final steerGate = steeringWriteGate(
@@ -1994,29 +2052,13 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     ctx.userId,
   );
 
-  // A conversation's content is its space's: [workspaceId]'s, and the space
-  // gate (`assertSpaceOwned`) for [userId] over the space the conversation
-  // itself names, never one the caller names.
+  // A conversation's content is its space's
+  // ([SpaceControlService.requireConversation]).
   Future<void> assertConversationOwned(
     String workspaceId,
     String conversationId,
     String userId,
-  ) async {
-    final repo = conversationRepository;
-    if (repo == null) {
-      return;
-    }
-    final conv = await repo.getById(
-      workspaceId: workspaceId,
-      conversationId: conversationId,
-    );
-    if (conv == null || conv.workspaceId != workspaceId) {
-      throw const WorkspaceMismatchException(
-        'Conversation belongs to a different workspace',
-      );
-    }
-    await assertSpaceOwned(workspaceId, conv.spaceId, userId);
-  }
+  ) => spaces.requireConversation(workspaceId, conversationId, userId);
 
   // Approval ROUTING for the ephemeral agent-action lane.
   //
@@ -2044,7 +2086,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       policy: policy,
     );
     final roster = await members.getForWorkspace(workspaceId);
-    return const ApprovalRoutingService().targetsForTier(
+    final routed = const ApprovalRoutingService().targetsForTier(
       policy: policy,
       members: roster,
       tier: tier,
@@ -2052,6 +2094,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       // the `requestingUser` mode falls through to admins — never to nobody.
       requestingUserId: null,
     );
+    return confirmationAudience(p.request, routed: routed, roster: roster);
   }
 
   /// Whether [userId] is currently asked to answer [p].
@@ -5123,6 +5166,11 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       listBranches: worktreeBranches,
       checkout: worktreeCheckoutFn,
     ),
+    ...buildWorktreeGitOps(
+      requireSpace: requireSpaceArg,
+      ide: worktreeGit,
+      stack: spaceStack,
+    ),
     ...buildSpaceStackOps(stack: spaceStack, requireSpace: requireSpaceArg),
 
     // The standing approval posture that gates tools bridged from external
@@ -5452,9 +5500,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           handler: (ctx) async {
             final spaceId = ctx.args['conversation_id'] as String;
             await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
-            return {
-              'path': await fs.ensureSpaceDir(ctx.workspaceId!, spaceId),
-            };
+            return {'path': await fs.ensureSpaceDir(ctx.workspaceId!, spaceId)};
           },
         ),
         RepoOp(
@@ -5959,50 +6005,17 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         kind: RepoOpKind.mutate,
         requiredArgs: ['space_id', 'title'],
         handler: (ctx) async {
-          final spaceId = ctx.args['space_id'] as String;
-          await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
-          // Thread anchoring (validated here, one chokepoint): the anchor
-          // message must live in a conversation OF THIS space, and that
-          // conversation must itself be unanchored — threads never nest.
           final anchorMessageId = ctx.args['anchor_message_id'];
           // The mode the caller names. Without one a thread works under the
-          // conversation it hangs off (a thread in a review stays read-only)
-          // and any other conversation starts in chat.
+          // conversation it hangs off and any other conversation starts in chat.
           final modeArg = ctx.args['mode'];
-          var mode = modeArg is String ? _modeNamed(modeArg) : Mode.chat;
-          if (anchorMessageId is String) {
-            final anchor = await messagingRepository.getMessageById(
-              ctx.workspaceId!,
-              anchorMessageId,
-            );
-            if (anchor == null || anchor.spaceId != spaceId) {
-              throw const NotFoundException(
-                'Anchor message not found in this space.',
-              );
-            }
-            final parent = await conversationRepository.getById(
-              workspaceId: ctx.workspaceId!,
-              conversationId: anchor.conversationId,
-            );
-            if (parent == null) {
-              throw const NotFoundException(
-                'Anchor message not found in this space.',
-              );
-            }
-            if (parent.anchorMessageId != null) {
-              throw const ValidationException('Threads cannot nest.');
-            }
-            if (modeArg is! String) {
-              mode = parent.mode;
-            }
-          }
-          final conv = await conversationRepository.create(
+          final conv = await spaces.createConversation(
             workspaceId: ctx.workspaceId!,
-            spaceId: spaceId,
+            userId: ctx.userId,
+            spaceId: ctx.args['space_id'] as String,
             title: ctx.args['title'] as String,
-            mode: mode,
+            mode: modeArg is String ? _modeNamed(modeArg) : null,
             anchorMessageId: anchorMessageId is String ? anchorMessageId : null,
-            createdByPrincipalId: ctx.userId,
           );
           return {'conversation': conversationToWire(conv)};
         },
@@ -6012,16 +6025,10 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         kind: RepoOpKind.mutate,
         requiredArgs: ['conversation_id', 'mode'],
         handler: (ctx) async {
-          final conversationId = ctx.args['conversation_id'] as String;
-          // Scope-load the conversation (bound workspace, its space's gate).
-          await assertConversationOwned(
-            ctx.workspaceId!,
-            conversationId,
-            ctx.userId,
-          );
-          await conversationRepository.setMode(
+          await spaces.setConversationMode(
             workspaceId: ctx.workspaceId!,
-            conversationId: conversationId,
+            userId: ctx.userId,
+            conversationId: ctx.args['conversation_id'] as String,
             mode: _modeNamed(ctx.args['mode'] as String),
           );
           return {'ok': true};
@@ -6032,16 +6039,10 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         kind: RepoOpKind.mutate,
         requiredArgs: ['conversation_id', 'title'],
         handler: (ctx) async {
-          final conversationId = ctx.args['conversation_id'] as String;
-          // Scope-load the conversation (bound workspace, its space's gate).
-          await assertConversationOwned(
-            ctx.workspaceId!,
-            conversationId,
-            ctx.userId,
-          );
-          await conversationRepository.rename(
+          await spaces.renameConversation(
             workspaceId: ctx.workspaceId!,
-            conversationId: conversationId,
+            userId: ctx.userId,
+            conversationId: ctx.args['conversation_id'] as String,
             title: ctx.args['title'] as String,
           );
           return {'ok': true};
@@ -6052,19 +6053,11 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         kind: RepoOpKind.mutate,
         requiredArgs: ['conversation_id'],
         handler: (ctx) async {
-          final conversationId = ctx.args['conversation_id'] as String;
-          await assertConversationOwned(
-            ctx.workspaceId!,
-            conversationId,
-            ctx.userId,
-          );
-          final reopen = ctx.args['reopen'] == true;
-          await conversationRepository.setStatus(
+          await spaces.setConversationArchived(
             workspaceId: ctx.workspaceId!,
-            conversationId: conversationId,
-            status: reopen
-                ? ConversationStatus.active
-                : ConversationStatus.archived,
+            userId: ctx.userId,
+            conversationId: ctx.args['conversation_id'] as String,
+            archived: ctx.args['reopen'] != true,
           );
           return {'ok': true};
         },
@@ -6104,11 +6097,10 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         kind: RepoOpKind.read,
         requiredArgs: ['space_id'],
         handler: (ctx) async {
-          final spaceId = ctx.args['space_id'] as String;
-          await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
-          final list = await conversationRepository.listForSpace(
+          final list = await spaces.listConversations(
             workspaceId: ctx.workspaceId!,
-            spaceId: spaceId,
+            userId: ctx.userId,
+            spaceId: ctx.args['space_id'] as String,
           );
           return {'conversations': list.map(conversationToWire).toList()};
         },
@@ -6183,22 +6175,11 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       kind: RepoOpKind.mutate,
       requiredArgs: ['space_id', 'agent_id'],
       handler: (ctx) async {
-        final spaceId = ctx.args['space_id'] as String;
-        await assertSpacePermission(
-          ctx.workspaceId!,
-          spaceId,
-          ctx.userId,
-          'post',
-        );
-        await requireAgentRun(
-          ctx.workspaceId!,
-          ctx.args['agent_id'] as String,
-          ctx.userId,
-        );
-        await messagingRepository.addParticipant(
-          ctx.workspaceId!,
-          spaceId,
-          ctx.args['agent_id'] as String,
+        await spaces.addAgent(
+          workspaceId: ctx.workspaceId!,
+          userId: ctx.userId,
+          spaceId: ctx.args['space_id'] as String,
+          agentId: ctx.args['agent_id'] as String,
         );
         return {'ok': true};
       },
@@ -6420,60 +6401,21 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       kind: RepoOpKind.mutate,
       requiredArgs: ['name', 'agent_ids'],
       handler: (ctx) async {
-        final selectedRepoIds = (ctx.args['repo_ids'] as List?)?.cast<String>();
-        if (repoLessSpacesOnly &&
-            ((selectedRepoIds?.isNotEmpty ?? false) ||
-                (ctx.args['repo_branches'] as Map?)?.isNotEmpty == true)) {
-          throw const ValidationException(
-            'Repository worktrees require a real server.',
-          );
-        }
-        // Through [SpaceFactory] — the same chokepoint the in-process
-        // [MessagingService] uses — so the row and its `SpaceCreated` stay one
-        // operation. A space created without the event never provisions its
-        // checkout: the room sits behind the "preparing workspace" gate forever
-        // and the composer's sends stay parked.
-        for (final agentId in (ctx.args['agent_ids'] as List).cast<String>()) {
-          await requireAgentRun(ctx.workspaceId!, agentId, ctx.userId);
-        }
-        final isPrivate = ctx.args['is_private'] == true;
-        Future<Space> createSpace() =>
-            SpaceFactory(
-              repository: messagingRepository,
-              eventBus: eventBus,
-            ).create(
-              ctx.workspaceId!,
-              ctx.args['name'] as String,
-              (ctx.args['agent_ids'] as List).cast<String>(),
-              mode: Mode.fromDbValue(ctx.args['mode'] as String? ?? 'chat'),
-              pipelineRunId: ctx.args['pipeline_run_id'] as String?,
-              // The creating human joins as a first-class participant (their
-              // own read cursor); identity comes from the session, never args.
-              createdByUserId: ctx.userId,
-              // Optional per-space repo selection; absent → all workspace
-              // repos, an EMPTY list → the space checks out no repos at all.
-              repoIds: repoLessSpacesOnly ? const <String>[] : selectedRepoIds,
-              // The base branch each selected repo's worktree is cut from,
-              // keyed by repo id. Absent → the repo's own default branch.
-              repoBranches: (ctx.args['repo_branches'] as Map?)
-                  ?.cast<String, String>(),
-              isHidden: ctx.args['is_hidden'] == true,
-            );
-        // One unit with the row: a private space is never, not even for the
-        // length of a second write, listed to the whole workspace, and a
-        // failure leaves no public space behind.
-        final space = !isPrivate
-            ? await createSpace()
-            : await rebacRepository.transaction(ctx.workspaceId!, () async {
-                final created = await createSpace();
-                await rebacRepository.deleteTuple(
-                  ctx.workspaceId!,
-                  RebacObject.space(created.id),
-                  'editor',
-                  RebacSubject.workspaceMembers(ctx.workspaceId!),
-                );
-                return created;
-              });
+        final space = await spaces.createSpace(
+          workspaceId: ctx.workspaceId!,
+          userId: ctx.userId,
+          name: ctx.args['name'] as String,
+          agentIds: (ctx.args['agent_ids'] as List).cast<String>(),
+          mode: Mode.fromDbValue(ctx.args['mode'] as String? ?? 'chat'),
+          isPrivate: ctx.args['is_private'] == true,
+          // Optional per-space repo selection; absent → all workspace repos, an
+          // EMPTY list → the space checks out no repos at all.
+          repoIds: (ctx.args['repo_ids'] as List?)?.cast<String>(),
+          repoBranches: (ctx.args['repo_branches'] as Map?)
+              ?.cast<String, String>(),
+          isHidden: ctx.args['is_hidden'] == true,
+          pipelineRunId: ctx.args['pipeline_run_id'] as String?,
+        );
         return {'space': spaceToWire(space)};
       },
     ),
@@ -6482,22 +6424,10 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       kind: RepoOpKind.mutate,
       requiredArgs: ['space_id'],
       handler: (ctx) async {
-        final spaceId = ctx.args['space_id'] as String;
-        await assertSpacePermission(
-          ctx.workspaceId!,
-          spaceId,
-          ctx.userId,
-          'delete',
-        );
-        await messagingRepository.deleteSpace(ctx.workspaceId!, spaceId);
-        // Mirror MessagingService.deleteSpace: let listeners (e.g. worktree
-        // GC) tear down per-conversation resources.
-        eventBus?.publish(
-          SpaceDeleted(
-            spaceId: spaceId,
-            workspaceId: ctx.workspaceId!,
-            occurredAt: DateTime.now(),
-          ),
+        await spaces.deleteSpace(
+          workspaceId: ctx.workspaceId!,
+          userId: ctx.userId,
+          spaceId: ctx.args['space_id'] as String,
         );
         return {'ok': true};
       },
@@ -6507,24 +6437,11 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       kind: RepoOpKind.mutate,
       requiredArgs: ['space_id'],
       handler: (ctx) async {
-        final spaceId = ctx.args['space_id'] as String;
-        await assertSpacePermission(
-          ctx.workspaceId!,
-          spaceId,
-          ctx.userId,
-          'post',
-        );
-        await messagingRepository.archiveSpace(ctx.workspaceId!, spaceId);
-        // Deliberately no SpaceDeleted: archiving is a reversible hide, so
-        // nothing (worktree GC, retention sweeps) may tear the space's
-        // resources down — restore expects them intact. SpaceArchived only
-        // lets a running environment stop; it destroys nothing.
-        eventBus?.publish(
-          SpaceArchived(
-            spaceId: spaceId,
-            workspaceId: ctx.workspaceId!,
-            occurredAt: DateTime.now(),
-          ),
+        await spaces.setSpaceArchived(
+          workspaceId: ctx.workspaceId!,
+          userId: ctx.userId,
+          spaceId: ctx.args['space_id'] as String,
+          archived: true,
         );
         return {'ok': true};
       },
@@ -6534,14 +6451,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       kind: RepoOpKind.mutate,
       requiredArgs: ['space_id'],
       handler: (ctx) async {
-        final spaceId = ctx.args['space_id'] as String;
-        await assertSpacePermission(
-          ctx.workspaceId!,
-          spaceId,
-          ctx.userId,
-          'post',
+        await spaces.setSpaceArchived(
+          workspaceId: ctx.workspaceId!,
+          userId: ctx.userId,
+          spaceId: ctx.args['space_id'] as String,
+          archived: false,
         );
-        await messagingRepository.unarchiveSpace(ctx.workspaceId!, spaceId);
         return {'ok': true};
       },
     ),
@@ -6550,17 +6465,11 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       kind: RepoOpKind.mutate,
       requiredArgs: ['space_id', 'name'],
       handler: (ctx) async {
-        final spaceId = ctx.args['space_id'] as String;
-        await assertSpacePermission(
-          ctx.workspaceId!,
-          spaceId,
-          ctx.userId,
-          'post',
-        );
-        await messagingRepository.updateSpaceName(
-          ctx.workspaceId!,
-          spaceId,
-          ctx.args['name'] as String,
+        await spaces.renameSpace(
+          workspaceId: ctx.workspaceId!,
+          userId: ctx.userId,
+          spaceId: ctx.args['space_id'] as String,
+          name: ctx.args['name'] as String,
         );
         return {'ok': true};
       },
@@ -6586,47 +6495,16 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       kind: RepoOpKind.mutate,
       requiredArgs: ['space_id'],
       handler: (ctx) async {
-        final workspaceId = ctx.workspaceId!;
-        final spaceId = ctx.args['space_id'] as String;
-        await assertSpaceOwned(workspaceId, spaceId, ctx.userId);
-        // Same contract as createSpace: absent/null → all workspace repos,
-        // an EMPTY list → explicitly none. Repos the selection DROPS lose
-        // their worktree folder through the provisioner's ordinary destroy
-        // path (uncommitted work is rescued, never silently deleted).
-        final repoIds = (ctx.args['repo_ids'] as List?)?.cast<String>();
-        // What the space checked out BEFORE the edit, so an unchanged save
-        // (the dialog's Save with nothing touched) costs nothing.
-        final before = await messagingRepository.spaceRepoSelection(
-          workspaceId,
-          spaceId,
+        // Same contract as createSpace: absent/null → all workspace repos, an
+        // EMPTY list → explicitly none. What follows the stored selection
+        // (releasing dropped worktrees, provisioning added ones) is the
+        // service's `reposChanged`, wired below.
+        await spaces.setSpaceRepos(
+          workspaceId: ctx.workspaceId!,
+          userId: ctx.userId,
+          spaceId: ctx.args['space_id'] as String,
+          repoIds: (ctx.args['repo_ids'] as List?)?.cast<String>(),
         );
-        await messagingRepository.setSpaceRepos(workspaceId, spaceId, repoIds);
-        await provisioner?.releaseSpaceReposOutside(
-          workspaceId: workspaceId,
-          spaceId: spaceId,
-          keepRepoIds: repoIds?.toSet(),
-        );
-        // Materialize worktrees for repos added to a space (idempotent reuse).
-        // Without this the folder never appears until a later dispatch.
-        // Unawaited like `SpaceCreated`: clone is slow; `provision` writes its
-        // own terminal status. Kicked before answering so `provisioning` is
-        // in flight when the dialog closes.
-        if (retrySpaceProvisioning != null &&
-            spaceReposChanged(before, repoIds)) {
-          unawaited(
-            retrySpaceProvisioning(
-              workspaceId: workspaceId,
-              spaceId: spaceId,
-            ).catchError((Object e, StackTrace st) {
-              CcHostLog.error(
-                'space provisioning: re-provision after repo edit failed '
-                'for $spaceId: $e',
-                e,
-                st,
-              );
-            }),
-          );
-        }
         return {'ok': true};
       },
     ),
@@ -6651,36 +6529,11 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       kind: RepoOpKind.mutate,
       requiredArgs: ['space_id', 'agent_id'],
       handler: (ctx) async {
-        final spaceId = ctx.args['space_id'] as String;
-        await assertSpacePermission(
-          ctx.workspaceId!,
-          spaceId,
-          ctx.userId,
-          'post',
-        );
-        final principalId = ctx.args['agent_id'] as String;
-        // An agent's seat goes with `post`. A person's seat is their access:
-        // taking someone else's away is sharing in reverse.
-        if (principalId != ctx.userId) {
-          final seats = await rebacRepository.tuplesForObject(
-            ctx.workspaceId!,
-            RebacObject.space(spaceId),
-          );
-          if (seats.any(
-            (t) => t.subject.type == 'user' && t.subject.id == principalId,
-          )) {
-            await spaceRepoAccess.requirePermission(
-              ctx.workspaceId!,
-              ctx.userId,
-              spaceId,
-              'share',
-            );
-          }
-        }
-        await messagingRepository.removeParticipant(
-          ctx.workspaceId!,
-          spaceId,
-          principalId,
+        await spaces.removeParticipant(
+          workspaceId: ctx.workspaceId!,
+          userId: ctx.userId,
+          spaceId: ctx.args['space_id'] as String,
+          principalId: ctx.args['agent_id'] as String,
         );
         return {'ok': true};
       },
@@ -7022,22 +6875,13 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         kind: RepoOpKind.mutate,
         requiredArgs: ['run_id'],
         handler: (ctx) async {
-          final runId = ctx.args['run_id'] as String;
-          // Ownership: the run log carries the workspace; reject a run that is
-          // not the caller's (workspace isolation invariant — an id alone never
-          // proves ownership). Deny loudly on mismatch.
-          final log = await agentRunLogRepository.getById(
-            ctx.workspaceId!,
-            runId,
+          // Ownership and the space's read gate are the service's
+          // ([RunControlService.readableRun]).
+          await runs.stop(
+            workspaceId: ctx.workspaceId!,
+            userId: ctx.userId,
+            runId: ctx.args['run_id'] as String,
           );
-          if (log == null || log.workspaceId != ctx.workspaceId) {
-            throw const WorkspaceMismatchException(
-              'Run belongs to a different workspace.',
-            );
-          }
-          // A run's controls act in its space: the space's read gate applies.
-          await prData.requireRunLog(ctx.workspaceId!, ctx.userId, log);
-          await dispatch.stopRun(ctx.workspaceId!, runId);
           return {'ok': true};
         },
       ),
@@ -7052,19 +6896,11 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         kind: RepoOpKind.mutate,
         requiredArgs: ['run_id'],
         handler: (ctx) async {
-          final runId = ctx.args['run_id'] as String;
-          final log = await agentRunLogRepository.getById(
-            ctx.workspaceId!,
-            runId,
+          final paused = await runs.pause(
+            workspaceId: ctx.workspaceId!,
+            userId: ctx.userId,
+            runId: ctx.args['run_id'] as String,
           );
-          if (log == null || log.workspaceId != ctx.workspaceId) {
-            throw const WorkspaceMismatchException(
-              'Run belongs to a different workspace.',
-            );
-          }
-          // A run's controls act in its space: the space's read gate applies.
-          await prData.requireRunLog(ctx.workspaceId!, ctx.userId, log);
-          final paused = await dispatch.pauseRun(runId);
           return {'paused': paused};
         },
       ),
@@ -7073,19 +6909,11 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         kind: RepoOpKind.mutate,
         requiredArgs: ['run_id'],
         handler: (ctx) async {
-          final runId = ctx.args['run_id'] as String;
-          final log = await agentRunLogRepository.getById(
-            ctx.workspaceId!,
-            runId,
+          final resumed = await runs.resume(
+            workspaceId: ctx.workspaceId!,
+            userId: ctx.userId,
+            runId: ctx.args['run_id'] as String,
           );
-          if (log == null || log.workspaceId != ctx.workspaceId) {
-            throw const WorkspaceMismatchException(
-              'Run belongs to a different workspace.',
-            );
-          }
-          // A run's controls act in its space: the space's read gate applies.
-          await prData.requireRunLog(ctx.workspaceId!, ctx.userId, log);
-          final resumed = await dispatch.resumeRun(runId);
           return {'resumed': resumed};
         },
       ),
@@ -7502,6 +7330,13 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           final rule = ActionPolicyRuleDto.fromJson(
             w,
           ).toEntity(workspaceId: ctx.workspaceId, now: DateTime.now());
+          if (allowsWhatAPersonAnswers(rule)) {
+            throw ValidationException(
+              '${rule.actionClass!.wire} always asks a person; it can be '
+              'set to ask or deny, never to allow.',
+              code: kPersonAnswersEveryTimeKind,
+            );
+          }
           await actionPolicyRepository.upsertRule(rule);
           return {'ok': true};
         },
@@ -7548,6 +7383,11 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             createdBy: ctx.userId,
           );
           for (final rule in rules) {
+            // A posture never carries an allow for what a person answers
+            // every time; the resolver would read it as an ask anyway.
+            if (allowsWhatAPersonAnswers(rule)) {
+              continue;
+            }
             await actionPolicyRepository.upsertRule(rule);
           }
           return {'ok': true, 'applied': rules.length};
@@ -7584,6 +7424,11 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             createdBy: ctx.userId,
           );
           for (final rule in rules) {
+            // A posture never carries an allow for what a person answers
+            // every time; the resolver would read it as an ask anyway.
+            if (allowsWhatAPersonAnswers(rule)) {
+              continue;
+            }
             await actionPolicyRepository.upsertRule(rule);
           }
           return {'ok': true, 'imported': rules.length};
@@ -8401,12 +8246,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           final slug = validatedSlug(ctx.args['skill_slug'] as String);
           // Routed through the analysis service so the scan (and its
           // quarantine detach) is ALSO recorded as a skill_analysis pipeline
-          // run — skipped silently when the template is disabled.
+          // run — skipped silently when the pipeline is disabled.
           final recorded = await skillAnalysis.runRecorded(
             workspaceId: ctx.workspaceId!,
             slugs: [slug],
             triggerEventType:
-                SkillAnalysisTemplate.manualProjectionTriggerEventType,
+                SkillAnalysisPipeline.manualProjectionTriggerEventType,
             triggerPayload: {'slug': slug},
             runLlmReview: ctx.args['llm_review'] != false,
           );
@@ -8441,7 +8286,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             workspaceId: ctx.workspaceId!,
             slugs: slugs,
             triggerEventType:
-                SkillAnalysisTemplate.manualProjectionTriggerEventType,
+                SkillAnalysisPipeline.manualProjectionTriggerEventType,
             runLlmReview: ctx.args['llm_review'] == true,
           );
           return {
@@ -10858,10 +10703,10 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     RepoOp(
       name: 'pipeline_run.activeForDedupKey',
       kind: RepoOpKind.read,
-      requiredArgs: ['template_id', 'dedup_key'],
+      requiredArgs: ['pipeline_id', 'dedup_key'],
       handler: (ctx) async {
         final run = await pipelineRunRepository.activeForDedupKey(
-          templateId: ctx.args['template_id'] as String,
+          pipelineId: ctx.args['pipeline_id'] as String,
           workspaceId: ctx.workspaceId!,
           dedupKey: ctx.args['dedup_key'] as String,
         );
@@ -10876,20 +10721,13 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       kind: RepoOpKind.mutate,
       requiredArgs: ['run_id'],
       handler: (ctx) async {
-        // Removing a FINISHED run from history. A live run belongs to the
-        // engine: deleting its row would strand whatever it is executing, so
-        // it has to be cancelled first.
-        final run = await loadOwnedPipelineRun(
-          ctx.workspaceId!,
-          ctx.args['run_id'] as String,
-          ctx.userId,
+        // Removing a FINISHED run from history; a live one is refused.
+        await pipelineRuns.deleteRun(
+          workspaceId: ctx.workspaceId!,
+          userId: ctx.userId,
+          runId: ctx.args['run_id'] as String,
+          gated: GatedRole(ctx.role),
         );
-        if (!run.isTerminal) {
-          throw const ValidationException(
-            'Cancel the pipeline run before deleting it',
-          );
-        }
-        await pipelineRunRepository.deleteRun(ctx.workspaceId!, run.id);
         return {'ok': true};
       },
     ),
@@ -10945,14 +10783,17 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         kind: RepoOpKind.mutate,
         // Starts a run whose graph may contain `bash.script` (Process.start).
         actionClasses: const {ActionClass.processSpawn},
-        requiredArgs: ['template_id'],
+        requiredArgs: ['pipeline_id'],
         handler: (ctx) async {
           // Starts a run for the bound workspace — the workspace is server-bound,
           // never sourced from a client arg.
           final triggerPayload = ctx.args['trigger_payload'];
-          final run = await pipeline.start(
-            ctx.args['template_id'] as String,
+          // The caller, from the session, is the run's requester: agents the
+          // run dispatches are bounded by their access.
+          final run = await pipelineRuns.start(
             workspaceId: ctx.workspaceId!,
+            userId: ctx.userId,
+            pipelineId: ctx.args['pipeline_id'] as String,
             triggerEventType: ctx.args['trigger_event_type'] as String?,
             triggerPayload: triggerPayload is Map
                 ? triggerPayload.cast<String, dynamic>()
@@ -10961,9 +10802,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             parentPipelineRunId: ctx.args['parent_pipeline_run_id'] as String?,
             parentStepId: ctx.args['parent_step_id'] as String?,
             dryRun: ctx.args['dry_run'] as bool? ?? false,
-            // The caller, from the session: agents the run dispatches are
-            // bounded by their access.
-            requestedByUserId: ctx.userId,
+            gated: GatedRole(ctx.role),
           );
           return {'run': run == null ? null : pipelineRunToWire(run)};
         },
@@ -10975,10 +10814,14 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         actionClasses: const {ActionClass.processSpawn},
         requiredArgs: ['pipeline_run_id'],
         handler: (ctx) async {
-          final runId = ctx.args['pipeline_run_id'] as String;
-          // ID-only lookup is not a boundary — assert the run is ours first.
-          await loadOwnedPipelineRun(ctx.workspaceId!, runId, ctx.userId);
-          await pipeline.cancel(ctx.workspaceId!, runId);
+          // ID-only lookup is not a boundary: the service asserts the run is
+          // ours first.
+          await pipelineRuns.cancel(
+            workspaceId: ctx.workspaceId!,
+            userId: ctx.userId,
+            runId: ctx.args['pipeline_run_id'] as String,
+            gated: GatedRole(ctx.role),
+          );
           return {'ok': true};
         },
       ),
@@ -10989,9 +10832,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         actionClasses: const {ActionClass.processSpawn},
         requiredArgs: ['pipeline_run_id'],
         handler: (ctx) async {
-          final runId = ctx.args['pipeline_run_id'] as String;
-          await loadOwnedPipelineRun(ctx.workspaceId!, runId, ctx.userId);
-          await pipeline.retry(ctx.workspaceId!, runId);
+          await pipelineRuns.retry(
+            workspaceId: ctx.workspaceId!,
+            userId: ctx.userId,
+            runId: ctx.args['pipeline_run_id'] as String,
+            gated: GatedRole(ctx.role),
+          );
           return {'ok': true};
         },
       ),
@@ -11601,83 +11447,67 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         },
       ),
     RepoOp(
-      name: 'pipeline_template.forWorkspace',
+      name: 'pipeline.forWorkspace',
       kind: RepoOpKind.read,
       handler: (ctx) async {
-        final templates = await pipelineTemplateRepository.forWorkspace(
+        final pipelines = await pipelineRepository.forWorkspace(
           ctx.workspaceId!,
         );
-        return {'templates': templates.map(pipelineTemplateToWire).toList()};
+        return {'pipelines': pipelines.map(pipelineToWire).toList()};
       },
     ),
     RepoOp(
-      name: 'pipeline_template.getById',
+      name: 'pipeline.getById',
       kind: RepoOpKind.read,
-      requiredArgs: ['template_id'],
+      requiredArgs: ['pipeline_id'],
       handler: (ctx) async {
-        // The repository scopes by (workspaceId, templateId), so a foreign
-        // template is simply not found — the workspace binding is the boundary.
-        final template = await pipelineTemplateRepository.getById(
+        // The repository scopes by (workspaceId, pipelineId), so a foreign
+        // pipeline is simply not found — the workspace binding is the boundary.
+        final pipeline = await pipelineRepository.getById(
           ctx.workspaceId!,
-          ctx.args['template_id'] as String,
+          ctx.args['pipeline_id'] as String,
         );
-        if (template == null) {
-          throw const NotFoundException('Pipeline template not found');
+        if (pipeline == null) {
+          throw const NotFoundException('Pipeline not found');
         }
-        return {'template': pipelineTemplateToWire(template)};
+        return {'pipeline': pipelineToWire(pipeline)};
       },
     ),
     RepoOp(
-      name: 'pipeline_template.upsert',
+      name: 'pipeline.upsert',
       kind: RepoOpKind.mutate,
       // Authoring a `bash.script` node schedules a process spawn by proxy —
       // the same claim `environments.setDefinition` makes about a task.
       // A demo still exposes the op ([rejectBashNodes] refuses the body);
       // start, triggers firing, and the engine stay unwired there.
       actionClasses: const {ActionClass.processSpawn},
-      requiredArgs: ['template'],
+      requiredArgs: ['pipeline'],
       handler: (ctx) async {
-        final definition = pipelineTemplateFromWire(
-          (ctx.args['template'] as Map).cast<String, dynamic>(),
-        );
-        // The template's own workspace must match the bound session — a client
-        // can't write a template into a foreign workspace (isolation invariant).
-        if (definition.workspaceId != ctx.workspaceId) {
-          throw const WorkspaceMismatchException(
-            'Pipeline template belongs to a different workspace',
-          );
-        }
-        if (rejectBashNodes && hasShellStep(definition)) {
-          throw const ValidationException(
-            'Bash steps are not available in the demo',
-          );
-        }
-        // `isBuiltIn` is the server's to decide, shell steps and steps behind
-        // an armed trigger are admin decisions, and the editor joins who
-        // armed those triggers — see the helper.
-        await savePipelineTemplate(
-          ctx,
-          templates: pipelineTemplateRepository,
-          triggers: pipelineTriggerRepository,
-          incoming: definition,
+        // The workspace binding, the demo's shell refusal, `isBuiltIn`,
+        // admin-only steps and who armed the triggers: see the service.
+        await pipelineAuthor.savePipeline(
+          workspaceId: ctx.workspaceId!,
+          userId: ctx.userId,
+          definition: pipelineFromWire(
+            (ctx.args['pipeline'] as Map).cast<String, dynamic>(),
+          ),
+          gated: GatedRole(ctx.role),
         );
         return {'ok': true};
       },
     ),
     RepoOp(
-      name: 'pipeline_template.deleteById',
+      name: 'pipeline.deleteById',
       kind: RepoOpKind.mutate,
-      requiredArgs: ['template_id'],
+      requiredArgs: ['pipeline_id'],
       handler: (ctx) async {
-        // Both deletes scope by (workspaceId, templateId), so a foreign
-        // row's id deletes nothing (returns 0): the workspace binding is the
-        // boundary. The template's triggers go first, with their webhook
-        // routes and secrets.
-        final deleted = await deletePipelineTemplate(
-          templates: pipelineTemplateRepository,
-          triggers: pipelineTriggerRepository,
+        // A foreign row's id deletes nothing (0); the triggers go first, and
+        // a pipeline with a run queued or in progress is refused.
+        final deleted = await pipelineAuthor.deletePipeline(
           workspaceId: ctx.workspaceId!,
-          templateId: ctx.args['template_id'] as String,
+          userId: ctx.userId,
+          pipelineId: ctx.args['pipeline_id'] as String,
+          gated: GatedRole(ctx.role),
         );
         return {'deleted': deleted};
       },
@@ -11690,24 +11520,18 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       actionClasses: const {ActionClass.processSpawn},
       requiredArgs: ['trigger'],
       handler: (ctx) async {
-        final trigger = pipelineTriggerEntityFromWire(
-          (ctx.args['trigger'] as Map).cast<String, dynamic>(),
+        // The workspace binding, the pipeline, the schedule, the token
+        // minted here (never the client's) and arming authority: see the
+        // service. The person's own client gets the row with its token.
+        final prepared = await pipelineAuthor.writeTrigger(
+          workspaceId: ctx.workspaceId!,
+          userId: ctx.userId,
+          trigger: pipelineTriggerEntityFromWire(
+            (ctx.args['trigger'] as Map).cast<String, dynamic>(),
+          ),
+          isNew: true,
+          gated: GatedRole(ctx.role),
         );
-        // The trigger's own workspace must match the bound session — a client
-        // can't write a trigger into a foreign workspace (isolation invariant).
-        if (trigger.workspaceId != ctx.workspaceId) {
-          throw const WorkspaceMismatchException(
-            'Pipeline trigger belongs to a different workspace',
-          );
-        }
-        // Template exists, schedule parses, token minted here (never the
-        // client's), arming authority — see the helper.
-        final prepared = await preparePipelineTriggerWrite(
-          ctx,
-          templates: pipelineTemplateRepository,
-          incoming: trigger,
-        );
-        await pipelineTriggerRepository.insert(prepared);
         return {'ok': true, 'trigger': pipelineTriggerEntityToWire(prepared)};
       },
     ),
@@ -11718,28 +11542,15 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       actionClasses: const {ActionClass.processSpawn},
       requiredArgs: ['trigger'],
       handler: (ctx) async {
-        final trigger = pipelineTriggerEntityFromWire(
-          (ctx.args['trigger'] as Map).cast<String, dynamic>(),
+        final prepared = await pipelineAuthor.writeTrigger(
+          workspaceId: ctx.workspaceId!,
+          userId: ctx.userId,
+          trigger: pipelineTriggerEntityFromWire(
+            (ctx.args['trigger'] as Map).cast<String, dynamic>(),
+          ),
+          isNew: false,
+          gated: GatedRole(ctx.role),
         );
-        if (trigger.workspaceId != ctx.workspaceId) {
-          throw const WorkspaceMismatchException(
-            'Pipeline trigger belongs to a different workspace',
-          );
-        }
-        final previous = await pipelineTriggerRepository.getById(
-          ctx.workspaceId!,
-          trigger.id,
-        );
-        if (previous == null) {
-          throw const NotFoundException('Pipeline trigger not found');
-        }
-        final prepared = await preparePipelineTriggerWrite(
-          ctx,
-          templates: pipelineTemplateRepository,
-          incoming: trigger,
-          previous: previous,
-        );
-        await pipelineTriggerRepository.update(prepared);
         return {'ok': true, 'trigger': pipelineTriggerEntityToWire(prepared)};
       },
     ),
@@ -11748,23 +11559,13 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       kind: RepoOpKind.mutate,
       requiredArgs: ['id'],
       handler: (ctx) async {
-        // ID-only lookup is not a scoping boundary; load + validate ownership
-        // before deleting so a foreign trigger can't be removed.
-        final existing = await pipelineTriggerRepository.getById(
-          ctx.workspaceId!,
-          ctx.args['id'] as String,
-        );
-        if (existing == null) {
-          throw const NotFoundException('Pipeline trigger not found');
-        }
-        if (existing.workspaceId != ctx.workspaceId) {
-          throw const WorkspaceMismatchException(
-            'Pipeline trigger belongs to a different workspace',
-          );
-        }
-        await pipelineTriggerRepository.deleteById(
-          ctx.workspaceId!,
-          existing.id,
+        // ID-only lookup is not a scoping boundary: the service loads and
+        // validates ownership before deleting.
+        await pipelineAuthor.deleteTrigger(
+          workspaceId: ctx.workspaceId!,
+          userId: ctx.userId,
+          triggerId: ctx.args['id'] as String,
+          gated: GatedRole(ctx.role),
         );
         return {'ok': true};
       },
@@ -12094,6 +11895,21 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
               throw const AuthException(
                 'This approval is currently routed to someone else; it '
                 'escalates if it goes unanswered.',
+              );
+            }
+            // An agent changing Control Center acts with one person's
+            // authority: theirs, or an admin's, is the only answer. Checked
+            // here as well as in the routing, which reads "nobody routed" as
+            // "any member".
+            if (!mayAnswerConfirmation(
+              pending.request,
+              userId: ctx.userId,
+              role: role,
+            )) {
+              throw const AuthException(
+                'Only the person this agent is working for, or a workspace '
+                'admin, can answer this approval.',
+                code: kApprovalAuthorityRequiredKind,
               );
             }
           }
@@ -13839,12 +13655,10 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       },
     ),
     WatchQuery(
-      name: 'pipeline_template.watchForWorkspace',
-      handler: (ctx) => pipelineTemplateRepository
+      name: 'pipeline.watchForWorkspace',
+      handler: (ctx) => pipelineRepository
           .watchForWorkspace(ctx.workspaceId!)
-          .map(
-            (list) => {'templates': list.map(pipelineTemplateToWire).toList()},
-          ),
+          .map((list) => {'pipelines': list.map(pipelineToWire).toList()}),
     ),
     WatchQuery(
       name: 'pipeline_trigger.watchForWorkspace',

@@ -3,9 +3,11 @@ import 'package:cc_domain/features/rigs/domain/entities/rig.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_action.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_action_result.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_browser_state.dart';
+import 'package:cc_domain/features/rigs/domain/value_objects/rig_budget.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_capabilities.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_clipboard.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_display.dart';
+import 'package:cc_domain/features/rigs/domain/value_objects/rig_exec.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_file_transfer.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_spec.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_status.dart';
@@ -83,10 +85,16 @@ abstract interface class RigPort {
   /// [RigProvisioning](../value_objects/rig_status.dart), not ready. Callers
   /// await readiness through [watch] rather than blocking, so a slow boot
   /// shows progress instead of a frozen panel.
+  ///
+  /// [budget] says what happens when the host's rig memory budget has no
+  /// room: a person's open closes idle machines ([RigBudgetPolicy.evictIdle]),
+  /// an agent tool's open closes nothing and throws [RigBudgetFullException]
+  /// ([RigBudgetPolicy.refuse]).
   Future<Rig> open({
     required String workspaceId,
     required RigSpec spec,
     required Principal openedBy,
+    required RigBudgetPolicy budget,
   });
 
   /// Every rig in [workspaceId], live and recently closed.
@@ -233,6 +241,42 @@ abstract interface class RigPort {
     required String workspaceId,
     required String rigId,
     required Principal actor,
+  });
+
+  /// Parks a running machine: its CPU stops, its memory stays committed (a
+  /// parked machine still counts against the host's budget), and [resume]
+  /// brings it back as it was.
+  ///
+  /// Refused, with the reason, for a rig that is not running, has no machine
+  /// of its own (an app window, a host device), is under a person's control,
+  /// or is in use (a terminal, a kernel, a viewer). Returns the updated rig.
+  Future<RigParkOutcome> park({
+    required String workspaceId,
+    required String rigId,
+    required Principal actor,
+  });
+
+  /// Wakes a machine [park] parked, or one the reaper parked for idleness.
+  /// A machine stopped on purpose (an environment) is not woken here.
+  Future<RigParkOutcome> resume({
+    required String workspaceId,
+    required String rigId,
+    required Principal actor,
+  });
+
+  /// Runs [argv] inside the rig's guest as [actor] and returns its exit code
+  /// and output, each bounded by the `kRigExec*` limits.
+  ///
+  /// Only an agent's own Linux machine runs it: a terminal or desktop rig an
+  /// agent opened, whose forge credentials are read-only. A person's
+  /// terminal, a browser, a device and an app window are refused, and so is
+  /// any rig while a person holds control.
+  Future<RigExecResult> exec({
+    required String workspaceId,
+    required String rigId,
+    required List<String> argv,
+    required Principal actor,
+    Duration timeout = kRigExecDefaultTimeout,
   });
 
   /// Destroys the rig and discards its overlay. Idempotent.

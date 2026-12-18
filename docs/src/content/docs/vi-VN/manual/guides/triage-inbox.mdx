@@ -2,65 +2,22 @@
 title: Phân loại hộp thư
 description: Làm việc với hộp thư hợp nhất — xử lý những gì chặn bạn, đánh giá những gì đang chờ bạn và theo dõi các PR của chính bạn.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/phan-loai-hop-thu
-sourceHash: 78a60272d46bc865d25bd7bc98796a89978e3e7c
+sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
 ---
 
-Hướng dẫn này chỉ cho bạn cách làm việc với hộp thư: bề mặt duy nhất tập hợp
-mọi thứ chặn bạn hoặc chủ động yêu cầu bạn — những phê duyệt agent đang chờ,
-những lần đồng bộ phiếu thất bại và mọi pull request liên quan đến bạn với tư
-cách người đánh giá hoặc tác giả.
+Hộp thư gom mọi thứ đang chặn bạn hoặc chủ động yêu cầu bạn: các phê duyệt agent đang chờ, các lần đồng bộ phiếu thất bại, mục tiêu và đề xuất đang chờ quyết định, và mọi pull request có bạn tham gia với vai trò người đánh giá hoặc tác giả.
 
 ## Mở hộp thư
 
 1. Nhấp **Hộp thư** trên thanh bên. Huy hiệu của nó đếm số phê duyệt agent đang
    chờ, số lần đồng bộ thất bại và số PR đang mở chờ bạn đánh giá.
 2. Hoặc nhấn <kbd>⌘K</kbd> và chạy lệnh điều hướng **Hộp thư**.
-3. Hoặc liên kết sâu thẳng tới `/workspaces/<workspace-id>/inbox`.
 
-Mục trên thanh bên luôn hiển thị số đếm trực tiếp, nên bạn thấy được công việc
-phân loại đang dồn lại mà không cần mở trang.
+## Đọc hộp thư
 
-## Đọc mức độ nghiêm trọng trong nháy mắt
+Dải **Cần bạn xử lý** được ghim phía trên các pull request, khẩn cấp nhất lên đầu, rồi đến những mục chờ lâu nhất. Bên dưới, các PR được nhóm theo việc tiếp theo sẽ xảy ra: **Cần bạn đánh giá**, **Được trả lại cho bạn**, **Đã duyệt**, **Bản nháp**, **Đang chờ người đánh giá**, **Đang gộp và vừa gộp**, **Đang chờ tác giả**. Các mục phía trên là những gì cần _bạn_; các mục còn lại cho biết PR của _bạn_ đang ở đâu. **Cần bạn đánh giá** bao gồm các PR vẫn yêu cầu một nhóm mà bạn thuộc về.
 
-Quét từ trên xuống; hộp thư đã được sắp theo mức độ khẩn cấp:
-
-1. Dải **Cần bạn xử lý** được ghim nằm phía trên các mục PR. Mỗi thẻ mang một
-   chip mức độ nghiêm trọng. Những nguồn đã đăng ký (một agent mắc kẹt ở lời
-   nhắc xác nhận, một lần đồng bộ phiếu có bản sao nhà cung cấp đã cũ) phát ra
-   **Bị chặn**.
-2. Trong dải, mức độ nghiêm trọng khẩn cấp nhất đứng trước; khi ngang nhau thì
-   mục chờ lâu nhất được ưu tiên.
-3. Bên dưới dải, các PR được nhóm vào những mục cố định theo vòng đời đánh giá —
-   **Cần bạn đánh giá**, **Được trả lại cho bạn**, **Đã duyệt**, **Bản nháp**,
-   **Đang chờ người đánh giá**, **Đang gộp và vừa gộp**, **Đang chờ tác giả**.
-   Những mục trên cùng là thứ cần _bạn_; phần còn lại là tình trạng các PR của
-   _chính bạn_. **Cần bạn đánh giá** bao gồm cả những PR vẫn đang yêu cầu một
-   nhóm mà bạn thuộc về, trên những máy chủ mã có hỗ trợ điều đó (GitHub bỏ yêu
-   cầu nhóm ngay khi bất kỳ đồng đội nào đánh giá).
-
-Một mục chỉ vào hộp thư khi nó chặn điều gì đó hoặc chủ động yêu cầu bạn. Một
-dải trống cùng một danh sách mục trống chỉ hiển thị **Bạn đã xem hết** khi sự
-trống rỗng đó đáng tin.
-
-## Một hộp thư cho mọi máy chủ mã
-
-Nếu không gian làm việc có kho mã trên nhiều hơn một máy chủ mã, hộp thư hợp
-nhất chúng thành một dòng duy nhất — một pull request GitHub và một pull request
-Bitbucket nằm trong cùng một mục, sắp theo thời gian thay vì nhóm theo nhà cung
-cấp. Phần meta `repo #number` của hàng là thứ phân biệt chúng.
-
-"Của bạn" được phân giải **theo từng máy chủ mã**, vì bạn là một tài khoản khác
-nhau trên mỗi cái. Một pull request chỉ được tính là của bạn, hoặc là đang yêu
-cầu bạn đánh giá, khi nó khớp với danh tính của bạn trên máy chủ mã mà kho mã đó
-thực sự nằm trên.
-
-Một máy chủ mã bị sập hoặc chưa kết nối thì không đóng góp gì và để phần còn lại
-của hộp thư nguyên vẹn — một kết nối hỏng không bao giờ làm trống toàn bộ danh
-sách. Trạng thái trống nêu một lời cảnh báo thay vì **Bạn đã xem hết** khi mọi
-lần đăng nhập máy chủ mã vẫn chưa được phân giải (**Không xác nhận được tài
-khoản GitHub của bạn** — nội dung vẫn nêu tên GitHub), khi githubstatus.com báo
-có sự cố, hoặc khi một bản cài GitHub App bao phủ các kho mã được liên kết bị
-tạm ngưng.
+Các pull request từ mọi forge trong không gian làm việc nằm chung trong các mục này. Một forge bị lỗi hoặc chưa kết nối sẽ không ảnh hưởng đến phần còn lại; xem [Kết nối máy chủ mã](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-ma/#không-gian-làm-việc-hỗn-hợp). **Bạn đã xem hết** chỉ hiển thị khi hộp thư có thể tin rằng nó trống. Nếu không, nó nêu lý do có thể không đúng, chẳng hạn **Không xác nhận được tài khoản GitHub của bạn** hoặc **GitHub có thể đang gặp sự cố**.
 
 ## Xử lý dải cần chú ý
 
@@ -69,30 +26,10 @@ Mỗi thẻ trong dải có một hành động kế tiếp duy nhất:
 1. Nếu một thẻ là xác nhận agent đang chờ, hãy nhấp **Đánh giá** — bạn đến space
    của agent đó cùng xác nhận đang chờ của nó. Phê duyệt hoặc từ chối tại đó
    (xem [Chat với một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chat-voi-agent/)).
-2. Nếu một thẻ ghi **Đồng bộ thất bại** cho một nhà cung cấp, hãy nhấp **Đang
-   mở** — bạn đến trang **Cài đặt → Không gian làm việc → Tích hợp**, nơi thẻ
-   **Tình trạng đồng bộ** hiển thị lần đồng bộ gần nhất, chuỗi thất bại liên tiếp
-   và kết quả mới nhất của từng kết nối. Chỉ lần thất bại mới nhất của mỗi nhà
-   cung cấp xuất hiện trong hộp thư, nên một lần đồng bộ đã hồi phục sẽ xóa thẻ
-   đó.
-3. Nếu một thẻ ghi **Mục tiêu đang chờ đánh giá** hoặc **Mục tiêu cần bạn**, hãy bấm **Đánh giá** — bạn sẽ vào trang của mục tiêu, nơi bạn phê duyệt, tiếp tục hoặc trả lời điều nó đang chờ. Chỉ người đã khởi động mục tiêu mới được tiếp tục nó. Phê duyệt một mục tiêu do một quy trình khởi động là việc của người đã khởi động lần chạy đó (xem [Theo đuổi một mục tiêu](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/)). Chỉ các mục tiêu bạn được phép xử lý mới được liệt kê: một mục tiêu đang chờ đánh giá, hoặc một mục tiêu do bạn khởi động mà cần một người.
+2. Nếu một thẻ ghi **Đồng bộ thất bại** cho một nhà cung cấp, hãy nhấp **Mở** — bạn sẽ đến **Cài đặt → Không gian làm việc → Tích hợp**, nơi thẻ **Tình trạng đồng bộ** hiển thị lần đồng bộ gần nhất của từng kết nối và có **Đồng bộ ngay**.
+3. Nếu một thẻ ghi **Mục tiêu đang chờ đánh giá** hoặc **Mục tiêu cần bạn**, hãy nhấp **Đánh giá** — bạn sẽ đến trang của mục tiêu, nơi bạn phê duyệt, tiếp tục hoặc trả lời điều nó đang chờ (xem [Theo đuổi một mục tiêu](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/)). Chỉ các mục tiêu bạn được phép xử lý mới được liệt kê.
 4. Nếu một thẻ ghi **Đã đề xuất cải tiến**, hãy bấm **Đánh giá** — bạn sẽ vào đề xuất, nơi bạn chấp nhận hoặc từ chối nó.
 3. Các thẻ tự biến mất khi trạng thái bên dưới được giải quyết (agent được trả lời, lần đồng bộ hồi phục, mục tiêu tiến tiếp, đề xuất được quyết định) — không có gì phải tự tay bỏ đi.
-
-:::note[Đây là những xác nhận theo từng lượt, không phải phê duyệt quản trị]
-Một thẻ "phê duyệt agent" là một agent đang chạy tạm dừng để xin phép cho một
-hành động, trong cuộc hội thoại của chính nó. Đó là chuyện khác với bản ghi
-`Approval` thuộc quản trị mà agent tạo bằng các công cụ MCP phê duyệt — những
-bản ghi đó không có màn hình nào cho con người ở bất kỳ đâu trong ứng dụng và
-không bao giờ xuất hiện ở đây.
-:::
-
-:::caution[Tình trạng đồng bộ là chỉ đọc]
-Thẻ này báo cáo về các kết nối đồng bộ phiếu; ngoài nút **Đồng bộ ngay**, nó
-không thể tạo, sửa hay kết nối lại một kết nối nào và cũng không có màn hình nào
-khác làm được điều đó. Khi chưa cấu hình kết nối nào, nó chỉ ghi "Chưa có kết
-nối đồng bộ", đúng như những gì một không gian làm việc mới hiển thị.
-:::
 
 ## Lọc tới những gì đang chặn
 
@@ -103,13 +40,7 @@ nối đồng bộ", đúng như những gì một không gian làm việc mới
    trong menu cho biết mỗi tùy chọn khớp với bao nhiêu mục trong hộp thư.
 3. Các bộ lọc đang bật xuất hiện dưới dạng chip trên thanh phía trên danh sách;
    nhấp ✕ của một chip để bỏ tiêu chí đó.
-4. Dùng ray bên trái để nhảy giữa các mục — mỗi mục hiển thị số đếm trực tiếp và
-   phần tô sáng bám theo vị trí cuộn của bạn. Nhấp vào tiêu đề một mục để thu gọn
-   những mục bạn không phân loại (chẳng hạn **Bản nháp** trong lúc dọn đánh giá).
-5. Nhấp vào tiêu đề một cột (tiêu đề, thay đổi hoặc cập nhật) để sắp xếp mọi mục;
-   nhấp lại vào cột đang hoạt động để đảo chiều. Nút tùy chọn hiển thị điều khiển
-   việc ẩn/hiện bản nháp, cửa sổ vừa gộp gần đây, thuộc tính hàng, thứ tự và cách
-   nhóm (chỉ nhóm theo tác giả mới thay đổi bố cục hộp thư).
+4. Dùng thanh bên trái để nhảy giữa các mục, và nhấp vào tiêu đề một mục để thu gọn mục bạn không phân loại (chẳng hạn **Bản nháp** trong lúc dọn các lượt đánh giá).
 
 Các bộ lọc ở đây độc lập với hàng đợi PR — thu hẹp hộp thư không bao giờ thay đổi
 bộ lọc của hàng đợi và ngược lại.
@@ -123,42 +54,9 @@ bộ lọc của hàng đợi và ngược lại.
    bại), hãy đẩy các bản sửa từ bản checkout của bạn hoặc giao phần việc tiếp
    theo cho một agent.
 4. Nếu PR nằm trong **Đã duyệt**, hãy merge nó từ trang chi tiết.
-5. Nếu bạn muốn giao một lượt đánh giá cho người khác thay vì tự làm, xem
-   [Điều phối agent đánh giá](/vi-VN/so-tay/huong-dan-thuc-hanh/dieu-phoi-agent-danh-gia/) và
-   [vòng đời điều phối agent](/vi-VN/so-tay/khai-niem/vong-doi-dieu-phoi-agent/).
+5. Nếu bạn muốn giao một lượt đánh giá cho người khác thay vì tự làm, xem [Điều phối agent đánh giá](/vi-VN/so-tay/huong-dan-thuc-hanh/dieu-phoi-agent-danh-gia/).
 
-Khi trạng thái bên dưới thay đổi (lượt đánh giá của bạn được ghi nhận, PR được
-merge), bộ phân loại tự động xếp PR vào mục mới của nó.
-
-## Hoàn tác một thao tác nhầm
-
-1. Nhấn <kbd>⌘Z</kbd> để hoàn tác thao tác cuối, <kbd>⌘⇧Z</kbd> để làm lại.
-2. Nếu một trường văn bản đang được chọn, ⌘Z sẽ sửa văn bản của trường đó thay
-   vì hoàn tác — hãy nhấp ra ngoài trường trước để hoàn tác một thao tác ở cấp
-   ứng dụng.
-
-## Tra cứu phím tắt ngay tại chỗ
-
-Nhấn <kbd>?</kbd> (khi không có trường văn bản nào đang được chọn) để mở bảng
-tra phím tắt. Bảng này liệt kê mọi tổ hợp đang hoạt động trên tuyến hiện tại, kể
-cả phím tắt lọc <kbd>f</kbd> của hộp thư. Bản đồ đầy đủ nằm trong
-[tham chiếu phím tắt](/vi-VN/so-tay/tham-chieu/phim-tat/).
-
-## Điều khiển từ bảng lệnh
-
-1. Nhấn <kbd>⌘K</kbd> ở bất kỳ đâu để mở bảng lệnh.
-2. Gõ **Hộp thư** để nhảy tới trang, hoặc gõ tiêu đề một PR — bảng lệnh liệt kê
-   các pull request khớp và mở cái bạn chọn.
-3. Khi hộp thư đang mở, chạy **Sao chép liên kết tới trang này** để sao chép URL
-   đó cho việc chia sẻ. Lệnh này sao chép tuyến hiện tại, nên nó chỉ là URL của
-   hộp thư khi bạn đang ở trang này.
-
-## Làm mới theo yêu cầu
-
-Hộp thư cập nhật trực tiếp, nhưng nếu bạn nghi ngờ dữ liệu đã cũ, hãy nhấp vào
-điều khiển làm mới trên thanh công cụ — nó buộc máy chủ quét ngay lập tức mọi
-máy chủ mã đã kết nối và tải lại các lớp phủ đã merge/đã đánh giá. Biểu tượng
-quay cho tới khi mọi lượt tải xong.
+Hộp thư cập nhật trực tiếp. Nếu bạn nghi ngờ dữ liệu đã cũ, hãy nhấp vào điều khiển làm mới trên thanh công cụ để kiểm tra mọi máy chủ mã đã kết nối ngay bây giờ.
 
 ## Hướng dẫn liên quan
 

@@ -3,9 +3,9 @@ enum PipelineRunStatus {
   /// Created but not yet started.
   pending,
 
-  /// Admitted but held back: the template's `maxParallelRuns` cap was full at
+  /// Admitted but held back: the pipeline's `maxParallelRuns` cap was full at
   /// start, so this run waits for a slot instead of being dropped. The engine
-  /// promotes the oldest queued run when a sibling run of the same template
+  /// promotes the oldest queued run when a sibling run of the same pipeline
   /// reaches a terminal state.
   ///
   /// Distinct from [pending], which is the momentary state of a run that IS

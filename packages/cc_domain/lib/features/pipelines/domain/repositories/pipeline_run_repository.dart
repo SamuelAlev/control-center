@@ -32,15 +32,15 @@ abstract class PipelineRunReader {
   /// Watches the newest runs of a workspace (bounded), most recent first.
   ///
   /// These are list rows: [PipelineRun.state] holds only the keys naming the
-  /// run's repository or space, and [PipelineRun.templateSnapshot] is absent.
+  /// run's repository or space, and [PipelineRun.pipelineSnapshot] is absent.
   /// A run's full state is read on demand with [getRun] / [watchRun].
   Stream<List<PipelineRun>> watchForWorkspace(String workspaceId);
 
-  /// Returns the active non-terminal run for `(templateId, workspaceId,
+  /// Returns the active non-terminal run for `(pipelineId, workspaceId,
   /// dedupKey)`, or null. Used by `PipelineEngine.start` to enforce trigger
   /// idempotency.
   Future<PipelineRun?> activeForDedupKey({
-    required String templateId,
+    required String pipelineId,
     required String workspaceId,
     required String dedupKey,
   });
@@ -95,24 +95,24 @@ abstract class PipelineRunRepository implements PipelineRunReader {
   /// startup — the reconciler runs before any workspace is chosen.
   Future<List<PipelineRun>> nonTerminalRuns();
 
-  /// Number of runs of [templateId] currently occupying one of the template's
+  /// Number of runs of [pipelineId] currently occupying one of the pipeline's
   /// `maxParallelRuns` slots — everything non-terminal except `queued`, which
   /// is by definition what is *waiting* for a slot.
   ///
   /// Projection rows ([PipelineRun.isProjection]) are never counted: they
   /// mirror work the engine does not own, so a slot they held would never be
   /// released.
-  Future<int> activeRunCountForTemplate({
+  Future<int> activeRunCountForPipeline({
     required String workspaceId,
-    required String templateId,
+    required String pipelineId,
   });
 
-  /// The oldest `queued` run of [templateId] (FIFO by `startedAt`), or null
+  /// The oldest `queued` run of [pipelineId] (FIFO by `startedAt`), or null
   /// when nothing is waiting. Used by `PipelineEngine` to admit the next run
   /// as a slot frees.
-  Future<PipelineRun?> nextQueuedRunForTemplate({
+  Future<PipelineRun?> nextQueuedRunForPipeline({
     required String workspaceId,
-    required String templateId,
+    required String pipelineId,
   });
 
   /// Inserts a new step run. Its owning workspace is that of

@@ -6,8 +6,11 @@ import 'package:cc_domain/core/domain/value_objects/repo_isolation_backend.dart'
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
+import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
+import 'package:control_center/features/messaging/presentation/ide/panels/scm_pull_conflict_dialog.dart';
 import 'package:control_center/features/messaging/presentation/ide/panels/scm_pull_requests_section.dart';
+import 'package:control_center/features/messaging/presentation/ide/panels/scm_repo_menu.dart';
 import 'package:control_center/features/messaging/presentation/ide/panels/source_control_panel.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/repo_changes_provider.dart';
@@ -15,8 +18,10 @@ import 'package:control_center/features/messaging/providers/space_stack_provider
 import 'package:control_center/features/messaging/providers/space_worktrees_provider.dart';
 import 'package:control_center/features/pr_review/providers/pr_space_provider.dart';
 import 'package:control_center/features/repos/providers/repo_providers.dart';
+import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/source_control/scm_commit_box.dart';
 import 'package:control_center/shared/widgets/source_control/scm_view.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,7 +73,11 @@ Widget _panel(String workspace, String space) => SourceControlPanel(
   onRevertFiles: (_) {},
 );
 
-Widget _app(Widget child, _CommitHost host) => ProviderScope(
+Widget _app(
+  Widget child,
+  _CommitHost host, {
+  TextDirection textDirection = TextDirection.ltr,
+}) => ProviderScope(
   overrides: [
     activeWorkspaceIdOverride(),
     rpcClientProvider.overrideWithValue(host.rpc),
@@ -98,7 +107,7 @@ Widget _app(Widget child, _CommitHost host) => ProviderScope(
       ),
     ),
   ],
-  child: testWrap(child),
+  child: testWrap(child, textDirection: textDirection),
 );
 
 Future<void> _show(WidgetTester tester, _CommitHost host, Widget child) async {
@@ -271,6 +280,195 @@ void main() {
       ]);
     },
   );
+
+  group('repository menu', () {
+    Future<void> open(WidgetTester tester, [String? submenu]) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ScmRepoMenu).first,
+          matching: find.byWidgetPredicate(
+            (w) => w is CcIconButton && w.icon == AppIcons.moreHorizontal,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      if (submenu != null) {
+        // The menu's row, not the commit box's button of the same name.
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) =>
+                w is Text &&
+                w.data == submenu &&
+                w.overflow == TextOverflow.ellipsis,
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+    }
+
+    void wide(WidgetTester tester) {
+      tester.view.physicalSize = const Size(1500, 1300);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+    }
+
+    testWidgets('Commit all stages everything, then commits the message', (
+      tester,
+    ) async {
+      wide(tester);
+      final calls = <(String, Map<String, dynamic>)>[];
+      final host = _CommitHost()
+        ..onCall = (op, args) {
+          if (op == 'repos.stage' || op == 'worktree.commitAndPush') {
+            calls.add((op, args));
+          }
+          return {
+            'ok': true,
+            'committed': true,
+            'pushed': true,
+            'content': '',
+            'files': const <Object?>[],
+          };
+        };
+      await _show(tester, host, _panel('workspace-a', 'space-a'));
+
+      // No message yet: the menu says so and commits nothing.
+      await open(tester, 'Commit');
+      await tester.tap(find.text('Commit all'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter a commit message first'), findsOneWidget);
+      expect(calls, isEmpty);
+
+      await tester.enterText(find.byType(EditableText).at(0), 'Ship it');
+      await open(tester, 'Commit');
+      await tester.tap(find.text('Commit all'));
+      await tester.pumpAndSettle();
+      expect(calls.map((c) => c.$1), ['repos.stage', 'worktree.commitAndPush']);
+      expect(calls.first.$2['paths'], isEmpty);
+      expect(calls.first.$2['repo_id'], 'alpha');
+      expect(calls.last.$2['message'], 'Ship it');
+      expect(_input(tester, 0), isEmpty);
+
+      // Commit staged takes the index as it stands.
+      calls.clear();
+      await tester.enterText(find.byType(EditableText).at(0), 'Again');
+      await open(tester, 'Commit');
+      await tester.tap(find.text('Commit staged'));
+      await tester.pumpAndSettle();
+      expect(calls.map((c) => c.$1), ['worktree.commitAndPush']);
+    });
+
+    testWidgets('Pull (rebase) pulls without pushing and says what landed', (
+      tester,
+    ) async {
+      wide(tester);
+      final pulls = <Map<String, dynamic>>[];
+      var answer = <String, dynamic>{'ok': true, 'pulled': true};
+      final host = _CommitHost()
+        ..onCall = (op, args) {
+          if (op == 'worktree.pull') {
+            pulls.add(args);
+            return answer;
+          }
+          return {'ok': true, 'content': '', 'files': const <Object?>[]};
+        };
+      await _show(tester, host, _panel('workspace-a', 'space-a'));
+      await open(tester, 'Pull, push');
+      await tester.tap(find.text('Pull (rebase)'));
+      await tester.pumpAndSettle();
+      expect(pulls.single['rebase'], isTrue);
+      expect(pulls.single['repo_id'], 'alpha');
+      expect(find.text('Pulled'), findsOneWidget);
+
+      answer = {'ok': false, 'reason': 'dirty', 'dirty': true};
+      await open(tester);
+      await tester.tap(find.text('Pull'));
+      await tester.pumpAndSettle();
+      expect(pulls.last['rebase'], isFalse);
+      expect(find.text('Commit or discard changes first'), findsOneWidget);
+    });
+
+    testWidgets('a pull that would conflict offers the conflict choices', (
+      tester,
+    ) async {
+      wide(tester);
+      final host = _CommitHost()
+        ..onCall = (op, args) => op == 'worktree.pull'
+            ? {'ok': false, 'reason': 'conflict', 'conflict': true}
+            : {'ok': true, 'content': '', 'files': const <Object?>[]};
+      await _show(tester, host, _panel('workspace-a', 'space-a'));
+      await open(tester);
+      await tester.tap(find.text('Pull'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ScmPullConflictDialog), findsOneWidget);
+    });
+
+    testWidgets('a long branch name shows in full while the header has room, '
+        'and refresh is there without a hover', (tester) async {
+      wide(tester);
+      final host = _CommitHost()
+        ..onCall = (op, args) => {
+          'ok': true,
+          'content': '',
+          'files': const <Object?>[],
+        };
+      const space = 'workspace-projects-and-a-good-deal-more-to-say';
+      await _show(tester, host, _panel('workspace-a', space));
+      final name = tester.renderObject<RenderParagraph>(
+        find.text('feature/$space').first,
+      );
+      expect(name.didExceedMaxLines, isFalse);
+      expect(name.size.width, greaterThan(160));
+      // No pointer is over the header.
+      expect(
+        find
+            .byWidgetPredicate(
+              (w) => w is CcIconButton && w.icon == AppIcons.refreshCw,
+            )
+            .hitTestable(),
+        findsNWidgets(2),
+      );
+    });
+
+    testWidgets('the header holds the menu in a narrow side panel', (
+      tester,
+    ) async {
+      final host = _CommitHost()
+        ..onCall = (op, args) => {
+          'ok': true,
+          'content': '',
+          'files': const <Object?>[],
+        };
+      for (final direction in TextDirection.values) {
+        await tester.pumpWidget(
+          _app(
+            Align(
+              alignment: AlignmentDirectional.topStart,
+              child: SizedBox(
+                width: 260,
+                child: _panel(
+                  'workspace-a',
+                  'a-space-with-a-rather-long-name-for-its-branch',
+                ),
+              ),
+            ),
+            host,
+            textDirection: direction,
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: '$direction');
+        expect(find.byType(ScmRepoMenu), findsNWidgets(2));
+        final menu = tester.getRect(find.byType(ScmRepoMenu).first);
+        final panel = tester.getRect(find.byType(SourceControlPanel));
+        expect(panel.width, 260);
+        expect(menu.left, greaterThanOrEqualTo(panel.left));
+        expect(menu.right, lessThanOrEqualTo(panel.right));
+      }
+    });
+  });
 
   testWidgets('the branch chip follows a switch made outside the panel', (
     tester,

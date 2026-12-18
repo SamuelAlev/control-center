@@ -2,30 +2,22 @@
 title: Orchestrare
 description: Cum devine o „cerere mare” un plan pentru toată echipa, pe care îl aprobi o singură dată, apoi un pipeline generat care îl execută.
 slug: ro-RO/manual/concepte/orchestrare
-sourceHash: db1bbceaba025b64539588004eebb65d944d5933
+sourceHash: fb0b635e241ad091875891e91ce564c6dbb271b2
 ---
 
-Un singur agent este bun la un singur lucru. Unele cereri sunt mai mari de atât:
-„cercetează piața pentru X și scrie un document de poziționare”, „livrează
-această funcționalitate de la un capăt la altul”, „auditează acest modul și
-repară ce găsești”. O **orchestrare** este modul în care Control Center le
-tratează: un orchestrator (de obicei agentul tău CEO) propune un plan pentru
-toată echipa, îl aprobi **o singură dată**, iar un materializator determinist îl
-transformă într-un pipeline care face munca.
+Un singur agent este bun la un singur lucru. Unele cereri sunt mai mari de atât: „cercetează piața pentru X și scrie un document de poziționare”, „livrează această funcționalitate de la un capăt la altul”, „auditează acest modul și repară ce găsești”. O **orchestrare** este modul în care Control Center le tratează: un orchestrator (de obicei agentul tău CEO) propune un plan pentru toată echipa, îl aprobi **o singură dată**, iar serverul îl transformă într-un pipeline care face munca.
 
 Se situează între cele două moduri existente de a face munca:
 
 | Când vrei să…                                    | Folosește                                                 |
-| ------------------------------------------------ | --------------------------------------------------------- |
+| ------------------------------------------------- | --------------------------------------------------------- |
 | Dai o singură sarcină unui singur agent          | Un [mesaj într-un spațiu](/ro-RO/manual/concepte/ciclul-de-viata-al-trimiterii/) |
-| Codifici manual un proces pe care îl știi deja   | Un [șablon de pipeline](/ro-RO/manual/concepte/pipeline-uri/)        |
+| Codifici manual un proces pe care îl știi deja   | Un [pipeline](/ro-RO/manual/concepte/pipeline-uri/)        |
 | Spui obiectivul și lași echipa să stabilească planul | **O orchestrare**                                         |
 
 ## Cum arată o propunere
 
-Când îi dai orchestratorului un obiectiv, acesta returnează un
-**`OrchestrationProposal`** structurat: un plan tipizat pe care aplicația îl poate
-valida și executa, în loc de proză liberă. O propunere are:
+Când îi dai orchestratorului un obiectiv, acesta returnează un plan structurat pe care aplicația îl poate valida înainte ca orice să ruleze, în loc de proză liberă. O propunere are:
 
 - **Obiectiv**: cererea ta de nivel înalt, reformulată.
 - **Roluri**: cine face munca. Fiecare rol este fie un **agent existent** pe care
@@ -37,120 +29,23 @@ valida și executa, în loc de proză liberă. O propunere are:
 - **Sinteză**: pasul final care produce livrabilul.
 - **Buget**: un plafon de cost declarat.
 
-:::caution[Bugetul reține rularea, nu o oprește definitiv]
-Plafonul de cost al propunerii este comparat cu totalul estimat al planului și semnalizează un plan peste buget în bara de aprobare _înainte_ să aprobi. Odată ce rularea a pornit, serverul verifică ce a cheltuit înainte de fiecare pas nou: la plafon, rularea de pipeline este reținută (`suspended`, motiv `orchestration_budget`) și nu mai pornește nimic nou, în timp ce pașii deja în curs se termină. Cel care a cerut rularea este anunțat și o reia cu **Mărește plafonul** pe pagina rulării de pipeline (sau un admin de spațiu de lucru, când nimeni nu a cerut-o). O mărire trebuie să fie peste plafonul vechi și peste ce s-a cheltuit, cel mult 1.000 de dolari, iar un plafon nu se elimină niciodată. Obiectivele pe care le urmărește rularea se numără împotriva lui, inclusiv revizuirile lor. Politicile de buget pe agent și pe spațiu de lucru sunt un mecanism separat.
-:::
-
-## Unde îl revizuiești
-
-Două suprafețe afișează aceeași orchestrare.
-
-**Cardul propunerii** trăiește în conversația care a produs planul. Este un
-singur mesaj care se randează din nou pe tot parcursul ciclului de viață —
-propus, se execută, finalizat — cu acțiunile de aprobare și anulare pe el.
-
-**Plan Studio** este editorul: un canvas DAG, un inspector de noduri, un sertar
-de revizii și diff-uri și bara de aprobare care poartă estimarea. Se deschide ca
-un tab de editor direct din acel card. Nu există în mod deliberat un element
-„Planuri” în bara laterală; `/plans` și `/plans/:kind/:id` există ca linkuri
-directe pentru partajare.
-
-Aprobarea este **doar pentru operatori**. Nu există un instrument MCP pentru ea:
-un agent poate propune (`propose_orchestration`), poate trimite un plan
-(`submit_plan`) sau poate instanția un playbook (`run_playbook`), dar doar un om
-aprobă. Reviziile inițiate de agenți sunt în plus limitate ca frecvență printr-o
-perioadă de așteptare de două minute, astfel încât o buclă de replanificare se
-contopește în loc să îți inunde fluxul.
-
-Ce poți schimba înainte de aprobare este exact ce expune inspectorul de noduri:
-schimbi titlul sau rescrii un sub-tichet, schimbi care **rol** îl deține,
-reconfigurezi dependențele lui, editezi schema lui de ieșire sau ștergi nodul
-complet. Nodurile structurale (cercetare, discuție, sinteză) și nodurile care au
-fost deja executate sunt doar în citire. Nu poți fixa un rol pe un anumit agent
-anume și nu poți edita bugetul, din editor.
-
-Doi editori pe un singur plan se rezolvă prin concurență optimistă, nu prin
-fuzionare. Fiecare editare poartă `base_revision` față de care a fost făcută; o
-editare bazată pe o revizie învechită este refuzată cu „planul a avansat”, în loc
-să suprascrie în tăcere munca altcuiva. Nici derularea înapoi nu este o ștergere
-— adaugă propunerea mai veche ca revizie nouă, astfel încât cronologia reviziilor
-doar crește.
-
-## Estimări sincere sau deloc
-
-Estimarea din bara de aprobare este construită din istoricul real al rulărilor
-finalizate pentru fiecare rol, ca interval intercuartilic (p25–p75). Totalurile de
-cost **însumează** nodurile estimabile; durata este **calea critică** prin DAG, nu
-suma (ramurile paralele se suprapun).
-
-Un nod al cărui rol **nu are istoric de rulări finalizate** raportează
-`sampleSize: 0` și intervale null. Asta se afișează exact așa — necunoscut —,
-niciodată ca o valoare punctuală fabricată, pentru că o estimare în care nu poți
-avea încredere este mai rea decât nicio estimare. Când unele noduri au istoric și
-altele nu, totalul este marcat ca parțial. Raza de impact apare doar când un nod a
-declarat referințe de proveniență `symbol` sau `file`; un nod fără ele rămâne
-„necunoscut” în loc să deducă din proză.
-
-## O singură aprobare, apoi execuție deterministă
-
-Aceasta este ideea centrală: **agentul planifică; o funcție deterministă
-execută.** Când aprobi, `OrchestrationMaterializer`, o funcție pură, fără LLM și
-fără I/O, transformă propunerea într-un [pipeline](/ro-RO/manual/concepte/pipeline-uri/)
-real. Având aceeași propunere și aceleași roluri rezolvate, produce întotdeauna
-același DAG. Asta contează pentru că pipeline-ul generat moștenește tot ce face
-deja motorul gratuit: suspendare și reluare între reporniri, recuperare după
-crash, totaluri de cost și tokenuri pe rulare și interfața de detalii a rulării.
-
-Aprobarea creează și structura de suport de care are nevoie munca:
-
-- **angajează** orice roluri marcate ca noi (și înregistrează id-urile agenților
-  angajați, astfel încât un crash la mijlocul aprobării să poată relua fără
-  angajări duplicate)
-- o **echipă** care grupează rolurile
-- un **proiect** care înregistrează tichetul părinte
-- **șablonul de pipeline + rularea** care le pune pe toate în mișcare
-
-## Ciclul de viață
-
-```
-proposed → approved → executing → synthesizing → completed
-                  ↘                 ↘              failed
-                   ↘                 ↘            cancelled
-```
-
-| Stare          | Semnificație                                                                     |
-| -------------- | -------------------------------------------------------------------------------- |
-| `proposed`     | Planul este gata și așteaptă singura ta aprobare inițială                       |
-| `approved`     | L-ai aprobat; materializarea este în curs (angajări, echipă, proiect, pipeline)  |
-| `executing`    | Pipeline-ul generat rulează: sub-tichete, discuție, muncă                       |
-| `synthesizing` | Sub-tichetele sunt gata; pasul de sinteză produce livrabilul                     |
-| `completed`    | Gata: tichetul părinte este marcat ca finalizat, iar livrabilul este publicat în spațiul comun |
-| `failed`       | Materializarea a eșuat sau rularea pipeline-ului generat a eșuat                |
-| `cancelled`    | L-ai anulat                                                                      |
-
-Un număr **de revizie** monoton urmărește propunerea pe măsură ce orchestratorul o
-revizuiește cât timp aceasta este încă `proposed`; aplicația înregistrează ce
-revizie ai aprobat. `propose_orchestration` refuză o revizie odată ce starea nu
-mai este `proposed`.
-
 O orchestrare se deschide întotdeauna față de un **tichet părinte** și partajează
 un singur **spațiu** de discuție, astfel încât întregul efort este trasabil până
 la un singur element de lucru, iar echipa vorbește într-o singură cameră.
 
-## Ce se întâmplă când se termină
+## Agenții planifică, o persoană aprobă
 
-Un ascultător menținut activ urmărește pipeline-ul generat și mapează starea lui
-terminală înapoi pe orchestrare și pe tichetul părinte, astfel încât finalizarea
-și eșecul apar în locurile pe care le urmărești deja. Funcționalitatea de
-orchestrare nu are nevoie de propriul motor de execuție.
+Propunerea apare ca un card în conversația care a produs-o și se deschide în [Plan Studio](/ro-RO/manual/ghiduri-practice/plan-studio/) pentru editare. Un agent poate propune și revizui un plan, dar doar o persoană poate aproba unul: nu există niciun instrument pentru agent în acest sens. Odată aprobat, planul nu se mai modifică.
 
-Poți anula o orchestrare oricând; anularea desființează munca în curs.
+## O singură aprobare, apoi execuție deterministă
 
-::::note
-Orchestrarea se construiește peste [pipeline-uri](/ro-RO/manual/concepte/pipeline-uri/) și
-[tichete](/ro-RO/manual/concepte/tichete/). Este un strat de planificare și
-aprobare deasupra lor, nu un runtime separat.
-::::
+Agentul planifică; o funcție deterministă execută. Aprobarea transformă propunerea într-un [pipeline](/ro-RO/manual/concepte/pipeline-uri/) real, fără ca vreun model să fie implicat în conversie. Aceeași propunere produce mereu același pipeline, iar acel pipeline primește ce primește orice rulare de pipeline: supraviețuiește repornirilor, își cumulează costul pe pas și apare pe pagina rulării.
+
+Aprobarea angajează și eventualele roluri noi, grupează rolurile într-o **echipă**, așază tichetul-părinte sub un **proiect** și pornește rularea pipeline-ului. Rularea acționează în numele persoanei care a aprobat-o.
+
+## Bugetul ține rularea
+
+Înainte să aprobi, bara de aprobare compară estimarea planului cu bugetul său și semnalează un plan care ar putea depăși bugetul. În timpul rulării, serverul verifică cheltuiala înainte de fiecare pas nou. La atingerea bugetului, rularea este reținută: nu începe nimic nou, iar pașii deja în execuție se termină. Persoana care a cerut rularea este notificată și o continuă cu **Mărește plafonul** de pe pagina rulării pipeline-ului. Obiectivele urmărite de rulare se contorizează în același buget.
 
 ## Vezi și
 

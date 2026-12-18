@@ -6,7 +6,7 @@ class PipelineRunCompleted implements DomainEvent {
   const PipelineRunCompleted({
     required this.workspaceId,
     required this.pipelineRunId,
-    required this.templateId,
+    required this.pipelineId,
     required this.occurredAt,
   });
 
@@ -18,8 +18,8 @@ class PipelineRunCompleted implements DomainEvent {
   /// Pipeline run identifier.
   final String pipelineRunId;
 
-  /// Template that was instantiated.
-  final String templateId;
+  /// Pipeline that was instantiated.
+  final String pipelineId;
 
   @override
   final DateTime occurredAt;
@@ -36,7 +36,7 @@ class PipelineRunCancelled implements DomainEvent {
   const PipelineRunCancelled({
     required this.workspaceId,
     required this.pipelineRunId,
-    required this.templateId,
+    required this.pipelineId,
     required this.occurredAt,
   });
 
@@ -48,8 +48,8 @@ class PipelineRunCancelled implements DomainEvent {
   /// Pipeline run identifier.
   final String pipelineRunId;
 
-  /// Template that was instantiated.
-  final String templateId;
+  /// Pipeline that was instantiated.
+  final String pipelineId;
 
   @override
   final DateTime occurredAt;
@@ -61,7 +61,7 @@ class PipelineRunFailed implements DomainEvent {
   const PipelineRunFailed({
     required this.workspaceId,
     required this.pipelineRunId,
-    required this.templateId,
+    required this.pipelineId,
     required this.errorMessage,
     required this.occurredAt,
   });
@@ -74,8 +74,8 @@ class PipelineRunFailed implements DomainEvent {
   /// Pipeline run identifier.
   final String pipelineRunId;
 
-  /// Template that was instantiated.
-  final String templateId;
+  /// Pipeline that was instantiated.
+  final String pipelineId;
 
   /// What went wrong.
   final String errorMessage;
@@ -91,7 +91,7 @@ class PipelineNotificationRequested implements DomainEvent {
   const PipelineNotificationRequested({
     required this.workspaceId,
     required this.pipelineRunId,
-    required this.templateId,
+    required this.pipelineId,
     required this.stepId,
     required this.title,
     required this.body,
@@ -110,10 +110,10 @@ class PipelineNotificationRequested implements DomainEvent {
   /// Pipeline run that emitted the notification.
   final String pipelineRunId;
 
-  /// Pipeline template id.
-  final String templateId;
+  /// Pipeline id.
+  final String pipelineId;
 
-  /// Step definition id within [templateId].
+  /// Step definition id within [pipelineId].
   final String stepId;
 
   /// Rendered headline for the notification.

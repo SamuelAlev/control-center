@@ -2,93 +2,52 @@
 title: Zrecenzuj i scal PR
 description: Otwórz warsztat PR, przeczytaj diff, zostaw komentarze w linii, wyślij recenzję i scal ją.
 slug: pl-PL/podrecznik/poradniki/recenzja-i-scalanie-pr
-sourceHash: 82ef6685ad6cd93eff18902346ba77abd8292299
+sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
 ---
-
-Ten poradnik pokazuje, jak zrecenzować i scalić pull request.
 
 ## Otwórz warsztat PR
 
 1. W pasku bocznym przejdź do **Pull requesty**
 2. Wybierz PR z listy
 
-PR otwiera się jako warsztat z kartami, a nie pojedyncza strona. Domyślnie
-otwiera się pięć kart, w tej kolejności: **Przegląd**, **Diff**, **Kontrola
-wersji**, **Czat** i **Akcje** (kontrole CI pogrupowane według workflow).
-**Recenzja** — postęp potoku recenzji, a następnie opublikowany przez niego
-artefakt wraz z panelem ustaleń — celowo nie należy do nich: PR nie ma recenzji,
-dopóki ktoś o nią nie poprosi, więc otwiera ją **Zapytaj AI**. Terminal, edytor
-jednego pliku, osadzony code-server i przeglądarka w aplikacji otwierają się na
-żądanie; karty podglądu wdrożenia są wstrzykiwane automatycznie, gdy na PR
-zostanie wykryty adres URL podglądu. Układ kart jest zapamiętywany dla każdego
-PR-a.
+Lista grupuje otwarte pull requesty według repozytorium: wybierz jedno na pasku po lewej i zawęź listę przyciskiem filtra oraz **Opcje wyświetlania**.
 
-Osadzony code-server dostaje tylko właściciel serwera, ponieważ działa na serwerze jako jego własny użytkownik. Sesja należy do urządzenia i osoby, która ją otworzyła, startuje z włączonym zaufaniem obszaru roboczego VS Code (VS Code pyta przed zaufaniem folderu) i nie uruchamia żadnego zadania automatycznie. Wszyscy inni zachowują edytor pojedynczego pliku i widoki plików.
+Aby zastosować działanie do kilku pull requestów naraz, zaznacz ich wiersze (pole w nagłówku kolumny repozytorium zaznacza wszystkie) i wybierz działanie na pasku, który się pojawi: **Zamknij**, **Przypisz do…** lub **Poproś o recenzję…**. Na GitHubie **Utwórz stos** grupuje co najmniej dwa pull requesty jednego repozytorium, których gałęzie tworzą łańcuch, przy czym każdy oparty na poprzednim.
 
-Karta Przegląd niesie metadane PR-a (autor, gałąź, etykiety, przypisane osoby,
-reakcje, commity, stan kontroli) oraz wiersz akcji: odśwież, **Recenzja**,
-**Scal**, przycisk nazwany od twojego edytora (na przykład **Otwórz w VS Code**) i menu przepełnienia ⋯.
-
-Ten przycisk edytora uruchamia natywny edytor na **własnym ekranie serwera**, jako użytkownik serwera i poza jakąkolwiek piaskownicą, dlatego jest oferowany wyłącznie [właścicielowi serwera](/pl-PL/podrecznik/koncepcje/autoryzacja/#właściciel-serwera). Na komputerze stacjonarnym, który sam hostuje serwer, jest to osoba przy biurku. Tak samo jest z otwieraniem worktree rozmowy w edytorze. Wszyscy inni korzystają z wbudowanych widoków edytora. Nawet właściciel może otworzyć PR tylko z repozytorium połączonego z obszarem roboczym.
+Pull request zobaczysz tylko wtedy, gdy twoje własne logowanie do forge może odczytać jego repozytorium; zobacz [Kod podąża za forge](/pl-PL/podrecznik/koncepcje/autoryzacja/#kod-podąża-za-hostingiem-kodu).
 
 ### Otwórz PR ze stosu przestrzeni
 
-Sekcja **Ogólne → Pull requesty** przestrzeni grupuje powiązane i dopasowane po
-gałęzi PR-y według repozytorium. Gdy gałąź bazowa jednego PR-a jest gałęzią head
-poprzedniego, pojawiają się one w zwijanym stosie. Jego nagłówek wskazuje dolny
-PR, gałąź docelową i liczbę; numerowane wiersze biegną od dolnego PR-a (1) ku
-wierzchołkowi. Numery opisują kolejność zależności, a nie gotowość do scalenia.
+Panel **Kontrola źródła** przestrzeni wymienia jej powiązane PR-y oraz PR-y dopasowane po gałęzi w sekcji **Pull requesty**, pogrupowane według repozytorium. Gdy gałąź bazowa jednego PR-a jest gałęzią head poprzedniego, pojawiają się w zwijanym stosie, ponumerowane od dolnego PR-a (1) ku wierzchołkowi. **Opublikuj stos** pojawia się tam, gdy przynajmniej jedna część nie ma jeszcze PR-a.
 
-Każdy wiersz pokazuje tytuł, numer PR-a i stan. Najedź kursorem lub ustaw fokus
-na wierszu, aby odczytać pełny tytuł i nazwy gałęzi; kliknij lub naciśnij Enter,
-aby otworzyć warsztat PR. Ustaw fokus na nagłówku stosu i naciśnij Enter lub
-Space, aby go zwinąć lub rozwinąć. Niepowiązane PR-y pozostają osobno, a
-niekompletne lub niejednoznaczne powiązania gałęzi nie są prezentowane jako
-uporządkowany stos.
+Aby samodzielnie zbudować stos, zrób commit bieżącej części, otwórz menu gałęzi w nagłówku repozytorium w sekcji **Kontrola źródła** i wybierz **Rozpocznij następną część**. Nowa gałąź zaczyna się od Twojego ostatniego commita, a późniejsze commity trafiają wyłącznie na nią. To samo menu wymienia części w sekcji **Stos**, między którymi można przełączać się; najpierw zrób commit albo odrzuć zmiany. **Opublikuj stos**, w sekcji **Pull requesty** pod przyciskiem `+`, wysyła każdą część i otwiera wersję roboczą pull requesta dla każdej części, która go nie ma, przy czym każdy jest oparty na części poniżej.
 
-W nagłówku PR-a odznaka stosu (ikona warstw z liczbą pull requestów w stosie) otwiera **Stos pull requestów**, selektor opublikowanych części stosu, zaczynając od dolnej. Każdy wpis pokazuje numer
-PR-a, etykietę części i pozycję; wyewidencjonowana część jest oznaczona. Wybierz
-wpis, aby otworzyć jego warsztat PR. **Opublikuj stos** pojawia się tylko wtedy,
-gdy wykrywanie PR-ów się zakończyło i co najmniej jedna część nie ma PR-a.
-Dotyczy to także menu gałęzi. PR-y utworzone poza Control Center również liczą
-się jako opublikowane. Częściowo opublikowane stosy oferują obie akcje; praca na
-pojedynczej gałęzi zachowuje pojedyncze akcje tworzenia i wyświetlania PR-a.
+W nagłówku PR-a odznaka stosu (ikona warstw z liczbą pull requestów w stosie) otwiera **Stos pull requestów**, wybór opublikowanych części stosu, od dolnej.
 
 ### Commit i push z panelu Kontrola źródła
 
-Commit, który wykonasz w panelu Kontrola źródła, jest Twój: to Ty jesteś jego autorem i committerem, pod adresem, który Twój hosting kodu zweryfikował dla Twojego logowania. Gdy utworzysz klucz podpisywania w sekcji **Zweryfikowane commity** w **Ustawienia → Ty → Commity**, serwer podpisuje go Twoim własnym kluczem podpisującym, zanim zostanie wypchnięty. Push niesie Twoje własne logowanie, zawężone do tego jednego repozytorium.
+Commity są twoje i podpisywane, jeśli ustawisz klucz podpisu w **Ustawienia → Ty → Commity** (zobacz [Ustaw przypisanie autorstwa i podpisywanie commitów](/pl-PL/podrecznik/poradniki/integracja-github/#ustaw-przypisywanie-i-podpisywanie-commitów)).
 
-Serwer uruchamia Git na własnej maszynie, w drzewie, które agent lub pull request może zmienić, więc nie uruchamia żadnego programu, który repozytorium może wybrać:
-
-- Commity pomijają haki Git repozytorium, tak jak robi to `git commit --no-verify`. Hak pre-commit, hak commit-msg ani hak pre-push nie zostaje uruchomiony
-- Pomocniki poświadczeń, edytory, zewnętrzne narzędzia diff i programy podpisujące, które konfiguruje repozytorium, są ignorowane
-
-Uruchom swoje sprawdzenia samodzielnie przed commitem albo w CI.
+Commity wykonane tutaj pomijają haki Git repozytorium; uruchom sprawdzenia samodzielnie albo w CI.
 
 Zmiana kodu wymaga [uprawnienia zapisu](/pl-PL/podrecznik/koncepcje/autoryzacja/#zmiana-kodu-wymaga-uprawnienia-zapisu) do repozytorium: zapisywania lub cofania plików w edytorze, **Pobierz najnowsze commity z PR**, commitowania i wypychania, publikowania gałęzi oraz działań na stosie, które wydzielają, wyewidencjonowują lub publikują część. Z samym dostępem do odczytu lub recenzji widzisz pliki i różnice, a te działania odpowiadają: „Możesz czytać to repozytorium, ale nie możesz go zmieniać. Administrator obszaru roboczego może przyznać dostęp do zapisu.”
 
-**Pobierz najnowsze commity z PR** synchronizuje worktree recenzji z najnowszymi commitami pull requesta. Pobiera, używając Twojego własnego logowania do GitHuba, i prosi o zalogowanie, gdy go nie masz. Najpierw zrób commit albo odrzuć swoje zmiany: worktree z niezacommitowanymi zmianami nie jest synchronizowane.
+**Pobierz najnowsze commity z PR** synchronizuje worktree recenzji z najnowszymi commitami pull requesta. Najpierw zrób commit albo odrzuć swoje zmiany: worktree z niezacommitowanymi zmianami nie jest synchronizowane.
+
+### Otwórz nowy pull request
+
+**Nowy PR** na liście pull requestów albo **Utwórz pull request** pod znakiem `+` przy **Pull requestach** w panelu **Kontrola źródła** przestrzeni otwiera formularz. Wybierz gałęzie bazową i porównywaną, wpisz tytuł i opis, a następnie kliknij **Utwórz pull request** albo **Utwórz jako szkic**. Z poziomu przestrzeni porównuje ona gałąź przestrzeni; najpierw opublikuj gałąź, jeśli forge jej nie widzi. Kontrola źródła oferuje to tylko dla repozytorium na forge, którego gałąź ma zmiany lub commity przed swoją bazą i nie ma jeszcze pull requesta.
 
 ## Przeczytaj diff
 
 Otwórz kartę **Diff**, aby zobaczyć cały diff PR-a naraz, z drzewem plików do
 przeskakiwania między nimi.
 
-- Przycisk ustawień na pasku narzędzi diffu przełącza widok **podzielony** (obok
-  siebie) i **ujednolicony** oraz włącza lub wyłącza zawijanie wierszy i ligatury
-  czcionki kodu.
-- Nagłówki fragmentów `@@` są zastępowane elementami **Show N lines** / **Show
-  end of file**, które po kliknięciu wstawiają otaczający kontekst.
 - Naciśnij `j` / `k`, aby przechodzić między plikami, `c`, aby zwinąć lub rozwinąć
   aktywny plik, `t`, aby przywrócić w pasku bocznym drzewo plików, a `⌘F`, aby
   przeszukać cały diff (`Enter` / `Shift+Enter` przechodzą przez trafienia).
-- Naciśnij `v`, aby oznaczyć aktywny plik jako wyświetlony; kursor przechodzi
-  wtedy do następnego pliku. W GitHubie stan wyświetlenia jest przechowywany na
-  forge, więc podąża za Tobą między klientami; GitLab i Bitbucket nie mają takiego
-  API, więc tam jest pamiętany tylko na tym urządzeniu.
-
-Przeciągnięcie myszą w obszarze kodu zaznacza tekst do dokładnej kolumny, a `⌘C`
-kopiuje surowe źródło, a nie renderowane znaczniki diffu.
+- Naciśnij `v`, aby oznaczyć wybrany plik jako przejrzany; kursor przechodzi do następnego pliku.
+- Na GitHubie tarcza oznacza pliki, których jesteś właścicielem według `CODEOWNERS` repozytorium, po twoim loginie albo jednym z twoich zespołów. Menu filtra drzewa plików zawęża je do **Tylko pliki, których jestem właścicielem kodu**.
 
 ## Zostaw komentarze w linii
 
@@ -98,98 +57,49 @@ kopiuje surowe źródło, a nie renderowane znaczniki diffu.
 2. Napisz swoją opinię w Markdownie
 3. Wyślij
 
-W GitHubie i GitLabie edytor oferuje dwa sposoby wysłania: **Dodaj pojedynczy
-komentarz** publikuje od razu, a **Rozpocznij recenzję** / **Dodaj do recenzji**
-umieszcza komentarz w oczekującej recenzji, która wychodzi wraz z **Zatwierdź**,
-**Zażądaj zmian** lub **Komentarz**. Bitbucket nie grupuje oczekujących recenzji,
-więc tam każde wysłanie publikuje od razu. Natychmiastowa publikacja pokazuje
-stan oczekiwania, dopóki forge go nie potwierdzi, a potem przechodzi w stan
-zsynchronizowany. Jeśli publikacja się nie powiedzie, wątek zostaje oznaczony
-błędem i proponuje ponowną próbę.
+W GitHubie i GitLabie edytor oferuje dwa sposoby wysłania: **Dodaj pojedynczy komentarz** publikuje od razu, a **Rozpocznij recenzję** / **Dodaj do recenzji** umieszcza komentarz w oczekującej recenzji, która wychodzi wraz z **Zatwierdź**, **Zażądaj zmian** lub **Komentarz**. Bitbucket nie grupuje oczekujących recenzji, więc tam każde wysłanie publikuje od razu.
 
-Tylko _treść_ recenzji jest wersją roboczą: jest zapisywana po stronie serwera dla
-trójki (właściciel, repozytorium, numer PR) chwilę po tym, jak przestaniesz pisać,
-dzięki czemu przetrwa przeładowanie i podąża za Tobą między klientem desktopowym
-a webowym.
+Aby skomentować PR jako całość, użyj pola **Zostaw komentarz…** pod osią czasu Przeglądu.
 
 ## Wyślij recenzję
 
-1. Naciśnij **Recenzja** w wierszu akcji na karcie Przegląd (jest ukryty przy
-   Twoich własnych PR-ach oraz przy PR-ze zamkniętym lub scalonym)
-2. Napisz treść recenzji. Możesz załączyć obraz, wstawić emoji lub GIF i
-   przełączać się między pisaniem a podglądem
+1. Naciśnij **Recenzja** w pasku PR-ów po lewej (jest ukryta przy twoich własnych PR-ach oraz przy zamkniętym lub scalonym PR-ze)
+2. Napisz treść recenzji
 3. Naciśnij **Zażądaj zmian**, **Komentarz** lub **Zatwierdź**
 
-Werdykt _jest_ przyciskiem — nie ma osobnego selektora werdyktu. Po **Zatwierdź**
-lub **Zażądaj zmian** przycisk zmienia etykietę na **Zatwierdzono** lub
-**Zażądane zmiany**, a treść wersji roboczej zostaje wyczyszczona. Werdykt
-**Komentarz** pozostawia przycisk z etykietą **Recenzja**.
+Aby zatwierdzić bez treści, użyj **Zatwierdź** w swoim wierszu pod **Recenzenci**.
 
 :::caution[Wysłanie jest nieodwracalne]
-`pr_review.submitReview` publikuje na forge i nigdy nie trafia do stosu cofania.
-Z Control Center nie da się „wycofać wysłania”.
+Opublikowana recenzja trafia do forge. Z Control Center nie ma „unsubmit”.
 :::
 
 ## Scalanie
 
-Przycisk **Scal** pojawia się, gdy masz uprawnienia do zapisu, a PR jest otwarty
-i nie jest wersją roboczą. Jego kolor to sygnał gotowości wyliczony z wymaganych
-zatwierdzeń i stanu kontroli (gotowy / oczekujący / zablokowany) — ma wyłącznie
-charakter informacyjny. Stan recenzji nigdy nie wyłącza tego przycisku; reguły
-egzekwuje ochrona gałęzi po stronie forge.
+Przycisk **Scal** pojawia się, gdy masz dostęp do zapisu, a PR jest otwarty i nie jest szkicem. Pokazuje **Rozwiąż konflikty**, gdy gałąź ma konflikty z bazą, a **Pomiń wymagania i scal**, gdy PR nie spełnia reguł swojej gałęzi; forge decyduje, czy twoje konto może je pominąć.
 
 1. Naciśnij **Scal**, aby otworzyć panel scalania
 2. Wybierz metodę scalania: **squash**, **commit scalający** lub **rebase**
    (domyślnie squash). Bitbucket nie ma prawdziwego scalania przez rebase, więc
    rebase jest mapowany na jego strategię fast-forward i kończy się niepowodzeniem
    na rozjeżdżonej gałęzi
-3. W przypadku squash i commita scalającego edytuj wstępnie wypełniony tytuł i
-   opis commita. Rebase nie przyjmuje żadnego z nich i ukrywa oba pola
-4. Przeczytaj panel ostrzeżeń — wymienia nieudane kontrole i oczekujące recenzje,
-   ale Cię nie blokuje
+3. W przypadku squash i commita scalającego edytuj wstępnie wypełniony tytuł i opis commita.
+4. Przeczytaj ostrzeżenia, takie jak nieudane kontrole albo oczekujące recenzje. Nie blokują cię.
 5. Naciśnij przycisk scalania w panelu, aby potwierdzić
 
-Scalanie jest nieodwracalne: wypycha commity na forge, więc zamiast wpisu cofania
-dostaje krok potwierdzenia. Następnie pamięć podręczna PR-a jest unieważniana,
-jego status zmienia się na **Scalono**, a zdarzenie `PullRequestStatusChanged`
-zostaje wywołane ze statusem `merged`. To zdarzenie zwalnia efemeryczny worktree,
-który otworzył przycisk edytora, i uruchamia dwa wbudowane potoki: **Stale repository
-cleanup**, który usuwa nieaktualne worktree i foldery rozmów PR-a, oraz **Release
-notes**, który tworzy projekt wpisu w changelogu.
+Scalanie jest nieodwracalne i nie ma cofnięcia.
 
-:::note[Przestrzeń recenzji PR-a nie jest archiwizowana automatycznie]
-Automatyczne archiwizowanie rozmów przestrzeni recenzji jest podłączone do
-osobnego zdarzenia domenowego `PrMerged`, którego nic w produkcie obecnie nie
-emituje, więc po scaleniu przestrzeń pozostaje taka, jak ją zostawiłeś. Codzienne
-czyszczenie i tak odzyskuje jej worktree; usuń przestrzeń samodzielnie, jeśli
-chcesz ją usunąć z paska bocznego.
-:::
+Gdy gałąź ma konflikty, wyskakujące okno zamiast tego wymienia konfliktujące pliki, a **Poproś AI o rozwiązanie konfliktów** przekazuje je agentowi w czacie PR-a.
+
+## Reaguj na nieudane kontrole
+
+**Uruchom ponownie** uruchamia ponownie nieudane lub anulowane zadanie GitHub Actions z najnowszego commita; wymaga dostępu do zapisu w repozytorium oraz aplikacji GitHub z odczytem i zapisem w Actions. **Napraw wszystkie z agentem** wpisuje do pola tworzenia wiadomości w PR-ze prompt dotyczący każdego nieudanego sprawdzenia, abyś mógł go wysłać.
 
 ## Przekaż PR agentom-recenzentom
 
-Menu przepełnienia ⋯ na karcie Przegląd zawiera **Zapytaj AI**, które uruchamia
-wbudowany potok `pr_review` dla tego PR-a. Pojawia się tylko wtedy, gdy PR jest
-otwarty. Zobacz [Używaj recenzji opartej na
-AI](/pl-PL/podrecznik/poradniki/recenzja-ai/), aby dowiedzieć się, co robi potok
-i jak opublikować jego ustalenia, oraz [Obliczenia
-recenzji](/pl-PL/podrecznik/poradniki/obliczenia-recenzji/) o deterministycznym
-modelu kohort i osi.
-
-## Zrecenzuj zewnętrzny PR
-
-Control Center importuje także PR-y otwarte przez ludzi poza aplikacją. Powyższy
-przebieg recenzji jest identyczny. Zewnętrzne PR-y są wykrywane przez usługę
-odpytywania PR-ów.
-
-## Rozwiązywanie problemów
-
-### Mój hak pre-commit się nie uruchomił
-
-Commity wykonane w panelu Kontrola źródła pomijają haki Git repozytorium, tak jak `git commit --no-verify`. Serwer uruchamia Git na własnej maszynie, w drzewie, które mogą zmieniać agenty i pull requesty, więc nigdy nie uruchamia programu wybranego przez repozytorium. Uruchom sprawdzenia haka samodzielnie albo polegaj na CI.
+**Zapytaj AI** w menu PR-a uruchamia recenzję AI otwartego PR-a na poziomie recenzji, który wybierzesz. Zobacz [Użyj recenzji wspomaganej AI](/pl-PL/podrecznik/poradniki/recenzja-ai/), aby dowiedzieć się, co robi recenzja i jak opublikować jej uwagi.
 
 ## Powiązane poradniki
 
 - [Używaj recenzji opartej na AI](/pl-PL/podrecznik/poradniki/recenzja-ai/)
 - [Wyślij agentów-recenzentów](/pl-PL/podrecznik/poradniki/wysylanie-agentow-recenzentow/)
-- [Obliczenia recenzji (kohorty i osie)](/pl-PL/podrecznik/poradniki/obliczenia-recenzji/)
 - [Połącz host kodu](/pl-PL/podrecznik/poradniki/podlaczanie-hosta-kodu/)

@@ -2,7 +2,7 @@
 title: Ruang kerja pertama anda
 description: Cipta ruang kerja, daftarkan repo ke dalamnya dan saksikan sendiri sempadan pengasingannya.
 slug: ms-MY/manual-pengguna/tutorial/ruang-kerja-pertama
-sourceHash: d460acba4d4c2b430d91d55579c849037ff804b1
+sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
 ---
 
 ## Apa yang akan anda bina
@@ -14,52 +14,35 @@ Menjelang akhir tutorial ini, anda akan mempunyai:
 - Enam ejen yang disemai, satu daripadanya telah anda konfigurasikan dengan cukup baik untuk dijalankan
 - Ruang kerja kedua yang kosong, yang membuktikan sempadan pengasingan
 
-Onboarding sudah mencipta satu ruang kerja untuk anda. Tutorial ini sengaja mencipta satu yang baharu, supaya anda melihat setiap bahagian proses itu.
+Onboarding sudah mencipta satu ruang kerja untuk anda. Tutorial ini mencipta yang baharu, supaya anda melihat setiap bahagian proses itu.
 
-Mencipta ruang kerja memerlukan pemilik pelayan, orang yang menyediakan pelayan itu. Pada desktop yang menjalankan pelayannya sendiri, itu ialah anda. Pada pelayan orang lain, **Tambah ruang kerja** berkata "Hanya pemilik pelayan boleh mencipta ruang kerja. Minta mereka mencipta satu, atau minta admin ruang kerja menjemput anda." Lakukan salah satu daripada itu dan ikuti baki tutorial dalam ruang kerja tersebut. Mendaftarkan repositori dalam langkah 2 memerlukan admin ruang kerja, dan ruang kerja kedua dalam langkah 4 memerlukan pemilik pelayan sekali lagi.
+Anda perlu menjadi pemilik pelayan, orang yang menyediakan pelayan itu: hanya mereka boleh mencipta ruang kerja. Pada desktop yang menjalankan pelayannya sendiri, itu ialah anda.
 
-Sebelum anda mula, pilih checkout Git yang memenuhi ketiga-tiga syarat ini — langkah pendaftaran menolak apa-apa selainnya:
-
-- ia berada di dalam pokok kerja git
-- ia mempunyai remote `origin`
-- remote itu menunjuk ke github.com, gitlab.com atau bitbucket.org
+Sebelum anda mula, pilih checkout Git pada mesin yang menjalankan pelayan, yang `origin` remote-nya menunjuk ke github.com, gitlab.com atau bitbucket.org.
 
 ## Langkah 1: Cipta ruang kerja
 
 1. Klik cip ruang kerja pada bar tajuk
 2. Pilih **Tambah ruang kerja…**
 3. Masukkan nama yang mengenal pasti projek itu, seperti "api-service" atau "frontend-v2"
-4. Secara pilihan, pilih logo
-5. Klik **Tambah ruang kerja**
+4. Klik **Tambah ruang kerja**
 
-Control Center bertukar ke ruang kerja baharu itu dan membuka peti masuknya (`/workspaces/<id>/inbox`).
+Control Center bertukar ke ruang kerja baharu dan terus ke peti masuknya. Ruang kerja itu datang dengan ejen CEO, lima pakar (`qa`, `architect`, `engineer`, `librarian` dan `content-synthesizer`) dan pipeline terbina dalam.
 
-Di sebaliknya, pelayan menerbitkan peristiwa `WorkspaceCreated` dan menyemai ruang kerja itu dengan:
-
-- seorang **ejen CEO**, yang personanya ialah penyelarasan dan perwakilan
-- lima pakar — `qa`, `architect`, `engineer`, `librarian` dan `content-synthesizer` — masing-masing dengan arahan dan kemahirannya sendiri
-- templat pipeline terbina dalam dan baris pencetusnya
-
-Setiap ruang kerja yang anda cipta mendapat semua ini, bukan hanya yang pertama.
-
-Titik semak: buka **Tetapan → Ruang kerja → Ejen**. Enam ejen berada dalam senarai itu, masing-masing dengan cincin status berongga.
+Titik semak: buka **Tetapan → Ruang kerja → Ejen**. Enam ejen berada dalam senarai itu, masing-masing dengan cincin status berongga kerana belum ada yang pernah dijalankan.
 
 ## Langkah 2: Daftarkan repositori
 
 1. Pergi ke **Tetapan → Ruang kerja → Repositori**
 2. Klik **Tambah repositori**
-3. Semak imbas ke checkout anda. Dialog itu menelusuri folder pada mesin yang menjalankan `cc_server` — bukan klien anda — dan kekal di dalam root yang didedahkan oleh pelayan itu (direktori utama penggunanya secara lalai). Satu checkout git mendapat ikon folder yang tersendiri dan kotak centang; folder biasa tidak mendapat kedua-duanya, jadi hanya checkout boleh dipilih.
-4. Tandakan satu atau lebih checkout dan daftarkan kelompok itu. Pilihan kekal semasa anda bernavigasi, jadi anda boleh mengumpulkan beberapa dalam satu pusingan dan satu pilihan yang salah tidak pernah menggugurkan yang lain.
+3. Semak imbas ke checkout anda. Dialog itu memaparkan folder pada mesin yang menjalankan pelayan, bukan pada klien anda.
+4. Pilih checkout itu dan klik **Tambah repositori**
 
-Control Center membaca remote `origin` setiap checkout, menyelesaikan pemilik dan repo lalu mencipta baris repositori **di dalam ruang kerja ini**. Tiada langkah kedua untuk memautkannya: pendaftaran itulah yang menskopkannya.
-
-Mendaftarkan checkout yang sama dalam ruang kerja lain kemudiannya mencipta baris repositori kedua yang bebas dengan id tersendiri. Merentas ruang kerja, sesuatu checkout dikenal pasti melalui laluan sistem failnya, tidak pernah melalui id.
-
-Titik semak: repo itu muncul dalam senarai bersama `owner/repo` dan cawangan semasanya.
+Titik semak: repo itu muncul dalam senarai bersama nama `owner/repo` dan forjnya.
 
 ## Langkah 3: Jadikan seorang ejen boleh dijalankan
 
-Enam ejen yang baru disemai oleh ruang kerja ini tiada penyesuai dan tiada model. Penghantaran menjalankan mereka pada **Control Center (built-in)** dan, dengan tiada model ditetapkan, meminta model lalai daripada Anthropic — jadi mereka berfungsi hanya jika anda telah menyambungkan akaun Anthropic, dan pada model yang anda tidak pilih jika anda telah berbuat demikian. Onboarding kali pertama mengecap pilihannya pada setiap ejen dalam ruang kerja pertama, sekali sahaja; ruang kerja yang anda cipta selepas itu bermula dengan keenam-enamnya tidak ditetapkan. Tetapkan satu sekarang.
+Ejen dalam ruang kerja ini belum mempunyai penyesuai dan model: onboarding hanya menetapkannya dalam ruang kerja pertama anda. Tetapkan satu sekarang.
 
 1. Buka **Tetapan → Ruang kerja → Ejen**
 2. Pilih `engineer` dalam senarai ejen
@@ -68,17 +51,15 @@ Enam ejen yang baru disemai oleh ruang kerja ini tiada penyesuai dan tiada model
 
 Titik semak: buka semula ejen itu dan kedua-dua medan itu mengekalkan pilihan anda.
 
-Setiap ejen membawa penyesuai dan modelnya sendiri, jadi ulangi ini untuk mana-mana ejen lain yang anda ingin gunakan. [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/) merangkumi selebihnya borang itu.
-
 ## Langkah 4: Lihat sempadan pengasingan
 
 Cipta ruang kerja kedua daripada cip bar tajuk, tepat seperti dalam langkah 1. Kemudian perhatikannya:
 
 - **Tetapan → Ruang kerja → Repositori** kosong. Repo yang anda daftarkan sebentar tadi tidak ada di sana.
-- **Tetapan → Ruang kerja → Ejen** mengandungi enam ejen, tetapi ia baris yang berbeza — penyesuai yang anda tetapkan dalam langkah 3 sudah tiada.
+- **Tetapan → Ruang kerja → Ejen** mengandungi enam ejen, tetapi ia ejen yang berbeza: penyesuai yang anda tetapkan dalam langkah 3 tidak ditetapkan di sini.
 - Senarai ruang, tiket dan memori semuanya kosong.
 
-Tiada apa-apa yang bocor, kerana tiada apa untuk dibocorkan: baris setiap ruang kerja berada dalam fail pangkalan data ruang kerja itu sendiri. Bacaan merentas ruang kerja bukan pertanyaan yang ditapis, ia pertanyaan yang tiada tempat untuk dijalankan. Memadam ruang kerja ialah menyahpaut satu fail.
+Setiap ruang kerja menyimpan datanya dalam pangkalan datanya sendiri, jadi tiada apa dalam satu ruang kerja boleh mencapai yang lain.
 
 Tukar kembali dengan cip bar tajuk, atau buka **Urus ruang kerja** untuk melihatnya bersebelahan.
 

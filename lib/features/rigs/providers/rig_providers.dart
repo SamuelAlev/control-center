@@ -11,6 +11,7 @@ import 'package:control_center/core/providers/rpc_client_provider.dart';
 
 import 'package:control_center/di/demo_providers.dart';
 import 'package:control_center/features/rigs/providers/rig_access_provider.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The client adapter for server-hosted enclosures.
@@ -23,9 +24,17 @@ final rigRepositoryProvider = Provider<RemoteRigRepository>(
 /// A server with no hypervisor answers with an empty list rather than an
 /// error, so every rig surface degrades to an honest "not available here"
 /// state instead of a failure banner.
-final rigCapabilitiesProvider = FutureProvider<List<RigBackendView>>(
-  (ref) => ref.watch(rigRepositoryProvider).detect(),
-);
+///
+/// Re-read whenever the app comes back to the foreground. What is set up
+/// changes outside the app (a phone plugged in, an emulator started, a
+/// hypervisor installed), and the `[+]` menus offer only the machines this
+/// answer says can boot, so one read per session would keep hiding a machine
+/// that has since become ready.
+final rigCapabilitiesProvider = FutureProvider<List<RigBackendView>>((ref) {
+  final lifecycle = AppLifecycleListener(onResume: ref.invalidateSelf);
+  ref.onDispose(lifecycle.dispose);
+  return ref.watch(rigRepositoryProvider).detect();
+});
 
 /// The base images this host knows about and their state.
 ///

@@ -6,6 +6,7 @@ import 'package:cc_domain/features/pr_review/domain/entities/commit_status.dart'
 import 'package:cc_domain/features/pr_review/domain/entities/issue_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/job_run_detail.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_comment_hidden_reason.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_commit.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_label.dart';
@@ -234,15 +235,25 @@ class ForgeReaction {
 /// all — they only ride the GraphQL review node — so the adapter answers this
 /// from a lane the comment paths never use. One round trip per PR, not one
 /// per review; the caller joins by [reviewId].
+///
+/// The same lane is the only one that says whether the summary is hidden, so
+/// [hiddenReason] rides along instead of costing a second round trip.
 class PrReviewReactions {
   /// Creates a [PrReviewReactions].
-  const PrReviewReactions({required this.reviewId, required this.reactions});
+  const PrReviewReactions({
+    required this.reviewId,
+    required this.reactions,
+    this.hiddenReason,
+  });
 
   /// The review the reactions sit on.
   final int reviewId;
 
   /// The raw `(emoji, who)` pairs — same contract as [ForgeReaction].
   final List<ForgeReaction> reactions;
+
+  /// Why the summary is hidden on the forge, or null while it is shown.
+  final PrCommentHiddenReason? hiddenReason;
 }
 
 /// The reviewer picture for one PR: who was asked, who answered, and who owns
@@ -440,6 +451,17 @@ abstract interface class ForgePrClient {
 
   /// Top-level conversation comments.
   Future<List<IssueComment>> listIssueComments(
+    int prNumber, {
+    ForgeCancelToken? cancelToken,
+  });
+
+  /// The PR's hidden top-level conversation comments and why each is hidden,
+  /// by numeric comment id.
+  ///
+  /// Split from [listIssueComments] because GitHub's REST comment payload does
+  /// not say a comment is hidden; only GraphQL does. Empty on a forge that
+  /// cannot hide a comment: nothing is hidden there.
+  Future<Map<int, PrCommentHiddenReason>> listHiddenIssueComments(
     int prNumber, {
     ForgeCancelToken? cancelToken,
   });

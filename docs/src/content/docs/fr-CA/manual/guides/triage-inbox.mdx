@@ -2,13 +2,10 @@
 title: Trier votre boîte de réception
 description: Travaillez dans la boîte de réception unifiée — dégagez ce qui vous bloque, examinez ce qui vous attend et suivez vos propres PR.
 slug: fr-CA/manuel/guides/trier-boite-de-reception
-sourceHash: 78a60272d46bc865d25bd7bc98796a89978e3e7c
+sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
 ---
 
-Ce guide vous montre comment travailler dans la boîte de réception : la surface
-unique qui rassemble tout ce qui vous bloque ou vous demande explicitement — les
-approbations d’agent en attente, les synchronisations de tickets en échec et
-chaque PR qui vous concerne comme relecteur ou auteur.
+La boîte de réception rassemble tout ce qui vous bloque ou vous demande explicitement : les approbations d’agent en attente, les synchronisations de tickets en échec, les objectifs et propositions qui attendent une décision, et chaque PR qui vous concerne comme relecteur ou auteur.
 
 ## Ouvrir la boîte de réception
 
@@ -17,57 +14,12 @@ chaque PR qui vous concerne comme relecteur ou auteur.
    ouvertes en attente de votre revue.
 2. Ou appuyez sur <kbd>⌘K</kbd> et exécutez la commande de navigation **Boîte de
    réception**.
-3. Ou accédez directement à `/workspaces/<workspace-id>/inbox`.
 
-L’entrée de la barre latérale affiche toujours le compte en direct, vous pouvez
-donc voir le travail de tri s’accumuler sans ouvrir la page.
+## Lire la boîte de réception
 
-## Lire la gravité d’un coup d’œil
+La bande épinglée **Requiert votre attention** se trouve au-dessus des PR, la plus urgente d’abord, puis celle qui attend depuis le plus longtemps. Plus bas, les PR sont regroupées selon ce qui se passe ensuite : **En attente de votre revue**, **Renvoyées vers vous**, **Approuvé**, **Brouillons**, **En attente de relecteurs**, **En cours de fusion et récemment fusionnées**, **En attente de l’auteur**. Les sections du haut sont ce qui attend _vous_ ; le reste indique où en sont _vos_ PR. **En attente de votre revue** inclut les PR qui demandent encore une équipe dont vous faites partie.
 
-Balayez de haut en bas ; la boîte de réception est déjà classée par ordre
-d’urgence :
-
-1. Le bandeau épinglé **Requiert votre attention** se trouve au-dessus des
-   sections de PR. Chaque carte porte une puce de gravité. Les sources
-   enregistrées (un agent coincé sur une invite de confirmation, une
-   synchronisation de tickets dont le miroir du fournisseur est périmé) émettent
-   **Bloqué**.
-2. Dans le bandeau, la gravité la plus urgente passe en premier ; à gravité
-   égale, l’élément qui attend depuis le plus longtemps l’emporte.
-3. Sous le bandeau, les PR sont regroupées en sections fixes du cycle de vie de
-   la revue — **En attente de votre revue**, **Renvoyées vers vous**,
-   **Approuvées**, **Brouillons**, **En attente de relecteurs**, **En cours de
-   fusion et récemment fusionnées**, **En attente de l’auteur**. Les premières
-   sections montrent ce qui vous attend _vous_ ; les autres indiquent où en sont
-   _vos_ PR. **En attente de votre revue** comprend les PR qui demandent encore
-   une équipe dont vous faites partie, sur les forges qui en ont (GitHub retire
-   l’équipe dès qu’un coéquipier a fait sa revue).
-
-Un élément n’arrive dans la boîte de réception que s’il bloque quelque chose ou
-s’il vous demande explicitement. Un bandeau vide accompagné d’une liste de
-sections vide n’affiche **Vous êtes à jour** que lorsque ce vide est digne de
-confiance.
-
-## Une seule boîte de réception pour toutes les forges
-
-Si l’espace de travail contient des dépôts sur plus d’un hébergeur de code, la
-boîte de réception les fusionne en un seul flux — une PR GitHub et une PR
-Bitbucket se trouvent dans la même section, triées par heure plutôt que
-regroupées par fournisseur. C’est la méta `repo #number` de la ligne qui permet
-de les distinguer.
-
-« Vos PR » est résolu **par forge**, car vous êtes un compte différent sur
-chacune. Une PR n’est considérée comme la vôtre, ou comme sollicitant votre
-revue, que lorsqu’elle correspond à votre identité sur la forge où ce dépôt
-réside réellement.
-
-Une forge hors service ou non connectée n’apporte rien et laisse le reste de la
-boîte de réception intact — une connexion brisée ne vide jamais toute la liste.
-L’état vide signale une réserve plutôt que **Vous êtes à jour** lorsque
-toutes les connexions de forge sont encore non résolues (**Impossible de
-confirmer votre compte GitHub** — le texte mentionne tout de même GitHub),
-lorsque githubstatus.com signale un incident, ou lorsqu’une installation de
-GitHub App couvrant des dépôts liés est suspendue.
+Les PR de chaque forge de l’espace de travail se trouvent dans les mêmes sections. Une forge qui est hors service ou non connectée laisse le reste intact ; voir [Connecter un hébergeur de code](/fr-CA/manuel/guides/connecter-hebergeur-de-code/#espaces-de-travail-mixtes). **Vous êtes à jour** ne s’affiche que lorsque la boîte de réception peut se fier à son vide. Sinon, elle indique pourquoi elle peut être erronée, par exemple **Impossible de confirmer votre compte GitHub** ou **GitHub est peut-être hors service**.
 
 ## Vider le bandeau d’attention
 
@@ -77,32 +29,10 @@ Chaque carte du bandeau propose une seule action suivante :
    **Examiner** — vous arrivez dans l’espace de cet agent avec sa confirmation
    en attente. Approuvez ou refusez sur place (voir
    [Clavarder avec un agent](/fr-CA/manuel/guides/clavarder-avec-agent/)).
-2. Si une carte indique **Échec de la synchronisation** pour un fournisseur,
-   cliquez sur **Ouvrir** — vous arrivez dans **Paramètres → Espace de travail →
-   Intégrations**, dont la carte **État de la synchronisation** montre la dernière
-   synchronisation de chaque connexion, sa série d’échecs consécutifs et son
-   dernier résultat. Seul le dernier échec par fournisseur apparaît dans la
-   boîte de réception, donc une synchronisation rétablie efface la carte.
-3. Si une carte indique **L'objectif attend une révision** ou **L'objectif a besoin de vous**, cliquez sur **Examiner** : vous arrivez sur la page de l’objectif, où vous l’approuvez, le reprenez ou répondez à ce qu’il attend. La reprise est réservée à la personne qui a lancé l’objectif. L’approbation d’un objectif lancé par un pipeline est réservée à la personne qui a lancé cette exécution (voir [Poursuivre un objectif](/fr-CA/manuel/guides/poursuivre-objectif/)). Seuls les objectifs que vous pouvez gérer sont listés : un objectif qui attend une révision, ou un objectif que vous avez lancé et qui attend une personne.
+2. Si une carte indique **Échec de la synchronisation** pour un fournisseur, cliquez sur **Ouvert** — vous arrivez dans **Paramètres → Espace de travail → Intégrations**, dont la carte **État de la synchronisation** montre la dernière synchronisation de chaque connexion et propose **Synchroniser**.
+3. Si une carte indique **L'objectif attend une révision** ou **L'objectif a besoin de vous**, cliquez sur **Revue** — vous arrivez sur la page de l’objectif, où vous l’approuvez, le reprenez ou répondez à ce qu’il attend (voir [Poursuivre un objectif](/fr-CA/manuel/guides/poursuivre-objectif/)). Seuls les objectifs que vous pouvez gérer sont listés.
 4. Si une carte indique **Amélioration proposée**, cliquez sur **Examiner** : vous arrivez sur la proposition, où vous l’acceptez ou la rejetez.
 3. Les cartes disparaissent d’elles-mêmes dès que l’état sous-jacent se règle (l’agent a sa réponse, la synchronisation se rétablit, l’objectif avance, la proposition est tranchée) — il n’y a rien à rejeter manuellement.
-
-:::note[Ce sont des confirmations par tour, pas des approbations de gouvernance]
-Une carte « approbation d’agent » correspond à un agent en cours d’exécution qui
-s’interrompt pour demander la permission d’une action, dans sa propre
-conversation. C’est une chose différente de l’enregistrement de gouvernance
-`Approval` que les agents créent avec les outils MCP d’approbation — ceux-ci
-n’ont aucun écran humain nulle part dans l’application et n’apparaissent jamais
-ici.
-:::
-
-:::caution[L’état de la synchronisation est en lecture seule]
-La carte rend compte des connexions de synchronisation de tickets ; à part un
-bouton **Synchroniser**, elle ne peut ni en créer, ni en modifier, ni en
-reconnecter une, et aucun autre écran ne le peut non plus. Sans connexion
-configurée, elle indique simplement « Aucune connexion de synchronisation », ce
-que montre un espace de travail neuf.
-:::
 
 ## Filtrer sur ce qui bloque
 
@@ -115,17 +45,7 @@ que montre un espace de travail neuf.
    d’éléments de la boîte de réception chaque option touche.
 3. Les filtres actifs apparaissent sous forme de puces dans la barre au-dessus
    de la liste ; cliquez sur le ✕ d’une puce pour retirer ce critère.
-4. Utilisez le rail de gauche pour sauter entre les sections — chaque entrée
-   affiche son compte en direct et le surlignage suit votre position de
-   défilement. Cliquez sur l’en-tête d’une section pour replier les sections que
-   vous ne triez pas (par exemple **Brouillons** pendant que vous videz vos
-   revues).
-5. Cliquez sur l’en-tête d’une colonne (titre, modifications ou mise à jour)
-   pour trier toutes les sections ; cliquez de nouveau sur la colonne active
-   pour inverser le sens. Le bouton d’options d’affichage contrôle la visibilité
-   des brouillons, la fenêtre des fusions récentes, les propriétés des lignes,
-   le tri et le regroupement (seul le regroupement par auteur change la
-   disposition de la boîte de réception).
+4. Utilisez le rail de gauche pour sauter entre les sections, et cliquez sur l’en-tête d’une section pour replier celles que vous ne triez pas (par exemple **Brouillons** pendant que vous videz vos revues).
 
 Les filtres ici sont indépendants de la file de PR — restreindre la boîte de
 réception ne change jamais les filtres de la file, et vice versa.
@@ -141,48 +61,9 @@ réception ne change jamais les filtres de la file, et vice versa.
    suivi à un agent.
 4. Si la PR se trouve dans **Approuvées**, fusionnez-la depuis la page de
    détail.
-5. Si vous préférez déléguer une revue plutôt que de la faire vous-même, voir
-   [Lancer des agents relecteurs](/fr-CA/manuel/guides/lancer-relecteurs/) et
-   [le cycle de vie du lancement](/fr-CA/manuel/concepts/cycle-de-vie-du-lancement/).
+5. Si vous préférez déléguer une revue plutôt que de la faire vous-même, voir [Lancer des agents relecteurs](/fr-CA/manuel/guides/lancer-relecteurs/).
 
-Dès que l’état sous-jacent change (votre revue est enregistrée, la PR est
-fusionnée), le classificateur reclasse automatiquement la PR dans sa nouvelle
-section.
-
-## Annuler une action erronée
-
-1. Appuyez sur <kbd>⌘Z</kbd> pour annuler la dernière action, sur <kbd>⌘⇧Z</kbd>
-   pour la rétablir.
-2. Si un champ de texte a le focus, ⌘Z modifie plutôt le texte de ce champ —
-   cliquez à l’extérieur du champ d’abord pour annuler une action au niveau de
-   l’application.
-
-## Consulter les raccourcis sur place
-
-Appuyez sur <kbd>?</kbd> (quand aucun champ de texte n’a le focus) pour ouvrir
-l’aide-mémoire des raccourcis clavier. Il énumère chaque raccourci actif sur la
-route actuelle, y compris le raccourci de filtre <kbd>f</kbd> de la boîte de
-réception. La carte complète se trouve dans
-[la référence des raccourcis clavier](/fr-CA/manuel/reference/raccourcis-clavier/).
-
-## La piloter depuis la palette de commandes
-
-1. Appuyez sur <kbd>⌘K</kbd> n’importe où pour ouvrir la palette de commandes.
-2. Tapez **Boîte de réception** pour sauter à la page, ou tapez le titre d’une
-   PR — la palette énumère les PR correspondantes et ouvre celle que vous
-   choisissez.
-3. Pendant que la boîte de réception est ouverte, exécutez **Copier le lien de
-   cette page** pour copier cette URL afin de la partager. La commande copie
-   la route actuelle, ce n’est donc l’URL de la boîte de réception que lorsque
-   vous êtes sur cette page.
-
-## Actualiser à la demande
-
-La boîte de réception se met à jour en direct, mais si vous soupçonnez des
-données périmées, cliquez sur la commande d’actualisation de la barre d’outils —
-elle force un balayage immédiat côté serveur de chaque forge connectée et
-récupère de nouveau les superpositions de fusion et de revue. L’icône tourne
-jusqu’à ce que chaque récupération soit terminée.
+La boîte de réception se met à jour en direct. Si vous soupçonnez des données périmées, cliquez sur la commande d’actualisation de la barre d’outils pour vérifier chaque forge connectée immédiatement.
 
 ## Guides connexes
 

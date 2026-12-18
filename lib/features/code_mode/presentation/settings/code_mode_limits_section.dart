@@ -177,6 +177,7 @@ class _CodeModeLimitsSectionState extends ConsumerState<CodeModeLimitsSection> {
                 description: spec.description(l10n),
                 hint: spec.range(l10n),
                 error: spec.validate(l10n, _fields[spec.key]!.text),
+                trailingControl: true,
                 controlWidth: 200,
                 child: CcTextField(
                   controller: _fields[spec.key],

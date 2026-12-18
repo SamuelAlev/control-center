@@ -1,8 +1,8 @@
 ---
 title: Pipelines et automatisation
-description: Pourquoi les pipelines séparent l’ordonnancement du travail, ce qui démarre réellement une exécution et lesquels des modèles intégrés sont actifs dès l’installation.
+description: Pourquoi les pipelines séparent la planification du travail, ce qui en lance un, où travaillent leurs agents et quels pipelines intégrés sont actifs d’emblée.
 slug: fr-CA/manuel/concepts/pipelines
-sourceHash: 7dbf33c34398c6e55e8d706db7822a8a8d165756
+sourceHash: a575d482a5aab7ed922975f5936c12e1adbaf5ae
 ---
 
 Les pipelines forment la moitié déterministe de Control Center. Un agent décide
@@ -16,198 +16,59 @@ Ils existent pour trois raisons : enchaîner un processus répétitif à plusieu
 étapes, coordonner plusieurs agents en séquence ou en parallèle et réagir à
 quelque chose qui s’est produit sans intervention humaine.
 
-## Modèles et exécutions
+## Pipelines et exécutions
 
-Un **modèle** (`PipelineDefinition`) est le DAG déclaratif : les étapes, les
-entrées déclarées et la configuration. Il réside dans la base de données propre à
-l’espace de travail. Une **exécution** (`PipelineRun`) est l’instanciation de ce
-modèle : elle porte un magasin d’état modifiable, des totaux de coût et de jetons
-ainsi qu’un état par étape.
+**Un pipeline** est le graphe : étapes, entrées déclarées et configuration, stockés dans l’espace de travail. Une **exécution** en est une instance, avec son propre état, son coût et son statut par étape. Les exécutions survivent à un redémarrage du serveur et reprennent là où elles se sont arrêtées.
 
-Un même modèle compte plusieurs exécutions. Les exécutions survivent à un
-redémarrage : le moteur recharge les exécutions en cours et les reprend là où
-elles se sont arrêtées.
-
-Deux filets de sécurité font délibérément échouer toute l’exécution plutôt que de
-reprendre une étape, car une reprise serait pire qu’un arrêt :
-
-- Une étape qui est `suspended` depuis plus longtemps que `suspendedStepTimeout`
-  (24 heures par défaut) attend des tickets qui n’atteindront jamais un état
-  terminal; elle est donc mise en échec pour libérer l’exécution. L’exemption est
-  `extras['awaitApproval'] == true` — c’est la porte d’approbation partielle
-  `orchestration.awaitApproval`. `human.gate` n’est pas exempté.
-- Une étape déclarée `extras: {'idempotent': false}` qui était en cours au moment
-  de l’arrêt du serveur peut avoir déjà appliqué son effet de bord (une sauvegarde
-  de l’espace de travail, un nettoyage d’arbre de travail). La réexécuter pourrait appliquer
-  l’effet deux fois; le moteur la met donc en échec et vous laisse décider de la
-  nouvelle tentative.
+Deux garde-fous font échouer une exécution plutôt que de la reprendre, car la reprise serait pire que l’arrêt : une étape suspendue depuis plus de 24 heures (une porte d’approbation d’une orchestration, ou une étape qui poursuit un objectif, peut attendre plus longtemps), et une étape marquée comme non idempotente, comme une sauvegarde, qui était en cours lorsque le serveur s’est arrêté. La relancer pourrait appliquer deux fois son effet de bord ; la nouvelle tentative vous revient donc.
 
 ## Le type planifie, le corps travaille
 
-Une étape comporte deux parties orthogonales, et c’est en les gardant distinctes
-que le moteur reste petit.
+Une étape a deux parties. Son **type** indique au moteur _quand_ elle peut s’exécuter par rapport aux étapes qui la précèdent : après que toutes sont terminées, quel que soit leur état, ou comme une seule branche choisie par un routeur. Son **corps** est le _travail_ : déléguer à un agent, exécuter un script, publier un commentaire. De nombreux nœuds de la bibliothèque partagent un même corps avec des préréglages différents. Voir [Étapes de pipeline](/fr-CA/manuel/reference/etapes-de-pipeline/) pour les deux catalogues.
 
-Le **type** (`StepKind`) indique au moteur _quand_ une étape devient exécutable
-par rapport à ses étapes en amont — c’est la seule chose que l’ordonnanceur a
-besoin de savoir. Il y en a six : `trigger`, `listen`, `join`, `router`,
-`forEach` et `terminal`. Le **corps** (`bodyKey`) est le _travail_ que l’étape
-accomplit une fois planifiée. Les corps sont des fermetures enregistrées par clé
-au démarrage du serveur, de sorte que plusieurs étapes de types différents
-peuvent partager un même corps : plusieurs étapes `listen` exécutant toutes
-`conversation.promptAgent`, par exemple.
+## Où travaillent les agents
 
-Comme la sémantique d’ordonnancement tient dans six types, le catalogue des
-comportements peut grandir sans que personne ne touche à l’ordonnanceur. Voir
-[Types d’étapes de pipeline](/fr-CA/manuel/reference/etapes-de-pipeline/) pour le
-catalogue complet des types, des corps et de leur configuration.
+Les étapes d’agent n’ouvrent jamais de conversation qui leur est propre. Une étape **Open conversation** ouvre un seul espace pour l’exécution, avec les dépôts qu’elle extrait, et les étapes d’agent qui suivent rejoignent cette salle. Chaque étape d’agent travaille dans sa propre conversation nommée (les étapes portant le même nom en partagent une), de sorte qu’un déploiement vers plusieurs réviseurs partage une seule copie de travail tout en conservant à chacun un fil lisible. Une étape peut aussi pointer vers un espace existant à la place.
 
-Deux conséquences de la conception par registre valent la peine d’être connues
-avant de rédiger un modèle à la main :
-
-- Une étape dont le `bodyKey` n’est pas enregistré produit un **avertissement au
-  chargement du modèle**, puis ne s’exécute jamais. Rien n’échoue bruyamment en
-  cours d’exécution. Les étapes `trigger` et `terminal` sont exemptées de cet
-  avertissement : le déclencheur exécute quand même le corps sans effet
-  `pipeline.trigger` pour que les écouteurs en aval se déclenchent; une étape
-  `terminal` n’a pas de corps et sert de sentinelle à l’ordonnanceur.
-- Les clés de la table `extras` d’un nœud exigent une **correspondance exacte et
-  sont ignorées silencieusement dans le cas contraire**. Seule
-  `extras['spaceId']` place le travail d’une étape d’agent dans une conversation
-  existante. `extras['mode']` (`chat` / `plan` / `review`) est lu sur le nœud qui
-  *ouvre* l’espace (`messaging.createSpace`, `review` par défaut) — une étape
-  d’agent ultérieure ne peut pas modifier les autorisations d’une conversation à
-  laquelle elle s’est jointe. Toute autre variante de l’une ou l’autre clé est
-  ignorée.
+Le mode de la salle s’applique à chaque conversation qu’elle contient, sauf si une étape en nomme une autre : une étape de recherche peut rester en lecture seule à côté d’une étape qui valide des commits.
 
 ## État et flux de données
 
-Les étapes ne s’appellent pas entre elles. Elles lisent et écrivent dans un
-magasin d’état partagé rattaché à l’exécution : une étape lit ses entrées par
-clé, s’exécute, puis réécrit sa sortie sous sa propre `outputKey`. Un
-`StateReducer` fusionne les écritures concurrentes lorsque des branches
-parallèles visent la même clé, et un `TemplateRenderer` remplace les espaces
-réservés `{{...}}` dans les prompts et les scripts à partir de ce même état.
+Les étapes ne s’appellent pas entre elles. Elles lisent et écrivent dans un magasin d’état partagé rattaché à l’exécution : une étape lit ses entrées par clé, s’exécute, puis réécrit sa sortie sous sa propre clé de sortie. Lorsque des branches parallèles écrivent la même clé, le réducteur de l’étape les fusionne, et les espaces réservés `{{...}}` dans les prompts et les scripts sont remplis à partir de ce même état.
 
 C’est pourquoi un pipeline est inspectable après coup — le magasin d’état
 constitue tout le récit de l’exécution.
 
 ## Ce qui démarre une exécution
 
-Des lignes `PipelineTrigger` déclarent quand un modèle démarre automatiquement.
-Il existe quatre types :
+Un pipeline démarre à la main (un déclencheur **Exécution manuelle** le place sur la page d’exécution), selon un calendrier, sur un webhook entrant, ou sur l’un des 24 [événements de domaine](/fr-CA/manuel/reference/evenements-de-domaine/), comme une demande de tirage fusionnée ou un ticket assigné. Chaque déclencheur a son propre nœud de départ : une exécution manuelle et une exécution planifiée peuvent donc emprunter des chemins différents vers le même travail.
 
-| Déclencheur            | Démarre une exécution quand                                                                                                                  |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Événement de domaine** | Un [événement de domaine](/fr-CA/manuel/concepts/evenements-de-domaine/) correspondant se produit — par exemple `PullRequestPublished` ou `TicketAssigned` |
-| **Planification**      | Une expression cron ou d’intervalle arrive à échéance                                                                                        |
-| **Manuel**             | Vous l’exécutez à la main; c’est la présence d’un déclencheur manuel activé qui fait apparaître le modèle dans le sélecteur d’exécution      |
-| **Webhook**            | Un système externe envoie une requête POST à `/webhooks/<token>` sur le port HTTP du serveur                                                 |
+Une exécution lancée par un calendrier, un webhook ou un événement n’a personne derrière elle ; elle agit donc pour l’espace de travail plutôt que pour une personne. C’est pourquoi activer un tel déclencheur exige un administrateur de l’espace de travail, à moins que chaque étape qu’il atteint ne fasse que router, n’attende une personne, n’affiche un message ou une notification, ou n’indexe du code.
 
-Les déclencheurs d’événement forment un ensemble fermé : 16 types d’événements
-sont connus du répartiteur et proposés dans le sélecteur
-(`EventPayloadMapper.knownEventTypes`), et rien d’autre ne peut démarrer un
-pipeline. Quatorze de ces 16 types ont une correspondance de payload. Deux —
-`TicketCreated` et `TicketStatusChanged` — n’en ont aucune; un déclencheur posé
-sur l’un ou l’autre reste donc activé sans jamais se déclencher. Voir
-[Événements de domaine](/fr-CA/manuel/concepts/evenements-de-domaine/) pour la
-liste complète.
+Les pipelines n’écrivent sur GitHub que depuis le serveur : l’étape **Post PR comment** publie un commentaire, et une étape d’agent pousse et ouvre des demandes de tirage par la passerelle de son exécution. Le jeton GitHub d’une étape de script ne fait que lire. Aucune étape ne fusionne ; c’est une personne qui le fait. Sur Control Center Connect, une exécution que personne n’a lancée, comme `ticket_to_pr` déclenchée par **Ticket assigné**, ne peut ni pousser ni ouvrir une demande de tirage.
 
-Le jeton de webhook sert aussi de secret HMAC : l’en-tête
-`X-Hub-Signature-256: sha256=<hex>` de la requête est vérifié par rapport à
-`HMAC-SHA256(body, token)`, les livraisons non vérifiées sont rejetées et ne
-peuvent pas être rejouées, et les doublons sont écartés au moyen de `dedupe_key`.
-Comme les lignes de déclencheur sont uniques pour (espace de travail, type
-d’événement, modèle), un modèle peut détenir au plus un déclencheur de webhook et
-un déclencheur par type d’événement de domaine.
+## Pipelines intégrés
 
-Les modèles intégrés amorcent leurs **déclencheurs manuels et d’événement
-activés**; **les déclencheurs planifiés sont amorcés désactivés**, de sorte qu’un
-balayage récurrent reste toujours optionnel.
+Chaque espace de travail reçoit quatorze pipelines intégrés. Ils sont en lecture seule : pour en modifier un, dupliquez-le et modifiez la copie. Leurs déclencheurs restent à votre choix : vous pouvez les activer ou les désactiver, les replanifier ou les filtrer, et ces choix survivent aux mises à jour.
 
-## Les modèles livrés désactivés
+- Toujours actifs, impossibles à désactiver : **Revue de PR** (`pr_review`), **Résumé des réunions** (`meeting_summary`), **Indexer le code du dépôt** (`index_code`), **Nettoyage des arbres de travail obsolètes** (`pr_merged_cleanup`, quotidiennement et lorsqu’un espace est supprimé) et **Analyse des compétences** (`skill_analysis`).
+- Activé par défaut : **Workspace backup** (`workspace_backup`, chaque semaine).
+- Désactivés jusqu’à ce que vous les activiez : `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` et `pr_digest`.
 
-Treize modèles de pipeline sont amorcés dans chaque espace de travail et **huit
-d’entre eux sont livrés désactivés** : `external_pr_welcome`, `cross_review`,
-`ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` et
-`pr_digest`.
-
-C’est le point qui surprend. Leurs déclencheurs sont amorcés *activés*, mais
-`PipelineEngine.start` refuse un modèle désactivé et retourne null — le
-déclencheur se déclenche donc dans le vide et aucune exécution n’apparaît.
-**C’est le modèle, et non le déclencheur, qui est l’interrupteur.** Activez-le
-dans Paramètres → Espace de travail → Modèles de pipeline avant de vous attendre
-à ce que l’un de ces huit fasse quoi que ce soit.
-
-Réamorcer un espace de travail préserve ce que vous avez choisi : votre réglage
-`isEnabled` et vos lignes de déclencheur existantes survivent. Il existe
-exactement une exception délibérée — la planification quotidienne de
-`pr_merged_cleanup` est activée de force même si elle était désactivée
-auparavant, parce qu’il s’agit de la collecte des déchets. Sans elle, les lignes
-d’arbres de travail, les partitions de graphe de code et les copies par copie sur
-écriture s’accumulent, et cela n’a jamais été censé être un choix de
-l’utilisateur.
-
-Une autre asymétrie vaut la peine d’être connue : le modèle intégré `pr_review`
-ne publie délibérément plus dans GitHub. Publier une révision est une étape
-distincte, soumise à l’approbation de l’utilisateur, et un pipeline qui publierait
-directement ferait une double publication. `cross_review`, `ticket_to_pr`,
-`pr_triage`, `pre_merge_gate` et `external_pr_welcome` publient toujours un
-commentaire dans GitHub lorsqu’ils s’exécutent.
-
-Ils le font depuis le serveur, par l’étape **Post PR comment** (`prReview.comment`),
-jamais depuis un script shell : les étapes shell d’un pipeline et les bacs à sable
-de ses agents détiennent un jeton GitHub en lecture seule. La même règle façonne
-le reste :
-
-- `external_pr_welcome` publie son message d’accueil comme `message` de cette
-  étape.
-- `ticket_to_pr` demande à l’agent développeur de pousser `agent/<ticket_id>`
-  (via la passerelle d’exécution), puis d’ouvrir la PR en brouillon avec
-  `open_pull_request`, sous la connexion GitHub de la personne qui a lancé
-  l’exécution, ou sous l’identité du robot si personne ne l’a fait. Ces deux
-  actions respectent les règles de l’espace de travail **Pousser vers un dépôt
-  distant** et **Ouvrir une pull request**. Sur Control Center Connect, une
-  exécution que personne n’a demandée, comme celle déclenchée par
-  `TicketAssigned`, ne peut ni pousser ni ouvrir la PR : le robot de l’application
-  partagée ne fait que lire et commenter.
-- `pre_merge_gate` ne fusionne jamais. Une approbation à sa barrière indique que
-  la PR est prête pour qu’un mainteneur la fusionne ; un rejet indique que des
-  modifications sont demandées. Une personne fusionne depuis la page de la PR.
-
-## Ce que le moteur sait
-
-`PipelineEngine` crée l’enregistrement d’exécution, planifie le nœud de départ
-correspondant au type d’événement de l’exécution, puis parcourt le DAG : à mesure
-que les étapes se terminent, il évalue les déclencheurs en aval, résout les
-branches du routeur, attend les jointures, applique les politiques de nouvelle
-tentative et le mode « continuer en cas d’échec », puis persiste l’état, les
-coûts et les erreurs à chaque étape. Les arêtes qui quittent un autre point de
-départ sont ignorées pour cette exécution, de sorte qu’un déclenchement planifié
-n’attend pas une condition réservée au mode manuel.
-
-Ce qu’il ne connaît *pas*, c’est tout ce qui touche aux tickets, au lancement, à
-GitHub ou à la messagerie. Son seul point d’extension est le
-`PipelineBodyRegistry`. Ce sont les corps qui y sont enregistrés qui détiennent
-`AgentDispatchPort`, `MessagingPort` et leurs pairs — c’est pourquoi ajouter une
-capacité aux pipelines n’oblige jamais à modifier l’ordonnanceur.
+**Le pipeline, et non le déclencheur, est l’interrupteur.** Les déclencheurs des huit pipelines livrés désactivés sont déjà activés, mais un pipeline désactivé refuse tout démarrage ; rien ne s’exécute donc tant que vous n’activez pas le pipeline dans **Paramètres → Espace de travail → Pipelines**. Les déclencheurs planifiés de ces pipelines sont également livrés désactivés.
 
 ## Gestion des erreurs
 
-Une étape qui échoue enregistre son message d’erreur et passe à `failed`. Si
-l’étape déclare `continueOnFail`, les étapes en aval se poursuivent et l’erreur
-est conservée dans l’état de l’exécution; sinon, l’exécution échoue. Une étape
-dotée d’un `StepRetryPolicy` est d’abord réessayée, avec un délai de reprise
-linéaire ou exponentiel, avant que l’un ou l’autre de ces comportements ne
-s’applique.
+Une étape en échec enregistre son message d’erreur et passe à `failed`. Si l’étape déclare `continueOnFail`, les étapes en aval se poursuivent et l’erreur est conservée dans l’état de l’exécution ; sinon, l’exécution échoue. Une étape dotée d’une politique de reprise est d’abord réessayée, avec un délai de reprise linéaire ou exponentiel, avant que l’un ou l’autre de ces comportements ne s’applique.
 
 ## Voir aussi
 
-- [Événements de domaine](/fr-CA/manuel/concepts/evenements-de-domaine/) : ce qu’un déclencheur d’événement écoute
+- [Événements de domaine](/fr-CA/manuel/reference/evenements-de-domaine/) : ce qu’un déclencheur d’événement écoute
 - [Orchestration](/fr-CA/manuel/concepts/orchestration/) : un plan que vous approuvez, compilé en l’un de ces pipelines
 - [Tickets et délégation](/fr-CA/manuel/concepts/tickets/) : ce que les étapes de pipeline créent et terminent
 - [Types d’étapes de pipeline](/fr-CA/manuel/reference/etapes-de-pipeline/) : le catalogue complet des types, des corps et de la configuration
 - [Créer votre premier pipeline](/fr-CA/manuel/tutoriels/premier-pipeline/)
-- [Créer un modèle de pipeline](/fr-CA/manuel/guides/creer-pipeline/)
+- [Créer un pipeline](/fr-CA/manuel/guides/creer-pipeline/)
 - [Exécuter un pipeline manuellement](/fr-CA/manuel/guides/executer-pipeline/)
 - [Surveiller les exécutions de pipeline](/fr-CA/manuel/guides/surveiller-pipelines/)
 - [Configurer des déclencheurs de pipeline](/fr-CA/manuel/guides/declencheurs-de-pipeline/)

@@ -120,7 +120,7 @@ step.
 
 </td>
 <td width="50%">
-  <a href="https://usectrl.dev/manual/guides/create-pipeline/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/pipelines-still.webp"><img src="assets/readme/pipelines.webp" alt="The Control Center pipeline editor: a pull request review template that fans out to QA, engineering, architecture, security and performance reviewers." width="100%" /></picture></a>
+  <a href="https://usectrl.dev/manual/guides/create-pipeline/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/pipelines-still.webp"><img src="assets/readme/pipelines.webp" alt="The Control Center pipeline editor: a pull request review pipeline that fans out to QA, engineering, architecture, security and performance reviewers." width="100%" /></picture></a>
 </td>
 </tr>
 <tr>

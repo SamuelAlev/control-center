@@ -18,6 +18,7 @@ import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/github_user_mention.dart';
+import 'package:control_center/shared/widgets/markdown/markdown_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -750,6 +751,57 @@ void main() {
           closeTo(before, 8),
           reason: 'mixed short/tall rows must not resize the Overview thumb',
         );
+      },
+    );
+
+    testWidgets(
+      "a comment's private attachment loads by the pre-signed URL in its HTML",
+      (tester) async {
+        // A private repository's `user-attachments` URL resolves only against
+        // a browser session. The comment's `body_html` carries the fetchable
+        // form; without it the image stayed an "Open in browser" card while
+        // the same file in the PR description loaded.
+        const uuid = 'afc1ffe4-536f-444f-bc06-58aa9cd6bb6a';
+        // Expired on purpose (`{"exp":1}`): the image then holds its box and
+        // asks for a refresh, so the test opens no socket.
+        const signed =
+            'https://private-user-images.githubusercontent.com/8978270/'
+            '746651354-$uuid.png?jwt=eyJhbGciOiJIUzI1NiJ9.eyJleHAiOjF9.sig';
+        await tester.pumpWidget(
+          _wrap(
+            CustomScrollView(
+              slivers: [PrActivityTimeline(pr: _pr(), prRef: _prRef)],
+            ),
+            comments: const [],
+            reviews: const [],
+            issueComments: [
+              IssueComment(
+                id: 500,
+                body:
+                    'this keeps happening\n\n<img width="471" height="271" '
+                    'alt="image" src="https://github.com/user-attachments/'
+                    'assets/$uuid" />',
+                bodyHtml:
+                    '<p dir="auto">this keeps happening</p>'
+                    '<a href="$signed"><img width="471" height="271" '
+                    'alt="image" src="$signed"></a>',
+                user: const PrUser(login: 'jcosta33', avatarUrl: ''),
+                createdAt: _t0.add(const Duration(hours: 2)),
+              ),
+            ],
+            commits: const [],
+            events: const [],
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        final image = tester.widget<MarkdownImage>(find.byType(MarkdownImage));
+        expect(image.uri.toString(), signed);
+        expect(image.onAttachmentLoadFailed, isNotNull);
+
+        // Let the credential grace timer run out before teardown.
+        await tester.pump(const Duration(seconds: 9));
       },
     );
 

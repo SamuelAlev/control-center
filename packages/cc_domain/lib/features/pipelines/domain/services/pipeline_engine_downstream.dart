@@ -92,20 +92,20 @@ extension _PipelineDownstream on PipelineEngine {
       PipelineRunStatus.completed => PipelineRunCompleted(
         workspaceId: run.workspaceId,
         pipelineRunId: run.id,
-        templateId: run.templateId,
+        pipelineId: run.pipelineId,
         occurredAt: now,
       ),
       PipelineRunStatus.failed => PipelineRunFailed(
         workspaceId: run.workspaceId,
         pipelineRunId: run.id,
-        templateId: run.templateId,
+        pipelineId: run.pipelineId,
         errorMessage: error ?? 'Pipeline run failed',
         occurredAt: now,
       ),
       _ => PipelineRunCancelled(
         workspaceId: run.workspaceId,
         pipelineRunId: run.id,
-        templateId: run.templateId,
+        pipelineId: run.pipelineId,
         occurredAt: now,
       ),
     });
@@ -120,7 +120,7 @@ extension _PipelineDownstream on PipelineEngine {
             _ => 'Run cancelled',
           },
     );
-    await _admitNext(run.workspaceId, run.templateId);
+    await _admitNext(run.workspaceId, run.pipelineId);
   }
 
   Future<void> _evaluateDownstream({
@@ -198,7 +198,7 @@ extension _PipelineDownstream on PipelineEngine {
     final skippedSoFar = <String>{...skipped};
     for (final stepId in plan.toSkip) {
       final now = DateTime.now();
-      final reason = _bypassReason(
+      final reason = downstreamBypassReason(
         definition: definition,
         stepId: stepId,
         skipped: skippedSoFar,
@@ -266,56 +266,21 @@ extension _PipelineDownstream on PipelineEngine {
     }
   }
 
-  /// Why the planner skipped [stepId]: the step it follows was skipped, or a
-  /// router took another branch. Null when neither can be named.
-  String? _bypassReason({
-    required PipelineDefinition definition,
-    required String stepId,
-    required Set<String> skipped,
-    required Map<String, String> chosenRoutes,
-  }) {
-    String name(String id) {
-      final label = definition.step(id)?.config.label?.trim();
-      return label == null || label.isEmpty ? id : label;
-    }
-
-    final step = definition.step(stepId);
-    if (step == null) {
-      return null;
-    }
-    for (final trigger in step.triggers) {
-      for (final source in trigger.sourceStepIds) {
-        if (skipped.contains(source)) {
-          return 'Skipped because "${name(source)}", which it follows, was '
-              'skipped.';
-        }
-      }
-    }
-    for (final trigger in step.triggers) {
-      final source = trigger.sourceStepIds.firstOrNull;
-      final chosen = source == null ? null : chosenRoutes[source];
-      if (trigger.routeKey != null &&
-          chosen != null &&
-          chosen != trigger.routeKey) {
-        return '"${name(source!)}" took the "$chosen" branch, not '
-            '"${trigger.routeKey}".';
-      }
-    }
-    return null;
-  }
-
   /// Whether [run] can never finish: every step has a settled row, nothing is
   /// claimed or held, and no terminal was reached.
   ///
   /// A listener is skipped along with a skipped source, so a definition that
   /// puts a listener after a step a gate can skip ends up with its whole tail
   /// skipped. Left alone such a run reads "running" forever, keeps a slot of
-  /// its template's parallel cap and blocks a new run with the same dedup
+  /// its pipeline's parallel cap and blocks a new run with the same dedup
   /// key. Failing it says what happened and lets the next one start.
   ///
   /// Strict on purpose: one step with no row, or one row still open, and the
   /// run is left alone.
-  Future<bool> _isDeadEnd(PipelineRun run, PipelineDefinition definition) async {
+  Future<bool> _isDeadEnd(
+    PipelineRun run,
+    PipelineDefinition definition,
+  ) async {
     if ((_resumableSteps[run.id] ?? const <String, String>{}).isNotEmpty) {
       return false;
     }
@@ -368,8 +333,8 @@ extension _PipelineDownstream on PipelineEngine {
       }
       final reducerKey = producer?.config.outputKey;
       final reducerName = producer?.config.reducer;
-      // A non-empty reducer name that isn't a known strategy is a template bug
-      // (save-time validation catches new templates; this guards rows that
+      // A non-empty reducer name that isn't a known strategy is a pipeline bug
+      // (save-time validation catches new pipelines; this guards rows that
       // predate it). Fail loudly instead of silently degrading to 'override'.
       if (reducerName != null &&
           reducerName.isNotEmpty &&

@@ -2554,6 +2554,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get permissionHostExecution => 'Jalankan perintah di host';
 
   @override
+  String get permissionControlPlaneWrite => 'Ubah ruang, percakapan, dan run';
+
+  @override
+  String get permissionControlPlaneDelete => 'Hapus ruang, pipeline, dan run';
+
+  @override
+  String get permissionAutomationChange => 'Ubah pipeline, pemicu, dan jadwal';
+
+  @override
+  String get permissionRunStart => 'Mulai run di ruang dan pipeline lain';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'Sesi $provider Anda sudah berakhir. Masuk lagi.';
   }

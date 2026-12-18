@@ -2,191 +2,127 @@
 title: Nastavte oznámení
 description: Zapni nebo vypni kategorie, nastav tiché hodiny a zvuk a zjisti, která oznámení k tobě dorazí a kam.
 slug: cs-CZ/prirucka/navody/oznameni
-sourceHash: b1e5bb3b8a13bbbbd169916ab8e7cd7bdd403c1a
+sourceHash: 49082a4826edafe68a578d95263763aff91823d2
 ---
 
-Tenhle návod ukazuje, jak nastavit oznámení a co které nastavení opravdu
-řídí.
+Oznámení přicházejí na třech místech:
 
-Oznámení přicházejí dvěma cestami. **Centrum oznámení**, zvonek v titulní
-liště, čte trvalý kanál daného pracovního prostoru na serveru. **Systémové
-toasty** jsou samostatná cesta jen pro počítač a krmí je živé rámce, které
-server posílá.
-
-:::note[Webové sestavení neukazuje systémová oznámení]
-Kanál toastů skládá jen bootstrap desktopové aplikace. Na
-`app.usectrl.dev` nejsou systémové toasty, zvuky oznámení ani ambientní
-bannery. Zvonek a jeho historie pořád fungují, protože čtou kanál na serveru.
-Telefonní klient nemá plochu oznámení vůbec.
-:::
+- **Centrum oznámení**, zvonek, které drží historii každého pracovního prostoru na serveru. Je v desktopové a webové aplikaci.
+- **Systémová oznámení** se zvukem, z desktopové aplikace. Webová aplikace na `app.usectrl.dev` žádná nezobrazuje.
+- **Upozornění v telefonu** z aplikace Remote, jakmile je zapneš (viz [Upozornění na telefonu](#upozornění-na-telefonu)).
 
 ## Zapni nebo vypni kategorie
 
 1. Jdi do **Nastavení → Vy → Oznámení**
 2. Nech **Zapnout oznámení** zapnuté
-3. Přepni kategorie, které chceš. Je jich přesně sedmnáct:
+3. Pod **Události** zapni kategorie, které chceš:
 
-| Kategorie                          | Kdy se spustí                                                                      |
-| ---------------------------------- | ---------------------------------------------------------------------------------- |
-| Agent dokončil                     | Agent odpověděl v běhu, který jsi spustil, nebo běh selhal                        |
-| Agent na vás čeká                  | Agent potřebuje tvoje schválení, položil ti otázku, nebo stojí kvůli přihlašovacím údajům |
-| PR zveřejněn                       | Agent zveřejnil PR                                                                |
-| PR sloučen                         | PR byl sloučen                                                                    |
-| Nové zprávy                        | Někdo tě zmínil v prostoru                                                        |
-| Zmíněn v pull requestu             | Dotazování na oznámení GitHubu zjistilo, že tě na PR někdo zmínil                 |
-| Vyžádána kontrola                  | O tvoji kontrolu někdo opravdu požádal u PR, který není koncept                   |
-| Kontrola je zastaralá              | Na pull request, který už jsi zkontroloval, přibyly nové commity                  |
-| Připraveno ke sloučení             | Pull request, který jsi napsal, se stal sloučitelným, nebo jím být přestal        |
-| Rozhodnutí o kontrole              | Recenzent schválil, požádal o změny, nebo mu schválení někdo zrušil               |
-| Kontroly                           | CI na pull requestu, který jsi napsal, selhalo, nebo se zotavilo                  |
-| Vlákna kontroly                    | Někdo odpověděl ve vlákně, ve kterém jsi, nebo ho vyřešil                         |
-| Ticket přiřazen                    | Ticket byl přiřazen                                                               |
-| Stav ticketu změněn                | Ticket změnil stav                                                                |
-| Schůzka brzy začíná                | Schůzka z kalendáře je uvnitř tvého okna předstihu                                |
-| Kalendář odpojen                   | Tokenu OAuth připojeného kalendáře vypršela platnost                              |
-| Aktualizace izolovaného prostředí  | Izolované prostředí někdo převzal, bylo uvolněno, nebo selhalo                    |
+| Skupina | Kategorie | Spustí se, když |
+| ------------- | ------------------------- | -------------------------------------------------------------------------- |
+| Agenti | Agent dokončil | Agent odpověděl v běhu, který jsi spustil, nebo běh selhal |
+| Agenti | Agent potřebuje vaši pozornost | Agent potřebuje tvé schválení, odpověď nebo použitelné přihlašovací údaje, nebo politika zablokuje akci |
+| Pull requesty | PR zveřejněn | Agent zveřejnil PR |
+| Pull requesty | PR sloučen | PR byl sloučen |
+| Pull requesty | Zmíněn v pull requestu | Byl jsi zmíněn na PR |
+| Pull requesty | Vyžádána kontrola | Tvoje kontrola byla vyžádána u PR, který není koncept |
+| Pull requesty | Kontrola je zastaralá | Na pull request, který jsi už zkontroloval, přibyly nové commity |
+| Pull requesty | Připraveno ke sloučení | Pull request, který jsi napsal, se stal sloučitelným, nebo jím být přestal |
+| Pull requesty | Rozhodnutí o kontrole | Recenzent schválil, požádal o změny, nebo mu někdo zrušil schválení |
+| Pull requesty | Kontroly | CI na pull requestu, který jsi napsal, selhalo, nebo se zotavilo |
+| Pull requesty | Vlákna kontroly | Někdo odpověděl ve vlákně, ve kterém jsi, nebo ho vyřešil |
+| Pull requesty | Připomínky pull requestů | Připomínka, kterou jsi nastavil u pull requestu, nastala |
+| Zprávy | Nové zprávy | Někdo tě zmínil v prostoru |
+| Tickety | Ticket přiřazen | Ticket byl přiřazen |
+| Tickety | Stav ticketu změněn | Ticket změnil stav |
+| Kalendář | Schůzka brzy začíná | Schůzka z kalendáře je v rámci tvého předstihu |
+| Kalendář | Kalendář odpojen | Připojenému kalendářovému účtu je třeba se znovu připojit |
+| Stroje | Aktualizace izolovaného prostředí | Izolované prostředí někdo převzal, bylo uvolněno, nebo selhalo |
 
-Co v tomhle seznamu není, oznámit ani filtrovat nejde. Kategorie „všechno
-ostatní“ neexistuje.
+Cíl nebo plán, který skončil, se počítá jako **Agent dokončil**. Cíl čekající na tvou kontrolu, navržená úprava, běh pipeline zastavený na stropu nákladů a denní přehled toho, co čeká na tebe, se počítají jako **Agent potřebuje vaši pozornost**. Každé oznámení se dostane k tomu, kdo cíl, plán nebo běh spustil.
 
-Dlouhotrvající práce používá první dvě kategorie. Cíl, který skončil, a plán, který skončil, se počítají jako **Agent dokončil**; cíl čekající na vaši kontrolu, navržená úprava, běh pipeline podržený na stropu nákladů a denní přehled toho, co čeká na vás, se počítají jako **Agent na vás čeká**. Každé se dostane k osobě, které se týká: tomu, kdo spustil cíl, plán nebo běh.
+Chceš-li ztlumit oznámení o pull requestech z jednoho repozitáře, vyber na oznámení ve zvonku **Ztlumit tento repozitář**. Vrátíš to pod **Ztlumené repozitáře** na stránce nastavení.
 
-**Agent na vás čeká** se spustí, jakmile začne čekání:
-čekající schválení (včetně povolení ke spuštění příkazů v sandboxu a schválení
-nástrojů Claude Code), otázka `ask_user`, nebo běh pozastavený proto, že ho jeho
-přihlašovací údaje nedokážou obsloužit. Otevře prostor, kde odpovíš, a mlčí,
-když se na ten prostor už díváš.
+Tato nastavení tě následují na každé zařízení, na kterém se přihlásíš. Hlasitost zůstává u každého zařízení zvlášť.
 
-Na počítači se tato oznámení chovají jinak než ostatní:
+## Odpověz agentovi z oznámení
+
+Na počítači se oznámení **Agent potřebuje vaši pozornost** chovají jinak než ostatní:
 
 - **Jsou časově citlivá.** Na macOS dokážou prorazit režim soustředění systému,
   který povoluje časově citlivá oznámení z Control Center.
-- **Na schválení můžeš odpovědět přímo z oznámení.** **Schválit** a **Zakázat**
-  odešlou tvou odpověď, aniž bys otevíral aplikaci. Server ji ověří stejně jako
-  u karty v aplikaci. Pokud chceš schválit na nějakou dobu, otevři kartu.
-- **Nezodpovězené čekání ti připomene.** Když nikdo neodpoví, oznámení se vrátí
-  jako **Stále čeká: …** 3, 10, 25 a 45 minut od začátku čekání. Každá
-  připomínka nahradí předchozí oznámení, místo aby přidala další. Dokud má okno
-  Control Center fokus, připomínky se vynechávají, protože kartu se schválením i
-  zvonek máš stejně před sebou.
-- **Zmizí, jakmile čekání skončí**, ať bylo zodpovězeno jakkoli, takže nikdy
-  nemačkáš tlačítko u požadavku, který je už vyřízený.
-
-Tahle nastavení cestují s tvým uživatelem mezi zařízeními, takže telefon a
-notebook zůstanou ve shodě. Hlasitost je schválně výjimka a zůstává u každého
-zařízení zvlášť.
+- **Na schválení můžeš odpovědět přímo z oznámení.** **Schválit** a **Zakázat** odešlou tvou odpověď, aniž bys otevíral aplikaci. Pokud chceš schválit na nějakou dobu, otevři kartu.
+- **Nezodpovězené čekání ti připomene.** Když nikdo neodpoví, oznámení se vrátí jako **Stále čeká: …** 3, 10, 25 a 45 minut od začátku čekání. Každá připomínka nahradí předchozí oznámení, místo aby přidala další. Dokud má okno Control Center fokus, připomínky se vynechávají.
+- **Zmizí, jakmile čekání skončí**, ať bylo zodpovězeno jakkoli.
 
 ## Nastav tiché hodiny
 
-1. Na stejné stránce zapni **Quiet hours**
-2. Napiš čas začátku a konce ve tvaru `HH:MM` (výchozí okno je 22:00–08:00)
+1. V sekci **Plán** zapni **Quiet hours**
+2. Napiš čas začátku a konce ve 24hodinovém formátu (výchozí okno je 22:00–08:00)
 
-Během tichých hodin se nenaléhavá oznámení zahodí. Neukládají se do fronty a
-později se nepřehrávají.
+Během tichých hodin se nenaléhavá oznámení zahodí a neukládají se do fronty na později.
 
-Dvě kategorie jsou **naléhavé** a doručí se vždy, mimo tiché hodiny _i_
-režim soustředění: **Schůzka brzy začíná** a **PR zveřejněn**. Upozornění na
-schůzku, které uvidíš až zpětně, je k ničemu. Proto.
-
-## Vyber zvuk
-
-1. Sjeď na **Zvuk oznámení**
-2. Vyber jeden z jedenácti přibalených zvuků, nebo **Žádný**
-3. Stiskni **Test**, ať ho uslyšíš, a hlasitost nastav posuvníkem
-
-Zvuk přehraje aplikace sama. Systémové oznámení přijde potichu, takže ho
-neuslyšíš dvakrát.
+Dvě kategorie jsou **naléhavé** a doručí se vždy, mimo tiché hodiny _i_ režim soustředění: **Schůzka brzy začíná** a **PR zveřejněn**.
 
 ## Nastav předstih schůzky
 
-1. Sjeď na **Předstih upozornění**
-2. Zvol **5**, **10**, **15** nebo **30** minut
+V sekci **Plán** vyber **Předstih upozornění** 5, 10, 15 nebo 30 minut (výchozí je 5). Určuje, jak daleko před událostí v kalendáři se **Schůzka brzy začíná** spustí.
 
-Tolik minut před událostí v kalendáři se spustí oznámení **Schůzka brzy
-začíná**. Výchozí je 5 minut.
+## Vyber zvuk
+
+1. V sekci **Zvuk** vyber **Zvuk oznámení**, nebo **Žádný**
+2. Stiskni **Test**, ať ho uslyšíš, a nastav **Hlasitost**.
 
 ## Poznej, kdy se oznámení potlačí
 
-Oznámení se potichu zahodí, když platí cokoli z tohoto:
+Systémové oznámení se zahodí, když platí kterákoli z těchto podmínek:
 
 - Oznámení jsou globálně vypnutá, nebo je vypnutá jeho kategorie
-- Už jsi na trase, kam by tě vzalo, a u zprávy už jsi v tom prostoru
+- Okno Control Center má fokus a už jsi na stránce, kterou by oznámení otevřelo (u zprávy v daném prostoru).
 - Běží soustředěná relace se zapnutým **Blokovat oznámení** a kategorie není
   naléhavá
 - Tiché hodiny jsou aktivní a kategorie není naléhavá
 
-Tyhle kontroly platí pro systémové toasty. Trvalý zvonek událost pořád zapíše.
+Zvonek událost přesto zaznamená.
 
-Některá oznámení jsou **tichá**: server je označí, takže se dostanou do zvonku bez toastu, zvuku nebo hlasitého push na telefonu. Plán, který skončil, a cíl, který skončil, jsou tichá. Cíl čekající na vaši kontrolu tichý není.
+Některá oznámení jsou **tichá**: dostanou se do zvonku bez systémového oznámení, zvuku nebo hlasitého upozornění v telefonu. Plán, který skončil, a cíl, který skončil, jsou tichá. Cíl čekající na tvou kontrolu tichý není.
 
-Další dvě potlačení jsou výš, v tom, co server vůbec pošle:
+Server také rozhoduje, komu se vůbec něco řekne:
 
 - Zpráva od jiného člověka, ve které tě nikdo nezmínil, se oznámením nikdy
   nestane
 - Ve sdíleném prostoru upozorní odpověď agenta toho, kdo daný běh spustil, ne
   všechny členy
-- Prostory, kde si agenti píšou mezi sebou, jsou v postranním panelu ztlumené,
-  takže člověku nikdy nezvednou odznak nepřečtených
-
-Uvnitř prostoru není tichý kout. Oznamuje se každá konverzace stejně, včetně vláken. Stav přečtení se sleduje po jednotlivých konverzacích a prostor je nepřečtený, dokud je nepřečtená některá z jeho konverzací.
+- Běh, který spustil plán nebo sledování a skončil bez potíží, nic neodešle, pokud v něm někdo není zmíněn.
 
 ## Přečti a vymaž centrum oznámení
 
-1. Klikni na zvonek v titulní liště
+Klikni na zvonek v titulním pruhu. Otevřením zvonku se **neoznačí** vše jako přečtené: použij **Označit vše jako přečtené**, nebo nabídku u jednotlivé položky (**Označit jako přečtené**, **Označit jako nepřečtené**, **Smazat**, **Ztlumit tento repozitář**). **Vymazat vše** skryje všechno, co je právě vypsané. Stav přečtení tě následuje napříč zařízeními.
 
-Panel ukáže nedávnou aktivitu a každý řádek vede rovnou na to, čeho se týká.
-Otevření **neoznačí** všechno jako přečtené. Použij **Označit vše jako
-přečtené** v záhlaví, nebo označ jeden řádek. Stav přečtení cestuje s tvým
-uživatelem mezi zařízeními.
+Každý pracovní prostor si uchovává nejnovějších 200 oznámení; starší zmizí bez ohledu na to, zda byla přečtena.
 
-:::note[Vymazat vše je vodoznak, ne smazání]
-**Vymazat vše** zapíše uživateli vodoznak, který skryje všechno starší. Řádky
-zůstanou. Zvlášť si každý pracovní prostor nechává jen posledních **200**
-řádků kanálu a starší při příchodu nových ořezává. Zvonek odebírá nejnovějších
-**50** a panel jich vypíše nejvýš **15**. Historie za tou hranicí je pryč, ať
-je přečtená, nebo ne.
-:::
+## Upozornění na telefonu
+
+Aplikace Remote na [spárovaném telefonu](/cs-CZ/prirucka/navody/parovani-zarizeni/) doručuje upozornění i tehdy, když je zavřená, jakmile zapneš **Oznámení na pozadí**. Viz [Zapnutí oznámení](/cs-CZ/prirucka/navody/pouziti-telefonu/#zapni-oznámení).
 
 ## Řešení problémů
 
 ### Žádná systémová oznámení na macOS
 
-Oprávnění se žádá nativně při spuštění aplikace. Když jsi ho odmítl, znovu
-zapni Control Center v Nastavení systému → Oznámení. V aplikaci není výzva,
-která by ho vyvolala znovu.
+Control Center se při spuštění aplikace zeptá na oprávnění. Pokud jsi je odmítl, zapni je znovu v Nastavení systému → Oznámení.
 
 ### Na macOS mi pořád unikají oznámení o schválení
 
-macOS ve výchozím stavu zobrazuje oznámení Control Center jako proužky a proužek
-po pár sekundách zmizí. Aby zůstala na obrazovce, dokud nezareaguješ, nastav
-v Nastavení systému → Oznámení styl upozornění Control Center na **Trvalé**.
-Nezodpovězené schválení se navíc vrátí jako připomínka (viz
-[Zapni nebo vypni kategorie](#zapni-nebo-vypni-kategorie)).
-
-### Na webovém sestavení nic nepřijde
-
-Čekané. Webové sestavení nemá kanál systémových oznámení. Použij zvonek.
-
-### Odznak zvonku ukazuje nulu, ale nová aktivita tam zjevně je
-
-Než se po připojení vyřeší proud značek přečtení, položky se vykreslí jako
-přečtené, aby odznak nebliknul a hned se nevyprázdnil. Srovná se, jakmile se
-značka načte.
+macOS zobrazuje oznámení Control Center jako proužky, které po pár sekundách zmizí. Aby zůstala na obrazovce, dokud nezareaguješ, nastav v Nastavení systému → Oznámení styl upozornění Control Center na **Trvalé**.
 
 ### Běh agenta skončil, ale nic mě neupozornilo
 
-Zkontroluj, že už nejsi v prostoru, kde se to stalo. Aktivní trasa potlačí
-vlastní systémový toast. Ve sdíleném prostoru upozorní běh, který spustil někdo
-jiný, jeho, ne tebe. Tah, který skončil bez odpovědi i bez chyby, nepošle nic.
-
-Běh, který spustil plán nebo sledování a který skončí bez potíží, nepošle nic, pokud nikoho nezmíní. Dokončený cíl nebo skončený plán jde do zvonku bez toastu.
+Zkontroluj, že ses na prostor, kde se to stalo, nedíval. Ve sdíleném prostoru upozorní běh, který spustil někdo jiný, jeho, ne tebe. Tah, který skončil bez odpovědi i bez chyby, nepošle nic.
 
 ## Související návody
 
 - [Používejte režim soustředění a zvukové krajiny](/cs-CZ/prirucka/navody/rezim-soustredeni/)
 - [Třídění doručené pošty](/cs-CZ/prirucka/navody/trideni-dorucene-posty/)
 - [Spravujte kanál novinek](/cs-CZ/prirucka/navody/kanal-novinek/)
-
-## Související koncepty
-
-- [Doménové události](/cs-CZ/prirucka/koncepty/domenove-udalosti/)
+- [Ponechání aplikace v liště nabídek](/cs-CZ/prirucka/navody/desktopova-aplikace/)
+- [Používání Control Center v telefonu](/cs-CZ/prirucka/navody/pouziti-telefonu/)
+- [Přizpůsobte si aplikaci](/cs-CZ/prirucka/navody/prizpusobit/)

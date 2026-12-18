@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:cc_persistence/database/daos/action_policy_dao.dart';
 import 'package:cc_persistence/database/daos/activity_log_dao.dart';
 import 'package:cc_persistence/database/daos/agent_dao.dart';
@@ -32,7 +34,7 @@ import 'package:cc_persistence/database/daos/notification_feed_dao.dart';
 import 'package:cc_persistence/database/daos/orchestration_dao.dart';
 import 'package:cc_persistence/database/daos/peer_ask_dao.dart';
 import 'package:cc_persistence/database/daos/pipeline_dao.dart';
-import 'package:cc_persistence/database/daos/pipeline_template_dao.dart';
+import 'package:cc_persistence/database/daos/pipeline_run_dao.dart';
 import 'package:cc_persistence/database/daos/pipeline_trigger_dao.dart';
 import 'package:cc_persistence/database/daos/plan_studio_dao.dart';
 import 'package:cc_persistence/database/daos/pr_reminder_dao.dart';
@@ -139,8 +141,8 @@ import 'package:cc_persistence/database/tables/peer_asks_table.dart';
 import 'package:cc_persistence/database/tables/pipeline_run_snapshots_table.dart';
 import 'package:cc_persistence/database/tables/pipeline_runs_table.dart';
 import 'package:cc_persistence/database/tables/pipeline_step_runs_table.dart';
-import 'package:cc_persistence/database/tables/pipeline_templates_table.dart';
 import 'package:cc_persistence/database/tables/pipeline_triggers_table.dart';
+import 'package:cc_persistence/database/tables/pipelines_table.dart';
 import 'package:cc_persistence/database/tables/plan_divergences_table.dart';
 import 'package:cc_persistence/database/tables/plan_studio_tables.dart';
 import 'package:cc_persistence/database/tables/pr_reminders_table.dart';
@@ -195,6 +197,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 
 part 'workspace_database.g.dart';
+part 'workspace_pipeline_rename.dart';
 
 /// One workspace's DB (`<dataDir>/<workspaceId>/workspace.db`).
 ///
@@ -239,7 +242,7 @@ part 'workspace_database.g.dart';
     PipelineRunsTable,
     PipelineRunSnapshotsTable,
     PipelineStepRunsTable,
-    PipelineTemplatesTable,
+    PipelinesTable,
     PipelineTriggersTable,
     TicketsTable,
     TicketLinksTable,
@@ -358,8 +361,8 @@ part 'workspace_database.g.dart';
     MemoryConflictDao,
     EpisodicEdgeDao,
     WorkingMemoryItemDao,
+    PipelineRunDao,
     PipelineDao,
-    PipelineTemplateDao,
     PipelineTriggerDao,
     TicketDao,
     TicketLinkDao,
@@ -496,7 +499,7 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
   /// Bump it whenever the declared schema changes (a table class, an index,
   /// a constraint): the version differing is what makes an existing file
   /// converge on its next open. There are no migration steps to write.
-  static const int currentSchemaVersion = 53;
+  static const int currentSchemaVersion = 55;
 
   /// `PRAGMA application_id` of a workspace database: "CCWS".
   static const int fileApplicationId = 0x43435753;
@@ -655,6 +658,7 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
     await _settleGoalRunsForConverge();
     await _migratePermissionsToRebac();
     await _giveReviewDraftsTheirOwner();
+    await _renamePipelineTemplatesToPipelines();
   }
 
   /// Gives the review drafts of a file that kept one draft per pull request,

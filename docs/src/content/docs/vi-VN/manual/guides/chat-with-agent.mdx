@@ -1,178 +1,91 @@
 ---
 title: Chat với một agent
-description: Tạo một space có agent, giao việc cho nó, điều hướng nó giữa lượt chạy và dừng nó.
+description: Giao việc cho một agent trong một space, điều hướng nó giữa chừng khi đang chạy, trả lời nó và dừng nó.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/chat-voi-agent
-sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
+sourceHash: 231e36c7e8a0c7d988ea68ff3c3fd92155517631
 ---
 
-Hướng dẫn này chỉ cho bạn cách làm việc với một agent trong một space.
-
-## Tạo một space
-
-1. Mở **Không gian** trên thanh bên
-2. Nhấp nút **+** bên cạnh tiêu đề Không gian
-3. Nhập **Tên** — mục này là bắt buộc. Tên để trống sẽ bị từ chối;
-   hộp thoại vẫn mở
-4. Tùy chọn thêm agent từ không gian làm việc
-5. Nếu không gian làm việc có bất kỳ kho mã nào, một trình chọn kho mã sẽ hiện ra. Ban đầu mọi
-   kho mã đều được chọn; hãy thu hẹp lại (kể cả bỏ chọn một kho mã) để chỉ còn những kho mã
-   mà space này sẽ cấp phát worktree cho
-6. Xác nhận
-
-Control Center mở space và bắt đầu cấp phát một worktree copy-on-write cho mỗi
-kho mã được chọn ở chế độ nền.
+Bạn cần một space có ít nhất một agent trong đó. Xem [Dùng spaces](/vi-VN/so-tay/huong-dan-thuc-hanh/space/) để tạo một space.
 
 ## Gửi tin nhắn đầu tiên
 
 Nhập tin nhắn của bạn vào trình soạn rồi nhấn Enter. Agent được điều phối và bắt đầu
 truyền phát phản hồi của nó.
 
-Nếu space vẫn đang được cấp phát, tin nhắn của bạn được tạm giữ chứ không bị mất —
-trình soạn giữ nó lại và tự động gửi đi khi các worktree đã sẵn sàng.
+Nếu space vẫn đang được chuẩn bị, tin nhắn của bạn hiện dưới dạng một thẻ phía trên trình soạn và sẽ được gửi theo thứ tự khi space đã sẵn sàng, ngay cả khi bạn đã chuyển sang màn hình khác. Lần gửi thất bại sẽ nằm trên thẻ cùng lý do của nó.
 
-Trong khi agent làm việc, bạn thấy lượt của nó hiện dần theo luồng: các phân đoạn lập luận, lời gọi công cụ
-(đọc tệp, ghi tệp, lệnh shell) và văn bản trả lời, tất cả nằm trong một tin nhắn thuộc lượt của agent.
+Với một bản nháp dài, nút mở rộng hoặc `Cmd/Ctrl+Shift+E` sẽ cho trình soạn gần như toàn bộ khung. Một đoạn dán rất dài sẽ thành một tệp đính kèm văn bản; `Cmd/Ctrl+Shift+V` thay vào đó dán nó trực tiếp.
+
+Để đọc chính tả, nhấn nút micro hoặc `Cmd/Ctrl+Shift+D`, và nhấn lại để dừng. Khi bật **Giữ để nói** trong **Cài đặt → Bạn → Âm thanh**, hãy giữ một trong hai phím rồi nhả để dừng. Đọc chính tả cần một mô hình giọng nói trên máy chủ, được thiết lập trong **Cài đặt → Máy chủ → Mô hình giọng nói & họp**.
 
 ## Điều hướng một agent đang chạy
 
-Khi một agent đang làm việc, văn bản hội thoại thông thường **không** xếp hàng một lượt mới.
-Nó trở thành một thẻ điều hướng đang chờ trong dải phía trên trình soạn và được chèn
-vào lượt chạy trực tiếp tại ranh giới lượt kế tiếp. Không có thông báo nổi — chính thẻ đó là
-phản hồi.
+Khi một agent đang làm việc, văn bản hội thoại thông thường **không** xếp hàng một lượt mới. Nó trở thành một thẻ điều hướng đang chờ trong dải phía trên trình soạn và được chèn vào lượt chạy trực tiếp tại ranh giới lượt kế tiếp.
 
-Để điều hướng một lượt chạy làm việc cho người khác, bạn cần quyền ghi vào các kho mã của không gian; nếu không có, tin nhắn bị từ chối và vẫn nằm trong ô soạn. Lượt chạy chỉ đọc, chẳng hạn như đánh giá của một mục tiêu, không nhận tin nhắn nào trong khi nó chạy: khi nó kết thúc, tin nhắn được gửi như một tin nhắn thông thường, và sau đánh giá của một mục tiêu, nó chờ phân đoạn tiếp theo của mục tiêu thay vào đó.
+Để điều hướng một lượt chạy làm việc cho người khác, bạn cần quyền ghi vào các kho mã của space; nếu không có, tin nhắn bị từ chối và vẫn nằm trong ô soạn.
 
-Ba điều thay đổi hành vi đó:
+Những thay đổi sau đây làm đổi hành vi đó:
 
 - Tin nhắn chứa **@mention** luôn được gửi dưới dạng tin nhắn, không bao giờ là
   điều hướng
 - Tin nhắn bắt đầu bằng **lệnh slash** luôn được xử lý như chính lệnh đó
-- Tin nhắn có **tệp đính kèm** luôn được gửi dưới dạng tin nhắn — hàng chờ điều hướng
-  chỉ dành cho văn bản
-- Nếu mọi lượt chạy trực tiếp đều đã kết thúc, văn bản sẽ rơi xuống và được gửi dưới dạng một
-  tin nhắn bình thường
 
-:::note[Điều hướng cần harness tích hợp]
-Chỉ harness tích hợp của Control Center mới chèn được giữa lượt chạy. Trên adapter Claude Code
-văn bản vẫn được xếp hàng dưới dạng thẻ điều hướng; khi lượt chạy kết thúc, bất cứ thứ gì
-còn trong hàng chờ đều được chuyển thành một tin nhắn bình thường.
-:::
+**Điều hướng** trên một thẻ đang chờ sẽ đưa nó vào lượt chạy trước những thẻ khác. Khi không có agent đang chạy nào có thể nhận nó, nút sẽ hiện **Dừng và gửi** thay thế, chỉ dành cho người viết thẻ: nó dừng các lượt chạy của cuộc hội thoại và gửi thẻ như tin nhắn tiếp theo.
 
 ## Phê duyệt một hành động bị chặn
 
-Khi một agent gặp một hành động mà rào chắn của nó gác — một lệnh phá hủy, một
-công cụ đặc quyền — máy chủ **chặn lượt chạy** và phát một yêu cầu phê duyệt
-tới mọi máy khách đang kết nối. Nếu bạn đang mở cuộc hội thoại đó, yêu cầu sẽ
-hiện **ngay trong cuộc trò chuyện**, phía trên trình soạn, dưới dạng cùng loại thẻ lựa chọn được đánh số
-dùng cho `ask_user` (từ chối, phê duyệt, và tùy chọn phê duyệt trong tám giờ).
-Không có bỏ qua: một agent bị chặn đang chờ một quyết định.
+Khi một agent gặp một hành động mà rào chắn của nó gác lại — một lệnh phá hủy, một công cụ đặc quyền — máy chủ **chặn lượt chạy** và phát một yêu cầu phê duyệt tới mọi máy khách đang kết nối. Nếu bạn đang mở cuộc hội thoại đó, yêu cầu sẽ hiện **ngay trong cuộc trò chuyện**, phía trên trình soạn: từ chối, phê duyệt, hoặc **Phê duyệt trong 8 giờ** để không bị hỏi lại về các hành động tương tự trong space này.
 
-Nếu bạn đang ở nơi khác trong ứng dụng, một bảng nổi luôn ở trên cùng trong giao diện vẫn
-liệt kê những gì đang chờ, để bạn có thể gỡ chặn agent mà không phải đi tìm
-space. Bảng nổi này ẩn một yêu cầu ngay khi cuộc hội thoại của space đó hiện
-trên màn hình, nên bạn không bao giờ trả lời cùng một lời nhắc hai lần.
-
-Một lượt chạy do bạn bắt đầu chờ phê duyệt trong một giờ; sau đó phê duyệt được coi là bị từ chối. Yêu cầu tương tự cũng xuất hiện trong dải cần chú ý của Hộp thư và trên máy khách điện thoại.
+Một lượt chạy do bạn bắt đầu sẽ chờ phê duyệt trong một giờ; sau đó phê duyệt được coi là bị từ chối.
 
 Một lượt chạy do máy chủ bắt đầu (phân đoạn của một mục tiêu, một lịch, hoặc một phản hồi từ agent khác) thay vào đó chờ mặc định 72 giờ, do quản trị viên không gian làm việc đặt; khi đó một phê duyệt được coi là bị từ chối và một câu hỏi là chưa được trả lời. Xem [Khi không ai trả lời](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/#khi-không-ai-trả-lời).
 
 ## Trả lời câu hỏi của agent
 
-Một agent cần biết một sở thích, một yêu cầu còn thiếu, hay một ngã rẽ thực sự
-**phải** gọi `ask_user`. Viết câu hỏi dưới dạng tin nhắn chat sẽ kết thúc lượt
-và bạn phải nhắc lại. Công cụ này hiển thị một thẻ đánh số trong cuộc hội thoại
-— các lựa chọn, ô văn bản tự do tùy chọn, hoặc cả hai — và lượt chạy sẽ chờ câu trả lời của bạn.
+Khi một agent cần một sở thích, một yêu cầu còn thiếu hoặc một quyết định, nó hỏi bằng một thẻ đánh số trong cuộc hội thoại (các lựa chọn, ô văn bản tự do tùy chọn, hoặc cả hai) và lượt chạy chờ câu trả lời của bạn.
 
-Nhấn một lựa chọn để gửi lựa chọn đó (số ở cuối biến thành mũi tên khi trỏ chuột vào).
-Câu trả lời chọn nhiều mục và tự nhập dùng nút **Tiếp tục** (`⌘↵` / `Ctrl↵`). Nút **Bỏ qua**
-bảo agent chọn một mặc định hợp lý và đừng hỏi lại.
-
-Đây là một cơ chế tách biệt với thẻ phê duyệt ở trên: phê duyệt là “tôi có được
-làm việc này không?”, còn câu hỏi là “ý bạn là lựa chọn nào trong số này?”. Việc hỏi có mặt trên
-harness tích hợp ở mọi chế độ, kể cả những chế độ chỉ đọc (nó không thay đổi gì), và nó
-được cố ý không bọc trong một lời nhắc phê duyệt — một hộp thoại
-đặt trước một hộp thoại sẽ đóng khi lỗi mà không có người phê duyệt nào được kết nối. Một lượt chạy không có
-cuộc hội thoại để hiển thị vào thì đơn giản là không nhận được công cụ này.
+Câu trả lời chọn nhiều mục và câu trả lời tự nhập dùng nút **Tiếp tục** (`⌘↵` / `Ctrl↵`). **Bỏ qua** bảo agent chọn một mặc định hợp lý và đừng hỏi lại.
 
 ## Dừng một agent
 
 Khi có lượt chạy đang hoạt động, nút gửi của trình soạn biến thành nút **Dừng**. Xóa
 trống trình soạn rồi nhấn nút đó — thao tác này dừng mọi agent đang chạy trong cuộc hội thoại đó.
 
-Không có nút dừng nào trong tiêu đề của space và cũng không có phím tắt cho việc này. Để
-chỉ dừng một lượt chạy khi có nhiều lượt đang hoạt động, hãy mở tab hoạt động của lượt chạy đó — tiêu đề
-của tab mang nút tạm dừng/tiếp tục và dừng chỉ áp dụng cho lượt chạy đó (nút dừng hỏi bạn xác nhận).
-**Quan sát → Trực tiếp** liệt kê mọi agent đang chạy trong không gian làm việc bằng cùng
-nút điều khiển đó.
+Để dừng chỉ một lượt chạy khi có nhiều lượt đang hoạt động, dùng nút dừng trên tab hoạt động của lượt chạy đó, hoặc **Quan sát → Trực tiếp**, nơi liệt kê mọi agent đang chạy trong không gian làm việc.
 
-Một lượt chạy đã dừng được đánh dấu là đã dừng. Hãy gửi một tin nhắn mới để điều phối lại.
+Dừng cũng giữ những gì đang được xếp hàng cho agent đó: các thẻ điều hướng của bạn (**Gửi các tin nhắn đang giữ** sẽ gửi chúng) và các lượt đánh thức đang chờ của nó, hiển thị bởi chip đánh thức trong tiêu đề space (**1 đang giữ**) và trong mục **Đánh thức** của bảng Chung, nơi **Tiếp tục tất cả** giải phóng chúng. Một mục tiêu mà agent đang làm sẽ tạm dừng cho đến khi có người tiếp tục nó.
 
-Dừng cũng giữ những gì đang được xếp hàng cho agent đó: các thẻ điều hướng của bạn (**Gửi các tin nhắn đang giữ** sẽ gửi chúng) và các lượt đánh thức đang chờ của nó (**Tiếp tục** trong dải phía trên ô soạn). Một mục tiêu mà agent đang làm sẽ tạm dừng cho đến khi có người tiếp tục nó.
+## Đọc những gì agent xuất bản
+
+Một agent có thể xuất kết quả của nó dưới dạng một tạo tác: văn bản, bảng, biểu đồ, sơ đồ, mã hoặc JSON. Nó xuất hiện như một thẻ trong cuộc hội thoại; **Mở trong tab** cho nó toàn bộ khung. Panel **Tạo tác** của space liệt kê mọi tạo tác của cuộc hội thoại. Tại đó, hoặc trong tab của nó, chọn một phiên bản cũ hơn dưới **Phiên bản** và **Khôi phục phiên bản này** để làm nó hiện tại trở lại.
+
+## Chỉnh sửa tin nhắn đã gửi
+
+Chỉnh sửa một trong các tin nhắn của chính bạn từ các thao tác hiện khi rê chuột. Khi bạn gửi văn bản đã sửa, chọn **Hoàn nguyên về đó** để thay thế tin nhắn, ẩn mọi thứ sau nó và hoàn tác các thay đổi tệp của agent về lượt đó (bạn có thể hoàn tác việc này), hoặc **Gửi như tin nhắn mới** để giữ nguyên cuộc hội thoại. Để thử một hướng khác mà vẫn giữ hướng cũ, hãy tạo nhánh thay vào đó; xem [Tạo nhánh cuộc hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/nhanh-hoi-thoai/).
 
 ## Dùng lệnh slash
 
-Nhập `/` trong trình soạn để xem danh sách lệnh. Những lệnh thay đổi cách
-cuộc hội thoại hoạt động:
+Gõ `/` trong trình soạn để xem danh sách lệnh: `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/todo` và nhiều lệnh khác, cùng các skill của bạn dưới `/skill:`. Xem [Tham chiếu lệnh slash](/vi-VN/so-tay/tham-chieu/lenh-slash/) để biết từng lệnh.
 
-| Lệnh           | Tác dụng                                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/plan`        | Chuyển cuộc trò chuyện sang chế độ Kế hoạch. Một `/plan` trần chỉ bật chế độ; `/plan <request>` bật chế độ và gửi phần còn lại làm tin nhắn của bạn |
-| `/goal <text>` | Bắt đầu một mục tiêu bền vững mà agent tiếp tục làm cho đến khi được xác minh là đã xong ([Theo đuổi một mục tiêu](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/)) |
-| `/loop <text>` | Đánh thức agent với nội dung này hết lần này đến lần khác, theo một khoảng thời gian hoặc theo nhịp của chính nó ([Lịch và lượt đánh thức](/vi-VN/so-tay/huong-dan-thuc-hanh/lich-va-danh-thuc/)) |
-| `/schedule <when> <text>` | Đánh thức agent sau, một lần hoặc theo cron |
-| `/refine`      | Yêu cầu một lượt đánh giá công việc của cuộc trò chuyện có thể đề xuất cải tiến                                                           |
-| `/compact`     | Gộp lịch sử cũ hơn vào một bản tóm tắt được neo và tiếp tục trên ngữ cảnh đã nén                                                  |
-| `/todo …`      | Xem và chỉnh sửa danh sách việc cần làm được lưu của cuộc hội thoại này                                                                              |
+## Yêu cầu agent thay đổi Control Center
 
-Các skill xuất hiện trong cùng danh sách dưới không gian tên `skill:` riêng của chúng, nên chúng không bao giờ
-trùng với các lệnh ở trên — một skill tên là `plan` hay `compact` vẫn
-truy cập được:
+Một agent có thể tạo, đổi tên, chia sẻ, lưu trữ hoặc xóa space; tạo, đổi tên hoặc lưu trữ cuộc hội thoại và đặt chế độ của chúng; dừng, tạm dừng hoặc tiếp tục lượt chạy của agent khác; viết, bật, khởi chạy hoặc xóa pipeline; và tạo, tạm dừng hoặc xóa lịch. Hãy hỏi bằng lời thường, chẳng hạn “tạo một space riêng tư cho việc tái cấu trúc billing với repo api-server”.
 
-| Lệnh                     | Nó chạy gì                                                       |
-| ------------------------ | ------------------------------------------------------------------ |
-| `/skill:<name>`             | Một skill đã cài trong không gian làm việc, hoặc được gắn vào agent        |
-| `/skill:<repo>:<name>`      | Một skill do một trong các kho mã được checkout trong space này cung cấp       |
+- Agent hành động thay bạn: nó chỉ có thể làm những gì bạn có thể làm trong ứng dụng.
+- Mặc định, mỗi thay đổi hiện một thẻ phê duyệt, do bạn hoặc một quản trị viên không gian làm việc trả lời. Việc xóa bất cứ thứ gì, và mọi việc chạy không có người (lưu hoặc bật một pipeline, kích hoạt một trigger, tạo một lịch),
+  đều hỏi mỗi lần và không đưa ra **Phê duyệt trong 8 giờ**.
 
-Các skill của kho mã được gắn nhãn theo kho mã mà chúng đến từ đó, vì chỉ một cái tên
-không cho biết nó mã hóa quy ước của dịch vụ nào và hai kho mã có thể mỗi bên đều cung cấp một skill
-`testing`. Bạn không cần gõ tiền tố để tìm một skill: gõ tên skill trần
-cũng khớp với các mục có không gian tên.
-
-Một agent chỉ mang các skill của kho mã mà nó đang làm việc trong đó —
-xem [Skill theo phạm vi kho mã](/vi-VN/so-tay/khai-niem/mo-hinh-agent/#kỹ-năng-theo-phạm-vi-kho-mã). Trình
-soạn không bị giới hạn theo cách đó: bạn có thể gọi skill của bất kỳ kho mã nào bằng cách nêu tên nó.
-
-`/compact` và `/todo` bị chặn ngay trong trình soạn và không bao giờ được lưu thành
-tin nhắn — một dòng `/compact` trong bản ghi sẽ đẩy mốc cắt của lần nén kế tiếp
-lùi lại một lượt. `/plan` đổi chế độ đã lưu của cuộc hội thoại thay vì được truyền đi dưới dạng
-văn bản. Vì vậy không lệnh nào trong ba lệnh này là “một tin nhắn bạn gửi cho agent”; đừng mong thấy
-chúng trong lịch sử.
-
-## Yêu cầu kế hoạch trước
-
-Trước một thay đổi phức tạp, hãy chuyển cuộc hội thoại sang chế độ Kế hoạch bằng `/plan`, hộp chọn
-chế độ trên thanh công cụ của trình soạn, hoặc Shift+Tab. Sau đó agent nghiên cứu
-ở chế độ chỉ đọc và giao một kế hoạch có cấu trúc để bạn phê duyệt trước khi mọi công việc bắt đầu. Xem
-[Dùng chế độ kế hoạch](/vi-VN/so-tay/huong-dan-thuc-hanh/che-do-ke-hoach/).
-
-## Tiếp cận một agent mà không cần space riêng
-
-Bạn không cần một space riêng cho mỗi agent. Trong bất kỳ space nào:
-
-```
-@alice can you look at the failing tests in src/auth_test.dart?
-```
-
-Agent được nhắc đến sẽ được thêm vào space và được điều phối với ngữ cảnh của space đó. Xem
-[@-mention agent](/vi-VN/so-tay/huong-dan-thuc-hanh/mention-agent/) để biết cách khớp tên.
+Nó chỉ hoạt động trong một lượt chạy thay mặt một người, chẳng hạn một lượt bạn bắt đầu hoặc một lịch do chính bạn đánh thức. Một bước pipeline không ai khởi chạy bằng tay, hoặc một lượt chạy do agent khác đánh thức, sẽ không thay đổi gì. Từng công cụ một, xem [Công cụ Control Center](/vi-VN/so-tay/tham-chieu/cong-cu-mcp/#công-cụ-của-control-center); về quy tắc phê duyệt, xem [Các lớp về chính Control Center](/vi-VN/so-tay/khai-niem/rao-chan/#các-lớp-về-chính-control-center).
 
 ## Hướng dẫn liên quan
 
 - [Dùng space](/vi-VN/so-tay/huong-dan-thuc-hanh/space/)
 - [@-mention agent](/vi-VN/so-tay/huong-dan-thuc-hanh/mention-agent/)
 - [Dùng chế độ kế hoạch](/vi-VN/so-tay/huong-dan-thuc-hanh/che-do-ke-hoach/)
+- [Nhánh một cuộc hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/nhanh-hoi-thoai/)
 - [Thiết lập tích hợp Slack](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-slack/) để làm điều tương tự từ Slack
 
 ## Khái niệm liên quan
 
 - [Chế độ](/vi-VN/so-tay/khai-niem/che-do/)
+- [Lịch sử hội thoại](/vi-VN/so-tay/khai-niem/lich-su-hoi-thoai/)

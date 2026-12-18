@@ -2,11 +2,8 @@
 title: Planmodus gebruiken
 description: Zet een gesprek om naar planmodus, krijg een getypeerd plan en keur het goed tot draaiend werk.
 slug: nl-NL/handleiding/gidsen/planmodus
-sourceHash: 098a1780cc189fb2006674d2193e756335933f98
+sourceHash: 20f1adcc8aa45450ce55172eec6228d5c85ae68a
 ---
-
-Deze gids laat zien hoe je een gestructureerd plan uit een agent krijgt voordat hij
-ook maar een regel code schrijft.
 
 In planmodus doet de agent alleen-lezen onderzoek en levert hij precies één ding op:
 een **getypeerd plan** — een afhankelijkheidsgraaf van stappen die je goedkeurt,
@@ -24,25 +21,7 @@ Elk van deze zet de modus van het gesprek om, en de wijziging wordt opgeslagen:
 - Stuur `/plan`. Een kaal `/plan` zet de modus alleen scherp; `/plan <request>` zet
   hem scherp en stuurt de rest als je bericht
 
-`/plan` reist nooit als tekst mee — het commando zet de opgeslagen modus, en dat is
-de autoriteit die het toolaanbod, de modusvoorinstelling en de prompt allemaal
-lezen. De modus geldt dus voor deze beurt en elke beurt daarna, totdat je hem
-terugzet.
-
-De modus wordt op het gesprek opgeslagen, dus dezelfde agent kan hier in planmodus
-zitten en in agentmodus in een ander gesprek van dezelfde ruimte.
-
 ## Wat de agent oplevert
-
-1. Hij doet alleen-lezen onderzoek — geheugen, de code-index, bestanden
-2. Hij roept `submit_plan` **één keer** aan, met een `goal` plus `nodes`; elke node
-   draagt een stabiele `key`, een `title`, een `description` en de nodesleutels
-   waarvan hij `dependsOn` (dat is juist wat onafhankelijk werk parallel laat lopen)
-3. Hij stopt
-
-De tool valideert de graaf — dubbele sleutels, losse afhankelijkheden, cycli — en
-geeft overtredingen terug die de agent moet oplossen, in plaats van een kapot plan
-te accepteren.
 
 Het plan verschijnt **in het gesprek** als een compacte rij met het doel, de status
 en het aantal stappen. **Plan Studio** — de afhankelijkheidsgraaf, de inspecteur per
@@ -50,37 +29,11 @@ node en de kostenschatting — opent als een tab naast het gesprek: druk op **Op
 in de rij, of wacht gewoon, want een plan dat binnen 30 seconden binnenkomt terwijl
 je naar het gesprek kijkt, opent zijn tab vanzelf.
 
-:::note[De alleen-lezen garantie is structureel, maar alleen op de ingebouwde harness]
-De eigen harness van Control Center bouwt de toolregistry van de agent op uit de
-oppervlaktespecificatie van de planmodus, dus er is simpelweg geen schrijf-,
-bewerkings- of commandotool om aan te roepen — de beperking is geen
-promptinstructie waar het model zich uit kan praten.
+Een run die eindigt zonder `submit_plan` aan te roepen, plaatst een zichtbare regel "Ended without submitting a plan (no `submit_plan` call)." in het gesprek en markeert de run als eentje die zijn resultaat heeft gemist. De status van de run blijft _completed_, dus lees de regel, niet de statusbadge.
 
-De Claude Code-adapter krijgt die filtering niet: de modus bereikt hem als een
-verzoek dat zijn eigen runner al dan niet honoreert, en Control Center ziet alleen
-ooit zijn `mcp__*`-aanroepen. De afdwingingsbadge naast de modusvervolgkeuzelijst
-verschijnt precies in dat geval.
-:::
+## Het plan herzien
 
-:::note[De agent kan je verduidelijkende vragen stellen]
-Wanneer het verzoek dubbelzinnig is, kan een plan-agent pauzeren en je met de tool
-`ask_user` tot drie blokkerende vragen stellen. Die tekent een formulier in het
-gesprek — opties of vrije tekst — en de run blokkeert totdat je antwoordt. De tool
-zit op leesniveau, dus hij overleeft het alleen-lezen aanbod van de planmodus, en
-hij is vrijgesteld van de goedkeuringswrapper (een prompt vóór een prompt zou
-gesloten vallen wanneer er geen goedkeurder is verbonden, waardoor de agent het
-stellen van de vraag zelf wordt ontzegd).
-
-Hij heeft een ruimte nodig om in te tekenen, dus een one-shot-dispatch zonder
-gesprek krijgt hem niet. De scope, de doelrepo en de acceptatiecriteria al in je
-eerste bericht zetten, is nog altijd sneller dan een heen-en-weertje.
-:::
-
-Proza is hier geen resultaat. Een run die eindigt zonder `submit_plan` aan te roepen,
-plaatst een zichtbare regel "Ended without submitting a plan (no `submit_plan`
-call)." in het gesprek en markeert de run als eentje die zijn resultaat heeft
-gemist. De status van de run blijft bewust _completed_ — dat laat de statusmachines
-van pipelines en tickets ongemoeid — dus lees de regel, niet de statusbadge.
+Antwoord direct na het plan terwijl het op goedkeuring wacht. Dat antwoord geldt als feedback op het plan, en de agent die het schreef dient een herziene versie in.
 
 ## Het plan goedkeuren
 
@@ -90,34 +43,16 @@ ernaast; goedkeuren is uitgeschakeld zolang de graaf een validatiefout heeft).
 
 Daarna:
 
-1. Control Center compileert het plan tot een orkestratie en materialiseert die —
-   de tickets en de run. Bij deze stap is geen model betrokken; hij is
-   deterministisch
-2. Het plan wordt uitgevoerd als de agent die het heeft geschreven. Of er nog
-   iemand anders bij komt, is aan die agent op het moment van uitvoering — hij kan
-   een stap met `delegate_task` aan een beter geschikte teamgenoot geven, binnen de
-   delegatiedieptelimiet van de werkruimte
-3. Het doel van het plan wordt **het doel van het gesprek** en het werk loopt **in
-   datzelfde gesprek**: elke stap plaatst wat de agent is gevraagd en streamt zijn
-   beurt terug, zodat je het volgt (en een beurt kunt stoppen) waar je al bent
-4. De doelrij in het **Algemeen**-zijpaneel van het gesprek (onder Taken) toont de
-   voortgang van de run als `settled/total` en de stopknop; Plan Studio toont de
-   status per node op de graaf en annuleert daar ook
+1. Het doel van het plan wordt **het doel van het gesprek** en het werk loopt **in datzelfde gesprek**: elke stap plaatst wat de agent is gevraagd en streamt zijn beurt terug, zodat je het volgt (en een beurt kunt stoppen) waar je al bent
+2. De doelrij in het **Algemeen**-zijpaneel van het gesprek (onder Taken) toont de voortgang van de run als `settled/total` en de stopknop; Plan Studio toont de status per node op de graaf en annuleert daar ook
 
-## Blijven doorwerken zonder goed te keuren
+Goedkeuren schakelt het gesprek ook terug naar de agentmodus.
 
-Als je liever in dit gesprek blijft dan het plan goed te keuren, kan de agent
-`exit_plan_mode` aanroepen. Dat is de enige toegestane uitweg: hij opent een
-duurzame goedkeuringsaanvraag die aan het gesprek is gekoppeld en geeft `pending`
-terug — het gesprek blijft in planmodus en de agent mag niet handelen. Zodra de
-aanvraag is goedgekeurd, zet de volgende `exit_plan_mode`-aanroep van de agent het gesprek van planmodus naar agentmodus en worden zijn muterende tools ontgrendeld. Bij
-een afwijzing kan hij een nieuwe aanvraag openen voor een herzien plan.
+## Plan-modus verlaten zonder plan
 
-Om planmodus te verlaten, wissel je de vervolgkeuzelijst van de composer (of Shift+Tab), of keur je het ingediende plan goed. `exit_plan_mode` opent een duurzame goedkeuring, die een agentrun beslist met de MCP-tool `decide_approval`. De beveiligingsoverlay voor geblokkeerde toolaanroepen is een andere, in-memory wachtrij en bevat geen plan-uitstapverzoeken.
+Zet de keuzelijst in de composer terug op **Agent**, of druk op Shift+Tab.
 
-## Planmodus in een pipelinestap
-
-Een pipelinenode `messaging.createSpace` leest de gespreksmodus uit de **extra** `mode` van de nodeconfig — `extras['mode']: 'plan'`. De sleutel moet exact overeenkomen: elke andere spelling, ook `conversationMode` of `dispatchMode`, wordt stil genegeerd en de ruimte valt terug op de standaardwaarde van de body, namelijk **review**modus, niet chat. Die modus geldt voor het blijvende gesprek van de ruimte en voor elk gesprek dat een stap van de run daar opent, tenzij die stap zelf een modus noemt met dezelfde `extras['mode']`-sleutel. De keuzelijst **Verzendmodus** (`allParallel` / `manager`) in de nodeconfiguratie-editor is voor **Team dispatch**-nodes. Stel de gespreksmodus in met `extras['mode']` op een sjabloon dat de ruimte opent, op de stap die het gesprek opent, of via de API op de config van die node.
+Om een pipeline-stap in plan-modus uit te voeren, zet je `extras['mode']` op `plan` op de node; zie [Pipeline-stappen](/nl-NL/handleiding/referentie/pipeline-stappen/).
 
 ## Gerelateerde gidsen
 

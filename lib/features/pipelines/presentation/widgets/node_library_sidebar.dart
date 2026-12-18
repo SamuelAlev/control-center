@@ -1,7 +1,9 @@
 import 'package:cc_domain/features/pipelines/domain/services/node_type_library.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/node_library_section.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_type_visuals.dart';
 import 'package:control_center/l10n/app_localizations.dart';
+import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
 
 /// Vertical, categorized, searchable list of [NodeType] entries the user can
@@ -10,10 +12,17 @@ import 'package:flutter/widgets.dart';
 /// the canvas tiles agree.
 class NodeLibrarySidebar extends StatefulWidget {
   /// Creates a [NodeLibrarySidebar].
-  const NodeLibrarySidebar({super.key, required this.library});
+  const NodeLibrarySidebar({
+    super.key,
+    required this.library,
+    required this.onBack,
+  });
 
   /// The node type library providing palette entries.
   final NodeTypeLibrary library;
+
+  /// Leaves the editor; the button sits above the title.
+  final VoidCallback onBack;
 
   @override
   State<NodeLibrarySidebar> createState() => _NodeLibrarySidebarState();
@@ -22,6 +31,25 @@ class NodeLibrarySidebar extends StatefulWidget {
 class _NodeLibrarySidebarState extends State<NodeLibrarySidebar> {
   final _searchCtrl = TextEditingController();
   String _query = '';
+
+  /// Sections the user closed. Everything starts open.
+  final _collapsed = <PipelineNodeCategory>{};
+
+  // A search opens every section: a match must never sit behind a closed
+  // header, and the headers stop toggling. The user's own choices come back
+  // when the query is cleared.
+  bool get _searching => _query.isNotEmpty;
+
+  bool _isExpanded(PipelineNodeCategory category) =>
+      _searching || !_collapsed.contains(category);
+
+  void _toggle(PipelineNodeCategory category) {
+    setState(() {
+      if (!_collapsed.remove(category)) {
+        _collapsed.add(category);
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -55,6 +83,19 @@ class _NodeLibrarySidebarState extends State<NodeLibrarySidebar> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 0),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: CcButton(
+                onPressed: widget.onBack,
+                icon: AppIcons.arrowLeft,
+                size: CcButtonSize.sm,
+                variant: CcButtonVariant.secondary,
+                child: Text(l10n.back),
+              ),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
             child: Text(
@@ -97,135 +138,42 @@ class _NodeLibrarySidebarState extends State<NodeLibrarySidebar> {
                       vertical: 12,
                     ),
                     children: [
-                      if (triggerEntries.isNotEmpty) ...[
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(2, 6, 2, 6),
-                          child: Text(
-                            l10n.nodeCategoryTriggers,
-                            style: pipelineNodeEyebrowStyle(tokens),
-                          ),
+                      if (triggerEntries.isNotEmpty)
+                        NodeLibrarySection(
+                          title: l10n.nodeCategoryTriggers,
+                          expanded: _isExpanded(PipelineNodeCategory.triggers),
+                          onToggle: _searching
+                              ? null
+                              : () => _toggle(PipelineNodeCategory.triggers),
+                          children: [
+                            for (final entry in triggerEntries)
+                              NodeLibraryDraggable<TriggerPaletteEntry>(
+                                data: entry,
+                                icon: entry.icon,
+                                title: entry.title,
+                                description: entry.description,
+                              ),
+                          ],
                         ),
-                        for (final entry in triggerEntries)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 6),
-                            child: _PaletteDraggable<TriggerPaletteEntry>(
-                              data: entry,
-                              icon: entry.icon,
-                              title: entry.title,
-                              description: entry.description,
-                            ),
-                          ),
-                        const SizedBox(height: 6),
-                      ],
-                      for (final (category, types) in grouped) ...[
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(2, 6, 2, 6),
-                          child: Text(
-                            pipelineNodeCategoryLabel(l10n, category),
-                            style: pipelineNodeEyebrowStyle(tokens),
-                          ),
+                      for (final (category, types) in grouped)
+                        NodeLibrarySection(
+                          title: pipelineNodeCategoryLabel(l10n, category),
+                          expanded: _isExpanded(category),
+                          onToggle: _searching ? null : () => _toggle(category),
+                          children: [
+                            for (final type in types)
+                              NodeLibraryDraggable<NodeType>(
+                                data: type,
+                                icon: visualForNodeTypeId(type.id).icon,
+                                title: type.displayName,
+                                description: type.description,
+                              ),
+                          ],
                         ),
-                        for (final type in types)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 6),
-                            child: _PaletteDraggable<NodeType>(
-                              data: type,
-                              icon: visualForNodeTypeId(type.id).icon,
-                              title: type.displayName,
-                              description: type.description,
-                            ),
-                          ),
-                        const SizedBox(height: 6),
-                      ],
                     ],
                   ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Drag source for one palette row. Hover washes the card; the cursor is
-/// grab at rest and grabbing while the payload is in flight.
-class _PaletteDraggable<T extends Object> extends StatefulWidget {
-  const _PaletteDraggable({
-    required this.data,
-    required this.icon,
-    required this.title,
-    required this.description,
-  });
-
-  final T data;
-  final IconData icon;
-  final String title;
-  final String description;
-
-  @override
-  State<_PaletteDraggable<T>> createState() => _PaletteDraggableState<T>();
-}
-
-class _PaletteDraggableState<T extends Object>
-    extends State<_PaletteDraggable<T>> {
-  bool _hovered = false;
-  bool _dragging = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designSystem ?? DesignSystemTokens.light();
-    Widget card({required bool washed}) {
-      return CcCard(
-        hovered: washed,
-        padding: const EdgeInsets.all(10),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(widget.icon, size: 16, color: tokens.textSecondary),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.title,
-                    style: TextStyle(
-                      color: tokens.textPrimary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    widget.description,
-                    style: TextStyle(
-                      color: tokens.textTertiary,
-                      fontSize: 11,
-                      height: 1.35,
-                    ),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    final rest = card(washed: _hovered && !_dragging);
-    return MouseRegion(
-      cursor: _dragging ? SystemMouseCursors.grabbing : SystemMouseCursors.grab,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: Draggable<T>(
-        data: widget.data,
-        dragAnchorStrategy: pointerDragAnchorStrategy,
-        onDragStarted: () => setState(() => _dragging = true),
-        onDragEnd: (_) => setState(() => _dragging = false),
-        feedback: SizedBox(width: 220, child: card(washed: false)),
-        childWhenDragging: Opacity(opacity: 0.4, child: card(washed: false)),
-        child: rest,
       ),
     );
   }

@@ -2,14 +2,10 @@
 title: Připojte se ke vzdálenému serveru
 description: Namiř aplikaci pro počítač nebo webového klienta na cc_server, který běží jinde, a přepínej mezi servery bez restartu.
 slug: cs-CZ/prirucka/navody/pripojeni-ke-vzdalenemu-serveru
-sourceHash: 89f3745faa7bf8228d8df77a07a9f3742d4c3df2
+sourceHash: 51d48768dd7bdf6bff72954edd3033c02f4651a9
 ---
 
-Každý klient jen vykresluje `cc_server`, který vlastní data. Desktop si umí
-jeden spustit sám v sobě; webová aplikace na
-[app.usectrl.dev](https://app.usectrl.dev) to neumí, protože karta prohlížeče
-server hostovat neumí. Tenhle návod v obou případech namíří klienta na server,
-který běží jinde: malý stroj, cloudové VM, sestavovací server.
+Nasměruj desktopovou aplikaci nebo webovou aplikaci na `cc_server`, který běží jinde: malý počítač, cloudový virtuální stroj, build server.
 
 ## Než začneš
 
@@ -18,23 +14,9 @@ který běží jinde: malý stroj, cloudové VM, sestavovací server.
 
 ### Ověř, že je server dosažitelný
 
-Místní server nepotřebuje nic: `ws://localhost:9030/rpc` funguje z desktopu i
-z prohlížeče, protože prohlížeče berou loopback jako důvěryhodný origin.
+Místní server nepotřebuje nic: `ws://localhost:9030/rpc` funguje z desktopu i z prohlížeče.
 
-Server na jiném stroji je jinak. `app.usectrl.dev` se servíruje přes HTTPS,
-takže prohlížeč otevře jen socket `wss://` s certifikátem, kterému už důvěřuje,
-a `cc_server` odmítne naslouchat na adrese mimo loopback bez TLS. Dej mu jedno z:
-
-- certifikát přímo, přes `--tls-cert` a `--tls-key`
-- reverzní proxy před ním, která ukončuje TLS, a server spuštěný s `--insecure` (nešifrovaně mezi proxy a serverem na vnějším posluchači, jen v důvěryhodné síti; nevypíná to povinnou šifrovanou klientskou relaci)
-- tunel nebo VPN, která certifikát dodá: Tailscale, cloudflared nebo podobné. **Nastavení → Server → Připojení a stav** má vestavěné zapnutí tunelu pod **Sdílet tento server**.
-
-Dvě nastavení na straně serveru se snadno přehlédnou. Za proxy, NAT nebo tunelem
-nastav `--public-url` na adresu, na kterou se mají klienti skutečně připojit.
-Výchozí hodnota je místní bind, takže bez ní klienti míří na špatného hostitele.
-A když hostuješ vlastní kopii webového sestavení, přidej její origin do
-`--allowed-origins`. Výchozí seznam je jen `https://app.usectrl.dev`; loopback
-a nativní klienti jsou povolení vždy.
+Server na jiném počítači musí být dosažitelný přes `wss://` s certifikátem, kterému prohlížeč důvěřuje: vlastním certifikátem, proxy s ukončením TLS nebo tunelem. Za proxy, NAT nebo tunelem potřebuje také `--public-url` nastavené na adresu, na kterou se připojuješ. Viz [Spuštění serveru](/cs-CZ/prirucka/navody/spusteni-headless-serveru/#spuštění-serveru).
 
 ## Připoj aplikaci pro počítač
 
@@ -52,69 +34,31 @@ Na desktopu, který už svůj server spouští:
 2. Klikni na **Přidat server**. Zadej URL serveru (`wss://host:9030/rpc`) a buď kód pozvánky, nebo v části **Použít párovací klíč** ID zařízení a párovací klíč. Tlačítko na konci pole URL najde instance `cc_server` v LAN nebo tailnetu.
 3. Klikni na **Připojit** a pak na **Přepnout** na řádku nového serveru.
 
-Přepnutí proběhne za běhu: aplikace se na místě přestaví kolem nové relace a
-restart nepotřebuje. Když připojení selže, zůstaneš na aktuálním serveru a
-uvidíš chybu. Řádek serveru, na kterém právě jsi, akci **Přepnout** nemá;
-místní server je první řádek a nese popisek **Spustit v této aplikaci**.
+Přepnutí proběhne za běhu: aplikace se na místě přestaví kolem nové relace a restart nepotřebuje. Když připojení selže, zůstaneš na aktuálním serveru a uvidíš chybu. Místní server je první řádek a nese popisek **Spustit v této aplikaci**.
 
-Po přepnutí desktop žádnou databázi nevlastní. Každá obrazovka čte a zapisuje
-přes vzdálený server po podepsané, od konce ke konci šifrované relaci
-WebSocket; stejná ochrana platí na loopbacku i přes relé.
+Plovoucí panel **Aktivita serveru** ukazuje průběh připojení a u neúspěšného kroku zůstanou **Technické podrobnosti**.
 
 ## Připoj webového klienta
 
-Webové sestavení je vždy vzdálené.
-
 1. Otevři [app.usectrl.dev](https://app.usectrl.dev), nebo vlastní kopii webového sestavení.
 2. Klikni na **Připojit k serveru** a zadej URL serveru a buď kód pozvánky, nebo v části **Použít párovací klíč** ID zařízení a párovací klíč. **Vložit párovací odkaz** místo toho přijme odkaz pozvánky nebo párovací odkaz.
-3. Klikni na **Připojit**. Klient se připojí k serveru a vykreslí totéž rozhraní jako desktop.
+3. Klikni na **Připojit**.
 
-Když je v URL odkaz na párování, otevře se dialog připojení s vyplněnými poli, takže
-můžeš server zkontrolovat, než klikneš na **Připojit**. Párovací klíč se veze
-ve **fragmentu** URL, který prohlížeč nikdy nepošle serveru hostujícímu
-stránku. S odkazem zacházej jako s tajemstvím a důvěřuj stránce, která
-webového klienta servíruje: fragment nechrání před škodlivým kódem stránky.
-
-:::note[Média, editory a zabezpečení]
-Média (avatary, obrázky kanálu, snímky PR), přenosy záloh a provoz vloženého
-editoru používají šifrovaný tunel prostředků, ne čitelné veřejné HTTP cesty.
-Důvěryhodný editor
-v prohlížeči běží na vlastním originu webové aplikace; jeho service worker
-vede požadavky stávající ověřenou šifrovanou relací k backendu code-server na
-`cc_server`. Webového klienta hostuj přes HTTPS nebo zabezpečený loopback, aby
-byly service workery dostupné. Nativní klienti používají fasádu loopback
-s rozsahem podle schopnosti.
-
-Editor code-server na serveru smí otevřít jen vlastník serveru: běží na serveru pod jeho vlastním uživatelem. Relace patří zařízení a člověku, který ji otevřel. Otevírá se se zapnutou důvěrou pracovního prostoru VS Code, takže se VS Code před důvěrou složce zeptá, a s vypnutými automatickými úlohami. Ostatní zůstávají u vestavěného editoru jednoho souboru a zobrazení souborů.
-:::
-
-### Co prohlížeč nedělá
-
-Webový klient čte a zapisuje tentýž server jako desktop, ale pár ploch
-potřebuje nativní okno nebo zařízení samotného stroje:
-
-- žádné systémové toasty oznámení, žádné zvuky oznámení ani lišta okolních bannerů (oznámení v aplikaci pořád fungují)
-- žádné hledání serverů v LAN ani v tailnetu v dialogu **Přidat server**
-- žádná čtečka článků v aplikaci. Články kanálu novinek se otevřou v nové kartě
-- souhrn schůzky znovu nespustíš a ten, který se zpracovává, nezrušíš
-
-Dvě věci fungují, jen jinak. **Nahrávání** schůzky v prohlížeči funguje: bere
-mikrofon a sdílení obrazovky se zvukovou stopou. Tlačítko pojmenované podle tvého editoru (například **Otevřít v VS Code**) požádá
-server, aby editor spustil na displeji _serveru_, takže ho nabízí jen vlastník serveru, a tlačítko se
-schová, když je hostitel bez rozhraní a nemá nainstalovaný žádný editor.
+Když tě odkaz na párování přivede na stránku, otevře se dialog připojení s vyplněnými poli, takže můžeš server zkontrolovat, než klikneš na **Připojit**. S odkazem zacházej jako s tajemstvím: nese párovací klíč.
 
 ## Řešení problémů
 
-- **Spojení vyprší**: server musí být z klienta dosažitelný. Zkontroluj bind (`--bind any`), že je port otevřený a že `--public-url` jmenuje adresu, na kterou se klient skutečně připojí. Přes otevřený internet je TLS povinné. Nešifrovaný bind mimo loopback se při startu odmítne, pokud server nebyl spuštěný s `--insecure` za proxy.
+- **Časový limit připojení vypršel**: zkontroluj bind (`--bind any`), že je port otevřený a že `--public-url` jmenuje adresu, na kterou se klient skutečně může připojit.
 - **Prohlížeč se odmítne připojit, ale nativní klient funguje**: origin prohlížeče není na seznamu `--allowed-origins` serveru. Výchozí povoluje jen `https://app.usectrl.dev` (a k tomu loopback).
-- **Identita serveru se změnila**: klient odmítne otisk, který se liší od jeho uloženého pinu. Identitu serveru ověř mimo pásmo a spáruj se znovu přes důvěryhodný kanál; varování neignoruj a nepřepínej na staršího klienta ani na otevřené RPC.
-- **Párovací klíč odmítnut**: na serveru znovu spusť `cc_server pair`, ať se klíč toho zařízení obmění, a zadej nový. Odvolané zařízení najde pověření pryč a přístup se zavře. Odvolání shodí živou relaci do několika sekund.
-- **Špatný pracovní prostor**: pracovní prostor je součást URL (`/workspaces/:workspaceId/…`) a jede s každým voláním, takže přepnutí pracovního prostoru v jednom klientovi změní jen tvůj pohled. Dosáhneš jen na pracovní prostory, ve kterých jsi členem. Všechno ostatní se odmítne textem "Not a member of this workspace". Viz [Pracovní prostory a izolace](/cs-CZ/prirucka/koncepty/pracovni-prostory/).
+- **Port serveru je už obsazen**: port drží jiný `cc_server`, často místní server samotné desktopové aplikace. Zastav ho, nebo spusť server na jiném `--port`.
+- **Identita serveru se změnila**: klient odmítne otisk, který se liší od jeho uloženého pinu. Identitu serveru ověř mimo pásmo a spáruj se znovu přes důvěryhodný kanál.
+- **Párovací klíč odmítnut**: na serveru znovu spusť `cc_server pair`, ať se klíč toho zařízení obmění, a zadej nový. Odvolané nebo expirované pověření přestane fungovat okamžitě.
+- **„Nejste členem tohoto pracovního prostoru“**: do pracovních prostorů se dostaneš jen tehdy, když jsi jejich členem. Požádej správce pracovního prostoru, aby tě pozval. Viz [Pracovní prostory a izolace](/cs-CZ/prirucka/koncepty/pracovni-prostory/).
 
 ## Související návody
 
 - [Spusťte headless server](/cs-CZ/prirucka/navody/spusteni-headless-serveru/)
-- [Spárujte zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/): cesta telefonního relé
+- [Spárujte zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/)
 
 ## Související koncepty
 

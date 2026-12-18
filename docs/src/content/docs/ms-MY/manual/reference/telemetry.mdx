@@ -2,7 +2,7 @@
 title: Analitik penggunaan
 description: Perkara yang direkodkan oleh Control Center apabila analitik penggunaan dihidupkan, siapa yang membuat keputusan, dan perkara yang tidak pernah dihantar.
 slug: ms-MY/manual-pengguna/rujukan/analitik-penggunaan
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center boleh menghantar **peristiwa penggunaan berpseudonim** ke tika [Umami](https://umami.is). Analitik penggunaan **dimatikan sehingga pengendali pelayan menghidupkannya**. Tetapan ini milik pelayan dan terpakai kepada setiap klien yang bersambung dengannya: apl desktop, apl web, telefon dan pelayan itu sendiri.
@@ -19,7 +19,7 @@ Analitik penggunaan berasingan daripada **Kongsi laporan ranap**, iaitu tetapan 
 | `DO_NOT_TRACK=1` | Persekitaran `cc_server` | Menghentikan pelaporan pelayan itu sendiri, tidak kira kedudukan suis. Klien masih mengikut suis |
 | Pelayan demo | Automatik | Pelayan demo awam tidak menghantar apa-apa bagi pihaknya sendiri. Pelawat tidak boleh mengubah suis |
 
-Klien membaca tetapan daripada pelayan (`telemetry.config`, kemudian secara langsung melalui `telemetry.watch`). Sehingga jawapan tiba, peristiwa menunggu dalam penimbal kecil dalam memori. Jika jawapannya tidak, penimbal itu dibuang. Mematikan suis akan membuang apa-apa yang masih dalam baris gilir dan serta-merta menghentikan penghantaran pada setiap klien.
+Sehingga klien membaca tetapan daripada pelayan, peristiwanya menunggu dalam penimbal kecil dalam memori, dan dibuang jika jawapannya tidak. Mematikan suis akan membuang apa-apa yang masih dalam baris gilir dan serta-merta menghentikan penghantaran pada setiap klien.
 
 ## Perkara yang tidak pernah dihantar
 
@@ -91,7 +91,7 @@ Direkodkan oleh apl desktop, apl web dan telefon bagi perkara yang dilakukan ole
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | Modus fokus tamat, lebih awal atau apabila masanya habis |
 | `dictation_started` | | Dikte dalam ruang karang bermula |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | Dikte tamat. Hanya panjang transkrip yang direkodkan |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | Apl meminta pelayan menjalankan pipeline |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | Apl meminta pelayan menjalankan pipeline |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | Larian yang gagal dicuba semula |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | Larian dibatalkan daripada apl |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | Langkah yang sedang berjalan dihentikan secara paksa |
@@ -128,7 +128,7 @@ Direkodkan oleh `cc_server` bagi fakta yang tidak dilihat tepat sekali oleh mana
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | Larian ejen selesai |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | Ejen berhenti untuk menunggu seseorang |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | Dasar tindakan menolak tindakan ejen |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Larian pipeline berakhir. `trigger` ialah `manual`, jenis peristiwa yang memulakannya, atau hanya jenis bagi pencetus bernama (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Larian pipeline berakhir. `trigger` ialah `manual`, jenis peristiwa yang memulakannya, atau hanya jenis bagi pencetus bernama (`webhook`) |
 | `pull_request_published` | `workspace_id`, `pr_id` | Pull request diterbitkan daripada ruang |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | Pull request yang dibuka oleh ejen telah digabungkan |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | Rakaman mesyuarat disimpan |
@@ -153,11 +153,13 @@ Peristiwa dihantar satu demi satu ke `<host>/api/send` daripada baris gilir dala
 
 ## Mengarahkan binaan ke tika lain
 
-Destinasi ditetapkan semasa binaan:
+Destinasi ditetapkan semasa binaan, dengan definisi binaan ini:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-Penyesuai pembekal terletak dalam `packages/cc_analytics`. Untuk menyokong perkhidmatan analitik lain, tambahkan penyesuai di situ. Pelan penjejakan dan peraturan privasi kekal sama.
+## Lihat juga
+
+- [CLI cc_server](/ms-MY/manual-pengguna/rujukan/cli-cc-server/#pembolehubah-persekitaran-lain): `DO_NOT_TRACK` dan `CC_ANALYTICS_DEBUG`

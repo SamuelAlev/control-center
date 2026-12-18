@@ -2,121 +2,41 @@
 title: OpenID Connect szolgáltató csatlakoztatása
 description: Kössön bármilyen OIDC-kibocsátót — Pocket ID, Keycloak, Auth0, Zitadel — a Control Center bejelentkezéséhez.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/sso-oidc
-sourceHash: 7136bc6a64e5a53d8e542a25bdef7e90ec0ced00
+sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Ezt az útmutatót akkor használja, ha az identitásszolgáltatója **OpenID
-Connect** protokollt beszél SAML helyett. Bármilyen OIDC-tanúsított
-kibocsátó működik — a Pocket ID, a Keycloak, az Auth0, a Zitadel, a Google
-Workspace és társaik ugyanezeket a lépéseket követik; csak az a hely tér
-el, ahol a szolgáltató ezeket az értékeket megjeleníti.
+Bármely OIDC-tanúsítvánnyal rendelkező kibocsátó működik: a Pocket ID, a Keycloak, az Auth0, a Zitadel, a Google Workspace és mások ugyanazokat a lépéseket követik.
 
 ## Előfeltételek
 
-- egy OIDC-szolgáltató, ahol klienst hozhat létre — jegyezze fel a
-  **kliens-ID**-ját és a **kibocsátó URL**-jét (az alap, amely alatt a
-  `.well-known/openid-configuration` dokumentum található), valamint a
-  **kliens titkát**, ha a kliens a bizalmas fajtába tartozik (a nyilvános
-  PKCE-klienseknek nincs ilyenük),
-- egy Control Center szerver, amelyet Ön igazgat (a **szervertulajdonos**).
+- Egy OIDC-szolgáltató, ahol klienst hozhat létre: jegyezze fel a **kliens-ID**-ját és a **kibocsátó URL**-jét (az az alap, amely alatt a `.well-known/openid-configuration` dokumentum található), valamint a **kliens titkát**, ha az bizalmas kliens. Egy PKCE-s nyilvános kliensnek nincs szüksége rá; egyes szolgáltatók ezt „SPA” vagy „native” kliensnek hívják
+- A kibocsátó URL-jének **https**-nek kell lennie (`http` csak a `localhost`, `127.0.0.1` vagy `::1` címeken)
+- Ön a **szerver tulajdonosa**
 
 ## Lépések
 
 1. Nyissa meg a **Beállítások → Szerver → Egyszeri bejelentkezés** oldalt,
    és váltson **OpenID Connect**-re.
-2. Adja meg a **Kibocsátó URL**-t és a **Kliens-ID**-t, valamint a
-   **Kliens titok (nem kötelező)** mezőt, ha a szolgáltató adott ki ilyet.
-   A Control Center a kibocsátó szabványos felfedezési dokumentumából
-   deríti fel a végpontokat — nincs szolgáltatónkénti konfiguráció.
-3. A szolgáltatónál regisztrálja a
-   `https://<your-server>/oidc/callback` átirányítást ehhez a klienshez.
+2. Töltse ki a **Kibocsátó URL** és a **Kliens-ID** mezőt, valamint a **Kliens titok (nem kötelező)** mezőt, ha a szolgáltató adott ki ilyet.
+3. A szolgáltatónál regisztrálja a `https://<your-server>/oidc/callback` átirányítást ehhez a klienshez, és engedélyezze az `openid profile email` hatóköröket.
 4. Ha a csoportjai a `groups`-tól eltérő claim alatt találhatók, állítsa
    be a **Csoportok claim** nevét; képezze le a csoportokat szerepekre, ha
    szeretné (az SSO soha nem adhatja meg a tulajdonos szerepkört).
-5. Válassza ki a tagsági szabályzatot (automatikus hozzáadás minden
-   munkaterülethez, vagy munkaterületenkénti meghívás megkövetelése),
-   kapcsolja be az **OpenID Connect használata a bejelentkezéshez**
-   lehetőséget, és nyomja meg a **Kapcsolat mentése** gombot.
-6. Nyomja meg a **Kapcsolat tesztelése** gombot — a szerver lekéri a
-   kibocsátó felfedezési dokumentumát, és ellenőrzi annak végpontjait, így
-   a zöld felugró értesítés azt jelenti, hogy a böngészős oda-vissza
-   útvonalon kívül minden működik. A kliensregisztráció ellenőrzéséhez
-   használja az [alábbi ellenőrzőt](#a-konfiguráció-ellenőrzése-erről-az-oldalról).
-7. Jelentkezzen be: a webes csatlakozási képernyő a **Bejelentkezés
-   ezzel: OpenID Connect** lehetőséget mutatja, vagy nyissa meg
-   közvetlenül a `https://<your-server>/oidc/login` címet.
+5. Ha az embereknek már van fiókjuk ezen a szerveren, először erősítse meg a címüket: lásd [Hogyan párosulnak a bejelentkezések a meglévő fiókokhoz](#hogyan-párosulnak-a-bejelentkezések-a-meglévő-fiókokhoz).
+6. Válassza ki a tagsági szabályzatot (**Felhasználók hozzáadása minden munkaterülethez az első bejelentkezéskor**, vagy munkaterületenkénti meghívók megkövetelése), kapcsolja be az **OpenID Connect használata a bejelentkezéshez** lehetőséget, és nyomja meg a **Kapcsolat mentése** gombot.
+7. Nyomja meg a **Kapcsolat tesztelése** gombot. Ez ellenőrzi a kibocsátó felfedezési dokumentumát, vagyis mindent a böngészős oda-vissza útvonal kivételével. A kliensregisztráció ellenőrzéséhez használja [az alábbi ellenőrzőt](#a-konfiguráció-ellenőrzése-erről-az-oldalról).
+8. Jelentkezzen be: a webes csatlakozási képernyő a **Bejelentkezés ezzel: OpenID Connect** lehetőséget mutatja, vagy nyissa meg közvetlenül a `https://<your-server>/oidc/login` címet.
+9. Opcionális: ahhoz, hogy az SSO legyen az egyetlen belépési mód, kapcsolja ki a **Kézi párosítás engedélyezése (meghívókódok és párosítási kulcsok)** lehetőséget a **Kézi párosítás** kártyán. A szerver elutasítja a kérést, amíg nincs élő SSO-kapcsolat.
 
-A claim-eket (e-mail, név, csoportok) a szerver az identitásszolgáltató
-tokenvégpontjáról olvassa TLS-en keresztül — a böngésző soha nem
-szolgáltatja őket, így helyi JWT-aláírás-ellenőrzés nem játszik szerepet.
-A kliensnek engedélyezni kell az `openid profile email` hatókör kérését,
-amely pontosan az, amit a Control Center kér.
-
-Mivel a claim-eket kizárólag ez a TLS-csatorna hitelesíti, a kibocsátó
-URL-nek **https**-nek kell lennie — egy nyílt szövegű kibocsátó lehetővé
-tenné bármely a hálózaton elhelyezkedő támadó számára, hogy tömegesen
-hamisítson identitásokat. A `http` csak loopback-kibocsátók (`localhost`,
-`127.0.0.1`, `::1`) esetén elfogadott, helyi fejlesztéshez.
-
-:::note[Nyilvános vagy bizalmas kliens?]
-Az alapértelmezett — és ajánlott — forma a **nyilvános kliens**
-engedélyezési kód folyamattal és **PKCE**-val (RFC 7636): a szerveren
-tárolt egyszer használatos code verifier helyettesíti a titkot, a
-tokencsere pedig ahhoz az engedélyezési kéréshez kötődik, amely elindította.
-Nincs kiszivárogtatható titok, és egy ellopott engedélyezési kód
-használhatatlan a verifier nélkül. Egyes szolgáltatók „SPA” vagy „native”
-kliens típusnak nevezik ezt a létrehozásnál.
-
-Ha a szolgáltatója inkább **bizalmas** klienst adott ki, akkor vagy
-jelölje meg a klienst nyilvánosként a szolgáltatónál (a PKCE mindkét
-esetben bekapcsolva marad), vagy illessze be a kliens titkát a kapcsolat
-**Kliens titok (nem kötelező)** mezőjébe. A titok a szerver 0600
-jogosultságú titokfájljában tárolódik (soha nem az adatbázisban),
-`client_secret_post` formában kerül a tokenvégpontra, és soha nem kerül
-vissza RPC-n keresztül; ha mentéskor üresen hagyja a mezőt, a tárolt titok
-megmarad. Ha egy bejelentkezés a tokencserénél meghiúsul, a szervernapló
-megnevezi a szolgáltató saját hibáját (az `invalid_client` szinte mindig
-azt jelenti, hogy a titok hiányzik vagy hibás).
-:::
-
-:::note[Elérhetőség]
-Maga a bejelentkezés böngészőn keresztül történik: a kibocsátó csak
-visszairányítja a felhasználó böngészőjét a `/oidc/callback` címre, a
-szerver pedig kimenő HTTPS-hívást indít a tokenvégpontra — a kibocsátó
-felől nem szükséges bejövő kapcsolat, így egy NAT mögötti szerver is
-működik, amíg a felhasználók böngészői elérik (LAN, VPN, Tailscale vagy
-alagút). **A SCIM-provisionálás kivétel**: az IdP közvetlenül hívja a
-szerverét, ami alagutat vagy nyilvános URL-t igényel — lásd
-[felhasználók provisionálása SCIM-mel](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-scim).
-:::
+A felhasználók böngészőjének el kell érnie a szervert; a kibocsátó soha nem hívja meg. A [SCIM-provisioning](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-scim/) kivétel.
 
 ## Hogyan párosulnak a bejelentkezések a meglévő fiókokhoz
 
-Az identitásszolgáltatón keresztüli bejelentkezés a fiókját ebben a sorrendben keresi meg:
+A bejelentkezés egy meglévő fiókot a rögzített SSO-azonosítója alapján talál meg, vagy olyan e-mail-cím alapján, amelyet mind a szolgáltató (`email_verified: true`), mind a fiók igazol. Az e-mail-címet, amelyet valaki a saját profiljában vagy egy meghívóban adott meg, nem párosítja semmivel, ezért ezeket előbb erősítse meg: nyissa meg a **Beállítások → Szerver → Emberek** oldalt, és minden **E-mail nincs megerősítve** jelölésű sorban használja az **E-mail megerősítése** gombot. Ellenkező esetben ezek az emberek az első SSO-bejelentkezésükkor második fiókot kapnak, vagy elutasításra kerülnek, ha az **Ismeretlen felhasználók provisionálása az első bejelentkezéskor** ki van kapcsolva. A teljes szabályok az [SSO-referenciában](/hu-HU/kezikonyv/referencia/sso/#fiókegyeztetés) találhatók.
 
-1. **A rögzített identitás.** Az első SSO-bejelentkezés a szolgáltató tárgyát (a kibocsátót és a `sub` értéket) a fiókhoz rögzíti. Minden későbbi, ezzel a tárggyal érkező bejelentkezés ugyanahhoz a fiókhoz tartozik.
-2. **Megerősített e-mail mindkét oldalon.** Ellenkező esetben a bejelentkezés csak akkor párosít e-mail alapján fiókot, ha a szolgáltató `email_verified: true` értéket küld, és a fiók címe is megerősített. Egy cím akkor megerősített, ha az SSO vagy a SCIM állította be, vagy ha a szerver tulajdonosa megerősítette. A tulajdonos saját címe is számít.
-
-Az e-mail-címek kisbetűsen tárolódnak és jelennek meg, az egyeztetés pedig nem tesz különbséget a kis- és nagybetűk között. Egy megerősített cím csak akkor azonosít fiókot, ha pontosan egy fiók birtokolja; ha két fiók is ugyanazt a megerősített címet tartja, egyikhez sem párosul.
-
-Ha valaki a saját profiljában vagy egy meghívóban adta meg a címet, az nincs megerősítve, és senkihez sem párosul. Egy cím szerkesztése törli a megerősített állapotát, amíg valaki újra nem igazolja. A bejelentkezés soha nem párosul felhasználónév alapján.
-
-Ha nincs találat, a bejelentkezés új fiókot hoz létre, ha az **Ismeretlen felhasználók provisionálása az első bejelentkezéskor** be van kapcsolva, és elutasításra kerül, ha ki van kapcsolva.
-
-### Mielőtt SSO-t kapcsol olyan embereknek, akiknek már van fiókjuk
-
-Először erősítse meg a címüket. Nyissa meg a **Beállítások → Szerver → Emberek** oldalt, ahol minden fiók **E-mail nincs megerősítve** állapotot mutat, amíg valaki meg nem erősítette, és minden személy sorában használja az **E-mail megerősítése** gombot. Csak a szerver tulajdonosa látja ezt a listát. Enélkül az érintettek mindegyike vagy második fiókot kap az első SSO-bejelentkezésekor, vagy elutasításra kerül, ha az ismeretlen felhasználók provisionálása ki van kapcsolva.
-
-Egy személy a saját profiljának e-mail-mezője alatt ezt látja, amíg a címe nincs megerősítve: „Csak Ön adta meg ezt a címet. Az egyszeri bejelentkezés nem illeszti hozzá, amíg a szerver tulajdonosa meg nem erősíti.”
-
-### Szolgáltatók, amelyek nem küldik az `email_verified` értéket
-
-Egyes szolgáltatók kihagyják ezt az igényt. A Microsoft Entra ID alapértelmezés szerint így tesz. A hiányzó igény nem jelent igent, ezért ilyen szolgáltatónál a bejelentkezés csak a rögzített identitás alapján párosul, és a személy első bejelentkezése soha nem találja meg a meglévő fiókját e-mail alapján. A fiók SCIM-mel való provisionálása ezen az első OIDC-bejelentkezésen nem segít. A gyakorlati megoldások:
-
-- hagyja bekapcsolva az **Ismeretlen felhasználók provisionálása az első bejelentkezéskor** lehetőséget, és hagyja, hogy az első bejelentkezés hozza létre a fiókot, vagy
-- állítsa be a szolgáltatót úgy, hogy küldje az `email_verified` értéket, majd a fent leírtak szerint erősítse meg a megfelelő címeket.
+Egyes szolgáltatók nem küldik el az `email_verified` mezőt; a Microsoft Entra ID alapértelmezetten nem. Ilyen szolgáltató esetén az első bejelentkezés soha nem találhat meg meglévő fiókot e-mail alapján. Vagy hagyja, hogy az első bejelentkezés hozza létre a fiókot, vagy állítsa be a szolgáltatót úgy, hogy küldje az `email_verified` mezőt, és erősítse meg a címeket.
 
 ## A konfiguráció ellenőrzése erről az oldalról
 
@@ -132,12 +52,24 @@ nyitni egy próbabejelentkezést, amely megmutatja, hogy a kliens és annak
 
 ## Hibaelhárítás
 
+### A bejelentkezés a token-cserénél meghiúsul
+
+A szerver naplója megnevezi a szolgáltató hibáját. Az `invalid_client` szinte mindig azt jelenti, hogy a kliens bizalmas, és a titka hiányzik vagy hibás: illessze be a **Kliens titok (nem kötelező)** mezőbe, vagy tegye a klienst nyilvánossá a szolgáltatónál. Ha a mezőt mentéskor üresen hagyja, a tárolt titok megmarad.
+
 ### Valaki második fiókot kapott, miután bekapcsolta az SSO-t
 
-Az érintett meglévő fiókjának címét első SSO-bejelentkezésekor még nem erősítették meg, ezért a bejelentkezés nem párosította, és új fiókot hozott létre. Ez akkor történik, ha a címet a profiljában vagy egy meghívóban adták meg, és a szerver tulajdonosa nem erősítette meg, vagy ha a szolgáltató nem küldött `email_verified: true` értéket. Az új fiók, amelynek címét a szolgáltató igazolta, átveszi azt a címet, a régebbi fiók pedig, amelyben csak megadva volt, elveszíti.
-
-A következő személynél ennek elkerülése: erősítse meg a címeket a **Beállítások → Szerver → Emberek** oldalon, mielőtt bejelentkeznek. Olyan személynél, akinek már két fiókja van, az új fiók az SSO-identitásához van rögzítve, ezért a bejelentkezései mostantól azt használják.
+Meglévő fiókjuk e-mail-címét nem erősítették meg, vagy a szolgáltató nem küldte el az `email_verified: true` értéket. Az új fiók az SSO-azonosítójukhoz rögzül, így a bejelentkezéseik mostantól azt használják. Erősítse meg a címeket, mielőtt a következő személy bejelentkezne.
 
 ### „Ez a fiók már másik SSO-identitáshoz van kapcsolva”
 
-A bejelentkezés egy fiókot párosított a megerősített e-mail-címe alapján, de az a fiók már másik tárgyhoz vagy másik kibocsátóhoz van rögzítve: a szolgáltatónál egy másik felhasználóhoz, ugyanahhoz a személyhez új szolgáltató alatt, vagy egy olyan fiókhoz, amelyet a SCIM a saját azonosítója alatt hozott létre. A rögzített fiók minden más identitást elutasít, így a szolgáltatónál újrahasznosított cím nem foglalhatja el. Jelentkezzen be azzal az identitással, amelyhez a fiók először kapcsolódott.
+A bejelentkezés egy fiókot a megerősített e-mail-címe alapján párosított, de ez a fiók már másik tárgyhoz vagy másik kibocsátóhoz van rögzítve: a szolgáltatónál egy másik felhasználóhoz, ugyanahhoz a személyhez új szolgáltató alatt, vagy egy olyan fiókhoz, amelyet a SCIM a saját azonosítója alatt hozott létre. Jelentkezzen be azzal az identitással, amelyhez a fiók először kapcsolódott.
+
+## Kapcsolódó útmutatók
+
+- [Csapatát SSO-val jelentkeztesse be](/hu-HU/kezikonyv/oktatoanyagok/sso/)
+- [Felhasználók provisionálása SCIM-mel](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-scim/)
+
+## Kapcsolódó fogalmak
+
+- [Egyszeri bejelentkezés](/hu-HU/kezikonyv/fogalmak/egyszeri-bejelentkezes/)
+- [SSO konfigurációs referencia](/hu-HU/kezikonyv/referencia/sso/)

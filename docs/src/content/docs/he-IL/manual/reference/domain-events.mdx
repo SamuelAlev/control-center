@@ -1,258 +1,107 @@
 ---
 title: אירועי תחום
-description: קטלוג מלא של 54 אירועי התחום, המטענים שלהם והמנויים בצד השרת שצורכים אותם.
+description: כל אירוע דומיין, אילו מהם יכולים להתחיל צנרת, והמשתנים שכל טריגר מעביר להרצה.
 slug: he-IL/מדריך-למשתמש/עזר/אירועי-תחום
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## אפיק אירועים
+משהו שקורה ב-Control Center (בקשת משיכה שנמזגת, כרטיס שמוקצה, סביבה שנעשית מוכנה) מפורסם כאירוע דומיין. עשרים וארבעה מהם יכולים להתחיל צנרת באמצעות טריגר אירוע; שום דבר אחר לא יכול. הרצה קוראת את נתוני האירוע כמשתני `{{key}}` בהנחיות, בסקריפטים ובתנאים.
 
-ה-`DomainEventBus` הוא אפיק פרסום/מינוי לשידור בתוך התהליך. המפרסמים קוראים ל-`publish(event)`; המנויים צורכים זרם `on<T>()` טיפוסי. כל אירוע מממש `DomainEvent` ונושא `occurredAt`.
+בזמן שהרצה שאירוע התחיל עדיין פועלת, אותו אירוע שוב אינו מתחיל הרצה שנייה של אותה צנרת. **המרחב נמחק**, **המרחב הועבר לארכיון** ו-**תהליך הסביבה הסתיים** אינם נושאים דבר שאפשר להתאים לו, ולכן כל משלוח מתחיל הרצה.
 
-**האפיק פועל בתוך `cc_server`.** כל מפרסם וכל מנוי פעיל יושבים שם. שום לקוח אינו רואה את האפיק הזה — השרת מעביר הלאה תת־קבוצה נבחרת כמסגרות `notifications/*` ב־JSON-RPC, מסוננת לכל מנוי לפי החברות שלו בסביבת עבודה.
+## טריגרי אירועים
 
-| מדד                                                     | מספר                                       |
-| ----------------------------------------------------------- | --------------------------------------------- |
-| מחלקות אירועים קונקרטיות                                      | 54                                          |
-| קובצי מקור (`packages/cc_domain/lib/core/domain/events/`) | 14 (בתוספת `domain_event_bus.dart`)           |
-| בסיסים מופשטים שלעולם אינם מפורסמים ישירות            | 1 (`TaskLifecycleEvent`, היררכיה חתומה)           |
+התווית בבורר היא מה שספריית הצמתים של העורך מציגה; סוג האירוע הוא מה שנשמר בטריגר.
 
-כל אירוע בקטלוג שלהלן חי באותה תיקייה אחת; אין אירועי תחום שמוצהרים במקום אחר.
+### בקשות משיכה
 
-## אירועי סביבת עבודה, סוכן ומאגר
+| תווית בבורר | סוג אירוע | מופעל כאשר | משתנים | מאזין מובנה |
+| --- | --- | --- | --- | --- |
+| PR חיצונית נפתחה | `ExternalPrDetected` | בקשת משיכה נפתחה בפלטפורמת הקוד, ולא מ-Control Center | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| PR פורסמה | `PullRequestPublished` | בקשת משיכה שנפתחה מ-Control Center או על ידי סוכן | `pr_id`, `repo_owner`, `repo_name` | |
+| סטטוס PR השתנה | `PullRequestStatusChanged` | בקשת המשיכה נמזגה, נסגרה, נפתחה, נפתחה מחדש או אושרה | `status`; `pr_id`, `repo_full_name`, `pr_number` כשידועים | `release_notes` (מסונן ל-`merged`) |
+| PR מוזגה | `PrMerged` | בקשת המשיכה נמזגה, ולא נסגרה או נפתחה מחדש | `pr_id`, `agent_id` | |
+| ראש ה-PR השתנה | `PrHeadChanged` | קומיטים חדשים נדחפים לבקשת משיכה פתוחה | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| סקירה הפכה מיושנת | `ReviewBecameStale` | קומיטים חדשים מזיזים את בקשת המשיכה מעבר לקומיט שממנו קראה סקירת AI שהסתיימה | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
 
-| אירוע               | מטען                                                | נורה כאשר                                              |
-| ------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| `WorkspaceCreated`  | `workspaceId`                                          | סביבת עבודה נוצרת                                    |
-| `AgentRunCompleted` | `agentId`, `runId?`, `workspaceId?`, `conversationId?` | זרם התהליך של הסוכן מסתיים, לפני שהמצב הסופי נכתב. נשמר לגשר שיחת בקשת המשיכה ולאנליטיקה בלבד |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | המצב הסופי של הרצה נכתב; מתפרסם בדיוק פעם אחת לכל הרצה. `endReason` הוא `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` או `serverStopped`. הרצה של תת־סוכן אינה מפרסמת כלום |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | מטרה מסתיימת, או מתחילה לחכות לסקירה של אדם |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | לוח זמנים או מעקב מסתיים (הופעל פעם אחת, פג תוקפו, מיצה את ההרצות או העלות שלו, בוטל, המטרה שלו הסתיימה, או האדם שלו עזב) |
-| `AgentAwaitingInput` | `workspaceId`, `kind`, `summary`, `spaceId?`, `conversationId?`, `agentId?`, `agentName?` | סוכן מתחיל להמתין לאדם: אישור, שאלת `ask_user` או הרצה שתקועה על פרטי גישה (`kind` הוא `approval`, `question` או `credential`) |
-| `RepoAdded`         | `repoId`, `path`, `workspaceId`                        | מאגר נרשם; מפעיל אינדוקס קוד ברקע |
-| `SkillUpdated`      | `workspaceId`, `slug`, `origin`, `computedHash`, `scanVerdict?` | מיומנות מותקנת או מתעדכנת, ונושאת את תוצאת סריקת שרשרת האספקה שלה |
+**סטטוס PR השתנה** הוא טריגר האירוע היחיד עם מסנן בעורך: בחרו סטטוס אחד או יותר תחת **רק כשהסטטוס הוא**.
 
-## אירועי בקשת משיכה וסקירה
+### כרטיסים
 
-הבלוק הראשון הוא מחזור החיים של בקשת המשיכה עצמה. השני הוא **המעקב אחר בקשות משיכה שיצרתם**: אותות על בקשת משיכה *שאתם* פתחתם, שכל אחד מהם נושא `forUserId` כדי שהסקר יוכל לנתב אותם לאדם שאליו הם נוגעים במקום לשדר אותם לכולם.
+| תווית בבורר | סוג אירוע | מופעל כאשר | משתנים | מאזין מובנה |
+| --- | --- | --- | --- | --- |
+| כרטיס נוצר | `TicketCreated` | כרטיס נוצר בסביבת העבודה הזו | `ticket_id` | |
+| סטטוס כרטיס השתנה | `TicketStatusChanged` | כרטיס עובר בין סטטוסים | `ticket_id`, `from`, `to` | |
+| כרטיס הוקצה | `TicketAssigned` | כרטיס מוקצה לאדם, לסוכן או לצוות | `ticket_id`, `ticket_title`; `ticket_body`, `ticket_url` כשיש ערך | `ticket_to_pr` |
+| כרטיס הושלם | `TicketCompleted` | כרטיס מסתיים בהצלחה | `ticket_id` | |
+| כרטיס נכשל | `TicketFailed` | ריצת סוכן נכשלה והכרטיס מסומן כנכשל | `ticket_id`, `error_message` | |
+| כרטיס בוטל | `TicketCancelled` | כרטיס מבוטל ולא ימשיך | `ticket_id` | |
 
-| אירוע                      | מטען                                                                  | נורה כאשר                                                                                                                          |
-| -------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `PullRequestPublished`     | `prId`, `workspaceId`, `repoOwner`, `repoName`                           | סוכן פותח PR                                                                                                                    |
-| `PullRequestStatusChanged` | `status`, `workspaceId`, `prId?`, `repoFullName?`, `prNumber?`           | PR מוזג/נסגר/נפתח/נפתח מחדש/אושר                                                                                           |
-| `PrMerged`                 | `prId`, `workspaceId`, `agentId`                                         | PR מוזג — אות צר למיזוג בלבד, שנשמר לאנליטיקה/התראות                                                          |
-| `PrReviewRequested`        | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | GitHub מבקש את הסקירה של משתמש השרת (סקר ההתראות, `review_requested`)                                                   |
-| `PrMentioned`              | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | משתמש השרת אוזכר ב-PR (סקר ההתראות, `mention`)                                                                    |
-| `ExternalPrMerged`         | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `mergedByLogin?` | PR במעקב חיצוני (שאינו של סוכן) מוזג, וזוהה בסקר ההתראות של GitHub; ממופה לקטגוריית ההתראות `prMerged` |
-| `ExternalPrDetected`       | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `author`, `workspaceId?` | PR שאינו של סוכן נמצא בסקר — לפייפליין בלבד (מניע את `external_pr_welcome`), אינו מעלה התראה                               |
-| `PrHeadChanged`            | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `previousHeadSha`, `headSha`, `workspaceId` | ה-SHA הראש של ה-PR זז — המחבר דחף                                                       |
-| `ReviewBecameStale`        | `workspaceId`, `spaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `reviewedHeadSha`, `headSha` | סקירת AI שהסתיימה אינה מתארת עוד את ה-PR שהיא סקרה. נורה רק כשקיימת סקירה עבור הקומיט שהוחלף, ולכן נשאר אות ולא פינג בכל דחיפה |
+### מרחבים והודעות
 
-### המעקב אחר בקשות משיכה שיצרתם
+| תווית בבורר | סוג אירוע | מופעל כאשר | משתנים | מאזין מובנה |
+| --- | --- | --- | --- | --- |
+| הודעה התקבלה | `MessageReceived` | הודעה חדשה מגיעה למרחב | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| מרחב נמחק | `SpaceDeleted` | המרחב נמחק | `space_id` | `pr_merged_cleanup` |
+| מרחב הועבר לארכיון | `SpaceArchived` | המרחב מועבר לארכיון | `space_id` | |
+| הקצאת מרחב השתנתה | `SpaceProvisioningChanged` | הגדרת ה-worktree של מרחב מתחילה, מסתיימת או נכשלת | `space_id`, `status` | |
 
-כל השישה נושאים `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle` ו-`forUserId` אופציונלי.
+### סביבות
 
-| אירוע                     | מטען נוסף                                                                  | נורה כאשר                                                                    |
-| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `PrMergeReadinessChanged` | `ready`, `reason`                                                                    | בקשת משיכה שיצרתם הפכה לניתנת למיזוג, או חדלה מלהיות                          |
-| `PrReviewDecisionChanged` | `decision`, `reviewersRemaining`, `approverLogin?`                                   | סוקר אישר, ביקש שינויים, או שאישור שלו נדחה          |
-| `PrChecksStatusChanged`   | `failing`, `failingCheckName?`, `failingCheckUrl?`                                   | CI נכשל, או התאושש                                                     |
-| `PrCommentMentioned`      | `commentId`, `authorLogin`, `bodyPreview`, `isReviewComment`, `threadId?`, `path?`, `line?` | מישהו איזכר אותך בתגובה ל-PR או בתגובת סקירה          |
-| `PrThreadReplied`         | `commentId`, `authorLogin`, `bodyPreview`, `threadId?`, `path?`, `line?`             | מישהו השיב בשרשור סקירה שאתם משתתפים בו                                 |
-| `PrThreadResolved`        | `threadId`, `commentId?`, `path?`, `line?`                                           | מישהו סימן כנפתר שרשור סקירה שאתם משתתפים בו                                   |
+| תווית בבורר | סוג אירוע | מופעל כאשר | משתנים | מאזין מובנה |
+| --- | --- | --- | --- | --- |
+| סטטוס סביבה השתנה | `EnvironmentStatusChanged` | סביבת מרחב עוברת לסטטוס חדש | `space_id`, `environment_id`, `status` | |
+| סביבה מוכנה | `EnvironmentReady` | סביבת מרחב התחילה ואפשר להשתמש בה | `space_id`, `environment_id`; `url` כאשר יש לה כתובת | |
+| סביבה נמחקה | `EnvironmentDestroyed` | סביבת מרחב מפורקת | `space_id`, `environment_id` | |
+| תהליך סביבה יצא | `EnvironmentProcessExited` | תהליך שמופעל על ידי סביבה יוצא | `space_id`, `environment_id`, `component_id`, `exit_code` | |
 
-### מעקב בקשת משיכה
+### סביבת עבודה
 
-מתפרסם על ידי הסורק של בקשות המשיכה הפתוחות, לכל בקשת משיכה שהוא סורק, ללא קשר למי שכתב אותה, עבור מעקבי `on:pr_*` של סוכנים. לשלושתם יש `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `headRef` ו-`authorLogin`.
+| תווית בבורר | סוג אירוע | מופעל כאשר | משתנים | מאזין מובנה |
+| --- | --- | --- | --- | --- |
+| מאגר נוסף | `RepoAdded` | מאגר מקושר לסביבת העבודה הזו | `repo_id`, `repo_local_path`, `repo_name` (שם התיקייה של ה-checkout), `analyze_architecture` (תמיד true) | `index_code` |
+| מיומנות עודכנה | `SkillUpdated` | מיומנות מותקנת או מעודכנת | `slug`, `origin`, `computed_hash`; `scan_verdict` כאשר נסרקה | `skill_analysis` |
+| סף תקציב נחצה | `BudgetThresholdCrossed` | מגבלת הוצאה של סביבת עבודה או של סוכן נחצית | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| הקלטת פגישה הופסקה | `MeetingRecordingStopped` | הקלטת פגישה מסתיימת | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
 
-| אירוע | מטען נוסף | נורה כאשר |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | כל הבדיקות של ה-head של בקשת המשיכה הסתיימו |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | לבקשת המשיכה התקבלה סקירה או תגובות חדשות |
-| `PrWatchClosed` | `merged` | בקשת המשיכה מוזגה או נסגרה |
+## התחלות אחרות
 
-## אירועי הודעות
+| התחלה | משתנים |
+| --- | --- |
+| הפעלה ידנית | המשתנים שהפייפליין מצהיר עליהם, תחת המפתחות שלהם. קלט **מאגר** מגדיר `repo_id`, `repo_local_path` ו-`repo_full_name`, וגם `repo_owner` ו-`repo_name` כאשר למאגר יש remote של forge |
+| תזמון | `trigger_id`, `planned_at` (המועד שבו הריצה הייתה אמורה להתבצע, ISO 8601) |
+| Webhook | `trigger_id`, `raw_body`; `payload` (הגוף מפוענח, כאשר הוא אובייקט JSON) ו-`eventAction` (כאשר השולח מציין אחד) |
 
-| אירוע                      | מטען                                                                                                                    | נורה כאשר                                                                                                                                                                                  |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageReceived`          | `spaceId`, `messageId`, `senderName`, `contentPreview`, `isAgentMessage`, `workspaceId?`, `mentions`, `requestedByUserId?`, `senderUserId?` | הודעה חדשה מגיעה                                                                                                                                                          |
-| `SpaceCreated`             | `spaceId`, `workspaceId`                                                                                                   | מרחב נוצר                                                                                                                                                                            |
-| `SpaceDeleted`             | `spaceId`, `workspaceId`                                                                                                   | מרחב נמחק                                                                                                                                                                            |
-| `SpaceProvisioningChanged` | `workspaceId`, `spaceId`, `status`, `step?`                                                                                | סביבת העבודה של המרחב נכנסת להקצאה, מגיעה לשלב (שכפול מאגר, ביצוע checkout ל-PR, הקמת סוכן), או עוברת למוכנה/נכשלה — גשר הצ'אט מספר על כך בכרטיס המשימה שלו |
+## משתנים שכל ריצה מקבלת
 
-## אירועי כרטוס
+| משתנה | תיאור |
+| --- | --- |
+| `workspace_id` | סביבת העבודה שבה רץ הפייפליין |
+| `pipeline_run_id` | הריצה הזו |
+| `step_id` | השלב שקורא אותו |
+| `requested_by_user_id` | החבר שהפעיל את הריצה; חסר כאשר אירוע, תזמון או webhook הפעילו אותה |
 
-| אירוע                  | מטען                                                                                                                      | נורה כאשר                              |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `TicketCreated`        | `ticketId`, `workspaceId`                                                                                                    | כרטיס נוצר                       |
-| `TicketAssigned`       | `ticketId`, `ticketTitle`, `ticketBody?`, `ticketUrl?`, `assignedAgentId?`, `assigneeType`, `assignedTeamId?`, `workspaceId` | הכרטיס הוקצה לישות ראשית או לצוות   |
-| `TicketCompleted`      | `ticketId`                                                                                                                   | העבודה מסתיימת (סופי)                |
-| `TicketFailed`         | `ticketId`, `errorMessage`                                                                                                   | הסוכן נכשל (סופי)                  |
-| `TicketCancelled`      | `ticketId`                                                                                                                   | הכרטיס בוטל (סופי)             |
-| `TicketStatusChanged`  | `ticketId`, `workspaceId`, `from`, `to`                                                                                      | כל שינוי סטטוס                       |
-| `TicketReassigned`     | `ticketId`, `workspaceId`, `fromAgentId?`, `toAgentId?`                                                                      | הכרטיס הוקצה מחדש                       |
-| `TicketDetailsUpdated` | `ticketId`, `workspaceId`                                                                                                    | הכותרת, התיאור או העדיפות השתנו |
+כל שלב כותב גם את התוצאה שלו תחת **מפתח פלט** משלו, ושלבים מאוחרים יותר קוראים אותה באותו אופן. הרשימה **הוספת משתנה** בעורך מציגה מה שלב יכול לקרוא בנקודה הזו בגרף.
 
-## אירועי מחזור חיי משימה
+## אירועים אחרים
 
-זרם מחזור חיי המשימות המאוחד — הרצת סוכן נשלחת אחת, שמזוהה לפי מזהה יומן ההרצה שלה. כל אירוע נושא `taskId`, `seq` מונוטוני לכל משימה, `workspaceId?`, `agentId?` ו-`phase`; השורות שלהלן מפרטות רק את השדות הנוספים.
+אירועים אלה מעדכנים אנשים, מעוררים סוכנים או מעדכנים את האפליקציה, אבל אינם יכולים להפעיל פייפליין.
 
-| אירוע                       | מטען                       | נורה כאשר                                                                                       |
-| --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `TaskDispatched`            | —                             | המשימה נמסרה לבקאנד להרצה                                                           |
-| `TaskRunning`               | —                             | המשימה החלה להפיק פלט                                                                    |
-| `TaskWaitingLocalDirectory` | `lockedPath`, `holderTaskId?` | המשימה הוחנתה — משימה אחרת מחזיקה בנעילת הנתיב על הדיסק שהיא זקוקה לה                                   |
-| `TaskProgress`              | `note?`                       | נקודת ביקורת התקדמות באמצע ההרצה                                                                      |
-| `TaskMessage`               | `messageType`, `content`      | הודעה נזרמת (text/thinking/tool_use/tool_result/error); מדווחת תחת השלב `progress` |
-| `TaskCompleted`             | `summary?`                    | המשימה הסתיימה בהצלחה                                                                       |
-| `TaskFailed`                | `errorMessage`                | המשימה הסתיימה בשגיאה                                                                      |
-| `TaskCancelled`             | —                             | המשימה בוטלה לפני שהסתיימה                                                                 |
-
-למבנה `TaskPhase` יש גם איבר `queued`, אבל שום דבר אינו מפרסם אירוע queued — אין מחלקת `TaskQueued`. המסגרת הראשונה שנצפית של משימה היא `TaskDispatched`.
-
-## אירועי פייפליין
-
-| אירוע                  | מטען                                       | נורה כאשר                                                                  |
-| ---------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
-| `PipelineRunCompleted` | `workspaceId`, `pipelineRunId`, `templateId`  | ההרצה מסתיימת                                                                |
-| `PipelineRunCancelled` | `workspaceId`, `pipelineRunId`, `templateId`  | ההרצה בוטלה (בידי המשתמש או המערכת) — עצירה מכוונת, לא שגיאה |
-| `PipelineRunFailed`    | `workspaceId`, `pipelineRunId`, `templateId`, `errorMessage` | ההרצה נכשלת                                                    |
-
-רק מעברים סופיים מפורסמים. אין `PipelineRunStarted` ואין אירוע לכל שלב: ההתקדמות של שלב מגיעה ללקוחות דרך השורות של ההרצה עצמה ודרך זרם מחזור חיי המשימות של הסוכן שהיא שלחה, ולא דרך האפיק.
-
-## אירועי נצפות
-
-| אירוע                    | מטען                                                                                                  | נורה כאשר                |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `ActivityLogged`         | `id`, `actorType`, `actorId?`, `action`, `entityType`, `entityId?`, `details?`, `workspaceId?`, `runId?` | נוצרה רשומת יומן ביקורת |
-| `BudgetThresholdCrossed` | `scopeType`, `scopeId`, `spentMicros`, `budgetMicros`, `isHardStop`                                        | ההוצאה חוצה את הסף   |
-
-## אירועי זהות וחברות
-
-| אירוע                        | מטען                         | נורה כאשר                                                                                                |
-| ---------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `WorkspaceMemberAdded`       | `workspaceId`, `userId`, `role` | משתמש מצטרף לסביבת עבודה (מימוש הזמנה או הוספה בידי מנהל)                                                 |
-| `WorkspaceMemberRemoved`     | `workspaceId`, `userId`         | חבר הוסר — סשנים חיים של אותו משתמש בהיקף סביבת העבודה חייבים לבדוק מחדש את ההרשאה מיד |
-| `WorkspaceMemberRoleChanged` | `workspaceId`, `userId`, `role` | התפקיד של חבר משתנה                                                                                   |
-
-החברות היא כל משטח הזהות על האפיק. יצירת משתמשים ושלילת מכשירים קורות, אבל הן אינן מפורסמות כאירועי תחום — השלילה נאכפת ישירות מול סשנים חיים ולא מנותבת דרך האפיק.
-
-## אירועי לוח שנה ופגישות
-
-| אירוע                     | מטען                                                                                | נורה כאשר                                                                                                  |
-| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `CalendarAuthExpired`     | `workspaceId`, `accountEmail`                                                          | אסימון הרענון של OAuth בחשבון מחובר אינו תקף עוד באופן קבוע (מפורסם פעם אחת לכל אפיזודת התנתקות) |
-| `MeetingStartingSoon`     | `workspaceId`, `eventId`, `title`, `startTime`, `meetingUrl?`                          | אירוע ביומן עומד להתחיל בתוך חלון ההתראה מראש שהוגדר                                              |
-| `MeetingRecordingStopped` | `workspaceId`, `meetingId`, `title`, `userNotes`, `transcript`, `summaryInstructions?` | הקלטת פגישה מסתיימת ומפעילה את הפייפליין המובנה `meeting_summary`                           |
-
-## אירועי תחנות
-
-| אירוע               | מטען                                       | נורה כאשר                                                                                                                       |
-| ------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `RigClosedEvent`    | `workspaceId`, `rigId`, `reason`              | תחנה נעלמה, עם סיבת הסגירה שלה; הצרכנים פועלים רק על `backendFailure` — כל סיבה אחרת התבקשה או מלווה ב-`RigReaped` |
-| `RigControlChanged` | `workspaceId`, `rigId`, `controller?`         | אדם השתלט באופן בלעדי על תחנה או החזיר אותה (`controller` הוא null בשחרור — האירוע אינו מתעד מי עזב)  |
-| `RigReaped`         | `workspaceId`, `rigId`, `reason`, `agentId?`  | המערכת החזירה מכונה לעצמה: פינוי עקב חוסר פעילות, TTL או לחץ זיכרון (מדווח כ-`idleTimeout`), עם הסוכן המניע       |
-
-**פתיחה** של תחנה אינה אירוע. האתחול מסתיים והשורה של התחנה עוברת למוכנה; שום דבר אינו מפורסם, ולכן אין `RigOpened` שאפשר להירשם אליו.
-
-## תת־תחומים בלי אירועים כלל
-
-כמה תת־מערכות שנראות מונעות אירועים מבחוץ אינן כאלה. הן מופיעות כאן משום שההיעדרות שלהן היא החלטת תכנון שכדאי להכיר לפני שיוצאים לחפש נקודת חיבור:
-
-| תת־תחום           | איך המצב זז במקום זאת                                                                                 |
-| ------------------- | --------------------------------------------------------------------------------------------------------- |
-| זיכרון              | `propose_fact` וחבריו כותבים ומחזירים; האחזור קורא. שום דבר אינו מפרסם על עובדה או התנגשות |
-| תזמור       | ההצעה, האישור שלה והרצת הפייפליין שנוצרה הם שורות וקריאות RPC                        |
-| מסמכי תוכנית      | `submit_plan` כותב גרסה; אישור מממש תזמור. אף אחד מהם אינו מוכרז           |
-| ארטיפקטים           | `publish_artifact` / `revise_artifact` כותבים גרסאות ישירות                                          |
-| אישורים           | ההסלמה מטופלת בתוך שירות זרימת העבודה של האישורים                                              |
-| סנכרון כרטיסים         | מתאם הספקים נרשם לאירועי הכרטיסים שלמעלה; וובהוקים נכנסים מיושמים ישירות     |
-| רענון לוח שנה    | סנכרון מבצע upsert לאירועים והלקוח קורא מחדש; אין שידור רענון                            |
-
-## מנויים
-
-כל מנוי שלהלן נבנה בתוך `runCcServer` (או בשירות שהוא בונה). אין מנוי בצד הלקוח.
-
-| מנוי                          | אירועים שהוא צורך                                                                                   |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `WorkspaceSeeder`                   | `WorkspaceCreated`                                                                                   |
-| זריעת חבילות הערכה התחלתיות (inline) | `WorkspaceCreated`                                                                                   |
-| הקצאת מרחב צ'אט (inline)    | `SpaceCreated`                                                                                       |
-| `PipelineTriggerDispatcher`         | כל `DomainEvent`; כל טריגר מופעל מסנן לפי הסוג שלו                                   |
-| `SubPipelineResumeListener`         | `PipelineRunCompleted`, `PipelineRunFailed`                                                          |
-| `PipelineCostRollupListener`        | `AgentRunSettled`                                                                                    |
-| `BudgetEvaluationListener`          | `AgentRunSettled`                                                                                    |
-| `MeetingSummaryReconciler`          | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` (רק הרצות `meeting_summary`)    |
-| `PipelineStepResumeListener`        | `AgentRunSettled`                                                                                    |
-| `AgentRunTaskCompleter`             | `AgentRunSettled`                                                                                    |
-| `GoalSupervisor`                    | `AgentRunSettled` — מחליט על השלב הבא של המטרה                                                       |
-| `CheckerDispatchListener`           | `AgentRunSettled` — מכניס את הבודק לתור כהשכמה; מדלג על מקטעי מטרות וסקירות                          |
-| `TeamRoutingService`                | `AgentRunSettled`, `TicketAssigned`                                                                  |
-| `WakeQueueService` | `AgentRunSettled` — מוסר השכמות שחיכו לסיום ההרצה |
-| `WakeRuleService` | `AgentRunSettled` (לולאות בקצב עצמי), `GoalSettled` (מסיים לוחות זמנים של מטרה), `PrWatch*`, `EnvironmentProcessExited`, `EnvironmentReady`, סיומי כרטיסים והרצות פייפליין (מעקבים), `WorkspaceMemberRemoved` (מסיים את לוחות הזמנים של אותו אדם) |
-| `PeerAskService` | `AgentRunSettled` — מסדר שאלות שסוכנים שאלו זה את זה ומעיר את השואל |
-| `LimitParkService` | `AgentRunSettled` עם `usageLimit` — ממתין לאיפוס של הספק |
-| `ImprovementReviewService` | `GoalSettled` (מטרה שאומתה) ו-`AgentRunSettled` — מכניס לתור את סקירת השיפור וקורא את התוצאה שלה |
-| שלב מטרה של פייפליין (`goal.pursue`) | `GoalSettled`, `AgentRunSettled`, `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` — ממשיך את השלב, מחייב את התזמור ועוקב אחרי הרצת הפייפליין |
-| `OrchestrationRunListener`          | `PipelineRunCancelled`, `PipelineRunFailed`                                                          |
-| `MultiVendorTicketSyncCoordinator`  | `TicketCreated`, `TicketAssigned`, `TicketReassigned`, `TicketStatusChanged`, `TicketDetailsUpdated` |
-| `WorktreeGcListener`                | `TicketCompleted`, `TicketCancelled`, `SpaceDeleted`, `PrMerged`, `PullRequestStatusChanged`         |
-| `ChatBridgeService`                 | `MessageReceived`, `SpaceProvisioningChanged`                                                        |
-| `ActivityLogPersister`              | `ActivityLogged`                                                                                     |
-| `RigEventListener`                  | `RigControlChanged`, `RigReaped`, `RigClosedEvent` — מזריק הודעה בשפה פשוטה לערוץ ההכוונה של הסוכן המניע |
-| `StaleReviewWatcher`                | `PrHeadChanged` — מפרסם `ReviewBecameStale` רק כשקיימת סקירה שהסתיימה עבור הקומיט שהוחלף |
-| `GitHubPrConversationBridge`        | `AgentRunCompleted` — תשובות יוצאות בשיחת PR                                               |
-| `NotificationFeedRecorder`          | עשרים ושניים אירועי מחלקת ההתראות שלהלן                                                        |
-| `RemoteEventForwarder`              | אותם עשרים ושניים ועוד `TicketReassigned` וכל `TaskLifecycleEvent`. שלושת אירועי החברות רק מבטלים את מטמון החברות שלו לכל סביבת עבודה; הם אינם מועברים כמסגרות |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved` — מפיל את המינויים של אותו משתמש לסביבות העבודה שאליהן הוא מחובר; השקע נשאר פתוח |
-
-`TicketAssigned` הוא אות ביקורת והתראה וטריגר לפייפליין. הקצאה לסוכן רושמת בעלות ואינה מתחילה הרצה — אין משגר כרטיסים. הקצאה לצוות (`assignedTeamId` מוגדר) היא החריג: `TeamRoutingService` שולח את מוביל הצוות.
-
-התראות קופצות חיות מגיעות מהמסגרות שלהלן.
-
-## מיפוי התראות
-
-בשרת, `NotificationFeedRecorder` ו-`RemoteEventForwarder` הופכים את האירועים האלה למסגרות תעבורה `notifications/*` (`notification_wire.dart`). בלקוח, `RpcNotificationMapper` → `mapNotificationFrame` הופך מסגרת ל-`AppNotification`.
-
-יש בדיוק **שבע עשרה** קטגוריות התראה. כמה אירועים ממופים ליותר משיטת תעבורה אחת, משום שהמסגרת נושאת את המעבר (נכשל לעומת התאושש) ואילו הקטגוריה נושאת את השאלה ("מה עושה ה-CI?").
-
-| קטגוריה               | אירוע מקור              | שיטת תעבורה                                                            |
-| ---------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| `newMessage`           | `MessageReceived`         | `notifications/message_received` (מזכיר אתכם)                          |
-| `agentRunCompleted`    | `MessageReceived`         | `notifications/message_received` (`is_agent_message`, בלי אזכור שלכם)  |
-| `agentAwaitingInput`   | `AgentAwaitingInput`      | `notifications/agent_awaiting_input`                                   |
-| `ticketAssigned`       | `TicketAssigned`          | `notifications/ticket_assigned`                                        |
-| `ticketStatusChanged`  | `TicketStatusChanged`     | `notifications/ticket_status_changed`                                  |
-| `pullRequestPublished` | `PullRequestPublished`    | `notifications/pr_published`                                           |
-| `prMerged`             | `PrMerged`                | `notifications/pr_merged`                                              |
-| `prMerged`             | `ExternalPrMerged`        | `notifications/external_pr_merged`                                     |
-| `prMentioned`          | `PrMentioned`             | `notifications/pr_mentioned`                                           |
-| `prMentioned`          | `PrCommentMentioned`      | `notifications/pr_comment_mentioned`                                   |
-| `reviewRequested`      | `PrReviewRequested`       | `notifications/pr_review_requested`                                    |
-| `reviewStale`          | `ReviewBecameStale`       | `notifications/review_stale`                                           |
-| `prMergeReadiness`     | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked`                 |
-| `prReviewDecision`     | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus`       | `PrChecksStatusChanged`   | `notifications/pr_checks_failed` / `pr_checks_recovered`               |
-| `prThreadActivity`     | `PrThreadReplied`         | `notifications/pr_thread_replied`                                      |
-| `prThreadActivity`     | `PrThreadResolved`        | `notifications/pr_thread_resolved`                                     |
-| `meetingStartsSoon`    | `MeetingStartingSoon`     | `notifications/meeting_starting_soon`                                  |
-| `calendarAuthExpired`  | `CalendarAuthExpired`     | `notifications/calendar_auth_expired`                                  |
-| `rigStatusChanged`     | `RigControlChanged`       | `notifications/rig_control_changed`                                    |
-| `rigStatusChanged`     | `RigReaped`               | `notifications/rig_reaped`                                             |
-| `rigStatusChanged`     | `RigClosedEvent`          | `notifications/rig_closed`                                             |
-
-מסגרת ההשתלטות של תחנה אינה נמסרת חזרה למי שהשתלט, השחרור אינו מסונן (האירוע אינו מתעד מי עזב), ורק סגירה מסוג `backendFailure` מפיקה מסגרת `rig_closed` — שאר הסיבות התבקשו או שכבר מכוסות במסגרת הפינוי.
-
-את `AgentAwaitingInput` מפרסם `AgentAwaitingInputPublisher`, שעוקב אחר רשומות חדשות במרשמי האישורים וחסימות פרטי הגישה, ו-`AgentQuestionService` מעדכן אותו על כל שאלת `ask_user`. המתנה אחת היא אירוע אחד; כשההמתנה מסתיימת, לא מתפרסם דבר.
-
-חמש הקטגוריות של בקשות משיכה שיצרתם נושאות `forUserId`, ולכן הן מגיעות למחבר ולא לכולם בסביבת העבודה.
-
-חמש מסגרות של עבודה ארוכת טווח, שכל אחת מופנית לאדם שהיא נוגעת לו (`for_user_id`): `notifications/goal_settled` (מ-`GoalSettled`), `notifications/wake_rule_ended` (מ-`WakeRuleEnded`), `notifications/improvement_proposed`, `notifications/pipeline_run_held` (הרצת פייפליין שמוחזקת בתקרת העלות של התזמור שלה) ו-`notifications/waiting_digest` (פעם ביום, מה שממתין לאדם). לכל אחת יש `notification_kind`: `notify` ממופה ל-`agentRunCompleted`, ו-`question` ו-`review` ל-`agentAwaitingInput`. כל מסגרת שמתריעה נושאת עכשיו `notification_kind`, ומסגרת עם `quiet: true` (לוח זמנים שהסתיים, מטרה שהסתיימה) מגיעה למרכז ההתראות בלי התראה קופצת, צליל או דחיפה רועשת.
-
-`RemoteEventForwarder` מעביר בנוסף את `TicketReassigned` בתור `notifications/ticket_reassigned` ואת כל `TaskLifecycleEvent` בתור `notifications/task_<phase>`. אף אחד מהם אינו ממופה לקטגוריית התראה — הם מניעים ממשק משתמש חי, לא את מרכז ההתראות. אירועי חברות אינם מועברים כמסגרות: הם מבטלים את המטמון של המעביר, ומארחי הסשנים מפילים את המינויים של החבר שהוסר.
+| תחום | אירועים |
+| --- | --- |
+| ריצות סוכן | `AgentRunSettled` (המצב הסופי של ריצה נכתב, פעם אחת לכל ריצה, עם סיבת סיום: `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` או `serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, ואירועי מחזור החיים של משימה (`TaskDispatched`, `TaskRunning`, `TaskWaitingLocalDirectory`, `TaskProgress`, `TaskMessage`, `TaskCompleted`, `TaskFailed`, `TaskCancelled`) |
+| יעדים ולוחות זמנים | `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest` |
+| בקשות משיכה | `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`; עבור בקשות משיכה שנפתחו על ידי המשתמש, `PrMergeReadinessChanged`, `PrReviewDecisionChanged`, `PrChecksStatusChanged`, `PrCommentMentioned`, `PrThreadReplied`, `PrThreadResolved`; עבור מעקבים של סוכנים אחרי בקשות משיכה, `PrWatchChecksSettled`, `PrWatchReviewActivity`, `PrWatchClosed` |
+| פייפליינים | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled`, `PipelineRunHeld` (מוחזק בתקרת העלות של התזמור שלו), `PipelineNotificationRequested` (שלב **שליחת התראה**) |
+| כרטיסים | `TicketReassigned`, `TicketDetailsUpdated` |
+| מרחבים ומסמכים | `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged` |
+| סביבת עבודה וחברים | `WorkspaceCreated`, `WorkspaceRestored`, `ImportedAuthorityAccepted`, `WorkspaceMemberAdded`, `WorkspaceMemberRemoved`, `WorkspaceMemberRoleChanged`, `UserProfileChanged`, `ActivityLogged` |
+| לוח שנה | `CalendarAuthExpired`, `MeetingStartingSoon` |
+| rigs | `RigControlChanged` (אדם לקח שליטה או שחרר אותה), `RigReaped` (המערכת החזירה מכונה שאינה בשימוש או שפג תוקפה), `RigClosedEvent` (ה-rig נעלם) |
 
 ## ראו גם
 
-- [אירועי תחום](/he-IL/מדריך-למשתמש/מושגים/אירועי-תחום/)
-- [טריגרים לפייפליין](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/טריגרים-לפייפליין/)
+- [הגדרת טריגרים לפייפליין](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/טריגרים-לפייפליין/)
+- [פייפליינים ואוטומציה](/he-IL/מדריך-למשתמש/מושגים/פייפליינים/)
+- [שלבי פייפליין](/he-IL/מדריך-למשתמש/עזר/שלבי-פייפליין/)
 - [התראות](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/התראות/)

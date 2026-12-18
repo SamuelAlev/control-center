@@ -83,7 +83,10 @@ class _PipelineEditorConnectPortState extends State<PipelineEditorConnectPort> {
     if (pointer == null) {
       return;
     }
-    GestureBinding.instance.pointerRouter.removeRoute(pointer, _onRoutedPointer);
+    GestureBinding.instance.pointerRouter.removeRoute(
+      pointer,
+      _onRoutedPointer,
+    );
     _pointer = null;
   }
 
@@ -150,9 +153,7 @@ class _PipelineEditorConnectPortState extends State<PipelineEditorConnectPort> {
                   height: diameter,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: widget.emphasized
-                        ? tokens.accent
-                        : tokens.bgPrimary,
+                    color: widget.emphasized ? tokens.accent : tokens.bgPrimary,
                     border: Border.all(color: tokens.accent, width: 2),
                   ),
                 ),
@@ -165,12 +166,14 @@ class _PipelineEditorConnectPortState extends State<PipelineEditorConnectPort> {
   }
 }
 
-/// Left-edge input marker. Visual only — the tile itself is the drop target.
+/// Left-edge input marker, drawn on every step that can be triggered.
+/// Visual only — the tile itself is the drop target.
 class PipelineEditorInputPort extends StatelessWidget {
   /// Creates a [PipelineEditorInputPort].
   const PipelineEditorInputPort({super.key, required this.emphasized});
 
-  /// True when a connect-drag is hovering this tile.
+  /// True when a connect-drag is hovering this tile. Grows and fills the
+  /// ring, so the state never rides on colour alone.
   final bool emphasized;
 
   @override
@@ -189,7 +192,9 @@ class PipelineEditorInputPort extends StatelessWidget {
               shape: BoxShape.circle,
               color: emphasized ? tokens.accent : tokens.bgPrimary,
               border: Border.all(
-                color: emphasized ? tokens.accent : tokens.borderSecondary,
+                // At rest the ring is the glyph ink, not a hairline border
+                // token: on the dark canvas a border-coloured ring vanishes.
+                color: emphasized ? tokens.accent : tokens.fgTertiary,
                 width: 2,
               ),
             ),

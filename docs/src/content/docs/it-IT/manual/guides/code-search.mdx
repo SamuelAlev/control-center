@@ -2,16 +2,10 @@
 title: Cerca codice con il grafo del codice
 description: Indicizza un repo e usa gli strumenti del grafo del codice per trovare i simboli e vedere cosa romperebbe una modifica.
 slug: it-IT/manuale/guide/cerca-codice
-sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
+sourceHash: 2034e4f72759883b0c8ef9b82755f9e411a867dc
 ---
 
-Questa guida mostra come portare un repo nel grafo del codice e poi usarlo per
-rispondere alla domanda che ti poni davvero prima di un refactoring: cosa
-dipende da questo?
-
-Il grafo del codice è un database di simboli e archi costruito analizzando i
-checkout registrati con tree-sitter. I suoi strumenti sono **rivolti agli
-agenti**: li raggiungi chiedendo a un agente.
+Il grafo del codice è un database di simboli e degli archi tra di essi, costruito analizzando i checkout registrati. I suoi strumenti sono **rivolti agli agenti**: ci arrivi chiedendo a un agente.
 
 ## Prima di iniziare
 
@@ -20,31 +14,20 @@ C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB e Ada. I file in
 qualsiasi altra lingua non vengono analizzati, quindi non compaiono in
 `search_code`, `code_symbol`, `code_callers`, `code_callees` o `code_impact`.
 
-Altri due fattori determinano cosa viene indicizzato:
+I file esclusi dal tuo `.gitignore` non vengono indicizzati, e nemmeno il Dart generato.
 
-- In un worktree git, l'enumerazione si affida a `git ls-files --cached --others --exclude-standard`, quindi ogni `.gitignore`, i file di ignore annidati, `.git/info/exclude` e il file di esclusione globale vengono rispettati. È questo che tiene `node_modules` e i risultati delle build fuori dal grafo.
-- Il Dart generato viene scartato comunque. I file generati di solito sono versionati, quindi git da solo non li escluderebbe, e cambiano a ogni esecuzione della generazione di codice.
+Per la ricerca per significato, installa il modello di embedding sul dispositivo in **Impostazioni → Server → Manutenzione → Ricerca semantica** prima di indicizzare. Senza di esso, la ricerca è solo per parole chiave.
 
 ## Indicizza un repo
 
-Registrare un checkout attiva `RepoAdded`, che avvia automaticamente per esso la pipeline `index_code`. Vedi [Aggiungi repo a uno spazio di lavoro](/it-IT/manuale/guide/aggiungi-repo/).
+Registrare un checkout lo indicizza automaticamente. Vedi [Aggiungi repo a uno spazio di lavoro](/it-IT/manuale/guide/aggiungi-repo/).
 
 Per reindicizzare a mano:
 
 1. Apri **Impostazioni → Spazio di lavoro → Repository**.
 2. Fai clic sul pulsante **Indicizza codice** nella riga del repo.
-3. Mentre è in esecuzione, il pulsante mostra i file completati sul totale, con un comando di annullamento. Al termine si stabilizza in una spunta con il conteggio dei simboli.
 
-Il grafo è partizionato per spazio di lavoro, repo e checkout: il checkout collegato è una partizione, e ogni worktree di spazio ha la propria (con chiave sul suo id di repo isolato).
-
-Vale la pena conoscere due limitatori, perché spiegano un'attesa che sembra un blocco:
-
-- Il watcher dei file ammette una sola esecuzione di indicizzazione alla volta sull'host — un secondo checkout aspetta. La pipeline `index_code` è limitata separatamente a un'esecuzione per spazio di lavoro, quindi due repo nello stesso spazio di lavoro si accodano; spazi di lavoro diversi possono indicizzare in parallelo. L'indicizzatore stesso serializza due esecuzioni dello **stesso** checkout, così l'avvio di una pipeline e una scansione del watcher non possono analizzarlo due volte.
-- I worktree appartenenti a **spazi dormienti** (nessun messaggio nell'ultima settimana) non vengono né osservati né indicizzati. I checkout collegati restano osservati. Una decisione di salto viene ricontrollata dopo cinque minuti, quindi uno spazio che torna attivo viene ripreso.
-
-:::caution[Una grammatica mancante blocca il server, non la ricerca]
-Tree-sitter e le sue grammatiche sono nativi obbligatori. Se ne manca uno, `cc_server` rifiuta di avviarsi e indica la dylib mancante: il sintomo è un server che non parte, mai una ricerca degradata. Predisponili con `scripts/natives/build_natives.sh` e ricompila il binario del server.
-:::
+Il worktree di ogni spazio viene indicizzato separatamente dal checkout collegato. Il server indicizza un checkout alla volta in background, quindi un secondo attende: è una coda, non un blocco. I worktree degli spazi che nessuno ha usato di recente vengono saltati finché lo spazio non torna attivo.
 
 ## Trova un simbolo
 
@@ -54,9 +37,9 @@ Chiedi a un agente di cercare. Lo strumento è `search_code` e richiede sia uno 
 search_code(workspace_id: "...", repo_id: "...", query: "authentication middleware")
 ```
 
-Gli id dei repo provengono da `list_repos`. L'argomento opzionale `mode` è `keyword`, `semantic` o `hybrid` e il valore predefinito è hybrid — BM25 su nomi, firme e commenti di documentazione, fuso con la similarità vettoriale.
+Gli id dei repo provengono da `list_repos`. L'argomento facoltativo `mode` può essere `keyword`, `semantic` o `hybrid`, e il valore predefinito è hybrid.
 
-Ogni risultato porta l'id, il nome, il nome qualificato, il tipo, il percorso del file, la riga di inizio e quella di fine del simbolo e la sua firma, quando ne ha una. L'**id** è l'handle che passi a ogni altro strumento di questa pagina.
+Ogni risultato riporta id, nome, tipo, file e righe del simbolo. L'**id** è l'handle che passi a ogni altro strumento di questa pagina.
 
 Quando conosci il nome esatto, cercalo direttamente:
 
@@ -77,52 +60,24 @@ code_callees(workspace_id: "...", symbol_id: "...")
 
 ## Verifica cosa romperebbe una modifica
 
-Questo è lo strumento per cui esiste l'intera pagina:
-
 ```
 code_impact(workspace_id: "...", symbol_id: "...", depth: 3)
 ```
 
-Calcola il raggio delle dipendenze **inverse**: tutto ciò che dipende, direttamente o transitivamente, dal simbolo lungo gli archi `calls`, `extends` e `implements` (gli import, i mix-in e i riferimenti generici sono archiviati nel grafo ma non vengono percorsi qui). `depth` è il numero massimo di salti, tra 1 e 6, con valore predefinito 2.
-
-Il risultato è composto da tre campi:
-
-- `root` — il simbolo su cui hai chiesto informazioni
-- `impacted` — l'insieme raggiungibile, che include la radice a profondità 0, ciascuno con il proprio `depth` dalla radice
-- `edgeCount` — quanti archi ha attraversato la traversata, come conteggio invece che come archi stessi
+Restituisce tutto ciò che dipende dal simbolo, direttamente o transitivamente, tramite chiamate, ereditarietà e implementazione di interfacce, ciascuno con la sua distanza dal simbolo. `depth` è il numero massimo di salti, tra 1 e 6, con valore predefinito 2.
 
 Eseguilo prima di rinominare o modificare una firma e passa all'agente l'elenco degli elementi coinvolti come suo ambito.
 
-## I risultati vengono verificati sulla copia di lavoro del chiamante
-
-Per un chiamante agente, l'id dello spazio viene iniettato automaticamente e i risultati vengono verificati sulla copia di lavoro di **quello spazio**. Un simbolo il cui file non esiste più nell'albero del chiamante viene omesso e la risposta porta un conteggio `staleOmitted` più una nota che dice che l'indice è obsoleto per quei simboli.
-
-È per questo che tu e un agente potete ottenere risposte diverse alla stessa query, e che un agente in uno spazio può ottenere una risposta diversa da un agente in un altro. Ogni conversazione di uno spazio condivide quell'unico worktree. La verifica fallisce in modo permissivo: si preferisce una risposta obsoleta a una vuota.
-
-Chiedi a un agente di eseguire `code_impact` (o `review_studio.blastRadius`) quando vuoi il raggio d'impatto di una modifica. Vedi [Calcolo della revisione](/it-IT/manuale/guide/calcolo-revisione/).
-
-## La ricerca semantica richiede il modello di embedding
-
-I simboli e i fatti ricevono un embedding al momento della scrittura, e solo se il modello di embedding sul dispositivo è installato. Fino ad allora, `mode: "semantic"` e la metà semantica della modalità ibrida non hanno nulla con cui confrontarsi e la ricerca è di fatto solo per parola chiave.
-
-Installa il modello in **Impostazioni → Server → Manutenzione → Ricerca semantica** prima di indicizzare. I simboli ricevono un vettore quando il loro file viene acquisito.
-
-Nota anche che qualsiasi ricompilazione del binario del server riprepara le dylib delle grammatiche e ne cambia gli mtime, il che invalida ogni checkpoint dell'indice e forza una nuova scansione completa di ogni checkout all'esecuzione successiva. Ricalcola gli hash, ma non ri-estrae i file invariati.
-
-## Cosa c'è nel grafo
-
-**Tipi di simbolo:** function, method, class, field, enum, constructor, getter, setter, typedef, extension, mixin, variable.
-
-**Tipi di arco:** calls, imports, extends, implements, mixes in, references.
-
-Le firme canoniche di questi strumenti si trovano in [Strumenti MCP](/it-IT/manuale/riferimento/strumenti-mcp/).
+I risultati di un agente vengono verificati rispetto alla copia di lavoro del proprio spazio, quindi un simbolo il cui file non esiste più lì viene escluso e la risposta indica che l'indice è obsoleto per quel simbolo. Per questo tu e un agente, o agenti in due spazi, potete ottenere risposte diverse alla stessa query.
 
 ## Guide correlate
 
 - [Aggiungi repo a uno spazio di lavoro](/it-IT/manuale/guide/aggiungi-repo/)
-- [Calcolo della revisione (coorti e assi)](/it-IT/manuale/guide/calcolo-revisione/)
+- [Refattorizza il codice in modo strutturale](/it-IT/manuale/guide/refactoring-strutturale/)
 - [Usa il server MCP](/it-IT/manuale/guide/server-mcp/)
 
 ## Concetti correlati
 
-- [Spazi di lavoro e isolamento](/it-IT/manuale/concetti/spazi-di-lavoro/)
+- [Intelligenza del codice](/it-IT/manuale/concetti/intelligence-del-codice/)
+- [Revisione con IA](/it-IT/manuale/concetti/revisione-ia/): come una revisione ordina le modifiche per raggio d'impatto
+- [Strumenti MCP](/it-IT/manuale/riferimento/strumenti-mcp/): le firme canoniche

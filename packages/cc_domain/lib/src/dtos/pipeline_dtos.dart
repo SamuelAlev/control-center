@@ -2,13 +2,13 @@ part of 'dtos.dart';
 
 // ---- Pipeline runs ----
 
-/// PipelineRun wire DTO — a single execution of a pipeline template
+/// PipelineRun wire DTO — a single execution of a pipeline
 /// (workspace-scoped). Reconstructs losslessly: enum `status` as its `.name`,
 /// timestamps as ISO-8601 strings, `state`/`trigger_payload` as raw JSON maps.
 class PipelineRunDto {
   PipelineRunDto({
     required this.id,
-    required this.templateId,
+    required this.pipelineId,
     required this.workspaceId,
     required this.status,
     Map<String, dynamic>? state,
@@ -26,8 +26,8 @@ class PipelineRunDto {
     this.errorStackTrace,
     this.parentPipelineRunId,
     this.parentStepId,
-    this.templateVersion = 1,
-    this.templateSnapshot,
+    this.pipelineVersion = 1,
+    this.pipelineSnapshot,
     this.totalCostMicros = 0,
     this.totalTokens = 0,
     this.dryRun = false,
@@ -36,7 +36,7 @@ class PipelineRunDto {
 
   factory PipelineRunDto.fromJson(Map<String, dynamic> json) => PipelineRunDto(
     id: json['id'] as String,
-    templateId: json['template_id'] as String? ?? '',
+    pipelineId: json['pipeline_id'] as String? ?? '',
     workspaceId: json['workspace_id'] as String? ?? '',
     status: json['status'] as String? ?? 'pending',
     state: json['state'] is Map
@@ -61,8 +61,8 @@ class PipelineRunDto {
     errorStackTrace: json['error_stack_trace'] as String?,
     parentPipelineRunId: json['parent_pipeline_run_id'] as String?,
     parentStepId: json['parent_step_id'] as String?,
-    templateVersion: (json['template_version'] as num?)?.toInt() ?? 1,
-    templateSnapshot: (json['template_snapshot'] as Map?)
+    pipelineVersion: (json['pipeline_version'] as num?)?.toInt() ?? 1,
+    pipelineSnapshot: (json['pipeline_snapshot'] as Map?)
         ?.cast<String, dynamic>(),
     totalCostMicros: (json['total_cost_micros'] as num?)?.toInt() ?? 0,
     totalTokens: (json['total_tokens'] as num?)?.toInt() ?? 0,
@@ -71,7 +71,7 @@ class PipelineRunDto {
   );
 
   final String id;
-  final String templateId;
+  final String pipelineId;
   final String workspaceId;
   final String status;
   final Map<String, dynamic> state;
@@ -91,11 +91,11 @@ class PipelineRunDto {
   final String? errorStackTrace;
   final String? parentPipelineRunId;
   final String? parentStepId;
-  final int templateVersion;
+  final int pipelineVersion;
 
-  /// The pinned template graph (`PipelineDefinition.toJson`). Sent on the
+  /// The pinned pipeline graph (`PipelineDefinition.toJson`). Sent on the
   /// single-run reads only (`getRun` / `watchRun`), never in list views.
-  final Map<String, dynamic>? templateSnapshot;
+  final Map<String, dynamic>? pipelineSnapshot;
   final int totalCostMicros;
   final int totalTokens;
   final bool dryRun;
@@ -107,7 +107,7 @@ class PipelineRunDto {
 
   Map<String, dynamic> toJson() => {
     'id': id,
-    'template_id': templateId,
+    'pipeline_id': pipelineId,
     'workspace_id': workspaceId,
     'status': status,
     'state': state,
@@ -126,8 +126,8 @@ class PipelineRunDto {
     if (parentPipelineRunId != null)
       'parent_pipeline_run_id': parentPipelineRunId,
     if (parentStepId != null) 'parent_step_id': parentStepId,
-    'template_version': templateVersion,
-    'template_snapshot': ?templateSnapshot,
+    'pipeline_version': pipelineVersion,
+    'pipeline_snapshot': ?pipelineSnapshot,
     'total_cost_micros': totalCostMicros,
     'total_tokens': totalTokens,
     'dry_run': dryRun,
@@ -205,13 +205,13 @@ class PipelineStepRunDto {
   };
 }
 
-/// Wire shape for a pipeline template (`PipelineDefinition`). The graph shape —
+/// Wire shape for a pipeline (`PipelineDefinition`). The graph shape —
 /// `steps` (each carrying its nested `triggers`/`config` as inline maps) and
 /// declared `inputs` — round-trips losslessly so the client can reconstruct the
 /// full entity. Enums travel as `.name`; the host owns version bumping.
-class PipelineTemplateDto {
-  PipelineTemplateDto({
-    required this.templateId,
+class PipelineDto {
+  PipelineDto({
+    required this.pipelineId,
     required this.workspaceId,
     required this.name,
     this.description,
@@ -223,9 +223,9 @@ class PipelineTemplateDto {
     this.version = 1,
   });
 
-  factory PipelineTemplateDto.fromJson(Map<String, dynamic> json) =>
-      PipelineTemplateDto(
-        templateId: json['template_id'] as String,
+  factory PipelineDto.fromJson(Map<String, dynamic> json) =>
+      PipelineDto(
+        pipelineId: json['pipeline_id'] as String,
         workspaceId: json['workspace_id'] as String,
         name: json['name'] as String? ?? '',
         description: json['description'] as String?,
@@ -243,7 +243,7 @@ class PipelineTemplateDto {
         version: (json['version'] as num?)?.toInt() ?? 1,
       );
 
-  final String templateId;
+  final String pipelineId;
   final String workspaceId;
   final String name;
   final String? description;
@@ -259,7 +259,7 @@ class PipelineTemplateDto {
   final int version;
 
   Map<String, dynamic> toJson() => {
-    'template_id': templateId,
+    'pipeline_id': pipelineId,
     'workspace_id': workspaceId,
     'name': name,
     if (description != null) 'description': description,
@@ -273,14 +273,14 @@ class PipelineTemplateDto {
 }
 
 /// PipelineTrigger wire DTO — a workspace-scoped declarative trigger that
-/// auto-starts a pipeline template when a domain event fires (or on a
+/// auto-starts a pipeline when a domain event fires (or on a
 /// schedule). Reconstructs losslessly: enums are plain strings, `match` is a
 /// JSON object, timestamps are ISO-8601 strings.
 class PipelineTriggerDto {
   PipelineTriggerDto({
     required this.id,
     required this.eventType,
-    required this.templateId,
+    required this.pipelineId,
     required this.workspaceId,
     required this.createdAt,
     this.enabled = false,
@@ -298,7 +298,7 @@ class PipelineTriggerDto {
       PipelineTriggerDto(
         id: json['id'] as String? ?? '',
         eventType: json['event_type'] as String? ?? '',
-        templateId: json['template_id'] as String? ?? '',
+        pipelineId: json['pipeline_id'] as String? ?? '',
         workspaceId: json['workspace_id'] as String? ?? '',
         enabled: json['enabled'] as bool? ?? false,
         cronExpression: json['cron_expression'] as String?,
@@ -319,7 +319,7 @@ class PipelineTriggerDto {
 
   final String id;
   final String eventType;
-  final String templateId;
+  final String pipelineId;
   final String workspaceId;
   final bool enabled;
 
@@ -357,7 +357,7 @@ class PipelineTriggerDto {
   Map<String, dynamic> toJson() => {
     'id': id,
     'event_type': eventType,
-    'template_id': templateId,
+    'pipeline_id': pipelineId,
     'workspace_id': workspaceId,
     'enabled': enabled,
     if (cronExpression != null) 'cron_expression': cronExpression,

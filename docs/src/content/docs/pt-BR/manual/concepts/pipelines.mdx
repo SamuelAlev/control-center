@@ -1,8 +1,8 @@
 ---
 title: Pipelines e automação
-description: Por que os pipelines separam o agendamento do trabalho, o que de fato inicia uma execução e quais dos modelos integrados já funcionam de imediato.
+description: Por que os pipelines separam o agendamento do trabalho, o que inicia um pipeline, onde trabalham os seus agentes e quais pipelines embutidos já estão ativos logo de início.
 slug: pt-BR/manual/conceitos/pipelines
-sourceHash: 7dbf33c34398c6e55e8d706db7822a8a8d165756
+sourceHash: a575d482a5aab7ed922975f5936c12e1adbaf5ae
 ---
 
 Os pipelines são a metade determinística do Control Center. Um agente decide o
@@ -16,189 +16,61 @@ Eles existem por três motivos: encadear um processo repetitivo de várias etapa
 coordenar vários agentes em sequência ou em paralelo e reagir a algo que
 aconteceu sem que houvesse uma pessoa presente.
 
-## Modelos e execuções
+## Pipelines e execuções
 
-Um **modelo** (`PipelineDefinition`) é o DAG declarativo: etapas, entradas
-declaradas e configuração. Ele fica no banco de dados do próprio espaço de
-trabalho. Uma **execução** (`PipelineRun`) é uma instância de execução desse
-modelo, que carrega um contêiner de estado mutável, totais de custo e de tokens
-e o status de cada etapa.
+O grafo, com etapas, entradas declaradas e configuração guardadas no espaço de trabalho, é **um pipeline**. Uma **execução** é uma única realização dele, com estado, custo e status por etapa próprios. As execuções sobrevivem a uma reinicialização do servidor e retomam de onde pararam.
 
-Um modelo tem muitas execuções. As execuções sobrevivem a uma reinicialização: o
-motor recarrega as execuções em andamento e as retoma de onde pararam.
-
-Duas salvaguardas fazem a execução inteira falhar de propósito em vez de retomar
-uma etapa, porque retomar seria pior do que parar:
-
-- Uma etapa que está `suspended` há mais tempo que `suspendedStepTimeout` (24
-  horas por padrão) está esperando tickets que nunca chegarão a um estado
-  terminal, então ela é marcada como falha para liberar a execução. A isenção é
-  `extras['awaitApproval'] == true` — esse é o portão de aprovação parcial
-  `orchestration.awaitApproval`. `human.gate` não tem isenção.
-- Uma etapa declarada com `extras: {'idempotent': false}` que estava em
-  andamento quando o servidor parou pode já ter aplicado seu efeito colateral
-  (um backup do espaço de trabalho, uma limpeza de worktree). Executá-la de novo poderia aplicar
-  o efeito em duplicidade, então o motor a marca como falha e deixa a nova
-  tentativa para você.
+Duas salvaguardas fazem uma execução falhar em vez de retomá-la, porque retomar seria pior do que parar: uma etapa suspensa por mais de 24 horas (um portão de aprovação de uma orquestração, ou uma etapa que persegue um objetivo, pode esperar mais), e uma etapa marcada como não idempotente, como um backup, que estava em execução quando o servidor parou. Executá-la de novo poderia aplicar o seu efeito colateral duas vezes, então a nova tentativa cabe a você.
 
 ## O tipo agenda, o corpo trabalha
 
-Uma etapa tem duas partes ortogonais, e mantê-las separadas é o que permite que
-o motor continue pequeno.
+Uma etapa tem duas partes. O seu **tipo** informa _quando_ ela pode executar em relação às etapas anteriores: depois que todas foram concluídas, depois que todas terminaram em qualquer estado, ou como um ramo escolhido por um roteador. O seu **corpo** é o _trabalho_: despachar um agente, executar um script, publicar um comentário. Muitos nós da biblioteca compartilham um mesmo corpo com predefinições diferentes. Veja [Etapas de pipeline](/pt-BR/manual/referencia/etapas-de-pipeline/) para os dois catálogos.
 
-O **tipo** (`StepKind`) informa ao motor _quando_ uma etapa se torna executável
-em relação às suas etapas a montante — isso é a única coisa que o agendador
-precisa saber. São seis: `trigger`, `listen`, `join`, `router`, `forEach` e
-`terminal`. O **corpo** (`bodyKey`) é o _trabalho_ que a etapa realiza depois de
-agendada. Os corpos são closures registradas por chave na inicialização do
-servidor, então muitas etapas de tipos diferentes podem compartilhar um mesmo
-corpo: várias etapas `listen` executando todas `conversation.promptAgent`, por
-exemplo.
+## Onde os agentes trabalham
 
-Como a semântica de agendamento vive em seis tipos, o catálogo de comportamentos
-pode crescer sem que ninguém precise mexer no agendador. Consulte
-[Tipos de etapa de pipeline](/pt-BR/manual/referencia/etapas-de-pipeline/) para
-ver o catálogo completo de tipos, corpos e sua configuração.
+As etapas de agente nunca abrem uma conversa própria. Uma etapa **Open conversation** abre um único espaço para a execução, com os repositórios que ela faz checkout, e as etapas de agente depois dela entram nessa sala. Cada etapa de agente trabalha em sua própria conversa nomeada ali (etapas com o mesmo nome compartilham uma), de modo que uma distribuição paralela de revisores compartilha um único checkout enquanto cada um mantém uma thread legível. Uma etapa também pode apontar para um espaço existente.
 
-Vale conhecer duas consequências do design de registro antes de escrever um
-modelo à mão:
-
-- Uma etapa cujo `bodyKey` não está registrado produz um **aviso no carregamento
-  do modelo** e depois nunca é executada. Nada falha de forma ruidosa em tempo
-  de execução. As etapas `trigger` e `terminal` são isentas desse aviso: o
-  gatilho ainda executa o corpo `pipeline.trigger`, que não faz nada, para que
-  as etapas de escuta a jusante sejam disparadas; uma etapa `terminal` não tem
-  corpo e é uma sentinela do agendador.
-- As chaves do mapa `extras` de um nó exigem **correspondência exata e, caso
-  contrário, são ignoradas em silêncio**. Somente `extras['spaceId']` coloca o
-  trabalho de uma etapa de agente em uma conversa existente. `extras['mode']`
-  (`chat` / `plan` / `review`) é lido no nó que *abre* a sala
-  (`messaging.createSpace`, padrão `review`) — uma etapa de agente posterior não
-  pode alterar as permissões de uma conversa à qual entrou. Qualquer outra
-  grafia de qualquer uma das chaves é ignorada.
+O modo da sala se aplica a toda conversa nela, a menos que uma etapa indique o seu próprio: uma etapa de pesquisa pode permanecer somente leitura ao lado de uma etapa que faz commit.
 
 ## Estado e fluxo de dados
 
-As etapas não chamam umas às outras. Elas leem e gravam em um contêiner de
-estado compartilhado da execução: uma etapa lê suas entradas por chave, executa
-e grava sua saída de volta sob sua própria `outputKey`. Um `StateReducer` mescla
-gravações simultâneas quando ramos paralelos miram a mesma chave, e um
-`TemplateRenderer` substitui os marcadores `{{...}}` em prompts e scripts a
-partir desse mesmo estado.
+As etapas não chamam umas às outras. Elas leem e gravam em um contêiner de estado compartilhado da execução: uma etapa lê suas entradas por chave, executa e grava a sua saída de volta sob a sua própria chave de saída. Quando ramos paralelos gravam a mesma chave, o redutor da etapa as mescla, e os marcadores `{{...}}` em prompts e scripts são preenchidos a partir desse mesmo estado.
 
 É por isso que um pipeline pode ser inspecionado depois do ocorrido — o
 contêiner de estado é toda a história da execução.
 
 ## O que inicia uma execução
 
-As linhas de `PipelineTrigger` declaram quando um modelo é iniciado
-automaticamente. Há quatro tipos:
+Um pipeline começa manualmente (um gatilho **Execução manual** o coloca na página da execução), em um agendamento, em um webhook de entrada ou em um dos 24 [eventos de domínio](/pt-BR/manual/referencia/eventos-de-dominio/), como uma pull request mesclada ou um ticket atribuído. Cada gatilho é seu próprio nó de início, então uma execução manual e uma agendada podem seguir caminhos diferentes até o mesmo trabalho.
 
-| Gatilho               | Inicia uma execução quando                                                                                                |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Evento de domínio** | Um [evento de domínio](/pt-BR/manual/conceitos/eventos-de-dominio/) correspondente é disparado — por exemplo `PullRequestPublished` ou `TicketAssigned` |
-| **Agendamento**       | Uma expressão cron/intervalo vence                                                                                        |
-| **Manual**            | Você o executa à mão; a presença de um gatilho manual habilitado é o que coloca o modelo no seletor de execuções          |
-| **Webhook**           | Um sistema externo faz POST em `/webhooks/<token>` na porta HTTP do servidor                                              |
+Uma execução iniciada por um agendamento, webhook ou evento não tem ninguém por trás dela, então age em nome do espaço de trabalho, e não de uma pessoa. Por isso, ativar esse tipo de gatilho exige um administrador do espaço de trabalho, a menos que cada etapa que ele alcança apenas roteie, aguarde uma pessoa, publique uma mensagem ou notificação, ou indexe código.
 
-Os gatilhos de evento formam um conjunto fechado: 16 tipos de evento são
-conhecidos pelo despachante e oferecidos no seletor
-(`EventPayloadMapper.knownEventTypes`), e nada mais pode iniciar um pipeline.
-Quatorze desses 16 têm mapeamento de payload. Dois — `TicketCreated` e
-`TicketStatusChanged` — não têm nenhum, então um gatilho sobre qualquer um deles
-fica habilitado e nunca dispara. Consulte
-[Eventos de domínio](/pt-BR/manual/conceitos/eventos-de-dominio/) para ver a
-lista completa.
+Os pipelines escrevem no GitHub somente a partir do servidor: a etapa **Post PR comment** publica comentários, e uma etapa de agente faz push e abre pull requests pelo gateway da sua execução. O token do GitHub de uma etapa de script apenas lê. Nenhuma etapa faz merge; uma pessoa faz. No Control Center Connect, uma execução que ninguém iniciou, como `ticket_to_pr` disparado por **Ticket atribuído**, não pode fazer push nem abrir uma pull request.
 
-O token do webhook também funciona como o segredo HMAC: o cabeçalho
-`X-Hub-Signature-256: sha256=<hex>` da requisição é verificado com
-`HMAC-SHA256(body, token)`, entregas não verificadas são rejeitadas e não podem
-ser reproduzidas, e as duplicatas são descartadas por `dedupe_key`. Como as
-linhas de gatilho são únicas em (espaço de trabalho, tipo de evento, modelo), um
-modelo pode ter no máximo um gatilho de webhook e um gatilho por tipo de evento
-de domínio.
+## Pipelines integrados
 
-Os modelos integrados semeiam seus **gatilhos manuais e de evento habilitados**;
-**os gatilhos agendados são semeados desabilitados**, então uma varredura
-recorrente é sempre opcional.
+Todo espaço de trabalho recebe quatorze pipelines integrados. Eles são somente leitura: para alterar um, duplique-o e edite a cópia. Os gatilhos continuam sob o seu controle para ligar ou desligar, reagendar ou filtrar, e essas escolhas sobrevivem às atualizações.
 
-## Os modelos que vêm desabilitados
+- Sempre ativos, não podem ser desligados: **Revisão de PR** (`pr_review`), **Resumo de reuniões** (`meeting_summary`), **Indexar código do repositório** (`index_code`), **Limpeza de árvores de trabalho obsoletas** (`pr_merged_cleanup`, diariamente e quando um espaço é excluído) e **Análise de skills** (`skill_analysis`).
+- Ativo por padrão: **Workspace backup** (`workspace_backup`, semanalmente).
+- Desligados até que você os ative: `external_pr_welcome`, `cross_review`,
+  `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`
+  e `pr_digest`.
 
-Treze modelos de pipeline são semeados em cada espaço de trabalho e **oito deles
-vêm desabilitados**: `external_pr_welcome`, `cross_review`, `ticket_to_pr`,
-`pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` e `pr_digest`.
-
-É esta a parte que surpreende as pessoas. Seus gatilhos são semeados
-_habilitados_, mas `PipelineEngine.start` recusa um modelo desabilitado e
-retorna null — então o gatilho dispara no vazio e nenhuma execução aparece. **O
-interruptor é o modelo, não o gatilho.** Habilite-o em
-Configurações → Espaço de trabalho → Modelos de pipeline antes de esperar que
-qualquer um desses oito faça alguma coisa.
-
-Semear novamente um espaço de trabalho preserva o que você escolheu: sua
-configuração `isEnabled` e suas linhas de gatilho existentes sobrevivem. Há
-exatamente uma exceção deliberada — o agendamento diário do `pr_merged_cleanup`
-é habilitado à força mesmo que estivesse desativado antes, porque se trata de
-coleta de lixo. Linhas de worktree, partições do grafo de código e cópias
-copy-on-write se acumulam sem ele, e isso nunca foi pensado para ser uma escolha
-do usuário.
-
-Mais uma assimetria que vale conhecer: o modelo integrado `pr_review`
-deliberadamente não publica mais no GitHub. Publicar uma revisão é uma etapa
-separada, sujeita à aprovação do usuário, e um pipeline que publicasse
-diretamente publicaria em duplicidade. Já `cross_review`, `ticket_to_pr`,
-`pr_triage`, `pre_merge_gate` e `external_pr_welcome` continuam publicando um
-comentário no GitHub quando são executados.
-
-Eles publicam a partir do servidor, pela etapa **Post PR comment**
-(`prReview.comment`), nunca a partir de um script de shell: as etapas de shell de
-um pipeline e os sandboxes dos agentes contêm um token do GitHub que só permite
-leitura. A mesma regra define o restante:
-
-- `external_pr_welcome` publica a saudação como a `message` dessa etapa.
-- `ticket_to_pr` faz o agente programador enviar `agent/<ticket_id>` (pelo gateway
-  de execuções) e abrir a PR em rascunho com `open_pull_request`, com a conta do
-  GitHub de quem iniciou a execução, ou como o bot quando ninguém a iniciou. As
-  duas passam pelas regras do espaço de trabalho **Fazer push para um remoto** e
-  **Abrir um pull request**. No Control Center Connect, uma execução que ninguém
-  solicitou, como uma disparada por `TicketAssigned`, não consegue fazer push nem
-  abrir a PR: o bot do App compartilhado só lê e comenta.
-- `pre_merge_gate` nunca faz merge. Aprovar no portão dele publica que a PR está
-  pronta para um mantenedor fazer o merge; rejeitar publica que são pedidas
-  alterações. Uma pessoa faz o merge pela página da PR.
-
-## O que o motor sabe
-
-O `PipelineEngine` cria o registro da execução, agenda o nó inicial que
-corresponde ao tipo de evento da execução e então percorre o DAG: conforme as
-etapas são concluídas, ele avalia os gatilhos a jusante, resolve os ramos do
-roteador, espera nas junções, aplica políticas de nova tentativa e
-continue-on-fail, e persiste estado, custo e erros em cada etapa. As arestas que
-saem de outro início são ignoradas nessa execução, então um disparo por
-agendamento não espera por uma condição exclusiva do modo manual.
-
-O que ele _não_ sabe é nada sobre tickets, despacho, GitHub ou mensagens. Seu
-único ponto de extensão é o `PipelineBodyRegistry`. Os corpos registrados ali
-são o que contém `AgentDispatchPort`, `MessagingPort` e seus semelhantes — e é
-por isso que adicionar uma capacidade aos pipelines nunca significa mudar o
-agendador.
+**O pipeline, não o gatilho, é o interruptor.** Os gatilhos dos oito que vêm desligados já estão ativados, mas um pipeline desativado recusa toda inicialização, então nada executa até que você ligue o pipeline em **Configurações → Espaço de trabalho → Pipelines**. Os gatilhos agendados desses pipelines também vêm desligados.
 
 ## Tratamento de erros
 
-Uma etapa que falha registra sua mensagem de erro e passa para `failed`. Se a
-etapa declarar `continueOnFail`, as etapas a jusante prosseguem e o erro é
-guardado no estado da execução; caso contrário, a execução falha. Uma etapa com
-uma `StepRetryPolicy` é repetida primeiro, com espera linear ou exponencial,
-antes que qualquer um dos dois casos se aplique.
+Uma etapa que falha registra sua mensagem de erro e passa para `failed`. Se a etapa declarar `continueOnFail`, as etapas a jusante prosseguem e o erro fica guardado no estado da execução; caso contrário, a execução falha. Uma etapa com uma política de repetição é repetida primeiro, com espera linear ou exponencial, antes que qualquer um desses casos se aplique.
 
 ## Veja também
 
-- [Eventos de domínio](/pt-BR/manual/conceitos/eventos-de-dominio/): a que um gatilho de evento escuta
+- [Eventos de domínio](/pt-BR/manual/referencia/eventos-de-dominio/): a que um gatilho de evento escuta
 - [Orquestração](/pt-BR/manual/conceitos/orquestracao/): um plano que você aprova, compilado em um destes pipelines
 - [Tickets e delegação](/pt-BR/manual/conceitos/tickets/): o que as etapas de pipeline criam e concluem
 - [Tipos de etapa de pipeline](/pt-BR/manual/referencia/etapas-de-pipeline/): o catálogo completo de tipos, corpos e configuração
 - [Crie seu primeiro pipeline](/pt-BR/manual/tutoriais/primeiro-pipeline/)
-- [Criar um modelo de pipeline](/pt-BR/manual/guias/criar-pipeline/)
+- [Criar um pipeline](/pt-BR/manual/guias/criar-pipeline/)
 - [Executar um pipeline manualmente](/pt-BR/manual/guias/executar-pipeline/)
 - [Monitorar execuções de pipeline](/pt-BR/manual/guias/monitorar-pipelines/)
 - [Configurar gatilhos de pipeline](/pt-BR/manual/guias/gatilhos-de-pipeline/)

@@ -2,121 +2,45 @@
 title: Connecter un fournisseur OpenID Connect
 description: Reliez n’importe quel émetteur OIDC — Pocket ID, Keycloak, Auth0, Zitadel — à la connexion à Control Center.
 slug: fr-CA/manuel/guides/sso-oidc
-sourceHash: 7136bc6a64e5a53d8e542a25bdef7e90ec0ced00
+sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Utilisez ce guide lorsque votre fournisseur d’identité parle **OpenID Connect**
-plutôt que SAML. Tout émetteur certifié OIDC fait l’affaire — Pocket ID, Keycloak,
-Auth0, Zitadel, Google Workspace et les autres suivent tous les mêmes étapes ;
-seul l’endroit où votre fournisseur affiche les valeurs diffère.
+Tout émetteur certifié OIDC fonctionne : Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace et d’autres suivent les mêmes étapes.
 
 ## Prérequis
 
-- un fournisseur OIDC où vous pouvez créer un client — notez son **ID client**
-  et son **URL de l’émetteur** (la base sous laquelle se trouve le document
-  `.well-known/openid-configuration`), ainsi que son **secret client** lorsque
-  le client est de type confidentiel (les clients publics PKCE n’en ont pas),
-- un serveur Control Center que vous administrez (le **propriétaire du
-  serveur**).
+- Un fournisseur OIDC où vous pouvez créer un client — notez son **ID client** et son **URL de l’émetteur** (la base sous laquelle se trouve le document
+  `.well-known/openid-configuration`), ainsi que son **secret client** s’il s’agit d’un client confidentiel. Un client public avec PKCE n’en a pas besoin ; certains fournisseurs le nomment « SPA » ou « native »
+- L’URL de l’émetteur doit utiliser **https** (`http` seulement pour `localhost`, `127.0.0.1` ou `::1`)
+- Vous êtes le **propriétaire du serveur**
 
 ## Étapes
 
 1. Ouvrez **Paramètres → Serveur → Authentification unique** et basculez vers
    **OpenID Connect**.
-2. Remplissez l’**URL de l’émetteur**, l’**ID client** et le **Secret client
-   (facultatif)** lorsque le fournisseur en a émis un. Control Center découvre
-   les points de terminaison à partir du document de découverte standard de
-   l’émetteur — aucune configuration par fournisseur.
+2. Remplissez l’**URL de l’émetteur** et l’**ID client**, ainsi que le **Secret client (facultatif)** lorsque le fournisseur en a émis un.
 3. Chez le fournisseur, enregistrez la redirection
-   `https://<your-server>/oidc/callback` sur ce client.
+   `https://<your-server>/oidc/callback` sur ce client, et autorisez les portées `openid profile email`.
 4. Si vos groupes se trouvent sous un claim autre que `groups`, définissez le
    nom du **Claim des groupes** ; associez des groupes à des rôles si vous le
    souhaitez (l’authentification unique ne peut jamais accorder le rôle
    propriétaire).
-5. Choisissez la politique d’adhésion (ajout automatique à tous les espaces de
-   travail, ou invitation requise pour chaque espace de travail), activez
-   **Utiliser OpenID Connect pour la connexion** et appuyez sur **Enregistrer
-   la connexion**.
-6. Appuyez sur **Tester la connexion** — le serveur récupère le document de
-   découverte de l’émetteur et confirme ses points de terminaison, de sorte
-   qu’un bandeau vert signifie que tout fonctionne, sauf l’aller-retour dans le
-   navigateur. Pour vérifier aussi l’enregistrement du client, utilisez le
-   [vérificateur ci-dessous](#vérifier-votre-configuration-à-partir-de-cette-page).
-7. Tentez une connexion : l’écran de connexion web affiche **Se connecter avec
-   OpenID Connect**, ou ouvrez `https://<your-server>/oidc/login` directement.
+5. Si des personnes ont déjà un compte sur ce serveur, confirmez d’abord leurs adresses : voir [Comment les connexions rejoignent les comptes existants](#comment-les-connexions-retrouvent-les-comptes-existants).
+6. Choisissez la politique d’adhésion (**Ajouter les utilisateurs à tous les espaces à la première connexion**, ou exiger des invitations par espace de travail), activez **Utiliser OpenID Connect pour la connexion** et appuyez sur **Enregistrer la connexion**.
+7. Appuyez sur **Tester la connexion**. Le serveur vérifie le document de découverte de l’émetteur, soit tout ce qui précède l’aller-retour dans le navigateur. Pour vérifier aussi l’enregistrement du client, utilisez le [vérificateur ci-dessous](#vérifier-votre-configuration-à-partir-de-cette-page).
+8. Tentez une connexion : l’écran de connexion web affiche **Se connecter avec OpenID Connect**, ou ouvrez directement `https://<your-server>/oidc/login`.
+9. Facultatif : pour que l’authentification unique soit le seul moyen d’accès, désactivez **Autoriser l'appairage manuel (codes d'invitation et clés d'appairage)** sur la carte **Appairage manuel**. Le serveur refuse tant qu’aucune connexion SSO n’est active.
 
-Les claims (courriel, nom, groupes) sont lus par votre serveur auprès du point de
-terminaison de jetons de l’émetteur, au moyen de TLS — le navigateur ne les
-fournit jamais, donc aucune vérification locale de signature JWT n’entre en jeu.
-Le client doit être autorisé à demander la portée `openid profile email`, soit
-exactement ce que Control Center demande.
-
-Comme ce canal TLS est la seule chose qui authentifie les claims, l’URL de
-l’émetteur doit être en **https** — un émetteur en clair permettrait à n’importe
-quel attaquant placé sur le chemin de fabriquer des identités en masse. `http`
-n’est accepté que pour les émetteurs de bouclage (`localhost`, `127.0.0.1`,
-`::1`), pour le développement local.
-
-:::note[Client public ou client confidentiel ?]
-La forme par défaut — et recommandée — est un **client public** qui utilise le
-flux de code d’autorisation avec **PKCE** (RFC 7636) : le vérificateur de code à
-usage unique que détient le serveur remplace le secret, et l’échange de jetons
-est lié à la demande d’autorisation qui l’a amorcé. Il n’y a aucun secret à
-laisser fuir, et un code d’autorisation volé est inutile sans le vérificateur.
-Certains fournisseurs appellent ce type de client « SPA » ou « native » au moment
-de le créer.
-
-Si votre fournisseur a plutôt émis un client **confidentiel**, marquez le client
-comme public chez le fournisseur (PKCE reste actif dans les deux cas), ou collez
-le secret client dans le champ **Secret client (facultatif)** de la connexion. Le
-secret est conservé dans le fichier de secrets en 0600 du serveur (jamais dans la
-base de données), transmis au point de terminaison de jetons en tant que
-`client_secret_post` et jamais renvoyé par RPC ; laisser le champ vide à
-l’enregistrement conserve le secret déjà stocké. Quand une connexion échoue à
-l’échange de jetons, le journal du serveur nomme l’erreur du fournisseur
-(`invalid_client` signifie presque toujours que le secret est manquant ou
-erroné).
-:::
-
-:::note[Joignabilité]
-La connexion elle-même passe par le navigateur : l’émetteur ne fait que
-rediriger le navigateur de l’utilisateur vers `/oidc/callback`, et votre serveur
-effectue un appel HTTPS sortant vers le point de terminaison de jetons — aucune
-connexion entrante de l’émetteur n’est nécessaire, donc un serveur derrière un
-NAT fonctionne tant que les navigateurs des utilisateurs peuvent l’atteindre
-(LAN, VPN, Tailscale ou un tunnel). **Le provisionnement SCIM fait exception** :
-l’IdP appelle votre serveur directement, ce qui exige un tunnel ou une URL
-publique — voir [provisionner des utilisateurs avec
-SCIM](/fr-CA/manuel/guides/sso-scim).
-:::
+Les navigateurs des utilisateurs doivent pouvoir joindre le serveur ; l’émetteur ne l’appelle jamais.
+[Provisionnement SCIM](/fr-CA/manuel/guides/sso-scim/) fait exception.
 
 ## Comment les connexions retrouvent les comptes existants
 
-Une connexion par le fournisseur d’identité retrouve son compte dans cet ordre :
+Une connexion retrouve un compte existant par son identité SSO épinglée, ou par une adresse de courriel que le fournisseur (`email_verified: true`) et le compte attestent tous deux. Une adresse saisie par quelqu’un dans son propre profil ou sur une invitation ne correspond à rien ; confirmez donc ces adresses d’abord : ouvrez **Paramètres → Serveur → Personnes** et utilisez **Confirmer le courriel** sur chaque ligne marquée **Courriel non confirmé**. Sinon, chacune de ces personnes obtient un second compte à sa première connexion SSO, ou est refusée quand **Provisionner les utilisateurs inconnus à la première connexion** est désactivé. Les règles complètes se trouvent dans la [référence SSO](/fr-CA/manuel/reference/sso/#correspondance-des-comptes).
 
-1. **L’identité épinglée.** La première connexion SSO épingle le sujet du fournisseur (émetteur plus `sub`) au compte. Chaque connexion ultérieure avec ce sujet correspond à ce compte.
-2. **Un courriel vérifié, des deux côtés.** Sinon, la connexion ne retrouve un compte par courriel que si le fournisseur envoie `email_verified: true` et que l’adresse du compte est aussi vérifiée. Une adresse est vérifiée lorsque l’authentification unique ou SCIM l’a définie, ou lorsque le propriétaire du serveur l’a confirmée. L’adresse du propriétaire compte aussi.
-
-Les adresses courriel sont enregistrées et affichées en minuscules, et la correspondance ignore la casse. Une adresse vérifiée n’identifie un compte que si exactement un compte la détient ; si deux comptes détiennent la même adresse vérifiée, elle ne correspond à aucun des deux.
-
-Une adresse saisie par une personne dans son propre profil, ou saisie sur une invitation, n’est pas vérifiée et ne correspond à rien. Modifier une adresse retire son état vérifié jusqu’à ce que quelqu’un la confirme à nouveau. Une connexion ne correspond jamais par nom d’utilisateur.
-
-Si rien ne correspond, la connexion crée un nouveau compte lorsque **Provisionner les utilisateurs inconnus à la première connexion** est activé, et est refusée lorsqu’il est désactivé.
-
-### Avant d’activer l’authentification unique pour des personnes qui ont déjà un compte
-
-Confirmez d’abord leurs adresses. Ouvrez **Paramètres → Serveur → Personnes**, où chaque compte affiche **Courriel non confirmé** tant que quelqu’un ne l’a pas attesté, et utilisez **Confirmer le courriel** sur la ligne de chaque personne. Seul le propriétaire du serveur voit cette liste. Sans cette étape, chacune de ces personnes obtient soit un second compte à sa première connexion SSO, soit un refus lorsque le provisionnement des utilisateurs inconnus est désactivé.
-
-Une personne voit « Vous seul avez saisi cette adresse. La connexion unique ne la reconnaîtra pas tant que le propriétaire du serveur ne l’aura pas confirmée. » sous le champ courriel de son propre profil tant que son adresse n’est pas confirmée.
-
-### Fournisseurs qui n’envoient pas `email_verified`
-
-Certains fournisseurs omettent cette déclaration. Microsoft Entra ID le fait par défaut. Une déclaration absente n’est pas un oui : avec un tel fournisseur, une connexion ne correspond que par l’identité épinglée, et la première connexion d’une personne ne peut jamais retrouver son compte existant par courriel. Provisionner le compte avec SCIM n’aide pas à cette première connexion OIDC. Les solutions pratiques sont :
-
-- laisser **Provisionner les utilisateurs inconnus à la première connexion** activé et laisser la première connexion créer le compte, ou
-- configurer le fournisseur pour qu’il émette `email_verified`, puis confirmer les adresses correspondantes comme ci-dessus.
+Certains fournisseurs omettent `email_verified` ; Microsoft Entra ID le fait par défaut. Avec un tel fournisseur, une première connexion ne retrouve jamais de compte existant par courriel. Soit vous laissez la première connexion créer le compte, soit vous configurez le fournisseur pour qu’il envoie `email_verified` et confirmez les adresses.
 
 ## Vérifier votre configuration à partir de cette page
 
@@ -133,12 +57,24 @@ enregistrés. Il ne demande jamais le secret client.
 
 ## Dépannage
 
+### Une connexion échoue à l’échange de jetons
+
+Le journal du serveur nomme l’erreur du fournisseur. `invalid_client` signifie presque toujours que le client est confidentiel et que son secret est absent ou erroné : collez-le dans **Secret client (facultatif)**, ou rendez le client public chez le fournisseur. Laisser le champ vide à l’enregistrement conserve le secret enregistré.
+
 ### Une personne a obtenu un second compte après l’activation de l’authentification unique
 
-Le courriel de son compte existant n’était pas vérifié lors de sa première connexion SSO ; la connexion ne l’a donc pas retrouvé et a créé un nouveau compte. Cela arrive lorsque l’adresse a été saisie dans son profil ou sur une invitation sans que le propriétaire du serveur l’ait confirmée, ou lorsque le fournisseur n’a pas envoyé `email_verified: true`. Un nouveau compte dont le fournisseur atteste l’adresse prend cette adresse, et l’ancien compte, qui ne l’avait que saisie, la perd.
-
-Pour l’éviter pour la personne suivante, confirmez les adresses dans **Paramètres → Serveur → Personnes** avant leur première connexion. Pour une personne qui a déjà deux comptes, le nouveau est épinglé à son identité SSO : c’est donc celui que ses connexions utiliseront désormais.
+L’adresse de leur compte existant n’a pas été confirmée, ou le fournisseur n’a pas envoyé `email_verified: true`. Le nouveau compte est épinglé à leur identité SSO ; c’est donc celui que leurs connexions utilisent désormais. Confirmez les adresses avant la prochaine connexion.
 
 ### « Ce compte est déjà lié à une autre identité SSO »
 
-La connexion a retrouvé un compte par son courriel vérifié, mais ce compte est déjà épinglé à un autre sujet ou à un autre émetteur : un autre utilisateur chez le fournisseur, la même personne sous un nouveau fournisseur, ou un compte créé par SCIM sous son propre identifiant. Le compte épinglé refuse toute autre identité, de sorte qu’une adresse recyclée chez le fournisseur ne peut pas s’en emparer. Connectez-vous avec l’identité à laquelle le compte a été lié en premier.
+La connexion a retrouvé un compte par son courriel vérifié, mais ce compte est déjà épinglé à un autre sujet ou à un autre émetteur : un autre utilisateur chez le fournisseur, la même personne sous un nouveau fournisseur, ou un compte créé par SCIM sous son propre identifiant. Connectez-vous avec l’identité à laquelle le compte a été lié en premier.
+
+## Guides connexes
+
+- [Connecter votre équipe avec le SSO](/fr-CA/manuel/tutoriels/sso/)
+- [Provisionner des utilisateurs avec SCIM](/fr-CA/manuel/guides/sso-scim/)
+
+## Concepts connexes
+
+- [Authentification unique](/fr-CA/manuel/concepts/sso/)
+- [Référence de configuration du SSO](/fr-CA/manuel/reference/sso/)

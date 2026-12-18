@@ -183,7 +183,7 @@ class AgentDao extends DatabaseAccessor<WorkspaceDatabase>
   /// workspace, newest first, with their payloads: the engine harvests each
   /// run's `submit_output` from them. Workspace-scoped: filters on
   /// `workspaceId`, `pipelineRunId` and `pipelineStepId` (which carries the
-  /// template step id the engine dispatches under).
+  /// pipeline step id the engine dispatches under).
   Future<List<AgentRunLogWithPayload>> logsForPipelineStep(
     String workspaceId,
     String pipelineRunId,

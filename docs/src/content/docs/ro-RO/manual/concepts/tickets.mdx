@@ -2,171 +2,57 @@
 title: Tichete și delegare
 description: De ce un tichet urmărește munca fără să o trimită, cum este protejată delegarea și ce deține și ce nu deține oglinda furnizorului.
 slug: ro-RO/manual/concepte/tichete
-sourceHash: e139984223b114246514863db4a564b44d6d4e6d
+sourceHash: ad969fc4de5312f9018e01dd70ec17987fa23571
 ---
 
-Un tichet este unitatea de lucru pe care o urmărește Control Center. Este în mod
-deliberat un artefact _prostesc_: un titlu, un conținut, o stare, un proprietar
-și un loc într-un arbore. El nu este lucrul împotriva căruia execută agenții —
-munca agentului trăiește în conversații, iar rezultatul structurat al unei
-rulări trăiește în jurnalul rulării.
+Un tichet este unitatea de lucru pe care o urmărește Control Center: un titlu, un conținut, o stare, un proprietar și un loc într-un arbore. Nu este lucrul împotriva căruia execută agenții: munca agenților trăiește în conversații, iar rezultatul structurat al unei rulări trăiește în jurnalul rulării.
 
 ## Atribuirea înregistrează proprietatea; nu trimite nimic
 
-Acesta este cel mai important lucru pe care trebuie să îl înțelegi corect
-despre tichete.
+Atribuirea unui tichet unui agent scrie cine îl deține și publică evenimentul de domeniu [**Tichet asignat**](/ro-RO/manual/referinta/evenimente-de-domeniu/#tichete). Nu pornește nicio rulare. Dacă vrei ca un anumit agent să lucreze la un tichet, îi ceri asta într-o conversație, un pas de pipeline îl trimite, sau alt agent îl deleghează.
 
-Setarea `assignedAgentId` scrie un câmp și publică un [eveniment de
-domeniu](/ro-RO/manual/concepte/evenimente-de-domeniu/) `TicketAssigned`. Acel
-eveniment este un semnal de audit și de notificare și un trigger de pipeline.
-**Atribuirea către un agent nu pornește nicio rulare.** Nu există niciun
-dispecer de tichete care să supravegheze `assignedAgentId` și să trezească acel
-agent.
-
-Excepția este o echipă: când este setat `assignedTeamId`, `TeamRoutingService`
-trimite liderul echipei împreună cu protocolul de operare și lista membrilor.
-
-Dacă vrei ca un anumit agent să lucreze la un tichet, îi ceri asta într-o
-conversație, sau un pas de pipeline îl trimite, sau un alt agent îi deleagă
-sarcina. Să atribui un tichet unui agent și să aștepți este singurul lucru care
-nu va produce niciodată muncă.
+Două lucruri reacționează totuși la o atribuire. Un tichet atribuit către o **echipă** îl trezește pe liderul acesteia, cu lista membrilor, ca să poată da munca unui membru. Și orice pipeline cu un declanșator **Tichet asignat** pornește.
 
 ## Oglindă și suprapunere
 
-Un tichet poate fi pur local sau susținut de un tracker extern, iar el le poartă
-pe amândouă pe un singur rând.
+Un tichet poate fi pur local sau poate fi susținut de un tracker extern, precum Linear, iar pe un singur rând le poartă pe amândouă.
 
-**Oglinda** — furnizor, cheie externă, URL, titlu, descriere, prioritate,
-etichete, stare brută și normalizată, marcaje temporale — este un cache atunci
-când tichetul este la distanță. Acolo, sursa de adevăr este sistemul de la
-distanță, iar o reîmprospătare rescrie oglinda în întregime.
+**Oglinda** (titlu, descriere, prioritate, etichete, stare și cheia și URL-ul proprii ale tracker-ului) aparține tracker-ului când tichetul este la distanță, iar o reîmprospătare o rescrie. **Suprapunerea** (atribuire, delegare, legătura cu spațiul, părintele, proiectul, PR-urile legate) este doar în Control Center: tracker-ul nu știe nimic despre ea, iar o reîmprospătare nu o atinge niciodată. Această separare este ceea ce face sincronizarea sigură în principiu.
 
-**Suprapunerea** — atribuire, delegare, legătura cu spațiul, părinte, proiect,
-PR-uri legate — există doar în Control Center. Tracker-ul nu știe nimic despre
-ea, iar o reîmprospătare nu o atinge niciodată.
-
-Această separare este ceea ce face sincronizarea sigură: o preluare de la
-furnizor poate fi distructivă pentru oglindă fără să piardă vreodată metadatele
-de orchestrare suprapuse peste ea.
+Tichetul din Control Center este cel principal la ștergere: ștergerea unui tichet este **doar locală**, așa că un tichet susținut de un furnizor pe care îl ștergi poate reapărea la următoarea sincronizare.
 
 ## Graful ciclului de viață îi leagă pe agenți, nu pe tine
 
 Stările curg `backlog → open → inProgress → inReview → done`, cu `blocked` ca
 buclă laterală și `failed` / `cancelled` ca celelalte stări finale.
 
-Graful de tranziții este impus **doar pe calea agentului și a automatizării** —
-instrumentele MCP și procesele de reconciliere. O tranziție ilegală acolo este
-înregistrată în jurnal și ignorată, astfel încât un agent confuz nu poate scoate
-un tichet înapoi dintr-o stare finală.
-
-Orice modificare făcută de utilizator în interfață transmite `force: true` și
-ocolește complet graful. Un om poate muta un tichet în orice stare listată de
-selector — inclusiv redeschiderea uneia finale. Selectorul nu oferă `failed`;
-agenții o setează prin `fail_ticket`. Graful este o barieră de protecție pentru
-automatizare, nu o regulă despre cum este voie să evolueze munca.
-
-`TicketWorkflowService` deține fiecare mutație printr-un singur punct de trecere
-care încarcă rândul, verifică faptul că aparține spațiului de lucru al
-apelantului și scrie cu un `version` așteptat, astfel încât două editări
-simultane să nu se poată suprascrie reciproc în tăcere.
-
-Pentru tabelul complet al stărilor, tranzițiile, lista câmpurilor și tipurile de
-relații, vezi
-[Ciclul de viață al tichetelor](/ro-RO/manual/referinta/ciclul-de-viata-al-tichetelor/).
-
-## Proveniență: cum a ajuns un tichet să existe
-
-Fiecare tichet are un `originKind`. Enumerația are cinci valori — `manual`,
-`pipelineStep`, `agentDelegation`, `externalSync`, `recovery` — dar astăzi se
-scriu doar două: `manual` (valoarea implicită la `createTicket`, inclusiv
-pentru copiii delegați) și `externalSync` (motorul de sincronizare, la o
-preluare de la furnizor). `TicketWorkflowService.createTicket` nu primește un
-argument de origine, așa că `pipelineStep`, `agentDelegation` și `recovery` nu
-ajung niciodată pe un rând.
+Graful de tranziții este impus doar pentru agenți și automatizări, astfel încât un agent confuz nu poate duce un tichet înapoi dintr-o stare terminală. O persoană poate muta un tichet în orice stare pe care o arată selectorul, inclusiv redeschizând unul terminat. Graful este o barieră de protecție pentru automatizare, nu o regulă despre cum are voie munca să meargă. Vezi [Ciclul de viață al tichetului](/ro-RO/manual/referinta/ciclul-de-viata-al-tichetelor/).
 
 ## Delegare protejată
 
-Delegarea este locul în care un agent creează muncă pentru un alt agent și este
-punctul în care privilegiile ar putea scăpa, așa că protecțiile stau pe server,
-într-un punct de trecere, nu în instrucțiunile din prompt.
+Delegarea este locul în care un agent creează muncă pentru un alt agent și locul în care privilegiile ar putea scăpa, așa că protecțiile rulează pe server, nu în instrucțiunile din prompt. Fiecare predare (`delegate_task`, `delegate_ticket`, `ask_agent`) trece prin aceleași verificări înainte ca ceva să fie creat:
 
-`delegate_task` trece prin `TicketWorkflowService.delegateGuarded`, care
-calculează adâncimea și rădăcina copilului pornind de la lanțul de părinți și
-apoi rulează toate cele patru verificări `DelegationGuards`: un salt care ar
-depăși un **plafon de adâncime de 3**, un salt înapoi la un agent aflat deja în
-lanț (**detectarea ciclurilor**), un **plafon de autonomie** (nivelul efectiv al
-delegatului în spațiu nu trebuie să îl depășească pe cel al delegatorului) și o
-**anvelopă bugetară** (delegarea facturează bugetul rămas de oprire forțată al
-delegatorului și nu poate emite mai mult). Configurarea de producție furnizează
-ambele porturi de rezolvare. Autonomia și bugetul sunt sărite când
-`from_agent_id` este omis (de asemenea, trece un buget nelimitat / fără
-politică). Un refuz este aruncat ca `DelegationRefusedException`, iar mesajul
-său ajunge la agentul care deleagă, cuvânt cu cuvânt — un refuz zgomotos,
-niciodată o operație fără efect, în tăcere.
+- **Adâncime**: un lanț mai adânc de 3 agenți este refuzat
+- **Ciclu**: o predare înapoi către un agent deja din lanț sau către unul care așteaptă după delegator este refuzată
+- **Plafon de autonomie**: autonomia delegatului în spațiu nu trebuie să depășească pe cea a delegatorului
+- **Anvelopă bugetară**: delegarea consumă bugetul rămas cu oprire forțată al delegatorului și nu poate crea mai mult
 
-`delegate_ticket` este fratele mai vechi, **neprotejat**: apelează direct
-`createTicket` și sare peste fiecare protecție. Preferă `delegate_task`.
-
-Nu confunda plafonul de adâncime al delegării (3, pe lanțurile `delegate_task`)
-cu plafonul de imbricare a subagenților al harness-ului integrat (2). Sunt
-limite diferite pentru mecanisme diferite.
+Un refuz ajunge la agentul delegator cu motivul său. Când un tichet delegat se încheie, eșuează sau este anulat, agentul care l-a delegat este trezit în conversația din care a delegat.
 
 ## Ierarhie, legături și proiecte
 
-Relațiile de părinte și sub-sarcină trăiesc în `tickets.parent_ticket_id`,
-deținute de `setParent` / `clearParent`. Ele **nu** sunt rânduri `ticket_links`,
-așa că orice citește relațiile unui tichet trebuie să combine ambele surse.
-
-`ticket_links` păstrează muchiile direcționate dintre tichete care, altfel, nu
-au legătură între ele:
-
-| Tip de legătură | Semnificație                                    |
-| ---------------- | ----------------------------------------------- |
-| `blocks`         | Sursa o blochează pe cea țintă                  |
-| `relatesTo`      | Cele două tichete sunt înrudite (simetric)      |
-| `duplicateOf`    | Sursa este un duplicat al țintei                |
+Un tichet poate avea un părinte și sub-tichete și poate bloca, se poate lega de sau poate duplica alt tichet. Ștergerea unui părinte lasă sub-tichetele sale ca tichete de nivel superior.
 
 Un **proiect** este o grupare de tichete, limitată la spațiul de lucru, în jurul
 unui obiectiv comun. Proiectele există doar în Control Center și nu se
 sincronizează niciodată cu un furnizor extern.
-
-## Colaboratori
-
-Rândurile `TicketCollaborator` sunt modul în care mai mulți principali sunt
-atașați unui tichet, cu un rol de `assignee`, `collaborator` sau `reviewer`.
-Oamenii și agenții sunt rânduri egale — un `principalId` plus un
-`collaboratorType` — fără nicio valoare santinelă pentru „utilizator” și fără
-nicio cheie străină către vreunul dintre tabele.
-
-## Sincronizare externă
-
-Tichetul din Control Center este cel principal. Ștergerea unui tichet este
-**doar locală**, așa că un tichet susținut de un furnizor pe care îl ștergi nu
-este șters și din tracker și poate reapărea la următoarea sincronizare.
-Colaboratorii și tichetele copil se șterg în cascadă.
-
-Acreditările adaptorului se rezolvă pe server, la fiecare apel: autentificarea
-Linear sau GitHub proprie a unei persoane pentru ce face ea, iar pentru
-sincronizarea tichetelor automatizarea Linear a spațiului de lucru (sau cheia de
-serviciu Linear a serverului) ori un token GitHub pentru un singur depozit. O
-autentificare nouă este preluată la următoarea cerere.
-
-## Tichete și pipeline-uri
-
-Niciun nod de pipeline nu creează, nu finalizează și nu anulează tichete —
-paleta nu are un astfel de pas, iar motorul nu apelează `TicketWorkflowService`.
-Un trigger de pipeline se poate totuși declanșa pe `TicketAssigned`,
-`TicketCompleted`, `TicketFailed` sau `TicketCancelled` (aceste patru sunt
-evenimentele de tichet pe care `EventPayloadMapper` le mapează efectiv). Nu
-există nicio coloană `pipelineRunId` pe tichet; cuplarea cu pipeline-urile
-trăiește în jurnalul rulărilor agentului.
 
 ## Vezi și
 
 - [Pipeline-uri și automatizare](/ro-RO/manual/concepte/pipeline-uri/): evenimentele de tichet pot declanșa un pipeline
 - [Orchestrare](/ro-RO/manual/concepte/orchestrare/): de unde provine un DAG de sub-tichete
 - [Modelul agenților](/ro-RO/manual/concepte/modelul-agentilor/): cui i se atribuie un tichet
-- [Evenimente de domeniu](/ro-RO/manual/concepte/evenimente-de-domeniu/): evenimentele ciclului de viață al tichetelor
+- [Evenimente de domeniu](/ro-RO/manual/referinta/evenimente-de-domeniu/#tichete): evenimentele ciclului de viață al tichetelor
 - [Ciclul de viață al tichetelor](/ro-RO/manual/referinta/ciclul-de-viata-al-tichetelor/): stări, câmpuri, tranziții, relații
 - [Creează și gestionează tichete](/ro-RO/manual/ghiduri-practice/gestioneaza-tichete/)
 - [Deleagă munca agenților](/ro-RO/manual/ghiduri-practice/deleaga-tichete/)

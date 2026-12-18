@@ -2,21 +2,15 @@
 title: Rujukan konfigurasi SSO
 description: Setiap tetapan, titik akhir, operasi dan kod ralat daftar masuk tunggal.
 slug: ms-MY/manual-pengguna/rujukan/sso
-sourceHash: 7b68f50058dc584dfb53d5cc3cf6c01c9f97e3ff
+sourceHash: 87f052a4d084392b09e7971f10720b87efac9561
 ---
 
-Semua yang boleh dikonfigurasikan tentang daftar masuk tunggal, di satu tempat.
-Nilai disimpan dalam baris `sso_connections` bagi `global.db` (berskop pelayan
-mengikut reka bentuk), diedit melalui **Tetapan → Pelayan → Daftar masuk
-tunggal** atau operasi RPC `sso.*`. Baris yang disimpan ialah satu-satunya
-sumber kebenaran — tiada laluan persekitaran `CC_SAML_*` / `CC_OIDC_*`
-(sambungan yang boleh tiba dari dua tempat ialah sambungan yang skrin tetapan
-boleh bercanggah dengannya).
+Segala yang boleh dikonfigurasi tentang daftar masuk tunggal. Satu sambungan SAML dan satu sambungan OIDC terpakai kepada keseluruhan pelayan, disunting dalam **Tetapan → Pelayan → Daftar masuk tunggal** atau dengan operasi RPC `sso.*`. Tiada pembolehubah persekitaran mengkonfigurasi sambungan.
 
 ## Medan sambungan
 
 | Medan                  | Terpakai pada | Lalai           | Maksud                                                                                                                                               |
-| ---------------------- | ------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------------- | ---------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `enabled`              | kedua-duanya  | mati            | log masuk boleh menggunakan sambungan ini                                                                                                            |
 | `idpMetadataXml`       | SAML          | —               | XML `EntityDescriptor` IdP (diperlukan untuk mendayakan)                                                                                             |
 | `spEntityId`           | SAML          | `<origin>/saml` | ID entiti kami, disematkan apabila asalan berbeza                                                                                                    |
@@ -37,32 +31,27 @@ boleh bercanggah dengannya).
 
 ## Padanan akaun
 
-`SsoProvisioner` menyelesaikan log masuk mengikut susunan ini dan tidak sekali-kali mengikut nama pengguna:
+Log masuk diselesaikan kepada akaun mengikut susunan ini, tidak sekali-kali mengikut nama pengguna:
 
-1. `(users.sso_issuer, users.sso_subject)` sama dengan issuer dan subjek log masuk itu (NameID SAML / `sub` OIDC).
-2. Akaun yang alamatnya sama dengan e-mel log masuk, hanya apabila kedua-dua pihak mengesahkannya: penyedia (OIDC `email_verified: true`; tuntutan yang hilang bukan pengesahan; asersi SAML yang ditandatangani sentiasa pengesahan) dan akaun (`users.email_verified`). Alamat disimpan dipangkas dan huruf kecil, dan dibandingkan dengan cara itu. Alamat yang disahkan hanya sepadan apabila tepat satu akaun memegangnya dalam keadaan disahkan; dua pemegang tidak sepadan dengan apa-apa (dilog tanpa alamat), dan tiada akaun boleh disahkan untuk varian huruf besar/kecil bagi alamat yang dipegang disahkan oleh akaun lain.
+1. Akaun yang dipinkan kepada issuer dan subjek log masuk (NameID SAML,
+   `sub` OIDC).
+2. Akaun yang alamatnya sama dengan e-mel log masuk, hanya apabila kedua-dua pihak mengesahkannya: penyedia (OIDC `email_verified: true`; tuntutan yang hilang bukan pengesahan; asersi SAML yang ditandatangani sentiasa pengesahan) dan akaun
+   (alamatnya disahkan). Alamat disimpan dipangkas dan huruf kecil, dan dibandingkan dengan cara itu. Alamat yang disahkan hanya sepadan apabila tepat satu akaun memegangnya dalam keadaan disahkan; dua pemegang tidak sepadan dengan apa-apa (dilog tanpa alamat), dan tiada akaun boleh disahkan untuk varian huruf besar/kecil bagi alamat yang dipegang disahkan oleh akaun lain.
 3. Jika tidak, akaun baharu apabila `allowJit` dihidupkan; penolakan apabila ia dimatikan.
 
-`users.email_verified` ditetapkan oleh log masuk SSO atau push SCIM yang membawa alamat itu, atau oleh pemilik pelayan dengan `users.vouchEmail` (**Tetapan → Pelayan → Orang → Sahkan e-mel**, diaudit sebagai `user.email_vouched`). Suntingan profil pemilik sendiri mengesahkan alamat mereka sendiri. Sebarang suntingan profil lain, dan sebarang alamat yang ditaip pada jemputan, kekal tidak disahkan, dan menyunting alamat mengosongkan bendera itu. Log masuk yang disahkan yang mencipta akaun mengambil alamat daripada akaun yang hanya menaipnya (diaudit sebagai `user.email_unvouched_cleared`), tidak sekali-kali daripada akaun yang memegangnya dalam keadaan disahkan; dalam kes itu akaun baharu tidak mendapat alamat.
+Alamat akaun disahkan oleh log masuk SSO atau push SCIM yang membawa alamat itu, atau oleh pemilik pelayan dengan `users.vouchEmail` (**Tetapan → Pelayan → Orang → Sahkan e-mel**, diaudit sebagai `user.email_vouched`). Suntingan profil pemilik sendiri mengesahkan alamat mereka sendiri. Sebarang suntingan profil lain, dan sebarang alamat yang ditaip pada jemputan, kekal tidak disahkan, dan menyunting alamat mengosongkan bendera itu. Log masuk yang disahkan yang mencipta akaun mengambil alamat daripada akaun yang hanya menaipnya (diaudit sebagai `user.email_unvouched_cleared`), tidak sekali-kali daripada akaun yang memegangnya dalam keadaan disahkan; dalam kes itu akaun baharu tidak mendapat alamat.
 
-Akaun yang dipadankan dan sudah dipinkan kepada subjek atau issuer lain menolak log masuk dengan `This account is already linked to a different SSO identity`. Akaun yang dinyahaktifkan menolak dengan `This account has been deactivated`.
+Akaun yang dipadankan dan sudah dipinkan kepada subjek atau issuer lain menolak log masuk dengan `This account is already linked to a different SSO identity`. Akaun yang dinyahaktifkan menolak dengan `This account has been deactivated`. Dengan `allowJit` dimatikan, identiti yang tidak diketahui ditolak dengan `This identity has no account on this server — ask an admin to provision or invite you first`.
 
 ## Konfigurasi proses
 
-Sambungan SSO tidak disemai daripada persekitaran. Satu baki flag proses memilih
-di mana penyemak imbas membuka klien web selepas panggil balik SSO:
+Satu flag proses memilih di mana penyemak imbas membuka klien web selepas panggil balik SSO:
 
 | Pemboleh ubah / flag                             | Maksud                                                                                                                     |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `--web-client-url` / `CC_SERVER_WEB_CLIENT_URL`  | URL klien web untuk penyerahan kelayakan tersegel; tidak ditetapkan mengekalkan penyerahan pada asalan yang sama (berguna hanya jika klien web disajikan di situ). Untuk log masuk `web-popup`, `client_origin` yang dibenarkan daripada tab pemula diutamakan. |
 
-URL penerbit itu sendiri mestilah `https` (`http` diterima untuk penerbit
-loopback `localhost`, `127.0.0.1` dan `::1` sahaja). Gunakan TLS dipercayai untuk
-panggil balik IdP dan hos klien web: halaman yang menjana kunci penerima serta
-JavaScript yang disampaikannya ialah sebahagian daripada sempadan kepercayaan.
-HTTPS melindungi butstrap itu; selepas penggandingan, sesi `/rpc` langsung dan
-melalui geganti kedua-duanya memerlukan penyulitan Noise dan identiti pelayan
-yang disematkan.
+URL penerbit mestilah `https` (`http` diterima untuk penerbit loopback `localhost`, `127.0.0.1` dan `::1` sahaja). Gunakan TLS dipercayai untuk panggil balik dan klien web: halaman yang menerima kredensial ialah sebahagian daripada sempadan kepercayaan.
 
 ## Titik akhir HTTP
 
@@ -75,35 +64,12 @@ yang disematkan.
 | `GET /oidc/login?relay=…&handoff_key=…` / `GET /oidc/callback` | tiada               | perjalanan pergi-balik OIDC; log masuk memerlukan kunci penerima yang dipegang klien; `relay=desktop` menyerahkan kepada apl, `relay=web-popup` kepada tab sambungan yang menunggu (konvensyen `client_origin` yang sama) |
 | `GET /auth/providers`                            | tiada, CORS `*`     | kuar skrin sambungan: sambungan SSO yang ditawarkan (`id`/`kind`/`label`) + `pairingEnabled`                                                                                                                    |
 | `/scim/v2/Users…`                                | Bearer (token SCIM) | Pengguna: cipta/dapat/senarai+tapis/PUT/PATCH/DELETE                                                                                                                                                            |
-| `/scim/v2/Groups`                                | Bearer              | baca sahaja; tolakan kumpulan menjawab 501 mengikut reka bentuk                                                                                                                                                 |
+| `/scim/v2/Groups`                                | Bearer              | baca sahaja; tolakan kumpulan menjawab 501                                                                                                                                                                             |
 | `/scim/v2/ServiceProviderConfig`                 | Bearer              | dokumen keupayaan                                                                                                                                                                                               |
 
-Untuk SAML dan OIDC yang dimulakan SP, URL mula log masuk memerlukan
-`handoff_key` yang sah (kunci awam X25519 klien pemula). Pelayan menyimpan kunci
-itu bersama log masuk yang tertunda dan menyegel kelayakan peranti yang dijana
-pada panggil balik menggunakan X25519 sementara, HKDF-SHA256 dan AES-256-GCM yang
-terikat pada asalan pelayan. Penyerahan desktop menggunakan
-`control-center://pair`, penyerahan web pada tab yang sama menggunakan serpihan
-URL, dan `web-popup` menghantar postMessage kepada `client_origin` yang dibenarkan
-jika disediakan (jika tidak, kepada URL klien web yang dikonfigurasi atau asalan
-panggil balik). Sampul tersegel, bukan kunci penggandingan teks biasa, menempuh
-serpihan atau mesej popup itu. Klien pemula menyimpan kunci peribadi yang
-sepadan untuk membukanya. Sampul ini berbeza daripada sesi Noise yang diwajibkan
-yang dibina selepas penggandingan.
+Log masuk yang dimulakan dari apl atau tab membawa kunci awam klien itu (`handoff_key`); pelayan memeterai kelayakan peranti baharu kepada kunci itu, dan hanya klien itu boleh membukanya. Serahan desktop menggunakan `control-center://pair`, serahan web dalam tab yang sama menggunakan fragmen URL, dan `web-popup` menggunakan mesej kepada tab yang menunggu.
 
-Jawapan SAML yang dimulakan IdP (apabila didayakan) tiada penerima pemula. Sebagai
-gantinya, ACS menetapkan kuki penyemak imbas lima minit, HttpOnly, SameSite=Strict
-dan menyajikan pilihan **Open web client** / **Open desktop app**. Halaman itu
-menjana kunci penerima baharu dan menghantar separuh awamnya serta pemegang geran
-ke `POST /saml/claim` daripada asalan yang sama. Claim memerlukan kuki dan asalan
-yang sepadan (sempadan CSRF), menggunakan geran sekali dan hanya mengembalikan
-sampul tersegel untuk penerimanya. Serpihan web/desktop berikutnya membawa sampul
-itu serta bahan kunci peribadi penerima supaya klien destinasi boleh membukanya,
-**bukan** kelayakan peranti teks biasa. Penyemak imbas lain atau geran yang tamat
-tempoh tidak boleh menebusnya. Asalan klien web destinasi boleh mengakses serpihan
-itu dan menyahsulitnya; halaman panggil balik atau asalan klien web yang diceroboh
-boleh mencuri kelayakan. Penyulitan tidak menjadikan kod yang disajikan tetapi tidak
-dipercayai itu selamat.
+Respons SAML yang dimulakan IdP (apabila dibenarkan) tiada kunci sedemikian. ACS menetapkan kuki penyemak imbas lima minit dan menawarkan **Open web client** atau **Open desktop app**; halaman itu menuntut kelayakan sekali sahaja melalui `POST /saml/claim`. Penyemak imbas lain atau geran yang telah tamat tempoh tidak boleh menebusnya.
 
 ## Operasi RPC
 
@@ -112,20 +78,20 @@ pelayan** (operator pemasangan itu, `ServerAuthority.serverOwner`). Memiliki
 ruang kerja tidak cukup; pasangan sahaja tidak pernah memberikan operasi itu.
 
 | Operasi                   | Tujuan                                                                                                                                                         |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `sso.getConfig`           | sambungan yang disimpan bagi sesuatu jenis                                                                                                                     |
 | `sso.saveConfig`          | sahkan, kekalkan dan gunakan secara langsung                                                                                                                    |
 | `sso.status`              | flag didayakan/dikonfigurasikan, kehadiran token SCIM, asalan kanonik                                                                                          |
 | `sso.testConnection`      | uji sambungan tanpa perjalanan pergi-balik penyemak imbas (SAML: penghuraian metadata + binaan AuthnRequest; OIDC: penemuan penerbit), dengan nilai pada skrin yang belum disimpan secara pilihan |
 | `sso.spMetadata`          | keluarkan `EntityDescriptor` SP untuk sesuatu asalan                                                                                                            |
-| `sso.setPairingEnabled`   | benarkan/larang pasangan manual (kod jemputan, kunci pasangan); enggan mematikannya selagi tiada sambungan SSO yang berfungsi melindungi daripada terkunci di luar |
-| `sso.sessionPolicy`       | baca umur maksimum kelayakan peranti dan tamat masa melahu pemasangan itu (minit; `0` = tidak ditetapkan)                                                       |
-| `sso.setSessionPolicy`    | tetapkan had tersebut; dikuatkuasakan pada semakan peranti, tidak dihebahkan kepada klien                                                                       |
+| `sso.setPairingEnabled`   | benarkan atau larang pasangan manual (**Benarkan pasangan manual (kod jemputan dan kunci pasangan)**); ditolak selagi tiada sambungan SSO yang diaktifkan dan dikonfigurasi           |
+| `sso.sessionPolicy`       | baca umur maksimum kelayakan peranti dan tamat masa melahu pemasangan itu (minit; `0` = tidak ditetapkan). Tiada skrin tetapan menetapkannya                                           |
+| `sso.setSessionPolicy`    | tetapkan had tersebut; dikuatkuasakan pada semakan peranti                                                                                                                |
 | `sso.scimRegenerateToken` | jana + kembalikan token pembawa SCIM (sekali)                                                                                                                  |
 
 ## Kod ralat pengesahan
 
-Kegagalan `cc_saml_verify_response` membawa kod yang stabil:
+Respons SAML yang gagal pengesahan membawa salah satu kod ini; pelayar hanya melihat ralat generik:
 
 | Kod                    | Maksud                                                                           |
 | ---------------------- | -------------------------------------------------------------------------------- |
@@ -140,13 +106,12 @@ Kegagalan `cc_saml_verify_response` membawa kod yang stabil:
 | `status`               | status yang dilaporkan IdP bukan Success                                          |
 | `invalid` / `internal` | apa-apa yang lain / kegagalan sempadan                                            |
 
-## Permukaan pangkalan data
+## Rahsia tersimpan
 
-- `sso_connections` (global.db) — satu baris bagi setiap jenis, MERENTAS RUANG
-  KERJA MENGIKUT REKA BENTUK.
-- `users.sso_subject` + `users.sso_issuer` — sematan subjek penyedia, unik bagi
-  setiap `(issuer, subject)` melalui indeks separa.
-- `users.email_verified`: sama ada alamat akaun boleh sepadan dengan log masuk SSO atau push SCIM (lihat [Padanan akaun](#padanan-akaun)).
-- `users.deactivated_at` — cap nyahaktifan SCIM.
-- Token pembawa SCIM dan rahsia klien OIDC disimpan dalam fail rahsia 0600,
-  tidak pernah dalam pangkalan data.
+Token pembawa SCIM dan rahsia klien OIDC hidup dalam fail rahsia `0600` pelayan, tidak sekali-kali dalam pangkalan data, dan tidak sekali-kali dikembalikan melalui RPC.
+
+## Lihat juga
+
+- [Log masuk tunggal](/ms-MY/manual-pengguna/konsep/daftar-masuk-tunggal/)
+- [Sambungkan pembekal OpenID Connect](/ms-MY/manual-pengguna/panduan-cara/sso-oidc/)
+- [Peruntukkan pengguna dengan SCIM](/ms-MY/manual-pengguna/panduan-cara/sso-scim/)

@@ -2557,6 +2557,18 @@ class AppLocalizationsMs extends AppLocalizations {
   String get permissionHostExecution => 'Jalankan arahan pada hos';
 
   @override
+  String get permissionControlPlaneWrite => 'Tukar ruang, perbualan dan larian';
+
+  @override
+  String get permissionControlPlaneDelete => 'Padam ruang, pipeline dan larian';
+
+  @override
+  String get permissionAutomationChange => 'Ubah pipeline, pencetus dan jadual';
+
+  @override
+  String get permissionRunStart => 'Mula larian dalam ruang dan pipeline lain';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'Log masuk $provider anda telah tamat. Log masuk semula.';
   }

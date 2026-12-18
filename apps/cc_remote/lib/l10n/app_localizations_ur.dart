@@ -2549,6 +2549,20 @@ class AppLocalizationsUr extends AppLocalizations {
   String get permissionHostExecution => 'میزبان پر کمانڈز چلائیں';
 
   @override
+  String get permissionControlPlaneWrite => 'اسپیسز، گفتگوئیں اور رنز بدلیں';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'اسپیسز، پائپ لائنز اور رنز حذف کریں';
+
+  @override
+  String get permissionAutomationChange => 'پائپ لائنز، ٹرگرز اور شیڈول بدلیں';
+
+  @override
+  String get permissionRunStart =>
+      'دوسری اسپیسز اور پائپ لائنز میں رنز شروع کریں';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'آپ کا $provider سائن اِن ختم ہو گیا ہے۔ دوبارہ سائن اِن کریں۔';
   }

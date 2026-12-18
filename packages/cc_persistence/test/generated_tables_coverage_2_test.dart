@@ -57,12 +57,12 @@ void main() {
   group('Pipeline generated tables', () {
     test('pipeline runs round-trip', () async {
       await db
-          .into(db.pipelineTemplatesTable)
+          .into(db.pipelinesTable)
           .insert(
-            PipelineTemplatesTableCompanion.insert(
+            PipelinesTableCompanion.insert(
               id: 'tpl-1',
               workspaceId: 'ws',
-              name: 'template',
+              name: 'pipeline',
             ),
           );
       await db
@@ -70,14 +70,14 @@ void main() {
           .insert(
             PipelineRunsTableCompanion.insert(
               id: 'pr-1',
-              templateId: 'tpl-1',
+              pipelineId: 'tpl-1',
               workspaceId: 'ws',
             ),
           );
       final row = await (db.select(
         db.pipelineRunsTable,
       )..where((t) => t.id.equals('pr-1'))).getSingle();
-      expect(row.templateId, 'tpl-1');
+      expect(row.pipelineId, 'tpl-1');
     });
   });
 

@@ -2,7 +2,7 @@
 title: Memori dan pengetahuan
 description: Bagaimana Control Center menyimpan pengetahuan agen, apa yang benar-benar sampai ke prompt agen, dan mengapa pembacaan memori bersifat fail-open.
 slug: id-ID/panduan-pengguna/konsep/memori-dan-pengetahuan
-sourceHash: 32260721061aec132c70c2aaa3f0b77465c13b12
+sourceHash: 4a0c5fe2e79090768f910d0806dce559446698f6
 ---
 
 ## Untuk apa memori
@@ -24,26 +24,7 @@ Fakta dicari. Kebijakan didorong. Memori kerja bersifat privat.
 
 ## Fakta
 
-`MemoryFact` adalah unit pengetahuan yang bercakupan ruang kerja dan domain.
-
-| Atribut                                     | Isinya                                                                       |
-| ------------------------------------------- | ---------------------------------------------------------------------------- |
-| `domain`                                    | Domain pengetahuan ("conventions", "decisions", "codebase")                  |
-| `topic`                                     | Label topik yang singkat                                                     |
-| `content`                                   | Teks pengetahuannya                                                          |
-| `confidence`                                | 0,0–1,0, diinisialisasi dari asal-usul dan dinaikkan saat disebut ulang      |
-| `memoryType`                                | Jenis fakta — menentukan kurva peluruhan temporalnya                         |
-| `veracity`                                  | Bagaimana fakta itu diketahui — menginisialisasi keyakinan dan menentukan besaran setiap kenaikan saat disebut ulang |
-| `sourceObservationIds`                      | Observasi mana yang menghasilkannya                                         |
-| `supersededBy`                              | Fakta yang lebih baru yang menggantikannya, jika ada                         |
-| `validUntil`, `recallCount`, `mentionCount` | Sinyal kedaluwarsa dan pemakaian yang dipakai saat recall                    |
-
-Dua baris terakhir adalah yang sering terlewat, dan justru keduanya yang
-menentukan fakta _mana_ yang muncul. `memoryType` membawa parameter peluruhan
-Weibull per jenis, sehingga komitmen berbatas waktu cepat memudar sementara
-fakta profil yang stabil tidak. `veracity` mencatat asal-usul — dinyatakan oleh
-manusia (bobot 1,0), disimpulkan oleh agen (0,7), dihasilkan oleh alat (0,5),
-diimpor (0,6) — dan bobot itu menginisialisasi keyakinan awal fakta.
+Fakta adalah potongan pengetahuan singkat dalam sebuah domain dan topik, dengan tingkat keyakinan. Tipenya menentukan seberapa cepat ia memudar saat diingat kembali: komitmen dengan batas waktu memudar dengan cepat, sedangkan fakta stabil tentang seseorang atau basis kode tidak. Siapa yang menyatakannya memberi keyakinan awal (seseorang dihitung lebih dari inferensi agen), dan menyebutkannya kembali akan menaikkannya.
 
 Fakta tidak pernah disunting di tempat saat dibantah. Menulis fakta menjalankan
 deteksi konflik terhadap fakta berdomain dan bertopik sama, lalu menggantikan
@@ -52,158 +33,56 @@ selalu dapat melihat apa yang dahulu diyakini dan apa yang menggantikannya.
 
 ## Kebijakan
 
-`MemoryPolicy` adalah aturan normatif yang diturunkan dari fakta, bercakupan
-ruang kerja dan domain, dengan penanda aktif dan `requiredRole` opsional.
+Kebijakan adalah aturan normatif yang diturunkan dari fakta, bercakupan ruang kerja dan domain, dan bisa aktif atau tidak.
 
-Setiap kebijakan **aktif** di ruang kerja disuntikkan ke **setiap** pengiriman,
-tanpa penyaringan — tidak ada penyaringan menurut domain, peran, tugas, atau
-space. Ini perlu diketahui sebelum Anda menulis kebijakan kedua puluh, karena
-kebijakan bersaing memperebutkan jendela konteks yang sama dengan tugasnya.
-Itulah pula sebabnya `requiredRole` pada sebuah kebijakan hanya bersifat saran:
-ia menjelaskan kepada siapa aturan itu ditujukan, bukan menghalangi aturan itu
-sampai ke semua orang lain.
+Setiap kebijakan **aktif** di ruang kerja disuntikkan ke **setiap** pengiriman, tanpa penyaringan — tidak ada penyaringan menurut domain, peran, tugas, atau ruang. Ini perlu diketahui sebelum Anda menulis kebijakan kedua puluh, karena kebijakan bersaing memperebutkan jendela konteks yang sama dengan tugasnya. Peran yang diwajibkan sebuah kebijakan hanya menjelaskan kepada siapa aturan itu ditujukan; ia tidak menghentikan aturan itu sampai ke semua orang lain.
 
 ## Domain
 
-`MemoryDomain` mengelompokkan fakta dan kebijakan di dalam sebuah ruang kerja.
-Domain memberi pengetahuan struktur organisasional dan domain adalah unit yang
-menjadi acuan penulisan pemberian akses — tetapi perhatikan peringatan di bawah
-sebelum memperlakukan domain sebagai batas kerahasiaan.
-
-Sebuah domain bersifat seluruh ruang kerja (`architecture`) atau dibatasi ke
-satu repositori (`repo:<slug>/architecture`). Nama yang sama pada kedua cakupan
-adalah dua penyimpanan yang independen: fakta yang benar untuk satu basis kode
-tidak menimpa fakta seluruh ruang kerja. `search_memory` dan preambul
-pengiriman mengurutkan memori bercakupan repo lebih dahulu saat agen bekerja di
-repo itu; keduanya tidak menyaring sisanya keluar. Berikan `repo` pada
-`propose_fact` / `propose_policy` / `search_memory` untuk menulis atau
-memperkuat cakupan tersebut.
+Domain mengelompokkan fakta dan kebijakan dalam satu ruang kerja. Domain bersifat seluruh ruang kerja (`architecture`) atau dibatasi ke satu repositori. Nama yang sama di kedua cakupan adalah dua penyimpanan independen: fakta yang benar untuk satu basis kode tidak menimpa fakta seluruh ruang kerja. Recall mengurutkan memori bercakupan repo lebih dahulu ketika agen bekerja di repo itu; ia tidak menyaring sisanya keluar.
 
 ## Kontrol akses bersifat fail-open untuk pembacaan
 
-`MemoryAccessGrant` memetakan peran agen dan sebuah domain ke salah satu dari
-tiga tingkat izin:
+Pemberian akses memetakan peran agen dan domain ke `none`, `read`, atau `write`.
 
-| Izin    | Artinya                                                                                              |
-| ------- | ---------------------------------------------------------------------------------------------------- |
-| `none`  | Tidak ada akses                                                                                      |
-| `read`  | Dapat mencari dan mengambil fakta                                                                    |
-| `write` | Diperlukan oleh `propose_policy`. Penulisan fakta (`propose_fact`, `supersede_fact`) tidak digerbangi pemberian akses |
-
-:::caution[Pemberian akses yang tidak ada berarti `read`, bukan penolakan]
-Jika tidak ada baris pemberian akses untuk pasangan `(role, domain)`, izin
-efektifnya adalah **`read`**. Pembacaan memang dirancang fail-open.
-Satu-satunya penulisan yang melempar galat adalah `propose_policy` tanpa izin
-`write` (`InsufficientMemoryPermission`). Menempatkan konten sensitif di sebuah
-domain memori tidak membatasi siapa yang dapat membacanya kecuali Anda secara
-eksplisit menuliskan pemberian akses `none` untuk setiap peran yang tidak boleh
-melihatnya.
-
-Sampai hari ini juga tidak ada UI untuk pemberian akses di mana pun dalam
-produk. Layar memori hanya memiliki tab Fakta, Kebijakan, dan Graf dan tidak ada
-lainnya; pemberian akses hanya dapat dijangkau melalui operasi RPC
-`memory_access_grant.*`.
+:::caution[Pemberian yang tidak ada berarti read, bukan penolakan]
+Jika tidak ada pemberian untuk peran dan domain, izin efektifnya adalah **`read`**. Satu-satunya penulisan yang memeriksa pemberian adalah `propose_policy`, yang memerlukan `write`; penulisan fakta tidak diperiksa. Menempatkan konten sensitif di sebuah domain memori tidak membatasi siapa yang dapat membacanya kecuali Anda secara eksplisit menulis pemberian `none` untuk setiap peran yang tidak boleh melihatnya. Tidak ada UI untuk pemberian; pemberian diatur lewat operasi `memory_access_grant.*`.
 :::
 
-Asimetri ini — longgar untuk pembacaan, ketat untuk penulisan kebijakan — adalah
-pertukaran yang disengaja. Memori paling berguna saat beredar, dan penolakan
-pembacaan menghasilkan agen yang diam-diam tahu lebih sedikit, bukan agen yang
-melaporkan masalah. Sebaliknya, penolakan penulisan kebijakan bersifat nyaring
-dan dapat diperbaiki, jadi di situlah penegakannya berada. Domain yang baru
-dibuat menginisialisasi `write` untuk setiap peran; memperketatnya setelah itu
-hanyalah penyuntingan lewat RPC, karena tidak ada UI untuk pemberian akses.
+Asimetri ini — longgar untuk pembacaan, ketat untuk penulisan kebijakan — adalah pertukaran yang disengaja. Memori paling berguna saat beredar, dan penolakan pembacaan menghasilkan agen yang diam-diam tahu lebih sedikit, bukan agen yang melaporkan masalah. Penolakan penulisan kebijakan, sebaliknya, bersifat nyaring dan dapat diperbaiki, jadi di situlah penegakannya berada.
 
 ## Memori kerja
 
-Setiap agen memiliki `AgentWorkingMemory`: buku catatan teks bebas yang dikunci
-menurut ruang kerja dan agen. Catatan ini bertahan lintas eksekusi, bersifat
-privat untuk agen tersebut, dan disuntikkan ke prompt-nya pada setiap
-pengiriman. Di sinilah "saya sudah setengah jalan merefaktor auth" hidup —
-keadaan yang layak dibawa ke eksekusi berikutnya tetapi tidak layak diangkat
-menjadi fakta permanen.
+Setiap agen memiliki buku catatan teks bebas. Catatan ini bertahan lintas run, bersifat privat untuk agen itu, dan disuntikkan ke prompt-nya pada setiap pengiriman. Di sinilah "saya sudah setengah jalan merefaktor auth" tersimpan: keadaan yang layak dibawa ke run berikutnya tetapi tidak layak diangkat menjadi fakta permanen.
 
 ## Apa yang benar-benar sampai ke prompt agen
 
 Saat pengiriman, preambul memori disusun dari tepat tiga hal:
 
-- **Setiap kebijakan ruang kerja yang aktif**, sebagai baris `- [domain] rule`.
+- **Setiap kebijakan ruang kerja yang aktif**.
 - **Memori kerja agen itu sendiri**, apa adanya.
 - **Daftar pendek fakta yang cocok secara kata kunci** untuk tugas ini — paling
   banyak lima, dalam anggaran ~1.200 karakter dan hanya ketika deskripsi tugas
   panjangnya minimal 20 karakter. Tugas yang lebih pendek tidak mendapat fakta
   sama sekali.
 
-Daftar pendek itu hanya berbasis FTS/kata kunci dan memang dibatasi dengan
-sengaja. Membuat embedding untuk sebuah kueri itu lambat dan jalur pengiriman
-adalah satu-satunya tempat latensi langsung terlihat, jadi jalur semantik yang
-lambat sengaja dijauhkan dari sana. Preambul ditutup dengan meminta agen
-memverifikasi butir-butir yang menopang keputusan dengan `search_memory`, tempat
-model recall selengkapnya berada.
+Daftar pendek hanya berbasis kata kunci agar pengiriman tetap cepat. Preambul ditutup dengan menyuruh agen memverifikasi butir-butir yang menopang keputusan dengan `search_memory`, tempat model recall lengkap berada. Tidak ada pemberian akses yang diperiksa pada jalur ini.
 
-Tidak ada pemberian akses yang diperiksa di jalur ini. Apa pun yang ditemukan
-daftar pendek itulah yang dilihat agen.
+## Recall
 
-## Recall: satu kueri, empat suara
+Alat `search_memory` yang dihadapi agen mencari berdasarkan kata kunci, berdasarkan makna, atau keduanya (default). Pencarian gabungan juga menimbang fakta terbaru dan fakta yang terhubung dengan kecocokan terbaik, sehingga dapat memunculkan fakta yang menjawab pertanyaan tanpa berbagi kata apa pun, dan ia menyebarkan hasilnya agar lima pengulangan dari satu fakta tidak menggeser empat fakta yang berbeda.
 
-Alat `search_memory` yang dihadapkan ke agen memiliki tiga mode dan ketiganya
-benar-benar pencarian yang berbeda:
-
-- **`keyword`** — hanya FTS5.
-- **`semantic`** — hasil BM25 dan vektor digabungkan dengan reciprocal rank
-  fusion.
-- **`hybrid`** (bawaan) — recall polifonik: empat suara berperingkat yang
-  digabungkan, lalu didiversifikasi.
-
-Keempat suara itu adalah leksikal (FTS), semantik (KNN vektor), temporal (fakta
-aktif yang terbaru), dan graf — penelusuran dua hop atas edge episodik dari
-benih leksikal dan semantik terkuat. Suara graf adalah alasan edge episodik ada
-sejak awal: ia memunculkan fakta yang _terhubung dengan_ jawaban Anda tanpa
-cocok dengan satu kata pun dari Anda. Setiap suara diberi bobot berdasarkan
-intent kueri yang diklasifikasikan (semantik paling berbobot secara bawaan, lalu
-graf dan leksikal, lalu kebaruan), skor setiap kandidat diskalakan oleh peluruhan
-Weibull-nya, dan himpunan hasilnya didiversifikasi dengan MMR sehingga lima
-pernyataan ulang satu fakta tidak menyingkirkan empat fakta yang berbeda.
-
-:::note[Recall semantik diam sampai modelnya terpasang]
-Suara vektor hanya ikut menyumbang setelah model embedding di perangkat selesai
-diunduh. Sampai saat itu, recall hybrid berjalan dengan tiga suara dan tidak ada
-pengisian mundur — fakta yang ditulis sebelum model dipasang tidak pernah
-mendapatkan vektor. Jalur vektor terdegradasi lebih jauh lagi, menjadi
-pemindaian di dalam Dart atas embedding yang dipadatkan, jika ekstensi vektor
-SQLite sendiri gagal dimuat; recall tetap menjawab, hanya lebih lambat.
+:::note[Recall semantik tidak aktif sampai model terpasang]
+Pencarian berdasarkan makna hanya berfungsi setelah model embedding di perangkat telah diunduh, dan fakta yang ditulis sebelum itu tidak pernah mendapat vektor.
 :::
 
-Pencarian memori di desktop dan web adalah jalur terpisah yang lebih sederhana:
-operasi RPC `memory_fact.search` **hanya FTS5**, karena klien tipis tidak dapat
-mengirimkan embedding kueri dan jalur hybrid tetap internal di host. Jadi
-peringkat yang Anda lihat di peramban memori bukan peringkat yang diterima agen
-dari `search_memory`. Itu memang diharapkan, bukan bug, tetapi artinya "saya
-sudah mencari dan tidak menemukannya" di UI bukan bukti bahwa agen tidak akan
-menemukannya.
+Kotak pencarian di halaman Memori adalah filter yang lebih sederhana, jadi "saya sudah mencari dan tidak menemukannya" di UI bukan bukti bahwa agen tidak akan menemukannya.
 
-## Di mana memori berada dan siapa yang menulisnya
+## Siapa yang menulis memori
 
-Peramban memori berada di **Pengaturan → Ruang kerja → Memori**
-(`/workspaces/<id>/settings/memory`), dengan tab Fakta, Kebijakan, dan Graf.
+Agen menulis memori; orang meninjaunya. Agen mengusulkan fakta dan kebijakan dengan `propose_fact` dan `propose_policy` (`supersede_fact` / `supersede_policy` untuk menggantinya). `remember` menulis item berumur pendek yang kemudian dapat dipromosikan menjadi fakta oleh `consolidate_memory`, sedangkan `record_observation` dan `update_my_notes` menulis catatan pribadi. `consolidate_memory` menggabungkan dan memangkas fakta, dan `harmonize_memory` merekonsiliasi keyakinan yang menyimpang di antara agen. Agenlah yang menjalankannya; tidak ada yang menjalankannya dengan pengatur waktu.
 
-Ada asimetri di sana yang mengejutkan banyak orang: **Anda dapat menyunting dan
-menghapus memori, tetapi tidak dapat membuatnya.** Baik tab Fakta maupun tab
-Kebijakan tidak memiliki kontrol untuk menambah. Penulisan dilakukan di sisi
-agen, melalui `propose_fact` dan `propose_policy` (`supersede_fact` /
-`supersede_policy` untuk menggantikannya). `remember` menulis butir tier panas
-yang dibatasi sesi yang nantinya mungkin diangkat `consolidate_memory` menjadi
-fakta; `record_observation` dan `update_my_notes` menulis buku catatan privat
-yang disuntikkan saat pengiriman. Peramban ini adalah permukaan untuk meninjau
-dan mengoreksi, bukan untuk menulis — jadi jika Anda ingin sebuah fakta masuk ke
-memori, cara menaruhnya di sana adalah dengan memberi tahu agen.
-
-Dua operasi pemeliharaan juga dipanggil oleh agen, bukan dijadwalkan:
-`consolidate_memory` menggabungkan dan memangkas fakta yang menumpuk dan
-`harmonize_memory` merekonsiliasi keyakinan yang menyimpang antar-agen.
-`list_memory_conflicts` menampilkan apa yang sudah dicatat deteksi konflik. Tidak
-ada yang menjalankannya untuk Anda dengan pengatur waktu. Keputusan rapat
-dipanen ke domain `decisions` ketika langkah persist rapat mencatatnya; itu
-bukan pengatur waktu pada eksekusi agen yang selesai.
+Setelah tujuan terverifikasi, atau saat Anda mengetik `/refine`, sebuah tinjauan singkat dapat mengusulkan **perbaikan**: sebuah fakta, sebuah kebijakan, catatan tentang agen, atau perubahan skill. Perbaikan tersebut hanya berlaku jika seseorang menerimanya. Penjelajah memori di **Pengaturan → Ruang kerja → Memori** adalah tempat Anda mengoreksi memori dan memutuskan perbaikan; lihat [Kelola memori ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-memori/).
 
 ## Konsep terkait
 

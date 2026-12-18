@@ -179,6 +179,11 @@ class ActionApprovalCopy {
           ActionClass.enclosureControl => 'control an enclosed environment',
           ActionClass.processSpawn => 'run a process',
           ActionClass.hostExecution => 'run a command on the host',
+          ActionClass.controlPlaneWrite =>
+            'create or change something in Control Center',
+          ActionClass.controlPlaneDelete => 'delete something in Control Center',
+          ActionClass.automationChange => 'change what runs automatically',
+          ActionClass.runStart => 'start a run',
         },
     ];
     // A process is a means, not the requested outcome, unless it is the only

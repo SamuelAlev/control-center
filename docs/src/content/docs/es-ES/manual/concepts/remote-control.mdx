@@ -2,244 +2,47 @@
 title: Control remoto y móvil
 description: Cómo llega el teléfono a tu servidor a través de conexiones directas o intermediadas cifradas de extremo a extremo, y el modelo de acceso por capas que mantiene ese alcance reducido.
 slug: es-ES/manual/conceptos/control-remoto
-sourceHash: cb6a1ecae8bc1c410e872649d26d3cae127003f6
+sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
 ---
 
-Control Center es una app de escritorio, pero el trabajo que sigue no se detiene
-cuando te alejas del escritorio. El **control remoto** empareja tu teléfono con
-tu `cc_server` mediante **[Remote](https://remote.usectrl.dev/)**, la app
-compañera de remote.usectrl.dev, para que puedas seguir la flota desde ahí: leer
-mensajes y tickets, responder a un agente y clasificar tu fuente de noticias a
-través de una conexión cifrada de extremo a extremo. El teléfono y `cc_server`
-son extremos de texto plano de confianza; un relé solo transporta registros
-cifrados de la aplicación.
+El **control remoto** conecta tu teléfono con tu `cc_server`, mediante **[Remote](https://remote.usectrl.dev/)**, la app complementaria en remote.usectrl.dev, para que puedas responder a las aprobaciones, seguir y dirigir agentes, clasificar tickets y revisar pull requests lejos de tu escritorio. Lo que puedes hacer allí se describe en [Usar Control Center en tu teléfono](/es-ES/manual/guias/usar-telefono/). Esta página explica cómo funciona la conexión y qué la mantiene segura.
 
-Piensa en él como un compañero del escritorio centrado en la lectura. No
-pretende sustituir al cliente de escritorio completo.
+## Cómo llega el teléfono al servidor
 
-:::note[Dos clientes remotos distintos]
-La app compañera del teléfono y la **compilación web** completa (o un escritorio
-apuntado a un servidor remoto) pueden conectarse directamente a `cc_server` o
-usar un relé WebSocket intermediado. Ambas rutas requieren la misma sesión
-cifrada; el teléfono expone un conjunto de operaciones más pequeño que el cliente
-completo. Consulta [Despliegue y clientes](/es-ES/manual/conceptos/despliegue/)
-para saber en qué se diferencian los clientes.
-:::
+Un emparejamiento lleva un **descriptor de conexión**: cada ruta hacia el servidor (LAN, tailnet, `wss://` público, relay) más la huella de identidad del servidor. El teléfono las prueba y usa la mejor a la que pueda llegar. Cuando ninguna es alcanzable, pasa por un **relay**: el servidor se une a una sala restringida por invitación en un intermediario relay, y los clientes emparejados se unen con tokens de admisión de corta duración.
 
-## Transporte
+Cada sesión, directa o a través de relay, va cifrada de extremo a extremo entre el teléfono y el servidor. El relay reenvía registros que no puede descifrar, aunque ve direcciones IP, tamaños y tiempos, y podría descartar o retrasar tráfico. El servidor y los servicios con los que habla siguen viendo tu contenido, y el cifrado en tránsito no cifra los datos almacenados en el servidor.
 
-El teléfono llega a `cc_server` por WebSocket: ya sea una conexión directa
-(loopback, LAN, tailnet o `wss://`) o una sala con acceso por invitación en un
-broker de señalización. Ambas rutas requieren una sesión autenticada y cifrada de
-extremo a extremo; el broker solo reenvía sus registros cifrados. No hay ningún
-canal de datos punto a punto.
-
-## Qué puede hacer el teléfono
-
-El teléfono emparejado llega a una porción pequeña e intencionada de la
-superficie del servidor:
-
-- **Leer** tickets, agentes, espacios y sus mensajes, y tu fuente de noticias
-- **Responder**: enviar un mensaje en un espacio, actualizar o asignar un ticket,
-  marcar un artículo como leído o guardado
-- **Ejecutar un playbook**: instanciar una plantilla de plan guardada con sus
-  parámetros. Esto solo _propone_ un plan; nada se ejecuta ni se gasta hasta que
-  un operador lo apruebe en Estudio de planes en un cliente completo
-- **Cambiar de espacio de trabajo**, desde el propio selector del teléfono
-
-Eso es casi todo. Un teléfono es un **principal con menos privilegios** que un
-cliente completo. No puede lanzar procesos, gastar presupuesto de LLM, hacer
-push a GitHub ni crear espacios de trabajo. Consulta
-[el modelo de acceso](#el-modelo-de-acceso) para ver cómo se aplica en lugar de
-limitarse a la intención.
-
-## Cómo se construye el enlace
-
-Cuando el teléfono no puede llegar al servidor directamente, la conexión usa un
-**relé intermediado**: el servidor entra como propietario en una sala con acceso
-por invitación en un broker `wss://`, y los clientes emparejados entran con
-tokens de admisión con límite de tiempo. Concurren tres piezas:
-
-| Pieza                              | Función                                                                                                                                                                                                                                                                                                                                     |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Remote (app para el teléfono)**  | La app web compañera, alojada en `remote.usectrl.dev` por defecto, o autoalojada. Se carga en un navegador y guarda el registro de emparejamiento en IndexedDB.                                                                                                                                                                               |
-| **Broker de relé**                 | Un relé `wss://` sin estado (`cc_signaling_server`) que aloja salas de N vías. Reenvía registros cifrados sin el secreto de emparejamiento ni el texto plano de la app, pero ve identificadores de enrutamiento, IP, tamaños de registro y tiempos. |
-| **`cc_server`**                    | El propietario de la sala. Responde a las llamadas del teléfono a través del mismo despachador que usa cualquier otro cliente.                                                                                                                                                                                                              |
-
-Una oferta de emparejamiento incluye un **descriptor de conexión** que enumera
-todas las rutas hasta el servidor (LAN, tailnet, `wss://` público, relé) más su
-huella de identidad. El resolvedor del teléfono elige la mejor ruta accesible. El
-servidor firma el handshake cifrado y el cliente fija su huella. En la primera
-conexión, comprueba la huella contra un QR u otra fuente de confianza: una primera
-identidad firmada por sí sola no demuestra a qué servidor has llegado. Un fijado
-que cambia se rechaza en lugar de volver a confiarse en silencio. El relé
-transporta texto cifrado cuando no existe ninguna ruta directa, pero aún puede
-interrumpir o retrasar la conexión.
-
-## Qué es la carga útil de emparejamiento
-
-El emparejamiento se genera desde la app y se entrega como enlace profundo;
-consulta [Emparejar un dispositivo](/es-ES/manual/guias/emparejar-dispositivo/)
-para ver el procedimiento. Aquí lo que importa es su anatomía.
+## El enlace de emparejamiento
 
 ```
 https://<pwa-host>/#<payload>
 ```
 
-La carga útil viaja en el **fragmento** de la URL, la parte que va después de `#`
-y que los navegadores no envían en la petición HTTP al host de la PWA. Incluye
-todo lo que el teléfono necesita para llegar al servidor y demostrar quién es: el
-descriptor de conexión (todas las rutas más la huella de identidad), un id de
-dispositivo recién generado, una clave precompartida de 32 bytes y un sello de
-caducidad. El teléfono la decodifica, guarda un registro de emparejamiento en
-local y elimina el fragmento de la URL. El código de la app web puede leer el
-fragmento, así que usa un host de app de confianza y trata el enlace como un
-secreto.
+La carga útil viaja en el **fragmento** de la URL, la parte que va después de `#` y que los navegadores no envían al host de la página. Incluye el descriptor de conexión, un id de dispositivo nuevo, una clave de emparejamiento y una fecha de caducidad. El teléfono guarda el emparejamiento en el dispositivo y elimina el fragmento de la barra de direcciones. El propio código de la app puede leer el fragmento, así que usa un host de app de confianza y trata el enlace como un secreto.
 
-Hay dos formas de carga útil y **no son intercambiables**. El QR para teléfono
-generado desde el panel de emparejamiento de la app es el `PairingPayload` v2
-anterior, apuntado al host de la PWA de Remote. `cc_server pair --client-url` emite un enlace v1
-(`{s, i, k}` — URL del servidor, id de dispositivo, clave) para los clientes
-**web** y de **escritorio**: ábrelo en un navegador o pégalo en
-**Pegar un enlace de emparejamiento** en el escritorio. Son formatos de datos de emparejamiento, no alternativas de
-transporte: ambos clientes deben admitir el protocolo de sesión cifrada actual.
+Hay dos formas de enlace y **no son intercambiables**. El QR del teléfono desde **Ajustes → Tú → Tus dispositivos** es el descriptor completo de arriba, para la app Remote. `cc_server pair --client-url` imprime un enlace más sencillo (URL del servidor, id de dispositivo y clave) para los clientes **web** y **escritorio**. Ambas credenciales caducan a los 30 días, y las políticas de todo el servidor sobre la antigüedad del dispositivo y el tiempo de inactividad pueden terminarlas antes.
 
-También difieren en su vida útil, algo que es fácil equivocar:
-
-| Generado por                            | Caducidad de la credencial                   |
-| --------------------------------------- | -------------------------------------------- |
-| Panel de emparejamiento de la app (`pairing.mint`) | 30 días, siempre                  |
-| `cc_server pair` en la línea de comandos | Sin caducidad codificada; las políticas del servidor siguen aplicándose |
-
-Las políticas de antigüedad máxima de dispositivo y de tiempo de inactividad de
-todo el servidor pueden rechazar antes cualquiera de las dos credenciales.
-Ninguno de los dos formatos de emparejamiento elude esas políticas.
+En el primer uso, el teléfono te pide que confirmes el servidor y entonces fija su huella. Un servidor cuya identidad cambia después se rechaza; vuelve a emparejarlo por un canal de confianza si de verdad lo reemplazaste.
 
 ## El modelo de acceso
 
-Un dispositivo emparejado está **autenticado pero no es de confianza**. Varias
-barreras independientes impiden que un emparejamiento aprobado (o filtrado) se
-convierta en el control total del servidor.
+Un dispositivo emparejado está **autenticado, pero no es de confianza**. Varias comprobaciones independientes impiden que un emparejamiento filtrado se convierta en control total del servidor:
 
-### 1. La pertenencia, no el emparejamiento, es la frontera
-
-Una clave de emparejamiento válida demuestra _qué dispositivo_ eres. Lo que
-puedes leer o cambiar lo decide tu **rol en el espacio de trabajo**, que se
-vuelve a resolver en cada llamada, y las concesiones por repositorio en todo lo
-que expone contenido de repositorios. Un dispositivo que tiene una clave
-perfectamente válida pero pertenece a un usuario que no es miembro del espacio
-de trabajo indicado recibe un «Not a member of this workspace».
-
-El rol mínimo se deriva del tipo de operación, salvo que esta declare el suyo
-propio: las lecturas necesitan `guest`, las mutaciones necesitan `member` y las
-operaciones destructivas necesitan `admin`.
-
-### 2. Un teléfono es un nivel de sesión inferior
-
-Más allá de la comprobación de rol, una sesión de teléfono tiene menos
-capacidades que una sesión de escritorio o web. Las operaciones declaradas como
-exclusivas del cliente completo se rechazan para un teléfono antes de que se
-ejecute el manejador, sin importar cuán privilegiado sea el usuario que haya
-detrás: generar, listar, renombrar y revocar emparejamientos de dispositivos;
-leer y definir la conectividad del túnel; la copia de seguridad del servidor y la
-exportación/importación de espacios de trabajo; la detección y la finalización de
-procesos; las sondas de adaptadores; los ajustes del servidor; la administración
-de SSO; el control de la flota; y asumir el control de un agente en ejecución o
-devolvérselo.
-
-### 3. Una lista de permitidos de herramientas que deniega por defecto
-
-Para la superficie de herramientas de MCP en concreto (`tools/call`), una lista
-de permitidos que deniega por defecto determina qué herramientas puede invocar
-el teléfono. Todo lo que no figure en la lista se rechaza antes de ejecutarse. La
-lista está cargada de operaciones de lectura y observación, más un puñado de
-escrituras **solo locales** —un mensaje, una actualización de ticket, un marcado
-de artículo— que no gastan presupuesto de LLM, no lanzan ningún proceso y no
-tocan ningún sistema externo.
-
-Denegadas, por ejemplo: consultar a un agente, iniciar una revisión con IA,
-finalizar un agente, publicar una revisión en GitHub, contratar o despedir
-agentes, crear un espacio de trabajo.
-
-### 4. Ámbito de espacio de trabajo por llamada
-
-El servidor **no** tiene un «espacio de trabajo actual». Es sin estado por
-diseño: cada llamada con ámbito de espacio de trabajo debe indicar su
-`workspace_id` de destino en sus argumentos, y el despachador rechaza la llamada
-directamente cuando falta o cuando nombra un espacio de trabajo que el servidor
-no tiene registrado, antes de que nada abra una base de datos. Por lo tanto, un
-teléfono nunca puede heredar el ámbito de otro cliente ni derivar hacia él, y
-nombrar un espacio de trabajo ajeno tampoco sirve de nada, porque la comprobación
-de pertenencia de la barrera 1 sigue aplicándose. Es la misma invariante de
-[aislamiento de espacios de trabajo](/es-ES/manual/conceptos/espacios-de-trabajo/)
-que aplica el resto del producto.
-
-### 5. Cifrado de extremo a extremo en conexiones directas e intermediadas
-
-Cada sesión de cliente, directa o intermediada, requiere un handshake Noise
-firmado. La clave de emparejamiento autentica ese handshake; claves efímeras
-nuevas derivan las claves de tráfico, en lugar de usar la clave de emparejamiento
-para sellar cada trama. El servidor firma su identidad en el intercambio y el
-cliente comprueba su fijado de huella guardado. No hay texto plano ni alternativa
-para clientes antiguos. Un token de admisión del relé solo sirve para que un
-cliente entre en una sala; no puede descifrar los registros.
-
-Una credencial generada por la app tiene un límite de 30 días; pasado ese plazo,
-la barrera de conexión la rechaza y el teléfono debe volver a emparejarse. La
-revocación es inmediata: el servidor vigila la tabla de dispositivos y cierra
-las sesiones abiertas de un dispositivo revocado en cuestión de segundos, en
-lugar de esperar a su siguiente conexión.
-
-### 6. Límite de tasa por principal
-
-Un limitador de ventana deslizante limita el tráfico remoto de herramientas a 120
-llamadas por minuto, con un sublímite más estricto de 30 por minuto para los
-verbos que mutan. El presupuesto pertenece al **principal, no a la sesión**: tres
-de tus dispositivos tiran de una misma asignación, así que un cliente secuestrado
-no puede ganar margen abriendo más sesiones y un miembro ruidoso no puede dejar
-sin cupo a los demás.
-
-### 7. Un broker que no puede leer el contenido de la app
-
-El broker de relé aloja salas transitorias con acceso por invitación y reenvía
-registros cifrados sin el texto plano de la app ni las claves de emparejamiento.
-Aun así ve direcciones IP, identificadores de sala y de interlocutor, tamaños de
-registro, tiempos y duración de la conexión, y puede descartar o retrasar
-tráfico. Los extremos en texto plano son el cliente emparejado y el `cc_server`
-elegido; el operador del servidor y los servicios a los que envía contenido
-pueden ver ese contenido. El cifrado en tránsito no cifra los datos del servidor
-en reposo.
+- **La pertenencia es la frontera.** El emparejamiento demuestra qué dispositivo eres. Lo que puedes leer o cambiar depende de tu rol en el espacio de trabajo que indica cada solicitud, se comprueba en cada llamada, y de tus concesiones de repositorio para cualquier cosa que muestre código. Un dispositivo cuyo usuario no es miembro se rechaza con «No eres miembro de este espacio de trabajo».
+- **Un teléfono es un nivel inferior.** Las operaciones reservadas para clientes completos se rechazan para un teléfono, sea cual sea el rol de su usuario: gestionar dispositivos emparejados, copias de seguridad y exportaciones, inicio de sesión único, servidores MCP, entornos, control de procesos y de flota, y tomar el control de un agente en ejecución.
+- **Pocas herramientas MCP.** Si el teléfono llama a herramientas MCP, solo se ofrece una lista corta de herramientas de tickets, agentes, espacios y mensajes.
+- **Límites de frecuencia por persona.** El tráfico remoto está limitado a 120 llamadas por minuto, 30 de ellas cambios, compartido entre todos los dispositivos de una persona.
+- **Revocación en vivo.** Al revocar un dispositivo, sus sesiones abiertas se cierran en segundos.
 
 ## Actualizaciones en vivo
 
-Una vez emparejado, el teléfono recibe **actualizaciones en vivo** como tramas
-de notificación —mensajes nuevos de agentes, tickets asignados a ti, cambios de
-trabajo — que reflejan las propias notificaciones del escritorio. El servidor
-comprueba la pertenencia al espacio de trabajo antes de reenviar un evento a una
-sesión. Después, el cliente filtra esos eventos ya autorizados al espacio de
-trabajo que estás viendo; ese filtro de visualización no es la frontera de
-acceso.
-
-## Dónde se encuentra
-
-| Superficie                                                                          | Qué muestra                                                                                                                          |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| **Ajustes → Tú → Tus dispositivos** (`/workspaces/:workspaceId/settings/you/devices`) | Clientes emparejados con su estado en vivo, además de **Vincular un nuevo cliente** (navegador web, app de escritorio o teléfono) y revocar |
-
-El mismo panel genera emparejamientos para un segundo navegador o una app de
-escritorio, no solo para teléfonos: el flujo es idéntico, solo cambia el enlace
-profundo.
-
-::::note
-El control remoto está en el lado del servidor y **no** se expone por MCP. El
-teléfono habla con el propio despachador del servidor a través de su conexión
-cifrada directa o intermediada; no es un cliente MCP de un servidor externo.
-::::
+Un teléfono emparejado recibe las mismas actualizaciones en vivo que el escritorio: nuevos mensajes de agentes, tickets asignados a ti y aprobaciones pendientes. El servidor solo reenvía un evento de un espacio de trabajo del que eres miembro. Con las notificaciones en segundo plano activadas, el teléfono también recibe alertas con la app cerrada; no llevan texto de los mensajes.
 
 ## Consulta también
 
+- [Usar Control Center en tu teléfono](/es-ES/manual/guias/usar-telefono/)
+- [Emparejar un dispositivo](/es-ES/manual/guias/emparejar-dispositivo/)
+- [Despliegue y clientes](/es-ES/manual/conceptos/despliegue/): dónde se sitúa el teléfono entre los clientes
 - [Espacios de trabajo y aislamiento](/es-ES/manual/conceptos/espacios-de-trabajo/): el ámbito por llamada en el que se apoya esto
 - [Multijugador — identidad, pertenencia y presencia](/es-ES/manual/conceptos/multijugador/): roles, pertenencia y concesiones por repositorio
-- [Despliegue y clientes](/es-ES/manual/conceptos/despliegue/): dónde se sitúa el control remoto entre los niveles de cliente
-- [Arquitectura](/es-ES/manual/conceptos/arquitectura/): dónde se sitúa el control remoto en la pila
-- [Emparejar un dispositivo](/es-ES/manual/guias/emparejar-dispositivo/)

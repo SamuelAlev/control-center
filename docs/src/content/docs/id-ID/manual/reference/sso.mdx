@@ -2,21 +2,15 @@
 title: Referensi konfigurasi SSO
 description: Setiap kenop, endpoint, operasi, dan kode error masuk tunggal.
 slug: id-ID/panduan-pengguna/referensi/sso
-sourceHash: 7b68f50058dc584dfb53d5cc3cf6c01c9f97e3ff
+sourceHash: 87f052a4d084392b09e7971f10720b87efac9561
 ---
 
-Semua hal yang dapat dikonfigurasi pada masuk tunggal, di satu tempat. Nilainya
-berada di baris `sso_connections` pada `global.db` (memang dirancang untuk
-seluruh server), diedit melalui **Pengaturan → Server → Single sign-on** atau
-operasi RPC `sso.*`. Baris yang tersimpan adalah satu-satunya sumber kebenaran —
-tidak ada jalur environment `CC_SAML_*` / `CC_OIDC_*` (koneksi yang dapat
-berasal dari dua tempat adalah koneksi yang bisa saja bertentangan dengan layar
-pengaturan).
+Semua yang dapat dikonfigurasi tentang single sign-on. Satu koneksi SAML dan satu koneksi OIDC berlaku untuk seluruh server, diedit di **Pengaturan → Server → Single sign-on** atau dengan op RPC `sso.*`. Tidak ada variabel lingkungan yang mengonfigurasi koneksi.
 
 ## Bidang koneksi
 
 | Bidang                 | Berlaku untuk | Bawaan          | Arti                                                                                                                                                 |
-| ---------------------- | ------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------------------- | ---------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `enabled`              | keduanya     | nonaktif        | login dapat memakai koneksi ini                                                                                                                      |
 | `idpMetadataXml`       | SAML          | —               | XML `EntityDescriptor` milik IdP (wajib untuk mengaktifkan)                                                                                          |
 | `spEntityId`           | SAML          | `<origin>/saml` | entity ID kami, dipatok saat origin-nya bervariasi                                                                                                   |
@@ -37,31 +31,25 @@ pengaturan).
 
 ## Pencocokan akun
 
-`SsoProvisioner` menyelesaikan sebuah login dengan urutan berikut dan tidak pernah berdasarkan nama pengguna:
+Login diselesaikan menjadi akun dengan urutan berikut, tidak pernah berdasarkan nama pengguna:
 
-1. `(users.sso_issuer, users.sso_subject)` sama dengan issuer dan subjek login (NameID SAML / `sub` OIDC).
-2. Sebuah akun yang alamatnya sama dengan email login, hanya jika kedua pihak menjaminnya: penyedia (OIDC `email_verified: true`; klaim yang tidak ada bukan jaminan; asersi SAML yang ditandatangani selalu menjadi jaminan) dan akun (`users.email_verified`). Alamat disimpan dengan spasi dipangkas dan huruf kecil, dan dibandingkan seperti itu. Alamat terverifikasi hanya cocok saat tepat satu akun memegangnya sebagai terverifikasi; dua pemegang tidak cocok dengan apa pun (dicatat tanpa alamat), dan tidak ada akun yang dapat diverifikasi untuk varian huruf dari alamat yang sudah diverifikasi milik akun lain.
+1. Akun yang terikat ke issuer dan subjek login (NameID SAML, `sub` OIDC).
+2. Akun yang alamatnya sama dengan email login, hanya jika kedua pihak menjaminnya: penyedia (OIDC `email_verified: true`; klaim yang tidak ada bukan jaminan; asersi SAML yang ditandatangani selalu menjadi jaminan) dan akun (alamatnya sudah diverifikasi). Alamat disimpan dengan spasi dipangkas dan huruf kecil, dan dibandingkan seperti itu; alamat terverifikasi hanya cocok bila tepat satu akun memegangnya sebagai terverifikasi; dua pemegang tidak cocok dengan apa pun (dicatat tanpa alamat), dan tidak ada akun yang dapat diverifikasi untuk varian huruf dari alamat yang sudah diverifikasi milik akun lain.
 3. Selain itu, akun baru saat `allowJit` aktif; penolakan saat nonaktif.
 
-`users.email_verified` diisi oleh login SSO atau dorongan SCIM yang membawa alamat tersebut, atau oleh pemilik server dengan `users.vouchEmail` (**Pengaturan → Server → Orang → Konfirmasi email**, dicatat audit sebagai `user.email_vouched`). Edit profil pemilik sendiri menjamin alamatnya sendiri. Edit profil lain, dan alamat apa pun yang diketik pada undangan, membiarkannya tidak terverifikasi, dan mengubah alamat menghapus penanda tersebut. Login terjamin yang membuat akun mengambil alamat dari akun yang hanya mengetikkannya (dicatat audit sebagai `user.email_unvouched_cleared`), tidak pernah dari akun yang memegangnya secara terverifikasi; dalam kasus itu akun baru tidak mendapat alamat.
+Alamat akun diverifikasi oleh login SSO atau dorongan SCIM yang membawa alamat tersebut, atau oleh pemilik server dengan `users.vouchEmail` (**Pengaturan → Server → Orang → Konfirmasi email**, dicatat audit sebagai `user.email_vouched`). Edit profil pemilik sendiri menjamin alamatnya sendiri. Edit profil lain, dan alamat apa pun yang diketik pada undangan, membiarkannya tidak terverifikasi, dan mengubah alamat menghapus penanda tersebut. Login terjamin yang membuat akun mengambil alamat dari akun yang hanya mengetikkannya (dicatat audit sebagai `user.email_unvouched_cleared`), tidak pernah dari akun yang memegangnya secara terverifikasi; dalam kasus itu akun baru tidak mendapat alamat.
 
-Akun yang sudah cocok tetapi terikat ke subjek atau issuer lain menolak login dengan `This account is already linked to a different SSO identity`. Akun yang dinonaktifkan menolak dengan `This account has been deactivated`.
+Akun yang sudah cocok tetapi terikat ke subjek atau issuer lain menolak login dengan `This account is already linked to a different SSO identity`. Akun yang dinonaktifkan menolak dengan `This account has been deactivated`. Dengan `allowJit` nonaktif, identitas yang tidak dikenal ditolak dengan `This identity has no account on this server — ask an admin to provision or invite you first`.
 
 ## Konfigurasi proses
 
-Koneksi SSO tidak diisi dari environment. Satu flag proses yang tersisa memilih
-tempat browser membuka klien web setelah callback SSO:
+Satu flag proses memilih tempat browser membuka klien web setelah callback SSO:
 
 | Variabel / flag                                  | Arti                                                                                                                   |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `--web-client-url` / `CC_SERVER_WEB_CLIENT_URL`  | URL klien web untuk penyerahan kredensial tersegel; tanpa nilai, penyerahannya tetap se-origin (hanya berguna jika klien web disajikan di sana). Untuk login `web-popup`, `client_origin` yang diizinkan dari tab pemrakarsa lebih diutamakan. |
 
-URL issuer itu sendiri harus `https` (`http` hanya diterima untuk issuer
-loopback `localhost`, `127.0.0.1`, dan `::1`). Gunakan TLS tepercaya untuk callback
-IdP dan host klien web: halaman yang menghasilkan kunci penerima bersama
-JavaScript yang dikirimkannya adalah bagian dari batas kepercayaan. HTTPS
-melindungi bootstrap itu; setelah pairing, sesi `/rpc` langsung maupun melalui
-relay sama-sama memerlukan enkripsi Noise dan identitas server yang disematkan.
+URL issuer harus `https` (`http` hanya diterima untuk issuer loopback `localhost`, `127.0.0.1`, dan `::1` saja). Sajikan callback dan klien web melalui TLS tepercaya: halaman yang menerima kredensial adalah bagian dari batas kepercayaan.
 
 ## Endpoint HTTP
 
@@ -74,34 +62,12 @@ relay sama-sama memerlukan enkripsi Noise dan identitas server yang disematkan.
 | `GET /oidc/login?relay=…&handoff_key=…` / `GET /oidc/callback` | tidak ada           | perjalanan bolak-balik OIDC; login memerlukan kunci penerima yang dipegang klien; `relay=desktop` menyerahkan ke aplikasi, `relay=web-popup` ke tab koneksi yang menunggu (konvensi `client_origin` yang sama) |
 | `GET /auth/providers`                            | tidak ada, CORS `*` | probe layar koneksi: koneksi SSO yang ditawarkan (`id`/`kind`/`label`) + `pairingEnabled`                                                                                                                        |
 | `/scim/v2/Users…`                                | Bearer (token SCIM) | Users create/get/list+filter/PUT/PATCH/DELETE                                                                                                                                                                    |
-| `/scim/v2/Groups`                                | Bearer              | hanya-baca; push grup menjawab 501 secara desain                                                                                                                                                                 |
+| `/scim/v2/Groups`                                | Bearer              | hanya-baca; push grup dijawab 501                                                                                                                                                                             |
 | `/scim/v2/ServiceProviderConfig`                 | Bearer              | dokumen kapabilitas                                                                                                                                                                                              |
 
-Untuk SAML dan OIDC yang diprakarsai SP, URL mulai login memerlukan `handoff_key`
-yang valid (kunci publik X25519 milik klien pemrakarsa). Server menyimpan kunci itu
-bersama login yang tertunda dan menyegel kredensial perangkat yang diterbitkan saat
-callback memakai X25519 sementara, HKDF-SHA256, dan AES-256-GCM yang terikat pada
-origin server. Penyerahan desktop memakai `control-center://pair`, penyerahan web
-di tab yang sama memakai fragmen URL, dan `web-popup` mengirim postMessage ke
-`client_origin` yang diizinkan jika disediakan (jika tidak, ke URL klien web yang
-dikonfigurasi atau origin callback). Amplop tersegel, bukan kunci pairing teks
-polos, yang menempuh fragmen atau pesan popup itu. Klien pemrakarsa menyimpan kunci
-privat yang bersesuaian untuk membukanya. Amplop ini berbeda dari sesi Noise wajib
-yang dibangun setelah pairing.
+Login yang dimulai dari aplikasi atau tab membawa kunci publik klien tersebut (`handoff_key`); server menyegel kredensial perangkat baru untuknya, dan hanya klien itu yang dapat membukanya. Handoff desktop menggunakan `control-center://pair`, handoff web pada tab yang sama memakai fragmen URL, dan `web-popup` memakai pesan ke tab yang menunggu.
 
-Response SAML yang diprakarsai IdP (bila diaktifkan) tidak memiliki penerima
-pemrakarsa. Sebagai gantinya, ACS menyetel cookie browser lima menit, HttpOnly,
-SameSite=Strict dan menyajikan pilihan **Open web client** / **Open desktop app**.
-Halaman itu menghasilkan kunci penerima baru dan mengirim separuh publiknya beserta
-handle hibahnya ke `POST /saml/claim` dari origin yang sama. Claim memerlukan
-cookie dan origin yang cocok (batas CSRF), memakai hibah sekali, dan hanya
-mengembalikan amplop tersegel untuk penerimanya. Fragmen web/desktop berikutnya
-membawa amplop itu beserta materi kunci privat penerima agar klien tujuan dapat
-membukanya, **bukan** kredensial perangkat teks polos. Browser lain atau hibah yang
-kedaluwarsa tidak dapat menukarkannya. Origin klien web tujuan dapat mengakses
-fragmen dan mendekripsinya; halaman callback atau origin klien web yang disusupi
-dapat mencuri kredensial. Enkripsi tidak membuat kode yang disajikan tetapi tidak
-tepercaya menjadi aman.
+Respons SAML yang dimulai dari IdP (bila diizinkan) tidak memiliki kunci seperti itu. ACS menetapkan cookie browser selama lima menit dan menawarkan **Open web client** atau **Open desktop app**; halaman itu mengklaim kredensial sekali melalui `POST /saml/claim`. Browser lain atau grant yang sudah kedaluwarsa tidak dapat menebusnya.
 
 ## Operasi RPC
 
@@ -117,14 +83,14 @@ memberikannya.
 | `sso.status`              | flag aktif/terkonfigurasi, keberadaan token SCIM, origin kanonis                                                                                              |
 | `sso.testConnection`      | uji koneksi tanpa perjalanan bolak-balik browser (SAML: parse metadata + bangun AuthnRequest; OIDC: penemuan issuer), dengan nilai di layar yang belum disimpan sebagai opsi |
 | `sso.spMetadata`          | terbitkan `EntityDescriptor` SP untuk sebuah origin                                                                                                           |
-| `sso.setPairingEnabled`   | izinkan/larang pemasangan manual (kode undangan, kunci pemasangan); menolak menonaktifkannya selama belum ada koneksi SSO yang berfungsi mencegah pengguna terkunci di luar |
-| `sso.sessionPolicy`       | baca usia maksimum dan batas waktu menganggur kredensial perangkat instalasi (menit; `0` = tidak disetel)                                                      |
-| `sso.setSessionPolicy`    | setel batas tersebut; ditegakkan saat pemeriksaan perangkat, tidak diumumkan ke klien                                                                          |
+| `sso.setPairingEnabled`   | izinkan atau larang pairing manual (**Izinkan pairing manual (kode undangan dan kunci pairing)**); ditolak selama tidak ada koneksi SSO yang diaktifkan dan dikonfigurasi           |
+| `sso.sessionPolicy`       | baca usia maksimum dan batas waktu menganggur kredensial perangkat instalasi (menit; `0` = tidak disetel). Tidak ada layar pengaturan yang menyetelnya                                                       |
+| `sso.setSessionPolicy`    | atur batas tersebut; ditegakkan saat pemeriksaan perangkat                                                                                                    |
 | `sso.scimRegenerateToken` | buat + kembalikan token bearer SCIM (sekali saja)                                                                                                             |
 
 ## Kode error validasi
 
-Kegagalan `cc_saml_verify_response` membawa kode yang stabil:
+Respons SAML yang gagal verifikasi membawa salah satu kode ini; browser hanya melihat galat generik:
 
 | Kode                   | Arti                                                                             |
 | ---------------------- | -------------------------------------------------------------------------------- |
@@ -139,13 +105,12 @@ Kegagalan `cc_saml_verify_response` membawa kode yang stabil:
 | `status`               | status yang dilaporkan IdP bukan Success                                          |
 | `invalid` / `internal` | apa pun selain itu / kegagalan pada seam                                          |
 
-## Permukaan basis data
+## Rahasia tersimpan
 
-- `sso_connections` (global.db) — satu baris per jenis, LINTAS RUANG KERJA
-  MEMANG DIRANCANG DEMIKIAN.
-- `users.sso_subject` + `users.sso_issuer` — penyematan subjek penyedia, unik
-  per `(issuer, subject)` melalui indeks parsial.
-- `users.email_verified`: apakah alamat akun boleh dicocokkan dengan login SSO atau dorongan SCIM (lihat [Pencocokan akun](#pencocokan-akun)).
-- `users.deactivated_at` — stempel penonaktifan SCIM.
-- Token bearer SCIM dan client secret OIDC berada di berkas rahasia bermode 0600,
-  tidak pernah di basis data.
+Token bearer SCIM dan rahasia klien OIDC disimpan di berkas rahasia `0600` milik server, tidak pernah di database, dan tidak pernah dikembalikan melalui RPC.
+
+## Lihat juga
+
+- [Single sign-on](/id-ID/panduan-pengguna/konsep/masuk-tunggal/)
+- [Hubungkan penyedia OpenID Connect](/id-ID/panduan-pengguna/panduan-praktis/sso-oidc/)
+- [Provision pengguna dengan SCIM](/id-ID/panduan-pengguna/panduan-praktis/sso-scim/)

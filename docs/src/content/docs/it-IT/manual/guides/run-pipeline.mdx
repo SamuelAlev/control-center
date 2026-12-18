@@ -2,71 +2,32 @@
 title: Esegui una pipeline manualmente
 description: Avvia un'esecuzione di pipeline dalla pagina di esecuzione, compila i suoi input e arriva al dettaglio dell'esecuzione.
 slug: it-IT/manuale/guide/esegui-pipeline
-sourceHash: 0c659063f3bb31367aad6022dfeba7c9c66c2c19
+sourceHash: 8efa41b29c4900824a4b1ca737b13fdf3563a606
 ---
-
-Questa guida spiega come avviare un'esecuzione a mano. Per seguirne una, leggere
-l'output dei passaggi e riprenderti da un errore, vedi
-[Monitora le esecuzioni delle pipeline](/it-IT/manuale/guide/monitora-pipeline/).
 
 ## Avvia un'esecuzione
 
 1. Fai clic su **Pipelines** nella barra laterale dello spazio di lavoro.
-2. Premi **Esegui pipeline** nell'intestazione. Arrivi sulla pagina di esecuzione
-   (`/workspaces/<workspace-id>/pipelines/run`).
-3. Scegli un modello dalla barra laterale sinistra. Ogni scheda mostra il nome del
-   modello, la sua descrizione e se accetta input.
-4. Compila il modulo degli input a destra. I campi obbligatori bloccano il pulsante
-   finché non hanno un valore; un modello senza input lo dichiara.
+2. Premi **Esegui pipeline** nell'intestazione.
+3. Scegli una pipeline dalla barra laterale sinistra. Ogni scheda mostra il nome della pipeline, la sua descrizione e se accetta input.
+4. Compila il modulo degli input a destra. I campi obbligatori bloccano il pulsante finché non hanno un valore.
 5. Premi **Esegui pipeline**.
 
-Arrivi sulla pagina di dettaglio dell'esecuzione, con il canvas del grafo in
-tempo reale.
+Arrivi alla pagina di dettaglio dell'esecuzione, con il canvas del grafo già attivo. Per seguirla, vedi [Monitora le esecuzioni delle pipeline](/it-IT/manuale/guide/monitora-pipeline/).
 
 ## Se la barra laterale è vuota
 
-La pagina di esecuzione mostra un modello solo quando **entrambe** le condizioni
-sono vere:
+La pagina di avvio mostra una pipeline solo quando **entrambe** le condizioni sono vere:
 
-- L'interruttore del modello è attivo in **Impostazioni → Spazio di lavoro → Modelli di pipeline**.
-- **Consenti esecuzione manuale** è attivo nella finestra **Esecuzione manuale**
-  dell'editor del modello: è quell'interruttore a creare il trigger `manual` che
-  la pagina di esecuzione legge.
+- L'interruttore della pipeline è attivo in **Impostazioni → Spazio di lavoro → Pipelines**.
+- La pipeline ha un trigger **Esecuzione manuale** con **Attivato**
+  attivo nell'editor della pipeline.
 
-Otto dei tredici modelli integrati arrivano disabilitati: `external_pr_welcome`,
-`cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`,
-`dep_audit` e `pr_digest`. Il motore rifiuta di avviare un modello disabilitato,
-quindi attiva il suo interruttore prima di cercarlo qui.
-
-Non esiste alcuna azione **Esegui** per singolo modello nell'elenco dei modelli né
-alcun pulsante di esecuzione dentro l'editor: la pagina di esecuzione è l'unico
-punto di ingresso manuale.
-
-## Compila un input di tipo repository
-
-Un input di tipo **Repository** mostra un selettore sui repository registrati
-nello spazio di lavoro. Sceglierne uno popola `repo_id`, `repo_local_path`,
-`repo_full_name` e — quando il repository ha un remote GitHub — `repo_owner` e
-`repo_name` nel payload dell'esecuzione, così i passaggi a valle possono leggere
-quello che serve loro.
-
-## Segui l'esecuzione
-
-La pagina di dettaglio dell'esecuzione ha due parti: una barra dei metadati (ora
-di inizio, durata attiva, avanzamento dei passaggi, un banner di errore,
-**Riprova** ed **Elimina**) e il canvas del grafo, dove ogni nodo mostra il suo
-stato, la durata e il costo. Selezionando un nodo si apre il pannello di
-dettaglio di quel passaggio.
-
-[Monitora le esecuzioni delle pipeline](/it-IT/manuale/guide/monitora-pipeline/)
-copre tutto questo, incluso come leggere un passaggio sospeso e cosa fare quando
-uno non riesce.
-
-Ogni esecuzione che avvii dall'app è reale.
+Otto delle quattordici pipeline integrate arrivano disabilitate: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` e `pr_digest`. Attiva l'interruttore di una pipeline prima di cercarla qui.
 
 ## Guide correlate
 
-- [Crea un modello di pipeline](/it-IT/manuale/guide/crea-pipeline/)
+- [Crea una pipeline](/it-IT/manuale/guide/crea-pipeline/)
 - [Configura i trigger delle pipeline](/it-IT/manuale/guide/trigger-pipeline/)
 - [Monitora le esecuzioni delle pipeline](/it-IT/manuale/guide/monitora-pipeline/)
 

@@ -2,16 +2,12 @@
 title: Refatorar código de forma estrutural
 description: Faça um agente encontrar e reescrever código por forma em vez de por texto, e revise a alteração antes que ela seja aplicada.
 slug: pt-BR/manual/guias/refatoracao-estrutural
-sourceHash: 8cc7571ce28b592247a814fe3603f4776347d3e4
+sourceHash: cae1e5df3741e4a75eb52a4b8679307fc27cc1af
 ---
 
-Este guia mostra como fazer um agente realizar uma alteração mecânica ampla — um codemod, uma migração de API em massa, um padrão que você quer eliminar — usando busca e reescrita estruturais, com a alteração preparada para revisão antes que qualquer coisa seja escrita.
+Use isto para uma mudança mecânica ampla: um codemod, uma migração em massa de API, um padrão que você quer eliminar. O `ast_grep` casa código por **estrutura**. O `ast_edit` o reescreve. O `resolve` confirma ou descarta.
 
-O `ast_grep` casa código por **forma**. O `ast_edit` o reescreve. O `resolve` confirma ou descarta.
-
-## Antes de começar
-
-As ferramentas estruturais cobrem as linguagens que o grafo de código analisa: Dart, JavaScript, TypeScript, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB e Ada. Elas precisam das gramáticas do tree-sitter instaladas, o que sempre acontece em uma build distribuída — uma gramática ausente derruba o servidor em vez de degradar a busca.
+As ferramentas estruturais cobrem as linguagens que o [grafo de código](/pt-BR/manual/guias/pesquisar-codigo/#antes-de-começar) analisa.
 
 ## Encontre a forma primeiro
 
@@ -25,25 +21,15 @@ ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")
 
 A saída é `file:line` mais o código-fonte correspondente de cada local.
 
-### O que a sintaxe de padrões oferece
-
 | Token      | Corresponde a                               |
-| ---------- | ------------------------------------------- |
+| ---------- | ------------------------------------------ |
 | `$NAME`    | Qualquer nó único, capturado                |
 | `$$$NAME`  | Qualquer sequência de irmãos — argumentos, instruções |
 | `$_`       | Qualquer coisa, capturada sem nome          |
 
-O que importa: **um `$NAME` repetido precisa capturar o mesmo texto**.
+Um `$NAME` repetido precisa capturar o mesmo texto, então o padrão acima **não** encontra `if (a != null) b.dispose()`. Código dentro de strings e comentários nunca é casado.
 
-```
-if ($X != null) $X.dispose()
-```
-
-encontra uma guarda que descarta o que ela testou. **Não** encontra `if (a != null) b.dispose()` — que normalmente é o bug que você procurava. Nenhuma busca textual consegue expressar isso.
-
-:::note[Ele não consegue casar dentro de uma string ou de um comentário]
-O padrão é analisado pela mesma gramática do arquivo, então `dispose(x)` escrito em um comentário de documentação ou em um literal de string não é uma chamada e não é casado. É exatamente por isso que você recorre a isto em vez do `grep`.
-:::
+Se alguns resultados forem uma construção diferente com a mesma forma, restrinja `path` ao diretório que contém a que você quer, em vez de complicar o padrão.
 
 ### Quando o padrão não encontra nada
 
@@ -64,39 +50,22 @@ ast_edit(
 )
 ```
 
-O resultado é uma **proposta**:
-
-```
-(proposed) ast_edit: if ($X != null) $X.dispose() → $X?.dispose()
-12 replacements in 4 files:
-  lib/features/a/x.dart (3)
-  lib/features/b/y.dart (5)
-  …
-Nothing has been written. Call resolve with edit_id "edit_1" and action
-"accept" to apply it, or "discard" to drop it.
-```
-
-Nada está no disco ainda. Leia a lista, confira alguns dos locais que a busca reportou e então:
+O resultado é uma **proposta**: o número de substituições, os arquivos e um
+`edit_id`. Nada está no disco ainda. Leia a lista, confira alguns dos locais que a busca reportou e então:
 
 ```
 resolve(edit_id: "edit_1", action: "accept")
 ```
 
-ou
+ou `action: "discard"` para descartá-lo.
 
-```
-resolve(edit_id: "edit_1", action: "discard")
-```
-
-:::caution[A confirmação é tudo ou nada]
-Cada arquivo é comparado com o conteúdo capturado no momento em que a alteração foi preparada. Se qualquer um deles mudou — o agente o editou à mão, um formatador rodou, uma passagem de diagnósticos o reescreveu — a alteração **inteira** é recusada e descartada. Uma reescrita estrutural aplicada em parte deixa uma árvore que não compila na forma antiga nem na nova.
-
-Execute a ferramenta de novo com os arquivos atuais; não tente de novo com o id obsoleto.
+:::caution[O commit é tudo ou nada]
+Se algum arquivo mudou desde que a edição foi preparada (uma edição manual, um formatador, uma passada de diagnósticos), a mudança **inteira** é recusada e descartada. Execute a ferramenta de novo sobre os arquivos atuais; não tente novamente o id desatualizado.
 :::
 
 ## Verifique seu trabalho com o compilador
 
-O ponto de fazer isso de forma estrutural é que a mudança é ampla. Alterações amplas são exatamente onde uma reescrita de aparência plausível quebra um tipo. Peça diagnósticos depois de confirmar:
+Peça diagnósticos depois de resolver:
 
 ```
 lsp(action: "diagnostics", file: "*")
@@ -104,38 +73,20 @@ lsp(action: "diagnostics", file: "*")
 
 `file: "*"` executa o verificador do próprio projeto (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`) em vez de uma consulta por arquivo — o formato certo de pergunta depois de uma alteração que tocou quarenta arquivos.
 
-## Exemplo prático: migrar uma chamada
-
-Digamos que `log(msg, level)` esteja virando `log(level: level, message: msg)`.
-
-```
-ast_grep(pattern: "log($MSG, $LEVEL)", language: "dart")
-```
-
-Examine os resultados. Se alguns deles forem um `log` de dois argumentos *diferente*, restrinja o padrão limitando `path` ao diretório que contém o que você quer, em vez de tentar expressar a diferença no padrão.
-
-```
-ast_edit(
-  pattern: "log($MSG, $LEVEL)",
-  rewrite: "log(level: $LEVEL, message: $MSG)",
-  path: "lib/features/telemetry",
-  language: "dart",
-)
-```
-
-Depois `resolve`, e então `lsp(action: "diagnostics", file: "*")`.
-
 ## Quando usar outra coisa
 
 | Situação                                   | Ferramenta melhor                    |
-| ------------------------------------------ | ------------------------------------ |
+| ----------------------------------------- | ------------------------------------ |
 | Renomear um símbolo                        | `lsp_rename` — ele segue referências, não formas |
 | Encontrar uma string, um comentário ou um nome de arquivo | `search` (conteúdo) / `search_files` (nomes) |
 | "O que quebra se eu mudar isto?"           | O [grafo de código](/pt-BR/manual/guias/pesquisar-codigo/) |
 | Uma linguagem que as gramáticas não cobrem | `search` mais `edit`                 |
 
-## Relacionados
+## Guias relacionados
+
+- [Pesquisar código com o grafo de código](/pt-BR/manual/guias/pesquisar-codigo/) — o lado dos símbolos e do impacto
+
+## Conceitos relacionados
 
 - [Inteligência de código](/pt-BR/manual/conceitos/inteligencia-de-codigo/) — por que a correspondência estrutural não é uma regex com etapas extras
 - [Ferramentas de agente integradas](/pt-BR/manual/referencia/ferramentas-de-agente/) — a lista completa de argumentos
-- [Pesquisar código com o grafo de código](/pt-BR/manual/guias/pesquisar-codigo/) — o lado dos símbolos e do impacto

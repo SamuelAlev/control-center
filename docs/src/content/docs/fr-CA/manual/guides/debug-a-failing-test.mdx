@@ -2,44 +2,33 @@
 title: Déboguer un test en échec avec un agent
 description: Demandez à un agent de poser un point d’arrêt, de lancer le programme sous un débogueur et de lire une vraie trame de pile plutôt que d’ajouter des instructions d’affichage.
 slug: fr-CA/manuel/guides/deboguer-test-en-echec
-sourceHash: 21948bc5ed504ad4cac22cbe6fb75ff116c45940
+sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
 ---
 
-Ce guide montre comment amener un agent à utiliser un débogueur sur une défaillance que les instructions d’affichage n’expliquent pas.
-
-L’outil `debug` pilote une véritable session Debug Adapter Protocol. Une trame arrêtée répond d’un coup à toutes les questions sur ce moment — chaque variable locale, chaque appelant et une expression évaluée dans la portée propre à la trame — là où une instruction d’affichage ne répond qu’à la question que vous avez pensé à poser avant de lancer.
+L’outil `debug` pilote une véritable session Debug Adapter Protocol. Une trame arrêtée montre chaque variable locale et chaque appelant, et permet à l’agent d’évaluer une expression dans la portée propre à la trame, là où une instruction d’affichage ne répond qu’à la question que vous avez pensé à poser avant de lancer.
 
 ## Avant de commencer
 
-L’outil reste présent dans la surface d’outils pour que l’agent puisse demander pourquoi rien n’est utilisable plutôt que de deviner. Un adaptateur ne peut réellement démarrer que lorsque **les deux** conditions suivantes sont réunies :
-
-- un marqueur de projet dans le checkout, et
-- le binaire de l’adaptateur qui se résout.
-
-Demandez à l’agent de vérifier :
+Un adaptateur ne démarre que si la copie de travail contient le marqueur de projet **et** que le binaire de l’adaptateur se résout. Demandez à l’agent de vérifier :
 
 ```
 debug(op: "adapters")
 ```
 
-Il répond avec ce qu’il a trouvé, ou explique qu’un adaptateur a besoin des deux volets.
+Il répond avec ce qu’il a trouvé, ou indique quelle moitié manque.
 
 | Langage        | Adaptateur                   | Marqueur                                        | Installation                                          |
-| -------------- | ---------------------------- | ----------------------------------------------- | ----------------------------------------------------- |
+| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
 | Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                   | Fourni avec le SDK — rien à faire                     |
 | Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`                                 |
 | Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Fourni avec LLVM                                      |
 | Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-:::note[Python choisit l’interpréteur du projet lorsque l’exécution est dans le bac à sable]
-Dans une exécution dans le bac à sable, `debugpy` est cherché dans `.venv/bin` ou `venv/bin` avant `$PATH`. Un python trouvé dans le `$PATH` appartient à un autre environnement, et s’attacher depuis le mauvais échoue d’une manière qui se lit comme du code défectueux plutôt que comme un mauvais interpréteur. Dans une exécution sans bac à sable, il n’utilise que `$PATH`, de sorte qu’un dépôt ne peut pas choisir l’interpréteur qui s’exécute sur la machine du serveur.
-:::
+Dans une exécution en bac à sable, `debugpy` est cherché dans `.venv/bin` ou `venv/bin` du projet avant `$PATH` ; sans bac à sable, seulement dans `$PATH`.
 
 ## Poser d’abord le point d’arrêt, puis lancer
 
-L’ordre compte, et l’outil l’impose : les points d’arrêt peuvent être posés **avant** qu’une session existe, parce que c’est la séquence qu’exige le protocole.
-
-Demandez à l’agent quelque chose comme :
+Les points d’arrêt peuvent être posés **avant** qu’une session n’existe. Demandez à l’agent quelque chose comme :
 
 > La fonction `compute` dans `bin/main.dart` renvoie une valeur erronée. Pose un point d’arrêt sur la ligne qui affecte `product`, lance-la sous le débogueur et dis-moi ce que valent réellement `a` et `b`.
 
@@ -80,23 +69,13 @@ debug(op: "variables", reference: 12)
   product (int) = 42
 ```
 
-Un objet qui a des enfants signale `[expand: reference N]` — mais seulement lorsqu’il y a réellement quelque chose derrière, de sorte qu’une expansion que l’agent ne peut pas utiliser ne lui est jamais proposée.
-
-Pour tout ce qui n’est pas visible comme variable locale :
+Un objet qui a des enfants affiche `[expand: reference N]`. Pour tout élément non visible comme variable locale :
 
 ```
 debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
 ```
 
-## Avancer pas à pas
-
-| Ce que vous voulez                        | Opération   |
-| ----------------------------------------- | ----------- |
-| Exécuter jusqu’au prochain arrêt          | `continue`  |
-| Ligne suivante, même trame                | `step_over` |
-| Entrer dans l’appel                       | `step_in`   |
-| Sortir vers l’appelant                    | `step_out`  |
-| Arrêter un programme en cours d’exécution | `pause`     |
+Pour poursuivre, l’agent utilise `continue`, `step_over`, `step_in`, `step_out` ou `pause`.
 
 ## S’attacher à un processus déjà en cours d’exécution
 
@@ -106,7 +85,7 @@ Pour un processus bloqué plutôt qu’un processus que vous lancez :
 debug(op: "attach", port: 5858)
 ```
 
-Le port doit être l’un des ports transférés de l’exécution elle-même. Tout autre port est refusé avant que quoi que ce soit ne démarre, de sorte qu’un agent ne peut pas s’attacher à un processus appartenant à quelqu’un d’autre sur la machine du serveur.
+Le port doit être l’un des ports transférés de l’exécution ; tout autre port est refusé.
 
 ## Terminer
 
@@ -114,18 +93,15 @@ Le port doit être l’un des ports transférés de l’exécution elle-même. T
 debug(op: "terminate")
 ```
 
-Terminez toujours la session. Un adaptateur de débogage possède un **processus arrêté** qui retient tout ce que ce processus retient — un port, un verrou, une connexion à une base de données.
+Terminez toujours la session : un processus arrêté conserve ce qu’il détient, comme un port, un verrou ou une connexion à une base de données. Une session se termine d’elle-même après 30 minutes ou à l’arrêt du serveur ; il y en a une par conversation, et un second `launch` est refusé tant que le premier n’est pas terminé.
 
-:::note[Il ne peut pas vous échapper]
-Chaque session a un TTL strict qu’elle ne peut pas prolonger (30 minutes), il y en a exactement une par conversation, et tout est démonté à l’arrêt du serveur. Dans une exécution en bac à sable, la session garde son bac à sable d’un tour à l’autre, pendant cette durée au plus. Un second `launch` est refusé plutôt que de remplacer le premier : un agent qui en lance un deuxième sans terminer le premier a presque certainement perdu la trace du premier.
-:::
+La sortie est bornée : 50 enfants par portée, 400 caractères par valeur et 30 trames de pile.
 
-## Sortie délimitée
+## Concepts connexes
 
-Une expansion de `variables` sur un graphe d’objets profond est illimitée par nature — un seul widget Flutter atteint tout l’arbre d’éléments. Les enfants par portée sont plafonnés à 50, les valeurs à 400 caractères et les trames de pile à 30. Un résultat d’outil qui remplit la fenêtre de contexte est un outil qui met fin à l’exécution qu’il aidait.
+- [Intelligence du code](/fr-CA/manuel/concepts/intelligence-du-code/)
 
-## Voir aussi
+## Guides connexes
 
-- [Intelligence du code](/fr-CA/manuel/concepts/intelligence-du-code/) — pourquoi un débogueur, un compilateur et un moteur de correspondance répondent à des questions différentes
-- [Outils d’agent intégrés](/fr-CA/manuel/reference/outils-agent/) — chaque opération `debug` et chaque argument
-- [Diagnostiquer un agent](/fr-CA/manuel/guides/diagnostiquer-agent/) — quand le problème vient de l’agent, pas du code
+- [Diagnostiquer un agent](/fr-CA/manuel/guides/diagnostiquer-agent/)
+- [Outils d’agent intégrés](/fr-CA/manuel/reference/outils-agent/#debug--piloter-un-débogueur) : chaque opération `debug` et chaque argument

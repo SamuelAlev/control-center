@@ -61,7 +61,7 @@ class _Runs implements PipelineRunRepository {
   void add(String id, {String workspaceId = _ws, String? requester}) =>
       byId[id] = PipelineRun(
         id: id,
-        templateId: 'tpl',
+        pipelineId: 'tpl',
         workspaceId: workspaceId,
         status: PipelineRunStatus.running,
         triggerPayload: {kPipelineRequestedByKey: ?requester},

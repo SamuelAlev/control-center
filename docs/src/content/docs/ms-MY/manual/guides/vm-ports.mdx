@@ -2,7 +2,7 @@
 title: Majukan port dari terminal
 description: Capai pelayan dev yang dimulakan dalam Terminal (VM) atau shell hos — dari mesin anda, dari Penyemak imbas (VM), dari Android, pada rangkaian anda, atau di bawah domain dev dengan HTTPS.
 slug: ms-MY/manual-pengguna/panduan-cara/port-vm
-sourceHash: e16a504a8231bef7838099ba3ab2650e7342a31c
+sourceHash: 280bebe3e1fb7d4d1fcb42a9b5fea1d27bf92fb6
 ---
 
 Pelayan yang anda mulakan dalam terminal sesuatu perbualan hanya diterbitkan
@@ -10,9 +10,6 @@ untuk **ruang itu**. Panel port mengesan pendengar yang dimulakan oleh aplikasi
 ini di sana, memetakannya, dan memberi anda alamat bagi setiap tempat yang anda
 mungkin mahu mencapainya. Dua ruang boleh kedua-duanya mendengar pada `5173`;
 peta mereka tidak pernah bercampur.
-
-Tiada apa-apa di sini membuka mesin itu: setiap laluan dicipta oleh pelayan,
-atas permintaan, dan mati bersama terminal atau stesen.
 
 ## Lihat apa yang sedang mendengar
 
@@ -26,10 +23,6 @@ memilikinya, sebagai `3000 → 3000`: port yang diikat oleh proses di sebelah
 kiri, port yang dijawabnya secara setempat di sebelah kanan (nombor yang sama
 apabila ia bebas pada mesin anda). Setiap baris juga menyatakan sama ada
 `localhost` desktop, Penyemak imbas (VM), dan Android boleh mencapainya.
-
-Penemuan adalah terbatas: Terminal (VM) ditinjau di dalam tetamu itu; shell hos
-ditinjau daripada pepohon proses PTY sesi itu. Ruang lain, dan proses lain pada
-Mac anda, tidak disenaraikan.
 
 Port baharu dalam terminal **ini** dimajukan secara automatik. Matikan
 **Hantar port secara automatik** dalam panel yang sama jika anda hanya mahu
@@ -45,35 +38,11 @@ Jika dua ruang kedua-duanya mendedahkan `5173` tetamu dan mesin anda sudah
 memegang `127.0.0.1:5173`, ruang kedua mengekalkan `5173` tetamu dan mendapat
 port setempat efemeral. Salin URL menggunakan nombor di sebelah kanan.
 
-Pada shell hos, proses itu sudah berada pada mesin anda. Memetakan port
-setempat yang sama tidak memberi sebarang kesan; memilih port setempat yang
-**berbeza** mengikat proksi loopback kepada port yang anda pilih.
-
-`--host` (atau mengikat `0.0.0.0`) **tidak** menjadikan Penyemak imbas (VM)
-terasing mampu mencapai pelayan pada Mac. Tetamu mempunyai loopback sendiri;
-pelayan menanam terowong ke dalam tetamu itu apabila tab Penyemak imbas berada
-dalam **ruang yang sama**.
-
 ## Capainya dari Penyemak imbas (VM)
 
-Buka penyemak imbas terasing dalam **perbualan yang sama**. Taip
-`localhost:<port sebelah kiri>` — nombor yang diikat oleh proses. Pemetaan
-semula (`5173 → 3000`) juga menjawab pada nombor sebelah kanan dalam penyemak
-imbas itu, jadi Salin URL berfungsi di sana juga. `browser_use` ejen boleh
-menavigasi ke mana-mana satu daripadanya. Pelayan dalam Ruang A tidak pernah
-muncul sebagai `localhost:5173` dalam penyemak imbas Ruang B.
+Buka penyemak imbas terasing dalam **perbualan yang sama**. Taip `localhost:<left-hand port>` — nombor yang diikat oleh proses. Pemetaan semula (`5173 → 3000`) juga menjawab pada nombor sebelah kanan dalam penyemak imbas itu, jadi Salin URL berfungsi di sana juga. `browser_use` ejen boleh menavigasi ke mana-mana satu daripadanya.
 
-Gunakan `localhost`, bukan IP LAN dan bukan `--host`. Tetamu mempunyai loopback
-sendiri; terowong itu mendengar di sana pada kedua-dua IPv4 dan IPv6.
-
-Halaman yang membuka banyak sambungan serentak (berpuluh-puluh aset, soket muat
-semula langsung) berkongsi terowong yang sama itu. Penyemak imbas (VM)
-memultiplekskannya ke satu exec berterusan, jadi lonjakan pengambilan bukan
-satu proses baharu bagi setiap sambungan dan tidak tamat masa menjadi halaman
-putih.
-
-Dalam satu ruang, pemajuan Terminal (VM) mengalahkan shell hos pada nombor yang
-sama. Merentas ruang tiada keutamaan — ia peta yang berasingan.
+Gunakan `localhost`, bukan IP LAN dan bukan `--host`. Tetamu mempunyai loopback sendiri, dan mengikat `0.0.0.0` pada hos tidak mencapainya.
 
 ## Capainya dari Android
 
@@ -88,15 +57,7 @@ masih memerlukan perkongsian LAN.
 
 ## Kongsinya pada rangkaian anda
 
-**⋯ → Kongsi pada rangkaian setempat** menerbitkan port itu pada
-`<server-ip>:<port rawak>` — berguna untuk membuka halaman itu pada telefon
-anda, atau apabila pelayan berjalan pada mesin lain.
-
-- Port LAN sentiasa diberikan oleh OS, tidak pernah nombor tetamu, jadi
-  pendedahan ialah alamat yang sengaja dan jelas dan bukan alamat yang boleh
-  diteka.
-- Ia kekal peribadi (loopback sahaja) sehingga anda menukarnya, dan
-  **⋯ → Setempat sahaja** mengeluarkannya semula daripada rangkaian.
+**⋯ → Kongsi pada rangkaian setempat** menerbitkan port pada `<server-ip>:<random port>` — berguna untuk membuka halaman itu pada telefon anda, atau apabila pelayan berjalan pada mesin lain. Port LAN sentiasa diberikan oleh sistem, bukan nombor tetamu. **⋯ → Setempat sahaja** menariknya semula daripada rangkaian.
 
 ## Berikannya nama — dengan HTTPS
 
@@ -112,11 +73,6 @@ selamat (kuki, service worker, panggil balik OAuth).
 - **Nama** domain adalah unik pada pelayan; **nombor** port tidak. Dua ruang
   boleh kedua-duanya menggunakan `5173`, tetapi kedua-duanya tidak boleh
   menuntut `myapp.test`.
-- Sijil itu datang daripada autoriti setempat yang ditempa pada pelayan anda
-  kali pertama ia diperlukan. Kuncinya tersimpan di bawah direktori data
-  pelayan dan tidak pernah masuk ke mana-mana tetamu; penyemak imbas terasing
-  mempercayai kunci itu sahaja, jadi TLS ke internet sebenar masih disahkan
-  seperti biasa.
 - Domain itu diselesaikan **di dalam Penyemak imbas (VM) sahaja**. Penyemak
   imbas anda sendiri pada hos menggunakan `localhost:<port>` sebaliknya.
 - `http://myapp.test` biasa juga berfungsi.
@@ -129,28 +85,16 @@ pelayan anda dimulakan semula — baris itu memaparkan *tidak mendengar* sehingg
 ia kembali — manakala pemajuan automatik hilang apabila portnya hilang. Pada
 shell hos anda juga boleh menetapkan port setempat yang berbeza.
 
-Mengubah pemajuan memerlukan geran tulis pada setiap repositori yang didedahkan oleh ruang itu. Dengan akses baca, anda masih boleh melihat port, dan panel itu memaparkan "Menukar port ini memerlukan akses tulis untuk setiap repositori dalam ruang ini." sebagai ganti **Tambah port**. Lihat [Siapa boleh menonton dan siapa boleh memandu](/ms-MY/manual-pengguna/panduan-cara/gunakan-stesen/#siapa-boleh-menonton-dan-siapa-boleh-memandu).
+Mengubah pemajuan memerlukan geran tulis pada setiap repositori yang didedahkan oleh ruang itu. Dengan akses baca, anda masih boleh melihat port. Lihat [Siapa boleh menonton dan siapa boleh memandu](/ms-MY/manual-pengguna/panduan-cara/gunakan-stesen/#siapa-boleh-menonton-dan-siapa-boleh-memandu).
 
-Terminal yang dibuka oleh seseorang untuk dirinya sendiri hanya memberi portnya kepada mereka: bagi orang lain, senarai port dan perubahan port dijawab seolah-olah sesi itu tidak wujud, sama seperti sesi itu sendiri. Terminal yang dikongsi dalam sesuatu ruang mengikut peraturan ruang di atas.
+Terminal yang dibuka seseorang untuk dirinya sendiri mengekalkan portnya untuk mereka. Port terpelihara, had dan peraturan domain dev terdapat dalam [rujukan stesen](/ms-MY/manual-pengguna/rujukan/stesen/#port-dan-domain-dev).
 
-## Bagaimana ia kekal terbatas
+## Panduan berkaitan
 
-Port dikunci mengikut ruang kerja dan ruang. Peta port hipervisor sendiri
-ditetapkan apabila mesin but, jadi Terminal (VM) menaiki dua saluran sempit
-yang dikawal oleh pelayan: satu lorong masuk yang telah dicipta lebih awal ke
-dalam tetamu yang enggan menyambung ke mana-mana port yang tetamu tidak
-benar-benar mendengar, dan terowong terbalik yang dibiarkan terbuka oleh
-pelayan untuk Penyemak imbas (VM) dan Android. Shell hos tidak pernah mengimbas
-seluruh mesin. Tiada pendengar yang pernah dicipta di dalam tetamu yang tidak
-diletakkan oleh pelayan di sana, dan semuanya diruntuhkan bersama terminal atau
-stesen. Reka bentuk ini diterangkan dalam
-[Stesen dan persekitaran terasing](/ms-MY/manual-pengguna/konsep/stesen/#port-tanpa-lubang);
-port terkhas yang tepat dan peraturan domain ada dalam
-[rujukan stesen](/ms-MY/manual-pengguna/rujukan/stesen/#port-dan-domain-dev).
+- [Berikan ejen mesin untuk diuji](/ms-MY/manual-pengguna/panduan-cara/gunakan-stesen/)
+- [Sediakan persekitaran](/ms-MY/manual-pengguna/panduan-cara/persekitaran/): port sendiri bagi timbunan dan URL `*.localhost`
 
-## Berkaitan
+## Konsep berkaitan
 
-- [Berikan ejen mesin untuk diuji](/ms-MY/manual-pengguna/panduan-cara/gunakan-stesen/) — membuka,
-  menonton dan mengambil alih stesen
-- [Rujukan stesen](/ms-MY/manual-pengguna/rujukan/stesen/) — port terkhas, TLD dev,
-  lalai
+- [Stesen dan kurungan](/ms-MY/manual-pengguna/konsep/stesen/#port-tanpa-lubang)
+- [Rujukan stesen](/ms-MY/manual-pengguna/rujukan/stesen/)

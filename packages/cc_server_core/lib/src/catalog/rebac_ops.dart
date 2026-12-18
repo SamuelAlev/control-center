@@ -167,6 +167,180 @@ Future<void> _requireSharePermission(
   }
 }
 
+/// Grants a relation on an object as [userId]: the `rebac.grant` op, and the
+/// one door an agent tool sharing for its person goes through too. [args]
+/// are the op's (`object_type`, `object_id`, `relation`, and a subject).
+Future<Map<String, dynamic>> rebacGrant({
+  required RebacEngine rebac,
+  required RebacRepository rebacRepository,
+  required DocumentRepository? documentRepository,
+  required DomainEventBus? eventBus,
+  required String workspaceId,
+  required String userId,
+  required Map<String, dynamic> args,
+}) async {
+  final actor = RebacSubject.user(userId);
+  final obj = _parseObject(args);
+  final ns = RebacSchema.standard.namespaceOf(obj.type)!;
+  final relation = (args['relation'] as String? ?? '').trim();
+  if (!ns.assignableRelations.contains(relation)) {
+    throw ValidationException('Invalid relation "$relation" for ${obj.type}.');
+  }
+  _refuseRepoGrant(obj);
+  final subject = _parseRequiredSubject(args);
+  RebacSchema.standard.validateGrantSubject(
+    workspaceId,
+    obj.type,
+    relation,
+    subject,
+  );
+  await _requireSharePermission(
+    rebac,
+    documentRepository,
+    workspaceId,
+    actor,
+    obj,
+    ns,
+  );
+  await _requireMemberSubject(rebac, workspaceId, subject);
+  final now = DateTime.now().toUtc();
+  if (obj.type == 'document') {
+    final existing = await rebacRepository.tuplesForObject(workspaceId, obj);
+    final currentOwners = existing.where((t) => t.relation == 'owner').length;
+    final subjectIsOwner = existing.any(
+      (t) => t.relation == 'owner' && t.subject == subject,
+    );
+    if (subjectIsOwner && relation != 'owner' && currentOwners <= 1) {
+      throw const ValidationException(
+        'Cannot downgrade the last owner of a document.',
+      );
+    }
+    await rebacRepository.replaceForObjectAndSubject(
+      workspaceId,
+      obj,
+      subject,
+      clearRelations: const ['owner', 'editor', 'viewer'],
+      newRelation: relation,
+      grantedBy: actor.canonical,
+      createdAt: now,
+    );
+  } else if (obj.type == 'space_folder') {
+    // One role per subject: a person named viewer and editor at once
+    // would keep editing after their editor row was removed.
+    final owners = (await rebacRepository.tuplesForObject(
+      workspaceId,
+      obj,
+    )).where((t) => t.relation == 'owner').toList();
+    if (relation != 'owner' &&
+        owners.length <= 1 &&
+        owners.any((t) => t.subject == subject)) {
+      throw const ValidationException(
+        'Cannot downgrade the last owner of a folder.',
+      );
+    }
+    await rebacRepository.replaceForObjectAndSubject(
+      workspaceId,
+      obj,
+      subject,
+      clearRelations: const ['owner', 'editor', 'viewer'],
+      newRelation: relation,
+      grantedBy: actor.canonical,
+      createdAt: now,
+    );
+  } else if (obj.type == 'memory_domain' && subject.type == 'agent_role') {
+    await rebacRepository.replaceForObjectAndSubject(
+      workspaceId,
+      obj,
+      subject,
+      clearRelations: const ['writer', 'reader', 'denied'],
+      newRelation: relation,
+      grantedBy: actor.canonical,
+      createdAt: now,
+    );
+  } else {
+    await rebacRepository.writeTuple(
+      RebacTuple(
+        workspaceId: workspaceId,
+        object: obj,
+        relation: relation,
+        subject: subject,
+        grantedBy: actor.canonical,
+        createdAt: now,
+      ),
+    );
+  }
+  eventBus?.publish(
+    RebacTupleChanged(
+      workspaceId: workspaceId,
+      objectType: obj.type,
+      objectId: obj.id,
+      occurredAt: now,
+    ),
+  );
+  return const {'ok': true};
+}
+
+/// Takes a relation away as [userId]: the `rebac.revoke` op, shared the same
+/// way as [rebacGrant].
+Future<Map<String, dynamic>> rebacRevoke({
+  required RebacEngine rebac,
+  required RebacRepository rebacRepository,
+  required DocumentRepository? documentRepository,
+  required DomainEventBus? eventBus,
+  required String workspaceId,
+  required String userId,
+  required Map<String, dynamic> args,
+}) async {
+  final actor = RebacSubject.user(userId);
+  final obj = _parseObject(args);
+  final ns = RebacSchema.standard.namespaceOf(obj.type)!;
+  final relation = (args['relation'] as String? ?? '').trim();
+  if (!ns.assignableRelations.contains(relation)) {
+    throw ValidationException('Invalid relation "$relation" for ${obj.type}.');
+  }
+  _refuseRepoGrant(obj);
+  final subject = _parseRequiredSubject(args);
+  RebacSchema.standard.validateGrantSubject(
+    workspaceId,
+    obj.type,
+    relation,
+    subject,
+  );
+  await _requireSharePermission(
+    rebac,
+    documentRepository,
+    workspaceId,
+    actor,
+    obj,
+    ns,
+  );
+  if ((obj.type == 'document' || obj.type == 'space_folder') &&
+      relation == 'owner') {
+    final existing = await rebacRepository.tuplesForObject(workspaceId, obj);
+    final currentOwners = existing.where((t) => t.relation == 'owner').length;
+    final subjectIsOwner = existing.any(
+      (t) => t.relation == 'owner' && t.subject == subject,
+    );
+    if (subjectIsOwner && currentOwners <= 1) {
+      throw ValidationException(
+        obj.type == 'document'
+            ? 'Cannot revoke the last owner of a document.'
+            : 'Cannot revoke the last owner of a folder.',
+      );
+    }
+  }
+  await rebacRepository.deleteTuple(workspaceId, obj, relation, subject);
+  eventBus?.publish(
+    RebacTupleChanged(
+      workspaceId: workspaceId,
+      objectType: obj.type,
+      objectId: obj.id,
+      occurredAt: DateTime.now().toUtc(),
+    ),
+  );
+  return const {'ok': true};
+}
+
 /// Builds the unified `rebac.*` RPC operations across all namespaces.
 List<RepoOp> buildRebacOps({
   required RebacEngine rebac,
@@ -260,178 +434,29 @@ List<RepoOp> buildRebacOps({
     name: 'rebac.grant',
     kind: RepoOpKind.mutate,
     requiredArgs: const ['object_type', 'object_id', 'relation'],
-    handler: (ctx) async {
-      final workspaceId = ctx.workspaceId!;
-      final actor = RebacSubject.user(ctx.userId);
-      final obj = _parseObject(ctx.args);
-      final ns = RebacSchema.standard.namespaceOf(obj.type)!;
-      final relation = (ctx.args['relation'] as String? ?? '').trim();
-      if (!ns.assignableRelations.contains(relation)) {
-        throw ValidationException(
-          'Invalid relation "$relation" for ${obj.type}.',
-        );
-      }
-      _refuseRepoGrant(obj);
-      final subject = _parseRequiredSubject(ctx.args);
-      RebacSchema.standard.validateGrantSubject(
-        workspaceId,
-        obj.type,
-        relation,
-        subject,
-      );
-      await _requireSharePermission(
-        rebac,
-        documentRepository,
-        workspaceId,
-        actor,
-        obj,
-        ns,
-      );
-      await _requireMemberSubject(rebac, workspaceId, subject);
-      final now = DateTime.now().toUtc();
-      if (obj.type == 'document') {
-        final existing = await rebacRepository.tuplesForObject(
-          workspaceId,
-          obj,
-        );
-        final currentOwners = existing
-            .where((t) => t.relation == 'owner')
-            .length;
-        final subjectIsOwner = existing.any(
-          (t) => t.relation == 'owner' && t.subject == subject,
-        );
-        if (subjectIsOwner && relation != 'owner' && currentOwners <= 1) {
-          throw const ValidationException(
-            'Cannot downgrade the last owner of a document.',
-          );
-        }
-        await rebacRepository.replaceForObjectAndSubject(
-          workspaceId,
-          obj,
-          subject,
-          clearRelations: const ['owner', 'editor', 'viewer'],
-          newRelation: relation,
-          grantedBy: actor.canonical,
-          createdAt: now,
-        );
-      } else if (obj.type == 'space_folder') {
-        // One role per subject: a person named viewer and editor at once
-        // would keep editing after their editor row was removed.
-        final owners = (await rebacRepository.tuplesForObject(
-          workspaceId,
-          obj,
-        )).where((t) => t.relation == 'owner').toList();
-        if (relation != 'owner' &&
-            owners.length <= 1 &&
-            owners.any((t) => t.subject == subject)) {
-          throw const ValidationException(
-            'Cannot downgrade the last owner of a folder.',
-          );
-        }
-        await rebacRepository.replaceForObjectAndSubject(
-          workspaceId,
-          obj,
-          subject,
-          clearRelations: const ['owner', 'editor', 'viewer'],
-          newRelation: relation,
-          grantedBy: actor.canonical,
-          createdAt: now,
-        );
-      } else if (obj.type == 'memory_domain' && subject.type == 'agent_role') {
-        await rebacRepository.replaceForObjectAndSubject(
-          workspaceId,
-          obj,
-          subject,
-          clearRelations: const ['writer', 'reader', 'denied'],
-          newRelation: relation,
-          grantedBy: actor.canonical,
-          createdAt: now,
-        );
-      } else {
-        await rebacRepository.writeTuple(
-          RebacTuple(
-            workspaceId: workspaceId,
-            object: obj,
-            relation: relation,
-            subject: subject,
-            grantedBy: actor.canonical,
-            createdAt: now,
-          ),
-        );
-      }
-      eventBus?.publish(
-        RebacTupleChanged(
-          workspaceId: workspaceId,
-          objectType: obj.type,
-          objectId: obj.id,
-          occurredAt: now,
-        ),
-      );
-      return const {'ok': true};
-    },
+    handler: (ctx) => rebacGrant(
+      rebac: rebac,
+      rebacRepository: rebacRepository,
+      documentRepository: documentRepository,
+      eventBus: eventBus,
+      workspaceId: ctx.workspaceId!,
+      userId: ctx.userId,
+      args: ctx.args,
+    ),
   ),
   RepoOp(
     name: 'rebac.revoke',
     kind: RepoOpKind.mutate,
     requiredArgs: const ['object_type', 'object_id', 'relation'],
-    handler: (ctx) async {
-      final workspaceId = ctx.workspaceId!;
-      final actor = RebacSubject.user(ctx.userId);
-      final obj = _parseObject(ctx.args);
-      final ns = RebacSchema.standard.namespaceOf(obj.type)!;
-      final relation = (ctx.args['relation'] as String? ?? '').trim();
-      if (!ns.assignableRelations.contains(relation)) {
-        throw ValidationException(
-          'Invalid relation "$relation" for ${obj.type}.',
-        );
-      }
-      _refuseRepoGrant(obj);
-      final subject = _parseRequiredSubject(ctx.args);
-      RebacSchema.standard.validateGrantSubject(
-        workspaceId,
-        obj.type,
-        relation,
-        subject,
-      );
-      await _requireSharePermission(
-        rebac,
-        documentRepository,
-        workspaceId,
-        actor,
-        obj,
-        ns,
-      );
-      if ((obj.type == 'document' || obj.type == 'space_folder') &&
-          relation == 'owner') {
-        final existing = await rebacRepository.tuplesForObject(
-          workspaceId,
-          obj,
-        );
-        final currentOwners = existing
-            .where((t) => t.relation == 'owner')
-            .length;
-        final subjectIsOwner = existing.any(
-          (t) => t.relation == 'owner' && t.subject == subject,
-        );
-        if (subjectIsOwner && currentOwners <= 1) {
-          throw ValidationException(
-            obj.type == 'document'
-                ? 'Cannot revoke the last owner of a document.'
-                : 'Cannot revoke the last owner of a folder.',
-          );
-        }
-      }
-      await rebacRepository.deleteTuple(workspaceId, obj, relation, subject);
-      eventBus?.publish(
-        RebacTupleChanged(
-          workspaceId: workspaceId,
-          objectType: obj.type,
-          objectId: obj.id,
-          occurredAt: DateTime.now().toUtc(),
-        ),
-      );
-      return const {'ok': true};
-    },
+    handler: (ctx) => rebacRevoke(
+      rebac: rebac,
+      rebacRepository: rebacRepository,
+      documentRepository: documentRepository,
+      eventBus: eventBus,
+      workspaceId: ctx.workspaceId!,
+      userId: ctx.userId,
+      args: ctx.args,
+    ),
   ),
 ];
 

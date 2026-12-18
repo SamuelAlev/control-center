@@ -645,6 +645,284 @@ final class GitHubReviewCommentsResponse {
   };
 }
 
+/// `POST /v1/github/review_reply`: posts one reply inside an existing inline
+/// review-comment thread through the shared App's bot, bounded by the
+/// caller's seal.
+final class GitHubReviewReplyRequest {
+  /// Creates the request.
+  const GitHubReviewReplyRequest({
+    required this.seal,
+    required this.workspaceId,
+    required this.repoId,
+    required this.repoOwner,
+    required this.repoName,
+    required this.prNumber,
+    required this.parentCommentId,
+    required this.body,
+  });
+
+  /// Parses and validates the request; throws [FormatException].
+  factory GitHubReviewReplyRequest.fromJson(Map<String, Object?> json) {
+    final seal = json['seal'];
+    final workspace = json['workspace_id'];
+    final repoId = json['repo_id'];
+    final owner = json['repo_owner'];
+    final name = json['repo_name'];
+    final prNumber = json['pr_number'];
+    final parent = json['parent_comment_id'];
+    final body = json['body'];
+    if (seal is! String ||
+        seal.isEmpty ||
+        workspace is! String ||
+        !isWorkspaceScope(workspace) ||
+        repoId is! int ||
+        repoId <= 0 ||
+        owner is! String ||
+        !isGitHubSegment(owner) ||
+        name is! String ||
+        !isGitHubSegment(name) ||
+        prNumber is! int ||
+        prNumber <= 0 ||
+        parent is! int ||
+        parent <= 0 ||
+        body is! String ||
+        body.trim().isEmpty ||
+        body.length > connectMaxReviewBodyLength) {
+      throw const FormatException('github review reply');
+    }
+    return GitHubReviewReplyRequest(
+      seal: seal,
+      workspaceId: workspace,
+      repoId: repoId,
+      repoOwner: owner,
+      repoName: name,
+      prNumber: prNumber,
+      parentCommentId: parent,
+      body: body,
+    );
+  }
+
+  /// The accountable human's GitHub seal.
+  final String seal;
+
+  /// The workspace the seal belongs to.
+  final String workspaceId;
+
+  /// The numeric repository id (from the linked repo record).
+  final int repoId;
+
+  /// The repository owner login.
+  final String repoOwner;
+
+  /// The repository name.
+  final String repoName;
+
+  /// Pull request number.
+  final int prNumber;
+
+  /// The review comment the reply answers: any comment of the thread.
+  final int parentCommentId;
+
+  /// The reply's markdown, at most [connectMaxReviewBodyLength] characters.
+  final String body;
+
+  /// The wire body.
+  Map<String, Object?> toJson() => {
+    'seal': seal,
+    'workspace_id': workspaceId,
+    'repo_id': repoId,
+    'repo_owner': repoOwner,
+    'repo_name': repoName,
+    'pr_number': prNumber,
+    'parent_comment_id': parentCommentId,
+    'body': body,
+  };
+}
+
+/// The answer to [GitHubReviewReplyRequest].
+final class GitHubReviewReplyResponse {
+  /// Creates the response.
+  const GitHubReviewReplyResponse({
+    required this.posted,
+    this.commentId,
+    this.updatedSeal = '',
+  });
+
+  /// Parses the response; throws [FormatException].
+  factory GitHubReviewReplyResponse.fromJson(Map<String, Object?> json) {
+    final posted = json['posted'];
+    final commentId = json['comment_id'];
+    final updated = json['updated_seal'];
+    if (posted is! bool ||
+        (commentId != null && commentId is! int) ||
+        (updated != null && updated is! String)) {
+      throw const FormatException('github review reply response');
+    }
+    return GitHubReviewReplyResponse(
+      posted: posted,
+      commentId: commentId as int?,
+      updatedSeal: updated as String? ?? '',
+    );
+  }
+
+  /// Whether GitHub took the reply. False when it refused it (the thread or
+  /// the pull request is gone, or the reply is not valid there).
+  final bool posted;
+
+  /// GitHub's id of the reply, when [posted].
+  final int? commentId;
+
+  /// A rotated parent seal the server must persist, when refreshed on the way.
+  final String updatedSeal;
+
+  /// The wire body.
+  Map<String, Object?> toJson() => {
+    'posted': posted,
+    if (commentId != null) 'comment_id': commentId,
+    if (updatedSeal.isNotEmpty) 'updated_seal': updatedSeal,
+  };
+}
+
+/// The one reaction `POST /v1/github/review_reaction` leaves: the bot's 👀,
+/// its claim on a comment it will answer.
+const String connectReviewClaimReaction = 'eyes';
+
+/// `POST /v1/github/review_reaction`: leaves the bot's claim reaction (👀)
+/// on one inline review comment through the shared App's bot, bounded by the
+/// caller's seal.
+final class GitHubReviewReactionRequest {
+  /// Creates the request.
+  const GitHubReviewReactionRequest({
+    required this.seal,
+    required this.workspaceId,
+    required this.repoId,
+    required this.repoOwner,
+    required this.repoName,
+    required this.commentId,
+  });
+
+  /// Parses and validates the request; throws [FormatException].
+  factory GitHubReviewReactionRequest.fromJson(Map<String, Object?> json) {
+    final seal = json['seal'];
+    final workspace = json['workspace_id'];
+    final repoId = json['repo_id'];
+    final owner = json['repo_owner'];
+    final name = json['repo_name'];
+    final commentId = json['comment_id'];
+    if (seal is! String ||
+        seal.isEmpty ||
+        workspace is! String ||
+        !isWorkspaceScope(workspace) ||
+        repoId is! int ||
+        repoId <= 0 ||
+        owner is! String ||
+        !isGitHubSegment(owner) ||
+        name is! String ||
+        !isGitHubSegment(name) ||
+        commentId is! int ||
+        commentId <= 0) {
+      throw const FormatException('github review reaction');
+    }
+    return GitHubReviewReactionRequest(
+      seal: seal,
+      workspaceId: workspace,
+      repoId: repoId,
+      repoOwner: owner,
+      repoName: name,
+      commentId: commentId,
+    );
+  }
+
+  /// The accountable human's GitHub seal.
+  final String seal;
+
+  /// The workspace the seal belongs to.
+  final String workspaceId;
+
+  /// The numeric repository id (from the linked repo record).
+  final int repoId;
+
+  /// The repository owner login.
+  final String repoOwner;
+
+  /// The repository name.
+  final String repoName;
+
+  /// The inline review comment claimed.
+  final int commentId;
+
+  /// The wire body.
+  Map<String, Object?> toJson() => {
+    'seal': seal,
+    'workspace_id': workspaceId,
+    'repo_id': repoId,
+    'repo_owner': repoOwner,
+    'repo_name': repoName,
+    'comment_id': commentId,
+  };
+}
+
+/// What became of a [GitHubReviewReactionRequest].
+enum GitHubReviewReactionStatus {
+  /// The bot's reaction is new (GitHub's 201): the caller holds the claim.
+  created('created'),
+
+  /// The bot had reacted already (GitHub's 200): another server holds it.
+  exists('exists'),
+
+  /// GitHub refused the reaction (the comment is gone, for one).
+  failed('failed');
+
+  const GitHubReviewReactionStatus(this.wire);
+
+  /// The wire spelling.
+  final String wire;
+
+  /// Parses a wire value; null when unknown.
+  static GitHubReviewReactionStatus? fromWire(Object? wire) {
+    for (final status in values) {
+      if (status.wire == wire) {
+        return status;
+      }
+    }
+    return null;
+  }
+}
+
+/// The answer to [GitHubReviewReactionRequest].
+final class GitHubReviewReactionResponse {
+  /// Creates the response.
+  const GitHubReviewReactionResponse({
+    required this.status,
+    this.updatedSeal = '',
+  });
+
+  /// Parses the response; throws [FormatException].
+  factory GitHubReviewReactionResponse.fromJson(Map<String, Object?> json) {
+    final status = GitHubReviewReactionStatus.fromWire(json['status']);
+    final updated = json['updated_seal'];
+    if (status == null || (updated != null && updated is! String)) {
+      throw const FormatException('github review reaction response');
+    }
+    return GitHubReviewReactionResponse(
+      status: status,
+      updatedSeal: updated as String? ?? '',
+    );
+  }
+
+  /// What became of the reaction.
+  final GitHubReviewReactionStatus status;
+
+  /// A rotated parent seal the server must persist, when refreshed on the way.
+  final String updatedSeal;
+
+  /// The wire body.
+  Map<String, Object?> toJson() => {
+    'status': status.wire,
+    if (updatedSeal.isNotEmpty) 'updated_seal': updatedSeal,
+  };
+}
+
 /// What a review submitted through `POST /v1/github/review` says.
 enum GitHubReviewEvent {
   /// A review that only comments. Posting one withdraws the approval or

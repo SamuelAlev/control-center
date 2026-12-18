@@ -2,13 +2,13 @@
 title: Inteligência de código
 description: Porque é que um agente precisa do compilador, de um comparador estrutural e de um depurador — e o que cada um responde que os outros não conseguem.
 slug: pt-PT/manual/conceitos/inteligencia-de-codigo
-sourceHash: 36b332ff84e0bd8f70d0fe6e8cc1faad3ffca2ed
+sourceHash: bd5832dbc5150e064bd3bda41e4001af913f0d2c
 ---
 
 O Control Center dá a um agente quatro formas de compreender código para além de o ler. Respondem a perguntas genuinamente diferentes, e a razão de serem quatro em vez de uma é que nenhum mecanismo isolado responde a todas elas.
 
 | Mecanismo                 | Responde                                          | Custos                                     |
-| ------------------------- | ------------------------------------------------- | ------------------------------------------ |
+| -------------------- | ------------------------------------------------ | -------------------------------------- |
 | **Grafo de código**       | O que existe aqui e do que depende                | Uma passagem de indexação; consulta barata |
 | **Servidor de linguagem** | Isto compila mesmo, e que tipo é este             | Um processo de servidor por projeto        |
 | **Pesquisa estrutural**   | Onde aparece esta FORMA                           | Uma análise sintática por ficheiro         |
@@ -22,17 +22,9 @@ Sem um servidor de linguagem, um agente só descobre isso na altura dos testes �
 
 Portanto, o ganho não está propriamente na ferramenta `lsp`. Está no facto de `write`, `edit` e `apply_patch` serem envolvidas: depois de cada escrita, o ficheiro passa pelo servidor de linguagem e os diagnósticos **introduzidos recentemente** são incorporados no resultado da ferramenta. O agente fica a saber que quebrou a build no momento em que a quebrou, quer tenha pensado em perguntar, quer não.
 
-### Apenas diagnósticos novos
+Só são reportados os diagnósticos novos. Repetir ao agente o que ele já foi informado enche o resultado de ruído que o agente aprende a ignorar, e o único erro novo vai com ele. Um diagnóstico que apenas desceu algumas linhas não é novo.
 
-Repetir o que já foi dito ao agente é pior do que não dizer nada: enche o resultado de ruído que o agente aprende a ignorar, e o único erro novo vai com ele. Um registo por execução acompanha o que já foi reportado, indexado por gravidade, código e mensagem — **não** pela posição, de modo que um diagnóstico que se limitou a descer quatro linhas não volta a ser reportado como novo.
-
-### A pedido, e honesto quando está ausente
-
-Nenhum servidor arranca no arranque. Um deles arranca no primeiro pedido que precisa dele, que é quase sempre a primeira edição num ficheiro que ele cobre, e os que ficam ociosos são limpos. Uma máquina que nunca toca em Dart nunca inicia um analisador.
-
-A deteção é uma **interseção**: é preciso existir um marcador de raiz no checkout *e* o binário tem de resolver. Um marcador sozinho diz "este projeto é Python" e nada sobre se o servidor está instalado; um binário que resolve, sozinho, diz que a máquina tem uma cadeia de ferramentas e nada sobre este checkout. Só os dois em conjunto significam que uma consulta pode ter êxito, e uma ferramenta que é oferecida e falha sempre é pior do que uma que está ausente.
-
-O que um repositório pode influenciar é mantido pequeno de propósito. Os servidores vêm de uma tabela incorporada, nunca de um ficheiro no checkout, e um binário dentro do projeto (`node_modules/.bin`) só é usado quando a execução está em sandbox. Um servidor de linguagem é um programa que corre na máquina do servidor, por isso um repositório não pode indicar qual.
+Um servidor de linguagem arranca no primeiro pedido que o requer, normalmente a primeira edição de um ficheiro que lhe pertence, e só quando o checkout tem o ficheiro-marcador do projeto e o binário do servidor está instalado no anfitrião. Os servidores inativos são parados. Os servidores vêm de uma lista incorporada, nunca de um ficheiro do checkout, e um binário dentro do projeto (`node_modules/.bin`) só é usado quando a execução está em sandbox: um repositório não pode indicar um programa que corre na máquina do servidor.
 
 ## Porque usar a pesquisa estrutural, se o grep existe
 
@@ -48,15 +40,7 @@ if ($X != null) $X.dispose()
 
 corresponde a uma guarda que descarta aquilo que testou e não corresponde a uma que descarta outra coisa. É uma classe de erros que não consegue exprimir textualmente de forma alguma.
 
-### Corre sobre o tree-sitter já ligado
-
-Não há um segundo motor. O `cc_natives` já carrega o tree-sitter e as suas gramáticas para o grafo de código, com uma cache de consultas compiladas e uma tabela de linguagens. O comparador é Dart puro sobre árvores que já estavam a ser analisadas de qualquer maneira. Um segundo motor estrutural significaria um segundo analisador sintático, um segundo conjunto de gramáticas para compilar e distribuir em todas as plataformas, e duas respostas a "o que é uma expressão de chamada".
-
-### Um fragmento precisa de um sítio onde viver
-
-Uma gramática só define o que é um *ficheiro* inteiro. Analisado isoladamente no nível superior do Dart, `dispose(x)` é uma **assinatura de função** perfeitamente válida — uma declaração chamada `dispose` que recebe um parâmetro `x` — sem nenhum erro que o denuncie. Um comparador construído sobre essa análise procura declarações, não encontra chamadas e reporta "sem correspondências" para um padrão que nunca estava a ser lido tal como parece.
-
-Assim, um padrão é experimentado numa escada de andaimes — instrução, expressão, membro de classe, nível superior — e vence o primeiro que o aceitar. Um fragmento que nenhum contexto aceita é reportado como não analisável, em vez de ser procurado e silenciosamente não encontrado.
+Um fragmento como `dispose(x)` pode ser lido de várias maneiras, por isso um padrão é experimentado como instrução, como expressão, como membro de classe e como declaração de nível superior, e ganha a primeira leitura que analisar. Um fragmento que não analisa de nenhuma maneira é reportado como não analisável, em vez de ser procurado e silenciosamente não encontrado.
 
 ## Porque é que uma reescrita passa por preparação em vez de escrever diretamente
 
@@ -72,15 +56,7 @@ O ciclo da instrução de impressão é: acrescentar uma impressão, executar tu
 
 Um frame parado responde a todas as perguntas sobre aquele momento de uma só vez — cada variável local, cada chamador e uma expressão avaliada no próprio âmbito do frame. Para um processo encravado ou uma falha que se reproduz uma vez em cada dez execuções, é a diferença entre uma tarde e um minuto.
 
-### Limitado como um recinto, e pelo mesmo motivo
-
-Um adaptador de depuração é dono de um **processo parado** que detém tudo o que esse processo detém — uma porta, um bloqueio, uma ligação a uma base de dados. Uma sessão que ninguém está a conduzir é uma fuga que sobrevive ao turno que a iniciou. Por isso existe um TTL rígido, exatamente uma sessão por conversa, e um segundo `launch` é recusado em vez de substituir silenciosamente o primeiro: um agente que inicia um segundo sem terminar o primeiro quase de certeza perdeu o rasto do primeiro.
-
-### Um transporte, dois protocolos
-
-O Debug Adapter Protocol partilha o enquadramento `Content-Length` do Language Server Protocol e nada acima disso — chaves de correlação diferentes, uma forma de falha diferente e um terceiro tipo de mensagem (eventos) sem equivalente no LSP. O enquadramento vive num só lugar; os protocolos assentam nele separadamente.
-
-Escrever o enquadramento duas vezes significaria duas respostas a "uma mensagem ocupa dois blocos", "um bloco contém três mensagens" e "o servidor escreveu um banner para stdout antes do primeiro frame", e só uma delas receberia a correção.
+Uma sessão de depuração mantém um processo parado e tudo o que ele detém: uma porta, um bloqueio, uma ligação à base de dados. Uma sessão que ninguém conduz sobreviveria ao turno que a iniciou, por isso cada uma termina no máximo ao fim de 30 minutos.
 
 ## Relacionados
 

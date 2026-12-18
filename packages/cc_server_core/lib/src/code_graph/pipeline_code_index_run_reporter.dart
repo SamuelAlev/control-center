@@ -2,13 +2,16 @@ import 'dart:convert';
 
 import 'package:cc_domain/features/code_graph/domain/ports/code_index_run_reporter.dart';
 import 'package:cc_domain/features/code_graph/domain/services/code_indexer.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
+import 'package:cc_domain/features/pipelines/domain/services/downstream_planner.dart';
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_engine.dart'
+    show kRouteStateKeyPrefix;
 import 'package:uuid/uuid.dart';
 
 /// Projects watcher index work as `index_code` pipeline run rows (not via `PipelineEngine.start`).
@@ -22,7 +25,7 @@ class PipelineCodeIndexRunReporter implements CodeIndexRunReporter {
   /// reporting failures, which are never surfaced to the indexer.
   PipelineCodeIndexRunReporter(
     this._runs,
-    this._templates, {
+    this._pipelines, {
     this._onError,
     String Function()? idFactory,
     DateTime Function()? now,
@@ -51,7 +54,7 @@ class PipelineCodeIndexRunReporter implements CodeIndexRunReporter {
   static const Duration defaultPublishAfter = Duration(seconds: 4);
 
   final PipelineRunRepository _runs;
-  final PipelineTemplateRepository _templates;
+  final PipelineRepository _pipelines;
   final void Function(String message)? _onError;
   final String Function() _idFactory;
   final DateTime Function() _now;
@@ -67,7 +70,7 @@ class PipelineCodeIndexRunReporter implements CodeIndexRunReporter {
     CodeIndexCause cause = const CodeIndexCause.initial(),
   }) => _PipelineCodeIndexRun(
     runs: _runs,
-    templates: _templates,
+    pipelines: _pipelines,
     onError: _onError,
     idFactory: _idFactory,
     now: _now,
@@ -84,7 +87,7 @@ class PipelineCodeIndexRunReporter implements CodeIndexRunReporter {
   ///
   /// Must run BEFORE `PipelineEngine.resumeAll()`. A row this reporter wrote is
   /// a projection of the watcher's work: nothing about it is resumable and the
-  /// engine trying would execute the template's own body against the linked
+  /// engine trying would execute the pipeline's own body against the linked
   /// checkout — indexing the wrong partition, at boot, in the window the "index
   /// only after the ready banner" rule exists to protect. Marked `cancelled`
   /// rather than `failed` because nothing failed; the run was interrupted and
@@ -97,7 +100,7 @@ class PipelineCodeIndexRunReporter implements CodeIndexRunReporter {
       final stale = await _runs.nonTerminalRuns();
       for (final run in stale) {
         if (!run.isProjection ||
-            run.triggerEventType != IndexCodeTemplate.watchTriggerEventType) {
+            run.triggerEventType != IndexCodePipeline.watchTriggerEventType) {
           continue;
         }
         final now = _now();
@@ -132,7 +135,7 @@ class PipelineCodeIndexRunReporter implements CodeIndexRunReporter {
 class _PipelineCodeIndexRun implements CodeIndexRun {
   _PipelineCodeIndexRun({
     required this._runs,
-    required this._templates,
+    required this._pipelines,
     required this._onError,
     required this._idFactory,
     required DateTime Function() now,
@@ -147,7 +150,7 @@ class _PipelineCodeIndexRun implements CodeIndexRun {
        _startedAt = now();
 
   final PipelineRunRepository _runs;
-  final PipelineTemplateRepository _templates;
+  final PipelineRepository _pipelines;
   final void Function(String message)? _onError;
   final String Function() _idFactory;
   final DateTime Function() _now;
@@ -197,7 +200,7 @@ class _PipelineCodeIndexRun implements CodeIndexRun {
         workspaceId,
         stepRunId,
         outputJson: jsonEncode({
-          'stepId': IndexCodeTemplate.indexStepId,
+          'stepId': IndexCodePipeline.indexStepId,
           ...progress.toJson(),
         }),
       );
@@ -226,7 +229,11 @@ class _PipelineCodeIndexRun implements CodeIndexRun {
         outputJson: jsonEncode(summary),
         finishedAt: _now(),
       );
-      await _closeRun(PipelineRunStatus.completed, state: summary);
+      final gate = await _skipAnalysis(runId);
+      await _closeRun(
+        PipelineRunStatus.completed,
+        state: {...summary, ...gate},
+      );
     } on Object catch (e) {
       _onError?.call('code-index run completion report failed: $e');
     }
@@ -261,10 +268,84 @@ class _PipelineCodeIndexRun implements CodeIndexRun {
     }
   }
 
+  /// Settles the nodes after `index` the way an engine run that does not ask
+  /// for the analysis settles them: the gate completed on its "false" branch
+  /// and everything behind it skipped.
+  ///
+  /// A background reindex never analyzes, and the run detail draws the whole
+  /// pinned graph. Without these rows the analysis nodes of a finished run read
+  /// as work that has not started yet. Which nodes are skipped is the planner's
+  /// answer for the pinned graph, never a list of ids kept here.
+  ///
+  /// Returns the state the gate leaves behind, empty when the pinned graph has
+  /// no gate (the agentless form of the pipeline).
+  Future<Map<String, dynamic>> _skipAnalysis(String runId) async {
+    final run = await _runs.getRun(runId);
+    final definition = run?.pipelineSnapshot;
+    const gateId = IndexCodePipeline.analyzeGateStepId;
+    // A run someone stopped stays as it was stopped: no branch was taken.
+    if (run == null ||
+        run.isTerminal ||
+        definition == null ||
+        definition.step(gateId) == null) {
+      return const {};
+    }
+    const route = IndexCodePipeline.analyzeGateSkipRoute;
+    final now = _now();
+    await _runs.insertStepRun(
+      PipelineStepRun(
+        id: _idFactory(),
+        pipelineRunId: runId,
+        stepId: gateId,
+        status: PipelineStepStatus.completed,
+        outputJson: jsonEncode({'${gateId}_route': route}),
+        startedAt: now,
+        finishedAt: now,
+      ),
+    );
+    final settled = {
+      IndexCodePipeline.triggerStepId,
+      IndexCodePipeline.indexStepId,
+      gateId,
+    };
+    const chosenRoutes = {gateId: route};
+    final plan = planDownstream(
+      definition: definition,
+      completed: settled,
+      skipped: const {},
+      existing: settled,
+      chosenRoutes: chosenRoutes,
+    );
+    final skipped = <String>{};
+    for (final stepId in plan.toSkip) {
+      final reason = downstreamBypassReason(
+        definition: definition,
+        stepId: stepId,
+        skipped: skipped,
+        chosenRoutes: chosenRoutes,
+      );
+      skipped.add(stepId);
+      await _runs.insertStepRun(
+        PipelineStepRun(
+          id: _idFactory(),
+          pipelineRunId: runId,
+          stepId: stepId,
+          status: PipelineStepStatus.skipped,
+          outputJson: reason == null
+              ? null
+              : jsonEncode({kStepSkippedReasonKey: reason}),
+          startedAt: now,
+          finishedAt: now,
+        ),
+      );
+    }
+    return {'${gateId}_route': route, '$kRouteStateKeyPrefix$gateId': route};
+  }
+
   /// Writes the run + its two step rows on first use.
   ///
   /// The `trigger` node gets a completed row it never executed, because the run
-  /// detail renders the template's graph and maps step rows onto it: without it
+  /// detail renders the pipeline's graph and maps step rows onto it: without it
   /// the entry node of every background run reads as never-fired.
   Future<void> _ensureRun(PipelineRunStatus status) async {
     if (_runId != null) {
@@ -273,24 +354,29 @@ class _PipelineCodeIndexRun implements CodeIndexRun {
     final runId = _idFactory();
     // Pinned like an engine run's: the run detail draws this graph and maps
     // the step rows onto it, and shows no steps at all for a run without one.
-    final definition = await _templates.getById(workspaceId, IndexCodeTemplate.id);
+    final definition = await _pipelines.getById(
+      workspaceId,
+      IndexCodePipeline.id,
+    );
     await _runs.insertRun(
       PipelineRun(
         id: runId,
-        templateId: IndexCodeTemplate.id,
+        pipelineId: IndexCodePipeline.id,
         workspaceId: workspaceId,
-        templateVersion: definition?.version ?? 1,
-        templateSnapshot: definition,
+        pipelineVersion: definition?.version ?? 1,
+        pipelineSnapshot: definition,
         status: status,
         // The watcher owns this run, not the engine: it holds no slot of the
-        // template's `maxParallelRuns`.
+        // pipeline's `maxParallelRuns`.
         isProjection: true,
-        triggerEventType: IndexCodeTemplate.watchTriggerEventType,
+        triggerEventType: IndexCodePipeline.watchTriggerEventType,
         triggerPayload: {
           'workspace_id': workspaceId,
           'repo_id': repoId,
           'repo_local_path': repoPath,
           if (checkoutId != null) 'checkout_id': checkoutId,
+          // A reindex of code that was already studied: index and stop.
+          IndexCodePipeline.analyzeInputKey: false,
           // What the run is attributed to. Everything above identifies WHICH
           // checkout; this is the only part that answers why it ran, and
           // without it every row in a run of these is indistinguishable.
@@ -305,7 +391,7 @@ class _PipelineCodeIndexRun implements CodeIndexRun {
       PipelineStepRun(
         id: _idFactory(),
         pipelineRunId: runId,
-        stepId: IndexCodeTemplate.triggerStepId,
+        stepId: IndexCodePipeline.triggerStepId,
         status: PipelineStepStatus.completed,
         startedAt: _startedAt,
         finishedAt: _startedAt,
@@ -316,7 +402,7 @@ class _PipelineCodeIndexRun implements CodeIndexRun {
       PipelineStepRun(
         id: stepRunId,
         pipelineRunId: runId,
-        stepId: IndexCodeTemplate.indexStepId,
+        stepId: IndexCodePipeline.indexStepId,
         status: PipelineStepStatus.running,
         startedAt: _startedAt,
       ),

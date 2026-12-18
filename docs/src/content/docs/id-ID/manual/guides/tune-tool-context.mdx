@@ -1,77 +1,50 @@
 ---
 title: Sesuaikan konteks alat agen
-description: Periksa apa yang sebenarnya dikirim sebuah run, ubah alat mana yang dimuat lebih dahulu, dan tentukan apakah pilihan alat yang buruk merupakan kegagalan pengambilan kembali atau masalah prompt.
+description: Periksa apa yang sebenarnya dikirim sebuah run, tentukan apakah pilihan alat yang buruk berasal dari kegagalan pengambilan atau masalah prompt, dan pastikan prompt cache bekerja.
 slug: id-ID/panduan-pengguna/panduan-praktis/sesuaikan-konteks-alat
-sourceHash: 22a4306a97aa8da0332f8e3e20e06ed86119f1d5
+sourceHash: 35071cb461088cb22fa2d65b517cdfa1dd68c5b8
 ---
 
-Panduan ini membahas pekerjaan praktis seputar permukaan alat dua tingkat: melihat apa yang dikirim sebuah run, mengubahnya, dan mendiagnosis agen yang meraih alat yang salah. Untuk alasan di balik cara kerjanya, baca [Konteks alat dan cache prompt](/id-ID/panduan-pengguna/konsep/konteks-alat).
+Untuk alasan mengapa agen hanya melihat sebagian alat di awal, baca [Konteks alat dan prompt caching](/id-ID/panduan-pengguna/konsep/konteks-alat/).
 
 ## Lihat apa yang sebenarnya dikirim sebuah run
 
-Buka percakapan dan ketuk indikator penggunaan konteks di tajuk percakapan. Indikator itu membangun kembali permukaan persis yang akan dikirim pengiriman berikutnya, tanpa menjalankan apa pun. **Lihat selengkapnya** (atau perintah `/context`) membuka penjelajah konteks lengkap, tempat Anda dapat memeriksa setiap alat.
+1. Buka percakapan lalu pilih indikator penggunaan konteks di header percakapan. Indikator itu membangun ulang permukaan yang akan dikirim run berikutnya, tanpa menjalankan apa pun.
+2. Pilih **Lihat selengkapnya** (atau ketik `/context`) untuk membuka penjelajah konteks.
+3. Baca segmen alat:
+   - **Definisi alat** dan **MCP & alat dinamis**: himpunan langsung, beserta biaya token sebenarnya dari setiap alat.
+   - **Alat yang dimuat sesuai permintaan**: indeks yang ditunda. Setiap entri hanya dikenai biaya namanya; buka salah satunya untuk melihat skema yang *akan* dikenakan biaya jika run memuatnya.
 
-Ada dua segmen yang penting di sini:
-
-- **Definisi alat** dan **MCP & alat dinamis** — himpunan langsung, beserta biaya token sebenarnya dari tiap alat.
-- **Alat yang dimuat sesuai permintaan** — indeks yang ditunda. Setiap entri hanya dikenai biaya namanya, karena hanya nama itulah yang dibawa permintaan; membuka salah satunya tetap menampilkan deskripsi dan skema lengkapnya, sehingga Anda dapat melihat berapa biaya yang *akan* ditimbulkannya jika run menariknya masuk.
-
-Dalam run dengan `repl`, alat yang dijangkau skrip disebutkan dalam system prompt dan tidak muncul di kedua segmen.
-
-Jika segmen yang ditunda kosong, penundaan dimatikan untuk server ini. Periksa `--tool-deferral` pada [CLI `cc_server`](/id-ID/panduan-pengguna/referensi/cli-cc-server).
-
-## Ubah alat mana yang dimuat lebih dahulu
-
-Himpunan langsung adalah kebijakan, bukan konfigurasi — himpunan itu berada di `ModeToolPolicy` (`packages/cc_domain/lib/features/mcp/domain/value_objects/mode_tool_policy.dart`) dan berlaku untuk setiap run:
-
-- `directTools` — dua belas alat yang dipanggil langsung oleh setiap run: `read`, `write`, `edit`, `search`, `find`, `bash` dan `read_output`; `ask_user` dan `task`; `todo_write`, `search_memory` dan `send_message`.
-- `residentDiscovery` — `search_tools` dan `list_my_tools`. Jangan hapus keduanya; itulah cara agen menjangkau semua alat lainnya. Run dengan `repl` mendapat `search_tools` ketika ada alat yang dimuat saat pertama kali dipakai, dan tidak mendapat `list_my_tools`.
-- `directNamesFor(mode)` — alat yang ditambahkan sebuah [mode](/id-ID/panduan-pengguna/konsep/mode/) untuk loop-nya sendiri: kata kerja tinjauan dalam mode tinjauan, `submit_plan` dalam mode rencana, dan `propose_orchestration` dalam mode orkestrasi.
-
-Dua aturan saat mengeditnya:
-
-**Tambahkan alat hanya jika sebagian besar run memakainya.** Setiap nama membebani skemanya pada setiap permintaan dari setiap run, selamanya. Alat yang penting saat dipakai tetapi jarang secara keseluruhan termasuk di luar himpunan langsung — agen tetap dapat menjangkaunya, dari skrip atau dengan memuatnya saat pertama kali dipakai.
-
-**Gunakan nama asli alat itu.** Nama langsung yang tidak cocok dengan alat mana pun tidak berpengaruh sama sekali: tanpa galat, tanpa peringatan, alat itu sekadar tetap berada di luar himpunan langsung. `test/tooling/resident_tool_names_test.dart` menangkap hal ini, memastikan himpunan langsung setiap mode berisi paling banyak 20 alat, dan memastikan setiap mode mengirim paling banyak 40 alat di awal, dan itulah inti persoalannya — di luar rentang itu, pemilihan alat terdegradasi secara terukur.
-
-Kata kerja yang diwajibkan dan disematkan milik sebuah mode ditambahkan secara otomatis, jadi Anda tidak perlu mencantumkan kata kerja luaran milik mode itu sendiri.
+Dalam run dengan `repl`, alat yang dijangkau script disebutkan di prompt sistem dan tidak muncul di kedua segmen. Jika **Alat yang dimuat sesuai permintaan** kosong, penundaan dimatikan di server ini: periksa `--tool-deferral` pada [CLI `cc_server`](/id-ID/panduan-pengguna/referensi/cli-cc-server/).
 
 ## Diagnosis pilihan alat yang buruk
 
-Ketika agen memakai alat yang salah atau mengaku tidak dapat melakukan sesuatu, tentukan mana dari tiga hal berikut yang terjadi.
+Ketika agen memakai alat yang salah atau mengaku tidak dapat melakukan sesuatu:
 
-### 1. Apakah agen mencarinya?
-
-Setiap run mencatat alat tertunda yang dimuatnya dan apa yang memicunya — panggilan langsung berdasarkan nama, atau kueri `search_tools`. Buka aliran peristiwa run tersebut (**Pengaturan → Ruang kerja → Agen** → agen → **Log** → **Lihat**) dan cari `[harness] loaded N deferred tool(s)`.
-
-- **Tidak ada yang tercatat, dan agen menyatakan kemampuannya tidak ada** — agen tidak pernah mencarinya. Itu masalah prompt, bukan masalah pengambilan kembali: indeks yang ditunda ada di prompt sistemnya dengan instruksi untuk tidak menyatakan sebuah kemampuan tidak ada sampai sebuah pencarian kembali dengan hasil kosong.
-- **Sebuah pencarian tercatat, tetapi tidak ada yang dimuat** — kegagalan pengambilan kembali yang sesungguhnya. Lanjut ke langkah 2.
-- **Alat dimuat, tetapi yang salah yang dipakai** — alat yang ditemukannya terlalu mirip. Lanjut ke langkah 3.
-
-### 2. Perbaiki kegagalan pengambilan kembali
-
-`search_tools` mencocokkan nama, deskripsi, dan nama argumen. Kegagalan hampir selalu berarti deskripsinya tidak memuat kata-kata yang dipakai agen.
-
-Tambahkan kata-kata itu. Deskripsi adalah indeks pengambilan kembali, jadi **panjangkan, jangan pangkas** — tulis kosakata yang benar-benar akan diketik operator ("assign", "hand off", "give to"), bukan hanya kata benda internalnya. Memangkas deskripsi untuk menghemat token merugikan Anda baik pada keberhasilan pencarian maupun akurasi pemilihan, dan hampir tidak menghemat apa pun dibandingkan skema.
-
-Jika alat yang tepat ada tetapi peringkatnya rendah, di situlah gunanya argumen `limit`; deskripsi alat itu sendiri memberi tahu agen agar memperluas pencarian yang tampak dekat tetapi meleset.
-
-### 3. Perbaiki alat yang tampak serupa
-
-Jika dua alat memiliki deskripsi yang akan terbaca sama bagi orang yang belum tahu perbedaannya, model sedang menebak. Gabungkan keduanya menjadi satu alat dengan argumen pembeda.
-
-`ticket_relation` dan `ticket_pr_link` mengikuti pola ini: masing-masing menangani penautan dan pelepasan tautan melalui argumen pembeda. Pilihan yang dibuat *di dalam* satu panggilan, dengan konteks permintaan yang lengkap, lebih andal daripada pilihan yang dibuat di antara dua deskripsi yang tampak serupa.
-
-Biarkan alat tetap terpisah ketika masing-masing memerlukan gerbang persetujuan, audit, atau perenderan yang berbeda — itu alasan penggabungan akan merugikan Anda sesuatu yang nyata.
+1. Buka log run: **Pengaturan → Ruang kerja → Agen**, pilih agen, lalu **Log** dan **Lihat** pada run.
+2. Cari `[harness] loaded N deferred tool(s)`, lalu baca apa yang terjadi:
+   - **Tidak ada yang tercatat, dan agen menyatakan kemampuannya tidak ada**: agen tidak pernah mencarinya. Itu masalah prompt, bukan pengambilan: suruh agen mencari alat tersebut.
+   - **Sebuah pencarian tercatat, tetapi tidak ada yang dimuat**: kegagalan pengambilan yang sesungguhnya. Lanjut ke langkah 3.
+   - **Alat dimuat, tetapi yang salah yang dipakai**: alat yang ditemukannya terlalu mirip. Lanjut ke langkah 4.
+3. Perbaiki kegagalan pengambilan. `search_tools` mencocokkan nama, deskripsi, dan nama argumen, sehingga kegagalan hampir selalu berarti deskripsi tidak memuat kata yang digunakan agen. Untuk alat dari server MCP yang Anda hubungkan, tambahkan kata-kata itu ke deskripsinya ("tetapkan", "serahkan ke", "berikan kepada"). Perpanjang deskripsi daripada memangkasnya: deskripsi itulah indeks pencariannya.
+4. Perbaiki alat yang mirip. Jika dua alat server Anda memiliki deskripsi yang terbaca sama bagi orang yang belum tahu perbedaannya, gabungkan menjadi satu alat dengan argumen yang membedakannya. Pertahankan terpisah jika keduanya memerlukan persetujuan yang berbeda.
 
 ## Pastikan cache prompt berfungsi
 
-Tingkat keberhasilan cache muncul di **Observabilitas → Wawasan** sebagai **Tingkat cache**. Percakapan panjang yang sehat berada di angka tinggi; jika angkanya terus rendah, ada sesuatu yang menulis ulang awalannya pada setiap giliran.
+1. Buka **Observabilitas → Wawasan** dan baca **Tingkat cache**. Percakapan yang berjalan lama seharusnya tetap berada di angka tinggi.
+2. Jika terus-menerus rendah, ada sesuatu yang menulis ulang awal prompt setiap giliran. Penyebab umum:
+   - **Perubahan model atau upaya penalaran di tengah percakapan.** Keduanya mengubah awalan. Menjalankan subagen pada upaya penalaran yang lebih rendah untuk menghemat uang bisa lebih mahal, karena kehilangan berbagi cache, daripada penghematan yang didapat.
+   - **Pemadatan yang sering.** Pemadatan menulis ulang riwayat, jadi memadatkan sebaiknya jarang dan mendalam, bukan sering dan dangkal.
+   - **Teks yang berubah di awal prompt**, seperti stempel waktu di instruksi atau aturan agen.
 
-Penyebab umum, diurutkan berdasarkan kemungkinannya:
+Untuk memeriksa apakah perubahan perilaku berasal dari permukaan alat yang ditunda, mulai ulang server dengan `--tool-deferral=off` lalu bandingkan. Jika perilakunya tetap, penundaan bukan penyebabnya.
 
-- **Apa pun yang non-deterministik di bagian awal prompt.** Stempel waktu, id permintaan, atau himpunan yang diiterasi dalam urutan yang berubah-ubah sudah cukup untuk itu.
-- **Perubahan model atau upaya penalaran di tengah percakapan.** Keduanya mengubah awalan. Subagen sangat mudah salah di sini: menjalankan anak pada upaya penalaran yang lebih rendah untuk menghemat uang bisa lebih mahal akibat kehilangan berbagi cache daripada penghematan yang didapat.
-- **Pemadatan yang sering.** Pemadatan menulis ulang riwayat secara sengaja, jadi biayanya nyata; solusinya adalah memadatkan secara jarang dan mendalam, bukan sering dan dangkal.
+## Konsep terkait
 
-Menonaktifkan penundaan dengan `--tool-deferral=off` adalah uji A/B yang sah untuk mengisolasi apakah perubahan perilaku berasal dari permukaan dua tingkat. Dengan opsi itu dimatikan, run mengirim definisi setiap alat yang diizinkan, kecuali bahwa run dengan `repl` tetap memanggil dari skrip alat-alat yang boleh dipanggil skrip; jadi jika perilakunya tetap ada saat penundaan dimatikan, penundaan bukan penyebabnya.
+- [Konteks alat dan caching prompt](/id-ID/panduan-pengguna/konsep/konteks-alat/)
+- [Mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/)
+
+## Panduan terkait
+
+- [Gunakan server MCP](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/)
+- [Diagnosis agen](/id-ID/panduan-pengguna/panduan-praktis/diagnosis-agen/)

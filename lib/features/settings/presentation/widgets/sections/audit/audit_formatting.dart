@@ -309,9 +309,6 @@ String _targetNoun(AppLocalizations l10n, String domain) => switch (domain) {
   'orchestration' => l10n.activityTargetOrchestration,
   'pipeline' => l10n.activityTargetPipeline,
   'pipeline_run' => l10n.activityTargetPipelineRun,
-  'pipeline_template' ||
-  'template' ||
-  'templates' => l10n.activityTargetTemplate,
   'pipeline_trigger' => l10n.activityTargetPipelineTrigger,
   'plan' => l10n.activityTargetPlan,
   'playbook' => l10n.activityTargetPlaybook,

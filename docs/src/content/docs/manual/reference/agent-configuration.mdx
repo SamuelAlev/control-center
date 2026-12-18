@@ -3,7 +3,7 @@ title: Agent configuration
 description: Every field on the agent entity and the enums it uses.
 ---
 
-This reference lists every field on the agent entity, plus the enums and flags it uses. For a step-by-step walkthrough of creating or editing an agent in the app, see [Create and configure an agent](/manual/guides/create-agent/).
+For a step-by-step walkthrough of creating or editing an agent in the app, see [Create and configure an agent](/manual/guides/create-agent/).
 
 ## Agent entity fields
 
@@ -17,37 +17,36 @@ This reference lists every field on the agent entity, plus the enums and flags i
 | `reportsTo`             | `String?`              | No       | Parent agent ID                                                                                                                                                                                     |
 | `skills`                | `AgentSkills`          | Yes      | Set of skill identifiers                                                                                                                                                                            |
 | `persona`               | `String?`              | No       | Free-text behavioral instructions                                                                                                                                                                   |
-| `systemPrompt`          | `String?`              | No       | Override the default system prompt                                                                                                                                                                  |
-| `adapterId`             | `String?`              | No       | Inference adapter id                                                                                                                                                                                |
+| `systemPrompt`          | `String?`              | No       | Extra instructions, added to the assembled prompt as an "Agent instructions" section. Does not replace the rest of the prompt                                                                       |
+| `adapterId`             | `String?`              | No       | Inference adapter id: `cc-harness` (Control Center, built-in) or `claude-code`. Null runs on `cc-harness`                                                                                          |
 | `modelId`               | `String?`              | No       | Model id within the adapter                                                                                                                                                                         |
-| `strictMode`            | `bool`                 | No       | Default `false`. Written to the row and to the agent's `AGENTS.md`                                                                                                                               |
+| `strictMode`            | `bool`                 | No       | Default `false`. Shown as **Strict identity check**. Written to the row and to the agent's `AGENTS.md`; nothing reads it at run time                                                              |
 | `effort`                | `String?`              | No       | Reasoning level id (e.g. `'low'`, `'xhigh'`), sourced from the selected model's `thinkingLevels`                                                                                                    |
-| `contextSize`           | `int?`                 | No       | Max context window size                                                                                                                                                                             |
+| `contextSize`           | `int?`                 | No       | Max context window size, in tokens. The built-in harness caps its window here; for Claude Code the model id decides the window and this is what the context meter measures against               |
 | `role`                  | `AgentRole?`           | No       | Agent role                                                                                                                                                                                          |
 | `monthlyBudgetMicros`   | `int`                  | No       | Monthly spending cap in micro-dollars (default `0`, unlimited)                                                                                                                                            |
-| `silenceTimeoutMinutes` | `int?`                 | No       | Silence-timeout override in minutes; must be null or in 1–240 (constructor-asserted)                                                                                                                |
+| `silenceTimeoutMinutes` | `int?`                 | No       | Silence-timeout override in minutes; must be null or in 1–240                                                                                                                                       |
 | `maxConcurrentTasks`    | `int`                  | No       | Default `1`. Capacity figure the presence model reports (running and queued counts are compared against it)                                                                                         |
 | `visibility`            | `AgentVisibility`      | No       | Default `workspace`                                                                                                                                                                                 |
-| `lifecycleStatus`       | `AgentLifecycleStatus` | No       | Governance status (default `active`). Written by the budget hard-stop and rendered on the org chart and presence roster. Dispatch still accepts work from a `paused` agent                          |
+| `lifecycleStatus`       | `AgentLifecycleStatus` | No       | Governance status (default `active`). Written by the budget hard-stop and rendered on the org chart and presence roster                                                                             |
 | `budgetPolicyId`        | `String?`              | No       | Shared budget policy id; when null `monthlyBudgetMicros` applies directly                                                                                                                            |
 | `createdAt`             | `DateTime`             | Yes      | Creation timestamp                                                                                                                                                                                  |
 
-`name` and `title` must both be non-empty (constructor-asserted). Default
-`monthlyBudgetMicros` of `0` means unlimited. Write a ceiling with `agents.upsert`.
+`name` and `title` must both be non-empty. The agent form has no field for `monthlyBudgetMicros`, `budgetPolicyId`, `role`, `visibility` or `maxConcurrentTasks`.
 
 ## AgentRole enum
 
-| Role       | Label    | Description                      |
-| ---------- | -------- | -------------------------------- |
-| `ceo`      | CEO      | Coordination and delegation      |
-| `coder`    | Coder    | Code implementation              |
-| `reviewer` | Reviewer | PR review and analysis           |
-| `qa`       | QA       | Testing and quality assurance    |
-| `designer` | Designer | UI/UX implementation             |
-| `security` | Security | Security review and auditing     |
-| `devops`   | DevOps   | Infrastructure and deployment    |
-| `pm`       | PM       | Product management               |
-| `general`  | General  | Flexible, multi-purpose          |
+| Role       | Label    | Description                          |
+| ---------- | -------- | ------------------------------------ |
+| `ceo`      | CEO      | Strategic direction and governance   |
+| `coder`    | Coder    | Writing and reviewing code           |
+| `reviewer` | Reviewer | PR and code review                   |
+| `qa`       | QA       | Testing and quality assurance        |
+| `designer` | Designer | UX/UI design                         |
+| `security` | Security | Vulnerability assessment             |
+| `devops`   | DevOps   | Infrastructure and deployment        |
+| `pm`       | PM       | Requirements and prioritization      |
+| `general`  | General  | General-purpose, no specialty        |
 
 ## AgentVisibility enum
 
@@ -60,25 +59,43 @@ This reference lists every field on the agent entity, plus the enums and flags i
 
 | Value      | Description                                                                           |
 | ---------- | ------------------------------------------------------------------------------------- |
-| `active`   | The default. `isDispatchable` is true only for this value                             |
-| `paused`   | Set by the budget hard-stop. Shown on the presence roster; dispatch still accepts work |
-| `archived` | Retired and hidden from active rosters                                                |
+| `active`   | The default. The only status wakes are delivered for                                  |
+| `paused`   | Set by the budget hard-stop. Messages you send still dispatch; wakes wait, for at most 7 days |
+| `archived` | Retired and hidden from active rosters. Its wakes are skipped                          |
 
 ## Permissions
 
-An agent carries no permission flags. Pushing, opening and publishing pull requests, writing to a tracker and network egress are action classes (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`) that the [guardrails](/manual/concepts/guardrails/) resolve at the workspace, agent or space scope. A run's GitHub token is always read-scoped; pushes go through the agent run gateway, which asks the `gitPush` rule before forwarding them.
+An agent carries no permission flags. Pushing, opening and publishing pull requests, writing to a tracker and network egress are action classes (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`) that the [guardrails](/manual/concepts/guardrails/) resolve at the workspace, agent or space scope.
 
 ## AgentSkills
 
-An immutable, case-insensitive set of skill identifiers. At dispatch those slugs are synced as skill links in the agent's overlay; the harness then autoloads the linked skills' frontmatter into the prompt.
+An immutable, case-insensitive set of skill identifiers.
 
 ```
 {'flutter', 'dart', 'rest-api'}
 ```
 
+## Harness settings
+
+On the built-in harness, a `.agents/harness.json` file tunes the run. It is read from the run's working directory first, then from the agent's own folder (`agents/<slug>/`); the first file found wins, and a file that does not parse gives the defaults. All keys are optional.
+
+| Key | Values | Effect |
+| --- | --- | --- |
+| `streamRules` | List of `{pattern, reminder}` | When the model's streamed output matches the regular expression `pattern`, the turn is abandoned and restarted with `reminder` added as a system message. Each rule fires at most once per run |
+| `advisor.enabled` | `true` / `false` (default) | Turns on a second model that reviews the run's progress |
+| `advisor.model` | Model id | The advisor's model, one the run's provider serves. Defaults to the run's own model |
+| `advisor.everyTurns` | Whole number, at least 1 (default `3`) | How often, in turns that call tools, the advisor is asked |
+| `advisor.instructions` | Text | Added to the advisor's instructions |
+| `compaction.policy` | `current` (default), `masking`, `hybrid` | `masking` replaces stale tool results with a handle the agent can read back and summarizes only when that is not enough; `hybrid` masks and summarizes |
+| `compaction.snapshots` | `true` / `false` (default) | Folds old history into images instead of a summary when the model reads images |
+| `toolExecution.maxParallel` | Whole number (default `4`) | Most tool calls run at once |
+| `toolExecution.overlapReadOnly` | `true` / `false` (default) | Starts read-only tool calls while the model is still streaming |
+
+A `hooks` block in this file is ignored; hooks are read only from the server's hook folder (below).
+
 ## Shell hooks
 
-Shell hooks let the server owner run their own scripts around an agent run: once at session start, before each tool call, after each tool call, when the agent would end its turn, and before a compaction. A hook is arbitrary code, so hooks are host configuration. Only the server owner sets them up, by hand, on the server's machine. There is no setting in the app and no operation that writes them.
+Shell hooks let the server owner run their own scripts around an agent run: once at session start, before each tool call, after each tool call, when the agent would end its turn, and before a compaction. Only the server owner sets them up, by hand, on the server's machine. There is no setting in the app and no operation that writes them.
 
 For an agent, the hooks live in its own folder under the server's data directory:
 
@@ -86,7 +103,7 @@ For an agent, the hooks live in its own folder under the server's data directory
 <data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
 ```
 
-`<agent slug>` is the name of the agent's folder in the workspace (`agents/<slug>/`). That folder sits outside every workspace's storage, and every sandbox hides the data directory, so no member, run or terminal can write it.
+`<agent slug>` is the name of the agent's folder in the workspace (`agents/<slug>/`).
 
 `hooks.json` maps any of five keys to a script, by a path relative to the hook folder:
 
@@ -103,7 +120,6 @@ For an agent, the hooks live in its own folder under the server's data directory
 - Each hook has 30 seconds. The output of `sessionStart`, `preTool` and `postTool` is read and discarded.
 - `preTool` fails closed. A non-zero exit, a timeout or a script that cannot start denies the tool call.
 - A path that is absolute, missing, or that leaves the hook folder (links resolved) is refused, and the run's log says which hook was refused and why. A refused or unreadable `preTool` hook denies every tool call until it is fixed.
-- A `hooks` block in `.agents/harness.json`, whether in a repository or in the agent's own folder, is ignored. A repository is often someone else's code and the agent's folder can be written by members and by runs. The run's log says the block was ignored and where hooks are read from instead.
 
 ### The stop and preCompact hooks
 
@@ -116,7 +132,7 @@ Shell hooks apply to the built-in harness. On Claude Code, the `stop` and `preCo
 
 ## AgentLiveState (derived)
 
-Not stored. Seven values. Declaration order is priority order (`sortPriority`, pinned by a test), which is the order the roster sorts by:
+Not stored. Seven values, in the order the roster sorts by:
 
 | State       | `sortPriority` | Condition                                                                                                           |
 | ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -128,7 +144,7 @@ Not stored. Seven values. Declaration order is priority order (`sortPriority`, p
 | `idle`      | 5              | The agent has run before and has nothing in flight                                                                  |
 | `neverRun`  | 6              | No run logs exist                                                                                                   |
 
-`queued` and `succeeded` are **per-run only**. `deriveAgentLiveState`, which computes the roster state for an agent, never produces either — it returns `neverRun`, `running`, `failed`, `blocked`, or `idle`.
+`queued` and `succeeded` are **per-run only**, shown in a conversation's run tree. The roster state of an agent is always `neverRun`, `running`, `failed`, `blocked`, or `idle`.
 
 ## See also
 

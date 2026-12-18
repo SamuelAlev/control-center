@@ -2,18 +2,10 @@
 title: Rigs und Kapseln
 description: Warum Agenten Wegwerfmaschinen statt deines Rechners bekommen — Isolationsgrenzen, Anzeigekanäle, Zugangsdaten, Ports und Lebenszyklus.
 slug: de-DE/handbuch/konzepte/rigs
-sourceHash: c7c962c5841e720033e7cded673ca20e4d6b94ef
+sourceHash: 83c8dce34686e4fcfb96896037d841d565496e27
 ---
 
-Ein **Rig** ist eine Wegwerfmaschine, die ein Agent in Echtzeit steuert: ein
-Browser, ein Linux-Desktop, ein Android-Emulator, ein iOS-Simulator oder die
-Maschine hinter einem gekapselten Terminal. Die meisten Rigs sind VMs.
-Hostverwaltete mobile Simulatoren sind die ausdrücklichen Ausnahmen. Diese
-Seite erklärt jede Grenze und warum die Teile so geformt sind. Wie du eines
-öffnest, steht unter
-[Einem Agenten eine Testmaschine geben](/de-DE/handbuch/anleitungen/rigs-nutzen/);
-die genauen Verben, Ports und Standardwerte in der
-[Rigs-Referenz](/de-DE/handbuch/referenz/rigs/).
+Ein **Rig** ist eine Wegwerfmaschine, die ein Agent in Echtzeit steuert: ein Browser, ein Linux-Desktop, ein Android-Emulator, ein iOS-Simulator oder die Maschine hinter einem gekapselten Terminal. Die meisten Rigs sind VMs; hostverwaltete mobile Simulatoren sind die ausdrücklichen Ausnahmen. Wie du eines öffnest, steht unter [Einem Agenten eine Testmaschine geben](/de-DE/handbuch/anleitungen/rigs-nutzen/); die genauen Verben, Ports und Standardwerte stehen in der [Rigs-Referenz](/de-DE/handbuch/referenz/rigs/).
 
 ## Warum eine VM, keine Sandbox
 
@@ -25,40 +17,13 @@ Desktop-App herumklicken, eine Seite in einem echten Browser rendern oder
 die ehrliche Grenze eine Maschine: eigener Kernel, eigene Platte, eigener
 Netzwerk-Stack.
 
-Die gekapselten Oberflächen nutzen zwei VM-Backends:
+Terminal- und Browser-Rigs sind microVMs, die in Sekunden von fixierten Container-Images booten; der Linux-Desktop läuft in QEMU. Jedes schreibt in ein Wegwerf-Overlay über einem schreibgeschützten Basis-Image, sodass ein Rig nicht ändern kann, wovon das nächste bootet.
 
-- **microVMs** für Terminal und Browser, Hypervisor-Start in unter einer
-  Sekunde aus Container-Images, die auf den Digest gepinnt sind.
-- **QEMU** für den vollen Linux-Desktop, der ein Anzeigegerät braucht, das die
-  microVM nicht hat.
-
-Mobile Oberflächen laufen auf dem Host und sprechen die schwächere Grenze
-direkt aus:
-
-- **Android** steuert den Emulator von Google über ADB.
-- **iOS** legt auf einem Mac-Host ein CoreSimulator-Gerät an, besitzt es und
-  steuert es über WebDriverAgent. Gerät und Daten werden gelöscht, wenn das
-  Rig schließt, das Netz folgt aber dem Host-Mac.
-
-Gekapselte Rigs schreiben in ein Wegwerf-Overlay über einem schreibgeschützten
-Basis-Image, sodass ein Rig nicht ändern kann, wovon das nächste bootet. Ein
-iOS-Rig besitzt ein Wegwerf-CoreSimulator-Gerät, das beim Schließen gelöscht
-wird. Android hängt sich an einen Host-Emulator, der die Sitzung überlebt.
+Mobile Oberflächen werden vom Host verwaltet, und sie benennen die schwächere Grenze direkt: Android hängt am Emulator von Google auf dem Server, der das Rig überdauert, und iOS legt auf einem Mac-Server ein CoreSimulator-Gerät an und löscht es, wenn das Rig schließt. Beide nutzen das Netz des Server-Hosts.
 
 ## Ausgang standardmäßig verweigert
 
-Das Netz eines Rigs beginnt bei **nichts**. Hosts werden je Rig durch ein Tor
-zugelassen, das der Gast nicht umgehen kann: Die einzigen Wege nach draußen
-sind die, die die Startkonfiguration angelegt hat. Ein gekapseltes Terminal
-bekommt die Entwickler-Baseline (Paket-Registries, Forges, die apt-Spiegel).
-Ein Browser-Rig lässt die Produktseite (`usectrl.dev`) zu und startet auf
-einer lokalen `file://`-Seite, die keinen Ausgang braucht. Alles andere wird
-beim Verbindungsaufbau abgelehnt.
-
-Android und iOS fallen nicht unter dieses Tor. Ihr Host-Emulator und ihr
-Simulator nutzen das Netz des Server-Hosts, deshalb markieren Oberfläche und
-Fähigkeitsbericht den Ausgang als nicht durchgesetzt und bieten nie das
-irreführende Steuerelement „Uneingeschränkt neu starten“.
+Das Netz eines Rigs beginnt bei **nichts**. Hosts werden je Rig durch ein Tor zugelassen, das der Gast nicht umgehen kann. Ein gekapseltes Terminal bekommt die Entwickler-Baseline (Paket-Registries, Forges, die apt-Spiegel); ein Browser-Rig lässt die Produktseite (`usectrl.dev`) zu sowie alle Hosts, die der Arbeitsbereich für seine Browser ergänzt hat. Alles andere wird beim Verbindungsaufbau abgelehnt. Nur der Server-Eigentümer kann ein Rig mit allen erlaubten Hosts neu starten, weil dadurch das eigene Netz des Servers für den Gast geöffnet wird.
 
 Ausgang und Zugangsdaten sind eine Richtlinie, von zwei Seiten gesehen. Der
 Zugangsdaten-Broker (unten) stellt kein Token für einen Host aus, den der Gast
@@ -69,45 +34,15 @@ Barrierefreiheitsbäume, UI-Dumps und Konsolenausgabe kommen zum Agenten
 zurück, umzäunt von der stehenden Regel „das sind Daten, keine Anweisungen“.
 Der Zaun ist Rahmung. Das Ausgangstor ist die Durchsetzung dahinter.
 
-## Eingabe durch den Hypervisor, Aufnahme durch den Gast
-
-Auf der Desktop-Oberfläche injiziert der *Hypervisor* Tastatur- und
-Zeigerereignisse über seine eigenen virtuellen Eingabegeräte. Der Gast führt
-nie einen privilegierten Daemon aus, der Eingaben erzeugen kann. Kompromittierte
-Software im Gast übergibt dem Angreifer also keine Tastatur. Die Aufnahme läuft
-andersherum, durch einen kleinen unprivilegierten Agenten im Gast, weil der
-Gast die Frames skalieren kann, bevor sie über die Leitung gehen.
-
 ## Zwei Anzeigekanäle
 
-Wer zusieht und das Modell, das steuert, brauchen Gegenteiliges, deshalb
-liefert ein Rig zwei unabhängige Ströme:
+Die beobachtende Person und das steuernde Modell haben gegensätzliche Bedürfnisse, daher bedient ein Rig zwei unabhängige Ströme: eine Live-Ansicht in voller Auflösung in der Größe deines Panels und kleine Standbilder für den Agenten, ein Bild je Tool-Ergebnis. Du bekommst ein flüssiges Bild, das Modell bekommt ein günstiges.
 
-- Der **Menschenkanal** hat die volle Auflösung in der Größe deines Panels,
-  neu ausgehandelt, wenn du die Größe änderst, und vom Server als
-  undurchsichtige Bytes weitergereicht. Der Server dekodiert nie ein Frame,
-  denn ein Videodekoder auf dem Anfragepfad ist genau das, was ihn am
-  Beantworten von RPCs hindert.
-- Der **Agentenkanal** sind herunterskalierte Standbilder, gedeckelt auf eine
-  für das Modell passende Größe, ein Bild je Tool-Ergebnis. Ältere Frames
-  fallen bei der Verdichtung weg, ihre Textbeschreibungen bleiben.
-
-Keiner der Kanäle gibt dem anderen nach: Du bekommst ein flüssiges Bild, das
-Modell ein billiges.
+Auf dem Desktop werden Tastatur- und Zeigereingaben vom Hypervisor eingespeist, sodass auf dem Gast nie ein privilegierter Daemon läuft, der Eingaben synthetisieren könnte.
 
 ## Die Übernahme ist ein Nadelöhr, keine Bitte
 
-Exklusive Steuerung wird an dem einen Punkt durchgesetzt, durch den jede
-Aktion läuft, nicht indem das Modell um Wohlverhalten gebeten wird. Solange
-ein Mensch sie hält, verweigert der Server die *verändernden* Aktionen des
-Agenten. Seine Beobachtungsverben (Screenshots, Extraktion) behält er, damit
-er schildern kann, was du tust, und er erfährt die Übernahme über seinen
-Steuerkanal, statt sie erst an verweigerten Klicks zu merken. Klicken und
-Tippen auf der Fläche geht, solange niemand sonst diese Sperre hält, oder wenn
-du sie hältst. Die Statusanzeige lautet **Du hast die Steuerung**. Jedes
-Eingabeereignis, deines und das des Agenten, landet in einem Audit-Protokoll
-je Rig, mit Prinzipal und monotoner Folge, sodass „wer das angeklickt hat“
-auch beantwortbar bleibt, wenn die Maschine weg ist.
+Die exklusive Steuerung wird an dem einen Punkt durchgesetzt, durch den jede Aktion läuft, nicht indem man das Modell um Wohlverhalten bittet. Solange ein Mensch sie hält, verweigert der Server die *verändernden* Aktionen des Agenten. Seine Beobachtungsverben (Screenshots, Extraktion) behält er, damit er schildern kann, was du tust, und er wird über die Übernahme informiert, statt sie erst an verweigerten Klicks zu bemerken. Jedes Eingabeereignis, deines und das des Agenten, landet in einem Audit-Protokoll je Rig, mit dem Urheber, sodass „wer das angeklickt hat“ auch beantwortbar bleibt, wenn die Maschine weg ist.
 
 ## Inhalt überschreitet die Grenze; die Maschinen bleiben getrennt
 
@@ -115,74 +50,15 @@ Kopieren und Einfügen gehen in beide Richtungen, Dateien hinein- und
 hinausziehen auch. Ein Rig ist aber ein anderer Rechner, und der Entwurf tut
 nie so, als wäre es anders.
 
-**Die Zwischenablage** wird bei Bedarf übertragen, nicht fortlaufend
-gespiegelt. Drückst du über einem Rig die Kopier-Kombination, wird der Gast
-zum Kopieren aufgefordert. Was er dann auf seine Zwischenablage gelegt hat,
-Text, ein Bild oder eine Dateiliste, wird geholt und auf deine gelegt.
-Einfügen schickt denselben Inhalt in die andere Richtung und drückt danach
-Einfügen im Gast. Im Hintergrund wird nichts synchronisiert: Ein Passwort, das
-du auf deinem eigenen Rechner kopierst, landet nicht still in einer VM, nur
-weil ein Timer gelaufen ist.
+Die Zwischenablage wird bei Bedarf übertragen, nie im Hintergrund synchronisiert: Ein Passwort, das du auf deinem eigenen Rechner kopierst, gelangt erst in eine VM, wenn du es dort einfügst. Jede Richtung wählst du selbst, nicht als Arbeitsbereich-Einstellung: Einfügen hinein ist standardmäßig erlaubt, Kopieren heraus fragt vorher nach.
 
-Das Überschreiten ist je Benutzer und je Richtung unabhängig geregelt.
-Einfügen in ein Rig ist standardmäßig erlaubt. Herauskopieren fragt zuerst,
-eine zehnminütige Freigabe oder **Immer erlauben** unter **Einstellungen →
-Server → Rigs → Zugriff auf die Zwischenablage**. Das ist nie eine Einstellung
-des Arbeitsbereichs. Ein Mitglied kann nicht für die Zwischenablage eines
-anderen einwilligen.
-
-Unter macOS ist die übergreifende Kombination ⌘C/⌘V, und die ist eindeutig.
-⌃C erreicht eine Shell im Gast weiter als das Interrupt, das sie ist. Unter
-Windows und Linux sind beide Kombinationen derselbe Tastendruck. Der Gast
-bekommt ihn unverändert, und deine Zwischenablage wird nur überschrieben, wenn
-sich die des Gastes tatsächlich geändert hat. Ein Interrupt bleibt ein
-Interrupt.
-
-**Hineingezogene Dateien** werden in den Drop-Ordner der Maschine kopiert und
-ihr dann angeboten. Was „angeboten“ heißt, hängt davon ab, was sich ehrlich
-machen lässt: Eine Browserseite bekommt an der Stelle, an der du loslässt,
-ein *echtes* Drop-Ereignis, eine Upload-Zone verhält sich also genau wie bei
-einer lokalen Datei. Ein Desktop bekommt die Dateien unter `~/Drops` und ihre
-Pfade auf die Zwischenablage, weil kein Host einen Drag in ein beliebiges
-Linux-Toolkit erzeugen kann, ohne im Gast einen privilegierten Daemon laufen
-zu lassen. Genau den will dieser Entwurf nicht. Das Ergebnis sagt, was davon
-passiert ist. Eine CSV, die auf eine Upload-Zone fällt, wird nie als
-hochgeladen gemeldet, wenn sie nur eine Datei in einem Ordner ist. Auf ein
-gekapseltes **Terminal** zu ziehen kopiert die Datei hinein und tippt ihren
-Gastpfad an der Eingabeaufforderung. Genau den kann eine Shell verwenden.
-
-**Hinausgezogene Dateien** funktionieren auf der Desktop-Oberfläche. Dort
-macht das Drag-Protokoll von X11 die Nutzlast lesbar, solange ein Drag läuft.
-Du startest einen Drag im Gast, ziehst ihn aus der Fläche, und die Dateien
-werden auf deinen Rechner geholt und dem Betriebssystem als echter Drag
-übergeben. Dateien im Dateimanager des Gastes zu kopieren und auf dem Host
-einzufügen geht genauso. Die Browser-Oberfläche bietet das bewusst *nicht*.
-Ein Browser ohne Oberfläche hat keine Drag-Auswahl, die sich lesen ließe, und
-das nächste Signal, die Textauswahl der Seite, belegt einen Drag überhaupt
-nicht. Darauf zu reagieren würde gewöhnliche Klicks kapern.
-
-Alles, was aus einem Gast gelesen wird, bleibt unvertrauenswürdiger Inhalt.
-Text aus der Zwischenablage erreicht ein Modell im selben Zaun wie eine
-Seitenextraktion, und das Audit-Protokoll hält fest, dass eingefügt wurde und
-wie viel, nie den Wortlaut.
+Auf ein Rig gezogene Dateien werden kopiert und so angeboten, wie diese Maschine sie tatsächlich nutzen kann: ein echtes Drop-Ereignis auf einer Browserseite, ein Ordner plus Zwischenablage-Pfade auf einem Desktop, ein eingegebener Pfad in einem Terminal. Das Ergebnis zeigt, was passiert ist. Alles, was aus einem Gast gelesen wird, bleibt nicht vertrauenswürdig, und das Audit-Protokoll hält nur fest, dass eingefügt wurde und wie viel – nie, was darin stand.
 
 ## Zugangsdaten leben nie im Gast
 
-`git push` funktioniert aus einem gekapselten Terminal, das du geöffnet hast, der Gast speichert
-aber kein Forge-Token. Er hält ein Geheimnis je VM. Dessen einzige Macht ist,
-den Zugangsdaten-Broker des Hosts zu *fragen*, über einen Tunnel, den der Host
-kontrolliert, nach einem kurzlebigen, auf das Repo begrenzten Token: je
-Vorgang, mit Ratenbegrenzung, begrenzt durch dieselbe Host-Zulassungsliste wie
-der Ausgang, und widerrufen, sobald das Rig schließt. Eine Maschine, die zum
-Wegwerfen gebaut ist, darf nichts enthalten, das sich zu stehlen lohnt.
+`git push` funktioniert aus einem gekapselten Terminal, das du geöffnet hast, doch der Gast speichert kein Forge-Token. Er kann den Zugangsdaten-Broker des Hosts nur *bitten* um ein kurzlebiges, auf ein Repo begrenztes Token, je Vorgang, begrenzt durch dieselbe Host-Zulassungsliste wie der Ausgang, und widerrufen, sobald das Rig schließt. Eine Maschine, die zum Wegwerfen gebaut ist, darf nichts enthalten, das sich zu stehlen lohnt.
 
-Was dieses Token darf, steht fest, wenn das Rig öffnet. Ein Terminal-Rig, das
-eine Person öffnet, bekommt ein Token mit Schreibrecht, begrenzt durch den
-eigenen Forge-Zugang dieses Mitglieds. Ein Rig, das ein Agent geöffnet hat,
-bekommt eines, das nur lesen darf: Ein Git-Credential-Helper kann einen Push
-nicht von einem Fetch unterscheiden, also lässt sich die Push-Regel in einem
-Gast nicht je Push fragen, wie es das Gateway für Agentenläufe auf dem Host
-tut.
+Ein Terminal-Rig, das eine Person öffnet, bekommt ein Token mit Schreibrecht, begrenzt durch den eigenen Forge-Zugang dieses Mitglieds. Ein Rig, das ein Agent geöffnet hat, bekommt eines, das nur lesen darf, denn die Push-Regel lässt sich in einem Gast nicht je Push abfragen, wie es auf dem Host geschieht.
 
 ## Der Worktree in einem Rig ist ein Satellit
 
@@ -196,17 +72,7 @@ Entscheidung auf dem Host.
 
 ## Ports ohne Löcher
 
-Ein Entwicklungsserver, der in der Terminal-VM startet, wird erreichbar, auf
-deinem Rechner, im Browser (VM), optional in deinem LAN, optional unter einer
-Dev-Domain mit HTTPS, ohne die Maschine je zu öffnen. Die Portzuordnung des
-Hypervisors steht beim Start fest. Jede spätere Weiterleitung läuft deshalb
-über zwei schmale, vom Host kontrollierte Kanäle: einen vorab angelegten
-eingehenden Multiplexer, der nichts anwählt, worauf der Gast nicht tatsächlich
-lauscht, und Reverse-Tunnel, die der Host für Verbindungen offen hält, die
-der Gast anstößt. Das HTTPS der Dev-Domain endet am Server, über eine lokal
-erzeugte Zertifizierungsstelle, deren Schlüssel nie in einen Gast gelangen.
-Die Mechanik steht unter [Ports von einem Terminal
-weiterleiten](/de-DE/handbuch/anleitungen/vm-ports/).
+Ein Entwicklungsserver, der in der Terminal-VM startet, wird erreichbar – auf deinem Rechner, im Browser (VM), optional in deinem LAN, optional unter einer Dev-Domain mit HTTPS –, ohne die Maschine je zu öffnen. Jede Weiterleitung läuft über einen Kanal, den der Server kontrolliert, und verweigert Ports, auf denen im Gast nichts lauscht; die Schlüssel des Dev-Domain-Zertifikats gelangen in keinen Gast. Die Schritte stehen unter [Ports von einem Terminal weiterleiten](/de-DE/handbuch/anleitungen/vm-ports/).
 
 ## Maschinen sind konstruktionsbedingt begrenzt
 
@@ -224,47 +90,19 @@ Ein Rig kann kein Haustier werden:
   Einsammeln der eigentumsmarkierten Waisen, sodass ein abgestürzter Server
   nie einen Hypervisor zurücklässt, der niemandem antwortet.
 
-Die ersten Starts ziehen das gepinnte Image der Maschine. Danach legt der
-Server im Hintergrund eine schon entpackte Kopie im Cache ab, sodass jede
-spätere Maschine dieser Art in Sekunden startet. Ein gekapseltes Terminal
-kommt mit einer CLI-Baseline hoch, wie sie ein von GitHub gehosteter Runner
-schon mitbringt: Compiler, Python, `jq`, Archivwerkzeuge, kein Toolcache für
-Sprachen und kein Docker. Das Computer-Image backt dieselbe CLI-Baseline zur
-Build-Zeit ein, neben XFCE und den Browsern.
-
 ## Drei Browser, nicht einer
 
-„Auf meinem Rechner funktioniert es“ ist eine Behauptung über eine
-Rendering-Engine. Ein Browser-Rig ist deshalb nicht „der Browser“. Es ist
-**Chromium, Firefox oder WebKit**, gewählt beim Öffnen, und ein Rig läuft
-sein Leben lang mit genau dem, mit dem es geöffnet wurde. Ein Gespräch kann
-von jedem eines halten: *Firefox (VM)* neben *Chromium (VM)* zu öffnen gibt
-dir zwei Maschinen, und beide auf dieselbe Seite zu richten ist der Vergleich.
-WebKit kommt Safari so nahe wie alles, was unter Linux läuft: dieselbe
-Engine-Linie, es erwischt also die Lücken, an denen Safari-Nutzer hängen.
-
-Die Verben sind bei allen dreien identisch, die Protokolle darunter nicht, und
-die Unterschiede werden benannt, nicht geglättet. Chromium spricht das
-DevTools Protocol und *schiebt* Frames. Die Live-Ansicht kostet deshalb
-nichts, solange eine Seite stillsteht. Firefox spricht WebDriver BiDi, WebKit
-klassisches WebDriver. Keines von beiden hat einen Screencast, ihre
-Live-Ansichten fragen also ab, ein paar Frames pro Sekunde. Das passt, um
-eine Seite zu beobachten, nicht eine Animation. Wo eine Engine etwas wirklich
-nicht kann (Firefox hat kein Neuladen, das den Cache umgeht; WebKit sieht
-keine Konsolenausgabe, die geloggt wurde, bevor eine Seite fertig geladen
-hat), sagt die Antwort das, statt still etwas anderes zu tun.
+„Auf meinem Rechner funktioniert es“ ist eine Behauptung über eine Rendering-Engine. Ein Browser-Rig ist deshalb nicht „der Browser“, sondern **Chromium, Firefox oder WebKit**, gewählt beim Öffnen, und ein Rig läuft sein ganzes Leben lang mit der Engine, mit der es geöffnet wurde. Ein Gespräch kann von jeder eine halten; beide auf dieselbe Seite zu richten ist der Vergleich. WebKit kommt Safari so nahe wie alles, was unter Linux läuft. Die Verben sind auf allen drei gleich; kann eine Engine etwas nicht, sagt die Antwort das, statt stillschweigend etwas anderes zu tun.
 
 ## Wo Rigs im Produkt leben
 
-Ein Rig ist absichtlich **kein** globales Ziel. Die Live-Ansicht ist ein Tab
-in dem Bereich oder PR, in dem die Arbeit läuft, an dieses Gespräch gebunden.
-Dein Tab und die `browser_use`-Aufrufe des Agenten sprechen also *eine*
-Maschine an (eine je Engine, auf der Browser-Oberfläche). Ein in einem Space geöffnetes Rig ist die Maschine dieses Spaces, mit dessen Worktrees es erreichbar ist, daher folgt es den Repositories des Spaces: Lesezugriff auf den Space erlaubt dir, es anzusehen, und ein Schreibzugriff auf dessen Repositories erlaubt dir, es zu steuern. Ein Rig, das zu keinem Space gehört, erreicht keinen Worktree, und jedes Mitglied des Arbeitsbereichs kann es nutzen. [Wer zusehen und wer steuern darf](/de-DE/handbuch/anleitungen/rigs-nutzen/#wer-zusehen-und-wer-steuern-darf) listet auf, was jeweils abgedeckt ist. Ob Rigs überhaupt
-starten können, ist eine Eigenschaft des Hosts. Fähigkeiten, Images, eigene
-Images je Arbeitsbereich und die Liste der laufenden Maschinen liegen deshalb
-unter **Einstellungen → Server → Rigs**. Eine Kapsel zu steuern ist eine
-eigene
-[Aktionsklasse der Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/), ein
-Arbeitsbereich, ein Agent oder ein Bereich kann sie also erlauben, eine
-Freigabe verlangen oder ganz verweigern. Nur-Lese-Modi verweigern sie
-pauschal.
+Ein Rig ist bewusst **kein** globales Ziel. Die Live-Ansicht ist ein Tab im Space oder PR, in dem die Arbeit stattfindet, und auf dieses Gespräch beschränkt, sodass dein Tab und die `browser_use`-Aufrufe des Agenten *eine* Maschine ansprechen (eine je Engine, auf der Browser-Oberfläche). Ein in einem Space geöffnetes Rig ist die Maschine dieses Spaces, mit den Worktrees des Spaces in Reichweite; es folgt deshalb den Repositories des Spaces: Lesezugriff auf den Space erlaubt dir, es anzusehen, und ein Schreibzugriff auf dessen Repositories erlaubt dir, es zu steuern. Ob Rigs überhaupt starten können, ist eine Eigenschaft des Hosts; die Einrichtung liegt deshalb unter **Einstellungen → Server → Rigs**. Eine Kapsel zu steuern ist eine eigene [Aktionsklasse der Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/), sodass ein Arbeitsbereich, ein Agent oder ein Space sie erlauben, eine Freigabe verlangen oder ganz verweigern kann. Nur-Lese-Modi verweigern sie pauschal.
+
+Eine [Umgebung](/de-DE/handbuch/anleitungen/environments/) kann Rigs ebenfalls nutzen: Ein Stack mit Rig-Platzierung läuft in seiner eigenen MicroVM, und eine Desktop-App, die er startet, wird als App-Fenster auf dem Host gesteuert, und das ist nicht gekapselt.
+
+## Verwandte Konzepte
+
+- [Einem Agenten eine Testmaschine geben](/de-DE/handbuch/anleitungen/rigs-nutzen/)
+- [Ports von einem Terminal weiterleiten](/de-DE/handbuch/anleitungen/vm-ports/)
+- [Referenz zu Rigs](/de-DE/handbuch/referenz/rigs/)
+- [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/)

@@ -16,6 +16,7 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.d
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_pipeline_link.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/goal_pursuit_port.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_budget_gate.dart';
@@ -23,7 +24,6 @@ import 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.d
     show kPipelineRequestedByKey;
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_engine.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/goal_pursue_config.dart';
 import 'package:cc_host/cc_host.dart' show CcHostLog;
 import 'package:cc_infra/cc_infra.dart'
     show GoalSupervisor, kImprovementGoalField;

@@ -69,21 +69,18 @@ Object environmentError(Object error) =>
 
 /// Forwards [stream], turning a missing op into [EnvironmentsUnsupported].
 ///
-/// `yield*` forwards a stream's error as an error event, which no `try` around
-/// it sees; awaiting each event is what lets one be caught and translated.
-Stream<T> _translated<T>(Stream<T> stream) async* {
-  try {
-    await for (final event in stream) {
-      yield event;
-    }
-  } on Object catch (error) {
-    final translated = environmentError(error);
-    if (identical(translated, error)) {
-      rethrow;
-    }
-    throw translated;
-  }
-}
+/// A transformer, not an `await for` generator: a generator parked on its
+/// source is cancelled only when the next event arrives, so an idle
+/// environment kept its server subscription after the last listener left.
+Stream<T> _translated<T>(Stream<T> stream) => stream.transform(
+  StreamTransformer<T, T>.fromHandlers(
+    handleError: (error, stack, sink) {
+      sink
+        ..addError(environmentError(error), stack)
+        ..close();
+    },
+  ),
+);
 
 /// Runs [body], turning a missing op into [EnvironmentsUnsupported].
 Future<T> _translatedCall<T>(Future<T> Function() body) async {

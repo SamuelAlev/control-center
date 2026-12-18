@@ -2,19 +2,15 @@
 title: Jalankan agen secara paralel
 description: Kirim beberapa agen sekaligus dan jaga agar pekerjaan mereka tidak saling bertabrakan.
 slug: id-ID/panduan-pengguna/panduan-praktis/agen-paralel
-sourceHash: a14be769d17ca7bcc63fc1c9c22645a1127209a5
+sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
 ---
-
-Panduan ini menunjukkan cara menjalankan beberapa agen pada saat yang sama tanpa mereka saling menimpa.
 
 ## Unit isolasinya adalah space, bukan agen
 
-Saat pekerjaan dimulai di sebuah space, Control Center menyediakan satu checkout copy-on-write per repo terdaftar di bawah root milik space itu, pada branch yang diturunkan dari templat branch ruang kerja. Setiap agen di space tersebut kemudian mendapat direktori kerja overlay-nya sendiri — tetapi overlay itu **berbagi** direktori `repos/` milik space tersebut.
+Setiap space mendapatkan checkout copy-on-write sendiri dari repositorinya, pada branch-nya sendiri.
 
-Jadi:
-
-- Dua agen di **space yang berbeda** bekerja di checkout yang berbeda, pada branch yang berbeda. Itulah isolasi yang sesungguhnya.
-- Dua agen di **space yang sama** bekerja di checkout yang sama, pada branch yang sama. Path overlay mereka berbeda, sehingga kunci path pengiriman (yang menyerialkan run hanya ketika keduanya meminta direktori kerja yang identik) juga tidak menyerialkan keduanya. Mereka dapat menulis file yang sama pada saat yang bersamaan.
+- Dua agen di **space yang berbeda** bekerja di checkout yang berbeda, pada branch yang berbeda.
+- Dua agen di **space yang sama** bekerja di checkout yang sama, pada branch yang sama. Mereka dapat menulis file yang sama pada saat yang bersamaan.
 
 Aturan yang menyusul: **satu space per tugas paralel.**
 
@@ -22,9 +18,6 @@ Aturan yang menyusul: **satu space per tugas paralel.**
 
 1. Buka space dengan agen A dan kirimkan sebuah tugas kepadanya.
 2. Buka space kedua dengan agen B dan kirimkan tugas yang berbeda kepadanya.
-3. Keduanya langsung dikirim, masing-masing di checkout space-nya sendiri pada branch-nya sendiri.
-
-Inilah resep yang dipakai setiap kali para agen akan mengedit file.
 
 ## Bekerja bersama di satu space — beberapa sebutan
 
@@ -38,49 +31,35 @@ Kedua agen dikirim secara paralel dan mengalir ke space yang sama, dengan penand
 
 ## Lakukan fan-out dari pipeline
 
-Templat `pr_review` bawaan adalah contoh fan-out yang sudah disertakan: beberapa node peninjau berjalan serentak dari satu pemicu dan node **Consolidate (join)** melipat temuan mereka menjadi satu laporan. Jalankan dari layar pipeline dan setiap peninjau akan dikirim secara paralel.
-
-Editor pipeline menyembunyikan sentinel terminal dan menyambungkannya ulang untuk menunggu setiap sink yang aktif saat Anda menambah atau menghubungkan sebuah langkah, sehingga branch yang Anda gambar sendiri benar-benar berjalan.
+Pipeline `pr_review` bawaan adalah contoh fan-out yang disertakan: beberapa node peninjau berjalan serentak dari satu pemicu, dan node **Consolidate (join)** menggabungkan temuan mereka menjadi satu laporan. Jalankan dari layar pipeline dan setiap peninjau dikirim secara paralel. Lihat [Buat pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/) untuk membuat pipeline Anda sendiri.
 
 :::caution[Menetapkan tiket tidak mengirim apa pun]
-Menetapkan tiket kepada agen mencatat kepemilikan. Tidak ada pengirim tiket — `TicketAssigned` adalah sinyal audit dan tidak ada pekerjaan yang dimulai darinya. Satu-satunya pengecualian adalah tiket yang ditetapkan kepada sebuah _tim_, yang membangunkan pemimpin tim tersebut.
+Menetapkan tiket kepada agen mencatat kepemilikan. Satu-satunya pengecualian adalah tiket yang ditetapkan kepada sebuah _tim_, yang membangunkan pemimpin tim tersebut.
 :::
 
 ## Pantau mereka berjalan
 
-**Observabilitas → Langsung** (footer bilah sisi → Observabilitas, lalu tab Langsung) menampilkan daftar agen ruang kerja ini, yang diperbarui setiap detik: status (Berjalan / Menganggur / Diparkir / Dibatalkan), apa yang sedang dilakukan setiap agen, token dan biaya untuk run terbarunya, serta kontrol penghentian untuk proses yang sedang berjalan. Kontrol penghentian hanya menghentikan run agen langsung di ruang kerja yang Anda ikuti; pemilik server dapat menghentikan run mana pun. Memilih sebuah baris membuka laci transkrip langsung.
-
-**Pengaturan → Ruang kerja → Agen** menampilkan daftar yang sama dengan kosakata status yang berbeda dan mengutamakan perhatian, yang diturunkan dari riwayat run setiap agen — Berjalan, Diblokir, Gagal, Menganggur, Belum ada run — diurutkan sehingga apa pun yang butuh perhatian mengapung ke atas. Tab **Log** setiap agen memuat riwayat run-nya sendiri.
-
-Kedua permukaan ini dibatasi pada ruang kerja yang aktif.
+**Observabilitas → Langsung** menampilkan agen ruang kerja ini saat berjalan, beserta apa yang sedang dilakukan masing-masing, token dan biayanya, serta kontrol untuk menghentikannya.
 
 ## Menangani konflik
 
-Antar space, setiap space berada pada branch-nya sendiri, sehingga tabrakan muncul sebagai konflik merge Git biasa saat Anda menggabungkan pull request kedua. Selesaikan dengan cara yang sama seperti Anda menyelesaikan konflik merge lainnya.
+Antar space, setiap space berada pada branch-nya sendiri, sehingga tabrakan muncul sebagai konflik merge Git biasa saat Anda menggabungkan pull request kedua.
 
-Di dalam satu space tidak ada batas branch dan tidak ada kunci: para agen menulis file yang sama secara langsung dan yang kalah sekadar ditimpa. Jika Anda merasa perlu dua agen mengedit di satu space, pisahkan pekerjaannya menjadi dua space saja.
+Di dalam satu space tidak ada batas branch dan tidak ada kunci: para agen menulis file yang sama secara langsung, dan yang kalah sekadar ditimpa.
 
 Untuk mengurangi tabrakan pada kedua cara itu:
 
 - Beri setiap agen cakupan yang berbeda — file yang berbeda, modul yang berbeda.
 - Gunakan graf kode untuk memeriksa apa yang tersentuh oleh suatu perubahan sebelum mengirim. Lihat [Cari kode dengan graf kode](/id-ID/panduan-pengguna/panduan-praktis/cari-kode/).
-- Tinjau dan gabungkan pull request setiap agen dengan segera.
 
-## Pertimbangan sumber daya
-
-Setiap agen yang berjalan menimbulkan biaya berupa:
-
-- Checkout space — dapat diabaikan di disk selama copy-on-write tersedia; di Windows berupa `git worktree`. Sistem berkas yang tidak dapat melakukan reflink akan menggagalkan penyediaan alih-alih menyalin.
-- Sebuah proses di host server
-- Token model, yang menumpuk per agen
-
-Biaya tercatat di **Observabilitas → Wawasan**. Perhatikan bahwa giliran interaktif yang biasa tidak punya batas pengeluaran; lihat [Kelola biaya](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/) untuk dua perintah yang memilikinya.
+Setiap agen yang berjalan menghabiskan token model miliknya sendiri, dan giliran interaktif yang normal tidak memiliki batas pengeluaran. Lihat [Kelola biaya](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/).
 
 ## Panduan terkait
 
 - [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
 - [Bangun tim agen](/id-ID/panduan-pengguna/panduan-praktis/bangun-tim-agen/)
 - [Kelola biaya](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/)
+- [Baca Observabilitas](/id-ID/panduan-pengguna/panduan-praktis/observabilitas/)
 - [Tambahkan repo ke ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/)
 
 ## Konsep terkait

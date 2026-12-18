@@ -2,10 +2,8 @@
 title: Einen Agenten diagnostizieren
 description: Geh Laufprotokoll, Adapter-Prüfung, Serverstatus und Host-Diagnose durch, wenn ein Agent keine Läufe mehr erzeugt.
 slug: de-DE/handbuch/anleitungen/agent-diagnostizieren
-sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
+sourceHash: 44fd765dfcbeaf3e331aea8975346f28d9c3da6a
 ---
-
-Diese Anleitung zeigt, wie du herausfindest, warum ein Agent keine Läufe erzeugt.
 
 Arbeite von oben nach unten: zuerst die eigenen Läufe des Agenten, dann sein Backend, dann der Server, dann der Host.
 
@@ -13,68 +11,45 @@ Arbeite von oben nach unten: zuerst die eigenen Läufe des Agenten, dann sein Ba
 
 **Einstellungen → Arbeitsbereich → Agenten** → den Agenten auswählen → **Protokolle**.
 
-Jeder Lauf zeigt ein Status-Badge, eine Dauer („Running…“, solange er läuft), Start- und Endzeit, die PID und den verwendeten Adapter. **Ansicht** öffnet den rohen Ereignisstrom dieses Laufs. **Stoppen** beendet einen laufenden Prozess und markiert den Lauf mit „Killed by user“; **Laufenden beenden** in der Kopfzeile tut dasselbe für jeden laufenden Lauf dieses Agenten in diesem Arbeitsbereich. Du kannst nur laufende Agentenläufe in Arbeitsbereichen sehen und stoppen, denen du angehörst; der Serverinhaber sieht und stoppt alle.
+**Ansicht** öffnet den rohen Ereignisstrom des Laufs. **Stoppen** beendet einen laufenden Lauf, und **Laufenden beenden** stoppt jeden aktiven Lauf dieses Agenten in diesem Arbeitsbereich.
 
 Lies es so:
 
-- **Gar keine Läufe** — die Ausführung ist nie angestoßen worden. Erwähnungen im Composer sind `@` plus Wortzeichen (Buchstaben, Ziffern, Unterstrich). Die Auflösung ist eine exakte oder Präfix-Übereinstimmung mit dem Agentennamen, deshalb wird `@code-reviewer` als `code` gelesen und kann trotzdem einen Agenten namens `code-reviewer` wecken. Ein Name mit Leerzeichen lässt sich nicht als ein Token erwähnen. Danach zu Schritt 2.
-- **Ein Lauf, der sofort mit einem Fehler endete** — öffne **Ansicht**. Ein Fehlstart des Backends erscheint hier als Prozessfehler. „Dieser Server hat keine Sandbox, daher kann hier nur der Serverinhaber Agenten ausführen.“ heißt, dass der Rechner des Servers keine Betriebssystem-Sandbox hat und du nicht der Serverinhaber bist; siehe [Sandbox-Richtlinien konfigurieren](/de-DE/handbuch/anleitungen/sandbox-richtlinien/#mein-agentenlauf-wurde-mit-dieser-server-hat-keine-sandbox-abgelehnt).
-- **Ein Lauf, der bei „Running…“ hängen bleibt** — stoppe ihn und prüfe dann das **Stille-Timeout (Minuten)** des Agenten im Tab **Einstellungen** des Agenten. Ohne gesetzten Wert gilt der Standard des jeweiligen Modus.
-- **Ein abgeschlossener Lauf ohne brauchbare Ausgabe** — der Status im Laufprotokoll bleibt `completed`, auch wenn der Lauf ohne das angekündigte Lieferergebnis endete. Das ehrliche Signal steckt im Zusammenfassungstext.
-
-Der Tab Protokolle zeigt keine Kosten. Die Ausgaben stehen in der Tabelle je Agent unter **Observability → Übersicht**.
+- **Keine Läufe überhaupt.** Die Nachricht hat den Agenten nie erreicht. Prüfe, ob deine Nachricht ihn mit `@` und seinem Namen erwähnt hat, und fahre dann mit Schritt 2 fort.
+- **Ein Lauf, der sofort mit einem Fehler endete.** Öffne **Ansicht**. Ein Fehlstart des Backends erscheint hier als Prozessfehler. „Dieser Server hat keine Sandbox, daher kann hier nur der Serverinhaber Agenten ausführen.“ heißt, dass der Rechner des Servers keine Betriebssystem-Sandbox hat und du nicht der Serverinhaber bist; siehe [Sandbox-Richtlinien konfigurieren](/de-DE/handbuch/anleitungen/sandbox-richtlinien/#mein-agentenlauf-wurde-mit-dieser-server-hat-keine-sandbox-abgelehnt).
+- **Ein Lauf steckt im Status running fest.** Stoppe ihn und prüfe dann das **Stille-Timeout (Minuten)** unter **Erweitert** im Tab **Einstellungen** des Agenten.
+- **Ein abgeschlossener Lauf ohne brauchbare Ausgabe.** Der Status sagt nur, dass der Lauf beendet wurde; lies seine Zusammenfassung, um zu sehen, ob er die Arbeit erledigt hat.
 
 ## 2. Das Backend des Agenten prüfen
 
-**Einstellungen → Server → Modellanbieter** (`/settings/server/providers`).
+**Einstellungen → Server → Modellanbieter**.
 
-Die Liste **Erkannte Runner** zeigt jeden Adapter mit seinem Prüfergebnis — eine installierte Version, „Überprüfung…“ oder „Nicht gefunden“ — dazu den aufgelösten Pfad und die Befugnis-Chips einer gefundenen CLI. **Aktualisieren** in der Kopfzeile der Seite startet die Prüfung neu.
-
-Die Prüfung läuft auf dem Rechner, der `cc_server` hostet, nicht auf dem Rechner, den du gerade ansiehst. Auf dem Web-Client oder einem gekoppelten Gerät heißt „Nicht gefunden“, dass die CLI auf dem Server-Host fehlt.
+Die Liste **Erkannte Runner** zeigt das Prüfergebnis jedes Adapters (eine installierte Version, **Überprüfung…** oder **Nicht gefunden**) und seinen Pfad. Klicke auf **Aktualisieren**, um erneut zu prüfen. Die Prüfung läuft auf dem Rechner, der den Server hostet, nicht auf dem Rechner, den du gerade ansiehst: „Nicht gefunden“ im Web-Client oder auf einem gekoppelten Gerät heißt, dass die CLI auf dem Server-Host fehlt.
 
 Zwei Punkte zum Prüfen:
 
-- **Der Agent hat überhaupt einen Adapter gesetzt.** Ein Agent ohne Adapter fällt auf **Control Center (built-in)** zurück, und im Laufprotokoll steht `cc-harness`, das Transkript nennt also, was gelaufen ist. Fehlt auch das Modell, fragt er Anthropic nach dessen Standard. Das scheitert mit `No credential for provider "anthropic"`, solange kein Anthropic-Konto verbunden ist. Die mit dem Arbeitsbereich angelegten Spezialisten kommen ohne Adapter.
-- **Der eingebaute Adapter hat ein Modell.** Seine Modellliste kommt live von den Anbietern, die weiter unten auf derselben Seite verbunden sind. Ein Anbieter ohne gespeicherte Zugangsdaten liefert kein Modell.
+- **Der Agent hat einen Adapter.** Ein Agent ohne Adapter läuft auf **Control Center (built-in)**. Fehlt auch ein Modell, fragt er Anthropic nach dessen Standard, was mit `No credential for provider "anthropic"` scheitert, solange kein Anthropic-Konto verbunden ist.
+- **Der eingebaute Adapter hat ein Modell.** Seine Modellliste kommt von den Anbietern, die weiter unten auf derselben Seite verbunden sind, daher liefert ein Anbieter ohne Zugangsdaten keine Modelle.
 
-Der Adapterkatalog selbst ist fest. Einen neuen Adapter registrieren lässt sich nicht. Pro Adapter änderst du hier die Startargumente und die Umgebungsvariablen. Beim Auflösen der Zugangsdaten setzt sich eine Umgebungsüberschreibung je Adapter still gegen ein verbundenes Anbieterkonto durch.
+Die **Zusätzlichen Argumente** und **Umgebungsvariablen**, die du hier pro Adapter setzen kannst, bleiben auf deinem Gerät und erreichen keine Läufe.
 
 ## 3. Den Server prüfen
 
-**Einstellungen → Server → Verbindung und Status** (`/settings/server/connection`) zeigt, mit welchem Server dieser Client spricht und was der Server meldet.
+**Einstellungen → Server → Verbindung und Status** zeigt, mit welchem Server dieser Client spricht und was der Server meldet.
 
-Bei einem Headless-Server ist `GET /healthz` dieselbe Auskunft ohne Client. Die Route ist absichtlich ohne Authentifizierung und mit offenem CORS:
+Bei einem Headless-Server liefert `GET /healthz` dieselben Informationen ohne Client und ohne Anmeldung:
 
 ```
 curl http://localhost:9030/healthz
 ```
 
-Sie liefert den Status des Servers, die Laufzeit in Sekunden, die Zahl der lebenden Verbindungen, den gebundenen Port, Build-Version und Git-SHA, die Schemaversion des Arbeitsbereichs, die Version des RPC-Katalogs, Server-ID, Name und Identitätsfingerabdruck, ob die Bindung unsicher ist, und einen `codeGraph`-Block mit den Zählern `watching` / `indexing` / `pending`. Hat ein Cache schon Verkehr gesehen, kommt ein `caches`-Block dazu; ein Demo-Server setzt `demo: true`.
-
-Zwei Dinge, die zählen, wenn eine Änderung „in den Tests klappt, in der App aber nicht“:
-
-- Der Desktop startet bevorzugt eine **vorgefertigte** `cc_server`-Binärdatei, nicht den Quellstand. Eine neue RPC-Operation oder ein neues MCP-Tool erscheint erst nach einem Neubau der Binärdatei, und beim Start schreibt das Log eine Warnung, wenn die Git-SHA des Kindprozesses von der der App abweicht.
-- Der Desktop beendet einen gestarteten Server, der seine Bereitschaftsmeldung nicht innerhalb von 20 Sekunden ausgibt, und wechselt auf einen Fehlerbildschirm.
-
 ## 4. Den Host prüfen
 
-**Einstellungen → Server → Wartung** öffnet auf **Diagnose und Datenschutz** (`/settings/server/maintenance?section=diagnostics`), dem Teil der Seite auf Host-Ebene. Er enthält:
+**Einstellungen → Server → Wartung** öffnet auf **Diagnose und Datenschutz**:
 
-- **Sandboxing** — den Hauptschalter, das erkannte Backend und einen Installationshinweis. Vom Server kommt nur das erkannte Backend; siehe die Achtung unten.
-- **Semantische Suche** — den Lebenszyklus des Embedding-Modells auf dem Gerät: installiert, wird mit Prozentangabe heruntergeladen, nicht installiert oder ein Installationsfehler. Bis es installiert ist, bleiben Gedächtnis und Codesuche bei Schlüsselwörtern.
-- **Systemverhalten** — den Computer wach halten, während Agenten laufen.
-- **Log-Level** — stell ihn höher, bevor du den Fehler nachstellst.
-- **Datenschutz** — ob roher Diff-Inhalt an das Modell des Agenten gehen darf und ob Absturzberichte gesendet werden.
-
-**Geräte-Standardwerte wiederherstellen** setzt neben der Überschrift zurück, was dieses Gerät für diesen Teil der Seite speichert: Sandboxing an mit automatisch gewähltem Backend, Wachhalten an, Protokollierung aus. Die beiden Datenschutz-Schalter bleiben so, wie du sie gesetzt hast, und die Schaltfläche ist deaktiviert, solange sich nichts von den Standardwerten unterscheidet.
-
-:::caution[Dieser Abschnitt meldet den Host, und seine Schalter liegen auf dem Client]
-Erkennung und Durchsetzung stimmen überein: Meldet der Detektor ein natives Backend, sind Agentenläufe auf diesem Host wirklich darin eingeschlossen. Lebendig ist in diesem Abschnitt nur der Detektor. Hauptschalter und Backend-Auswahl sind Einstellungen auf deinem Gerät, und der Server liest keine davon. Der eigene Schalter des Servers ist `--sandbox` (Standard `on`, `off` zum Abwählen).
-
-Eine Warnung hier lohnt das Handeln. Auf einem Host ohne Backend ist sie der Grund, warum jemand außer dem Serverinhaber keine Agenten ausführen kann. Welchen Zustand der Server hat, steht im Startlog: `agent sandbox ON` mit der Backend-Notiz, `no OS-native agent sandbox on this host` mit einem Installationshinweis, oder `agent sandbox DISABLED by --sandbox off`, und seine Expositionszeile trägt `sandbox=native`, `sandbox=unavailable` oder `sandbox=off`. `GET /healthz` hat kein Sandbox-Feld.
-
-Wo kein Backend da ist — unter Windows immer, unter Linux oder WSL2 ohne `bwrap` und `socat` — starten nur Läufe, für die der Serverinhaber verantwortlich ist; alle anderen werden abgelehnt. Die Läufe, die dort starten, und jeder Lauf unter `--sandbox off` laufen **ohne** Sandbox. Was sie begrenzt, ist der eigene Checkout der Unterhaltung, das Forge-Token des Laufs, das nur lesen darf, und das Push-Gateway, die Schutzregeln für Aktionen, die Bereinigung der Umgebung und die Werkzeugfläche, die der Modus zulässt.
-:::
+- **Sandboxing**: ob dieser Host eine Betriebssystem-Sandbox hat und welches Backend. Um zu prüfen, was der Server selbst erzwingt, siehe [Prüfen, ob deine Agentenläufe in einer Sandbox laufen](/de-DE/handbuch/anleitungen/sandbox-richtlinien/#prüfen-ob-deine-agentenläufe-in-der-sandbox-laufen).
+- **Semantische Suche**: ob das lokale Embedding-Modell installiert ist. Bis es installiert ist, bleiben Gedächtnis und Codesuche auf Schlüsselwörter beschränkt.
+- **Log-Level**: erhöhe ihn, bevor du einen Fehler nachstellst.
 
 ## Häufige Fehler
 
@@ -86,23 +61,19 @@ Installiere die CLI **auf dem Server-Host** und klicke danach auf der Seite Mode
 
 Lies, was git oder der Agent ausgegeben hat. `Control Center policy: …` heißt, eine Aktionsregel hat es verweigert oder eine Freigabe blieb unbeantwortet: Prüfe **Zu einem Remote pushen** und **Einen Pull Request öffnen** unter **Einstellungen → Arbeitsbereich → Agent-Berechtigungen**. Sagt git, Control Center habe keine GitHub-Zugangsdaten, die pushen können, installiere die GitHub App auf diesem Repo oder verbinde GitHub.
 
-### Die semantische Suche liefert nichts Brauchbares
-
-Prüfe **Einstellungen → Server → Wartung → Semantische Suche**. Bis das Embedding-Modell installiert ist, sucht die Suche nur über Schlüsselwörter. Zeilen, die vor der Installation geschrieben wurden, werden nie nachträglich aufgefüllt und bleiben auch danach bei den Schlüsselwörtern.
-
 ### Der Server startet überhaupt nicht
 
-Native Bibliotheken sind Pflicht, einen eingeschränkten Modus gibt es nicht. Eine fehlende dylib oder ein fehlender Code-Modus-Runner (`bin/codemode/cc_codemode`) lässt `cc_server` den Start verweigern und nennt die fehlende Datei im Fehler. Die Natives stellst du mit `scripts/natives/build_natives.sh` bereit und baust danach die Server-Binärdatei mit `scripts/build_server.sh` neu.
+Eine fehlende native Bibliothek oder ein fehlender Code-Modus-Runner lässt den Server den Start verweigern und nennt die fehlende Datei. Es gibt keinen eingeschränkten Modus: Installiere neu, oder stelle bei einem Build aus dem Quellcode die Natives mit `scripts/natives/build_natives.sh` bereit und baue mit `scripts/build_server.sh` neu.
 
 ### Ein Skript ist fehlgeschlagen, oder der Code-Modus wird nicht angeboten
 
-Um zu sehen, was ein Skript des [Code-Modus](/de-DE/handbuch/konzepte/code-modus/) getan hat, öffne seine Aufzeichnung über **Aufzeichnung öffnen** in seiner Zeile in der Unterhaltung oder über **Observability → Code-Ausführungen**. Die Aufzeichnung nennt in einfachen Worten, wie das Skript geendet hat (Zeit abgelaufen, Prozessorzeit verbraucht, Speichergrenze erreicht, Fehler ausgelöst), und listet jeden Tool-Aufruf, den es gemacht hat, mit der Angabe, ob die Schutzregeln ihn erlaubt, eine Person ihn genehmigt oder er abgelehnt wurde.
+Um zu sehen, was ein [Code-Modus](/de-DE/handbuch/konzepte/code-modus/)-Skript getan hat, öffne dessen Aufzeichnung über **Aufzeichnung öffnen** in seiner Zeile in der Konversation oder über **Code-Ausführungen** auf der Seite **Observability**.
 
-Hat der Agent überhaupt kein `repl`-Tool, öffne **Einstellungen → Arbeitsbereich → Code-Modus**. Unter **Status** zeigt **Auf diesem Server**, ob **Verfügbar** oder **Nicht verfügbar**; **Nicht verfügbar** bedeutet, dass der Server den Skript-Runner auf seinem Host nicht abschirmen kann, und die Seite nennt den Grund. Das Startprotokoll des Servers hat dieselbe Zeile (`code_mode=…`). Ein Lauf ohne Arbeitsbereich, dessen Arbeitsbereichsgrenzen nicht gelesen werden konnten oder dessen Laufprotokoll nicht geschrieben werden konnte, erhält ebenfalls kein `repl` und ruft seine Tools direkt auf.
+Wenn der Agent überhaupt kein `repl`-Tool hat, öffne **Einstellungen → Arbeitsbereich → Code-Modus**. **Nicht verfügbar** dort heißt, dass der Server auf seinem Host keine Skripte ausführen kann, und die Seite nennt den Grund. Das Startprotokoll des Servers enthält dieselbe Zeile (`code_mode=…`).
 
 ### Eine Aktion wird stillschweigend abgelehnt
 
-Eine Schutzregel-Entscheidung `prompt` ohne verbundenen Freigeber wird abgelehnt. So ist es vorgesehen. Die Regeln des Arbeitsbereichs stehen unter **Einstellungen → Arbeitsbereich → Agent-Berechtigungen**.
+Eine Freigabeanfrage, die niemand beantwortet, zählt als abgelehnt, sobald ihre Wartezeit abläuft. Prüfe die Regeln des Arbeitsbereichs unter **Einstellungen → Arbeitsbereich → Agent-Berechtigungen**.
 
 ## Verwandte Anleitungen
 

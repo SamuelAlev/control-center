@@ -655,47 +655,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get guardrailProbeSource => 'ماخذ:';
 
   @override
-  String get guardrailAdapterMatrix => 'قواعد کہاں نافذ ہوتے ہیں';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      'ایماندار حوالہ: ہر اثر اصل میں کہاں پکڑا جاتا ہے، فی ایجنٹ رنر۔ یہ حقیقت بیان کرتا ہے، ضمانت نہیں — جو اثر رنر بینڈ سے باہر کرے اسے روکا نہیں جا سکتا۔';
-
-  @override
-  String get guardrailEffectColumn => 'اثر';
-
-  @override
   String get guardrailAdapterHarness => 'بلٹ اِن ہارنس';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => 'سینڈ باکس فلور';
-
-  @override
-  String get guardrailEnforcementPolicyGate => 'پالیسی گیٹ';
-
-  @override
-  String get guardrailEnforcementSandbox => 'صرف سینڈ باکس';
-
-  @override
-  String get guardrailEnforcementNone => 'نافذ نہیں ہو سکتا';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp =>
-      'اثر چلنے سے پہلے اجازت کا فیصلہ چیک ہوتا ہے اور اسے روک سکتا ہے۔';
-
-  @override
-  String get guardrailEnforcementSandboxHelp =>
-      'صرف سینڈ باکس اسے محدود کرتا ہے؛ اجازت کا قاعدہ نہیں دیکھا جاتا۔';
-
-  @override
-  String get guardrailEnforcementNoneHelp =>
-      'فیصلہ صرف مشورہ ہے — یہاں اسے روکا نہیں جا سکتا۔';
 
   @override
   String get obsStatCost => 'لاگت';
@@ -1805,8 +1768,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get deletePipelineRun => 'پائپ لائن رن حذف کریں';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return '\"⁨$template⁩\" کا یہ رن حذف کریں؟ یہ واپس نہیں ہو سکتا۔';
+  String deletePipelineRunConfirm(String pipeline) {
+    return '\"⁨$pipeline⁩\" کا یہ رن حذف کریں؟ یہ واپس نہیں ہو سکتا۔';
   }
 
   @override
@@ -1850,9 +1813,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return '$count سمبلز انڈیکس ہوئے';
   }
-
-  @override
-  String get nodeConfigAdvanced => 'اعلیٰ';
 
   @override
   String get nodeConfigReducer => 'ریڈیوسر';
@@ -2028,9 +1988,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => 'پائپ لائن';
-
-  @override
-  String get activityTargetTemplate => 'ٹیمپلیٹ';
 
   @override
   String get activityTargetProvider => 'فراہم کنندہ';
@@ -4263,6 +4220,14 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return 'Pull request ⁨$pullRequest⁩ میں ⁨$location⁩ میں آپ کا تھریڈ حل ہو گیا۔';
+  }
+
+  @override
   String get notificationGroupAgents => 'ایجنٹس';
 
   @override
@@ -4397,9 +4362,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => 'اس میں کھولیں';
-
-  @override
-  String get prMenuEditors => 'ایڈیٹرز';
 
   @override
   String get prMenuCopyPrompt => 'بطور پرامپٹ';
@@ -5526,19 +5488,22 @@ class AppLocalizationsUr extends AppLocalizations {
   String get notificationSoundChime => 'Chime';
 
   @override
-  String get notificationSoundPop => 'Pop';
+  String get notificationSoundSoftPing => 'نرم Ping';
 
   @override
   String get notificationSoundDing => 'Ding';
 
   @override
-  String get notificationSoundWhoosh => 'Whoosh';
+  String get notificationSoundBell => 'گھنٹی';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros (نرم)';
+  String get notificationSoundDeskBell => 'میز کی گھنٹی';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros (سخت)';
+  String get notificationSoundMessageLanded => 'پیغام موصول ہوا';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5814,17 +5779,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'پائپ لائن فعال کریں اور اس کے ایڈیٹر میں دستی رن آن کریں تاکہ یہاں لانچ ہو۔';
 
   @override
-  String get pipelineRunManageTemplates => 'پائپ لائنز منظم کریں';
-
-  @override
-  String get pipelineRunSettingsTitle => 'دستی رن';
-
-  @override
-  String get pipelineRunSettingsAllow => 'دستی رن کی اجازت دیں';
-
-  @override
-  String get pipelineRunSettingsAllowHelp =>
-      'اس پائپ لائن کو رن صفحے پر دکھائیں تاکہ ہاتھ سے شروع ہو سکے۔';
+  String get pipelineRunManagePipelines => 'پائپ لائنز منظم کریں';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => 'ہم وقتی';
@@ -5899,10 +5854,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get pipelineInputTypeSelect => 'منتخب';
 
   @override
-  String get pipelinesEmpty => 'ابھی کوئی پائپ لائن رن نہیں';
+  String get pipelineRunsEmpty => 'ابھی کوئی پائپ لائن رن نہیں';
 
   @override
-  String get pipelinesEmptyHint =>
+  String get pipelineRunsEmptyHint =>
       'ایک شروع کرنے کے لیے \'پائپ لائن چلائیں\' کلک کریں۔';
 
   @override
@@ -6210,35 +6165,57 @@ class AppLocalizationsUr extends AppLocalizations {
   String get teamHasLeaderTooltip => 'لیڈر ہے';
 
   @override
-  String get pipelineTemplatesNav => 'پائپ لائن ٹیمپلیٹس';
+  String get pipelinesNav => 'پائپ لائنز';
 
   @override
-  String get pipelineTemplatesTitle => 'پائپ لائن ٹیمپلیٹس';
+  String get pipelinesTitle => 'پائپ لائنز';
 
   @override
-  String get pipelineTemplatesSubtitle =>
+  String get pipelinesSubtitle =>
       'آپ کے ایجنٹس کو آرکیسٹریٹ کرنے والی پائپ لائنز کے لیے ڈریگ اینڈ ڈراپ ایڈیٹر۔';
 
   @override
-  String get pipelineTemplatesNew => 'نیا ٹیمپلیٹ';
+  String get pipelinesNew => 'نئی پائپ لائن';
 
   @override
-  String get pipelineTemplatesEmpty =>
-      'ابھی کوئی پائپ لائن ٹیمپلیٹ نہیں۔ شروع کرنے کے لیے ایک بنائیں۔';
+  String get pipelinesEmpty =>
+      'ابھی کوئی پائپ لائن نہیں۔ شروع کرنے کے لیے ایک بنائیں۔';
 
   @override
-  String get pipelineTemplateBuiltInBadge => 'بلٹ اِن';
+  String get pipelineBuiltInBadge => 'بلٹ اِن';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => 'ٹیمپلیٹ حذف کریں؟';
+  String get pipelineDuplicate => 'ڈپلیکیٹ کریں';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return 'پائپ لائن ٹیمپلیٹ ⁨$name⁩ حذف کریں؟ یہ واپس نہیں ہو سکتا۔';
+  String pipelineCopyName(String name) {
+    return '$name (کاپی)';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle =>
+  String get pipelineMoreActions => 'مزید ایکشنز';
+
+  @override
+  String get pipelineReadOnlyNotice =>
+      'بلٹ اِن پائپ لائنز صرف پڑھنے کے لیے ہیں۔ تبدیلیاں کرنے کے لیے اس کی کاپی بنائیں۔';
+
+  @override
+  String get pipelineAlwaysOn =>
+      'ہمیشہ فعال۔ دوسری خصوصیات اس پائپ لائن پر انحصار کرتی ہیں۔';
+
+  @override
+  String get pipelineTriggerLabel => 'ٹرگر';
+
+  @override
+  String get pipelineDeleteConfirmTitle => 'پائپ لائن حذف کریں؟';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return 'پائپ لائن ⁨$name⁩ حذف کریں؟ یہ واپس نہیں ہو سکتا۔';
+  }
+
+  @override
+  String get pipelineEditorSubtitle =>
       'سائڈ بار سے نوڈ اقسام کینوس پر گھسیٹیں، پھر انہیں جوڑیں۔';
 
   @override
@@ -6292,10 +6269,122 @@ class AppLocalizationsUr extends AppLocalizations {
   String get nodeConfigTitle => 'نوڈ کنفیگ';
 
   @override
-  String get nodeConfigKind => 'قسم';
+  String get nodeConfigLabel => 'لیبل';
 
   @override
-  String get nodeConfigLabel => 'لیبل';
+  String get nodeSectionSubPipeline => 'ذیلی پائپ لائن';
+
+  @override
+  String get nodeConfigCallPipeline => 'چلانے کے لیے پائپ لائن';
+
+  @override
+  String get nodeConfigCallPipelineHint => 'ایک پائپ لائن منتخب کریں…';
+
+  @override
+  String get nodeConfigCallPipelineMissing =>
+      'اس مرحلے کو چلانے کے لیے ایک پائپ لائن درکار ہے۔';
+
+  @override
+  String get nodeConfigCallNoPipeline => 'کوئی پائپ لائن منتخب نہیں';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      'وہ ابتدائی ویلیوز جن سے کال کی گئی پائپ لائن شروع ہوتی ہے۔ کوئی ویلیو لکھیں، یا اس رن سے ایک ویلیو لینے کے لیے ڈبل بریس میں پلیس ہولڈر لکھیں۔ اکیلا پلیس ہولڈر ویلیو کو بغیر تبدیلی کے آگے بھیجتا ہے، اس لیے لسٹ لسٹ ہی رہتی ہے۔ یہ اسی نام کی ان پٹ کلیدوں پر فوقیت رکھتی ہیں۔';
+
+  @override
+  String get nodeConfigCallInputName => 'ان پٹ کا نام';
+
+  @override
+  String get nodeConfigCallInputValue => 'ویلیو';
+
+  @override
+  String get nodeSectionTask => 'ایجنٹ اور پرامپٹ';
+
+  @override
+  String get nodeSectionGoal => 'بجٹ اور معاہدہ';
+
+  @override
+  String get nodeSectionData => 'ان پٹ اور آؤٹ پٹ';
+
+  @override
+  String get nodeSectionFlow => 'کب چلتا ہے';
+
+  @override
+  String get nodeSectionFailure => 'ٹائم آؤٹ اور دوبارہ کوششیں';
+
+  @override
+  String get nodeSectionOutputRules => 'آؤٹ پٹ کے اصول';
+
+  @override
+  String get nodeSectionRetention => 'محفوظ رکھنا';
+
+  @override
+  String get nodeSectionFilter => 'فلٹر';
+
+  @override
+  String get triggerSectionTiming => 'وقت کا تعین';
+
+  @override
+  String get triggerSectionEndpoint => 'اینڈ پوائنٹ';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '$count سیٹ شدہ';
+  }
+
+  @override
+  String get nodeConfigStartWhen => 'شروع ہو جب';
+
+  @override
+  String get nodeConfigStartWhenAny => 'کوئی بھی آنے والا مرحلہ ختم ہو';
+
+  @override
+  String get nodeConfigStartWhenAll => 'تمام آنے والے مراحل ختم ہو جائیں';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return '$node کے ذریعے کھولی گئی';
+  }
+
+  @override
+  String get nodeConfigRoomHint => 'ایک اسپیس منتخب کریں…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      'یہ نوڈ کے ایجنٹس کہاں کام کرتے ہیں: وہ اسپیس جو Open conversation نوڈ رن کے لیے کھولتا ہے، یا کوئی موجودہ اسپیس۔';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      'اس نوڈ کو ایک اسپیس درکار ہے۔ اس سے پہلے ایک Open conversation نوڈ شامل کریں، یا کوئی موجودہ اسپیس منتخب کریں۔';
+
+  @override
+  String get nodeSectionNotification => 'اطلاع';
+
+  @override
+  String get nodeConfigNotifyTitle => 'عنوان';
+
+  @override
+  String get nodeConfigNotifyTitleHint => 'پائپ لائن مکمل';
+
+  @override
+  String get nodeConfigNotifyMessage => 'پیغام';
+
+  @override
+  String get nodeSectionLoop => 'لوپ';
+
+  @override
+  String get nodeConfigLoopList => 'وہ فہرست جس پر لوپ چلے';
+
+  @override
+  String get nodeConfigLoopListHelp =>
+      'وہ اسٹیٹ کلید جس میں فہرست ہے۔ نوڈ ہر آئٹم کے لیے اپنا ایجنٹ ایک بار چلاتا ہے۔';
+
+  @override
+  String get nodeConfigLoopItem => 'آئٹم کا نام';
+
+  @override
+  String get nodeConfigLoopItemHelp =>
+      'پرامپٹ میں ہر آئٹم کو جو نام دیا جائے، ڈبل بریس پلیس ہولڈر کے طور پر۔ item استعمال کرنے کے لیے خالی چھوڑیں۔';
 
   @override
   String get nodeConfigAgent => 'ایجنٹ';
@@ -6367,6 +6456,93 @@ class AppLocalizationsUr extends AppLocalizations {
   String get nodeConfigOutputKey => 'آؤٹ پٹ کلید';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return 'بعد کے مراحل اسے $reference کے طور پر پڑھتے ہیں۔';
+  }
+
+  @override
+  String get variableInsert => 'متغیر داخل کریں';
+
+  @override
+  String get variableNoMatch => 'کوئی متغیر مطابقت نہیں رکھتا';
+
+  @override
+  String get variableSourceStep => 'مرحلے کے آؤٹ پٹ';
+
+  @override
+  String get variableSourceInput => 'رن کے ان پٹ';
+
+  @override
+  String get variableSourceTrigger => 'ٹرگر';
+
+  @override
+  String get variableSourceRun => 'ہر رن';
+
+  @override
+  String get variableSourceLoop => 'یہ لوپ';
+
+  @override
+  String variableFromStep(String step) {
+    return 'مرحلہ $step کی طرف سے لکھا گیا';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return 'ٹرگر $trigger کی طرف سے بھیجا گیا';
+  }
+
+  @override
+  String get variableFromTriggerAny => 'ٹرگر کی طرف سے بھیجا گیا';
+
+  @override
+  String variableFromInput(String input) {
+    return 'رن ان پٹ $input، دستی رن کے لیے بھرا گیا';
+  }
+
+  @override
+  String get variableFromRun => 'ہر رن کے لیے سیٹ';
+
+  @override
+  String get variableFromLoop => 'وہ آئٹم جس پر یہ لوپ کام کر رہا ہے';
+
+  @override
+  String get variableMayBeMissing =>
+      'ہر رن میں یہ موجود نہیں ہوتا۔ غائب ہونے پر یہ خالی پڑھا جاتا ہے۔';
+
+  @override
+  String get variableUnknown =>
+      'اس سے پہلے کوئی مرحلہ اسے فراہم نہیں کرتا۔ یہ خالی پڑھا جاتا ہے۔';
+
+  @override
+  String get variableUnverified =>
+      'اس مرحلے کے لیے درج نہیں ہے۔ جب تک ٹرگر اسے نہ بھیجے، یہ خالی پڑھا جاتا ہے۔';
+
+  @override
+  String variableNotUpstream(String step) {
+    return 'مرحلہ $step اسے لکھتا ہے، لیکن یہ اس سے پہلے نہیں چلتا۔ اس مرحلے کو اوپر کی طرف جوڑیں۔';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return 'یہاں دستیاب نہیں: $names';
+  }
+
+  @override
+  String get variableTypeText => 'متن';
+
+  @override
+  String get variableTypeNumber => 'نمبر';
+
+  @override
+  String get variableTypeBoolean => 'درست یا غلط';
+
+  @override
+  String get variableTypeList => 'فہرست';
+
+  @override
+  String get variableTypeObject => 'آبجیکٹ';
+
+  @override
   String get nodeConfigPrompt => 'پرامپٹ ٹیمپلیٹ';
 
   @override
@@ -6379,9 +6555,6 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       '⁨bash -c⁩ سے آپریٹنگ سسٹم کے سینڈ باکس میں چلتا ہے۔ ⁨GH_TOKEN⁩ اور ⁨GITHUB_TOKEN⁩ میں منسلک ریپوزٹری کے لیے صرف پڑھنے والا ٹوکن ہوتا ہے۔ عمل سے پہلے پلیس ہولڈرز کو اقتباس میں رکھ کر بدلا جاتا ہے۔';
-
-  @override
-  String get nodeConfigRouteKeys => 'روٹ کلیدیں';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6475,9 +6648,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get syncHealthTitle => 'سنک صحت';
-
-  @override
-  String get syncHealthNoConfigs => 'ابھی کوئی سنک کنکشن نہیں';
 
   @override
   String get syncHealthNeverSynced => 'کبھی سنک نہیں ہوا';
@@ -7191,6 +7361,44 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => 'کوئی';
+
+  @override
+  String get prHiddenCommentAbuse =>
+      'اس تبصرے کو بدسلوکی کے طور پر نشان زد کیا گیا ہے۔';
+
+  @override
+  String get prHiddenCommentOffTopic =>
+      'اس تبصرے کو غیر متعلقہ کے طور پر نشان زد کیا گیا ہے۔';
+
+  @override
+  String get prHiddenCommentOutdated =>
+      'اس تبصرے کو فرسودہ کے طور پر نشان زد کیا گیا ہے۔';
+
+  @override
+  String get prHiddenCommentResolved =>
+      'اس تبصرے کو حل شدہ کے طور پر نشان زد کیا گیا ہے۔';
+
+  @override
+  String get prHiddenCommentDuplicate =>
+      'اس تبصرے کو ڈپلیکیٹ کے طور پر نشان زد کیا گیا ہے۔';
+
+  @override
+  String get prHiddenCommentSpam =>
+      'اس تبصرے کو اسپیم کے طور پر نشان زد کیا گیا ہے۔';
+
+  @override
+  String get prHiddenCommentLowQuality =>
+      'اس تبصرے کو کم معیار کے طور پر نشان زد کیا گیا ہے۔';
+
+  @override
+  String get prHiddenCommentOther =>
+      'اس تبصرے کو چھپا ہوا کے طور پر نشان زد کیا گیا ہے۔';
+
+  @override
+  String get prHiddenCommentShow => 'تبصرہ دکھائیں';
+
+  @override
+  String get prHiddenCommentHide => 'تبصرہ چھپائیں';
 
   @override
   String updatedAgo(String age) {
@@ -13484,9 +13692,6 @@ class AppLocalizationsUr extends AppLocalizations {
       'تنگ دائرہ وسیع پر غالب۔ یہاں سیٹ قواعد وراثت کے اوپر لاگو ہوتے ہیں۔';
 
   @override
-  String get guardrailSetHere => 'یہاں سیٹ';
-
-  @override
   String get guardrailClearAllHere => 'سب صاف کریں';
 
   @override
@@ -13655,9 +13860,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => 'ریذیڈنٹ میموری';
-
-  @override
-  String get installedLabel => 'انسٹال شدہ';
 
   @override
   String get notInstalledLabel => 'انسٹال نہیں';
@@ -14655,7 +14857,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get backupScheduledExplainer =>
-      'ہر ورک اسپیس کی بیک اپ پائپ لائن کی محفوظ کردہ نقول۔ شیڈول اور برقرار رکھنے کی مدت پائپ لائن کے ٹیمپلیٹ میں طے کریں۔';
+      'ہر ورک اسپیس کی بیک اپ پائپ لائن کی محفوظ کردہ نقول۔ شیڈول اور برقرار رکھنے کی مدت اُس پائپ لائن میں طے کریں۔';
 
   @override
   String get backupScheduledNone => 'ابھی کوئی بیک اپ نہیں';
@@ -15105,13 +15307,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return 'تنازعات کا حل شروع نہیں ہو سکا: $error';
   }
-
-  @override
-  String get settingsLinks => 'لنکس';
-
-  @override
-  String get linksSettingsDescription =>
-      'منتخب کریں کہ Control Center کے باہر سے آنے والے لنکس کہاں کھلیں، جیسے GitHub سے کھولی گئی pull request۔';
 
   @override
   String get repoLinkRememberedTitle => 'یاد رکھی گئی ورک اسپیسز';
@@ -16551,6 +16746,25 @@ class AppLocalizationsUr extends AppLocalizations {
   String get guardrailClassHostExecution => 'میزبان پر کمانڈز چلائیں';
 
   @override
+  String get guardrailClassControlPlaneWrite =>
+      'اسپیسز، گفتگوئیں اور رنز بدلیں';
+
+  @override
+  String get guardrailClassControlPlaneDelete =>
+      'اسپیسز، پائپ لائنز اور رنز حذف کریں';
+
+  @override
+  String get guardrailClassAutomationChange =>
+      'پائپ لائنز، ٹرگرز اور شیڈول بدلیں';
+
+  @override
+  String get guardrailClassRunStart =>
+      'دوسری اسپیسز اور پائپ لائنز میں رنز شروع کریں';
+
+  @override
+  String get guardrailAlwaysAsks => 'ہمیشہ ایک انسان سے پوچھتا ہے';
+
+  @override
   String get environmentUrls => 'URLs';
 
   @override
@@ -17164,18 +17378,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get connectFactMode => 'سائن اِن ایپس';
-
-  @override
-  String get connectFactHealth => 'حالت';
-
-  @override
-  String get connectFactEpoch => 'کنفیگریشن ورژن';
-
-  @override
-  String get connectHealthOff => 'استعمال میں نہیں';
-
-  @override
-  String get connectHealthOk => 'کام کر رہا ہے';
 
   @override
   String get connectHealthDown => 'کام نہیں کر رہا';
@@ -19279,19 +19481,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'ایجنٹس ایک مختصر اسکرپٹ لکھ سکتے ہیں جو ان کے ٹولز کو کال کرے، ایک ایک کر کے کال کرنے کے بجائے۔';
 
   @override
-  String get codeModeStatusLabel => 'اسٹیٹس';
-
-  @override
-  String get codeModeFactAvailability => 'اس سرور پر';
-
-  @override
-  String get codeModeAvailable => 'دستیاب';
-
-  @override
   String get codeModeUnavailable => 'دستیاب نہیں';
-
-  @override
-  String get codeModeFactRunner => 'رنر';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -22866,13 +23056,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get reviewFindingReply => 'جواب دیں';
 
   @override
-  String get settingsUserGeneral => 'عمومی';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      'آپ کی نیوز فیڈ اور یہ کہ Control Center کے باہر سے آنے والے لنک کہاں کھلیں۔';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -23015,4 +23198,308 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get settingsSearchClear => 'تلاش صاف کریں';
+
+  @override
+  String get scmMenuPull => 'پل';
+
+  @override
+  String get scmMenuPush => 'پش';
+
+  @override
+  String get scmMenuFetch => 'فیچ';
+
+  @override
+  String get scmMenuCommitStaged => 'سٹیج شدہ کمیٹ کریں';
+
+  @override
+  String get scmMenuCommitAll => 'تمام کمیٹ کریں';
+
+  @override
+  String get scmMenuUndoLastCommit => 'آخری کمیٹ واپس لیں';
+
+  @override
+  String get scmMenuAmend => 'ترمیم کریں';
+
+  @override
+  String get scmMenuAmendStaged => 'سٹیج شدہ سے ترمیم کریں';
+
+  @override
+  String get scmMenuAmendAll => 'تمام سے ترمیم کریں';
+
+  @override
+  String get scmMenuCopyPatch => 'پیچ کے طور پر کاپی کریں';
+
+  @override
+  String get scmMenuPullPush => 'پل، پش';
+
+  @override
+  String get scmMenuSync => 'سنک';
+
+  @override
+  String get scmMenuPullRebase => 'پل (ری بیس)';
+
+  @override
+  String get scmMenuFetchPrune => 'فیچ (پرون)';
+
+  @override
+  String get scmMenuBranch => 'شاخ';
+
+  @override
+  String get scmMenuMerge => 'مرج…';
+
+  @override
+  String get scmMenuRebase => 'ری بیس…';
+
+  @override
+  String get scmMenuCreate => 'بنائیں…';
+
+  @override
+  String get scmMenuRename => 'نام بدلیں…';
+
+  @override
+  String get scmMenuDelete => 'حذف کریں…';
+
+  @override
+  String get scmMenuDeleteRemote => 'ریموٹ سے حذف کریں…';
+
+  @override
+  String get scmMenuStash => 'اسٹیش';
+
+  @override
+  String get scmMenuStashUntracked => 'اسٹیش (غیر ٹریک شدہ شامل کریں)';
+
+  @override
+  String get scmMenuStashStaged => 'سٹیج شدہ اسٹیش کریں';
+
+  @override
+  String get scmMenuStashApplyLatest => 'تازہ ترین لاگو کریں';
+
+  @override
+  String get scmMenuStashApply => 'لاگو کریں…';
+
+  @override
+  String get scmMenuStashPopLatest => 'تازہ ترین پاپ کریں';
+
+  @override
+  String get scmMenuStashPop => 'پاپ کریں…';
+
+  @override
+  String get scmMenuStashDrop => 'ڈراپ کریں…';
+
+  @override
+  String get scmMenuStashDropAll => 'تمام ڈراپ کریں…';
+
+  @override
+  String get scmPickMergeBranch => 'مرج کے لیے شاخ منتخب کریں';
+
+  @override
+  String get scmPickRebaseBranch => 'ری بیس کرنے کے لیے شاخ منتخب کریں';
+
+  @override
+  String get scmRenameBranchTitle => 'شاخ کا نام بدلیں';
+
+  @override
+  String get scmPickDeleteBranch => 'حذف کرنے کے لیے شاخ منتخب کریں';
+
+  @override
+  String get scmPickDeleteRemoteBranch =>
+      'حذف کرنے کے لیے ریموٹ شاخ منتخب کریں';
+
+  @override
+  String get scmCreateTagTitle => 'ٹیگ بنائیں';
+
+  @override
+  String get scmTagName => 'ٹیگ کا نام';
+
+  @override
+  String get scmTagMessage => 'پیغام (اختیاری)';
+
+  @override
+  String get scmPickDeleteTag => 'حذف کرنے کے لیے ٹیگ منتخب کریں';
+
+  @override
+  String get scmPickDeleteRemoteTag =>
+      'ریموٹ پر حذف کرنے کے لیے ٹیگ منتخب کریں';
+
+  @override
+  String get scmPickStashApply => 'لاگو کرنے کے لیے اسٹیش منتخب کریں';
+
+  @override
+  String get scmPickStashPop => 'پاپ کرنے کے لیے اسٹیش منتخب کریں';
+
+  @override
+  String get scmPickStashDrop => 'ڈراپ کرنے کے لیے اسٹیش منتخب کریں';
+
+  @override
+  String get scmNoStashes => 'کوئی اسٹیش نہیں';
+
+  @override
+  String get scmNothingToPick => 'منتخب کرنے کے لیے کچھ نہیں';
+
+  @override
+  String get scmDeleteUnmergedTitle => 'غیر مرج شدہ شاخ حذف کریں؟';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return '⁨$branch⁩ میں ایسے کمٹس ہیں جو کسی دوسری شاخ پر نہیں ہیں۔ حذف کرنے سے وہ ضائع ہو جائیں گے۔';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => 'ریموٹ پر شاخ حذف کریں؟';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩ سب کے لیے ریموٹ سے ہٹا دی جائے گی۔';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => 'ریموٹ پر ٹیگ حذف کریں؟';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩ سب کے لیے ریموٹ سے ہٹا دیا جائے گا۔';
+  }
+
+  @override
+  String get scmDropStashTitle => 'اسٹیش ڈراپ کریں؟';
+
+  @override
+  String get scmDropStashBody => 'اس اسٹیش کی تبدیلیاں ضائع ہو جائیں گی۔';
+
+  @override
+  String get scmDropAllStashesTitle => 'تمام اسٹیش ڈراپ کریں؟';
+
+  @override
+  String get scmDropAllStashesBody =>
+      'اس چیک آؤٹ کے ہر اسٹیش کی تبدیلیاں ضائع ہو جائیں گی۔';
+
+  @override
+  String get scmDrop => 'ڈراپ کریں';
+
+  @override
+  String get scmPulled => 'پل ہو گیا';
+
+  @override
+  String get scmUpToDate => 'پہلے ہی تازہ ہے';
+
+  @override
+  String get scmPullFailed => 'پل ناکام';
+
+  @override
+  String get scmFetched => 'فیچ ہو گیا';
+
+  @override
+  String get scmCommitUndone => 'آخری کمیٹ واپس لی گئی';
+
+  @override
+  String scmMerged(String ref) {
+    return '⁨$ref⁩ مرج ہو گیا';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return '⁨$ref⁩ پر ری بیس ہو گیا';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return '⁨$branch⁩ کا نام بدل دیا گیا';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return '⁨$branch⁩ حذف ہو گئی';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return 'ریموٹ پر ⁨$branch⁩ حذف ہو گئی';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return 'ٹیگ ⁨$tag⁩ بنایا گیا';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return 'ٹیگ ⁨$tag⁩ حذف ہو گیا';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return 'ریموٹ پر ٹیگ ⁨$tag⁩ حذف ہو گیا';
+  }
+
+  @override
+  String get scmStashed => 'اسٹیش ہو گیا';
+
+  @override
+  String get scmStashApplied => 'اسٹیش لاگو ہو گیا';
+
+  @override
+  String get scmStashDropped => 'اسٹیش ڈراپ ہو گیا';
+
+  @override
+  String get scmStashesDropped => 'تمام اسٹیش ڈراپ ہو گئے';
+
+  @override
+  String get scmStashConflict =>
+      'تنازعات کے ساتھ لاگو ہوا۔ فائلوں میں انہیں حل کریں۔ اسٹیش رکھ لیا گیا۔';
+
+  @override
+  String get scmCommitMessageNeeded => 'پہلے کمیٹ کا پیغام درج کریں';
+
+  @override
+  String get scmNoPatch => 'کاپی کرنے کے لیے کوئی تبدیلی نہیں';
+
+  @override
+  String get scmActionFailed => 'Git یہ نہیں کر سکا';
+
+  @override
+  String get scmRefusalNoWorktree =>
+      'اس اسپیس کا ریپوزٹری کا کوئی چیک آؤٹ نہیں ہے';
+
+  @override
+  String get scmRefusalDetached => 'پہلے ایک شاخ چیک آؤٹ کریں';
+
+  @override
+  String get scmRefusalInvalidName => 'یہ نام درست نہیں ہے';
+
+  @override
+  String get scmRefusalUnknownRef => 'یہ اب موجود نہیں';
+
+  @override
+  String get scmRefusalExists => 'یہ نام پہلے ہی لیا جا چکا ہے';
+
+  @override
+  String get scmRefusalDirty => 'پہلے تبدیلیاں کمیٹ کریں یا مسترد کریں';
+
+  @override
+  String get scmRefusalConflict => 'اس سے تنازع ہوگا، اس لیے کچھ نہیں بدلا گیا';
+
+  @override
+  String get scmRefusalNothingToUndo =>
+      'واپس جانے کے لیے کوئی پچھلا کمیٹ نہیں ہے';
+
+  @override
+  String get scmRefusalCurrentBranch => 'پہلے کسی دوسری شاخ پر جائیں';
+
+  @override
+  String get scmRefusalNotMerged => 'شاخ میں غیر مرج شدہ کمٹس ہیں';
+
+  @override
+  String get scmRefusalDefaultBranch => 'ڈیفالٹ شاخ یہاں حذف نہیں کی جا سکتی';
+
+  @override
+  String get scmRefusalStackLayer => 'یہ شاخ اسٹیک کا حصہ ہے';
+
+  @override
+  String get scmRefusalNothingToStash => 'اسٹیش کرنے کے لیے کوئی تبدیلی نہیں';
+
+  @override
+  String get scmRefusalSharedStash => 'اس چیک آؤٹ میں اسٹیش دستیاب نہیں ہیں';
+
+  @override
+  String get scmRefusalTooLarge => 'تبدیلیاں کاپی کرنے کے لیے بہت بڑی ہیں';
 }

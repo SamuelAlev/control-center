@@ -3,195 +3,92 @@ title: Odak modu ve ses manzaralarını kullanma
 description: Yüzen bir geri sayım kapsülü ve bastırılan bildirimlerle zamanlanmış bir odak oturumu yürütün, altında çalan uyarlanabilir ses manzarasını biçimlendirin.
 dateModified: 2026-08-17
 slug: tr-TR/kilavuz/nasil-yapilir/odak-modu
-sourceHash: ff9c662a34d0f9de367d9b1cbee34e55db6a4d28
+sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
 ---
 
-Bu kılavuz bir odak oturumunun nasıl yürütüleceğini gösterir: Control Center’ın
-acil olmayan bildirimleri bastırdığı ve diğer pencerelerinizin üzerinde bir geri
-sayım kapsülü yüzdürdüğü zamanlanmış bir blok. Ayrıca (varsayılan olarak) onun
-altında çalan ses manzarasını da ele alır — sunucunuzun seçtiğiniz ruh haline,
-dışarıdaki hava durumuna ve günün saatine göre canlı olarak sentezlediği sonsuz
-bir ambiyans parçası.
-
-Bir odak oturumu kabuk düzeyinde bir özelliktir. Hiçbir sütuna bağlı değildir —
-düzeni değiştirmez, kenar çubuğunu gizlemez ve bir PR inceleme yüzeyini de
-değiştirmez.
+Odak oturumu, Control Center’ın acil olmayan bildirimleri bastırdığı ve diğer pencerelerinizin üzerinde bir geri sayım kapsülü yüzdürdüğü zamanlanmış bir bloktur. Ses manzarası ise sunucunuzun seçtiğiniz ruh halinden, bulunduğunuz yerdeki hava durumundan ve günün saatinden canlı olarak sentezlediği sonsuz bir ortam parçasıdır. Varsayılan olarak bir odak oturumuyla başlar.
 
 :::note[Yalnızca masaüstünde]
-Yüzen kapsül ve ses manzarasının ayrı mini oynatıcısı, yalnızca masaüstü
-önyükleyicisi tarafından bağlanan yerel kardeş pencerelerdir. `app.usectrl.dev`
-adresindeki web derlemesinde ikisi de yoktur ve işletim sistemi bildirim hattı
-bulunmaz; bu yüzden orada bir odak oturumunun göstereceği ya da bastıracağı
-hiçbir şey yoktur. Ses manzarası paneli ve oynatması, bir sunucuya bağlandığınız
-her yerde çalışır.
+Yüzen kapsül ve ses manzarasının mini oynatıcısı masaüstü pencereleridir; web uygulaması sistem bildirimleri göstermez, bu yüzden orada bir odak oturumunun göstereceği ya da bastıracağı bir şey yoktur. Ses manzarası web uygulamasında da çalar.
 :::
 
 ## Odak oturumu başlatma
 
-1. Başlık çubuğunun sağındaki odak simgesine tıklayın (araç ipucu **Odak
-   oturumunu başlat**)
-2. Açılan iletişim kutusunda isteğe bağlı bir **Hedef** yazın — ne üzerinde
-   çalıştığınızı
+1. Kenar çubuğunun altındaki **Odak oturumunu başlat**'a tıklayın
+2. İletişim kutusunda isteğe bağlı bir **Hedef** yazın.
 3. Bir **Süre** seçin: 25m, 50m, 1h, 1h 30m veya 2h. Varsayılan 50m’dir ve son
    seçiminiz hatırlanır
-4. **Başlat**’a basın
+4. Acil olmayan bildirimleri susturmak için **Bildirimleri engelle** seçeneğini açık bırakın; yalnızca zamanlayıcıyı tutmak için kapatın.
+5. **Başlat**'a basın
 
-Kontrol noktası: başlık çubuğundaki düğmenin yerini kalan dakikaları gösteren
-vurgulu bir çip alır, yüzen kapsül diğer pencerelerinizin üzerinde belirir ve
-**Odak moduyla başlat** açıkken ses manzarası çalmaya başlar.
+Kenar çubuğundaki giriş artık kalan dakikaları gösterir, yüzen kapsül diğer pencerelerinizin üzerinde belirir ve **Odak moduyla başlat** açıkken ses manzarası çalmaya başlar.
 
-Aynı oturuma ulaşan iki giriş noktası daha vardır:
-
-- **⌘K → Start focus session** aynı iletişim kutusunu açar.
-- **⌘⇧⌥F**, hatırlanan süreyle ve hedef olmadan hemen bir oturum başlatır —
-  iletişim kutusunu atlar. Tekrar basmak oturumu bitirir.
+Bir oturumu ayrıca ⌘K ile (**Odak oturumunu başlat**), menü çubuğundan ya da tepsi panelinden başlatabilir ya da **⌘⇧⌥F** kısayolunu kullanabilirsiniz; bu kısayol, hatırlanan süreyle ve hedefsiz bir oturumu hemen başlatır.
 
 ## Yüzen kapsülü okuma
 
-Kapsül, her yere sürükleyebileceğiniz küçük ve çerçevesiz bir penceredir.
-Şunları gösterir:
+Kapsül kalan süreyi, hedefinizi ve bir ilerleme çubuğunu gösterir; onu istediğiniz yere sürükleyebilirsiniz. Üzerine gelerek **Duraklat** / **Sürdür** ve **Tamamla** seçeneklerine ulaşın.
 
-- Canlı bir varlık noktası ve `mm:ss` biçiminde kalan süre
-- Hedefiniz ya da bir hedef belirlemediyseniz “Focus session”
-- Alt kenar boyunca ince bir ilerleme çubuğu
-
-Üzerine gelin, iki eylem görünür:
-
-- **Pause** / **Resume** — geri sayımı durdurur. Duraklatma yalnızca kapsül için
-  geçerlidir; oturumun kendisi etkin kalır.
-- **Complete** — oturumu bitirir.
-
-Kapsül, ana pencerenin kullandığı temadan bağımsız olarak koyu palete bağlı
-kalır; çünkü rastgele masaüstü içeriğinin üzerinde yüzer.
-
-Kapsülü başlık çubuğundan kapatırsanız oturum çalışmaya devam eder. Geri
-getirmek için odak çipinin yanındaki resim içinde resim düğmesine basın (araç
-ipucu **Çubuğa küçült**).
+Kapsülü kapatırsanız oturum çalışmaya devam eder. Geri getirmek için kenar çubuğundaki dakikalara tıklayın ve **Çubuğa küçült** seçeneğini seçin.
 
 ## Nelerin bastırıldığını bilme
 
-Bir oturum **Bildirimleri engelle** açıkken (varsayılan) etkin olduğu sürece
-Control Center, her zaman iletilen iki kategori hariç her bildirimi düşürür:
-
-- **Toplantı yakında başlıyor** — sonradan gördüğünüz bir toplantı uyarısı işe
-  yaramaz
-- **PR yayınlandı**
-
-Diğer her şey oturum boyunca sessizce bastırılır — ses yok, işletim sistemi
-bildirimi yok. Bastırılan bildirimler daha sonra teslim edilmek üzere kuyruğa
-alınmaz. Hiçbir şeyi susturmadan yalnızca zamanlayıcıyı kullanmak için oturum
-ayarlarında **Bildirimleri engelle** seçeneğini kapatın.
-
-## Ses manzarası çalma
-
-1. Paneli açmak için başlık çubuğunun sağındaki hoparlör simgesine tıklayın
-   (araç ipucu **Ses manzaraları**)
-2. Bir **Ruh hali** seçin — **Odak**, **Yükseliş**, **Rahatla** veya **Uyku**
-3. **Oynat**’a basın
-
-Kontrol noktası: **Şimdi çalıyor** kartı geçerli sahneyi adlandırır — çalışma
-alanınızın bulunduğu yerdeki hava durumu, °C cinsinden sıcaklık ve konum
-etiketi. Kart “Ortam ayarlanıyor…” yazdığı sürece sahne henüz çözümleniyordur.
-
-Parça bir döngü değildir. Sunucunuz onu ruh halinden, çalışma alanının bulunduğu
-yerdeki canlı hava durumundan ve günün saatinden sürekli olarak sentezler. Yağmur
-parlak ve hareketli duyulur, fırtına gürültülü ve rüzgârlı, sis boğuk; gece ise
-gün ortasından daha karanlık ve daha yankılıdır. Ruh hali dağarcığı belirler:
-
-| Ruh hali | Ses                                                                                |
-| -------- | ---------------------------------------------------------------------------------- |
-| Odak     | İşin altında çalmak için tasarlanmış, düşük nabızlı yumuşak ve uyanık bir ambiyans |
-| Yükseliş | İş ağırlaştığında işe yarayan, yumuşak nabızlı coşkulu bir melodi                  |
-| Rahatla  | Daha sıcak, daha uyumlu pad’ler, ritim yok                                         |
-| Uyku     | Neredeyse hiç olay içermeyen bas drone’lar, derin yankılanma                       |
-
-Çalarken ruh hali değiştirmek, oynatmayı durdurmadan yeni ruh haline devreder.
-
-Panele ⌘K’dan, odak oturumunun hemen yanındaki **Focus** kategorisi altından da
-ulaşılabilir.
-
-## Sesi biçimlendirme
-
-- **Ton** (Odak, Yükseliş ve Rahatla) — sürüklenebilir bir topuzu olan kare bir
-  ped. Yatay eksen **Yumuşak** ile **Enerjik** arasındadır (ne kadar şey
-  olduğu), dikey eksen **Uzaysı** ile **Parlak** arasındadır (kulağa ne kadar
-  açık geldiği). Pedi nötr merkeze döndürmek için iki kez dokunun; ok tuşları
-  topuzu hafifçe kaydırır. Tonunuz ruh hali başına hatırlanır ve ayarlamalar
-  çalan miksine akıcı biçimde geçer — akış hiçbir zaman yeniden başlamaz. Uyku
-  ruh hali tasarım gereği ayarlanamaz.
-- **Ses** — %0’dan %100’e bir kaydırıcı; varsayılanı %60. Sistem sesinden
-  ayrıdır ve hatırlanır.
-- **Konum** — çalışma alanından otomatik olarak algılanır. Sahneyi yeniden
-  almak için **Hava durumunu yenile**’ye basın.
-
-## Mini oynatıcıyı ayırma
-
-Ses çalarken başlık çubuğunda ikinci bir düğme belirir (araç ipucu **Oynatıcıyı
-ayır**). Oynatma/duraklatma, hava durumu simgesi, sahne adı ve **Uygulamaya dön**
-düğmesi içeren, her zaman üstte duran küçük bir HUD’u yüzdürür — bir odak
-oturumu sizi tamamen başka bir uygulamaya çektiğinde işe yarar.
-
-Mini oynatıcıdan duraklatmak onu kapatmaz; onu yalnızca kapatma düğmesi (ya da
-uygulamadan çıkmak) kaldırır.
-
-## İkisini birlikte çalıştırma
-
-İki özellik, ses manzarası panelindeki tek bir anahtarla birbirine bağlanır:
-**Odak moduyla başlat**; varsayılan olarak açıktır.
-
-- Bir odak oturumu başlatmak, hâlihazırda çalan bir şey yoksa ses manzarasını da
-  başlatır.
-- Oturumu bitirmek — nasıl bittiğinden bağımsız olarak, zamanlayıcının dolması
-  dahil — ses manzarasını durdurur; onu elle başlatmış olsanız bile.
-
-İkisini bağımsız tutmak için anahtarı kapatın.
+Bir oturum **Bildirimleri engelle** açıkken çalışırken, **Toplantı yakında başlıyor** ve **PR yayınlandı** dışındaki her bildirim bırakılır. Bastırılan bildirimler sonradan iletilmez. Zil yine de bunları kaydeder. Bkz. [Bildirimleri yapılandırma](/tr-TR/kilavuz/nasil-yapilir/bildirimler/).
 
 ## Oturumu bitirme
 
 Bunlardan herhangi biri oturumu bitirir:
 
-- Başlık çubuğundaki odak çipine tıklayın (araç ipucu **Odak modu açık —
-  bitirmek için dokunun**)
+- Kenar çubuğundaki dakikalara tıklayın ve **Odak oturumunu bitir**'i seçin
 - Kapsüldeki **Complete**’e basın
 - **⌘⇧⌥F** tuşlarına basın
 - ⌘K’da **Exit focus mode** seçeneğini seçin
-- Zamanlayıcının dolmasını bekleyin — oturum sıfırda kendiliğinden tamamlanır
+- Zamanlayıcının dolmasını bekleyin
 
-Kapsül kapanır, bildirimler hemen yeniden başlar ve ses manzarası durur.
+Bildirimler hemen yeniden başlar ve ses manzarası durur.
 
-## Neyin kalıcı olmadığını anlama
+Bir oturum tek bir uygulama çalışmasını kapsar: Control Center'dan çıkmak oturumu sonlandırır. Yalnızca süreniz ve **Bildirimleri engelle** tercihiniz hatırlanır.
 
-Bir oturum tam olarak bir uygulama çalıştırması boyunca yaşar. Control Center’dan
-çıkıp yeniden açtığınızda, oturum ortasında olsanız bile sıfırlanmış bir
-zamanlayıcıyla etkin olmayan durumda başlarsınız — çökme kurtarma ve oturum
-geçmişi yoktur.
+## Ses manzarası çalma
 
-Yalnızca iki şey aktarılır: tercih ettiğiniz süre ve bildirimleri engelleme
-bayrağı. Hedef, geçen süre ve kapsülün açık olup olmadığı aktarılmaz.
+1. Kenar çubuğunun altındaki **Ses manzaraları**'na tıklayın
+2. Bir **Ruh hali** seçin: **Odak**, **Yükseliş**, **Rahatla** veya **Uyku**
+3. **Oynat**’a basın
 
-Oynatma da aynı derecede geçicidir — ses manzarası başlangıçta her zaman
-durdurulur. Ruh haliniz, sesiniz ve ruh hali başına tonlarınız kalıcıdır; akışın
-kendisi hiçbir zaman kendiliğinden devam etmez.
+**Şimdi çalıyor**, sahneyi adlandırır: hava durumu, sıcaklık ve konum. Konum, izin verirseniz cihazınızdan; aksi halde sunucunun ağ konumundan gelir. Yeniden almak için **Hava durumunu yenile**'ye basın.
+
+| Ruh hali | Ses                                                                                |
+| ----- | --------------------------------------------------------- |
+| Odak | İşin altında çalmak için, düşük nabızlı yumuşak ve uyanık bir ambiyans |
+| Yükseliş | İş ağırlaştığında işe yarayan, yumuşak nabızlı coşkulu bir melodi |
+| Rahatla  | Daha sıcak, daha uyumlu pad’ler, ritim yok                                         |
+| Uyku     | Neredeyse hiç olay içermeyen bas drone’lar, derin yankılanma                       |
+
+Çalarken ruh hali değiştirmek, sesi durdurmadan değiştirir.
+
+## Sesi biçimlendirme
+
+- **Ton** (Odak, Yükseliş ve Rahatla): topuzu sürükleyin. Yatay eksen **Yumuşak** ile **Enerjik** arasında, dikey eksen **Uzaysı** ile **Parlak** arasında uzanır. Sıfırlamak için iki kez dokunun; ok tuşları topuzu hafifçe kaydırır. Tonunuz ruh hali başına hatırlanır. Uyku için ton pedi yoktur.
+- **Ses düzeyi**: sistem sesinden ayrıdır ve hatırlanır.
+
+## Mini oynatıcıyı ayırma
+
+Bir ses manzarası çalarken, Ses manzaraları iletişim kutusunda **Oynatıcıyı ayır** seçeneği bulunur. Oynat/duraklat, sahne ve bir **Uygulamaya dön** düğmesi içeren, her zaman üstte duran küçük bir oynatıcı yüzdürür. Yalnızca kapatma düğmesi onu kaldırır.
+
+## İkisini birlikte çalıştırma
+
+**Odak moduyla başlat**, Ses manzaraları iletişim kutusunda ve varsayılan olarak açıktır; ikisini birbirine bağlar: bir odak oturumu başlatmak, hiçbir şey çalmıyorsa ses manzarasını başlatır, oturumu bitirmek ise elle başlattığınız durumda bile onu durdurur. Bağımsız tutmak için kapatın.
+
+Ses manzarası, uygulamayı yeniden başlattıktan sonra kendi kendine devam etmez. İletişim kutusunu açın ve **Oynat**'a basın.
 
 ## Sorun giderme
 
-### Ton pedi eksik
+### Ses manzaraları girdisi yok
 
-Uyku ruh halindesiniz; bu ruh hali kasıtlı olarak ayarlanamaz. Pedin geri
-gelmesi için Odak veya Rahatla ruh haline geçin.
-
-### Uygulama yeniden başlatıldıktan sonra hiçbir şey çalmıyor
-
-Bu tasarım gereğidir — oynatma, uygulama başlatıldığında her zaman durdurulur.
-Paneli açıp yeniden **Oynat**’a basın. Yine sessiz kalırsa paneldeki, sistem
-sesinden ayrı olan ses kaydırıcısını denetleyin.
-
-### Hava durumu veya sıcaklık yanlış görünüyor
-
-Sahne, etkin çalışma alanının konumunu izler. Yeniden almak için paneldeki
-**Hava durumunu yenile**’ye basın.
+Linux'ta masaüstü uygulaması ses çalmak için libmpv kullanır. Kurulu değilse girdi gizlenir.
 
 ## İlgili kılavuzlar
 
 - [Bildirimleri yapılandırma](/tr-TR/kilavuz/nasil-yapilir/bildirimler/)
+- [Uygulamayı menü çubuğunda tutun](/tr-TR/kilavuz/nasil-yapilir/masaustu-uygulamasi/)
 - [Klavye kısayolları](/tr-TR/kilavuz/referans/klavye-kisayollari/)

@@ -16,13 +16,13 @@ import '../../../../helpers/test_wrap.dart';
 
 /// Helper: a minimal pipeline definition for testing.
 PipelineDefinition _pipeline({
-  String templateId = 'test-template',
+  String pipelineId = 'test-pipeline',
   String name = 'Test Pipeline',
   String? description,
   List<PipelineInput> inputs = const [],
 }) {
   return PipelineDefinition(
-    templateId: templateId,
+    pipelineId: pipelineId,
     workspaceId: 'ws-1',
     name: name,
     description: description,
@@ -75,7 +75,7 @@ Widget _wrap({
   required AsyncValue<List<PipelineDefinition>> pipelines,
   List<Repo> repos = const [],
   String? workspaceId,
-  String? initialTemplateId,
+  String? initialPipelineId,
 }) {
   final overrides = [
     manuallyRunnablePipelinesProvider('ws-1').overrideWith((ref) => pipelines),
@@ -92,7 +92,7 @@ Widget _wrap({
 
   return ProviderScope(
     overrides: overrides,
-    child: testWrap(PipelineRunScreen(initialTemplateId: initialTemplateId)),
+    child: testWrap(PipelineRunScreen(initialPipelineId: initialPipelineId)),
   );
 }
 
@@ -186,9 +186,9 @@ void main() {
 
     testWidgets('renders multiple pipelines in the sidebar', (tester) async {
       final pipelines = [
-        _pipeline(templateId: 'tmpl-a', name: 'Alpha'),
-        _pipeline(templateId: 'tmpl-b', name: 'Beta'),
-        _pipeline(templateId: 'tmpl-c', name: 'Gamma'),
+        _pipeline(pipelineId: 'tmpl-a', name: 'Alpha'),
+        _pipeline(pipelineId: 'tmpl-b', name: 'Beta'),
+        _pipeline(pipelineId: 'tmpl-c', name: 'Gamma'),
       ];
 
       await tester.pumpWidget(
@@ -201,35 +201,35 @@ void main() {
       expect(find.text('Gamma'), findsOneWidget);
     });
 
-    testWidgets('pre-selects the pipeline matching initialTemplateId', (
+    testWidgets('pre-selects the pipeline matching initialPipelineId', (
       tester,
     ) async {
       await tester.pumpWidget(
         _wrap(
           pipelines: AsyncValue.data([
-            _pipeline(templateId: 'tmpl-a', name: 'Alpha'),
-            _pipeline(templateId: 'tmpl-b', name: 'Beta'),
+            _pipeline(pipelineId: 'tmpl-a', name: 'Alpha'),
+            _pipeline(pipelineId: 'tmpl-b', name: 'Beta'),
           ]),
           workspaceId: 'ws-1',
-          initialTemplateId: 'tmpl-b',
+          initialPipelineId: 'tmpl-b',
         ),
       );
 
       // Beta is pre-selected — appears in sidebar AND form header.
       expect(find.text('Beta'), findsNWidgets(2));
 
-      // Alpha's tile uses templateId as description.
+      // Alpha's tile uses pipelineId as description.
       expect(find.text('tmpl-a'), findsOneWidget);
     });
 
-    testWidgets('pre-selects first pipeline when initialTemplateId is null', (
+    testWidgets('pre-selects first pipeline when initialPipelineId is null', (
       tester,
     ) async {
       await tester.pumpWidget(
         _wrap(
           pipelines: AsyncValue.data([
-            _pipeline(templateId: 'tmpl-a', name: 'Alpha'),
-            _pipeline(templateId: 'tmpl-b', name: 'Beta'),
+            _pipeline(pipelineId: 'tmpl-a', name: 'Alpha'),
+            _pipeline(pipelineId: 'tmpl-b', name: 'Beta'),
           ]),
           workspaceId: 'ws-1',
         ),
@@ -240,16 +240,16 @@ void main() {
     });
 
     testWidgets(
-      'pre-selects first pipeline when initialTemplateId is unknown',
+      'pre-selects first pipeline when initialPipelineId is unknown',
       (tester) async {
         await tester.pumpWidget(
           _wrap(
             pipelines: AsyncValue.data([
-              _pipeline(templateId: 'tmpl-a', name: 'Alpha'),
-              _pipeline(templateId: 'tmpl-b', name: 'Beta'),
+              _pipeline(pipelineId: 'tmpl-a', name: 'Alpha'),
+              _pipeline(pipelineId: 'tmpl-b', name: 'Beta'),
             ]),
             workspaceId: 'ws-1',
-            initialTemplateId: 'tmpl-unknown',
+            initialPipelineId: 'tmpl-unknown',
           ),
         );
 
@@ -262,8 +262,8 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           pipelines: AsyncValue.data([
-            _pipeline(templateId: 'tmpl-a', name: 'Alpha'),
-            _pipeline(templateId: 'tmpl-b', name: 'Beta'),
+            _pipeline(pipelineId: 'tmpl-a', name: 'Alpha'),
+            _pipeline(pipelineId: 'tmpl-b', name: 'Beta'),
           ]),
           workspaceId: 'ws-1',
         ),
@@ -289,8 +289,8 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           pipelines: AsyncValue.data([
-            _pipeline(templateId: 'tmpl-a', name: 'Alpha'),
-            _pipeline(templateId: 'tmpl-b', name: 'Beta'),
+            _pipeline(pipelineId: 'tmpl-a', name: 'Alpha'),
+            _pipeline(pipelineId: 'tmpl-b', name: 'Beta'),
           ]),
           workspaceId: 'ws-1',
         ),
@@ -711,13 +711,13 @@ void main() {
       expect(find.text('Does something useful'), findsNWidgets(2));
     });
 
-    testWidgets('falls back to templateId as description', (tester) async {
+    testWidgets('falls back to pipelineId as description', (tester) async {
       await tester.pumpWidget(
         _wrap(pipelines: AsyncValue.data([_pipeline()]), workspaceId: 'ws-1'),
       );
 
-      // When description is null, the tile shows templateId.
-      expect(find.text('test-template'), findsOneWidget);
+      // When description is null, the tile shows pipelineId.
+      expect(find.text('test-pipeline'), findsOneWidget);
     });
 
     // ── Back button ──────────────────────────────────────────────────────

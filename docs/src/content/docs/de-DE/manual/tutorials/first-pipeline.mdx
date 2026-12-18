@@ -1,101 +1,74 @@
 ---
 title: Deine erste Pipeline bauen
-description: Lege eine Pipeline-Vorlage an, konfiguriere ihren Schritt, lass manuelle Läufe zu und starte einen.
+description: Erstelle eine Pipeline, gib ihr einen Raum und einen Agentenschritt und starte einen Lauf.
 slug: de-DE/handbuch/tutorials/erste-pipeline
-sourceHash: 242b89933f53d247be8ed31007e625df4a043d73
+sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
 ---
 
 ## Was du baust
 
 Am Ende dieser Anleitung hast du:
 
-- Eine gespeicherte Pipeline-Vorlage, die einen Agenten mit einem Prompt losschickt
-- Eingeschaltete manuelle Läufe, sodass du die Vorlage von Hand starten kannst
-- Einen abgeschlossenen Lauf, mit sichtbarer Eingabe und Ausgabe des Schritts
+- Eine gespeicherte Pipeline, die eine Konversation zu einem deiner Repositories öffnet und einen Agenten in sie schickt
+- Einen abgeschlossenen Lauf, bei dem die Arbeit des Agenten Schritt für Schritt sichtbar ist
 
-Voraussetzung: [Deinen ersten Agenten starten](/de-DE/handbuch/tutorials/erster-agent/) ist abgeschlossen, du hast also einen Agenten mit Adapter und Modell.
+Voraussetzung: [Deinen ersten Agenten starten](/de-DE/handbuch/tutorials/erster-agent/) ist abgeschlossen, du hast also einen Agenten mit Adapter und Modell und ein mit dem Arbeitsbereich verknüpftes Repository.
 
-Eine Pipeline ist ein DAG aus Schritten. Vorlagen legen den Graphen fest, Läufe sind Ausführungen. Das Modell dahinter steht unter [Pipelines und Automatisierung](/de-DE/handbuch/konzepte/pipelines/), das vollständige Schrittvokabular unter [Pipeline-Schrittarten](/de-DE/handbuch/referenz/pipeline-schritte/).
+## Schritt 1: Eine Pipeline anlegen
 
-## Schritt 1: Eine Vorlage anlegen
+1. Geh zu **Einstellungen → Arbeitsbereich → Pipelines**
+2. Klicke auf **Neue Pipeline**
+3. Drück auf **Umbenennen** (den Stift neben dem Titel) und nenne sie `code_quality_check`
 
-1. Geh zu **Einstellungen → Arbeitsbereich → Pipeline-Vorlagen**
-2. Klicke auf **Neue Vorlage**
+**Kontrollpunkt.** Die Fläche enthält einen Auslöser **Manueller Lauf**. Er ist bereits aktiviert, die Pipeline lässt sich also von Hand starten.
 
-Der Editor öffnet sich auf einem angelegten Gerüst namens **Neue Pipeline** (ID `pipeline_N`).
-Klicke in der Kopfzeile auf den Titel und benenne ihn um — für diese Anleitung
-passt `code_quality_check`. Einen Dialog für die ID gibt es nicht, und auch kein
-Beschreibungsfeld.
+## Schritt 2: Eine Konversation öffnen
 
-Die Zeichenfläche ist nicht leer. Eine neue Vorlage ist schon verdrahtet als
-**Trigger → Step → Endmarke**: „Step“ ist ein Prompt-Agenten-Knoten, und die
-Endmarke ist eine unsichtbare Sentinel, die der Editor auf jede erreichbare Senke
-neu verdrahtet.
+Agentenschritte laufen in einem Raum, den der Lauf zuerst öffnet.
 
-Den **Step**, der schon da ist, konfigurierst du.
+1. Zieh **Open conversation** aus der **Knotenbibliothek** auf die Fläche
+2. Zieh vom Ausgabeport am rechten Rand von **Manueller Lauf** auf den neuen Knoten
+3. Wähle **Open conversation** und wähle unter **Zu klonende Repositories** dein Repository aus. Im Feld **Branch (Standard)** trägst du dessen Standardbranch ein, etwa `main`
 
-## Schritt 2: Den Schritt konfigurieren
+**Kontrollpunkt.** Eine Verbindung läuft von **Manueller Lauf** zu **Open conversation**.
 
-1. Klicke auf der Zeichenfläche auf den Knoten **Step**
-2. Setze im Panel **Knoten-Konfiguration** rechts:
+## Schritt 3: Den Agentenschritt hinzufügen
+
+1. Zieh **Custom prompt** auf die Fläche
+2. Zieh vom Ausgabeport von **Open conversation** auf ihn
+3. Wähle **Custom prompt** und setze:
    - **Agent**: deinen Agenten aus der vorigen Anleitung
-   - **Prompt-Vorlage**: „Prüfe den Code auf dem aktuellen Branch auf Qualitätsprobleme. Liste auf, was du findest.“
-3. **Auslöser von** lässt du unverändert — der Knoten ist schon so verdrahtet, dass er nach Trigger feuert
+   - **Prompt-Vorlage**: „Prüfe den Code in diesem Repository auf Qualitätsprobleme. Liste auf, was du findest.“
 
-## Schritt 3: Speichern
+**Kontrollpunkt.** Das Feld **Bereich** des Knotens lautet **Opened by Open conversation**.
+
+## Schritt 4: Speichern
 
 Klicke in der Kopfzeile des Editors auf **Speichern**.
 
-**Kontrollpunkt.** Die Beschriftung „Nicht gespeicherte Änderungen“ verschwindet.
-
-## Schritt 4: Manuelle Läufe zulassen
-
-1. Klicke auf der Zeichenfläche auf die gestrichelte Kachel **Auslöser hinzufügen** (oder ziehe **Manueller Lauf**
-   aus dem Abschnitt **Auslöser** der Knotenbibliothek) und wähle **Manueller Lauf**.
-2. Wähle diesen Knoten. Schalte im Inspektor rechts **Aktiviert** ein —
-   „Auf der Ausführungsseite anzeigen und manuell starten.“
-
-Das ist nicht optional, und es ist leicht zu übersehen. Eine neue Vorlage wird mit **gar keiner Trigger-Zeile** angelegt, die Ausführungsseite führt sie also nicht auf und es gibt nichts zu starten, bis du das einschaltest. Der Schalter schreibt den Trigger sofort und wartet nicht auf ein weiteres Speichern.
-
-Derselbe Schalter steckt hinter **Manuelle Ausführung** in der Kopfzeile des Editors, neben den deklarierten Eingaben der Vorlage.
+**Kontrollpunkt.** Die Beschriftung **Nicht gespeicherte Änderungen** verschwindet.
 
 ## Schritt 5: Ausführen
 
 1. Klicke in der Seitenleiste auf **Pipelines**
 2. Klicke in der Kopfzeile auf **Pipeline ausführen**
 3. Wähle in der linken Leiste `code_quality_check`
-4. Klicke im Formular auf **Pipeline ausführen** — deine Vorlage deklariert keine Eingaben, es gibt also nichts auszufüllen
+4. Klicke im Formular auf **Pipeline ausführen** — deine Pipeline deklariert keine Eingaben, es gibt also nichts auszufüllen
 
 **Kontrollpunkt.** Ein Toast bestätigt, dass der Lauf gestartet ist, und Control Center öffnet die Detailseite des Laufs.
 
-Die Engine legt den Laufdatensatz an, schließt den Trigger ab, plant den Schritt ein, schickt den Agenten los und schließt den Lauf ab, sobald der eingehende Zweig der Endmarke fertig ist.
+## Schritt 6: Den Agenten beobachten
 
-## Schritt 6: Das Ergebnis prüfen
+Klicke im Graphen auf den Schritt **Custom prompt**, um sein Detailpanel zu öffnen:
 
-Klicke im Lauf auf den Schritt, um sein Detailpanel zu öffnen:
+- **Agent-Aktivität** zeigt den Lauf des Agenten, mit einem Live-Transkript dessen, was er liest und schreibt
+- **Ausgabe** enthält, was er nach Abschluss eingereicht hat
 
-- Die Zeitstempel **Gestartet** und **Abgeschlossen** sowie die **Dauer**
-- **Eingabe**: der Zustand, der an den Schritt übergeben wurde
-- **Ausgabe**: was er erzeugt hat — hier die Antwort des Agenten
-- **Agent-Aktivität**, mit einem Link in die Unterhaltung, die der Schritt geführt hat
-
-**Kontrollpunkt.** Der Schritt steht auf Completed, und seine Ausgabe enthält die Review des Agenten.
-
-## Weitere Schritte hinzufügen
-
-Knoten fügst du hinzu, indem du einen Eintrag aus der Knotenbibliothek links auf
-die Zeichenfläche ziehst oder direkt hinter einem Knoten auf **Schritt hinzufügen** (`+`)
-drückst. Ziehe vom Ausgabeport eines Knotens auf einen anderen, um sie zu
-verbinden, oder wähle den neuen Knoten und tippe unter **Auslöser von** den
-vorgelagerten Schritt an.
-
-Die Endmarke wird nicht gezeichnet und lässt sich nicht auswählen. Der Editor
-verdrahtet sie neu auf jede erreichbare Senke, sodass ein Knoten, den du hinter
-dem angelegten **Step** hinzufügst, trotzdem läuft.
+**Kontrollpunkt.** Jeder Schritt steht auf Completed, und seine Ausgabe enthält die Review des Agenten.
 
 ## Rückblick
 
-Du hast eine Vorlage angelegt, den Prompt-Agenten-Knoten konfiguriert, mit dem sie angelegt wurde, sie gespeichert, manuell ausführbar gemacht, einen Lauf gestartet und Eingabe sowie Ausgabe des Schritts gelesen.
+Du hast eine Pipeline angelegt, ihr einen Raum in deinem Repository gegeben, einen Agentenschritt hinzugefügt, sie gespeichert, einen Lauf gestartet und dem Agenten bei der Arbeit zugesehen.
 
 Pipelines werden viel größer als das — bedingte Router, parallele Zweige, Join-Knoten, For-each-Fan-out, menschliche Freigabetore — die Form bleibt dieselbe: Schritte in einem DAG, die Zustand weiterreichen.
 

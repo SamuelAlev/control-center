@@ -2,25 +2,25 @@
 title: Ciclul de viață al tichetelor
 description: Câmpurile, stările, tranzițiile și relațiile tichetelor, plus punctul de trecere al mutațiilor.
 slug: ro-RO/manual/referinta/ciclul-de-viata-al-tichetelor
-sourceHash: a1a2da0284f1d87384b7f3b498af011e68d52d45
+sourceHash: ab8ff2af70dedde5755b45c9482a8333f175b2fd
 ---
 
 ## Stările tichetelor
 
-| Stare        | Șir stocat   | Descriere                                         |
-| ------------ | ------------ | ------------------------------------------------- |
-| `backlog`    | `backlog`    | Înregistrat, încă netriat în coada activă         |
-| `open`       | `open`       | Triat și pregătit de lucru, dar neînceput         |
-| `inProgress` | `inProgress` | Se lucrează efectiv la el                        |
-| `blocked`    | `blocked`    | Început, dar blocat de ceva extern                |
-| `inReview`   | `inReview`   | Munca este gata, în așteptarea revizuirii         |
-| `done`       | `done`       | Finalizat cu succes (stare finală)                |
-| `failed`     | `failed`     | Finalizat cu o eroare (stare finală)              |
-| `cancelled`  | `cancelled`  | Abandonat (stare finală)                          |
+| Stare        | Afișat ca   | Descriere                                     |
+| ------------ | ----------- | ----------------------------------------------- |
+| `backlog`    | Backlog     | Înregistrat, încă netriat în coada activă         |
+| `open`       | De făcut    | Triat și pregătit de lucru, dar neînceput         |
+| `inProgress` | În lucru     | Se lucrează efectiv la el                        |
+| `blocked`    | Blocat      | Început, dar blocat de ceva extern       |
+| `inReview`   | În revizuire | Munca este gata, în așteptarea revizuirii         |
+| `done`       | Finalizat   | Finalizat cu succes (stare finală)                |
+| `failed`     | Eșuat       | Finalizat cu o eroare (stare finală)              |
+| `cancelled`  | Anulat      | Abandonat (stare finală)                          |
 
 Valorile de stare sunt stocate în camelCase (`inProgress`, `inReview`), niciodată `in_progress`. O valoare stocată null este interpretată ca `open`; o valoare necunoscută aruncă o excepție în loc să fie convertită.
 
-`tryParseLoose` acceptă aliasuri furnizate de agent, ignorând majusculele și caracterele `-` / `_` / spațiu:
+Instrumentele agentului acceptă aceste aliasuri, ignorând majusculele și caracterele `-` / `_` / spațiu:
 
 | Stare        | Aliasuri acceptate                            |
 | ------------ | --------------------------------------------- |
@@ -34,16 +34,7 @@ Valorile de stare sunt stocate în camelCase (`inProgress`, `inReview`), nicioda
 
 ## Tranzițiile de stare
 
-```
-backlog ──→ open ──→ inProgress ──→ inReview ──→ done
-                     │    │           │
-                     │    └──→ failed ┘
-                     └──→ blocked ──→ inProgress
-
-Any non-terminal status ──→ cancelled; inReview ──→ failed
-```
-
-**Acest graf îi leagă doar pe agenți și pe automatizări.** `TicketWorkflowService.transitionStatus` îl verifică atunci când `force` este false — instrumentele MCP și reconciliatorii. O tranziție ilegală acolo este înregistrată în jurnal și ignorată. Orice schimbare de stare făcută de utilizator din interfață transmite `force: true` și ocolește complet graful, așa că un om poate muta un tichet în orice stare listată de selector (orice stare în afară de `failed`), inclusiv redeschiderea uneia finale. Agenții marchează `failed` cu `fail_ticket`.
+**Acest graf îi leagă doar pe agenți și pe automatizări.** O tranziție ilegală dintr-un instrument al agentului sau dintr-un reconciliator este înregistrată în jurnal și ignorată. O persoană din interfață poate muta un tichet în orice stare listată de selector (orice stare în afară de `failed`), inclusiv redeschiderea uneia finale. Agenții marchează `failed` cu `fail_ticket`.
 
 O stare poate trece oricând în ea însăși. Stările finale nu au muchii de ieșire.
 
@@ -60,10 +51,10 @@ O stare poate trece oricând în ea însăși. Stările finale nu au muchii de i
 
 ## Prioritățile tichetelor
 
-Stocată ca întreg pe scara nativă 0–4 a Linear. O valoare necunoscută este interpretată ca `none`.
+Stocată ca întreg pe scara nativă 0–4 a Linear. O valoare necunoscută este interpretată ca `none`. Instrumentul `create_ticket` primește valoarea întreagă.
 
 | Prioritate | Stocat ca |
-| ---------- | --------- |
+| -------- | --------- |
 | `none`     | `0`       |
 | `urgent`   | `1`       |
 | `high`     | `2`       |
@@ -72,39 +63,37 @@ Stocată ca întreg pe scara nativă 0–4 a Linear. O valoare necunoscută este
 
 ## Furnizorii de tichete
 
-O valoare stocată necunoscută sau null este interpretată ca `local`.
+Furnizorul de tichete al spațiului de lucru, setat în **Setări → Spațiu de lucru → Integrări → Tichete**. O valoare stocată necunoscută sau nulă este interpretată ca `local`.
 
 | Furnizor | Stare                                                    |
-| -------- | -------------------------------------------------------- |
+| -------- | ------------------------------------------------------ |
 | `local`  | Stocat în întregime în baza de date a spațiului de lucru; valoarea implicită |
 | `linear` | Deținut la distanță, oglindit local                      |
+| `jira`   | Listat ca fiind în curând; nu poate fi selectat              |
+| `clickup` | Listat ca fiind în curând; nu poate fi selectat              |
 
-Adaptoarele de sincronizare se află în `packages/cc_infra/lib/src/tickets/sync/` pentru Linear,
-GitHub Issues, Jira Cloud și ClickUp. GitHub Issues este doar un furnizor de adaptor
-de sincronizare (`vendorId: github`) — nu este o valoare `TicketProvider`, așa că
-un issue GitHub preluat este stocat cu `originKind: externalSync` și cu
-`provider: local` implicit. Maparea furnizorului se află în `ticket_sync_links`.
+Adaptoarele de sincronizare a tichetelor există pentru Linear, GitHub Issues, Jira Cloud și ClickUp. GitHub Issues este doar un furnizor de sincronizare, nu un furnizor: un issue GitHub preluat este stocat cu `provider: local` și `originKind: externalSync`.
 
 ## Proveniența tichetelor
 
-`createTicket` scrie `manual`. O preluare de la un furnizor scrie `externalSync`.
-Copiii delegați rămân `manual`.
-
 | Valoare        | Semnificație                                                 |
-| -------------- | ------------------------------------------------------------ |
-| `manual`       | Implicit la `createTicket` (rânduri umane, ale agenților și cele delegate) |
-| `externalSync` | Setat de `TicketSyncEngine` la o preluare de la un furnizor  |
+| ----------------- | ------------------------------------------------------------ |
+| `manual`          | Implicit pe fiecare tichet creat (uman, al agentului și delegat) |
+| `externalSync`    | Setat la o preluare de la un furnizor                                         |
+| `pipelineStep`    | Declarat; nimic nu îl scrie                                  |
+| `agentDelegation` | Declarat; nimic nu îl scrie                                  |
+| `recovery`        | Declarat; nimic nu îl scrie                                  |
 
 ## Câmpurile tichetului
 
-Agregatul acoperă două preocupări pe un singur rând. **Oglinda** (furnizor, chei, titlu, descriere, prioritate, etichete, stări, marcaje temporale) este un cache pentru un furnizor de la distanță și este rescrisă în întregime de o reîmprospătare. **Suprapunerea** (atribuire, delegare, spațiu, părinte, proiect, PR-uri legate) există doar în Control Center și o reîmprospătare nu o atinge niciodată.
+**Oglinda** (furnizor, chei, titlu, descriere, prioritate, etichete, stări, marcaje temporale) este un cache pentru un furnizor de la distanță și este rescrisă în întregime de o reîmprospătare. **Suprapunerea** (atribuire, delegare, spațiu, părinte, proiect, PR-uri legate) există doar în Control Center și o reîmprospătare nu o atinge niciodată.
 
 | Câmp                     | Tip                        | Descriere                                                                                  |
 | ------------------------ | -------------------------- | ------------------------------------------------------------------------------------------ |
 | `id`                     | `String`                   | UUID v4                                                                                    |
 | `workspaceId`            | `String`                   | Spațiul de lucru proprietar                                                               |
 | `provider`               | `TicketProvider`           | Backend-ul care deține datele canonice (implicit `local`)                                  |
-| `externalKey`            | `String?`                  | Cheie nativă a furnizorului (de ex. `LIN-123`). `createTicket` local scrie aici un UUID *separat*, nu `id`-ul rândului |
+| `externalKey`            | `String?`                  | Cheie nativă a furnizorului (de ex. `LIN-123`). Un tichet local primește aici un UUID *separat*, nu `id`-ul rândului |
 | `url`                    | `String?`                  | URL web la furnizorul de la distanță                                                      |
 | `title`                  | `String`                   | Rezumat scurt; nu poate fi gol                                                            |
 | `description`            | `String?`                  | Conținut Markdown mai lung                                                                |
@@ -112,16 +101,16 @@ Agregatul acoperă două preocupări pe un singur rând. **Oglinda** (furnizor, 
 | `labels`                 | `List<String>`             | Etichete libere                                                                           |
 | `status`                 | `TicketStatus`             | Starea normalizată canonică                                                               |
 | `rawStatus`              | `String?`                  | Numele stării native al furnizorului de la distanță, păstrat pentru afișare fără pierderi  |
-| `externalSyncedAt`       | `DateTime?`                | Ultima sincronizare multi-furnizor; null până la prima. Maparea per furnizor se află în `ticket_sync_links` |
-| `parentTicketId`         | `String?`                  | Părintele din arborele de delegare / descompunere                                         |
+| `parentTicketId`         | `String?`                  | Părintele din arborele de delegare / descompunere. Ștergerea părintelui setează acest câmp la null           |
 | `projectId`              | `String?`                  | Proiectul proprietar; nu este trimis niciodată către un sistem de la distanță             |
 | `assignedAgentId`        | `String?`                  | Id-ul principalului atribuit (doar metadate — atribuirea nu trimite nimic)                 |
 | `assigneeType`           | `PrincipalType`            | Ce fel de principal numește `assignedAgentId` — `user` sau `agent` (implicit `agent`)      |
 | `createdByType`          | `PrincipalType?`           | Felul principalului care a creat tichetul (`user` sau `agent`); null pentru rândurile create de sistem |
 | `createdById`            | `String?`                  | Id-ul principalului care a creat tichetul                                                 |
-| `assignedTeamId`         | `String?`                  | Echipa atribuită (doar metadate)                                                          |
+| `assignedTeamId`         | `String?`                  | Echipa atribuită; atribuirea uneia trezește liderul echipei                                       |
 | `delegatedByAgentId`     | `String?`                  | Agentul care a delegat acest tichet                                                       |
-| `delegationDepth`        | `int`                      | Adâncimea în lanțul de delegare; rădăcina este `0`, verificată față de plafonul de adâncime maximă |
+| `delegatedFromConversationId` | `String?`                  | Conversația în care agentul delegat este trezit când acest tichet se rezolvă                     |
+| `delegationDepth`        | `int`                      | Adâncimea în lanțul de delegare; `0` pentru un tichet pe care nimeni nu l-a delegat, `1` pentru o delegare rădăcină |
 | `delegationRootTicketId` | `String?`                  | Rădăcina lanțului de delegare; null pentru un tichet rădăcină                             |
 | `spaceId`                | `String?`                  | Conversația din care a provenit tichetul sau spațiul agentului care deleagă               |
 | `errorMessage`           | `String?`                  | Setat când `status` este `failed`                                                         |
@@ -136,7 +125,7 @@ Agregatul acoperă două preocupări pe un singur rând. **Oglinda** (furnizor, 
 | `updatedAt`              | `DateTime`                 | Ultima mutație (reîmprospătare a oglinzii sau modificare a suprapunerii)                   |
 | `version`                | `int`                      | Contor de concurență optimistă, incrementat la fiecare mutație                            |
 | `originKind`             | `TicketOriginKind`         | Cum a fost creat tichetul (implicit `manual`)                                             |
-| `collaborators`          | `List<TicketCollaborator>` | Populate de către depozit la cerere                                                       |
+| `collaborators`          | `List<TicketCollaborator>` | Agenți și persoane atașați ca `assignee`, `collaborator` sau `reviewer`                     |
 
 Derivate: `isTerminal`, `isRemote` (`provider != local`), `isAssignedToUser` și `displayKey` (`externalKey ?? id` — tichetele locale afișează așadar UUID-ul separat de la creare, nu `id`-ul rândului).
 
@@ -150,48 +139,36 @@ Muchiile stocate sunt rânduri direcționate în `ticket_links`:
 | `relatesTo`   | `relates_to`   | Relație simetrică               |
 | `duplicateOf` | `duplicate_of` | Sursa este un duplicat al țintei |
 
-Vocabularul folosit de interfață și de `ticket_relation` este `TicketRelationKind`, derivat dintr-o muchie stocată plus capătul pe care se află subiectul:
+Interfața și instrumentul `ticket_relation` folosesc tipuri de relație, derivate dintr-o muchie stocată plus capătul pe care se află tichetul:
 
-| Fel            | Derivat din                                          |
-| -------------- | ---------------------------------------------------- |
-| `blockedBy`    | Un rând `blocks` în care subiectul este ținta       |
-| `blocking`     | Un rând `blocks` în care subiectul este sursa       |
-| `relatedTo`    | Un rând `relates_to` (simetric)                      |
-| `duplicateOf`  | Un rând `duplicate_of` în care subiectul este sursa |
-| `duplicatedBy` | Un rând `duplicate_of` în care subiectul este ținta |
-| `subIssueOf`   | `tickets.parent_ticket_id` pe subiect                |
-| `parentOf`     | `tickets.parent_ticket_id` pe celălalt tichet        |
-
-Legăturile de părinte și de sub-sarcină **nu** sunt rânduri `ticket_links` — ele se află în `tickets.parent_ticket_id`.
+| Tip            | Afișat ca      | Derivat din                                         |
+| -------------- | ------------- | ---------------------------------------------------- |
+| `blockedBy`    | Blocat de      | Un rând `blocks` în care subiectul este ținta       |
+| `blocking`     | Blochează      | Un rând `blocks` în care subiectul este sursa       |
+| `relatedTo`    | Legat de       | Un rând `relates_to` (simetric)                      |
+| `duplicateOf`  | Duplicat al    | Un rând `duplicate_of` în care subiectul este sursa |
+| `duplicatedBy` | Duplicat de    | Un rând `duplicate_of` în care subiectul este ținta |
+| `subIssueOf`   | Părinte        | `parentTicketId` pe subiect                          |
+| `parentOf`     | Subtichete     | `parentTicketId` pe celălalt tichet                  |
 
 ## Evenimente de domeniu
 
-Aceste opt clase se află în `packages/cc_domain/lib/core/domain/events/ticketing_events.dart`. Nu există `TicketStarted`, `TicketDelegated`, `TicketCollaboratorAdded` sau `ExternalTicketWebhookReceived`.
+| Eveniment                 | Declanșat când                                         | Declanșator de pipeline |
+| ------------------------- | -------------------------------------------------- | :--------------: |
+| `TicketCreated`           | Tichetul este creat                                  |        ✓         |
+| `TicketAssigned`          | Tichetul este atribuit unui principal sau unei echipe          |        ✓         |
+| `TicketCompleted`         | Munca se încheie cu succes                         |        ✓         |
+| `TicketFailed`            | Munca eșuează                                         |        ✓         |
+| `TicketCancelled`         | Tichetul este anulat                                  |        ✓         |
+| `TicketStatusChanged`     | Orice schimbare de stare                              |        ✓         |
+| `TicketReassigned`        | Tichetul este reatribuit                              |        —         |
+| `TicketDetailsUpdated`    | Titlul, descrierea, prioritatea sau etichetele se schimbă     |        —         |
 
-| Eveniment                 | Declanșat când                                        |
-| ------------------------- | ----------------------------------------------------- |
-| `TicketCreated`           | Tichetul este creat                                   |
-| `TicketAssigned`          | Tichetul este atribuit unui principal sau unei echipe |
-| `TicketCompleted`         | Munca se încheie cu succes                            |
-| `TicketFailed`            | Munca eșuează                                         |
-| `TicketCancelled`         | Tichetul este anulat                                  |
-| `TicketStatusChanged`     | Orice schimbare de stare                              |
-| `TicketReassigned`        | Tichetul este reatribuit                              |
-| `TicketDetailsUpdated`    | Titlul, descrierea, prioritatea sau etichetele se schimbă |
-
-`TicketAssigned` este un semnal de audit și de notificare și un trigger de pipeline. Atribuirea către un agent nu pornește nicio rulare — nu există niciun dispecer de tichete care să supravegheze `assignedAgentId`. Atribuirea către o echipă este excepția: `TeamRoutingService` îl trimite pe liderul echipei. Adăugarea unui colaborator scrie un rând și nu publică nimic. Un webhook de la un furnizor este aplicat prin `TicketSyncEngine` fără un eveniment de domeniu.
+Adăugarea unui colaborator nu publică niciun eveniment, iar un webhook al furnizorului este aplicat fără niciunul.
 
 ## Punctul de trecere al mutațiilor
 
-`TicketWorkflowService` deține fiecare mutație.
-
-| Mecanism               | Detaliu                                                                                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Punct de trecere unic  | Toate mutațiile trec prin `_mutate`, care încarcă rândul și apelează `_assertWorkspace` înainte de a aplica                                     |
-| Izolarea spațiilor de lucru | `_assertWorkspace` aruncă `WorkspaceMismatchException` când `workspaceId` al rândului încărcat nu corespunde celui al apelantului            |
-| Concurență optimistă   | `_mutate` scrie cu `expectedVersion` setat la `version`-ul tocmai citit și reîncearcă la `ConcurrencyConflictException`, recitind starea proaspătă |
-| Revendicare exclusivă  | `tryCheckout` / `releaseCheckout`; un al doilea agent care revendică un tichet deja rezervat primește `CheckoutConflictException`                |
-| Garda de tranziție     | `canTransitionTo`, aplicată doar când `force` este false                                                                                          |
+Fiecare modificare a unui tichet trece prin `TicketWorkflowService`. Verifică faptul că tichetul aparține spațiului de lucru al apelantului (altfel `WorkspaceMismatchException`), scrie cu `version` pe care tocmai a citit-o și reîncearcă la o modificare concurentă, iar graful de tranziții se aplică doar când modificarea nu este forțată.
 
 ## Vezi și
 

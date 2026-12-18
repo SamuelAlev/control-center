@@ -2,70 +2,31 @@
 title: Jalankan pipeline secara manual
 description: Mulakan larian pipeline dari pelancar, isi inputnya dan tiba di butiran larian.
 slug: ms-MY/manual-pengguna/panduan-cara/jalankan-pipeline
-sourceHash: 0c659063f3bb31367aad6022dfeba7c9c66c2c19
+sourceHash: 8efa41b29c4900824a4b1ca737b13fdf3563a606
 ---
-
-Panduan ini merangkumi cara memulakan larian secara manual. Untuk memantau satu
-larian, membaca output langkah dan memulihkan daripada kegagalan, lihat
-[Pantau larian pipeline](/ms-MY/manual-pengguna/panduan-cara/pantau-pipeline/).
 
 ## Mulakan satu larian
 
 1. Klik **Pipeline** pada bar sisi ruang kerja.
-2. Tekan **Jalankan pipeline** pada pengepala. Anda tiba di pelancar
-   (`/workspaces/<workspace-id>/pipelines/run`).
-3. Pilih satu templat daripada rel kiri. Setiap kad memaparkan nama templat,
-   penerangannya dan sama ada ia menerima input.
-4. Isi borang input di sebelah kanan. Medan wajib menyekat butang sehingga ia
-   mempunyai nilai; templat tanpa input menyatakan sedemikian.
+2. Tekan **Jalankan pipeline** dalam pengepala.
+3. Pilih satu pipeline dari rel kiri. Setiap kad memaparkan nama pipeline, penerangannya dan sama ada ia menerima input.
+4. Isi borang input di sebelah kanan. Medan wajib menyekat butang sehingga ia mempunyai nilai.
 5. Tekan **Jalankan pipeline**.
 
-Anda tiba di halaman butiran larian, dengan kanvas graf yang dipaparkan secara
-langsung.
+Anda tiba di halaman butiran larian, dengan kanvas graf yang dipaparkan secara langsung. Untuk mengikutinya, lihat [Pantau larian pipeline](/ms-MY/manual-pengguna/panduan-cara/pantau-pipeline/).
 
 ## Jika rel kosong
 
-Pelancar memaparkan sesuatu templat hanya apabila **kedua-duanya** benar:
+Pelancar hanya memaparkan pipeline apabila **kedua-dua** perkara ini benar:
 
-- Togol templat dihidupkan dalam **Tetapan → Ruang kerja → Templat pipeline**.
-- **Benarkan larian manual** dihidupkan dalam dialog **Larian manual** editor
-  templat — togol itulah yang mencipta pencetus `manual` yang dibaca oleh
-  pelancar.
+- Togol pipeline dihidupkan dalam **Tetapan → Ruang kerja → Pipeline**.
+- Pipeline mempunyai pencetus **Larian manual** dengan **Didayakan** dihidupkan dalam editor pipeline.
 
-Lapan daripada tiga belas templat terbina dalam dihantar dilumpuhkan:
-`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`,
-`pre_merge_gate`, `release_notes`, `dep_audit` dan `pr_digest`. Enjin enggan
-memulakan templat yang dilumpuhkan, jadi hidupkan togolnya sebelum mencarinya
-di sini.
-
-Tiada tindakan **Jalankan** bagi setiap templat pada senarai templat dan tiada
-butang larian di dalam editor — pelancar ialah satu-satunya titik kemasukan
-manual.
-
-## Isi input repositori
-
-Input jenis **Repositori** memaparkan pemilih ke atas repositori berdaftar
-ruang kerja. Memilih satu mengisi `repo_id`, `repo_local_path`, `repo_full_name`
-dan — apabila repo itu mempunyai remote GitHub — `repo_owner` dan `repo_name`
-ke dalam muatan larian, supaya langkah hiliran boleh membaca mana-mana yang
-diperlukannya.
-
-## Perhatikannya berjalan
-
-Halaman butiran larian mempunyai dua bahagian: jalur meta (masa mula, tempoh
-aktif, kemajuan langkah, sepanduk kegagalan, **Cuba semula** dan **Padam**) dan
-kanvas graf, di mana setiap nod menunjukkan statusnya, tempoh dan kosnya.
-Memilih satu nod membuka panel butiran langkah itu.
-
-[Pantau larian pipeline](/ms-MY/manual-pengguna/panduan-cara/pantau-pipeline/)
-merangkumi semuanya, termasuk cara membaca langkah yang digantung dan apa yang
-perlu dilakukan apabila satu langkah gagal.
-
-Setiap larian yang anda mulakan daripada aplikasi ialah larian sebenar.
+Lapan daripada empat belas pipeline terbina dalam dihantar dilumpuhkan: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` dan `pr_digest`. Hidupkan togol pipeline sebelum mencarinya di sini.
 
 ## Panduan berkaitan
 
-- [Cipta templat pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/)
+- [Cipta pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/)
 - [Sediakan pencetus pipeline](/ms-MY/manual-pengguna/panduan-cara/pencetus-pipeline/)
 - [Pantau larian pipeline](/ms-MY/manual-pengguna/panduan-cara/pantau-pipeline/)
 

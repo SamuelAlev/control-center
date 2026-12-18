@@ -2,201 +2,127 @@
 title: Konfigurasi notifikasi
 description: Nyalakan atau matikan kategori, atur Quiet hours dan suara, serta ketahui notifikasi mana yang sampai kepada Anda dan di mana.
 slug: id-ID/panduan-pengguna/panduan-praktis/notifikasi
-sourceHash: b1e5bb3b8a13bbbbd169916ab8e7cd7bdd403c1a
+sourceHash: 49082a4826edafe68a578d95263763aff91823d2
 ---
 
-Panduan ini menunjukkan cara mengonfigurasi notifikasi dan apa yang sebenarnya
-dikendalikan oleh setiap pengaturan.
+Notifikasi tiba di tiga permukaan:
 
-Notifikasi tiba di dua permukaan. **Pusat notifikasi** — lonceng di bilah judul —
-membaca feed per ruang kerja yang tahan lama di server. **Toast OS** adalah jalur
-terpisah yang hanya ada di desktop, disuapi oleh frame langsung yang dikirim
-server.
-
-:::note[Build web tidak menampilkan notifikasi OS]
-Pipeline toast hanya dibangun oleh bootstrap desktop. Di `app.usectrl.dev` tidak
-ada toast OS, tidak ada suara notifikasi, dan tidak ada banner ambien — lonceng
-beserta riwayatnya tetap berfungsi, karena keduanya membaca feed server. Klien
-ponsel sama sekali tidak memiliki permukaan notifikasi.
-:::
+- **Pusat notifikasi**, yaitu ikon lonceng, yang menyimpan riwayat setiap ruang kerja di server. Fitur ini ada di aplikasi desktop dan web.
+- **Notifikasi sistem** dengan suara, dari aplikasi desktop. Aplikasi web di `app.usectrl.dev` tidak menampilkannya.
+- **Peringatan ponsel**, dari aplikasi Remote setelah Anda mengaktifkannya (lihat [Dapatkan peringatan di ponsel Anda](#dapatkan-peringatan-di-ponsel-anda)).
 
 ## Nyalakan atau matikan kategori
 
 1. Buka **Pengaturan → Anda → Notifikasi**
 2. Biarkan **Aktifkan notifikasi** tetap aktif
-3. Nyalakan kategori yang Anda inginkan. Jumlahnya tepat tujuh belas:
+3. Di bawah **Peristiwa**, aktifkan kategori yang Anda inginkan:
 
-| Kategori                  | Memicu ketika                                                              |
-| ------------------------- | -------------------------------------------------------------------------- |
-| Agen selesai              | Agen membalas dalam run yang Anda mulai, atau run tersebut gagal           |
-| Agen menunggu Anda        | Agen memerlukan persetujuan Anda, mengajukan pertanyaan kepada Anda, atau tertahan oleh kredensial |
-| PR dipublikasikan         | Agen memublikasikan sebuah PR                                              |
-| PR digabungkan            | Sebuah PR digabungkan                                                      |
-| Pesan baru                | Seseorang menyebut Anda di sebuah space                                    |
-| Disebutkan di pull request | Polling notifikasi GitHub melihat Anda disebutkan di sebuah PR            |
-| Tinjauan diminta          | Tinjauan Anda benar-benar diminta pada PR yang bukan draf                  |
-| Tinjauan kedaluwarsa      | Commit baru masuk ke pull request yang sudah Anda tinjau                   |
-| Siap digabungkan          | Pull request yang Anda tulis menjadi dapat digabungkan, atau berhenti begitu |
-| Keputusan tinjauan        | Peninjau menyetujui, meminta perubahan, atau persetujuannya dibatalkan     |
-| Checks                    | CI gagal pada pull request yang Anda tulis, atau pulih kembali             |
-| Utas tinjauan             | Seseorang membalas atau menyelesaikan utas tempat Anda berada              |
-| Tiket ditugaskan          | Sebuah tiket ditugaskan                                                    |
-| Status tiket berubah      | Sebuah tiket berubah status                                                |
-| Rapat segera dimulai      | Rapat kalender berada di dalam jendela jeda Anda                           |
-| Kalender terputus         | Token OAuth kalender yang terhubung kedaluwarsa                            |
-| Pembaruan enclosure       | Sebuah enclosure diambil alih, diklaim kembali, atau gagal                 |
+| Grup | Kategori | Terpicu saat |
+| ------------- | ------------------------- | -------------------------------------------------------------------------- |
+| Agen | Agen selesai | Agen membalas dalam run yang Anda mulai, atau run tersebut gagal |
+| Agen | Agen perlu perhatian | Agen memerlukan persetujuan, jawaban, atau kredensial yang berfungsi, atau kebijakan memblokir sebuah tindakan |
+| Pull request | PR dipublikasikan | Agen memublikasikan sebuah PR |
+| Pull request | PR digabungkan | Sebuah PR digabungkan |
+| Pull request | Disebutkan di pull request | Anda disebutkan di sebuah PR |
+| Pull request | Tinjauan diminta | Tinjauan Anda diminta pada PR yang bukan draf |
+| Pull request | Tinjauan kedaluwarsa | Commit baru masuk ke pull request yang sudah Anda tinjau |
+| Pull request | Siap digabungkan | Pull request yang Anda tulis menjadi dapat digabungkan, atau tidak lagi demikian |
+| Pull request | Keputusan tinjauan | Peninjau menyetujui, meminta perubahan, atau persetujuannya dibatalkan |
+| Pull request | Pemeriksaan | CI gagal pada pull request yang Anda tulis, atau pulih kembali |
+| Pull request | Utas tinjauan | Seseorang membalas atau menyelesaikan utas tempat Anda berada |
+| Pull request | Pengingat pull request | Pengingat yang Anda atur pada sebuah pull request telah jatuh tempo |
+| Pesan | Pesan baru | Seseorang menyebut Anda di sebuah space |
+| Tiket | Tiket ditugaskan | Sebuah tiket ditugaskan |
+| Tiket | Status tiket berubah | Sebuah tiket berubah status |
+| Kalender | Rapat segera dimulai | Rapat kalender berada dalam waktu jeda Anda |
+| Kalender | Kalender terputus | Akun kalender yang terhubung perlu dihubungkan ulang |
+| Mesin | Pembaruan enclosure | Sebuah enclosure diambil alih, diklaim kembali, atau gagal |
 
-Apa pun di luar daftar ini tidak dapat dinotifikasi atau difilter — tidak ada
-kategori "segala hal lainnya".
+Tujuan atau jadwal yang sudah berakhir dihitung sebagai **Agen selesai**. Tujuan yang menunggu tinjauan Anda, usulan perbaikan, run pipeline yang ditahan pada batas biayanya, dan ringkasan harian tentang apa yang menunggu Anda dihitung sebagai **Agen memerlukan perhatian**. Masing-masing sampai ke orang yang memulai tujuan, jadwal, atau run tersebut.
 
-Pekerjaan jangka panjang memakai dua kategori pertama. Tujuan yang selesai dan jadwal yang berakhir dihitung sebagai **Agen selesai**; tujuan yang menunggu tinjauan Anda, usulan perbaikan, run pipeline yang ditahan pada batas biayanya, dan ringkasan harian tentang apa yang menunggu Anda dihitung sebagai **Agen menunggu Anda**. Masing-masing sampai ke orang yang bersangkutan: siapa pun yang memulai tujuan, jadwal, atau run itu.
+Untuk membisukan notifikasi pull request dari satu repositori, pilih **Bisukan repositori ini** pada sebuah notifikasi di lonceng. Batalkan di **Repositori yang dibisukan** pada halaman pengaturan.
 
-**Agen menunggu Anda** memicu saat sebuah penantian dimulai: persetujuan yang tertunda (termasuk hibah eksekusi sandbox dan
-persetujuan alat Claude Code), pertanyaan `ask_user`, atau run yang ditahan
-karena kredensialnya tidak dapat melayaninya. Notifikasi ini membuka space
-tempat Anda menjawab, dan tetap diam selama Anda sedang melihat space tersebut.
+Preferensi ini mengikuti Anda ke setiap perangkat tempat Anda masuk. Volume tetap per perangkat.
 
-Di desktop, notifikasi ini berperilaku berbeda dari yang lain:
+## Jawab agen dari notifikasi
+
+Di desktop, notifikasi **Agen memerlukan perhatian** berperilaku berbeda dari yang lain:
 
 - **Notifikasi ini sensitif waktu.** Di macOS, notifikasi ini dapat menembus
   Fokus yang mengizinkan notifikasi sensitif waktu dari Control Center.
-- **Persetujuan dapat dijawab dari notifikasi.** **Setujui** dan **Tolak**
-  mengirim jawaban Anda tanpa membuka aplikasi. Server memeriksanya dengan cara
-  yang sama seperti kartu di dalam aplikasi. Untuk menyetujui selama jangka waktu
-  tertentu, buka kartunya.
-- **Penantian yang tidak dijawab akan mengingatkan Anda.** Jika tidak ada yang
-  menjawab, notifikasi muncul kembali sebagai **Masih menunggu: …** 3, 10, 25,
-  dan 45 menit setelah penantian dimulai. Setiap pengingat menggantikan
-  notifikasi sebelumnya alih-alih menambah yang baru. Pengingat dilewati selama
-  jendela Control Center sedang aktif, karena kartu persetujuan dan lonceng
-  sudah ada di depan Anda.
-- **Notifikasi hilang saat penantian berakhir**, bagaimanapun cara penantian itu
-  dijawab, sehingga Anda tidak pernah menekan tombol pada permintaan yang sudah
-  selesai.
-
-Preferensi ini mengikuti pengguna Anda lintas perangkat, sehingga ponsel dan
-laptop tetap selaras. Volume adalah pengecualian yang disengaja dan tetap per
-perangkat.
+- **Persetujuan dapat dijawab dari notifikasi.** **Setujui** dan **Tolak** mengirim jawaban Anda tanpa membuka aplikasi. Untuk menyetujui selama jangka waktu tertentu, buka kartunya.
+- **Penantian yang tidak dijawab akan mengingatkan Anda.** Jika tidak ada yang menjawab, notifikasi muncul kembali sebagai **Masih menunggu: …** 3, 10, 25, dan 45 menit setelah penantian dimulai, dan menggantikan notifikasi sebelumnya. Pengingat dilewati selama jendela Control Center sedang aktif.
+- **Notifikasi hilang saat penantian berakhir**, bagaimanapun cara penantian itu dijawab.
 
 ## Atur Quiet hours
 
-1. Di halaman yang sama, nyalakan **Quiet hours**
-2. Ketik waktu mulai dan waktu selesai dalam format `HH:MM` (jendela bawaannya
-   22:00–08:00)
+1. Di bawah **Jadwal**, nyalakan **Quiet hours**
+2. Ketik waktu mulai dan waktu selesai dalam format 24 jam (jendela bawaannya 22:00–08:00)
 
-Selama Quiet hours, notifikasi yang tidak mendesak dibuang — bukan diantrekan
-lalu diputar ulang nanti.
+Selama Quiet hours, notifikasi yang tidak mendesak dibuang, bukan diantrekan untuk nanti.
 
-Dua kategori bersifat **mendesak** dan selalu terkirim, melewati Quiet hours
-_dan_ mode fokus: **Rapat segera dimulai** dan **PR dipublikasikan**. Peringatan
-rapat yang baru Anda lihat setelahnya tidak ada gunanya, dan itulah alasannya.
-
-## Pilih suara
-
-1. Gulir ke **Suara notifikasi**
-2. Pilih salah satu dari sebelas suara bawaan, atau **Tidak ada**
-3. Tekan tombol tes untuk mendengarkannya dan atur volumenya dengan penggeser
-
-Aplikasi memutar suaranya sendiri; notifikasi OS dikirim tanpa suara sehingga
-Anda tidak pernah mendengarnya dua kali.
+Dua kategori bersifat **mendesak** dan selalu terkirim, melewati Quiet hours _dan_ mode fokus: **Rapat segera dimulai** dan **PR dipublikasikan**.
 
 ## Atur waktu jeda rapat
 
-1. Gulir ke **Waktu jeda peringatan**
-2. Pilih **5**, **10**, **15**, atau **30** menit
+Di bawah **Jadwal**, pilih **Waktu jeda peringatan** 5, 10, 15, atau 30 menit (bawaannya 5). Ini menentukan berapa lama sebelum acara kalender **Rapat segera dimulai** terpicu.
 
-Itulah seberapa jauh sebelum acara kalender notifikasi **Rapat segera dimulai**
-dipicu. Bawaannya 5 menit.
+## Pilih suara
+
+1. Di bawah **Suara**, pilih **Suara notifikasi**, atau **Tidak ada**
+2. Tekan **Tes** untuk mendengarkannya dan atur **Volume**
 
 ## Ketahui kapan sebuah notifikasi dibuang
 
-Sebuah notifikasi dibuang, secara senyap, ketika salah satu dari ini benar:
+Notifikasi sistem dibuang saat salah satu kondisi ini benar:
 
 - Notifikasi dimatikan secara global, atau kategorinya dimatikan
-- Anda sudah berada di rute yang akan dituju olehnya — dan, untuk sebuah pesan,
-  sudah berada di space tersebut
+- Jendela Control Center sedang aktif dan Anda sudah berada di halaman yang akan dibukanya (untuk pesan, di space tersebut)
 - Sesi fokus dengan **Blokir notifikasi** aktif sedang berjalan dan kategorinya
   tidak mendesak
 - Quiet hours aktif dan kategorinya tidak mendesak
 
-Pemeriksaan itu berlaku untuk toast OS. Lonceng yang tahan lama tetap mencatat
-peristiwanya.
+Lonceng tetap mencatat peristiwanya.
 
-Beberapa notifikasi bersifat **senyap**: server menandainya agar sampai ke lonceng tanpa toast, suara, atau push telepon yang keras. Jadwal yang berakhir dan tujuan yang selesai bersifat senyap. Tujuan yang menunggu tinjauan Anda tidak.
+Beberapa notifikasi bersifat **senyap**: server menandainya agar sampai ke lonceng tanpa notifikasi sistem, suara, atau peringatan ponsel yang keras. Jadwal yang berakhir dan tujuan yang berakhir bersifat senyap. Tujuan yang menunggu tinjauan Anda tidak.
 
-Dua pembuangan lain terjadi lebih jauh di hulu, pada apa yang benar-benar
-dikirim server:
+Server juga memutuskan siapa yang diberi tahu:
 
 - Pesan dari **manusia** lain yang tidak menyebut Anda tidak pernah menjadi
   notifikasi
 - Di space bersama, balasan agen hanya memberi tahu orang yang memulai run
   tersebut, bukan setiap anggota
-- Space antar-agen dibisukan di bilah sisi, sehingga tidak pernah menambah
-  lencana belum dibaca milik manusia
-
-Di dalam sebuah space tidak ada sudut yang tenang: setiap percakapan memberitahu dengan setara, termasuk utas. Status baca dilacak per percakapan, dan sebuah space belum dibaca selama salah satu percakapannya belum dibaca.
+- Run yang dimulai oleh jadwal atau watch dan berakhir tanpa masalah tidak mengirim apa pun, kecuali run tersebut menyebut seseorang
 
 ## Baca dan bersihkan pusat notifikasi
 
-1. Klik lonceng di bilah judul
+Klik lonceng di bilah judul. Membukanya **tidak** menandai semuanya sudah dibaca: gunakan **Tandai semua sudah dibaca**, atau menu pada satu entri (**Tandai sudah dibaca**, **Tandai belum dibaca**, **Hapus**, **Bisukan repositori ini**). **Hapus semua** menyembunyikan semua yang saat ini tercantum. Status baca mengikuti Anda di setiap perangkat.
 
-Popover-nya menampilkan aktivitas terbaru, dan setiap entri bertaut langsung ke
-hal yang dibahasnya. Membukanya **tidak** menandai semuanya sudah dibaca —
-gunakan **Tandai semua sudah dibaca** di header, atau tandai satu baris saja.
-Status baca mengikuti pengguna Anda lintas perangkat.
+Setiap ruang kerja menyimpan 200 notifikasi terbaru; yang lebih lama hilang tanpa memandang status baca.
 
-:::note[Hapus semua adalah tanda air, bukan penghapusan]
-**Hapus semua** membubuhkan tanda air per pengguna yang menyembunyikan semua
-yang lebih lama; barisnya tetap ada. Secara terpisah, setiap ruang kerja hanya
-menyimpan **200** baris feed terbarunya, dipangkas saat baris baru datang,
-sementara lonceng berlangganan **50** baris terbaru dan popover mencantumkan
-hingga **15** di antaranya. Riwayat di luar itu hilang terlepas dari status
-baca.
-:::
+## Dapatkan peringatan di ponsel Anda
+
+Aplikasi Remote di [ponsel yang dipasangkan](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/) mengirim peringatan meskipun sudah tertutup, setelah Anda menyalakan **Notifikasi latar belakang**-nya. Lihat [Nyalakan notifikasi](/id-ID/panduan-pengguna/panduan-praktis/gunakan-ponsel/#aktifkan-notifikasi).
 
 ## Pemecahan masalah
 
 ### Tidak ada notifikasi OS di macOS
 
-Izin diminta secara native saat aplikasi diluncurkan. Jika Anda menolaknya,
-aktifkan kembali Control Center di Pengaturan Sistem → Notifikasi; tidak ada
-perintah di dalam aplikasi untuk memicunya lagi.
+Control Center meminta izin saat aplikasi diluncurkan. Jika Anda menolaknya, nyalakan kembali di Pengaturan Sistem → Notifikasi.
 
 ### Saya terus melewatkan notifikasi persetujuan di macOS
 
-Secara default, macOS menampilkan notifikasi Control Center sebagai banner, dan
-banner menghilang setelah beberapa detik. Agar notifikasi tetap di layar sampai
-Anda menindaklanjutinya, atur gaya peringatan Control Center ke **Tetap** di
-Pengaturan Sistem → Notifikasi. Persetujuan yang belum dijawab juga muncul
-kembali sebagai pengingat (lihat
-[Nyalakan atau matikan kategori](#nyalakan-atau-matikan-kategori)).
-
-### Tidak ada yang tiba di build web
-
-Sesuai harapan — build web tidak memiliki pipeline notifikasi OS. Gunakan
-lonceng.
-
-### Lencana lonceng menunjukkan nol padahal jelas ada aktivitas baru
-
-Sampai aliran penanda baca selesai setelah terhubung, entri ditampilkan sebagai
-sudah dibaca agar lencana tidak berkedip lalu kosong. Keadaannya stabil begitu
-penandanya dimuat.
+macOS menampilkan notifikasi Control Center sebagai banner, yang hilang setelah beberapa detik. Agar tetap di layar sampai Anda menindaklanjutinya, atur gaya peringatan Control Center ke **Persisten** di Pengaturan Sistem → Notifikasi.
 
 ### Run seorang agen selesai tetapi tidak ada yang memberitahu saya
 
-Periksa apakah Anda belum berada di space tempat hal itu terjadi — rute yang
-aktif menekan toast OS-nya sendiri. Di space bersama, run yang dimulai orang lain
-memberi tahu orang itu, bukan Anda. Giliran yang berakhir tanpa balasan dan tanpa
-galat tidak mengirim apa pun.
-
-Run yang dimulai oleh jadwal atau pantauan dan berakhir tanpa masalah tidak mengirim apa pun kecuali jika ia menyebut seseorang. Tujuan yang selesai atau jadwal yang berakhir masuk ke lonceng tanpa toast.
+Periksa apakah Anda belum berada di space tempat peristiwa itu terjadi. Di space bersama, run yang dimulai orang lain memberi tahu orang itu, bukan Anda. Giliran yang berakhir tanpa balasan dan tanpa galat tidak mengirim apa pun.
 
 ## Panduan terkait
 
 - [Gunakan mode fokus dan soundscape](/id-ID/panduan-pengguna/panduan-praktis/mode-fokus/)
 - [Triage kotak masuk Anda](/id-ID/panduan-pengguna/panduan-praktis/triage-kotak-masuk/)
 - [Kurasi umpan berita Anda](/id-ID/panduan-pengguna/panduan-praktis/umpan-berita/)
-
-## Konsep terkait
-
-- [Peristiwa domain](/id-ID/panduan-pengguna/konsep/peristiwa-domain/)
+- [Biarkan aplikasi tetap di menu bar](/id-ID/panduan-pengguna/panduan-praktis/aplikasi-desktop/)
+- [Gunakan Control Center di ponsel Anda](/id-ID/panduan-pengguna/panduan-praktis/gunakan-ponsel/)
+- [Personalisasi aplikasi](/id-ID/panduan-pengguna/panduan-praktis/personalisasi/)

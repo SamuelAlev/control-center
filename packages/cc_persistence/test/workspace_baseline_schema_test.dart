@@ -256,12 +256,12 @@ void main() {
               .toSet();
 
       // Each of these arrived as its own step before the squash: the
-      // per-template concurrency cap, the rerun stamp that stops a retry
+      // per-pipeline concurrency cap, the rerun stamp that stops a retry
       // overwriting `started_at`, and the archive of superseded attempts.
       // Every step-run read maps `attemptHistory`, so a baseline missing it
       // fails the mapper, not just the write.
       expect(
-        await columnsOf('pipeline_templates'),
+        await columnsOf('pipelines'),
         contains('max_parallel_runs'),
       );
       expect(await columnsOf('pipeline_runs'), contains('attempt_started_at'));
@@ -277,7 +277,7 @@ void main() {
                   .customSelect(
                     "SELECT name, sql FROM sqlite_master WHERE type = 'index' "
                     "AND name IN ('uq_pipeline_runs_active_dedup', "
-                    "'idx_pipeline_runs_template_status')",
+                    "'idx_pipeline_runs_pipeline_status')",
                   )
                   .get())
               .map((r) => (r.read<String>('name'), r.read<String>('sql')));

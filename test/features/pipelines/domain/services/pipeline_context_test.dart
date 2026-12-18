@@ -10,7 +10,7 @@ void main() {
       test('stores all fields', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -20,7 +20,7 @@ void main() {
         );
 
         expect(ctx.pipelineRunId, 'run-1');
-        expect(ctx.templateId, 'tpl-a');
+        expect(ctx.pipelineId, 'tpl-a');
         expect(ctx.stepId, 'step-x');
         expect(ctx.stepRunId, 'srun-1');
         expect(ctx.workspaceId, 'ws-1');
@@ -32,7 +32,7 @@ void main() {
       test('dryRun defaults to false', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -45,7 +45,7 @@ void main() {
       test('triggerPayload defaults to null', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -63,7 +63,7 @@ void main() {
       test('returns value from state', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -76,7 +76,7 @@ void main() {
       test('falls back to triggerPayload', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -90,7 +90,7 @@ void main() {
       test('state takes precedence over triggerPayload', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -104,7 +104,7 @@ void main() {
       test('throws StateError for missing key', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -117,7 +117,7 @@ void main() {
       test('throws StateError for empty string', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -130,7 +130,7 @@ void main() {
       test('throws StateError for int value', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -146,7 +146,7 @@ void main() {
       test('throws StateError for bool value', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -159,7 +159,7 @@ void main() {
       test('returns whitespace-only string (non-empty)', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -177,7 +177,7 @@ void main() {
       test('returns value from state', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -190,7 +190,7 @@ void main() {
       test('fallback to triggerPayload', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -204,7 +204,7 @@ void main() {
       test('throws StateError for missing key', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -217,7 +217,7 @@ void main() {
       test('throws StateError for String value', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -230,7 +230,7 @@ void main() {
       test('throws StateError for double value', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -248,7 +248,7 @@ void main() {
       test('returns typed value from state', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -261,7 +261,7 @@ void main() {
       test('returns typed value from triggerPayload', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -275,7 +275,7 @@ void main() {
       test('returns null for missing key', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -288,7 +288,7 @@ void main() {
       test('throws StateError for wrong type cast', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -301,7 +301,7 @@ void main() {
       test('returns int from state with typed access', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -314,7 +314,7 @@ void main() {
       test('returns bool from state with typed access', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -327,7 +327,7 @@ void main() {
       test('state takes precedence over triggerPayload', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -343,7 +343,7 @@ void main() {
         () {
           const ctx = PipelineContext(
             pipelineRunId: 'run-1',
-            templateId: 'tpl-a',
+            pipelineId: 'tpl-a',
             stepId: 'step-x',
             stepRunId: 'srun-1',
             workspaceId: 'ws-1',
@@ -363,7 +363,7 @@ void main() {
       test('returns true from state', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -376,7 +376,7 @@ void main() {
       test('returns false from state', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -389,7 +389,7 @@ void main() {
       test('falls back to triggerPayload', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -403,7 +403,7 @@ void main() {
       test('state takes precedence over triggerPayload', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -417,7 +417,7 @@ void main() {
       test('returns null for missing key (unlike require variants)', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -430,7 +430,7 @@ void main() {
       test('throws StateError for string value', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -446,7 +446,7 @@ void main() {
       test('throws StateError for int value', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -462,7 +462,7 @@ void main() {
       test('returns null when value is explicitly null in state', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -480,7 +480,7 @@ void main() {
       test('returns List from state', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -495,7 +495,7 @@ void main() {
       test('falls back to triggerPayload', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -511,7 +511,7 @@ void main() {
       test('returns null for missing key', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -524,7 +524,7 @@ void main() {
       test('throws StateError for non-List value (string)', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -540,7 +540,7 @@ void main() {
       test('returns empty list', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -555,7 +555,7 @@ void main() {
       test('throws StateError for Map value', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -578,7 +578,7 @@ void main() {
       test('returns Map from state', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -595,7 +595,7 @@ void main() {
       test('returns null for missing key', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -608,7 +608,7 @@ void main() {
       test('throws StateError for non-Map value (string)', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -624,7 +624,7 @@ void main() {
       test('returns empty map', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -639,7 +639,7 @@ void main() {
       test('throws StateError for List value', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -657,7 +657,7 @@ void main() {
       test('falls back to triggerPayload for map value', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -680,7 +680,7 @@ void main() {
       test('returns null when state and triggerPayload are both null', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -694,7 +694,7 @@ void main() {
       test('returns null when key exists but value is null', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -707,7 +707,7 @@ void main() {
       test('optional with List type returns typed list', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -722,7 +722,7 @@ void main() {
       test('optional with Map type returns typed map', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -737,7 +737,7 @@ void main() {
       test('optional with double type', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -755,7 +755,7 @@ void main() {
       test('workspaceId is accessible', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -765,23 +765,23 @@ void main() {
         expect(ctx.workspaceId, 'ws-1');
       });
 
-      test('templateId is accessible', () {
+      test('pipelineId is accessible', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
           state: {},
         );
 
-        expect(ctx.templateId, 'tpl-a');
+        expect(ctx.pipelineId, 'tpl-a');
       });
 
       test('pipelineRunId is accessible', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -794,7 +794,7 @@ void main() {
       test('stepRunId is accessible', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -814,7 +814,7 @@ void main() {
         () {
           const ctx = PipelineContext(
             pipelineRunId: 'run-1',
-            templateId: 'tpl-a',
+            pipelineId: 'tpl-a',
             stepId: 'step-x',
             stepRunId: 'srun-1',
             workspaceId: 'ws-1',
@@ -831,7 +831,7 @@ void main() {
         () {
           const ctx = PipelineContext(
             pipelineRunId: 'run-1',
-            templateId: 'tpl-a',
+            pipelineId: 'tpl-a',
             stepId: 'step-x',
             stepRunId: 'srun-1',
             workspaceId: 'ws-1',
@@ -846,7 +846,7 @@ void main() {
       test('throws StateError when value is explicitly null in state', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -861,7 +861,7 @@ void main() {
         () {
           const ctx = PipelineContext(
             pipelineRunId: 'run-1',
-            templateId: 'tpl-a',
+            pipelineId: 'tpl-a',
             stepId: 'step-x',
             stepRunId: 'srun-1',
             workspaceId: 'ws-1',
@@ -878,7 +878,7 @@ void main() {
         () {
           const ctx = PipelineContext(
             pipelineRunId: 'run-1',
-            templateId: 'tpl-a',
+            pipelineId: 'tpl-a',
             stepId: 'step-x',
             stepRunId: 'srun-1',
             workspaceId: 'ws-1',
@@ -898,7 +898,7 @@ void main() {
       test('state takes precedence over triggerPayload', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -912,7 +912,7 @@ void main() {
       test('returns zero', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -925,7 +925,7 @@ void main() {
       test('returns negative value', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -940,7 +940,7 @@ void main() {
         () {
           const ctx = PipelineContext(
             pipelineRunId: 'run-1',
-            templateId: 'tpl-a',
+            pipelineId: 'tpl-a',
             stepId: 'step-x',
             stepRunId: 'srun-1',
             workspaceId: 'ws-1',
@@ -957,7 +957,7 @@ void main() {
         () {
           const ctx = PipelineContext(
             pipelineRunId: 'run-1',
-            templateId: 'tpl-a',
+            pipelineId: 'tpl-a',
             stepId: 'step-x',
             stepRunId: 'srun-1',
             workspaceId: 'ws-1',
@@ -972,7 +972,7 @@ void main() {
       test('throws StateError when value is explicitly null in state', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -990,7 +990,7 @@ void main() {
       test('throws StateError for wrong type from triggerPayload fallback', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -1004,7 +1004,7 @@ void main() {
       test('returns int from triggerPayload when not in state', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -1018,7 +1018,7 @@ void main() {
       test('returns double from triggerPayload when not in state', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -1034,7 +1034,7 @@ void main() {
         () {
           const ctx = PipelineContext(
             pipelineRunId: 'run-1',
-            templateId: 'tpl-a',
+            pipelineId: 'tpl-a',
             stepId: 'step-x',
             stepRunId: 'srun-1',
             workspaceId: 'ws-1',
@@ -1051,7 +1051,7 @@ void main() {
         () {
           const ctx = PipelineContext(
             pipelineRunId: 'run-1',
-            templateId: 'tpl-a',
+            pipelineId: 'tpl-a',
             stepId: 'step-x',
             stepRunId: 'srun-1',
             workspaceId: 'ws-1',
@@ -1071,7 +1071,7 @@ void main() {
       test('state is readable after construction', () {
         const ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -1087,7 +1087,7 @@ void main() {
         // const context would freeze it into an unmodifiable map.
         final ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',
@@ -1107,7 +1107,7 @@ void main() {
         // so the step can write back into the state bag.
         final ctx = PipelineContext(
           pipelineRunId: 'run-1',
-          templateId: 'tpl-a',
+          pipelineId: 'tpl-a',
           stepId: 'step-x',
           stepRunId: 'srun-1',
           workspaceId: 'ws-1',

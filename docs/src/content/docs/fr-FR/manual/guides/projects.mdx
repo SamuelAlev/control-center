@@ -2,7 +2,7 @@
 title: Organiser le travail avec des projets
 description: Regroupez des tickets en projets depuis la barre latérale, suivez la progression et archivez un projet lorsqu’il est terminé.
 slug: fr-FR/manuel/guides/projets
-sourceHash: 394b9c3be7489ad1a8ad1dd2d5d1156952e7e7d0
+sourceHash: 126dec989df9b961be7f4f9fe3112b75c1e707ec
 ---
 
 Un projet est un regroupement de tickets à l’échelle d’un espace de travail,
@@ -34,14 +34,7 @@ Le sélecteur du panneau de propriétés propose aussi **Nouveau projet**, ce qu
 vous permet de classer un ticket dans un projet que vous créez à la volée.
 **Aucun projet** efface le champ.
 
-Un ticket appartient au maximum à un seul projet.
-
-:::note[Un projet n’est pas une action groupée]
-La barre flottante qui apparaît lorsque vous sélectionnez plusieurs tickets
-couvre le statut, la priorité, la personne assignée, les étiquettes et la
-suppression. Elle n’a pas de puce de projet : classer de nombreux tickets oblige
-donc à les traiter un par un.
-:::
+Un ticket appartient à un projet au maximum. La barre d’actions pour plusieurs tickets sélectionnés n’a aucune action de projet : classez-les donc un par un.
 
 Vous pouvez aussi partir du projet : **Nouveau ticket** dans la vue d’ensemble
 du projet crée un ticket et le classe dans ce projet.
@@ -51,27 +44,11 @@ du projet crée un ticket et le classe dans ce projet.
 Ouvrez un projet depuis sa ligne dans la barre latérale, ou rendez-vous à
 l’adresse `/workspaces/<workspace-id>/projects/<project-id>`.
 
-La vue d’ensemble affiche le glyphe et le nom du projet, un badge de statut, la
-description et une barre de progression « terminés sur total ». En dessous, les
-tickets du projet sont regroupés par statut.
-
-Elle n’agrège rien d’autre — il n’y a ni répartition par personne assignée ni
-répartition par priorité. Pour cela, filtrez plutôt la liste principale des
-tickets.
+La vue d’ensemble affiche une barre de progression (tickets terminés sur le total) et les tickets du projet regroupés par statut. Pour les répartitions par assigné ou par priorité, filtrez plutôt la liste principale des tickets.
 
 ## Changer le statut d’un projet
 
-Les projets ont trois états :
-
-| Statut      | Signification            |
-| ----------- | ------------------------ |
-| **Actif**   | Le travail est en cours  |
-| **Terminé** | Tout le travail est fait |
-| **Archivé** | Référence historique     |
-
-Utilisez le menu **⋯** de l’en-tête du projet. Il propose **Modifier le projet**,
-**Marquer comme terminé** / **Marquer comme actif**, **Archiver** / **Restaurer**
-et **Supprimer le projet**.
+Utilisez le menu **⋯** de l’en-tête du projet pour **Marquer comme terminé** / **Marquer comme actif**, **Archiver** / **Restaurer**, **Modifier le projet** ou **Supprimer le projet**. Supprimer un projet conserve ses tickets et les retire du projet.
 
 L’archivage masque le projet dans la liste de la barre latérale et dans les
 sélecteurs de tickets. Il est réversible — **Restaurer** remet le projet en
@@ -79,16 +56,9 @@ actif — mais le projet n’est accessible que par URL tant qu’il est archiv�
 
 ## Les projets créés pour vous
 
-Approuver une orchestration crée un projet et y classe le ticket parent, aux
-côtés de tout ce que vous avez classé à la main. Les éléments de travail générés
-sont des étapes de pipeline, pas des lignes de ticket : ils n’apparaissent donc
-pas sur le tableau du projet. C’est le seul chemin automatisé : aucun nœud de
-pipeline ne crée de tickets, un pipeline ne peut donc pas alimenter un projet.
-Voir [Lancer une orchestration](/fr-FR/manuel/guides/lancer-orchestration/).
+Approuver une orchestration crée un projet et y classe le ticket parent. Ses éléments de travail générés sont des étapes de pipeline, et non des tickets : ils n’apparaissent donc pas sur le tableau du projet. Voir [Exécuter une orchestration](/fr-FR/manuel/guides/lancer-orchestration/).
 
-:::note[Les projets sont une surface d’opérateur]
-Créez, listez, mettez à jour et supprimez des projets dans l’application. Les
-agents n’ont pas d’outils de projet.
+Les agents n’ont aucun outil de projet ; les projets se gèrent dans l’application.
 
 ## Guides connexes
 

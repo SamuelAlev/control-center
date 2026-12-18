@@ -2,176 +2,59 @@
 title: Monitora le esecuzioni delle pipeline
 description: Gestisci la coda delle esecuzioni, leggi il grafo e il pannello dei passaggi di un'esecuzione e recupera un passaggio non riuscito o bloccato.
 slug: it-IT/manuale/guide/monitora-pipeline
-sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
+sourceHash: 5a075274547e61600db20798be85b15659850540
 ---
 
-Questa pagina copre tutto ciò che viene dopo l'avvio di un'esecuzione:
-trovarla, leggere che cosa ha fatto ogni passaggio e rimettere in moto
-un'esecuzione non riuscita. Per avviarne una, vedi
-[Esegui una pipeline manualmente](/it-IT/manuale/guide/esegui-pipeline/).
+Per avviare un'esecuzione, vedi [Esegui una pipeline manualmente](/it-IT/manuale/guide/esegui-pipeline/).
 
 ## Trova un'esecuzione
 
-1. Fai clic su **Pipelines** nella barra laterale dello spazio di lavoro. La
-   schermata è la coda delle esecuzioni dello spazio di lavoro: tutte le
-   esecuzioni, dalla più recente.
-2. Usa la barra di sinistra per filtrare. I filtri sono esattamente tre,
-   ciascuno con un conteggio in tempo reale: **Tutti**, **Running**,
-   **Failed**.
+1. Fai clic su **Pipelines** nella barra laterale dello spazio di lavoro. Elenca ogni esecuzione dello spazio di lavoro, dalla più recente.
+2. Filtra con **Tutto**, **Running** o **Failed** nella barra laterale sinistra.
 3. Scorri la tabella con <kbd>↑</kbd>/<kbd>↓</kbd> (o <kbd>j</kbd>/<kbd>k</kbd>)
-   e premi <kbd>Enter</kbd> per aprire l'esecuzione selezionata. Fai clic su una
-   riga per ottenere lo stesso risultato.
+   e premi <kbd>Enter</kbd> per aprire l'esecuzione selezionata, oppure fai clic su una riga.
 
-Ogni riga mostra un glifo che indica come è iniziata l'esecuzione (play per
-quella manuale; un glifo di file per un watch del grafo del codice; altrimenti
-il trigger automatico). Il tooltip indica il trigger — **Manuale**, **PR
-pubblicata**, **Modifica di file** e così via — e, per un'esecuzione avviata da
-un watch, quali file sono cambiati. Poi il nome della pipeline, un badge di
-stato, la durata attiva (o la posizione in coda per un'esecuzione `queued`) e
-da quanto tempo è iniziato questo tentativo. La durata attiva esclude le pause
-di arresto e riavvio, quindi non corrisponde al tempo trascorso effettivo.
+Passa con il puntatore sull'icona iniziale di una riga per vedere cosa ha avviato l'esecuzione. Un'esecuzione in coda mostra la sua posizione in coda invece della durata.
 
-Non esiste un filtro per le esecuzioni completate, sospese o annullate, né un
-filtro per modello, né una finestra temporale, né una vista della cronologia
-delle esecuzioni per modello. Confrontare le esecuzioni di un modello significa
-scorrere la coda cercando il suo nome.
+## Leggi l'esecuzione
 
-## Leggi il dettaglio dell'esecuzione
+In cima alla pagina di un'esecuzione compaiono l'ora di avvio, la durata attiva, l'avanzamento dei passaggi ("3 di 7 passaggi"), il passaggio in cui è fallita e il motivo, e i pulsanti **Riprova** ed **Elimina**. Quando un'esecuzione è stata ritentata, il pulsante con l'icona dell'orologio accanto a questi elenca i suoi tentativi; scegline uno per vedere l'esecuzione com'era lasciata da quel tentativo, e **Ultimo tentativo** per tornare indietro.
 
-La pagina di un'esecuzione ha due parti disposte in verticale.
+Più in basso, il grafico mostra lo stato e la durata di ogni passaggio e quanto sono costati finora i suoi agenti. Seleziona un passaggio per aprire il suo pannello:
 
-**La barra dei metadati** riporta l'ora di inizio, la durata attiva,
-l'avanzamento dei passaggi («3 di 7 passaggi»), un riepilogo dell'errore che
-indica quale passaggio si è rotto e il motivo, e le azioni **Riprova** ed
-**Elimina**. Dopo che un'esecuzione è stata riprovata, il pulsante con l'orologio
-accanto elenca i suoi tentativi, dal più recente, ciascuno con come è finito,
-quando è iniziato e per quanto tempo è stato attivo. Scegli un tentativo
-precedente per vedere la pagina come l'aveva lasciata quel tentativo: ogni
-passaggio mostra l'esecuzione che gli apparteneva, un passaggio raggiunto per la
-prima volta da un tentativo successivo non è disegnato come eseguito e i costi
-sono nascosti. **Ultimo tentativo** riporta all'esecuzione così com'è. I
-tentativi fatti prima che esistesse questo registro non sono elencati.
+- Un avviso **Errore** quando il passaggio non è riuscito, oppure **Skipped** con il motivo.
+- **Avviato**, **Completato**, **Durata** e, dopo un nuovo tentativo, **Tentativi precedenti**.
+- **Input** e **Output**. Per un passaggio agente, **Output** è ciò che l'agente ha inviato con `submit_output`; per un passaggio bash, lo stdout dello script.
+- **Attività dell'agente**: una scheda per ogni esecuzione dell'agente, con il suo stato, il costo e una trascrizione in tempo reale del suo ragionamento, delle chiamate agli strumenti e delle risposte.
 
-**Il canvas del grafo** disegna il modello con lo stato in tempo reale e la
-durata di ogni nodo. Un nodo il cui passaggio ha avviato agenti mostra anche il
-loro costo finora, e la cifra cambia mentre il passaggio è in esecuzione.
-Selezionando un nodo si apre il suo pannello del passaggio, che elenca i
-tentativi precedenti di un passaggio riprovato.
-
-### Stati di esecuzione e di passaggio
-
-| Stato         | Significato                                       |
-| ------------- | ------------------------------------------------- |
-| **Pending**   | Creata, non ancora avviata                        |
-| **In coda**   | Ammessa ma trattenuta: il limite di esecuzioni parallele massime di questo modello è pieno; nessuna riga di passaggio ancora |
-| **Running**   | In esecuzione                                     |
-| **Suspended** | In attesa di qualcosa di esterno: normale, non bloccata |
-| **Completed** | Terminata senza errori                            |
-| **Failed**    | Terminata con un errore                           |
-| **Cancelled** | Arrestata da un utente o dal sistema              |
-
-I passaggi hanno quegli stati meno **In coda**, più **Skipped**, per un ramo
-che un router non ha preso (e per i suoi discendenti ormai irraggiungibili).
-
-**Suspended** è lo stato in cui un passaggio agente passa la maggior parte
-della sua vita: un agente inviato o un gate di approvazione trattiene il
-passaggio finché il suo lavoro non arriva a destinazione. Due meccanismi di
-salvaguardia del motore fanno fallire l'intera esecuzione invece di
-riprenderla: un passaggio sospeso da più di 24 ore (`extras.awaitApproval` — il
-corpo `orchestration.awaitApproval` — è esente; `human.gate` non lo è) e un
-passaggio non idempotente che era in corso quando il server si è fermato.
-
-Anche un passaggio **Pursue a goal** è esente dal limite di sicurezza di 24 ore: resta sospeso mentre il suo obiettivo lavora, e la sua pagina rimanda all'obiettivo. Un'intera esecuzione può anche essere **Suspended** perché la sua orchestrazione ha raggiunto il limite di spesa; la pagina dell'esecuzione mostra allora quanto è stato speso del limite e, al richiedente dell'esecuzione, **Alza limite**.
-
-## Ispeziona un passaggio
-
-Seleziona un nodo sul canvas. Il pannello del passaggio mostra, in ordine:
-
-- Un avviso **Errore** quando il passaggio non è riuscito, oppure un avviso
-  **Saltato** con il motivo quando è stato saltato.
-- **Avviato**, **Completato** e la durata.
-- **Ramo**: l'indice del ramo, per i rami paralleli.
-- **Vedi conversazione**: salta alla conversazione in cui il passaggio è stato
-  eseguito. Le conversazioni delle pipeline sono nascoste dalla barra laterale,
-  quindi questo è l'unico modo per entrarci.
-- **Input** e **Output**, come JSON comprimibile.
-- **Attività dell'agente**: un riquadro per ogni esecuzione di agente inviata
-  dal passaggio, con stato, riepilogo, durata e costo.
-
-Per un passaggio agente, **Output** è il payload strutturato che l'agente ha
-inviato con `submit_output`, non il suo testo in prosa. La traccia di
-ragionamento si trova in **Attività dell'agente** e nella conversazione dietro
-**Vedi conversazione**.
-
-Per un passaggio bash, **Output** è lo stdout ripulito che lo script ha scritto
-all'uscita con codice 0. Un'uscita con codice diverso da zero fa fallire il
-passaggio, con la coda dello stderr come messaggio di errore.
+**Suspended** è normale: un passaggio agente o un gate di approvazione resta in attesa finché il suo lavoro non è completato. Un passaggio sospeso per più di 24 ore fa fallire l'esecuzione, tranne un'approvazione di orchestrazione o un passaggio **Pursue a goal**, che rimanda al suo obiettivo tramite **Apri obiettivo**. Un'esecuzione trattenuta al limite di costo della sua orchestrazione mostra quanto ha speso; la persona per conto della quale agisce può premere **Alza limite**. Vedi [Passaggi della pipeline](/it-IT/manuale/riferimento/passaggi-pipeline/) per ogni stato che un passaggio può assumere.
 
 ## Recupera un'esecuzione non riuscita
 
-1. Leggi il riepilogo dell'errore sulla barra dei metadati: indica il nome del
-   passaggio non riuscito. L'avviso **Errore** del pannello del passaggio
-   contiene il messaggio.
-2. Controlla l'**Input** del passaggio: una chiave di stato mancante o scritta
-   male è la causa più comune. Un passaggio prompt-agent non riesce subito e
-   indica i segnaposto non risolti; un passaggio bash li sostituisce con
-   stringhe vuote ed esegue comunque, cosa che di solito emerge un passaggio
-   più tardi.
-3. Per un passaggio agente, apri **Vedi conversazione** e leggi che cosa ha
-   realmente fatto l'agente.
-4. Premi **Riprova** sulla barra dei metadati. I passaggi completati e saltati
-   mantengono i loro output; tutto il resto viene eliminato e rieseguito,
-   e l'esecuzione torna in esecuzione. Il cronometro della durata riparte per
-   questo tentativo, e il tentativo che hai riprovato resta nel menu dei
-   tentativi.
+1. Leggi il guasto nella pagina dell'esecuzione e l'avviso **Errore** del passaggio.
+2. Controlla l'**Input** del passaggio. Una chiave di stato mancante o scritta male è la causa più comune: un passaggio prompt fallisce e indica i segnaposto non risolti, mentre un passaggio bash viene eseguito con i segnaposto vuoti.
+3. Per un passaggio agente, leggi la sua **Attività dell'agente**.
+4. Correggi la pipeline se necessario, poi premi **Riprova**. I passaggi completati e saltati mantengono i loro output; gli altri vengono eseguiti di nuovo.
 
-Cause comuni da verificare per prime:
+**Riprova** compare solo su un'esecuzione fallita o annullata. Cause comuni:
 
-- **Timeout**: il passaggio ha superato il suo **Timeout (ms)**. Ricorda che il
-  campo è in millisecondi.
-- **Errore di script**: il comando bash è uscito con codice diverso da zero,
-  oppure `bash` non è nel `PATH` dell'host del server.
-- **Validazione dello schema**: il payload `submit_output` dell'agente non
-  soddisfa lo schema di output del passaggio.
-- **Segnaposto non risolto**: un `{{key}}` a cui faceva riferimento un passaggio
-  prompt-agent non è mai stato scritto a monte. L'errore indica ogni chiave non
-  risolta.
-- **Corpo non registrato**: un passaggio la cui chiave del corpo non è
-  registrata avvisa al caricamento del modello e poi semplicemente non viene
-  mai eseguito.
+- **Timeout**: il passaggio ha superato il suo **Timeout (ms)**, che è espresso in millisecondi.
+- **Errore di script**: il comando bash è terminato con un codice diverso da zero, oppure `bash` non è nel `PATH` del server.
+- **Validazione dello schema**: l'output dell'agente non corrisponde allo **Schema di output (JSON)** del passaggio.
+- **Nessuno spazio**: un passaggio agente non aveva spazio in cui lavorare; aggiungi un nodo **Open conversation** prima di esso.
 
-:::caution[Riprova funziona solo su un'esecuzione non riuscita o annullata]
-Il pulsante **Riprova** viene mostrato solo quando l'esecuzione è `failed` o
-`cancelled`. Per qualsiasi altro stato il motore restituisce subito il
-controllo.
-:::
+## Interrompi un'esecuzione
 
-## Ferma un passaggio bloccato
-
-Seleziona il passaggio in esecuzione e premi il pulsante **Termina in
-esecuzione** nell'intestazione del pannello del passaggio. Questo termina il
-processo del passaggio, contrassegna il passaggio come non riuscito e quindi fa
-fallire l'intera esecuzione: ogni ramo fratello aperto viene chiuso insieme a
-essa.
-
-Non esiste alcun controllo per annullare un'esecuzione in questa schermata.
-`pipeline.cancel` esiste come operazione RPC e il motore la implementa, ma
-nulla nell'interfaccia delle pipeline la chiama; **Termina in esecuzione** su
-un passaggio, o **Elimina** sull'esecuzione, sono gli unici gesti di arresto
-disponibili.
+Non esiste un pulsante di annullamento. Seleziona il passaggio in esecuzione e premi **Termina in esecuzione** nel suo pannello: il passaggio fallisce, e con esso l'esecuzione. **Elimina** rimuove l'esecuzione.
 
 ## Tieni traccia dei costi
 
-Il costo viene riportato per passaggio, sul nodo del passaggio nel grafo e su
-ogni riquadro sotto **Attività dell'agente**. La cifra di un passaggio comprende
-tutti i suoi tentativi. Non c'è un totale dell'esecuzione nella pagina di
-dettaglio né una colonna dei costi nella coda delle esecuzioni, quindi
-confrontare il costo di due esecuzioni significa sommare i loro passaggi.
+Ogni passaggio nel grafico mostra il suo costo, nuovi tentativi inclusi, e ogni scheda **Attività dell'agente** mostra il costo della sua esecuzione. La tabella delle esecuzioni non ha una colonna dei costi.
 
 ## Guide correlate
 
 - [Esegui una pipeline manualmente](/it-IT/manuale/guide/esegui-pipeline/)
-- [Crea un modello di pipeline](/it-IT/manuale/guide/crea-pipeline/)
+- [Crea una pipeline](/it-IT/manuale/guide/crea-pipeline/)
 - [Gestisci i costi](/it-IT/manuale/guide/gestisci-costi/)
 - [Tipi di passaggio delle pipeline](/it-IT/manuale/riferimento/passaggi-pipeline/)
 

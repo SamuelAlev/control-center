@@ -264,8 +264,8 @@ RepoAccessClassifier _classifyRepoAccess({
 };
 
 /// Verifies a repository link for the linking member. Hard refusals (the
-/// linker cannot see it, or is not signed in) throw; what automation will
-/// meet comes back as warnings and is recorded in the repo access registry,
+/// linker cannot see a repository the App reaches, or is not signed in)
+/// throw; what automation will meet comes back as warnings and is recorded in the repo access registry,
 /// with the forge's durable id for the repository as the linker's read saw
 /// it (what the link is pinned to).
 VerifyRepoLink _repoLinkVerifier({

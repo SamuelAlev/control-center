@@ -8,6 +8,10 @@ import 'package:test/test.dart';
 void main() {
   const helpers = {
     'tools.dart',
+    // The base class of the control-plane tools; each tool file tests it.
+    'control_plane_tool.dart',
+    // What the pipeline tool files share; their test covers it.
+    'pipeline_tool_support.dart',
     'memory_repo_scope_arg.dart',
     'peer_agent_messaging.dart',
   };
@@ -17,6 +21,7 @@ void main() {
     'artifact_tools.dart': 'artifact_tools_test.dart',
     'code_graph_tools.dart': 'code_graph_tools_test.dart',
     'goal_supervision_tools.dart': 'goal_supervision_tools_test.dart',
+    'pipeline_run_control_tools.dart': 'pipeline_control_tools_test.dart',
   };
 
   /// Tools that still lack a dedicated behavioral test. Shrink only.

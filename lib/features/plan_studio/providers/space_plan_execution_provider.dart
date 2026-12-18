@@ -116,7 +116,7 @@ final spacePlanExecutionProvider = Provider.autoDispose
                 const <PipelineStepRun>[];
       final stepRunByStepId = {for (final sr in stepRuns) sr.stepId: sr};
 
-      // The conversation's runs carry the template step id (`pipelineStepId`,
+      // The conversation's runs carry the pipeline step id (`pipelineStepId`,
       // despite the name), which is the only live, authoritative link from a plan
       // node to the agent actually doing it.
       final runs =

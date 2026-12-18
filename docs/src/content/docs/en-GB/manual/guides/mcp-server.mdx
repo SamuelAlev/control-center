@@ -1,16 +1,13 @@
 ---
 title: Use the MCP server
-description: Point an external MCP client at Control Center's tool server, send its bearer token and know what the surface exposes.
+description: Point an external MCP client at Control Center's tool server, send its bearer token, and give your agents the tools of other MCP servers.
 slug: en-GB/manual/guides/mcp-server
-sourceHash: eb032b11d779e012f558c7244ea52d9eafb04a4b
+sourceHash: 08b563a4103a7cb452769af2cdf0515f7aba1fdd
 ---
 
-This guide shows you how to connect an external MCP client — Claude Code, an
-editor, the MCP Inspector — to Control Center's own tool server.
-
-Control Center registers **110** tools and serves them over the Model Context
-Protocol at protocol version `2024-11-05`. Whole tool families you might expect
-are absent: there are no meeting or calendar tools and no project tools.
+This guide shows you how to connect an external MCP client (Claude Code, an
+editor, the MCP Inspector) to Control Center's own tool server, and how to
+connect other MCP servers whose tools your agents get.
 
 ## Find the endpoint
 
@@ -29,32 +26,29 @@ So a default local install is at `http://127.0.0.1:9030/mcp`.
 2. Read the **MCP server** card — it shows running or stopped and the port it is
    listening on
 
-The surface is on by default on a fresh install. Only the server owner sees the
-card's token, and only they can start or stop the endpoint. **Start on app launch** controls whether it comes back after a
-restart; **Start** / **Stop** are session controls that do not change that
-preference.
+The surface is on by default. Only the server owner sees the token and can
+start or stop the endpoint.
 
 The server binds loopback by default, so the endpoint is only reachable from the
-machine `cc_server` runs on unless you started it with `--bind any`.
+machine `cc_server` runs on unless you started it with `--bind any`. Then send
+the token from the other machine, addressing the server by its public host name.
 
 ## Get the token
 
 Every request needs the server's MCP token, from any machine, loopback
-included. The server creates it the first time it starts. There is no way to
-turn it off and no way to clear it.
+included. The server creates it the first time it starts, and it cannot be
+turned off.
 
 1. On **Settings → Server → MCP servers**, find the **Authentication token** row
 2. Press **Show token** and copy it
-3. To replace it, press **Rotate token**. The server switches to the new token
-   at once, and every client still using the old one is refused until you give
-   it the new one
+3. To replace it, press **Rotate token**. Every client still using the old one
+   is refused until you give it the new one
 
 ## Connect a client
 
 Point your client at the Streamable HTTP endpoint and send the token as
-`Authorization: Bearer <token>` on every request, `GET /sse` included. There is
-no other way to send it: a token in the URL is not accepted. The exact
-configuration shape is your client's business.
+`Authorization: Bearer <token>` on every request, `GET /sse` included. A token
+in the URL is not accepted.
 
 ```json
 {
@@ -68,26 +62,17 @@ configuration shape is your client's business.
 }
 ```
 
-### Claude Code
-
-Claude Code will not pick this up from a project `.mcp.json` — it gates
-project-scoped MCP servers behind an approval prompt that a non-interactive
-`claude -p` never answers. Pass the config explicitly:
+For a non-interactive Claude Code run, pass the config explicitly:
 
 ```bash
 claude --mcp-config /path/to/mcp.json --strict-mcp-config
 ```
 
-`--strict-mcp-config` makes Claude use only that file, so the same server is not
-also discovered from the project and registered twice.
+Checkpoint: ask the client to list its tools. You should see Control Center's
+tools for tickets, spaces, memory, code graph and review.
 
-Checkpoint: ask the client to list its tools. You should see `mcp__*` entries
-covering tickets, spaces, memory, code graph and review.
-
-## What the endpoint refuses
-
-The token opens every tool on the server, so the endpoint also refuses anything
-a web page could have sent, before it looks at the token:
+The endpoint refuses, before it looks at the token, anything a web page could
+have sent:
 
 | Request                                                                 | Answer |
 | ----------------------------------------------------------------------- | ------ |
@@ -96,13 +81,10 @@ a web page could have sent, before it looks at the token:
 | A `POST` whose body is not `application/json`                           | `415`  |
 | No token, or a wrong one                                                | `401`  |
 
-To serve MCP beyond the host, start the server with `--bind any` and send the
-token from the other machine, addressing the server by its public host name.
-
 ## Scope every call to a workspace
 
-Every tool that touches workspace-scoped data requires `workspace_id` and a call
-without it is refused rather than resolved against some "current" workspace:
+Every tool that touches workspace-scoped data requires `workspace_id`; a call
+without it is refused:
 
 ```json
 {
@@ -113,44 +95,50 @@ without it is refused rather than resolved against some "current" workspace:
 ```
 
 The id is the one in your browser or app URL: `/workspaces/<workspace_id>/…`. The
-only exemptions are tools that genuinely span workspaces, such as
-`list_workspaces` and the newsfeed tools — the newsfeed is per-user and an agent
-has no user of its own, so those tools operate on the server owner's feeds.
-
-Repo-scoped tools additionally check that the repo is linked to that workspace.
+only exemptions are tools that span workspaces, such as `list_workspaces` and
+the newsfeed tools, which act on the server owner's feeds. Repo-scoped tools
+also check that the repo is linked to that workspace.
 
 ## Know what the surface will refuse
 
-- **Mode gating.** A call is resolved against the mode of the calling agent's
-  space, server-side. An agent in a read-only mode cannot reach a write
-  tool by omitting `space_id` — the mode is looked up from its active run
-  instead.
-- **Action guardrails.** Mutating tools declare their effect classes and go
-  through the same policy the rest of the product uses. See
-  [Configure guardrails](/en-GB/manual/guides/configure-guardrails/).
-- **Confirmation.** Some destructive tools build a confirmation payload that has
-  to be approved before the call proceeds.
+- **Mode gating.** A call that names a conversation is checked against that
+  conversation's [mode](/en-GB/manual/concepts/modes/). An agent cannot escape its
+  mode by omitting the conversation: the mode is looked up from its active run.
+- **Guardrails and confirmation.** Mutating tools go through the same
+  [action policy](/en-GB/manual/guides/configure-guardrails/) as the rest of the
+  product, and some ask a person before they run.
+- **Tool approval.** The server owner picks, under **Tool approval** on the same
+  page, which calls of Control Center's own tools, through this endpoint or by
+  its agents, run without asking: **Always ask**, **Auto-approve writes** or
+  **Auto-approve all**. Reads are always allowed. MCP servers inside a run
+  follow that run's action policy.
 
-The full catalogue is advertised in `tools/list` with no discovery gating — an
-external MCP client refuses to call a tool that is not in its cached list, so
-hiding tools breaks them rather than tidying them.
+`tools/list` advertises the full catalogue. See [MCP tools](/en-GB/manual/reference/mcp-tools/).
 
 ## MCP servers your agents use
 
-This guide covers Control Center's own endpoint. The other direction is the MCP servers that Control Center connects to and hands on to the agents it runs. You set those up under **Settings → Server → MCP servers**, at two levels: for the whole workspace, or for yourself. Either way, Control Center connects to the server itself and passes its tools on to the run, so the built-in harness and Claude Code receive the same tools and the same approval prompts. A Claude Code run sees them under the `control-center` server, as `mcp__control-center__mcp__<server>__<tool>`.
+The other direction is MCP servers that Control Center connects to and hands to
+the agents it runs. You set those up under **Settings → Server → MCP servers**,
+at two levels: for the whole workspace, or for yourself. Either way Control
+Center connects to the server itself and passes its tools to the run, so the
+built-in harness and Claude Code get the same tools and the same approval
+prompts. Tools appear as `mcp__<name>__<tool>`.
 
 ### Workspace servers
 
 Workspace admins add these under **Workspace MCP servers**. Every agent run in the workspace receives their tools; runs in other workspaces do not.
 
 1. Select **Add server** and give it a short name: letters, digits, `-` and
-   `_`, up to 24 characters. Tools appear as `mcp__<name>__<tool>`.
-2. Choose how to reach it:
-   - **Command (stdio):** an executable and its arguments, plus any environment variables it requires.
-   - **URL (HTTP or SSE):** the endpoint, plus any headers it requires, such as `Authorization: Bearer …`.
+   `_`, up to 24 characters.
+2. Choose the **Transport**:
+   - **Command:** an executable and its arguments, plus any environment
+     variables it needs.
+   - **HTTP** or **SSE:** the URL, plus any headers it needs, such as
+     `Authorization: Bearer …`.
 3. Save. Checkpoint: the server shows **Connected** with a tool count.
 
-Values for environment variables and headers are kept in the server's secrets file and are never shown again. To change a value, replace it; to remove it, delete the name.
+Environment variable and header values are stored as secrets and never shown
+again. To change a value, replace it; to drop it, remove the name.
 
 A command runs on the server's machine as the server's own user, so it doesn't start until the server owner approves it. Until then, it shows **Awaiting approval**. A URL server works straight away, but until the server owner approves it, it can reach only public addresses. Approval also permits `localhost` and private networks. When the server owner saves a server, that counts as approval. If anyone else changes how a server starts or where it connects, it needs approval again. Switching a server on or off keeps its approval.
 
@@ -158,12 +146,14 @@ A command runs on the server's machine as the server's own user, so it doesn't s
 
 Every member adds their own under **Your MCP servers**, using the same form. They are yours alone in this workspace: other members don't see them, and a server you sign in to acts as you.
 
-- Only runs you start in this workspace receive their tools. That covers built-in harness runs and Claude Code runs alike.
-- Another member's run, automation nobody started, and your runs in other workspaces receive none of them. There, the tools are not listed, cannot be called and do not appear in tool search.
+- Only runs you start in this workspace get their tools, built-in harness and
+  Claude Code runs alike. Another member's run, automation nobody started, and
+  your runs in other workspaces get none of them.
 - Your server can have the same name as a workspace server. In your runs, yours is the one used.
 - Your own server is reached by URL and can reach only public addresses. Only the server owner can add one of their own that runs a command.
 
-Neither your own nor workspace servers are served to the MCP token or to paired devices, and their resources and prompts are not passed on.
+Neither your own nor workspace servers are served to the MCP token or to
+paired devices.
 
 ### Sign in to a server
 
@@ -173,7 +163,9 @@ A URL server that asks you to sign in shows **Needs authorisation**.
 2. Approve the request there. The browser comes back to Control Center and shows a code.
 3. Type the code in the app. Checkpoint: the server shows **Connected**.
 
-The sign-in is stored with the server it was made for. Signing in to a workspace server takes a workspace admin, and every run in the workspace then acts as the account that signed in. Signing in to your own server affects only your runs. Removing a server removes its sign-in.
+Signing in to a workspace server takes a workspace admin, and every run in the
+workspace then acts as the account that signed in. Signing in to your own
+server affects only your runs. Removing a server removes its sign-in.
 
 ## Troubleshooting
 
@@ -183,37 +175,13 @@ The sign-in is stored with the server it was made for. Signing in to a workspace
 - Check the port matches your `cc_server` port
 - On Claude Code, check you passed `--mcp-config` and `--strict-mcp-config`
 
-### 401 Unauthorized
-
-The request carried no token, or an old one. Copy the current token from the
-**Authentication token** row and send it as `Authorization: Bearer <token>`. A
-token in the URL is ignored.
-
-### 403 from a client that worked before
-
-The request carried an `Origin` from a web page, or a `Host` the server does not
-answer to. Call the endpoint from a client rather than a browser page, by the
-server's loopback address or its public host name.
-
-### 415 Unsupported Media Type
-
-Send `POST /mcp` bodies as `application/json`.
-
-### A tool call fails with "Missing or invalid argument: workspace_id"
-
-Add `workspace_id`. There is no implicit workspace.
-
-### A tool call is refused as unknown
-
-[MCP tools](/en-GB/manual/reference/mcp-tools/) lists the catalogue. Call the name
-exactly as it appears there.
-
 ## Related guides
 
-- [MCP tools](/en-GB/manual/reference/mcp-tools/)
 - [Configure guardrails](/en-GB/manual/guides/configure-guardrails/)
 - [Run a headless server](/en-GB/manual/guides/run-headless-server/)
+- [MCP tools](/en-GB/manual/reference/mcp-tools/)
 
 ## Related concepts
 
 - [Architecture](/en-GB/manual/concepts/architecture/)
+- [Tool context and prompt caching](/en-GB/manual/concepts/tool-context/)

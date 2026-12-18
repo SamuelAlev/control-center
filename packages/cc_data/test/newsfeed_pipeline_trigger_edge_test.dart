@@ -236,7 +236,7 @@ void main() {
         'trigger': {
           'id': 'pt1',
           'event_type': 'PrMerged',
-          'template_id': 'tmpl-1',
+          'pipeline_id': 'tmpl-1',
         },
       };
       final dto = await RemotePipelineTriggerRepository(
@@ -255,7 +255,7 @@ void main() {
       final dto = PipelineTriggerDto(
         id: 'pt9',
         eventType: 'PrMerged',
-        templateId: 'tmpl-1',
+        pipelineId: 'tmpl-1',
         workspaceId: 'ws1',
         enabled: true,
         createdAt: '2026-01-01T00:00:00.000',
@@ -283,7 +283,7 @@ void main() {
     const triggerWire = {
       'id': 'pt1',
       'event_type': 'PrMerged',
-      'template_id': 'tmpl-1',
+      'pipeline_id': 'tmpl-1',
       'workspace_id': 'ws1',
       'enabled': true,
       'created_at': '2026-01-01T00:00:00.000',
@@ -341,7 +341,7 @@ void main() {
       final trigger = PipelineTrigger(
         id: 'pt9',
         eventType: 'PrMerged',
-        templateId: 'tmpl-1',
+        pipelineId: 'tmpl-1',
         workspaceId: 'ws1',
         enabled: true,
         nextRunAt: DateTime.utc(2026, 3),

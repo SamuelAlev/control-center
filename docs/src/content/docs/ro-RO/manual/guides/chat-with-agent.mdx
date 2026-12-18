@@ -1,106 +1,50 @@
 ---
 title: Discută cu un agent
-description: Creează un spațiu cu un agent, trimite-i muncă, direcționează-l în timpul rulării și oprește-l.
+description: Trimite unui agent o sarcină într-un spațiu, direcționează-l în timpul rulării, răspunde-i și oprește-l.
 slug: ro-RO/manual/ghiduri-practice/discuta-cu-agent
-sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
+sourceHash: 231e36c7e8a0c7d988ea68ff3c3fd92155517631
 ---
 
-Acest ghid îți arată cum să lucrezi cu un agent într-un spațiu.
-
-## Creează un spațiu
-
-1. Navighează la **Spații** în bara laterală
-2. Dă clic pe butonul **+** de lângă titlul Spații
-3. Scrie un **nume** — acesta este obligatoriu. Un nume gol este refuzat;
-   dialogul rămâne deschis
-4. Opțional, adaugă agenți din spațiul de lucru
-5. Dacă spațiul de lucru are vreun repo, apare un selector de repo-uri. El pornește
-   cu toate repo-urile selectate; restrânge-l (inclusiv deselectând un singur repo)
-   la repo-urile pentru care acest spațiu ar trebui să provisioneze worktree-uri
-6. Confirmă
-
-Control Center deschide spațiul și începe să provisioneze în fundal un worktree
-copy-on-write pentru fiecare repo selectat.
+Ai nevoie de un spațiu cu cel puțin un agent în el. Vezi [Folosește spațiile](/ro-RO/manual/ghiduri-practice/spatii/) pentru a crea unul.
 
 ## Trimite primul mesaj
 
 Scrie mesajul în composer și apasă Enter. Agentul este trimis și începe să
 transmită în flux răspunsul său.
 
-Dacă spațiul încă se provisionează, mesajul tău este pus în așteptare în loc să fie
-pierdut — composerul îl păstrează și îl trimite automat odată ce worktree-urile
-sunt gata.
+Dacă spațiul este încă pregătit, mesajul tău apare ca un card deasupra compozitorului și este trimis, în ordine, când spațiul este gata, chiar dacă ai trecut pe un alt ecran. O trimitere eșuată rămâne pe card, cu motivul.
 
-Pe măsură ce agentul lucrează, vezi turul lui venind în flux: segmente de
-raționament, apeluri de instrumente (citiri de fișiere, scrieri, comenzi shell) și
-textul răspunsului, toate în interiorul unui singur mesaj de tur de agent.
+Pentru o ciornă lungă, butonul de extindere sau `Cmd/Ctrl+Shift+E` îi dă compozitorului cea mai mare parte din panou. O lipire foarte lungă devine un atașament text; `Cmd/Ctrl+Shift+V` o lipește inline în schimb.
+
+Ca să dictezi, apasă butonul microfon sau `Cmd/Ctrl+Shift+D`, iar apoi din nou ca să oprești. Cu **Ține apăsat pentru a vorbi** activat în **Setări → Tu → Audio**, ține apăsat oricare dintre ele și eliberează ca să oprești. Dictarea necesită un model vocal pe hostul serverului, configurat în **Setări → Server → Modele vocale și de întâlniri**.
 
 ## Direcționează un agent aflat în rulare
 
-În timp ce un agent lucrează, textul conversațional simplu **nu** pune în coadă un
-tur nou. El devine un card de direcționare pus în coadă, în banda de deasupra
-composerului, și este injectat în rularea activă la următoarea limită de tur. Nu
-există nicio notificare tip toast — cardul este feedback-ul.
+Cât timp un agent lucrează, textul conversațional simplu **nu** pune în coadă un tur nou. Devine un card de direcționare pus în coadă, în banda de deasupra compozitorului, și este injectat în rularea activă la următoarea limită de tur.
 
-Ca să direcționezi o rulare care lucrează pentru altcineva, ai nevoie de acces de scriere la depozitele spațiului; fără el, mesajul este refuzat și rămâne în compozitor. O rulare doar în citire, cum este revizuirea unui obiectiv, nu primește niciun mesaj cât timp rulează: când se încheie, mesajul este trimis ca unul obișnuit, iar după revizuirea unui obiectiv așteaptă următorul segment al obiectivului.
+Ca să direcționezi o rulare care lucrează pentru altcineva, ai nevoie de acces de scriere la depozitele spațiului; fără el, mesajul este refuzat și rămâne în compozitor.
 
-Trei lucruri schimbă acest comportament:
+Aceste lucruri schimbă comportamentul:
 
 - Un mesaj care conține o **mențiune @** este mereu trimis ca mesaj, niciodată ca
   direcționare
 - Un mesaj care începe cu o **comandă slash** este mereu tratat ca acea comandă
-- Un mesaj cu un **atașament** este mereu trimis ca mesaj — coada de
-  direcționare acceptă doar text
-- Dacă fiecare rulare activă s-a terminat deja, textul trece mai departe și este
-  trimis ca un mesaj normal
 
-:::note[Direcționarea are nevoie de harnessul încorporat]
-Doar harnessul încorporat al Control Center injectează la mijlocul rulării. Pe
-adaptorul Claude Code, textul este totuși pus în coadă ca un card de direcționare;
-când rularea se termină, orice a rămas în coadă este convertit într-un mesaj
-normal.
-:::
+**Direcționează** pe un card pus în coadă trimite cardul în rulare înaintea celorlalte. Când niciun agent care rulează nu îl poate prelua, butonul afișează în schimb **Oprește și trimite**, doar pentru cel care a scris cardul: oprește rulările conversației și trimite cardul ca mesaj următor.
 
 ## Aprobă o acțiune blocată
 
-Când un agent ajunge la o acțiune filtrată de guardrail-urile sale — o comandă
-distructivă, un instrument privilegiat —, serverul **blochează rularea** și
-publică o cerere de aprobare către fiecare client conectat. Dacă ai acea
-conversație deschisă, cererea apare **în chat**, deasupra composerului, ca același
-card cu opțiuni numerotate folosit pentru `ask_user` (refuză, aprobă și, opțional,
-aprobă pentru opt ore). Nu există nicio variantă de a sări peste: un agent blocat
-așteaptă o decizie.
+Când un agent ajunge la o acțiune filtrată de guardrail-urile sale — o comandă distructivă, un instrument privilegiat —, serverul **blochează rularea** și publică o cerere de aprobare către fiecare client conectat. Dacă ai acea conversație deschisă, cererea apare **în chat**, deasupra compozitorului: refuzi, aprobi sau alegi **Aprobă pentru 8 ore**, ca să nu mai fii întrebat despre acțiuni similare în acest spațiu.
 
-Dacă ești în altă parte a aplicației, un panou mereu deasupra celorlalte, din
-shell, listează totuși ce așteaptă, așa că poți debloca agentul fără să vânezi
-spațiul. Suprapunerea ascunde o cerere în momentul în care conversația acelui
-spațiu este pe ecran, așa că nu răspunzi niciodată de două ori la aceeași
-solicitare.
-
-O rulare pe care ai pornit-o așteaptă o oră o aprobare; apoi aprobarea se consideră refuzată. Aceeași cerere apare și în banda de atenție a inbox-ului, și pe clientul de pe telefon.
+O rulare pe care ai pornit-o așteaptă o oră după o aprobare; apoi aprobarea este considerată refuzată.
 
 O rulare pornită de server (un segment al unui obiectiv, un program, un răspuns de la alt agent) așteaptă implicit 72 de ore, stabilite de un admin al spațiului de lucru; apoi o aprobare se consideră refuzată, iar o întrebare rămâne fără răspuns. Vezi [Când nimeni nu răspunde](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/#când-nimeni-nu-răspunde).
 
 ## Răspunde la întrebarea unui agent
 
-Un agent care are nevoie de o preferință, de o cerință lipsă sau de o bifurcație
-reală **trebuie** să apeleze `ask_user`. Scrierea întrebării ca mesaj de chat
-încheie turul și trebuie să reiei promptul. Instrumentul redă un card numerotat în
-conversație — opțiuni, text liber opțional sau ambele —, iar rularea așteaptă
-răspunsul tău.
+Când un agent are nevoie de o preferință, de o cerință lipsă sau de o decizie, întreabă printr-un card numerotat în conversație (opțiuni, text liber opțional sau ambele), iar rularea așteaptă răspunsul tău.
 
-Atinge o singură opțiune pentru a o trimite (numărul din coadă devine o săgeată la
-hover). Răspunsurile cu selecție multiplă și cele tastate folosesc **Continuă**
-(`⌘↵` / `Ctrl↵`). **Omite** îi spune agentului să aleagă o valoare implicită
-rezonabilă și să nu mai întrebe.
-
-Este un mecanism separat de cardul de aprobare de mai sus: o aprobare înseamnă „pot
-să fac asta?”, o întrebare înseamnă „pe care dintre acestea ai vrut să spui?”.
-Întrebarea este disponibilă pe harnessul încorporat în orice mod, inclusiv în cele
-doar în citire (nu modifică nimic), și, în mod deliberat, nu este învelită într-un
-prompt de aprobare — un dialog în fața unui dialog ar eșua închis fără niciun
-aprobator conectat. O rulare fără nicio conversație în care să redea pur și simplu
-nu primește instrumentul.
+Răspunsurile cu selecție multiplă și cele tastate folosesc **Continuă** (`⌘↵` / `Ctrl↵`). **Sari** îi spune agentului să aleagă o valoare implicită rezonabilă și să nu mai întrebe.
 
 ## Oprește un agent
 
@@ -108,84 +52,40 @@ Cât timp rulările sunt active, butonul de trimitere al composerului devine un 
 de **oprire**. Golește composerul și apasă-l — asta oprește fiecare agent care
 rulează în acea conversație.
 
-Nu există niciun control de oprire în antetul spațiului și nicio scurtătură de
-tastatură pentru el. Pentru a opri doar o singură rulare când mai multe sunt
-active, deschide fila de activitate a acelei rulări — antetul ei are o
-pauză/reluare și o oprire la nivel de rulare (oprirea îți cere confirmarea).
-**Observabilitate → Live** listează fiecare agent aflat în rulare din spațiul de
-lucru, cu același control.
+Ca să oprești doar o rulare când mai multe sunt active, folosește butonul de oprire din fila de activitate a acelei rulări sau din **Observabilitate → Live**, care listează fiecare agent care rulează în spațiul de lucru.
 
-O rulare oprită este marcată ca oprită. Trimite un mesaj nou pentru a declanșa din
-nou o trimitere.
+Oprirea reține și ce a fost pus în coadă pentru acel agent: cardurile tale de direcționare (**Trimite mesajele reținute** le trimite) și trezirile lui în așteptare, indicate de cipul de treziri din antetul spațiului (**1 reținută**) și din secțiunea **Trezește** din panoul General, unde **Reia toate** le eliberează. Un obiectiv pe care îl lucra agentul se pune pe pauză până când cineva îl reia.
 
-Oprirea reține și ce a fost pus în coadă pentru acel agent: cardurile tale de direcționare (**Trimite mesajele reținute** le trimite) și trezirile lui în așteptare (**Reia** din banda de deasupra compozitorului). Un obiectiv pe care îl lucra agentul se pune pe pauză până când cineva îl reia.
+## Citește ce publică un agent
+
+Un agent poate publica rezultatul ca artefact: text, tabele, grafice, diagrame, cod sau JSON. Apare ca un card în conversație; **Deschide în filă** îi dă tot panoul. Panoul **Artifacte** al spațiului listează fiecare artefact al conversației. Acolo sau în filă, alege o versiune anterioară sub **Revizie** și apasă **Restaurează această revizie** ca să o faci din nou curentă.
+
+## Editează un mesaj trimis
+
+Editează unul dintre mesajele tale din acțiunile de la trecerea cu mouse-ul. Când trimiți textul editat, alege **Revino acolo** ca să înlocuiești mesajul, să ascunzi tot ce urmează după el și să aduci înapoi modificările de fișiere ale agentului până la acel tur (poți anula asta), sau **Trimite ca mesaj nou** ca să lași conversația așa cum este. Ca să încerci o altă direcție păstrând-o pe cea veche, folosește în schimb ramificarea; vezi [Ramifică o conversație](/ro-RO/manual/ghiduri-practice/ramifica-conversatie/).
 
 ## Folosește comenzile slash
 
-Scrie `/` în composer pentru a vedea lista de comenzi. Cele care schimbă
-comportamentul conversației:
+Scrie `/` în compozitor ca să vezi lista de comenzi: `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/todo` și altele, plus skill-urile tale sub `/skill:`. Vezi [Referința comenzilor slash](/ro-RO/manual/referinta/comenzi-slash/) pentru fiecare în parte.
 
-| Comandă        | Ce face                                                                                                                              |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/plan`        | Comută conversația în modul plan. Un `/plan` simplu doar armează modul; `/plan <cerere>` îl armează și trimite restul ca mesajul tău       |
-| `/goal <text>` | Pornește un obiectiv durabil de care agentul se ocupă până când este verificat ca terminat ([Urmărește un obiectiv](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/)) |
-| `/loop <text>` | Trezește agentul cu textul din când în când, la un interval sau în ritmul lui ([Programe și treziri](/ro-RO/manual/ghiduri-practice/programe-si-treziri/)) |
-| `/schedule <when> <text>` | Trezește agentul mai târziu, o singură dată sau printr-un cron |
-| `/refine`      | Cere o revizuire a lucrului din conversație, care poate propune îmbunătățiri                                                         |
-| `/compact`     | Pliază istoricul mai vechi într-un rezumat ancorat și continuă pe contextul compactat                                                |
-| `/todo …`      | Vizualizează și editează lista de todo persistată a acestei conversații                                                              |
+## Cere unui agent să modifice Control Center
 
-Skill-urile apar în aceeași listă, sub propriul lor spațiu de nume `skill:`, așa că
-nu se ciocnesc niciodată cu comenzile de mai sus — un skill numit `plan` sau
-`compact` rămâne accesibil:
+Un agent poate crea, redenumi, partaja, arhiva sau șterge spații; crea, redenumi sau arhiva conversații și le poate seta modul; opri, pune pe pauză sau relua rulările altor agenți; scrie, activa, porni sau șterge pipeline-uri; și crea, pune pe pauză sau șterge programări. Cere-i în cuvinte simple, de exemplu „fă un spațiu privat pentru refactorizarea facturării, cu repo-ul api-server”.
 
-| Comandă                     | Ce rulează                                                        |
-| --------------------------- | ------------------------------------------------------------------ |
-| `/skill:<name>`             | Un skill instalat în spațiul de lucru sau atașat agentului         |
-| `/skill:<repo>:<name>`      | Un skill livrat de unul dintre repo-urile cu checkout în acest spațiu |
+- Agentul acționează în numele tău: poate face doar ce ai putea face tu în aplicație.
+- Implicit, fiecare modificare afișează un card de aprobare, la care răspunzi tu sau un admin al spațiului de lucru. Ștergerea a ceva, precum și orice rulează fără supraveghere (salvarea sau activarea unui pipeline, armarea unui declanșator, crearea unei programări), cere confirmare de fiecare dată și nu oferă **Aprobă pentru 8 ore**.
 
-Skill-urile de repo sunt marcate cu repo-ul din care provin, pentru că un nume
-singur nu spune convențiile cărui serviciu le codifică și două repo-uri pot livra
-fiecare câte un `testing`. Nu trebuie să tastezi prefixul ca să găsești unul:
-tastarea numelui simplu al skill-ului potrivește și intrările cu spațiu de nume.
-
-Un agent poartă mereu doar skill-urile repo-ului în care lucrează în acel moment —
-vezi [Skill-uri limitate la repo](/ro-RO/manual/concepte/modelul-agentilor/#skill-uri-limitate-la-repo).
-Composerul nu este limitat astfel: poți invoca skill-ul oricărui repo numindu-l.
-
-`/compact` și `/todo` sunt interceptate de client și niciodată persistate ca
-mesaje — o linie `/compact` în transcriere ar împinge tăietura următoarei
-compactări cu un tur înapoi. `/plan` comută modul stocat al conversației în loc să
-circule ca text. Deci niciuna dintre cele trei nu este „un mesaj pe care îl
-trimiți agentului”; nu te aștepta să le vezi în istoric.
-
-## Cere mai întâi un plan
-
-Înainte de o schimbare complexă, comută conversația în modul plan cu `/plan`, meniul
-derulant de mod de pe bara de instrumente a composerului sau Shift+Tab. Agentul
-cercetează apoi doar în citire și livrează un plan tipizat pe care îl aprobi
-înainte să înceapă orice muncă. Vezi
-[Folosește modul plan](/ro-RO/manual/ghiduri-practice/modul-plan/).
-
-## Ajunge la un agent fără un spațiu dedicat
-
-Nu ai nevoie de un spațiu pentru fiecare agent. În orice spațiu:
-
-```
-@alice can you look at the failing tests in src/auth_test.dart?
-```
-
-Agentul menționat este adăugat în spațiu și trimis cu contextul acelui spațiu.
-Vezi [Menționează agenți cu @](/ro-RO/manual/ghiduri-practice/mentioneaza-agenti/)
-pentru cum sunt potrivite numele.
+Funcționează doar într-o rulare care acționează pentru o persoană, cum ar fi una pe care ai pornit-o tu sau una pe care a trezit-o propria ta programare. O etapă de pipeline pe care nimeni nu a pornit-o manual, sau o rulare trezită de alt agent, nu schimbă nimic. Pentru fiecare instrument în parte, vezi [Instrumentele Control Center](/ro-RO/manual/referinta/instrumente-mcp/#instrumente-control-center); pentru regulile de aprobare, vezi [Clase despre Control Center însuși](/ro-RO/manual/concepte/guardrail-uri/#clase-despre-control-center-însuși).
 
 ## Ghiduri conexe
 
 - [Folosește spațiile](/ro-RO/manual/ghiduri-practice/spatii/)
 - [Menționează agenți cu @](/ro-RO/manual/ghiduri-practice/mentioneaza-agenti/)
 - [Folosește modul plan](/ro-RO/manual/ghiduri-practice/modul-plan/)
+- [Ramifică o conversație](/ro-RO/manual/ghiduri-practice/ramifica-conversatie/)
 - [Configurează integrarea Slack](/ro-RO/manual/ghiduri-practice/integrare-slack/) pentru a face același lucru din Slack
 
 ## Concepte conexe
 
 - [Moduri](/ro-RO/manual/concepte/moduri/)
+- [Istoricul conversațiilor](/ro-RO/manual/concepte/istoricul-conversatiilor/)

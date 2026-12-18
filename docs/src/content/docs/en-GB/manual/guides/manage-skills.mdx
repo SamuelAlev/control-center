@@ -2,28 +2,19 @@
 title: Install and manage skills
 description: Install and update workspace skills through the scan gate, then compare saved revisions with budgeted skill evaluations.
 slug: en-GB/manual/guides/manage-skills
-sourceHash: 09e63b389de7b11987195a8554c734f244899f03
+sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
 ---
 
-This guide shows you how to fill a workspace with skills from GitHub: add a
-repository as a source, install the skills you want from it, and keep them
-current over time. You can also evaluate a saved revision against a matched
-baseline before deciding whether to keep it.
+Skills live at **Settings → Workspace → Skills**, in two tabs: **Installed**
+(this workspace's skills, including a **New skill** editor) and **Sources**
+(GitHub repositories to install from). Skills you install belong to this
+workspace only.
 
-The important thing to know before you start: **a source repository is
-untrusted.** Its name, description and star count are written by whoever owns
-it. Every install passes through the antivirus scan gate before anything
-reaches disk or an agent prompt. That verdict is an admission check, not proof
-that a skill is safe or useful. Read the
-[agent model's skills section](/en-GB/manual/concepts/agent-model/) for the
-installation model and [Evals and quality](/en-GB/manual/concepts/evals-and-quality/)
-for how behavioural evidence differs from a scan.
-
-Skills live at **Settings → Workspace → Skills**
-(`/workspaces/<id>/settings/workspace/skills`). They are workspace-scoped: the
-skills you install here belong to this workspace only. The page has two tabs:
-**Installed** (local skills, including a **New skill** editor) and **Sources**
-(GitHub catalogues). Both writes pass the same scan gate.
+A source repository is untrusted: its name, description and star count are
+written by whoever owns it. Every install and every save passes the antivirus
+scan before anything reaches disk or an agent prompt. A passing scan is an
+admission check, not proof that a skill is safe or useful. See
+[The agent model](/en-GB/manual/concepts/agent-model/#skills).
 
 ## Add a skill repository
 
@@ -32,84 +23,46 @@ skills you install here belong to this workspace only. The page has two tabs:
 3. Paste a GitHub repository URL, e.g. `https://github.com/anthropics/skills`,
    and confirm.
 
-The server checks that the repository exists and is visible with its
-credentials, then adds it to the left rail. There is no curated store in
-between: any GitHub repository works, which also means reputation is yours to
-judge — a star count is evidence, never a guarantee.
-
-A repository's skills are the directories that contain a `SKILL.md` (up to
-three levels deep, plus the Claude plugin-marketplace layout
-`plugins/<plugin>/skills/<skill>`, with dependency and vendor trees skipped).
-If the grid later says the repository has no skills, that is what it means: no
-directory in it matches the skill convention.
-
-## Inspect a skill before installing
-
-Select a repository in the rail; its skills appear as a grid on the right,
-with a filter field above it that narrows the catalogue by name, description or
-slug. Click a card to open the detail view. It shows three things:
-
-- **The README**, rendered as Markdown — the skill directory's `README.md`, or
-  the `SKILL.md` body when there is no README.
-- **The scan preview** — the verdict (`pass`, `warn` or `quarantine`), the
-  capabilities the skill's content declares (runs shell, writes files, network
-  access…) and every finding the scanner recorded.
-- **The file count** — an install writes the skill's whole directory, not just
-  its `SKILL.md`.
-
-The preview scans the exact bytes an install would write, so the verdict you
-see is the verdict the install gets; nothing is re-judged behind your back.
+A repository's skills are the directories that contain a `SKILL.md`. If the
+repository shows no skills, no directory in it matches that convention.
 
 ## Install a skill
 
-1. Open the skill's detail view.
-2. Read the scan verdict. For a `warn` or `pass` verdict, press **Install**.
-3. For a `quarantine` verdict, install stays disabled until you tick
-   **I understand the risk — install anyway**. That override is recorded, not
-   assumed.
+1. Select the repository in the rail and click a skill's card. The detail view
+   shows its README, the **Scan verdict** (**Passed**, **Warning** or
+   **Quarantined**) with the capabilities and findings behind it, and how many
+   files it writes.
+2. Press **Install**.
+3. For a **Quarantined** skill, install stays disabled until you tick
+   **I understand the risk — install anyway**. That override is recorded.
 
-The install writes the skill's directory into the workspace, records a pin in
-`skills-lock.json` (source repository, path, the commit it came from and a
-content hash), and the skill becomes available to agents in the workspace. A
-card marked **Name in use** means a different skill already owns that name
-locally — uninstall that one first.
+The preview scans the exact files an install would write, so the verdict you
+see is the verdict the install gets. The install pins the skill to the commit
+it came from in `skills-lock.json`. A card marked **Name in use** means a
+different skill already owns that name locally — uninstall that one first.
 
 ## Update skills over time
 
-Cards for installed skills carry badges: **Installed**, or **Update available**
-when the repository has moved past the commit you pinned. Open the detail view
-and press **Update** to re-fetch at the new commit. An update passes through
-the same scan gate as an install — a skill whose new version quarantines is
-refused and the version you had stays put. The old version's hash is kept as a
-rollback reference in the lock.
+A card shows **Update available** when the repository has moved past the
+commit you pinned. Open the detail view and press **Update**. An update passes
+the same scan; a new version that is quarantined is refused and the version you
+had stays put.
 
 ## Evaluate a skill
 
 1. Open **Settings → Workspace → Skills**, select the installed skill and
    save any edits. In **Skill evaluation**, check the package hash.
 2. Select **Start evaluation**. Choose a **Task corpus** matching the skill's
-   purpose and an **Adapter**. The built-in harness uses a configured provider
-   and tool-capable model. **Claude Code** uses the default managed Claude
-   account and a concrete model identifier; sign in under **Settings →
-   Server → Model providers → Claude Code accounts** first. It does not borrow the server operator's personal login.
+   purpose and an **Adapter**: **Built-in harness** uses a configured provider
+   and tool-capable model; **Claude CLI** uses the default managed Claude
+   account (sign in under **Settings → Server → Model providers → Claude Code
+   accounts** first) and a concrete model identifier.
 3. Choose a **Comparison** from the table below.
 4. Set **Repeats per task** (1–20) and **Budget (US cents)**. For example,
    `100` means US$1. Select **Start evaluation** to authorise paid provider
    work.
 5. Follow the campaign in **Observability → Quality**, or return through
    **Open Quality** in the skill panel.
-
-For Claude Code and Codex OAuth subscriptions, the budget is an
-**API-equivalent usage stopping threshold**, not an invoice limit or a measure
-of subscription quota. `100` admits a US$1 threshold: an in-flight call may
-exceed it, but no further calls start once reported usage reaches it. Unknown
-usage also stops further calls. A small budget can leave the comparison
-partial; it does not promise completion of the selected corpus.
-
-API-key providers retain conservative per-call reservations from documented
-token limits and pricing. They can reject `100` before spending when one
-safely reserved call needs more. The error identifies the selected model and
-minimum reservation; choose a lower-cost model or increase that budget.
 
 | Comparison | Use it to answer |
 | --- | --- |
@@ -122,51 +75,43 @@ minimum reservation; choose a lower-cost model or increase that budget.
 a revision before replacing it if you want to use it as a baseline;
 arbitrary Git history is not imported.
 
+On a Claude or Codex subscription, the budget is a stopping threshold on
+API-equivalent usage, not an invoice limit: a call in flight may exceed it,
+then no further calls start. A small budget can leave the comparison partial.
+API-key providers reserve each call's cost up front and can refuse to start
+when one call needs more than the budget; the error names the model and the
+minimum. Choose a cheaper model or raise the budget.
+
 Unsaved edits, an unavailable hash and read-only demo mode disable launch.
 The server also checks workspace/repository access, scan quarantine, action
 policy, model support, pricing and execution containment. Resolve a failed
-check rather than bypassing it. Provider/model identity is recorded, but a
-remote model alias does not freeze the provider's underlying weights.
+check rather than bypassing it.
 
-### Inspect, cancel and export
+### Read, cancel and export
 
-Read coverage and spend alongside per-task outcomes and regressions. Open
-individual attempts to inspect observed skill loads, tool events, errors and
-verifier evidence. **Partial**, **stale** and **inconclusive** results are not
-recommendations to adopt a revision. A report's hash identifies the captured
-package, not necessarily the package currently installed.
-
-Use **Cancel run** for queued or active work. Completed attempts remain
-visible; cancellation does not refund provider work already performed.
-**Copy redacted JSON** copies a bounded evidence export to the clipboard,
-not a complete private-source replay bundle. See
-[Evals and quality](/en-GB/manual/concepts/evals-and-quality/) for evidence and
-platform limits.
+Partial, stale and undecided results (**No decision (not enough evidence)**)
+are not recommendations to adopt a revision. Open individual attempts to see skill loads, tool events,
+errors and verifier evidence. **Cancel run** stops queued or active work;
+completed attempts stay and spent usage is not refunded. **Copy redacted JSON**
+copies a bounded evidence export. See
+[Evals and quality](/en-GB/manual/concepts/evals-and-quality/) for how to read the
+evidence.
 
 ### Reevaluate after updates
 
-Automatic paid reevaluation is **off by default**. After evaluating the
-current revision, choose a campaign under **Update policy configuration**
-and select **Enable update evaluations**. Changing this policy requires
-workspace administrator permission. The selected campaign supplies the
-corpus, adapter, provider/model, comparison, repetitions and budget.
-
-Subsequent admitted content changes schedule budgeted work; unchanged hashes
-are deduplicated. **Disable update evaluations** prevents future automatic
-admissions. Use **Cancel run** for an already admitted campaign. Historical
-reports stay attached to their original package hashes; reevaluation does
-not publish, enable or rewrite a skill.
+Paid reevaluation is **off by default**. After evaluating the current
+revision, a workspace admin picks a campaign under **Update policy
+configuration** and turns on **Update evaluations**. Each later content change
+then starts a budgeted run with that campaign's settings. Turning it off stops
+future runs; **Cancel run** stops one already started.
 
 ## Uninstall a skill, remove a repository
 
 **Uninstall** (on an installed skill's detail view, or delete in the Installed
-tab) removes the skill's directory and its lock pin together — an uninstalled
-skill leaves nothing behind.
+tab) removes the skill's directory and its lock pin together.
 
 **Removing a repository** from the rail removes only the catalogue: skills you
-installed from it stay installed and still update, because a pin records the
-repository by name rather than by reference to the source entry. Add the
-repository back if you want to browse it again.
+installed from it stay installed and still update.
 
 ## Invoke a skill
 
@@ -177,20 +122,13 @@ built-in slash commands (`/plan`, `/goal`, `/loop`, `/compact`):
   agent
 - `/skill:<repo>:<name>` — a skill shipped by a repo checked out in this space
 
-`/skill:plan` is what reaches a skill named `plan`; `/plan`
-is always the builtin.
-
 ## Repo-scoped skills
 
 A checked-out repo can ship skills of its own, in `.agents/skills/`,
 `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` or `skills/`. Those
 are **not** installed through this page. An agent carries only the skills of
-the repo it is currently working in; they swap when it moves. The composer is
-not scoped that way: `/skill:<repo>:<name>` reaches any repo in the space.
-
-Repo skills pass the same fail-closed scan (`pass` / `warn` / `quarantine`)
-before their frontmatter reaches a prompt. `warn` is admitted; `quarantine`
-is withheld, with no operator override on that path.
+the repo it is currently working in; they swap when it moves. Repo skills pass
+the same scan; a quarantined one is withheld, with no override.
 
 See [Repo-scoped skills](/en-GB/manual/concepts/agent-model/#repo-scoped-skills) and
 [Slash commands](/en-GB/manual/reference/slash-commands/).
@@ -199,6 +137,7 @@ See [Repo-scoped skills](/en-GB/manual/concepts/agent-model/#repo-scoped-skills)
 
 - [Chat with an agent](/en-GB/manual/guides/chat-with-agent/)
 - [Create and configure an agent](/en-GB/manual/guides/create-agent/)
+- [Manage workspace memory](/en-GB/manual/guides/manage-memory/): skill changes agents propose
 
 ## Related concepts
 

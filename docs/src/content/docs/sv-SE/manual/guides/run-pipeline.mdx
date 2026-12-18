@@ -2,64 +2,31 @@
 title: Kör en pipeline manuellt
 description: Starta en pipelinekörning från körningsväljaren, fyll i dess indata och landa i körningsdetaljerna.
 slug: sv-SE/handbok/how-to-guider/kor-pipeline
-sourceHash: 0c659063f3bb31367aad6022dfeba7c9c66c2c19
+sourceHash: 8efa41b29c4900824a4b1ca737b13fdf3563a606
 ---
-
-Den här guiden handlar om att starta en körning för hand. För att följa en,
-läsa stegutdata och återhämta dig från ett fel, se
-[Övervaka pipelinekörningar](/sv-SE/handbok/how-to-guider/overvaka-pipelines/).
 
 ## Starta en körning
 
 1. Klicka på **Pipelines** i arbetsytans sidofält.
-2. Tryck på **Kör pipeline** i sidhuvudet. Du hamnar i körningsväljaren
-   (`/workspaces/<workspace-id>/pipelines/run`).
-3. Välj en mall i vänsterlisten. Varje kort visar mallens namn, dess beskrivning
-   och om den tar indata.
-4. Fyll i indataformuläret till höger. Obligatoriska fält blockerar knappen tills
-   de har ett värde; en mall utan indata säger det.
+2. Tryck på **Kör pipeline** i sidhuvudet.
+3. Välj en pipeline i vänsterlisten. Varje kort visar pipelinens namn, dess beskrivning och om den tar indata.
+4. Fyll i indataformuläret till höger. Obligatoriska fält blockerar knappen tills de har ett värde.
 5. Tryck på **Kör pipeline**.
 
-Du hamnar på körningens detaljsida, med grafduken i realtid.
+Du hamnar på körningens detaljsida, med grafduken i realtid. Om du vill följa den, se [Övervaka pipelinekörningar](/sv-SE/handbok/how-to-guider/overvaka-pipelines/).
 
 ## Om listen är tom
 
-Körningsväljaren visar bara en mall när **båda** stämmer:
+Körningsväljaren visar bara en pipeline när **båda** stämmer:
 
-- Mallens strömbrytare är på under **Inställningar → Arbetsyta → Pipelinemallar**.
-- **Tillåt manuell körning** är på i mallredigerarens dialog **Manuell körning** –
-  det är den strömbrytaren som skapar `manual`-triggern som körningsväljaren
-  läser.
+- Pipelinens strömbrytare är på under **Inställningar → Arbetsyta → Pipelines**.
+- Pipelinen har en trigger **Manuell körning** med **Aktiverad** på i pipelineredigeraren.
 
-Åtta av de tretton inbyggda mallarna levereras inaktiverade:
-`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`,
-`pre_merge_gate`, `release_notes`, `dep_audit` och `pr_digest`. Motorn vägrar
-starta en inaktiverad mall, så slå på dess strömbrytare innan du letar efter den
-här.
-
-Det finns ingen **Kör**-åtgärd per mall i mallistan och ingen körningsknapp i
-redigeraren – körningsväljaren är den enda manuella ingången.
-
-## Fyll i indata av typen arkiv
-
-Ett indatafält av typen **Arkiv** visar en väljare över arbetsytans registrerade
-repos. När du väljer ett fylls `repo_id`, `repo_local_path`, `repo_full_name` och –
-när repot har en GitHub-fjärr – `repo_owner` och `repo_name` i körningens
-nyttolast, så att nedströms steg kan läsa det de behöver.
-
-## Följ körningen
-
-Körningens detaljsida har två delar: en metarad (starttid, aktiv varaktighet, stegförlopp, en felbanner, **Försök igen** och **Ta bort**) och grafduken, där varje nod visar sin status, varaktighet och kostnad. Att välja en nod öppnar det stegets detaljpanel.
-
-[Övervaka pipelinekörningar](/sv-SE/handbok/how-to-guider/overvaka-pipelines/)
-tar upp allt detta, inklusive hur du läser ett pausat steg och vad du gör när ett
-misslyckas.
-
-Varje körning du startar från appen är en riktig körning.
+Åtta av de fjorton inbyggda pipelinerna levereras inaktiverade: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` och `pr_digest`. Slå på pipelinens strömbrytare innan du letar efter den här.
 
 ## Relaterade guider
 
-- [Skapa en pipelinemall](/sv-SE/handbok/how-to-guider/skapa-pipeline/)
+- [Skapa en pipeline](/sv-SE/handbok/how-to-guider/skapa-pipeline/)
 - [Ställ in pipelinetriggers](/sv-SE/handbok/how-to-guider/pipelinetriggers/)
 - [Övervaka pipelinekörningar](/sv-SE/handbok/how-to-guider/overvaka-pipelines/)
 

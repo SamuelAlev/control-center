@@ -2,23 +2,21 @@
 title: Carte des routes
 description: Toutes les routes que Control Center enregistre, avec leur écran et ses paramètres de requête.
 slug: fr-FR/manuel/reference/carte-des-routes
-sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
+sourceHash: 9cffb1bb71f35701d8737c6235ffb84792afc7b6
 ---
 
 ## Coquille de l’application
 
-La coquille de l’application (`ControlCenterLayout`) enveloppe chaque route d’espace de travail via un `ShellRoute`. **Chaque destination interne à la coquille est préfixée par l’espace de travail — `/workspaces/:workspaceId/…` — et l’identifiant d’espace de travail présent dans l’URL est la source unique de vérité de l’espace de travail actif.** Seules les surfaces hors contexte n’ont pas de préfixe : `/splash`, `/onboarding` et le sélecteur `/workspaces` seul, toutes en plein écran et en dehors de la coquille.
+Chaque écran de l’application se trouve sous `/workspaces/:workspaceId/…`, et l’identifiant d’espace de travail dans l’URL est l’espace de travail actif. Seuls `/splash`, `/onboarding` et le sélecteur `/workspaces` nu n’ont pas de préfixe ; ils sont en plein écran, hors de la coquille.
 
-La porte est franchie lorsqu’au moins une forge est connectée **pour l’utilisateur connecté** et qu’au moins un espace de travail existe.
-
-L’absence d’identifiant et l’absence de configuration sont traitées différemment, et le discriminant est `users.onboarding_finished_at`, lu sur le `identity.me` de l’appelant lui-même — jamais « des espaces de travail existent », ce qui devient faux dès que quelqu’un est invité dans un espace de travail qu’il n’a jamais créé. Sans forge connectée, un compte qui a terminé son onboarding reste dans l’application : la coquille de l’espace de travail affiche un avertissement avec un lien vers Paramètres → Vous → Profil, où se trouve la connexion. Un compte qui ne l’a pas terminé va vers `/onboarding`. Tant que l’indicateur reste inconnu, le garde retient l’écran de démarrage plutôt que de deviner, car il ne redirige jamais en arrière hors de l’onboarding.
+Tant que vous n’avez pas terminé l’intégration une fois, chaque route vous renvoie vers `/onboarding`. Ensuite, une connexion à la forge expirée affiche un avertissement dans l’espace de travail.
 
 ## Routes sans préfixe
 
-| Chemin                     | Écran                                             |
-| -------------------------- | ------------------------------------------------- |
+| Chemin                         | Écran                                                                                  |
+| -------------------------- | ------------------------------------------------ |
 | `/splash`                  | Écran de démarrage qui résout la porte d’onboarding |
-| `/onboarding`              | Connectez une forge, créez ou rejoignez un espace de travail, le bac à sable, l’adaptateur par défaut, puis la voix. L’étape d’espace de travail est ignorée lorsque le compte appartient déjà à un espace |
+| `/onboarding` | Configuration initiale : **Vous**, **Connexion** (propriétaire du serveur uniquement), **Se connecter**, **Espace de travail**, **Bac à sable**, **Adaptateur**, **Voix**. Seules les étapes encore nécessaires sont affichées |
 | `/workspaces`              | Liste des espaces de travail et sélecteur         |
 | `/workspaces/:workspaceId` | Redirige vers `/workspaces/:workspaceId/inbox`    |
 
@@ -27,41 +25,42 @@ L’absence d’identifiant et l’absence de configuration sont traitées diff�
 Les chemins ci-dessous omettent le préfixe `/workspaces/:workspaceId`.
 
 | Chemin                                    | Paramètres de requête         | Écran                                                                                                                                                                    |
-| ----------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| --------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `/inbox`                                  | —                             | Boîte de réception unifiée : les PR classées par cycle de vie de revue, plus le travail hors PR qui bloque l’opérateur. La route d’atterrissage après le garde ; un `/workspaces/:workspaceId` seul redirige ici |
 | `/spaces`                                 | —                             | Surface des espaces, aucun espace sélectionné                                                                                                                            |
 | `/spaces/:spaceId`                        | `?m=<messageId>`, `?tab=<key>` | Un espace ; `m` crée un lien profond vers un message et est consommé une fois à l’ouverture                                                                              |
+| `/documents` | — | Hub des documents, **Récent** |
+| `/documents/mine` | — | **Mes documents** |
+| `/documents/shared` | — | **Partagés avec moi** |
+| `/documents/trash` | — | **Supprimés récemment** |
+| `/documents/:documentId` | — | Un document ou un canevas |
 | `/tickets`                                | —                             | Tableau des tickets                                                                                                                                                      |
 | `/tickets/:ticketId`                      | —                             | Vue maître-détail d’un ticket                                                                                                                                            |
 | `/projects/:projectId`                    | —                             | Vue d’ensemble du projet                                                                                                                                                 |
 | `/pull-requests`                          | `?repo=<owner/name>`          | Liste des PR ; `repo` sélectionne ce dépôt dans le rail de gauche                                                                                                        |
 | `/pull-requests/compose`                  | `?space=<spaceId>`            | Rédiger une nouvelle demande de tirage ; `space` nomme l’espace dont l’arbre de travail isolé fournit la branche                                                          |
-| `/pull-requests/:owner/:repo/:prNumber`   | `?tab=<key>`, `?comment=<id>` | Détail d’une PR avec visionneuse de diff ; `comment` est l’identifiant REST numérique d’un commentaire                                                                   |
+| `/pull-requests/:owner/:repo/:prNumber` | `?tab=<key>`, `?comment=<id>`, `?commits=<sha,sha>`, `?forge=<forge>` | Détail d’une PR avec visionneuse de diff ; `comment` est l’identifiant REST numérique d’un commentaire, `commits` limite le diff à ces commits, `forge` (`gitlab` ou `bitbucket`) est défini pour toute forge autre que GitHub |
 | `/pipelines`                              | —                             | Liste des exécutions de pipeline                                                                                                                                         |
-| `/pipelines/run`                          | `?templateId=<id>`            | Lanceur d’exécution manuelle                                                                                                                                             |
-| `/pipelines/:runId`                       | —                             | Détail d’une exécution de pipeline (chronologie des étapes)                                                                                                              |
+| `/pipelines/run` | `?pipelineId=<id>` | Lanceur d’exécution manuelle |
+| `/pipelines/:runId` | `?attempt=<n>` | Détail de l’exécution de pipeline ; `attempt` ouvre une tentative antérieure d’une exécution relancée (à partir de 1) |
 | `/plans`                                  | —                             | Hub Plan Studio : plans actifs, documents de plan, playbooks                                                                                                             |
 | `/plans/:kind/:id`                        | —                             | Plan Studio pour un plan ; `kind` vaut `orchestration` ou `document`                                                                                                     |
 | `/meetings`                               | —                             | Liste des réunions                                                                                                                                                       |
 | `/meetings/record`                        | —                             | Écran d’enregistrement d’une réunion en direct                                                                                                                           |
 | `/meetings/:meetingId`                    | —                             | Détail d’une réunion : notes, transcription, actions à mener, décisions                                                                                                  |
 | `/calendar`                               | —                             | Calendrier : vues mois, semaine et agenda                                                                                                                                |
-| `/calendar/:eventId`                      | —                             | Détail d’un événement de calendrier (route sœur ; partage la clé de page du calendrier)                                                                                  |
+| `/calendar/:eventId` | — | Détail d’un événement de calendrier |
 | `/newsfeed`                               | —                             | Liste du fil d’actualités                                                                                                                                                |
 | `/newsfeed/article/:articleId`            | —                             | Lecteur d’articles                                                                                                                                                       |
-| `/observability`                          | —                             | Hub Observabilité : onglets Utilisation, Aperçu, En direct et Qualité au-dessus du flux de journaux d’exécution de l’espace de travail. S’ouvre par défaut sur l’onglet Utilisation |
+| `/observability` | `?tab=<tab>` | Hub Observabilité : onglets Utilisation, Aperçu, En direct et Qualité ; `tab` vaut `usage` (par défaut), `insights`, `live` ou `quality` |
+| `/observability/code-executions` | `?run=<runId>`, `?conversation=<id>`, `?agent=<agentId>`, `?status=<status,status>` | Scripts exécutés par les exécutions de l’espace de travail, les plus récents en premier ; les paramètres restreignent la liste à une exécution, une conversation ou un agent, ou à certains résultats |
+| `/observability/code-executions/:executionId` | — | Fiche d’une exécution de code |
 | `/users/:login`                           | —                             | Profil d’utilisateur GitHub                                                                                                                                              |
 | `/teams/:organization/:slug`              | —                             | Profil d’équipe d’une organisation GitHub                                                                                                                                |
 | `/api-keys`                               | —                             | Gestion des clés API. **Aucun point d’entrée de navigation** — accessible uniquement par URL                                                                            |
 | `/settings/…`                             | —                             | Écrans de paramètres (ci-dessous)                                                                                                                                        |
 
-Les conversations et les fils n’ont **aucune route qui leur est propre** — un fil est une conversation à l’intérieur de `/spaces/:spaceId`, ouvert comme un onglet d’éditeur plutôt qu’adressé par URL.
-
-Il n’existe **aucune route `/dashboard`** ni aucun écran de tableau de bord. La surface d’analyse est `/observability`, atteinte depuis le pied de la barre latérale.
-
-Il n’existe **aucun élément « Plans » dans la barre latérale**. Plan Studio s’ouvre comme un onglet d’éditeur depuis la ligne du plan, dans la conversation qui l’a produit ; `/plans` et `/plans/:kind/:id` sont des liens profonds. Il n’existe pas non plus de page « Objectifs » : un objectif s’ouvre comme un onglet dans l’espace qui le possède.
-
-`/observability` et `/pull-requests/compose` n’ont aucune entrée dans les registres des titres de route ou des fils d’Ariane, si bien que les deux affichent le nom brut de l’application dans le titre de la fenêtre, sans fil d’Ariane.
+Les conversations, les fils et les objectifs n’ont pas de route propre : chacun s’ouvre comme un onglet d’éditeur dans son espace (`?tab=`). Un plan s’ouvre aussi comme un onglet ; `/plans` et `/plans/:kind/:id` sont des liens profonds. La barre latérale liste **Boîte de réception**, **Tickets**, **Pull requests**, **Documents**, **Calendrier**, **Réunions** et **Pipelines**, puis vos espaces ; **Fil d'actualités**, **Observabilité** et **Paramètres** se trouvent dans son pied de page.
 
 ## Routes des paramètres
 
@@ -71,7 +70,7 @@ Les chemins des paramètres sont répartis par **portée** — `you/`, `workspac
 
 ### Vous
 
-| Chemin                        | Écran                                                                      |
+| Chemin                         | Écran                                                                                  |
 | ----------------------------- | -------------------------------------------------------------------------- |
 | `/settings/you/profile` | Votre compte sur ce serveur : nom, nom d’utilisateur, photo et connexion (l’écran d’accueil des paramètres) |
 | `/settings/you/profile?section=accounts` | Comptes connectés : vos propres connexions d’hébergement de code, de tickets, de calendrier et de messagerie, et les brouillons de tickets depuis le chat |
@@ -79,15 +78,15 @@ Les chemins des paramètres sont répartis par **portée** — `you/`, `workspac
 | `/settings/you/audio`         | Microphone, dictée, détection des réunions et sortie des ambiances sonores  |
 | `/settings/you/notifications` | Activation par événement, heures calmes                                    |
 | `/settings/you/commits` | Qui est crédité dans les commits issus de travaux que vous lancez, et votre clé de signature des commits |
-| `/settings/you/desktop` | Application de bureau uniquement : icône de la barre d’état système, fermeture de la fenêtre et ouverture au démarrage de session
+| `/settings/you/desktop` | Application de bureau uniquement : icône de la barre d’état système, fermeture de la fenêtre, ouverture au démarrage de session et où s’ouvrent les liens venant de l’extérieur de Control Center |
 | `/settings/you/devices`       | Téléphones appairés et contrôle à distance                                  |
-| `/settings/you/general`       | Deux sujets, chacun sous son propre titre. `?section=newsfeed` : flux, ouverture des articles, blocage de contenu. `?section=links` : où s’ouvrent les liens venant de l’extérieur de Control Center |
+| `/settings/you/newsfeed`      | Flux, ouverture des articles et blocage de contenu |
 | `/settings/you/labs`          | Fonctionnalités à essayer avant leur achèvement. Vide lorsque la version n’en propose aucune |
 
 ### Espace de travail
 
-| Chemin                              | Écran                                                                                               |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Chemin                         | Écran                                                                                  |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `/settings/workspace/profile`       | Profil et identité dans cet espace de travail : nom, courriel, auteur git |
 | `/settings/workspace/general`       | Nom, logo, chemins de secrets exclus, concurrence des relecteurs, nommage des branches, zone sensible |
 | `/settings/workspace/integrations`  | Choix de Control Center Connect, GitHub App et jetons d’automatisation, fournisseur de tickets et automatisation, état de la synchronisation, applications de fournisseur propres à l’espace de travail, passerelles de chat, GIF. Chaque groupe de fournisseur nomme votre propre compte et renvoie vers Comptes connectés |
@@ -95,46 +94,40 @@ Les chemins des paramètres sont répartis par **portée** — `you/`, `workspac
 | `/settings/workspace/members`       | Effectif et invitations          |
 | `/settings/workspace/repositories`  | Dépôts enregistrés dans cet espace de travail                                                        |
 | `/settings/workspace/environments` | Définitions d’environnement : ce que les espaces peuvent démarrer et les tâches de leurs arbres de travail |
+| `/settings/workspace/environments/:definitionId` | Une définition d’environnement ; `new` ouvre une définition non enregistrée |
 | `/settings/workspace/agents`        | Identités d’agents enregistrées                                                                      |
 | `/settings/workspace/skills`        | Configuration des skills                                                                             |
 | `/settings/memory`                  | Mémoire de l’espace de travail : faits, politiques, propositions d’amélioration (`?tab=improvements`) et graphe de connaissances |
+| `/settings/memory/facts/:factId` | Un fait |
+| `/settings/memory/policies/:policyId` | Une politique |
 | `/settings/memory/improvements/:proposalId` | Une proposition : ce qui change, preuves, évaluation et décision |
 | `/settings/workspace/permissions`   | Autorisations des agents : matrice de garde-fous et sonde « et si ? »                                |
+| `/settings/workspace/code-mode` | Mode code : indique si ce serveur exécute des scripts, et les limites auxquelles un script est soumis |
 | `/settings/workspace/schedules` | Planifications et surveillances, groupées par statut, avec **Nouvelle planification** ; puis limites des planifications, fuseau horaire des planifications cron et du récapitulatif, et délai pendant lequel les exécutions lancées par le serveur attendent une réponse (les admins modifient ; les membres lisent) |
-| `/settings/workspace/schedules/:ruleId` | Une planification : note, détails, relances et exécutions récentes |
-| `/settings/pipelines`               | Modèles de pipeline                                                                                  |
-| `/settings/pipelines/:templateId`   | Éditeur de modèle de pipeline (canevas glisser-déposer)                                              |
+| `/settings/workspace/schedules/:recordId` | Une planification : note, détails, relances et exécutions récentes |
+| `/settings/pipelines`              | Pipelines                                                                                  |
+| `/settings/pipelines/:pipelineId`  | Éditeur de pipeline (canevas glisser-déposer)                                                     |
 
 ### Serveur
 
+Les pages marquées *propriétaire* ne s’affichent qu’au propriétaire du serveur ; *propriétaire, administrateurs* les affiche aussi aux administrateurs d’espace de travail.
+
 | Chemin                         | Écran                                                                                  |
-| ------------------------------ | -------------------------------------------------------------------------------------- |
+| ------------------------------ | ------------------------------------------------------------------------------------- |
 | `/settings/server/connection`  | Connexion et état                                                                      |
-| `/settings/server/sso`         | Authentification unique (SAML, OIDC, provisionnement SCIM)                             |
-| `/settings/server/providers`   | Fournisseurs de modèles et adaptateurs                                                  |
-| `/settings/server/mcp`         | Serveurs MCP intégrés et externes                                                       |
+| `/settings/server/sso`         | Authentification unique (SAML, OIDC, provisionnement SCIM). *Propriétaire*                               |
+| `/settings/server/providers`   | Fournisseurs de modèles et adaptateurs ; `?adapter=<id>` ouvre un runner, comme `claude-code` |
+| `/settings/server/mcp`         | Serveurs MCP intégrés et externes. *Propriétaire, administrateurs*                                    |
 | `/settings/server/voice`       | Modèles vocaux et de réunion (ASR, diarisation)                                         |
 | `/settings/server/rigs`        | Rigs : ce que cet hôte peut démarrer, images de base, images personnalisées, machines en cours d’exécution |
 | `/settings/server/sandbox`     | Autorisations d’exécution du bac à sable : programmes que les agents peuvent lancer depuis leur copie de travail de vos dépôts |
-| `/settings/server/people`      | Personnes de ce serveur et confirmation de chaque adresse (propriétaire du serveur uniquement)       |
-| `/settings/server/audit`       | Journal d’audit : celui du serveur et celui des espaces de travail que vous administrez                            |
+| `/settings/server/people`      | Personnes de ce serveur et confirmation de chaque adresse. *Propriétaire*                  |
+| `/settings/server/audit`       | Journal d’audit : celui du serveur, et celui des espaces de travail que vous administrez ; `?cursor=` revient aux pages précédentes. *Propriétaire, administrateurs* |
 | `/settings/server/maintenance` | Trois sujets, chacun sous son propre titre. `?section=diagnostics` : bac à sable, intégration, journalisation, rapports de plantage. `?section=backup` : instantanés de l’installation, export par espace de travail, import et suppression. `?section=about` : la version et ses mises à jour |
 
 Une page qui regroupe plusieurs sujets s’ouvre sur l’un d’eux avec `?section=<id>` ; sans ce paramètre, elle s’ouvre en haut de page. La palette de commandes liste chaque sujet sous son propre nom, donc **Sauvegarde et restauration** ou **Fil d'actualités** retrouve toujours sa place.
 
 Le champ de recherche en haut de la barre latérale des paramètres (touche `/`) trouve une page par son nom, par l’un de ses sujets, ou par une carte ou une ligne qu’elle contient : taper le nom d’un modèle vocal affiche **Modèles vocaux et de réunion**.
-
-`kSettingsNav`, dans `lib/features/settings/settings_nav.dart`, est la source unique de cette liste, y compris les sujets de chaque page. `settings_nav_test.dart` verrouille l’unicité des identifiants, l’unicité des routes, l’ordre aplati J/K, les trois portées et les liens vers les sujets. Il ne parcourt pas chaque `GoRoute` enregistrée.
-
-## Configuration des routes
-
-| Aspect                     | Fichier                                                 |
-| -------------------------- | ------------------------------------------------------- |
-| Routeur                    | `lib/router/app_router.dart`                            |
-| Constructeurs de routes    | `lib/router/routes.dart`                                |
-| Gardes d’authentification  | `lib/router/guards.dart`                                |
-| Porte d’onboarding         | `lib/features/auth/providers/onboarding_providers.dart` |
-| Navigation des paramètres  | `lib/features/settings/settings_nav.dart`               |
 
 ## Voir aussi
 

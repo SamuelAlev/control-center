@@ -2,29 +2,8 @@
 title: Entorno aislado y seguridad
 description: Qué limita realmente a un agente en Control Center hoy, hasta dónde llega el entorno aislado del sistema operativo y qué fronteras se mantienen en un host que no tiene backend.
 slug: es-ES/manual/conceptos/entorno-aislado-y-seguridad
-sourceHash: 7644c97911f685ef5084875fb16f1006f21ea940
+sourceHash: 164a663a9a3d86d3be956c302970fe7e04b67d8e
 ---
-
-:::note[Dónde llega el entorno aislado del sistema operativo y dónde no]
-`cc_server` sondea el host al arrancar y envuelve la ejecución de comandos de los
-agentes en el entorno aislado nativo del sistema operativo cuando hay uno
-disponible: Seatbelt en macOS, bubblewrap en Linux y WSL2 (que necesita `bwrap` y
-`socat` en el `PATH`). Donde no existe ningún backend —Windows, o una máquina Linux a la que le faltan esas herramientas—, solo arrancan las ejecuciones de agentes del propietario del servidor, sin confinar, y las de los demás se rechazan. El propietario del servidor puede, en cambio, arrancarlo con `--sandbox off`, que ejecuta las ejecuciones de agentes de todos los miembros sin confinar en esa máquina. El registro de arranque indica en qué caso estás; consulta [Agentes en un host sin entorno aislado](#agentes-en-un-host-sin-entorno-aislado).
-
-Hay dos huecos que sobreviven al entorno aislado y conviene tener presentes:
-
-- Las **herramientas de archivos en proceso** del arnés integrado (`read`,
-  `write`, `edit`, `apply_patch`, `search`, `find`, `search_files`) se ejecutan
-  dentro del proceso del servidor, así que solo se envuelve `bash`. Lo que las
-  limita es la confinación de rutas de las propias herramientas junto con las
-  barandillas de acciones.
-- **Claude Code se lanza con `--dangerously-skip-permissions`**, porque un
-  `claude -p` no interactivo se bloquearía indefinidamente en su propia solicitud
-  de aprobación. Por eso sus llamadas de archivos no pasan por las barandillas de Control Center, y sus comandos de shell solo por un hook que lee la línea de comandos: el entorno aislado del sistema operativo es la
-  frontera que las rodea.
-  :::
-
-## Por qué importa aquí el aislamiento
 
 Un agente lee archivos, ejecuta comandos de shell y llama a API externas en tu
 nombre. El fallo que te importa rara vez es la malicia: es un agente que
@@ -42,7 +21,7 @@ depende de que el host ofrezca un backend, y en Windows ninguno lo hace. Donde f
 
 El servidor decide una vez al arrancar cómo se ejecutan los agentes en su máquina, y mantiene esa decisión hasta que se reinicia:
 
-- **En sandbox.** El host tiene un backend y el entorno aislado está activado. Cada ejecución va envuelta.
+- **En sandbox.** El host tiene un backend (Seatbelt en macOS, bubblewrap en Linux y WSL2) y el entorno aislado está activado. Cada ejecución va envuelta.
 - **Desactivado.** El propietario del servidor arrancó el servidor con `--sandbox off`. Los agentes de todos los miembros se ejecutan sin confinar en esta máquina. Es una decisión del propietario para todos los que usan el servidor, no un ajuste para una ejecución.
 - **No disponible.** El entorno aislado está activado pero el host no tiene backend. Una ejecución solo arranca cuando la persona responsable de ella es el [propietario](/es-ES/manual/conceptos/autorizacion/#el-propietario-del-servidor) del servidor: quien la pidió o, para una programación, un webhook u otra automatización, la persona a la que está vinculada. Cualquier otra ejecución se rechaza antes de emitir una credencial o iniciar un proceso, con «Este servidor no tiene sandbox, así que solo su propietario puede ejecutar agentes aquí. El propietario puede instalar el sandbox o desactivar el sandboxing para todos.»
 
@@ -50,50 +29,19 @@ La razón es la propiedad de la máquina. Un agente sin confinar puede hacer tod
 
 La misma regla cubre las cosas pequeñas que arrancan un proceso por ti:
 
-- **Ayudantes rápidos que se ejecutan a través de una CLI de ACP**: títulos de conversación, `/btw`, `/handoff` y `/goal`. Cuando el servidor pone a los agentes en entorno aislado, se ejecutan dentro de él, en una sesión propia. Con `--sandbox off` se ejecutan sin confinar. Sin entorno aislado disponible, se ejecutan solo para las peticiones de las que es responsable el propietario del servidor; para cualquier otra se omiten: no se genera ningún título y una pregunta lateral indica que el Content synthesizer no tiene un runner que funcione. Los ayudantes que no arrancan ninguna herramienta no se ven afectados.
-- **Las pruebas golden de una pull request** en la comprobación visual de Review Studio siguen la misma regla.
+- **La comprobación visual de una pull request**, que ejecuta las pruebas de referencia propias de la pull request, se ejecuta en el entorno aislado, sin confinar con `--sandbox off`, y sin entorno aislado solo para las solicitudes de las que responde el propietario del servidor.
 - **Los procesos de herramientas y `bash`** en una ejecución nunca recurren al host. Si el servidor está configurado para poner a los agentes en entorno aislado pero no tiene entorno aislado que dar a una ejecución, se rechazan.
 - **Las comprobaciones de un objetivo** se ejecutan en un entorno aislado de un solo uso sobre el worktree de la conversación, confinadas como el `bash` del propio agente. Sin entorno aislado no se ejecutan y el objetivo se detiene a la espera de una persona; con `--sandbox off` se ejecutan como lo hace el `bash` del agente.
-- **La revisión de un objetivo** se ejecuta en solo lectura en todos los adaptadores: solo lecturas, worktrees montados en solo lectura, sin `bash`, sin subagentes, sin web. Un adaptador que no puede mantener una ejecución en solo lectura (un agente ACP) no se usa como revisor.
+- **La revisión de un objetivo** se ejecuta en solo lectura: solo lecturas, worktrees montados en solo lectura,
+  sin `bash`, sin subagentes, sin web.
 
 ## Qué limita realmente a un agente
 
-Cinco cosas limitan la ejecución de un agente en cualquier host, haya entorno
-aislado o no. Ninguna de ellas es una frontera del kernel; todas son reales.
-Donde el host ofrece un backend, el entorno aislado del sistema operativo se
-sitúa por encima de ellas, y la sección «Qué añade el entorno aislado y dónde
-se detiene», más abajo, explica qué cambia eso.
+Cinco cosas limitan la ejecución de un agente en cualquier host, con entorno aislado o sin él. Ninguna de ellas es una frontera del kernel; todas son reales.
 
-**Su propio worktree de copia en escritura.** Cada conversación aprovisiona su
-propia copia de trabajo de cada repositorio vinculado, clonada mediante copia en
-escritura con el binario nativo `rift` que se incluye en lugar de copiarse byte a
-byte, así que el aislamiento es lo bastante barato como para ser la opción
-predeterminada. El repositorio registrado que añadiste al espacio de trabajo no
-es el directorio en el que trabaja el agente: dos conversaciones que tocan el
-mismo repositorio no pueden ver los cambios de la otra y ninguna está editando
-tu copia de trabajo.
+**Su propio worktree de copia en escritura.** Cada conversación obtiene su propia copia de trabajo de cada repositorio vinculado (un `git worktree` en Windows). El repositorio registrado que añadiste al espacio de trabajo no es el directorio en el que trabaja el agente. Dos conversaciones que tocan el mismo repositorio no pueden ver los cambios de la otra, y ninguna edita tu copia de trabajo.
 
-Merece la pena ser preciso con el nivel de granularidad: **el worktree es por
-conversación, no por agente.** Dos agentes de la misma conversación reciben
-directorios de trabajo overlay distintos que _comparten_ el `repos/` de esa
-conversación —que es justo lo que se busca, ya que colaboran en un mismo
-cambio—, mientras que sus directorios privados de agente permanecen separados.
-La copia en escritura es el único backend allí donde se distribuye `rift`: un
-sistema de archivos que no puede hacer reflink, o un directorio de datos en un
-volumen distinto al del repositorio, hace fallar el aprovisionamiento en lugar
-de recurrir a otra cosa. Windows es la excepción: allí no hay backend de copia
-en escritura, así que `git worktree` es el backend, no una degradación
-silenciosa.
-
-**Confinación de rutas en las herramientas de archivos del arnés integrado.**
-Las herramientas `read`, `write`, `edit`, `apply_patch`, `search`, `find` y
-`search_files` del arnés resuelven cada ruta contra el directorio de trabajo de
-la ejecución más las raíces compartidas —el directorio `repos/` de la
-conversación, donde viven los worktrees, y el directorio de adjuntos del espacio
-cuando existe— y rechazan todo lo que quede fuera. Las rutas absolutas solo se
-aceptan si ya estaban dentro. Un enlace simbólico que esté dentro del worktree y
-apunte fuera de él también se resuelve y se rechaza. Por eso un agente no puede
-usar `write` sobre `~/.ssh` aunque no haya ningún entorno aislado de por medio.
+**Confinamiento de rutas en las herramientas de archivos del agente integrado.** Resuelven cada ruta contra el directorio de trabajo de la ejecución, los worktrees de la conversación y los adjuntos del espacio, y rechazan cualquier ruta que quede fuera, incluidos los enlaces simbólicos. Por eso un agente no puede usar `write` sobre `~/.ssh` aunque no haya ningún entorno aislado de por medio.
 
 **La superficie de herramientas del modo.** El [modo](/es-ES/manual/conceptos/modos/)
 de una conversación decide qué herramientas se materializan siquiera para la
@@ -113,43 +61,15 @@ pregunta que nadie puede responder nunca es un sí. Consulta
 [Barandillas](/es-ES/manual/conceptos/barandillas/) para ver el modelo de
 resolución.
 
-**Credenciales del bróker y un entorno saneado.** Las credenciales se emiten en cada lanzamiento y se revocan cuando termina la ejecución, y el token de GitHub que tiene una ejecución puede leer pero no hacer push; consulta «Los push pasan por Control Center» más abajo. ACP, el
-`bash` del arnés y Claude Code bajo el wrapper nativo reciben un entorno al que
-se le han quitado los vectores de inyección del enlazador dinámico y del
-intérprete (`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`,
-`GIT_SSH_COMMAND` y similares) antes de que arranque el proceso. Claude Code a
-través de `NoSandboxAdapter` hereda el entorno del host.
+**Credenciales del bróker y un entorno saneado.** Las credenciales se emiten en cada lanzamiento y se revocan cuando termina la ejecución, y el token de GitHub que tiene una ejecución puede leer pero no hacer push (consulta «Los push pasan por Control Center» más abajo). El `bash` del agente integrado y Claude Code dentro del entorno aislado arrancan con un entorno al que se le han quitado las variables de inyección del enlazador dinámico y del intérprete (`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` y similares). Claude Code sin entorno aislado hereda el entorno del servidor.
 
 ### Dónde se debilitan esos límites
 
-Las herramientas de archivos del arnés se ejecutan _en el proceso del servidor_,
-no en un proceso hijo, así que ningún perfil de entorno aislado podría
-limitarlas aunque se aplicara uno: solo `bash` pasa por el ejecutor de comandos
-aislado. Su confinación es la comprobación de rutas descrita antes, de modo que
-esa comprobación es estructural en lugar de ser una segunda línea de defensa.
+Las herramientas de archivos del agente integrado se ejecutan dentro del proceso del servidor, así que ningún entorno aislado puede envolverlas: solo `bash` pasa por el entorno aislado. Su límite es la comprobación de rutas anterior.
 
-La herramienta `bash` es el otro punto en el que conviene ser preciso. Sus
-comandos se evalúan contra la política de comandos del modo y luego se lanzan
-con un entorno saneado y el worktree como directorio de trabajo. Donde existe un
-backend, ese lanzamiento va envuelto, así que es el entorno aislado lo que
-impide que un comando de shell escriba fuera del worktree; donde no existe
-(todas las ejecuciones con `--sandbox off` y las del propietario en Windows o en Linux sin `bwrap` y `socat`), la política de comandos es lo único que
-separa al comando del resto del disco. En el modo `chat`, la política deniega
-sin contemplaciones una lista fija (escalada de privilegios, destrucción del
-sistema y del disco, escape de contenedores y de espacios de nombres) y pregunta
-ante mutaciones de estado remoto (`git push`, `gh pr create`, publicación e
-instalación de paquetes). Todo lo que no está en ninguna de las dos listas se
-ejecuta. Los pipelines, las cadenas y los subshells se analizan y cada
-subcomando se evalúa por separado, y gana la decisión más restrictiva.
+Cuando ningún backend envuelve `bash` (cada ejecución con `--sandbox off`, y las ejecuciones propias del propietario en un host sin backend), la política de comandos es lo único que separa un comando de shell del resto del disco. En modo `chat` deniega de forma tajante la escalada de privilegios, la destrucción del sistema y de discos, y la salida de un contenedor o de un espacio de nombres, y pide confirmación antes de reescribir el historial (`git reset --hard`, `git clean`), instalar paquetes y publicar, `docker run`, y los cambios en releases, repositorios, secretos y workflows de GitHub CLI. Lo que no esté en ninguna de las dos listas se ejecuta. Las cadenas, las tuberías y los subshells se comprueban comando a comando, y gana la respuesta más estricta.
 
-Claude Code, cuando se usa como adaptador, es el caso en el que el entorno
-aislado soporta más peso. Control Center lo lanza con
-`--dangerously-skip-permissions`, porque un `claude -p` no interactivo se
-bloquearía indefinidamente en su propia solicitud de aprobación. Sus llamadas de lectura, escritura y edición ocurren dentro de su propio proceso y Control Center nunca las ve. Sus llamadas a `Bash` se envían, antes de ejecutarse, a un hook del servidor que clasifica la línea de comandos y pregunta a la regla correspondiente, y las herramientas `mcp__*` que sirve Control Center pasan por el control como siempre. Donde existe un
-backend, esas llamadas invisibles siguen ocurriendo dentro del wrapper del
-entorno aislado, así que el sistema operativo es la frontera que las rodea.
-Donde no existe, no hay ninguna. Cada adaptador lo declara en su matriz de
-aplicación; consulta [la matriz de honestidad de los adaptadores](/es-ES/manual/conceptos/barandillas/#la-matriz-de-honestidad-de-los-adaptadores).
+Claude Code es el caso en el que el entorno aislado pesa más. Se lanza con `--dangerously-skip-permissions`, porque un `claude -p` no interactivo se bloquearía para siempre en su propio aviso. Antes de que se ejecuten sus herramientas `Bash`, de escritura de archivos y web, un hook consulta las reglas de Control Center; sus lecturas nunca se ven. Cuando existe un backend, toda la CLI se ejecuta dentro del entorno aislado; cuando no hay ninguno, nada limita lo que lee.
 
 ## Los push pasan por Control Center
 
@@ -159,162 +79,48 @@ lo deciden las [barandillas](/es-ES/manual/conceptos/barandillas/) —permitir, 
 primero o denegar—, y las mismas reglas se aplican sea cual sea el adaptador
 que ejecute al agente.
 
-Un push es la acción que tiene que aguantar incluso frente a un agente que
-intenta esquivar una regla, así que se aplica por lo que el agente tiene y no
-por lo que ejecuta. Una ejecución no tiene ningún token de host de código al empezar, y su `git` nunca recibe uno. Cuando su `gh` lo necesita, Control Center le entrega un token para un repositorio de GitHub con el que trabaja la ejecución, emitido desde la GitHub App del espacio de trabajo, la app propia del servidor o Control Center Connect. Solo lee: no puede hacer push, comentar ni editar. La configuración de git de la ejecución reescribe cada URL de push de GitHub
-(`https://github.com/`, `git@github.com:`, `ssh://git@github.com/`) hacia la
-**pasarela de ejecuciones de agentes**, un endpoint de loopback en `cc_server`.
-La pasarela lee qué refs actualiza el push, pregunta a la regla **Enviar a un
-remoto** —así que se aplica una regla limitada a ramas, como «denegar los push
-a `main`»— y solo entonces reenvía el push a GitHub con un token de escritura
-que acuña para ese fin y que nunca entrega al agente. Un push rechazado aparece
-en la propia salida de git:
+Un push es la acción que tiene que aguantar incluso frente a un agente que intenta esquivar una regla, así que se aplica por lo que el agente tiene y no por lo que ejecuta. El `git` de una ejecución no tiene ninguna credencial, y el token que obtiene su `gh` para su propio repositorio solo permite leer. Cada push a GitHub va a la **pasarela de ejecuciones de agentes** de `cc_server`, que lee qué refs actualiza el push, consulta la regla **Enviar a un remoto** (así se aplica «denegar los push a `main`») y solo entonces reenvía el push con un token que el agente nunca ve. La pasarela solo reenvía a un repositorio vinculado al espacio de trabajo en el que la persona para la que actúa la ejecución tiene la concesión de escritura. Un push rechazado aparece en la propia salida de git:
 
 ```text
  ! [remote rejected] main -> main (Control Center policy: …)
 ```
 
-La pasarela solo reenvía push al repositorio propio del worktree o a un
-repositorio de GitHub vinculado al espacio de trabajo. Los fetch también pasan por la pasarela, en GitHub, GitLab y Bitbucket: descargan los repositorios con los que trabaja la ejecución con una credencial que la pasarela guarda y que la ejecución nunca ve. En GitLab y Bitbucket es tu propio token cuando pediste la ejecución, y el token de automatización del repositorio cuando nadie la pidió. Un fetch no pregunta a nadie, y solo lo impide una denegación en **Acceder a la red**.
+Las lecturas también pasan por la pasarela, en GitHub, GitLab y Bitbucket, con una credencial que la ejecución nunca ve. Un fetch no pregunta a nadie, y solo un deny en **Acceder a la red** lo rechaza.
 
-Los demás comandos de shell encuentran una puerta más blanda. La herramienta
-`bash` del arnés y, mediante un hook, la herramienta `Bash` de Claude Code
-clasifican cada línea de comandos y preguntan a la regla que le corresponde:
-`git commit`, `merge`, `rebase`, `cherry-pick`, `revert` y `am` son **Crear un
-commit**; `gh pr create` es **Abrir una pull request**; `gh pr merge`,
-`review`, `comment` y `close` son **Actualizar o fusionar una pull request**;
-`gh issue create`, `edit`, `comment` y `close` son **Escribir en un rastreador
-externo**; las instalaciones de paquetes son **Instalar un paquete**; `curl` y
-`wget` son **Acceder a la red**. Escribir en GitHub desde la shell es la excepción: `gh pr create`, `gh pr comment`, `gh pr edit`, `gh pr merge` y las escrituras de `gh issue` no funcionan en una ejecución, cuyo token solo lee, y al agente se le indica que use las herramientas de Control Center, que preguntan a estas reglas. Esto reconoce la forma habitual de escribir una
-acción, y un agente decidido a ocultarla (`eval`, un archivo de script, una
-llamada directa a la API) puede hacerlo. Los push no dependen de ello.
+Los demás comandos de shell encuentran una puerta más blanda. Las líneas de comando del `bash` del agente integrado y del `Bash` de Claude Code se clasifican y se comprueban frente a la regla correspondiente: `git commit` y similares son **Crear un commit**, las instalaciones de paquetes son **Instalar un paquete**, y `curl` y `wget` son **Acceder a la red**. Las escrituras de `gh pr` y `gh issue` no funcionan en una ejecución, cuyo token solo lee, y al agente se le indica que use las herramientas propias de Control Center, que consultan las reglas de pull requests y de rastreadores. Un agente decidido a ocultar un comando (`eval`, un archivo de script, una llamada directa a la API) puede saltarse el clasificador. Los push no dependen de ello.
 
-Cada token de GitHub que recibe una ejecución está acotado dos veces: a un solo
-repositorio y a lo que el miembro responsable (quien lo pidió o, si no, el
-propietario del espacio de trabajo) puede hacer en él. No hay ninguna credencial
-de respaldo. Cuando no se puede emitir ningún token, el comando que lo pidió explica por qué.
-
-En un entorno aislado no se coloca ninguna clave de API de tickets. Los agentes
-escriben tickets con las herramientas MCP de Control Center, que preguntan a
-**Escribir en un rastreador externo**.
-
-La regla **Acceder a la red** se lee una sola vez, cuando arranca la ejecución.
-La red de un entorno aislado está activada o desactivada, así que denegar la
-desactiva, mientras que permitir y preguntar primero la dejan activada; las
-herramientas `web_fetch` y `web_search` del arnés siguen preguntando en cada
-llamada. Los identificadores de credenciales de la ejecución se liberan cuando
-esta se desmonta. Los tokens que hay detrás se comparten por miembro y
-repositorio y caducan en aproximadamente una hora; si un miembro cierra sesión
-en GitHub o abandona el espacio de trabajo, se descartan de una vez todos los
-tokens emitidos en su nombre.
+Ninguna clave de API de un rastreador se coloca en un entorno aislado. La regla **Acceder a la red** se lee una sola vez, al iniciarse la ejecución: un deny desactiva la red del entorno aislado, mientras que permitir y preguntar antes la dejan activa, y `web_fetch` y `web_search` del agente integrado siguen preguntando en cada llamada.
 
 ## Repositorios que un agente solo puede leer
 
 Una ejecución de agente solo puede cambiar los checkouts de repositorios sobre los que la persona para la que actúa tiene la [concesión de escritura](/es-ES/manual/conceptos/autorizacion/#cambiar-código-necesita-la-concesión-de-escritura). Los administradores del espacio de trabajo la tienen sobre cada repositorio vinculado. Una ejecución que nadie pidió, como una programación u otra automatización, se juzga por la misma persona responsable a la que está acotado su token de automatización.
 
-En un espacio con un repositorio que esa persona solo puede leer, el agente puede seguir leyendo y buscando en ese repositorio, pero no cambiar sus archivos. Sus herramientas de archivos rechazan con un mensaje que empieza por `<repo> is read-only for this run` y dice que cambiar el checkout requiere la concesión de escritura, que la persona para la que actúa la ejecución no tiene, y que un administrador del espacio de trabajo puede concederla. Dentro de un sandbox el checkout es de solo lectura para todos los procesos, así que un comando de shell que escribe allí falla con "Operation not permitted". Eso incluye `git commit` y cualquier compilación o prueba que escriba su salida dentro del checkout. Los repositorios en los que la persona puede escribir se comportan como de costumbre, así que los administradores, y quien tenga acceso de escritura a todos los repositorios del espacio, no notan ninguna diferencia.
+En un espacio con un repositorio que esa persona solo puede leer, el agente puede seguir leyendo y buscando en ese repositorio, pero no cambiar sus archivos. Sus herramientas de archivos rechazan con un mensaje que empieza por `<repo> is read-only for this run`, y dentro de un entorno aislado el checkout es de solo lectura para todos los procesos, así que un comando de shell que escribe allí falla con «Operation not permitted». Eso incluye `git commit` y cualquier compilación o prueba que escriba su salida dentro del checkout.
 
 Esto se decide una vez, al arrancar la ejecución. Un cambio de concesión surte efecto en la siguiente ejecución del agente, y lo mismo ocurre con un repositorio añadido al espacio durante una ejecución.
 
-Donde el propietario del servidor ha desactivado el sandbox, solo se rechazan las herramientas de archivos del propio agente y las herramientas de escritura de Claude Code, y los comandos de shell pueden seguir cambiando el checkout. De todos modos, nada se puede enviar sin la concesión de escritura, porque cada envío se comprueba contra ella. Qué procesos confina el sandbox en cada plataforma está en [Backends de sandbox](/es-ES/manual/referencia/backends-de-entorno-aislado/).
+Donde el propietario del servidor ha desactivado el entorno aislado, solo se rechazan las herramientas de archivos del propio agente y las herramientas de escritura de Claude Code, y los comandos de shell pueden seguir cambiando el checkout. De todos modos, nada puede enviarse sin la concesión de escritura, porque cada push se comprueba contra ella.
 
 ## Qué añade el entorno aislado y dónde se detiene
 
-La enumeración `SandboxBackend` tiene tres valores: `native` (Seatbelt en macOS,
-bubblewrap en Linux y WSL2), `none` y `microvm`. El envoltorio de comandos de
-agentes solo usa los dos primeros: `microvm` es el backend de VM aislada para
-terminales interactivos y rigs, no una mejora silenciosa de un envoltorio de
-`bash`. Entender la forma nativa explica qué ganas allí donde se aplica y qué
-nunca te iba a dar.
+En Linux, `bubblewrap` crea un espacio de nombres de montaje, así que el agente solo ve lo que se montó en él. En macOS, el perfil de Seatbelt parte de «allow» y excluye lo denegado, porque un perfil que lo deniegue todo por defecto haría inutilizable una shell interactiva: el agente todavía puede _leer_ buena parte del host, y tus copias de trabajo registradas están protegidas por denegaciones explícitas de escritura y de renombrado en lugar de por invisibilidad. Ambos son aislamientos a nivel de espacio de nombres, no una frontera de seguridad del kernel. Cuando el trabajo lo necesita, usa un [rig](/es-ES/manual/conceptos/rigs/).
 
-`cc_server` sondea el host una vez al arrancar y, donde un backend responde,
-alimenta los dos puntos de enganche que tiene la ruta de despacho, porque los
-transportes no comparten uno solo. El primero (`SandboxPort`) envuelve la CLI de
-Claude Code. El segundo (`SandboxManager`) envuelve los adaptadores ACP y la
-herramienta `bash` del arnés integrado. Alimentar solo uno dejaría a los demás
-lanzando sin envoltorio, que es lo que solía ocurrir. Con `--sandbox off`, todos lanzan sin envoltorio; en un host sin backend solo lanzan, también sin envoltorio, las del propietario del servidor. El servidor indica en qué caso
-estás en su línea de arranque. ACP y el `bash` del arnés siguen saneando el
-entorno; Claude Code a través de `NoSandboxAdapter` hereda el entorno del host.
+En todos los backends:
+
+- Una ejecución ve su propio directorio de trabajo, los worktrees de la conversación, la configuración de su agente (de solo lectura) y los adjuntos del espacio (de solo lectura).
+  El directorio de otro agente, el directorio de datos del servidor, sus bases de datos y sus secretos nunca son accesibles.
+- Tus copias de trabajo registradas, los archivos de secretos (`~/.ssh`, `~/.aws`, credenciales de nube y de forja) y los archivos de inicio de la shell no se pueden escribir.
+- Una ejecución no puede añadir ni reemplazar un comando en las carpetas desde las que el servidor ejecuta programas, así que las instalaciones globales fallan con «Operation not permitted», mientras que las instalaciones locales del proyecto y las ejecuciones tipo `npx` siguen funcionando. Consulta [Las carpetas de comandos del servidor](/es-ES/manual/referencia/backends-de-entorno-aislado/#las-carpetas-de-comandos-del-servidor).
+- La red solo llega a una lista de dominios permitidos (proveedores de modelos, alojamiento de git, registros de paquetes), y nunca a los endpoints de metadatos de la nube.
+- En macOS, nada bajo tu carpeta personal se ejecuta salvo las toolchains instaladas, los worktrees propios de la ejecución y las carpetas que hayas aprobado, y los programas que compila una ejecución se ejecutan desde su directorio temporal privado. La primera vez que un agente necesita un programa de otra carpeta, recibes una tarjeta; las decisiones aparecen en [**Ajustes → Servidor → Sandbox**](/es-ES/manual/guias/politicas-de-entorno-aislado/#revisar-y-revocar-permisos-de-ejecución).
+
+Una operación bloqueada aparece en la transcripción de la ejecución, indicando qué se intentó y qué se bloqueó. Procede del entorno aislado, no de una regla de barandilla.
 
 El terminal alojado en el servidor abre el shell del host solo para el [propietario](/es-ES/manual/conceptos/autorizacion/#el-propietario-del-servidor) del servidor. Los demás obtienen un terminal con entorno aislado, con los límites de un agente, en los directorios propios del espacio de trabajo. Solo quien abrió un terminal puede escribir en él, leerlo o cerrarlo.
 
-En Linux, `bubblewrap` crea un espacio de nombres de montaje, así que el agente
-ve realmente solo lo que se ha montado dentro de él. En macOS, `sandbox-exec`
-aplica un perfil de Seatbelt que es **permisivo de forma predeterminada**: un
-perfil totalmente denegado por defecto hace que un shell interactivo sea
-inutilizable, porque el número de llamadas dyld, XPC y Mach que habría que
-enumerar es impracticable. Por eso el perfil de macOS parte de `(allow default)`
-y recorta denegaciones: lecturas de rutas secretas, una política de escritura
-reajustada a denegar con permisos explícitos por encima, bloqueo de unlink en
-cada ruta denegada y sus ancestros para que un rename no pueda eludir una
-denegación de escritura, denegaciones de exec para binarios siempre peligrosos y
-para cualquier cosa copiada a un directorio con permiso de escritura, y red
-restringida a los puertos del proxy de loopback más DNS. Las instalaciones de herramientas bajo su directorio personal (pnpm mediante corepack, gestores de versiones de Node, navegadores de Playwright, rustup, fvm, uv y similares) siguen siendo ejecutables dentro de esas denegaciones de exec, así que los agentes pueden usarlas sin rodeos. Las denegaciones de binarios siempre peligrosos siguen aplicándose dentro de ellas. Cada sesión recibe además su propio `TMPDIR` privado. Es el único directorio temporal donde el agente puede ejecutar programas que haya compilado o abrir sockets Unix.
-
-Dos protecciones más se aplican en todos los modos. Un entorno aislado no puede añadir, reemplazar, borrar ni renombrar un comando en las carpetas desde las que el servidor ejecuta programas (cada carpeta de su `PATH` y las carpetas habituales de herramientas por usuario), así que una ejecución en entorno aislado no puede plantar un programa que el servidor arranque después fuera del entorno aislado. Las instalaciones globales y los cambios de versión por defecto desde dentro de una ejecución fallan con «Operation not permitted», mientras que las instalaciones locales del proyecto y las ejecuciones tipo `npx` siguen funcionando; instala las herramientas globales en el propio servidor y reinícialo. Y toda ruta de inicio que un entorno aislado no puede leer tampoco puede escribirla, y los archivos de inicio del shell y de la sesión del usuario del servidor nunca son escribibles. Los detalles y los límites de cada plataforma están en [Las carpetas de comandos del servidor](/es-ES/manual/referencia/backends-de-entorno-aislado/#las-carpetas-de-comandos-del-servidor).
-
-Los entornos aislados de las herramientas de una ejecución le pertenecen y se liberan cuando termina. Los servidores de lenguaje arrancan de nuevo con cada ejecución en entorno aislado. Una sesión de depuración conserva su entorno aislado entre turnos hasta que la sesión termina, como máximo 30 minutos.
-
-La consecuencia práctica: en Linux se estrecha la visión que el agente tiene del
-sistema de archivos; en macOS el agente todavía puede _leer_ buena parte del host,
-y tus copias de trabajo registradas están protegidas por denegaciones explícitas
-de escritura y de renombrado en lugar de por invisibilidad. En ambos casos se
-trata de aislamiento a nivel de espacios de nombres, no de una frontera de
-seguridad del kernel; los propios backends lo dicen en sus notas de capacidades.
-
-El conjunto de montajes bind es donde se traza la frontera entre agentes. El
-despacho con overlay (Claude Code y ACP) monta hasta cuatro rutas, resueltas por
-ejecución: el directorio de trabajo overlay del agente en lectura y escritura, el
-directorio de configuración del agente en solo lectura, el directorio `repos/`
-compartido de la conversación en lectura y escritura cuando existe, y el
-directorio de adjuntos del espacio en solo lectura cuando existe. El directorio
-de un agente hermano nunca se monta. El envoltorio de `bash` del arnés es más
-estrecho: solo monta con bind el directorio de trabajo de la ejecución. Esta es
-la misma forma que la comprobación de rutas en proceso del arnés aplica por
-software, así que ambas coinciden, pero solo la comprobación de rutas cubre las
-herramientas de archivos del propio arnés, que nunca llegan a un espacio de
-nombres de montaje.
-
-Tus copias de trabajo registradas se suman además al conjunto de denegación de
-escritura, en todos los modos y en las tres rutas envueltas (Claude Code, ACP, el
-`bash` del arnés), y cada regla se emite tanto en su forma literal como en su
-forma resuelta por enlaces simbólicos. La segunda forma no es una sutileza: el
-kernel compara una regla de denegación con la ruta resuelta, y macOS hace que la
-resolución sea el caso habitual y no el exótico —`/tmp` en realidad es
-`/private/tmp`, `/var/folders/…` en realidad es `/private/var/folders/…`—, así
-que una copia de trabajo a la que se llegara por cualquiera de las dos vías
-habría sido escribible mientras el perfil parecía prohibirlo.
-
-La red, bajo un entorno aislado, es una lista de permitidos de **dominios** por
-sesión que aplican los proxies de loopback en proceso. La salida es de denegación
-predeterminada: con la red desactivada, los proxies siguen arrancando, pero su
-lista de permitidos está vacía, así que se rechaza toda conexión saliente. Con
-ella activada, el resolutor construye la lista de permitidos a partir de una
-línea base curada —proveedores de API de LLM, alojamiento de git, registros de
-paquetes, el catálogo de modelos— más los dominios de GitHub, y compara el host
-de destino de cada conexión con esa lista. Los comodines funcionan
-(`*.example.com` coincide con subdominios, no con el dominio raíz). Una lista
-aparte de siempre denegados prevalece sobre la lista de permitidos y cubre los
-endpoints de metadatos de la nube y los sumideros de telemetría. Lo que _no_ es
-configurable es la propia lista: la especificación incluye un campo
-`egressAllowlist` para dominios adicionales, pero nada en la ruta de despacho
-lo rellena, así que en la práctica cada ejecución recibe la línea base más
-GitHub, y nada más.
-
-En macOS, las denegaciones son observables: un monitor intercepta el registro del
-sistema en busca de denegaciones de Sandbox, filtra el ruido conocido, deduplica
-las tormentas de reintentos y expone cada una como un `SandboxViolation` que indica qué se intentó y qué se bloqueó. En Linux, la ruta del
-envoltorio analiza stderr en busca de `EPERM`, `Operation not permitted` y
-`Permission denied`, y emite el mismo tipo de evento: no hay interceptación del
-registro del sistema. Todos ellos llegan al flujo de eventos de la propia
-ejecución, así que una llamada al sistema denegada aparece en la transcripción y
-no solo en un registro. La telemetría solo existe mientras un entorno aislado
-nativo está envolviendo realmente el proceso; en un host sin backend no hay nada
-que observar. Tampoco tiene relación con las barandillas: una violación proviene de una llamada al sistema denegada, nunca de una consulta de regla.
-
 ## Scripts en modo código
 
-Los scripts de [modo código](/es-ES/manual/conceptos/modo-codigo/) son un caso aparte y no dependen en absoluto del entorno aislado del agente. Un script nunca se ejecuta dentro del servidor ni dentro del entorno aislado del agente. Se ejecuta en su propio proceso, `cc_codemode`, un programa incluido con el servidor, que se bloquea antes de leer el script e informa de hasta dónde llegó el bloqueo. El servidor envía el script solo cuando el bloqueo está completo.
+Los scripts de [modo código](/es-ES/manual/conceptos/modo-codigo/#cómo-se-confinan-los-scripts) no dependen en absoluto del entorno aislado del agente: cada uno se ejecuta en su propio proceso, `cc_codemode`, que se bloquea a sí mismo antes de leer el script.
 
 | Host | Lo que el ejecutor se aplica a sí mismo |
 | --- | --- |
@@ -322,32 +128,11 @@ Los scripts de [modo código](/es-ES/manual/conceptos/modo-codigo/) son un caso 
 | macOS | Un perfil de sandbox que deniega todo por defecto y que además niega la información de procesos, las comprobaciones de existencia de archivos, la información del sistema y del hardware y las llamadas del kernel relacionadas; sin volcados de núcleo, sin escritura de archivos y con un límite estricto de tiempo de procesador. |
 | Windows | Un AppContainer nuevo para cada script, en un job object que permite un solo proceso, 3 GiB de memoria y sin interfaz de usuario, con el código dinámico, los procesos hijos y las llamadas a win32k desactivados. **Todavía no probado en Windows.** |
 
-El ejecutor arranca sin variables de entorno, sin archivos abiertos además de su entrada y su salida, y sin credenciales. Lo único que puede hacer fuera de su propia memoria es pedir al servidor que ejecute una herramienta, y el servidor ejecuta esa llamada con el mismo filtro de modo, las [barandillas](/es-ES/manual/conceptos/barandillas/) y las aprobaciones que una llamada directa.
-
-El servidor comprueba todo esto al arrancar: ejecuta la autoprueba del ejecutor, que aplica el bloqueo, intenta leer y crear archivos, abrir una conexión de red e iniciar un proceso (y más en cada sistema), y ejecuta scripts reales bajo él. Si algo no se rechaza, el servidor no ejecuta scripts en esa máquina: ninguna ejecución recibe `repl`, y el servidor indica por qué al arrancar y en la página de ajustes del modo código. Un ejecutor que no sea una compilación de versión se rechaza de la misma forma. No hay ningún respaldo más débil.
-
-El ejecutor también indica en qué lugar del script se hizo cada llamada, así que la conversación puede mostrar la estructura del script. El servidor comprueba esa posición contra el script y solo la usa para mostrarla: nunca decide si una llamada está permitida, y no figura en la auditoría de las barandillas.
-
 Lo que esto no cubre: un script puede seguir haciendo todo lo que permitan las herramientas de la ejecución, porque sus llamadas a herramientas son llamadas reales; en macOS puede seguir averiguando si existe un identificador de proceso; y un fallo en el motor de JavaScript o en el kernel queda acotado por el bloqueo, aunque el bloqueo no impide que exista.
 
 ## Las confirmaciones vienen de las barandillas, no del entorno aislado
 
-El entorno aislado no tiene ninguna vía de aprobación. Lanza, ejecuta, emite
-eventos y se desmonta; no hay ningún sitio en él donde una persona pueda
-responder a una pregunta. Cuando ves una confirmación en un espacio —aprobar este
-push, aprobar este borrado—, la ha planteado el motor de barandillas (o la
-política de comandos del arnés) _antes_ de que la acción llegara siquiera al
-runtime.
-
-Este orden es deliberado. Una aprobación posterior a la llamada al sistema sería
-un registro de auditoría, no un control. También es la razón de que la regla de
-fallo cerrado resida en las barandillas: sin ningún aprobador conectado, la
-decisión se toma antes de que se ejecute nada y es una denegación.
-
-## Diagnóstico
-
-[Diagnosticar un agente](/es-ES/manual/guias/diagnosticar-agente/) es el único
-sitio donde se indica qué se puede comprobar a mano.
+El entorno aislado no tiene ninguna vía de aprobación. Cuando ves una confirmación en un espacio (aprobar este push, aprobar este borrado), la ha planteado el motor de barandillas o la política de comandos _antes_ de que la acción llegara al runtime. Por eso una pregunta sin ningún aprobador conectado también es una denegación: la decisión se toma antes de que se ejecute nada.
 
 ## Conceptos relacionados
 
@@ -360,5 +145,5 @@ sitio donde se indica qué se puede comprobar a mano.
 
 ## Guías relacionadas
 
-- [Configurar políticas del entorno aislado](/es-ES/manual/guias/politicas-de-entorno-aislado/): reglas de acciones, aplicación de los push y postura del sistema de archivos
+- [Configurar políticas del entorno aislado](/es-ES/manual/guias/politicas-de-entorno-aislado/): comprueba si las ejecuciones están en entorno aislado y revisa las concesiones de ejecutables
 - [Diagnosticar un agente](/es-ES/manual/guias/diagnosticar-agente/): qué cubren las comprobaciones de diagnóstico

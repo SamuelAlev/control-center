@@ -1664,6 +1664,182 @@ void main() {
     });
   });
 
+  group('review reaction proxy (/v1/github/review_reaction)', () {
+    const reactionsUrl =
+        'https://api.github.com/repos/acme/api/pulls/comments/7001/reactions';
+    Future<GitHubReviewReactionResponse> react(int githubStatus) async {
+      _scriptInstallations(harness.upstream);
+      _scriptAppMint(harness.upstream);
+      final grant = await signInGitHub(harness, a);
+      harness.upstream
+        ..json('GET', 'https://api.github.com/user', 200, {
+          'id': 1001,
+          'login': 'octo',
+          'type': 'User',
+        })
+        ..json('POST', reactionsUrl, githubStatus, {'id': 1});
+      final response = await harness.call(
+        a,
+        'POST',
+        '/v1/github/review_reaction',
+        body: GitHubReviewReactionRequest(
+          seal: grant.seal,
+          workspaceId: 'ws1',
+          repoId: 9001,
+          repoOwner: 'acme',
+          repoName: 'api',
+          commentId: 7001,
+        ).toJson(),
+      );
+      expect(response.status, 200, reason: response.body);
+      expect(response.body, isNot(contains('ghs_')));
+      return GitHubReviewReactionResponse.fromJson(response.json);
+    }
+
+    test('leaves the eyes as the shared App bot for an unlisted install and '
+        'revokes the ghs_ token', () async {
+      expect((await react(201)).status, GitHubReviewReactionStatus.created);
+
+      final posted = harness.upstream.callsTo('POST', reactionsUrl).single;
+      expect(posted.request.headers['authorization'], 'Bearer ghs_bot_[9001]');
+      expect(posted.json, {'content': 'eyes'});
+      expect(
+        harness.upstream
+            .callsTo('DELETE', 'https://api.github.com/installation/token')
+            .single
+            .request
+            .headers['authorization'],
+        'Bearer ghs_bot_[9001]',
+      );
+      expect(
+        harness.logs.join('\n'),
+        contains('"event":"github.review_reaction"'),
+      );
+    });
+
+    test('a reaction the bot had left already answers exists', () async {
+      expect((await react(200)).status, GitHubReviewReactionStatus.exists);
+    });
+
+    test('a reaction GitHub refuses answers failed', () async {
+      expect((await react(404)).status, GitHubReviewReactionStatus.failed);
+    });
+  });
+
+  group('review reply proxy (/v1/github/review_reply)', () {
+    Map<String, Object?> reply(String seal, {String body = 'Yes.'}) =>
+        GitHubReviewReplyRequest(
+          seal: seal,
+          workspaceId: 'ws1',
+          repoId: 9001,
+          repoOwner: 'acme',
+          repoName: 'api',
+          prNumber: 42,
+          parentCommentId: 7001,
+          body: body,
+        ).toJson();
+    const repliesUrl =
+        'https://api.github.com/repos/acme/api/pulls/42/comments/7001/replies';
+
+    test('replies in the thread as the shared App bot for an unlisted '
+        'install, neutralizes mentions, and revokes the ghs_ token', () async {
+      _scriptInstallations(harness.upstream);
+      _scriptAppMint(harness.upstream);
+      final grant = await signInGitHub(harness, a);
+      harness.upstream
+        ..json('GET', 'https://api.github.com/user', 200, {
+          'id': 1001,
+          'login': 'octo',
+          'type': 'User',
+        })
+        ..json('POST', repliesUrl, 201, {'id': 7002});
+
+      final response = await harness.call(
+        a,
+        'POST',
+        '/v1/github/review_reply',
+        body: reply(grant.seal, body: 'Ask @alice about the secret plan.'),
+      );
+
+      expect(response.status, 200, reason: response.body);
+      expect(response.body, isNot(contains('ghs_')));
+      final parsed = GitHubReviewReplyResponse.fromJson(response.json);
+      expect(parsed.posted, isTrue);
+      expect(parsed.commentId, 7002);
+
+      final mintCalls = harness.upstream.callsTo(
+        'POST',
+        'https://api.github.com/app/installations/77/access_tokens',
+      );
+      expect(mintCalls.single.json['permissions'], {
+        'metadata': 'read',
+        'pull_requests': 'write',
+      });
+      expect(mintCalls.single.json['repository_ids'], [9001]);
+
+      final posted = harness.upstream.callsTo('POST', repliesUrl).single;
+      expect(posted.request.headers['authorization'], 'Bearer ghs_bot_[9001]');
+      expect(posted.json, {
+        'body':
+            'Ask @$connectMentionBreak'
+            'alice about the secret plan.',
+      });
+      expect(
+        harness.upstream
+            .callsTo('DELETE', 'https://api.github.com/installation/token')
+            .single
+            .request
+            .headers['authorization'],
+        'Bearer ghs_bot_[9001]',
+      );
+
+      final allLogs = harness.logs.join('\n');
+      expect(allLogs, isNot(contains('secret plan')));
+      expect(allLogs, contains('"event":"github.review_reply"'));
+    });
+
+    test('a reply GitHub refuses is not posted, token revoked', () async {
+      _scriptInstallations(harness.upstream);
+      _scriptAppMint(harness.upstream);
+      final grant = await signInGitHub(harness, a);
+      harness.upstream
+        ..json('GET', 'https://api.github.com/user', 200, {
+          'id': 1001,
+          'login': 'octo',
+          'type': 'User',
+        })
+        ..json('POST', repliesUrl, 404, {'message': 'Not Found'});
+
+      final response = await harness.call(
+        a,
+        'POST',
+        '/v1/github/review_reply',
+        body: reply(grant.seal),
+      );
+      expect(response.status, 200, reason: response.body);
+      expect(response.json, {'posted': false});
+      expect(
+        harness.upstream.callsTo(
+          'DELETE',
+          'https://api.github.com/installation/token',
+        ),
+        hasLength(1),
+      );
+    });
+
+    test('an empty reply is invalid before anything is asked', () async {
+      final grant = await signInGitHub(harness, a);
+      final response = await harness.call(
+        a,
+        'POST',
+        '/v1/github/review_reply',
+        body: reply(grant.seal)..['body'] = ' ',
+      );
+      expect(response.json, {'error': 'invalid_request'});
+      expect(harness.upstream.callsTo('POST', repliesUrl), isEmpty);
+    });
+  });
+
   group('review comments proxy (/v1/github/review_comments)', () {
     test('posts inline comments as the shared App bot for an unlisted install, '
         'neutralizes mentions, verifies GET /user, and revokes the ghs_ token',

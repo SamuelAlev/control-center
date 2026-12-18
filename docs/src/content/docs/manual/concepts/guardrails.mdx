@@ -4,93 +4,96 @@ description: Why Control Center routes every agent side effect through a single 
 ---
 
 Agents in Control Center can delete files, push branches, publish pull
-requests and call external APIs. Each of those is a different _kind_ of risk,
-and for a long time only one of them — shell commands — had a policy. The
-guardrails exist to answer one question uniformly, for every mutating action
-an agent can take, regardless of which runtime or tool proposes it: **is this
-allowed, does it need an approval, or is it denied?**
+requests and call external APIs. The guardrails answer one question
+uniformly, for every mutating action an agent can take, regardless of which
+runtime or tool proposes it: **is this allowed, does it need an approval, or is
+it denied?**
 
 ## One engine, every chokepoint
 
-There is exactly one policy engine. It is consulted at every point where an
-action can leave the system: the built-in harness's tool registry, the
-server-side MCP dispatcher gate and repo-op mutations. A rule written once
-therefore applies to the built-in runtime and to external agent CLIs alike —
-there is no second, quieter path around it. A rule can also match a command
-prefix instead of an action class; both forms live in the same store.
+There is exactly one policy engine. It is consulted wherever an action can
+leave the system: the built-in agent's tools, the tools Control Center serves
+to Claude Code, Claude Code's own shell, file-write and web tools (through a
+hook), the push gateway and the operations people run in the app. A rule
+written once therefore applies to every adapter, and a call from a
+[code mode](/manual/concepts/code-mode/#approvals-and-questions) script passes
+the same gate as a direct call.
 
-The engine is not, however, a substitute for the OS sandbox and the sandbox is
-not a substitute for it. They answer different questions: the guardrails decide
-whether a call Control Center can see is allowed to happen at all, while the
-sandbox bounds where the resulting process may reach. `cc_server` applies the
-sandbox where the host offers a backend — but [Windows offers none and Linux
-needs `bwrap` and `socat`](/manual/concepts/sandbox-security/). On those hosts
-only the server owner's runs start, unless the owner turned the sandbox off for
-everyone with `--sandbox off`. For any run that starts without a sandbox, the
-guardrails are the outermost enforcement layer rather than a policy sitting
-on top of a floor, which is worth knowing when you decide how permissive to be.
-
-### Calls a script makes
-
-A [code mode](/manual/concepts/code-mode/) script calls tools in code, many at a
-time, but each of its calls is a separate tool call to the engine. It passes the
-same harness gate or MCP dispatcher gate as a direct call, with the same rules,
-the same approval prompt and the same audit entry, and nothing it does is
-approved because the `repl` call that started it was.
-
-Two extra rules apply to calls from a script, because one script can make
-hundreds of calls and catch every refusal:
-
-- at most 10 of its calls reach a person for approval; later ones that would
-  need a person are refused without a card;
-- once a person declines one of its calls, the rest of its calls that need
-  approval are refused without asking.
-
-A card raised by a script says so and lets you open the script. If the script
-ends while the card is open, the card is withdrawn, and an answer that arrives
-after that is recorded as a denial and approves nothing.
+The engine is not a substitute for the OS sandbox and the sandbox is not a
+substitute for it. The guardrails decide whether a call Control Center can see
+is allowed to happen at all; the sandbox bounds where the resulting process may
+reach. For any run that starts
+[without a sandbox](/manual/concepts/sandbox-security/#agents-on-a-host-without-a-sandbox),
+the guardrails are the outermost enforcement layer, which is worth knowing when
+you decide how permissive to be.
 
 ## ActionClass: a deliberately closed taxonomy
 
-Every mutating tool declares which **ActionClasses** it belongs to, from a
-closed set of fourteen effect classes. Six of them prompt out of the box; the
-rest allow and a rule is what changes that.
+Every mutating tool declares which **action classes** it belongs to, from a
+closed set of eighteen. Ten of them ask first out of the box; the rest allow
+and a rule is what changes that.
 
-| Class                      | Built-in default | What it covers                                                   |
-| -------------------------- | ---------------- | ---------------------------------------------------------------- |
-| `fileDelete`               | **prompt**       | Deleting a file (a delete-shaped write, `rm`)                    |
-| `gitPush`                  | **prompt**       | Pushing to a git remote                                          |
-| `prCreate`                 | **prompt**       | Creating a pull request                                          |
-| `prPublish`                | **prompt**       | Publishing a review, merging a PR                                |
-| `vendorSyncWrite`          | **prompt**       | Writing to an external ticket vendor (Linear, Jira, GitHub sync) |
-| `fileWriteOutsideWorktree` | allow            | Writing a file outside the isolated worktree                     |
-| `gitCommit`                | allow            | Creating a git commit                                            |
-| `networkEgress`            | allow            | Network egress (web fetch, arbitrary HTTP)                       |
-| `secretAccess`             | allow            | Reading a secret or credential                                   |
-| `packageInstall`           | allow            | Installing a package (npm, pip, pub, brew)                       |
-| `processSpawn`             | allow            | Spawning a process (shell and anything shelling out)             |
-| `workspaceMutation`        | allow            | Mutating workspace structure (repos, spaces, agents)             |
-| `enclosureControl`         | allow            | Driving an enclosure (rig): booting a VM, sending it input       |
-| `hostExecution`            | **prompt**       | Running a command on the server host outside any sandbox at an agent's request: environment tasks, processes, compose stacks, and `eval` when its kernel runs unconfined |
+| Action | Class | Built-in default | What it covers |
+| --- | --- | --- | --- |
+| **Delete a file** | `fileDelete` | Ask first | Deleting a file (a delete-shaped write, `rm`) |
+| **Write outside the worktree** | `fileWriteOutsideWorktree` | Allow | Writing a file outside the isolated worktree |
+| **Create a commit** | `gitCommit` | Allow | Creating a git commit |
+| **Push to a remote** | `gitPush` | Ask first | Pushing to a git remote |
+| **Open a pull request** | `prCreate` | Ask first | Creating a pull request |
+| **Update or merge a pull request** | `prPublish` | Ask first | Commenting on, editing, reviewing or merging a pull request |
+| **Write to an external tracker** | `vendorSyncWrite` | Ask first | Writing tickets to Linear, Jira or GitHub |
+| **Access the network** | `networkEgress` | Allow | Whether the sandbox has a network, and web fetches |
+| **Read a secret** | `secretAccess` | Allow | Reading a secret or credential |
+| **Install a package** | `packageInstall` | Allow | Installing a package (npm, pip, pub, brew) |
+| **Run a process** | `processSpawn` | Allow | Spawning a process (shell and anything shelling out) |
+| **Change workspace structure** | `workspaceMutation` | Allow | Changing repositories and agents |
+| **Drive an enclosure (rig)** | `enclosureControl` | Allow | Booting a VM, sending it input |
+| **Run commands on the host** | `hostExecution` | Ask first | Running a command on the server host outside any sandbox at an agent's request: environment tasks, processes, compose stacks, and `eval` when its kernel runs unconfined |
+| **Change spaces, conversations and runs** | `controlPlaneWrite` | Ask first | Creating or changing a space or a conversation, sharing a space, pausing or stopping another run, disabling a pipeline |
+| **Start runs in other spaces and pipelines** | `runStart` | Ask first | Waking an agent in another space, starting or retrying a pipeline, resuming a run |
+| **Delete spaces, pipelines and runs** | `controlPlaneDelete` | Always asks | Deleting a space, a pipeline, a trigger, a schedule, a pipeline run |
+| **Change pipelines, triggers and schedules** | `automationChange` | Always asks | Saving or enabling a pipeline, saving or arming a trigger, saving a schedule |
 
-The eight allow-by-default classes were chosen on the assumption that the
-sandbox floor applies beneath them. It does where the host offers a backend,
-and it does not under `--sandbox off`, nor for the owner's own runs on Windows
-or on a Linux box missing `bwrap` and `socat`. If you want
-`fileWriteOutsideWorktree` or `packageInstall` gated there, that is a rule you
-have to write.
+The allow-by-default classes assume the sandbox beneath them. Where a run has
+no sandbox, gating **Write outside the worktree** or **Install a package** is a
+rule you have to write.
 
-The set is closed on purpose. A new mutating tool that declares no class fails
-the ratchet test, so the taxonomy can only grow by an explicit, argued
-decision — "taxonomy sprawl is the death of this feature." Fourteen classes is
-enough to express the policies people actually write (never push without
-asking, never delete outside a worktree, always allow reads) and few enough
-that the settings UI stays comprehensible.
+The set is closed on purpose: a new tool that declares no class fails a test,
+so the list grows only by a deliberate decision and stays short enough to read
+on one screen.
+
+### Classes about Control Center itself
+
+The last four classes cover an agent operating Control Center rather than
+your code (see [Control Center tools](/manual/reference/mcp-tools/#control-center-tools)).
+Such a tool acts as the member the run acts for, with that member's rights
+read at the moment of the call, and does what that member's own click would do.
+The classes differ from the others in three ways:
+
+- **A person must be behind the run.** A call that declares one of them is
+  refused, before any card, when the run acts for nobody: a pipeline step
+  nobody started by hand, a run another agent woke. A run your own schedule
+  started acts for you: it asks you, and a card nobody answers
+  [expires as denied](/manual/guides/schedules-and-wakes/).
+- **Only that person or a workspace admin answers the card.** Another member
+  approving it would lend rights that are not theirs. The card's text is
+  written by the server from what it looked up (the space's name, how many
+  conversations a deletion removes), never by the agent.
+- **Two of them cannot be allowed.** `controlPlaneDelete` and
+  `automationChange` accept **Ask first** or **Deny** and never **Allow**: no
+  rule at any scope, no posture template, no standing approval and no
+  autonomy level skips the card, and the card offers no "remember this".
+
+`controlPlaneWrite` and `runStart` ask by default and take an **Allow** rule
+like any other class.
 
 ## Rules and scope resolution
 
 A rule maps `(scope, ActionClass | command prefix) → allow | prompt | deny`.
-Scopes nest from most to least specific:
+Rules are set at **Settings → Workspace → Agent permissions**, where a what-if
+probe shows which rule would decide an action (see
+[Configure guardrails](/manual/guides/configure-guardrails/)). Scopes nest from
+most to least specific:
 
 **space > agent > workspace > mode preset > built-in default**
 
@@ -108,72 +111,40 @@ Two decisions carry hard guarantees:
   combines them most-restrictively; when several classes prompt, one
   confirmation lists them all.
 
-There is deliberately no per-turn latch. Every tool call re-resolves the policy
-from scratch, so repeated prompting for the same action is bounded by the
-operator's own standing approval rather than by anything turn-scoped.
+A read-only mode's preset denies every class except **Access the network** and
+**Read a secret**: research is the point of one.
 
 ## Argument-level rules
 
-A rule can constrain the ARGUMENTS of an action, not just its verb. "May
+A rule can constrain the arguments of an action, not just its verb. "May
 push" and "may push to `feature/*`" are different claims, and only the second
-is a control — a capability gate that authorizes the verb alone is the shape
-behind most published agent incidents.
-
-A constraint may name:
-
-- **paths** — glob patterns (`repos/**`, `!**/.env`)
-- **refs** — git refs, with `!` negation (`['**', '!main']` reads as "any
-  branch except main")
-- **hosts** — network destinations, with subdomain wildcards (`*.internal`)
-- **commands** — command prefixes, matched on a word boundary
-- **tools** — the exact tool a call names, so an approval can cover one tool
-  rather than every tool with the same effect
-- **ceilings** — `maxCount` / `maxMicros`, so "delete up to 50 files" is
-  expressible
-
-Three properties fall out of keeping the grammar closed and loop-free, and
-all three are the point: every rule renders as a sentence you can read back,
-every denial can name the constraint that matched, and the whole policy can be
-enumerated — you can see what an agent may do *before* it runs.
-
-Three rules that matter:
+is a control. A constraint may name paths (`repos/**`, `!**/.env`), git refs
+(`['**', '!main']` reads as "any branch except main"), hosts (`*.internal`),
+command prefixes, the exact tool, or a ceiling ("delete up to 50 files").
 
 - A **constrained rule is more specific** than an unconstrained one at the
   same scope, so "deny push to `main`" beats "allow push" without anyone
   thinking about ordering.
 - A **restrictive** rule (deny / prompt) applies when the request touches
   *any* value it names; a **permissive** one (allow) applies only when the
-  request is *entirely* inside it. Reading both the same way would let an
-  agent launder a forbidden path by batching an innocent one beside it.
-- A rule that names a facet the request says nothing about is neither applied
-  nor skipped: it **escalates to an approval**. Silently skipping would make
-  every protected-branch rule inert against a tool that does not report its
-  ref; silently denying would refuse every push the extractor cannot
-  describe. With no approver connected, the existing fail-closed rule turns
-  that escalation into a denial.
+  request is *entirely* inside it, so a forbidden path cannot ride in beside an
+  innocent one.
+- A rule that names something the request says nothing about (a branch rule
+  against a tool that does not report its branch) asks a person instead of
+  guessing. With no approver connected, that is a denial.
 
-## What a command rule can and cannot catch
-
-A `commandPrefix` rule matches on a word boundary: `git push` covers
-`git push origin main` and not `git pushx`. It does **not** normalise the
-shell. `git  push` (two spaces), `cd sub && git push` and
-`GIT_DIR=… git push` are all different strings and none of them matches a
-rule about `git push`.
-
-That is a real limit and it is stated rather than papered over: command rules
-are an operator convenience for shaping ordinary agent behaviour, **not** a
-boundary against an adversarial one. The boundaries are the effect classes
-(which a tool declares and cannot re-spell), the mode command net beneath the
-policy store, and the OS sandbox beneath both. A command rule that resolves to
-`allow` never loosens either of those — the mode net runs afterwards and its
-`deny` is final.
+A command rule matches on a word boundary (`git push` covers
+`git push origin main`, not `git pushx`) and does not normalise the shell:
+`cd sub && git push` is a different string. Command rules shape ordinary agent
+behaviour; they are **not** a boundary against an agent hiding what it runs.
+The effect classes, the mode's command policy and the OS sandbox are.
 
 ## Standing approvals
 
 Every approval card an agent's action raises offers **Approve for 8 hours**
 when the action has something narrower than its class to name. Choosing it
 writes a real policy rule, a standing approval, into the same store as the
-rules you set, with provenance `remembered` and an expiry:
+rules you set:
 
 - **Scoped.** It is written for the space the question came from. Only an
   admin's answer can be written for the whole workspace.
@@ -185,112 +156,55 @@ rules you set, with provenance `remembered` and an expiry:
   on the agent permissions page.
 
 A standing approval only spares a question. It answers an ask set at its own
-scope or a wider one and never a deny, whichever scope the deny comes from. It
-is stored beside the rule you set for the action, so changing that rule leaves
-the approval in place and revoking the approval leaves the rule.
+scope or a wider one and never a deny, whichever scope the deny comes from.
+Changing the rule for the action leaves the approval in place, and revoking the
+approval leaves the rule.
 
 Some gates ask on their own after the policy has allowed a call: a tool's own
 declared approval, or a mode's command net. They skip their question only for
 a standing approval that names that exact tool or command. Setting the action
 to allow does not silence them.
 
-Three cards keep two buttons, because there is nothing to carry forward:
-letting the sandbox run programs from a folder (approving it is already a
-stored grant you can revoke), a destructive operation you confirm once, and a
-skill install (a changed skill should ask again).
-
-## Enforcement levels
-
-Each rule carries one:
-
-- **advisory** — allow, but record that the rule matched. This is the
-  adoption path: roll a strict rule out in advisory mode, read the audit
-  trail for a week to see exactly what it *would* have blocked, then promote
-  it. Without this tier, strict policies never get turned on.
-- **soft** — deny, overridable by someone holding the override permission,
-  with a recorded justification. The override is itself an audited event.
-- **hard** (the default) — deny. Nothing overrides it.
-
 ## The managed tier
 
-An install operator can pin policy that no workspace admin can loosen. Managed
-rules live server-side and are merged **most-restrictive** with each
-workspace's own chain — they are not a scope at the head of it, because a
-head-of-chain managed `allow` would let the install override a workspace's
-deny, the opposite of what a clamp is for. A managed rule can therefore only
-ever tighten.
-
-Setting `CC_SERVER_MANAGED_POLICY` to a JSON file outranks the stored rules
-entirely, which is what lets an operator pin a posture that no admin UI can
-flip — the answer to "can I stop my developers from disabling the safety
-controls?".
+The server owner can pin rules that no workspace admin can loosen, in a JSON
+file named by the `CC_SERVER_MANAGED_POLICY` environment variable. Managed
+rules are merged **most-restrictive** with each workspace's own, so they can
+only ever tighten.
 
 ## The autonomy dial is a profile, not a parallel system
 
-The per-space autonomy dial is a named profile over this same policy store,
-not a second mechanism. Its three settings are stored and sent as
-`proposeOnly`, `actWithApproval` and `actFreely` (the hyphenated forms are UI
-prose only and `autonomy.setForSpace` rejects anything else). Leaving it
-unset behaves as `actWithApproval`.
+The per-space, per-agent autonomy dial composes with the rules after they
+resolve. It cannot turn a rule's **Ask first** or **Deny** into a silent yes.
 
-What each one does to a resolved decision:
-
-- **`proposeOnly`** denies every gated tool outright. The agent can still
-  reason and reply; it just cannot act and its message says why.
-- **`actWithApproval`** (and unset) is the fail-closed approval gate described
+- **Propose only** denies every gated action outright, on every adapter. The
+  agent can still reason and reply; it just cannot act and its message says
+  why.
+- **Act with approval** (and unset) is the fail-closed approval gate described
   above.
-- **`actFreely`** pre-approves anything that did not resolve to a hard `deny`.
+- **Act freely** skips the questions no rule asked: a tool's own approval, such
+  as a call to an external MCP server's tool in a run of the built-in agent. An
+  **Ask first** from a rule still asks, and a **Deny** still blocks.
 
-That last one deserves to be stated plainly rather than softened: under
-`actFreely` a `prompt` decision is **not** escalated to an approver — it is
-allowed and no one is asked. Only an explicit `deny` rule survives the dial.
-So `actFreely` is a deliberate grant of autonomy, not a convenience setting,
-and the fail-closed rule protects exactly the case where it matters
-(`actWithApproval`, the default).
+Delegation between agents is guarded the same way: a depth cap of 3, cycle
+detection, an **autonomy ceiling** (a delegate never acts with more autonomy
+than its delegator) and a **budget envelope** (delegation spends the
+delegator's remaining budget and cannot mint more).
 
-Delegation between agents is guarded at the `delegate_task` chokepoint by all
-four guards: a depth cap (default 3), cycle detection, an **autonomy ceiling**
-(a delegate can never act with more autonomy than its delegator — privilege
-cannot be laundered by handing work to a freer agent) and a **budget
-envelope** (delegation bills the delegator's remaining budget and cannot mint
-more). Each is refused loudly, with the guard's reason returned to the agent
-verbatim.
+## Where the guardrails do not reach
 
-## The adapter honesty matrix
-
-Not every runtime lets Control Center intercept every action. External agent
-CLIs run some tools natively, in-process, where no gate can sit. Rather than
-pretend otherwise, each adapter carries an **honesty matrix**: per adapter,
-whether Control Center filters the tool surface, intercepts tool calls,
-observes the completion contract, can see the runner's native tools and
-whether in-process tools are covered by a sandbox profile.
-
-Two entries are worth reading before you trust a configuration. The built-in
-harness declares that its in-process file tools are **not** sandboxed — the
-tool surface and this policy engine are the only filesystem boundary it has.
-Claude Code declares that its own tool calls are **not** interceptable, because
-it is launched with `--dangerously-skip-permissions`; Control Center sees its
-`mcp__*` calls and, through a hook, its `Bash` command lines, while its own
-read, write and edit tools run unseen.
-
-The settings screen shows this matrix, because the one unforgivable failure for
-a guardrail system is claiming coverage that does not exist.
-
-## Probing policy before it bites
-
-The guardrails live at **Settings → Workspace → Agent permissions**
-(`/workspaces/<id>/settings/workspace/permissions`). The screen has the
-policy matrix where rules are written, policy templates, a what-if probe, the
-authorization audit trail and the adapter honesty matrix.
-
-The probe takes an action class (or a command) and a scope and shows which rule
-decided and why. Because resolution is pure and deterministic — same action,
-same scope, same decision — the probe's answer is the answer the agent will
-get.
+Not every runtime lets Control Center see every action. Claude Code runs its
+own read tools in its own process, where no gate can sit: Control Center sees
+its `Bash`, file-write and web calls through a hook, and the tools it serves,
+but never its reads. The built-in agent's file tools are not sandboxed, so the
+tool surface and this engine are their only filesystem boundary. When an
+adapter cannot enforce a read-only mode by itself, a badge beside the mode
+picker in the space says so.
 
 ## Related concepts
 
 - [Sandbox and security](/manual/concepts/sandbox-security/): what actually constrains an agent run and how far the OS floor beneath this engine reaches
+- [Authorization](/manual/concepts/authorization/): who may do what, and the audit trail every decision lands in
 - [Code mode](/manual/concepts/code-mode/): scripts whose every tool call passes this engine
 - [Multiplayer — identity, membership and presence](/manual/concepts/multiplayer/): spaces, principals and where the autonomy dial lives
 - [Configure guardrails](/manual/guides/configure-guardrails/): writing and testing rules in practice

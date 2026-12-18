@@ -2,7 +2,7 @@
 title: Mula pantas
 description: Pasang Control Center, konfigurasikan satu ejen dan saksikan ia bekerja pada repo anda.
 slug: ms-MY/manual-pengguna/mula-pantas
-sourceHash: 37fbb567fbd28ec3a5d85ee2790d86239cca2b4c
+sourceHash: 910aa01b74e06022434e3f964791e0d525846656
 ---
 
 Inilah laluan lengkap yang paling pendek daripada kosong sehingga ejen berjalan pada kod anda sendiri. Ikutinya mengikut urutan; setiap langkah bergantung pada langkah sebelumnya.
@@ -13,56 +13,39 @@ Anda memerlukan Git, akaun GitHub dan sama ada akaun penyedia model (Anthropic, 
 
 Pasang Control Center seperti yang diterangkan dalam [Pasang](/ms-MY/manual-pengguna/pasang/), kemudian bukanya.
 
-Pada pelancaran pertama, aplikasi desktop memaparkan **Selamat datang ke Control Center**. Pilih **Jalankan dalam apl ini**. Control Center memulakan `cc_server` tanpa kepala pada mesin ini, yang memiliki data anda dan melakukan semua kerja. Anda tidak pernah melihatnya; skrin onboarding terbuka sebagai gantinya.
+Pada pelancaran pertama desktop memaparkan **Selamat datang ke Control Center**. Pilih **Jalankan dalam apl ini**. Control Center memulakan pelayannya sendiri pada mesin ini; panel **Aktiviti pelayan** menunjukkan kemajuannya, kemudian onboarding terbuka.
 
 :::note[Tidak mahu memasang apa-apa?]
-Aplikasi yang sama berjalan dalam pelayar di [app.usectrl.dev](https://app.usectrl.dev) dengan
-ciri yang sama. Namun begitu, tab pelayar tidak boleh menghoskan pelayan, jadi anda perlu
-menyediakan satu — jalankan `cc_server` secara setempat dan sambung ke `ws://localhost:9030`,
-atau halakan ia ke pelayan pada mesin lain. Mula pantas ini menempuh laluan desktop kerana
-ia tidak memerlukan persediaan pelayan; lihat
-[Pasang](/ms-MY/manual-pengguna/pasang/#gunakan-dalam-penyemak-imbas-anda) untuk laluan pelayar.
+Aplikasi yang sama berjalan dalam pelayar di [app.usectrl.dev](https://app.usectrl.dev), tetapi tab pelayar tidak boleh menghoskan pelayan, jadi anda perlu menjalankan satu sendiri. Lihat [Pasang](/ms-MY/manual-pengguna/pasang/#gunakan-dalam-penyemak-imbas-anda).
 :::
 
 ## Langkah 2: Selesaikan onboarding
 
-Onboarding mempunyai enam langkah dan kesemuanya berjalan mengikut urutan — tiada melompat ke hadapan. Langkah pertama hanya muncul kepada pemilik pelayan, iaitu anda jika anda menjalankan pelayan sendiri pada desktop.
+Onboarding menjalankan langkahnya mengikut urutan. Pada desktop yang menjalankan pelayannya sendiri anda ialah pemilik pelayan, jadi anda melihat semuanya:
 
-1. **Log masuk** (pemilik pelayan sahaja): pilih cara pelayan ini mendaftar masuk orang ke GitHub, Google Calendar dan Linear — **Gunakan aplikasi Control Center**, **Gunakan aplikasi saya sendiri**, atau **Gunakan pelayan Connect tersuai**. Dengan apl sendiri, **Cipta aplikasi GitHub saya** menyediakan GitHub hanya dalam satu langkah. Anda boleh menukarnya kemudian dalam **Tetapan → Pelayan → Daftar masuk tunggal**.
-2. **Sambung**: log masuk ke GitHub, atau tampal token GitLab atau Bitbucket. Kelayakan itu disimpan pada pelayan, dilampirkan pada akaun anda.
-3. **Ruang kerja** (pemilik pelayan sahaja): namakan ruang kerja pertama anda dan secara pilihan pilih logo. Orang lain menunggu pada **Anda belum berada dalam mana-mana ruang kerja** sehingga pemilik mencipta satu untuk mereka atau admin ruang kerja menjemput mereka. Menciptanya menyemai enam ejen — seorang CEO serta `qa`, `architect`, `engineer`, `librarian` dan `content-synthesizer` — dan templat pipeline terbina dalam.
-4. **Kotak pasir**: merekod keutamaan kotak pasir. Mana-mana pilihan membolehkan anda teruskan.
-5. **Penyesuai**: pilih penyesuai dan model yang sepatutnya menjadi lalai ejen. Pilih **Control Center (built-in)**, kemudian gunakan pemilih penyedia yang muncul untuk log masuk ke penyedia model — senarai model kekal kosong sehingga satu disambungkan. Menyelesaikan langkah ini juga mengecap penyesuai dan model pada ejen CEO ruang kerja itu.
-6. **Suara (pilihan)**: pasang model pertuturan pada peranti untuk diktasi, atau langkau sahaja.
+1. **Anda**: pilih nama pengguna anda.
+2. **Log masuk**: pilih cara pelayan ini mendaftar masuk orang ke GitHub, Google Calendar dan Linear — **Gunakan aplikasi Control Center**, **Gunakan aplikasi saya sendiri**, atau **Gunakan pelayan Connect tersuai**. Dengan apl sendiri, **Cipta aplikasi GitHub saya** menyediakan GitHub dalam satu langkah. Anda boleh menukarnya kemudian dalam **Tetapan → Pelayan → Daftar masuk tunggal**.
+3. **Sambung**: log masuk ke GitHub, atau tampal token GitLab atau Bitbucket.
+4. **Ruang kerja**: namakan ruang kerja pertama anda dan secara pilihan pilih logo. Menciptanya menyemai enam ejen — seorang CEO serta `qa`, `architect`, `engineer`, `librarian` dan `content-synthesizer` — dan pipeline terbina dalam.
+5. **Kotak pasir**: merekod keutamaan kotak pasir. Mana-mana pilihan membolehkan anda teruskan.
+6. **Penyesuai**: pilih penyesuai dan model yang sepatutnya menjadi lalai ejen. Pilih **Control Center (built-in)**, kemudian gunakan pemilih penyedia yang muncul untuk log masuk ke penyedia model — senarai model kekal kosong sehingga satu disambungkan. Pilihan anda ditetapkan pada setiap ejen yang disemai.
+7. **Suara (pilihan)**: pasang model pertuturan pada peranti untuk diktasi, atau langkau.
 
 Control Center kemudian membuka peti masuk ruang kerja anda.
 
-:::note[Apa yang membataskan larian ejen]
-Perintah ejen dibalut dalam kotak pasir natif OS hos apabila ada satu tersedia — Seatbelt pada macOS, bubblewrap pada Linux. Windows tiada bahagian belakang. Pada hos tanpa satu, hanya larian ejen pemilik pelayan dimulakan, dan larian itu hanya dibataskan oleh lapisan yang lain: worktree perbualan itu sendiri (`git worktree` pada Windows; copy-on-write di mana `rift` disertakan), kelayakan yang diuruskan melalui broker bagi setiap pelancaran dan dicabut semasa teardown serta guardrail tindakan. Larian orang lain ditolak sehingga pemilik memasang kotak pasir atau mematikan kotak pasir untuk semua orang. Lihat [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/).
+:::note[Apa yang mengehadkan larian ejen]
+Arahan ejen berjalan dalam kotak pasir OS hos jika ada. Setiap perbualan bekerja dalam salinan repositori anda sendiri. Lihat [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/) untuk apa yang disokong oleh setiap platform.
 :::
 
 ## Langkah 3: Tambah repositori
 
 Pergi ke **Tetapan → Ruang kerja → Repositori** dan klik **Tambah repositori**.
 
-Dialog itu menyemak imbas folder pada mesin yang menjalankan pelayan, bukan klien anda, dan ia kekal dalam root yang pelayan itu dikonfigurasikan untuk dedahkan (direktori utama penggunanya secara lalai). Hanya checkout git yang mendapat kotak centang. Tandakan milik anda dan daftarkannya.
+Dialog melayari folder pada mesin yang menjalankan pelayan, bermula dari direktori home penggunanya. Tanda checkout anda dan daftarkannya. Ia mesti checkout git yang remote `origin`-nya menunjuk ke github.com, gitlab.com atau bitbucket.org.
 
-Sesuatu checkout hanya diterima jika ia berada di dalam pokok kerja git, mempunyai remote `origin` dan remote itu menunjuk ke hos kod yang disokong — github.com, gitlab.com atau bitbucket.org. Apa-apa selain itu ditolak berserta sebabnya.
+## Langkah 4: Semak penyesuai dan model ejen
 
-Repositori berskop ruang kerja: mendaftarkan checkout di sini meletakkannya dalam ruang kerja _ini_. Tiada langkah pemautan yang berasingan.
-
-## Langkah 4: Beri ejen penyesuai dan model
-
-Pergi ke **Tetapan → Ruang kerja → Ejen**. Pilih ejen `engineer` dalam senarai ejen.
-
-Pada tab **Tetapan**, tetapkan:
-
-- **Penyesuai**: `Control Center (built-in)`
-- **Model**: pilih satu daripada penyedia yang anda sambungkan semasa onboarding
-
-Tekan **Simpan perubahan**.
-
-Dalam praktiknya, langkah ini bukan pilihan. Langkah penyesuai onboarding menetapkan penyesuai dan model pada setiap ejen yang wujud ketika itu; ruang kerja yang dicipta kemudian menyemai kesemua enam ejen tanpa tetapan. Ejen tanpa penyesuai berpatah balik kepada **Control Center (built-in)** dengan model lalai Anthropic, jadi mereka berjalan hanya jika anda telah menyambungkan akaun Anthropic — dan pada model yang tidak anda pilih jika anda telah berbuat demikian.
+Pergi ke **Tetapan → Ruang kerja → Ejen** dan pilih ejen `engineer`. Pada tab **Tetapan**, semak bahawa **Penyesuai** dan **Model** menunjukkan apa yang anda pilih dalam onboarding. Ejen dalam ruang kerja yang anda cipta kemudian bermula tanpanya: tetapkan kedua-duanya di sini dan tekan **Simpan perubahan**.
 
 ## Langkah 5: Hantar tugasan kepada ejen
 
@@ -70,7 +53,7 @@ Dalam praktiknya, langkah ini bukan pilihan. Langkah penyesuai onboarding meneta
 2. Namakan ruang itu, tambah ejen `engineer` di bawah **Tambah ejen** dan ciptakannya.
 3. Taip tugasan kecil yang konkrit terhadap repo yang anda daftarkan dan tekan Enter.
 
-Control Center memperuntukkan worktree copy-on-write bagi repo ruang kerja itu untuk perbualan ini, menghimpunkan prompt daripada peranan, persona dan kemahiran ejen serta konteks ruang itu, lalu menghantar larian itu. Checkout sumber anda tidak pernah disentuh.
+Control Center memberi perbualan ini salinan repositori ruang kerja sendiri dan menghantar larian itu. Checkout sumber anda tidak pernah disentuh.
 
 ## Langkah 6: Saksikan ia bekerja
 
@@ -80,7 +63,7 @@ Anda sepatutnya melihat, mengikut urutan:
 - Penaakulan ejen, panggilan alat dan teks mengalir masuk ke dalam transkrip
 - Butang hantar muncul kembali apabila larian tamat
 
-Kemudian buka **Tetapan → Ruang kerja → Ejen**, pilih ejen itu dan periksa tab **Log**: satu baris larian, dengan status, tempoh, masa mula dan masa tamatnya serta penyesuai yang menjalankannya.
+Kemudian buka **Tetapan → Ruang kerja → Ejen**, pilih ejen itu dan semak tab **Log**: satu baris larian, dengan status, tempoh, masa mula dan masa tamat serta penyesuai yang menjalankannya.
 
 Itulah gelungnya. Semua yang lain dalam Control Center — semakan pull request, pipeline, tiket, mesyuarat, Slack — bergantung padanya.
 

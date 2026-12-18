@@ -309,16 +309,16 @@ abstract final class AnalyticsEvents {
 
   /// A client asked the server to run a pipeline ([trigger] as the client
   /// passed it, `manual` for the run screen). [started] is false when the
-  /// server refused (disabled template, dedup).
+  /// server refused (disabled pipeline, dedup).
   static AnalyticsEvent pipelineRunRequested({
     required String workspaceId,
-    required String templateId,
+    required String pipelineId,
     required String trigger,
     required bool dryRun,
     required bool started,
   }) => AnalyticsEvent('pipeline_run_requested', {
     'workspace_id': AnalyticsId(workspaceId),
-    'template_id': AnalyticsId(templateId),
+    'pipeline_id': AnalyticsId(pipelineId),
     'trigger': trigger,
     'dry_run': dryRun,
     'started': started,
@@ -733,13 +733,13 @@ abstract final class AnalyticsEvents {
   static AnalyticsEvent pipelineRunFinished({
     required String workspaceId,
     required String pipelineRunId,
-    required String templateId,
+    required String pipelineId,
     required String outcome,
     String? trigger,
     int? durationMs,
     int? activeMs,
     int? attemptCount,
-    int? templateVersion,
+    int? pipelineVersion,
     int? costMicros,
     int? tokens,
     bool? dryRun,
@@ -747,13 +747,13 @@ abstract final class AnalyticsEvents {
   }) => AnalyticsEvent('pipeline_run_finished', {
     'workspace_id': AnalyticsId(workspaceId),
     'pipeline_run_id': AnalyticsId(pipelineRunId),
-    'template_id': AnalyticsId(templateId),
+    'pipeline_id': AnalyticsId(pipelineId),
     'outcome': outcome,
     'trigger': trigger,
     'duration_ms': durationMs,
     'active_ms': activeMs,
     'attempt_count': attemptCount,
-    'template_version': templateVersion,
+    'pipeline_version': pipelineVersion,
     'cost_micros': costMicros,
     'tokens': tokens,
     'dry_run': dryRun,

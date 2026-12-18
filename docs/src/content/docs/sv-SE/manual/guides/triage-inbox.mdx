@@ -2,13 +2,10 @@
 title: Triagea din inkorg
 description: Arbeta i den enhetliga inkorgen – rensa det som blockerar dig, granska det som väntar på dig och följ dina egna PR:ar.
 slug: sv-SE/handbok/how-to-guider/triagea-inkorg
-sourceHash: 78a60272d46bc865d25bd7bc98796a89978e3e7c
+sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
 ---
 
-Den här guiden visar hur du arbetar i inkorgen: den enda ytan som samlar allt
-som blockerar dig eller uttryckligen frågar efter dig – väntande
-agentgodkännanden, misslyckade ärendesynkar och varje pull request som rör dig
-som granskare eller författare.
+Inkorgen samlar allt som blockerar dig eller uttryckligen frågar efter dig: väntande agentgodkännanden, misslyckade ärendesynkar, mål och förslag som väntar på ett beslut, och varje pull request som rör dig som granskare eller författare.
 
 ## Öppna inkorgen
 
@@ -16,51 +13,12 @@ som granskare eller författare.
    agentgodkännanden, misslyckade synkar och öppna PR:ar som väntar på din
    granskning.
 2. Eller tryck på <kbd>⌘K</kbd> och kör navigeringskommandot **Inkorg**.
-3. Eller djuplänka direkt till `/workspaces/<workspace-id>/inbox`.
 
-Posten i sidofältet visar alltid det aktuella antalet, så du ser triagearbetet
-växa utan att öppna sidan.
+## Läs inkorgen
 
-## Se allvarlighetsgraden i ett svep
+Den fästa remsan **Behöver din uppmärksamhet** ligger ovanför pull requesterna, de mest brådskande först, sedan de som väntat längst. Under den grupperas PR:er efter vad som händer härnäst: **Behöver din granskning**, **Åter till dig**, **Godkänd**, **Utkast**, **Väntar på granskare**, **Sammanslås och nyligen sammanslagna** och **Väntar på författare**. De översta sektionerna är vad som behöver _dig_; resten är var _dina_ PR:er står. **Behöver din granskning** inkluderar PR:er som fortfarande begär ett team du tillhör.
 
-Skanna uppifrån och ned; inkorgen är redan ordnad efter brådska:
-
-1. Den fästa raden **Behöver din uppmärksamhet** ligger ovanför PR-sektionerna.
-   Varje kort har en allvarlighetsbricka. Registrerade källor (en agent som
-   fastnat på en bekräftelseprompt, en ärendesynk vars leverantörsspegel är
-   inaktuell) ger **Blockerad**.
-2. Inom raden kommer den mest brådskande allvarlighetsgraden först; vid lika
-   vinner posten som har väntat längst.
-3. Under raden grupperas PR:ar i fasta sektioner för granskningslivscykeln –
-   **Behöver din granskning**, **Åter till dig**, **Godkända**, **Utkast**,
-   **Väntar på granskare**, **Sammanslås och nyligen sammanslagna**, **Väntar
-   på författare**. De översta sektionerna är det som behöver _dig_; resten är
-   var _dina_ PR:ar står. **Behöver din granskning** omfattar PR:ar som
-   fortfarande begär ett team som du tillhör, hos kodvärdar som har team
-   (GitHub tar bort teamet så snart någon i teamet har granskat).
-
-En post hamnar bara i inkorgen när den blockerar något eller uttryckligen frågar
-efter dig. En tom rad plus en tom sektionslista visar **Du är ikapp** bara när
-tomheten går att lita på.
-
-## En inkorg över alla kodvärdar
-
-Om arbetsytan har repos hos mer än en kodvärd slår inkorgen samman dem till en
-enda ström – en pull request från GitHub och en från Bitbucket ligger i samma
-sektion, sorterade efter tid i stället för grupperade efter leverantör. Radens
-`repo #number`-metadata är det som skiljer dem åt.
-
-”Dina” avgörs **per kodvärd**, eftersom du är ett annat konto hos var och en. En
-pull request räknas bara som din, eller som en begäran om din granskning, när
-den matchar din identitet hos den kodvärd som repot faktiskt ligger hos.
-
-En kodvärd som ligger nere eller inte är ansluten bidrar inte med något och
-lämnar resten av inkorgen orörd – en trasig anslutning tömmer aldrig hela
-listan. Tomtillståndet anger ett förbehåll i stället för **Du är ikapp** när
-varje kodvärdsinloggning fortfarande är olöst (**Kunde inte bekräfta ditt
-GitHub-konto** – texten nämner fortfarande GitHub), när githubstatus.com
-rapporterar en incident, eller när en GitHub App-installation som täcker länkade
-repos är avstängd.
+Pull requests från alla kodvärdar i arbetsytan hamnar i samma sektioner. En kodvärd som är nere eller inte ansluten lämnar resten intakt; se [Anslut en kodvärd](/sv-SE/handbok/how-to-guider/anslut-kodvard/#blandade-arbetsytor). **Du är ikapp** visas bara när inkorgen kan lita på att den är tom. Annars anges varför den kan vara fel, till exempel **Kunde inte bekräfta ditt GitHub-konto** eller **GitHub kan vara nere**.
 
 ## Rensa uppmärksamhetsraden
 
@@ -69,29 +27,10 @@ Varje kort i raden har en enda nästa åtgärd:
 1. Om ett kort är en väntande agentbekräftelse klickar du på **Granska** – du
    hamnar i agentens yta med dess väntande bekräftelse. Godkänn eller avvisa där
    (se [Chatta med en agent](/sv-SE/handbok/how-to-guider/chatta-med-agent/)).
-2. Om ett kort säger **Synken misslyckades** för en leverantör klickar du på
-   **Öppna** – du hamnar i **Inställningar → Arbetsyta → Integrationer**, vars kort
-   **Synkhälsa** visar varje anslutnings senaste synk, antal fel i följd och
-   senaste utfall. Bara det senaste felet per leverantör visas i inkorgen, så en
-   återställd synk rensar kortet.
-3. Om ett kort säger **Mål väntar på granskning** eller **Målet behöver dig**, klicka på **Granska** – du hamnar på målets sida, där du godkänner det, återupptar det eller svarar på det det väntar på. Att återuppta ett mål är för den som startade det. Att godkänna ett mål som en pipeline startade är för den som startade den körningen (se [Arbeta mot ett mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/)). Bara mål som du får agera på visas: ett mål som väntar på granskning, eller ett du startade som behöver en person.
+2. Om ett kort säger **Synken misslyckades** för en leverantör klickar du på **Öppna**. Du hamnar i **Inställningar → Arbetsyta → Integrationer**, där kortet **Synkhälsa** visar varje anslutnings senaste synk och erbjuder **Synka nu**.
+3. Om ett kort säger **Mål väntar på granskning** eller **Målet behöver dig**, klicka på **Granskning** – du hamnar på målets sida, där du godkänner det, återupptar det eller svarar på det det väntar på (se [Arbeta mot ett mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/)). Bara mål som du får agera på visas.
 4. Om ett kort säger **Förbättring föreslagen**, klicka på **Granska** – du hamnar på förslaget, där du godkänner eller avvisar det.
 3. Korten försvinner av sig själva när det underliggande tillståndet är löst (agenten har fått svar, synken har återställts, målet går vidare, förslaget har avgjorts) – det finns inget att stänga manuellt.
-
-:::note[Det här är bekräftelser per tur, inte styrningsgodkännanden]
-Ett kort för ”agentgodkännande” är en körande agent som pausar för att be om
-tillstånd för en enskild åtgärd, i sitt eget samtal. Det är något annat än den
-styrningspost av typen `Approval` som agenter skapar med MCP-verktygen för
-godkännande – de har ingen mänsklig skärm någonstans i appen och visas aldrig
-här.
-:::
-
-:::caution[Synkhälsan är skrivskyddad]
-Kortet rapporterar om ärendesynkanslutningar; bortsett från en knapp för **Synka
-nu** kan det inte skapa, redigera eller återansluta en sådan, och det finns
-ingen annan skärm som kan det heller. Med ingen anslutning konfigurerad står det
-helt enkelt ”Inga synkanslutningar ännu”, vilket är vad en ny arbetsyta visar.
-:::
 
 ## Filtrera fram det som blockerar
 
@@ -102,15 +41,7 @@ helt enkelt ”Inga synkanslutningar ännu”, vilket är vad en ny arbetsyta vi
    visar hur många inkorgsposter varje alternativ matchar.
 3. Aktiva filter visas som brickor i raden ovanför listan; klicka på en brickas
    ✕ för att ta bort det kriteriet.
-4. Använd vänsterpanelen för att hoppa mellan sektioner – varje post visar sitt
-   aktuella antal och markeringen följer din rullningsposition. Klicka på en
-   sektionsrubrik för att fälla ihop sektioner som du inte triagear (till
-   exempel **Utkast** när du rensar granskningar).
-5. Klicka på en kolumnrubrik (titel, ändringar eller uppdaterad) för att sortera
-   alla sektioner; klicka på den aktiva kolumnen igen för att vända riktningen.
-   Knappen för visningsalternativ styr synligheten för utkast, fönstret för
-   nyligen sammanslagna, radegenskaper, ordning och gruppering (bara gruppering
-   efter författare ändrar inkorgens layout).
+4. Använd vänsterpanelen för att hoppa mellan sektioner, och klicka på en sektionsrubrik för att fälla ihop en du inte triagerar (till exempel **Utkast** medan du rensar granskningar).
 
 Filtren här är oberoende av PR-kön – att avgränsa inkorgen ändrar aldrig könens
 filter och tvärtom.
@@ -125,44 +56,9 @@ filter och tvärtom.
    pushar du åtgärder från din utcheckning eller lämnar över uppföljningen till
    en agent.
 4. Om PR:en ligger i **Godkända** slår du ihop den från detaljsidan.
-5. Om du hellre delegerar en granskning än gör den själv, se
-   [Starta granskningsagenter](/sv-SE/handbok/how-to-guider/starta-granskningsagenter/) och
-   [livscykeln för agentdispatch](/sv-SE/handbok/koncept/livscykel-agentdispatch/).
+5. Om du hellre delegerar en granskning än gör den själv, se [Starta granskningsagenter](/sv-SE/handbok/how-to-guider/starta-granskningsagenter/).
 
-När det underliggande tillståndet ändras (din granskning landar, PR:en slås
-ihop) placerar klassificeraren automatiskt om PR:en i sin nya sektion.
-
-## Ångra en felaktig åtgärd
-
-1. Tryck på <kbd>⌘Z</kbd> för att ångra den senaste åtgärden, <kbd>⌘⇧Z</kbd>
-   för att göra om den.
-2. Om ett textfält har fokus redigerar ⌘Z fältets text i stället – klicka bort
-   från fältet först för att ångra en åtgärd på appnivå.
-
-## Slå upp genvägar på plats
-
-Tryck på <kbd>?</kbd> (utan att något textfält har fokus) för att öppna
-fuskbladet med tangentbordsgenvägar. Det listar varje bindning som är aktiv på
-den aktuella rutten, inklusive inkorgens filtergenväg <kbd>f</kbd>. Hela kartan
-finns i [referensen för
-tangentbordsgenvägar](/sv-SE/handbok/referens/tangentbordsgenvagar/).
-
-## Styr den från kommandopaletten
-
-1. Tryck på <kbd>⌘K</kbd> var som helst för att öppna kommandopaletten.
-2. Skriv **Inkorg** för att hoppa till sidan, eller skriv en PR-titel – paletten
-   listar matchande pull requests och öppnar den du väljer.
-3. Medan inkorgen är öppen kör du **Kopiera länk till den här sidan** för att
-   kopiera URL:en för delning. Kommandot kopierar den aktuella rutten, så det är
-   inkorgens URL bara när du är på den här sidan.
-
-## Uppdatera vid behov
-
-Inkorgen uppdateras live, men om du misstänker inaktuella data klickar du på
-uppdateringskontrollen i verktygsfältet – den tvingar fram en omedelbar
-genomsökning på serversidan av varje ansluten kodvärd och hämtar om överläggen
-för sammanslagna och granskade. Ikonen snurrar tills varje hämtning har
-slutförts.
+Inkorgen uppdateras live. Om du misstänker inaktuella data klickar du på uppdateringskontrollen i verktygsfältet för att kontrollera varje ansluten kodvärd direkt.
 
 ## Relaterade guider
 

@@ -1,258 +1,107 @@
 ---
 title: أحداث النطاق
-description: الفهرس الكامل لأحداث النطاق وعددها 54، وحمولاتها، والمشتركون على جانب الخادم الذين يستهلكونها.
+description: كل حدث نطاق، وأيّها يستطيع بدء خط أنابيب، والمتغيرات التي يسلّمها كل مشغّل لكل تشغيل.
 slug: ar-SA/دليل-المستخدم/مرجع/أحداث-النطاق
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## ناقل الأحداث
+ما يحدث في Control Center (طلب سحب يُدمج، أو تذكرة تُسنَد، أو بيئة تصبح جاهزة) يُنشر حدثَ نطاق. ويستطيع أربعة وعشرون منها بدء خط أنابيب عبر مُشغّل حدث، ولا يستطيع غيرها ذلك. ويقرأ التشغيل بيانات الحدث بوصفها متغيرات `{{key}}` في المطالبات والسكربتات والشروط.
 
-`DomainEventBus` ناقل بث داخل العملية، بنمط النشر والاشتراك. يستدعي الناشرون `publish(event)`، ويستهلك المشتركون مجرى `on<T>()` مُنمَّطًا. كل حدث ينفّذ `DomainEvent` ويحمل `occurredAt`.
+بينما يكون تشغيل بدأه حدث ما زال جاريًا، لا يبدأ الحدث نفسه تشغيلًا ثانيًا لخط الأنابيب ذاته. أما **تم حذف المساحة** و**تمت أرشفة المساحة** و**انتهت عملية في البيئة** فلا تحمل شيئًا يُطابَق عليه، فكل تسليم يبدأ تشغيلًا.
 
-**الناقل يعمل داخل `cc_server`.** كل ناشر وكل مشترك حي يعيش هناك. لا يرى أي عميل هذا الناقل. يعيد الخادم توجيه مجموعة منتقاة كإطارات JSON-RPC من النمط `notifications/*`، مصفّاة لكل مشترك وفق عضوية مساحة العمل.
+## مُشغّلات الأحداث
 
-| المقياس | العدد |
+تسمية أداة الاختيار هي ما تعرضه مكتبة العقد في المحرر، ونوع الحدث هو ما يُخزَّن على المُشغّل.
+
+### طلبات السحب
+
+| تسمية الاختيار | نوع الحدث | يُطلَق حين | المتغيرات | المستمع المدمج |
+| --- | --- | --- | --- | --- |
+| فتح PR خارجي | `ExternalPrDetected` | يُفتح طلب سحب على مستضيف الشيفرة، لا من Control Center | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| نُشر PR | `PullRequestPublished` | يُفتح طلب سحب من Control Center أو بواسطة وكيل | `pr_id`, `repo_owner`, `repo_name` | |
+| تغيّرت حالة PR | `PullRequestStatusChanged` | يُدمج طلب السحب أو يُغلق أو يُفتح أو يُعاد فتحه أو يُعتمد | `status`; `pr_id`, `repo_full_name`, `pr_number` عند معرفتها | `release_notes` (مُصفّى إلى `merged`) |
+| دُمج PR | `PrMerged` | يُدمج طلب السحب، لا يُغلق ولا يُعاد فتحه | `pr_id`, `agent_id` | |
+| تغيّر رأس PR | `PrHeadChanged` | تُدفع إيداعات جديدة إلى طلب سحب مفتوح | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| صارت المراجعة قديمة | `ReviewBecameStale` | تنقل الإيداعات الجديدة طلب السحب إلى ما بعد الإيداع الذي قرأته مراجعة ذكاء اصطناعي منتهية | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
+
+**تغيّرت حالة PR** هو المُشغّل الحدثي الوحيد الذي له مرشّح في المحرر: اختر حالة واحدة أو أكثر تحت **فقط عندما تكون الحالة**.
+
+### التذاكر
+
+| تسمية الاختيار | نوع الحدث | يُطلَق حين | المتغيرات | المستمع المدمج |
+| --- | --- | --- | --- | --- |
+| أُنشئت تذكرة | `TicketCreated` | تُنشأ تذكرة في مساحة العمل هذه | `ticket_id` | |
+| تغيّرت حالة التذكرة | `TicketStatusChanged` | تنتقل تذكرة بين الحالات | `ticket_id`, `from`, `to` | |
+| أُسندت تذكرة | `TicketAssigned` | تُسنَد تذكرة إلى شخص أو وكيل أو فريق | `ticket_id`, `ticket_title`؛ `ticket_body`, `ticket_url` عند ضبطهما | `ticket_to_pr` |
+| اكتملت تذكرة | `TicketCompleted` | تنتهي تذكرة بنجاح | `ticket_id` | |
+| فشل التذكرة | `TicketFailed` | فشل تشغيل وكيل، ووُضعت علامة الفشل على التذكرة | `ticket_id`, `error_message` | |
+| أُلغيت التذكرة | `TicketCancelled` | أُلغيت التذكرة ولن تستمر | `ticket_id` | |
+
+### المساحات والرسائل
+
+| تسمية الاختيار | نوع الحدث | يُطلَق حين | المتغيرات | المستمع المدمج |
+| --- | --- | --- | --- | --- |
+| استُلمت رسالة | `MessageReceived` | تصل رسالة جديدة إلى مساحة | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| حُذفت المساحة | `SpaceDeleted` | تُحذف مساحة | `space_id` | `pr_merged_cleanup` |
+| أُرشفت المساحة | `SpaceArchived` | تُؤرشف مساحة | `space_id` | |
+| تغيّر إعداد المساحة | `SpaceProvisioningChanged` | يبدأ إعداد أشجار العمل الخاصة بمساحة أو ينتهي أو يفشل | `space_id`, `status` | |
+
+### البيئات
+
+| تسمية الاختيار | نوع الحدث | يُطلَق حين | المتغيرات | المستمع المدمج |
+| --- | --- | --- | --- | --- |
+| تغيّرت حالة البيئة | `EnvironmentStatusChanged` | تنتقل بيئة مساحة إلى حالة جديدة | `space_id`, `environment_id`, `status` | |
+| البيئة جاهزة | `EnvironmentReady` | بدأت بيئة مساحة ويمكن استخدامها | `space_id`, `environment_id`؛ و`url` عندما يكون لها عنوان | |
+| أُزيلت البيئة | `EnvironmentDestroyed` | تُفكَّك بيئة مساحة | `space_id`, `environment_id` | |
+| انتهت عملية البيئة | `EnvironmentProcessExited` | تنتهي عملية تشغّلها بيئة | `space_id`, `environment_id`, `component_id`, `exit_code` | |
+
+### مساحة العمل
+
+| تسمية الاختيار | نوع الحدث | يُطلَق حين | المتغيرات | المستمع المدمج |
+| --- | --- | --- | --- | --- |
+| أُضيف المستودع | `RepoAdded` | يُربط مستودع بمساحة العمل هذه | `repo_id`, `repo_local_path`, `repo_name` (اسم مجلد النسخة المحلية), `analyze_architecture` (القيمة دائماً true) | `index_code` |
+| حُدّثت المهارة | `SkillUpdated` | تُثبَّت مهارة أو تُحدَّث | `slug`, `origin`, `computed_hash`؛ و`scan_verdict` عند الفحص | `skill_analysis` |
+| تجاوز عتبة الميزانية | `BudgetThresholdCrossed` | يتجاوز إنفاق مساحة عمل أو وكيل حداً محدداً | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| توقّف تسجيل الاجتماع | `MeetingRecordingStopped` | ينتهي تسجيل اجتماع | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
+
+## عمليات بدء أخرى
+
+| بدء | المتغيرات |
 | --- | --- |
-| أصناف الأحداث الملموسة | 54 |
-| ملفات المصدر (`packages/cc_domain/lib/core/domain/events/`) | 14 (إضافة إلى `domain_event_bus.dart`) |
-| القواعد المجرّدة التي لا تُنشَر مباشرة | 1 (`TaskLifecycleEvent`، تسلسل هرمي مختوم) |
+| تشغيل يدوي | متغيرات الإدخال المعلنة لخط الأنابيب، تحت مفاتيحها. يضبط إدخال **المستودع** القيم `repo_id` و`repo_local_path` و`repo_full_name`، وكذلك `repo_owner` و`repo_name` عندما يكون للمستودع مستودع بعيد على منصة الاستضافة |
+| جدولة | `trigger_id`، `planned_at` (موعد استحقاق التشغيل بصيغة ISO 8601) |
+| ويب هوك | `trigger_id`، `raw_body`؛ و`payload` (الجسم بعد فك ترميزه، عندما يكون كائن JSON) و`eventAction` (عندما يسمّيه المرسل) |
 
-كل حدث في الفهرس أدناه يعيش في ذلك الدليل الواحد، ولا تُعلَن أحداث نطاق في غيره.
+## المتغيرات التي يملكها كل تشغيل
 
-## أحداث مساحة العمل والوكيل والمستودع
-
-| الحدث | الحمولة | متى يُطلَق |
-| --- | --- | --- |
-| `WorkspaceCreated` | `workspaceId` | تُنشأ مساحة العمل |
-| `AgentRunCompleted` | `agentId`، `runId?`، `workspaceId?`، `conversationId?` | ينتهي تدفّق عملية الوكيل، قبل كتابة الحالة النهائية. يُبقى عليه لجسر محادثة طلب السحب والتحليلات فقط |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | تُكتب الحالة النهائية للتشغيل؛ ويُنشر مرة واحدة لكل تشغيل. `endReason` هو `completed` أو `error` أو `stoppedByUser` أو `budget` أو `silence` أو `usageLimit` أو `serverStopped`. لا ينشر تشغيل الوكيل الفرعي أيًّا منها |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | ينتهي الهدف، أو يبدأ انتظار مراجعة شخص له |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | تنتهي جدولة أو مراقبة (أُطلقت مرتها الواحدة، أو انتهت صلاحيتها، أو استنفدت تشغيلاتها أو تكلفتها، أو أُلغيت، أو انتهى هدفها، أو غادر الشخص المعني) |
-| `AgentAwaitingInput` | `workspaceId`، `kind`، `summary`، `spaceId?`، `conversationId?`، `agentId?`، `agentName?` | يبدأ وكيل انتظار إنسان: موافقة، أو سؤال `ask_user`، أو تشغيل متوقّف بسبب بيانات اعتماد (قيمة `kind` هي `approval` أو `question` أو `credential`) |
-| `RepoAdded` | `repoId`، `path`، `workspaceId` | يُسجَّل مستودع، ويُطلَق فهرسة الشفرة في الخلفية |
-| `SkillUpdated` | `workspaceId`، `slug`، `origin`، `computedHash`، `scanVerdict?` | تُثبَّت مهارة أو تُحدَّث، حاملة حكم فحص سلسلة التوريد |
-
-## أحداث طلبات السحب والمراجعة
-
-الكتلة الأولى هي دورة حياة طلب السحب نفسه. والثانية هي **مراقبة طلب السحب المؤلَّف**: إشارات عن طلب سحب *فتحته أنت*، وكل منها يحمل `forUserId` حتى يستطيع الاستطلاع توجيهها إلى الشخص المعني بدل بثّها.
-
-| الحدث | الحمولة | متى يُطلَق |
-| --- | --- | --- |
-| `PullRequestPublished` | `prId`، `workspaceId`، `repoOwner`، `repoName` | يفتح الوكيل طلب سحب |
-| `PullRequestStatusChanged` | `status`، `workspaceId`، `prId?`، `repoFullName?`، `prNumber?` | يُدمَج طلب السحب أو يُغلَق أو يُفتَح أو يُعاد فتحه أو يُوافَق عليه |
-| `PrMerged` | `prId`، `workspaceId`، `agentId` | يُدمَج طلب السحب. إشارة ضيقة خاصة بالدمج، تُحفَظ للتحليلات والإشعارات |
-| `PrReviewRequested` | `workspaceId`، `repoOwner`، `repoName`، `prNumber`، `prTitle` | يطلب GitHub مراجعة مستخدم الخادم (استطلاع الإشعارات، `review_requested`) |
-| `PrMentioned` | `workspaceId`، `repoOwner`، `repoName`، `prNumber`، `prTitle` | يُشار إلى مستخدم الخادم في طلب سحب (استطلاع الإشعارات، `mention`) |
-| `ExternalPrMerged` | `workspaceId`، `repoOwner`، `repoName`، `prNumber`، `prTitle`، `mergedByLogin?` | دُمج طلب سحب متتبَّع خارجيًا (ليس من وكيل)، اكتشفه استطلاع إشعارات GitHub، ويُقابَل بفئة الإشعار `prMerged` |
-| `ExternalPrDetected` | `repoOwner`، `repoName`، `prNumber`، `prTitle`، `author`، `workspaceId?` | وُجد طلب سحب ليس من وكيل عبر الاستطلاع. لخط الأنابيب فقط (يدفع `external_pr_welcome`)، ولا يرفع إشعارًا |
-| `PrHeadChanged` | `repoOwner`، `repoName`، `prNumber`، `prTitle`، `previousHeadSha`، `headSha`، `workspaceId` | تحرّك SHA رأس طلب السحب. دفع المؤلف |
-| `ReviewBecameStale` | `workspaceId`، `spaceId`، `repoOwner`، `repoName`، `prNumber`، `prTitle`، `reviewedHeadSha`، `headSha` | لم تعد مراجعة ذكاء اصطناعي منتهية تصف طلب السحب الذي راجعته. لا يُطلَق إلا حين توجد مراجعة للإيداع المستبدَل، فيبقى إشارة لا تنبيهًا عند كل دفع |
-
-### مراقبة طلب السحب المؤلَّف
-
-تحمل الستة كلها `workspaceId` و`repoOwner` و`repoName` و`prNumber` و`prTitle` و`forUserId` اختياريًا.
-
-| الحدث | حمولة إضافية | متى يُطلَق |
-| --- | --- | --- |
-| `PrMergeReadinessChanged` | `ready`، `reason` | صار طلب سحب ألّفته قابلًا للدمج، أو كفّ عن ذلك |
-| `PrReviewDecisionChanged` | `decision`، `reviewersRemaining`، `approverLogin?` | وافق مراجع، أو طلب تغييرات، أو أُسقطت موافقة |
-| `PrChecksStatusChanged` | `failing`، `failingCheckName?`، `failingCheckUrl?` | احمرّ CI، أو تعافى |
-| `PrCommentMentioned` | `commentId`، `authorLogin`، `bodyPreview`، `isReviewComment`، `threadId?`، `path?`، `line?` | أشار إليك أحد في تعليق على طلب السحب أو في تعليق مراجعة |
-| `PrThreadReplied` | `commentId`، `authorLogin`، `bodyPreview`، `threadId?`، `path?`، `line?` | رد أحد في خيط مراجعة أنت فيه |
-| `PrThreadResolved` | `threadId`، `commentId?`، `path?`، `line?` | حلّ أحد خيط مراجعة أنت فيه |
-
-### مراقبة طلب السحب
-
-ينشرها مستطلع طلبات السحب المفتوحة لكل طلب سحب يستطلعه، أيًّا كان مؤلفه، من أجل مراقبات الوكلاء `on:pr_*`. وتحمل الأحداث الثلاثة كلها `workspaceId` و`repoOwner` و`repoName` و`prNumber` و`prTitle` و`headRef` و`authorLogin`.
-
-| الحدث | حمولة إضافية | متى يُطلَق |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | انتهت كل فحوصات رأس طلب السحب |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | حصل طلب السحب على مراجعة أو تعليقات جديدة |
-| `PrWatchClosed` | `merged` | دُمج طلب السحب أو أُغلق |
-
-## أحداث المراسلة
-
-| الحدث | الحمولة | متى يُطلَق |
-| --- | --- | --- |
-| `MessageReceived` | `spaceId`، `messageId`، `senderName`، `contentPreview`، `isAgentMessage`، `workspaceId?`، `mentions`، `requestedByUserId?`، `senderUserId?` | تصل رسالة جديدة |
-| `SpaceCreated` | `spaceId`، `workspaceId` | تُنشأ مساحة |
-| `SpaceDeleted` | `spaceId`، `workspaceId` | تُحذف مساحة |
-| `SpaceProvisioningChanged` | `workspaceId`، `spaceId`، `status`، `step?` | تدخل مساحة العمل التابعة للمساحة في التجهيز، أو تبلغ خطوة (استنساخ مستودع، أو إخراج طلب سحب، أو إعداد وكيل)، أو تنقلب إلى جاهز أو فاشل. يروي جسر الدردشة ذلك على بطاقة مهمته |
-
-## أحداث التذاكر
-
-| الحدث | الحمولة | متى يُطلَق |
-| --- | --- | --- |
-| `TicketCreated` | `ticketId`، `workspaceId` | تُنشأ تذكرة |
-| `TicketAssigned` | `ticketId`، `ticketTitle`، `ticketBody?`، `ticketUrl?`، `assignedAgentId?`، `assigneeType`، `assignedTeamId?`، `workspaceId` | تُسنَد التذكرة إلى Principal أو إلى فريق |
-| `TicketCompleted` | `ticketId` | ينتهي العمل (نهائي) |
-| `TicketFailed` | `ticketId`، `errorMessage` | يفشل الوكيل (نهائي) |
-| `TicketCancelled` | `ticketId` | تُلغى التذكرة (نهائي) |
-| `TicketStatusChanged` | `ticketId`، `workspaceId`، `from`، `to` | أي تغيّر في الحالة |
-| `TicketReassigned` | `ticketId`، `workspaceId`، `fromAgentId?`، `toAgentId?` | تُعاد إسناد التذكرة |
-| `TicketDetailsUpdated` | `ticketId`، `workspaceId` | يتغيّر العنوان أو الوصف أو الأولوية |
-
-## أحداث دورة حياة المهمة
-
-مجرى دورة حياة المهمة الموحّد: تشغيل وكيل مُرسَل واحد، مفتاحه معرّف سجل التشغيل. يحمل كل حدث `taskId`، و`seq` رتيبًا لكل مهمة، و`workspaceId?`، و`agentId?`، و`phase`، ولا تسرد الصفوف أدناه إلا الحقول الإضافية.
-
-| الحدث | الحمولة | متى يُطلَق |
-| --- | --- | --- |
-| `TaskDispatched` | — | تُسلَّم المهمة إلى خلفية للتنفيذ |
-| `TaskRunning` | — | بدأت المهمة إنتاج مخرج |
-| `TaskWaitingLocalDirectory` | `lockedPath`، `holderTaskId?` | تُوقَف المهمة. تملك مهمة أخرى قفل المسار على القرص الذي تحتاجه |
-| `TaskProgress` | `note?` | نقطة تفتيش لتقدّم في منتصف التشغيل |
-| `TaskMessage` | `messageType`، `content` | رسالة متدفقة (text/thinking/tool_use/tool_result/error)، وتُبلَّغ تحت طور `progress` |
-| `TaskCompleted` | `summary?` | انتهت المهمة بنجاح |
-| `TaskFailed` | `errorMessage` | انتهت المهمة بخطأ |
-| `TaskCancelled` | — | أُلغيت المهمة قبل الاكتمال |
-
-يحمل تعداد `TaskPhase` أيضًا عضو `queued`، لكن لا شيء ينشر حدث انتظار، فلا يوجد صنف `TaskQueued`. أول إطار يمكن ملاحظته لمهمة هو `TaskDispatched`.
-
-## أحداث خط الأنابيب
-
-| الحدث | الحمولة | متى يُطلَق |
-| --- | --- | --- |
-| `PipelineRunCompleted` | `workspaceId`، `pipelineRunId`، `templateId` | ينتهي التشغيل |
-| `PipelineRunCancelled` | `workspaceId`، `pipelineRunId`، `templateId` | يُلغى التشغيل (من المستخدم أو من النظام). توقّف متعمّد، لا خطأ |
-| `PipelineRunFailed` | `workspaceId`، `pipelineRunId`، `templateId`، `errorMessage` | يفشل التشغيل |
-
-لا تُنشَر إلا الانتقالات النهائية. لا يوجد `PipelineRunStarted` ولا حدث لكل خطوة: يصل تقدّم الخطوة إلى العملاء عبر صفوف التشغيل نفسه ومجرى دورة حياة المهمة للوكيل الذي أرسلته، لا عبر الناقل.
-
-## أحداث الرصد
-
-| الحدث | الحمولة | متى يُطلَق |
-| --- | --- | --- |
-| `ActivityLogged` | `id`، `actorType`، `actorId?`، `action`، `entityType`، `entityId?`، `details?`، `workspaceId?`، `runId?` | يُنشأ بند في سجل النشاط |
-| `BudgetThresholdCrossed` | `scopeType`، `scopeId`، `spentMicros`، `budgetMicros`، `isHardStop` | يتجاوز الإنفاق العتبة |
-
-## أحداث الهوية والعضوية
-
-| الحدث | الحمولة | متى يُطلَق |
-| --- | --- | --- |
-| `WorkspaceMemberAdded` | `workspaceId`، `userId`، `role` | ينضم مستخدم إلى مساحة عمل (استرداد دعوة أو إضافة من مسؤول) |
-| `WorkspaceMemberRemoved` | `workspaceId`، `userId` | يُزال عضو. يجب أن تعيد الجلسات الحيّة لذلك المستخدم، المحصورة في مساحة العمل، التحقق من الوصول فورًا |
-| `WorkspaceMemberRoleChanged` | `workspaceId`، `userId`، `role` | يتغيّر دور عضو |
-
-العضوية هي سطح الهوية كله على الناقل. يحدث إنشاء المستخدم وإلغاء الجهاز، لكنهما لا يُنشران كأحداث نطاق. يُفرَض الإلغاء مباشرة على الجلسات الحيّة بدل توجيهه عبر الناقل.
-
-## أحداث التقويم والاجتماعات
-
-| الحدث | الحمولة | متى يُطلَق |
-| --- | --- | --- |
-| `CalendarAuthExpired` | `workspaceId`، `accountEmail` | يصير رمز تحديث OAuth لحساب متصل غير صالح بشكل دائم (يُنشَر مرة واحدة لكل حادثة انقطاع) |
-| `MeetingStartingSoon` | `workspaceId`، `eventId`، `title`، `startTime`، `meetingUrl?` | يوشك حدث تقويم أن يبدأ ضمن نافذة الاستباق المُعدّة |
-| `MeetingRecordingStopped` | `workspaceId`، `meetingId`، `title`، `userNotes`، `transcript`، `summaryInstructions?` | ينتهي تسجيل اجتماع ويُطلِق خط الأنابيب المضمّن `meeting_summary` |
-
-## أحداث المنصات
-
-| الحدث | الحمولة | متى يُطلَق |
-| --- | --- | --- |
-| `RigClosedEvent` | `workspaceId`، `rigId`، `reason` | زالت منصة، ومعها سبب إغلاقها. لا يتصرف المستهلكون إلا عند `backendFailure`. كل سبب آخر مطلوب أو مصحوب بـ `RigReaped` |
-| `RigControlChanged` | `workspaceId`، `rigId`، `controller?` | تولّى إنسان التحكم الحصري بمنصة أو أعادها (`controller` يساوي null عند التحرير. لا يسجّل الحدث من أفلت التحكم) |
-| `RigReaped` | `workspaceId`، `rigId`، `reason`، `agentId?` | استرد النظام آلة: خمول، أو TTL، أو طرد بسبب ضغط الذاكرة (يُبلَّغ كـ `idleTimeout`)، مع الوكيل الدافع |
-
-**فتح** منصة ليس حدثًا. يكتمل الإقلاع وينقلب صف المنصة إلى جاهز، ولا يُنشَر شيء، فلا يوجد `RigOpened` للاشتراك فيه.
-
-## نطاقات فرعية بلا أحداث أصلًا
-
-عدة أنظمة فرعية تبدو من الخارج مدفوعة بالأحداث، وهي ليست كذلك. تُدرَج هنا لأن غيابها قرار تصميم يجدر معرفته قبل البحث عن خطاف:
-
-| النطاق الفرعي | كيف تتحرك الحالة بدل ذلك |
+| المتغير | الوصف |
 | --- | --- |
-| الذاكرة | `propose_fact` وأشباهها تكتب وتعيد، والاسترجاع يقرأ. لا يُنشَر شيء عند حقيقة أو تعارض |
-| التنسيق | الاقتراح وموافقته وتشغيل خط الأنابيب المولَّد صفوف واستدعاءات RPC |
-| مستندات الخطط | `submit_plan` يكتب إصدارًا، والموافقة تجسّد تنسيقًا. لا يُعلَن أي منهما |
-| المخرجات | `publish_artifact` / `revise_artifact` يكتبان الإصدارات مباشرة |
-| الموافقات | يُعالَج التصعيد داخل خدمة سير عمل الموافقة |
-| مزامنة التذاكر | يشترك منسّق المزوّد في أحداث التذاكر أعلاه، وتُطبَّق ويب هوك الواردة مباشرة |
-| تحديث التقويم | تُدرج المزامنة الأحداث أو تحدّثها، ويعيد العميل قراءتها، ولا يوجد بث للتحديث |
+| `workspace_id` | مساحة العمل التي يعمل فيها خط الأنابيب |
+| `pipeline_run_id` | هذا التشغيل |
+| `step_id` | الخطوة التي تقرأه |
+| `requested_by_user_id` | العضو الذي بدأ التشغيل؛ يغيب عندما بدأه حدث أو جدولة أو ويب هوك |
 
-## المشتركون
+تكتب كل خطوة نتيجتها أيضاً تحت **مفتاح الإخراج** الخاص بها، وتقرؤها الخطوات اللاحقة بالطريقة نفسها. تعرض قائمة **إدراج متغير** في المحرر المتغيرات التي يمكن لخطوة أن تقرأها عند تلك النقطة من المخطط.
 
-يُبنى كل مشترك أدناه داخل `runCcServer` (أو خدمة يبنيها). لا يوجد مشترك على جانب العميل.
+## أحداث أخرى
 
-| المشترك | الأحداث التي يستهلكها |
+تُشعر هذه الأحداث الأشخاص، وتوقظ الوكلاء، أو تحدّث التطبيق، لكنها لا تستطيع بدء خط أنابيب.
+
+| المجال | الأحداث |
 | --- | --- |
-| `WorkspaceSeeder` | `WorkspaceCreated` |
-| بذر حزمة التقييم الابتدائية (مضمّن) | `WorkspaceCreated` |
-| تجهيز مساحة الدردشة (مضمّن) | `SpaceCreated` |
-| `PipelineTriggerDispatcher` | كل `DomainEvent`، ويصفّي كل مشغّل مفعّل حسب نوعه |
-| `SubPipelineResumeListener` | `PipelineRunCompleted`، `PipelineRunFailed` |
-| `PipelineCostRollupListener` | `AgentRunSettled`   |
-| `BudgetEvaluationListener` | `AgentRunSettled`   |
-| `MeetingSummaryReconciler` | `PipelineRunCompleted`، `PipelineRunFailed`، `PipelineRunCancelled` (تشغيلات `meeting_summary` فقط) |
-| `PipelineStepResumeListener` | `AgentRunSettled`   |
-| `AgentRunTaskCompleter` | `AgentRunSettled`   |
-| `GoalSupervisor` | `AgentRunSettled` — يقرر الخطوة التالية للهدف |
-| `CheckerDispatchListener` | `AgentRunSettled` — يضع المدقق في طابور الإيقاظ، ويتخطى مقاطع الأهداف والمراجعات |
-| `TeamRoutingService` | `AgentRunSettled`، `TicketAssigned`   |
-| `WakeQueueService` | `AgentRunSettled` — يسلّم الإيقاظات التي انتظرت انتهاء التشغيل |
-| `WakeRuleService` | `AgentRunSettled` (الحلقات ذاتية الإيقاع)، و`GoalSettled` (ينهي جداولات الهدف)، و`PrWatch*`، و`EnvironmentProcessExited`، و`EnvironmentReady`، ونهايات التذاكر وتشغيلات خطوط الأنابيب (للمراقبات)، و`WorkspaceMemberRemoved` (ينهي جداولات ذلك الشخص) |
-| `PeerAskService` | `AgentRunSettled` — يُسوّي الأسئلة التي طرحها الوكلاء على بعضهم، ويوقظ السائل |
-| `LimitParkService` | `AgentRunSettled` مع `usageLimit` — ينتظر إعادة ضبط المزوّد |
-| `ImprovementReviewService` | `GoalSettled` (هدف مُتحقَّق منه) و`AgentRunSettled` — يضع مراجعة التحسين في الطابور ويقرأ نتيجتها |
-| خطوة الهدف في خط الأنابيب (`goal.pursue`) | `GoalSettled`، و`AgentRunSettled`، و`PipelineRunCompleted`، و`PipelineRunFailed`، و`PipelineRunCancelled` — يستأنف الخطوة، ويحمّل التنسيق تكلفتها، ويتابع تشغيل خط الأنابيب |
-| `OrchestrationRunListener` | `PipelineRunCancelled`، `PipelineRunFailed` |
-| `MultiVendorTicketSyncCoordinator` | `TicketCreated`، `TicketAssigned`، `TicketReassigned`، `TicketStatusChanged`، `TicketDetailsUpdated` |
-| `WorktreeGcListener` | `TicketCompleted`، `TicketCancelled`، `SpaceDeleted`، `PrMerged`، `PullRequestStatusChanged` |
-| `ChatBridgeService` | `MessageReceived`، `SpaceProvisioningChanged` |
-| `ActivityLogPersister` | `ActivityLogged` |
-| `RigEventListener` | `RigControlChanged`، `RigReaped`، `RigClosedEvent`. يحقن إشعارًا بلغة واضحة في مسار توجيه الوكيل الدافع |
-| `StaleReviewWatcher` | `PrHeadChanged`. ينشر `ReviewBecameStale` فقط حين توجد مراجعة منتهية للإيداع المستبدَل |
-| `GitHubPrConversationBridge` | `AgentRunCompleted`. ردود صادرة في محادثة طلب السحب |
-| `NotificationFeedRecorder` | أحداث صنف الإشعارات الاثنان والعشرون أدناه |
-| `RemoteEventForwarder` | تلك الاثنان والعشرون إضافة إلى `TicketReassigned` وكل `TaskLifecycleEvent`. أحداث العضوية الثلاثة تُبطل فقط ذاكرة عضويته المؤقتة لكل مساحة عمل، ولا تُمرَّر كإطارات |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved`. يُسقط اشتراكات مساحات العمل المرتبطة بذلك المستخدم، ويبقى المقبس مفتوحًا |
-
-`TicketAssigned` إشارة تدقيق وإشعار، ومشغّل لخط أنابيب. الإسناد إلى وكيل يسجّل الملكية ولا يبدأ تشغيلًا، فلا يوجد موزّع تذاكر. الإسناد إلى فريق (عند تعيين `assignedTeamId`) هو الاستثناء: يرسل `TeamRoutingService` قائد الفريق.
-
-الإشعارات المنبثقة الحيّة تأتي من إطارات السلك أدناه.
-
-## تعيين الإشعارات
-
-على الخادم يحوّل `NotificationFeedRecorder` و`RemoteEventForwarder` هذه الأحداث إلى إطارات سلك من النمط `notifications/*` (`notification_wire.dart`). على العميل يحوّل `RpcNotificationMapper` ثم `mapNotificationFrame` الإطار إلى `AppNotification`.
-
-هناك **سبع عشرة** فئة إشعار بالضبط. تُقابَل عدة أحداث بأكثر من أسلوب سلك، لأن الإطار يحمل الحافة (الفشل مقابل التعافي) بينما تحمل الفئة السؤال («ماذا يفعل CI؟»).
-
-| الفئة | حدث المصدر | أسلوب السلك |
-| --- | --- | --- |
-| `newMessage` | `MessageReceived` | `notifications/message_received` (يشير إليك) |
-| `agentRunCompleted` | `MessageReceived` | `notifications/message_received` (`is_agent_message`، دون إشارة إليك) |
-| `agentAwaitingInput` | `AgentAwaitingInput` | `notifications/agent_awaiting_input` |
-| `ticketAssigned` | `TicketAssigned` | `notifications/ticket_assigned` |
-| `ticketStatusChanged` | `TicketStatusChanged` | `notifications/ticket_status_changed` |
-| `pullRequestPublished` | `PullRequestPublished` | `notifications/pr_published` |
-| `prMerged` | `PrMerged` | `notifications/pr_merged` |
-| `prMerged` | `ExternalPrMerged` | `notifications/external_pr_merged` |
-| `prMentioned` | `PrMentioned` | `notifications/pr_mentioned` |
-| `prMentioned` | `PrCommentMentioned` | `notifications/pr_comment_mentioned` |
-| `reviewRequested` | `PrReviewRequested` | `notifications/pr_review_requested` |
-| `reviewStale` | `ReviewBecameStale` | `notifications/review_stale` |
-| `prMergeReadiness` | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked` |
-| `prReviewDecision` | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus` | `PrChecksStatusChanged` | `notifications/pr_checks_failed` / `pr_checks_recovered` |
-| `prThreadActivity` | `PrThreadReplied` | `notifications/pr_thread_replied` |
-| `prThreadActivity` | `PrThreadResolved` | `notifications/pr_thread_resolved` |
-| `meetingStartsSoon` | `MeetingStartingSoon` | `notifications/meeting_starting_soon` |
-| `calendarAuthExpired` | `CalendarAuthExpired` | `notifications/calendar_auth_expired` |
-| `rigStatusChanged` | `RigControlChanged` | `notifications/rig_control_changed` |
-| `rigStatusChanged` | `RigReaped` | `notifications/rig_reaped` |
-| `rigStatusChanged` | `RigClosedEvent` | `notifications/rig_closed` |
-
-لا يُعاد إطار تولّي المنصة إلى من أخذ التحكم، ويُمرَّر التحرير بلا تصفية (لا يسجّل الحدث من أفلت التحكم)، ولا ينتج إطار `rig_closed` إلا إغلاق بسبب `backendFailure`. الأسباب الأخرى إما مطلوبة، أو يغطيها إطار الاسترداد أصلًا.
-
-ينشر `AgentAwaitingInputPublisher` الحدث `AgentAwaitingInput`، فهو يراقب سجلَّي الموافقات وحظر بيانات الاعتماد بحثًا عن إدخالات جديدة، ويُبلغه `AgentQuestionService` بكل سؤال `ask_user`. الانتظار الواحد حدث واحد، ولا يُنشَر شيء عند انتهاء الانتظار.
-
-تحمل فئات طلب السحب المؤلَّف الخمس `forUserId`، فتصل إلى المؤلف لا إلى كل من في مساحة العمل.
-
-خمسة أُطر للأعمال طويلة الأمد، يُوجَّه كل منها إلى الشخص المعني (`for_user_id`): `notifications/goal_settled` (من `GoalSettled`)، و`notifications/wake_rule_ended` (من `WakeRuleEnded`)، و`notifications/improvement_proposed`، و`notifications/pipeline_run_held` (تشغيل خط أنابيب محتجز عند سقف تكلفة تنسيقه)، و`notifications/waiting_digest` (مرة في اليوم، بما ينتظر شخصًا). يحمل كل منها `notification_kind`: فـ`notify` يُقابل `agentRunCompleted`، و`question` و`review` يُقابلان `agentAwaitingInput`. وكل إطار يُبلّغ يحمل `notification_kind` الآن، والإطار الذي يحمل `quiet: true` (جدولة انتهت، أو هدف انتهى) يصل إلى مركز الإشعارات دون نافذة منبثقة أو صوت أو دفع عالٍ على الهاتف.
-
-يُمرِّر `RemoteEventForwarder` أيضًا `TicketReassigned` بصورة `notifications/ticket_reassigned`، وكل `TaskLifecycleEvent` بصورة `notifications/task_<phase>`. لا يُقابَل أي منهما بفئة إشعار: يقودان الواجهة الحيّة، لا مركز الإشعارات. لا تُمرَّر أحداث العضوية كإطارات: تُبطل ذاكرة المُمرِّر المؤقتة، وتُسقط مضيفات الجلسة اشتراكات مساحة العمل الخاصة بالعضو المُزال.
+| تشغيلات الوكلاء | `AgentRunSettled` (تُكتب الحالة النهائية للتشغيل مرة واحدة لكل تشغيل، مع سبب الإنهاء: `completed` أو `error` أو `stoppedByUser` أو `budget` أو `silence` أو `usageLimit` أو `serverStopped`)، و`AgentRunCompleted`، و`AgentAwaitingInput`، و`AgentInputResolved`، و`AgentActionBlocked`، وأحداث دورة حياة المهمة (`TaskDispatched`، و`TaskRunning`، و`TaskWaitingLocalDirectory`، و`TaskProgress`، و`TaskMessage`، و`TaskCompleted`، و`TaskFailed`، و`TaskCancelled`) |
+| الأهداف والجداول | `GoalSettled`، و`WakeRuleEnded`، و`ImprovementProposed`، و`WaitingDigest` |
+| طلبات السحب | `PrReviewRequested`، و`PrMentioned`، و`ExternalPrMerged`، و`PrReminderDue`؛ ولطلبات السحب التي كتبتها: `PrMergeReadinessChanged`، و`PrReviewDecisionChanged`، و`PrChecksStatusChanged`، و`PrCommentMentioned`، و`PrThreadReplied`، و`PrThreadResolved`؛ ولمراقبات الوكلاء لطلبات السحب: `PrWatchChecksSettled`، و`PrWatchReviewActivity`، و`PrWatchClosed` |
+| خطوط الأنابيب | `PipelineRunCompleted`، و`PipelineRunFailed`، و`PipelineRunCancelled`، و`PipelineRunHeld` (مُعلَّق عند حد تكلفة التنسيق)، و`PipelineNotificationRequested` (خطوة **إرسال إشعار**) |
+| التذاكر | `TicketReassigned`، و`TicketDetailsUpdated` |
+| المساحات والمستندات | `SpaceCreated`، و`DocumentChanged`، و`RebacTupleChanged` |
+| مساحة العمل والأعضاء | `WorkspaceCreated`، و`WorkspaceRestored`، و`ImportedAuthorityAccepted`، و`WorkspaceMemberAdded`، و`WorkspaceMemberRemoved`، و`WorkspaceMemberRoleChanged`، و`UserProfileChanged`، و`ActivityLogged` |
+| التقويم | `CalendarAuthExpired`، و`MeetingStartingSoon` |
+| Rigs | `RigControlChanged` (شخص تولّى التحكم أو تخلّى عنه)، و`RigReaped` (استعاد النظام آلة خاملة أو منتهية الصلاحية)، و`RigClosedEvent` (غادر الجهاز) |
 
 ## انظر أيضًا
 
-- [أحداث النطاق](/ar-SA/دليل-المستخدم/مفاهيم/أحداث-النطاق/)
 - [إعداد مشغّلات خط الأنابيب](/ar-SA/دليل-المستخدم/أدلة-إرشادية/مشغلات-خط-الأنابيب/)
+- [خطوط الأنابيب والأتمتة](/ar-SA/دليل-المستخدم/مفاهيم/خطوط-الأنابيب/)
+- [خطوات خط الأنابيب](/ar-SA/دليل-المستخدم/مرجع/خطوات-خط-الأنابيب/)
 - [تهيئة الإشعارات](/ar-SA/دليل-المستخدم/أدلة-إرشادية/إشعارات/)

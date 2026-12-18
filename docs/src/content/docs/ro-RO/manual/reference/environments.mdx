@@ -1,0 +1,613 @@
+---
+title: Definiție de mediu
+description: Fiecare câmp al unei definiții de mediu, tipurile de componente, declanșatoarele de sarcini, substituenții și variabilele, comenzile agenților, contractul de stare pentru instrumente, codurile de ieșire și limitele.
+slug: ro-RO/manual/referinta/medii
+sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+---
+
+JSON-ul pe care un administrator îl scrie sub **Setări → Spațiu de lucru → Medii**, în fila **JSON** sau într-un fișier de depozit legat. Pentru a-l scrie și a-l porni, urmați [Configurarea mediilor](/ro-RO/manual/ghiduri-practice/medii/).
+
+Salvarea verifică strict o definiție. Un câmp necunoscut, o valoare de tip greșit sau o opțiune scrisă greșit este refuzat(ă) cu calea sa și cu numele valid cel mai apropiat, de exemplu `repos.app.requird: Unknown field. Did you mean "required"?`. Un `$schema` de nivel superior este permis.
+
+## Câmpuri de nivel superior
+
+| Câmp | Tip | Implicit | Semnificație |
+| --- | --- | --- | --- |
+| `contract` | număr | obligatoriu | Întotdeauna `1` |
+| `name` | șir | obligatoriu | Numele afișat |
+| `repos` | obiect | obligatoriu | [Roluri](#roluri), cel puțin unul |
+| `components` | listă | obligatoriu | [Componente](#componente), în ordinea pornirii |
+| `naming` | obiect | | [Denumire](#denumire) |
+| `routing` | obiect | `{"mode": "router"}` | [Rutare](#rutare) |
+| `options` | listă | | [Opțiuni de pornire](#opțiuni-de-pornire) |
+| `env` | obiect | | Variabile pentru sarcini, procese, aplicații și terminalele spațiului. Vezi [Variabile](#variabile) pentru numele pe care nu le puteți seta |
+| `seedFiles` | listă | | Căi relative copiate din copia de lucru înregistrată în fiecare arbore de lucru nou, de obicei fișiere ignorate de git, precum `.env`. Niciodată copiate pentru un fork |
+| `checks` | listă | | [Verificările gazdei](#verificările-gazdei) |
+| `placement` | `host` sau `rig` | `host` | Unde rulează stiva. Vezi [Plasarea pe rig](#plasare-în-rig) |
+| `policy` | obiect | | [Politica](#politică) |
+
+## Roluri
+
+`repos` mapează un nume de rol (litere mici, cifre și `_`, începând cu o literă) la un depozit al spațiului de lucru.
+
+| Câmp | Tip | Implicit | Semnificație |
+| --- | --- | --- | --- |
+| `repoId` | șir | obligatoriu | Depozitul spațiului de lucru. Un fișier de depozit legat îl omite; spațiul de lucru leagă fiecare rol sub **Suprascrieri ale spațiului de lucru** |
+| `anchor` | booleană | `false` | Un spațiu care deține acest rol poate porni mediul. O definiție cu ceva de pornit are nevoie de cel puțin o ancoră. Dacă două definiții se potrivesc unui spațiu, persoana care pornește una alege |
+| `required` | booleană | `false` | Stiva nu poate rula fără acest depozit |
+| `whenMissing` | `addToSpace`, `useSource` sau `skip` | `addToSpace` pentru un rol obligatoriu, altfel `skip` | Ce se întâmplă când spațiul nu are rolul. `addToSpace` adaugă depozitul pe ramura implicită. `useSource` transmite copia ta de lucru înregistrată (tratați-o ca fiind doar de citire; refuzată cu plasare pe rig sau `forkPrs: "rig"`). `skip` lasă rolul nesetat |
+
+O comandă rulează în primul rol declarat în `repos`, dacă `cwd` nu indică alt rol. Când acel prim rol ar putea lipsi dintr-un spațiu (nu este `required` și nici singura ancoră), fiecare componentă trebuie să-și numească rolul. O componentă al cărei rol este opțional și lipsește din spațiu este omisă: nu pornește și nu are `{port.*}` sau `{url.*}`, astfel încât o altă componentă care le citește eșuează la pornire.
+
+## Denumire
+
+| Câmp | Tip | Implicit | Semnificație |
+| --- | --- | --- | --- |
+| `template` | șir | `{branch}` | Numele mediului. Într-un spațiu PR, numele este `pr-<n>` |
+| `project` | șir | numele definiției | Etichetă de proiect în URL-urile de rutare. Litere mici, cifre și cratime |
+| `maxLength` | număr | `31` | Cel mai lung nume, de la 1 la 63. Numele mai lungi sunt scurtate cu un hash |
+| `pool` | obiect | | Un set fix de nume, pentru URL-uri pe care le înregistrați din timp, precum redirecționările OAuth: `{"names": "cc{n}", "size": 8}`. `names` trebuie să conțină `{n}`, `size` este cel puțin 1 |
+
+## Rutare
+
+| Câmp | Tip | Implicit | Semnificație |
+| --- | --- | --- | --- |
+| `mode` | `router` sau `tool` | `router` | `router`: routerul Control Center servește URL-urile `*.localhost`. `tool`: proxy-ul propriu al instrumentului servește numele sale de gazdă, citite din starea sa |
+| `domain` | șir | | Obligatoriu cu `tool`. Trebuie să se termine în `.test`, `.localhost` sau `.internal`. Un URL raportat în afara lui este eliminat |
+| `upstream` | șir | | Doar `tool`. Adresa loopback `host:port` a proxy-ului instrumentului |
+| `tls` | booleană | `false` | Doar `tool`. Dacă `upstream` vorbește TLS |
+| `caFile` | șir | | Doar `tool`. CA care verifică `upstream`, sub directorul de bază |
+
+Control Center nu derivă niciodată numele de gazdă ale unui instrument și nu editează `/etc/hosts`.
+
+## Opțiuni de pornire
+
+Fiecare opțiune devine un câmp pe **Pornește**.
+
+| Câmp | Tip | Implicit | Semnificație |
+| --- | --- | --- | --- |
+| `key` | șir | obligatoriu | Litere mici, cifre și `_`, până la 32 de caractere |
+| `type` | `bool`, `enum`, `multi` sau `string` | `string` | `enum` alege una dintre `values`, `multi` mai multe |
+| `label` | șir | cheia | Ce afișează formularul |
+| `values` | listă | | Obligatoriu pentru `enum` și `multi`, refuzat în rest |
+| `default` | oricare | | Valoarea implicită |
+| `agentDefault` | oricare | | Valoarea implicită pentru o pornire de către un agent |
+| `visibleWhen` | condiție | | Afișează opțiunea doar cât timp o condiție asupra unei opțiuni declarate mai sus este adevărată, precum `opt.mode == desktop`. O opțiune ascunsă ia valoarea implicită, indiferent ce a fost trimis sau stocat |
+
+O valoare `multi` se citește ca o listă separată prin virgule.
+
+## Verificările gazdei
+
+Rânduri care arată dacă gazda este pregătită, afișate cu definiția și înainte de **Pornește**. Fiecare are exact unul dintre `command` și `file`. O comandă rulează pe gazdă în copia de lucru a primului rol, pentru cel mult 30 de secunde, și poate citi `{home}`, `{repo.<role>}` și `{source.<role>}` (ambele copii de lucru). O verificare care rulează o comandă face definiția să [ruleze pe gazdă](#cine-poate-salva-o-definiție).
+
+| Câmp                       | Tip             | Semnificație                                                              |
+| --- | --- | --- |
+| `id` | șir | Obligatoriu, unic |
+| `label` | șir | Ce se afișează, implicit id-ul |
+| `command` | comandă | Trece la ieșirea 0 sau când `expectOutput` se potrivește |
+| `expectOutput` | șir | O expresie regulată peste stdout. Doar cu `command` |
+| `file` | șir | Trece când acest fișier există |
+| `hint` | șir | Ce trebuie făcut când eșuează |
+| `fix` | șir | O comandă oferită pentru copiere |
+
+## Politică
+
+| Câmp | Tip | Implicit | Semnificație |
+| --- | --- | --- | --- |
+| `autoCreate` | `off`, `prSpaces` sau `allSpaces` | `off` | Când pornesc mediile de la sine |
+| `followPrHead` | booleană | `true` | Sincronizează și reîmprospătează un mediu PR când capul PR-ului se mută |
+| `idleStopMinutes` | număr | `240` | Oprește după atâta timp inactiv. `0` dezactivează oprirea inactivă |
+| `maxRunning` | număr | `6` | Mediile care rulează ale acestei definiții. La limită, **Pornește** propune oprirea celui folosit cel mai rar recent. `0` înseamnă fără limită |
+| `forkPrs` | `rig`, `approval` sau `deny` | vezi [Pull request-urile din fork-uri](#pull-request-uri-din-fork-uri) | Cum rulează spațiul unui PR din fork |
+| `rigTtlHours` | număr | `24` | Durata de viață a VM-ului la plasare pe rig, de la 1 la 720 |
+
+## Componente
+
+O listă ordonată. Fiecare componentă așteaptă ca cea precedentă să fie gata, cu excepția cazului în care `after` numește alte componente, iar oprirea rulează în ordine inversă.
+
+| Tip | Cine o rulează | La ce folosește |
+| --- | --- | --- |
+| `compose` | Driverul compose al Control Center | Orice fișier compose. Unul pe mediu |
+| `cli` | Instrumentul tău. Control Center apelează verbe mapate și citește JSON | Un instrument care își gestionează ciclul de viață, domeniile și datele |
+| `process` | Control Center, într-o sesiune de terminal supravegheată | Servere de dezvoltare și workeri |
+| `task` | Control Center, o dată per declanșator | Instalări, migrări, teste |
+| `app` | Control Center, când cineva apasă **Lansează** | O aplicație desktop |
+
+### Câmpuri pe care le au toate tipurile
+
+| Câmp                       | Tip             | Semnificație                                                              |
+| --- | --- | --- |
+| `kind` | șir | Obligatoriu |
+| `id` | șir | Obligatoriu, unic. Litere mici, cifre, `_` și `-`, începând cu o literă, până la 48 de caractere |
+| `label` | șir | Ce se afișează |
+| `enabledWhen` | condiție | Omite componenta decât dacă condiția este adevărată |
+| `after` | listă | Componente de așteptat în locul celei precedente: componente anterioare care pornesc odată cu stiva. Nu la `app` |
+| `cwd` | obiect | `{"role": "e2e", "path": "packages/ui"}`. Ambele opționale. `path` rămâne în interiorul arborelui de lucru |
+| `env` | obiect | Variabile pentru această componentă. Ele suprascriu `env` al definiției |
+
+`process`, `task` și `app` mai primesc `port` (un nume de port, precum `"web"`) sau `ports` (o listă). Control Center alege numerele. `compose` și `cli` refuză pe ambele: porturile compose vin din fișierul compose, iar un instrument raportează propriile porturi.
+
+### `compose`
+
+| Câmp | Tip | Implicit | Semnificație |
+| --- | --- | --- | --- |
+| `file` | șir | descoperit | Fișierul compose, relativ la depozit |
+| `services` | listă | fiecare serviciu | Serviciile de rulat |
+| `build` | booleană | `true` | Construiește imaginile la pornire și la reîmprospătare |
+| `healthchecks` | obiect | | Numele serviciului către argv, precum `{"postgres": ["pg_isready", "-U", "postgres"]}`. Permite unui serviciu fără verificare proprie de sănătate să blocheze următoarea componentă. Fără ea, un container care rulează contează ca gata |
+| `http` | listă | sondate | Serviciile ale căror porturi sunt HTTP |
+| `timeout` | număr | `300` | Secunde de așteptat până la starea gata |
+
+Fiecare pornire și reîmprospătare rulează `up` cu `--remove-orphans`, astfel încât un serviciu scos din fișier se oprește și își eliberează portul. Porturile compose se leagă doar la `127.0.0.1`.
+
+### `cli`
+
+| Câmp | Tip | Implicit | Semnificație |
+| --- | --- | --- | --- |
+| `verbs` | obiect | obligatoriu | Verb către comandă. `create`, `status` și `destroy` sunt obligatorii. Mai sunt `start`, `stop`, `reset`, `list`, `logs`, `exec` |
+| `statusMap` | obiect | | Cum se citește JSON-ul `status` al instrumentului. Fără el, `status` trebuie să afișeze [contractul nativ](#contractul-de-stare) |
+| `keepsDataOnStop` | booleană | `true` | `false` dezactivează oprirea inactivă și adaugă un avertisment de pierdere a datelor la **Oprește** |
+| `readyTimeout` | număr | `600` | Secunde în care se interoghează `status` până la starea gata |
+| `timeouts` | obiect | | Secunde pe verb, precum `{"create": 900}` |
+| `interactive` | listă | | Verbe, din `create`, `start` și `reset`, care pot cere date pe un terminal. Vezi [Coduri de ieșire](#coduri-de-ieșire) |
+| `agentPassthrough` | obiect | | Comenzi ale instrumentului pe care le pot rula agenții. Vezi [Transmitere către agenți](#trecere-directă-pentru-agenți) |
+
+Comportamentul verbelor:
+
+- Control Center alege `create` sau `start` din starea pe care o citește: `missing` duce la `create`, iar `stopped` și `failed` duc la `start`.
+- Un `destroy` care eșuează tot elimină mediul când `status` raportează apoi `missing`.
+- Cu `list`, un mediu pe care instrumentul l-a pierdut este marcat ca dispărut când numele lui lipsește din `list`, iar `status` raportează apoi `missing`. Ieșirea care nu poate fi citită ca listă nu schimbă nimic.
+- `logs` primește `{service}`, `{tail}` și `{follow}`. `exec` primește `{service}` și `{command}`. `{service}` trebuie să fie un singur cuvânt care nu începe cu `-`, și unul dintre serviciile pe care instrumentul le-a raportat ultima dată, dacă a raportat vreunul.
+
+`statusMap` citește JSON-ul instrumentului cu pointeri JSON, unde `*` se potrivește cu fiecare element:
+
+| Câmp | Semnificație |
+| --- | --- |
+| `state` | Obligatoriu. Reguli ordonate, prima potrivire câștigă: `{"when": <condition>, "state": "ready", "message": "…"}`. O regulă fără `when` se potrivește mereu |
+| `detail` | Text cu înlocuiri `{/pointer}` |
+| `warnings` | `{"when": <condition>, "message": "…"}` |
+| `endpoints` | `{"role", "label", "url" or "hostPort" (pointers), "primary"}` |
+| `services` | Pointer către numele serviciilor |
+| `list` | Pointer către numele din ieșirea `list` |
+| `missingErrorCodes` | Coduri de eroare care înseamnă că mediul nu există |
+
+O condiție este `{"path": "/p", "equals": value}`, sau `{"any": "/p", "where": {…}}` sau `{"none": "/p", "where": {…}}`.
+
+### `process`
+
+| Câmp | Tip | Implicit | Semnificație |
+| --- | --- | --- | --- |
+| `command` sau `script` | comandă | obligatoriu | Ce se rulează |
+| `endpoint` | obiect | | `{"role": "web", "label": "…", "primary": true}`. Are nevoie de un port declarat. Îi dă procesului un URL și face disponibil `{url.<role>}`. Un singur primar pe mediu |
+| `ready` | obiect | | `http` (un URL complet), `tcp` (`host:port`) sau `logMatch` (o expresie regulată), plus `expectBelow` (codul HTTP sub care se consideră activ, de la 200 la 600, implicit 500) și `timeout` (secunde, implicit 120). Fără el, pornit înseamnă gata |
+| `restart` | `on-failure`, `always` sau `never` | `on-failure` | `on-failure` repornește cu backoff și renunță după eșecuri repetate |
+| `restartOn` | listă | | Glob-uri. O sincronizare care schimbă o cale potrivită repornește procesul |
+
+Un proces cu port primește și `PORT` și `HOST=127.0.0.1`. Fiecare proces este un tab de terminal; închiderea tabului nu îl oprește.
+
+### `task`
+
+| Câmp | Tip | Implicit | Semnificație |
+| --- | --- | --- | --- |
+| `command` sau `script` | comandă | obligatoriu | Ce se rulează |
+| `when` | listă | obligatoriu | [Declanșatoare](#declanșatoare-de-sarcini) |
+| `onChange` | listă | | Glob-uri pentru declanșatorul `change` |
+| `timeout` | număr | `300`, sau `120` cu `archive` | Secunde |
+
+### `app`
+
+| Câmp | Tip | Implicit | Semnificație |
+| --- | --- | --- | --- |
+| `command` sau `script` | comandă | obligatoriu | Binarul de lansat. Lansați-l direct: `open -a` lasă arborele de procese și aplicația apare ca eșuată |
+| `prepare` | șir | | O sarcină de rulat înainte de fiecare lansare, precum o compilare |
+| `isolate` | `home` | | Un director de bază privat prin `HOME`, `XDG_*` și `CFFIXED_USER_HOME`, astfel încât copiile din două spații pot rula alături. Se aplică doar procesului lansat. `NSUserDefaults` nu este izolat |
+| `input` | `background` sau `foreground` | `background` | Cum ajunge intrarea agentului: trimisă procesului sau prin activarea ferestrei și preluarea cursorului |
+
+O aplicație pornește doar la **Lansează** (sau `environment_launch_app`). `enabledWhen` se aplică aplicației și sarcinii sale `prepare`. Ea se consideră în rulare cât timp orice proces din grupul său de procese rulează. Dacă totul se încheie în aproximativ 5 secunde de la o lansare, apare ca eșuată, cu ultimele linii din jurnal; după aceea, o ieșire curată apare ca închisă, iar un crash arată ultimele linii din jurnal, și niciuna nu o repornește. O repornire a serverului o închide, iar oprirea inactivă nu o atinge.
+
+Aplicațiile funcționează pe macOS și Linux, nu pe Windows. Pe macOS serverul are nevoie de **Înregistrare ecran** și **Accesibilitate**, iar gazda are nevoie de o sesiune GUI.
+
+## Declanșatoare de sarcini
+
+| Declanșator | Când rulează |
+| --- | --- |
+| `provision` | Când arborele de lucru al rolului este creat, în orice spațiu, cu sau fără mediu |
+| `create` | O dată per mediu și din nou după o resetare |
+| `start` | La fiecare pornire |
+| `change` | După o sincronizare, dacă o cale modificată se potrivește cu `onChange` |
+| `manual` | La cerere: **Rulează**, `cc-env run <id>` sau `environment_run_task` |
+| `archive` | Chiar înainte ca arborele de lucru al rolului să fie distrus |
+
+`provision` și `archive` urmează arborele de lucru, nu mediul:
+
+| | `provision` | `archive` |
+| --- | --- | --- |
+| La eșec | Provizionarea eșuează și worktree-ul este distrus | Înregistrat, nu blochează niciodată ștergerea |
+| Timp limită implicit | 5 minute | 2 minute |
+| Vede | `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_REPO_NAME` | La fel |
+
+- Ele nu pot folosi `{name}`, `{port.*}`, `{url.*}`, `{opt.*}` sau `enabledWhen` și nu primesc `env` al definiției.
+- Doar o definiție poate avea sarcini `provision` și `archive` pentru un depozit.
+- O sarcină rulează pentru arborele de lucru al rolului `cwd` său.
+- O **Rulează testul** setează `CC_SCRIPT_TEST=1`. O reîncercare pornește dintr-un arbore de lucru curat.
+- Ele fac definiția să [ruleze pe gazdă](#cine-poate-salva-o-definiție), oricare ar fi plasarea ei.
+
+O sarcină fără nimic de făcut într-o pornire afișează **Inactiv** și nu este listată printre pașii acelei porniri.
+
+## Comenzi
+
+| Formă | Rulează |
+| --- | --- |
+| `["pnpm", "dev", "--port", "{port.web}"]` | argv, fără shell |
+| `{ "if": "<condition>", "args": [...] }` într-o listă argv | Acele argumente doar când condiția este adevărată |
+| `"pnpm install && pnpm dev"` sau `{ "shell": "…" }` | `bash -lc` |
+| `"script": ["line 1", "line 2"]` (în loc de `command`) | `bash -lc`, o linie după alta |
+
+Substituenții se extind doar în argv. Un substituent în text de shell sau în text de script inline (`sh -c`, `python -c`, `node -e` și similare) este refuzat: citiți în schimb variabila `CC_ENV_*`. Un substituent necunoscut dintr-o componentă care participă oprește pornirea înainte ca vreun lucru să ruleze.
+
+O condiție este `opt.seed`, `!opt.seed`, `repo.web`, `opt.mode == desktop` sau `opt.mode != desktop`. O valoare lipsă este falsă. În verbele `cli`, `interactive` este adevărat cât timp verbul rulează pe un terminal, iar `service` și `follow` sunt valorile pe care le primește `logs`.
+
+## Substituenți
+
+| Substituent | Valoare |
+| --- | --- |
+| `{name}` | Numele mediului |
+| `{id}` | Id-ul mediului |
+| `{branch}` | Ramura |
+| `{stateDir}` | Directorul de stare al mediului |
+| `{home}` | Directorul de bază al utilizatorului serverului |
+| `{repo.<role>}` | Arborele de lucru al rolului, sau copia dumneavoastră de lucru cu `useSource` |
+| `{source.<role>}` | Copia de lucru înregistrată a rolului |
+| `{port.<key>}` | Un port declarat |
+| `{port.<service>.<port>}` | Portul gazdei al unui serviciu compose, precum `{port.postgres.5432}` |
+| `{url.<role>}` | URL-ul unui endpoint de proces |
+| `{opt.<key>}` | O opțiune de pornire |
+
+## Variabile
+
+Fiecare comandă și terminal de spațiu primește:
+
+| Variabilă | Valoare |
+| --- | --- |
+| `CC_ENV_NAME`, `CC_ENV_ID`, `CC_ENV_BRANCH`, `CC_ENV_STATE_DIR`, `CC_ENV_HOME` | Ca substituenții |
+| `CC_ENV_URL` | URL-ul endpoint-ului primar |
+| `CC_ENV_PORT_<KEY>` | Fiecare port, precum `CC_ENV_PORT_WEB` sau `CC_ENV_PORT_POSTGRES_5432` |
+| `CC_ENV_URL_<ROLE>` | Fiecare URL de endpoint |
+| `CC_ENV_OPT_<KEY>` | Fiecare opțiune |
+| `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>` | Arborele de lucru și copia înregistrată ale fiecărui rol |
+| `CC_WORKSPACE_PATH`, `CC_ROOT_PATH` | Arborele de lucru și copia de lucru proprii comenzii |
+| `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_SPACE_REPOS` | Spațiul. `CC_SPACE_REPOS` este JSON |
+| `CC_PR_NUMBER`, `CC_PR_REPO`, `CC_PR_HEAD_SHA`, `CC_PR_IS_FORK` | În spațiile PR |
+| `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE` | Cu o componentă compose, astfel încât `docker compose exec` dintr-o sarcină ajunge la proiectul corect |
+| `CC_ENV_INTERACTIVE=1` | Cât timp un verb rulează pe un terminal |
+| `CC_ENV_TEST=1`, `CC_SCRIPT_TEST=1` | În timpul **Rulează testul** |
+
+Cheile sunt scrise cu majuscule, iar orice caracter în afara literelor și cifrelor devine `_`. În `env` nu puteți seta `PATH`, `HOME`, niciun nume `CC_*` sau o variabilă care schimbă codul încărcat de un proces (`LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` și similare). `NODE_OPTIONS` este permis când setează doar `--max-old-space-size` sau `--max-semi-space-size`.
+
+## Porturi și URL-uri
+
+- Porturile gazdei vin din intervalul 42000–49999, în blocuri de 32 pe spațiu, și rămân aceleași pe toată durata de viață a mediului.
+- Endpoint-urile HTTP primesc un URL pe routerul serverului, care ascultă pe un singur port loopback: `http://<endpoint>--<name>--<project>.localhost:<router port>`, precum `http://web--fix-login--shop.localhost:7355`. În Browser (VM), `https://web--fix-login--shop.localhost/` ajunge la aceeași rută.
+- Întreaga etichetă rămâne în 63 de caractere; numele lungi sunt scurtate cu un hash.
+- Două endpoint-uri nu au niciun domeniu părinte comun, așa că un cookie nu poate acoperi ambele.
+- Agenții din sandbox ajung direct la porturile lor și, prin proxy-ul rulării, la numele de gazdă ale mediului lor.
+
+## Plasare în rig
+
+`"placement": "rig"` rulează componentele `compose` și `task` într-o stație dedicată (rig), bazată pe microVM. O definiție cu componente `process`, `cli` sau `app` este refuzată. Fișierul compose rulează neschimbat, fără socket-ul Docker al gazdei și fără credențiale ale operatorului. Worktree-ul este montat în timp real.
+
+| Limită | Valoare |
+| --- | --- |
+| Arhitectură | Oaspeți arm64 pe Apple Silicon; imaginile doar pentru amd64 nu rulează |
+| Registre | Accesul la rețea este limitat la registrele de care au nevoie imaginile stivei. O imagine din afara registrelor publice cunoscute este refuzată înainte ca mașina virtuală să pornească; un depozit privat aflat pe un registru public eșuează la descărcare |
+| Imagini de bază | Un Dockerfile care numește imaginea de bază printr-o variabilă nu poate fi planificat |
+| Disc | 16 GiB pentru fiecare imagine și volum, nereglabil |
+| Memorie, vCPU | 4096 MB, 4 |
+| Durată de viață | `policy.rigTtlHours`, implicit 24 de ore |
+| Prima pornire | Descarcă toate imaginile; o stație oprită își păstrează discul |
+
+## Pull request-uri din fork-uri
+
+| `policy.forkPrs` | Efect | Implicit pentru |
+| --- | --- | --- |
+| `rig` | Fișierul compose rulează într-o VM, fără întrebare | Definițiile doar cu componente `compose` și `task` |
+| `approval` | Fiecare pornire necesită un administrator al spațiului de lucru. O aprobare acoperă un singur commit de capăt; un cap de fork mutat oprește mediul | Orice altă definiție |
+| `deny` | Refuzat | Niciuna |
+
+- `seedFiles` nu se copiază niciodată pentru un fork. Un fișier compose care îl montează raportează fișierul lipsă după nume.
+- Sarcinile `provision` și `archive` sunt omise, cu excepția cazului în care politica este `rig`, când rulează în VM.
+- La plasarea pe gazdă, fișierul compose al unui fork este refuzat când depășește containerele: `privileged`, spațiile de nume ale gazdei sau `container:`, un montaj al socket-ului Docker, `devices`, `volumes_from`, montaje, contexte de build sau fișierele `env_file` din afara worktree-urilor spațiului, `build.ssh`, secrete și configurații din fișier, volume și rețele externe, capabilități suplimentare, `security_opt` în afara `no-new-privileges`, `include` de la distanță și orice cheie care nu se află pe lista permisă. În celelalte spații, acestea doar avertizează.
+
+## Cine poate salva o definiție
+
+O definiție **rulează pe gazdă** atunci când are plasare pe gazdă, o verificare care rulează o comandă, sau o sarcină `provision` ori `archive`.
+
+| Acțiune | Cine |
+| --- | --- |
+| Salvează sau aprobă o definiție care rulează pe gazdă, inclusiv o versiune nouă a unui fișier legat | [Proprietarul serverului](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului) |
+| Salvează sau aprobă o definiție care rulează în întregime într-o stație | Un administrator al spațiului de lucru |
+| Pornește, oprește, repornește, resetează sau distruge un mediu, sau deschide terminalele sale de procese | Membrii cu acces de scriere la fiecare depozit expus de spațiu |
+| Urmărește un mediu | Membrii cu acces de citire la spațiu |
+
+O definiție care rulează pe gazdă se execută doar după ce proprietarul actual al serverului a salvat-o sau a aprobat-o. Una salvată de un proprietar anterior așteaptă aprobare.
+
+Un fișier legat dintr-un depozit este citit doar din ramura implicită. O versiune mai nouă afișează **Actualizare disponibilă** și nu schimbă nimic până când nu este aprobată.
+
+## Agenți
+
+O rulare dintr-un spațiu cu o definiție eligibilă primește `cc-env` în `PATH`. Spațiul provine din rulare.
+
+| Comandă | Instrument | Face |
+| --- | --- | --- |
+| `cc-env status` | `environment_status` | Stare, endpoint-uri și componente |
+| `cc-env up` | `environment_up` | Pornește |
+| `cc-env down` | `environment_down` | Oprește |
+| `cc-env reset` | `environment_reset` | Resetează datele |
+| `cc-env destroy` | `environment_destroy` | Distruge |
+| `cc-env restart <process>` | `environment_restart` | Repornește un proces sau un serviciu |
+| `cc-env logs <name>` | `environment_logs` | Citește jurnalele |
+| `cc-env exec <service> -- <cmd>` | `environment_exec` | Rulează o comandă într-un serviciu |
+| `cc-env run <task> -- <args>` | `environment_run_task` | Rulează o sarcină |
+| | `environment_launch_app` | Lansează o aplicație |
+| | `environment_stop_app` | Oprește o aplicație |
+
+Fiecare comandă, cu excepția `status` și `logs`, declară **Rulează comenzi pe gazdă** (`hostExecution`), care întreabă mai întâi în mod implicit și este refuzată în modurile doar pentru citire. Pornirea, oprirea, resetarea, distrugerea și repornirea declară, de asemenea, **Conduce un mediu izolat (stație)** (`enclosureControl`). `cc-env` și shim-ul `docker` nu sunt disponibile pe Windows.
+
+### Shim-ul `docker`
+
+Cu o componentă compose, `docker compose` ajunge doar la proiectul compose propriu al acestui mediu de pe gazdă, cu aceste subcomenzi și opțiuni. Orice altceva se încheie cu codul 5 și mesajul „nu este disponibil în rulările agentului Control Center”.
+
+| Subcomandă | Opțiuni |
+| --- | --- |
+| `ps` | `-a`, `--all`, `-q`, `--quiet`, `--services`, `--no-trunc`, `--format`, `--status` |
+| `logs` | `-n`, `--tail`, `-t`, `--timestamps`, `--no-color`, `--no-log-prefix`, `--since`, `--until` |
+| `exec` | `-T`, `--no-tty`, `--no-TTY` (întotdeauna fără TTY) |
+| `port` | `--protocol`, `--index` |
+| `restart` | `-t`, `--timeout`, `--no-deps` |
+| `top` | niciunul |
+
+Niciun indicator nu poate veni înaintea subcomenzii, iar fiecare opțiune se scrie separat.
+
+### Trecere directă pentru agenți
+
+Un bloc `agentPassthrough` de pe o componentă `cli` le permite agenților să ruleze instrumentul direct. Fiecare comandă rulează pe gazdă și poartă **Rulează comenzi pe gazdă**.
+
+```jsonc
+"agentPassthrough": {
+  "binary": "acme",
+  "allow": [
+    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
+    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
+    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
+      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] }
+  ]
+}
+```
+
+| Câmp | Semnificație |
+| --- | --- |
+| `binary` | Un nume simplu de comandă |
+| `allow[].argv` | Argumentele de început care se potrivesc. `a\|b` se potrivește cu oricare dintre ele |
+| `allow[].maps` | Operația a cărei politică se aplică (`status`, `up`, `logs` …) |
+| `allow[].positionalName` | Indexul argumentului forțat la numele mediului acestui spațiu |
+| `allow[].nameFilter` | Filtrează ieșirea JSON la acest mediu |
+| `allow[].pathFlags` | Indicatori ale căror valori trebuie să se rezolve în worktree-urile rulării |
+| `allow[].denyFlags` | Indicatori refuzați |
+
+O comandă care nu se potrivește cu nicio regulă se încheie cu codul 5.
+
+## Contractul de stare
+
+O componentă `cli` fără `statusMap` așteaptă `cc-env/1`. `status` afișează pe stdout un singur obiect JSON:
+
+```json
+{
+  "state": "ready",
+  "detail": "migrations applied, HTTP 200",
+  "endpoints": [
+    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
+    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
+  ],
+  "services": ["server", "postgres"],
+  "needsRecreate": false,
+  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
+}
+```
+
+- `state` este `ready`, `starting`, `stopped`, `failed`, `missing` sau `degraded`. Raportați `missing` cu codul 0: un `status` eșuat este tratat ca `failed`.
+- Doar `state` este necesar. Câmpurile necunoscute sunt ignorate. Ieșirea care nu poate fi analizată apare ca degradată, cu textul brut drept detaliu.
+- Un URL trebuie să fie loopback, `*.localhost` sau sub `routing.domain`, altfel este eliminat.
+- `needsRecreate: true` afișează **Recreează**, care elimină datele. Control Center nu acționează niciodată singur pe baza acestui câmp.
+- `list` afișează un tablou JSON cu nume sau cu obiecte care au un `name`.
+
+### Coduri de ieșire
+
+Acestea se aplică fiecărui verb și fiecărei sarcini.
+
+| Cod | Semnificație |
+| --- | --- |
+| 0 | OK |
+| 3 | Un răspuns este necesar la un terminal, cum ar fi o parolă `sudo`. Un verb din `interactive` rulează din nou într-un tab de terminal **Configurare mediu** pentru persoana care a apăsat **Pornește**, cu `CC_ENV_INTERACTIVE=1`, iar pornirea continuă când acesta se încheie cu codul 0 (terminalul renunță după 20 de minute). În caz contrar, **Rulează în terminal** deschide un terminal al spațiului cu `command` al instrumentului tastat, dar nerulat. Control Center nu rulează niciodată `sudo` și nu răspunde niciodată unei solicitări |
+| 4 | Este necesară autentificarea. Câmpul `command` al uneltei spune cum |
+| 5 | Ceva de care depinde nu este disponibil, cum ar fi un runtime de containere care nu rulează |
+| Altul | Eșec |
+
+Codurile 3, 4 și 5 nu sunt eșecuri: mediul apare ca **Necesită acțiune**, iar următoarea pornire reia de unde s-a oprit cea anterioară. O pornire de către un agent sau una automată nu deschide niciodată un terminal.
+
+### Linii de progres
+
+Progresul merge pe stderr ca JSON delimitat prin linii noi:
+
+```json
+{"type":"step","id":"images","label":"Pull images","state":"running"}
+{"type":"log","stream":"stdout","line":"postgres Pulled"}
+{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
+{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
+{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
+```
+
+| Tip | Efect |
+| --- | --- |
+| `step` | Afișat sub rândul componentei. `state` este `pending`, `running` (implicit), `done` sau `failed`. Un pas cu același `id` (un șir sau un număr, sau aceeași `label` fără id) îl înlocuiește pe cel anterior; fără id-uri, fiecare pas nou încheie pasul dinaintea lui. Când comanda se încheie, un pas aflat în curs se încheie în același mod în care s-a încheiat comanda |
+| `log` | O linie de ieșire simplă |
+| `note` | Ajunge în ieșirea rulării. `"level": "warn"` rămâne și pe mediu ca avertisment |
+| `error` | Ca ultimă linie, o eroare structurată cu `command` oferită pentru copiere și ultimele 12 linii de ieșire. Fără ea, se afișează ultimele 20 de linii de stderr |
+
+Orice lucru care nu este JSON este ieșire de jurnal simplă.
+
+## Exemple
+
+### Aplicație compose
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Shop",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "naming": { "project": "shop" },
+  "seedFiles": [".env"],
+  "components": [
+    { "kind": "compose", "id": "stack",
+      "services": ["postgres", "web"],
+      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
+    { "kind": "task", "id": "migrate", "when": ["create", "change"],
+      "onChange": ["db/migrations/**"],
+      "command": "docker compose exec -T web bin/migrate" },
+    { "kind": "task", "id": "test", "when": ["manual"],
+      "command": "docker compose exec -T web bin/test" }
+  ]
+}
+```
+
+### CLI personalizat
+
+Un instrument inventat `acme`, care își deține propriile containere, domenii și TLS. Control Center furnizează `{name}` și află totul altceva din `status`.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Acme",
+  "repos": {
+    "server": { "repoId": "<server>", "anchor": true, "required": true },
+    "web": { "repoId": "<web>", "anchor": true }
+  },
+  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
+               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
+  "components": [
+    { "kind": "cli", "id": "acme",
+      "verbs": {
+        "create":  ["acme", "env", "create", "{name}",
+                    { "if": "!interactive", "args": ["--json"] },
+                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
+        "start":   ["acme", "env", "start", "{name}"],
+        "stop":    ["acme", "env", "stop", "{name}"],
+        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
+        "reset":   ["acme", "env", "reset-db", "{name}"],
+        "status":  ["acme", "env", "status", "{name}", "--json"],
+        "list":    ["acme", "env", "ls", "--json"],
+        "logs":    ["acme", "env", "logs", "{name}",
+                    { "if": "service", "args": ["{service}"] },
+                    "--tail", "{tail}",
+                    { "if": "follow", "args": ["--follow"] }],
+        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
+      },
+      "interactive": ["create"],
+      "keepsDataOnStop": false,
+      "statusMap": {
+        "state": [
+          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
+          { "when": { "none": "/status/containers", "where": { "state": "running" } },
+            "state": "stopped" },
+          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
+          { "state": "starting" }
+        ],
+        "detail": "phase: {/status/phase}",
+        "warnings": [
+          { "when": { "path": "/status/dnsWorking", "equals": false },
+            "message": "Not resolvable on this host" }
+        ],
+        "endpoints": [
+          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
+          { "role": "db", "hostPort": "/ports/db" }
+        ],
+        "services": "/status/containers/*/service",
+        "list": "/*/slug",
+        "missingErrorCodes": ["env.not-found"]
+      } }
+  ]
+}
+```
+
+### Monorepo pnpm
+
+Procese și sarcini, fără containere. Aplicația web găsește API-ul prin `{url.api}`.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Monorepo",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "naming": { "project": "mono" },
+  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
+  "components": [
+    { "kind": "task", "id": "install", "when": ["provision", "change"],
+      "onChange": ["pnpm-lock.yaml"],
+      "command": ["pnpm", "install", "--frozen-lockfile"] },
+    { "kind": "process", "id": "api", "label": "API", "port": "api",
+      "cwd": { "path": "apps/api" },
+      "command": ["pnpm", "dev"],
+      "endpoint": { "role": "api" },
+      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
+      "restartOn": ["pnpm-lock.yaml"] },
+    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
+      "cwd": { "path": "apps/api" },
+      "command": ["pnpm", "db:seed"] },
+    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
+      "cwd": { "path": "apps/web" },
+      "env": { "API_URL": "{url.api}" },
+      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
+      "endpoint": { "role": "web", "primary": true },
+      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
+    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
+  ]
+}
+```
+
+### Aplicația desktop
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Studio",
+  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
+  "components": [
+    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
+    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
+      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
+      "isolate": "home" }
+  ]
+}
+```
+
+### Doar sarcini de worktree
+
+Un depozit fără stivă nu are nevoie de un rol de ancorare.
+
+```jsonc
+{
+  "contract": 1,
+  "name": "Web",
+  "repos": { "app": { "repoId": "<id>" } },
+  "components": [
+    { "kind": "task", "id": "setup", "when": ["provision"],
+      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
+  ]
+}
+```
+
+## Vezi și
+
+- [Configurarea mediilor](/ro-RO/manual/ghiduri-practice/medii/)
+- [Referința stațiilor](/ro-RO/manual/referinta/statii/)
+- [Autorizare](/ro-RO/manual/concepte/autorizare/)
+- [Configurează guardrail-urile](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/)

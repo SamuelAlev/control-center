@@ -2,7 +2,7 @@
 title: Masukkan tim Anda dengan SSO
 description: Hubungkan Okta (SAML) ke server Control Center Anda dan lakukan login dari awal hingga akhir.
 slug: id-ID/panduan-pengguna/tutorial/sso
-sourceHash: c2f12a9e11571d40cdfad8797038e018a994f922
+sourceHash: 3f70434479bf7da79cca953cfe45922d41f9b717
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
@@ -16,20 +16,11 @@ Pada akhir tutorial ini, Anda akan memiliki:
 - satu pengguna yang disediakan secara otomatis pada login pertamanya dan
 - kebijakan keanggotaan ruang kerja yang Anda pilih dengan sengaja.
 
-Anda memerlukan server yang Anda kelola (sang **pemilik server** — operator
-instalasi) dan aplikasi IdP yang dapat Anda konfigurasi. Sediakan waktu 20
-menit.
+Anda perlu menjadi **pemilik server** dan memiliki aplikasi Okta yang dapat Anda konfigurasi. Sediakan waktu 20 menit.
 
 ## 1. Buka pengaturan single sign-on
 
-Masuk ke Control Center, lalu buka
-**Pengaturan → Server → Single sign-on**. Layar ini beralih antara
-**SAML** dan **OpenID Connect**, plus kartu **Penyediaan pengguna (SCIM)**.
-Tetap di SAML.
-
-Semua yang ada di layar ini bersifat server-wide: satu IdP mengautentikasi
-setiap manusia di semua ruang kerja, jadi hanya pemilik server yang dapat
-mengeditnya.
+Masuk ke Control Center, lalu buka **Pengaturan → Server → Single sign-on**. Tetap di **SAML**.
 
 ## 2. Tempel metadata IdP
 
@@ -37,16 +28,7 @@ Di Okta, buka tab **Sign On** aplikasi Anda dan salin XML metadata (atau
 unduh lalu tempelkan isi filenya). Kembali di Control Center, tempelkan ke
 **XML metadata IdP** lalu tekan **Uji koneksi**.
 
-Toast melaporkan endpoint sign-on milik IdP — bukti bahwa metadata berhasil
-diurai, sertifikat berhasil dibaca, dan server dapat membangun permintaan
-login terhadapnya (uji ini menguji semuanya kecuali perjalanan bolak-balik
-browser). Jika gagal, XML tersebut bukan `EntityDescriptor` yang lengkap
-(tab SAML di Okta menyebutnya "Metadata URL"; buka URL tersebut dan salin
-yang disajikannya). Tombol yang sama di **OpenID Connect** memeriksa
-dokumen discovery issuer Anda sebagai gantinya. Untuk sekaligus menangkap
-sertifikat yang mendekati kedaluwarsa dan melihat apakah IdP mengenali
-Control Center, gunakan
-[pemeriksa di langkah 6](#6-periksa-dari-halaman-ini).
+Notifikasi melaporkan endpoint sign-on IdP. Jika gagal, XML bukan `EntityDescriptor` yang lengkap: buka "Metadata URL" di Okta dan salin apa yang disajikannya.
 
 ## 3. Daftarkan Control Center di IdP
 
@@ -56,74 +38,23 @@ sisi Okta (atau bacakan dua nilai yang mereka tanyakan):
 - **ACS URL**: `https://<your-server>/saml/acs`
 - **Entity ID**: `https://<your-server>/saml`
 
-URL diturunkan dari origin yang dijangkau browser pengguna Anda. Jika server
-berjalan di balik tunnel atau reverse proxy, pastikan origin-nya stabil
-(Pengaturan → Server → Koneksi & status → Bagikan server ini menampilkan URL publik) — atau sematkan entity ID
-secara eksplisit di kolom **ID entitas SP**.
-
-:::note[Di balik NAT?]
-Login SAML **tidak** memerlukan IP publik atau domain: IdP tidak pernah
-terhubung ke server Anda — browser pengguna yang membawa perjalanan bolak-balik,
-sehingga localhost, LAN, VPN, Tailscale, atau tunnel semuanya berfungsi. Dua
-hal yang perlu diperhatikan dengan benar:
-
-- origin yang dipakai browser harus **cocok** dengan ACS URL / entity ID
-  yang terdaftar di IdP (sematkan entity ID jika pengguna menjangkau server
-  melalui lebih dari satu origin),
-- **provisioning SCIM adalah pengecualiannya** — IdP memanggil server Anda
-  secara langsung, jadi diperlukan tunnel atau URL publik
-  ([provision pengguna dengan SCIM](/id-ID/panduan-pengguna/panduan-praktis/sso-scim)).
-  :::
+URL berasal dari alamat yang dijangkau peramban pengguna Anda. Jika orang menjangkau server dengan lebih dari satu alamat, isi **ID entitas SP** agar nilainya tetap.
 
 ## 4. Pilih apa yang diberikan oleh login
 
-Dua kebijakan menentukan apa yang dilakukan login pertama:
+Biarkan **Tambahkan pengguna ke setiap ruang kerja pada login pertama** aktif untuk satu tim. Matikan jika beberapa tim atau pelanggan berbagi server: setiap pendatang baru kemudian memerlukan undangan ruang kerja. Biarkan **Sediakan pengguna yang belum dikenal pada login pertama** aktif.
 
-- **Tambahkan pengguna ke setiap ruang kerja pada login pertama** — biarkan
-  aktif untuk deployment satu tim di mana SSO berarti kepercayaan. Matikan
-  ketika beberapa tim atau pelanggan berbagi server: setiap pendatang baru
-  kemudian memerlukan undangan ruang kerja eksplisit, yang merupakan default
-  yang lebih aman.
-- **Sediakan pengguna yang belum dikenal pada login pertama** — aktif secara
-  default; matikan untuk menolak siapa pun yang akunnya belum ada.
-
-Jika orang sudah memiliki akun di server ini, konfirmasikan alamat email mereka
-sebelum siapa pun masuk dengan SSO: buka **Pengaturan → Server → Orang** dan
-gunakan **Konfirmasi email** pada setiap baris yang bertanda **Email belum
-dikonfirmasi**. Login hanya cocok dengan akun yang ada melalui email bila alamat
-itu sudah dikonfirmasi (atau diatur oleh SSO atau SCIM). Alamat yang diketik
-seseorang di profilnya sendiri atau pada undangan tidak cocok dengan apa pun,
-sehingga tanpa langkah ini mereka mendapat akun kedua, atau ditolak saat
-penyediaan pengguna yang belum dikenal dimatikan. Lihat [Cara login mencocokkan
-akun yang sudah ada](/id-ID/panduan-pengguna/panduan-praktis/sso-oidc/#bagaimana-login-mencocokkan-akun-yang-sudah-ada).
-
-Secara opsional, petakan atribut yang membawa nama grup (milik Okta umumnya
-`groups`) dan terjemahkan grup menjadi peran dengan peta tersebut — misalnya
-`{"platform-leads": "admin"}`. SSO tidak pernah dapat memberikan peran pemilik.
+Jika orang sudah memiliki akun di server ini, buka **Pengaturan → Server → Orang** dan gunakan **Konfirmasi email** pada setiap baris yang bertanda **Email belum dikonfirmasi**, atau login SSO pertama mereka akan membuat akun kedua ([alasannya](/id-ID/panduan-pengguna/panduan-praktis/sso-oidc/#bagaimana-login-mencocokkan-akun-yang-sudah-ada)).
 
 ## 5. Aktifkan dan lakukan login
 
-Aktifkan **Gunakan SAML untuk masuk**, tekan **Simpan koneksi**, lalu buka
-jendela browser privat di `https://<your-server>/saml/login`. Masuk di Okta
-dan Anda kembali ke klien web — sudah login, dengan akun Anda dibuat dan
-keanggotaannya diberikan sesuai kebijakan yang Anda pilih.
+Aktifkan **Gunakan SAML untuk masuk**, tekan **Simpan koneksi**, lalu buka jendela browser privat di `https://<your-server>/saml/login`. Masuk di Okta dan Anda kembali ke klien web, sudah login, dengan akun Anda dibuat dan keanggotaannya diberikan sesuai kebijakan yang Anda pilih.
 
-Titik masuk yang sama muncul di layar koneksi web (**Masuk dengan SAML**)
-begitu Anda mengetikkan alamat server — formulir menyesuaikan dengan apa
-yang ditawarkan server (OpenID Connect menampilkan **Masuk dengan OpenID
-Connect**). Tombol tersebut membuka login di **tab baru**; saat perjalanan
-bolak-balik selesai, tab yang menunggu mengambil sesi itu secara otomatis.
-Layar penyiapan server di desktop melakukan hal yang sama: ketik URL server,
-tombol **Masuk dengan SAML** muncul yang membuka browser Anda dan aplikasi
-login saat perjalanan bolak-balik selesai.
+Layar koneksi web dan layar pengaturan server desktop kini menampilkan **Masuk dengan SAML** saat Anda mengetik alamat server.
 
 ## 6. Periksa dari halaman ini
 
-Sebelum Anda meluncurkan SSO, atau ketika login gagal, periksa komponennya
-di sini. Pemeriksa berjalan sepenuhnya di browser Anda: ia membaca metadata
-yang Anda tempelkan di tab ini dan menerapkan aturan yang sama seperti
-server. Diberikan alamat server Anda, ia juga menanyakan ke server tersebut
-apakah login SAML aktif.
+Pemeriksa berjalan sepenuhnya di browser Anda: ia membaca metadata yang Anda tempelkan di tab ini dan menerapkan aturan yang sama seperti server. Dengan alamat server Anda, ia juga menanyakan ke server itu apakah login SAML aktif.
 
 Ia menangkap apa yang tidak dapat dilihat oleh **Uji koneksi** di aplikasi:
 sertifikat penandatangan yang mendekati kedaluwarsa, IdP yang memaksa
@@ -132,11 +63,8 @@ Control Center sama sekali.
 
 <SsoCheck kind="saml" />
 
-## Panduan terkait
+## Rekap
 
-- Berikan juga kendali siklus hidup kepada IdP Anda:
-  [sediakan dan deprovision pengguna dengan SCIM](/id-ID/panduan-pengguna/panduan-praktis/sso-scim).
-- IdP Anda berbicara OpenID Connect, bukan SAML?
-  [Hubungkan penyedia OpenID Connect](/id-ID/panduan-pengguna/panduan-praktis/sso-oidc).
-- Penasaran apa yang sebenarnya diverifikasi oleh perjalanan bolak-balik browser?
-  [Cara kerja masuk tunggal](/id-ID/panduan-pengguna/konsep/masuk-tunggal).
+Anda menghubungkan Okta melalui SAML, memilih apa yang diberikan oleh login pertama, membuat login yang menghasilkan akun, dan memeriksa koneksi dari halaman ini.
+
+**Berikutnya:** [sediakan dan cabut penyediaan pengguna dengan SCIM](/id-ID/panduan-pengguna/panduan-praktis/sso-scim/).

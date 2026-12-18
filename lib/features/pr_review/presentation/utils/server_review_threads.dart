@@ -140,6 +140,8 @@ List<PrInlineEntry> inlineEntriesFromServerComments(
       author: c.user?.login ?? unknownAuthorLabel,
       authorAvatarUrl: c.user?.avatarUrl,
       body: c.body,
+      bodyHtml: c.bodyHtml,
+      hiddenReason: c.hiddenReason,
       createdAt: c.createdAt,
       serverCommentId: c.id,
       reactions: c.reactions,

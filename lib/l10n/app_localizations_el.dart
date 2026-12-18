@@ -670,47 +670,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get guardrailProbeSource => 'Πηγή:';
 
   @override
-  String get guardrailAdapterMatrix => 'Πού εφαρμόζονται οι κανόνες';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      'Ειλικρινής αναφορά: πού συλλαμβάνεται πραγματικά κάθε ενέργεια, ανά εκτελεστή πράκτορα. Τεκμηριώνει την πραγματικότητα, όχι εγγύηση — ενέργειες που εκτελεί ο εκτελεστής εκτός ζώνης δεν μπορούν να αναχαιτιστούν.';
-
-  @override
-  String get guardrailEffectColumn => 'Ενέργεια';
-
-  @override
   String get guardrailAdapterHarness => 'Ενσωματωμένο harness';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => 'Κατώφλι sandbox';
-
-  @override
-  String get guardrailEnforcementPolicyGate => 'Πύλη πολιτικής';
-
-  @override
-  String get guardrailEnforcementSandbox => 'Μόνο sandbox';
-
-  @override
-  String get guardrailEnforcementNone => 'Μη εφαρμόσιμο';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp =>
-      'Η απόφαση δικαιώματος ελέγχεται πριν εκτελεστεί η ενέργεια και μπορεί να την αποκλείσει.';
-
-  @override
-  String get guardrailEnforcementSandboxHelp =>
-      'Μόνο το sandbox την περιορίζει· ο κανόνας δικαιώματος δεν συμβουλεύεται.';
-
-  @override
-  String get guardrailEnforcementNoneHelp =>
-      'Η απόφαση είναι μόνο συμβουλευτική — δεν μπορεί να αναχαιτιστεί εδώ.';
 
   @override
   String get obsStatCost => 'κόστος';
@@ -1834,8 +1797,8 @@ class AppLocalizationsEl extends AppLocalizations {
   String get deletePipelineRun => 'Διαγραφή εκτέλεσης pipeline';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return 'Διαγραφή αυτής της εκτέλεσης του «$template»; Αυτή η ενέργεια δεν αναιρείται.';
+  String deletePipelineRunConfirm(String pipeline) {
+    return 'Διαγραφή αυτής της εκτέλεσης του «$pipeline»; Αυτή η ενέργεια δεν αναιρείται.';
   }
 
   @override
@@ -1879,9 +1842,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return '$count σύμβολα ευρετηριάστηκαν';
   }
-
-  @override
-  String get nodeConfigAdvanced => 'Για προχωρημένους';
 
   @override
   String get nodeConfigReducer => 'Reducer';
@@ -2059,9 +2019,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => 'pipeline';
-
-  @override
-  String get activityTargetTemplate => 'πρότυπο';
 
   @override
   String get activityTargetProvider => 'πάροχο';
@@ -4322,6 +4279,14 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return 'Το νήμα σας στο $location στο pull request $pullRequest επιλύθηκε.';
+  }
+
+  @override
   String get notificationGroupAgents => 'Πράκτορες';
 
   @override
@@ -4456,9 +4421,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => 'Άνοιγμα σε';
-
-  @override
-  String get prMenuEditors => 'Επεξεργαστές';
 
   @override
   String get prMenuCopyPrompt => 'Ως prompt';
@@ -5609,19 +5571,22 @@ class AppLocalizationsEl extends AppLocalizations {
   String get notificationSoundChime => 'Chime';
 
   @override
-  String get notificationSoundPop => 'Pop';
+  String get notificationSoundSoftPing => 'Απαλό ping';
 
   @override
   String get notificationSoundDing => 'Ding';
 
   @override
-  String get notificationSoundWhoosh => 'Whoosh';
+  String get notificationSoundBell => 'Καμπάνα';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros (απαλό)';
+  String get notificationSoundDeskBell => 'Επιτραπέζιο κουδούνι';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros (έντονο)';
+  String get notificationSoundMessageLanded => 'Έφτασε μήνυμα';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5904,17 +5869,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ενεργοποιήστε ένα pipeline και την χειροκίνητη εκτέλεση στον επεξεργαστή του για να το εκκινήσετε εδώ.';
 
   @override
-  String get pipelineRunManageTemplates => 'Διαχείριση pipelines';
-
-  @override
-  String get pipelineRunSettingsTitle => 'Χειροκίνητη εκτέλεση';
-
-  @override
-  String get pipelineRunSettingsAllow => 'Να επιτρέπεται χειροκίνητη εκτέλεση';
-
-  @override
-  String get pipelineRunSettingsAllowHelp =>
-      'Εμφάνιση αυτού του pipeline στη σελίδα εκτέλεσης ώστε να μπορεί να ξεκινήσει χειροκίνητα.';
+  String get pipelineRunManagePipelines => 'Διαχείριση pipelines';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => 'Ταυτοχρονισμός';
@@ -5989,10 +5944,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get pipelineInputTypeSelect => 'Επιλογή';
 
   @override
-  String get pipelinesEmpty => 'Δεν υπάρχουν ακόμη εκτελέσεις pipeline';
+  String get pipelineRunsEmpty => 'Δεν υπάρχουν ακόμη εκτελέσεις pipeline';
 
   @override
-  String get pipelinesEmptyHint =>
+  String get pipelineRunsEmptyHint =>
       'Κάντε κλικ στο «Εκτέλεση pipeline» για να ξεκινήσετε μία.';
 
   @override
@@ -6301,35 +6256,57 @@ class AppLocalizationsEl extends AppLocalizations {
   String get teamHasLeaderTooltip => 'Έχει ηγέτη';
 
   @override
-  String get pipelineTemplatesNav => 'Πρότυπα pipeline';
+  String get pipelinesNav => 'Pipelines';
 
   @override
-  String get pipelineTemplatesTitle => 'Πρότυπα pipeline';
+  String get pipelinesTitle => 'Pipelines';
 
   @override
-  String get pipelineTemplatesSubtitle =>
+  String get pipelinesSubtitle =>
       'Επεξεργαστής μεταφοράς-και-απόθεσης για τα pipelines που ενορχηστρώνουν τους πράκτορές σας.';
 
   @override
-  String get pipelineTemplatesNew => 'Νέο πρότυπο';
+  String get pipelinesNew => 'Νέο pipeline';
 
   @override
-  String get pipelineTemplatesEmpty =>
-      'Δεν υπάρχουν ακόμη πρότυπα pipeline. Δημιουργήστε ένα για να ξεκινήσετε.';
+  String get pipelinesEmpty =>
+      'Δεν υπάρχουν ακόμη pipelines. Δημιουργήστε ένα για να ξεκινήσετε.';
 
   @override
-  String get pipelineTemplateBuiltInBadge => 'Ενσωματωμένο';
+  String get pipelineBuiltInBadge => 'Ενσωματωμένο';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => 'Διαγραφή προτύπου;';
+  String get pipelineDuplicate => 'Δημιουργία αντιγράφου';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return 'Διαγραφή του προτύπου pipeline $name; Αυτή η ενέργεια δεν αναιρείται.';
+  String pipelineCopyName(String name) {
+    return '$name (αντίγραφο)';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle =>
+  String get pipelineMoreActions => 'Περισσότερες ενέργειες';
+
+  @override
+  String get pipelineReadOnlyNotice =>
+      'Τα ενσωματωμένα pipeline είναι μόνο για ανάγνωση. Δημιουργήστε αντίγραφο για να κάνετε αλλαγές.';
+
+  @override
+  String get pipelineAlwaysOn =>
+      'Πάντα ενεργό. Άλλες λειτουργίες εξαρτώνται από αυτό το pipeline.';
+
+  @override
+  String get pipelineTriggerLabel => 'Ενεργοποίηση';
+
+  @override
+  String get pipelineDeleteConfirmTitle => 'Διαγραφή pipeline;';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return 'Διαγραφή του pipeline $name; Αυτή η ενέργεια δεν αναιρείται.';
+  }
+
+  @override
+  String get pipelineEditorSubtitle =>
       'Σύρετε τύπους κόμβων από την πλαϊνή γραμμή στον καμβά και συνδέστε τους.';
 
   @override
@@ -6384,10 +6361,124 @@ class AppLocalizationsEl extends AppLocalizations {
   String get nodeConfigTitle => 'Ρύθμιση κόμβου';
 
   @override
-  String get nodeConfigKind => 'Είδος';
+  String get nodeConfigLabel => 'Ετικέτα';
 
   @override
-  String get nodeConfigLabel => 'Ετικέτα';
+  String get nodeSectionSubPipeline => 'Υπο-pipeline';
+
+  @override
+  String get nodeConfigCallPipeline => 'Pipeline για εκτέλεση';
+
+  @override
+  String get nodeConfigCallPipelineHint => 'Επιλέξτε pipeline…';
+
+  @override
+  String get nodeConfigCallPipelineMissing =>
+      'Αυτό το βήμα χρειάζεται ένα pipeline για εκτέλεση.';
+
+  @override
+  String get nodeConfigCallNoPipeline => 'Δεν έχει επιλεγεί pipeline';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      'Με αυτές τις τιμές ξεκινά το pipeline που καλείται. Γράψτε μια τιμή ή ένα υποκατάστατο σε διπλές αγκύλες για να περάσετε μία τιμή από αυτή την εκτέλεση. Ένα υποκατάστατο από μόνο του περνά την τιμή αμετάβλητη, οπότε μια λίστα μένει λίστα. Αυτές υπερισχύουν των κλειδιών εισόδου με το ίδιο όνομα.';
+
+  @override
+  String get nodeConfigCallInputName => 'Όνομα εισόδου';
+
+  @override
+  String get nodeConfigCallInputValue => 'Τιμή';
+
+  @override
+  String get nodeSectionTask => 'Πράκτορας και προτροπή';
+
+  @override
+  String get nodeSectionGoal => 'Προϋπολογισμός και συμβόλαιο';
+
+  @override
+  String get nodeSectionData => 'Είσοδος και έξοδος';
+
+  @override
+  String get nodeSectionFlow => 'Πότε εκτελείται';
+
+  @override
+  String get nodeSectionFailure => 'Χρονικό όριο και επαναλήψεις';
+
+  @override
+  String get nodeSectionOutputRules => 'Κανόνες εξόδου';
+
+  @override
+  String get nodeSectionRetention => 'Διατήρηση';
+
+  @override
+  String get nodeSectionFilter => 'Φίλτρο';
+
+  @override
+  String get triggerSectionTiming => 'Χρονισμός';
+
+  @override
+  String get triggerSectionEndpoint => 'Endpoint';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '$count ορισμένα';
+  }
+
+  @override
+  String get nodeConfigStartWhen => 'Έναρξη όταν';
+
+  @override
+  String get nodeConfigStartWhenAny =>
+      'Ολοκληρωθεί οποιοδήποτε εισερχόμενο βήμα';
+
+  @override
+  String get nodeConfigStartWhenAll =>
+      'Έχουν ολοκληρωθεί όλα τα εισερχόμενα βήματα';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return 'Ανοίχτηκε από τον κόμβο $node';
+  }
+
+  @override
+  String get nodeConfigRoomHint => 'Επιλέξτε χώρο…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      'Πού εργάζονται οι πράκτορες αυτού του κόμβου: ο χώρος που ανοίγει ένας κόμβος Open conversation για την εκτέλεση, ή ένας υπάρχων χώρος.';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      'Αυτός ο κόμβος χρειάζεται χώρο. Προσθέστε πριν από αυτόν έναν κόμβο Open conversation ή επιλέξτε έναν υπάρχοντα χώρο.';
+
+  @override
+  String get nodeSectionNotification => 'Ειδοποίηση';
+
+  @override
+  String get nodeConfigNotifyTitle => 'Τίτλος';
+
+  @override
+  String get nodeConfigNotifyTitleHint => 'Ολοκλήρωση pipeline';
+
+  @override
+  String get nodeConfigNotifyMessage => 'Μήνυμα';
+
+  @override
+  String get nodeSectionLoop => 'Επανάληψη';
+
+  @override
+  String get nodeConfigLoopList => 'Λίστα για επανάληψη';
+
+  @override
+  String get nodeConfigLoopListHelp =>
+      'Το κλειδί κατάστασης που περιέχει τη λίστα. Ο κόμβος εκτελεί τον πράκτορά του μία φορά για κάθε στοιχείο.';
+
+  @override
+  String get nodeConfigLoopItem => 'Όνομα στοιχείου';
+
+  @override
+  String get nodeConfigLoopItemHelp =>
+      'Πώς ονομάζεται κάθε στοιχείο μέσα στην προτροπή, ως υποκατάστατο διπλών αγκίστρων. Αν το αφήσετε κενό, χρησιμοποιείται το item.';
 
   @override
   String get nodeConfigAgent => 'Πράκτορας';
@@ -6459,6 +6550,93 @@ class AppLocalizationsEl extends AppLocalizations {
   String get nodeConfigOutputKey => 'Κλειδί εξόδου';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return 'Τα επόμενα βήματα το διαβάζουν ως $reference.';
+  }
+
+  @override
+  String get variableInsert => 'Εισαγωγή μεταβλητής';
+
+  @override
+  String get variableNoMatch => 'Καμία μεταβλητή δεν ταιριάζει';
+
+  @override
+  String get variableSourceStep => 'Έξοδοι βημάτων';
+
+  @override
+  String get variableSourceInput => 'Είσοδοι εκτέλεσης';
+
+  @override
+  String get variableSourceTrigger => 'Ενεργοποιητής';
+
+  @override
+  String get variableSourceRun => 'Κάθε εκτέλεση';
+
+  @override
+  String get variableSourceLoop => 'Αυτός ο βρόχος';
+
+  @override
+  String variableFromStep(String step) {
+    return 'Γράφεται από το βήμα $step';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return 'Στέλνεται από τον ενεργοποιητή $trigger';
+  }
+
+  @override
+  String get variableFromTriggerAny => 'Στέλνεται από τον ενεργοποιητή';
+
+  @override
+  String variableFromInput(String input) {
+    return 'Η είσοδος εκτέλεσης $input, συμπληρωμένη για χειροκίνητη εκτέλεση';
+  }
+
+  @override
+  String get variableFromRun => 'Ορίζεται για κάθε εκτέλεση';
+
+  @override
+  String get variableFromLoop => 'Το στοιχείο που επεξεργάζεται αυτός ο βρόχος';
+
+  @override
+  String get variableMayBeMissing =>
+      'Δεν την έχουν όλες οι εκτελέσεις. Διαβάζεται ως κενή όταν λείπει.';
+
+  @override
+  String get variableUnknown =>
+      'Τίποτα πριν από αυτό το βήμα δεν την παρέχει. Διαβάζεται ως κενή.';
+
+  @override
+  String get variableUnverified =>
+      'Δεν εμφανίζεται για αυτό το βήμα. Διαβάζεται ως κενή, εκτός αν την στέλνει ο ενεργοποιητής.';
+
+  @override
+  String variableNotUpstream(String step) {
+    return 'Το βήμα $step τη γράφει, αλλά δεν εκτελείται πριν από αυτό. Συνδέστε εκείνο το βήμα ανάντη.';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return 'Μη διαθέσιμες εδώ: $names';
+  }
+
+  @override
+  String get variableTypeText => 'Κείμενο';
+
+  @override
+  String get variableTypeNumber => 'Αριθμός';
+
+  @override
+  String get variableTypeBoolean => 'Αληθές ή ψευδές';
+
+  @override
+  String get variableTypeList => 'Λίστα';
+
+  @override
+  String get variableTypeObject => 'Αντικείμενο';
+
+  @override
   String get nodeConfigPrompt => 'Πρότυπο προτροπής';
 
   @override
@@ -6471,9 +6649,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       'Εκτελείται με bash -c στο sandbox του λειτουργικού συστήματος. Τα GH_TOKEN και GITHUB_TOKEN περιέχουν ένα διακριτικό μόνο ανάγνωσης για το συνδεδεμένο αποθετήριο. Τα υποκατάστατα μπαίνουν σε εισαγωγικά και αντικαθίστανται πριν την εκτέλεση.';
-
-  @override
-  String get nodeConfigRouteKeys => 'Κλειδιά δρομολόγησης';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6569,9 +6744,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get syncHealthTitle => 'Υγεία συγχρονισμού';
-
-  @override
-  String get syncHealthNoConfigs => 'Δεν υπάρχουν ακόμη συνδέσεις συγχρονισμού';
 
   @override
   String get syncHealthNeverSynced => 'Δεν συγχρονίστηκε ποτέ';
@@ -7299,6 +7471,42 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => 'Κάποιος';
+
+  @override
+  String get prHiddenCommentAbuse =>
+      'Αυτό το σχόλιο επισημάνθηκε ως κατάχρηση.';
+
+  @override
+  String get prHiddenCommentOffTopic =>
+      'Αυτό το σχόλιο επισημάνθηκε ως άσχετο με το θέμα.';
+
+  @override
+  String get prHiddenCommentOutdated =>
+      'Αυτό το σχόλιο επισημάνθηκε ως παρωχημένο.';
+
+  @override
+  String get prHiddenCommentResolved =>
+      'Αυτό το σχόλιο επισημάνθηκε ως επιλυμένο.';
+
+  @override
+  String get prHiddenCommentDuplicate =>
+      'Αυτό το σχόλιο επισημάνθηκε ως διπλότυπο.';
+
+  @override
+  String get prHiddenCommentSpam => 'Αυτό το σχόλιο επισημάνθηκε ως spam.';
+
+  @override
+  String get prHiddenCommentLowQuality =>
+      'Αυτό το σχόλιο επισημάνθηκε ως χαμηλής ποιότητας.';
+
+  @override
+  String get prHiddenCommentOther => 'Αυτό το σχόλιο επισημάνθηκε ως κρυφό.';
+
+  @override
+  String get prHiddenCommentShow => 'Εμφάνιση σχολίου';
+
+  @override
+  String get prHiddenCommentHide => 'Απόκρυψη σχολίου';
 
   @override
   String updatedAgo(String age) {
@@ -13664,9 +13872,6 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ένα στενότερο εύρος κερδίζει έναντι ενός ευρύτερου. Οι κανόνες που ορίζονται εδώ ισχύουν επιπλέον όσων κληρονομούνται.';
 
   @override
-  String get guardrailSetHere => 'Ορισμός εδώ';
-
-  @override
   String get guardrailClearAllHere => 'Εκκαθάριση όλων';
 
   @override
@@ -13838,9 +14043,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => 'Μνήμη κατοίκου';
-
-  @override
-  String get installedLabel => 'Εγκατεστημένο';
 
   @override
   String get notInstalledLabel => 'Δεν έχει εγκατασταθεί';
@@ -14850,7 +15052,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get backupScheduledExplainer =>
-      'Αντίγραφα που αποθηκεύει το pipeline αντιγράφων κάθε χώρου εργασίας. Ορίστε το χρονοδιάγραμμα και τη διατήρηση στο πρότυπο του pipeline.';
+      'Αντίγραφα που αποθηκεύει το pipeline αντιγράφων κάθε χώρου εργασίας. Ορίστε το χρονοδιάγραμμα και τη διατήρηση σε αυτό το pipeline.';
 
   @override
   String get backupScheduledNone => 'Δεν υπάρχουν ακόμη αντίγραφα ασφαλείας';
@@ -15311,13 +15513,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return 'Δεν ήταν δυνατή η έναρξη επίλυσης: $error';
   }
-
-  @override
-  String get settingsLinks => 'Σύνδεσμοι';
-
-  @override
-  String get linksSettingsDescription =>
-      'Επιλέξτε πού ανοίγουν οι σύνδεσμοι από έξω από το Control Center, όπως ένα pull request που ανοίγετε από το GitHub.';
 
   @override
   String get repoLinkRememberedTitle => 'Αποθηκευμένοι χώροι εργασίας';
@@ -16779,6 +16974,25 @@ class AppLocalizationsEl extends AppLocalizations {
       'Εκτέλεση εντολών στον κεντρικό υπολογιστή';
 
   @override
+  String get guardrailClassControlPlaneWrite =>
+      'Αλλαγή χώρων, συνομιλιών και εκτελέσεων';
+
+  @override
+  String get guardrailClassControlPlaneDelete =>
+      'Διαγραφή χώρων, pipelines και εκτελέσεων';
+
+  @override
+  String get guardrailClassAutomationChange =>
+      'Αλλαγή pipelines, ενεργοποιητών και προγραμματισμών';
+
+  @override
+  String get guardrailClassRunStart =>
+      'Έναρξη εκτελέσεων σε άλλους χώρους και pipelines';
+
+  @override
+  String get guardrailAlwaysAsks => 'Ζητά πάντα από έναν άνθρωπο';
+
+  @override
   String get environmentUrls => 'URL';
 
   @override
@@ -17398,18 +17612,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get connectFactMode => 'Εφαρμογές σύνδεσης';
-
-  @override
-  String get connectFactHealth => 'Κατάσταση';
-
-  @override
-  String get connectFactEpoch => 'Έκδοση διαμόρφωσης';
-
-  @override
-  String get connectHealthOff => 'Εκτός χρήσης';
-
-  @override
-  String get connectHealthOk => 'Λειτουργεί';
 
   @override
   String get connectHealthDown => 'Δεν λειτουργεί';
@@ -19533,19 +19735,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'Οι πράκτορες μπορούν να γράφουν ένα σύντομο σενάριο που καλεί τα εργαλεία τους, αντί να τα καλούν ένα κάθε φορά.';
 
   @override
-  String get codeModeStatusLabel => 'Κατάσταση';
-
-  @override
-  String get codeModeFactAvailability => 'Σε αυτόν τον διακομιστή';
-
-  @override
-  String get codeModeAvailable => 'Διαθέσιμο';
-
-  @override
   String get codeModeUnavailable => 'Μη διαθέσιμο';
-
-  @override
-  String get codeModeFactRunner => 'Runner';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -23168,13 +23358,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get reviewFindingReply => 'Απάντηση';
 
   @override
-  String get settingsUserGeneral => 'Γενικά';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      'Το newsfeed σας και το πού ανοίγουν οι σύνδεσμοι που προέρχονται εκτός του Control Center.';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -23317,4 +23500,312 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get settingsSearchClear => 'Εκκαθάριση αναζήτησης';
+
+  @override
+  String get scmMenuPull => 'Pull';
+
+  @override
+  String get scmMenuPush => 'Push';
+
+  @override
+  String get scmMenuFetch => 'Fetch';
+
+  @override
+  String get scmMenuCommitStaged => 'Commit προετοιμασμένων';
+
+  @override
+  String get scmMenuCommitAll => 'Commit όλων';
+
+  @override
+  String get scmMenuUndoLastCommit => 'Αναίρεση τελευταίου commit';
+
+  @override
+  String get scmMenuAmend => 'Τροποποίηση';
+
+  @override
+  String get scmMenuAmendStaged => 'Τροποποίηση με τις προετοιμασμένες';
+
+  @override
+  String get scmMenuAmendAll => 'Τροποποίηση με όλες τις αλλαγές';
+
+  @override
+  String get scmMenuCopyPatch => 'Αντιγραφή ως patch';
+
+  @override
+  String get scmMenuPullPush => 'Pull, push';
+
+  @override
+  String get scmMenuSync => 'Συγχρονισμός';
+
+  @override
+  String get scmMenuPullRebase => 'Pull (rebase)';
+
+  @override
+  String get scmMenuFetchPrune => 'Fetch (prune)';
+
+  @override
+  String get scmMenuBranch => 'Κλάδος';
+
+  @override
+  String get scmMenuMerge => 'Συγχώνευση…';
+
+  @override
+  String get scmMenuRebase => 'Rebase…';
+
+  @override
+  String get scmMenuCreate => 'Δημιουργία…';
+
+  @override
+  String get scmMenuRename => 'Μετονομασία…';
+
+  @override
+  String get scmMenuDelete => 'Διαγραφή…';
+
+  @override
+  String get scmMenuDeleteRemote => 'Διαγραφή στο remote…';
+
+  @override
+  String get scmMenuStash => 'Stash';
+
+  @override
+  String get scmMenuStashUntracked => 'Stash (με μη παρακολουθούμενα)';
+
+  @override
+  String get scmMenuStashStaged => 'Stash προετοιμασμένων';
+
+  @override
+  String get scmMenuStashApplyLatest => 'Εφαρμογή τελευταίου';
+
+  @override
+  String get scmMenuStashApply => 'Εφαρμογή…';
+
+  @override
+  String get scmMenuStashPopLatest => 'Pop τελευταίου';
+
+  @override
+  String get scmMenuStashPop => 'Pop…';
+
+  @override
+  String get scmMenuStashDrop => 'Απόρριψη…';
+
+  @override
+  String get scmMenuStashDropAll => 'Απόρριψη όλων…';
+
+  @override
+  String get scmPickMergeBranch => 'Επιλέξτε κλάδο για συγχώνευση';
+
+  @override
+  String get scmPickRebaseBranch => 'Επιλέξτε κλάδο για rebase';
+
+  @override
+  String get scmRenameBranchTitle => 'Μετονομασία κλάδου';
+
+  @override
+  String get scmPickDeleteBranch => 'Επιλέξτε κλάδο για διαγραφή';
+
+  @override
+  String get scmPickDeleteRemoteBranch =>
+      'Επιλέξτε απομακρυσμένο κλάδο για διαγραφή';
+
+  @override
+  String get scmCreateTagTitle => 'Δημιουργία ετικέτας';
+
+  @override
+  String get scmTagName => 'Όνομα ετικέτας';
+
+  @override
+  String get scmTagMessage => 'Μήνυμα (προαιρετικό)';
+
+  @override
+  String get scmPickDeleteTag => 'Επιλέξτε ετικέτα για διαγραφή';
+
+  @override
+  String get scmPickDeleteRemoteTag =>
+      'Επιλέξτε ετικέτα για διαγραφή στο remote';
+
+  @override
+  String get scmPickStashApply => 'Επιλέξτε stash για εφαρμογή';
+
+  @override
+  String get scmPickStashPop => 'Επιλέξτε stash για pop';
+
+  @override
+  String get scmPickStashDrop => 'Επιλέξτε stash για απόρριψη';
+
+  @override
+  String get scmNoStashes => 'Δεν υπάρχουν stash';
+
+  @override
+  String get scmNothingToPick => 'Τίποτα για επιλογή';
+
+  @override
+  String get scmDeleteUnmergedTitle => 'Διαγραφή μη συγχωνευμένου κλάδου;';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return 'Ο κλάδος ⁨$branch⁩ έχει commits που δεν βρίσκονται σε άλλον κλάδο. Με τη διαγραφή χάνονται.';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => 'Διαγραφή κλάδου στο remote;';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return 'Ο κλάδος ⁨$branch⁩ αφαιρείται από το remote για όλους.';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => 'Διαγραφή ετικέτας στο remote;';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return 'Η ετικέτα ⁨$tag⁩ αφαιρείται από το remote για όλους.';
+  }
+
+  @override
+  String get scmDropStashTitle => 'Απόρριψη stash;';
+
+  @override
+  String get scmDropStashBody => 'Οι αλλαγές σε αυτό το stash θα χαθούν.';
+
+  @override
+  String get scmDropAllStashesTitle => 'Απόρριψη όλων των stash;';
+
+  @override
+  String get scmDropAllStashesBody =>
+      'Οι αλλαγές σε κάθε stash αυτού του checkout θα χαθούν.';
+
+  @override
+  String get scmDrop => 'Απόρριψη';
+
+  @override
+  String get scmPulled => 'Έγινε pull';
+
+  @override
+  String get scmUpToDate => 'Ήδη ενημερωμένο';
+
+  @override
+  String get scmPullFailed => 'Το pull απέτυχε';
+
+  @override
+  String get scmFetched => 'Έγινε fetch';
+
+  @override
+  String get scmCommitUndone => 'Το τελευταίο commit αναιρέθηκε';
+
+  @override
+  String scmMerged(String ref) {
+    return 'Συγχωνεύτηκε το ⁨$ref⁩';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return 'Έγινε rebase πάνω στο ⁨$ref⁩';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return 'Μετονομάστηκε σε ⁨$branch⁩';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return 'Διαγράφηκε ο κλάδος ⁨$branch⁩';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return 'Διαγράφηκε ο κλάδος ⁨$branch⁩ στο remote';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return 'Δημιουργήθηκε η ετικέτα ⁨$tag⁩';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return 'Διαγράφηκε η ετικέτα ⁨$tag⁩';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return 'Διαγράφηκε η ετικέτα ⁨$tag⁩ στο remote';
+  }
+
+  @override
+  String get scmStashed => 'Έγινε stash';
+
+  @override
+  String get scmStashApplied => 'Το stash εφαρμόστηκε';
+
+  @override
+  String get scmStashDropped => 'Το stash απορρίφθηκε';
+
+  @override
+  String get scmStashesDropped => 'Όλα τα stash απορρίφθηκαν';
+
+  @override
+  String get scmStashConflict =>
+      'Εφαρμόστηκε με διενέξεις. Επιλύστε τις στα αρχεία. Το stash διατηρήθηκε.';
+
+  @override
+  String get scmCommitMessageNeeded => 'Εισαγάγετε πρώτα μήνυμα commit';
+
+  @override
+  String get scmNoPatch => 'Δεν υπάρχουν αλλαγές για αντιγραφή';
+
+  @override
+  String get scmActionFailed => 'Το Git δεν μπόρεσε να το κάνει';
+
+  @override
+  String get scmRefusalNoWorktree =>
+      'Αυτός ο χώρος δεν έχει checkout του αποθετηρίου';
+
+  @override
+  String get scmRefusalDetached => 'Κάντε πρώτα checkout σε κλάδο';
+
+  @override
+  String get scmRefusalInvalidName => 'Αυτό το όνομα δεν είναι έγκυρο';
+
+  @override
+  String get scmRefusalUnknownRef => 'Δεν υπάρχει πλέον';
+
+  @override
+  String get scmRefusalExists => 'Αυτό το όνομα χρησιμοποιείται ήδη';
+
+  @override
+  String get scmRefusalDirty => 'Κάντε πρώτα commit ή απορρίψτε τις αλλαγές';
+
+  @override
+  String get scmRefusalConflict =>
+      'Θα προκαλούσε διένεξη, γι\' αυτό δεν άλλαξε τίποτα';
+
+  @override
+  String get scmRefusalNothingToUndo =>
+      'Δεν υπάρχει προηγούμενο commit για επιστροφή';
+
+  @override
+  String get scmRefusalCurrentBranch => 'Αλλάξτε πρώτα σε άλλον κλάδο';
+
+  @override
+  String get scmRefusalNotMerged => 'Ο κλάδος έχει μη συγχωνευμένα commits';
+
+  @override
+  String get scmRefusalDefaultBranch =>
+      'Ο προεπιλεγμένος κλάδος δεν μπορεί να διαγραφεί εδώ';
+
+  @override
+  String get scmRefusalStackLayer => 'Αυτός ο κλάδος είναι μέρος της στοίβας';
+
+  @override
+  String get scmRefusalNothingToStash => 'Δεν υπάρχουν αλλαγές για stash';
+
+  @override
+  String get scmRefusalSharedStash =>
+      'Τα stash δεν είναι διαθέσιμα σε αυτό το checkout';
+
+  @override
+  String get scmRefusalTooLarge =>
+      'Οι αλλαγές είναι πολύ μεγάλες για αντιγραφή';
 }

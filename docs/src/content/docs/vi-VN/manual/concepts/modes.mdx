@@ -2,22 +2,14 @@
 title: Chế độ
 description: Vì sao một cuộc hội thoại, chứ không phải một agent, mang chế độ; mỗi chế độ trong bốn chế độ bảo đảm điều gì; và ở đâu bảo đảm đó mang tính cấu trúc chứ không chỉ được nhắc trong prompt.
 slug: vi-VN/so-tay/khai-niem/che-do
-sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
+sourceHash: d22bc646fcc1266dd9a70197341bddf391e0b7a9
 ---
 
 ## Chế độ là gì
 
-Chế độ là một thuộc tính của **cuộc hội thoại**, được lưu thành một cột trên hàng cuộc hội thoại. Các cuộc hội thoại của một space dùng chung worktree của nó nhưng vẫn có thể ở những chế độ khác nhau: các cuộc hội thoại rà soát một pull request giữ chế độ chỉ đọc, trong khi cuộc hội thoại sửa các phát hiện của chúng có thể chỉnh sửa, commit và push. Một luồng bắt đầu ở chế độ của cuộc hội thoại mà nó được mở từ đó, và một cuộc hội thoại tách nhánh giữ chế độ của nguồn. Vì vậy cùng một agent có thể ở những chế độ khác nhau trong các cuộc hội thoại khác nhau cùng một lúc, và đổi chế độ của một cuộc hội thoại sẽ thay đổi điều xảy ra ở lượt kế tiếp của nó mà không đụng tới agent hay các cuộc hội thoại bên cạnh.
+Chế độ là thuộc tính của một **cuộc trò chuyện**. Các cuộc trò chuyện của một không gian dùng chung cây làm việc của nó và vẫn có thể ở các chế độ khác nhau: các cuộc trò chuyện đánh giá của một pull request giữ chỉ đọc, còn cuộc trò chuyện sửa các phát hiện của chúng có thể chỉnh sửa, commit và push.
 
-Có đúng bốn chế độ: `chat`, `review`, `plan`, `orchestrate`. Bản thân enum không mang chính sách nào. Mọi thứ mà một chế độ bảo đảm đều được khai báo một lần, trong một **hồ sơ năng lực**, và mọi lớp thực thi đều chiếu ra từ đó:
-
-1. **Bề mặt công cụ** — những công cụ tồn tại trong chế độ đó, được biểu diễn bằng cấp phê duyệt tối đa, một danh sách cho phép, một danh sách từ chối và một tập hợp các lớp hiệu ứng bị từ chối.
-2. **Động từ đầu ra bắt buộc** — thứ mà lượt chạy phải gọi thì mới được coi là đã giao được gì đó.
-3. **Các lớp hiệu ứng bị từ chối** — thứ mà bộ chặn hành động từ chối thẳng.
-4. **Trạng thái worktree** — liệu worktree có được ghi hay không. Điều này được thực thi bằng cách gỡ các công cụ thay đổi khỏi bề mặt, và chính điều đó khiến nó đúng trên mọi host. Ở đâu host có sandbox của hệ điều hành, trạng thái đó cũng vạch ra các quy tắc ghi lên hệ thống tệp — một chế độ chỉ đọc sẽ gắn kết worktree ở dạng chỉ đọc — nhưng đó là bản sao thứ hai của bảo đảm, không phải bản đang làm việc.
-5. **Khối prompt hệ thống** — một phần mở đầu về năng lực được _sinh tự động_ từ chính danh sách công cụ đã được hiện thực hóa, cộng với hướng dẫn viết tay.
-
-Mọi lớp thực thi đều chiếu ra từ một hồ sơ duy nhất đó, nên bề mặt công cụ, bộ chặn, trạng thái worktree và prompt không thể mâu thuẫn nhau.
+Có đúng bốn chế độ: `chat`, `review`, `plan`, `orchestrate`.
 
 ## Bốn chế độ
 
@@ -25,63 +17,41 @@ Mọi lớp thực thi đều chiếu ra từ một hồ sơ duy nhất đó, n�
 
 Chế độ mặc định và là chế độ duy nhất không có ràng buộc thêm: toàn bộ bề mặt công cụ tới cấp thực thi, một worktree ghi được, không có lớp hiệu ứng nào bị từ chối và không có hợp đồng hoàn tất. Dùng nó cho triển khai, sửa lỗi, câu hỏi về cơ sở mã và mọi việc tùy hứng.
 
-Lưu ý nhãn: trong trình soạn, chế độ này hiển thị là **"Agent"**, không phải "Trò chuyện".
-
 ### Kế hoạch — chỉ đọc, một kết quả giao
 
 Chế độ Kế hoạch khiến worktree chỉ đọc và gỡ hẳn các công cụ ghi khỏi bề mặt, nên hạn chế này mang tính cấu trúc chứ không phải chỉ được chỉ thị. Agent đọc, tìm kiếm và nghiên cứu rồi giao đúng một thứ: một lời gọi `submit_plan` mang theo một đồ thị phụ thuộc có kiểu — một mục tiêu cùng các nút có khóa, tiêu đề, mô tả và các khóa nút mà mỗi nút phụ thuộc vào.
 
-Kế hoạch hiển thị thành một hàng gọn trong cuộc hội thoại và mở Studio kế hoạch trong một tab bên cạnh. Phê duyệt nó sẽ biên dịch đồ thị thành một điều phối, chạy công việc đã sinh và chuyển cuộc hội thoại tác giả trở lại chế độ agent.
-
-Nếu một lượt chạy ở chế độ Kế hoạch kết thúc mà không hề gọi `submit_plan`, vòng lặp trước tiên chèn một lời thúc nói rằng kế hoạch không tồn tại cho tới khi lời gọi đó thành công. Lời thúc này cho phép rõ ràng một lối thoát trung thực kiểu "ở đây không cần kế hoạch", vì chế độ Kế hoạch là một thiết lập của cuộc hội thoại và một câu hỏi đơn giản đặt ra trong đó không nên ép ra một kế hoạch giả tạo.
-
-:::note[Hợp đồng chưa được đáp ứng không phải là một lượt chạy thất bại]
-Một lượt chạy kết thúc mà không có kế hoạch vẫn được ghi nhận với trạng thái `completed` — tiến trình đã thoát sạch. Sự thật nằm ở tính sống của lượt chạy (`empty`), nhóm lỗi (`silentRun`) và một bản tóm tắt nêu rõ thứ chưa được tạo ra. Xem [Vòng đời điều phối agent](/vi-VN/so-tay/khai-niem/vong-doi-dieu-phoi-agent/).
-:::
-
-Còn một lối thoát thứ hai, tách biệt: `exit_plan_mode`. Đây là một cổng phê duyệt cứng, không phải một động từ đầu ra — một agent gọi nó thay vì `submit_plan` thì chưa giao được gì. Lời gọi đầu tiên mở một phê duyệt `plan_exit` bền vững và trả về `pending`, còn cuộc hội thoại vẫn chỉ đọc; những lời gọi lặp lại vẫn ở `pending` thay vì mở thêm cổng thứ hai. Chỉ khi phê duyệt được chấp thuận thì một lời gọi sau đó mới chuyển cuộc hội thoại sang chế độ trò chuyện. Một lần từ chối cho phép agent mở một yêu cầu mới cho một kế hoạch đã chỉnh sửa.
-
-Để tự mình rời chế độ Kế hoạch, hãy đổi hộp chọn trong trình soạn (hoặc Shift+Tab). `exit_plan_mode` được một lần chạy agent quyết định bằng công cụ MCP `decide_approval`. Các hàng "phê duyệt agent" trong Hộp thư là chuyện khác: đó là những lời nhắc xác nhận theo từng lượt từ một agent đang chạy.
-
 ### Rà soát — chỉ đọc, không có hợp đồng
 
-Chế độ Rà soát dùng cho việc xem xét PR. Nó khiến worktree chỉ đọc, giới hạn bề mặt công cụ xuống dưới cấp thực thi và áp dụng một danh sách cho phép được tuyển chọn gồm các công cụ xem xét, phiếu công việc và liên lạc. Một space mở cho một pull request bắt đầu với cuộc trò chuyện thường trực ở chế độ Rà soát, và các cuộc hội thoại của agent rà soát cũng được mở trong chế độ đó. Các cuộc hội thoại thay đổi pull request (sửa các phát hiện, giải quyết xung đột merge) được mở ở chế độ trò chuyện.
+Chế độ đánh giá dành cho việc đánh giá PR. Một không gian được mở cho một pull request bắt đầu với cuộc trò chuyện thường trực của nó ở chế độ đánh giá, và các cuộc trò chuyện của người đánh giá cũng được mở trong chế độ đó.
 
-Đầu ra của agent là những phát hiện có cấu trúc — **nút rà soát** — và, khi một cuộc rà soát được chốt, một **kết luận**. Một nút mang theo một loại (`bug`, `suggestion`, `recommendation`, `question` hoặc `ticket`), mức ưu tiên từ P0 (chặn phát hành) tới P3 (có thì tốt), một độ tin cậy tự đánh giá, một điểm neo tùy chọn (tệp kèm một khoảng dòng; ghi chú trên toàn kho lưu trữ thì không có) và một trạng thái vòng đời chuyển từ `open` sang `consensusReady` khi một đồng nghiệp — không bao giờ là tác giả — xác nhận nó. Một phát hiện thiếu mức ưu tiên hoặc độ tin cậy, hay có giá trị ngoài khoảng, sẽ bị loại bỏ ở ranh giới đọc thay vì làm nhiễu kết luận.
-
-Kết luận là ship, hold hoặc block và nó chỉ có thể bị làm _nghiêm trọng hơn_ bởi các kết quả theo từng trục được gộp vào: một trục có cổng bị lỗi buộc `block`, và một trục có cổng không thể chạy buộc ít nhất `hold`. Thiếu bằng chứng không bao giờ làm một cổng chuyển xanh.
-
-Khác với Kế hoạch và Điều phối, Rà soát **không mang hợp đồng hoàn tất**. Các phát hiện tích lũy qua `add_review_node` và được công bố bằng `finalize_review`, và cả hai đều có thể được gọi đúng không lần — một agent quy trình chạy ở chế độ Rà soát có thể ở đó để hoàn tất một phiếu thay vì vậy.
+Đầu ra của agent là các phát hiện có cấu trúc và, khi một đánh giá được hoàn tất, một kết luận; xem [Đánh giá AI](/vi-VN/so-tay/khai-niem/danh-gia-ai/).
 
 ### Điều phối — chỉ đọc, đề xuất một đội
 
-Chế độ Điều phối biến một mục tiêu thành kế hoạch cho cả một đội. Giống chế độ Kế hoạch, nó chỉ đọc và không thể ghi tệp; trên nền bề mặt nghiên cứu, nó có một động từ đặc quyền duy nhất, `propose_orchestration`, phát ra một đề xuất có cấu trúc: các vai trò, một cây phiếu con, một bước tổng hợp và một ngân sách. Prompt chỉ nêu tên những công cụ có trên bề mặt, nên mô hình không tốn các lượt để kể lể việc tuyển người hay việc phiếu mà nó không thể gọi.
+Chế độ Điều phối biến một mục tiêu thành kế hoạch cho cả một đội. Giống chế độ Kế hoạch, nó chỉ đọc và không thể ghi tệp; trên nền bề mặt nghiên cứu, nó có một động từ đặc quyền duy nhất, `propose_orchestration`, phát ra một đề xuất có cấu trúc: các vai trò, một cây phiếu con, một bước tổng hợp và một ngân sách.
 
-Không có gì trong đề xuất được thực thi cho tới khi bạn phê duyệt. Khi được phê duyệt, một bộ hiện thực hóa tất định sẽ tuyển các agent, tạo các phiếu cùng một dự án và chạy một quy trình đã sinh. Việc phê duyệt chỉ dành cho người vận hành: không có công cụ MCP nào cho nó, nên một agent có thể đề xuất nhưng không bao giờ tự phê duyệt kế hoạch của mình. Những đề xuất lại do agent khởi tạo bị giới hạn tần suất bởi thời gian chờ hai phút, nên các lần lập kế hoạch lại liên tiếp đều bị từ chối và được yêu cầu gộp lại. Xem [Điều phối](/vi-VN/so-tay/khai-niem/dieu-phoi/).
+Không có gì trong đề xuất được thực thi cho đến khi bạn phê duyệt. Việc phê duyệt chỉ dành cho người vận hành: một agent có thể đề xuất nhưng không bao giờ tự phê duyệt kế hoạch của chính nó. Xem [Điều phối](/vi-VN/so-tay/khai-niem/dieu-phoi/).
 
-## Hai quy tắc đáng biết
+## Các quy tắc cần biết
 
-**Động từ đầu ra của chính một chế độ không bao giờ bị từ chối.** `submit_plan` và `propose_orchestration` được ghim vào bề mặt công cụ và được phê duyệt trước, vượt qua cả bộ lọc công cụ, cổng phê duyệt lẫn bộ chặn hành động, nên núm tự chủ theo từng space không thể làm im lặng kết quả giao của một chế độ. `ask_user` của harness cũng được ghim vì cùng lý do: nó _chính là_ cách một lượt chạy tiếp cận người vận hành, nên gác nó sẽ làm chết cứng một lượt chạy đang cần hỏi điều gì đó. Nó thuộc cấp đọc, nên mọi chế độ chỉ đọc đều giữ nó, và nó được miễn khỏi lớp bọc phê duyệt — một lời nhắc đặt trước một lời nhắc sẽ thất bại theo hướng đóng khi không có người phê duyệt nào được kết nối, điều sẽ tước của agent chính hành vi hỏi.
+**Động từ đầu ra riêng của một chế độ không bao giờ có thể bị từ chối.**
 
-**Các chế độ chỉ đọc không từ chối truy cập mạng hay secret.** Những lớp hiệu ứng mà Rà soát, Kế hoạch và Điều phối từ chối là những lớp làm thay đổi thế giới: xóa tệp, ghi bên ngoài worktree, tạo commit, push, tạo và xuất bản PR, ghi đồng bộ với nhà cung cấp, cài gói, sinh tiến trình, biến đổi không gian làm việc và điều khiển enclosure. Lưu lượng mạng ra ngoài và quyền truy cập secret vẫn giữ nguyên mặc định là có chủ đích — nghiên cứu chính là toàn bộ ý nghĩa của một chế độ chỉ đọc.
+**Các chế độ chỉ đọc không từ chối truy cập mạng hay bí mật.** Truy cập mạng ra ngoài và truy cập bí mật giữ ở mặc định có chủ ý — nghiên cứu chính là toàn bộ lý do của một chế độ chỉ đọc.
 
-**Chế độ code không bao giờ mở rộng một chế độ.** Bộ lọc công cụ của chế độ được áp dụng trước, và một tập lệnh `repl` của [chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/) chỉ có thể gọi những công cụ còn lại sau bộ lọc đó, qua cùng cổng như lệnh gọi trực tiếp. Các động từ được ghim của chế độ (động từ đầu ra của nó, `exit_plan_mode`, `ask_user`) và vòng lặp riêng của nó (các động từ của nút rà soát trong chế độ Rà soát) luôn được gọi trực tiếp, nên một lần chạy không bao giờ phải viết tập lệnh để giao sản phẩm hay đặt câu hỏi. Trong [chế độ vibe](/vi-VN/so-tay/huong-dan-thuc-hanh/dieu-khien-worker-nen/), lần chạy điều hướng chỉ giữ các công cụ đọc và không giữ công cụ chỉ dành cho tập lệnh, nên các tập lệnh của nó chỉ tới được những công cụ đó.
+**Chế độ code không bao giờ mở rộng một chế độ.** Bộ lọc công cụ của chế độ được áp dụng trước, và một script `repl` của [chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/) chỉ có thể gọi các công cụ còn lại sau bộ lọc đó, qua cùng cổng như một lệnh gọi trực tiếp.
 
 ## Chọn và đổi chế độ
 
-Hộp chọn chế độ của trình soạn đưa ra **ba** lựa chọn: Agent (trò chuyện), Kế hoạch và Điều phối. `review` **không cho người dùng chọn** — nó do hệ thống đặt trên các cuộc hội thoại rà soát của một pull request và do các bước quy trình đặt. Một cuộc hội thoại do bạn tự mở bắt đầu ở Agent (trò chuyện).
+Hộp chọn chế độ của trình soạn đưa ra **ba** lựa chọn: Agent (trò chuyện), Kế hoạch và Điều phối. `review` **không cho người dùng chọn** — nó do hệ thống đặt trên các cuộc hội thoại rà soát của một pull request và do các bước quy trình đặt. Shift+Tab chuyển đổi giữa Agent và Kế hoạch, còn `/plan` chuyển sang Kế hoạch. Việc đổi chế độ có hiệu lực từ lượt tiếp theo.
 
-Một nút quy trình đặt chế độ bằng khóa `extras['mode']` (`chat`, `review` hoặc `plan`). Khóa này khớp chính xác: mọi cách viết khác, kể cả `orchestrate`, đều bị bỏ qua âm thầm. Trên nút **mở một space**, khóa này là chế độ của cuộc trò chuyện thường trực của phòng và của mọi cuộc hội thoại mà một bước của cùng lượt chạy mở trong phòng đó khi bản thân bước ấy không nêu chế độ (`review` khi nút không nêu chế độ nào). Trên một bước agent, khóa này là chế độ của cuộc hội thoại mà bước đó mở, nên một phòng có thể chứa một cuộc hội thoại nghiên cứu chỉ đọc bên cạnh một cuộc hội thoại được phép ghi. Một bước mở cuộc hội thoại trong một phòng mà lượt chạy của nó không mở, chẳng hạn space của một pull request, nhận `review` trừ khi bước đó nêu một chế độ. Một bước ghi vào một cuộc hội thoại mà nó không mở thì không đổi chế độ của cuộc hội thoại đó, còn một lượt chạy lại tái sử dụng cuộc hội thoại của một bước sẽ đặt nó về chế độ của bước đó.
-
-Bản thân việc phân giải rất đơn giản. Bộ điều phối đọc cột `mode` của cuộc hội thoại của lượt chạy; một lượt điều phối không có cuộc hội thoại — một lượt chạy một lần, một lệnh gọi CLI, hay một id cuộc hội thoại từ một không gian làm việc khác, thứ đơn giản là không nằm trong tệp cơ sở dữ liệu của không gian làm việc này — sẽ phân giải thành `chat`. Đổi chế độ có hiệu lực từ lượt kế tiếp.
+Một quy trình đặt chế độ bằng khóa `extras['mode']` của nút (`chat`, `review` hoặc `plan`; mọi giá trị khác, kể cả `orchestrate`, đều bị bỏ qua). Xem [Các bước quy trình](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/).
 
 ## Bảo đảm thực sự nằm ở đâu
 
-Bề mặt công cụ của một chế độ được **harness tích hợp** dựng nên và thực thi. Đây là kênh truyền duy nhất có thể khiến một công cụ trở nên vô hình thay vì chỉ bị từ chối, gác mọi lời gọi trước khi nó chạy và quan sát một hợp đồng hoàn tất.
+Bề mặt công cụ của một chế độ được xây dựng và thực thi bởi **harness tích hợp**.
 
-Trên kênh truyền Claude Code, một chế độ không phải trò chuyện được truyền dưới dạng `--permission-mode plan`. Claude tôn trọng điều đó theo quy ước; các công cụ đọc, ghi và sửa của riêng nó vẫn chạy mà không bị nhìn thấy, còn các lệnh shell của nó chỉ được một hook đọc dòng lệnh kiểm tra. Với kênh truyền đó, chế độ chỉ là hướng dẫn, không phải ranh giới của Control Center — xem [Mô hình agent](/vi-VN/so-tay/khai-niem/mo-hinh-agent/).
-
-Các danh sách cho phép ràng buộc những công cụ từ cấp ghi trở lên. Cấp đọc của harness tích hợp vẫn chạm tới những công cụ mà không danh sách nào nêu tên; trên Claude Code, một công cụ bị danh sách cho phép bỏ qua sẽ bị từ chối dù máy chủ có nó hay không.
+Trên kênh truyền Claude Code, một chế độ không phải trò chuyện được truyền dưới dạng `--permission-mode plan`, mà Claude tôn trọng theo quy ước. Các công cụ shell, ghi tệp và web của nó vẫn đi qua quy tắc hành động qua một hook, và các lần đọc của nó chỉ bị giới hạn bởi sandbox của hệ điều hành, nhưng Control Center không thể ẩn một công cụ khỏi nó hay bắt nó phải giao đúng sản phẩm. Khi đó, một huy hiệu cạnh hộp chọn chế độ sẽ cho biết điều đó. Xem [Mô hình agent](/vi-VN/so-tay/khai-niem/mo-hinh-agent/).
 
 ## Khái niệm liên quan
 

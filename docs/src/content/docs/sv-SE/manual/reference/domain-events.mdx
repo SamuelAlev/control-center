@@ -1,304 +1,107 @@
 ---
 title: Domänhändelser
-description: Fullständig katalog över de 54 domänhändelserna, deras nyttolaster och prenumeranterna på serversidan som konsumerar dem.
+description: Varje domänhändelse, vilka som kan starta en pipeline och variablerna varje utlösare ger till en körning.
 slug: sv-SE/handbok/referens/domanhandelser
-sourceHash: f58123448c0f31c95774bbaebee89f1509940896
+sourceHash: 7d3d92ce62dcaa6626ef127f43d75bbba3b084c4
 ---
 
-## Händelsebussen
+Något som händer i Control Center (en pull request som slås samman, ett ärende som tilldelas, en miljö som blir redo) publiceras som en domänhändelse. Tjugofyra av dem kan starta en pipeline via en händelseutlösare; ingen annan kan det. En körning läser händelsens data som `{{key}}`-variabler i prompter, skript och villkor.
 
-`DomainEventBus` är en publicerings-/prenumerationsbuss för utsändning i samma
-process. Utgivare anropar `publish(event)`; prenumeranter konsumerar en typad
-`on<T>()`-ström. Varje händelse implementerar `DomainEvent` och bär `occurredAt`.
+Medan en körning som en händelse startade fortfarande pågår startar samma händelse inte en andra körning av den pipelinen. **Yta borttagen**, **Yta arkiverad** och **Miljöprocess avslutad** bär inget att matcha på, så varje leverans startar en körning.
 
-**Bussen körs inuti `cc_server`.** Varje utgivare och varje levande prenumerant
-finns där. Ingen klient ser den här bussen – servern vidarebefordrar en kurerad
-delmängd som `notifications/*`-ramar i JSON-RPC, filtrerade per prenumerant
-efter arbetsytans medlemskap.
+## Utlösarhändelser
 
-| Mått                                                        | Antal                                       |
-| ----------------------------------------------------------- | ------------------------------------------- |
-| Konkreta händelseklasser                                    | 54                                          |
-| Källfiler (`packages/cc_domain/lib/core/domain/events/`)    | 14 (plus `domain_event_bus.dart`)           |
-| Abstrakta basklasser som aldrig publiceras direkt           | 1 (`TaskLifecycleEvent`, en sluten hierarki) |
+Väljarens etikett är vad redigerarens nodbibliotek visar; händelsetypen är vad som lagras på utlösaren.
 
-Varje händelse i katalogen nedan finns i den enda katalogen; det finns inga
-domänhändelser deklarerade någon annanstans.
+### Pull requests
 
-## Arbetsyte-, agent- och repohändelser
+| Väljaretikett | Händelsetyp | Utlöses när | Variabler | Inbyggd lyssnare |
+| --- | --- | --- | --- | --- |
+| Extern PR öppnad | `ExternalPrDetected` | En pull request öppnad på kodvärden, inte från Control Center | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` | `external_pr_welcome` |
+| PR publicerad | `PullRequestPublished` | En pull request öppnad från Control Center eller av en agent | `pr_id`, `repo_owner`, `repo_name` | |
+| PR-status ändrad | `PullRequestStatusChanged` | Pull requesten slås samman, stängs, öppnas, öppnas igen eller godkänns | `status`; `pr_id`, `repo_full_name`, `pr_number` när de är kända | `release_notes` (filtrerad till `merged`) |
+| PR sammanslagen | `PrMerged` | Pull requesten slås samman, varken stängs eller öppnas igen | `pr_id`, `agent_id` | |
+| PR-huvud ändrat | `PrHeadChanged` | Nya commits pushas till en öppen pull request | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` | |
+| Granskning blev inaktuell | `ReviewBecameStale` | Nya commits flyttar pull requesten förbi den commit som en färdig AI-granskning läste | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` | |
 
-| Händelse            | Nyttolast                                              | Utlöses när                                             |
-| ------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| `WorkspaceCreated`  | `workspaceId`                                          | Arbetsytan skapas                                       |
-| `AgentRunCompleted` | `agentId`, `runId?`, `workspaceId?`, `conversationId?` | Agentens processström tar slut, innan det slutliga tillståndet skrivs. Behålls enbart för PR-konversationsbryggan och analys |
-| `AgentRunSettled` | `agentId`, `workspaceId`, `runId`, `status`, `endReason`, `costMicros`, `wakeIds`, `spaceId?`, `conversationId?`, `limitResetsAt?`, `requestedByUserId?`, `wakeReason?` | Ett körnings slutliga tillstånd skrivs; publiceras exakt en gång per körning. `endReason` är `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` eller `serverStopped`. En subagents körning publicerar ingen |
-| `GoalSettled` | `goalId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `status`, `hold?`, `summary?`, `requestedByUserId?` | Ett mål avslutas, eller börjar vänta på en persons granskning |
-| `WakeRuleEnded` | `ruleId`, `workspaceId`, `spaceId`, `conversationId`, `agentId`, `reason`, `requestedByUserId?` | Ett schema eller en bevakning avslutas (avfyrade sin enda gång, gick ut, använde sina körningar eller sin kostnad, avbröts, dess mål avslutades, dess person lämnade) |
-| `AgentAwaitingInput` | `workspaceId`, `kind`, `summary`, `spaceId?`, `conversationId?`, `agentId?`, `agentName?` | En agent börjar vänta på en människa: ett godkännande, en `ask_user`-fråga eller en körning som står still på grund av inloggningsuppgifter (`kind` är `approval`, `question` eller `credential`) |
-| `RepoAdded`         | `repoId`, `path`, `workspaceId`                        | Ett repo registreras; startar kodindexering i bakgrunden |
-| `SkillUpdated`      | `workspaceId`, `slug`, `origin`, `computedHash`, `scanVerdict?` | En skill installeras eller uppdateras och bär sitt scanresultat från leveranskedjan |
+**PR-status ändrad** är den enda händelseutlösaren med ett filter i redigeraren: välj en eller flera statusar under **Bara när statusen är**.
 
-## PR- och granskningshändelser
+### Ärenden
 
-Det första blocket är PR:ens egen livscykel. Det andra är **bevakningen av egna
-PR:er**: signaler om en PR som *du* har öppnat, som var och en bär `forUserId` så
-att avsökningen kan dirigera dem till personen de gäller i stället för att sända
-ut dem.
+| Väljaretikett | Händelsetyp | Utlöses när | Variabler | Inbyggd lyssnare |
+| --- | --- | --- | --- | --- |
+| Ärende skapat | `TicketCreated` | Ett ärende skapas i den här arbetsytan | `ticket_id` | |
+| Ärendestatus ändrad | `TicketStatusChanged` | Ett ärende flyttas mellan statusar | `ticket_id`, `from`, `to` | |
+| Ärende tilldelat | `TicketAssigned` | Ett ärende tilldelas en person, agent eller team | `ticket_id`, `ticket_title`; `ticket_body`, `ticket_url` när de är satta | `ticket_to_pr` |
+| Ärende klart | `TicketCompleted` | Ett ärende slutförs utan fel | `ticket_id` | |
+| Ärende misslyckades | `TicketFailed` | En agentkörning misslyckades och ärendet markeras som misslyckat | `ticket_id`, `error_message` | |
+| Ärende avbrutet | `TicketCancelled` | Ett ärende avbryts och fortsätter inte | `ticket_id` | |
 
-| Händelse                   | Nyttolast                                                                | Utlöses när                                                                                                                         |
-| -------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `PullRequestPublished`     | `prId`, `workspaceId`, `repoOwner`, `repoName`                           | En agent öppnar en PR                                                                                                               |
-| `PullRequestStatusChanged` | `status`, `workspaceId`, `prId?`, `repoFullName?`, `prNumber?`           | En PR slås samman, stängs, öppnas, återöppnas eller godkänns                                                                         |
-| `PrMerged`                 | `prId`, `workspaceId`, `agentId`                                         | En PR slås samman – en smal signal enbart för sammanslagning, bevarad för analys och aviseringar                                    |
-| `PrReviewRequested`        | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | GitHub begär serveranvändarens granskning (aviseringsavsökningen, `review_requested`)                                              |
-| `PrMentioned`              | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`            | Serveranvändaren nämns i en PR (aviseringsavsökningen, `mention`)                                                                   |
-| `ExternalPrMerged`         | `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `mergedByLogin?` | En externt spårad PR (inte från en agent) slogs samman, upptäckt av GitHubs aviseringsavsökning; mappas till aviseringskategorin `prMerged` |
-| `ExternalPrDetected`       | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `author`, `workspaceId?` | En PR utan agent hittades via avsökning – endast för pipelines (driver `external_pr_welcome`), höjer ingen avisering                 |
-| `PrHeadChanged`            | `repoOwner`, `repoName`, `prNumber`, `prTitle`, `previousHeadSha`, `headSha`, `workspaceId` | PR:ens head-SHA flyttades – författaren pushade                                                        |
-| `ReviewBecameStale`        | `workspaceId`, `spaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `reviewedHeadSha`, `headSha` | En avslutad AI-granskning beskriver inte längre den PR den granskade. Utlöses bara när det finns en granskning för den ersatta commiten, så den förblir en signal i stället för en ping vid varje push |
+### Ytor och meddelanden
 
-### Bevakningen av egna PR:er
+| Väljaretikett | Händelsetyp | Utlöses när | Variabler | Inbyggd lyssnare |
+| --- | --- | --- | --- | --- |
+| Meddelande mottaget | `MessageReceived` | Ett nytt meddelande kommer in i en yta | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` | |
+| Yta borttagen | `SpaceDeleted` | En yta tas bort | `space_id` | `pr_merged_cleanup` |
+| Yta arkiverad | `SpaceArchived` | En yta arkiveras | `space_id` | |
+| Klargöring av yta ändrades | `SpaceProvisioningChanged` | Klargöringen av en ytas worktrees startar, slutförs eller misslyckas | `space_id`, `status` | |
 
-Alla sex bär `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle` och en
-valfri `forUserId`.
+### Miljöer
 
-| Händelse                  | Ytterligare nyttolast                                                                | Utlöses när                                                                    |
-| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `PrMergeReadinessChanged` | `ready`, `reason`                                                                    | En PR du har skapat blev sammanslagningsbar, eller slutade vara det           |
-| `PrReviewDecisionChanged` | `decision`, `reviewersRemaining`, `approverLogin?`                                   | En granskare godkände, begärde ändringar eller fick ett godkännande avvisat   |
-| `PrChecksStatusChanged`   | `failing`, `failingCheckName?`, `failingCheckUrl?`                                   | CI blev rött, eller återhämtade sig                                           |
-| `PrCommentMentioned`      | `commentId`, `authorLogin`, `bodyPreview`, `isReviewComment`, `threadId?`, `path?`, `line?` | Någon nämnde dig i en PR-kommentar eller granskningskommentar            |
-| `PrThreadReplied`         | `commentId`, `authorLogin`, `bodyPreview`, `threadId?`, `path?`, `line?`             | Någon svarade i en granskningstråd du är med i                                |
-| `PrThreadResolved`        | `threadId`, `commentId?`, `path?`, `line?`                                           | Någon löste en granskningstråd du är med i                                    |
+| Väljaretikett | Händelsetyp | Utlöses när | Variabler | Inbyggd lyssnare |
+| --- | --- | --- | --- | --- |
+| Miljöstatus ändrad | `EnvironmentStatusChanged` | En ytmiljö byter till en ny status | `space_id`, `environment_id`, `status` | |
+| Miljö klar | `EnvironmentReady` | En ytmiljö har startat och kan användas | `space_id`, `environment_id`; `url` när den har en adress | |
+| Miljö borttagen | `EnvironmentDestroyed` | En ytmiljö tas ner | `space_id`, `environment_id` | |
+| Miljöprocess avslutad | `EnvironmentProcessExited` | En process som körs av en miljö avslutas | `space_id`, `environment_id`, `component_id`, `exit_code` | |
 
-### Bevakningen av pull requests
+### Arbetsyta
 
-Publiceras av den öppna pull request-pollaren för varje pull request den pollar, oavsett vem som skrev den, för agenters `on:pr_*`-bevakningar. Alla tre bär `workspaceId`, `repoOwner`, `repoName`, `prNumber`, `prTitle`, `headRef` och `authorLogin`.
+| Väljaretikett | Händelsetyp | Utlöses när | Variabler | Inbyggd lyssnare |
+| --- | --- | --- | --- | --- |
+| Repo tillagt | `RepoAdded` | Ett repo kopplas till den här arbetsytan | `repo_id`, `repo_local_path`, `repo_name` (checkoutens mappnamn), `analyze_architecture` (alltid sant) | `index_code` |
+| Skill uppdaterad | `SkillUpdated` | En skill installeras eller uppdateras | `slug`, `origin`, `computed_hash`; `scan_verdict` när den skannas | `skill_analysis` |
+| Budgettröskel passerad | `BudgetThresholdCrossed` | En arbetsytas eller agents utgiftsgräns passeras | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` | |
+| Mötesinspelning stoppad | `MeetingRecordingStopped` | En mötesinspelning avslutas | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` | `meeting_summary` |
 
-| Händelse | Ytterligare nyttolast | Utlöses när |
-| ----------------------- | ----------------------------------------------- | ---------- |
-| `PrWatchChecksSettled` | `passing`, `failedChecks`, `failedCheckUrl?` | Varje kontroll på pull requestens head är klar |
-| `PrWatchReviewActivity` | `decision`, `decisionChanged`, `newComments` | Pull requesten fick en granskning eller nya kommentarer |
-| `PrWatchClosed` | `merged` | Pull requesten mergades eller stängdes |
+## Övriga starter
 
-## Meddelandehändelser
+| Start | Variabler |
+| --- | --- |
+| Manuell körning | Pipelinens deklarerade indata, under deras nycklar. En indata av typen **Arkiv** sätter `repo_id`, `repo_local_path` och `repo_full_name`, samt `repo_owner` och `repo_name` när repot har en forge-remote |
+| Schema | `trigger_id`, `planned_at` (när körningen skulle ske, ISO 8601) |
+| Webhook | `trigger_id`, `raw_body`; `payload` (innehållet avkodat, när det är ett JSON-objekt) och `eventAction` (när avsändaren anger en) |
 
-| Händelse                   | Nyttolast                                                                                                                  | Utlöses när                                                                                                                                                                                 |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageReceived`          | `spaceId`, `messageId`, `senderName`, `contentPreview`, `isAgentMessage`, `workspaceId?`, `mentions`, `requestedByUserId?`, `senderUserId?` | Ett nytt meddelande kommer in                                                                                                                                          |
-| `SpaceCreated`             | `spaceId`, `workspaceId`                                                                                                   | En yta skapas                                                                                                                                                                               |
-| `SpaceDeleted`             | `spaceId`, `workspaceId`                                                                                                   | En yta tas bort                                                                                                                                                                             |
-| `SpaceProvisioningChanged` | `workspaceId`, `spaceId`, `status`, `step?`                                                                                | Ytans arbetsyta går in i provisionering, når ett steg (klona ett repo, checka ut en PR, sätta upp en agent) eller växlar till redo/misslyckad – chattbryggan berättar om det på sitt uppgiftskort |
+## Variabler som varje körning har
 
-## Ärendehändelser
+| Variabel | Beskrivning |
+| --- | --- |
+| `workspace_id` | Arbetsytan som pipelinen körs i |
+| `pipeline_run_id` | Den här körningen |
+| `step_id` | Steget som läser den |
+| `requested_by_user_id` | Medlemmen som startade körningen; saknas när en händelse, ett schema eller en webhook startade den |
 
-| Händelse               | Nyttolast                                                                                                                    | Utlöses när                              |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `TicketCreated`        | `ticketId`, `workspaceId`                                                                                                    | Ett ärende skapas                        |
-| `TicketAssigned`       | `ticketId`, `ticketTitle`, `ticketBody?`, `ticketUrl?`, `assignedAgentId?`, `assigneeType`, `assignedTeamId?`, `workspaceId` | Ärendet tilldelas en principal eller ett team |
-| `TicketCompleted`      | `ticketId`                                                                                                                   | Arbetet slutförs (terminalt)             |
-| `TicketFailed`         | `ticketId`, `errorMessage`                                                                                                   | Agenten misslyckas (terminalt)           |
-| `TicketCancelled`      | `ticketId`                                                                                                                   | Ärendet avbryts (terminalt)              |
-| `TicketStatusChanged`  | `ticketId`, `workspaceId`, `from`, `to`                                                                                      | Varje statusändring                      |
-| `TicketReassigned`     | `ticketId`, `workspaceId`, `fromAgentId?`, `toAgentId?`                                                                      | Ärendet tilldelas på nytt                |
-| `TicketDetailsUpdated` | `ticketId`, `workspaceId`                                                                                                    | Titel, beskrivning eller prioritet ändras |
+Varje steg skriver också sitt resultat under sin egen **Utdatanyckel**, som senare steg läser på samma sätt. Redigerarens lista med **Infoga en variabel** visar vad ett steg kan läsa vid den punkten i grafen.
 
-## Händelser i uppgiftslivscykeln
+## Övriga händelser
 
-Den enhetliga strömmen för uppgiftslivscykeln – en dispatchad agentkörning,
-nycklad på sitt körloggs-id. Varje händelse bär `taskId`, en monoton `seq` per
-uppgift, `workspaceId?`, `agentId?` och en `phase`; raderna nedan listar bara de
-ytterligare fälten.
+Dessa händelser meddelar personer, väcker agenter eller uppdaterar appen, men kan inte starta en pipeline.
 
-| Händelse                    | Nyttolast                     | Utlöses när                                                                                      |
-| --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `TaskDispatched`            | —                             | Uppgiften lämnas till en backend för körning                                                     |
-| `TaskRunning`               | —                             | Uppgiften började producera utdata                                                               |
-| `TaskWaitingLocalDirectory` | `lockedPath`, `holderTaskId?` | Uppgiften parkeras – en annan uppgift äger sökvägslåset på disken som den behöver                |
-| `TaskProgress`              | `note?`                       | Framstegskontrollpunkt mitt i körningen                                                          |
-| `TaskMessage`               | `messageType`, `content`      | Strömmat meddelande (text/thinking/tool_use/tool_result/error); rapporteras under fasen `progress` |
-| `TaskCompleted`             | `summary?`                    | Uppgiften slutfördes                                                                             |
-| `TaskFailed`                | `errorMessage`                | Uppgiften avslutades med ett fel                                                                 |
-| `TaskCancelled`             | —                             | Uppgiften avbröts före slutförandet                                                              |
-
-Enumen `TaskPhase` har också en medlem `queued`, men ingenting publicerar en
-köad händelse – det finns ingen klass `TaskQueued`. En uppgifts första
-observerbara ram är `TaskDispatched`.
-
-## Pipelinehändelser
-
-| Händelse               | Nyttolast                                     | Utlöses när                                                                 |
-| ---------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
-| `PipelineRunCompleted` | `workspaceId`, `pipelineRunId`, `templateId`  | Körningen slutförs                                                          |
-| `PipelineRunCancelled` | `workspaceId`, `pipelineRunId`, `templateId`  | Körningen avbryts (av användaren eller systemet) – ett avsiktligt stopp, inte ett fel |
-| `PipelineRunFailed`    | `workspaceId`, `pipelineRunId`, `templateId`, `errorMessage` | Körningen misslyckas                                          |
-
-Bara terminala övergångar publiceras. Det finns ingen `PipelineRunStarted` och
-ingen händelse per steg: ett stegs framsteg når klienter via körningens egna
-rader och uppgiftslivscykelströmmen för vilken agent det än dispatchade, inte via
-bussen.
-
-## Observerbarhetshändelser
-
-| Händelse                 | Nyttolast                                                                                                | Utlöses när               |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `ActivityLogged`         | `id`, `actorType`, `actorId?`, `action`, `entityType`, `entityId?`, `details?`, `workspaceId?`, `runId?` | En post i granskningsloggen skapas |
-| `BudgetThresholdCrossed` | `scopeType`, `scopeId`, `spentMicros`, `budgetMicros`, `isHardStop`                                        | Utgifterna passerar tröskeln |
-
-## Identitets- och medlemskapshändelser
-
-| Händelse                     | Nyttolast                       | Utlöses när                                                                                               |
-| ---------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `WorkspaceMemberAdded`       | `workspaceId`, `userId`, `role` | En användare går med i en arbetsyta (inlösen av inbjudan eller tillägg av administratör)                  |
-| `WorkspaceMemberRemoved`     | `workspaceId`, `userId`         | En medlem tas bort – den användarens livesessioner som är avgränsade till arbetsytan måste kontrollera åtkomsten igen direkt |
-| `WorkspaceMemberRoleChanged` | `workspaceId`, `userId`, `role` | En medlems roll ändras                                                                                    |
-
-Medlemskap är hela identitetsytan på bussen. Skapande av användare och
-återkallning av enheter sker, men de publiceras inte som domänhändelser –
-återkallning verkställs direkt mot livesessioner i stället för att dirigeras via
-bussen.
-
-## Kalender- och möteshändelser
-
-| Händelse                  | Nyttolast                                                                              | Utlöses när                                                                                                 |
-| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `CalendarAuthExpired`     | `workspaceId`, `accountEmail`                                                          | En ansluten kontos OAuth-uppdateringstoken är permanent ogiltig (publiceras en gång per frånkopplingshändelse) |
-| `MeetingStartingSoon`     | `workspaceId`, `eventId`, `title`, `startTime`, `meetingUrl?`                          | En kalenderhändelse börjar inom det konfigurerade förvarningsfönstret                                       |
-| `MeetingRecordingStopped` | `workspaceId`, `meetingId`, `title`, `userNotes`, `transcript`, `summaryInstructions?` | En mötesinspelning slutförs och startar den inbyggda pipelinen `meeting_summary`                            |
-
-## Stationshändelser
-
-| Händelse            | Nyttolast                                     | Utlöses när                                                                                                                      |
-| ------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `RigClosedEvent`    | `workspaceId`, `rigId`, `reason`              | En station försvann, med sin stängningsorsak; konsumenter agerar bara på `backendFailure` – varje annan orsak är begärd eller åtföljs av en `RigReaped` |
-| `RigControlChanged` | `workspaceId`, `rigId`, `controller?`         | En människa tog exklusiv kontroll över en station eller lämnade tillbaka den (`controller` är null vid släpp – händelsen registrerar inte vem som släppte) |
-| `RigReaped`         | `workspaceId`, `rigId`, `reason`, `agentId?`  | Systemet återtog en maskin: inaktivitet, TTL eller vräkning vid minnesbrist (rapporteras som `idleTimeout`), med den drivande agenten |
-
-Att en station **öppnas** är inte en händelse. Starten slutförs och stationens
-rad växlar till redo; ingenting publiceras, så det finns ingen `RigOpened` att
-prenumerera på.
-
-## Deldomäner helt utan händelser
-
-Flera delsystem som utifrån ser händelsedrivna ut är det inte. De listas här
-eftersom deras frånvaro är ett designbeslut värt att känna till innan du börjar
-leta efter en hook:
-
-| Deldomän            | Hur tillståndet i stället rör sig                                                                       |
-| ------------------- | --------------------------------------------------------------------------------------------------------- |
-| Minne               | `propose_fact` och liknande skriver och returnerar; recall läser. Ingenting publicerar vid ett faktum eller en konflikt |
-| Orkestrering        | Förslaget, dess godkännande och den genererade pipelinekörningen är rader och RPC-anrop                 |
-| Plandokument        | `submit_plan` skriver en revision; godkännandet materialiserar en orkestrering. Inget av dem annonseras |
-| Artefakter          | `publish_artifact` / `revise_artifact` skriver revisioner direkt                                        |
-| Godkännanden        | Eskalering hanteras inuti arbetsflödestjänsten för godkännanden                                         |
-| Ärendesynk          | Leverantörskoordinatorn prenumererar på ärendehändelserna ovan; inkommande webhooks tillämpas direkt    |
-| Kalenderuppdatering | En synk upsertar händelser och klienten läser om; det finns ingen uppdateringsutsändning                |
-
-## Prenumeranter
-
-Varje prenumerant nedan konstrueras inuti `runCcServer` (eller en tjänst som den
-bygger). Det finns ingen prenumerant på klientsidan.
-
-| Prenumerant                         | Händelser den konsumerar                                                                             |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `WorkspaceSeeder`                   | `WorkspaceCreated`                                                                                   |
-| Sådd av eval-sviten för startpaketet (inline) | `WorkspaceCreated`                                                                          |
-| Provisionering av chattyta (inline) | `SpaceCreated`                                                                                       |
-| `PipelineTriggerDispatcher`         | Varje `DomainEvent`; varje aktiverad trigger filtrerar på sin egen typ                               |
-| `SubPipelineResumeListener`         | `PipelineRunCompleted`, `PipelineRunFailed`                                                          |
-| `PipelineCostRollupListener`        | `AgentRunSettled`                                                                                    |
-| `BudgetEvaluationListener`          | `AgentRunSettled`                                                                                    |
-| `MeetingSummaryReconciler`          | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` (endast körningar av `meeting_summary`) |
-| `PipelineStepResumeListener`        | `AgentRunSettled`                                                                                    |
-| `AgentRunTaskCompleter`             | `AgentRunSettled`                                                                                    |
-| `GoalSupervisor`                    | `AgentRunSettled` — avgör målets nästa steg                                                          |
-| `CheckerDispatchListener`           | `AgentRunSettled` — köar granskaren som en väckning; hoppar över målsegment och granskningar         |
-| `TeamRoutingService`                | `AgentRunSettled`, `TicketAssigned`                                                                  |
-| `WakeQueueService` | `AgentRunSettled` — levererar väckningar som väntade på att körningen skulle avslutas |
-| `WakeRuleService` | `AgentRunSettled` (självstyrda loopar), `GoalSettled` (avslutar ett måls scheman), `PrWatch*`, `EnvironmentProcessExited`, `EnvironmentReady`, ärendens och pipelinekörningars slut (bevakningar), `WorkspaceMemberRemoved` (avslutar den personens scheman) |
-| `PeerAskService` | `AgentRunSettled` — avgör frågor som agenter ställt till varandra och väcker den som frågade |
-| `LimitParkService` | `AgentRunSettled` med `usageLimit` — väntar på leverantörens återställning |
-| `ImprovementReviewService` | `GoalSettled` (ett verifierat mål) och `AgentRunSettled` — köar förbättringsgranskningen och läser dess resultat |
-| Pipeline-målsteg (`goal.pursue`) | `GoalSettled`, `AgentRunSettled`, `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled` — återupptar steget, debiterar orkestreringen och följer pipelinekörningen |
-| `OrchestrationRunListener`          | `PipelineRunCancelled`, `PipelineRunFailed`                                                          |
-| `MultiVendorTicketSyncCoordinator`  | `TicketCreated`, `TicketAssigned`, `TicketReassigned`, `TicketStatusChanged`, `TicketDetailsUpdated` |
-| `WorktreeGcListener`                | `TicketCompleted`, `TicketCancelled`, `SpaceDeleted`, `PrMerged`, `PullRequestStatusChanged`         |
-| `ChatBridgeService`                 | `MessageReceived`, `SpaceProvisioningChanged`                                                        |
-| `ActivityLogPersister`              | `ActivityLogged`                                                                                     |
-| `RigEventListener`                  | `RigControlChanged`, `RigReaped`, `RigClosedEvent` – injicerar ett meddelande på klarspråk i den drivande agentens styrkanal |
-| `StaleReviewWatcher`                | `PrHeadChanged` – publicerar `ReviewBecameStale` bara när det finns en avslutad granskning för den ersatta commiten |
-| `GitHubPrConversationBridge`        | `AgentRunCompleted` – utgående svar i PR-samtal                                                      |
-| `NotificationFeedRecorder`          | De tjugotvå händelserna i aviseringsklassen nedan                                                    |
-| `RemoteEventForwarder`              | De tjugotvå plus `TicketReassigned` och varje `TaskLifecycleEvent`. De tre medlemskapshändelserna ogiltigförklarar bara dess medlemskapscache per arbetsyta; de vidarebefordras inte som ramar |
-| `LocalRpcServer` / `RemoteRelayHost` | `WorkspaceMemberRemoved` – släpper den användarens anslutna arbetsyteprenumerationer; socketen förblir öppen |
-
-`TicketAssigned` är en gransknings- och aviseringssignal och en pipelinetrigger.
-Tilldelning till en agent registrerar ägarskap och startar ingen körning – det
-finns ingen ärendedispatch. Tilldelning till ett team (`assignedTeamId` satt) är
-undantaget: `TeamRoutingService` dispatchar teamledaren.
-
-Live-toastar kommer från ramarna på tråden nedan.
-
-## Aviseringsmappning
-
-På servern omvandlar `NotificationFeedRecorder` och `RemoteEventForwarder` dessa
-händelser till trådramar av typen `notifications/*` (`notification_wire.dart`).
-På klienten omvandlar `RpcNotificationMapper` → `mapNotificationFrame` en ram
-till en `AppNotification`.
-
-Det finns exakt **sjutton** aviseringskategorier. Flera händelser mappas till mer
-än en trådmetod, eftersom ramen bär kanten (misslyckades kontra återhämtade sig)
-medan kategorin bär frågan (”vad gör CI?”).
-
-| Kategori               | Källhändelse              | Trådmetod                                                              |
-| ---------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| `newMessage`           | `MessageReceived`         | `notifications/message_received` (nämner dig)                          |
-| `agentRunCompleted`    | `MessageReceived`         | `notifications/message_received` (`is_agent_message`, nämner inte dig) |
-| `agentAwaitingInput`   | `AgentAwaitingInput`      | `notifications/agent_awaiting_input`                                   |
-| `ticketAssigned`       | `TicketAssigned`          | `notifications/ticket_assigned`                                        |
-| `ticketStatusChanged`  | `TicketStatusChanged`     | `notifications/ticket_status_changed`                                  |
-| `pullRequestPublished` | `PullRequestPublished`    | `notifications/pr_published`                                           |
-| `prMerged`             | `PrMerged`                | `notifications/pr_merged`                                              |
-| `prMerged`             | `ExternalPrMerged`        | `notifications/external_pr_merged`                                     |
-| `prMentioned`          | `PrMentioned`             | `notifications/pr_mentioned`                                           |
-| `prMentioned`          | `PrCommentMentioned`      | `notifications/pr_comment_mentioned`                                   |
-| `reviewRequested`      | `PrReviewRequested`       | `notifications/pr_review_requested`                                    |
-| `reviewStale`          | `ReviewBecameStale`       | `notifications/review_stale`                                           |
-| `prMergeReadiness`     | `PrMergeReadinessChanged` | `notifications/pr_ready_to_merge` / `pr_merge_blocked`                 |
-| `prReviewDecision`     | `PrReviewDecisionChanged` | `notifications/pr_approved` / `pr_changes_requested` / `pr_review_dismissed` |
-| `prChecksStatus`       | `PrChecksStatusChanged`   | `notifications/pr_checks_failed` / `pr_checks_recovered`               |
-| `prThreadActivity`     | `PrThreadReplied`         | `notifications/pr_thread_replied`                                      |
-| `prThreadActivity`     | `PrThreadResolved`        | `notifications/pr_thread_resolved`                                     |
-| `meetingStartsSoon`    | `MeetingStartingSoon`     | `notifications/meeting_starting_soon`                                  |
-| `calendarAuthExpired`  | `CalendarAuthExpired`     | `notifications/calendar_auth_expired`                                  |
-| `rigStatusChanged`     | `RigControlChanged`       | `notifications/rig_control_changed`                                    |
-| `rigStatusChanged`     | `RigReaped`               | `notifications/rig_reaped`                                             |
-| `rigStatusChanged`     | `RigClosedEvent`          | `notifications/rig_closed`                                             |
-
-Ramen för stationens övertagande levereras inte tillbaka till den som tog över,
-ett släpp filtreras inte (händelsen registrerar inte vem som släppte), och bara
-en stängning med `backendFailure` ger en `rig_closed`-ram – de andra orsakerna är
-antingen begärda eller redan täckta av återtaganderamen.
-
-`AgentAwaitingInput` publiceras av `AgentAwaitingInputPublisher`, som bevakar
-registren för godkännanden och blockerade inloggningsuppgifter efter nya poster
-och får veta om varje `ask_user`-fråga av `AgentQuestionService`. En väntan är en
-händelse; ingenting publiceras när väntan tar slut.
-
-De fem kategorierna för egna PR:er bär `forUserId`, så de når skaparen i stället
-för alla i arbetsytan.
-
-Fem ramar för långvarigt arbete, var och en adresserad till den person den gäller (`for_user_id`): `notifications/goal_settled` (från `GoalSettled`), `notifications/wake_rule_ended` (från `WakeRuleEnded`), `notifications/improvement_proposed`, `notifications/pipeline_run_held` (en pipelinekörning som hålls vid sin orkestrerings kostnadstak) och `notifications/waiting_digest` (en gång om dagen, vad som väntar på en person). Varje bär `notification_kind`: `notify` mappas till `agentRunCompleted`, `question` och `review` till `agentAwaitingInput`. Varje aviserande ram bär nu `notification_kind`, och en ram med `quiet: true` (ett schema som avslutades, ett mål som avslutades) når aviseringscentret utan toast, ljud eller högljudd push.
-
-`RemoteEventForwarder` vidarebefordrar dessutom `TicketReassigned` som
-`notifications/ticket_reassigned` och varje `TaskLifecycleEvent` som
-`notifications/task_<phase>`. Ingen av dem mappas till en aviseringskategori –
-de driver live-UI, inte aviseringscentralen. Medlemskapshändelser vidarebefordras
-inte som ramar: de ogiltigförklarar vidarebefordrarens cache, och
-sessionsvärdarna släpper den borttagna medlemmens arbetsyteprenumerationer.
+| Område | Händelser |
+| --- | --- |
+| Agentkörningar | `AgentRunSettled` (en körnings slutliga tillstånd skrivs, en gång per körning, med en slutorsak: `completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` eller `serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked` och uppgifternas livscykelhändelser (`TaskDispatched`, `TaskRunning`, `TaskWaitingLocalDirectory`, `TaskProgress`, `TaskMessage`, `TaskCompleted`, `TaskFailed`, `TaskCancelled`) |
+| Mål och scheman | `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest` |
+| Pull requests | `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`; för pull requests du skrev, `PrMergeReadinessChanged`, `PrReviewDecisionChanged`, `PrChecksStatusChanged`, `PrCommentMentioned`, `PrThreadReplied`, `PrThreadResolved`; för agenters bevakningar av pull requests, `PrWatchChecksSettled`, `PrWatchReviewActivity`, `PrWatchClosed` |
+| Pipelines | `PipelineRunCompleted`, `PipelineRunFailed`, `PipelineRunCancelled`, `PipelineRunHeld` (pausad vid orkestreringens kostnadstak), `PipelineNotificationRequested` (ett steg **Skicka avisering**) |
+| Ärenden | `TicketReassigned`, `TicketDetailsUpdated` |
+| Ytor och dokument | `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged` |
+| Arbetsyta och medlemmar | `WorkspaceCreated`, `WorkspaceRestored`, `ImportedAuthorityAccepted`, `WorkspaceMemberAdded`, `WorkspaceMemberRemoved`, `WorkspaceMemberRoleChanged`, `UserProfileChanged`, `ActivityLogged` |
+| Kalender | `CalendarAuthExpired`, `MeetingStartingSoon` |
+| Riggar | `RigControlChanged` (en person tog över eller lämnade kontrollen), `RigReaped` (systemet återtog en overksam eller utgången maskin), `RigClosedEvent` (en rigg försvann) |
 
 ## Se även
 
-- [Domänhändelser](/sv-SE/handbok/koncept/domanhandelser/)
-- [Pipelinetriggers](/sv-SE/handbok/how-to-guider/pipelinetriggers/)
+- [Ställ in pipelinetriggers](/sv-SE/handbok/how-to-guider/pipelinetriggers/)
+- [Pipelines och automatisering](/sv-SE/handbok/koncept/pipelines/)
+- [Pipelinesteg](/sv-SE/handbok/referens/pipeline-steg/)
 - [Aviseringar](/sv-SE/handbok/how-to-guider/aviseringar/)

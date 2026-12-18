@@ -2,7 +2,7 @@
 title: Nastavte integraci GitHub
 description: Přihlas se na GitHub, aby fungovala plocha PR, registrace repozitářů a běhy agentů.
 slug: cs-CZ/prirucka/navody/integrace-github
-sourceHash: 91d84087032851980fe1171c96b80e5d4dec668f
+sourceHash: 265d42fe990c85b0b684b153516e29bcc51a1532
 ---
 
 Tenhle návod bere ty části nastavení, které patří ke GitHubu. GitHub je jeden
@@ -17,13 +17,6 @@ je pracovní prostor míchá, je v
   [Vytvořte GitHub App](/cs-CZ/prirucka/navody/github-app/)), nebo Control
   Center Connect, podle volby vlastníka serveru v **Nastavení → Server →
   Jednotné přihlášení**
-
-:::note[Přihlašovací údaje leží na serveru, u tebe]
-Na stroji, na kterém píšeš, se neukládá nic. Tvoje přihlášení ke GitHubu drží
-`cc_server`, klíčované tvým id uživatele, a použije ho každé zařízení, ze
-kterého se přihlásíš: plocha, web i telefon. Jiný člen téhož serveru ho
-použít nemůže a přihlásí se sám.
-:::
 
 ## Přihlas se ke GitHubu
 
@@ -57,71 +50,51 @@ tvým jménem.
 Control Center rozlišuje, stejně jako GitHub, mezi jednáním **jako osoba** a jednáním **jako aplikace**:
 
 | Co se stane | Na GitHubu se zobrazí jako |
-| --- | --- |
-| Všechno, co děláš sám: komentář, review, schválení, merge, žádost o revizi | **Ty**. GitHub označí komentář v konverzaci jako napsaný aplikací Control Center; revize a komentáře k ní u řádků kódu takové označení nemají |
-| AI review, odpovědi agentů a komentáře v konverzacích PR, štítky, práce pipeline a botů | **Bot Control Center**. Na sdílené aplikaci Connect je revize jen botova, pokud ji provozovatel Connectu uvedl pro instalaci; jinak se zobrazí jako odpovědná osoba |
+| ---------------------------------------------------------------------------- | --------------------------------------------------- |
+| Vše, co děláš sám: komentář, revize, schválení, sloučení, žádost o revizory | **Vy** |
+| Revize AI, odpovědi agentů a komentáře v konverzacích PR, štítky, práce pipeline a botů | **Bot Control Center**. Odpovědi bota, které jednají za někoho, začínají **Control Center (for @login)** |
 | Pull request, který za tebe otevře agent, jeho úpravy názvu nebo popisu tohoto pull requestu, jeho pushe a jeho commity | **Ty**. Control Center se uvede jako spoluautor, když je zapnuté uvedení spolupracovníka |
 | Práce, o kterou nikdo nežádal (plány, webhooky) | **Bot Control Center**, i jako autor svých commitů. Na Control Center Connect nikdy nepushuje ani neotevírá pull request |
 
 - **Všechno, co děláš**, běží na **tvém** přihlášení a na ničem jiném. Pokud přihlášen nejsi, aplikace tě vyzve k přihlášení. Žádné jiné pověření tě nezastoupí
-- **Práce bota** dostane token pro jeden repozitář, omezený na to, co tam smí odpovědný člen: člen, který požádal, jinak vlastník pracovního prostoru. Člen, který nesmí pushovat, omezí token na čtení. Botí odpovědi, které jednají za někoho, začínají **Control Center (for @login)**
-- **Agenti otevírají pull requesty přes Control Center**, nikdy ze svého sandboxu, takže pull request je tvůj a pravidla samotného GitHubu ti brání v jeho schválení. Control Center navíc odmítne schválení od člověka, který agenta požádal, a od autora pull requestu. U plánovaného nebo webhookového běhu to platí pro každého správce, který jeho spouštěč zapnul nebo upravil jeho pipeline, zatímco byl zapnutý. Musí to zkontrolovat někdo jiný. Pokud Control Center nedokáže ověřit, kdo pull request otevřel, nebo který účet na forge je tvůj, odmítne a požádá tě, abys to zkusil znovu
-- **Agenti komentují také přes Control Center.** Token GitHubu, který běh agenta dostane, jen čte. Když agent okomentuje pull request, na kterém pracuje, Control Center komentář odešle jako bot, začínající **Control Center (for @login)**, pokud o běh někdo požádal. Agent smí komentovat jen na svém vlastním pull requestu: v tom samém repozitáři, nikdy ne na forku, jehož poslední commit agent pushnul nebo je aktuálním commitem větve svého prostoru. Zmínky @ v komentáři agenta nikoho neupozorní. Agent může také změnit název nebo popis svého vlastního pull requestu, dokud je otevřený. Tato úprava se provede stejným způsobem, jakým byl pull request otevřen (jako ty, když jsi o běh požádal), a ve výchozím nastavení nejdřív vyžaduje schválení. Popis pull requestu si zachovává své zmínky @, a to jak když ho agent otevře, tak když ho upraví, takže lidé, které uvádí, dostanou upozornění
-- **Na Control Center Connect bot nikdy nepushuje ani neotevírá pull request.** Push, vytvoření větve nebo otevření pull requestu tam vyžaduje člověka, který o to požádal, a běží s jeho přihlášením. Plánovaný běh nebo běh podle webhooku, který se pokusí pushovat, se zastaví s hláškou o tom. Aby mohly běhy bez dozoru pushovat, dej pracovnímu prostoru vlastní GitHub App v **Nastavení**
-- **Co umí bot Connectu.** Se sdílenou aplikací Connect bot komentuje, dává štítky a reaguje. Revizi (AI review, komentáře k revizi, žádosti o revizi) zveřejní jen tehdy, když provozovatel Connectu uvedl instalaci tohoto serveru. Jinak revize odejde přes vlastní přihlášení odpovědné osoby a zobrazí se pod jejím jménem. Bot nikdy neotevírá, neupravuje, nezavírá ani nepřejmenovává pull request, neruší cizí revizi a neupravuje ani nemaže komentář; to vyžaduje člověka, který o to požádal, s jeho vlastním přihlášením. Connect nesváže instalaci tvé organizace s jedním serverem Control Center: kterýkoli server, kde se člen s právem pushovat do repozitáře přihlásil přes Connect, může pro ten repozitář získat komentovací token tohoto bota
-- **Server nebo pracovní prostor s vlastní GitHub App** si bota ponechá pro všechno výše uvedené, včetně revizí
+- **Práce bota** dostane token pro jeden repozitář, omezený na to, co tam smí odpovědný člen: člen, který požádal, jinak vlastník pracovního prostoru. Člen, který nesmí pushovat, omezí token na čtení
+- **Pull request, který za tebe otevřel agent, je tvůj**, takže ho nemůžeš schválit ani ty, ani člověk, který o něj požádal. Revizi musí udělat někdo jiný
 - **Schvaluje jen zveřejněná revize AI**: bot schválí pull request, když jeho revize říká Ship, a nikdy pull request, který otevřel agent. Nic jiného z automatizace neschvaluje
-
-Když propojíš repozitář, Control Center ověří, že ho tvůj účet vidí, a upozorní tě, pokud GitHub App není nainstalována u jeho organizace nebo repozitář nezahrnuje, s odkazem na opravu. Propojit a odpojit repozitář může admin pracovního prostoru; checkout mimo vlastní úložiště pracovního prostoru může propojit jen vlastník serveru. Viz [Přidejte repozitáře do pracovního prostoru](/cs-CZ/prirucka/navody/pridani-repozitaru/).
-
-Propojení se váže na trvalé GitHub id repozitáře, takže přejmenování nebo převod nic nevyžaduje. Když cesta později pojmenuje jiný repozitář, Control Center mu přestane cokoli posílat a zobrazí upozornění, dokud admin pracovního prostoru neklikne na **Znovu propojit**.
+- **Na sdílené aplikaci Connect** bot komentuje, označuje štítky a reaguje, ale revize zveřejňuje jen pro instalace, které provozovatel Connectu uvedl, a nikdy nepushuje ani neotevírá pull request. Aby běhy bez dozoru mohly pushovat, dej pracovnímu prostoru vlastní GitHub App. Viz [Sdílený bot](/cs-CZ/prirucka/referencni-prirucka/connect/#sdílený-bot)
 
 Otevření kódu repozitáře (soubory, diffy, hledání, terminál) potřebuje jak jeho přidělení v pracovním prostoru, tak tvé přihlášení ke GitHubu, které ho může číst. Admini pracovního prostoru se řídí stejným pravidlem; výjimku má jen vlastník serveru.
 
-## Co ti integrace dá
-
-| Funkce                    | Jak                                                                                                                                                                         |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Seznam a detail PR        | GitHub REST API, ze serveru, na tvém vlastním přihlášení                                                                                                                    |
-| Běhy kontrol              | GitHub Checks API                                                                                                                                                           |
-| Publikování revize        | Krok vázaný na uživatele, který odešle tvoji revizi do PR, tvým jménem                                                                                                      |
-| Registrace repozitáře     | Checkout se přijme, když remote `origin` míří na github.com, nebo na gitlab.com / bitbucket.org                                                                             |
-| Přístup agentů ke GitHubu | V běhu jde `git fetch` přes Control Center, který stáhne repozitáře, se kterými běh pracuje, tokenem jen pro čtení, který běh nikdy nedrží. `gh` je čte tokenem jen pro čtení, který Control Center vydá na požádání a odvolá při skončení běhu. Pushe, pull requesty, jejich úpravy a komentáře jdou přes Control Center |
-| Upozornění                | Dotazování na doručenou poštu oznámení GitHubu na serveru vyvolá „Zmíněn v pull requestu“ a „Vyžádána kontrola“                                                             |
-| Profily uživatelů         | Karty profilu při najetí a filtrování PR podle autora                                                                                                                       |
-
-Některé cesty použijí GraphQL API místo REST tam, kde je to levnější: aktivita
-větví pro výběr při sestavování PR a živý stav revize, podle kterého se pozná,
-jestli oznámení „Vyžádána kontrola“ pořád čeká.
+Control Center také sleduje tvoje oznámení z GitHubu, takže se zmínka v pull requestu nebo žádost o revizi dostane k tobě jako upozornění.
 
 ## Sleduj výpadky GitHubu
 
-V záhlaví se objeví stavový čip, když některý poskytovatel hlásí problémy.
-Týká se GitHubu, Claude, OpenAI a Kimi. **Dokud je všechno v pořádku, je
-schovaný.** Jeho přítomnost znamená potíž.
-
-Klikni na čip a otevře se panel **Stav služeb** se stavem každého poskytovatele
-a tlačítkem **Obnovit**. Stavy se samy obnoví každé dvě minuty.
+V titulní liště se objeví stavový čip, když GitHub, Claude, OpenAI nebo Kimi na svých stavových stránkách hlásí potíže; když je všechno v pořádku, je skrytý. Klikni na něj a uvidíš stav každého poskytovatele.
 
 ## Jak agenti na GitHubu jednají
 
-- Agent, který pracuje ve worktree GitHubu, dostane token pro tento jediný repozitář. Smí jen číst kód, issues a pull requesty; komentáře jdou přes Control Center, jak je popsáno výše. Push jde přes Control Center, které se zeptá pravidla **Odeslat na remote** a pak ho předá se zapisovacím tokenem, který agent nikdy nedrží. Viz
-  [Nastavte politiky sandboxu](/cs-CZ/prirucka/navody/politiky-sandboxu/)
-- Práci, kterou jsi zadal ty, commituje jako ty. Když agenta o něco požádáš, nebo commitneš v IDE, jsi autor i committer pod adresou, kterou ověřila tvoje forge: tvou noreply adresou GitHubu z přihlášení na GitHub, nebo na GitLabu a Bitbucketu e-mailem, který tam hlásí tvoje přihlášení. Identita Gitu tvého pracovního prostoru se použije jen pro commit, který uděláš ručně v repozitáři, kde žádná forge neručí za tvou adresu. Pokud k té forge nejsi přihlášen, commity agenta jsou místo toho botovy a poznámky běhu to uvedou
-- Práci, kterou nikdo nežádal, commituje bot. Plánovaný běh nebo běh podle webhooku commituje jako GitHub App pracovního prostoru (`<app>[bot]`, s jeho noreply adresou), nebo jako `Control Center <hi@usectrl.dev>`, když GitHub App není nebo je repozitář na GitLabu či Bitbucketu
-- **Uvádět Control Center jako spolupracovníka** (**Nastavení** → **Vy** → **Commity**) přidá trailer `Co-Authored-By:` pro druhou stranu: Control Center u tvých commitů a u botových commitů každého člověka, který zapnul spouštěč, za nímž běh stojí. Je zapnuté, dokud ho nevypneš. Admin pracovního prostoru o tom může rozhodnout pro všechny pomocí **Uvedení spolupracovníka** v **Nastavení** → **Pracovní prostor** → **Obecné**; tvoje vlastní volba se pak uloží, ale v tom pracovním prostoru se neuplatní. Vlastní připisování Claude Code je vždy vypnuté
-- Tvé commity můžou být podepsané. V **Nastavení** → **Vy** → **Commity** pod **Ověřené commity** zvol **Vytvořit podpisový klíč** a jeho veřejnou polovinu přidej do svého účtu na GitHubu nebo GitLabu jako podpisový klíč; od té chvíle se commity běhů, které si vyžádáš, a commity, které uděláš v IDE, zobrazí jako ověřené. Soukromá polovina zůstává na tvém serveru, takže kdo tenhle server ovládá, může podepisovat commity jako ty, dokud je klíč na tvém účtu; a na GitHubu zůstává commit, který se už zobrazil jako ověřený, ověřený i po odebrání klíče. Bitbucket nemá klíč jen pro podepisování: klíč tam nepřidávej, commity na Bitbucketu se nepodepisují. Botovy commity se nikdy nepodepisují
-- Commity, které uděláš v panelu **Správa zdrojového kódu** v IDE, přeskočí Git hooky repozitáře, jako to dělá `git commit --no-verify`, a Git na serveru ignoruje pomocníky přihlašovacích údajů, editory, externí nástroje pro diff a podepisovací programy, které repozitář nastaví: Git běží na stroji serveru, ve stromu, který může změnit agent nebo pull request. Viz [Commitněte a pushněte z Správy zdrojového kódu](/cs-CZ/prirucka/navody/kontrola-a-slouceni-pr/#commit-a-push-ze-správy-zdrojového-kódu)
-- Každý commit, který agent pushne, se nejdřív zkontroluje, včetně vrstev, které pro stack posílá `stack_publish`. Push, který uvádí někoho jiného, zahodí nebo si přisvojí zásluhu, přidá podpisový řádek, nebo není podepsaný tak, jak říká tvoje nastavení, je odmítnut. Commity, které pushneš sám z IDE, jsou tvoje a takto se nekontrolují
-- Terminál, který otevřeš na stanici, dostane tvoje vlastní přihlášení zúžené na ten jeden repozitář, takže pushe odtamtud jsou tvoje
+- Agent, který pracuje ve worktree GitHubu, dostane token pro tento jediný repozitář. Smí jen číst kód, issues a pull requesty. Pushe, pull requesty a komentáře jdou přes Control Center, který se před pushem zeptá na pravidlo **Odeslat na remote**. Viz [Nastavte politiky sandboxu](/cs-CZ/prirucka/navody/politiky-sandboxu/)
+- Agent může komentovat a upravovat název nebo popis jen svého otevřeného pull requestu. @-zmínky v jeho komentářích nikoho neupozorní
 - Když se token vydat nedá (nikdo odpovědný není přihlášený, aplikace není nainstalovaná u vlastníka, nebo je instalace pozastavená), příkaz, který si ho vyžádal, uvede proč. Žádné záložní pověření neexistuje
 
+## Nastavení přičítání commitů a podepisování
+
+Práci, kterou spustíš z chatu, z pipeline nebo z editoru, commituješ jako ty, pod e-mailem, který GitHub ověřil pro tvé přihlášení. Naplánované a webhookové běhy commitují jako bot a nikdy se nepodepisují. Dokud se v pracovním prostoru nepřihlásíš k forge, tvé běhy tam commitují jako bot.
+
+1. Otevři **Nastavení → Ty → Commity**
+2. Nech **Uvádět Control Center jako spolupracovníka** zapnuté, nebo ho vypni. Správce pracovního prostoru to může rozhodnout za všechny pomocí **Uvedení spolupracovníka** v **Nastavení → Pracovní prostor → Obecné**
+3. Chceš-li, aby GitHub ukazoval tvoje commity jako ověřené, zvol **Vytvořit podpisový klíč** pod **Ověřené commity**, zkopíruj veřejný klíč a přidej ho na GitHubu v **Nastavení → SSH a GPG klíče → Nový SSH klíč** s **Typ klíče** nastaveným na **Podepisovací klíč**. Na GitLabu ho přidej v **Předvolby → SSH klíče** s **Typ použití** nastaveným na **Podepisování**. Nepřidávej ho do Bitbucketu, kde je SSH klíč zároveň přihlášením
+
+:::caution
+Soukromý klíč zůstává na serveru, takže kdo ovládá server, může podepisovat commity jako ty, dokud je klíč na tvém účtu u forge. **Smazat klíč** zastaví podepisování okamžitě.
+:::
+
+Control Center odmítne push agenta, jehož commity jmenují někoho jiného nebo nejsou podepsané tak, jak říkají tvoje nastavení. Jméno a e-mail, které se použijí tam, kde forge za tebe neručí, se nastavují pro každý pracovní prostor; viz [Nastavte si profil pro tento pracovní prostor](/cs-CZ/prirucka/navody/sprava-clenu/#nastav-svůj-profil-pro-tento-pracovní-prostor). Commity vytvořené v panelu **Správa zdrojového kódu** přeskočí git hooky repozitáře; viz [Commit a push ze Správy zdrojového kódu](/cs-CZ/prirucka/navody/kontrola-a-slouceni-pr/#commit-a-push-ze-správy-zdrojového-kódu).
+
+## Otevření profilu osoby nebo týmu
+
+Klikni na avatar nebo jméno uživatele GitHubu v aplikaci a otevře se jeho profil (`/users/<login>`). Ukáže, kdo to je, jeho organizace, rok příspěvků a všechny jeho pull requesty v repozitářích tohoto pracovního prostoru, otevřené, sloučené nebo zavřené, s hledáním. Tým požádaný o revizi otevře profil týmu (`/teams/<org>/<team>`) s jeho členy a jejich pull requesty. Když najedeš myší na jméno, zobrazí se krátká karta. **Obnovit** znovu načte stránku z GitHubu. Paleta příkazů vypisuje členy tvé organizace pod **Členové organizace**.
+
 ## Řešení potíží
-
-### Seznam PR je prázdný a hlásí, že GitHub není připojený
-
-Na tomhle serveru nejsi přihlášený ke GitHubu. Klikni na **Přihlásit se k
-GitHub** v **Nastavení → Vy → Profil → Hostování kódu**. Repozitáře na jiných forge to nezasáhne.
 
 ### Řádek GitHub hlásí, že přihlášení na tomto serveru není nastavené
 
@@ -148,40 +121,15 @@ Vlastník serveru vyměnil klíč Connect serveru, přešel na jiný server Conn
 nebo se datový adresář obnovil na jiný stroj. Přihlášení přes Connect jsou
 vázaná na server, který je vytvořil.
 
-### Přidání repozitáře se odmítne
-
-Registrace vyžaduje všechny tři podmínky: cesta leží uvnitř git work tree, má
-remote `origin` a ten remote míří na podporovanou forge (github.com,
-gitlab.com nebo bitbucket.org). `origin` musí být repozitář, který propojuješ,
-a složku mimo úložiště pracovního prostoru může propojit jen vlastník serveru.
-Viz [Přidejte repozitáře do pracovního prostoru](/cs-CZ/prirucka/navody/pridani-repozitaru/).
-
-### Mám přidělení, ale repozitář říká, že můj účet ho nemůže číst
-
-Tvůj účet na GitHubu nemůže číst ten repozitář, takže jeho kód zůstává pro tebe zavřený i s přidělením v pracovním prostoru. Přihlas se ke GitHubu v **Hostování kódu**, nebo si u GitHubu vyžádej přístup k repozitáři.
-
-### „Váš přístup k GitHub se nepodařilo ověřit“
-
-GitHub nešel dosáhnout kvůli kontrole tvého přístupu, takže Control Center raději odmítl, než aby hádal. Zkus to za chvíli znovu.
-
 ### Revize na Connectu se zobrazují pod mým jménem, ne pod botem
 
 Na sdílené aplikaci Connect bot zveřejňuje revize jen pro instalace, které provozovatel Connectu uvedl. Všude jinde revize odejde přes vlastní přihlášení odpovědné osoby. Aby revize zveřejňoval bot, dej pracovnímu prostoru vlastní GitHub App.
-
-### Po velké zátěži na chvíli přestane fungovat všechno
-
-To je jistič limitu požadavků. GitHub oznamuje primární limit kódem `403`
-s hlavičkou `x-ratelimit-remaining: 0` a časem obnovení. Jakmile takovou
-odpověď uvidí, klient další požadavky odmítne lokálně, bez volání po síti,
-dokud okno nevyprší, aby opakované pokusy limit ještě neprohloubily. Přechodné
-chyby se zkusí znovu nejvýš třikrát, s exponenciální prodlevou, a drží se
-`retry-after`.
 
 ## Související návody
 
 - [Vytvořte GitHub App](/cs-CZ/prirucka/navody/github-app/)
 - [Připojte hostitele kódu](/cs-CZ/prirucka/navody/pripojeni-hostitele-kodu/)
-- [Spravujte API klíče](/cs-CZ/prirucka/navody/api-klice/)
 - [Přidejte repozitáře do pracovního prostoru](/cs-CZ/prirucka/navody/pridani-repozitaru/)
 - [Zkontrolujte a sloučte PR](/cs-CZ/prirucka/navody/kontrola-a-slouceni-pr/)
 - [Mluvte s Control Center z GitHub PR](/cs-CZ/prirucka/navody/konverzace-v-github-pr/)
+- [Pozvání a správa členů](/cs-CZ/prirucka/navody/sprava-clenu/)

@@ -11,7 +11,7 @@ import '../../../../helpers/test_wrap.dart';
 
 PipelineRun _run(int i) => PipelineRun(
   id: 'run-$i',
-  templateId: 'hello',
+  pipelineId: 'hello',
   workspaceId: 'ws-1',
   status: PipelineRunStatus.completed,
   startedAt: DateTime(2026, 1, 1),

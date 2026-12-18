@@ -2,116 +2,41 @@
 title: Anslut en OpenID Connect-leverantör
 description: Koppla valfri OIDC-utfärdare – Pocket ID, Keycloak, Auth0, Zitadel – till inloggningen i Control Center.
 slug: sv-SE/handbok/how-to-guider/sso-oidc
-sourceHash: 7136bc6a64e5a53d8e542a25bdef7e90ec0ced00
+sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Använd den här guiden när din identitetsleverantör talar **OpenID Connect**
-i stället för SAML. Valfri OIDC-certifierad utfärdare fungerar – Pocket ID,
-Keycloak, Auth0, Zitadel, Google Workspace och liknande följer alla samma
-steg; bara platsen där din leverantör visar värdena skiljer sig.
+Alla OIDC-certifierade utfärdare fungerar: Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace och andra följer samma steg.
 
 ## Förutsättningar
 
-- en OIDC-leverantör där du kan skapa en klient – notera dess **klient-ID**
-  och dess **utfärdar-URL** (basen som dokumentet
-  `.well-known/openid-configuration` ligger under), plus dess
-  **klienthemlighet** när klienten är av den konfidentiella typen (publika
-  PKCE-klienter har ingen),
-- en Control Center-server som du administrerar (**serverägare**).
+- En OIDC-leverantör där du kan skapa en klient. Notera dess **klient-ID** och dess **utfärdar-URL** (basen som dokumentet `.well-known/openid-configuration` ligger under), plus dess **klienthemlighet** om det är en konfidentiell klient. En publik klient med PKCE behöver ingen; vissa leverantörer kallar den ”SPA” eller ”native”
+- Utfärdar-URL:en måste vara **https** (`http` endast för `localhost`, `127.0.0.1` eller `::1`)
+- Du är **serverägare**
 
 ## Steg
 
 1. Öppna **Inställningar → Server → Enkel inloggning** och växla till
    **OpenID Connect**.
-2. Fyll i **Utfärdar-URL**, **Klient-ID** och **Klienthemlighet (valfritt)**
-   när leverantören utfärdade en sådan. Control Center hittar endpointerna
-   via utfärdarens standardiserade discovery-dokument – ingen konfiguration
-   per leverantör.
-3. Registrera redirect-URL:en
-   `https://<your-server>/oidc/callback` på den klienten hos leverantören.
+2. Fyll i **Utfärdar-URL** och **Klient-ID**, och **Klienthemlighet (valfritt)** när leverantören utfärdade en sådan.
+3. Registrera redirect-URL:en `https://<your-server>/oidc/callback` på den klienten hos leverantören, och tillåt scopen `openid profile email`.
 4. Om dina grupper ligger under ett annat claim än `groups` anger du
    namnet i **Gruppclaim**; mappa grupper till roller om du vill (SSO kan
    aldrig ge ägarrollen).
-5. Välj medlemskapspolicyn (lägg till i varje arbetsyta automatiskt, eller
-   kräv inbjudningar per arbetsyta), slå på **Använd OpenID Connect för
-   inloggning** och tryck på **Spara anslutning**.
-6. Tryck på **Testa anslutning** – servern hämtar utfärdarens
-   discovery-dokument och bekräftar dess endpointern, så en grön toast
-   betyder att allt utom rundturen via webbläsaren fungerar. Använd
-   [kontrollverktyget nedan](#kontrollera-din-konfiguration-från-den-här-sidan) för
-   att även kontrollera klientregistreringen.
-7. Logga in: anslutningsskärmen i webben visar **Logga in med OpenID
-   Connect**, eller öppna `https://<your-server>/oidc/login` direkt.
+5. Om folk redan har konton på den här servern, bekräfta deras adresser först: se [Så matchar inloggningar befintliga konton](#hur-inloggningar-matchar-befintliga-konton).
+6. Välj medlemskapspolicyn (**Lägg till användare i varje arbetsyta vid första inloggningen**, eller kräv inbjudningar per arbetsyta), slå på **Använd OpenID Connect för inloggning** och tryck på **Spara anslutning**.
+7. Tryck på **Testa anslutning**. Den kontrollerar utfärdarens discovery-dokument, allt utom rundturen via webbläsaren. För att även kontrollera klientregistreringen, använd [kontrollverktyget nedan](#kontrollera-din-konfiguration-från-den-här-sidan).
+8. Logga in: anslutningsskärmen i webben visar **Logga in med OpenID Connect**, eller öppna `https://<your-server>/oidc/login` direkt.
+9. Valfritt: för att göra SSO till enda inloggningssätt, stäng av **Tillåt manuell parkoppling (inbjudningskoder och parkopplingsnycklar)** på kortet **Manuell parkoppling**. Servern vägrar så länge ingen SSO-anslutning är aktiv.
 
-Claims (e-post, namn, grupper) läses från utfärdarens token-endpoint över
-TLS av din server – webbläsaren skickar aldrig in dem, så ingen lokal
-verifiering av JWT-signaturer är inblandad. Klienten bör få begära scopet
-`openid profile email`, vilket är exakt vad Control Center frågar efter.
-
-Eftersom den TLS-kanalen är det enda som autentiserar claimsen måste
-utfärdar-URL:en vara **https** – en utfärdare i klartext skulle låta en
-angripare i nätvägen förfalska identiteter i stor skala. `http` accepteras
-bara för loopback-utfärdare (`localhost`, `127.0.0.1`, `::1`), för lokal
-utveckling.
-
-:::note[Publik klient eller konfidentiell klient?]
-Standardformen – och den rekommenderade – är en **publik klient** som
-använder auktoriseringskodflöde med **PKCE** (RFC 7636): den tillfälliga
-kodverifierare som servern håller ersätter hemligheten och token-utbytet
-binds till den auktoriseringsbegäran som startade det. Det finns ingen
-hemlighet att läcka och en stulen auktoriseringskod är oanvändbar utan
-verifieraren. Vissa leverantörer kallar den här klienttypen "SPA" eller
-"native" när du skapar den.
-
-Om din leverantör i stället utfärdade en **konfidentiell** klient markerar
-du antingen klienten som publik hos leverantören (PKCE är på oavsett), eller
-klistrar in klienthemligheten i anslutningens fält **Klienthemlighet
-(valfritt)**. Hemligheten lagras i serverns hemlighetsfil med 0600 (aldrig i
-databasen), skickas till token-endpointen som `client_secret_post` och
-returneras aldrig över RPC; lämnar du fältet tomt när du sparar behålls den
-lagrade hemligheten. När en inloggning misslyckas i token-utbytet namnger
-serverns logg leverantörens eget fel (`invalid_client` betyder nästan alltid
-att hemligheten saknas eller är fel).
-:::
-
-:::note[Nåbarhet]
-Själva inloggningen går via webbläsaren: utfärdaren omdirigerar bara
-användarens webbläsare tillbaka till `/oidc/callback` och din server gör ett
-utgående HTTPS-anrop till token-endpointen – ingen inkommande anslutning
-från utfärdaren behövs, så en server bakom NAT fungerar så länge användarnas
-webbläsare når den (LAN, VPN, Tailscale eller en tunnel).
-**SCIM-provisionering är undantaget**: IdP:n anropar din server direkt,
-vilket kräver en tunnel eller en publik URL – se
-[provisionera användare med SCIM](/sv-SE/handbok/how-to-guider/sso-scim).
-:::
+Användarnas webbläsare måste nå servern; utfärdaren anropar aldrig den. [SCIM-provisionering](/sv-SE/handbok/how-to-guider/sso-scim/) är undantaget.
 
 ## Hur inloggningar matchar befintliga konton
 
-En inloggning via identitetsleverantören hittar sitt konto i den här ordningen:
+En inloggning hittar ett befintligt konto via dess fästa SSO-identitet, eller via en e-postadress som både leverantören (`email_verified: true`) och kontot intygar. En adress som någon skrivit i sin egen profil eller i en inbjudan matchar ingenting, så bekräfta dem först: öppna **Inställningar → Server → Personer** och använd **Bekräfta e-post** på varje rad som är märkt **E-post ej bekräftad**. Annars får var och en av dessa personer ett andra konto vid sin första SSO-inloggning, eller nekas om **Provisionera okända användare vid första inloggningen** är avstängd. Alla regler finns i [SSO-referensen](/sv-SE/handbok/referens/sso/#kontomatchning).
 
-1. **Den fästa identiteten.** Den första SSO-inloggningen fäster leverantörens subjekt (utfärdare plus `sub`) till kontot. Varje senare inloggning med det subjektet är det kontot.
-2. **En verifierad e-post, på båda sidor.** Annars matchar inloggningen ett konto via e-post bara när leverantören skickar `email_verified: true` och kontots adress också är verifierad. En adress är verifierad när SSO eller SCIM har satt den, eller när serverägaren har bekräftat den. Serverägarens egen adress räknas.
-
-E-postadresser lagras och visas med gemener, och matchningen ignorerar versaler. En verifierad adress identifierar bara ett konto när exakt ett konto har den; om två konton har samma verifierade adress matchar den inget av dem.
-
-En adress som någon skrivit in i sin egen profil, eller en som skrivits in på en inbjudan, är inte verifierad och matchar ingenting. Att ändra en adress rensar dess verifierade status tills någon går i god för den igen. En inloggning matchar aldrig via användarnamn.
-
-När ingenting matchar skapar inloggningen ett nytt konto om **Provisionera okända användare vid första inloggningen** är på, och nekas om den är av.
-
-### Innan du slår på SSO för personer som redan har konton
-
-Bekräfta deras adresser först. Öppna **Inställningar → Server → Personer**, där varje konto visar **E-post ej bekräftad** tills någon har gått i god för det, och använd **Bekräfta e-post** på varje persons rad. Bara serverägaren ser den här listan. Utan det får var och en av dem antingen ett andra konto vid sin första SSO-inloggning, eller nekas när provisionering av okända användare är avslagen.
-
-Medan deras adress är obekräftad ser en person texten "Bara du har angett den här adressen. Enkel inloggning matchar den inte förrän serverägaren bekräftar den." under e-postfältet i sin egen profil.
-
-### Leverantörer som inte skickar `email_verified`
-
-Vissa leverantörer utelämnar påståendet. Microsoft Entra ID gör det som standard. Ett saknat påstående är inte ett ja, så med en sådan leverantör matchar en inloggning bara via den fästa identiteten, och en persons första inloggning kan aldrig hitta deras befintliga konto via e-post. Provisionering av kontot med SCIM hjälper inte den första OIDC-inloggningen. De praktiska vägarna är:
-
-- låt **Provisionera okända användare vid första inloggningen** vara på och låt den första inloggningen skapa kontot, eller
-- konfigurera leverantören att skicka `email_verified`, och bekräfta sedan de matchande adresserna enligt ovan.
+Vissa leverantörer utelämnar `email_verified`; Microsoft Entra ID gör det som standard. Med en sådan leverantör kan en första inloggning aldrig hitta ett befintligt konto via e-post. Antingen låter du den första inloggningen skapa kontot, eller konfigurerar leverantören att skicka `email_verified` och bekräftar adresserna.
 
 ## Kontrollera din konfiguration från den här sidan
 
@@ -127,12 +52,24 @@ Det frågar aldrig efter klienthemligheten.
 
 ## Felsökning
 
+### En inloggning misslyckas vid tokenutbytet
+
+Serverloggen anger leverantörens fel. `invalid_client` betyder nästan alltid att klienten är konfidentiell och att hemligheten saknas eller är fel: klistra in den i **Klienthemlighet (valfritt)**, eller gör klienten publik hos leverantören. Om fältet lämnas tomt vid sparande behålls den sparade hemligheten.
+
 ### Någon fick ett andra konto efter att SSO slogs på
 
-Deras befintliga kontos adress var inte verifierad när de först loggade in med SSO, så inloggningen matchade den inte och skapade ett nytt konto. Det händer när adressen skrevs in i profilen eller på en inbjudan och serverägaren inte hade bekräftat den, eller när leverantören inte skickade `email_verified: true`. Ett nytt konto vars leverantör går i god för adressen tar över den adressen, och det äldre konto som bara hade den inskriven förlorar den.
-
-För att undvika det för nästa person: bekräfta adresser i **Inställningar → Server → Personer** innan de loggar in. För någon som redan har två konton är det nya kontot fäst vid deras SSO-identitet, så det är det som deras inloggningar använder framöver.
+Deras befintliga kontos adress var inte bekräftad, eller så skickade leverantören inte `email_verified: true`. Det nya kontot fästs vid deras SSO-identitet, så det är det som deras inloggningar använder från och med nu. Bekräfta adresser innan nästa person loggar in.
 
 ### "Kontot är redan kopplat till en annan SSO-identitet"
 
-Inloggningen matchade ett konto via dess verifierade e-post, men det kontot är redan fäst vid ett annat subjekt eller en annan utfärdare: en annan användare hos leverantören, samma person under en ny leverantör, eller ett konto som SCIM skapade under sin egen identifierare. Det fästa kontot nekar alla andra identiteter, så en återanvänd adress hos leverantören kan inte ta över det. Logga in med den identitet som kontot först kopplades till.
+Inloggningen matchade ett konto via dess verifierade e-post, men det kontot är redan fäst vid ett annat subjekt eller en annan utfärdare: en annan användare hos leverantören, samma person under en ny leverantör, eller ett konto som SCIM skapade under sin egen identifierare. Logga in med den identitet som kontot först kopplades till.
+
+## Relaterade guider
+
+- [Logga in ditt team med SSO](/sv-SE/handbok/guider/sso/)
+- [Provisionera användare med SCIM](/sv-SE/handbok/how-to-guider/sso-scim/)
+
+## Relaterade koncept
+
+- [Enkel inloggning (SSO)](/sv-SE/handbok/koncept/sso/)
+- [Referens för SSO-konfiguration](/sv-SE/handbok/referens/sso/)

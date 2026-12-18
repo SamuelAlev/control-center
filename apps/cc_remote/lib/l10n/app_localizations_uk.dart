@@ -2561,6 +2561,22 @@ class AppLocalizationsUk extends AppLocalizations {
   String get permissionHostExecution => 'Виконання команд на хості';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'Змінювати простори, розмови та запуски';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'Видаляти простори, пайплайни та запуски';
+
+  @override
+  String get permissionAutomationChange =>
+      'Змінювати пайплайни, тригери та розклади';
+
+  @override
+  String get permissionRunStart =>
+      'Починати запуски в інших просторах і пайплайнах';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'Ваш вхід у $provider закінчився. Увійдіть знову.';
   }

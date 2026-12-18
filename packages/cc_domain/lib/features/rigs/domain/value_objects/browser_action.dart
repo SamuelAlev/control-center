@@ -30,6 +30,18 @@ enum BrowserExtractKind {
   }
 }
 
+/// The longest script an `evaluate` action carries. Below the 16 KiB the
+/// guard audit stores whole, so what ran is what the audit shows.
+const int kBrowserEvaluateMaxScriptChars = 12 * 1024;
+
+/// How much of an `evaluate` result comes back, in characters of JSON. The
+/// page truncates it before it leaves the guest.
+const int kBrowserEvaluateMaxResultChars = 64 * 1024;
+
+/// The most requests a `network` action lists, and the most the recorder
+/// keeps.
+const int kBrowserNetworkMaxEntries = 200;
+
 /// The modifier names a `key` action accepts. Wire-stable: they are what the
 /// audit log records and what the CDP bitmask is computed from.
 const Set<String> kBrowserModifierNames = {'ctrl', 'alt', 'meta', 'shift'};
@@ -60,7 +72,7 @@ sealed class BrowserAction extends RigAction {
         'reload, click, fill, type, key, scroll, mouse_move, drag, '
         'left_mouse_down, left_mouse_up, extract, screenshot, set_viewport, '
         'history, wait_for, clipboard_read, clipboard_write, '
-        'permission_respond)',
+        'permission_respond, evaluate, tabs, network, cookies_clear)',
       );
     }
     switch (verb) {
@@ -299,6 +311,32 @@ sealed class BrowserAction extends RigAction {
         return RigActionParsed(
           BrowserPermissionRespond(requestId: requestId, allow: allow),
         );
+      case 'evaluate':
+        final script = args['script'];
+        if (script is! String || script.trim().isEmpty) {
+          return const RigActionInvalid(
+            'Missing or invalid argument: script (expected JavaScript: an '
+            'expression, or a function body that uses return)',
+          );
+        }
+        if (script.length > kBrowserEvaluateMaxScriptChars) {
+          return RigActionInvalid(
+            'Invalid argument: script is ${script.length} characters, over '
+            'the limit of $kBrowserEvaluateMaxScriptChars',
+          );
+        }
+        return RigActionParsed(BrowserEvaluate(script));
+      case 'tabs':
+        return RigActionParsed(
+          BrowserTabs(switchTo: rigOptString(args, 'tab_id')),
+        );
+      case 'network':
+        final limit = rigOptInt(args, 'limit') ?? 50;
+        return RigActionParsed(
+          BrowserNetwork(limit: limit.clamp(1, kBrowserNetworkMaxEntries)),
+        );
+      case 'cookies_clear':
+        return const RigActionParsed(BrowserCookiesClear());
       default:
         return RigActionInvalid('Unknown browser action: "$verb"');
     }
@@ -848,4 +886,92 @@ class BrowserPermissionRespond extends BrowserAction {
   @override
   String get summary =>
       allow ? 'Allowed a site permission' : 'Blocked a site permission';
+}
+
+/// Run JavaScript in the current page and read back its JSON result.
+///
+/// The script is an expression, or a function body that uses `return`; it
+/// may await. Its result is serialized with `JSON.stringify` in the page and
+/// cut at [kBrowserEvaluateMaxResultChars].
+class BrowserEvaluate extends BrowserAction {
+  /// Creates a [BrowserEvaluate].
+  const BrowserEvaluate(this.script);
+
+  /// The JavaScript, as the caller wrote it.
+  final String script;
+
+  @override
+  String get verb => 'evaluate';
+
+  // A script can change anything the page can.
+  @override
+  bool get mutatesGuest => true;
+
+  @override
+  Map<String, dynamic> toJson() => {'action': verb, 'script': script};
+
+  @override
+  String get summary => 'Ran a script (${script.length} characters)';
+}
+
+/// List the browser's tabs, or switch to one.
+class BrowserTabs extends BrowserAction {
+  /// Creates a [BrowserTabs].
+  const BrowserTabs({this.switchTo});
+
+  /// The tab to switch to, by the id the list gave; null lists.
+  final String? switchTo;
+
+  @override
+  String get verb => 'tabs';
+
+  @override
+  bool get mutatesGuest => switchTo != null;
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'action': verb,
+    if (switchTo != null) 'tab_id': switchTo,
+  };
+
+  @override
+  String get summary => switchTo == null ? 'Listed the tabs' : 'Switched tabs';
+}
+
+/// List the page's recent requests: method, URL, status and type. Never a
+/// body or a header.
+class BrowserNetwork extends BrowserAction {
+  /// Creates a [BrowserNetwork].
+  const BrowserNetwork({this.limit = 50});
+
+  /// The most recent requests to list.
+  final int limit;
+
+  @override
+  String get verb => 'network';
+
+  @override
+  bool get mutatesGuest => false;
+
+  @override
+  Map<String, dynamic> toJson() => {'action': verb, 'limit': limit};
+
+  @override
+  String get summary => 'Read the recent requests';
+}
+
+/// Clear the current site's cookies and storage. Nothing cleared is read
+/// back.
+class BrowserCookiesClear extends BrowserAction {
+  /// Creates a [BrowserCookiesClear].
+  const BrowserCookiesClear();
+
+  @override
+  String get verb => 'cookies_clear';
+
+  @override
+  Map<String, dynamic> toJson() => {'action': verb};
+
+  @override
+  String get summary => "Cleared the site's cookies and storage";
 }

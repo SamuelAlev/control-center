@@ -1,12 +1,12 @@
 import 'dart:convert';
 
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_domain/features/skills/domain/ports/skill_analysis_port.dart';
 import 'package:uuid/uuid.dart';
 
@@ -18,7 +18,7 @@ class SkillAnalysisRunReporter {
   /// reporting failures, which are never surfaced to the scan itself.
   SkillAnalysisRunReporter(
     this._runs,
-    this._templates, {
+    this._pipelines, {
     this._onError,
     String Function()? idFactory,
     DateTime Function()? now,
@@ -26,7 +26,7 @@ class SkillAnalysisRunReporter {
        _now = now ?? DateTime.now;
 
   final PipelineRunRepository _runs;
-  final PipelineTemplateRepository _templates;
+  final PipelineRepository _pipelines;
   final void Function(String message)? _onError;
   final String Function() _idFactory;
   final DateTime Function() _now;
@@ -36,13 +36,13 @@ class SkillAnalysisRunReporter {
   /// markers (`manual` / `SkillUpdated`) and are deliberately NOT reaped —
   /// the engine resumes those.
   static const List<String> projectionTriggerEventTypes = [
-    SkillAnalysisTemplate.manualProjectionTriggerEventType,
-    SkillAnalysisTemplate.updateProjectionTriggerEventType,
+    SkillAnalysisPipeline.manualProjectionTriggerEventType,
+    SkillAnalysisPipeline.updateProjectionTriggerEventType,
   ];
 
   /// Opens a run: inserts the run row (`running`) plus its two step rows —
   /// the trigger node completed (the run detail maps step rows onto the
-  /// template graph; without it the entry node reads as never-fired) and the
+  /// pipeline graph; without it the entry node reads as never-fired) and the
   /// scan node running with the scanned scope as its input snapshot.
   SkillAnalysisRun begin({
     required String workspaceId,
@@ -51,7 +51,7 @@ class SkillAnalysisRunReporter {
     Map<String, dynamic>? triggerPayload,
   }) => SkillAnalysisRun._(
     runs: _runs,
-    templates: _templates,
+    pipelines: _pipelines,
     onError: _onError,
     idFactory: _idFactory,
     now: _now,
@@ -111,7 +111,7 @@ class SkillAnalysisRun {
   /// Creates the in-flight run (via [SkillAnalysisRunReporter.begin] only).
   SkillAnalysisRun._({
     required this._runs,
-    required this._templates,
+    required this._pipelines,
     required this._onError,
     required this._idFactory,
     required DateTime Function() now,
@@ -123,7 +123,7 @@ class SkillAnalysisRun {
        _startedAt = now();
 
   final PipelineRunRepository _runs;
-  final PipelineTemplateRepository _templates;
+  final PipelineRepository _pipelines;
   final void Function(String message)? _onError;
   final String Function() _idFactory;
   final DateTime Function() _now;
@@ -266,17 +266,17 @@ class SkillAnalysisRun {
     final runId = _idFactory();
     // Pinned like an engine run's: the run detail draws this graph and maps
     // the step rows onto it, and shows no steps at all for a run without one.
-    final definition = await _templates.getById(workspaceId, SkillAnalysisTemplate.id);
+    final definition = await _pipelines.getById(workspaceId, SkillAnalysisPipeline.id);
     await _runs.insertRun(
       PipelineRun(
         id: runId,
-        templateId: SkillAnalysisTemplate.id,
+        pipelineId: SkillAnalysisPipeline.id,
         workspaceId: workspaceId,
-        templateVersion: definition?.version ?? 1,
-        templateSnapshot: definition,
+        pipelineVersion: definition?.version ?? 1,
+        pipelineSnapshot: definition,
         status: PipelineRunStatus.running,
         // The scan op owns this run, not the engine: it holds no slot of the
-        // template's `maxParallelRuns`.
+        // pipeline's `maxParallelRuns`.
         isProjection: true,
         triggerEventType: triggerEventType,
         triggerPayload: {
@@ -296,7 +296,7 @@ class SkillAnalysisRun {
       PipelineStepRun(
         id: _idFactory(),
         pipelineRunId: runId,
-        stepId: SkillAnalysisTemplate.triggerStepId,
+        stepId: SkillAnalysisPipeline.triggerStepId,
         status: PipelineStepStatus.completed,
         startedAt: _startedAt,
         finishedAt: _startedAt,
@@ -307,10 +307,10 @@ class SkillAnalysisRun {
       PipelineStepRun(
         id: stepRunId,
         pipelineRunId: runId,
-        stepId: SkillAnalysisTemplate.scanStepId,
+        stepId: SkillAnalysisPipeline.scanStepId,
         status: PipelineStepStatus.running,
         inputJson: jsonEncode({
-          'stepId': SkillAnalysisTemplate.scanStepId,
+          'stepId': SkillAnalysisPipeline.scanStepId,
           'slugs': slugs.isEmpty ? '<all installed skills>' : slugs,
         }),
         startedAt: _startedAt,

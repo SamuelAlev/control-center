@@ -2,15 +2,15 @@
 title: Konfigurace agentů
 description: Každé pole entity agenta a enumy, které používá.
 slug: cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu
-sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
+sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
 ---
 
-Tahle stránka vypisuje všechna pole entity agenta a enumy a příznaky, se kterými pracuje. Jak agenta v aplikaci krok za krokem založit nebo upravit, popisuje [Vytvořte a nakonfigurujte agenta](/cs-CZ/prirucka/navody/vytvoreni-agenta/).
+Pro postup krok za krokem, jak v aplikaci vytvořit nebo upravit agenta, viz [Vytvořte a nakonfigurujte agenta](/cs-CZ/prirucka/navody/vytvoreni-agenta/).
 
 ## Pole entity agenta
 
 | Pole                    | Typ                    | Povinné | Popis                                                                                                                                                                      |
-| ----------------------- | ---------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                    | `String`               | Ano     | Jedinečný identifikátor agenta                                                                                                                                             |
 | `name`                  | `String`               | Ano     | Krátký identifikátor pro zmínky @                                                                                                                                          |
 | `title`                 | `String`               | Ano     | Lidsky čitelný název pozice                                                                                                                                                |
@@ -19,42 +19,41 @@ Tahle stránka vypisuje všechna pole entity agenta a enumy a příznaky, se kte
 | `reportsTo`             | `String?`              | Ne      | Id nadřízeného agenta                                                                                                                                                      |
 | `skills`                | `AgentSkills`          | Ano     | Množina identifikátorů skillů                                                                                                                                              |
 | `persona`               | `String?`              | Ne      | Volný text s pokyny k chování                                                                                                                                              |
-| `systemPrompt`          | `String?`              | Ne      | Přepis výchozího systémového promptu                                                                                                                                       |
-| `adapterId`             | `String?`              | Ne      | Id inferenčního adaptéru                                                                                                                                                   |
+| `systemPrompt`          | `String?`              | Ne       | Dodatečné instrukce, přidané do složeného promptu jako sekce „Pokyny agenta“. Nenahrazují zbytek promptu                                                                                  |
+| `adapterId`             | `String?`              | Ne       | Identifikátor adaptéru pro inferenci: `cc-harness` (Control Center, vestavěný) nebo `claude-code`. Null běží na `cc-harness`                                                              |
 | `modelId`               | `String?`              | Ne      | Id modelu v rámci adaptéru                                                                                                                                                 |
-| `strictMode`            | `bool`                 | Ne      | Výchozí `false`. Zapisuje se do řádku i do `AGENTS.md` agenta                                                                                                              |
+| `strictMode`            | `bool`                 | Ne       | Výchozí `false`. Zobrazuje se jako **Přísná kontrola identity**. Zapisuje se do řádku i do `AGENTS.md` agenta; při běhu to nikdo nečte                                                    |
 | `effort`                | `String?`              | Ne      | Id úrovně uvažování (např. `'low'`, `'xhigh'`), brané z `thinkingLevels` vybraného modelu                                                                                  |
-| `contextSize`           | `int?`                 | Ne      | Maximální velikost kontextového okna                                                                                                                                       |
+| `contextSize`           | `int?`                 | Ne       | Maximální velikost kontextového okna v tokenech. Vestavěný harness ho zde omezuje; u Claude Code určuje velikost okna ID modelu a podle toho měří ukazatel kontextu                        |
 | `role`                  | `AgentRole?`           | Ne      | Role agenta                                                                                                                                                                |
 | `monthlyBudgetMicros`    | `int`                  | Ne      | Měsíční strop útraty v mikrodolarech (výchozí `0`, bez omezení)                                                                                                                  |
-| `silenceTimeoutMinutes` | `int?`                 | Ne      | Přepis timeoutu ticha v minutách; musí být null, nebo v rozsahu 1–240 (kontrola v konstruktoru)                                                                           |
+| `silenceTimeoutMinutes` | `int?`                 | Ne       | Přepis timeoutu ticha v minutách; musí být null, nebo v rozsahu 1–240                                                                                                                       |
 | `maxConcurrentTasks`    | `int`                  | Ne      | Výchozí `1`. Kapacita, kterou hlásí model přítomnosti (počty běžících a čekajících běhů se s ní porovnávají)                                                               |
 | `visibility`            | `AgentVisibility`      | Ne      | Výchozí `workspace`                                                                                                                                                        |
-| `lifecycleStatus`       | `AgentLifecycleStatus` | Ne      | Stav správy (výchozí `active`). Zapisuje ho tvrdé zastavení rozpočtu a zobrazuje se v organizačním schématu i na soupisce přítomnosti. Odeslání od agenta ve stavu `paused` práci pořád bere |
+| `lifecycleStatus`       | `AgentLifecycleStatus` | Ne       | Stav správy (výchozí `active`). Zapisuje ho tvrdé zastavení rozpočtu a zobrazuje se v organizačním schématu i na soupisce přítomnosti                                                      |
 | `budgetPolicyId`        | `String?`              | Ne      | Id sdílené politiky rozpočtu; při null platí přímo `monthlyBudgetMicros`                                                                                                    |
 | `createdAt`             | `DateTime`             | Ano     | Časové razítko vytvoření                                                                                                                                                   |
 
-`name` i `title` musí být neprázdné (kontrola v konstruktoru). Výchozí
-`monthlyBudgetMicros` s hodnotou `0` znamená bez omezení. Strop se zapisuje přes `agents.upsert`.
+`name` a `title` musí být oba neprázdné. Formulář agenta nemá pole pro `monthlyBudgetMicros`, `budgetPolicyId`, `role`, `visibility` ani `maxConcurrentTasks`.
 
 ## Enum AgentRole
 
 | Role       | Popisek  | Popis                            |
-| ---------- | -------- | -------------------------------- |
-| `ceo`      | CEO      | Koordinace a delegování          |
-| `coder`    | Coder    | Implementace kódu                |
-| `reviewer` | Reviewer | Revize PR a analýza              |
+| ---------- | -------- | ------------------------------------ |
+| `ceo`      | CEO      | Strategické směřování a správa       |
+| `coder`    | Coder    | Psaní a revize kódu                  |
+| `reviewer` | Reviewer | Revize PR a kódu                     |
 | `qa`       | QA       | Testování a zajištění kvality    |
-| `designer` | Designer | Implementace UI/UX               |
-| `security` | Security | Bezpečnostní revize a audit      |
+| `designer` | Designer | Návrh UX/UI                          |
+| `security` | Security | Hodnocení zranitelností              |
 | `devops`   | DevOps   | Infrastruktura a nasazení        |
-| `pm`       | PM       | Řízení produktu                  |
-| `general`  | General  | Flexibilní, víceúčelová          |
+| `pm`       | PM       | Požadavky a stanovení priorit        |
+| `general`  | General  | Univerzální, bez specializace        |
 
 ## Enum AgentVisibility
 
-| Hodnota     | Popis                                                          |
-| ----------- | -------------------------------------------------------------- |
+| Hodnota    | Popis                                                                                 |
+| ----------- | ------------------------------------------------------- |
 | `workspace` | Výchozí hodnota; neznámá i null hodnota z úložiště se na ni parsuje |
 | `private`   | Soukromé pro uživatele, který agenta vytvořil                  |
 
@@ -62,25 +61,43 @@ Tahle stránka vypisuje všechna pole entity agenta a enumy a příznaky, se kte
 
 | Hodnota    | Popis                                                                                 |
 | ---------- | ------------------------------------------------------------------------------------- |
-| `active`   | Výchozí stav. `isDispatchable` je true jen pro tuhle hodnotu                          |
-| `paused`   | Nastavuje ho tvrdé zastavení rozpočtu. Vidět je na soupisce přítomnosti; odeslání práci pořád bere |
-| `archived` | Vyřazený a skrytý z aktivních soupisek                                                |
+| `active`   | Výchozí. Jediný stav, pro který se doručují probuzení                                  |
+| `paused`   | Nastavuje ho tvrdé zastavení rozpočtu. Zprávy, které pošlete, se pořád odesílají; probuzení čekají nejdéle 7 dní |
+| `archived` | Vyřazený a skrytý z aktivních soupisek. Jeho probuzení se přeskakují |
 
 ## Oprávnění
 
-Agent nemá žádné příznaky oprávnění. Push, otevírání a zveřejňování pull requestů, zápis do trackeru a odchozí síťový provoz jsou třídy akcí (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`), které [guardraily](/cs-CZ/prirucka/koncepty/guardraily/) vyhodnocují v rozsahu pracovního prostoru, agenta nebo prostoru. Token GitHub běhu má vždycky rozsah jen pro čtení; pushe jdou přes bránu běhů agentů, která se před předáním dál zeptá pravidla `gitPush`.
+Agent nemá žádné příznaky oprávnění. Push, otevírání a zveřejňování pull requestů, zápis do trackeru a odchozí síťový provoz jsou třídy akcí (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`), které [guardraily](/cs-CZ/prirucka/koncepty/guardraily/) vyhodnocují v rozsahu pracovního prostoru, agenta nebo prostoru.
 
 ## AgentSkills
 
-Neměnná množina identifikátorů skillů bez rozlišení velikosti písmen. Při odeslání se tyhle slugy synchronizují jako odkazy na skilly v overlay agenta a harness pak do promptu automaticky načte frontmatter nalinkovaných skillů.
+Neměnná množina identifikátorů dovedností, která nerozlišuje velikost písmen.
 
 ```
 {'flutter', 'dart', 'rest-api'}
 ```
 
+## Nastavení harnessu
+
+U vestavěného harnessu upravuje běh soubor `.agents/harness.json`. Načte se nejdřív z pracovního adresáře běhu, potom z vlastní složky agenta (`agents/<slug>/`); použije se první nalezený soubor a soubor, který se nedá zpracovat, znamená výchozí hodnoty. Všechny klíče jsou nepovinné.
+
+| Klíč | Hodnoty | Účinek |
+| --- | --- | --- |
+| `streamRules` | Seznam `{pattern, reminder}` | Když streamovaný výstup modelu odpovídá regulárnímu výrazu `pattern`, tah se opustí a znovu spustí s `reminder` přidaným jako systémová zpráva. Každé pravidlo se spustí nejvýš jednou za běh |
+| `advisor.enabled` | `true` / `false` (výchozí) | Zapne druhý model, který kontroluje postup běhu |
+| `advisor.model` | Id modelu | Model poradce, jeden, který poskytovatel běhu obsluhuje. Výchozí je vlastní model běhu |
+| `advisor.everyTurns` | Celé číslo, nejméně 1 (výchozí `3`) | Jak často se poradce dotazuje, v tazích, které volají nástroje |
+| `advisor.instructions` | Text | Přidá se k pokynům poradce |
+| `compaction.policy` | `current` (výchozí), `masking`, `hybrid` | `masking` nahradí zastaralé výsledky nástrojů odkazem, ze kterého agent může číst zpět, a shrne jen tehdy, když to nestačí; `hybrid` maskuje i shrnuje |
+| `compaction.snapshots` | `true` / `false` (výchozí) | Když model čte obrázky, skládá starou historii do obrázků místo shrnutí |
+| `toolExecution.maxParallel` | Celé číslo (výchozí `4`) | Nejvíc volání nástrojů běží najednou |
+| `toolExecution.overlapReadOnly` | `true` / `false` (výchozí) | Spouští volání nástrojů jen pro čtení, zatímco model ještě streamuje |
+
+Blok `hooks` v tomto souboru se ignoruje; háky se čtou jen ze složky háků serveru (níže).
+
 ## Shell hooky
 
-Shell hooky umožňují vlastníkovi serveru spouštět vlastní skripty kolem běhu agenta: jednou při startu relace, před každým voláním nástroje, po každém volání nástroje, když by agent chtěl ukončit svůj tah, a před kompakcí. Hook je libovolný kód, takže jsou součástí konfigurace hostitele. Nastavuje je jen vlastník serveru ručně, na stroji serveru. V aplikaci pro ně není žádné nastavení a žádná operace je nezapisuje.
+Shell hooky umožňují vlastníkovi serveru spouštět vlastní skripty kolem běhu agenta: jednou při startu relace, před každým voláním nástroje, po každém volání nástroje, když by agent chtěl ukončit svůj tah, a před kompakcí. Nastavuje je jen vlastník serveru ručně, na stroji serveru. V aplikaci pro ně není žádné nastavení a žádná operace je nezapisuje.
 
 Hooky agenta leží v jeho vlastní složce v datovém adresáři serveru:
 
@@ -88,12 +105,12 @@ Hooky agenta leží v jeho vlastní složce v datovém adresáři serveru:
 <data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
 ```
 
-`<agent slug>` je název složky agenta v pracovním prostoru (`agents/<slug>/`). Tato složka leží mimo úložiště každého pracovního prostoru a každý sandbox skrývá datový adresář, takže ji nemůže zapsat žádný člen, běh ani terminál.
+`<agent slug>` je název složky agenta v pracovním prostoru (`agents/<slug>/`).
 
 `hooks.json` mapuje kterýkoli z pěti klíčů na skript podle cesty relativní vůči složce hooků:
 
 | Klíč           | Kdy běží                       | Co znamená její návratový kód                                  |
-| -------------- | ------------------------------ | -------------------------------------------------------------- |
+| -------------- | ------------------------- | -------------------------------------------------------------- |
 | `sessionStart` | Jednou, na začátku běhu        | Nic; hook jen pozoruje                                         |
 | `preTool`      | Před každým voláním nástroje   | `0` volání povolí; cokoli jiného ho zamítne                    |
 | `postTool`     | Po každém volání nástroje      | Nic; hook jen pozoruje                                         |
@@ -105,7 +122,6 @@ Hooky agenta leží v jeho vlastní složce v datovém adresáři serveru:
 - Každý hook má 30 sekund. Výstup `sessionStart`, `preTool` a `postTool` se přečte a zahodí.
 - `preTool` selhává zavřeně. Nenulový návratový kód, vypršení času nebo skript, který nejde spustit, volání nástroje zamítne.
 - Cesta, která je absolutní, chybí, nebo vede ven ze složky hooků (odkazy se rozbalí), se odmítne a log běhu napíše, který hook byl odmítnut a proč. Odmítnutý nebo nečitelný hook `preTool` zamítá každé volání nástroje, dokud se neopraví.
-- Blok `hooks` v `.agents/harness.json` se ignoruje, ať je v repozitáři, nebo ve vlastní složce agenta. Repozitář bývá často cizí kód a do složky agenta můžou zapisovat členové i běhy. Log běhu napíše, že blok byl ignorován, a kde se hooky místo toho čtou.
 
 ### Hooky stop a preCompact
 
@@ -118,7 +134,7 @@ Shell hooky platí pro vestavěný harness. Na Claude Code běží také hooky `
 
 ## AgentLiveState (odvozený)
 
-Neukládá se. Sedm hodnot. Pořadí deklarace je pořadí priority (`sortPriority`, zafixované testem) a podle něj se řadí soupiska:
+Neukládá se. Sedm hodnot, v pořadí, podle kterého seznam třídí:
 
 | Stav        | `sortPriority` | Podmínka                                                                                                            |
 | ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -130,7 +146,7 @@ Neukládá se. Sedm hodnot. Pořadí deklarace je pořadí priority (`sortPriori
 | `idle`      | 5              | Agent už dřív běžel a nic nemá rozběhnuté                                                                           |
 | `neverRun`  | 6              | Neexistuje žádný záznam běhu                                                                                        |
 
-`queued` a `succeeded` platí **jen pro jeden běh**. `deriveAgentLiveState`, které pro agenta počítá stav soupisky, ani jedno z nich nikdy nevrátí: vrací `neverRun`, `running`, `failed`, `blocked` nebo `idle`.
+`queued` a `succeeded` platí **jen pro jeden běh** a zobrazují se ve stromu běhů konverzace. Stav agenta na soupisce je vždy `neverRun`, `running`, `failed`, `blocked` nebo `idle`.
 
 ## Viz také
 

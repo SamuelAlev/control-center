@@ -2,7 +2,7 @@
 title: Rujukan Control Center Connect
 description: Apa yang Connect lihat dan tidak pernah lihat, tiga mod, pilihan sesebuah ruang kerja, identiti pemasangan, pemeteraian kelayakan, kepercayaan konfigurasi dan setiap tetapan, operasi serta kod status.
 slug: ms-MY/manual-pengguna/rujukan/connect
-sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
+sourceHash: 0d36d409bcb2cc46c600ab1a350ca7c8d82743d2
 ---
 
 Control Center Connect menjalankan log masuk pembekal untuk pelayan yang belum mendaftarkan apl mereka sendiri. Sebuah
@@ -16,7 +16,7 @@ ruang kerja mengikutnya melainkan pentadbir memilih sesuatu yang lain untuk ruan
 Setiap pembekal ialah satu lorong. Di bawah **Gunakan aplikasi saya sendiri** (atau sebelum sesiapa memilih), lorong berjalan pada apl pelayan apabila apl itu dikonfigurasikan sepenuhnya, jika tidak ia tidak tersedia. Dengan Connect Control Center atau Connect tersuai, Connect menjalankan setiap lorong yang dilayaninya: apl pelayan kekal disimpan tetapi tidak digunakan untuk log masuk, automasi pelayan atau status yang dilaporkan pelayan. Ruang kerja yang memilih pilihannya sendiri menjalankan setiap lorong mengikut pilihan itu sebaliknya.
 
 | Lorong      | Apl sendiri memerlukan                          | Melalui Connect                                           |
-| ----------- | ----------------------------------------------- | --------------------------------------------------------- |
+| ------------ | ------------------------------------------------ | --------------------------------------------------------- |
 | `github`    | ID apl, kunci peribadi, ID klien dan rahsia klien | Orang log masuk ke GitHub App kongsi                    |
 | `google`    | ID klien dan rahsia klien                       | Orang menyambungkan Google Calendar                       |
 | `linear`    | ID klien                                        | Orang log masuk ke Linear                                 |
@@ -32,7 +32,8 @@ pembekal. Menukar pilihan Connect pelayan tidak mengeluarkan sesiapa daripada ru
 
 | Connect melihat                                                                               | Connect tidak pernah melihat                                          |
 | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| ID pemasangan pelayan dan tandatangan permintaan                                              | Kod sumber, kandungan repo, diff atau teks pull request               |
+| ID pemasangan pelayan dan tandatangan permintaan                                              | Kod sumber, kandungan repositori atau diff                             |
+| Teks dan laluan fail bagi semakan, komen semakan dan balasan yang diterbitkannya sebagai bot, dalam memori sahaja: tidak pernah disimpan atau dilog | Teks pull request yang tidak diminta untuk diterbitkan                              |
 | Akaun pembekal yang log masuk, semasa log masuk                                               | Tiket, transkrip atau apa-apa dalam pangkalan data ruang kerja        |
 | Ruang kerja mana yang dimiliki oleh sesuatu kelayakan, sebagai id legap di dalam pemeteraian | Rahsia apl sendiri pelayan: ia tidak pernah meninggalkan pelayan |
 | Repo yang diberi token GitHub satu-repo                                                       | Token muat semula dalam keadaan tersimpan: ia hanya wujud di dalam pemeteraian yang pelayan simpan |
@@ -45,7 +46,7 @@ Connect menyimpan log masuk yang tertangguh, nonce dan cache selama paling lama 
 ## Mod
 
 | Mod      | Tetapan                       | Kelakuan                                                                                                 |
-| -------- | ----------------------------- | -------------------------------------------------------------------------------------------------------- |
+| -------- | --------------------------- | -------------------------------------------------------------------------------------------------------- |
 | Tidak ditetapkan | Pelayan baharu            | Tiada lorong menggunakan Connect. Onboarding meminta pemilik pelayan memilih                             |
 | `hosted` | **Gunakan aplikasi Control Center** | `https://connect.usectrl.dev`, dengan konfigurasi yang ditandatangani secara luar talian. Apl pelayan tidak digunakan            |
 | `custom` | **Gunakan pelayan Connect tersuai** | Connect pada URL HTTPS (`http` hanya pada loopback), dipercayai pada penggunaan pertama. Apl pelayan tidak digunakan               |
@@ -53,11 +54,6 @@ Connect menyimpan log masuk yang tertangguh, nonce dan cache selama paling lama 
 
 `CC_CONNECT_URL` dalam persekitaran atau `.env` pelayan mengunci pilihan itu: `hosted`, `off`, atau URL Connect. Tetapan
 kemudian memaparkan kunci dan tidak dapat menukarnya.
-
-Binaan ini tidak menyertakan kunci konfigurasi hosted, jadi mod hosted melaporkan `hosted_unprovisioned` dan tidak melayani
-mana-mana lorong. Apl sendiri dan Connect tersuai tetap berfungsi.
-
-Connect yang dihoskan berjalan dalam satu bekas. Kunci pemeteraian dan kunci peribadi GitHub App kongsi ialah pembolehubah persekitaran di sana, bukan kunci dalam vault yang hanya menandatangani atau menyahsulit, seperti yang disyorkan GitHub untuk kunci peribadi App. Itu ialah jurang yang diketahui dalam persediaan semasa.
 
 Sebuah pelayan membaca konfigurasi Connect paling kerap setiap 10 minit dan menunggu paling lama 5 saat bagi setiap panggilan.
 Apabila Connect tidak dapat dihubungi, konfigurasi baik terakhir kekal digunakan dan Tetapan menandainya sebagai lapuk.
@@ -82,7 +78,7 @@ Apabila Connect tidak dapat dihubungi, konfigurasi baik terakhir kekal digunakan
 ## Identiti pemasangan
 
 | Item            | Maksud                                                                                                             |
-| --------------- | ------------------------------------------------------------------------------------------------------------------ |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Kunci pemasangan | Benih 32 bait dalam fail rahsia pelayan (`connect_install_key`), berasingan daripada kunci pasangan peranti        |
 | Kunci setiap-Connect | Kunci Ed25519 yang diperoleh daripada benih dan alamat Connect. Setiap permintaan ke Connect ditandatangani dengannya (RFC 9421) |
 | ID pemasangan   | 26 aksara yang diperoleh daripada kunci awam itu. Dipaparkan dalam Tetapan dan oleh `cc_server connect status`        |
@@ -105,10 +101,9 @@ mencipta. Ia terikat kepada pembekal, alamat Connect, ID pemasangan, ruang kerja
 
 Pemasangan GitHub App kongsi boleh digunakan dari setiap pelayan. Connect tidak menyimpan rekod tentang pelayan mana boleh menggunakannya.
 
-- **Pasang GitHub App** dalam **Tetapan → Ruang kerja → Integrasi** membuka halaman pemasangan app di GitHub. Pelayan membina pautan daripada nama app dalam konfigurasi Connect
+- **Pasang GitHub App** dalam **Tetapan → Ruang kerja → Integrasi** membuka halaman pemasangan app di GitHub
 - Token satu-repositori memerlukan app dipasang pada pemilik repositori dan akses pengguna yang log masuk kepada repositori itu. Ia token milik orang itu sendiri, dihadkan kepada peranannya, tidak lebih
 - Sesebuah organisasi mengehadkan Control Center di GitHub: dengan membuang pemasangan, menyempitkan repositorinya, atau membuang orang itu
-- Bagi panggilan yang hanya orang boleh buat, seperti menyenaraikan pemasangan mereka, Connect menghantar kepada pelayan token pengguna App peribadi orang itu, bukan token satu-repositori. Log masuk pada pelayan bermakna mempercayai pelayan itu dengan token tersebut
 - Sebuah organisasi yang menguatkuasakan senarai benarkan IP GitHub tidak boleh menggunakan Connect yang dihoskan, kerana alamatnya tidak tetap. Ia mendaftarkan GitHub App sendiri, pada pelayannya atau pada Connect yang dijalankannya
 - **Putuskan** hanya membatalkan log masuk itu: Connect membelanjakan token penyegarnya sekali dan memadam apa yang dikembalikannya, memadam token penggunanya dan token satu-repositori yang Connect cetak untuknya. Salinan pemeteraiannya yang disimpan di mana-mana berhenti berfungsi. Log masuk orang pada pelayan dan ruang kerja lain terus berfungsi. Untuk membuang Control Center daripada akaun GitHub sepenuhnya, batalkannya di GitHub di bawah **Settings → Applications → Authorized GitHub Apps → Revoke**
 
@@ -117,22 +112,23 @@ Pemasangan GitHub App kongsi boleh digunakan dari setiap pelayan. Connect tidak 
 Token yang dicetak sebagai bot App (`as: app`) menunjukkan bot yang sama di GitHub untuk setiap pelayan yang menggunakan Connect yang sama: GitHub tidak dapat membezakan pelayan-pelayan itu.
 
 - Setiap pelayan boleh membenarkan bot membaca dan mengulas: `read`, `review` dan `comment` (komen, label, penerima tugas dan reaksi pada isu dan pull request)
-- Menyemak pull request sebagai bot (`bot`, yang menulis pull request) hanya dibenarkan untuk pelayan yang disenaraikan oleh pengendali Connect dalam `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`. Setiap pelayan lain dijawab `needs_requester` dan menyiarkan semakan menggunakan token peribadi orang yang bertanggungjawab, yang GitHub hadkan kepada orang itu: semakan muncul di bawah nama mereka. Ini meliputi penyiaran semakan AI, komen semakan dan permintaan penyemak
+- Bagi setiap pelayan, Connect sendiri menyiarkan sebagai bot: semakan AI yang diterbitkan beserta keputusannya, komen semakan sebaris, balasan dalam utas semakan dan 👀 tuntutan pada komen semakan. Ia mula-mula menyemak sama ada orang yang meminta boleh menolak ke repositori itu
+- Semakan AI yang diterbitkan meluluskan pada **Ship** dan meminta perubahan pada **Block** dengan penemuan kritikal; apa-apa lain ialah komen, yang juga menarik balik keputusan bot yang terdahulu. Bot tidak sekali-kali meluluskan pull request yang dibuka oleh ejen. Pada Connect yang dikongsi, kelulusan boleh datang daripada mana-mana pelayan tempat seseorang yang boleh menolak telah log masuk, jadi keluarkan bot daripada pengulas wajib bagi sesuatu cabang, atau gunakan App GitHub anda sendiri. Setiap kelulusan automatik lain ditolak
+- Sebarang tulis semakan lain sebagai bot (`bot`, yang menulis pull request), seperti permintaan penyemak, hanya dibenarkan bagi pelayan yang disenaraikan oleh pengendali Connect dalam `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`. Setiap pelayan lain dijawab `needs_requester` dan membuat perubahan menggunakan token orang yang bertanggungjawab sendiri, di bawah nama mereka
 - Menolak, mencipta cawangan dan membuka pull request (`write`) tidak sekali-kali dicetak sebagai bot yang dikongsi. Ia sentiasa menggunakan log masuk pemohon sendiri
-- Meluluskan pull request tidak pernah diautomasikan, pada mana-mana token
 - Pelayan atau ruang kerja dengan GitHub App sendiri mengekalkan bot untuk semua ini, termasuk semakan
 
 ### Perkara yang patut diketahui oleh pemilik dan ahli organisasi
 
-- Pelayan tempat seseorang log masuk memegang token pengguna App mereka: sehingga 8 jam bagi setiap token, diperbaharui sehingga mereka memutuskan sambungan. Ia boleh bertindak sebagai mereka pada setiap repositori tempat App kongsi dipasang yang boleh mereka capai. Connect boleh memutuskan pelayan selama-lamanya (pemasangan yang ditarik balik atau ditolak), tetapi token yang telah dikeluarkan kekal sah sehingga tamat tempoh
+- Pelayan tempat seseorang log masuk memegang token pengguna App mereka, untuk panggilan yang hanya orang itu boleh buat: sehingga 8 jam bagi setiap token, diperbaharui sehingga mereka memutuskan sambungan. Ia boleh bertindak sebagai mereka pada setiap repositori tempat App kongsi dipasang yang boleh mereka capai. Connect boleh memutuskan pelayan selama-lamanya (pemasangan yang ditarik balik atau ditolak), tetapi token yang telah dikeluarkan kekal sah sehingga tamat tempoh
 - Memasang GitHub App kongsi pada sebuah organisasi memberi persetujuan untuk setiap pelayan Control Center tempat mana-mana ahli log masuk, bukan untuk satu pelayan sahaja
-- Bot itu dikongsi, seperti di atas: sebuah organisasi tidak dapat memberitahu di GitHub pelayan mana yang bertindak sebagai bot
+- Connect yang dihoskan menyimpan kunci meterainya dan kunci persendirian App GitHub yang dikongsi dalam pemboleh ubah persekitaran, bukan dalam pengurus kunci yang hanya menandatangani atau menyahsulit
 - Organisasi yang mahukan sempadannya sendiri mendaftarkan GitHub App sendiri dan menjalankan Connect sendiri ([Jalankan pelayan Connect](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-connect/)), atau mengkonfigurasikan App pada pelayannya sendiri
 
 ## Kepercayaan konfigurasi
 
 | Connect | Cara pelayan mempercayai konfigurasinya                                                                                                                                                                                  |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | Hosted  | Mengesahkan tandatangan Ed25519 berbanding kunci yang disusun dalam binaan. Menolak epoch yang lebih rendah daripada epoch tertinggi yang pernah dilihatnya (`rollback`)                                                 |
 | Custom  | Mengunci ID app GitHub dan ID klien, ID klien Google dan Linear, serta ID app dan klien Slack pada penggunaan pertama. Perubahan menjeda log masuk Connect (`pins_changed`) sehingga pemilik pelayan menekan **Percayai aplikasi baharu** |
 
@@ -141,7 +137,7 @@ Token yang dicetak sebagai bot App (`as: app`) menunjukkan bot yang sama di GitH
 Tetapan Connect pelayan hanya untuk pemilik pelayan.
 
 | Operasi               | Fungsinya                                                                                      |
-| --------------------- | ---------------------------------------------------------------------------------------------- |
+| --------------------- | -------------------------------------------------------------------------------------- |
 | `connect.status`      | Mod, URL, kunci, ID pemasangan, kesihatan, epoch konfigurasi dan sumber setiap lorong          |
 | `connect.configure`   | Menetapkan `hosted`, `custom` (dengan `url`) atau `off`                                        |
 | `connect.test`        | Mengambil semula konfigurasi dan melaporkan kesihatan                                          |
@@ -151,7 +147,7 @@ Tetapan Connect pelayan hanya untuk pemilik pelayan.
 Pilihan sesebuah ruang kerja mempunyai operasinya sendiri, setiap satu menamakan ruang kerja itu:
 
 | Operasi                        | Siapa               | Lakukan                                                                             |
-| ------------------------------ | ------------------- | ----------------------------------------------------------------------------------- |
+| ------------------------------ | ------------------ | ----------------------------------------------------------------------------------- |
 | `workspaceConnect.status`      | Mana-mana ahli      | Pilihan, apa yang ia selesaikan, kesihatan dan sumber setiap pembekal. ID pemasangan dan pin tertunggu untuk pentadbir sahaja |
 | `workspaceConnect.set`         | Pentadbir ruang kerja | Menetapkan `inherit`, `hosted`, `custom` (dengan `url`) atau `own`                 |
 | `workspaceConnect.test`        | Pentadbir ruang kerja | Mengambil semula konfigurasi Connect ruang kerja dan melaporkan kesihatan          |
@@ -164,24 +160,28 @@ Log masuk sendiri menggunakan `oauth.lanes`, `oauth.begin`, `oauth.status`, `oau
 
 1. Pelayan meminta Connect memulakan lorong dan menerima URL kebenaran pembekal, yang disemaknya sebelum dipaparkan. GitHub sentiasa memaparkan pemilih akaunnya
 2. Orang itu meluluskan dalam pelayar. Pembekal menghantar pelayar kembali ke Connect
-3. Connect memaparkan apa yang boleh dilakukan oleh pelayan yang memulakan log masuk itu sebagai orang tersebut, dan untuk berapa lama. Connect tidak dapat mengenal pasti siapa yang menjalankan pelayan itu, jadi halaman itu meminta orang tersebut meneruskan hanya jika mereka sendiri yang memulakan log masuk, dan menutupnya jika seseorang menghantar pautan itu kepada mereka. Apabila pelayar berada pada rangkaian lain daripada yang log masuk itu dimulakan, halaman itu menyatakannya: itu normal bagi pelayan yang dihoskan atau peranti lain, dan juga rupa penipuan (phishing). **Batal** menamatkan log masuk: kod pembekal tidak sekali-kali digunakan. Setiap halaman menjawab sekali sahaja; jawapan yang tidak datang daripada halaman yang baru ditunjukkan Connect ditolak
+3. Connect menunjukkan apa yang pelayan yang memulakan log masuk itu boleh lakukan sebagai orang tersebut, dan untuk berapa lama, dan meminta mereka meneruskan hanya jika mereka sendiri yang memulakan log masuk. Ia juga menyatakan bila pelayar berada pada rangkaian lain daripada tempat log masuk dimulakan. **Batal** menamatkan log masuk: kod pembekal tidak sekali-kali digunakan
 4. Selepas **Teruskan**, Connect memaparkan kod 8 aksara dan pautan `control-center://oauth-done`. Sesiapa yang mendapat kod itu mendapat akses yang baru diluluskan, jadi ia hanya dihantar ke tempat log masuk itu dimulakan
 5. Orang itu menaip kod ke dalam apl, atau mengikut pautan. Pelayan mengklaim log masuk dengan kod itu bersama bukti
    miliknya tentang permintaan tersebut
 
-Log masuk tamat tempoh selepas 10 minit. Lima kod salah akan menamatkannya. Pautan yang tidak dimulakan oleh apl ini
-akan ditolak dengan **Log masuk tidak dimulakan di sini**. Connect mengehadkan berapa banyak log masuk yang boleh dimulakan oleh satu alamat rangkaian, dan seberapa kerap token GitHub dikeluarkan: bagi setiap orang dan pelayan, bagi setiap orang merentas pelayan, bagi setiap alamat, serta bagi keseluruhan app. Log masuk baharu mempunyai bajet sendiri, jadi ia tidak sekali-kali menahan pembaharuan yang diperlukan orang lain. Melebihi had, panggilan ditolak dengan `rate_limited`, dan pelayan mencuba semula kemudian tanpa mengeluarkan sesiapa daripada log masuk. Log masuk yang melebihi had orang itu dibatalkan di GitHub dan ditolak.
+Log masuk tamat tempoh selepas 10 minit. Lima kod salah menamatkannya. Pautan yang tidak dimulakan oleh app ini ditolak dengan **Log masuk tidak dimulakan di sini**. Panggilan yang melebihi salah satu [had](#konfigurasi-log-dan-had) Connect ditolak dengan `rate_limited`, dan pelayan mencuba semula kemudian tanpa mengeluarkan sesiapa daripada log masuk. Log masuk yang melebihi had orang itu dibatalkan di GitHub dan ditolak.
 
 ## Putar kunci pemasangan
 
-Hanya pemilik pelayan boleh memutar kunci, dengan **Putar kunci** pada kad **Control Center Connect** dalam **Tetapan → Pelayan → Daftar masuk tunggal**. Tiada arahan untuknya. Pemutaran:
+Putarkannya apabila fail rahsia pelayan mungkin bocor. Hanya pemilik pelayan boleh melakukannya, dan hanya dalam app:
+
+1. Buka **Tetapan → Pelayan → Daftar masuk tunggal** dan, pada kad **Control Center Connect**, tekan **Putar kunci**, kemudian sahkan
+2. Jika **Connect tidak dapat membatalkan kunci lama** muncul, cuba semula sekali apabila Connect boleh dicapai, atau tekan **Jana semula juga**
+3. Dengan Connect tersuai, hantar **ID pemasangan** baharu kepada pengendalinya untuk senarai dibenarkan
+
+Semasa memutar:
 
 - Mengeluarkan semua orang daripada setiap lorong yang berjalan melalui Connect. Bagi setiap pelayan Connect yang kunci lama digunakan dengannya, pelayan membatalkan log masuk GitHub dan Slack yang dipegangnya dari sana (log masuk Google tiada apa untuk dibatalkan dan akan tamat sendiri)
 - Menarik balik ID pemasangan lama di setiap pelayan Connect tersebut, ditandatangani dengan kunci lama dan dibuktikan dengan satu pemeteraian kelayakan yang dipegang pelayan daripada Connect itu. Selepas itu Connect menolak setiap permintaan yang dibuat dengan kunci lama, jadi pemeteraian atau salinan kunci lama yang diambil dari pelayan ini tidak berguna, dan ruang kerja Slack yang terikat kepada ID lama dilepaskan supaya ia boleh menyambung semula. Token yang telah dikeluarkan kekal sah sehingga tamat tempoh (sejam bagi token bot, lapan jam bagi token seseorang). Pelayan Connect yang tidak mempunyai pemeteraian daripadanya tiada apa untuk ditarik balik dan dilangkau
 - Kemudian memberi pelayan kunci pemasangan baharu dan ID pemasangan baharu
-- Jika pelayan Connect tidak dapat dihubungi, atau enggan menarik balik ID lama, ia berhenti sebelum menukar kunci dan memaparkan **Connect tidak dapat membatalkan kunci lama**. **Jana semula juga** menukar kunci tanpa mengira; ID lama kemudian kekal boleh digunakan di Connect itu sehingga tokennya tamat tempoh, paling lama 8 jam bagi GitHub
+- Berhenti sebelum menukar kunci apabila pelayan Connect tidak dapat dihubungi atau enggan membatalkan id lama. **Jana semula juga** menukar kunci tanpa mengira; id pemasangan lama kemudian kekal boleh digunakan di Connect itu sehingga tokennya tamat tempoh, paling lama 8 jam bagi GitHub
 - Membiarkan log masuk melalui apl pelayan sendiri tidak terjejas
-- Memerlukan ID pemasangan baharu ditambah ke senarai benar Connect tersuai
 
 ## Kod status
 
@@ -195,7 +195,113 @@ Hanya pemilik pelayan boleh memutar kunci, dengan **Putar kunci** pada kad **Con
 | `pins_changed`         | Connect tersuai mengumumkan pengecam apl yang berbeza                |
 | `protocol`             | Connect menjawab dalam bentuk yang tidak difahami pelayan ini        |
 
-## Berkaitan
+## Konfigurasi pelayan Connect
+
+Connect yang anda jalankan ([Jalankan pelayan Connect](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-connect/)) mengambil setiap tetapan daripada pemboleh ubah persekitaran. Mana-mana rahsia boleh datang daripada fail yang dipasang: tetapkan `NAME_FILE` sebagai ganti `NAME` (menetapkan kedua-duanya ditolak). Connect membaca semula fail itu paling kerap sekali setiap 30 saat dan mengekalkan nilai baik yang terakhir. Rahsia yang ditanda **dual** juga menerima `NAME_PREVIOUS` (atau `NAME_PREVIOUS_FILE`) semasa putaran.
+
+Connect enggan bermula (kod keluar `78`) apabila konfigurasinya terbuka, tidak selamat atau separuh siap, dan mencetak pemboleh ubah yang salah. Pembekal yang pemboleh ubahnya tidak lengkap dikeluarkan daripada konfigurasinya dan menjawab `provider_unavailable`.
+
+### Alamat dan akses
+
+| Pemboleh ubah                   | Lalai     | Maksud                                                                                                                           |
+| ------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `CONNECT_PUBLIC_URL`            | diperlukan | URL awam kanonik. HTTPS, atau `http` hanya pada loopback. Laluan bermakna dipasang. Tiada query atau fragment                    |
+| `CONNECT_ALLOWED_INSTALLS`      | wajib  | ID pemasangan dipisahkan dengan koma. `*` diterima hanya bersama konfigurasi yang ditandatangani                                           |
+| `CONNECT_DENY_INSTALLS`         |           | ID pemasangan yang ditolak walaupun dibenarkan                                                                                   |
+| `CONNECT_GITHUB_ALLOWED_OWNERS` |           | ID pemilik GitHub berangka. Apabila ditetapkan, token repo hanya dicetak untuk repo yang mereka miliki. Ia tidak mengehadkan siapa yang log masuk: seseorang yang dibenarkan menggunakan Connect ini masih menerima token pengguna App mereka sendiri. Untuk berkhidmat kepada satu organisasi sahaja, pastikan App itu peribadi kepada organisasi tersebut                            |
+| `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` |      | ID pemasangan yang boleh membenarkan bot App membuat tulisan semakan selain semakan AI yang diterbitkan, komen semakan dan balasan. Kosong secara lalai; `*` ditolak, dan setiap id mesti juga dibenarkan |
+| `CONNECT_HOST`, `CONNECT_PORT`  | `0.0.0.0`, `8790` | Alamat ikat dan port                                                                                                     |
+| `CONNECT_TRUST_PROXY`           | `0`       | Lompatan proksi dipercayai dalam `X-Forwarded-For` (0 hingga 8). Digunakan untuk had setiap alamat, petunjuk rangkaian halaman log masuk dan alamat yang dilog. Di belakang proksi, `0` mengira setiap klien sebagai proksi, dan log menyatakannya sekali                  |
+
+### Lorong pembekal
+
+| Pemboleh ubah                   | Lalai     | Maksud                                                                                                                           |
+| --------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------- |
+| `CONNECT_GITHUB_APP_ID`, `CONNECT_GITHUB_APP_SLUG`, `CONNECT_GITHUB_CLIENT_ID` |       | GitHub App                                                                  |
+| `CONNECT_GITHUB_CLIENT_SECRET`                                              |       | Rahsia, dual                                                                |
+| `CONNECT_GITHUB_APP_PRIVATE_KEY`                                            |       | Rahsia. Kunci peribadi App (PEM)                                            |
+| `CONNECT_GOOGLE_CLIENT_ID`, `CONNECT_GOOGLE_CLIENT_SECRET`                  |       | Klien Google. Rahsianya dual                                                |
+| `CONNECT_LINEAR_CLIENT_ID`                                                  |       | Apl Linear. Tiada rahsia                                                    |
+| `CONNECT_SLACK_APP_ID`, `CONNECT_SLACK_CLIENT_ID`                           |       | Apl Slack                                                                   |
+| `CONNECT_SLACK_CLIENT_SECRET`, `CONNECT_SLACK_SIGNING_SECRET`               |       | Rahsia, dual                                                                |
+| `CONNECT_KLIPY_APP_KEY`                                                     |       | Kunci carian GIF Klipy. Rahsia, dual                                        |
+| `CONNECT_KLIPY_MODE`                                                        | `proxy` | `proxy` menyimpan kunci dalam Connect; `key` menyerahkannya kepada pelayan |
+| `CONNECT_<LANE>_SECRET_GENERATION`                                          | `1`   | GitHub, Google dan Slack: generasi yang direkodkan dalam pemeteraian baharu |
+| `CONNECT_<LANE>_MIN_SEAL_GENERATION`                                        | `1`   | GitHub, Google dan Slack: pemeteraian yang lebih lama mesti log masuk semula |
+| `CONNECT_<LANE>_ACCEPTS_NEW`                                                | `true`  | GitHub, Google, Linear dan Slack: `false` menghentikan log masuk baharu manakala log masuk sedia ada terus diperbaharui |
+
+### Pemeteraian, keadaan dan storan
+
+| Pemboleh ubah                   | Lalai     | Maksud                                                                                                                           |
+| --------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `CONNECT_SEAL_BACKEND`                                    | `local`                    | `local` atau `gcp-kms`                                                                                     |
+| `CONNECT_SEAL_KEYS`                                       |                            | Rahsia, diperlukan untuk `local`. Entri `kid:key` dipisahkan koma, terbaharu dahulu; entri lama masih boleh menyahsulit |
+| `CONNECT_KMS_KEY`                                         |                            | `projects/…/locations/…/keyRings/…/cryptoKeys/…`, diperlukan untuk `gcp-kms`                              |
+| `CONNECT_STATE`                                           | `memory`                   | `memory` untuk satu instance, `redis` untuk berbilang instance. Stor memori yang penuh menolak log masuk dan permintaan baharu dan bukannya melupakan entri yang aktif                                             |
+| `CONNECT_REDIS_URL`                                       |                            | Rahsia. `redis://` atau `rediss://`. Redis 6.2 atau lebih baharu dengan `maxmemory-policy noeviction`, kedua-duanya disemak semasa mula                                                                        |
+| `CONNECT_REDIS_CA_FILE`                                   |                            | Bundle CA untuk `rediss://`                                                                                |
+| `CONNECT_BINDINGS`                                        | `file`                     | Tempat ikatan pasukan Slack disimpan: `file` atau `firestore`                                              |
+| `CONNECT_DATA_DIR`                                        | `data` (`/data` dalam imej) | Menyimpan `bindings.json` dan `sightings.txt`. Dikunci oleh satu Connect: Connect kedua pada direktori yang sama tidak akan bermula |
+| `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | pangkalan data `(default)` | Untuk `CONNECT_BINDINGS=firestore`. Connect tidak bermula apabila Firestore tidak menjawab                                                                         |
+
+### Konfigurasi, log dan had
+
+| Pemboleh ubah                   | Lalai     | Maksud                                                                                                                           |
+| --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
+| `CONNECT_SIGNED_CONFIG_FILE`            |                    | Konfigurasi yang ditandatangani secara luar talian, dihidangkan seadanya dan dibaca semula setiap 30 saat. Digunakan oleh Connect yang dihoskan oleh Control Center |
+| `CONNECT_SIGNED_CONFIG`                 |                    | Konfigurasi bertandatangan yang sama secara sebaris, dibaca sekali semasa permulaan. Menetapkan kedua-duanya ditolak                 |
+| `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Kunci yang mesti disahkan oleh konfigurasi yang ditandatangani                                       |
+| `CONNECT_CONFIG_EPOCH`                  | `1`                | Epoch konfigurasi yang dijana oleh Connect yang dihoskan sendiri                                    |
+| `CONNECT_LOG_HMAC_KEY`                  | rawak setiap proses | Rahsia. Tetapkannya supaya tag yang menggantikan ID pemasangan dalam log kekal stabil merentas mula semula dan instance |
+| `CONNECT_SENTRY_DSN`                    |                    | Rahsia. DSN Sentry https yang baris ralat dan isyarat keselamatan dilaporkan kepadanya: jenis ralat, bingkai tindanan, laluan dan id permintaan, tidak pernah mesej, badan atau header |
+| `CONNECT_SENTRY_ENVIRONMENT`            | `self-hosted`      | Persekitaran Sentry                                                                                 |
+| `CONNECT_LOG_PUSH_URL` | | Alamat `https` yang setiap baris log turut dihantar secara berkelompok. `http` biasa hanya pada loopback atau hos `.internal` |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Rahsia. Header `Authorization` yang dihantar bersama setiap kelompok, seperti `Basic …` atau `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` menghantar satu tatasusunan setiap kelompok, `ndjson` satu baris setiap baris log |
+| `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | Dilaporkan oleh `/v1/version`                                                                       |
+| `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Permintaan setiap pemasangan                                                                        |
+| `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Permintaan setiap alamat (alamat IPv6 dikira setiap /64)                                                                            |
+| `CONNECT_RATE_GLOBAL_PER_SECOND`        | `500`              | Permintaan untuk keseluruhan instance                                                           |
+| `CONNECT_RATE_SLACK_HOOK_IP_PER_MINUTE` | `600`              | Penghantaran peristiwa dan arahan Slack setiap alamat, dikira berasingan daripada permintaan lain |
+| `CONNECT_RATE_SLACK_HOOK_GLOBAL_PER_SECOND` | `100`          | Penghantaran peristiwa dan arahan Slack untuk keseluruhan instance                                  |
+| `CONNECT_RATE_SLACK_TEAM_PER_MINUTE`    | `600`              | Peristiwa Slack setiap pasukan                                                                      |
+| `CONNECT_RATE_KLIPY_PER_MINUTE`         | `120`              | Carian GIF setiap pemasangan                                                                        |
+| `CONNECT_RATE_KLIPY_IP_PER_MINUTE`      | `240`              | Carian GIF setiap alamat, merentas pelayan                                                          |
+| `CONNECT_RATE_LOGINS_IP_PER_10_MINUTES` | `60`               | Log masuk yang dimulakan setiap alamat                                                              |
+| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_PER_HOUR` | `30`         | Token GitHub yang dikeluarkan setiap akaun GitHub pada satu pelayan (log masuk, penyegaran, token repo) |
+| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_CEILING_PER_HOUR` | 4 × atas (`120`) | Sama setiap akaun GitHub merentas semua pelayan                                          |
+| `CONNECT_RATE_GITHUB_TOKENS_IP_PER_HOUR` | `600`             | Token GitHub yang dikeluarkan setiap alamat                                                         |
+| `CONNECT_RATE_GITHUB_EXCHANGE_CEILING_PER_HOUR` | `500`      | Log masuk GitHub baharu untuk keseluruhan app                                                       |
+| `CONNECT_RATE_GITHUB_APP_MINTS_INSTALL_PER_HOUR` | `120`     | Token bot setiap pelayan                                                                            |
+| `CONNECT_RATE_GITHUB_APP_MINTS_ACCOUNT_PER_HOUR` | `240`     | Token bot setiap akaun GitHub yang meminta, merentas pelayan                                        |
+| `CONNECT_RATE_GITHUB_APP_CEILING_PER_HOUR` | `3000`          | Token bot untuk keseluruhan app                                                                     |
+| `CONNECT_RATE_GITHUB_TOKEN_CEILING_PER_HOUR` | `1500`        | Penyegaran dan token repo untuk keseluruhan app. Log masuk baharu mempunyai had sendiri di atas     |
+| `CONNECT_GITHUB_TOKEN_CAP_WARN`         | `10`               | Token repo hidup yang boleh dipegang oleh satu akaun GitHub sebelum Connect mengelog amaran         |
+| `CONNECT_RATE_RETIRE_IP_PER_HOUR`       | `10`               | ID pemasangan yang dibersarakan setiap alamat (setiap /48 untuk IPv6)                               |
+
+Had permintaan bagi setiap pemasangan, bagi setiap alamat dan bagi setiap instans dikira per instans; yang lain dikongsi melalui stor keadaan.
+
+### Titik akhir kesihatan
+
+| Laluan        | Menjawab                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------- |
+| `/healthz`    | Proses menjawab. Pemeriksaan kesihatan imej (`cc-connect --healthcheck`) memeriksanya              |
+| `/readyz`     | Stor keadaan dan pengikatan menjawab, dan Redis, apabila digunakan, masih menjalankan `maxmemory-policy noeviction` |
+| `/v1/version` | Protokol, versi dan digest imej                                                                |
+
+### Peristiwa log keselamatan
+
+| Peristiwa                          | Tahap | Maksud                                                                                                      |
+| ------------------------------ | ----- | ---------------------------------------------------------------------------------------------------------- |
+| `security.refusals`            | error | Satu jenis penolakan yang berulang. Pelayan yang disekat atau ditarik balik yang masih memanggil, atau log masuk yang dibakar oleh kod pengesahan salah, dikira serta-merta; tandatangan buruk, ulang tayang dan had yang habis selepas letupan |
+| `security.install_first_seen`  | warn  | Pelayan ini kali pertama menandatangani seseorang masuk                                                             |
+| `security.account_new_install` | error | Akaun yang sudah log masuk pada satu pelayan log masuk pada pelayan lain: orang yang ditipu untuk meluluskan pelayan orang asing, atau orang yang mempunyai dua pelayan |
+| `security.sightings_unrecorded` | warn, error | Log masuk pertama tidak dapat direkodkan (stor gagal, atau mengandungi 200,000 digest). Log masuk itu tetap berjaya |
+| `oauth.done_refused`           | warn  | Jawapan halaman persetujuan ditolak. Sebab `origin` atau `no_origin` bermakna proksi menggugurkan `Origin` atau `Sec-Fetch-Site`, atau `CONNECT_PUBLIC_URL` bukan alamat yang digunakan oleh pelayar |
+
+Untuk membezakan yang baharu daripada yang dikenali, Connect menyimpan digest ID pemasangan dan ID akaun dalam `sightings.txt`, tidak pernah ID itu sendiri.
+
+## Lihat juga
 
 - [Jalankan pelayan Connect](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-connect/)
 - [Cipta GitHub App](/ms-MY/manual-pengguna/panduan-cara/github-app/)

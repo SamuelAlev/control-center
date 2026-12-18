@@ -1,0 +1,71 @@
+---
+title: Skriv dokument och canvasytor
+description: Skapa Markdown-dokument och canvastavlor, nästla och dela dem, återställ en tidigare version och överlämna ett till en agent.
+slug: sv-SE/handbok/how-to-guider/dokument
+sourceHash: 151255c6ed91ea75cad46d711e4b469d757e61ec
+---
+
+**Dokument** i sidofältet innehåller arbetsytans textdokument och canvastavlor. Ett dokument är privat för dig tills du delar det, och en administratör för arbetsytan kan inte öppna det heller. Dokument finns i skrivbords- och webbappen.
+
+## Skapa ett dokument
+
+1. Öppna **Dokument** i sidofältet.
+2. Klicka på **Ny** och välj **Nytt dokument** eller **Ny arbetsyta**.
+3. Klicka på titeln för att byta namn på den, och på ikonen bredvid för att välja en ikon eller en emoji.
+
+Ändringar sparas medan du skriver. När någon annan ändrar samma dokument samtidigt väljer du mellan **Behåll min version** och **Läs in senaste versionen**.
+
+Dokumentcentrets flikar är **Senaste**, **Mina dokument** och **Delat med mig**. Sökningen matchar titlar och text. **Pin to Documents** i ett dokuments `…`-meny håller det överst i centret för dig; **Favorite** stjärnmärker det.
+
+## Skriv ett textdokument
+
+- Växla mellan **Redigera**, **Dela** och **Förhandsgranska** i verktygsfältet.
+- Skriv `/` för rubriker, listor, checklistor, kodblock, citat, infoblock, tabeller och avdelare.
+- Lägg till en bild med **Insert image**, genom att släppa en fil på editorn eller, i skrivbordsappen, genom att klistra in den.
+
+## Rita på en canvasyta
+
+En canvasyta är en whiteboard med former, pilar, linjer, text, frihandsritning och bilder. Markera element för att formatera, justera, gruppera, låsa eller länka dem.
+
+Om du vill exportera en canvastavla öppnar du menyn `…` → **Hämta** och väljer **Export PNG (.png)**, **Export SVG (.svg)**, **Export PDF (.pdf)** eller **Download Markdraw (.markdraw)**. Ett textdokument hämtas som Markdown.
+
+## Ordna sidor
+
+- **Add page** under dokumentets titel, eller **Add document page** i dess `…`-meny, skapar en undersida. Sidor kan nästlas upp till 16 nivåer.
+- **Move to** flyttar ett dokument under ett annat, eller tillbaka till **My documents (top level)**. **Remove from parent document** gör det sistnämnda i ett steg.
+- **Duplicera** kopierar ett dokument.
+
+En undersida kan öppnas och redigeras av alla som kan öppna och redigera dess överordnade dokument. Delning och borttagning av den ligger kvar hos dess egna ägare.
+
+## Återställ en tidigare version
+
+1. Öppna menyn `…` → **Show document history**.
+2. Välj en revision för att förhandsgranska den, med vem som gjort den.
+3. Klicka på **Restore revision**. Det gamla innehållet kommer tillbaka som en ny revision, så inget går förlorat. Du behöver redigeringsåtkomst.
+
+## Dela ett dokument
+
+1. Klicka på **Dela** i dokumentet.
+2. Välj en person, en agent eller ett team, välj **Visare**, **Redigerare** eller **Ägare**, och lägg till dem. Ett team kan vara visare eller redigerare, inte ägare.
+3. Om du vill öppna det för alla slår du på **Workspace members** och väljer visa eller redigera. Arbetsytans agenter ingår.
+
+Endast en ägare delar, flyttar eller tar bort ett dokument, och den sista ägaren kan inte tas bort. **Kopiera länk** kopierar en länk som öppnar dokumentet för alla som har åtkomst. Information om vad varje roll tillåter finns i [Delning av dokument, mappar och ytor](/sv-SE/handbok/koncept/auktorisering/#dela-dokument-mappar-och-ytor).
+
+## Ta bort och återställ ett dokument
+
+**Ta bort** i menyn `…` flyttar ett dokument till **Nyligen raderade**, som du når från dokumentcentrets meny (**View recently deleted documents**). Dess ägare kan **Återställ** det därifrån, eller **Ta bort permanent**, vilket också tar bort dess historik och inte kan ångras. En återställd undersida vars överordnade dokument är borta kommer tillbaka på översta nivån.
+
+## Ge ett dokument till en agent
+
+Skriv `@` i skrivrutan och välj ett dokument för att bifoga det till ditt meddelande. Agenten får dess text; en canvasyta skickas som bild till en agent vars modell läser bilder, och annars som källa.
+
+Agenter kan också lista, läsa, skapa, redigera och ta bort dokument själva, men bara sådana som delats med dem. Ett dokument som en agent skapar ägs av den och av personen som startade körningen. Se [Dokumentverktyg](/sv-SE/handbok/referens/mcp-verktyg/#dokumentverktyg).
+
+## Relaterade guider
+
+- [Använd ytor](/sv-SE/handbok/how-to-guider/ytor/)
+- [Chatta med en agent](/sv-SE/handbok/how-to-guider/chatta-med-agent/)
+
+## Relaterade koncept
+
+- [Behörighet](/sv-SE/handbok/koncept/auktorisering/)

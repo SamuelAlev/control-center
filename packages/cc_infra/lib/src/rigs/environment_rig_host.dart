@@ -8,6 +8,7 @@ import 'package:cc_domain/features/environments/domain/value_objects/environment
 import 'package:cc_domain/features/environments/domain/value_objects/environment_definition.dart';
 import 'package:cc_domain/features/environments/domain/value_objects/environment_status.dart';
 import 'package:cc_domain/features/rigs/domain/entities/rig.dart';
+import 'package:cc_domain/features/rigs/domain/value_objects/rig_budget.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_image_settings.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_spec.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_status.dart';
@@ -145,6 +146,7 @@ class RigEnvironmentHost implements EnvironmentRigHost {
       final Rig opened;
       try {
         opened = await _rigs.open(
+          budget: RigBudgetPolicy.evictIdle,
           workspaceId: workspaceId,
           spec: RigSpec.environment(
             spaceId: spaceId,
@@ -471,6 +473,7 @@ class RigEnvironmentHost implements EnvironmentRigHost {
     final Rig opened;
     try {
       opened = await _rigs.open(
+        budget: RigBudgetPolicy.evictIdle,
         workspaceId: workspaceId,
         spec: RigSpec.environment(
           spaceId: spaceId,

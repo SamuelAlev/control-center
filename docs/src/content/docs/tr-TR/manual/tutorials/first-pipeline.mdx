@@ -1,100 +1,74 @@
 ---
 title: İlk pipeline’ınızı oluşturun
-description: Bir pipeline şablonu oluşturun, adımını yapılandırın, elle çalıştırmaya izin verin ve bir çalıştırma başlatın.
+description: Bir pipeline oluşturun, ona bir oda ve bir ajan adımı verin ve bir çalıştırma başlatın.
 slug: tr-TR/kilavuz/ogreticiler/ilk-pipeline
-sourceHash: 242b89933f53d247be8ed31007e625df4a043d73
+sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
 ---
 
 ## Neler oluşturacaksınız
 
 Bu öğreticinin sonunda şunlara sahip olacaksınız:
 
-- Bir istemle bir ajan gönderen, kaydedilmiş bir pipeline şablonu
-- Elle başlatılabilmesi için üzerinde etkinleştirilmiş elle çalıştırma
-- Adımın girdisinin ve çıktısının görünür olduğu, tamamlanmış bir çalıştırma
+- Depolarınızdan birinde bir konuşma açan ve bu konuşmaya bir ajan gönderen, kaydedilmiş bir pipeline
+- Ajanın işinin adım adım görünür olduğu, tamamlanmış bir çalıştırma
 
-Ön koşullar: [İlk ajanınızı gönderin](/tr-TR/kilavuz/ogreticiler/ilk-ajan/) tamamlanmış olsun; böylece adaptörü ve modeli olan bir ajanınız olur.
+Ön koşullar: [İlk ajanınızı gönderin](/tr-TR/kilavuz/ogreticiler/ilk-ajan/) tamamlanmış olsun; böylece bir adaptörü ve modeli olan bir ajanınız ve çalışma alanına bağlı bir deponuz olur.
 
-Bir pipeline, adımlardan oluşan bir DAG’dır. Şablonlar grafiği tanımlar; çalıştırmalar yürütmelerdir. Ardındaki model için [Pipeline’lar ve otomasyon](/tr-TR/kilavuz/kavramlar/pipelinelar/) sayfasını, eksiksiz adım sözlüğü için [Pipeline adım türleri](/tr-TR/kilavuz/referans/pipeline-adimlari/) sayfasını okuyun.
+## 1. Adım: Bir pipeline oluşturun
 
-## 1. Adım: Bir şablon oluşturun
+1. **Ayarlar → Çalışma alanı → Pipelines** bölümüne gidin
+2. **Yeni pipeline**'a tıklayın
+3. **Yeniden adlandır**'a basın (başlığın yanındaki kalem) ve adını `code_quality_check` olarak verin
 
-1. **Ayarlar → Çalışma alanı → Pipeline şablonları** bölümüne gidin
-2. **Yeni şablon**’a tıklayın
+**Kontrol noktası.** Tuval bir **Elle çalıştırma** tetikleyicisi içerir. Zaten etkindir, böylece pipeline elle başlatılabilir.
 
-Düzenleyici, **Yeni pipeline** adlı, önceden tohumlanmış bir iskeletle açılır (kimlik `pipeline_N`).
-Üst çubuktaki adı tıklayıp yeniden adlandırın — bu öğretici için
-`code_quality_check` iyi bir ad olur. Kimlik iletişim kutusu yoktur ve açıklama
-alanı da yoktur.
+## 2. Adım: Bir konuşma açın
 
-Tuval boş değil. Yeni bir şablon **Trigger → Step →
-terminal** olarak önceden kablolanmış gelir; burada “Step” bir prompt-agent düğümüdür ve
-terminal, düzenleyicinin ulaşılabilir her hedefe yeniden kabloladığı görünmez
-bir bekçidir.
+Ajan adımları, çalıştırmanın önce açtığı bir odada çalışır.
 
-Zaten orada olan Step’i yapılandırırsınız.
+1. **Düğüm kitaplığı**'ndan **Konuşmayı aç**'ı tuvale sürükleyin
+2. **Elle çalıştırma** düğümünün sağ kenarındaki çıkış portundan yeni düğüme sürükleyin
+3. **Konuşmayı aç** düğümünü seçin ve **Klonlanacak depolar** altında deponuzu seçin; **Dal (varsayılan)** alanına ise `main` gibi varsayılan dalı yazın
 
-## 2. Adım: Adımı yapılandırın
+**Kontrol noktası.** **Elle çalıştırma** düğümünden **Konuşmayı aç** düğümüne bir kablo uzanır.
 
-1. Tuvaldeki **Step** düğümüne tıklayın
-2. Sağdaki **Düğüm yapılandırması** panelinde şunları ayarlayın:
+## 3. Adım: Ajan adımını ekleyin
+
+1. Tuvale **Özel istem** sürükleyin
+2. **Konuşmayı aç** düğümünün çıkış portundan ona sürükleyin
+3. **Özel istem** düğümünü seçin ve şunları ayarlayın:
    - **Ajan**: önceki öğreticiden gelen ajanınız
-   - **Prompt şablonu**: “Geçerli daldaki kodu kalite sorunları açısından inceleyin. Bulduklarınızı listeleyin.”
-3. **Tetikleyici kaynağı** alanını olduğu gibi bırakın — düğüm zaten Trigger’dan sonra ateşlenecek şekilde kablolanmıştır
+   - **Prompt şablonu**: “Bu depodaki kodu kalite sorunları açısından inceleyin. Bulduklarınızı listeleyin.”
 
-## 3. Adım: Kaydedin
+**Kontrol noktası.** Düğümün **Alan** alanında **Konuşmayı aç tarafından açıldı** yazar.
+
+## 4. Adım: Kaydedin
 
 Düzenleyici başlığındaki **Kaydet**’e basın.
 
-**Kontrol noktası.** “Kaydedilmemiş değişiklikler” yazısı kaybolur.
-
-## 4. Adım: Elle çalıştırmaya izin verin
-
-1. Tuvaldeki kesikli çizgili **Tetikleyici ekle** kutucuğuna tıklayın (ya da düğüm
-   kitaplığının Tetikleyiciler bölümünden **Elle çalıştırma**’yı sürükleyin) ve **Elle çalıştırma**’yı seçin.
-2. O düğümü seçin. Sağdaki denetçide **Etkin**’i açın —
-   “Çalıştırma sayfasında göster ve elle başlat.”
-
-Bu isteğe bağlı değildir ve gözden kaçırılması kolaydır. Yeni bir şablon **hiç tetikleyici satırı olmadan** oluşturulur; bu yüzden bunu açana kadar çalıştırma sayfası onu listelemez ve başlatılacak bir şey yoktur. Anahtar tetikleyiciyi hemen yazar; başka bir kaydetmeyi beklemez.
-
-Aynı anahtar, düzenleyici başlığındaki **Manuel çalıştırma**’nın arkasındadır ve orada şablonun bildirilen girdilerinin yanında yer alır.
+**Kontrol noktası.** **Kaydedilmemiş değişiklikler** yazısı kaybolur.
 
 ## 5. Adım: Çalıştırın
 
 1. Kenar çubuğunda **Pipelines**’a tıklayın
 2. Başlıktaki **Pipeline çalıştır**’a tıklayın
 3. Sol raydan `code_quality_check` seçin
-4. Formdaki **Pipeline çalıştır**’a tıklayın — şablonunuz hiç girdi bildirmediğinden doldurulacak bir şey yoktur
+4. Formdaki **Pipeline çalıştır**'a tıklayın — pipeline'ınız hiçbir girdi tanımlamadığı için doldurulacak bir şey yoktur
 
 **Kontrol noktası.** Bir bildirim, çalıştırmanın başladığını doğrular ve Control Center çalıştırma ayrıntısını açar.
 
-Motor, çalıştırma kaydını oluşturur, tetikleyiciyi tamamlar, adımı zamanlar, ajanı gönderir ve terminalin gelen dalı bittiğinde çalıştırmayı tamamlar.
+## 6. Adım: Ajanı izleyin
 
-## 6. Adım: Sonucu inceleyin
+Ayrıntı panelini açmak için grafikteki **Özel istem** adımına tıklayın:
 
-Ayrıntı panelini açmak için çalıştırmadaki adıma tıklayın:
+- **Ajan etkinliği**, ajanın çalışmasını ve okuduğu ve yazdığı şeylerin canlı dökümünü gösterir
+- **Çıktı**, bittiğinde gönderdiği şeyi tutar
 
-- **Başladı** ve **Bitti** zaman damgaları ile **Süre**
-- **Girdi**: adıma geçirilen durum
-- **Çıktı**: ürettiği şey — burada, ajanın yanıtı
-- Adımın yürüttüğü konuşmaya bağlantı veren **Ajan etkinliği**
-
-**Kontrol noktası.** Adım tamamlandı olarak görünür ve çıktısı ajanın incelemesini taşır.
-
-## Daha fazla adım ekleme
-
-Düğümler, soldaki düğüm kitaplığından bir girdiyi tuvale sürükleyerek ya da bir
-düğümün hemen ardından **Adım ekle**’ye (`+`) basarak eklenir. Bunları bağlamak
-için bir düğümün çıkış portundan diğerine sürükleyin ya da yeni düğümü seçip
-**Tetikleyici kaynağı** altındaki yukarı akış adımını işaretleyin.
-
-Terminal düğümü çizilmez ve seçilemez. Düzenleyici onu ulaşılabilir her hedefe
-yeniden kablolar; böylece tohumlanmış Step’ten sonra eklediğiniz bir düğüm yine
-çalışır.
+**Kontrol noktası.** Her adım tamamlandı olarak görünür ve adımın çıktısı ajanın incelemesini taşır.
 
 ## Özet
 
-Bir şablon oluşturdunuz, onunla birlikte tohumlanan prompt-agent düğümünü yapılandırdınız, kaydettiniz, elle çalıştırılabilir hâle getirdiniz, bir çalıştırma başlattınız ve adımın girdisini ve çıktısını okudunuz.
+Bir pipeline oluşturdunuz, onu deponuz üzerinde bir odaya bağladınız, bir ajan adımı eklediniz, kaydettiniz, bir çalıştırma başlattınız ve ajanın çalışmasını izlediniz.
 
 Pipeline’lar bundan çok daha büyük olabilir — koşullu yönlendiriciler, paralel dallar, birleştirme düğümleri, her öğe için dağıtım, insan kapıları — ama şekil asla değişmez: bir DAG içinde durum taşıyan adımlar.
 

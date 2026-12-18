@@ -48,10 +48,6 @@ void main() {
       ],
     );
     expect(find.textContaining(l10n.yourForgeAccountNone), findsOneWidget);
-    expect(
-      tester.widget<YourAccountLine>(find.byType(YourAccountLine)).attention,
-      isTrue,
-    );
   });
 
   testWidgets('names each held account, working or not', (tester) async {
@@ -82,11 +78,10 @@ void main() {
     ].join(' · ');
     final line = tester.widget<YourAccountLine>(find.byType(YourAccountLine));
     expect(line.status, expected);
-    expect(line.attention, isTrue);
     expect(find.textContaining('Bitbucket'), findsNothing);
   });
 
-  testWidgets('a working account needs no attention', (tester) async {
+  testWidgets('says nothing while every held account works', (tester) async {
     await pump(
       tester,
       () async => const [
@@ -98,10 +93,7 @@ void main() {
         ),
       ],
     );
-    expect(
-      tester.widget<YourAccountLine>(find.byType(YourAccountLine)).attention,
-      isFalse,
-    );
+    expect(find.byType(YourAccountLine), findsNothing);
   });
 
   testWidgets('says nothing on a demo server', (tester) async {

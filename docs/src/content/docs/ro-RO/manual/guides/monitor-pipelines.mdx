@@ -2,147 +2,58 @@
 title: Monitorizează rulările de pipeline
 description: Lucrează cu coada de rulări, citește graful și panoul de pași al unei rulări și recuperează un pas eșuat sau blocat.
 slug: ro-RO/manual/ghiduri-practice/monitorizeaza-pipeline-uri
-sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
+sourceHash: 5a075274547e61600db20798be85b15659850540
 ---
 
-Aceasta este pagina pentru tot ce se întâmplă după pornirea unei rulări: găsirea
-ei, citirea a ceea ce a făcut fiecare pas și repornirea unei rulări eșuate.
-Pentru a porni una, vezi
-[Rulează un pipeline manual](/ro-RO/manual/ghiduri-practice/ruleaza-pipeline/).
+Pentru a porni o rulare, vezi [Rulează un pipeline manual](/ro-RO/manual/ghiduri-practice/ruleaza-pipeline/).
 
 ## Găsește o rulare
 
-1. Dă clic pe **Pipeline-uri** în bara laterală a spațiului de lucru. Ecranul
-   este coada de rulări a spațiului de lucru — fiecare rulare, cea mai recentă
-   prima.
-2. Folosește șina din stânga pentru a filtra. Există exact trei filtre, fiecare
-   cu un contor în timp real: **Toate**, **În rulare**, **Eșuat**.
-3. Parcurge tabelul cu <kbd>↑</kbd>/<kbd>↓</kbd> (sau <kbd>j</kbd>/<kbd>k</kbd>)
-   și apasă <kbd>Enter</kbd> pentru a deschide rularea focalizată. Darea clic pe
-   un rând face același lucru.
+1. Dă clic pe **Pipeline-uri** în bara laterală a spațiului de lucru. Ecranul listează fiecare rulare a spațiului de lucru, cea mai recentă prima.
+2. Filtrează cu **Toate**, **În rulare** sau **Eșuat** din bara din stânga.
+3. Parcurge tabelul cu <kbd>↑</kbd>/<kbd>↓</kbd> (sau <kbd>j</kbd>/<kbd>k</kbd>) și apasă <kbd>Enter</kbd> pentru a deschide rularea focalizată, sau dă clic pe un rând.
 
-Fiecare rând afișează un simbol pentru modul în care a pornit rularea (play
-pentru manual; un simbol de fișier pentru o urmărire din graful de cod; altfel
-declanșatorul automat). Tooltipul numește declanșatorul — **Manual**,
-**PR publicat**, **modificare de fișier** și așa mai departe — și, pentru o
-rulare de urmărire, ce fișiere s-au modificat. Apoi numele pipeline-ului, o
-insignă de stare, durata activă (sau poziția în coadă pentru o rulare `queued`)
-și de cât timp a pornit această încercare. Durata activă exclude intervalele
-de inactivitate de oprire și repornire, deci nu este durata reală scursă.
+Treci cu indicatorul peste pictograma din fața unui rând ca să vezi ce a pornit rularea. O rulare în coadă afișează locul ei în coadă în loc de o durată.
 
-Nu există filtru pentru rulările finalizate, suspendate sau anulate, nici
-filtru pe șablon, nici interval de timp și nici o vizualizare a istoricului de
-rulări pe șablon. Compararea rulărilor unui șablon înseamnă să scanezi coada
-după numele lui.
+## Citește rularea
 
-## Citește detaliile rulării
+Partea de sus a paginii unei rulări arată ora de pornire, durata activă, progresul pașilor („3 din 7 pași”), pasul la care a eșuat și motivul, precum și **Reîncearcă** și **Șterge**. Odată ce rularea a fost reîncercată, butonul cu ceas de lângă ele listează încercările ei; alege una ca să vezi rularea așa cum a lăsat-o acea încercare, iar **Ultima încercare** ca să revii.
 
-Pagina unei rulări are două părți suprapuse.
+Mai jos, graficul arată starea și durata fiecărui pas, precum și costul acumulat până acum al agenților lui. Selectează un pas ca să-i deschizi panoul:
 
-**Banda de metadate** conține ora de pornire, durata activă, progresul pașilor ("3 din 7 pași"), un rezumat al erorii care numește pasul care s-a stricat și de ce, plus acțiunile **Reîncearcă** și **Șterge**. Odată ce o rulare a fost reîncercată, butonul cu ceas de lângă ele listează încercările sale, cele mai noi primele, fiecare cu modul în care s-a încheiat, ora la care a pornit și cât timp a fost activă. Alege o încercare anterioară ca să vezi pagina așa cum a lăsat-o acea încercare: fiecare pas arată execuția care îi aparținea în acea încercare, un pas atins pentru prima dată de o încercare ulterioară nu este desenat ca rulat, iar costurile sunt ascunse. **Ultima încercare** readuce la rularea așa cum este acum. Încercările făcute înainte să existe această înregistrare nu sunt listate.
+- Un mesaj evidențiat **Eroare** când a eșuat, sau **Sărit** cu motivul.
+- **Pornit**, **Terminat**, **Durată** și, după o reîncercare, **Încercări anterioare**.
+- **Intrare** și **Ieșire**. Pentru un pas de agent, **Ieșire** este ce a trimis agentul cu `submit_output`; pentru un pas bash, ieșirea standard a scriptului.
+- **Activitate agent**: câte un card pentru fiecare rulare de agent, cu starea, costul și o transcriere live a raționamentului, a apelurilor de unelte și a răspunsurilor lui.
 
-**Pânza grafului** desenează șablonul cu starea live și durata fiecărui nod. Un nod al cărui pas a trimis agenți arată și cât au costat până acum, iar cifra se modifică în timp ce pasul rulează. Selectarea unui nod deschide panoul său de pași, care listează încercările anterioare ale unui pas reîncercat.
-
-### Stările rulărilor și ale pașilor
-
-| Stare         | Semnificație                                      |
-| ------------- | ------------------------------------------------- |
-| **În așteptare** | Creat, încă nepornit                            |
-| **În coadă**  | Admis, dar reținut: plafonul max-parallel al acestui șablon este atins; încă nu există rânduri de pași |
-| **În rulare** | Se execută                                        |
-| **Suspendat** | Așteaptă ceva extern — normal, nu blocat          |
-| **Finalizat** | Terminat cu succes                                |
-| **Eșuat**     | S-a încheiat cu o eroare                          |
-| **Anulat**    | Oprit de un utilizator sau de sistem              |
-
-Pașii au acele stări minus **În coadă**, plus **Sărit**, pentru o ramură pe care
-un router nu a luat-o (și descendenții ei acum inaccesibili).
-
-**Suspendat** este starea în care un pas de agent își petrece cea mai mare parte
-a vieții: un agent trimis sau o poartă de aprobare ține pasul până când munca sa
-se încheie. Două mecanisme de siguranță ale motorului fac să eșueze întreaga
-rulare în loc să o reia: un pas suspendat mai mult de 24 de ore
-(`extras.awaitApproval` — corpul `orchestration.awaitApproval` — este exceptat;
-`human.gate` nu este) și un pas neidempotent care era în curs de execuție când
-serverul s-a oprit.
-
-Un pas **Pursue a goal** este scutit și de limita de 24 de ore: rămâne suspendat cât timp lucrează obiectivul lui, iar pagina lui face trimitere la obiectiv. Întreaga rulare poate fi de asemenea **Suspendat**, pentru că orchestrarea ei a atins plafonul de cost; pagina rulării arată atunci ce s-a cheltuit din plafon și, pentru solicitantul rulării, **Mărește plafonul**.
-
-## Inspectează un pas
-
-Selectează un nod pe pânză. Panoul de pași afișează, în ordine:
-
-- Un mesaj evidențiat **Eroare** când pasul a eșuat, sau un mesaj evidențiat
-  **Sărit** cu motivul când a fost sărit.
-- **Pornit**, **Terminat** și durata.
-- **Ramură** — indexul ramurii, pentru ramurile paralele.
-- **Vezi conversația** — sare la conversația în care a rulat pasul.
-  Conversațiile pipeline-urilor sunt ascunse din bara laterală, deci aceasta
-  este singura cale de a ajunge la ele.
-- **Intrare** și **Ieșire**, ca JSON pliabil.
-- **Activitate agent** — o placă pentru fiecare rulare de agent pe care a
-  trimis-o pasul, cu starea, rezumatul, durata și costul ei.
-
-Pentru un pas de agent, **Ieșire** este payload-ul structurat pe care agentul
-l-a trimis prin `submit_output`, nu textul său. Traseul de raționament se află
-în **Activitate agent** și în conversația din spatele **Vezi conversația**.
-
-Pentru un pas bash, **Ieșire** este stdout-ul decupat pe care scriptul l-a scris
-la ieșirea cu codul 0. O ieșire cu cod diferit de zero eșuează pasul, cu coada
-stderr ca mesaj de eroare.
+**Suspendat** este normal: o etapă de agent sau o poartă de aprobare așteaptă acolo până când lucrarea ei aterizează. O etapă suspendată mai mult de 24 de ore eșuează rularea, cu excepția unei aprobări de orchestrare sau a unei etape **Pursue a goal**, care trimite la obiectivul ei prin **Deschide obiectivul**. O rulare reținută la plafonul de cost al orchestrării sale arată cât a cheltuit; persoana în numele căreia acționează poate apăsa **Mărește plafonul**. Vezi [Etapele pipeline-ului](/ro-RO/manual/referinta/pasi-pipeline/) pentru fiecare stare pe care o poate lua o etapă.
 
 ## Recuperează o rulare eșuată
 
-1. Citește rezumatul erorii din banda de metadate; acesta numește pasul care a
-   eșuat. Mesajul evidențiat **Eroare** din panoul de pași conține mesajul.
-2. Verifică **Intrare** pasului — o cheie de stare lipsă sau scrisă greșit este
-   cea mai frecventă cauză. Un pas prompt-agent eșuează direct și numește
-   substituenții nerezolvați; un pas bash îi randează ca șiruri goale și rulează
-   oricum, ceea ce de obicei se vede abia la pasul următor.
-3. Pentru un pas de agent, deschide **Vezi conversația** și citește ce a făcut
-   de fapt agentul.
-4. Apasă **Reîncearcă** în banda de metadate. Pașii finalizați și cei săriți își păstrează ieșirile; tot restul este șters și reexecutat, iar rularea revine la starea de rulare. Cronometrul de durată repornește pentru această încercare, iar încercarea reîncercată rămâne în meniul de încercări.
+1. Citește eroarea din pagina rulării și mesajul evidențiat **Eroare** al pasului.
+2. Verifică **Intrare** pasului — o cheie de stare lipsă sau scrisă greșit este cea mai frecventă cauză. Un pas prompt eșuează și numește substituenții nerezolvați; un pas bash rulează cu ei goi.
+3. Pentru un pas de agent, citește **Activitate agent**.
+4. Repară pipeline-ul dacă e nevoie, apoi apasă **Reîncearcă**. Pașii terminați și cei săriți își păstrează ieșirile; restul rulează din nou.
 
-Cauze frecvente care merită verificate mai întâi:
+**Reîncearcă** apare doar la o rulare eșuată sau anulată. Cauze frecvente:
 
-- **Timeout** — pasul a depășit câmpul **Timeout (ms)**. Reține că acest câmp
-  este în milisecunde.
-- **Eroare de script** — comanda bash s-a încheiat cu cod diferit de zero, sau
-  `bash` nu se află în `PATH` al gazdei serverului.
-- **Validare de schemă** — payload-ul `submit_output` al agentului nu a
-  satisfăcut schema de ieșire a pasului.
-- **Substituent nerezolvat** — un `{{key}}` la care a făcut referire un pas
-  prompt-agent nu a fost scris niciodată în amonte. Eroarea numește fiecare
-  cheie nerezolvată.
-- **Corp neînregistrat** — un pas a cărui cheie de corp nu este înregistrată
-  avertizează la încărcarea șablonului și apoi pur și simplu nu se execută
-  niciodată.
+- **Timeout**: pasul a depășit câmpul **Timeout (ms)**, care este exprimat în milisecunde.
+- **Eroare de script**: comanda bash s-a încheiat cu cod diferit de zero sau `bash` nu se află în `PATH`-ul serverului.
+- **Validare de schemă**: rezultatul agentului nu a corespuns câmpului **Schemă de ieșire (JSON)** al pasului.
+- **Fără spațiu**: un pas de agent nu avea spațiu în care să lucreze; adaugă un nod **Open conversation** înaintea lui.
 
-:::caution[Reîncearcă funcționează doar pentru o rulare eșuată sau anulată]
-Butonul **Reîncearcă** este afișat doar când rularea este `failed` sau
-`cancelled`. Motorul revine imediat pentru orice altă stare.
-:::
+## Oprește o rulare
 
-## Oprește un pas blocat
-
-Selectează pasul care rulează și apasă butonul **Oprește forțat ce rulează** din
-antetul panoului de pași. Aceasta omoară procesul pasului, marchează pasul ca
-eșuat și, prin urmare, eșuează întreaga rulare — fiecare ramură soră deschisă
-este închisă odată cu el.
-
-Nu există niciun control de anulare a rulării pe acest ecran. `pipeline.cancel`
-există ca operație RPC și motorul o implementează, dar nimic din interfața
-pipeline-urilor nu o apelează; **Oprește forțat ce rulează** pe un pas sau
-**Șterge** pe rulare sunt singurele gesturi de oprire disponibile.
+Nu există buton de anulare. Selectează pasul care rulează și apasă **Oprește forțat ce rulează** în panoul lui: pasul eșuează, și rularea la fel. **Șterge** elimină rularea.
 
 ## Urmărește costul
 
-Costul este raportat pe pas, pe nodul pasului din grafic și pe fiecare placă de sub **Activitate agent**. Cifra unui pas acoperă toate încercările acestuia. Nu există un total al rulării pe pagina de detalii și nicio coloană de cost în coada de rulări, deci compararea costului a două rulări înseamnă să aduni pașii lor.
+Fiecare pas de pe grafic arată costul lui, reîncercările incluse, iar fiecare card **Activitate agent** arată costul rulării lui. Tabelul de rulări nu are o coloană de cost.
 
 ## Ghiduri conexe
 
 - [Rulează un pipeline manual](/ro-RO/manual/ghiduri-practice/ruleaza-pipeline/)
-- [Creează un șablon de pipeline](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/)
+- [Creează un pipeline](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/)
 - [Gestionează costurile](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/)
 - [Tipuri de pași din pipeline](/ro-RO/manual/referinta/pasi-pipeline/)
 

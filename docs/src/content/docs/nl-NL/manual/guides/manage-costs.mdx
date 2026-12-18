@@ -2,41 +2,29 @@
 title: Kosten beheren
 description: Zie wat je agenten uitgeven, begrens een autonome run en beperk het tokengebruik.
 slug: nl-NL/handleiding/gidsen/kosten-beheren
-sourceHash: 040176a3840653a57c823ce4ff7e3ed9cf071c07
+sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
 ---
 
-Deze gids laat zien hoe je ziet wat agentruns kosten en hoe je een autonome run begrenst.
-
-## Hoe kosten worden vastgelegd
-
-Elke agentrun schrijft een run-log met zijn invoertokens, uitvoertokens, redeneertokens, tokens voor cachelezingen en cache-schrijfacties, geschatte kosten in microdollar (miljoenste deel van een Amerikaanse dollar) en de kosten van eventuele subagenten die hij heeft gestart.
-
-De prijzen komen uit de catalogus van models.dev. Die wordt alleen gebruikt om de modellenlijst te verrijken met prijs en contextvenster — nooit als bron van model-id's. Een model dat de catalogus niet kan beprijzen, registreert **$0**, en runs zonder kosten worden uitgesloten van de samenvatting **Gebruik en kosten**. Een lokaal Ollama-model toont dus helemaal geen uitgaven, al worden zijn tokentellingen nog steeds vastgelegd. Een abonnement met vast tarief (kimi-code, een Claude-abonnement) werkt hetzelfde, maar alleen wanneer de catalogus geen prijs heeft voor het bediende model; heeft hij die wel, dan worden de kosten van de run alsnog tegen die tarieven geschat. Bij een fallbackketen wordt de run beprijsd op basis van het model dat hem daadwerkelijk heeft bediend, niet het opgevraagde model.
+Elke agentrun registreert zijn tokens en geschatte kosten. Prijzen komen uit de models.dev-catalogus; een model dat de catalogus niet kan prijzen, zoals een lokaal model, registreert **$0** terwijl de tokenaantallen wel worden vastgelegd.
 
 ## Zien wat je uitgeeft
 
-### Observeerbaarheid → Overzicht
+### Observeerbaarheid
 
-Je bereikt het via de voettekst van de zijbalk → **Observeerbaarheid**. Het tabblad **Gebruik** opent als eerste (tokentotalen over de hele levensduur); schakel over naar **Overzicht** — het tweede tabblad — voor het belangrijkste kostenoppervlak:
+Open **Observeerbaarheid** via de voettekst van de zijbalk. Het tabblad **Gebruik** toont tokentotalen en activiteit over tijd. Het tabblad **Overzicht** is de belangrijkste kostenweergave:
 
-- Een tijdsbereikkiezer: laatste 24 uur, laatste 7 dagen, laatste 30 dagen of alles
-- Facetfilters op agent, model, status en rol, als wegklikbare chips
-- Een KPI-strook: totaal aantal runs, totale kosten, foutpercentage, cache-percentage, tokens per seconde, gemiddelde latentie en tijd tot het eerste token, elk met een verschil ten opzichte van de vorige periode (verborgen bij "Alles")
-- Grafieken voor activiteit en kosten, plus een uitsplitsing **kosten per rol** die de uitgaven verdeelt over de hoofdagent, zijn subagenten en zijn adviseur
-- Een tabel per agent, gesorteerd op kosten, met de eerste tien en een schakelaar om alles te tonen. Tik je op een rij, dan wordt elk ander oppervlak op die agent gefilterd
-- Het fijnmazige run-log, dat voor een geselecteerde run een transcriptlade vastzet
+- Grafieken voor activiteit en kosten, en de kostenverdeling tussen de hoofdagent, zijn subagenten en zijn adviseur
+- De agents met de hoogste kosten (de eerste tien, met een schakelaar voor alle). Selecteer er een om de rest van het tabblad op die agent te filteren
 
-:::note["Alles" is niet alles]
-De runfeed abonneert zich op de 2000 meest recente run-logs van alle werkruimtes, en filtert die vervolgens op de actieve werkruimte. Op een drukke server met meerdere werkruimtes valt de oudere geschiedenis van een rustige werkruimte buiten dat venster.
-:::
+De overige tabbladen, en welke runs de hub leest, staan in [Observeerbaarheid lezen](/nl-NL/handleiding/gidsen/observeerbaarheid/).
 
-### Instellingen → Server → Modelaanbieders
+### Gebruik van providerabonnementen
 
-De kaart **Gebruik en kosten** op deze pagina toont de in de afgelopen zeven dagen waargenomen uitgaven als één dollarbedrag, met een uitsplitsing per provider en, wanneer een provider die publiceert, de tijd totdat het volgende quotumvenster opnieuw begint.
+De gebruikschip in de titelbalk toont hoeveel van elk verbonden providerabonnement je hebt gebruikt, of het resterende saldo op een vooruitbetaald account. Open hem voor de gebruiksvensters van elk account en wanneer die opnieuw beginnen. Een providerpagina onder **Instellingen → Server → Modelaanbieders** en het paneel in de menubalk tonen hetzelfde.
 
 ### De runs van één agent
 
-**Instellingen → Werkruimte → Agenten** → selecteer een agent → **Logboeken** vermeldt zijn runs met status, duur, begin- en eindtijd, PID en adapter. Dit tabblad toont **geen** kosten — gebruik daarvoor de tabel per agent in Observeerbaarheid → Overzicht.
+**Instellingen → Werkruimte → Agenten** → selecteer een agent → **Logboeken** toont zijn runs. Dit tabblad toont geen kosten; gebruik daarvoor de tabel per agent op het tabblad **Overzicht**.
 
 ## Een autonome run begrenzen
 
@@ -55,47 +43,20 @@ Deze runs hebben een kostenlimiet. Een run die je start door een bericht te stur
 | Een run die een schema of bewaking start | 5 dollar; het schema stopt bij zijn eigen kostenlimiet (50 dollar, tenzij je `--budget` meegeeft, of het standaardbedrag van de werkruimte) |
 | De review na een doel, of `/refine` | 1 dollar |
 
-- Een run met een limiet stopt wanneer de beprijsde uitgaven de limiet bereiken, bij het ingebouwde harnas, bij Claude Code en bij ACP-agents. Op 90% sturen het ingebouwde harnas en Claude Code de agent eerst bij om af te ronden en een schone overdracht achter te laten, zodat hij niet midden in een taak sterft. Een ACP-agent wordt bij de limiet geannuleerd.
-- Het _resterende_ budget van het doel wordt in elk segment doorgegeven, zodat een expliciet budget nooit met een heel segment wordt overschreden.
-- `--days N` voegt een deadline toe en `--max N` een plafond op het aantal segmenten. Beide zijn optioneel; zonder die wordt het doel begrensd door kosten en door zijn stop bij geen voortgang.
+- Een run met een limiet stopt wanneer de geprijsde uitgaven de limiet bereiken.
 - Een doel dat zijn budget bereikt, stopt met **Budget uitgeput** en hervat alleen met een hoger budget, dat alleen de persoon die het heeft gestart kan geven.
-- Een pipeline-run die bij de limiet van zijn orkestratie wordt vastgehouden, wacht tot zijn aanvrager op de pagina van de pipeline-run op **Limiet verhogen** drukt. De nieuwe limiet moet boven de oude liggen en boven wat is uitgegeven, maximaal 1.000 dollar, en een limiet wordt nooit verwijderd.
-
-Omdat het plafond op prijzen is gebaseerd, bereikt een model dat de catalogus niet kan beprijzen het nooit. Zo'n run wordt in plaats daarvan begrensd door de doom-loopherhalingsbeveiliging, de stop van het doel bij geen voortgang en het opgeven na drie opeenvolgende fouten, en jou.
-
-Een bericht in een ruimte, een @-vermelding of een pipelinestap buiten een orkestratie met een limiet heeft geen eigen kostenplafond. De run eindigt wanneer het model stopt, wanneer jij hem stopt of wanneer de doom-loopbeveiliging hem bijstuurt.
+- Een pipeline-run die bij de limiet van zijn orkestratie wordt vastgehouden, wacht tot zijn aanvrager op de pagina van de pipeline-run op **Limiet verhogen** drukt.
 
 ## Tokengebruik beperken
 
-### Een lang gesprek compacteren
-
-Typ `/compact` in de composer van de ruimte. Het commando wordt aan de clientkant onderschept en belandt nooit in het transcript; de server vouwt oudere geschiedenis samen tot een verankerde samenvatting en het gesprek gaat verder op de gecompacteerde context.
-
-Compactie wordt geweigerd terwijl een agent midden in een beurt zit en wanneer er niets oud genoeg is om samen te vouwen. De ingebouwde harness compacteert ook zelf zodra de geschiedenis het contextvenster van het model nadert.
-
-### Kies het inspanningsniveau bewust
-
-De **Reasoning-inspanning** van een agent (Instellingen → Werkruimte → Agenten) biedt de niveaus die het geselecteerde model publiceert. Hogere niveaus verbruiken meer redeneertokens. Bewaar de hoogste niveaus voor werk dat ze nodig heeft.
-
-### Kies het model per agent
-
-Model is een veld per agent, dus een formatterings- of triage-agent kan op een goedkoop model draaien terwijl een architectuuragent op een duur model draait. Filter de tabel per agent in Observeerbaarheid → Overzicht op model om te zien welke combinatie je daadwerkelijk geld kost.
-
-### Zoek runs met een onevenredig hoge tokentelling
-
-Open het run-log in Overzicht (de 50 nieuwste gefilterde runs) en de transcriptlade bij alles wat ongewoon is. De gebruikelijke oorzaken zijn een te lange systeem-prompt of persona, context die gecompacteerd had moeten zijn en een taak die eigenlijk meerdere kleinere taken had moeten zijn.
-
-## Wat er gebeurt als een budget buiten de normale weg wordt ingesteld
-
-Voor de volledigheid: als `monthlyBudgetMicros` of een budgetbeleid rechtstreeks naar een agentrij wordt geschreven:
-
-- Budgetten worden **na** het afronden van een run geëvalueerd, niet vóór de dispatch. Een listener bij het afronden van de run vergelijkt de uitgaven van de agent van deze maand tot nu toe met zijn plafond.
-- Het overschrijden van de zachte drempel (standaard 80%) legt een waarschuwingsincident vast en vuurt een `BudgetThresholdCrossed`-gebeurtenis af waaraan je een pipelinetrigger kunt hangen.
-- Het uitputten van het budget legt een hard incident vast, vuurt dezelfde gebeurtenis af en zet de levenscyclusstatus van de agent op `paused`.
-- Het pre-dispatchblok bestaat wel, maar wordt alleen geraadpleegd door de opruimer van verweesde runs en de reconciler van achtergebleven tickets wanneer die herstelwerkzaamheden inplannen — een normale dispatch bereikt het nooit, en niets op het dispatchpad controleert de gepauzeerde status. Het enige zichtbare signaal is de levenscyclusbadge in het organigram.
+- **Compacteer een lange conversatie.** Typ `/compact` om oudere geschiedenis samen te vouwen tot een samenvatting. Zie [Gespreksgeschiedenis](/nl-NL/handleiding/concepten/gespreksgeschiedenis/).
+- **Kies het inspanningsniveau.** De **Reasoning-inspanning** van een agent (**Instellingen → Werkruimte → Agenten**) biedt de niveaus die zijn model publiceert.
+- **Kies het model per agent.** Een triage-agent kan op een goedkoop model draaien, terwijl een architectuuragent op een duur model draait.
+- **Zoek naar runs met uitzonderlijk hoge tokenaantallen.** Open het transcript van alles wat ongewoon is in de runlijst van **Overzicht**. Veelvoorkomende oorzaken zijn een lange systeemprompt of persona, een conversatie die had moeten worden gecompacteerd, en een taak die in meerdere taken had moeten worden opgesplitst.
 
 ## Gerelateerde gidsen
 
+- [Observeerbaarheid lezen](/nl-NL/handleiding/gidsen/observeerbaarheid/)
 - [Een agent maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
 - [Adapters en modellen beheren](/nl-NL/handleiding/gidsen/adapters/)
 - [Een agent diagnosticeren](/nl-NL/handleiding/gidsen/agent-diagnosticeren/)

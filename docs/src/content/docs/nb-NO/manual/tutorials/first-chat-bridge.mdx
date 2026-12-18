@@ -2,7 +2,7 @@
 title: Koble Slack til arbeidsområdet ditt
 description: Opprett Slack-appen, koble den til, knytt kontoen din og få en agent til å svare i en Slack-tråd.
 slug: nb-NO/handbok/veiledninger/forste-chatbro
-sourceHash: b931620bd7316840e4a326fd7bc9b0573c99e967
+sourceHash: 1c5b6ab67b3b4f00e7028f0b0494daf034476d46
 ---
 
 ## Det du skal bygge
@@ -12,7 +12,7 @@ Når du er ferdig med denne veiledningen, har du:
 - En Slack-app opprettet for arbeidsområdet ditt, med de riktige tillatelsene og hendelsene allerede satt opp
 - En levende tilkobling mellom Slack og Control Center
 - Din egen Slack-konto knyttet til Control Center-brukeren din
-- En agent som svarer deg i en Slack-tråd, og en sak opprettet fra en skråstrekkommando
+- En agent som svarer deg i en Slack-tråd, og et sakutkast laget fra en skråstrekkommando
 
 Forutsetninger:
 
@@ -67,23 +67,15 @@ Control Center verifiserer bot-tokenet med Slack før den lagrer noe, og åpner 
 
 ## Steg 5: Knytt din egen Slack-konto
 
-Tilkoblingen gjør boten tilgjengelig; knytningen gjør _deg_ gjenkjennelig. Inntil Slack-identiteten din er knyttet, vil ikke boten handle på meldingene dine — den tilskriver aldri en melding til den som installerte appen.
-
-Knytningen er personlig, og ligger derfor på en annen side enn den arbeidsområdeomfattende tilkoblingen.
+Tilkoblingen gjør boten tilgjengelig; knytningen gjør _deg_ gjenkjennelig. Inntil Slack-identiteten din er knyttet, vil ikke boten handle på meldingene dine.
 
 1. Gå til **Innstillinger → Deg → Profil** og finn kortet **Knyttede chat-kontoer**
-2. Klikk **Knytt Slack-kontoen min**
-3. Kopier kommandoen den viser, for eksempel `/cc link K7M2QP`
-4. I Slack sender du den kommandoen til boten i en direktemelding
-5. Boten svarer «Knyttet — du er …»
+2. Klikk **Knytt Slack-kontoen min**. Dialogen viser en seks tegn lang kode, for eksempel `K7M2QP`
+3. I Slack sender du den koden til boten i en direktemelding: bare koden
+4. Boten svarer «Mottatt. Bekreft denne Slack-kontoen i Control Center for å fullføre knytningen.» og dialogen viser Slack-navnet ditt
+5. Klikk **Bekreft**. Boten svarer «Knyttet — du er … i Control Center.»
 
 Koden er til engangsbruk og utløper etter 15 minutter. Hvis Slack-e-postadressen din stemmer med en Control Center-bruker som allerede er medlem av dette arbeidsområdet, knytter broen deg til automatisk første gang du snakker med den, og du kan hoppe over dette steget.
-
-Hvis du nevner boten før dette er gjort, avviser den og sier hvorfor. De tre avvisningene er forskjellige, så les hvilken du fikk:
-
-- **Avsender uten knytning**: boten forteller deg hvordan du knytter. Kom tilbake til dette steget.
-- **Knyttet, men ikke medlem av dette arbeidsområdet**: be en admin om å invitere deg.
-- **Medlem med en skrivebeskyttet rolle** (viewer eller guest): boten starter ikke arbeid på dine vegne.
 
 ## Steg 6: Sett en agent på noe
 
@@ -98,20 +90,20 @@ Broen:
 2. Vekker arbeidsområdets frontdør-agent (CEO-agenten når det finnes en, ellers den første agenten)
 3. Strømmer agentens svar tilbake til Slack-tråden etter hvert som det skrives
 
-Svar i den samme Slack-tråden for å fortsette — du trenger ikke nevne boten flere ganger, fordi Slack-tråden nå er broet. Du kan også sende direktemelding til boten i stedet for å bruke en kanal; hver direktemeldingssamtale driver sitt eget Control Center-område, med en tittel og en «Tenker…»-statuslinje mens agenten jobber.
+Svar i samme Slack-tråd for å fortsette. Ingen flere omtaler trengs, fordi Slack-tråden nå er koblet til broen.
 
-Strømming krever Slacks strømme-API, som ikke finnes i alle abonnementer. Hvis appen din avvises for det, slutter broen å prøve for hele tilkoblingen og legger i stedet ut hvert svar som én enkelt melding, og kortet Chat-broer viser «Live-strømming er av for denne Slack-appen — svar kommer som én melding.» Alt annet virker på samme måte.
+Hvis Slack-planen din ikke har strømmende svar, kommer hvert svar i stedet som én melding. Alt annet fungerer likt.
 
-## Steg 7: Opprett en sak uten å forlate Slack
+## Steg 7: Lag et sakutkast uten å forlate Slack
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Boten svarer med saksnøkkelen den opprettet. Saken er en vanlig lokal Control Center-sak, rapportert av deg, klar til å tilordnes en agent. `/cc help` viser alt kommandoen kan gjøre.
+Boten svarer at den laget sakutkastet. Tilbake i Control Center går du til **Innstillinger → Deg → Profil**, finner **Sakutkast fra chat** og klikker **Opprett sak**. Saken er en vanlig lokal Control Center-sak, rapportert av deg, klar til å tilordnes en agent. `/cc help` viser alt kommandoen kan gjøre.
 
 ## Oppsummering
 
-Du opprettet en Slack-app fra Control Center, koblet den til over en utgående socket, knyttet Slack-identiteten din til Control Center-brukeren din og styrte en agent fra en Slack-tråd. Alt som skjedde i Slack, finnes også i Control Center: Slack-tråden er et område, svaret er en transkripsjon, saken er en sak.
+Du opprettet en Slack-app fra Control Center, koblet den til over en utgående socket, knyttet Slack-identiteten din til Control Center-brukeren din, styrte en agent fra en Slack-tråd og gjorde en skråstrekkommando om til en sak. Alt som skjedde i Slack, finnes også i Control Center: Slack-tråden er et område, svaret er en transkripsjon, saken er en sak.
 
 **Neste:** [Sett opp Slack-integrasjon](/nb-NO/handbok/slik-gjor-du/slack-integrasjon/) dekker veien for hånd, rotasjon av token og feilsøking. For modellen under, les [Chatbroer](/nb-NO/handbok/konsepter/chatbroer/).

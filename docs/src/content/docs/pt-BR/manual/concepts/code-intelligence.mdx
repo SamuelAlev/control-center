@@ -2,7 +2,7 @@
 title: Inteligência de código
 description: Por que um agente precisa do compilador, de um comparador estrutural e de um depurador — e o que cada um responde que os outros não conseguem.
 slug: pt-BR/manual/conceitos/inteligencia-de-codigo
-sourceHash: 36b332ff84e0bd8f70d0fe6e8cc1faad3ffca2ed
+sourceHash: bd5832dbc5150e064bd3bda41e4001af913f0d2c
 ---
 
 O Control Center oferece a um agente quatro formas de entender o código além de simplesmente lê-lo. Elas respondem a perguntas genuinamente diferentes, e a razão de serem quatro em vez de uma é que nenhum mecanismo isolado responde a todas elas.
@@ -22,17 +22,9 @@ Sem um servidor de linguagem, um agente descobre isso na hora do teste — ou nu
 
 Então o ganho não está propriamente na ferramenta `lsp`. Está no fato de que `write`, `edit` e `apply_patch` são envolvidos: depois de cada escrita, o arquivo passa pelo servidor de linguagem e os diagnósticos **introduzidos recentemente** são incorporados ao resultado da ferramenta. O agente descobre que quebrou a build no momento em que a quebrou, tenha ou não pensado em perguntar.
 
-### Apenas diagnósticos novos
+Só diagnósticos novos são reportados. Repetir ao agente o que ele já foi informado enche o resultado de ruído que ele aprende a ignorar, e o único erro novo se perde junto. Um diagnóstico que apenas desceu algumas linhas não é novo.
 
-Repetir o que o agente já ouviu é pior do que não dizer nada: enche o resultado de ruído que o agente aprende a ignorar, e o único erro novo se perde junto. Um registro por execução acompanha o que já foi reportado, com chave em gravidade, código e mensagem — **não** em posição, de modo que um diagnóstico que apenas desceu quatro linhas não é reportado de novo como novo.
-
-### Sob demanda, e honesto quando ausente
-
-Nenhum servidor inicia no boot. Um deles inicia na primeira solicitação que precisa dele, que quase sempre é a primeira edição em um arquivo que ele cobre, e os ociosos são removidos. Um host que nunca toca em Dart nunca inicia um analisador.
-
-A detecção é uma **interseção**: um marcador de raiz precisa existir no checkout *e* o binário precisa resolver. Um marcador sozinho diz "este projeto é Python" e nada sobre o servidor estar instalado; um binário que resolve sozinho diz que o host tem um toolchain e nada sobre este checkout. Só os dois juntos significam que uma consulta pode ter sucesso, e uma ferramenta oferecida que sempre falha é pior do que uma ausente.
-
-O que um repositório pode influenciar é mantido pequeno de propósito. Os servidores vêm de uma tabela embutida, nunca de um arquivo no checkout, e um binário dentro do projeto (`node_modules/.bin`) só é usado quando a execução está em sandbox. Um servidor de linguagem é um programa rodando na máquina do servidor, então um repositório não escolhe qual é.
+Um servidor de linguagem inicia na primeira requisição que precisa dele, normalmente a primeira edição de um arquivo que ele reivindica, e somente quando o checkout tem o arquivo marcador do projeto e o binário do servidor está instalado no host. Servidores ociosos são parados. Os servidores vêm de uma lista embutida, nunca de um arquivo do checkout, e um binário dentro do projeto (`node_modules/.bin`) só é usado quando a execução está em sandbox: um repositório não pode indicar um programa que roda na máquina do servidor.
 
 ## Por que buscar estruturalmente, se o grep existe
 
@@ -48,15 +40,7 @@ if ($X != null) $X.dispose()
 
 casa com uma guarda que descarta o que ela testou e não casa com uma que descarta outra coisa. Essa é uma classe de bug que você não consegue expressar textualmente de forma alguma.
 
-### Ele roda sobre o tree-sitter já vinculado
-
-Não existe um segundo mecanismo. O `cc_natives` já carrega o tree-sitter e suas gramáticas para o grafo de código, com um cache de consultas compiladas e uma tabela de linguagens. O comparador é Dart puro sobre árvores que já estavam sendo analisadas de qualquer forma. Um segundo mecanismo estrutural significaria um segundo parser, um segundo conjunto de gramáticas para compilar e distribuir em cada plataforma, e duas respostas para "o que é uma expressão de chamada".
-
-### Um fragmento precisa de um lugar para viver
-
-Uma gramática só define o que é um *arquivo* inteiro. Analisado isoladamente no nível superior do Dart, `dispose(x)` é uma **assinatura de função** perfeitamente válida — uma declaração chamada `dispose` que recebe um parâmetro `x` — sem nenhum erro em lugar algum que denuncie o contrário. Um comparador construído sobre essa análise procura declarações, não encontra chamadas e reporta "nenhuma correspondência" para um padrão que nunca estava sendo lido do jeito que parece.
-
-Então um padrão é testado em uma escada de andaimes — instrução, expressão, membro de classe, nível superior — e o primeiro que o aceita vence. Um fragmento que nenhum contexto aceita é reportado como não analisável, em vez de ser procurado e silenciosamente não encontrado.
+Um fragmento como `dispose(x)` pode ser lido de várias formas, então um padrão é testado como instrução, expressão, membro de classe e declaração de nível superior, e a primeira leitura que é analisada com sucesso vence. Um fragmento que não é analisado de nenhuma forma é reportado como não analisável, em vez de ser procurado e silenciosamente não encontrado.
 
 ## Por que uma reescrita passa por preparação em vez de escrever direto
 
@@ -72,15 +56,7 @@ O ciclo da instrução de print é: adicionar um print, rodar tudo de novo, ler 
 
 Um frame parado responde a todas as perguntas sobre aquele momento de uma vez — cada variável local, cada chamador e uma expressão avaliada no próprio escopo do frame. Para um processo travado ou uma falha que se reproduz uma vez a cada dez execuções, essa é a diferença entre uma tarde inteira e um minuto.
 
-### Limitado como um recinto, e pelo mesmo motivo
-
-Um adaptador de depuração é dono de um **processo parado** que segura o que quer que aquele processo segure — uma porta, um lock, uma conexão de banco de dados. Uma sessão que ninguém está conduzindo é um vazamento que sobrevive ao turno que a iniciou. Por isso existe um TTL rígido, exatamente uma sessão por conversa, e um segundo `launch` é recusado em vez de substituir silenciosamente o primeiro: um agente que inicia um segundo sem encerrar o primeiro quase certamente perdeu o rastro do primeiro.
-
-### Um transporte, dois protocolos
-
-O Debug Adapter Protocol compartilha o enquadramento `Content-Length` do Language Server Protocol e nada acima disso — chaves de correlação diferentes, um formato de falha diferente e um terceiro tipo de mensagem (eventos) sem equivalente no LSP. O enquadramento fica em um só lugar; os protocolos se apoiam nele separadamente.
-
-Escrever o enquadramento duas vezes significaria duas respostas para "uma mensagem atravessa dois blocos", "um bloco contém três mensagens" e "o servidor escreveu um banner em stdout antes do primeiro frame", e só uma delas receberia a correção.
+Uma sessão de depuração mantém um processo parado e tudo o que ele segura: uma porta, um bloqueio, uma conexão com banco de dados. Uma sessão que ninguém conduz sobreviveria ao turno que a iniciou, então cada uma termina após no máximo 30 minutos.
 
 ## Relacionados
 

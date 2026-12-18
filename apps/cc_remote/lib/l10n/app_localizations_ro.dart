@@ -2586,6 +2586,22 @@ class AppLocalizationsRo extends AppLocalizations {
   String get permissionHostExecution => 'Rulează comenzi pe gazdă';
 
   @override
+  String get permissionControlPlaneWrite =>
+      'Modifică spații, conversații și rulări';
+
+  @override
+  String get permissionControlPlaneDelete =>
+      'Șterge spații, pipeline-uri și rulări';
+
+  @override
+  String get permissionAutomationChange =>
+      'Modifică pipeline-uri, declanșatoare și programări';
+
+  @override
+  String get permissionRunStart =>
+      'Pornește rulări în alte spații și pipeline-uri';
+
+  @override
   String credentialsSignInLapsed(String provider) {
     return 'Autentificarea ta în $provider a expirat. Autentifică-te din nou.';
   }

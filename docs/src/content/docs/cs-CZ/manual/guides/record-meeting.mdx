@@ -2,116 +2,77 @@
 title: Nahrajte a shrňte schůzku
 description: Nahraj hovor, získej přepis a převeď ho na poznámky, akční položky a rozhodnutí.
 slug: cs-CZ/prirucka/navody/nahravani-schuzky
-sourceHash: bda635b3cc4e0c247cf5e19c410f640353ffb57d
+sourceHash: 64936700fdfb6687995701015506f640f405e0ba
 ---
 
-Tenhle návod ukáže, jak schůzku nahrát a získat zápis vygenerovaný AI.
-Jak to funguje, popisuje [Schůzky a přepis](/cs-CZ/prirucka/koncepty/schuzky/).
+Jak to funguje, viz [Schůzky a přepis](/cs-CZ/prirucka/koncepty/schuzky/).
 
 ## Než začneš
 
-- **Počkej na model řeči a pak restartuj server.** Běžný start
-  na pozadí vynuceně nainstaluje vybraný model ASR (Parakeet TDT 0.6B v3,
-  vícejazyčný výchozí, asi 600 MB). Server si model vyřeší **jednou při
-  startu**, takže první běh pořád nemá nahrávací operace, dokud
-  nerestartuješ. Bez modelu na disku nahrávání selže s `Could not start recording on the host: …`. Jinou sestavu vybereš v **Nastavení →
-  Server → Hlasové a schůzkové modely** — i to chce restart.
+- **Počkej na model řeči a pak restartuj server.** Server stáhne vybraný model řeči při prvním startu, ale použije ho až při startu. Bez něj nahrávání selže s `Could not start recording on the host: …`. Chceš-li vybrat jiný model, jdi do **Nastavení → Server → Hlasové a schůzkové modely**; i to chce restart.
 - Při prvním nahrávání povol **mikrofon**, až se na něj operační systém zeptá.
-- Na **macOS 14.4+** se systémový zvuk zachytává tapy procesů Core Audio — žádný ovladač se neinstaluje, ale systém se podruhé zeptá na oprávnění k _zachycení zvuku_. To není Nahrávání obrazovky a indikátor nahrávání obrazovky se nikdy nerozsvítí. Když ho odmítneš, start selže s `System-audio capture permission denied.` Pod macOS 14.4 zachycení systémového zvuku není.
-- Na **Linuxu** musí být na `PATH` buď `parecord` (pulseaudio-utils), nebo `pw-record` (pipewire) — záznam spustí jeden z nich proti monitorovacímu zdroji PipeWire/PulseAudio. Když není ani jeden, start selže s `No system-audio capture tool found`.
+- Na **macOS 14.4+** systémový zvuk nepotřebuje ovladač, ale systém se podruhé zeptá na oprávnění k _zachycení zvuku_. Když ho odmítneš, start selže s `System-audio capture permission denied.` Pod macOS 14.4 zachycení systémového zvuku není.
+- Na **Linuxu** musí být na `PATH` buď `parecord` (pulseaudio-utils), nebo `pw-record` (pipewire). Bez obou start selže s `No system-audio capture tool found`.
 
 :::caution[Kam jde zvuk schůzky]
-Záznam, přepis, potlačení ozvěny i diarizace řečníků běží na zařízení,
-bez volání do cloudu — jenže „zařízení“ znamená **hostitele cc_server**,
-což je jiný stroj, když server běží vzdáleně. A konečný zápis je obyčejný
-běh agenta: pipeline `meeting_summary` pošle celý přepis a tvoje hrubé
-poznámky poskytovateli modelu, kterého ten agent používá. Když přepis
-nesmí opustit stroj, namiř toho agenta na místního poskytovatele.
-
-Obrazovka nahrávání to říká, dokud nahráváš, takže rozhodnutí máš před
-sebou dřív, než vznikne přepis k odeslání.
+Nahrávání a přepis běží na hostiteli serveru, ale zápis je obyčejný běh agenta: celý přepis a tvoje poznámky jdou k tomu poskytovateli modelu, který shrnující agent používá. Pokud přepis nesmí opustit stroj, namiř toho agenta na místního poskytovatele.
 :::
 
 ## Spusť nahrávání
 
 1. V postranním panelu otevři **Schůzky**.
-2. Klikni na **Nahrát schůzku**. HUD živého nahrávání se otevře na `/meetings/record`.
+2. Klikni na **Nahrát schůzku**.
 
-Nahrávání začne hned a bere mikrofon i výstupní zvuk systému — ostatní
-účastníky. Žádný dotaz na režim ani výběr zdroje zvuku: režim osobní
-schůzky s jedním mikrofonem v API je, ale dnes nemá rozhraní.
+Nahrávání začne hned a zachytává tvůj mikrofon a systémový zvuk, který nese zvuk ostatních účastníků.
 
-V prohlížeči funguje stejný postup, s jedním rozdílem: „systémový zvuk“
-je sdílení obrazovky, které musí obsahovat zvukovou stopu. Sdílej kartu
-prohlížeče (nebo celou obrazovku) a ve výběru zapni „Sdílet zvuk karty“ /
-„Sdílet systémový zvuk“. Safari, Firefox a sdílení celé obrazovky na macOS
-ji často dodat neumí.
+V prohlížeči je systémový zvuk sdílení obrazovky, které musí obsahovat zvuk. Sdílej kartu prohlížeče (nebo celou obrazovku) a ve výběru zapni zvuk karty nebo systémový zvuk. Safari, Firefox a sdílení celé obrazovky na macOS ho často dodat neumí.
 
-HUD ukazuje měřič úrovně, uplynulý čas a živý přepis, který se skládá
-na jedné straně.
+### Nech aplikaci nabídnout nahrávání
+
+Když je zapnuté **Automaticky zjišťovat schůzky** (výchozí, v **Nastavení → Vy → Zvuk**), stránka **Schůzky** v desktopové aplikaci ukáže **Zjištěna schůzka**, když právě probíhá událost v tvém připojeném kalendáři nebo běží konferenční aplikace jako Zoom nebo Webex. Klikni na **Nahrát schůzku** a nahrávání začne, nebo na **Zavřít**. Když nahráváš, po skončení hovoru se jednou zeptá: „Zdá se, že schůzka skončila. Zastavit nahrávání?“
 
 ## Během schůzky
 
-- **Piš hrubé poznámky** v panelu poznámek. Ukládají se při psaní a později je dostane agent pro shrnutí, takže si poznamenej, co by přepis mohl minout.
-- **Vyber šablonu poznámek** v řádku **Aktivní šablona**. Určuje podobu shrnutí téhle schůzky a uloží se s nahrávkou, takže pozdější nové spuštění zopakuje šablonu, kterou jsi zvolil tady.
-- **Pozastav a pokračuj** ovládáním **Pozastavit**. Během pauzy se přepis zastaví a časovač zamrzne.
-- Přepis přichází se značkou řečníka: tvoje slova jako **Vy**, všichni na hovoru jako **Ostatní** — dokud diarizace nerozdělí Ostatní na `Person 1`, `Person 2`, …, které můžeš přejmenovat.
+- **Piš hrubé poznámky** v **Vaše poznámky**. Agent pro shrnutí je dostane později, takže si poznamenej, co by přepis mohl minout.
+- **Vyber šablonu poznámek** v řádku **Šablona**. Určuje podobu shrnutí této schůzky a pozdější nové spuštění použije stejnou šablonu.
+- **Pozastavit** a **Pokračovat**. Zvuk se během pozastavení ignoruje.
+- **Vysunout** zobrazí malý panel nahrávání plovoucí nad ostatními okny (na ploše). Vysune se také sám, když během nahrávání přepneš do jiné aplikace. Podrž jeho tlačítko zastavení, a nahrávání skončí.
+- Živý přepis označuje tvá slova jako **Vy** a všechny ostatní v hovoru jako **Ostatní**.
 
-:::note[Velmi tichý řečník se nemusí přepsat]
-Přepis přeskočí každé zvukové okno, které nikdy nepřekročilo práh ticha,
-a vůbec ho nedekóduje. Tichý kanál tak nepálí CPU na halucinovaných
-tokenech, které nejsou řeč, ale taky to znamená, že slabý nebo vzdálený
-řečník nemusí v přepisu být. Měřič úrovně zkontroluj brzy, ne až na konci.
+:::note[Velmi tichý řečník nemusí být přepsán]
+Zvuk, který nikdy nepřekročí práh ticha, se přeskočí, takže tichý nebo vzdálený řečník nemusí dát žádný přepis. Když mikrofon mlčí, zatímco ostatní mluví, obrazovka upozorní, že tvůj mikrofon může být ztlumený.
 :::
 
 ## Zastav a shrň
 
 1. Klikni na **Zastavit a shrnout**.
-2. Control Center tě vezme rovnou do detailu schůzky se stavem **Zpracování**: diarizace rozdělí vzdálený kanál na jednotlivé řečníky a pipeline `meeting_summary` vygeneruje zápis.
-3. Jakmile pipeline doběhne, schůzka přejde na **Hotovo**. Nemusíš na to čekat — detail se aktualizuje sám.
+2. Schůzka se otevře s označením **Zpracování**, zatímco se oddělují řečníci a píše shrnutí.
+3. Když je shrnutí hotové, přepne se sama na **Hotovo**.
 
 ## Zkontroluj zápis
 
-Detail schůzky (`/meetings/:meetingId`) má čtyři záložky:
+Schůzka má záložky **Poznámky**, **Přepis**, **Akční položky** a **Rozhodnutí**. Odsud můžeš:
 
-| Záložka            | Co tam je                                                                    |
-| ------------------ | ---------------------------------------------------------------------------- |
-| **Poznámky**       | Shrnutí od AI a doplněné poznámky, sestavené z hrubých poznámek a přepisu   |
-| **Přepis**         | Celý přepis se značkami řečníků a časovými razítky                          |
-| **Akční položky** | Vytěžené úkoly, každý s volitelným vlastníkem                                |
-| **Rozhodnutí**     | Rozhodnutí zachycená během hovoru                                            |
+- **Přejmenovat řečníky**: změň `Person 1` na skutečné jméno, pro jeden řádek nebo celou schůzku. Když budeš vyzván, ulož profil hlasu a řečník se pak v dalších schůzkách pojmenuje automaticky.
+- **Přehrát** nahrávku z lišty přehrávání.
+- **Upravit** název, poznámky, akční položky a rozhodnutí a odškrtávej akční položky, jak je dokončuješ.
+- **Vytvořit ticket** z akční položky: založí nový ticket s názvem akční položky a propojí ho zpátky s řádkem. Přiřaď ho agentovi přímo z ticketu (viz [Delegujte práci agentům](/cs-CZ/prirucka/navody/delegovani-ticketu/)).
+- **Propojit s událostí**, aby se schůzka připojila k události v kalendáři.
+- **Znovu spustit shrnutí** pro nový průchod, například po přejmenování řečníků.
+- **Exportovat** schůzku jako Markdown do souboru nebo do schránky.
 
-Odtud můžeš:
+**Znovu spustit shrnutí** a zastavení schůzky, která se zpracovává, jsou jen na desktopu.
 
-- **Přejmenovat řečníky**: změň `Person 1` na skutečné jméno; platí v celém přepisu.
-- **Odškrtávej akční položky**, jak je dokončuješ.
-- **Vytvořit ticket** z akční položky: založí nový, nepřiřazený ticket s názvem akční položky a propojí ho zpátky s řádkem. Přiřaď ho agentovi přímo z ticketu (viz [Delegujte práci agentům](/cs-CZ/prirucka/navody/delegovani-ticketu/)).
-- **Znovu spustit shrnutí** pro nový průchod (třeba po přejmenování řečníků). Použije znovu šablonu uloženou při nahrání schůzky. Aktivní šablonu vybereš v **Nastavení → Pracovní prostor → Schůzky**.
-
-Úpravy poznámek, názvu, akčních položek a rozhodnutí fungují všude.
-**Znovu spustit shrnutí** a zrušení schůzky ve stavu zpracování jsou
-**jen na desktopu** — v prohlížeči obě tlačítka nic neudělají.
+V desktopové aplikaci jdou přehrávání a všechny ostatní zvuky aplikací na **Výstupní zařízení** zvolené v **Nastavení → Vy → Zvuk**.
 
 ## Nahraj rovnou z události v kalendáři
 
-Když máš [připojený kalendář](/cs-CZ/prirucka/navody/pripojeni-kalendare/),
-ruční start můžeš přeskočit. Je to **jen na desktopu**; webový klient to odmítne.
+Když máš [připojený kalendář](/cs-CZ/prirucka/navody/pripojeni-kalendare/), můžeš ruční start přeskočit. Je to jen na desktopu.
 
 1. Otevři událost v sekci **Kalendář**.
 2. Klikni na **Připojit a nahrát**. Událost bez odkazu na hovor místo toho ukazuje **Nahrát schůzku**.
 
-Control Center otevře odkaz na hovor ve tvém prohlížeči a spustí nahrávání.
-Nahrávka dostane název události a propojí se s ní zpátky, takže poznámky
-a položka v kalendáři zůstanou spojené.
-
-Upozornění **Schůzka brzy začíná** nabízí stejné akce, a to jak v upozornění v aplikaci, tak v systémovém oznámení: **Připojit se ke schůzce** otevře hovor a **Připojit a nahrát** ho otevře a spustí nahrávání.
-
-:::note[Smazání schůzky nesmaže její zvuk]
-Smazání schůzky odstraní její řádky, ale nahrané soubory WAV v
-`<dataDir>/meetings/<meetingId>/` zůstanou na disku — není politika
-uchovávání, strop velikosti ani úklidový průchod. Když na zvuku záleží,
-ten adresář smaž sám.
-:::
+Control Center otevře odkaz na hovor v tvém prohlížeči, spustí nahrávání a propojí ho s událostí. Oznámení **Schůzka brzy začíná** nabízí stejné akce **Připojit se ke schůzce** a **Připojit a nahrát**.
 
 ## Související návody
 

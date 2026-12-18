@@ -15,6 +15,11 @@ abstract interface class RigPortsPort {
   /// Live snapshots for [rigId], current value first.
   Stream<Map<String, dynamic>> watchPorts(String workspaceId, String rigId);
 
+  /// The current snapshot for [rigId], or null when it has none (not a live
+  /// exec rig of [workspaceId]). A one-shot read
+  /// for callers that answer once; [watchPorts] waits for a first value.
+  Map<String, dynamic>? portsOf(String workspaceId, String rigId);
+
   /// Live snapshots for a host-shell [sessionId] in [spaceId].
   ///
   /// A session whose stored space is not [spaceId] reads as absent.

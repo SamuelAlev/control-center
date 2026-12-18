@@ -2,21 +2,13 @@
 title: Criar e configurar um agente
 description: Adicione um agente a um espaço de trabalho, dê a ele um adaptador, um modelo, skills e permissões e confirme que ele é executado.
 slug: pt-BR/manual/guias/criar-agente
-sourceHash: 58596a19e502ffa5156e2c256d7b456c8bd8d02b
+sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
 ---
 
-Este guia mostra como adicionar um agente a um espaço de trabalho e configurá-lo
-até que ele consiga de fato ser executado.
-
-Todo espaço de trabalho é criado com seis agentes — um CEO e mais `qa`,
-`architect`, `engineer`, `librarian` e `content-synthesizer` —, então normalmente você tem agentes antes
-mesmo de ter configurado qualquer um. As etapas abaixo valem igualmente para um
-agente semeado e para um novo.
+Todo espaço de trabalho é criado com seis agentes — um CEO e mais `qa`, `architect`, `engineer`, `librarian` e `content-synthesizer` —, então normalmente você já tem agentes antes mesmo de configurar qualquer um.
 
 ## Antes de começar
 
-- Você está dentro de um espaço de trabalho. Toda a superfície fica em
-  **Configurações → Espaço de trabalho → Agentes** (`/settings/workspace/agents`).
 - O agente vai precisar de um backend. Conecte um provedor para o harness
   integrado em **Configurações → Servidor → Provedores de modelos**, ou instale a
   CLI do Claude Code na máquina que hospeda o `cc_server`.
@@ -27,115 +19,43 @@ agente semeado e para um novo.
 ## Adicionar o agente
 
 1. Abra **Configurações → Espaço de trabalho → Agentes**.
-2. Clique em **Novo**.
+2. Clique em **Novo** ao lado do filtro da lista.
 
-Não há diálogo nem seletor de função. Um agente chamado “Agente sem nome” é criado
-imediatamente e selecionado no painel de detalhes à direita.
-
-Agora você deve ver “Agente sem nome” na lista à esquerda, com a aba
-**Configurações** do painel de detalhes aberta e um campo **Nome** contendo
-“Agente sem nome”.
+Um agente chamado **Agente sem nome** é criado e selecionado, com a aba **Configurações** do painel de detalhes aberta.
 
 ## Dar um nome a ele
 
-- **Nome** — o identificador curto usado nas menções com @, por exemplo `alice`.
-  O analisador de menções reconhece `@` seguido de caracteres de palavra, então um
-  nome que contenha hífen, ponto ou espaço nunca poderá ser mencionado.
-- **Título** — o rótulo legível por pessoas, por exemplo “Programador sênior”.
+- **Nome** — o identificador curto usado nas menções com @, por exemplo `alice`. Use uma palavra só, ou sublinhados: a menção para em hífen, ponto ou espaço, então um nome que contenha um deles não pode ser mencionado.
 - **Prompt do sistema** — instruções extras opcionais, injetadas como uma seção
   “Agent instructions”; elas não substituem o restante do prompt montado.
+- **Reporta-se a**: outro agente. Ele não decide para quem um líder de equipe delega.
 
-Clique em **Guardar alterações** na parte inferior do formulário. É esse único
-botão que salva todos os campos desta página.
+Clique em **Guardar alterações** na parte inferior do formulário. Em um agente semeado, **Repor predefinições** ao lado dele restaura o título, a persona, as habilidades e a linha de reporte predefinidos; nada é gravado até você salvar.
 
 ## Dar a ele um adaptador e um modelo
 
-A lista suspensa **Adaptador** mostra os executores que o host do servidor
-realmente tem. O adaptador integrado é sempre encontrado (ele é o servidor). O
-Claude Code só aparece quando a CLI dele foi detectada nesse host:
-
-| Adaptador                 | Backend                                     |
-| ------------------------- | ------------------------------------------- |
-| Control Center (built-in) | O loop de agente no mesmo processo — sem CLI externa |
-| Claude Code               | `claude -p --output-format stream-json`     |
-
-Só o adaptador integrado aplica modos, direcionamento, pausa/retomada, contratos
-de conclusão e subagentes. O Claude Code não oferece nada disso. Cursor, Codex e
-os demais provedores de modelos se conectam ao adaptador integrado, e não como
-executores separados.
+A lista suspensa **Adaptador** mostra os executores que o host do servidor realmente tem: **Control Center (built-in)** sempre, e **Claude Code** quando a CLI dele foi detectada nesse host. Provedores de modelos como Anthropic, OpenAI ou Cursor se vinculam ao adaptador integrado, e não como executores separados.
 
 :::note[Um adaptador vazio significa o loop integrado]
-Um agente sem adaptador definido é despachado para
-**Control Center (built-in)**, o loop dentro do servidor, então nada precisa ser
-instalado no host. Sem modelo definido também, ele pede à Anthropic o modelo
-padrão dela, de modo que um agente totalmente não configurado só é executado se
-você tiver conectado uma conta Anthropic. Os especialistas semeados vêm sem um e
-sem outro; defina os dois em qualquer agente que você pretende usar.
+Sem um modelo definido também, ele pede à Anthropic o modelo padrão dela, então um agente totalmente sem configuração só roda se você tiver conectado uma conta Anthropic. Os especialistas semeados não vêm com nenhum dos dois; defina ambos em qualquer agente que você pretende usar.
 :::
 
-A lista suspensa **Modelo** é determinada pelo adaptador que você escolheu. No
-caso do adaptador integrado, a lista vem em tempo real dos provedores que você
-conectou em **Configurações → Servidor → Provedores de modelos**, então um
-provedor sem credencial armazenada contribui com zero modelos.
+Para o adaptador integrado, a lista vem em tempo real dos provedores que você conectou em **Configurações → Servidor → Provedores de modelos**, então um provedor sem credencial armazenada não contribui com nenhum modelo.
 
 ## Adicionar skills
 
-**Habilidades** é um seletor de chips sobre os pacotes de skills instalados neste
-espaço de trabalho. Toque em um chip para alterná-lo; o glifo de verificação
-marca os selecionados. Se o espaço de trabalho não tiver skills, o campo exibe
-“No skills available. Create skills in Settings → Skills first.”
+Em **Skills**, clique em um chip para ativar ou desativar uma skill instalada neste espaço de trabalho.
 
-Você não escolhe aqui as skills do próprio repo. Um repo que as inclua (em
-`.agents/skills/`, `.claude/skills/` ou `.opencode/skills/`) as fornece
-automaticamente ao agente que estiver trabalhando nele, e elas são trocadas
-quando ele passa para outro — consulte [Skills com escopo de
-repo](/pt-BR/manual/conceitos/modelo-de-agentes/#skills-com-escopo-de-repositório).
-
-## Definir a linha de reporte e a persona
-
-- **Reporta-se a** — escolha outro agente pelo nome. Isso monta a árvore de
-  reporte exibida pelo botão **Organograma** no cabeçalho da página. Não é a lista
-  que um líder de equipe usa quando delega — essa vem dos membros da equipe e das
-  skills deles.
-- **Persona** — texto livre que molda o tom e o comportamento, por exemplo:
-  “Prefere soluções simples e legíveis. Escreve testes para todo código novo.”
+Você não escolhe aqui as skills próprias de um repo. Veja [Skills com escopo de repo](/pt-BR/manual/conceitos/modelo-de-agentes/#skills-com-escopo-de-repositório).
 
 ## Ajustar a execução
 
-- **Esforço de raciocínio** — as opções vêm dos níveis publicados pelo próprio
-  modelo selecionado: Low / Medium / High, além de Extra High nos modelos no
-  estilo OpenAI e Extra High + Max nos no estilo Claude. O campo fica totalmente
-  oculto quando o modelo selecionado não declara níveis de pensamento e assume o
-  padrão do próprio modelo.
-- **Tamanho da janela de contexto** — preenchido com a janela de contexto do
-  modelo sempre que você troca de modelo, com chips de um toque para o padrão do
-  modelo, 200k, 500k e 1M. Um valor que você digitar depois de escolher o modelo
-  prevalece até a próxima troca de modelo.
-- **Tempo de silêncio (minutos)** — encerra uma execução depois desse tempo sem
-  saída. Deixe vazio para usar o padrão de cada modo.
+- Em **Avançado**:
+  - **Tempo de silêncio (minutos)**: encerra uma execução depois desse tempo sem saída (de 1 a 240). Deixe vazio para usar o padrão de cada modo.
 
 ## Conceder permissões
 
-Um agente não tem interruptores de permissão próprios. O que ele pode enviar,
-abrir, mesclar ou alcançar é definido pelas regras de ação em **Configurações →
-Espaço de trabalho → Permissões dos agentes**, onde uma regra pode ser limitada a
-este agente. Por padrão, um push, um pull request, uma revisão ou merge e uma
-escrita em um rastreador perguntam a você primeiro, cada um, e o acesso à rede é
-permitido.
-
-O token do GitHub do agente é sempre somente leitura. Um push passa pelo Control
-Center, que pergunta à regra **Fazer push para um remoto** antes de encaminhá-lo.
-Consulte [Configurar políticas de sandbox](/pt-BR/manual/guias/politicas-de-sandbox/) para
-ver como cada regra chega a uma execução.
-
-:::note[As regras e o sandbox do sistema operacional são camadas separadas]
-As regras decidem o que um agente pode fazer; o sandbox do sistema operacional
-limita onde os processos dele podem ler, escrever e se conectar. O `cc_server`
-envolve as execuções dos agentes no sandbox do host onde ele existe — o Windows
-não tem backend nativo, e o Linux e o WSL2 precisam de `bwrap` e `socat`. Onde nenhum existe, só as execuções do proprietário do servidor começam, a menos que ele tenha desligado o sandbox para todos.
-Consulte [Sandbox e segurança](/pt-BR/manual/conceitos/sandbox-e-seguranca/) para ver o
-conjunto completo de fronteiras.
-:::
+Um agente não tem interruptores de permissão próprios. O que ele pode enviar, abrir, mesclar ou alcançar é definido pelas regras de ação em **Configurações → Espaço de trabalho → Permissões dos agentes**, em que uma regra pode ser limitada a este agente. Veja [Configurar salvaguardas](/pt-BR/manual/guias/configurar-guardrails/).
 
 ## Verificar se ele é executado
 
@@ -145,10 +65,7 @@ conjunto completo de fronteiras.
    hospeda o `cc_server`, e não na máquina que você está vendo.
 2. Abra um espaço com o agente e envie uma mensagem, ou mencione-o com @ em um
    espaço existente.
-3. Volte a **Configurações → Espaço de trabalho → Agentes**, selecione o agente e
-   abra a aba **Registros**. Uma execução deve aparecer com um selo de status, uma
-   duração, um horário de início e o adaptador usado. **Visualizar** abre o fluxo
-   de eventos dessa execução.
+3. Volte para **Configurações → Espaço de trabalho → Agentes**, selecione o agente e abra a aba **Registros**. Uma execução deve aparecer com um selo de status, uma duração, um horário de início e o adaptador usado.
 
 Se nenhuma execução aparecer, siga [Diagnosticar um
 agente](/pt-BR/manual/guias/diagnosticar-agente/).

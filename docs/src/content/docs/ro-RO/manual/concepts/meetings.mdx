@@ -2,49 +2,20 @@
 title: Întâlniri și transcriere
 description: Cum înregistrează Control Center un apel, cum îl transcrie și îl diarizează pe server și unde se află singurul pas care părăsește gazda.
 slug: ro-RO/manual/concepte/intalniri
-sourceHash: fdfe12492b68e91ffbd528eda3b1c940f5315dd6
+sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
 ---
 
-Control Center poate înregistra un apel și îți poate returna o sinteză curată —
-un rezumat, elemente de acțiune și decizii — cu recunoașterea vorbirii și
-separarea vorbitorilor rulând pe propriul tău hardware. Gândește-te la Granola,
-dar auto-găzduit și legat la același spațiu de lucru în care trăiesc agenții tăi.
-
-:::caution[Înregistrarea are nevoie de un model vocal și de o repornire a serverului]
-Înregistrarea și dictarea pornesc după ce un model de recunoaștere a vorbirii
-(ASR) se află pe disc **și** serverul a fost repornit. O pornire normală
-instalează forțat modelul selectat (Parakeet TDT 0.6B v3 implicit) în fundal,
-dar serverul rezolvă căile modelelor vocale exact o dată, aproape de începutul
-pornirii — cu minute bune înainte ca descărcarea să se poată termina. După ce
-modelul raportează că este instalat, repornește `cc_server`. Ca să alegi o altă
-variantă, folosește Setări → Server → Modele vocale și de întâlniri — și aceasta
-necesită o repornire.
-:::
+Control Center poate înregistra un apel și îți poate returna o sinteză curată — un rezumat, elemente de acțiune și decizii — cu recunoașterea vorbirii și separarea vorbitorilor rulând pe propriul tău hardware, în același spațiu de lucru în care trăiesc agenții tăi.
 
 ## Ce este o întâlnire
 
-O **întâlnire** este o sesiune înregistrată și transcrisă. Nu este _același
-lucru_ ca un [eveniment de calendar](/ro-RO/manual/concepte/calendar/): un
-eveniment este un angajament programat, sincronizat din Google, în timp ce o
-întâlnire este ceva ce ai înregistrat efectiv. Cele două pot fi legate, pentru
-că poți porni o înregistrare dintr-un eveniment, dar rămân înregistrări
-distincte.
+O **întâlnire** este o sesiune înregistrată și transcrisă. Nu este _același lucru_ ca un [eveniment de calendar](/ro-RO/manual/concepte/calendar/): un eveniment este un angajament programat, sincronizat din Google, în timp ce o întâlnire este ceva ce ai înregistrat efectiv. Cele două pot fi legate, pentru că poți porni o înregistrare dintr-un eveniment sau o poți lega ulterior, dar rămân înregistrări distincte.
 
-Fiecare întâlnire este delimitată de spațiul de lucru, ca tot restul din Control
-Center. Întâlnirile înregistrate într-un spațiu de lucru nu apar niciodată în
-altul.
+Fiecare întâlnire aparține unui singur spațiu de lucru și nu apare niciodată în altul.
 
 ## Unde se desfășoară munca
 
-„Pe dispozitiv” este instinctul corect, dar substantivul greșit. Clientul
-captează audio și transmite cadre PCM16 la 16 kHz către **mașina care rulează
-`cc_server`**. Acea gazdă face tot restul: scrie fișierele WAV pe canal în
-`<dataDir>/meetings/<meetingId>/`, transcrie într-un izolat de worker, filtrează
-ecoul și diarizează ulterior. Pe un desktop autonom, acea gazdă este aceeași
-mașină. Îndreptat către un server remote, nu mai este — așa că „nimic nu
-părăsește laptopul meu” este adevărat doar când serverul este laptopul tău.
-
-Există o excepție suplimentară și este cea importantă.
+Clientul captează audio și îl transmite către **mașina care rulează `cc_server`**. Acea gazdă stochează audio, îl transcrie și separă vorbitorii. Pe un desktop autonom, acea gazdă este aceeași mașină. Conectat la un server de la distanță, nu mai este, așa că „nimic nu părăsește laptopul meu” este adevărat doar când serverul este laptopul tău.
 
 :::caution[Rezumatul părăsește gazda]
 Transcrierea și notele tale sunt trimise către orice furnizor de modele către
@@ -54,179 +25,56 @@ transcriere nu trebuie să părăsească gazda, îndreaptă agentul de rezumare 
 un endpoint local (Ollama, LM Studio sau alt server local).
 :::
 
-Tot ce se întâmplă înainte de rezumat — captare, transcriere, anulare a ecoului,
-diarizare, potrivirea amprentelor vocale — rulează pe server fără niciun apel de
-rețea.
+Tot ce se întâmplă înainte de rezumat (captare, transcriere, anularea ecoului, diarizare, potrivirea amprentelor vocale) rulează pe propriile tale mașini: anularea ecoului în aplicația desktop, restul pe gazda serverului. Nu se apelează niciun serviciu extern.
 
-## Ce modele sunt incluse
+## Modelul de vorbire
 
-Modelele de **embedding, diarizare și vorbire (ASR)** sunt instalate forțat la
-prima pornire (omise într-o demonstrație), așa că separarea vorbitorilor și
-înregistrarea există fără să treci pe la setări. ASR rămâne totuși
-**selectabil** — are câteva sute de megabaiți, iar în selector sunt incluse
-patru variante. Vorbirea are nevoie totuși de o repornire după acea primă
-descărcare, pentru că transcriitorul își rezolvă modelul înainte ca descărcarea
-să se poată termina.
+Transcrierea are nevoie de un model de vorbire pe gazda serverului. Serverul descarcă modelul selectat la prima pornire, Parakeet TDT 0.6B v3 (multilingv, circa 600 MB) implicit, dar îl preia doar la pornire, așa că **înregistrarea și dictarea încep să funcționeze după următoarea repornire a serverului**. Alege alt model în **Setări → Server → Modele vocale și de întâlniri**; schimbarea lui cere și o repornire.
 
-Cele patru intrări din selector, care diferă prin dimensiune, acoperire
-lingvistică și precizie:
-
-- Parakeet TDT 0.6B v3 — multilingv, implicitul recomandat (~600 MB)
-- Parakeet TDT 0.6B v2 — engleză (~480 MB)
-- Whisper large-v3-turbo — multilingv (~626 MB)
-- Whisper base.en — doar engleză, micul implicit istoric (~198 MB)
-
-Modelele sunt singurele artefacte pe care serverul le descarcă la rulare; fiecare
-bibliotecă nativă este inclusă în pachet.
+| Model                                 | Dimensiune |
+| ------------------------------------- | ------- |
+| Parakeet TDT 0.6B v3 (multilingual)   | ~600 MB |
+| Parakeet TDT 0.6B v2 (English)        | ~480 MB |
+| Whisper large-v3-turbo (multilingual) | ~626 MB |
+| Whisper base.en                       | ~198 MB |
 
 ## Cum funcționează captarea
 
-O întâlnire înregistrează **două canale audio simultan**:
+O întâlnire înregistrează **două canale audio simultan**: microfonul tău și ieșirea audio a întâlnirii, captată fără driver (Core Audio taps pe macOS, WASAPI loopback pe Windows, un monitor PipeWire sau PulseAudio pe Linux). Pentru că sunt canale separate, transcrierea știe de la început ce cuvinte sunt ale tale (**Tu**) și care sunt ale tuturor celorlalți (**Alții**).
 
-- **Tu („eu”)**: microfonul tău.
-- **Ceilalți („ei”)**: ieșirea audio a întâlnirii, captată printr-un loopback
-  fără driver — capturi de proces/dispozitiv Core Audio pe macOS, loopback
-  WASAPI pe Windows, un monitor PipeWire / PulseAudio pe Linux.
+Propria ta voce se scurge și din difuzoare înapoi în microfon. Aplicația desktop anulează acest ecou înainte să trimită audio-ul și refuză să pornească o înregistrare dacă anulatorul de ecou nu se poate încărca; serverul elimină apoi liniile de transcriere care repetă celălalt canal.
 
-Pentru că cele două canale sunt captate separat, transcrierea este atribuită
-vorbitorilor de la început: cuvintele tale sunt etichetate `me`, iar toți cei
-din apel sunt etichetați `them`.
-
-Vocea ta se scurge din ieșirea sistemului înapoi în microfon și, altfel, ar fi
-transcrisă de două ori. Două filtre împiedică asta. **AEC3 la nivel de semnal
-rulează la fiecare înregistrare în mod remote și este obligatoriu** — dacă
-biblioteca AEC nativă nu se poate încărca, înregistrarea refuză să pornească în
-loc să transmită în silență un microfon poluat de ecou. (Modul în persoană nu
-are o referință de capăt îndepărtat față de care să anuleze, așa că AEC este
-acolo o trecere identică.) Deasupra acestuia, un filtru text de ecou, pe partea
-gazdei, rulează pe fiecare platformă.
-
-Toată procesarea microfonului la nivel de sistem de operare este dezactivată
-deliberat. Activarea anulării de ecou sau a câștigului automat proprii platformei
-pe macOS comută microfonul la Voice Processing I/O, ceea ce, în această versiune,
-a scos din funcțiune atât microfonul, _cât și_ captura audio a sistemului.
+Aplicația web înregistrează și ea: preia microfonul tău și audio-ul unei file sau al unui ecran partajat. Partajarea **trebuie** să includă audio, lucru pe care Safari, Firefox și partajarea pe ecran complet din macOS nu îl pot oferi.
 
 ## Transcriere și diarizare
 
-În timp ce înregistrezi, audio-ul este decodat în **ferestre glisante** — tăiate
-pe o scurtă tăcere finală sau la o lungime maximă de fereastră — în afara firului
-de execuție al interfeței. Fiecare fereastră devine un segment de transcriere
-etichetat cu vorbitor, cu decalaje în milisecunde.
+Cât timp înregistrezi, audio-ul este transcris în ferestre scurte, așa că transcrierea live rămâne în urma vorbirii cu o secundă sau două. O fereastră care nu urcă niciodată peste un prag de liniște este omisă, așa că un vorbitor constant foarte încet nu produce nicio transcriere.
 
-Ferestrele care nu au trecut niciodată de un prag RMS sunt omise **fără să fie
-decodate deloc**, pentru că un model de vorbire redă tăcerea ca tokenuri
-non-vorbire halucinate, iar decodarea consumă CPU degeaba. Consecința practică:
-un vorbitor constant foarte tăcut nu produce nicio transcriere. Dacă cineva
-revine fără transcriere, verifică-i nivelul de intrare înainte să dai vina pe
-model.
-
-După ce oprești, **diarizarea** rulează offline pe înregistrare și împarte
-canalul remote în vorbitori individuali (`Person 1`, `Person 2`, …) pe care îi
-poți redenumi. Numărul de vorbitori este dedus dintr-un prag de grupare, nu
-dintr-o cifră pe care o stabilești tu — așa că este un artefact al pragului, iar
-un vorbitor tăcut sau care se suprapune poate fi fuzionat cu un vecin.
-Transcrierea este redată ca linii `[mm:ss] SPEAKER: text`.
+După ce oprești, **diarizarea** împarte canalul celorlalți în vorbitori individuali (`Person 1`, `Person 2`, …) pe care îi poți redenumi. Numărul de vorbitori este dedus, nu stabilit de tine, așa că un vorbitor tăcut sau care se suprapune poate fi unit cu un vecin.
 
 ## Profiluri vocale
 
-Redenumirea unui vorbitor face mai mult decât să eticheteze o transcriere.
-Control Center poate salva amprenta vocală a vorbitorului ca **profil vocal**,
-ca să îl recunoască automat în întâlnirile viitoare. Când numești un vorbitor
-diarizat, ești întrebat dacă vrei să salvezi amprenta vocală; dacă o faci, aceasta
-este combinată într-un centroid curent pentru acel nume și comparată cu
-vorbitorii noi prin similaritate cosinus, așa că aceeași persoană apare cu
-numele ei data viitoare fără să o reetichetezi.
-
-Profilurile vocale sunt delimitate de spațiul de lucru și nu trec niciodată
-granița. Gestionează-le în **Setări → Spațiu de lucru → Întâlniri**. Redenumirea
-unui vorbitor care fusese deja salvat dezînscrie numele vechi și oferă să îl
-înscrie pe cel nou; ștergerea unui profil elimină amprenta vocală stocată, dar
-lasă intacte numele deja aplicate întâlnirilor trecute.
+Când denumești un vorbitor diarizat, ți se cere dacă să salvezi amprenta lui vocală ca **profil vocal**, ca Control Center să îl recunoască după nume în întâlnirile viitoare. Profilele vocale aparțin spațiului de lucru; gestionează-le la **Setări → Spațiu de lucru → Întâlniri**. Ștergerea unui profil lasă neatinse numele deja aplicate întâlnirilor trecute.
 
 ## Pipeline-ul de rezumare
 
-Când o înregistrare se oprește, serverul publică un `MeetingRecordingStopped`
-[eveniment de domeniu](/ro-RO/manual/concepte/evenimente-de-domeniu/). Șablonul
-de pipeline încorporat **`meeting_summary`** este declanșat de acel eveniment.
-Înregistratorul nu îl așteaptă; întâlnirea își parcurge pur și simplu ciclul de
-viață al stării:
+Când se oprește o înregistrare, rulează [pipeline](/ro-RO/manual/concepte/pipeline-uri/) încorporat **`meeting_summary`**. Întâlnirea trece de la **Se înregistrează** la **Se procesează** și apoi la **Gata** (sau **Eșuat**).
 
-```
-recording → processing → done
-```
+Agentul de rezumat primește titlul, notițele tale brute și transcrierea. **Șablonul de notă pentru întâlnire** al spațiului de lucru, ales când înregistrezi și gestionat la **Setări → Spațiu de lucru → Întâlniri**, modelează ce scrie. Returnează notițe îmbunătățite, un rezumat, elemente de acțiune (fiecare cu un responsabil opțional) și decizii, care ajung în filele lor. Dacă agentul nu returnează nimic utilizabil, transcrierea se păstrează, așa că nu pierzi niciodată înregistrarea.
 
-Agentul de rezumare primește titlul, notele tale brute luate în direct și
-transcrierea și returnează **JSON structurat**. Ce secțiuni scrie este modelat de
-**șablonul activ de note pentru întâlniri** al spațiului de lucru (Setări →
-Spațiu de lucru → Întâlniri); șablonul activ se aplică rezumatelor noi și celor
-reluate. Pașii de persistare din pipeline scriu apoi acel JSON în rânduri
-distincte:
+Agenții nu au niciun instrument pentru a citi întâlnirile sau transcrierile. Deciziile ajung la ei indirect, ca fapte de memorie.
 
-- `enhancedNotes` și `summary` → notele întâlnirii
-- fiecare element de acțiune → un rând `MeetingActionItem` (conținut, proprietar, link opțional către un tichet)
-- fiecare decizie → un rând `MeetingDecision`
+## Detectare automată
 
-Elementele de acțiune și deciziile **nu** sunt niciodată extrase din markdown
-liber, ci doar din tablourile structurate ale agentului. Dacă o rulare nu
-produce nicio ieșire structurată, pașii de persistare sunt omiși, iar
-transcrierea brută este păstrată ca soluție de rezervă, așa că nu pierzi
-niciodată înregistrarea. Nimic din pipeline nu marchează întâlnirea ca `done` —
-un singur reconcilizator face asta pe baza evenimentului terminal al rulării,
-așa că un pas frate care eșuează nu poate lăsa în urmă o întâlnire pe jumătate
-scrisă care pare deja terminată.
+Pe desktop, pagina **Întâlniri** poate observa o întâlnire din calendarul tău sau dintr-o aplicație de conferințe pornită și să îți ofere să o înregistreze. Vezi [Lasă aplicația să ofere înregistrarea](/ro-RO/manual/ghiduri-practice/inregistreaza-intalnire/#lasă-aplicația-să-ți-propună-înregistrarea).
 
-:::note[Agenții nu pot citi întâlnirile tale]
-Nu există instrumente MCP pentru întâlniri sau calendar. Un agent conectat prin
-[MCP](/ro-RO/manual/ghiduri-practice/server-mcp/) nu poate lista întâlniri, nu
-poate citi o transcriere și nu poate vedea elemente de acțiune sau decizii —
-aceste date ajung la clienții umani doar prin RPC. Deciziile ajung totuși la
-agenți indirect, ca fapte de memorie în domeniul `decisions`.
-:::
+## Unde rămâne audio-ul
 
-## Unde apar întâlnirile
-
-| Suprafață              | Ce afișează                                                                             |
-| ---------------------- | --------------------------------------------------------------------------------------- |
-| `/meetings`            | Lista întâlnirilor, cu numărul de elemente de acțiune și de decizii                      |
-| `/meetings/record`     | Interfața de înregistrare live: notele tale pe o parte, transcrierea în flux pe cealaltă |
-| `/meetings/:meetingId` | Detaliile unei întâlniri: filele Note, Transcriere, Elemente de acțiune și Decizii      |
-| Setări → Spațiu de lucru → Întâlniri | Șabloane de note și profiluri vocale salvate pentru acest spațiu de lucru |
-
-## Suport pentru platforme
-
-Captarea este fără driver pe toate cele trei platforme desktop (capturi Core
-Audio pe macOS, WASAPI pe Windows, PipeWire pe Linux).
-
-**Și clientul web înregistrează**, ceea ce restul acestei pagini, centrate pe
-desktop, poate ascunde: browserul preia microfonul prin `getUserMedia` și
-audio-ul întâlnirii prin `getDisplayMedia` (partajare de ecran), reduce la
-16 kHz PCM16 și transmite către aceeași gazdă. Aici se aplică trei rezerve:
-
-- Suprafața partajată **trebuie** să conțină o pistă audio. Partajarea pe ecran
-  complet din Safari, Firefox și macOS nu oferă niciuna, iar înregistrarea
-  refuză să pornească.
-- Nu există AEC3 nativ. Anularea de ecou proprie browserului este cerută pe
-  microfon; filtrul text de ecou de pe partea gazdei rulează în continuare.
-  Interfața de înregistrare afișează un indicator al nivelului de intrare
-  alimentat din PCM-ul microfonului.
-- Reluarea rezumatului și anularea procesării sunt disponibile doar pe desktop.
-
-Acțiunea **Intră și înregistrează** din calendar este disponibilă doar
-pe desktop și o spune clar pe web, chiar dacă fluxul de înregistrare propriu
-ecranului de întâlniri funcționează acolo.
-
-:::caution[Ștergerea unei întâlniri lasă audio-ul în urmă]
-Ștergerea unei întâlniri elimină doar rândurile ei din baza de date. Directorul
-audio pe canal păstrat `<dataDir>/meetings/<meetingId>/` nu este niciodată
-curățat — nu există politică de retenție, plafon de dimensiune sau baleiere GC
-pentru el. Recuperarea acelui spațiu pe disc este o sarcină manuală pe gazda
-serverului.
-:::
+Audio-ul înregistrat rămâne pe gazda serverului, în `<dataDir>/meetings/<meetingId>/`, de unde îl redă bara de redare a întâlnirii. Nu există o limită de retenție; eliberarea acelui disc este o sarcină manuală pe gazdă.
 
 ## Vezi și
 
+- [Înregistrează și rezumă o întâlnire](/ro-RO/manual/ghiduri-practice/inregistreaza-intalnire/)
 - [Calendar și programare](/ro-RO/manual/concepte/calendar/): înregistrează o întâlnire direct dintr-un eveniment de calendar
 - [Pipeline-uri și automatizare](/ro-RO/manual/concepte/pipeline-uri/): motorul din spatele `meeting_summary`
-- [Tichete și delegare](/ro-RO/manual/concepte/tichete/): leagă elementele de acțiune ale unei întâlniri de tichete
-- [Evenimente de domeniu](/ro-RO/manual/concepte/evenimente-de-domeniu/): `MeetingRecordingStopped` și `MeetingStartingSoon`
-- [Înregistrează și rezumă o întâlnire](/ro-RO/manual/ghiduri-practice/inregistreaza-intalnire/)
+- [Tichete și delegare](/ro-RO/manual/concepte/tichete/): transformă elementele de acțiune ale unei întâlniri în tichete

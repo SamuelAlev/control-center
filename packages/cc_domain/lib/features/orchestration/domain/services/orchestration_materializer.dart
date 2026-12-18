@@ -1,12 +1,12 @@
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/orchestration/domain/entities/orchestration.dart';
 import 'package:cc_domain/features/orchestration/domain/entities/orchestration_proposal.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_trigger.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 
 /// Pure function that converts an approved [Orchestration] into a
 /// [PipelineDefinition]. NO LLM, NO I/O — given the same proposal and resolved
@@ -279,7 +279,7 @@ class OrchestrationMaterializer {
     );
 
     return PipelineDefinition(
-      templateId: 'orchestration_${orchestration.id}',
+      pipelineId: 'orchestration_${orchestration.id}',
       workspaceId: orchestration.workspaceId,
       name: 'Orchestration: ${_short(p.goal)}',
       description:

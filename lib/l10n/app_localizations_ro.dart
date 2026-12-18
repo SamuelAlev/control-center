@@ -669,47 +669,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get guardrailProbeSource => 'Sursă:';
 
   @override
-  String get guardrailAdapterMatrix => 'Unde sunt aplicate regulile';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      'Referință onestă: unde este interceptat de fapt fiecare efect, pe runner de agent. Documentează realitatea, nu o garanție — efectele pe care un runner le face în afara benzii nu pot fi interceptate.';
-
-  @override
-  String get guardrailEffectColumn => 'Efect';
-
-  @override
   String get guardrailAdapterHarness => 'Harness încorporat';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => 'Prag sandbox';
-
-  @override
-  String get guardrailEnforcementPolicyGate => 'Poartă de politică';
-
-  @override
-  String get guardrailEnforcementSandbox => 'Doar sandbox';
-
-  @override
-  String get guardrailEnforcementNone => 'Nu se poate aplica';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp =>
-      'Decizia de permisiune este verificată înainte ca efectul să ruleze și îl poate bloca.';
-
-  @override
-  String get guardrailEnforcementSandboxHelp =>
-      'Doar sandbox-ul îl constrânge; regula de permisiune nu este consultată.';
-
-  @override
-  String get guardrailEnforcementNoneHelp =>
-      'Decizia este doar consultativă — nu poate fi interceptată aici.';
 
   @override
   String get obsStatCost => 'cost';
@@ -1835,8 +1798,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get deletePipelineRun => 'Șterge rularea pipeline';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return 'Ștergi această rulare a \"$template\"? Acțiunea nu poate fi anulată.';
+  String deletePipelineRunConfirm(String pipeline) {
+    return 'Ștergi această rulare a \"$pipeline\"? Acțiunea nu poate fi anulată.';
   }
 
   @override
@@ -1880,9 +1843,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return '$count simboluri indexate';
   }
-
-  @override
-  String get nodeConfigAdvanced => 'Avansat';
 
   @override
   String get nodeConfigReducer => 'Reducer';
@@ -2060,9 +2020,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => 'pipeline';
-
-  @override
-  String get activityTargetTemplate => 'șablon';
 
   @override
   String get activityTargetProvider => 'provider';
@@ -4324,6 +4281,14 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return 'Firul tău din $location din pull request-ul $pullRequest a fost rezolvat.';
+  }
+
+  @override
   String get notificationGroupAgents => 'Agenți';
 
   @override
@@ -4459,9 +4424,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => 'Deschide în';
-
-  @override
-  String get prMenuEditors => 'Editoare';
 
   @override
   String get prMenuCopyPrompt => 'Ca prompt';
@@ -5606,19 +5568,22 @@ class AppLocalizationsRo extends AppLocalizations {
   String get notificationSoundChime => 'Chime';
 
   @override
-  String get notificationSoundPop => 'Pop';
+  String get notificationSoundSoftPing => 'Ping discret';
 
   @override
   String get notificationSoundDing => 'Ding';
 
   @override
-  String get notificationSoundWhoosh => 'Whoosh';
+  String get notificationSoundBell => 'Clopoțel';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros (soft)';
+  String get notificationSoundDeskBell => 'Clopoțel de recepție';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros (hard)';
+  String get notificationSoundMessageLanded => 'Mesaj primit';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5899,17 +5864,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Activează un pipeline și pornește rularea manuală în editor ca să-l lansezi aici.';
 
   @override
-  String get pipelineRunManageTemplates => 'Gestionează pipeline-urile';
-
-  @override
-  String get pipelineRunSettingsTitle => 'Rulare manuală';
-
-  @override
-  String get pipelineRunSettingsAllow => 'Permite rulare manuală';
-
-  @override
-  String get pipelineRunSettingsAllowHelp =>
-      'Afișează acest pipeline pe pagina de rulare ca să poată fi pornit manual.';
+  String get pipelineRunManagePipelines => 'Gestionează pipeline-urile';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => 'Concurență';
@@ -5984,10 +5939,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get pipelineInputTypeSelect => 'Selectare';
 
   @override
-  String get pipelinesEmpty => 'Nicio rulare pipeline încă';
+  String get pipelineRunsEmpty => 'Nicio rulare pipeline încă';
 
   @override
-  String get pipelinesEmptyHint =>
+  String get pipelineRunsEmptyHint =>
       'Apasă „Rulează pipeline” ca să pornești una.';
 
   @override
@@ -6301,35 +6256,57 @@ class AppLocalizationsRo extends AppLocalizations {
   String get teamHasLeaderTooltip => 'Are un lider';
 
   @override
-  String get pipelineTemplatesNav => 'Șabloane pipeline';
+  String get pipelinesNav => 'Pipeline-uri';
 
   @override
-  String get pipelineTemplatesTitle => 'Șabloane pipeline';
+  String get pipelinesTitle => 'Pipeline-uri';
 
   @override
-  String get pipelineTemplatesSubtitle =>
+  String get pipelinesSubtitle =>
       'Editor drag-and-drop pentru pipeline-urile care orchestrează agenții.';
 
   @override
-  String get pipelineTemplatesNew => 'Șablon nou';
+  String get pipelinesNew => 'Pipeline nou';
 
   @override
-  String get pipelineTemplatesEmpty =>
-      'Niciun șablon pipeline încă. Creează unul ca să începi.';
+  String get pipelinesEmpty =>
+      'Niciun pipeline încă. Creează unul ca să începi.';
 
   @override
-  String get pipelineTemplateBuiltInBadge => 'Încorporat';
+  String get pipelineBuiltInBadge => 'Încorporat';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => 'Ștergi șablonul?';
+  String get pipelineDuplicate => 'Duplicează';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return 'Ștergi șablonul pipeline $name? Acțiunea nu poate fi anulată.';
+  String pipelineCopyName(String name) {
+    return '$name (copie)';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle =>
+  String get pipelineMoreActions => 'Mai multe acțiuni';
+
+  @override
+  String get pipelineReadOnlyNotice =>
+      'Pipeline-urile încorporate sunt doar pentru citire. Duplică-l pentru a face modificări.';
+
+  @override
+  String get pipelineAlwaysOn =>
+      'Întotdeauna activ. Alte funcționalități depind de acest pipeline.';
+
+  @override
+  String get pipelineTriggerLabel => 'Declanșator';
+
+  @override
+  String get pipelineDeleteConfirmTitle => 'Ștergi pipeline-ul?';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return 'Ștergi pipeline-ul $name? Acțiunea nu poate fi anulată.';
+  }
+
+  @override
+  String get pipelineEditorSubtitle =>
       'Trage tipuri de noduri din bara laterală pe pânză, apoi leagă-le.';
 
   @override
@@ -6383,10 +6360,122 @@ class AppLocalizationsRo extends AppLocalizations {
   String get nodeConfigTitle => 'Configurare nod';
 
   @override
-  String get nodeConfigKind => 'Tip';
+  String get nodeConfigLabel => 'Etichetă';
 
   @override
-  String get nodeConfigLabel => 'Etichetă';
+  String get nodeSectionSubPipeline => 'Sub-pipeline';
+
+  @override
+  String get nodeConfigCallPipeline => 'Pipeline de rulat';
+
+  @override
+  String get nodeConfigCallPipelineHint => 'Alege un pipeline…';
+
+  @override
+  String get nodeConfigCallPipelineMissing =>
+      'Acest pas are nevoie de un pipeline de rulat.';
+
+  @override
+  String get nodeConfigCallNoPipeline => 'Niciun pipeline ales';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      'Cu ce valori pornește pipeline-ul. Scrie o valoare sau un placeholder cu acolade duble, ca să transmiți una din această rulare. Un placeholder singur transmite valoarea neschimbată, deci o listă rămâne listă. Acestea au prioritate față de cheile de intrare cu același nume.';
+
+  @override
+  String get nodeConfigCallInputName => 'Nume intrare';
+
+  @override
+  String get nodeConfigCallInputValue => 'Valoare';
+
+  @override
+  String get nodeSectionTask => 'Agent și prompt';
+
+  @override
+  String get nodeSectionGoal => 'Buget și contract';
+
+  @override
+  String get nodeSectionData => 'Intrări și ieșire';
+
+  @override
+  String get nodeSectionFlow => 'Condiții de rulare';
+
+  @override
+  String get nodeSectionFailure => 'Timeout și reîncercări';
+
+  @override
+  String get nodeSectionOutputRules => 'Reguli de ieșire';
+
+  @override
+  String get nodeSectionRetention => 'Retenție';
+
+  @override
+  String get nodeSectionFilter => 'Filtru';
+
+  @override
+  String get triggerSectionTiming => 'Programare';
+
+  @override
+  String get triggerSectionEndpoint => 'Endpoint';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '$count cu valoare';
+  }
+
+  @override
+  String get nodeConfigStartWhen => 'Pornește când';
+
+  @override
+  String get nodeConfigStartWhenAny => 'Orice pas de intrare se termină';
+
+  @override
+  String get nodeConfigStartWhenAll => 'Toți pașii de intrare s-au terminat';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return 'Deschis de $node';
+  }
+
+  @override
+  String get nodeConfigRoomHint => 'Alege un spațiu…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      'Unde lucrează agenții acestui nod: spațiul pe care un nod Open conversation îl deschide pentru rulare, sau un spațiu existent.';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      'Acest nod are nevoie de un spațiu. Adaugă înaintea lui un nod Open conversation sau alege un spațiu existent.';
+
+  @override
+  String get nodeSectionNotification => 'Notificare';
+
+  @override
+  String get nodeConfigNotifyTitle => 'Titlu';
+
+  @override
+  String get nodeConfigNotifyTitleHint => 'Pipeline finalizat';
+
+  @override
+  String get nodeConfigNotifyMessage => 'Mesaj';
+
+  @override
+  String get nodeSectionLoop => 'Buclă';
+
+  @override
+  String get nodeConfigLoopList => 'Listă de parcurs';
+
+  @override
+  String get nodeConfigLoopListHelp =>
+      'Cheia de stare care conține lista. Nodul își rulează agentul o dată pentru fiecare element.';
+
+  @override
+  String get nodeConfigLoopItem => 'Numele elementului';
+
+  @override
+  String get nodeConfigLoopItemHelp =>
+      'Cum se numește fiecare element în prompt, ca placeholder cu acolade duble. Dacă rămâne gol, se folosește item.';
 
   @override
   String get nodeConfigAgent => 'Agent';
@@ -6458,6 +6547,93 @@ class AppLocalizationsRo extends AppLocalizations {
   String get nodeConfigOutputKey => 'Cheie de ieșire';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return 'Pașii următori o citesc ca $reference.';
+  }
+
+  @override
+  String get variableInsert => 'Inserează o variabilă';
+
+  @override
+  String get variableNoMatch => 'Nicio variabilă nu corespunde';
+
+  @override
+  String get variableSourceStep => 'Ieșirile pașilor';
+
+  @override
+  String get variableSourceInput => 'Intrările rulării';
+
+  @override
+  String get variableSourceTrigger => 'Declanșator';
+
+  @override
+  String get variableSourceRun => 'Fiecare rulare';
+
+  @override
+  String get variableSourceLoop => 'Această buclă';
+
+  @override
+  String variableFromStep(String step) {
+    return 'Scrisă de pasul $step';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return 'Trimisă de declanșatorul $trigger';
+  }
+
+  @override
+  String get variableFromTriggerAny => 'Trimisă de declanșator';
+
+  @override
+  String variableFromInput(String input) {
+    return 'Intrarea rulării $input, completată pentru o rulare manuală';
+  }
+
+  @override
+  String get variableFromRun => 'Setată la fiecare rulare';
+
+  @override
+  String get variableFromLoop => 'Elementul cu care lucrează această buclă';
+
+  @override
+  String get variableMayBeMissing =>
+      'Nu fiecare rulare o are. Când lipsește, se citește ca gol.';
+
+  @override
+  String get variableUnknown =>
+      'Niciun pas dinainte nu o furnizează. Se citește ca gol.';
+
+  @override
+  String get variableUnverified =>
+      'Nu este listată pentru acest pas. Se citește ca goală, dacă declanșatorul nu o trimite.';
+
+  @override
+  String variableNotUpstream(String step) {
+    return 'Pasul $step o scrie, dar nu rulează înaintea acestuia. Conectează acel pas în amonte.';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return 'Indisponibile aici: $names';
+  }
+
+  @override
+  String get variableTypeText => 'Text';
+
+  @override
+  String get variableTypeNumber => 'Număr';
+
+  @override
+  String get variableTypeBoolean => 'Adevărat sau fals';
+
+  @override
+  String get variableTypeList => 'Listă';
+
+  @override
+  String get variableTypeObject => 'Obiect';
+
+  @override
   String get nodeConfigPrompt => 'Șablon de prompt';
 
   @override
@@ -6470,9 +6646,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       'Rulează cu bash -c în sandboxul sistemului de operare. GH_TOKEN și GITHUB_TOKEN conțin un token doar pentru citire pentru depozitul asociat. Placeholderele sunt puse între ghilimele și înlocuite înainte de execuție.';
-
-  @override
-  String get nodeConfigRouteKeys => 'Chei de rută';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6567,9 +6740,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get syncHealthTitle => 'Sănătate sincronizare';
-
-  @override
-  String get syncHealthNoConfigs => 'Nicio conexiune de sincronizare încă';
 
   @override
   String get syncHealthNeverSynced => 'Nesincronizat niciodată';
@@ -7301,6 +7471,42 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => 'Cineva';
+
+  @override
+  String get prHiddenCommentAbuse => 'Acest comentariu a fost marcat ca abuz.';
+
+  @override
+  String get prHiddenCommentOffTopic =>
+      'Acest comentariu a fost marcat ca fiind în afara subiectului.';
+
+  @override
+  String get prHiddenCommentOutdated =>
+      'Acest comentariu a fost marcat ca fiind învechit.';
+
+  @override
+  String get prHiddenCommentResolved =>
+      'Acest comentariu a fost marcat ca rezolvat.';
+
+  @override
+  String get prHiddenCommentDuplicate =>
+      'Acest comentariu a fost marcat ca duplicat.';
+
+  @override
+  String get prHiddenCommentSpam => 'Acest comentariu a fost marcat ca spam.';
+
+  @override
+  String get prHiddenCommentLowQuality =>
+      'Acest comentariu a fost marcat ca fiind de calitate scăzută.';
+
+  @override
+  String get prHiddenCommentOther =>
+      'Acest comentariu a fost marcat ca fiind ascuns.';
+
+  @override
+  String get prHiddenCommentShow => 'Afișează comentariul';
+
+  @override
+  String get prHiddenCommentHide => 'Ascunde comentariul';
 
   @override
   String updatedAgo(String age) {
@@ -13694,9 +13900,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Un domeniu mai îngust câștigă asupra unuia mai larg. Regulile setate aici se aplică peste ce e moștenit.';
 
   @override
-  String get guardrailSetHere => 'Setat aici';
-
-  @override
   String get guardrailClearAllHere => 'Golește tot';
 
   @override
@@ -13872,9 +14075,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => 'Memorie rezidentă';
-
-  @override
-  String get installedLabel => 'Instalat';
 
   @override
   String get notInstalledLabel => 'Neinstalat';
@@ -14887,7 +15087,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get backupScheduledExplainer =>
-      'Copii salvate de pipeline-ul de backup al fiecărui spațiu de lucru. Setează programul și perioada de păstrare în șablonul pipeline-ului.';
+      'Copii salvate de pipeline-ul de backup al fiecărui spațiu de lucru. Setează programul și perioada de păstrare în pipeline-ul respectiv.';
 
   @override
   String get backupScheduledNone => 'Nu există încă copii de rezervă';
@@ -15346,13 +15546,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return 'Rezolvarea conflictelor nu a putut porni: $error';
   }
-
-  @override
-  String get settingsLinks => 'Linkuri';
-
-  @override
-  String get linksSettingsDescription =>
-      'Alege unde se deschid linkurile venite din afara Control Center, de exemplu un pull request deschis din GitHub.';
 
   @override
   String get repoLinkRememberedTitle => 'Spații de lucru memorate';
@@ -16807,6 +17000,25 @@ class AppLocalizationsRo extends AppLocalizations {
   String get guardrailClassHostExecution => 'Rulează comenzi pe gazdă';
 
   @override
+  String get guardrailClassControlPlaneWrite =>
+      'Modifică spații, conversații și rulări';
+
+  @override
+  String get guardrailClassControlPlaneDelete =>
+      'Șterge spații, pipeline-uri și rulări';
+
+  @override
+  String get guardrailClassAutomationChange =>
+      'Modifică pipeline-uri, declanșatoare și programări';
+
+  @override
+  String get guardrailClassRunStart =>
+      'Pornește rulări în alte spații și pipeline-uri';
+
+  @override
+  String get guardrailAlwaysAsks => 'Întreabă mereu o persoană';
+
+  @override
   String get environmentUrls => 'URL-uri';
 
   @override
@@ -17427,18 +17639,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get connectFactMode => 'Aplicații de autentificare';
-
-  @override
-  String get connectFactHealth => 'Stare';
-
-  @override
-  String get connectFactEpoch => 'Versiunea configurației';
-
-  @override
-  String get connectHealthOff => 'Nefolosit';
-
-  @override
-  String get connectHealthOk => 'Funcționează';
 
   @override
   String get connectHealthDown => 'Nu funcționează';
@@ -19557,19 +19757,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Agenții pot scrie un script scurt care apelează instrumentele lor, în loc să le apeleze unul câte unul.';
 
   @override
-  String get codeModeStatusLabel => 'Stare';
-
-  @override
-  String get codeModeFactAvailability => 'Pe acest server';
-
-  @override
-  String get codeModeAvailable => 'Disponibil';
-
-  @override
   String get codeModeUnavailable => 'Indisponibil';
-
-  @override
-  String get codeModeFactRunner => 'Runner';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -23206,13 +23394,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get reviewFindingReply => 'Răspunde';
 
   @override
-  String get settingsUserGeneral => 'General';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      'Fluxul tău de noutăți și locul în care se deschid linkurile din afara Control Center.';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -23357,4 +23538,312 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get settingsSearchClear => 'Șterge căutarea';
+
+  @override
+  String get scmMenuPull => 'Pull';
+
+  @override
+  String get scmMenuPush => 'Push';
+
+  @override
+  String get scmMenuFetch => 'Fetch';
+
+  @override
+  String get scmMenuCommitStaged => 'Commit din staging';
+
+  @override
+  String get scmMenuCommitAll => 'Commit tot';
+
+  @override
+  String get scmMenuUndoLastCommit => 'Anulează ultimul commit';
+
+  @override
+  String get scmMenuAmend => 'Amendează';
+
+  @override
+  String get scmMenuAmendStaged => 'Amendează din staging';
+
+  @override
+  String get scmMenuAmendAll => 'Amendează tot';
+
+  @override
+  String get scmMenuCopyPatch => 'Copiază ca patch';
+
+  @override
+  String get scmMenuPullPush => 'Pull, push';
+
+  @override
+  String get scmMenuSync => 'Sincronizează';
+
+  @override
+  String get scmMenuPullRebase => 'Pull (rebase)';
+
+  @override
+  String get scmMenuFetchPrune => 'Fetch (prune)';
+
+  @override
+  String get scmMenuBranch => 'Ramură';
+
+  @override
+  String get scmMenuMerge => 'Merge…';
+
+  @override
+  String get scmMenuRebase => 'Rebase…';
+
+  @override
+  String get scmMenuCreate => 'Creează…';
+
+  @override
+  String get scmMenuRename => 'Redenumește…';
+
+  @override
+  String get scmMenuDelete => 'Șterge…';
+
+  @override
+  String get scmMenuDeleteRemote => 'Șterge de la distanță…';
+
+  @override
+  String get scmMenuStash => 'Stash';
+
+  @override
+  String get scmMenuStashUntracked => 'Stash (include fișierele neurmărite)';
+
+  @override
+  String get scmMenuStashStaged => 'Stash din staging';
+
+  @override
+  String get scmMenuStashApplyLatest => 'Aplică ultimul';
+
+  @override
+  String get scmMenuStashApply => 'Aplică…';
+
+  @override
+  String get scmMenuStashPopLatest => 'Pop ultimul';
+
+  @override
+  String get scmMenuStashPop => 'Pop…';
+
+  @override
+  String get scmMenuStashDrop => 'Elimină…';
+
+  @override
+  String get scmMenuStashDropAll => 'Elimină toate…';
+
+  @override
+  String get scmPickMergeBranch => 'Selectează o ramură pentru merge';
+
+  @override
+  String get scmPickRebaseBranch => 'Selectează o ramură pentru rebase';
+
+  @override
+  String get scmRenameBranchTitle => 'Redenumește ramura';
+
+  @override
+  String get scmPickDeleteBranch => 'Selectează o ramură de șters';
+
+  @override
+  String get scmPickDeleteRemoteBranch =>
+      'Selectează o ramură de la distanță de șters';
+
+  @override
+  String get scmCreateTagTitle => 'Creează etichetă';
+
+  @override
+  String get scmTagName => 'Numele etichetei';
+
+  @override
+  String get scmTagMessage => 'Mesaj (opțional)';
+
+  @override
+  String get scmPickDeleteTag => 'Selectează o etichetă de șters';
+
+  @override
+  String get scmPickDeleteRemoteTag =>
+      'Selectează o etichetă de șters de la distanță';
+
+  @override
+  String get scmPickStashApply => 'Selectează un stash de aplicat';
+
+  @override
+  String get scmPickStashPop => 'Selectează un stash pentru pop';
+
+  @override
+  String get scmPickStashDrop => 'Selectează un stash de eliminat';
+
+  @override
+  String get scmNoStashes => 'Niciun stash';
+
+  @override
+  String get scmNothingToPick => 'Nimic de ales';
+
+  @override
+  String get scmDeleteUnmergedTitle => 'Ștergi ramura neîmbinată?';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return '⁨$branch⁩ are commit-uri care nu există pe nicio altă ramură. Ștergerea ramurii le pierde.';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => 'Ștergi ramura de la distanță?';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩ este eliminată de la distanță pentru toți.';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => 'Ștergi eticheta de la distanță?';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩ este eliminată de la distanță pentru toți.';
+  }
+
+  @override
+  String get scmDropStashTitle => 'Elimini stash-ul?';
+
+  @override
+  String get scmDropStashBody => 'Modificările din acest stash se pierd.';
+
+  @override
+  String get scmDropAllStashesTitle => 'Elimini toate stash-urile?';
+
+  @override
+  String get scmDropAllStashesBody =>
+      'Modificările din fiecare stash al acestui checkout se pierd.';
+
+  @override
+  String get scmDrop => 'Elimină';
+
+  @override
+  String get scmPulled => 'Pull efectuat';
+
+  @override
+  String get scmUpToDate => 'Deja actualizat';
+
+  @override
+  String get scmPullFailed => 'Pull-ul a eșuat';
+
+  @override
+  String get scmFetched => 'Fetch efectuat';
+
+  @override
+  String get scmCommitUndone => 'Ultimul commit a fost anulat';
+
+  @override
+  String scmMerged(String ref) {
+    return 'Merge efectuat cu ⁨$ref⁩';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return 'Rebase efectuat pe ⁨$ref⁩';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return 'Redenumită în ⁨$branch⁩';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return 'Ramura ⁨$branch⁩ a fost ștearsă';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return 'Ramura ⁨$branch⁩ a fost ștearsă de la distanță';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return 'Eticheta ⁨$tag⁩ a fost creată';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return 'Eticheta ⁨$tag⁩ a fost ștearsă';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return 'Eticheta ⁨$tag⁩ a fost ștearsă de la distanță';
+  }
+
+  @override
+  String get scmStashed => 'Stash creat';
+
+  @override
+  String get scmStashApplied => 'Stash aplicat';
+
+  @override
+  String get scmStashDropped => 'Stash eliminat';
+
+  @override
+  String get scmStashesDropped => 'Toate stash-urile au fost eliminate';
+
+  @override
+  String get scmStashConflict =>
+      'Aplicat cu conflicte. Rezolvă-le în fișiere. Stash-ul a fost păstrat.';
+
+  @override
+  String get scmCommitMessageNeeded => 'Scrie mai întâi un mesaj de commit';
+
+  @override
+  String get scmNoPatch => 'Nu există modificări de copiat';
+
+  @override
+  String get scmActionFailed => 'Git nu a putut face asta';
+
+  @override
+  String get scmRefusalNoWorktree =>
+      'Acest spațiu nu are un checkout al repository-ului';
+
+  @override
+  String get scmRefusalDetached => 'Fă mai întâi checkout pe o ramură';
+
+  @override
+  String get scmRefusalInvalidName => 'Numele nu este valid';
+
+  @override
+  String get scmRefusalUnknownRef => 'Nu mai există';
+
+  @override
+  String get scmRefusalExists => 'Numele este deja folosit';
+
+  @override
+  String get scmRefusalDirty => 'Fă mai întâi commit sau renunță la modificări';
+
+  @override
+  String get scmRefusalConflict =>
+      'Ar crea un conflict, deci nu s-a modificat nimic';
+
+  @override
+  String get scmRefusalNothingToUndo =>
+      'Nu există un commit anterior la care să te întorci';
+
+  @override
+  String get scmRefusalCurrentBranch => 'Comută mai întâi pe altă ramură';
+
+  @override
+  String get scmRefusalNotMerged => 'Ramura are commit-uri neîmbinate';
+
+  @override
+  String get scmRefusalDefaultBranch =>
+      'Ramura implicită nu poate fi ștearsă aici';
+
+  @override
+  String get scmRefusalStackLayer => 'Această ramură face parte din stack';
+
+  @override
+  String get scmRefusalNothingToStash => 'Nu există modificări de pus în stash';
+
+  @override
+  String get scmRefusalSharedStash =>
+      'Stash-urile nu sunt disponibile în acest checkout';
+
+  @override
+  String get scmRefusalTooLarge =>
+      'Modificările sunt prea mari pentru a fi copiate';
 }

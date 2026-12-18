@@ -11,6 +11,7 @@ import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/capability_tier.dart';
 import 'package:cc_domain/features/rigs/domain/ports/rig_port.dart';
+import 'package:cc_domain/features/rigs/domain/ports/rig_ports_port.dart';
 import 'package:cc_harness/cancellation.dart';
 import 'package:cc_harness/context.dart' show ToolOutputStore;
 import 'package:cc_harness/tools.dart';
@@ -86,6 +87,19 @@ const harnessRunsNothing = <String, String>{
 
 /// See [harnessRuns].
 const mcpRuns = <String, List<(Map<String, Object?>, String?)>>{
+  'browser_use': [
+    ({'action': 'evaluate', 'script': 'document.title'}, 'document.title'),
+    ({'action': 'screenshot'}, null),
+  ],
+  'rig_exec': [
+    (
+      {
+        'argv': ['npm', 'test'],
+      },
+      '["npm","test"]',
+    ),
+    ({'argv': 'x'}, null),
+  ],
   'environment_exec': [
     (
       {
@@ -166,8 +180,8 @@ const mcpRunsNothing = <String, String>{
   'app_use':
       "drives one app window on the rig's screen; typed text is input, not "
       'a command the tool runs',
-  'browser_use':
-      "drives a page in the rig's browser; no action evaluates a script",
+  'rig_open': 'opens a machine; names no command',
+  'rig_open_device': 'opens a device; names no command',
 };
 
 /// Why a tool of an external or workspace MCP server states no content: its
@@ -423,6 +437,23 @@ void main() {
         IosUseTool(rigs: rigs),
         RigListTool(rigs: rigs),
         RigCloseTool(rigs: rigs),
+        RigOpenTool(rigs: rigs),
+        RigOpenDeviceTool(rigs: rigs),
+        RigParkTool(rigs: rigs),
+        RigResumeTool(rigs: rigs),
+        RigExecTool(rigs: rigs),
+        RigRecordTool(rigs: rigs),
+        RigPortsTool(rigs: rigs, ports: _NoRigPorts()),
+        RigFilesTool(
+          rigs: rigs,
+          workdirOf:
+              ({
+                required workspaceId,
+                required agentId,
+                required spaceId,
+                required conversationId,
+              }) => null,
+        ),
       ];
     }
 
@@ -515,6 +546,12 @@ class _NoRigs implements RigPort {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw StateError('no rigs in this test');
+}
+
+class _NoRigPorts implements RigPortsPort {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw StateError('no rig ports in this test');
 }
 
 class _NoQuestions implements AgentQuestionPort {

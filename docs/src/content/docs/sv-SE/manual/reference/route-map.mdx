@@ -2,23 +2,21 @@
 title: Routkarta
 description: Varje rutt som Control Center registrerar, med sin skärm och sina query-parametrar.
 slug: sv-SE/handbok/referens/routkarta
-sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
+sourceHash: 9cffb1bb71f35701d8737c6235ffb84792afc7b6
 ---
 
 ## Appskalet
 
-Appskalet (`ControlCenterLayout`) omsluter varje rutt i arbetsytan via en `ShellRoute`. **Varje destination innanför skalet har arbetsyteprefix — `/workspaces/:workspaceId/…` — och arbetsytans id i URL:en är den enda källan till sanning för den aktiva arbetsytan.** Bara ytorna före kontexten saknar prefix: `/splash`, `/onboarding` och den prefixlösa `/workspaces`-väljaren, alla i fullskärm och utanför skalet.
+Varje skärm i appen ligger under `/workspaces/:workspaceId/…`, och arbetsytans id i URL:en är den aktiva arbetsytan. Bara `/splash`, `/onboarding` och den prefixlösa `/workspaces`-väljaren saknar prefix; de är helskärm och ligger utanför skalet.
 
-Grinden är uppfylld när minst en kodvärd är ansluten **för den inloggade användaren** och minst en arbetsyta finns.
-
-En saknad inloggningsuppgift och en saknad konfiguration hanteras olika, och det som skiljer dem är `users.onboarding_finished_at`, hämtat från anroparens egen `identity.me` — aldrig ”det finns arbetsytor”, vilket är fel i samma stund någon bjuds in till en arbetsyta de aldrig själva skapade. Om ingen kodvärd är ansluten stannar ett konto som har slutfört introduktionen kvar i appen: arbetsytans skal visar en varning med en länk till **Inställningar → Du → Profil**, där inloggningen finns. Ett konto som inte har slutfört introduktionen går till `/onboarding`. Så länge flaggan är okänd håller vakten kvar startskärmen i stället för att gissa, eftersom den aldrig omdirigerar tillbaka ut ur introduktionen.
+Tills du har slutfört introduktionen en gång skickar varje rutt dig till `/onboarding`. Därefter visar en utgången forge-inloggning en varning i arbetsytan i stället.
 
 ## Rutter utan prefix
 
-| Sökväg                     | Skärm                                                                                                                                                                                             |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sökväg                         | Skärm                                                                                        |
+| -------------------------- | ------------------------------------------------ |
 | `/splash`                  | Startskärmen vid uppstart som löser upp introduktionsgrinden                                                                                                                                       |
-| `/onboarding`              | Anslut en kodvärd, skapa eller gå med i en arbetsyta, sandlåda, standardadapter och till sist röst. Arbetsytesteget hoppas över när kontot redan tillhör en arbetsyta                                 |
+| `/onboarding` | Första uppsättningen: **Du**, **Inloggning** (endast serverägaren), **Anslut**, **Arbetsyta**, **Sandlåda**, **Adapter**, **Röst**. Bara de steg du fortfarande behöver visas |
 | `/workspaces`              | Arbetsytelista och väljare                                                                                                                                                                        |
 | `/workspaces/:workspaceId` | Omdirigerar till `/workspaces/:workspaceId/inbox`                                                                                                                                                  |
 
@@ -27,41 +25,42 @@ En saknad inloggningsuppgift och en saknad konfiguration hanteras olika, och det
 Sökvägarna nedan utelämnar prefixet `/workspaces/:workspaceId`.
 
 | Sökväg                                  | Query-parametrar                          | Skärm                                                                                                                                                                                   |
-| --------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `/inbox`                                | —                                         | Enhetlig inkorg: PR:er klassificerade efter granskningslivscykeln plus arbete utanför PR:er som blockerar operatören. Landningsrutten efter vakten; en `/workspaces/:workspaceId` utan underliggande sökväg omdirigerar hit |
 | `/spaces`                               | —                                         | Ytan, ingen yta vald                                                                                                                                                                    |
 | `/spaces/:spaceId`                      | `?m=<messageId>`, `?tab=<key>`            | En yta; `m` djuplänkar till ett meddelande och förbrukas när det öppnas                                                                                                                  |
+| `/documents` | — | Dokumenthubben, **Senaste** |
+| `/documents/mine` | — | **Mina dokument** |
+| `/documents/shared` | — | **Delat med mig** |
+| `/documents/trash` | — | **Nyligen raderade** |
+| `/documents/:documentId` | — | Ett dokument eller en duk |
 | `/tickets`                              | —                                         | Ärendetavla                                                                                                                                                                             |
 | `/tickets/:ticketId`                    | —                                         | Ärende i huvud-detaljvy                                                                                                                                                                 |
 | `/projects/:projectId`                  | —                                         | Projektöversikt                                                                                                                                                                         |
 | `/pull-requests`                        | `?repo=<owner/name>`                      | PR-lista; `repo` väljer det repot i vänsterpanelen                                                                                                                                       |
 | `/pull-requests/compose`                | `?space=<spaceId>`                        | Skapa en ny pull request; `space` anger den yta vars isolerade worktree levererar grenen                                                                                                 |
-| `/pull-requests/:owner/:repo/:prNumber` | `?tab=<key>`, `?comment=<id>`             | PR-detalj med diffvisare; `comment` är det numeriska REST-id:t för en kommentar                                                                                                          |
+| `/pull-requests/:owner/:repo/:prNumber` | `?tab=<key>`, `?comment=<id>`, `?commits=<sha,sha>`, `?forge=<forge>` | PR-detalj med diffvisare; `comment` är det numeriska REST-id:t för en kommentar, `commits` avgränsar diffen till de commits, `forge` (`gitlab` eller `bitbucket`) sätts för allt annat än GitHub |
 | `/pipelines`                            | —                                         | Lista över pipelinekörningar                                                                                                                                                            |
-| `/pipelines/run`                        | `?templateId=<id>`                        | Startare för manuell körning                                                                                                                                                             |
-| `/pipelines/:runId`                     | —                                         | Pipelinedetaljer för en körning (stegtidslinje)                                                                                                                                          |
+| `/pipelines/run` | `?pipelineId=<id>` | Startare för manuell körning |
+| `/pipelines/:runId` | `?attempt=<n>` | Detaljer för pipelinekörningen; `attempt` öppnar ett tidigare försök av en omkörd körning (1-baserat) |
 | `/plans`                                | —                                         | Navet för Plan Studio: aktiva planer, plandokument, playbooks                                                                                                                            |
 | `/plans/:kind/:id`                      | —                                         | Plan Studio för en enskild plan; `kind` är `orchestration` eller `document`                                                                                                               |
 | `/meetings`                             | —                                         | Lista över möten                                                                                                                                                                        |
 | `/meetings/record`                      | —                                         | Skärmen för liveinspelning av möten                                                                                                                                                      |
 | `/meetings/:meetingId`                  | —                                         | Mötesdetalj: anteckningar, utskrift, åtgärdspunkter, beslut                                                                                                                               |
 | `/calendar`                             | —                                         | Kalender: månads-, vecko- och agendavy                                                                                                                                                   |
-| `/calendar/:eventId`                    | —                                         | Kalenderhändelse i detalj (syskonrutt; delar kalendersidans nyckel)                                                                                                                      |
+| `/calendar/:eventId` | — | Kalenderhändelse i detalj |
 | `/newsfeed`                             | —                                         | Lista över nyhetsflödet                                                                                                                                                                  |
 | `/newsfeed/article/:articleId`          | —                                         | Artikelläsare                                                                                                                                                                           |
-| `/observability`                        | —                                         | Navet för Observability: flikarna Användning, Insikter, Live och Kvalitet över arbetsytans körningsloggflöde. Standard är fliken Användning                                              |
+| `/observability` | `?tab=<tab>` | Observability-navet: flikarna Användning, Insikter, Live och Kvalitet; `tab` är `usage` (standard), `insights`, `live` eller `quality` |
+| `/observability/code-executions` | `?run=<runId>`, `?conversation=<id>`, `?agent=<agentId>`, `?status=<status,status>` | Skript som arbetsytans körningar kört, nyast först; parametrarna avgränsar listan till en körning, ett samtal eller en agent, eller till vissa utfall |
+| `/observability/code-executions/:executionId` | — | Posten för en kodkörning |
 | `/users/:login`                         | —                                         | GitHub-användarprofil                                                                                                                                                                   |
 | `/teams/:organization/:slug`            | —                                         | Teamprofil för en GitHub-organisation                                                                                                                                                     |
 | `/api-keys`                             | —                                         | Hantering av API-nycklar. **Ingen navigationspost i gränssnittet** — nås bara via URL                                                                                                     |
 | `/settings/…`                           | —                                         | Inställningsskärmar (nedan)                                                                                                                                                              |
 
-Samtal och trådar har **ingen egen rutt** — en tråd är ett samtal inuti `/spaces/:spaceId`, som öppnas som en redigerarflik i stället för att adresseras via URL.
-
-Det finns **ingen `/dashboard`-rutt** och ingen instrumentpanelsvy. Analysytan är `/observability`, som nås från sidofältets fot.
-
-Det finns **ingen sidofältspost med namnet ”Planer”**. Plan Studio öppnas som en redigerarflik från planens rad i samtalet som skapade den; `/plans` och `/plans/:kind/:id` är djuplänkar. Det finns inte heller någon målsida: ett mål öppnas som en flik i ytan som äger det.
-
-`/observability` och `/pull-requests/compose` finns inte med i registren för ruttnamn eller brödsmulor, så båda visar bara appnamnet i fönsterrubriken och ingen brödsmulsnavigering.
+Samtal, trådar och mål har ingen egen rutt: var och en öppnas som en redigeringsflik i sin yta (`?tab=`). En plan öppnas också som en flik; `/plans` och `/plans/:kind/:id` är djuplänkar. Sidofältet listar **Inkorg**, **Ärenden**, **Pull requests**, **Dokument**, **Kalender**, **Möten** och **Pipelines**, sedan dina ytor; **Nyhetsflöde**, **Observability** och **Inställningar** sitter i sidfoten.
 
 ## Inställningsrutter
 
@@ -71,22 +70,22 @@ Inställningssökvägarna är namnrymdsindelade efter **omfång** — `you/`, `w
 
 ### Du
 
-| Sökväg                        | Skärm                                                              |
-| ----------------------------- | ------------------------------------------------------------------ |
+| Sökväg                         | Skärm                                                                                        |
+| ----------------------------- | -------------------------------------------------------------------------- |
 | `/settings/you/profile`       | Ditt konto på den här servern: namn, användarnamn, bild och inloggning (inställningarnas landningssida) |
 | `/settings/you/profile?section=accounts` | Anslutna konton: dina egna inloggningar för kodvärd, ärenden, kalender och chatt, samt ärendeutkast från chatten |
 | `/settings/you/appearance`    | Tema, språk, typografi, redigerartema |
 | `/settings/you/audio`         | Mikrofon, diktering, mötesupptäckt och ljudlandskapsutgång         |
 | `/settings/you/notifications` | Reglage per händelse, tysta timmar                                 |
 | `/settings/you/commits`       | Vem som krediteras på commits från arbete du startar, och din commit-signeringsnyckel |
-| `/settings/you/desktop`       | Endast skrivbordsappen: aktivitetsfältsikonen, stängning av fönstret och öppning vid inloggning |
+| `/settings/you/desktop`       | Endast skrivbordsappen: aktivitetsfältsikonen, stängning av fönstret, öppning vid inloggning och var länkar utanför Control Center öppnas |
 | `/settings/you/devices`       | Parkopplade telefoner och fjärrstyrning                            |
-| `/settings/you/general`       | Två delavsnitt under egna rubriker. `?section=newsfeed`: flöden, hur artiklar öppnas, innehållsblockering. `?section=links`: var länkar utanför Control Center öppnas |
+| `/settings/you/newsfeed`      | Flöden, hur artiklar öppnas och innehållsblockering |
 | `/settings/you/labs`          | Funktioner du kan prova innan de är färdiga. Tom när versionen inte har några |
 
 ### Arbetsyta
 
-| Sökväg                             | Skärm                                                                                               |
+| Sökväg                         | Skärm                                                                                        |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `/settings/workspace/profile`      | Profil och identitet i den här arbetsytan: namn, e-post, git-författare                               |
 | `/settings/workspace/general`      | Namn, logotyp, globmönster för hemligheter, granskningsutspridning, grennamngivning, farozon         |
@@ -95,46 +94,40 @@ Inställningssökvägarna är namnrymdsindelade efter **omfång** — `you/`, `w
 | `/settings/workspace/members`      | Medlemslista och inbjudningar        |
 | `/settings/workspace/repositories` | Arkiv registrerade i den här arbetsytan                                                             |
 | `/settings/workspace/environments` | Miljödefinitioner: vad ytor kan starta och vilka uppgifter deras worktrees kör |
+| `/settings/workspace/environments/:definitionId` | En miljödefinition; `new` öppnar en osparad sådan |
 | `/settings/workspace/agents`       | Registrerade agentidentiteter                                                                       |
 | `/settings/workspace/skills`       | Konfiguration av skills                                                                             |
 | `/settings/memory`                 | Arbetsytans minne: fakta, policyer, förbättringsförslag (`?tab=improvements`) och kunskapsgrafen |
+| `/settings/memory/facts/:factId` | Ett faktum |
+| `/settings/memory/policies/:policyId` | En policy |
 | `/settings/memory/improvements/:proposalId` | Ett förslag: vad som ändras, underlag, utvärdering och beslut |
 | `/settings/workspace/permissions`  | Agentbehörigheter: räcksmatris och Tänk om-probe                                                    |
+| `/settings/workspace/code-mode` | Kodläge: om den här servern kör skript, och gränserna ett skript körs under |
 | `/settings/workspace/schedules` | Scheman och bevakningar, grupperade efter status, med **Nytt schema**; sedan gränser för scheman, tidszonen för cron-scheman och sammanfattningen, och hur länge serverstartade körningar väntar på ett svar (administratörer redigerar; medlemmar läser) |
-| `/settings/workspace/schedules/:ruleId` | Ett schema: anteckning, detaljer, senaste väckningar och körningar |
-| `/settings/pipelines`              | Pipelinemallar                                                                                      |
-| `/settings/pipelines/:templateId`  | Redigerare för pipelinemallar (dra-och-släpp-duk)                                                   |
+| `/settings/workspace/schedules/:recordId` | Ett schema: anteckning, detaljer, senaste väckningar och körningar |
+| `/settings/pipelines`              | Pipelines                                                                                  |
+| `/settings/pipelines/:pipelineId`  | Redigerare för pipelines (dra-och-släpp-duk)                                                   |
 
 ### Server
 
+Sidor markerade *owner* visas bara för serverägaren; *owner, admins* visas även för arbetsytans administratörer.
+
 | Sökväg                         | Skärm                                                                                        |
-| ------------------------------ | -------------------------------------------------------------------------------------------- |
+| ------------------------------ | ------------------------------------------------------------------------------------- |
 | `/settings/server/connection`  | Anslutning och status                                                                        |
-| `/settings/server/sso`         | Enkel inloggning (SAML, OIDC, SCIM-provisionering)                                            |
-| `/settings/server/providers`   | Modellleverantörer och adaptrar                                                               |
-| `/settings/server/mcp`         | Inbyggda och externa MCP-servrar                                                              |
+| `/settings/server/sso`         | Enkel inloggning (SAML, OIDC, SCIM-provisionering). *Owner*                               |
+| `/settings/server/providers`   | Modellleverantörer och adaptrar; `?adapter=<id>` öppnar en körare, till exempel `claude-code` |
+| `/settings/server/mcp`         | Inbyggda och externa MCP-servrar. *Owner, admins*                                    |
 | `/settings/server/voice`       | Röst- och mötesmodeller (ASR, diarisering)                                                    |
 | `/settings/server/rigs`        | Stationer: vad den här värden kan starta, basavbildningar, egna avbildningar, maskiner som körs |
 | `/settings/server/sandbox`     | Exekveringsbeviljanden i sandlådan: program agenter får köra från sin arbetskopia av dina arkiv |
-| `/settings/server/people`      | Personer på den här servern och om varje adress är bekräftad (endast serverägaren)       |
-| `/settings/server/audit`       | Granskningslogg: serverns och de arbetsytor du administrerar                            |
+| `/settings/server/people`      | Personer på den här servern och om varje adress är bekräftad. *Owner*                  |
+| `/settings/server/audit`       | Granskningslogg: serverns och de arbetsytor du administrerar; `?cursor=` bläddrar bakåt. *Owner, admins* |
 | `/settings/server/maintenance` | Tre delavsnitt under egna rubriker. `?section=diagnostics`: sandlåda, inbäddning, loggning, kraschrapportering. `?section=backup`: installationsögonblicksbilder, export per arbetsyta, import och borttagning. `?section=about`: bygget och dess uppdateringar |
 
 En sida som har flera delavsnitt öppnas på ett av dem med `?section=<id>`; utan den öppnas sidan överst. Kommandopaletten listar varje delavsnitt under sitt eget namn, så **Säkerhetskopiering och återställning** eller **Nyhetsflöde** hittar fortfarande rätt plats.
 
 Sökfältet överst i inställningarnas sidofält (tryck på `/`) hittar en sida efter dess namn, efter ett av dess delavsnitt eller efter ett kort eller en rad på den: när du skriver namnet på en röstmodell listas **Röst- och mötesmodeller**.
-
-`kSettingsNav` i `lib/features/settings/settings_nav.dart` är den enda källan till sanning för den här listan, inklusive varje sidas delavsnitt. `settings_nav_test.dart` låser unika id:n, unika rutter, den tillplattade J/K-ordningen, de tre omfången och delavsnittslänkarna. Den går inte igenom varje registrerad `GoRoute`.
-
-## Ruttkonfiguration
-
-| Område              | Fil                                                     |
-| ------------------- | ------------------------------------------------------- |
-| Routern             | `lib/router/app_router.dart`                            |
-| Ruttbyggare         | `lib/router/routes.dart`                                |
-| Autentiseringsvakter | `lib/router/guards.dart`                               |
-| Introduktionsgrind  | `lib/features/auth/providers/onboarding_providers.dart` |
-| Inställningsnavigering | `lib/features/settings/settings_nav.dart`            |
 
 ## Se även
 

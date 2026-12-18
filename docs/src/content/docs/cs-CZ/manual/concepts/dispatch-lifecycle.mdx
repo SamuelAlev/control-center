@@ -2,153 +2,55 @@
 title: Životní cyklus odeslání agenta
 description: Co se stane mezi příchodem zprávy a uzavřením záznamu běhu. Skládání promptu, worktree, identita, co běh ohraničuje a jak se výsledek zapíše poctivě.
 slug: cs-CZ/prirucka/koncepty/zivotni-cyklus-odeslani
-sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
+sourceHash: 39173002a1890cc2063bac8f2dbc258a6eaab2a3
 ---
 
 ## Co je odeslání
 
 Odeslání je jeden běh jednoho agenta, v jedné konverzaci, na jednom adaptéru. Celé se to odehrává na `cc_server`: klient pošle zprávu a pak sleduje, jak se události streamují zpátky. V žádném klientovi cesta odeslání není.
 
-Každý běh nese **kontext probuzení**, který říká, _proč_ je agent vzhůru. Běh, který spustíte odesláním zprávy, je `userMessage`; každý běh, který server spustí sám, začíná jako trvalé **probuzení** ve frontě pracovního prostoru a nese důvod probuzení (viz [Plány a probuzení](/cs-CZ/prirucka/navody/plany-a-probuzeni/)):
-
-| Důvod probuzení | Spouštěč |
-| -------------------- | ------- |
-| `userMessage` | Někdo poslal zprávu v prostoru                     |
-| `assignment` | Agentovi byl přiřazen ticket |
-| `pipelineStep` | Odeslal ho krok pipeline |
-| `childCompleted` | Dokončil se delegovaný nebo dceřiný ticket, nebo skončil běh člena týmu |
-| `schedule` | Plán nebo smyčka se spustila |
-| `watch` | Nastala událost, na kterou čeká sledování (kontroly pull requestu, kontrola, prostředí, ticket, běh pipeline) |
-| `goalContinuation` | Další segment cíle |
-| `goalVerification` | Kontroly nebo kontrola cíle zjistily, že ještě není hotovo |
-| `goalReview` | Kontrola jen pro čtení, která ověřuje tvrzení cíle, že je hotovo |
-| `peerMessage` | Jiný agent mu poslal zprávu nebo dotaz, byl označen @zmínkou, nebo je ověřovatelem prostoru |
-| `peerReply` | Odpověď na dotaz, který položil jinému agentovi |
-| `limitReset` | Limit využití u poskytovatele, na kterém zastavil, se obnovil |
-| `improvementReview` | Kontrola po ověřeném cíli, nebo `/refine` |
-| `recovery` | Práci, kterou přerušil restart serveru nebo selhání |
-
-Probuzení se doručí do živého běhu agenta v dané konverzaci, když ten běh přijímá vstup a jedná za stejnou osobu; jinak počká, až ten běh skončí, a spustí vlastní. Slash příkazy se čtou jen ve zprávě, kterou napsala osoba; v jakémkoli jiném běhu je stejný text obyčejnou zprávou.
-
-Kontext probuzení nese id, která k důvodu patří: ticket, prostor, zprávu a běh pipeline. Vloží se do prostředí agenta i do promptu.
+Každý běh nese **kontext probuzení**, který říká, _proč_ je agent vzhůru.
 
 ## Skládání promptu
 
-Prompt se skládá po vrstvách. Každá vrstva je pojmenovaná sekce:
+Prompt se skládá z označených vrstev: identita agenta a workspace, katalog nástrojů, jeho systémový prompt, persona, týmové zadání a dovednosti, kontrakt pro aktuální režim, proč se probudil a kdo ho zmínil, vyhledaná paměť a nedávná historie vlastní konverzace agenta (nikdy jiná konverzace ve stejném prostoru).
 
-- **Identita**: vlastní id agenta, jméno a id pracovního prostoru, s výslovným pokynem předat nástrojům vázaným na pracovní prostor přesně tahle UUID. Pracovní prostor k agentovi patří, takže je v promptu vždy.
-- **Katalog nástrojů a protokoly zdrojů**, potom **rozložení pracovního prostoru**.
-- **Přepsání systémového promptu**, pokud ho agent má, potom **persona** (podle role) a **týmové zadání**.
-- **Skilly**: názvy, které agent nese.
-- **Kontrakt provedení a postup** pro aktuální režim.
-- **Kontext probuzení** a **kontext zmínky**: kdo agenta přivolal a sestava kolem něj.
-- **Blok režimu** vzniká z profilu schopností režimu _a z materializovaného seznamu jeho nástrojů_, takže prompt nikdy nejmenuje nástroj, který běh ve skutečnosti nemá.
-- **Kontext paměti**: fakta stažená k úkolu.
-- **Kontext konverzace**: nedávná historie vlastní konverzace běhu, nikdy jiná konverzace ve stejném prostoru, nanejvýš 50 000 znaků doslovného okna, bez ohledu na nastavenou velikost kontextu agenta. Starší historie se neořezává. Agent si ji na požádání načte přes `get_messages` a sémanticky blízké starší zprávy se pořád objeví.
-
-:::note[Příkazy s lomítkem se čtou ze surového textu uživatele]
-Vrstvený prompt začíná blokem kontextu, takže nezačíná lomítkem. Příkazy se vezmou doslova ze zprávy uživatele a pak se vystřihnou z konce vrstveného promptu, aby každá vrstva kontextu zůstala.
-:::
-
-Příkazy se dělí na dvě místa. `/todo` a `/compact` zachytí pole zprávy a záměrně se nikdy neuloží jako zprávy ani nepošlou agentovi. Uložit `/compact` by posunulo řez kompakce o tah zpátky a zašpinilo přepis. `/plan` se řeší na obou stranách: pole zprávy přepne režim konverzace, a právě tím se pro tenhle tah i pro každý další sejde sada nástrojů, předvolba guardů a prompt. `/goal`, `/loop` a `/skill:<name>` se řeší uvnitř běhu a jen na vestavěném harnessu. `/goal` a `/loop` spustí autonomní práci s rozpočtem nákladů a jméno s předponou `skill:` se najde jako skill, jehož tělo `SKILL.md` se stane pokynem tahu. Jmenný prostor drží oba slovníky od sebe. Skill se dosáhne jen jako `/skill:<name>`, takže vestavěný příkaz nikdy nezastíní skill jménem `plan` nebo `compact`. Nerozpoznané jméno projde jako obyčejný text.
+Okno konverzace je omezeno na 50 000 znaků bez ohledu na velikost kontextu agenta. Chcete-li vidět každou vrstvu živého okna kontextu a to, co stojí, napište do konverzace `/context`.
 
 ## Příprava worktree
 
-Než se cokoli spustí, dostane konverzace vlastní pracovní kořen a pod ním izolovaný copy-on-write worktree na každý repozitář. Ve výchozím stavu je to každý repozitář navázaný na pracovní prostor. Prostor pull requestu, nebo prostor založený s výslovným výběrem, připraví jen repozitáře ze seznamu povolených. Konverzace revize PR připne svůj jediný repozitář na head ref pull requestu a ostatní nechá na výchozí větvi. Zdrojový checkout se nikdy nemění a celý adresář konverzace se při smazání prostoru uvolní.
-
-Copy-on-write je **jediná** implementace všude, kde se dodává `rift`, a stojí na přibalené nativní knihovně. Souborový systém, který neumí reflink, nebo datový adresář na jiném svazku než repozitář, přípravu shodí. Náhradní cesta není. `git worktree` je backend na Windows, kde copy-on-write backend není z čeho sestavit, a na ostatních hostitelích to není tiché zhoršení. Chybějící `rift` na platformě, která ho dodává, znamená rozbitou instalaci. Server odmítne naběhnout, místo aby potichu ustoupil: tichý ústup by poruchu schoval za pomalejší cestu natrvalo.
+Před spuštěním čehokoli dostane prostor pro každý repozitář, který pokrývá, izolovanou kopii při zápisu (copy-on-write), a každý běh agenta pracuje ve svém vlastním adresáři s připojenými repozitáři prostoru. Konverzace jednoho prostoru sdílejí tyto pracovní kopie. Zdrojový checkout se nikdy nedotkne a pracovní kopie se uvolní, když se prostor smaže.
 
 ## Identita a pověření
 
-Na každý běh se před startem jakéhokoli procesu vyřeší dvě identity.
-
-**Autorství v Gitu.** Kdo práci začal, určuje, čí commity jsou, a to v `GIT_AUTHOR_*` i `GIT_COMMITTER_*`. Běh, který si vyžádal člověk, commituje jako tento člověk, a to jen s adresou, kterou jeho platforma ověřila: noreply adresou GitHubu z přihlášení na GitHub, nebo na GitLabu a Bitbucketu e-mailem, který tam jeho přihlášení uvádí. Profil nebo e-mail Gitu nastavený uživatelem nebo pracovním prostorem se nikdy nepoužije; bez ověřené adresy běh commituje jako agent a poznámky běhu uvedou proč. Běh, který nikdo nepožádal (plán nebo webhook), commituje jako agent: na GitHubu jako bot GitHub App pracovního prostoru, `<app>[bot]` se svou noreply adresou GitHubu; bez GitHub App, nebo na GitLabu či Bitbucketu jako `Control Center <hi@usectrl.dev>`. Nastavení **Uvádět Control Center jako spolupracovníka** (nebo pracovního prostoru **Uvedení spolupracovníka**) přidá trailer `Co-Authored-By:` pro druhou stranu: u commitů člověka Control Center, u commitů agenta každý člověk, který nastavil spouštěč běhu. Commity člověka se podepisují jeho vlastním klíčem pro podepisování commitů, pokud si ho vytvořil (GitHub a GitLab); commity agenta a všechny tagy se nikdy nepodepisují. Push se odmítne, pokud commit uvádí jiného autora nebo committera, chybí mu některý řádek spoluautora běhu nebo nese jiný, nese `Signed-off-by:`, nebo není podepsán přesně tak, jak říká identita běhu. Stejná kontrola platí pro vrstvy zásobníku, které posílá `stack_publish`. Vlastní atribuce commitů a PR u Claude Code jsou vždy vypnuté. Nastavení prostředí volajícího ani adaptéru nemůže nahradit rozpoznanou identitu; požádaný běh, jehož člen už neexistuje, se zastaví.
-
-**Identita ve forgi.** Pověření GitHubu pro běh je vždy jen od brokeru: token pro jediný repozitář běhu, vydaný z GitHub App pracovního prostoru, z vlastní aplikace serveru nebo přes Control Center Connect. `actingUserId` určuje odpovědného člověka (žadatele, dokud je členem, jinak vlastníka pracovního prostoru) a omezí token na to, co tento člověk smí v repozitáři dělat. Nikdy to není celé předané přihlášení člena a žádná záloha neexistuje: když se token vydat nepodaří, běh zůstane bez tokenu a v poznámkách uvede proč.
-
-**Pověření poskytovatele modelu** se řeší v pevném pořadí a na pořadí záleží:
-
-1. přepsání prostředí u adaptéru,
-2. prostředí volajícího,
-3. úložiště pověření na serveru (token OAuth se obnoví, když se blíží konec platnosti),
-4. prostředí procesu.
-
-Přepsání u adaptéru je první, takže potichu přebije účet poskytovatele připojený v aplikaci. Když běh účtuje špatný účet, podívej se nejdřív tam. Pověření poskytovatelů platí pro celého hostitele a sdílí je každý pracovní prostor na instalaci.
-
-Token GitHub běhu jde z brokeru pověření: je jen pro čtení a vázaný na repozitář worktree. Push jde přes bránu běhů agentů, která se před předáním dál zeptá pravidla **Odeslat na remote**, a žádný klíč k ticketům se nevkládá. Viz [Sandbox a zabezpečení](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/).
+Práce, kterou zahájila osoba, patří jí: běh commituje jako tato osoba s adresou, kterou její forge ověřil. Běh, který nikdo nevyžádal (plán nebo webhook), commituje jako bot Control Center. Ke spoluautorství a podepisování commitů viz [Nastavení zápočtu commitů a podepisování](/cs-CZ/prirucka/navody/integrace-github/#nastavení-přičítání-commitů-a-podepisování).
 
 ## Spuštění
 
-Běh se spustí s worktree jako pracovním adresářem a u Claude Code ještě s vygenerovanou konfigurací MCP, aby agent dosáhl na sadu nástrojů Control Center. ACP a `bash` harnessu dostanou očištěné prostředí. Claude Code přes `NoSandboxAdapter` dědí prostředí hostitele.
-
-:::note[Sandbox operačního systému obalí běh jen tam, kde má hostitel backend]
-`cc_server` hostitele při startu jednou osondá. Když je backend k dispozici, obalí v něm procesy agentů: Seatbelt na macOS, bubblewrap na Linuxu a na WSL2. Obalí se obě cesty odeslání, protože nesdílejí jednu. CLI Claude Code jde přes port sandboxu. Adaptéry ACP a nástroj `bash` vestavěného harnessu jdou přes správce sandboxu. Tou samou cestou se uplatní chráněné cesty běhu: tvoje registrované checkouty repozitářů mají uvnitř sandboxu zákaz zápisu, v každém režimu.
-
-Kde backend není, běh startuje jen tehdy, když za něj odpovídá vlastník serveru (ten, kdo ho požádal, nebo u automatizace ten, ke kterému je navázaná), a takový běh **není** v sandboxu. Běh kohokoli jiného se odmítne hned poté, co se otevře jeho log běhu, ještě před vydáním pověření nebo startem procesu: „Tento server nemá sandbox, takže zde agenty může spouštět jen jeho vlastník.“ To platí vždy na Windows (nativní obal není; `microvm` je samostatná cesta braná sondou, pro terminály a stanice) a na Linuxu nebo WSL2 bez `bwrap` a `socat` na `PATH`. Při `--sandbox off`, které může nastavit jen vlastník při startu serveru, běhy všech členů startují bez omezení. Server na řádku startovacího logu řekne, ve kterém stavu je. Viz [Agenti na hostiteli bez sandboxu](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/#agenti-na-hostiteli-bez-sandboxu).
-
-Dvě skuliny zůstanou i tam, kde sandbox běží. Souborové nástroje harnessu v procesu (read, write, edit, apply patch, search, find, search_files) běží uvnitř procesu serveru, takže je neváže žádný profil. Drží je jen vlastní omezení cest nástrojů a guardraily. Claude Code se navíc spouští s `--dangerously-skip-permissions`, takže jeho volání souborů Control Center nehlídá a jeho příkazy shellu hlídá jen hook, který čte příkazový řádek. Kolem nich je hranicí sandbox operačního systému.
-
-Ostatní hranice platí na každém hostiteli, se sandboxem i bez něj: vlastní worktree běhu (copy-on-write tam, kde se dodává `rift`; `git worktree` na Windows), token forge jen pro čtení, který broker přidělí při spuštění a odebere při úklidu, pushe, které musí projít pravidlem pro push v bráně běhů agentů, sjednocené guardraily akcí (při selhání se zavře: rozhodnutí `prompt` bez připojeného schvalovatele se zamítne) a sada nástrojů, kterou režim konverzace dovolí. ACP a `bash` harnessu prostředí pořád čistí. Claude Code přes `NoSandboxAdapter` dědí prostředí hostitele.
-:::
-
-## Streamování
-
-Běh streamuje zpět typovanou řadu událostí. Procesor streamu je ukládá jako přírůstky zpráv, skládá do segmentů přepisu a mění na události zpráv:
-
-| Událost | Co nese |
-| --- | --- |
-| `thinking` | Výstup uvažování, vykreslený v řádku |
-| `text` | Viditelný výstup |
-| `toolCall` | Vyvolání nástroje, s jeho id a strukturovanými argumenty |
-| `toolResult` | Odpovídající výsledek, označený, když skončil chybou nebo je to neúplný proud |
-| `usage` | Počty tokenů a cena za měřicí okno |
-| `error` | Chyba, se strukturovaným kódem adaptéru, když ho nahlásil |
-| `sandboxViolation` | Operační systém zamítl systémové volání. Vysílá se jen tam, kde sandbox proces opravdu obaluje. Viz poznámka výše |
-| `debug` | Diagnostika za běhu (značky spuštění, rozhodnutí guardů, postrčení kontraktu) |
-| `done` | Běh skončil |
+Pokud má hostitel sandbox operačního systému, běh je v něm zabalen a vaše zaregistrované checkouty repozitářů jsou v něm chráněné proti zápisu ve všech režimech. Kde žádný sandbox není, spouštějí se jen běhy, za které odpovídá vlastník serveru; běh kohokoli jiného je odmítnut s hláškou „Tento server nemá sandbox, takže zde může agenty spouštět jen jeho vlastník.“ Viz [Agenti na hostiteli bez sandboxu](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/#agenti-na-hostiteli-bez-sandboxu).
 
 ## Co běh ohraničuje
 
-Záměrně **nikde není strop tahů**. Pevný počet iterací zabíjí legitimní dlouhou práci (migrace, úklid po rozvětvení) a nechytí nic, co guardy níže chytí dřív. Běh skončí, když:
+Nikde **není strop tahů**. Běh skončí, když:
 
 - **se model zastaví** sám;
 - **ho zastaví člověk**, nebo převezme konverzaci (to pozastaví vestavěný harness na další čisté hranici tahu; běh Claude Code, který bezpečnou hranici nemá, se místo toho zastaví);
-- **spustí hlídač ticha.** Žádný výstup po dobu prahu a relace skončí selháním `silentRun`. Výchozí hodnota je 15 minut, v režimech, které hlavně čtou (revize a plán), klesá na 10. Agent ji může přepsat v rozmezí 1 až 240 minut. Hlídač se aktivuje, když dceřiný proces nahlásí své PID, takže pokrývá CLI Claude Code, **ne** vestavěný harness, který nic nespouští;
+- **hlídač ticha se spustí.** Žádný výstup po dobu prahu a relace se ukončí selháním `silentRun`. Výchozí hodnota je 15 minut, v režimech, které hlavně čtou (revize a plán), klesá na 10. Agent ji může přepsat v rozmezí 1 až 240 minut.
 - **narazí se na strop nákladů** — u segmentů cílů a kontrol, běhů plánů a sledování, kontroly vylepšení a běhů pipeline pod orchestrací se stropem.
 
-Ochrana před zacyklením běh neukončuje: tři stejná volání nástroje za sebou a smyčka agenta _nasměruje_, aby změnil postup.
-
-:::note[Běžný tah nemá strop nákladů]
-Běh, který spustíte zprávou, nemá žádný rozpočet. Segment cíle může utratit 5 dolarů, nebo zbytek rozpočtu cíle (výchozích 50 dolarů), pokud je to méně; kontrola cíle 2 dolary; běh, který spustil plán nebo sledování, 5 dolarů; kontrola vylepšení 1 dolar. Na 90 % vestavěný harness a Claude Code agenta nasměrují, aby se čistě ukončil dřív, než přijde tvrdé zastavení; agent ACP se při stropu zruší. Viz [Spravujte náklady](/cs-CZ/prirucka/navody/sprava-nakladu/#zastropuj-autonomní-běh).
-:::
-
-Běžný interaktivní tah na vestavěném harnessu tak nemá strop tahů, strop nákladů ani hlídače ticha. Skončí, když se model zastaví, nebo když ho zastavíš. Je to záměrný kompromis: každá alternativa zabíjí legitimní dlouhou práci. Bezobslužný interaktivní běh tak neohraničuje nic než vlastní úsudek modelu.
-
-Uprostřed běhu se zpráva běžícímu agentovi zařadí do fronty jako **korekce** a na další hranici tahu se odebere, takže běh postrčíš, aniž bys ho ukončil. Běh jen pro čtení, například kontrola cíle, žádnou zprávu během svého běhu nepřijme, a korekce běhu, který pracuje pro někoho jiného, vyžaduje právo zápisu do repozitářů prostoru. Korekce, pozastavení, podagenti a kontrakt dokončení patří vestavěnému harnessu. Claude Code z nich nemá nic.
+Běh, který spustíte zprávou, nemá strop nákladů. Dohromady: běžný interaktivní tah na vestavěném harnessu nemá strop tahů, strop nákladů ani hlídač ticha. Skončí, když se model zastaví, nebo když ho zastavíš. Viz [Správa nákladů](/cs-CZ/prirucka/navody/sprava-nakladu/#zastropuj-autonomní-běh).
 
 ## Jak se běh zaznamenává
 
-Každé odeslání zapíše `AgentRunLog`: čas začátku a konce, shrnutí, počty tokenů a odhadovanou cenu (včetně ceny sečtené z podagentů), adaptér a model, id procesu a cestu k logu, konverzaci a případný ticket nebo běh pipeline, ke kterému patří, plus dvě klasifikační pole, na kterých leží většina pravdy.
-
-- **Stav** je hrubý: `pending`, `running`, `completed`, `error`.
-- **Živost** je jemnější údaj: `alive`, `productive`, `completed`, `blocked`, `empty`, `looping`, `failed`, `stalled`, `dead`.
-- **Rodina chyb** seskupuje selhání tak, aby se s nimi dalo pracovat: `transientUpstream`, `sandboxInfrastructure`, `budgetExceeded`, `processLost`, `silentRun`, `unknown`.
-
 :::note[`completed` neznamená „doručeno“]
-Když běh skončí bez toho, co měl režim dodat (běh v režimu plánu, který nikdy nezavolal `submit_plan`, nebo běh orchestrace, který nikdy nic nenavrhl), stav zůstane `completed`, protože proces skončil čistě. Poctivý signál je v živosti (`empty`), v rodině chyb (`silentRun`) a ve shrnutí, které řekne přesně, co nevzniklo. Shrnutí je chráněné: finalizace ho nepřepíše posledním tlacháním modelu.
-
-Je to schválně. Přepnutí stavu by pohnulo automaty ticketů a pipeline, které s chybějícím artefaktem nemají co dělat. Samotné „status: completed“ taky nikdy nestačí, abys z něj usoudil, že běh uspěl. Přečti shrnutí.
+Když běh skončí bez toho, co měl režim dodat (běh v režimu plánu, který nikdy nezavolal `submit_plan`, nebo běh orchestrace, který nikdy nic nenavrhl), stav zůstane `completed`, protože proces skončil čistě. Poctivý signál je v živosti (`empty`), v rodině chyb (`silentRun`) a ve shrnutí, které řekne přesně, co nevzniklo.
 :::
 
-Jakmile je konečný stav běhu zapsán, server jednou publikuje `AgentRunSettled` s tím, proč běh skončil (`completed`, `error`, `stoppedByUser`, `budget`, `silence`, `usageLimit` nebo `serverStopped`), a na té události visí hodně: souhrn nákladů pipeline, obnovení kroku pipeline, který na běh čekal, dokončení podkladového ticketu, namapování orchestrace na koncový stav, rozhodnutí supervizora cíle, jestli pokračovat, nebo zastavit, odpověď na dotaz, který položil jinému agentovi, další spuštění smyčky, kterou agent řídí sám, pauza na limitu využití, role kontrolora a vyhodnocení rozpočtu po běhu. Běh, který přerušilo zastavení serveru (`serverStopped`), se nikdy nepovažuje za selhání; práce pokračuje po restartu. `AgentRunCompleted` se publikuje dřív, jen pro most pull requestů a analytiku. Seznam přítomnosti jde vlastní cestou: sleduje nedávné záznamy běhů, ne tuhle událost. Oznámení „Agent dokončil“ v tom výčtu není: událost se spustí ve chvíli, kdy skončí proud procesu, tedy ještě před zápisem odpovědi. Oznámením je proto `MessageReceived` daného tahu, publikované až po uložení zprávy.
+Běh, který zastavení serveru přerušilo, se nikdy nebere jako selhání; práce pokračuje po restartu.
 
 ## Rozpočty až potom
 
-Vynucení rozpočtu je _reakce_, ne brána. Když běh skončí, vyhodnocovač porovná útratu agenta od začátku měsíce s jeho účinným stropem (navázaná politika rozpočtu, pokud nějaká je, jinak vlastní měsíční číslo agenta; nula znamená bez omezení). Překročení měkkého prahu zapíše varovný incident. Vyčerpání rozpočtu zapíše tvrdý incident a na organizačním schématu přepne stav životního cyklu agenta na `paused`. Odeslání pořád přijímá práci, kterou mu pošlete, ale probuzení pro něj (plány, segmenty cílů, odpovědi) čekají, dokud je pozastavený, nejdéle 7 dní. Spouštěč pipeline `BudgetThresholdCrossed` může ze stejné události rozjet navazující práci.
-
-## Linie opakování
-
-Každý záznam běhu může nést linii opakování: id nadřazeného běhu, počítadlo pokusů a shrnutí pokračování. Strom běhů konverzace ukáže číslo pokusu, když není nula. Zopakování z chatu je nové odeslání s čerstvým záznamem běhu.
+Vynucení rozpočtu je _reakce_, ne brána. Když běh skončí, porovná se útrata agenta od začátku měsíce s jeho měsíčním stropem (nula znamená bez omezení). Překročení měkkého prahu zapíše varování; vyčerpání rozpočtu pozastaví agenta na organizačním schématu. Odeslání pořád přijímá práci, kterou mu pošlete, ale probuzení pro něj (plány, segmenty cílů, odpovědi) čekají, dokud je pozastavený, nejdéle 7 dní.
 
 ## Související koncepty
 
@@ -157,5 +59,4 @@ Každý záznam běhu může nést linii opakování: id nadřazeného běhu, po
 - [Guardraily](/cs-CZ/prirucka/koncepty/guardraily/): politika tříd efektů, kterou projde každé hlídané volání
 - [Sandbox a zabezpečení](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/): celý příběh izolace
 - [Multiplayer](/cs-CZ/prirucka/koncepty/multiplayer/): korekce, převzetí a ovládání autonomie
-- [Doménové události](/cs-CZ/prirucka/koncepty/domenove-udalosti/): co spouští `AgentRunSettled`
 - [Usilujte o cíl](/cs-CZ/prirucka/navody/usilujte-o-cil/) a [Plány a probuzení](/cs-CZ/prirucka/navody/plany-a-probuzeni/): běhy, které server spouští sám

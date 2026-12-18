@@ -2,7 +2,7 @@
 title: Slash-kommandon
 description: Varje kommando du kan skriva i meddelandefältet, vad det gör och var det körs.
 slug: sv-SE/handbok/referens/slash-kommandon
-sourceHash: 38430a6315b112c92a7806d1c28dff8a0285e363
+sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
 ---
 
 Kommandon som skrivs i en ytas meddelandefält. De delas in i tre grupper efter var de får effekt, och skillnaden spelar roll: ett **lokalt** kommando färdas aldrig som ett meddelande, så det varken syns i transkriptet eller når en agent.
@@ -19,27 +19,21 @@ Kommandon som skrivs i en ytas meddelandefält. De delas in i tre grupper efter 
 
 ### `/plan`
 
-**Lokalt → dispatch.** Aktiverar planläge på samtalet: en helt skrivskyddad worktree och en verktygsyta som är begränsad till `read`. Agentens leverabel är en plan, inte en redigering. Ett bart `/plan` växlar bara läget och färdas aldrig som ett meddelande; med en prompt är resten av raden det som startar körningen.
+**Lokalt → dispatch.** Aktiverar planläge på samtalet: en helt skrivskyddad worktree och en verktygsyta begränsad till `read`. Ett bart `/plan` växlar bara läget och färdas aldrig som ett meddelande; med en prompt är resten av raden det som startar körningen.
 
 ### `/goal [flags] <objective>`
 
 **Dispatch.** Startar ett varaktigt mål: agenten arbetar med målet i segment, över omstarter, tills servern verifierar att det är klart, en person stänger det eller det når en gräns. Se [Arbeta mot ett mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/).
 
-Om du skriver `/goal` med text först öppnas **målintervjun** — en kort genomgång som frågar efter framgångskriterier som en utvärderare kan avgöra utan omdöme, de kontroller som måste godkännas, gränser för omfånget och stoppvillkor, och sedan erbjuder en separat granskare, nya segment och att besvara sina egna frågor. Varje steg erbjuder *Hoppa över och kör som det är skrivet*: intervjun är en standard, inte en grind.
+Om du skriver `/goal` med text först öppnas **målintervjun** — en kort genomgång som frågar efter framgångskriterier som en utvärderare kan avgöra utan omdöme, de kontroller som måste godkännas, gränser för omfånget och stoppvillkor, och sedan erbjuder en separat granskare, nya segment och att besvara sina egna frågor. Varje steg erbjuder **Hoppa över och kör som det är skrivet**.
 
-Flaggorna kan stå var som helst i meddelandet: `--budget <dollars>` (målets budget, 50 som standard), `--max <N>` (ett segmenttak), `--days <N>` (en tidsfrist), `--check "<command>"` (upp till 5), `--checker <agent>`, `--fresh` och `--unattended wait|assume`. En okänd eller upprepad flagga nekas och utkastet ligger kvar i skrivfältet. Ett tal i början av målet är en del av målet. Avsnitten `## Success criteria`, `## Boundaries`, `## Stop conditions` och `## Checks` blir målets kontrakt.
+Flaggorna kan stå var som helst i meddelandet: `--budget <dollars>` (målets budget, 50 som standard), `--max <N>` (ett segmenttak), `--days <N>` (en tidsfrist), `--check "<command>"` (upp till 5), `--checker <agent>`, `--fresh` och `--unattended wait|assume`; [Starta ett mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/#starta-ett-mål) säger vad var och en gör. En okänd eller upprepad flagga nekas och utkastet ligger kvar i skrivfältet. Avsnitten `## Success criteria`, `## Boundaries`, `## Stop conditions` och `## Checks` blir målets kontrakt.
 
-`/goal pause`, `/goal resume` och `/goal drop` är inte slash-kommandon. Pausa, återuppta och stoppa finns på målkortet i samtalets panel **Allmänt** och på målets sida (sidopanelen → **Mål**). Att återuppta och höja budgeten hör till den som startade målet.
-
-:::note[Varför den avbryter över huvud taget]
-Ett autonomt mål är den enda platsen där en vag brief verkligen är dyr. Körningen arbetar i timmar på ett mål vars ”klart” ingen definierade och rapporterar sedan framgång på sina egna villkor. Fem frågor är billigare än en nattlig körning som blev klar när den själv kände sig klar.
-:::
+`/goal pause`, `/goal resume` och `/goal drop` är inte slash-kommandon. Pausa, återuppta och stoppa finns på målkortet i samtalets panel **Allmänt** och på målets flik.
 
 ### `/loop [every <interval>] [flags] <prompt>`
 
 **Dispatch.** Skapar ett schema som väcker agenten med prompten nu och sedan igen: med varje intervall (minst 60 sekunder), eller, utan `every`, efter en fördröjning som agenten väljer varje gång (1 till 60 minuter). `--max <N>` begränsar körningarna, `--days <N>` avslutar det (30 dagar som standard), `--budget <dollars>` begränsar dess utgifter. Se [Scheman och väckningar](/sv-SE/handbok/how-to-guider/scheman-vackningar/).
-
-`/loop` startar inte längre ett mål, och ett inledande tal är inte ett antal körningar.
 
 ### `/schedule <when> [flags] <prompt>`
 
@@ -47,15 +41,13 @@ Ett autonomt mål är den enda platsen där en vag brief verkligen är dyr. Kör
 
 ### `/refine`
 
-**Dispatch.** Begär en kort skrivskyddad granskning av konversationens arbete, som kan föreslå förbättringar av minne, policyer, agentanteckningar eller skills. Förslagen väntar på sidan **Förbättringar** tills någon godkänner dem. Högst en granskning per konversation var 20:e minut.
+**Dispatch.** Begär en kort skrivskyddad granskning av konversationens arbete, som kan föreslå förbättringar av minne, policyer, agentanteckningar eller skills. Förslagen väntar på fliken **Förbättringar** under [**Inställningar → Arbetsyta → Minne**](/sv-SE/handbok/how-to-guider/hantera-minne/#besluta-om-förbättringar) tills någon godkänner dem. Högst en granskning per konversation var 20:e minut.
 
-`/goal`, `/loop`, `/schedule` och `/refine` agerar bara i ett meddelande som du skriver själv; från en agent, en pipeline eller en väckning är samma text ett vanligt meddelande. Ett `/goal`, `/loop` eller `/schedule` som inte kan läsas behåller ditt utkast, och en rad ovanför texten i skrivfältet säger vad som är fel.
+`/goal`, `/loop`, `/schedule` och `/refine` agerar bara i ett meddelande som du skriver själv, i båda adaptrarna; från en agent, en pipeline eller en väckning är samma text ett vanligt meddelande. Ett `/goal`, `/loop` eller `/schedule` som inte kan läsas behåller ditt utkast, och en rad ovanför texten i skrivfältet säger vad som är fel.
 
 ### `/vibe [task]`
 
-**Dispatch.** Förvandlar sessionen till en **regissör**: dess egna verktyg degraderas till `read` plus fem worker-verb, och bakgrundsworkers gör redigeringarna. Se [Styr bakgrundsworkers](/sv-SE/handbok/how-to-guider/styr-bakgrundsworkers/).
-
-Ingen worker överlever läget — att lämna det stoppar varenda en av dem.
+**Dispatch. Endast inbyggt harness.** Förvandlar sessionen till en **regissör**: dess egna verktyg degraderas till `read` plus fem worker-verb, och bakgrundsworkers gör redigeringarna. Se [Styr bakgrundsworkers](/sv-SE/handbok/how-to-guider/styr-bakgrundsworkers/).
 
 ---
 
@@ -63,7 +55,7 @@ Ingen worker överlever läget — att lämna det stoppar varenda en av dem.
 
 ### `/compact`
 
-**Lokalt → server.** Viker äldre historik till en förankrad sammanfattning och fortsätter på den komprimerade kontexten. Inget argument som modellen ser: kommandot färdas aldrig som ett meddelande, och komprimeringsgenomgången tar ingen fokusantydan.
+**Lokalt → server.** Viker äldre historik till en förankrad sammanfattning och fortsätter på den komprimerade kontexten. Den tar inget argument. Medan en agent fortfarande arbetar nekas den med ”En agent arbetar fortfarande. Komprimera när turen är klar.”
 
 ### `/shake [target]`
 
@@ -75,8 +67,6 @@ Ingen worker överlever läget — att lämna det stoppar varenda en av dem.
 | `images`      | Gamla skärmbilder, texten behålls |
 | `all`         | Båda                              |
 
-Det här är nödutgången för ”min kontext är fet men jag vill inte ha någon sammanfattning”.
-
 ### `/context [agent]`
 
 **Lokalt.** Öppnar kontextutforskaren för det här samtalets agent i en egen flik:
@@ -84,24 +74,13 @@ varje segment och del av dess kontextfönster — systemprompt, skills, kontextf
 verktygsscheman, historik och bilder — med vad varje del kostar och det
 ordagranna innehållet bakom.
 
-Fliken nycklas på paret (yta, agent), så att köra kommandot två gånger fokuserar om
-en enda flik i stället för att stapla kopior av samma uppdelning.
-
-I en yta med **fler än en agent** öppnar ett bart `/context` det fönster som
-rubrikens kontextmätare läser — den agent som senast arbetade här, alltså den vars
-meddelande ligger sist i flödet — och fliken märks med `Kontext · <name>` så att det framgår vems den är. Namnge en annan för att byta: `/context qa` (`@` är valfritt). Ett angivet namn
-matchas exakt, aldrig ungefärligt: två agenter har två olika fönster, så en nära
-miss som öppnade det andra skulle vara ett trovärdigt svar på en fråga du inte ställde.
-
-Samma utforskare ligger bakom kontextmätarchippen i ytans rubrik, som följer
-samma agent — kommandot och chippen kan aldrig vara oense om vad ”kontexten”
-betyder här.
+I en yta med **fler än en agent** öppnar ett bart `/context` det fönster som rubrikens kontextmätare läser — den agent som senast arbetade här, alltså den vars meddelande ligger sist i flödet — och fliken märks `Context · <name>` så att det framgår vems den är. Namnge en annan för att byta: `/context qa` (`@` är valfritt). Ett angivet namn måste matcha exakt.
 
 ---
 
 ## Fråga om samtalet
 
-De kostar ett modellanrop och **ändrar aldrig samtalet**. Agentens nästa riktiga tur ser exakt det den ändå skulle ha sett, vilket är hela värdet med att fråga.
+Dessa använder ett modellanrop och **ändrar aldrig konversationen**.
 
 ### `/handoff [focus]`
 
@@ -110,10 +89,6 @@ De kostar ett modellanrop och **ändrar aldrig samtalet**. Agentens nästa rikti
 ### `/btw <question>`
 
 **Sidledes.** Besvarar en fråga om arbetet så här långt utan att lägga till frågan eller svaret i transkriptet.
-
-:::note[Två kommandon, en implementation]
-Båda har samma form — ta samtalet som det står, ställ en fråga om det, spara ingen av sidorna. Implementerat en gång så att de inte kan glida isär till två olika uppfattningar om ”kontexten så här långt”.
-:::
 
 ---
 
@@ -129,7 +104,7 @@ Båda har samma form — ta samtalet som det står, ställ en fråga om det, spa
 
 ### `/dump`
 
-**Lokalt.** Kopierar transkriptet till urklipp som markdown, med verktygsanrop i ihopfällbara block. Resonemanget utelämnas med avsikt: ett transkript som klistras in i en felrapport läses av en människa.
+**Lokalt.** Kopierar transkriptet till urklipp som markdown, med verktygsanrop i ihopfällbara block. Resonemanget utelämnas.
 
 ---
 
@@ -141,27 +116,30 @@ Båda har samma form — ta samtalet som det står, ställ en fråga om det, spa
 
 ### `/skill:<name> [args]`
 
-**Dispatch.** Tillämpar en installerad skill. Skills ligger under sitt eget prefix `skill:` så att de inte delar namnrymd med de inbyggda — utan det skulle en skill som heter `plan` vara permanent onåbar.
+**Dispatch. Endast inbyggt harness.** Tillämpar en installerad skill.
 
 ### `/<your-command> [args]`
 
-**Dispatch.** Vilken markdown-fil som helst i repot under `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` eller `.opencode/commands`. En nästlad `foo/bar.md` nås också som `foo:bar`.
+**Dispatch. Endast inbyggt harness.** Vilken markdown-fil som helst i repot under `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` eller `.opencode/commands`. En nästlad `foo/bar.md` nås också som `foo:bar`.
 
-Mallning: `$1`, `$@`, `$@[start:length]` och `$ARGUMENTS`. Frontmatter får sätta `description` (autokomplettering i meddelandefältet). `allowed-tools` och `model` tolkas från filen, men ett anrop av ett användarkommando ersätter för närvarande bara argument i brödtexten — de ändrar inte körningens modell eller verktygsyta.
-
-Skills nås bara som `/skill:<name>`, så ett användarskrivet kommando kolliderar aldrig med en skill.
+Mallning: `$1`, `$@`, `$@[start:length]` och `$ARGUMENTS`; utan någon platshållare läggs argumenten till i slutet av brödtexten. Kommandots brödtext ersätter ditt meddelande; frontmatter som `allowed-tools` eller `model` ändrar inte körningens modell eller verktygsyta. Repokommandon visas inte i skrivfältets autokomplettering.
 
 ---
 
 ## Magiska nyckelord
 
-Inte kommandon. Ett fristående ord i gemener var som helst i en prompt fäster en dold instruktion vid den turen.
+Inte kommandon. I det inbyggda harnessen fäster ett fristående ord med gemener var som helst i en prompt en dold instruktion för den turen.
 
 | Ord          | Effekt                                                             |
 | ------------- | ------------------------------------------------------------------ |
 | `ultrathink`  | Maximal resonemangsansträngning för turen                              |
 | `orchestrate` | Delegera oberoende arbete parallellt och verifiera varje fas        |
 
-Matcharen är avsiktligt strikt med ordgränserna. `orchestrate,` matchar; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` och `orchestrate()` gör det inte, och inhägnade kodblock, inline-avsnitt och XML-avsnitt maskeras först. Utan det skulle en inklistrad stacktrace ändra hur agenten beter sig.
+`orchestrate,` matchar; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` och `orchestrate()` gör det inte, och ord inuti inhägnade kodblock, inline-kod och XML-avsnitt ignoreras.
 
----
+## Se även
+
+- [Chatta med en agent](/sv-SE/handbok/how-to-guider/chatta-med-agent/)
+- [Använd planläge](/sv-SE/handbok/how-to-guider/planlage/)
+- [Arbeta mot ett mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/)
+- [Samtalshistorik](/sv-SE/handbok/koncept/samtalshistorik/)

@@ -2,21 +2,10 @@
 title: Déléguer du travail aux agents
 description: Confiez un ticket à un agent dans une conversation et laissez les agents déléguer des sous-tâches entre eux, sous les gardes de profondeur et de cycle.
 slug: fr-FR/manuel/guides/deleguer-tickets
-sourceHash: ad9e6a607552fea8b06f386ab610c48ac9abba6f
+sourceHash: df81a87edbd904bebb84a44bd8d2e4cf9e5ceb45
 ---
 
-Ce guide explique comment sortir du travail de votre assiette pour le confier à
-un agent, et ce qui se passe lorsque les agents se transmettent du travail entre
-eux.
-
-:::caution[Assigner un ticket à un agent ne déclenche aucun lancement]
-Il n’existe aucun répartiteur de tickets pour un agent assigné. L’assignation
-consigne une responsabilité, rien de plus : aucun espace n’est créé, aucun
-statut ne change, aucun agent ne démarre. La seule exception est un ticket
-assigné à une **équipe**, qui réveille le chef de cette équipe. Le travail d’un
-agent pour un assigné nommé vit dans les conversations : c’est donc là qu’il
-faut le lancer.
-:::
+Assigner un ticket à un agent enregistre la propriété mais ne lance rien. Le travail des agents se déroule dans les conversations : c’est donc là que vous le démarrez.
 
 ## Confier un ticket à un agent
 
@@ -32,105 +21,31 @@ faut le lancer.
 L’agent prend le travail en charge depuis la conversation. Sa progression est
 diffusée dans cet espace.
 
-## Ce que reçoit l’agent
-
-- Votre message, y compris la référence de ticket que vous avez indiquée.
-- L’espace dans lequel travailler et rendre compte.
-- Un arbre de travail isolé, issu des dépôts liés à l’espace de travail.
-- Le **mode** de l’espace, qui régit la surface d’outils de l’exécution.
-
-Le mode est une propriété de l’espace, pas du ticket — un ticket n’a pas de
-mode. Un même agent peut donc être en `chat` dans un espace et en `plan` dans un
-autre. Choisissez-le dans le menu déroulant des modes du compositeur
-(**Agent**, **Plan** ou **Orchestrate**) ; `review` est défini par les espaces
-de revue de PR et n’est pas sélectionnable.
-Voir [Modes](/fr-FR/manuel/concepts/modes/).
-
-## Exiger un résultat structuré
-
-Un contrat de sortie est déclaré sur le lancement, pas sur le ticket :
-`expected_output_schema` et `output_contract_mode` (strict par défaut). L’agent
-le respecte en appelant `submit_output`, qui valide la charge utile par rapport
-au schéma et rejette toute charge non conforme.
-
-La sortie acceptée comme les éventuels rejets sont consignés dans le **journal
-d’exécution de l’agent**. Le statut du ticket lui-même n’en est pas affecté — un
-contrat non satisfait ne fait pas échouer le ticket.
-
-## Suivre la progression
-
-- **L’espace** — l’activité des agents en direct, la vue principale.
-- **Le ticket** — son statut, tel que le définit la personne qui le fait
-  avancer.
-- **Observabilité → En direct** (`/workspaces/<workspace-id>/observability`) —
-  l’effectif des agents en direct.
-- **Observabilité → Aperçu** — le journal d’exécution, avec le coût et la durée.
-
-Il n’existe aucun écran de tableau de bord ; une URL d’espace de travail seule
-redirige vers la boîte de réception.
+Un ticket assigné à une **équipe** est différent : il réveille le chef de l’équipe, qui confie le travail à un membre. Voir [Constituer une équipe](/fr-FR/manuel/guides/constituer-equipe/).
 
 ## Laisser les agents se déléguer du travail entre eux
 
-Un agent qui bute sur un sous-problème délègue avec l’outil MCP `delegate_task`.
-Celui-ci crée un ticket enfant assigné à un autre agent et — lorsque vous passez
-`parent_ticket_id` — consigne la chaîne pour que les gardes puissent la voir.
+Un agent qui rencontre un sous-problème délègue avec l’outil `delegate_task`. Il crée un ticket enfant assigné à un autre agent, sous `parent_ticket_id` lorsque le travail appartient à un ticket existant. Lorsque le ticket enfant se termine, échoue ou est annulé, l’agent délégant est réveillé dans la conversation d’où il a délégué.
 
-Deux gardes structurels s’exécutent toujours au point de passage unique des
-tickets, jamais sur instruction de prompt :
-
-- **Plafond de profondeur** — une chaîne de plus de 3 sauts est refusée.
-- **Détection de cycle** — un saut vers un agent déjà présent dans la chaîne est
-  refusé.
-
-Lorsque vous passez `from_agent_id`, deux gardes de plus s’exécutent (la
-production fournit toujours les ports de résolution) :
-
-- **Plafond d’autonomie** — le niveau effectif du délégué dans l’espace ne doit
-  pas dépasser celui du délégant.
-- **Enveloppe budgétaire** — la délégation est facturée au budget d’arrêt strict
-  restant du délégant et ne peut pas en créer davantage. L’absence de politique,
-  ou une politique illimitée, passe.
-
-Un refus est explicite : l’outil renvoie la raison du garde mot pour mot, de
-sorte que l’agent délégant comprend exactement pourquoi. Le champ
-`delegatedByAgentId` consigne qui a délégué, formant un arbre de délégation.
-
-:::caution[`delegate_ticket` contourne tous les gardes]
-L’ancien outil `delegate_ticket` est toujours enregistré et appelle
-`createTicket` directement — aucun plafond de profondeur, aucun contrôle de
-cycle, aucun plafond d’autonomie, aucune enveloppe budgétaire. Préférez
-`delegate_task`.
-:::
-
-Ce plafond de profondeur de délégation de 3 est une limite différente du plafond
-d’imbrication des sous-agents de 2 du harnais intégré — l’un borne les tickets
-entre agents, l’autre borne les sous-agents au sein d’une même exécution.
+Le serveur refuse une délégation qui descend à plus de 3 agents, qui revient vers un agent déjà présent dans la chaîne, qui donne au délégué plus d’autonomie qu’au délégant, ou qui dépasse le budget du délégant. L’agent délégant voit la raison. Voir [Délégation encadrée](/fr-FR/manuel/concepts/tickets/#délégation-encadrée).
 
 ## Mettre plusieurs agents sur un même ticket
 
-Ajoutez-les comme **collaborateurs** sur le ticket (rôles : assigné,
-collaborateur, relecteur). Il s’agit d’un effectif — un registre des personnes
-impliquées — qui n’accorde rien en soi.
+Ajoutez-les comme **collaborateurs** sur le ticket. Il s’agit d’un effectif, c’est-à-dire une liste des personnes impliquées, qui n’accorde rien en soi.
 
 Pour placer réellement des agents dans la même conversation, ajoutez-les comme
 participants depuis l’en-tête de l’espace. Ils peuvent alors se mentionner
 mutuellement avec @. Voir [Espaces](/fr-FR/manuel/guides/espaces/).
 
-## Création automatisée de tickets
+## Découper le travail en sous-tickets automatiquement
 
-Aucun nœud de la palette de pipeline ne crée de tickets : un pipeline ne peut
-donc pas répartir du travail sous forme de tickets assignés.
-
-Le seul chemin qui existe est l’orchestration : approuver une proposition crée
-un projet et une équipe, compile le DAG des sous-tickets de la proposition en un
-**modèle de pipeline** (une étape `promptAgent` par sous-ticket, et non une
-ligne `Ticket` chacune) et démarre cette exécution.
-Voir [Lancer une orchestration](/fr-FR/manuel/guides/lancer-orchestration/).
+Approuver une proposition d’orchestration crée un projet et une équipe, et exécute les sous-tickets de la proposition comme un pipeline. Voir [Lancer une orchestration](/fr-FR/manuel/guides/lancer-orchestration/).
 
 ## Guides connexes
 
 - [Créer et gérer des tickets](/fr-FR/manuel/guides/gerer-tickets/)
 - [Discuter avec un agent](/fr-FR/manuel/guides/discuter-avec-agent/)
+- [Agents qui collaborent](/fr-FR/manuel/guides/agents-collaborent/)
 - [Lancer une orchestration](/fr-FR/manuel/guides/lancer-orchestration/)
 - [Organiser le travail avec des projets](/fr-FR/manuel/guides/projets/)
 - [Référence du cycle de vie des tickets](/fr-FR/manuel/reference/cycle-de-vie-des-tickets/)
@@ -139,4 +54,3 @@ Voir [Lancer une orchestration](/fr-FR/manuel/guides/lancer-orchestration/).
 
 - [Tickets](/fr-FR/manuel/concepts/tickets/)
 - [Cycle de vie du lancement](/fr-FR/manuel/concepts/cycle-de-vie-du-lancement/)
-- [Modes](/fr-FR/manuel/concepts/modes/)

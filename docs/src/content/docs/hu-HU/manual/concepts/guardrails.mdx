@@ -2,87 +2,62 @@
 title: Korlátok – egy szabályzat minden állapotmódosító művelethez
 description: Miért vezeti át a Control Center minden ügynökmellékhatást egyetlen engedélyezés–kérdezés–tiltás motoron, miért marad szándékosan kicsi az ActionClass-taxonómia, és mit változtat meg valójában az autonómiatárcsa.
 slug: hu-HU/kezikonyv/fogalmak/korlatok
-sourceHash: bb98b2ca26ae104ab7701d4d381cd5c41d25d32f
+sourceHash: a2ef3ba771a3ecea9a3984566e6e79e5ecae77f6
 ---
 
-A Control Center ügynökei fájlokat törölhetnek, ágakat küldhetnek fel, pull
-requesteket tehetnek közzé és külső API-kat hívhatnak. Ezek mind más-más
-_kockázatfajtát_ jelentenek, és sokáig csak az egyikükre – a shellparancsokra –
-volt szabályzat. A korlátok azért vannak, hogy minden állapotmódosító
-műveletre, amelyet egy ügynök végrehajthat, egységesen válaszoljanak egyetlen
-kérdésre, függetlenül attól, melyik futtatókörnyezet vagy eszköz javasolja:
-**engedélyezve van, jóváhagyást igényel, vagy tilos?**
+A Control Center ügynökei fájlokat törölhetnek, ágakat küldhetnek fel, pull requesteket tehetnek közzé és külső API-kat hívhatnak. A korlátok egységesen válaszolnak egyetlen kérdésre, minden állapotmódosító műveletre, amelyet egy ügynök megtehet, függetlenül attól, melyik futtatókörnyezet vagy eszköz javasolja: **engedélyezve van, jóváhagyást igényel, vagy tilos?**
 
 ## Egy motor, minden szűk keresztmetszetnél
 
-Pontosan egy szabályzatmotor van. Minden olyan ponton megkérdezik, ahol egy
-művelet elhagyhatja a rendszert: a beépített harness eszközregiszterénél, a
-szerveroldali MCP-diszpécser kapujánál és a repóműveletek módosításainál. Az
-egyszer megírt szabály így ugyanúgy érvényes a beépített futtatókörnyezetre és
-a külső ügynök-CLI-kre – nincs mögötte egy második, halkabb útvonal. Egy szabály műveletosztály helyett parancs-előtagra is illeszkedhet; a két forma ugyanabban a tárban él egymás mellett.
+Egyetlen szabályzatmotor van. Bárhol lekérdezzük, ahol egy művelet elhagyhatja a rendszert: a beépített ügynök eszközei, a Control Center által a Claude Code-nak nyújtott eszközök, a Claude Code saját shellje, fájlíró és webes eszközei (egy hookon keresztül), a push-átjáró és az alkalmazásban futtatott műveletek. Egyszer megírt szabály ezért minden adapterre érvényes, és a [kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/#jóváhagyások-és-kérdések) szkriptből érkező hívás ugyanazon a kapun megy át, mint a közvetlen hívás.
 
-A motor azonban nem helyettesíti az operációs rendszer homokozóját, és a
-homokozó sem helyettesíti a motort. Különböző kérdésekre válaszolnak: a
-korlátok döntik el, hogy egy, a Control Center által látható hívás egyáltalán
-megtörténhet-e, a homokozó pedig azt szabja meg, hová érhet el a létrejövő
-folyamat. A `cc_server` ott alkalmazza a homokozót, ahol a gazdagép kínál
-háttérrendszert – de [a Windows nem kínál ilyet, a Linuxon pedig `bwrap` és
-`socat` kell hozzá](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/). Az ilyen
-gazdagépeken csak a szerver tulajdonosának futtatásai indulnak el, hacsak a tulajdonos a `--sandbox off` kapcsolóval mindenki számára ki nem kapcsolta a homokozót. Minden homokozó nélkül induló futtatásnál a korlátok a legkülső érvényesítési réteg, nem pedig egy padló tetején ülő szabályzat, amit érdemes tudni, amikor eldönti, mennyire legyen megengedő.
-
-### A szkript által indított hívások
-
-A [kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/) szkriptje kódban hív eszközöket, egyszerre sokat, de a hívásai mindegyike külön eszközhívás a motornak. Ugyanazon a harness-kapun vagy MCP-diszpécser-kapun megy át, mint a közvetlen hívás, ugyanazokkal a szabályokkal, ugyanazzal a jóváhagyási kérdéssel és ugyanazzal a naplóbejegyzéssel, és amit csinál, nem azért van jóváhagyva, mert az azt elindító `repl`-hívás jóvá lett hagyva.
-
-Két további szabály vonatkozik a szkriptből érkező hívásokra, mert egyetlen szkript akár száz hívást is indíthat, és minden elutasítást elkaphat:
-
-- legfeljebb 10 hívása juthat el egy személyhez jóváhagyásra; a későbbi, személyt igénylő hívásokat kártya nélkül utasítják el;
-- ha egy személy elutasít az egyik hívását, a jóváhagyást igénylő többi hívását kérdezés nélkül elutasítják.
-
-A szkript által felvetett kártya ezt jelzi, és megnyitható belőle a szkript. Ha a szkript a kártya nyitva állása alatt fejeződik be, a kártya visszavonásra kerül, és az ezután érkező válasz elutasításként kerül rögzítésre, és semmit sem hagy jóvá.
+A motor nem helyettesíti az operációs rendszer homokozóját, és a homokozó sem helyettesíti a motort. A korlátok döntik el, hogy egy, a Control Center által látható hívás egyáltalán megtörténhet-e, a homokozó pedig azt szabja meg, hová érhet el a létrejövő folyamat. Minden olyan futtatásnál, amely [homokozó nélkül indul](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/#ügynökök-homokozó-nélküli-hoszton), a korlátok a legkülső érvényesítési réteget jelentik, ami érdemes tudni, amikor eldönti, mennyire legyen megengedő.
 
 ## ActionClass: szándékosan zárt taxonómia
 
-Minden állapotmódosító eszköz megadja, hogy mely **ActionClass**-okba tartozik,
-egy tizennégy hatásosztályból álló zárt halmazból. Hat közülük alapértelmezés
-szerint kérdez; a többi engedélyez, és ezen csak egy szabály változtat.
+Minden állapotmódosító eszköz megadja, hogy a **műveletosztályok** közül melyikbe tartozik, egy tizennyolc osztályból álló zárt halmazból. Tíz közülük alapértelmezés szerint kérdez; a többi engedélyez, és ezen csak egy szabály változtat.
 
-| Osztály                    | Beépített alapértelmezett | Mit fed le                                                       |
-| -------------------------- | ---------------- | ---------------------------------------------------------------- |
-| `fileDelete`               | **Előbb kérdezzen** | Fájl törlése (törlés jellegű írás, `rm`)                      |
-| `gitPush`                  | **Előbb kérdezzen** | Küldés távoli git-tárolóra                                    |
-| `prCreate`                 | **Előbb kérdezzen** | Pull request megnyitása                                       |
-| `prPublish`                | **Előbb kérdezzen** | Átnézés közzététele, PR összefésülése                         |
-| `vendorSyncWrite`          | **Előbb kérdezzen** | Írás külső jegyrendszerbe (Linear, Jira, GitHub-szinkron)     |
-| `fileWriteOutsideWorktree` | Engedélyezés     | Fájl írása az elszigetelt worktree-n kívülre                     |
-| `gitCommit`                | Engedélyezés     | Git-commit létrehozása                                           |
-| `networkEgress`            | Engedélyezés     | Hálózati kimenő forgalom (weblekérés, tetszőleges HTTP)          |
-| `secretAccess`             | Engedélyezés     | Titok vagy hitelesítő adat olvasása                              |
-| `packageInstall`           | Engedélyezés     | Csomag telepítése (npm, pip, pub, brew)                          |
-| `processSpawn`             | Engedélyezés     | Folyamat indítása (shell, és minden, ami shellt hív)             |
-| `workspaceMutation`        | Engedélyezés     | A munkaterület szerkezetének módosítása (repók, terek, ügynökök) |
-| `enclosureControl`         | Engedélyezés     | Elszigetelt környezet (állomás) irányítása: VM indítása, bemenet küldése neki |
-| `hostExecution`            | **Előbb kérdezzen** | Parancs futtatása a szerver gazdagépén, bármilyen homokozón kívül, ügynök kérésére: környezeti feladatok, folyamatok, compose-veremek, valamint az `eval`, ha a kernelje homokozón kívül fut |
+| Művelet | Osztály | Beépített alapértelmezett | Mit fed le |
+| --- | --- | --- | --- |
+| **Fájl törlése** | `fileDelete` | Előbb kérdezzen | Fájl törlése (törlés jellegű írás, `rm`) |
+| **Írás a worktree-n kívül** | `fileWriteOutsideWorktree` | Engedélyezés | Fájl írása az elszigetelt worktree-n kívülre |
+| **Commit létrehozása** | `gitCommit` | Engedélyezés | Git-commit létrehozása |
+| **Küldés távoli tárolóra** | `gitPush` | Előbb kérdezzen | Küldés távoli git-tárolóra |
+| **Pull request megnyitása** | `prCreate` | Előbb kérdezzen | Pull request létrehozása |
+| **Pull request frissítése vagy egyesítése** | `prPublish` | Előbb kérdezzen | Hozzászólás, szerkesztés, átnézés vagy egyesítés egy pull requesten |
+| **Írás külső követőbe** | `vendorSyncWrite` | Előbb kérdezzen | Jegyek írása Linear, Jira vagy GitHub rendszerbe |
+| **Hálózati hozzáférés** | `networkEgress` | Engedélyezés | Hogy a homokozónak van-e hálózata, valamint a webes lekérések |
+| **Titok olvasása** | `secretAccess` | Engedélyezés | Titok vagy hitelesítő adat olvasása |
+| **Csomag telepítése** | `packageInstall` | Engedélyezés | Csomag telepítése (npm, pip, pub, brew) |
+| **Folyamat futtatása** | `processSpawn` | Engedélyezés | Folyamat indítása (shell, és minden, ami shellt hív) |
+| **Munkaterület szerkezetének módosítása** | `workspaceMutation` | Engedélyezés | Tárolók és ügynökök módosítása |
+| **Elszigetelt környezet (állomás) irányítása** | `enclosureControl` | Engedélyezés | VM indítása, bemenet küldése neki |
+| **Parancsok futtatása a gazdagépen** | `hostExecution` | Előbb kérdezzen | Parancs futtatása a szerver gazdagépén, bármilyen homokozón kívül, ügynök kérésére: környezeti feladatok, folyamatok, compose-veremek, valamint az `eval`, ha a kernelje homokozón kívül fut |
+| **Terek, beszélgetések és futtatások módosítása** | `controlPlaneWrite` | Előbb kérdezzen | Tér vagy beszélgetés létrehozása vagy módosítása, tér megosztása, más futtatás szüneteltetése vagy leállítása, pipeline letiltása |
+| **Futtatások indítása más tereken és pipeline-okban** | `runStart` | Előbb kérdezzen | Ügynök felébresztése másik térben, pipeline indítása vagy újrapróbálása, futtatás folytatása |
+| **Terek, pipeline-ok és futtatások törlése** | `controlPlaneDelete` | Mindig kérdez | Tér, pipeline, eseményindító, ütemezés vagy pipeline-futtatás törlése |
+| **Pipeline-ok, triggerek és ütemezések módosítása** | `automationChange` | Mindig kérdez | Pipeline mentése vagy engedélyezése, trigger mentése vagy élesítése, ütemezés mentése |
 
-A nyolc alapból engedélyező osztályt abból a feltevésből választották, hogy
-alattuk érvényesül a homokozó padlója. Ez ott igaz, ahol a gazdagép kínál
-háttérrendszert, viszont nem a `--sandbox off` mellett, és nem a tulajdonos saját futtatásaira Windows alatt, sem olyan Linux-gépen, amelyről
-hiányzik a `bwrap` és a `socat`. Ha ott a `fileWriteOutsideWorktree` vagy
-a `packageInstall` kapuzását szeretné, azt Önnek kell szabályként megírnia.
+Az alapértelmezetten engedélyezett osztályok az alatta lévő homokozót feltételezik. Ahol egy futtatásnak nincs homokozója, az **Írás a worktree-n kívül** és a **Csomag telepítése** kapuzásához Önnek kell szabályt írnia.
 
-A halmaz szándékosan zárt. Egy új, osztályt nem megadó állapotmódosító eszköz
-megbukik a ratchet-teszten, így a taxonómia csak kifejezett, megindokolt
-döntéssel bővülhet – „a taxonómiák burjánzása megöli ezt a funkciót”.
-Tizennégy osztály elég ahhoz, hogy kifejezze azokat a szabályzatokat,
-amelyeket az emberek ténylegesen megírnak (soha ne küldj fel kérdezés nélkül,
-soha ne törölj a worktree-n kívül, mindig engedélyezd az olvasást), és elég
-kevés ahhoz, hogy a beállítások felülete érthető maradjon.
+A készlet szándékosan zárt: az az új eszköz, amely nem deklarál osztályt, tesztet bukik, így a lista csak tudatos döntéssel bővül, és elég rövid marad ahhoz, hogy egy képernyőn el lehessen olvasni.
+
+### A Control Center magát érintő osztályok
+
+Az utolsó négy osztály arra vonatkozik, amikor egy ügynök a Control Centert működteti, nem az Ön kódját (lásd [Control Center-eszközök](/hu-HU/kezikonyv/referencia/mcp-eszkozok/#control-center-eszközök)). Egy ilyen eszköz úgy jár el, mint az a tag, akinek nevében a futtatás dolgozik, a jogait a hívás pillanatában olvassa ki, és azt teszi, amit az adott tag saját kattintása tenne. Az osztályok három módon térnek el a többitől:
+
+- **Személynek kell állnia a futtatás mögött.** Az egyiket deklaráló hívást bármilyen kártya előtt elutasítja, ha a futtatás senkinek
+  nevében jár el: olyan pipeline-lépés, amelyet senki nem indított kézzel, vagy olyan futtatás, amelyet egy másik ügynök ébresztett fel.
+  Az Ön saját ütemezése által indított futtatás Ön nevében jár el: Öntől kérdez, a kártyát pedig, amelyre senki nem válaszol,
+  [elutasítottként jár le](/hu-HU/kezikonyv/gyakorlati-utmutatok/utemezesek-ebresztok/).
+- **Csak az a személy vagy egy munkaterület-adminisztrátor válaszolhat a kártyára.** Ha egy másik tag hagyná jóvá, olyan jogokat kölcsönözne, amelyek nem az övéi. A kártya szövegét a szerver írja abból, amit kikeresett (a tér neve, hogy a törlés hány beszélgetést távolít el), soha nem az ügynök.
+- **Kettő közülük nem engedélyezhető.** A `controlPlaneDelete` és az `automationChange` csak az **Előbb kérdezzen** vagy a **Tiltás** értéket fogadja el, az **Engedélyezés** értéket soha: nincs olyan szabály bármely hatókörben, beállítássablon, időkorlátos jóváhagyás vagy autonómiaszint, amely átugorja a kártyát, és a kártya sem kínál „emlékezzen rá” lehetőséget.
+
+A `controlPlaneWrite` és a `runStart` alapértelmezés szerint kérdez, és elfogad egy **Engedélyezés** szabályt ugyanúgy, mint bármely más osztály.
 
 ## Szabályok és a hatókör feloldása
 
-Egy szabály hozzárendelést ír le:
-`(scope, ActionClass | command prefix) → allow | prompt | deny`. A hatókörök a
-legspecifikusabbtól a legkevésbé specifikusig egymásba ágyazódnak:
+Egy szabály a következőt rendeli hozzá: `(scope, ActionClass | command prefix) → allow | prompt | deny`. A szabályokat a **Beállítások → Munkaterület → Ügynökjogosultságok** menüpontban állítja be, ahol egy „mi lenne, ha” próba mutatja meg, melyik szabály dönt egy műveletről (lásd [Korlátok beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/)). A hatókörök a legspecifikusabbtól a legkevésbé specifikusig egymásba ágyazódnak:
 
 **tér > ügynök > munkaterület > módkészlet > beépített alapértelmezett**
 
@@ -102,180 +77,55 @@ Két döntés kemény garanciát hordoz:
   legszigorúbb módon vonja össze; ha több osztály kérdez, egyetlen megerősítés
   sorolja fel mindet.
 
-Szándékosan nincs körönkénti rögzítés. Minden eszközhívás elölről oldja fel a
-szabályzatot, így ugyanannak a műveletnek az ismételt megkérdezése nem
-körhöz kötött, hanem az üzemeltető saját időkorlátos jóváhagyása korlátozza.
+Egy csak olvasható mód előbeállítása minden osztályt megtilt, kivéve a **Hálózati hozzáférés** és a **Titok olvasása** osztályt: egy ilyen módnak éppen a kutatás a célja.
 
 ## Argumentumszintű szabályok
 
-Egy szabály nem csak a művelet igéjét, hanem az ARGUMENTUMAIT is
-korlátozhatja. „Küldhet” és „küldhet a `feature/*` ágra” két különböző állítás,
-és csak a második jelent valódi szabályozást – a legtöbb nyilvánosságra került
-ügynökincidens mintázata mögött egy olyan képességkapu áll, amely egyedül az
-igét engedélyezi.
-
-Egy megkötés a következőket nevezheti meg:
-
-- **útvonalak** — glob minták (`repos/**`, `!**/.env`)
-- **refek** — git-refek, `!` tagadással (`['**', '!main']` jelentése: „minden
-  ág a main kivételével”)
-- **gazdagépek** — hálózati célpontok, aldomen-helyettesítő karakterekkel (`*.internal`)
-- **parancsok** — parancs-előtagok, szóhatáron illesztve
-- **eszközök** — az a pontos eszköz, amelyet a hívás megnevez, így egy jóváhagyás egyetlen eszközre vonatkozhat, nem az ugyanolyan hatású összes eszközre
-- **plafonok** — `maxCount` / `maxMicros`, így a „legfeljebb 50 fájl törlése” is
-  kifejezhető
-
-A nyelvtan zártságából és hurokmentességéből három tulajdonság következik, és
-mindhárom lényeg: minden szabály visszaolvasható mondatként jelenik meg, minden
-elutasítás meg tudja nevezni az illeszkedő megkötést, és a teljes szabályzat
-felsorolható – már futtatás *előtt* láthatja, mit tehet egy ügynök.
-
-Három szabály, amely számít:
+Egy szabály egy művelet argumentumait is korlátozhatja, nem csak az igéjét. A „feltölthet” és a „feltölthet a `feature/*` ágra” különböző állítások, és csak a második szabályozás. Egy korlátozás megnevezhet útvonalakat (`repos/**`, `!**/.env`), git-hivatkozásokat (`['**', '!main']` jelentése: „bármely ág, kivéve a main”), gazdagépeket (`*.internal`), parancs-előtagokat, a pontos eszközt vagy egy felső határt („legfeljebb 50 fájl törlése”).
 
 - Egy **megkötött szabály specifikusabb**, mint egy megkötetlen ugyanabban a
   hatókörben, így „a `main` ágra való küldés tiltása” legyőzi „a küldés
   engedélyezése” szabályt anélkül, hogy bárkinek a sorrenden kellene
   gondolkodnia.
-- Egy **korlátozó** szabály (tiltás / kérdezés) akkor érvényesül, ha a kérés az
-  általa megnevezett értékek *bármelyikét* érinti; egy **megengedő** szabály
-  (engedélyezés) csak akkor, ha a kérés *teljes egészében* beleillik. Ha
-  mindkettőt ugyanúgy olvasnánk, az ügynök úgy moshatna tisztára egy tiltott
-  útvonalat, hogy mellé tesz egy ártalmatlant is.
-- Egy szabály, amely olyan szempontot nevez meg, amelyről a kérés nem mond
-  semmit, nem alkalmazódik és nem is marad ki: **jóváhagyásra eszkalálódik**.
-  A csendes kihagyás minden védett ágra vonatkozó szabályt hatástalanná tenne
-  olyan eszközökkel szemben, amely nem jelenti be a refjét; a csendes
-  elutasítás pedig minden olyan küldést visszautasítana, amelyet a kinyerő nem
-  tud leírni. Ha nincs csatlakoztatott jóváhagyó, a meglévő zárt hibamódú
-  szabály ezt az eszkalációt elutasítássá alakítja.
+- Egy **korlátozó** szabály (tiltás / kérdés) akkor érvényesül, ha a kérés az általa megnevezett értékek *bármelyikét* érinti; egy **megengedő** szabály (engedélyezés) csak akkor, ha a kérés *teljes egészében* beleillik, így egy tiltott útvonal nem csúszhat be egy ártalmatlan mellé.
+- Az a szabály, amely olyasmit nevez meg, amiről a kérés nem mond semmit (ágszabály olyan eszköz ellen, amely nem jelenti az ágát), a találgatás helyett személyt kérdez. Ha nincs csatlakoztatott jóváhagyó, ez elutasítás.
 
-## Mit tud és mit nem tud elkapni egy parancsszabály
-
-A `commandPrefix` szabály szóhatáron illeszkedik: a `git push` lefedi a
-`git push origin main` parancsot, de a `git pushx`-et nem. A shellt **nem**
-normalizálja. A `git  push` (két szóköz), a `cd sub && git push` és a
-`GIT_DIR=… git push` mind különböző karaktersorozatok, és egyik sem illeszkedik
-a `git push`-ra vonatkozó szabályra.
-
-Ez valódi korlát, és kimondjuk ahelyett, hogy elkendőznénk: a parancsszabályok
-az üzemeltető kényelmi eszközei a szokásos ügynökviselkedés formálására,
-**nem** jelentenek határt egy támadó szándékú ügynökkel szemben. A határok a
-hatásosztályok (amelyeket egy eszköz deklarál, és nem tud átfogalmazni), a
-szabályzattár alatti módparancsháló, és mindkettő alatt az operációs rendszer
-homokozója. Egy `allow`-ra feloldódó parancsszabály soha nem lazítja meg
-egyiket sem – a módháló utána fut, és a `deny`-ja végleges.
+A parancsszabály szóhatáron illeszkedik (a `git push` lefedi a `git push origin main` parancsot, de nem a `git pushx`-et), és nem normalizálja a shellt: a `cd sub && git push` másik karakterlánc. A parancsszabályok a szokásos ügynökviselkedést formálják; **nem** határt jelentenek egy olyan ügynökkel szemben, amely elrejti, mit futtat. Ezt a hatásosztályok, a mód parancsszabályzata és az operációs rendszer homokozója jelentik.
 
 ## Időkorlátos jóváhagyások
 
-Minden jóváhagyási kártya, amelyet egy ügynök művelete kivált, felajánlja a **Jóváhagyás 8 órára** gombot, ha a műveletnek van az osztályánál szűkebb, megnevezhető része. Ennek választása valódi szabályzati szabályt ír, egy időkorlátos jóváhagyást, ugyanabba a tárba, ahová az Ön beállított szabályai kerülnek, `remembered` eredetmegjelöléssel és lejárati idővel:
+Minden jóváhagyási kártya, amelyet egy ügynök művelete kivált, felajánlja a **Jóváhagyás 8 órára** gombot, ha a műveletnek van az osztályánál szűkebb, megnevezhető része. Ennek választása valódi szabályzati szabályt ír, időkorlátos jóváhagyást, abba a tárba, ahová az Ön beállított szabályai kerülnek:
 
 - **Hatókörhöz kötött.** A kérdés forrásául szolgáló térre íródik. Az egész munkaterületre csak adminisztrátori válasz írható.
 - **Szűk.** Ágcsaládot nevez meg (a `feature/login` ágra irányuló push jóváhagyása a `feature/**`-ot fedi le, a `main`-t nem), egy mappát, egy gazdagépet, a pontos parancsot vagy az eszközt. A commit az egyetlen művelet, amelyet osztályként, az adott térre hagynak jóvá: nincs nála szűkebb, megnevezhető dolog.
 - **Magától visszavonódó.** Nyolc óra után lejár, és az ügynökjogosultságok oldalon hamarabb is visszavonható.
 
-Egy időkorlátos jóváhagyás csak a kérdést spórolja meg. Az „előbb kérdezzen” döntésre válaszol, amely a saját hatókörében vagy egy szélesebben áll, és sosem írja felül a Tiltást, bármelyik hatókörből származik is az. A műveletre beállított szabály mellett tárolódik, így a szabály módosítása a jóváhagyást érintetlenül hagyja, a jóváhagyás visszavonása pedig a szabályt.
+Egy időkorlátos jóváhagyás csak a kérdést spórolja meg. Az „Előbb kérdezzen” döntésre válaszol, amely a saját hatókörében vagy egy szélesebben áll, és sosem írja felül a Tiltást, bármelyik hatókörből származik is az. A műveletre vonatkozó szabály módosítása érintetlenül hagyja a jóváhagyást, a jóváhagyás visszavonása pedig a szabályt.
 
 Néhány kapu a szabályzat után is kérdez magától, miután a szabály már engedélyezte a hívást: egy eszköz saját deklarált jóváhagyása vagy egy módparancsháló. Ezt a kérdést csak az az időkorlátos jóváhagyás hagyja el, amely pontosan azt az eszközt vagy parancsot nevezi meg. Az, hogy a műveletet Engedélyezésre állítja, nem némítja el őket.
 
-Három kártya két gombot tart meg, mert nincs mit továbbvinni: a homokozó programfuttatása egy mappából (ennek jóváhagyása már tárolt jog, amelyet visszavonhat), egy egyszer megerősített romboló művelet, és egy készségtelepítés (a megváltozott készségnek újra kérdeznie kell).
-
-## Érvényesítési szintek
-
-Minden szabály egyet hordoz:
-
-- **tanácsadó** – engedélyez, de rögzíti, hogy a szabály illeszkedett. Ez a
-  bevezetési útvonal: tegyen ki egy szigorú szabályt tanácsadó módban, olvassa
-  egy hétig a jogosultsági naplót, hogy pontosan lássa, mit *blokkolt volna*,
-  majd léptesse elő. E szint nélkül a szigorú szabályzatok soha nem
-  kapcsolódnak be.
-- **puha** – tilt, de felülírható annak, aki rendelkezik a felülírási
-  jogosultsággal, rögzített indoklással. Maga a felülírás is auditált esemény.
-- **kemény** (az alapértelmezett) – tilt. Semmi nem írja felül.
-
 ## A felügyelt szint
 
-A telepítés üzemeltetője rögzíthet olyan szabályzatot, amelyet egyetlen
-munkaterület-adminisztrátor sem lazíthat meg. A felügyelt szabályok
-szerveroldalon élnek, és a **legszigorúbb** módon olvadnak össze az egyes
-munkaterületek saját láncával – nem annak élén álló hatókörként, mert egy lánc
-elején álló felügyelt `allow` lehetővé tenné, hogy a telepítés felülírja egy
-munkaterület tiltását, ami épp az ellenkezője annak, amire egy szorító
-szolgál. Egy felügyelt szabály ezért csak szigoríthat.
-
-A `CC_SERVER_MANAGED_POLICY` beállítása egy JSON-fájlra teljesen felülírja a
-tárolt szabályokat, és ez teszi lehetővé, hogy az üzemeltető olyan tartást
-rögzítsen, amelyet egyetlen adminfelület sem billenthet át – ez a válasz arra a
-kérdésre, hogy „meg tudom-e akadályozni, hogy a fejlesztőim kikapcsolják a
-biztonsági vezérlőket?”.
+A szerver tulajdonosa olyan szabályokat rögzíthet, amelyeket egyetlen munkaterület-adminisztrátor sem lazíthat, egy JSON-fájlban, amelyet a `CC_SERVER_MANAGED_POLICY` környezeti változó nevez meg. A felügyelt szabályokat minden munkaterület saját szabályaival **legszigorúbb** módon egyesítjük, így csak szigorítani tudnak.
 
 ## Az autonómiatárcsa profil, nem párhuzamos rendszer
 
-A térenkénti autonómiatárcsa egy elnevezett profil ugyanezen szabályzattár
-fölött, nem külön mechanizmus. Három beállítását `proposeOnly`,
-`actWithApproval` és `actFreely` néven tárolja és küldi (a kötőjelezett formák
-csak a felület szövegében élnek, és az `autonomy.setForSpace` minden mást
-elutasít). Beállítatlanul úgy viselkedik, mint az `actWithApproval`.
+A térenkénti, ügynökönkénti autonómiatárcsa a szabályok feloldása után érvényesül velük együtt. Nem alakíthatja a szabály **Előbb kérdezzen** vagy **Tiltás** értékét csendes igenné.
 
-Mit tesznek a feloldott döntéssel:
+- **Csak javaslat** minden kapuzott műveletet egyenesen megtilt, minden adapteren. Az ügynök továbbra is gondolkodhat és válaszolhat; egyszerűen nem cselekedhet, és az üzenete megmondja, miért.
+- A **Cselekvés jóváhagyással** (és a beállítatlan állapot) a fent leírt zárt hibamódú jóváhagyási kapu.
+- A **Szabad cselekvés** átugorja azokat a kérdéseket, amelyeket egy szabály nem kért: az eszköz saját jóváhagyását, például egy külső MCP-szerver eszközének hívását a beépített ügynök futtatásában. Egy szabályból származó **Előbb kérdezzen** továbbra is kérdez, a **Tiltás** pedig továbbra is blokkol.
 
-- A **`proposeOnly`** minden kapuzott eszközt egyenesen megtilt. Az ügynök
-  továbbra is gondolkodhat és válaszolhat; egyszerűen nem cselekedhet, és az
-  üzenete megmondja, miért.
-- Az **`actWithApproval`** (és a beállítatlan állapot) a fent leírt zárt
-  hibamódú jóváhagyási kapu.
-- Az **`actFreely`** előre jóváhagy mindent, ami nem kemény `deny`-ra oldódott
-  fel.
+Az ügynökök közötti delegálást ugyanígy őrzik: egy 3-as mélységkorlát, ciklusfelismerés, egy **autonómiaplafon** (a delegált soha nem cselekszik nagyobb autonómiával, mint a delegálója) és egy **költségvetési keret** (a delegálás a delegáló maradék keretét terheli, és nem bocsáthat ki többet).
 
-Az utóbbit érdemes kerek-perec kimondani, nem tompítani: `actFreely` alatt a
-`prompt` döntés **nem** eszkalálódik jóváhagyóhoz – engedélyezve lesz, és
-senkit nem kérdeznek meg. A tárcsát csak egy kifejezett `deny` szabály éli túl.
-Az `actFreely` tehát szándékos autonómiaengedmény, nem kényelmi beállítás, és a
-zárt hibamódú szabály pontosan ott véd, ahol számít (`actWithApproval`, az
-alapértelmezés).
+## Hol nem érvényesülnek a korlátok
 
-Az ügynökök közötti delegálást a `delegate_task` szűk keresztmetszeténél mind a
-négy őr védi: egy mélységkorlát (alapértelmezés: 3), a ciklusfelismerés, egy
-**autonómiaplafon** (a delegált soha nem cselekedhet nagyobb autonómiával, mint
-a delegálója – a kiváltság nem mosható tisztára azzal, hogy a munkát egy
-szabadabb ügynökre bízzák) és egy **költségvetési keret** (a delegálás a
-delegáló maradék keretét terheli, és nem bocsáthat ki többet). Mindegyiket
-hangosan utasítja el, az őr indokát szó szerint visszaadva az ügynöknek.
-
-## Az adapterek őszinteségi mátrixa
-
-Nem minden futtatókörnyezet engedi, hogy a Control Center elfogjon minden
-műveletet. A külső ügynök-CLI-k egyes eszközöket natívan, a folyamatukon belül
-futtatnak, ahová nem ülhet kapu. Ahelyett, hogy az ellenkezőjét színlelné,
-minden adapter egy **őszinteségi mátrixot** hordoz: adapterenként azt, hogy a
-Control Center szűri-e az eszközfelszínt, elfogja-e az eszközhívásokat,
-figyeli-e a befejezési szerződést, látja-e a futtató natív eszközeit, és hogy a
-folyamaton belüli eszközöket lefedi-e egy homokozóprofil.
-
-Két bejegyzést érdemes elolvasni, mielőtt megbízik egy konfigurációban. A
-beépített harness azt jelenti be, hogy a folyamatán belüli fájleszközei
-**nincsenek** homokozóban – az eszközfelszín és ez a szabályzatmotor az
-egyetlen fájlrendszer-határ, amellyel rendelkezik. A Claude Code azt jelenti
-be, hogy a saját eszközhívásai **nem** foghatók el, mert
-`--dangerously-skip-permissions` kapcsolóval indul; a Control Center az `mcp__*` hívásait és – egy hookon keresztül – a `Bash` parancssorait látja, a saját olvasó, író és szerkesztő eszközei pedig láthatatlanul futnak.
-
-A beállítások képernyője megmutatja ezt a mátrixot, mert egy korlátrendszer
-egyetlen megbocsáthatatlan hibája, ha nem létező lefedettséget állít.
-
-## A szabályzat kipróbálása, mielőtt az fájna
-
-A korlátok a **Beállítások → Munkaterület → Ügynökjogosultságok** helyen élnek
-(`/workspaces/<id>/settings/workspace/permissions`). A képernyőn megtalálható a
-szabályzatmátrix, ahol a szabályok íródnak, a szabályzatsablonok, a „mi lenne,
-ha?” próba, a jogosultsági napló és az adapterek őszinteségi mátrixa.
-
-A próba egy műveletosztályt (vagy parancsot) és egy hatókört vesz, és
-megmutatja, melyik szabály döntött és miért. Mivel a feloldás tiszta és
-determinisztikus – ugyanaz a művelet, ugyanaz a hatókör, ugyanaz a döntés –, a
-próba válasza az a válasz, amelyet az ügynök kapni fog.
+Nem minden futtatókörnyezet teszi lehetővé, hogy a Control Center minden műveletet lásson. A Claude Code a saját olvasóeszközeit a saját folyamatában futtatja, ahol nem ülhet kapu: a Control Center egy hookon keresztül látja a `Bash`, fájlírási és webes hívásait, valamint az általa kiszolgált eszközöket, de az olvasásait soha. A beépített ügynök fájleszközei nincsenek homokozóba zárva, ezért az eszközfelület és ez a motor a fájlrendszer egyetlen határa. Ha egy adapter magától nem tudja kényszeríteni a csak olvasható módot, a térben a módválasztó mellett lévő jelvény ezt jelzi.
 
 ## Kapcsolódó fogalmak
 
 - [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/): mi korlátozza valójában az ügynökfuttatást, és meddig ér el az e motor alatti operációsrendszer-padló
+- [Jogosultságkezelés](/hu-HU/kezikonyv/fogalmak/jogosultsag/): ki mit tehet, és az ellenőrzési napló, amelybe minden döntés bekerül
 - [Kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/): olyan szkriptek, amelyek minden eszközhívása átmegy ezen a motoron
 - [Többszereplős mód és jelenlét](/hu-HU/kezikonyv/fogalmak/tobbszereplos-mod/): terek, szereplők és hogy hol él az autonómiatárcsa
 - [Korlátok konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/): szabályok írása és tesztelése a gyakorlatban

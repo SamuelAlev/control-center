@@ -2,23 +2,21 @@
 title: Hartă de rute
 description: Fiecare rută pe care o înregistrează Control Center, cu ecranul și parametrii ei de interogare.
 slug: ro-RO/manual/referinta/harta-de-rute
-sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
+sourceHash: 9cffb1bb71f35701d8737c6235ffb84792afc7b6
 ---
 
 ## Shell-ul aplicației
 
-Shell-ul aplicației (`ControlCenterLayout`) învelește fiecare rută din interiorul unui spațiu de lucru printr-un `ShellRoute`. **Fiecare destinație din shell are prefixul spațiului de lucru — `/workspaces/:workspaceId/…` — iar id-ul spațiului de lucru din URL este singura sursă de adevăr pentru spațiul de lucru activ.** Doar suprafețele dinainte de context nu au prefix: `/splash`, `/onboarding` și selectorul simplu `/workspaces`, toate pe tot ecranul și în afara shell-ului.
+Fiecare ecran din aplicație se află sub `/workspaces/:workspaceId/…`, iar id-ul spațiului de lucru din URL este spațiul de lucru activ. Doar `/splash`, `/onboarding` și selectorul simplu `/workspaces` nu au prefix; sunt pe tot ecranul, în afara shell-ului.
 
-Poarta este completă atunci când cel puțin un forge este conectat **pentru utilizatorul autentificat** și există cel puțin un spațiu de lucru.
-
-O acreditare lipsă și o configurare lipsă sunt tratate diferit, iar discriminatorul este `users.onboarding_finished_at`, citit din `identity.me` al apelantului — niciodată „există spații de lucru”, ceea ce este greșit din momentul în care cineva este invitat într-un spațiu de lucru pe care nu l-a creat. Fără niciun forge conectat, un cont care a trecut prin onboarding rămâne în aplicație: shell-ul spațiului de lucru afișează un avertisment cu un link către **Setări → Tu → Profil**, unde se află autentificarea. Unul care nu a trecut prin onboarding merge la `/onboarding`. Cât timp indicatorul este încă necunoscut, garda ține splash-ul în loc să ghicească, pentru că nu redirecționează niciodată înapoi din onboarding.
+Până când termini o dată configurarea inițială, fiecare rută te trimite la `/onboarding`. După aceea, o autentificare expirată la forge afișează în spațiul de lucru un avertisment.
 
 ## Rute fără prefix
 
-| Cale                       | Ecran                                            |
+| Cale                           | Ecran                                                                                 |
 | -------------------------- | ------------------------------------------------ |
 | `/splash`                  | Splash-ul de pornire care rezolvă poarta de onboarding |
-| `/onboarding`              | Conectează un forge, creează sau alătură-te unui spațiu de lucru, sandbox, adaptor implicit, apoi voce. Pasul de spațiu de lucru este omis atunci când contul aparține deja unuia |
+| `/onboarding`              | Configurarea inițială: **Tu**, **Autentificare** (doar proprietarul serverului), **Conectează**, **Spațiu de lucru**, **Sandbox**, **Adaptor**, **Voce**. Apar doar pașii care îți mai trebuie |
 | `/workspaces`              | Lista și selectorul de spații de lucru           |
 | `/workspaces/:workspaceId` | Redirecționează către `/workspaces/:workspaceId/inbox` |
 
@@ -31,37 +29,38 @@ Căile de mai jos omit prefixul `/workspaces/:workspaceId`.
 | `/inbox`                                | —                                         | Inbox unificat: PR-uri clasificate după ciclul de viață al revizuirii, plus munca non-PR care îl blochează pe operator. Ruta pe care se aterizează după gardă; un `/workspaces/:workspaceId` simplu redirecționează aici |
 | `/spaces`                               | —                                         | Suprafața spațiilor, fără niciun spațiu selectat                                                                                                                         |
 | `/spaces/:spaceId`                      | `?m=<messageId>`, `?tab=<key>`            | Un singur spațiu; `m` face un link direct către un mesaj și este consumat o singură dată la deschidere                                                                    |
+| `/documents` | — | Hub-ul documentelor, **Recente** |
+| `/documents/mine` | — | **Documentele mele** |
+| `/documents/shared` | — | **Partajate cu mine** |
+| `/documents/trash` | — | **Șterse recent** |
+| `/documents/:documentId` | — | Un document sau o pânză |
 | `/tickets`                              | —                                         | Panoul de tichete                                                                                                                                                        |
 | `/tickets/:ticketId`                    | —                                         | Tichet în vizualizare listă-detaliu                                                                                                                                      |
 | `/projects/:projectId`                  | —                                         | Prezentare generală a proiectului                                                                                                                                        |
 | `/pull-requests`                        | `?repo=<owner/name>`                      | Lista de PR-uri; `repo` selectează acel repo în bara laterală din stânga                                                                                                 |
 | `/pull-requests/compose`                | `?space=<spaceId>`                        | Compune un pull request nou; `space` numește spațiul al cărui worktree izolat furnizează branch-ul                                                                       |
-| `/pull-requests/:owner/:repo/:prNumber` | `?tab=<key>`, `?comment=<id>`             | Detaliul PR-ului cu vizualizator de diff; `comment` este id-ul numeric REST al unui comentariu                                                                            |
+| `/pull-requests/:owner/:repo/:prNumber` | `?tab=<key>`, `?comment=<id>`, `?commits=<sha,sha>`, `?forge=<forge>` | Detaliul PR-ului cu vizualizator de diff; `comment` este id-ul numeric REST al unui comentariu, `commits` limitează diff-ul la acele commit-uri, `forge` (`gitlab` sau `bitbucket`) este setat pentru orice altceva decât GitHub |
 | `/pipelines`                            | —                                         | Lista rulărilor de pipeline                                                                                                                                              |
-| `/pipelines/run`                        | `?templateId=<id>`                        | Lansator de rulări manuale                                                                                                                                               |
-| `/pipelines/:runId`                     | —                                         | Detaliul rulării de pipeline (cronologia pașilor)                                                                                                                        |
+| `/pipelines/run`                        | `?pipelineId=<id>`                        | Lansator de rulări manuale                                                                                                                                               |
+| `/pipelines/:runId`                     | `?attempt=<n>`                            | Detaliul rulării de pipeline; `attempt` deschide o încercare anterioară a unei rulări reîncercate (de la 1) |
 | `/plans`                                | —                                         | Hub-ul Plan Studio: planuri active, documente de plan, playbook-uri                                                                                                      |
 | `/plans/:kind/:id`                      | —                                         | Plan Studio pentru un singur plan; `kind` este `orchestration` sau `document`                                                                                            |
 | `/meetings`                             | —                                         | Lista întâlnirilor                                                                                                                                                       |
 | `/meetings/record`                      | —                                         | Ecranul de înregistrare a întâlnirii în direct                                                                                                                           |
 | `/meetings/:meetingId`                  | —                                         | Detaliul întâlnirii: note, transcriere, acțiuni, decizii                                                                                                                 |
 | `/calendar`                             | —                                         | Calendar: vizualizările pe lună, pe săptămână și agendă                                                                                                                  |
-| `/calendar/:eventId`                    | —                                         | Detaliul evenimentului de calendar (rută soră; partajează cheia paginii de calendar)                                                                                     |
+| `/calendar/:eventId`                    | —                                         | Detaliul evenimentului de calendar |
 | `/newsfeed`                             | —                                         | Lista fluxului de știri                                                                                                                                                  |
 | `/newsfeed/article/:articleId`          | —                                         | Cititor de articole                                                                                                                                                      |
-| `/observability`                        | —                                         | Hub-ul Observabilitate: filele Utilizare, Insights, Live și Calitate peste fluxul de jurnale de rulare al spațiului de lucru. Se deschide implicit pe fila Utilizare      |
+| `/observability`                        | `?tab=<tab>`                              | Hub-ul Observabilitate: filele Utilizare, Insights, Live și Calitate; `tab` este `usage` (implicit), `insights`, `live` sau `quality` |
+| `/observability/code-executions` | `?run=<runId>`, `?conversation=<id>`, `?agent=<agentId>`, `?status=<status,status>` | Scripturile pe care le-au rulat rulările spațiului de lucru, cele mai noi primele; parametrii restrâng lista la o rulare, o conversație sau un agent, ori la unele rezultate |
+| `/observability/code-executions/:executionId` | — | Înregistrarea unei execuții de cod |
 | `/users/:login`                         | —                                         | Profilul de utilizator GitHub                                                                                                                                            |
 | `/teams/:organization/:slug`            | —                                         | Profilul echipei unei organizații GitHub                                                                                                                                  |
 | `/api-keys`                             | —                                         | Gestionarea cheilor API. **Fără punct de intrare în navigație** — accesibilă doar prin URL                                                                                |
 | `/settings/…`                           | —                                         | Ecranele de setări (mai jos)                                                                                                                                             |
 
-Conversațiile și firele nu au **o rută proprie** — un fir este o conversație în interiorul `/spaces/:spaceId`, deschisă ca filă de editor, nu adresată prin URL.
-
-Nu există **nicio rută `/dashboard`** și niciun ecran de dashboard. Suprafața de analiză este `/observability`, accesată din subsolul barei laterale.
-
-Nu există **niciun element „Planuri” în bara laterală**. Plan Studio se deschide ca filă de editor din rândul planului, în conversația care l-a produs; `/plans` și `/plans/:kind/:id` sunt linkuri directe. Nu există nici o pagină „Obiective”: un obiectiv se deschide ca filă în spațiul care îl deține.
-
-`/observability` și `/pull-requests/compose` nu au nicio intrare în registrele de titluri de rută sau de breadcrumb, așa că ambele afișează numele simplu al aplicației în titlul ferestrei și nicio urmă de breadcrumb.
+Conversațiile, firele și obiectivele nu au o rută proprie: fiecare se deschide ca filă de editor în spațiul său (`?tab=`). Un plan se deschide și el ca filă; `/plans` și `/plans/:kind/:id` sunt linkuri directe. Bara laterală listează **Inbox**, **Tichete**, **Pull request-uri**, **Documente**, **Calendar**, **Întâlniri** și **Pipeline-uri**, apoi spațiile tale; **Flux de știri**, **Observabilitate** și **Setări** stau în subsolul ei.
 
 ## Rute de setări
 
@@ -71,7 +70,7 @@ Căile de setări sunt grupate pe **domenii de aplicare** — `you/`, `workspace
 
 ### Tu
 
-| Cale                          | Ecran                                                                      |
+| Cale                           | Ecran                                                                                 |
 | ----------------------------- | -------------------------------------------------------------------------- |
 | `/settings/you/profile`       | Contul tău pe acest server: nume, nume de utilizator, poză și autentificare (pagina de aterizare a setărilor) |
 | `/settings/you/profile?section=accounts` | Conturi conectate: autentificările tale proprii pentru găzduirea de cod, ticketing, calendar și chat, plus ciornele de tichete din chat |
@@ -79,14 +78,14 @@ Căile de setări sunt grupate pe **domenii de aplicare** — `you/`, `workspace
 | `/settings/you/audio`         | Microfon, dictare, detectarea întâlnirilor și ieșirea de peisaj sonor      |
 | `/settings/you/notifications` | Comutatoare per eveniment, orele de liniște                                |
 | `/settings/you/commits`       | Cine este creditat la commit-urile din munca pe care o pornești și cheia ta de semnare a commit-urilor |
-| `/settings/you/desktop`       | Doar aplicația desktop: pictograma din tavă, închiderea ferestrei și deschiderea la pornirea sistemului |
+| `/settings/you/desktop`       | Doar aplicația desktop: pictograma din tavă, închiderea ferestrei, deschiderea la pornirea sistemului și unde se deschid linkurile din afara Control Center |
 | `/settings/you/devices`       | Telefoane asociate și control remote                                       |
-| `/settings/you/general`       | Două secțiuni, fiecare sub propriul titlu. `?section=newsfeed`: fluxuri, cum se deschid articolele, blocarea conținutului. `?section=links`: unde se deschid linkurile din afara Control Center |
+| `/settings/you/newsfeed`      | Fluxuri, cum se deschid articolele și blocarea conținutului |
 | `/settings/you/labs`          | Funcționalități pe care le poți încerca înainte să fie finalizate. Goală când versiunea nu are niciuna |
 
 ### Spațiu de lucru
 
-| Cale                               | Ecran                                                                                               |
+| Cale                           | Ecran                                                                                 |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `/settings/workspace/profile`      | Profilul și identitatea în acest spațiu de lucru: nume, e-mail, autor git |
 | `/settings/workspace/general`      | Nume, logo, globuri de secrete, concurența revizuirilor, denumirea branch-urilor, zona periculoasă |
@@ -95,46 +94,40 @@ Căile de setări sunt grupate pe **domenii de aplicare** — `you/`, `workspace
 | `/settings/workspace/members`      | Lista membrilor și invitațiile   |
 | `/settings/workspace/repositories` | Repo-urile înregistrate în acest spațiu de lucru                                                    |
 | `/settings/workspace/environments` | Definiții de mediu: ce pot porni spațiile și ce sarcini rulează worktree-urile lor |
+| `/settings/workspace/environments/:definitionId` | O definiție de mediu; `new` deschide una nesalvată |
 | `/settings/workspace/agents`       | Identitățile de agent înregistrate                                                                  |
 | `/settings/workspace/skills`       | Configurarea skill-urilor                                                                           |
 | `/settings/memory`                 | Memoria spațiului de lucru: fapte, politici, propuneri de îmbunătățire (`?tab=improvements`) și graful de cunoștințe |
+| `/settings/memory/facts/:factId` | Un fapt |
+| `/settings/memory/policies/:policyId` | O politică |
 | `/settings/memory/improvements/:proposalId` | O propunere: ce se schimbă, dovezi, evaluare și decizie |
 | `/settings/workspace/permissions`  | Permisiunile agenților: matricea de guardrail-uri și sonda „ce-ar fi dacă”                           |
+| `/settings/workspace/code-mode` | Modul de cod: dacă acest server rulează scripturi și limitele sub care rulează un script |
 | `/settings/workspace/schedules` | Programe și urmăriri, grupate după stare, cu **Program nou**; apoi limitele programelor, fusul orar pentru programele cron și digest și cât timp așteaptă rulările pornite de server un răspuns (administratorii editează; membrii citesc) |
-| `/settings/workspace/schedules/:ruleId` | Un program: notă, detalii, treziri și rulări recente |
-| `/settings/pipelines`              | Șabloane de pipeline                                                                                |
-| `/settings/pipelines/:templateId`  | Editorul de șabloane de pipeline (pânză cu tragere și plasare)                                      |
+| `/settings/workspace/schedules/:recordId` | Un program: notă, detalii, treziri și rulări recente |
+| `/settings/pipelines`              | Pipeline-uri                                                                                  |
+| `/settings/pipelines/:pipelineId`  | Editorul de pipeline (pânză cu tragere și plasare)                                                     |
 
 ### Server
+
+Paginile marcate *proprietar* sunt afișate doar proprietarului serverului; *proprietar, administratori* le afișează și administratorilor spațiului de lucru.
 
 | Cale                           | Ecran                                                                                 |
 | ------------------------------ | ------------------------------------------------------------------------------------- |
 | `/settings/server/connection`  | Conexiune și stare                                                                    |
-| `/settings/server/sso`         | Autentificare unică (SAML, OIDC, provisionare SCIM)                                   |
-| `/settings/server/providers`   | Provideri de modele și adaptoare                                                      |
-| `/settings/server/mcp`         | Servere MCP integrate și externe                                                      |
+| `/settings/server/sso`         | Autentificare unică (SAML, OIDC, provisionare SCIM). *Proprietar*                               |
+| `/settings/server/providers`   | Provideri de modele și adaptoare; `?adapter=<id>` deschide un singur runner, cum este `claude-code` |
+| `/settings/server/mcp`         | Servere MCP integrate și externe. *Proprietar, administratori*                                    |
 | `/settings/server/voice`       | Modele vocale și de întâlniri (ASR, diarizare)                                        |
 | `/settings/server/rigs`        | Stații: ce poate porni această gazdă, imagini de bază, imagini personalizate, mașini în rulare |
 | `/settings/server/sandbox`     | Acordări de execuție în sandbox: programe pe care agenții le pot rula din copia lor de lucru a repo-urilor tale |
-| `/settings/server/people`      | Persoanele de pe acest server și dacă fiecare adresă este confirmată (doar proprietarul serverului)       |
-| `/settings/server/audit`       | Jurnalul de audit: al serverului și al spațiilor de lucru pe care le administrezi                            |
+| `/settings/server/people`      | Persoanele de pe acest server și dacă fiecare adresă este confirmată. *Proprietar*                  |
+| `/settings/server/audit`       | Jurnalul de audit: al serverului și al spațiilor de lucru pe care le administrezi; `?cursor=` paginează înapoi. *Proprietar, administratori* |
 | `/settings/server/maintenance` | Trei secțiuni, fiecare sub propriul titlu. `?section=diagnostics`: sandboxing, embedding, jurnalizare, raportarea erorilor. `?section=backup`: snapshot-uri de instalare, export pe spațiu de lucru, import și ștergere. `?section=about`: build-ul și actualizările lui |
 
 O pagină care are mai multe secțiuni se deschide la una dintre ele cu `?section=<id>`; fără el, pagina se deschide la început. Paleta de comenzi listează fiecare secțiune după numele ei, așa că **Backup și restaurare** sau **Flux de știri** tot îți găsesc locul.
 
 Câmpul de căutare din partea de sus a barei laterale a setărilor (apasă `/`) găsește o pagină după nume, după una dintre secțiunile ei sau după un card ori un rând din ea: scriind numele unui model vocal, apare **Modele vocale și de întâlniri**.
-
-`kSettingsNav` din `lib/features/settings/settings_nav.dart` este singura sursă de adevăr pentru această listă, inclusiv pentru secțiunile fiecărei pagini. `settings_nav_test.dart` fixează id-uri unice, rute unice, ordinea aplatizată J/K, cele trei domenii și legăturile către secțiuni. Nu parcurge fiecare `GoRoute` înregistrat.
-
-## Configurarea rutelor
-
-| Aspect              | Fișier                                                  |
-| ------------------- | ------------------------------------------------------- |
-| Router              | `lib/router/app_router.dart`                            |
-| Constructorii de rute | `lib/router/routes.dart`                              |
-| Gărzile de autentificare | `lib/router/guards.dart`                          |
-| Poarta de onboarding | `lib/features/auth/providers/onboarding_providers.dart` |
-| Navigarea în setări | `lib/features/settings/settings_nav.dart`               |
 
 ## Vezi și
 

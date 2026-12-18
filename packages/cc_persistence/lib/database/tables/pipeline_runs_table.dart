@@ -4,26 +4,26 @@ import 'package:drift/drift.dart';
 
 /// Drift table for pipeline runs.
 ///
-/// Each row represents one execution of a pipeline template. The engine
+/// Each row represents one execution of a pipeline. The engine
 /// persists state here so it can resume in-flight runs after a crash. The
-/// template graph the run was pinned to is in `pipeline_run_snapshots`: this
+/// pipeline graph the run was pinned to is in `pipeline_run_snapshots`: this
 /// row is rewritten on every step and read by every list, and neither needs
 /// the graph.
 ///
-/// At most one live run per `(template_id, dedup_key)`: the trigger
+/// At most one live run per `(pipeline_id, dedup_key)`: the trigger
 /// dispatcher's idempotency is a schema fact, not a read-then-insert.
 @TableIndex.sql(
   'CREATE UNIQUE INDEX uq_pipeline_runs_active_dedup '
-  'ON pipeline_runs (template_id, dedup_key) '
+  'ON pipeline_runs (pipeline_id, dedup_key) '
   'WHERE dedup_key IS NOT NULL '
   "AND status IN ('pending','queued','running','suspended')",
 )
 // Admission reads exactly this shape on every run completion: count the slot
-// holders of one template, then find its oldest queued row. Template
+// holders of one pipeline, then find its oldest queued row. Pipeline
 // retention reads its leading column.
 @TableIndex(
-  name: 'idx_pipeline_runs_template_status',
-  columns: {#templateId, #status, #startedAt},
+  name: 'idx_pipeline_runs_pipeline_status',
+  columns: {#pipelineId, #status, #startedAt},
 )
 // The newest-first run list (`started_at DESC, rowid DESC`; the entries carry
 // the rowid).
@@ -36,12 +36,12 @@ class PipelineRunsTable extends Table {
   /// Unique run identifier (UUID v4).
   TextColumn get id => text()();
 
-  /// Which template this run instantiates.
+  /// Which pipeline this run instantiates.
   ///
-  /// No foreign key: a run is history and outlives its template (it carries
-  /// its own snapshot in `pipeline_run_snapshots`), so a template delete must neither remove its
-  /// runs nor be blocked by them, and `PipelineRun.templateId` is required.
-  TextColumn get templateId => text()();
+  /// No foreign key: a run is history and outlives its pipeline (it carries
+  /// its own snapshot in `pipeline_run_snapshots`), so a pipeline delete must neither remove its
+  /// runs nor be blocked by them, and `PipelineRun.pipelineId` is required.
+  TextColumn get pipelineId => text()();
 
   /// Workspace scope.
   TextColumn get workspaceId => text()();
@@ -50,7 +50,7 @@ class PipelineRunsTable extends Table {
   ///
   /// Values: `pending` | `queued` | `running` | `suspended` | `completed` |
   /// `failed` | `cancelled`. A `queued` run was admitted but is waiting for a
-  /// slot under its template's `max_parallel_runs` cap: it owns no step rows
+  /// slot under its pipeline's `max_parallel_runs` cap: it owns no step rows
   /// and nothing executes for it until the engine promotes it.
   TextColumn get status => text()
       // ignore: recursive_getters
@@ -108,7 +108,7 @@ class PipelineRunsTable extends Table {
   /// Idempotency key for event-triggered runs.
   ///
   /// When non-null, the engine refuses to start a new run if there is already
-  /// a non-terminal run with the same `(templateId, dedupKey)` tuple. Set by
+  /// a non-terminal run with the same `(pipelineId, dedupKey)` tuple. Set by
   /// the trigger dispatcher from event-specific extractors (e.g.
   /// `"$owner/$name#$prNumber"` for PR events).
   TextColumn get dedupKey => text().nullable()();
@@ -126,8 +126,8 @@ class PipelineRunsTable extends Table {
   /// [parentPipelineRunId]). Null for top-level runs.
   TextColumn get parentStepId => text().nullable()();
 
-  /// Template version this run was started against.
-  IntColumn get templateVersion => integer().withDefault(const Constant(1))();
+  /// Pipeline version this run was started against.
+  IntColumn get pipelineVersion => integer().withDefault(const Constant(1))();
 
   /// Which attempt of this run is current, 1-based.
   ///

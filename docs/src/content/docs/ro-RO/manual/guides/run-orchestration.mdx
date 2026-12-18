@@ -2,112 +2,46 @@
 title: Rulează o orchestrare
 description: Cere-i unui orchestrator un plan, revizuiește-l și editează-l în Plan Studio, aprobă-l o singură dată și lasă un pipeline generat să facă munca.
 slug: ro-RO/manual/ghiduri-practice/ruleaza-orchestrare
-sourceHash: 551c61fa3c5c540de1e9eabdd94511c8ab324a4b
+sourceHash: 5c79a43b4578f8f39ca71a51b8c12d41f4ce183f
 ---
 
-Acest ghid îți arată cum să transformi un singur obiectiv mare într-un plan
-pentru o întreagă echipă care rulează singur. Vezi
-[Orchestrare](/ro-RO/manual/concepte/orchestrare/) pentru detalii despre cum
-funcționează.
-
-## Când să folosești o orchestrare
-
-Apelează la o orchestrare când cererea este mai mare decât un singur agent și nu
-știi deja pașii exacți. Pentru o singură sarcină, trimite un mesaj unui agent
-într-un [spațiu](/ro-RO/manual/ghiduri-practice/discuta-cu-agent/); pentru un
-proces pe care îl poți descrie în amănunt manual, construiește un
-[șablon de pipeline](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/).
+Apelează la o orchestrare când cererea este mai mare decât un singur agent și nu știi deja pașii exacți. Pentru o singură sarcină, trimite un mesaj unui agent dintr-un [spațiu](/ro-RO/manual/ghiduri-practice/discuta-cu-agent/); pentru un proces pe care îl poți descrie pas cu pas, construiește un [pipeline](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/). Pentru cum funcționează orchestrarea, vezi [Orchestrarea](/ro-RO/manual/concepte/orchestrare/).
 
 ## Pasul 1: Cere planul
 
-1. Deschide (sau creează) un spațiu și un **tichet ancoră**. Fiecare propunere
-   are nevoie de unul (`propose_orchestration` primește `ticket_id`); spațiul
-   partajat provine din acel tichet.
-2. Opțional, comută lista derulantă de moduri din zona de compunere pe
-   **Orchestrează**. Acel mod restrânge agentul la citire și propunere — memorie,
-   graful de cod, citiri din repo-uri și din tichete, `propose_orchestration` și
-   instrumentele de playbook — astfel încât să nu poată începe să scrie cod în
-   loc să planifice.
+1. Deschide (sau creează) un spațiu și un **tichet ancoră**. Fiecare propunere se face față de unul, iar spațiul partajat provine din acel tichet.
+2. Opțional, comută modul conversației pe **Orchestrează**, ca agentul să planifice în loc să scrie cod (vezi [Moduri](/ro-RO/manual/concepte/moduri/)).
 3. @-menționează orchestratorul (de obicei agentul CEO) și enunță obiectivul
    într-un limbaj simplu:
 
 > @ceo Cercetează peisajul competitiv pentru un reportofon de întâlniri
 > offline-first și scrie un document de poziționare de o pagină.
 
-Orchestratorul răspunde cu un card structurat de **propunere** în spațiu:
-rolurile de care are nevoie, munca împărțită în sub-tichete, o fază opțională de
-cercetare și discuție, un pas de sinteză care produce livrabilul și un buget.
-
-Deoarece propunerea este un obiect tipizat, aplicația o validează (roluri bine
-formate, scheme de ieșire declarate, un DAG fără cicluri) înainte ca ceva să
-ruleze. O propunere care nu trece validarea nu poate fi aprobată.
-
 ## Pasul 2: Revizuiește și editează propunerea
 
-Cardul din chat oferă trei acțiuni: **Aprobă planul**, **Respinge** și
-**Deschide** — care deschide planul în Plan Studio ca filă de editor. Cardul în
-sine nu poate fi editat.
+Cardul oferă **Aprobă planul**, **Respinge** și **Deschis**.
 
-Pentru a schimba ceva, apasă **Deschide** și lucrează în inspectorul din
-dreapta:
-
-- **Titlu**, **descriere**, **rol**, **dependențe** și **schemă de ieșire**
-  pentru orice pas de lucru. Rolul de aici înseamnă care dintre cheile de rol
-  existente ale planului deține pasul — nu poți fixa un rol pe un agent anume și
-  nu poți edita lista de angajări din inspector, iar bugetul nu poate fi editat.
-
-Două lucruri sunt doar în citire: nodurile structurale (cercetare, discuție,
-sinteză) și orice nod a cărui muncă a rulat deja. Editarea este posibilă doar
-cât timp orchestrarea este încă `proposed`.
-
-Apasă **Estimează** în bara de aprobare pentru intervale de cost, durată și
-rază de impact înainte să te angajezi. Vezi
-[Lucrează în Plan Studio](/ro-RO/manual/ghiduri-practice/plan-studio/) pentru
-editorul complet.
-
-:::note[Bugetul reține rularea]
-Bugetul unei propuneri este comparat cu _estimarea_ din bara de aprobare: când capătul superior al estimării îl depășește, totalul devine roșu, cu un avertisment de depășire a bugetului. Cât timp planul se execută, serverul verifică cheltuiala înainte de fiecare pas nou. La buget, rularea este reținută și nimic nou nu pornește; pașii deja în curs se termină. Cel care a cerut rularea primește o notificare și apasă **Mărește plafonul** pe pagina rulării de pipeline ca să continue. Vezi [Gestionează costurile](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/).
-:::
+Apasă **Estimare** în bara de aprobare pentru intervale de cost, durată și rază de impact înainte să te angajezi. Vezi [Lucrează în Plan Studio](/ro-RO/manual/ghiduri-practice/plan-studio/) pentru editor.
 
 ## Pasul 3: Aprobă
 
-Aprobă planul, din cardul de chat sau din bara de aprobare a Plan Studio. **Aceasta este singura decizie pe care o iei.** Aprobarea este rezervată operatorului — nu există niciun instrument MCP pentru ea, așa că un agent poate propune și revizui, dar nu își poate aproba niciodată propriul plan. Aprobarea necesită acces de scriere la depozitele spațiului, iar rularea acționează apoi în numele persoanei care a aprobat-o.
-
-De aici, un materializator determinist (o funcție pură, fără LLM) transformă
-propunerea într-un [pipeline](/ro-RO/manual/concepte/pipeline-uri/) real și
-creează structura de bază:
-
-- angajează orice roluri noi (și înregistrează id-urile agenților angajați,
-  astfel încât o pană în timpul aprobării să poată relua fără angajări duplicate)
-- grupează rolurile într-o **echipă**
-- creează un **proiect** și înregistrează tichetul părinte în el
-- pornește **rularea de pipeline** care le conduce pe toate
-
-Starea trece la `approved`, apoi la `executing`.
+Apasă **Aprobă planul** pe card sau în bara de aprobare din Plan Studio. Aprobarea cere acces de scriere la depozitele spațiului, iar rularea acționează apoi în numele tău.
 
 ## Pasul 4: Urmărește-l cum rulează
 
-Sub-tichetele se execută ca pași de pipeline; dacă ai activat o rundă de
-discuție, fiecare rol publică mai întâi o poziție. Progresul apare acolo unde te
-uiți deja:
+Urmărești progresul în:
 
 - **tichetul părinte** pe care a fost ancorată orchestrarea
-- **spațiul** partajat în care vorbește echipa, unde rândul planului urmărește
-  starea fiecărui nod
-- detaliul **rulării de pipeline**, cu graful său obișnuit și costul pe pas — vezi
-  [Monitorizează rulările de pipeline](/ro-RO/manual/ghiduri-practice/monitorizeaza-pipeline-uri/)
-- **proiectul** în care a fost înregistrat tichetul părinte
+- **spațiul** partajat, unde rândul planului urmărește starea fiecărui pas
+- pagina **rulare pipeline**, cu graful și costul pe pas (vezi [Monitorizează rulările de pipeline](/ro-RO/manual/ghiduri-practice/monitorizeaza-pipeline-uri/))
 
-Odată ce sub-tichetele sunt gata, starea trece la `synthesizing`, iar pasul de
-sinteză produce livrabilul. Acel text este publicat în spațiul partajat, iar
-tichetul părinte este marcat ca finalizat, apoi `completed`.
+Când rularea ajunge la plafonul bugetului planului, este reținută, nu eșuată: primești o notificare și apeși **Mărește plafonul** pe pagina rulării de pipeline ca să continui (vezi [Gestionează costurile](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/#plafonează-o-rulare-autonomă)).
 
 ## Oprește-o mai devreme
 
-Apasă **Anulează orchestrarea** pe cardul din chat sau **Anulează rularea** în
-bara de aprobare a Plan Studio. Anularea desființează munca în curs.
+Apasă **Anulează orchestrarea** pe card sau **Anulează rularea** în bara de aprobare a Plan Studio.
 
-O orchestrare eșuează când eșuează materializarea sau când eșuează rularea de pipeline generată (cercetare, discuție, sinteză sau persistare — acei pași nu continuă la eșec). Pașii de **lucru** generați continuă întotdeauna la eșec, așa că un sub-tichet eșuat nu duce la eșecul rulării. Atingerea bugetului reține rularea în loc să o facă să eșueze, și nu există niciun prag de „toate sub-tichetele au eșuat”.
+Un sub-tichet eșuat nu face eșuată rularea: pașii de lucru continuă după un eșec.
 
 ## Ghiduri conexe
 

@@ -8,6 +8,7 @@ import 'package:cc_domain/features/pr_review/domain/entities/commit_status.dart'
 import 'package:cc_domain/features/pr_review/domain/entities/issue_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/job_run_detail.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_comment_hidden_reason.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_commit.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_label.dart';
@@ -390,6 +391,13 @@ class GitLabForgePrClient
     int prNumber, {
     ForgeCancelToken? cancelToken,
   }) async => const <PrReviewThreadState>[];
+
+  /// This adapter reads no hidden state for a comment, so none is hidden.
+  @override
+  Future<Map<int, PrCommentHiddenReason>> listHiddenIssueComments(
+    int prNumber, {
+    ForgeCancelToken? cancelToken,
+  }) async => const <int, PrCommentHiddenReason>{};
 
   @override
   Future<void> setReviewThreadResolved({

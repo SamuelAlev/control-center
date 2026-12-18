@@ -2,95 +2,71 @@
 title: Explorează datele într-un kernel persistent
 description: Oferă unui agent un interpretor Python sau JavaScript care își păstrează variabilele între apeluri și desenează grafice în chat.
 slug: ro-RO/manual/ghiduri-practice/exploreaza-date-in-kernel
-sourceHash: 8fcd77019bfae5088223822a12ef91c8a6879c5d
+sourceHash: 1bb64854d4f98456f34326e4483aa33bf718c864
 ---
 
-Acest ghid arată cum să faci un agent să încarce o dată ceva costisitor și apoi să pună mai multe întrebări despre acel lucru, în loc să plătească încărcarea la fiecare întrebare.
-
-Instrumentul `eval` rulează un **interpretor persistent**. Variabilele, importurile și datele încărcate supraviețuiesc între apeluri.
-
-## De ce să nu rulezi pur și simplu un script
-
-Un `python -c` de o singură folosire plătește pregătirea la fiecare întrebare. Încărcarea unui dataframe costă secunde și o sută de megabaiți; desenarea lui costă milisecunde. Când fiecare întrebare costă încărcarea, un agent pune mai puține întrebări decât ar trebui — iar fiecare răspuns se întoarce ca text pe care apoi trebuie să îl reanalizeze.
+Instrumentul `eval` rulează un **interpretor persistent**: variabilele, importurile și datele încărcate supraviețuiesc între apeluri. Folosește-l când un agent ar trebui să încarce o dată ceva costisitor și apoi să pună mai multe întrebări despre el.
 
 ## Încarcă o dată, apoi întreabă
 
+1. Cere agentului să încarce datele:
+
 > Încarcă `data/runs.csv` și spune-mi durata p95 pe agent.
 
-```python
-import pandas as pd
-runs = pd.read_csv("data/runs.csv")
-len(runs)
-```
+   ```python
+   import pandas as pd
+   runs = pd.read_csv("data/runs.csv")
+   len(runs)
+   ```
 
 Ultima expresie este afișată așa cum face un notebook, așa că `len(runs)` raportează numărul de rânduri fără un `print`.
 
-Apoi, într-un **apel separat**:
+2. Pune următoarea întrebare. Agentul o rulează într-un apel separat, iar `runs` este încă încărcat:
 
-```python
-runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
-```
+   ```python
+   runs.groupby("agent")["duration_ms"].quantile(0.95).sort_values()
+   ```
 
-`runs` este încă încărcat. Un dataframe pandas se întoarce redat ca tabel, nu ca un repr.
+   Un dataframe pandas se întoarce redat ca tabel.
 
-## Graficele ajung în chat
+3. Cere un grafic:
 
-```python
-import matplotlib.pyplot as plt
-runs.groupby("agent")["duration_ms"].mean().plot.bar()
-```
+   ```python
+   import matplotlib.pyplot as plt
+   runs.groupby("agent")["duration_ms"].mean().plot.bar()
+   ```
 
-Figurile sunt capturate după celulă și returnate ca imagini, pe care transcrierea le redă. Tu vezi graficul; la fel îl vede și agentul.
+   Figura se întoarce ca imagine în conversație, pe care o vezi atât tu, cât și agentul.
 
-Figurile sunt închise după capturare. O figură necolectată ar fi redesenată și retrimisă și de *următoarea* celulă, așa că o sesiune de cinci celule ar emite primul grafic de cinci ori.
+Nu există Jupyter și niciun pas de instalare: kernel-ul funcționează pe orice Python 3. Idiomurile pe care le-ai scrie într-un notebook funcționează și ele: `%pip install x` (următorul `import` vede noua versiune), `%cd path`, `!command`, `%%bash` și `%%timeit`.
 
-:::note[Fără Jupyter, fără pip, fără pas de instalare]
-Runner-ul este un simplu `python3 -u` care vorbește un protocol pe linii pe stdio. Implementează singur `display()`, dispecerizarea pachetelor MIME și capturarea figurilor, așa că funcționează pe orice Python 3 — inclusiv într-un sandbox unde instalarea este exact lucrul pe care sandbox-ul există ca să îl împiedice.
-:::
+O celulă nu poate apela instrumentele agentului. Pentru a parcurge instrumentele în cod, agentul scrie în schimb un script [`repl`](/ro-RO/manual/concepte/mod-cod/).
 
-## Idiomurile pe care oricum le-ai tasta
-
-Acestea sunt rescrise în cod simplu, în loc să dea eroare:
-
-| Tastezi    | Ce se întâmplă                                        |
-| ----------- | --------------------------------------------------- |
-| `%pip install x` | Rulează pip, apoi **golește cache-ul de module**, așa că următorul `import` îl vede |
-| `%cd path`  | `os.chdir`                                          |
-| `!command`  | Un subproces capturat                               |
-| `%%bash`    | Restul celulei ca script de shell              |
-| `%%timeit`  | 1000 de rulări cronometrate                                     |
-
-Evacuarea cache-ului de la `%pip` este cea care contează: instalarea într-un interpretor activ nu face nimic pentru un modul care a fost deja importat, așa că fără ea versiunea pe care tocmai ai instalat-o nu este cea care rulează.
-
-## Apelarea instrumentelor din cod
-
-O celulă nu poate apela instrumentele agentului. Pentru a parcurge instrumentele în cod, agentul scrie în schimb un script [`repl`](/ro-RO/manual/concepte/mod-cod/). Niciun script nu poate apela `eval`, iar agentul îl apelează direct.
-
-## A porni de la zero
+## Începe de la capăt
 
 ```
 eval(code: "…", reset: true, description: "Start a clean interpreter")
 ```
 
-Aruncă interpretorul și pornește unul curat. Tot ce era încărcat s-a pierdut, iar acesta este scopul.
+Aruncă interpretorul și pornește unul curat. Tot ce era încărcat s-a pierdut.
 
 ## Unde rulează kernelul
 
-În **mediul izolat** al conversației, atunci când conversația are unul, altfel pe gazdă.
-
-Un interpretor persistent condus de un model care citește un repo nesigur este exact pentru ce există execuția doar în mediu izolat: un apel `bash` de o singură folosire cel puțin se termină, în timp ce un kernel este un shell care ține minte.
-
-Nu pornește un mediu izolat pentru a ajunge acolo — aceeași regulă care împiedică pornirea automată a unui tab de stație. Dacă vrei ca kernelul să fie izolat, deschide mai întâi shell-ul conversației. Vezi [Oferă unui agent o mașină pe care să testeze](/ro-RO/manual/ghiduri-practice/foloseste-statii/).
+Într-un rig de terminal Linux al conversației, care rulează și nu poate face push, altfel în sandbox-ul rulării de pe server. Nu pornește niciodată un rig ca să ajungă acolo. Vezi [Dă unui agent o mașină pe care să testeze](/ro-RO/manual/ghiduri-practice/foloseste-statii/).
 
 ## Limite
 
-- **O singură celulă odată pentru fiecare kernel.** Două celule care concurează într-un interpretor înseamnă două jumătăți din două programe intercalate într-un singur namespace.
-- **Ieșirea este plafonată.** O celulă aflată într-o buclă de afișare este trunchiată, în loc să i se permită să umple fereastra de context.
-- **Patru imagini per celulă.** O buclă de desenare poate emite o figură la fiecare iterație, iar fiecare imagine este un cost fix mare în cererea care o transportă.
-- **Kernelul moare odată cu rularea.** Unul care mai ține un dataframe după ce conversația s-a încheiat este o scurgere.
+- Câte o celulă pe rând pentru fiecare kernel.
+- Ieșirea este limitată: o celulă dintr-o buclă de afișare își păstrează începutul și sfârșitul.
+- Patru imagini pe celulă.
+- Kernel-ul se încheie odată cu rularea.
 
-## Vezi și
+## Concepte conexe
 
-- [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/) — ce înseamnă „izolat” aici
-- [Oferă unui agent o mașină pe care să testeze](/ro-RO/manual/ghiduri-practice/foloseste-statii/) — deschiderea mediului izolat
-- [Instrumente agent integrate](/ro-RO/manual/referinta/instrumente-agent/) — argumentele
+- [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/)
+- [Mod de cod](/ro-RO/manual/concepte/mod-cod/)
+
+## Ghiduri conexe
+
+- [Oferă unui agent o mașină pe care să testeze](/ro-RO/manual/ghiduri-practice/foloseste-statii/)
+- [Instrumente agent integrate](/ro-RO/manual/referinta/instrumente-agent/#eval--interpretoare-persistente): argumentele

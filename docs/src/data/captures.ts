@@ -30,7 +30,7 @@ export const productCaptures = {
 export const featureCaptures = {
   agents: { ...media.parallelAgents, ...narrow },
   review: { ...media.aiReview, ...frame },
-  pipelines: { ...media.pipelineTemplates, ...frame },
+  pipelines: { ...media.pipelineEditor, ...frame },
   accounts: { ...media.accountSwitching, ...narrow },
   observability: { ...media.observability, ...frame },
   editors: { ...media.agentsAndSkills, ...frame },

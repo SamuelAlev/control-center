@@ -14,6 +14,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_browser_engine.dart';
+import 'package:cc_infra/src/rigs/browser_engine_tools.dart';
+
+export 'package:cc_infra/src/rigs/browser_engine_tools.dart';
 
 /// A browser engine refused a command, or answered one malformed.
 ///
@@ -308,6 +311,23 @@ abstract interface class BrowserEngineClient {
   /// Acknowledges a pushed frame, releasing the next one.
   Future<void> ackScreencastFrame(int sessionId);
 
+  /// Runs a caller's [script] in the current page: an expression, or a
+  /// function body that uses `return` (see [browserEvaluateWrapper]).
+  Future<BrowserEvaluateResult> evaluate(String script);
+
+  /// The browser's tabs.
+  Future<List<BrowserTab>> tabs();
+
+  /// Drives tab [id] from now on. False when there is no such tab.
+  Future<bool> switchTab(String id);
+
+  /// The newest [limit] requests the page made.
+  Future<BrowserNetworkLog> network(int limit);
+
+  /// Deletes the current origin's cookies and clears its storage, returning
+  /// counts only.
+  Future<BrowserSiteDataCleared> clearSiteData();
+
   /// Closes the client. The browser is not the client's to destroy.
   Future<void> close();
 }
@@ -561,7 +581,6 @@ String browserJsString(String value) => jsonEncode(value)
     .replaceAll('\u2028', r'\u2028')
     .replaceAll('\u2029', r'\u2029');
 
-
 /// Builds W3C `actions` source objects — the payload shape BiDi's
 /// `input.performActions` and classic WebDriver's `POST /actions` share
 /// byte-for-byte.
@@ -716,7 +735,6 @@ const Map<String, String> _w3cModifiers = {
   'cmd': '\u{E03D}',
 };
 
-
 /// Everything an engine gets for free once it can evaluate a script and post
 /// W3C actions.
 ///
@@ -728,6 +746,21 @@ abstract class ScriptedBrowserEngineClient implements BrowserEngineClient {
   /// Evaluates [expression] in the page and parses the JSON STRING it
   /// produces, or returns null when the page did not answer.
   Future<Object?> evaluateJson(String expression);
+
+  /// Evaluates [expression] in the page and returns its raw value, or the
+  /// error the engine or the page reported. For a caller's own script, which
+  /// must hear why it failed.
+  Future<BrowserScriptOutcome> evaluateOutcome(String expression);
+
+  @override
+  Future<BrowserEvaluateResult> evaluate(String script) async =>
+      readEvaluateOutcome(
+        await evaluateOutcome(browserEvaluateWrapper(script)),
+      );
+
+  /// Clears the page's storage; the engine's [clearSiteData] adds cookies.
+  Future<(String, Map<String, int>)> clearPageStorage() async =>
+      readClearStorageAnswer(await evaluateJson(kBrowserClearStorageScript));
 
   /// Posts W3C action [sources] to the page.
   Future<void> performActions(List<Map<String, dynamic>> sources);

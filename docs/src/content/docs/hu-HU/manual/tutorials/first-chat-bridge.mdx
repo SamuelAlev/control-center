@@ -2,7 +2,7 @@
 title: Slack összekötése a munkaterülettel
 description: Hozzon létre egy Slack-alkalmazást, csatlakoztassa, kapcsolja össze a fiókját, és érje el, hogy egy ügynök válaszoljon egy Slack-szálban.
 slug: hu-HU/kezikonyv/oktatoanyagok/elso-csevegohid
-sourceHash: b931620bd7316840e4a326fd7bc9b0573c99e967
+sourceHash: 1c5b6ab67b3b4f00e7028f0b0494daf034476d46
 ---
 
 ## Mit fog felépíteni
@@ -12,7 +12,7 @@ Az oktatóanyag végére a következőkkel fog rendelkezni:
 - A munkaterületéhez létrehozott Slack-alkalmazás, a megfelelő jogosultságokkal és a már beállított eseményekkel
 - Élő kapcsolat a Slack és a Control Center között
 - Az Ön Slack-fiókja összekapcsolva a Control Center-felhasználójával
-- Egy ügynök, amely válaszol Önnek a Slack-szálban, és egy slash-parancsból létrehozott jegy
+- Egy ügynök, amely Önnek válaszol egy Slack-szálban, és egy slash-parancsból létrehozott jegyvázlat
 
 Előfeltételek:
 
@@ -67,23 +67,15 @@ A Control Center a Slackkel ellenőrzi a bot tokent, mielőtt bármit tárolna, 
 
 ## 5. lépés: Kapcsolja össze a saját Slack-fiókját
 
-A kapcsolat teszi a botot elérhetővé; az összekapcsolás teszi _Önt_ felismerhetővé. Amíg a Slack-identitása nincs összekapcsolva, a bot nem cselekszik az üzeneteire — soha nem rendel egy üzenetet ahhoz, aki az alkalmazást telepítette.
-
-Az összekapcsolás személyes, ezért más oldalon él, mint a munkaterület szintű kapcsolat.
+A kapcsolat teszi elérhetővé a botot; az összekapcsolás teszi _Önt_ felismerhetővé. Amíg a Slack-identitása nincs összekapcsolva, a bot nem cselekszik az üzenetei alapján.
 
 1. Lépjen a **Beállítások → Ön → Profil** oldalra, és keresse meg az **Összekapcsolt csevegőfiókok** kártyát
-2. Kattintson **A Slack fiókom összekapcsolása** elemre
-3. Másolja ki a megjelenített parancsot, például `/cc link K7M2QP`
-4. A Slackben küldje el ezt a parancsot a botnak közvetlen üzenetben
-5. A bot ezt válaszolja: „Linked — you are …”
+2. Kattintson az **A Slack fiókom összekapcsolása** gombra. A párbeszédablak egy hatkarakteres kódot mutat, például `K7M2QP`
+3. A Slackben küldje el ezt a kódot a botnak közvetlen üzenetben: csak a kódot
+4. A bot ezzel válaszol: „Got it. Confirm this Slack account in Control Center to finish linking.” A párbeszédablak megjeleníti a Slack-nevét
+5. Kattintson a **Megerősítés** gombra. A bot ezt válaszolja: „Linked — you are … in Control Center.”
 
 A kód egyszer használatos, és 15 perc múlva lejár. Ha a Slack-e-mail-címe egy olyan Control Center-felhasználóhoz tartozik, aki már tagja ennek a munkaterületnek, a híd az első beszélgetés alkalmával automatikusan összekapcsolja Önt, és kihagyhatja ezt a lépést.
-
-Ha ezelőtt megemlíti a botot, az elutasítja, és megindokolja, miért. A három elutasítás különbözik, ezért olvassa el, melyiket kapta:
-
-- **Nem összekapcsolt feladó**: a bot elmondja, hogyan kapcsolhatja össze. Térjen vissza ehhez a lépéshez.
-- **Összekapcsolva, de nem tagja ennek a munkaterületnek**: kérje meg egy admint, hogy hívja meg Önt.
-- **Csak olvasható szerepkörű tag** (viewer vagy guest): a bot nem indít munkát az Ön nevében.
 
 ## 6. lépés: Adjon munkát egy ügynöknek
 
@@ -98,20 +90,20 @@ A híd:
 2. Felébreszti a munkaterület belépési ügynökét (a CEO-ügynököt, ha van, egyébként az első ügynököt)
 3. A Slack-szálba streameli vissza az ügynök válaszát, ahogy az íródik
 
-Válaszoljon ugyanabban a Slack-szálban a folytatáshoz — további említés nem kell, mert a Slack-szál most már át van hidalva. Vagy küldjön közvetlen üzenetet a botnak csatorna helyett; minden közvetlen beszélgetés a saját Control Center-terét vezérli, címmel és egy „is thinking…” állapotsorral, amíg az ügynök dolgozik.
+Válaszoljon ugyanabban a Slack-szálban a folytatáshoz — további megjelölésre nincs szükség, mert a Slack-szál most már a híddal van összekapcsolva.
 
-A streameléshez a Slack streamelő API-jára van szükség, amellyel nem minden csomag rendelkezik. Ha az alkalmazásától megtagadják, a híd a teljes kapcsolat idejére felhagy a próbálkozással, és minden választ egyetlen üzenetként tesz közzé, a Csevegőhidak kártya pedig ezt írja: „Az élő streamelés ki van kapcsolva ehhez a Slack-alkalmazáshoz — a válaszok egy üzenetként érkeznek.” Minden más ugyanúgy működik.
+Ha a Slack-csomagja nem támogat streamelt válaszokat, minden válasz egyetlen üzenetként érkezik. Minden más ugyanúgy működik.
 
-## 7. lépés: Jegy létrehozása a Slack elhagyása nélkül
+## 7. lépés: Jegyvázlat készítése a Slack elhagyása nélkül
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-A bot a létrehozott jegy kulcsával válaszol. A jegy egy közönséges helyi Control Center-jegy, amelyet Ön jelentett be, és készen áll arra, hogy ügynökhöz rendeljék. A `/cc help` listázza mindazt, amit a parancs tud.
+A bot válaszol, hogy jegyvázlatot készített. Térjen vissza a Control Centerbe, lépjen a **Beállítások → Ön → Profil** menübe, keresse meg a **Csevegésből készült jegyvázlatok** részt, és kattintson a **Jegy létrehozása** gombra. A jegy egy közönséges helyi Control Center-jegy, amelyet Ön jelentett be, és készen áll arra, hogy ügynökhöz rendeljék. A `/cc help` listázza mindazt, amit a parancs tud.
 
 ## Összefoglaló
 
-Létrehozott egy Slack-alkalmazást a Control Centerből, csatlakoztatta egy kifelé irányuló socketen keresztül, összekapcsolta a Slack-identitását a Control Center-felhasználójával, és egy Slack-szálból vezérelt egy ügynököt. Minden, ami a Slackben történt, a Control Centerben is létezik: a Slack-szál egy tér, a válasz egy átirat, a jegy pedig egy jegy.
+Létrehozott egy Slack-alkalmazást a Control Centerből, csatlakoztatta egy kifelé irányuló socketen keresztül, összekapcsolta a Slack-identitását a Control Center-felhasználójával, egy Slack-szálból vezérelt egy ügynököt, és egy slash-parancsot jegyré alakított. Minden, ami a Slackben történt, a Control Centerben is létezik: a Slack-szál egy tér, a válasz egy átirat, a jegy pedig egy jegy.
 
 **Következő:** a [Slack-integráció beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/slack-integracio/) bemutatja a kézi útvonalat, a tokenek rotálását és a hibaelhárítást. A mögötte lévő modellhez olvassa el a [Csevegőhidak](/hu-HU/kezikonyv/fogalmak/csevegohidak/) oldalt.

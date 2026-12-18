@@ -1,5 +1,6 @@
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/hover_focus_reveal.dart';
+import 'package:control_center/shared/widgets/collapsible_sidebar_section.dart';
 import 'package:flutter/widgets.dart';
 
 /// Shared geometry of the PR rail tree, so group rows, child rows and the
@@ -10,9 +11,9 @@ abstract final class PrRailTree {
   /// first line sits in a band of this height, so the elbow meets its centre.
   static const double lineHeight = 28;
 
-  /// Space under a rail section's body, before the next section's header, so
-  /// the sections read as separate groups rather than one continuous list.
-  static const double sectionGap = AppSpacing.xl;
+  /// Space under a rail section's body, before the next section's header.
+  /// Tree rows subtract their own 4px inset from it.
+  static const double sectionGap = CollapsibleSidebarSection.sectionGap;
 
   /// Inline padding inside every row, inside the hover wash.
   static const double rowPadding = 4;

@@ -2,169 +2,69 @@
 title: Configurer les garde-fous
 description: Définissez des règles Autoriser, Demander d’abord et Refuser pour les actions des agents, testez-les avec la sonde « et si ? » et réglez l’autonomie de chaque espace.
 slug: fr-FR/manuel/guides/configurer-garde-fous
-sourceHash: 813ec225499d4a47a071bf30855e384471dd0a53
+sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
 ---
 
-Ce guide explique comment configurer les garde-fous : les règles qui déterminent
-si l’action d’un agent s’exécute, demande d’abord une approbation, ou est refusée.
+Les garde-fous décident si l’action d’un agent s’exécute, demande d’abord une approbation ou est refusée. Ils sont appliqués côté serveur, au moment où l’outil est appelé, jamais par une instruction dans un prompt. Écrire une règle nécessite le rôle `admin`.
 
-Les garde-fous couvrent les quatorze classes d’effet que déclare chaque outil qui
-modifie l’état. Ils sont appliqués côté serveur, au moment où l’outil est appelé,
-et jamais par une instruction dans un prompt.
-
-## Définir une décision pour une classe d’action
+## Définir une décision pour une action
 
 1. Ouvrez **Paramètres → Espace de travail → Autorisations des agents**
 2. Choisissez une portée avec le contrôle segmenté : **Espace de travail**, **Agent**
    (puis sélectionnez l’agent), ou **Espace** (puis sélectionnez l’espace)
-3. Sur la ligne de la classe d’action, choisissez **Autoriser**, **Demander d’abord**
-   ou **Refuser**
+3. Sur la ligne de l’action, choisissez **Autoriser**, **Demander d’abord** ou **Refuser**
 4. Pour supprimer une règle que vous avez définie, appuyez sur le bouton de
    réinitialisation qui apparaît à la fin de cette ligne (**Revenir à la valeur
    héritée**) — la décision retombe sur la portée plus large
 
-Chaque ligne affiche le réglage de l’action sous forme d’étiquette de statut, ainsi
-qu’un badge indiquant d’où elle vient : **Cette portée**, **Hérité** ou **Valeur
-par défaut**. La matrice est résolue au niveau du mode Agent (`chat`), donc
-**Préréglage du mode** n’apparaît jamais ici — utilisez la sonde « et si ? » avec
-un mode en lecture seule sélectionné pour voir cette couche.
+Chaque ligne indique l’origine de son réglage : **Cette portée**, **Hérité** ou **Valeur par défaut**. **Supprimer espaces, pipelines et exécutions** et **Modifier pipelines, déclencheurs et planifications** n’offrent pas **Autoriser** : une personne répond à chacune. Les actions et leurs valeurs par défaut sont listées dans [Garde-fous](/fr-FR/manuel/concepts/garde-fous/#actionclass-une-taxonomie-volontairement-fermée).
 
-L’écriture d’une règle exige le rôle `admin`. La lecture de la matrice, non.
+La portée la plus étroite l’emporte : une règle **Espace** prime sur une règle **Agent**, qui prime sur une règle **Espace de travail**, si bien qu’une **Autoriser** au niveau de l’espace de travail ne passe pas outre un **Refuser** défini pour un espace. Une **Demander d’abord** sans personne connectée pour répondre est refusée.
 
 Point de contrôle : définissez **Pousser vers un dépôt distant** sur **Refuser** au
 niveau de la portée espace de travail, puis lancez la sonde « et si ? » ci-dessous
 sur `git push origin main`. Le résultat indique `deny` avec la source `workspace`.
 
+## Partir d’un modèle
+
+1. Sur la même page, sous **Modèles de politique**, choisissez **Stricte**, **Équilibrée** ou **Permissive**, puis appuyez sur **Appliquer**
+2. Ajustez certaines lignes de la matrice comme indiqué ci-dessus
+
+Un modèle écrit des règles d’espace de travail ordinaires, en remplaçant le réglage de votre espace de travail pour chaque action qu’il nomme. Chaque modèle refuse les push vers `main`, `master`, `release/*` et `production`. **Copier la politique** et **Coller la politique** déplacent les règles d’un espace de travail vers un autre.
+
 ## Consulter et révoquer les approbations temporaires
 
-Répondre à une carte d’approbation par **Approuver pour 8 heures** écrit une approbation temporaire : une règle qui laisse passer le même type d’action sans demander, jusqu’à son terme. Chacune figure sur cette page, sous l’action à laquelle elle se rapporte.
+Répondre à une carte d’approbation par **Approuver pour 8 heures** écrit une approbation temporaire : une règle qui laisse passer le même type d’action sans demander, jusqu’à son terme.
 
 1. Ouvrez **Paramètres → Espace de travail → Autorisations des agents** et choisissez la portée. Une approbation est écrite pour l’espace d’où venait la question : choisissez donc **Espace**, puis cet espace
-2. Sous la ligne de l’action, lisez l’entrée : ce qu’elle autorise (par exemple, les push vers les branches correspondant à `feature/**`), la mention **Approbation temporaire**, qui l’a donnée lorsqu’il s’agit de quelqu’un d’autre, et quand elle prend fin
+2. Sous la ligne de l’action, lisez l’entrée : ce qu’elle autorise (par exemple, les push
+   vers les branches correspondant à `feature/**`), qui l’a donnée et quand elle prend fin
 3. Pour y mettre fin tout de suite, pointez sur l’entrée et appuyez sur **Révoquer**. Les agents redemandent dès leur action suivante
 
-La ligne continue d’afficher le réglage propre à l’action, et une ligne en dessous compte les cas listés plus bas qui sont autorisés malgré tout. Les règles conditionnelles écrites par un modèle apparaissent dans la même liste, et les règles de commande dans un groupe **Commandes** après la dernière action. À la portée espace de travail, une note sous le résumé compte les approbations temporaires définies pour des espaces ou des agents particuliers. Pour un espace ou un agent, elle compte celles de l’espace de travail, qui s’y appliquent aussi.
-
-Une approbation temporaire ne fait qu’épargner une question. Elle ne l’emporte jamais sur **Refuser** : si vous réglez une action sur **Refuser** pendant qu’une approbation est en cours, son entrée indique **sans effet si l'action est sur Refuser** jusqu’à ce qu’elle prenne fin ou que vous la révoquiez. Modifier le réglage d’une action laisse ses approbations temporaires en place, et en révoquer une laisse le réglage.
-
-## Comprendre comment une décision est résolue
-
-La résolution applique **d’abord la spécificité, puis la restrictivité** :
-
-1. Les règles d’**Espace**, puis d’**Agent**, puis d’**Espace de travail**. La
-   première portée comportant une règle correspondante décide, et la résolution
-   s’arrête
-2. Si aucune règle ne correspond, le **Préréglage du mode** s’applique — un mode
-   en lecture seule (Plan, Revue, Orchestration) refuse douze des quatorze classes
-3. Si le mode n’a rien à dire, la **Valeur par défaut** s’applique
-
-Au sein d’une même portée, une règle de commande se résout par le préfixe
-correspondant le plus long, et un conflit de même spécificité se résout **au plus
-restrictif** — refuser l’emporte sur demander d’abord, qui l’emporte sur autoriser.
-Une action qui déclare plusieurs classes résout chacune indépendamment, puis les
-combine selon le plus restrictif.
-
-:::caution[Autoriser ne l’emporte pas sur refuser]
-Une règle plus étroite l’emporte par sa spécificité, et une égalité est tranchée
-par la restrictivité — ainsi, un **Autoriser** au niveau de la portée espace de
-travail ne supplante un **Refuser** nulle part.
-:::
-
-Une décision **Demander d’abord** fait apparaître une seule demande d’approbation
-couvrant toutes les classes résolues en `prompt`. **Sans approbateur connecté,
-elle est refusée**, pour les commandes shell comme pour les appels d’outils du
-harnais. C’est délibéré : une exécution sans garde-fou est pire qu’une exécution
-refusée.
-
-### Classes d’action et valeurs par défaut
-
-| Classe d’action                             | Valeur par défaut |
-| ------------------------------------------- | ----------------- |
-| Supprimer un fichier                        | Demander d’abord  |
-| Écrire hors de l’arbre de travail           | Autoriser         |
-| Créer un commit                             | Autoriser         |
-| Pousser vers un dépôt distant               | Demander d’abord  |
-| Ouvrir une pull request                     | Demander d’abord  |
-| Mettre à jour ou fusionner une pull request | Demander d’abord  |
-| Écrire dans un outil de suivi externe       | Demander d’abord  |
-| Accéder au réseau                           | Autoriser         |
-| Lire un secret                              | Autoriser         |
-| Installer un paquet                         | Autoriser         |
-| Exécuter un processus                       | Autoriser         |
-| Modifier la structure de l’espace de travail | Autoriser         |
-| Piloter une enceinte (rig)                  | Autoriser         |
-| Exécuter des commandes sur l'hôte           | Demander d’abord  |
-
-La taxonomie est fermée. Un nouvel outil livré sans déclarer ses classes échoue à
-un test de cliquet en CI, de sorte que rien n’arrive avec un ensemble d’effets
-silencieusement vide.
+Une approbation temporaire ne l’emporte jamais sur **Refuser** : si vous réglez une action sur **Refuser** pendant qu’une approbation est en cours, son entrée indique **sans effet si l'action est sur Refuser** jusqu’à ce qu’elle prenne fin ou que vous la révoquiez.
 
 ## Tester une règle avec la sonde « et si ? »
 
-Avant de modifier une règle, vérifiez comment la politique actuelle la résout
-déjà.
-
 1. Sur la même page, faites défiler jusqu’à **Et si ?**
-2. Choisissez une **Action** (l’une des quatorze classes)
-3. Renseignez éventuellement **Commande** (par exemple `git push origin main`),
-   **Agent**, **Espace** et **Mode**
+2. Choisissez une **Action**
+3. Renseignez éventuellement **Commande (facultatif)** (par exemple `git push origin main`), **Agent (facultatif)**, **Espace (facultatif)** et **Mode**
 4. Lisez le résultat : la décision, la raison et **Source :**
 
-La sonde exécute le même résolveur que le chemin d’application, sur vos règles
-actives, si bien que la réponse est exacte. Lorsqu’une approbation temporaire décide, la source indique **Approbation temporaire** suivie de sa portée. Si la réponse vous surprend, modifiez une règle dans la matrice ci-dessus et relancez la sonde.
+La sonde utilise le même résolveur que celui qu’utilisent les agents, si bien que la réponse est exacte. Choisissez un mode en lecture seule pour voir la couche **Préréglage du mode**, que la matrice n’affiche pas.
 
 ## Régler le cadran d’autonomie d’un espace
 
-Le cadran s’applique par agent et par espace, et il se combine avec les règles
-plutôt que de les remplacer.
-
 1. Ouvrez l’espace
 2. Ouvrez **Gérer les participants** depuis l’en-tête de l’espace
-3. Sous **Autonomie**, sur la ligne de l’agent, choisissez un niveau :
+3. Sous **Autonomie**, sur la ligne de l’agent, choisissez **Par défaut**, **Proposer uniquement**, **Agir avec approbation** ou **Agir librement**
 
-| Niveau                    | Effet                                                                                                              |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| **Par défaut**            | Aucun réglage d’espace — se comporte comme **Agir avec approbation**                                               |
-| **Proposer uniquement**   | Chaque outil soumis à un garde-fou est refusé d’emblée, avec un message invitant l’agent à proposer l’action à la place |
-| **Agir avec approbation** | Les actions risquées butent sur la barrière d’approbation à refus par défaut                                       |
-| **Agir librement**        | Pré-approuve tout ce qui n’a pas été résolu en refus catégorique                                                   |
-
-:::caution[Agir librement absorbe toutes les demandes]
-Sous **Agir librement**, une décision **Demander d’abord** est accordée sans vous
-demander votre avis. Seul un `deny` — provenant d’une règle, du préréglage du mode
-ou d’une valeur par défaut — bloque encore. Réservez-le aux moments où vous
-surveillez l’espace, pas comme réglage par défaut.
-:::
-
-Le cadran n’atteint que le harnais intégré. L’adaptateur Claude Code exécute ses
-propres outils en dehors de cette barrière.
+**Proposer uniquement** refuse chaque action soumise à garde, et l’agent la propose à la place dans un message. **Agir librement** ne saute que les questions qu’aucune règle n’a posées ; une règle **Demander d’abord** demande toujours. **Par défaut** se comporte comme **Agir avec approbation**.
 
 ## Savoir où les garde-fous ne portent pas
 
-Le tableau **Où les règles sont appliquées**, en bas de la même page, en est la
-version dans l’application : pour chaque classe d’effet, il indique si chaque
-exécuteur l’intercepte au niveau du contrôle par règle, la laisse au bac à sable,
-ou ne peut pas l’intercepter du tout.
-
-- **L’adaptateur Claude Code** n’est que partiellement soumis au garde-fou pour
-  ses propres appels d’outils. Claude Code est lancé avec
-  `--dangerously-skip-permissions`, si bien que ses appels de lecture,
-  d’écriture et d’édition ne passent jamais par le garde-fou. Ses commandes bash
-  l’atteignent via un hook qui classe la ligne de commande, et ses push passent
-  par la passerelle de push comme ceux de tout agent. La surface d’outils MCP
-  vers laquelle il rappelle et la commande shell que Control Center lance pour
-  le démarrer sont également soumises au garde-fou.
-- **Le verbe de sortie propre à un mode** (`submit_plan`, `propose_orchestration`)
-  est épinglé et ne peut jamais être refusé — sinon un mode serait structurellement
-  incapable de produire son unique livrable.
-- **Que le bac à sable étaye ou non ces règles dépend de l’hôte.** Là où
-  `cc_server` trouve un backend, il enveloppe la CLI Claude Code et l’outil `bash`
-  du harnais, de sorte qu’une règle que vous n’avez pas écrite repose tout de même
-  sur un socle OS. Sous **Windows, il n’y en a aucun**, et sous Linux ou WSL2 sans
-  `bwrap` et `socat`, il n’y en a pas non plus — là, les garde-fous et la surface
-  d’outils du mode constituent toute l’application, et non une seconde ligne de
-  défense. Vérifiez dans quel cas vous vous trouvez avec
-  [Configurer les politiques de bac à sable](/fr-FR/manuel/guides/politiques-de-bac-a-sable/).
+- **Les lectures de Claude Code** ne passent jamais par le garde. Ses commandes shell, ses écritures de fichiers et ses appels web le traversent, et ses push passent par la passerelle de push comme ceux de chaque agent.
+- **Le verbe de sortie propre à un mode** (`submit_plan`, `propose_orchestration`) n’est pas bloqué par **Proposer uniquement**, si bien que le mode peut encore livrer.
+- **Sans bac à sable**, ces règles constituent toute l’application, et non une seconde ligne de défense. Pour savoir dans quel cas vous êtes, consultez [Configurer les politiques de bac à sable](/fr-FR/manuel/guides/politiques-de-bac-a-sable/#vérifier-si-vos-exécutions-dagent-sont-isolées).
 
 ## Guides connexes
 

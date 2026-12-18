@@ -2,10 +2,10 @@
 title: Vytvářejte a spravujte tickety
 description: Založ ticket, posuň ho životním cyklem, přidej štítky a vazby a zapiš, kdo co vlastní.
 slug: cs-CZ/prirucka/navody/sprava-ticketu
-sourceHash: d6776f22cd569564bfb54efe3b06738519ea2f36
+sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
 ---
 
-Tenhle návod ukáže, jak tickety zakládat a spravovat.
+Tickety se vytvářejí u poskytovatele ticketů pracovního prostoru: ve výchozím stavu **Místní**, nebo Linear (viz [Nastav integraci s Linear](/cs-CZ/prirucka/navody/integrace-linear/)).
 
 ## Založ ticket
 
@@ -16,16 +16,12 @@ Tenhle návod ukáže, jak tickety zakládat a spravovat.
 3. Vyplň:
    - **Název** — krátké shrnutí. Je to jediné povinné pole.
    - **Popis** — markdown, s lištou formátování.
-   - **Stav** — **K udělání** (výchozí) nebo **Backlog**. Rozjeté a koncové
-     stavy přijdou až životním cyklem, ne při založení.
+   - **Stav** — **K udělání** (výchozí), nebo **Backlog**.
    - **Priorita** — žádná, urgentní, vysoká, střední nebo nízká.
    - **Přiřazený** — ty, nebo kterýkoli agent v pracovním prostoru.
    - **Projekt** — volitelné seskupení.
 4. Stiskni **Vytvořit**, nebo nejdřív zapni **Vytvořit další**, ať dialog
    zůstane otevřený pro rychlé zadávání.
-
-V dialogu není výběr poskytovatele. Ticket se založí u aktivního poskytovatele
-ticketingu pracovního prostoru.
 
 ### Od agenta
 
@@ -33,94 +29,33 @@ Požádej agenta v prostoru:
 
 > Založ ticket na opravu timeoutu přihlášení při pomalém spojení.
 
-Zavolá nástroj MCP `create_ticket`. Priorita na tom nástroji je **celé číslo**,
-ne název:
-
-```
-create_ticket(
-  workspace_id: "...",
-  title: "Fix login timeout on slow connections",
-  description: "...",
-  priority: 2
-)
-```
-
-| Hodnota | Priorita |
-| ------- | -------- |
-| `0`     | Žádná    |
-| `1`     | Urgentní |
-| `2`     | Vysoká   |
-| `3`     | Střední  |
-| `4`     | Nízká    |
-
-Povinné jsou jen `workspace_id` a `title`. `description`, `priority`,
-`assignee` (id agenta) a `team_id` jsou volitelné. Nástroj je zařazený jako
-zápis synchronizace dodavatele a před spuštěním si vyžádá tvé schválení.
+Volá nástroj `create_ticket`, který se před během zeptá na tvé schválení.
 
 ## Změň stav ticketu
 
-Tickety jdou tímhle životním cyklem:
+Změň ho v řádku **Stav** v postranní liště vlastností ticketu, v podnabídce **Stav** v kontextové nabídce ticketu, nebo v čipu **Stav** na plovoucí liště po výběru několika ticketů.
 
-```
-backlog → open → inProgress ⇄ blocked
-                    ↓   ↑
-                 inReview
-                    ↓
-              done / failed   (terminal)
-```
+Ticket můžeš přesunout do libovolného stavu, který výběr nabízí, včetně znovuotevření ticketu ve stavu **Hotovo** nebo **Zrušeno**. Stav **Selhalo** nastavují jen agenti. Agenti jsou vázáni životním cyklem z [Reference životního cyklu ticketu](/cs-CZ/prirucka/referencni-prirucka/zivotni-cyklus-ticketu/).
 
-`done`, `failed` a `cancelled` jsou koncové. `cancelled` je dostupné z každého
-nekoncového stavu. `done` a `failed` jsou dostupné z `inProgress` nebo
-`inReview`. `open` může přejít i přímo do `blocked`. Výběr stavu v rozhraní
-nabízí každý stav kromě `failed`. Ten nastavují agenti přes `fail_ticket`.
-
-Změnu uděláš kterýmkoli z těchto způsobů:
-
-- řádek **Stav** v liště vlastností ticketu,
-- podnabídka **Stav** v nabídce pravého tlačítka u ticketu v seznamu,
-- čip **Stav** na plovoucí liště po hromadném výběru ticketů.
-
-:::note[Graf životního cyklu váže agenty, ne tebe]
-Každá změna stavu z rozhraní projde natvrdo a graf úplně obejde. Ticket můžeš
-přesunout na jakýkoli stav, který výběr nabízí, včetně znovuotevření ticketu
-ve stavu `done`, `failed` nebo `cancelled`. Výběr `failed` jako cíl nenabízí.
-Diagram výše platí pro agenty a automatizaci: nepovolený přechod z nástroje
-MCP nebo rekoncileru se zapíše do logu a ignoruje, takže se neprovede.
-:::
-
-Změny stavu publikují doménové události (`TicketStatusChanged`,
-`TicketCompleted` a další), které umí spustit pipeline. Viz
-[Nastavte spouštěče pipeline](/cs-CZ/prirucka/navody/spoustece-pipeline/).
+Změny stavu publikují doménové události, které umí spustit pipeline. Viz [Nastav spouštěče pipeline](/cs-CZ/prirucka/navody/spoustece-pipeline/).
 
 ## Přiřaď ticket
 
 1. Otevři ticket.
-2. V liště vlastností nastav **Přiřazený** — sebe, jiného člena pracovního
-   prostoru, nebo agenta.
+2. V liště vlastností nastav **Přiřazený** na sebe nebo na agenta.
 
-:::caution[Přiřazení nespustí žádnou práci]
-Přiřazení zapíše vlastnictví a nic víc. Nevznikne prostor, nezmění se stav
-a neodešle se agent. `TicketAssigned` je čistý auditní signál a žádný
-dispečer za ním nestojí. Aby agent začal pracovat, napiš mu v prostoru
-(viz [Chatujte s agentem](/cs-CZ/prirucka/navody/chat-s-agentem/)).
-
-Jediná výjimka: `TicketAssigned` je typ události, na který můžeš navázat
-spouštěč pipeline, takže vlastní šablona na přiřazení zareaguje.
+:::caution[Přiřazení nic nespustí]
+Přiřazení zaznamenává vlastnictví. Aby agent začal pracovat, napiš mu ve prostoru (viz [Deleguj práci agentům](/cs-CZ/prirucka/navody/delegovani-ticketu/)), nebo pipeline dej spouštěč **Ticket přiřazen**.
 :::
 
 ## Přidej štítky
 
-Štítky se dávají hromadně ze seznamu ticketů, ne z jednoho ticketu. Lišta
-vlastností ovládání štítků nemá.
+Štítky se dávají hromadně ze seznamu ticketů, ne z jednoho ticketu.
 
 1. Najeď na řádek v seznamu ticketů a zaškrtni políčko. Zaškrtni jich tolik,
    kolik potřebuješ. Jakmile je něco vybrané, objeví se plovoucí lišta.
 2. Na té liště otevři čip **Štítky**.
-3. Vyber štítek. Přidá se ke každému vybranému ticketu, který ho ještě nemá.
-   Stávající štítky se nikdy nesmažou. **Vymazat štítky** je sundá všechny.
-   Výběr nabízí štítky, které už v pracovním prostoru na nějakém ticketu
-   jsou. Agenti umí přidat nový název přes `update_ticket` nebo
-   `tickets.patch`.
+3. Vyber štítek. Přidá se ke každému vybranému ticketu, který ho ještě nemá; stávající štítky se nikdy nesmažou. **Vymazat štítky** je sundá všechny. Výběr nabízí štítky, které už v pracovním prostoru na nějakém ticketu jsou; nový název může přidat agent.
 
 ## Propoj tickety
 
@@ -128,44 +63,24 @@ Vazby jsou na kartě **Vztahy** v liště vlastností ticketu, nebo pod
 **Propojit s** v nabídce pravého tlačítka v seznamu.
 
 1. Otevři ticket a najdi kartu **Vztahy**.
-2. Stiskni její tlačítko přidání a zvol vazbu:
-
-| Vazba              | Význam                                  |
-| ------------------ | --------------------------------------- |
-| **Podúkol…**       | Rodič tohoto ticketu je ten druhý       |
-| **Nadřazený…**     | Druhý ticket je dítětem tohoto          |
-| **Blokováno…**     | Tento ticket je blokovaný tím druhým    |
-| **Blokuje…**       | Tento ticket blokuje ten druhý          |
-| **Související s…** | Symetrické, bez naznačeného směru       |
-| **Duplicita…**     | Tento ticket duplikuje ten druhý        |
-
+2. Stiskni jeho tlačítko přidání a vyber vztah: **Podúkol…**, **Nadřazený…**, **Blokováno…**, **Blokuje…**, **Související s…** nebo **Duplicita…**.
 3. Vyber cílový ticket.
 
-**Duplikováno** se ukáže na kartě, ve výběru ale ne. Je to inverze
-**Duplicita** a nastavuje se z druhého ticketu. Každá uvedená vazba se dá
-kliknutím otevřít a po najetí myší odebrat.
+Každý vztah v seznamu otevře propojený ticket po kliknutí a dá se odebrat při najetí myší.
 
-Rodič a podúkol se ukládají na ticketu samotném, ne jako řádky vazeb, takže
-smazání rodiče se kaskádově přenese na děti (viz níže). Blokující a
-související vazby se s ním nesmažou.
+## Propoj pull request
+
+Na kartě **Propojené pull requesty** v liště vlastností stiskni **Propojit pull request** a vyber otevřený pull request.
 
 ## Přidej spolupracovníky
 
-Spolupracovníci jsou seznam na ticketu: kdo se podílí a v jaké roli.
+Spolupracovníci jsou seznam na ticketu: kdo se podílí a v jaké roli. Nedávají přístup k ničemu.
 
 1. Otevři ticket.
 2. Na kartě **Přidat spolupracovníka** stiskni ovládání s osobou a plus.
 3. Vyber agenta.
 
-Tři role jsou **assignee**, **collaborator** (výchozí) a **reviewer**. Výběr
-v rozhraní nabízí jen agenty pracovního prostoru a vždy zapíše výchozí roli.
-Lidé se můžou objevit jako řádky, v té nabídce ale nejsou. Nástroj MCP
-`add_ticket_collaborator` přijímá `role`.
-
-Přidání spolupracovníka zapíše řádek a nepublikuje žádnou doménovou událost.
-Přístup do prostoru tím nezíská. Agenta do konverzace přidej jako účastníka
-ze záhlaví prostoru. Viz
-[Prostory](/cs-CZ/prirucka/navody/prostory/).
+Chceš-li místo toho do konverzace přidat agenta, přidej ho jako účastníka z hlavičky prostoru. Viz [Prostory](/cs-CZ/prirucka/navody/prostory/).
 
 ## Smaž ticket
 
@@ -173,9 +88,7 @@ ze záhlaví prostoru. Viz
 nebo jako akce smazání na plovoucí liště po hromadném výběru.
 
 :::caution[Smazání je jen místní]
-Ticket z externího trackeru se tam nesmaže. Žádný poskytovatel to neumí,
-takže se při další synchronizaci může objevit znovu. Mazání je kaskádové:
-spolupracovníci ticketu a všechny dětské tickety jdou s ním.
+Ticket z externího trackeru se tam nesmaže, takže se při další synchronizaci může objevit znovu. Jeho podúkoly zůstanou jako tickety nejvyšší úrovně.
 :::
 
 ## Související návody
@@ -188,4 +101,4 @@ spolupracovníci ticketu a všechny dětské tickety jdou s ním.
 ## Související koncepty
 
 - [Tickety a delegování](/cs-CZ/prirucka/koncepty/tickety/)
-- [Doménové události](/cs-CZ/prirucka/koncepty/domenove-udalosti/)
+- [Doménové události](/cs-CZ/prirucka/referencni-prirucka/domenove-udalosti/#tickety)

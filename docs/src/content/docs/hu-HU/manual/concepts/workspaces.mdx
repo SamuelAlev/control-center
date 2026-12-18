@@ -1,8 +1,8 @@
 ---
 title: Munkaterületek és elszigetelés
-description: Miért jelent a munkaterület szigorú bérlői határt, hogyan teszi ezt a határt strukturálissá az adatbázisok szétválasztása, és mi az, ami szándékosan átlépi.
+description: Miért szigorú határ a munkaterület, mi tartozik bele, mi közös a szerveren, és hogyan jönnek létre, törlődnek és költöztethetők a munkaterületek.
 slug: hu-HU/kezikonyv/fogalmak/munkateruletek
-sourceHash: 63afb5def641eee7fde68bd58c4af67242480e06
+sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
 ---
 
 ## Mi a munkaterület?
@@ -11,128 +11,49 @@ A munkaterület a legfelső szintű elszigetelési bérlő a Control Centerben. 
 
 Egy tipikus munkaterület egy projekthez vagy egy kódbázishoz rendelhető. Lehetnek külön munkaterületei „api-service”, „frontend-v2” és „infrastructure” néven.
 
-## Munkaterület-hatókörű adatok
+## Egy munkaterület, egy adatbázis
 
-Egy munkaterület sorai az adott munkaterület saját SQLite-fájljában élnek, a `<dataDir>/<workspaceId>/workspace.db` útvonalon. Minden munkaterület könyvtárat kap, nem csupasz fájlt, mert a munkaterület többet halmoz fel egy adatbázisnál — beszélgetésenkénti worktree-k, az ügynök- és készségfájlok, csevegőbot-hitelesítő adatok —, és ha mappát kap, mindez együtt él és együtt törlődik.
+Minden munkaterület adatait a saját adatbázisfájljában tárolja a szerveren: ügynökök, tárolók, terek és beszélgetéseik, jegyek és projektek, memória, folyamatok és futásaik, pull request-állapotok, futásnaplók, tagok, meghívók és tárolóengedélyek. A mappája a szerveren azt is tartalmazza, ami nem adatbázissor, például a terek munkafáit, az ügynök- és készségfájlokat, valamint a csevegőbotok hitelesítő adatait. A kódindex és a forge-adatok gyorsítótára külön fájlokként az adatbázis mellett áll; mindkettő hiány esetén újraépül, és kimarad a biztonsági mentésekből.
 
-| Entitás                                          | Hatókör                                              |
-| ------------------------------------------------ | ---------------------------------------------------- |
-| Ügynökök                                         | Pontosan egy munkaterülethez tartoznak               |
-| Tárolók                                          | Egy munkaterületbe regisztrálva (lásd alább)         |
-| Terek, beszélgetések és üzenetek                 | Munkaterület-hatókörű                                |
-| Jegyek, projektek, tervek, orchestrációk         | Munkaterület-hatókörű                                |
-| Memóriatények, szabályzatok, domainek, hozzáférési engedélyek | Munkaterület-hatókörű                   |
-| Pipeline-futtatások, sablonok, eseményindítók    | Munkaterület-hatókörű                                |
-| Pull requestek állapota, átnézési terek, átnézési kohorszok | Munkaterület-hatókörű                        |
-| Ügynökfuttatási naplók és munkamemória           | Munkaterület-hatókörű                                |
-| Tagok, meghívók, tárolónkénti engedélyek          | Munkaterület-hatókörű                               |
-| Kódgráf-szimbólumok és élek                      | A munkaterület fájlján belül `repoId` szerint határolva |
+Mivel a határ egy fájl, az elszigeteltség szerkezeti, nem pedig olyan szűrő, amelyre valakinek emlékeznie kell. Minden művelet megnevezi azt a munkaterületet, amelyen végrehajtódik; a szerveren nincs implicit „aktuális munkaterület”. Egy másik munkaterülethez tartozó azonosítót a rendszer elutasít, és nem válaszol rá csendben. A munkaterület ügynökei nem üzenhetnek egy másik munkaterület ügynökeinek, nem olvashatják egy másik munkaterület memóriáját, és nem láthatják annak jegyeit.
 
-E sorok többsége `workspaceId` oszlopot hordoz; az elszigetelést külön adatbázisfájlok kényszerítik ki. Lásd alább az elszigetelési invariánst.
-
-## A tárolók munkaterület-hatókörűek; a munkaterületek közötti azonosságot az útvonal adja
-
-Egy tárolósor a saját munkaterületének adatbázisfájljában él — maga a fájl _a_ hatókör, ezért a táblának nincs `workspaceId` oszlopa és nincs kapcsolótáblája.
-
-Egy tárolót a Beállítások → Munkaterület → Tárolók menüpontban adhat hozzá egy munkaterülethez. Ugyanazon checkout két munkaterületbe való regisztrálása két független sort hoz létre, két azonosítóval; a tároló azonossága a munkaterületek _között_ a fájlrendszerbeli útvonal (vagy a GitHub tulajdonos/név) alapján áll fenn, soha nem azonosító alapján.
-
-A regisztrálás szigorú: az útvonalnak egy git-munkafán belül kell lennie, rendelkeznie kell `origin` remote-mal, és annak a remote-nak egy támogatott kódhosztra kell mutatnia (github.com, gitlab.com vagy bitbucket.org). A kódhoszt a remote-ból olvasódik ki, és a tárolón tárolódik, így egy munkaterület mindhárom forrásból tarthat tárolókat. Bármi más elutasításra kerül. A mappaböngésző, amelyből választ, a **szerver gazdagépének** fájlrendszerét listázza, a szerver `--repo-roots` engedélyezési listájára szűkítve (amely alapértelmezés szerint a szerverfelhasználó otthoni könyvtára).
-
-Egy tároló eltávolítása egy munkaterületből nyomban törli a sort, és kaszkádolja a kódgráf-szimbólumait, éleit, fájljait, index-ellenőrzőpontjait és a tagonkénti engedélyeit. A lemezen lévő checkout érintetlen marad.
-
-A kódgráf ugyanabban a fájlban él, `repoId` szerint kulcsolva, mert a különböző munkaterületeken lehet ugyanaz a tároló különböző ágakon, különböző kóddal.
-
-## Az elszigetelési invariáns
-
-A munkaterületek közötti adatszivárgásokat hibaként kezeljük. Az elszigetelés **strukturális**, több szinten kikényszerítve:
-
-- **Adatbázisréteg.** Minden munkaterületnek saját SQLite-fájlja van, amelyet a `WorkspaceDatabaseManager.of(workspaceId)` oszt ki. Egy munkaterület adatbázisa nem deklarálja a `users`, `workspaces` vagy bármely más munkaterület tábláit, így a munkaterületek közötti olvasás nem olyan hiba, amit meg lehet írni — le sem fordul. A tárolók hívásonként oldják fel a DAO-jukat ahelyett, hogy gyorsítótáraznák, és mivel minden tárolómetódus kötelező `workspaceId` paramétert vár, a munkaterület soha nem következtethető ki és nem kaphat alapértelmezett értéket.
-- **A munkaterület-azonosító egy útvonalszegmens.** Mivel az azonosítóból könyvtárnév lesz, meg kell felelnie egy biztonságos, egyszeres szegmensű mintának (alfanumerikusan kezdődik, majd alfanumerikus karakterek, pontok, aláhúzások, kötőjelek; `..` nem szerepelhet). A termékben mindenhol UUID-k az azonosítók. Bármi más kivételt dob a megtisztítás helyett — ez az elérési út bejárása elleni védelem, és hangosan hibázik, ahelyett hogy egy munkaterület adatait olyan útvonalra írná, amelyet valaki más választott.
-- **Többrétegű védelem.** A `workspaceId` oszlopok továbbra is ott vannak, és továbbra is íródnak. Egy fájlon belül redundánsak, de változatlanul hagyják a szinkronfolyam-eseményindítókat, az FTS-indexeket és a meglévő soralakokat, és önleíróvá teszik a fájlt, amikor önmagában vizsgálják meg — erre támaszkodik az exportálás és az importálás.
-- **Domainréteg.** Az entitásokat azonosító alapján módosító szolgáltatások egyetlen szűk keresztmetszetnél ellenőrzik, hogy `entity.workspaceId == workspaceId`, mielőtt továbblépnének, és eltérés esetén `WorkspaceMismatchException` kivételt dobnak — ez a hangos hiba egy rossz kontextusból érkező azonosítóra. A hangos elutasítás számít: a csendes no-op elrejti a hibát, a továbblépés pedig szivárogtat.
-- **RPC-réteg.** A repo-RPC diszpécser a szűk keresztmetszet. Minden munkaterület-hatókörű műveletnek a saját argumentumai között kell hordoznia a `workspace_id`-t — nincs munkamenetenkénti „aktuális munkaterület”, ami szivároghatna, és az ismeretlen azonosítót not-found válaszként utasítja el, _mielőtt_ bármi adatbázist nyitna, így egy rossz azonosító nem hozhat létre szellem `workspace.db`-t. A valóban globális műveletek (a hírfolyam, a flottasor) kifejezett, felülvizsgált döntésként hatókör nélkülinek nyilvánítják magukat. Az MCP-eszközök ugyanezt a szabályt követik: minden munkaterület-hatókörű adatot érintő eszközhöz kötelező a `workspace_id`.
-- **A munkaterületek közötti fan-out felsorolható.** Egy több munkaterületre vonatkozó kérdés megválaszolása több adatbázis megnyitását jelenti. Ez a fan-out egyetlen segédfüggvényre, a `CrossWorkspaceQueries`-re korlátozódik, így a határt jogszerűen átlépő dolgok teljes listája egyetlen fájl hívási helyein él, ahelyett hogy dokumentációs megjegyzések mögé szóródna. Ezek a hívási helyek: szerver szintű aggregáció, indítási egyeztetők, megőrzési és GC-seprések, biztonsági mentés, eseményrouterek — és az alábbi tagsági keresés.
-- **A csak azonosító alapján történő hozzáférés nem elegendő.** Egy entitás UUID alapján történő kikeresése nem bizonyítja, hogy az a hívó munkaterületéhez tartozik. A fájlszétválasztás elérhetetlenné teszi a rossz fájlt; a domainrétegbeli érvényesítés elkapja a jogos fájlon keresztül érkező rossz azonosítót.
+A tárolók munkaterületenként kerülnek hozzáadásra. Ha ugyanazt a munkamásolatot két munkaterületen regisztrálja, az két független tárolót hoz létre, mindegyiknek saját kódindexszel és engedélyekkel. Lásd: [Tárolók hozzáadása munkaterülethez](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/).
 
 ## A hozzáférést a tagság adja, nem a párosítási kulcs
 
-Egy eszközhitelesítő adat birtoklása egy _eszközt_ hitelesít. Nem jogosít fel semmire egy munkaterületen belül. Minden munkaterület-hatókörű művelet feloldja a hívó tagsági szerepét, és kikényszerít egy, a művelet fajtájából levezetett minimumot — az olvasáshoz `guest`, a módosításhoz `member`, a destruktív művelethez `admin` szükséges —, a tárolótartalmat felfedő műveletek pedig ezenfelül ellenőrzik a hívó tárolónkénti engedélyét. Egy érvényes párosítási kulcs tagság nélkül `Not a member of this workspace` hibát kap.
+Az eszközhitelesítő adat birtoklása egy _eszközt_ hitelesít. Nem jogosít fel semmire munkaterületen belül. Minden munkaterületi művelet ellenőrzi a hívó szerepét abban a munkaterületen, a kódot feltáró műveletek pedig a hívó tárolóengedélyét is. Egy érvényes párosítási kulcs tagság nélkül a `Not a member of this workspace` hibát kap.
 
-Az elszigetelésre nézve ennek elegáns a következménye: a tagsági sorok a _munkaterület saját_ fájljában élnek, így a „ki van ebben a munkaterületben?” egy közönséges hatókörű olvasás. A fordított kérdés — „mely munkaterületekben vagyok benne?” — értelemszerűen fájlokra szóródik, ezért ez az egyik kevés engedélyezett `CrossWorkspaceQueries` fan-out, és ezt futtatja a munkaterületválasztó, mielőtt bármelyik munkaterületet kiválasztanák.
+A szerepkörökről és a jelenlétről lásd: [Többfelhasználós mód](/hu-HU/kezikonyv/fogalmak/tobbszereplos-mod/), a teendőkről pedig: [Tagok meghívása és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/tagok-kezelese/).
 
-A szereplétraihoz és a tárolónkénti engedélyekhez lásd a [többszereplős módot](/hu-HU/kezikonyv/fogalmak/tobbszereplos-mod/).
+## Mit oszt meg a szerver a munkaterületek között
 
-## A globális nyilvántartás
+Néhány dolog valóban szerverszintű, és minden munkaterületen kívül él:
 
-Nem minden munkaterület-hatókörű. Egy második adatbázis, a `<dataDir>/global.db` tartalmazza azt, ami valóban szerver szintű:
+- a munkaterületek listája, mindegyik nevével, logójával és tulajdonosával;
+- a személyek, beállításaik és párosított eszközeik: egy személy egyetlen fiókot jelent minden munkaterületen;
+- a hírfolyam, amely személyenként érvényes, így a hozzáadott folyam minden munkaterületen követi Önt;
+- a flottasor, amely feladatokat bérel ki a munkavégzőknek;
+- a telepítés szintű beállítások, például az SSO-kapcsolatok és a kezelt műveletszabályzatok, amelyek csak szigoríthatják a munkaterületek korlátait.
 
-- a **munkaterület-nyilvántartás**, hogy a váltó fel tudja sorolni az összes munkaterületet anélkül, hogy egyetlen munkaterületfájlt is megnyitna — és hogy egy munkaterület neve, logója, tulajdonosa, kézi sorrendje és soft-delete jelölője az általa leírt fájlon kívül éljen;
-- az **identitás**: felhasználók, felhasználói beállítások és párosított eszközök, mert egy ember egy felhasználó minden munkaterületen, és egy párosított eszköz túléli egy munkaterület törlését;
-- a **flottasor** (workerek, feladatok, elhelyezési napló), amelynek ütemezője minden ciklusban az egész sort összeveti minden workerrel;
-- a **hírfolyam**, amely felhasználónkénti (nem munkaterületenkénti) — egy folyam hozzáadása minden munkaterületre követi Önt;
-- a **`workspace_routes`**, a hitelesítés előtti index, amely megválaszolja, hogy „melyik munkaterület birtokolja ezt a kulcsot?” azoknak a belépési pontoknak, amelyek csak egy titokkal vagy egy átlátszatlan azonosítóval (egy meghívó-hash, egy webhook-token, egy deep link) érkeznek, munkaterület nélkül. A kihagyás ott not-found; szándékosan nincs beolvasási tartalék;
-- **telepítés szintű beállítások és identitás**: a telepítés-azonosító, gazdagép szintű beállítások, SSO-kapcsolatok és kezelt műveletszabályzatok (egy telepítés szintű korlát, amely csak szigoríthatja a munkaterület korlátait).
-
-Az indítás csak ezt a fájlt nyitja meg. A munkaterületfájlok lustán, az első érintéskor nyílnak meg, így az indítási költség lapos marad, függetlenül attól, mennyi előzményt halmoznak fel a munkaterületek, és a fájlonkénti `quick_check` árát az első használatkor fizetjük meg, nem a ready bannerhez vezető úton.
-
-Egy munkaterületfájl csak egy egysoros `workspace_meta` táblát hordoz az önazonosításhoz (az azonosítója, az őt létrehozó telepítés, a létrehozáskor használt sémaváltozat, és hogy mikor). Minden leíró adat egy munkaterületről a nyilvántartásban van.
+Az elemzések egyszerre egy munkaterületet mutatnak be; a munkaterület-választó és a váltó az egyetlen helyek, amelyek többet is felsorolnak.
 
 ## Munkaterület létrehozása
 
-Munkaterületet csak a [szerver tulajdonosa](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa) hozhat létre; az azonosítót a szerver adja. Munkaterület-adminisztrátor vagy tulajdonos nem hozhat létre másikat. Aki még nincs munkaterületen, a **Még nincs munkaterületen** üzenetet látja, amely arra kéri, hogy a szerver tulajdonosa hozzon létre egyet, vagy egy munkaterület-adminisztrátor hívja meg. A **Munkaterület hozzáadása** űrlap mindenki másnak ugyanezt mondja.
+Munkaterületet csak a [szerver tulajdonosa](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa) hozhat létre. Munkaterület-adminisztrátor vagy tulajdonos nem hozhat létre másikat. Aki még nincs munkaterületen, a **Még nincs munkaterületen** üzenetet látja, amely arra kéri, hogy a szerver tulajdonosa hozzon létre egyet, vagy egy munkaterület-adminisztrátor hívja meg.
 
-Egy munkaterület létrehozása többet tesz, mint egy nyilvántartási sor beszúrása. Egyetlen műveletben a szerver a létrehozó felhasználót `ownerUserId` értékkel jelöli meg, rögzíti e felhasználó tulajdonosi szerepű tagságát, és közzétesz egy `WorkspaceCreated` domaineseményt. Az eseményre figyelő hallgatók ezután idempotensen, a háttérben feltöltik:
+A létrehozó lesz a munkaterület tulajdonosa. Minden új munkaterület ezután a következőkkel töltődik fel:
 
-- egy **CEO-ügynököt**, valamint öt specialistát — `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer` —, akik a CEO-nak jelentenek;
-- a **beépített pipeline-sablonokat** és azok eseményindítóit (az esemény- és kézi indítók bekapcsolva érkeznek; az ütemezettek külön engedélyezést igényelnek, kivéve a napi worktree-GC seprést);
+- egy **CEO-ügynököt** és öt specialistát: `qa`, `architect`, `engineer`, `librarian` és `content-synthesizer`, akik a CEO-nak jelentenek;
+- a **beépített folyamatok** és azok indítói;
 - a **kezdő kiértékelési csomagokat**.
 
-Ez _minden_ munkaterületnél megtörténik, nem csak az elsőnél. A feltöltött ügynökök adapter nélkül jönnek létre, így a **Control Center (built-in)** futtatókörnyezeten futnak az Anthropic alapértelmezett modelljével (`claude-opus-4-8`, hacsak nem rögzít másikat) addig, amíg be nem állít egy adaptert és modellt ügynökönként a Beállítások → Munkaterület → Ügynökök menüpontban. Lásd az [ügynökmodellt](/hu-HU/kezikonyv/fogalmak/ugynokmodell/).
+Az automatikusan létrehozott ügynököknek nincs adaptere és modellje beállítva. Ezeket ügynökönként választhatja ki a **Beállítások → Munkaterület → Ügynökök** menüpontban. Lásd: [Az ügynökmodell](/hu-HU/kezikonyv/fogalmak/ugynokmodell/).
 
-A tulajdonosi tagság írása jelentősebb, mint amilyennek látszik: nélküle a frissen létrehozott munkaterületnek nem lennének tagjai, és minden munkaterület-hatókörű hívást elutasítanának, amelyet a létrehozó ezután tesz.
+## Törlés, exportálás és áthelyezés
 
-:::note[Az ügynökök nem hozhatnak létre munkaterületet]
-Nincs `create_workspace` MCP-eszköz. A munkaterületet a szerver tulajdonosa hozza létre a `workspace.create` hívással, amely `owner`-ként jelöli meg, és közzéteszi a `WorkspaceCreated` eseményt. A `workspace.upsert` csak a már létező munkaterületet frissíti; nem hoz létre újat, és soha nem változtatja meg a munkaterület tulajdonosát, ezt csak a **Tulajdonjog átadása** teszi meg.
-:::
+Csak a munkaterület **tulajdonosa** törölheti. A törlés azonnal eltávolítja a munkaterület adatbázisát és mappáját, és nem vonható vissza. A munkaterület ütemezett biztonsági mentései a szerver tulajdonosánál maradnak, aki begyűjtheti vagy törölheti őket.
 
-## Törlés, exportálás, importálás
-
-Egy munkaterület törlése **megjelöli a nyilvántartási sort, és leválasztja a könyvtárat**. A munkaterület eltűnik minden listából és keresésből. A nyilvántartási sor megmarad (soft-deleted), így az azonosítót továbbra is ismeri a biztonsági mentés és a karbantartás, a `workspace.delete` azonban azonnal eldobja a munkaterület könyvtárát — adatbázis, worktree-k, ügynökfájlok és a többi — a `WorkspaceDatabaseManager.dropAndClose` segítségével. Csak a munkaterület **tulajdonosa** törölheti.
-
-Mivel egy munkaterület egyetlen fájl, a munkaterület továbbadása fájlművelet, nem táblánkénti dump:
-
-- a `workspace.export` egyetlen `VACUUM INTO` — konzisztens, töredezettségmentesített pillanatkép, amelyet olvasási tranzakció alatt készít, miközben a szerver tovább szolgál.
-- a `workspace.import` átvesz egy ilyen fájlt, felülírva mindazt, amit a cél-munkaterület jelenleg tartalmaz. A beágyazott `workspace_meta` segítségével az import meg tudja különböztetni a „saját fájl, újra átvéve” esetet a „másik telepítésből származó fájl” esettől (utóbbi engedélyezett, de naplózott, nem láthatatlan).
-- a `server.backupNow` az egész telepítésről pillanatképet készít egy időbélyeggel ellátott könyvtárba, amely tükrözi az élő adatkönyvtárat — `manifest.json`, `global.db`, valamint munkaterületenként egy `<workspaceId>/workspace.db` —, így a visszaállítás nem más, mint visszamásolása.
-- a `server.listBackups` visszaolvassa ezt a könyvtárat, a legfrissebbel kezdve, az egyes pillanatképek méretével és munkaterületlistájával. Az a pillanatkép, amelynek hiányzik a manifestje, vagy olyan fájlokat nevez meg, amelyek nincsenek ott, akkor is jelentésre kerül, hiányosként megjelölve — elrejtésével egy üzemeltető azt hiheti, hogy van biztonsági mentése, holott nincs.
-
-A biztonsági mentési műveletek a **Beállítások → Szerver → Karbantartás**, a **Biztonsági mentés és visszaállítás** részben alatt találhatók: a **Biztonsági mentés most** pillanatképet készít a telepítésről, a lista megmutatja, mely pillanatképek teljesek, és a telepítés tulajdonosának megerősítés után lehetővé teszi azok törlését, valamint minden munkaterület felajánlja az exportálást és az importálást. A beépített **Workspace backup** pipeline heti ütemezéssel csak az adott munkaterület adatbázisát menti, és törli a beállított megőrzési korosztálynál régebbi saját mentéseit. Ezek a mentések ugyanezen az oldalon, munkaterületenként szerepelnek, ahol mindegyik visszaállítható, letölthető vagy törölhető. Egy munkaterület törlése után a mentései megmaradnak, hogy a telepítés tulajdonosa begyűjtse vagy eltávolítsa őket, mivel az ütemezése és a megőrzése vele együtt leáll. Egy munkaterület visszaállítása telepítési pillanatképből a `workspace.import`, a pillanatkép `<workspaceId>/workspace.db` fájljára irányítva; egy teljes telepítés visszaállítása továbbra is a pillanatképkönyvtár visszamásolása leállított szerver mellett.
-
-Egyik sem viszi magával a munkaterület-könyvtár többi részét. Egy munkaterület többet halmoz fel egy adatbázisnál — beillesztett képek, készség- és ügynökfájlok, csevegőhitelesítő adatok, worktree-k —, az exportálás és az importálás pedig a **fájlt** mozgatja, így minden, ami mellette van, a helyén marad. Ez a hitelesítő adatoknál szándékos, a worktree-knél eldobható; a többinél inkább tudnivaló korlát, mint szolgáltatás. A teljes táblázat a [mentési referenciában](/hu-HU/kezikonyv/referencia/mentes/#mit-nem-tartalmaz-egy-biztonsági-mentés) található.
-
-## Biztonsági mentés mozgatása a szerver és az eszköz között
-
-A fenti műveletek mindegyike a **szerveren** lévő útvonalakban beszél, ami csak akkor teljes válasz, ha a szerver az Ön saját gépe. Négy aláírt átviteli útvonal — [`/backup/workspace`, `/backup/snapshot`, `/backup/stored` és `/backup/restore`](/hu-HU/kezikonyv/referencia/mentes/#átviteli-útvonalak) — szállítja a bájtokat minden más topológia számára a hitelesített, titkosított erőforrás-alagúton keresztül, közvetlen kapcsolatokon és a relén át is. A nyilvános HTTP-útvonalak nem szolgálnak ki olvasható biztonsági mentési bájtokat, és az aláírt útvonalak továbbra is engedélyezést igényelnek. Az oldalon ez minden exportálás, minden pillanatkép és minden ütemezett mentés mellett egy **Letöltés** gomb (Ön választja ki, hová kerüljön), valamint a **Fájl választása és feltöltése** a visszaállításhoz abból a fájlból, amely az éppen használt gépen található. A feltöltés akkor működik, ha a szerver nem az Ön gépe: a `workspace.import` megköveteli, hogy a fájl már a gazdagépen legyen, és ez az, ahogyan odakerül.
-
-Három tulajdonságot érdemes ismerni:
-
-- **A letöltés friss másolatot készít, és a szerver semmit nem tart meg belőle.** A letöltés nem „hozd el az exportálás gomb által készített fájlt” — újra exportál, azt streameli, majd törli. A válasz `no-store` és `Accept-Ranges: none`, ugyanezen okból: egy folytatott tartomány két különböző exportot fűzne össze egyetlen fájlba, amely érvényesnek látszik, de nem az. Az ütemezett mentés a kivétel: az már létezik, így a letöltése azt a fájlt streameli, és a szerveren hagyja.
-- **A feltöltés lemezre streamelődik, soha nem pufferelődik**, mindkét végén, és az előkészített másolat minden kivezető úton törlődik — az elutasítást is beleértve. Egy munkaterület adatbázisa nem képernyőkép.
-- **Az átvitel a relén keresztül is működik.** A letöltések és feltöltések ugyanazt a titkosított erőforrás-alagutat használják, mint a közvetlen kapcsolatok; közvetlen HTTP-origin nem szükséges.
-
-A titkosítás az átvitelt védi menet közben, nem a szerveroldali adatbázist, a pillanatkép-könyvtárat vagy egy letöltött másolatot nyugalmi állapotban. A szerver üzemeltetője hozzáférhet az adott gazdagépen tárolt adatokhoz.
-
-:::note[Melyik útvonal kié]
-Az oldal által *mutatott* útvonalak — a pillanatkép-könyvtár, az exportálás által írt fájl, az import által olvasott forrás — azon a gépen vannak, amelyen a `cc_server` fut. A **letöltés** által jelentett útvonal azon a gépen van, amelynél Ön ül. Ez a megkülönböztetés az oka annak, hogy mindkettő létezik: az első az, amire egy karbantartó szkriptnek vagy egy ssh-munkamenetnek van szüksége, a második pedig az, amire egy biztonsági mentést gyűjtő embernek.
-:::
-
-## Több munkaterület
-
-Több munkaterületet futtathat egymás mellett. Mindegyik önállóan működik: az egyik munkaterületen lévő ügynökök nem küldhetnek üzenetet egy másik munkaterület ügynökeinek, nem olvashatják egy másik munkaterület memóriáját, és nem láthatják annak jegyeit. Az ügynökök közötti üzenetküldés címzettfeloldása pontos, és soha nem lép át munkaterületet.
-
-Nincs munkaterületek közötti irányítópult. A `/workspaces/:workspaceId/observability` címen található elemzőfelület egy korlátos, globális, a legutóbbi futtatásokból álló folyamra iratkozik fel, és azonnal az aktív munkaterületre szűkíti, így ott egyszerre egy munkaterületet lát. Az egyetlen valóban több munkaterületet érintő felület, amelyhez egy ember hozzáfér, a munkaterületválasztó és a váltó.
-
-Egy gyakorlati korlát, amit érdemes tudni: egy használatban lévő munkaterület nyitva marad — nincs LRU. 32 ilyen felett a szerver figyelmeztet, nem pedig elutasít, mert minden nyitott fájl egy háttér-izolátumot és egy lapgyorsítótárat tart. A munkaterületek közötti fan-out csak átmenetileg nyit meg fájlokat, és utána bezárja őket, ha semmi más nem tartotta őket igénybe.
+Mivel a munkaterület egyetlen fájl, az áthelyezés fájlművelet: egy adminisztrátor konzisztens másolatot exportál, miközben a szerver fut, a szerver tulajdonosa pedig importálja azt ebbe vagy egy másik telepítésbe. A biztonsági mentések, exportok és importok csak az adatbázist viszik át, a munkaterület mappájának többi részét nem. Lásd: [Biztonsági mentés és visszaállítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/mentes-es-visszaallitas/) és [Mit nem tartalmaz a biztonsági mentés](/hu-HU/kezikonyv/referencia/mentes/#mit-nem-tartalmaz-egy-biztonsági-mentés).
 
 ## Kapcsolódó fogalmak
 

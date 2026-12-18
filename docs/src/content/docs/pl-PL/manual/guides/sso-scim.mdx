@@ -2,68 +2,47 @@
 title: Provisionuj użytkowników przez SCIM
 description: Pozwól dostawcy tożsamości (IdP) automatycznie tworzyć, aktualizować i cofać aprowizację kont Control Center.
 slug: pl-PL/podrecznik/poradniki/sso-scim
-sourceHash: 6a1dc7732fbacb9af03673d327e1a996ac5e25c9
+sourceHash: d76ca1137c5c22855af868ac4a394c53dfb512cf
 ---
 
-Skorzystaj z tego poradnika, gdy chcesz kontrolować cykl życia kont —
-odejście użytkownika musi automatycznie unieważnić dostęp, a nie tylko
-zablokować przyszłe logowania. SCIM to protokół wypychania, którego
-dostawcy tożsamości (Okta, Entra ID i inni) używają dokładnie w tym celu.
+Używaj SCIM, gdy wyłączanie kont u Twojego IdP (Okta, Entra ID i inni) ma odbierać dostęp do Control Center, a nie tylko blokować przyszłe logowania.
 
 ## Wymagania wstępne
 
-- działające SSO ([samouczek SSO](/pl-PL/podrecznik/samouczki/sso) albo
-  [poradnik OIDC](/pl-PL/podrecznik/poradniki/sso-oidc)),
-- **serwer osiągalny dla IdP przez HTTPS** — wywołania SCIM wychodzą z IdP,
-  a nie z przeglądarki użytkownika. Wykorzystaj wbudowany tunel
-  (Ustawienia → Serwer → Połączenie i status → Udostępnij ten serwer → Cloudflared/ngrok/Tailscale) albo publiczny URL. Serwer
-  osiągalny wyłącznie przez przekaźnik WebSocket nie może odbierać wypychań
-  SCIM; aprowizacja JIT nadal tam działa, ten poradnik już nie.
+- działające SSO ([samouczek SSO](/pl-PL/podrecznik/samouczki/sso/) albo
+  [poradnik OIDC](/pl-PL/podrecznik/poradniki/sso-oidc/))
+- **serwer osiągalny dla IdP przez HTTPS**: wywołania SCIM wychodzą z IdP,
+  a nie z przeglądarki użytkownika. Użyj tunelu
+  (**Ustawienia → Serwer → Połączenie i status → Udostępnij ten serwer**) albo publicznego URL. Serwer
+  osiągalny wyłącznie przez przekaźnik nie może odbierać wypychań SCIM
 
 ## Kroki
 
-1. Otwórz **Ustawienia → Serwer → Logowanie jednokrotne** → kartę
-   **Provisioning użytkowników (SCIM)**. Karta pokazuje punkt końcowy, np.
+1. Otwórz **Ustawienia → Serwer → Logowanie jednokrotne**, kartę
+   **Provisioning użytkowników (SCIM)**. Pokazuje ona **Punkt końcowy SCIM**, na przykład
    `https://<your-server>/scim/v2/Users`.
-2. Naciśnij **Wygeneruj token** (albo **Wygeneruj token ponownie**, jeśli
-   już istnieje) — token bearer pojawia się jednorazowo w oknie dialogowym
-   i zostaje skopiowany do schowka. Zapisz go w menedżerze haseł; serwer
-   przechowuje wyłącznie kopię weryfikowaną w stałym czasie.
+2. Naciśnij **Wygeneruj token** (albo **Wygeneruj token ponownie**). Token jest pokazany raz i kopiowany do schowka; ponowne wygenerowanie natychmiast unieważnia stary.
 3. W ustawieniach provisioningu swojego IdP włącz SCIM, podając:
    - **Bazowy URL**: punkt końcowy powyżej
    - **Uwierzytelnianie**: `Authorization: Bearer <token>`
-   - **Identyfikator użytkownika**: `userName` (adres e-mail) albo `externalId` — oba pasują
-4. Przetestuj na jednym użytkowniku: wypchnij go z IdP i potwierdź, że się
-   pojawił (utworzenie przez SCIM zapisuje na koncie `externalId` dostawcy, dzięki
-   czemu późniejsze wywołania SCIM go znajdują), a następnie poproś tę osobę o
-   zalogowanie się przez SSO, zanim wdrożysz to dla wszystkich.
+   - **Identyfikator użytkownika**: `userName` (e-mail), bez `externalId`, jeśli Twój IdP pozwala go pominąć. Konto, które SCIM utworzy z `externalId`, zostaje odrzucone przy pierwszym logowaniu SSO komunikatem „To konto jest już powiązane z inną tożsamością SSO”. Jeśli Twój IdP zawsze go wysyła, wyłącz tam tworzenie użytkowników: pozwól, by konta powstawały przy pierwszym logowaniu, a SCIM używaj do aktualizowania i dezaktywowania ich
+4. Przetestuj na jednym użytkowniku: wypchnij go z IdP, potwierdź, że się pojawił, a następnie poproś tę osobę o zalogowanie się przez SSO, zanim wdrożysz to dla wszystkich.
 
 ## Co robi cofanie aprowizacji
 
-Gdy IdP wyśle `active: false` (albo `DELETE`), SCIM najpierw odmawia, jeśli
-konto jest **właścicielem** obszaru roboczego (najpierw przenieś własność).
-W przeciwnym razie:
-
-1. najpierw unieważniane jest każde poświadczenie urządzenia — aktywne
-   sesje wygasają w ciągu kilku sekund,
-2. usuwane jest każde członkostwo w obszarze roboczym,
-3. konto zostaje oznaczone jako dezaktywowane (nie może się już zalogować,
-   niezależnie od tego, co później powie IdP, dopóki nie zostanie jawnie
-   reaktywowane).
-
-Sam wiersz użytkownika przetrwa — atrybucja w zgłoszeniach, wiadomościach
-i commitach jest trwała. Reaktywacja (SCIM `active: true`) przywraca
-logowanie, ale **nie** członkostwa: te wymagają nowego zaproszenia albo
-polityki automatycznego członkostwa stosowanej przy logowaniu.
+Gdy IdP wyśle `active: false` (albo `DELETE`), SCIM odmawia, jeśli konto jest właścicielem obszaru roboczego (najpierw przenieś własność). W przeciwnym razie unieważnia wszystkie poświadczenia urządzeń, więc aktywne sesje przerywają się w ciągu kilku sekund, usuwa wszystkie członkostwa w obszarach roboczych i dezaktywuje konto. Reaktywacja (`active: true`) przywraca logowanie, ale **nie** członkostwa: te wymagają nowego zaproszenia albo polityki automatycznego członkostwa przy logowaniu.
 
 ## Rozwiązywanie problemów
 
-- **Aprowizowana osoba dostaje odmowę z komunikatem „To konto jest już powiązane z inną tożsamością SSO”** — znane ograniczenie: konto utworzone przez SCIM z `externalId` pozostaje powiązane z tym identyfikatorem, a pierwsze logowanie SSO na nie jest odrzucane. Dopóki to nie zostanie naprawione, aprowizuj bez `externalId` albo pozwól, by aprowizacja just-in-time utworzyła konto przy pierwszym logowaniu, a SCIM używaj tylko do cofania aprowizacji.
-- **401 przy każdym wywołaniu** — token się zmienił; wygeneruj go ponownie
-  i zaktualizuj konfigurację IdP.
-- **Punkt końcowy jest nieosiągalny** — tunel nie działa albo serwer
-  obsługuje wyłącznie przekaźnik. SCIM wymaga bezpośredniego HTTPS; JIT
-  działa niezależnie od tego.
-- **Błędy wypychania grup (501)** — zamierzone: mapowanie grup na role
-  odbywa się przy logowaniu na podstawie atrybutów grup SAML/OIDC, a nie
-  na podstawie grup wypychanych.
+- **401 przy każdym wywołaniu**: token się zmienił; wygeneruj go ponownie i zaktualizuj konfigurację IdP.
+- **Punkt końcowy jest nieosiągalny**: tunel nie działa albo serwer obsługuje wyłącznie przekaźnik.
+- **Błędy wypychania grup (501)**: mapowanie grup na role odbywa się przy logowaniu na podstawie atrybutów grup SAML/OIDC, a nie na podstawie wypychanych grup.
+
+## Powiązane poradniki
+
+- [Połącz dostawcę OpenID Connect](/pl-PL/podrecznik/poradniki/sso-oidc/)
+
+## Powiązane koncepcje
+
+- [Logowanie jednokrotne](/pl-PL/podrecznik/koncepcje/logowanie-jednokrotne/)
+- [Dokumentacja konfiguracji SSO](/pl-PL/podrecznik/dokumentacja-referencyjna/sso/)

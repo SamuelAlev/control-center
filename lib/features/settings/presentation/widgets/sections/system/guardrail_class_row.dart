@@ -84,7 +84,9 @@ class GuardrailClassRow extends ConsumerWidget {
       children: [
         CcConfigRow(
           title: Text(guardrailClassLabel(l10n, cls)),
-          subtitle: allowedBelow == 0
+          subtitle: ActionClass.personAnswersEveryTime.contains(cls)
+              ? Text(l10n.guardrailAlwaysAsks)
+              : allowedBelow == 0
               ? null
               : Text(l10n.guardrailClassPartlyAllowed(allowedBelow)),
           source: decidedHere
@@ -101,7 +103,7 @@ class GuardrailClassRow extends ConsumerWidget {
               SizedBox(
                 width: 132,
                 child: CcSelect<ActionDecision>(
-                  options: guardrailDecisionOptions(l10n),
+                  options: guardrailDecisionOptions(l10n, forClass: cls),
                   value: setting.decision,
                   semanticLabel: guardrailClassLabel(l10n, cls),
                   onChanged: (d) => _setPlainRule(ref, plain, d),

@@ -2,10 +2,8 @@
 title: Diagnosis agen
 description: Telusuri log run, pemeriksaan adapter, status server, dan diagnostik host saat agen berhenti menghasilkan run.
 slug: id-ID/panduan-pengguna/panduan-praktis/diagnosis-agen
-sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
+sourceHash: 44fd765dfcbeaf3e331aea8975346f28d9c3da6a
 ---
-
-Panduan ini menunjukkan cara mengetahui mengapa sebuah agen tidak menghasilkan run.
 
 Periksa dari atas ke bawah: run agen itu sendiri terlebih dahulu, lalu backend-nya, lalu server, lalu host.
 
@@ -13,68 +11,45 @@ Periksa dari atas ke bawah: run agen itu sendiri terlebih dahulu, lalu backend-n
 
 **Pengaturan → Ruang kerja → Agen** → pilih agen → **Log**.
 
-Setiap run menampilkan lencana status, durasi ("Berjalan…" saat masih berlangsung), waktu mulai dan penyelesaiannya, PID-nya, dan adapter yang dipakainya. **Lihat** membuka aliran peristiwa mentah run tersebut. **Berhenti** mematikan proses yang sedang berjalan dan menandai run itu "Dihentikan oleh pengguna"; **Hentikan yang berjalan** di header melakukan hal yang sama untuk setiap run agen tersebut yang sedang berlangsung di ruang kerja ini. Anda hanya dapat melihat dan menghentikan run agen yang sedang berlangsung di ruang kerja tempat Anda menjadi anggota; pemilik server melihat dan menghentikan semuanya.
+**Lihat** membuka aliran event mentah run. **Berhenti** menghentikan run yang sedang berjalan, dan **Hentikan yang berjalan** menghentikan setiap run aktif dari agen itu di ruang kerja ini.
 
 Bacalah seperti ini:
 
-- **Tidak ada run sama sekali** — pengiriman tidak pernah terjadi. Sebutan di composer adalah `@` ditambah karakter kata (huruf, angka, garis bawah). Resolusinya adalah pencocokan persis atau awalan pada nama agen, sehingga `@code-reviewer` diuraikan sebagai `code` dan tetap dapat membangunkan agen bernama `code-reviewer`. Nama yang mengandung spasi tidak dapat disebutkan sebagai satu token. Lalu lanjut ke langkah 2.
-- **Run yang langsung berakhir dengan galat** — buka **Lihat**. Kegagalan meluncurkan backend muncul di sini sebagai galat proses. "Server ini tidak memiliki sandbox, sehingga hanya pemiliknya yang dapat menjalankan agen di sini." berarti mesin server tidak memiliki sandbox OS dan Anda bukan pemiliknya; lihat [Konfigurasi kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/kebijakan-sandbox/#run-agen-saya-ditolak-dengan-server-ini-tidak-memiliki-sandbox).
-- **Run yang macet pada "Berjalan…"** — hentikan, lalu periksa **Batas waktu diam (menit)** agen di tab **Pengaturan**. Batas waktu yang tidak diatur menggunakan default per mode.
-- **Run yang selesai tanpa keluaran berguna** — status log run tetap `completed` untuk run yang berakhir tanpa hasil kerja yang dideklarasikannya; sinyal yang jujur adalah teks ringkasan, bukan lencana.
-
-Tab Log tidak menampilkan biaya. Untuk pengeluaran, gunakan tabel per agen di **Observabilitas → Wawasan**.
+- **Tidak ada run sama sekali.** Pesan tidak pernah sampai ke agen. Periksa bahwa pesan Anda menyebutnya dengan `@` dan namanya, lalu lanjut ke langkah 2.
+- **Run yang langsung berakhir dengan galat.** Buka **Lihat**. Backend yang gagal diluncurkan muncul di sini sebagai galat proses. "Server ini tidak memiliki sandbox, sehingga hanya pemiliknya yang dapat menjalankan agen di sini." berarti mesin server tidak memiliki sandbox OS dan Anda bukan pemiliknya; lihat [Konfigurasi kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/kebijakan-sandbox/#run-agen-saya-ditolak-dengan-server-ini-tidak-memiliki-sandbox).
+- **Run yang macet pada status berjalan.** Hentikan, lalu periksa **Batas waktu diam (menit)** agen di bawah **Lanjutan** pada tab **Pengaturan**.
+- **Run yang selesai tanpa keluaran berguna.** Status hanya menyatakan bahwa run telah berakhir; baca ringkasannya untuk melihat apakah run itu benar-benar mengerjakan tugasnya.
 
 ## 2. Periksa backend agen
 
-**Pengaturan → Server → Penyedia model** (`/settings/server/providers`).
+**Pengaturan → Server → Penyedia model**.
 
-Daftar **Runner terdeteksi** menampilkan setiap adapter beserta hasil pemeriksaannya — versi yang terpasang, "Memeriksa…", atau "Tidak ditemukan" — plus path yang diselesaikan dan chip kemampuan untuk CLI yang ditemukan. Klik **Segarkan** di header halaman untuk memeriksa ulang.
-
-Pemeriksaan berjalan di mesin yang menghosting `cc_server`, bukan di mesin yang sedang Anda lihat. Jika Anda berada di klien web atau perangkat yang dipasangkan, "Tidak ditemukan" berarti CLI tersebut tidak ada di host server.
+Daftar **Runner terdeteksi** menampilkan hasil pemeriksaan setiap adapter (versi yang terpasang, **Memeriksa…** atau **Tidak ditemukan**) dan jalurnya. Klik **Segarkan** untuk memeriksa lagi. Pemeriksaan berjalan di mesin yang menjadi host server, bukan di mesin yang sedang Anda lihat: "Tidak ditemukan" pada klien web atau perangkat yang dipasangkan berarti CLI tidak ada di host server.
 
 Dua hal yang perlu dipastikan:
 
-- **Agen memang punya adapter yang diatur.** Agen dengan adapter kosong dikirim ke **Control Center (built-in)** dan log run mencatat `cc-harness`, sehingga transkrip menyebutkan apa yang berjalan. Tanpa model juga, ia meminta default-nya kepada Anthropic — yang gagal dengan `No credential for provider "anthropic"` kecuali Anda telah menghubungkan akun Anthropic. Agen spesialis yang disemai hadir tanpa adapter.
-- **Adapter bawaan punya model.** Daftar modelnya diambil secara langsung dari penyedia yang terhubung di bagian bawah halaman yang sama ini, sehingga penyedia tanpa kredensial tersimpan menyumbang nol model.
+- **Agen memiliki adapter.** Agen tanpa adapter berjalan di **Control Center (built-in)**. Tanpa model juga, agen itu meminta default-nya kepada Anthropic, yang gagal dengan `No credential for provider "anthropic"` kecuali Anda telah menghubungkan akun Anthropic.
+- **Adapter bawaan punya model.** Daftar modelnya diambil dari penyedia yang terhubung lebih jauh di bawah halaman yang sama, sehingga penyedia tanpa kredensial tidak menambahkan model.
 
-Katalog adapter itu sendiri tetap — tidak ada cara untuk mendaftarkan adapter baru. Yang dapat Anda ubah per adapter di sini adalah argumen peluncuran dan variabel lingkungannya. Perhatikan bahwa penggantian lingkungan per adapter secara diam-diam mengalahkan akun penyedia yang terhubung saat kredensial diselesaikan.
+**Argumen tambahan** dan **Variabel lingkungan** yang dapat Anda atur per adapter di halaman ini tetap berada di perangkat Anda dan tidak sampai ke run.
 
 ## 3. Periksa server
 
-**Pengaturan → Server → Koneksi & status** (`/settings/server/connection`) menunjukkan server mana yang sedang diajak bicara klien ini dan apa yang dilaporkannya.
+**Pengaturan → Server → Koneksi & status** menampilkan server mana yang sedang diajak bicara klien ini dan apa yang dilaporkannya.
 
-Untuk server headless, `GET /healthz` adalah informasi yang sama tanpa klien. Endpoint ini tanpa autentikasi dan terbuka CORS secara sengaja:
+Untuk server headless, `GET /healthz` memberikan informasi yang sama tanpa klien, tanpa perlu sign-in:
 
 ```
 curl http://localhost:9030/healthz
 ```
 
-Endpoint ini mengembalikan status server, uptime dalam detik, jumlah koneksi aktif, port yang diikat, versi build dan SHA git, versi skema ruang kerja, versi katalog RPC, id server, nama dan sidik jari identitas, apakah binding tidak aman, serta blok `codeGraph` dengan jumlah `watching` / `indexing` / `pending`. Ketika sebuah cache telah menerima trafik, endpoint ini juga menyertakan blok `caches`; server demo menambahkan `demo: true`.
-
-Dua hal yang perlu diketahui ketika sebuah perubahan "berhasil di pengujian tetapi tidak di aplikasi":
-
-- Aplikasi desktop meluncurkan biner `cc_server` **yang sudah dibangun** alih-alih dari sumber. Operasi RPC atau alat MCP baru tidak muncul sampai biner tersebut dibangun ulang, dan log boot mencatat peringatan ketika SHA git proses anak berbeda dari milik aplikasi.
-- Aplikasi desktop mematikan server yang dijalankan jika belum mencetak banner siapnya dalam 20 detik dan beralih ke layar galat.
-
 ## 4. Periksa host
 
-**Pengaturan → Server → Pemeliharaan** dibuka pada **Diagnostik & privasi** (`/settings/server/maintenance?section=diagnostics`), bagian tingkat host dari halaman. Halaman ini memuat:
+**Pengaturan → Server → Pemeliharaan** terbuka pada **Diagnostik & privasi**:
 
-- **Sandboxing** — tombol utama, backend yang terdeteksi, dan petunjuk instalasi. Hanya backend yang terdeteksi yang berasal dari server; lihat peringatan di bawah.
-- **Pencarian semantik** — siklus hidup model embedding di perangkat: terpasang, sedang diunduh dengan persentase, belum terpasang, atau galat instalasi. Sampai model tersebut terpasang, pencarian memori dan kode tetap hanya berdasarkan kata kunci.
-- **Perilaku sistem** — jaga komputer tetap terjaga saat agen berjalan.
-- **Level log** — naikkan sebelum mereproduksi kegagalan.
-- **Privasi** — apakah konten diff mentah boleh diteruskan ke model agen dan apakah laporan kerusakan dikirim.
-
-**Pulihkan default perangkat**, di samping judul, mengembalikan apa yang disimpan perangkat ini untuk bagian halaman ini: sandboxing aktif dengan backend yang dipilih otomatis, tetap terjaga aktif, dan logging nonaktif. Dua sakelar privasi tetap sesuai pengaturan Anda, dan tombol ini nonaktif selama tidak ada yang berbeda dari default.
-
-:::caution[Bagian ini melaporkan host, dan kontrolnya ada di sisi klien]
-Deteksi dan penegakan sejalan: di tempat detektor melaporkan backend native, run agen di host itu benar-benar dibungkus olehnya. Tetapi detektor adalah satu-satunya hal yang aktif di bagian ini. Tombol utama dan pemilih backend adalah preferensi yang disimpan di perangkat Anda dan server tidak membaca satu pun darinya — sakelar milik server sendiri adalah `--sandbox` (`on` secara default, `off` untuk tidak ikut).
-
-Jadi peringatan di sini layak ditindaklanjuti. Pada host tanpa backend, inilah alasan orang selain pemilik server tidak dapat menjalankan agen sama sekali. Untuk memastikan kondisi server, bacalah log startup-nya: log mencetak `agent sandbox ON` dengan catatan backend, `no OS-native agent sandbox on this host` dengan petunjuk instalasi, atau `agent sandbox DISABLED by --sandbox off`, dan baris exposure-nya memuat `sandbox=native`, `sandbox=unavailable` atau `sandbox=off`. `GET /healthz` tidak memuat kolom sandbox.
-
-Di tempat yang tidak ada backend (Windows selalu, Linux atau WSL2 tanpa `bwrap` dan `socat`), hanya run yang dipertanggungjawabkan kepada pemilik server yang dimulai, dan run milik orang lain ditolak. Run yang dimulai di sana, dan setiap run di bawah `--sandbox off`, **tidak** di-sandbox, dan yang membatasinya adalah checkout milik percakapan itu sendiri, token forge hanya-baca dan gateway push, pagar pengaman tindakan, sanitasi lingkungan, dan permukaan alat yang diizinkan modenya.
-:::
+- **Sandboxing**: apakah host ini memiliki sandbox OS, dan backend mana yang digunakan. Untuk memeriksa apa yang ditegakkan server itu sendiri, lihat [Periksa apakah run agen Anda berjalan di sandbox](/id-ID/panduan-pengguna/panduan-praktis/kebijakan-sandbox/#periksa-apakah-run-agen-anda-di-sandbox).
+- **Pencarian semantik**: apakah model embedding di perangkat sudah terpasang. Sampai model itu terpasang, pencarian memori dan kode hanya berbasis kata kunci.
+- **Level log**: naikkan sebelum mereproduksi kegagalan.
 
 ## Kegagalan umum
 
@@ -86,23 +61,19 @@ Instal CLI **di host server**, lalu klik **Segarkan** di halaman Penyedia model.
 
 Baca apa yang dicetak git atau agen. `Control Center policy: …` berarti sebuah aturan aksi menolaknya atau persetujuan tidak dijawab: periksa **Push ke remote** dan **Buka pull request** di **Pengaturan → Ruang kerja → Izin agen**. Jika git menyatakan Control Center tidak punya kredensial GitHub yang dapat push, pasang GitHub App di repo itu atau hubungkan GitHub.
 
-### Pencarian semantik tidak mengembalikan apa pun yang berguna
-
-Periksa **Pengaturan → Server → Pemeliharaan → Pencarian semantik**. Sampai model embedding terpasang, pencarian hanya berdasarkan kata kunci. Baris yang ditulis sebelum model terpasang tidak pernah diisi ulang, jadi tetap hanya berdasarkan kata kunci bahkan setelahnya.
-
 ### Server sama sekali tidak mau boot
 
-Pustaka native diperlukan dan tidak ada mode terdegradasi. Dylib yang hilang, atau runner mode kode yang hilang (`bin/codemode/cc_codemode`), membuat `cc_server` menolak untuk mulai dan menyebutkan pelakunya dalam galat. Siapkan pustaka native dengan `scripts/natives/build_natives.sh` dan bangun ulang biner server dengan `scripts/build_server.sh`.
+Pustaka native atau runner mode kode yang hilang membuat server menolak untuk mulai dan menyebutkan file yang hilang. Tidak ada mode terdegradasi: instal ulang, atau untuk build dari sumber, siapkan native dengan `scripts/natives/build_natives.sh` lalu bangun ulang dengan `scripts/build_server.sh`.
 
 ### Skrip gagal, atau mode kode tidak ditawarkan
 
-Untuk melihat apa yang dilakukan sebuah skrip [mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/), buka rekam skrip dari **Buka rekam** pada barisnya dalam percakapan, atau dari **Observabilitas → Eksekusi kode**. Rekam menyatakan bagaimana skrip berakhir dengan bahasa sehari-hari (kehabisan waktu, menghabiskan waktu prosesornya, mencapai batas memorinya, melempar galat), dan mencantumkan setiap panggilan alat yang dibuatnya beserta apakah pagar pengaman mengizinkannya, seseorang menyetujuinya, atau ditolak.
+Untuk melihat apa yang dilakukan skrip [mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/), buka rekamannya dari **Buka rekam** pada barisnya di percakapan, atau dari **Eksekusi kode** di halaman **Observabilitas**.
 
-Jika agen sama sekali tidak memiliki alat `repl`, buka **Pengaturan → Ruang kerja → Mode kode**. Di bawah **Status**, **Di server ini** menyatakan **Tersedia** atau **Tidak tersedia**; **Tidak tersedia** berarti server tidak dapat mengunci runner skrip di hostnya, dan halaman menyebutkan alasannya. Log startup server memuat baris yang sama (`code_mode=…`). Run tanpa ruang kerja, yang batas ruang kerjanya tidak dapat dibaca, atau yang catatan runnya tidak dapat ditulis juga tidak mendapat `repl`, dan memanggil alatnya secara langsung.
+Jika agen tidak memiliki alat `repl` sama sekali, buka **Pengaturan → Ruang kerja → Mode kode**. **Tidak tersedia** di sana berarti server tidak dapat menjalankan skrip di host-nya, dan halaman menampilkan alasannya. Log startup server memuat baris yang sama (`code_mode=…`).
 
 ### Tindakan ditolak secara diam-diam
 
-Keputusan pagar pengaman `prompt` tanpa penyetuju yang terhubung akan ditolak, memang begitu desainnya. Periksa aturan ruang kerja di **Pengaturan → Ruang kerja → Izin agen**.
+Permintaan persetujuan yang tidak dijawab siapa pun dihitung sebagai ditolak saat waktu tunggunya habis. Periksa aturan ruang kerja di **Pengaturan → Ruang kerja → Izin agen**.
 
 ## Panduan terkait
 

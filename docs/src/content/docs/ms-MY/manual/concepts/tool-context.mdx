@@ -2,18 +2,16 @@
 title: Konteks alat dan caching prompt
 description: Mengapa ejen diperlihatkan satu set alat yang kecil dan bukan kesemuanya, bagaimana ia mencapai selebihnya, dan peraturan yang memastikan cache prompt pembekal kekal panas sepanjang satu larian.
 slug: ms-MY/manual-pengguna/konsep/konteks-alat
-sourceHash: 74ad7fcb903772d007ba9bd7ec85153fcf668335
+sourceHash: d94279a19cbdd2f71c33a70bad8ab148a0c7939d
 ---
 
 Dua perkara benar bagi setiap permintaan yang dibuat oleh harness terbina: takrifan alat ialah kos tetap terbesar di dalamnya, dan hampir kesemuanya tidak akan digunakan. Halaman ini menerangkan apa yang dilakukan oleh Control Center tentang perkara itu, dan mengapa jawapannya bukan sekadar "hantar lebih sedikit alat".
 
 ## Masalahnya ialah perhatian, bukan bait
 
-Control Center mempunyai kira-kira 160 alatnya sendiri. Jika dihantar sepenuhnya, takrifannya akan menumpang pada **setiap permintaan** — kos yang tidak dapat disentuh oleh sebarang pemampatan, kerana takrifan alat bergerak dalam bahagian permintaan yang berasingan daripada perbualan.
+Control Center mempunyai kira-kira 200 alatnya sendiri. Jika dihantar sepenuhnya, takrifannya akan menumpang pada **setiap permintaan**, kos yang tidak dapat disentuh oleh sebarang pemampatan.
 
 Bil token ialah aduan yang jelas, dan dengan caching prompt ia juga yang lebih kecil. Kos sebenar ialah **ketepatan pemilihan**. Penilaian awam tentang pemanggilan alat bersetuju bahawa model memilih alat yang betul dengan andal sehingga sekitar 30–50 alat dalam konteks, dan semakin merosot selepas itu. Punca yang dinamakan bukanlah bilangan token tetapi **pertindihan semantik**: sebaik sahaja sesuatu katalog mengandungi beberapa alat yang huraiannya serupa, model memilih antara yang kelihatan seiras dan bukan mengingati semula sesuatu keupayaan.
-
-Pada kira-kira 160 alat, ejen sudah jauh melepasi julat itu pada setiap pusingan — termasuk banyak pusingan yang hanya memerlukan pembacaan satu fail.
 
 ## Satu set langsung yang kecil
 
@@ -22,85 +20,60 @@ Oleh itu, satu larian diperlihatkan dua perkara:
 - satu set **langsung** kira-kira lima belas alat, dihantar dengan skema penuh pada setiap permintaan;
 - satu **indeks nama** bagi semua yang lain, dikelompokkan di bawah tajuk seperti "Tickets and projects" atau "Memory and knowledge", dengan kos beberapa ratus token untuk keseluruhan katalog.
 
-Diukur pada pendaftaran yang dibina oleh ujian, alat sembang piawai ejen terbina berjumlah 14 definisi alat dan kira-kira 16.5 KB dengan `repl`, daripadanya `repl` ialah kira-kira 4 KB (definisinya tidak boleh melebihi 4,096 bait), dan 14 definisi dan kira-kira 13 KB pada pelayan yang tidak boleh menjalankan skrip. Ini ialah ukuran bagi satu permukaan, bukan bagi setiap pemasangan. Setiap alat lain dicapai daripada skrip atau dimuatkan pada penggunaan pertama.
-
-Set langsung ialah alat yang kebanyakan larian gunakan dalam giliran pertamanya dan yang tidak pernah perlu dicari oleh larian: `read`, `write`, `edit`, `search`, `find`, `bash` dan `read_output`; `ask_user` dan `task`; `todo_write`, `search_memory` dan `send_message`; dan apa-apa kata kerja yang mesti dipanggil oleh [modus](/ms-MY/manual-pengguna/konsep/modus/) semasa untuk menghantar outputnya. Kata kerja output sesebuah modus sentiasa langsung, kerana larian tidak sekali-kali perlu mencari satu-satunya panggilan yang menghasilkan hasil kerjanya. Sesuatu alat memperoleh tempat dengan digunakan dalam kebanyakan larian, bukan dengan menjadi penting apabila ia digunakan: setiap nama dalam set itu ialah definisi pada setiap giliran setiap larian.
+Set langsung ialah alat yang kebanyakan larian gunakan dalam giliran pertamanya dan yang tidak pernah perlu dicari oleh larian: `read`, `write`, `edit`, `search`, `find`, `bash` dan `read_output`; `ask_user` dan `task`; `todo_write`, `search_memory` dan `send_message`; dan apa-apa kata kerja yang mesti dipanggil oleh [modus](/ms-MY/manual-pengguna/konsep/modus/) semasa untuk menghantar outputnya. Sesuatu alat memperoleh tempat dengan digunakan dalam kebanyakan larian, bukan dengan menjadi penting apabila ia digunakan: setiap nama dalam set itu ialah definisi pada setiap giliran setiap larian.
 
 ### Skrip mencapai yang selebihnya
 
 Apabila pelayan boleh menjalankan skrip, setiap larian juga mempunyai [`repl`](/ms-MY/manual-pengguna/konsep/mod-kod/), yang pertama dalam senarai. Peraturan bagi selebihnya katalog ialah:
 
-- alat yang boleh dipanggil oleh skrip **hanya daripada skrip**: ia berada dalam indeks nama, dan skrip `repl` memanggilnya sebagai `tools.<name>(args)` selepas mencarinya dengan `searchTools()` atau `describeTool()`, sehingga pelayan tidak boleh menjalankan skrip bagi larian itu dan ia dimuatkan pada penggunaan pertama sebaliknya ([Apabila skrip tidak boleh dijalankan](/ms-MY/manual-pengguna/konsep/mod-kod/#apabila-skrip-tidak-boleh-dijalankan));
-- alat yang tidak boleh dipanggil oleh skrip (`eval`, `task`, kelulusan, delegasi dan beberapa lagi) ialah **tertangguh**: ia dimuatkan pada penggunaan pertama, seperti yang diterangkan di bawah;
+- alat yang boleh dipanggil oleh skrip **hanya daripada skrip**: skrip `repl` mencarinya dan memanggilnya sebagai `tools.<name>(args)`. Jika pelayan tidak boleh menjalankan skrip larian itu, ia dimuatkan pada penggunaan pertama sebaliknya ([Apabila skrip tidak boleh dijalankan](/ms-MY/manual-pengguna/konsep/mod-kod/#apabila-skrip-tidak-boleh-dijalankan));
+- alat yang tidak boleh dipanggil oleh skrip (`eval`, kelulusan, delegasi dan beberapa lagi) ialah **tertangguh**: ia dimuatkan pada penggunaan pertama, seperti yang diterangkan di bawah;
 - `search_tools` ditambah apabila ada sesuatu yang tertangguh.
 
-Larian tanpa `repl` mendapat set langsung yang sama, dan selebihnya tertangguh.
+Larian tanpa `repl` mendapat set langsung yang sama, dan selebihnya tertangguh. Set langsung adalah sama dalam kedua-dua keadaan, jadi ejen mempelajari satu permukaan sahaja dan kepala setiap permintaan kekal serupa.
 
-Set langsung adalah sama dengan atau tanpa `repl`, dengan sengaja. Ejen belajar satu permukaan, kepala setiap permintaan ialah alat yang sama dalam susunan yang sama, dan menambah `repl` tidak mengubah apa-apa yang telah diharapkan oleh ejen.
-
-Apa yang dijimatkan: skema alat hanya-skrip tidak sekali-kali dihantar kepada pembekal, jadi kira-kira seratus alat di luar set langsung hanya menelan kos nama mereka. Skrip yang memerlukan sepuluh daripadanya tidak membayar untuk mana-mana skemanya, dan hasil perantaraannya tidak pernah memasuki konteks.
-
-Apa yang menelan kos: alat di luar set langsung memerlukan skrip untuk memanggilnya, dan skrip itu perlu mencari argumen alat itu dahulu. Untuk satu panggilan pantas, ia ialah langkah tambahan yang tidak diperlukan oleh panggilan langsung. Itulah sebabnya alat yang kebanyakan larian panggil dalam giliran pertamanya kekal langsung.
+Skema alat khusus-skrip tidak pernah dihantar kepada pembekal, jadi alat di luar set langsung hanya menelan kos namanya, dan hasil perantaraan skrip tidak sekali-kali masuk ke dalam konteks. Harganya ialah skrip perlu mencari alat sebelum panggilan pertamanya, sebab itulah alat yang kebanyakan larian panggil pada pusingan pertamanya kekal langsung.
 
 ### Tertunda tidak bermakna tidak tersedia
 
-Inilah bahagian yang menjadikan reka bentuk ini selamat dan bukan sekadar murah. **Alat yang tertunda boleh dipanggil bermula dari pusingan pertama.** Hanya skemanya yang ditahan.
+**Alat yang tertunda boleh dipanggil bermula dari pusingan pertama.** Hanya skemanya yang ditahan. Jika ejen memanggil nama itu secara terus, harness memuatkan skema dan menjalankan alat itu dalam langkah yang sama.
 
-Ejen melihat nama itu dalam promptnya. Jika ia memanggil nama tersebut secara terus, harness memuatkan skema dan menjalankan alat itu dalam langkah yang sama — tiada ralat, tiada perjalanan pergi-balik. Model tidak perlu tahu bahawa alat itu pernah "dinyahmuat".
+Apabila ejen tahu tugasnya tetapi tidak tahu namanya, `search_tools` menerima huraian dalam bahasa biasa ("tetapkan tiket kepada seseorang"), menyusun kedudukan seluruh permukaan larian itu, dan mengembalikan padanan *dengan skemanya yang sudah dimuatkan*, supaya pusingan seterusnya boleh memanggil salah satunya. Padanan yang hanya boleh dipanggil daripada skrip dikembalikan bersama cara memanggilnya daripada skrip. Carian yang tidak menemui apa-apa menyatakannya secara terus terang dan mencadangkan pilihan kata lain, kerana ejen yang membaca carian kosong sebagai "keupayaan ini tidak wujud" akan mencipta pengganti dan bukan mencari semula.
 
-Apabila ejen tahu tugasnya tetapi tidak tahu namanya, `search_tools` menerima huraian dalam bahasa biasa ("tetapkan tiket kepada seseorang"), menyusun kedudukan seluruh permukaan larian itu, dan mengembalikan padanan *dengan skemanya yang sudah dimuatkan*, supaya pusingan seterusnya boleh memanggil salah satunya. Padanan yang hanya boleh dipanggil daripada skrip dikembalikan dengan cara memanggilnya daripada skrip, melainkan skrip larian itu tidak lagi boleh dijalankan: maka ia dimuatkan seperti mana-mana padanan lain. Jika sesuatu carian tidak menemui apa-apa, ia menyatakannya secara terus terang dan mencadangkan pilihan kata lain atau carian yang lebih luas — secara sengaja, kerana ejen yang membaca carian kosong sebagai "keupayaan ini tidak wujud" akan mencipta pengganti dan bukan mencari semula.
-
-`search_tools` hanya wujud dalam harness terbina. Klien MCP luaran sebaliknya mempunyai `search_tool_bm25`, yang menyusun kedudukan indeks yang sama tetapi hanya menghuraikan padanan — klien tersebut sudah menerima setiap skema daripada `tools/list`, jadi tiada apa yang perlu dimuatkan.
+`search_tools` hanya wujud dalam harness terbina. Klien MCP luaran sebaliknya mempunyai `search_tool_bm25`, yang menyusun kedudukan indeks yang sama tetapi hanya menghuraikan padanan.
 
 ### Apa yang permukaan ini tidak pernah lakukan
 
-Penundaan dan skrip dilaksanakan **selepas** penapis alat modus, tidak sekali-kali sebagai gantinya. Mereka menyembunyikan sesuatu skema; mereka tidak boleh mendedahkan alat yang ditolak oleh modus. Alat yang dimuatkan dan panggilan skrip masih melalui gesaan kelulusan dan [guardrail tindakan](/ms-MY/manual-pengguna/konsep/guardrail/) sama seperti panggilan langsung, dan kedua-duanya tidak boleh mencapai nama yang tidak berada pada permukaan larian itu pada mulanya.
+Penundaan dan skrip dilaksanakan **selepas** penapis alat modus, tidak sekali-kali sebagai gantinya. Mereka menyembunyikan skema; mereka tidak boleh mendedahkan alat yang ditolak oleh modus. Alat yang dimuatkan dan panggilan skrip masih melalui gesaan kelulusan dan [guardrail tindakan](/ms-MY/manual-pengguna/konsep/guardrail/) sama seperti panggilan langsung.
 
-Permukaan MCP yang dilihat oleh klien luaran **tidak** ditangguhkan. `tools/list` mengembalikan katalog yang lengkap kerana klien MCP mengesahkan nama alat terhadap senarai cache mereka sendiri dan menolak apa-apa yang tidak tersenarai tanpa pernah bertanya kepada pelayan, jadi alat yang "tersembunyi tetapi boleh dipanggil" akan hanya tidak dapat dicapai. Penundaan tinggal dalam harness, di mana memuatkan alat semasa larian ialah sesuatu yang benar-benar boleh dilakukan oleh harness.
+Permukaan MCP yang dilihat oleh klien luaran **tidak** ditangguhkan. `tools/list` mengembalikan katalog yang lengkap kerana klien MCP menolak apa-apa nama yang tiada dalam senarai cache mereka, jadi alat yang "tersembunyi tetapi boleh dipanggil" tidak akan dapat dicapai.
 
-Larian ejen yang mencapai Control Center melalui titik akhir MCPnya, semasa pelayan boleh menjalankan skrip, ialah satu-satunya pengecualian. Senarai `tools/list` larian itu mengandungi `repl`, alat langsung dan setiap alat yang tidak boleh dipanggil oleh skrip, dan ia memanggil selebihnya daripada skrip. Panggilan langsung kepada salah satu daripada itu dijawab dengan cara memanggilnya daripada skrip.
+Larian ejen yang mencapai Control Center melalui titik akhir MCPnya, semasa pelayan boleh menjalankan skrip, ialah satu-satunya pengecualian. Senarai `tools/list` larian itu mengandungi `repl`, alat langsung dan setiap alat yang tidak boleh dipanggil oleh skrip, dan ia memanggil selebihnya daripada skrip. Claude Code diminta memuatkan `repl` dan alat langsung di awal dan meninggalkan selebihnya di belakang carian alatnya sendiri.
 
 ### Mematikan penangguhan
 
-`--tool-deferral=off` (atau `CC_SERVER_TOOL_DEFERRAL=off`) mematikan penangguhan: larian tanpa `repl` mendapat setiap alat yang diterima sepenuhnya, dan larian dengan `repl` mendapat alat yang tidak boleh dipanggil oleh skrip sepenuhnya manakala selebihnya kekal khusus skrip. Lihat [rujukan CLI `cc_server`](/ms-MY/manual-pengguna/rujukan/cli-cc-server/).
+Pemilik pelayan boleh mematikan penundaan dengan `--tool-deferral=off`; alat khusus skrip kekal khusus skrip. Lihat [rujukan CLI `cc_server`](/ms-MY/manual-pengguna/rujukan/cli-cc-server/).
 
 ## Caching prompt
 
-Beban kerja ejen tidak seimbang: ia menghantar prompt yang besar dan menerima jawapan yang kecil, pusingan demi pusingan, dengan awalan yang sama setiap kali. Pembekal men-cache awalan itu, dan satu bacaan cache berharga kira-kira satu persepuluh daripada bacaan baharu. Kadar hit cache justeru menjadi sifat kelas pertama bagi harness dan bukan sekadar pengoptimuman — dan pada Anthropic ia juga memberi daya pemprosesan, kerana token yang di-cache tidak dikira terhadap had input seminit.
+Beban kerja ejen menghantar prompt yang besar dan menerima jawapan yang kecil, pusingan demi pusingan, dengan awalan yang sama setiap kali. Pembekal men-cache awalan itu, dan bacaan cache berharga kira-kira satu persepuluh daripada bacaan baharu. Pada Anthropic ia juga memberi daya pemprosesan, kerana token yang di-cache tidak dikira terhadap had input seminit.
 
-Caching berfungsi berdasarkan padanan awalan yang tepat, yang menghasilkan satu peraturan utama.
+Caching berfungsi pada padanan awalan yang tepat: sebarang bait yang berubah akan membatalkan cache dari titik itu seterusnya. Jadi harness hanya **menambah di penghujung**: mesej baharu di hujung, dan skema alat yang baru dimuatkan *selepas* blok alat yang di-cache dan bukan digabungkan ke dalamnya. Oleh itu memuatkan alat hanya menelan kos skemanya sendiri. Output alat yang lapuk daripada pusingan lama hanya dipangkas apabila ada cukup untuk dituntut semula, jadi pemangkasan ialah penulisan semula yang jarang berlaku dan bukannya kegagalan cache yang berterusan.
 
-### Jangan sekali-kali menulis semula apa yang sudah dihantar
-
-Sebarang bait yang berubah akan membatalkan cache dari titik itu seterusnya. Jadi harness hanya **menambah di penghujung**: mesej baharu di hujung, dan skema alat yang baru diaktifkan *selepas* blok alat yang di-cache dan bukan digabungkan ke dalamnya. Susunan itulah sebabnya pengaktifan menjadi murah — awalan yang di-cache kekal sama dan larian hanya membayar untuk skema yang baru dimuatkannya.
-
-Gelung itu juga memangkas output alat yang sudah lapuk daripada pusingan lama untuk menuntut semula konteks. Ia menunggu sehingga ada cukup untuk dituntut semula bagi menjadikan penulisan semula itu berbaloi, jadi pemangkasan merupakan penulisan semula mendalam yang jarang berlaku dan bukan kegagalan cache yang berterusan.
-
-### Di mana titik putus diletakkan
-
-Pembekal membenarkan bilangan penanda cache yang terhad, dan Control Center menggunakannya dengan sengaja:
-
-| Penanda                  | Merangkumi                            | Jangka hayat |
-| ------------------------ | ------------------------------------- | ------------ |
-| Alat **langsung** terakhir | Blok alat                            | 1 jam        |
-| Blok sistem terakhir     | Alat + prompt sistem                  | 1 jam        |
-| Ekor pusingan sebelumnya | Sejarah sehingga permintaan terakhir  | 5 min        |
-| Ekor pusingan semasa     | Sejarah penuh                         | 5 min        |
-
-Dua yang terakhir ialah pasangan bergolek, dan sebab pasangan itu halus: carian cache menelusur ke belakang sebilangan blok yang terbatas untuk mencari sesuatu yang disimpan oleh permintaan lebih awal. Satu pusingan tunggal yang menjalankan banyak alat secara selari boleh mengeluarkan lebih banyak blok daripada tetingkap itu, dan pada ketika itu salah satu penanda ekor terlepas secara senyap lalu permintaan itu membayar harga penuh tanpa apa-apa dalam respons yang menyatakannya. Menandakan tempat sebenar permintaan sebelumnya berhenti menjadikan hit itu bersifat struktur dan bukan perlumbaan.
-
-Awalan alat-dan-sistem mengambil jangka hayat yang panjang kerana ia tetap sepanjang larian, dikongsi oleh setiap larian dan subejen dengan bentuk yang sama, dan kerana jam bermula apabila sesuatu permintaan *bermula* — satu pusingan yang menstrim selama beberapa minit sudah menghabiskan sebahagian besar tetingkap yang pendek sebelum permintaan seterusnya terbentuk.
+Alat dan prompt sistem di-cache selama sejam, kerana ia malar sepanjang keseluruhan larian dan dikongsi oleh setiap larian dan subejen dengan bentuk yang sama. Perbualan di-cache selama beberapa minit, pada hujung permintaan sebelumnya dan permintaan semasa, supaya giliran yang menjalankan banyak alat secara selari tetap mendapat hit cache.
 
 ### Subejen berkongsi satu awalan
 
-Subejen daripada jenis yang sama menghasilkan awalan prompt yang serupa bait demi bait, jadi mereka sepatutnya membaca satu entri cache dan bukannya masing-masing menulis entri sendiri. Tetapi sesuatu entri hanya menjadi boleh dibaca setelah permintaan yang menulisnya mula membalas, jadi pancaran keluar yang dilancarkan serentak menyebabkan setiap anak membayar premium untuk awalan yang dikongsi oleh mereka semua.
-
-Harness membenarkan anak pertama bagi sesuatu bentuk bermula, kemudian melepaskan adik-beradiknya sebaik sahaja ia mula menstrim. Tungguannya terbatas: anak pertama yang lambat hanya menelan satu hit cache, tidak sekali-kali pancaran keluar itu sendiri. Atas sebab yang sama, setiap subejen menerima set alat langsung yang sama tanpa mengira profilnya — mengubahnya mengikut profil akan memecahkan awalan yang dikongsi tanpa sebarang faedah, memandangkan profil itu sudah pun menentukan apa yang boleh dipanggil oleh anak tersebut.
+Subejen daripada jenis yang sama menghasilkan awalan prompt yang serupa, jadi mereka sepatutnya membaca satu entri cache dan bukannya masing-masing menulis entrinya sendiri. Harness membenarkan anak pertama bagi sesuatu bentuk bermula, kemudian melepaskan adik-beradiknya sebaik sahaja ia mula strim, dengan menunggu yang terhad. Setiap subejen mendapat set alat langsung yang sama tanpa mengira profilnya, supaya awalan yang dikongsi tidak berpecah.
 
 ## Melihatnya berfungsi
 
-Kedua-dua bahagian boleh diperhatikan dan bukan diandaikan:
-
 - **Penjelajah konteks** pada sesuatu perbualan melaporkan alat langsung, indeks tertunda dan apa yang *akan* dikenakan oleh setiap skema yang ditahan, dibina daripada laluan kod yang sama seperti yang digunakan oleh larian sebenar.
-- Setiap larian merekodkan alat tertunda yang dimuatkannya dan apa yang mencetuskannya, jadi carian yang tidak menemui apa-apa kelihatan sebagai kegagalan pengambilan dan bukannya hilang ke dalam ejen yang secara senyap melakukan sesuatu yang berhampiran.
-- Kebolehcerapan melaporkan **Kadar cache** sebagai bacaan cache berbanding semua token prompt yang diproses, termasuk penulisan cache — larian yang sentiasa membina semula awalannya mendapat skor yang rendah, dan bukan diskor seperti larian yang tidak pernah memerlukan cache.
+- Setiap larian merekodkan alat tertunda yang dimuatkannya dan apa yang mencetuskannya, jadi carian yang tidak menemui apa-apa kelihatan sebagai kegagalan pengambilan.
+- Kebolehcerapan melaporkan **Kadar cache** sebagai bacaan cache berbanding semua token prompt yang diproses, termasuk penulisan cache; larian yang sentiasa membina semula awalannya mendapat skor yang rendah.
+
+## Berkaitan
+
+- [Mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/)
+- [Laras konteks alat ejen](/ms-MY/manual-pengguna/panduan-cara/laras-konteks-alat/)
+- [Alat ejen terbina](/ms-MY/manual-pengguna/rujukan/alat-ejen/)

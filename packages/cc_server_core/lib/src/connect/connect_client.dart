@@ -548,6 +548,38 @@ class ConnectClient {
     GitHubReviewCommentsResponse.fromJson,
   );
 
+  /// Posts one reply inside an inline review-comment thread through the
+  /// shared App's bot (`POST /v1/github/review_reply`).
+  Future<GitHubReviewReplyResponse> githubReviewReply(
+    ConnectTarget target,
+    GitHubReviewReplyRequest request,
+  ) async => _parse(
+    await _send(
+      target,
+      'POST',
+      '/v1/github/review_reply',
+      body: request.toJson(),
+      overrideTimeout: _multiCall,
+    ),
+    GitHubReviewReplyResponse.fromJson,
+  );
+
+  /// Leaves the bot's claim reaction on one inline review comment through
+  /// the shared App's bot (`POST /v1/github/review_reaction`).
+  Future<GitHubReviewReactionResponse> githubReviewReaction(
+    ConnectTarget target,
+    GitHubReviewReactionRequest request,
+  ) async => _parse(
+    await _send(
+      target,
+      'POST',
+      '/v1/github/review_reaction',
+      body: request.toJson(),
+      overrideTimeout: _multiCall,
+    ),
+    GitHubReviewReactionResponse.fromJson,
+  );
+
   /// Submits one pull-request review through the shared App's bot
   /// (`POST /v1/github/review`).
   Future<GitHubReviewResponse> githubReview(

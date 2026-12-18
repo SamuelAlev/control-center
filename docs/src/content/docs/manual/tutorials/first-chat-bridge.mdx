@@ -10,7 +10,7 @@ By the end of this tutorial, you will have:
 - A Slack app created for your workspace, with the right permissions and events already set
 - A live connection between Slack and Control Center
 - Your own Slack account linked to your Control Center user
-- An agent answering you in a Slack thread and a ticket filed from a slash command
+- An agent answering you in a Slack thread and a ticket drafted from a slash command
 
 Prerequisites:
 
@@ -65,23 +65,15 @@ Control Center verifies the bot token with Slack before it stores anything, then
 
 ## Step 5: Link your own Slack account
 
-The connection makes the bot reachable; linking makes _you_ recognizable. Until your Slack identity is linked, the bot will not act on your messages — it never attributes a message to whoever installed the app.
-
-Linking is personal, so it lives on a different page from the workspace-wide connection.
+The connection makes the bot reachable; linking makes _you_ recognizable. Until your Slack identity is linked, the bot will not act on your messages.
 
 1. Go to **Settings → You → Profile** and find the **Linked chat accounts** card
-2. Click **Link my Slack account**
-3. Copy the command it shows, for example `/cc link K7M2QP`
-4. In Slack, send that command to the bot in a DM
-5. The bot answers "Linked — you are …"
+2. Click **Link my Slack account**. The dialog shows a six-character code, for example `K7M2QP`
+3. In Slack, send that code to the bot in a direct message: just the code
+4. The bot replies "Got it. Confirm this Slack account in Control Center to finish linking." and the dialog shows your Slack name
+5. Click **Confirm**. The bot answers "Linked — you are … in Control Center."
 
-The code is single-use and expires in 15 minutes. If your Slack email matches a Control Center user who is already a member of this workspace, the bridge links you automatically the first time you talk to it and you can skip this step.
-
-If you mention the bot before this is done, it refuses and says why. The three refusals are distinct, so read which one you got:
-
-- **Unlinked sender**: the bot tells you how to link. Come back to this step.
-- **Linked, but not a member of this workspace**: ask an admin to invite you.
-- **Member with a read-only role** (viewer or guest): the bot will not start work on your behalf.
+The code works once and expires in 15 minutes. If your Slack email matches a Control Center user who is already a member of this workspace, the bridge links you automatically the first time you talk to it and you can skip this step.
 
 ## Step 6: Put an agent on something
 
@@ -96,20 +88,20 @@ The bridge:
 2. Wakes the workspace's front-door agent (the CEO agent when there is one, otherwise the first agent)
 3. Streams the agent's answer back into the Slack thread as it is written
 
-Reply in the same Slack thread to keep going — no further mentions needed, because the Slack thread is now bridged. Or DM the bot instead of using a channel; each DM conversation drives its own Control Center space, with a title and an "is thinking…" status line while the agent works.
+Reply in the same Slack thread to keep going — no further mentions needed, because the Slack thread is now bridged.
 
-Streaming needs Slack's streaming API, which not every plan has. If your app is refused it, the bridge stops trying for the whole connection and posts each reply as a single message instead and the Chat bridges card reads "Live streaming is off for this Slack app — replies arrive as one message." Everything else works the same.
+If your Slack plan has no streaming replies, each reply arrives as one message instead. Everything else works the same.
 
-## Step 7: File a ticket without leaving Slack
+## Step 7: Draft a ticket without leaving Slack
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-The bot answers with the ticket key it filed. The ticket is an ordinary local Control Center ticket, reported by you, ready to be assigned to an agent. `/cc help` lists everything the command can do.
+The bot answers that it drafted the ticket. Back in Control Center, go to **Settings → You → Profile**, find **Ticket drafts from chat** and click **Create ticket**. The ticket is an ordinary local Control Center ticket, reported by you, ready to be assigned to an agent. `/cc help` lists everything the command can do.
 
 ## Recap
 
-You created a Slack app from Control Center, connected it over an outbound socket, linked your Slack identity to your Control Center user and drove an agent from a Slack thread. Everything that happened in Slack also exists in Control Center: the Slack thread is a space, the reply is a transcript, the ticket is a ticket.
+You created a Slack app from Control Center, connected it over an outbound socket, linked your Slack identity to your Control Center user, drove an agent from a Slack thread and turned a slash command into a ticket. Everything that happened in Slack also exists in Control Center: the Slack thread is a space, the reply is a transcript, the ticket is a ticket.
 
 **Next:** [Set up Slack integration](/manual/guides/slack-integration/) covers the by-hand path, rotating tokens and troubleshooting. For the model underneath, read [Chat bridges](/manual/concepts/chat-bridges/).

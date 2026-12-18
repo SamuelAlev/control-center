@@ -2,53 +2,49 @@
 title: Most czatu
 description: Dostawcy, polecenia, dane uwierzytelniające, możliwości, operacje RPC i przechowywanie w moście czatu.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna/most-czatu
-sourceHash: 0d2a6d4f5890ef44f6a957dbb37621e9801a6dfb
+sourceHash: d72fa1f232e7efe4a5f98b7c4449a1ceac5d5e6c
 ---
 
 ## Dostawcy
 
 | Dostawca | Wartość protokołu | Transport                   | Rodzaj przestrzeni |
-| -------- | ----------------- | --------------------------- | ------------------ |
-| Slack    | `slack`           | Socket Mode (wychodzący WSS) | `slack`           |
+| -------- | ---------- | ------------------------------------------------------------------------- | ---------- |
+| Slack    | `slack`    | Własna aplikacja: Socket Mode (wychodzący WSS). Wspólna aplikacja: długie odpytywanie Control Center Connect | `slack`    |
 
-**Slack to jedyny dostawca.** `ChatProvider` to jednowartościowy enum, a `cc_server` rejestruje jedną wtyczkę. Schemat, każde wyszukiwanie i każdy indeks unikalny są kluczowane przez `provider`, więc identyfikatory nigdy nie przechodzą między dostawcami, a dodanie kolejnego to zmiana wyłącznie po stronie serwera.
-
-Jedna aplikacja po stronie dostawcy na **obszar roboczy × dostawcę**.
+Slack jest jedynym dostawcą. Jedna aplikacja po stronie dostawcy na **obszar roboczy × dostawcę**: własna aplikacja obszaru roboczego albo wspólna aplikacja Control Center.
 
 ## Polecenia czatu
 
 Nazwa polecenia jest właściwa dla aplikacji (`cc` domyślnie, czyli `/cc`). Administrator może ją zmienić; most używa wtedy tej nazwy, pod którą polecenie wywołano ostatnio.
 
 | Polecenie                            | Efekt                                                              |
-| ------------------------------------ | ------------------------------------------------------------------ |
+| ------------------------------------- | --------------------------------------------------------------------------------------- |
 | `/cc help` (lub `/cc` bez czasownika) | Wyświetla, co potrafi bot                                         |
-| `/cc link <code>`                    | Realizuje jednorazowy kod i łączy tożsamość czatu nadawcy          |
-| `/cc ticket <title>`                 | Zakłada lokalne zgłoszenie przekazane przez połączonego członka    |
+| `/cc ticket <title>`                  | Szkicuje zgłoszenie dla nadawcy; nadawca tworzy je w **Ustawienia → Ty → Profil → Szkice zgłoszeń z czatu** |
 | `/cc ticket <title> \| <description>` | To samo, z wszystkim po pierwszym `\|` jako opisem                |
 | Nieznany czasownik                   | Zgłasza nieznany czasownik wraz z tekstem pomocy                   |
 
 Sposoby dotarcia do agenta:
 
 | Działanie                       | Zachowanie                                                                                                                    |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `@bot …` na kanale              | Otwiera wątek Slacka i pasującą przestrzeń Control Center; agent odpowiada w wątku Slacka                                     |
 | Odpowiedź w połączonym wątku Slacka | Kontynuuje tę samą przestrzeń Control Center — wzmianka nie jest potrzebna                                                  |
 | Zwykła wiadomość na kanale      | Ignorowana (nie jest skierowana do bota i nie należy do połączonego wątku Slacka)                                             |
 | Wiadomość prywatna do bota      | Jedna przestrzeń Control Center na rozmowę prywatną; ustawia tytuł wątku Slacka i status „is thinking…", gdy agent pracuje     |
+| Kod połączenia w wiadomości prywatnej do bota    | Przejmuje kod; członek potwierdza profil nadawcy w Control Center |
 
 ## Pola danych uwierzytelniających (Slack)
 
-Deklarowane przez deskryptor dostawcy, który generuje okno połączenia i waliduje zgłoszenie.
-
-| Identyfikator pola   | Etykieta                       | Wymagane | Prefiks | Gdzie się znajduje                                              |
-| -------------------- | ------------------------------ | -------- | ------- | --------------------------------------------------------------- |
-| `botToken`           | Bot user OAuth token           | Tak      | `xoxb-` | OAuth & Permissions                                             |
-| `appToken`           | App-level token                | Tak      | `xapp-` | Basic Information → App-Level Tokens, scope `connections:write` |
-| `configRefreshToken` | App configuration refresh token | Nie     | `xoxe`  | App configuration tokens on api.slack.com/apps                  |
+| Identyfikator pola   | Etykieta w oknie dialogowym            | Wymagane | Prefiks | Gdzie się znajduje                                              |
+| -------------------- | -------------------------------------- | -------- | ------- | --------------------------------------------------------------- |
+| `botToken`           | **Token bota**                          | Tak      | `xoxb-` | OAuth & Permissions                                             |
+| `appToken`           | **Token na poziomie aplikacji**                    | Tak      | `xapp-` | Basic Information → App-Level Tokens, scope `connections:write` |
+| `configRefreshToken` | **Token konfiguracji aplikacji (opcjonalny)** | Nie      | `xoxe`  | Tokeny konfiguracji aplikacji na api.slack.com/apps                  |
 
 `configRefreshToken` to dane uwierzytelniające do zarządzania aplikacją: bez nich połączenie działa, ale bota nie można utworzyć ani edytować z Control Center. Jest rotowany przy każdym użyciu, a nowa wartość jest zapisywana natychmiast.
 
-Wartości są przycinane z białych znaków, niezadeklarowane klucze są odrzucane, a niezgodny prefiks jest odrzucany tym samym komunikatem po stronie klienta i serwera. Pola wymagane muszą być podane przy każdym połączeniu; pole opcjonalne pozostawione puste zachowuje to, co już zapisano.
+Wartości są przycinane z białych znaków, niezadeklarowane klucze są odrzucane, a niezgodny prefiks jest odrzucany. Pola wymagane muszą być podane przy każdym połączeniu; pole opcjonalne pozostawione puste zachowuje to, co już zapisano.
 
 ## Wymagania aplikacji Slack
 
@@ -76,22 +72,20 @@ message.groups
 message.im
 ```
 
-Ustawienia strukturalne, które Control Center wymusza, gdy tworzy lub edytuje aplikację: włączony Socket Mode, brak adresu URL żądań, zakładka Messages włączona i zapisywalna, bot `always_online`, wymagane zakresy i zdarzenia scalone z tym, co aplikacja już ma (nigdy nie odejmowane) oraz jedno polecenie slash niosące opis `File a ticket or link your Control Center account` — znacznik, który identyfikuje własne polecenie Control Center w wyeksportowanym manifeście.
+Ustawienia, które Control Center wymusza, gdy tworzy lub edytuje aplikację: włączony Socket Mode, brak adresu URL żądań, zakładka Messages włączona i zapisywalna, bot `always_online`, wymagane zakresy i zdarzenia scalone z tym, co aplikacja już ma (nigdy nie odejmowane) oraz jedno polecenie slash niosące opis `Draft a Control Center ticket`, który oznacza je jako własne polecenie Control Center.
 
 ## Stany połączenia
 
 | Stan             | Wartość protokołu | Znaczenie                                                         |
-| ---------------- | ----------------- | ----------------------------------------------------------------- |
+| ---------------- | -------------- | --------------------------------------------------------------- |
 | Nie połączono    | `disconnected`    | Brak zapisanych danych uwierzytelniających dla tej pary obszar roboczy × dostawca |
 | Łączenie…        | `connecting`      | Dane uwierzytelniające zapisane, transport się łączy lub łączy ponownie |
 | Na żywo          | `connected`       | Transport działa i odbiera zdarzenia                              |
 | Błąd połączenia  | `error`           | Zapisane, ale kończy się niepowodzeniem; obok pokazywany jest błąd samego dostawcy |
 
-Ponowne połączenie to wykładniczy backoff z jitterem, ograniczony do 30 sekund. Zainicjowana przez dostawcę rotacja gniazda łączy ponownie bez zwłoki i bez zwiększania backoffu. Odrzucone dane uwierzytelniające (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`, `token_expired`, `invalid_app_id`) lub brakujący zakres są ostateczne: most przestaje ponawiać próby, dopóki nie pojawią się nowe dane uwierzytelniające.
+Ponowne połączenie to wykładniczy backoff z jitterem, ograniczony do 30 sekund. Zainicjowana przez dostawcę rotacja gniazda łączy ponownie bez zwłoki i bez zwiększania backoffu. Odrzucone dane uwierzytelniające (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`, `token_expired`, `invalid_app_id`) lub brakujący zakres powodują, że ponawianie prób zatrzymuje się, dopóki nie pojawią się nowe dane uwierzytelniające.
 
 ## Możliwości dostawcy (Slack)
-
-Most jest pisany pod najbogatszą powierzchnię i traci możliwości pojedynczo.
 
 | Możliwość                 | Slack  | Efekt, gdy jej brak                                                                            |
 | ------------------------- | ------ | ---------------------------------------------------------------------------------------------- |
@@ -105,48 +99,37 @@ Most jest pisany pod najbogatszą powierzchnię i traci możliwości pojedynczo.
 | `maxMessageLength`        | 39,000 | Dłuższe odpowiedzi są obcinane ze wskazaniem na Control Center                                 |
 | `maxStreamChunkLength`    | 3,800  | Dołączane fragmenty są dzielone na granicy akapitu, wiersza lub spacji                         |
 
-Zgłoszenie strumieniowania to jeszcze nie obietnica: strumieniowanie Slacka wymaga funkcji Agents & AI Apps w płatnym planie. Odmowa w chwili wywołania (`streaming_not_supported`, `feature_not_enabled`, `paid_only`, …) jest zapamiętywana na cały czas życia połączenia i pokazywana jako `streamingAvailable: false`. Karty zadań Slacka korzystają z tego samego wywołania, więc Slack, który odrzuca tryb wyświetlania karty, zachowuje swój strumień i traci tylko kartę — raz, na cały czas życia połączenia.
+Strumieniowanie Slacka wymaga funkcji Agents & AI Apps w płatnym planie. Odmowa w chwili wywołania (`streaming_not_supported`, `feature_not_enabled`, `paid_only`, …) jest zapamiętywana na cały czas życia połączenia i pokazywana jako `streamingAvailable: false`. Slack, który odrzuca karty zadań, zachowuje swój strumień i traci tylko kartę, na cały czas życia połączenia.
 
-Strumień musi też wskazać czytelnika, dla którego jest przeznaczony. Slack wymaga zarówno użytkownika będącego odbiorcą, jak i jego zespołu, aby otworzyć strumień na **kanale** (wiadomość prywatna tego nie wystarcza) i w przeciwnym razie odmawia z `missing_recipient_user_id` / `missing_recipient_team_id` — to odmowa dotycząca pojedynczego wywołania, więc most próbuje dalej, a tura dociera tymczasem jako jedna opublikowana odpowiedź. Odbiorcą jest ten, kto zapytał, wzięty z wiadomości przychodzącej (jego zespół, a nie zespół aplikacji, dzięki czemu kanał Slack Connect jest rozwiązywany poprawnie). W przypadku tury, której nikt nie rozpoczął z czatu — pracy uruchomionej w Control Center na już połączonej rozmowie — jest to członek, którego połączenie utworzyło most; jeśli od tego czasu odłączył on swoje konto czatu, ta tura jest publikowana w całości, a nie strumieniowana.
+W **kanale** Slack otwiera strumień tylko dla nazwanego odbiorcy (użytkownika i zespołu); wiadomość prywatna nie potrzebuje żadnego z nich. Odbiorcą jest ten, kto zapytał. Dla tury rozpoczętej w Control Center w już połączonej rozmowie jest to członek, którego połączenie utworzyło mostek; jeśli później je odłączył, ta tura wysyła całość naraz.
 
 ## Karty zadania
 
-Jedna zgrupowana karta na turę agenta (`task_display_mode: plan`), z wierszem na każdy krok. Każdy wiersz to `task_update` złożony z `id` + `title` + `status`, plus jednorazowe `details`, gdy myśl jest gotowa. `details` i `output` o tym samym identyfikatorze są łączone bez separatora, więc `details` są wysyłane raz, a `output` nigdy nie jest strumieniowany. Tytuł planu to żądanie; odpowiedź to osobne, późniejsze dołączenie niosące fragment `markdown_text`.
+Jedna zgrupowana karta na turę agenta, z wierszem na każdy krok:
 
 | Część                | Zawartość                                                                                                                                                                                                                     |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Tytuł planu          | To, o co poproszono                                                                                                                                                                                                           |
-| Wiersz konfiguracji  | `Working on it…`, potem `Cloning …`, potem `Starting the agent…` — jeden wiersz, tytuł jest zastępowany                                                                                                                       |
-| Wiersz rozumowania   | `Thinking…`, dodawany, gdy agent zaczyna rozumować; myśl to `details` tego wiersza, wysyłane raz po zakończeniu rozumowania                                                                                                    |
-| Wiersze narzędzi     | Po jednym na narzędzie (`Bash which swift`), unikalny identyfikator, dzięki czemu stoją obok siebie                                                                                                                            |
+| Wiersz konfiguracji  | `Working on it…`, potem narracja konfiguracji poniżej — jeden wiersz, tytuł jest zastępowany                                                                                                                       |
+| Wiersz rozumowania   | `Thinking…`, dodawany, gdy agent zaczyna rozumować; krótka myśl (do 256 znaków) jest dodawana po zakończeniu rozumowania                                                                                                    |
+| Wiersze narzędzi     | Po jednym na narzędzie (`Bash which swift`)                                                                                                                                                                                 |
 | Status               | W toku, gdy ten wiersz działa; ukończony, gdy zaczyna się następny wiersz albo tura się kończy; błąd w przypadku niepowodzenia, przerwania i limitu tur                                                                       |
 | Wezwanie do działania | `View in Control Center` jako końcowy wiersz po zakończeniu tury — nieobecne, gdy praca wciąż trwa, i nieobecne, gdy serwer nie ma osiągalnego publicznego adresu URL                                                          |
 
-Czego karta nigdy nie niesie: danych wyjściowych narzędzi, argumentu spoza tej listy dozwolonych ani niczego odczytanego z bazy danych. Proza rozumowania to wyłącznie details wiersza `Thinking…` (ograniczone do 256 znaków), a nie treść wiadomości. Karta, która nie powiedziałaby nic nowego, nie jest wysyłana ponownie. Wzmianka otwiera strumień natychmiast, aby wątek Slacka nie milczał; tura, która potem nie wygenerowała żadnego tekstu, kończy tę samą kartę krótką notatką, zamiast publikować drugą wiadomość. Tura bez słów na przestrzeni, która nigdy nie otworzyła strumienia (brak kart albo strumieniowanie już odrzucone), i tak publikuje jedną wiadomość niosącą ukończoną kartę i notatkę.
-
-Karty strumieniowane i publikowane to różne ładunki:
-
-| Forma         | Kształt                                              | Proza                                                  |
-| ------------- | ---------------------------------------------------- | ------------------------------------------------------ |
-| Strumieniowana | `plan_update` plus fragmenty `task_update` kluczowane przez `id` | Zwykły ciąg, ograniczony do 256 znaków na fragment |
-| Publikowana   | Blok `plan` opakowujący `task_card` kluczowane przez `task_id` | Tekst sformatowany                                     |
-
-Obsługa niepowodzeń:
+Karta nigdy nie zawiera wyników narzędzi. Tura, która nie wytworzyła tekstu, kończy kartę krótką notatką (uruchomienie nie powiodło się, zostało przerwane albo zatrzymane na limicie tur).
 
 | Sytuacja                                        | Zachowanie                                                                                                                 |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Dostawca odrzuca kartę przy dołączaniu          | Dołączenie jest natychmiast ponawiane bez niej; proza wciąż dociera na żywo, a karty są porzucane na cały czas życia połączenia |
 | Dostawca odrzuca również prozę                  | Strumień jest zamykany, a odpowiedź publikowana w całości                                                                   |
 | Strumień urywa się po dotarciu części odpowiedzi | Strumień jest zamykany i nic nie jest publikowane ponownie                                                                  |
 
-Dlaczego ładunek jest dzielony w ten sposób, wyjaśnia sekcja [Mosty czatu](/pl-PL/podrecznik/koncepcje/mosty-czatu/).
+### Narracja konfiguracji
 
-### Konfiguracja, zanim pojawi się tura
-
-Karta otwiera się, gdy wzmianka zostanie przyjęta, przed klonowaniem i przed pierwszym tokenem; następująca tura przejmuje tę samą kartę i strumień. Narracja po tym pochodzi ze zdarzenia `SpaceProvisioningChanged` w magistrali zdarzeń domenowych — ten sam postęp, który baner konfiguracji w aplikacji desktopowej odczytuje z wiersza przestrzeni.
+Karta otwiera się, gdy wzmianka zostanie przyjęta, przed klonowaniem i przed pierwszym tokenem; następująca tura przejmuje tę samą kartę.
 
 | Stan konfiguracji               | Narracja                                                       |
-| ------------------------------- | -------------------------------------------------------------- |
+| --------------------------- | -------------------------------------------------------------- |
 | Wzmianka przyjęta               | `Working on it…`                                               |
 | Krok `repo`                     | `Cloning <repo>…`                                              |
 | Krok `prCheckout`               | `Checking out the pull request in <repo>…`                     |
@@ -158,173 +141,151 @@ Karta otwiera się, gdy wzmianka zostanie przyjęta, przed klonowaniem i przed p
 | `failed`                        | `Workspace setup failed — details are in Control Center.`      |
 | `cancelled`                     | `Workspace setup was stopped — details are in Control Center.` |
 
-Narracja konfiguracji wymaga wszystkich czterech warunków:
-
-| Warunek                                                   |
-| --------------------------------------------------------- |
-| Dostawca renderuje karty                                  |
-| Strumieniowanie jest dostępne na tym połączeniu           |
-| Przestrzeń ma żądanie czatu w toku                        |
-| Żadna karta nie raportuje już tam tury                    |
-
-Żądanie pozostaje w toku, dopóki nie zacznie się tura albo nie zawiedzie konfiguracja. Zdarzenie `ready` bez już otwartej karty oznacza ciepłą przestrzeń i pozostaje ciche, a konfiguracja, na którą nikt w czacie nie czeka — rozmowa otwarta w aplikacji, osierocona rozmowa wznowiona przy starcie — nie tworzy żadnej karty.
+Konfiguracja jest opisywana tylko wtedy, gdy dostawca renderuje karty, strumieniowanie jest dostępne na połączeniu i na tej przestrzeni czeka żądanie czatu. Konfiguracja, na którą nikt na czacie nie czeka (rozmowa otwarta w aplikacji albo porzucona rozmowa wznowiona przy starcie), nie tworzy karty.
 
 ## Strona przekierowania `/open`
 
-Produkty czatowe przyjmują w linku `http(s)` i nic więcej, więc wezwanie do działania nie może wprost nazwać schematu aplikacji desktopowej.
-
-| Właściwość | Wartość                                                                                                                                               |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Właściwość   | Wartość                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Trasa      | `GET /open/workspaces/<workspaceId>/(spaces\|tickets)/<id>`                                                                                            |
 | Pochodzenie | Wyprowadzane z publicznego adresu URL serwera (`ws` → `http`, `wss` → `https`); pętla zwrotna jest zachowywana                                        |
 | Odpowiedź  | Niewielka strona HTML bez buforowania, która przechodzi do `control-center://workspaces/<workspaceId>/(spaces\|tickets)/<id>` i pokazuje ręczny przycisk |
 | Walidacja  | Identyfikatory muszą pasować do `[A-Za-z0-9_.-]{1,128}`; wszystko inne to 404                                                                          |
-| Dostęp     | Publiczny i bierny — nie czyta żadnej bazy danych, więc nie jest wyrocznią istnienia; autoryzację wykonuje aplikacja, którą otwiera                    |
+| Dostęp     | Publiczny i bierny — nie czyta żadnej bazy danych; autoryzację wykonuje aplikacja, którą otwiera                    |
 
 ## Pola profilu bota
 
-| Pole               | Limit           | Uwagi                                                                                              |
-| ------------------ | --------------- | -------------------------------------------------------------------------------------------------- |
-| `appName`          | 1–35 znaków     | Domyślnie `Control Center · <workspace name>`                                                      |
-| `botDisplayName`   | 1–80 znaków     | Domyślnie `control-center`                                                                         |
-| `description`      | ≤ 140 znaków    |                                                                                                    |
-| `agentDescription` | ≤ 300 znaków    | Pokazywane nad wiadomością prywatną z botem                                                        |
-| `command`          | ≤ 32 znaków     | Normalizowana: wiodące ukośniki usuwane, zamiana na małe litery, `[^a-z0-9_-]` usuwane, pusta wartość wraca do `cc` |
-| `agentEnabled`     | —               | Czy doświadczenie wiadomości prywatnych i agenta jest udostępniane                                 |
+| Pole               | Etykieta w oknie dialogowym              | Limit           | Uwagi                                                                                              |
+| ------------------ | ---------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------- |
+| `appName`          | **Nazwa aplikacji**                             | 1–35 znaków     | Domyślnie `Control Center · <workspace name>`                                                      |
+| `botDisplayName`   | **Nazwa bota (co członkowie wpisują po @)** | 1–80 znaków     | Domyślnie `control-center`                                                                         |
+| `description`      | **Krótki opis**                    | ≤ 140 znaków |                                                                                                   |
+| `agentDescription` | **Co bot mówi, że potrafi**          | ≤ 300 znaków    | Pokazywane nad wiadomością prywatną z botem                                                        |
+| `command`          | **Polecenie z ukośnikiem**                        | ≤ 32 znaki     | Normalizowane: wiodące ukośniki usuwane, zamiana na małe litery, `[^a-z0-9_-]` usuwane, pusta wartość wraca do `cc` |
+| `agentEnabled`     | **Wiadomości prywatne**                      | —               | Czy doświadczenie wiadomości prywatnych i agenta jest udostępniane                                                 |
 
-Puste pole oznacza „nie zmieniaj", a nie „wyczyść". Limity należą do Slacka i są najostrzejsze spośród modelowanych produktów.
+Puste pole oznacza „nie zmieniaj”, a nie „wyczyść”.
 
 ## Kody połączenia
 
 | Właściwość   | Wartość                                                                                  |
-| ------------ | ---------------------------------------------------------------------------------------- |
+| -------- | ---------------------------------------------------------------------------------------- |
 | Długość      | 6 znaków                                                                                 |
 | Alfabet      | `23456789ABCDEFGHJKLMNPQRSTVWXYZ` (bez `0`/`O`, `1`/`I`, `U`)                            |
 | Czas życia   | 15 minut                                                                                 |
 | Użycia       | Jedno                                                                                    |
+| Wykorzystany | Wysłany samodzielnie w wiadomości prywatnej do bota, potem potwierdzony lub odrzucony w Control Center |
+| Zgłaszający | Pełny członek połączonego obszaru roboczego Slack (bez gości i bez innych organizacji)       |
 | Przechowywanie | W pamięci — restart serwera unieważnia niewykorzystane kody                            |
 | Zakres       | Jeden obszar roboczy i jeden dostawca; wygenerowanie nowego kodu unieważnia poprzedni kod członka |
 
-Realizacja kodu jest dopasowywana bez rozróżniania wielkości liter. Nieznane, wygasłe kody oraz kody z obcego obszaru roboczego lub od złego dostawcy zawodzą celowo w identyczny sposób.
+Nieznane, wygasłe, odrzucone oraz kody z obcego obszaru roboczego lub od złego dostawcy kończą się tą samą odpowiedzią.
 
 ## Metody połączenia
 
 | Metoda | Wartość protokołu | Sposób                                                                          |
-| ------ | ----------------- | ------------------------------------------------------------------------------- |
-| Code   | `code`            | Członek zrealizował `/cc link <code>`                                           |
-| Email  | `email`           | Zweryfikowany adres e-mail dostawcy pasował do użytkownika, który jest już członkiem obszaru roboczego |
+| ------ | ------- | -------------------------------------------------------------------------------------------- |
+| Kod    | `code`  | Członek wysłał do bota kod połączenia i potwierdził profil w Control Center           |
+| Email  | `email` | Potwierdzony adres e-mail dostawcy pasował do zweryfikowanego adresu e-mail użytkownika, który jest już członkiem obszaru roboczego |
+
+## Szkice zgłoszeń
+
+| Właściwość   | Wartość                                                                                  |
+| -------- | ------------------------------------------------------------- |
+| Utworzone | `/cc ticket …`, przez połączonego członka z rolą zapisu        |
+| Widoczne | Tylko dla członka, który uruchomił polecenie                        |
+| Czas życia | 24 godziny                                                      |
+| Limit    | 200 na obszar roboczy; najstarsze są usuwane pierwsze               |
+| Przechowywanie | W pamięci; restart serwera usuwa każdy szkic                       |
+| Staje się  | Lokalne zgłoszenie zgłoszone przez tego członka, po wybraniu **Utwórz zgłoszenie**  |
 
 ## Operacje RPC
 
-Wszystkie są ograniczone do obszaru roboczego. Serwer jest bezstanowy, więc każde wywołanie niesie własny `workspace_id` w argumentach; dyspozytor odrzuca operację ograniczoną do obszaru roboczego, która go pomija, jeszcze przed otwarciem jakiejkolwiek bazy danych. Dane uwierzytelniające podróżują wyłącznie _do środka_ — odczyty statusu nigdy ich nie zwracają.
+Wszystkie są ograniczone do obszaru roboczego. Dane uwierzytelniające trafiają _tylko do środka_; odczyty stanu nigdy ich nie zwracają.
 
 | Operacja                | Rodzaj      | Minimalna rola                                 | Klasy akcji                     |
-| ----------------------- | ----------- | ---------------------------------------------- | ------------------------------- |
+| ------------------------- | ----------- | ---------------------------------------------- | ------------------------------- |
 | `chat.providers`        | read        | `guest`                                        | —                               |
 | `chat.status`           | read        | `guest`                                        | —                               |
 | `chat.connect`          | mutate      | `admin`                                        | `secretAccess`, `networkEgress` |
 | `chat.disconnect`       | destructive | `admin`                                        | `secretAccess`                  |
 | `chat.listUserLinks`    | read        | `guest`                                        | —                               |
-| `chat.beginUserLink`    | mutate      | `member`                                       | —                               |
+| `chat.beginUserLink`      | mutate      | `viewer`                                       | —                               |
+| `chat.pendingUserLink`    | read        | `viewer`                                       | —                               |
+| `chat.confirmUserLink`    | mutate      | `viewer`                                       | —                               |
+| `chat.declineUserLink`    | mutate      | `viewer`                                       | —                               |
 | `chat.unlinkUser`       | mutate      | `member` dla siebie, `admin` dla każdego innego | —                               |
+| `chat.ticketDrafts`       | read        | `member`                                       | —                               |
+| `chat.confirmTicketDraft` | mutate      | `member`                                       | —                               |
+| `chat.discardTicketDraft` | mutate      | `member`                                       | —                               |
 | `chat.createApp`        | mutate      | `admin`                                        | `secretAccess`, `networkEgress` |
 | `chat.setupLink`        | read        | `admin`                                        | —                               |
 | `chat.botProfile`       | read        | `admin`                                        | `networkEgress`                 |
 | `chat.updateBotProfile` | mutate      | `admin`                                        | `networkEgress`                 |
 
-Operacje odczytu dziedziczą próg `guest` ze swojego rodzaju; mutacje bez jawnego progu wymagają `member`.
+`chat.beginUserLink` zawsze generuje kod dla tożsamości samego wywołującego, a operacje na połączeniach i szkicach działają tylko na kodzie i szkicach wywołującego. `chat.updateBotProfile` zwraca `remaining_step` tylko wtedy, gdy pozostaje krok (zwykle ponowna instalacja). Dodanie wspólnej aplikacji Control Center odbywa się przez przepływ logowania Connect, a nie przez operację `chat.*`.
 
-`chat.setupLink` składa adres URL tworzenia aplikacji u dostawcy z profilu bota. Nie deklaruje żadnej klasy akcji, bo nie czyta żadnego sekretu i niczego nie wywołuje — jedyne wywołanie wykonuje przeglądarka użytkownika.
+Zapytania reaktywne:
 
-Powierzchnię dopełnia jedno reaktywne zapytanie:
-
-| Zapytanie             | Rodzaj | Emituje                                                                    |
-| --------------------- | ------ | -------------------------------------------------------------------------- |
-| `chat.watchUserLinks` | watch  | Listę członków, wysyłaną ponownie za każdym razem, gdy połączenie powstanie lub zostanie usunięte |
-
-Istnieje, ponieważ połączenie następuje po _drugiej_ stronie: członek wpisuje jednorazowy kod do bota, więc żadna odpowiedź klienta nie może przenieść odpowiedzi z powrotem. Lista w ustawieniach i otwarte okno „Połącz moje konto" śledzą je oba, a okno przechodzi do potwierdzenia w chwili, gdy dotrze połączenie samego członka.
-
-`chat.beginUserLink` zawsze generuje kod dla tożsamości samego wywołującego. `chat.updateBotProfile` zwraca `remaining_step` tylko wtedy, gdy pozostaje krok (zwykle ponowna instalacja); jego brak oznacza, że zmiana już działa.
-
-`chat.providers` zwraca jeden wpis na każdego oferowanego dostawcę — deskryptor, a gdy istnieje, także status połączenia. Wszystko, co renderuje interfejs ustawień, pochodzi z tego ładunku — dlatego dodanie dostawcy to zmiana wyłącznie po stronie serwera.
+| Zapytanie                   | Minimalna rola | Emituje                                                      |
+| --------------------------- | -------- | ------------------------------------------------------------ |
+| `chat.watchUserLinks`       | `guest`  | Listę członków, wysyłaną ponownie za każdym razem, gdy połączenie powstanie lub zostanie usunięte     |
+| `chat.watchPendingUserLink` | `viewer` | Oczekujący kod wywołującego, łącznie z zgłoszeniem do potwierdzenia  |
+| `chat.watchTicketDrafts`    | `member` | Szkice zgłoszeń wywołującego                                   |
 
 ## Przechowywanie
 
 | Co                             | Gdzie                                                                                                        |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| -------------------------- | ---------------------------------------------------------------- |
 | Dane uwierzytelniające połączenia | `<dataDir>/<workspaceId>/chat_credentials/<provider>.json`                                                |
 | Niedokończona konfiguracja z przewodnikiem | `<dataDir>/<workspaceId>/chat_credentials/<provider>_setup.json`                                  |
 
-Dane uwierzytelniające leżą obok bazy danych obszaru roboczego, a nie w niej: usunięcie obszaru roboczego zabiera ze sobą jego tokeny czatu, a `workspace.export` lub kopia zapasowa kopiuje `workspace.db` — obszar roboczy przekazany komuś innemu nie nosi więc aktywnych tokenów bota. Zapisy są atomowe (plik tymczasowy plus zmiana nazwy) i ograniczone do samego właściciela.
+Oba są zapisywane atomowo i tylko dla właściciela, obok bazy danych obszaru roboczego, a nie w jej wnętrzu, więc eksport bazy danych ani kopia zapasowa nie zawierają żywych tokenów bota.
 
 ## Tabele bazy danych
 
-Obie leżą w bazie danych obszaru roboczego, więc odczyt między obszarami roboczymi się nie skompiluje.
+Oba znajdują się w bazie danych obszaru roboczego.
 
 `chat_space_links` — jedna rozmowa zewnętrzna ↔ jedna przestrzeń Control Center:
 
-| Kolumna                                                | Uwagi                                                                               |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `id`                                                   | UUID v4                                                                             |
-| `workspace_id`                                         | Zakres obszaru roboczego                                                            |
-| `provider`                                             | `ChatProvider.wire`                                                                 |
+| Kolumna                                | Uwagi                                             |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `id`                                   | UUID v4                                           |
+| `workspace_id`                         | Zakres obszaru roboczego                          |
+| `provider`                                             | Wartość przewodowa dostawcy                                                              |
 | `external_team_id`                                     | Zespół Slacka `T…`, pusty dla dostawców bez tego pojęcia                            |
 | `external_channel_id`                                  | Kanał Slacka `C…`, grupa `G…`, wiadomość prywatna `D…`                              |
 | `external_thread_id`                                   | Kotwica wątku Slacka albo null, gdy cała rozmowa jest kotwicą (wiadomości prywatne do bota) |
 | `cc_space_id`                                          | `REFERENCES spaces(id) ON DELETE CASCADE`                                           |
 | `created_by_user_id`, `created_at`, `last_activity_at` |                                                                                     |
 
-Unikalny dla `(workspace_id, provider, external_channel_id, external_thread_id)`, z indeksem częściowym wymuszającym to samo dla pustych identyfikatorów wątku (SQLite traktuje NULL-e jako odrębne).
+Unikalny dla `(provider, external_channel_id, external_thread_id)`, z indeksem częściowym wymuszającym to samo dla pustych identyfikatorów wątku.
 
 `chat_user_links` — jeden członek zewnętrzny ↔ jeden użytkownik Control Center:
 
 | Kolumna                                | Uwagi                                             |
-| -------------------------------------- | ------------------------------------------------- |
+| -------------------------------------- | ----------------------------------------------- |
 | `id`                                   | UUID v4                                           |
 | `workspace_id`                         | Zakres obszaru roboczego                          |
-| `provider`                             | `ChatProvider.wire`                               |
+| `provider`                                             | Wartość przewodowa dostawcy                                                              |
 | `external_team_id`, `external_user_id` | Członek Slacka `U…`                               |
 | `user_id`                              | Użytkownik Control Center (globalny, więc bez klucza obcego) |
 | `method`                               | `code` lub `email`                                |
 | `linked_at`                            |                                                   |
 
-Unikalny dla `(workspace_id, provider, external_team_id, external_user_id)` i dla `(workspace_id, provider, user_id)` — przypisanie jednowartościowe w obu kierunkach, przy czym jedna osoba może być połączona z kilkoma dostawcami.
-
-Połączenie to ustalenie tożsamości, **nie** nadanie dostępu: członkostwo jest sprawdzane od nowa przy każdym zdarzeniu przychodzącym, więc połączenie należące do członka, który został w międzyczasie usunięty, kończy się odmową.
-
-## Rodzaj przestrzeni i metadane wiadomości
-
-Połączona przestrzeń jest tworzona z `SpaceKind` dostawcy (`slack`). Zachowuje się jak zwykła przestrzeń dla ludzi — powiadamia i grupuje się jak `topic` — a `isExternalChat` to sprawdzenie, przez które przechodzi każde zachowanie (odbicie, plakietki, retencja).
-
-Każda wiadomość, którą most wnosi, nosi stempel `metadata['chat']`:
-
-```json
-{
-  "chat": {
-    "provider": "slack",
-    "teamId": "T024BE7LD",
-    "channelId": "C0G9QF9GW",
-    "threadId": "1700000000.000100",
-    "messageId": "1700000000.000200",
-    "userId": "U024BE7LH",
-    "userLabel": "sam"
-  }
-}
-```
-
-Stempel jest także zabezpieczeniem przed echem: odbicie wychodzące pomija każdą wiadomość, która go niesie, co powstrzymuje wiadomość przychodzącą z czatu przed natychmiastowym opublikowaniem z powrotem.
+Unikalny dla `(provider, external_team_id, external_user_id)` i dla `(provider, user_id)`: jedno konto czatu na użytkownika i jeden użytkownik na konto czatu, w każdym dostawcy.
 
 ## Zachowanie przekazywania
 
 | Zachowanie                              | Szczegóły                                                                                                      |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Co jest przekazywane na zewnątrz        | Wyłącznie **tekst** agenta plus wiersz statusu karty zadania. Proza rozumowania i dane wyjściowe narzędzi zostają w Control Center |
-| Tempo strumieniowania                   | Ograniczane do jednego wysłania na sekundę w trakcie tury; karta i tekst, który ją objaśnia, podróżują w tym samym wywołaniu |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Co jest przekazywane na zewnątrz                    | Wyłącznie **tekst** agenta oraz karta zadania. Wyniki narzędzi pozostają w Control Center                                       |
+| Tempo strumieniowania                   | Jeden zapis na sekundę w trakcie tury                                                                             |
 | Wiadomości pisane przez ludzi w Control Center | Odbijane do połączonego wątku, z nazwą wyświetlaną autora jako prefiksem                                 |
-| Puste tury                              | Raportowane jako krótka notatka (uruchomienie nie powiodło się, zostało przerwane albo zatrzymane na limicie tur), a nie cisza |
+| Ochrona przed echem                    | Wiadomości, które przyszły z czatu, są oznaczane i nigdy nie są odbijane z powrotem                                             |
 | Deduplikacja                            | Kluczowana identyfikatorem zdarzenia samego dostawcy; zapamiętywane jest ostatnie 512                        |
 | Agent pierwszego kontaktu               | Nowa połączona rozmowa budzi agenta CEO obszaru roboczego, w przeciwnym razie jego pierwszego agenta, a w ostateczności nikogo |
-| Nazywanie przestrzeni                   | `#channel · <request>` dla wątku kanału Slacka, `Slack DM · <request>` dla wiadomości prywatnej, tytuły ograniczone do 48 znaków |
+| Nazywanie przestrzeni                   | `#channel · <request>` dla wątku kanału Slacka, `Slack DM · <request>` dla wiadomości prywatnej; część z prośbą jest ograniczona do 48 znaków |
 | Izolacja awarii                         | Jedno złe zdarzenie nigdy nie przewraca mostu; połączenie obsługuje dalej każdą inną rozmowę                    |
 
 ## Zobacz też

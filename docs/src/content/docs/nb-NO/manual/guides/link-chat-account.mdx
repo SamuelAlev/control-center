@@ -2,22 +2,12 @@
 title: Koble til Slack-kontoen din
 description: Bevis at en Slack-identitet er din, slik at agenter handler på meldingene dine og arbeidet ditt tilskrives deg.
 slug: nb-NO/handbok/slik-gjor-du/koble-til-chatkonto
-sourceHash: 792c9160ac1358a3166fae162976811f6f9925b1
+sourceHash: 3256ec4563d9fcbfc9c777b00c157188d614a6cf
 ---
 
-Denne veiledningen viser hvordan du kobler chat-identiteten din til Control Center-brukeren din, og hvordan du fjerner en kobling.
-
-Hvert medlem gjør dette én gang per chatleverandør. Det er atskilt fra å koble appen til: tilkoblingen gjør boten tilgjengelig for hele arbeidsområdet, mens koblingen gjør _deg_ gjenkjennelig inni det.
-
-## Hvorfor kobling er nødvendig
-
-Broen nekter å handle for en chatkonto den ikke kan knytte til et medlem av arbeidsområdet. Det er med vilje — uten en kobling måtte hver melding fra Slack tilskrives den som installerte appen, og revisjonssporet, rate-grensene per principal og saksinnmelderne ville alle oppgi feil person.
-
-Et medlem uten kobling som nevner boten, får et svar i den Slack-tråden som forklarer hvordan man kobler til. Ingenting sendes ut.
+Hvert medlem gjør dette én gang per chat-leverandør, i hvert arbeidsområde. Inntil Slack-kontoen din er koblet, handler ikke boten på meldingene dine; den forteller deg i stedet hvordan du kobler til. Se [Chat-broer](/nb-NO/handbok/konsepter/chatbroer/) for hvorfor.
 
 ## Koble til med en kode
-
-Kobling krever begge sider: å sende en kode fra Slack beviser Slack-kontoen, og å bekrefte den i Control Center beviser at kontoen er din.
 
 1. Gå til **Innstillinger → Deg → Profil** og finn kortet **Knyttede chat-kontoer**
 2. I Slack-blokken klikker du på **Knytt Slack-kontoen min**. Dialogen viser en engangskode, for eksempel:
@@ -33,46 +23,31 @@ K7M2QP
 
 Å lukke dialogen gjør ikke at et krav går tapt. En kode som kommer senere, venter på raden **Knytt Slack-kontoen min** på det kortet, med de samme knappene **Bekreft** og **Avslå**.
 
-Hvorfor bekreftelsessteget finnes: en kode som noen leser over skulderen din og sender fra en annen Slack-konto, ville ellers fått den kontoen til å handle som deg. Bare du kan bekrefte, og bare akkurat den profilen som sendte koden.
-
 Koden:
 
 - Er til engangsbruk og utløper **15 minutter** etter at den er generert
-- Genereres alltid for _deg_, aldri for et teammedlem
-- Virker bare i en direktemelding til boten. I en kanal er den bare en melding
+- Virker bare i en direktemelding til boten
 - Kan bare gjøres krav på av et fullverdig medlem av Slack-arbeidsområdet der boten er installert, ikke av en gjest eller noen fra en annen organisasjon
-- Erstatter enhver kode du allerede har, så hvis du trykker på knappen igjen, blir den forrige ugyldig
-- Ligger bare i minnet, så en omstart av serveren gjør utestående koder ugyldige — trykk på knappen igjen
-
-En kode som er ukjent, utløpt, avslått eller generert for et annet arbeidsområde, feiler på samme uskiljelige måte: «That code is not valid (or has expired).»
+- Erstatter eventuell kode du allerede har
+- Slutter å virke når serveren starter på nytt; trykk på knappen igjen
 
 ## Automatisk kobling via e-post
 
 Hvis Slack-profilen din har en bekreftet e-postadresse som stemmer med den verifiserte e-postadressen til en Control Center-bruker som **allerede er medlem av dette arbeidsområdet**, kobler broen deg til første gang du snakker med den. Ingen kode trengs.
 
-Adressen på Control Center-siden regnes som verifisert når enkel pålogging eller SCIM har satt den, eller når serverens eier har bekreftet den under **Innstillinger → Server → Personer**. En adresse du skrev inn i din egen profil, er ikke verifisert, så den kobler ingenting før eieren bekrefter den; bruk kodeflyten i mellomtiden.
-
-Begge delene må stemme: e-posttreffet beviser identiteten, men bare medlemskap gir tilgang, så en fremmed hvis e-postadresse tilfeldigvis finnes på serveren, blir ikke koblet til noe. Oversikten viser hvordan hver kobling ble opprettet («matchet på e-post» eller «knyttet med en kode»).
-
-Automatisk kobling krever scope-et `users:read.email`. Uten det oppgir ikke Slack adressen, og kodeflyten er den eneste veien.
+Control Center-siden regnes som verifisert når enkel pålogging eller SCIM har satt den, eller når serverens eier har bekreftet den under **Innstillinger → Server → Personer**. En adresse du skrev inn i din egen profil, er ikke verifisert, så den kobler ingenting før eieren bekrefter den; bruk kodeflyten i mellomtiden.
 
 ## Se hvem som er koblet til
 
-Oversikten hører til administrasjonen av arbeidsområdet og ligger derfor på adminkortet: **Innstillinger → Arbeidsområde → Integrasjoner → Chat-broer → Knyttede kontoer**. Den lister opp hvert koblet medlem i arbeidsområdet, med Slack-kontoen hver av dem er knyttet til, og hvordan koblingen ble opprettet.
+Din egen status står under **Innstillinger → Deg → Profil**: raden **Knytt Slack-kontoen min** viser «Knyttet til _your-slack-id_» når du er koblet til.
 
-Din egen status står under **Innstillinger → Deg → Profil**: raden **Knytt Slack-kontoen min** viser «Knyttet til _your-slack-id_» når du er koblet til, og ber deg koble til når du ikke er det.
-
-Oversikten og kravet er levende abonnementer, fordi endringen skjer på den andre siden: du sender koden i Slack, så ingen forespørsel fra appen kan bære svaret tilbake.
+Hele listen står under **Innstillinger → Arbeidsområde → Integrasjoner → Chat-broer → Knyttede kontoer**, med Slack-kontoen hvert medlem er knyttet til, og om koblingen var «samsvarte med e-post» eller «koblet med en kode».
 
 ## Fjern koblingen
 
-Klikk på **Fjern tilknytning** på en rad i arbeidsområdets oversikt.
+Klikk på **Fjern tilknytning** på din rad i arbeidsområdets liste. Alle kan fjerne sin egen tilknytning; bare en admin kan fjerne tilknytningen til et annet medlem.
 
-- Alle kan fjerne koblingen sin
-- Bare en admin kan fjerne koblingen til et annet medlem
-- Å fjerne koblingen opphever også en eventuell utestående koblingskode for det medlemmet
-
-Etter at koblingen er fjernet, kan ikke den Slack-kontoen lenger styre agenter før den kobles til igjen. Eksisterende områder, transkripsjoner og saker beholder sin opprinnelige tilskrivning — å fjerne koblingen er ikke en tilbaketrekking av tidligere arbeid.
+Etter at koblingen er fjernet, kan ikke den Slack-kontoen lenger styre agenter før den kobles til igjen. Eksisterende områder, transkripsjoner og saker beholder sin opprinnelige tilskrivning.
 
 ## Feilsøking
 

@@ -2,13 +2,13 @@
 title: "Slash-parancsok"
 description: "Minden parancs, amelyet beírhat az üzenetszerkesztőbe: mit tesz, és hol fut."
 slug: hu-HU/kezikonyv/referencia/slash-parancsok
-sourceHash: 38430a6315b112c92a7806d1c28dff8a0285e363
+sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
 ---
 
 A tér üzenetszerkesztőjébe beírt parancsok. Aszerint, hogy hol fejtik ki hatásukat, három csoportba esnek, és a különbség számít: egy **helyi** parancs soha nem utazik üzenetként, így sem az átiratban nem jelenik meg, sem ügynökhöz nem jut el.
 
 | Hol fut    | Mit jelent                                                                    |
-| ---------- | ----------------------------------------------------------------------------- |
+| ------------- | ---------------------------------------------------------------------------------- |
 | **Helyi**  | A kliensben (vagy egy kliens által kezdeményezett szerverműveletben) dolgozódik fel. A parancs soha nem utazik üzenetként, így egyetlen ügynök sem látja. |
 | **Oldalsó** | Egy szerveroldali modellhívás a beszélgetésről. A beszélgetés nem változik.  |
 | **Kiosztás** | Módot vagy direktívát állít be ahhoz a futtatáshoz, amelyet az üzenet elindít. |
@@ -19,27 +19,21 @@ A tér üzenetszerkesztőjébe beírt parancsok. Aszerint, hogy hol fejtik ki ha
 
 ### `/plan`
 
-**Helyi → kiosztás.** Bekapcsolja a beszélgetés tervmódját: egy teljesen csak olvasható worktree-t és `read`-re korlátozott eszközfelületet. Az ügynök leszállítandója egy terv, nem egy szerkesztés. Az önmagában álló `/plan` csak átváltja a módot, és soha nem utazik üzenetként; prompttal a sor többi része indítja el a futtatást.
+**Helyi → kiosztás.** Bekapcsolja a beszélgetés tervmódját: egy teljesen csak olvasható worktree-t és `read`-re korlátozott eszközfelületet. Az önmagában álló `/plan` csak átváltja a módot, és soha nem utazik üzenetként; prompttal a sor többi része indítja el a futtatást.
 
 ### `/goal [flags] <objective>`
 
 **Kiosztás.** Tartós célt indít: az ügynök szakaszokban dolgozik a célkitűzésen, újraindításokon át, amíg a szerver ellenőrzi, hogy kész, egy személy le nem zárja, vagy el nem éri egy korlátot. Lásd: [Cél követése](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/).
 
-Ha a `/goal` után szöveget ír, először a **célkitűzési interjú** nyílik meg — egy rövid menet, amely arra kéri, hogy adjon meg sikerességi kritériumokat, amelyeket egy értékelő mérlegelés nélkül el tud dönteni, az ellenőrzéseket, amelyeknek át kell menniük, a hatókör határait és a leállási feltételeket, majd felkínál egy külön ellenőrzőt, friss szakaszokat és azt, hogy válaszoljon a saját kérdéseire. Minden lépés felkínálja a *Kihagyás és futtatás ahogy írva van* lehetőséget: az interjú alapértelmezés, nem kapu.
+Ha a `/goal` után szöveget ír, először a **célkitűzési interjú** nyílik meg — egy rövid menet, amely olyan sikerességi kritériumokat kér, amelyeket egy értékelő ítélet nélkül el tud dönteni, az ellenőrzéseket, amelyeknek át kell menniük, a hatókör határait és a leállási feltételeket, majd felkínál egy külön ellenőrzőt, friss szakaszokat és azt, hogy válaszoljon a saját kérdéseire. Minden lépés felkínálja a **Kihagyás és futtatás ahogy írva van** lehetőséget.
 
-A kapcsolók az üzenet bármely helyén állhatnak: `--budget <dollars>` (a cél költségkerete, alapértelmezés szerint 50), `--max <N>` (egy szakaszkorlát), `--days <N>` (határidő), `--check "<command>"` (legfeljebb 5), `--checker <agent>`, `--fresh` és `--unattended wait|assume`. Ismeretlen vagy ismétlődő kapcsoló visszautasításra kerül, a piszkozat pedig a szerkesztőben marad. A célkitűzés elején álló szám a célkitűzés része. A `## Success criteria`, `## Boundaries`, `## Stop conditions` és `## Checks` szakaszok lesznek a cél szerződése.
+A kapcsolók az üzenet bármely helyén állhatnak: `--budget <dollars>` (a cél költségkerete, alapértelmezés szerint 50), `--max <N>` (egy szakaszkorlát), `--days <N>` (határidő), `--check "<command>"` (legfeljebb 5), `--checker <agent>`, `--fresh` és `--unattended wait|assume`; a [Cél indítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/#cél-indítása) leírja, mit tesz mindegyik. Ismeretlen vagy ismétlődő kapcsoló visszautasításra kerül, a piszkozat pedig a szerkesztőben marad. A `## Success criteria`, `## Boundaries`, `## Stop conditions` és `## Checks` szakaszok lesznek a cél szerződése.
 
-A `/goal pause`, a `/goal resume` és a `/goal drop` nem slash-parancs. A szüneteltetés, a folytatás és a leállítás a beszélgetés **Általános** paneljén lévő célkártyán és a cél oldalán érhető el (oldalsáv → **Célok**). A folytatás és a költségkeret emelése annak a személynek jár, aki a célt indította.
-
-:::note[Miért szakítja meg egyáltalán]
-Egy autonóm cél az egyetlen hely, ahol a homályos feladatkiírás valóban drága. A futtatás órákig dolgozik egy olyan célkitűzésen, amelynek a „kész” fogalmát senki sem definiálta, majd a saját feltételei szerint sikert jelent. Öt kérdés olcsóbb, mint egy egész éjszakás futtatás, amely akkor fejeződött be, amikor éppen úgy érezte, hogy befejezte.
-:::
+A `/goal pause`, a `/goal resume` és a `/goal drop` nem slash-parancs. A szüneteltetés, a folytatás és a leállítás a beszélgetés **Általános** paneljén lévő célkártyán és a cél lapján érhető el.
 
 ### `/loop [every <interval>] [flags] <prompt>`
 
 **Kiosztás.** Ütemezést hoz létre, amely most, a prompttal ébreszti fel az ügynököt, majd utána újra és újra: minden intervallumban (legalább 60 másodperc), vagy `every` nélkül egy késleltetés után, amelyet az ügynök minden alkalommal maga választ (1 és 60 perc között). A `--max <N>` a futtatásokat korlátozza, a `--days <N>` véget vet neki (alapértelmezés szerint 30 nap), a `--budget <dollars>` a költését korlátozza. Lásd: [Ütemezések és ébresztők](/hu-HU/kezikonyv/gyakorlati-utmutatok/utemezesek-ebresztok/).
-
-A `/loop` nem indít célt, és a vezető szám nem futtatási szám.
 
 ### `/schedule <when> [flags] <prompt>`
 
@@ -47,15 +41,13 @@ A `/loop` nem indít célt, és a vezető szám nem futtatási szám.
 
 ### `/refine`
 
-**Kiosztás.** Rövid, csak olvasható átnézést kér a beszélgetés munkájáról, amely javaslatot tehet a memóriára, szabályzatokra, ügynökjegyzetekre vagy képességekre. A javaslatok a **Fejlesztések** oldalon várnak, amíg valaki el nem fogadja őket. Beszélgetésenként legfeljebb egy átnézés lehet 20 percenként.
+**Kiosztás.** Rövid, csak olvasható átnézést kér a beszélgetés munkájáról, amely javaslatot tehet a memóriára, szabályzatokra, ügynökjegyzetekre vagy képességekre. A javaslatok a [**Beállítások → Munkaterület → Memória**](/hu-HU/kezikonyv/gyakorlati-utmutatok/memoria-kezelese/#fejlesztésekről-való-döntés) **Fejlesztések** lapján várnak, amíg valaki el nem fogadja őket. Beszélgetésenként legfeljebb egy átnézés lehet 20 percenként.
 
-A `/goal`, a `/loop`, a `/schedule` és a `/refine` csak olyan üzenetben működik, amelyet Ön maga gépel be; egy ügynöktől, egy pipeline-tól vagy egy ébresztőből ugyanaz a szöveg közönséges üzenet. Egy olyan `/goal`, `/loop` vagy `/schedule` parancs, amelyet nem lehet beolvasni, megtartja a piszkozatot, a beviteli mező feletti sor pedig megmondja, mi a baj.
+A `/goal`, `/loop`, `/schedule` és `/refine` csak olyan üzenetben működik, amelyet Ön maga gépel be, mindkét adapteren; egy ügynöktől, egy pipeline-tól vagy egy ébresztőből ugyanaz a szöveg közönséges üzenet. Egy olyan `/goal`, `/loop` vagy `/schedule` parancs, amelyet nem lehet beolvasni, megtartja a piszkozatot, a beviteli mező feletti sor pedig megmondja, mi a baj.
 
 ### `/vibe [task]`
 
-**Kiosztás.** **Irányítóvá** alakítja a munkamenetet: a saját eszközei `read`-re és öt worker-igére szűkülnek, a szerkesztést pedig háttér-workerek végzik. Lásd: [Háttér-workerek irányítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/hatter-workerek-iranyitasa/).
-
-A workerek soha nem élik túl a módot — a kilépés mindegyiket leállítja.
+**Kiosztás. Csak beépített harness.** A munkamenetet **irányítóvá** alakítja: a saját eszközei `read`-re és öt worker-igére szűkülnek, a szerkesztést pedig háttér-workerek végzik. Lásd: [Háttér-workerek irányítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/hatter-workerek-iranyitasa/).
 
 ---
 
@@ -63,7 +55,7 @@ A workerek soha nem élik túl a módot — a kilépés mindegyiket leállítja.
 
 ### `/compact`
 
-**Helyi → szerver.** Régebbi előzményeket horgonyzott összefoglalóba hajt össze, és a tömörített kontextuson folytatja. Nincs modellnek szánt argumentuma: a parancs soha nem utazik üzenetként, és a tömörítési kör nem vesz át fókuszjelzést.
+**Helyi → szerver.** Régebbi előzményeket horgonyzott összefoglalóba hajt össze, és a tömörített kontextuson folytatja. Nincs argumentuma. Ha egy ügynök még dolgozik, a parancs ezzel az üzenettel utasítja vissza: „Egy ügynök még dolgozik. Tömörítsen, amikor a kör véget ér.”
 
 ### `/shake [target]`
 
@@ -75,8 +67,6 @@ A workerek soha nem élik túl a módot — a kilépés mindegyiket leállítja.
 | `images`      | Régi képernyőképek, a szövegüket megtartva |
 | `all`         | Mindkettő                         |
 
-Ez a menekülőút arra az esetre, ha „dagadt a kontextusom, de nem akarok összefoglalót”.
-
 ### `/context [agent]`
 
 **Helyi.** A beszélgetés ügynökének kontextusböngészőjét nyitja meg egy saját
@@ -84,27 +74,13 @@ lapon: a kontextusablaka minden szegmensét és részét — rendszerprompt, ké
 kontextusfájlok, eszközsémák, előzmények és képek —, azzal együtt, hogy mennyibe
 kerül mindegyik, és a mögötte lévő szó szerinti tartalommal.
 
-A lap a (tér, ügynök) párra van kulcsolva, így a kétszeri futtatás egy lapot
-helyez újra fókuszba, nem pedig ugyanannak a bontásnak a másolatait halmozza.
-
-Egy **több ügynökkel rendelkező** térben az önmagában álló `/context` azt az
-ablakot nyitja meg, amelyet a fejléc kontextusmérője olvas — azt az ügynököt,
-amelyik legutóbb itt dolgozott, azaz amelyiknek az üzenete a nyomvonal alján van
-—, a lap pedig `Kontextus · <name>` címkét kap, így megmondja, kié. Nevezzen meg
-másikat a váltáshoz: `/context qa` (a `@` elhagyható). A beírt név pontosan
-oldódik fel, soha nem homályosan: két ügynök két különböző ablakot tart, így egy
-majdnem találat, amely a másikat nyitná meg, hihetően kinéző válasz lenne egy
-olyan kérdésre, amelyet nem tett fel.
-
-Ugyanaz a böngésző áll a tér fejlécében lévő kontextusmérő chip mögött, amely
-ugyanazt az ügynököt követi — a parancs és a chip soha nem mondhat ellent
-egymásnak abban, hogy mit jelent itt „a kontextus”.
+Egy **több ügynökkel rendelkező** térben az önmagában álló `/context` azt az ablakot nyitja meg, amelyet a fejléc kontextusmérője olvas — azt az ügynököt, amelyik legutóbb itt dolgozott, azaz amelyiknek az üzenete a nyomvonal alján van —, a lap pedig `Context · <name>` címkét kap, így megmondja, kié. Nevezzen meg másikat a váltáshoz: `/context qa` (a `@` elhagyható). A beírt névnek pontosan egyeznie kell.
 
 ---
 
 ## Kérdezés a beszélgetésről
 
-Ezek egy modellhívást költenek, és **soha nem változtatják meg a beszélgetést**. Az ügynök következő valódi köre pontosan azt látja, amit egyébként is látott volna — ez a kérdezés teljes értéke.
+Ezek egyetlen modellhívást használnak, és **soha nem változtatják meg a beszélgetést**.
 
 ### `/handoff [focus]`
 
@@ -113,10 +89,6 @@ Ezek egy modellhívást költenek, és **soha nem változtatják meg a beszélge
 ### `/btw <question>`
 
 **Oldalsó.** Megválaszol egy kérdést az eddigi munkáról anélkül, hogy a kérdést vagy a választ beírná az átiratba.
-
-:::note[Két parancs, egy implementáció]
-Mindkettő ugyanaz az alakzat — veszi a beszélgetést úgy, ahogy van, tesz fel róla egy kérdést, és egyik oldalt sem tárolja el. Egyszer van megvalósítva, így nem sodródhatnak szét „az eddigi kontextus” két különböző fogalmává.
-:::
 
 ---
 
@@ -132,7 +104,7 @@ Mindkettő ugyanaz az alakzat — veszi a beszélgetést úgy, ahogy van, tesz f
 
 ### `/dump`
 
-**Helyi.** Az átiratot markdownként a vágólapra másolja, az eszközhívásokkal összecsukható blokkokban. A gondolatmenet szándékosan kimarad: egy hibajelentésbe illesztett átiratot ember olvas.
+**Helyi.** Az átiratot markdownként a vágólapra másolja, az eszközhívásokkal összecsukható blokkokban. A gondolatmenet kimarad.
 
 ---
 
@@ -144,27 +116,30 @@ Mindkettő ugyanaz az alakzat — veszi a beszélgetést úgy, ahogy van, tesz f
 
 ### `/skill:<name> [args]`
 
-**Kiosztás.** Alkalmaz egy telepített készséget. A készségek a saját `skill:` előtagjuk alatt élnek, így nem osztoznak névtéren a beépítettekkel — enélkül egy `plan` nevű készség véglegesen elérhetetlen lenne.
+**Kiosztás. Csak beépített harness.** Egy telepített képességet alkalmaz.
 
 ### `/<your-command> [args]`
 
-**Kiosztás.** Bármely markdown-fájl a repóban a `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` vagy `.opencode/commands` alatt. Egy beágyazott `foo/bar.md` `foo:bar` alakban is elérhető.
+**Kiosztás. Csak beépített harness.** Bármely markdown-fájl a repóban a `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` vagy `.opencode/commands` alatt. Egy beágyazott `foo/bar.md` `foo:bar` alakban is elérhető.
 
-Sablonozás: `$1`, `$@`, `$@[start:length]` és `$ARGUMENTS`. A frontmatter beállíthatja a `description`-t (üzenetszerkesztői automatikus kiegészítés). Az `allowed-tools` és a `model` beolvasódik a fájlból, de egy felhasználói parancs meghívása jelenleg csak az argumentumokat helyettesíti be a törzsbe — nem változtatják meg a futtatás modelljét vagy eszközfelületét.
-
-A készségek csak `/skill:<name>` alakban érhetők el, így a felhasználó által írt parancs soha nem ütközik velük.
+Sablonozás: `$1`, `$@`, `$@[start:length]` és `$ARGUMENTS`; ha nincs helyőrző, az argumentumok a törzs végére kerülnek. A parancs törzse helyettesíti az üzenetét; az olyan frontmatter, mint az `allowed-tools` vagy a `model`, nem változtatja meg a futtatás modelljét vagy eszközfelületét. A repóparancsok nem jelennek meg a beviteli mező automatikus kiegészítésében.
 
 ---
 
 ## Mágikus kulcsszavak
 
-Nem parancsok. Egy önmagában álló kisbetűs szó a prompt bármely helyén egy rejtett utasítást csatol az adott körhöz.
+Nem parancsok. A beépített harnessen egy önmagában álló kisbetűs szó a prompt bármely helyén rejtett utasítást csatol az adott körhöz.
 
 | Szó           | Hatás                                                             |
 | ------------- | ------------------------------------------------------------------ |
 | `ultrathink`  | Maximális érvelési erőfeszítés a körhöz                            |
 | `orchestrate` | Független munka párhuzamos delegálása, és minden fázis ellenőrzése  |
 
-Az illesztő szándékosan szigorú a határokat illetően. Az `orchestrate,` illeszkedik; az `orchestrated`, az `orchestrate.ts`, a `foo::orchestrate` és az `orchestrate()` nem, a kerített kódblokkok, a soron belüli szakaszok és az XML-szekciók pedig előbb ki vannak maszkolva. Enélkül egy beillesztett stack trace megváltoztatná az ügynök viselkedését.
+Az `orchestrate,` illeszkedik; az `orchestrated`, az `orchestrate.ts`, a `foo::orchestrate` és az `orchestrate()` nem; a kerített kódblokkokon, a soron belüli kódon és az XML-szakaszokon belüli szavak figyelmen kívül maradnak.
 
----
+## Lásd még
+
+- [Csevegés ügynökkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel/)
+- [Tervmód használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/tervmod/)
+- [Cél követése](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)
+- [Beszélgetési előzmények](/hu-HU/kezikonyv/fogalmak/beszelgetesi-elozmenyek/)

@@ -700,7 +700,7 @@ NotificationFrame pipelineNotificationFrame(
   params: {
     'workspace_id': event.workspaceId,
     'pipeline_run_id': event.pipelineRunId,
-    'template_id': event.templateId,
+    'pipeline_id': event.pipelineId,
     'step_id': event.stepId,
     'title': event.title,
     'body': event.body,

@@ -2,22 +2,12 @@
 title: Je Slack-account koppelen
 description: Bewijs dat een Slack-identiteit van jou is, zodat agenten op je berichten handelen en je werk aan jou wordt toegeschreven.
 slug: nl-NL/handleiding/gidsen/chataccount-koppelen
-sourceHash: 792c9160ac1358a3166fae162976811f6f9925b1
+sourceHash: 3256ec4563d9fcbfc9c777b00c157188d614a6cf
 ---
 
-Deze gids laat zien hoe je je chatidentiteit aan je Control Center-gebruiker koppelt en hoe je een koppeling weer ongedaan maakt.
-
-Elk lid doet dit één keer per chatprovider. Het staat los van het verbinden van de app: de verbinding maakt de bot bereikbaar voor de hele werkruimte, de koppeling maakt _jou_ herkenbaar daarbinnen.
-
-## Waarom koppelen verplicht is
-
-De brug weigert te handelen voor een chataccount dat hij niet aan een lid van de werkruimte kan herleiden. Dat is bewust — zonder koppeling zou elk bericht uit Slack moeten worden toegeschreven aan wie de app ook maar heeft geïnstalleerd, en zouden het auditlogboek, de snelheidslimieten per principal en de melders van tickets allemaal de verkeerde persoon noemen.
-
-Een niet-gekoppeld lid dat de bot vermeldt, krijgt in die Slack-thread een antwoord met uitleg over hoe je koppelt. Er wordt niets gestart.
+Elk lid doet dit één keer per chatprovider, in elke werkruimte. Totdat je Slack-account is gekoppeld, reageert de bot niet op je berichten; in plaats daarvan vertelt hij je hoe je kunt koppelen. Zie [Chatbruggen](/nl-NL/handleiding/concepten/chatbruggen/) voor waarom.
 
 ## Koppelen met een code
-
-Voor koppelen zijn beide kanten nodig: een code vanuit Slack sturen bewijst het Slack-account, en hem in Control Center bevestigen bewijst dat dat account van jou is.
 
 1. Ga naar **Instellingen → Jij → Profiel** en zoek de kaart **Gekoppelde
    chataccounts**
@@ -34,53 +24,31 @@ K7M2QP
 
 Als je de dialoog sluit, gaat een claim niet verloren. Een code die later binnenkomt, wacht in de rij **Mijn Slack-account koppelen** op die kaart, met dezelfde knoppen **Bevestigen** en **Weigeren**.
 
-Waarom de bevestigingsstap: een code die iemand over je schouder meeleest en vanaf een ander Slack-account verstuurt, zou dat account anders namens jou laten handelen. Alleen jij kunt bevestigen, en alleen precies het profiel dat de code stuurde.
-
 De code:
 
 - Is eenmalig en verloopt **15 minuten** nadat hij is aangemaakt
-- Wordt altijd voor _jou_ aangemaakt, nooit voor een teamgenoot
-- Werkt alleen in een direct bericht aan de bot. In een kanaal is het gewoon een bericht
+- Werkt alleen in een direct bericht aan de bot
 - Kan alleen worden geclaimd door een volwaardig lid van de Slack-workspace waarin de bot is geïnstalleerd, niet door een gast of iemand van een andere organisatie
-- Vervangt elke code die je al hebt, dus als je nogmaals op de knop drukt, wordt de vorige ongeldig
-- Bestaat alleen in het geheugen, dus een herstart van de server maakt openstaande codes ongeldig — druk nogmaals op de knop
-
-Een code die onbekend is, verlopen is, geweigerd is of voor een andere werkruimte is aangemaakt, faalt op dezelfde niet te onderscheiden manier: "That code is not valid (or has expired)."
+- Vervangt een code die je al hebt
+- Werkt niet meer wanneer de server opnieuw start; druk opnieuw op de knop
 
 ## Automatisch koppelen via e-mail
 
 Als je Slack-profiel een bevestigd e-mailadres bevat dat overeenkomt met het geverifieerde e-mailadres van een Control Center-gebruiker die **al lid is van deze werkruimte**, koppelt de brug je zodra je voor het eerst met de bot praat. Je hebt geen code nodig.
 
-De Control Center-kant telt als geverifieerd wanneer single sign-on of SCIM het adres heeft ingesteld, of wanneer de serverbeheerder het heeft bevestigd onder **Instellingen → Server → Personen**. Een adres dat je zelf in je profiel hebt ingetypt is niet geverifieerd, dus het koppelt niets totdat de beheerder het bevestigt; gebruik tot die tijd de codeprocedure.
-
-Beide helften doen ertoe: de e-mailmatch bewijst de identiteit, maar alleen lidmaatschap geeft toegang, dus een vreemde wiens e-mailadres toevallig op de server bestaat, koppelt aan niets. De koppelingenlijst toont hoe elke koppeling tot stand kwam ("gematcht via e-mail" of "gekoppeld met een code").
-
-Automatisch koppelen vereist de scope `users:read.email`. Zonder die scope geeft Slack het adres niet vrij en is koppelen via een code de enige route.
+De Control Center-kant telt als geverifieerd wanneer single sign-on of SCIM het adres heeft ingesteld, of wanneer de serverbeheerder het heeft bevestigd onder **Instellingen → Server → Personen**. Een adres dat je zelf in je profiel hebt ingetypt koppelt niets totdat de serverbeheerder het bevestigt; gebruik tot die tijd de code.
 
 ## Bekijk wie er gekoppeld is
 
-De koppelingenlijst valt onder werkruimtebeheer en staat dus op de beheerkaart:
-**Instellingen → Werkruimte → Integraties → Chatbruggen → Gekoppelde accounts**. Hij
-somt elk gekoppeld lid van de werkruimte op, met het Slack-account waaraan het is gekoppeld
-en hoe de koppeling tot stand kwam.
+Je eigen status staat op **Instellingen → Jij → Profiel**: de rij **Mijn Slack-account koppelen** toont "Gekoppeld aan _your-slack-id_" zodra je gekoppeld bent.
 
-Je eigen status staat op **Instellingen → Jij → Profiel**: de rij **Mijn Slack-account koppelen** toont
-"Gekoppeld aan _your-slack-id_" zodra je gekoppeld bent, en vraagt je te koppelen zolang dat
-niet het geval is.
-
-De koppelingenlijst en de claim zijn live-abonnementen, want de wijziging gebeurt aan de
-andere kant: jij stuurt de code in Slack, dus geen enkel verzoek vanuit de app kan het
-antwoord terugbrengen.
+De volledige lijst staat onder **Instellingen → Werkruimte → Integraties → Chatbruggen → Gekoppelde accounts**, met het Slack-account waaraan elk lid is gekoppeld en of de koppeling "via e-mail gevonden" of "gekoppeld met een code" was.
 
 ## Ontkoppelen
 
-Klik op **Ontkoppelen** in een rij in de koppelingenlijst van de werkruimte.
+Klik op **Ontkoppelen** bij je eigen rij in de ledenlijst van de werkruimte. Iedereen kan zichzelf ontkoppelen; alleen een beheerder kan een ander lid ontkoppelen.
 
-- Iedereen kan zichzelf ontkoppelen
-- Alleen een beheerder kan een ander lid ontkoppelen
-- Ontkoppelen trekt ook elke openstaande koppelingscode voor dat lid in
-
-Na het ontkoppelen kan dat Slack-account geen agenten meer aansturen tot het weer koppelt. Bestaande ruimtes, transcripten en tickets behouden hun oorspronkelijke attributie — ontkoppelen is geen intrekking van eerder werk.
+Na het ontkoppelen kan dat Slack-account geen agenten meer aansturen tot het weer koppelt. Bestaande ruimtes, transcripten en tickets behouden hun oorspronkelijke attributie.
 
 ## Problemen oplossen
 

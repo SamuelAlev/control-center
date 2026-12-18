@@ -15,7 +15,8 @@ bool changesForgeIdentity(Repo existing, Repo repo) =>
 /// A forge link lets automation mint tokens for that repository in the
 /// caller's workspace, so making one is an admin decision, as granting a
 /// member repository access is (`members.setRepoGrant`). The caller's own
-/// forge sign-in must also see the repository (`verifyRepoLink`), checked
+/// forge sign-in must also see the repository, unless a GitHub App that
+/// does not reach it is what hides it (`verifyRepoLink`), checked
 /// after this. A workspace-scoped op always carries the caller's role; a
 /// missing one is refused.
 void requireRepoLinkAdmin(RepoOpContext ctx) {

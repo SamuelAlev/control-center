@@ -2,13 +2,13 @@
 title: Slash příkazy
 description: Každý příkaz, který můžeš napsat do composeru, co dělá a kde běží.
 slug: cs-CZ/prirucka/referencni-prirucka/slash-prikazy
-sourceHash: 38430a6315b112c92a7806d1c28dff8a0285e363
+sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
 ---
 
 Příkazy, které se píšou do composeru prostoru. Padají do tří skupin podle toho, kde účinkují, a ten rozdíl je podstatný: **místní** příkaz neputuje jako zpráva, takže se neobjeví v přepisu a k agentovi se nedostane.
 
 | Kde běží      | Co to znamená                                                                                              |
-| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| ------------- | ---------------------------------------------------------------------------------- |
 | **Místní**    | Zpracuje ho klient (nebo operace na serveru, kterou spustí klient). Příkaz neputuje jako zpráva, takže ho žádný agent neuvidí. |
 | **Vedlejší**  | Jedno volání modelu na serveru o konverzaci. Konverzace se nemění.                                         |
 | **Odeslání**  | Nastaví režim nebo pokyn pro běh, který zpráva spustí.                                                     |
@@ -19,27 +19,21 @@ Příkazy, které se píšou do composeru prostoru. Padají do tří skupin podl
 
 ### `/plan`
 
-**Místní → odeslání.** Zapne na konverzaci režim Plan: worktree jen pro čtení a plocha nástrojů zastropovaná na `read`. Agent doručí plán a soubory nechá být. Holé `/plan` režim jen přepne a jako zpráva neputuje; když za ním je text, běh spustí zbytek řádku.
+**Místní → odeslání.** Zapne na konverzaci režim Plan: worktree jen pro čtení a plocha nástrojů zastropovaná na `read`. Holé `/plan` režim jen přepne a jako zpráva neputuje; když za ním je text, běh spustí zbytek řádku.
 
 ### `/goal [flags] <objective>`
 
 **Odeslání.** Spustí trvalý cíl: agent pracuje na cíli po segmentech, napříč restarty, dokud server neověří, že je hotovo, dokud ho osoba neuzavře, nebo dokud nedosáhne limitu. Viz [Usilujte o cíl](/cs-CZ/prirucka/navody/usilujte-o-cil/).
 
-Napsání `/goal` s textem nejdřív otevře **zpřesnění cíle**. Je to krátký průchod, který se ptá na kritéria úspěchu, která umí hodnotitel uzavřít bez vlastního úsudku, na kontroly, které musí projít, hranice rozsahu a podmínky zastavení, a pak nabídne samostatného ověřovatele, čerstvé segmenty a odpovídání na vlastní otázky. Na každém kroku je *Přeskočit a spustit jak je napsáno*. Průchod je výchozí a na každém kroku se dá přeskočit.
+Napsání `/goal` s textem nejdřív otevře **rozhovor o cíli** — krátký průchod, který se ptá na kritéria úspěchu, která umí hodnotitel rozhodnout bez vlastního úsudku, na kontroly, které musí projít, hranice rozsahu a podmínky zastavení, a pak nabídne samostatného ověřovatele, čerstvé segmenty a odpovídání na vlastní otázky. Na každém kroku je **Přeskočit a spustit jak je napsáno**.
 
-Příznaky mohou být kdekoli ve zprávě: `--budget <dollars>` (rozpočet cíle, výchozích 50), `--max <N>` (strop segmentů), `--days <N>` (termín), `--check "<command>"` (až 5), `--checker <agent>`, `--fresh` a `--unattended wait|assume`. Neznámý nebo opakovaný příznak se odmítne a návrh zůstane v editoru. Číslo na začátku cíle je jeho součástí. Sekce `## Success criteria`, `## Boundaries`, `## Stop conditions` a `## Checks` se stanou kontraktem cíle.
+Příznaky mohou být kdekoli ve zprávě: `--budget <dollars>` (rozpočet cíle, výchozích 50), `--max <N>` (strop segmentů), `--days <N>` (termín), `--check "<command>"` (až 5), `--checker <agent>`, `--fresh` a `--unattended wait|assume`; [Spuštění cíle](/cs-CZ/prirucka/navody/usilujte-o-cil/#spuštění-cíle) popisuje, co každý z nich dělá. Neznámý nebo opakovaný příznak se odmítne a návrh zůstane v editoru. Sekce `## Success criteria`, `## Boundaries`, `## Stop conditions` a `## Checks` se stanou kontraktem cíle.
 
-`/goal pause`, `/goal resume` a `/goal drop` nejsou slash příkazy. Pozastavení, obnovení a zastavení jsou na kartě cíle v panelu **Obecné** konverzace a na stránce cíle (postranní panel → **Cíle**). Obnovit a zvýšit rozpočet smí jen osoba, která cíl spustila.
-
-:::note[Proč vůbec přerušuje]
-Autonomní cíl je jediné místo, kde vágní zadání opravdu něco stojí. Běh pracuje hodiny na cíli, u kterého nikdo neřekl, co je „hotovo“, a pak ohlásí úspěch podle sebe. Pět otázek vyjde levněji než jeden noční běh, který skončil, když mu přišlo, že skončil.
-:::
+`/goal pause`, `/goal resume` a `/goal drop` nejsou slash příkazy. Pozastavení, obnovení a zastavení jsou na kartě cíle v panelu **Obecné** konverzace a na záložce cíle.
 
 ### `/loop [every <interval>] [flags] <prompt>`
 
 **Odeslání.** Vytvoří plán, který agenta probudí s promptem hned a pak znovu: v každém intervalu (nejméně 60 sekund), nebo bez `every` po prodlevě, kterou agent pokaždé zvolí (1 až 60 minut). `--max <N>` omezí počet běhů, `--days <N>` ho ukončí (výchozích 30 dní), `--budget <dollars>` omezí jeho útratu. Viz [Plány a probuzení](/cs-CZ/prirucka/navody/plany-a-probuzeni/).
-
-`/loop` už nespouští cíl a číslo na začátku není počet běhů.
 
 ### `/schedule <when> [flags] <prompt>`
 
@@ -47,15 +41,13 @@ Autonomní cíl je jediné místo, kde vágní zadání opravdu něco stojí. B�
 
 ### `/refine`
 
-**Odeslání.** Požádá o krátkou kontrolu jen pro čtení nad prací v konverzaci, která může navrhnout vylepšení paměti, politik, poznámek agenta nebo dovedností. Návrhy čekají na stránce **Vylepšení**, dokud je někdo nepřijme. Nejvýš jedna kontrola na konverzaci každých 20 minut.
+**Odeslání.** Požádá o krátkou kontrolu jen pro čtení nad prací v konverzaci, která může navrhnout vylepšení paměti, politik, poznámek agenta nebo dovedností. Návrhy čekají na záložce **Vylepšení** v [**Nastavení → Pracovní prostor → Paměť**](/cs-CZ/prirucka/navody/sprava-pameti/#rozhodni-o-vylepšeních), dokud je někdo nepřijme. Nejvýš jedna kontrola na konverzaci každých 20 minut.
 
-`/goal`, `/loop`, `/schedule` a `/refine` působí jen ve zprávě, kterou napíšete sami; z agenta, pipeline nebo probuzení je stejný text obyčejnou zprávou. `/goal`, `/loop` nebo `/schedule`, které nelze přečíst, ponechá váš návrh a řádek nad textem v editoru říká, co je špatně.
+`/goal`, `/loop`, `/schedule` a `/refine` působí jen ve zprávě, kterou napíšete sami, na obou adaptérech; z agenta, pipeline nebo probuzení je stejný text obyčejnou zprávou. `/goal`, `/loop` nebo `/schedule`, které nelze přečíst, ponechá váš návrh a řádek nad textem v editoru říká, co je špatně.
 
 ### `/vibe [task]`
 
-**Odeslání.** Udělá z relace **ředitele**: vlastní nástroje klesnou na `read` plus pět sloves pro workery a editaci dělají workeři na pozadí. Viz [Řiďte workery na pozadí](/cs-CZ/prirucka/navody/rizeni-workeru-na-pozadi/).
-
-Worker režim nepřežije. Odchod z režimu je všechny ukončí.
+**Odeslání. Jen vestavěný harness.** Promění relaci v **ředitele**: její vlastní nástroje klesnou na `read` plus pět sloves pro workery a úpravy dělají workeři na pozadí. Viz [Řiďte workery na pozadí](/cs-CZ/prirucka/navody/rizeni-workeru-na-pozadi/).
 
 ---
 
@@ -63,35 +55,29 @@ Worker režim nepřežije. Odchod z režimu je všechny ukončí.
 
 ### `/compact`
 
-**Místní → server.** Složí starší historii do ukotveného souhrnu a pokračuje na zkompaktovaném kontextu. Argument pro model nemá: příkaz neputuje jako zpráva a průchod kompakce si nenechá říct, na co se zaměřit.
+**Místní → server.** Složí starší historii do ukotveného souhrnu a pokračuje na zkompaktovaném kontextu. Nebere žádný argument. Dokud agent ještě pracuje, odmítne se s hláškou „Agent ještě pracuje. Zkompaktuj, až tah skončí.“
 
 ### `/shake [target]`
 
 **Místní → server.** Zahodí těžký obsah **bez** souhrnu: žádné volání modelu, každé slovo zůstane a vyprázdní se jen ten objem, který by stejně nikdo nečetl znovu.
 
 | Parametr      | Zahodí                                    |
-| ------------- | ----------------------------------------- |
+| ------------- | --------------------------------- |
 | `tool_output` | Starší výsledky nástrojů, ve kterých se nic nestalo (výchozí) |
 | `images`      | Staré snímky obrazovky, text u nich zůstane |
 | `all`         | Obojí                                     |
-
-Tohle je cesta ven pro „kontext je přecpaný, ale souhrn nechci“.
 
 ### `/context [agent]`
 
 **Místní.** Otevře průzkumník kontextu agenta téhle konverzace na vlastní záložce: každý segment a část jeho kontextového okna — systémový prompt, skilly, kontextové soubory, schémata nástrojů, historie a obrázky — s cenou každé části a s doslovným obsahem za ní.
 
-Záložka se váže na dvojici (prostor, agent), takže druhé spuštění tu jednu záložku znovu zaostří a kopie téhož rozkladu se neskládají.
-
-V prostoru s **víc než jedním agentem** holé `/context` otevře okno, které právě čte ukazatel využití kontextu v záhlaví prostoru — toho agenta, který tu pracoval naposled, tedy toho, jehož zpráva je dole v proudu — a záložka se jmenuje `Kontext · <name>`, aby bylo vidět, čí je. Jiného přepneš jménem: `/context qa` (`@` je volitelné). Napsané jméno se shoduje jen přesně. Dva agenti drží dvě různá okna, takže skoro stejné jméno, které otevře toho druhého, by vypadalo jako věrohodná odpověď na otázku, kterou jsi nepoložil.
-
-Za čipem ukazatele využití kontextu v záhlaví prostoru je tentýž průzkumník a čip sleduje téhož agenta. Příkaz a čip tu „kontextem“ vždycky míní totéž.
+V prostoru s **víc než jedním agentem** holé `/context` otevře okno, které právě čte ukazatel využití kontextu v záhlaví prostoru — toho agenta, který tu pracoval naposled, tedy toho, jehož zpráva je dole v proudu — a záložka se jmenuje `Context · <name>`, aby bylo vidět, čí je. Jiného přepneš jménem: `/context qa` (`@` je volitelné). Napsané jméno se musí shodovat přesně.
 
 ---
 
 ## Dotazy ke konverzaci
 
-Spotřebují jedno volání modelu a **konverzaci nikdy nezmění**. Příští skutečný tah agenta uvidí přesně to, co by viděl i bez nich, a právě proto se na to ptát vyplatí.
+Tyto příkazy spotřebují jedno volání modelu a **konverzaci nikdy nezmění**.
 
 ### `/handoff [focus]`
 
@@ -100,10 +86,6 @@ Spotřebují jedno volání modelu a **konverzaci nikdy nezmění**. Příští 
 ### `/btw <question>`
 
 **Vedlejší.** Odpoví na otázku k dosavadní práci a otázku ani odpověď do přepisu nepřidá.
-
-:::note[Dva příkazy, jedna implementace]
-Oba mají stejný tvar: vezmou konverzaci, jak právě stojí, položí k ní jednu otázku a ani jednu stranu neuloží. Implementace je jedna, aby se „kontext doposud“ nerozešel do dvou významů.
-:::
 
 ---
 
@@ -119,7 +101,7 @@ Oba mají stejný tvar: vezmou konverzaci, jak právě stojí, položí k ní je
 
 ### `/dump`
 
-**Místní.** Zkopíruje přepis do schránky jako markdown, s voláními nástrojů ve sbalitelných blocích. Uvažování je schválně pryč: přepis vložený do hlášení chyby čte člověk.
+**Místní.** Zkopíruje přepis do schránky jako markdown, s voláními nástrojů ve sbalitelných blocích. Uvažování se vynechá.
 
 ---
 
@@ -131,27 +113,30 @@ Oba mají stejný tvar: vezmou konverzaci, jak právě stojí, položí k ní je
 
 ### `/skill:<name> [args]`
 
-**Odeslání.** Použije nainstalovaný skill. Skilly mají vlastní předponu `skill:`, takže s vestavěnými příkazy nesdílejí jmenný prostor. Skill jménem `plan` by jinak byl trvale nedosažitelný.
+**Odeslání. Jen vestavěný harness.** Použije nainstalovanou dovednost.
 
 ### `/<your-command> [args]`
 
-**Odeslání.** Libovolný soubor markdown v repozitáři pod `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` nebo `.opencode/commands`. Vnořené `foo/bar.md` je dostupné i jako `foo:bar`.
+**Odeslání. Jen vestavěný harness.** Libovolný soubor markdown v repozitáři pod `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` nebo `.opencode/commands`. Vnořené `foo/bar.md` je dostupné i jako `foo:bar`.
 
-Dosazování: `$1`, `$@`, `$@[start:length]` a `$ARGUMENTS`. Frontmatter smí nastavit `description` (našeptávání v composeru). `allowed-tools` a `model` se ze souboru přečtou, ale vyvolání uživatelského příkazu dnes do těla jen dosadí argumenty. Model běhu ani plochu nástrojů nemění.
-
-Skilly se dosáhnou jen jako `/skill:<name>`, takže příkaz od člověka s nimi nikdy nekoliduje.
+Šablony: `$1`, `$@`, `$@[start:length]` a `$ARGUMENTS`; když zástupný znak chybí, argumenty se připojí k tělu. Tělo příkazu nahradí tvoji zprávu; frontmatter jako `allowed-tools` nebo `model` nemění model běhu ani plochu nástrojů. Příkazy z repozitáře se v automatickém doplňování editoru nezobrazují.
 
 ---
 
 ## Magická klíčová slova
 
-Příkazy to nejsou. Samostatné slovo malými písmeny kdekoli v promptu k tomu tahu připojí skrytý pokyn.
+Nejde o příkazy. Na vestavěném harnessu samostatné slovo malými písmeny kdekoli v promptu připojí k tomu tahu skrytý pokyn.
 
 | Slovo         | Účinek                                                             |
 | ------------- | ------------------------------------------------------------------ |
 | `ultrathink`  | Maximální úsilí uvažování na ten tah                               |
 | `orchestrate` | Deleguj nezávislou práci paralelně a ověř každou fázi              |
 
-Porovnání je schválně přísné na hranice slov. `orchestrate,` sedí; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` a `orchestrate()` ne. Ohrazené bloky kódu, úseky kódu na řádku a sekce XML se nejdřív zamaskují. Jinak by vložený výpis zásobníku změnil chování agenta.
+`orchestrate,` sedí; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` a `orchestrate()` ne; slova uvnitř ohrazených bloků kódu, úseků kódu na řádku a sekcí XML se ignorují.
 
----
+## Viz také
+
+- [Chatujte s agentem](/cs-CZ/prirucka/navody/chat-s-agentem/)
+- [Používejte režim plánu](/cs-CZ/prirucka/navody/rezim-planu/)
+- [Usilujte o cíl](/cs-CZ/prirucka/navody/usilujte-o-cil/)
+- [Historie konverzací](/cs-CZ/prirucka/koncepty/historie-konverzaci/)

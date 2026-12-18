@@ -85,13 +85,8 @@ const List<SettingsSearchEntry> _workspaceEntries = [
     detail: _auditTrailDetail,
   ),
   SettingsSearchEntry(pageId: 'workspace.permissions', title: _verifyChain),
-  SettingsSearchEntry(
-    pageId: 'workspace.permissions',
-    title: _whereEnforced,
-    detail: _whereEnforcedDetail,
-  ),
-  // Workspace → Pipeline templates.
-  SettingsSearchEntry(pageId: 'workspace.pipelines', title: _newTemplate),
+  // Workspace → Pipelines.
+  SettingsSearchEntry(pageId: 'workspace.pipelines', title: _newPipeline),
 ];
 
 String _gitAuthorName(AppLocalizations l) => l.gitAuthorNameLabel;
@@ -125,9 +120,8 @@ String _pastePolicy(AppLocalizations l) => l.policyImport;
 String _whatIf(AppLocalizations l) => l.guardrailWhatIf;
 String _auditTrail(AppLocalizations l) => l.auditTrailLabel;
 String _verifyChain(AppLocalizations l) => l.auditVerifyChain;
-String _whereEnforced(AppLocalizations l) => l.guardrailAdapterMatrix;
 
-String _newTemplate(AppLocalizations l) => l.pipelineTemplatesNew;
+String _newPipeline(AppLocalizations l) => l.pipelinesNew;
 
 // The sentence each row prints under its label.
 String _workspacePolicyDetail(AppLocalizations l) =>
@@ -143,8 +137,6 @@ String _policyTemplatesDetail(AppLocalizations l) =>
     l.policyTemplatesDescription;
 String _whatIfDetail(AppLocalizations l) => l.guardrailWhatIfDescription;
 String _auditTrailDetail(AppLocalizations l) => l.auditTrailDescription;
-String _whereEnforcedDetail(AppLocalizations l) =>
-    l.guardrailAdapterMatrixDescription;
 String _profileCard(AppLocalizations l) => l.profileSectionLabel;
 String _profileCardDetail(AppLocalizations l) => l.profileOverlayHint;
 String _editingRulesFor(AppLocalizations l) => l.guardrailScopeFieldLabel;

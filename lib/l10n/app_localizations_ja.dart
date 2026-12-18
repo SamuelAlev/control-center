@@ -648,46 +648,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get guardrailProbeSource => 'ソース:';
 
   @override
-  String get guardrailAdapterMatrix => 'ルールの適用箇所';
-
-  @override
-  String get guardrailAdapterMatrixDescription =>
-      '各エージェントランナーで、どの効果が実際に捕捉されるかを示す参考情報です。保証ではなく実態の記録です。ランナーが帯域外で行う効果はインターセプトできません。';
-
-  @override
-  String get guardrailEffectColumn => '効果';
-
-  @override
   String get guardrailAdapterHarness => '内蔵ハーネス';
 
   @override
   String get guardrailAdapterClaudeCli => 'Claude CLI';
-
-  @override
-  String get guardrailAdapterMcpHttp => 'MCP (HTTP)';
-
-  @override
-  String get guardrailAdapterSandbox => 'サンドボックス下限';
-
-  @override
-  String get guardrailEnforcementPolicyGate => 'ポリシーゲート';
-
-  @override
-  String get guardrailEnforcementSandbox => 'サンドボックスのみ';
-
-  @override
-  String get guardrailEnforcementNone => '強制不可';
-
-  @override
-  String get guardrailEnforcementPolicyGateHelp =>
-      '効果が実行される前に権限判定が行われ、ブロックできます。';
-
-  @override
-  String get guardrailEnforcementSandboxHelp =>
-      'サンドボックスのみが制約します。権限ルールは参照されません。';
-
-  @override
-  String get guardrailEnforcementNoneHelp => '判定は参考情報のみです。ここではインターセプトできません。';
 
   @override
   String get obsStatCost => 'コスト';
@@ -1772,8 +1736,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deletePipelineRun => 'パイプライン実行を削除';
 
   @override
-  String deletePipelineRunConfirm(String template) {
-    return '「$template」のこの実行を削除しますか？この操作は取り消せません。';
+  String deletePipelineRunConfirm(String pipeline) {
+    return '「$pipeline」のこの実行を削除しますか？この操作は取り消せません。';
   }
 
   @override
@@ -1817,9 +1781,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String indexedSymbolsCount(int count) {
     return '$count個のシンボルをインデックスしました';
   }
-
-  @override
-  String get nodeConfigAdvanced => '詳細';
 
   @override
   String get nodeConfigReducer => 'リデューサー';
@@ -1991,9 +1952,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get activityTargetPipeline => 'パイプライン';
-
-  @override
-  String get activityTargetTemplate => 'テンプレート';
 
   @override
   String get activityTargetProvider => 'プロバイダー';
@@ -4189,6 +4147,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String notificationPrThreadResolvedBodyInPr(
+    String location,
+    String pullRequest,
+  ) {
+    return 'プルリクエスト $pullRequest の $location のスレッドが解決されました。';
+  }
+
+  @override
   String get notificationGroupAgents => 'エージェント';
 
   @override
@@ -4322,9 +4288,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get prMenuOpenIn => '次で開く';
-
-  @override
-  String get prMenuEditors => 'エディター';
 
   @override
   String get prMenuCopyPrompt => 'プロンプトとして';
@@ -5439,19 +5402,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationSoundChime => 'Chime';
 
   @override
-  String get notificationSoundPop => 'Pop';
+  String get notificationSoundSoftPing => 'やさしいPing';
 
   @override
   String get notificationSoundDing => 'Ding';
 
   @override
-  String get notificationSoundWhoosh => 'Whoosh';
+  String get notificationSoundBell => 'ベル';
 
   @override
-  String get notificationSoundMigrosSoft => 'Migros（ソフト）';
+  String get notificationSoundDeskBell => '卓上ベル';
 
   @override
-  String get notificationSoundMigrosHard => 'Migros（ハード）';
+  String get notificationSoundMessageLanded => 'メッセージ着信';
+
+  @override
+  String get notificationSoundMigros => 'Migros';
 
   @override
   String get notificationSoundSbb => 'SBB';
@@ -5721,17 +5687,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'パイプラインを有効にし、エディターで手動実行をオンにすると、ここから起動できます。';
 
   @override
-  String get pipelineRunManageTemplates => 'パイプラインを管理';
-
-  @override
-  String get pipelineRunSettingsTitle => '手動実行';
-
-  @override
-  String get pipelineRunSettingsAllow => '手動実行を許可';
-
-  @override
-  String get pipelineRunSettingsAllowHelp =>
-      'このパイプラインを実行ページに表示し、手動で開始できるようにします。';
+  String get pipelineRunManagePipelines => 'パイプラインを管理';
 
   @override
   String get pipelineRunSettingsConcurrencyTitle => '同時実行';
@@ -5805,10 +5761,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pipelineInputTypeSelect => '選択';
 
   @override
-  String get pipelinesEmpty => 'パイプラインの実行はまだありません';
+  String get pipelineRunsEmpty => 'パイプラインの実行はまだありません';
 
   @override
-  String get pipelinesEmptyHint => '「パイプラインを実行」をクリックして開始します。';
+  String get pipelineRunsEmptyHint => '「パイプラインを実行」をクリックして開始します。';
 
   @override
   String get pipelinesNoSteps => 'ステップはまだ記録されていません';
@@ -6111,35 +6067,53 @@ class AppLocalizationsJa extends AppLocalizations {
   String get teamHasLeaderTooltip => 'リーダーあり';
 
   @override
-  String get pipelineTemplatesNav => 'パイプラインテンプレート';
+  String get pipelinesNav => 'パイプライン';
 
   @override
-  String get pipelineTemplatesTitle => 'パイプラインテンプレート';
+  String get pipelinesTitle => 'パイプライン';
 
   @override
-  String get pipelineTemplatesSubtitle =>
-      'エージェントを編成するパイプライン用のドラッグ＆ドロップエディターです。';
+  String get pipelinesSubtitle => 'エージェントを編成するパイプライン用のドラッグ＆ドロップエディターです。';
 
   @override
-  String get pipelineTemplatesNew => '新しいテンプレート';
+  String get pipelinesNew => '新しいパイプライン';
 
   @override
-  String get pipelineTemplatesEmpty => 'パイプラインテンプレートはまだありません。作成して始めましょう。';
+  String get pipelinesEmpty => 'パイプラインはまだありません。作成して始めましょう。';
 
   @override
-  String get pipelineTemplateBuiltInBadge => '組み込み';
+  String get pipelineBuiltInBadge => '組み込み';
 
   @override
-  String get pipelineTemplateDeleteConfirmTitle => 'テンプレートを削除しますか？';
+  String get pipelineDuplicate => '複製';
 
   @override
-  String pipelineTemplateDeleteConfirmBody(String name) {
-    return 'パイプラインテンプレート $name を削除しますか？この操作は取り消せません。';
+  String pipelineCopyName(String name) {
+    return '$name (コピー)';
   }
 
   @override
-  String get pipelineTemplateEditorSubtitle =>
-      'サイドバーからノード種別をキャンバスにドラッグし、接続してください。';
+  String get pipelineMoreActions => 'その他の操作';
+
+  @override
+  String get pipelineReadOnlyNotice => '組み込みのパイプラインは読み取り専用です。変更するには複製してください。';
+
+  @override
+  String get pipelineAlwaysOn => '常に有効です。他の機能はこのパイプラインに依存しています。';
+
+  @override
+  String get pipelineTriggerLabel => 'トリガー';
+
+  @override
+  String get pipelineDeleteConfirmTitle => 'パイプラインを削除しますか？';
+
+  @override
+  String pipelineDeleteConfirmBody(String name) {
+    return 'パイプライン $name を削除しますか？この操作は取り消せません。';
+  }
+
+  @override
+  String get pipelineEditorSubtitle => 'サイドバーからノード種別をキャンバスにドラッグし、接続してください。';
 
   @override
   String get unsavedChanges => '未保存の変更';
@@ -6190,10 +6164,121 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nodeConfigTitle => 'ノード設定';
 
   @override
-  String get nodeConfigKind => '種別';
+  String get nodeConfigLabel => 'ラベル';
 
   @override
-  String get nodeConfigLabel => 'ラベル';
+  String get nodeSectionSubPipeline => 'サブパイプライン';
+
+  @override
+  String get nodeConfigCallPipeline => '実行するパイプライン';
+
+  @override
+  String get nodeConfigCallPipelineHint => 'パイプラインを選択…';
+
+  @override
+  String get nodeConfigCallPipelineMissing => 'このステップには実行するパイプラインが必要です。';
+
+  @override
+  String get nodeConfigCallNoPipeline => 'パイプラインが未選択';
+
+  @override
+  String get nodeConfigCallInputsHelp =>
+      '呼び出されたパイプラインの開始時の値です。値を入力するか、二重波括弧のプレースホルダーで実行元の値を渡せます。プレースホルダーだけの場合は値をそのまま渡すため、リストはリストのままになります。同名の入力キーより優先されます。';
+
+  @override
+  String get nodeConfigCallInputName => '入力名';
+
+  @override
+  String get nodeConfigCallInputValue => '値';
+
+  @override
+  String get nodeSectionTask => 'エージェントとプロンプト';
+
+  @override
+  String get nodeSectionGoal => '予算と契約';
+
+  @override
+  String get nodeSectionData => '入力と出力';
+
+  @override
+  String get nodeSectionFlow => '実行タイミング';
+
+  @override
+  String get nodeSectionFailure => 'タイムアウトと再試行';
+
+  @override
+  String get nodeSectionOutputRules => '出力ルール';
+
+  @override
+  String get nodeSectionRetention => '保持期間';
+
+  @override
+  String get nodeSectionFilter => 'フィルター';
+
+  @override
+  String get triggerSectionTiming => 'タイミング';
+
+  @override
+  String get triggerSectionEndpoint => 'エンドポイント';
+
+  @override
+  String nodeSectionSetCount(int count) {
+    return '$count 件設定済み';
+  }
+
+  @override
+  String get nodeConfigStartWhen => '開始条件';
+
+  @override
+  String get nodeConfigStartWhenAny => '接続元のいずれかのステップが完了したとき';
+
+  @override
+  String get nodeConfigStartWhenAll => '接続元のすべてのステップが完了したとき';
+
+  @override
+  String nodeConfigRoomFromNode(String node) {
+    return '$nodeで開く';
+  }
+
+  @override
+  String get nodeConfigRoomHint => 'スペースを選択…';
+
+  @override
+  String get nodeConfigRoomHelp =>
+      'このノードのエージェントが作業する場所です。実行時に Open conversation ノードが開くスペース、または既存のスペースです。';
+
+  @override
+  String get nodeConfigRoomMissing =>
+      'このノードにはスペースが必要です。前に Open conversation ノードを追加するか、既存のスペースを選択してください。';
+
+  @override
+  String get nodeSectionNotification => '通知';
+
+  @override
+  String get nodeConfigNotifyTitle => 'タイトル';
+
+  @override
+  String get nodeConfigNotifyTitleHint => 'パイプライン完了';
+
+  @override
+  String get nodeConfigNotifyMessage => 'メッセージ';
+
+  @override
+  String get nodeSectionLoop => 'ループ';
+
+  @override
+  String get nodeConfigLoopList => 'ループするリスト';
+
+  @override
+  String get nodeConfigLoopListHelp =>
+      'リストを保持する状態キーです。ノードはアイテムごとに一度エージェントを実行します。';
+
+  @override
+  String get nodeConfigLoopItem => 'アイテム名';
+
+  @override
+  String get nodeConfigLoopItemHelp =>
+      'プロンプト内で各アイテムを指す名前です。二重波括弧のプレースホルダーとして使います。空欄の場合は item を使います。';
 
   @override
   String get nodeConfigAgent => 'エージェント';
@@ -6265,6 +6350,90 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nodeConfigOutputKey => '出力キー';
 
   @override
+  String nodeConfigOutputKeyHelp(String reference) {
+    return '後続のステップは $reference として読み取ります。';
+  }
+
+  @override
+  String get variableInsert => '変数を挿入';
+
+  @override
+  String get variableNoMatch => '一致する変数がありません';
+
+  @override
+  String get variableSourceStep => 'ステップの出力';
+
+  @override
+  String get variableSourceInput => '実行時の入力';
+
+  @override
+  String get variableSourceTrigger => 'トリガー';
+
+  @override
+  String get variableSourceRun => 'すべての実行';
+
+  @override
+  String get variableSourceLoop => 'このループ';
+
+  @override
+  String variableFromStep(String step) {
+    return 'ステップ $step が書き込みます';
+  }
+
+  @override
+  String variableFromTrigger(String trigger) {
+    return 'トリガー $trigger が送信します';
+  }
+
+  @override
+  String get variableFromTriggerAny => 'トリガーが送信します';
+
+  @override
+  String variableFromInput(String input) {
+    return '実行時の入力 $input。手動実行時に入力されます';
+  }
+
+  @override
+  String get variableFromRun => 'すべての実行で設定されます';
+
+  @override
+  String get variableFromLoop => 'このループが処理中のアイテム';
+
+  @override
+  String get variableMayBeMissing => 'すべての実行に含まれるわけではありません。ない場合は空として読み取られます。';
+
+  @override
+  String get variableUnknown => 'このステップより前のどこでも提供されていません。空として読み取られます。';
+
+  @override
+  String get variableUnverified => 'このステップには表示されません。トリガーが送信しない限り、空として読み取られます。';
+
+  @override
+  String variableNotUpstream(String step) {
+    return 'ステップ $step が書き込みますが、このステップより前には実行されません。そのステップを上流に接続してください。';
+  }
+
+  @override
+  String variableFieldWarning(String names) {
+    return 'ここでは利用できません: $names';
+  }
+
+  @override
+  String get variableTypeText => 'テキスト';
+
+  @override
+  String get variableTypeNumber => '数値';
+
+  @override
+  String get variableTypeBoolean => '真偽値';
+
+  @override
+  String get variableTypeList => 'リスト';
+
+  @override
+  String get variableTypeObject => 'オブジェクト';
+
+  @override
   String get nodeConfigPrompt => 'プロンプトテンプレート';
 
   @override
@@ -6276,9 +6445,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get nodeConfigScriptHelp =>
       'OS のサンドボックス内で bash -c で実行します。GH_TOKEN と GITHUB_TOKEN には、リンクされたリポジトリの読み取り専用トークンが入ります。プレースホルダーは実行前にクォートされて置換されます。';
-
-  @override
-  String get nodeConfigRouteKeys => 'ルートキー';
 
   @override
   String nodeConfigRouteKeyFrom(String source) {
@@ -6371,9 +6537,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get syncHealthTitle => '同期の健全性';
-
-  @override
-  String get syncHealthNoConfigs => '同期接続はまだありません';
 
   @override
   String get syncHealthNeverSynced => '未同期';
@@ -7070,6 +7233,36 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get prTimelineSomeone => '誰か';
+
+  @override
+  String get prHiddenCommentAbuse => 'このコメントは不適切な投稿としてマークされました。';
+
+  @override
+  String get prHiddenCommentOffTopic => 'このコメントは話題外としてマークされました。';
+
+  @override
+  String get prHiddenCommentOutdated => 'このコメントは古い内容としてマークされました。';
+
+  @override
+  String get prHiddenCommentResolved => 'このコメントは解決済みとしてマークされました。';
+
+  @override
+  String get prHiddenCommentDuplicate => 'このコメントは重複としてマークされました。';
+
+  @override
+  String get prHiddenCommentSpam => 'このコメントはスパムとしてマークされました。';
+
+  @override
+  String get prHiddenCommentLowQuality => 'このコメントは低品質としてマークされました。';
+
+  @override
+  String get prHiddenCommentOther => 'このコメントは非表示としてマークされました。';
+
+  @override
+  String get prHiddenCommentShow => 'コメントを表示';
+
+  @override
+  String get prHiddenCommentHide => 'コメントを非表示';
 
   @override
   String updatedAgo(String age) {
@@ -13247,9 +13440,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '狭いスコープが広いスコープより優先されます。ここで設定したルールは、継承されたルールに重ねて適用されます。';
 
   @override
-  String get guardrailSetHere => 'ここで設定済み';
-
-  @override
   String get guardrailClearAllHere => 'すべてクリア';
 
   @override
@@ -13417,9 +13607,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get rigsResidentMemory => '使用メモリ';
-
-  @override
-  String get installedLabel => 'インストール済み';
 
   @override
   String get notInstalledLabel => '未インストール';
@@ -14403,7 +14590,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get backupScheduledExplainer =>
-      '各ワークスペースのバックアップパイプラインが保存したコピーです。スケジュールと保持期間はパイプラインのテンプレートで設定します。';
+      '各ワークスペースのバックアップパイプラインが保存したコピーです。スケジュールと保持期間はそのパイプラインで設定します。';
 
   @override
   String get backupScheduledNone => 'バックアップはまだありません';
@@ -14838,13 +15025,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String failedToStartConflictFix(String error) {
     return 'コンフリクトの解決を開始できませんでした: $error';
   }
-
-  @override
-  String get settingsLinks => 'リンク';
-
-  @override
-  String get linksSettingsDescription =>
-      'Control Center の外部から開いたリンク（GitHub から開いたプルリクエストなど）をどこで開くかを選択します。';
 
   @override
   String get repoLinkRememberedTitle => '記憶したワークスペース';
@@ -16239,6 +16419,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get guardrailClassHostExecution => 'ホストでコマンドを実行';
 
   @override
+  String get guardrailClassControlPlaneWrite => 'スペース、会話、実行を変更';
+
+  @override
+  String get guardrailClassControlPlaneDelete => 'スペース、パイプライン、実行を削除';
+
+  @override
+  String get guardrailClassAutomationChange => 'パイプライン、トリガー、スケジュールを変更';
+
+  @override
+  String get guardrailClassRunStart => '他のスペースやパイプラインで実行を開始';
+
+  @override
+  String get guardrailAlwaysAsks => '常に人に確認';
+
+  @override
   String get environmentUrls => 'URL';
 
   @override
@@ -16836,18 +17031,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connectFactMode => 'サインイン用アプリ';
-
-  @override
-  String get connectFactHealth => '状態';
-
-  @override
-  String get connectFactEpoch => '設定のバージョン';
-
-  @override
-  String get connectHealthOff => '未使用';
-
-  @override
-  String get connectHealthOk => '動作中';
 
   @override
   String get connectHealthDown => '動作していません';
@@ -18885,19 +19068,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'エージェントは、ツールを1つずつ呼び出す代わりに、ツールを呼び出す短いスクリプトを書けます。';
 
   @override
-  String get codeModeStatusLabel => 'ステータス';
-
-  @override
-  String get codeModeFactAvailability => 'このサーバー';
-
-  @override
-  String get codeModeAvailable => '利用可能';
-
-  @override
   String get codeModeUnavailable => '利用不可';
-
-  @override
-  String get codeModeFactRunner => 'ランナー';
 
   @override
   String codeModeUnavailableNote(String reason) {
@@ -22371,13 +22542,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reviewFindingReply => '返信';
 
   @override
-  String get settingsUserGeneral => '一般';
-
-  @override
-  String get settingsUserGeneralDescription =>
-      'ニュースフィードと、Control Center の外からのリンクを開く場所です。';
-
-  @override
   String get settingsLabs => 'Labs';
 
   @override
@@ -22511,4 +22675,302 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSearchClear => '検索をクリア';
+
+  @override
+  String get scmMenuPull => 'プル';
+
+  @override
+  String get scmMenuPush => 'プッシュ';
+
+  @override
+  String get scmMenuFetch => 'フェッチ';
+
+  @override
+  String get scmMenuCommitStaged => 'ステージ済みをコミット';
+
+  @override
+  String get scmMenuCommitAll => 'すべての変更をコミット';
+
+  @override
+  String get scmMenuUndoLastCommit => '直前のコミットを取り消す';
+
+  @override
+  String get scmMenuAmend => 'amend';
+
+  @override
+  String get scmMenuAmendStaged => 'ステージ済みで amend';
+
+  @override
+  String get scmMenuAmendAll => 'すべての変更で amend';
+
+  @override
+  String get scmMenuCopyPatch => 'パッチとしてコピー';
+
+  @override
+  String get scmMenuPullPush => 'プル、プッシュ';
+
+  @override
+  String get scmMenuSync => '同期';
+
+  @override
+  String get scmMenuPullRebase => 'プル (リベース)';
+
+  @override
+  String get scmMenuFetchPrune => 'フェッチ (prune)';
+
+  @override
+  String get scmMenuBranch => 'ブランチ';
+
+  @override
+  String get scmMenuMerge => 'マージ…';
+
+  @override
+  String get scmMenuRebase => 'リベース…';
+
+  @override
+  String get scmMenuCreate => '作成…';
+
+  @override
+  String get scmMenuRename => '名前を変更…';
+
+  @override
+  String get scmMenuDelete => '削除…';
+
+  @override
+  String get scmMenuDeleteRemote => 'リモートから削除…';
+
+  @override
+  String get scmMenuStash => 'スタッシュ';
+
+  @override
+  String get scmMenuStashUntracked => 'スタッシュ (未追跡を含む)';
+
+  @override
+  String get scmMenuStashStaged => 'ステージ済みをスタッシュ';
+
+  @override
+  String get scmMenuStashApplyLatest => '最新を適用';
+
+  @override
+  String get scmMenuStashApply => '適用…';
+
+  @override
+  String get scmMenuStashPopLatest => '最新をポップ';
+
+  @override
+  String get scmMenuStashPop => 'ポップ…';
+
+  @override
+  String get scmMenuStashDrop => '削除…';
+
+  @override
+  String get scmMenuStashDropAll => 'すべて削除…';
+
+  @override
+  String get scmPickMergeBranch => 'マージするブランチを選択';
+
+  @override
+  String get scmPickRebaseBranch => 'リベース先のブランチを選択';
+
+  @override
+  String get scmRenameBranchTitle => 'ブランチの名前を変更';
+
+  @override
+  String get scmPickDeleteBranch => '削除するブランチを選択';
+
+  @override
+  String get scmPickDeleteRemoteBranch => '削除するリモートブランチを選択';
+
+  @override
+  String get scmCreateTagTitle => 'タグを作成';
+
+  @override
+  String get scmTagName => 'タグ名';
+
+  @override
+  String get scmTagMessage => 'メッセージ (任意)';
+
+  @override
+  String get scmPickDeleteTag => '削除するタグを選択';
+
+  @override
+  String get scmPickDeleteRemoteTag => 'リモートで削除するタグを選択';
+
+  @override
+  String get scmPickStashApply => '適用するスタッシュを選択';
+
+  @override
+  String get scmPickStashPop => 'ポップするスタッシュを選択';
+
+  @override
+  String get scmPickStashDrop => '削除するスタッシュを選択';
+
+  @override
+  String get scmNoStashes => 'スタッシュはありません';
+
+  @override
+  String get scmNothingToPick => '選択できる項目がありません';
+
+  @override
+  String get scmDeleteUnmergedTitle => 'マージされていないブランチを削除しますか？';
+
+  @override
+  String scmDeleteUnmergedBody(String branch) {
+    return '⁨$branch⁩ には他のブランチにないコミットがあります。削除するとそれらは失われます。';
+  }
+
+  @override
+  String get scmDeleteRemoteBranchTitle => 'リモートのブランチを削除しますか？';
+
+  @override
+  String scmDeleteRemoteBranchBody(String branch) {
+    return '⁨$branch⁩ はすべての人向けにリモートから削除されます。';
+  }
+
+  @override
+  String get scmDeleteRemoteTagTitle => 'リモートのタグを削除しますか？';
+
+  @override
+  String scmDeleteRemoteTagBody(String tag) {
+    return '⁨$tag⁩ はすべての人向けにリモートから削除されます。';
+  }
+
+  @override
+  String get scmDropStashTitle => 'スタッシュを削除しますか？';
+
+  @override
+  String get scmDropStashBody => 'このスタッシュの変更は失われます。';
+
+  @override
+  String get scmDropAllStashesTitle => 'すべてのスタッシュを削除しますか？';
+
+  @override
+  String get scmDropAllStashesBody => 'このチェックアウトのすべてのスタッシュの変更は失われます。';
+
+  @override
+  String get scmDrop => '削除';
+
+  @override
+  String get scmPulled => 'プルしました';
+
+  @override
+  String get scmUpToDate => 'すでに最新です';
+
+  @override
+  String get scmPullFailed => 'プルに失敗しました';
+
+  @override
+  String get scmFetched => 'フェッチしました';
+
+  @override
+  String get scmCommitUndone => '直前のコミットを取り消しました';
+
+  @override
+  String scmMerged(String ref) {
+    return '⁨$ref⁩ をマージしました';
+  }
+
+  @override
+  String scmRebased(String ref) {
+    return '⁨$ref⁩ にリベースしました';
+  }
+
+  @override
+  String scmBranchRenamed(String branch) {
+    return '⁨$branch⁩ に名前を変更しました';
+  }
+
+  @override
+  String scmBranchDeleted(String branch) {
+    return '⁨$branch⁩ を削除しました';
+  }
+
+  @override
+  String scmRemoteBranchDeleted(String branch) {
+    return 'リモートの ⁨$branch⁩ を削除しました';
+  }
+
+  @override
+  String scmTagCreated(String tag) {
+    return 'タグ ⁨$tag⁩ を作成しました';
+  }
+
+  @override
+  String scmTagDeleted(String tag) {
+    return 'タグ ⁨$tag⁩ を削除しました';
+  }
+
+  @override
+  String scmRemoteTagDeleted(String tag) {
+    return 'リモートのタグ ⁨$tag⁩ を削除しました';
+  }
+
+  @override
+  String get scmStashed => 'スタッシュしました';
+
+  @override
+  String get scmStashApplied => 'スタッシュを適用しました';
+
+  @override
+  String get scmStashDropped => 'スタッシュを削除しました';
+
+  @override
+  String get scmStashesDropped => 'すべてのスタッシュを削除しました';
+
+  @override
+  String get scmStashConflict => '適用時に競合しました。ファイルで解決してください。スタッシュは残しています。';
+
+  @override
+  String get scmCommitMessageNeeded => '先にコミットメッセージを入力してください';
+
+  @override
+  String get scmNoPatch => 'コピーする変更がありません';
+
+  @override
+  String get scmActionFailed => 'Git で処理できませんでした';
+
+  @override
+  String get scmRefusalNoWorktree => 'このスペースにはリポジトリのチェックアウトがありません';
+
+  @override
+  String get scmRefusalDetached => '先にブランチをチェックアウトしてください';
+
+  @override
+  String get scmRefusalInvalidName => 'その名前は使用できません';
+
+  @override
+  String get scmRefusalUnknownRef => 'それはもう存在しません';
+
+  @override
+  String get scmRefusalExists => 'その名前はすでに使われています';
+
+  @override
+  String get scmRefusalDirty => '先にコミットまたは変更の破棄をしてください';
+
+  @override
+  String get scmRefusalConflict => '競合するため、何も変更しませんでした';
+
+  @override
+  String get scmRefusalNothingToUndo => '戻れる前のコミットがありません';
+
+  @override
+  String get scmRefusalCurrentBranch => '先に別のブランチに切り替えてください';
+
+  @override
+  String get scmRefusalNotMerged => 'このブランチにはマージされていないコミットがあります';
+
+  @override
+  String get scmRefusalDefaultBranch => 'デフォルトブランチはここからは削除できません';
+
+  @override
+  String get scmRefusalStackLayer => 'このブランチはスタックの一部です';
+
+  @override
+  String get scmRefusalNothingToStash => 'スタッシュする変更がありません';
+
+  @override
+  String get scmRefusalSharedStash => 'このチェックアウトではスタッシュは利用できません';
+
+  @override
+  String get scmRefusalTooLarge => '変更が大きすぎてコピーできません';
 }

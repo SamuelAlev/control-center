@@ -1,30 +1,19 @@
 ---
 title: Headless szerver futtatása
-description: Futtassa a cc_server headless binárisát vagy annak Docker-image-ét, párosítson hozzá egy klienst, és konfigurálja a teljes CLI-kapcsoló- és környezetiváltozó-felülettel.
+description: Futtassa a cc_server headless binárist vagy annak Docker image-ét, párosítson hozzá egy klienst, és tegye elérhetővé.
 dateModified: 2026-11-08
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa
-sourceHash: 5245c5eca0aea940ac28a862141a3e2be21c8d2c
+sourceHash: 87ee354770e2e21cd6518e6ec4d50501fee0abdd
 ---
 
-Futtassa a `cc_server`-t egy folyamatosan bekapcsolt gépen, majd csatlakozzon
-hozzá az asztali gépéről, egy böngészőből vagy a telefonjáról. A szerver egy
-tisztán Dartban írt natív bináris — Flutter-motor nélkül —, ezért headless
-módon fut macOS-en, Linuxon és Windowson. Övé az adatbázis, ő futtatja az
-ügynököket, és ő tesz meg minden külső API-hívást; a kliensek csak megjelenítenek.
+Futtassa a `cc_server`-t egy folyamatosan bekapcsolt gépen, majd csatlakozzon hozzá az asztali gépéről, egy böngészőből vagy a telefonjáról. A szerver headless módon fut macOS-en, Linuxon és Windowson.
 
 ## Futtatás Dockerben (előre felépített image-ek)
 
-Minden kiadás közzétesz egy saját üzemeltetésű stacket négy GHCR-image-ből — a
-háttérszolgáltatást, a két statikus vékonyklienst és az opcionális párosítási
-relét —, valamint az opcionális `cc-connect` bejelentkezési szolgáltatást
-([Connect-szerver futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/connect-szerver-futtatasa/))
-és egy külön `cc-server-demo` image-et a nyilvános demóhoszthoz.
-A saját üzemeltetésű telepítéshez nem kell kicheckolni a forráskódot. Rögzítsen
-egy verziócímkét (`ghcr.io/samuelalev/<image>:v0.0.1-rc.1`), vagy használja a
-`latest` címkét.
+Minden kiadás közzétesz egy saját üzemeltetésű stacket, amely négy GHCR-image-ből áll — a háttérszolgáltatásból, a két statikus vékonykliensből és az opcionális párosítási relé — valamint az opcionális `cc-connect` bejelentkezési szolgáltatásból ([Connect-szerver futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/connect-szerver-futtatasa/)). A saját üzemeltetésű telepítéshez nem kell kicheckolni a forráskódot. Rögzítsen egy verziócímkét (`ghcr.io/samuelalev/<image>:0.0.20`), vagy használja a `latest` címkét.
 
 | Image                                             | Mi ez                                                    | Publikál         |
-| ------------------------------------------------- | -------------------------------------------------------- | ---------------- |
+| ------------------------------------------------- | -------------------------------------------- | ---------------- |
 | `ghcr.io/samuelalev/cc-server`                    | A háttérszolgáltatás: adatbázis, ügynökök, MCP, webhookok | `-p 9030:9030`   |
 | `ghcr.io/samuelalev/cc-webapp`           | A webes kliens (statikus nginx)                          | `-p 8080:8080`  |
 | `ghcr.io/samuelalev/cc-remote`        | A telefonos társalkalmazás PWA-ja (statikus nginx)       | `-p 8081:8080`  |
@@ -56,22 +45,10 @@ volumes:
   cc_data:
 ```
 
-Néhány dolog, amit érdemes tudni, mielőtt mindezt a loopbacken túlra nyitná:
+Mielőtt bármelyik részt a loopbacken túlra tenné elérhetővé:
 
-- **A `cc-server` image `CC_SERVER_INSECURE=1` beállítással indul** (a `0.0.0.0`-ra
-  kell kötnie, hogy fogadhassa a publikált portra érkező forgalmat). Használjon
-  TLS-t lezáró fordított proxyt — Caddy, Traefik, nginx vagy Cloudflare Tunnel —
-  megbízható hálózaton, vagy csatoljon be egy tanúsítványt, és állítsa be a
-  `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY` értékét (majd törölje a
-  `CC_SERVER_INSECURE`-t). Ez a beállítás csak a szerver külső HTTP/WebSocket
-  listenerjét szabályozza. Soha nem kapcsolja ki a kötelező, végponttól végpontig
-  titkosított kliensmunkamenetet. A TLS továbbra is védi a bejelentkezési/bootstrap
-  forgalmat, a kapcsolat metaadatait, a nyilvános végpontokat és a webes kliens
-  kiszolgálását. Minden felülírható a `docker run -e …` paranccsal vagy a compose
-  `environment:` blokkjával.
-- **A `/data` az egyetlen állapot.** Az SQLite-adatbázisok, a párosított eszközök
-  titkai, a letöltött modellek és a megbeszélések hanganyaga mind a kötetben élnek
-  — készítsen róla biztonsági mentést, és a konténer eldobhatóvá válik.
+- **A `cc-server` image `CC_SERVER_INSECURE=1` beállítással érkezik**, hogy a `0.0.0.0` címen tudjon kötni. Helyezzen eléje TLS-t lezáró fordított proxyt (Caddy, Traefik, nginx vagy Cloudflare Tunnel), vagy csatoljon tanúsítványt, állítsa be a `CC_SERVER_TLS_CERT` és a `CC_SERVER_TLS_KEY` változót, és törölje a `CC_SERVER_INSECURE` beállítást. Minden kapcsolónak van környezeti változója, amelyet `docker run -e …` vagy `environment:` segítségével állíthat be. A `PORT` változót injektáló platformon (Render, Fly) az image arra a portra figyel.
+- **A `/data` az egyetlen állapot.** Készítsen biztonsági mentést a kötetről, a konténer pedig eldobható.
 - **A szolgáltatói titkok egy csatolt `.env` fájlba kerülnek, soha nem `-e`
   kapcsolóba.** A szerver nem indul el, ha a `GITHUB_APP_PRIVATE_KEY`, a
   `GITHUB_CLIENT_SECRET`, a `GOOGLE_OAUTH_CLIENT_SECRET`, a `LINEAR_API_KEY`
@@ -79,84 +56,32 @@ Néhány dolog, amit érdemes tudni, mielőtt mindezt a loopbacken túlra nyitn�
   csak olvashatóan a `/app/bin/.env` helyre
   (`-v /secure/cc.env:/app/bin/.env:ro`), vagy állítsa be az alkalmazásokat a
   Beállításokban.
-- **Párosítson egy klienst az image-en belülről** az első csatlakozás előtt; ez a
-  konténeres megfelelője a [3. lépésnek](#3-lépés-kliens-párosítása-az-első-indítás-előtt):
+- **Párosítson egy klienst az image-en belülről** az első csatlakozás előtt (lásd: [Kliens párosítása](#kliens-párosítása)):
 
   ```bash
   docker run --rm -it -v cc_data:/data \
     --entrypoint /app/bin/cc_server ghcr.io/samuelalev/cc-server:latest pair
   ```
 
-- **A két kliensimage statikus nginx-hoszt.** A beágyazott böngészőszerkesztők
-  ugyanazt az alkalmazás-origint és ugyanazt a titkosított kapcsolatot
-  használják, ahogy az [alább](#böngészőszerkesztő-erőforrások) olvasható. Az
-  egyes kliensek csatlakozási űrlapja a szerver URL-t, az
-  eszköz-ID-t és a párosítási kulcsot kéri. A jelzőrelé csak a portját
-  igényli (`SIGNALING_HOST` / `SIGNALING_PORT` felülírható); állapotmentes, nem
-  tárol párosítási kulcsokat, és csak **tartalék** — a telefon loopbacket, LAN-t,
-  tailnetet vagy közvetlen `wss://` útvonalat használ, ha valamelyik elérhető, és
-  csak akkor esik vissza a relére, ha egyik sem az. Hagyja ki, ha a kliensei
-  mindig közvetlenül érik el a szervert. A közvetítő látja az
-  útvonal-azonosítókat, az IP-címeket, a méreteket és az időzítést, és meg is
-  szakíthatja a forgalmat; a kliens és a szerver közötti erőforrásfolyamot nem
-  tudja visszafejteni.
+- **A jelzésrelé tartalék.** Egy telefon közvetlen útvonalat használ (LAN, tailnet vagy `wss://`), ha az elérhető. Hagyja ki a relét, ha a kliensei mindig közvetlenül elérik a szervert.
 
-Az útmutató többi része forrásból építi fel a szervert; az itt tárgyalt kapcsolók
-és viselkedés ugyanazok, amelyeket az image környezeti változói táplálnak.
+## Építés forrásból
 
-## Előfeltételek
-
-- A [Dart SDK](https://dart.dev/get-dart). Ez a repó az [fvm](https://fvm.app) eszközzel rögzíti az SDK-verzióját, ezért minden parancs elé írja oda az `fvm`-et.
-- Ez a repó kicheckolva.
-- Az a natív eszközkészlet, amelyre az előkészítő szkriptnek szüksége van — Rust/`cargo`, valamint `meson`, `ninja`, `pkg-config`, `git` és egy C++-fordító. Minden buildszkript megnevezi, mit nem talál, és hogyan kell telepíteni.
-- Egy elérhető hoszt: loopback a helyi használathoz, vagy TLS-sel védett LAN-/nyilvános cím a távoli kliensekhez.
-
-## 1. lépés: A natív könyvtárak előkészítése
-
-A natív komponensek **kötelezőek** — nincs csökkentett mód. Minden más előtt
-építse fel őket a repó gyökeréből:
+A szükséges eszközök: a [Dart SDK](https://dart.dev/get-dart) az [fvm](https://fvm.app) eszközön keresztül, ez a tároló, valamint a natív eszköztár, amelyet a staging-szkript kér (Rust/`cargo`, `meson`, `ninja`, `pkg-config`, `git`, CMake és C++ fordító). A tároló gyökérkönyvtárából:
 
 ```bash
 scripts/natives/build_natives.sh
+scripts/build_server.sh
 ```
 
-Ez felépíti a `rift`, `fff`, a tree-sitter és nyelvtanai, az `aec`, a `lame`,
-a `ccpty`, a `cc_watcher`, a `cc_inference` és a SAML natív komponenst a
-`build/natives/` könyvtárba. A `cc_server` buildhook újrakibocsátja a bundle-be
-mindazt, ami ott elő van készítve, így ha kihagyja ezt a lépést, a build vagy
-egyenesen meghiúsul, vagy — az alábbi kiskapuval — egy olyan bináris születik,
-amelynek indítás előtti ellenőrzése megtagadja az indulást, és megnevezi a
-hiányzó könyvtárat.
+A natív könyvtárak szükségesek: a nélkülük épített szerver nem indul el, és megnevezi a hiányzó könyvtárat. A `scripts/build_server.sh` szkriptet használja, ne a puszta `dart build cli` parancsot, mert az kihagyja a szerver által igényelt médiaeszközöket. A futtatható fájl itt lesz: `apps/cc_server/build/cli/<os_arch>/bundle/bin/cc_server`; az alábbi parancsok feltételezik, hogy ez a mappa szerepel a `PATH`-ban. Az előre elkészített [önálló szerverarchívum](/hu-HU/kezikonyv/telepites/#önálló-szerver) ugyanígy működik.
 
-:::note[Csak fordításra használható kiskapu]
-Ha létrehoz egy üres `.cc_natives_allow_missing` fájlt a repó gyökerében, a
-hiányzó natív komponensek miatti buildhiba figyelmeztetéssé szelídül. Ez egy
-friss klón szintaktikai ellenőrzésére szolgál; az így felépített szerver nem tud
-elindulni. **Fájlnak** kell lennie — a buildhook-futtató nem adja tovább a hívó
-környezetét, ezért a környezeti változót figyelmen kívül hagyja.
-:::
+## Kliens párosítása
 
-## 2. lépés: A bináris felépítése
+Az új adatkönyvtárban nincs párosított eszköz, ezért a `pair` alparanccsal hozzon létre egyet. Futtathatja az első indítás előtt, vagy egy futó szerveren:
 
 ```bash
-cd apps/cc_server
-fvm dart build cli
-```
-
-A bundle a bináris mellett szállítja a `libsqlite3`-at és az előkészített natív
-komponenseket — nincs szükség rendszerszintű SQLite-ra és Flutter-motorra. A
-futtatható fájl a `./build/cli/<os_arch>/bundle/bin/cc_server` helyre kerül.
-
-## 3. lépés: Kliens párosítása az első indítás előtt
-
-Egy friss adatkönyvtárban nincs párosított eszköz és nincs előre megosztott kulcs,
-ezért egy kliens párosításikulcs-kérése még nem teljesíthető. Hozzon létre egyet a
-`pair` alparanccsal. Ez közvetlenül megírja a `global.db` és a `secrets.json`
-fájlt; egy már futó szerver, amely ugyanazt az adatkönyvtárat szolgálja ki,
-újraindítás nélkül felveszi az új eszközt:
-
-```bash
-./build/cli/<os_arch>/bundle/bin/cc_server pair --data-dir ./data --port 9030
+cc_server pair --data-dir ./data --port 9030
 ```
 
 Három értéket ír ki, amelyeket beilleszthet egy kliens csatlakozási űrlapjába:
@@ -168,53 +93,27 @@ Connect a thin client (paste into its connect form):
   Pairing key <a freshly generated key>
 ```
 
-Hasznos kapcsolók: `--device` (alapértelmezés: `web-client`; az azonosító az
-eszközszintet is meghatározza — `desktop`, `ios`, `android`, bármi más webes
-kliens), `--label` (alapértelmezésben a platform neve plusz e gép hosztneve),
-`--host` (az URL-be írandó hoszt, mivel a loopback egy másik gépről nem érhető el)
-és `--client-url`. A `pair` újbóli futtatása lecseréli az adott eszköz kulcsát, és
-eldobja annak élő munkameneteit. A párosítás soha nem hoz létre munkaterületet.
-Munkaterületet csak a szerver tulajdonosa hozhat létre: a tulajdonos kliensén a
-bevezető folyamat nevezi el és hozza létre az elsőt, mindenki más pedig addig vár,
-amíg a tulajdonos nem hoz létre neki egyet, vagy egy munkaterület-adminisztrátor meg
-nem hívja.
-
-A `--client-url` kapcsolóval ezen kívül egy terminálból beolvasható QR-kódot is
-kiír, amely a már kitöltött webes klienst nyitja meg:
+Adja meg a `--host` kapcsolót azzal a címmel, amelyen egy másik gép eléri a szervert, mert a `localhost` onnan nem érhető el. A `--client-url` kapcsolóval a parancs egy terminálból beolvasható QR-kódot is kiír, amely a már kitöltött webes klienst nyitja meg:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server pair --data-dir ./data --port 9030 \
+cc_server pair --data-dir ./data --port 9030 \
   --bind any --host 192.168.1.42 --client-url https://app.usectrl.dev
 ```
 
+Az eszköz a szerver tulajdonosáé. A párosítás soha nem hoz létre munkaterületet: az első munkaterületet a tulajdonos kliense hozza létre az üzembe helyezéskor. A hitelesítő adatok 30 nap után lejárnak; a `pair` parancsot ugyanarra a `--device` értékre újra futtatva új adatok állíthatók ki. A `pair` összes kapcsolóját a [CLI-referencia](/hu-HU/kezikonyv/referencia/cc-server-cli/#pair) tartalmazza.
+
 :::caution[Ez a QR-kód nem a telefonos QR-kód]
-A `--client-url` a **webes klienshez** épít hivatkozást — szerver URL, eszköz-ID és
-kulcs az URL-töredékben. A telefonos **Remote** alkalmazás más adatcsomagot vár (a
-szerver teljes kapcsolatleíróját és egy lejáratot), amelyet egy futó kliensben a
-**Beállítások → Ön → Az Ön eszközei** alatt lehet kiállítani. A kettő nem
-cserélhető fel egymással. Lásd: [Eszköz párosítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/).
+A `--client-url` a **webes klienshez** épít hivatkozást. A telefonos **Remote** alkalmazáshoz a futó kliensben a **Beállítások → Ön → Az Ön eszközei** részen létrehozott QR-kód kell. Lásd: [Eszköz párosítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/).
 :::
 
-A `cc_server pair` által kiállított hitelesítő adat az alkalmazásban kiállítotthoz hasonlóan 30 nap után lejár; ugyanarra az eszközre a `pair` parancsot újra futtatva új adatot kérhet. Ha végzett egy
-CLI-vel kiállított eszközzel, vonja vissza a **Beállítások → Ön → Az Ön
-eszközei** alatt.
+Tartsa titokban a párosítási kulcsot. Az első kapcsolódáskor ellenőrizze a szerver ujjlenyomatát egy megbízható forrással; a kliens elutasít egy olyan szervert, amelynek identitása később megváltozik, ezért ha lecseréli a szervert, megbízható csatornán keresztül párosítson újra.
 
-A párosítási kulcs a kötelező Noise-kézfogást hitelesíti; minden munkamenet friss
-forgalmi kulcsokat vezet le, és ellenőrzi a szerver aláírt identitását. Óvja a
-párosítási kulcsot, és megbízható forrásból szerezze be (többek között
-megbízható QR-kódból), majd egy új szerver-ujjlenyomatot egy külön megbízható
-csatornán vagy egy ismert pinnel szemben ellenőrizzen. Ne fogadjon el csendben
-megváltozott pint: ha szándékosan cseréli le a szerveridentitást, párosítson
-újra egy megbízható csatornán. A TLS önmagában nem tudja megteremteni ezt a
-végponttól végpontig terjedő identitáspint.
+## A szerver indítása
 
-## 4. lépés: A szerver indítása
-
-A loopbacken — ez az alapértelmezés, és minden, amire egy ugyanazon a gépen futó
-klienshez szükség van:
+Loopbacken, ami az azonos gépen futó kliensnek elég:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server --data-dir ./data --port 9030
+cc_server --data-dir ./data --port 9030
 ```
 
 Ahhoz, hogy egy másik gépről elérje, kössön minden hálózati interfészre. A nem
@@ -223,91 +122,41 @@ loopback címre irányuló, TLS nélküli bind indításkor **elutasításra ker
 tanúsítványt:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server --data-dir ./data --port 9030 \
+cc_server --data-dir ./data --port 9030 \
   --bind any --tls-cert /path/fullchain.pem --tls-key /path/privkey.pem \
   --public-url wss://server.example:9030/rpc
 ```
 
-Vagy zárja le a TLS-t egy fordított proxyban egy megbízható magánhálózaton, és
-válassza a mögötte futó, sima szöveges bindet:
+Vagy zárja le a TLS-t egy fordított proxyban egy megbízható hálózaton, és indítsa a szervert a `--insecure` kapcsolóval a proxy mögött:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server --data-dir ./data --port 9030 \
+cc_server --data-dir ./data --port 9030 \
   --bind any --insecure --public-url wss://server.example/rpc
 ```
 
-A `--insecure` figyelmen kívül marad, ha a `--tls-cert` és a `--tls-key` is be van
-állítva — a TLS mindig nyer. A szerver a `GET /healthz` válaszban
-`insecure: true` értékkel jelzi a külső listener sima szöveges állapotát. Ez nem
-kapcsolja ki a `/rpc` Noise-titkosítását, függetlenül attól, hogy a kliens
-közvetlenül vagy a relén keresztül csatlakozik. Frissítse együtt a szervert, a
-relét és a klienseket: a régi, nyílt szöveges RPC-klienseket elutasítjuk, és
-nincs kompatibilitási tartalék. A bizalmas erőforrás-útvonalakra (többek között a
-biztonsági mentések átvitelére) irányuló nyilvános kérések HTTP `426`-ot kapnak,
-loopbackről is; a párosított kliensek helyette a titkosított alagutat használják.
+A `--insecure` csak a külső hallgatót érinti: a kliensi munkamenetek mindig végpontok közötti titkosításúak. Proxy, NAT vagy alagút mögött állítsa be a `--public-url` kapcsolót arra a címre, amelyen a kliensek elérik a szervert; alapértelmezés szerint a helyi bind. Ha az alagutat maga a szerver kezeli, lásd a `--tunnel` kapcsolót a [CLI-referenciában](/hu-HU/kezikonyv/referencia/cc-server-cli/#elérhetőség-és-tls), vagy kapcsolja be a **Szerver megosztása** opciót a **Beállítások → Szerver → Kapcsolat és állapot** részen.
 
-A szerver a `SIGINT`/`SIGTERM` jelig fut, majd tisztán leáll.
+A szerver a `SIGINT`/`SIGTERM` jelig fut. Tegye systemd vagy launchd alá a `DART_VM_OPTIONS=--new_gen_semi_max_size=8` beállítással, amely tétlen állapotban csökkenti a memóriahasználatát.
 
 ### Az indítási sorok elolvasása
 
-Két sor mutatja meg, hogyan van beállítva ez a szerver. A kitettségi sor, amely a kész-banner mellett jelenik meg, a `cc_server exposure:` szöveggel kezdődik, és felsorolja, milyen messzire érhető el (`bind`, `tls`, `relay`, `tunnel`), hogy van-e rögzített szerver-tulajdonos (`owner`), és hogyan futnak az ügynökök ezen a gépen (`sandbox`):
+A `cc_server exposure:` szöveggel kezdődő sor azt mutatja, mennyire érhető el a szerver (`bind`, `tls`, `relay`, `tunnel`), hogy van-e rögzített szerver-tulajdonos (`owner`), és hogyan futnak az ügynökök ezen a gépen (`sandbox`):
 
 - `sandbox=native`: minden ügynökfuttatás az operációs rendszer homokozójába van csomagolva.
 - `sandbox=off`: a szervert `--sandbox off` kapcsolóval indította, így minden tag ügynökei korlátozás nélkül futnak ezen a gépen.
 - `sandbox=unavailable`: a hoszton nincs homokozó-háttérrendszer (Windows, vagy Linux `bwrap` és `socat` nélkül), ezért csak azok az ügynökfuttatások indulnak, amelyekért a szerver tulajdonosa felel. Mindenki másét ezzel az üzenettel utasítják el: „Ezen a szerveren nincs homokozó, ezért itt csak a tulajdonosa futtathat ügynököket.”
 
-A napló egy korábbi homokozó-sora ugyanezt szavakban mondja el, és ha háttérrendszer hiányzik, megnevezi, mit kell telepíteni. Mások ügynökeinek homokozó nélküli futtatása olyan döntés, amelyet a szerver tulajdonosa egyszer hoz meg mindenki számára a `--sandbox off` kapcsolóval. Lásd: [Homokozó-szabályzatok beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/homokozoszabalyzatok/#ellenőrizze-hogy-az-ügynökfutásai-homokozóba-vannak-e-zárva).
+Lásd: [Homokozó-szabályzatok beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/homokozoszabalyzatok/#ellenőrizze-hogy-az-ügynökfutásai-homokozóba-vannak-e-zárva).
 
-## 5. lépés: Kliens csatlakoztatása
-
-Irányítson egy klienst a 3. lépésben kapott szerver URL-re és párosítási kulcsra:
+## Kliens csatlakoztatása
 
 - **Asztali alkalmazás**: az első indítás képernyőjén kattintson a **Csatlakozás szerverhez** elemre, vagy később vegye fel a szervert a **Beállítások → Szerver → Kapcsolat és állapot** alatt. Lásd: [Csatlakozás távoli szerverhez](/hu-HU/kezikonyv/gyakorlati-utmutatok/csatlakozas-tavoli-szerverhez/).
 - **Webes kliens**: nyissa meg az [app.usectrl.dev](https://app.usectrl.dev) címet (vagy a webes build saját példányát), kattintson a **Csatlakozás szerverhez** elemre, és adja meg a szerver URL-t, valamint a **Párosítási kulcs használata** alatt az eszköz-ID-t és a párosítási kulcsot.
-- **Telefon**: párosítsa a **Remote** alkalmazást egy futó kliensből — lásd: [Eszköz párosítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/).
+- **Telefon**: párosítsa a **Remote** alkalmazást egy futó kliensből. Lásd: [Eszköz párosítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/).
 
-:::note[A cc_server nem szolgál ki webes bundle-t]
-Egy önálló `cc_server` soha nem csatol be webes gyökérkönyvtárat, így a `GET /`
-404-gyel tér vissza. A webes klienst külön hosztolják — használja az
-`app.usectrl.dev` címet, vagy hosztolja a webes buildet saját maga bármely
-statikus HTTPS-hosztra (a fenti `cc-webapp` image pontosan ez). A loopbacken
-kívüli böngésző-origint fel kell venni a `--allowed-origins` listára, különben a
-`/rpc`-re irányuló WebSocket-frissítés elutasításra kerül; az alapértelmezett
-lista a `https://app.usectrl.dev`, a `localhost` és a `127.0.0.1` pedig mindig
-engedélyezett.
-:::
+A `cc_server` nem szolgál ki webes csomagot (a `GET /` 404-et ad). A webklienst bármely HTTPS-hoszton maga üzemeltesse (a `cc-webapp` image ezt teszi), és az origint adja hozzá a `--allowed-origins` kapcsolóhoz; az alapértelmezés csak az `https://app.usectrl.dev` címet engedi, valamint a loopbacket. Ha a webes csomagot a `scripts/build_web.sh` helyett kézzel építi, utólag a `node tool/stage_resource_assets.mjs build/web` paranccsal állítsa be a szerkesztő erőforrásfájljait.
 
-### Böngészőszerkesztő-erőforrások
-
-A szerkesztő-frontend megbízható alkalmazáskód, és a webalkalmazás saját
-originjén fut. A Service Workere ugyanazon a hitelesített titkosított
-munkameneten keresztül irányítja a HTTP- és WebSocket-forgalmat, mint a kliens
-többi része. A `cc_server` visszafejti az egyes kéréseket, továbbítja őket a
-helyi code-server-hátterének, majd visszatitkosítja a választ a kliens felé. A
-fájlok a szerver tulajdonában maradnak.
-
-A szerkesztő a szerveren fut a szerver saját felhasználójaként, a termináljával, feladataival és bővítményeivel együtt, ezért csak a [szerver tulajdonosa](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa) nyithatja meg. A munkamenet ahhoz az eszközhöz és személyhez tartozik, amely megnyitotta. A VS Code a munkaterület megbízhatóságával indul, így a VS Code a mappa megbízása előtt kérdez, és az automatikus feladatok ki vannak kapcsolva, így egy tároló feladatai megnyitáskor nem indulnak el. Mindenki más az alkalmazás beépített szerkesztőjét és fájlnézeteit használja; a teljes szerkesztő nem érhető el számukra.
-
-A webes klienst HTTPS-en vagy biztonságos loopback-originen hostolja, hogy a
-Service Workerek futni tudjanak. A szokásos webes build és a kiadási szkriptek
-tartalmazzák a megosztott erőforrás-eszközöket. Ha kézzel épít csomagot, utána
-a repó gyökeréből készítse elő ezeket az eszközöket:
-
-```bash
-node tool/stage_resource_assets.mjs build/web
-```
-
-A telefonos webes build esetén helyettesítse az `apps/cc_remote/build/web`
-értéket. Ez a `cc_resource_bridge.js`, a `cc_resource_worker.js` és a
-`cc_resource_ws_shim.js` fájlt másolja az alkalmazáscsomagba.
-
-A natív szerkesztőforgalom helyette egy képesség-hatókörű loopback-homlokzatot
-használ. Ne tegye elérhetővé a szerver által indított szerkesztőbővítmény privát
-loopback-jelentés-/parancsátjáróját nyilvános proxyn keresztül. Az érzékeny
-nyilvános HTTP-kéréseket elutasítja a rendszer; az erőforrásokhoz hitelesített
-titkosított munkamenet szükséges.
-
-## 6. lépés: Válassza ki, hogyan jelentkezzenek be az emberek
+## Válassza ki, hogyan jelentkeznek be az emberek
 
 Az első kliens, amely a szerver tulajdonosaként csatlakozik, választást kap arról,
 hogyan jelentkeztesse be ez a szerver az embereket a GitHubra, a Google
@@ -316,87 +165,28 @@ Calendarba és a Linearbe: **A Control Center alkalmazásainak használata**,
 terminálból ugyanez a választás:
 
 ```bash
-./build/cli/<os_arch>/bundle/bin/cc_server connect status --data-dir ./data
-./build/cli/<os_arch>/bundle/bin/cc_server connect enable --url https://connect.example.com --data-dir ./data
-./build/cli/<os_arch>/bundle/bin/cc_server connect disable --data-dir ./data
+cc_server connect status --data-dir ./data
+cc_server connect enable --url https://connect.example.com --data-dir ./data
+cc_server connect disable --data-dir ./data
 ```
 
-A szerver környezetében vagy `.env` fájljában megadott `CC_CONNECT_URL`
-(`hosted`, `off` vagy egy URL) ehelyett rögzíti a választást. A **Saját
-alkalmazások használata** esetén minden szolgáltatót a **Beállítások → Szerver →
-Egyszeri bejelentkezés → Szolgáltatói alkalmazások** helyen regisztráljon; a
-**Saját GitHub-alkalmazás létrehozása** egy lépésben beállítja a GitHubot. A
-szolgáltatói titkok a szerver `.env` fájljába tartoznak, soha nem az exportált
-környezetbe. Lásd: [GitHub App létrehozása](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-app/)
-és [Control Center Connect](/hu-HU/kezikonyv/referencia/connect/).
+A szerver környezetében vagy `.env` fájljában megadott `CC_CONNECT_URL` (`hosted`, `off` vagy egy URL) ehelyett rögzíti a választást. A **Saját alkalmazások használata** esetén minden szolgáltatót a **Beállítások → Szerver → Egyszeri bejelentkezés → Szolgáltatói alkalmazások** részen regisztráljon; a **Saját GitHub-alkalmazás létrehozása** egy lépésben beállítja a GitHubot. Lásd: [GitHub App létrehozása](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-app/) és [Control Center Connect](/hu-HU/kezikonyv/referencia/connect/).
 
-A Connecten keresztüli bejelentkezések a böngésző által mutatott kóddal
-fejeződnek be, így a szervernek nincs szüksége hozzájuk nyilvános címre. A
-szerver saját alkalmazásain keresztüli bejelentkezések a böngészőt a szerver
-nyilvános URL-jére küldik vissza, ezért a `--public-url` értékét olyan címre
-állítsa, amelyet az emberek böngészői elérnek.
+A Connecten keresztüli bejelentkezésekhez nincs szükség nyilvános címre. A szerver saját alkalmazásain keresztüli bejelentkezések a böngészőt a szerverre küldik vissza, ezért a `--public-url` kapcsolót olyan címre állítsa, amelyet az emberek böngészői elérnek. Egy munkaterület rendszergazdája munkaterületenként felülbírálhatja a választást a **Beállítások → Munkaterület → Integrációk** részen.
 
-Ez a szerver alapértelmezése. Egy munkaterület-adminisztrátor más választást adhat egy munkaterületnek a **Beállítások → Munkaterület → Integrációk** alatt. Ha a `CC_CONNECT_URL` be van állítva, egy munkaterület továbbra is átválthat saját alkalmazásokra, de nem saját Connectre; lásd: [Munkaterületenkénti választás](/hu-HU/kezikonyv/referencia/connect/#munkaterületenkénti-választás).
+## Mielőtt megnyitja a portot
 
-Ha erről a szerverről más szervereknek is Connectet szeretne üzemeltetni,
-állítsa be a `CC_SERVER_CONNECT_HOST=on` értéket; lásd:
-[Connect-szerver futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/connect-szerver-futtatasa/#connect-csatolása-a-cc_server-be).
+- **Az MCP-nek szüksége van a tokenjére.** Minden kérésnek a `POST /mcp` vagy a `GET /sse` végpontra, a loopbacket is beleértve, el kell küldenie az `Authorization: Bearer <token>` fejlécet. A szerver tulajdonosa a **Beállítások → Szerver → MCP-szerverek** részen olvassa és cserélheti. Lásd: [Az MCP-szerver használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver/).
+- **A `GET /healthz` nyilvános.** Bárkinek, aki eléri a portot, megadja a szerver azonosítóját, nevét, identitás-ujjlenyomatát és verzióját.
 
-## Konfiguráció
-
-A fent használt kapcsolók azok, amelyekre egy első beállításhoz szükség van. A teljes felület — 25 kapcsoló- és környezetiváltozó-pár, a négy alparancs és az adatkönyvtár felépítése — a [`cc_server` CLI-referenciában](/hu-HU/kezikonyv/referencia/cc-server-cli/) található.
-
-:::caution[Az ismeretlen kapcsolókat csendben figyelmen kívül hagyja]
-Az argumentumelemző kézzel írt, és mindent kihagy, amit nem ismer fel, ezért egy
-elírás (`--tls-key-file`, `--bindany`) nem ad hibát — a szerver egyszerűen az
-alapértelmezéssel indul el. Ha úgy tűnik, hogy egy kapcsolónak nincs hatása,
-ellenőrizze az indítási napló sorait.
-:::
-
-A négy, amelyre a legnagyobb valószínűséggel szüksége lesz:
-
-| Kapcsoló      | Alapértelmezés                                        | Jelentés                                                                                         |
-| -------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `--data-dir`   | az operációs rendszer felhasználónkénti alkalmazásadat-könyvtára | Adatbázisok, titkok, modellek és gyorsítótárazott média                                          |
-| `--port`       | `9030`                               | TCP-port (`0` = ideiglenes)                                                                      |
-| `--bind`       | `loopback`                           | `loopback`, vagy `any` minden interfészhez (TLS-t vagy `--insecure`-t igényel)                   |
-| `--public-url` | a bind értékéből származtatva        | A párosított klienseknek hirdetett RPC URL. **Proxy, NAT vagy alagút mögött állítsa be kifejezetten** |
-
-Az alapértelmezett adatkönyvtár macOS-en `~/Library/Application Support/control-center`,
-Windowson `%APPDATA%\control-center`, másutt pedig `$XDG_DATA_HOME/control-center`
-(ha ez nincs, `~/.local/share/control-center`). A munkakönyvtárhoz viszonyított
-`.cc_server` csak akkor használatos, ha sem otthoni, sem alkalmazásadat-könyvtár
-nem oldható fel.
-
-## Mit szolgál ki a szerver
-
-A `cc_server` a teljes termékfelület, nem annak egy részhalmaza: a repo-RPC
-adatútvonal és a feliratkozások, az MCP-eszközvégpont a `POST /mcp` és a
-`GET /sse` címen ugyanazon a porton, a bejövő webhookok, a média- és
-fontproxyk, az egyszeri bejelentkezés visszahívásai, a flotta bérleti protokollja,
-a szerveroldali RSS-lekérés 30 perces ütemezéssel, valamint a vektoros keresés
-(a `sqlite_vector` kiterjesztés folyamatglobális automatikus kiterjesztésként van
-regisztrálva, és csak ott esik vissza teljes szöveges keresésre, ahol a
-kiterjesztés nem érhető el).
-
-A diszpécser **állapotmentes**: nincs munkamenetenkénti munkaterület-kötés. Minden
-munkaterület-hatókörű hívás a saját `workspace_id`-jét hordozza, és a hozzáférést
-a hívó munkaterületi tagsága és szerepe dönti el — nem a párosítási kulcs
-birtoklása.
-
-Két dolgot érdemes tudni, mielőtt a portot a loopbacken túlra nyitná (a TLS
-önmagában nem biztosítja a párosított kliens végponttól végpontig terjedő
-titkosítását, és nem engedélyez erőforrásokat):
-
-- **Az MCP-nek mindig szüksége van a tokenjére.** A szerver az MCP-tokent az első indításkor hozza létre, és minden kérésnek, a loopbacket is beleértve, el kell küldenie `Authorization: Bearer <token>` formában. Ez nem kapcsolható ki; a szerver tulajdonosa a **Beállítások → Szerver → MCP-szerverek** alatt olvassa és cseréli. A szerver a webes oldalról, ismeretlen `Host`-ra vagy nem JSON-`POST`-ra érkező kéréseket a token ellenőrzése előtt elutasítja. Lásd: [Az MCP-szerver használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver/).
-- **A `GET /healthz` szándékosan hitelesítés nélküli**, helyettesítő karakteres CORS-szal, és közzéteszi a szerver azonosítóját, nevét, identitás-ujjlenyomatát és buildverzióját. A klienseknek szükségük van az ujjlenyomatra a szerver rögzítéséhez, tehát ez szándékos — de azt is jelenti, hogy bármely elérhető `cc_server` ennyit felfed bárkinek, aki kérdezi.
+A kapcsolók, környezeti változók és alparancsok teljes listája a [`cc_server` CLI-referenciában](/hu-HU/kezikonyv/referencia/cc-server-cli/) található. Az ismeretlen kapcsolókat csendben figyelmen kívül hagyja, ezért ha egy kapcsoló hatástalannak tűnik, ellenőrizze az indítási sorokat.
 
 ## Kapcsolódó útmutatók
 
 - [Csatlakozás távoli szerverhez](/hu-HU/kezikonyv/gyakorlati-utmutatok/csatlakozas-tavoli-szerverhez/)
 - [Eszköz párosítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/)
 - [Flotta-worker futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/flotta-worker-futtatasa/)
-- [Google Calendar csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/naptar-csatlakoztatasa/)
+- [Mentés és visszaállítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/mentes-es-visszaallitas/)
 - [Connect-szerver futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/connect-szerver-futtatasa/)
 
 ## Kapcsolódó fogalmak

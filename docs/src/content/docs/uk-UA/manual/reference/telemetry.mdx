@@ -2,7 +2,7 @@
 title: Статистика використання
 description: Що Control Center записує, коли статистику використання ввімкнено, хто це вирішує і що ніколи не надсилається.
 slug: uk-UA/керівництво/довідка/статистика-використання
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center може надсилати **псевдонімізовані події використання** до екземпляра [Umami](https://umami.is). Статистика використання **вимкнена, доки її не ввімкне оператор сервера**. Цей параметр належить серверу й діє для кожного підключеного до нього клієнта: настільного застосунку, вебзастосунку, телефона і самого сервера.
@@ -19,7 +19,7 @@ Control Center може надсилати **псевдонімізовані п
 | `DO_NOT_TRACK=1` | Середовище `cc_server` | Вимикає власне звітування сервера, хай що показує перемикач. Клієнти й далі дотримуються перемикача |
 | Демосервер | Автоматично | Публічний демосервер нічого не надсилає від свого імені. Відвідувачі не можуть змінити перемикач |
 
-Клієнти отримують значення параметра від сервера (`telemetry.config`, а потім наживо через `telemetry.watch`). Доки відповідь не надійшла, події чекають у невеликому буфері в пам'яті. Якщо відповідь заперечна, буфер відкидається. Вимкнення перемикача відкидає все, що ще стоїть у черзі, і одразу припиняє надсилання на кожному клієнті.
+Доки клієнт не прочитав налаштування з сервера, його події чекають у невеликому буфері в пам’яті, який відкидається, якщо відповідь заперечна. Вимкнення перемикача відкидає все, що стоїть у черзі, і одразу припиняє надсилання на кожному клієнті.
 
 ## Що ніколи не надсилається
 
@@ -91,7 +91,7 @@ ID надсилаються, але лише як псевдоніми. Коже
 | `focus_mode_ended` | `elapsed_s`, `planned_minutes`, `completed` | Режим фокусування завершився достроково або після спливання часу |
 | `dictation_started` | | Почалося диктування в полі введення |
 | `dictation_ended` | `outcome` (`completed`, `cancelled`, `failed`), `duration_s`, `transcript_chars`, `error_kind` | Диктування завершено. Записується лише довжина розшифровки |
-| `pipeline_run_requested` | `workspace_id`, `template_id`, `trigger`, `dry_run`, `started` | Застосунок попросив сервер запустити конвеєр |
+| `pipeline_run_requested` | `workspace_id`, `pipeline_id`, `trigger`, `dry_run`, `started` | Застосунок попросив сервер запустити конвеєр |
 | `pipeline_run_retried` | `workspace_id`, `pipeline_run_id` | Невдалий запуск повторено |
 | `pipeline_run_cancel_requested` | `workspace_id`, `pipeline_run_id` | Запуск скасовано із застосунку |
 | `pipeline_step_killed` | `workspace_id`, `step_run_id` | Крок, що виконувався, примусово зупинено |
@@ -128,7 +128,7 @@ ID надсилаються, але лише як псевдоніми. Коже
 | `agent_run_completed` | `agent_id`, `workspace_id`, `conversation_id`, `run_id`, `status`, `error_family`, `role`, `adapter`, `model`, `effort`, `task_family`, `subagent`, `pipeline`, `resumed_native_session`, `duration_ms`, `time_to_first_token_ms`, `input_tokens`, `output_tokens`, `thought_tokens`, `cache_read_tokens`, `cache_write_tokens`, `output_rejections`, `cost_usd` | Запуск агента завершено |
 | `agent_awaiting_input` | `kind` (`approval`, `question`, `credential`), `workspace_id`, `agent_id`, `conversation_id` | Агент зупинився, щоб дочекатися людини |
 | `agent_action_blocked` | `workspace_id`, `agent_id`, `space_id`, `source` | Політика дій відхилила дію агента |
-| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `template_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `template_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Запуск конвеєра завершився. `trigger` — це `manual`, тип події, що його запустила, або лише вид іменованого тригера (`webhook`) |
+| `pipeline_run_finished` | `outcome` (`completed`, `failed`, `cancelled`), `workspace_id`, `pipeline_run_id`, `pipeline_id`, `trigger`, `duration_ms`, `active_ms`, `attempt_count`, `pipeline_version`, `cost_micros`, `tokens`, `dry_run`, `sub_pipeline` | Запуск конвеєра завершився. `trigger` — це `manual`, тип події, яка його запустила, або лише вид іменованого тригера (`webhook`) |
 | `pull_request_published` | `workspace_id`, `pr_id` | Pull request опубліковано з простору |
 | `pull_request_merged` | `workspace_id`, `pr_id`, `agent_id` | Злито pull request, відкритий агентом |
 | `meeting_recorded` | `workspace_id`, `meeting_id`, `transcript_chars` | Запис зустрічі збережено |
@@ -153,11 +153,13 @@ ID надсилаються, але лише як псевдоніми. Коже
 
 ## Спрямувати збірку на інший екземпляр
 
-Адресат фіксується під час збирання:
+Адресат фіксується під час збирання, з цими визначеннями збирання:
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-Адаптер постачальника міститься в `packages/cc_analytics`. Щоб підтримати інший сервіс аналітики, додайте туди адаптер. План відстеження та правила приватності залишаються незмінними.
+## Дивіться також
+
+- [cc_server CLI](/uk-UA/керівництво/довідка/cc-server-cli/#інші-змінні-середовища): `DO_NOT_TRACK` і `CC_ANALYTICS_DEBUG`

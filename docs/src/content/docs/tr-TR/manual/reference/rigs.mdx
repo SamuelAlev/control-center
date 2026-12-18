@@ -2,12 +2,11 @@
 title: Rig’ler
 description: Her rig yüzeyi, arka ucu, eylem fiili, yaşam döngüsü durumu, portu, varsayılanı ve sözleşmesi — eksiksiz olgusal katalog.
 slug: tr-TR/kilavuz/referans/rigler
-sourceHash: cd28747fa0c00558983cb4c8603e6a09a0c2f74a
+sourceHash: 8e336346711f6eeccbf187e8ddafdca50ee890be
 ---
 
-Yalnızca olgular. Bunların arkasındaki model için [Rig’ler ve yalıtılmış
-ortamlar](/tr-TR/kilavuz/kavramlar/rigler/) sayfasını okuyun; bir makine açmak
-için [rehberi](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/) izleyin.
+Bu olguların arkasındaki model için [Rig’ler ve yalıtılmış
+ortamlar](/tr-TR/kilavuz/kavramlar/rigler/) sayfasını okuyun; bir makine açmak için [rehberi](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/) izleyin.
 
 ## Yüzeyler ve arka uçlar
 
@@ -21,10 +20,7 @@ için [rehberi](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/) izleyin.
 | Uygulama penceresi | Bir ortamdan başlatılan masaüstü uygulamasının pencereleri, işletim sistemi üzerinden | Ana makine penceresi | `host-window` | **Hayır** — uygulama, sunucu kullanıcısının erişimiyle ana makinede çalışır |
 | Ortam | `rig` yerleşimli bir [ortamın](/tr-TR/kilavuz/nasil-yapilir/ortamlar/) compose yığını ve görevleri | microVM | `smolvm` | Evet |
 
-Terminal ile `computer_use` yüzeyi `computer` yüzey değerini paylaşır; terminal,
-kendi exec imaj işaretiyle ayırt edilir ve asla sürülebilir bir masaüstü olarak
-yeniden kullanılmaz (ya da tersi). Bir konuşma tek bir terminal makinesini
-yeniden kullanır.
+Bir konuşma tek bir terminal makinesini yeniden kullanır. Bir uygulama penceresi rig’i, önyükleme adımı olmadan çalışan bir uygulamada açılır ve kapatıldığında uygulama çalışmaya devam eder.
 
 ## Tarayıcı motorları
 
@@ -34,28 +30,13 @@ yeniden kullanır.
 | Firefox | `firefox` | WebDriver BiDi | Yoklanan durağan görüntüler (BiDi’de ekran yayını yoktur), 6 fps ile sınırlı | JPEG |
 | WebKit | `webkit` | W3C WebDriver (klasik) | Ana makinenin ffmpeg’iyle dönüştürülen yoklanan durağan görüntüler | PNG |
 
-Bir rig, tüm ömrü boyunca **tek** bir motor çalıştırır. Bir konuşma **motor
-başına** bir rig tutabilir; yan yana karşılaştırmayı mümkün kılan da budur:
-"Firefox (VM)"’i "Chromium (VM)"’in yanında açmak iki makine demektir ve birini
-kapatmak diğerini çalışır bırakır.
+Bir rig tüm ömrü boyunca **tek** bir motor çalıştırır. Bir konuşma, **motor başına** bir rig’e sahip olabilir; birini kapatmak diğerlerinin çalışmaya devam etmesini sağlar. `engine` değerini `rig_open` aracına ya da `browser_use` aracına geçirin. Bilinmeyen bir ad varsayılana düşürülmek yerine reddedilir.
 
-`engine` değerini `rig.open` çağrısına ya da `browser_use` aracına geçirin.
-Bilinmeyen bir ad varsayılana düşürülmek yerine reddedilir — bir tarayıcı
-isteyip sessizce başkasını almak, uyumluluk sorusunu yanlış yanıtla
-yanıtlamaktır.
+Motora özgü sınırlar:
 
-Motora özgü sınırlar, etrafından dolaşılmak yerine açıkça belirtilir:
-
-- **Firefox**’ta önbelleği atlayan yeniden yükleme yoktur (BiDi’nin `ignoreCache`
-  seçeneğini doğrudan reddeder), bu yüzden sert yeniden yükleme normal bir
-  yeniden yüklemedir.
-- **WebKit**’te de önbelleği atlayan yeniden yükleme yoktur; konsol akışı da
-  yoktur (çıktı, her gezinmeden sonra `console.*` kancalanarak yakalanır, bu
-  yüzden yükleme sırasında günlüğe yazılan her şey kaçırılır — her konsol
-  çıkarımı bunu söyler) ve canlı görünümü için ana makinede `ffmpeg` gerekir.
-- **İkisi de** protokolü üzerinden platformun erişilebilirlik ağacını sunmaz;
-  bu yüzden `extract (a11y)`, DOM’dan türetilmiş bir yaklaşık değer döndürür ve
-  bunu böyle etiketler.
+- **Firefox**’ta önbelleği atlayan yeniden yükleme yoktur, bu yüzden sert yeniden yükleme normal bir yeniden yüklemedir.
+- **WebKit**’te de önbelleği atlayan yeniden yükleme yoktur; bir sayfa yüklenmeyi bitirmeden önce günlüğe yazılan konsol çıktısını kaçırır (her konsol çıkarımı bunu söyler) ve canlı görünümü için ana makinede `ffmpeg` gerekir.
+- **İkisi de** platformun erişilebilirlik ağacını protokolü üzerinden sunmaz; bu yüzden `extract (a11y)`, DOM’dan türetilmiş bir yaklaşık değer döndürür ve bunu böyle etiketler.
 - **İkisi de** gerçek bir dosya bırakma işlemini kabul edemez; yine de bir
   dosya girişi makinenin içindeki yollara yöneltilebilir.
 
@@ -63,50 +44,27 @@ Motora özgü sınırlar, etrafından dolaşılmak yerine açıkça belirtilir:
 
 | Yüzey | İmaj | Getirilme biçimi |
 | --- | --- | --- |
-| Terminal | `ubuntu:24.04`, digest ile sabitlenmiş | İlk önyüklemede otomatik olarak, makinenin kendi kapılanmış ağı üzerinden |
-| Tarayıcı (Chromium, Firefox, WebKit) | `debian:trixie-slim`, digest ile sabitlenmiş, artı motorun kendi paketleri | İlk önyüklemede otomatik olarak, ardından ısıtılmış bir paket olarak önbelleğe alınır |
-| Bilgisayar | Chromium, Firefox, WebKit içeren ve terminalin ısıttığı aynı GitHub tarafından barındırılan runner CLI temelini taşıyan bir qcow2 masaüstü imajı | **Ayarlar → Sunucu → Rigs** altında **İçe aktar** (yayımlandığı yerlerde sağlama toplamıyla sabitlenmiş indirmeler) |
+| Terminal | `ubuntu:26.04`, digest ile sabitlenmiş | İlk önyüklemede otomatik olarak, makinenin kendi kapılanmış ağı üzerinden |
+| Tarayıcı (Chromium, Firefox, WebKit) | `debian:trixie-slim`, digest ile sabitlenmiş, artı motorun kendi paketleri (`chromium`, `firefox-esr` ya da `webkit2gtk-driver`) | İlk önyüklemede otomatik olarak, ardından ısıtılmış bir paket olarak önbelleğe alınır |
+| Bilgisayar | XFCE, Chromium, Firefox, WebKit içeren ve terminalin ısıttığı aynı GitHub tarafından barındırılan runner CLI temelini taşıyan bir qcow2 masaüstü imajı | Ayarlar → Sunucu → Rigs altında **İndir** ya da **İçe aktar** (yayımlandığı yerlerde sağlama toplamıyla sabitlenmiş indirmeler) |
 | Android | Google’ın sistem imajları | Android SDK üzerinden |
-| iOS | Bir Xcode Simülatör çalışma zamanı artı sağlama toplamıyla sabitlenmiş WebDriverAgent | Çalışma zamanı Xcode üzerinden; otomasyon köprüsü **Ayarlar → Sunucu → Rigs** üzerinden |
+| iOS | Xcode Simülatör çalışma zamanı artı sağlama toplamıyla sabitlenmiş WebDriverAgent | Çalışma zamanı Xcode üzerinden; otomasyon köprüsü Ayarlar → Sunucu → Rigs üzerinden (sunucu sahibi) |
 
-Her microVM türünün ilk önyüklemesinden sonra sunucu, veri dizini altında
-önceden çıkarılmış bir kopyayı önbelleğe alır ve sonraki her makineyi oradan
-önyükler — paketleri zaten kurulu, önceden ısıtılmış imajlar dahil. Terminal,
-GitHub tarafından barındırılan runner tarzı bir CLI araç setini ısıtır (`git`,
-`gcc`, `python3`, `jq`, `rsync`, arşiv araçları ve apt temelinin geri kalanı;
-Docker ya da dil araç önbellekleri değil). Bilgisayar qcow2’si aynı CLI adlarını
-imaj derlemesinde, XFCE ile üç tarayıcının yanına gömer. Her tarayıcı kendi
-motorunu ısıtır. Üç motor da bir Debian temelini paylaşır ama asla bir paketi
-paylaşmaz: önbellek, imaj, motor **ve** bir ses revizyonu
-(`audio-v1-<engine>`) üzerinden anahtarlanır; çünkü bir motora — ya da PulseAudio
-ile ffmpeg iş yükünün parçası olmadan önce — ısıtılmış bir makinede diğeri
-yoktur. Terminal paketi de aynı nedenle bir araç seti revizyonu (`tools-v1`)
-üzerinden anahtarlanır: derleyici imajın parçası olmadan önce ısıtılmış bir
-paket, derleyicisi olması gereken bir makineye hizmet etmemelidir.
+Her mikrovm türünün ilk önyüklemesinden sonra sunucu, veri dizininin altında önceden çıkarılmış ve paketleri zaten kurulu bir kopya önbelleğe alır ve sonraki her makineyi bundan önyükler. Terminal, GitHub tarafından barındırılan runner tarzı bir CLI araç takımını ısıtır (`git`, `gcc`, `python3`, `jq`, `rsync`, arşiv araçları ve apt temelinin geri kalanı; Docker ya da dil araç önbellekleri hariç). Her tarayıcı kendi motorunu ısıtır ve kurulum sırasında Debian arşivlerine (`deb.debian.org`, `security.debian.org`, `cloudfront.debian.net`) erişir. Her motorun kendi paketi vardır.
 
-Alınmaya değer, hazır gömülü bir otomasyon imajı yoktur — Chromium’un
-`chromedp/headless-shell` imajı hem ALSA’yı hem PulseAudio’yu dışarıda bırakacak
-şekilde derlenir, bu yüzden asla ses üretemez; bakımı yapılan tek Firefox imajı
-Debian temelinin 33 katı boyutundadır ve yine de `socat` içermez; bakımı yapılan
-bir WebKit imajı ise hiç yoktur. Bu yüzden her motor ilk başlatmada kurulur
-(`chromium`, `firefox-esr` ya da `webkit2gtk-driver`) ve bunu yaparken Debian
-arşivlerine (`deb.debian.org`, `security.debian.org`, `cloudfront.debian.net`)
-erişir. Chromium, `chromium --headless=new` olarak başlatılan dağıtım ikilisidir.
+İçe aktarılan bir masaüstü imajı, panoyu desteklemeye yetecek kadar yeni bir `scripts/rigs/build_image.sh` ile derlenmiş olmalıdır; daha eski bir imaj, panoya ve dosya isteklerine yeniden derlenmesini söyleyen bir hatayla yanıt verir.
 
-### Çalışma alanı başına özel imajlar
+### Çalışma alanı başına ayarlar
 
-| Ayar anahtarı | Geçersiz kıldığı ayar |
-| --- | --- |
-| `rigs.smolvm.execImage` | Terminal (VM) imajı |
-| `rigs.smolvm.browserImage` | Chromium Tarayıcı (VM) imajı |
+Bir çalışma alanı yöneticisi tarafından Ayarlar → Sunucu → Rigs altında ayarlanır. Yeni makineler değişikliği alır; çalışmakta olanlar ise önyüklendikleri ayarları korur.
 
-Yönetici kapısından geçen çalışma alanı ayarları deposu üzerinden yazılır
-(**Ayarlar → Sunucu → Rigs → Özel imajlar (bu çalışma alanı)**). Değer bir
-registry referansı olmalıdır — yerel yollar, arşivler ve bayrak benzeri dizeler
-hem alanda hem de önyüklemede yeniden reddedilir. Geçersiz bir saklanan değer
-gürültülü biçimde yok sayılır ve yerine varsayılan önyüklenir. İmajın kendi
-registry’si (artı Docker Hub, GHCR, Quay, GitLab ve GCR için bilinen blob CDN
-eşlikçileri) çekme işlemi için çıkış kapısından kabul edilir.
+| Ayar anahtarı | Bölüm | Değer |
+| --- | --- | --- |
+| `rigs.smolvm.execImage` | Özel imajlar (bu çalışma alanı) | Terminal (VM) imajı |
+| `rigs.smolvm.browserImage` | Özel imajlar (bu çalışma alanı) | Chromium Tarayıcı (VM) imajı |
+| `rigs.browser.egressHosts` | Tarayıcı çıkışı (bu çalışma alanı) | Tarayıcının erişebileceği en fazla 100 ek ana bilgisayar: tam bir ana bilgisayar (`api.example.com`) ya da bir alt alan adı joker karakteri (`*.example.com`) |
+
+Bir imaj bir registry referansı olmalıdır: yerel yollar, arşivler ve bayrak benzeri dizeler hem alanda hem de önyüklemede reddedilir. Geçersiz bir saklanan değer yok sayılır ve yerine varsayılan önyüklenir. İmajın kendi registry’si (artı Docker Hub, GHCR, Quay, GitLab ve GCR için bilinen blob CDN eşlikçileri), çekme işlemi için çıkış kapısından kabul edilir. Geçersiz çıkış girdileri bırakılır.
 
 **Terminal imaj sözleşmesi** — `bash` mevcut; `git`, `curl`, `socat` önceden
 kurulu *ya da* bir Debian/Ubuntu apt temeli (yalıtılmış ortam ilk başlatmada bu
@@ -114,25 +72,7 @@ kurulu *ya da* bir Debian/Ubuntu apt temeli (yalıtılmış ortam ilk başlatmad
 kurar: derleyiciler, Python 3, `jq`, arşiv araçları, `rsync`. Dil araç
 önbellekleri ve Docker kurulmaz).
 
-**Tarayıcı imaj sözleşmesi** — `bash` ve `socat` içeren bir Debian/Ubuntu apt
-temeli (ya da paketler zaten kurulu), artı sunucunun kendisinin
-`chromium --headless=new` olarak başlattığı, DevTools misafir loopback’inde
-`9223`’te olup misafir `9222` portuna aktarılan bir `chromium` ikilisi.
-PulseAudio ve ffmpeg, ses kanalı için ilk başlatmada kurulur.
-`FROM chromedp/headless-shell` ile derlemeyin: upstream `headless.gn` hem
-ALSA’yı hem PulseAudio’yu dışarıda bırakacak şekilde derler, bu yüzden o ikili
-ses üretemez. Bu geçersiz kılma yalnızca **Chromium rig’leri** için geçerlidir —
-önyüklediği iş yükü komutu Chromium’a aittir ve bunu Firefox ya da WebKit’e
-vermek, orada olmayan bir ikiliyi başlatmak olur. Bir Firefox ya da WebKit
-rig’i bunu gürültülü biçimde yok sayar ve kendi sabitlenmiş imajını önyükler.
-
-**Otomasyon portları** — her tarayıcı makinesi, ana makinede tam olarak bir
-loopback portunu misafir `9222` portuna yönlendirir. Arkasında: Chromium’un
-DevTools’u ve Firefox’un uzak ajanı, önlerinde bir `socat` aktarımıyla misafir
-loopback’inde `9223` üzerinde oturur (ikisi de koşulsuz olarak loopback’e
-bağlanır); WebKit’in sürücüsü bir `--host` alır ve misafir NIC’ine kendisi
-bağlanır. Firefox ayrıca `Host` başlığını kendi portuna göre doğrular; bu yüzden
-istemci, aradığı yetki yerine misafir tarafındaki yetkiyi gönderir.
+**Tarayıcı imaj sözleşmesi** — `bash` ve `socat` içeren bir Debian/Ubuntu apt temeli (ya da paketler zaten kurulu), artı sunucunun `chromium --headless=new` olarak kendisinin başlattığı bir `chromium` ikilisi; DevTools misafir loopback’inde `9223` üzerinde açılır ve misafir `9222` portuna aktarılır. Ses kanalı için PulseAudio ve ffmpeg ilk başlatmada kurulur. `FROM chromedp/headless-shell` ile derlemeyin: o ikili ses üretemez. Bu geçersiz kılma yalnızca **Chromium rig’leri** için geçerlidir; bir Firefox ya da WebKit rig’i bunu yok sayar ve kendi sabitlenmiş imajını önyükler.
 
 ## Eylem fiilleri
 
@@ -152,116 +92,92 @@ Koordinatlar, misafirin geçerli modundaki misafir pikselleridir; her ekran
 görüntüsü ekran boyutunu belirtir. Tuş kombinasyonları X11 yazımlarını kullanır
 (`ctrl+s`, `alt+Tab`, `Return`).
 
-`clipboard_read` bir `selection` alır: `clipboard` (ctrl+C’nin doldurduğu şey,
-varsayılan), `primary` (X11 seçip kopyalama) ya da `xdnd` (süren bir sürükleme).
-Boş bir sonuç, üçü için de normal bir yanıttır. `clipboard_write` yalnızca
-`text` alır — görüntüler ve dosyalar dosya kanalından gider, çünkü bir eylemin
-bağımsız değişkenleri denetim kaydına yazılır ve görüntü baytlarının orada işi
-yoktur. Pano içeriği, güvenilmez veri olarak çevrelenerek döner.
+`clipboard_read` bir `selection` alır: `clipboard` (ctrl+C’nin doldurduğu şey, varsayılan), `primary` (X11 seçip kopyalama) ya da `xdnd` (süren bir sürükleme). Boş bir sonuç, üçü için de normal bir yanıttır. `clipboard_write` yalnızca `text` alır; görüntüler ve dosyalar dosya kanalından gider. Pano içeriği, güvenilmez veri olarak çevrelenerek döner.
 
 ### `browser_use`
 
-`navigate` (yalnızca http/https), `reload` (`hard` isteğe bağlı),
-`stop_loading`, `click` (seçici ya da koordinat), `fill`, `type`, `key` (DOM
-tuş adları), `scroll`, `mouse_move`, `drag`, `left_mouse_down`,
-`left_mouse_up`, `extract`○ (`a11y` | `dom` | `console`), `screenshot`○
-(`full_page` isteğe bağlı), `set_viewport` (en az 320×240), `history`,
-`wait_for`○ (seçici, 0,1–30 sn), `clipboard_read`○, `clipboard_write`.
+`navigate` (yalnızca http/https), `reload` (`hard` isteğe bağlı), `stop_loading`, `click` (seçici ya da koordinat), `fill`, `type`, `key` (DOM tuş adları), `scroll`, `mouse_move`, `drag`, `left_mouse_down`, `left_mouse_up`, `extract`○ (`a11y` | `dom` | `console`), `screenshot`○ (`full_page` isteğe bağlı), `set_viewport` (en az 320×240), `history`, `wait_for`○ (seçici, 0,1–30 sn), `clipboard_read`○, `clipboard_write`, `evaluate` (sayfada en fazla 12 KiB’lık bir betik çalıştırır ve değerini döndürür), `tabs` (listeler ya da `tab_id` ile geçiş yapar), `network` (sayfanın son isteklerini: yöntem, URL, tür ve durum; asla başlık ya da gövde değil; `limit` 1–200, varsayılan 50), `cookies_clear`, `permission_respond` (`request_id`, `allow`: bir sitenin izin isteğini yanıtlar).
 
-Çıkarılan sayfa içeriği, güvenilmez veri olarak çevrelenerek döner.
+Çıkarılan sayfa içeriği, güvenilmez veri olarak çevrelenerek döner. Firefox motoru kaydı ilk `network` çağrısında başlatır ve WebKit, istekleri yöntem ya da durum olmadan listeler.
 
-Tarayıcının tam olarak bir panosu vardır, bu yüzden `clipboard_read` bir
-`selection` almaz. Her iki pano fiili de bir **güvenli bağlam** gerektirir: düz
-`http://` üzerinden sunulan bir sayfada pano API’si hiç yoktur ve fiil, boş bir
-pano bildirmek yerine bunu söyler — orada `type` kullanın; bu, panodan geçmeden
-imlecin bulunduğu yere ekler.
+Her iki pano fiili de bir **güvenli bağlam** gerektirir: düz `http://` üzerinden sunulan bir sayfanın pano API’si yoktur ve fiil bunu belirtir. Orada `type` kullanın.
+
+Bir site kamera, mikrofon, bildirimler, konum, kalıcı depolama, pano okuma, ekran yakalama ya da MIDI isteyebilir. İstek, bir kişi ya da `permission_respond` yanıtlayana kadar tarayıcının **Site izinleri** menüsünde bekler; yanıt rig’in ömrü boyunca geçerli kalır.
 
 ### `mobile_use`
 
-`tap`, `swipe` (50–5000 ms), `type`, `key` (takma adlar `back`, `home`,
-`recents`, `enter`, `delete`, `backspace`, `tab`, `escape`, `search`,
-`menu`, `volume_up`, `volume_down`, `power` ya da herhangi bir `KEYCODE_*`),
-`screenshot`○, `ui_dump`○, `install_apk`
-(rig’in worktree’si ve sunucu veri diziniyle sınırlı), `start_app`,
-`stop_app`, `clear_app_data`, `uninstall_app`, `open_url` ve `shell`.
-`shell` bir argv listesi alır ve Android’in içinde çalışır, asla bir ana makine
-kabuğu üzerinden değil; `logcat`, `dumpsys` ve `pm grant` gibi geliştirici
-tanılamalarını kapsar.
+`tap`, `swipe` (50–5000 ms), `type`, `key` (takma adlar `back`, `home`, `recents`, `enter`, `delete`, `backspace`, `tab`, `escape`, `search`, `menu`, `volume_up`, `volume_down`, `power` ya da herhangi bir `KEYCODE_*`), `rotate` (`clockwise` ya da `counterclockwise`), `screenshot`○ (`full_resolution` isteğe bağlı), `ui_dump`○, `install_apk` (rig’in worktree’si ve sunucu veri dizinine sınırlı), `start_app`, `stop_app`, `clear_app_data`, `uninstall_app`, `open_url` ve `shell`. `shell` bir argv listesi alır ve Android’in içinde çalışır; asla bir ana makine kabuğu üzerinden değil. `logcat`, `dumpsys` ve `pm grant` gibi geliştirici tanılamalarını kapsar.
 
 `mobile_use`’ın pano fiilleri yoktur. Android 10’dan beri panoyu yalnızca
 odaktaki uygulama okuyabilir.
 
 ### `ios_use`
 
-`tap`, `swipe` (50–5000 ms), `type`, `key` (`enter`, `backspace`, `tab`,
-`escape`, ok tuşları ya da tek bir yazdırılabilir karakter; isteğe bağlı
-`command`, `control`, `option` ve `shift` değiştiricileri), `home`, `lock`,
-`unlock`, `screenshot`○, `ui_dump`○, `install_app` (rig worktree’si ya da
-sunucu veri diziniyle sınırlı bir simülatör `.app` dizini), `start_app`,
-`stop_app`, `uninstall_app`, `open_url` ve `spawn`. `spawn` argv alır ve
-`simctl` üzerinden simülatörün içinde yürütür; asla bir ana makine kabuğunu
-çağırmaz.
+`tap`, `swipe` (50–5000 ms), `type`, `key` (`enter`, `backspace`, `tab`, `escape`, ok tuşları ya da tek bir yazdırılabilir karakter; isteğe bağlı `command`, `control`, `option` ve `shift` değiştiricileri), `home`, `lock`, `unlock`, `rotate` (`clockwise` ya da `counterclockwise`), `screenshot`○ (`full_resolution` isteğe bağlı), `ui_dump`○, `install_app` (rig worktree’si ya da sunucu veri dizinine sınırlı bir simülatör `.app` dizini), `start_app`, `stop_app`, `uninstall_app`, `open_url` ve `spawn`. `spawn` argv alır ve `simctl` üzerinden simülatörün içinde yürütür; asla bir ana makine kabuğunu çağırmaz.
 
-Koordinatlar ekran görüntüsü pikselleri değil, iOS ekran **noktalarıdır**. Canlı
-akış, simülatörün sabit boyutunu korur ve aygıtı yeniden boyutlandırmak yerine
-ona letterbox uygular. Ana makineden simülatöre ve simülatörden ana makineye
-metin panosu aktarımı, diğer rig’lerle aynı kullanıcı başına, yön başına izin
-politikasını kullanır; dosyalar ve görüntüler iOS pano kanalı tarafından kabul
-edilmez.
+Koordinatlar, ekran görüntüsü pikselleri değil, iOS ekran **noktalarıdır**. Canlı akış simülatörün sabit boyutunu korur ve ona letterbox uygular. Her iki yönde metin panosu aktarımı, diğer rig’lerle aynı kullanıcı başına, yön başına izni kullanır; dosyalar ve görüntüler kabul edilmez.
 
-Her rig, kendine ait bir CoreSimulator aygıtı ve WebDriverAgent oturumu
-oluşturur. Kapatmak, WebDriverAgent’ı durdurur, o aygıtı kapatıp siler ve kayıt
-girdisini kaldırır. iOS rig’leri yalnızca Xcode, kurulu bir iOS çalışma zamanı ve
-sabitlenmiş otomasyon köprüsü bulunan bir macOS sunucusunda çalışır. Ses,
-mikrofon, dosya bırakma, ana makine kabuğu ya da kapalı ağ garantisi sunmazlar.
+Her rig kendi CoreSimulator aygıtını ve WebDriverAgent oturumunu oluşturur; kapatıldığında WebDriverAgent durdurulur ve o aygıt silinir. iOS rig’leri yalnızca Xcode, kurulu bir iOS çalışma zamanı ve sabitlenmiş otomasyon köprüsü bulunan bir macOS sunucusunda çalışır. Ses, mikrofon, dosya bırakma, ana makine kabuğu ya da kapalı ağ garantisi sunmazlar.
+
+### `app_use`
+
+Alanın [ortamından](/tr-TR/kilavuz/referans/ortamlar/#app) başlatılan bir masaüstü uygulamasının pencereleri: `list_windows`○, `read_ui`○ (pencerenin erişilebilirlik ağacı), `select_window` (`list_windows` değerinden gelen `window_id`) ve `set_display`, `clipboard_read` ile `clipboard_write` dışındaki her `computer_use` fiili. Yakalama ve girdi yalnızca o ortamın işlem ağacına ulaşır ve pencereler bir ekranda kalır. macOS ve Linux’ta çalışır.
 
 ### Yönetim araçları
 
 | Araç | Açıklama |
 | --- | --- |
-| `rig_list` | Çalıştırmanın alanının rig’lerini yüzey, durum, ekran ve denetleyici ile listeler |
+| `rig_list` | Çalıştırmanın alanındaki rig’leri listeler: yüzey, aşama ve ayrıntısı, kalan süre, bellek, ekran, açan kişi, yöneten kişi ve portları |
+| `rig_open` | Çalıştırmanın alanında bir tarayıcı, bir Linux masaüstü ya da bir Linux terminali açar ya da orada olanı yeniden kullanır. Bir terminal, çalıştırmanın çalışma dizininin bir kopyasını alır |
+| `rig_open_device` | Çalıştırmanın alanında bir Android emülatörü ya da bir iOS Simülatörü açar |
+| `rig_park` | Çalıştırmanın sürebildiği çalışan bir makineyi askıya alır; belleği ayrılmış kalır |
+| `rig_resume`   | Askıya alınmış bir makineyi uyandırır |
+| `rig_exec` | Ajanın açtığı bir Linux makinesinde bir komut çalıştırır (bir bağımsız değişken listesi, asla bir kabuk dizgisi değil); çıkış kodunu ve her akıştan en fazla 64 KiB döndürür |
+| `rig_files` | Çalıştırmanın çalışma dizininden bir makineye dosya gönderir ya da bir dosyayı dışarı çeker. Çekilen dosya çalışma dizinindeki `rig-files/` klasörüne iner ve hiçbir zaman üzerine yazmaz |
+| `rig_ports` | Bir makinenin yönlendirilmiş portlarını listeler, bir yönlendirme ekler ya da kaldırır, bir portun geliştirme alan adını ayarlar |
+| `rig_record` | Bir makinenin ekranından kısa bir kare dizisi yakalar |
 | `rig_close` | Bir rig’i yok eder ve diskini atar |
 
-Bu araçlar, dört kullanım aracı gibi, yalnızca ajan çalıştırmaları içindir; başka her çağıran reddedilir. Bir çalıştırma yalnızca kendisine kiralandığı alanın rig’lerine ulaşır: `space_id` çağrıdan değil, çalıştırmanın izninden gelir. Başka bir alanın ya da hiçbir alana ait olmayan bir rig, eksik bir rig ile tamamen aynı yanıtı verir.
+Bir ajan, bir makineyi yalnızca `rig_open` ya da `rig_open_device` ile açar; alanda bir cihaz yoksa `mobile_use` ve `ios_use` bunu belirtir. Bellek bütçesi dolduğunda bir ajanın açma isteği, kendi alanındaki kapatabileceği boşta makinelerle birlikte reddedilir (`rig_budget_full`); bir kişinin açışında olduğu gibi çalışan bir makineyi asla tahliye etmez. Park etmek bütçeyi serbest bırakmaz; kapatmak bırakır.
+
+Bu araçlar, kullanım araçları gibi, yalnızca ajan çalıştırmaları içindir; diğer her çağıran reddedilir. Bir çalıştırma yalnızca kendisine kiralandığı alanın rig’lerine ulaşır: `space_id` çağrıdan değil, çalıştırmanın izninden gelir. Başka bir alanın ya da hiçbir alana ait olmayan bir rig, eksik bir rig ile tamamen aynı yanıtı verir.
 
 ## Yaşam döngüsü
 
 | Aşama | Anlamı |
 | --- | --- |
-| `provisioning` | Önyükleniyor; durum ayrıntısı geçerli adımı olduğu gibi taşır |
+| `provisioning` | Önyükleniyor; durum ayrıntısı geçerli adımı taşır |
 | `ready` | Erişilebilir ve eylemleri kabul ediyor |
-| `parked` | Boşta park edilmiş: vCPU’lar durmuş, RAM hâlâ yerinde; sonraki eylem onu uyandırır |
+| `parked` | Boşta park edilmiş ya da bir ortam durdurmasıyla park edilmiş: vCPU’lar durmuş, RAM hâlâ yerinde; sonraki eylem onu uyandırır |
 | `closing` | Kapatılıyor |
-| `closed` | Gitmiş; satır denetim izi için kalır |
-| `failed` | Öldü ya da hiç açılamadı; arayüzün yeniden deneme sunabilmesi için ayırt edilebilir |
+| `closed` | Gitmiş; satır denetim izi için 30 gün tutulur |
+| `failed` | Öldü ya da hiç açılamadı; arayüz yeniden deneme sunabilir |
 
 | Kapanma nedeni | Ne zaman tetiklenir |
 | --- | --- |
 | `requested` | Bir kişi ya da ajan istedi |
-| `idleTimeout` | Boşta kalma penceresinin 2 katını aştı ya da bellek için tahliye edildi |
+| `idleTimeout` | Boşta kalma penceresinin 2 katını aştı |
+| `memoryPressure` | Bellek bütçesi içinde yer açmak için en az yakın zamanda kullanılan makine olarak tahliye edildi |
 | `ttlExpired` | Katı ömür doldu |
-| `conversationEnded` | Sahibi olan konuşma sona erdi |
+| `conversationEnded` | Ona sahip olan alan ortadan kalktı |
 | `workspaceGone` | Çalışma alanı silindi ya da üyelik kaybedildi |
 | `serverShutdown` | Sunucu duruyor |
 | `backendFailure` | Altındaki hipervizör öldü |
 
 ## Varsayılanlar ve üst sınırlar
 
-| Değer | Terminal | Tarayıcı | Bilgisayar | Mobil |
-| --- | --- | --- | --- | --- |
-| Bellek | 512 MB | 2048 MB (Chromium); 2560 MB (Firefox, WebKit) | 4096 MB | 4096 MB |
-| vCPU | 2 | 2 | 4 | 4 |
-| Katı TTL | 8 sa | 2 sa | 2 sa | 2 sa |
-| Boşta kalma penceresi | 45 dk | 15 dk | 15 dk | 15 dk |
-| Önyükleme ekranı | — | 1280×800 | 1280×800 | 1080×1920 |
+| Değer | Terminal | Tarayıcı | Bilgisayar | Mobil | Ortam |
+| --- | --- | --- | --- | --- | --- |
+| Bellek | 512 MB | 2048 MB (Chromium); 2560 MB (Firefox, WebKit) | 4096 MB | 4096 MB | 4096 MB |
+| vCPU’lar | 2 | 2 | 4 | 4 | 4 |
+| Katı TTL | 8 sa | 2 sa | 2 sa | 2 sa | `policy.rigTtlHours`, 24 sa |
+| Boşta kalma penceresi | 45 dk | 15 dk | 15 dk | 15 dk | Yok (TTL bitirir) |
+| Önyükleme ekranı | — | 1280×800 | 1280×800 | 1080×1920 | — |
+| Disk | — | — | — | — | 16 GiB |
 
 - Ajan kanalındaki durağan görüntüler **1280×800** ile sınırlıdır; insan kanalı
   **2560×1600**’e kadar pazarlık eder.
-- Ana makinenin tüm rig’ler için yerleşik bellek bütçesi varsayılan olarak
-  **12 GB**’tır ve yerleşik megabayt cinsinden sayılır (park edilmiş bir VM,
-  RAM’ini hâlâ tutar). Tahliye, en uzun süredir kullanılmayandan başlar ve
-  birinin yönettiği, izlediği ya da terminalini açık tuttuğu bir makineyi asla
-  almaz.
+- Ana makinenin tüm rig’ler için bellek bütçesi, varsayılan olarak **12 GB**’tır ve yerleşik megabayt cinsinden sayılır (park edilmiş bir VM hâlâ RAM’ini tutar). Tahliye, en uzun süredir kullanılmayandan başlar ve birinin yönettiği, izlediği ya da terminalinin açık olduğu bir makineyi asla almaz. Uygulama penceresi rig’leri sayılmaz.
 - Açık bir terminal ya da izleme kanalı, rig’i park etmeye ve boşta toplamaya
   karşı sabitler; katı TTL yine de geçerlidir.
 
@@ -273,16 +189,13 @@ Bu araçlar, dört kullanım aracı gibi, yalnızca ajan çalıştırmaları iç
 | `9222`, `9223` | Tarayıcı misafiri | Otomasyon aktarımı ve uç noktası (WebKit doğrudan `9222`’ye bağlanır ve aktarım kullanmaz) |
 | `80`, `443` | Tarayıcı misafiri loopback’i | Geliştirme etki alanı HTTP/HTTPS kanalları |
 
-- Keşif, sunucu tarafında terminal misafirinin dinleyen TCP portlarını yaklaşık
-  4 sn’de bir yoklar.
+- Keşif, sunucu tarafında terminal misafirinin dinleyen TCP portlarını yaklaşık 4 sn’de bir yoklar. Bir ana makine kabuğu kendi işlem ağacından yoklanır.
 - Rig başına en fazla **16** port otomatik yönlendirilir; fazlası günlükte
   listelenir, yönlendirilmez.
 - Ana makine tarafındaki yönlendirme loopback’e bağlanır ve misafirin kendi port
   numarasını tercih eder; **Yerel ağda paylaş**, işletim sisteminin atadığı bir
   LAN portu ekler.
-- Geliştirme etki alanları `name.test` ya da `name.localhost` ile eşleşmelidir
-  (küçük harf, en fazla 63 karakterlik etiket). Bir etki alanı bir porta
-  eşlenir.
+- Geliştirme etki alanları `name.test` ya da `name.localhost` ile eşleşmelidir (küçük harf, en fazla 63 karakterlik etiket). Bir etki alanı bir porta eşlenir ve adlar sunucuda benzersizdir.
 - Geliştirme etki alanı HTTPS’i, `*.test` / `*.localhost` için tek bir joker
   yaprak sertifikayla birlikte sunucuya yerel bir CA kullanır (EC P-256,
   `<dataDir>/rigs/tls/` altında, anahtarlar 0600 ve asla bir misafirde değil).
@@ -294,14 +207,17 @@ Bu araçlar, dört kullanım aracı gibi, yalnızca ajan çalıştırmaları iç
 | Yüzey | Varsayılan izin listesi |
 | --- | --- |
 | Terminal | Sandbox geliştirici temeli (forge’lar, paket kayıtları, model sağlayıcıları) + Ubuntu apt yansıları + worktree’nin kendi forge ana makinesi |
-| Tarayıcı | `usectrl.dev` (ürün sitesi) — artı her motorun ilk önyüklemesinde, paketlerini kurarken eriştiği Debian arşivleri. Ana sayfa yerel bir `file://` belgesidir ve çıkış gerektirmez |
-| Bilgisayar | Boş — bir çağıran ana makine izni verene kadar her şeyi reddet |
+| Tarayıcı | `usectrl.dev` (ürün sitesi) ve çalışma alanının `rigs.browser.egressHosts` değeri — artı her motorun ilk önyüklemesinde, paketlerini kurarken Debian arşivleri. Ana sayfa yerel bir `file://` belgesidir ve çıkış gerektirmez |
+| Bilgisayar | Boş — her şeyi reddeder |
+| Ortam | Yığın imajlarının registry’leri |
 | Mobil | Uygulanmaz (emülatör tarafından yönetilen ağ) |
 
 Her microVM ayrıca, yalnızca çekme işlemi için imajının registry ana
 makinelerini alır. Kimlik bilgisi broker’ının izin verilen ana makineler kümesi
 aynı izin listesinden türetilir: misafirin erişemediği bir ana makine için token
 üretilmez.
+
+**Kısıtlamasız yeniden başlat** (yalnızca sunucu sahibi, zorunlu çıkışı olan bir rig’de) makineyi her ana makineye erişebilen bir makineyle değiştirir ve içindeki commit edilmemiş işi atar. Kapanana kadar kısıtlamasız kalır.
 
 ## Pano ve dosya aktarımı
 
@@ -322,16 +238,7 @@ ayarı değildir.
 | Dosyalar | `POST /rig/files/<rigId>` | En fazla 64 dosya, her biri ≤256 MB ve bırakma başına ≤512 MB, isteğe bağlı bir misafir pikseli bırakma noktasıyla |
 | Dosyalar | `GET /rig/files/<rigId>?p=<base64url path>` | Bir dosyanın baytları, geri dışarı |
 
-- **RPC değil, HTTP.** RPC soketi, gelen bir çerçeve 256 KB’ı aştığında
-  bağlantıyı kapatır — JSON komutları için doğru, yapıştırılmış bir ekran
-  görüntüsü için ölümcül olan bir DoS koruması. Baytlar, rig karelerinin ve
-  toplantı sesinin zaten kullandığı türden bir yolu kullanır.
-- **Kimlik doğrulama**, imzalı `rig-files:<workspaceId>/<rigId>` hedefi artı
-  çalışma alanı üyeliğidir — kendine ait bir hedef, böylece bir makineyi
-  *izlemek* için üretilen bir URL onun içine dosya da yazamaz. Bir alanda açılmış
-  bir rig için panodan ya da dosyadan okumak da o alana okuma erişimi gerektirir;
-  panoya yazmak ya da dosya bırakmak ise o alanın depolarında yazma yetkisi
-  gerektirir. Bir kişinin kendi oturum açmalarını taşıyan bir rig’de her iki kanal, okuma dahil, yalnızca o kişinindir; bkz. [Kimler izleyebilir, kimler yönetebilir](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/#kimler-izleyebilir-kimler-yönetebilir).
+- **Kimlik doğrulama**, imzalı `rig-files:<workspaceId>/<rigId>` hedefi artı çalışma alanı üyeliğidir — kendine ait bir hedef, böylece bir makineyi *izlemek* için üretilen bir URL onun içine dosya da yazamaz. Bir alanda açılmış bir rig için panodan ya da dosyadan okumak da o alana okuma erişimi gerektirir; panoya yazmak ya da dosya bırakmak ise o alanın depolarında yazma yetkisi gerektirir. Bir kişinin kendi oturum açmalarını taşıyan bir rig’de her iki kanal, okuma dahil, yalnızca o kişinindir. Bkz. [Kimler izleyebilir, kimler yönetebilir](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/#kimler-izleyebilir-kimler-yönetebilir).
 - **Devralma geçerlidir.** Panoya yazmak ve dosya bırakmak değiştiricidir ve
   başka biri kontrolü elinde tutarken reddedilir; panoyu okumak ve bir dosyayı
   dışarı okumak gözlemdir ve reddedilmez.
@@ -340,32 +247,25 @@ ayarı değildir.
   izlenmeyen bir değişiklik olarak görünmez), `/tmp/cc-drops` (tarayıcı). Dizini
   sunucu seçer; bir çağıran onu adlandıramaz. Var olan dosyaların üzerine asla
   yazılmaz — çakışan bir ad `2-name.ext` olarak iner.
-- **Misafire ne söylenir:** bir tarayıcı sayfası, istenen noktada gerçek bir
-  bırakma olayı alır (`Input.dispatchDragEvent`); bir masaüstü, dosyaları ve
-  URI’lerini panosuna alır; çünkü hiçbir ana makine, misafirin içinde
-  ayrıcalıklı bir daemon olmadan rastgele bir araç setine XDND sürüklemesi
-  üretemez. Yanıt, ikisinden hangisinin olduğunu belirtir.
-- **Dışarı sürükleme** yalnızca masaüstünde çalışır ve bir sürükleme sürerken
-  misafirin `XdndSelection` değerini okur. Basma başladığında misafirin zaten
-  tuttuğuyla aynı olan bir yük, yeni değil, bitmiş bir sürüklemeden kalan bayat
-  bir seçim sayılır — X’te "sürükleme bitti" diye bir adım yoktur.
-- **İmaj gereksinimleri:** masaüstü imajı protokol 2 ya da üzeri olmalıdır (pano
-  desteği eklendikten sonra derlenmiş). Daha eski bir imaj 404 yanıtı verir ve
-  uygulama, bozuk bir makine bildirmek yerine imajın yeniden derlenmesini
-  söyler.
-- **Denetim kaydı biçimi kaydeder, içeriği asla**: `clipboard_read`,
-  `clipboard_write`, `drop_files` ve `read_file` satırları sayıları, boyutları
-  ve yolları taşır. Pano, kimlik bilgilerinin birkaç saniyeliğine yaşadığı
-  yerdir ve bunların hiçbiri yazıya dökülmez.
+- **Misafire ne söylenir:** bir tarayıcı sayfası, istenen noktada gerçek bir bırakma olayı alır; bir masaüstü, dosyaları ve URI’lerini panosuna alır. Yanıt, ikisinden hangisinin olduğunu belirtir.
+- **Dışarı sürükleme** yalnızca masaüstünde geçerlidir ve bir sürükleme sürerken misafirin sürükleme seçimini okur.
+- **Denetim kaydı biçimi kaydeder, içeriği asla**: `clipboard_read`, `clipboard_write`, `drop_files` ve `read_file` satırları sayıları, boyutları ve yolları taşır.
 
 ## Korumalar, olaylar, depolama
 
-- Rig araçları **`enclosureControl`** eylem sınıfını bildirir (artı use
-  araçlarında `networkEgress` ve `processSpawn`; `mobile_use` ve `ios_use` ayrıca
-  `packageInstall` bildirir). `rig_close` `enclosureControl` bildirir;
-  `rig_list` hiçbirini bildirmez. Varsayılan olarak izin verilir; salt okunur
-  modlar bunu tümden reddeder; alan başına özerklik kadranı onu önce sor’a
-  indirebilir.
+Rig araçları bu [eylem sınıflarını](/tr-TR/kilavuz/kavramlar/korumalar/) bildirir. **Bir enclosure’ı (rig) yönet** (`enclosureControl`) varsayılan olarak izinlidir (**Dengeli** politika şablonu önce sorar) ve salt okunur modlarda reddedilir; **Ana makinede komut çalıştır** (`hostExecution`) varsayılan olarak önce sorar.
+
+| Araç | Eylem sınıfları |
+| --- | --- |
+| `computer_use`, `browser_use`, `rig_open` | `enclosureControl`, `networkEgress`, `processSpawn` |
+| `mobile_use`, `ios_use` | `enclosureControl`, `networkEgress`, `processSpawn`, `packageInstall` |
+| `app_use` | `enclosureControl`, `networkEgress`, `processSpawn`, `fileWriteOutsideWorktree`, `fileDelete` |
+| `rig_open_device` | `enclosureControl`, `networkEgress`, `processSpawn`, `hostExecution` |
+| `rig_exec` | `enclosureControl`, `processSpawn`, `packageInstall`, `networkEgress` |
+| `rig_ports` | `enclosureControl`, `networkEgress` |
+| `rig_park`, `rig_resume`, `rig_files`, `rig_record`, `rig_close` | `enclosureControl` |
+| `rig_list` | yok |
+
 - Alan olayları: `RigClosedEvent` (kapanma nedeniyle birlikte),
   `RigControlChanged` (devralma / geri verme), `RigReaped` (boşta kalma, TTL ya
   da bellek tahliyesi, yöneten ajanla birlikte). Bir rig açmak olay değildir.
@@ -379,3 +279,10 @@ ayarı değildir.
   (QEMU overlay’leri ve seed’leri).
 - Rotalar: canlı görünüm, bir alandaki ya da PR sayfasındaki bir sekmedir;
   `/settings/server/rigs` Rigs ayarlar ekranıdır.
+
+## Ayrıca bakınız
+
+- [Rig'ler ve kapsüller](/tr-TR/kilavuz/kavramlar/rigler/)
+- [Bir ajana test için makine verme](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/)
+- [Bir terminalden port yönlendirme](/tr-TR/kilavuz/nasil-yapilir/port-yonlendirme/)
+- [Ortam tanımı](/tr-TR/kilavuz/referans/ortamlar/)

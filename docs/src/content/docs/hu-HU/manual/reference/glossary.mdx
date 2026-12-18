@@ -2,7 +2,7 @@
 title: Szójegyzék
 description: A Control Centerben használt kulcsfontosságú kifejezések meghatározásai.
 slug: hu-HU/kezikonyv/referencia/szojegyzek
-sourceHash: ba09880357171a4fcbb82201798578de3856cbe6
+sourceHash: bd3739564c317365787770080b714b956a0a66b9
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -10,108 +10,87 @@ import StructuredData from "../../../../../components/shared/StructuredData.astr
 export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
-pairs in sync with the prose definitions below (single page, rarely changes). */}
+pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-['Agent', 'Egy MI-munkavállaló identitással, szereppel, készségekkel és egy adapterrel. Pontosan egy munkaterülethez tartozik. A rendszer elsődleges szereplője.'],
-['Adapter', 'Az a futtató, amely végrehajtja az ügynök egy körét. Kettő érkezik: a Control Center (built-in) — a folyamaton belüli harness, amely a modellszolgáltatókkal beszél — és a Claude Code a claude CLI-n keresztül. A Cursor, a Codex és a többi modellszolgáltató a beépített adapterhez csatlakozik, nem külön futtatóként.'],
-['Munkaterület', 'A legfelső szintű elszigetelési bérlő. Ügynököket, repókat, tereket, jegyeket, memóriát és pipeline-okat csoportosít. Az elszigetelés strukturális, nem konvenció kérdése: minden munkaterületnek saját SQLite-fájlja van, ezért a munkaterületek közötti olvasás nem fordul le. Minden alkalmazáson belüli útvonal a /workspaces/:workspaceId előtagot viseli.'],
-['Kódhoszt', 'Egy kódhoszt — GitHub, GitLab vagy Bitbucket Cloud. Minden repó tulajdonsága, amelyet regisztráláskor az origin remote-jából olvasunk ki. Egy munkaterület mindhárom szolgáltatáson tarthat repókat.'],
-['Repó', 'Egy munkaterületen belül regisztrált Git-repó. Munkaterület-hatókörű: ugyanaz a checkout két munkaterületen két sor két azonosítóval, és a repó identitása a munkaterületek között a fájlrendszerbeli útvonal, soha nem az azonosító. A regisztráció olyan git-munkafát követel, amelynek origin remote-ja támogatott kódhosztra mutat (GitHub, GitLab vagy Bitbucket Cloud).'],
-['Elszigetelt repó', 'Egy regisztrált repó munkaterület-hatókörű worktree-je. Copy-on-write a rift révén, ahol ez a natív megoldás elérhető; git worktree Windowson. Térénként provisionálva, így az adott tér minden beszélgetése egy checkoutot oszt meg; az ügynökök soha nem módosítják a forrást.'],
-['Tér', 'Egy munkaterület-hatókörű együttműködési konténer emberi és ügynök résztvevőkkel, perzisztált Mode-dal, provisionálási állapottal és egy SpaceKind értékkel (topic, agentPeer, system, pr vagy slack), amely eldönti, hogyan tagolódik, némul el, kap jelvényt és kerül szemétgyűjtésre. Az övéi azok az elszigetelt worktree-k, amelyeket a beszélgetései megosztanak (copy-on-write a rift révén; git worktree Windowson).'],
-['Beszélgetés', 'Egy üzenetfolyam egy Téren belül, saját azonosítóval, előzményekkel és ügynökfuttatási kontextussal. Egy téren a beszélgetések egyenrangúak — nincs elsődleges vagy fő folyam. Mindegyik szerkesztőfülként nyílik meg; egy tér olvasatlan állapota az összesen át összesítődik.'],
-['Szál', 'Egy Beszélgetés, amelynek anchorMessageId értéke be van állítva: ugyanazon Tér egy testvérbeszélgetésének egy üzenetéhez horgonyozva, friss ügynök-kontextussal, amelyet az a horgonyüzenet indít. Egy szint mély — a szálak soha nem horgonyoznak szálhoz.'],
-['Jegy', 'A munkaegység-aggregátum. Szállítófüggetlen: alapértelmezésben local, szinkronizációs adapterekkel a Linear, a GitHub Issues, a Jira Cloud és a ClickUp felé, bár az alkalmazásban egyetlen felület sem hoz létre szinkronizációs kapcsolatot. Támogatja a hierarchiát, a hivatkozásokat és a delegálást. Az ügynökhöz rendelés tulajdonjogot rögzít, és semmit nem indít; a csapathoz rendelés a kivétel (TeamRoutingService indítja a vezetőt).'],
-['Pipeline', 'DAG-alapú munkafolyamat, amely lépéseket (ügynökindítás, szkriptek, feltételek) fűz össze. Sablonok definiálják; futásként hajtódik végre.'],
-['Megbeszélés', 'Helyben rögzített, átírt megbeszélés. Rögzíti a mikrofont és a rendszerhangot, az eszközön írja át egy választható ASR-modellel (alapértelmezésben Parakeet TDT v3; alternatíva a Parakeet TDT v2, a Whisper large-v3-turbo és a Whisper base.en), beszélőkre bontja, és jegyzetekbe, feladatlistákba és döntésekbe foglalja össze. A kiválasztott ASR-modellt indításkor kényszertelepítjük, és a rögzítési műveletek egy újraindítás után válnak elérhetővé. Munkaterület-hatókörű.'],
-['CalendarEvent', 'Egy munkaterülethez és csatlakoztatott fiókhoz kötött, szinkronizált Google Calendar-bejegyzés. Különbözik a Megbeszéléstől: az esemény egy ütemezett elköteleződés, a Megbeszélés egy rögzített ülés.'],
-['CalendarAccount', 'Egy csatlakoztatott Google-fiók, munkaterületenként, tagonként és e-mail-címenként. A hitelesítő adata kiszolgálóoldalon, google_* kulcsként a data-könyvtár alatti secrets.json fájlban tárolódik, és soha nem jut el a klienshez; a Connecten keresztüli bejelentkezés csak egy hitelesítőadat-pecsétet tárol. Az authExpiredAt jelző vezérli az újracsatlakozási sávot.'],
-['AgentRole', 'Felsorolt szerep (CEO, coder, reviewer, QA, designer, security, devops, PM, general). Meghatározza a személyiséget, a memóriahozzáférést és a hierarchiát.'],
-['AgentSkills', 'Kis-nagybetűre érzéketlen készségazonosítók halmaza, amelyek indításkor releváns kontextust injektálnak a promptokba.'],
-['Készségforrás', 'Egy munkaterületenként készségkatalógusként regisztrált GitHub-repó. Konstrukciójánál fogva nem megbízható: a repó metaadatai csak megjelenítésre szolgálnak, és minden telepítés áthalad a hiba esetén elzáró vizsgálati kapun, mielőtt bármilyen tartalom eljutna a lemezre vagy egy promptba.'],
-['skills-lock.json', 'A telepített készségek munkaterületenkénti jegyzéke: mindegyiknél a forrásrepó, a repón belüli útvonal, a commit, amelyhez rögzítve van, és egy összesített tartalomhash. A telepítések, a frissítések és az eltávolítások naprakészen tartják; a verify_skills ellenőrzi a lemezen lévő állapottal szemben.'],
-['Ügynökfuttatási átjáró', 'Loopback végpont a cc_server-en, amely az ügynök homokozóján belül alkalmazza a műveleti szabályzatot. Az ügynök minden GitHub-pushát ide irányítja, ellenőrzi a Küldés távoli tárolóra szabály alapján, és egy olyan írási tokennel továbbítja, amely soha nincs az ügynök birtokában; a Claude Code Bash parancsait egy hook ellenőrzi ugyanezen a végponton.'],
-['Mode', 'chat, plan, review vagy orchestrate. Térénként tárolódik, így egy ügynök különböző tereken különböző módban lehet; egy tér minden beszélgetése ugyanazt osztja. Kapuzza a rendszerpromptot, a homokozó írási szabályait és az MCP-eszközök engedélyezési listáját.'],
-['SandboxBackend', 'microvm (egy elzárt VM — az egyetlen háttérrendszer kernelhatárral, az interaktív terminálokra alkalmazva), native (operációs rendszer natív Seatbelt macOS-en, bubblewrap Linuxon és WSL2-n) vagy none. Indításkor egyszer vizsgáljuk; a native behúzza az ügynökindítást, ahol elérhető. A Windowsnak nincs natív háttérrendszere, a Linuxnak pedig bwrap és socat kell; ilyen gazdagépen csak a szerver tulajdonosának futtatásai indulnak el, beburkolás nélkül, a többieket pedig visszautasítjuk. A --sandbox off minden tag ügynökét beburkolás nélkül futtatja.'],
-['Rig', 'Egy eldobható gép, amelyet egy ügynök valós időben vezet: elzárt böngésző vagy Linux asztal, gazdagép által kezelt Android-emulátor vagy iOS-szimulátor, vagy elzárt terminál. Élőben figyelhető a saját teljes felbontású sávján, a szerveroldalon kikényszerített átvétellel. Egy beszélgetéshez kötött, így az emberi fül és az ügynök eszköze egy gépet címez meg.'],
-['Elszigetelt környezet', 'A VM-alapú állomások számára elérhető erősebb elszigetelési tulajdonság: kernelhatár, eldobható overlay-lemez, alapértelmezésben elzáró hálózati kapu és hitelesítőadat-ügynök. Az Android- és iOS-állomások eldobhatók, de gazdagép által kezelt hálózatot használnak, ezért nem tartanak igényt erre a határra. Bármely állomás vezetése az enclosureControl korlátosztályt használja.'],
-['RunCost', 'Token- és költségkimutatás (bemeneti tokenek, kimeneti tokenek, becsült költség mikrodollárban) egyetlen ügynökfutásra.'],
-['WakeReason', 'Az, hogy miért létezik egy ügynökfuttatás. Egy személy üzenete, egy jegyhozzárendelés vagy egy pipeline-lépés; vagy, egy olyan futtatásnál, amelyet a szerver magától indít, az ébresztésének oka: egy ütemezés, egy figyelő, egy cél szakasza, ellenőrzése vagy átnézése, egy másik ügynök üzenete vagy válasza, befejezett gyermekmunka, egy visszaállt használati korlát, egy fejlesztési átnézés, vagy egy újraindítás utáni helyreállítás.'],
-['Ébresztő', 'Egy tartós kérés, amelyet a munkaterület adatbázisa őriz, hogy elindítson vagy folytasson egy ügynök futtatását egy beszélgetésben, megadott okkal és azzal a személlyel, akiért cselekszik. Minden olyan futtatás, amelyet a szerver úgy indít, hogy senki nem gépel, ébresztőként kezdődik; az ébresztők túlélik az újraindítást.'],
-['Cél', 'Munka, amelyen az ügynök szakaszokban dolgozik, amíg a szerver ellenőrzi, hogy a „mit jelent a kész” teljesül, vagy egy személy le nem zárja. A /goal paranccsal indul; ügynökönként egyszerre egy. Az ügynök állítja, hogy kész; az ellenőrzések és egy csak olvasható átnézés dönt.'],
-['Ütemezés', 'Szabály, amely időpontban, intervallumonként, cronra vagy az ügynök saját ütemében ébreszti az ügynököt, lezáró dátummal, futtatási korláttal és költségkorláttal. A /loop, a /schedule parancs, az Ütemezések oldal vagy az ügynök wake_me eszköze hozza létre.'],
-['Figyelő', 'Szabály, amely akkor ébreszti az ügynököt, amikor valami történik: egy pull request ellenőrzései befejeződnek, átnézést kap vagy összevonják, egy környezeti feladat kilép, egy jegy lezárul vagy egy pipeline-futtatás véget ér.'],
-['Kérdés', 'Egy ügynök kérdése egy másiknak, még a kézbesítés előtt rögzítve. A kérdező egyszer kap ébresztést a válasszal, vagy azzal, miért nincs válasz.'],
-['Fejlesztési javaslat', 'Változtatás a memóriában, egy szabályzatban, egy ügynökjegyzetben vagy egy képességben, amelyet egy átnézés javasol egy ellenőrzött cél után vagy a /refine parancsnál. Semmit sem változtat, amíg egy személy el nem fogadja; a képességváltozást előbb kiértékelik.'],
-['SandboxPort', 'A homokozó életciklusát kezeli (probe, launch, events, exec, destroy).'],
-['CredentialBrokerPort', 'Hatáskörrel ellátott hitelesítő adatokat bocsát ki a homokozó indításához (egyetlen repóra szóló tokent az ügynök környezetébe, írásra csak a szerveroldali push-útvonal számára), és felszabadítja őket a lebontáskor.'],
-['GitRepoInspectorPort', 'Metaadatokat (owner, repo, branch) nyer ki egy helyi Git-repó útvonalából.'],
-['EmbeddingPort', 'Egységnormájú szövegbeágyazási vektorokat állít elő szemantikus kereséshez.'],
-['NotificationPort', 'Natív asztali értesítéseket jelenít meg, tiszteletben tartva a kategória/útvonal szerinti kapuzást.'],
-['TicketProviderPort', 'Szállítófüggetlen határ egy jegykezelő háttérrendszer felé (create, get, list, update, transition, assign).'],
-['PipelineEnginePort', 'Sablonból indít egy pipeline-futást, leválasztva a hívókat a konkrét motorról.'],
-['AgentDispatchService', 'Ügynökfutásokat indít: elszigetelt repókat provisionál, promptokat épít, futásnaplókat hoz létre, élő eseményfolyamokat ad vissza.'],
-['TicketWorkflowService', 'Tiszta domainű jegyéletciklus-motor optimista párhuzamosságú mutációs szűk keresztmetszettel és a munkaterület-elszigetelés kikényszerítésével. Az általa érvényesített átmenetgráf csak az ügynököket és az automatizálást köti; a felhasználó által vezérelt felületi változtatások force true értéket adnak át, és megkerülik.'],
-['PipelineEngine', 'A futásvégrehajtást hangolja össze: futásokat indít, lépéseket ütemez, állapotot perzisztál, kezeli a routereket/csatlakozásokat/folytatást hiba esetén, és újraindítás után folytatja a repülés közbeni futásokat.'],
-['PipelineTriggerDispatcher', 'Feliratkozik a domaineseményekre, és az engedélyezett eseményindítókhoz automatikusan elindítja a megfelelő pipeline-futásokat.'],
-['MemoryAccessPolicy', 'Feloldja és érvényesíti az ügynökszerep memóriaengedélyeit a domaineken.'],
-['HarnessRunAccounting', 'Egyszer elszámolja a beépített harness modellhívásait, a models.dev katalógusából árazva, rögzíti őket a tulajdonos futáson, és a gyermekfutás költését a szülő költségkeretéhez adja hozzá.'],
-['BudgetEnforcementService', 'Kiszámítja az ügynökönkénti havi költést és egy indítás előtti blokkolást (checkInvocationBlock). Ezt a blokkolást csak a helyreállítási reconcilerek (OrphanRunReaper, StrandedTicketReconciler) kérdezik le, a hétköznapi indítás soha.'],
-['BudgetGovernanceService', 'Minden futás után kiértékeli az ügynökönkénti havi költést: egy puha küszöb figyelmeztető incidenst rögzít; a kimerülés kemény incidenst rögzít, és az ügynök életciklusát paused állapotba billenti.'],
-['DomainEventBus', 'Folyamaton belüli, szórásos publish/subscribe busz funkciók közötti kommunikációhoz. Az események típusosak; az előfizetők típus szerinti folyamokat fogyasztanak.'],
-['DomainEvent', 'Alapinterfész. Minden eseménynek van occurredAt mezője. Fő kategóriák: munkaterület/ügynök, PR/átnézés, üzenetküldés, jegykezelés, pipeline, megbeszélések/naptár, identitás, állomások, megfigyelhetőség.'],
-['Clean Architecture', 'Függőségi szabály: Presentation az Application/Providers felé, az a Domain felé, az Infrastructure pedig befelé mutat. A Domainben nulla infrastruktúra-import van.'],
-['Ports and adapters', 'A domain absztrakt interfészeket (portokat) definiál; az infrastruktúra konkrét megvalósításokat (adaptereket) nyújt. Az összeállítási gyökér köti össze őket.'],
-['Shared kernel', 'core/domain/ entitások, értékobjektumok, portok és szolgáltatások, amelyeket 3+ funkció oszt meg.'],
-['Feature-first', 'A kód üzleti domain szerint szerveződik (ügynökök, pipeline-ok, üzenetküldés), nem technikai réteg szerint.'],
-['Thin-client architecture', 'Egyetlen kliens sem nyitja meg az adatbázist; egy headless cc_server folyamat birtokolja az adatokat, és WebSocket RPC-n keresztül szolgálja ki. Minden kliens (asztali, web, telefon) egyetlen RPC-kapcsolat fölötti renderelő.'],
-['cc_server', 'A headless szerverbináris (tiszta Dart, Flutter-motor nélkül). Birtokolja a Drift/SQLite adatbázist, repo-RPC-t szolgál ki WebSocketen, és futtatja a háttérszolgáltatásokat (pipeline-ok, MCP, reconcilerek).'],
-['ServerConnectionMode', 'Hogyan éri el az asztali kliens a szerverét: local (egy cc_server indítása ezen a gépen) vagy remote (egy máshol lévőhöz csatlakozás). A webes kliens mindig remote.'],
-['RemoteRpcClient', 'A szállításfüggetlen JSON-RPC kliens, amelyet minden vékonykliens a szerverével való kommunikációhoz használ, WSS-en, loopbacken vagy a közvetített relayen keresztül.'],
-['Per-call workspace scoping', 'A szerver állapotmentes: nincs munkamenetenkénti munkaterület-kötés, így egy szerveren több kliens soha nem oszt meg egy aktuális munkaterületet. Minden munkaterület-hatókörű repo/call és sub/subscribe hívásnak hordoznia kell a workspace_id értéket az argumentumaiban; a hiányzó vagy nem regisztrált azonosítót elutasítjuk, mielőtt bármilyen adatbázis megnyílna. A hozzáférést ezután a munkaterület-tagság és a szerep kapuzza, nem a munkamenet.'],
-['cc_remote', 'A telefonos vékonykliens — egy Flutter web PWA, amely a közvetített relayen keresztül távolról vezérli a flottát, alapértelmezésben elzáró eszközszabályzattal.'],
-['cc_signaling_server', 'Egy állapotmentes WebSocket relay broker, amely meghívásra korlátozott szobákat szolgál ki. Egy buta relay: csak végpontok között lezárt kereteket továbbít, nem tartalmaz alkalmazásadatokat, és soha nem látja a párosítási PSK-t.'],
-['Principal', 'Egy lezárt érték, amely egységesíti az embereket és az ügynököket egyetlen szereplő-absztrakcióként. UserPrincipal(userId) vagy AgentPrincipal(agentId). Minden üzenet, jegy, átnézés, terv és futásnapló egy Principalon keresztül attribútumozódik.'],
-['User', 'Egy emberi identitás, a global.db-ben tárolva, ezért globális a munkaterületeken át. Munkaterületet csak a szerver tulajdonosa hoz létre, és ő lesz annak tulajdonosa: a Workspace.ownerUserId mezőn tulajdonos szerepű tagsági sorral; mások meghívóval vagy SSO-val csatlakoznak.'],
-['Server owner', 'Az a személy, aki beállította a szervert; az első indításkor rögzítjük, és semmi, ami a hálózaton érkezik, nem változtatja meg. A munkaterület-adminisztrátor vagy a munkaterület-tulajdonos nem a szerver tulajdonosa. A szerver saját gépén semmi sem fut homokozón kívül, hacsak a szerver tulajdonosa nem indította el, vagy nem hagyta jóvá az adott fajta gazdagépi végrehajtást: a munkaterületek létrehozása, a gazdagép shellje, a beágyazott kódszerkesztő, a gazdagépen futó környezetek és a munkaterület tárhelyén kívülről összekapcsolt checkoutok kizárólag az ő jogköre.'],
-['WorkspaceMember', 'Egy tagsági sor, amely egy Felhasználót egy Munkaterülethez köt egy WorkspaceRole értékkel. A tagság — nem egy párosítási kulcs — a hozzáférési határ.'],
-['WorkspaceRole', 'Fokozatos tagsági szerep: owner, admin, member, viewer vagy guest. A repóműveleti szűk keresztmetszet műveletfajtánként levezet egy minimális szerepküszöböt.'],
-['ParticipantPresence', 'Efemer jelenlét egy Principal számára (állapot, hely, kurzor, gépelés, ügynök élő állapota + futó költsége). Soha nem perzisztálódik; szerver-hubos; a repó-jogosultság szerint szűrve a szétosztás előtt.'],
-['Follow-mode', 'Kattintson egy másik felhasználó avatárjára, hogy kövesse a nézetét, amíg máshová nem navigál. Ügynököket nem lehet követni.'],
-['Autonomy dial', 'Térénként és ügynökönkénti vezérlő — propose-only / act-with-approval / act-freely — a műveleti-korlát tároló fölötti nevesített profilként megvalósítva.'],
-['cc_worker', 'Egy headless, tiszta Dart nyelvű flottavégrehajtó bináris. Párosul egy cc_serverrel, deklarálja a képességeit, bérbe adott feladatokat húz, végrehajtja őket, és visszafolyatja az eseményeket. Nem tart fenn tartós állapotot.'],
-['JobSpec', 'Minden végrehajtható dolog típusos specifikációja (ügynökfutás, pipeline-lépés, code-index, golden-render, benchmark, eval batch): szükséges képességek, prioritás, büdzsé, munkaterület.'],
-['ActionClass', '14 effektosztály zárt halmaza (fileDelete, gitPush, prCreate, networkEgress, processSpawn, enclosureControl, hostExecution, …). Minden módosító eszköz deklarálja az osztályait; a korlátmotor hatókörönként allow / prompt / deny döntést hoz.'],
-['WriteLedger', 'Egy munkaterület-hatókörű idempotencialedger. Minden mutáció hordoz egy logikai műveletenkénti idempotenciakulcsot; egy újrajátszás bájtazonos eredeti eredményt ad vissza. Konstrukciójánál fogva biztonságossá teszi az újracsatlakozást és a többklienst.'],
-['Idempotency key', 'Egy kliens által generált UUIDv7, logikai műveletenként (nem kísérletenként) kiadva. Az újrapróbálkozásokat az újracsatlakozásokon és klienseken át deduplikálja.'],
-['Needs me inbox', 'Egy pillérek közötti sor szigorú szabállyal: egy elem csak akkor jelenik meg, ha blokkol valamit (egy ügynököt, egy összefésülést, egy szinkronizálást), vagy kifejezetten az operátort kéri.'],
-['Plan Studio', 'Az interaktív tervezési felület: egy orchestrációs javaslat vagy egyetlen ügynök terve szerkeszthető, típusos DAG-ként megjelenítve, lépésenkénti költség/idő/kockázat becslésekkel, terv-diff verziózással és részleges jóváhagyással.'],
-['Review compute', 'Szerveroldali átnézési számítás egy PR-hez: gráfból származtatott fájlcsoportok, típusos végigvezető diagramok, felületi vizuális diffe-ek, OpenAPI-szerződés-diffek, robbanási sugarú térkép és tengelyenkénti kapuk, a review_studio.* fölött kiszolgálva és az Átnézés fül ítéletébe behajtva.'],
-['Review space', "Egy PR egyetlen hátteréül szolgáló tere (mode review, kind pr), idempotensen létrehozva és egy ReviewSpaceAssociation révén a PR-hez kapcsolva. Minden átnéző benne jegyzi fel a megállapításait, ettől lesznek összehasonlíthatók; az elszigetelt worktree-jében a PR az ágának csúcsán van checkoutolva."],
-['Review node', 'Egy MI-átnézési megállapítás strukturált egysége: fajta (bug, suggestion, recommendation, question, ticket), P0-P3 prioritás, egy kategória/súlyosság/ráfordítás triázs-hármas, egy fájl-és-sor horgony, opcionális javasolt javítás és egy bizonyossági pontszám. Az add_review_node-nal jegyzik fel; az ítélet a csomópontokból számítódik, nem a prózából.'],
-['Consensus-ready', 'Az az átnézésicsomópont-állapot, amelyet csak akkor ér el, ha egy társ-átnéző megerősít egy megállapítást — egy ügynök nem erősítheti meg a sajátját. Az Átnézés fül Közzététel gombja minden még nyitott megállapítást elküld; az MCP-eszköz publish_review_to_github továbbra is csak a társ által megerősített megállapításokat küldi alapértelmezésben.'],
-['Review level', 'Munkaterület-szabályzat (light, balanced, thorough), amely azt szabályozza, mely átnézők rajzanak ki (csak engineer; +qa+architect; +security+perf) és hol jelennek meg a küszöb alatti megállapítások. Soha nem töröl megállapítást.'],
-['Review axis', 'Öt átnézésenkénti pontozósáv egyike: a correctness, a security és a testGap az átnézői megállapításokból származik; a visual és az apiContract determinisztikus. A kapuzott tengelyek behajlanak az ítéletbe, és csak súlyosabbá tehetik — egy partial vagy unavailable kapu visszatartja az ítéletet, ahelyett hogy átengedné.'],
-['Review verdict', 'ship, hold vagy block. Bármely P0 megállapítás 0,7 vagy nagyobb bizonyossággal block ítéletet ad; bármely más P0 vagy bármely P1 hold ítéletet; egyébként ship. Egy kapuzott, megbukó tengely blockot kényszerít, és a megállapítások nem szavazhatják felül.'],
-['SessionRecording', 'Egy futáshoz rögzített eseményfolyam, valamint HTTP/LLM-kazetták és eszköz-I/O, egy AgentConfigHash-sal párosítva.'],
-['Golden session', 'Egy megáldott SessionRecording, ügynökönként vagy playbookonként rögzítve.'],
-['Control Center Connect', 'Opcionális szolgáltatás, amely a szolgáltatói bejelentkezéseket (GitHub, Google, Linear) futtatja azoknak a szervereknek vagy munkaterületeknek, amelyek a saját alkalmazásuk helyett ezt választották. A Control Center üzemelteti, saját üzemeltetésű, vagy ki van kapcsolva. Hitelesítőadat-pecséteket és egyetlen repóra szóló GitHub-tokeneket ad vissza, és soha nem látja a repók tartalmát.'],
-['Hitelesítőadat-pecsét', 'Titkosított hitelesítő adat, amelyet csak az a Connect tud megnyitni, amely létrehozta; a szolgáltatóhoz, a Connect címéhez, a telepítési azonosítóhoz, a munkaterülethez, a fiókhoz, az alkalmazáshoz és a titokgenerációhoz kötött. A szerver a pecsétet tárolja; a hozzáférési tokenek a memóriában maradnak.'],
-['Telepítési azonosító', 'Egy szerver identitása egy adott Connect-cím felé, a telepítési kulcsából származtatva. A Connect telepítési azonosító alapján engedélyezi a szervereket; a kulcs cseréje megváltoztatja, és mindenkit kijelentkeztet a Connect-sávokból.'],
-['Telepítési kötés', 'A Connect nyilvántartása (install_binding) arról, melyik egyetlen szerverhez kötődik egy Slack-csapat. A GitHub-telepítéseknek nincs ilyen: bármely szerver, amelyre egy tag bejelentkezik, használhatja őket.'],
-['Bejelentkezési sáv', 'Egy szolgáltató böngészős bejelentkezése: github, google, linear, linear_app vagy slack. Saját alkalmazásokkal a sáv a saját alkalmazáson fut, ha az teljesen be van állítva, egyébként nem érhető el; ha a Connect van kiválasztva, a Connect futtatja. Egyik sem esik vissza a másikra.'],
-['Kódmód', 'A repl eszköz, amely a futtatás többi eszközét hívó JavaScript-szkriptet futtat. Minden futtatásnak megvan, ha a szerver tud szkripteket futtatni; nincs hozzá beállítás.'],
-['Közvetlen eszköz', 'Olyan eszköz, amelyet a futtatás név szerint hív, a sémájával minden kérésben, függetlenül attól, van-e repl: a fájl- és shell-eszközök, az ask_user, a task, a feladatlista, a memóriakeresés, a send_message és a mód saját igéi.'],
-['Csak szkriptből hívható eszköz', 'Olyan eszköz, amely nem tartozik a közvetlen készletbe, és amelyet a repl-lel rendelkező futtatás csak szkriptből hívhat, amíg a szerver nem tudja futtatni a futtatás szkriptjeit, és akkor helyette első használatkor töltődik be. Addig a leírása soha nem jut el a modellhez.'],
-['Kódmód-futtató', 'A cc_codemode, a szerverrel együtt szállított program, amely egy szkriptet futtat a QuickJS-NG motorban, miután az operációs rendszer vezérlőivel lezárta magát. A szerver nem indul el nélküle, és csak akkor futtat szkriptet, ha kiadási build, és a zárolása teljes.'],
-['Kódfuttatás', 'Egy szkript felvétele: a forrása, a kimenete, a korlátai és az általa indított összes eszközhívás; a munkaterületében tárolják, és a Megfigyelhetőség → Kódfuttatások alatt listázzák.'],
+["Munkaterület", "A legfelső szintű bérlő: ügynökei, repói, terei, dokumentumai, jegyei, memóriája és pipeline-jai a saját adatbázisukban élnek, így egy munkaterület egyetlen eleme sem látszik a másikban. Minden alkalmazáson belüli cím a /workspaces/<id> előtaggal kezdődik."],
+["Szerver tulajdonosa", "Az a személy, aki beállította a szervert. Csak ő hoz létre munkaterületeket, és csak ő futtat bármit a szerver saját gépén homokozón kívül; a munkaterület-adminisztrátor nem a szerver tulajdonosa."],
+["Munkaterületi szerep", "Amit egy tag egy munkaterületen tehet: tulajdonos, adminisztrátor, tag, megtekintő vagy vendég. A hozzáférést a tagság adja, nem a párosított eszköz."],
+["Repó-jogosultság", "Egy tag hozzáférése egy repóhoz a munkaterületen: nincs, olvasás, átnézés vagy írás. A tulajdonosok és adminisztrátorok írási jogot kapnak; a többi tag alapértelmezetten semmit, így a tagság soha nem nyit meg olyan kódot, amelyet a kódhoszt nem mutatna nekik."],
+["Felhasználónév", "A szerveren választott név, amelyet az @-megemlítésekhez használunk. Nem a GitHubon vagy más szolgáltatónál használt bejelentkezési név."],
+["Csatlakoztatott fiókok", "A GitHubhoz, GitLabhoz, Bitbuckethez, Linearhez, Google Naptárhoz és Slackhez tartozó saját bejelentkezések a Beállítások → Ön → Profil alatt. Ezek az adott személyhez tartoznak, nem a munkaterülethez."],
+["Kódhoszt", "Egy kódhoszt — GitHub, GitLab vagy Bitbucket Cloud. Minden repó kódhosztját az origin remote-jából olvassuk ki, és egy munkaterület mindhárom szolgáltatón tarthat repókat."],
+["Repó", "Egy munkaterületen regisztrált Git-checkout. Origin remote-jának támogatott kódhosztra kell mutatnia; ugyanazt a checkoutot egy második munkaterületen regisztrálva egy második, független repó jön létre."],
+["Elkülönített munkapéldány", "A repó másolata, amelyen egy tér saját ágon dolgozik. Az ügynökök és a személyek a másolatot szerkesztik; a forrás-checkout soha nem változik."],
+["Kódgráf", "Egy repó szimbólumainak és kapcsolataiknak indexe, amelyet kódkeresésre, hatáselemzésre és egy pull request fájljainak átnézésre csoportosítására használnak."],
+["Commit-identitás", "Az a személy, akinek nevére a Control Center-en keresztül készült commitok íródnak. A személy által indított munka az ő nevén kerül commitolásra, és aláírva, ha van aláírókulcsa; senki által nem kért munka, például egy ütemezés, a Control Center botja nevén kerül commitolásra."],
+["Commit-aláírókulcs", "A saját SSH-aláírókulcs, amelyet a szerver hoz létre és tart a Beállítások → Ön → Commitok alatt. Csak a commitokat írja alá; nyilvános felét a kódhoszt-fiókhoz kell hozzáadni."],
+["Tér", "Az a hely, ahol a személyek és ügynökök együtt dolgoznak egy témán, a beszélgetések által megosztott elkülönített munkapéldányokkal."],
+["Oldalsávi mappa", "Munkaterületi mappa, amely a tereket csoportosítja az oldalsávban. Megosztásig privát, az általa adott szerep (megtekintő, szerkesztő, tulajdonos) pedig a benne tárolt terekre öröklődik."],
+["Beszélgetés", "Egy üzenetfolyam egy térben, saját előzménnyel és móddal. Egy térben több is lehet, és egyik sem a fő."],
+["Szál", "Beszélgetés, amely ugyanazon térben egy másik beszélgetés egy üzenetéhez van horgonyozva, friss ügynökkontextussal indul. A szálak nem ágyazódnak egymásba."],
+["Mód", "Az ügynök működése egy beszélgetésben: Ügynök, Terv vagy Orchestráció, beszélgetésenként beállítva. Az átnéző ügynökök csak olvasható átnézési módban futnak."],
+["Dokumentum", "Egy Markdown-oldal a munkaterület Dokumentumai között, alszintekkel, előzménnyel és élő szerkesztéssel. Megosztásig csak a létrehozója látja, az ügynökök pedig csak a nekik megosztott dokumentumokat látják."],
+["Vászon", "Rajzolásra, alakzatokra, nyilakra és szövegre szolgáló táblás dokumentum, amelyet bármely más dokumentumhoz hasonlóan lehet megosztani."],
+["Követés, irányítás és átvétel", "A követés egy másik személy nézetét mutatja, amíg el nem navigálunk. Az irányítás futó ügynököt irányít át a beszélgetésből. Az átvétel az ügynököt egy körhatárnál szünetelteti, hogy a munkapéldányát szerkeszteni lehessen, majd visszaadja neki a munkát."],
+["Ügynök", "Egy MI-munkavégző egy munkaterületen, névvel, utasításokkal, képességekkel, adapterrel és modellel."],
+["Adapter", "Az a futtató, amely az ügynök köreit hajtja végre: a Control Center (beépített), amely közvetlenül hív modellszolgáltatókat, vagy a Claude Code. Az Anthropic, OpenAI vagy Cursor típusú szolgáltatók a beépített adapterhez csatlakoznak."],
+["Fiókkészlet", "Két vagy több fiók egy szolgáltatóhoz vagy a futtatott Claude Code-hoz, amelyek között váltakoznak: rögzítve, körforgásban vagy egyesével. A kvótáját kimerített fiókot a visszaállításig kihagyjuk."],
+["Képesség", "Újrafelhasználható utasításcsomag, amelyet egy ügynök szükség esetén betölt. A GitHubról telepített képesség egy commithoz van rögzítve, és minden telepítés előtt átvizsgáláson megy át."],
+["Csapat", "Vezetővel rendelkező, állandó ügynökcsoport. A csapatnak kiosztott jegy a vezetőjéhez kerül."],
+["Futtatás", "Egy ügynök egyetlen végrehajtása a prompttól a végéig, saját naplóval, költséggel és átirattal."],
+["Ébresztő", "Tartós kérés egy ügynök futtatásának elindítására vagy folytatására, megadott okkal és azzal a személlyel, akiért cselekszik. Minden olyan futtatás, amelyet a szerver úgy indít, hogy senki nem gépel, ébresztőként kezdődik; az ébresztők túlélik az újraindítást."],
+["Ütemezés", "Szabály, amely időpontban, intervallumonként, cronra vagy az ügynök saját ütemében ébreszti az ügynököt, lezáró dátummal, futtatási korláttal és költségkorláttal. A /loop, a /schedule parancs vagy a Beállítások → Munkaterület → Ütemezések hozza létre."],
+["Figyelő", "Szabály, amely akkor ébreszti az ügynököt, amikor valami történik: egy pull request ellenőrzései befejeződnek, átnézést kap vagy összevonják, egy környezeti feladat kilép, egy jegy lezárul vagy egy pipeline-futtatás véget ér."],
+["Cél", "Munka, amelyen egy ügynök futtatásról futtatásra dolgozik, amíg az ellenőrzések és egy csak olvasható átnézés meg nem erősíti, hogy kész, vagy egy személy le nem zárja. A /goal paranccsal indul."],
+["Kérdés", "Egy ügynök kérdése egy társügynöknek, a kézbesítés előtt rögzítve, és a térben a Kérdések alatt listázva. A kérdező ügynök egyszer ébresztést kap a válasszal, vagy azzal, miért nincs válasz."],
+["Fejlesztési javaslat", "Változtatás a memóriában, egy szabályzatban, egy ügynöki jegyzetben vagy egy képességben, amelyet egy átnézés javasol egy ellenőrzött cél után vagy a /refine parancsnál. Semmi sem változik, amíg egy személy el nem fogadja."],
+["Memória", "Amit a munkaterület megtanult: tények forrásaikkal és az ügynökök által követett szabályzatok. Az ügynökök keresnek benne; áttekintés a Beállítások → Munkaterület → Memória alatt történik."],
+["Tervstúdió", "A terv szerkesztője: lépései gráfként, költség-, idő- és kockázatbecslésekkel, szerkesztve és jóváhagyva, mielőtt bármi futna."],
+["Orchestráció", "Egy nagy kérés, amelyet egy ügynök jegyek és szerepek tervére bont. Miután egy személy jóváhagyta a tervet, pipeline-ként fut."],
+["Pipeline", "Lépésekből (ügynökfuttatások, szkriptek, feltételek) álló munkafolyamat, amelyet egyszer határoznak meg, és kézzel, eseményindítóra vagy ütemezésre indítanak. Minden indítás egy futtatás."],
+["Művelettípus", "Egy eszközhívás hatásának fajtája, például fájl törlése, push, pull request megnyitása vagy futtatás a gazdagépen. A védelmi korlátok típusonként döntenek arról, hogy engedélyezik-e, előbb kérdeznek-e, vagy megtagadják."],
+["Állandó jóváhagyás", "Az, amit a jóváhagyási kártyán a 8 órás jóváhagyás hagy maga után: ugyanaz a szűk művelet (ág, mappa, gazdagép, parancs vagy eszköz) kérdezés nélkül engedélyezett, amíg le nem jár. A Beállítások → Munkaterület → Ügynöki jogosultságok alatt lehet visszavonni."],
+["Autonómia-tárcsa", "Térenként és ügynökönként beállítható érték: Csak javasoljon, Jóváhagyással cselekedjen vagy Szabadon cselekedjen. Az adott ügynök védelmi korlátait állítja be az adott térben."],
+["Homokozó", "Az ügynök parancsait körülvevő operációsrendszer-szintű korlátozás: Seatbelt macOS-en, bubblewrap Linuxon és WSL2-n. Ahol a szervernek nincs homokozója, csak a szerver tulajdonosának futtatásai indulnak el."],
+["Ügynökfuttatási átjáró", "A szervervégpont, amelyen keresztül az ügynök GitHub-push-jai és a saját repóinak lekérései átmennek. Minden push-t a védelmi korlátokhoz képest ellenőriz, és olyan tokennel küldi el, amelyet az ügynök soha nem tart birtokában."],
+["Állomás", "Eldobható gép, amelyet az ügynök élőben irányít, és amelyet meg lehet figyelni vagy át lehet venni: böngésző, Linux-asztal, Android-emulátor, iOS-szimulátor vagy elzárt terminál."],
+["Elszigetelt környezet", "Egy VM-alapú állomás határa: saját kernele, eldobható lemeze és alapértelmezetten tiltó hálózata. A mobil állomások eldobhatók, de a gazdagép hálózatát használják."],
+["Környezet", "A munkaterület definíciója egy stackről, amelyet egy tér elindíthat a munkapéldányához (szolgáltatások, folyamatok, feladatok és eszközök), a gazdagépen vagy állomáson. A Beállítások → Munkaterület → Környezetek alatt definiálható."],
+["Kódmód", "A repl eszköz, amely a futtatás többi eszközét hívó JavaScript-szkriptet futtat, és csak azt adja vissza, amire az ügynöknek szüksége van. Minden futtatásnak megvan, ha a szerver tud szkripteket futtatni; a korlátokat a Beállítások → Munkaterület → Kódmód állítja be."],
+["Közvetlen eszköz", "Olyan eszköz, amelyet a futtatás név szerint hív, a sémájával minden kérésben: a fájl- és shell-eszközök, az ask_user, a task, a todo_write, a search_memory, a send_message és a mód saját igéi."],
+["Csak szkriptből hívható eszköz", "A közvetlen készleten kívüli eszköz, amelyet a futtatás csak szkriptből ér el, így a leírása soha nem jut el a modellhez. Ha a szerver nem tudja futtatni a futtatás szkriptjeit, az első használatkor töltődik be."],
+["Beágyazott hívás", "Egy szkript által indított eszközhívás. Ugyanazon mód-szűrőn, védelmi korlátokon és jóváhagyásokon megy át, mint a közvetlen hívás."],
+["Kódmód-futtató", "A cc_codemode, a szerverrel együtt szállított program, amely egy szkriptet futtat, miután lezárta magát. A szerver nem indul el nélküle."],
+["Kódfuttatás", "Egy szkript felvétele: a forrása, a kimenete, a korlátai és az általa indított összes eszközhívás, a Megfigyelhetőség → Kódfuttatások alatt listázva."],
+["Bejövő", "A munkaterület kezdőoldala: a pull requestek az átnézésben elfoglalt helyük szerint, plusz minden más, ami a személyre vár."],
+["Átnézési tér", "Az egyetlen tér, amely egy pull request MI-átnézése mögött áll, a pull request fején checkoutolva. Minden átnéző ide rögzíti a megállapításait."],
+["Megállapítás", "Egy probléma, amelyet egy MI-átnéző rögzít (átnézési csomópontként tárolva), típussal, súlyossággal, fájllal és sorral, megbízhatósággal, és opcionálisan javítással. Az ítélet a megállapításokból számítódik, nem a szövegből."],
+["Súlyosság", "Mennyire számít egy megállapítás: Kritikus, Jelentős, Kisebb, Triviális vagy Információ. Az eszközök prioritásként kezelik, P0 (Kritikus) és P3 (Triviális és Információ) között."],
+["Konszenzusra kész", "Egy megállapítás, amelyet egy másik átnéző megerősített. Egy ügynök nem erősítheti meg a sajátját."],
+["Átnézési szint", "Mennyire alaposan fut egy átnézés: könnyű (egy átnéző), kiegyensúlyozott (az alapértelmezett) vagy alapos (minden átnéző, semmi nem kerül lejjebb). Soha nem töröl megállapítást."],
+["Átnézési tengely", "Egy átnézés egyik pontozósávja: helyesség, biztonság, tesztlefedettség-hiány, teljesítmény, vizuális vagy API-szerződés. Egy meghiúsult, kapuzott tengely csak súlyosabbá teheti az ítéletet."],
+["Ítélet", "Az átnézés kimenetele: Ship, Hold vagy Block. Egy kritikus megállapítás, amelyet legalább 70%-os megbízhatósággal tartanak, blokkol; minden más kritikus vagy jelentős megállapítás tartást eredményez."],
+["Jegy", "Munkaegység, helyi vagy a Linearral, GitHub Issues-szal, Jira Cloud-dal vagy ClickUp-pal szinkronizált, hierarchiával, hivatkozásokkal és felelőssel, amely lehet személy, ügynök vagy csapat."],
+["Projekt", "Helyi jegycsoport saját áttekintéssel és előrehaladással. Nem szinkronizálódik jegykezelő szolgáltatóval."],
+["Értekezlet", "A gépen átírt felvétel, a beszélők elkülönítésével, valamint a jegyzetek, teendők és döntések összefoglalójával."],
+["Hangprofil", "Mentett hang, amely egy munkaterületen belül a felvételeken felismeri a beszélőt."],
+["Naptáresemény", "Egy csatlakoztatott Google Naptárból szinkronizált bejegyzés. Az értekezlet felvétel; az esemény az a találkozó, amelyhez tartozhat."],
+["cc_server", "A fejnélküli szerver, amely birtokolja az adatokat, és futtatja az ügynököket, pipeline-okat és mindent mást. Az asztali, webes és telefonos alkalmazások csak azt jelenítik meg, amit kiszolgál."],
+["Asztali alkalmazás", "Az alkalmazás macOS-re, Windowsra és Linuxra. Saját szervert futtat, vagy máshol lévő szerverhez csatlakozik."],
+["Telefonos alkalmazás", "A telefonos kliens, QR-kóddal párosítva a szerverhez. Közvetlenül vagy végpontok közötti lezárt relén keresztül éri el a szervert, és kevesebbre képes, mint az asztali alkalmazás."],
+["Relé", "A közvetítő, amely a párosított eszköz forgalmát viszi, ha az nem éri el közvetlenül a szervert. Csak lezárt kereteket továbbít, és nem tudja elolvasni azokat."],
+["Flotta-munkavégző", "A cc_worker, egy gép, amely feladatokat vesz át egy szervertől, és futtatja azokat. Saját adatot nem tárol."],
+["Control Center Connect", "Opcionális szolgáltatás, amely a szolgáltatói bejelentkezéseket (GitHub, Google, Linear, Slack) futtatja azoknak a szervereknek, amelyek nem regisztrálják saját alkalmazásaikat: a Control Center üzemelteti, saját üzemeltetésű, vagy ki van kapcsolva. Soha nem látja a repók tartalmát."],
+["Bejelentkezési sáv", "Egy szolgáltató böngészős bejelentkezése: github, google, linear, linear_app vagy slack. A kiválasztott módtól függően a saját alkalmazáson vagy a Connecten fut, és soha nem esik vissza a másikra."],
+["Telepítési azonosító", "Egy szerver identitása egy adott Connect felé, amely az alapján engedélyezi a szervereket. A szerver telepítési kulcsának cseréje megváltoztatja, és mindenkit kijelentkeztet a Connectből."],
+["Értékelési csomag", "A munkaterület tesztje az ügynökviselkedésre: egy prompt, egy célügynök és mód, valamint értékelők. Öt kezdőcsomag jár minden munkaterülethez; a Megfigyelhetőség → Minőség listázza őket."],
 ];
 
 <StructuredData
   schema={{
     "@context": "https://schema.org",
     "@type": "DefinedTermSet",
-    name: "A Control Center szójegyzéke",
+    name: "Control Center glossary",
     url: glossaryUrl,
     hasDefinedTerm: glossaryTerms.map(([name, description]) => ({
       "@type": "DefinedTerm",
@@ -122,213 +101,167 @@ export const glossaryTerms = [
   }}
 />
 
-## Alapentitások
+## Munkaterületek és személyek
 
-**Ügynök**: Egy MI-munkavállaló identitással, szereppel, készségekkel és egy adapterrel. Pontosan egy munkaterülethez tartozik. A rendszer elsődleges szereplője.
+**Munkaterület**: A legfelső szintű bérlő: ügynökei, repói, terei, dokumentumai, jegyei, memóriája és pipeline-jai a saját adatbázisában élnek, így egy munkaterület egyetlen eleme sem látszik a másikban. Minden alkalmazáson belüli cím a `/workspaces/<id>` előtaggal kezdődik. Lásd: [Munkaterületek és elszigetelés](/hu-HU/kezikonyv/fogalmak/munkateruletek/).
 
-**Adapter**: Az a futtató, amely végrehajtja az ügynök egy körét. Kettő érkezik: a **Control Center (built-in)** — a folyamaton belüli harness, amely a modellszolgáltatókkal beszél — és a **Claude Code** a `claude -p` paranccsal. A Cursor, a Codex, az Anthropic, az OpenAI és a többi szolgáltató a beépített adapteren, nem külön CLI. Lásd: [Adapterek és modellek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/).
+**Szerver tulajdonosa**: Az a személy, aki beállította a szervert. Csak ő hoz létre munkaterületeket, és csak ő futtat bármit a szerver saját gépén homokozón kívül; a munkaterület-adminisztrátor nem a szerver tulajdonosa. Lásd: [A szerver tulajdonosa](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa).
 
-**Munkaterület**: A legfelső szintű elszigetelési bérlő. Ügynököket, repókat, tereket, jegyeket, memóriát és pipeline-okat csoportosít. Az elszigetelés strukturális, nem konvenció kérdése: minden munkaterületnek saját SQLite-fájlja van (`<dataDir>/<workspaceId>/workspace.db`), ezért a munkaterületek közötti olvasás nem fordul le. Minden alkalmazáson belüli útvonal a `/workspaces/:workspaceId` előtagot viseli — lásd az [útvonaltérképet](/hu-HU/kezikonyv/referencia/utvonalterkep/).
+**Munkaterületi szerep**: Amit egy tag egy munkaterületen tehet: `owner`, `admin`, `member`, `viewer` vagy `guest`. A hozzáférést a tagság adja, nem a párosított eszköz. Lásd: [Tagok kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/tagok-kezelese/).
 
-**Kódhoszt**: Egy kódhoszt — **GitHub**, **GitLab** vagy **Bitbucket Cloud**. A kódhoszt minden repó tulajdonsága, amelyet regisztráláskor az `origin` remote-jából olvasunk ki, és ez választja ki a repó API-adapterét és hitelesítő adatait. Egy munkaterület mindhárom szolgáltatáson tarthat repókat; az összesítő felületek (a beérkezett üzenetek, a PR-sor) minden képviselt kódhosztra kiterjednek, egyesítik az eredményeket, és elszigetelik a hibákat, így egy elérhetetlen kódhoszt soha nem üríti ki a többit. A kódhosztok abban különböznek, mit támogatnak — lásd a képességtáblázatot a [Kódhoszt csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodhoszt-csatlakoztatasa/) oldalon.
+**Repó-jogosultság**: Egy tag hozzáférése egy repóhoz a munkaterületen: nincs, olvasás, átnézés vagy írás. A tulajdonosok és adminisztrátorok írási jogot kapnak; a többi tag alapértelmezetten semmit, így a tagság soha nem nyit meg olyan kódot, amelyet a kódhoszt nem mutatna nekik. Lásd: [Jogosultságkezelés](/hu-HU/kezikonyv/fogalmak/jogosultsag/).
 
-**Repó**: Egy munkaterületen belül regisztrált Git-repó. **Munkaterület-hatókörű** — ugyanaz a checkout két munkaterületen két független sor két azonosítóval; a repó identitása a munkaterületek között a fájlrendszerbeli útvonal, soha nem az azonosító. A regisztráció olyan git-munkafát követel, amelynek `origin` remote-ja támogatott kódhosztra mutat. Minden repó hordozza ezt a **kódhosztot** (`github` / `gitlab` / `bitbucket`), amely kiválasztja a hozzá használt API-adaptert és hitelesítő adatot.
+**Felhasználónév**: A szerveren választott név, amelyet az @-megemlítésekhez használunk. Nem a GitHubon vagy más szolgáltatónál használt bejelentkezési név.
 
-**Elszigetelt repó**: Egy regisztrált repó munkaterület-hatókörű worktree-je. Copy-on-write a `rift` révén, ahol ez a natív megoldás elérhető; Windowson `git worktree`. **Térénként** provisionálva — az adott tér minden beszélgetése egy checkoutot oszt meg —, így az ügynökök soha nem módosítják a forrást.
+**Csatlakoztatott fiókok**: Saját bejelentkezéseid a GitHubra, GitLabra, Bitbucketre, Linearre, Google Naptárba és Slackbe, a **Beállítások → Ön → Profil** alatt. Ezek hozzád tartoznak, nem egy munkaterülethez. Lásd: [Kódhoszt csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodhoszt-csatlakoztatasa/).
 
-**Tér**: Egy munkaterület-hatókörű együttműködési konténer emberi és ügynök résztvevőkkel, perzisztált `Mode`-dal, provisionálási állapottal és egy `SpaceKind` értékkel (`topic` / `agentPeer` / `system` / `pr` / `slack`), amely eldönti, hogyan tagolódik, némul el, kap jelvényt és kerül szemétgyűjtésre. Az övéi azok az elszigetelt worktree-k, amelyeket a beszélgetései megosztanak (copy-on-write a `rift` révén; `git worktree` Windowson).
+## Tárolók és kód
 
-**Beszélgetés**: Egy üzenetfolyam egy Téren belül, saját azonosítóval, előzményekkel és ügynökfuttatási kontextussal. Egy téren a beszélgetések egyenrangúak — nincs elsődleges vagy „fő” folyam. Mindegyik szerkesztőfülként nyílik meg; egy tér olvasatlan állapota az összesen át összesítődik.
+**Kódhoszt**: Kódtárolási szolgáltatás: GitHub, GitLab vagy Bitbucket Cloud. Minden tároló kódhosztját az `origin` távoli tárolóból olvassuk ki, és egy munkaterületen mindhárom szolgáltatón lehetnek tárolók. Lásd: [Kódhoszt csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodhoszt-csatlakoztatasa/).
 
-**Szál**: Egy Beszélgetés, amelynek `anchorMessageId` értéke be van állítva: ugyanazon Tér egy testvérbeszélgetésének egy üzenetéhez horgonyozva, friss ügynök-kontextussal, amelyet az a horgonyüzenet indít. Egy szint mély — a szálak soha nem horgonyoznak szálhoz.
+**Tároló**: Egy munkaterülethez regisztrált Git-munkapéldány. Az `origin` távoli tárolójának támogatott kódhosztra kell mutatnia; ugyanezt a munkapéldányt egy második munkaterületen regisztrálva második, független tárolót kapunk. Lásd: [Tárolók hozzáadása](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/).
 
-**Jegy**: A munkaegység-aggregátum. Szállítófüggetlen: alapértelmezésben `local`, szinkronizációs adapterekkel a Linear, a GitHub Issues, a Jira Cloud és a ClickUp felé — bár az alkalmazásban egyetlen felület sem hoz létre szinkronizációs kapcsolatot. Támogatja a hierarchiát, a hivatkozásokat és a delegálást. Az ügynökhöz rendelés tulajdonjogot rögzít, és semmit nem indít; a csapathoz rendelés a kivétel (`TeamRoutingService` indítja a vezetőt).
+**Izolált worktree**: Annak a tárolónak a másolata, amellyel egy tér dolgozik, a saját ágán. Az ügynökök és te a másolatot szerkesztitek; a forrás munkapéldányt soha nem módosítjuk. Lásd: [Terek](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/).
 
-**Pipeline**: DAG-alapú munkafolyamat, amely lépéseket (ügynökindítás, szkriptek, feltételek) fűz össze. Sablonok definiálják; futásként hajtódik végre.
+**Kódgráf**: Egy tároló szimbólumainak és kapcsolataiknak indexe, amelyet kódkeresésre, hatáselemzésre és egy pull request fájljainak átnézéshez való csoportosítására használnak. Lásd: [Kódintelligencia](/hu-HU/kezikonyv/fogalmak/kodintelligencia/).
 
-## Értékobjektumok
+**Commit-identitás**: Az a személy, akinek a nevében a Control Center által készített commitok szerepelnek. Az általad indított munka a te nevedet viseli, és ha beállítottál aláírókulcsot, alá is van írva; amit senki sem kért, például egy ütemezés, azt a Control Center botja commitolja. Lásd: [GitHub-integráció](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-integracio/).
 
-**AgentRole**: Felsorolt szerep (CEO, coder, reviewer, QA, designer, security, devops, PM, general). Meghatározza a személyiséget, a memóriahozzáférést és a hierarchiát.
+**Commit-aláírókulcs**: A saját SSH-aláírókulcsod, amelyet a szerver hoz létre és tart meg a **Beállítások → Ön → Commitok** alatt. Csak a commitjaidat írja alá; nyilvános felét a kódhoszt-fiókodhoz kell hozzáadnod. Lásd: [GitHub-integráció](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-integracio/).
 
-**AgentSkills**: Kis-nagybetűre érzéketlen készségazonosítók halmaza, amelyek indításkor releváns kontextust injektálnak a promptokba.
+## Terek, beszélgetések és dokumentumok
 
-**Készségforrás**: Egy munkaterületenként készségkatalógusként regisztrált GitHub-repó. Konstrukciójánál fogva nem megbízható: a repó metaadatai csak megjelenítésre szolgálnak, és minden telepítés áthalad a hiba esetén elzáró vizsgálati kapun, mielőtt bármilyen tartalom eljutna a lemezre vagy egy promptba. Lásd: [Készségek telepítése és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/keszsegek-kezelese/).
+**Tér**: Az a hely, ahol emberek és ügynökök együtt dolgoznak egy témán, a beszélgetéseik által megosztott izolált worktree-kkel. Lásd: [Terek](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/).
 
-**skills-lock.json**: A telepített készségek munkaterületenkénti jegyzéke: mindegyiknél a forrásrepó, a repón belüli útvonal, a commit, amelyhez rögzítve van, és egy összesített tartalomhash. A telepítések, a frissítések és az eltávolítások naprakészen tartják; a `verify_skills` ellenőrzi a lemezen lévő állapottal szemben.
+**Oldalsávi mappa**: Munkaterületi mappa, amely az oldalsávban csoportosítja a tereket. Megosztásig privát, a benne lévő terekre pedig a mappa által adott szerepkör (megtekintő, szerkesztő, tulajdonos) öröklődik. Lásd: [Terek rendezése mappákba](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/#terek-rendezése-mappákba).
 
-**Ügynökfuttatási átjáró**: Loopback végpont a `cc_server`-en, amely az ügynök homokozóján belül alkalmazza a műveleti szabályzatot. Az ügynök minden GitHub-pushát ide irányítja, ellenőrzi a **Küldés távoli tárolóra** szabály alapján, és egy olyan írási tokennel továbbítja, amely soha nincs az ügynök birtokában; a Claude Code `Bash` parancsait egy hook ellenőrzi ugyanezen a végponton. Lásd a [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/) oldalt.
+**Beszélgetés**: Egy üzenetfolyam egy térben, saját előzményekkel és móddal. Egy térben több is lehet, és egyik sem a fő. Lásd: [Csevegés egy ügynökkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel/).
 
-**Mode**: `chat`, `plan`, `review` vagy `orchestrate`. **Térénként** tárolódik, így egy ügynök különböző tereken különböző módban lehet; egy tér minden beszélgetése ugyanazt osztja. Kapuzza a rendszerpromptot, a homokozó írási szabályait és az MCP-eszközök engedélyezési listáját. A szerkesztő csak a `chat`, a `plan` és az `orchestrate` módot kínálja; a `chat` címkéje „Agent”.
+**Szál**: Egy beszélgetés, amely ugyanazon tér egy másik beszélgetésének egy üzenetéhez van horgonyozva, friss ügynök-kontextussal indul. A szálak nem ágyazódnak egymásba. Lásd: [Terek](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/).
 
-**SandboxBackend**: `microvm` (egy elzárt VM — az egyetlen háttérrendszer kernelhatárral, az interaktív terminálokra alkalmazva), `native` (Seatbelt macOS-en, bubblewrap Linuxon és WSL2-n) vagy `none`. Indításkor egyszer vizsgáljuk; a `native` **az ügynökindításra alkalmazódik**, ahol elérhető, beburkolva a Claude Code CLI-t és a harness `bash` eszközét. A Windowsnak nincs natív háttérrendszere, a Linuxnak pedig `bwrap` és `socat` kell; ilyen gazdagépen csak a szerver tulajdonosának futtatásai indulnak el, beburkolás nélkül, a többieket pedig visszautasítjuk. A `--sandbox off` minden tag ügynökét beburkolás nélkül futtatja.
+**Mód**: Az ügynök működése egy beszélgetésben: **Ügynök**, **Terv** vagy **Orchestrálás**, beszélgetésenként állítva. A felülvizsgáló ügynökök csak olvasható átnézési módban futnak. Lásd: [Módok](/hu-HU/kezikonyv/fogalmak/modok/).
 
-**Állomás**: Egy eldobható gép, amelyet egy ügynök valós időben vezet — elzárt böngésző vagy Linux asztal, gazdagép által kezelt Android-emulátor vagy iOS-szimulátor, vagy elzárt terminál. Élőben figyelhető a saját teljes felbontású sávján, a szerveroldalon kikényszerített átvétellel. Egy beszélgetéshez kötött, így az emberi fül és az ügynök `browser_use` / `computer_use` / `mobile_use` / `ios_use` hívásai egy alapértelmezett gépet címeznek meg. Lásd: [Állomások és elszigetelt környezetek](/hu-HU/kezikonyv/fogalmak/allomasok/).
+**Dokumentum**: Markdown-oldal a munkaterület **Dokumentumok** részében, aloldalakkal, előzményekkel és élő szerkesztéssel. Megosztásig csak a létrehozója látja, az ügynökök pedig csak a nekik megosztott dokumentumokat látják. Lásd: [Dokumentumok](/hu-HU/kezikonyv/gyakorlati-utmutatok/dokumentumok/).
 
-**Elszigetelt környezet**: A VM-alapú állomások erősebb határvonala — kernelhatár, eldobható overlay-lemez, alapértelmezésben elzáró hálózati kapu és hitelesítőadat-ügynök. Az Android- és iOS-állomások eldobhatók, de gazdagép által kezelt hálózatot használnak, és nem tartanak igényt erre a határra. Bármely állomás vezetése az `enclosureControl` korlátosztályt használja.
+**Vászon**: Rajzoláshoz, alakzatokhoz, nyilakhoz és szöveghez használt táblafehér dokumentum, ugyanúgy megosztva, mint bármely más dokumentum. Lásd: [Dokumentumok](/hu-HU/kezikonyv/gyakorlati-utmutatok/dokumentumok/).
 
-**RunCost**: Token- és költségkimutatás (bemeneti tokenek, kimeneti tokenek, becsült költség mikrodollárban) egyetlen ügynökfutásra.
+**Követés, irányítás és átvétel**: A követés egy másik személy nézetét mutatja, amíg el nem navigálsz onnan. Az irányítás átirányít egy futó ügynököt a beszélgetésből. Az átvétel egy körhatáron megállítja az ügynököt, hogy szerkeszthesd a worktree-jét, majd visszaadhatod neki. Lásd: [Többfelhasználós működés](/hu-HU/kezikonyv/fogalmak/tobbszereplos-mod/).
 
-**WakeReason**: Az, hogy miért létezik egy ügynökfuttatás. Egy személy üzenete, egy jegyhozzárendelés vagy egy pipeline-lépés; vagy, egy olyan futtatásnál, amelyet a szerver magától indít, az ébresztésének oka: egy ütemezés, egy figyelő, egy cél szakasza, ellenőrzése vagy átnézése, egy másik ügynök üzenete vagy válasza, befejezett gyermekmunka, egy visszaállt használati korlát, egy fejlesztési átnézés, vagy egy újraindítás utáni helyreállítás.
+## Ügynökök és futtatások
 
-**Ébresztő**: Egy tartós kérés, amelyet a munkaterület adatbázisa őriz, hogy elindítson vagy folytasson egy ügynök futtatását egy beszélgetésben, megadott okkal és azzal a személlyel, akiért cselekszik. Minden olyan futtatás, amelyet a szerver úgy indít, hogy senki nem gépel, ébresztőként kezdődik; az ébresztők túlélik az újraindítást.
+**Ügynök**: Egy munkaterületi MI-munkatárs névvel, utasításokkal, képességekkel, adapterrel és modellel. Lásd: [Az ügynökmodell](/hu-HU/kezikonyv/fogalmak/ugynokmodell/).
 
-**Cél**: Munka, amelyen az ügynök szakaszokban dolgozik, amíg a szerver ellenőrzi, hogy a „mit jelent a kész” teljesül, vagy egy személy le nem zárja. A `/goal` paranccsal indul; ügynökönként egyszerre egy. Az ügynök állítja, hogy kész; az ellenőrzések és egy csak olvasható átnézés dönt.
+**Adapter**: Az a futtató, amely az ügynök köreit hajtja végre: a **Control Center (built-in)**, amely közvetlenül hívja a modellszolgáltatókat, vagy a **Claude Code**. Az olyan szolgáltatók, mint az Anthropic, az OpenAI vagy a Cursor, a beépített adapterhez csatlakoznak. Lásd: [Adapterek és modellek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/).
 
-**Ütemezés**: Szabály, amely időpontban, intervallumonként, cronra vagy az ügynök saját ütemében ébreszti az ügynököt, lezáró dátummal, futtatási korláttal és költségkorláttal. A `/loop`, a `/schedule` parancs, az Ütemezések oldal vagy az ügynök `wake_me` eszköze hozza létre.
+**Fiókkészlet**: Két vagy több fiók egy szolgáltatóhoz vagy a Claude Code-hoz, amelyek között a futtatások váltakoznak: rögzítve, körforgásban vagy egyesével. A kvótáját kimerítő fiók kihagyásra kerül, amíg vissza nem áll. Lásd: [Forgatás több fiók között](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/#forgatás-több-fiók-között).
 
-**Figyelő**: Szabály, amely akkor ébreszti az ügynököt, amikor valami történik: egy pull request ellenőrzései befejeződnek, átnézést kap vagy összevonják, egy környezeti feladat kilép, egy jegy lezárul vagy egy pipeline-futtatás véget ér.
+**Képesség**: Újrafelhasználható utasításcsomag, amelyet egy ügynök szükség esetén betölt. A GitHubról telepített képesség egy commithoz van rögzítve, és minden telepítés előtt átvizsgálásra kerül. Lásd: [Képességek telepítése és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/keszsegek-kezelese/).
 
-**Kérdés**: Egy ügynök kérdése egy másiknak, még a kézbesítés előtt rögzítve. A kérdező egyszer kap ébresztést a válasszal, vagy azzal, miért nincs válasz.
+**Csapat**: Vezetővel rendelkező, tartós ügynökcsoport. A csapatnak kiadott jegy a vezetőjéhez kerül. Lásd: [Csapat építése](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynokcsapat-felepitese/).
 
-**Fejlesztési javaslat**: Változtatás a memóriában, egy szabályzatban, egy ügynökjegyzetben vagy egy képességben, amelyet egy átnézés javasol egy ellenőrzött cél után vagy a `/refine` parancsnál. Semmit sem változtat, amíg egy személy el nem fogadja; a képességváltozást előbb kiértékelik.
+**Futtatás**: Egy ügynök egyetlen végrehajtása a prompttól a végéig, saját naplóval, költséggel és átirattal. Lásd: [Ügynök-indítás életciklusa](/hu-HU/kezikonyv/fogalmak/ugynokinditas-eletciklusa/).
 
-## Portok
+**Ébresztő**: Tartós kérés egy ügynök futtatásának elindítására vagy folytatására, megadott okkal és azzal a személlyel, akiért cselekszik. Minden olyan futtatás, amelyet a szerver úgy indít, hogy senki nem gépel, ébresztőként kezdődik; az ébresztők túlélik az újraindítást. Lásd: [Ütemezések és ébresztők](/hu-HU/kezikonyv/gyakorlati-utmutatok/utemezesek-ebresztok/).
 
-**SandboxPort**: A homokozó életciklusát kezeli (probe, launch, events, exec, destroy).
+**Ütemezés**: Szabály, amely időpontban, intervallumonként, cronra vagy az ügynök saját ütemében ébreszti az ügynököt, lezáró dátummal, futtatási korláttal és költségkorláttal. Létrehozható a `/loop` és a `/schedule` paranccsal, vagy a **Beállítások → Munkaterület → Ütemezések** menüpontban. Lásd: [Ütemezések és ébresztők](/hu-HU/kezikonyv/gyakorlati-utmutatok/utemezesek-ebresztok/).
 
-**CredentialBrokerPort**: Hatáskörrel ellátott hitelesítő adatokat bocsát ki a homokozó indításához — egyetlen repóra szóló tokent az ügynök környezetébe, írásra csak a szerveroldali push-útvonal számára —, és felszabadítja őket a lebontáskor.
+**Figyelő**: Szabály, amely akkor ébreszti az ügynököt, amikor valami történik: egy pull request ellenőrzései befejeződnek, átnézést kap vagy összevonják, egy környezeti feladat kilép, egy jegy lezárul vagy egy pipeline-futtatás véget ér. Lásd: [Ütemezések és ébresztők](/hu-HU/kezikonyv/gyakorlati-utmutatok/utemezesek-ebresztok/).
 
-**GitRepoInspectorPort**: Metaadatokat (owner, repo, branch) nyer ki egy helyi Git-repó útvonalából.
+**Cél**: Olyan munka, amelyen az ügynök futtatásról futtatásra dolgozik, amíg az ellenőrzések és egy csak olvasható átnézés meg nem erősíti, hogy kész, vagy egy személy le nem zárja. A `/goal` paranccsal indítható. Lásd: [Cél követése](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/).
 
-**EmbeddingPort**: Egységnormájú szövegbeágyazási vektorokat állít elő szemantikus kereséshez.
+**Kérdés**: Egy ügynök kérdése egy társügynöknek, a kézbesítés előtt rögzítve, és a térben a **Kérdések** alatt felsorolva. A kérdező ügynök egyszer ébresztést kap a válasszal, vagy azzal, miért nincs válasz. Lásd: [Ügynökök együttműködése](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynokok-egyuttmukodese/).
 
-**NotificationPort**: Natív asztali értesítéseket jelenít meg, tiszteletben tartva a kategória/útvonal szerinti kapuzást.
+**Fejlesztési javaslat**: Változtatás a memóriában, egy szabályzatban, egy ügynökjegyzetben vagy egy képességben, amelyet egy átnézés javasol egy ellenőrzött cél után vagy a `/refine` parancsnál. Semmit sem változtat, amíg egy személy el nem fogadja. Lásd: [Memória és tudás](/hu-HU/kezikonyv/fogalmak/memoria-es-tudas/).
 
-**TicketProviderPort**: Szállítófüggetlen határ egy jegykezelő háttérrendszer felé (create, get, list, update, transition, assign).
+**Memória**: Amit a munkaterület megtanult: forrásaikkal együtt rögzített tények és az ügynökök által követett szabályzatok. Az ügynökök keresnek benne; te a **Beállítások → Munkaterület → Memória** alatt vizsgálod felül. Lásd: [Memória kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/memoria-kezelese/).
 
-**PipelineEnginePort**: Sablonból indít egy pipeline-futást, leválasztva a hívókat a konkrét motorról.
+**Plan Studio**: A terv szerkesztője: a lépései gráfként, becsült költséggel, idővel és kockázattal, szerkesztve és jóváhagyva, mielőtt bármi elindulna. Lásd: [Plan Studio](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/).
 
-## Domainszolgáltatások
+**Orchestrálás**: Nagy kérés, amelyet egy ügynök jegyek és szerepek tervére bont. Miután egy személy jóváhagyja a tervet, pipeline-ként fut. Lásd: [Orchestrálás](/hu-HU/kezikonyv/fogalmak/orchestracio/).
 
-**AgentDispatchService**: Ügynökfutásokat indít: elszigetelt repókat provisionál, promptokat épít, futásnaplókat hoz létre, élő eseményfolyamokat ad vissza.
+**Pipeline**: Egyszer definiált lépéssorozat (ügynökfuttatások, szkriptek, feltételek), amelyet kézzel, eseményindítóra vagy ütemezésre lehet elindítani. Minden indítás egy futtatás. Lásd: [Pipeline-ok](/hu-HU/kezikonyv/fogalmak/pipeline-ok/).
 
-**TicketWorkflowService**: Tiszta domainű jegyéletciklus-motor optimista párhuzamosságú mutációs szűk keresztmetszettel és a munkaterület-elszigetelés kikényszerítésével. Az általa érvényesített átmenetgráf csak az ügynököket és az automatizálást köti; a felhasználó által vezérelt felületi változtatások `force: true` értéket adnak át, és megkerülik. Ügynök címzett számára nincs jegyküldő — az `AgentDispatchService` birtokolja az indítást, és egy jegy ügynökhöz rendelése nem indít futást. A jegy csapathoz rendelése a kivétel (`TeamRoutingService` indítja a vezetőt).
+## Biztonság és gépek
 
-**PipelineEngine**: A futásvégrehajtást hangolja össze: futásokat indít, lépéseket ütemez, állapotot perzisztál, kezeli a routereket/csatlakozásokat/folytatást hiba esetén, és újraindítás után folytatja a repülés közbeni futásokat.
+**Műveletosztály**: Egy eszközhívás hatásának típusa, például fájl törlése, push, pull request nyitása vagy futtatás a gépen. A korlátok osztályonként döntik el, hogy engedélyezik-e, előbb kérdeznek-e, vagy megtagadják. Lásd: [Korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/).
 
-**PipelineTriggerDispatcher**: Feliratkozik a domaineseményekre, és az engedélyezett eseményindítókhoz automatikusan elindítja a megfelelő pipeline-futásokat.
+**Időkorlátos jóváhagyás**: Amit a jóváhagyási kártyán a **Jóváhagyás 8 órára** hagy hátra: ugyanaz a szűk művelet (egy ág, mappa, gép, parancs vagy eszköz) kérdezés nélkül engedélyezett, amíg le nem jár. A **Beállítások → Munkaterület → Ügynökjogosultságok** alatt vonhatod vissza. Lásd: [Korlátok beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/).
 
-**MemoryAccessPolicy**: Feloldja és érvényesíti az ügynökszerep memóriaengedélyeit a domaineken.
+**Autonómiatárcsa**: Térenként és ügynökönként beállítható: **Csak javaslat**, **Cselekvés jóváhagyással** vagy **Szabad cselekvés**. Az adott ügynök korlátait állítja be az adott térben. Lásd: [Terek](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/).
 
-**HarnessRunAccounting**: Egyszer elszámolja a beépített harness modellhívásait, a models.dev katalógusából árazva, rögzíti őket a tulajdonos futáson, és a gyermekfutás költését a szülő költségkeretéhez adja hozzá.
+**Homokozó**: Az ügynök parancsait körülvevő, operációs rendszer szintű korlátozás: macOS-en Seatbelt, Linuxon és WSL2-n bubblewrap. Ahol a szervernek nincs ilyen, csak a szerver tulajdonosának futtatásai indulnak. Lásd: [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/).
 
-**BudgetEnforcementService**: Kiszámítja az ügynökönkénti havi költést és egy indítás előtti blokkolást (`checkInvocationBlock`). Ezt a blokkolást csak a helyreállítási reconcilerek (`OrphanRunReaper`, `StrandedTicketReconciler`) kérdezik le, egy hétköznapi felhasználói vagy ügynökindítás soha.
+**Ügynökfuttatási átjáró**: Az a szervervégpont, amelyen keresztül az ügynök GitHub-push műveletei és a saját tárolóiból végzett lekérései haladnak. Minden push-t a korlátaid szerint ellenőriz, és olyan tokennel küldi tovább, amelyet az ügynök soha nem birtokol. Lásd: [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/).
 
-**BudgetGovernanceService**: Minden futás után kiértékeli az ügynökönkénti havi költést — egy puha küszöb figyelmeztető incidenst rögzít; a kimerülés kemény incidenst rögzít, és az ügynök életciklusát `paused` állapotba billenti.
+**Állomás**: Eldobható gép, amelyet egy ügynök élőben vezérel, és amelyet te megfigyelhetsz vagy átvehetsz: böngésző, Linux-asztal, Android-emulátor, iOS-szimulátor vagy zárt terminál. Lásd: [Állomások és elszigetelt környezetek](/hu-HU/kezikonyv/fogalmak/allomasok/).
 
-## Események
+**Elszigetelt környezet**: A VM-alapú állomás határa: saját kerneje, eldobható lemeze és alapértelmezetten tiltó hálózata. A mobilállomások eldobhatók, de a gép hálózatát használják. Lásd: [Állomások és elszigetelt környezetek](/hu-HU/kezikonyv/fogalmak/allomasok/).
 
-**DomainEventBus**: Folyamaton belüli, szórásos publish/subscribe busz funkciók közötti kommunikációhoz. Az események típusosak; az előfizetők `on<T>()` folyamokat fogyasztanak.
-
-**DomainEvent**: Alapinterfész. Minden eseménynek van `occurredAt` mezője. Fő kategóriák: munkaterület/ügynök, PR/átnézés, üzenetküldés, jegykezelés, pipeline, megbeszélések/naptár, identitás, állomások, megfigyelhetőség.
-
-## Megbeszélések és naptár
-
-**Megbeszélés**: Helyben rögzített, átírt megbeszélés. Rögzíti a mikrofont és a rendszerhangot, az eszközön írja át egy választható ASR-modellel (alapértelmezésben Parakeet TDT v3; alternatíva a Parakeet TDT v2, a Whisper large-v3-turbo és a Whisper base.en), beszélőkre bontja, és jegyzetekbe, feladatlistákba és döntésekbe foglalja össze. A kiválasztott ASR-modellt indításkor kényszertelepítjük, és a rögzítési műveletek egy újraindítás után válnak elérhetővé. Munkaterület-hatókörű; a gépen marad.
-
-**MeetingSegment**: Egy átírt hangablak, beszélővel megjelölve (`me`/`them`), diarizációs címkével és ezredmásodperc-eltolásokkal.
-
-**MeetingActionItem / MeetingDecision**: Az összefoglaló pipeline által kinyert strukturált kimenetek, diszkrét sorként tárolva. A feladatlistaelemek egy jegyhez kapcsolódhatnak.
-
-**CalendarEvent**: Egy munkaterülethez és csatlakoztatott fiókhoz kötött, szinkronizált Google Calendar-bejegyzés. Különbözik a Megbeszéléstől: az esemény egy ütemezett elköteleződés; a Megbeszélés egy rögzített ülés. Egy az egyhez kapcsolódnak a `meeting_calendar_links` tábla révén.
-
-**CalendarAccount**: Egy csatlakoztatott Google-fiók, munkaterületenként, tagonként és e-mail-címenként (`google:<workspaceId>:<userId>:<email>`). A hitelesítő adata kiszolgálóoldalon, `google_*` kulcsként a `<dataDir>/secrets.json` fájlban tárolódik, és soha nem jut el a klienshez; a böngészős bejelentkezés a szerveren fejeződik be. A Connecten keresztüli bejelentkezés csak egy hitelesítőadat-pecsétet tárol. Egy `authExpiredAt` jelző vezérli az újracsatlakozási sávot.
-
-## Architektúra-kifejezések
-
-**Tiszta architektúra**: Függőségi szabály: Presentation → Application/Providers → Domain ← Infrastructure. A Domainben nulla infrastruktúra-import van.
-
-**Portok és adapterek**: A domain absztrakt interfészeket (portokat) definiál; az infrastruktúra konkrét megvalósításokat (adaptereket) nyújt. Az összeállítási gyökér köti össze őket.
-
-**Közös kernel**: `core/domain/` entitások, értékobjektumok, portok és szolgáltatások, amelyeket 3+ funkció oszt meg.
-
-**Funkcióközpontú**: A kód üzleti domain szerint szerveződik (ügynökök, pipeline-ok, üzenetküldés), nem technikai réteg szerint.
-
-## Többszereplős mód, identitás és sebesség
-
-**Principal**: Egy lezárt érték, amely egységesíti az embereket és az ügynököket egyetlen szereplő-absztrakcióként — `UserPrincipal(userId)` vagy `AgentPrincipal(agentId)`. Minden üzenet, jegy, átnézés, terv és futásnapló egy Principalon keresztül attribútumozódik.
-
-**Szerver tulajdonosa**: Az a személy, aki beállította a szervert; az első indításkor rögzítjük, és semmi, ami a hálózaton érkezik, nem változtatja meg. A munkaterület-adminisztrátor vagy a munkaterület-tulajdonos nem a szerver tulajdonosa. A szerver saját gépén semmi sem fut homokozón kívül, hacsak a szerver tulajdonosa nem indította el, vagy nem hagyta jóvá az adott fajta gazdagépi végrehajtást: a munkaterületek létrehozása, a gazdagép shellje, a beágyazott kódszerkesztő, a gazdagépen futó környezetek és a munkaterület tárhelyén kívülről összekapcsolt checkoutok kizárólag az ő jogköre. Lásd: [A szerver tulajdonosa](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa).
-
-**Felhasználó**: Egy emberi identitás, a `global.db`-ben tárolva, ezért globális a munkaterületeken át. Munkaterületet csak a szerver tulajdonosa hoz létre, és ő lesz annak **tulajdonosa** — ugyanabban a műveletben a `Workspace.ownerUserId` mezőn, tulajdonos szerepű tagsági sorral. Mások meghívóval vagy SSO-val csatlakoznak.
-
-**WorkspaceMember** / **WorkspaceRole**: Egy tagsági sor, amely egy Felhasználót egy Munkaterülethez köt egy szerepben (`owner` / `admin` / `member` / `viewer` / `guest`). **A tagság — nem egy párosítási kulcs — a hozzáférési határ.** A repónkénti jogosultságok megakadályozzák, hogy a tagság nagyobb jogosultságot adjon, mint a kódhoszt.
-
-**ParticipantPresence**: Efemer jelenlét egy Principal számára (állapot, hely, kurzor, gépelés, egy ügynök élő állapota és futó költsége). Soha nem perzisztálódik; szerver-hubos; a repó-jogosultság szerint szűrve a szétosztás előtt.
-
-**Követési mód**: Kattintson egy másik felhasználó avatárjára, hogy kövesse a nézetét, amíg máshová nem navigál. Ügynököket nem lehet követni.
-
-**Autonómiatárcsa**: Térénként és ügynökönkénti vezérlő — `propose-only` / `act-with-approval` / `act-freely` — a műveleti-korlát tároló fölötti nevesített profilként megvalósítva.
-
-**ActionClass**: 14 effektosztály zárt halmaza (`fileDelete`, `gitPush`, `prCreate`, `networkEgress`, `processSpawn`, `enclosureControl`, `hostExecution`, …). Minden módosító eszköz deklarálja az osztályait; a korlátmotor hatókörönként `allow` / `prompt` / `deny` döntést hoz (tér > ügynök > munkaterület > mód-preset > beépített alapértelmezés).
-
-**WriteLedger** / **idempotenciakulcs**: Minden mutáció hordoz egy kliens által generált idempotenciakulcsot (UUIDv7, logikai műveletenként). A munkaterület-hatókörű ledger a kezelő lefutása előtt deduplikál; egy újrajátszás bájtazonos eredeti eredményt ad vissza. Konstrukciójánál fogva biztonságossá teszi az újracsatlakozást és a többklienst.
-
-**Beérkezett**: Egy pillérek közötti sor szigorú szabállyal — egy elem csak akkor jelenik meg, ha _blokkol_ valamit (egy ügynököt, egy összefésülést, egy szinkronizálást), vagy kifejezetten az operátort kéri.
-
-**Plan Studio**: Az interaktív tervezési felület — szerkeszthető, típusos DAG-tervek lépésenkénti költséggel, idővel és kockázattal, valamint részleges jóváhagyással.
-
-**Átnézési számítás**: Szerveroldali PR-átnézési számítás (gráfból származtatott kohorszok, típusos diagramok, vizuális diffe-ek, API-szerződés-diffek, többtengelyes kapuk), a `review_studio.*` fölött kiszolgálva és az Átnézés fülbe behajtva.
-
-**Átnézési tér**: Egy PR egyetlen hátteréül szolgáló tere (mode `review`, kind `pr`), idempotensen létrehozva és egy `ReviewSpaceAssociation` révén a PR-hez kapcsolva. Minden átnéző benne jegyzi fel a megállapításait, ettől lesznek összehasonlíthatók; az elszigetelt worktree-jében a PR az ágának csúcsán van checkoutolva.
-
-**Átnézési csomópont**: Egy MI-átnézési megállapítás strukturált egysége: fajta (`bug`, `suggestion`, `recommendation`, `question`, `ticket`), P0–P3 prioritás, egy kategória/súlyosság/ráfordítás triázs-hármas, egy fájl-és-sor horgony, opcionális javasolt javítás és egy bizonyossági pontszám. Az `add_review_node`-nal jegyzik fel; az ítélet a csomópontokból számítódik, nem a prózából.
-
-**Konszenzusra kész**: Az az átnézésicsomópont-állapot, amelyet csak akkor ér el, ha egy társ-átnéző megerősít egy megállapítást — egy ügynök nem erősítheti meg a sajátját. Az Átnézés fül **Közzététel a GitHubon** gombja minden még nyitott megállapítást elküld (`selection: all_open`); az MCP-eszköz `publish_review_to_github` továbbra is csak a társ által megerősített megállapításokat küldi alapértelmezésben.
-
-**Átnézési szint**: Munkaterület-szabályzat (`light`, `balanced`, `thorough`), amely azt szabályozza, mely átnézők rajzanak ki (csak engineer; +qa+architect; +security+perf), és hol jelennek meg a küszöb alatti megállapítások. Soha nem töröl megállapítást.
-
-**Átnézési tengely**: Öt átnézésenkénti pontozósáv egyike: a `correctness`, a `security` és a `testGap` az átnézői megállapításokból származik; a `visual` és az `apiContract` determinisztikus. A kapuzott tengelyek behajlanak az ítéletbe, és csak súlyosabbá tehetik — egy `partial` vagy `unavailable` kapu visszatartja az ítéletet, ahelyett hogy átengedné.
-
-**Átnézési ítélet**: `ship`, `hold` vagy `block`. Bármely P0 megállapítás ≥ 0,7 bizonyossággal blockot ad; bármely más P0 vagy bármely P1 holdot; egyébként ship az ítélet. Egy kapuzott, megbukó tengely blockot kényszerít, és a megállapítások nem szavazhatják felül.
+**Környezet**: A munkaterület definíciója egy veremről, amelyet egy tér elindíthat a worktree-jéhez (szolgáltatások, folyamatok, feladatok és eszközök), a gépen vagy egy állomásban. A **Beállítások → Munkaterület → Környezetek** alatt definiálható. Lásd: [Környezetek referencia](/hu-HU/kezikonyv/referencia/kornyezetek/).
 
 ## Kódmód
 
-**Kódmód**: A `repl` eszköz, amely a futtatás többi eszközét hívó JavaScript-szkriptet futtat, és csak azt adja vissza, amire az ügynöknek szüksége van. Minden futtatásnak megvan, ha a szerver tud szkripteket futtatni; nincs hozzá beállítás. A **Beállítások → Munkaterület → Kódmód** oldal mutatja, hogy ez a szerver futtat-e szkripteket, és beállítja a korlátokat, amelyek közt egy szkript fut. Lásd: [Kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/).
+**Kódmód**: A `repl` eszköz, amely a futtatás többi eszközét hívó JavaScript-szkriptet futtat, és csak azt adja vissza, amire az ügynöknek szüksége van. Minden futtatásnak megvan, ha a szerver tud szkripteket futtatni; a **Beállítások → Munkaterület → Kódmód** oldal állítja be a korlátokat. Lásd: [Kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/).
 
-**Közvetlen eszköz**: Olyan eszköz, amelyet a futtatás név szerint hív, a sémájával minden kérésben, függetlenül attól, van-e `repl`: a fájl- és shell-eszközök, az `ask_user`, a `task`, a `todo_write`, a `search_memory`, a `send_message` és a mód saját igéi.
+**Közvetlen eszköz**: Olyan eszköz, amelyet a futtatás név szerint hív, a sémájával minden kérésben: a fájl- és shell-eszközök, az `ask_user`, a `task`, a `todo_write`, a `search_memory`, a `send_message` és a mód saját igéi. Lásd: [Kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/).
 
-**Csak szkriptből hívható eszköz**: Olyan eszköz, amely nem tartozik a közvetlen készletbe, és amelyet a `repl`-lel rendelkező futtatás csak szkriptből hívhat, amíg a szerver nem tudja futtatni a futtatás szkriptjeit, és akkor helyette első használatkor töltődik be ([Amikor a szkriptek nem futtathatók](/hu-HU/kezikonyv/fogalmak/kodmod/#amikor-a-szkriptek-nem-futtathatók)). Addig a leírása soha nem jut el a modellhez, a közvetlen hívásra pedig a válasz megmondja, hogyan hívja meg szkriptből. Olyan eszköz, amelyet a szkript nem hívhat, soha nem csak szkriptből hívható: első használatkor töltődik be.
+**Csak szkriptből hívható eszköz**: A közvetlen készleten kívüli eszköz, amelyet a futtatás csak szkriptből ér el, így a leírása sosem jut el a modellhez. Ha a szerver nem tudja futtatni a futtatás szkriptjeit, első használatkor töltődik be. Lásd: [Kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/).
 
-**Beágyazott hívás**: Egy szkript által indított eszközhívás. Ugyanazt a módszűrőt, korlátokat és jóváhagyást kapja, mint a közvetlen hívás.
+**Beágyazott hívás**: Egy szkript által indított eszközhívás. Ugyanazt a módszűrőt, korlátokat és jóváhagyásokat kapja, mint a közvetlen hívás. Lásd: [Kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/).
 
-**Kódmód-futtató**: a `cc_codemode`, a szerverrel együtt szállított program, amely egy szkriptet futtat a QuickJS-NG motorban, miután lezárta magát (a **zárolása**). A szerver nem indul el nélküle, és csak akkor futtat szkriptet, ha kiadási build, és a zárolás teljes.
+**Kódmód-futtató**: a `cc_codemode`, a szerverrel együtt szállított program, amely egy szkriptet futtat, miután lezárta magát. A szerver nem indul el nélküle. Lásd: [Kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/).
 
-**Kódfuttatás**: Egy szkript felvétele: a forrása, a kimenete, a korlátai és az általa indított összes eszközhívás; a munkaterületében tárolják, és a **Megfigyelhetőség → Kódfuttatások** alatt listázzák.
+**Kódfuttatás**: Egy szkript felvétele: a forrása, a kimenete, a korlátai és az általa indított összes eszközhívás, a **Megfigyelhetőség → Kódfuttatások** alatt listázva. Lásd: [Megfigyelhetőség](/hu-HU/kezikonyv/gyakorlati-utmutatok/megfigyelhetoseg/).
 
-## Flotta és kiértékelések
+## Pull requestek és átnézés
 
-**cc_worker**: Egy headless, tiszta Dart nyelvű flottavégrehajtó bináris. Párosul egy `cc_server`-rel, deklarálja a hosztképességeit, bérbe adott feladatokat húz, végrehajtja őket, és visszafolyatja a folyamateseményeket. **Nem tart fenn tartós állapotot** — egy hiteles szerver, N buta végtag.
+**Beérkezett**: A munkaterület kezdőoldala: a pull requestek átnézési állapotuk szerint, plusz minden más, ami rád vár. Lásd: [A beérkezett elemek rendezése](/hu-HU/kezikonyv/gyakorlati-utmutatok/beerkezett-uzenetek-triazsolasa/).
 
-**JobSpec**: Minden végrehajtható dolog típusos specifikációja (ügynökfutás, pipeline-lépés, code-index, golden-render, benchmark, eval batch).
+**Átnézési tér**: Az a tér, amely egy pull request AI-átnézése mögött áll, a pull request fején kicheckoutolva. Minden átnéző itt rögzíti a megállapításait. Lásd: [AI-átnézés](/hu-HU/kezikonyv/fogalmak/mi-atnezes/#pr-enként-egy-átnézési-tér).
 
-**Kiértékelési csomag**: Egy munkaterület-hatókörű kiértékelési definíció (prompt, célügynök és mód, értékelők). Öt kezdő csomag indul a munkaterület létrehozásakor; a Megfigyelhetőség → Minőség listázza őket.
+**Megállapítás**: Egy probléma, amelyet egy AI-átnéző rögzít (átnézési csomópontként tárolva), típussal, súlyossággal, fájllal és sorral, megbízhatósággal, és opcionálisan javítással. Az eredményt a megállapításokból számoljuk, nem a szövegből. Lásd: [AI-átnézés](/hu-HU/kezikonyv/fogalmak/mi-atnezes/#átnézési-csomópontok-a-megállapítások-adatként-nem-prózaként).
 
-## Telepítés és kliensek
+**Súlyosság**: Egy megállapítás fontossága: **Kritikus**, **Súlyos**, **Kisebb**, **Apróság** vagy **Infó**. Az eszközök ebből prioritást vesznek, `P0`-tól (Kritikus) a `P3`-ig (Apróság és Infó). Lásd: [AI-átnézés](/hu-HU/kezikonyv/fogalmak/mi-atnezes/#az-ítélet).
 
-**Vékonykliens-architektúra**: Egyetlen kliens sem nyitja meg az adatbázist; egy headless `cc_server` folyamat birtokolja az adatokat, és WebSocket RPC-n keresztül szolgálja ki. Minden kliens (asztali, web, telefon) egyetlen RPC-kapcsolat fölötti renderelő.
+**Konszenzusra kész**: Egy megállapítás, amelyet egy másik átnéző megerősített. Egy ügynök nem erősítheti meg a sajátját. Lásd: [AI-átnézés](/hu-HU/kezikonyv/fogalmak/mi-atnezes/#társi-konszenzus).
 
-**cc_server**: A headless szerverbináris (tiszta Dart, Flutter-motor nélkül). Birtokolja a Drift/SQLite adatbázist, repo-RPC-t szolgál ki WebSocketen, és futtatja a háttérszolgáltatásokat (pipeline-ok, MCP, reconcilerek).
+**Átnézési szint**: Az átnézés alaposságát adja meg: `light` (egy átnéző), `balanced` (az alapértelmezett) vagy `thorough` (minden átnéző, semmit sem lefokozva). Megállapítást soha nem töröl. Lásd: [AI-átnézés](/hu-HU/kezikonyv/fogalmak/mi-atnezes/#átnézési-szintek).
 
-**ServerConnectionMode**: Hogyan éri el az asztali kliens a szerverét — `local` (egy `cc_server` indítása ezen a gépen, ez az alapértelmezés) vagy `remote` (egy máshol lévőhöz csatlakozás). A webes kliens mindig `remote`.
+**Átnézési tengely**: Az átnézés egyik pontozósávja: helyesség, biztonság, tesztlefedettségi hiány, teljesítmény, vizuális vagy API-szerződés. Egy megbukott kapuzott tengely csak súlyosabbá teheti az eredményt. Lásd: [AI-átnézés](/hu-HU/kezikonyv/fogalmak/mi-atnezes/#átnézési-tengelyek-és-kapuk).
 
-**RemoteRpcClient**: A szállításfüggetlen JSON-RPC kliens, amelyet minden vékonykliens a szerverével való kommunikációhoz használ — WSS-en, loopbacken vagy a közvetített relayen keresztül.
+**Eredmény**: Az átnézés kimenete: **Ship**, **Hold** vagy **Block**. A 70%-os vagy nagyobb megbízhatósággal tartott kritikus megállapítás blokkol; minden más kritikus vagy súlyos megállapítás tartja. Lásd: [AI-átnézés](/hu-HU/kezikonyv/fogalmak/mi-atnezes/#az-ítélet).
 
-**Hívásonkénti munkaterület-hatókör**: A szerver állapotmentes — **nincs** munkamenetenkénti munkaterület-kötés, így egy szerveren több kliens soha nem oszt meg egy „aktuális munkaterületet”. Minden munkaterület-hatókörű `repo/call` és `sub/subscribe` hívásnak hordoznia kell a `workspace_id` értéket az argumentumaiban; a hiányzó vagy nem regisztrált azonosítót elutasítjuk, mielőtt bármilyen adatbázis megnyílna. A hozzáférést ezután a munkaterület-tagság és a szerep kapuzza, nem a munkamenet.
+## Jegyek, megbeszélések és naptár
 
-**cc_remote**: A telefonos vékonykliens — egy Flutter web PWA, amely a közvetített relayen keresztül távolról vezérli a flottát, alapértelmezésben elzáró eszközszabályzattal.
+**Jegy**: Egy munkaegység, helyi vagy szinkronizálva a Linearral, GitHub Issues-szal, Jira Clouddal vagy ClickUppal, hierarchiával, hivatkozásokkal és felelőssel, aki lehet személy, ügynök vagy csapat. Lásd: [Jegyek](/hu-HU/kezikonyv/fogalmak/jegyek/).
 
-**cc_signaling_server**: Egy állapotmentes WebSocket relay broker, amely meghívásra korlátozott szobákat szolgál ki — egy buta relay, amely csak végpontok között lezárt kereteket továbbít, nem tartalmaz alkalmazásadatokat, és soha nem látja a párosítási PSK-t.
+**Projekt**: Jegyek helyi csoportja a saját áttekintésével és haladásával. Nem szinkronizálódik egyetlen jegykezelő szolgáltatóval sem. Lásd: [Projektek](/hu-HU/kezikonyv/gyakorlati-utmutatok/projektek/).
 
-**Control Center Connect**: Opcionális szolgáltatás, amely a szolgáltatói bejelentkezéseket (GitHub, Google Calendar, Linear) futtatja azoknak a szervereknek vagy munkaterületeknek, amelyek a saját alkalmazásuk helyett ezt választották: a Control Center által üzemeltetett, egy szervezet által futtatott (`cc-connect`, vagy a `cc_server`-be a `/connect` alá csatolva), vagy egyik sem. Hitelesítőadat-pecséteket és egyetlen repóra szóló GitHub-tokeneket ad vissza, és soha nem látja a repók tartalmát. Lásd: [Control Center Connect](/hu-HU/kezikonyv/referencia/connect/).
+**Megbeszélés**: Helyileg a gépeden átírt felvétel, a beszélők megkülönböztetésével, jegyzetek, teendők és döntések összefoglalójával. Lásd: [Megbeszélések](/hu-HU/kezikonyv/fogalmak/megbeszelesek/).
 
-**Hitelesítőadat-pecsét**: Titkosított hitelesítő adat (`credential_seal`), amelyet csak az a Connect tud megnyitni, amely létrehozta; a szolgáltatóhoz, a Connect címéhez, a telepítési azonosítóhoz, a munkaterülethez, a fiókhoz, az alkalmazáshoz és a titokgenerációhoz kötött. A szerver a pecsétet és azt a telepítési azonosítót tárolja, amelyhez készült; a hozzáférési tokenek a memóriában maradnak. Az a pecsét, amelynek telepítési azonosítója már nem egyezik, elvetésre kerül, és a tulajdonosa újra bejelentkezik.
+**Hangprofil**: Mentett hang, amely egy munkaterületen belül a felvételeken keresztül felismeri a beszélőt. Lásd: [Megbeszélések](/hu-HU/kezikonyv/fogalmak/megbeszelesek/).
 
-**Telepítési azonosító**: Egy szerver identitása egy adott Connect-cím felé (`install_id`), a titokfájljában lévő telepítési kulcsból származtatva. A Connect telepítési azonosító alapján engedélyezi a szervereket. A kulcs cseréje új azonosítót ad, és mindenkit kijelentkeztet a Connect-sávokból.
+**Naptáresemény**: Egy csatlakoztatott Google Naptárból szinkronizált bejegyzés. A megbeszélés egy felvétel; az esemény az a találkozó, amelyhez tartozhat. Lásd: [Naptár](/hu-HU/kezikonyv/fogalmak/naptar/).
 
-**Telepítési kötés**: A Connect nyilvántartása (`install_binding`) arról, melyik egyetlen szerverhez kötődik egy Slack-csapat. A GitHub-telepítéseknek nincs ilyen: bármely szerver, amelyre egy tag bejelentkezik, használhatja őket.
+## Kliensek és telepítés
 
-**Bejelentkezési sáv**: Egy szolgáltató böngészős bejelentkezése — `github`, `google`, `linear`, `linear_app` vagy `slack`. Saját alkalmazások mellett a sáv a (szerver vagy munkaterület) saját alkalmazásán fut, ha az teljesen be van állítva, egyébként nem érhető el; ha a Connect van kiválasztva, a Connect futtatja. Egyik sem esik vissza a másikra, a részben beállított saját alkalmazás pedig hiba.
+**cc_server**: A fejnélküli szerver, amely az adatokat birtokolja, és futtatja az ügynököket, a pipeline-okat és mindent mást. Az asztali, a webes és a telefonos alkalmazások csak azt jelenítik meg, amit kiszolgál. Lásd: [Architektúra](/hu-HU/kezikonyv/fogalmak/architektura/).
+
+**Asztali alkalmazás**: Az alkalmazás macOS-re, Windowsra és Linuxra. Saját szervert futtat, vagy egy másik helyen lévő szerverhez csatlakozik. Lásd: [Asztali alkalmazás](/hu-HU/kezikonyv/gyakorlati-utmutatok/asztali-alkalmazas/).
+
+**Telefonos alkalmazás**: A telefonos kliens, amelyet QR-kóddal párosítasz a szerveddel. Közvetlenül éri el a szervert, vagy egy végpontok közötti lezárt reléen keresztül, és kevesebbre képes, mint az asztali alkalmazás. Lásd: [Telefon használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/hasznalat-telefonon/).
+
+**Relé**: Az a közvetítő, amely a párosított eszköz forgalmát továbbítja, ha az nem éri el közvetlenül a szervert. Csak lezárt kereteket továbbít, és nem tudja őket elolvasni. Lásd: [Távoli vezérlés](/hu-HU/kezikonyv/fogalmak/tavoli-vezerles/).
+
+**Flotta-munkavégző**: A `cc_worker`, egy olyan gép, amely feladatokat vesz át egy szervertől, és lefuttatja őket. Saját adatot nem tart. Lásd: [Flotta-munkavégző futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/flotta-worker-futtatasa/).
+
+**Control Center Connect**: Opcionális szolgáltatás, amely a szolgáltatói bejelentkezéseket (GitHub, Google, Linear, Slack) futtatja azoknak a szervereknek, amelyek nem regisztrálják saját alkalmazásaikat: a Control Center üzemeltetésében, saját üzemeltetésben vagy kikapcsolva. Soha nem látja a repók tartalmát. Lásd: [Control Center Connect](/hu-HU/kezikonyv/referencia/connect/).
+
+**Bejelentkezési sáv**: Egy szolgáltató böngészős bejelentkezése: `github`, `google`, `linear`, `linear_app` vagy `slack`. A saját alkalmazásodon vagy a Connecten fut, attól függően, melyik van kiválasztva, és soha nem vált át a másikra. Lásd: [Control Center Connect](/hu-HU/kezikonyv/referencia/connect/).
+
+**Telepítési azonosító**: Egy szerver identitása egy adott Connect felé, amely ez alapján engedélyezi a szervereket. A szerver telepítési kulcsának cseréje új azonosítót ad, és mindenkit kijelentkeztet a Connect-sávokból. Lásd: [Control Center Connect](/hu-HU/kezikonyv/referencia/connect/).
+
+**Kiértékelési csomag**: A munkaterület tesztje az ügynök viselkedéséről: egy prompt, egy célügynök és mód, valamint értékelők. Öt kezdő csomag jár minden munkaterülethez; a **Megfigyelhetőség → Minőség** listázza őket. Lásd: [Kiértékelések és minőség](/hu-HU/kezikonyv/fogalmak/kiertekelesek-es-minoseg/).
 
 ## Lásd még
 

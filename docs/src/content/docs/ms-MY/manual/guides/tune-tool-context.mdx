@@ -1,77 +1,50 @@
 ---
 title: Laras konteks alat ejen
-description: Periksa apa yang sebenarnya dihantar oleh sesuatu larian, ubah alat mana yang dimuatkan lebih awal, dan tentukan sama ada pilihan alat yang lemah ialah kegagalan pengambilan atau masalah prompt.
+description: Lihat apa yang sebenarnya dihantar oleh larian, tentukan sama ada pilihan alat yang lemah disebabkan kegagalan pengambilan atau masalah prompt, dan semak sama ada cache prompt berfungsi.
 slug: ms-MY/manual-pengguna/panduan-cara/laras-konteks-alat
-sourceHash: 22a4306a97aa8da0332f8e3e20e06ed86119f1d5
+sourceHash: 35071cb461088cb22fa2d65b517cdfa1dd68c5b8
 ---
 
-Panduan ini merangkumi kerja praktikal di sekeliling permukaan alat dua peringkat: melihat apa yang dihantar oleh sesuatu larian, mengubahnya, dan mendiagnosis ejen yang memilih alat yang salah. Untuk mengetahui mengapa ia berfungsi begini, baca [Konteks alat dan caching prompt](/ms-MY/manual-pengguna/konsep/konteks-alat).
+Untuk sebab ejen hanya melihat sebahagian alat pada mulanya, baca [Konteks alat dan cache prompt](/ms-MY/manual-pengguna/konsep/konteks-alat/).
 
 ## Lihat apa yang sebenarnya dihantar oleh sesuatu larian
 
-Buka sesuatu perbualan dan ketik penunjuk penggunaan konteks pada pengepala perbualan. Ia membina semula permukaan tepat yang akan dihantar oleh penghantaran seterusnya, tanpa menjalankan apa-apa. **Lihat lagi** (atau perintah `/context`) membuka penjelajah konteks penuh, tempat anda boleh memeriksa setiap alat.
+1. Buka perbualan dan pilih penunjuk penggunaan konteks dalam pengepala perbualan. Ia membina semula permukaan yang akan dihantar oleh larian seterusnya, tanpa menjalankan apa-apa.
+2. Pilih **Lihat lagi** (atau taip `/context`) untuk membuka penjelajah konteks.
+3. Baca segmen alat:
+   - **Takrifan alat** dan **Alat MCP & dinamik**: set langsung, dengan kos token sebenar setiap alat.
+   - **Alat dimuatkan atas permintaan**: indeks tertunda. Setiap entri hanya dicaj pada namanya; buka satu untuk melihat skema yang *akan* dikenakannya jika larian memuatkannya.
 
-Dua segmen penting di sini:
-
-- **Takrifan alat** dan **Alat MCP & dinamik** — set langsung, dengan kos token sebenar setiap alat.
-- **Alat dimuatkan atas permintaan** — indeks tertunda. Setiap entri hanya dicaj pada namanya, kerana nama itulah sahaja yang dibawa oleh permintaan; membuka satu entri masih menunjukkan huraian dan skema penuhnya, jadi anda boleh melihat apa yang *akan* dikenakannya jika larian itu menariknya masuk.
-
-Dalam larian dengan `repl`, alat yang dicapai oleh skrip dinamakan dalam arahan sistem dan tidak muncul dalam mana-mana segmen.
-
-Jika segmen tertunda kosong, penundaan dimatikan untuk pelayan ini. Semak `--tool-deferral` pada [CLI `cc_server`](/ms-MY/manual-pengguna/rujukan/cli-cc-server).
-
-## Ubah alat mana yang dimuatkan lebih awal
-
-Set langsung ialah polisi, bukan konfigurasi — ia terletak dalam `ModeToolPolicy` (`packages/cc_domain/lib/features/mcp/domain/value_objects/mode_tool_policy.dart`) dan terpakai pada setiap larian:
-
-- `directTools` — dua belas alat yang dipanggil secara langsung oleh setiap larian: `read`, `write`, `edit`, `search`, `find`, `bash` dan `read_output`; `ask_user` dan `task`; `todo_write`, `search_memory` dan `send_message`.
-- `residentDiscovery` — `search_tools` dan `list_my_tools`. Jangan buang ini; inilah cara ejen mencapai semua yang lain. Larian dengan `repl` mendapat `search_tools` apabila sesuatu alat dimuatkan pada penggunaan pertama, dan tidak mendapat `list_my_tools`.
-- `directNamesFor(mode)` — alat yang ditambah oleh [modus](/ms-MY/manual-pengguna/konsep/modus/) tertentu untuk gelungnya sendiri: kata kerja semakan dalam modus semakan, `submit_plan` dalam modus pelan dan `propose_orchestration` dalam modus orkestrasi.
-
-Dua peraturan semasa menyuntingnya:
-
-**Tambah alat hanya jika kebanyakan larian menggunakannya.** Setiap nama menanggung kos skemanya pada setiap permintaan bagi setiap larian, selamanya. Alat yang penting apabila digunakan tetapi jarang secara keseluruhan tergolong di luar set langsung — ejen tetap akan mencapainya, daripada skrip atau dengan memuatkannya pada penggunaan pertama.
-
-**Gunakan nama sebenar alat itu.** Nama langsung yang tidak sepadan dengan mana-mana alat bersifat lengai: tiada ralat, tiada amaran, alat itu hanya kekal di luar set langsung. `test/tooling/resident_tool_names_test.dart` menangkap perkara ini, mengekalkan set langsung bagi setiap modus pada paling banyak 20 alat dan mengekalkan setiap modus pada paling banyak 40 alat yang dihantar terlebih dahulu, dan itulah tujuan latihan ini — melepasi julat itu, pemilihan alat merosot secara boleh diukur.
-
-Kata kerja yang diperlukan dan yang dipin bagi sesuatu modus ditambah secara automatik, jadi anda tidak pernah perlu menyenaraikan kata kerja output modus itu sendiri.
+Dalam larian dengan `repl`, alat yang dicapai oleh skrip dinamakan dalam prompt sistem dan tidak muncul dalam mana-mana segmen. Jika **Alat dimuatkan atas permintaan** kosong, penundaan dimatikan pada pelayan ini: semak `--tool-deferral` pada [CLI `cc_server`](/ms-MY/manual-pengguna/rujukan/cli-cc-server/).
 
 ## Diagnosis pilihan alat yang buruk
 
-Apabila ejen menggunakan alat yang salah atau mendakwa ia tidak boleh melakukan sesuatu, tentukan yang mana antara tiga perkara ini yang telah berlaku.
+Apabila ejen menggunakan alat yang salah atau mendakwa ia tidak boleh melakukan sesuatu:
 
-### 1. Adakah ia mencarinya?
-
-Setiap larian merekodkan alat tertunda yang dimuatkannya dan apa yang mencetuskannya — panggilan terus mengikut nama, atau pertanyaan `search_tools`. Buka strim peristiwa larian itu (**Tetapan → Ruang kerja → Ejen** → ejen → **Log** → **Lihat**) dan cari `[harness] loaded N deferred tool(s)`.
-
-- **Tiada apa dilog, dan ejen berkata keupayaan itu tiada** — ia tidak pernah mencarinya. Itu masalah prompt, bukan masalah pengambilan: indeks tertunda berada dalam prompt sistemnya bersama arahan supaya tidak mengisytiharkan sesuatu keupayaan tiada sehingga sesuatu carian kembali kosong.
-- **Carian dilog, tetapi tiada apa dimuatkan** — kegagalan pengambilan yang tulen. Pergi ke langkah 2.
-- **Alat dimuatkan, yang salah digunakan** — alat yang ditemuinya terlalu serupa. Pergi ke langkah 3.
-
-### 2. Betulkan kegagalan pengambilan
-
-`search_tools` memadankan nama, huraian dan nama argumen. Kegagalan hampir selalu bermakna huraian itu tidak mengandungi perkataan yang digunakan oleh ejen.
-
-Tambahkan perkataan itu. Huraian ialah indeks pengambilan, jadi **panjangkannya dan bukan memangkasnya** — tulis perbendaharaan kata yang benar-benar akan ditaip oleh pengendali ("tetapkan", "serahkan", "berikan kepada"), bukan hanya kata nama dalaman. Memangkas huraian untuk menjimatkan token merugikan anda pada padanan carian dan ketepatan pemilihan sekali gus, dan hampir tidak menjimatkan apa-apa berbanding skema.
-
-Jika alat yang betul wujud tetapi kedudukannya rendah, itulah tujuan argumen `limit`; huraian alat itu sendiri memberitahu ejen supaya meluaskan carian yang kelihatan hampir tetapi tersasar.
-
-### 3. Betulkan alat yang kelihatan seiras
-
-Jika dua alat mempunyai huraian yang akan dibaca sama oleh seseorang yang belum tahu bezanya, model itu sedang meneka. Cantumkan kedua-duanya menjadi satu alat dengan argumen yang membezakan.
-
-`ticket_relation` dan `ticket_pr_link` mengikut pola ini: masing-masing mengendalikan pemautan dan penyahlautan melalui argumen yang membezakan. Pilihan yang dibuat *di dalam* satu panggilan, dengan konteks penuh permintaan itu, lebih boleh dipercayai daripada pilihan yang dibuat antara dua huraian yang kelihatan seiras.
-
-Kekalkan alat sebagai berasingan apabila ia memerlukan pengawalan kelulusan, pengauditan atau pemaparan yang berbeza — itulah sebab penggabungan akan merugikan anda sesuatu yang nyata.
+1. Buka log larian: **Tetapan → Ruang kerja → Ejen**, pilih ejen, kemudian **Log** dan **Lihat** pada larian itu.
+2. Cari `[harness] loaded N deferred tool(s)`, dan baca apa yang berlaku:
+   - **Tiada apa dilog, dan ejen berkata keupayaan itu tiada**: ia tidak pernah mencarinya. Itu masalah prompt, bukan masalah pengambilan; suruh ia mencari alat itu.
+   - **Carian dilog, tetapi tiada apa dimuatkan**: kegagalan pengambilan. Pergi ke langkah 3.
+   - **Alat dimuatkan, yang salah digunakan**: alat yang ditemuinya terlalu serupa. Pergi ke langkah 4.
+3. Betulkan kegagalan pengambilan. `search_tools` memadankan mengikut nama, huraian dan nama argumen, jadi kegagalan hampir selalu bermakna huraian itu tidak mempunyai perkataan yang digunakan oleh ejen. Bagi alat pelayan MCP yang anda sambungkan, tambahkan perkataan itu pada huraiannya ("assign", "hand off", "give to"). Panjangkan huraian, jangan pendekkan: ia ialah indeks carian.
+4. Betulkan alat yang serupa rupa. Jika dua alat pelayan anda mempunyai penerangan yang kelihatan sama kepada orang yang belum tahu perbezaannya, gabungkannya menjadi satu alat dengan argumen yang membezakannya. Kekalkan sebagai berasingan jika ia memerlukan kelulusan yang berbeza.
 
 ## Pastikan cache prompt berfungsi
 
-Kadar hit cache muncul dalam **Kebolehcerapan → Wawasan** sebagai **Kadar cache**. Perbualan panjang yang sihat berada pada kadar yang tinggi; jika ia sentiasa rendah, ada sesuatu yang menulis semula awalan pada setiap pusingan.
+1. Buka **Kebolehcerapan → Wawasan** dan baca **Kadar cache**. Perbualan yang berjalan lama sepatutnya kekal tinggi.
+2. Jika ia kekal rendah, sesuatu menulis semula permulaan arahan setiap pusingan. Punca lazim:
+   - **Perubahan model atau usaha pada pertengahan perbualan.** Kedua-duanya mengubah awalan. Menjalankan subejen pada usaha yang lebih rendah untuk menjimatkan wang boleh menelan kos yang lebih tinggi daripada penjimatan melalui perkongsian cache yang hilang.
+   - **Pemampatan yang kerap.** Pemampatan menulis semula sejarah, jadi mampatkan jarang dan mendalam, bukan kerap dan cetek.
+   - **Teks yang berubah awal dalam prompt**, seperti cap masa dalam arahan atau peraturan ejen.
 
-Punca biasa, mengikut susunan kebarangkalian:
+Untuk menyemak sama ada perubahan kelakuan datang daripada permukaan alat yang ditangguhkan, mulakan semula pelayan dengan `--tool-deferral=off` dan bandingkan. Jika kelakuan itu kekal, penangguhan bukan puncanya.
 
-- **Apa-apa yang tidak deterministik pada awal prompt.** Cap masa, id permintaan, atau set yang diulang dalam susunan yang berbeza-beza sudah cukup untuk melakukannya.
-- **Perubahan model atau usaha pada pertengahan perbualan.** Kedua-duanya mengubah awalan. Subejen amat mudah tersalah di sini: menjalankan anak pada usaha yang lebih rendah untuk menjimatkan wang boleh menelan kos yang lebih tinggi daripada penjimatan melalui perkongsian cache yang hilang.
-- **Pemampatan yang kerap.** Pemampatan menulis semula sejarah secara reka bentuk, jadi kosnya nyata; penyelesaiannya ialah memampatkan secara jarang dan mendalam, bukan kerap dan cetek.
+## Konsep berkaitan
 
-Mematikan penundaan dengan `--tool-deferral=off` ialah ujian A/B yang sah untuk mengasingkan sama ada sesuatu perubahan tingkah laku datang daripada permukaan dua peringkat. Dengan ia dimatikan, larian menghantar takrifan setiap alat yang diterima, kecuali bahawa larian dengan `repl` masih memanggil daripada skrip alat yang boleh dipanggil oleh skrip, jadi jika tingkah laku itu berterusan apabila ia dimatikan, penundaan bukan puncanya.
+- [Konteks alat dan caching prompt](/ms-MY/manual-pengguna/konsep/konteks-alat/)
+- [Mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/)
+
+## Panduan berkaitan
+
+- [Gunakan pelayan MCP](/ms-MY/manual-pengguna/panduan-cara/pelayan-mcp/)
+- [Diagnosis ejen](/ms-MY/manual-pengguna/panduan-cara/diagnosis-ejen/)

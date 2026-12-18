@@ -35,7 +35,7 @@ export 'orchestration_dao.dart';
 export 'paired_device_dao.dart';
 export 'peer_ask_dao.dart';
 export 'pipeline_dao.dart';
-export 'pipeline_template_dao.dart';
+export 'pipeline_run_dao.dart';
 export 'pipeline_trigger_dao.dart';
 export 'plan_studio_dao.dart';
 export 'pr_reminder_dao.dart';

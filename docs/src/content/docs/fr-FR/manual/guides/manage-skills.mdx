@@ -2,32 +2,12 @@
 title: Installer et gérer des skills
 description: Installez et mettez à jour les skills de l’espace de travail via le filtre de l’analyse, puis comparez des révisions enregistrées à des évaluations de skills budgétées.
 slug: fr-FR/manuel/guides/gerer-skills
-sourceHash: 09e63b389de7b11987195a8554c734f244899f03
+sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
 ---
 
-Ce guide vous montre comment remplir un espace de travail avec des skills venus
-de GitHub : ajoutez un dépôt comme source, installez les skills que vous voulez
-en tirer, et tenez-les à jour au fil du temps. Vous pouvez aussi évaluer une
-révision enregistrée par rapport à une base de référence appariée avant de
-décider de la conserver.
+Les skills se trouvent dans **Paramètres → Espace de travail → Compétences**, en deux onglets : **Installée** (les skills de cet espace de travail, avec un éditeur **Nouvelle compétence**) et **Sources** (les dépôts GitHub à partir desquels installer). Les skills que vous installez n’appartiennent qu’à cet espace de travail.
 
-Ce qu’il faut savoir avant de commencer : **un dépôt source n’est pas digne de
-confiance.** Son nom, sa description et son nombre d’étoiles sont écrits par
-celui à qui il appartient. Chaque installation passe par le filtre de l’analyse
-antivirus avant que quoi que ce soit n’atteigne le disque ou le prompt d’un
-agent. Ce verdict est un contrôle d’admission, pas une preuve qu’un skill est
-sûr ou utile. Lisez la
-[section sur les skills du modèle d’agent](/fr-FR/manuel/concepts/modele-agent/)
-pour le modèle d’installation et [Évaluations et
-qualité](/fr-FR/manuel/concepts/evaluations-et-qualite/) pour savoir en quoi les
-preuves comportementales diffèrent d’une analyse.
-
-Les skills se trouvent dans **Paramètres → Espace de travail → Compétences**
-(`/workspaces/<id>/settings/workspace/skills`). Ils sont limités à l’espace de
-travail : les skills que vous installez ici n’appartiennent qu’à cet espace. La
-page comporte deux onglets : **Installées** (les skills locaux, dont un éditeur
-**Nouvelle compétence**) et **Sources** (les catalogues GitHub). Les deux
-écritures passent par le même filtre d’analyse.
+Un dépôt source n’est pas digne de confiance : son nom, sa description et son nombre d’étoiles sont écrits par celui à qui il appartient. Chaque installation et chaque enregistrement passe par l’analyse antivirus avant que quoi que ce soit n’atteigne le disque ou le prompt d’un agent. Un passage réussi est un contrôle d’admission, pas une preuve qu’un skill est sûr ou utile. Voir [Le modèle d’agent](/fr-FR/manuel/concepts/modele-agent/#skills).
 
 ## Ajouter un dépôt de skills
 
@@ -37,95 +17,33 @@ page comporte deux onglets : **Installées** (les skills locaux, dont un édite
 3. Collez l’URL d’un dépôt GitHub, par exemple
    `https://github.com/anthropics/skills`, et confirmez.
 
-Le serveur vérifie que le dépôt existe et qu’il est visible avec ses
-identifiants, puis l’ajoute à la barre latérale gauche. Il n’y a aucun magasin
-curaté au milieu : n’importe quel dépôt GitHub fait l’affaire, ce qui signifie
-aussi que c’est à vous de juger la réputation — un nombre d’étoiles est un
-indice, jamais une garantie.
-
-Les skills d’un dépôt sont les répertoires qui contiennent un `SKILL.md`
-(jusqu’à trois niveaux de profondeur, plus la disposition du marché de plugins
-Claude `plugins/<plugin>/skills/<skill>`, les arborescences de dépendances et
-de code tiers étant ignorées). Si la grille indique ensuite que le dépôt n’a
-aucun skill, c’est exactement ce que cela veut dire : aucun répertoire qu’il
-contient ne suit la convention des skills.
-
-## Examiner un skill avant de l’installer
-
-Sélectionnez un dépôt dans la barre latérale ; ses skills apparaissent sous
-forme de grille à droite, surmontée d’un champ de filtre qui restreint le
-catalogue par nom, description ou slug. Cliquez sur une carte pour ouvrir la vue
-détaillée. Elle affiche trois choses :
-
-- **Le README**, rendu en markdown — le `README.md` du répertoire du skill, ou
-  le corps du `SKILL.md` lorsqu’il n’y a pas de README.
-- **L’aperçu de l’analyse** — le verdict (`pass`, `warn` ou `quarantine`), les
-  capacités que déclare le contenu du skill (exécute le shell, écrit des
-  fichiers, accès réseau…) et chaque constat relevé par l’analyseur.
-- **Le nombre de fichiers** — une installation écrit tout le répertoire du
-  skill, et pas seulement son `SKILL.md`.
-
-L’aperçu analyse exactement les octets qu’une installation écrirait, donc le
-verdict que vous voyez est celui que l’installation recevra ; rien n’est
-réévalué dans votre dos.
+Les skills d’un dépôt sont les répertoires qui contiennent un `SKILL.md`. Si le dépôt n’affiche aucun skill, aucun répertoire qu’il contient ne respecte cette convention.
 
 ## Installer un skill
 
-1. Ouvrez la vue détaillée du skill.
-2. Lisez le verdict d’analyse. Pour un verdict `warn` ou `pass`, appuyez sur
-   **Installer**.
-3. Pour un verdict `quarantine`, l’installation reste désactivée jusqu’à ce que
-   vous cochez **Je comprends le risque — installer quand même**. Ce forçage
-   est consigné, pas présumé.
+1. Sélectionnez le dépôt dans la barre latérale et cliquez sur la carte d’un skill. La vue détaillée affiche son README, le **Verdict d'analyse** (**Réussi**, **Avertissement** ou **En quarantaine**) avec les capacités et les constats qui le motivent, ainsi que le nombre de fichiers qu’il écrit.
+2. Appuyez sur **Installer**.
+3. Pour un skill **En quarantaine**, l’installation reste désactivée jusqu’à ce que vous cochiez
+   **Je comprends le risque — installer quand même**. Ce forçage est consigné.
 
-L’installation écrit le répertoire du skill dans l’espace de travail, enregistre
-une épingle dans `skills-lock.json` (dépôt source, chemin, le commit d’origine
-et un hachage de contenu), et le skill devient disponible pour les agents de
-l’espace de travail. Une carte marquée **Nom déjà utilisé** signifie qu’un autre
-skill possède déjà ce nom en local — désinstallez-le d’abord.
+L’aperçu analyse les fichiers exacts qu’une installation écrirait, de sorte que le verdict que vous voyez est celui que reçoit l’installation. L’installation épingle le skill au commit dont il provient dans `skills-lock.json`. Une carte marquée **Nom déjà utilisé** signifie qu’un autre skill possède déjà ce nom localement : désinstallez-le d’abord.
 
 ## Mettre les skills à jour au fil du temps
 
-Les cartes des skills installés portent des badges : **Installé**, ou **Mise à
-jour disponible** lorsque le dépôt a dépassé le commit que vous avez épinglé.
-Ouvrez la vue détaillée et appuyez sur **Mettre à jour** pour récupérer le skill
-au nouveau commit. Une mise à jour passe par le même filtre d’analyse qu’une
-installation — un skill dont la nouvelle version est mise en quarantaine est
-refusé et la version que vous aviez reste en place. Le hachage de l’ancienne
-version est conservé comme référence de retour arrière dans le fichier de
-verrouillage.
+Une carte affiche **Mise à jour disponible** lorsque le dépôt a dépassé le commit épinglé. Ouvrez la vue détaillée et appuyez sur **Mettre à jour**. Une mise à jour passe par la même analyse ; une nouvelle version mise en quarantaine est refusée et la version que vous aviez reste en place.
 
 ## Évaluer un skill
 
 1. Ouvrez **Paramètres → Espace de travail → Compétences**, sélectionnez le
    skill installé et enregistrez vos modifications. Dans **Évaluation de la
    compétence**, vérifiez le hachage du paquet.
-2. Sélectionnez **Lancer l’évaluation**. Choisissez un **Corpus de tâches**
-   correspondant à l’usage du skill et un **adaptateur**. Le harnais intégré
-   utilise un fournisseur configuré et un modèle compatible avec les outils.
-   **Claude Code** utilise le compte géré par défaut de Claude et un
-   identifiant de modèle concret ; connectez-vous d’abord dans **Paramètres → Serveur → Fournisseurs de modèles → Comptes Claude Code**. Il n’emprunte pas la connexion personnelle de l’opérateur du
-   serveur.
+2. Sélectionnez **Lancer l’évaluation**. Choisissez un **Corpus de tâches** correspondant à l’usage du skill et un **Adaptateur** : le **Harnais intégré** utilise un fournisseur configuré et un modèle compatible avec les outils ; **Claude CLI** utilise le compte Claude géré par défaut (connectez-vous d’abord dans **Paramètres → Serveur → Fournisseurs de modèles → Comptes Claude Code**) et un identifiant de modèle concret.
 3. Choisissez une **Comparaison** dans le tableau ci-dessous.
 4. Réglez **Répétitions par tâche** (1–20) et **Budget (cents US)**. Par
    exemple, `100` signifie 1 dollar US. Sélectionnez **Lancer l’évaluation**
    pour autoriser le travail payant du fournisseur.
 5. Suivez la campagne dans **Observabilité → Qualité**, ou revenez via
    **Ouvrir Qualité** dans le panneau du skill.
-
-Pour les abonnements Claude Code et Codex OAuth, le budget est un **seuil
-d’arrêt d’utilisation équivalente à l’API**, pas un plafond de facturation ni une
-mesure du quota d’abonnement. `100` admet un seuil de 1 dollar US : un appel en
-cours peut le dépasser, mais aucun autre appel ne démarre dès que l’utilisation
-déclarée l’atteint. Une utilisation inconnue arrête elle aussi les appels
-suivants. Un petit budget peut laisser la comparaison partielle ; il ne promet
-pas de terminer le corpus sélectionné.
-
-Les fournisseurs à clé API conservent des réservations prudentes par appel,
-fondées sur les limites de jetons et la tarification documentées. Ils peuvent
-refuser `100` avant toute dépense lorsqu’un seul appel réservé en toute sécurité
-a besoin de plus. L’erreur indique le modèle sélectionné et la réservation
-minimale ; choisissez un modèle moins cher ou augmentez ce budget.
 
 | Comparaison | Servez-vous-en pour répondre |
 | --- | --- |
@@ -139,58 +57,23 @@ l’historique des campagnes. Évaluez une révision avant de la remplacer si vo
 voulez l’utiliser comme base de référence ; l’historique Git arbitraire n’est
 pas importé.
 
-Les modifications non enregistrées, un hachage indisponible et le mode démo en
-lecture seule désactivent le lancement. Le serveur vérifie aussi l’accès à
-l’espace de travail et au dépôt, la quarantaine de l’analyse, la politique
-d’actions, la prise en charge des modèles, la tarification et le confinement de
-l’exécution. Résolvez une vérification échouée plutôt que de la contourner.
-L’identité du fournisseur et du modèle est consignée, mais un alias de modèle
-distant ne fige pas les poids sous-jacents du fournisseur.
+Avec un abonnement Claude ou Codex, le budget est un seuil d’arrêt sur l’usage équivalent API, et non une limite de facturation : un appel en cours peut le dépasser, après quoi aucun nouvel appel ne démarre. Un petit budget peut laisser la comparaison incomplète. Les fournisseurs à clé d’API réservent le coût de chaque appel à l’avance et peuvent refuser de démarrer lorsqu’un appel dépasse le budget ; l’erreur indique le modèle et le minimum. Choisissez un modèle moins coûteux ou augmentez le budget.
 
-### Inspecter, annuler et exporter
+Les modifications non enregistrées, un hachage indisponible et le mode démo en lecture seule désactivent le lancement. Le serveur vérifie aussi l’accès à l’espace de travail et au dépôt, la quarantaine de l’analyse, la politique d’actions, la prise en charge du modèle, la tarification et le confinement de l’exécution. Résolvez une vérification échouée plutôt que de la contourner.
 
-Lisez la couverture et les dépenses aux côtés des résultats par tâche et des
-régressions. Ouvrez les tentatives individuelles pour examiner les chargements
-de skills observés, les événements d’outils, les erreurs et les preuves des
-vérificateurs. Les résultats **Partiels**, **Obsolètes** et **Non concluants**
-ne sont pas des recommandations d’adopter une révision. Le hachage d’un rapport
-identifie le paquet capturé, pas nécessairement le paquet actuellement installé.
+### Lire, annuler et exporter
 
-Utilisez **Annuler l’exécution** pour le travail en file ou actif. Les tentatives
-terminées restent visibles ; l’annulation ne rembourse pas le travail du
-fournisseur déjà effectué. **Copier le JSON expurgé** copie dans le
-presse-papiers un export de preuves borné, pas un paquet complet de relecture
-d’une source privée. Voir [Évaluations et
-qualité](/fr-FR/manuel/concepts/evaluations-et-qualite/) pour les preuves et les
-limites de la plateforme.
+Les résultats partiels, périmés et indécis (**Aucune décision (preuves insuffisantes)**) ne sont pas des recommandations d’adopter une révision. Ouvrez les tentatives individuelles pour voir les chargements de skills, les événements d’outils, les erreurs et les preuves du vérificateur. **Annuler l’exécution** arrête le travail en file d’attente ou en cours ; les tentatives terminées restent et l’usage dépensé n’est pas remboursé. **Copier le JSON expurgé** copie un export borné des preuves. Voir [Évaluations et qualité](/fr-FR/manuel/concepts/evaluations-et-qualite/) pour savoir comment lire les preuves.
 
 ### Réévaluer après les mises à jour
 
-La réévaluation automatique payante est **désactivée par défaut**. Après avoir
-évalué la révision actuelle, choisissez une campagne sous **Configuration de la
-politique de mise à jour** et sélectionnez **Activer les évaluations des mises à
-jour**. Modifier cette politique exige la permission d’administrateur de
-l’espace de travail. La campagne choisie fournit le corpus, l’adaptateur, le
-fournisseur/modèle, la comparaison, les répétitions et le budget.
-
-Les modifications de contenu admises par la suite planifient du travail
-budgété ; les hachages inchangés sont dédupliqués. **Désactiver les évaluations
-des mises à jour** empêche les admissions automatiques futures. Utilisez
-**Annuler l’exécution** pour une campagne déjà admise. Les rapports historiques
-restent attachés aux hachages de leurs paquets d’origine ; la réévaluation ne
-publie, n’active ni ne réécrit un skill.
+La réévaluation payante est **désactivée par défaut**. Après l’évaluation de la révision actuelle, un administrateur de l’espace de travail choisit une campagne sous **Configuration de la politique de mise à jour** et active **Évaluations des mises à jour**. Chaque changement de contenu ultérieur lance alors une exécution budgétée avec les réglages de cette campagne. La désactivation arrête les exécutions futures ; **Annuler l’exécution** arrête celle qui a déjà démarré.
 
 ## Désinstaller un skill, supprimer un dépôt
 
-**Désinstaller** (dans la vue détaillée d’un skill installé, ou par suppression
-dans l’onglet Installées) retire ensemble le répertoire du skill et son épingle
-de verrouillage — un skill désinstallé ne laisse rien derrière lui.
+**Désinstaller** (dans la vue détaillée d’un skill installé, ou par suppression dans l’onglet Installée) retire ensemble le répertoire du skill et son épingle de verrouillage.
 
-**Supprimer un dépôt** de la barre latérale ne retire que le catalogue : les
-skills que vous en avez installés restent installés et continuent de se mettre à
-jour, car une épingle enregistre le dépôt par son nom plutôt que par une
-référence à l’entrée source. Rajoutez le dépôt si vous voulez le parcourir de
-nouveau.
+**Supprimer un dépôt** de la barre latérale ne retire que le catalogue : les skills que vous en avez installés restent installés et continuent de se mettre à jour.
 
 ## Invoquer un skill
 
@@ -202,21 +85,9 @@ n’entrent jamais en collision avec les commandes slash intégrées (`/plan`,
   l’agent
 - `/skill:<repo>:<name>` — un skill fourni par un dépôt extrait dans cet espace
 
-`/skill:plan` est ce qui
-atteint un skill nommé `plan` ; `/plan` est toujours la commande intégrée.
-
 ## Skills limités à un dépôt
 
-Un dépôt extrait peut fournir ses propres skills, dans `.agents/skills/`,
-`.agent/skills/`, `.claude/skills/`, `.opencode/skills/` ou `skills/`. Ceux-là
-ne s’installent **pas** via cette page. Un agent ne porte que les skills du
-dépôt dans lequel il travaille actuellement ; ils sont échangés lorsqu’il change
-de dépôt. Le compositeur n’est pas limité de cette façon :
-`/skill:<repo>:<name>` atteint n’importe quel dépôt de l’espace.
-
-Les skills de dépôt passent la même analyse à échec fermé (`pass` / `warn` /
-`quarantine`) avant que leur frontmatter n’atteigne un prompt. `warn` est admis ;
-`quarantine` est retenu, sans forçage par l’opérateur sur ce chemin.
+Un dépôt extrait peut fournir ses propres skills, dans `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` ou `skills/`. Ceux-là ne s’installent **pas** via cette page. Un agent ne porte que les skills du dépôt dans lequel il travaille actuellement ; ils sont échangés lorsqu’il change de dépôt. Ces skills passent la même analyse ; un skill mis en quarantaine est retenu, sans possibilité de forçage.
 
 Voir [Skills limités à un dépôt](/fr-FR/manuel/concepts/modele-agent/#skills-limités-au-dépôt) et
 [Commandes slash](/fr-FR/manuel/reference/commandes-slash/).
@@ -225,6 +96,7 @@ Voir [Skills limités à un dépôt](/fr-FR/manuel/concepts/modele-agent/#skills
 
 - [Discuter avec un agent](/fr-FR/manuel/guides/discuter-avec-agent/)
 - [Créer et configurer un agent](/fr-FR/manuel/guides/creer-agent/)
+- [Gérer la mémoire de l’espace de travail](/fr-FR/manuel/guides/gerer-memoire/) : les modifications de skills que proposent les agents
 
 ## Concepts connexes
 

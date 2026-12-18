@@ -2,7 +2,7 @@
 title: 使用情況分析
 description: 開啟使用情況分析後 Control Center 會記錄甚麼、由誰決定，以及哪些內容永遠不會傳送。
 slug: zh-HK/手冊/參考/使用情況分析
-sourceHash: 280a98647288250344d8d92332ab5e50fe174b84
+sourceHash: baaa9ad7ee7984efca276d08016773fa9a2912e4
 ---
 
 Control Center 可以把**假名化的使用事件**傳送到一個 [Umami](https://umami.is) 實例。使用情況分析**預設關閉，直至伺服器營運者把它開啟**。這項設定屬於伺服器，並套用於連線到它的每一個用戶端：桌面應用程式、Web 應用程式、手機，以及伺服器本身。
@@ -19,7 +19,7 @@ Control Center 可以把**假名化的使用事件**傳送到一個 [Umami](http
 | `DO_NOT_TRACK=1` | `cc_server` 的環境 | 無論開關如何，都會停止伺服器本身的回報。用戶端仍會遵循該開關 |
 | 示範伺服器 | 自動 | 公開的示範伺服器不會以自身名義傳送任何內容。訪客無法更改該開關 |
 
-用戶端會從伺服器讀取這項設定（先透過 `telemetry.config`，之後透過 `telemetry.watch` 即時取得）。收到答覆之前，事件會在一個細小的記憶體緩衝區中等候。如果答覆是否，緩衝區便會被捨棄。關閉開關會捨棄所有仍在佇列中的內容，並即時在每個用戶端上停止傳送。
+在用戶端從伺服器讀取該設定之前，其事件會在一個細小的記憶體緩衝區中等候；若答覆為否，則會被捨棄。關閉開關會捨棄所有仍在佇列中的內容，並在每個用戶端上立即停止傳送。
 
 ## 永遠不會傳送的內容
 
@@ -91,7 +91,7 @@ ID 會被傳送，但只以假名的形式。每一個工作區、空間、對�
 | `focus_mode_ended` | `elapsed_s`、`planned_minutes`、`completed` | 專注模式結束，提早結束或時間用完 |
 | `dictation_started` | | 撰寫框中的語音輸入開始 |
 | `dictation_ended` | `outcome`（`completed`、`cancelled`、`failed`）、`duration_s`、`transcript_chars`、`error_kind` | 語音輸入結束。只記錄轉錄文字的長度 |
-| `pipeline_run_requested` | `workspace_id`、`template_id`、`trigger`、`dry_run`、`started` | 應用程式要求伺服器執行一條管線 |
+| `pipeline_run_requested` | `workspace_id`、`pipeline_id`、`trigger`、`dry_run`、`started` | 應用程式要求伺服器執行一條管線 |
 | `pipeline_run_retried` | `workspace_id`、`pipeline_run_id` | 重試了一次失敗的執行 |
 | `pipeline_run_cancel_requested` | `workspace_id`、`pipeline_run_id` | 從應用程式取消了一次執行 |
 | `pipeline_step_killed` | `workspace_id`、`step_run_id` | 強制終止了一個執行中的步驟 |
@@ -128,7 +128,7 @@ ID 會被傳送，但只以假名的形式。每一個工作區、空間、對�
 | `agent_run_completed` | `agent_id`、`workspace_id`、`conversation_id`、`run_id`、`status`、`error_family`、`role`、`adapter`、`model`、`effort`、`task_family`、`subagent`、`pipeline`、`resumed_native_session`、`duration_ms`、`time_to_first_token_ms`、`input_tokens`、`output_tokens`、`thought_tokens`、`cache_read_tokens`、`cache_write_tokens`、`output_rejections`、`cost_usd` | 代理執行結束 |
 | `agent_awaiting_input` | `kind`（`approval`、`question`、`credential`）、`workspace_id`、`agent_id`、`conversation_id` | 代理停下來等候有人處理 |
 | `agent_action_blocked` | `workspace_id`、`agent_id`、`space_id`、`source` | 動作政策拒絕了代理的某個動作 |
-| `pipeline_run_finished` | `outcome`（`completed`、`failed`、`cancelled`）、`workspace_id`、`pipeline_run_id`、`template_id`、`trigger`、`duration_ms`、`active_ms`、`attempt_count`、`template_version`、`cost_micros`、`tokens`、`dry_run`、`sub_pipeline` | 一次管線執行結束。`trigger` 是 `manual`、啟動該執行的事件類型，或只是具名觸發條件的類別（`webhook`） |
+| `pipeline_run_finished` | `outcome`（`completed`、`failed`、`cancelled`）、`workspace_id`、`pipeline_run_id`、`pipeline_id`、`trigger`、`duration_ms`、`active_ms`、`attempt_count`、`pipeline_version`、`cost_micros`、`tokens`、`dry_run`、`sub_pipeline` | 一次管線執行結束。`trigger` 是 `manual`、啟動該執行的事件類型，或只是具名觸發條件的類別（`webhook`） |
 | `pull_request_published` | `workspace_id`、`pr_id` | 從空間發佈了一個 pull request |
 | `pull_request_merged` | `workspace_id`、`pr_id`、`agent_id` | 代理開啟的 pull request 已合併 |
 | `meeting_recorded` | `workspace_id`、`meeting_id`、`transcript_chars` | 儲存了一段會議錄製 |
@@ -153,11 +153,13 @@ ID 會被傳送，但只以假名的形式。每一個工作區、空間、對�
 
 ## 把建置指向另一個實例
 
-目的地在建置時已經固定：
+目的地在建置時固定，並使用以下建置定義：
 
 ```bash
 --dart-define=CC_ANALYTICS_HOST=https://analytics.example.com/
 --dart-define=CC_ANALYTICS_WEBSITE_ID=<website uuid>
 ```
 
-提供方轉接器位於 `packages/cc_analytics`。要支援其他分析服務，就是在那裏新增一個轉接器。追蹤計劃及私隱規則維持不變。
+## 另請參閱
+
+- [cc_server CLI](/zh-HK/手冊/參考/cc-server-cli/#其他環境變數)：`DO_NOT_TRACK` 與 `CC_ANALYTICS_DEBUG`

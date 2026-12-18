@@ -2,70 +2,29 @@
 title: Maliyetleri yönetme
 description: Ajanlarınızın ne kadar harcadığını görün, özerk bir çalıştırmaya üst sınır koyun ve token kullanımını azaltın.
 slug: tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme
-sourceHash: 040176a3840653a57c823ce4ff7e3ed9cf071c07
+sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
 ---
 
-Bu kılavuz, ajan çalıştırmalarının ne kadara mal olduğunu nasıl göreceğinizi ve
-özerk bir çalıştırmaya nasıl üst sınır koyacağınızı gösterir.
-
-## Maliyetler nasıl kaydedilir
-
-Her ajan çalıştırması; girdi token'larını, çıktı token'larını, akıl yürütme token'larını, önbellek okuma ve önbellek yazma token'larını, mikrodolar (bir ABD dolarının milyonda biri) cinsinden tahmini maliyeti ve başlattığı alt ajanların maliyetini taşıyan bir çalıştırma günlüğü yazar.
-
-Fiyatlandırma models.dev kataloğundan gelir; bu katalog yalnızca model listesini
-fiyat ve bağlam penceresiyle zenginleştirmek için kullanılır, asla model
-kimliklerinin kaynağı olarak değil. Kataloğun fiyatlandıramadığı bir model
-**$0** kaydeder ve sıfır maliyetli çalıştırmalar **Kullanım ve maliyet**
-özetine dahil edilmez. Bu nedenle yerel bir Ollama modeli hiç harcama göstermez,
-ancak token sayıları yine de kaydedilir. Sabit ücretli bir plan (kimi-code, bir
-Claude aboneliği) yalnızca katalogda sunulan modelin fiyatı yoksa aynıdır;
-varsa çalıştırma yine de o fiyatlar üzerinden tahmin edilir. Bir yedek
-zincirinde çalıştırma, istenen model üzerinden değil onu gerçekte sunan model
-üzerinden fiyatlandırılır.
+Her ajan çalıştırması token’larını ve tahmini maliyetini kaydeder. Fiyatlar models.dev kataloğundan gelir; katalogun fiyatlandıramadığı bir model (örneğin yerel bir model) ise token sayıları kaydedilmeye devam ederken **$0** kaydeder.
 
 ## Neye harcadığınızı görün
 
-### Gözlemlenebilirlik → İçgörüler
+### Gözlemlenebilirlik
 
-Kenar çubuğunun alt kısmından → **Gözlemlenebilirlik** üzerinden ulaşın. Önce
-**Kullanım** sekmesi açılır (başlangıçtan bu yana token toplamları); asıl
-maliyet yüzeyi için ikinci sekme olan **İçgörüler**'e geçin:
+Kenar çubuğunun alt kısmındaki **Gözlemlenebilirlik** bölümünü açın. **Kullanım** sekmesi token toplamlarını ve zaman içindeki etkinliği gösterir. **İçgörüler** sekmesi ana maliyet görünümüdür:
 
-- Bir zaman aralığı seçici: son 24 saat, son 7 gün, son 30 gün veya tüm
-  zamanlar
-- Ajan, model, durum ve rol üzerinde, kapatılabilir çipler hâlinde çok yönlü
-  filtreler
-- Bir KPI şeridi: toplam çalıştırma, toplam maliyet, hata oranı, önbellek
-  oranı, saniye başına token, ortalama gecikme ve ilk token süresi; her biri
-  önceki döneme göre bir değişimle birlikte ("Tüm zamanlar"da gizlenir)
-- Etkinlik ve maliyet grafikleri, ayrıca harcamayı ana ajan, alt ajanları ve
-  Advisor'ı arasında bölen bir **Role göre maliyet** dökümü
-- Maliyete göre sıralanmış, tümünü göster düğmesiyle ilk onu gösteren ajan
-  başına bir tablo. Bir satıra dokunmak diğer tüm yüzeyleri o ajana göre
-  filtreler
-- Seçili bir çalıştırma için transkript çekmecesini açan ayrıntılı çalıştırma
-  günlüğü
+- Etkinlik ve maliyet grafikleri ile ana ajan, alt ajanları ve Advisor’ı arasındaki maliyet dağılımı
+- En yüksek maliyetli ajanlar (ilk on, hepsini gösteren bir geçişle). Birini seçerek sekmenin geri kalanını o ajana göre filtreleyin
 
-:::note["Tüm zamanlar" tüm zamanlar değildir]
-Çalıştırma akışı tüm çalışma alanlarındaki en yeni 2000 çalıştırma günlüğüne
-abone olur, ardından etkin olana göre filtreler. Yoğun, çok çalışma alanlı bir
-sunucuda sakin bir çalışma alanının daha eski geçmişi bu pencerenin dışında
-kalır.
-:::
+Diğer sekmeler ve merkezin hangi çalıştırmaları okuduğu, [Gözlemlenebilirliği okuyun](/tr-TR/kilavuz/nasil-yapilir/gozlemlenebilirlik/) bölümündedir.
 
-### Ayarlar → Sunucu → Model sağlayıcıları
+### Sağlayıcı planı kullanımı
 
-Bu sayfadaki **Kullanım ve maliyet** kartı, son yedi günün gözlemlenen
-harcamasını tek bir dolar rakamı olarak gösterir; sağlayıcı başına bir döküm ve
-bir sağlayıcı yayımladığında bir sonraki kota penceresinin sıfırlanmasına kalan
-süreyi de içerir.
+Başlık çubuğundaki kullanım çipi, bağlı her sağlayıcı planının ne kadarını kullandığınızı ya da ön ödemeli bir hesapta kalan bakiyeyi gösterir. Her hesabın kullanım pencerelerini ve bunların ne zaman sıfırlandığını görmek için açın. **Ayarlar → Sunucu → Model sağlayıcıları** altındaki bir sağlayıcının sayfası ve tepsi paneli aynısını gösterir.
 
 ### Tek bir ajanın çalıştırmaları
 
-**Ayarlar → Çalışma alanı → Ajanlar** → bir ajan seçin → **Loglar**,
-çalıştırmalarını durum, süre, başlangıç ve tamamlanma zamanları, PID ve adaptör
-ile listeler. Bu sekme maliyet **göstermez** — bunun için Gözlemlenebilirlik →
-İçgörüler içindeki ajan başına tabloyu kullanın.
+**Ayarlar → Çalışma alanı → Ajanlar** → bir ajan seçin → **Loglar** çalıştırmalarını listeler. Bu sekme maliyet göstermez; bunun için **İçgörüler** sekmesindeki ajan tablosunu kullanın.
 
 ## Özerk bir çalıştırmaya üst sınır koyun
 
@@ -84,69 +43,20 @@ Bu çalıştırmaların harcama üst sınırı vardır. Bir mesaj göndererek ba
 | Bir zamanlamanın ya da izlemenin başlattığı bir çalıştırma | 5 dolar; zamanlama kendi maliyet sınırında durur (`--budget` vermediğiniz sürece 50 dolar ya da çalışma alanının varsayılanı) |
 | Bir hedefin sonrasındaki inceleme ya da `/refine` | 1 dolar |
 
-- Sınırlı bir çalıştırma, fiyatlandırılmış harcaması sınıra ulaştığında durur; bu, yerleşik harness, Claude Code ve ACP ajanları için geçerlidir. Sınırın %90'ında yerleşik harness ve Claude Code önce ajanı işi toparlamaya ve temiz bir devir bırakmaya yönlendirir; böylece görev ortasında ölmez. Bir ACP ajanı sınırda iptal edilir.
-- Hedefin _kalan_ bütçesi her segmente aktarılır; böylece açıkça verilen bir bütçe asla bir segmentin tamamı kadar aşılmaz.
-- `--days N` bir son tarih, `--max N` ise bir bölüm üst sınırı ekler. İkisi de isteğe bağlıdır; bunlar olmadan hedef maliyetle ve ilerleme olmayan durma koşuluyla sınırlanır.
+- Sınırlı bir çalıştırma, fiyatlandırılmış harcaması sınıra ulaştığında durur.
 - Bütçesine ulaşan bir hedef **Bütçe tükendi** durumunda durur ve yalnızca daha yüksek bir bütçeyle sürdürülür; bunu yalnızca hedefi başlatan kişi verebilir.
-- Orkestrasyonunun üst sınırında tutulan bir pipeline çalıştırması, isteyenin pipeline çalıştırmasının sayfasında **Sınırı artır** düğmesine basana kadar bekler. Yeni sınır eskisinden ve harcananın üstünde olmalıdır, en fazla 1.000 dolar; bir sınır asla kaldırılmaz.
-
-Üst sınır fiyatlandırılmış olduğundan, kataloğun fiyatlandıramadığı bir model ona asla ulaşamaz. Böyle bir çalıştırma bunun yerine kısır döngü yineleme korumasıyla, hedefin ilerleme olmayan durma koşuluyla, arka arkaya üç başarısızlıktan sonra vazgeçmesiyle ve sizinle sınırlanır.
-
-Bir alandaki mesajın, bir @ anmasının ya da sınırlı bir orkestrasyon dışındaki bir pipeline adımının harcama üst sınırı yoktur. Çalıştırma, model durduğunda, siz onu durdurduğunuzda ya da kısır döngü koruması onu yönlendirdiğinde biter.
+- Orkestrasyonunun sınırında tutulan bir pipeline çalıştırması, isteyenin pipeline çalıştırmasının sayfasında **Sınırı artır** düğmesine basana kadar bekler.
 
 ## Token kullanımını azaltın
 
-### Uzun bir konuşmayı sıkıştırın
-
-Alanın yazı alanına `/compact` yazın. Komut istemci tarafında yakalanır ve asla
-transkripte düşmez; sunucu daha eski geçmişi bağlanmış bir özete katlar ve
-konuşma sıkıştırılmış bağlam üzerinde devam eder.
-
-Bir ajan turunun ortasındayken ve katlanacak kadar eski bir şey yokken
-sıkıştırma reddedilir. Yerleşik harness ayrıca geçmiş modelin bağlam penceresine
-yaklaştıkça kendi kendine sıkıştırır.
-
-### Efor düzeyini bilinçli seçin
-
-Bir ajanın **Akıl yürütme eforu** (Ayarlar → Çalışma alanı → Ajanlar) seçili
-modelin yayımladığı düzeyleri sunar. Daha yüksek düzeyler daha fazla akıl
-yürütme token'ı harcar. En üst düzeyleri onlara ihtiyaç duyan işlere ayırın.
-
-### Modeli ajan başına seçin
-
-Model ajan başına bir alandır; böylece bir biçimlendirme veya triyaj ajanı ucuz
-bir modelde çalışırken bir mimari ajanı pahalı bir modelde çalışabilir. Hangi
-eşleşmenin size gerçekte ne kadara mal olduğunu görmek için Gözlemlenebilirlik →
-İçgörüler içindeki ajan başına tabloyu modele göre filtreleyin.
-
-### Aşırı token sayısına sahip çalıştırmaları arayın
-
-İçgörüler çalıştırma günlüğünü (filtrelenmiş en yeni 50 çalıştırma) ve sıra
-dışı olan her şeyde transkript çekmecesini açın. Yaygın nedenler; aşırı uzun bir
-sistem istemi veya persona, sıkıştırılmış olması gereken bağlam ve birkaç daha
-küçük göreve bölünmesi gereken bir görevdir.
-
-## Bütçe bant dışı ayarlanırsa ne olur
-
-Bütünlük adına, `monthlyBudgetMicros` veya bir bütçe politikası doğrudan bir ajan
-satırına yazılırsa:
-
-- Bütçeler gönderimden önce değil, bir çalıştırma tamamlandıktan **sonra**
-  değerlendirilir. Çalıştırma tamamlanmasına bağlı bir dinleyici, ajanın ay
-  başından bugüne harcamasını üst sınırıyla karşılaştırır.
-- Yumuşak eşiğin (varsayılan olarak %80) aşılması bir uyarı olayı kaydeder ve
-  bir pipeline tetikleyicisi bağlayabileceğiniz bir `BudgetThresholdCrossed`
-  olayını tetikler.
-- Bütçenin tükenmesi katı bir olay kaydeder, aynı olayı tetikler ve ajanın yaşam
-  döngüsü durumunu `paused` olarak değiştirir.
-- Gönderim öncesi engel mevcuttur ancak yalnızca yetim çalıştırma toplayıcısı ve
-  kurtarma planlarken takılı kalmış bilet uzlaştırıcısı tarafından okunur —
-  normal bir gönderim ona asla ulaşmaz ve gönderim yolundaki hiçbir şey `paused`
-  durumunu denetlemez. Görünen tek sinyal organizasyon şemasındaki yaşam
-  döngüsü rozetidir.
+- **Uzun bir konuşmayı sıkıştırın.** Daha eski geçmişi bir özete katlamak için `/compact` yazın. Bkz. [Konuşma geçmişi](/tr-TR/kilavuz/kavramlar/konusma-gecmisi/).
+- **Efor düzeyini seçin.** Bir ajanın **Akıl yürütme eforu** (**Ayarlar → Çalışma alanı → Ajanlar**) ayarı, modelinin yayımladığı düzeyleri sunar.
+- **Modeli ajan başına seçin.** Bir triyaj ajanı ucuz bir modelde çalışırken bir mimari ajanı pahalı bir modelde çalışabilir.
+- **Olağandışı token sayısına sahip çalıştırmalara bakın.** **İçgörüler** çalıştırma listesinde olağandışı görünen her şeyin transkriptini açın. Yaygın nedenler; uzun bir sistem istemi ya da persona, sıkıştırılması gereken bir konuşma ve birden fazla olması gereken bir görevdir.
 
 ## İlgili kılavuzlar
 
+- [Gözlemlenebilirliği okuyun](/tr-TR/kilavuz/nasil-yapilir/gozlemlenebilirlik/)
 - [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/)
 - [Adaptörleri ve modelleri yönetme](/tr-TR/kilavuz/nasil-yapilir/adaptorler/)
 - [Bir ajanı tanılamak](/tr-TR/kilavuz/nasil-yapilir/ajan-tanilama/)

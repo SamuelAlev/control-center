@@ -1,8 +1,8 @@
 ---
 title: Pipelines og automatisering
-description: Hvorfor pipelines skiller planlegging fra arbeid, hva som faktisk starter en kjøring, og hvilke av de innebygde malene som er aktive rett ut av boksen.
+description: Hvorfor pipelines skiller planlegging fra arbeid, hva som starter en, hvor agentene deres jobber, og hvilke innebygde pipelines som er tilgjengelige rett ut av boksen.
 slug: nb-NO/handbok/konsepter/pipelines
-sourceHash: 7dbf33c34398c6e55e8d706db7822a8a8d165756
+sourceHash: a575d482a5aab7ed922975f5936c12e1adbaf5ae
 ---
 
 Pipelines er den deterministiske halvdelen av Control Center. En agent bestemmer
@@ -15,170 +15,59 @@ De finnes av tre grunner: å kjede sammen en repeterende flertrinnsprosess, å
 koordinere flere agenter i sekvens eller parallelt, og å reagere på noe som har
 skjedd uten at et menneske var til stede.
 
-## Maler og kjøringer
+## Pipelines og kjøringer
 
-En **mal** (`PipelineDefinition`) er den deklarative DAG-en: steg, deklarerte
-inndata og konfigurasjon. Den ligger i arbeidsområdets egen database. En
-**kjøring** (`PipelineRun`) er én utførelse av den malen, med en mutbar
-tilstandsbeholder, kostnads- og tokentotaler og status per steg.
+En **pipeline** er grafen: steg, deklarerte inndata og konfigurasjon, lagret i arbeidsområdet. En **kjøring** er én utføring av den, med egen tilstand, kostnad og status per steg. Kjøringer overlever en serveromstart og tar opp der de stoppet.
 
-Én mal har mange kjøringer. Kjøringer overlever en omstart: motoren laster inn
-kjøringer som er i gang, og tar dem opp der de stoppet.
-
-To sikkerhetsnett feiler med vilje hele kjøringen i stedet for å gjenoppta et
-steg, fordi gjenopptaking ville være verre enn å stoppe:
-
-- Et steg som har vært `suspended` lenger enn `suspendedStepTimeout` (24 timer
-  som standard), venter på saker som aldri vil nå en terminaltilstand, og det
-  markeres derfor som feilet for å frigjøre kjøringen. Unntaket er
-  `extras['awaitApproval'] == true` — det er porten for delvis godkjenning,
-  `orchestration.awaitApproval`. `human.gate` er ikke unntatt.
-- Et steg som er deklarert med `extras: {'idempotent': false}` og var i gang da
-  serveren stoppet, kan allerede ha anvendt bivirkningen sin (en
-  sikkerhetskopi av arbeidsområdet, en worktree-opprydding). Å kjøre det på nytt kan anvende
-  den to ganger, så motoren markerer det som feilet og overlater nytt forsøk til
-  deg.
+To sikkerhetsnett feiler en kjøring i stedet for å gjenoppta den, fordi gjenopptakelse ville vært verre enn å stoppe: et steg som er suspendert i mer enn 24 timer (et godkjenningsgrep i en orkestrering, eller et steg som forfølger et mål, kan vente lenger), og et steg merket som ikke-idempotent, for eksempel en sikkerhetskopi, som kjørte da serveren stoppet. Å kjøre det på nytt kunne ha brukt bivirkningen to ganger, så gjentakelsen er din.
 
 ## Typen planlegger, kroppen utfører
 
-Et steg har to ortogonale deler, og det at de holdes fra hverandre, er det som
-gjør at motoren kan forbli liten.
+Et steg har to deler. **Typen** til et steg forteller motoren _når_ det kan kjøre i forhold til stegene før det: etter at alle er fullført, etter at alle er ferdige i en hvilken som helst tilstand, eller som én gren en ruter valgte. **Kroppen** er _arbeidet_: sende en agent, kjøre et skript, legge inn en kommentar. Mange noder i biblioteket deler én kropp med ulike forhåndsinnstillinger. Se [Pipeline-steg](/nb-NO/handbok/referanse/pipeline-steg/) for begge katalogene.
 
-**Typen** (`StepKind`) forteller motoren _når_ et steg blir kjørbart i forhold
-til stegene oppstrøms — det er det eneste planleggeren trenger å vite. Det
-finnes seks: `trigger`, `listen`, `join`, `router`, `forEach` og `terminal`.
-**Kroppen** (`bodyKey`) er _arbeidet_ steget utfører når det først er planlagt.
-Kropper er closures som registreres med en nøkkel ved serveroppstart, slik at
-mange steg av ulike typer kan dele én kropp: for eksempel flere `listen`-steg
-som alle kjører `conversation.promptAgent`.
+## Hvor agentene jobber
 
-Fordi planleggingssemantikken bor i seks typer, kan katalogen over atferd vokse
-uten at noen rører planleggeren. Se
-[Pipeline-stegtyper](/nb-NO/handbok/referanse/pipeline-steg/) for den
-fullstendige katalogen over typer, kropper og konfigurasjonen deres.
+Agentsteg åpner aldri en egen samtale. Et steg med **Open conversation** åpner ett område for kjøringen, med depotene det sjekker ut, og agentstegene etter det blir med i det rommet. Hvert agentsteg jobber i sin egen navngitte samtale der (steg med samme navn deler én), slik at en vifte av gjennomgåere deler én utsjekking, mens hver beholder en lesbar tråd. Et steg kan også peke på et eksisterende område i stedet.
 
-To konsekvenser av registerdesignet er verdt å kjenne til før du skriver en mal
-for hånd:
-
-- Et steg der `bodyKey` ikke er registrert, gir en **advarsel ved innlasting av
-  malen** og kjører deretter aldri. Ingenting feiler høylytt under kjøring.
-  `trigger`- og `terminal`-steg er unntatt fra den advarselen: triggeren kjører
-  fortsatt den virkningsløse kroppen `pipeline.trigger`, slik at lyttere
-  nedstrøms utløses; et `terminal`-steg har ingen kropp og er en vaktpost for
-  planleggeren.
-- Nøkler i en nodes `extras`-map **må samsvare eksakt og ignoreres ellers i
-  stillhet**. Bare `extras['spaceId']` plasserer arbeidet til et agentsteg i en
-  eksisterende samtale. `extras['mode']` (`chat` / `plan` / `review`) leses på
-  noden som *åpner* rommet (`messaging.createSpace`, standard `review`) — et
-  senere agentsteg kan ikke endre tillatelsene til en samtale det ble med i.
-  Enhver annen skrivemåte av disse nøklene ignoreres.
+Rommets modus gjelder for alle samtaler i det, med mindre et steg navngir sin egen: et undersøkelsessteg kan være skrivebeskyttet ved siden av et steg som committer.
 
 ## Tilstand og dataflyt
 
-Steg kaller ikke hverandre. De leser fra og skriver til en delt
-tilstandsbeholder på kjøringen: et steg leser inndataene sine med en nøkkel,
-utfører og skriver resultatet tilbake under sin egen `outputKey`. En
-`StateReducer` slår sammen samtidige skrivinger når parallelle grener retter seg
-mot samme nøkkel, og en `TemplateRenderer` erstatter `{{...}}`-plassholdere i
-prompter og skript med verdier fra den samme tilstanden.
+Steg kaller ikke hverandre. De leser fra og skriver til en delt tilstandsbeholder på kjøringen: et steg leser inndataene sine med en nøkkel, utfører og skriver resultatet tilbake under sin egen utdatanøkkel. Når parallelle grener skriver til samme nøkkel, slår stegets reducer dem sammen, og `{{...}}`-plassholdere i prompter og skript fylles fra den samme tilstanden.
 
 Det er derfor en pipeline kan inspiseres i ettertid — tilstandsbeholderen er
 hele historien om kjøringen.
 
 ## Hva starter en kjøring
 
-`PipelineTrigger`-rader erklærer når en mal starter automatisk. Det finnes fire
-typer:
+En pipeline startes manuelt (en utløser med **Manuell kjøring** setter den på kjøringssiden), etter en tidsplan, på en innkommende webhook, eller på en av 24 [domenehendelser](/nb-NO/handbok/referanse/domenehendelser/), for eksempel en sammenslått pull request eller en tildelt sak. Hver utløser er sin egen startnode, så en manuell kjøring og en planlagt kan ta ulike veier inn i samme arbeid.
 
-| Utløser             | Starter en kjøring når                                                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Domenehendelse**  | En samsvarende [domenehendelse](/nb-NO/handbok/konsepter/domenehendelser/) utløses — for eksempel `PullRequestPublished` eller `TicketAssigned` |
-| **Tidsplan**        | Et cron-/intervalluttrykk forfaller                                                                                       |
-| **Manuell**         | Du kjører den for hånd; at det finnes en aktivert manuell utløser, er det som gjør at malen vises i kjøringsvelgeren        |
-| **Webhook**         | Et eksternt system sender POST til `/webhooks/<token>` på serverens HTTP-port                                             |
+En kjøring startet av en tidsplan, webhook eller hendelse har ingen person bak seg, så den handler for arbeidsområdet i stedet for for en person. Derfor krever det en arbeidsområdeadministrator å slå på en slik utløser, med mindre hvert steg den når bare ruter, venter på en person, sender en melding eller et varsel, eller indekserer kode.
 
-Hendelsesutløsere er et lukket sett: 16 hendelsestyper er kjent for utsenderen
-og tilbys i velgeren (`EventPayloadMapper.knownEventTypes`), og ingenting annet
-kan starte en pipeline. Fjorten av disse 16 har en nyttelastmapping. To —
-`TicketCreated` og `TicketStatusChanged` — har ingen, så en utløser på noen av
-dem står aktivert og utløses aldri. Se
-[Domenehendelser](/nb-NO/handbok/konsepter/domenehendelser/) for hele listen.
+Pipelines skriver til GitHub bare fra serveren: steget **Post PR comment** kommenterer, og et agentsteg pusher og åpner pull requests gjennom kjøringens gateway. Tokenet til et skriptsteg for GitHub kan bare lese. Ingen steg slår sammen; en person gjør det. På Control Center Connect kan en kjøring som ingen startet, for eksempel `ticket_to_pr` utløst av **Sak tildelt**, ikke pushe eller åpne en pull request.
 
-Webhook-tokenet fungerer også som HMAC-hemmeligheten: forespørslens
-`X-Hub-Signature-256: sha256=<hex>`-header verifiseres mot
-`HMAC-SHA256(body, token)`, uverifiserte leveringer avvises og kan ikke spilles
-av på nytt, og duplikater droppes av `dedupe_key`. Fordi utløserrader er unike
-på (arbeidsområde, hendelsestype, mal), kan en mal ha høyst én webhook-utløser
-og én utløser per domenehendelsestype.
+## Innebygde pipelines
 
-De innebygde malene sås med **manuelle utløsere og hendelsesutløsere aktivert**;
-**planlagte utløsere sås deaktivert**, så en tilbakevendende gjennomkjøring er
-alltid noe du må velge selv.
+Hvert arbeidsområde får fjorten innebygde pipelines. De er skrivebeskyttet: for å endre en, dupliser den og rediger kopien. Utløserne deres er fortsatt dine å slå på eller av, flytte i tid eller filtrere, og disse valgene overlever oppdateringer.
 
-## Malene som leveres deaktivert
+- Alltid på, kan ikke slås av: **PR-gjennomgang** (`pr_review`), **Møteoppsummering** (`meeting_summary`), **Indekser depotkode** (`index_code`), **Opprydding av utdaterte arbeidstrær** (`pr_merged_cleanup`, daglig og når et område slettes) og **Ferdighetsanalyse** (`skill_analysis`).
+- På som standard: **Workspace backup** (`workspace_backup`, ukentlig).
+- Av til du slår dem på: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` og `pr_digest`.
 
-Tretten pipeline-maler sås inn i hvert arbeidsområde, og **åtte av dem leveres
-deaktivert**: `external_pr_welcome`, `cross_review`, `ticket_to_pr`,
-`pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` og `pr_digest`.
-
-Det er denne delen som overrasker folk. Utløserne deres sås som _aktivert_, men
-`PipelineEngine.start` avviser en deaktivert mal og returnerer null — så
-utløseren fyrer av uten at noe tar imot, og ingen kjøring dukker opp. **Det er
-malen, ikke utløseren, som er bryteren.** Aktiver den under Innstillinger →
-Arbeidsområde → Pipeline-maler før du forventer at noen av de åtte skal gjøre
-noe.
-
-Å så inn på nytt i et arbeidsområde bevarer det du har valgt: innstillingen din
-for `isEnabled` og de eksisterende utløserradene dine overlever. Det finnes
-nøyaktig ett bevisst unntak — den daglige tidsplanen til `pr_merged_cleanup`
-tvinges aktivert selv om den tidligere var av, fordi den er søppelsamling.
-Worktree-rader, kodegraf-partisjoner og copy-on-write-kopier hoper seg opp uten
-den, og det var aldri ment å skulle være et valg for brukeren.
-
-Én asymmetri til er verdt å kjenne til: den innebygde `pr_review` legger med
-vilje ikke lenger ut noe på GitHub. Å publisere en gjennomgang er et eget steg
-som brukeren må godkjenne, og en pipeline som la ut direkte, ville publisert
-dobbelt. `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate` og `external_pr_welcome` legger derimot fortsatt
-ut en kommentar på GitHub når de kjører.
-
-De legger den ut fra serveren, gjennom trinnet **Post PR comment** (`prReview.comment`), aldri fra et shell-skript: pipelinens shell-steg og agentenes sandkasser holder et GitHub-token som bare kan lese. Den samme regelen former resten:
-
-- `external_pr_welcome` legger ut hilsenen sin som trinnets `message`.
-- `ticket_to_pr` lar kodeagenten pushe `agent/<ticket_id>` (gjennom kjøringsgatewayen) og åpne utkast-PR-en med `open_pull_request`, på GitHub-påloggingen til personen som startet kjøringen, eller som boten når ingen gjorde det. Begge møter arbeidsområdets regler **Push til en remote** og **Åpne en pull request**. På Control Center Connect kan en kjøring ingen ba om, for eksempel en som utløses av `TicketAssigned`, ikke pushe eller åpne PR-en: den delte App-ens bot leser og kommenterer bare.
-- `pre_merge_gate` slår aldri sammen. Å godkjenne ved gaten sin legger ut at PR-en er klar for en vedlikeholder å slå sammen; å avvise legger ut at endringer er bedt om. En person slår sammen fra PR-siden.
-
-## Hva motoren vet
-
-`PipelineEngine` oppretter kjøringsoppføringen, planlegger startnoden som
-samsvarer med kjøringens hendelsestype, og går deretter gjennom DAG-en: etter
-hvert som steg fullføres, evaluerer den utløsere nedstrøms, løser opp
-rutergrener, venter på sammenføyninger, anvender retry-policyer og
-fortsett-ved-feil, og lagrer tilstand, kostnad og feil ved hvert steg. Kanter
-som forlater en annen startnode, ignoreres for den kjøringen, så en
-tidsplanavfyring venter ikke på en betingelse som bare gjelder manuelt.
-
-Det den _ikke_ vet, er noe som helst om saksbehandling, utsending, GitHub eller
-meldinger. Den eneste utvidelsessømmen er `PipelineBodyRegistry`. Det er
-kroppene som er registrert der, som holder `AgentDispatchPort`, `MessagingPort`
-og søsknene deres — og det er derfor det å legge til en egenskap i pipelines
-aldri betyr at planleggeren må endres.
+**Pipelinen, ikke utløseren, er bryteren.** Utløserne for de åtte som leveres avslått, er allerede aktivert, men en deaktivert pipeline avviser hver start, så ingenting kjører før du slår på pipelinen i **Innstillinger → Arbeidsområde → Pipelines**. Planlagte utløsere på disse pipelinene leveres også avslått.
 
 ## Feilhåndtering
 
-Et steg som feiler, registrerer feilmeldingen sin og går over til `failed`.
-Hvis steget erklærer `continueOnFail`, fortsetter stegene nedstrøms, og feilen
-lagres i kjøringstilstanden; ellers feiler kjøringen. Et steg med en
-`StepRetryPolicy` prøves på nytt først, med lineær eller eksponentiell backoff,
-før noen av disse to trer i kraft.
+Et steg som feiler, registrerer feilmeldingen sin og går over til `failed`. Hvis steget erklærer `continueOnFail`, fortsetter stegene nedstrøms, og feilen lagres i kjøringstilstanden; ellers feiler kjøringen. Et steg med en gjenforsøksregel prøves på nytt først, med lineær eller eksponentiell backoff, før noen av disse to trer i kraft.
 
 ## Se også
 
-- [Domenehendelser](/nb-NO/handbok/konsepter/domenehendelser/): hva en hendelsesutløser lytter på
+- [Domenehendelser](/nb-NO/handbok/referanse/domenehendelser/): hva en hendelsesutløser lytter på
 - [Orkestrering](/nb-NO/handbok/konsepter/orkestrering/): en plan du godkjenner, kompilert til en av disse pipelinene
 - [Saker og delegering](/nb-NO/handbok/konsepter/saker/): det pipeline-steg oppretter og fullfører
 - [Pipeline-stegtyper](/nb-NO/handbok/referanse/pipeline-steg/): den fullstendige katalogen over typer, kropper og konfigurasjon
 - [Bygg din første pipeline](/nb-NO/handbok/veiledninger/forste-pipeline/)
-- [Opprett en pipeline-mal](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/)
+- [Opprett en pipeline](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/)
 - [Kjør en pipeline manuelt](/nb-NO/handbok/slik-gjor-du/kjor-pipeline/)
 - [Overvåk pipeline-kjøringer](/nb-NO/handbok/slik-gjor-du/overvak-pipelines/)
 - [Sett opp pipeline-utløsere](/nb-NO/handbok/slik-gjor-du/pipeline-utlosere/)

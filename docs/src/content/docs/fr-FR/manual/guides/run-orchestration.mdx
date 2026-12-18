@@ -2,33 +2,15 @@
 title: Lancer une orchestration
 description: Demandez un plan à un orchestrateur, révisez-le et modifiez-le dans Plan Studio, approuvez-le une seule fois et laissez un pipeline généré faire le travail.
 slug: fr-FR/manuel/guides/lancer-orchestration
-sourceHash: 551c61fa3c5c540de1e9eabdd94511c8ab324a4b
+sourceHash: 5c79a43b4578f8f39ca71a51b8c12d41f4ce183f
 ---
 
-Ce guide explique comment transformer un seul grand objectif en un plan pour
-toute l’équipe qui s’exécute de lui-même. Voir
-[Orchestration](/fr-FR/manuel/concepts/orchestration/) pour comprendre son
-fonctionnement.
-
-## Quand recourir à une orchestration
-
-Recourez à une orchestration lorsque la demande dépasse un seul agent et que
-vous ne connaissez pas déjà les étapes exactes. Pour une tâche unique, envoyez
-un message à un agent dans un
-[espace](/fr-FR/manuel/guides/discuter-avec-agent/) ; pour un processus que vous
-pouvez décrire à la main, créez un
-[modèle de pipeline](/fr-FR/manuel/guides/creer-pipeline/).
+Recourez à une orchestration lorsque la demande dépasse un seul agent et que vous ne connaissez pas déjà les étapes exactes. Pour une tâche unique, envoyez un message à un agent dans un [espace](/fr-FR/manuel/guides/discuter-avec-agent/) ; pour un processus que vous pouvez décrire à la main, créez un [pipeline](/fr-FR/manuel/guides/creer-pipeline/). Pour comprendre le fonctionnement de l’orchestration, voir [Orchestration](/fr-FR/manuel/concepts/orchestration/).
 
 ## Étape 1 : Demander le plan
 
-1. Ouvrez (ou créez) un espace et un **ticket d’ancrage**. Chaque proposition en
-   exige un (`propose_orchestration` prend `ticket_id`) ; l’espace partagé
-   découle de ce ticket.
-2. Vous pouvez aussi faire passer le menu déroulant des modes du compositeur à
-   **Orchestration**. Ce mode restreint l’agent à la lecture et à la
-   proposition — mémoire, graphe de code, lectures de dépôts et de tickets,
-   `propose_orchestration` et les outils de playbook — de sorte qu’il ne peut
-   pas se mettre à écrire du code au lieu de planifier.
+1. Ouvrez (ou créez) un espace et un **ticket d’ancrage**. Chaque proposition se rattache à un ticket d’ancrage, et l’espace partagé provient de ce ticket.
+2. Passez éventuellement le mode de la conversation sur **Orchestrate**, afin que l’agent planifie au lieu d’écrire du code (voir [Modes](/fr-FR/manuel/concepts/modes/)).
 3. Mentionnez votre orchestrateur avec @ (habituellement l’agent CEO) et énoncez
    l’objectif en langage clair :
 
@@ -36,85 +18,31 @@ pouvez décrire à la main, créez un
 > fonctionne d’abord hors ligne et rédigez un document de positionnement d’une
 > page.
 
-L’orchestrateur répond par une **proposition** structurée affichée sous forme de
-carte dans l’espace : les rôles dont il a besoin, le travail décomposé en
-sous-tickets, une phase facultative de recherche et de discussion, une étape de
-synthèse qui produit le livrable et un budget.
-
-Comme la proposition est un objet typé, l’application la valide (rôles bien
-formés, schémas de sortie déclarés, DAG sans cycle) avant que quoi que ce soit
-ne s’exécute. Une proposition qui échoue à la validation ne peut pas être
-approuvée.
-
 ## Étape 2 : Réviser et modifier la proposition
 
-La carte dans la conversation propose trois actions : **Approuver le plan**,
-**Rejeter** et **Ouvrir** — qui ouvre le plan dans Plan Studio comme onglet
-d’éditeur. La carte elle-même ne peut pas être modifiée.
+La carte propose **Approuver le plan**, **Rejeter** et **Ouvert**.
 
-Pour modifier quoi que ce soit, appuyez sur **Ouvrir** et travaillez dans
-l’inspecteur de droite :
-
-- le **titre**, la **description**, le **rôle**, les **dépendances** et le
-  **schéma de sortie** de toute étape de travail. Ici, le rôle désigne la clé de
-  rôle existante du plan à laquelle appartient l’étape — vous ne pouvez pas
-  épingler un rôle à un agent nommé ni modifier la liste des recrues depuis
-  l’inspecteur, et vous ne pouvez pas modifier le budget.
-
-Deux éléments sont en lecture seule : les nœuds structurels (recherche,
-discussion, synthèse) et tout nœud dont le travail s’est déjà exécuté. La
-modification n’est possible que tant que l’orchestration est encore `proposed`.
-
-Appuyez sur **Estimer** dans la barre d’approbation pour obtenir les plages de
-coût, de durée et de rayon d’impact avant de vous engager. Voir
-[Travailler dans Plan Studio](/fr-FR/manuel/guides/plan-studio/) pour l’éditeur
-complet.
-
-:::note[Le budget retient l’exécution]
-Le budget d’une proposition est comparé à l’_estimation_ de la barre d’approbation : lorsque le haut de la fourchette de l’estimation le dépasse, le total devient rouge avec un avertissement de dépassement de budget. Pendant l’exécution du plan, le serveur vérifie les dépenses avant chaque nouvelle étape. Au budget, l’exécution est retenue et plus rien ne démarre ; les étapes déjà en cours se terminent. La personne qui a demandé l’exécution reçoit une notification et appuie sur **Relever le plafond** sur la page de l’exécution de pipeline pour continuer. Voir [Gérer les coûts](/fr-FR/manuel/guides/gerer-couts/).
-:::
+Appuyez sur **Estimation** dans la barre d’approbation pour obtenir les plages de coût, de durée et de rayon d’impact avant de vous engager. Voir [Travailler dans Plan Studio](/fr-FR/manuel/guides/plan-studio/) pour l’éditeur.
 
 ## Étape 3 : Approuver
 
-Approuvez le plan, depuis la carte de la conversation ou depuis la barre d’approbation de Plan Studio. **C’est la seule décision que vous prenez.** L’approbation est réservée aux opérateurs — il n’existe aucun outil MCP pour cela, donc un agent peut proposer et réviser, mais jamais approuver son propre plan. Approuver exige un accès en écriture aux dépôts de l’espace, et l’exécution agit alors pour la personne qui a approuvé.
-
-À partir de là, un matérialiseur déterministe (une fonction pure, sans LLM)
-transforme la proposition en un véritable
-[pipeline](/fr-FR/manuel/concepts/pipelines/) et crée l’échafaudage :
-
-- recrute tout nouveau rôle (et consigne les identifiants des agents recrutés
-  pour qu’un plantage en cours d’approbation puisse reprendre sans recruter en
-  double)
-- regroupe les rôles dans une **équipe**
-- crée un **projet** et y classe le ticket parent
-- lance l’**exécution de pipeline** qui pilote le tout
-
-Le statut passe à `approved`, puis à `executing`.
+Appuyez sur **Approuver le plan** sur la carte ou dans la barre d’approbation de Plan Studio. L’approbation exige un accès en écriture aux dépôts de l’espace, et l’exécution agit ensuite pour vous.
 
 ## Étape 4 : Suivre l’exécution
 
-Les sous-tickets s’exécutent comme des étapes de pipeline ; si vous avez activé
-une ronde de discussion, chaque rôle publie d’abord une position. La progression
-s’affiche là où vous regardez déjà :
+Suivez l’avancement dans :
 
 - le **ticket parent** sur lequel l’orchestration a été ancrée
-- l’**espace** partagé dans lequel l’équipe discute, où la ligne du plan suit
-  l’état de chaque nœud
-- le détail de l’**exécution de pipeline**, avec son graphe habituel et son coût par étape — voir
-  [Surveiller les exécutions de pipeline](/fr-FR/manuel/guides/surveiller-pipelines/)
-- le **projet** sous lequel le ticket parent a été classé
+- l’**espace** partagé, où la ligne du plan suit l’état de chaque étape
+- la page d’**une exécution de pipeline**, avec son graphe et son coût par étape (voir [Surveiller les exécutions de pipeline](/fr-FR/manuel/guides/surveiller-pipelines/))
 
-Une fois les sous-tickets terminés, le statut passe à `synthesizing` et l’étape
-de synthèse produit le livrable. Ce texte est publié dans l’espace partagé et le
-ticket parent est marqué comme terminé, puis le statut passe à `completed`.
+Lorsque l’exécution atteint le budget du plan, elle est mise en attente, et non échouée : vous recevez une notification et appuyez sur **Relever le plafond** dans la page de l’exécution de pipeline pour continuer (voir [Gérer les coûts](/fr-FR/manuel/guides/gerer-couts/#plafonner-une-exécution-autonome)).
 
 ## L’arrêter avant la fin
 
-Appuyez sur **Annuler l’orchestration** sur la carte de la conversation, ou sur
-**Annuler l’exécution** dans la barre d’approbation de Plan Studio. L’annulation
-démonte le travail en cours.
+Appuyez sur **Annuler l'orchestration** sur la carte, ou sur **Annuler l’exécution** dans la barre d’approbation de Plan Studio.
 
-Une orchestration échoue lorsque la matérialisation échoue, ou lorsque l’exécution du pipeline généré échoue (recherche, discussion, synthèse ou persistance — ces étapes ne poursuivent pas en cas d’échec). Les étapes de **travail** générées, elles, poursuivent toujours en cas d’échec, de sorte qu’un sous-ticket en échec ne fait pas échouer l’exécution. Atteindre le budget retient l’exécution au lieu de la faire échouer, et il n’existe pas de seuil « tous les sous-tickets ont échoué ».
+Un sous-ticket en échec ne fait pas échouer l’exécution : les étapes de travail se poursuivent après un échec.
 
 ## Guides connexes
 

@@ -2,28 +2,24 @@
 title: Tangentbordsgenvägar
 description: Hela registret över tangentbindningar, per omfång, med villkoren som avgör när varje genväg utlöses.
 slug: sv-SE/handbok/referens/tangentbordsgenvagar
-sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
+sourceHash: 5a45035405e3d06f77de1bc53678888bc5d8d2e6
 ---
 
-Genvägarna kommer från ett enda `const`-register, `KeybindingRegistry` i `lib/core/constants/keybindings.dart`. Det innehåller **50 bindningar**. Dialogrutan **Tangentbordsgenvägar** (tryck på `?` eller öppna den från Hjälp-menyn) visar de globala genvägarna och dem för den aktuella skärmen. Den är en **skrivskyddad referens**: det finns inget gränssnitt för att tilldela om genvägar och ingen fil för egna tangentbindningar.
+Dialogrutan **Tangentbordsgenvägar** (tryck på `?`, eller öppna den från hjälpmenyn) visar de globala genvägarna och de för den aktuella skärmen. Genvägar går inte att ändra.
 
-`Cmd` nedan är den primära kommandomodifieraren — ⌘ på macOS, Ctrl på Windows och Linux. En bindning utlöses bara när dess kommando har en registrerad hanterare på den aktuella skärmen och dess `when`-villkor är uppfyllt; `!textInputFocus` betyder att tangenten i stället skickas vidare till ett fokuserat textfält.
+`Cmd` nedan är det primära kommandomodifieraren: ⌘ på macOS, Ctrl på Windows och Linux. „Inte skriver i ett fält” betyder att tangenten i stället går till ett fokuserat textfält. Där en skärm och den globala tabellen binder samma tangenter gäller skärmens bindning.
 
-Det finns ingen genväg för att navigera med siffertangenter. Inkorg, ärenden, pull requests och allt annat nås från sidofältet eller med ⌘K. Observability har inte heller någon genväg.
+## Globalt
 
-## Globala (19)
+Fungerar överallt i appen.
 
-Omfånget `global`, så de är aktiva var som helst i skalet.
-
-### System
-
-| Genväg                                     | Åtgärd                                                    | Villkor                                                    |
-| ------------------------------------------ | --------------------------------------------------------- | ---------------------------------------------------------- |
+| Genväg                | Åtgärd                     | Villkor               |
+| ------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
 | `Cmd/Ctrl + K`                             | Kommandopalett                                            | —                                                          |
 | `Shift + /` (`?`)                          | Fuskblad med tangentbordsgenvägar                         | Inte medan du skriver i ett fält                           |
 | `Cmd/Ctrl + Z`                             | Ångra                                                     | Inte medan du skriver i ett fält (ett fokuserat fält behåller sin egen ångra-funktion) |
 | `Cmd/Ctrl + Shift + Z`                     | Gör om                                                    | Inte medan du skriver i ett fält                           |
-| `Cmd/Ctrl + Shift + T`                     | Växla tema                                                | —                                                          |
+| `Cmd/Ctrl + Shift + T`                      | Växla tema                                       | Inte i en yta eller på en pull request, där den öppnar en stängd flik igen |
 | `Cmd/Ctrl + ,`                             | Öppna inställningar (landar på `/settings/you/profile`) | —                                                          |
 | `Cmd/Ctrl + Shift + Alt + F`               | Växla fokusläge                                           | —                                                          |
 | `Cmd/Ctrl + Shift + W`                     | Växla arbetsyteväxlare                                    | —                                                          |
@@ -31,82 +27,81 @@ Omfånget `global`, så de är aktiva var som helst i skalet.
 | `Cmd/Ctrl + [`                             | Föregående arbetsyta                                      | —                                                          |
 | `Cmd/Ctrl + Alt + 1` … `Cmd/Ctrl + Alt + 9` | Växla till arbetsyta 1–9                                 | —                                                          |
 
-## Lista över pull requests (3)
+## Inkorg
 
-Omfånget `/pull-requests`. Alla kräver `route == '/pull-requests'` och att inget textfält är fokuserat, så de utlöses inte medan PR-detaljvyn ligger öppen ovanpå listan.
+| Genväg          | Åtgärd                                               |
+| -------- | ---------------- |
+| `F`    | Öppna filtermeny |
 
-| Genväg | Åtgärd           |
-| ------ | ---------------- |
-| `R`    | Uppdatera        |
+Inte när du skriver i ett fält.
+
+## Pull request-lista
+
+Alla kräver att listan i sig är i fokus (inte en pull request som öppnats över den) och inget fokuserat textfält.
+
+| Genväg          | Åtgärd                                               |
+| -------- | ---------------- |
+| `R`           | Uppdatera       |
 | `Enter` | Öppna PR        |
 | `F`    | Öppna filtermeny |
 
-`Enter` (`pr.list-open`) är deklarerad i registret och visas i dialogrutan **Tangentbordsgenvägar**, men **listskärmen registrerar ingen hanterare för den**, så den utlöses inte för närvarande. `F` öppnar filtermenyn (`pr.list-open-filter`), inte sökningen.
+`Enter` öppnar den fokuserade raden.
 
-## Pull request-detaljvyn (2)
+## Pull request-detalj
 
-Omfånget `/pull-requests/`. Uppdatera kräver att inget textfält är fokuserat. Stäng flik har ingen spärr för textinmatning (en ⌘-modifierad tangentkombination är aldrig vanlig text) och ett rutt-regex så att den inte utlöses i listan.
-
-| Genväg        | Åtgärd    | Villkor                             |
-| ------------- | --------- | ----------------------------------- |
+| Genväg                | Åtgärd                     | Villkor               |
+| ---------------------- | ----------------- | --------------------- |
 | `R`           | Uppdatera | Inte medan du skriver i ett fält    |
-| `Cmd/Ctrl + W` | Stäng flik | På en `/pull-requests/<…>`-plats   |
+| `Cmd/Ctrl + W`         | Stäng flik        | —                     |
+| `Cmd/Ctrl + Shift + T` | Öppna stängd flik igen | —                     |
+| `Cmd/Ctrl + P`         | Gå till fil       | —                     |
 
-Flikbyte (`1`/`2`/`3`), visad/ihopfälld fil (`V`/`C`), fillistan (`T`) och sökning i diffen (`Cmd/Ctrl + F`) hanteras av diffvyns egen hanterare — se [Tangenter i diffvyn utanför registret](#tangenter-i-diffvyn-utanför-registret).
+Diffen har egna tangenter: se [Diff-visaren](#diff-visaren).
 
-## Inkorg (1)
+## GitHub-användar- och teamprofiler
 
-| Genväg | Åtgärd           |
-| ------ | ---------------- |
-| `F`    | Öppna filtermeny |
+På `/users/<login>` och `/teams/<organization>/<slug>`, när du inte skriver i ett fält.
 
-Kräver `route == '/inbox'` och att inget textfält är fokuserat.
-
-## GitHub-profiler för användare och team (3)
-
-Omfånget `/users/`. `when`-villkoret är ett regex mot `/users/<login>` **eller** `/teams/<organization>/<slug>`, plus att inget textfält är fokuserat.
-
-| Genväg        | Åtgärd          |
-| ------------- | --------------- |
+| Genväg          | Åtgärd                                               |
+| -------------- | ------------ |
 | `R`           | Uppdatera       |
 | `/`           | Fokusera sökfält |
 | `Cmd/Ctrl + F` | Fokusera sökfält |
 
-## Ytor (9)
+## Ytor
 
-Omfånget `/spaces`. `when`-villkoren använder ett regex så att de utlöses både i listan över ytor (`/spaces`) och i en vald yta (`/spaces/<id>`).
+I ytlistan och i en yta.
 
 | Genväg                | Åtgärd                     | Villkor               |
-| --------------------- | -------------------------- | --------------------- |
-| `Enter`               | Skicka meddelande          | —                     |
-| `Cmd/Ctrl + N`        | Ny yta                     | På en `/spaces`-rutt  |
+| ---------------------- | ---------------------- | --------------------- |
+| `Enter`                | Skicka meddelande      | I skrivfältet         |
+| `Cmd/Ctrl + N`         | Ny yta                 | —                     |
 | `J`                   | Nästa yta                  | Inte medan du skriver i ett fält |
 | `K`                   | Föregående yta             | Inte medan du skriver i ett fält |
 | `Cmd/Ctrl + Shift + D` | Diktering med tryck för att tala | —              |
-| `Cmd/Ctrl + T`        | Öppna redigerarflik        | På en `/spaces`-rutt  |
-| `Cmd/Ctrl + W`        | Stäng redigerarflik        | På en `/spaces`-rutt  |
-| `Cmd/Ctrl + B`        | Växla redigerarens sidofält | På en `/spaces`-rutt |
-| `Cmd/Ctrl + P`        | Gå till fil                 | På en `/spaces`-rutt |
+| `Cmd/Ctrl + T`         | Öppna redigerare       | —                     |
+| `Cmd/Ctrl + W`         | Stäng redigerarflik    | —                     |
+| `Cmd/Ctrl + Shift + T` | Öppna stängd flik igen | —                     |
+| `Cmd/Ctrl + B`         | Växla redigerarens sidofält | —                     |
+| `Cmd/Ctrl + P`         | Gå till fil       | —                     |
 
-Gå till fil öppnar en väljare över samtalets filer. Utan inmatning listar den de filer du senast öppnade; när du skriver söker den i alla filer i samtalets worktrees. `Enter` öppnar den valda filen i en ny flik, `Cmd/Ctrl + Enter` eller delningsknappen på raden öppnar den i en panel till höger, och `×` på en nylig rad tar bort den från listan.
+**Öppna stängd flik igen** tar tillbaka den senaste stängda fliken i sin gamla ruta och position, upp till 20 steg bakåt. **Gå till fil** listar de filer du nyss öppnat och söker i worktreens filer medan du skriver. `Enter` öppnar valet i en ny flik, `Cmd/Ctrl + Enter` i en ruta till höger.
 
-Enter-för-att-skicka hanteras av meddelandefältets textfält; tryck-för-att-tala hanteras av meddelandefältets mikrofonsknapp (med sin egen hanterare för fysiskt tangentbord). Båda finns med i registret så att dialogrutan **Tangentbordsgenvägar** kan visa dem.
+## Arbetsytevalet
 
-## Arbetsyteväljaren (2)
+På `/workspaces`.
 
-Omfånget `/workspaces`, aktiva bara i själva väljaren.
-
-| Genväg        | Åtgärd                  |
-| ------------- | ----------------------- |
+| Genväg          | Åtgärd                                               |
+| -------------- | ----------------------- |
 | `Cmd/Ctrl + N` | Ny arbetsyta           |
 | `Enter`       | Öppna vald arbetsyta    |
 
 `Enter` kräver att inget textfält är fokuserat.
 
-## Inställningar (6)
+## Inställningar
 
 | Genväg        | Åtgärd                  | Skärm                              |
-| ------------- | ----------------------- | ---------------------------------- |
+| -------------- | ---------------------- | ----------------------------------- |
 | `J`           | Nästa inställningssida  | Vilken `/settings`-rutt som helst, inte medan du skriver |
 | `K`           | Föregående inställningssida | Vilken `/settings`-rutt som helst, inte medan du skriver |
 | `/`           | Sök i inställningar    | Vilken `/settings`-rutt som helst, inte medan du skriver |
@@ -114,21 +109,21 @@ Omfånget `/workspaces`, aktiva bara i själva väljaren.
 | `Cmd/Ctrl + N` | Lägg till arkiv        | Inställningar → Arbetsyta → Arkiv |
 | `R`           | Sök igen efter adaptrar | Inställningar → Server → Modellleverantörer |
 
-## Nyhetsflöde (5)
+## Nyhetsflöde
 
-Omfånget `/newsfeed`. Alla kräver `route == '/newsfeed'` och att inget textfält är fokuserat.
+I artikellistan, när du inte skriver i ett fält.
 
-| Genväg | Åtgärd           |
-| ------ | ---------------- |
+| Genväg          | Åtgärd                                               |
+| -------- | ---------------- |
 | `J`    | Nästa artikel    |
 | `K`    | Föregående artikel |
 | `Enter` | Öppna artikel   |
 | `S`    | Växla bokmärke   |
 | `R`    | Uppdatera flöden |
 
-## Tangenter i diffvyn utanför registret
+## Diff-visaren
 
-PR-diffvyn hanterar dessa själv (`PrDiffKeyboardHandler`). Sökning/visad/ihopfällning nämns bara i registrets kommentarer: ingen hanterare registreras i dispatch, så de lämnas vidare till diffvyn. De visas inte som egna rader i dialogrutan **Tangentbordsgenvägar**.
+Pull request-diffen hanterar dessa själv. De visas inte i dialogrutan **Tangentbordsgenvägar**.
 
 | Genväg          | Åtgärd                                               |
 | --------------- | ---------------------------------------------------- |
@@ -144,9 +139,20 @@ PR-diffvyn hanterar dessa själv (`PrDiffKeyboardHandler`). Sökning/visad/ihopf
 
 ## Kombinationer som webbläsaren reserverar
 
-I webbversionen fångar webbläsaren upp vissa snabbtangenter innan sidan ser dem, så motsvarande bindningar kan aldrig utlösas där. De fungerar som vanligt i skrivbordsappen. Reserverade i kombination med den primära kommandomodifieraren: `T`, `W`, `N` och siffrorna `1`–`9`.
+I webbappen tar webbläsaren `Cmd/Ctrl` med `T`, `W`, `N` eller en siffra `1`–`9`, med eller utan Shift eller Alt, innan sidan ser det. Dialogrutan **Tangentbordsgenvägar** markerar dessa som **Reserverat i webbläsaren**. De fungerar normalt i skrivbordsappen.
 
-Det gäller byte av arbetsyta med `Cmd/Ctrl + Alt + 1`–`9`, `Cmd/Ctrl + N` (ny yta, ny arbetsyta, ny agent, lägg till arkiv) och `Cmd/Ctrl + T` / `Cmd/Ctrl + W` i ytor och i PR-detaljvyn.
+Det omfattar byte av arbetsyta med `Cmd/Ctrl + Alt + 1`–`9`, arbetsytsväxlaren (`Cmd/Ctrl + Shift + W`), `Cmd/Ctrl + Shift + T`, `Cmd/Ctrl + N` (ny yta, ny arbetsyta, ny agent, lägg till arkiv) och `Cmd/Ctrl + T` / `Cmd/Ctrl + W` i ytor och på pull requests.
+
+## Tillgänglighet
+
+- **Alla kontroller från tangentbordet.** Tab flyttar mellan kontroller. Ett klick på en kontroll fokuserar den också, så att Tab fortsätter därifrån. Flikar, segmenterade väljare, radioknappsgrupper och kalenderns minimånad är en tabbstopp var, med piltangenterna, Home och End inuti. Att skriva en bokstav i en meny eller ett val hoppar till motsvarande rad.
+- **Menyer och dialogrutor.** De tar fokus när de öppnas, håller Tab kvar inuti sig, stängs med `Escape` och återför fokus till det som öppnade dem. `Shift + F10` eller menytangenten öppnar snabbmenyn på redigerarflikar, agentrader och ärenderader.
+- **Notiser.** `F6` flyttar till den senaste notisen och tillbaka. En fokuserad notis slutar räkna ned.
+- **Avdelare och skjutreglage.** En delningsavdelare är en tabbstopp: piltangenterna flyttar den, `Shift` + pil flyttar den längre, och Home och End flyttar den till någon av ändarna. Skjutreglage tar piltangenterna, Page Up, Page Down, Home och End.
+- **Skärmläsare.** Kontroller meddelar sitt namn och sitt tillstånd, textfält sin etikett, hjälptext och fel, och notiser när de dyker upp.
+- **Reducerad rörelse.** När systemets inställning för reducerad rörelse är på hoppar animationer, som att öppna en redigerarsplit, direkt på plats.
+- **Textstorlek.** Knappar, sidofältsrader och omkopplare växer med systemets textstorlek.
+- **Svep bakåt och framåt.** I skrivbordsappen flyttar ett tvåfingersvep på styrplattan bakåt och framåt genom de sidor du besökt. På macOS följer det systemets inställning **Svep mellan sidor**.
 
 ## Se även
 

@@ -16,10 +16,10 @@ import 'package:cc_domain/features/meetings/domain/services/meeting_waveform.dar
 import 'package:cc_domain/features/meetings/domain/services/voice_profile_matching.dart';
 import 'package:cc_domain/features/memory/domain/usecases/record_memory_fact_use_case.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/system_memory_domains.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_result.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_body_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
 import 'package:cc_infra/src/speech/diarization_model_manager.dart';
 import 'package:cc_infra/src/util/wav_io.dart';
@@ -30,6 +30,10 @@ import 'package:uuid/uuid.dart';
 // AppLog). Fold the tag into the message to match CcInfraLog's tagless API.
 void _logI(String tag, String msg) => CcInfraLog.info('$tag: $msg');
 void _logW(String tag, String msg) => CcInfraLog.warning('$tag: $msg');
+
+/// Whether [meeting]'s recording kept its audio on disk. The one answer the
+/// `inspect` step, diarization and playback assembly all go by.
+bool _hasRetainedAudio(Meeting meeting) => (meeting.audioPath ?? '').isNotEmpty;
 
 /// Registers the deterministic `meeting.*` persist bodies used by the built-in
 /// `meeting_summary` pipeline.
@@ -67,7 +71,51 @@ void registerMeetingBodies(
     return (meeting, MeetingOutcome.parse(ctx.state['meeting_outcome']));
   }
 
-  // meeting.diarize — offline speaker diarization (entry step of the
+  // meeting.inspect — the entry step of the meeting_summary pipeline. Reads
+  // what the recording left behind and writes it to state; the pipeline's
+  // gates route on it, so a stage with nothing to work on is skipped in the
+  // graph instead of started. It asks the SAME questions the stages ask
+  // themselves ([_hasRetainedAudio], the model manager, the profile list), so
+  // a gate can never let through what its stage would turn away. Read-only,
+  // and a failure to read answers "no": the summary must never wait on this.
+  registry.registerBody(BuiltInBodyKeys.meetingInspect, (ctx) async {
+    final meetingId = ctx.optional<String>('meeting_id');
+    if (meetingId == null || meetingId.isEmpty) {
+      return StepResult.failed('meeting.inspect: missing meeting_id');
+    }
+    final meeting = await meetingRepository.getById(ctx.workspaceId, meetingId);
+    if (meeting == null) {
+      return StepResult.failed(
+        'meeting.inspect: meeting not found in this workspace',
+      );
+    }
+    final hasAudio = _hasRetainedAudio(meeting);
+    var modelsInstalled = false;
+    var voiceProfiles = 0;
+    try {
+      modelsInstalled =
+          hasAudio && await diarizationModelManager.resolve() != null;
+      voiceProfiles = (await voiceProfileRepository.getByWorkspace(
+        ctx.workspaceId,
+      )).length;
+    } catch (e, s) {
+      _logW('meeting.inspect', 'recording check failed: $e\n$s');
+    }
+    _logI(
+      'meeting.inspect',
+      'audio kept: $hasAudio, speaker models: $modelsInstalled, '
+          'voice profiles: $voiceProfiles',
+    );
+    return StepResult.ok(
+      mutatedState: {
+        kMeetingHasAudioStateKey: hasAudio,
+        kMeetingCanDiarizeStateKey: hasAudio && modelsInstalled,
+        kMeetingVoiceProfilesStateKey: voiceProfiles,
+      },
+    );
+  });
+
+  // meeting.diarize — offline speaker diarization (behind the `inspect` gate of the
   // meeting_summary pipeline). Relabels the transcript segments of the
   // diarizable channel (remote → "them"; in-person → the mic) into individual
   // speakers ("Person 1", …) and rewrites the `transcript` state so the
@@ -89,7 +137,7 @@ void registerMeetingBodies(
     try {
       final audioDir = meeting.audioPath;
       final modelPaths = await diarizationModelManager.resolve();
-      if (audioDir == null || audioDir.isEmpty) {
+      if (!_hasRetainedAudio(meeting) || audioDir == null) {
         _logI(
           'meeting.diarize',
           'skipped: no retained audio (audioPath empty) — diarization models '
@@ -449,7 +497,7 @@ void registerMeetingBodies(
       );
     }
     final dir = meeting.audioPath;
-    if (dir == null || dir.isEmpty) {
+    if (!_hasRetainedAudio(meeting) || dir == null) {
       return StepResult.ok(mutatedState: const {'playback_assembled': false});
     }
     try {

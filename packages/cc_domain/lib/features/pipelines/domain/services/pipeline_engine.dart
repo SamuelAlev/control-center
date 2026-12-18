@@ -8,6 +8,10 @@ import 'package:cc_domain/core/domain/ports/schema_validator_port.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/logging/cc_domain_log.dart';
 import 'package:cc_domain/core/utils/keyed_async_mutex.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart'
+    show BuiltInBodyKeys;
+import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_config.dart'
+    show goalPursueStateKey, kGoalPursueBodyKey;
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart'
     show StepRetryPolicy;
@@ -21,8 +25,8 @@ import 'package:cc_domain/features/pipelines/domain/entities/step_result.dart'
     show StepResult;
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_budget_gate.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/downstream_planner.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_body_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.dart';
@@ -31,10 +35,6 @@ import 'package:cc_domain/features/pipelines/domain/services/pipeline_start.dart
 import 'package:cc_domain/features/pipelines/domain/services/state_reducer.dart';
 import 'package:cc_domain/features/pipelines/domain/services/step_process_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/template_renderer.dart';
-import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart'
-    show BuiltInBodyKeys;
-import 'package:cc_domain/features/pipelines/domain/templates/goal_pursue_config.dart'
-    show goalPursueStateKey, kGoalPursueBodyKey;
 import 'package:cc_domain/src/errors/app_exceptions.dart'
     show ValidationException;
 import 'package:uuid/uuid.dart';
@@ -59,7 +59,7 @@ class PipelineEngine implements PipelineEnginePort {
   /// Creates a [PipelineEngine].
   PipelineEngine({
     required this.bodies,
-    required this.templates,
+    required this.pipelines,
     required this.repository,
     required this.eventBus,
     required this.stepProcessRegistry,
@@ -105,8 +105,8 @@ class PipelineEngine implements PipelineEnginePort {
   /// Code-registered step body closures (keyed by `bodyKey`).
   final PipelineBodyRegistry bodies;
 
-  /// DB-backed template repository — source of truth for pipeline graphs.
-  final PipelineTemplateRepository templates;
+  /// DB-backed pipeline repository — source of truth for pipeline graphs.
+  final PipelineRepository pipelines;
 
   /// Pipeline run persistence.
   final PipelineRunRepository repository;
@@ -145,17 +145,17 @@ class PipelineEngine implements PipelineEnginePort {
   /// row itself carries the existing-row veto.
   final Map<String, Set<String>> _scheduledSteps = {};
 
-  /// Serializes [start] per `(templateId, workspaceId, dedupKey)` so two
+  /// Serializes [start] per `(pipelineId, workspaceId, dedupKey)` so two
   /// concurrent triggers carrying the same dedup key can't both pass the
   /// active-run check and insert duplicate runs (a check-then-insert TOCTOU).
   /// Only engaged when `dedupKey != null`.
   final KeyedAsyncMutex _startLocks = KeyedAsyncMutex();
 
   /// Serializes the `maxParallelRuns` count-then-admit per
-  /// `(workspaceId, templateId)`. Both the admission check in [start] and the
+  /// `(workspaceId, pipelineId)`. Both the admission check in [start] and the
   /// promotion in [_admitNext] run under it, so two starts racing a completion
   /// can't each read "one slot free" and both take it. Only engaged for
-  /// templates that declare a cap.
+  /// pipelines that declare a cap.
   final KeyedAsyncMutex _capLocks = KeyedAsyncMutex();
 
   /// Per-`(runId, stepId)` lock chain serializing [resumeStep] /
@@ -191,15 +191,15 @@ class PipelineEngine implements PipelineEnginePort {
   /// is what keeps the resume from provisioning a second checkout.
   final Map<String, Map<String, String>> _resumableSteps = {};
 
-  /// `workspaceId|templateId` keys that MAY have a `queued` run waiting.
+  /// `workspaceId|pipelineId` keys that MAY have a `queued` run waiting.
   ///
   /// [_admitNext] runs at every terminal transition, and the overwhelming
-  /// majority of templates declare no cap and can therefore never have queued
+  /// majority of pipelines declare no cap and can therefore never have queued
   /// anything — without this gate each of those completions would pay a
   /// database round-trip to learn that. The engine is the only writer of
   /// `queued` rows, so the set is authoritative for this process; [resumeAll]
   /// repopulates it from the database after a restart.
-  final Set<String> _queuedTemplates = {};
+  final Set<String> _queuedPipelines = {};
 
   /// Tracks futures of in-flight `_runStep` invocations so `dispose()` can
   /// wait for them on app shutdown.
@@ -218,13 +218,13 @@ class PipelineEngine implements PipelineEnginePort {
   /// Drives [sweepStalledSteps]; see [startLivenessSweep].
   Timer? _sweepTimer;
 
-  /// Starts a new pipeline run from [templateId]. Returns the persisted run.
+  /// Starts a new pipeline run from [pipelineId]. Returns the persisted run.
   ///
   /// When [dedupKey] is non-null and there is already a non-terminal run with
-  /// the same `(templateId, dedupKey)` tuple, this method returns null and
+  /// the same `(pipelineId, dedupKey)` tuple, this method returns null and
   /// skips the new run — used for trigger idempotency.
   ///
-  /// When the template declares `maxParallelRuns` and that many runs are
+  /// When the pipeline declares `maxParallelRuns` and that many runs are
   /// already in flight, the returned run is persisted `queued` and nothing
   /// executes for it yet — [_admitNext] promotes it once a sibling finishes.
   /// The cap governs starts only: [retry] re-opens an existing failed run at
@@ -235,7 +235,7 @@ class PipelineEngine implements PipelineEnginePort {
   /// recorded under [kPipelineArmedByKey].
   @override
   Future<PipelineRun?> start(
-    String templateId, {
+    String pipelineId, {
     required String workspaceId,
     String? triggerEventType,
     Map<String, dynamic>? triggerPayload,
@@ -251,10 +251,10 @@ class PipelineEngine implements PipelineEnginePort {
       parentPipelineRunId: parentPipelineRunId,
       parentStepId: parentStepId,
     );
-    final definition = await _requireTemplate(workspaceId, templateId);
+    final definition = await _requirePipeline(workspaceId, pipelineId);
     if (!definition.isEnabled) {
       CcDomainLog.info(
-        'PipelineEngine: Rejected disabled template: $templateId',
+        'PipelineEngine: Rejected disabled pipeline: $pipelineId',
       );
       return null;
     }
@@ -270,7 +270,7 @@ class PipelineEngine implements PipelineEnginePort {
     if (dedupKey == null) {
       return _insertAndLaunch(
         definition: definition,
-        templateId: templateId,
+        pipelineId: pipelineId,
         workspaceId: workspaceId,
         triggerEventType: triggerEventType,
         triggerPayload: triggerPayload,
@@ -284,21 +284,21 @@ class PipelineEngine implements PipelineEnginePort {
     // Serialize the active-run check + insert per dedup key so two concurrent
     // triggers (e.g. a manual run racing the event trigger) can't both pass the
     // check and create duplicate runs.
-    return _startLocks.run('$templateId|$workspaceId|$dedupKey', () async {
+    return _startLocks.run('$pipelineId|$workspaceId|$dedupKey', () async {
       final existing = await repository.activeForDedupKey(
-        templateId: templateId,
+        pipelineId: pipelineId,
         workspaceId: workspaceId,
         dedupKey: dedupKey,
       );
       if (existing != null) {
         CcDomainLog.info(
-          'PipelineEngine: Skipping duplicate run for $templateId $dedupKey (active=${existing.id})',
+          'PipelineEngine: Skipping duplicate run for $pipelineId $dedupKey (active=${existing.id})',
         );
         return null;
       }
       return _insertAndLaunch(
         definition: definition,
-        templateId: templateId,
+        pipelineId: pipelineId,
         workspaceId: workspaceId,
         triggerEventType: triggerEventType,
         triggerPayload: triggerPayload,

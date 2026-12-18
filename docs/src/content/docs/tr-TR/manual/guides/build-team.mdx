@@ -2,61 +2,37 @@
 title: Ajan ekibi kurma
 description: Atanan işin tek bir koordinatör üzerinden yönlendirilmesi için ajanları bir lider altında gruplayın.
 slug: tr-TR/kilavuz/nasil-yapilir/ajan-ekibi-kurma
-sourceHash: 55add2d16bf90650b7d4cbda7aa78f0fdf1b72e2
+sourceHash: b1fd549227e353419772387053eacfc1083d2d4a
 ---
-
-Bu kılavuz bir ekip oluşturmayı, ekibe bir lider atamayı ve işi ekibe yönlendirmeyi gösterir.
 
 Ekip, tek bir çalışma alanı içindeki adlandırılmış ajan grubudur; ajanlardan biri **lider** olarak belirlenir. Bir bilet ekibe atandığında lider uyandırılır; lider işi parçalara ayırır ve üyelere devreder. Bir üyenin çalıştırması bittiğinde lider tekrar uyandırılır ve sırada ne olduğuna karar verir.
 
-Ekipleri **Ayarlar → Çalışma alanı → Ajanlar → Ekipler** üzerinden oluşturun, yeniden adlandırın ve kadrosunu doldurun. İşi bir ekibe iki yoldan biriyle yönlendirin: bir ajan, o ekibin `team_id` değeriyle `assign_ticket` çağırır ya da bir pipeline **Team dispatch** düğümü ekibi gönderir (bilet atamadan). Bilet atanan kişi seçici, sizi ve tek tek ajanları listeler.
-
 ## Ekip oluşturma
 
-1. **Ayarlar → Çalışma alanı → Ajanlar** (`/settings/workspace/agents`) yolunu açın.
+1. **Ayarlar → Çalışma alanı → Ajanlar** yolunu açın.
 2. Sayfa başlığındaki **Ekipler**’e tıklayın.
 3. **Ekip ekle**’ye tıklayın.
-4. Bir **ad** (örneğin "backend" veya "review squad") ve isteğe bağlı bir **açıklama** girin, ardından **Oluştur**’a tıklayın.
-
-Ekip oluşturulur ve seçilir; düzenleyicisi sağ bölmede açılır.
+4. Bir **Ekip adı** (örneğin "backend" veya "review squad") ve isteğe bağlı bir **Açıklama** girin, ardından **Oluştur**'a tıklayın.
 
 ## Lideri ayarlama
 
-Bu, tüm özelliğin bağlı olduğu adımdır. Ekibin düzenleyicisinde:
-
-1. **Lider** altında bir ajan seçin. Yardım metni bunu tam olarak şöyle açıklar: "Ekibe atanan işi alan ve en uygun üyeye devreden koordinatör."
+1. **Lider** altında bir ajan seçin: ekibe atanan işi alan ve en uygun üyeye devreden koordinatör.
 2. İsteğe bağlı olarak **Çalışma yönergeleri**’ni doldurun — lidere yönlendirilen her biletle birlikte verilen serbest metin.
 
-Bir ajanı liderliğe yükseltmek, ajan zaten üye değilse onu üye de yapar. **Lider yok** durumunda bırakılan bir ekip hareketsizdir: ona iş yönlendirildiğinde hiçbir şey gönderilmez ve mevcut lideri üye listesinden çıkarmak ekibi yeniden lidersiz bırakır.
+**Lider yok** seçeneğinde bırakılan bir ekip etkisizdir: ona iş yönlendirildiğinde hiçbir şey gönderilmez ve mevcut lideri üye listesinden çıkarmak ekibi yeniden lidersiz bırakır.
 
 ## Üye ekleme
 
-Aynı düzenleyicide, üyeler kartını kullanarak çalışma alanından ajan ekleyin ve çıkarın. Üyeler, liderin aralarında devretme yaptığı kadrodur.
+Aynı düzenleyicide, çalışma alanındaki ajanları eklemek için **Üye ekle**, onları çıkarmak için **Ekipten çıkar** seçeneğini kullanın. Bir ajanın **Bağlı olduğu kişi** satırının bunda bir rolü yoktur.
 
-Ekipler çalışma alanı kapsamlıdır: yalnızca bu çalışma alanındaki ajanlar katılabilir.
+## Ekibe iş yönlendirme
 
-## Ekibe bir alan verme
+İş atayıcısı seçicisinde ekip seçeneği yoktur. İş bir ekibe iki yoldan ulaşır:
 
-Otomatik bir ekip alanı yoktur. Bir tane istiyorsanız, **Alanlar** üzerinden sıradan bir alan oluşturun ve ekibin ajanlarını ona ekleyin. Bir `Team`; ad, açıklama, lider, yönergeler ve üyeler taşır — alan ilişkisi taşımaz.
+- Bir ajan, ekibin `team_id` değeriyle `assign_ticket` çağırır.
+- Bir pipeline **Team dispatch** düğümü, bir bilet olmadan ekibe bir istemle iş gönderir. Gönderim modu `allParallel` (her üye için bir görev, her çalıştırma tamamlanana kadar bekler) ya da `manager` (yalnızca lider; sohbette koordinasyon yapar) olabilir.
 
-## Raporlama hatları ayrı bir konudur
-
-Her ajanın ayrıca **Ayarlar → Çalışma alanı → Ajanlar** içinde ayarlanan bir **Bağlı olduğu kişi** alanı vardır. Bu, çalışma alanının raporlama ağacını oluşturur; ağacı ajanlar sayfasındaki **Organizasyon şeması** düğmesiyle görebilirsiniz.
-
-Bu, ekip yönlendirmesini yönetmez. Lider, bir temsilciyi raporlama zincirinden değil, ekibin üye listesinden becerilere ve role göre seçer. Bellek erişim izinleri, raporlama zincirine değil ajanın rolüne göre anahtarlanır ve hiçbir analitik yüzeyi ekip ya da hiyerarşiye göre toplamaz. Devretme korumaları derinliği sınırlar ve döngüleri algılar, ancak hedefin bir ast olmasını hiçbir zaman şart koşmaz.
-
-## Yönlendirilen bir biletin yaptıkları
-
-Bir bilet ekip ataması taşıdığında:
-
-1. Ekibin lideri; bilet, çalışma yönergeleri ve üye listesiyle birlikte gönderilir.
-2. Lider üyelere devreder ve değerlendirmesini `record_team_activity` aracıyla kaydeder — `action` (devredildi), `no_action` (yapılacak başka bir şey yok, bu da daha fazla yeniden tetiklemeyi durdurur) veya `failed`.
-3. Lider, bir `@mention` ya da bir mesajla başlattığı bir üye çalıştırması bittiğinde, liderin kendisini tetiklediği konuşmada ve yapılacak iş yok korumasıyla sınırlı olarak, lideri yeniden uyandırır. Lider `delegate_task` ile devrettiği iş, bilet tamamlandığında onu uyandırır; `ask_agent` ile sorduğu bir soru ise yanıtıyla onu uyandırır (bkz. [Birlikte çalışan ajanlar](/tr-TR/kilavuz/nasil-yapilir/birlikte-calisan-ajanlar/)).
-
-Pipeline **Team dispatch** düğümü diğer giriş noktasıdır. Bir ekip kimliği, bir istem ve bir gönderim modu alır:
-
-- `allParallel` — paylaşılan gizli bir konuşmaya üye başına bir görev; her çalıştırma tamamlanana kadar askıya alır ve her üyenin çıktısı düğümün çıktı anahtarı altında toplanır
-- `manager` — yalnızca lideri gönderir; lider konuşmada koordinasyonu sağlar
+Ekibin kendi alanı yoktur. Bir tane istiyorsanız, **Alanlar** üzerinden sıradan bir alan oluşturun ve ekibin ajanlarını ona ekleyin.
 
 ## İlgili kılavuzlar
 

@@ -2,10 +2,10 @@
 title: Linear انضمام سیٹ کریں
 description: Linear میں sign in کریں، workspace کا Linear automation جوڑیں، اور نئے tickets کے لیے Linear کو ticketing provider منتخب کریں۔
 slug: ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/linear-انضمام
-sourceHash: 659da2b1cb60ad87223fb94f802f79ef5c61598b
+sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
 ---
 
-Control Center میں Linear کی دو شناختیں ہیں، اور دونوں browser sign-ins ہیں: آپ کی اپنی، جو آپ کے کاموں کے لیے ہے، اور workspace کی Control Center app، جو ایجنٹس اور pipelines کے کاموں کے لیے ہے۔ tickets، projects، links، collaborators، delegation اور assignment سب Control Center کے اپنے database کے خلاف کام کرتے ہیں اور کسی بیرونی سروس کی ضرورت نہیں — دیکھیں [tickets بنائیں اور منظم کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ٹکٹس-منظم-کریں/)۔
+Control Center میں Linear کی دو شناختیں ہیں، اور دونوں براؤزر سے سائن اِن ہیں: ایک آپ کی اپنی، جو آپ کے کاموں کے لیے ہے، اور ورک اسپیس کی Control Center ایپ، جو ایجنٹس اور pipelines کے کاموں کے لیے ہے۔ جو tickets Control Center میں ہی رکھے جاتے ہیں ان میں سے کسی کی ضرورت نہیں؛ دیکھیں [tickets بنائیں اور منظم کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ٹکٹس-منظم-کریں/)۔
 
 ## پیشگی شرائط
 
@@ -17,7 +17,7 @@ Control Center میں Linear کی دو شناختیں ہیں، اور دونوں
 1. **ترتیبات → ورک اسپیس → انٹیگریشنز** پر جائیں اور **ٹکٹنگ** کارڈ تلاش کریں
 2. **ٹکٹنگ فراہم کنندہ** کو **Linear** پر سیٹ کریں
 
-اس کے بعد آپ کے بنائے tickets `provider: linear` کے نشان کے ساتھ آتے ہیں۔ **مقامی** tickets کو اسی سرور کے اپنے database میں رکھتا ہے اور Linear کی قطاریں چھپا دیتا ہے: تصدیق کے لیے کچھ نہیں ہوتا۔
+اس کے بعد آپ کے بنائے گئے tickets Linear tickets ہوتے ہیں۔ **مقامی** tickets کو اسی سرور کے اپنے database میں رکھتا ہے اور Linear کی قطاریں چھپا دیتا ہے۔ Jira اور ClickUp فہرست میں ہیں مگر ابھی دستیاب نہیں۔
 
 ## Linear میں sign in
 
@@ -40,18 +40,18 @@ Control Center سے Linear میں آپ جو بھی کرتے ہیں وہ اسی s
 
 قطار پھر یہ پڑھتی ہے "Connected to _your Linear workspace_"۔ صرف workspace admins اسے جوڑ یا توڑ سکتے ہیں۔
 
-کسی بھی Linear credential کو agent کے sandbox میں نہیں رکھا جاتا: ایجنٹس tickets کو Control Center کے اپنے ٹولز کے ذریعے لکھتے ہیں، جو پہلے **بیرونی ٹریکر پر لکھیں** قاعدے سے پوچھتے ہیں۔
+ایجنٹس tickets کو Control Center کے اپنے ٹولز کے ذریعے لکھتے ہیں، جو پہلے **بیرونی ٹریکر پر لکھیں** قاعدے سے پوچھتے ہیں۔
 
 ## اپنی Linear application رجسٹر کریں
 
-اپنی application صرف اس وقت استعمال کریں جب آپ نے **اپنی ایپس استعمال کریں** چنا ہو۔ سرور کی application صرف تب لاگو ہوتی ہے: Control Center Connect یا custom Connect کے ساتھ، Connect ہر lane چلاتا ہے، Linear سمیت، اور سرور کی application اور service API key محفوظ رہتی ہیں مگر استعمال نہیں ہوتیں۔ جو workspace اپنی ایپس پر ہو ([نیچے](#ایک-workspace-کو-اپنی-linear-application-دیں)) اپنی application استعمال کرتا ہے، سرور کے mode سے قطع نظر۔
+جب آپ نے **اپنی ایپس استعمال کریں** کا انتخاب کیا ہو، تو اپنی ایپلیکیشن استعمال کریں؛ Connect کے تحت سرور کی ایپلیکیشن اور سروس API کلید محفوظ رہتی ہیں مگر استعمال نہیں ہوتیں۔
 
 1. [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new) پر ایک OAuth application بنائیں
 2. دونوں callback URLs شامل کریں جو **ترتیبات → سرور → سنگل سائن آن → فراہم کنندہ ایپس → Linear** کے تحت **کال بیک URLs** میں دکھائے گئے ہیں، ہو بہو:
    `<server origin>/oauth/linear/callback` اور `<server origin>/oauth/linear_app/callback`
 3. **Client id** کو Linear بلاک میں چسپاں کریں
 
-کوئی client secret نہیں: سرور PKCE کے ساتھ sign in کرتا ہے۔ Linear کے refresh tokens 30 دن استعمال نہ ہونے پر ختم ہو جاتے ہیں، اس لیے سرور 20 دن سے پرانی ہر Linear sign-in کو روزانہ ایک بار تازہ کرتا ہے۔
+کوئی client secret نہیں ہوتا: سرور PKCE کے ذریعے سائن اِن کرتا ہے۔
 
 اسی بلاک میں ایک اختیاری **سروس API کلید** بھی ہے۔ یہ سرور کا اپنا Linear credential ہے جو ان workspaces میں automation کے لیے ہے جنہوں نے Linear automation نہیں جوڑی۔ اسے **ترتیبات** میں یا سرور کی `.env` فائل میں `LINEAR_API_KEY` کے طور پر رکھیں: سرور اس وقت شروع ہونے سے انکار کرتا ہے جب `LINEAR_API_KEY` اس کے process ماحول میں ایکسپورٹ ہو۔
 
@@ -66,7 +66,7 @@ workspace سرور کی application کے بجائے اپنی application کے ذ
 
 workspace کی application پھر اس workspace میں ہر Linear sign-in اور automation درخواست کا جواب دیتی ہے، چاہے سرور لوگوں کو کسی بھی طریقے سے sign in کرائے۔ یہ کبھی سرور کی application یا Connect پر fall back نہیں کرتی: جب تک client id سیٹ نہ ہو، اس workspace میں Linear بند رہتا ہے، اور کارڈ بتاتا ہے کیا غائب ہے۔ اس کی service API key صرف یہیں استعمال ہوتی ہے؛ اس کے بغیر sync کو **آٹومیشن کے لیے Linear منسلک کریں** درکار ہے۔
 
-**اپنی ایپس استعمال کریں** ہر provider پر بیک وقت لاگو ہوتا ہے: GitHub، Google Calendar اور GIF سرچ بھی صرف workspace کی اپنی ایپس پر چلتی ہیں، ہر ایک اپنے provider کے ساتھ اسی صفحے پر سیٹ ہوتی ہے۔ workspace کی sign-in ایپس بدلنے، یا workspace کے client id کو بدلنے سے، اس workspace کے ہر فرد کو Linear سے sign out کیا جاتا ہے اور ان کا automation disconnect ہو جاتا ہے۔ وہ نئی application سے دوبارہ sign in کرتے ہیں۔ محفوظ شدہ فیلڈز workspace کے کسی دوسرے انتخاب پر واپس جانے پر برقرار رہتے ہیں، مگر صرف **اپنی ایپس استعمال کریں** کے تحت استعمال ہوتے ہیں۔ secrets صرف لکھنے کے لیے ہیں: کارڈ بس دکھاتا ہے کہ ایک محفوظ ہے یا نہیں۔ سرور کے دوسرے workspaces متاثر نہیں ہوتے۔
+ورک اسپیس کی سائن اِن ایپس بدلنے، یا ورک اسپیس کا client id تبدیل کرنے سے اس ورک اسپیس کے ہر فرد کا Linear سے سائن آؤٹ ہو جاتا ہے اور اس کا آٹومیشن منقطع ہو جاتا ہے۔ وہ نئی ایپلیکیشن کے ذریعے دوبارہ سائن اِن کرتے ہیں۔
 
 ## خرابیوں کا ازالہ
 
@@ -86,7 +86,6 @@ workspace کے ساتھ کوئی Linear automation نہیں جڑی اور سرو
 
 - [tickets بنائیں اور منظم کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ٹکٹس-منظم-کریں/)
 - [GitHub انضمام سیٹ کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/github-انضمام/)
-- [API کلیدیں منظم کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/api-کلیدیں/)
 
 ## متعلقہ تصورات
 

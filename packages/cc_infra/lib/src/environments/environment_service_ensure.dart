@@ -289,6 +289,8 @@ mixin _EnsureOps
 
   /// Agents get `agentDefault`, people `default`, and a stored environment
   /// keeps what it was started with. Unknown keys and values are refused.
+  /// An option its `visibleWhen` hides takes the default whatever was given or
+  /// stored, so a value nobody was asked for never reaches a command.
   Map<String, dynamic> _resolveOptions(
     EnvironmentDefinition definition,
     Map<String, dynamic> given,
@@ -307,7 +309,9 @@ mixin _EnsureOps
       final fallback = by.isAgent
           ? option.agentDefault ?? option.defaultValue
           : option.defaultValue;
-      final Object? value = given.containsKey(option.key)
+      final Object? value = !option.isVisibleFor(resolved)
+          ? fallback
+          : given.containsKey(option.key)
           ? given[option.key]
           : stored?[option.key] ?? fallback;
       if (value == null) {

@@ -2,246 +2,47 @@
 title: Távoli vezérlés és mobil
 description: Hogyan éri el a telefon a szervert közvetlen vagy közvetített, végponttól végpontig titkosított kapcsolatokon keresztül, és milyen rétegzett hozzáférési modell tartja szűken ezt az elérést.
 slug: hu-HU/kezikonyv/fogalmak/tavoli-vezerles
-sourceHash: cb6a1ecae8bc1c410e872649d26d3cae127003f6
+sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
 ---
 
-A Control Center asztali alkalmazás, de a munka, amelyet nyomon követ, nem áll
-meg, amikor feláll az íróasztalától. A **távoli vezérlés** a
-**[Remote](https://remote.usectrl.dev/)** társalkalmazással párosítja a
-telefonját a `cc_server` példányával — a Remote a remote.usectrl.dev címen
-érhető el —, így onnan is követheti a flottát: elolvassa az üzeneteket és a
-jegyeket, válaszol egy ügynöknek, és végponttól végpontig titkosított
-kapcsolaton triázsolja a hírfolyamát. A telefon és a `cc_server` megbízható
-nyílt szövegű végpontok; a relé csak titkosított alkalmazásrekordokat szállít.
+A **távoli vezérlés** párosítja a telefonját a `cc_server`-rel a **[Remote](https://remote.usectrl.dev/)** kísérőalkalmazás segítségével, amely a remote.usectrl.dev címen érhető el, így az íróasztalától távol jóváhagyásokra válaszolhat, ügynököket követhet és irányíthat, jegyeket rendezhet, és pull requesteket nézhet át. Hogy mit tehet ott, azt a [Control Center használata a telefonján](/hu-HU/kezikonyv/gyakorlati-utmutatok/hasznalat-telefonon/) írja le. Ez az oldal azt magyarázza el, hogyan működik a kapcsolat, és mi tartja biztonságban.
 
-Gondoljon rá úgy, mint a munkaasztal túlnyomórészt olvasásra szánt társára. Nem
-a teljes asztali kliens kiváltására készült.
+## Hogyan éri el a telefon a szervert
 
-:::note[Két különböző távoli kliens]
-A telefonos társalkalmazás és a teljes **webes build** (vagy egy távoli
-szerverre mutató asztali kliens) közvetlenül csatlakozhat a `cc_server`-hez,
-vagy használhat egy közvetített WebSocket-relét. Mindkét útvonal ugyanazt a
-titkosított munkamenetet igényli; a telefon az operációk kisebb halmazát teszi
-elérhetővé, mint a teljes kliens. A kliensek különbségét lásd a
-[Telepítés és kliensek](/hu-HU/kezikonyv/fogalmak/telepites/) oldalon.
-:::
+A párosítás egy **kapcsolatleírót** hordoz: a szerverhez vezető összes útvonalat (LAN, tailnet, nyilvános `wss://`, átjátszó) és a szerver identitás-ujjlenyomatát. A telefon mindegyiket megpróbálja, és a legjobbat használja, amelyet el tud érni. Ha egyiket sem lehet elérni, egy **átjátszó** szerveren keresztül halad: a szerver egy meghívóhoz kötött szobához csatlakozik az átjátszó-brókeren, a párosított kliensek pedig rövid életű belépési tokenekkel csatlakoznak hozzá.
 
-## Átvitel
+Minden munkamenet, akár közvetlen, akár átjátszott, végponttól végpontig titkosított a telefon és a szerver között. Az átjátszó olyan rekordokat továbbít, amelyeket nem tud visszafejteni, bár látja az IP-címeket, a méreteket és az időzítést, és el is ejthet vagy késleltethet forgalmat. A szerver és az általa használt szolgáltatások továbbra is látják a tartalmát, és az átvitel közbeni titkosítás nem titkosítja a szerveren tárolt adatokat.
 
-A telefon WebSocketen keresztül éri el a `cc_server`-t: vagy közvetlen
-kapcsolaton (loopback, LAN, tailnet vagy `wss://`), vagy egy jelzőközvetítőn
-lévő, meghívóval védett szobán keresztül. Mindkét útvonal hitelesített,
-végponttól végpontig titkosított munkamenetet igényel; a közvetítő csak a
-titkosított rekordokat továbbítja. Peer-to-peer adatcsatorna nincs.
-
-## Mit tud a telefon
-
-A párosított telefon a szerver felületének egy szűk, szándékosan kijelölt
-szeletét éri el:
-
-- **Olvasás**: jegyek, ügynökök, terek és azok üzenetei, valamint a hírfolyama
-- **Válasz**: üzenet küldése egy térben, jegy frissítése vagy hozzárendelése,
-  cikk olvasottként vagy mentettként jelölése
-- **Playbook futtatása**: egy mentett tervsablon példányosítása a
-  paramétereivel. Ez csak _javasol_ egy tervet; semmi nem fut le és semmi nem
-  kerül elköltésre, amíg egy kezelő jóvá nem hagyja a Plan Studióban, teljes
-  klienst használva
-- **Munkaterület-váltás**, a telefon saját választójából
-
-Ez már majdnem mindent lefed. A telefon **alacsonyabb jogosultságú szereplő**,
-mint egy teljes kliens. Nem tud folyamatokat indítani, LLM-keretet elkölteni, a
-GitHubra pusholni vagy munkaterületet létrehozni. Hogy mindez nem puszta
-szándék, hanem kikényszerített szabály, arról a
-[hozzáférési modell](#a-hozzáférési-modell) alatt olvashat.
-
-## Hogyan épül fel a kapcsolat
-
-Amikor a telefon nem éri el közvetlenül a szervert, a kapcsolat egy
-**közvetített relét** használ: a szerver tulajdonosként belép egy meghívóval
-védett szobába egy `wss://` közvetítőn, a párosított kliensek pedig időben
-korlátozott belépési tokenekkel lépnek be. Három elem áll össze:
-
-| Elem | Szerep |
-| --- | --- |
-| **Remote (telefonos alkalmazás)** | A társ-webalkalmazás, amely alapértelmezés szerint a `remote.usectrl.dev` címen fut, de saját szerveren is hosztolható. Böngészőben töltődik be, és a párosítási rekordot IndexedDB-ben tárolja. |
-| **Relé-közvetítő** | Egy állapotmentes `wss://` relé (`cc_signaling_server`), amely N irányú szobákat szolgál ki. Titkosított rekordokat továbbít a párosítási titok és az alkalmazás nyílt szövege nélkül, de látja az útvonal-azonosítókat, az IP-címeket, a rekordméreteket és az időzítést. |
-| **`cc_server`** | A szoba tulajdonosa. A telefon hívásaira ugyanazon a diszpécseren keresztül válaszol, amelyet minden más kliens is használ. |
-
-A párosítási ajánlat egy **kapcsolatleírót** szállít, amely felsorolja a
-szerverhez vezető összes útvonalat (LAN, tailnet, nyilvános `wss://`, relé),
-valamint az identitás-ujjlenyomatát. A telefon feloldója a legjobban elérhető
-útvonalat választja. A szerver aláírja a titkosított kézfogást, a kliens pedig
-rögzíti annak ujjlenyomatát. Az első csatlakozáskor ellenőrizze az ujjlenyomatot
-egy QR-kóddal vagy egy másik megbízható forrással szemben: egy első aláírt
-identitás önmagában nem bizonyítja, melyik szervert érte el. A megváltozott
-pin elutasításra kerül, nem pedig csendben ismét megbízhatóvá válik. A relé
-titkosított szöveget szállít, ha nincs közvetlen útvonal, de a kapcsolatot
-továbbra is megszakíthatja vagy késleltetheti.
-
-## Mi a párosítási csomag
-
-A párosítás az alkalmazásból indul ki, és deep linkként jut el a telefonra; az
-eljárást lásd az [Eszköz párosítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/) oldalon. Itt
-az összetétel a lényeg.
+## A párosítási hivatkozás
 
 ```
 https://<pwa-host>/#<payload>
 ```
 
-A hasznos teher az URL **töredékében** utazik — a `#` utáni részben, amelyet a
-böngészők nem küldenek el a PWA-gazdagépnek küldött HTTP-kérésben. Mindent
-tartalmaz, amire a telefonnak szüksége van ahhoz, hogy elérje a szervert és
-igazolja, ki ő: a kapcsolatleírót (minden útvonalat és az
-identitás-ujjlenyomatot), egy frissen kiállított eszközazonosítót, egy 32 bájtos
-előre megosztott kulcsot és egy lejárati időbélyeget. A telefon dekódolja,
-helyben tárol egy párosítási rekordot, majd eltávolítja a töredéket az URL-ből.
-A webalkalmazás kódja olvasni tudja a töredéket, ezért használjon megbízható
-alkalmazásgazdagépet, és kezelje a hivatkozást titokként.
+A hasznos teher az URL **töredékében** utazik, a `#` utáni részben, amelyet a böngészők nem küldenek el az oldal gazdagépének. Tartalmazza a kapcsolatleírót, egy új eszközazonosítót, egy párosítási kulcsot és egy lejárati időt. A telefon a párosítást az eszközön tárolja, és eltávolítja a töredéket a címsorból. Az alkalmazás saját kódja olvashatja a töredéket, ezért megbízható alkalmazásgazdagépet használjon, és a hivatkozást titokként kezelje.
 
-Két csomagforma létezik, és ezek **nem felcserélhetők**. Az alkalmazáson belüli
-párosítási panelen kiállított telefonos QR a fenti v2 `PairingPayload`, amely a
-Remote PWA gazdagépére mutat. A `cc_server pair --client-url` egy v1 hivatkozást
-bocsát ki (`{s, i, k}` — szerver URL, eszközazonosító, kulcs) a **webes** és az
-**asztali** kliensekhez: nyissa meg böngészőben, vagy az asztali alkalmazásban
-illessze be a **Párosítási hivatkozás beillesztése** alatt. Ezek párosításiadat-formátumok, nem átviteli
-tartalék megoldások: mindkét kliensnek támogatnia kell a jelenlegi titkosított
-munkamenet-protokollt.
+Két hivatkozásforma van, és ezek **nem felcserélhetők**. A telefon QR-kódja a **Beállítások → Ön → Az Ön eszközei** menüpontból a fenti teljes leíró, a Remote alkalmazásnak. A `cc_server pair --client-url` egy egyszerűbb hivatkozást ír ki (szerver URL, eszközazonosító és kulcs) a **webes** és az **asztali** kliensekhez. Mindkét hitelesítő adat 30 nap után lejár, a szerverszintű eszköz-életkori és tétlenségi időkorlát-szabályzatok pedig ennél korábban is megszüntethetik őket.
 
-Az élettartamukban is különböznek, amit könnyű eltéveszteni:
-
-| Kiállítója | A hitelesítő adat lejárata |
-| --- | --- |
-| Alkalmazáson belüli párosítási panel (`pairing.mint`) | 30 nap, mindig |
-| `cc_server pair` a parancssorból | Nincs beágyazott lejárat; a szerver házirendjei továbbra is érvényesek |
-
-A szerver szintű maximális eszközkor- és tétlenségi időtúllépés-házirendek
-korábban is elutasíthatják bármelyik hitelesítő adatot. Egyik párosítási
-formátum sem kerüli meg ezeket a házirendeket.
+Első használatkor a telefon megkéri, hogy erősítse meg a szervert, majd rögzíti az ujjlenyomatát. Egy szervert, amelynek azonossága később megváltozik, elutasít; csak akkor párosítsa újra megbízható csatornán, ha valóban lecserélte.
 
 ## A hozzáférési modell
 
-A párosított eszköz **hitelesített, de nem megbízható**. Több egymástól
-független kapu gondoskodik róla, hogy egy jóváhagyott (vagy kiszivárgott)
-párosítás ne váljon a szerver teljes irányításává.
+Egy párosított eszköz **hitelesített, de nem megbízható**. Több egymástól független ellenőrzés gondoskodik róla, hogy egy kiszivárgott párosítás ne váljon a szerver teljes irányításává:
 
-### 1. A határvonal a tagság, nem a párosítás
-
-Egy érvényes párosítási kulcs azt bizonyítja, _melyik eszköz_ Ön. Azt, hogy mit
-olvashat vagy módosíthat, a **munkaterület-szerepköre** dönti el, amely minden
-egyes híváskor újra feloldódik, valamint a repó tartalmát felfedő dolgoknál a
-repónkénti jogosultságok. Egy eszközt, amely tökéletesen érvényes kulccsal
-rendelkezik, de olyan felhasználóhoz tartozik, aki nem tagja a megnevezett
-munkaterületnek, a rendszer „Not a member of this workspace” üzenettel utasítja
-el.
-
-A szerepminimum a művelet fajtájából következik, hacsak a művelet nem deklarál
-sajátot: az olvasáshoz `guest`, a módosításokhoz `member`, a destruktív
-műveletekhez `admin` szükséges.
-
-### 2. A telefon alacsonyabb szintű munkamenet
-
-A szerepkör-ellenőrzésen túl a telefonos munkamenet alacsonyabb képességekkel
-bír, mint egy asztali vagy webes munkamenet. A kizárólag teljes kliensen
-elérhetőnek deklarált műveleteket a telefon számára már a kezelő lefutása előtt
-elutasítja a rendszer, függetlenül attól, hogy a mögötte álló felhasználó milyen
-jogosultsággal rendelkezik: eszközpárosítások kiállítása, listázása, átnevezése
-és visszavonása; az alagútkapcsolat olvasása és beállítása; szervermentés,
-valamint munkaterület exportálása/importálása; folyamatok felderítése és
-leállítása; adapterpróbák; szerverbeállítások; SSO-adminisztráció;
-flottairányítás; továbbá egy futó ügynök átvétele vagy visszaadása.
-
-### 3. Alapértelmezés szerint tiltó eszköz-engedélylista
-
-Kifejezetten az MCP eszközfelületre (`tools/call`) egy alapértelmezés szerint
-tiltó engedélylista szabályozza, mely eszközöket hívhatja meg a telefon. Minden,
-ami nem szerepel a listán, már a lefutása előtt elutasításra kerül. A lista
-túlnyomórészt olvasó és megfigyelő jellegű, plusz néhány **csak helyben**
-végrehajtható írás — üzenet, jegyfrissítés, cikk megjelölése —, amelyek nem
-költenek LLM-keretet, nem indítanak folyamatot és nem nyúlnak külső rendszerhez.
-
-Tiltott például: ügynök megkérdezése, MI-átnézés indítása, ügynök leállítása,
-átnézés közzététele a GitHubon, ügynökök felvétele vagy elbocsátása,
-munkaterület létrehozása.
-
-### 4. Hívásonkénti munkaterület-hatókör
-
-A szerver **nem** tart nyilván „aktuális munkaterületet”. Tervezéséből adódóan
-állapotmentes: minden munkaterület-hatókörű hívásnak meg kell neveznie a cél
-`workspace_id`-t az argumentumaiban, és a diszpécser azonnal elutasítja a
-hívást, ha az hiányzik, vagy ha olyan munkaterületet nevez meg, amelyet a
-szerver nem tart nyilván — mindezt még azelőtt, hogy bármi adatbázist nyitna. A
-telefon ezért soha nem örökölheti és nem is csúszhat át egy másik kliens
-hatókörébe, és egy idegen munkaterület megnevezése sem segít, mert az 1. kapuban
-lévő tagságellenőrzés továbbra is érvényes. Ez ugyanaz a
-[munkaterület-elszigetelés](/hu-HU/kezikonyv/fogalmak/munkateruletek/) invariáns, amelyet a termék
-többi része is érvényesít.
-
-### 5. Végponttól végpontig titkosítás közvetlen és relén átvezetett kapcsolatokon
-
-Minden közvetlen vagy relén átvezetett kliensmunkamenet aláírt Noise-kézfogást
-igényel. A párosítási kulcs ezt a kézfogást hitelesíti; friss efemer kulcsok
-vezetik le a forgalmi kulcsokat, ahelyett hogy a párosítási kulcs zárolná le
-minden keretet. A szerver aláírja az identitását a cserébe, a kliens pedig
-ellenőrzi a mentett ujjlenyomat-pinjét. Nincs nyílt szöveges vagy régebbi
-kliensre vonatkozó tartalék megoldás. Egy relé belépési tokenje csak bejuttatja
-a klienst egy szobába; a rekordokat nem tudja visszafejteni.
-
-Az alkalmazás által kiállított hitelesítő adat 30 napra szól; ezen túl a
-csatlakozási kapu elutasítja, és a telefont újra kell párosítani. A visszavonás
-azonnali: a szerver figyeli az eszköztáblát, és egy visszavont eszköz nyitott
-munkameneteit másodperceken belül bontja, ahelyett hogy a következő
-csatlakozására várna.
-
-### 6. Szereplőnkénti sebességkorlátozás
-
-Egy csúszóablakos korlátozó a távoli eszközforgalmat percenként 120 hívásra
-korlátozza, a módosító műveletekre pedig szigorúbb, percenként 30 hívásos
-alkorlát vonatkozik. A keret a **szereplőt illeti meg, nem a munkamenetet**: az
-Ön három eszköze egyetlen keretből gazdálkodik, így egy eltérített kliens nem
-tud több mozgásteret vásárolni magának további munkamenetek megnyitásával, és
-egy zajos tag sem tudja kizárni a többieket.
-
-### 7. Egy közvetítő, amely nem tudja elolvasni az alkalmazás tartalmát
-
-A relé-közvetítő átmeneti, meghívóval védett szobákat üzemeltet, és titkosított
-rekordokat továbbít az alkalmazás nyílt szövege és a párosítási kulcsok nélkül.
-Továbbra is látja az IP-címeket, a szoba- és társazonosítókat, a rekordméreteket,
-az időzítést és a kapcsolat élettartamát, és el is dobhatja vagy késleltetheti a
-forgalmat. A párosított kliens és a kiválasztott `cc_server` a nyílt szövegű
-végpontok; a szerver üzemeltetője és azok a szolgáltatások, amelyeknek tartalmat
-küld, látják azt a tartalmat. Az átvitel közbeni titkosítás nem titkosítja a
-szerveradatokat nyugalmi állapotban.
+- **A tagság a határ.** A párosítás igazolja, melyik eszköz Ön. Hogy mit olvashat vagy módosíthat, azt az a munkaterületi szerepköre dönti el, amelyet minden kérés megnevez, és minden hívásnál ellenőriznek, a tárolóhoz kötött jogosultságai pedig minden kódot mutató dologra vonatkoznak. Az olyan eszközt, amelynek felhasználója nem tag, a „Nem tagja ennek a munkaterületnek” üzenettel utasítjuk el.
+- **A telefon alacsonyabb szintet képvisel.** A teljes kliensek számára fenntartott műveleteket a telefon akkor is elutasítja, bármi is a felhasználója szerepköre: párosított eszközök kezelése, biztonsági mentések és exportok, egyszeri bejelentkezés, MCP-szerverek, környezetek, folyamat- és flottavezérlés, valamint egy futó ügynök átvétele.
+- **Kevés MCP-eszköz.** Ha a telefon MCP-eszközöket hív, csak a jegy-, ügynök-, tér- és üzenetkezelő eszközök rövid engedélylistája jelenik meg.
+- **Személyenkénti sebességkorlát.** A távoli forgalom percenként 120 hívásra korlátozott, ebből 30 módosítás, és ez egy személy összes eszközére közös.
+- **Azonnali visszavonás.** Egy eszköz visszavonása másodperceken belül megszünteti a nyitott munkameneteit.
 
 ## Élő frissítések
 
-A párosítás után a telefon **élő frissítéseket** kap értesítési keretek
-formájában — új ügynöküzenetek, önhöz rendelt jegyek, állapotváltozások —,
-tükrözve az asztali kliens saját értesítéseit. A szerver ellenőrzi a
-munkaterület-tagságot, mielőtt továbbítana egy eseményt egy munkamenetnek. A
-kliens ezután ezeket a már engedélyezett eseményeket szűri arra a
-munkaterületre, amelyet éppen néz; ez a megjelenítési szűrő nem a hozzáférési
-határ.
-
-## Hol található
-
-| Felület | Mit mutat |
-| --- | --- |
-| **Beállítások → Ön → Az Ön eszközei** (`/workspaces/:workspaceId/settings/you/devices`) | Párosított kliensek élő állapottal, valamint **Új kliens párosítása** (webböngésző, asztali alkalmazás vagy telefon) és a visszavonás |
-
-Ugyanez a panel párosításokat állít ki egy második böngésző vagy asztali
-alkalmazás számára is, nem csak telefonokhoz — a folyamat ugyanaz, csak a deep
-link tér el.
-
-::::note
-A távoli vezérlés szerveroldali, és MCP-n **nem** érhető el. A telefon a
-titkosított közvetlen vagy relén átvezetett kapcsolatán keresztül a szerver saját
-diszpécserével beszél; nem egy külső szerver MCP-kliense.
-::::
+A párosított telefon ugyanazokat az élő frissítéseket kapja, mint az asztali gép: új ügynöki üzeneteket, Önnek hozzárendelt jegyeket és várakozó jóváhagyásokat. A szerver csak olyan munkaterület eseményét továbbítja, amelynek Ön tagja. Ha a háttérértesítések be vannak kapcsolva, a telefon az alkalmazás bezárt állapotában is kap riasztásokat; ezek nem tartalmaznak üzenetszöveget.
 
 ## Lásd még
 
+- [Control Center használata a telefonján](/hu-HU/kezikonyv/gyakorlati-utmutatok/hasznalat-telefonon/)
+- [Eszköz párosítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/)
+- [Telepítés és kliensek](/hu-HU/kezikonyv/fogalmak/telepites/): hol helyezkedik el a telefon a kliensek között
 - [Munkaterületek és elszigetelés](/hu-HU/kezikonyv/fogalmak/munkateruletek/): a hívásonkénti hatókör, amelyre ez támaszkodik
 - [Többszereplős mód — identitás, tagság és jelenlét](/hu-HU/kezikonyv/fogalmak/tobbszereplos-mod/): szerepkörök, tagság és repónkénti jogosultságok
-- [Telepítés és kliensek](/hu-HU/kezikonyv/fogalmak/telepites/): hol helyezkedik el a távoli vezérlés a kliensszintek között
-- [Architektúra](/hu-HU/kezikonyv/fogalmak/architektura/): hol helyezkedik el a távoli vezérlés a stackben
-- [Eszköz párosítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/)

@@ -14,7 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Per-vendor sync health (§188): last-sync time, consecutive-failure streak,
 /// and the latest attempt's outcome — so a failing connection is visible
 /// without log spelunking. Read-only; reflects the server's append-only sync
-/// log streamed over RPC. Shown while a workspace is active
+/// log streamed over RPC. Shown while the workspace has a sync connection
 /// ([watchSyncHealthApplies]).
 class SyncHealthCard extends ConsumerWidget {
   /// Creates a [SyncHealthCard].
@@ -23,7 +23,6 @@ class SyncHealthCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final tokens = context.designSystem ?? DesignSystemTokens.light();
     final workspaceId = ref.watch(activeWorkspaceIdProvider);
     if (workspaceId == null) {
       return const SizedBox.shrink();
@@ -31,37 +30,35 @@ class SyncHealthCard extends ConsumerWidget {
     final configs =
         ref.watch(workspaceSyncConfigsProvider(workspaceId)).asData?.value ??
         const <TicketSyncConfig>[];
+    if (configs.isEmpty) {
+      return const SizedBox.shrink();
+    }
     final logs =
         ref.watch(workspaceSyncLogsProvider(workspaceId)).asData?.value ??
         const <TicketSyncLogEntry>[];
 
     return SectionCard(
       label: l10n.syncHealthTitle,
-      child: configs.isEmpty
-          ? Text(
-              l10n.syncHealthNoConfigs,
-              style: TextStyle(color: tokens.textTertiary, fontSize: 13),
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: _SyncNowButton(),
-                ),
-                const SizedBox(height: 10),
-                for (var i = 0; i < configs.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 10),
-                  _VendorHealthRow(
-                    config: configs[i],
-                    // Logs arrive newest-first; keep only this vendor's.
-                    vendorLogs: logs
-                        .where((e) => e.vendor == configs[i].vendor)
-                        .toList(),
-                  ),
-                ],
-              ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: _SyncNowButton(),
+          ),
+          const SizedBox(height: 10),
+          for (var i = 0; i < configs.length; i++) ...[
+            if (i > 0) const SizedBox(height: 10),
+            _VendorHealthRow(
+              config: configs[i],
+              // Logs arrive newest-first; keep only this vendor's.
+              vendorLogs: logs
+                  .where((e) => e.vendor == configs[i].vendor)
+                  .toList(),
             ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -230,6 +227,12 @@ class _SyncNowButtonState extends ConsumerState<_SyncNowButton> {
   }
 }
 
-/// Whether [SyncHealthCard] has a workspace to report on.
-bool watchSyncHealthApplies(WidgetRef ref) =>
-    ref.watch(activeWorkspaceIdProvider) != null;
+/// Whether [SyncHealthCard] has anything to report: a workspace with at
+/// least one sync connection. With none there is no health to show.
+bool watchSyncHealthApplies(WidgetRef ref) {
+  final workspaceId = ref.watch(activeWorkspaceIdProvider);
+  return workspaceId != null &&
+      (ref.watch(workspaceSyncConfigsProvider(workspaceId)).asData?.value ??
+              const <TicketSyncConfig>[])
+          .isNotEmpty;
+}

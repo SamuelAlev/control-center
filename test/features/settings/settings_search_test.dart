@@ -129,12 +129,6 @@ void main() {
         ),
         isTrue,
       );
-      expect(
-        search(
-          'newsfeed',
-        ).any((r) => r.item.id == 'you.general' && r.sectionId == 'newsfeed'),
-        isTrue,
-      );
     });
 
     test('a button under a subject opens the page at that subject', () {
@@ -296,8 +290,7 @@ void main() {
       expect(byAgent.match, 'Release Shepherd');
 
       final byFeed = searchIn(live, 'lobsters').first;
-      expect(byFeed.item.id, 'you.general');
-      expect(byFeed.sectionId, 'newsfeed');
+      expect(byFeed.item.id, 'you.newsfeed');
       expect(byFeed.match, 'Lobsters Daily');
 
       final byServer = searchIn(live, 'figmatic').first;

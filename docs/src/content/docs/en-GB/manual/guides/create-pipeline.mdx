@@ -1,249 +1,100 @@
 ---
-title: Create a pipeline template
-description: Author a DAG workflow template in the pipeline editor — add nodes, wire them, declare inputs and make it runnable.
+title: Create a pipeline
+description: Author a DAG workflow in the pipeline editor — add nodes, wire them, declare inputs and make it runnable.
 slug: en-GB/manual/guides/create-pipeline
-sourceHash: 32939c4211b68f780d4def0de71250daf68f5106
+sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
 ---
 
-Pipeline templates are authored in workspace settings. The **Pipelines** entry
-in the workspace sidebar is the _run queue_, not the template list — it has no
-"create template" action.
-
-For what each step kind, body key and config field means, see the
+Pipelines are authored in **Settings → Workspace → Pipelines**. For what each
+node and field does, see the
 [pipeline steps reference](/en-GB/manual/reference/pipeline-steps/).
 
-## Create a template
+## Create a pipeline
 
-1. Go to **Settings → Workspace → Pipeline templates**
-   (`/workspaces/<workspace-id>/settings/pipelines`).
-2. Press **New template**.
+1. Go to **Settings → Workspace → Pipelines** and press **New pipeline**.
+   The editor opens on a pipeline named **New pipeline** that already has an
+   enabled **Manual run** trigger.
+2. Press **Rename** (the pencil beside the title) to name it.
 
-There is no id dialog. The editor opens immediately on a seeded skeleton
-named **New pipeline**, with an auto-allocated id (`pipeline_1`, then
-`pipeline_2`, …). Click the title in the header to rename it.
+To change a built-in pipeline, open it and press **Duplicate**; built-ins are
+read-only.
 
-The canvas is not blank: a **Trigger** entry node, one prompt-agent node
-labelled **Step** and a terminal sentinel that ends the run. The sentinel is
-not drawn. The editor rewires that hidden terminal to every reachable sink, so
-work you attach after **Step** still runs.
+## Add and wire nodes
 
-## Add nodes
+1. Drag an entry from the **Node library** on the left onto the canvas. Use
+   **Search nodes** to filter it.
+2. Drag from a node's output port (its right edge) onto another node to
+   connect them. Drop on empty canvas instead to pick a node type that is
+   created there, already connected.
+3. To disconnect, hover the middle of a wire and press **Remove connection**.
 
-The **Node library** sidebar sits permanently on the left of the editor. Filter
-it with the **Search nodes** box and drag an entry onto the canvas — the node
-lands where you drop it, with no incoming connection.
-
-| Palette node                    | Step kind | What it does                                                                         |
-| ------------------------------- | --------- | ------------------------------------------------------------------------------------ |
-| **Bash script**                 | listen    | Runs a shell script with `{{state}}` substitution; no agent dispatched               |
-| **Open conversation**           | listen    | Opens the run's one visible space and its checkout; agent nodes join this room       |
-| **Clone PR branch**             | listen    | Discovers the PR head branch via `gh pr view` and clones it into the run directory   |
-| **Post PR comment**             | listen    | Posts a review comment on the PR from the server: the findings, or its `message`     |
-| **Reviewer (prompt)**           | listen    | Dispatches a specialist reviewer agent; suspends until the agent submits its result  |
-| **Consolidate (join)**          | join      | Waits for several upstream branches, then asks an agent to consolidate their outputs |
-| **Custom prompt**               | listen    | Generic prompt-driven node routed through the `promptAgent` body                     |
-| **Post to space**               | listen    | Sends a message to a messaging space                                                 |
-| **Condition / switch (router)** | router    | Branches the flow on a state value                                                   |
-| **If file exists (router)**     | router    | Routes `"true"` when a path exists under the clone, else `"false"`                   |
-| **Any file exists (OR router)** | router    | Routes `"true"` when any listed path exists                                          |
-| **All conditions (AND router)** | router    | Routes `"true"` only when every listed path exists                                   |
-| **Team dispatch**               | listen    | Dispatches a whole team and suspends until it finishes                               |
-| **Approval gate**               | listen    | Pauses for an approval decision                                                      |
-| **For each (map)**              | forEach   | Renders a prompt per item, then dispatches the agent once with those prompts joined  |
-| **Call sub-pipeline**           | listen    | Runs another template as a nested step                                               |
-| **Clean up worktrees**          | listen    | Removes stale isolated worktrees; deterministic, no agent dispatched                 |
-
-The library groups these under **Flow & logic**, **PR review**, **Agents**,
-**Messaging** and **Code**. There is no Demo group.
-
-## Wire nodes together
-
-Each work node has a circular **output port** on its right edge. Drag from that
-port onto another node to connect them. Start triggers are the same: each one
-owns its own port, so a wire from **Schedule** does not also leave **Manual
-run**. Press **Add step** (`+`) just past a node to insert a type after it.
-Hover the midpoint of an existing edge and press × to disconnect.
-
-Connections are also edited from the node that _receives_ them:
-
-1. Select the downstream node. Its config panel opens on the right.
-2. Scroll to **Triggers from** and tap the chip for each upstream node this one
-   should listen to. Tapping a selected chip removes the connection.
-3. If an upstream node is a router, a **Route keys** block appears under the
-   chips with one **Route key from &lt;node&gt;** field per router edge. Enter
-   the key that edge fires on — `true` or `false` for the file-exists routers,
-   or the case name for a switch.
-
-Each trigger node is an entry point. A node may listen to several
-upstreams (fan-in) and feed several downstreams (fan-out) and the graph must
-stay acyclic — nothing in the editor stops you wiring a cycle, so check your
-work.
-
-The terminal sentinel is filtered out of the canvas, so it cannot be selected.
-The editor rewires it to every reachable sink whenever the graph changes, so
-work you attach after the seeded **Step** still runs. An empty graph (trigger
-with no work successors) lists the trigger itself so a run completes
-immediately.
+Agent nodes (prompts, team dispatch, for each, approval gate, goals) need a
+room. Add an **Open conversation** node before them and wire it in; their
+**Space** field then reads **Opened by Open conversation**. You can instead
+pick an existing space in that field. A pipeline whose agent node has no room
+cannot be saved.
 
 ## Configure a node
 
-Select a node to open its config panel. Which fields appear depends on the
-node's body.
+Select a node to open its panel on the right. The sections shown depend on the
+node:
 
-Every node has **Label**, **Input keys** (comma-separated state keys read at
-execution time) and, under **Advanced**, **Reducer**, **Timeout (ms)**,
-**Retry attempts**, **Continue on fail** and **Output schema**. Listen and join
-nodes can also switch their **Kind** between the two.
+- **General**: the node's **Name**, shown on the canvas.
+- **Agent and prompt**: **Agent**, **Prompt template** and **Conversation
+  name**. Use **Insert a variable** to add a `{{key}}` from the trigger, the
+  run's inputs or an earlier step; a variable nothing upstream provides is
+  flagged.
+- **Inputs and output**: the **Output key** later steps read the result
+  under.
+- **When it runs**: **Start when** and, after a router, **Route key from
+  &lt;router&gt;**: `true` or `false` for the file routers, the case name for
+  a switch. Both **Start when** options wait for every incoming step. With
+  **Any incoming step finishes**, the node is skipped if an incoming step was
+  skipped; with **Every incoming step has finished**, it still runs.
+- **Timeout and retries**: **Timeout (ms)** is in milliseconds, so `900000`
+  is 15 minutes. **Retry attempts** and **Continue if this step fails**.
+- **Output rules**: **Reducer** and **Output schema (JSON)**.
 
-### Open conversation
+On an **Open conversation** node, pick the **Repositories to clone** and the
+**Space name**. With none selected, or with every repo selected and no branch
+typed, the room checks out nothing.
 
-Adds a **repo scope** picker (which workspace repos to check out; empty means
-none), a **Space name**, and a **Create conversation** checkbox. When that
-checkbox is on, a **Conversation title** field names the stream the room opens
-with. Agent nodes join this room — they do not open one of their own.
+On a router, pick a **Mode**: **File(s) exist — any**, **Files exist — all**,
+**Comparison** or **Switch**. Nested `and` / `or` / `not` conditions need a
+hand-written predicate; see the
+[pipeline steps reference](/en-GB/manual/reference/pipeline-steps/#pipelinecondition).
 
-### Prompt agent
+### Bash script nodes
 
-Adds **Agent** (which agent to dispatch), **Prompt** (use `{{key}}` to
-reference inputs or upstream outputs) and **Output key**.
+- Only a workspace admin can save a pipeline with a bash step.
+- The script runs in the host's OS sandbox, in a directory shared by every
+  bash step of the run. A host without a sandbox fails the step. `bash` must
+  be on the server's `PATH`.
+- When the run names a linked GitHub repository (`repo_full_name`), `gh` and
+  `git clone` can read it. A script cannot write to GitHub: comment with a
+  **Post PR comment** node, and push or open pull requests from an agent node.
+- Placeholders that resolve to nothing render as empty strings; the script
+  still runs.
 
-**Timeout (ms)** is in _milliseconds_, not seconds — `900000` is 15 minutes.
-Entering `900` gives the step 0.9 seconds.
+## Declare inputs and a concurrency cap
 
-The conversation mode a prompt-agent node runs under has no editor field on
-the agent node. It rides `extras['mode']` (`chat`, `plan` or `review`) on the
-**Open conversation** node that created the room (default `review`). Setting
-it on an agent step is ignored. The key is matched exactly: any other spelling
-is silently ignored.
+Select the **Manual run** trigger. Its panel holds:
 
-### Bash script
-
-Adds **Script**. There are no working-directory or environment fields, because
-neither is configurable:
-
-- Every bash step in a run shares the cwd `<cc_root>/pipelines/<runId>/`.
-- The script runs in the host's OS sandbox, like an agent's commands. A host
-  with no sandbox (Windows, or Linux without `bwrap`) fails the step rather
-  than running it unconfined. The server's data directory and `.env` file are
-  unreadable from inside.
-- Git and `gh` see no host configuration: no stored login, credential helper
-  or global hooks.
-- When the pipeline names a GitHub repo linked to the workspace
-  (`repo_full_name` in state or the trigger payload), `GH_TOKEN` and
-  `GITHUB_TOKEN` hold a token that can only read that one repo, so `gh` and
-  `git clone` against it work without setup. Otherwise there is no GitHub token.
-- A script cannot write to GitHub: `gh pr comment`, `gh pr merge`, `gh pr create`
-  and `git push` fail on that token. Comment with a **Post PR comment** node
-  instead (set `extras.message` to post your own text, with `{{key}}`
-  placeholders, rather than the consolidated findings). Push and open pull
-  requests from an agent node: its `git push` goes through the run gateway and it
-  opens the PR with the `open_pull_request` tool. Merging is left to a person; no
-  node merges.
-- Only a workspace admin can create or edit a pipeline with a bash step.
-- The script is spawned as the literal executable `bash`, so `bash` must be on
-  the server host's `PATH`.
-
-### Router
-
-A router evaluates a condition and returns a route key; the engine fires only
-the downstream edge whose route key matches and marks the other branches
-skipped.
-
-Selecting a router replaces the **Output key** field with the condition editor.
-Pick one of its four modes:
-
-- **File(s) exist — any** — routes `"true"` when any listed path exists.
-- **Files exist — all** — routes `"true"` only when every listed path exists.
-- **Comparison** — compares a state value against a literal.
-- **Switch** — routes on a state key's value, with a default case.
-
-Then set the matching route keys on the outgoing edges (see
-[Wire nodes together](#wire-nodes-together)).
-
-Boolean `and` / `or` / `not` groups are supported by the body but cannot be
-authored from this form — they need a hand-written predicate tree under
-`extras.predicate`. The full predicate and operator vocabulary is in the
-[pipeline steps reference](/en-GB/manual/reference/pipeline-steps/).
-
-### Join
-
-No configuration of its own: it waits for all of its upstream steps.
-
-### Approval gate
-
-The gate dispatches the approver agent into a hidden conversation with the gate
-prompt and suspends. The approver seeks your decision in the conversation and submits it
-with `submit_output` as `{ "decision": "approved" | "rejected", "reason": "..." }`.
-The decision lands under the output key (default `approval_decision`), so a
-switch router downstream can branch on it.
-
-Set **Agent** to the approver and **Prompt** to the gate question. The gate
-resolves through `submit_output` as `{ "decision": "approved" | "rejected",
-"reason": "..." }`. Reviewer (prompt) nodes submit the same way.
-
-### Team dispatch
-
-Adds **Team ID** and **Dispatch mode**. The picker offers exactly two modes:
-
-- `allParallel` — one task per member, suspends until all complete.
-- `manager` — dispatches the leader, who delegates.
-
-Any other stored value behaves as `allParallel`. Set **Reducer** to `append` to
-collect each member's result into a list under the output key.
-
-### For each and Call sub-pipeline
-
-**For each** maps over the `items` state key by default (`extras.iterableKey` /
-`extras.itemKey` on the node). It renders its prompt once per item (`{{item}}`
-by default) and dispatches the agent **once** with those prompts concatenated.
-An empty collection completes immediately with an empty list. It is not one
-parallel dispatch per item.
-
-**Call sub-pipeline** suspends until the child run reaches a terminal state, then
-merges the child's final state under the output key (default `subflow_result`).
-Point it at a child with `extras.templateId`. A template cannot call itself; a
-failed or cancelled child fails the parent step, which then feeds that step's
-retry and continue-on-fail policy.
-
-## Declare inputs and allow manual runs
-
-Both live behind **Manual run** in the editor header.
-
-1. Press **Manual run**.
-2. Turn on **Allow manual run**. This switch persists immediately — it creates
-   (or deletes) the `manual` trigger row that makes the template appear in the
-   run launcher.
-3. Set **Max parallel runs** if you want a cap (leave empty for unlimited).
-   Extra starts wait in a `queued` state until a slot frees.
-4. Press **Add input** for each form field a manual run should collect:
-
-| Field             | Description                                                    |
-| ----------------- | -------------------------------------------------------------- |
-| **Key**           | State key the value is stored under; reference it as `{{key}}` |
-| **Label**         | Display label (defaults to the key)                            |
-| **Type**          | Text, Multi-line text, Number, Toggle, Select, Repository      |
-| **Options**       | Comma-separated choices, for Select only                       |
-| **Default value** | Pre-filled value                                               |
-| **Placeholder**   | Hint text inside the empty field                               |
-| **Help text**     | Helper text under the field                                    |
-| **Required**      | Whether the run form blocks on an empty value                  |
-
-A **Repository** input renders a picker over the workspace's repos and populates
-`repo_id`, `repo_local_path`, `repo_full_name` and — when the repo has a GitHub
-remote — `repo_owner` and `repo_name` into the run payload.
-
-5. Press **Save** in the dialog. Input edits are folded into the draft; they
-   persist when you save the template.
+1. **Inputs**: press **Add input** for each field a manual run asks for.
+   **Type** is Text, Multi-line text, Number, Toggle, Select or Repository. A
+   **Repository** input fills `repo_id`, `repo_local_path` and
+   `repo_full_name`, plus `repo_owner` and `repo_name` for a GitHub remote.
+2. **Concurrency**: **Max parallel runs**. Leave it empty for no limit; extra
+   runs wait in a queue.
 
 ## Save and enable
 
-1. Press **Save** in the editor header. The header shows "Unsaved changes"
-   until you do.
-2. Go back to **Settings → Workspace → Pipeline templates** and check the
-   template's row switch is on. The engine refuses to start a disabled
-   template and a disabled template never appears in the run launcher.
-3. To start it automatically, drag a trigger from the node library onto the
-   canvas — see
+1. Press **Save**. The header shows **Unsaved changes** until you do. Inputs
+   and the concurrency cap save with the pipeline; trigger settings save as
+   you change them.
+2. Back in **Settings → Workspace → Pipelines**, check that the pipeline's
+   switch is on. A disabled pipeline never runs.
+3. To start it automatically, add a trigger; see
    [Set up pipeline triggers](/en-GB/manual/guides/pipeline-triggers/).
 
 ## Related guides

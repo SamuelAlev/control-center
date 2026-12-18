@@ -9,8 +9,8 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_defin
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_result.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_budget_gate.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigger_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_body_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_engine.dart';
@@ -24,7 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _StartCall {
   const _StartCall({
-    required this.templateId,
+    required this.pipelineId,
     required this.workspaceId,
     this.triggerEventType,
     this.triggerPayload,
@@ -34,7 +34,7 @@ class _StartCall {
     this.armedByUserIds = const {},
     this.dryRun = false,
   });
-  final String templateId;
+  final String pipelineId;
   final String workspaceId;
   final String? triggerEventType;
   final Map<String, dynamic>? triggerPayload;
@@ -65,12 +65,12 @@ class _FakePipelineEngine implements PipelineEngine {
   final List<_StartCall> calls = [];
   final PipelineRun? returnRun;
 
-  /// Template ids whose start throws (after being recorded).
+  /// Pipeline ids whose start throws (after being recorded).
   final Set<String> throwFor;
 
   @override
   Future<PipelineRun?> start(
-    String templateId, {
+    String pipelineId, {
     required String workspaceId,
     String? triggerEventType,
     Map<String, dynamic>? triggerPayload,
@@ -83,7 +83,7 @@ class _FakePipelineEngine implements PipelineEngine {
   }) async {
     calls.add(
       _StartCall(
-        templateId: templateId,
+        pipelineId: pipelineId,
         workspaceId: workspaceId,
         triggerEventType: triggerEventType,
         triggerPayload: triggerPayload,
@@ -94,8 +94,8 @@ class _FakePipelineEngine implements PipelineEngine {
         dryRun: dryRun,
       ),
     );
-    if (throwFor.contains(templateId)) {
-      throw StateError('start failed for $templateId');
+    if (throwFor.contains(pipelineId)) {
+      throw StateError('start failed for $pipelineId');
     }
     return returnRun;
   }
@@ -105,7 +105,7 @@ class _FakePipelineEngine implements PipelineEngine {
   @override
   PipelineBodyRegistry get bodies => _stub();
   @override
-  PipelineTemplateRepository get templates => _stub();
+  PipelineRepository get pipelines => _stub();
   @override
   PipelineRunRepository get repository => _stub();
   @override
@@ -178,7 +178,7 @@ class _FakePipelineEngine implements PipelineEngine {
 
 PipelineTrigger _trigger({
   String id = 'trig-1',
-  String templateId = 'tpl-test',
+  String pipelineId = 'tpl-test',
   String workspaceId = 'ws-1',
   bool enabled = true,
   String eventType = 'TicketAssigned',
@@ -187,7 +187,7 @@ PipelineTrigger _trigger({
 }) {
   return PipelineTrigger(
     id: id,
-    templateId: templateId,
+    pipelineId: pipelineId,
     workspaceId: workspaceId,
     enabled: enabled,
     eventType: eventType,
@@ -199,7 +199,7 @@ PipelineTrigger _trigger({
 PipelineRun _run(String id) {
   return PipelineRun(
     id: id,
-    templateId: 'tpl-test',
+    pipelineId: 'tpl-test',
     workspaceId: 'ws-1',
     status: PipelineRunStatus.pending,
     startedAt: DateTime(2025),
@@ -533,8 +533,8 @@ void main() {
       'starts a pipeline run for each matching trigger',
       timeout: const Timeout.factor(2),
       () async {
-        final trigger1 = _trigger(id: 'trig-1', templateId: 'tpl-a');
-        final trigger2 = _trigger(id: 'trig-2', templateId: 'tpl-b');
+        final trigger1 = _trigger(id: 'trig-1', pipelineId: 'tpl-a');
+        final trigger2 = _trigger(id: 'trig-2', pipelineId: 'tpl-b');
 
         triggerRepo = FakePipelineTriggerRepository(
           onEnabledForEvent: (_) => [trigger1, trigger2],
@@ -560,7 +560,7 @@ void main() {
 
         expect(engine.calls, hasLength(2));
         expect(
-          engine.calls.map((c) => c.templateId),
+          engine.calls.map((c) => c.pipelineId),
           containsAll(['tpl-a', 'tpl-b']),
         );
       },
@@ -570,7 +570,7 @@ void main() {
       'passes correct parameters to engine.start',
       timeout: const Timeout.factor(2),
       () async {
-        final trigger = _trigger(templateId: 'tpl-exact');
+        final trigger = _trigger(pipelineId: 'tpl-exact');
 
         triggerRepo = FakePipelineTriggerRepository(
           onEnabledForEvent: (_) => [trigger],
@@ -598,7 +598,7 @@ void main() {
 
         expect(engine.calls, hasLength(1));
         final call = engine.calls.single;
-        expect(call.templateId, 'tpl-exact');
+        expect(call.pipelineId, 'tpl-exact');
         expect(call.workspaceId, 'ws-1');
         expect(call.triggerEventType, 'TicketAssigned');
         expect(call.dedupKey, 't-42');
@@ -884,8 +884,8 @@ void main() {
     test('one trigger that throws does not stop the others', () async {
       triggerRepo = FakePipelineTriggerRepository(
         onEnabledForEvent: (_) => [
-          _trigger(id: 'first', templateId: 'tpl-boom'),
-          _trigger(id: 'second', templateId: 'tpl-ok'),
+          _trigger(id: 'first', pipelineId: 'tpl-boom'),
+          _trigger(id: 'second', pipelineId: 'tpl-ok'),
         ],
       );
       engine = _FakePipelineEngine(
@@ -911,7 +911,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
 
-      expect(engine.calls.map((c) => c.templateId), ['tpl-boom', 'tpl-ok']);
+      expect(engine.calls.map((c) => c.pipelineId), ['tpl-boom', 'tpl-ok']);
     });
   });
 }

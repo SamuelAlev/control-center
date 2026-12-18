@@ -7,6 +7,7 @@ import 'package:control_center/features/auth/providers/oauth_providers.dart'
     show SignInNeed;
 import 'package:control_center/features/pr_review/providers/pr_list_providers.dart'
     show repoAccessForWorkspaceProvider;
+import 'package:control_center/features/repos/presentation/settings/repo_access_fix_button.dart';
 import 'package:control_center/features/repos/presentation/settings/repo_remove.dart';
 import 'package:control_center/features/repos/presentation/widgets/edit_github_link_dialog.dart';
 import 'package:control_center/features/repos/presentation/widgets/repo_access_warnings_dialog.dart';
@@ -51,14 +52,17 @@ class RepoSettingsRow extends ConsumerWidget {
     final access =
         ref.watch(repoAccessForWorkspaceProvider(workspaceId)).value ??
         const [];
-    final noAccess = access.any(
-      (i) =>
-          i.state.blocksAutomation &&
-          (i.repoId == repo.id ||
-              (i.forge == repo.forge &&
-                  i.owner.toLowerCase() == repo.remoteOwner.toLowerCase() &&
-                  i.name.toLowerCase() == repo.remoteName.toLowerCase())),
-    );
+    final blocked = access
+        .where(
+          (i) =>
+              i.state.blocksAutomation &&
+              (i.repoId == repo.id ||
+                  (i.forge == repo.forge &&
+                      i.owner.toLowerCase() == repo.remoteOwner.toLowerCase() &&
+                      i.name.toLowerCase() == repo.remoteName.toLowerCase())),
+        )
+        .firstOrNull;
+    final noAccess = blocked != null;
     final demo = ref.watch(isDemoServerProvider);
     final workspace = demo ? ref.watch(activeWorkspaceDisplayProvider) : null;
 
@@ -150,8 +154,9 @@ class RepoSettingsRow extends ConsumerWidget {
                           const SizedBox(width: 8),
                           CcBadge(label: repo.forge.displayName),
                         ],
-                        // The server's credential cannot see this repo (see the
-                        // banner above the list for the fix).
+                        // The server's credential cannot see this repo: the
+                        // row's own button fixes an App that does not reach
+                        // it, the banner above the list everything else.
                         if (noAccess) ...[
                           const SizedBox(width: 8),
                           CcBadge(
@@ -171,6 +176,11 @@ class RepoSettingsRow extends ConsumerWidget {
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
+                    if (blocked != null && !demo)
+                      RepoAccessFixButton(
+                        issue: blocked,
+                        workspaceId: workspaceId,
+                      ),
                   ],
                 ),
               ),

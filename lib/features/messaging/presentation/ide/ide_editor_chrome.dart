@@ -121,40 +121,70 @@ List<CcMenuItem> messagingNewTabMenu({
     icon: AppIcons.globe,
     onSelected: () => openNextFrame(leafId, MessagingIdeTabs.newBrowser(l10n)),
   ),
-  const CcMenuItem.divider(),
-  // The heading is what lets every row under it drop the "(VM)" its label
-  // used to carry, and it puts the in-app webview (above) and a browser rig
-  // in visibly different groups.
-  CcMenuItem.section(l10n.ideMenuSectionMachines),
-  // A shell inside the conversation's enclosed VM. Offered only when the
-  // connected server can actually host one (QEMU + the exec image); otherwise
-  // the entry would be a button whose only outcome is an error three minutes
-  // later.
-  if (capabilities.hostsVmTerminals)
-    CcMenuItem(
-      label: l10n.terminal,
-      icon: AppIcons.terminal,
-      searchText: RigTabSurfaces.menuSearchKeywords(l10n),
-      enabled: spaceId != null,
-      onSelected: () => openNextFrame(
-        leafId,
-        MessagingIdeTabs.newTerminal(backend: 'microvm'),
-      ),
-    ),
-  // One entry per machine an agent can drive, and one per BROWSER: a rig runs
-  // exactly one engine for its whole life, so which browser is a choice made
-  // here or not at all. Scoped to this conversation, so the tab and the
-  // agent's `computer_use` / `browser_use` / `mobile_use` / `ios_use` calls
-  // address the same default machine.
-  for (final kind in RigTabSurfaces.targets(
-    capabilities.browserEngines,
-    advertisedSurfaces: capabilities.surfaces,
-  ))
-    rigs.menuItem(
-      l10n,
-      leafId,
-      kind,
-      enabled: spaceId != null,
-      mounted: mounted,
-    ),
+  ..._machineMenuItems(
+    l10n: l10n,
+    leafId: leafId,
+    spaceId: spaceId,
+    capabilities: capabilities,
+    rigs: rigs,
+    mounted: mounted,
+    openNextFrame: openNextFrame,
+  ),
 ];
+
+/// The Machines group of the `[+]` menu: its divider, heading and one row per
+/// machine that is set up on the connected server. Empty when none is, so the
+/// menu never shows a heading over nothing.
+List<CcMenuItem> _machineMenuItems({
+  required AppLocalizations l10n,
+  required String leafId,
+  required String? spaceId,
+  required IdeRigCapabilities capabilities,
+  required IdeRigHost rigs,
+  required bool Function() mounted,
+  required void Function(String leafId, EditorTab tab) openNextFrame,
+}) {
+  final rows = [
+    // A shell inside the conversation's enclosed VM. Offered only when the
+    // connected server can actually host one; otherwise the entry would be a
+    // button whose only outcome is an error three minutes later.
+    if (capabilities.hostsVmTerminals)
+      CcMenuItem(
+        label: l10n.terminal,
+        icon: AppIcons.terminal,
+        searchText: RigTabSurfaces.menuSearchKeywords(l10n),
+        enabled: spaceId != null,
+        onSelected: () => openNextFrame(
+          leafId,
+          MessagingIdeTabs.newTerminal(backend: 'microvm'),
+        ),
+      ),
+    // One entry per machine an agent can drive, and one per BROWSER: a rig
+    // runs exactly one engine for its whole life, so which browser is a choice
+    // made here or not at all. Scoped to this conversation, so the tab and the
+    // agent's `computer_use` / `browser_use` / `mobile_use` / `ios_use` calls
+    // address the same default machine.
+    for (final kind in RigTabSurfaces.targets(
+      capabilities.browserEngines,
+      readySurfaces: capabilities.surfaces,
+    ))
+      rigs.menuItem(
+        l10n,
+        leafId,
+        kind,
+        enabled: spaceId != null,
+        mounted: mounted,
+      ),
+  ];
+  if (rows.isEmpty) {
+    return const [];
+  }
+  return [
+    const CcMenuItem.divider(),
+    // The heading is what lets every row under it drop the "(VM)" its label
+    // used to carry, and it puts the in-app webview (above) and a browser rig
+    // in visibly different groups.
+    CcMenuItem.section(l10n.ideMenuSectionMachines),
+    ...rows,
+  ];
+}

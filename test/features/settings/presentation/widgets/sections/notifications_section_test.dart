@@ -139,8 +139,12 @@ class _FakeNotificationSoundService extends NotificationSoundService {
     playCallCount++;
   }
 
+  int stopCallCount = 0;
+
   @override
-  Future<void> stop() async {}
+  Future<void> stop() async {
+    stopCallCount++;
+  }
 
   @override
   Future<void> dispose() async {}
@@ -404,6 +408,42 @@ void main() {
       await tester.pump();
 
       expect(prefs.quietHours.enabled, isTrue);
+    });
+  });
+
+  group('Sound picker', () {
+    testWidgets('a pick plays at the set volume and keeps the list open', (
+      tester,
+    ) async {
+      final prefs = _FakeNotificationPreferences()..volume = 0.4;
+      final soundService = _FakeNotificationSoundService();
+
+      await tester.pumpWidget(
+        _buildSection(prefs: prefs, soundService: soundService),
+      );
+      await tester.pump();
+
+      await tester.ensureVisible(find.text('Ping'));
+      await tester.pump();
+      await tester.tap(find.text('Ping'));
+      await tester.pumpAndSettle();
+      expect(soundService.playCallCount, 0);
+
+      await tester.tap(find.text('Chime'));
+      await tester.pumpAndSettle();
+
+      expect(prefs.sound, NotificationSound.chime);
+      expect(soundService.playCallCount, 1);
+      expect(soundService.lastPlayedSound, NotificationSound.chime);
+      expect(soundService.lastPlayedVolume, 0.4);
+      // Still open.
+      expect(find.text('Soft ping'), findsOneWidget);
+
+      await tester.tap(find.text('None'));
+      await tester.pumpAndSettle();
+      expect(prefs.sound, NotificationSound.none);
+      expect(soundService.playCallCount, 1);
+      expect(soundService.stopCallCount, 1);
     });
   });
 

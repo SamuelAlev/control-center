@@ -30,14 +30,19 @@ class NodeFieldLabel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(color: ds.textPrimary, fontSize: 13)),
-        const SizedBox(height: 6),
+        // One step quieter than the section header above it, so the panel
+        // reads header → label → control instead of three equal lines.
+        Text(
+          label,
+          style: CcTypography.label.copyWith(color: ds.textSecondary),
+        ),
+        const SizedBox(height: AppSpacing.xs + AppSpacing.xxs),
         child,
         if (description != null) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs + AppSpacing.xxs),
           Text(
             description!,
-            style: TextStyle(color: ds.textTertiary, fontSize: 12),
+            style: CcTypography.caption.copyWith(color: ds.textTertiary),
           ),
         ],
       ],

@@ -2,90 +2,59 @@
 title: Rào chắn — một chính sách cho mọi hành động gây thay đổi
 description: Vì sao Control Center đưa mọi tác động phụ của agent qua một cỗ máy cho phép/hỏi trước/từ chối duy nhất, cách hệ phân loại ActionClass cố ý giữ nhỏ, và núm tự chủ thực sự thay đổi điều gì.
 slug: vi-VN/so-tay/khai-niem/rao-chan
-sourceHash: bb98b2ca26ae104ab7701d4d381cd5c41d25d32f
+sourceHash: a2ef3ba771a3ecea9a3984566e6e79e5ecae77f6
 ---
 
-Agent trong Control Center có thể xóa tệp, push nhánh, xuất bản pull request
-và gọi API bên ngoài. Mỗi việc trong số đó là một _loại_ rủi ro khác nhau, và
-trong một thời gian dài chỉ một trong số đó — lệnh shell — có chính sách. Rào
-chắn ra đời để trả lời thống nhất một câu hỏi, cho mọi hành động gây thay đổi
-mà agent có thể thực hiện, bất kể runtime hay công cụ nào đề xuất nó: **việc
-này có được phép không, có cần phê duyệt không, hay bị từ chối?**
+Các agent trong Control Center có thể xóa tệp, push nhánh, xuất bản pull request và gọi API bên ngoài. Rào chắn trả lời thống nhất một câu hỏi, cho mọi hành động gây thay đổi mà agent có thể thực hiện, bất kể runtime hay công cụ nào đề xuất nó: **việc này có được phép không, có cần phê duyệt không, hay bị từ chối?**
 
 ## Một cỗ máy, mọi cửa ngõ
 
-Chỉ có đúng một cỗ máy chính sách. Nó được hỏi ý kiến tại mọi điểm mà một hành
-động có thể rời khỏi hệ thống: sổ đăng ký công cụ của harness tích hợp, cổng
-điều phối MCP phía máy chủ và các thao tác thay đổi repo. Nhờ vậy, một quy tắc
-viết một lần sẽ áp dụng cho cả runtime tích hợp lẫn các CLI agent bên ngoài —
-không có con đường thứ hai nào lặng lẽ vòng qua nó. Một quy tắc cũng có thể khớp theo tiền tố lệnh
-thay vì theo lớp hành động; cả hai dạng cùng tồn tại trong cùng một kho.
+Chỉ có đúng một bộ máy chính sách. Nó được tham chiếu ở mọi nơi một hành động có thể rời khỏi hệ thống: các công cụ của agent tích hợp, các công cụ mà Control Center cung cấp cho Claude Code, shell, ghi tệp và công cụ web của chính Claude Code (qua một hook), cổng push, và các thao tác mà người dùng thực hiện trong ứng dụng. Vì vậy một quy tắc được viết một lần sẽ áp dụng cho mọi bộ điều hợp, và một lệnh gọi từ một script [code mode](/vi-VN/so-tay/khai-niem/che-do-code/#phê-duyệt-và-câu-hỏi) đi qua cùng cổng kiểm soát như lệnh gọi trực tiếp.
 
-Tuy nhiên, cỗ máy này không thay thế sandbox của hệ điều hành, và sandbox cũng
-không thay thế nó. Chúng trả lời những câu hỏi khác nhau: rào chắn quyết định
-liệu một lời gọi mà Control Center nhìn thấy có được phép xảy ra hay không,
-còn sandbox giới hạn phạm vi mà tiến trình sinh ra có thể vươn tới. `cc_server`
-áp dụng sandbox khi máy chủ có sẵn một backend — nhưng [Windows không có backend
-nào và Linux cần `bwrap` cùng `socat`](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/).
-Trên những máy chủ đó, chỉ các lượt chạy của chủ sở hữu máy chủ mới bắt đầu, trừ khi
-chủ sở hữu đã tắt sandbox cho tất cả mọi người bằng `--sandbox off`. Với mọi lượt
-chạy bắt đầu mà không có sandbox, rào chắn là lớp thực thi ngoài cùng chứ không phải
-một chính sách ngồi trên một cái sàn, điều đáng biết khi bạn quyết định nới rộng đến
-mức nào.
-
-### Lệnh gọi từ một tập lệnh
-
-Một tập lệnh [chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/) gọi công cụ trong mã, nhiều cái cùng lúc, nhưng mỗi lệnh gọi của nó là một lệnh gọi công cụ riêng biệt tới động cơ. Nó đi qua cùng cổng harness hoặc cổng dispatcher MCP như một lệnh gọi trực tiếp, với cùng quy tắc, cùng lời nhắc phê duyệt và cùng mục nhật ký kiểm toán, và không có việc gì nó làm được phê duyệt chỉ vì lệnh `repl` đã khởi động nó.
-
-Hai quy tắc bổ sung áp dụng cho các lệnh gọi từ một tập lệnh, vì một tập lệnh có thể thực hiện hàng trăm lệnh gọi và bắt mọi lần bị từ chối:
-
-- tối đa 10 lệnh gọi của nó được chuyển đến người dùng để phê duyệt; các lệnh sau đó cần người dùng sẽ bị từ chối mà không hiện thẻ;
-- khi một người từ chối một trong các lệnh gọi của nó, phần còn lại các lệnh gọi cần phê duyệt sẽ bị từ chối mà không hỏi.
-
-Một thẻ do tập lệnh đưa ra sẽ nói rõ điều đó và cho phép bạn mở tập lệnh. Nếu tập lệnh kết thúc khi thẻ đang mở, thẻ bị thu hồi, và một câu trả lời đến sau đó được ghi là từ chối và không phê duyệt được gì.
+Bộ máy chính sách không thay thế sandbox của hệ điều hành, và sandbox cũng không thay thế nó. Rào chắn quyết định liệu một lời gọi mà Control Center nhìn thấy có được phép xảy ra hay không; sandbox giới hạn phạm vi mà tiến trình sinh ra có thể vươn tới. Với mọi lượt chạy bắt đầu [không có sandbox](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/#agent-trên-máy-chủ-không-có-sandbox), rào chắn là lớp thực thi ngoài cùng, điều đáng biết khi bạn quyết định nới rộng đến mức nào.
 
 ## ActionClass: một hệ phân loại đóng có chủ đích
 
-Mỗi công cụ gây thay đổi đều khai báo mình thuộc những **ActionClass** nào,
-trong một tập đóng gồm mười bốn lớp hiệu ứng. Sáu lớp trong số đó hỏi trước ngay
-từ đầu; số còn lại cho phép, và chỉ một quy tắc mới thay đổi được điều đó.
+Mọi công cụ gây thay đổi đều khai báo mình thuộc những **lớp hành động** nào, từ một tập đóng gồm mười tám lớp. Mười lớp trong số đó hỏi trước ngay từ đầu; số còn lại cho phép, và chỉ một quy tắc mới thay đổi được điều đó.
 
-| Lớp                        | Mặc định tích hợp | Nội dung bao phủ                                                 |
-| -------------------------- | ----------------- | ---------------------------------------------------------------- |
-| `fileDelete`               | **hỏi trước**     | Xóa một tệp (một thao tác ghi mang hình dạng xóa, `rm`)          |
-| `gitPush`                  | **hỏi trước**     | Push lên một remote git                                          |
-| `prCreate`                 | **hỏi trước**     | Tạo một pull request                                             |
-| `prPublish`                | **hỏi trước**     | Xuất bản một đánh giá, merge một PR                              |
-| `vendorSyncWrite`          | **hỏi trước**     | Ghi vào một trình theo dõi phiếu bên ngoài (Linear, Jira, GitHub sync) |
-| `fileWriteOutsideWorktree` | cho phép          | Ghi một tệp ra ngoài worktree cách ly                            |
-| `gitCommit`                | cho phép          | Tạo một commit git                                               |
-| `networkEgress`            | cho phép          | Lưu lượng mạng ra ngoài (tải trang web, HTTP tùy ý)              |
-| `secretAccess`             | cho phép          | Đọc một secret hoặc thông tin xác thực                           |
-| `packageInstall`           | cho phép          | Cài một gói (npm, pip, pub, brew)                                |
-| `processSpawn`             | cho phép          | Khởi tạo một tiến trình (shell và mọi thứ gọi ra shell)          |
-| `workspaceMutation`        | cho phép          | Thay đổi cấu trúc không gian làm việc (repo, space, agent)       |
-| `enclosureControl`         | cho phép          | Điều khiển một enclosure (rig): khởi động máy ảo, gửi đầu vào cho nó |
-| `hostExecution`            | **hỏi trước**     | Chạy một lệnh trên máy chủ, ngoài mọi sandbox, theo yêu cầu của agent: tác vụ môi trường, tiến trình, stack compose, và `eval` khi kernel của nó chạy không bị giới hạn |
+| Hành động | Lớp | Mặc định tích hợp | Nội dung bao phủ |
+| --- | --- | --- | --- |
+| **Xóa một tệp** | `fileDelete` | Hỏi trước | Xóa một tệp (một thao tác ghi mang hình dạng xóa, `rm`) |
+| **Ghi bên ngoài cây làm việc** | `fileWriteOutsideWorktree` | Cho phép | Ghi một tệp ra ngoài worktree cách ly |
+| **Tạo một commit** | `gitCommit` | Cho phép | Tạo một commit git |
+| **Push lên remote** | `gitPush` | Hỏi trước | Push lên một remote git |
+| **Mở một pull request** | `prCreate` | Hỏi trước | Tạo một pull request |
+| **Cập nhật hoặc hợp nhất một pull request** | `prPublish` | Hỏi trước | Bình luận, chỉnh sửa, review hoặc hợp nhất một pull request |
+| **Ghi vào tracker bên ngoài** | `vendorSyncWrite` | Hỏi trước | Ghi phiếu vào Linear, Jira hoặc GitHub |
+| **Truy cập mạng** | `networkEgress` | Cho phép | Sandbox có mạng hay không, và các lần tải web |
+| **Đọc một secret** | `secretAccess` | Cho phép | Đọc một secret hoặc thông tin xác thực |
+| **Cài một gói** | `packageInstall` | Cho phép | Cài một gói (npm, pip, pub, brew) |
+| **Chạy một tiến trình** | `processSpawn` | Cho phép | Khởi tạo một tiến trình (shell và mọi thứ gọi ra shell) |
+| **Thay đổi cấu trúc không gian làm việc** | `workspaceMutation` | Cho phép | Thay đổi repository và agent |
+| **Điều khiển một enclosure (rig)** | `enclosureControl` | Cho phép | Khởi động một máy ảo, gửi đầu vào cho nó |
+| **Chạy lệnh trên máy chủ** | `hostExecution` | Hỏi trước | Chạy một lệnh trên máy chủ, ngoài mọi sandbox, theo yêu cầu của agent: tác vụ môi trường, tiến trình, stack compose, và `eval` khi kernel của nó chạy không bị giới hạn |
+| **Thay đổi không gian, cuộc trò chuyện và lần chạy** | `controlPlaneWrite` | Hỏi trước | Tạo hoặc thay đổi một không gian hoặc cuộc trò chuyện, chia sẻ một không gian, tạm dừng hoặc dừng một lần chạy khác, vô hiệu hóa một pipeline |
+| **Bắt đầu lần chạy trong không gian và pipeline khác** | `runStart` | Hỏi trước | Đánh thức một agent trong không gian khác, bắt đầu hoặc thử lại một pipeline, tiếp tục một lần chạy |
+| **Xóa không gian, pipeline và lần chạy** | `controlPlaneDelete` | Luôn hỏi | Xóa một không gian, một pipeline, một trigger, một lịch, một lần chạy pipeline |
+| **Thay đổi pipeline, trigger và lịch** | `automationChange` | Luôn hỏi | Lưu hoặc bật một pipeline, lưu hoặc kích hoạt một trigger, lưu một lịch |
 
-Tám lớp mặc định cho phép được chọn dựa trên giả định rằng sàn sandbox hiện
-diện bên dưới chúng. Điều đó đúng khi máy chủ có sẵn backend, và không đúng khi
-chạy với `--sandbox off`, cũng như với các lượt chạy của chính chủ sở hữu trên
-Windows hoặc trên một máy Linux thiếu `bwrap` và `socat`. Nếu bạn muốn có cổng
-kiểm soát cho `fileWriteOutsideWorktree` hay `packageInstall` ở đó, bạn phải tự
-viết một quy tắc.
+Các lớp mặc định cho phép giả định có sandbox ở bên dưới. Khi một lượt chạy không có sandbox, việc đặt kiểm soát cho **Ghi bên ngoài cây làm việc** hoặc **Cài một gói** là một quy tắc bạn phải tự viết.
 
-Tập hợp này được đóng lại có chủ đích. Một công cụ gây thay đổi mới không khai
-báo lớp nào sẽ trượt bài kiểm thử ratchet, nên hệ phân loại chỉ có thể lớn lên
-bằng một quyết định tường minh và có lập luận — "sự phình to của hệ phân loại
-chính là cái chết của tính năng này." Mười bốn lớp là đủ để diễn đạt những chính
-sách mà người ta thực sự viết (không bao giờ push mà không hỏi, không bao giờ
-xóa ra ngoài worktree, luôn cho phép đọc) và đủ ít để giao diện cài đặt vẫn
-dễ hiểu.
+Tập này được đóng có chủ ý: một công cụ mới không khai báo lớp nào sẽ không vượt qua một bài kiểm thử, nên danh sách chỉ tăng lên khi có một quyết định có chủ đích, và vẫn đủ ngắn để đọc trên một màn hình.
+
+### Các lớp về chính Control Center
+
+Bốn lớp cuối cùng bao phủ việc một agent vận hành Control Center thay vì mã của bạn (xem [Công cụ Control Center](/vi-VN/so-tay/tham-chieu/cong-cu-mcp/#công-cụ-của-control-center)). Một công cụ như vậy hành động như thành viên mà lượt chạy đại diện, với quyền của thành viên đó được đọc tại thời điểm gọi, và làm đúng việc mà một cú nhấp của chính thành viên đó sẽ làm. Các lớp này khác các lớp còn lại ở ba điểm:
+
+- **Phải có một người đứng sau lượt chạy.** Một lệnh gọi khai báo một trong các lớp này sẽ bị từ chối, trước mọi thẻ, khi lượt chạy không đại diện cho ai: một bước pipeline mà không ai khởi động bằng tay, một lượt chạy do agent khác đánh thức. Một lượt chạy do lịch của chính bạn khởi động thì đại diện cho bạn: nó sẽ hỏi bạn, và một thẻ không ai trả lời sẽ [hết hạn với trạng thái bị từ chối](/vi-VN/so-tay/huong-dan-thuc-hanh/lich-va-danh-thuc/).
+- **Chỉ người đó hoặc quản trị viên không gian làm việc mới trả lời thẻ.** Một thành viên khác phê duyệt thẻ sẽ cho mượn quyền không thuộc về họ. Nội dung của thẻ do máy chủ viết từ những gì nó đã tra cứu (tên không gian, số cuộc trò chuyện mà một lần xóa sẽ gỡ bỏ), chứ không bao giờ do agent viết.
+- **Hai lớp trong số đó không thể cho phép.** `controlPlaneDelete` và `automationChange` chỉ chấp nhận **Hỏi trước** hoặc **Từ chối**, không bao giờ **Cho phép**: không quy tắc nào ở bất kỳ phạm vi nào, không mẫu chính sách nào, không phê duyệt thường trực nào và không mức tự chủ nào bỏ qua được thẻ, và thẻ không đưa ra tùy chọn "ghi nhớ điều này".
+
+`controlPlaneWrite` và `runStart` mặc định hỏi trước và chấp nhận một quy tắc **Cho phép** như mọi lớp khác.
 
 ## Quy tắc và cách phân giải phạm vi
 
-Một quy tắc ánh xạ `(scope, ActionClass | command prefix) → allow | prompt | deny`.
-Các phạm vi lồng nhau từ cụ thể nhất đến ít cụ thể nhất:
+Một quy tắc ánh xạ `(scope, ActionClass | command prefix) → allow | prompt | deny`. Quy tắc được đặt tại **Cài đặt → Không gian làm việc → Quyền của agent**, nơi một công cụ "nếu-thì" cho thấy quy tắc nào sẽ quyết định một hành động (xem [Cấu hình rào chắn](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/)). Các phạm vi lồng nhau từ cụ thể nhất đến ít cụ thể nhất:
 
 **space > agent > không gian làm việc > preset chế độ > mặc định tích hợp**
 
@@ -105,179 +74,54 @@ Hai quyết định mang bảo đảm cứng:
   được kết hợp theo hướng hạn chế nhất; khi nhiều lớp cùng hỏi trước, một lần
   xác nhận sẽ liệt kê tất cả.
 
-Cố ý không có chốt ghi nhớ theo từng lượt. Mỗi lời gọi công cụ đều phân giải
-lại chính sách từ đầu, nên việc hỏi lặp lại cho cùng một hành động chỉ bị giới
-hạn bởi chính phê duyệt có thời hạn của người vận hành, chứ không
-bởi bất cứ thứ gì thuộc phạm vi theo lượt.
+Cấu hình sẵn của chế độ chỉ đọc từ chối mọi lớp ngoại trừ **Truy cập mạng** và **Đọc một secret**: nghiên cứu chính là mục đích của chế độ này.
 
 ## Quy tắc ở cấp đối số
 
-Một quy tắc có thể ràng buộc cả ĐỐI SỐ của một hành động, chứ không chỉ động từ
-của nó. "Được push" và "được push tới `feature/*`" là hai khẳng định khác nhau,
-và chỉ khẳng định thứ hai mới là một cơ chế kiểm soát — một cổng năng lực chỉ
-cho phép mỗi động từ chính là hình dạng đằng sau phần lớn các sự cố agent được
-công bố.
-
-Một ràng buộc có thể nêu tên:
-
-- **đường dẫn** — các mẫu glob (`repos/**`, `!**/.env`)
-- **ref** — các git ref, với phép phủ định `!` (`['**', '!main']` đọc là "mọi
-  nhánh trừ main")
-- **host** — các đích mạng, với ký tự đại diện tên miền con (`*.internal`)
-- **lệnh** — các tiền tố lệnh, khớp trên ranh giới từ
-- **công cụ** — công cụ chính xác mà một lời gọi nêu tên, nhờ đó một phê duyệt có thể chỉ áp dụng cho một công cụ thay vì mọi công cụ có cùng hiệu ứng
-- **mức trần** — `maxCount` / `maxMicros`, nhờ đó có thể diễn đạt "xóa tối đa 50
-  tệp"
-
-Ba tính chất nảy sinh từ việc giữ ngữ pháp đóng và không có vòng lặp, và cả ba
-chính là mục đích: mọi quy tắc đều hiển thị thành một câu bạn đọc lại được,
-mọi lần từ chối đều nêu được ràng buộc đã khớp, và toàn bộ chính sách có thể
-liệt kê được — bạn thấy được agent được phép làm gì *trước khi* nó chạy.
-
-Ba quy tắc đáng lưu tâm:
+Một quy tắc có thể ràng buộc đối số của một hành động, không chỉ động từ của nó. "Được push" và "được push tới `feature/*`" là hai khẳng định khác nhau, và chỉ khẳng định thứ hai mới là một cơ chế kiểm soát. Một ràng buộc có thể nêu đường dẫn (`repos/**`, `!**/.env`), tham chiếu git (`['**', '!main']` có nghĩa là "mọi nhánh trừ main"), máy chủ (`*.internal`), tiền tố lệnh, công cụ chính xác, hoặc một trần giới hạn ("xóa tối đa 50 tệp").
 
 - Một **quy tắc có ràng buộc thì cụ thể hơn** một quy tắc không ràng buộc ở
   cùng phạm vi, nên "từ chối push tới `main`" thắng "cho phép push" mà không ai
   phải nghĩ về thứ tự.
-- Một quy tắc **hạn chế** (từ chối / hỏi trước) được áp dụng khi yêu cầu chạm
-  tới *bất kỳ* giá trị nào mà nó nêu tên; một quy tắc **nới lỏng** (cho phép)
-  chỉ được áp dụng khi yêu cầu nằm *hoàn toàn* bên trong nó. Đọc cả hai theo
-  cùng một cách sẽ cho phép agent "rửa" một đường dẫn bị cấm bằng cách xếp một
-  đường dẫn vô hại bên cạnh nó.
-- Một quy tắc nêu tên một khía cạnh mà yêu cầu không đề cập thì không được áp
-  dụng cũng không bị bỏ qua: nó **được đẩy lên thành một phê duyệt**. Bỏ qua
-  trong im lặng sẽ khiến mọi quy tắc bảo vệ nhánh trở nên vô hiệu trước một
-  công cụ không báo cáo ref của nó; từ chối trong im lặng sẽ chặn mọi lần push
-  mà bộ trích xuất không mô tả được. Khi không có người phê duyệt nào được kết
-  nối, quy tắc đóng-khi-lỗi hiện có biến việc đẩy lên đó thành một lần từ chối.
+- Một quy tắc **hạn chế** (từ chối / hỏi trước) được áp dụng khi yêu cầu chạm tới *bất kỳ* giá trị nào mà nó nêu tên; một quy tắc **nới lỏng** (cho phép) chỉ được áp dụng khi yêu cầu nằm *hoàn toàn* bên trong nó, nên một đường dẫn bị cấm không thể đi kèm bên cạnh một đường dẫn vô hại.
+- Một quy tắc nêu tên một thứ mà yêu cầu không nói gì tới (chẳng hạn quy tắc nhánh áp lên một công cụ không báo cáo nhánh của nó) sẽ hỏi một người thay vì đoán. Khi không có người phê duyệt nào được kết nối, đó là một lần từ chối.
 
-## Quy tắc lệnh bắt được và không bắt được gì
-
-Một quy tắc `commandPrefix` khớp trên ranh giới từ: `git push` bao trùm
-`git push origin main` và không bao gồm `git pushx`. Nó **không** chuẩn hóa
-shell. `git  push` (hai dấu cách), `cd sub && git push` và
-`GIT_DIR=… git push` đều là những chuỗi khác nhau và không chuỗi nào khớp một
-quy tắc về `git push`.
-
-Đó là một giới hạn có thật và nó được nói thẳng ra thay vì che đậy: quy tắc
-lệnh là tiện ích cho người vận hành để định hình hành vi thông thường của
-agent, **chứ không phải** một ranh giới chống lại một agent đối kháng. Các ranh
-giới thật sự là các lớp hiệu ứng (thứ mà một công cụ khai báo và không thể viết
-lại theo cách khác), lưới lệnh của chế độ nằm dưới kho chính sách, và sandbox
-của hệ điều hành nằm dưới cả hai. Một quy tắc lệnh phân giải thành `allow`
-không bao giờ nới lỏng bất kỳ thứ nào trong hai thứ đó — lưới chế độ chạy sau
-đó và lệnh `deny` của nó là quyết định cuối cùng.
+Một quy tắc lệnh khớp theo ranh giới từ (`git push` bao phủ `git push origin main`, không phải `git pushx`) và không chuẩn hóa shell: `cd sub && git push` là một chuỗi khác. Quy tắc lệnh định hình hành vi thông thường của agent; chúng **không** phải là ranh giới chống lại việc agent che giấu lệnh nó chạy. Ranh giới đó là các lớp hiệu ứng, chính sách lệnh của chế độ và sandbox của hệ điều hành.
 
 ## Phê duyệt có thời hạn
 
-Mọi thẻ phê duyệt do hành động của một agent đưa ra đều có **Phê duyệt trong 8 giờ** khi hành động có thể nêu một đối tượng hẹp hơn lớp của nó. Chọn nó sẽ ghi ra một quy tắc chính sách thật, tức phê duyệt có thời hạn, vào cùng kho với các quy tắc bạn đặt, với nguồn gốc `remembered` và một thời điểm hết hạn:
+Mọi thẻ phê duyệt do hành động của một agent đưa ra đều cung cấp **Phê duyệt trong 8 giờ** khi hành động có thứ hẹp hơn lớp của nó để nêu tên. Chọn nó sẽ ghi một quy tắc chính sách thật, tức một phê duyệt thường trực, vào cùng kho với các quy tắc bạn đặt:
 
 - **Giới hạn theo space.** Nó được ghi cho space mà câu hỏi xuất phát từ đó. Chỉ câu trả lời của quản trị viên mới có thể được ghi cho toàn bộ không gian làm việc.
 - **Hẹp.** Nó nêu một nhóm nhánh (phê duyệt một lần push tới `feature/login` cấp quyền cho `feature/**`, không phải `main`), một thư mục, một host, lệnh chính xác hoặc công cụ. Commit là hành động duy nhất được phê duyệt theo lớp, cho space đó: nó không có gì hẹp hơn để nêu.
 - **Tự thu hồi.** Nó kết thúc sau tám giờ, và có thể bị thu hồi sớm hơn trên trang quyền của agent.
 
-Phê duyệt có thời hạn chỉ miễn một câu hỏi. Nó trả lời một Hỏi trước được đặt ở chính phạm vi của nó hoặc phạm vi rộng hơn, và không bao giờ trả lời một Từ chối, bất kể lệnh từ chối đến từ phạm vi nào. Nó được lưu cạnh quy tắc bạn đặt cho hành động, nên thay đổi quy tắc đó sẽ giữ nguyên phê duyệt, và thu hồi phê duyệt sẽ giữ nguyên quy tắc.
+Phê duyệt thường trực chỉ miễn một câu hỏi. Nó trả lời một quy tắc Hỏi trước được đặt ở chính phạm vi của nó hoặc phạm vi rộng hơn, và không bao giờ trả lời một Từ chối, bất kể lệnh từ chối đến từ phạm vi nào. Thay đổi quy tắc cho hành động sẽ giữ nguyên phê duyệt, và thu hồi phê duyệt sẽ giữ nguyên quy tắc.
 
 Một số cổng tự hỏi sau khi chính sách đã cho phép một lời gọi: phê duyệt do công cụ tự khai báo, hoặc lưới lệnh của chế độ. Chúng chỉ bỏ qua câu hỏi với một phê duyệt có thời hạn nêu đúng công cụ hoặc lệnh đó. Đặt hành động thành cho phép không làm chúng im lặng.
 
-Ba loại thẻ chỉ giữ hai nút, vì không có gì để mang sang: cho phép sandbox chạy chương trình từ một thư mục (phê duyệt nó vốn đã là một grant đã lưu mà bạn có thể thu hồi), một thao tác phá hủy mà bạn xác nhận một lần, và việc cài kỹ năng (một kỹ năng đã thay đổi nên hỏi lại).
-
-## Các mức thực thi
-
-Mỗi quy tắc mang một mức:
-
-- **tư vấn** — cho phép, nhưng ghi lại rằng quy tắc đã khớp. Đây là con đường
-  đưa vào sử dụng: triển khai một quy tắc nghiêm ngặt ở chế độ tư vấn, đọc dấu
-  vết kiểm toán trong một tuần để xem chính xác nó *sẽ* chặn những gì, rồi
-  nâng cấp nó. Không có tầng này, các chính sách nghiêm ngặt sẽ không bao giờ
-  được bật.
-- **mềm** — từ chối, có thể bị ghi đè bởi người nắm quyền ghi đè, kèm một lý do
-  được ghi lại. Bản thân việc ghi đè cũng là một sự kiện được kiểm toán.
-- **cứng** (mặc định) — từ chối. Không gì ghi đè được nó.
-
 ## Tầng được quản lý
 
-Người vận hành bản cài đặt có thể ghim chính sách mà không quản trị viên không
-gian làm việc nào nới lỏng được. Các quy tắc được quản lý nằm phía máy chủ và
-được hợp nhất theo hướng **hạn chế nhất** với chuỗi quy tắc riêng của từng
-không gian làm việc — chúng không phải một phạm vi đứng đầu chuỗi, bởi vì một
-`allow` được quản lý đứng đầu chuỗi sẽ cho phép bản cài đặt ghi đè lên lệnh từ
-chối của không gian làm việc, ngược hẳn với mục đích của một cơ chế siết. Vì
-vậy một quy tắc được quản lý chỉ có thể siết chặt hơn mà thôi.
-
-Đặt `CC_SERVER_MANAGED_POLICY` trỏ tới một tệp JSON sẽ có hiệu lực cao hơn hẳn
-các quy tắc đã lưu, nhờ đó người vận hành có thể ghim một cấu hình mà không
-giao diện quản trị nào đảo ngược được — câu trả lời cho "liệu tôi có thể ngăn
-các lập trình viên của mình vô hiệu hóa các kiểm soát an toàn không?".
+Chủ sở hữu máy chủ có thể ghim các quy tắc mà không quản trị viên không gian làm việc nào nới lỏng được, trong một tệp JSON được đặt tên bởi biến môi trường `CC_SERVER_MANAGED_POLICY`. Các quy tắc được quản lý được gộp **hạn chế nhất** với quy tắc riêng của từng không gian làm việc, nên chúng chỉ có thể siết chặt thêm.
 
 ## Núm tự chủ là một hồ sơ, không phải một hệ thống song song
 
-Núm tự chủ theo từng space là một hồ sơ có tên đặt trên chính kho chính sách
-này, chứ không phải một cơ chế thứ hai. Ba thiết lập của nó được lưu và truyền
-dưới dạng `proposeOnly`, `actWithApproval` và `actFreely` (các dạng có gạch nối
-chỉ là văn bản giao diện, và `autonomy.setForSpace` từ chối mọi giá trị khác).
-Để trống thì hành xử như `actWithApproval`.
+Núm điều chỉnh quyền tự chủ theo từng không gian và từng agent kết hợp với các quy tắc sau khi chúng được xác định. Nó không thể biến một **Hỏi trước** hoặc **Từ chối** của quy tắc thành một đồng ý im lặng.
 
-Mỗi thiết lập tác động thế nào tới một quyết định đã phân giải:
+- **Chỉ đề xuất** từ chối thẳng mọi hành động được kiểm soát, trên mọi bộ điều hợp. Agent vẫn có thể suy luận và trả lời; nó chỉ không thể hành động và thông điệp của nó nói rõ lý do.
+- **Hành động khi được duyệt** (và chưa đặt) là cổng phê duyệt đóng-khi-lỗi đã mô tả ở trên.
+- **Hành động tự do** bỏ qua các câu hỏi mà không quy tắc nào đặt ra: phê duyệt riêng của một công cụ, chẳng hạn một lệnh gọi tới công cụ của một máy chủ MCP bên ngoài trong một lượt chạy của agent tích hợp. Một **Hỏi trước** từ một quy tắc vẫn hỏi, và một **Từ chối** vẫn chặn.
 
-- **`proposeOnly`** từ chối thẳng mọi công cụ được kiểm soát bằng cổng. Agent
-  vẫn có thể suy luận và trả lời; nó chỉ không thể hành động và thông điệp của
-  nó nói rõ lý do.
-- **`actWithApproval`** (và trạng thái để trống) là cổng phê duyệt đóng-khi-lỗi
-  đã mô tả ở trên.
-- **`actFreely`** phê duyệt trước mọi thứ không phân giải thành một `deny` cứng.
+Việc ủy thác giữa các agent được canh giữ theo cùng cách: một mức trần độ sâu 3, phát hiện chu trình, một **mức trần tự chủ** (một bên được ủy thác không bao giờ hành động với nhiều quyền tự chủ hơn bên ủy thác của nó) và một **phong bì ngân sách** (việc ủy thác tiêu từ ngân sách còn lại của bên ủy thác và không thể tạo thêm).
 
-Điều cuối cùng đó cần được nói thẳng thay vì làm nhẹ đi: dưới `actFreely`, một
-quyết định `prompt` **không** được đẩy lên cho người phê duyệt — nó được cho
-phép và không ai bị hỏi. Chỉ một quy tắc `deny` tường minh mới sống sót qua núm
-tự chủ. Vậy nên `actFreely` là một sự trao quyền tự chủ có chủ đích, không phải
-một thiết lập tiện lợi, và quy tắc đóng-khi-lỗi bảo vệ đúng trường hợp mà nó
-quan trọng (`actWithApproval`, mặc định).
+## Nơi các rào chắn không chạm tới
 
-Việc ủy thác giữa các agent được canh giữ tại cửa ngõ `delegate_task` bởi cả
-bốn rào cản: một mức trần độ sâu (mặc định 3), phát hiện chu trình, một **mức
-trần tự chủ** (bên được ủy thác không bao giờ được hành động với quyền tự chủ
-cao hơn người ủy thác nó — đặc quyền không thể bị rửa bằng cách giao việc cho
-một agent tự do hơn) và một **hạn mức ngân sách** (việc ủy thác tính vào ngân
-sách còn lại của người ủy thác và không thể tạo thêm). Mỗi trường hợp đều bị từ
-chối dứt khoát, kèm lý do của rào cản được trả lại nguyên văn cho agent.
-
-## Ma trận trung thực của adapter
-
-Không phải runtime nào cũng cho phép Control Center chặn mọi hành động. Các CLI
-agent bên ngoài chạy một số công cụ theo cách gốc, trong tiến trình, nơi không
-cổng nào có thể chen vào. Thay vì giả vờ điều ngược lại, mỗi adapter mang một
-**ma trận trung thực**: theo từng adapter, liệu Control Center có lọc bề mặt
-công cụ, chặn các lời gọi công cụ, quan sát hợp đồng hoàn tất, có thấy được các
-công cụ gốc của runner hay không, và liệu các công cụ trong tiến trình có được
-một hồ sơ sandbox bao phủ hay không.
-
-Có hai mục đáng đọc trước khi bạn tin vào một cấu hình. Harness tích hợp khai
-báo rằng các công cụ tệp trong tiến trình của nó **không** được chạy trong
-sandbox — bề mặt công cụ và cỗ máy chính sách này là ranh giới hệ thống tệp duy
-nhất mà nó có. Claude Code khai báo rằng các lời gọi công cụ của chính nó
-**không** chặn được, vì nó được khởi chạy với `--dangerously-skip-permissions`;
-Control Center thấy các lời gọi `mcp__*` của nó và, qua một hook, các dòng lệnh `Bash` của nó, còn các công cụ đọc, ghi và sửa của chính nó chạy mà không bị nhìn thấy.
-
-Màn hình cài đặt hiển thị ma trận này, bởi vì thất bại không thể tha thứ duy
-nhất của một hệ thống rào chắn là tuyên bố có một phạm vi bao phủ không hề tồn
-tại.
-
-## Thử chính sách trước khi nó cắn
-
-Rào chắn nằm tại **Cài đặt → Không gian làm việc → Quyền của agent**
-(`/workspaces/<id>/settings/workspace/permissions`). Màn hình này có ma trận
-chính sách nơi các quy tắc được viết, các mẫu chính sách, một phép thử "nếu
-như", dấu vết kiểm toán ủy quyền và ma trận trung thực của adapter.
-
-Phép thử nhận một lớp hành động (hoặc một lệnh) và một phạm vi, rồi cho biết
-quy tắc nào đã quyết định và vì sao. Vì việc phân giải thuần túy và mang tính
-tất định — cùng hành động, cùng phạm vi, cùng quyết định — nên câu trả lời của
-phép thử chính là câu trả lời mà agent sẽ nhận được.
+Không phải runtime nào cũng cho phép Control Center thấy mọi hành động. Claude Code chạy các công cụ đọc của riêng nó trong tiến trình riêng, nơi không cổng nào có thể đặt vào: Control Center thấy các lệnh gọi `Bash`, ghi tệp và web của nó qua một hook, và các công cụ mà nó phục vụ, nhưng không bao giờ thấy các lần đọc. Các công cụ tệp của agent tích hợp không được đặt trong sandbox, nên bề mặt công cụ và bộ máy này là ranh giới tệp duy nhất của chúng. Khi một bộ điều hợp không tự thực thi được chế độ chỉ đọc, một huy hiệu bên cạnh bộ chọn chế độ trong không gian sẽ cho biết điều đó.
 
 ## Khái niệm liên quan
 
 - [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/): điều gì thực sự ràng buộc một lần chạy agent và sàn hệ điều hành bên dưới cỗ máy này vươn tới đâu
+- [Ủy quyền](/vi-VN/so-tay/khai-niem/uy-quyen/): ai được làm gì, và nhật ký kiểm toán mà mọi quyết định đều ghi vào
 - [Chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/): các tập lệnh mà mọi lệnh gọi công cụ đều đi qua động cơ này
 - [Đa người dùng — danh tính, tư cách thành viên và hiện diện](/vi-VN/so-tay/khai-niem/da-nguoi-dung/): space, chủ thể và nơi núm tự chủ ngự trị
 - [Cấu hình rào chắn](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/): viết và kiểm thử quy tắc trong thực tế

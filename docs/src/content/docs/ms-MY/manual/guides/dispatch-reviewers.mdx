@@ -2,23 +2,10 @@
 title: Hantar ejen penyemak
 description: Hantar ejen penyemak pakar ke sesuatu PR dari paparan PR, alat MCP atau langkah pipeline.
 slug: ms-MY/manual-pengguna/panduan-cara/hantar-ejen-penyemak
-sourceHash: def87f6cdf6e7c0060f5a8435dc46e8ace44eca0
+sourceHash: 6c91cc02cbb13f138088dd223e597e70355c2db5
 ---
 
-Panduan ini menunjukkan cara menghantar ejen penyemak untuk menyemak pull
-request.
-
-## Dari paparan PR
-
-1. Buka PR dan pergi ke tab **Gambaran keseluruhan**-nya
-2. Buka menu limpahan ⋯ dan pilih **Tanya AI**
-
-Ini memulakan pipeline `pr_review` yang dibenihkan, yang membuka ruang semakan PR
-itu dan menghantar penyemak untuk tahap semakan ruang kerja — tiga secara lalai
-(ejen **qa**, **architect** dan **engineer** yang dibenihkan) — kemudian
-membiarkan ejen ketua mengkonsolidasikan. Anda tidak memilih peranan pada laluan
-ini. Untuk kawalan ke atas peranan mana yang berjalan dan fail mana yang dilihat
-oleh setiap satu, gunakan alat MCP atau langkah pipeline di bawah.
+**Tanya AI** dalam menu PR menjalankan pengulas yang dipilih oleh tahap semakan; lihat [Gunakan semakan berkuasa AI](/ms-MY/manual-pengguna/panduan-cara/semakan-ai/). Untuk memilih peranan dan fail yang dibaca oleh setiap satu, gunakan alat MCP atau langkah pipeline di bawah.
 
 ## Melalui alat MCP `dispatch_reviewers`
 
@@ -35,21 +22,13 @@ dispatch_reviewers(
 )
 ```
 
-`space_id`, `workspace_id` dan `reviewers` semuanya diperlukan. Setiap
-spesifikasi penyemak mengambil `role` serta `scope` glob fail yang pilihan dan
-`prompt_override` yang menggantikan taklimat lalai. `concurrency` pilihan (1–8)
-mengehadkan penghantaran selari; apabila ditinggalkan, tetapan
-`review_concurrency` ruang kerja terpakai (lalai 3, ditetapkan di Tetapan →
-Ruang kerja → Umum).
+`space_id`, `workspace_id` dan `reviewers` semuanya diperlukan. Setiap spesifikasi penyemak mengambil `role` serta `scope` glob fail yang pilihan dan `prompt_override` yang menggantikan taklimat lalai. `concurrency` pilihan (1–8) mengehadkan penghantaran selari; apabila ditinggalkan, tetapan **Fan-out semakan** ruang kerja terpakai (lalai 3, ditetapkan di **Tetapan → Ruang kerja → Umum**).
 
-Alat itu kembali serta-merta dengan senarai `dispatched` dan `unmatched`. Setiap
-penyemak yang dihantar ditambahkan ke ruang itu sebagai peserta, diumumkan dengan
-mesej sistem dan dihantar bersama taklimatnya. Penemuan masuk sebagai mesej
-`review_node` dalam ruang itu.
+Setiap peranan dihantar kepada ejen ruang kerja yang kemahiran, tajuk atau namanya paling sepadan dengannya, dengan kemahiran dikira paling utama. Peranan yang tiada ejen sepadan dikembalikan dalam senarai `unmatched` alat itu dan tidak dihantar.
 
 ## Dari langkah pipeline
 
-Buka **Tetapan → Ruang kerja → Templat pipeline**, buka satu templat, kemudian:
+Buka **Tetapan → Ruang kerja → Pipeline**, buka satu pipeline, kemudian:
 
 1. Tambahkan nod **Reviewer (prompt)** dari palet
 2. Pilih ejen untuk dihantar dan tulis prompt penyemak, menggunakan pemegang
@@ -58,85 +37,26 @@ Buka **Tetapan → Ruang kerja → Templat pipeline**, buka satu templat, kemudi
 3. Tetapkan kunci output (lalai `reviewer_findings`) supaya langkah hiliran boleh
    membaca penemuan itu
 
-Langkah itu menghantar ejen dan menggantung sehingga larian tersebut tamat. Enjin
-kemudian memungut muatan `submit_output` larian itu ke dalam keadaan pipeline
-bawah kunci output nod itu. (Penerangan palet masih menyatakan langkah itu
-menunggu panggilan `complete_task` — alat itu tidak wujud; abaikan rentetan itu.)
-
-Sebar keluar dengan menyambungkan beberapa nod penyemak ke langkah huluan yang
-sama, kemudian konsolidasikan output mereka dengan nod **Consolidate (join)**.
-
-Editor menyambung semula terminal tersembunyi itu ke setiap sink yang boleh
-dicapai, jadi nod yang anda tambah selepas langkah yang dibenihkan itu masih
-berjalan. Nod sebaran keluar yang disambungkan ke langkah huluan yang sama
-berjalan secara selari.
+Sebar keluar dengan menyambungkan beberapa nod penyemak ke langkah huluan yang sama; mereka berjalan secara selari. Konsolidasikan output mereka dengan nod **Consolidate (join)**.
 
 ## Penghantaran automatik apabila PR baharu
 
 Untuk membolehkan pipeline semakan tercetus sendiri:
 
-1. Buka templat di **Tetapan → Ruang kerja → Templat pipeline**
-2. Seret **PR diterbitkan** atau **PR luaran dibuka** dari bahagian Pencetus
-   dalam pustaka nod ke atas kanvas (atau pilihnya dari jubin hantu **Tambah
-   pencetus**)
-3. Pilih nod baharu itu dan hidupkan **Didayakan** dalam pemeriksanya, kemudian
-   dayakan templat itu
+1. Buka pipeline di **Tetapan → Ruang kerja → Pipeline**
+2. Seret **PR luaran dibuka** atau **PR diterbitkan** dari bahagian Pencetus dalam pustaka nod ke atas kanvas (atau pilih daripadanya dari jubin hantu **Tambah pencetus**)
+3. Pilih nod baharu itu dan hidupkan **Didayakan** dalam pemeriksanya, kemudian dayakan pipeline itu
 
-Dua peristiwa penting di sini dan kedua-duanya tidak boleh saling menggantikan:
+Dua pencetus ini tidak boleh saling menggantikan:
 
-| Peristiwa              | Tercetus apabila                                                                                             | Kunci muatan                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| `PullRequestPublished` | Satu PR dibuka **melalui Control Center** — permukaan gubahan, atau ejen yang memanggil `pr_lifecycle.publish` | `pr_id`, `workspace_id`, `repo_owner`, `repo_name`                 |
-| `ExternalPrDetected`   | Perkhidmatan pengundian PR menemui PR yang dibuka terus pada GitHub                                          | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author`       |
+| Pencetus               | Dicetuskan apabila                                                                        | Kunci muatan                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **PR luaran dibuka** | Perkhidmatan pengundian PR mengesan pull request terbuka baharu pada repositori yang dipautkan | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
+| **PR diterbitkan**       | Satu PR dibuka **melalui Control Center**: permukaan gubahan, atau ejen yang membuka satu  | `pr_id`, `workspace_id`, `repo_owner`, `repo_name`                             |
 
-PR yang dibuka pada github.com tidak pernah membangkitkan `PullRequestPublished`,
-jadi templat yang disambungkan hanya kepada peristiwa itu tidak akan
-melihatnya. Perhatikan juga bahawa `PullRequestPublished` tidak membawa
-`pr_number` — langkah yang skrip atau promptnya merujuk `{{pr_number}}` mesti
-diberi suapan oleh `ExternalPrDetected`, atau oleh larian manual yang
-membekalkannya.
+**PR diterbitkan** tidak membawa `repo_full_name` atau `pr_number`, jadi pipeline `pr_review` yang disemai, dan mana-mana langkah yang promptnya menggunakan `{{pr_number}}`, memerlukan **PR luaran dibuka** atau larian manual yang membekalkannya.
 
-Titik semak: selepas mendayakan, buka **Pipeline** dan sahkan satu larian muncul
-untuk PR sepadan yang seterusnya. Templat yang dibiarkan dilumpuhkan menjadikan
-pencetusnya tercetus ke dalam kekosongan — enjin menolak templat yang dilumpuhkan
-dan kembali tanpa memulakan larian.
-
-## Bagaimana peranan dipadankan dengan ejen
-
-`dispatch_reviewers` menilai setiap ejen dalam ruang kerja terhadap setiap label
-peranan yang diminta, tanpa mengira huruf besar atau kecil:
-
-| Padanan                                  | Skor |
-| ---------------------------------------- | ---- |
-| Kemahiran yang mengandungi label peranan | +3   |
-| Tajuk yang mengandungi label peranan     | +2   |
-| Nama ejen yang mengandungi label peranan | +1   |
-
-Skor terkumpul dan jumlah tertinggi menang (pada seri, calon pertama yang
-ditemui). Jika tiada calon memperoleh skor melebihi sifar, spesifikasi itu
-kembali dalam senarai `unmatched` alat itu dan bukan dihantar — jadi peranan
-yang tiada sesiapa memadankannya dilaporkan, dan tidak pernah dilangkau secara
-senyap.
-
-## Ruang semakan
-
-Sesuatu PR mempunyai tepat **satu** ruang semakan, bukan satu bagi setiap
-penyemak. Ia dicipta secara idempoten oleh `pr.ensureSpace`, dipautkan kepada PR
-itu melalui `ReviewSpaceAssociation` dan disediakan terhadap ref head PR itu.
-Setiap penyemak yang dihantar menyertai ruang itu dan menyiarkan penemuan
-`review_node`-nya di sana, dan itulah yang menjadikan penemuan itu boleh
-dibandingkan serta membolehkan ejen ketua mencapai kata sepakat merentasinya.
-
-## Pantau penghantaran
-
-Setiap penyemak yang dihantar mendapat `AgentRunLog` sendiri. Ikuti kemajuan di:
-
-- **Ruang semakan**, tempat penemuan mengalir masuk secara langsung
-- Tab **Semakan** PR itu, yang memaparkan bar status semakan dan keputusan
-- **Kebolehcerapan → Langsung** (`/workspaces/:id/observability`), senarai ejen
-  dengan status setiap larian, masa berlalu secara langsung, laci transkrip dan
-  kawalan henti paksa. Tiada pintasan papan kekunci untuknya — capai ia dari
-  pengaki bar sisi.
+Titik pemeriksaan: selepas mengaktifkan, buka **Pipeline** dan sahkan bahawa larian muncul untuk PR yang sepadan seterusnya.
 
 ## Panduan berkaitan
 

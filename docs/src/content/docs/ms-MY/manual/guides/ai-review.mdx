@@ -2,56 +2,23 @@
 title: Gunakan semakan berkuasa AI
 description: Jalankan pipeline pr_review pada sesuatu PR, baca penemuan dan keputusannya, kemudian terbitkan semakan itu ke GitHub.
 slug: ms-MY/manual-pengguna/panduan-cara/semakan-ai
-sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
+sourceHash: ad7d5682a1d9750660e9645961935541a0ece487
 ---
-
-Panduan ini menunjukkan cara membuat ejen penyemak menyemak sesuatu pull request
-dan cara menerbitkan hasilnya ke GitHub.
 
 ## Mulakan semakan AI
 
-1. Buka PR dan pergi ke tab **Gambaran keseluruhan**-nya
-2. Buka menu limpahan ⋯ dalam baris tindakan dan pilih **Tanya AI**
+1. Buka PR
+2. Pada menu PR di bar tajuk, selepas breadcrumb, pilih **Tanya AI**
+   dan pilih tahap: **Cerah**, **Seimbang** atau **Menyeluruh**
 
-Item itu hanya muncul semasa PR terbuka — ia tindakan sebelum cantuman. Butang
-yang sama ditawarkan sebagai **Tanya AI** pada keadaan kosong tab **Semakan**,
-sebelum sebarang semakan wujud.
+Hanya PR yang terbuka boleh disemak.
 
-Control Center memulakan pipeline `pr_review` yang dibenihkan dan membuka tab
-**Semakan** PR itu supaya anda boleh memantaunya. Pipeline itu:
+Control Center memulakan saluran paip `pr_review` yang disemai dan membuka tab
+**Semakan** PR itu supaya anda boleh memantaunya.
 
-1. Membuka ruang semakan PR itu sendiri, yang worktree terasingnya mempunyai PR
-   di-checkout pada head-nya
-2. Menyebarkan penyemak untuk tahap semakan ruang kerja — tiga secara lalai
-   (ejen **qa**, **architect** dan **engineer** yang dibenihkan, secara selari).
-   Tiada pengesanan bahasa atau domain
-3. Membuat semakan kedua, dalam satu aliran bernama **Gap review**, terhadap fail yang berubah yang tidak dibuka oleh penyemak pertama. Ini dijalankan apabila mereka tidak mencatatkan apa-apa, pada semakan `thorough`, dan pada semakan `balanced` yang meninggalkan fail tidak dibaca
-4. Mempunyai ejen ketua (CEO) menyemak setiap penemuan terhadap kod — mengesahkannya, menutupnya atau menandakannya sudah dibetulkan
-5. Mempunyai ejen lain, dalam satu aliran bernama **Second check**, menyemak penemuan kritikal dan utama yang ditutup oleh ketua. Penemuan yang benar dibuka semula
-6. Mempunyai ejen ketua mengkonsolidasikan yang tinggal ke dalam satu penerangan berpandu
-7. Mengakhirkan: menyusun penemuan ke dalam kelompok konsensus dan mengira
-   keputusan. Apabila perkaitan itu mencapai `awaiting approval`, **Terbitkan ke
-   GitHub** muncul pada tab Semakan
+Tahap lalai ruang kerja ditetapkan di **Tetapan → Ruang kerja → Umum**, pada kad **Polisi ruang kerja**. Lihat [Semakan AI](/ms-MY/manual-pengguna/konsep/semakan-ai/) untuk apa yang dilaporkan oleh setiap tahap dan cara keputusan dikira.
 
-Semakan yang tidak menemui apa-apa mengambil masa sedikit lebih lama daripada dahulu: ia dilaporkan sebagai bersih hanya selepas pandangan kedua juga tidak menemui apa-apa.
-
-Sejauh mana semakan itu pergi ialah **tahap semakan** ruang kerja — `light`
-(seorang penyemak), `balanced` (tiga, nilai lalai) atau `thorough`
-(kelima-limanya, menambah pakar keselamatan dan prestasi) — yang ditetapkan di
-**Tetapan → Ruang kerja → Umum**, pada kad **Polisi ruang kerja**. Tahap yang
-lebih ringan mencatat penemuan yang sama banyak; ia melaporkan lebih sedikit
-daripadanya di hadapan.
-
-Semua penyemak menyiarkan ke dalam ruang semakan tunggal PR itu, dan itulah yang
-menjadikan penemuan mereka boleh dibandingkan. Lihat
-[Semakan AI](/ms-MY/manual-pengguna/konsep/semakan-ai/) untuk cara bahagian-bahagiannya bersambung.
-
-`pr_review` disertakan dengan pencetus manual sahaja. Untuk membolehkannya
-tercetus pada setiap PR yang diterbitkan, tambahkan pencetus sendiri — lihat
-[Hantar ejen penyemak](/ms-MY/manual-pengguna/panduan-cara/hantar-ejen-penyemak/). Anda juga boleh
-memulakannya dari GitHub sendiri, tanpa pencetus pipeline: sebut bot pelayan itu
-pada PR atau tambahkan label `ai-review` — lihat
-[Bercakap dengan Control Center dari PR GitHub](/ms-MY/manual-pengguna/panduan-cara/perbualan-pr-github/).
+`pr_review` disertakan dengan pencetus manual sahaja. Untuk membolehkannya tercetus pada setiap PR baharu, tambahkan pencetus sendiri; lihat [Hantar ejen penyemak](/ms-MY/manual-pengguna/panduan-cara/hantar-ejen-penyemak/). Anda juga boleh memulakannya daripada GitHub sendiri, tanpa pencetus saluran paip: sebut bot pelayan itu pada PR atau tambahkan label `ai-review`; lihat [Bercakap dengan Control Center daripada PR GitHub](/ms-MY/manual-pengguna/panduan-cara/perbualan-pr-github/).
 
 Jika sesuatu toast menyatakan semakan sudah berjalan untuk pull request ini, satu
 memang sedang berlangsung; kekal pada tab **Semakan** atau buka **Pipeline** untuk
@@ -59,106 +26,30 @@ menemuinya.
 
 ## Baca penemuan
 
-Penyemak merekodkan penemuan sebagai **nod semakan** dalam ruang semakan. Setiap
-satu membawa:
+Tab **Semakan** menunjukkan laporan ketua di sebelah senarai penemuan, yang boleh anda tapis mengikut jenis dan status. Laporan itu dibuka dengan keputusan, **Ship**, **Hold** atau **Block**; lihat [Keputusan](/ms-MY/manual-pengguna/konsep/semakan-ai/#keputusan) untuk cara ia dikira.
 
-| Medan          | Keterangan                                                    |
-| -------------- | ------------------------------------------------------------- |
-| Jenis          | `bug`, `suggestion`, `recommendation`, `question` atau `ticket` |
-| Keutamaan      | P0 (kritikal) → P3 (perkara kecil)                            |
-| Kategori       | `security`, `stability`, `data_integrity`, `correctness`, `performance` atau `maintainability` |
-| Fail dan baris | Tempat penemuan itu bersauh                                   |
-| Kod asal       | Kod yang berkaitan dengan penemuan itu                        |
-| Kod dicadangkan | Pembetulan yang dicadangkan                                  |
-| Keyakinan      | Sejauh mana keyakinan penyemak                                |
-| Status         | `open` → `consensus-ready` → `resolved` atau `dismissed`      |
+Apabila dua penyemak menilai baris yang sama dengan sangat berbeza, notis perselisihan penyemak muncul di atas senarai penemuan. Bacalah notis itu dahulu: di situlah pertimbangan anda paling bernilai.
 
-Sesuatu penemuan hanya mencapai **consensus-ready** apabila penyemak _rakan
-sebaya_ mengesahkannya. Ejen tidak boleh mengesahkan penemuannya sendiri, jadi
-pendapat seorang penyemak tunggal tidak pernah naik taraf sendiri.
+Apabila PR bergerak ke hadapan selepas semakan, sepanduk menyatakan **Semakan ini lapuk**. **Semak semula** menjalankan laluan baharu yang hanya memfailkan apa yang diperkenalkan oleh komit baharu, dan laporan itu menyatakan apa yang telah diselesaikan, ditambah dan masih terbuka sejak semakan terakhir.
 
-Tab **Semakan** memaparkan senarai penemuan, boleh ditapis mengikut jenis dan
-status, dengan togol untuk penemuan yang ditutup, di sebelah artifak yang
-diterbitkan oleh ejen pengkonsolidasi itu. Paparan deterministik — kohort, papan
-pemuka berbilang paksi, diff kontrak dan visual — dikira di pihak pelayan tetapi
-tiada permukaan dalam apl; lihat
-[Pengiraan semakan](/ms-MY/manual-pengguna/panduan-cara/pengiraan-semakan/) untuk apa yang dihasilkan oleh laluan itu.
+## Bertindak ke atas penemuan
 
-## Semak panel perselisihan
-
-Apabila dua penyemak menyauhkan penemuan pada fail dan baris yang sama tetapi
-menilainya dengan sangat berbeza — keutamaan yang terpisah dua tahap atau lebih,
-atau seorang menyebutnya `bug` manakala yang lain menyebutnya `suggestion` —
-panel perselisihan muncul di atas senarai penemuan. Bacalah itu dahulu: di situlah
-pendapat penyemak menyimpang dan pertimbangan anda paling bernilai.
-
-## Baca keputusan
-
-Apabila ejen ketua mengakhirkan, ia mengira satu **keputusan**:
-
-| Keputusan | Maksud                                       |
-| --------- | -------------------------------------------- |
-| **Ship**  | Tiada perkara yang menyekat ditemui          |
-| **Hold**  | Isu yang perlu ditangani sebelum cantuman    |
-| **Block** | Isu kritikal yang mesti dibetulkan           |
-
-Keputusan itu membawa skor keyakinan agregat dan kiraan penemuan mengikut
-keutamaan.
-
-Bahagian **Before merging** dan **Fit** dalam penerangan berpandu ialah nasihat ejen ketua: perkara yang akan diselesaikannya dahulu, dan sama ada perubahan itu melakukan apa yang diterangkan. Ia tidak mengubah keputusan.
-
-Paksi semakan kemudian dilipat masuk ke dalamnya dan ia hanya boleh menjadikannya
-**lebih** berat. Paksi berpintu yang gagal memaksa **Block**; paksi berpintu yang
-tidak dapat diselesaikan (`partial`) atau tidak dapat dijalankan langsung
-(`unavailable`) memaksa sekurang-kurangnya **Hold**. Ketiadaan bukti tidak pernah
-membuka pintu.
+- **Hantar _n_ penemuan kepada ejen** menulis permintaan pembetulan bagi penemuan kritikal, major dan minor yang terbuka, atau bagi yang anda tandakan, ke dalam perbualan Ejen di ruang PR itu. Baca atau ubah, kemudian hantarnya: ejen membetulkan penemuan pada cabang PR dan menolaknya
+  ke cabang itu
+- **Komen _n_ dipilih** menghantar penemuan yang ditandai sebagai komen sebaris, tanpa
+  keputusan
 
 ## Terbitkan semakan ke GitHub
-
-Penerbitan ialah langkah berasingan yang sengaja dikawal oleh pengguna. Pipeline
-`pr_review` menyimpan semakan itu dalam Control Center; ia tidak menyiarkan ke
-GitHub.
 
 1. Pada tab **Semakan**, tunggu sehingga **Terbitkan ke GitHub** muncul
 2. Tekan **Terbitkan ke GitHub**
 
-Control Center menghantar **satu** semakan GitHub. Penemuan yang sudah diselesaikan
-atau ditutup dilangkau. Butang itu merangkumi setiap penemuan terbuka yang tinggal.
-(Alat MCP `publish_review_to_github` secara lalai hanya menggunakan penemuan yang
-disahkan rakan sebaya.) Yang membawa sauh fail dan baris menjadi komen sebaris;
-semua yang lain dilipat ke dalam badan ringkasan. Di GitHub, semakan membawa keputusan: **Ship** meluluskan pull request, **Block** pada penemuan kritikal meminta perubahan, dan apa-apa di antara keduanya ialah komen. Toast kemudian memaparkan **Diterbitkan**.
-
-Semakan ini ialah hasil AI, maka ia disiarkan oleh bot Control Center, bukan oleh anda. Bot bertindak dalam had apa yang boleh anda lakukan pada repositori dan @-sebutan dalam penemuan dinyahaktifkan supaya siaran tidak memberitahu sesiapa. Pada apl bersama Control Center Connect, semakan dihantar oleh Connect sendiri, yang memerlukan anda mempunyai akses tolak ke repositori.
-
-Jika GitHub menolak sauh sebaris kerana baris itu bukan sebahagian daripada diff,
-seluruh semakan dihantar semula dengan setiap penemuan dilipat ke dalam badan,
-supaya tiada apa-apa digugurkan secara senyap.
-
-:::caution[Penerbitan dikawal oleh guardrail]
-`pr_review.publishReview` mengisytiharkan kelas tindakan `prPublish` dan berjalan
-melalui titik kawalan guardrail. Jika keputusan yang diselesaikan ialah `prompt`
-dan tiada pelulus disambungkan, penerbitan ditolak — guardrail gagal tertutup.
-Tetapkan peraturan eksplisit di Tetapan → Ruang kerja → Kebenaran ejen jika anda
-mahu ia berjalan tanpa pengawasan.
-:::
-
-Pipeline terbina dalam yang lain memang menyiarkan ke GitHub secara terus:
-`cross_review`, `pr_triage`, `ticket_to_pr` dan `pre_merge_gate` masing-masing
-berakhir dengan langkah komen, yang dihantar oleh pelayan. Hanya `pr_review` menahan outputnya untuk anda. Tiada satu pun daripadanya mencantum atau meluluskan.
-
-## Hantar penyemak sendiri
-
-Untuk kawalan ke atas peranan mana yang menyemak PR dan fail mana yang dilihat
-oleh setiap satu, gunakan alat MCP `dispatch_reviewers` dalam ruang semakan yang
-sedia ada, atau tambahkan nod penyemak pada sesuatu pipeline. Kedua-dua laluan,
-dengan tandatangan tepat alat itu, ada dalam
-[Hantar ejen penyemak](/ms-MY/manual-pengguna/panduan-cara/hantar-ejen-penyemak/).
+Control Center menghantar **satu** semakan dengan setiap penemuan terbuka, dipos oleh bot Control Center. Pada GitHub, **Ship** meluluskan permintaan tarik, **Block** pada penemuan kritikal meminta perubahan, dan apa-apa di antaranya ialah komen. Lihat [Penerbitan kekal dengan anda](/ms-MY/manual-pengguna/konsep/semakan-ai/#penerbitan-kekal-di-tangan-anda) untuk butirannya.
 
 ## Panduan berkaitan
 
 - [Semak dan cantumkan PR](/ms-MY/manual-pengguna/panduan-cara/semak-dan-cantumkan-pr/)
 - [Hantar ejen penyemak](/ms-MY/manual-pengguna/panduan-cara/hantar-ejen-penyemak/)
-- [Pengiraan semakan (kohort dan paksi)](/ms-MY/manual-pengguna/panduan-cara/pengiraan-semakan/)
 
 ## Konsep berkaitan
 

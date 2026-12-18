@@ -1,0 +1,54 @@
+---
+title: Čtení observability
+description: Zjisti, kolik tokenů tví agenti spotřebovávají, kolik stojí, co právě běží, jak dobře si vedou a co jejich skripty udělaly.
+slug: cs-CZ/prirucka/navody/observabilita
+sourceHash: b961468161b1bf7283db7bbfcc1db20845463d42
+---
+
+V zápatí postranního panelu otevři stránku **Observabilita**. Zobrazuje pracovní prostor, ve kterém jsi, a čte z nejnovějších 2 000 běhů agentů na serveru: na vytíženém serveru se starší běhy klidného pracovního prostoru nepočítají.
+
+## Využití: kolik a jak stabilně
+
+Horní pruh ukazuje celkový počet tokenů, nejvytíženější den, nejdelší jednotlivý běh a současnou a nejdelší řadu aktivních dní. **Aktivita tokenů** je kalendář za poslední rok; přepínej ho mezi **Denní**, **Týdenní** a **Kumulativní**.
+
+V části **Časové rozmezí** vyber **Posledních 7 dní** nebo **Posledních 30 dní** pro **Denní trend tokenů** podle modelu a rozdělení **Využití modelů**.
+
+## Přehled: co to stálo a proč
+
+1. Vyber období: **Posledních 24 hodin**, **Posledních 7 dní**, **Posledních 30 dní** nebo **Celá doba**.
+2. Zúži je pomocí **Přidat filtr** podle **Agent**, **Model**, **Stav** nebo **Role**.
+
+Součty, grafy a tabulky se řídí obdobím a filtry. [Správa nákladů](/cs-CZ/prirucka/navody/sprava-nakladu/#observabilita) vysvětluje součty, tabulku agentů a seznam běhů. Vedle nich **Náklady podle role** rozdělí výdaje mezi hlavní agenty, subagenty a poradce, **Model tokenů (5 os)** rozdělí tokeny na vstup, výstup, uvažování, čtení z cache a zápis do cache, a **Podle modelu** ukáže tokeny a náklady pro každý model.
+
+Dole se počítají signály frustrace (křik, vulgarismy, opakování, obviňování a další) v zprávách lidí napříč pracovním prostorem, a to u konverzací, které jich mají nejvíc. Počítají se na tvém zařízení a nikam se nic neodesílá.
+
+## Živě: co právě běží
+
+- **Agenti** vypisuje každého agenta s tím, co dělá. Vyber jednoho, uvidíš jeho živý přepis a **Ukončit agenta**. Viz [Spouštění agentů paralelně](/cs-CZ/prirucka/navody/paralelni-agenti/#sleduj-jak-běží).
+- **Nastavené limity** porovnává využití s stropy, které nastavíš tlačítkem **Přidat limit** (poskytovatel, pětihodinové, denní nebo týdenní okno, a tokeny, požadavky nebo náklady). **Okna využití** ukazují stejná okna bez stropu.
+- **Workeři** a **Úlohy** ukazují flotilu. Viz [Spuštění workeru flotily](/cs-CZ/prirucka/navody/spusteni-workeru-flotily/#krok-4-zkontroluj-panel-flotily).
+
+Limity a karta cíle na této záložce (**Nastavit cíl**, cíl s rozpočtem tokenů) se uchovávají jen na tomto zařízení a nic nezastavují. Chceš-li agentům dát rozpočet, který dodrží, použij [`/goal`](/cs-CZ/prirucka/navody/usilujte-o-cil/) nebo stropy v [Správa nákladů](/cs-CZ/prirucka/navody/sprava-nakladu/#zastropuj-autonomní-běh).
+
+## Kvalita: jak si agenti vedou
+
+- **Vyhodnocení dovednosti** vypisuje kampaně dovedností; viz [Instalace a správa dovedností](/cs-CZ/prirucka/navody/sprava-skillu/).
+- Benchmark hodnotí nedávné běhy pracovního prostoru: dokončený běh projde a neúspěšný neprojde. Ukazuje úspěšnost, chyby, výdaje a **Náklady / úkol**, **Pokusy** a **Report**, který má tlačítko **Kopírovat Markdown**.
+- Sady evaluací jsou vypsány s jejich nedávnými běhy.
+
+Co měří kampaně a sady, je popsáno v [Evaluace a kvalita](/cs-CZ/prirucka/koncepty/evaly-a-kvalita/).
+
+## Spuštění kódu: co skripty dělaly
+
+**Spuštění kódu** vpravo nahoře na stránce vypisuje každý skript [režimu kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/), který agenti v pracovním prostoru spustili, nejnovější první. Filtruj podle **Výsledek**. Z záznamu **Skripty v tomto běhu** a **Skripty tohoto agenta** zúží seznam; **Zobrazit vše** ho vyčistí. Co záznam obsahuje, je v [Záznam](/cs-CZ/prirucka/koncepty/rezim-kodu/#záznam).
+
+## Související návody
+
+- [Spravujte náklady](/cs-CZ/prirucka/navody/sprava-nakladu/)
+- [Diagnostikujte agenta](/cs-CZ/prirucka/navody/diagnostika-agenta/)
+- [Spouštějte agenty paralelně](/cs-CZ/prirucka/navody/paralelni-agenti/)
+
+## Související koncepty
+
+- [Evaly a kvalita](/cs-CZ/prirucka/koncepty/evaly-a-kvalita/)
+- [Režim kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/)

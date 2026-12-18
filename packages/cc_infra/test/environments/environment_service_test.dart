@@ -725,6 +725,12 @@ void main() {
                 'values': ['a', 'b'],
                 'default': ['a'],
               },
+              {
+                'key': 'gpu',
+                'type': 'bool',
+                'default': false,
+                'visibleWhen': 'opt.mode == desktop',
+              },
             ],
           },
         ),
@@ -736,7 +742,25 @@ void main() {
         'dns': true,
         'mode': 'web',
         'services': ['a'],
+        'gpu': false,
       });
+    });
+
+    test('a value given for a visible option is kept', () async {
+      final env = await h.ensure(options: {'mode': 'desktop', 'gpu': true});
+      expect(env.options['gpu'], isTrue);
+    });
+
+    test('a hidden option takes its default although given', () async {
+      final env = await h.ensure(options: {'gpu': true});
+      expect(env.options['gpu'], isFalse);
+    });
+
+    test('a hidden option takes its default although stored', () async {
+      await h.ensure(options: {'mode': 'desktop', 'gpu': true});
+      await h.service.stop('ws-a', 'space-1', by: principal);
+      final env = await h.ensure(options: {'mode': 'web'});
+      expect(env.options['gpu'], isFalse);
     });
 
     test('an agent gets agentDefault', () async {

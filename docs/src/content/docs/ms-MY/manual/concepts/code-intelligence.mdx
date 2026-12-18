@@ -2,7 +2,7 @@
 title: Kepintaran kod
 description: Mengapa ejen memerlukan pengkompil, pemadan struktur dan nyahpepijat — dan apa yang setiap satu jawab yang tidak dapat dijawab oleh yang lain.
 slug: ms-MY/manual-pengguna/konsep/kepintaran-kod
-sourceHash: 36b332ff84e0bd8f70d0fe6e8cc1faad3ffca2ed
+sourceHash: bd5832dbc5150e064bd3bda41e4001af913f0d2c
 ---
 
 Control Center memberikan ejen empat cara untuk memahami kod selain membacanya. Setiap satu menjawab soalan yang benar-benar berbeza, dan sebabnya ada empat dan bukan satu ialah tiada satu mekanisme pun yang menjawab kesemuanya.
@@ -22,17 +22,9 @@ Tanpa pelayan bahasa, ejen hanya mengetahuinya pada masa ujian — atau tidak pe
 
 Jadi hasilnya bukanlah alat `lsp` itu sendiri. Yang penting ialah `write`, `edit` dan `apply_patch` dibalut: selepas setiap tulisan, fail itu melalui pelayan bahasa dan diagnostik yang **baru diperkenalkan** dilipat masuk ke dalam hasil alat. Ejen tahu ia telah memecahkan binaan pada saat ia memecahkannya, sama ada ia terfikir untuk bertanya atau tidak.
 
-### Hanya diagnostik baharu
+Hanya diagnostik baharu yang dilaporkan. Mengulang apa yang telah diberitahu kepada ejen mengisi hasil dengan hingar yang ejen belajar untuk langkau, dan ralat baharu yang satu itu turut hilang bersamanya. Diagnostik yang hanya beralih turun beberapa baris bukanlah baharu.
 
-Mengulang apa yang telah diberitahu kepada ejen lebih buruk daripada berdiam diri: ia memenuhi hasil dengan hingar yang dipelajari oleh ejen untuk dilangkau, dan satu ralat baharu itu turut terlepas bersama. Satu lejar setiap larian menjejaki apa yang telah dilaporkan, berkunci pada keterukan, kod dan mesej — **bukan** kedudukan, jadi diagnostik yang hanya berpindah turun empat baris tidak dilaporkan semula sebagai baharu.
-
-### Pemuatan malas, dan jujur apabila tidak hadir
-
-Tiada pelayan dimulakan semasa but. Satu pelayan dimulakan pada permintaan pertama yang memerlukannya, yang hampir selalu merupakan suntingan pertama pada fail yang dituntutnya, dan pelayan yang menganggur akan disapu keluar. Hos yang tidak pernah menyentuh Dart tidak pernah memulakan penganalisis.
-
-Pengesanan ialah satu **persilangan**: penanda akar mesti wujud dalam checkout *dan* binari mesti dapat diselesaikan. Penanda sahaja berkata "projek ini ialah Python" dan tidak berkata apa-apa tentang sama ada pelayan dipasang; binari yang dapat diselesaikan sahaja berkata hos ini mempunyai rantaian alat dan tidak berkata apa-apa tentang checkout ini. Hanya kedua-duanya bersama-sama bermakna satu pertanyaan boleh berjaya, dan alat yang ditawarkan tetapi selalu gagal lebih buruk daripada alat yang tidak hadir.
-
-Apa yang boleh dipengaruhi oleh repositori dikekalkan kecil dengan sengaja. Pelayan diambil daripada jadual terbina dalam, tidak sekali-kali daripada fail dalam checkout, dan binari di dalam projek (`node_modules/.bin`) hanya digunakan apabila larian itu berada dalam kotak pasir. Pelayan bahasa ialah program yang berjalan pada mesin pelayan, jadi repositori tidak berhak menamakannya.
+Pelayan bahasa bermula pada permintaan pertama yang memerlukannya, biasanya suntingan pertama pada fail yang dituntutnya, dan hanya apabila checkout mempunyai fail penanda projek dan binari pelayan dipasang pada hos. Pelayan melahu dihentikan. Pelayan datang daripada senarai terbina dalam, bukan daripada fail dalam checkout, dan binari di dalam projek (`node_modules/.bin`) digunakan hanya apabila larian berada dalam sandbox: repositori tidak boleh menamakan program yang berjalan pada mesin pelayan.
 
 ## Mengapa carian struktur, sedangkan grep wujud
 
@@ -48,15 +40,7 @@ if ($X != null) $X.dispose()
 
 memadankan satu pengawal yang membuang apa yang diujinya, dan tidak memadankan pengawal yang membuang benda lain. Itu kelas pepijat yang tidak boleh anda ungkapkan secara tekstual sama sekali.
 
-### Ia berjalan atas tree-sitter yang sudah dipautkan
-
-Tiada enjin kedua. `cc_natives` sudah memuatkan tree-sitter dan tatabahasanya untuk graf kod, dengan cache pertanyaan terkompil dan jadual bahasa. Pemadan itu Dart tulen atas pokok yang memang sedang dihuraikan. Enjin struktur kedua akan bermakna penghurai kedua, set tatabahasa kedua untuk dibina dan disediakan pada setiap platform, serta dua jawapan kepada "apakah itu ungkapan panggilan".
-
-### Serpihan perlu tempat untuk berada
-
-Tatabahasa hanya mentakrifkan apa itu satu *fail* penuh. Apabila dihuraikan secara mentah pada aras atas Dart, `dispose(x)` ialah **tandatangan fungsi** yang sah sepenuhnya — satu pengisytiharan bernama `dispose` yang mengambil parameter `x` — tanpa sebarang ralat yang mendedahkannya. Pemadan yang dibina atas huraian itu mencari pengisytiharan, tidak menemui panggilan, dan melaporkan "tiada padanan" untuk corak yang memang tidak pernah dibaca seperti rupanya.
-
-Jadi sesuatu corak dicuba dalam satu tangga perancah — pernyataan, ungkapan, ahli kelas, aras atas — dan yang pertama menerimanya menang. Serpihan yang tidak diterima oleh mana-mana konteks dilaporkan sebagai tidak boleh dihuraikan, dan bukan dicari lalu secara senyap tidak ditemui.
+Serpihan seperti `dispose(x)` boleh dibaca dengan beberapa cara, jadi corak dicuba sebagai pernyataan, ungkapan, ahli kelas dan deklarasi aras atas, dan bacaan pertama yang berjaya dihuraikan menang. Serpihan yang tidak dihuraikan dalam mana-mana cara dilaporkan sebagai tidak boleh dihuraikan dan bukan dicari lalu secara senyap tidak ditemui.
 
 ## Mengapa penulisan semula melalui peringkat, bukan terus menulis
 
@@ -72,15 +56,7 @@ Gelung pernyataan cetak ialah: tambah satu cetakan, jalankan semuanya semula, ba
 
 Bingkai yang dihentikan menjawab setiap soalan tentang saat itu sekali gus — setiap pembolehubah setempat, setiap pemanggil, dan satu ungkapan yang dinilai dalam skop bingkai itu sendiri. Untuk proses yang tersekat atau kegagalan yang hanya berulang sekali dalam sepuluh larian, itulah bezanya antara satu petang dengan satu minit.
 
-### Terbatas seperti kepungan, dan atas sebab yang sama
-
-Penyesuai nyahpepijat memiliki satu **proses yang dihentikan** yang memegang apa sahaja yang dipegang oleh proses itu — satu port, satu kunci, satu sambungan pangkalan data. Sesi yang tidak dipandu oleh sesiapa ialah kebocoran yang hidup lebih lama daripada pusingan yang memulakannya. Jadi terdapat TTL keras, tepat satu sesi bagi setiap perbualan, dan `launch` kedua ditolak dan bukan secara senyap menggantikan yang pertama: ejen yang memulakan sesi kedua tanpa menamatkan yang pertama hampir pasti telah hilang jejak yang pertama.
-
-### Satu pengangkutan, dua protokol
-
-Debug Adapter Protocol berkongsi rangka `Content-Length` Language Server Protocol dan tiada apa-apa di atasnya — kunci korelasi yang berbeza, bentuk kegagalan yang berbeza, dan jenis mesej ketiga (peristiwa) yang tiada padanan dalam LSP. Rangka itu tinggal di satu tempat; protokol-protokol itu duduk di atasnya secara berasingan.
-
-Menulis rangka itu dua kali akan bermakna dua jawapan kepada "satu mesej merentangi dua ketulan", "satu ketulan memegang tiga mesej" dan "pelayan menulis sepanduk ke stdout sebelum rangka pertamanya", dan hanya satu daripadanya akan menerima pembaikan.
+Sesi nyahpepijat memegang proses yang dihentikan dan apa sahaja yang dipegangnya: port, kunci, sambungan pangkalan data. Sesi yang tidak dipandu oleh sesiapa akan hidup lebih lama daripada giliran yang memulakannya, jadi setiap satu tamat selepas 30 minit paling lama.
 
 ## Berkaitan
 

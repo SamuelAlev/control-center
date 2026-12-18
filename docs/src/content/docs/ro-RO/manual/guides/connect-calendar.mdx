@@ -2,14 +2,10 @@
 title: Conectează un Google Calendar
 description: Conectează Google Calendar la un spațiu de lucru, gestionează mai multe conturi și reconectează când expiră o autentificare.
 slug: ro-RO/manual/ghiduri-practice/conecteaza-calendar
-sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
+sourceHash: 47569c6debc3f4a12ce801ec2bc43902178c8850
 ---
 
-Acest ghid îți arată cum să conectezi Google Calendar la un spațiu de lucru.
-Conectarea este proprie fiecărui spațiu de lucru și fiecărui membru:
-sincronizează evenimentele tale pentru acel spațiu în Control Center, unde poți și răspunde la
-invitații, programa, muta și șterge evenimente. Vezi [Calendar și programare](/ro-RO/manual/concepte/calendar/) pentru
-imaginea completă.
+Un cont de calendar este propriu fiecărui spațiu de lucru și fiecărui membru: sincronizează evenimentele tale pentru acel spațiu în Control Center, unde poți răspunde și la invitații, programa, muta și șterge evenimente. Vezi [Calendar și programare](/ro-RO/manual/concepte/calendar/) pentru imaginea completă.
 
 ## Cerințe preliminare
 
@@ -34,17 +30,7 @@ Felul în care se încheie depinde de cine rulează autentificarea:
   caractere. Tastează-l în dialog sau lasă browserul să deschidă Control Center
   prin linkul `control-center://` și sari peste tastare
 
-Evenimentele tale încep să se sincronizeze imediat. Serverul, nu dispozitivul
-tău, încheie schimbul și păstrează acreditarea.
-
-Contul este conectat **doar la spațiul de lucru activ** și este al tău: doi
-membri care conectează aceeași adresă Google primesc conturi separate. Schimbă
-spațiul de lucru și vei vedea în schimb calendarele acelui spațiu.
-
-Fluxul de conectare solicită `calendar.events` și `calendar.calendarlist.readonly`
-plus `openid email`, indiferent de clientul care îl rulează. Un cont conectat
-înainte ca Control Center să poată scrie pe Google are doar domeniul de citire;
-îi cere să te reconectezi, iar noua autentificare acordă restul.
+Evenimentele tale încep să se sincronizeze imediat, apoi la fiecare două minute. Repetă pașii ca să adaugi un alt cont Google; toate conturile se unesc în aceleași vederi. Ascunde din bara laterală a calendarului un calendar pe care nu vrei să îl vezi.
 
 ## Programează, mută, răspunde și șterge evenimente
 
@@ -55,60 +41,16 @@ plus `openid email`, indiferent de clientul care îl rulează. Un cont conectat
   care să programezi. **Salvează** îl programează pe Google și îl deschide.
   Butonul **+** din antetul calendarului deschide același card pentru următorul
   sfert de oră liber. Apasă Escape ca să renunți
-- **Mută un eveniment:** trage-l în altă oră sau zi, ori trage marginea de jos ca să schimbi când se termină. Se deschide când Google are noua oră; dacă Google refuză, revine unde era. Poți muta doar evenimentele tale și pe cele pe care le organizezi; o invitație rămâne unde a pus-o organizatorul
+- **Mută un eveniment:** trage-l în altă oră sau zi, ori trage marginea de jos ca să schimbi când se termină. Dacă Google refuză, revine unde era. Poți muta doar evenimentele tale și pe cele pe care le organizezi; o invitație rămâne unde a pus-o organizatorul
 - **Răspunde la o invitație:** deschide evenimentul și alege **Da**, **Poate** sau
   **Nu**
-- **Șterge un eveniment:** deschide-l și apasă pictograma coș. Confirmarea arată
-  cine este afectat: participanții sunt anunțați că un eveniment pe care îl
-  organizezi este anulat, iar ștergerea unei invitații o scoate doar din calendarul
-  tău. Ștergerea unei apariții dintr-un eveniment recurent lasă restul seriei
+- **Șterge un eveniment:** deschide-l și apasă pictograma coș. Confirmarea arată cine este afectat: participanții sunt anunțați că un eveniment pe care îl organizezi este anulat, iar ștergerea unei invitații o scoate doar din calendarul tău.
 
-Participanții primesc invitația, actualizarea sau anularea trimisă de Google.
-Poți programa doar pe calendarele în care contul tău are voie să scrie și doar cu
-conturile tale: calendarul conectat al altui membru nu este oferit niciodată.
-Mutarea unei apariții dintr-un eveniment recurent lasă restul seriei.
-
-## Cum funcționează sincronizarea
-
-**Serverul** deține programul: parcurge conturile conectate ale fiecărui spațiu de
-lucru la fiecare două minute și scrie evenimentele în baza de date a spațiului de
-lucru. Clienții nu vorbesc niciodată cu Google — citesc ce a scris serverul.
-
-Parcurgerea este incrementală. Prima trecere pentru fiecare calendar preia o
-fereastră glisantă (90 de zile în urmă, 90 de zile înainte) și captează tokenul
-de sincronizare al Google; trecerile ulterioare prezintă acel token și primesc
-doar ce s-a schimbat, ceea ce face sustenabilă o cadență de două minute. Fereastra
-este reancorată printr-o sincronizare completă la fiecare 24 de ore și ori de câte
-ori Google invalidează tokenul.
-
-Se stochează doar această fereastră. Zilnic, serverul elimină evenimentele din
-afara ei, cu excepția unui eveniment de care este legată o întâlnire
-înregistrată. Când deschizi o lună din afara ferestrei, serverul o preia de la
-Google pentru conturile tale, astfel încât lunile anterioare și cele ulterioare
-se văd în continuare; doar că durează un moment până apar.
-
-Acreditările stau pe server, în `secrets.json`, în directorul de date al
-serverului, scrise cu acces doar pentru proprietar (`0600`) — nu în
-keychain-ul sistemului de operare și niciodată pe un dispozitiv client. O
-autentificare prin Connect stochează doar o acreditare sigilată pe care Connect
-o poate deschide doar pentru acest server; tokenul ei de acces rămâne în
-memoria serverului.
-
-## Conectează mai multe conturi
-
-Un spațiu de lucru poate conecta mai multe conturi Google (de exemplu, unul de
-serviciu și unul personal). Repetă pasul de conectare pentru fiecare; evenimentele
-lor se comasează în aceleași vizualizări de lună / săptămână / agendă. Fiecare
-cont se sincronizează și se reîmprospătează independent, iar fiecare poate fi
-deconectat separat.
+Mutarea sau ștergerea unei apariții dintr-un eveniment recurent lasă restul seriei. Participanții primesc emailul propriu al Google.
 
 ## Reconectează un cont expirat
 
-Dacă Google invalidează definitiv autentificarea unui cont (o sesiune revocată sau
-expirată de mult timp), sincronizarea se oprește și Control Center afișează un
-banner **Reconectează** pe calendar, plus o notificare pe desktop. Apasă
-**Reconectează** și autentifică-te din nou; bannerul dispare la următoarea
-sincronizare reușită.
+Dacă Google invalidează definitiv autentificarea unui cont (o sesiune revocată sau expirată de mult timp), sincronizarea se oprește, iar Control Center afișează un banner **Reconectează** pe calendar, plus o notificare **Calendar deconectat**. Apasă **Reconectează** și autentifică-te din nou; bannerul dispare la următoarea sincronizare reușită.
 
 Același banner apare când autentificarea nu mai poate fi folosită de acest
 server: proprietarul serverului a trecut pe alt server Connect sau a schimbat
@@ -122,47 +64,30 @@ sincronizate și curăță acreditarea stocată pe server.
 
 ## Adu-ți propriul client Google
 
-Rulează propriul client Google când ai ales **Folosește aplicațiile mele**.
-Clientul serverului se aplică doar atunci: cu Control Center Connect sau cu un
-Connect propriu, Connect rulează fiecare bandă, inclusiv Google, iar clientul
-serverului rămâne salvat, dar nefolosit. Ca ecranul de consimțământ să numească
-propriul tău proiect cât timp serverul folosește Connect, dă spațiului de lucru
-propriul client ([mai jos](#dă-unui-spațiu-de-lucru-propriul-client-google)); asta se
-aplică indiferent de modul serverului.
+Clientul propriu al serverului se aplică doar când proprietarul serverului a ales **Folosește aplicațiile mele**. Cu Connect, Connect rulează autentificarea Google, iar clientul serverului rămâne salvat, dar nefolosit. Ca ecranul de consimțământ să numească propriul tău proiect cât timp serverul folosește Connect, dă unui spațiu de lucru propriul client ([mai jos](#dă-unui-spațiu-de-lucru-propriul-client-google)).
 
 1. În [Google Cloud Console](https://console.cloud.google.com/apis/credentials), activează **Google Calendar API** și configurează **ecranul de consimțământ OAuth**, adăugând domeniile `calendar.events`, `calendar.calendarlist.readonly`, `openid` și `email`. Cât timp aplicația nu este verificată, adaugă-te ca **utilizator de test**.
 2. Creează un **ID client OAuth** cu tipul de aplicație **Web application**.
 3. Adaugă URI-ul de redirecționare autorizat `<server origin>/oauth/google/callback`. **Setări → Server → Autentificare unică → Aplicații provider → Google** afișează URL-ul exact sub **URL-uri de callback**; copiază-l întocmai.
 4. Lipește **Client id** și **Client secret** în același bloc Google sau pune-le în fișierul `.env` al serverului ca `GOOGLE_OAUTH_CLIENT_ID` și `GOOGLE_OAUTH_CLIENT_SECRET`.
 
-Serverul refuză să pornească atunci când `GOOGLE_OAUTH_CLIENT_SECRET` este
-exportat în mediul procesului său; păstrează-l în fișierul `.env` (în Docker,
-montează-l la `/app/bin/.env`). Secretul nu părăsește niciodată serverul:
-niciun răspuns RPC nu îl conține. Un client id fără secretul lui este o
-configurare neterminată, iar autentificările Google sunt refuzate până când
-ambele sunt setate.
+Serverul refuză să pornească atunci când `GOOGLE_OAUTH_CLIENT_SECRET` este exportat în mediul procesului său; păstrează-l în fișierul `.env` (în Docker, montează-l la `/app/bin/.env`). Un client id fără secretul lui este o configurare neterminată, iar autentificările Google sunt refuzate până când ambele sunt setate.
 
 Trecerea la un alt client îi deconectează pe toți de la Google Calendar: o
 autentificare aparține clientului care a emis-o.
 
 ## Dă unui spațiu de lucru propriul client Google
 
-Un spațiu de lucru poate conecta Google Calendar printr-un client propriu, în locul
-celui al serverului. Doar un administrator sau un proprietar al spațiului de lucru
-o poate configura.
+Doar un admin sau proprietar al spațiului de lucru poate configura asta.
 
 1. Creează un client Google de tip **Web application** ca la pașii 1 și 2 de mai sus
 2. Mergi la **Setări → Spațiu de lucru → Integrări**. Pe cardul **Control Center Connect**, alege **Folosește aplicațiile mele** și apasă **Aplică**
 3. La Calendar apare cardul aplicației **Google Calendar**. Adaugă clientului URI-ul de redirecționare afișat de card sub **URL de callback**, întocmai
 4. Lipește **Client id** și **Client secret**
 
-Conturile de calendar conectate în acest spațiu de lucru trec atunci prin acel
-client, indiferent cum autentifică serverul oamenii. Nu revin niciodată la clientul
-serverului sau la Connect: până când ambele câmpuri sunt completate, Google Calendar
-este oprit în acest spațiu de lucru, iar cardul spune ce lipsește. Secretul nu
-parăsește niciodată serverul.
+Conturile de calendar conectate în acest spațiu de lucru trec apoi prin acel client, indiferent cum autentifică serverul oamenii. Până când ambele câmpuri sunt completate, Google Calendar este oprit în acest spațiu de lucru, iar cardul spune ce lipsește.
 
-**Folosește aplicațiile mele** acoperă toți furnizorii deodată: GitHub, Linear și căutarea GIF funcționează și ele doar cu aplicațiile proprii ale spațiului de lucru. Trecerea între aplicațiile de autentificare ale spațiului de lucru, sau schimbarea id-ului clientului spațiului de lucru, marchează fiecare cont Google din acest spațiu de lucru pentru reconectare. Câmpurile salvate rămân când spațiul de lucru trece la altă alegere, dar sunt folosite doar sub **Folosește aplicațiile mele**. Celelalte spații de lucru de pe server nu sunt afectate.
+**Folosește aplicațiile mele** acoperă toți furnizorii deodată: GitHub, Linear și căutarea GIF funcționează și ele doar cu aplicațiile proprii ale spațiului de lucru. Trecerea între aplicațiile de autentificare ale spațiului de lucru sau schimbarea id-ului clientului său marchează fiecare cont Google din acest spațiu de lucru pentru reconectare. Celelalte spații de lucru de pe server nu sunt afectate.
 
 ## Depanare
 

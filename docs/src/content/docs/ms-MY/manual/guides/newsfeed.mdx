@@ -3,20 +3,10 @@ title: Kurasi suapan berita anda
 description: Tambah dan urus suapan RSS/Atom, baca artikel dengan sekatan kandungan dan ketahui bahawa suapan anda mengikut anda merentasi setiap ruang kerja.
 dateModified: 2026-09-19
 slug: ms-MY/manual-pengguna/panduan-cara/suapan-berita
-sourceHash: c1da09f77eb9fd8d38fdc707694d567a7c6a8cd0
+sourceHash: 87b862081b9fe017e565ffb0bd88849540cd475c
 ---
 
-Panduan ini menunjukkan cara membentuk suapan berita: sumber mana yang
-ditariknya, cara artikel dibaca dan apa yang dilakukan oleh sekatan kandungan.
-
-:::caution[Suapan berita adalah per pengguna, bukan merentas ruang kerja]
-Suapan dan artikel dimiliki oleh pengguna yang telah daftar masuk: senarai
-suapan, keadaan bacaan dan penanda halaman anda mengikut anda ke setiap ruang
-kerja dan ke setiap peranti yang anda daftar masuk, dan tiada pengguna lain
-melihatnya. Suapan disimpan dalam pangkalan data global pelayan, jadi URL
-`/newsfeed` membawa id ruang kerja hanya kerana setiap laluan dalam apl berbuat
-demikian.
-:::
+Suapan, status baca dan penanda anda hanya milik anda: ia mengikut anda ke setiap ruang kerja dan setiap peranti tempat anda log masuk, dan tiada ahli lain melihatnya.
 
 ## Baca artikel
 
@@ -25,16 +15,11 @@ demikian.
 3. Sempitkan senarai dengan kotak carian atau pemilih sumber
 4. Togol antara grid majalah dan senarai padat dengan butang susun atur
 
-Membuka artikel menandakannya sebagai dibaca. Gunakan **Tanda semua sebagai dibaca**
-dalam pengatas halaman — ia muncul hanya semasa ada yang belum dibaca — untuk
-mengosongkan tunggakan sekali gus, dan kawalan penanda halaman pada kad untuk
-menyimpan satu artikel bagi bacaan kemudian.
-
-Pilihan susun atur kekal antara pelancaran.
+Membuka artikel menandakannya sebagai dibaca. **Tanda semua sebagai dibaca** dalam pengatas halaman mengosongkan tunggakan; kawalan penanda pada kad menyimpan satu artikel untuk bacaan kemudian.
 
 ## Tambah suapan
 
-1. Buka **Tetapan → Anda → Umum** (ikon tetapan dalam pengatas suapan
+1. Buka **Tetapan → Anda → Suapan berita** (ikon tetapan dalam pengatas suapan
    berita membukanya pada **Suapan berita**)
 2. Pada kad **Suapan**, tekan **Tambah suapan**
 3. Isi **nama** dan **URL suapan** (RSS atau Atom)
@@ -46,80 +31,37 @@ Titik semak: suapan muncul dalam senarai **Suapan** dan artikelnya tiba selepas
 pengambilan pertama. URL yang sudah dilanggan ditolak dengan "Suapan dengan URL
 ini sudah wujud."
 
-Empat belas suapan disemai untuk setiap pengguna pada penggunaan pertama:
-Control Center, The Verge, TechCrunch, Hacker News, ByteByteGo, Product Hunt,
-TLDR AI, Import AI, The Pragmatic Engineer, Martin Fowler, Irrational Exuberance
-oleh Will Larson, The Engineering Manager, Lea Verou dan CSS-Tricks.
+Pelayan mengambil suapan, jadi suapan pada rangkaian persendirian atau pada mesin pelayan itu sendiri ditolak. Empat belas suapan disediakan untuk setiap pengguna pada penggunaan pertama.
 
 ## Urus suapan
 
-Setiap baris dalam senarai **Suapan** memberi anda tiga kawalan:
-
-| Kawalan          | Kesan                                                                |
-| ---------------- | -------------------------------------------------------------------- |
-| Suis             | Lumpuhkan suapan. Baris yang dilumpuhkan menjadi malap dan tidak lagi diambil |
-| Ikon muat semula | Ambil suapan ini sekarang                                            |
-| Ikon tong sampah | Padam suapan, selepas pengesahan                                     |
-
-**Muat semula semua** di bahagian atas senarai mengambil setiap suapan yang
-didayakan.
-
-Subtajuk suapan menunjukkan penerangannya dan berapa lama dahulu ia diambil;
-suapan yang gagal menunjukkan ralat di tempatnya, dalam warna amaran.
+Setiap baris dalam senarai **Suapan** mempunyai suis untuk berhenti mengambilnya, ikon muat semula dan ikon padam. **Muat semula semua** mengambil setiap suapan yang didayakan; jika tidak, pelayan mengambilnya setiap 30 minit. Suapan yang pengambilan terakhirnya gagal menunjukkan ralat di bawah namanya.
 
 Tiada cara untuk mengedit — untuk menukar nama, URL atau User-Agent suapan,
 padamkannya dan tambah semula.
 
-Pengambilan berjalan sepenuhnya pada pelayan: sekali setiap pengguna semasa but
-(dan pada penggunaan pertama untuk akaun yang dicipta kemudian), kemudian setiap
-30 minit.
-
 ## Sekat iklan dan penjejak dalam pembaca
 
-1. Dalam Tetapan → Anda → Umum, di bawah Suapan berita, cari **Keutamaan pembaca**
+1. Dalam Tetapan → Anda → Suapan berita, cari **Keutamaan pembaca**
 2. Biarkan **Buka artikel dalam apl** dihidupkan untuk menggunakan pembaca terbina
    dalam, atau matikannya untuk menyerahkan artikel kepada penyemak imbas sistem
    anda
 3. Biarkan **Sekat iklan, penjejak & sepanduk kuki** dihidupkan
 
-Sekatan dihidupkan secara lalai. Pembaca terbenam hanya tersedia pada macOS dan
-Windows: pada binaan web dan pada Linux, penyemak imbas sistem _ialah_ pembaca
-dan artikel dibuka di situ (tab baharu pada web). Pada web, togol sekatan, kad
-**Senarai penapis** dan kad **Tapak dipercayai** dipaparkan tetapi tidak boleh diubah, dan setiap satu menyatakan bahawa sekatan kandungan berfungsi dalam aplikasi desktop. Dengan sekatan dimatikan, kedua-dua kad kekal dipaparkan dengan cara yang sama dan menyatakan supaya ia dihidupkan.
+Penyekatan dihidupkan secara lalai. Pembaca terbina dalam hanya wujud dalam aplikasi desktop pada macOS dan Windows; pada Linux dan pada web, artikel dibuka dalam pelayar anda, tanpa penyekatan.
 
-Pembaca dalam apl tidak memformat semula artikel. Ia memaparkan halaman penerbit
-dalam webview terbenam dan menyekat iklan, penjejak dan sepanduk kuki
-menggunakan senarai penapis yang dicache.
-
-### Semak atau kemas kini senarai penapis
-
-Kad **Senarai penapis** menunjukkan berapa banyak peraturan menyembunyikan kuki,
-menyembunyikan iklan dan menyekat rangkaian yang dimuatkan, serta parameter
-penjejakan yang dibuangnya dan bila senarai itu kali terakhir dikemas kini.
-Tekan **Semak kemas kini** untuk memuat semulanya.
-
-Sumbernya ialah EasyList, i-dont-care-about-cookies, Fanboy Cookiemonster,
-beberapa senarai uBlock Origin dan senarai parameter penjejakan uBO. Sehingga
-satu muat turun berjaya, kad melabelkan senarai itu sebagai lalai terbina yang
-tidak pernah dikemas kini — kiraan peraturan iklan, kuki dan rangkaian kekal
-sifar; pembuangan parameter penjejakan masih menggunakan set lalai terbina.
+Kad **Senarai penapis** menunjukkan berapa banyak peraturan yang dimuatkan dan bila senarai itu kali terakhir dikemas kini. Tekan **Semak kemas kini** untuk memuat semulanya.
 
 ### Tambah tapak ke senarai dibenarkan
 
 Sesetengah tapak rosak apabila sekatan dihidupkan.
 
-1. Dalam Tetapan → Anda → Umum, di bawah Suapan berita, pergi ke **Tapak dipercayai**
+1. Dalam Tetapan → Anda → Suapan berita, pergi ke **Tapak dipercayai**
 2. Tekan **Tambah tapak dipercayai** dan masukkan domain
 
 Sekatan dilangkau di situ.
 
 ## Penyelesaian masalah
-
-### Suapan yang saya tambah muncul dalam ruang kerja lain
-
-Dijangka. Suapan berita adalah per pengguna, bukan per ruang kerja — suapan anda
-mengikut anda ke mana-mana sahaja anda daftar masuk. Lihat amaran di bahagian
-atas.
 
 ### Baris suapan menunjukkan ralat dan bukan penerangan
 

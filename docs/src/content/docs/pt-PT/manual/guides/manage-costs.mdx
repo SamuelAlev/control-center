@@ -2,41 +2,29 @@
 title: Gerir custos
 description: Veja quanto os seus agentes estão a gastar, limite uma execução autónoma e reduza o consumo de tokens.
 slug: pt-PT/manual/guias/gerir-custos
-sourceHash: 040176a3840653a57c823ce4ff7e3ed9cf071c07
+sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
 ---
 
-Este guia mostra como ver quanto custam as execuções de agentes e como limitar os gastos de uma execução autónoma.
-
-## Como são registados os custos
-
-Cada execução de agente escreve um registo de execução com os tokens de entrada, os tokens de saída, os tokens de raciocínio, os tokens de leitura de cache e de escrita de cache, um custo estimado em microdólares (milionésimos de dólar americano) e o custo dos subagentes que lançou.
-
-Os preços vêm do catálogo models.dev, que serve apenas para enriquecer a lista de modelos com o preço e a janela de contexto — nunca como fonte de identificadores de modelos. Um modelo que o catálogo não consegue cotar fica registado como **$0** e as execuções de custo zero são excluídas do resumo **Uso e custo**. Um modelo Ollama local não mostra, por isso, gasto nenhum, embora as suas contagens de tokens continuem a ser registadas. Um plano de tarifa fixa (kimi-code, uma subscrição Claude) fica na mesma apenas quando o catálogo não tem preço para o modelo servido; se tiver, a execução é estimada com esses valores mesmo assim. Numa cadeia de fallback, a execução é cotada em função do modelo que a serviu de facto, e não daquele que foi pedido.
+Cada execução de agente regista os seus tokens e um custo estimado. Os preços vêm do catálogo do models.dev; um modelo que o catálogo não consegue preçar, como um modelo local, regista **$0**, mas os seus números de tokens continuam a ser registados.
 
 ## Ver quanto está a gastar
 
-### Observabilidade → Resumo
+### Observabilidade
 
-Chega-se lá pelo rodapé da barra lateral → **Observabilidade**. Abre-se primeiro o separador **Uso** (totais de tokens desde sempre); mude para **Resumo** — o segundo separador — para a principal superfície de custos:
+Abra a **Observabilidade** no rodapé da barra lateral. O separador **Uso** mostra os totais de tokens e a atividade ao longo do tempo. O separador **Resumo** é a principal vista de custos:
 
-- Um seletor de intervalo de tempo: últimas 24 horas, últimos 7 dias, últimos 30 dias ou desde sempre
-- Filtros facetados por agente, modelo, estado e função, em forma de chips que se podem dispensar
-- Uma faixa de KPI: execuções totais, custo total, taxa de erro, taxa de cache, tokens por segundo, latência média e tempo até ao primeiro token, cada um com a variação face ao período anterior (oculta em «Desde sempre»)
-- Gráficos de atividade e de custos, mais um detalhe **Custo por função** que reparte o gasto entre o agente principal, os seus subagentes e o seu consultor
-- Uma tabela por agente ordenada por custo, com os dez primeiros e um botão para mostrar tudo. Tocar numa linha filtra todas as outras superfícies para esse agente
-- O registo de execução detalhado, que fixa uma gaveta de transcrição para a execução selecionada
+- Gráficos de atividade e de custos, e a repartição de custos entre o agente principal, os seus subagentes e o respetivo consultor
+- Os agentes com maior custo (os dez primeiros, com um botão para ver todos). Selecione um para filtrar o resto do separador para esse agente
 
-:::note["Desde sempre" não é desde sempre]
-O feed de execuções subscreve os 2000 registos de execução mais recentes de todos os espaços de trabalho e filtra depois pelo espaço ativo. Num servidor movimentado com vários espaços de trabalho, o histórico mais antigo de um espaço pouco ativo sai dessa janela.
-:::
+Os outros separadores, e as execuções que o hub lê, estão em [Ler a observabilidade](/pt-PT/manual/guias/observabilidade/).
 
-### Definições → Servidor → Fornecedores de modelos
+### Utilização dos planos dos fornecedores
 
-O cartão **Uso e custo** nesta página mostra os gastos observados dos últimos sete dias como um valor único em dólares, com um detalhe por fornecedor e, quando um fornecedor o publica, o tempo que falta até ao reinício da próxima janela de quota.
+O indicador de utilização na barra de título mostra quanto de cada plano de fornecedor ligado já usou, ou o saldo que resta numa conta pré-paga. Abra-o para ver as janelas de utilização de cada conta e quando são repostas. A página de um fornecedor em **Definições → Servidor → Fornecedores de modelos** e o painel da bandeja mostram o mesmo.
 
 ### As execuções de um único agente
 
-**Definições → Espaço de trabalho → Agentes** → selecionar um agente → **Registos** lista as suas execuções com o estado, a duração, as horas de início e de conclusão, o PID e o adaptador. Este separador **não** mostra custos — para isso, use a tabela por agente em Observabilidade → Resumo.
+**Definições → Espaço de trabalho → Agentes** → selecione um agente → **Registos** lista as suas execuções. Este separador não mostra custos; para isso, use a tabela de agentes no separador **Resumo**.
 
 ## Limitar uma execução autónoma
 
@@ -55,47 +43,20 @@ Estas execuções têm um limite de gastos. Uma execução que você inicia ao e
 | Uma execução que uma programação ou um monitor inicia | 5 dólares; a programação para no seu próprio limite de custo (50 dólares, a menos que passe `--budget`, ou o predefinido do espaço de trabalho) |
 | A revisão após um objetivo, ou `/refine` | 1 dólar |
 
-- Uma execução limitada para quando o seu gasto cotado atinge o limite, no harness integrado, no Claude Code e nos agentes ACP. Aos 90% do limite, o harness integrado e o Claude Code começam por orientar o agente a terminar e a deixar uma passagem limpa, para não morrer a meio da tarefa. Um agente ACP é cancelado ao atingir o limite.
-- O orçamento _restante_ do objetivo é distribuído por cada segmento, pelo que um orçamento explícito nunca é excedido por um segmento inteiro.
-- `--days N` acrescenta um prazo e `--max N` um teto de segmentos. Ambos são opcionais; sem eles, o objetivo é limitado pelo custo e pela sua paragem por falta de progresso.
+- Uma execução com limite para quando a despesa com preço atinge o limite.
 - Um objetivo que atinge o seu orçamento para em **Orçamento esgotado** e só retoma com um orçamento mais alto, que só quem o iniciou pode dar.
-- Uma execução de pipeline retida no limite da sua orquestração aguarda até quem a pediu premir **Aumentar limite** na página da execução de pipeline. O novo limite tem de ser superior ao anterior e ao que já foi gasto, no máximo 1 000 dólares, e um limite nunca é removido.
-
-Como o limite se baseia em preços, um modelo que o catálogo não consegue cotar nunca o atinge. Uma execução dessas é limitada, em vez disso, pela proteção contra ciclos viciosos por repetição, pela paragem de um objetivo por falta de progresso e pela sua desistência ao fim de três falhas consecutivas, e por si.
-
-Uma mensagem num espaço, uma menção com @ ou um passo de pipeline fora de uma orquestração com limite não têm limite de gastos próprio. A execução termina quando o modelo para, quando a interrompe ou quando a proteção contra ciclos viciosos a orienta.
+- Uma execução de pipeline retida no limite da sua orquestração aguarda até quem a pediu premir **Aumentar limite** na página da execução de pipeline.
 
 ## Reduzir o consumo de tokens
 
-### Compactar uma conversa longa
-
-Escreva `/compact` no compositor do espaço. O comando é intercetado no lado do cliente e nunca chega à transcrição; o servidor dobra o histórico mais antigo num resumo ancorado e a conversa continua sobre o contexto compactado.
-
-A compactação é recusada enquanto um agente está a meio de um turno e quando não há nada suficientemente antigo para dobrar. O harness integrado também compacta por iniciativa própria à medida que o histórico se aproxima da janela de contexto do modelo.
-
-### Escolher o nível de esforço de forma deliberada
-
-O **Esforço de raciocínio** de um agente (Definições → Espaço de trabalho → Agentes) oferece os níveis que o modelo selecionado publicar. Os níveis mais altos gastam mais tokens de raciocínio. Reserve os níveis mais altos para o trabalho que precisa deles.
-
-### Escolher o modelo por agente
-
-O modelo é um campo por agente, pelo que um agente de formatação ou de triagem pode correr num modelo barato enquanto um agente de arquitetura corre num modelo caro. Filtre a tabela por agente em Observabilidade → Resumo por modelo para ver que combinação lhe está de facto a custar dinheiro.
-
-### Procurar execuções com contagens de tokens desproporcionadas
-
-Abra o registo de execução do Resumo (as 50 execuções filtradas mais recentes) e a gaveta de transcrição em qualquer coisa fora do normal. As causas habituais são um prompt de sistema ou uma persona demasiado longos, contexto que devia ter sido compactado e uma tarefa que devia ter sido várias tarefas mais pequenas.
-
-## O que acontece se um orçamento for definido por fora
-
-Para sermos exaustivos, se `monthlyBudgetMicros` ou uma política de orçamento forem escritos diretamente numa linha de agente:
-
-- Os orçamentos são avaliados **depois** de a execução terminar, e não antes do despacho. Um ouvinte na conclusão da execução compara o gasto do agente no mês até à data com o seu teto.
-- Ultrapassar o limiar suave (80% por predefinição) regista um incidente de aviso e emite um evento `BudgetThresholdCrossed` ao qual pode associar um disparador de pipeline.
-- Esgotar o orçamento regista um incidente rígido, emite o mesmo evento e muda o estado do ciclo de vida do agente para `paused`.
-- O bloqueio de pré-despacho existe, mas só é consultado pelo reaper de execuções órfãs e pelo reconciliador de tickets encalhados ao agendar a recuperação — um despacho normal nunca lá chega e nada no percurso do despacho verifica o estado `paused`. O único sinal visível é o distintivo do ciclo de vida no organigrama.
+- **Compacte uma conversa longa.** Escreva `/compact` para resumir o histórico mais antigo num resumo. Veja [Histórico da conversa](/pt-PT/manual/conceitos/historico-de-conversa/).
+- **Escolha o nível de esforço.** O **Esforço de raciocínio** de um agente (**Definições → Espaço de trabalho → Agentes**) oferece os níveis que o respetivo modelo publica.
+- **Escolha o modelo por agente.** Um agente de triagem pode correr num modelo barato enquanto um agente de arquitetura corre num modelo caro.
+- **Procure execuções com contagens de tokens desproporcionadas.** Abra a transcrição de qualquer coisa invulgar na lista de execuções do **Resumo**. As causas comuns são um prompt de sistema ou persona longo, uma conversa que devia ter sido compactada e uma tarefa que devia ter sido várias.
 
 ## Guias relacionados
 
+- [Ler a observabilidade](/pt-PT/manual/guias/observabilidade/)
 - [Criar e configurar um agente](/pt-PT/manual/guias/criar-agente/)
 - [Gerir adaptadores e modelos](/pt-PT/manual/guias/adaptadores/)
 - [Diagnosticar um agente](/pt-PT/manual/guias/diagnosticar-agente/)

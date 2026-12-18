@@ -1,77 +1,50 @@
 ---
 title: Laděte kontext nástrojů agenta
-description: Podívej se, co běh opravdu posílá, změň, které nástroje se načtou předem, a rozliš, jestli špatná volba nástroje byla minutí vyhledání, nebo problém promptu.
+description: Zkontroluj, co běh skutečně odesílá, zjisti, jestli špatná volba nástroje byla minutí vyhledání, nebo problém promptu, a ověř, že cache promptu funguje.
 slug: cs-CZ/prirucka/navody/ladeni-kontextu-nastroju
-sourceHash: 22a4306a97aa8da0332f8e3e20e06ed86119f1d5
+sourceHash: 35071cb461088cb22fa2d65b517cdfa1dd68c5b8
 ---
 
-Tenhle návod je o praktické práci s dvouúrovňovou plochou nástrojů: co běh posílá, jak to změnit a jak diagnostikovat agenta, který sáhl po špatném nástroji. Proč to funguje právě tak, čti v [Kontext nástrojů a cache promptů](/cs-CZ/prirucka/koncepty/kontext-nastroju/).
+Proč agent vidí předem jen některé nástroje, najdeš v [Kontext nástrojů a cache promptu](/cs-CZ/prirucka/koncepty/kontext-nastroju/).
 
 ## Podívej se, co běh opravdu posílá
 
-Otevři konverzaci a klepni na ukazatel využití kontextu v záhlaví konverzace. Sestaví přesně tu plochu, kterou by poslalo příští odeslání, a nic přitom nespustí. **Zobrazit více** (nebo příkaz `/context`) otevře celý průzkumník kontextu, kde si prohlédneš každý nástroj.
+1. Otevři konverzaci a vyber ukazatel využití kontextu v záhlaví konverzace. Znovu sestaví plochu, kterou by odeslal další běh, aniž by cokoli spustil.
+2. Vyber **Zobrazit více** (nebo napiš `/context`) a otevři průzkumník kontextu.
+3. Přečti segmenty nástrojů:
+   - **Definice nástrojů** a **MCP a dynamické nástroje**: přímá sada, s reálnou cenou každého nástroje v tokenech.
+   - **Nástroje načtené na vyžádání**: odložený index. Každá položka se účtuje jen za svůj název; když ji otevřeš, uvidíš schéma, kolik by *stálo*, kdyby ji běh načetl.
 
-Tady záleží na dvou segmentech:
-
-- **Definice nástrojů** a **MCP a dynamické nástroje** — přímá sada, s reálnou cenou každého nástroje v tokenech.
-- **Nástroje načtené na vyžádání** — odložený index. Každá položka se účtuje jen za jméno, protože požadavek nese jen to; když ji otevřeš, pořád uvidíš celý popis a schéma, takže víš, kolik by *stála*, kdyby ji běh načetl.
-
-V běhu s `repl` jsou nástroje, kterých skript dosáhne, pojmenovány v systémovém promptu, ale neobjevují se v žádném ze dvou segmentů.
-
-Když je odložený segment prázdný, má tenhle server odložení vypnuté. Zkontroluj `--tool-deferral` v [CLI `cc_server`](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/).
-
-## Změň, které nástroje se načtou předem
-
-Přímá sada je politika, ne konfigurace — žije v `ModeToolPolicy` (`packages/cc_domain/lib/features/mcp/domain/value_objects/mode_tool_policy.dart`) a platí pro každý běh:
-
-- `directTools` — dvanáct nástrojů, které každý běh volá přímo: `read`, `write`, `edit`, `search`, `find`, `bash` a `read_output`; `ask_user` a `task`; `todo_write`, `search_memory` a `send_message`.
-- `residentDiscovery` — `search_tools` a `list_my_tools`. Neodstraňuj je; přes ně se agent dostane ke všemu ostatnímu. Běh s `repl` dostane `search_tools`, když se nějaký nástroj načítá až při prvním použití, a nedostane `list_my_tools`.
-- `directNamesFor(mode)` — nástroje, které daný [režim](/cs-CZ/prirucka/koncepty/rezimy/) přidává do vlastní smyčky: slovesa revize v režimu review, `submit_plan` v režimu Plan a `propose_orchestration` v režimu Orchestrate.
-
-Při úpravě platí dvě pravidla:
-
-**Přidej nástroj jen tehdy, když ho používá většina běhů.** Každé jméno stojí své schéma na každém požadavku každého běhu, a to natrvalo. Nástroj, který je důležitý, když přijde na řadu, ale celkově vzácný, patří mimo přímou sadu — agent se k němu pořád dostane, ze skriptu nebo načtením při prvním použití.
-
-**Používej skutečné jméno nástroje.** Přímé jméno, které neodpovídá žádnému nástroji, je inertní: žádná chyba, žádné varování, nástroj prostě zůstane mimo přímou sadu. `test/tooling/resident_tool_names_test.dart` to chytí a zároveň drží přímou sadu každého režimu nejvýše na 20 nástrojích a každý režim nejvýše na 40 nástrojích poslaných předem. O to tu jde — za tím pásmem se výběr nástrojů měřitelně zhoršuje.
-
-Povinná a připnutá slovesa režimu se doplní sama, takže vlastní výstupní sloveso režimu vypisovat nemusíš.
+V běhu s `repl` jsou nástroje, kterých skript dosáhne, pojmenované v systémovém promptu a v žádném segmentu se neobjeví. Když je **Nástroje načtené na vyžádání** prázdné, odložení je na tomto serveru vypnuté: zkontroluj `--tool-deferral` v [CLI `cc_server`](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/).
 
 ## Diagnostikuj špatnou volbu nástroje
 
-Když agent použil špatný nástroj, nebo tvrdil, že něco neumí, zjisti, která ze tří věcí se stala.
+Když agent použil špatný nástroj, nebo tvrdil, že něco neumí:
 
-### 1. Podíval se?
-
-Každý běh si zapíše odložené nástroje, které načetl, a co to spustilo — přímé volání jménem, nebo dotaz `search_tools`. Otevři proud událostí běhu (**Nastavení → Pracovní prostor → Agenti** → agenta → **Protokoly** → **Zobrazit**) a hledej `[harness] loaded N deferred tool(s)`.
-
-- **Nic v záznamu a agent řekl, že schopnost chybí** — nepodíval se. To je problém promptu, ne vyhledání: odložený index má v systémovém promptu spolu s pokynem, aby schopnost neprohlásil za chybějící, dokud hledání nevrátí prázdný výsledek.
-- **Hledání v záznamu je, ale nic se nenačetlo** — skutečné minutí vyhledání. Pokračuj krokem 2.
-- **Nástroje se načetly, použitý je špatný** — ty, které našel, jsou si příliš podobné. Pokračuj krokem 3.
-
-### 2. Oprav minutí vyhledání
-
-`search_tools` hledá ve jménech, popisech a jménech argumentů. Minutí skoro vždy znamená, že popis neobsahuje slova, která agent použil.
-
-Doplň je. Popisy jsou index vyhledání, takže je **prodlužuj místo zkracování** — piš slovník, který by operátor opravdu napsal („přiřaď“, „předej“, „dej“), ne jen vnitřní podstatné jméno. Když popis zkrátíš kvůli tokenům, ztratíš zásah hledání i přesnost výběru a vedle schématu neušetříš skoro nic.
-
-Když správný nástroj existuje, ale řadí se nízko, přesně na to je argument `limit`; vlastní popis nástroje říká agentovi, aby rozšířil hledání, které je blízko, ale mine.
-
-### 3. Oprav nástroje, které vypadají stejně
-
-Když mají dva nástroje popisy, které by stejně přečetl i někdo, kdo rozdíl předem nezná, model hádá. Slouč je do jednoho nástroje s rozlišujícím argumentem.
-
-`ticket_relation` a `ticket_pr_link` jdou podle tohohle vzoru: každý řeší navázání i zrušení vazby přes rozlišující argument. Volba *uvnitř* jednoho volání, s plným kontextem požadavku, je spolehlivější než volba mezi dvěma podobnými popisy.
-
-Nástroje nech oddělené, když potřebují jinou bránu schválení, jiný audit nebo jiné vykreslení — to jsou důvody, proč by sloučení něco reálného stálo.
+1. Otevři protokol běhu: **Nastavení → Pracovní prostor → Agenti**, vyber agenta, pak u běhu **Protokoly** a **Zobrazit**.
+2. Hledej `[harness] loaded N deferred tool(s)` a přečti, co se stalo:
+   - **Nic v záznamu a agent řekl, že schopnost chybí**: nepodíval se. Je to problém promptu, ne vyhledání; řekni mu, ať nástroj hledá.
+   - **Hledání v záznamu je, ale nic se nenačetlo**: minutí vyhledání. Pokračuj krokem 3.
+   - **Nástroje se načetly, použitý je špatný**: ty, které našel, jsou si příliš podobné. Pokračuj krokem 4.
+3. Oprav minutí vyhledání. `search_tools` hledá podle názvů, popisů a názvů argumentů, takže minutí téměř vždy znamená, že popis postrádá slova, která agent použil. U nástroje serveru MCP, který jsi připojil, přidej ta slova do jeho popisu („přiřadit“, „předat“, „dát komu“). Popisy prodlužuj, ne zkracuj: jsou to index vyhledávání.
+4. Oprav nástroje, které si jsou podobné. Když mají dva nástroje tvého serveru popisy, které někomu, kdo ten rozdíl předem nezná, znějí stejně, sluč je do jednoho nástroje s argumentem, který je rozliší. Nech je oddělené, když potřebují jiné schválení.
 
 ## Zkontroluj, že cache promptů funguje
 
-Míra zásahů cache se v **Observabilita → Přehledy** ukazuje jako **Míra cache**. Zdravá dlouhá konverzace drží vysokou míru; když je trvale nízká, něco na každém tahu přepisuje prefix.
+1. Otevři **Observabilita → Přehledy** a přečti **Míra cache**. Dlouho běžící konverzace by měla mít vysokou hodnotu.
+2. Pokud je trvale nízká, něco přepisuje začátek promptu v každém kroku. Časté příčiny:
+   - **Změna modelu nebo úsilí uprostřed konverzace.** Obě změní prefix. Spouštění subagentů na nižší úsilí kvůli úspoře může stát víc na ztraceném sdílení cache, než ušetří.
+   - **Častá komprimace.** Komprimace přepisuje historii, takže komprimuj zřídka a do hloubky, ne často a mělce.
+   - **Text, který se mění na začátku promptu**, například časové razítko v instrukcích nebo pravidlech agenta.
 
-Obvyklé příčiny, od nejpravděpodobnější:
+Abys zjistil, jestli změna chování pochází z plochy odložených nástrojů, restartuj server s `--tool-deferral=off` a porovnej. Pokud chování přetrvává, odložení není příčina.
 
-- **Cokoliv nedeterministického na začátku promptu.** Časové razítko, id požadavku, nebo množina procházená v proměnlivém pořadí to udělá.
-- **Změna modelu nebo úsilí uprostřed konverzace.** Obě změní prefix. Subagenti se tu zvlášť snadno pokazí: pouštět potomky na nižším úsilí kvůli úspoře může stát víc na ztraceném sdílení cache, než to ušetří.
-- **Častá komprimace.** Komprimace historii přepisuje schválně, takže její cena je reálná; oprava je komprimovat zřídka a do hloubky, ne často a mělce.
+## Související koncepty
 
-Vypnutí odložení přes `--tool-deferral=off` je platné A/B, když chceš izolovat, jestli změna chování přišla z dvouúrovňové plochy. Při vypnutí běh posílá definici každého připuštěného nástroje, s tím rozdílem, že běh s `repl` pořád volá ze skriptů ty nástroje, které skript volat smí, takže když chování přetrvá i při vypnutí, odložení není příčina.
+- [Kontext nástrojů a cachování promptů](/cs-CZ/prirucka/koncepty/kontext-nastroju/)
+- [Režim kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/)
+
+## Související návody
+
+- [Používejte MCP server](/cs-CZ/prirucka/navody/mcp-server/)
+- [Diagnostikujte agenta](/cs-CZ/prirucka/navody/diagnostika-agenta/)

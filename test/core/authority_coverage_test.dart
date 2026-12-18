@@ -238,7 +238,7 @@ void main() {
       'pipeline_run.watchCounts',
       'pipeline_run.watchForWorkspace', 'pipeline_run.watchRun',
       'pipeline_run.watchStepRunsForPipeline',
-      'pipeline_template.watchForWorkspace',
+      'pipeline.watchForWorkspace',
       'pipeline_trigger.watchForWorkspace',
       'plan.watchById', 'plan.watchForWorkspace', 'playbook.watchForWorkspace',
       'pr.watchForSpaceBranches',

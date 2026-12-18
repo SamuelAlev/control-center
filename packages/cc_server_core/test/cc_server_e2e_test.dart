@@ -166,7 +166,7 @@ void main() {
       args: ['--data-dir', tmp.path, '--port', '0'],
     );
     // Boot's unawaited database work (the newsfeed sweep, workspace seeding,
-    // the template reconcile) is still running: the databases must not close
+    // the pipeline reconcile) is still running: the databases must not close
     // under an open transaction of it.
     await server.shutdown();
 

@@ -7,6 +7,7 @@ import 'package:cc_domain/features/pr_review/domain/entities/commit_status.dart'
 import 'package:cc_domain/features/pr_review/domain/entities/issue_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/job_run_detail.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_comment_hidden_reason.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_commit.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_label.dart';
@@ -421,6 +422,7 @@ class GitHubForgePrClient
       for (final s in sets)
         PrReviewReactions(
           reviewId: s.databaseId,
+          hiddenReason: s.hiddenReason,
           reactions: [
             for (final r in s.reactions)
               ForgeReaction(content: r.content, login: r.login),
@@ -461,9 +463,21 @@ class GitHubForgePrClient
           commentIds: t.commentIds,
           isResolved: t.isResolved,
           isOutdated: t.isOutdated,
+          hiddenComments: t.hiddenComments,
         ),
     ];
   }
+
+  @override
+  Future<Map<int, PrCommentHiddenReason>> listHiddenIssueComments(
+    int prNumber, {
+    ForgeCancelToken? cancelToken,
+  }) => _client.graphql.listHiddenIssueComments(
+    owner: owner,
+    repo: repo,
+    number: prNumber,
+    cancelToken: _token(cancelToken),
+  );
 
   @override
   Future<List<IssueComment>> listIssueComments(

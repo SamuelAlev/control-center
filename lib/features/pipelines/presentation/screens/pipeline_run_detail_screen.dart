@@ -61,7 +61,7 @@ class _PipelineRunDetailScreenState
       return _RunDetailSkeleton(tokens: tokens);
     }
     // A run draws the graph it was pinned to when it started.
-    final definition = run?.templateSnapshot;
+    final definition = run?.pipelineSnapshot;
     if (run == null || definition == null) {
       return Center(
         child: Text(
@@ -154,7 +154,7 @@ class _PipelineRunDetailScreenState
       context: context,
       builder: (ctx) => CcDialog(
         title: l10n.deletePipelineRun,
-        content: Text(l10n.deletePipelineRunConfirm(run.templateId)),
+        content: Text(l10n.deletePipelineRunConfirm(run.pipelineId)),
         actions: [
           CcButton(
             onPressed: () => Navigator.pop(ctx, false),
